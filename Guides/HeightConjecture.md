@@ -362,7 +362,43 @@ presents a point of $X$ together with a local map from its stalk ([`P.M58034
 30–41`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L35-L46)). Injectivity of that presentation gives an
 equality $h$ of the two points and an equality of stalk maps, which rearranges to: stalk transport along $h$, then $\varphi$, then
 $i$, is the identity on $K(X)$ ([`P.M58034 42–46`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L47-L51)).
-So every $z\in K(X)$ is $i$ applied to $\varphi$ of its transported stalk germ, and $i$ is surjective. The first input is traced below. `TorsionIntegralSeparation` remains cited by statement only in this guide.
+So every $z\in K(X)$ is $i$ applied to $\varphi$ of its transported stalk germ, and $i$ is surjective. The first input is traced below.
+
+The torsion input is supplied by [`torsion_integrality_and_reduction`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L163-L165)
+(`P.M90289`), which proves `TorsionSeparationReduction2`
+([`P.M00430 52`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L58)): the division polynomial formula
+`DivisionPolynomialMultiplication` implies `TorsionIntegralSeparation`. The assembly passes it applied to
+`division_polynomial_mul_formula`. That formula input remains cited by statement only here.
+
+Here $v$ is a multiplicative valuation, and the hypotheses include $v(n)=v(\Delta)=1$. Integrality means valuation at most $1$.
+For integrality, [`torsion_coordinates_integral`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L137-L160)
+turns $nP=0$ into $(\Psi_n^2).\mathrm{eval}\ x=0$ through the formula input, so $x$ is a root of the mapped
+division polynomial $\Psi_n^2$. Its coefficients are images of integers, hence have valuation at most $1$
+([`valuation_map_int_le_one`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L133-L135)), and the top
+coefficient has valuation $1$ since $v(n)=1$. Then
+[`valuation_root_le_one_of_unit_coeff`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L55-L72) gives
+$v(x)\le1$. If $v(x)>1$ the top term would strictly dominate every lower term and the sum could not vanish. The curve
+equation is monic quadratic in $y$ with integral coefficients once $v(x)\le1$, so
+[`valuation_monic_quadratic_root_le_one`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L74-L88) gives
+$v(y)\le1$ by the same domination argument.
+
+For separation, suppose a second affine $n$-torsion point $(x',y')$ has $v(x'-x)<1$ and $v(y'-y)<1$ but differs from
+$(x,y)$. The difference point $P-P'$ is again $n$-torsion, so its $x$-coordinate is integral by the first half
+([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L182-L188)). The slope $\ell$ of the line
+through $P$ and $-P'$ then satisfies a monic quadratic from the addition formula, so $v(\ell)\le1$
+([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L189-L197)). Write
+$A=2y+a_1x+a_3$ and $B=3x^2+2a_2x+a_4-a_1y$ for the base-changed curve. Both have $v<1$
+([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L200-L267)). If $x=x'$ then $y$ is the
+negated $y$-coordinate of the second point, so $A=-(y'-y)$, and the tangent slope gives $B=\ell A$. If $x\ne x'$, the
+secant slope gives $A=\ell(x-x')-(y'-y)-a_1(x'-x)$, and subtracting the two curve equations gives $B=\ell A$ plus an
+integral multiple of $x'-x$. The discriminant identity
+([`discriminant_derivative_identity`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L98-L113)) writes
+$\Delta=A\cdot\mathrm{pp}+B\cdot\mathrm{discriminantSecondFactor}$ at shifted coefficients, and both cofactors are
+polynomials in integral inputs, hence integral
+([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L115-L131)). So $v(\Delta)<1$,
+contradicting $v(\Delta)=1$
+([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L268-L283)). With the first input
+traced below, none of the three inputs remains cited by statement only in this guide.
 
 Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
 $W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
