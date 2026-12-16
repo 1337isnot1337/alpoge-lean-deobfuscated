@@ -276,6 +276,24 @@ At every other automorphism the two layers are equal ([lines 98-103](../Edition/
 
 These facts fill the perturbation data record, with the step functions as layers and $\beta$ as the scale ([lines 104-110](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L104-L110)). The auxiliary bound applied to that record gives the distance bound $\beta/T$ directly ([lines 111-112](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L111-L112)).
 
+A third predicate also comes from the band approximant hypothesis. The combined height estimate, `w354439`, is [`CombinedHeightEstimate`](../Edition/P/ZeroEstimates/Q/QuantitativeMainBoundComponents.lean#L24-L54) (`P.M71675:18-48`).
+
+Its construction is [`quantitative_estimate_of_height_bound`](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L100-L101). The final assembly applies it to the band data ([line 37](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L37)).
+
+The exponent is $\max(c_0,12)$. Here $c_0$ comes from the local box estimate applied to the band data and the resulting profile perturbation bound ([lines 102-103](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L102-L103)). That estimate is used here by statement only.
+
+When the index type is empty, the approximant is $0$. The zero approximant has a rational top path. The remaining estimates follow from nonnegativity ([lines 142-159](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L142-L159)).
+
+Otherwise each selected place gets a finite model from the local box estimate. Places outside the selected set get the trivial model ([lines 183-206](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L183-L206)).
+
+The local target subtracts $\beta/(2T)$ from each auxiliary term. The error radius is $10\min({\rm radius},\beta T)\sqrt{kz}$, where $k$ is the number of indices and the minimum is taken separately at each place ([lines 169-182](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L169-L182)).
+
+The $N$ rows are then reindexed. Both the local data and the combined approximant become box sums over those rows ([lines 209-237](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L209-L237)).
+
+A rounded average over the rows gives the approximant $y$. Its error parameters are $\varepsilon\sqrt k$, $2\sqrt T\,k$ and $1/(NT^5)$ ([lines 257-262](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L257-L262)). That averaging result is used here by statement only.
+
+Size bounds and an error absorption step convert the average into the stated bounds. The power $12$ is absorbed by the exponent $\max(c_0,12)$ ([lines 263-300](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L263-L300)).
+
 With exactly these hypotheses, there exist $c,c',b,h\in\mathbb N$ with $c\ge1$ and $C\in\mathbb R$ such that for **every** $w,m,q$, record `P : w022612 w c c' w879939 cH m q₀` (`P.M56340:20-21`) and $\sigma\in\Gamma$,
 
 $$
@@ -586,7 +604,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind the other three predicates and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind the other two predicates and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
