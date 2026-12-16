@@ -233,6 +233,65 @@ The list decision in [`P.M89629 22–30`](../Edition/P/Roth/C/ComputableSimpleRe
 The [companion positivity entry point](../EntryPoints/project-03/SkolemPositivity.lean#L126-L142) gives another route for simple lists and also addresses eventual positivity.
 
 [`Statements.SkolemProblemProved 33–50`](../Edition/Statements/SkolemProblemProved.lean#L39-L56) identifies the conjunction by reflexivity and supplies each theorem.
+
+## Three reductions unpacked: order induction, representation, decision
+
+Three earlier sections state a reduction in one paragraph; this section opens those
+paragraphs at the level of the Lean proofs. Keep the distinction between a theorem proved
+in the named module and a specification passed in as a hypothesis: `P.M55575` and
+`P.M24575` are implications whose hypotheses are discharged in `P.M49425`, `P.M50225`,
+and the assembly `P.M85133`, whereas `P.M10217`, `P.M14204`, `P.M29899`, and `P.M96593`
+prove their specifications from the hypotheses written into them, and no stronger black box.
+
+### 1. Dropping a vanishing last coefficient, and induction on order
+
+The target is [`SkolemPeriodicZeroBoundReduction`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L126-L128): the shift spec
+[`RecSeqTrailingZeroShiftSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L122-L124) plus the last-nonzero periodicity spec imply
+[`UniformZeroPeriodicity`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L16-L18) with period `skolemResiduePeriod` and cutoff
+`zeroPeriodicityCutoff`. Periodicity is [`ZerosPeriodicStrictlyAfter`](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L28-L29):
+$k,k'>B$, $k\equiv k'\pmod L$ give $f(k)=0\iff f(k')=0$. The cutoff is
+$\sum_{N'\le N}L_{N'}(\mathrm{levelBound}(A,C,N',M)+1)+N$
+([`zeroPeriodicityCutoff`](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L50-L54)), so both induction steps are bookkeeping on that sum.
+
+**One-step shift (`P.M49425`).** The step shifts the window left and appends the recurrence
+sum at the last coordinate ([`reverseStateRecurrenceStep`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L14-L18)).
+[`rec_step_succ_of_last_coeff_zero`](../Edition/P/Roth/R/RecurrenceLastCoefficientZero.lean#L14-L25) says that when $c_N=0$, successor coordinate
+$j$ in order $N+1$ equals coordinate $j$ in order $N$ for truncated coefficients and shifted
+state. If $j+1<N$ both sides take the shift branch (`dite` left, `congr`). At the boundary
+both take the sum branch; `Fin.sum_univ_castSucc` splits off the last summand, $c_N=0$ kills
+it, and `Fin.rev_castSucc` reindexes the rest: literally, the last coefficient multiplies
+the term that has just left the window.
+
+[`iterate_rec_step_succ_of_last_zero`](../Edition/P/Roth/R/RecurrenceLastCoefficientZero.lean#L27-L38) lifts this to $k$ steps by induction on $k$
+*generalizing* $j$ — essential, since after one step the relevant coordinate is again
+arbitrary. The successor case rewrites by `Function.iterate_succ_apply'`, aligns the two
+state vectors by `funext` on the induction hypothesis, and applies the one-step lemma.
+[`rec_seq_succ_of_last_coeff_zero`](../Edition/P/Roth/R/RecurrenceLastCoefficientZero.lean#L40-L54) reads off position $0$: for $N=0$, $c_0=0$ makes the
+order-one step sum $0$ and the order-zero term is $0$ by definition; for $N=n+1$ it
+specializes the iterate lemma at $j=\langle0,\_\rangle$ and the step branches agree. The
+identity $u_{k+1}=v_k$ holds for all $k$; only zero *indices* shift, by one.
+
+**Induction (`P.M55575`).** [`recurrence_zero_bound_by_induction`](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L22-L46) intros $A,C$, shift spec
+`hS`, last-nonzero spec `hN`, then $N,M$, and inducts on $N$ before introducing $c,u_0$. At
+$N=0$ the period is a factorial, hence positive, and the sequence is identically zero.
+In the successor vanishing case ([`P.M55575` branch](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L29-L41)) the hypothesis is applied to
+$i\mapsto c(i.\mathrm{castSucc})$ and $i\mapsto u_0(i.\mathrm{succ})$, bounds restricting
+pointwise. Two payments precede `hS`: cutoff monotonicity
+$\mathrm{cutoff}(N,M)+1\le\mathrm{cutoff}(N+1,M)$ by `Finset.sum_range_succ` and `omega`, so
+$k,k'$ above the larger cutoff write as $j+1,j'+1$ with $j,j'$ above the smaller; and
+period divisibility $L_N\mid L_{N+1}$, from
+[`torsion_bound_mono`](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L14-L20) (base and exponent both monotone, $b=0$ split off) via
+$N!\le(N+1)!$ and `Nat.factorial_dvd_factorial`. Congruence mod $L_{N+1}$ gives congruence
+mod $L_N$ (`Nat.ModEq.of_dvd`), cancelling $+1$ by `Nat.ModEq.add_right_cancel'`. Rewriting
+with `hS` reduces to $v_j=0\iff v_{j'}=0$. The $+1$ is exactly the price of the lost index
+$0$, which the larger cutoff never queries.
+
+In the nonvanishing branch ([`P.M55575` branch](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L42-L46)) `hN` gives periodicity above
+$L_{N+1}(\mathrm{levelBound}(A,C,N+1,M)+1)$, and that is $\le\mathrm{cutoff}(N+1,M)$ because
+the cutoff sum contains this final summand, other summands are nonnegative, and there is
+$+(N+1)$ slack. Thus `P.M55575` proves only the implication `hS → hN → UniformZeroPeriodicity`:
+`hS` is discharged by `P.M49425`, `hN` is the `P.M50225` reduction traced above.
+
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ```sh
