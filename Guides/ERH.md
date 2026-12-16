@@ -551,7 +551,20 @@ That result supplies $\pi$, $\mathfrak m$, the product equation, a divisibility 
 
 The basis size equals $[L:\mathbb Q]$, which converts the exponent ([line 70](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L70)). The upper bound then uses $\lambda\ge C$. The lower bound first gives $(\mathrm{absNorm}\,\mathfrak a)^{1/d}\le c^{-1}\lVert\varphi\pi\rVert$, then uses $\lambda\ge c^{-1}$ ([lines 71-75](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L71-L75)).
 
-The assembly takes $m_0$ and this threshold as one of the twelve bounds ([line 40](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L40)) and fills `short` from them ([line 69](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L69)). The balanced ideal element result is cited by statement only.
+The assembly takes $m_0$ and this threshold as one of the twelve bounds ([line 40](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L40)) and fills `short` from them ([line 69](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L69)).
+
+**The balanced ideal element.** [`exists_balanced_ideal_element`](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L76-L171) (`P.M64554 70–165`) is the cited result. Write $d=[L:\mathbb Q]$ and $N=\mathrm{absNorm}\,\mathfrak a$. It gives $c,C>0$ such that every nonzero ideal $\mathfrak a$ contains a nonzero $\pi$ with $cN^{1/d}\le\lVert\sigma\pi\rVert\le CN^{1/d}$ at every embedding $\sigma$, together with an ideal $\mathfrak m$ with $(\pi)=\mathfrak a\mathfrak m$, $\mathrm{absNorm}\,\mathfrak m\le C$ and $\mathfrak m\mid(\lceil C\rceil!)$.
+
+The upper bound comes first, from Minkowski's convex body theorem ([`exists_small_nonzero_ideal_element2`](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L24-L74), `P.M64554 18–68`). Let $M$ be the Minkowski bound of the unit ideal and $B=M+1$ ([lines 28-31](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L28-L31)). The box where every infinite place is below $t=BN^{1/d}$ has volume at least $t^d=B^dN$, while the Minkowski bound of $\mathfrak a$ is $NM<NB^d$ ([lines 46-63](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L46-L63)). So $\mathfrak a$ has a nonzero element $\pi$ with $w(\pi)<BN^{1/d}$ at every infinite place $w$ ([lines 64-74](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L64-L74)).
+
+The theorem takes $C=B^d$ and $c=1/B^d$ ([lines 85-91](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L85-L91)). The norm of $(\pi)$ is the product of $w(\pi)^{m_w}$ over the infinite places, with $m_w$ the place multiplicity ([lines 19-22](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L19-L22)). Each factor is below $t^{m_w}$, so this product is at most $t^d=B^dN$ ([lines 102-109](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L102-L109)). Since $(\pi)\subseteq\mathfrak a$, the norm of $(\pi)$ is a multiple of $N$, and in particular at least $N$ ([lines 110-115](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L110-L115)).
+
+1. **The cofactor.** Write $(\pi)=\mathfrak a\mathfrak m$. Then $N\cdot\mathrm{absNorm}\,\mathfrak m\le B^dN$, so $\mathrm{absNorm}\,\mathfrak m\le B^d$ ([lines 116-123](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L116-L123)).
+2. **The lower bound.** Suppose some place had $w(\pi)<N^{1/d}/B^d$. Bounding the other factors by $t^{m_{w'}}$ would make the whole product less than $(1/B^d)\,t^d=N$, contradicting the bound from below ([lines 129-160](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L129-L160)).
+3. **The upper bound.** $w(\pi)<BN^{1/d}\le B^dN^{1/d}$ ([lines 161-163](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L161-L163)).
+4. **The divisibility.** The norm of $\mathfrak m$ is a positive integer at most $\lceil B^d\rceil$, so it divides $\lceil B^d\rceil!$. The norm of an ideal lies in the ideal, so $\lceil B^d\rceil!\in\mathfrak m$ ([lines 164-171](../Edition/P/ZeroEstimates/B/BalancedIdealElementsInNumberFields.lean#L164-L171)).
+
+Minkowski's convex body theorem and the volume formulas come from Mathlib and are cited by statement.
 
 #### Where the threshold enters
 
