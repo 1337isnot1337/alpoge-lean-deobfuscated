@@ -354,17 +354,17 @@ Since $16\mu\le g$, the error bound gives the house bound $2g$ and the lower bou
 The coefficients are [selector coefficients](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L300-L303).
 For a subset $J$, the coefficient is a product of slopes over $J$ times a product of constants over the complement.
 The error bound is [`selector_value_error_bound`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L322-L414).
-Its scale is the same $G=(2g)^{\mathrm{dual}}g$.
-Normalizing each affine factor gives the value as $G$ times a product of $\mathrm{dual}+1$ factors.
-The bit coordinates are scaled by $2g$ and the last coordinate by $g$.
-The matching ideal factors multiply to the place coordinate vector.
-At the selected place each bit selector $(1+\mathrm{sign}\cdot\mathrm{sign})/2$ equals $1$, and the last factor is $1$ or $i$.
-At any other place some binary digit separates the two places, since there are fewer than $2^{\mathrm{dual}}$ places, and that selector factor is $0$ ([lines 83–104](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L83-L104)).
-Each ideal factor has absolute value at most $1$.
-Each normalized factor differs from its ideal factor by at most $\mu/g$.
-For a bit coordinate the difference is a sign times the approximation error divided by $2g$.
-For the last coordinate it is either zero or the approximation error divided by $g$.
-A product perturbation bound, proved by induction on the factors, then gives relative error at most $(1+\mu/g)^{\mathrm{dual}+1}-1$ ([lines 115–139](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L115-L139)).
+Its scale is the same $G=(2g)^{\mathrm{dual}}g$ ([lines 325–327](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L325-L327)).
+Normalizing each affine factor gives the value as $G$ times a product of $\mathrm{dual}+1$ factors ([lines 337–349](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L337-L349)).
+The bit coordinates are scaled by $2g$ and the last coordinate by $g$ ([lines 331–336](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L331-L336)).
+The matching ideal factors multiply to the place coordinate vector ([lines 339–341](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L339-L341) and [line 350](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L350)).
+At the selected place each bit selector $(1+\mathrm{sign}\cdot\mathrm{sign})/2$ equals $1$, and the last factor is $1$ or $i$ ([lines 351–367](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L351-L367)).
+At any other place some binary digit separates the two places, since there are fewer than $2^{\mathrm{dual}}$ places, and that selector factor is $0$ ([lines 83–104](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L83-L104) and [lines 368–376](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L368-L376)).
+Each ideal factor has absolute value at most $1$ ([lines 377–386](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L377-L386)).
+Each normalized factor differs from its ideal factor by at most $\mu/g$ ([lines 387–388](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L387-L388)).
+For a bit coordinate the difference is a sign times the approximation error divided by $2g$ ([lines 399–410](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L399-L410)).
+For the last coordinate it is either zero or the approximation error divided by $g$ ([lines 389–398](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L389-L398)).
+A product perturbation bound, proved by induction on the factors, then gives relative error at most $(1+\mu/g)^{\mathrm{dual}+1}-1$ ([lines 115–139](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L115-L139), applied at [lines 411–413](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L411-L413)).
 It bounds the distance from each value $\mathrm{value2}\ s\ (c_i)$ to $G$ times a place coordinate vector.
 Summing over the $[F:\mathbb Q]$ place coordinates gives total error at most $3G/4$ at each infinite place ([lines 488–508](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L488-L508)).
 The conversion is [`bounded_trace_duals_of_approximation`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L233-L284).
