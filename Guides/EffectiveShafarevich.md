@@ -316,6 +316,71 @@ patching hypotheses. Used as inputs are `exists_good_reduction_almost_all`, `exi
 `exists_small_height_lattice_generators`, and finiteness of product expansions. The lattice estimates and the halving descent use only the resulting
 `IsIntegralSpanningBasis J e` package.
 
+### From a height-bounded family to the plane equation
+
+The conversion `has_plane_model_of_bounded_basis` (`P.M47186 19–42`,
+[`PlaneModelFromHeightBoundedBasis.lean:24–47`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L24-L47)) takes $X.IsHeightBoundedBasis\ J\ e$ —
+span and product bound, no local condition — and returns $\mathrm{HasPlaneModel2}\ F\ K\ (8g-8)\ (\mathrm{jump2}^{[4]}G\,b\cdot\max(1,J))$, assuming $2\le g$
+and $g,d\le b$. Three inputs are combined: a chart with separating coordinates, a size bound for its equation, and a support count.
+
+**Choosing the chart.** A triple is $s_i=\sum_a(\mathrm{la}\ i\ a)e_a$ with $\mathrm{la}\ i\ a\in\mathrm{Fin}(c+1)$, $c=8(8g-8)^4$
+([`PlaneChartsAndHomogeneousEvaluation.lean:33–34`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L33-L34),
+[`PlaneChartsAndHomogeneousEvaluation.lean:95–97`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L95-L97)), and the chart coordinates are
+$u=s_1/s_0$, $v=s_2/s_0$ ([`PlaneChartsAndHomogeneousEvaluation.lean:77–79`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L77-L79)). The
+divisor is $A=4\,\mathrm{div}(dx)$, of degree $4(2g-2)=8g-8$: `fourCanonicalDivisor` is defined as $4$ times the differential divisor, and
+`four_canonical_degree` rewrites its degree using `degree_and_dimension_differentialDivisor` and the genus equation
+([`FourCanonicalChartDescentAndCover.lean:25–29`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L25-L29),
+[`FourCanonicalChartDescentAndCover.lean:68–73`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L68-L73); orig. `P.M51870 63–68`). A
+separating chart carries: $s_i\in V_4$; $s_0$ or $s_1$ attaining the divisor bound at each place; $u$ transcendental; $\mathrm{adjoin}\{u,v\}=K$; an
+$F$-polynomial $G$ monic in $Y$ with $G(u,v)=0$; total degree $\le\deg_YG$; and $\deg_YG=[L:F(u)]$
+([`PlaneChartsAndHomogeneousEvaluation.lean:67–72`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L67-L72),
+[`PlaneChartsAndHomogeneousEvaluation.lean:81–90`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L81-L90)). The imported construction
+`exists_covering_separating_charts` needs $2g+1\le\deg A$ (which is $2g+1\le8g-8$ for $g\ge2$), nonzero small nat casts, $8(\deg A)^4\le c$, and
+$\mathrm{span}(e)=V_A$ ([`CoveringSeparatingPlaneCharts.lean:234–242`](../Edition/P/Arithmetic/C/CoveringSeparatingPlaneCharts.lean#L234-L242)).
+`Datum3.exists_covering_chart_pair` (`P.M51870 118–135`) supplies the span equality over $\bar F$ by `span_basis_eq_pluricanonical`, applies that input, and
+descends both chart equations from $\bar F[X][Y]$ to $F[X][Y]$ by Galois descent (`exists_chart_equation`,
+[`FourCanonicalChartDescentAndCover.lean:79–88`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L79-L88)); the descended equation
+is a plane model (`plane_model`, lines 90–96 of the same file), transported back because bivariate base change is injective (lines 45–47). The conversion uses only the first chart and discards the second chart, the covering
+property, and the simple-zero bound ([`PlaneModelFromHeightBoundedBasis.lean:27`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L27)).
+Monicity descends via `plane_model` (`IsPlaneModel.monic`, lines 90–96), while degree descends as `natDegree_eq3`/`total_degree_le`
+([`FourCanonicalChartDescentAndCover.lean:98–110`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L98-L110)); nonvanishing of $s_0$, of
+$G'(u,v)$, and of $du/dx$ is `ne_zero_of_ne_zero` (lines 112–121 of the same file), and $s_0\ne0$ is what the size bound below divides by.
+
+**Pricing the coefficients.** Good-$G$ arithmetic first bounds the chart parameters by iterates of $G$: $8\le G^{[2]}b$, $8g\le G^{[3]}b$, $n:=8g-8\le
+G^{[3]}b$, $n^4\le G^{[4]}b$, hence $c=8n^4\le G^{[5]}b$
+([`PlaneModelFromHeightBoundedBasis.lean:28–33`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L28-L33)). The size theorem
+`lower_bound_projectiveStarNorm_hat_sq` ([`FourCanonicalPlaneEquationSize.lean:25–29`](../Edition/P/Arithmetic/F/FourCanonicalPlaneEquationSize.lean#L25-L29))
+is applied at $i=5$. Its proof isolates the top term $Y^n$: monicity gives $\deg(E-Y^n)<n$ (lines 32–38), and homogeneous evaluation at $(s_0,s_1,s_2)$
+collapses, using $E(u,v)=0$ and $s_0\ne0$, to $-s_2^{\,n}$ (lines 39–44). The expansion of $s_2$ has coefficient bound $c\le G^{[i]}b$ (lines 45–48); raising to
+the $n$-th power costs $nG^{[i]}\le G^{[i+4]}$ (lines 49–55). `size_le_of_bounded_expansion` (imported from the homogeneous expansion file) converts this to a
+size bound for $E-Y^n$ at $G^{[i+25]}b$ (lines 56–58), and adding $Y^n$ back costs five more iterates (lines 59–64). At $i=5$ the scaled size of $E$ is at most
+$G^{[35]}b$. Extracting a coefficient in $Y$ and then in $X$ costs one iterate each
+([`SparsePolynomialSizeFunction.lean:251–260`](../Edition/P/Arithmetic/S/SparsePolynomialSizeFunction.lean#L251-L260)), and `scaled_height_size_le_iff` converts
+scaled size to absolute log height. The recorded conclusion is $\mathrm{ht}((E_j)_i)\le G^{[37]}b\cdot\max(1,J)$ for all $i,j$
+([`PlaneModelFromHeightBoundedBasis.lean:34–36`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L34-L36)).
+
+**Counting the support.** `has_plane_model_of_coeff_heights` (`P.M36390 38–75`,
+[`PlaneModelHeightsFromFourCanonicalBases.lean:43–80`](../Edition/P/Arithmetic/P/PlaneModelHeightsFromFourCanonicalBases.lean#L43-L80)) turns a per-coefficient
+bound $B$ and `TotalDegreeLE n G` into $\mathrm{HasPlaneModel2}\ F\ K\ n\ ((n+1)^2B)$. Irreducibility of the bivariate $G$ is transported from the minimal
+polynomial of $v$ over $F(u)$: `h.monic.irreducible_of_irreducible_map` reduces to the image of $G$ under $F[X]\to F(u)$, which is the minimal polynomial by
+`h.minpoly_eq_map_aeval`, irreducible because $v$ is integral over the finite extension (lines 47–51). The support has at most $(n+1)^2$ elements: coefficients
+are indexed by $m:\mathrm{Fin}\,2\to_0\mathbb N$, the map $m\mapsto(m_0,m_1)$ is injective on the support, and $m_0+m_1\le n$ forces both coordinates into
+$\mathrm{range}(n+1)$ (lines 53–64, using `bivariate_equiv_coeff`, lines 18–41). Total degree of the bivariate polynomial is the same bound read off the support
+(lines 72–75), adjoin-top is `h.heightBound22` (lines 65–67), and the height sum is at most $(n+1)^2B$ by summing the constant bound over the support, justified
+by $0\le B$ from `ht_nonneg` (lines 52, 76–80). The output package is exactly `HasPlaneModel2`: generators, irreducibility, vanishing, total degree, and height
+sum ([`EffectivePlaneModelHeightStatement.lean:18–23`](../Edition/P/Arithmetic/E/EffectivePlaneModelHeightStatement.lean#L18-L23)).
+
+**Absorbing the support factor.** It remains to replace $(n+1)^2G^{[37]}b\max(1,J)$ by $\mathrm{jump2}^{[4]}Gb\cdot\max(1,J)$. The code bounds $n+1\le
+G^{[4]}b$, hence $(n+1)^2\le G^{[5]}b$ and $(n+1)^2G^{[37]}b\le G^{[38]}b$; since $38\le10^9$, `le_jump_of_billion_iterates` puts this below one jump, and
+`le_jump_iterate_of_le_count` relaxes one jump to four
+([`PlaneModelFromHeightBoundedBasis.lean:38–47`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L38-L47)). `HasPlaneModel2.mono'` (lines 19–22
+of the same file) legitimizes raising the bound. Note where each exponent is spent: $35$ from the chart size at $i=5$, $+2$ for the two coefficient extractions,
+and the jump absorbs both the support square and all these iterates at once.
+
+Division of labour: the covering-chart construction, Galois descent of the equation, homogeneous-expansion size theory, and `Good` growth arithmetic are inputs
+from other modules. Proved in this chain are the degree identification $\deg A=8g-8$, the $E-Y^n$ collapse, the support count $(n+1)^2$, irreducibility
+transport, and the final absorption into $\mathrm{jump2}^{[4]}$.
+
 ```sh
 python3 scripts/inventory.py --copies project-02 P.M89177
 python3 scripts/inventory.py --read . project-02 P.M89177 | cat -n | sed -n '30,57p'
