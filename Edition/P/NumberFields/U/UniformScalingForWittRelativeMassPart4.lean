@@ -41,8 +41,8 @@ theorem exists_scaling_for_mass_comparison {ι : Type} [Fintype ι] [DecidableEq
   have : Nonempty (WittPolynomials.CoordIndex dep) := by
     obtain ⟨l⟩ := hNonzero
     exact ⟨⟨(l, 0), (hCoordinateDependence l).1⟩⟩
-  have hb1 : 1 ≤ E.UniformDimensionBounds.o097893 dep := Fintype.card_pos
-  have hCardLeSq : E.UniformDimensionBounds.o097893 dep ≤ a ^ 2 := by
+  have hb1 : 1 ≤ E.UniformDimensionBounds.coordIndexCard dep := Fintype.card_pos
+  have hCardLeSq : E.UniformDimensionBounds.coordIndexCard dep ≤ a ^ 2 := by
     have h := Fintype.card_le_of_injective
       (fun β : WittPolynomials.CoordIndex dep => (β.1.1, (⟨β.1.2, lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2⟩ : Fin n)))
       (by
@@ -51,35 +51,35 @@ theorem exists_scaling_for_mass_comparison {ι : Type} [Fintype ι] [DecidableEq
         obtain ⟨rfl, rfl⟩ := h
         rfl)
     rw [Fintype.card_prod, Fintype.card_fin] at h
-    calc E.UniformDimensionBounds.o097893 dep ≤ Fintype.card ι * n := h
+    calc E.UniformDimensionBounds.coordIndexCard dep ≤ Fintype.card ι * n := h
       _ ≤ a * a := Nat.mul_le_mul hι hn
       _ = a ^ 2 := (sq a).symm
   have hCoordLevelSuccLeN : ∀ β : WittPolynomials.CoordIndex dep, coordLevel dep β + 1 ≤ n :=
     fun β => lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2
-  obtain ⟨hε0, hToleranceBound, hErrorBound, hToleranceComparison⟩ := E.UniformDimensionBounds.error_constant_and_tolerance_bounds.2 (E.UniformDimensionBounds.o097893 dep) k hk
-  obtain ⟨hA1, hN, hAF, hParameterBound, hSigmaThresholdLe⟩ := hnum (E.UniformDimensionBounds.o097893 dep) n k hb1 hn1 hk
+  obtain ⟨hε0, hToleranceBound, hErrorBound, hToleranceComparison⟩ := E.UniformDimensionBounds.error_constant_and_tolerance_bounds.2 (E.UniformDimensionBounds.coordIndexCard dep) k hk
+  obtain ⟨hA1, hN, hAF, hParameterBound, hSigmaThresholdLe⟩ := hnum (E.UniformDimensionBounds.coordIndexCard dep) n k hb1 hn1 hk
   obtain ⟨hA, hCoordBound, par⟩ := E.UniformDimensionBounds.hFix6 (WittPolynomials.CoordIndex dep) (coordLevel dep) n
-    (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k) hε0 hErrorBound hn1 hCoordLevelSuccLeN
-  have core := relative_mass_comparison_estimates dep n k hNonzero hCoordinateDependence hk (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k) hε0 hToleranceBound hErrorBound hToleranceComparison
-    (E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k))
-    (E.UniformDimensionBounds.comparisonRadius (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k))
-    (E.UniformDimensionBounds.volumeLowerBound (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k))
-    (E.UniformDimensionBounds.scaleThreshold (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k)) hA hCoordBound par
-  have hmono : (E.UniformDimensionBounds.importedComparisonConstant (E.UniformDimensionBounds.o097893 dep) n k : ℝ) ≤ E.UniformDimensionBounds.importedComparisonConstant (a ^ 2) a k := by
+    (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k) hε0 hErrorBound hn1 hCoordLevelSuccLeN
+  have core := relative_mass_comparison_estimates dep n k hNonzero hCoordinateDependence hk (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k) hε0 hToleranceBound hErrorBound hToleranceComparison
+    (E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k))
+    (E.UniformDimensionBounds.comparisonRadius (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k))
+    (E.UniformDimensionBounds.volumeLowerBound (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k))
+    (E.UniformDimensionBounds.scaleThreshold (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k)) hA hCoordBound par
+  have hmono : (E.UniformDimensionBounds.importedComparisonConstant (E.UniformDimensionBounds.coordIndexCard dep) n k : ℝ) ≤ E.UniformDimensionBounds.importedComparisonConstant (a ^ 2) a k := by
     exact_mod_cast E.UniformDimensionBounds.comparisonBound_mono _ _ _ _ _ _ hCardLeSq hn le_rfl
-  refine ⟨⟨E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k), E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k, hA, hε0⟩,
+  refine ⟨⟨E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k), E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k, hA, hε0⟩,
     hAF.trans hmono, hToleranceBound, ?_, ?_, ?_⟩
-  · show E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k / E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k) ≤ 1
+  · show E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k / E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k) ≤ 1
     rw [div_le_one hA]
     linarith
   · show 1 ≤ (E.UniformDimensionBounds.importedComparisonConstant (a ^ 2) a k : ℝ) *
-      (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k / E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k))
+      (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k / E.UniformDimensionBounds.comparisonHeight (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k))
     exact hN.trans (mul_le_mul_of_nonneg_right hmono (div_pos hε0 hA).le)
   · intro p _ _ W ζ ξ σ l A _ _ Z w V y hC hU hw hσ hp
     obtain ⟨hl, hCoreConclusion⟩ := core p W ζ ξ σ l Z w y hC hU hw ((hSigmaThresholdLe.trans hmono).trans hσ) hp
     refine ⟨?_, hCoreConclusion⟩
-    calc (1 : ℝ) ≤ E.UniformDimensionBounds.importedComparisonConstant (E.UniformDimensionBounds.o097893 dep) n k *
-          (E.UniformDimensionBounds.volumeLowerBound (E.UniformDimensionBounds.o097893 dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.o097893 dep) k) / 2) := hParameterBound
+    calc (1 : ℝ) ≤ E.UniformDimensionBounds.importedComparisonConstant (E.UniformDimensionBounds.coordIndexCard dep) n k *
+          (E.UniformDimensionBounds.volumeLowerBound (E.UniformDimensionBounds.coordIndexCard dep) n (E.UniformDimensionBounds.comparisonTolerance (E.UniformDimensionBounds.coordIndexCard dep) k) / 2) := hParameterBound
       _ ≤ E.UniformDimensionBounds.importedComparisonConstant (a ^ 2) a k * _ := mul_le_mul hmono hl (by positivity) (Nat.cast_nonneg _)
 
 end ArithmeticCore.NumberFields.ExplicitAbc

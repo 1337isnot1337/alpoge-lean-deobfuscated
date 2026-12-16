@@ -54,7 +54,7 @@ theorem top (w : boundedFiberWitnesses) (ty : UniqueFrobeniusLift) (nat : Transp
   have un := ramanujanIdentities.exists_poly_derivation_extends toSubmodule2 ex
   have cl := AuxiliaryHypothesis.extended_group_law_consequences toSubmodule2
   have cn := hPowDiv2.chart_frobenius_lift_theorem toSubmodule2 hSubmoduleAux
-  have nb := N.o097893 w toSubmodule2 quarterMin firstErrorBound estimate_inputs e2 hSubmoduleAux (GaloisTorusUnits.eq_of_comap_eq2 aut) cn (GaloisTorusUnits.congruence_lifting_assembly aut size2 ex toSubmodule2 quarterMin cn estimate_inputs hSubmoduleAux fb)
+  have nb := N.repSubgroupConjAndIndex_of_liftingProperty w toSubmodule2 quarterMin firstErrorBound estimate_inputs e2 hSubmoduleAux (GaloisTorusUnits.eq_of_comap_eq2 aut) cn (GaloisTorusUnits.congruence_lifting_assembly aut size2 ex toSubmodule2 quarterMin cn estimate_inputs hSubmoduleAux fb)
   have sp := N.span_bounded_elements_eq_top w quarterMin estimate_inputs hSubmoduleAux
   have hNAux := N.algebraic_of_fiber_relation w quarterMin estimate_inputs e2 hSubmoduleAux hFinMod
   have ta := GaloisTorusUnits.theta_ratio_statement w coordDiff.term_model_exists (GaloisTorusUnits.norm2 w coordDiff.term_model_exists (GaloisTorusUnits.rational_matrix_statement_of_galois a2) (GaloisTorusUnits.auxiliary_bound_of_function_estimate a2 (GaloisTorusUnits.localization_statement_of_count_bound w)))

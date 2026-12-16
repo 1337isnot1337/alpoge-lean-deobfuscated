@@ -543,10 +543,10 @@ theorem min_ratio_dim_zero_congr {F : Type} [Field F] (v v' : Valuation F Γ)
 
 theorem derivative_factor_dim_zero_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (v v' : Valuation F Γ) (hWitness : ∀ g, size2 (v g) = size2 (v' g)) (b : Fin 4 → F) :
-    size2 (f670928 D v b) = size2 (f670928 D v' b) ∧ (f670928 D v b = 0 ↔ f670928 D v' b = 0) := by
+    size2 (normalizedBracketSup D v b) = size2 (normalizedBracketSup D v' b) ∧ (normalizedBracketSup D v b = 0 ↔ normalizedBracketSup D v' b = 0) := by
   have hg : ∀ g, size2 (v g) = size2 (v' g) ∧ (v g = 0 ↔ v' g = 0) :=
     fun g => ⟨hWitness g, by rw [v.zero_iff, v'.zero_iff]⟩
-  unfold f670928 maxCoordValuation
+  unfold normalizedBracketSup maxCoordValuation
   exact div_dim_zero_congr (sup_dim_zero_congr _ _ _ fun q => hg _)
     (pow_dim_zero_congr (sup_dim_zero_congr _ _ _ fun i => hg (b i)) 2)
 
@@ -565,8 +565,8 @@ theorem min_ratio_ne_zero {F : Type} [Field F] (v : Valuation F Γ) (b : Fin 4 �
   · exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (hb 2))) (le_max_left _ _)).ne'
 
 theorem derivative_factor_ne_zero_of_matched {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (v : Valuation F Γ) (a : Fin 4 → F) (ha : ArithmeticCore.OcticBounds.NondegenerateSolution D a) : f670928 D v a ≠ 0 := by
-  unfold f670928
+    (v : Valuation F Γ) (a : Fin 4 → F) (ha : ArithmeticCore.OcticBounds.NondegenerateSolution D a) : normalizedBracketSup D v a ≠ 0 := by
+  unfold normalizedBracketSup
   refine div_ne_zero ?_ (pow_ne_zero _ (coordinate_max_ne_zero v a ha.ne))
   exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (ha.exists_nondegenerate_index 0 1 (by decide))))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D a q.1 q.2))
@@ -575,7 +575,7 @@ theorem derivative_factor_ne_zero_of_matched {K F : Type} [Field K] [Field F] [A
 theorem derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (v : Valuation F Γ) (a b : Fin 4 → F) (σ : Equiv.Perm (Fin 4))
     (c : Fin 4 → K) (hc : ∀ i, v (algebraMap K F (c i)) = 1)
-    (hb : ∀ i, b i = algebraMap K F (c i) * a (σ i)) : f670928 D v b = f670928 D v a := by
+    (hb : ∀ i, b i = algebraMap K F (c i) * a (σ i)) : normalizedBracketSup D v b = normalizedBracketSup D v a := by
   have hComboValPerm : ∀ i j, v (derivativeBracket D b i j) = v (derivativeBracket D a (σ i) (σ j)) := by
     intro i j
     have h : derivativeBracket D b i j = algebraMap K F (c i) * algebraMap K F (c j) * derivativeBracket D a (σ i) (σ j) := by
@@ -599,7 +599,7 @@ theorem derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Algebra K 
         rw [hb, map_mul, hc, one_mul, Equiv.apply_symm_apply]
       rw [h1]
       exact Finset.le_sup (f := fun i => v (b i)) (Finset.mem_univ _)
-  unfold f670928
+  unfold normalizedBracketSup
   rw [hn]
   congr 1
   apply le_antisymm
@@ -633,7 +633,7 @@ theorem weighted_block_base_unit_perm {K F : Type} [Field K] [Field F] [Algebra 
 
 theorem derivative_factor_weighted_block {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (v : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
-    (i : Fin 3) : f670928 D v (reorderCoordinates (algebraMap K F z) i a) = f670928 D v a := by
+    (i : Fin 3) : normalizedBracketSup D v (reorderCoordinates (algebraMap K F z) i a) = normalizedBracketSup D v a := by
   have hWitness : v (algebraMap K F z) = 1 :=
     valuation_eq_one_of_eighth_pow_neg_one v (by rw [← map_pow, hz, map_neg, map_one])
   obtain ⟨σ, c, hc, hb⟩ := weighted_block_base_unit_perm a z i
@@ -676,9 +676,9 @@ theorem exists_edge_length_for_block_dims (hE : EquivalentValuationsAgree) (K F 
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
     (x x' : C.V) (d : (C.S x).Dir) (d' : (C.S x').Dir) (he : C.Edge ⟨x, d⟩ ⟨x', d'⟩) :
     ∃ len : ℝ, 0 < len ∧ ∀ i : Fin 3,
-      size2 (pairMaxRatio (C.S x').projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * f670928 D (C.S x').projectedUnitValuation a) =
-        size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * f670928 D (C.S x).projectedUnitValuation a) -
-          len * secondaryOrder (pairMaxRatio ((C.S x).w d) (reorderCoordinates (algebraMap K F z) i a) * f670928 D ((C.S x).w d) a) ∧
+      size2 (pairMaxRatio (C.S x').projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D (C.S x').projectedUnitValuation a) =
+        size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D (C.S x).projectedUnitValuation a) -
+          len * secondaryOrder (pairMaxRatio ((C.S x).w d) (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D ((C.S x).w d) a) ∧
       size2 (pairNormalizedMinorBound D (C.S x').projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a)) =
         size2 (pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a)) -
           len * secondaryOrder (pairNormalizedMinorBound D ((C.S x).w d) (reorderCoordinates (algebraMap K F z) i a)) := by
@@ -694,7 +694,7 @@ theorem exists_edge_length_for_block_dims (hE : EquivalentValuationsAgree) (K F 
   have hT' : ∀ g ∈ ArithmeticCore.OcticBounds.pairing_radical_bound D ((C.S x).δ d) a (algebraMap K F z),
       size2 ((C.S x').w d' g) = size2 ((C.S x).w d g) - len * secondaryOrder ((C.S x).w d g) :=
     fun g hg => (hT g hg).2.1
-  have hep := dim_transport_of_common_witness _ _ _ len hT' (fun v => f670928 D v a)
+  have hep := dim_transport_of_common_witness _ _ _ len hT' (fun v => normalizedBracketSup D v a)
     (hSourceSpec _ (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl)))
   refine ⟨len, hlen, fun i => ?_⟩
   obtain ⟨-, -, hq⟩ := hTargetSpec (i, false)
@@ -704,11 +704,11 @@ theorem exists_edge_length_for_block_dims (hE : EquivalentValuationsAgree) (K F 
   have hb := weighted_block_entries_ne_zero a z hz ha.ne i
   have hs0 : ∀ v : Valuation F Γ, pairMaxRatio v (reorderCoordinates (algebraMap K F z) i a) ≠ 0 :=
     fun v => min_ratio_ne_zero v _ hb
-  have he0 : ∀ v : Valuation F Γ, f670928 D v a ≠ 0 := fun v => derivative_factor_ne_zero_of_matched D v a ha
+  have he0 : ∀ v : Valuation F Γ, normalizedBracketSup D v a ≠ 0 := fun v => derivative_factor_ne_zero_of_matched D v a ha
   have hBlockDimEq : ∀ (y : C.V) (e : (C.S y).Dir),
       size2 (pairMaxRatio (C.S y).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a)) =
                size2 (pairMaxRatio ((C.S y).w e) (reorderCoordinates (algebraMap K F z) i a)) ∧
-        size2 (f670928 D (C.S y).projectedUnitValuation a) = size2 (f670928 D ((C.S y).w e) a) := fun y e =>
+        size2 (normalizedBracketSup D (C.S y).projectedUnitValuation a) = size2 (normalizedBracketSup D ((C.S y).w e) a) := fun y e =>
     ⟨(min_ratio_dim_zero_congr _ _ (fun g => ((C.S y).size e g).symm) _).1,
       (derivative_factor_dim_zero_congr D _ _ (fun g => ((C.S y).size e g).symm) a).1⟩
   obtain ⟨hSourceDim, hSourceOrder⟩ := hBlockDimEq x d
@@ -806,7 +806,7 @@ theorem weighted_block_scaled_perm {F : Type} [Field F] (ζ : F) (a : Fin 4 → 
 theorem max_and_derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (a b : Fin 4 → F) (σ : Fin 4 ≃ Fin 4) (c : Fin 4 → F)
     (hb : ∀ j, b j = c j * a (σ j)) (hc : ∀ j, w (c j) = 1 ∧ D (c j) = 0) :
-    maxCoordValuation w b = maxCoordValuation w a ∧ f670928 D w b = f670928 D w a := by
+    maxCoordValuation w b = maxCoordValuation w a ∧ normalizedBracketSup D w b = normalizedBracketSup D w a := by
   have hw : ∀ j, w (b j) = w (a (σ j)) := fun j => by rw [hb, map_mul, (hc j).1, one_mul]
   have hComboValPerm : ∀ p q, w (derivativeBracket D b p q) = w (derivativeBracket D a (σ p) (σ q)) := by
     intro p q
@@ -823,7 +823,7 @@ theorem max_and_derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Al
       have := Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ (σ.symm j))
       simpa [hw] using this
   refine ⟨hn, ?_⟩
-  unfold f670928
+  unfold normalizedBracketSup
   rw [hn]
   congr 1
   apply le_antisymm
@@ -854,7 +854,7 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
     (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (B : Set F) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a)
     (hb : base_proof D a ⊆ B) (d : S.Dir)
     (hd : S.HasStableIntegralSubalgebra B d ∨ ∃ n : ℤ, 0 ≤ n ∧ S.hasCompatibleOrderValuation (pairing_radical_bound D (S.δ d) a (algebraMap K F z)) n d) (i : Fin 3) :
-    0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a) * f670928 D (S.w d) a) ∧
+    0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D (S.w d) a) ∧
       0 ≤ secondaryOrder (pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a)) := by
   have hZPow8 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hζ : S.w d (algebraMap K F z) = 1 := eighth_root_neg_one_has_value_one _ _ hZPow8
@@ -865,7 +865,7 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
     · exact ⟨map_one _, D.map_one_eq_zero⟩
     · exact ⟨hζ, hDerivZetaZero⟩
   have hPermutedBlockSpec := max_and_derivative_factor_unit_perm D (S.w d) a _ σ c hPermSpec hc'
-  have key : secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a)) = 0 ∧ 0 ≤ secondaryOrder (f670928 D (S.w d) a) := by
+  have key : secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a)) = 0 ∧ 0 ≤ secondaryOrder (normalizedBracketSup D (S.w d) a) := by
     rcases hd with hFirstDirCase | ⟨n, hn, hPositiveOrderCase⟩
     · have h := (hF K F D S a z 1 hz ha d B hb hFirstDirCase).2.2
       have haj : ∀ j, secondaryOrder (S.w d (a j)) = 0 := fun j => h _ ⟨j, j, Or.inl rfl⟩
@@ -890,7 +890,7 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
           · rcases order_max_eq_left_or_right (S.w d (reorderCoordinates (algebraMap K F z) i a 2))
               (S.w d (reorderCoordinates (algebraMap K F z) i a 3)) with h2 | h2 <;> rw [h2] <;> exact hBlockEntryOrderZero _
         rcases order_div_zero_or_sub _ (maxCoordValuation (S.w d) a) with h1 | h1 <;> omega
-      · unfold f670928
+      · unfold normalizedBracketSup
         have hs : secondaryOrder (Finset.univ.sup fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2)) = 0 :=
           order_univ_sup_eq_zero _ fun q => h _ ⟨q.1, q.2, Or.inr (Or.inr (Or.inr rfl))⟩
         rcases order_div_zero_or_sub
@@ -910,9 +910,9 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
   unfold pairNormalizedMinorBound
   rw [hPermutedBlockSpec.2]
   constructor
-  · rcases order_mul_zero_or_add (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a)) (f670928 D (S.w d) a)
+  · rcases order_mul_zero_or_add (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a)) (normalizedBracketSup D (S.w d) a)
       with h | h <;> omega
-  · rcases order_div_zero_or_sub (f670928 D (S.w d) a) (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a))
+  · rcases order_div_zero_or_sub (normalizedBracketSup D (S.w d) a) (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a))
       with h | h <;> omega
 
 theorem dim_order_coe (m : Multiplicative (ℝ ×ₗ ℤ)) :
@@ -1257,7 +1257,7 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
       exact ⟨i, L, fun x => ⟨hFlatAll x, hmax x (hM x)⟩⟩
     · exfalso
       obtain ⟨Φ, hΦ⟩ : ∃ Φ : C.V → ℝ, ∀ x,
-          Φ x = size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * f670928 D (C.S x).projectedUnitValuation a) := ⟨_, fun _ => rfl⟩
+          Φ x = size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D (C.S x).projectedUnitValuation a) := ⟨_, fun _ => rfl⟩
       obtain ⟨Z, hZDef⟩ : ∃ Z : C.V → Prop, ∀ x, Z x ↔ (Top (C.S x) a (algebraMap K F z) X ∧
           AdmissiblePairBounds D (C.S x).projectedUnitValuation (C.S x).δ0 (reorderCoordinates (algebraMap K F z) i a) X ∧
           ¬ ValuationAdmissibility D (C.S x).projectedUnitValuation (C.S x).δ0 (reorderCoordinates (algebraMap K F z) i a) X) := ⟨_, fun _ => Iff.rfl⟩
@@ -1285,7 +1285,7 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
         have hx' := (hZDef x).1 hx
         have hVertexNSpec := hNSpec K F D (C.S x) a z X hz ha hx'.1 i hx'.2.1 hx'.2.2
         have hdir : ∀ d, selectedPrimaryBoundSquared D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z) = X ^ 2 →
-            0 ≤ secondaryOrder (pairMaxRatio ((C.S x).w d) (reorderCoordinates (algebraMap K F z) i a) * f670928 D ((C.S x).w d) a) := by
+            0 ≤ secondaryOrder (pairMaxRatio ((C.S x).w d) (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D ((C.S x).w d) a) := by
           intro d hd
           rcases C.kinds x d with ⟨⟨x'', d''⟩, hAdjacentEdge⟩ | hk | hk
           · have hNextVertex := hnext x d x'' d'' hx hAdjacentEdge hd

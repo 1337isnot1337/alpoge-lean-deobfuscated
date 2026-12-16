@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.C.J
 open Matrix PureShimura2 PureShimura2.matrixSubring2
-open K (levelPowerOperator hcLe3 scaleOfGrowthBound o097893)
+open K (levelPowerOperator hcLe3 scaleOfGrowthBound le_affineLineGrading_of_le)
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
 open normProduct (criterion_of_coordinate_denominators)
 open M (hCrossIntegral FrobeniusNorm GeneralPosition2 SubFamily IsBoundedIntegral)

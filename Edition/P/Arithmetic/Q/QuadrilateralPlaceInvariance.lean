@@ -83,7 +83,7 @@ theorem quadrilateral_bound_of_two_inputs (hDirectional2 : DirectionalBoundsFrom
     by_cases z : HasSubmaximalPairing D (C.S C.root).projectedUnitValuation u
     · obtain ⟨i, hi⟩ := z
       obtain ⟨σ, hSigmaZero, hσ⟩ : ∃ σ : Equiv.Perm (Fin 4), σ 0 = 0 ∧
-          DiophantineExamples.o153732 D (C.S C.root).projectedUnitValuation (u ∘ σ) < DiophantineExamples.f670928 D (C.S C.root).projectedUnitValuation (u ∘ σ) :=
+          DiophantineExamples.o153732 D (C.S C.root).projectedUnitValuation (u ∘ σ) < DiophantineExamples.pairValuationSup D (C.S C.root).projectedUnitValuation (u ∘ σ) :=
         ⟨Equiv.swap 1 i.succ, Equiv.swap_apply_of_ne_of_ne (by decide) i.succ_ne_zero.symm, hi.trans_eq (derivative_bound_comp_perm _ _ _).symm⟩
       obtain ⟨L, Θ, h⟩ := hR K F D _ (s.comp_perm σ) (hPermInvariant σ) B (hSupportSub σ) (C.mono fun δ q => (t2 σ δ q).1) C.root hσ
       replace h : ∀ y, UniformValuationHypotheses (u ∘ σ) (C.S y) L Θ ∧ SeventhPowerBound (u ∘ σ) (C.S y) L Θ := h

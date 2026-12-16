@@ -52,7 +52,7 @@ end Constants
 
 def frameComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ), Nonempty ι →
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
-  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.o097893 dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.o097893 dep) * k * ε ≤ 1 / k →
+  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.coordIndexCard dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.coordIndexCard dep) * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
   (∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) P.N)) →
@@ -60,7 +60,7 @@ def frameComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [Deci
 
 def standardComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ), Nonempty ι →
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
-  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.o097893 dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.o097893 dep) * k * ε ≤ 1 / k →
+  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.coordIndexCard dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.coordIndexCard dep) * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
   (∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) P.N)) →

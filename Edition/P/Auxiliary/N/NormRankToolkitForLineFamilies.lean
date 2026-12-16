@@ -88,13 +88,13 @@ variable {Frame2 : Frame} {h i k c : ℕ} {Z Z' T : Type} [Fintype Z] [Fintype Z
 lemma kernel_approx_reindex {Φ Φ' : Z → T → T → LaurentPoly} (H : kernelApprox Frame2 h i k c Φ Φ') (r : Z' → Z) :
     kernelApprox Frame2 h i k c (fun z => Φ (r z)) fun z => Φ' (r z) := by
   have H' := H.weighted_sum_reindex2 (m := 0) (T' := Unit) (A := Unit) (fun _ _ _ _ => 1) (fun z _ _ _ => r z)
-    (fun _ _ _ _ => IsSign.one2.f670928) fun _ _ _ => by simp
+    (fun _ _ _ _ => IsSign.one2.varsInRange) fun _ _ _ => by simp
   exact (H'.reindex_endpoints (Equiv.punitProd T).symm).congr (fun _ _ _ => by simp) fun _ _ _ => by simp
 
 lemma kernel_approx_diagonal {f f' : Z → LaurentPoly} (H : kernelApprox Frame2 h i k c (fun z (_ _ : Unit) => f z) fun z _ _ => f' z) :
     kernelApprox Frame2 h i k c (fun z (a b : T) => f z * indicator2 (a = b)) fun z a b => f' z * indicator2 (a = b) := by
   have H' := H.weighted_sum_reindex2 (m := 0) (T' := T) (A := Unit) (fun _ a b _ => indicator2 (a = b)) (fun z _ _ _ => z)
-    (fun _ _ _ _ => (IsSign.indicator2 _).f670928) fun _ _ _ => by simpa using norm_indicator_le_one _
+    (fun _ _ _ _ => (IsSign.indicator2 _).varsInRange) fun _ _ _ => by simpa using norm_indicator_le_one _
   exact (H'.reindex_endpoints (Equiv.prodPUnit T).symm).congr (fun _ _ _ => by simp [mul_comm]) fun _ _ _ => by simp [mul_comm]
 end rw
 

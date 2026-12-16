@@ -49,12 +49,12 @@ lemma frame_flat_final (r) : (P.Frame2 k).Flat (P.totalDepth k + 1) r P.h := by
 private lemma BoxBudget.le_refl3 (p : BoxBudget) : p.Le p := ⟨le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
 private lemma BoxBudget.zero_add_le (p : BoxBudget) : BoxBudget.Le (⟨0, 0, 0, 0, 0⟩ + p) p :=
   ⟨(zero_add _).le, (zero_add _).le, (zero_add _).le, (zero_add _).le, (zero_add _).le⟩
-private lemma BoxBudget.zero_add_depth (p : BoxBudget) : (⟨0, 0, 0, 0, 0⟩ + p : BoxBudget).f670928 = p.f670928 := zero_add _
+private lemma BoxBudget.zero_add_depth (p : BoxBudget) : (⟨0, 0, 0, 0, 0⟩ + p : BoxBudget).span = p.span := zero_add _
 
 lemma box_of_final_interval_bounds (h : Orthogonal2 k choiceData P) (X : HasUniformLogStageBound choiceData.x choiceData.C choiceData.C₂) (Y : HasUniformBoxBound choiceData.e' choiceData.x choiceData.C choiceData.C₃) (hK : 0 < choiceData.K) {φ}
     (hφ : UniformFourVertexRepresentation (choiceData.x + 1) choiceData.K P.C₀ P.C₀' choiceData.β P.n φ) {J₁ J₂ Kv : Type} [Fintype J₁] [Fintype J₂] [Fintype Kv]
     (h1 : card J₁ ≤ card P.BlockIndex * card (P.FirstSlots k) + (P.π + (P.baseScale2 + (P.firstRadius * 2 + P.layoutScale)))) (h2 : card J₂ ≤ P.W₀ + P.sizeFactor)
-    (h3 : card Kv ≤ P.secondVolume k) (i) (hi : P.totalDepth k + 1 ≤ i) (hr : i + (P.boxFinset k choiceData).f670928 ≤ P.r k choiceData) :
+    (h3 : card Kv ≤ P.secondVolume k) (i) (hi : P.totalDepth k + 1 ≤ i) (hr : i + (P.boxFinset k choiceData).span ≤ P.r k choiceData) :
     @Box _ _ (P.combinedValue k choiceData φ) (P.Frame2 k) P.h i (P.boxFinset k choiceData) _ (both
       (globalFlaggedConsistency (T := P.T) (J := J₁) (CodeBit := Fin P.T ⊕ Fin P.T) (Kv := BinaryVector (P.l + 1)))
       (both (globalFlaggedConsistency (J := J₂) (CodeBit := Fin P.T ⊕ Fin P.T) (Kv := Kv))
@@ -63,11 +63,11 @@ lemma box_of_final_interval_bounds (h : Orthogonal2 k choiceData P) (X : HasUnif
   have env : FrameSetup (P.combinedValue k choiceData φ) (P.Frame2 k) choiceData.x choiceData.C P.T P.h (P.totalDepth k + 1) (P.r k choiceData) P.v₀ choiceData.K P.n :=
     ⟨frame_flat_final _, h.Delta_le_v_zero_mul_two_pow_T, h.ten_pow_eight_le_T, h.n_pos, h.n_le_T, hK, P.C₀, P.C₀', choiceData.β, φ, hφ,
       fun j h1 h2 => (Val.block_has h1 h2).mono Val.le_sum_left, h.scaled_h_le_C_zero_mul_capacity, h.scaled_C_sq_le_C_zero, h.scaled_C_sq_bound_le_C_zero_aux, h.constant_sum_mul_n_le_D⟩
-  have e0 : (P.stageCost choiceData (2 ^ (P.l + 1))).f670928 = 3 * P.logT := rfl
-  have e1 : (P.stageCost choiceData (P.secondVolume k)).f670928 = 3 * P.logT := rfl
-  have hFinalEqLam : (P.finalCost choiceData).f670928 = P.lam := rfl
-  have e2 : (P.stageCost choiceData (P.secondVolume k) + P.finalCost choiceData).f670928 = 3 * P.logT + P.lam := rfl
-  have hNestedLogTEq : (P.boxFinset k choiceData).f670928 = 3 * P.logT + (3 * P.logT + P.lam) := rfl
+  have e0 : (P.stageCost choiceData (2 ^ (P.l + 1))).span = 3 * P.logT := rfl
+  have e1 : (P.stageCost choiceData (P.secondVolume k)).span = 3 * P.logT := rfl
+  have hFinalEqLam : (P.finalCost choiceData).span = P.lam := rfl
+  have e2 : (P.stageCost choiceData (P.secondVolume k) + P.finalCost choiceData).span = 3 * P.logT + P.lam := rfl
+  have hNestedLogTEq : (P.boxFinset k choiceData).span = 3 * P.logT + (3 * P.logT + P.lam) := rfl
   have hF := frame_flat_final (k := k) (P := P) (P.r k choiceData)
   have hAtIndex := X _ _ _ _ _ _ _ _ _ env i _ (P.T + P.T) (2 ^ (P.l + 1)) P.v P.logT hi (by omega) rfl h.triple_T_pow_le_two_pow_l_succ h.scaled_index_count_le_v h.three_quarter_pow_mul_l_capacity_le_v h.C_two_mul_v_zero_le_v
     h.C_two_mul_v_le_two_pow_T J₁ (Fin P.T ⊕ Fin P.T) (BinaryVector (P.l + 1)) h1 (by simp) (by simp)
@@ -140,7 +140,7 @@ lemma gradedFamily (h : Orthogonal2 k choiceData P) (L : recursiveStep k.a k.e k
   have hMono := ((FrameReduction.of_dist_le2 (product_reduction_zero_cost (T := P.T) (Q := Fin P.W₀) (t := P.T₂ + P.l₂) E)).trans (hRMono.trans hBoth)).mono
     le_rfl (BoxBudget.zero_add_depth _) (BoxBudget.zero_add_le _)
   have hP : FrameReduction (P.Frame2 k) (1 + k.e * P.I₁ + j * P.k₁ k) P.c (P.pre k) _ _ := (FrameReduction.of_dist_le2 (reduce_to_global_consistency (P.toLayout k ε ψ cn) (prodGates E))).trans (hMono.both (k := globalFlaggedConsistency) (fun _ => IsSign.indicator2 _))
-  have hpe : (P.pre k).f670928 = P.k₁ k := by show 0 + (k.e * P.I₂ + 1) = _; omega
+  have hpe : (P.pre k).span = P.k₁ k := by show 0 + (k.e * P.I₂ + 1) = _; omega
   have c1 : card (P.toLayout k ε ψ cn).PortIndex ≤ card P.BlockIndex * card (P.FirstSlots k) + (P.π + (P.baseScale2 + (P.firstRadius * 2 + P.layoutScale))) := by simp
   have hCardLe : card (Fin (P.secondScale k) ⊕ (BinaryVector (P.T₂ + P.l₂) × P.FirstLayer k)) ≤ P.secondVolume k := by
     rw [Fintype.card_sum, hX, Fintype.card_fin]; rfl

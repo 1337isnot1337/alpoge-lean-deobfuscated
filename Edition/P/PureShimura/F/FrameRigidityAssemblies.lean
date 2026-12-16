@@ -48,7 +48,7 @@ theorem consequence_of_rigidity_and_derivations (lx : FrameRigidityStatement) (d
   · obtain ⟨Z, rfl, t⟩ := exists_nilpotent_of_block s
     rw [pow_one] at hOrderAux m
     have t := scheme_bound_of_valuation_and_height t p
-    obtain ⟨altEval, Y, -, y, -, f'⟩ := o097893 K o E.isChartPlace_span_prime ev (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) (IsIrreducibleClosed.neg2 fun i z => m i fun q => z (Subtype.ext q))) isLatticeAutomorphism_one)
+    obtain ⟨altEval, Y, -, y, -, f'⟩ := exists_lift_weightTriangular_mul_inv K o E.isChartPlace_span_prime ev (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) (IsIrreducibleClosed.neg2 fun i z => m i fun q => z (Subtype.ext q))) isLatticeAutomorphism_one)
       (pi_dvd_exp_neg_mul_of_weight_lt isWeightTriangular_one)
     exact ⟨altEval, _, (E.on N r1 v y t f').2 Q hOrderAux⟩
   obtain ⟨B, rfl⟩ := Nat.exists_eq_add_one.2 hBCondition
@@ -75,7 +75,7 @@ theorem consequence_of_frame_rigidity (lx : FrameRigidityStatement) : thetaQuoti
     obtain rfl : r = e.s.low k := by_contra fun q => v (Pi.single_eq_of_ne q _)
     have := e.hH.2.2 (e.s.low k); rw [(e.s.low k).2] at this; omega, trivial⟩
   have t := (pow_three _).trans (G.degree_blockSum_ge z z z)
-  obtain ⟨ψ, Y, -, y, ay, fl⟩ := o097893 K (bounded_descent_of_flatness u.1) (dividedPowerCond_span_prime fact_prime E.monic_relation_bound pa) (MvPowerSeries.C.comp x)
+  obtain ⟨ψ, Y, -, y, ay, fl⟩ := exists_lift_weightTriangular_mul_inv K (bounded_descent_of_flatness u.1) (dividedPowerCond_span_prime fact_prime E.monic_relation_bound pa) (MvPowerSeries.C.comp x)
     (bounded_mul4 (adExp_preserves_of_irreducibleClosed G (ad_cube_zero_neg (scheme_bound_of_valuation_and_height t p)) fun _ _ => trivial) (map_ringHom2 a MvPowerSeries.C)) (pi_dvd_exp_neg_mul_of_weight_lt (isWeightTriangular_map f _))
   have key : ∀ {A : Type} [CommRing A] (τ : _ →+* A) (ι : e.w.V →+* A), τ.comp MvPowerSeries.C = ι →
       IsPrimrecBoundedIndex e.H (selectCoordinateBlock c) (Ideal.span {(p : A)}) (ι.comp x) (τ.comp ψ) (Y.map τ) ∧

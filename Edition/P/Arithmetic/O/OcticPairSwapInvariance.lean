@@ -95,8 +95,8 @@ def swapIndex (i : Fin 4) : Fin 4 := ![2, 3, 0, 1] i
 theorem minor_swap_pairs (a : Fin 4 → F) (i j : Fin 4) : derivativeBracket D (swapPairs3 a) i j = derivativeBracket D a (swapIndex i) (swapIndex j) := by
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem normalized_minor_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : f670928 D w (swapPairs3 a) = f670928 D w a := by
-  unfold f670928
+theorem normalized_minor_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : normalizedBracketSup D w (swapPairs3 a) = normalizedBracketSup D w a := by
+  unfold normalizedBracketSup
   rw [coordinate_sup_swap_pairs]
   congr 1
   apply le_antisymm
@@ -318,10 +318,10 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
   have hComboNe2 : w (derivativeBracket D a 0 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr hp
   have hqw : w (derivativeBracket D a q.1 q.2) ≠ 0 := fun h0 => hComboNe2 (le_antisymm ((hmax 0 1).trans h0.le) zero_le)
   have hComboNe : derivativeBracket D a q.1 q.2 ≠ 0 := (Valuation.ne_zero_iff _).mp hqw
-  have hep : f670928 D w a = w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) := by
-    unfold f670928; rw [hq, hN, map_div₀, map_pow]
+  have hep : normalizedBracketSup D w a = w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) := by
+    unfold normalizedBracketSup; rw [hq, hN, map_div₀, map_pow]
   obtain ⟨s, hR, hz, -⟩ := hDataZ
-  have hInvariant : f670928 D w (homogeneous_vanish_of_generic s a) = f670928 D w a ∧ normalizedOcticDifference w (homogeneous_vanish_of_generic s a) = normalizedOcticDifference w a ∧
+  have hInvariant : normalizedBracketSup D w (homogeneous_vanish_of_generic s a) = normalizedBracketSup D w a ∧ normalizedOcticDifference w (homogeneous_vanish_of_generic s a) = normalizedOcticDifference w a ∧
       o153732 D w (homogeneous_vanish_of_generic s a) = o153732 D w a ∧ firstPairMaxRatio w (homogeneous_vanish_of_generic s a) = w (a 0 / a 2) := by
     cases s
     · exact ⟨rfl, rfl, rfl, hem⟩
@@ -334,7 +334,7 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
   obtain ⟨hs1, hsMid, hAuxBound3, hsAux⟩ := hInvariant
   unfold primaryBoundSquared at hz
   have hpos : octicPairingBoundTerm D w (homogeneous_vanish_of_generic s a) ≤ X ^ 2 := hz ▸ le_max_of_le_left (le_max_right _ _)
-  have hSqLe : (o153732 D w a * f670928 D w a) ^ 2 ≤ X ^ 2 := by
+  have hSqLe : (o153732 D w a * normalizedBracketSup D w a) ^ 2 ≤ X ^ 2 := by
     rw [← hs1, ← hAuxBound3]; exact hz ▸ le_max_of_le_left (le_max_left _ _)
   have h4 : w 4 < 1 := (valuation_four_eight_le_two hw).1.trans_lt hw
   obtain ⟨m, hm0, hmw, hmLt⟩ : ∃ m : F, m ≠ 0 ∧
@@ -413,13 +413,13 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
       unfold o153732
       rw [hN, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul' (le_max_left _ _) le_rfl
-    have hProdLe14 : o153732 D w a * f670928 D w a ≤ X :=
+    have hProdLe14 : o153732 D w a * normalizedBracketSup D w a ≤ X :=
       (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp hSqLe
     rw [key, map_mul, map_mul]
     calc w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) * _
         < w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) :=
           mul_lt_of_lt_one_right hp0 hr
-      _ ≤ o153732 D w a * f670928 D w a := by rw [hep]; exact mul_le_mul' hnn le_rfl
+      _ ≤ o153732 D w a * normalizedBracketSup D w a := by rw [hep]; exact mul_le_mul' hnn le_rfl
       _ ≤ X := hProdLe14
 
 theorem weighted_symbol_swap_sub_lt [CharZero F] {w : Valuation F Γ} {δ : F → F} {a : Fin 4 → F} {X : Γ}

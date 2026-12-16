@@ -98,7 +98,7 @@ theorem frame_bound_of_signed_expansion [Val] {P : ProductExpansionParams} {k σ
     intervalFactor (centeredMatrixOfCode finSumFinEquiv) component2 P.σ σ₁ R₀ R₁, outputMatrix e, ?_,
     (intervalModel_circuit_bound hV.1 finSumFinEquiv n₀ n₁ hT rfl (hQ.trans h5) (by simpa using h3) h4).mono ?_ le_rfl
       fun _ _ => rfl,
-    fun z => ⟨by simpa using (isSign_intervalModel s₀ s₁ z).norm_from_zero_le, (isSign_intervalModel s₀ s₁ z).f670928⟩,
+    fun z => ⟨by simpa using (isSign_intervalModel s₀ s₁ z).norm_from_zero_le, (isSign_intervalModel s₀ s₁ z).varsInRange⟩,
     dependsOnOneCoord_regroup e, fun h => ?_⟩
   · simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
     nlinarith [Nat.mul_le_mul_left (card Q) (by omega : 2 ≤ T),
@@ -116,7 +116,7 @@ theorem frame_bound_of_signed_expansion [Val] {P : ProductExpansionParams} {k σ
   · refine (hV.rw (h := h) (c := P.c) (m := 0) (Y := Unit) (Q := BinaryVector T × Q)
       (by simpa [mul_comm] using h1)
       (fun (_ : BinaryVector T → Q × X → F) (_ _ : Unit) _ => 1) (fun z _ _ _ q i => z q.1 (q.2, i))
-      (fun _ _ _ _ => IsSign.one2.f670928) (by simp) le_rfl).congr (fun z _ _ => ?_) fun z _ _ => ?_
+      (fun _ _ _ _ => IsSign.one2.varsInRange) (by simp) le_rfl).congr (fun z _ _ => ?_) fun z _ _ => ?_
     · simp [prodGates, Fintype.prod_prod_type]
     · open ValuationTheory in
       rw [sum_intervalModel_eq hV.1 (hProdCard ▸ h2)

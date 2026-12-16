@@ -59,10 +59,10 @@ variable {D : Datum2}
 theorem reduced_unit_automorph_and_inv {u u'} (w : LinearGroup.LocalCompatibility2 D u u') (p : 0 < N) (z : (N : A) = 0) : harm D.L (intCastMatrixHom A (u N)) ∧ intCastMatrixHom A (u N) * intCastMatrixHom A (u' N) = 1 :=
   ⟨fun x => by simpa using right_independent_of_basis_change (t := 1) (fun x => by simpa using cast_eq_of_congr_of_char z (w.monoElt N p x).1) x,
     by rw [← map_mul, cast_eq_of_congr_of_char z (w.inv N p).2, map_one]⟩
-theorem proj (f670928 : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : ∃ (N : ℕ) (ι : Type) (_ : Fintype ι) (β : ι → ℂ) (z : ι → SquareMatrix D.n ℤ), 0 < N ∧
+theorem proj (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : ∃ (N : ℕ) (ι : Type) (_ : Fintype ι) (β : ι → ℂ) (z : ι → SquareMatrix D.n ℤ), 0 < N ∧
     (∀ k, IsIntegral ℤ (β k) ∧ ∀ x, z k * ad D.L ℤ x = ad D.L ℤ x * z k) ∧ ∀ π, π = ∑ k, β k • intCastMatrixHom ℂ (z k) →
     (∀ g g', g * g' = 1 → D.Hom D g → Commute π (criterion_of_coordinate_denominators g)) ∧ (∀ y ∈ D.X, D.complexAdjoint y * π = 0) ∧ ∀ x, (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) → π *ᵥ x = N • x := by
-  obtain ⟨e, h, al, hESpec2, -⟩ := f670928 D
+  obtain ⟨e, h, al, hESpec2, -⟩ := hIdempotentExists D
   obtain ⟨K, N, _, hPos13, k⟩ := den (x := fun i : _ × _ => (e i.1 i.2 : ℂ)) fun i => mem_algebraicClosure_iff.2
     ((al _ _).algHom Complex.ofRealHom.toRatAlgHom)
   haveI : NumberField K := {}
@@ -98,7 +98,7 @@ theorem proj (f670928 : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : �
   rw [hP, map_nsmul, map_sub, map_one, smul_mulVec, sub_mulVec, one_mulVec, show Complex.ofRealHom.mapMatrix e *ᵥ x = 0 from funext fun i => Complex.ext
     ((l Complex.reLm e i).trans (congrFun (this _) i)) ((l Complex.imLm e i).trans (congrFun (this _) i)), sub_zero]
 
-theorem centralizer_congr_of_span (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (f670928 : scaleFactor5.AlgebraicIdempotentExists) : CentralizerSimilitudeCongr := by
+theorem centralizer_congr_of_span (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) : CentralizerSimilitudeCongr := by
   intro D M e M0 hMSpec e0 hESpec
   have lv := fun N => (canonical_heights_holds3 D N).1
   let G := (fun γ : IntGL D.n => γ.1 ^ e) '' D.level2 M
@@ -173,7 +173,7 @@ theorem centralizer_congr_of_span (main_statement_of_theta_inputs : AdjointBasis
     have a2 := pairEntry d1 x y
     simp at a1 a2 ⊢
     rw [← a1, a2]; ring
-  obtain ⟨N, ι, _, y, z, hPos13, h1, h2⟩ := proj f670928 D
+  obtain ⟨N, ι, _, y, z, hPos13, h1, h2⟩ := proj hIdempotentExists D
   obtain ⟨s, N', q, r⟩ := Nat.exists_eq_pow_mul_and_not_dvd (mul_ne_zero (Int.natAbs_ne_zero.2 c0) hPos13.ne') p hp.one_lt.ne'
   obtain ⟨J, hJEq⟩ : ∃ J, J = j + (s + i * 6) := ⟨_, rfl⟩
   let π : SquareMatrix D.n v.V := ∑ k, (⟨_, PairingBoxLowerBound.mem_of_isIntegral6 v.V (h1 k).1⟩ : v.V) • intCastMatrixHom _ (z k)

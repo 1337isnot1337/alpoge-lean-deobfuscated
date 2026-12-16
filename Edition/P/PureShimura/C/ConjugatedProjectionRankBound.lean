@@ -120,7 +120,7 @@ theorem section_mul_ad (x) : s * ad D.L ℝ x = ad D₀.L ℝ (s *ᵥ x) * s := 
   rw [← ad_mul_section_proj S, S.pm.1, Matrix.mul_assoc s, Matrix.mul_assoc s, ← S.ad, mulVec_mulVec, S.hOrderAux, c.1.ad, ← Matrix.mul_assoc, S.isFormula_set_eq]
 theorem pairForm_pull_section (y u) : hPolar D (reindexRat ι y) ((g * realMatrix ι) *ᵥ u) = hPolar D₀ y ((s * (g * realMatrix ι)) *ᵥ u) := by
   have : ad D.L ℝ (reindexRat ι y) * (g * realMatrix ι) = g * realMatrix ι * ad D₀.L ℝ y := by
-    rw [← S.f670928, ← Matrix.mul_assoc, c.1, ← c.1.ad, show g *ᵥ reindexRat ι y = _ from mulVec_mulVec y g (realMatrix ι), S.ad, Matrix.mul_assoc,
+    rw [← S.idem_mul_proj, ← Matrix.mul_assoc, c.1, ← c.1.ad, show g *ᵥ reindexRat ι y = _ from mulVec_mulVec y g (realMatrix ι), S.ad, Matrix.mul_assoc,
       Matrix.mul_assoc _ (ad _ _ _), S.pm.1, ← Matrix.mul_assoc, ← Matrix.mul_assoc _ s, S.hOrderAux]
   rw [hPolar, hPolar, PrimeFiltrationFamily.twisted_killing_pairing_eq, PrimeFiltrationFamily.twisted_killing_pairing_eq, mulVec_mulVec u (twistMatrix _ _), mulVec_mulVec u (twistMatrix _ _), exceptionRateNNReal this, exceptionRateNNReal (S.pm.1 y), ← mulVec_mulVec u _ (twistMatrix _ _),
     ← mulVec_mulVec u _ (twistMatrix _ _),

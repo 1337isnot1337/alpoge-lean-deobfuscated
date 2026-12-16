@@ -16,8 +16,8 @@ open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
 open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion ContainsSpecialLinear2 criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j n : ℕ} {v : Place2 p} {V : ValuationSubring ℂ}
-theorem exists_projector {ℱ : ℕ → ℕ} (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) {D : Datum2} {R₀} (s₀ : PureShimuraBounds2.isBoundedDatum D R₀) : ∃ E, KernelProjector D E ∧ PureShimuraBounds2.M.setB (ℱ R₀) fun _ v => IsEquivariantProjection v E := by
-  obtain ⟨e, hElementCondition, al, cm, -⟩ := f670928 D
+theorem exists_projector {ℱ : ℕ → ℕ} (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) {D : Datum2} {R₀} (s₀ : PureShimuraBounds2.isBoundedDatum D R₀) : ∃ E, KernelProjector D E ∧ PureShimuraBounds2.M.setB (ℱ R₀) fun _ v => IsEquivariantProjection v E := by
+  obtain ⟨e, hElementCondition, al, cm, -⟩ := hIdempotentExists D
   obtain ⟨sq, hSquareAux, -⟩ := e2 D e hElementCondition
   let r := Complex.ofRealHom.mapMatrix (m := Fin D.n)
   have hComplexMapMulVec : ∀ y, r e *ᵥ permutationTags y = permutationTags (e *ᵥ y) := fun y => funext fun i => (Complex.ofRealHom.map_mulVec e y i).symm
@@ -99,7 +99,7 @@ theorem exists_basepoint_with_frobenius_lifts {ℱ : ℕ → ℕ} {S : Scheme2} 
   obtain ⟨I, τ, t⟩ := (inj T m v.V p G _).1 ((one_smul ℂˣ x).symm ▸ pt : m.CoordinateFamily v.V ((1 : ℂˣ) • x))
   obtain ⟨s', Φ', B⟩ := b 1 I τ t ((one_smul ℂˣ x).symm ▸ r')
   exact hZero5 T m v.V p G _ _ _ _ _ _ A B L (size2 N j A _ c l ty)
-theorem basepoint_frob_inertia_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (inj : GoodPointStatement) (main_of_good_point_and_comparison : frobenius_lift_of_scaled_point) (hZero5 : hasFamilySizeWithAdvice) (twisted_minor_bound_holds : factorial_power_intertwined_mod_subgroup) (t1 : DiagonalTorsionMultiplicative)
+theorem basepoint_frob_inertia_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (inj : GoodPointStatement) (main_of_good_point_and_comparison : frobenius_lift_of_scaled_point) (hZero5 : hasFamilySizeWithAdvice) (twisted_minor_bound_holds : factorial_power_intertwined_mod_subgroup) (t1 : DiagonalTorsionMultiplicative)
     (cnAux : CentralizerSimilitudeCongr) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S) (roots : PureShimuraBounds2.M.ExistsBoundedBaseRep ℱ) (slotLabels : PureShimuraBounds2.M.DiagonalAbsoluteValueEstimates ℱ S) (tor : PureShimuraBounds2.M.ConditionalRationalTorsionBound ℱ) (unramBound : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S)
     (thirdBound : PureShimuraBounds2.M.GaloisActionLevelCongruence ℱ S) (cn : PureShimuraBounds2.M.CentralizerSimilitudeCongr ℱ) : PureShimuraBounds2.M.BasepointFrobInertiaSpec (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D C 𝔱 R one e₀ hSetup18
@@ -112,7 +112,7 @@ theorem basepoint_frob_inertia_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGr
   have r := xs.embed2
   have rK : m.CoordinatesIn (PureShimuraBounds2.M.boundedAlgField (ℱ (ℱ R))) x := xs.hFirstCoord2
   have fx := galois_fixed_field_fixes_point (R := (ℱ (ℱ R))) z₀.up
-  obtain ⟨E, P, h3⟩ := exists_projector f670928 e2 eq_zero_of_posDef_conj en hSetup18.1
+  obtain ⟨E, P, h3⟩ := exists_projector hIdempotentExists e2 eq_zero_of_posDef_conj en hSetup18.1
   have h := PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and h1 h3) (PureShimuraBounds2.M.valData_and (unramBound.smul_up_eq_self (ℱ (ℱ R))) PureShimuraBounds2.M.valData_ne_three)) (PureShimuraBounds2.M.valData_and (size2 D C 3 T o m _ z₀).2.1 (thirdBound D C 3 T o m _ z₀))
   choose N₀ hPos13 cm using fun g : T.G => cnAux D 3 _ three_pos dvd_rfl (finiteIndex m m g).factorial_pos one.2.1
   obtain ⟨N₁, _, hLevelCondition, c1⟩ := cn D 3 R hSetup18.1 PureShimuraBounds2.M.logT_three2 one.2.1
@@ -156,11 +156,11 @@ open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTor
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
   {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n}
 open PureShimura2.normProduct (LocalAlgebraicChart IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible)
-theorem exists_effective_reduction_data {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (mk : PureShimuraBounds2.M.GaloisActionLevelCongruence ℱ S) {R}
+theorem exists_effective_reduction_data {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (mk : PureShimuraBounds2.M.GaloisActionLevelCongruence ℱ S) {R}
     (z₀ : PureShimuraBounds2.M.Z S R o C 3 m) : ∃ E, PureShimuraBounds2.M.setB (ℱ R) fun _ v => consistentBlockSum C o m E v := by
   obtain ⟨-, -, is, _, _⟩ := z₀.to_combined_input
   have := isGrowth.selectCoordinateBlock z₀.sd.1
-  obtain ⟨E, P, h⟩ := exists_projector f670928 e2 eq_zero_of_posDef_conj en z₀.sd
+  obtain ⟨E, P, h⟩ := exists_projector hIdempotentExists e2 eq_zero_of_posDef_conj en z₀.sd
   exact ⟨E, PureShimuraBounds2.M.valData_mono_imp (PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and h (PureShimuraBounds2.M.valData_of_large_primes (PureShimuraBounds2.M.large_primes_valid_act isGrowth R D.n three_pos))) (exists_model_with_given_periods D C 3 T o m R z₀).2)
     (PureShimuraBounds2.M.valData_and (size2 D C 3 T o m R z₀).2.1 (mk D C 3 T o m R z₀))) fun _ _ _ ⟨⟨⟨a, b⟩, c⟩, d, e⟩ =>
       ⟨is, P, a, c.1, b, e, fun N j A r s t => (c.2.2.2.2 N j A r s t).imp_right And.left, c.2.1, d⟩⟩
@@ -177,7 +177,7 @@ theorem special_point_frobenius_fixed {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowt
     exact (w l).symm.subst (motive := (· ∈ PureShimuraBounds2.M.boundedAlgField (ℱ R))) (mul_mem (eq_inv_of_mul_eq_one_left ((w i).symm.trans z) ▸ inv_mem (rK i)) (rK l))
   exact ⟨PureShimuraBounds2.M.valData_mono_imp (fieldInput2.smul_up_eq_self (ℱ R)) fun _ _ _ f σ F => k σ (f σ (.inl F)),
     PureShimuraBounds2.M.splitData_mono_imp (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.valData_to_split (fieldInput2.smul_up_eq_self (ℱ R))) (PureShimuraBounds2.M.splitData_hypothesis (ℱ R))) fun _ _ _ f σ F => k σ (f.1 σ (.inr ⟨f.2, F⟩))⟩
-theorem split_prime_hecke_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (inj : GoodPointStatement) (framework_mem_of_intertwine : exists_adapted_valuation_of_chart) (exists_good_translate_holds : exists_translate_compatible_reduction) (period_matrices_of_integral_pairing : FrobeniusLiftingProperty) (progression2 : BoundedWeightEigenbasis) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ)
+theorem split_prime_hecke_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (inj : GoodPointStatement) (framework_mem_of_intertwine : exists_adapted_valuation_of_chart) (exists_good_translate_holds : exists_translate_compatible_reduction) (period_matrices_of_integral_pairing : FrobeniusLiftingProperty) (progression2 : BoundedWeightEigenbasis) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ)
     (al : PureShimuraBounds2.M.GoodReductionAndHeckeBounds ℱ S) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (mk : PureShimuraBounds2.M.GaloisActionLevelCongruence ℱ S) (rec : PureShimuraBounds2.M.GeneralFrobAndReductionSpec ℱ S)
     (mulVec_mem2 : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (levelSubgroupEtaleReduction_holds : PureShimuraBounds2.M.LevelSubgroupEtaleReduction ℱ S) : PureShimuraBounds2.M.SplitPrimeAllLevelHeckeSpec (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D c 𝔱 R hSetup18
@@ -187,7 +187,7 @@ theorem split_prime_hecke_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth 
   have is := z₀.is
   obtain ⟨x, rfl, xs⟩ := (exists_model_with_given_periods D _ 3 T o m _ z₀).1 c (progression2 D c 𝔱 hundred_le_lam).1 (PureShimuraBounds2.M.coords_bounded_mono hSetup18.2.2.1)
   have r := xs.embed2
-  obtain ⟨E, ev⟩ := exists_effective_reduction_data isGrowth f670928 e2 eq_zero_of_posDef_conj en exists_model_with_given_periods size2 mk z₀
+  obtain ⟨E, ev⟩ := exists_effective_reduction_data isGrowth hIdempotentExists e2 eq_zero_of_posDef_conj en exists_model_with_given_periods size2 mk z₀
   have h := PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and ev (PureShimuraBounds2.M.valData_of_large_primes xs.point2)) (special_point_frobenius_fixed isGrowth fieldInput2 toPoint2 z₀.up xs (progression2 D _ 𝔱 hundred_le_lam).1 (PureShimuraBounds2.M.coords_bounded_mono hSetup18.2.2.1)).1
   obtain ⟨⟨r1, r2⟩, -⟩ := rec D (S.C D) _ 𝔱 R rfl hSetup18
   refine ⟨PureShimuraBounds2.M.valData_mono_imp (PureShimuraBounds2.M.valData_and h r1) ?_, PureShimuraBounds2.M.splitData_mono_imp (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.splitData_and r2 (levelSubgroupEtaleReduction_holds D _ 𝔱 3 T o m _ hSetup18.up z₀))
@@ -213,7 +213,7 @@ theorem split_prime_hecke_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth 
     rw [← rho_mul_apply, show a * η⁻¹ = η⁻¹ * (η * a * η⁻¹) by group, rho_mul_apply,
       (m.mem_integral_iff.1 h).1 (η * a * η⁻¹) (le d η A' k' hk ((mul_assoc 3 M _).symm ▸ l') q)],
     (m.mem_integral_iff.1 ((iso.1 _).1 ((rho_rho_inv η f).symm ▸ mem_of_le4 bot_le h))).2⟩)
-theorem local_lift_frame_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (exists_good_translate_holds : exists_translate_compatible_reduction) (period_matrices_of_integral_pairing : FrobeniusLiftingProperty) (progression2 : BoundedWeightEigenbasis) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S)
+theorem local_lift_frame_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (exists_good_translate_holds : exists_translate_compatible_reduction) (period_matrices_of_integral_pairing : FrobeniusLiftingProperty) (progression2 : BoundedWeightEigenbasis) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S)
     (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (mk : PureShimuraBounds2.M.GaloisActionLevelCongruence ℱ S) (rec : PureShimuraBounds2.M.GeneralFrobAndReductionSpec ℱ S) (levelSubgroupEtaleReduction_holds : PureShimuraBounds2.M.LevelSubgroupEtaleReduction ℱ S) : PureShimuraBounds2.M.LocalLiftToCongruenceFrame (PureShimuraBounds2.hxPolar ℱ) S := by
   rintro D c 𝔱 _ T o m R hSetup18 z₀ rfl
   obtain ⟨M0, hBaseLevel, is, -⟩ := z₀.to_combined_input
@@ -221,7 +221,7 @@ theorem local_lift_frame_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth :
   have hundred_le_lam := hSetup18.2.1
   obtain ⟨x₀, rfl, xs⟩ := (exists_model_with_given_periods D _ 3 T o m R z₀).1 c (progression2 D c 𝔱 hundred_le_lam).1 hSetup18.2.2.1
   have r := xs.embed2
-  obtain ⟨E, ev⟩ := exists_effective_reduction_data isGrowth f670928 e2 eq_zero_of_posDef_conj en exists_model_with_given_periods size2 mk z₀
+  obtain ⟨E, ev⟩ := exists_effective_reduction_data isGrowth hIdempotentExists e2 eq_zero_of_posDef_conj en exists_model_with_given_periods size2 mk z₀
   refine PureShimuraBounds2.M.splitData_mono_imp (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.splitData_and (rec D (S.C D) _ 𝔱 R rfl hSetup18).1.2 (levelSubgroupEtaleReduction_holds D _ 𝔱 3 T o m R hSetup18 z₀))
     (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.valData_to_split ev) (special_point_frobenius_fixed isGrowth fieldInput2 toPoint2 z₀.up xs (progression2 D _ 𝔱 hundred_le_lam).1 (PureShimuraBounds2.M.coords_bounded_mono hSetup18.2.2.1)).2)) ?_
   rintro p v hp ⟨⟨rc, intervalProjection2⟩, ev, fx⟩ s δ Φ x I τ w y ty projectiveNumerator hOneLeZ2 B W pt h
@@ -251,7 +251,7 @@ open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2
 open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion ContainsSpecialLinear2 criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
   {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n}
-theorem torsion_reduction_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (inj : GoodPointStatement) (framework_mem_of_intertwine : exists_adapted_valuation_of_chart) (progression2 : BoundedWeightEigenbasis) (t1 : DiagonalTorsionMultiplicative) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S)
+theorem torsion_reduction_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (inj : GoodPointStatement) (framework_mem_of_intertwine : exists_adapted_valuation_of_chart) (progression2 : BoundedWeightEigenbasis) (t1 : DiagonalTorsionMultiplicative) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S)
     (tor : PureShimuraBounds2.M.ConditionalRationalTorsionBound ℱ) (chainStep4 : PureShimuraBounds2.M.LocalFrobLiftFromOrbit ℱ S) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S) (rec : PureShimuraBounds2.M.GeneralFrobAndReductionSpec ℱ S) (primePowerOrbit : PureShimuraBounds2.M.GeneralPrimePowerOrbit ℱ S) (splitInput : PureShimuraBounds2.M.DerivationKernelCondition ℱ S)
     (valInput : PureShimuraBounds2.M.SplitPrimeAllLevelHeckeSpec ℱ S) (hFamilyAux15 : PureShimuraBounds2.M.LocalLiftToCongruenceFrame ℱ S) : PureShimuraBounds2.M.NestedSplitFrobSimilitude (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D c 𝔱 R hSetup18 m₀ m0' hParameterCondition
@@ -262,7 +262,7 @@ theorem torsion_reduction_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth 
   obtain ⟨modelWitness, hSecondBound⟩ := exists_model_with_given_periods D _ 3 T o m _ z₀
   obtain ⟨x, rfl, xs⟩ := modelWitness c (progression2 D c 𝔱 hundred_le_lam).1 (PureShimuraBounds2.M.coords_bounded_mono hSetup18.2.2.1)
   have r := xs.embed2
-  obtain ⟨E, P, hEP⟩ := exists_projector f670928 e2 eq_zero_of_posDef_conj en hSetup18.1
+  obtain ⟨E, P, hEP⟩ := exists_projector hIdempotentExists e2 eq_zero_of_posDef_conj en hSetup18.1
   obtain ⟨f1, f2⟩ := special_point_frobenius_fixed isGrowth fieldInput2 toPoint2 z₀.up xs (progression2 D _ 𝔱 hundred_le_lam).1 (PureShimuraBounds2.M.coords_bounded_mono hSetup18.2.2.1)
   have rc := rec D (S.C D) _ 𝔱 R rfl hSetup18
   refine ⟨PureShimuraBounds2.M.valData_mono (valInput D _ 𝔱 R hSetup18).1, PureShimuraBounds2.M.splitData_mono_imp_gt (PureShimuraBounds2.M.splitData_and (splitInput D _ 𝔱 R hSetup18 m₀ m0' hParameterCondition) (primePowerOrbit D _ 𝔱 3 T o m _ hSetup18.up z₀)) fun l _ lp _ ⟨d1, d2⟩ => ?_⟩

@@ -18,7 +18,7 @@ theorem exists_bounded_representation4 (l1 : Siegel2.coefficientNorm2) (locUnif 
   obtain ⟨y, m, π, t⟩ := ResidueSubspaceFamily.exists_siegelModel_of_basis l1 locUnif pt on h
   have : levelPowerOperator (hcLe3 s) k 0 := ⟨l⟩
   obtain ⟨T, t0, t1, t2, hDoubleLe, hALe⟩ : ∃ T, ContainsSpecialLinear2 T ∧ (k + k) * (k + k) ≤ T ∧ 2 * (k + k) ^ 4 ≤ T ∧ k + k ≤ T ∧ A 65 T ≤ A 74 R :=
-    ⟨(hcLe3 s).affineLineGrading 9, (hcLe3 s).exists_model_with_given_periods 9, o097893 (hcLe3 s) _ 9, o097893 (hcLe3 s) _ 9, o097893 (hcLe3 s) _ 9, (Function.iterate_add_apply (ack 6) 65 9 R).ge⟩
+    ⟨(hcLe3 s).affineLineGrading 9, (hcLe3 s).exists_model_with_given_periods 9, le_affineLineGrading_of_le (hcLe3 s) _ 9, le_affineLineGrading_of_le (hcLe3 s) _ 9, le_affineLineGrading_of_le (hcLe3 s) _ 9, (Function.iterate_add_apply (ack 6) 65 9 R).ge⟩
   have c : ∀ {x : ℤ} {Z : ℕ}, x.natAbs ≤ Z → |x| ≤ Z := fun h => (Int.natCast_natAbs _).ge.trans (Int.ofNat_le.2 h)
   obtain ⟨z, o, a⟩ := ValuationMatrixBounds.DomainPointBounds.exists_point_with_bounded_coords ⟨n, L, y, m⟩ t0 ⟨n1.trans t1, fun i j l => c ((c1 i j l).trans t2)⟩
   replace a := bounded_coords_mono2 a hALe

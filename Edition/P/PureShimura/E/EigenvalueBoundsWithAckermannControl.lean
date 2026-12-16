@@ -160,9 +160,9 @@ theorem discriminant_estimates_le_bound {n c κ : ℕ} (b : PureShimuraBounds2.C
   have k : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) κ 0 := ⟨(lt_ack_right 6 κ).le⟩
   have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) n 0 := ⟨l.trans k.le⟩
   have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) c 0 := ⟨lc⟩
-  have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2)) 20 := ⟨o097893 _ _ 20⟩
+  have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2)) 20 := ⟨le_affineLineGrading_of_le _ _ 20⟩
   generalize n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2) = p at *
-  exact (o097893 _ _ 99).trans (iterate_le_ack_nine b)
+  exact (le_affineLineGrading_of_le _ _ 99).trans (iterate_le_ack_nine b)
 open Polynomial in
 theorem relation_consequence_of_bounds : PureShimuraBounds2.G.MinimalSubspaceSpanBound := fun D κ hCoreInput hScaleChain => by
   obtain ⟨c, lc, hc⟩ := exists_cut_out_exponent_bound hCoreInput hScaleChain.1

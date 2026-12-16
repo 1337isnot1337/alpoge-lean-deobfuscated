@@ -177,7 +177,7 @@ theorem hkReal (hRowConsistency : discLiftingCriterion) : LevelTransport := by
   obtain ⟨d, d1, rfl, d3⟩ := (t p hp).1
   have hSigmaFixesEntries : ∀ i j, d.σ (e i j) = e i j := d1 ▸ he
   obtain ⟨δ', q', -, p1, p2⟩ := (hRowConsistency D K k r θ B e d hEmbedding6 hSigmaFixesEntries d3 (d1 ▸ t)).2 δ d q rfl z.symm d3
-  have ch := (H.f670928 D e hEmbedding6).2.2.1 d hSigmaFixesEntries
+  have ch := (H.compact_projection_laws D e hEmbedding6).2.2.1 d hSigmaFixesEntries
   refine ⟨δ', d.h, q', d.ok.2.2.1, ch, ?_, fun N hPos13 v => ?_⟩
   · rw [show (e * realMatrix δ').map ofReal = e.map ofReal * criterion_of_coordinate_denominators D δ' from Matrix.map_mul (f := ofRealHom),
       show (e * realMatrix δ).map ofReal = e.map ofReal * criterion_of_coordinate_denominators D δ from Matrix.map_mul (f := ofRealHom), ← expMap K H c hEmbedding6 q, ← expMap K H c hEmbedding6 q',
@@ -196,7 +196,7 @@ theorem hkReal (hRowConsistency : discLiftingCriterion) : LevelTransport := by
   exact ⟨κ, hKappaMem, β, b, by rw [map_mul7, mul_assoc (castMap2 β), ← y, mul_assoc, show castMap2 κ * castMap2 κ⁻¹ = 1 from (L.cast_integral_matrix_inv_products κ).1, mul_one]⟩
 
 omit H B hEmbedding6 hRowCurrent t hPos13 v in
-theorem hkBound6 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (f670928 : CompactProjectionLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (un : PolyGrowthCongruentIsUnipotent) (ignoreExtra : ContinuationAlongContractible) (shiftedVertexProduct : TraceBallsContractibleAndCovering) (el : SpecialPointStructure2)
-    (hRowConsistency : discLiftingCriterion) : LevelTransport := hkReal ⟨cn, hcLe2, hBlockEnd, f670928, it, rk, un, ignoreExtra, shiftedVertexProduct, el⟩ lv finiteIndex bs hRowConsistency
+theorem hkBound6 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (hCompactProjection : CompactProjectionLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (un : PolyGrowthCongruentIsUnipotent) (ignoreExtra : ContinuationAlongContractible) (shiftedVertexProduct : TraceBallsContractibleAndCovering) (el : SpecialPointStructure2)
+    (hRowConsistency : discLiftingCriterion) : LevelTransport := hkReal ⟨cn, hcLe2, hBlockEnd, hCompactProjection, it, rk, un, ignoreExtra, shiftedVertexProduct, el⟩ lv finiteIndex bs hRowConsistency
 
 end PureShimura2.scaleFactor5.DominatesLogIterates

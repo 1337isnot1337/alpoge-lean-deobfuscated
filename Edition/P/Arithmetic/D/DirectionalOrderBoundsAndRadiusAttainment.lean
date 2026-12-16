@@ -142,7 +142,7 @@ theorem radius_attainment_perm_iff {w : Valuation F Γ} {δ q : F → F} {u : Fi
 
 theorem pp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
     pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := by unfold pp; rw [max_valuation_comp_perm]; rfl
-theorem derivative_bound_comp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) : f670928 D w (u ∘ σ) = f670928 D w u :=
+theorem derivative_bound_comp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) : pairValuationSup D w (u ∘ σ) = pairValuationSup D w u :=
   le_antisymm (Finset.sup_le fun c _ => (pp_perm w u σ _ _).trans_le (pp_le_pair_max w u _ _)) <| Finset.sup_le fun c _ => by
     simpa [pp_perm] using pp_le_pair_max (D := D) w (u ∘ σ) (σ.symm c.1) (σ.symm c.2)
 theorem log_deriv_div10 {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : logDeriv2 D (a / b) = D a / a - D b / b := by

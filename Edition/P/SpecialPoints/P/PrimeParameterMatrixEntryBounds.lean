@@ -39,8 +39,8 @@ theorem prime_parameter_entry_bound {F : ℕ → ℕ} (G : GroundRelation F) : P
   replace k : |δ i j| ≤ ((hcLe3 b).affineLineGrading 41 : ℕ) := by exact_mod_cast k
   have n := Rat.coe_int_num_of_den_eq_one (hModelSpec i j).1
   have l : (hcLe3 b).affineLineGrading 42 ≤ hxPolar F R := aLeM G (j := 42) (n := 99) (by decide) R
-  refine Z.GenericValueBounds.bounded_root_of_linear_relation (u := r) (v := (r * δ i j).num) (Nat.cast_pos.2 model) (Nat.cast_le.2 ((o097893 (hcLe3 b) r 42).trans l))
-    (le_trans ?_ (Nat.cast_le.2 ((o097893 (hcLe3 b) (r * (hcLe3 b).affineLineGrading 41) 42).trans l))) (by rw [n, Int.cast_natCast])
+  refine Z.GenericValueBounds.bounded_root_of_linear_relation (u := r) (v := (r * δ i j).num) (Nat.cast_pos.2 model) (Nat.cast_le.2 ((le_affineLineGrading_of_le (hcLe3 b) r 42).trans l))
+    (le_trans ?_ (Nat.cast_le.2 ((le_affineLineGrading_of_le (hcLe3 b) (r * (hcLe3 b).affineLineGrading 41) 42).trans l))) (by rw [n, Int.cast_natCast])
   have : |((r * δ i j).num : ℚ)| ≤ r * ((hcLe3 b).affineLineGrading 41 : ℕ) := by rw [n, abs_mul, Nat.abs_cast]; gcongr
   exact_mod_cast this
 

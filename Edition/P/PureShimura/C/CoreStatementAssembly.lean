@@ -19,7 +19,7 @@ open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat IsKilledByA
 open PureShimura2.normProduct (isAdaptedTripleBlock criterion_of_coordinate_denominators)
 open PureShimura2.Top.KernelBound (ker_ratCast_eq_bot)
 variable {Φ : ℕ → ℕ} {S : Scheme2}
-theorem exists_adapted_projector (f670928 : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) {D : Datum2} {R : ℕ} (s : PureShimuraBounds2.isBoundedDatum D R) :
+theorem exists_adapted_projector (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) {D : Datum2} {R : ℕ} (s : PureShimuraBounds2.isBoundedDatum D R) :
     ∃ E, IsAdCompatible D E ∧ (∀ x, isPrimrecApproximation D x ↔ E *ᵥ x = x) ∧ PureShimuraBounds2.M.setB (Φ R) fun _ v => ∀ i j, E i j ∈ v.V := by
   obtain ⟨e, hE⟩ := scaleFactor5.SpanProjection.ex D
   obtain ⟨sq, hSqSpec, -⟩ := scaleFactor5.SpanProjection.flip_conjugate_holds D e hE
@@ -28,7 +28,7 @@ theorem exists_adapted_projector (f670928 : PureShimuraBounds2.M.AlgebraicIdempo
   replace hSqSpec : ∀ x, r e * ad D.L ℂ x = ad D.L ℂ (r e *ᵥ x) ∧ ad D.L ℂ x * r e = ad D.L ℂ (r e *ᵥ x) := hSqSpec
   refine ⟨1 - r e, ⟨by rw [sub_mul, one_mul, mul_sub, mul_one, ← map_mul, sq, sub_self, sub_zero], fun x => by
     rw [sub_mul, mul_sub, sub_mulVec, ad_sub, (hSqSpec x).1, (hSqSpec x).2, one_mul, mul_one, one_mulVec]; exact ⟨rfl, rfl⟩⟩, fun x => ?_,
-    PureShimuraBounds2.M.valData_mono_imp (PureShimuraBounds2.M.valData_forall fun i => PureShimuraBounds2.M.valData_forall fun j => PureShimuraBounds2.M.valData_mem ((f670928 D R e s hE).1 i j)) fun p v _ h i j =>
+    PureShimuraBounds2.M.valData_mono_imp (PureShimuraBounds2.M.valData_forall fun i => PureShimuraBounds2.M.valData_forall fun j => PureShimuraBounds2.M.valData_mem ((hIdempotentExists D R e s hE).1 i j)) fun p v _ h i j =>
       sub_mem (one_entry_mem v.V.toSubring i j) (h i j)⟩
   rw [sub_mulVec, one_mulVec, sub_eq_self]
   refine ⟨fun h => eq_zero_of_ad_eq_zero D.mem (Matrix.ext_of_mulVec_single fun i => ?_), fun h y t => by
@@ -37,14 +37,14 @@ theorem exists_adapted_projector (f670928 : PureShimuraBounds2.M.AlgebraicIdempo
     funext fun s => by by_cases q : s = i <;> simp [permutationTags, q], hPermTags, zero_mulVec]
   exact Submodule.span_le (p := LinearMap.ker (((B D.L x).restrictScalars ℝ) ∘ₗ (Algebra.linearMap ℝ ℂ).compLeft (Fin D.n))).2
     (fun y t => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 (h y t))) (hE.2 _).1
-theorem core_conclusion_of_inputs (g : PureShimuraBounds2.GroundRelation Φ) (pc : LinearGroup.hasSizeBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : LinearGroup.MinimalLieDomainGaloisTransport) (progression2 : BoundedWeightEigenbasis) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound Φ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality Φ S) (f670928 : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ)
+theorem core_conclusion_of_inputs (g : PureShimuraBounds2.GroundRelation Φ) (pc : LinearGroup.hasSizeBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : LinearGroup.MinimalLieDomainGaloisTransport) (progression2 : BoundedWeightEigenbasis) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound Φ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality Φ S) (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ)
     (torsionGen : PureShimuraBounds2.M.PrimeToPTorsionGeneration Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) (rc : PureShimuraBounds2.M.BasepointFrobInertiaSpec Φ S) (splitReduction : PureShimuraBounds2.M.BasepointSplitReductionSpec Φ S) : PureShimuraBounds2.M.GeneralFrobAndReductionSpec (PureShimuraBounds2.hxPolar Φ) S := by
   rintro D C c 𝔱 R - hSpec
   have ch := g.selectCoordinateBlock hSpec.1.1
   have nR : D.n ≤ R := hSpec.1.2.1.1
   have b := hSpec.2.1
   obtain ⟨d, d1, d0, G⟩ := torsionGen D c 𝔱 R hSpec
-  obtain ⟨E, ce, kl, hEntriesMem2⟩ := exists_adapted_projector f670928 hSpec.1
+  obtain ⟨E, ce, kl, hEntriesMem2⟩ := exists_adapted_projector hIdempotentExists hSpec.1
   choose D₁ baseIndex10 φ z l s _ using fun U : {U // isAdaptedTripleBlock c 𝔱 U} => sub D c 𝔱 R hSpec U U.2
   have mk := PureShimuraBounds2.M.valData_forall fun U => PureShimuraBounds2.M.valData_mono_imp (fieldInput2.smul_up_eq_self (Φ (Φ R))) (fun p v _ h σ t =>
     (toPoint2 (D₁ U) _ 3 (Φ R) (s U).1 PureShimuraBounds2.M.logT_three2 (progression2 _ _ _ (l U).one.1.1).1 (s U).2.2.1 σ (h σ t)).2.1) le_rfl

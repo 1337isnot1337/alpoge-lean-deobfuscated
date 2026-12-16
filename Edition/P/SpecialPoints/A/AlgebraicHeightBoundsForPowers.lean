@@ -37,7 +37,7 @@ theorem height_bound_of_mul_fourth_pow_eq_one (p : 0 < w) (l : w ≤ Z) {t u : �
   have : smallCols ℂ (hFrame7 z) u 0 := ⟨fun _ => s⟩
   have hRootSmooth : ArithmeticCompatibleForms ℂ ((hFrame7 z).affineLineGrading 99) fun p : Unit × ℂ => p.2 ^ w - u := bracket2 _ 99
   have n : ∃ t : ℂ, t ^ w - u ≠ 0 := (eq_or_ne u 0).elim (fun q => ⟨1, by simp [q]⟩) fun q => ⟨0, by simp [q, p.ne']⟩
-  exact weight_mono4 (everyAtom.coordinate_height_transfer.1 Unit ℂ _ ((hFrame7 z).exists_model_with_given_periods 99) (Nat.zero_le _) (o097893 _ _ 99) () t (·.elim) (dependent_of_nontrivial_root hRootSmooth (sub_eq_zero.2 e) n) ())
+  exact weight_mono4 (everyAtom.coordinate_height_transfer.1 Unit ℂ _ ((hFrame7 z).exists_model_with_given_periods 99) (Nat.zero_le _) (le_affineLineGrading_of_le _ _ 99) () t (·.elim) (dependent_of_nontrivial_root hRootSmooth (sub_eq_zero.2 e) n) ())
     ((ack_monotone 1 (double_ack_level_le_ack_six z 99)).trans_eq (ack_iterate_comp 1 1 Z))
 omit [Fintype κ] in
 theorem pow_coords_bound (l : w ≤ Z) {x : κ → ℂ} (h : HasBoundedProjectiveCoords Z x) : HasBoundedProjectiveCoords (A 1 Z) fun i => x i ^ w :=

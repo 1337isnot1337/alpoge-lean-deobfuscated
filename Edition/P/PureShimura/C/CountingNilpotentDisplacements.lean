@@ -169,7 +169,7 @@ theorem exists_finset_cover_configs (l : D.n ≤ n) (t : 2 ≤ T) (k : ℕ) : �
     have := q (.inl i)
     simp only [Sum.elim_inl, ← e] at this
     rwa [act2, basis_change_repr_eq]
-  · have := mul_le_mul_of_nonneg_left ((o097893 l t (p 1) le_rfl).trans (pow_le_pow_of_le6 t (Nat.le_add_right _ 1))) (sq_nonneg (Real.exp (-a'.2.2 i)))
+  · have := mul_le_mul_of_nonneg_left ((dim_sq_mul_le_pow l t (p 1) le_rfl).trans (pow_le_pow_of_le6 t (Nat.le_add_right _ 1))) (sq_nonneg (Real.exp (-a'.2.2 i)))
     exact (mul_le_mul_of_nonneg_left (s'.2.2.1 i).2.1 (sq_nonneg _)).trans ((le_of_eq (by ring)).trans (this.trans_eq (by ring)))
 
 theorem uniform_bound_implication (u : cellCoverExists) : OrbitCountingBound := fun n => by

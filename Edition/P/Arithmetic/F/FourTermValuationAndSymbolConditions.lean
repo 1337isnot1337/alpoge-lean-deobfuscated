@@ -39,19 +39,19 @@ structure NondegenerateSolution : Prop where
   exists_nondegenerate_index : ∃ i j, D (u i / u j) ≠ 0
 
 def pp (i j : Fin 4) : Γ := w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / maxCoordValuation w u ^ 2
-def f670928 : Γ := Finset.univ.sup fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2
+def pairValuationSup : Γ := Finset.univ.sup fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2
 def o153732 : Γ := max (pp D w u 0 1) (pp D w u 2 3)
 def normalizedRankWeight : Γ := w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / maxCoordValuation w u ^ 4
 def scaledPairSumHalfSymbol : F := (u 0 + u 1) * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3) / (u 1 * u 3)
-def LocalConfiguration : Prop := o153732 D w u < f670928 D w u ∧ w (u 0 + u 1) < w (u 1) ∧ w (u 0 + u 1) < w (u 3)
+def LocalConfiguration : Prop := o153732 D w u < pairValuationSup D w u ∧ w (u 0 + u 1) < w (u 1) ∧ w (u 0 + u 1) < w (u 3)
 def symbolOrMinorSize : Γ := if LocalConfiguration D w u then w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * maxCoordValuation w u ^ 3
   else if w (u 0) = maxCoordValuation w u then normalizedRankWeight D w δ u else normalizedRankWeight D w δ (swapPairs3 u)
-def localValuationBound : Γ := max (max ((f670928 D w u * o153732 D w u) ^ 7)
-    (((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
-  (max ((pairMaxRatio w u * f670928 D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) (symbolOrMinorSize D w δ u ^ 14))
-def HasSubmaximalPairing : Prop := ∃ i, o153732 D w (permutePairing i u) < f670928 D w u
+def localValuationBound : Γ := max (max ((pairValuationSup D w u * o153732 D w u) ^ 7)
+    (((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
+  (max ((pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) (symbolOrMinorSize D w δ u ^ 14))
+def HasSubmaximalPairing : Prop := ∃ i, o153732 D w (permutePairing i u) < pairValuationSup D w u
 def pairingGrowth : Γ := if h : HasSubmaximalPairing D w u then localValuationBound D w δ (permutePairing h.choose u)
-  else max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14
+  else max (pairValuationSup D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14
 
 def IsAdmissibleAuxiliaryValue (E : F) : Prop := (LocalConfiguration D w u ∧ E = hAConditions D δ q u / u 0) ∨
     ((∀ i, ¬ LocalConfiguration D w (permutePairing i u)) ∧

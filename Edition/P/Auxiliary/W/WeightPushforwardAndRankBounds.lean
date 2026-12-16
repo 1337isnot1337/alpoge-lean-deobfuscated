@@ -20,7 +20,7 @@ variable {Y X : Type} [Fintype Y]
 def weightPushforward (w : Y → LaurentPoly) (r : Y → X) (x : X) : LaurentPoly := ∑ y, indicator2 (x = r y) * w y
 
 lemma support_range_weight_pushforward {w : Y → LaurentPoly} (h : ∀ y, VarsInRange lo hi (w y)) (r : Y → X) (x : X) : VarsInRange lo hi (weightPushforward w r x) := by
-  exact VarsInRange.sum2 fun y _ => (IsSign.indicator2 _).f670928.mul (h y)
+  exact VarsInRange.sum2 fun y _ => (IsSign.indicator2 _).varsInRange.mul (h y)
 
 variable [Fintype X]
 lemma sum_weight_pushforward_mul (w : Y → LaurentPoly) (r : Y → X) (G : X → LaurentPoly) : ∑ x, weightPushforward w r x * G x = ∑ y, w y * G (r y) := by

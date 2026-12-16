@@ -75,7 +75,7 @@ theorem exists_finite_representative_set (l : D.n ≤ n) {T : ℝ} (t : 2 ≤ T)
     exact k (2, i, i)
   · have hCastBPos : (0 : ℝ) < B := Nat.cast_pos.2 (q0.trans_le hQLeB)
     rw [← basis_change_maps_basis (P := P), hodge_form_aut_invariant r.1, one_div, inv_pow, le_inv_mul_iff₀ (pow_pos hCastBPos 2), ← pow_mul]
-    exact (mul_le_pow_add5 t (sq_le_pow_double t hCastBPos.le (b.trans_eq (pow_one T).symm)) (o097893 l t ((height_bound_of_offdiag s.1).nonneg8 _) (s.one2 i))
+    exact (mul_le_pow_add5 t (sq_le_pow_double t hCastBPos.le (b.trans_eq (pow_one T).symm)) (dim_sq_mul_le_pow l t ((height_bound_of_offdiag s.1).nonneg8 _) (s.one2 i))
       (mul_nonneg (sq_nonneg _) ((height_bound_of_offdiag s.1).nonneg8 _))).trans (pow_le_pow_of_le6 t (by omega))
 
 theorem left_independent_input_proof (w : boundedBasisAndDisplacement) : SmallPointGapAndCounting := fun n => by

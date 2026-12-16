@@ -82,7 +82,7 @@ theorem exists_expansion_constants (e : ℕ) : ∃ x c c₂ C : ℕ, 2 ≤ c ∧
     fun J' _ hJ' => TwistedCentralizerDenominatorBound (i := i + 3) (τ := τ + C₂) (p := p) Q J' hDenPos
       (hJ'.trans (Nat.mul_le_mul_right N hxj)) hNLeK ((Nat.pow_le_pow_right (by norm_num) (by omega)).trans hW) hWLeTwoPowT
       (by omega) hTAux hTauAddSuccCLeW (by omega) (by omega) hCoeff HP
-  refine ForwardStep.pair_box_of_value_card_le (by simpa using hLogBound) (ForwardStep.box_mono_of_depth_eq H (add_rotate_last_two 3 p.f670928 0) ?_ ?_
+  refine ForwardStep.pair_box_of_value_card_le (by simpa using hLogBound) (ForwardStep.box_mono_of_depth_eq H (add_rotate_last_two 3 p.span 0) ?_ ?_
     (show 0 + (p.α + 0) ≤ 0 + p.α by omega) ?_)
   · exact (add_rotate_last_two _ _ _).trans_le (Nat.add_le_add_right hForwardStepBound.1 _)
   · exact (add_rotate_last_two _ _ _).trans_le (Nat.add_le_add_right hForwardStepBound.2 _)

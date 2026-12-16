@@ -161,15 +161,15 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
     (((Rat.castHom ℝ).map_det α).symm.trans ((congrArg _ z).trans (map_zero _))))
   have : levelPowerOperator s N 0 := ⟨L.2.2.trans (b 0)⟩
   have L' : logT (N * ((s.affineLineGrading (3 + 1)).factorial * (s.affineLineGrading (3 + 1)).factorial)) (s.affineLineGrading 7) :=
-    ⟨mul_pos L.1 (by positivity), L.2.1.mul_right _, o097893 s _ _⟩
-  obtain ⟨w, r, η, wd, sz, ⟨bs, -⟩, v⟩ := H _ (b' 7) _ _ L' (s.affineLineGrading 1).factorial_pos (o097893 s _ _)
+    ⟨mul_pos L.1 (by positivity), L.2.1.mul_right _, le_affineLineGrading_of_le s _ _⟩
+  obtain ⟨w, r, η, wd, sz, ⟨bs, -⟩, v⟩ := H _ (b' 7) _ _ L' (s.affineLineGrading 1).factorial_pos (le_affineLineGrading_of_le s _ _)
   replace sz := sz.trans_eq (hIterateAdd 1 7)
   have hValTransfer : ∀ {k a t} {u : _ → Fin t → ℂ}, w = k * a → t ≤ F B → (∀ i, D.hFLe3 _ k (u · i)) → Db D k u → Val F^[2] D (s.affineLineGrading 11) u →
       HasScaledHomogeneousExpansion D (fun z => σ z = z) 1 η (hVertical D a u) := fun {k a t u} hSizeEq5 l coordForm complexDimension2 v' =>
     have : levelPowerOperator s (w + r) 8 := ⟨sz⟩
     have : levelPowerOperator s t 1 := ⟨l.trans (e 1).ge⟩
     have : levelPowerOperator s a 8 := ⟨((Nat.le_mul_of_pos_left a complexDimension2.1).trans hSizeEq5.ge).trans (le_of_add_le_left sz)⟩
-    (totalVariationDistance g hIterate6 Q (b' 11) (level_bound_mono2 L' s.up) hSizeEq5 (o097893 s _ _) bs (v.mono le_rfl s.up) coordForm complexDimension2 v').mono fun z h =>
+    (totalVariationDistance g hIterate6 Q (b' 11) (level_bound_mono2 L' s.up) hSizeEq5 (le_affineLineGrading_of_le s _ _) bs (v.mono le_rfl s.up) coordForm complexDimension2 v').mono fun z h =>
       f _ (by omega) z (weight_mono4 h (hIterateAdd 27 11).le)
   have lm : ∀ M, 3 ∣ M → M ∣ N → logT M B := fun M m n => ⟨Nat.pos_of_dvd_of_pos n L.1, m, (Nat.le_of_dvd L.1 n).trans L.2.2⟩
   have pm : ∀ M, 3 ∣ M → M ∣ N → ∃ a, w = Y.w M * a ∧ HasScaledHomogeneousExpansion D (fun z => σ z = z) 1 η (hVertical D a (Y.η M)) := fun M m n =>

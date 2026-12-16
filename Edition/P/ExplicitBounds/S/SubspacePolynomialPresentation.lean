@@ -18,7 +18,7 @@ abbrev PresentationVariable (N q d : ℕ) : Type :=
 namespace PresentationVariable
 variable {N q d : ℕ}
 abbrev y (b : Fin (N - 1)) (i : Fin N) : PresentationVariable N q d := .inl (b, i)
-abbrev f670928 (ρ : Fin d) : PresentationVariable N q d := .inr (.inl ρ)
+abbrev scalarMultiplierVar (ρ : Fin d) : PresentationVariable N q d := .inr (.inl ρ)
 abbrev n (ρ : Fin d) (i : Fin N) (b : Fin (N - 1)) : PresentationVariable N q d := .inr (.inr (.inl (ρ, i, b)))
 abbrev n' (ρ : Fin d) : PresentationVariable N q d := .inr (.inr (.inr (.inl ρ)))
 abbrev u (f : Fin q) (i : Fin N) : PresentationVariable N q d := .inr (.inr (.inr (.inr (.inl (f, i)))))
@@ -59,10 +59,10 @@ def baseWeight (f : Fin q) : MvPolynomial (PresentationVariable N q d) R :=
 def presentationPolynomial (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ :
     Fin N)
     (e G r : ℕ) : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R
-  | .inl (ρ, i, b) => X (PresentationVariable.n ρ i b) - X (PresentationVariable.f670928 ρ) * matrixRowLinearForm R B (matrixIndex ρ) i b
-  | .inr (.inl ρ) => X (PresentationVariable.n' ρ) - X (PresentationVariable.f670928 ρ) * X PresentationVariable.firstSingleton
+  | .inl (ρ, i, b) => X (PresentationVariable.n ρ i b) - X (PresentationVariable.scalarMultiplierVar ρ) * matrixRowLinearForm R B (matrixIndex ρ) i b
+  | .inr (.inl ρ) => X (PresentationVariable.n' ρ) - X (PresentationVariable.scalarMultiplierVar ρ) * X PresentationVariable.firstSingleton
   | .inr (.inr (.inl k)) =>
-    ![X PresentationVariable.energy - (∑ ρ : Fin d, X (PresentationVariable.f670928 ρ)) ^ e * X PresentationVariable.firstSingleton,
+    ![X PresentationVariable.energy - (∑ ρ : Fin d, X (PresentationVariable.scalarMultiplierVar ρ)) ^ e * X PresentationVariable.firstSingleton,
       X PresentationVariable.squareInterp - X PresentationVariable.energy * ∏ f : Fin q, ∏ i : Fin N,
           X (PresentationVariable.u f i) ^ G] k
   | .inr (.inr (.inr (.inl (f, i, b)))) => C (M : R) ^ r * matrixRowLinearForm R B f i b - X (PresentationVariable.u f

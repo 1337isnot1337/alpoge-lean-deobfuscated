@@ -18,7 +18,7 @@ theorem rel_bound_of_pair (hUniformInput2 : translatedPairDistanceBound) (hWeigh
     {C₀ : ℝ} {t : CoordIndex dep → ℕ} (ht : S.GoodDegreeBlock t C₀) {Z : S.Ω.Sub Unit}
     {b : Submodule (PrimeFieldClosure2 S.p) (TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)} (pair : IsTranslatedOrOriginalPair S Z b) :
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧
-      ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (o097893 dep) C₀) (expandedOffsetError (o097893 dep) C₀) * S.P.ε * S.X.relativeMass S.P := by
+      ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (coordIndexCard dep) C₀) (expandedOffsetError (coordIndexCard dep) C₀) * S.P.ε * S.X.relativeMass S.P := by
   rcases pair with ⟨y, T, Y, θ, hT, hY, rfl, rfl⟩ | pair
   · exact ⟨⟨le_sup_right, sup_le inf_le_left S.exceptional_le_main⟩,
       (hUniformInput2 dep C₀ S hS t ht y T Y θ hT hY).trans (relative_mass_error_mono S (le_max_left _ _))⟩
@@ -28,12 +28,12 @@ end latticeExpressionComparisonBound
 
 theorem lattice_expression_comparison_reduction : latticeExpressionComparisonReduction := by
   intro hInput hUniformInput2 hWeightedEstimate hPairEstimate3 hFifth hMassBound2 ι _ _ dep S hS α Z b x y hx hy
-  have hD : errorConstant (o097893 dep) = 6 * max (max (max (expandedGrowthError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) (expandedOffsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))))
-      (combinedError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))) (offsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) := rfl
-  show _ ≤ errorConstant (o097893 dep) * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P
+  have hD : errorConstant (coordIndexCard dep) = 6 * max (max (max (expandedGrowthError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))))
+      (combinedError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) := rfl
+  show _ ≤ errorConstant (coordIndexCard dep) * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P
   rw [hD]
-  set C := max (max (max (expandedGrowthError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) (expandedOffsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))))
-      (combinedError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))) (offsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))
+  set C := max (max (max (expandedGrowthError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))))
+      (combinedError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))
   obtain ⟨t, ht⟩ := hInput dep S hS
   have hRange : ∀ a, IsTranslatedOrOriginalPair S (Z a) (b a) → (S.X.CoordPolynomial S.P ≤ Z a ∧ Z a ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t (Z a)) (S.partner t (b a)) ≤ C * S.P.ε * S.X.relativeMass S.P := fun a pa =>

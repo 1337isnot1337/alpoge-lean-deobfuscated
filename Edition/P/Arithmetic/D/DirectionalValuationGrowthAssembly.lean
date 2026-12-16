@@ -132,7 +132,7 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
       rw [← hθ, map_div₀, div_le_one₀ (zero_lt_iff.2 ((S.w d).ne_zero_iff.2 hMapConstNe)), la, map_div₀, map_mul, hi, hj,
         ← pow_two]
       refine le_trans ?_ b
-      rw [f670928, div_eq_mul_inv, div_eq_mul_inv]
+      rw [normalizedBracketSup, div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul' (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2))
         (Finset.mem_univ (i, j))) le_rfl
   have reg : ∀ f, (∀ d, S.w d f ≤ 1) → ∃ c : K, ‖c‖ ≤ 1 ∧ S.projectedUnitValuation (f - algebraMap K F c) < 1 := fun f h => by

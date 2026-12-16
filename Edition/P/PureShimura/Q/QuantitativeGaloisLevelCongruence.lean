@@ -25,9 +25,9 @@ theorem commutator_congr_of_bounded_expansion {b k : ℕ} {z : SquareMatrix D.n 
   refine sum_mem fun t _ => ?_
   rw [mul_smul_comm, smul_mul_assoc, ← smul_sub, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
   exact dvd_mulVec_apply (h t) (congr_sub_entry_mem_ideal (c _ (hY t)) i j)
-theorem fiber_centralizer_quantitative {ℱ : ℕ → ℕ} (f670928 : scaleFactor5.AlgebraicIdempotentExists) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) {R : ℕ} (s₀ : PureShimuraBounds2.isBoundedDatum D R) :
+theorem fiber_centralizer_quantitative {ℱ : ℕ → ℕ} (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) {R : ℕ} (s₀ : PureShimuraBounds2.isBoundedDatum D R) :
     PureShimuraBounds2.Ab (ℱ R) fun _ V => ∀ N (U : SquareMatrix D.n ℤ), ConsistentWithZero N U → fiberTranslationCentralizer V N U := by
-  obtain ⟨e, hNonneg, -, -⟩ := f670928 D
+  obtain ⟨e, hNonneg, -, -⟩ := hIdempotentExists D
   have ce := (scaleFactor5.SpanProjection.slotOf hNonneg).map Complex.ofRealHom
   obtain ⟨al, k₀, a₀, Y₀, ha₀, hSpecAux, he₀⟩ := en D R e s₀ hNonneg
   replace he₀ : e.map Complex.ofRealHom = ∑ i, a₀ i • criterion_of_coordinate_denominators (queryKey (Y₀ i)) := he₀
@@ -52,10 +52,10 @@ theorem fiber_centralizer_quantitative {ℱ : ℕ → ℕ} (f670928 : scaleFacto
   · have := neg_mem (mulVec_mem_ideal_of_matrix_mem (a N U c) hMem i)
     rwa [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, z, mulVec_zero, zero_sub, Pi.neg_apply, neg_neg, ← sub_sub_cancel (paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x)
       (_ *ᵥ _)] at this
-theorem galois_level_congruence_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hGround3 : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (hRelation3 : GoodReductionBound2) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) : PureShimuraBounds2.M.GaloisActionLevelCongruence (PureShimuraBounds2.hxPolar ℱ) S := fun D C M T o m R z₀ => by
+theorem galois_level_congruence_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hGround3 : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (hRelation3 : GoodReductionBound2) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) : PureShimuraBounds2.M.GaloisActionLevelCongruence (PureShimuraBounds2.hxPolar ℱ) S := fun D C M T o m R z₀ => by
   obtain ⟨M0, hM0Pos, is, _, _⟩ := z₀.to_combined_input
   have := hGround3.selectCoordinateBlock z₀.sd.1
-  refine PureShimuraBounds2.M.large_primes_mono_imp (PureShimuraBounds2.M.large_primes_and_max (fiber_centralizer_quantitative f670928 en z₀.sd) (size2 D C M T o m R z₀).2.1) fun p V hp _ ⟨cm, size2⟩ lt σ y y' u Ψ N j A k _ a cN l => ?_
+  refine PureShimuraBounds2.M.large_primes_mono_imp (PureShimuraBounds2.M.large_primes_and_max (fiber_centralizer_quantitative hIdempotentExists en z₀.sd) (size2 D C M T o m R z₀).2.1) fun p V hp _ ⟨cm, size2⟩ lt σ y y' u Ψ N j A k _ a cN l => ?_
   obtain ⟨A', l', hEq, -⟩ := size2 lt N j cN
   obtain rfl : A = A' := Subgroup.ext fun g => (l g).trans (l' g).symm
   obtain ⟨u', wf, k', -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ y y' u k).1

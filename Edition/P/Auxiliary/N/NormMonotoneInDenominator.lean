@@ -24,7 +24,7 @@ lemma norm_antitone_denominator {D D' : ℕ} (h0 : 0 < D) (h : D ≤ D') (w : La
   · norm_num
 lemma IsSplitGadget.mono_degree3 {D D' i : ℕ} {p : GadgetParams} {I : Prop} {g : TriState → LaurentPoly} (H : IsSplitGadget D i p I g) (h0 : 0 < D) (h : D ≤ D') :
     IsSplitGadget D' i p I g :=
-  ⟨H.f670928, H.sum, H.small, H.pole, H.div, fun s => (norm_antitone_denominator h0 h _).trans (H.norm s)⟩
+  ⟨H.varsInRange, H.sum, H.small, H.pole, H.div, fun s => (norm_antitone_denominator h0 h _).trans (H.norm s)⟩
 
 end
 end AuxiliaryTheory.SignedSumProduct

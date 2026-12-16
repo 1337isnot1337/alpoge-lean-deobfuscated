@@ -97,7 +97,7 @@ theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.Pr
   have : levelPowerOperator (hFrame7 y) n 0 := ⟨show n ≤ Y by omega⟩
   have : smallCols ℂ (hFrame7 y) N 0 := ⟨fun x => n1 x.1 x.2.1⟩
   have hPolySet : ArithmeticCompatibleForms ℂ ((hFrame7 y).affineLineGrading 99) fun p : Unit × ℂ => (p.2 ^ r * N.det) ^ n - 1 := bracket2 _ 99
-  have : smallCols ℂ (hcLe3 y) τ 2 := ⟨bounded_coords_mono (everyAtom.coordinate_height_transfer.1 Unit ℂ _ ((hFrame7 y).exists_model_with_given_periods 99) (Nat.zero_le _) (o097893 _ _ 99) () τ (·.elim)
+  have : smallCols ℂ (hcLe3 y) τ 2 := ⟨bounded_coords_mono (everyAtom.coordinate_height_transfer.1 Unit ℂ _ ((hFrame7 y).exists_model_with_given_periods 99) (Nat.zero_le _) (le_affineLineGrading_of_le _ _ 99) () τ (·.elim)
     (dependent_of_nontrivial_root hPolySet (sub_eq_zero.2 dt) ⟨0, by simp [i.pos.ne', n0.ne']⟩)) ((ack_monotone 1 (double_ack_level_le_ack_six y 99)).trans_eq (ack_iterate_comp 1 1 Y))⟩
   have : smallCols ℂ (hcLe3 y) (N i a) 0 := ⟨fun _ => n1 i a⟩
   have := K.degreeBlock (K := ℂ) (hcLe3 y) 5 (b := τ * N i a)

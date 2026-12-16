@@ -214,7 +214,7 @@ theorem octic_delta_error_bound (ap : IsApproximateDerivation2 2 w δ) (hTwoNe11
   have core := quadratic_relation_delta_bound hε hμ ap hTwoNe11 (le 1) hPLe12 hSumBlock derivP cofOther (by linear_combination hEq8)
   have hh' : auxiliaryExpression δ a = 4 * (a 0 ^ 7 * δ (a 0) + 1 ^ 7 * δ 1 - a 1 ^ 7 * δ (a 1) - a 2 ^ 7 * δ (a 2)) := by
     have n0 := ne 0; have n1 := ne 1; have hNeTwo2 := ne 2
-    simp only [PencilCoords.auxiliaryExpression, PencilCoords.f670928, one]
+    simp only [PencilCoords.auxiliaryExpression, PencilCoords.deltaLogDeriv, one]
     field_simp
   have hTwoInv : (2 : F) * 2⁻¹ = 1 := mul_inv_cancel₀ hTwoNe11
   set P := a 0 ^ 4 - a 1 ^ 4
@@ -292,7 +292,7 @@ theorem minor_three_expansion (D : Derivation K F F) (δ : F → F) {a : Fin 4 �
       D (a 1) * δ (a 2) * a 0 - D (a 2) * δ (a 0) * a 1 + D (a 2) * δ (a 1) * a 0) := by
   have h0 := n 0; have h1 := n 1; have h2 := n 2
   show a 0 * a 1 * a 2 * a 3 * (4 * PencilCoords.logDerivDifferenceDet D δ a 0 2 1 2) = _
-  simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.f670928, PencilCoords.logDeriv5]
+  simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.deltaLogDeriv, PencilCoords.logDeriv5]
   field_simp
   ring
 
@@ -301,14 +301,14 @@ theorem minor_one_expansion (D : Derivation K F F) (δ : F → F) {a : Fin 4 →
       D (a 2) * δ (a 3) * a 0 - D (a 3) * δ (a 0) * a 2 + D (a 3) * δ (a 2) * a 0) := by
   have h0 := n 0; have h2 := n 2; have h3 := n 3
   show a 0 * a 1 * a 2 * a 3 * (4 * PencilCoords.logDerivDifferenceDet D δ a 2 3 0 3) = _
-  simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.f670928, PencilCoords.logDeriv5]
+  simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.deltaLogDeriv, PencilCoords.logDeriv5]
   field_simp
   ring
 
 theorem log_height_eq_four_mul_weighted_sum (δ : F → F) {a : Fin 4 → F} (n : ∀ i, a i ≠ 0) :
     PencilCoords.auxiliaryExpression δ a = 4 * (a 0 ^ 7 * δ (a 0) + a 3 ^ 7 * δ (a 3) - a 1 ^ 7 * δ (a 1) - a 2 ^ 7 * δ (a 2)) := by
   have h0 := n 0; have h1 := n 1; have h2 := n 2; have h3 := n 3
-  simp only [PencilCoords.auxiliaryExpression, PencilCoords.f670928]
+  simp only [PencilCoords.auxiliaryExpression, PencilCoords.deltaLogDeriv]
   field_simp
 
 theorem octic_delta_mul_bracket_eq_minors {D : Derivation K F F} {a : Fin 4 → F} (hs : OcticBounds.NondegenerateSolution D a) (δ : F → F) :
@@ -344,13 +344,13 @@ theorem minor_eq_bracket_sum (D : Derivation K F F) (δ : F → F) {a : Fin 4 �
   have h0 := n 0; have h1 := n 1; have h2 := n 2; have h3 := n 3
   fin_cases i
   · show a 0 * a 1 * a 2 * a 3 * (4 * PencilCoords.logDerivDifferenceDet D δ a 2 3 1 3) = _
-    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.f670928, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.deltaLogDeriv, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
   · show a 0 * a 1 * a 2 * a 3 * (4 * PencilCoords.logDerivDifferenceDet D δ a 2 3 0 3) = _
-    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.f670928, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.deltaLogDeriv, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
   · show a 0 * a 1 * a 2 * a 3 * (4 * PencilCoords.logDerivDifferenceDet D δ a 0 1 1 3) = _
-    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.f670928, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.deltaLogDeriv, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
   · show a 0 * a 1 * a 2 * a 3 * (4 * PencilCoords.logDerivDifferenceDet D δ a 0 2 1 2) = _
-    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.f670928, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [PencilCoords.logDerivDifferenceDet, PencilCoords.deltaLogDeriv, PencilCoords.logDeriv5, derivativeBracket]; field_simp; simp; ring
 
 theorem scaled_three_products_bound {x e1 e2 hValFactor p1 p2 pThird3 : F} {r s : Γ} (hx : w x ≤ 1) (h1 : w e1 ≤ r) (h2 : w e2 ≤ r) (h3 : w hValFactor ≤ r)
     (hP1Le : w p1 ≤ s) (hP2Le : w p2 ≤ s) (hP3Le : w pThird3 ≤ s) :
@@ -463,8 +463,8 @@ variable {D : Derivation K F F} {a : Fin 4 → F} {la : K}
 
 theorem minor_and_octic_delta_mem (R : Subalgebra K F) (δ : F → F) (hR : ∀ g ∈ R, D g ∈ R ∧ δ g ∈ R)
     (ha : ∀ i, a i ∈ R ∧ (a i)⁻¹ ∈ R) (i : Fin 4) : PencilCoords.m768693 D δ a i ∈ R ∧ PencilCoords.auxiliaryExpression δ a ∈ R := by
-  have hep : ∀ i, PencilCoords.f670928 δ a i ∈ R := fun i => by
-    rw [PencilCoords.f670928, div_eq_mul_inv]; exact R.mul_mem (hR _ (ha i).1).2 (ha i).2
+  have hep : ∀ i, PencilCoords.deltaLogDeriv δ a i ∈ R := fun i => by
+    rw [PencilCoords.deltaLogDeriv, div_eq_mul_inv]; exact R.mul_mem (hR _ (ha i).1).2 (ha i).2
   have hdl : ∀ i, PencilCoords.logDeriv5 D a i ∈ R := fun i => by
     rw [PencilCoords.logDeriv5, div_eq_mul_inv]; exact R.mul_mem (hR _ (ha i).1).1 (ha i).2
   have hb : ∀ i j k l, PencilCoords.logDerivDifferenceDet D δ a i j k l ∈ R := fun i j k l =>
@@ -479,7 +479,7 @@ theorem minor_and_octic_delta_mem (R : Subalgebra K F) (δ : F → F) (hR : ∀ 
     · exact hb 2 3 0 3
     · exact hb 0 1 1 3
     · exact hb 0 2 1 2
-  · have t : ∀ k, a k ^ 8 * PencilCoords.f670928 δ a k ∈ R := fun k => R.mul_mem (R.pow_mem (ha k).1 8) (hep k)
+  · have t : ∀ k, a k ^ 8 * PencilCoords.deltaLogDeriv δ a k ∈ R := fun k => R.mul_mem (R.pow_mem (ha k).1 8) (hep k)
     exact R.mul_mem h4 (R.sub_mem (R.sub_mem (R.add_mem (t 0) (t 3)) (t 1)) (t 2))
 
 theorem gaErr (h : BaseHypotheses D a la) (i : Fin 4) : a i ∈ degreeBounded K (a 1) 1 := fun u hu => by

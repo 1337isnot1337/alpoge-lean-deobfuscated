@@ -35,7 +35,7 @@ theorem aLeM {F : ℕ → ℕ} (g : GroundRelation F) {j n : ℕ} (h : j ≤ 9 *
 
 class levelPowerOperator (s : Sc) (n : ℕ) (j : outParam ℕ) : Prop where le : n ≤ s.affineLineGrading j
 variable {s : Sc} {i j k l m n : ℕ} {K α β γ σ τ υ ι E : Type}
-theorem o097893 (s : Sc) (n k : ℕ) {j : ℕ} [h : levelPowerOperator s n j] (l : j ≤ k := by first | decide | omega) : n ≤ s.affineLineGrading k := h.le.trans (s.up l)
+theorem le_affineLineGrading_of_le (s : Sc) (n k : ℕ) {j : ℕ} [h : levelPowerOperator s n j] (l : j ≤ k := by first | decide | omega) : n ≤ s.affineLineGrading k := h.le.trans (s.up l)
 namespace levelPowerOperator
 class IsTrueBool (b : Bool) : Prop where h : b = true
 instance : IsTrueBool (no_index true) := ⟨rfl⟩
@@ -46,11 +46,11 @@ instance growthScaleBase {F R} {g : GroundRelation F} {b : ContainsSpecialLinear
 instance ackScaleBase {R : ℕ} {b : ContainsSpecialLinear2 R} : levelPowerOperator (ackScale k b) R 0 := ⟨le_rfl⟩
 section
 variable [a : levelPowerOperator s m i] [b : levelPowerOperator s n j]
-instance mul : levelPowerOperator s (m * n) (max i j + 1) := ⟨(val_prod_le_add (o097893 s m _) (o097893 s n _)).trans (s.intStep _ 1)⟩
-instance add : levelPowerOperator s (m + n) (max i j + 1) := ⟨le_trans (by nlinarith [o097893 s m (max i j), o097893 s n (max i j)]) ((square_le_bound _).trans (s.intStep _ 1))⟩
-instance pow : levelPowerOperator s (m ^ n) (max i j + 1) := ⟨(twice_pow_le ((o097893 s m _).trans (Nat.le_add_right _ _)) ((o097893 s n _).trans (Nat.le_add_right _ _))).trans
+instance mul : levelPowerOperator s (m * n) (max i j + 1) := ⟨(val_prod_le_add (le_affineLineGrading_of_le s m _) (le_affineLineGrading_of_le s n _)).trans (s.intStep _ 1)⟩
+instance add : levelPowerOperator s (m + n) (max i j + 1) := ⟨le_trans (by nlinarith [le_affineLineGrading_of_le s m (max i j), le_affineLineGrading_of_le s n (max i j)]) ((square_le_bound _).trans (s.intStep _ 1))⟩
+instance pow : levelPowerOperator s (m ^ n) (max i j + 1) := ⟨(twice_pow_le ((le_affineLineGrading_of_le s m _).trans (Nat.le_add_right _ _)) ((le_affineLineGrading_of_le s n _).trans (Nat.le_add_right _ _))).trans
   (s.intStep _ 1)⟩
-instance hMax2 : levelPowerOperator s (max m n) (max i j) := ⟨max_le (o097893 s m _) (o097893 s n _)⟩
+instance hMax2 : levelPowerOperator s (max m n) (max i j) := ⟨max_le (le_affineLineGrading_of_le s m _) (le_affineLineGrading_of_le s n _)⟩
 omit b
 instance branchSelector : levelPowerOperator s m.factorial (i + 1) := ⟨((Nat.factorial_le a.le).trans (factorial_le_tensorPow _)).trans (s.intStep _ 1)⟩
 instance sub2 : levelPowerOperator s (m - n) i := ⟨(Nat.sub_le _ _).trans a.le⟩

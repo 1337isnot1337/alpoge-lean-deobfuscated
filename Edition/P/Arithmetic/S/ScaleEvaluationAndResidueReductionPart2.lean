@@ -81,8 +81,8 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 theorem nonempty_of_positive_depths (hι : Nonempty ι) (hCoordinateDependence : ∀ l, 0 < dep l) : Nonempty (SignedDigitExpansion dep) :=
   ⟨⟨(hι.some, 0), hCoordinateDependence hι.some⟩⟩
 
-theorem count_eq_card_filtered_digits (T : Finset ι) : o097893 dep T = (coordinatesOverSlots dep T).card := by
-  unfold o097893 coordinatesOverSlots SignedDigitExpansion.slot
+theorem count_eq_card_filtered_digits (T : Finset ι) : coordinateCountOverSlots dep T = (coordinatesOverSlots dep T).card := by
+  unfold coordinateCountOverSlots coordinatesOverSlots SignedDigitExpansion.slot
   congr 1
   exact Finset.filter_congr_decidable _ _ _
 
@@ -189,7 +189,7 @@ theorem eval_shift_constraint (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : �
   have weight : (fun β : SignedDigitExpansion dep => if SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (coordinatesOverSlots dep T) := by
     funext β
     by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, SignedDigitExpansion.slot, h]
-  have scale : (o097893 dep T * s.A - θ * s.N) * σ = (coordinatesOverSlots dep T).card * P.A - θ * P.N := by
+  have scale : (coordinateCountOverSlots dep T * s.A - θ * s.N) * σ = (coordinatesOverSlots dep T).card * P.A - θ * P.N := by
     rw [count_eq_card_filtered_digits, hA, hN]; ring
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hB hA, eval_lower_eq_geometric_lower d hB hA hN hΔ, frame_step_eq_geometric_step d,
     InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]

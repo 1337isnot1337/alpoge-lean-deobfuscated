@@ -58,7 +58,7 @@ theorem complex_dimension_pi_eq_card (σ : Type) [Fintype σ] : lexKey ℂ (σ �
 theorem exists_finite_homogeneous_generators (b : ContainsSpecialLinear2 N) (c : r ≤ N) (d : coeffBound2 N (· ∈ natSmulCancels φ W)) (h : p ∈ insert (imageVanishingIdeal φ W) (imageVanishingIdeal φ W).minimalPrimes) :
     p = Ideal.span {f ∈ p | productCoeff (A 11 N) f} := by
   have : levelPowerOperator (hcLe3 b) (lexKey ℂ (Fin r → ℂ)) 0 := ⟨((complex_dimension_pi_eq_card _).trans (Fintype.card_fin r)).trans_le c⟩
-  have := ((everyAtom.defectIdeal Unit (Fin r) (A 2 N) (fun a => a.2 ∈ natSmulCancels φ W) () (Setup6.hundred_le_lam b) (o097893 (hcLe3 b) _ 2) ((Fintype.card_fin r).le.trans (Setup6.standardProductBasis c))
+  have := ((everyAtom.defectIdeal Unit (Fin r) (A 2 N) (fun a => a.2 ∈ natSmulCancels φ W) () (Setup6.hundred_le_lam b) (le_affineLineGrading_of_le (hcLe3 b) _ 2) ((Fintype.card_fin r).le.trans (Setup6.standardProductBasis c))
     (IsBoundedDefinable.up (j := 2) ((IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) d).comp (Unit × (Fin r → ℂ)) Prod.snd _)).h).2 p h).2 (·.elim)
   rwa [Setup6.A_comp_eq_add] at this
 variable {C : Set B → Prop} (cl : ∀ 𝒢, C (scaledOrbitSet X φ 𝒢)) (matrixCentralizer : ∀ V, C V → ∃ 𝒢, V = scaledOrbitSet X φ 𝒢)

@@ -31,7 +31,7 @@ theorem sup_orbit_bound {c : ℕ} (c1 : c ≤ A 30 R) (h : ∀ U X, SpannedByBou
       (by exact_mod_cast Nat.mul_le_mul_left (F (F R)) (Nat.pow_le_pow_left l 2))
   obtain ⟨N, l, hNl⟩ := h _ _ (HeightBoundedSubspaces.sup2 (k U m u m1 d) (k V n v n1 e)) _ (Submodule.map_sup U V (castMap2 γ).mulVecLin ▸ tr _ w)
   have : levelPowerOperator (scaleOfGrowthBound g s.1) c 4 := ⟨c1.trans (aLeM g (n := 4) (by omega) R)⟩
-  refine ⟨N, l.trans (o097893 (scaleOfGrowthBound g s.1) _ 99), ?_⟩
+  refine ⟨N, l.trans (le_affineLineGrading_of_le (scaleOfGrowthBound g s.1) _ 99), ?_⟩
   have := PrimeFiltrationFamily.projection_level_map_aut (a _ (inv_mem hγ)) hNl
   rwa [← Submodule.map_sup, ← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, mulVecLin_one,
     Submodule.map_id] at this

@@ -46,7 +46,7 @@ lemma exists_split_operators (h : HasFourVertexRepresentation D j p 4 (2 ^ l) s)
   obtain ⟨e⟩ : Nonempty (Fin (2 ^ l) ≃ BinaryVector l) := ⟨(Fintype.equivFinOfCardEq (by simp)).symm⟩
   obtain ⟨A, G, hA, hG, hAn, hGn, hu, hz, ht⟩ := h
   refine ⟨fun c v a => A c v (flattenAssignment e a), fun b x => G b fun z => x z.1 z.2.1 (e z.2.2), fun c v => ⟨?_, fun a => hAn c v _⟩,
-    fun b => ⟨reindex_vars (hG b) fun z => ((z.1, z.2.1), e z.2.2), fun a => ⟨(ht fun z => a (z.1, z.2.1) (e z.2.2)).f670928 (some b), hGn b _⟩⟩,
+    fun b => ⟨reindex_vars (hG b) fun z => ((z.1, z.2.1), e z.2.2), fun a => ⟨(ht fun z => a (z.1, z.2.1) (e z.2.2)).varsInRange (some b), hGn b _⟩⟩,
     fun c c' v v' y y' h1 h2 h3 => hu c c' v v' _ _ h1 h2 fun k => congrFun h3 (e k),
     fun c v y hy b q hq => funext fun w => by simpa [flattenAssignment] using hz c v _ hy b (q, e.symm w) hq, fun x => ?_⟩
   · exact congr_fun2 (reindex_vars (hA c v) (Sum.elim (fun k => (none, e k)) (Sum.elim (fun q => (some (.inl q.1), e q.2))

@@ -31,7 +31,7 @@ theorem model_hecke_bound_of_count_bound {ℱ : ℕ → ℕ} (S : Scheme2) (cn :
   obtain ⟨t, t1, t2, γ, q, e⟩ := k _ b
   obtain ⟨t, rfl⟩ := (o.inj.2 t).2 ⟨p, t2.1⟩
   exact ⟨t, Finset.mem_preimage.2 t1, (mem_gamma_iff_congruence is).2 ⟨γ, q, by rw [map_mul, e, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]⟩⟩
-theorem level3_frob_frame_transfer_quant {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (progression2 : BoundedWeightEigenbasis) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S)
+theorem level3_frob_frame_transfer_quant {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (progression2 : BoundedWeightEigenbasis) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (exists_model_with_given_periods : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S)
     (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (mk : PureShimuraBounds2.M.GaloisActionLevelCongruence ℱ S) (rec : PureShimuraBounds2.M.GeneralFrobAndReductionSpec ℱ S) (levelSubgroupEtaleReduction_holds : PureShimuraBounds2.M.LevelSubgroupEtaleReduction ℱ S) : PureShimuraBounds2.M.Level3FrobFrameTransfer (PureShimuraBounds2.hxPolar ℱ) S := by
   rintro D c 𝔱 _ T o m R hSetup18 z₀ rfl
   obtain ⟨M0, hCubeMul, is, -⟩ := z₀.to_combined_input
@@ -39,7 +39,7 @@ theorem level3_frob_frame_transfer_quant {ℱ : ℕ → ℕ} {S : Scheme2} (isGr
   have hundred_le_lam := hSetup18.2.1
   obtain ⟨x₀, rfl, xs⟩ := (exists_model_with_given_periods D _ 3 T o m R z₀).1 c (progression2 D c 𝔱 hundred_le_lam).1 hSetup18.2.2.1
   have r := xs.embed2
-  obtain ⟨E, ev⟩ := exists_effective_reduction_data isGrowth f670928 e2 eq_zero_of_posDef_conj en exists_model_with_given_periods size2 mk z₀
+  obtain ⟨E, ev⟩ := exists_effective_reduction_data isGrowth hIdempotentExists e2 eq_zero_of_posDef_conj en exists_model_with_given_periods size2 mk z₀
   refine PureShimuraBounds2.M.splitData_mono_imp (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.splitData_and (rec D (S.C D) _ 𝔱 R rfl hSetup18).1.2 (levelSubgroupEtaleReduction_holds D _ 𝔱 3 T o m R hSetup18 z₀))
     (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.valData_to_split ev) (special_point_frobenius_fixed isGrowth fieldInput2 toPoint2 z₀.up xs (progression2 D _ 𝔱 hundred_le_lam).1 (PureShimuraBounds2.M.coords_bounded_mono hSetup18.2.2.1)).2)) ?_
   rintro p v hp ⟨⟨rc, hRcCond⟩, ev, fx⟩ δ x y i ty projectiveNumerator hOneLeZ2 pt h σ y' u F n N j k

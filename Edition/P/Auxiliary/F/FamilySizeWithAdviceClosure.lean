@@ -30,11 +30,11 @@ lemma LocalRelation.norm_from_zero_le (f : LocalRelation) (hV : V.withinBounds D
   · exact (IsSign.coe _).norm_from_zero_le.trans one_le_two
   · split_ifs
     exacts [norm_mono_le_two ((hV c.1).2.2 _), by norm_num]
-lemma LocalRelation.f670928 (f : LocalRelation) (hV : V.withinBounds D lo hi) (v) : VarsInRange lo hi (f.ev v) := by
+lemma LocalRelation.varsInRange (f : LocalRelation) (hV : V.withinBounds D lo hi) (v) : VarsInRange lo hi (f.ev v) := by
   rcases f with f | c <;> simp only [LocalRelation.ev, Sum.elim_inl, Sum.elim_inr]
-  · exact (IsSign.coe _).f670928
+  · exact (IsSign.coe _).varsInRange
   · split_ifs
-    exacts [supportedIn_mono _ (hV c.1).1 (hV c.1).2.1, IsSign.one2.f670928]
+    exacts [supportedIn_mono _ (hV c.1).1 (hV c.1).2.1, IsSign.one2.varsInRange]
 
 lemma hasSizeBound.norm_from_zero_le {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) :
     norm2 D (Φ x) ≤ 2 ^ (2 * s) := by
@@ -45,10 +45,10 @@ lemma hasSizeBound.norm_from_zero_le {Φ : (ι → F) → LaurentPoly} (h : hasS
           prod_le_prod₀ (fun c _ => normOf_nonneg _ _) fun c _ => (rel c).norm_from_zero_le hV _
     _ = 2 ^ (card A + card C) := by simp [Fintype.card_fun, ZMod.card, pow_add]
     _ ≤ 2 ^ (2 * s) := pow_le_pow_right₀ one_le_two (by omega)
-lemma hasSizeBound.f670928 {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) : VarsInRange lo hi (Φ x) := by
+lemma hasSizeBound.varsInRange {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) : VarsInRange lo hi (Φ x) := by
   obtain ⟨A, C, _, _, arg, rel, -, -, e⟩ := h
   rw [e]
-  exact VarsInRange.sum2 fun a _ => VarsInRange.abelianProd fun c _ => (rel c).f670928 hV _
+  exact VarsInRange.sum2 fun a _ => VarsInRange.abelianProd fun c _ => (rel c).varsInRange hV _
 omit V in
 lemma Val.empty_withinBounds : Val.empty2.withinBounds D lo hi :=
   fun t => t.elim

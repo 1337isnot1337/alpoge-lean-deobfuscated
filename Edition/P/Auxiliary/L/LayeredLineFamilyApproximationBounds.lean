@@ -41,7 +41,7 @@ lemma normFromZero_leadingSpace_le {D normExp : ℕ} {E : (𝓛.GateInput → F)
 
 lemma varsInRange_leadingSpace {i : ℕ} {E : (𝓛.GateInput → F) → LaurentPoly} (hE : ∀ z, VarsInRange 0 i (E z)) (x : BinaryVector 𝓛.T → 𝓛.LayerInputIndex → F) :
     VarsInRange 0 i (𝓛.leadingCoefficientSpace (prodGates E) x) := by
-  refine VarsInRange.sum2 fun sl _ => (IsSign.indicator2 _).f670928.mul ((IsSign.indicator2 _).f670928.mul ?_)
+  refine VarsInRange.sum2 fun sl _ => (IsSign.indicator2 _).varsInRange.mul ((IsSign.indicator2 _).varsInRange.mul ?_)
   exact VarsInRange.abelianProd fun g _ => VarsInRange.abelianProd fun j _ => hE _
 
 abbrev LayerKernel (𝓛 : LayeredLayout) :=
@@ -60,7 +60,7 @@ lemma scaled_tripleForm_eq_lineFamily (squareSlot : LayerKernel 𝓛) (xl rightP
 lemma isSign_secondLineWeight (γ : 𝓛.ControlAssignment) (x s : 𝓛.CellAssignment) : IsSign (secondLineWeight P γ x s) := IsSign.indicator2 _
 
 lemma varsInRange_firstLineWeight {i : ℕ} (hi : 1 ≤ i) (γ : 𝓛.ControlAssignment) (x s : 𝓛.CellAssignment) : VarsInRange 0 i (firstLineWeight P w h γ x s) :=
-  ((vars_in_range_zero_monomial h).mono le_rfl hi).mul ((IsSign.indicator2 _).mul ((IsSign.indicator2 _).mul (IsSign.indicator2 _))).f670928
+  ((vars_in_range_zero_monomial h).mono le_rfl hi).mul ((IsSign.indicator2 _).mul ((IsSign.indicator2 _).mul (IsSign.indicator2 _))).varsInRange
 
 lemma normFromZero_firstLineWeight_le {D m : ℕ} (hD : 0 < D) (hm : h / D + 1 ≤ m) (γ : 𝓛.ControlAssignment) (x s : 𝓛.CellAssignment) :
     norm2 D (firstLineWeight P w h γ x s) ≤ 2 ^ m :=
@@ -80,7 +80,7 @@ lemma controlledApprox_lineFamily (H : ∀ j, kernelApprox Frame2 h (i + j.1 * k
     (fun j (z : 𝓛.ControlAssignment × 𝓛.ColumnAssignment × 𝓛.ColumnAssignment) => squareSlot j ((P.exists_routing fun g' k' => z.1 g' (.inl k')).layerInput j z))
     (fun j (z : 𝓛.ControlAssignment × 𝓛.ColumnAssignment × 𝓛.ColumnAssignment) => crossSlot j ((P.exists_routing fun g' k' => z.1 g' (.inl k')).layerInput j z))
     (fun j => kernel_approx_reindex (Z' := 𝓛.ControlAssignment × 𝓛.ColumnAssignment × 𝓛.ColumnAssignment) (H j) fun z => (P.exists_routing fun g' k' => z.1 g' (.inl k')).layerInput j z)
-    (varsInRange_firstLineWeight P w h hi) (fun γ x s => (isSign_secondLineWeight P γ x s).f670928) (fun j z a b => e j _ a b)
+    (varsInRange_firstLineWeight P w h hi) (fun γ x s => (isSign_secondLineWeight P γ x s).varsInRange) (fun j z a b => e j _ a b)
     (fun j z a b => by rw [show i + (j.1 + 1) * k = i + j.1 * k + k by ring]; exact e' j _ a b)
     (normFromZero_firstLineWeight_le P w h Frame2.D_pos hm) (fun γ x s => norm_sign_le_pow_two (isSign_secondLineWeight P γ x s))
     (fun j z a b => n j _ a b) (fun j z a b => n' j _ a b) hΓ hS (le_trans (le_of_eq (by ring)) hc)
@@ -103,7 +103,7 @@ lemma multiplicity_near_integer_step (hi : 1 ≤ i) (e : ∀ j z a b, VarsInRang
   have cn : ∀ (j : Fin (𝓛.H + 1)) (z : 𝓛.ControlAssignment × 𝓛.ColumnAssignment × 𝓛.ColumnAssignment) a b,
       norm2 Frame2.D (squareSlot j ((P.exists_routing fun g' k' => z.1 g' (.inl k')).layerInput j z) a b) ≤ 2 ^ m :=
     fun j z a b => n j _ a b
-  exact trunc (vars_in_range_line_family 𝓛.splitCellAssignment (varsInRange_firstLineWeight P w h (by omega)) (fun γ x s => (isSign_secondLineWeight P γ x s).f670928) ce _ _)
+  exact trunc (vars_in_range_line_family 𝓛.splitCellAssignment (varsInRange_firstLineWeight P w h (by omega)) (fun γ x s => (isSign_secondLineWeight P γ x s).varsInRange) ce _ _)
     (norm_line_family_le 𝓛.splitCellAssignment (normFromZero_firstLineWeight_le P w h Frame2.D_pos hm) (fun γ x s => norm_sign_le_pow_two (isSign_secondLineWeight P γ x s))
       cn hΓ hS _ _) (le_trans (le_of_eq (by ring)) hc)
 

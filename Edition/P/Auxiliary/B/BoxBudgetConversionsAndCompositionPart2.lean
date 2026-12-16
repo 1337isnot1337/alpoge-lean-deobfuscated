@@ -24,7 +24,7 @@ def scaledBoxBudget (K E Y : ℕ) : BoxBudget := ⟨E, K * Y, K * Y, 0, Y⟩
 
 section forward_step_size_bounds
 variable (p q : BoxBudget)
-@[simp] lemma add_span : (p + q).f670928 = p.f670928 + q.f670928 := rfl
+@[simp] lemma add_span : (p + q).span = p.span + q.span := rfl
 @[simp] lemma add_cm : (p + q).cm = p.cm + q.cm := rfl
 @[simp] lemma add_s : (p + q).s = p.s + q.s := rfl
 @[simp] lemma add_alpha : (p + q).α = p.α + q.α := rfl
@@ -41,11 +41,11 @@ lemma one_le_dim (a : ℕ) : 1 ≤ size2 a := Nat.one_le_pow _ _ (Nat.succ_pos _
 
 variable [V : Val] {Frame2 : Frame} {T h i W W' N N' τ τ' v v' b b' k : ℕ} {p q : BoxBudget}
 
-lemma FlaggedBoxBound.mono (H : FlaggedBoxBound Frame2 T h i p W N τ v) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
+lemma FlaggedBoxBound.mono (H : FlaggedBoxBound Frame2 T h i p W N τ v) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
     (h3 : τ' ≤ τ) (h4 : v' ≤ v) : FlaggedBoxBound Frame2 T h i q W' N' τ' v' := fun Q J CodeBit Kv _ _ _ _ a b c d =>
   (H Q J CodeBit Kv (a.trans h1) (b.trans h2) (c.trans h3) (d.trans h4)).mono e hF
 
-lemma DeductionBoxBound.mono (H : DeductionBoxBound Frame2 T h i p W N b) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
+lemma DeductionBoxBound.mono (H : DeductionBoxBound Frame2 T h i p W N b) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
     (h3 : b' ≤ b) : DeductionBoxBound Frame2 T h i q W' N' b' := fun Q J CodeBit Kv _ _ _ _ a b c =>
   (H Q J CodeBit Kv (a.trans h1) (b.trans h2) (c.trans h3)).mono e hF
 
@@ -71,7 +71,7 @@ lemma plain_boxes_of_two_flagged_bounds {G β L B n d τ₁ τ₂ s a : ℕ} (hG
     (h2 : G * n ≤ 2 ^ τ₂) (hs : 10 ^ 8 * (L + 1) * W * (G * n * β) * (b + τ₁ + τ₂) ≤ s)
     (ha : 10 * L * W * (G * n * β) * (b + τ₁ + τ₂) ≤ a)
     (H : FlaggedBoxBound Frame2 T h i p (W * (L * G)) (2 * (n * β)) τ₁ b)
-    (H' : FlaggedBoxBound Frame2 T h (i + p.f670928) q (W * L) (2 * (G * n)) τ₂ (β * b)) (hF : Frame2.Flat i (i + (p.f670928 + q.f670928)) h) :
+    (H' : FlaggedBoxBound Frame2 T h (i + p.span) q (W * L) (2 * (G * n)) τ₂ (β * b)) (hF : Frame2.Flat i (i + (p.span + q.span)) h) :
     DeductionBoxBound Frame2 T h i (p + q + ⟨0, a, s + a, 0, 0⟩) W N b' := by
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ ht
   have R := layered_reduction_bounds (T := T) (b := b) Q J CodeBit Kv hGPos4 hBetaPos importedConstantZero (hIndexJ.trans hN) (le_trans (by omega) hWitness)

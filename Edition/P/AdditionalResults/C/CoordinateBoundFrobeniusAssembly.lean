@@ -117,7 +117,7 @@ theorem submodule_comparison_of_integral_basis_change (main_holds2 : OperatorCha
   have := Module.Finite.iff_fg.2 hVFG2
   obtain ⟨g, hg⟩ : ∃ g : Fin (Module.finrank Ω V) → R, span Ω (range g) = V := ⟨V.subtype ∘ Module.finBasis Ω V, by
     rw [range_comp, ← Submodule.map_span, Module.Basis.span_eq, Submodule.map_top, Submodule.range_subtype]⟩
-  choose η hEta2 hEntryNe5 using fun i : Fin (n + 1) => o097893 y r hρ (hKFG3 i i.is_le).2 (n - i)
+  choose η hEta2 hEntryNe5 using fun i : Fin (n + 1) => exists_ne_zero_mem_pow_mul y r hρ (hKFG3 i i.is_le).2 (n - i)
   have hFinite := (finite_range y).insert 1
   unfold approxClosure EventuallyForReductions at cl
   unfold EventuallyForReductions

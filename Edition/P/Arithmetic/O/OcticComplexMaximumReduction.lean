@@ -269,11 +269,11 @@ theorem aux_orders_zero_of_trivial_order {K F : Type} [Field K] [Field F] [Algeb
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (hw : ∀ g, secondaryOrder (w g) = 0)
     (a : Fin 4 → F) :
     secondaryOrder (primaryBoundSquared D w δ a) = 0 ∧ secondaryOrder (secondaryBound D w δ a) = 0 ∧ secondaryOrder (chartBoundSup D w δ a) = 0 ∧
-      secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (f670928 D w a) = 0 ∧ secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
+      secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (normalizedBracketSup D w a) = 0 ∧ secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
       secondaryOrder (normalizedCubicMinorSup D w δ a) = 0 := by
   have hA : ∀ b : Fin 4 → F, secondaryOrder (maxCoordValuation w b) = 0 := fun b =>
     order_finset_sup_eq_zero _ _ fun i => hw _
-  have hep : ∀ b : Fin 4 → F, secondaryOrder (f670928 D w b) = 0 := fun b =>
+  have hep : ∀ b : Fin 4 → F, secondaryOrder (normalizedBracketSup D w b) = 0 := fun b =>
     order_div_eq_zero (order_finset_sup_eq_zero _ _ fun q => hw _) (order_pow_eq_zero (hA b) _)
   have hnn : secondaryOrder (o153732 D w a) = 0 :=
     order_div_eq_zero (order_max_eq_zero (hw _) (hw _)) (order_pow_eq_zero (hA a) _)

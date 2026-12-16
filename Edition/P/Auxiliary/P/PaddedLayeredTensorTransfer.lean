@@ -113,7 +113,7 @@ lemma paddedTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) (hk : card J �
 lemma paddedTensor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D (A b y) ≤ 2 ^ (2 * s)) (z) :
     VarsInRange i (i + 1) (E.paddedTensor g M A z) ∧
       norm2 D (E.paddedTensor g M A z) ≤ 2 ^ (card J * (card (BoxAuxIndex (Bool ⊕ R) k w L) + 4 * s)) := by
-  refine ⟨(IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => (boxTensor_bounds E.e₁ E.e₂ E.e₃ A hA _ _).1),
+  refine ⟨(IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun j _ => (boxTensor_bounds E.e₁ E.e₂ E.e₃ A hA _ _).1),
     norm_indicator_mul_le.trans ?_⟩
   exact norm_prod_le_pow fun j => (boxTensor_bounds E.e₁ E.e₂ E.e₃ A hA _ _).2
 

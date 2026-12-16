@@ -62,7 +62,7 @@ theorem bounded_generic_value_locus_of_inputs (en : M.BoundedIntegralProps F) (c
     (P := map (algebraMap AlgNumbers ℂ) (P i)) (Q := C ((1 : ℤ) : ℂ)) ⟨(Finset.sup_mono (support_map_subset _ _)).trans (p1 i).1, fun α => by
       rw [coeff_map]; exact K.P.height_bound_map _ ((p1 i).2 α)⟩ (boundedPoly_C (of_int_cast_abs_le (Int.ofNat_le.2 (K.P.eq_zero_of_zsmul_eq_zero m0.1 (k := 1))) (K.P.eq_zero_of_zsmul_eq_zero m0.1))) (by simp)
         (by rw [eval_C, Int.cast_one, mul_one, eval_map, comp_aeval_apply]; rfl)) (aLeM g (n := 9) (by omega) R)
-  have G := compatibleVectors T m _ (frobenius_norm_mono m0 ((scaleOfGrowthBound g m0.1).up (i := 0) (j := 11))) (ι ⊕ ι) (Sum.elim (fun i => aeval m.z (P i)) u) (o097893 _ _ _) fun i =>
+  have G := compatibleVectors T m _ (frobenius_norm_mono m0 ((scaleOfGrowthBound g m0.1).up (i := 0) (j := 11))) (ι ⊕ ι) (Sum.elim (fun i => aeval m.z (P i)) u) (le_affineLineGrading_of_le _ _ _) fun i =>
     representation_bound_mono ((en T m _ (frobenius_norm_mono m0 ((scaleOfGrowthBound g m0.1).up (i := 0) (j := 10))) _).1 ξ gp.1 (by
       cases i with
       | inl i => exact algebraic_over_coords_mono2 (t i) (scaleOfGrowthBound g m0.1).up

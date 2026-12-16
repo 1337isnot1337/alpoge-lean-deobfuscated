@@ -90,7 +90,7 @@ theorem obstruction_of_decay_poly_growth (p1 : Statement2.NoSmallSelectedBlock) 
           ((le_iff_dim_lt_or_eq_and_order_ge2 hZeroLe hLastLe3).2 (Or.inr ⟨(S.size _ _).symm, by rw [h, S.real2]⟩))
     have al := top (S.w e) fun i => by rw [cmp (he2 _ (by simp)), cmp (he2 (a 3) (by simp)), hValEqAll]
     have hLastLe3 := (p2 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S e base_two_lt_one) hZetaEight hs (hO e) al).2.1
-    rw [← hk, ← cmp (S.const e hTraceCong), pow_left_inj₀ zero_le' zero_le' two_ne_zero, f670928,
+    rw [← hk, ← cmp (S.const e hTraceCong), pow_left_inj₀ zero_le' zero_le' two_ne_zero, normalizedBracketSup,
       div_eq_iff (pow_ne_zero 2 (al 3 ▸ (hValPos _).ne'))] at hLastLe3
     obtain ⟨⟨i, j⟩, -, hZeroLe⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       fun q : Fin 4 × Fin 4 => S.w e (derivativeBracket D a q.1 q.2)

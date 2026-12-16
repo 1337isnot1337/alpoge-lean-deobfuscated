@@ -69,7 +69,7 @@ theorem sectionDefect_polynomial_vanishing {s : PureShimuraBounds2.K.Sc} {α σ 
     IsBoundedDefinable complexEquality s (fun _ a => ∀ P ∈ 𝒢, aeval (f a) P = 0) (max i (max j k) + 20) := by
   classical
   have : levelPowerOperator s (lexKey ℂ α) i := ⟨h.p.c⟩
-  refine ⟨o097893 s _ _, fun _ a _ a' e u P m => ?_⟩
+  refine ⟨le_affineLineGrading_of_le s _ _, fun _ a _ a' e u P m => ?_⟩
   have q : IsBoundedDefinable complexEquality s _ (max i (max j k) + 20) := (IsBoundedDefinable.rel (T := complexEquality) (h := Place2.eval_poly (s := s) (bound_of_permutationExpansion (g P m)) α f i) (g := fun _ => 0)).up
   exact (ZilberPink3.P.eval_map_int_cast_eq_aeval _ _).symm.trans (q.h _ _ _ _ e ((ZilberPink3.P.eval_map_int_cast_eq_aeval _ _).trans (u P m)))
 theorem definable_scaled_zero_set {κ μ : Type} [Fintype κ] [Fintype μ] (b : ContainsSpecialLinear2 R) (n : card κ ≤ R) (m : card μ ≤ R) {ζ : ℂ} (a : flagWeightsSatisfy R ζ) {ρ : μ → ℂ}
@@ -84,10 +84,10 @@ theorem definable_scaled_zero_set {κ μ : Type} [Fintype κ] [Fintype μ] (b : 
   have : smallCols ℂ (hFrame7 b) ρ 0 := ⟨fun x => a' x.1⟩
   have p : ∀ o : Option κ, polyQbar ℂ (hFrame7 b) (fun p : (κ → ℂ) × ℂ => (o.elim ζ (p.2 • p.1) : ℂ)) 9 := fun o => by
     rcases o with _ | k
-    exacts [⟨⟨o097893 _ _ _, bracket2 _ _ (f := fun _ : (κ → ℂ) × ℂ => ζ)⟩⟩, ⟨⟨o097893 _ _ _, bracket2 _ _ (f := fun p : (κ → ℂ) × ℂ => p.2 * p.1 k)⟩⟩]
+    exacts [⟨⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _ (f := fun _ : (κ → ℂ) × ℂ => ζ)⟩⟩, ⟨⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _ (f := fun p : (κ → ℂ) × ℂ => p.2 * p.1 k)⟩⟩]
   have h1 := sectionDefect_polynomial_vanishing (s := hFrame7 b) (fun (p : (κ → ℂ) × ℂ) (o : Option κ) => o.elim ζ (p.2 • p.1)) (h := polyQbar.stack (h := p)) e
   have h2 := sectionDefect_polynomial_vanishing (s := hFrame7 b) (fun p : (κ → ℂ) × ℂ => Sum.elim ρ p.1) g
-  have h3 : IsBoundedDefinable complexEquality (hFrame7 b) (fun _ (p : (κ → ℂ) × ℂ) => ∀ k ∈ N, p.2 * p.1 k ≠ 0) 20 := ⟨o097893 _ _ _, predicate_bound_at_level _ _⟩
+  have h3 : IsBoundedDefinable complexEquality (hFrame7 b) (fun _ (p : (κ → ℂ) × ℂ) => ∀ k ∈ N, p.2 * p.1 k ≠ 0) 20 := ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_at_level _ _⟩
   exact predicate_bound_ack_six b (h := IsBoundedDefinable.ex (h := IsBoundedDefinable.conj2 (h := h1) (h' := IsBoundedDefinable.conj2 (h := h2) (h' := h3))))
 theorem transfer_of_support_imp {g r M : ℕ} {𝒯} {x y : MixedShimura2.PreservesUpper g r M → ℂ} (h : ∀ k, x k ≠ 0 → y k ≠ 0) (o : MixedShimura2.IsAdapted 𝒯 x) : MixedShimura2.IsAdapted 𝒯 y :=
   ⟨o.1.imp fun _ u => ⟨u.1, Finset.prod_ne_zero_iff.2 fun c m => h _ (Finset.prod_ne_zero_iff.1 u.2 c m)⟩, fun i => (o.2 i).imp fun _ => h _⟩

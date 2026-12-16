@@ -129,7 +129,7 @@ theorem BoundedSubdatumReduction.one2 (s : BoundedSubdatumReduction D x P T) (i 
 theorem BoundedSubdatumReduction.point2 (s : BoundedSubdatumReduction D x P T) (l : D.n ≤ n) (j : ℕ) (i : Fin D.n) : (T ^ j * (coordinateVector2 P).repr x i) ^ 2 ≤ T ^ (j + j + (n + hIdem4 n)) :=
   (mul_pow _ _ 2).trans_le (mul_le_pow_add5 s.2.1 (sq_le_pow_double s.2.1 (pow_nonneg (by linarith [s.2.1]) j) le_rfl)
     (s.projective_chart_result_of_embedding l ((hodge_self_le_dim (mem_periods_of_mem_domain s.1)).trans (natCast_le_pow2 l s.2.1)) i) (sq_nonneg _))
-theorem o097893 (l : D.n ≤ n) (t : 2 ≤ T) {q : ℝ} (z : 0 ≤ q) (h : q ≤ T ^ 1) : D.n ^ 2 * q ≤ T ^ (n + n + 1) :=
+theorem dim_sq_mul_le_pow (l : D.n ≤ n) (t : 2 ≤ T) {q : ℝ} (z : 0 ≤ q) (h : q ≤ T ^ 1) : D.n ^ 2 * q ≤ T ^ (n + n + 1) :=
   mul_le_pow_add5 t (sq_le_pow_double t (Nat.cast_nonneg _) (natCast_le_pow2 l t)) h z
 
 def e2 (n : ℕ) : ℕ := (hIdem4 n + 3 * n + 2 + 3) * (3 * (n * (n * n)))
@@ -157,7 +157,7 @@ theorem weightLevelSet (l : D.n ≤ n) (t : 2 ≤ T) {A ι : Type} [Fintype ι] 
         (by norm_num))
     · rw [basis_change_repr_eq]
       exact k (.inl (2, i, i, i))
-    · have := o097893 l t ((height_bound_of_offdiag (s a').1).nonneg8 _) ((s a').one2 i)
+    · have := dim_sq_mul_le_pow l t ((height_bound_of_offdiag (s a').1).nonneg8 _) ((s a').one2 i)
       linarith [add_bound t this this, show (T ^ (n + 1)) ^ 2 = T ^ (n + n + 1 + 1) by ring]
 
 end PureShimura2.hPowDiv2.U

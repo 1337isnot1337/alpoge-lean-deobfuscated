@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FinitenessEstimates.Ab
 open PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 variable {s : Sc} {D : Datum2} {c c₁ c₂ i j : ℕ}
 open Matrix PureShimura2.Datum2 PureShimura2.H
 open PureShimura2.L hiding arithmeticAction_one_apply arithmeticAction_mul_apply

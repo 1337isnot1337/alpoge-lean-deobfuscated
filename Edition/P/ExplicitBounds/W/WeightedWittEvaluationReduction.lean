@@ -50,7 +50,7 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
     (hCountLower2 : (wittOrder N q t + 1) * baseWeightBound N q d t + initialExponent N q d t ≤ cn ρ₀)
     (hsum : ∑ ρ, cn ρ = hDEq2 N q d t * initialExponent N q d t) :
     (∏ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
+        (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                 (X (PresentationVariable.firstSingleton, i)) ^ initialExponent N q d t *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1) (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P -
@@ -69,25 +69,25 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
           Nat.mul_le_mul_left _ hWUpper3
       _ = p ^ wittOrder N q t * ((wittOrder N q t + 1) * baseWeightBound N q d t) := by ring
       _ ≤ p ^ wittOrder N q t * (cn ρ₀ - initialExponent N q d t) := Nat.mul_le_mul_left _ h2
-  have hFrobeniusLiftX : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.f670928 ρ₀, i)) =
-      X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ p ^ wittOrder N q t := frobenius_lift_X_eq_pow _ _
+  have hFrobeniusLiftX : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.scalarMultiplierVar ρ₀, i)) =
+      X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ p ^ wittOrder N q t := frobenius_lift_X_eq_pow _ _
   have hPowMulCnSplit : p ^ wittOrder N q t * cn ρ₀ = (p ^ wittOrder N q t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W) +
       (wittOrder N q t + 1) * W + p ^ wittOrder N q t * initialExponent N q d t := by
     rw [Nat.sub_add_cancel hScaledWLe2, ← Nat.mul_add, Nat.sub_add_cancel hThresholdLeCount]
   have hsplit : (∏ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
+      (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                 (X (PresentationVariable.firstSingleton, i)) ^ initialExponent N q d t *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1) (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P =
       ((∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
-        X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ (p ^ wittOrder N q
+        (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
+        X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ (p ^ wittOrder N q
             t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W)) *
-      ((wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.f670928 ρ₀, i)) *
+      ((wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.scalarMultiplierVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                 (X (PresentationVariable.firstSingleton, i))) ^ initialExponent N q d t *
-      (X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ ((wittOrder N q t + 1) * W) *
+      (X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ ((wittOrder N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1)
             (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P)) := by
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ ρ₀), mul_pow, hFrobeniusLiftX, ← pow_mul,
@@ -127,28 +127,28 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
       (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) (formalCorrectionFamily p N q d t i ρ₀ a) hCoeffMem hE
           (fun _ => rfl)
   have hExpansion21 : (∏ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
+      (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                 (X (PresentationVariable.firstSingleton, i)) ^ initialExponent N q d t *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1) (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P -
       scaledAuxiliaryTerm p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ₀ cn W a P =
       ((∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
-        X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ (p ^ wittOrder N q
+        (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
+        X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ (p ^ wittOrder N q
             t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W)) *
-      ((((wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.f670928 ρ₀, i)) *
+      ((((wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.scalarMultiplierVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                 (X (PresentationVariable.firstSingleton, i))) ^ initialExponent N q d t -
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.n' ρ₀, i)) ^
           initialExponent N q d t)) *
-      (X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ ((wittOrder N q t + 1) * W) *
+      (X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ ((wittOrder N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1)
             (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P)) +
       (((∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
-        X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ (p ^ wittOrder N q
+        (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
+        X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ (p ^ wittOrder N q
             t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W)) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.n' ρ₀, i)) ^
           initialExponent N q d t) *
@@ -161,16 +161,16 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
   rw [hExpansion21]
   have hWeightEstimate5 := scaled_nat_sub_div_pow_eq hWCastEq2 hThresholdLeCount hScaledWLe2
   have hErasedProd : (∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
-      (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.f670928 ρ, i)) ^ cn ρ) *
-      X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ (p ^ wittOrder N q t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W) ∈
+      (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ cn ρ) *
+      X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ (p ^ wittOrder N q t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W) ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (((hDEq2 N q d t * initialExponent N q d t : ℕ) : ℝ) - initialExponent N q d
               t - ((wittOrder N q t : ℝ) + 1) * γ) := by
     have h1 := prod_pow_mem_weightAtMost2 (K := PrimeCoordinates.PrimeFieldClosure p) 1 (Finset.univ.erase ρ₀)
       (fun ρ => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-          (X (PresentationVariable.f670928 ρ, i)))
+          (X (PresentationVariable.scalarMultiplierVar ρ, i)))
       cn (fun _ => 1) (fun ρ _ => frobenius_lift_X_mem_weight_at_most (wittOrder N q t) 1 _)
     have h2 := X_zero_pow_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d)
-        (wittOrder N q t) 1 (PresentationVariable.f670928 ρ₀, i)
+        (wittOrder N q t) 1 (PresentationVariable.scalarMultiplierVar ρ₀, i)
       (p ^ wittOrder N q t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W)
     refine mem_weightAtMost_mono2 (le_of_eq ?_) (mul_mem_weightAtMost h1 h2)
     have hs : (∑ ρ ∈ Finset.univ.erase ρ₀, (cn ρ : ℝ)) =
@@ -183,7 +183,7 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
       push_cast at h' ⊢
       linarith
     have e1 : ((p ^ wittOrder N q t * (cn ρ₀ - initialExponent N q d t) - (wittOrder N q t + 1) * W : ℕ) : ℝ) *
-        ((1 : PresentationVariable N q d × Fin d → ℝ) (PresentationVariable.f670928 ρ₀, i) / (p : ℝ) ^ wittOrder N q t) =
+        ((1 : PresentationVariable N q d × Fin d → ℝ) (PresentationVariable.scalarMultiplierVar ρ₀, i) / (p : ℝ) ^ wittOrder N q t) =
         (cn ρ₀ : ℝ) - initialExponent N q d t - ((wittOrder N q t : ℝ) + 1) * γ := by
       rw [Pi.one_apply, mul_one_div, hWeightEstimate5]
     rw [e1]
@@ -201,11 +201,11 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
     push_cast; ring
   refine add_mem ?_ ?_
   · have hx : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ₀, i)) *
+        (X (PresentationVariable.scalarMultiplierVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.firstSingleton, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 2 := by
       have h := mul_mem_weightAtMost (frobenius_lift_X_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p)
-          (ι := PresentationVariable N q d × Fin d) (wittOrder N q t) 1 (PresentationVariable.f670928 ρ₀, i))
+          (ι := PresentationVariable N q d × Fin d) (wittOrder N q t) 1 (PresentationVariable.scalarMultiplierVar ρ₀, i))
         (frobenius_lift_X_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d) (wittOrder N q t) 1
             (PresentationVariable.firstSingleton, i))
       refine mem_weightAtMost_mono2 (le_of_eq ?_) h
@@ -216,12 +216,12 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
       mem_weightAtMost_mono2 (by simp only [Pi.one_apply]; norm_num)
           (frobenius_lift_X_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d)
               (wittOrder N q t) 1 _)
-    have hXPowMul : X (zeroCoordIndex2 N q d t (PresentationVariable.f670928 ρ₀, i)) ^ ((wittOrder N q t + 1) * W) *
+    have hXPowMul : X (zeroCoordIndex2 N q d t (PresentationVariable.scalarMultiplierVar ρ₀, i)) ^ ((wittOrder N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1) (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (((wittOrder N q t : ℝ) + 1) * γ + γ) := by
       refine mem_weightAtMost_mono2 (le_of_eq ?_) (mul_mem_weightAtMost
           (X_zero_pow_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d) (wittOrder N q t) 1
-        (PresentationVariable.f670928 ρ₀, i) ((wittOrder N q t + 1) * W)) (ev_linear_family_mem_weight_at_most N q d t hL i a
+        (PresentationVariable.scalarMultiplierVar ρ₀, i) ((wittOrder N q t + 1) * W)) (ev_linear_family_mem_weight_at_most N q d t hL i a
             (mem_weight_at_most_of_exact_weight hPExactWeight3)))
       have hp : (p : ℝ) ^ wittOrder N q t ≠ 0 := pow_ne_zero _
           (by exact_mod_cast (Fact.out : p.Prime).ne_zero)
@@ -229,7 +229,7 @@ theorem auxiliary_difference_mem_relation_product (hL : LinearCombinationWeightS
       push_cast
       field_simp
     have hrel : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ₀, i)) *
+        (X (PresentationVariable.scalarMultiplierVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.firstSingleton, i)) -
         wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.n' ρ₀, i)) ∈
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
@@ -413,10 +413,10 @@ theorem auxiliary_relation_of_weight_estimates (hL : LinearCombinationWeightSpec
       rw [mul_comm (hDEq2 N q d t : ℝ), mul_assoc, mul_comm (hDEq2 N q d t : ℝ) t0, hTZeroMulEqHalf]; ring
     linarith [hProductEq2, hFactorLower]
   · have hLiftSum : (∑ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i))) ^ (hDEq2 N q d t * initialExponent N q d t) =
+        (X (PresentationVariable.scalarMultiplierVar ρ, i))) ^ (hDEq2 N q d t * initialExponent N q d t) =
         ∑ f : Fin (hDEq2 N q d t * initialExponent N q d t) → Fin d, ∏ ρ,
             wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
-          (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.f670928 ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card := by
+          (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card := by
       rw [← Fin.prod_const, Finset.prod_univ_sum, Fintype.piFinset_univ]
       refine Finset.sum_congr rfl fun f _ => ?_
       rw [← Finset.prod_fiberwise Finset.univ f]
@@ -428,14 +428,14 @@ theorem auxiliary_relation_of_weight_estimates (hL : LinearCombinationWeightSpec
         (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.energy, i)) ^ initialExponent N q d t -
           ((∑ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-              (X (PresentationVariable.f670928 ρ, i))) ^
+              (X (PresentationVariable.scalarMultiplierVar ρ, i))) ^
             hDEq2 N q d t * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (X (PresentationVariable.firstSingleton, i))) ^ initialExponent N q d t) *
           ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1)
               (wittLinearCombination p N q d (wittOrder N q t + 1) i a) P +
         ∑ f : Fin (hDEq2 N q d t * initialExponent N q d t) → Fin d,
           ((∏ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-            (X (PresentationVariable.f670928 ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card) *
+            (X (PresentationVariable.scalarMultiplierVar ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card) *
             wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.firstSingleton, i)) ^
               initialExponent N q d t *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1)
@@ -454,13 +454,13 @@ theorem auxiliary_relation_of_weight_estimates (hL : LinearCombinationWeightSpec
           (frobenius_lift_X_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d)
               (wittOrder N q t) 1 _)
     have hs : ∑ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i)) ∈
+        (X (PresentationVariable.scalarMultiplierVar ρ, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 1 := Submodule.sum_mem _ fun ρ _ =>
       mem_weightAtMost_mono2 (by simp only [Pi.one_apply]; rfl)
           (frobenius_lift_X_mem_weight_at_most (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d)
               (wittOrder N q t) 1 _)
     have hy : (∑ ρ, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.f670928 ρ, i))) ^ hDEq2 N q d t *
+        (X (PresentationVariable.scalarMultiplierVar ρ, i))) ^ hDEq2 N q d t *
           wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.firstSingleton, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 ((hDEq2 N q d t : ℝ) + 1) :=
       mem_weightAtMost_mono2 (by simp only [Pi.one_apply, mul_one]; rfl)

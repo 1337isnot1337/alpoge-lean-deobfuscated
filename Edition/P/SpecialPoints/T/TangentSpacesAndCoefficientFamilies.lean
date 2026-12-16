@@ -58,21 +58,21 @@ theorem growth_coeff_set_complexity (b : ContainsSpecialLinear2 R) (n : Fintype.
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 hGrowthFive) y).comp
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 hGrowthFive) y').comp
   have h1 : Place2 ℂ (hFrame7 hGrowthFive) (fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => evalFamily4 (polynomialOfCoeffFamily p.1) p.2) 30 :=
-    Place2.isFormula_congr (f := fun p m => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨o097893 _ _ _, bracket2 _ _⟩ fun _ => rfl
+    Place2.isFormula_congr (f := fun p m => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _⟩ fun _ => rfl
   have h2 : ∀ d [levelPowerOperator (hFrame7 hGrowthFive) d 0], Place2 ℂ (hFrame7 hGrowthFive) (fun p : (polynomialGrowthLiftSubring κ d → ℂ) × (κ → ℂ) × (κ → ℂ) => coordWeight p.1 p.2) 30 := fun d _ =>
-    ⟨o097893 _ _ _, by unfold coordWeight; exact bracket2 _ _⟩
+    ⟨le_affineLineGrading_of_le _ _ _, by unfold coordWeight; exact bracket2 _ _⟩
   have := Place2.comp₂ (g := fun (c : μ × polynomialGrowthLiftSubring κ k → ℂ) x => evalFamily4 (polynomialOfCoeffFamily c) x) h1
   have := Place2.comp₂ (g := fun g (q : (κ → ℂ) × (κ → ℂ)) => coordWeight g q) (h2 k)
   have := Place2.comp₂ (g := fun g (q : (κ → ℂ) × (κ → ℂ)) => coordWeight g q) (h2 (A 5 R))
   have h3 : IsBoundedDefinable complexEquality (hFrame7 hGrowthFive) (fun _ (q : (κ → ℂ) × (κ → ℂ)) => ∀ g : polynomialGrowthLiftSubring κ (A 5 R) → ℂ, (∀ y, y ∈ Y → eval y (normalize_permutation_endpoints g) = 0) →
-      coordWeight g q = 0) 60 := ⟨o097893 _ _ _, predicate_bound_at_level _ _⟩
+      coordWeight g q = 0) 60 := ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_at_level _ _⟩
   obtain ⟨T, hT⟩ : ∃ T : (κ → ℂ) × (κ → ℂ) → Prop, ∀ q, T q ↔ ∀ g : polynomialGrowthLiftSubring κ (A 5 R) → ℂ, (∀ y, y ∈ Y → eval y (normalize_permutation_endpoints g) = 0) →
       coordWeight g q = 0 := ⟨_, fun _ => .rfl⟩
   have := (h3.isFormula_congr (S' := fun _ q => T q) fun _ => hT).comp
   have h4 : IsBoundedDefinable complexEquality (hFrame7 hGrowthFive) (fun _ (c : μ × polynomialGrowthLiftSubring κ k → ℂ) => (∀ m w, (normExponent w).degree ≠ k → c (m, w) = 0) ∧
       ((∀ x, x ∈ Y → evalFamily4 (polynomialOfCoeffFamily c) x ∈ Y') ∧ ∀ q, q ∈ Y' → ∃ x, x ∈ Y ∧ evalFamily4 (polynomialOfCoeffFamily c) x = q) ∧
       (∀ x, x ∈ Y → ∀ x', x' ∈ Y → (∃ s : ℂ, ¬s = 0 ∧ evalFamily4 (polynomialOfCoeffFamily c) x' = s • evalFamily4 (polynomialOfCoeffFamily c) x) → ∃ s : ℂ, ¬s = 0 ∧ x' = s • x) ∧
-      ∀ q : (κ → ℂ) × (κ → ℂ), q.1 ∈ Y → T q → (∀ m, coordWeight (fun w => c (m, w)) q = 0) → q.2 = 0) 99 := ⟨o097893 _ _ _, predicate_bound_of_prod_unit _ _⟩
+      ∀ q : (κ → ℂ) × (κ → ℂ), q.1 ∈ Y → T q → (∀ m, coordWeight (fun w => c (m, w)) q = 0) → q.2 = 0) 99 := ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_of_prod_unit _ _⟩
   refine predicate_bound_mono (h4.isFormula_congr (S' := fun _ c => Good Y Y' k (polynomialOfCoeffFamily c)) fun _ c => ⟨fun g => ⟨fun m => (homogeneous_iff_coeff_zero_off_degree _).1 (g.hom m), ⟨fun x m => g.im ▸ ⟨x, m, rfl⟩, fun q m => by rwa [← g.im] at m⟩,
     g.inj, fun q m t z => g.theta_tangent_eq_zero_of_proportional _ m _ ((tangent_mem_iff I m _).2 ((hT q).1 t)) fun j => (sum_eval_pderiv_mul_eq_weight _ _ _).trans (z j)⟩, fun ⟨g1, g2, hGIneq, hGSpec⟩ =>
     ⟨fun m => (homogeneous_iff_coeff_zero_off_degree _).2 (g1 m), Set.Subset.antisymm (Set.image_subset_iff.2 g2.1) g2.2, hGIneq, fun x m w t z =>
@@ -95,8 +95,8 @@ theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (gr
     have : levelPowerOperator (hFrame7 (B j)) (Fintype.card κ) 0 := ⟨n.trans (P.le_ack_iterate2 j R)⟩
     have : levelPowerOperator (hFrame7 (B j)) (Fintype.card μ) 0 := ⟨n'.trans (P.le_ack_iterate2 j R)⟩
     have : levelPowerOperator (hFrame7 (B j)) k 0 := ⟨l.trans (P.le_ack_iterate2 j R)⟩
-    exact ⟨⟨o097893 _ _ _, predicate_bound_mono G ((ack_iterate_mono_index2 o R).trans ((hFrame7 (B j)).up (Nat.zero_le 9)))⟩, fun m =>
-      Place2.isFormula_congr (f := fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨o097893 _ _ _, bracket2 _ _⟩ fun _ => rfl, ⟨o097893 _ _ _⟩, inferInstance, inferInstance⟩
+    exact ⟨⟨le_affineLineGrading_of_le _ _ _, predicate_bound_mono G ((ack_iterate_mono_index2 o R).trans ((hFrame7 (B j)).up (Nat.zero_le 9)))⟩, fun m =>
+      Place2.isFormula_congr (f := fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _⟩ fun _ => rfl, ⟨le_affineLineGrading_of_le _ _ _⟩, inferInstance, inferInstance⟩
   have val : ∀ x ∈ Y, hasBoundedCoords ℂ (A 16 R) x → ∀ i j, evalFamily4 (polynomialOfCoeffFamily c₀) x j ≠ 0 → flagWeightsSatisfy (A 20 R) (evalFamily4 (polynomialOfCoeffFamily c₀) x i / evalFamily4 (polynomialOfCoeffFamily c₀) x j) := fun x m s i j e => by
     obtain ⟨k1_2, k2, _, _, _⟩ := hTail 16 (by omega)
     have := k1_2.comp
@@ -127,7 +127,7 @@ theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (gr
     have : smallCols ℂ (hFrame7 (B 20)) w 0 := ⟨fun _ => s2⟩
     have := Place2.comp₂ (g := fun (c : μ × polynomialGrowthLiftSubring κ k → ℂ) x => evalFamily4 (polynomialOfCoeffFamily c) x i) (k2 i)
     have := Place2.comp₂ (g := fun (c : μ × polynomialGrowthLiftSubring κ k → ℂ) x => evalFamily4 (polynomialOfCoeffFamily c) x j) (k2 j)
-    exact ⟨o097893 _ _ _, predicate_bound_at_level _ _⟩
+    exact ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_at_level _ _⟩
   have D := predicate_bound_ack_six (B 20) (h := IsBoundedDefinable.conj2 (S := fun _ (c : Unit × (μ × polynomialGrowthLiftSubring κ k → ℂ)) => Good Y Y' k (polynomialOfCoeffFamily c.2)) (h' := IsBoundedDefinable.hIntegralAux5 (h := this)))
   have c1 : lexKey ℂ (μ × polynomialGrowthLiftSubring κ k → ℂ) ≤ A 1 (A 20 R) := le_ack_six_of_scale_bound (B 20) _
   have c2 : Fintype.card κ * k ≤ A 1 (A 20 R) := le_ack_six_of_scale_bound (B 20) _

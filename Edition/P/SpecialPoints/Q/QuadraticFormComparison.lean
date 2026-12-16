@@ -97,7 +97,7 @@ theorem comparison_of_size (h : isBoundedDatum D R) (l : A 208 R ≤ b) : Analyt
   have := coords_of_bounded_basis (s := hcLe3 h'.1) (j := 0) a
   have K0 : (0 : ℝ) < A 206 R := Nat.cast_pos.2 (Setup6.constantLift h.1 (a := 1) (by omega))
   refine chain_of_normal (mul_pos K0 K0) (exists_power_series_correction c K0 (real_eventual_of_bound (Setup6.hundred_le_lam h'.1 (j := 99)) (map_four_eq_zero c (s := hcLe3 h'.1)) (eventually_chart_bound c) (by rw [Setup6.A_comp_eq_add, Setup6.A_comp_eq_add]))) ?_
-  exact_mod_cast (o097893 (hcLe3 h.1) (2 * ((hcLe3 h.1).affineLineGrading 206 * (hcLe3 h.1).affineLineGrading 206)) 208).trans l
+  exact_mod_cast (le_affineLineGrading_of_le (hcLe3 h.1) (2 * ((hcLe3 h.1).affineLineGrading 206 * (hcLe3 h.1).affineLineGrading 206)) 208).trans l
 theorem comparisonBound_scale {F : ℕ → ℕ} (g : GroundRelation F) : AnalyticDiscDistortionBound (hxPolar F) := fun _ R _ h l => comparison_of_size h ((aLeM g (n := 99) (by omega) R).trans l)
 
 end PureShimuraBounds2.ValuationMatrixBounds.LocalChart

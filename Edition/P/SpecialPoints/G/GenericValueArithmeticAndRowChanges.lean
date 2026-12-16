@@ -36,8 +36,8 @@ theorem value_bound_dot_product [levelPowerOperator s n 0] {f g : Fin n → ℂ}
   valClosure r1 (fun u t => t - ∑ i, u.1 i * u.2 i) (algebraic_over_coords_prod2 (algebraic_over_coords_pi h) (algebraic_over_coords_pi h')) (sub_self _) ⟨∑ i, f i * g i + 1, by simp⟩
 theorem value_bound_right_inverse_entry [levelPowerOperator s n 0] (a2 : ∀ x, A 2 x ≤ s.F x) {J Y : SquareMatrix n ℂ} (h : ∀ i j, firstRadius ℂ (s.affineLineGrading k) z (J i j)) (e : J * Y = 1) (i j)
     (l : 9 ≤ k := by omega) : firstRadius ℂ (s.affineLineGrading (k + 2)) z (Y i j) :=
-  s.succ_of_scale_by_q (k + 1) ▸ r1 _ (SquareMatrix n ℂ) _ (s.exists_model_with_given_periods _) (o097893 s _ _) (o097893 s _ _) z J _ (algebraic_over_coords_mono2 (fun p => h p.1 p.2.1 p.2.2) s.up) (algebraic_over_coords_mono2 (fun _ => ((everyAtom.complex_fiber_witnesses
-    ((σ → ℂ) × SquareMatrix n ℂ) (SquareMatrix n ℂ) _ (s.exists_model_with_given_periods k) (o097893 s _ _) (o097893 s _ _) (fun _ p => p.1.2 * p.2 = 1) (predicate_bound_at_level s k) () (z, J) Y e).2 (Set.Subsingleton.countable
+  s.succ_of_scale_by_q (k + 1) ▸ r1 _ (SquareMatrix n ℂ) _ (s.exists_model_with_given_periods _) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) z J _ (algebraic_over_coords_mono2 (fun p => h p.1 p.2.1 p.2.2) s.up) (algebraic_over_coords_mono2 (fun _ => ((everyAtom.complex_fiber_witnesses
+    ((σ → ℂ) × SquareMatrix n ℂ) (SquareMatrix n ℂ) _ (s.exists_model_with_given_periods k) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (fun _ p => p.1.2 * p.2 = 1) (predicate_bound_at_level s k) () (z, J) Y e).2 (Set.Subsingleton.countable
       fun _ p _ q => (inv_eq_right_inv p).symm.trans (inv_eq_right_inv q))).1 (i, j, ())) ((a2 _).trans_eq (s.succ_of_scale_by_q k).symm))
 theorem value_bound_of_pow [levelPowerOperator s n 0] (n0 : 0 < n) (h : firstRadius ℂ (s.affineLineGrading k) z (c ^ n)) (l : 9 ≤ k := by omega) : firstRadius ℂ (s.affineLineGrading (k + 1)) z c :=
   valClosure r1 (fun u t => t ^ n - u) h (sub_self _) ((eq_or_ne c 0).elim (fun e => ⟨1, by simp [e, n0.ne']⟩) fun e => ⟨0, by simp [e, n0.ne']⟩)

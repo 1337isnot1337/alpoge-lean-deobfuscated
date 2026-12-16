@@ -13,7 +13,7 @@ open Siegel2.uniformHeightOrSubspace (Control)
 variable {s : Sc} {i j n : ℕ} {D : Datum2}
 theorem traceOrthogonalCenter {R : ℕ} (h : hzPrimeBound D R) : Z (hcLe3 (Setup6.hundred_le_lam h.hundred_le_lam (j := 6))) D := by
   have : levelPowerOperator (hcLe3 h.hundred_le_lam) D.n 0 := ⟨h.sz.1⟩
-  obtain ⟨a, a1, a2, a3⟩ : ∃ a : ℕ, levelPowerOperator (hcLe3 h.hundred_le_lam) a 3 ∧ 1 ≤ (a : ℤ) ∧ ∀ i j, |killingMatrix2 D.L ℤ i j| ≤ a := ⟨D.n * D.n * (R * R) + 1, ⟨o097893 _ _ _⟩,
+  obtain ⟨a, a1, a2, a3⟩ : ∃ a : ℕ, levelPowerOperator (hcLe3 h.hundred_le_lam) a 3 ∧ 1 ≤ (a : ℤ) ∧ ∀ i j, |killingMatrix2 D.L ℤ i j| ≤ a := ⟨D.n * D.n * (R * R) + 1, ⟨le_affineLineGrading_of_le _ _ _⟩,
     by push_cast; exact le_add_of_nonneg_left (by positivity), fun i j => by
       have c : ∀ i j k, |D.L.c i j k| ≤ R := fun i j k => (Int.natCast_natAbs _).ge.trans (Int.ofNat_le.2 (h.sz.2 i j k))
       change |∑ k, ∑ l, D.L.c i k l * D.L.c j l k| ≤ _
@@ -22,14 +22,14 @@ theorem traceOrthogonalCenter {R : ℕ} (h : hzPrimeBound D R) : Z (hcLe3 (Setup
           R.cast_nonneg)))).trans ?_
       simp [mul_assoc]⟩
   have d : ∀ M : SquareMatrix D.n ℤ, (∀ i j, |M i j| ≤ a) → |M.det| ≤ A 5 R := fun M m => (Matrix.det_le (abv := AbsoluteValue.abs) m).trans (by
-    rw [Fintype.card_fin, nsmul_eq_mul]; exact_mod_cast o097893 (hcLe3 h.hundred_le_lam) (D.n.factorial * a ^ D.n) 5)
+    rw [Fintype.card_fin, nsmul_eq_mul]; exact_mod_cast le_affineLineGrading_of_le (hcLe3 h.hundred_le_lam) (D.n.factorial * a ^ D.n) 5)
   have hAdjBound : ∀ i j, |(killingMatrix2 D.L ℤ).adjugate i j| ≤ A 5 R := fun i j => adjugate_apply (killingMatrix2 D.L ℤ) i j ▸ d _ fun k l => by
     rw [updateRow_apply, Pi.single_apply]
     split_ifs
     exacts [a2, zero_le_one.trans a2, a3 k l]
   have u : (A 5 R : ℤ) ≤ A 6 R := Int.ofNat_le.2 (Setup6.ack_iterate_mono_index (by decide))
   have k : ∀ (K : Type) [NormedField K], (∀ x : ℤ, ‖(x : K)‖ = |(x : ℝ)|) → Control (A 6 R) (killingMatrix2 D.L K) ∧ Control (A 6 R) (killingMatrix2 D.L K)⁻¹ :=
-    fun K _ e => ⟨fun i j => (e _).trans_le (by exact_mod_cast (a3 i j).trans (Int.ofNat_le.2 (o097893 (hcLe3 h.hundred_le_lam) a 6))), fun i j => by
+    fun K _ e => ⟨fun i j => (e _).trans_le (by exact_mod_cast (a3 i j).trans (Int.ofNat_le.2 (le_affineLineGrading_of_le (hcLe3 h.hundred_le_lam) a 6))), fun i j => by
       rw [show killingMatrix2 D.L K = (Int.castRingHom K).mapMatrix (killingMatrix2 D.L ℤ) from rfl, inv_def, ← RingHom.map_det, ← RingHom.map_adjugate,
         Ring.inverse_eq_inv, Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv]
       refine (mul_le_of_le_one_left (norm_nonneg _) ?_).trans ((e _).trans_le (by exact_mod_cast (hAdjBound i j).trans u))

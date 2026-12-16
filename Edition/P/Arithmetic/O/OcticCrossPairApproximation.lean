@@ -246,7 +246,7 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       exact h
     have h1 : maxCoordValuation w b * w (derivativeBracket D b 0 1) < firstPairMax w b * minorSup2 D w b := by
       have h := hR.1
-      unfold normalizedFirstMinor firstPairMaxRatio f670928 at h
+      unfold normalizedFirstMinor firstPairMaxRatio normalizedBracketSup at h
       exact (normalized_lt_iff_mul_lt hN).mp h
     have hMaxEq20 : secondPairMax w b = maxCoordValuation w b := by
       rcases lt_max_iff.mp (hNe ▸ hRhoLt) with h | h
@@ -327,7 +327,7 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       exact (div_eq_one_iff_eq hN.ne').mp h
     have hnn : max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) < minorSup2 D w b := by
       have h := hR.2.2.1
-      unfold o153732 f670928 at h
+      unfold o153732 normalizedBracketSup at h
       exact (div_lt_div_iff_of_pos_right (pow_pos hN 2)).mp h
     have hLeftLt := lt_of_le_of_lt (le_max_left _ _) hnn
     have hRightLt := lt_of_le_of_lt (le_max_right _ _) hnn

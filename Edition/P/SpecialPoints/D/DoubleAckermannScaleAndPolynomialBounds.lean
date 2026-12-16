@@ -68,11 +68,11 @@ instance Place2.normalize_permutation_endpoints {f : α → σ → K} {g : α �
     Place2 K s (fun a => eval (f a) (normalize_permutation_endpoints (g a))) (max (max i j) (max k l) + 9) := by
   have := h.p; have := h'.p
   have : levelPowerOperator s (lexKey K α) i := ⟨h.p.c⟩
-  exact Place2.isFormula_congr ⟨o097893 s _ _, bracket2 s _⟩ fun a => eval_polynomial_of_coeffs _ _
+  exact Place2.isFormula_congr ⟨le_affineLineGrading_of_le s _ _, bracket2 s _⟩ fun a => eval_polynomial_of_coeffs _ _
 theorem Place2.eval_poly {P : MvPolynomial σ K} (p : productCoeff R P) [levelPowerOperator s R j] [levelPowerOperator s (Fintype.card σ) k] (α : Type) [FiniteCoords K α] (f : α → σ → K) (i : ℕ)
     [h : polyQbar K s f i] : Place2 K s (fun a => eval (f a) P) (max i (max j k) + 9) := by
   have : levelPowerOperator s (lexKey K α) i := ⟨h.p.c⟩
-  have : smallCols K s (fun m : polynomialGrowthLiftSubring σ R => P.coeff (normExponent m)) j := ⟨fun m => alg_bound_mono (p.2 _) (o097893 s _ _)⟩
+  have : smallCols K s (fun m : polynomialGrowthLiftSubring σ R => P.coeff (normExponent m)) j := ⟨fun m => alg_bound_mono (p.2 _) (le_affineLineGrading_of_le s _ _)⟩
   have := Place2.normalize_permutation_endpoints (s := s) (f := f) (g := fun (_ : α) (m : polynomialGrowthLiftSubring σ R) => P.coeff (normExponent m)) (j := max i j) (h' := ⟨Place2.const⟩)
   exact this.up.isFormula_congr fun a => by rw [polynomial_of_coeffs_eq_self2 p.1]
 theorem bounded_dependence_of_quotient (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {P Q : MvPolynomial σ K} (p : productCoeff R P) (q : productCoeff R Q) {x : σ → K} {z : K}

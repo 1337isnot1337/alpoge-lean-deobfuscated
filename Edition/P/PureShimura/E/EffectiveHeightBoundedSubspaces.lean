@@ -13,7 +13,7 @@ namespace PureShimura2.heightSubmodule.encodedChartWitness
 open Matrix MvPolynomial PureShimura2.H PureShimura2.N PureShimura2.N.PowerSeriesHeightBounds PureShimuraBounds2.heightSubmodule.WeightedSlTwoNormEstimate
 open Finsupp (degree)
 open Siegel2.FrobeniusProjectiveFiltration (encodedChartWitness HasPermutationExpansion)
-open PureShimuraBounds2.K (levelPowerOperator o097893 hcLe3)
+open PureShimuraBounds2.K (levelPowerOperator le_affineLineGrading_of_le hcLe3)
 theorem exists_explicit_descent_map (K : ComplexSubfield) [FiniteDimensional ℚ K] {D₀ : ℕ} (d0 : 0 < D₀)
     (hD : ∀ z ∈ K, z ∈ Submodule.span ℚ {ω | isBoundedDatum K D₀ ω}) :
     ∃ (T : ℂ →+ ℂ) (c : ℕ), c = Module.finrank ℚ K + 2 * D₀ ∧ (∀ x z, (∀ τ : ℂ ≃+* ℂ, τ x = x) → T (z * x) = T z * x) ∧
@@ -81,7 +81,7 @@ theorem effective_height_bounded_subspaces : PureShimuraBounds2.heightSubmodule.
   have : levelPowerOperator (hcLe3 b) d₀ 0 := ⟨hkAddTwo⟩
   have : levelPowerOperator (hcLe3 b) r 0 := ⟨l⟩
   obtain ⟨c₀, e₀, hConstantSpec⟩ := exists_explicit_bounded_int_sol K hLower hFirstTerm
-  have : levelPowerOperator (hcLe3 b) c₀ 2 := ⟨e₀ ▸ o097893 _ _ _⟩
+  have : levelPowerOperator (hcLe3 b) c₀ 2 := ⟨e₀ ▸ le_affineLineGrading_of_le _ _ _⟩
   clear e₀
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card (K →ₐ[ℚ] ℂ) = n := ⟨_, rfl⟩
   obtain ⟨m, hm⟩ : ∃ m : ℕ → ℕ, m = fun W => n * W * (W * (n * W) + 1) ^ r := ⟨_, rfl⟩
@@ -89,13 +89,13 @@ theorem effective_height_bounded_subspaces : PureShimuraBounds2.heightSubmodule.
   have pm : frameCoordinateAndSubspaceBounds (hcLe3 b) 8 m := by
     rw [hm]
     repeat' with_reducible first
-      | exact frameCoordinateAndSubspaceBounds.const (o097893 _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (o097893 _ _ _)
+      | exact frameCoordinateAndSubspaceBounds.const (le_affineLineGrading_of_le _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (le_affineLineGrading_of_le _ _ _)
   obtain ⟨c, _, hc⟩ : hMeasureEq (hcLe3 b) 28 fun W =>
       m W + (2 * m W + 2 * (c₀ + 2 * (3 * W * (2 * (n * W) + 2 * (W * (n * W)))))) * (m W + 1) *
       (n * W + 1) + W * (n * W) + n * W := frameCoordinateAndSubspaceBounds.ex (by
     repeat' with_reducible first
-      | exact pm.up (by decide) | exact frameCoordinateAndSubspaceBounds.const (o097893 _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (nb _ _ _))
-  refine ⟨c + n, o097893 (hcLe3 b) _ 30, fun A _ _ N R ι t f j d M H p h p1 p2 hParamCondition hInputCondition => ?_⟩
+      | exact pm.up (by decide) | exact frameCoordinateAndSubspaceBounds.const (le_affineLineGrading_of_le _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (nb _ _ _))
+  refine ⟨c + n, le_affineLineGrading_of_le (hcLe3 b) _ 30, fun A _ _ N R ι t f j d M H p h p1 p2 hParamCondition hInputCondition => ?_⟩
   obtain ⟨D₁, hDOnePos, D1, hD⟩ := exists_bounded_denominator_of_sizeAtMost h
   have p0 : 0 < D₁ * 2 ^ M := by positivity
   replace hD := fun a m => (hD a m).up ((dvd_mul_right D₁ (2 ^ M)).trans (dvd_pow_self _ one_ne_zero)) (pow_pos p0 1)

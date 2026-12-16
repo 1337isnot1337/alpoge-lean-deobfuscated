@@ -68,17 +68,17 @@ theorem totalDegree_relation_poly_le (B : Fin q → Matrix (Fin N) (Fin N) R) (m
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
-    have := hX (MultiIndexPresentationVariable.f670928 ρ); have := row_combination_poly_eq (d := d) (r₁ :=
+    have := hX (MultiIndexPresentationVariable.multiIndexScaleVar ρ); have := row_combination_poly_eq (d := d) (r₁ :=
         r₁) B (matrixIndex ρ) i b; omega
   · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hVarMulDegree _ _).trans (by
       omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
-      have hs : (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.f670928 ρ) :
+      have hs : (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) :
           MvPolynomial (MultiIndexPresentationVariable N q d r₁) R)).totalDegree ≤ 1 :=
         totalDegree_finsetSum_le fun ρ _ => hX _
-      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.f670928 ρ) :
+      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) :
           MvPolynomial (MultiIndexPresentationVariable N q d r₁) R))
           e).trans
         (Nat.mul_le_mul_left e hs)

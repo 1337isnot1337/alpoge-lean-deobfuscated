@@ -27,9 +27,9 @@ private def hasBalancedWalk {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H
     (m c₀ : ℕ) : Prop :=
   ∀ (E : Type) [Fintype E] (loc : E → H), ∃ (pos : ℕ → E → H) (mv : ℕ → E → Option G),
     pos 0 = loc ∧ (∀ i e, pos (i + 1) e = pos i e + (mv i e).elim 0 g) ∧
-    card G * ∑ u, ∑ o, (∑ i : Fin m, o097893 fun e => pos i e = u ∧ mv i e = some o) ^ 2 ≤
-      2 * (1000 * ∑ u, o097893 (loc · = u) ^ 2 + c₀) ∧
-    ∀ v, card H * o097893 (pos m · = v) ^ 2 ≤ 1000 * ∑ u, o097893 (loc · = u) ^ 2 + c₀
+    card G * ∑ u, ∑ o, (∑ i : Fin m, countSatisfying fun e => pos i e = u ∧ mv i e = some o) ^ 2 ≤
+      2 * (1000 * ∑ u, countSatisfying (loc · = u) ^ 2 + c₀) ∧
+    ∀ v, card H * countSatisfying (pos m · = v) ^ 2 ≤ 1000 * ∑ u, countSatisfying (loc · = u) ^ 2 + c₀
 
 private lemma exists_balanced_walk {k a : ℕ} (hk : k ≤ a * a) :
     ∃ (g : Fin (2 * 4 ^ a) → BinaryVector k) (m c₀ : ℕ), hasBalancedWalk g m c₀ := by
@@ -53,20 +53,20 @@ private lemma routing_of_walk {H G : Type} [Fintype H] [Fintype G] [AddCommGroup
   have hCardSumBound : (8 * m + 9) * (card J + 1) + card H * (t + 2) * (card J + 1) ≤
       c * (card J + 1) := by
     rw [← Nat.add_mul]; exact Nat.mul_le_mul_right _ (by omega)
-  have mul_le_scaled_pow_add : ∀ p : J × Bool → Prop, o097893 p ≤ card J * 2 := fun p => by
-    unfold o097893; exact (card_filter_le _ _).trans_eq (by simp)
+  have mul_le_scaled_pow_add : ∀ p : J × Bool → Prop, countSatisfying p ≤ card J * 2 := fun p => by
+    unfold countSatisfying; exact (card_filter_le _ _).trans_eq (by simp)
   obtain ⟨pos, mv, h0, h1, h2, h3⟩ := hb (J × Bool) fun e => cond e.2 a b e.1
   beta_reduce at h2 h3
   obtain ⟨cc, hcc⟩ := exists_balanced_coloring2 (pos m)
-  obtain ⟨v₀, -, hv₀⟩ := exists_max_image univ (fun u => o097893 (pos m · = u)) univ_nonempty
-  obtain ⟨r, hr1, hRBound⟩ := exists_mul_between (o097893 (pos m · = v₀) + 2 * (card H * card H)) hH hβ
+  obtain ⟨v₀, -, hv₀⟩ := exists_max_image univ (fun u => countSatisfying (pos m · = u)) univ_nonempty
+  obtain ⟨r, hr1, hRBound⟩ := exists_mul_between (countSatisfying (pos m · = v₀) + 2 * (card H * card H)) hH hβ
   obtain ⟨s, inj, hs⟩ := exists_injective_shift_slots (r := r) (p := pos m) (c := fun e => cc e.1) fun u w =>
     Nat.le_of_mul_le_mul_left
       (((hcc u w).trans (by have := hv₀ u (mem_univ _); omega)).trans hr1) hH
-  have hX : card H * (r * β) ≤ o097893 (pos m · = v₀) + t := by omega
+  have hX : card H * (r * β) ≤ countSatisfying (pos m · = v₀) + t := by omega
   have hCardHMulRBetaBound : card H * (r * β) ≤ card J * 2 + t := hX.trans (by have := mul_le_scaled_pow_add (pos m · = v₀); omega)
   have hS := sum_sq_count_cond_le a b
-  refine ⟨r, fun p => ∑ i : Fin m, o097893 fun e => pos i e = p.1 ∧ mv i e = some p.2, ?_, fun p => ?_,
+  refine ⟨r, fun p => ∑ i : Fin m, countSatisfying fun e => pos i e = p.1 ∧ mv i e = some p.2, ?_, fun p => ?_,
     ?_, fun 𝓦 Λ cl hLambdaCondition => ?_⟩
   · have := (Nat.le_mul_of_pos_right r hβ).trans ((Nat.le_mul_of_pos_left _ hH).trans hCardHMulRBetaBound)
     nlinarith [Nat.le_mul_of_pos_left t hH, Nat.zero_le (card H * (t + 2) * card J)]
@@ -74,9 +74,9 @@ private lemma routing_of_walk {H G : Type} [Fintype H] [Fintype G] [AddCommGroup
     simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
     nlinarith [Nat.zero_le (m * card J), Nat.zero_le (card H * (t + 2) * (card J + 1))]
   · dsimp only
-    have k := square_budget_bound (M := o097893 (pos m · = v₀)) hC hX
-    have hWeightedSqBound : C ^ 2 * (2 * (card H * o097893 (pos m · = v₀) ^ 2) + 2 * (card H * t ^ 2)) ≤
-        C ^ 2 * (4000 * (∑ u, o097893 (a · = u) ^ 2 + ∑ u, o097893 (b · = u) ^ 2) +
+    have k := square_budget_bound (M := countSatisfying (pos m · = v₀)) hC hX
+    have hWeightedSqBound : C ^ 2 * (2 * (card H * countSatisfying (pos m · = v₀) ^ 2) + 2 * (card H * t ^ 2)) ≤
+        C ^ 2 * (4000 * (∑ u, countSatisfying (a · = u) ^ 2 + ∑ u, countSatisfying (b · = u) ^ 2) +
           (2 * c₀ + 2 * (card H * t ^ 2))) :=
       Nat.mul_le_mul_left _ (by have := h3 v₀; omega)
     nlinarith [Nat.zero_le (card H * (t + 2)), Nat.zero_le m]

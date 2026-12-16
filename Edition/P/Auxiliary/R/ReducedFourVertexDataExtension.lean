@@ -39,7 +39,7 @@ structure ReducedFourVertexData (D i : ℕ) (p : GadgetParams) (x w s : ℕ) whe
 
 lemma ReducedFourVertexData.aux_branch_bounded (S : ReducedFourVertexData D i p x w s) {ι : Type} (b) {X : (ι → F) → Fin 4 → BlockCoordinate x w → F}
     (h : ∀ v k, DependsOnOneCoord (X · v k)) : BoundedRepresentation D i s fun z => S.G b (X z) :=
-  ⟨S.measurable2 b h, fun z => ⟨(S.degree_blockSum_ge (X z)).f670928 (some b), S.normBound6 b (X z)⟩⟩
+  ⟨S.measurable2 b h, fun z => ⟨(S.degree_blockSum_ge (X z)).varsInRange (some b), S.normBound6 b (X z)⟩⟩
 
 lemma sum_eq_sum_extend_zero {A B : Type} [Fintype A] [Fintype B] (e : A ↪ B) (H : (B → F) → LaurentPoly)
     (h : ∀ y, H y ≠ 0 → ∀ q, (¬ ∃ a, e a = q) → y q = 0) : ∑ y, H y = ∑ y, H (Function.extend e y 0) := by

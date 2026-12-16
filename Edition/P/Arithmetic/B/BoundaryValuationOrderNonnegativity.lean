@@ -197,8 +197,8 @@ theorem pp_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ s
     (pow_mem (blockVector_mem hD (unitIn_div (hWitness i i).1 (hWitness j j).1)) 7))) (order_pow_nonpos (coordinate_sup_order_zero2 hw hWitness).le 2)
 
 theorem full_pair_bound_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
-    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.f670928 D w v) := by
-  unfold ArithmeticCore.DiophantineExamples.f670928
+    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.pairValuationSup D w v) := by
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup
   exact order_finset_sup_nonneg _ _ fun c => pp_order_nonneg hD hw hWitness c.1 c.2
 
 theorem valuationOrder_nonneg_of_units (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :

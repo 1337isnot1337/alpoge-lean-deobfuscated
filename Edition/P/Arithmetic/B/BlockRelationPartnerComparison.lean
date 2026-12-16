@@ -34,11 +34,11 @@ theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates :=
     (by linarith) (by linarith)).trans (hAux2 dep S _ θ' hτ)
   have low := WeightedRegionComparison.region_mass_le_count_mul_dim h hτ θ'
   have high := hHigh4 dep C₀ S t h _ θ θ' hτ (by linarith)
-  have split : expandedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
-      20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + eightBTimesGrowth (o097893 dep) * S.P.ε * S.X.relativeMass S.P +
-      weightedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P + 2 * (2 * |C₀| * S.P.ε * S.X.relativeMass S.P) := by
-    simp only [expandedGrowthError, o097893]; ring
-  show _ ≤ expandedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P
+  have split : expandedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P +
+      20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + eightBTimesGrowth (coordIndexCard dep) * S.P.ε * S.X.relativeMass S.P +
+      weightedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P + 2 * (2 * |C₀| * S.P.ε * S.X.relativeMass S.P) := by
+    simp only [expandedGrowthError, coordIndexCard]; ring
+  show _ ≤ expandedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P
   rw [split]
   linarith
 
@@ -50,7 +50,7 @@ theorem offset_pair_bound_of_region_estimates : offsetPairFromDimensionEstimates
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ :=
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
   have one : (1 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := Nat.one_le_cast.2 (Fintype.card_pos_iff.2 ⟨hGamma.choose⟩)
-  show _ ≤ expandedOffsetError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P
+  show _ ≤ expandedOffsetError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P
   rw [ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le (S.weighted_partner_le_slice h ω γ), val_eq_dim, val_eq_dim, WeightedRegionComparison.dim_tensor_eq_finrank_mul]
   have len := (abs_le.1 (hAbsBound5 dep C₀ S hε t h _ (S.weight_constraint_bounds ω γ).1 (S.weight_constraint_bounds ω γ).2)).2
   have initialNodeLabel := S.weight_dim_gain_le_sub_measure ω γ
@@ -59,10 +59,10 @@ theorem offset_pair_bound_of_region_estimates : offsetPairFromDimensionEstimates
   have dim := mul_le_mul_of_nonneg_right (WeightedRegionComparison.card_le_finrank_add_count S ω γ) (CompleteValuedLattice.val_nonneg (S.leadingCoefficientSpace t))
   have high := hHigh4 dep C₀ S t h _ γ (γ - 1) hτ (by linarith)
   rw [val_eq_dim] at dim
-  have split : expandedOffsetError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
-      20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + offsetError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
-      weightedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P := by
-    simp only [expandedOffsetError, o097893]; ring
+  have split : expandedOffsetError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P +
+      20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + offsetError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P +
+      weightedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P := by
+    simp only [expandedOffsetError, coordIndexCard]; ring
   rw [split]
   linarith
 
@@ -105,7 +105,7 @@ theorem pair_interval_and_distance_bound (hWeightedEstimate : growthPairDistance
     (t : WittPolynomials.CoordIndex dep → ℕ) (ht : S.GoodDegreeBlock t C₀) (Z : S.Ω.Sub Unit)
     (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) (pair : S.Pair Z b) :
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧
-      ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (o097893 dep) C₀) (expandedOffsetError (o097893 dep) C₀) * S.P.ε * S.X.relativeMass S.P := by
+      ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (coordIndexCard dep) C₀) (expandedOffsetError (coordIndexCard dep) C₀) * S.P.ε * S.X.relativeMass S.P := by
   rcases pair with ⟨z, T, θ, hT, rfl, rfl⟩ | ⟨ω, γ, h₁, h₂, rfl, rfl⟩
   · exact ⟨S.shift_constraint_bounds z T θ, (hWeightedEstimate dep C₀ S hS t ht z T θ hT).trans (relative_mass_error_mono S (le_max_left _ _))⟩
   · exact ⟨S.weight_constraint_bounds ω γ, (hPairEstimate3 dep C₀ S hS t ht ω γ h₁ h₂).trans (relative_mass_error_mono S (le_max_right _ _))⟩
@@ -114,12 +114,12 @@ end Estimates21
 theorem relative_bound_of_pair_estimates : relativeDimensionFromPairEstimates := by
   intro hAux hWeightedEstimate hPairEstimate3 hAbsBound5 hMassBound2
   intro ι _ _ dep S hS α Z b x y hx hy
-  have hD : errorConstant (o097893 dep) = 6 * max (max (max (expandedGrowthError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) (expandedOffsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))))
-      (combinedError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))) (offsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) := rfl
-  show _ ≤ errorConstant (o097893 dep) * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P
+  have hD : errorConstant (coordIndexCard dep) = 6 * max (max (max (expandedGrowthError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))))
+      (combinedError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) := rfl
+  show _ ≤ errorConstant (coordIndexCard dep) * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P
   rw [hD]
-  set C := max (max (max (expandedGrowthError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) (expandedOffsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))))
-      (combinedError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))) (offsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) with hC
+  set C := max (max (max (expandedGrowthError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))))
+      (combinedError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) with hC
   obtain ⟨t, ht⟩ := hAux dep S hS
   have hPairBounds : ∀ a, S.Pair (Z a) (b a) → (S.X.CoordPolynomial S.P ≤ Z a ∧ Z a ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t (Z a)) (S.partner t (b a)) ≤ C * S.P.ε * S.X.relativeMass S.P := fun a pa =>

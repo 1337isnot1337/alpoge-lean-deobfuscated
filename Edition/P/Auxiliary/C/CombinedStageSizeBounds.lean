@@ -70,7 +70,7 @@ lemma combined_stage_range_and_norm (hA : ∀ b y, VarsInRange i (i + 1) (A b y)
     norm_mul_le2.trans (mul_le_of_le_one_left (normOf_nonneg ..) (norm_indicator_le_one p))
   unfold combinedStageValue taggedFactorProduct firstFlagIndicator
   constructor
-  · refine (IsSign.indicator2 _).f670928.mul ((IsSign.indicator2 _).f670928.mul (VarsInRange.mul ?_ ?_))
+  · refine (IsSign.indicator2 _).varsInRange.mul ((IsSign.indicator2 _).varsInRange.mul (VarsInRange.mul ?_ ?_))
     · exact (product_range_and_norm_bound hA _ _).1.mono le_rfl (by omega)
     · exact VarsInRange.abelianProd fun κ _ => (hL κ.2 _).1.mono (by omega) (by omega)
   · refine (e _ _).trans ((e _ _).trans (norm_mul_le2.trans ?_))

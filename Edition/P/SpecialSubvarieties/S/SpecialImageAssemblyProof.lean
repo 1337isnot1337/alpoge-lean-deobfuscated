@@ -57,11 +57,11 @@ theorem cone2 {s : PureShimuraBounds2.K.Sc} [CompatibleData complexEquality s] {
     {G : (level8 → ℂ) × (ν' → ℂ) → Prop} (ι : level8 → κ) (c : coeffBound2 (s.affineLineGrading 4) C) (q : coeffBound2 (s.affineLineGrading 4) Q) (g₁ : coeffBound2 (s.affineLineGrading 4) G₁) (g₂ : coeffBound2 (s.affineLineGrading 4) G₂)
     (g : coeffBound2 (s.affineLineGrading 4) G) : coeffBound2 (s.affineLineGrading 40) fun z : κ × μ → ℂ =>
       ∃ u v w b, C u ∧ Q w ∧ G₁ (w, b) ∧ G₂ (w, v) ∧ G (u ∘ ι, b) ∧ ∀ i, z i = u i.1 * v i.2 := by
-  have c := lift c (o097893 s _ _)
-  have q := lift q (o097893 s _ _)
-  have g₁ := lift g₁ (o097893 s _ _)
-  have g₂ := lift g₂ (o097893 s _ _)
-  have g := lift g (o097893 s _ _)
+  have c := lift c (le_affineLineGrading_of_le s _ _)
+  have q := lift q (le_affineLineGrading_of_le s _ _)
+  have g₁ := lift g₁ (le_affineLineGrading_of_le s _ _)
+  have g₂ := lift g₂ (le_affineLineGrading_of_le s _ _)
+  have g := lift g (le_affineLineGrading_of_le s _ _)
   exact predicate_bound_at_level s 40
 
 open MixedShimura3 MixedShimura3.MixedDatum PureShimura2.LinearGroup.SubmoduleModel
@@ -101,8 +101,8 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
   have : PureShimuraBounds2.K.levelPowerOperator s g 0 := ⟨hGLeR⟩
   have : PureShimuraBounds2.K.levelPowerOperator s r 0 := ⟨le_add_self.trans hMRBounds.2⟩
   have : PureShimuraBounds2.K.levelPowerOperator s M 0 := ⟨hMLeR⟩
-  have hCardBound : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (MixedShimura2.PreservesUpper g r M)) 4 := ⟨o097893 s _ _⟩
-  have hCardBoundM : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (Siegel2.LayeredIndex g M)) 4 := ⟨o097893 s _ _⟩
+  have hCardBound : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (MixedShimura2.PreservesUpper g r M)) 4 := ⟨le_affineLineGrading_of_le s _ _⟩
+  have hCardBoundM : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (Siegel2.LayeredIndex g M)) 4 := ⟨le_affineLineGrading_of_le s _ _⟩
   have hLower8 := fun D M' (d : isBoundedDatum D R) (v : PureShimuraBounds2.logT M' R) =>
     (⟨(Fintype.card_fin _).trans_le ((N.nm D M' R d v).r.trans u1)⟩ : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (Fin ((S.C D).r M'))) 4)
   have := hLower8 _ _ hSizeData.1 hCoreMR
@@ -123,7 +123,7 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
   have hConMap := cone2 (s := s) (fun c => (none, c)) (predicate_bound_mono (con g M lv r R hMRBounds _ _ ad.1 sz.1) (aLeM regularOfDiff (n := 4) (by omega) R))
     (predicate_bound_mono (special_orbit_image_bound B.E (F R) ⟨s.exists_model_with_given_periods 1, ⟨hSizeData.2.2.1.2.1.1.trans u0, fun i j k => (hSizeData.2.2.1.2.1.2 i j k).trans (Int.ofNat_le.2 u0)⟩,
       fun j => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (hSizeData.2.2.1.2.2 j) u0⟩ U _ hUMem.2 hUBound) (s.up (i := 2))) (predicate_bound_mono g1 u1) (predicate_bound_mono g2 u1) (predicate_bound_mono hGMem u1)
-  refine predicate_bound_mono (cmp _ _ _ _ 𝒯 (s.affineLineGrading 40) _ _ hTMod (s.exists_model_with_given_periods 40) (o097893 s _ _) hAlgTop ⟨⟨hAlg.1, fun z h => ?_⟩, fun W ⟨w, hWSpec⟩ hWProp => ?_⟩
+  refine predicate_bound_mono (cmp _ _ _ _ 𝒯 (s.affineLineGrading 40) _ _ hTMod (s.exists_model_with_given_periods 40) (le_affineLineGrading_of_le s _ _) hAlgTop ⟨⟨hAlg.1, fun z h => ?_⟩, fun W ⟨w, hWSpec⟩ hWProp => ?_⟩
     ((congrArg (coeffBound2 _) (funext fun z => propext ⟨?_, ?_⟩)).mpr hConMap)) ((regularOfDiff.le _).trans ((s.succ_of_scale_by_q 40).ge.trans (s.up (j := 99))))
   · have hMemCons := hSubset hAlg.1.1 h
     obtain ⟨γ, u, δ, v, w, m, e⟩ := h

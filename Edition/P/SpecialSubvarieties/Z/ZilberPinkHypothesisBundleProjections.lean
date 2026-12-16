@@ -1012,7 +1012,7 @@ theorem descent_cocycle_trivial (o : Hypotheses) : PureShimura2.Lattice3.Frobeni
 theorem descent_model_exists (o : Hypotheses) : PureShimura2.Lattice3.BoundedWeightEigenbasis :=
   PureShimura2.Lattice3.TorusWeightDecomposition.progression2
 theorem frame_descent_reduction_setup (o : Hypotheses) : Frame2 6 (1 + 0) fun F => PureShimuraBounds2.M.AlgebraicIdempotentExists F :=
-  .intStep 1 (fun G => (hxPolar G)) (fun G => by simp only [ofNeZero, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, second_cubic_bound_le_block_size, second_block_size_dvd_two_pow_l_two]) fun F g l => PureShimuraBounds2.M.IntegralityBoundReduction.f670928 (F := (hxPolar^[0] F)) (bridge_level_aux_input o) (ground_iterated_scale g 0) ((frame_base_lie_normalization o).at g l 0)
+  .intStep 1 (fun G => (hxPolar G)) (fun G => by simp only [ofNeZero, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, second_cubic_bound_le_block_size, second_block_size_dvd_two_pow_l_two]) fun F g l => PureShimuraBounds2.M.IntegralityBoundReduction.algebraicIdempotentExists_of_groundRelation (F := (hxPolar^[0] F)) (bridge_level_aux_input o) (ground_iterated_scale g 0) ((frame_base_lie_normalization o).at g l 0)
 theorem reduction_specs_smooth_model (o : Hypotheses) : PureShimura2.isBoundedMeasurable2.LevelThreeActsFreely :=
   PureShimuraBounds2.M.CoordPolynomial.factorization_statement (height_bridge_holds o)
 theorem reduction_specs_level_structure (o : Hypotheses) : PureShimura2.isBoundedMeasurable2.explicitStabilizerConstants :=

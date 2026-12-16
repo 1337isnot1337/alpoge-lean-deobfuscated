@@ -119,9 +119,9 @@ theorem bounded_field_generators_of_growth {F : ℕ → ℕ} (g : GroundRelation
     exact_mod_cast (everyAtom.algebraic_height_properties _ _ (height_bound_map σ.toRingHom (bound_of_injective_map (algebraMap _ ℂ) Subtype.val_injective al))).1
   have : levelPowerOperator (hcLe3 b) (A 1 R) 1 := ⟨le_rfl⟩
   have up : (hcLe3 b).affineLineGrading 9 ≤ F R := g.le R
-  have h1 := (o097893 (hcLe3 b) (max (A 1 R) ((((2 * (A 1 R + 1)) ^ 2) ^ A 1 R) ^ A 1 R)).factorial 9).trans up
-  have h2 := (o097893 (hcLe3 b) ((A 1 R + 1) * (A 1 R * (max (A 1 R) ((((2 * (A 1 R + 1)) ^ 2) ^ A 1 R) ^ A 1 R)).factorial)) 9).trans up
-  have h3 := (o097893 (hcLe3 b) (A 1 R + 1) 9).trans up
+  have h1 := (le_affineLineGrading_of_le (hcLe3 b) (max (A 1 R) ((((2 * (A 1 R + 1)) ^ 2) ^ A 1 R) ^ A 1 R)).factorial 9).trans up
+  have h2 := (le_affineLineGrading_of_le (hcLe3 b) ((A 1 R + 1) * (A 1 R * (max (A 1 R) ((((2 * (A 1 R + 1)) ^ 2) ^ A 1 R) ^ A 1 R)).factorial)) 9).trans up
+  have h3 := (le_affineLineGrading_of_le (hcLe3 b) (A 1 R + 1) 9).trans up
   have h4 := le_max_left (A 1 R) ((((2 * (A 1 R + 1)) ^ 2) ^ A 1 R) ^ A 1 R)
   replace dl := dl.trans (le_max_right (A 1 R) _)
   generalize max (A 1 R) _ = M at h1 h2 h4 dl

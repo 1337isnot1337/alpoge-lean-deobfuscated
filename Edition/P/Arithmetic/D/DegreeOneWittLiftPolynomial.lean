@@ -117,7 +117,7 @@ theorem gadgetVarEmbedding_injective (f : Option φ) : Function.Injective (gadge
   rintro (_ | a) (_ | b) h <;> simp_all [gadgetVarEmbedding]
 
 def denominatorCofactor [Fintype φ] (k : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
-  rename .inl (hom k D) * (o097893 bi σ none *
+  rename .inl (hom k D) * (boundaryIndexVar bi σ none *
     (X (.inl none) * (∏ f : φ, X (.inr (.inl (some f)))) * ∏ f : φ, X (.inr (.inr (f, 0)))))
 
 theorem degreeOneDenominator_eq_cofactor_mul [Fintype φ] (k : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) :
@@ -160,7 +160,7 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
     rw [degree_le_of_bounded_shear, degree_le_of_bounded_shear, ← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
     simp only [map_mul, aeval_X, Function.comp]
     ring
-  simp only [gadgetDenominator, map_mul, aeval_rename, o097893, aeval_X] at h0 hr
+  simp only [gadgetDenominator, map_mul, aeval_rename, boundaryIndexVar, aeval_X] at h0 hr
   have hm := right (right h0)
   have hm' := hm
   rw [degree_le_of_bounded_shear, map_mul, map_mul, aeval_X] at hm'
@@ -182,17 +182,17 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
   refine ⟨fun l => N' * x (.inl (.inl (some l))), fun f w => n' f * x (.inr (.inl (f, w))), hN, hβ, hn,
     right (hom' D hD ▸ hLeft), ht, fun f w => ⟨by rw [← mul_assoc, hn', one_mul], ?_⟩, fun f => ⟨?_, ?_⟩⟩
   · have h := hr (.inl (f, w))
-    simp only [gadgetRelation, map_mul, aeval_rename, o097893, aeval_X, hom' D hD, hom' _ (hb f w), Function.comp] at h
+    simp only [gadgetRelation, map_mul, aeval_rename, boundaryIndexVar, aeval_X, hom' D hD, hom' _ (hb f w), Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero k (ne hN)) (mul_ne_zero (ne hβ) (ne hm))) ?_
     simp only [Function.comp]
     linear_combination n' f * h + x (.inl (.inl none)) ^ k * aeval (fun l => N' * x (.inl (.inl (some l)))) (b f w) *
       x (.inl (.inl (some (.inr (bi none))))) * aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ : Finset φ)) * hn' f
   · have h := hr (.inr (f, 0))
-    simp only [gadgetRelation, map_mul, map_pow, aeval_rename, o097893, aeval_X, if_true, split f, Function.comp] at h
+    simp only [gadgetRelation, map_mul, map_pow, aeval_rename, boundaryIndexVar, aeval_X, if_true, split f, Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) ?_
     linear_combination h
   · have h := hr (.inr (f, 1))
-    simp only [gadgetRelation, map_mul, map_pow, map_sub, map_one, aeval_rename, o097893, aeval_X, one_ne_zero, if_false, split f,
+    simp only [gadgetRelation, map_mul, map_pow, map_sub, map_one, aeval_rename, boundaryIndexVar, aeval_X, one_ne_zero, if_false, split f,
       Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) (ne hβ)) ?_
     linear_combination h

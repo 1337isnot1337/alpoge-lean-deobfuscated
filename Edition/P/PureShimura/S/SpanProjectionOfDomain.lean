@@ -167,7 +167,7 @@ theorem auxNode {a : SquareMatrix D.n ℝ} (m : a ∈ Algebra.adjoin ℝ (ad D.L
       mul_assoc, twistMatrix, mul_add, add_mul, mul_one, one_mul, mul_smul_comm, smul_mul_assoc, (Commute.pow_left (slotOf h _) 2).eq]
   · rw [← mul_assoc, trace_mul_comm, ← mul_assoc, ← mul_assoc, exists_lattice_matrix_factorization h, t b p]
 omit h
-theorem f670928 (hApproximation6 : ApproximatingTranslateExists) : AlgebraicIdempotentExists := fun D => (ex D).imp fun _ h =>
+theorem algebraicIdempotentExists_of_approximatingTranslate (hApproximation6 : ApproximatingTranslateExists) : AlgebraicIdempotentExists := fun D => (ex D).imp fun _ h =>
   ⟨h, curve_valuation_ratio_cases h hApproximation6, fun _ => hZero5 h, fun _ t _ => ⟨fun _ => hConv2 h t, fun _ => auxNode h⟩⟩
 
 end PureShimura2.scaleFactor5.SpanProjection

@@ -43,7 +43,7 @@ theorem weighted_eval_mem_relation_space_mul (hL : WittLinearCombinationSupportW
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (fun j => WittVector.teichmuller p x * z j) P =
         x ^ W * ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) z P)
     (hCountBound11 : (wittLength N q t + 1) * degreeProduct N q d t + relationDegree N q d t ≤ cn ρ₀) (hsum : ∑ ρ, cn ρ = approxDenominator N q d t * relationDegree N q d t) :
-    (∏ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
+    (∏ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) ^ relationDegree N q d t *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P -
       twistedLowWeightExpansion p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ₀ cn W a P ∈
@@ -59,21 +59,21 @@ theorem weighted_eval_mem_relation_space_mul (hL : WittLinearCombinationSupportW
     calc (wittLength N q t + 1) * W ≤ (wittLength N q t + 1) * (degreeProduct N q d t * p ^ wittLength N q t) := Nat.mul_le_mul_left _ hWLe21
       _ = p ^ wittLength N q t * ((wittLength N q t + 1) * degreeProduct N q d t) := by ring
       _ ≤ p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) := Nat.mul_le_mul_left _ h2
-  have hFrobX : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ₀, i)) =
-      X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ p ^ wittLength N q t := frobeniusLift_X6 _ _
+  have hFrobX : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ₀, i)) =
+      X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ p ^ wittLength N q t := frobeniusLift_X6 _ _
   have hScaled : p ^ wittLength N q t * cn ρ₀ = (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W) +
       (wittLength N q t + 1) * W + p ^ wittLength N q t * relationDegree N q d t := by
     rw [Nat.sub_add_cancel hWeightLe19, ← Nat.mul_add, Nat.sub_add_cancel hThresholdLe3]
   have hsplit : (∏ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
+      (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) ^ relationDegree N q d t *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P =
       ((∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
-        X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)) *
-      ((wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ₀, i)) *
+        (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
+        X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)) *
+      ((wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i))) ^ relationDegree N q d t *
-      (X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ ((wittLength N q t + 1) * W) *
+      (X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ ((wittLength N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P)) := by
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ ρ₀), mul_pow, hFrobX, ← pow_mul, ← pow_mul, hScaled,
       pow_add, pow_add]
@@ -108,22 +108,22 @@ theorem weighted_eval_mem_relation_space_mul (hL : WittLinearCombinationSupportW
       (linearPresentationFamily p N q d t i ρ₀ a) (evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ₀ a)
       (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) (linearRelationCorrectionFamily p N q d t i ρ₀ a) hCoeffMem hE (fun _ => rfl)
   have hProdEq42 : (∏ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
+      (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) ^ relationDegree N q d t *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P -
       twistedLowWeightExpansion p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ₀ cn W a P =
       ((∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
-        X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)) *
-      ((((wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ₀, i)) *
+        (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
+        X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)) *
+      ((((wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i))) ^ relationDegree N q d t -
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.n' ρ₀, i)) ^
           relationDegree N q d t)) *
-      (X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ ((wittLength N q t + 1) * W) *
+      (X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ ((wittLength N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P)) +
       (((∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
-        X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)) *
+        (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
+        X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.n' ρ₀, i)) ^
           relationDegree N q d t) *
       (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin (N + 1) => wittLength N q t + 1)
@@ -134,13 +134,13 @@ theorem weighted_eval_mem_relation_space_mul (hL : WittLinearCombinationSupportW
   rw [hProdEq42]
   have hRemaining5 := natCast_sub_div_pow_eq hWCastEq hThresholdLe3 hWeightLe19
   have hProdEq : (∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
-      (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ, i)) ^ cn ρ) *
-      X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W) ∈
+      (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ cn ρ) *
+      X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W) ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (((approxDenominator N q d t * relationDegree N q d t : ℕ) : ℝ) - relationDegree N q d t - ((wittLength N q t : ℝ) + 1) * γ) := by
     have h1 := prod_pow_mem_weight_at_most2 (K := PrimeCoordinates.PrimeFieldClosure p) 1 (Finset.univ.erase ρ₀)
-      (fun ρ => wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ, i)))
+      (fun ρ => wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ, i)))
       cn (fun _ => 1) (fun ρ _ => frobeniusLift_X_mem_weightAtMost (wittLength N q t) 1 _)
-    have h2 := X_pow_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 (VariableIndex2.f670928 ρ₀, i)
+    have h2 := X_pow_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 (VariableIndex2.multiIndexScalarVar ρ₀, i)
       (p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W)
     refine mem_weight_at_most_mono7 (le_of_eq ?_) (mul_mem_weightAtMost h1 h2)
     have hs : (∑ ρ ∈ Finset.univ.erase ρ₀, (cn ρ : ℝ)) = ((approxDenominator N q d t * relationDegree N q d t : ℕ) : ℝ) - cn ρ₀ := by
@@ -151,7 +151,7 @@ theorem weighted_eval_mem_relation_space_mul (hL : WittLinearCombinationSupportW
       push_cast at h' ⊢
       linarith
     have e1 : ((p ^ wittLength N q t * (cn ρ₀ - relationDegree N q d t) - (wittLength N q t + 1) * W : ℕ) : ℝ) *
-        ((1 : VariableIndex2 N q d (rankBound2 N t) × Fin d → ℝ) (VariableIndex2.f670928 ρ₀, i) / (p : ℝ) ^ wittLength N q t) =
+        ((1 : VariableIndex2 N q d (rankBound2 N t) × Fin d → ℝ) (VariableIndex2.multiIndexScalarVar ρ₀, i) / (p : ℝ) ^ wittLength N q t) =
         (cn ρ₀ : ℝ) - relationDegree N q d t - ((wittLength N q t : ℝ) + 1) * γ := by
       rw [Pi.one_apply, mul_one_div, hRemaining5]
     rw [e1]
@@ -166,26 +166,26 @@ theorem weighted_eval_mem_relation_space_mul (hL : WittLinearCombinationSupportW
     exact_mod_cast h4
   have hCast9 : ((approxDenominator N q d t * relationDegree N q d t : ℕ) : ℝ) = (approxDenominator N q d t : ℝ) * relationDegree N q d t := by push_cast; ring
   refine add_mem ?_ ?_
-  · have hx : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ₀, i)) *
+  · have hx : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 2 := by
-      have h := mul_mem_weightAtMost (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 (VariableIndex2.f670928 ρ₀, i))
+      have h := mul_mem_weightAtMost (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 (VariableIndex2.multiIndexScalarVar ρ₀, i))
         (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 (VariableIndex2.oneZero, i))
       refine mem_weight_at_most_mono7 (le_of_eq ?_) h
       simp only [Pi.one_apply]; norm_num
     have hy : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.n' ρ₀, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 2 :=
       mem_weight_at_most_mono7 (by simp only [Pi.one_apply]; norm_num) (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 _)
-    have hXPowMul : X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ₀, i)) ^ ((wittLength N q t + 1) * W) *
+    have hXPowMul : X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ₀, i)) ^ ((wittLength N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (((wittLength N q t : ℝ) + 1) * γ + γ) := by
       refine mem_weight_at_most_mono7 (le_of_eq ?_) (mul_mem_weightAtMost (X_pow_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1
-        (VariableIndex2.f670928 ρ₀, i) ((wittLength N q t + 1) * W)) (ev_witt_row_combination_weight_at_most N q d t hL i a (mem_weight_at_most_of_mem_exact_weight hPMem19)))
+        (VariableIndex2.multiIndexScalarVar ρ₀, i) ((wittLength N q t + 1) * W)) (ev_witt_row_combination_weight_at_most N q d t hL i a (mem_weight_at_most_of_mem_exact_weight hPMem19)))
       have hp : (p : ℝ) ^ wittLength N q t ≠ 0 := pow_ne_zero _ (by exact_mod_cast (Fact.out : p.Prime).ne_zero)
       rw [Pi.one_apply, Nat.cast_mul, hWCastEq]
       push_cast
       field_simp
-    have hrel : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ₀, i)) *
+    have hrel : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ₀, i)) *
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) -
         wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.n' ρ₀, i)) ∈
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
@@ -343,9 +343,9 @@ theorem weighted_evaluation_reduction_of_specs (hL : WittLinearCombinationSuppor
       rw [mul_comm (approxDenominator N q d t : ℝ), mul_assoc, mul_comm (approxDenominator N q d t : ℝ) t0, htMulKappa]; ring
     linarith [hCast9, hKappaLower]
   · have hSumLifts : (∑ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (VariableIndex2.f670928 ρ, i))) ^ (approxDenominator N q d t * relationDegree N q d t) =
+        (X (VariableIndex2.multiIndexScalarVar ρ, i))) ^ (approxDenominator N q d t * relationDegree N q d t) =
         ∑ f : Fin (approxDenominator N q d t * relationDegree N q d t) → Fin d, ∏ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
-          (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card := by
+          (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card := by
       rw [← Fin.prod_const, Finset.prod_univ_sum, Fintype.piFinset_univ]
       refine Finset.sum_congr rfl fun f _ => ?_
       rw [← Finset.prod_fiberwise Finset.univ f]
@@ -354,13 +354,13 @@ theorem weighted_evaluation_reduction_of_specs (hL : WittLinearCombinationSuppor
     have hProdEq42 : energyWeightedEvaluation2 p N q d t (wittLength N q t + 1) i a P - ∑ f, twistedLowWeightExpansion p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i (ρ₀ f)
         (fun ρ => (Finset.univ.filter fun k => f k = ρ).card) W a P =
         (wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.energy, i)) ^ relationDegree N q d t -
-          ((∑ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ, i))) ^
+          ((∑ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ, i))) ^
             approxDenominator N q d t * wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (X (VariableIndex2.oneZero, i))) ^ relationDegree N q d t) *
           ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P +
         ∑ f : Fin (approxDenominator N q d t * relationDegree N q d t) → Fin d,
           ((∏ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-            (X (VariableIndex2.f670928 ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card) *
+            (X (VariableIndex2.multiIndexScalarVar ρ, i)) ^ (Finset.univ.filter fun k => f k = ρ).card) *
             wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) ^
               relationDegree N q d t *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P -
@@ -373,11 +373,11 @@ theorem weighted_evaluation_reduction_of_specs (hL : WittLinearCombinationSuppor
     have hx : wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.energy, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 ((approxDenominator N q d t : ℝ) + 1) :=
       mem_weight_at_most_mono7 (by simp only [Pi.one_apply]; linarith) (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 _)
-    have hs : ∑ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.f670928 ρ, i)) ∈
+    have hs : ∑ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.multiIndexScalarVar ρ, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 1 := Submodule.sum_mem _ fun ρ _ =>
       mem_weight_at_most_mono7 (by simp only [Pi.one_apply]; rfl) (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) 1 _)
     have hy : (∑ ρ, wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (VariableIndex2.f670928 ρ, i))) ^ approxDenominator N q d t *
+        (X (VariableIndex2.multiIndexScalarVar ρ, i))) ^ approxDenominator N q d t *
           wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.oneZero, i)) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 ((approxDenominator N q d t : ℝ) + 1) :=
       mem_weight_at_most_mono7 (by simp only [Pi.one_apply, mul_one]; rfl)

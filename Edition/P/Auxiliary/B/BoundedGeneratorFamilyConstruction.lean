@@ -66,7 +66,7 @@ lemma IsBoundedGenerator.reindex2 {f : (Λ → LatticeExpression l) → LaurentP
     fun _ => h.2.1 _, fun _ => h.2.2 _⟩
 lemma IsBoundedGenerator.of_one_or_height_bound {f : (Λ → LatticeExpression l) → LaurentPoly} (h : f = 1 ∨ 𝓜.FieldInequalityAt Λ f) (hs : ∀ a, IsSign (f a)) :
     IsBoundedGenerator 𝓜 D degree15 i Λ f :=
-  ⟨h, fun a => (hs a).f670928, fun a => (hs a).norm_from_zero_le.trans (one_le_pow₀ one_le_two)⟩
+  ⟨h, fun a => (hs a).varsInRange, fun a => (hs a).norm_from_zero_le.trans (one_le_pow₀ one_le_two)⟩
 lemma IsBoundedGenerator.one2 : IsBoundedGenerator 𝓜 D degree15 i Λ 1 := .of_one_or_height_bound (.inl rfl) fun _ => IsSign.one2
 lemma IsBoundedGenerator.eq (h : ContainsRelationProducts 𝓜 V) (j k : Λ) : IsBoundedGenerator 𝓜 D degree15 i Λ fun a => indicator2 (a j = a k) :=
   .of_one_or_height_bound (.inr (by simpa [← funext_iff] using h.eq_zero_of_zsmul_eq_zero (· = ·) (some j) (some k))) fun _ => .indicator2 _
@@ -82,7 +82,7 @@ lemma IsBoundedGenerator.branchSelector (h : ContainsRelationProducts 𝓜 V) (h
     IsBoundedGenerator 𝓜 D degree15 i Λ fun a => coordinatewiseRelationProduct V φ fun j p => a (r j) (p + t j) := by
   letI := V
   exact ⟨.inr (by simpa using admissible_reindex_shift (h φ) (some ∘ r) t),
-    fun a => hasSizeBound.f670928 (relation_product_cube_input_size V φ) hV fun x => a (r x.1) (x.2 + t x.1),
+    fun a => hasSizeBound.varsInRange (relation_product_cube_input_size V φ) hV fun x => a (r x.1) (x.2 + t x.1),
     fun a => (hasSizeBound.norm_from_zero_le (relation_product_cube_input_size V φ) hV fun x => a (r x.1) (x.2 + t x.1)).trans
       (pow_le_pow_right₀ one_le_two hm)⟩
 lemma card_lattice_expression_le : card (LatticeExpression l) ≤ 2 ^ 2 ^ l := by
@@ -99,7 +99,7 @@ abbrev boundedGeneratorFamily {𝓜 : BaseFamily l} {V : Val} (h : ContainsRelat
   D := D
   degree15 := degree15
   lw := 2 ^ l
-  f670928 h := h.2.1
+  varsInRange h := h.2.1
   norm2 h := h.2.2
   card := card_lattice_expression_le
 

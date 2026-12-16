@@ -22,17 +22,17 @@ end
 
 def Statement2.CostBoundStatement : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (X : Γ), w 2 < 1 → OcticBounds.NondegenerateSolution D b → OcticBounds.firstPairMaxRatio w b < 1 →
-  (OcticBounds.firstPairMaxRatio w b * f670928 D w b) ^ 2 ≤ X → OcticBounds.normalizedFirstMinor D w b * f670928 D w b ≤ X → OcticBounds.chartBoundSup D w δ b < X →
-  OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * f670928 D w b < X
+  (OcticBounds.firstPairMaxRatio w b * normalizedBracketSup D w b) ^ 2 ≤ X → OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b ≤ X → OcticBounds.chartBoundSup D w δ b < X →
+  OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b < X
 
 def Statement2.NoSmallSelectedBlock : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (X : Γ), w 2 < 1 → ζ ^ 8 = -1 → OcticBounds.NondegenerateSolution D a →
-  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ q, ¬ OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1) ∧ f670928 D w a ^ 2 ≤ X
+  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ q, ¬ OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1) ∧ normalizedBracketSup D w a ^ 2 ≤ X
 
 def Statement2.BalancedCaseBound : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (X : Γ), w 2 < 1 → ζ ^ 8 = -1 → OcticBounds.NondegenerateSolution D a →
   OcticBounds.IsSelectionBound D w δ a ζ X → (∀ i, w (a i) = maxCoordValuation w a) →
-  OcticBounds.normalizedCubicMinorSup D w δ a ≤ f670928 D w a ∧ f670928 D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X
+  OcticBounds.normalizedCubicMinorSup D w δ a ≤ normalizedBracketSup D w a ∧ normalizedBracketSup D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X
 
 def Statement2.Good : Prop := ∀ (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
   (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (G : Finset F), (0 : F) ∉ G → Nonempty S.Dir →

@@ -126,21 +126,21 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
     simpa using hP 1 1 1 1 1 1 zero_le_one zero_le_one zero_le_one zero_le_one zero_le_one zero_le_one
       hOneLeFactorial hD1 hOneLeKappaTwentySucc hH hM1 hOneLeExpMZero
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
-  · show coeffHouseSum (X (VariableIndex2.n ρ i b) - X (VariableIndex2.f670928 ρ) * linearForm5 (𝓞 F) B (matrixIndex ρ) i b : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
+  · show coeffHouseSum (X (VariableIndex2.n ρ i b) - X (VariableIndex2.multiIndexScalarVar ρ) * linearForm5 (𝓞 F) B (matrixIndex ρ) i b : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
     have hb := HouseBound.coeffHouseSum_sub_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.n ρ i b : VariableIndex2 N q d (rankBound2 N t)))
-      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.f670928 ρ : VariableIndex2 N q d (rankBound2 N t)))
+      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.multiIndexScalarVar ρ : VariableIndex2 N q d (rankBound2 N t)))
         (matrix_entry_bound (d := d) (r₁ := rankBound2 N t) B (matrixIndex ρ) i b))
     have := hP N 1 1 (matrixFamilyHouse B) 1 1 (Nat.cast_nonneg _) zero_le_one zero_le_one (by linarith) zero_le_one
       zero_le_one hNLeFactorial hD1 hOneLeKappaTwentySucc le_rfl hM1 hOneLeExpMZero
     exact hb.trans (by nlinarith)
-  · show coeffHouseSum (X (VariableIndex2.n' ρ) - X (VariableIndex2.f670928 ρ) * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
+  · show coeffHouseSum (X (VariableIndex2.n' ρ) - X (VariableIndex2.multiIndexScalarVar ρ) * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
     have hb := HouseBound.coeffHouseSum_sub_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.n' ρ : VariableIndex2 N q d (rankBound2 N t)))
-      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.f670928 ρ : VariableIndex2 N q d (rankBound2 N t)))
+      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.multiIndexScalarVar ρ : VariableIndex2 N q d (rankBound2 N t)))
         (coeffHouseSum_X_le_one (F := F) (VariableIndex2.oneZero : VariableIndex2 N q d (rankBound2 N t))))
     exact hb.trans (by nlinarith)
   · fin_cases k
-    · show coeffHouseSum (X VariableIndex2.energy - (∑ ρ : Fin d, X (VariableIndex2.f670928 ρ)) ^ approxDenominator N q d t * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
-      have hs : coeffHouseSum (∑ ρ : Fin d, X (VariableIndex2.f670928 ρ) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ d :=
+    · show coeffHouseSum (X VariableIndex2.energy - (∑ ρ : Fin d, X (VariableIndex2.multiIndexScalarVar ρ)) ^ approxDenominator N q d t * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
+      have hs : coeffHouseSum (∑ ρ : Fin d, X (VariableIndex2.multiIndexScalarVar ρ) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ d :=
         (coeff_house_sum_sum_le _ _).trans ((Finset.sum_le_sum fun ρ _ => coeffHouseSum_X_le_one _).trans (by simp))
       have hb := HouseBound.coeffHouseSum_sub_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.energy : VariableIndex2 N q d (rankBound2 N t)))
         (HouseBound.coeffHouseSum_mul_le_of_le (HouseBound.coeffHouseSum_pow_le_of_le hs (approxDenominator N q d t))

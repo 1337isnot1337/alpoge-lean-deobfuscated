@@ -92,7 +92,7 @@ omit p in
 theorem exists_boundedCoords_of_complexInvariant {S : β → Prop} (h : coeffBound2 (A j R) S) {c} (m : S c) : (∃ c', S c' ∧ hasBoundedCoords ℂ (A (j + 5) R) c') ∧
     ({c' | S c'}.Countable → hasBoundedCoords ℂ (A (j + 5) R) c) := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨q⟩
-  have u : lexKey ℂ Unit ≤ R := o097893 (hcLe3 b) _ 0
+  have u : lexKey ℂ Unit ≤ R := le_affineLineGrading_of_le (hcLe3 b) _ 0
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) h).comp
   have := output b u q (j := j + 2) (S := fun x : Unit × β => S x.2) (predicate_bound_at_level (hcLe3 b) _) (a := ()) m
   exact ⟨this.1.imp fun _ r => ⟨r.1, hasBoundedCoords_of_isAlgebraicOverCoords b u q nofun r.2⟩, fun r => hasBoundedCoords_of_isAlgebraicOverCoords b u q nofun (this.2 r).1⟩
@@ -110,7 +110,7 @@ theorem algebraic_trans_of_countable_fibers {S : (α × β) × γ → Prop} (h :
 theorem bounded_dependence_transitive (u : firstRadius ℂ R a c) (v : firstRadius ℂ R (a, c) d) : firstRadius ℂ (A 18 R) a d :=
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨p⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨q⟩
-  algebraic_trans_of_countable_fibers b p q r (predicate_bound_mono (algebraic_relation_definable (containsSpecialLinear_A b 1) (o097893 (hcLe3 b) _ 1) (le_A_of_le 1 r)) ((LevelVector 9 1 R).trans_le ackIter_mono)) u (algebraic_over_mono v (le_A_of_le 1 le_rfl)) fun _ => left_independent_input_proof _
+  algebraic_trans_of_countable_fibers b p q r (predicate_bound_mono (algebraic_relation_definable (containsSpecialLinear_A b 1) (le_affineLineGrading_of_le (hcLe3 b) _ 1) (le_A_of_le 1 r)) ((LevelVector 9 1 R).trans_le ackIter_mono)) u (algebraic_over_mono v (le_A_of_le 1 le_rfl)) fun _ => left_independent_input_proof _
 theorem isAlgebraicOverCoords_apply {f : α × β → γ} (h : ArithmeticCompatibleForms ℂ (A 8 R) f) (u : firstRadius ℂ R a c) : firstRadius ℂ (A 18 R) a (f (a, c)) := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨p⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨q⟩
@@ -124,7 +124,7 @@ theorem algebraic_of_local_factor_network {a : σ → ℂ} {c : ℂ} (h : HasLoc
   obtain ⟨p, d, q, e, o⟩ := h
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩
   have := Place2.of_dist_le2 (s := hcLe3 b) (poly_eval2_bounded b s d q)
-  exact ((output b (funCoordCount s) (o097893 (hcLe3 b) _ 0) (j := 9) (S := fun w => p.eval₂ (aeval w.1 : _ →ₐ[AlgNumbers] ℂ) w.2 = 0) (predicate_bound_at_level (hcLe3 b) _) e).2
+  exact ((output b (funCoordCount s) (le_affineLineGrading_of_le (hcLe3 b) _ 0) (j := 9) (S := fun w => p.eval₂ (aeval w.1 : _ →ₐ[AlgNumbers] ℂ) w.2 = 0) (predicate_bound_at_level (hcLe3 b) _) e).2
     ((Polynomial.finite_setOf_isRoot o).countable.mono fun t z => (Polynomial.eval₂_eq_eval_map _).symm.trans z)).1
 
 end PureShimuraBounds2.K.R

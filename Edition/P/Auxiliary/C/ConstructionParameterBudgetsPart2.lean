@@ -84,9 +84,9 @@ def finalCost : BoxBudget := ⟨P.lam, P.z ^ 2 * P.lam * choiceData.K * P.v, P.z
   P.z ^ 2 * P.lam * P.v⟩
 def boxFinset : BoxBudget := P.stageCost choiceData (2 ^ (P.l + 1)) + (P.stageCost choiceData (P.secondVolume k) + P.finalCost choiceData)
 def p : BoxBudget := P.boxFinset k choiceData + ⟨0, (P.pre k).S + (P.pre k).cm, (P.pre k).s + (P.pre k).S, (P.pre k).α, 0⟩
-def r := P.totalDepth k + 1 + (P.H + 1) * (P.p k choiceData).f670928
+def r := P.totalDepth k + 1 + (P.H + 1) * (P.p k choiceData).span
 abbrev combinedValue (φ : (Fin (8 * P.n + 8) → F) → SignType × ℤ) : Val :=
-  (Val.block2 (P.totalDepth k + 1) ((P.H + 1) * (P.p k choiceData).f670928) φ).sum2 (Val.block2 0 (P.totalDepth k + 1) (centeredExponentDecoder P.d))
+  (Val.block2 (P.totalDepth k + 1) ((P.H + 1) * (P.p k choiceData).span) φ).sum2 (Val.block2 0 (P.totalDepth k + 1) (centeredExponentDecoder P.d))
 end ParameterSet
 
 structure Orthogonal2 (k : ConstParams) (choiceData : AuxConstants) (P : ParameterSet) : Prop where

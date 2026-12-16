@@ -73,7 +73,7 @@ theorem val_of_cleared_denominator (F S) : TorsionValuesFromExplicitBounds F S :
   have : levelPowerOperator (hcLe3 B) ((S.C D).r M) 0 := ⟨r⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 B) d).comp
   have e : coeffBound2 (A 9 (F b)) fun x : V _ => x i = 1 ∧ ∃ a, scaledThetaPairs D.X θ (fun _ => θ y) (a, x) := predicate_bound_at_level (hcLe3 B) 9
-  refine ⟨n, _, inv_ne_zero i0, fun j => AlgebraicHeight.alg_bound_mono (((ValuationMatrixBounds.complex_bounded_witness (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 9) e (x := (θ y i)⁻¹ • θ y)
+  refine ⟨n, _, inv_ne_zero i0, fun j => AlgebraicHeight.alg_bound_mono (((ValuationMatrixBounds.complex_bounded_witness (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 9) e (x := (θ y i)⁻¹ • θ y)
     ⟨inv_mul_cancel₀ i0, _, y, cm.1, 1, _, one_ne_zero, inv_ne_zero i0, rfl⟩).2 ((Set.countable_singleton ((θ y i)⁻¹ • θ y)).mono ?_)).1 (j, ()))
     (Setup6.A_comp_eq_add.trans_le (Setup6.nat_le_iterate_of_bound g (by decide)))⟩
   rintro _ ⟨u, _, _, -, _, t, -, -, ⟨⟩⟩

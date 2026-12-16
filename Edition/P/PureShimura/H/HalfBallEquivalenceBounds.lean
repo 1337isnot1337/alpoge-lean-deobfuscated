@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FinitenessEstimates.encodedChartWitness
 open Matrix Complex PureShimura2.Datum2 PureShimura2.H Filter Topology Metric PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 open Siegel2.uniformHeightOrSubspace (Control RelChain IsShortProduct chain_zero_iff chain_succ_iff chain_one_iff)
 open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair StepFiber IsEquivariantSheetCover actFiber act5 SubFamily Point3)
 open PureShimura2.N (isAutomorphismMatrix)
@@ -61,7 +61,7 @@ end PureShimura2.FinitenessEstimates.encodedChartWitness
 
 namespace PureShimura2.FinitenessEstimates.Ab
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.EffectiveHeightBounds4 Filter PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat)
 open Siegel2 (intMatrixToReal2)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt)
@@ -87,7 +87,7 @@ theorem congruence_bound_at_level15 (traceOrthogonalCenter : Z s D) : ExponentVe
     change (toReal2 _).trace = _
     rw [castReal_mul, castReal_mul, castReal_mul]
     rfl
-  refine ⟨c, ⟨o097893 s _ _⟩, fun U y N v n x B o p hB hN hx li st => ?_⟩
+  refine ⟨c, ⟨le_affineLineGrading_of_le s _ _⟩, fun U y N v n x B o p hB hN hx li st => ?_⟩
   have hH := PrimeFiltrationFamily.twisted_killing_posDef o.1
   have hAdComm := trace_formula hKillingDet o.1
   have c0 : Commute (ad D.L ℝ y) (toReal2 v) := sub_eq_zero.1 ((diffOp_self_eq_zero_iff p o y).2 o.2.2)

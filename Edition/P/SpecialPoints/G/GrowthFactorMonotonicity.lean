@@ -73,14 +73,14 @@ theorem bounded_witness_of_definable {K β : Type} [Field K] [FiniteCoords K β]
     (r : ∀ x : β, firstRadius K (A 4 R) () x → hasBoundedCoords K (A 5 R) x) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords K (A 5 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords K (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) := by
   have : levelPowerOperator (hcLe3 B) (lexKey K β) 0 := ⟨c⟩
-  obtain ⟨⟨x', p, q⟩, u⟩ := w Unit β _ (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 2) (o097893 (hcLe3 B) _ 2) (fun _ p => S p.2)
+  obtain ⟨⟨x', p, q⟩, u⟩ := w Unit β _ (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 2) (le_affineLineGrading_of_le (hcLe3 B) _ 2) (fun _ p => S p.2)
     ((IsBoundedDefinable.of_dist_le2 (s := hcLe3 B) h).comp (Unit × β) Prod.snd _).up.h v () x m
   exact ⟨⟨x', p, r _ q⟩, fun k => ⟨r _ (u k).1, Setup6.up (j := 4) (u k).2⟩⟩
 theorem real_bounded_witness {β : Type} [FiniteCoords ℝ β] (c : lexKey ℝ β ≤ R) {S : β → Prop} (h : PointedDifferentialAlgebra R S) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords ℝ (A 5 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords ℝ (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) :=
-  bounded_witness_of_definable B everyAtom.real_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.2.1 Unit β _ (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
+  bounded_witness_of_definable B everyAtom.real_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.2.1 Unit β _ (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
 theorem complex_bounded_witness {β : Type} [FiniteCoords ℂ β] (c : lexKey ℂ β ≤ R) {S : β → Prop} (h : coeffBound2 R S) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords ℂ (A 5 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords ℂ (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) :=
-  bounded_witness_of_definable B everyAtom.complex_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.1 Unit β _ (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
+  bounded_witness_of_definable B everyAtom.complex_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.1 Unit β _ (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
 
 end PureShimuraBounds2.ValuationMatrixBounds

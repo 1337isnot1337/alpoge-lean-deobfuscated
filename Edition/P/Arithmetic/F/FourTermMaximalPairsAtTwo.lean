@@ -61,10 +61,10 @@ theorem dyadic_pair_cases_of_two_indices [IsAlgClosed K] [CharZero K] (hA : LowP
     simp only [pp_eq_valuation_of_maximal_coord hEq] at a b
     exact ⟨a, mul_left_cancel₀ (fun z => hLResult.1 (by rw [← a, z]; simp)) ((pow_left_inj₀ zero_le' zero_le' (by norm_num)).1 b)⟩
   have kill : ∀ a b c d : Fin 4, (∃ τ : Equiv.Perm (Fin 4), τ 0 = a ∧ τ 1 = b ∧ τ 2 = c ∧ τ 3 = d) →
-      max (pp D w v a b) (pp D w v c d) < f670928 D w v → (w (v a) = maxCoordValuation w v → a = 0 ∨ a = 1 → b = 0 ∨ b = 1) ∧
+      max (pp D w v a b) (pp D w v c d) < pairValuationSup D w v → (w (v a) = maxCoordValuation w v → a = 0 ∨ a = 1 → b = 0 ∨ b = 1) ∧
         (w (v a) = maxCoordValuation w v ∨ w (v c) = maxCoordValuation w v ∧ w (v d) = maxCoordValuation w v) := by
     rintro a b c d ⟨τ, rfl, rfl, rfl, rfl⟩ z
-    have z' : o153732 D w (v ∘ τ) < f670928 D w (v ∘ τ) := by rwa [derivative_bound_comp_perm, o153732, pp_perm, pp_perm]
+    have z' : o153732 D w (v ∘ τ) < pairValuationSup D w (v ∘ τ) := by rwa [derivative_bound_comp_perm, o153732, pp_perm, pp_perm]
     have p := maximal_pairs_of_pair_sum_lt_sup (s.comp_perm τ) (hD K F D _ (s.comp_perm τ) w z').1
     rw [max_valuation_comp_perm] at p
     exact ⟨fun n c => (r _).1 ((radius_attainment_perm_iff τ (hLResult.2.1 τ) 1).1 (hB hL K F D _ (s.comp_perm τ) w δ q h2 ap fr z'

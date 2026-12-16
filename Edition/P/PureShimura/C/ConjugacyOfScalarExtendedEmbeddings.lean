@@ -77,7 +77,7 @@ lemma exists_orthogonal_projector_decomposition (D : Datum2) : ∃ (r : ℕ) (e 
     (this.symm.trans (one_smul ℝ _).symm)))).1.elim (⟨i, h⟩ : {i // l.get i = l.get j}) ⟨j, rfl⟩)
 structure Sc (D₀ D : Datum2) (π : Matrix (Fin D.n) (Fin D₀.n) ℝ) (e : SquareMatrix D.n ℝ) (s : Matrix (Fin D₀.n) (Fin D.n) ℝ) : Prop where
   hOrderAux : π * s = e
-  f670928 : e * π = π
+  idem_mul_proj : e * π = π
   isFormula_set_eq : s * e = s
   ad : ∀ u, ad D.L ℝ (π *ᵥ u) = π * ad D₀.L ℝ u * s
   pm : adjointProjector D₀ (s * π)
@@ -95,7 +95,7 @@ lemma exists_mulVec_eq_of_adjointProjector {N X : ℕ} (b : AdmissibleExtension 
       | add x y _ _ p q => exact ratCast_add x y ▸ add_mem (p trivial) (q trivial)
       | smul c x _ p => exact (show countable_algebraicClosure_rat (c • x) = (c : ℝ) • countable_algebraicClosure_rat x from funext fun _ => Rat.cast_mul _ _) ▸
           Submodule.smul_mem _ _ (p trivial)) mem_realSpan_top
-lemma exists_section_of_projector {π κ : Matrix (Fin D.n) (Fin D₀.n) ℝ} (a : adjointProjector D e) (hSurj14 : ∀ v, ∃ u, π *ᵥ u = e *ᵥ v) (f670928 : e * π = π)
+lemma exists_section_of_projector {π κ : Matrix (Fin D.n) (Fin D₀.n) ℝ} (a : adjointProjector D e) (hSurj14 : ∀ v, ∃ u, π *ᵥ u = e *ᵥ v) (hEMulPi : e * π = π)
     (p1 : ∀ u, π * ad D₀.L ℝ u = ad D.L ℝ (κ *ᵥ u) * π) (p2 : ∀ u, ad D.L ℝ (π *ᵥ u) = e * ad D.L ℝ (κ *ᵥ u))
     (hProp8 : κ *ᵥ D₀.y₀ ∈ periodPoints2 D.L) (exceptionRateNNReal : π * twistMatrix D₀.L D₀.y₀ = twistMatrix D.L (κ *ᵥ D₀.y₀) * π) : ∃ s, Sc D₀ D π e s := by
   have u0 := (killing_det_ne_zero (R := ℝ) D₀.mem).isUnit
@@ -105,12 +105,12 @@ lemma exists_section_of_projector {π κ : Matrix (Fin D.n) (Fin D₀.n) ℝ} (a
   have s1 : ∀ u, s * ad D.L ℝ (κ *ᵥ u) = ad D₀.L ℝ u * s := fun u => cn (neg_injective (by
     rw [← Matrix.mul_assoc, hs, Matrix.mul_assoc, ← Matrix.mul_neg, ← ad_transpose_killing, ← Matrix.mul_assoc, ← transpose_mul, ← p1,
       transpose_mul, Matrix.mul_assoc, ← hs, ← Matrix.mul_assoc, ad_transpose_killing, Matrix.neg_mul, Matrix.mul_assoc]))
-  have s2 : s * e = s := cn (by rw [← Matrix.mul_assoc, hs, Matrix.mul_assoc, ← a.1.killingMatrix2, ← Matrix.mul_assoc, ← transpose_mul, f670928])
+  have s2 : s * e = s := cn (by rw [← Matrix.mul_assoc, hs, Matrix.mul_assoc, ← a.1.killingMatrix2, ← Matrix.mul_assoc, ← transpose_mul, hEMulPi])
   have ce : ∀ ω : SquareMatrix D₀.n ℝ, IsAdCompatible D₀ ω → ∃ c : ℝ, π * (ω * s) = c • e := fun ω w => by
     obtain ⟨c, k⟩ := a.2.2.2 (π * (ω * s)) fun v => by
       obtain ⟨u, k⟩ := hSurj14 v
       have k1_2 : e * ad D.L ℝ v = e * ad D.L ℝ (κ *ᵥ u) := by rw [← p2, k, a.1.ad]
-      have k2 : ad D.L ℝ v * π = π * ad D₀.L ℝ u := by rw [p1, ← f670928, ← Matrix.mul_assoc, ← Matrix.mul_assoc, a.1, a.1, k1_2]
+      have k2 : ad D.L ℝ v * π = π * ad D₀.L ℝ u := by rw [p1, ← hEMulPi, ← Matrix.mul_assoc, ← Matrix.mul_assoc, a.1, a.1, k1_2]
       have hIntertwine : s * ad D.L ℝ v = ad D₀.L ℝ u * s := by rw [← s1, ← s2, Matrix.mul_assoc, Matrix.mul_assoc, k1_2]
       rw [← Matrix.mul_assoc, k2, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, hIntertwine, ← Matrix.mul_assoc ω, ← w, Matrix.mul_assoc]
     exact ⟨c, by rw [← k, Matrix.mul_assoc, Matrix.mul_assoc, s2]⟩
@@ -130,16 +130,16 @@ lemma exists_section_of_projector {π κ : Matrix (Fin D.n) (Fin D₀.n) ℝ} (a
   have hOrderAux : π * c⁻¹ • s = e := by rw [Matrix.mul_smul, hc, inv_smul_smul₀ c0]
   have c1 : IsAdCompatible D₀ (c⁻¹ • s * π) := fun u => by
     rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc, p1, ← Matrix.mul_assoc, ← Matrix.mul_assoc, s1]
-  have c2 : c⁻¹ • s * π * (c⁻¹ • s * π) = c⁻¹ • s * π := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc π, hOrderAux, f670928]
-  refine ⟨c⁻¹ • s, hOrderAux, f670928, by rw [Matrix.smul_mul, s2], fun u => by
+  have c2 : c⁻¹ • s * π * (c⁻¹ • s * π) = c⁻¹ • s * π := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc π, hOrderAux, hEMulPi]
+  refine ⟨c⁻¹ • s, hOrderAux, hEMulPi, by rw [Matrix.smul_mul, s2], fun u => by
     rw [p2, ← hOrderAux, Matrix.mul_assoc, Matrix.smul_mul, s1, Matrix.mul_assoc, Matrix.mul_smul (ad _ _ _)], c1, c2, fun z => a.2.2.1 ?_,
     fun ω w => (ce ω w).elim fun d k => ⟨c⁻¹ * d, ?_⟩⟩
   · rw [← a.2.1, ← hOrderAux, Matrix.mul_assoc, ← Matrix.mul_assoc _ π, z, Matrix.zero_mul, Matrix.mul_zero]
   · rw [← c2, ← mul_assoc, w.mul_eq_smul_one_of_reverse c1, c2, mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc ω, ← Matrix.mul_assoc π,
-      Matrix.mul_smul ω, Matrix.mul_smul π, k, smul_smul, Matrix.smul_mul _ e, f670928, Matrix.mul_smul]
+      Matrix.mul_smul ω, Matrix.mul_smul π, k, smul_smul, Matrix.smul_mul _ e, hEMulPi, Matrix.mul_smul]
 lemma exists_scaling_of_adjointProjector {N X : ℕ} (b : AdmissibleExtension D₀ D ι N X) (a : adjointProjector D e) : ∃ s, Sc D₀ D (e * realMatrix ι) e s := by
   have h := realMatrix_mul_ad_eq_ad_mul (α := ι) ⟨b.2.2.1, b.2.2.2.1⟩
-  have f670928 : e * (e * realMatrix ι) = e * realMatrix ι := by rw [← Matrix.mul_assoc, a.2.1]
+  have hEMulProj : e * (e * realMatrix ι) = e * realMatrix ι := by rw [← Matrix.mul_assoc, a.2.1]
   have p1 : ∀ u, e * realMatrix ι * ad D₀.L ℝ u = ad D.L ℝ (realMatrix ι *ᵥ u) * (e * realMatrix ι) := fun u => by
     rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, ← a.1, Matrix.mul_assoc]
   have p2 : ∀ u, ad D.L ℝ ((e * realMatrix ι) *ᵥ u) = e * ad D.L ℝ (realMatrix ι *ᵥ u) := fun u => by rw [← mulVec_mulVec, a.1.ad]
@@ -147,7 +147,7 @@ lemma exists_scaling_of_adjointProjector {N X : ℕ} (b : AdmissibleExtension D�
   have exceptionRateNNReal : e * realMatrix ι * twistMatrix D₀.L D₀.y₀ = twistMatrix D.L (realMatrix ι *ᵥ D₀.y₀) * (e * realMatrix ι) := by
     simp only [twistMatrix, pow_two, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul]
     rw [← Matrix.mul_assoc, p1, Matrix.mul_assoc, p1, Matrix.mul_assoc (ad _ _ _)]
-  exact exists_section_of_projector a (exists_mulVec_eq_of_adjointProjector b a) f670928 p1 p2 hProp8 exceptionRateNNReal
+  exact exists_section_of_projector a (exists_mulVec_eq_of_adjointProjector b a) hEMulProj p1 p2 hProp8 exceptionRateNNReal
 lemma transportModel {N X : ℕ} (s₀ : isIrreducibleDatum D₀) (s₁ : isIrreducibleDatum D) (b : AdmissibleExtension D₀ D ι N X) : ∃ (r : ℕ) (e : Fin r → SquareMatrix D.n ℝ)
     (s : Fin r → Matrix (Fin D₀.n) (Fin D.n) ℝ), (∀ i, adjointProjector D (e i)) ∧ ∑ i, e i = 1 ∧ (∀ i j, i ≠ j → e i * e j = 0) ∧
       (∀ i, Sc D₀ D (e i * realMatrix ι) (e i) (s i)) ∧ ∀ f, adjointProjector D₀ f → Nat.card {i // s i * (e i * realMatrix ι) = f} * D₀.n = D.n := by
@@ -205,9 +205,9 @@ theorem block_reduction : EmbeddingConjugacy := by
   have g2 : ∀ i, e' (τ i) * g = e' (τ i) * realMatrix ι' * s i := fun i => by
     rw [hg, Finset.mul_sum, Finset.sum_eq_single i (fun j _ d => by
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, o' _ _ (τ.injective.ne d.symm), Matrix.zero_mul, Matrix.zero_mul]) (by simp),
-      ← Matrix.mul_assoc, (h' _).f670928]
+      ← Matrix.mul_assoc, (h' _).idem_mul_proj]
   have hConjBasis : ∀ i, g * (e i * realMatrix ι) = e' (τ i) * realMatrix ι' := fun i => by
-    rw [← (h i).f670928, ← Matrix.mul_assoc, g1, Matrix.mul_assoc, ← t, ← Matrix.mul_assoc, (h' _).hOrderAux, (h' _).f670928]
+    rw [← (h i).idem_mul_proj, ← Matrix.mul_assoc, g1, Matrix.mul_assoc, ← t, ← Matrix.mul_assoc, (h' _).hOrderAux, (h' _).idem_mul_proj]
   have hsConj : ∀ i, s' (τ i) * g = s i := fun i => by
     rw [← (h' _).isFormula_set_eq, Matrix.mul_assoc, g2, ← Matrix.mul_assoc, t, Matrix.mul_assoc, (h i).hOrderAux, (h i).isFormula_set_eq]
   have gi : g * realMatrix ι = realMatrix ι' := by

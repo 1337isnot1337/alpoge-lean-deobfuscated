@@ -66,7 +66,7 @@ theorem LocalPolynomialData.SplittingData.norm_forms_le_of_frame_approx {δ k₁
   have hEvalEp : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => by rw [(hi i σ).2.1, aeval_def]
   have hzEq : ∀ i σ, T.z i σ = aeval (S.ρ i σ) (𝒞.extraSets i) / (𝒞.D : L) := fun i σ => by
     rw [eq_div_iff hD', mul_comm, ← hAlgebraMapD, (hi i σ).2.2, aeval_def]
-  have hfEq : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => by rw [(ha a).1, aeval_def]
+  have hfEq : ∀ a, T.pointScale a = aeval (S.Θ a) e := fun a => by rw [(ha a).1, aeval_def]
   have hEvalBe : ∀ a, T.be a = aeval (S.Θ a) 𝒞.be / (𝒞.D : L) := fun a => by
     rw [eq_div_iff hD', mul_comm, ← hAlgebraMapD, (ha a).2.1, aeval_def]
   have hyT : ∀ j a, T.y j a = aeval (S.Θ a) (𝒞.y j) / (𝒞.D : L) := fun j a => by

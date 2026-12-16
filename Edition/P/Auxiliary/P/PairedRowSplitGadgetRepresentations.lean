@@ -50,7 +50,7 @@ lemma batched_box_rep_equality (h0 : TrueBranchIndependent A) (h1 : HasSparseSup
           equalHalvesIndicator t'))
       fun _ v c => if v (sideMaskIndex c) = 1 then 1 else 0 := by
   refine (batched_box_rep_mul_left (m' := 0) (batchedBoxRep.one2 fun _ => h2 (fun b => cond b y' y) t) (fun _ => equalHalvesIndicator t')
-    (fun _ => (IsSign.indicator2 _).f670928) fun _ => (norm_indicator_le_one _).trans (by simp)).congr
+    (fun _ => (IsSign.indicator2 _).varsInRange) fun _ => (norm_indicator_le_one _).trans (by simp)).congr
     (fun _ => by simp only [← indicator_mul, cond_false, cond_true, equalHalvesIndicator]; ring) fun _ k => ?_
   conv_lhs => rw [sum_sum_elim, sum_sum_elim, sum_sum_elim]
   simp only [sideMaskIndex, Sum.elim_inl, Sum.elim_inr, mul_sum, Fintype.prod_bool, cond_true, cond_false,
@@ -71,7 +71,7 @@ lemma inactive_row_batched_box_rep (t : Bool × BlockCoordinate x w → F) : bat
   have z (v : periodMatrix3 x w ⊕ TaggedSlotIndex x w → F) :
       ((fun k => v (.inl k)) = 0 ∧ (fun k => v (.inr k)) = 0) ↔ v = 0 := by
     simp only [funext_iff, Pi.zero_apply, Sum.forall (α := periodMatrix3 x w) (β := TaggedSlotIndex x w)]
-  refine ((batchedBoxRep.const (f := fun _ : Unit => equalHalvesIndicator t) (m := 0) (fun _ => (IsSign.indicator2 _).f670928)
+  refine ((batchedBoxRep.const (f := fun _ : Unit => equalHalvesIndicator t) (m := 0) (fun _ => (IsSign.indicator2 _).varsInRange)
     fun _ => (norm_indicator_le_one _).trans (by simp)).mono zero_le_one le_rfl).congr (fun _ => rfl)
     fun _ k => ?_
   simp only [bool_indicator_congr (z _), mul_left_comm _ (indicator2 (_ = (0 : periodMatrix3 x w ⊕ TaggedSlotIndex x w → F))), sum_indicator_eq_mul_right]

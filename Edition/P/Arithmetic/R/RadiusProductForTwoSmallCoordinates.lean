@@ -52,8 +52,8 @@ theorem radius_eq_pair_product_of_two_small (hD : CrossPairBounds) : LowPairAtta
       exact (mul_le_mul_right hk _).trans_lt
         (mul_lt_of_lt_one_left (zero_lt_iff.2 hSApplied.1) (pow_lt_one₀ zero_le' hf (by norm_num)))
   have hEvalFormula : ∀ G, nu2 w u G = (w ((∏ i, u i) ^ 2 / u 0) * w G ^ 7) ^ 7 := nu_comp_perm_eq w u 1
-  have R : (f670928 D w u * o153732 D w u) ^ 7 ≤ pairingGrowth D w δ u := by
-    by_cases z : o153732 D w u < f670928 D w u
+  have R : (pairValuationSup D w u * o153732 D w u) ^ 7 ≤ pairingGrowth D w δ u := by
+    by_cases z : o153732 D w u < pairValuationSup D w u
     · rw [hSApplied.2.2 z]; exact le_max_of_le_left (le_max_left _ _)
     have nz : ¬ HasSubmaximalPairing D w u := by
       rintro ⟨i, hi⟩
@@ -63,9 +63,9 @@ theorem radius_eq_pair_product_of_two_small (hD : CrossPairBounds) : LowPairAtta
       · exact z (by rw [permutePairing, o153732, pp_perm, pp_perm] at hi; exact hi)
       · exact this.ne (hAddEqMax hMassLt hMemBase)
       · exact this.ne (hAddEqMax hMassLt hMonodromyZero)
-    have : o153732 D w u ≤ f670928 D w u := max_le (pp_le_pair_max _ _ _ _) (pp_le_pair_max _ _ _ _)
-    calc _ ≤ (f670928 D w u * f670928 D w u) ^ 7 := by gcongr
-      _ = f670928 D w u ^ 14 := by rw [← sq, ← pow_mul]
+    have : o153732 D w u ≤ pairValuationSup D w u := max_le (pp_le_pair_max _ _ _ _) (pp_le_pair_max _ _ _ _)
+    calc _ ≤ (pairValuationSup D w u * pairValuationSup D w u) ^ 7 := by gcongr
+      _ = pairValuationSup D w u ^ 14 := by rw [← sq, ← pow_mul]
       _ ≤ pairingGrowth D w δ u := by rw [pairingGrowth, dif_neg nz]; exact pow_le_pow_left₀ zero_le' (le_max_left _ _) _
   have R' : ∀ i j k l, pp D w u k l ≤ o153732 D w u → w (weightedLogDerivSeventhPower D u i j 3 * weightedLogDerivSeventhPower D u k l 3) ^ 7 ≤ pairingGrowth D w δ u := fun i j k l h =>
     le_trans (by rw [map_mul, ← pp_eq_valuation_of_maximal_coord hMonodromyZero, ← pp_eq_valuation_of_maximal_coord hMonodromyZero]; gcongr; exact pp_le_pair_max _ _ _ _) R
@@ -127,7 +127,7 @@ theorem radius_eq_pair_product_of_two_small (hD : CrossPairBounds) : LowPairAtta
             map_div₀, map_div₀, hMonodromyZero, ← pp_eq_valuation_of_maximal_coord hMonodromyZero]
           have := pp_le_pair_max (D := D) w u 1 3
           refine pow_le_pow_left₀ zero_le' ?_ 7
-          rw [div_eq_mul_inv, div_eq_mul_inv (_ * f670928 D w u ^ 2)]
+          rw [div_eq_mul_inv, div_eq_mul_inv (_ * pairValuationSup D w u ^ 2)]
           exact mul_le_mul_left (mul_le_mul_right (pow_le_pow_left₀ zero_le' this 2) _) _))
     have hKeyThird := key (u 0 * logDeriv2 D (u 0 / u 1) / u 3) (small (f := (u 0 / u 2) ^ 6 * (u 3 / u 2) ^ 6)
       (k := weightedLogDerivSeventhPower D u 0 1 3 * weightedLogDerivSeventhPower D u 0 1 3) (by rw [P]; unfold weightedLogDerivSeventhPower; generalize logDeriv2 D (u 0 / u 1) = x; field_simp)

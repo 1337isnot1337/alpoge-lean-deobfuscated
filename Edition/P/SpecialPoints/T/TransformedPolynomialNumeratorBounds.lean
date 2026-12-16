@@ -29,7 +29,7 @@ theorem value_bound_clear_chart_denominator (i : a.Support2 ξ) {f : T.F} {Φ : 
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) e 1 := ⟨l⟩
   have u : ∀ {x}, SubFamily m R x → firstRadius ℂ ((scaleOfGrowthBound g ms.1.1).affineLineGrading k) (hCrossIntegral m ξ) (T.ev ξ x) := fun h =>
     value_bound_scale_mono (i := 1) (value_bound_mono (value_bound_of_polynomial_rep ms.1 h ξ) (ack_le_growth_of_le_nine g 1 (by omega) R))
-  have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (lexKey ℂ (m.κ → ℂ)) 1 := ⟨o097893 _ _ _⟩
+  have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (lexKey ℂ (m.κ → ℂ)) 1 := ⟨le_affineLineGrading_of_le _ _ _⟩
   have o := valuation_condition_algebraic_iff p q
   have i' : T.ev ξ (m.z (a.I 0) * m.J a.I) ≠ 0 := i
   rw [map_mul] at o i'
@@ -41,7 +41,7 @@ theorem jet_and_structure_bounds_of_pairings (kl : realizedFrameIdentities) (gat
     (∀ u e i, u.length ≤ 3 → firstRadius ℂ ((scaleOfGrowthBound g ms.1.1).affineLineGrading 32) (hCrossIntegral m ξ) (ε (P.jets u e i))) ∧
       (∀ i j k, firstRadius ℂ ((scaleOfGrowthBound g ms.1.1).affineLineGrading 32) (hCrossIntegral m ξ) (ε (P.Γ i j k))) ∧ ∀ j i k, firstRadius ℂ ((scaleOfGrowthBound g ms.1.1).affineLineGrading 37) (hCrossIntegral m ξ) (ε (P.c j i k)) := by
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (Fintype.card m.κ) 0 := ⟨ms.1.2.1⟩
-  have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (lexKey ℂ (m.κ → ℂ)) 1 := ⟨o097893 _ _ _⟩
+  have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (lexKey ℂ (m.κ → ℂ)) 1 := ⟨le_affineLineGrading_of_le _ _ _⟩
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) N 0 := ⟨l⟩
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) n 0 := ⟨a.hn.trans_le ms.1.2.2.2.1⟩
   have := everyAtom.complex_equivalence_extension.scaleOfGrowthBound g ms.1.1
@@ -101,7 +101,7 @@ theorem bounded_transform_numerators_of_inputs (fr : LocalStructureStatement) (g
   rw [← hf, (hValXi f).2, ← substPoly_map_id, ← ((hCZeroSpec k).1 mk).2 Q hQ, ← substPoly_mul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hGInv, Matrix.mul_assoc g₀,
     Matrix.mul_assoc g₀] at e1
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (Fintype.card m.κ) 0 := ⟨ms.1.2.1⟩
-  have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (lexKey ℂ (m.κ → ℂ)) 1 := ⟨o097893 _ _ _⟩
+  have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) (lexKey ℂ (m.κ → ℂ)) 1 := ⟨le_affineLineGrading_of_le _ _ _⟩
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) s.N 0 := ⟨sh.sz.1.1⟩
   have : BoxRow (scaleOfGrowthBound g ms.1.1) s.L 0 := ⟨sh.sz.1⟩
   have : levelPowerOperator (scaleOfGrowthBound g ms.1.1) e' 1 := ⟨he⟩
@@ -115,6 +115,6 @@ theorem bounded_transform_numerators_of_inputs (fr : LocalStructureStatement) (g
       exact (((hValXi f).2.symm.trans (congrArg _ (h.trans (blockMinGram_eq c w₀ w b₀ b i j).symm))).trans (e2 i j).2) ▸ value_bound_scale_mono t) e
   rw [← e1] at z
   have hEnFirst := (en T m _ (up 63) Φ).1 ξ hXi ((value_bound_clear_chart_denominator g r1 ms p i he q).2 z)
-  have hEnSecond := ((en T m _ (up 64) Φ).2 (by rw [Sc.succ_of_scale_by_q]; exact hEnFirst)).2.2.1 _ (o097893 _ _ _) dg fx
+  have hEnSecond := ((en T m _ (up 64) Φ).2 (by rw [Sc.succ_of_scale_by_q]; exact hEnFirst)).2.2.1 _ (le_affineLineGrading_of_le _ _ _) dg fx
   exact polynomial_representation_mono hEnSecond (((scaleOfGrowthBound g ms.1.1).succ_of_scale_by_q 64).ge.trans ((scaleOfGrowthBound g ms.1.1).up (j := 99)))
 end PureShimuraBounds2.C.EffectiveBounds2

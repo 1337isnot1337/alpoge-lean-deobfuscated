@@ -54,10 +54,10 @@ theorem ordered_valuation_comparison {K F : Type} [Field K] [Field F] [CharZero 
   obtain ⟨hResLeft, hResRight⟩ := both_eq_max_of_octic_diff_lt w hMaxPos.ne' hMaxLastPair (by rw [e', hbe]; exact pow_lt_pow_left₀ hBOneLtMax zero_le' (by norm_num))
   have M0 : 0 < OcticBounds.firstPairMaxRatio w b := by
     rw [hem]; exact zero_lt_iff.2 (div_ne_zero (w.ne_zero_iff.2 (s.ne 1)) hMaxPos.ne')
-  have hHeightPos : 0 < f670928 D w b := zero_lt_iff.2 (ratio_ne_zero w s)
-  have hRatioEq : OcticBounds.pairNormalizedMinorBound D w b = f670928 D w b / OcticBounds.firstPairMaxRatio w b := by
+  have hHeightPos : 0 < normalizedBracketSup D w b := zero_lt_iff.2 (ratio_ne_zero w s)
+  have hRatioEq : OcticBounds.pairNormalizedMinorBound D w b = normalizedBracketSup D w b / OcticBounds.firstPairMaxRatio w b := by
     rw [OcticBounds.pairNormalizedMinorBound, pairMaxRatio, hMaxLastPair, max_eq_right hZeroLtOne.le, min_eq_left hBOneLtMax.le, hem]
-  have h23 : w (derivativeBracket D b 2 3) / maxCoordValuation w b ^ 2 ≤ OcticBounds.firstPairMaxRatio w b ^ 7 * f670928 D w b := by
+  have h23 : w (derivativeBracket D b 2 3) / maxCoordValuation w b ^ 2 ≤ OcticBounds.firstPairMaxRatio w b ^ 7 * normalizedBracketSup D w b := by
     have l : ∀ i, w (b i) ≤ w (b 1) → w (b i ^ 7 * derivativeBracket D b i 3) ≤
         w (b 1) ^ 7 * Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2) := fun i h => by
       rw [map_mul, map_pow]
@@ -65,7 +65,7 @@ theorem ordered_valuation_comparison {K F : Type} [Field K] [Field F] [CharZero 
         (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, 3)))
     have := w.map_sub_le (l 0 hZeroLtOne.le) (l 1 le_rfl)
     rw [← wronskPair_fermat_relation D b s.eq, map_mul, map_pow, hResLeft, ← le_div_iff₀' (pow_pos hMaxPos 7)] at this
-    rw [hem, f670928, div_pow, ← mul_div_assoc, div_mul_eq_mul_div, div_eq_mul_inv _ (maxCoordValuation w b ^ 2),
+    rw [hem, normalizedBracketSup, div_pow, ← mul_div_assoc, div_mul_eq_mul_div, div_eq_mul_inv _ (maxCoordValuation w b ^ 2),
       div_eq_mul_inv _ (maxCoordValuation w b ^ 2)]
     exact mul_le_mul' this le_rfl
   have hnn : ValuationComplexes.o153732 D w b = max (OcticBounds.normalizedFirstMinor D w b) (w (derivativeBracket D b 2 3) / maxCoordValuation w b ^ 2) := by
@@ -80,7 +80,7 @@ theorem ordered_valuation_comparison {K F : Type} [Field K] [Field F] [CharZero 
   rw [hResRight, ← le_div_iff₀ (pow_pos hMaxPos 4), ← div_pow, ← hem]
   refine ⟨hBOneLtMax, ?_⟩
   generalize OcticBounds.firstPairMaxRatio w b = M at *
-  generalize f670928 D w b = E at *
+  generalize normalizedBracketSup D w b = E at *
   have q0 : 0 < (M * E) ^ 2 := pow_pos (mul_pos M0 hHeightPos) 2
   rw [show E ^ 4 * (M ^ 8) ^ 2 / (M ^ 4 * M ^ 8) = ((M * E) ^ 2) ^ 2 by
     rw [div_eq_iff (mul_pos (pow_pos M0 4) (pow_pos M0 8)).ne']

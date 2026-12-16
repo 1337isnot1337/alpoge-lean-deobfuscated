@@ -14,7 +14,7 @@ namespace PureShimuraBounds2.LatticeExpressionJoinBound.PeriodDomainPowers
 open PureShimura2 PureShimura2.L PureShimura2.normProduct.RealRootApproximation Matrix Submodule Set PureShimuraBounds2.AlgebraicHeight
 open PureShimura2.LT.A (criterion_of_coordinate_denominators)
 open PureShimuraBounds2.K.everyAtom (algebraic_height_properties kerFixedField bounded_integral_kernel complex_equivalence_extension)
-open PureShimuraBounds2.K (hcLe3 levelPowerOperator smallCols predicate_bound_of_prod_unit o097893 aLeM)
+open PureShimuraBounds2.K (hcLe3 levelPowerOperator smallCols predicate_bound_of_prod_unit le_affineLineGrading_of_le aLeM)
 variable {F G : Sc} {R n m : ℕ} {U V : ShiftedBaseIndex n}
 
 theorem rat_cast_bounded {x : Vec2 n ℚ} (h : IsIrreducibleClosed R x) : IsIrreducibleClosed R (criterion_of_coordinate_denominators x) := fun i => height_bound_map (Rat.castHom ℂ) (h i)
@@ -26,9 +26,9 @@ theorem row_spans_of_bounded_span (h : hasBoundedSpanningSet R U) : LinearGroup.
 section
 variable (g : GroundRelation F) (b : ContainsSpecialLinear2 R)
 include g b
-theorem factorial_le2 : R.factorial ≤ F R := (o097893 (hcLe3 b) _ 9).trans (g.le R)
-theorem factorial_mul_le : R.factorial * R ≤ F R := (o097893 (hcLe3 b) _ 9).trans (g.le R)
-theorem hCombined3 : R * (R.factorial * R) ≤ F R := (o097893 (hcLe3 b) _ 9).trans (g.le R)
+theorem factorial_le2 : R.factorial ≤ F R := (le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R)
+theorem factorial_mul_le : R.factorial * R ≤ F R := (le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R)
+theorem hCombined3 : R * (R.factorial * R) ≤ F R := (le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R)
 variable (l : n ≤ R)
 include l
 theorem bounded_of_complex_forms {T : Set (Vec2 n ℂ)} (t : ∀ l ∈ T, IsIrreducibleClosed R l) (h : ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ criterion_of_coordinate_denominators x = 0) : hasBoundedSpanningSet (F R) U := by
@@ -60,7 +60,7 @@ theorem commutant_elt_bounded {a} (h : {a | a ^ 3 = -a ∧ ∀ x : Fin n → ℂ
   have : levelPowerOperator (hcLe3 b) n 0 := ⟨l⟩
   have : smallCols ℂ (hcLe3 b) C 0 := ⟨fun y => c y.1 y.2.1 y.2.2.1⟩
   have d : coeffBound2 (A 40 R) fun a : Matrix (Fin n) (Fin n) ℂ => a ^ 3 = -a ∧ ∀ x : Fin n → ℂ, a * ∑ i, x i • C i = (∑ i, x i • C i) * a := predicate_bound_of_prod_unit (hcLe3 b) 40
-  exact fun i j => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (o097893 (hcLe3 b) _ 40) d h p (i, j, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
+  exact fun i j => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, j, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
 theorem countable_fibre_point_bounded (l' : m ≤ R) {u : Fin m → Fin n → ℂ} (k : ∀ i, IsIrreducibleClosed R (u i)) {x}
@@ -72,7 +72,7 @@ theorem countable_fibre_point_bounded (l' : m ≤ R) {u : Fin m → Fin n → �
   have : smallCols ℂ (hcLe3 b) C 0 := ⟨fun y => c y.1 y.2.1 y.2.2.1⟩
   have : smallCols ℂ (hcLe3 b) u 0 := ⟨fun y => k y.1 y.2.1⟩
   have d : coeffBound2 (A 40 R) fun x : Fin n → ℂ => (∃ s : Fin m → ℂ, ∑ k, s k • u k = x) ∧ (∑ i, x i • C i) ^ 3 = -∑ i, x i • C i := predicate_bound_of_prod_unit (hcLe3 b) 40
-  exact fun i => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (o097893 (hcLe3 b) _ 40) d h p (i, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
+  exact fun i => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
 end
 section
 variable {D : Datum2} {U : ShiftedBaseIndex D.n} (g : GroundRelation F) (s : BoxRow R D.L)
@@ -129,7 +129,7 @@ theorem right_independent_of_basis_change : RepresentationIdentities G := fun R 
   obtain ⟨m, l, u, p, i, q⟩ := weightedColumnBlocks f s
   have : levelPowerOperator (hcLe3 b) {z : ℂ | flagWeightsSatisfy R z}.ncard 1 := ⟨k⟩
   have : levelPowerOperator (hcLe3 b) (Fintype.card σ) 0 := ⟨c⟩
-  replace l : m ≤ F R := l.trans ((o097893 (hcLe3 b) _ 9).trans (g.le R))
+  replace l : m ≤ F R := l.trans ((le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R))
   obtain ⟨t, a, j, e⟩ := exists_bounded_basis_of_denominators (S := S) i (fun k => subset_span (p k)) (F (F R)).factorial_pos fun x o => by
     obtain ⟨z, r⟩ := q x o
     obtain ⟨w, r', v⟩ := (ratio_scalar_descends g.le (F R) (Fin m) σ (of u)ᵀ x ⊤ (exists_model_with_given_periods g b) ((Fintype.card_fin m).trans_le l)

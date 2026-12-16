@@ -64,12 +64,12 @@ def BoundaryValuationNonneg : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a �
   0 ≤ secondaryOrder (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D (S.w d) (S.δ d) a ζ) ∧ ∀ g ∈ base_proof D a, secondaryOrder (S.w d g) = 0
 def BoxIntegrality : Prop := ForAllDyadicData fun {K _} _ _ _ {D} S a ζ _ => HasBalancedPairMaxima K a → ∀ d n, 0 ≤ n →
   S.hasCompatibleOrderValuation (pairing_radical_bound D (S.δ d) a ζ) n d → 0 ≤ secondaryOrder (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D (S.w d) (S.δ d) a ζ) ∧
-  0 ≤ secondaryOrder (f670928 D (S.w d) a) ∧ ∀ q, secondaryOrder (firstPairMaxRatio (S.w d) (selectedColumn a ζ q)) = 0 ∧ 0 ≤ secondaryOrder (o153732 D (S.w d) (selectedColumn a ζ q)) ∧
+  0 ≤ secondaryOrder (normalizedBracketSup D (S.w d) a) ∧ ∀ q, secondaryOrder (firstPairMaxRatio (S.w d) (selectedColumn a ζ q)) = 0 ∧ 0 ≤ secondaryOrder (o153732 D (S.w d) (selectedColumn a ζ q)) ∧
     0 ≤ secondaryOrder (normalizedOcticDifference (S.w d) (selectedColumn a ζ q))
 def EquivalentValuationsAgree : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w w' : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F), ζ ^ 8 = -1 → NondegenerateSolution D a →
   (∀ g ∈ pairing_radical_bound D δ a ζ, (w g ≤ 1 ↔ w' g ≤ 1)) →
-  (∀ f ∈ ({fun v => selectedPrimaryBoundSquared D v δ a ζ, fun v => selectedSecondaryBound D v δ a ζ, fun v => f670928 D v a} : Set (Valuation F Γ → Γ)),
+  (∀ f ∈ ({fun v => selectedPrimaryBoundSquared D v δ a ζ, fun v => selectedSecondaryBound D v δ a ζ, fun v => normalizedBracketSup D v a} : Set (Valuation F Γ → Γ)),
     ∃ g ∈ pairing_radical_bound D δ a ζ, f w = w g ∧ f w' = w' g) ∧
   ∀ q, (IsAdmissibleBlock D w δ (selectedColumn a ζ q) ↔ IsAdmissibleBlock D w' δ (selectedColumn a ζ q)) ∧ (LocalConfiguration w (selectedColumn a ζ q) ↔ LocalConfiguration w' (selectedColumn a ζ q)) ∧
     ∀ f ∈ ({fun v => firstPairMaxRatio v (selectedColumn a ζ q), fun v => pairMaxRatio v (selectedColumn a ζ q), fun v => o153732 D v (selectedColumn a ζ q),
@@ -81,8 +81,8 @@ def FullTransfersToFlat : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ X 
 def NonFullDichotomy : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ X => Top S a ζ X → ∀ i,
   AdmissiblePairBounds D S.projectedUnitValuation S.δ0 (reorderCoordinates ζ i a) X → ¬ ValuationAdmissibility D S.projectedUnitValuation S.δ0 (reorderCoordinates ζ i a) X → ¬ HasNonconstantReduction S a ∧
   (∀ d, ¬ ValuationAdmissibility D (S.w d) (S.δ d) (reorderCoordinates ζ i a) X) ∧
-  ((∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ = X ^ 2 → 0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates ζ i a) * f670928 D (S.w d) a)) →
-    ∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ = X ^ 2 ∧ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates ζ i a) * f670928 D (S.w d) a) = 0)
+  ((∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ = X ^ 2 → 0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates ζ i a) * normalizedBracketSup D (S.w d) a)) →
+    ∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ = X ^ 2 ∧ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates ζ i a) * normalizedBracketSup D (S.w d) a) = 0)
 def CrossPairApproximationBound : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => Flat S a X →
   (∀ d, pairNormalizedMinorBound D (S.w d) a ≤ pairNormalizedMinorBound D S.projectedUnitValuation a) → normalizedField S a (pairNormalizedMinorBound D S.projectedUnitValuation a)
 def FlatApproximationBounds : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L, Flat S a X → normalizedField S a L →

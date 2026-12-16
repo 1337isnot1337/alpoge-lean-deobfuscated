@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.WeightedTensor.ProjectiveImageBounds
 open PureShimura2 Matrix
 open PureShimura2.W (reindexRat AdmissibleExtension isIrreducibleDatum)
-open K (levelPowerOperator o097893)
+open K (levelPowerOperator le_affineLineGrading_of_le)
 open hBetaLe5.ProjectiveImageBounds (exists_iterate_scale rank_embedding_mono boundedCoords_mono)
 variable {D : Datum2} {R : ℕ}
 theorem self_embedding_of_det_bound (p : 0 < R) (k : |(killingMatrix2 D.L ℤ).det| ≤ R) : AdmissibleExtension D D 1 R R :=
@@ -66,9 +66,9 @@ theorem queryKey (c : LatticeExpressionJoinBound.hasBoundedRepresentationData R 
     have : levelPowerOperator s c₃ 1 := ⟨l₃.trans ((g.mono b).trans (e 1).ge)⟩
     have : levelPowerOperator s c₂ 2 := ⟨l₂.trans ((g.mono (g.mono b)).trans (e 2).ge)⟩
     rw [show hxPolar F B = s.affineLineGrading 99 from (e 99).symm]
-    refine ⟨o097893 s _ _, o097893 s _ _, fun w u => ?_⟩
-    have : levelPowerOperator s w 3 := ⟨u.trans (o097893 s _ _)⟩
-    exact ⟨o097893 s _ _, (ack_mono_right 6 (o097893 s _ 9)).trans ((hsSpec 1 9 1 (by omega)).trans s.up)⟩
+    refine ⟨le_affineLineGrading_of_le s _ _, le_affineLineGrading_of_le s _ _, fun w u => ?_⟩
+    have : levelPowerOperator s w 3 := ⟨u.trans (le_affineLineGrading_of_le s _ _)⟩
+    exact ⟨le_affineLineGrading_of_le s _ _, (ack_mono_right 6 (le_affineLineGrading_of_le s _ 9)).trans ((hsSpec 1 9 1 (by omega)).trans s.up)⟩
   refine ⟨t 0, fun B b => ⟨fun Γ j l f u v => h₁ Γ B j _ f u (N B b j l).1 v, fun M L => ?_⟩⟩
   obtain ⟨w, d, em⟩ := h₂ M L.1 L.2.1
   refine ⟨w, fun r z u v => rank_embedding_mono (em r z u v) (N B b M L.2.2).2.1, fun B' b' => ?_⟩

@@ -40,8 +40,8 @@ theorem coord_max_comp_perm2 (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (
   exact finset_sup_comp_equiv σ (fun i => w (u i))
 
 theorem pair_max_comp_perm2 (D : Derivation K F F) (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    f670928 D w (u ∘ σ) = f670928 D w u := by
-  unfold f670928
+    pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
+  unfold pairValuationSup
   have h : ∀ c : Fin 4 × Fin 4, pp D w (u ∘ σ) c.1 c.2 =
       ((fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) ∘ (σ.prodCongr σ)) c := by
     intro c
@@ -89,7 +89,7 @@ theorem sub_from_pairing_cases_holds : SubFromPairingCases := by
         intro τ E hE
         rw [killing_self_eq_zero σ]
         exact hControlledCase (σ * τ) E hE
-      have hnn : o153732 D S.projectedUnitValuation (u ∘ σ) < f670928 D S.projectedUnitValuation (u ∘ σ) := by
+      have hnn : o153732 D S.projectedUnitValuation (u ∘ σ) < pairValuationSup D S.projectedUnitValuation (u ∘ σ) := by
         rw [sub_from_pairing_cases_holds.pair_max_comp_perm2]
         exact hi
       obtain ⟨f, hf1, hf2, hfBound⟩ := (hReduction K F D (u ∘ σ) hSolPerm S q0 q hb hZmultiples hf hLow hnn).1

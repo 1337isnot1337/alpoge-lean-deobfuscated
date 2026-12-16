@@ -13,10 +13,10 @@ open ArithmeticCore.ValuationComplexes Classical
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} {w : Valuation F Γ} {δ q : F → F}
   {u : Fin 4 → F}
 
-theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm (Fin 4)) (h : o153732 D w (u ∘ σ) < f670928 D w u) : HasSubmaximalPairing D w u := by
+theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm (Fin 4)) (h : o153732 D w (u ∘ σ) < pairValuationSup D w u) : HasSubmaximalPairing D w u := by
   rw [o153732, pp_perm, pp_perm, max_lt_iff] at h
   have p : ∀ a b, (a = σ 0 ∧ b = σ 1 ∨ a = σ 1 ∧ b = σ 0) ∨ a = σ 2 ∧ b = σ 3 ∨ a = σ 3 ∧ b = σ 2 →
-      pp D w u a b < f670928 D w u := by
+      pp D w u a b < pairValuationSup D w u := by
     rintro a b ((⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     exacts [h.1, (pp_comm w hu _ _).trans_lt h.1, h.2, (pp_comm w hu _ _).trans_lt h.2]
   obtain ⟨i, c⟩ := (by decide : ∀ σ : Equiv.Perm (Fin 4), ∃ i : Fin 3, ∀ a b,
@@ -25,15 +25,15 @@ theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm 
   exact ⟨i, by
     rw [permutePairing, o153732, pp_perm, pp_perm]; exact max_lt (p _ _ (c _ _ (.inl ⟨rfl, rfl⟩))) (p _ _ (c _ _ (.inr ⟨rfl, rfl⟩)))⟩
 
-theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : w (u 0) < maxCoordValuation w u) (l1 : w (u 1) < maxCoordValuation w u) : o153732 D w u < f670928 D w u := by
+theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : w (u 0) < maxCoordValuation w u) (l1 : w (u 1) < maxCoordValuation w u) : o153732 D w u < pairValuationSup D w u := by
   obtain ⟨-, -, hMemBase, hMonodromyZero⟩ := (maximal_pairs_of_pair_sum_lt_sup s (w.map_add_lt hZeroLt3 l1)).resolve_left fun c => hZeroLt3.ne c.1
   have v2 := s.ne 2; have v3 := s.ne 3
   obtain ⟨hOneLeI, hThreeLePow⟩ := s.log_deriv_ratio_sub_and_weighted_sum
   obtain ⟨i, j, n, -, e, n0⟩ := exists_nonzero_pair_max_witness s w
-  have key : ∀ (c x y f : F) k, w x ≤ w y → c * y ^ 7 = f * weightedLogDerivSeventhPower D u k 3 3 → w f < 1 → w (c * x ^ 7) < f670928 D w u :=
+  have key : ∀ (c x y f : F) k, w x ≤ w y → c * y ^ 7 = f * weightedLogDerivSeventhPower D u k 3 3 → w f < 1 → w (c * x ^ 7) < pairValuationSup D w u :=
     fun c x y f k h1 h2 h3 => calc
       _ ≤ w (c * y ^ 7) := by simp only [map_mul, map_pow]; gcongr
-      _ ≤ w f * f670928 D w u := by rw [h2, map_mul, ← pp_eq_valuation_of_maximal_coord hMonodromyZero]; exact mul_le_mul_right (pp_le_pair_max _ _ _ _) _
+      _ ≤ w f * pairValuationSup D w u := by rw [h2, map_mul, ← pp_eq_valuation_of_maximal_coord hMonodromyZero]; exact mul_le_mul_right (pp_le_pair_max _ _ _ _) _
       _ < _ := mul_lt_of_lt_one_left (zero_lt_iff.2 (by rw [e]; simpa using n0)) h3
   have hDivLtOne : ∀ {a b : F}, w a < maxCoordValuation w u → w b = maxCoordValuation w u → w (a / b) < 1 := fun h c => by
     rwa [map_div₀, c, div_lt_one₀ (zero_le'.trans_lt h)]

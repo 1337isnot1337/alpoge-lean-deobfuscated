@@ -65,7 +65,7 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} {ζ : F} {X : Γ}
     (h2 : w 2 < 1) (hz : ζ ^ 8 = -1) (s : OcticBounds.NondegenerateSolution D a) (hO : OcticBounds.IsSelectionBound D w δ a ζ X)
     (hu' : ∀ i, w (a i) = maxCoordValuation w a) :
-    OcticBounds.normalizedCubicMinorSup D w δ a ≤ f670928 D w a ∧ f670928 D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X := by
+    OcticBounds.normalizedCubicMinorSup D w δ a ≤ normalizedBracketSup D w a ∧ normalizedBracketSup D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X := by
   obtain ⟨hc, -⟩ := exponential_decay_bound w δ h2 hz s hO
   obtain ⟨hnR, hxi, hNotSmall⟩ := hO
   have hnc : ¬ ∃ q, OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1 := fun ⟨q, h⟩ => hc q h
@@ -73,7 +73,7 @@ theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
   rw [dif_neg hnR, dif_neg hnc] at hxi
   unfold OcticBounds.selectedSecondaryBound at hNotSmall
   rw [dif_neg hnR, dif_neg hnc] at hNotSmall
-  have hX2 : max (f670928 D w a) (OcticBounds.normalizedCubicMinorSup D w δ a) ^ 2 = X :=
+  have hX2 : max (normalizedBracketSup D w a) (OcticBounds.normalizedCubicMinorSup D w δ a) ^ 2 = X :=
     eq_of_pow_eq_pow two_ne_zero (by rw [← pow_mul]; exact hxi)
   obtain ⟨N, hNe⟩ : ∃ N, maxCoordValuation w a = N := ⟨_, rfl⟩
   have hu : ∀ i, w (a i) = N := fun i => (hu' i).trans hNe
@@ -94,8 +94,8 @@ theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     rw [if_pos (by rw [hA]; exact hNormEq 0), hA] at h
     exact h
   obtain ⟨E, hSupEq⟩ : ∃ E, (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) = E := ⟨_, rfl⟩
-  have hep : f670928 D w a = E / N ^ 2 := by unfold f670928; rw [hSupEq, hNe]
-  have hla : ∀ i j, w (la D a i j) ≤ f670928 D w a := by
+  have hep : normalizedBracketSup D w a = E / N ^ 2 := by unfold normalizedBracketSup; rw [hSupEq, hNe]
+  have hla : ∀ i j, w (la D a i j) ≤ normalizedBracketSup D w a := by
     intro i j
     have hMinorLe : w (derivativeBracket D a i j) ≤ E := by
       rw [← hSupEq]; exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (i, j))
@@ -144,10 +144,10 @@ theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
   have s1 := hS 1 _ e1
   have s2 := hS 2 _ e2
   have hS3 := hS 3 _ hIdentity
-  have hjs : ∀ k, w (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ^ 2 ≤ max (w 2 * X) (f670928 D w a ^ 2) := by
+  have hjs : ∀ k, w (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ^ 2 ≤ max (w 2 * X) (normalizedBracketSup D w a ^ 2) := by
     have g : ∀ (k : Fin 4) (T : F) (i j i' j' : Fin 4), T = la D a i j * la D a i' j' →
         w ((a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ^ 2 + T) ≤ w 2 * X →
-        w (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ^ 2 ≤ max (w 2 * X) (f670928 D w a ^ 2) := by
+        w (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ^ 2 ≤ max (w 2 * X) (normalizedBracketSup D w a ^ 2) := by
       intro k T i j i' j' hT hs
       rw [← map_pow]
       have e : (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ^ 2 =
@@ -162,7 +162,7 @@ theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     · exact g 1 _ 0 2 3 2 rfl s1
     · exact g 2 _ 3 1 0 1 rfl s2
     · exact g 3 _ 2 0 1 0 rfl hS3
-  have hjm : OcticBounds.normalizedCubicMinorSup D w δ a ≤ f670928 D w a := by
+  have hjm : OcticBounds.normalizedCubicMinorSup D w δ a ≤ normalizedBracketSup D w a := by
     by_contra hlt
     push_neg at hlt
     have hXEq : X = OcticBounds.normalizedCubicMinorSup D w δ a ^ 2 := by rw [← hX2, max_eq_right hlt.le]
@@ -174,13 +174,13 @@ theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     have hXNe : X ≠ 0 := by
       rw [hXEq]; exact pow_ne_zero 2 (ne_of_gt (lt_of_le_of_lt zero_le' hlt))
     have hTwoXLt : w 2 * X < X := by simpa using mul_lt_mul_right_of_ne_zero2 h2 hXNe
-    have hSqLt : f670928 D w a ^ 2 < X := by rw [hXEq]; exact pow_lt_pow_left₀ hlt zero_le' two_ne_zero
+    have hSqLt : normalizedBracketSup D w a ^ 2 < X := by rw [hXEq]; exact pow_lt_pow_left₀ hlt zero_le' two_ne_zero
     exact absurd hJk (not_le.2 (max_lt hTwoXLt hSqLt))
-  have hSqEq : f670928 D w a ^ 2 = X := by rw [← hX2, max_eq_left hjm]
+  have hSqEq : normalizedBracketSup D w a ^ 2 = X := by rw [← hX2, max_eq_left hjm]
   refine ⟨hjm, hSqEq, ?_⟩
   have hx : ∀ i j, la D a i j = D (a j) / a j - D (a i) / a i := fun i j => logDiff_eq D a (s.ne i) (s.ne j)
-  have hTermLe5 : ∀ k, w (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ≤ f670928 D w a := fun k => (hTermLe k).trans hjm
-  have hee : f670928 D w a * f670928 D w a = X := by rw [← pow_two]; exact hSqEq
+  have hTermLe5 : ∀ k, w (a k * OcticBounds.m768693 D δ a k / (a 0 * a 1 * a 2 * a 3)) ≤ normalizedBracketSup D w a := fun k => (hTermLe k).trans hjm
+  have hee : normalizedBracketSup D w a * normalizedBracketSup D w a = X := by rw [← pow_two]; exact hSqEq
   set P := a 0 * a 1 * a 2 * a 3 with hP
   set term0 := a 0 * OcticBounds.m768693 D δ a 0 / P with hj0
   set term1 := a 1 * OcticBounds.m768693 D δ a 1 / P with hj1

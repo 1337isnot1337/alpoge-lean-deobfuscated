@@ -123,7 +123,7 @@ variable (N q d t : ℕ) {R : Type} [CommRing R]
 theorem linear_family_coeff_weight_bound (hL : LinearCombinationWeightSpec) (i ρ : Fin d) (a : Fin (N - 1) → WittVector p
     (PrimeCoordinates.PrimeFieldClosure p))
     (ω : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d → ℝ) (w0 : ℝ) (wn : Fin N →
-        ℝ) (h0 : ω (MultiIndexPresentationVariable.f670928 ρ, i) = w0)
+        ℝ) (h0 : ω (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) = w0)
     (hn : ∀ k b, ω (MultiIndexPresentationVariable.n ρ k b, i) = wn k) :
     ∀ l : Fin (N + 1), ∀ j < importedKappa10 N q t + 1, (wittCombination p N q d t i ρ a l).coeff j ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) ω ((Fin.cases w0 wn : Fin (N + 1) → ℝ) l *
@@ -132,8 +132,8 @@ theorem linear_family_coeff_weight_bound (hL : LinearCombinationWeightSpec) (i �
   rcases Fin.eq_zero_or_eq_succ l with rfl | ⟨k, rfl⟩
   · have hc : (wittVariables p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
       importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (MultiIndexPresentationVariable.f670928 ρ, i)).coeff j =
-        X ⟨((MultiIndexPresentationVariable.f670928 ρ, i), j), hj⟩ := by
+      (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i)).coeff j =
+        X ⟨((MultiIndexPresentationVariable.multiIndexScaleVar ρ, i), j), hj⟩ := by
       simp only [wittVariables, WittVector.coeff_mk, dif_pos hj]
       try rfl
     simp only [wittCombination, Fin.cases_zero]
@@ -156,7 +156,7 @@ theorem residual_family_coeff_weight_bound (hL : LinearCombinationWeightSpec) (h
     (ω : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d → ℝ) (highWeight yWeight2 : ℝ) (hy : ∀ b j,
         ω (MultiIndexPresentationVariable.y b j, i) = yWeight2)
     (hu : ∀ k b, ω (MultiIndexPresentationVariable.n ρ k b, i) ≤ highWeight) (he :
-        ω (MultiIndexPresentationVariable.f670928 ρ, i) + yWeight2 ≤ highWeight) :
+        ω (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) + yWeight2 ≤ highWeight) :
     ∀ l : Fin (N + 1), ∀ j < importedKappa10 N q t + 1, (compositeCombination p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a
         l).coeff j ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) ω ((Fin.cases 0 (fun _ => highWeight) : Fin (N + 1) → ℝ) l *
@@ -172,17 +172,17 @@ theorem residual_family_coeff_weight_bound (hL : LinearCombinationWeightSpec) (h
     rw [wittRelationFamily_inl]
     refine mem_weightAtMost_iff.2 fun a' ha' => ?_
     have hNeIndex : ((MultiIndexPresentationVariable.n ρ k b : MultiIndexPresentationVariable N q d (importedKappa5 N t)),
-        i) ≠ (MultiIndexPresentationVariable.f670928 ρ, i) := by simp
+        i) ≠ (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) := by simp
     have hy' : ∀ j : Fin N, ((MultiIndexPresentationVariable.y b j : MultiIndexPresentationVariable N q d
         (importedKappa5 N t)), i) ≠ (MultiIndexPresentationVariable.n ρ k b, i) ∧
         ((MultiIndexPresentationVariable.y b j : MultiIndexPresentationVariable N q d (importedKappa5 N t)),
-            i) ≠ (MultiIndexPresentationVariable.f670928 ρ, i) := fun j => by simp
+            i) ≠ (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) := fun j => by simp
     have hinj : Function.Injective fun j : Fin N => ((MultiIndexPresentationVariable.y b j :
         MultiIndexPresentationVariable N q d (importedKappa5 N t)), i) :=
       fun j j' h => by simpa using h
     obtain ⟨hs, h1, h2⟩ := hR p (PrimeCoordinates.PrimeFieldClosure p) _ (importedKappa10 N q t + 1) N (fun j =>
         σ i (B (matrixIndex ρ) k j))
-      (MultiIndexPresentationVariable.n ρ k b, i) (MultiIndexPresentationVariable.f670928 ρ, i) (fun j =>
+      (MultiIndexPresentationVariable.n ρ k b, i) (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) (fun j =>
           (MultiIndexPresentationVariable.y b j, i)) hNeIndex hy' hinj j' hj' a' ha'
     exact indexWeight_le_of_two_degree_sums _ _ _ hNeIndex hy' hinj hs h1 h2 ω highWeight yWeight2 (fun j => hy b j) (hu k b) he
   · refine mem_weightAtMost_iff.2 fun a' ha' => ?_
@@ -246,7 +246,7 @@ theorem derivative_sum_weight_bound (hL : LinearCombinationWeightSpec) (hR : Rel
     (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10 N q t + 1)
     (ω : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d → ℝ) (w0 : ℝ) (wn : Fin N →
         ℝ) (highWeight yWeight2 lowWeight weightBound4 : ℝ)
-    (h0 : ω (MultiIndexPresentationVariable.f670928 ρ, i) = w0) (hn : ∀ k b, ω (MultiIndexPresentationVariable.n ρ k b,
+    (h0 : ω (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) = w0) (hn : ∀ k b, ω (MultiIndexPresentationVariable.n ρ k b,
         i) = wn k) (hy : ∀ b j, ω (MultiIndexPresentationVariable.y b
         j, i) = yWeight2)
     (hu : ∀ k, wn k ≤ highWeight) (he : w0 + yWeight2 ≤ highWeight) (hWr : 0 ≤ highWeight)
@@ -297,8 +297,8 @@ def scaledDerivativeSum (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.
   (∏ ρ ∈ Finset.univ.erase ρ₀, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d
       (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
       (PrimeCoordinates.PrimeFieldClosure p)
-      (X (MultiIndexPresentationVariable.f670928 ρ, i)) ^ cn ρ) *
-    X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928 ρ₀, i)) ^ (p ^ importedKappa10 N q t *
+      (X (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i)) ^ cn ρ) *
+    X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.multiIndexScaleVar ρ₀, i)) ^ (p ^ importedKappa10 N q t *
         (cn ρ₀ - importedKappa12 N q d t) - (importedKappa10 N q t + 1) *
         W) *
     wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
@@ -320,7 +320,7 @@ theorem scaledDerivativeSum_weight_bound (σ : Fin d → (R →+* WittVector p (
     (cn : Fin d → ℕ) (W : ℕ) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10 N q t + 1) (ω :
         MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d → ℝ)
-    (w0 wn offset8 : ℝ) (h0 : ∀ ρ, ω (MultiIndexPresentationVariable.f670928 ρ, i) = w0) (hn :
+    (w0 wn offset8 : ℝ) (h0 : ∀ ρ, ω (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i) = w0) (hn :
         ω (MultiIndexPresentationVariable.n' ρ₀, i) = wn)
     (affine_height_le_projection_add_const : monomialCorrection p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁
         j₂ i ρ₀ a P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) ω offset8)
@@ -334,12 +334,12 @@ theorem scaledDerivativeSum_weight_bound (σ : Fin d → (R →+* WittVector p (
   have h1 := prod_pow_mem_weightAtMost2 ω (Finset.univ.erase ρ₀)
     (fun ρ => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
         importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-        (MultiIndexPresentationVariable.f670928 ρ, i)))
-    cn (fun ρ => ω (MultiIndexPresentationVariable.f670928 ρ, i)) (fun ρ _ => frobeniusLift_X_mem_weightAtMost
+        (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i)))
+    cn (fun ρ => ω (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i)) (fun ρ _ => frobeniusLift_X_mem_weightAtMost
         (importedKappa10 N q t) ω _)
   have h2 := zero_coord_pow_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι :=
       MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin
-      d) (importedKappa10 N q t) ω (MultiIndexPresentationVariable.f670928 ρ₀, i)
+      d) (importedKappa10 N q t) ω (MultiIndexPresentationVariable.multiIndexScaleVar ρ₀, i)
     (p ^ importedKappa10 N q t * (cn ρ₀ - importedKappa12 N q d t) - (importedKappa10 N q t + 1) * W)
   have h3 := pow_mem_weight_le (frobeniusLift_X_mem_weightAtMost (p := p) (K := PrimeCoordinates.PrimeFieldClosure p)
       (ι := MultiIndexPresentationVariable N q d (importedKappa5 N
@@ -378,7 +378,7 @@ theorem lifted_energy_relation_mem (σ : Fin d → (R →+* WittVector p (PrimeC
             i)) -
             (∑ ρ, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
                 importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-                (MultiIndexPresentationVariable.f670928 ρ, i))) ^
+                (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i))) ^
               importedKappa13 N q d t * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d
                   (importedKappa5 N t) × Fin d => importedKappa10 N q t +
                       1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.firstSingleton, i)) ∈
@@ -396,7 +396,7 @@ theorem lifted_epsilon_theta_relation_mem (σ : Fin d → (R →+* WittVector p 
             i)) -
             wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
                 importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-                    (MultiIndexPresentationVariable.f670928 ρ, i)) *
+                    (MultiIndexPresentationVariable.multiIndexScaleVar ρ, i)) *
               wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
                   importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
                       (MultiIndexPresentationVariable.firstSingleton, i)) ∈

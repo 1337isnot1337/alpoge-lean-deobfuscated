@@ -1581,7 +1581,7 @@ theorem bridge_fiber_consequence (_o : Hypotheses) : PureShimura2.LinearGroup.Le
 theorem bridge_level_premise (_o : Hypotheses) : PureShimura2.scaleFactor5.ApproximatingTranslateExists :=
   PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point
 theorem bridge_level_input (o : Hypotheses) : PureShimura2.scaleFactor5.AlgebraicIdempotentExists :=
-  PureShimura2.scaleFactor5.SpanProjection.f670928 (bridge_level_premise o)
+  PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate (bridge_level_premise o)
 theorem bridge_level_aux_input (_o : Hypotheses) : PureShimura2.scaleFactor5.CompactProjectionLaws :=
   PureShimura2.scaleFactor5.SpanProjection.flip_conjugate_holds
 theorem bridge_level_step_input (o : Hypotheses) : PureShimura2.LinearGroup.CorrespondenceCommutesWithCentralizer :=

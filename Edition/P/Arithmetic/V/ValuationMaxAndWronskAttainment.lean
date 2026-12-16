@@ -76,7 +76,7 @@ theorem wronsk_val_eq_max_of_maximal [CharZero F] {c : Fin 4 → F} (hNonzero : 
           exact pow_lt_pow_left₀ (lt_of_le_of_lt (by simp) hMaxLt) zero_le (by norm_num)
       obtain ⟨p2, hMaxEq9⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq3 hbe
       have hp := hR.1
-      simp only [OcticBounds.normalizedFirstMinor, OcticBounds.firstPairMaxRatio, f670928, ← hEEq, ← hNSpec] at hp
+      simp only [OcticBounds.normalizedFirstMinor, OcticBounds.firstPairMaxRatio, normalizedBracketSup, ← hEEq, ← hNSpec] at hp
       have hp' : v (derivativeBracket D c 0 1) < max (v (c 0)) (v (c 1)) / N * E := by
         have := (div_lt_iff₀ (pow_pos hNPos 2)).1 hp
         rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 2 hN)] at this
@@ -126,7 +126,7 @@ theorem wronsk_val_eq_max_of_maximal [CharZero F] {c : Fin 4 → F} (hNonzero : 
         exact (div_lt_one₀ (pow_pos hNPos 8)).1 hnb
       obtain ⟨p0, p1⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq2 hbe
       obtain ⟨p2, hMaxEq9⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq (by rw [e2]; exact hbe)
-      simp only [o153732, f670928, ← hEEq, ← hNSpec] at hnn
+      simp only [o153732, normalizedBracketSup, ← hEEq, ← hNSpec] at hnn
       have hlt := (div_lt_div_iff_of_pos_right (pow_pos hNPos 2)).1 hnn
       have hComboLt : v (derivativeBracket D c 0 1) < E := lt_of_le_of_lt (le_max_left _ _) hlt
       have hComboLt4 : v (derivativeBracket D c 2 3) < E := lt_of_le_of_lt (le_max_right _ _) hlt

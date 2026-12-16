@@ -163,9 +163,9 @@ section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
 theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b)
-    {X : Γ} (hem : OcticBounds.firstPairMaxRatio w b < 1) (h1 : (OcticBounds.firstPairMaxRatio w b * f670928 D w b) ^ 2 ≤ X)
-    (h2 : OcticBounds.normalizedFirstMinor D w b * f670928 D w b ≤ X) (h3 : OcticBounds.chartBoundSup D w δ b < X) :
-    OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * f670928 D w b < X := by
+    {X : Γ} (hem : OcticBounds.firstPairMaxRatio w b < 1) (h1 : (OcticBounds.firstPairMaxRatio w b * normalizedBracketSup D w b) ^ 2 ≤ X)
+    (h2 : OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b ≤ X) (h3 : OcticBounds.chartBoundSup D w δ b < X) :
+    OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b < X := by
   have hb : ∀ i, w (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (s.ne i)
   obtain ⟨N, hNe⟩ : ∃ N, maxCoordValuation w b = N := ⟨_, rfl⟩
   obtain ⟨E, hEDef⟩ : ∃ E, (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) = E := ⟨_, rfl⟩
@@ -189,12 +189,12 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
   have hXN6NeZero : X * N ^ 6 ≠ 0 := mul_ne_zero hX (pow_ne_zero 6 hN)
   have hMESqLe : (M * E) ^ 2 ≤ X * N ^ 6 := by
     have h := h1
-    unfold OcticBounds.firstPairMaxRatio f670928 at h
+    unfold OcticBounds.firstPairMaxRatio normalizedBracketSup at h
     rw [hNe, hMDef, hEDef, div_mul_div_sq_eq] at h
     exact (div_le_iff₀ (hNPowPos 6)).1 h
   have h2' : w (derivativeBracket D b 0 1) * E ≤ X * N ^ 4 := by
     have h := h2
-    unfold OcticBounds.normalizedFirstMinor f670928 at h
+    unfold OcticBounds.normalizedFirstMinor normalizedBracketSup at h
     rw [hNe, hEDef, div_sq_mul_div_sq_eq] at h
     exact (div_le_iff₀ (hNPowPos 4)).1 h
   have hbe : w (b 0 ^ 8 - b 1 ^ 8) ≤ M ^ 8 := by
@@ -428,7 +428,7 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
     (fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2))
   rw [hEDef] at hq
   have hCombo01MulELt : w (derivativeBracket D b 0 1) * E < X * N ^ 4 := by rw [hq]; exact base q.1 q.2
-  unfold OcticBounds.normalizedCubicMinor OcticBounds.normalizedFirstMinor f670928
+  unfold OcticBounds.normalizedCubicMinor OcticBounds.normalizedFirstMinor normalizedBracketSup
   rw [hNe, hEDef, div_sq_mul_div_sq_eq, div_cube_sq_eq]
   exact ⟨(div_lt_iff₀ (hNPowPos 6)).2 hTwist2Lt, (div_lt_iff₀ (hNPowPos 4)).2 hCombo01MulELt⟩
 

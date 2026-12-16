@@ -67,7 +67,7 @@ theorem gammaLower.output {p} (s : gammaLower δ h l x p) (b : ContainsSpecialLi
   have : levelPowerOperator (hcLe3 b) r 0 := ⟨exists_singleton_norm_lower_bound⟩
   have : ∀ t, levelPowerOperator (hcLe3 b) (n t) 0 := fun t => ⟨(l t).trans routing_lower_bound⟩
   have : ∀ y, smallCols ℂ (hcLe3 b) (x y) 0 := fun y => ⟨a y⟩
-  exact ack_iterate_comp 3 60 R ▸ (exists_bounded_and_bounded_of_countable ((hcLe3 b).exists_model_with_given_periods 60) (o097893 (hcLe3 b) _ 60) (by unfold gammaLower; exact predicate_bound_at_level (hcLe3 b) 60) s).1
+  exact ack_iterate_comp 3 60 R ▸ (exists_bounded_and_bounded_of_countable ((hcLe3 b).exists_model_with_given_periods 60) (le_affineLineGrading_of_le (hcLe3 b) _ 60) (by unfold gammaLower; exact predicate_bound_at_level (hcLe3 b) 60) s).1
 theorem exists_root_of_pow_eq {n : ℕ} {c : Fin n → (κ → Fin N) → ℂ} {x : κ → ℂ} {e : Fin n → ℕ} {τ : ℂ} (b : ContainsSpecialLinear2 R) (l1 : Fintype.card κ ≤ R) (routing_lower_bound : N ≤ R)
     (exists_singleton_norm_lower_bound : n ≤ R) (a : hasBoundedCoords ℂ R c) (a' : hasBoundedCoords ℂ R x) (z : τ ^ n + ∑ i, eval x (smooth_hypersurfaces_result (e i) (c i)) * τ ^ (i : ℕ) = 0) : flagWeightsSatisfy (A 27 R) τ := by
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨l1⟩
@@ -75,7 +75,7 @@ theorem exists_root_of_pow_eq {n : ℕ} {c : Fin n → (κ → Fin N) → ℂ} {
   have : levelPowerOperator (hcLe3 b) n 0 := ⟨exists_singleton_norm_lower_bound⟩
   have : smallCols ℂ (hcLe3 b) c 0 := ⟨a⟩
   have : smallCols ℂ (hcLe3 b) x 0 := ⟨a'⟩
-  refine ack_iterate_comp 3 24 R ▸ (exists_bounded_and_bounded_of_countable (S := fun τ : ℂ => τ ^ n + ∑ i, eval x (smooth_hypersurfaces_result (e i) (c i)) * τ ^ (i : ℕ) = 0) ((hcLe3 b).exists_model_with_given_periods 24) (o097893 (hcLe3 b) _ 24)
+  refine ack_iterate_comp 3 24 R ▸ (exists_bounded_and_bounded_of_countable (S := fun τ : ℂ => τ ^ n + ∑ i, eval x (smooth_hypersurfaces_result (e i) (c i)) * τ ^ (i : ℕ) = 0) ((hcLe3 b).exists_model_with_given_periods 24) (le_affineLineGrading_of_le (hcLe3 b) _ 24)
     (predicate_bound_at_level (hcLe3 b) 24) z).2 (((Polynomial.finite_setOfPred_isRoot (Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt
       fun i => eval x (smooth_hypersurfaces_result (e i) (c i)))).ne_zero).subset fun τ m => ?_).countable) ()
   simpa [Polynomial.eval_finset_sum] using m

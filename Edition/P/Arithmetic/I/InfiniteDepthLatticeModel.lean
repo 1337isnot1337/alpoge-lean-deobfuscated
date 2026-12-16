@@ -30,7 +30,7 @@ def wt {n : ℕ} (s t : SignedDigitExpansion dep → ℝ≥0) : IsPlaneNorm dep 
   if (q.2 : ℕ) = SignedDigitExpansion.depth3 q.1.1 then (if q.1.2 then t q.1.1 else s q.1.1) else 0
 
 open Classical in
-def o097893 [Fintype ι] (T : Finset ι) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion dep =>
+def coordinateCountOverSlots [Fintype ι] (T : Finset ι) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion dep =>
     SignedDigitExpansion.slot β ∈ T).card
 
 structure StageDatum (V : Type) where
@@ -58,7 +58,7 @@ variable (dep) (s : InfiniteDepthScaling) [Fintype ι] [DecidableEq ι] {V : Typ
 def volume3 (β : SignedDigitExpansion dep) (α : ℝ) : StageDatum dep V := ⟨0, Pi.single β 1, Pi.single β 1, α⟩
 def cut2 (ω : ι → ℝ≥0) (γ : ℝ) : StageDatum dep V := ⟨0, 0, fun β => ω (SignedDigitExpansion.slot β), γ * s.N⟩
 def controlled_approx_of_same_point (z : V) (T : Finset ι) (θ : ℝ) : StageDatum dep V :=
-  ⟨z, fun β => if SignedDigitExpansion.slot β ∈ T then 1 else 0, 0, o097893 dep T * s.A - θ * s.N⟩
+  ⟨z, fun β => if SignedDigitExpansion.slot β ∈ T then 1 else 0, 0, coordinateCountOverSlots dep T * s.A - θ * s.N⟩
 def slotCell (β : SignedDigitExpansion dep) : LatticeExpression (StageDatum dep V) :=
     .atom (volume3 dep β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩
 def M : LatticeExpression (StageDatum dep V) :=

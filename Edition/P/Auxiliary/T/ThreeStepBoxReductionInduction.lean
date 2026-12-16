@@ -67,7 +67,7 @@ variable {x c c₂ C : ℕ} {V : Val} {Frame2 : Frame} {T h i₀ i₁ v₀ K n v
 
 lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (hx : 64 * c ≤ x) (hc : 0 < c) (h0 : 0 < c₂)
     (hC : c₂ ≤ 2 ^ C) (hv₀ : x * v₀ ≤ v) (hT : C * v ≤ 2 ^ T) {i W N k η τ w : ℕ} {p : BoxBudget} (hi : i₀ ≤ i)
-    (hi' : i + (3 + p.f670928) ≤ i₁) (hN : N ≤ 2 ^ k) (hk : k ≤ 2 * η) (hη : 2 * η ≤ k + 1) (hτ : (τ + η + 1) ^ 5 ≤ w)
+    (hi' : i + (3 + p.span) ≤ i₁) (hN : N ≤ 2 ^ k) (hk : k ≤ 2 * η) (hη : 2 * η ≤ k + 1) (hτ : (τ + η + 1) ^ 5 ≤ w)
     (hτ' : C * (2 * (η + 2) + 1) ≤ w) (hn : n ∣ w) (hw : 48 * T ≤ w) (hW : W * 2 ^ k * (x * w) ≤ v)
     (hWitness : 2 ^ (T / 2 + C) * 2 ^ η * (x * w) ≤ v) (hM : (C + 5 * 10 ^ 15) * (K * v * size2 w) ≤ M)
     (next : ∀ W' k', k' ≤ η + 2 + C → W' * 2 ^ k' * w ≤ v → FlaggedBoxBound Frame2 T h (i + 3) p W' (2 ^ k') (2 * (η + 2) + C) w) :
@@ -106,7 +106,7 @@ lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (E 
     calc v = 1 * v * 1 := by ring
       _ ≤ K * v * size2 w := by gcongr <;> omega
   rw [add_mul] at hM
-  refine ⟨by show 3 + p.f670928 + 0 ≤ 3 + p.f670928; omega, ?_, ?_, by show 0 + p.α + 0 ≤ 0 + p.α; omega, ?_⟩
+  refine ⟨by show 3 + p.span + 0 ≤ 3 + p.span; omega, ?_, ?_, by show 0 + p.α + 0 ≤ 0 + p.α; omega, ?_⟩
   · show C * K * (W₁ * (3 * 2 ^ η) * w) * size2 w + p.cm + 40 * (2 * v) ≤ M + p.cm
     linarith
   · show C * K * (W₁ * (3 * 2 ^ η) * w) * size2 w + p.s + (2 * 10 ^ 15 * (2 * v) + 40 * (2 * v)) ≤ M + p.s

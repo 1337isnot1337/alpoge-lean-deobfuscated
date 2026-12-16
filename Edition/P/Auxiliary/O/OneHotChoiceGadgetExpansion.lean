@@ -96,7 +96,7 @@ variable {H G Λ : Type} [Fintype H] [Fintype G] {z β ld r : ℕ} {𝓦 : Local
 abbrev UniformBounds2 (z : ℕ) (H : Type) := (Fin z × H) × (Bool ⊕ Unit)
 def activeChoiceLoad (β ld r : ℕ) (b : UniformBounds2 z H → F) (i : UniformBounds2 z H) : ℕ :=
   if i.1.1 < r ∧ b i = 1 then translationEdgeArity (card H) β ld (decodeChoice i.2) else 0
-def activeBoolBitCount (r : ℕ) (b : UniformBounds2 z H → F) : ℕ := o097893 fun p : (Fin z × H) × Bool => p.1.1 < r ∧ b (p.1, .inl p.2) = 1
+def activeBoolBitCount (r : ℕ) (b : UniformBounds2 z H → F) : ℕ := countSatisfying fun p : (Fin z × H) × Bool => p.1.1 < r ∧ b (p.1, .inl p.2) = 1
 
 private lemma card_fin_lt_le : #{i : Fin z | (i : ℕ) < r} ≤ r := by
   calc #{i : Fin z | (i : ℕ) < r} ≤ #(range r) :=
@@ -104,8 +104,8 @@ private lemma card_fin_lt_le : #{i : Fin z | (i : ℕ) < r} ≤ r := by
           fun a _ b _ h => Fin.ext h
     _ = r := card_range r
 
-lemma count_prefix_triples_le (T : Type) [Fintype T] : o097893 (fun p : (Fin z × H) × T => p.1.1 < r) ≤ r * card H * card T := by
-  unfold o097893
+lemma count_prefix_triples_le (T : Type) [Fintype T] : countSatisfying (fun p : (Fin z × H) × T => p.1.1 < r) ≤ r * card H * card T := by
+  unfold countSatisfying
   refine (congrArg card (?_ : _ = ((univ.filter fun i : Fin z => (i : ℕ) < r) ×ˢ (univ : Finset H)) ×ˢ
     (univ : Finset T))).le.trans ?_
   · ext p; simp
@@ -120,7 +120,7 @@ lemma active_bool_bit_count_le (b : UniformBounds2 z H → F) : activeBoolBitCou
 lemma sum_load_le_of_active_bit_count (b : UniformBounds2 z H → F) :
     ∑ i, activeChoiceLoad β ld r b i ≤ r * card H * (ld + 1) + 2 * β * card H * activeBoolBitCount r b := by
   have hA : ∑ j : Fin z × H, ∑ c : Bool, activeChoiceLoad β ld r b (j, .inl c) = 2 * β * card H * activeBoolBitCount r b := by
-    rw [← Fintype.sum_prod_type', activeBoolBitCount, o097893, card_filter, mul_sum]
+    rw [← Fintype.sum_prod_type', activeBoolBitCount, countSatisfying, card_filter, mul_sum]
     refine sum_congr rfl fun p _ => ?_
     unfold activeChoiceLoad
     split_ifs <;> simp [decodeChoice, translationEdgeArity]
@@ -156,8 +156,8 @@ def HasBlockViolation (r : ℕ) (b : UniformBounds2 z H → F) : Option (Fin z �
   | none => #{i : UniformBounds2 z H | ¬ i.1.1 < r ∧ b i = 1} ≠ 0
   | some j => j.1 < r ∧ ¬ IsOneHot fun t => b (j, t)
 
-lemma bad_locus_count_le (b : UniformBounds2 z H → F) : o097893 (HasBlockViolation r b) ≤ 1 + r * card H := by
-  unfold o097893
+lemma bad_locus_count_le (b : UniformBounds2 z H → F) : countSatisfying (HasBlockViolation r b) ≤ 1 + r * card H := by
+  unfold countSatisfying
   rw [card_filter, Fintype.sum_option]
   have h2 : ∑ a : Fin z × H, (if HasBlockViolation r b (some a) then 1 else 0) ≤ r * card H := by
     rw [← card_filter]
@@ -199,9 +199,9 @@ lemma encoded_product_linked_expansion [Nonempty H] (fl : G → Equiv.Perm H) (A
     (fun i v => LocalFunctionFamily.comp (hA _ _ v) _) (wd := activeChoiceLoad β ld r b) (fun i => by unfold activeChoiceLoad; split_ifs <;> rfl) rfl hz) (HasBlockViolation r b)
   refine ⟨h1, h2.trans ?_, fun x => (?_ : _ = _).trans (h3 x)⟩
   · have e1 := sum_active_choice_load_le (β := β) (ld := ld) (r := r) b
-    have e2 : o097893 (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 := by
+    have e2 : countSatisfying (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 := by
       refine le_trans ?_ ((count_prefix_triples_le (z := z) (H := H) (r := r) (Bool ⊕ Unit)).trans (by simp))
-      unfold o097893
+      unfold countSatisfying
       exact card_le_card (by intro p hp; simp at hp ⊢; exact hp.1)
     have hCardEstimate := bad_locus_count_le (r := r) b
     rw [Fintype.card_prod]

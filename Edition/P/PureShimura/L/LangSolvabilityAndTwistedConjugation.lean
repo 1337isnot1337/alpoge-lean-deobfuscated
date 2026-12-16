@@ -180,7 +180,7 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
   have hSumFixed : ∀ v, w v ⬝ᵥ ∑ i ∈ Finset.range ε, m i = v ⬝ᵥ ∑ i ∈ Finset.range ε, m i := fun v => by
     conv_lhs => rw [← sum_range_shift_of_end_eq_start m hIterateEq]
     simp only [dotProduct_sum, m1]
-  obtain ⟨t, s1, s2, k₀, hKZeroSpec, hFrame, -⟩ := o097893 E hBoundOne (w := w) (by
+  obtain ⟨t, s1, s2, k₀, hKZeroSpec, hFrame, -⟩ := exists_torus_lift_decomposition E hBoundOne (w := w) (by
     rwa [r, Matrix.map_mul, map_tau_map_iota, mul_assoc, mul_mul_cancel_left (map_mul_eq_one_of_mul_eq_one E.ι hDecomp)] at hw) γ hν k1_2 hθ m1 hIterateEq hWtDotLeOne (fun i f => hChiSpec _ hSumFixed i f.2) hp
   obtain ⟨hSplitLeft, hSplitMid, hSplitRight⟩ := inv_mem_and_mul_inv_eq_one hTagged2 s1
   have hCodeBitZero : IwasawaForm H (hPrimeCase Λ χ) E.W.toSubring E.ϖ (g⁻¹ * b * g * t⁻¹) 0 := add_neg_cancel (m 0) ▸ t1.mul (IwasawaForm.inv2 hTagged2 (by

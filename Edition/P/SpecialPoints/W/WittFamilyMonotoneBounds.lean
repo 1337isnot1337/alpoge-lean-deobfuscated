@@ -61,14 +61,14 @@ theorem projectiveImage_main : SamplingToRankEmbeddingReduction := fun monoElt g
   obtain ⟨q, j, q0, ql, hjSpec, hs⟩ := hLemmaB D α _ N.1.1 (factorial_denominator_bound a1) (factorial_denominator_bound a2)
   have mv : ∀ {x}, CoordinateFamily t (F (s.affineLineGrading 17)) x → CoordinateFamily t (s.affineLineGrading 21) x ∧ CoordinateFamily t (s.affineLineGrading 21) (reindexRat α x) := fun h => by
     rw [hsSpec] at h
-    exact ⟨h.mono s.up, h.modularAction gp N.1.1 N.2.1 (factorial_denominator_bound a1) (factorial_denominator_bound a2) (o097893 s _ _) (o097893 s _ _)⟩
-  have : levelPowerOperator s q 5 := ⟨ql.trans (o097893 s _ _)⟩
+    exact ⟨h.mono s.up, h.modularAction gp N.1.1 N.2.1 (factorial_denominator_bound a1) (factorial_denominator_bound a2) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _)⟩
+  have : levelPowerOperator s q 5 := ⟨ql.trans (le_affineLineGrading_of_le s _ _)⟩
   have n₀ : levelPowerOperator s₀ D.n 0 := ⟨Q.sd.2.1.1.trans (le_trans hB (b₀ 0))⟩
   have m₀ : levelPowerOperator s₀ M 0 := ⟨L.2.2.trans (b₀ 0)⟩
   have : levelPowerOperator s D.n 0 := ⟨n₀.le.trans (hLevelMono 0)⟩
-  have : levelPowerOperator s (expTwoPiIDeriv D) 0 := ⟨dimension_le.trans (o097893 s _ _)⟩
+  have : levelPowerOperator s (expTwoPiIDeriv D) 0 := ⟨dimension_le.trans (le_affineLineGrading_of_le s _ _)⟩
   have : levelPowerOperator s M 0 := ⟨m₀.le.trans (hLevelMono 0)⟩
-  have L₁ : logT (M * q) (s.affineLineGrading 6) := ⟨mul_pos L.1 q0, L.2.1.mul_right q, o097893 s _ _⟩
+  have L₁ : logT (M * q) (s.affineLineGrading 6) := ⟨mul_pos L.1 q0, L.2.1.mul_right q, le_affineLineGrading_of_le s _ _⟩
   obtain ⟨w₁, em₁, exists_graded_data⟩ := (Z _ (le_trans hB (b 6))).2 _ L₁
   obtain ⟨r₁, z₁, u₁, v₁, hGradingSpec, hPairSpec2, k₁, n₁, p₁⟩ := exists_graded_data (s.affineLineGrading 21) s.up
   obtain ⟨r', z', u', v', hrSpec, hzSpec, k', n', p'⟩ := hEmb (s.affineLineGrading 21) (b 21)
@@ -104,31 +104,31 @@ theorem projectiveImage_main : SamplingToRankEmbeddingReduction := fun monoElt g
       ⟨_, c, mul_ne_zero (pow_ne_zero _ (hjSpec _ c)) (by
         rw [← reindexRat_mul, mul_inv_cancel2 N.1.1, show reindexRat 1 x = x from (congrArg (· *ᵥ x) PureShimura2.L.realMatrix_one).trans (one_mulVec x)]; exact m.2)⟩⟩)
   have hApply := bounded_projective_closure_reduction D (D.level2 (M * q)) _ _ _ (s.affineLineGrading 9) (s.affineLineGrading 14) (s.affineLineGrading 23) {x | CoordinateFamily t (F (s.affineLineGrading 17)) x ∧ v₁ x * (v' x * (j x ^ u' * v' (reindexRat α x))) ≠ 0}
-    (fun _ h => h.1.mem_hom_iff_intertwines) (s.exists_model_with_given_periods _) (o097893 s _ _) s.up (o097893 s _ _) (fun i => mem_coefficientSpace_iff2.2 (hFy.1 i))
-    (fun k n f c d => (Q.dim (s.affineLineGrading 8) (le_trans hB (b 8)) _ k n f (lv L₁.1 L₁.2.1 (o097893 s _ _)) c d).trans_eq (by rw [hsSpec])) ind
+    (fun _ h => h.1.mem_hom_iff_intertwines) (s.exists_model_with_given_periods _) (le_affineLineGrading_of_le s _ _) s.up (le_affineLineGrading_of_le s _ _) (fun i => mem_coefficientSpace_iff2.2 (hFy.1 i))
+    (fun k n f c d => (Q.dim (s.affineLineGrading 8) (le_trans hB (b 8)) _ k n f (lv L₁.1 L₁.2.1 (le_affineLineGrading_of_le s _ _)) c d).trans_eq (by rw [hsSpec])) ind
     (fun x h => have c := right_ne_zero_of_mul h.2
       boundedCoords_mono (boundedCoords_signMatrix (s.exists_model_with_given_periods 22) (nz x h.1.mem_hom_iff_intertwines) (p₁ x (mv h.1).1 (left_ne_zero_of_mul h.2)) (p' x (mv h.1).1 (left_ne_zero_of_mul c))
         (boundedCoords_of_proportional (p' _ (mv h.1).2 (right_ne_zero_of_mul (right_ne_zero_of_mul c))) (hAssoc x h.1.mem_hom_iff_intertwines))) (hsMono 1 22 1 (by omega)))
     fun i hi f c h => have : levelPowerOperator s i 14 := ⟨hi⟩
-      hVanishing (s.affineLineGrading 17) (b 17) L₁.1 L₁.2.1 (o097893 s _ _) (o097893 s _ _) (mem_coefficientSpace_iff2.1 c) V h
-  have ay : HasBoundedProjectiveCoords (s.affineLineGrading 26) (z' y) := boundedCoords_mono (boundedCoords_of_local_rigidity (s.exists_model_with_given_periods 24) (o097893 s _ _) (o097893 s _ _) iso (P.predicate_bound_mono hApply (hsMono 1 23 1 (by omega))) (coord_ne_zero_of_mem E₁ hy) (coord_ne_zero_of_mem E' hy)
+      hVanishing (s.affineLineGrading 17) (b 17) L₁.1 L₁.2.1 (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (mem_coefficientSpace_iff2.1 c) V h
+  have ay : HasBoundedProjectiveCoords (s.affineLineGrading 26) (z' y) := boundedCoords_mono (boundedCoords_of_local_rigidity (s.exists_model_with_given_periods 24) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) iso (P.predicate_bound_mono hApply (hsMono 1 23 1 (by omega))) (coord_ne_zero_of_mem E₁ hy) (coord_ne_zero_of_mem E' hy)
     fun c₁ c hc q => ⟨vanishing_of_proportional_point hy (signMatrix_proportional hc q (point2 (hOrderAux (hAssoc y hy)) (N.2.2.1.symm ▸ q))), fx c₁ c hc q⟩) (hsMono 2 24 16 (by omega))
   clear hApply fx hFy V nz ind
   choose L₀ hL using fun i => hzSpec.2 _ (E.coordForm i)
   replace hL : ∀ x ∈ D.X, z x = of L₀ *ᵥ z' x := fun x hx => funext fun i => hL i x hx
-  obtain ⟨T, t1, t2, hT⟩ := exists_bounded_linear_relation (S := {x | CoordinateFamily t (F (s₀.affineLineGrading 3)) x ∧ v x * v' x ≠ 0}) (s.exists_model_with_given_periods 22) (o097893 s _ _) (o097893 s _ _)
+  obtain ⟨T, t1, t2, hT⟩ := exists_bounded_linear_relation (S := {x | CoordinateFamily t (F (s₀.affineLineGrading 3)) x ∧ v x * v' x ≠ 0}) (s.exists_model_with_given_periods 22) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _)
     (fun x h => ⟨p x h.1 (left_ne_zero_of_mul h.2), p' x (h.1.mono (by rw [hSZeroSpec]; exact (hLevelMono _).trans s.up)) (right_ne_zero_of_mul h.2)⟩)
     (fun h => coord_ne_zero_of_mem E hy (by rw [hL y hy, h, zero_mulVec])) fun x h => hL x h.1.mem_hom_iff_intertwines
   have hTComp : ∀ i, D.hFLe3 M w fun x => (T *ᵥ z' x) i := fun i => homogeneous_sum2 Finset.univ fun l _ => homogeneous_const_mul (T i l) (E'.coordForm l)
   obtain ⟨τ, hτ⟩ := scalarFamily D _ _ w r (fun x => T *ᵥ z' x) z (grading_rep L.1 L.2.1) (fun i => ⟨mem_coefficientSpace_iff2.2 (hTComp i), mem_coefficientSpace_iff2.2 (E.coordForm i)⟩)
     ⟨E.pos.2.2.2.1, fun i f h => hDivMulLe.logDisc.exists_const_bound_of_integral (E.int 3 i f three_pos h)⟩ fun x hx i l => sub_eq_zero.1
-      (hVanishing (s₀.affineLineGrading 3) (b₀ 3) L.1 L.2.1 (o097893 s₀ _ _) (o097893 s₀ _ _) (modularForms_sub (homogeneous_mul (hTComp i) (E.coordForm l)) (homogeneous_mul (hTComp l) (E.coordForm i))) (n.mul monoElt n')
+      (hVanishing (s₀.affineLineGrading 3) (b₀ 3) L.1 L.2.1 (le_affineLineGrading_of_le s₀ _ _) (le_affineLineGrading_of_le s₀ _ _) (modularForms_sub (homogeneous_mul (hTComp i) (E.coordForm l)) (homogeneous_mul (hTComp l) (E.coordForm i))) (n.mul monoElt n')
         (fun x h => sub_eq_zero.2 (hT x h i l)) x hx)
   have pa : Orthogonal2 (z y) (T *ᵥ z' y) := ⟨τ, fun h => t1 (Matrix.ext fun i => Fintype.linearIndependent_iff.1 hrSpec (T i) (funext fun x => by
     have := congrFun (hτ x x.2) i
     rw [h, zero_smul] at this
     exact (Finset.sum_apply _ _ _).trans this)), hτ y hy⟩
-  exact boundedCoords_mono (boundedCoords_of_proportional (boundedCoords_mulVec (s.exists_model_with_given_periods 26) (o097893 s _ _) (fun i => alg_bound_mono (t2 i) ((hsMono 1 22 4 (by omega)).trans s.up)) ay (dominanceTransferBound pa (coord_ne_zero_of_mem E hy))) (hOrderAux pa))
+  exact boundedCoords_mono (boundedCoords_of_proportional (boundedCoords_mulVec (s.exists_model_with_given_periods 26) (le_affineLineGrading_of_le s _ _) (fun i => alg_bound_mono (t2 i) ((hsMono 1 22 4 (by omega)).trans s.up)) ay (dominanceTransferBound pa (coord_ne_zero_of_mem E hy))) (hOrderAux pa))
     (((hsMono 1 26 1 (by omega)).trans s.up).trans_eq (e 99))
 
 end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds

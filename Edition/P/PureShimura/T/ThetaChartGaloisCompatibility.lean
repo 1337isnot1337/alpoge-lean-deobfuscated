@@ -115,11 +115,11 @@ theorem exists_mask_index_congr_one2 (el : SpecialPointStructure2) (hLift45 : di
   exact ⟨γ, g1, r ▸ cg γ g1 _ hDeltaEq, fun l => jetCorrespondence_congr hBlockEnd (q γ g1 _ m' hDeltaEq l) (fun _ _ => rfl) fun x hx => by rw [translateVec_eq_of_congr_mod cn a b m' m r hx]⟩
 
 include hcLe2 un
-theorem chart_theta_compatibility_holds (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (nm : GaloisEquivThetaRatios) (powAct : AlgebraicFieldOfDefinition) (hLift45 : discLiftingCriterion)
+theorem chart_theta_compatibility_holds (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (nm : GaloisEquivThetaRatios) (powAct : AlgebraicFieldOfDefinition) (hLift45 : discLiftingCriterion)
     (hk : LevelTransport) (mk : extendLie) : ChartThetaCompatibility := fun D K => by
   obtain ⟨Y⟩ := nm D
-  obtain ⟨e, he, hEProp, -⟩ := f670928 D
-  obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule f670928 flip_conjugate_holds D
+  obtain ⟨e, he, hEProp, -⟩ := hIdempotentExists D
+  obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule hIdempotentExists flip_conjugate_holds D
   choose N₀ n0 X using fun ζ => exists_mask_index_congr_one2 (K := K) (Y := Y) (ζ := ζ) cn hBlockEnd it haStep c2 finiteIndex el hLift45 hk mk he
   choose! ξ hXiAux8 hTransport16 using powAct D K Y
   obtain ⟨baseParam, hScalarNe, hIntegralPoly⟩ := exists_scalar_mul_integral_poly (insert (ξ (N₀ 0 * 3)) (Set.range fun p : Fin D.n × Fin D.n => (e p.1 p.2 : ℂ)))

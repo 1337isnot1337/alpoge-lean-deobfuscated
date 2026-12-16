@@ -114,11 +114,11 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
   exact ⟨γ, g1, r ▸ cg γ g1 _ hDeltaEq, fun l => jetCorrespondence_congr hBlockEnd (q γ g1 _ m' hDeltaEq l) (fun _ _ => rfl) fun x hx => by rw [shifted_eq_of_reduce_eq cn a b m' m r hx]⟩
 
 include hcLe2 un
-theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport)
+theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport)
     (he : IsCompactFactorProjection D e) {N₀ : ℕ} (n0 : 0 < N₀) (mk : KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀) (ζ : ℕ → ℂ) (hZetaProps : ∀ M, 0 < M → 3 ∣ M → IsAlgebraic ℚ (ζ M) ∧
       ∀ σ : ℂ ≃+* ℂ, σ (ζ M) = ζ M → σ (ζ 3) = ζ 3 ∧ (∀ i j, σ (e i j) = e i j) ∧ ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y (N₀ * M))) :
     ∃ C : D.ThetaFamilyData, C.r = Y.r ∧ C.θ ≍ Y.η ∧ C.ζ = ζ ∧ ∀ M, 0 < M → 3 ∣ M → ∀ T ∈ C.𝒯 M, T.card = 1 := by
-  obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule f670928 flip_conjugate_holds D
+  obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule hIdempotentExists flip_conjugate_holds D
   have X := exists_mask_index_congr_one (K := K) (Y := Y) (ζ := ζ 3) cn hBlockEnd it haStep c2 finiteIndex el shiftedCoordEval hk n0 mk he
   have tt : ∀ {σ N}, ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y N) → ParameterFiberPair σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) := fun T y m =>
     ⟨(T y m).1.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩, (T y m).2.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩⟩

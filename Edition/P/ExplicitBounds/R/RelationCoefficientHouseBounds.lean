@@ -147,28 +147,28 @@ theorem relation_coeff_house_sum_le {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
         zero_le_one
       hOneLeFactorial hD1 hOneLeKappaSucc hH hM1 hOneLeExpHeightMZero
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
-  · show coeffHouseSum (X (PresentationVariable.n ρ i b) - X (PresentationVariable.f670928 ρ) *
+  · show coeffHouseSum (X (PresentationVariable.n ρ i b) - X (PresentationVariable.scalarMultiplierVar ρ) *
       matrixRowLinearForm (𝓞 F) B (matrixIndex ρ) i b :
         MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
     have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.n ρ i b :
         PresentationVariable N q d))
-      (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.f670928 ρ : PresentationVariable N q d))
+      (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.scalarMultiplierVar ρ : PresentationVariable N q d))
         (row_presentation_house_sum_le (d := d) B (matrixIndex ρ) i b))
     have := hP N 1 1 (matrixFamilyHouse B) 1 1 (Nat.cast_nonneg _) zero_le_one zero_le_one
         (by linarith) zero_le_one
       zero_le_one hNLeFactorial hD1 hOneLeKappaSucc le_rfl hM1 hOneLeExpHeightMZero
     exact hb.trans (by nlinarith)
-  · show coeffHouseSum (X (PresentationVariable.n' ρ) - X (PresentationVariable.f670928 ρ) *
+  · show coeffHouseSum (X (PresentationVariable.n' ρ) - X (PresentationVariable.scalarMultiplierVar ρ) *
       X PresentationVariable.firstSingleton : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
     have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.n' ρ : PresentationVariable N q d))
-      (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.f670928 ρ : PresentationVariable N q d))
+      (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.scalarMultiplierVar ρ : PresentationVariable N q d))
         (coeffHouseSum_X_le (F := F) (PresentationVariable.firstSingleton : PresentationVariable N q d)))
     exact hb.trans (by nlinarith)
   · fin_cases k
     · show coeffHouseSum (X PresentationVariable.energy - (∑ ρ : Fin d,
-        X (PresentationVariable.f670928 ρ)) ^ hDEq2 N q d t * X PresentationVariable.firstSingleton :
+        X (PresentationVariable.scalarMultiplierVar ρ)) ^ hDEq2 N q d t * X PresentationVariable.firstSingleton :
           MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
-      have hs : coeffHouseSum (∑ ρ : Fin d, X (PresentationVariable.f670928 ρ) : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ d :=
+      have hs : coeffHouseSum (∑ ρ : Fin d, X (PresentationVariable.scalarMultiplierVar ρ) : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ d :=
         (coeffHouseSum_sum_le _ _).trans ((Finset.sum_le_sum fun ρ _ => coeffHouseSum_X_le _).trans
             (by simp))
       have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.energy :

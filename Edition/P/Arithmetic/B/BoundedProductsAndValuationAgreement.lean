@@ -380,7 +380,7 @@ theorem represents_normalized_aux_minor (k : Fin 4) : Represents2 D w w' δ a ζ
 theorem represents_normalized_aux_minor_sup : Represents2 D w w' δ a ζ 4 fun v => normalizedCubicMinorSup D v δ b :=
   represents_univ_sup H (fun k v => normalizedCubicMinor D v δ b k) (fun k => represents_normalized_aux_minor H hζ hb k) (by norm_num)
 
-theorem represents_normalized_minor_sup : Represents2 D w w' δ a ζ 3 fun v => f670928 D v b :=
+theorem represents_normalized_minor_sup : Represents2 D w w' δ a ζ 3 fun v => normalizedBracketSup D v b :=
   represents_mono2 (represents_div (represents_univ_sup H (fun (q : Fin 4 × Fin 4) v => v (derivativeBracket D b q.1 q.2))
     (fun (q : Fin 4 × Fin 4) => represents_transformed_minor H hζ hb q.1 q.2) (by norm_num))
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 1) le_rfl) (by norm_num)
@@ -427,7 +427,7 @@ theorem represents_reindexed_aux_sup : Represents2 D w w' δ a ζ 2 fun v => cha
     (by norm_num)
 
 theorem represents_threshold_branch_value : Represents2 D w w' δ a ζ 6 fun v => secondaryBound D v δ b :=
-  represents_mono2 (represents_ite_of_iff (fun v => primaryBoundSquared D v δ b ≤ (v 2 * (firstPairMaxRatio v b * f670928 D v b) ^ 2) ^ 2)
+  represents_mono2 (represents_ite_of_iff (fun v => primaryBoundSquared D v δ b ≤ (v 2 * (firstPairMaxRatio v b * normalizedBracketSup D v b) ^ 2) ^ 2)
     (represented_le_iff H (represents_symbol_branch_max H hζ hb) (represents_pow_succ (represents_mul2 represents_two (represents_pow_succ (represents_mul2 (represents_normalized_first_pair H hζ hb)
       (represents_normalized_minor_sup H hζ hb) (by norm_num)) (by norm_num) 1) le_rfl) (by norm_num) 1) (by norm_num))
     (represents_mul2 (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num)) (represents_reindexed_aux_sup H hζ hb)) (by norm_num)
@@ -527,7 +527,7 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
           rw [selectedSecondaryBound, dif_neg h1, dif_neg h2]; exact e1
         · show selectedSecondaryBound D w' δ a ζ = w' g
           rw [selectedSecondaryBound, dif_neg hPrimeBoundCase, dif_neg h2']; exact e2
-  have hep : Represents2 D w w' δ a ζ 200 fun v => f670928 D v a := represents_mono2 (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num)
+  have hep : Represents2 D w w' δ a ζ 200 fun v => normalizedBracketSup D v a := represents_mono2 (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num)
   refine ⟨?_, fun q => ⟨hR q, controlled_approx_iff H hζ (hch q), ?_⟩⟩
   · intro f hf
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hf

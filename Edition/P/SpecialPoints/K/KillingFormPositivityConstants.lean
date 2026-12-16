@@ -41,7 +41,7 @@ end PureShimuraBounds2.H.G
 
 namespace PureShimura2.FinitenessEstimates.encodedChartWitness
 open Matrix Complex PureShimura2.Datum2 PureShimura2.H Filter Topology Metric PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 open Siegel2.uniformHeightOrSubspace (Control RelChain IsShortProduct chain_zero_iff chain_succ_iff chain_one_iff)
 open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair StepFiber IsEquivariantSheetCover actFiber act5 SubFamily Point3)
 open PureShimura2.N (isAutomorphismMatrix)
@@ -61,8 +61,8 @@ theorem killing_positivity_const_bound (z : Z s D) : ExponentVector s 15 (killin
   have hyPos := fun i => (norm_le_pi_norm D.y₀ i).trans z.hyPos
   obtain ⟨c, _, hc⟩ := dominanceTransferBound s (D.y₀ ⬝ᵥ D.twistedKillingForm D.y₀ *ᵥ D.y₀) (D.n * (s.affineLineGrading 0 * (D.n * (s.affineLineGrading 0 ^ s.affineLineGrading 7 * s.affineLineGrading 0)))) (s.affineLineGrading 7 + 1)
     (by push_cast; exact (le_abs_self _).trans (abs_dotProduct_le_card_mul2 hyPos fun i => abs_dotProduct_le_card_mul2
-      ((isLinearApproach_twistedKillingForm z _ _ (by exact_mod_cast o097893 s 2 0) z.hyPos).1 i) hyPos))
-  refine ⟨(c + 1) * s.affineLineGrading 7, ⟨o097893 s _ _⟩, fun y m => ⟨posDef_succ_smul_sub_of_form_le m, fun y' m' => ⟨mul_eq_smul_one_of_reverse m m', fun κ e => ⟨fun γ h => eqv_arithmeticAction ⟨γ, h⟩ e,
+      ((isLinearApproach_twistedKillingForm z _ _ (by exact_mod_cast le_affineLineGrading_of_le s 2 0) z.hyPos).1 i) hyPos))
+  refine ⟨(c + 1) * s.affineLineGrading 7, ⟨le_affineLineGrading_of_le s _ _⟩, fun y m => ⟨posDef_succ_smul_sub_of_form_le m, fun y' m' => ⟨mul_eq_smul_one_of_reverse m m', fun κ e => ⟨fun γ h => eqv_arithmeticAction ⟨γ, h⟩ e,
     fun B h1 h2 h3 => ?_⟩⟩⟩⟩
   have hOneLeB : 1 ≤ B := one_le_two.trans h1
   have hOneLeBPow := one_le_pow₀ hOneLeB (n := c + 1)
@@ -79,7 +79,7 @@ theorem killing_positivity_const_bound (z : Z s D) : ExponentVector s 15 (killin
       _ ≤ B ^ (c + 1) := pow_le_pow_right₀ hOneLeB c.le_succ
       _ ≤ _ := le_self_pow₀ hOneLeBPow two_ne_zero
   rw [pow_mul]
-  refine ⟨n1.trans (le_self_pow₀ hOneLeBPow (Nat.one_le_iff_ne_zero.1 (o097893 s 1 7))), fun γ h e' => ⟨fun i j => ?_, fun i j => ?_⟩⟩
+  refine ⟨n1.trans (le_self_pow₀ hOneLeBPow (Nat.one_le_iff_ne_zero.1 (le_affineLineGrading_of_le s 1 7))), fun γ h e' => ⟨fun i j => ?_, fun i j => ?_⟩⟩
   · subst e'
     exact en _ (isAutomorphism_of_mem_congruence h).1 y m' _ (h1.trans hBLePow) (h3.trans hBLePow) n1 i j
   · have r : hgZero2 ℝ γ⁻¹ *ᵥ y' = y := e' ▸ arithmetic_action_inv_apply2 γ y
@@ -88,7 +88,7 @@ end PureShimura2.FinitenessEstimates.encodedChartWitness
 
 namespace PureShimura2.FinitenessEstimates.Ab
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.EffectiveHeightBounds4 Filter PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat)
 open Siegel2 (intMatrixToReal2)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt)
@@ -98,7 +98,7 @@ variable {s : Sc} {D : Datum2}
 theorem of_level (lv : F.CanonicalHeights2) (z : Z s D) : ExponentVector s 15 (analyticConst D) := by
   have := z.o153732
   obtain ⟨k, _, hk⟩ := dominanceTransferBound s (Fintype.card (Fin D.n)) _ (s.affineLineGrading 7 * 2) le_rfl
-  refine ⟨k, ⟨o097893 s _ _⟩, fun U y N v o p => ⟨fun B b q => ?_, diffOp_self_eq_zero_iff p o, fun γ m => cellProjection_conj (((lv D 3).1 γ).1 m).1 p⟩⟩
+  refine ⟨k, ⟨le_affineLineGrading_of_le s _ _⟩, fun U y N v o p => ⟨fun B b q => ?_, diffOp_self_eq_zero_iff p o, fun γ m => cellProjection_conj (((lv D 3).1 γ).1 m).1 p⟩⟩
   refine bound_mono8 (entryBound_intCast_iff.1 ((commutator_bound_of_quadratic (PrimeFiltrationFamily.twisted_killing_posDef o.1) (projection_zero_of_neg_eigenvector p) (transpose_mul_killingForm_comm p o) (projection_mul_identity p o)).2 _ (isLinearApproach_twistedKillingForm z y B b q).1
     ((isLinearApproach_twistedKillingForm z y B b q).2 o.1))) (le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (hk B b) (projection_zero_of_neg_eigenvector p).le))
   ring

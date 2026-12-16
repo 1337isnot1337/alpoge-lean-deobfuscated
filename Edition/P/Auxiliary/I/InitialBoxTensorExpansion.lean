@@ -85,7 +85,7 @@ lemma exists_copy_reduction (h : ContainsRelationProducts 𝓜 val2) (hm : 2 * 2
     all_goals exact IsBoundedGenerator.one2
   · intro κ _
     refine (sum_le_card_nsmul _ _ (val2.a + 6) fun v _ => ?_).trans (by rw [card_univ, smul_eq_mul])
-    unfold o097893
+    unfold countSatisfying
     refine (Nat.add_le_add (card_le_univ _) (card_le_univ _)).trans ?_
     simp only [Fintype.card_option, Fintype.card_bool, card_relationInput]
     omega

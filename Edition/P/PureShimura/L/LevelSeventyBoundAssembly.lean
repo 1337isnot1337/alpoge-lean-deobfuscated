@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FinitenessEstimates.Ab
 open PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 variable {s : Sc} {D : Datum2} {c c₁ c₂ i j : ℕ}
 open Matrix Complex PureShimura2.L PureShimura2.Datum2 PureShimura2.H Metric
 open PureShimura2.FunctionalTranscendence (ActionDatum Point3)
@@ -32,10 +32,10 @@ theorem exists_parameters (c₀ n K : ℕ) [levelPowerOperator s c₀ 0] [levelP
   have hDAddSixLePow : (d + 6 : ℝ) ≤ 2 ^ m := by
     have : d + 6 ≤ 2 ^ m := le_trans (le_of_eq (by rw [hd, hp]; ring)) hm
     exact_mod_cast this
-  have : levelPowerOperator s p 55 := ⟨hp ▸ o097893 s _ _⟩
-  have : levelPowerOperator s d 60 := ⟨hd ▸ o097893 s _ _⟩
+  have : levelPowerOperator s p 55 := ⟨hp ▸ le_affineLineGrading_of_le s _ _⟩
+  have : levelPowerOperator s d 60 := ⟨hd ▸ le_affineLineGrading_of_le s _ _⟩
   obtain ⟨c, _, hc⟩ := dominanceTransferBound s ((d + 6) ^ c₀) ((d + 6) ^ c₀) c₀
-  refine ⟨p, c, ⟨o097893 s _ _⟩, by omega, fun Y R hY hR => ?_⟩
+  refine ⟨p, c, ⟨le_affineLineGrading_of_le s _ _⟩, by omega, fun Y R hY hR => ?_⟩
   have e0 := Real.add_one_le_exp Y
   have e1 : 1 ≤ R * Real.exp Y := (by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] : Real.exp (-Y) * Real.exp Y = 1).ge.trans
     (mul_le_mul_of_nonneg_right hR (Real.exp_pos Y).le)
@@ -70,8 +70,8 @@ theorem exists_parameters (c₀ n K : ℕ) [levelPowerOperator s c₀ 0] [levelP
 theorem combined_bound_at_level_seventy (overflow_le_bucket_capacity : F.SpecialLieStructure) (hScaledBound : Siegel2.uniformHeightOrSubspace.ThreeCirclesBound) {c₀ cBase3 cH cExtra2 cF : ℕ} [levelPowerOperator s D.n 0] [levelPowerOperator s c₀ 0] [levelPowerOperator s cBase3 15] [levelPowerOperator s cH 0] [levelPowerOperator s cExtra2 15] [levelPowerOperator s cF 25]
     [levelPowerOperator s c₂ 25] (hE : killingPositivityConst D cBase3) (hH : frobeniusPrimeConst D cH) (hP : analyticConst D cExtra2) (hF : orbitConst2 D cF) (h₂ : chartBoundConst D c₂) : ExponentVector s 70 (scheduledBound D c₀) := by
   obtain ⟨K, hK⟩ : ∃ K, K = (cH + 1) * (2 * c₂ + 2) := ⟨_, rfl⟩
-  have : levelPowerOperator s (K * (cBase3 + 1) * (cExtra2 + 1) + (2 * cF + 1 + c₂)) 40 := ⟨hK ▸ o097893 s _ _⟩
-  have : levelPowerOperator s (Fintype.card (Fin D.n) * Fintype.card (Fin D.n)) 1 := ⟨o097893 s _ _⟩
+  have : levelPowerOperator s (K * (cBase3 + 1) * (cExtra2 + 1) + (2 * cF + 1 + c₂)) 40 := ⟨hK ▸ le_affineLineGrading_of_le s _ _⟩
+  have : levelPowerOperator s (Fintype.card (Fin D.n) * Fintype.card (Fin D.n)) 1 := ⟨le_affineLineGrading_of_le s _ _⟩
   obtain ⟨p, c, lc, hp, hn⟩ := exists_parameters (s := s) c₀ (Fintype.card (Fin D.n) * Fintype.card (Fin D.n)) (K * (cBase3 + 1) * (cExtra2 + 1) + (2 * cF + 1 + c₂))
   refine ⟨c, lc, fun g R Γ 𝒯 A a Y ⟨hY, F, gen, ⟨ok, c0, hR, mem⟩, ⟨k, hk, hch⟩, hRest⟩ hb => ?_⟩
   obtain ⟨J, Q, hJSpec, hQSpec, n1, hIndexBound, sampleDegrees, hPeriod⟩ := hn Y a.R hY hR

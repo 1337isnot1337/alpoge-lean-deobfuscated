@@ -55,7 +55,7 @@ def CommonConditionFromAtlas : Prop := Over fun p _ _ _ _ D => p = 2 → ∀ l (
 def TwoAdicTransferWithCommonCondition : Prop := PadicModelTransfer fun p _ F _ _ D => p = 2 →
     RegularDerivationWithConstantKernel D ∧ IsCurveFunctionField (PadicAlgCl p) F ∧ ExistsCompatiblePlaceLifts D
 def UniformParametersFromStrictGap : Prop := ForallStepGraphs fun {_ _} _ _ _ {D} u {_} C =>
-    ∀ x, DiophantineExamples.o153732 D (C.S x).projectedUnitValuation u < DiophantineExamples.f670928 D
+    ∀ x, DiophantineExamples.o153732 D (C.S x).projectedUnitValuation u < DiophantineExamples.pairValuationSup D
     (C.S x).projectedUnitValuation u →
   ∃ L Θ, ∀ y, UniformValuationHypotheses u (C.S y) L Θ ∧ SeventhPowerBound u (C.S y) L Θ
 def TruncatedValuationStability : Prop := ForallUniformValuationSteps fun {_ _} _ _ _ {D} u S Θ =>

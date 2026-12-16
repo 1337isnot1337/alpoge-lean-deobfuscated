@@ -17,7 +17,7 @@ namespace PairExclusionProof
 
 def pairingRadiusBase {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ)
     (δ : F → F) (u : Fin 4 → F) : Γ :=
-  max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k))
+  max (pairValuationSup D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k))
 
 theorem coord_max_comp_perm5 {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) :
     maxCoordValuation w (u ∘ σ) = maxCoordValuation w u := by
@@ -52,8 +52,8 @@ theorem pairing_comp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : D
 
 theorem maxPairing_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) :
-    f670928 D w (u ∘ σ) = f670928 D w u := by
-  unfold f670928
+    pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
+  unfold pairValuationSup
   simp only [pairing_comp_perm2]
   apply le_antisymm
   · exact Finset.sup_le fun c _ =>
@@ -95,7 +95,7 @@ theorem not_controlled_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F] 
     ¬ LocalConfiguration D w (u ∘ σ) := by
   intro hN
   apply hDataZ
-  have hlt : o153732 D w (u ∘ σ) < f670928 D w u := by
+  have hlt : o153732 D w (u ∘ σ) < pairValuationSup D w u := by
     have := hN.1
     rwa [maxPairing_comp_perm] at this
   unfold o153732 at hlt
@@ -229,7 +229,7 @@ theorem logDeriv_mul3 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Deriva
 
 theorem pairing_lt_max_of_low {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (i j : Fin 4) (hij : i ≠ j)
-    (hi : w (u i) < maxCoordValuation w u) (hj : w (u j) < maxCoordValuation w u) : pp D w u i j < f670928 D w u := by
+    (hi : w (u i) < maxCoordValuation w u) (hj : w (u j) < maxCoordValuation w u) : pp D w u i j < pairValuationSup D w u := by
   classical
   have hNonzero : ∀ m, u m ≠ 0 := hu.ne
   have hMaxNeZero5 : maxCoordValuation w u ≠ 0 := by
@@ -248,7 +248,7 @@ theorem pairing_lt_max_of_low {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     rw [← hq] at this
     rw [this]
     ring
-  have hle : ∀ c : Fin 4 × Fin 4, pp D w u c.1 c.2 ≤ f670928 D w u := fun c =>
+  have hle : ∀ c : Fin 4 × Fin 4, pp D w u c.1 c.2 ≤ pairValuationSup D w u := fun c =>
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ c)
   have hN2 : (0 : Γ) < maxCoordValuation w u ^ 2 := lt_of_le_of_ne zero_le (pow_ne_zero 2 hMaxNeZero5).symm
   rcases eq_or_ne (w (logDeriv2 D (u i / u j))) 0 with h0 | h0
@@ -1112,7 +1112,7 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
   obtain ⟨hM, hB⟩ := PairExclusionProof.admissible_value_bounds D u hu w δ q hTwoPowSmall hA hF hAdmissibleEstimates2 hIndexPermInvariance2 hDataZ
   have hNonzero : ∀ i, u i ≠ 0 := hu.ne
   have hle : ∀ i, w (u i) ≤ maxCoordValuation w u := fun i => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
-  have hep : f670928 D w u ≤ PairExclusionProof.pairingRadiusBase D w δ u := le_max_left _ _
+  have hep : pairValuationSup D w u ≤ PairExclusionProof.pairingRadiusBase D w δ u := le_max_left _ _
   have hpp : ∀ i j, pp D w u i j ≤ PairExclusionProof.pairingRadiusBase D w δ u := fun i j =>
     le_trans (Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (i, j))) hep
   have hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ PairExclusionProof.pairingRadiusBase D w δ u := fun k =>

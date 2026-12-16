@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.BoundedMatrixModels
 open PureShimura2 Matrix PureShimuraBounds2.AlgebraicHeight
-open PureShimuraBounds2.K (scaleOfGrowthBound levelPowerOperator smallCols predicate_bound_at_level o097893)
+open PureShimuraBounds2.K (scaleOfGrowthBound levelPowerOperator smallCols predicate_bound_at_level le_affineLineGrading_of_le)
 open PureShimura2.LT.M (DegreeCompatible IsRelated exists_weight_representation eq_of_agree_on_generators eq_sum_single)
 variable {F G : Sc} {R n r : ℕ} {L : LieLattice2 n} {ι : Type} [Fintype ι] [DecidableEq ι]
 
@@ -41,14 +41,14 @@ theorem lie_representation_equations_bound (g : GroundRelation F) (s : BoxRow R 
   have : ∀ i, smallCols ℂ (scaleOfGrowthBound g b) (X i) 0 := fun i => ⟨fun y => (h' i).1 y.1 y.2.1⟩
   have : ∀ i, smallCols ℂ (scaleOfGrowthBound g b) (Y i) 0 := fun i => ⟨fun y => (h' i).2 y.1 y.2.1⟩
   unfold ad
-  exact ⟨o097893 (scaleOfGrowthBound g b) _ 30, predicate_bound_at_level (scaleOfGrowthBound g b) 30⟩
+  exact ⟨le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 30, predicate_bound_at_level (scaleOfGrowthBound g b) 30⟩
 omit [DecidableEq ι] in
 theorem normalized_ratio_equations_bound (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (c : Fintype.card ι ≤ R) {a : Fin r → ℂ} (h : IsIrreducibleClosed R a) (o : ι) (T : ι → ι → Fin r → Prop) :
     lexKey ℂ (ι → ℂ) ≤ F^[30] R ∧ coeffBound2 (F^[30] R) fun p : Unit × (ι → ℂ) => p.2 o = 1 ∧ ∀ m m' i, T m m' i → p.2 m' * a i = p.2 m := by
   have := K.everyAtom.complex_equivalence_extension.scaleOfGrowthBound g b
   have : levelPowerOperator (scaleOfGrowthBound g b) (Fintype.card ι) 0 := ⟨c⟩
   have : ∀ i, smallCols ℂ (scaleOfGrowthBound g b) (a i) 0 := fun i => ⟨fun _ => h i⟩
-  exact ⟨o097893 (scaleOfGrowthBound g b) _ 30, predicate_bound_at_level (scaleOfGrowthBound g b) 30⟩
+  exact ⟨le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 30, predicate_bound_at_level (scaleOfGrowthBound g b) 30⟩
 end
 theorem shifted_power_root_bound (h : DominatesIterates F G) (pj : frameCoordinateAndSubspaceBounds F) : boundedAbelianWeightRepresentation G := fun D E r A P R s cm sp hArg => by
   have g := h.1

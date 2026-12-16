@@ -71,7 +71,7 @@ theorem tor (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : Conditio
   intro D R O s o d ne
   have : K.DomainSizeBound (K.hFrame7 s.1) D 0 := ⟨s⟩
   have : ∀ (α : Type) [FiniteCoords ℝ α] (f : α → Vec2 D.n ℝ) (i : ℕ) [K.BoundedGraphInput realOrder (K.hFrame7 s.1) f i], K.IsBoundedDefinable realOrder (K.hFrame7 s.1) (fun _ a => f a ∈ O) (max 5 i + 2) :=
-    K.IsBoundedDefinable.adCentralizer (S := fun _ y => y ∈ O) ⟨K.o097893 _ _ 5, K.P.predicate_bound_mono d (K.o097893 _ R 5)⟩
+    K.IsBoundedDefinable.adCentralizer (S := fun _ y => y ∈ O) ⟨K.le_affineLineGrading_of_le _ _ 5, K.P.predicate_bound_mono d (K.le_affineLineGrading_of_le _ R 5)⟩
   obtain ⟨q, a, k⟩ := K.everyAtom.exists_finite_valuation_conditions (Fin D.n) (A 1 R) _ (s.1.trans (AlgebraicHeight.le_ack_iterate2 1 R)) (K.le_ack_six_of_scale_bound s.1 _)
     (K.P.predicate_bound_mono (K.predicate_bound_of_prod_unit (K.hFrame7 s.1) 99) (K.double_ack_level_le_ack_six s.1 99)) (controlled_approx_of_same_point o ne)
   obtain ⟨⟨x, hxMem, hx, e⟩, k⟩ := k (countable_algebraicClosure_rat q) ((dist_self _).trans_le (by positivity))

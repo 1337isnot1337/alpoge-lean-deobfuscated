@@ -153,7 +153,7 @@ theorem exists_bounded_projective_coordinates (cn : EntrywiseAnalyticAt.Projecti
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) D.n 0 := ⟨sd.2.1.1⟩
   refine ⟨k * Fintype.card (D.level2 M ⧸ Γ.subgroupOf (D.level2 M)), _, fun y => selectCoordinateBlock (V y) ∘ e, ⟨v.1, v.2.1, Nat.mul_pos huSpec5.1 Fintype.card_pos,
     fun a => ⟨?_, fun γ m y x => ?_⟩, z0, fun j f hf => ?_,
-    fun x m x' m' ⟨t, t0, p⟩ => ?_⟩, o097893 (scaleOfGrowthBound g sd.1) _ 4, o097893 (scaleOfGrowthBound g sd.1) _ 4, fun B' b y c => ?_⟩
+    fun x m x' m' ⟨t, t0, p⟩ => ?_⟩, le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 4, le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 4, fun B' b y c => ?_⟩
   · exact mem_polynomialGrowth_of_eqOn ((relMatrix D).prod_mem (t := Finset.univ) fun q _ => (relMatrix D).sum_mem (t := Finset.univ) fun i _ => (relMatrix D).smul_mem
       (((hEntrywiseAnalytic D).2.2 _ k _ (hRhoMem (ρ q)⁻¹)).1 (mem_coefficientSpace_iff2.1 (hLSpec i)).1) ((e a i : ℕ) : ℂ)) fun y _ => by simp [selectCoordinateBlock, hV, dotProduct]
   · simp only [Function.comp, selectCoordinateBlock, hVEquiv ⟨γ, m⟩ y x, dotProduct_smul, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, ← pow_mul]
@@ -181,7 +181,7 @@ theorem exists_bounded_projective_coordinates (cn : EntrywiseAnalyticAt.Projecti
   · have hBLe : ∀ j, B ≤ F^[j] B' := fun j => le_trans b (ground_iterate_mono_index g j.zero_le B')
     have a1 : A 1 (F^[5] B') ≤ F^[6] B' := (ack_iterate_mono_index2 (by omega) _).trans ((g.le _).trans (Function.iterate_succ_apply' F 5 B').ge)
     choose t t0 t1 using fun q => (va _ (hBLe 6) _ ((isAlgebraic_of_galois_equivariant D M _ _ y (le_trans sd.1 (hBLe 5)) (sd.2.1.1.trans (hBLe 5)) ((ρ q)⁻¹).2 (fun i j =>
-      (cellAssignment_mono (r1 q) ((o097893 (scaleOfGrowthBound g sd.1) _ 5).trans (ground_iterate_monotone g 5 b)) i j).2) (c.mono (ground_iterate_mono_index g (Nat.zero_le 5) B'))).mono a1)).2
+      (cellAssignment_mono (r1 q) ((le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 5).trans (ground_iterate_monotone g 5 b)) i j).2) (c.mono (ground_iterate_mono_index g (Nat.zero_le 5) B'))).mono a1)).2
     refine ⟨z0 y c.1.1, ∏ q, t q * D.idx5 (domainActionMatrix D ((ρ q)⁻¹ : D.level2 M)) y ^ k, Finset.prod_ne_zero_iff.2 fun q _ =>
       mul_ne_zero (t0 q) (J _ y c.1.1 k), fun a => ?_⟩
     convert weight_mono4 (bounded_selectCoordinateBlock (v := fun q => t q • u (act2 ((ρ q)⁻¹ : D.level2 M) y)) (le_trans sd.1 ((hBLe 6).trans (le_apply_of_ground_relation g _)))

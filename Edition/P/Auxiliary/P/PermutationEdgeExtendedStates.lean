@@ -71,7 +71,7 @@ lemma original_slot_unique {o : ExtraInput} (h : ∃! p : X × Λ, st p.1 p.2 = 
 
 variable [Fintype D] [Fintype X] [Fintype Λ] [Fintype C]
 lemma active_endpoint_count_le :
-    ∑ v, o097893 (fun i : D × Bool × Fin z => i.2.2 < m i.1 (inverseEndpoint π i.1 i.2.1 v)) ≤
+    ∑ v, countSatisfying (fun i : D × Bool × Fin z => i.2.2 < m i.1 (inverseEndpoint π i.1 i.2.1 v)) ≤
       2 * ∑ k, ∑ o, m k o := by
   simp only [count_prod2]
   simp only [count_eq_card_filter, Fin.card_filter_val_lt]
@@ -85,20 +85,20 @@ lemma active_endpoint_count_le :
 private lemma card_sum_le_sum_add_twice_sum {A : Type} [Fintype A] {p : X × (A ⊕ D × Bool × Fin z) → Prop} {q : X → A → Prop}
     (h1 : ∀ v a, p (v, .inl a) → q v a)
     (h2 : ∀ v i, p (v, .inr i) → i.2.2 < m i.1 (inverseEndpoint π i.1 i.2.1 v)) :
-    o097893 p ≤ ∑ v, o097893 (q v) + 2 * ∑ k, ∑ o, m k o :=
+    countSatisfying p ≤ ∑ v, countSatisfying (q v) + 2 * ∑ k, ∑ o, m k o :=
   (count_prod2 p).trans_le ((sum_le_sum fun v _ => (count_sum2 _).trans_le
     (add_le_add (count_mono2 (h1 v)) (count_mono2 (h2 v)))).trans
       (by rw [sum_add_distrib]; exact Nat.add_le_add_left (active_endpoint_count_le π m) _))
 
-lemma extended_state_factor_count_le : o097893 (fun p : X × _ => extendedSlotState (z := z) π m st p.1 p.2 ≠ none) +
-    o097893 (fun p : X × _ => extendedLocalFactor π cl m op p.1 p.2 ≠ 1) ≤
-      ∑ v, (o097893 (st v · ≠ none) + o097893 (op v · ≠ 1)) + 4 * ∑ k, ∑ o, m k o := by
+lemma extended_state_factor_count_le : countSatisfying (fun p : X × _ => extendedSlotState (z := z) π m st p.1 p.2 ≠ none) +
+    countSatisfying (fun p : X × _ => extendedLocalFactor π cl m op p.1 p.2 ≠ 1) ≤
+      ∑ v, (countSatisfying (st v · ≠ none) + countSatisfying (op v · ≠ 1)) + 4 * ∑ k, ∑ o, m k o := by
   refine le_trans (add_le_add (card_sum_le_sum_add_twice_sum π m (q := fun v => (st v · ≠ none)) ?_ ?_)
     (card_sum_le_sum_add_twice_sum π m (q := fun v => (op v · ≠ 1)) ?_ ?_)) (by rw [sum_add_distrib]; omega)
   all_goals (intro v a h; contrapose h; simp_all [extendedSlotState, extendedLocalFactor, edgeSlotState, edgeEqualityFactor, funext_iff])
 
 lemma edge_slot_count_le :
-    o097893 (fun p : X × _ => ∃ t, extendedSlotState (z := z) π m st p.1 p.2 = some (some (.inr t))) ≤
+    countSatisfying (fun p : X × _ => ∃ t, extendedSlotState (z := z) π m st p.1 p.2 = some (some (.inr t))) ≤
     2 * ∑ k, ∑ o, m k o := by
   refine le_trans (card_sum_le_sum_add_twice_sum π m (q := fun _ (_ : Λ) => False) ?_ ?_) (by simp)
   all_goals (rintro v a ⟨t, h⟩; by_contra h'; simp_all [extendedSlotState, edgeSlotState])

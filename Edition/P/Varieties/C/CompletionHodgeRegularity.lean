@@ -36,7 +36,7 @@ theorem exists_preimage_fixed_projectors (pl : SpectralProjectorFacts) (hKaehler
   have hPerpStable : ∀ j, ∀ y ∈ P.lefschetzSubalgebra, ∀ u ∈ P.harmonicSubspaceᗮ, (prob n j y).completion u ∈ P.harmonicSubspaceᗮ := fun j y hy u hu => (hm1Spec _).2.2.1 (by
     rw [(m1 (prob n j y) (Algebra.adjoin_le (Set.singleton_subset_iff.2 hy) (Polynomial.aeval_mem_adjoin_singleton ℂ y))).2 u, (hm1Spec u).2.2.2 hu,
       Matrix.mulVec_zero])
-  have f670928 : ∀ j (y : S →L[ℂ] S), prob n j (toEnd3 y) = toEnd3 (prob n j y) := fun j y => Polynomial.aeval_algHom_apply continuousToEndAlgHom y _
+  have hProbToEnd : ∀ j (y : S →L[ℂ] S), prob n j (toEnd3 y) = toEnd3 (prob n j y) := fun j y => Polynomial.aeval_algHom_apply continuousToEndAlgHom y _
   have hWeightNeg : IsAdEigenvector (toEnd3 (P.N - P.h)) P.halfDifferentialMinusCommutator (-2) := by
     show (toEnd3 P.N - toEnd3 P.h) * P.halfDifferentialMinusCommutator - P.halfDifferentialMinusCommutator * (toEnd3 P.N - toEnd3 P.h) = _
     rw [sub_mul, mul_sub, sub_sub_sub_comm, hKillInv, hKillMul, ← sub_smul]
@@ -47,11 +47,11 @@ theorem exists_preimage_fixed_projectors (pl : SpectralProjectorFacts) (hKaehler
   have hSl2Weights : HasSl2Weights n (toEnd3 (P.N - P.h)) := (Polynomial.aeval_algHom_apply continuousToEndAlgHom (P.N - P.h) _).trans ((congrArg continuousToEndAlgHom hWeightsMinus).trans (map_zero _))
   have hMapFrobZero : ∀ s, prob n 1 (P.N - P.h) (P.halfDifferentialMinusCommutator s) = P.halfDifferentialMinusCommutator (prob n 0 (P.N - P.h) s) := fun s => by
     have := (((pl _ n _).2.2.1 hSl2Weights).2.2.2.2.2.2.1 _ hWeightNeg).2.1 0
-    rw [f670928, f670928] at this
+    rw [hProbToEnd, hProbToEnd] at this
     exact LinearMap.congr_fun this s
   have hMapFrobK : ∀ s, prob n k (P.N + P.h) (P.halfDifferentialMinusCommutator s) = P.halfDifferentialMinusCommutator (prob n k (P.N + P.h) s) := fun s => by
     have := ((pl _ n _).1 _ _ hCommFrob).1 k
-    rw [f670928] at this
+    rw [hProbToEnd] at this
     exact LinearMap.congr_fun this s
   have hCommNH : Commute P.N P.h := hAdmissible64.1.sl.hBracket2 ▸ (hAdmissible64.1.hCommNL.mul_right hAdmissible64.1.hNLam).sub_right (hAdmissible64.1.hNLam.mul_right hAdmissible64.1.hCommNL)
   have hCommSumDiff : Commute (P.N + P.h) (P.N - P.h) := ((Commute.refl _).sub_right hCommNH).add_left (hCommNH.symm.sub_right (Commute.refl _))

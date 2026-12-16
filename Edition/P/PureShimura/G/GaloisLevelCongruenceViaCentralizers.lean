@@ -49,8 +49,8 @@ theorem commutator_congr_of_algebraic_projector {z : SquareMatrix D.n ℂ} (a : 
   exact dvd_mulVec_apply (h t) (congr_sub_entry_mem_ideal (k _ (hWCommutesAd t)) i j)
 def fiberTranslationCentralizer (V : ValuationSubring ℂ) (N : ℕ) (U : SquareMatrix D.n ℤ) : Prop := ∀ x, (∀ i, x i ∈ V) → IsInAdjointKernel D x → ∃ x', (∀ i, x' i ∈ V) ∧ IsInAdjointKernel D x' ∧
   ∀ i, (paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x - x') i ∈ placeDividesInt V N
-theorem genericFiberMap (f670928 : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : ForAlmostAllPrimes fun _ V => ∀ N (U : SquareMatrix D.n ℤ), ConsistentWithZero N U → fiberTranslationCentralizer V N U := by
-  obtain ⟨e, hECond, al, -⟩ := f670928 D
+theorem genericFiberMap (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : ForAlmostAllPrimes fun _ V => ∀ N (U : SquareMatrix D.n ℤ), ConsistentWithZero N U → fiberTranslationCentralizer V N U := by
+  obtain ⟨e, hECond, al, -⟩ := hIdempotentExists D
   have ce := (scaleFactor5.SpanProjection.slotOf hECond).map Complex.ofRealHom
   replace al : ∀ i j, IsAlgebraic ℚ (e.map Complex.ofRealHom i j) := fun i j => (al i j).algebraMap
   refine large_primes_mono_imp (large_primes_and_max (commutator_congr_of_algebraic_projector al ce) (large_primes_forall_index fun q : _ × _ => large_primes_mem_valuation (al q.1 q.2))) fun p V _ _ ⟨a, b⟩ N U c x hMem75 hSecondMem3 => ?_
@@ -138,8 +138,8 @@ theorem change_support_weight_bound (hRelation3 : GoodReductionBound2) (is : Is 
       rw [map_mul, map_mul, b, ← mul_assoc, ← map_mul, ← c, ← map_mul, mul_assoc, γ.mul_inv, mul_one]) (fun i => by
     rw [eg _ ((indicatorWeight is).2 ⟨_, hγ, e⟩), eg _ ((indicatorWeight is).2 ⟨_, hβ, e'⟩), hOneLeZ2]) _ r', T.ev_smul_action, sub_self]
 
-theorem galois_level_congruence_holds (f670928 : scaleFactor5.AlgebraicIdempotentExists) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (hRelation3 : GoodReductionBound2) (size2 : CongruenceSubgroupLevelData) : GaloisActionLevelCongruence := fun D C M T o m M0 hCubeMul is => by
-  refine large_primes_mono_imp (large_primes_and_max (genericFiberMap f670928 D) (size2 D C M T o m M0 hCubeMul is).2.1) fun p V hp _ ⟨cm, size2⟩ lt σ y y' u Ψ N j A k _ a cN l => ?_
+theorem galois_level_congruence_holds (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (hRelation3 : GoodReductionBound2) (size2 : CongruenceSubgroupLevelData) : GaloisActionLevelCongruence := fun D C M T o m M0 hCubeMul is => by
+  refine large_primes_mono_imp (large_primes_and_max (genericFiberMap hIdempotentExists D) (size2 D C M T o m M0 hCubeMul is).2.1) fun p V hp _ ⟨cm, size2⟩ lt σ y y' u Ψ N j A k _ a cN l => ?_
   obtain ⟨A', l', hEq, -⟩ := size2 lt N j cN
   obtain rfl : A = A' := Subgroup.ext fun g => (l g).trans (l' g).symm
   obtain ⟨u', wf, k', -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ y y' u k).1

@@ -52,7 +52,7 @@ theorem pp_symm (w : Valuation F Γ) {u : Fin 4 → F} (hu : ArithmeticCore.Diop
 theorem full_bound_le_of_cross_pair_bounds (w : Valuation F Γ) {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (hPairZeroThreeLe : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h13 : pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u)
     (hPairZeroTwoLe : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h12 : pp D w u 1 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) :
-    ArithmeticCore.DiophantineExamples.f670928 D w u ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    ArithmeticCore.DiophantineExamples.pairValuationSup D w u ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
   have hPairZeroOneLe : pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_left _ _
   have h23 : pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_right _ _
   have hFinCases : ∀ i : Fin 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide
@@ -63,7 +63,7 @@ theorem full_bound_le_of_cross_pair_bounds (w : Valuation F Γ) {u : Fin 4 → F
       | assumption
       | (rw [pp_self D w hu]; exact zero_le')
       | rwa [pp_symm D w hu]
-  unfold ArithmeticCore.DiophantineExamples.f670928
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup
   exact Finset.sup_le fun c _ => key c.1 c.2
 
 theorem scaled_seventh_pow_le_max {N P Q R S X Y Z : Γ} (hN : N ≠ 0) (hP : P ≤ N) (hQ : Q ≤ N) (hR : R ≤ N)

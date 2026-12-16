@@ -100,7 +100,7 @@ theorem cast_val_of_dvd (x : OptimalSubvarietyInputs) {F : ℕ → ℕ} (γ : Gr
   refine ⟨n, ⟨fun i => symplecticBlock e (β *ᵥ Pi.single i 1), fun i => symplecticBlock e ((jNumeratorPoly2 D ℚ - β * e.α) *ᵥ Pi.single i 1), realScaledPeriod μ, MixedShimura2.tau2 (e.σ μ).1,
     Fintype.linearIndependent_iff.2 fun c o => congrFun (?_ : c = 0), fun i j => ?_, fun _ => (rho_block_decomposition e x _).2.1, fun _ => (rho_block_decomposition e x _).2.1,
     fun _ => ⟨fun _ => hProjectedCommute _ _ (a.beta_mulVec_mem_grade_zero _), fun _ => hProjectedCommute _ _ (z0 _)⟩, (sigma_coordinates e m).1.1.2, (((x.G.f.hCoefficientNorm g).1 _ (sigma_coordinates e m).1.1.2).2.2.2.2 _).2 (matrix_ext_of_map_dual_eq fun φ => ?_)⟩,
-    (le_of_add_le_left hDataCondition).trans ((s.up (i := 0)).trans l), (o097893 s _ _).trans l, fun i => hEntryBound _ ⟨degreeBlock s _⟩, fun i => hEntryBound _ ⟨degreeBlock s _⟩⟩
+    (le_of_add_le_left hDataCondition).trans ((s.up (i := 0)).trans l), (le_affineLineGrading_of_le s _ _).trans l, fun i => hEntryBound _ ⟨degreeBlock s _⟩, fun i => hEntryBound _ ⟨degreeBlock s _⟩⟩
   · rw [scaleChain] at o
     have := congrArg (e.α *ᵥ ·) (f (β *ᵥ c - slotDegree D ℚ (β *ᵥ c) • D.w) (sub_mem (S := Submodule ℚ _) (a.beta_mulVec_mem_grade_zero c) ((G D ℚ 0).smul_mem _ w0)) ?_)
     · simpa [mulVec_sub, mulVec_smul, annihilates_weight_vector e, a.inv] using this

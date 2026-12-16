@@ -114,6 +114,6 @@ theorem bounded_section_of_symplectic_data [levelPowerOperator s g 0] [levelPowe
   have : smallCols ℚ s (k.v ℚ x) 30 := ⟨degreeBlock s _ (b := of fun i j => (k.E j *ᵥ x) i)⟩
   have : smallCols ℚ s (k.a ℚ x) 30 := ⟨degreeBlock s _ (b := ∑ j, k.E j * ad D.L ℚ x * k.F j - slotDegree D ℚ x • 1)⟩
   have : smallCols ℚ s (-slotDegree D ℚ x) 30 := ⟨degreeBlock s _⟩
-  have : levelPowerOperator s g 30 := ⟨o097893 s _ _⟩
+  have : levelPowerOperator s g 30 := ⟨le_affineLineGrading_of_le s _ _⟩
   exact ⟨inferInstance, hCompat7 (i := 30)⟩
 end ShimuraComponentBounds.E

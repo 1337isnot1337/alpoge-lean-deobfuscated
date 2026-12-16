@@ -45,7 +45,7 @@ theorem minimalPrimes_bounded (b : ContainsSpecialLinear2 R) (c : Fintype.card �
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) g).comp₂ (S := fun _ => C)
   have h := defectIdeal ((κ → Fin (d + 1)) → (κ → Fin (d + 1)) → ℂ) κ _ (fun p => C p.2 p.2 ∧ ∀ t : Fin (i + 1) → κ → ℂ, t 0 = p.2 →
     (∀ j : Fin i, C (t j.castSucc) (t j.succ)) → C (t (Fin.last i)) (t (Fin.last i)) ∧
-      ∀ l, ∑ μ, p.1 l μ * ∏ x, t (Fin.last i) x ^ (μ x : ℕ) = 0) a ((hcLe3 b).exists_model_with_given_periods 30) (o097893 _ _ _) (o097893 _ _ _) (predicate_bound_at_level (hcLe3 b) 30)
+      ∀ l, ∑ μ, p.1 l μ * ∏ x, t (Fin.last i) x ^ (μ x : ℕ) = 0) a ((hcLe3 b).exists_model_with_given_periods 30) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (predicate_bound_at_level (hcLe3 b) 30)
   rw [← A_comp_A 4 30, Set.ext fun w => (mem_iterate_iff degree_closure_closed.1 r i w).trans (show _ ↔ w ∈ {w | _} from and_congr_right' (forall₃_congr fun t _ _ => e _))]
   exact ⟨h.1, fun q u => (h.2 q (mem_insert_of_mem _ u)).1⟩
 variable [Countable k] {B : ℕ → Set (κ → ℂ)} {O : Set (κ → ℂ)}
@@ -73,7 +73,7 @@ theorem subset_boundedDegreeClosure (m : ℕ) : ∀ R ρ, ContainsSpecialLinear2
     rw [A_comp_A] at t
     obtain ⟨Y, hYProperty, y2, x, x1, hXSpec⟩ | o := drop r (iterate_closed r degree_closure_closed i) (fun w u => h w (iterate_subset i u)) st
       (ball _ i ρ (hBSubset (Nat.add_le_add_left (li.trans ((hcLe3 b).up (i := 34) (j := 70))) ρ))) (fun x u => (s ρ x u).2.1) t.1 t.2
-      (o097893 (hcLe3 b) ((hcLe3 b).affineLineGrading 68 * (hcLe3 b).affineLineGrading 68) 70)
+      (le_affineLineGrading_of_le (hcLe3 b) ((hcLe3 b).affineLineGrading 68 * (hcLe3 b).affineLineGrading 68) 70)
     · exact (cn Y y2 ρ x x1 hXSpec).trans (hYProperty.trans (iterate_subset i))
     exact fun w u => (ih (A 70 R) ρ (b.trans (le_iterate7 70 R)) (c.trans (le_iterate7 70 R)) (P.predicate_bound_mono g (le_iterate7 70 R)) (by omega) o u).imp_right
       fun a P l z => a P (l.trans (le_iterate7 70 R)) fun x e => z x (hBMonotone (Nat.le_add_right _ _) e)

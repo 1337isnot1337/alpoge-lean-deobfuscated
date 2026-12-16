@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FinitenessEstimates.Ab
 open PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 variable {s : Sc} {D : Datum2} {c c₁ c₂ i j : ℕ}
 open Matrix Complex PureShimura2.L PureShimura2.Datum2 Filter
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates cartan_form_lie_y ResidueVector minusProj_idempotent ratEmbed_mul padic_cast_mul mul_projections_of_mul_eq_neg_I mul_plusProj_of_mul_eq_I minusProj_intertwine)
@@ -81,9 +81,9 @@ theorem frobenius_bound_at_level25 (ch : N.BoundedFrobeniusPrime) (idealUnit : N
 open Pointwise in
 theorem secondary_bound_at_level25 (lv : F.CanonicalHeights2) [levelPowerOperator s D.n 0] [levelPowerOperator s c₁ 9] [levelPowerOperator s c₂ 9] (hs : chartConst2 D c₁) (hg : heightOrSubspaceConst D.n c₂) : ExponentVector s 25 (chartBoundConst D) := by
   obtain ⟨e, he⟩ : ∃ e : ℕ, e = c₁ * (c₁ + 1) + 1 := ⟨_, rfl⟩
-  have : levelPowerOperator s e 12 := ⟨he ▸ o097893 s _ _⟩
+  have : levelPowerOperator s e 12 := ⟨he ▸ le_affineLineGrading_of_le s _ _⟩
   obtain ⟨c₃, _, h₃⟩ := dominanceTransferBound s (2 * (c₁ + 1) * Fintype.card (Fin D.n) ^ 2) (2 * (c₁ + 1) * Fintype.card (Fin D.n) ^ 2) (e * 2 + e * c₂)
-  refine ⟨c₃ + c₁, ⟨o097893 s _ _⟩, fun G _ ρ 𝒯 A B F hA hB η v sh hV τ hτ _ h0 hη hw => ?_⟩
+  refine ⟨c₃ + c₁, ⟨le_affineLineGrading_of_le s _ _⟩, fun G _ ρ 𝒯 A B F hA hB η v sh hV τ hτ _ h0 hη hw => ?_⟩
   have hInverseActionBound : TaggedSlotIndex (ρ false) A⁻¹ B := fun a ha => by
     have h := sh a⁻¹ ha
     rw [map_inv, inv_inv] at h

@@ -347,7 +347,7 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
     (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (X L : Γ) (hb : NondegenerateSolution D b) (hF : Flat S b X) (hS : normalizedField S b L)
     (hem : firstPairMaxRatio S.projectedUnitValuation b < 1) (hN : ¬ LocalConfiguration S.projectedUnitValuation b) (hX : X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation b ^ 4 * L ^ 2) :
     S.projectedUnitValuation (b 0) = S.projectedUnitValuation (b 1) ∧ S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation b ∧ S.projectedUnitValuation (b 3) = maxCoordValuation S.projectedUnitValuation b ∧
-      S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2 := by
+      S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2 := by
   have hA := coordinate_max_eq_pair_max S.projectedUnitValuation b
   have hNonzero : ∀ i, S.projectedUnitValuation (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff _).2 (hb.ne i)
   have hMaxPos : 0 < maxCoordValuation S.projectedUnitValuation b :=
@@ -367,17 +367,17 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
     rw [hPairEqMax, min_eq_left hPairLtMax.le, hRatioDef]
   have he0 : firstPairMaxRatio S.projectedUnitValuation b ≠ 0 := div_ne_zero hPairMaxPos.ne' hMaxPos.ne'
   have hComboNe : S.projectedUnitValuation (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff _).2 (hb.exists_nondegenerate_index 0 1 (by decide))
-  have hCostNe : f670928 D S.projectedUnitValuation b ≠ 0 := by
-    unfold f670928
+  have hCostNe : normalizedBracketSup D S.projectedUnitValuation b ≠ 0 := by
+    unfold normalizedBracketSup
     refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hComboNe) ?_)) (pow_ne_zero _ hMaxPos.ne')
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D b q.1 q.2))
       (Finset.mem_univ (0, 1))
-  have hp : f670928 D S.projectedUnitValuation b = L * firstPairMaxRatio S.projectedUnitValuation b := by
+  have hp : normalizedBracketSup D S.projectedUnitValuation b = L * firstPairMaxRatio S.projectedUnitValuation b := by
     have h := hS.1
     unfold pairNormalizedMinorBound at h
     rw [hDegreeEq18] at h
     exact (div_eq_iff he0).1 h
-  have hXe : X = S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation b * f670928 D S.projectedUnitValuation b) ^ 2 := by
+  have hXe : X = S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b) ^ 2 := by
     rw [hX, hp]
     simp only [pow_succ, pow_zero, one_mul, mul_comm, mul_assoc, mul_left_comm]
   have h4 : S.projectedUnitValuation 4 = S.projectedUnitValuation 2 * S.projectedUnitValuation 2 := by
@@ -410,7 +410,7 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
       unfold octicDifference
       refine Valuation.map_sub_le _ ?_ ?_ <;> rw [map_pow] <;>
         exact pow_le_pow_left₀ zero_le (by simp) 8
-    have hQ : 0 < f670928 D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4 :=
+    have hQ : 0 < normalizedBracketSup D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4 :=
       zero_lt_iff.2 (mul_ne_zero (pow_ne_zero _ hCostNe) (pow_ne_zero _ he0))
     have hnb : normalizedOcticDifference S.projectedUnitValuation b ≠ firstPairMaxRatio S.projectedUnitValuation b ^ 8 := by
       intro h
@@ -419,7 +419,7 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
         refine max_eq_left (mul_le_of_le_one_left zero_le ?_)
         rw [h4]
         exact mul_le_one' hTwoSmall.le hTwoSmall.le
-      have hpos : octicPairingBoundTerm D S.projectedUnitValuation b = f670928 D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4 := by
+      have hpos : octicPairingBoundTerm D S.projectedUnitValuation b = normalizedBracketSup D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4 := by
         unfold octicPairingBoundTerm
         rw [hmax, h, div_eq_iff (mul_ne_zero (pow_ne_zero _ he0) (pow_ne_zero _ he0))]
         simp only [pow_succ, pow_zero, one_mul, mul_comm, mul_assoc, mul_left_comm]
@@ -427,12 +427,12 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
         rw [← hz2]
         unfold primaryBoundSquared
         exact le_max_of_le_left (le_max_right _ _)
-      have hX2 : X ^ 2 = S.projectedUnitValuation 2 * (S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4)) := by
+      have hX2 : X ^ 2 = S.projectedUnitValuation 2 * (S.projectedUnitValuation 2 * (normalizedBracketSup D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4)) := by
         rw [hXe]
         simp only [pow_succ, pow_zero, one_mul, mul_comm, mul_assoc, mul_left_comm]
       rw [hpos, hX2] at hle
       have h1 := mul_lt_of_lt_one_left hQ hTwoSmall
-      have h2 := mul_le_of_le_one_left (zero_le (a := S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4)))
+      have h2 := mul_le_of_le_one_left (zero_le (a := S.projectedUnitValuation 2 * (normalizedBracketSup D S.projectedUnitValuation b ^ 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 4)))
         hTwoSmall.le
       exact absurd (hle.trans h2) (not_le.2 h1)
     have hlt : S.projectedUnitValuation (octicDifference b) < max (S.projectedUnitValuation (b 0)) (S.projectedUnitValuation (b 1)) ^ 8 := by
@@ -449,12 +449,12 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
     have h23 : S.projectedUnitValuation (b 2) = S.projectedUnitValuation (b 3) := values_eq_of_eighth_pow_diff_lt S.projectedUnitValuation (b 2) (b 3) _ hPairEqMax hDiffLtPow
     have h2 : S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation b := by rw [← hPairEqMax, ← h23, max_self]
     refine ⟨hVal01_2, h2, h23 ▸ h2, ?_⟩
-    have hProductBound34 : o153732 D S.projectedUnitValuation b * f670928 D S.projectedUnitValuation b ≤ S.projectedUnitValuation 2 * X := by
+    have hProductBound34 : o153732 D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b ≤ S.projectedUnitValuation 2 * X := by
       unfold secondaryBound at hZBound
       split_ifs at hZBound with hc
       · exact hZBound
       · exact absurd (by rw [hz2, hXe]) hc
-    have hnn : o153732 D S.projectedUnitValuation b ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * f670928 D S.projectedUnitValuation b := by
+    have hnn : o153732 D S.projectedUnitValuation b ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b := by
       refine le_of_mul_le_mul_right (hProductBound34.trans (le_of_eq ?_)) (zero_lt_iff.2 hCostNe)
       rw [hXe, h4]
       simp only [pow_succ, pow_zero, one_mul, mul_comm, mul_assoc, mul_left_comm]
@@ -511,7 +511,7 @@ theorem exists_common_log_derivative_approx {K F : Type} [Field K] [CharZero K] 
     (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (L : Γ) (hb : NondegenerateSolution D b) (hS : normalizedField S b L) (hem : firstPairMaxRatio S.projectedUnitValuation b < 1)
     (hN : ¬ LocalConfiguration S.projectedUnitValuation b) (hVal01_2 : S.projectedUnitValuation (b 0) = S.projectedUnitValuation (b 1)) (h2 : S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation b)
     (h3 : S.projectedUnitValuation (b 3) = maxCoordValuation S.projectedUnitValuation b)
-    (hp : S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2) :
+    (hp : S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2) :
     ∃ κ : K, S.projectedUnitValuation (lam D b - algebraMap K F κ) < S.projectedUnitValuation (algebraMap K F κ) ∧
       S.projectedUnitValuation (D (octicDifference b / b 3 ^ 8) / (octicDifference b / b 3 ^ 8) - algebraMap K F (8 * κ)) <
         S.projectedUnitValuation (algebraMap K F (8 * κ)) := by
@@ -525,7 +525,7 @@ theorem exists_common_log_derivative_approx {K F : Type} [Field K] [CharZero K] 
   set w := S.projectedUnitValuation with hw
   set N := maxCoordValuation w b with hNSpec
   set m := w (b 0) with hmDef
-  set E := f670928 D w b with hEEq
+  set E := normalizedBracketSup D w b with hEEq
   set T := max (w (lam D b)) E with hTDef
   have hMaxNe6 : 0 < N := h2 ▸ hpos 2
   have hm0 : 0 < m := hpos 0
@@ -653,7 +653,7 @@ theorem exists_common_log_derivative_approx {K F : Type} [Field K] [CharZero K] 
   have hELtLam : E < w (lam D b) := by
     have hs : E * N ^ 2 ≤ m * N * T := by
       rw [hEEq]
-      unfold f670928
+      unfold normalizedBracketSup
       rw [div_mul_cancel₀ _ (pow_ne_zero 2 hMaxNe6.ne')]
       exact Finset.sup_le fun q _ => hDigitBound4 q.1 q.2
     by_contra hc

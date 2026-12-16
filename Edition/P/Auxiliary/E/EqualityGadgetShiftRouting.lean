@@ -32,7 +32,7 @@ lemma zero_constraint_realizable (en : P → Bool → V) (T : S → Prop) (v : S
 lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E → H} {mv : ℕ → E → Option G}
     (step : ∀ i e, pos (i + 1) e = pos i e + (mv i e).elim 0 g) (i : ℕ) :
     CanRouteEqualities 𝓦 ((4 * i + 3) * card E) (permutationEdgeEndpoint fun o => Equiv.addRight (g o))
-      (fun p => ∑ s : Fin i, o097893 fun e => pos s e = p.1 ∧ mv s e = some p.2)
+      (fun p => ∑ s : Fin i, countSatisfying fun e => pos s e = p.1 ∧ mv s e = some p.2)
       (pos 0) (pos i) := by
   induction i with
   | zero =>

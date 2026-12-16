@@ -50,12 +50,12 @@ theorem combine_level_three_scale_bounds (v : Environment) (ch : PeriodCoordinat
   have : levelPowerOperator (ackScale 0 g') (c δ) 0 := ⟨le_self_add⟩
   have z : k * (1 + (ackScale 0 g').affineLineGrading 2 ^ ZilberPink3.A.levelStepCount (Fintype.card (Fin (C.r 3)))) ≤ A 1 (c δ + b) := by
     rw [ZilberPink3.A.levelStepCount]
-    exact (o097893 (ackScale 0 g') _ 20).trans (scale_twenty_le_ack_six g')
+    exact (le_affineLineGrading_of_le (ackScale 0 g') _ 20).trans (scale_twenty_le_ack_six g')
   unfold Comp2 Optimal2 sectionMassDefect dim chains2 Subvariety2
   rw [show Closed2 D.L D.y₀ (level2 D.L D.y₀ 3) = _ from h.e]
-  refine ⟨hWidthBound, (Nat.cast_le.1 hGenAux).trans ((o097893 (ackScale 0 g') _ 20).trans (scale_twenty_le_ack_six g')), fun W o => ⟨W, ?_, ⟨o.1, subset_rfl⟩, fun _ u _ => u.2⟩⟩
-  obtain ⟨𝒢, hGSpec, hGMem⟩ := ZilberPink3.A.hShiftPartition fx B.model o.1 (ω := (ackScale 0 g').affineLineGrading 2) (o097893 _ _ _) fun i => let ⟨_, P, a, p⟩ := ternaryWeights W o i
-    ⟨P, p.1, isDefinedAtLevel.coordDual_mono2 p.2.1 ((Nat.cast_le.1 a).trans (o097893 _ _ _)), p.2.2⟩
+  refine ⟨hWidthBound, (Nat.cast_le.1 hGenAux).trans ((le_affineLineGrading_of_le (ackScale 0 g') _ 20).trans (scale_twenty_le_ack_six g')), fun W o => ⟨W, ?_, ⟨o.1, subset_rfl⟩, fun _ u _ => u.2⟩⟩
+  obtain ⟨𝒢, hGSpec, hGMem⟩ := ZilberPink3.A.hShiftPartition fx B.model o.1 (ω := (ackScale 0 g').affineLineGrading 2) (le_affineLineGrading_of_le _ _ _) fun i => let ⟨_, P, a, p⟩ := ternaryWeights W o i
+    ⟨P, p.1, isDefinedAtLevel.coordDual_mono2 p.2.1 ((Nat.cast_le.1 a).trans (le_affineLineGrading_of_le _ _ _)), p.2.2⟩
   refine ⟨{f | (∃ n ≤ A 1 (c δ + b), IsForm2 D.L D.y₀ (D.level2 3) n f) ∧ ∀ y ∈ W, ∀ G, IsAdaptedFrame2 D.L D.y₀ y G → f G = 0},
     fun _ => And.left, Subset.antisymm (fun y u => ⟨(hGMem.le u).1, fun f p => p.2 y u⟩) fun y u => hGMem.ge ⟨u.1, fun P p => ?_⟩⟩
   obtain ⟨⟨n, l, m⟩, -⟩ := hGSpec P p

@@ -202,8 +202,8 @@ theorem codimension_of_inner_count : codimensionFromInnerCount := by
 
 theorem block_dimension_of_total_and_codim : blockDimensionFromTotalAndCodim := by
   intro tot hTotal ι _ _ dep C₀ S hS t ht Z hO hM
-  have hC₂ : 0 ≤ growthError (o097893 dep) C₀ := by unfold growthError growthTimesEightB hPairRel; positivity
-  show |size2 (S.blockRelationSpace t Z) - (size2 Z - size2 (S.X.CoordPolynomial S.P))| ≤ (offsetError (o097893 dep) C₀ + growthError (o097893 dep) C₀ + 2) * S.P.ε * S.X.relativeMass S.P
+  have hC₂ : 0 ≤ growthError (coordIndexCard dep) C₀ := by unfold growthError growthTimesEightB hPairRel; positivity
+  show |size2 (S.blockRelationSpace t Z) - (size2 Z - size2 (S.X.CoordPolynomial S.P))| ≤ (offsetError (coordIndexCard dep) C₀ + growthError (coordIndexCard dep) C₀ + 2) * S.P.ε * S.X.relativeMass S.P
   obtain ⟨t₁, t₂⟩ := abs_le.1 (tot dep C₀ S hS t ht)
   have hBound := hTotal dep C₀ S hS t ht
   have hRelation := LatticePointCounting.dim_sup_map_sub_eq S.monomialActionMatrix ((S.leadingCoefficientSpace t).pow _) (S.m.lift Z)
@@ -214,7 +214,7 @@ theorem block_dimension_of_total_and_codim : blockDimensionFromTotalAndCodim := 
   rw [S.m.lift_top, top_inf_eq] at u₁ hLift2
   rw [inf_eq_left.2 hM] at z₁ z₂
   rw [dim_pow] at hRelation
-  have pos : 0 ≤ growthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P := mul_nonneg (mul_nonneg hC₂ S.ok.ε_pos.le) S.relativeMass_pos.le
+  have pos : 0 ≤ growthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P := mul_nonneg (mul_nonneg hC₂ S.ok.ε_pos.le) S.relativeMass_pos.le
   rw [AffineWeightedSystem.blockRelationSpace, abs_le]
   constructor <;> linarith [relative_mass_eq_dim_sub S]
 

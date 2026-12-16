@@ -15,17 +15,17 @@ noncomputable section
 namespace PureShimuraBounds2.ThetaEval.ProjectiveModelDescent
 open PureShimura2 PureShimura2.Datum2 MvPolynomial PureShimuraBounds2.termModel
 open Closure3 (natSmulCancels)
-open K (levelPowerOperator IsBoundedDefinable hcLe3 predicate_bound_at_level o097893)
+open K (levelPowerOperator IsBoundedDefinable hcLe3 predicate_bound_at_level le_affineLineGrading_of_le)
 
 theorem projective_model_of_coordinates (lv : PureShimura2.F.CanonicalHeights2) (fr : HasLocalProductExpansion.LocalStructureStatement) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (hOrderAux : HasLocalProductExpansion.AutomorphicClosedSetCriterion) (defectIdeal : K.LatticeIndexBound) (fl : K.boundedPrimitiveElementStatement) (algebraic_height_properties : K.algebraicHeightProperties) : ProjectiveModelOfCoordinates := fun b B => by
   obtain ⟨-, -, ζ, a1, -, -, a3, -⟩ := fl _ {z | flagWeightsSatisfy ((hcLe3 B).affineLineGrading 14) z} ((hcLe3 B).exists_model_with_given_periods 14) fun _ h => h
   refine ⟨ζ, fun D Γ le w ι _ Z r e hK6 l ⟨coordForm, sep, ⟨S, s1, s2⟩, hCoordSpec⟩ reg => ?_⟩
-  have hPolyBound := fun G : MvPolynomial (Fin r) ℂ => hPolyBound (c := (hcLe3 B).affineLineGrading 15) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 20) (o097893 (hcLe3 B) _ 20)
+  have hPolyBound := fun G : MvPolynomial (Fin r) ℂ => hPolyBound (c := (hcLe3 B).affineLineGrading 15) (G := G) algebraic_height_properties a3 (le_affineLineGrading_of_le (hcLe3 B) _ 20) (le_affineLineGrading_of_le (hcLe3 B) _ 20)
   have : levelPowerOperator (hcLe3 B) (Fintype.card ι) 0 := ⟨((Fintype.card_congr e).symm.trans (Fintype.card_fin r)).trans_le (le_of_add_le_right l)⟩
   have d' : coeffBound2 ((hcLe3 B).affineLineGrading 5) fun p : Unit × (ι → ℂ) => p.2 ∈ natSmulCancels D.X Z :=
     (((IsBoundedDefinable.of_dist_le2 (s := hcLe3 B) hCoordSpec).comp (Unit × (ι → ℂ)) (·.2) _).up (by decide)).h
   have I : vanishingIdeal ℂ (natSmulCancels D.X Z) = Ideal.span {f ∈ vanishingIdeal ℂ (natSmulCancels D.X Z) | productCoeff ((hcLe3 B).affineLineGrading 14) f} :=
-    ((defectIdeal Unit ι _ _ () ((hcLe3 B).exists_model_with_given_periods 5) (o097893 (hcLe3 B) _ 5) (o097893 (hcLe3 B) _ 5) d').2 _ (Set.mem_insert _ _)).2 fun j => j.elim
+    ((defectIdeal Unit ι _ _ () ((hcLe3 B).exists_model_with_given_periods 5) (le_affineLineGrading_of_le (hcLe3 B) _ 5) (le_affineLineGrading_of_le (hcLe3 B) _ 5) d').2 _ (Set.mem_insert _ _)).2 fun j => j.elim
   obtain ⟨d, d0, hFrameRelation, up, hDescent⟩ := HasLocalProductExpansion.termModel.hAuxHeight lv fr ho le
   choose θ f1 f2 using fun s => hDescent _ _ (coordForm (e s)).1 (coordForm (e s)).2.1 (coordForm (e s)).2.2
   have res : ∀ y (t : ℂ), (t • Z y ∘ e) ∘ e.symm = t • Z y := fun y t => funext fun i => congrArg (t * Z y ·) (e.apply_symm_apply i)

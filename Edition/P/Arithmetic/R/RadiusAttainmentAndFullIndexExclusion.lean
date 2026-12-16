@@ -230,7 +230,7 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
     have hBaseEq := pp_le_pair_max (D := D) (C.S x).projectedUnitValuation v 1 3
     rw [← hRadiusPerm x, hg, map_mul, map_mul, map_pow, map_pow, map_pow, map_div₀, map_div₀, un 3, un 1, div_self hNormNeZero, one_pow, mul_one,
       ← pp_eq_valuation_of_maximal_coord (un 3)]
-    by_cases z : o153732 D (C.S x).projectedUnitValuation v < f670928 D (C.S x).projectedUnitValuation v
+    by_cases z : o153732 D (C.S x).projectedUnitValuation v < pairValuationSup D (C.S x).projectedUnitValuation v
     · rw [(hCost2 x).2.2 z]
       refine le_max_of_le_left (le_max_of_le_right ?_)
       rw [pairMaxRatio, un 0, un 1, un 2, un 3, max_self, min_self, div_self hNormNeZero, one_pow, div_one]

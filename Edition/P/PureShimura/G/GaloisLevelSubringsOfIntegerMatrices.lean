@@ -61,19 +61,19 @@ theorem exists_power_series_correction (l1 : coefficientNorm2) (routing_lower_bo
     (t : IsMinimalLie 𝔩 τ) (m : 𝔩 ≤ Siegel2.partner τ) (h0 : 0 < N) :
     ∃ b, 0 < b ∧ b ≤ X ∧ ∀ A, intToRat A ∈ 𝔩 → b • A ∈ galoisLevelSubring k τ N := by
   obtain ⟨α, a0, a2, a3, hAlphaSpec⟩ := exists_symplectic_conj_integral_embedding (galoisLevelSubring k τ N) h0 fun x => mem_levelRing_of_reduce_eq (congr_iff_limMatrix_eq.1 (matrix_congr_iff_exists_smul.2 ⟨x, (zero_add _).symm⟩)) (zero_mem _)
-  obtain ⟨t1, t2⟩ := flat_map_tensor_embed (f670928 g) locUnif (fun i => (i, .inl 0)) t
+  obtain ⟨t1, t2⟩ := flat_map_tensor_embed (extendedIndexEquiv g) locUnif (fun i => (i, .inl 0)) t
   obtain ⟨c1, c2, hcSpec⟩ := map_arithmeticAction2 _ α a0
-  obtain ⟨hcLeft, hcRight⟩ := c1 (𝔩.map (hDepL (f670928 g)))
+  obtain ⟨hcLeft, hcRight⟩ := c1 (𝔩.map (hDepL (extendedIndexEquiv g)))
   have u := SymplecticGroup.symplectic_det a0
-  have back : ∀ Y ∈ hcLeft, ∃ Y₀ ∈ 𝔩, α * generatorPencil (hIdem4 (f670928 g)) ℚ Y₀ * α⁻¹ = Y := fun Y y => by
+  have back : ∀ Y ∈ hcLeft, ∃ Y₀ ∈ 𝔩, α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y₀ * α⁻¹ = Y := fun Y y => by
     have e : α * (α⁻¹ * Y * α) * α⁻¹ = Y := by
       rw [← mul_assoc, mul_nonsing_inv_cancel_left _ _ u, mul_nonsing_inv_cancel_right _ _ u]
     obtain ⟨Y₀, hyPos, hY0Eq⟩ := (hcRight _).2 (e ▸ y)
     exact ⟨Y₀, hyPos, by rw [← e, ← hY0Eq]; rfl⟩
-  obtain ⟨b, b1, exists_injective_family_of_distinct_fibers, b2⟩ := H (rationalSymplecticAction α (generatorPencil (f670928 g) ℂ τ)) hcLeft (fun σ s => by
+  obtain ⟨b, b1, exists_injective_family_of_distinct_fibers, b2⟩ := H (rationalSymplecticAction α (generatorPencil (extendedIndexEquiv g) ℂ τ)) hcLeft (fun σ s => by
       obtain ⟨v, hWitness, h3⟩ := o σ s
       replace s := fun a m => s a (hkLe7 m)
-      refine first_joint_of_inputs l1 routing_lower_bound a1 (galois_compatible_tensor_embed (f670928 g) l1 hWitness) a0 h0 fun N' p d => ?_
+      refine first_joint_of_inputs l1 routing_lower_bound a1 (galois_compatible_tensor_embed (extendedIndexEquiv g) l1 hWitness) a0 h0 fun N' p d => ?_
       rw [cast_rat_tensor_embed]
       exact a2 _ (mem_galoisLevelSubring s hWitness h3 p d) (levelRing_antitone p d (symplectic_dual_mem_levelRing l1 s hWitness h3 p)))
     (((hcSpec _ _ hcRight).2.2 _ t1.1.1).2.1 t1) fun Y y => by
@@ -89,7 +89,7 @@ theorem exists_power_series_correction (l1 : coefficientNorm2) (routing_lower_bo
     rw [cast_int_nsmul, cast_int_nsmul]
     refine sub_eq_zero.1 (trace_form_nondegenerate overflow_le_bucket_capacity t.1 _ (sub_mem (𝔩.smul_mem _ hA) (𝔩.smul_mem _ hyPos)) fun Y y => ?_)
     have := q _ ((hcRight _).1 ⟨Y, y, rfl⟩)
-    change ((_ - _) * (α * generatorPencil (hIdem4 (f670928 g)) ℚ Y * α⁻¹)).trace = 0 at this
+    change ((_ - _) * (α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹)).trace = 0 at this
     rw [sub_mul, trace_sub, smul_mul_assoc, trace_smul, e, ← hY0Eq, ← mul_assoc, trace_mul_comm _ α⁻¹, mul_assoc _ α⁻¹,
       nonsing_inv_mul_cancel_left _ _ u, mul_assoc α, nonsing_inv_mul_cancel_left _ _ u, ← map_mul, tensor_embed_trace] at this
     rw [sub_mul, trace_sub, smul_mul_assoc, smul_mul_assoc, trace_smul, trace_smul]

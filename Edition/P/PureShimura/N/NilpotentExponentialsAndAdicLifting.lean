@@ -53,7 +53,7 @@ theorem pi_dvd_exp_neg_mul_of_weight_lt (f : isWeightTriangular H μ k) (i j : F
 theorem weightLowerTriangular_mul_inv (f : isWeightTriangular H μ (g * k)) (f' : isWeightTriangular H μ (Y * k)) (u : IsUnit Y.det) (v : IsUnit k.det) : isWeightTriangular H μ (g * Y⁻¹) := by
   have := isWeightTriangular_mul f (inv10 f' (det_mul Y k ▸ u.mul v))
   rwa [Matrix.mul_inv_rev, ← mul_assoc, mul_nonsing_inv_cancel_right _ _ v] at this
-theorem o097893 (K : KeyAssumptions p H μ Λ) (o : a.withinBounds p H μ Λ) (d : isChartPlace p I π) (x : R →+* A) (u : isLatticeAutomorphism H Λ g)
+theorem exists_lift_weightTriangular_mul_inv (K : KeyAssumptions p H μ Λ) (o : a.withinBounds p H μ Λ) (d : isChartPlace p I π) (x : R →+* A) (u : isLatticeAutomorphism H Λ g)
     (h : ∀ i j, H.wt i ⬝ᵥ μ < H.wt j ⬝ᵥ μ → π ∣ g i j) :
     ∃ x' Y, AsympMonotone (Ideal.span {π}) x x' ∧ IsPrimrecBoundedIndex H a I x x' Y ∧ isLatticeAutomorphism H Λ Y ∧ isWeightTriangular H μ (g * Y⁻¹) := by
   obtain ⟨Z, ⟨z, f⟩, -⟩ := (K.hgZero2 _ _ a o A I π x d).2 g u h

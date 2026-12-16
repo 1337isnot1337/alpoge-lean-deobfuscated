@@ -121,23 +121,23 @@ theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFa
   have : levelPowerOperator (scaleOfGrowthBound g b) r 2 := ⟨n1⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) k 2 := ⟨neg_one_zpow_mul_self3⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) j 3 := ⟨hjEq.le.trans (ack_iterate_le g b 2 1 le_rfl)⟩
-  have a1 : R * M ^ D.n ^ 2 ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := o097893 _ _ _
+  have a1 : R * M ^ D.n ^ 2 ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := le_affineLineGrading_of_le _ _ _
   obtain ⟨m, m1, u, q, hConstruct⟩ := cast_val_of_dvd M0 hCubeMul B wt aevalTower_aeval_scaled sh Q (R' := (scaleOfGrowthBound g b).affineLineGrading 3) (scaleOfGrowthBound g b).up ⟨inf_le_right.trans (le 3 hCubeMul),
     (Nat.mul_pos (Nat.pos_of_ne_zero i0) v.2.1).trans_eq mu, mu.ge.trans ((Nat.mul_le_mul (hIndexSpec.trans t1) v.2.2).trans a1)⟩
-    inf_le_right i0 ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (o097893 _ _ _) n1 neg_one_zpow_mul_self3 hjEq.ge
+    inf_le_right i0 ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (le_affineLineGrading_of_le _ _ _) n1 neg_one_zpow_mul_self3 hjEq.ge
   generalize (Γ ⊓ D.level2 M).relIndex (D.level2 M) = N at u q hConstruct hIndexSpec
   have : levelPowerOperator (scaleOfGrowthBound g b) N 0 := ⟨hIndexSpec.trans t1⟩
-  have a2 : (scaleOfGrowthBound g b).affineLineGrading 4 * (k * j + 1) ^ D.n ≤ (scaleOfGrowthBound g b).affineLineGrading 9 := o097893 _ _ _
+  have a2 : (scaleOfGrowthBound g b).affineLineGrading 4 * (k * j + 1) ^ D.n ≤ (scaleOfGrowthBound g b).affineLineGrading 9 := le_affineLineGrading_of_le _ _ _
   have : levelPowerOperator (scaleOfGrowthBound g b) m 9 := ⟨m1.trans ((Nat.mul_le_mul ((scaleOfGrowthBound g b).succ_of_scale_by_q 3).ge (Nat.pow_le_pow_right (Nat.succ_pos _)
     ((Nat.div_le_self _ _).trans (Matrix.rank_le_width _)))).trans a2)⟩
-  have a3 : D.n + r + j + N + m ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := o097893 _ _ _
-  have hSumLe : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := o097893 _ _ _
+  have a3 : D.n + r + j + N + m ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := le_affineLineGrading_of_le _ _ _
+  have hSumLe : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   have hFScale : F ((scaleOfGrowthBound g b).affineLineGrading 1) ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := ((scaleOfGrowthBound g b).succ_of_scale_by_q 1).ge.trans (scaleOfGrowthBound g b).up
   obtain ⟨Φ, u', q', p1, c1, valuation_condition_algebraic_iff⟩ := scaleChain D M k r θ 𝒯 M0 hCubeMul B wt j N m u _ q _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 12) a3
-    (hBetaLe5.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, o097893 _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hConstruct
+    (hBetaLe5.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, le_affineLineGrading_of_le _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hConstruct
   have e : A 20 ((scaleOfGrowthBound g b).affineLineGrading 12) ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := (ack_iterate_le g b 12 3 le_rfl).trans (scaleOfGrowthBound g b).up
   have e' : A 1 ((scaleOfGrowthBound g b).affineLineGrading 15) ≤ (scaleOfGrowthBound g b).affineLineGrading 16 := (ack_iterate_le g b 15 1 le_rfl).trans (scaleOfGrowthBound g b).up
-  exact model_pair_mono (eq_zero_of_zsmul_eq_zero M0 hCubeMul B wt hFlatRep re hFinMod one (le 1 (one_dvd M)) hJCastNonneg ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe (o097893 _ _ _) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up)
+  exact model_pair_mono (eq_zero_of_zsmul_eq_zero M0 hCubeMul B wt hFlatRep re hFinMod one (le 1 (one_dvd M)) hJCastNonneg ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe (le_affineLineGrading_of_le _ _ _) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up)
     ⟨p1.1.trans e, fun μ => bounded_polynomial_root_mono (p1.2 μ) e⟩ c1 valuation_condition_algebraic_iff) ((ack_iterate_le g b 16 3 e').trans (scaleOfGrowthBound g b).up)
 end
 theorem pair2 : ModelPairConstruction := fun aevalTower_aeval_scaled sh scaleChain hFlatRep re hFinMod F ok al n L J M s m sl M0 hCubeMul l Γ finiteIndex => by

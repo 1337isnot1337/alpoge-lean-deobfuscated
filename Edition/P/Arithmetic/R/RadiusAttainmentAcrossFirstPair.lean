@@ -118,7 +118,7 @@ theorem weighted_pair_le_max_of_linear_eq {F : Type} [Field F] (w : Valuation F 
 
 theorem first_pair_sum_lt_max_of_gap {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (w : Valuation F Γ)
-    (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u) (h0 : w (u 0) = maxCoordValuation w u) :
+    (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u) (h0 : w (u 0) = maxCoordValuation w u) :
     w (u 0 + u 1) < maxCoordValuation w u := by
   by_contra hc
   rw [not_lt] at hc
@@ -187,7 +187,7 @@ theorem first_pair_sum_lt_max_of_gap {K F : Type} [Field K] [Field F] [Algebra K
   have hDivMonotone : ∀ a b : Γ, a ≤ b → a / maxCoordValuation w u ^ 2 ≤ b / maxCoordValuation w u ^ 2 := fun a b h => by
     rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul_left h _
-  have hle : ArithmeticCore.DiophantineExamples.f670928 D w u ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+  have hle : ArithmeticCore.DiophantineExamples.pairValuationSup D w u ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
     refine Finset.sup_le fun c _ => ?_
     simp only [ArithmeticCore.DiophantineExamples.o153732, hpp]
     rcases le_max_iff.1 (key c.1 c.2) with h | h
@@ -228,8 +228,8 @@ theorem pp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation 
 
 theorem pair_max_perm {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) :
-    ArithmeticCore.DiophantineExamples.f670928 D w (u ∘ σ) = ArithmeticCore.DiophantineExamples.f670928 D w u := by
-  unfold ArithmeticCore.DiophantineExamples.f670928
+    ArithmeticCore.DiophantineExamples.pairValuationSup D w (u ∘ σ) = ArithmeticCore.DiophantineExamples.pairValuationSup D w u := by
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [pp_perm2]
@@ -262,7 +262,7 @@ theorem not_controlled_fine_coordinates {K F : Type} [Field K] [Field F] [Algebr
 
 theorem first_pair_admissible_cases {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (w : Valuation F Γ)
-    (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u) (h0 : w (u 0) = maxCoordValuation w u)
+    (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u) (h0 : w (u 0) = maxCoordValuation w u)
     (hSumNe11 : w (u 0 + u 1) < maxCoordValuation w u) (δ q : F → F) :
     w (u 1) = maxCoordValuation w u ∧
     ((LocalConfiguration D w u ∧ w (u 2) = w (u 3) ∧ IsAdmissibleAuxiliaryValue D w δ q u (hAConditions D δ q u / u 0) ∧
@@ -294,7 +294,7 @@ theorem first_pair_admissible_cases {K F : Type} [Field K] [Field F] [Algebra K 
   have hSwapAtTwo : (u ∘ swap 0 1) 2 = u 2 := by simp [Equiv.swap_apply_of_ne_of_ne]
   have hSwapAtThree : (u ∘ swap 0 1) 3 = u 3 := by simp [Equiv.swap_apply_of_ne_of_ne]
   have hnA : maxCoordValuation w (u ∘ swap 0 1) = maxCoordValuation w u := coordinate_max_perm w u _
-  have hep : ArithmeticCore.DiophantineExamples.f670928 D w (u ∘ swap 0 1) = ArithmeticCore.DiophantineExamples.f670928 D w u := pair_max_perm D w u _
+  have hep : ArithmeticCore.DiophantineExamples.pairValuationSup D w (u ∘ swap 0 1) = ArithmeticCore.DiophantineExamples.pairValuationSup D w u := pair_max_perm D w u _
   have hnn : ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ swap 0 1) = ArithmeticCore.DiophantineExamples.o153732 D w u := by
     unfold ArithmeticCore.DiophantineExamples.o153732
     have e2 : (swap (0 : Fin 4) 1) 2 = 2 := by decide
@@ -484,7 +484,7 @@ theorem nu_block_vector_sq_le_fourteenth_pow {K F : Type} [Field K] [Field F] [A
 
 theorem nu_block_vector_sq_lt_radius {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (w : Valuation F Γ) (δ : F → F)
-    (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u) (h0 : w (u 0) = maxCoordValuation w u)
+    (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u) (h0 : w (u 0) = maxCoordValuation w u)
     (hDataZ : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u = ArithmeticCore.DiophantineExamples.localValuationBound D w δ u) (hR : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u ≠ 0) :
     nu2 w u (logDeriv2 D (u 2 / u 3) ^ 2 / u 0) < ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
   have hle := nu_block_vector_sq_le_fourteenth_pow D u w h0
@@ -954,15 +954,15 @@ theorem controlled_nu_correction_lt_radius {K F : Type} [Field K] [Field F] [Alg
   have hPairTwoThreeBound : w (u 2 * u 3 * logDeriv2 D (u 2 / u 3) ^ 7 / u 0 ^ 2) ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
     rw [← hp]
     exact le_max_right _ _
-  have hPair13Le : w (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 0 ^ 2) ≤ ArithmeticCore.DiophantineExamples.f670928 D w u := by
+  have hPair13Le : w (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 0 ^ 2) ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u := by
     rw [← hp]
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => ArithmeticCore.DiophantineExamples.pp D w u c.1 c.2)
       (Finset.mem_univ (1, 3))
   have hProdLt2 := hPairZeroOneBound.trans_lt hHeightGt
   have hPair23Lt2 := hPairTwoThreeBound.trans_lt hHeightGt
-  have hHeightPos : 0 < ArithmeticCore.DiophantineExamples.f670928 D w u := lt_of_le_of_lt zero_le hHeightGt
+  have hHeightPos : 0 < ArithmeticCore.DiophantineExamples.pairValuationSup D w u := lt_of_le_of_lt zero_le hHeightGt
   have hMaxPowLt : (ArithmeticCore.DiophantineExamples.o153732 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 < ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
-    have hle : (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
+    have hle : (ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
       rw [hDataZ]
       exact le_max_of_le_left (le_max_left _ _)
     rcases eq_or_ne (ArithmeticCore.DiophantineExamples.o153732 D w u) 0 with e | e
@@ -974,13 +974,13 @@ theorem controlled_nu_correction_lt_radius {K F : Type} [Field K] [Field F] [Alg
     unfold pairMaxRatio
     rw [h1, ← h0, max_self, hValTwoThreeEq, max_self, min_eq_right hUThreeLeUZero]
   obtain ⟨secondEmbed, hSecondEmbedDef⟩ : ∃ secondEmbed : F, secondEmbed = ((u 0 + u 1) / u 0) ^ 7 / (u 3 / u 0) ^ 5 := ⟨_, rfl⟩
-  have hz2 : (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.f670928 D w u * w secondEmbed) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
-    have hle : ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 ≤
+  have hz2 : (ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.pairValuationSup D w u * w secondEmbed) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
+    have hle : ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 ≤
         ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
       rw [hDataZ]
       exact le_max_of_le_left (le_max_right _ _)
-    have e : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5 =
-        ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.f670928 D w u * w secondEmbed := by
+    have e : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5 =
+        ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.pairValuationSup D w u * w secondEmbed := by
       rw [hDegreeEq23, ← h0, hSecondEmbedDef, sq]
       simp only [div_eq_mul_inv, map_mul, map_pow, map_inv₀]
       ac_rfl
@@ -1231,7 +1231,7 @@ theorem controlled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Algeb
   have hpp : ∀ i k, ArithmeticCore.DiophantineExamples.pp D w u i k = w (u i * u k * logDeriv2 D (u i / u k) ^ 7 / u 0 ^ 2) := by
     intro i k
     rw [ArithmeticCore.DiophantineExamples.pp, map_div₀, map_pow, h0]
-  have hpn : ∀ i k, ArithmeticCore.DiophantineExamples.pp D w u i k ≤ ArithmeticCore.DiophantineExamples.f670928 D w u := fun i k =>
+  have hpn : ∀ i k, ArithmeticCore.DiophantineExamples.pp D w u i k ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u := fun i k =>
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => ArithmeticCore.DiophantineExamples.pp D w u c.1 c.2)
       (Finset.mem_univ (i, k))
   have hA' : (c * w (b * j) ^ 14) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
@@ -1254,7 +1254,7 @@ theorem controlled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Algeb
       rw [Fin.prod_univ_four]
       field_simp
       try ring
-    have hp : ArithmeticCore.DiophantineExamples.pp D w u 2 3 ^ 2 ≤ ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    have hp : ArithmeticCore.DiophantineExamples.pp D w u 2 3 ^ 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
       have hPairLeMax : ArithmeticCore.DiophantineExamples.pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_right _ _
       rw [sq]
       exact mul_le_mul' (hPairLeMax.trans hnn.le) hPairLeMax
@@ -1273,7 +1273,7 @@ theorem controlled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Algeb
       refine mul_le_of_le_one_right' ?_
       rw [map_mul, map_pow, map_pow]
       exact (mul_le_of_le_one_right' (pow_le_one' (hle 3) 2)).trans (pow_le_one' (hle 2) 2)
-    have hp : ArithmeticCore.DiophantineExamples.pp D w u 0 1 ^ 2 ≤ ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    have hp : ArithmeticCore.DiophantineExamples.pp D w u 0 1 ^ 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
       have hPairLeMax : ArithmeticCore.DiophantineExamples.pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_left _ _
       rw [sq]
       exact mul_le_mul' (hPairLeMax.trans hnn.le) hPairLeMax
@@ -1303,7 +1303,7 @@ theorem controlled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Algeb
       exact mul_le_of_le_one_right' (pow_le_one' hb1.le 7)
     have e2 : w (((u 0 + u 1) / u 0) ^ 7 * (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 0 ^ 2) ^ 2 /
         (u 3 / u 0) ^ 5) ≤
-          (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5 := by
+          (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5 := by
       rw [map_div₀, map_mul, map_pow, map_pow, map_pow, ← hpp, hDegreeEq23, map_div₀ w (u 0 + u 1),
         h0]
       simp only [div_eq_mul_inv]
@@ -1511,7 +1511,7 @@ theorem half_symbol_ratio_change_le {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem uncontrolled_nu_symbol_sq_lt_radius {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (w : Valuation F Γ) (δ : F → F)
-    (hA : IsApproximateDerivation2 2 w δ) (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u) (hN : ¬ LocalConfiguration D w u)
+    (hA : IsApproximateDerivation2 2 w δ) (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u) (hN : ¬ LocalConfiguration D w u)
     (h0 : w (u 0) = maxCoordValuation w u) (h1 : w (u 1) = maxCoordValuation w u) (h2' : w (u 2) < maxCoordValuation w u)
     (hValThreeLtNorm : w (u 3) < maxCoordValuation w u) (hDegreeEq23 : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u)
     (hDataZ : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u = ArithmeticCore.DiophantineExamples.localValuationBound D w δ u) (hR : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u ≠ 0)
@@ -1570,15 +1570,15 @@ theorem uncontrolled_nu_symbol_sq_lt_radius {K F : Type} [Field K] [Field F] [Al
     rw [← pow_mul, ← hjs]
     unfold ArithmeticCore.DiophantineExamples.localValuationBound
     exact le_trans (le_max_right _ _) (le_max_right _ _)
-  have hMaxPowLt : (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
+  have hMaxPowLt : (ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
     unfold ArithmeticCore.DiophantineExamples.localValuationBound
     exact le_trans (le_max_left _ _) (le_max_left _ _)
   have hs0 : pairMaxRatio w u ≠ 0 := by
     rw [← hhLt]
     exact (Valuation.ne_zero_iff w).2 hHNeZero21
-  have hz2 : (w h ^ 2 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
-    have e : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5 =
-        w h ^ 2 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 := by
+  have hz2 : (w h ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
+    have e : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5 =
+        w h ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2 := by
       rw [hDegreeEq23, mul_div_cancel_right₀ _ hMaxNeZero, hhLt,
         show pairMaxRatio w u ^ 7 = pairMaxRatio w u ^ 2 * pairMaxRatio w u ^ 5 by rw [← pow_add],
         mul_right_comm (pairMaxRatio w u ^ 2), mul_div_cancel_right₀ _ (pow_ne_zero 5 hs0)]
@@ -1627,11 +1627,11 @@ theorem uncontrolled_nu_symbol_sq_lt_radius {K F : Type} [Field K] [Field F] [Al
     have hp : ArithmeticCore.DiophantineExamples.pp D w u 1 3 = w (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 0 ^ 2) := by
       unfold ArithmeticCore.DiophantineExamples.pp
       rw [map_div₀ w _ (u 0 ^ 2), map_pow w (u 0), h0]
-    have hpe : ArithmeticCore.DiophantineExamples.pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.f670928 D w u :=
+    have hpe : ArithmeticCore.DiophantineExamples.pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u :=
       Finset.le_sup (f := fun c : Fin 4 × Fin 4 => ArithmeticCore.DiophantineExamples.pp D w u c.1 c.2)
         (Finset.mem_univ (1, 3))
     have hRatioTwoZeroLe : w (u 2 / u 0) ≤ 1 := valuation_div_le_one5 w _ _ hu0 (by rw [h0]; exact h2'.le)
-    refine seventh_pow_lt_of_contraction _ (w h ^ 2 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2) (w h ^ 12) _ ?_
+    refine seventh_pow_lt_of_contraction _ (w h ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2) (w h ^ 12) _ ?_
       (pow_lt_one₀ zero_le hs1 (by norm_num)) hz2 hMatrixNeZero
     rw [show (u 0 * u 1 * u 2 * u 3) ^ 2 / u 0 ^ 8 * (h ^ 2 * logDeriv2 D (u 1 / u 3) ^ 2) ^ 7 =
         (u 2 / u 0) ^ 2 * h ^ 12 * (h ^ 2 * (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 0 ^ 2) ^ 2) by
@@ -1639,10 +1639,10 @@ theorem uncontrolled_nu_symbol_sq_lt_radius {K F : Type} [Field K] [Field F] [Al
     simp only [map_mul, map_pow]
     rw [← hp]
     calc w (u 2 / u 0) ^ 2 * w h ^ 12 * (w h ^ 2 * ArithmeticCore.DiophantineExamples.pp D w u 1 3 ^ 2)
-        ≤ 1 * w h ^ 12 * (w h ^ 2 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2) :=
+        ≤ 1 * w h ^ 12 * (w h ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2) :=
           mul_le_mul' (mul_le_mul' (pow_le_one₀ zero_le hRatioTwoZeroLe) le_rfl)
             (mul_le_mul' le_rfl (pow_le_pow_left' hpe 2))
-      _ = w h ^ 12 * (w h ^ 2 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2) := by rw [one_mul]
+      _ = w h ^ 12 * (w h ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2) := by rw [one_mul]
   have h23 : (w ((u 0 * u 1 * u 2 * u 3) ^ 2 / u 0 ^ 8) *
       (w h ^ 2 * w (logDeriv2 D (u 2 / u 3)) ^ 2) ^ 7) ^ 7 < ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
     rw [key]
@@ -1651,7 +1651,7 @@ theorem uncontrolled_nu_symbol_sq_lt_radius {K F : Type} [Field K] [Field F] [Al
       rw [map_div₀ w _ (u 0 ^ 2), map_pow w (u 0), h0]
     have hpn : ArithmeticCore.DiophantineExamples.pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_right _ _
     have hValEq61 : w (u 1 / u 0) = 1 := by rw [map_div₀, h0, h1, div_self hMaxNeZero]
-    refine seventh_pow_lt_of_contraction _ (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) (w h ^ 14) _ ?_
+    refine seventh_pow_lt_of_contraction _ (ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) (w h ^ 14) _ ?_
       (pow_lt_one₀ zero_le hs1 (by norm_num)) hMaxPowLt hMatrixNeZero
     rw [show (u 0 * u 1 * u 2 * u 3) ^ 2 / u 0 ^ 8 * (h ^ 2 * logDeriv2 D (u 2 / u 3) ^ 2) ^ 7 =
         (u 1 / u 0) ^ 2 * h ^ 14 * (u 2 * u 3 * logDeriv2 D (u 2 / u 3) ^ 7 / u 0 ^ 2) ^ 2 by
@@ -1687,7 +1687,7 @@ theorem valuation_scaled_product_le_sq {F : Type} [Field F] (w : Valuation F Γ)
 
 theorem uncontrolled_nu_correction_lt_radius {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (hF : QuadraticCorrectionBounds w δ q) (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u) (hN : ¬ LocalConfiguration D w u)
+    (hF : QuadraticCorrectionBounds w δ q) (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u) (hN : ¬ LocalConfiguration D w u)
     (h0 : w (u 0) = maxCoordValuation w u) (h1 : w (u 1) = maxCoordValuation w u) (h2' : w (u 2) < maxCoordValuation w u)
     (hValThreeLtNorm : w (u 3) < maxCoordValuation w u) (hDegreeEq23 : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u)
     (hDataZ : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u = ArithmeticCore.DiophantineExamples.localValuationBound D w δ u) (hR : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u ≠ 0)
@@ -1784,14 +1784,14 @@ theorem uncontrolled_nu_correction_lt_radius {K F : Type} [Field K] [Field F] [A
           = ArithmeticCore.DiophantineExamples.pp D w u 2 3 ^ 2 := by
             rw [hPairTwoThreeEq, mul_pow, ← pow_mul, ← pow_mul]
         _ ≤ ArithmeticCore.DiophantineExamples.o153732 D w u ^ 2 := pow_le_pow_left' hPairTwoThreeLeMax 2
-  have hz : (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
+  have hz : (ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u := by
     rw [hDataZ]; unfold ArithmeticCore.DiophantineExamples.localValuationBound; exact le_trans (le_max_left _ _) (le_max_left _ _)
   unfold nu2
   refine lt_of_le_of_lt (pow_le_pow_left' hY 7) ?_
   rcases eq_or_ne (ArithmeticCore.DiophantineExamples.o153732 D w u) 0 with hOrderZero28 | hOrderZero28
   · rw [hOrderZero28]; simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
     exact zero_lt_iff.2 hR
-  · have hlt : ArithmeticCore.DiophantineExamples.o153732 D w u ^ 2 < ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
+  · have hlt : ArithmeticCore.DiophantineExamples.o153732 D w u ^ 2 < ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
       rw [sq]; exact mul_lt_mul_of_pos_right hn (zero_lt_iff.2 hOrderZero28)
     exact lt_of_lt_of_le (pow_lt_pow_left₀ hlt zero_le (by norm_num)) hz
 
@@ -1961,7 +1961,7 @@ theorem scaled_sq_pow_lt_of_contraction (c x T t R : Γ) (ht : t < 1) (hR : R �
 
 theorem uncontrolled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (w : Valuation F Γ) (δ : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hn : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u)
     (hN : ¬ LocalConfiguration D w u) (h0 : w (u 0) = maxCoordValuation w u) (h1 : w (u 1) = maxCoordValuation w u)
     (h2' : w (u 2) < maxCoordValuation w u) (hValThreeLtNorm : w (u 3) < maxCoordValuation w u) (hDegreeEq23 : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u)
     (hDataZ : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u = ArithmeticCore.DiophantineExamples.localValuationBound D w δ u) (hR : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u ≠ 0)
@@ -1982,12 +1982,12 @@ theorem uncontrolled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Alg
     intro e
     rw [e, zero_mul] at hDegreeEq23
     exact hu.off 0 1 (by decide) ((Valuation.zero_iff w).1 hDegreeEq23)
-  have hpe : ∀ i j, ArithmeticCore.DiophantineExamples.pp D w u i j ≤ ArithmeticCore.DiophantineExamples.f670928 D w u := fun i j => by
-    unfold ArithmeticCore.DiophantineExamples.f670928
+  have hpe : ∀ i j, ArithmeticCore.DiophantineExamples.pp D w u i j ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u := fun i j => by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => ArithmeticCore.DiophantineExamples.pp D w u c.1 c.2)
       (Finset.mem_univ (i, j))
-  have hpn : ∀ x, x ≤ ArithmeticCore.DiophantineExamples.o153732 D w u → x ≤ ArithmeticCore.DiophantineExamples.f670928 D w u →
-      x ^ 2 ≤ ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := fun x a b => by
+  have hpn : ∀ x, x ≤ ArithmeticCore.DiophantineExamples.o153732 D w u → x ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u →
+      x ^ 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := fun x a b => by
     rw [pow_two]
     exact mul_le_mul' b a
   have hRatioLeOne : ∀ i, w (u i) ≤ maxCoordValuation w u → w (u i / u 0) ≤ 1 := fun i hi => by
@@ -2009,7 +2009,7 @@ theorem uncontrolled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Alg
     simp only [map_mul, map_pow, map_div₀] at e ⊢
     exact e.le
   have hBlockTwoThreeBound : w ((∏ i, u i) ^ 2 / u 0 ^ 8) * w (logDeriv2 D (u 2 / u 3)) ^ 14 ≤
-      ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
+      ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
     have e := congrArg w (show (∏ i, u i) ^ 2 / u 0 ^ 8 * logDeriv2 D (u 2 / u 3) ^ 14 =
       (u 1 / u 0) ^ 2 * (u 2 * u 3 * logDeriv2 D (u 2 / u 3) ^ 7 / u 0 ^ 2) ^ 2 by
         rw [Fin.prod_univ_four]; field_simp)
@@ -2021,7 +2021,7 @@ theorem uncontrolled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Alg
     rw [e2, map_div₀, h0, h1, div_self hNormNeZero6, one_pow, one_mul]
     exact hpn _ (le_max_right _ _) (hpe 2 3)
   have hBlockZeroOneBound : w ((∏ i, u i) ^ 2 / u 0 ^ 8) * w (logDeriv2 D (u 0 / u 1)) ^ 14 ≤
-      ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
+      ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u := by
     have e := congrArg w (show (∏ i, u i) ^ 2 / u 0 ^ 8 * logDeriv2 D (u 0 / u 1) ^ 14 =
       (u 2 / u 0 * (u 3 / u 0)) ^ 2 * (u 0 * u 1 * logDeriv2 D (u 0 / u 1) ^ 7 / u 0 ^ 2) ^ 2 by
         rw [Fin.prod_univ_four]; field_simp)
@@ -2039,7 +2039,7 @@ theorem uncontrolled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Alg
       _ = ArithmeticCore.DiophantineExamples.pp D w u 0 1 ^ 2 := one_mul _
       _ ≤ _ := hpn _ (le_max_left _ _) (hpe 0 1)
   have hBlockOneThreeBound : w ((∏ i, u i) ^ 2 / u 0 ^ 8) * w (logDeriv2 D (u 1 / u 3)) ^ 14 ≤
-      (pairMaxRatio w u * ArithmeticCore.DiophantineExamples.f670928 D w u) ^ 2 := by
+      (pairMaxRatio w u * ArithmeticCore.DiophantineExamples.pairValuationSup D w u) ^ 2 := by
     have e := congrArg w (show (∏ i, u i) ^ 2 / u 0 ^ 8 * logDeriv2 D (u 1 / u 3) ^ 14 =
       (u 2 / u 0) ^ 2 * (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 0 ^ 2) ^ 2 by
         rw [Fin.prod_univ_four]; field_simp)
@@ -2057,12 +2057,12 @@ theorem uncontrolled_error_bound_lt_radius {K F : Type} [Field K] [Field F] [Alg
     rw [← pow_mul]
     unfold ArithmeticCore.DiophantineExamples.localValuationBound
     exact le_max_of_le_right (le_max_right _ _)
-  have hProdLeMatrix : (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
+  have hProdLeMatrix : (ArithmeticCore.DiophantineExamples.pairValuationSup D w u * ArithmeticCore.DiophantineExamples.o153732 D w u) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
     unfold ArithmeticCore.DiophantineExamples.localValuationBound
     exact le_max_of_le_left (le_max_left _ _)
-  have hScaledLeMatrix : ((pairMaxRatio w u * ArithmeticCore.DiophantineExamples.f670928 D w u) ^ 2) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
-    have e : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5 =
-        (pairMaxRatio w u * ArithmeticCore.DiophantineExamples.f670928 D w u) ^ 2 := by
+  have hScaledLeMatrix : ((pairMaxRatio w u * ArithmeticCore.DiophantineExamples.pairValuationSup D w u) ^ 2) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
+    have e : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * ArithmeticCore.DiophantineExamples.pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5 =
+        (pairMaxRatio w u * ArithmeticCore.DiophantineExamples.pairValuationSup D w u) ^ 2 := by
       rw [hDegreeEq23, mul_div_cancel_right₀ _ hNormNeZero6, div_eq_iff (pow_ne_zero 5 hScaleColsNe), mul_pow,
         mul_right_comm, ← pow_add]
     unfold ArithmeticCore.DiophantineExamples.localValuationBound

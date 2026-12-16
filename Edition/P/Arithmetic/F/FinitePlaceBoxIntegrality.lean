@@ -663,7 +663,7 @@ theorem normalized_order_nonneg_of_bound {F : Type} [Field F] (w u : Valuation F
 theorem normalized_basic_orders {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
-    0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧ 0 ≤ secondaryOrder (o153732 D w b) ∧
+    0 ≤ secondaryOrder (normalizedBracketSup D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧ 0 ≤ secondaryOrder (o153732 D w b) ∧
     0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) := by
   obtain ⟨hNonzero, _, _, _, hμ, hPlaceFact, hmax, _⟩ := finite_place_transformed_tuple_facts D w u δ a z h b hb
   obtain ⟨hOrderFirst, hComboEq4, hbe, _⟩ := order_transfer_for_aux_expressions D w u δ a z h b hb
@@ -942,7 +942,7 @@ theorem order_octic_max_quotient_nonneg {e n m f : Γ} (he : 0 ≤ secondaryOrde
 
 theorem global_orders_nonneg_of_tuple_bounds {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (h4 : secondaryOrder (w 4) = 0) (hFourNe5 : w 4 ≠ 0)
-    (hc : ∀ b, AdmissibleTransformation a ζ b → 0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧
+    (hc : ∀ b, AdmissibleTransformation a ζ b → 0 ≤ secondaryOrder (normalizedBracketSup D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧
       0 ≤ secondaryOrder (o153732 D w b) ∧ 0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
       0 ≤ secondaryOrder (chartBound5 D w δ b) ∧ (IsAdmissibleBlock D w δ b → normalizedOcticDifference w b < firstPairMaxRatio w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)))) :
     0 ≤ secondaryOrder (selectedPrimaryBoundSquared D w δ a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D w δ a ζ) := by

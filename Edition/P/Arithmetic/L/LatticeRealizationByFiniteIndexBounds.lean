@@ -133,8 +133,8 @@ theorem singleton_shift_finite_index_nonpos {V : Type} (Y : V → ι → Integer
   have steps : W.finiteIndex u (g * s.N) (W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s (Y z) {ϖ} θ))
       (W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s 0 {ϖ} (g + θ))) ≤ 0 := by
     have := W.con u (g * s.N) (Y z) (fun β => if SignedDigitExpansion.slot β ∈ ({ϖ} : Finset ι) then 1 else 0)
-      ((o097893 dep {ϖ} : ℝ) * s.A - θ * s.N) ϖ hCoordinateDependence hu hd h2 hG hz e fun β => by simp only [Finset.mem_singleton]
-    rwa [show (o097893 dep {ϖ} : ℝ) * s.A - θ * s.N - g * s.N = o097893 dep {ϖ} * s.A - (g + θ) * s.N by ring] at this
+      ((coordinateCountOverSlots dep {ϖ} : ℝ) * s.A - θ * s.N) ϖ hCoordinateDependence hu hd h2 hG hz e fun β => by simp only [Finset.mem_singleton]
+    rwa [show (coordinateCountOverSlots dep {ϖ} : ℝ) * s.A - θ * s.N - g * s.N = coordinateCountOverSlots dep {ϖ} * s.A - (g + θ) * s.N by ring] at this
   rw [eval_atom_t W s, eval_atom_t W s, ho]
   have hEvalTight : ∀ {w}, Admissible3 R τ w → (InfiniteDepthScaling.M dep s (V := ι → IntegerSequence)).eval W.val ∈ W.Tight w :=
     fun hw => eval_mem_tight_of_admissible_atoms W hw (base_atoms_admissible s β₀)

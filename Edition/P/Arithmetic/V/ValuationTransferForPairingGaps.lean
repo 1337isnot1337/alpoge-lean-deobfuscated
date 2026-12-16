@@ -21,19 +21,19 @@ theorem max_valuation_comp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equ
   rw [← hn, ← (valuation_eq_max_iff (u := u ∘ σ) (i := σ.symm n)).2 fun j => by simpa using valuation_eq_max_iff.1 hn (σ j)]; simp
 
 theorem complementPairing_lt_iff_coords {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (w : Valuation F Γ) (σ : Equiv.Perm (Fin 4)) :
-    o153732 D w (u ∘ σ) < f670928 D w u ↔ ∃ k l, w (weightedLogDerivSeventhPower D u (σ 0) (σ 1) 0) < w (weightedLogDerivSeventhPower D u k l 0) ∧
+    o153732 D w (u ∘ σ) < pairValuationSup D w u ↔ ∃ k l, w (weightedLogDerivSeventhPower D u (σ 0) (σ 1) 0) < w (weightedLogDerivSeventhPower D u k l 0) ∧
       w (weightedLogDerivSeventhPower D u (σ 2) (σ 3) 0) < w (weightedLogDerivSeventhPower D u k l 0) := by
   obtain ⟨n, hn⟩ := exists_coordinate_eq_sup2 w u
   have c0 : 0 < w ((u 0 / u n) ^ 2) := zero_lt_iff.2 (by simp [hu])
   have e : ∀ i j, pp D w u i j = w (weightedLogDerivSeventhPower D u i j 0) * w ((u 0 / u n) ^ 2) := fun i j => by
     rw [pp_eq_valuation_of_maximal_coord hn, ← map_mul]; congr 1; unfold weightedLogDerivSeventhPower; field_simp [hu 0, hu n]
   have p : ∀ i j, pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := fun i j => by unfold pp; rw [max_valuation_comp_perm]; rfl
-  unfold o153732 f670928
+  unfold o153732 pairValuationSup
   rw [Finset.lt_sup_iff, p, p]
   simp only [max_lt_iff, e, mul_lt_mul_iff_left₀ c0, Finset.mem_univ, true_and, Prod.exists]
 
 theorem pairing_gap_transfer_dir {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (σ : Equiv.Perm (Fin 4))
-    (h : o153732 D S.projectedUnitValuation (u ∘ σ) < f670928 D S.projectedUnitValuation u) : o153732 D (S.w d) (u ∘ σ) < f670928 D (S.w d) u :=
+    (h : o153732 D S.projectedUnitValuation (u ∘ σ) < pairValuationSup D S.projectedUnitValuation u) : o153732 D (S.w d) (u ∘ σ) < pairValuationSup D (S.w d) u :=
   have ⟨k, l, a, b⟩ := (complementPairing_lt_iff_coords hu _ σ).1 h
   (complementPairing_lt_iff_coords hu _ σ).2 ⟨k, l, DirectionalValuationSystem.direction_lt_of_base_lt9 S d a, DirectionalValuationSystem.direction_lt_of_base_lt9 S d b⟩
 
@@ -47,7 +47,7 @@ theorem valuation_le_iff_of_agree {L : List F} {w w' : Valuation F Γ} (t : ∀ 
 
 theorem pairing_gap_iff_of_agree {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {w w' : Valuation F Γ} {δ : F → F}
     (t : ∀ g ∈ pairing_radical_bound D δ u, (w g ≤ 1 ↔ w' g ≤ 1)) (σ : Equiv.Perm (Fin 4)) :
-    o153732 D w (u ∘ σ) < f670928 D w u ↔ o153732 D w' (u ∘ σ) < f670928 D w' u := by
+    o153732 D w (u ∘ σ) < pairValuationSup D w u ↔ o153732 D w' (u ∘ σ) < pairValuationSup D w' u := by
   have m := fun i j => mem_bounded_products_mono (M := 200) (by norm_num) (weighted_log_deriv_mem_bounded_products (D := D) δ hu i j 0)
   simp only [complementPairing_lt_iff_coords hu, ← not_le, valuation_le_iff_of_agree t (m _ _) (m _ _)]
 

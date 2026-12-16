@@ -102,7 +102,7 @@ theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N 
     have := R.z hσ v
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
     exact sub_eq_zero.1 this
-  have f670928 : ∀ v, R.ρ v C.p = (R.T v + R.ρ v n * (1 + R.T v)) * (1 + R.ρ v n * (1 + R.T v)) := fun v => by
+  have hRhoPFactor : ∀ v, R.ρ v C.p = (R.T v + R.ρ v n * (1 + R.T v)) * (1 + R.ρ v n * (1 + R.T v)) := fun v => by
     have := R.z C.speed v
     rw [N.hx, N.hz] at this
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
@@ -116,9 +116,9 @@ theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N 
       exact sub_eq_zero.1 (pow_eq_zero_iff four_ne_zero |>.1 this)) (by
       have := e1 v
       simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
-      rwa [hScaledIdentity2 v, f670928 v] at this) (by
+      rwa [hScaledIdentity2 v, hRhoPFactor v] at this) (by
       have := e2 R v
-      rw [map_mul, map_add, map_mul, map_pow, map_pow, f670928 v] at this
+      rw [map_mul, map_add, map_mul, map_pow, map_pow, hRhoPFactor v] at this
       exact this)
   have key : ∀ j, IsConstant j → (∀ v, k v = R.ρ v j) → ∃ g, IsConstant g ∧ ∀ v, k' v = R.ρ v g ^ 4 := fun j hjSpec hj => by
     have hs' : R.Good 1 fun v => R.ρ v s := hs

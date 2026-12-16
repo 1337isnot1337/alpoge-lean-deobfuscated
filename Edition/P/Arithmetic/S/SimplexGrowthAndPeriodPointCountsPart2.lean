@@ -93,7 +93,7 @@ theorem simplex_volume_growth_bounds : simplexGrowthStatement := by
 
 theorem period_count_of_simplex_growth : periodCountFromSimplexGrowth := by
   intro distBound2 ι _ _ dep S
-  have hC := simplex_growth_constant_nonneg (o097893 dep)
+  have hC := simplex_growth_constant_nonneg (coordIndexCard dep)
   have hNonneg6 : (0 : ℝ) ≤ (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) := Nat.cast_nonneg _
   refine ⟨scaled_volume_le_ncard_points (LatticePointCounting.one_le_prime_pow S) (fun _ => le_rfl) 0 _, ?_⟩
   have hN := S.N_pos
@@ -115,7 +115,7 @@ theorem period_count_of_simplex_growth : periodCountFromSimplexGrowth := by
 
 theorem inner_count_of_simplex_growth : innerCountFromSimplexGrowth := by
   intro distBound2 ι _ _ dep S
-  have hC := simplex_growth_constant_nonneg (o097893 dep)
+  have hC := simplex_growth_constant_nonneg (coordIndexCard dep)
   have hNonneg6 : (0 : ℝ) ≤ (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) := Nat.cast_nonneg _
   set b : ℝ := ((Fintype.card (WittPolynomials.CoordIndex dep) : ℕ) : ℝ) with hbDef
   set s := 4 * b * S.P.Δ with hs
@@ -136,15 +136,15 @@ theorem inner_count_of_simplex_growth : innerCountFromSimplexGrowth := by
     rw [div_le_iff₀ hN']
     have : 8 * b * S.P.ε * (S.P.N / 2) ≤ 8 * b * S.P.ε * (S.P.N - s) := by gcongr; linarith
     linarith
-  have h' : hPairRel (o097893 dep) * (s / (S.P.N - s)) * volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)) ≤
-      hPairRel (o097893 dep) * (8 * b * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) := by gcongr
-  have e : growthTimesEightB (o097893 dep) = hPairRel (o097893 dep) * (8 * b) := rfl
+  have h' : hPairRel (coordIndexCard dep) * (s / (S.P.N - s)) * volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)) ≤
+      hPairRel (coordIndexCard dep) * (8 * b * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) := by gcongr
+  have e : growthTimesEightB (coordIndexCard dep) = hPairRel (coordIndexCard dep) * (8 * b) := rfl
   rw [e]
   linarith
 
 theorem region_growth_of_simplex_growth : regionGrowthFromSimplexGrowth := by
   intro distBound2 ι _ _ dep S τ c hτ
-  have hC := simplex_growth_constant_nonneg (o097893 dep)
+  have hC := simplex_growth_constant_nonneg (coordIndexCard dep)
   have hΔ : 0 ≤ S.P.Δ := by linarith [S.eight_le_delta]
   have hε := S.ok.ε_pos
   have tensorPowBinomTerm := (distBound2 (WittPolynomials.CoordIndex dep) S.P.N (4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) S.N_pos
@@ -156,16 +156,16 @@ theorem region_growth_of_simplex_growth : regionGrowthFromSimplexGrowth := by
   rw [ratio] at tensorPowBinomTerm
   have hMulBound19 := mul_le_mul_of_nonneg_left tensorPowBinomTerm S.ok.r_pos.le
   have bound := mul_le_mul_of_nonneg_left (WeightedRegionComparison.base_region_mass_le S)
-    (show 0 ≤ hPairRel (o097893 dep) * (4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε) by positivity)
-  have e : eightBTimesGrowth (o097893 dep) = 8 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * hPairRel (o097893 dep) := rfl
+    (show 0 ≤ hPairRel (coordIndexCard dep) * (4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε) by positivity)
+  have e : eightBTimesGrowth (coordIndexCard dep) = 8 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * hPairRel (coordIndexCard dep) := rfl
   rw [e]
   unfold WeightedRegionComparison.weightedVolume
   linarith
 
 theorem weighted_count_of_region_growth : weightedCountFromRegionGrowth := by
   intro tensorPowBinomTerm ι _ _ dep C₀ S t h τ c c' hτ hc
-  have hC : 0 ≤ eightBTimesGrowth (o097893 dep) := by
-    unfold eightBTimesGrowth; have := simplex_growth_constant_nonneg (o097893 dep); positivity
+  have hC : 0 ≤ eightBTimesGrowth (coordIndexCard dep) := by
+    unfold eightBTimesGrowth; have := simplex_growth_constant_nonneg (coordIndexCard dep); positivity
   have hε := S.ok.ε_pos
   have hl := S.relativeMass_pos
   have count := mul_le_mul_of_nonneg_right (ncard_points_le_scaled_volume (w := fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2)
@@ -176,10 +176,10 @@ theorem weighted_count_of_region_growth : weightedCountFromRegionGrowth := by
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
   have hTrans := (WeightedRegionComparison.region_mass_mono S τ hc (N₁ := S.P.N + Fintype.card (WittPolynomials.CoordIndex dep)) (by linarith)).trans
     (tensorPowBinomTerm dep S τ c' hτ)
-  have small : eightBTimesGrowth (o097893 dep) * S.P.ε * S.X.relativeMass S.P ≤ eightBTimesGrowth (o097893 dep) * 1 * S.X.relativeMass S.P := by
+  have small : eightBTimesGrowth (coordIndexCard dep) * S.P.ε * S.X.relativeMass S.P ≤ eightBTimesGrowth (coordIndexCard dep) * 1 * S.X.relativeMass S.P := by
     gcongr; exact WeightedRegionComparison.epsilon_le_one S
   have bound : WeightedRegionComparison.weightedVolume S τ (c + Fintype.card (WittPolynomials.CoordIndex dep))
-      (S.P.N + Fintype.card (WittPolynomials.CoordIndex dep)) ≤ (2 + eightBTimesGrowth (o097893 dep)) * S.X.relativeMass S.P := by
+      (S.P.N + Fintype.card (WittPolynomials.CoordIndex dep)) ≤ (2 + eightBTimesGrowth (coordIndexCard dep)) * S.X.relativeMass S.P := by
     linarith [WeightedRegionComparison.weighted_volume_le_twice_bound S τ c']
   have hMulBound19 := mul_le_mul_of_nonneg_left bound (mul_nonneg (abs_nonneg C₀) hε.le)
   unfold weightedGrowthError

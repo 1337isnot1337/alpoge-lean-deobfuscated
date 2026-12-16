@@ -38,10 +38,10 @@ theorem traceContraction_recovers [Algebra ℚ R] {c : ∀ i, Fin (n i) → ℚ}
   push_cast; ring
 theorem ringHom_intCast_comp (f : R →+* S) (a : Vec2 D.n ℤ) : f ∘ Int.castRingHom R ∘ a = Int.castRingHom S ∘ a := funext fun _ => map_intCast f _
 
-theorem main_assembly6 (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) : extendLie := by
+theorem main_assembly6 (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) : extendLie := by
   intro D e he
   obtain ⟨V, t, s, sp⟩ := rowSchedule D 3 three_pos dvd_rfl
-  obtain ⟨π, h, hRest⟩ := blockProjectionMatrix overflow_le_bucket_capacity f670928 flip_conjugate_holds he t s
+  obtain ⟨π, h, hRest⟩ := blockProjectionMatrix overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds he t s
   choose n c g hg using fun i => Submodule.mem_span_set'.1 (sp _ (hRest (Pi.single i 1)))
   choose γ gammaMatrix embed12 using fun i j => (g i j).2
   obtain ⟨⟨b, hBMem⟩, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ)
@@ -84,7 +84,7 @@ theorem main_assembly6 (overflow_le_bucket_capacity : F.SpecialLieStructure) (ro
       nsmul_eq_mul, Nat.cast_mul _ N] at this
     exact Int.dvd_of_mul_dvd_mul_left (Nat.cast_ne_zero.2 hProdPos.ne') this
   have hDvdFactorial : ∀ N, 0 < N → ∀ᶠ m : ℕ in atTop, N ∣ m.factorial := fun N a => (eventually_ge_atTop N).mono fun m => Nat.dvd_factorial a
-  obtain ⟨w, hWidthBound, hDistBound, hWeightsSpec⟩ := powAct f670928 flip_conjugate_holds el fx slotDegree minLie frameworkInput h t s hRest T (fun m => N₀ * M * m.factorial)
+  obtain ⟨w, hWidthBound, hDistBound, hWeightsSpec⟩ := powAct hIdempotentExists flip_conjugate_holds el fx slotDegree minLie frameworkInput h t s hRest T (fun m => N₀ * M * m.factorial)
     (fun m => ⟨mul_pos hProdPos m.factorial_pos, hThreeDvd.mul_right _⟩) fun N a => (hDvdFactorial N a).mono fun m d => d.mul_left _
   have hIntertwine : ∀ γ ∈ D.level2 3, matrix_point_norm_two_sided.mapMatrix (matrixOfSequence fun m => (B (N₀ * M * m.factorial) γ).1) * w = w * queryKey ReducedSequenceQuotient γ.1 := fun γ m =>
     (hWeightsSpec _ ((el D).2.2.1 γ m) (intSequenceHom.mapMatrix (matrixOfSequence _)) fun k => (hB _ (mul_pos hProdPos k.factorial_pos) (hThreeDvd.mul_right _) γ m).symm).trans
