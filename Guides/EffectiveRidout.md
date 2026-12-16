@@ -921,6 +921,46 @@ the weight bound in each factor of the submodule product. It retains
 the original total bound $K+e$ on $P$ as well, for the group-power
 constraints.
 
+#### Imposing the factor powers on the graph representative
+
+The [factor constraints](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
+(`P.M77217 39–45`) at level zero ask for powers of the cofactor
+slot $Y_c$ and of the group slots $U_j$, where $0\le j<R$. The
+prescribed exponents are $K$ for $\operatorname{Frob}(Y_c)$ and
+$(j-1)(\nu-2)$ for $\operatorname{Frob}(U_j)$, with subtraction
+in $\mathbb N$. The other base constraint at this level has exponent
+zero. The proof establishes the power conditions up to the relation
+space, not literal divisibility of $P$.
+
+For the cofactor constraint, the
+[Frobenius power reduction](../Edition/P/Roth/F/FrobeniusPowerFactorReduction.lean#L66-L102)
+(`P.M49727 61–97`) uses the relation
+$\rho=\operatorname{Frob}(Y)-\operatorname{Frob}(Y_c)\operatorname{Frob}(Y_d)$,
+where $Y_d$ is the divisor slot. In the expansion of
+$(\operatorname{Frob}(Y)-\rho)^K$, the term with no $\rho$ is
+$\operatorname{Frob}(Y)^K$. After multiplication by the renamed
+$B$, every term with a positive power $\rho^i$ belongs to $J_k$:
+the relation factor has weight $i$, and the remaining factor has
+weight at most $(K-i)+(k-K)$. This gives the desired cofactor
+power modulo $J_k$. The
+[depth-two application](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L120-L135)
+(`P.M78530 114–129`) obtains the required weight bound $k-K$ on
+$B$ from $E-K\le k-K$, then transfers the result from
+$\operatorname{rename}(\mathcal A)$ to $P$ by subtracting their
+difference in $J_k$.
+
+For the group powers, the
+[depth-two weight checks](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L136-L148)
+(`P.M78530 130–142`) use $(j+1)(K+e)\le R(K+e)\le k$
+and rewrite the value-slot minimum $\nu-1$ as
+$(\nu-2)+1$. These are the side inequalities for the group-power
+reduction with $g=\nu-2$, in addition to depth positivity and
+the total bound $K+e$ on $P$. In the
+[final constraint check](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L153-L164)
+(`P.M78530 147–158`), Lean combines the cofactor and group cases
+with the base exponent-zero case, where the Frobenius power is $1$
+and the total bound $k$ on $P$ suffices.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
