@@ -182,6 +182,99 @@ These are functions on $H\backslash G$. Right translation preserves the space be
 * `P.M29580 30–40` proves stability and shows every vector fixed by all $R_x$ lies in every $U_H$.
 * `P.M50705 40–49` identifies the trace of $R_g$ on $U_H$ with $\pi_H(g)$ using the averaging projection over $H$. The definition in `P.M41277 20–21` counts conjugating elements $x$ with $x^{-1}gx\in H$ and divides by the order of $H$.
 
+### Tracing coset subspaces, their traces, and the fixing-subgroup lattice
+
+Recall the definitions: right regular representation $(R_xf)(g)=f(gx)$ and $U_H=\{f\mid \forall h\in H,\forall g,\
+f(hg)=f(g)\}$ at `P.M70825 15–29`
+([`rightRegularRepresentation`](../Edition/P/Zeta/R/RegularActionAndFixedSubspaces.lean#L20-L34),
+[`inducedFunction`](../Edition/P/Zeta/R/RegularActionAndFixedSubspaces.lean#L26-L34) in the same file). All of
+`P.M29580` below is proved for an arbitrary group $G$ with no finiteness assumption.
+
+* **Antitonicity and intersection.**
+  [`left_invariant_functions_antitone`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L16-L33)
+  (`P.M29580 11–28`) is, for the inclusion half, the one-line proof `fun f hf x hx g => hf x (h hx) g` (`P.M29580
+  11–12`): if $H\le H'$ then a function invariant under the larger $H'$ is invariant under $H$, i.e. $U_{H'}\subseteq
+  U_H$. For `left_invariant_inf_eq_sup` $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$ (`P.M29580 14–28`), the forward
+  direction introduces the left stabilizer $S=\{h\mid\forall g,\ f(hg)=f(g)\}$ as a subgroup: closure under
+  multiplication is `mul_assoc` applied to the two invariance properties, the identity is `one_mul`, and inverses use
+  `← ha (a⁻¹ * g)` with `mul_inv_cancel_left` (`P.M29580 20–24`). Both $H_1,H_2\le S$, so $H_1\vee H_2\le S$ by
+  `sup_le` (`P.M29580 25–26`); note $\vee$ is the subgroup **join** $\langle H_1,H_2\rangle$. The reverse direction is
+  antitonicity along `le_sup_left`/`le_sup_right` (`P.M29580 27–28`).
+
+* **Stability, and fixed vectors lie everywhere.**
+  [`right_regular_preserves_left_invariant`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L35-L45)
+  (`P.M29580 30–34`) shows $R_g$ preserves $U_H$: after `show`, the goal $f(hxg)=f(xg)$ is `mul_assoc` followed by
+  $H$-invariance (`P.M29580 31–34`).
+  [`left_invariant_of_right_fixed`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L41-L45) (`w300955`,
+  `P.M29580 36–40`) shows that if $R_xf=f$ for **every** $x$ then $f\in U_H$ for every $H$: evaluating
+  $R_{g^{-1}hg}f=f$ at $g$ gives $f(g(g^{-1}hg))=f(g)$ by `congrFun` (`P.M29580 39`), and `simpa [mul_assoc]`
+  simplifies the argument to $hg$ (`P.M29580 40`); the membership hypothesis on $h$ is discarded, which is why the
+  conclusion holds for all $H$ simultaneously. In a tower $K\subseteq L\subseteq M$,
+  [`fixing_subgroup_le_of_tower`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L47-L54) (`P.M29580
+  42–49`) gives $H_L\le H_K$ via `IsScalarTower.algebraMap_apply`, hence $U_{H_K}\subseteq U_{H_L}$ by antitonicity —
+  the direction used for case C below.
+
+* **The averaging projection identifies the trace with $\pi_H$.**
+  [`invariant_trace_eq_induced_one`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L45-L90) (`P.M50705
+  40–85`) proves $\operatorname{tr}(R_g|_{U_H})=\pi_H(g)$. Its setup (`P.M50705 40–49`) defines the projection
+  $p=(\#H)^{-1}\sum_{h\in H}\mathrm{funLeft}(h\cdot)$ on $G\to\mathbb C$, with $(\#H:\mathbb C)\ne0$ from
+  `Nat.card_pos` (`P.M50705 43`) and $p(u)(y)=(\#H)^{-1}\sum_h u(hy)$ (`P.M50705 45–49`). The body checks: $R_g$
+  preserves $U_H$ directly (`P.M50705 50–55`); $p$ lands in $U_H$ by reindexing with `Equiv.mulRight` on $H$
+  (`P.M50705 56–62`); $p$ is the identity on $U_H$, each summand being $u(y)$, via `Finset.sum_const` and
+  `inv_mul_cancel_left₀` (`P.M50705 63–68`); and $R_g\circ p=(\#H)^{-1}\sum_h\mathrm{funLeft}(h\cdot g)$ in the sense
+  $x\mapsto hxg$ (`P.M50705 69–73`). The trace computation (`P.M50705 74–85`) unfolds `w800957` with `dif_pos`,
+  replaces the restricted trace by $\operatorname{tr}(R_g\circ p)$ using the proved helper
+  `trace_restrict_eq_trace_comp_project` ([`P.M50705
+  20–28`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L25-L33)), expands the definition
+  [`inducedFunction2`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27) (`P.M41277 20–21`), and rewrites
+  $\operatorname{tr}(\mathrm{funLeft}\,\sigma)$ as the fixed-point count `∑ y, if σ y = y then 1 else 0` ([`P.M50705
+  13–18`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L18-L23)). After `Finset.sum_comm`, reindexing by
+  `Equiv.inv`, converting $h(xg)=x\iff h=x(xg)^{-1}=(xgx^{-1})^{-1}$, and the indicator lemma for a subgroup
+  (`P.M50705 30–37`), the count is exactly the conjugates $x^{-1}gx$ counted by $\pi_H$, with no extra sign or factor.
+
+* **Fixing subgroups of joins and meets.**
+  [`embedded_fixing_eq_map_fixing`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L16-L26) (`P.M86696 11–21`)
+  identifies the embedded fixing subgroup of $K\subseteq M_0$ with the fixing subgroup of the mapped field in $M$.
+  [`embedded_fixing_sup`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L28-L31) (`P.M86696 23–26`) then
+  gives $\mathrm{Fix}(K_1\vee K_2)=\mathrm{Fix}(K_1)\cap\mathrm{Fix}(K_2)$ with **no** Galois hypothesis, by `map_sup`
+  and `fixingSubgroup_sup`. The meet identity needs $[M/\mathbb Q]$ Galois:
+  [`embedded_fixing_inf`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L33-L43) (`P.M86696 28–38`) proves
+  $\mathrm{Fix}(K_1\cap K_2)=\mathrm{Fix}(K_1)\vee\mathrm{Fix}(K_2)$ by first mapping the meet correctly
+  (`Set.image_inter` for the injective algebra map, `P.M86696 30–34`) and then applying `map_inf` of the Galois
+  correspondence `intermediateFieldEquivSubgroup` under `OrderDual` (`P.M86696 35–38`). Writing $I=H_1\cap H_2$ and
+  $J=\langle H_1,H_2\rangle$ matches the next subsection.
+
+* **Trace of a sum of subspaces.**
+  [`subspace_trace_sup_add_inf`](../Edition/P/Zeta/I/InvariantSubspaceTraceModularity.lean#L39-L41) (`P.M81087 34–36`)
+  proves, for finite-dimensional $X$ and $f$ preserving $U$ and $V$ separately, $\operatorname{tr}_{U\vee
+  V}(f)+\operatorname{tr}_{U\cap V}(f) =\operatorname{tr}_U(f)+\operatorname{tr}_V(f)$ in `w800957` form. Stability of
+  the sum and intersection is derived inside (`P.M81087 38–49`); the proof then applies the upstream trace split
+  `w238218` twice (`P.M81087 51–52`, cited there as an input), identifies the pieces by intertwining equivalences
+  including `LinearMap.quotientInfEquivSupQuotient` (`P.M81087 53–65`), and closes by `linear_combination` (`P.M81087
+  66–67`). For $f=R_g$, $U=U_{H_1}$, $V=U_{H_2}$, using $U_{H_1}\cap U_{H_2}=U_J$ and the trace identity above, this
+  rearranges (with this sign) to $\operatorname{tr}(R_g|_{U_{H_1}+U_{H_2}}) =\pi_{H_1}(g)+\pi_{H_2}(g)-\pi_J(g)$.
+
+* **A common Galois overfield, and assembly of the quotients.**
+  [`exists_galois_extension_over_rat_and_base`](../Edition/P/Zeta/C/CommonGaloisOverfieldOfNumberFields.lean#L16-L34)
+  (`P.M19830 11–29`) needs only $[K:L]$: taking $M$ to be the normal closure of $L$ in its algebraic closure
+  (`P.M19830 15–19`) makes $M$ Galois over $\mathbb Q$, the composite algebra map gives $[K:M]$ and the scalar tower
+  (`P.M19830 23–27`), and `IsGalois.tower_top_of_isGalois` gives $[M:K]$ Galois (`P.M19830 29`). In case C,
+  [`exists_rep_induced_difference`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L28-L37) (`w224306`, `P.M13345
+  22–31`) feeds `w807072` with $U=U_{H'}$, $Y=U_H$ in that argument order (`P.M13345 27–29`): the inclusion is
+  antitonicity, stability is `right_regular_preserves_left_invariant` for $H'$ then $H$, and `hinv` is
+  `left_invariant_of_right_fixed` at $H'$ — exactly the statement that fixed vectors lie in the smaller subspace —
+  before rewriting both traces to $\pi_H-\pi_{H'}$ (`P.M13345 30–31`). Applied at `P.M13345 112–114` with $H=H_L$,
+  $H'=H_K$ from the tower lemma, the quotient is $U_{H_L}/U_{H_K}$ with character $\pi_{H_L}-\pi_{H_K}$. In case E,
+  [`exists_rep_inclusion_exclusion`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L39-L60) (`w237447`, `P.M13345
+  33–54`) takes $Y=U_{H_1\cap H_2}$ and $U=U_{H_1}+U_{H_2}$: the inclusion uses antitonicity at
+  `inf_le_left`/`inf_le_right` (`P.M13345 39–40`), stability of the sum decomposes along `Submodule.mem_sup`
+  (`P.M13345 41–45`), and `hinv` needs only `left_invariant_of_right_fixed` at $H_1$ plus `Submodule.mem_sup_left`
+  (`P.M13345 48`). Its character computation rewrites the modularity identity by $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$
+  and the three trace identities, then closes by `linear_combination (-1 : ℂ) * hs` (`P.M13345 50–54`), the sign
+  giving $\pi_{H_1\cap H_2}+\pi_{H_1\vee H_2}-\pi_{H_1}-\pi_{H_2}$. The final assemblies are `P.M13345 110–123` (case
+  C) and `P.M13345 125–142` (case E), rewriting the four zeta functions by `w903744`/`w579001` and the lattice
+  identities above.
+
 ### Why a fixed coset must vanish
 
 The passage is theorem `w807072` in `P.M15249 31–81`.
