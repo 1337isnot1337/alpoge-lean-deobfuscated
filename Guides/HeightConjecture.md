@@ -105,7 +105,7 @@ Given number fields $K,L\subset\overline{\mathbb Q}$, $A/K$, regular $m$ of dime
 
 <!-- passage-translation:start -->
 **Why the infimum is attained (`P.M35971 78–84`).** At the end of
-[`w154831`](../Edition/P/AbelianHeights/A/AbelianHeightBoundsFromSmoothModels.lean#L83-L89)
+[`lower_consequence_of_height_lower`](../Edition/P/AbelianHeights/A/AbelianHeightBoundsFromSmoothModels.lean#L83-L89) (`w154831`)
 in project-03, choose [a finite set $S$ outside which $A$ has good reduction](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L38-L40)
 (`P.M60722 32–34`). Apply `w637567` at $n=0$ and use `key` backwards
 (lines 78–79). This supplies a nonzero fractional ideal $I$ of $\mathcal O_L$

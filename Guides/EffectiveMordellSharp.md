@@ -121,7 +121,7 @@ The two assembly steps `P.M48073 6` and `P.M83497 8` both supply `w302021`. This
 
 The [uniform rule](../Edition/P/Arithmetic/U/UniformWittVanishingStatement.lean#L12-L18)
 chooses $B$ **before** the number field $K$ and the real parameter $J$.
-In project 06, [`w302021`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L61-L64)
+In project 06, [`uniform_witt_vanishing_holds`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L61-L64) (`w302021`)
 takes `w589510 2 5 k` for $B$ and discharges two different obligations.
 
 **The size of $B$.** Write $U(z)=2^{2^z}$. Then $U(z+1)=U(z)^2$.
@@ -148,7 +148,7 @@ comes from squaring $k$.
 [exactly $T_K$](../Edition/P/Arithmetic/E/ExplicitPlaneCurveHeightStatements.lean#L12-L13).
 The comparison in `P.M65108:10–13` bounds the smaller expression
 $1+\log d+(\log D_K)/d$ by $T_K$. In the final application
-(`P.M89969:56–59`), [`w469889`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L15)
+(`P.M89969:56–59`), [`level_two_constant_le_two_pow`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L15) (`w469889`)
 bounds the required exponent at level two by $2^{55}$. Since
 $1+\log d\ge1$, replacing the exponent by $2^{55}$ can only increase
 the required height. Thus $J\ge B T_K$ suffices for the

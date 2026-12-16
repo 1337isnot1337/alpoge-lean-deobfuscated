@@ -135,7 +135,7 @@ The [five-case lemma](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFi
 the [curve equation](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L21-L23)
 $(X+1)^2(Y+1)^2=2XY$. Write $W=2X/(X+1)^2$ and abbreviate $h_1^M$ to $h$.
 At line 73 the proof gets two bounds from
-[`w438168`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L57-L58).
+[`logHeight_pair_bounds`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L57-L58) (`w438168`).
 
 $$
 \begin{aligned}
