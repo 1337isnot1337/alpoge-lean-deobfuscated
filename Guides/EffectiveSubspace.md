@@ -211,6 +211,37 @@ A nonzero kernel vector $c$ gives $P_0=\Phi c\ne0$ whose support lies in the wei
 That every substituted polynomial has no undersized monomial is the kernel condition evaluated at $(f,i)$ (lines 194–204): a monomial of $ev(\cdot)(P_0)$ outside the weight-at-least submodule would have $i$-th slot degree below $(m+1)(1-1/X)\theta$, would be one of the indices of $L$, and its coefficient would be $0$ because $c\in\ker L$; hence it is not in the support.
 The output is precisely $w722405$ (`ExactWeightPolynomialExistence`): for every prime $p$, every field $K$ of characteristic $p$, every family of $q$ matrices over Witt vectors, and parameters satisfying the same four inequalities as above, there is a nonzero $P_0$ of exact weight $\gamma$ as displayed with all $q$ substitutions having the prescribed weight at least $(m+1)(1-1/X)\theta$ in each single coordinate.
 
+### The common-factor extraction: $w551268\to w185718$
+
+The second counting input is the factorization $w185718$ (`WittSubstitutionFactorization`), defined at [P.M42929 38–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L38-L49).
+Given $m\le r$, Witt variables indexed by $u:\mathrm{Fin}\,N\to\iota$, a coordinate family $W$ whose $l$-th coefficient has weight at most $p^{l+1}/p^{m+1}$ for $l<m+1$, and a polynomial $Q$ of weight at most $\gamma$ in which every monomial has $k$-th slot degree at least $p^{m}c$ in the weighted sense, it produces $Q'$ of weight at most $(r+1)\gamma$ with
+
+$$ev\Bigl(k\mapsto (\text{Witt variable }u_k)^{r}\cdot W_k\Bigr)(Q)=\Bigl(\prod_k \mathrm{Fr}_p X(u_k)\Bigr)^{(r-m)c}\cdot Q'.$$
+
+The extracted factor is a pure power of the Frobenius lifts of the variables $X(u_k)$; everything else is absorbed into $Q'$, at the cost of the factor $r+1$ in the weight bound.
+The hypothesis that makes this possible is the truncated power identity $w551268$ at [P.M42929 51–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L51-L55): for every prime $p$, every commutative $S$ of characteristic $p$, $m\le r$ and every Witt vector $u$,
+
+$$\forall j\le m,\qquad (u^{r}).\mathrm{coeff}\,j=\bigl([u_0]^{\,r-m}\cdot w988884\,p\,r\,m\,u\bigr).\mathrm{coeff}\,j,$$
+
+where $[u_0]$ is the Teichmüller representative (`WittVector.teichmuller p (u.coeff 0)`) and $w988884$ (`truncatedBinomialPower`) is $\sum_{i\le m}\binom ri [u_0]^{m-i}(u-[u_0])^{i}$.
+
+This identity is proved in two steps.
+The algebraic step is $w583903$ in [P.M23324 8–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M23324.lean#L8-L28): in any commutative ring, if $V^{m+1}=0$ and $m\le r$, then
+
+$$(T+V)^{r}=T^{\,r-m}\sum_{i=0}^{m}\binom ri T^{\,m-i}V^{i},$$
+
+because in the full binomial expansion every term with $V$-degree at least $m+1$ vanishes and every surviving term has $T$-degree at least $r-m$ (lines 15–28).
+The Witt step $w900008$ at [P.M23324 30–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M23324.lean#L30-L48) applies this with $T=[u_0]$ and $V=u-[u_0]$: $V$ has zeroth coefficient $0$, so $V^{m+1}$ vanishes after truncation to length $m+1$ (lines 32–37), the identity holds after truncation (lines 38–45), and equality of the $j$-th truncated coefficients for $j\le m$ is the conclusion (lines 46–48).
+Read in the reading edition this is [add_pow_of_nilpotent and witt_power_teichmuller_expansion](../Edition/P/ExplicitBounds/N/NilpotentBinomialWittPowerExpansion.lean#L13-L53).
+
+The polynomials step is $w899092$ in [P.M51462 224–283](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M51462.lean#L224-L283), reading [polynomial_split_of_witt_expansion](../Edition/P/ExplicitBounds/W/WittPowerFactorExtractionAndWeights.lean#L230-L288).
+Its witness $Q'$ is the sum over $a\in\mathrm{supp}\,Q$ of $Q_a\bigl(\prod_k ((\text{Witt variable }u_k).\mathrm{coeff}\,0)^{(r-m)(a_k-p^{m}c)}\bigr)\cdot ev(\text{truncated remainders})(\text{monomial }a)$ (lines 234–237 in the original), where $a_k$ is the $k$-th slot degree of the monomial $a$.
+Two estimates make this work.
+First, the private lemma $w387387$ at [P.M51462 208–221](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M51462.lean#L208-L221) shows that $a\in\mathrm{supp}\,Q$ forces $p^{m}c\le a_k$ for every $k$, by reading the weight-at-least condition at the single coordinate $k$ and cancelling one factor of $p$; this is what makes every exponent $(r-m)(a_k-p^{m}c)$ a genuine natural number.
+Second, the weight of the $a$-th summand is at most $(r-m)\cdot(\text{weight of }a)$ from the extracted Teichmüller factors plus the weight of $a$ itself from the remainder factors, and $\text{weight of }a\le\gamma$ gives $(r+1)\gamma$ (original lines 247–266).
+The factorization itself is checked monomial by monomial (lines 267–283): the identity $w551268$ evaluated at the variable $u_k$ turns $(\text{variable})^{r}$ into $((\text{variable }u_k).\mathrm{coeff}\,0)^{r-m}$ times a truncated remainder in each slot, the lower bound $p^{m}c\le a_k$ lets one split $a_k=(a_k-p^{m}c)+p^{m}c$ inside the subtracted exponent, and $\mathrm{Fr}_p X(u_k)=((\text{variable }u_k).\mathrm{coeff}\,0)^{p^{m}}$ converts the common part into the displayed Frobenius factor.
+No other monomials are created, because evaluation is applied to the monomials of $Q$ and $Q'$ is defined as the corresponding sum.
+
 To inspect the gap argument in part 10 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), follow the [inventory instructions](../CONTRIBUTING.md#trace-the-mathematics) and run
 
 ```sh
