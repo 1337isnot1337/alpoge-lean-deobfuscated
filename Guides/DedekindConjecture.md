@@ -653,7 +653,7 @@ sites. Their own proofs were not inspected here:
   in `w716101` (`P.M62316:32–33`) are used at their statements.
 - The counting inside `w008144`: the average is over the Frobenius pairs
   `w856676` (`P.M82919:23–28`) in the extension `M/K`. How those pairs are
-  counted is inside `w425004` and is not traced here.
+  counted is traced in the unpacking section below (`P.M21485`).
 - The induced class function algebra: `w376962` is used only at its definition
   (`P.M41277:20–21`). All manipulation of it happens inside `w425004`.
 <!-- passage-translation:end -->
@@ -699,10 +699,32 @@ x\cdot[M:K]=[M:\mathbb Q]\cdot A\cdot j$ (`P.M40476 106–112`). Nonvanishing of
 — $x\ne0$ by an omega contradiction from $2\le2^{[M:\mathbb Q]} \le\mathrm{absNorm}(p)^{[M:\mathbb Q]}$ (`P.M40476
 98–105`), $A\ne0$ and $j\ne0$ at `P.M40476 114–116`, $[M:K]>0$ as a finrank — and $\#H=[M:K]$ is
 `card_fixingSubgroup_eq_finrank2` (`P.M75049 66–71`), cast to $\mathbb C$ and finished by `field_simp` and
-`linear_combination` (`P.M40476 117–128`). Ramification enters only inside the cited counting theorem, whose proof
-counts pairs as $(\#\text{primes over }v)\cdot(\text{ramification index})$ via the inertia coset ([`P.M21485
-60–84`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L65-L89), `P.M21485 42–58`): a ramified $Q$ contributes its
-whole inertia coset of $\sigma$'s to $\mathrm{pairs}_M(v,j)$, and is never excluded.
+`linear_combination` (`P.M40476 117–128`). Ramification enters only inside the cited counting theorem.
+How that theorem counts the pairs is traced in the next paragraph.
+
+**How the pairs are counted (`P.M21485`).** Fix a prime $Q$ of $M$ over $v$.
+An arithmetic Frobenius element $\sigma$ at $Q$ exists by `IsArithFrobAt.exists_of_isInvariant` (`P.M21485 49`).
+Induction on $j$ shows that $\sigma^j$ satisfies the pair congruence at $Q$ ([`arithFrob_pow_congruence`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L22-L32), `P.M21485 17–27`).
+
+Two elements satisfying the same congruence differ by an inertia element.
+If $g$ and $\tau$ both satisfy it, then $g\tau^{-1}$ lies in the inertia group at $Q$ ([`mul_inv_mem_inertia_of_congruence`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L34-L38), `P.M21485 29–33`).
+Multiplying a solution on the left by an inertia element gives another solution ([`inertia_mul_preserves_congruence`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L40-L45), `P.M21485 35–40`).
+So $g\mapsto g(\sigma^j)^{-1}$ is a bijection from the congruence set at $Q$ to the inertia group, with inverse $h\mapsto h\sigma^j$.
+The two sets have the same cardinality ([`card_congruence_set_eq_card_inertia`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L47-L63), `P.M21485 42–58`).
+That proof first records that $Q$ is maximal, since it is integral over the maximal ideal $v$ (`P.M21485 46–48`).
+
+The pairs then split over the primes above $v$.
+The pair set is equivalent to the disjoint union, over those primes $Q$, of the congruence set at $Q$.
+Both maps in the equivalence are definitional (`P.M21485 67–73`).
+Each fiber has cardinality equal to the ramification index of $v$ in $M$, by `Ideal.card_inertia_eq_ramificationIdxIn` (`P.M21485 74–81`).
+Summing the constant fiber size over the primes above $v$ gives the count: the number of pairs is the number of primes over $v$, times the ramification index ([`ncard_frobeniusPrimePairs_eq`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L65-L89), `P.M21485 60–84`).
+
+The cited counting theorem combines that count with two standard identities.
+The number of primes over $v$, times the ramification index, times the inertia degree, equals $[M:K]$.
+The norm of $v$ is the norm of $Q$ raised to the inertia degree, by `Ideal.absNorm_pow_inertiaDeg`.
+Exponent arithmetic closes the identity (`P.M21485 94–102`).
+A ramified $Q$ contributes its whole inertia coset of elements $\sigma$ to the pair set.
+It is counted, never excluded.
 
 **Regrouping $X$ by fibres over $K$ (`hD`, `P.M40476 129–202`).** The claim $\sum_X g=\sum_{(v,j)\in
 S}\sum_{\mathrm{pairs}_M(v,j)}\varphi$ is proved by `Finset.sum_bij` sending
