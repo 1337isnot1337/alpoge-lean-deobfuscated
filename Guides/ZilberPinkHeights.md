@@ -529,9 +529,22 @@ The equation $p^{fj}=p^k$ has the one solution $j=k/f$ when $f\mid k$ and none o
 Summing, $\Lambda_K(p^k)$ is $\varphi(N)\log p$ when $f\mid k$ and $0$ otherwise ([`mangoldt_prime_pow_eq_ite`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtPrimePowers.lean#L20-L94), `P.M57149 15–89`), which is the character side ([`P.M28472 42–57`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L47-L62)).
 So $Z(s)E_N(s)=(s-1)\prod_{\chi'}L(s,\chi')$ for $\operatorname{Re}s>1$
 ([`P.M90489 36–39`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L41-L44)).
-$E_N$ is a finite product of entire functions
+
+**The bad-prime Euler product.**
+The identity [`badEulerProduct_eq_exp_neg_lSeries`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L87-L95) (`P.M05590 82–90`) used in the factorization already holds for $\operatorname{Re}s>0$ and needs only $N\ne0$ and a number field $K$, not cyclotomicity.
+The prime ideals containing $N$ form a finite set because they divide the nonzero principal ideal $(N)$
+([`finite_primes_containing_nat_cast2`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L19-L25), `P.M80679 13–19`).
+For one such prime with norm $q$, its contribution to $B_N(n)/\log n$ is $1/k$ if $n=q^k$ for $k\ge1$, and zero otherwise: in the contributing case $\log(q^k)=k\log q$ and $q\ge2$
+([`coeff_div_log_eq_sum_primes_containing`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L32-L63), `P.M80679 26–57`).
+The [one-prime series](../Edition/P/SpecialSubvarieties/L/LogEulerFactorDirichletSeries.lean#L14-L58) (`P.M55028 9–53`) reindexes along the injection $k\mapsto q^k$: the term at $k=0$ is zero, and for $k\ge1$ it is $(q^{-s})^k/k$.
+Since $|q^{-s}|=q^{-\operatorname{Re}s}<1$, this is the Taylor series for $-\log(1-q^{-s})$.
+[`lSeries_badPrime_eq_neg_log`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L79-L94) (`P.M80679 73–88`) uses summability of each one-prime series to sum these identities over the finite set.
+Back in `badEulerProduct_eq_exp_neg_lSeries`, the minus sign cancels the minus on each logarithm, and `Complex.exp_sum` turns the exponential of the finite sum into a product.
+Each $1-q^{-s}$ is [nonzero by the same norm bound](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L35-L49) (`P.M05590 30–44`), so `Complex.exp_log` recovers that factor.
+
+For continuation, $E_N$ is entire: [`badEulerProduct_eq_finset_prod`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L51-L66) (`P.M05590 46–61`) rewrites it as a finite product, and each function $s\mapsto 1-q^{-s}$ is entire since $q\ne0$
 ([`differentiable_badEulerProduct`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L97-L108), `P.M05590 92–103`),
-and each $L(s,\chi')$ is differentiable away from $s=1$.
+while each $L(s,\chi')$ is differentiable away from $s=1$.
 Both sides are therefore differentiable on $\mathbb C\setminus\{1\}$, which is connected.
 The identity theorem there extends the identity to every $s\ne1$
 ([`eq_off_point_of_eq_right_halfplane`](../Edition/P/SpecialSubvarieties/A/AnalyticContinuationUniqueness.lean#L14-L31), `P.M59122 9–26`).
