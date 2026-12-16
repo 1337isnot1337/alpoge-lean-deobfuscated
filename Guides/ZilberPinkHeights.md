@@ -428,6 +428,122 @@ is `of` at the three `P.M90928` terms, and the entry point merely renames `of` t
 
 Not traced here: the stage-hypotheses term, `internalBound`, `frobenius_count_bound_of_stages`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
 
+## Pure callers: the pair construction and the reduction inputs
+
+The internal pure proofs traced above begin where their inputs are already
+assembled: `w799047` (`P.M09161 176–178`) for existence and `fin`
+(`P.M28051 43–137`) for a supplied model. This section traces the two **callers**
+that manufacture those inputs. The shared first step is a reduction choice that
+neither pure proof repeats.
+
+**Choosing $F$.** `exists_reduction_with_double_exp_bound`
+([`P.M69385 6–10`](../Edition/P/SpecialSubvarieties/D/DoubleExponentialReductionChoice.lean#L12-L16))
+has the form: for any proposition $P$ and any $k$ producing $P$ from a growth
+function $F$ with `ReductionInputs F` and `BoundedFormProperty F` (reading name
+`hBetaLe5.BoundedFormProperty`), the conclusion $P$ holds. It sets
+$o:=\langle h\rangle$, eliminates the source choice to obtain $S$ and $n$, writes
+`use 14`, and applies $k$ at $F':=\mathrm{hxPolar}^{[900]}F$: the resulting
+`ReductionInputs F'` has most components transported by `.at g l 900` (the second
+inner component by `e 900`), except the middle component, which is
+`core_implication_chain o` itself, un-iterated. Both pure callers use this with
+different $P$; the iterate count $900$ and the literal $14$ belong to this choice.
+
+**Existence caller.** [`P.M50948 5–6`](../Edition/P/SpecialSubvarieties/P/PureModelHeightAssembly.lean#L10-L11)
+defines the two internal pure existence theorems as one-line functions of
+$h:\mathrm{OrthogonalToBoth}$: `joint_input_consequence h` calls the pair
+construction (next paragraph) at the fixed pair proof `pair2`, and
+`importedPureModelHeightsProof h` calls `w799047`'s caller `htSpec` at
+`to_combined_input h` on `joint_input_consequence h`. The pair proof has type
+`ModelPairConstruction`
+([`P.M64320 90`](../Edition/P/SpecialPoints/H/HomogeneousFiberModelStatements.lean#L90-L90)),
+an arrow with exactly six antecedents — separating forms exist, an equivariant
+family of separating forms, bounded fiber polynomials, an augmented coordinate
+model bound, Gram determinant and generation bounds, and a projective model of
+coordinates — followed by `∀ F, ReductionInputs F → BoundedFormProperty F →
+BoundedModelPairsExist`.
+
+[`P.M80539 10–13`](../Edition/P/SpecialSubvarieties/M/ModelExistenceFromPairConstruction.lean#L16-L19)
+is `exists_model_with_bounds_of_pair h p`: with $o:=$ `to_combined_input h`, it
+applies the counting-bounds constructor `CongruenceCountingBounds.fin` to
+`cut2` (the `EquationHeightBound` input), to `w695530 h (p …)` (the reduction
+choice above, at $P:=\mathrm{BoundedModelPairsExist}$), and to `basic_companion h`.
+The six arguments fed to $p$, in order, are `separating_forms_exist o`,
+`hSizeNonneg o`, `bounded_polynomial_data o`, `hFlatRep` (four $o$-projections),
+`reg2` (five $o$-projections), and `projective_model_of_coordinates o`
+([`P.M44773 17–23`](../Edition/P/SpecialPoints/P/ProjectiveModelConstructionInputs.lean#L22-L28)
+for the first, second, third and sixth). So the pair step introduces no new
+mathematical input: every antecedent is an already-proved $o$-projection.
+
+The output of this caller is `existsModelWithBounds`, whose definition
+([`P.M97678 28–30`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L34-L37))
+has three conjuncts: the projective model at size $A(s)=\mathrm{ack}(20,s+9)$ for
+$\Gamma\cap\Gamma(M)$, `ModelBound` at $\zeta$, and the saturation bound
+`w073293` at $\omega\mapsto\mathrm{ack}(\omega+A(s))$. `htSpec` then calls
+`w799047` as `Q.H.…` with six further $o$-projections, `cut2`, and this proof
+([`P.M44773 24–25`](../Edition/P/SpecialPoints/P/ProjectiveModelConstructionInputs.lean#L29-L30));
+`w799047` destructure-and-returns the same three conjuncts and appends exactly
+one new conjunct, `optimalSubsetBounds` at $b\mapsto\mathrm{ack}^{[12]}(b+s)$
+([`P.M09161 176–178`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L181-L183)),
+producing `existsModelWithFullBounds`
+([`P.M12759 16–18`](../Edition/P/SpecialPoints/O/OptimalSubsetFinitenessBounds.lean#L23-L27)).
+Here `optimalSubsetBounds` (at $c$) means: for every $\Gamma$-closed $V$ cut out over
+the integers at size $b$, the optimal subvarieties are finite, at most $c(b)$ in
+number, each is itself cut out at size $c(b)$, and in dimension $0$ every
+coordinate ratio on its cone satisfies a nonzero integral polynomial of size
+$c(b)$ ([`P.M12759 10–14`](../Edition/P/SpecialPoints/O/OptimalSubsetFinitenessBounds.lean#L16-L21)).
+That fourth conjunct — not any strengthening of the first three — is the entire
+difference between the internal statement and its full version.
+
+**Supplied-model caller.** The chain has three links.
+[`P.M43695 4–5`](../Edition/P/SpecialSubvarieties/A/AtomwiseConclusionAssembly.lean#L9-L10)
+wraps `w695530 h` around a function of $(F,\mathrm{ok},\mathrm{al})$ that calls
+the atomwise theorem at `to_combined_input h` and `basic_companion h` (this time
+at $P$ inferred from the final type `ArithmeticIntersectionBounds`).
+[`P.M18176 9–12`](../Edition/P/SpecialPoints/A/ArithmeticBoundsFromAbelianVarietyInputs.lean#L14-L17)
+is that atomwise step: given $o,F,\mathrm{ok},\mathrm{al}$ and
+`lv : OrderedLevels`, it calls `intersection_bounds_of_reduction` with, in order,
+a principal-reduction proof (`eq_zero_of_zsmul_eq_zero` at `chart_bound_scale o`),
+the separating-basis construction (three $o$-projections), the bounded-family
+equation replacement (six named inputs ending in
+`exists_common_evaluation_basis2`), and fourth — in the `bounds_pull` slot
+defined below — `satisfiesChartEquations.fin` at six $o$-projections, then
+$F,\mathrm{ok},\mathrm{al},\mathrm{lv}$.
+
+[`P.M21305 17–22`](../Edition/P/SpecialPoints/A/ArithmeticBoundsFromModelReduction.lean#L22-L27)
+is the body of `intersection_bounds_of_reduction`. Its four inputs are named by
+their types in [`P.M84930 42–43`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L47-L48):
+`principalModelReductionFromInputs` (a 12-antecedent arrow ending in
+`∀ F, ReductionInputs F → BoundedFormProperty F → boundedPrincipalModelReduction`),
+`separatingBasisConstruction`, `boundedFamilyEquationReplacement`, and
+`ThetaTorsionAndClosedSubgroupBounds`, which unfolds to
+`EquationHeightBound → boundedPrincipalModelReduction → OrderedLevels →
+ArithmeticIntersectionBounds`. The body applies that fourth input (`bounds_pull`)
+to `cut2`, to the principal-reduction proof, and to `lv`. That principal proof supplies the twelve antecedents in the order of
+`w161625`: `separating_forms_exist o`, `hFlatRep …`, `reg2 …`,
+`projective_model_of_coordinates o`, the separating-basis input, the
+bounded-family input, `basis_chart_inverse_conditions …`,
+`linear_theta_coordinate_comparison …`, `scaled_pair_bound_of_family_equation …`,
+`scaled_pair_bound_of_coordinate_change`, `bounded_projective_inverse_polynomials`,
+and `hControl5 …`, and only then $F,\mathrm{ok},\mathrm{al}$. Its conclusion type
+`boundedPrincipalModelReduction` is the strict statement: for a supplied model
+at size $s$ there is $R$ with $s\le R<\mathrm{ack}(20,s+9)$ — strict upper bound —
+carrying comparison data `ExplicitAbc` at level $M$, size $R$
+([`P.M84930 40–41`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L45-L46)),
+which is the `w616915` input `fin` consumes (traced above). The final output type
+`ArithmeticIntersectionBounds`
+([`P.M42314 7–10`](../Edition/P/SpecialPoints/A/ArithmeticIntersectionBoundStatement.lean#L13-L17))
+is `existsModelWithFullBounds` with the model no longer produced but **supplied**
+at size $s$: it universally quantifies $(r,\theta,\zeta)$ with a
+$\mathrm{ProjectiveModel}$ for $\Gamma\cap\Gamma(M)$ at $s$ and existentially
+returns $\xi$ with the same four conjuncts at $A(s)$.
+
+Not traced here: the proof of `pair2`, of `CongruenceCountingBounds.fin`, of
+`cut2`, and of the twelve antecedent theorems. The verified content is the
+argument graph: one reduction choice at iterate $900$, six pair antecedents from
+$o$, twelve reduction antecedents in fixed order, and the strict
+$R<\mathrm{ack}(20,s+9)$ in the intermediate reduction statement, which the
+supplied-model transfer above uses twice.
+
 ## Read the original
 
 [`Statements.ZilberPinkHeightsProvedC 1–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L7-L11) (`w225141.w765667` at lines 4–5) applies the assembly lemma `of` ([`Statements.ZilberPinkHeightsDefinitions 259–260`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L264-L265), after the three statement equivalences and `iff` at [`Statements.ZilberPinkHeightsDefinitions 232–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L262)).
