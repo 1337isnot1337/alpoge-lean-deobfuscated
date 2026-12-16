@@ -161,6 +161,14 @@ $$
 
 Thus $\lambda\ge c_0$, $1\le m_0\le\lambda$, and all twelve conditions in `P.M90161:128-145` hold together. Field 4 goes into the witness unchanged. For every prime choose an element of $\overline{\mathbb F}_p$ outside $\{0,1\}$, then a core and digits, and for $p\ge7$ a system (`P.M32461:18`, `P.M07851:25-26`, `P.M19709:297`, `P.M21443:32`). The initial set of primes with chosen compatible reductions modulo $p^j$ is **empty**, so all five obligations indexed by its members are vacuous (`P.M33057:14-28`, `P.M66326:31-53`). This proves exactly $\forall c_0\in\mathbb R,\ \exists w,\ c_0\le\lambda(w)$.
 
+One of the twelve is the ideal cover bound, the `cover` field. For every Galois automorphism $\tau$ and nonzero ideal $\mathfrak a$, each $x\in\mathcal O_L$ has a representative $y$ with $x-y\in\mathfrak a$ whose coordinates in the $\tau$-twisted integral basis are at most $\lambda(\mathrm{absNorm}\,\mathfrak a)^{1/d}$ ([`idealCoverBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L38-L40), `P.M90161:32-34`).
+
+Its threshold is [`exists_idealCoverBound`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L26-L34) (`P.M72526:20-28`). For each $\tau$, [`exists_small_coord_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L253-L256) applied to the twisted basis gives a constant $C_\tau>0$ with the same conclusion and exponent $1/[L:\mathbb Q]$.
+
+The threshold is $\sum_\tau C_\tau$. Every $\lambda$ above it is at least each $C_\tau$, since all terms are positive. The equality $d=[L:\mathbb Q]$ ([`card_index_eq_finrank3`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L23-L24)) converts the exponent.
+
+The assembly takes this threshold as one of the twelve bounds ([`BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small representative lemma is cited by statement only.
+
 #### Where the threshold enters
 
 Fix natural numbers $c,c',b,h$ with $1\le c$. Here $b$ is `w879939` and $h$ is `cH`. Given the preceding existence statement, `w564197` in `P.M14558:102-106` gives $A\in\mathbb N$, $A\ge1$, such that for every $B\in\mathbb N$ there is $D\in\mathbb R$ and, for all sufficiently large natural $m$, **every** prime $q\in\mathcal Q$ with
@@ -505,7 +513,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the eleven remaining extension estimates and the prime supply remain upstream inputs here. The ideal cover estimate, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
