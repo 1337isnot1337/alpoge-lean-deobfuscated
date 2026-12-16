@@ -535,6 +535,54 @@ In the Witt count, the first comparison will bound the number of available
 monomials from below and the second will bound the number of conditions
 from above. Only the upper comparison pays for enlarging the cutoffs.
 
+#### Why the volume ratio is a binomial tail
+
+For $N=2n-1$, $|X|=n$, $E>0$ and $0\le V\le E$, the
+[weighted simplex formula](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L242-L287)
+(`P.M89663 236–281`) gives
+
+$$
+\operatorname{vol} S(E)=\frac{E^N}{N!\prod_j w_j},\qquad
+\operatorname{vol} S_X(E,V)=\frac{E^N}{N!\prod_j w_j}\,B_n(V/E).
+$$
+
+The change of variables $v_j=w_j u_j$ sends both regions to their
+unweighted versions. Its positive determinant is $\prod_j w_j$, so
+both volumes in the original coordinates acquire the same reciprocal
+factor ([diagonal change of variables](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L242-L264),
+`P.M89663 236–258`).
+
+For the unweighted full simplex in dimension $m$, the volume is
+$E^m/m!$: slicing by one coordinate $t$ integrates $(E-t)^{m-1}/(m-1)!$
+from $0$ to $E$, starting with volume one in dimension zero
+([full simplex induction](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L89-L127),
+`P.M89663 83–121`). For the truncated simplex, let $a$ be the number
+of restricted coordinates and $b$ the number of others. The
+[unweighted truncated volume](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L181-L223)
+(`P.M89663 175–217`) for $0<V\le E$ is
+
+$$
+F_{a,b}(E,V)=\sum_{j=0}^{b}
+ \frac{V^{a+j}(E-V)^{b-j}}{(a+j)!\,(b-j)!}.
+$$
+
+For $a=0$ the restriction is vacuous and the sum collapses to $E^b/b!$
+by the binomial theorem. To add a restricted coordinate $t$, the remaining
+slice has cutoffs $E-t$ and $V-t$ for $0<t<V$. Their difference is still
+$E-V$. Integrating term by term over $0\le t\le V$ changes
+$(V-t)^{a+j}/(a+j)!$ into $V^{a+j+1}/(a+j+1)!$
+([base case and integral step](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L138-L174),
+`P.M89663 132–168`).
+
+For $a=n$ and $b=n-1$, factor $E^{2n-1}/(2n-1)!$ out of this sum.
+The factorial ratio in term $j$ is $\binom{2n-1}{n+j}$; the remaining
+powers are $(V/E)^{n+j}(1-V/E)^{n-1-j}$. This is exactly
+[$B_n(V/E)$](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L225-L240)
+(`P.M89663 219–234`). At $V=0$ the strict restriction makes the
+region empty, and the tail also vanishes since every power of $V/E$
+has positive exponent ([the zero case](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L268-L278),
+`P.M89663 262–272`).
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
