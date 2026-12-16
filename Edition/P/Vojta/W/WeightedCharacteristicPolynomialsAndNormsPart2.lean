@@ -318,9 +318,9 @@ theorem exists_witt_point_over_adjoinRoot {I : Ideal (MvPolynomial γ ℤ)} (hM 
   have hThetaCoeffZero : θ.coeff 0 = AdjoinRoot.root _ := WittVector.teichmuller_coeff_zero p _
   have hCcEqZero : cc (evalCoeffPoly c' coordinateFamily2 θ 𝓜.W) = 0 := by
     have h := eval_map_residue_eq_coeff_zero_evalCoeffPoly 𝓜 (hn := hn) (c := c) coordinateFamily2 θ
-    have homogeneousEvaluation : (ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2).toRingHom =
+    have hEvAlgebraMap : (ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2).toRingHom =
         (algebraMap (Localization.Away δ) A).comp (algebraMap _ _) := RingHom.ext hEvalEqAlgebraMap
-    rw [homogeneousEvaluation, ← Polynomial.map_map, hThetaCoeffZero] at h
+    rw [hEvAlgebraMap, ← Polynomial.map_map, hThetaCoeffZero] at h
     rw [show cc (evalCoeffPoly c' coordinateFamily2 θ 𝓜.W) = (evalCoeffPoly c' coordinateFamily2 θ 𝓜.W).coeff 0 from rfl, ← h,
         Polynomial.eval_map,
       AdjoinRoot.algebraMap_eq]
@@ -407,7 +407,7 @@ theorem norm_ne_zero_of_specializations_ne_zero (hδ : residueCoordHom p n hn c 
   let : Algebra (PrimeFieldClosure p) Ω := (ψ.comp (algebraMap (PrimeFieldClosure p) (AdjoinRoot (localizedPolynomial2 𝓜 hn
       c)))).toAlgebra
   let psiAlg : AdjoinRoot (localizedPolynomial2 𝓜 hn c) →ₐ[PrimeFieldClosure p] Ω := { ψ with commutes' := fun r => rfl }
-  have homogeneousEvaluation : ∀ P, ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (coordinateFamily2 i)) P =
+  have hEvAlgebraMap : ∀ P, ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (coordinateFamily2 i)) P =
       ψ (algebraMap _ (AdjoinRoot (localizedPolynomial2 𝓜 hn c)) (algebraMap _ (Localization.Away
           (residueCoordHom p n hn c 𝓜.dl)) P)) := fun P => by
     rw [← hEvalEqAlgebraMap]
@@ -429,7 +429,7 @@ theorem norm_ne_zero_of_specializations_ne_zero (hδ : residueCoordHom p n hn c 
           (AdjoinRoot (localizedPolynomial2 𝓜 hn c)) localizedRing,
         ← IsScalarTower.algebraMap_apply (Localization.Away (residueCoordHom p n hn c 𝓜.dl)) L localizedRing]
     intro P P' hEvalEq
-    rw [homogeneousEvaluation, homogeneousEvaluation, h4, h4] at hEvalEq
+    rw [hEvAlgebraMap, hEvAlgebraMap, h4, h4] at hEvalEq
     exact h1 (h2 (h3 hEvalEq))
   exact hy Ω psiAlg hinj hPsiYZero
 
