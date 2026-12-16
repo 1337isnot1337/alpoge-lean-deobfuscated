@@ -109,6 +109,74 @@ Given number fields $K,L\subset\overline{\mathbb Q}$, $A/K$, regular $m$ of dime
 
 [`neron_faltings_bounds_of_ideal`](../Edition/P/AbelianHeights/C/CompositumDifferentialRankAndHeightTransfer.lean#L78-L87) (`w547175`, `P.M90467 72–81`) proves `pointsHeightBoundStep` (`w009153`, [`P.M38405 100–101`](../Edition/P/AbelianHeights/M/ModularHypothesisChainStatements.lean#L106-L107)): given `hBase : MultipliersEqSmoothOfNeronOrProper` (`w594461`, [`P.M13683 58–60`](../Edition/P/AbelianHeights/S/SmoothModelsAndFormConductors.lean#L64-L66)), `hLog : faltingsHeightLeFormBound` (`w817392`, [`P.M40813 125–127`](../Edition/P/AbelianHeights/H/HeightProofStatementsAndReductions.lean#L131-L133)), any $C:\mathbb N^3\to\mathbb N$, and `hS : IdealHeightBound2 C`, it yields `NeronIdealHeightBound C` (`w865001 C`, [`P.M60722 22–27`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L28-L33)) and `FaltingsHeightBound2 C` (`w105400 C`, [`P.M60722 29–30`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L35-L36)). Write $H_{\mathrm{cut}}=\bigl(g/2+1/(n+1)\bigr)X+C(g,n,d)$ for the generic real cutoff in `ConductorHeightBoundShape C` (`w988404`, [`P.M60722 10–16`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L16-L22)). The first conjunct (lines 75–80) reuses the exact extension $(L_1,a)$ and cutoff $H_{\mathrm{cut}}$ from `hS`: for any further number field $L'$ (hence `CharZero L'`), $b:L_1\to L'$, abelian variety $A'/L'$, compatible compositum with $K(A)$ over $b\circ a$, and smooth model $\mathcal N$ of $A'$ over $\mathcal O_{L'}$ satisfying $\mathcal N.\mathrm{IsNeron2}\vee\mathrm{IsProper}\,\mathcal N.\mathrm{hom}$, it treats $\mathcal O_{L'}$ as its localization at $\bot$, computes $\operatorname{finrank}_{L'(A')}\Omega_{L'(A')/L'}=A.\mathrm{dim}$ via `w389325`, and rewrites $\mathcal N.\mathrm{multiplierSet}$ to `smoothMultipliers2 L' (𝓞 L')` via `hBase`. The second conjunct (line 81) applies `hLog` — using `integral_mem_range_algebraMap` to verify that every element of $K(A)$ algebraic over $K$ lies in $K$, together with `m.Regular2` and `hS` — to deduce $m.\mathrm{relFaltingsHeight2}\le ([K:\mathbb Q]\,H_{\mathrm{cut}}:\mathrm{EReal})$ (coerced from $\mathbb R$ to `EReal`). Discharging `hBase`, `hLog`, and `hS` by `equivariant_lift_exists` (`w562150`), [`dual_spec_holds`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L26-L27) (`w193395`, `P.M34430 21–22`), and `ack_bound_explicit` (`w637567`), both projections are instantiated at $C=\operatorname{ack}(28,g+n+d+5)$ as [`importedStableNeronHeightBound`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L29-L30) (`w570642`, `P.M34430 24–25`) and [`height_bound_ack`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L32-L33) (`w139460`, `P.M34430 27–28`).
 
+## Line-anchored passage translation: the closed ray and its infimum
+
+<!-- passage-translation:start -->
+The last step of `w154831` (`P.M35971:39–84`, project-03) turns an equivalence
+at every real bound `H` into the statement that the admissible bounds form a
+closed ray with infimum the `DegreeBelow2` expression at the unique witness
+ideal. The equivalence `key` at lines 69–77 is a black box here, already
+traced above. This passage reads lines 78–84 in full. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-03, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-03 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w154831` | `P.M35971:39–84` | `theorem w154831 (q : v162989) : w170821` | `DegreeIsStable2` from `SemistableModelBound`: reading name `lower_consequence_of_height_lower` |
+| `key` | `P.M35971:69–77` | `have key (H : ℝ) : w249072 m (𝒩.w036980 (m.w876779 L A'.v777681)) H ↔ w002538 m H` | model degree test iff eventual form bound, for every real `H` |
+| `w637567` | `P.M35971:78–79` | `w637567 0 K A S hS m hm` | the upper-bound package at `n = 0`, giving eventual membership |
+
+#### Extracting the unique witness (`P.M35971:78–81`)
+
+Line 78 obtains a finite bad-reduction set `S` for `A` from `w627143`
+(`importedAllVarietiesOccurInFamilies`). Line 79 applies the upper-bound
+package `w637567` at `n = 0`, and the backward direction of `key` at that
+bound extracts the witness tuple `⟨I, I₀, hI, -⟩`: a nonzero fractional ideal
+`I` of `𝒪_L` with underlying set equal to the multiplier set
+`𝒩.w036980 (m.w876779 L A'.v777681)` (the equality `hI`). This is the guide's
+"one nonzero fractional ideal realizing the fixed multiplier set".
+
+Lines 80–81 prove `ici`: there is a real `d` (the `w249072` expression at
+`(m, I)`, whose value is taken as the existential witness) such that for
+every `H`, the model degree test holds iff `d ≤ H`. Forward: given any
+witness `⟨_, _, e, h⟩` for the multiplier set at bound `H`, the underlying
+sets of that witness ideal and of `I` both equal the multiplier set, so
+`SetLike.coe_injective (e.trans hI.symm)` identifies the ideals, and
+transporting `h` along that equality gives `d ≤ H`. Backward: given
+`d ≤ H`, the same `I` is a witness, packaged as `⟨I, I₀, hI, h⟩`. Uniqueness
+of the witness as an ideal, not just as a set, is exactly
+`SetLike.coe_injective` here. That is the step the guide flags as stronger
+than bounding the infimum.
+
+#### The infimum (`P.M35971:82–84`)
+
+Line 82 rewrites the bound set: `w512736 m` (which is `sInf (bounds2 m)` by
+definition) equals `sInf {H | w249072 m ... H}` by `Set.ext`, composing
+`key` and `hd` at each `H`. That set is `{H | d ≤ H} = Ici d`, so
+`csInf_Ici` gives `sInf = d`. Line 84 transports `hd` along this equality to
+close the theorem. Hence admissible bounds are exactly `[d, ∞)` and the
+stable height is `d`, the value at the unique witness.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The equivalence `key` (`P.M35971:69–77`), including `w340833`, the
+  compositum transfer `w898377`, and the common-overfield step `w181075`.
+- The upper-bound package `w637567` (`ack_bound_explicit`) at `n = 0`, and
+  `w627143` supplying the finite bad-reduction set `S`.
+- The predicates `w249072` (model degree test), `w002538` (eventual form
+  bound), `w512736`/`bounds2`, and `𝒩.w036980` (multiplier set). Used at
+  their types only.
+<!-- passage-translation:end -->
+
 ## Why a smaller slope fails
 
 The fourth assertion fixes **any** $K$, positive dimension $g$, slope $a<g/2$ and real intercept $C$. It produces data with $h_{\rm st}(m)>aX+C$ ([`Statements.HeightConjecture 294–297`](../Edition/Statements/HeightConjecture.lean#L294-L297)). The proof uses products of the elliptic curve
