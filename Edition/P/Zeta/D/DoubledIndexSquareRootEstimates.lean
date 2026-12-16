@@ -23,7 +23,7 @@ theorem sqrt_card_sum_mul_eq (σ : Type) [Fintype σ] (N : ℕ) :
     Real.sqrt ((Fintype.card (σ ⊕ σ) * N : ℕ) : ℝ) = Real.sqrt 2 * Real.sqrt ((Fintype.card σ : ℝ) * N) := by
   rw [cast_card_sum_mul_eq, Real.sqrt_mul (by norm_num)]
 
-theorem sqrt_card_sum_le_scale {σ : Type} [Fintype σ] {N : ℕ} {Θ : ℝ} (hCardLeTheta : (Fintype.card σ : ℝ) ≤ Θ) (hΘ : 1 ≤ Θ) :
+theorem sqrt_card_sum_le_scale {σ : Type} [Fintype σ] {N : ℕ} {Θ : ℝ} (hk : (Fintype.card σ : ℝ) ≤ Θ) (hΘ : 1 ≤ Θ) :
     Real.sqrt ((Fintype.card (σ ⊕ σ) * N : ℕ) : ℝ) ≤ 3 / 2 * (Θ * Real.sqrt N) := by
   rw [sqrt_card_sum_mul_eq, Real.sqrt_mul (Nat.cast_nonneg _)]
   have hThetaLeSq : Θ ≤ Θ ^ 2 := by
