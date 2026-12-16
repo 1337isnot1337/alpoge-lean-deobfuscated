@@ -415,3 +415,133 @@ principal remaining named inputs used at their types in this exposition are `w28
 and the hypotheses of `w747823`; every implication among the five statements (four implications)
 `w561528 → w196341 → w072665 → w265919 → w509073` is proved in the modules cited.
 
+### The witness system, the bounded Bézout identity, and the Witt factorisation
+
+Only `w072961` (used at `P.M84219:133`) is a hypothesis of `w024765` among these three; the
+bounded shear Bézout identity `w618993` (applied at `P.M84219:137–138`) and the Witt factorisation
+`w948340` (applied at `P.M84219:240`) are proved theorems invoked inside its proof. Their statements live
+in `P.M09725` and `P.M47644`; their proofs are in `P.M36672`, `P.M70271`,
+`P.M10020`, `P.M35917`, and `P.M08771`.
+
+**The five relations.** Coordinates are indexed by
+[`witnessIndex`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L16)
+`= Fin 10 ⊕ Fin (r^2+1)` (`w966525`, `P.M09725:10`), hence $r^2+11$ in total.
+Write $z_i=z(\mathrm{inl}\,i)$, $u_j=z(\mathrm{inr}\,j)$, and $G'$ for the
+sheared form. The system
+[`auxiliaryPolynomialSystem`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L18-L24)
+(`w597723`, `P.M09725:12–18`) is, verbatim in content,
+
+1. $s_0^r\,G'(z_0,z_1)=z_2^{\,r}z_3$;
+2. $n_0\,G'(z_0,z_1)=\bigl(\prod_j u_j^{\mathrm{ex}\,r\,j}\bigr)z_6$;
+3. $z_4z_2+z_5z_7=s_0$;
+4. $z_7=z_0^{K}\prod_j u_j^{\mathrm{ex}\,r\,j-1}$;
+5. $z_8z_0+z_9z_1=M$.
+
+Here `ex` is the exponent function opened at `P.M09725:8`; it is not expanded
+here. The field `rel` of
+[`FactorizationDataConditions`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L30-L41)
+(`w817248`, `P.M09725:24–35`) asserts exactly $\mathrm{eval}\,z\;(w597723\ldots i)=0$
+for all five $i$, together with: `lead`, $G'(0,1)\ne0$; `ne`,
+$s_0,n_0,M,z_0,z_7\ne0$; `w373745`, $r\,\mathrm{lh}(s_0)\le o$,
+$\mathrm{lh}(n_0),\mathrm{lh}(M)\le o$, and every coefficient of $G'$ has
+logarithmic house at most $o$; `range`, $0\le A\le qh+o$; `point`,
+$\mathrm{lh}(z_0),\mathrm{lh}(z_1)\le h+o$ and $h-o\le\lambda(z_0)$; `unit`,
+$r\,\mathrm{lh}(z_2)\le qh-A+o$ and $\mathrm{lh}(z_3)\le A+o$;
+`w464261`, $K(h-o)+(1-2/r)A-N-o\le\lambda(z_7)$; and `all`,
+$\mathrm{lh}(z_l)\le(K+q+1)(h+o)$ for every coordinate $l$.
+
+**Existence of the system.** The statement
+[`WitnessSystemExistence`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L46-L54)
+(`w072961`, `P.M09725:40–48`) assumes $2\le r$, $G$ homogeneous of degree $q$,
+$0\le H$ with coefficient houses at most $e^H$, $b\ne0$,
+$\mathrm{eval}\,[a,b]\,G\ne0$, and
+$w202772\,q\,r\,F\,H\le\mathrm{ht}(a/b)$, and returns
+$j,A,z,s_0,n_0,M$ satisfying `w817248` for the shear
+$G'(X,Y)=G(X-jY,Y)$ (`w051846`, `P.M09725:20–22`). Its proof is assembled in
+two layers. First,
+[`graph_data_of_integral_components`](../Edition/P/NumberFields/A/ArithmeticEstimatesForIntegralGraphData.lean#L143-L147)
+(`w728226`, `P.M42504:137–141`) derives `w072961` from three named inputs:
+a threshold comparison `w299028`, integral data `w944542`, and graph bounds
+`w564528`. Second,
+[`graph_data_of_place_and_remainder`](../Edition/P/NumberFields/B/BalancedCoordinatesAndGraphEstimates.lean#L437-L449)
+(`w170381`, `P.M36672:432–444`) supplies those inputs from a place-bounds
+hypothesis and a bounded-remainder hypothesis, using in particular a balanced
+sheared pair, power scaling and bounded power decomposition, a product
+relation, and a bounded linear combination; those component lemmas are used
+at their types in that term. The shear itself is not arbitrary:
+[`BoundedShearedPairExists`](../Edition/P/NumberFields/A/ArithmeticEstimatesForIntegralGraphData.lean#L72-L90)
+(`w613604`, `P.M42504:66–83`) already gives $j\le d+q$,
+$(x-jy)b=ya$, $y\ne0$, $G'(0,1)\ne0$, $G'(x,y)\ne0$, place lower bounds for
+$x$, and logarithmic-house bounds for $x$, $y$, $G'(x,y)$, and every
+coefficient of $G'$.
+
+That $j$ is chosen by counting. In
+[`exists_bounded_good_shear`](../Edition/P/Arithmetic/A/ArchimedeanShearSelectionAndBounds.lean#L153-L186)
+(`w214889`, `P.M24989:148–182`) put $n=d+q$. The `zeros` are the
+$j<n+1$ with $G(-j,1)=0$; there are at most $q$ of them
+(`P.M24989:155–161`). For each infinite place $w$, the `small` indices with
+$2(n+1)w(x+jy)<\max(w x,w y)$ number at most one, so over all places at most
+$d$ (`P.M24989:152–160`). Since $q+d<n+1$, some $j$ in the range $n+1$ is in
+neither set (`P.M24989:162–168`); for that $j$, $G'(0,1)=G(-j,1)\ne0$ and the
+place estimate of `w142738` gives the required lower bound
+(`P.M24989:169–182`).
+
+**The bounded Bézout identity.** The statement is
+[`BoundedShearBezout`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L35-L43)
+(`w272142`, `P.M47644:29–37`): for $1\le q$, $G$ homogeneous and squarefree
+over $F$, $G'(0,1)\ne0$, $0\le B$, and $\mathrm{lh}$ of every coefficient of
+$G'$ at most $B$, there are $\beta\ne0$ and $u,w\in\mathcal O_F[T]$ with
+$u\,g+w g'=\beta$ for $g(T)=G'(1,T)$ and $\mathrm{lh}(\beta)\le 8q^2(B+1)$.
+At `P.M84219:137–138` it is applied with $B=o$. The proof
+[`exists_bounded_shear_bezout`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L115-L123)
+(`w618993`, `P.M70271:109–117`) rewrites the shear as a shear matrix, transports
+homogeneity and squarefreeness along it, and delegates to
+[`binary_bezout_from_univariate_bounds`](../Edition/P/Arithmetic/B/BinaryShearsAndBoundedBezoutIdentities.lean#L354-L369)
+(`w367093`, `P.M10020:348–362`) with three named inputs. The degree/separability
+input,
+[`dehomogenize_degree_and_separable`](../Edition/P/Arithmetic/B/BinaryShearsAndBoundedBezoutIdentities.lean#L291-L333)
+(`w875930`, `P.M10020:285–325`), shows the dehomogenised polynomial has
+degree $q$ (its leading coefficient is $G(0,1)\ne0$) and is separable, else a
+squared factor would homogenise to a squared factor of $G$. The height input,
+[`separable_bezout_height_bound`](../Edition/P/Arithmetic/B/BinaryFormEvaluationAndPrimeLoss.lean#L60-L124)
+(`w278890`, `P.M35917:55–117`), takes the resultant Bézout identity for $f$
+and $f'$ (`P.M35917:62–73`), bounds every coefficient house of $f$ and $f'$
+by $x=q e^{B'}$ (`P.M35917:83–101`), bounds the Sylvester determinant by
+$(q+(q-1))!\,x^{q+(q-1)}$ (`P.M35917:102–111`), and closes with
+`factorial_mul_pow_le_exp`
+([`factorial_mul_pow_le_exp`](../Edition/P/Arithmetic/B/BinaryFormEvaluationAndPrimeLoss.lean#L32-L58),
+`w481262`, `P.M35917:27–53`), namely
+$(q+(q-1))!\,(q e^{B'})^{q+(q-1)}\le e^{8q^2(B'+1)}$. This is where the
+constant $8q^2(B+1)$ comes from; the third input `w232617` supplies both
+`DehomogenizationIdentities` components used in `w367093` (map compatibility and the coefficient identity).
+
+**The Witt factorisation.** The statement is
+[`WittFactorizationOfBezout`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L45-L52)
+(`w541874`, `P.M47644:39–46`): given the Bézout identity over $\mathcal O_F$
+and units $\sigma(G(0,1))$, $\sigma(\beta)$, there are
+$\theta:\mathrm{Fin}\,q\to W(\overline{\mathbb F}_p)$, injective on zeroth
+coefficients, with $\mathrm{map}\,\sigma\,G=
+\sigma(G(0,1))\prod_v(Y-\theta_vX)$ in the form
+[`splitBinaryForm`](../Edition/P/NumberFields/W/WittNullSpaceAuxiliaryConditions.lean#L25-L26)
+(`w328949`, `P.M08980:20–21`). The proof
+[`exists_witt_factorization`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L146-L158)
+(`w948340`, `P.M70271:140–151`) maps the Bézout identity across $\sigma$
+(`P.M70271:143–148`) and applies the core splitting
+[`witt_form_splitting`](../Edition/P/Arithmetic/S/StageEstimatesAndWittFormSplitting.lean#L384-L446)
+(`w080047`, `P.M08771:379–440`) to $\mathrm{map}\,\sigma\,G$. There the
+dehomogenised $f$ has degree $q$ and leading coefficient $\sigma(G(0,1))$;
+reducing coefficients by $\mathrm{constantCoeff}$ preserves degree, sends
+$\beta$ to a nonzero constant, and turns the Bézout identity into
+separability of the reduced polynomial (`P.M08771:382–401`). Hence it has
+$q$ distinct residue roots (`P.M08771:402–411`), the derivative is nonzero at
+each (`P.M08771:415–419`), and each simple residue root lifts by Hensel's
+lemma for the $(p)$-adic Witt ring to a root $\theta_v$ with
+$(\theta_v)_0$ that root
+([`exists_witt_root_of_simple_residue_root`](../Edition/P/Arithmetic/S/StageEstimatesAndWittFormSplitting.lean#L340-L376),
+`w223989`, `P.M08771:335–371`). The $q$ lifted roots exhaust the roots of
+$f$, giving $f=C(\sigma(G(0,1)))\prod_v(X-\theta_v)$, and homogenising back
+(`P.M08771:438–440`) gives the stated binary factorisation. At
+`P.M84219:240` the two unit hypotheses are exactly the fifth and sixth factors
+of $\Pi$ split at `P.M84219:238–239`; distinctness of the $(\theta_v)_0$ is
+what the certificate at `P.M84219:241–243` consumes.
+
