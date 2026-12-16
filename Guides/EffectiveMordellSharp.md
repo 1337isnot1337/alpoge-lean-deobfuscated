@@ -350,6 +350,78 @@ $$
 
 In [`siegel_of_witt_and_model_estimates`](../Edition/P/Arithmetic/E/ExplicitExponentReductionForSiegel.lean#L111-L127), the pole count is preserved under the shear $t=x-\kappa y$: regularity of $x,y$ at a place implies regularity of $t$, and conversely the monic equation bounds the scaled $y$ where $t$ has a pole (imported `place_root_le_one_of_monic`). The branch set is concrete: every ramified value lies among the roots of $\Delta$ (lines 133–138, via the imported uniformizer representation), and $\deg\Delta\le2\delta^3$, so $|S_\Omega|\le2\delta^3$ (lines 139–141). B.3 is applied at line 142; with $N\le\delta$ (line 143) it yields $\ell\le2\delta^4$ (line 145). The dehomogenized equation with $a=14\delta^8$ and this $\ell$ is produced by the imported bounded integral generator equation, and B.4 is applied at lines 150–152. The arithmetic coordinate $t_0=P_0-\kappa P_1$ is $S$-integral (lines 156–159): valuations outside $S$ are $\le1$ since both coordinates are and $\kappa$ is a natural number. Finally $t_0$, its equation, and its integrality feed the **statement** `SIntegralPointHeightBound`, whose proof is imported (lines 166–168); in that statement the only trace of $S$ in the right-hand side is the term $\mathrm{normalizedLogNormSum5}\ S$ ($S$ itself also appears in the integrality hypothesis $\forall v\notin S$) ([`IntegralPointReductionStatements` lines 65–71](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L65-L71)), which enters the height estimates through the imported construction hypothesis `fieldConstant2 F + normalizedLogNormSum5 S ≤ Y` ([lines 31–37](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L31-L37)).
 
+### C. Project 06, Mordell: the exponent $14(59+8\cdot2^{406})+434\le2^{420}$
+
+#### C.1 What is imported
+
+[`all_degrees_mordell_of_witt`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L104-L109) assumes `uniformWittVanishing` and imports, in one application, `auxiliary_bound_of_extension_data` fed by six top-level provider arguments (`exists_plane_model_with_height_bounds`, `ramified_place_uniformizer_representation`, `adapted_generator_reduction` [which itself takes five nested inputs: `finite_place_bounds_and_integrality`, `local_derivative_estimate`, `pole_clearing_from_local_derivative`, `ramified_place_uniformizer_representation`, and `iterated_derivative_numerator_bound`], `bounded_integral_generator_equation`, `exists_shift_large_norm_denominator`, and `planeModelNormBound_holds`). From it the proof uses only: $a=28\delta^9$, $2\le N\le\delta$ (line 110), a transformed height cost $D$, and the dichotomy `hPeriod`: either the original coordinate already satisfies the transformed estimate, or there is a transformed solution $(s,t)$ with a return estimate costing $(\delta+2)^6$. The uniform vanishing rule supplies $B\le k^{2^{406}}$ at $k=\mathrm{hCompat8}(a,N)$ (line 109), as unpacked above.
+
+#### C.2 Bound the size at $s=a+N+2$
+
+[`parameter_bounds_of_sum_ge_sixteen`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L15-L49) is proved in-file by unfolding the four constants and dominating every term using $16\le s$ (each use of $16s^i\le s^{i+1}$ is isolated as `one`):
+
+$$
+\mathrm{hCompat8}\le s^8,\quad \mathrm{scaledMonic}+1\le s^{15},\quad
+\mathrm{elimination}+1\le s^{10},\quad \mathrm{combined}+\mathrm{degreeSixteen}+1\le s^{25}.
+$$
+
+For example $\mathrm{hCompat8}=300a^2N^5$ unfolds to a polynomial of degree $6$ in $s$ after $a\le s$, $N\le s$, and each monomial is absorbed into $s^8$ using $16\le s$ (lines 25–33).
+
+#### C.3 The product is $\delta^{14(59+8g)}$
+
+[`parameter_input_le_delta_pow`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L51-L68) assembles the four bounds. With $B\le\mathrm{hCompat8}^{\,g}\le(s^8)^g$:
+
+$$
+\begin{aligned}
+\text{input}&\le 8\cdot s^8\cdot s^{15}\cdot s^{10}\cdot s^{25}\cdot\bigl(2(s^8)^g\bigr)
+&&\text{(unfold + `gcongr`, line 63)}\\
+&=16\,s^{58+8g} &&(8+15+10+25=58,\ \text{line 64})\\
+&\le s^{59+8g} &&(16\le s,\ \text{line 65})\\
+&\le(\delta^{14})^{59+8g} &&(s\le\delta^{14},\ \text{line 67})\\
+&=\delta^{14(59+8g)} &&\text{(line 68).}
+\end{aligned}
+$$
+
+The step $s\le\delta^{14}$ uses $a=28\delta^9\le2^5\delta^9\le\delta^{14}$ for $\delta\ge2$ (lines 53–55) together with $N\le\delta$.
+
+#### C.4 The transfer lemma: $434=2+12+420$
+
+[`height_le_pow_mul_add`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L70-L97) is a proved real inequality. Given $2\le x$, $0\le H$, $1\le T$, $0\le C$ ($x=\delta$ in the application) and
+
+$$
+C\le x^e,\qquad
+D\le(x+2)^{210}(H+T),\qquad
+t\le C(D+T),\qquad
+h\le(x+2)^6(H+1+t),\qquad
+e+434\le e',
+$$
+
+it concludes $h\le x^{e'}(H+T)$. The exponent $434$ is visible in one line of the proof:
+
+$$
+x^{e+434}=x^2\cdot\bigl((x^2)^6\cdot(x^e\cdot(x^2)^{210})\bigr)
+\qquad\text{(line 79).}
+$$
+
+Reading the factors: $(x+2)^{210}\le(x^2)^{210}$ pays the transformed cost ($x+2\le x^2$ for $x\ge2$, line 74; raised at line 75); $t\le x^e\cdot2(x^2)^{210}(H+T)$ combines $C$, $D$, $T$ (lines 89–91); $H+1+t\le3\,x^e(x^2)^{210}(H+T)$ (lines 88, 93–94); the return factor is $(x+2)^6\le(x^2)^6$ (line 76); and the outer $x^2$ absorbs the constant $3\le x^2$ (lines 95–97). In exponent terms: $420$ from $(\delta+2)^{210}$, $12$ from the return $(\delta+2)^6$, and $2$ from the constant $3$.
+
+#### C.5 Combining, and the two cases
+
+[`combined_exponent_le_two_pow`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L99-L102) is one `omega` after `pow_add`: for $g'=g+14$,
+
+$$
+14\bigl(59+8\cdot2^g\bigr)+434=1260+112\cdot2^g\ \le\ 16384\cdot2^g=2^{g+14},
+$$
+
+using only $1\le2^g$. At $g=406$: $g'=420$, matching the target exponent in `sourceMordell` (application at line 118, with $T_K$-comparison $hfe$ at lines 114–116). The two cases from `hPeriod` are then discharged uniformly by C.4 (lines 123–128):
+
+- **Direct case:** $C=1$ (paid by $1\le\delta^e$), $t=h(P_j)$ itself, and the
+return estimate is trivial since heights are nonnegative.
+- **Transformed case:** $C:=(\mathrm{auxiliary\_arithmetic\_input}\cdots:\mathbb R)$ (whose last factor is $B+1$), bounded by C.3 (cast to $\mathbb R$ at line 117),
+$D$ from the imported model construction (adapted by $hfe$), $t\le C(D+T_K)$ from `parameter_height_le_of_reductions` fed by four imported reduction lemmas and `D.single_witt_witness` at the $hBSpec\ K$ prime (line 128), and the return estimate is `hPeriod`'s second alternative.
+
+So in project 06 the exponent $420$ decomposes completely: $406$ from the uniform vanishing rule, $14$ more from `combined_exponent`, and inside the linear coefficient, $8$ from $k\le s^8$, $14$ from $s\le\delta^{14}$, $59=8+15+10+25+1$ from the four model constants, and $434=420+12+2$ from the $(\delta+2)$-powers and the constant $3$. Everything else — the plane model, the adapted generator, good reduction, and the single-Witt-witness height lemma — is imported at the points marked.
+
 To follow the divisor argument, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 7 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
