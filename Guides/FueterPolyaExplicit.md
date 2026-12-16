@@ -332,6 +332,38 @@ Finite places give the same shape with $c=1$, so the $n\log c$ term is $0$ ([lin
 Weighting the infinite inequalities by $w.\mathrm{mult}\ge0$, using $\sum_w w.\mathrm{mult}=[K:\mathbb Q]$ (`InfinitePlace.sum_mult_eq`), and summing the finite ones over $T$ gives `hInfiniteLogDiff` and `hFiniteLogDiffLe` ([lines 237–254](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L237-L254), `P.M23597 231–248`).
 Unfolding `frameProximitySum` and `absoluteLogProjectiveHeight`, multiplying through by $d=[K:\mathbb Q]>0$, and substituting the height decomposition, `linarith` closes the goal from these two aggregates and `hSumCoordLogs` — the stray $e$ cancels ([lines 263–270](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L263-L270), `P.M23597 257–264`).
 
+### Tail height comparison (`P.M45540`)
+
+The statement is [`zeroSumTailHeightBounds`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L36-L39) (`w112082`, `P.M96122 31–34`): for $1\le n$ and zero-sum $x$ with no vanishing proper subsum,
+
+$$
+h(x')\le h(x)\qquad\text{and}\qquad h(x)\le h(x')+\log n.
+$$
+
+The tail is nonzero: the singleton $\{(\langle0,hn\rangle:\operatorname{Fin} n).\mathrm{succ}\}$ is nonempty and proper (a successor is never $0:\operatorname{Fin}(n+1)$), so `NoVanishingSubsum` forces that coordinate, hence the tail tuple, to be nonzero ([`tail_ne_zero_of_no_vanishing_subsum`](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L54-L65), `w505877`, `P.M45540 49–60`).
+Consequently both relative heights are positive: a nonzero coordinate makes every local norm positive (`InfinitePlace.pos_iff`, `FinitePlace.pos_iff`, `le_ciSup`), a finite product of positives is positive, and an infinite `finprod` is either a finite product or $1$ ([lines 17–41](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L17-L41), `P.M45540 12–36`).
+
+The subtle point is the finite places, where the two norms are **equal**.
+For an ultrametric $v$ and $M\ge0$ bounding all $v(f_i)$ on a finset $s$, one has $v(\sum_{i\in s}f_i)\le M$, by finset induction with `FinitePlace.add_le` and `max_le` ([`finite_place_sum_le_of_forall_le2`](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L43-L52), `w266678`, `P.M45540 38–47`).
+Since $x_0=-\sum_jx_{j.\mathrm{succ}}$, this bounds the $0$th finite term by the tail norm with factor $1$; the reverse inequality is restriction of the supremum.
+Thus $\|x\|_v=\|x'\|_v$ for every finite $v$ (`hF`, [lines 98–110](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L98-L110), `P.M45540 93–105`), and the finite `finprod` factors in the two relative heights are identical.
+
+At infinite places only inequalities are available, and they are exactly the two needed.
+Restriction gives $\|x'\|_w\le\|x\|_w$ (`hI1`, [lines 78–81](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L78-L81), `P.M45540 73–76`).
+Conversely $\|x\|_w\le n\|x'\|_w$ (`hI2`, [lines 82–97](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L82-L97), `P.M45540 77–92`): by the triangle inequality $w(x_0)=w(\sum_jx_{j.\mathrm{succ}})\le\sum_jw(x_{j.\mathrm{succ}})\le n\|x'\|_w$, and a tail term satisfies $w(x_{j.\mathrm{succ}})\le\|x'\|_w\le n\|x'\|_w$ using $1\le n$ and $\|x'\|_w\ge0$.
+
+Exponentiating by the multiplicities gives, for the infinite products $P$ and $P'$,
+
+$$
+P'\le P\le n^{[K:\mathbb Q]}P'.
+$$
+
+The second inequality raises $\|x\|_w\le n\|x'\|_w$ to $w.\mathrm{mult}$, splits the product (`mul_pow`, `Finset.prod_mul_distrib`, `Finset.prod_pow_eq_pow_sum`), and uses $\sum_w w.\mathrm{mult}=[K:\mathbb Q]$ ([lines 111–123](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L111-L123), `P.M45540 106–118`).
+Replacing the finite factor of $x$ by that of $x'$ via `hF` yields $\mathrm{relH}(x')\le\mathrm{relH}(x)\le n^{[K:\mathbb Q]}\mathrm{relH}(x')$ ([lines 124–140](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L124-L140), `P.M45540 119–134`).
+
+Taking $\log$ (legitimate since $\mathrm{relH}(x')>0$) and dividing by $[K:\mathbb Q]>0$ gives the two claims: the first by monotonicity of $\log$ alone, the second from $\log\mathrm{relH}(x)\le[K:\mathbb Q]\log n+\log\mathrm{relH}(x')$ (`Real.log_mul`, `Real.log_pow`) ([lines 141–152](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L141-L152), `P.M45540 135–146`).
+Note the loss is only $\log n$: the finite places contribute nothing, by the equality above.
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.
