@@ -928,7 +928,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
 - The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
-- The assembly inputs `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`). The inputs `w201118` and `w112399` are traced above with `hH` and `hR` as hypotheses.
+- The assembly inputs `w131417`, `w254530` (called at `P.M29129:104`, `P.M29129:93`). The inputs `w201118` and `w112399` are traced above with `hH` and `hR` as hypotheses.
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
