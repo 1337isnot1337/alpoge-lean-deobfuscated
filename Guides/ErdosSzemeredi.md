@@ -356,7 +356,58 @@ $K\ 2^{-2^{200t^3}}\ t\ R_0$; the proved
 (same data, transitivity in the last two components) weakens it to
 $(1/u,u)$ using $t\le u$ and $2^{2^{200t^3}}\le u$
 ([weakening](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L162-L163)).
-This module proves the implication; inputs are specialised, not proved.
+This module proves the implication. The inputs are specialised there.
+
+Three of the five inputs have explicit suppliers assembled in
+[`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
+Their proofs are threshold calculations on top of entropy estimates cited
+by statement.
+
+**Copy entropy threshold.** The supplier first proves the bound at
+$\kappa=\varepsilon^2e^{-22/\varepsilon}/100$
+([proof](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L53-L85)).
+If the two conditional entropies sum to less than $e^{-21/\varepsilon}$,
+small-entropy summand recovery applies directly. Otherwise the collision
+bound applies at $\kappa\le1/4$. Its error
+$\kappa(1-\log\kappa)+\kappa\log2$ is at most
+$\varepsilon e^{-21/\varepsilon}/2$, since $1-\log\kappa+\log2\le31/\varepsilon$
+([error bound](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L16-L51)).
+Also $\sqrt\kappa\le\varepsilon/2$. Both error terms are then absorbed by
+$\varepsilon/2$ times the entropy sum. The dyadic threshold follows by
+monotonicity in $\kappa$
+([weakening](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L87-L91)):
+for $1\le\varepsilon s$, splitting $50s=18s+32s$ gives
+$2^{-50s}\le\kappa$, using $100s^2\le2^{18s}$ and
+$2^{-32s}\le e^{-22/\varepsilon}$
+([comparison](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L93-L127),
+[supplier](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L129-L137)).
+
+**Bounded fibers.** Put $M=2^{5000s^2}$ and $E=2^{1000s^2}$, so
+$2^{16000s^2}=M^3E$. The log-loss bound at $1/M$ feeds the separation
+estimate, which returns copy separation or vanishing with probability
+parameter $(\varepsilon/(24M))^2/2$ and expectation constant
+$52/((1/M)(\varepsilon/(24M))^2/2)$
+([assembly](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L195-L253)).
+Since $1/s\le\varepsilon$, the probability parameter is at least
+$1/(1152s^2M^2)$. And $1152s^2M^2\le M^3E$, because $2^{16}s^2\le E$.
+So the parameter is at least $2^{-16000s^2}$. The expectation constant
+is at most $59904s^2M^3\le M^3E=2^{16000s^2}$. Monotonicity in both
+parameters gives the stated input at $(1/t,t)$ with $t=2^{16000s^2}$.
+
+**Residue closeness.** The supplier fixes a bad prime and its depth data.
+A triple-copy disagreement bound and a refined residue predictor give a
+predictor $x_0$ with positive prediction fraction
+([supplier](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L320-L350)).
+The predictor $x_0$ bounds the residue entropy of the second coordinate
+given its local ball. Refined product entropy then bounds the entropy
+of the refined product residue. If $C$ is `constC7` and $H$ is `entropyBudget3`,
+the probability estimate gives near-pair mass at least
+$((\kappa/8)\exp(-8(2C+2H)/\kappa))^2$. A separate comparison bounds
+this square from below by $2^{-2^{200t^3}}$, using $1/t\le\kappa$
+and absorbing polynomial factors into $2^{200t^3}$
+([comparison](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L200-L318)).
+The quotient-entropy and valuation-scale inputs remain cited by statement
+in this section.
 
 ### 2. Tower estimates: why the ninth tower absorbs everything
 
