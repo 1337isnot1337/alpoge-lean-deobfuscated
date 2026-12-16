@@ -257,6 +257,86 @@ and $k\ne0$, as the radical step requires (`P.M11499 62–69`).
 
 The fifth assertion `AllVarietiesOccurInFamilies` guarantees a finite exceptional set for every $A$, and a regular model $m$ such that another top-form model is regular exactly when its form is a $K$-scalar multiple of the form of $m$ ([`Statements.HeightConjecture 232–236`](../Edition/Statements/HeightConjecture.lean#L232-L236)). This is a statement about the forms represented by models. The coordinate presentations need not be identical. The proof separates dimension zero from positive dimension at [`P.M26088 83–93`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L89-L99). This existence result is also used to start the comparison over $L$ and the sharpness example.
 
+### Fifth assertion: dimension zero and positive dimension (`P.M26088`)
+
+[`pointed_curve_existence_holds`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L89-L99) (`w698180`, `P.M26088 83–93`) proves `familiesStep` (`w880216`, [`P.M38405
+99`](../Edition/P/AbelianHeights/M/ModularHypothesisChainStatements.lean#L105)):
+
+$$
+\mathrm{ModelNormCompat}\to\mathrm{OptimalFormRegularModel}\to
+\mathrm{UniformizationEighthPowerNormBounds}\to\mathrm{Small2}\to
+\forall R\,C,\ \mathrm{ThetaHeightBoundForAbelian}\ R\,C\to
+\mathrm{AllVarietiesOccurInFamilies2}.
+$$
+
+After `intro hAL hRefinement hN hS R C fibreInterp K _ A`, the first component is `(hS K A).2`, with no case split. Indeed `Small2` (`v721114`, [`P.M74015
+199–201`](../Edition/P/AbelianHeights/T/ThetaPeriodFrameworkDefinitions.lean#L205-L207)) is, for every $K,A$,
+
+$$
+\bigl(A.\dim=0\to A.\mathrm{hasSiegelPeriodMatrix}\land
+\mathrm{Surjective}(\mathrm{algebraMap}\ K\ A.\mathrm{functionField2})\bigr)
+\land \exists S,\ \forall w\notin S,\ A.\mathrm{HasGoodReductionAt2}\ w.
+$$
+
+The second component is then split by `Nat.eq_zero_or_pos A.dim`.
+
+**Dimension zero: the squared norm.** Fix fields $K,F$ with $[K\text{ number field}]$, $[F]$, $\mathrm{Algebra}\ K\ F$, and $\mathrm{Surjective}(\mathrm{algebraMap}\ K\ F)$. If $m$ is a model of dimension
+$0$ and $(m.\mathrm{coeff}:F)=\mathrm{algebraMap}\ K\ F\ b$, [`arch_sq_norm_dim_zero`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L19-L50) (`w822379`, `P.M26088 13–44`)
+gives, for every $s:K\to\mathbb C$,
+
+$$
+m.\mathrm{archSqNorm2}\ s=\bigl(\|s\,b\|_{+}:\mathbb R_{\ge0}^{\infty}\bigr)^{2}.
+$$
+
+The proof identifies $K$ with $m.\mathrm{ring}$: `algebraMap K m.ring` is injective, and surjective because a representative in $F$ lifts through the hypothesis to $K$. Let $e$ be the induced equivalence,
+so $e^{-1}(m.\mathrm{coeff})=b$, and put $\varphi_{0}=s\circ e^{-1}$. Every $\varphi:m.\mathrm{ring}\to\mathbb C$ extending $s$ equals $\varphi_{0}$, since every element of $m.\mathrm{ring}$ comes from
+$K$. Hence the `tsum` over lifts at any $z:\mathrm{Fin}\,0\to\mathbb C$ has the single term $\varphi_{0}$, whose value at the coefficient is $s\,b$ (`tsum_eq_single`). Unfolding `archSqNorm2` then gives a
+constant integrand over the $\mathrm{Fin}\,0$ volume space, and `lintegral_const`, `volume_pi`, `Measure.pi_univ` evaluate it to the displayed value.
+
+**Dimension zero: every model is regular, and regularity is automatic.** [`exists_regular_model_unique_up_to_scalar`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L52-L85)
+(`w131663`, `P.M26088 46–79`) assumes in addition `hL : ModelNormCompat` (`w282408`).
+
+* *Empty transcendence basis ([`P.M26088 49–59`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L55-L65)).* `Fin.elim0 : Fin 0 → F` is algebraically independent
+  (`algebraicIndependent_empty_type`). It is a finite transcendence basis because surjectivity writes every $y\in F$ as $\mathrm{algebraMap}\ K\ F\ c$, and `algebraMap_mem` puts that element in
+  $\mathrm{adjoin}\ K\ \emptyset$.
+* *A chosen model ([`P.M26088 60–61`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L66-L67)).* The second part of `ModelNormCompat` (`w282408`, [`P.M50242
+  119–124`](../Edition/P/AbelianHeights/G/GaloisDualityAndArchimedeanNorms.lean#L125-L130)), applied as `(hL K F 0).2 1 Fin.elim0 hbasis one_ne_zero`, produces $m$ with $(m.\mathrm{coeff}:F)=1$, hence
+  $(m.\mathrm{coeff}:F)=\mathrm{algebraMap}\ K\ F\ 1$.
+* *Form of any model ([`P.M26088 62–66`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L68-L72)).* For every $n$ of dimension $0$, $n.\mathrm{formIn2}\ K\
+  F=(n.\mathrm{coeff}:F)\bullet \mathrm{exteriorPower.}\iota\mathrm{Multi}\ F\ 0\ \mathrm{Fin.elim0}$, by unfolding `formIn2` and using `funext j; exact j.elim0` for the coordinates.
+* *Regularity ([`P.M26088 67–75`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L73-L81)).* Given $n$ and $s$, write $(n.\mathrm{coeff}:F)=\mathrm{algebraMap}\ K\ F\ b$ by
+  surjectivity. Then $b\ne0$: otherwise `n.coeff_ne_zero` is contradicted. The norm formula gives $(\|s\,b\|_{+})^{2}$, positive since `map_ne_zero s`, and finite since a nonnegative real coerced to
+  $\mathbb R_{\ge0}^{\infty}$ is finite. Thus `hreg : ∀ n, n.Regular2`. There is no smaller exceptional locus in dimension $0$.
+* *The equivalence ([`P.M26088 76–79`](../Edition/P/AbelianHeights/Z/ZeroDimensionalModelsAndCurveExistence.lean#L82-L85)).* The forward direction discards regularity of $m'$: surjectivity supplies $b$
+  with $(m'.\mathrm{coeff}:F)=\mathrm{algebraMap}\ K\ F\ b$, and the form formula together with $(m.\mathrm{coeff}:F)=\mathrm{algebraMap}\ K\ F\ 1$ rewrites $m'.\mathrm{formIn2}$ as $\mathrm{algebraMap}\
+  K\ F\ b\bullet m.\mathrm{formIn2}$. The reverse direction is `fun _ => hreg m'`: the scalar is irrelevant because every dimension-zero model is already regular.
+
+In the assembly, `rw [h0]` reduces $A.\dim$ to $0$, `hs := ((hS K A).1 h0).2` is the surjectivity half of `Small2`, and the theorem above is applied with `hAL : ModelNormCompat`. The
+`hasSiegelPeriodMatrix` half is not used in this branch.
+
+**Positive dimension: an optimal form at level $2$.** Assume $0<A.\dim=:g$. `fibreInterp` is `ThetaHeightBoundForAbelian R C` (`w131742`, [`P.M74015
+182–188`](../Edition/P/AbelianHeights/T/ThetaPeriodFrameworkDefinitions.lean#L188-L194)); at $n=0$ it yields an algebra $\overline{\mathbb Q}\to\mathbb C$, matrices $\tau,W$, $\mu>0$, a theta
+uniformization $u$ of $A$ at level $\mu$, and a lattice-dual embedding $T$, with `IsAlgebraicPeriod τ`, `IsAlgebraicPeriod W`. The final $\forall S$ implication into `ThetaHeightBounded` is discarded (`-`)
+here.
+
+Next `hN : UniformizationEighthPowerNormBounds` (`v469580`, [`P.M74015 190–197`](../Edition/P/AbelianHeights/T/ThetaPeriodFrameworkDefinitions.lean#L196-L203)) is applied with $g=A.\dim$, $m=\mu$, and
+uniformization level $R:=2$: `hN A.dim μ 2 two_pos K A (algebraMap K AlgebraicNumbers3) τ u W T hg hμ even_two hτ hW hu hzar`. The used outputs are: a field $F$ over $\overline{\mathbb Q}$,
+$\psi:A.\mathrm{functionField2}\to F$ with `IsScalarExtensionCompositum (algebraMap K AlgebraicNumbers3) ψ` (named `hψ`), and an optimal top form $(\varphi_{0},x_{0})$ in $F$ (`isOptimalTopForm`,
+`w416098`, [`P.M74015 166–170`](../Edition/P/AbelianHeights/T/ThetaPeriodFrameworkDefinitions.lean#L172-L176), named `hPsiAux`). The generic theta point, the dimension-$8g$ form, the scalar $c$, and both
+eighth-power norm inequalities are discarded in this branch.
+
+Those two data are exactly the input of `hRefinement : OptimalFormRegularModel` (`w341153`, [`P.M74015 178–180`](../Edition/P/AbelianHeights/T/ThetaPeriodFrameworkDefinitions.lean#L184-L186)). By
+`forallNumberFieldModels` (`w129274`; the definition is at [`P.M50242 61–63`](../Edition/P/AbelianHeights/G/GaloisDualityAndArchimedeanNorms.lean#L67-L69)), it suffices to give $L:=K$,
+$K:=A.\mathrm{functionField2}$, $F$, the maps $a=\mathrm{algebraMap}\ K\ \overline{\mathbb Q}$ and $\psi$, and `hψ`. The call `hRefinement K A.functionField2 F (algebraMap K AlgebraicNumbers3) ψ hψ A.dim
+φ₀ x₀ hPsiAux` therefore returns $m$ over $K$ in $A.\mathrm{functionField2}$ with $m.\mathrm{Regular2}$ and, for every $m'$, $m'.\mathrm{Regular2}\leftrightarrow\exists a:K,\ m'.\mathrm{formIn2}\ K\
+A.\mathrm{functionField2} =\mathrm{algebraMap}\ K\ A.\mathrm{functionField2}\ a\bullet m.\mathrm{formIn2}\ K\ A.\mathrm{functionField2}$. That is the second conjunct of `AllVarietiesOccurInFamilies2`
+(`w074788`, [`P.M60722 32–36`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L38-L42)).
+
+The named instance is [`importedAllVarietiesOccurInFamilies`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L35) (`w627143`, `P.M34430 30`): `pointed_curve_existence_holds
+dual_points_input dual_reduction_extension dual_final_assembly small _ _ projective_level_ack_bound`. In `familiesStep` order these supply `ModelNormCompat`, `OptimalFormRegularModel`,
+`UniformizationEighthPowerNormBounds`, and `Small2`. The two underscores are $R=\mathrm{importedProjectiveLevelBound}$ and $C=\mathrm{finalHeightConstant2}\ \mathrm{importedProjectiveLevelBound}\ (\lambda
+t,\ \mathrm{ack}\ 23\ (t+5))$, fixed by `projective_level_ack_bound` (`w997868`, [`P.M71979 235–238`](../Edition/P/Arithmetic/D/DualBoundAssemblyChainPart2.lean#L240-L243)).
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the slope calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4.
 
 ```sh
