@@ -546,9 +546,11 @@ Moving the expansion data by that matrix sends the $(0,1)$ value to the $(s,1)$ 
 
 A logarithm bound then absorbs the height change. The factor $3$ in the threshold covers that step ([lines 78-86](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L78-L86)).
 
+**Absorbing the moved height.** The two [logarithm comparisons](../Edition/P/ZeroEstimates/L/LogarithmBoundsAndCoprimeMatrixLift.lean#L19-L57) (`P.M54636 13–51`) compare the new log argument with a cube. Put $B=\deg E+1$. For the shear, write $A=\operatorname{house}(s)$. Rounding gives $H'\le 2H(1+A)+1$. In [`log_bound_of_height`](../Edition/P/ZeroEstimates/L/LogarithmBoundsAndCoprimeMatrixLift.lean#L19-L37), this yields $2H'B\le 8(H+A)^2B\le [2(H+A)B]^3$, using $H+A,B\ge1$. For the integer pair, write $M=\max(|p_1|,|p_2|)\ge1$. In [`log_bound_mul2`](../Edition/P/ZeroEstimates/L/LogarithmBoundsAndCoprimeMatrixLift.lean#L39-L57), $H'=2H(M+1)$ and $2H'B\le 4(2HB)M\le (2HB)^3M^3$ since $2HB\ge2$. Applying the logarithm gives the factor $3$, with the integer-pair term splitting as $3(\log(2HB)+\log M)$.
+
 For a coprime pair, an $SL_2(\mathbb Z)$ completion supplies the moving matrix instead ([lines 88-105](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L88-L105)). The same move and logarithm steps close the bound, with $\log\max(|p_1|,|p_2|)$ as the height term ([lines 106-145](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L106-L145)).
 
-The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The section degree recurrence, the expansion score lower bound, the support-filtration change of coordinates, the logarithm bounds and the completion lemma are cited by statement only.
+The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The section degree recurrence, the expansion score lower bound, the support-filtration change of coordinates and the completion lemma are cited by statement only.
 
 Another of the twelve is the width bound, the `nodeBound` field ([`widthBound3`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L88-L93), `P.M90161`).
 
