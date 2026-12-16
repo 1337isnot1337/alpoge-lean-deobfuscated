@@ -646,8 +646,36 @@ sites. Their own proofs were not inspected here:
   of that module). This is the one substantive arithmetic input: it compares
   Frobenius averages in `M` over `ℚ` with averages over `K`. Its statement is
   read and used exactly as quoted.
-- Summability `w133070` (`P.M24581:171–172`), used at `P.M62316:172`. Its proof
-  bounds the local terms by a summable majorant. That estimate is not traced.
+- Summability `w133070` (`P.M24581:171–174`), used at `P.M62316:172`, read as
+  [`summable_artinLogTerm`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L177-L180).
+  For $\Re s>1$, compare the norm of each term with
+  $(\sum_g \|\varphi g\|) \cdot \mathrm{absNorm}(v)^{-\Re s} \cdot 2^{-j}$ at $(v, j)$.
+  The comparison uses the following estimates.
+  1. The term bound is [`norm_artinLogTerm_le`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L124-L152)
+     (`P.M24581:118–146`). For $1 \le \tau \le \Re s$ it gives
+     $\|\mathrm{artinLogTerm}\ \varphi\ s\ (v,j)\| \le (\sum_g \|\varphi g\|)(\mathrm{absNorm}(v)^{-\tau} 2^{-j})$.
+     Unfolding the term and taking norms turns the complex power into
+     $\mathrm{absNorm}(v)^{-(j+1)\Re s}$ by `norm_absNorm_cpow_eq` (`P.M24581:110–116`),
+     and the denominator into $j+1$.
+     The Frobenius average is at most $\sum_g \|\varphi g\|$ by
+     [`norm_averageFrobeniusValue_le`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L30-L47)
+     (`P.M24581:24–41`). Replacing $\Re s$ by $\tau$ only grows the power, and
+     [`rpow_neg_succ_mul_le_geometric`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L73-L86)
+     (`P.M24581:67–80`) gives $x^{-(j+1)\tau} \le x^{-\tau} 2^{-j}$ for $x \ge 2$ and $\tau \ge 1$.
+     Here $x = \mathrm{absNorm}(v) \ge 2$ by
+     [`two_le_place_absNorm`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L68-L71)
+     (`P.M24581:62–65`). The last step absorbs the factor $1/(j+1) \le 1$.
+  2. The majorant sums by
+     [`summable_absNorm_rpow_geometric`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L105-L114)
+     (`P.M24581:99–108`). For $\sigma > 1$ the majorant, apart from its constant factor, is a product of two nonnegative summable functions.
+     Summability of $\mathrm{absNorm}(v)^{-\sigma}$ over the height-one primes comes from
+     `ZeroEstimates.summable_abs_norm_neg_rpow`, restricted along the injective map to nonzero ideals.
+     Summability of $2^{-j}$ is `summable_geometric_two`. `Summable.mul_of_nonneg` combines them.
+  3. The comparison closes at $\tau = \sigma = \Re s$ (`P.M24581:173–174`).
+     `Summable.of_norm_bounded` takes the majorant scaled by $\sum_g \|\varphi g\|$
+     and the term bound at `hs.le` and `le_rfl`.
+  We use `ZeroEstimates.summable_abs_norm_neg_rpow` here by its statement. It gives
+  summability of $\mathrm{absNorm}(I)^{-\sigma}$ over nonzero ideals for $\sigma > 1$.
 - The contraction machinery inside `w924382`: Mathlib's
   `Ideal.absNorm_pow_inertiaDeg` (`P.M62316:44`) and the integrality argument
   in `w716101` (`P.M62316:32–33`) are used at their statements.
