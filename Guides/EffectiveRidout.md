@@ -70,6 +70,76 @@ bound on $H$ depending on the coefficient norm. See `P.M21204 15–18`,
 `P.M65598 20–22` and `P.M65598 34–37`. The capped estimate itself is
 a substantive input to this reduction.
 
+See the line-anchored passage translation below for the definitions and the splitting proof read in full.
+
+## Line-anchored passage translation: the capped sum and its split
+
+<!-- passage-translation:start -->
+The estimate above is built from three real-valued sums defined at
+`P.M65598:10–16` (project-03), a splitting lemma proved at `P.M96789:8–23`,
+and two predicates that package the estimate before and after the split
+(`P.M65598:20–37`). The capped estimate itself is the hypothesis `w966372`
+transported at `P.M96789:25–27`. This passage reads the definitions, the
+split, and the transport in full. Every citation `P.Mxxxxx:a–b` refers to
+lines `a–b` of the original obfuscated module in project-03, recoverable
+byte-for-byte (SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-03 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w372658` | `P.M65598:10–11` | `def w372658 (r : ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors, ((min r (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l` | the capped prime-factor sum at cap `r` |
+| `w832505` | `P.M65598:13–14` | `def w832505 (S : Finset ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors \ S, (m.natAbs.factorization l : ℝ) * Real.log l` | the guide's `V_S(m)`, primes outside `S` with full multiplicity |
+| `w990363` | `P.M65598:16` | `def w990363 (S : Finset ℕ) : ℝ := ∑ l ∈ S, Real.log l` | the guide's `σ`, sum of `log p` over `S` |
+| `w285561` | `P.M65598:20–22` | `def w285561 (n d) (κ β C) (F) : Prop := ∀ x y, IsCoprime x y → F(x,y) ≠ 0 → C * (1 + log (coeffNorm F)) ≤ log H → (d − κ − 2β) * log H < w372658 (n−1) (F(x,y))` | the capped estimate predicate, before the split |
+| `w235207` | `P.M65598:34–37` | same shape, conclusion `(d − κ − 2β) * log H < w832505 S (F(x,y)) + ((n−1 : ℕ) : ℝ) * w990363 S` | the split estimate predicate, after the split |
+| `w767777` | `P.M96789:8–23` | `theorem w767777 (r) (S) (m) : w372658 r m ≤ w832505 S m + (r : ℝ) * w990363 S` | the splitting inequality |
+
+### The split (`P.M96789:8–23`)
+
+`w767777` is proved by splitting the prime-factor sum at membership in `S`
+(lines 11–12, `Finset.sum_filter_add_sum_filter_not` and
+`Finset.sdiff_eq_filter`). The part outside `S` is bounded termwise by
+`min_le_right` (line 23): the capped multiplicity `min r (factorization l)`
+is at most the full multiplicity, so that part is at most `w832505 S m`. The
+part inside `S` is bounded by `min_le_left` (lines 14–18): each capped
+multiplicity is at most the cap `r`, giving at most
+`∑ l ∈ primeFactors ∩ S, r * log l`, and enlarging the index set to all of
+`S` (nonnegative terms, lines 19–21) gives `r * w990363 S`. Together:
+`w372658 r m ≤ w832505 S m + r * σ`. This is exactly the guide's sentence:
+primes in `S` contribute at most `(n−1)σ` at cap `r = n−1`, primes outside
+contribute at most `V_S(m)`.
+
+### The transport (`P.M96789:25–27`)
+
+`w755930` converts the package form of the capped estimate `w966372` into the
+split form `w213947`/`w235207` shape: it intros the admissibility data, calls
+the capped estimate to get the inequality with `w372658 (n−1) (F(x,y))` on
+the right, and composes with `w767777` via `.trans_le`. The coefficient norm
+`w859874 F` and height `w696871 x y = max |x| |y|` (the guide's `H`) are the
+same in both predicates (`P.M21204:15–18` defines `w696871`). Note the
+predicate `w235207` requires every element of `S` to be prime (line 35),
+which the split itself does not need. That requirement is consumed by the
+later Ridout implication at `P.M29870:106–107`, outside this passage.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The capped estimate package stated as `w966372` at `P.M96789:25`, including
+  its admissibility structure `w449064` and the case split in `w680457`
+  (`P.M65598:18`).
+- The binary-form evaluation `w206100 F x y` and coefficient norm `w859874 F`.
+  Used at their types only.
+- The hypothesis `w000119 d F` (homogeneous of degree `d`, squarefree over
+  `ℚ`, at `P.M21204:16–17`). Used at its type only.
+<!-- passage-translation:end -->
+
 ## Why the degree increases by two
 
 Set $F(X,Y)=\sum_i f_i X^iY^{d-i}$ and $G(X,Y)=XYF(X,Y)$
