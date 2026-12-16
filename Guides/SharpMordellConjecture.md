@@ -214,7 +214,29 @@ Three cited results finish the family properties. One gives ampleness of the log
 
 For $a\ne0$ and $a\ne1$, the point where $u$ has value $a$ gives the required pair. Its split is the curve itself with $y_0,y_1,y_2$ as its split points. The image of $s$ at that point is $(a,1)$, after the factor $\eta$ is cancelled.
 
-The results named in this passage are used by their statements. Their proofs are not opened here.
+The three finishing results have the following proofs. The other results named in this passage stay used by their statements.
+
+**Ampleness.** [`Construction4.isAmple`](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L134-L148) (`w649625`, `P.M95793 129–143`) takes $F(u)$ equal to the whole function field, a nonzero $\eta$, and the chart ratio identity $|c(z)|_z=|\eta|_z\max(1,|u|_z)$ at every point $z$.
+
+Fix an open set $O$ and a point $y$ in it. The complement of $O$ is finite, so its image under $W$ is a finite set of valuation rings. No ring in that image contains $W(y)$. Since $O$ contains $y$, it contains the generic point. Thus any $z$ outside $O$ is non-generic. If $W(y)\le W(z)$, `Construction4.closed` would force $z=y$, contradicting $y\in O$.
+
+A separator result ([lines 12–34](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L12-L34), `P.M95793 7–33`) then gives $m>0$ and a function $g$. At every valuation ring over $F$, $|g|\le\max(1,|u|)^m$. At $y$ equality holds. At each point outside $O$ the inequality is strict.
+
+The section $\eta^m g$ over the whole curve finishes the proof. By the chart ratio identity, $|\eta^m g/c^m|_z=|g|_z/\max(1,|u|_z)^m$ at every $z$. So the ratio is regular everywhere, a unit at $y$, and a unit only inside $O$.
+
+**Finite moduli.** [`Construction4.base_change_iso`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L138-L154) (`w265185`, `P.M81896`) bounds the maps $q$ that come from a pullback $i$ of the curve, with a fixed rational point composed with $i$ equal to $q$, and with the three marked centres sent into the cut-out set $T$.
+
+Each marked centre lands where one of $u$, $u-1$, $u^{-1}$ has valuation below one. Recording which factor is small at each centre gives a function $\sigma$ from three markings to three factors. There are finitely many such $\sigma$, so it is enough that each fixed $\sigma$ admits at most one $q$.
+
+Two candidates $i$ and $i'$ with the same $\sigma$ are equal by a pullback uniqueness result ([lines 107–135](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L107-L135), `w199536`, `P.M81896`). Equal pullbacks give equal $q$.
+
+In `final_consequence` the generation hypothesis of that result comes from [`isUnit_ratio`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L13-L18) (`P.M81896`), applied with a field of `S`. The valuation rings on the second curve come from `valuationRingsAt`.
+
+**The presentation condition.** [`Construction4.exists_presentation`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L24-L43) (`v863302`, `P.M81896`) takes the same nonzero $\eta$ and chart ratio identity. At a point $y$ the scale is $(c(y))^{-1}$. The scaled pair has valuations $|\eta u/c(y)|_y=|u|_y/\max(1,|u|_y)$ and $|\eta/c(y)|_y=1/\max(1,|u|_y)$.
+
+Both are at most one, so both scaled entries are regular at $y$. One of them equals one. If $|u|_y\le1$ the second does. Otherwise the first does. That entry is the frame index. The weight condition is $(c(y))^{-1}c(y)^1\cdot1$, a unit since $c(y)\ne0$ by the chart ratio identity.
+
+The separator result, the pullback uniqueness result and `isUnit_ratio` stay cited by statement, as do the genus zero model, the frame input, the chart ratio construction and the equations cutting out the markings.
 
 **The proof of `ThreePointedGenusZero.change`.** The four-point walkthrough above cites only [the statement of `ThreePointedGenusZero.change`](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L89-L92) (`v174531.change`, `P.M42001 84–87`), recalled in its step 4; its proof (`P.M42001 88–102`) runs as follows. Over number fields $F$ and $E$ with `Algebra F E`, for curves $C_0$ over $F$ and $C$ over $E$, the statement names the genus hypotheses `g₀` for $C_0$ and `g` for $C$, the triples `y₀` and `y` of rational points and their injectivity hypotheses `hy₀` and `hy`. For a rational point $x$ of a curve over a field $K$, that is, a section of the structure map ([`RationalPoint2`](../Edition/P/Arithmetic/A/ArithmeticCurveStatements.lean#L46), `v294081`, `P.M83574 41`), [`centre2`](../Edition/P/Arithmetic/A/ArithmeticCurveStatements.lean#L48) (`v294081.v903378`, `P.M83574 43`) is the image under $x$ of the closed point of $\operatorname{Spec}K$.
 
