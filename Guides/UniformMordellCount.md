@@ -262,6 +262,46 @@ Each fiber of $t$ has at most $2g$ places, by the place residue input and $[K:F(
 
 Suppose the $t$-residue lies outside $\iota(S)$ and the $t,y$-residues are $\iota(a),\iota(b)$ for $a,b\in F_0$. The leading coefficient of $P$ is nonzero at $a$, so its content is nonzero there. Thus $P(a,b)=0$ gives $Q(a,b)=0$. The choice of $S$ makes the $y$-derivative of $Q$ nonzero at this point. The lemma `smooth_point_gives_place` then gives a place of the descended model with the same residue values. The singular locus bound and the smooth point lemma are cited by statement.
 
+### Supplier proofs for the height and model inputs
+
+**Large height count.** [`assemble_large_height_point_count`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L18-L375) proves [`LargeHeightPlaceCountAssembly`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L62-L63).
+
+The inputs are the place residue properties, the differential basis properties, and, at the unlifted growth function, function arithmetic bounds, a sized basis model, local auxiliary bounds, and point selection with an error bound. The output is the large height point count bound at the lifted function.
+
+The proof first replaces the given model by a smooth basis model. It then sets four successive scales by iterating the growth function. Function arithmetic is applied at the last three scales. Two basis elements give a ratio with nonzero derivative, since the genus is at least two.
+
+At a [good place](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L74-L78), the valuation ring contains `𝓑.t` and `y₁` and is closed under `𝓑.D`. The residues of every basis element, its dual and `s₀` are nonzero. The determinant polynomial evaluated at the residue of `𝓑.t` is nonzero, and four height comparisons hold. Their complement has size at most $\beta$, as counted in [the nine exceptional sets](#the-nine-exceptional-sets-in-the-large-height-proof) below.
+
+The count bound is proved by contradiction. If more places than the bound allows have large height, removing the bad places still leaves more good large places than point selection needs.
+
+The growth bookkeeping absorbs $\beta$ and the local constants into seven iterates, hence into the lifted function ([`P.M50494 166–234`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L171-L239)). Point selection then returns one good large place with the local covering data.
+
+The local bounds control the height of the basis ratio at that place. A final height estimate contradicts the assumption that the place was large. The point selection input and the final height estimate are cited by statement.
+
+**Small height model.** [`model_bounds_from_point_selection`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L348-L480) proves [`SmallHeightPlaceAssembly`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L64-L65).
+
+The inputs are the place residue properties, the differential basis properties, independent curve copies, and, at the unlifted growth function, function arithmetic bounds, a sized basis model, point selection, auxiliary ratio bounds, and a bounded model from ratios. The output is the small model and point existence statement at the lifted function.
+
+The proof again starts from a smooth basis model. A shift chain removes an error set of bounded size. Outside that set, every place in the given set is a good point at the second height scale. The remaining places are still numerous enough for two further steps. First, an admissible family of places and the auxiliary ratio bounds produce ratio data on independent copies.
+
+Second, point selection specializes that data at places outside a further bounded exceptional set ([`P.M51829 402–438`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L407-L443)).
+
+The bounded model from ratios input then rebuilds a model of degree at most $12g^3$ from the specialized ratios. One height lemma bounds both the height of the new model and the coordinate height at the chosen place. The proof returns the new model and that place together. The shift chain, the admissible family, and the height lemma are cited by statement.
+
+The constants are absorbed into the lifted function before the two selection steps, in [`model_parameters_le_lift`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L375-L378), cited by statement.
+
+**Bounded degree model.** [`bounded_model_of_differential_model`](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L60-L68) proves `BoundedModelOfDifferentialModel`. That statement takes a regular dual basis, the differential basis properties, and the homogeneous construction at a degree bound $n$.
+
+It returns [`HasGaussianFiltrationModel n`](../Edition/P/Consequences/C/CurveSpecializationAndHeightReductions.lean#L112-L113): over a field of characteristic zero, every curve function field of genus at least two has a model with both degrees at most $n$ evaluated at the genus.
+
+In the pipeline $n$ is the model degree bound, so the bound is $12g^3$ ([`P.M84528 246–247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)).
+
+The proof chooses the parameter first. Two independent basis elements exist since the genus is at least two. Their ratio is transcendental. If it were algebraic over the constant field, it would lie in that field, and the two elements would be dependent. A second basis at this parameter writes one basis element as a coefficient $s$ times the differential of the parameter.
+
+Then $s$ and $t s$ are both regular differential coefficients, and $s$ is nonzero ([`exists_transcendental_regular_pair`](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L29-L55)).
+
+The homogeneous construction is then applied to this pair and to the basis elements, reindexed by the genus. It returns a polynomial $G$ and a second generator $y$ with `importedIsModel G t y` and both degrees bounded by $n(g)$. The homogeneous construction itself is an input here and is cited by statement.
+
 ## The constants of `P.M20793`, in one table
 
 The global constants below ($a,q,c_k,r,e,c,M,\Lambda_{\max}$) are defined at [`P.M20793 108–126`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L114-L132); the local constants $m,\Lambda_0,H,E_1$ are set inside `encard_bound_of_discriminant_estimate` at [`P.M20793 173–181`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L179-L187) (with $\Lambda_0$ also set at [`P.M20793 276–278`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L282-L284) in `parameter_image_bound_over_adjoin`).
@@ -438,9 +478,8 @@ finite-to-all transfer, and fiber-covering assembly (`encard_bound_of_discrimina
 (`height_add_sigma_explicit_bound`, `scaled_ratio_mul_le`, `max_zero_div_add_le`,
 `coordinate_height_le_of_sum_bound`) and the growth bookkeeping
 (`subfield_count_le_iterate_twenty_eight`, `subfield_count_sum_mul_le_iterate`).
-Supplier proofs are traced above for `PlaceResidueProperties`, the discriminant and
-Northcott clauses, and `NumberFieldDescentAssembly`. The large-height, small-model,
-bounded-degree, and Gaussian filtration inputs are not traced at supplier level here.
+The arguments above trace the residue, discriminant, Northcott, descent,
+large-height, small-model and Gaussian filtration inputs. The bounded-degree input remains cited by statement.
 
 To inspect the field grouping, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 8 with the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
