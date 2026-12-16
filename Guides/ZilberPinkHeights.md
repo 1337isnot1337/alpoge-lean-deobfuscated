@@ -422,6 +422,17 @@ The stabilizer there is $\langle\sigma\rangle$, so the size of the fiber times $
 ([`card_frobenius_primes_mul_orderOf`](../Edition/P/SpecialSubvarieties/F/FrobeniusFiberCentralizerCount.lean#L22-L79), `P.M42177 17–74`).
 Finally, [`card_primes_above_mul_order`](../Edition/P/SpecialSubvarieties/C/CountingPrimesAboveFrobeniusClasses.lean#L50-L82) (`P.M84776 45–77`) sums this identity over the finite fibers of contraction to $K$, giving $Un=zc$.
 
+**Comparing the counts over $E$.** Let $A$ be the abelian count over $E$ at $x$.
+Contraction $Q\mapsto Q\cap\mathcal O_E$ sends the primes counted by $U$ into those counted by $A$. The residue degrees of $Q$ over $E$ and over $K$ are both $n$, so the degree of the contracted prime over $K$ is $1$ and the contracted absolute norms agree. Together with trivial inertia over $E$, this preserves the Frobenius and the cutoff
+([`P.M89709 54–77`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimeContractionToFixedField.lean#L59-L82), [`mapsTo_frobenius_contraction`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimeContractionToFixedField.lean#L90-L110), `P.M89709 85–105`).
+This map is injective: two primes over the same prime of $E$ are conjugate over $E$, but all of $\operatorname{Gal}(L/E)=\langle\sigma\rangle$ fixes $Q$ in this fiber
+([`injOn_frobenius_contraction`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimeContractionToFixedField.lean#L112-L125), `P.M89709 107–120`).
+Hence $U\le A$.
+
+Conversely, a prime counted by $A$ lifts to one counted by $U$ if its absolute norm is a rational prime and it does not divide the different of $E/\mathbb Q$.
+In [`exists_frobenius_lift_of_prime_norm`](../Edition/P/SpecialSubvarieties/L/LiftingPrimeNormFrobeniusPrimes.lean#L24-L60) (`P.M01047 19–55`), the second condition gives ramification index $1$ over $\mathbb Q$ for the prime of $E$. Its witness in $L$ is already unramified over $E$, so multiplicativity of ramification indices gives trivial inertia over $K$. The prime norm forces equality with the norm of its contraction to $K$, so the Frobenius condition uses the same residue-field size over $E$ and $K$.
+Writing $B_1$ for the number of primes of $E$ of nonprime norm at most $x$ and $B_2$ for the number dividing the different, the proof takes the union of those two exceptional sets with the contraction image. Subadditivity of finite cardinalities gives $A\le U+B_1+B_2$ ([`P.M50899 85–109`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L90-L114)).
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
