@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, the shifted presentation extension used by its `extend` field, the weighted value lift used by its `value` field, the bounded presentation assembly used by its `jacobianMatrix` field, and the weighted polynomial estimates used by its `shrink2` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, the shifted presentation extension used by its `extend` field, the weighted value lift used by its `value` field, the bounded presentation assembly used by its `jacobianMatrix` field, the weighted polynomial estimates used by its `shrink2` field, the leading jet lift used by its `symbol` field, the bounded representatives used by its `small` field, and the Taylor shift flag assembly used by its `flag` field. The remaining three fields are traced in one open pull request. Once that merges, no field input remains untraced.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -982,6 +982,112 @@ Given approximation data, a cited lemma produces $h$ matching the trace data.
 The omitted generator $s'$ puts $h$ in the set that $a$ controls.
 For each $x\in\mathcal O_F$, the residue and decomposition blocks give an integer within $1/4$ of $\mathrm{Tr}(hx)$ by the total error estimate. Since this holds for every $x$, the traces are integral ([lines 454–490](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L454-L490)).
 The scale bounds and the approximation lemmas in this last step are used at their statements.
+
+#### Leading jet lift by elimination
+
+The `symbol` field is filled at [line 413](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L413) by [`taylor_elimination_step_assembly`](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L276-L519).
+It takes the `shrink2`, `value`, `generators`, `conclusion7`, and `power` fields as inputs.
+Its output type is [`leadingJetLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L133-L137).
+Fix a presentation and a polynomial $P$ whose Taylor expansion vanishes below degree $a$.
+Assume the jet of $P$ has weighted bound $B\ge1$ at level $a+1$.
+The output is a polynomial $P'$ with the same jet below degree $a+1$.
+Its weighted bound is at level $4a+1$ with constant $e^{70(a+1)^2\Lambda}B$.
+
+Take a bounded element $\delta$ of the different ideal ([line 291](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L291)).
+The `conclusion7` field gives chart lifts whose jets agree with $\delta X_i$ below degree $2$ ([line 293](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L293)).
+The `power` field then puts $P$ in the $a$-th power of the evaluation ideal ([line 295](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L295)).
+The `generators` field gives $4^r$ bounded generators $\kappa_j$ of that ideal ([line 296](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L296)).
+A cited expansion writes the jet of $P$ below degree $a+1$ as a sum over products of $a$ generators, with coefficients $q_f$ ([line 301](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L301)).
+
+Each coefficient is split as $q_f$ equals a remainder plus $c_f\delta^a$ ([lines 303–311](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L303-L311)).
+The remainder has house at most $e^{(a+1)\Lambda}$ ([lines 312–330](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L312-L330)).
+The quotient part collects into a jet $\eta$ that vanishes below degree $a$ ([lines 335–351](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L335-L351)).
+So the jet of $P$ is the remainder sum plus $\delta^a\eta$, below degree $a+1$.
+
+The answer $P'$ has two sums ([lines 395–396](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L395-L396)).
+The first sum lifts each remainder to an integer polynomial and multiplies by the same product of generators.
+The second sum runs over exponents $\mu$ of degree $a$.
+It lifts the coefficient $\eta_\mu$ and multiplies by the matching product of chart lifts.
+That product has jet $\delta^a$ times the monomial $\mu$, below degree $a+1$ ([lines 358–374](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L358-L374)).
+Together the two sums rebuild the jet of $P$ ([lines 397–422](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L397-L422)).
+
+Lifts of single values come from the `value` field and the third part of `shrink2` ([lines 375–381](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L375-L381)).
+Product bounds come from the first part of `shrink2`.
+The coefficient $\eta_\mu$ is bounded by dividing the degree $a$ coefficient equation by $\delta^a$ ([lines 433–499](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L433-L499)).
+The house of $\delta^{-1}$ is at most $1$, so the division costs nothing.
+A cited cost estimate absorbs both sums into $e^{70(a+1)^2\Lambda}B$ ([lines 500–519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L500-L519)).
+The different element, the generator expansion, the coefficient split, and the cost estimate are used at their statements.
+
+#### Bounded representatives from the small solution
+
+The `small` field is filled at [line 420](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L420) by [`derive_from_point_reduction`](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L13-L289).
+It takes the `parameter` field as its only field input.
+Its output type is [`boundedRepresentativesStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L232-L239).
+Fix distinct indices $i_1$ and $i_2$ and a bounded Taylor relations record $N$.
+Assume $\ell$ and $\beta$ are nonnegative and $\ell+3\beta+3m(r+3)\le A$.
+The output is a family $\Gamma$ of polynomials over $F$.
+It is triangularly congruent to the jets of $N$, in the sense of [`TriangularCongruence`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L194-L198).
+The weighted house sums are at most $8e^{\ell-A}$ at $i_1$, $8e^{\ell+A}$ at $i_2$, and $8e^\ell$ elsewhere.
+
+At $m=0$ the proof returns $\Gamma=0$, since every term has degree at least $0$ ([lines 16–19](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L16-L19)).
+For $m\ge1$, start from the small solution $x$ given by the `parameter` field ([line 15](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L15)).
+Write $\delta_j=X_j-a_jX_{i_1}-x_j$ for the defect of $x$ from the linear shear.
+Each defect lies in the jet ideal plus terms of degree at least $m$ ([lines 46–47](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L46-L47)).
+Write $e_{ij}$ for the derivative of $h_i$ in direction $j$, evaluated at $x$.
+The first order correction $T_i=\delta_i+\sum_j e_{ij}\delta_j$ then matches the jet of $N$ at $i$ up to the square of the jet ideal ([lines 55–72](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L55-L72)).
+The error is the Taylor remainder, which is quadratic in the defects.
+
+One direction still needs care.
+Write $k_j=X_j-x_j-a_jx_{i_1}$ and $w=X_{i_1}-x_{i_1}$.
+Then $T_i$ splits as $k_i+\sum_j e_{ij}k_j-S_iw$, where $S_i=a_i+\sum_j e_{ij}a_j$ ([lines 105–114](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L105-L114)).
+At $i_2$ the factor $S_{i_2}$ is $a_{i_2}(1+\varepsilon)$ for a small correction $\varepsilon$ ([lines 92–98](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L92-L98)).
+A finite geometric sum inverts it up to degree $m$ ([lines 99–106](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L99-L106)).
+The quotients $q_i=S_iu$ have weighted house sum at most $1$ ([lines 215–224](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L215-L224)).
+
+The answer sets $\Gamma_{i_1}=x_{i_1}$ and $\Gamma_{i_2}=T_{i_2}$ ([lines 115–118](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L115-L118)).
+At other indices it subtracts $q_i$ times the $i_2$ correction from the $i$ correction.
+That subtraction removes the shared $w$ term, up to degree $m$ ([lines 270–282](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L270-L282)).
+The three house bounds follow from the size of $x$, the size of the defects, and the bound on $q_i$ ([lines 223–260](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L223-L260)).
+The exponent budget enters through a cited parameter estimate ([line 124](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L124)).
+The Taylor remainder bound, the derivative bound, and the parameter estimate are used at their statements.
+
+#### Assembling the Taylor shift flag
+
+The `flag` field is filled at [line 424](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L424) by [`assemble_truncated_shift_estimates`](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L180-L415).
+It takes the `conductor`, `jets`, `normal`, `inverse`, `shift`, and `order` fields as inputs.
+Its output type is [`taylorShiftFlagExistenceStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L261-L267).
+Fix a presentation, distinct indices $i_1$ and $i_2$, and a nonzero $\delta$ of bounded house.
+Assume each $\delta X_i$ and each sheared coordinate has a lift below degree $2$.
+The output is a weighted Taylor shift flag, in the sense of [`WeightedTaylorShiftFlag`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L199-L213).
+Its height bound is $500(m+1)^5(\Lambda+\mathrm{dual})$.
+Its total weight bound is $m^5$ times the log scale, plus $40m^4(r+\mathrm{dual})(r+1)^m$.
+
+At $m<2$ there are no positive degree exponents below $m$.
+The proof returns the identity flag, with step $1$ and weight $0$ ([lines 200–215](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L200-L215)).
+For $m\ge2$, set $\gamma=\delta^{m^3}$.
+The `conductor` field lifts every jet to a multiple of $\gamma$, below degree $m$ ([line 223](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L223)).
+Set $\beta$ to the log of the ideal approximation constant, plus $m^3$ times the log scale.
+Set $A=\ell+3\beta+3m(r+3)$, so $\gamma$ meets the size hypothesis at level $\beta$ ([lines 233–244](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L233-L244)).
+
+The `normal` field then gives bounded Taylor relations at levels $\beta$ and $A$ ([line 245](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L245)).
+The `inverse` field gives a truncated inverse $\Phi$ of the sheared coordinates ([line 246](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L246)).
+The `shift` field gives, for each exponent $\mu$ and integer $N$, a polynomial in the evaluation ideal ([line 247](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L247)).
+Its $\mu$ coefficient after substitution by $\Phi$ is $N\gamma$ when $\mu$ is a pure $i_1$ power, and $N$ otherwise.
+Coefficients at exponents that do not sit below $\mu$ in the refined order vanish.
+The `order` field gives the rank that turns that vanishing into vanishing above $\mu$ ([line 248](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L248)).
+
+The flag itself is $\Phi$ with that rank ([lines 277–278](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L277-L278)).
+Its step at $\mu$ is $\gamma$ for a pure $i_1$ power and $1$ otherwise.
+Its weight records the lift cost, the $\gamma$ cost, and the order term $-(\mu_{i_1}-\mu_{i_2})A$ ([lines 274–276](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L274-L276)).
+For the shift property, the `jets` field replaces the shift polynomial by one with the same jet and a polynomial bound ([lines 330–332](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L330-L332)).
+Substitution by $\Phi$ keeps coefficients below degree $m$, since each $\Phi_i$ has zero constant term ([lines 81–93](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L81-L93)).
+The bound then splits into $|N|e^{\mathrm{wt}\,\mu}$ plus the height term ([lines 340–375](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L340-L375)).
+
+For the total weight, the order term sums to zero over all exponents ([lines 377–382](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L377-L382)).
+That cancellation is part of the `order` field.
+The remaining terms are counted by the two bounds from the same field.
+There are at most $(r+1)^m$ exponents, and at most $m$ pure $i_1$ powers ([lines 383–415](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L383-L415)).
+The six field inputs are used at their statements.
 
 <!-- passage-translation:end -->
 
