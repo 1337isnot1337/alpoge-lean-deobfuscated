@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the divisorial regularity reduction by unpacking local generators of a form at each
-prime and using the provided chart hypotheses to express the form with integral
-coefficients.
+Fix generators at a prime q. At each height-one prime below q, divisorial regularity gives a coefficient
+for the same tensor. If the tensor is nonzero, uniqueness lets the intersection criterion put the
+coefficient in the localization at q. If there is no such prime, any global representation suffices.
 -/
 
 module

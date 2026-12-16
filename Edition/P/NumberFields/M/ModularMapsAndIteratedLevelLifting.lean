@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs surjective modular maps from right invertible integer maps and combines
-renaming, height transfer, and centered norm estimates to lift through successive levels.
+Reduces surjective additive maps on integer tuples modulo q and proves the induced maps remain surjective.
+Combines renaming, height transfer and centered norm estimates to lift through successive levels.
 -/
 
 import P.NumberFields.S.SlopeReductionAndMetricFoundations

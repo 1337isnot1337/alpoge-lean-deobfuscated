@@ -10,7 +10,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 variable {p : ℕ} {m : ℕ}
 
@@ -247,14 +247,14 @@ private lemma weighted_perturbation_extend_left [Fact p.Prime] (K : Type) {ι κ
 
 private lemma constantCoeff_ev_perturbation [Fact p.Prime] {K ι κ Ω : Type} [Fintype κ] [Field K] [Field Ω]
     [Algebra K Ω] {x : CoordinateFamily p ι Ω} {J : ι → κ → Ω} {x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1)}
-    (h : HasWeightedLinearPart p m x J x') (g : JetCoeffIndex K (m + 1) ι) :
+    (h : HasWeightedLinearPart p m x J x') (g : WittCoordinatePolynomial K (m + 1) ι) :
     constantCoeff (ev K _ x' g) = ev K _ x g := by
   let φ : (CoordPolynomial Ω fun _ : κ => m + 1) →ₐ[K] Ω :=
     { (constantCoeff : (CoordPolynomial Ω fun _ : κ => m + 1) →+* Ω) with
       commutes' := fun r => by simp [MvPolynomial.algebraMap_apply] }
   have hPhiC : ∀ a : Ω, φ (C a) = a := fun a => constantCoeff_C _ _
   refine (ev_map_eq φ x' g).trans
-    (congrArg (fun e : JetCoeffIndex K (m + 1) ι →ₐ[K] Ω => e g) (ev_eq_of_truncate_eq fun l => ?_))
+    (congrArg (fun e : WittCoordinatePolynomial K (m + 1) ι →ₐ[K] Ω => e g) (ev_eq_of_truncate_eq fun l => ?_))
   have hz : ∀ v : CoordIndex fun _ : ι => m + 1,
       φ ((x' v.1.1 - WittVector.map C (x v.1.1)).coeff v.1.2) = 0 := by
     intro v
@@ -279,7 +279,7 @@ private lemma constantCoeff_ev_perturbation [Fact p.Prime] {K ι κ Ω : Type} [
   simpa using hz ⟨(l, j), hj⟩
 
 private lemma ev_wittVariables_rename {K Ω ι τ : Type} [Field K] [Field Ω] [Algebra K Ω]
-    (e : ι → τ) (P : JetCoeffIndex K (m + 1) ι) :
+    (e : ι → τ) (P : WittCoordinatePolynomial K (m + 1) ι) :
     ev K _ (fun l => wittVariables p (fun _ : τ => m + 1) Ω (e l)) P =
       rename (fun v : CoordIndex fun _ : ι => m + 1 => (⟨(e v.1.1, v.1.2), v.2⟩ : CoordIndex fun _ : τ => m + 1))
         (P.map (algebraMap K Ω)) := by
@@ -301,12 +301,12 @@ private lemma ev_wittVariables_rename {K Ω ι τ : Type} [Field K] [Field Ω] [
       (rename_X _ v)).symm
 
 private lemma ev_map_C [Fact p.Prime] {K Ω ι σ : Type} [Field K] [Field Ω] [Algebra K Ω]
-    (x : CoordinateFamily p ι Ω) (g : JetCoeffIndex K (m + 1) ι) :
+    (x : CoordinateFamily p ι Ω) (g : WittCoordinatePolynomial K (m + 1) ι) :
     ev K _ (CoordinateFamily.map (C : Ω →+* CoordPolynomial Ω fun _ : σ => m + 1) x) g = C (ev K _ x g) :=
   (ev_map_eq (IsScalarTower.toAlgHom K Ω (CoordPolynomial Ω fun _ : σ => m + 1)) x g).symm
 
 private lemma coeff_shift_eq_ev_derivative [Fact p.Prime] {K Ω ι : Type} [Field K] [Field Ω] [Algebra K Ω]
-    (x : CoordinateFamily p ι Ω) (Q : JetCoeffIndex K (m + 1) ι) (I : WittMultiIndex fun _ : ι => m + 1) :
+    (x : CoordinateFamily p ι Ω) (Q : WittCoordinatePolynomial K (m + 1) ι) (I : WittMultiIndex fun _ : ι => m + 1) :
     (shift p m x Q).coeff I = ev K _ x (D p K I Q) := by
   classical
   have hu : ∀ I' : WittMultiIndex fun _ : ι => m + 1,
@@ -335,7 +335,7 @@ private lemma rational_pair_above_monomial_weight {K Ω ι κ : Type} [Field K] 
 private lemma ratio_scalar_descends_augment_zero [Fact p.Prime] (hSmallSupp : WeightedLinearPartCalculus)
     (hLiftExt : LeadingComponentPullback) {K Ω ι κ : Type}
     [Field K] [CharP K p] [Field Ω] [Algebra K Ω] [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (w : ℕ)
+    (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (w : ℕ)
     (hA : RationalPairAbove p m w (shift p m x Q)) (hS : HasWeightedApproximation p m K x J) :
     ratio_scalar_descends p m (augmentIdentity2 J) (coordinateSubmodule p m w (shift p m x Q)) =
       ratio_scalar_descends p m (augmentIdentity2 (0 : ι → κ → Ω)) (coordinateSubmodule p m w (shift p m x Q)) := by
@@ -375,7 +375,7 @@ private lemma ratio_scalar_descends_augment_zero [Fact p.Prime] (hSmallSupp : We
   refine rational_pair_above_sum2 _ _ fun I _ => ?_
   rw [← sub_mul]
   have hM := rational_pair_above_monomial_weight (p := p) (m := m) (K := K) (Ω := Ω) (κ := κ) I
-  have hxs : ∀ g : JetCoeffIndex K (m + 1) ι, ev K _ xs g = φ (ev K _ x' g) := fun g => (ev_map_eq φ x' g).symm
+  have hxs : ∀ g : WittCoordinatePolynomial K (m + 1) ι, ev K _ xs g = φ (ev K _ x' g) := fun g => (ev_map_eq φ x' g).symm
   rw [hxs, ev_map_C]
   by_cases hI : Finsupp.weight (fun v => wittLevelWeight p m v.1.2) I < w
   · have hc : ev K _ x (D p K I Q) = 0 := by

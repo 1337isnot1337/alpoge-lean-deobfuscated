@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.V.Lifts3.GeomLift
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial QuantitativeInputs)
 
 section PrimeSection2
 variable {p : ℕ} [Fact p.Prime]

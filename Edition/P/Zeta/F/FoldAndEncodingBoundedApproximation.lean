@@ -76,7 +76,7 @@ theorem approx_bounded_of_encoding_bound {w : ZeroEstimates.Setup2} {κ m N : �
 
 theorem approx_bounded_of_param_bounds {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {c : ℕ} (hc : 1 ≤ c)
     {ε Θ : ℝ} {r κ m N : ℕ} [NeZero N] {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ}
-    (hSetup16 : TranscendenceBasisAlgSize 8 c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps)
+    (hSetup16 : FilterParameterBounds 8 c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps)
     {𝓔 : Finset (CoordIndex2 κ m → ℤ)} (hinj : Function.Injective (gridLiftInt 𝓔 N))
     {radius9 : ℝ} (hEntryBound14 : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (hLogBoundLe3 : Real.log radius9 ≤ Θ ^ 2)
     {R : ℕ} (hR1 : (ϖ : ℝ) * Θ ^ 8 ≤ R) (hϖ : 0 < (ϖ : ℝ))

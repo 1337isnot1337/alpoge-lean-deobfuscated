@@ -12,8 +12,8 @@ open Matrix
 
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem pow_rho (L : TorsionPoints2.Scheme2 Γ ι) (s : Γ) : (L.pow ι).ρ s = blockDiagonal fun _ => L.ρ s := rfl
-theorem pow_j (L : TorsionPoints2.Scheme2 Γ ι) : (L.pow ι).j = blockDiagonal fun _ => L.j := rfl
+theorem pow_rho (L : TorsionPoints2.LatticeRepresentationData Γ ι) (s : Γ) : (L.pow ι).ρ s = blockDiagonal fun _ => L.ρ s := rfl
+theorem pow_j (L : TorsionPoints2.LatticeRepresentationData Γ ι) : (L.pow ι).j = blockDiagonal fun _ => L.j := rfl
 
 def ev (n : ℕ+) : TorsionPoints2.ProfiniteIntegers →+* ZMod n := (Pi.evalRingHom (fun N : ℕ+ => ZMod N) n).comp TorsionPoints2.ProfiniteIntegers.subtype
 
@@ -45,7 +45,7 @@ theorem submatrix_block_diagonal_mul (A : Matrix (ι × ι) (ι × ι) R) (D : M
   simp [mul_apply, blockDiagonal_apply, Fintype.sum_prod_type]
 end
 
-theorem block_mem_hom_of_pow (L : TorsionPoints2.Scheme2 Γ ι) {u : Matrix (ι × ι) (ι × ι) ℤ}
+theorem block_mem_hom_of_pow (L : TorsionPoints2.LatticeRepresentationData Γ ι) {u : Matrix (ι × ι) (ι × ι) ℤ}
     (hu : u ∈ TorsionPoints2.Hom (L.pow ι) (L.pow ι) ⊤) (k k' : ι) :
     u.submatrix (fun i => (i, k)) (fun i => (i, k')) ∈ TorsionPoints2.Hom L L ⊤ := by
   have hu' : _ ∧ _ := hu
@@ -58,7 +58,7 @@ theorem block_mem_hom_of_pow (L : TorsionPoints2.Scheme2 Γ ι) {u : Matrix (ι 
     simp only [pow_rho, submatrix_mul_block_diagonal, submatrix_block_diagonal_mul] at h
     exact h
 
-theorem blockDiagonal_commute (L : TorsionPoints2.Scheme2 Γ ι) (n : ℕ+) (φ : Matrix ι ι (ZMod n))
+theorem blockDiagonal_commute (L : TorsionPoints2.LatticeRepresentationData Γ ι) (n : ℕ+) (φ : Matrix ι ι (ZMod n))
     (hφ : ∀ u ∈ TorsionPoints2.Hom L L ⊤, φ * TorsionPoints2.intMatrixCast4 (ZMod n) u = TorsionPoints2.intMatrixCast4 (ZMod n) u * φ)
     {u : Matrix (ι × ι) (ι × ι) ℤ} (hu : u ∈ TorsionPoints2.Hom (L.pow ι) (L.pow ι) ⊤) :
     blockDiagonal (fun _ : ι => φ) * TorsionPoints2.intMatrixCast4 (ZMod n) u =
@@ -93,7 +93,7 @@ theorem matrix_mul_list_sum (n : ℕ+) (a : Matrix ι ι (ZMod n)) (f : Γ → M
   | nil => simp
   | cons b l ih => simp [mul_add, ih]
 
-def S (L : TorsionPoints2.Scheme2 Γ ι) (n : ℕ+) : AddSubgroup (ι × ι → ZMod n) where
+def S (L : TorsionPoints2.LatticeRepresentationData Γ ι) (n : ℕ+) : AddSubgroup (ι × ι → ZMod n) where
   carrier := {p | ∃ l : List Γ, vectorToMatrix n p = (l.map fun s => TorsionPoints2.reduceMod4 n (L.ρ s)).sum}
   zero_mem' := ⟨[], by simp⟩
   add_mem' := by
@@ -105,13 +105,13 @@ def S (L : TorsionPoints2.Scheme2 Γ ι) (n : ℕ+) : AddSubgroup (ι × ι → 
     rw [map_neg, hl, neg_eq_pred_nsmul]
     simp only [List.map_flatten, List.sum_flatten, List.map_replicate, List.sum_replicate]
 
-theorem diagonal_equalizer_stable (L : TorsionPoints2.Scheme2 Γ ι) (n : ℕ+) : TorsionPoints2.Stab (L.pow ι) n (S L n) := by
+theorem diagonal_equalizer_stable (L : TorsionPoints2.LatticeRepresentationData Γ ι) (n : ℕ+) : TorsionPoints2.Stab (L.pow ι) n (S L n) := by
   rintro t p ⟨l, hl⟩
   refine ⟨l.map (t * ·), ?_⟩
   rw [pow_rho, reduce_block_diagonal, vector_to_matrix_block_mul_vec, hl, matrix_mul_list_sum, List.map_map]
   simp [Function.comp_def, map_mul, reduceMod_mul7]
 
-theorem commutant_bound_of_sub (L : TorsionPoints2.Scheme2 Γ ι) (X : ℕ) (h : TorsionPoints2.Sub (L.pow ι) X) : TorsionPoints2.CommutantGeneratedBound L X := by
+theorem commutant_bound_of_sub (L : TorsionPoints2.LatticeRepresentationData Γ ι) (X : ℕ) (h : TorsionPoints2.Sub (L.pow ι) X) : TorsionPoints2.CommutantGeneratedBound L X := by
   intro n
   obtain ⟨N, u, hu, hN, hNX, h1, h2⟩ := h n (S L n) (diagonal_equalizer_stable L n)
   refine ⟨N, hN, hNX, fun φ hφ => ?_⟩

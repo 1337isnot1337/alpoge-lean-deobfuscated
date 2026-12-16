@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittDirectionalAndRescalingReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 namespace DirectionalSlotDegreeBound
 

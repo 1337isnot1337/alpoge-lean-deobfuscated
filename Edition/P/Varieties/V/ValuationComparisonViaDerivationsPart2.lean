@@ -1,6 +1,6 @@
 /- Reading edition
-Compares two valuation subrings through bounds on derivative expressions, and uses this
-comparison to derive a valuation inclusion statement from the main hypotheses.
+Compares the two valuation subrings on the prescribed derivative expressions. Each comparison
+yields an inclusion, so antisymmetry gives uniqueness under the geometric hypotheses.
 -/
 
 import P.Varieties.H.HypothesisPackagesAndMainAssembly

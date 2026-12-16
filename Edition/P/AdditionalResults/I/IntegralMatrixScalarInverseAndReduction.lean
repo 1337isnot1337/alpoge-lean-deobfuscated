@@ -11,7 +11,7 @@ namespace TorsionPoints2.P.Sub
 open Matrix
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem comp {L L₁ : Scheme2 Γ ι} {T a : Matrix ι ι ℤ} (hT : T ∈ Hom L₁ L ⊤) (ha : a ∈ Hom L L₁ ⊤) :
+theorem comp {L L₁ : LatticeRepresentationData Γ ι} {T a : Matrix ι ι ℤ} (hT : T ∈ Hom L₁ L ⊤) (ha : a ∈ Hom L L₁ ⊤) :
     T * a ∈ Hom L L ⊤ := by
   refine ⟨?_, fun s _ => ?_⟩
   · rw [int_matrix_cast_mul, Matrix.mul_assoc, ha.1, ← Matrix.mul_assoc, hT.1, Matrix.mul_assoc]

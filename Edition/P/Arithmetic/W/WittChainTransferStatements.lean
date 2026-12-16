@@ -55,7 +55,7 @@ def ForwardChain (u : ℕ → α) (τ : α ⊕ β → ℝ) (γ : ℕ → ℝ) (k
     let 𝒪 := evalSpace p (PrimeFieldClosure p) n (fun o : Option α => o.elim E (x ∘ .inl)) k
     let 𝓡 := positiveFilteredSpan p (PrimeFieldClosure p) n k fun i => evalWittPolynomial p (PrimeFieldClosure p) (x ∘ .inl) (ρ i)
     ∃ 𝒞 : ℕ → Submodule (PrimeFieldClosure p) S, 𝒞 0 = ⊥ ∧ (∀ a < len, 𝒞 (a + 1) ≤ 𝒪 ∧ ∀ q ∈ 𝒞 (a + 1),
-      ∃ P R : JetCoeffIndex (PrimeFieldClosure p) n (α ⊕ β), P ∈ weightAtMost p _ _ τ (γ a) ∧ P ∈ weightAtMost p _ _ 1 k ∧ R ∈ weightAtMost p _ _ 1 k ∧
+      ∃ P R : WittCoordinatePolynomial (PrimeFieldClosure p) n (α ⊕ β), P ∈ weightAtMost p _ _ τ (γ a) ∧ P ∈ weightAtMost p _ _ 1 k ∧ R ∈ weightAtMost p _ _ 1 k ∧
         q ∈ Submodule.span (PrimeFieldClosure p) {ev (PrimeFieldClosure p) _ x P} * 𝒪 ⊔ (𝒞 a ⊔ 𝓡) * 𝒪 ∧
         ev (PrimeFieldClosure p) _ x (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) n (u a) * R) ∈ (𝒞 a ⊔ 𝓡) * 𝒪) ∧ (1 : S) ∈ (𝒞 len ⊔ 𝓡) * 𝒪
 end System
@@ -68,7 +68,7 @@ def augmentedGraphEquations {α β κ R : Type} [CommRing R] (den : MvPolynomial
 
 def VanishingAtPolesCriterion : Prop := ∀ (p : ℕ) [Fact p.Prime] (K α β S : Type) [Field K] [CharP K p] [Field S] [Algebra K S] (n : ℕ)
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (x : CoordinateFamily p (α ⊕ β) S)
-  (A : JetCoeffIndex K n (α ⊕ β)), 0 < n → Function.Injective (ev K (fun _ : α => n) (x ∘ .inl)) →
+  (A : WittCoordinatePolynomial K n (α ⊕ β)), 0 < n → Function.Injective (ev K (fun _ : α => n) (x ∘ .inl)) →
   (evalWittPolynomial p K (x ∘ .inl) den).coeff 0 ≠ 0 →
   (∀ l, evalWittPolynomial p K (x ∘ .inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ .inl) (num l)) → ev K _ x A = 0 →
     VanishesOnGraph p K n den num A

@@ -15,7 +15,7 @@ namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.Finite2
   ArithmeticCore.V.Lifts3
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial QuantitativeInputs)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)
 open Fintype (card)
 variable (G : ℕ → ℕ)
@@ -45,7 +45,7 @@ def WittCoordinatePerturbationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] 
       ∃ N ≤ G g,
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n t : ℕ)
     (c : γ → WittVector p K), 0 < n → VanishesOnIdeal I c → ∃ ρ :
-        CoordinateFamily p Φ (CoordPolynomial (JetCoeffIndex K n Φ) fun _ : Fin s => n),
+        CoordinateFamily p Φ (CoordPolynomial (WittCoordinatePolynomial K n Φ) fun _ : Fin s => n),
       (∀ f, ∀ j < n, ((ρ f).coeff j).coeff 0 = 0 ∧ ∀ J,
           ((ρ f).coeff j).coeff J ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J)) ∧
       ∀ (A : Type) [CommRing A] [Algebra K A] (T ε : CoordinateFamily p (Fin s) A) (Θ : WittVector p A)

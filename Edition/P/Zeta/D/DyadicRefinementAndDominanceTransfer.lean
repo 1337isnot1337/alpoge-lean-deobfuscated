@@ -83,15 +83,15 @@ def DyadicRefinementTransfer (hS : ZeroEstimates.BandApproximantExists) : Prop :
             PrimePowerApproximation.UniformStackApproximation sc (boundedStepFamily h η (scaledIndicatorWeights (A - 2 * θ) f)) s'.y lo
               (U - Real.log Hn - 50 * Real.log sc.T) (δ + 100 * o + 5 * o₁ sc + 100 / t + Θ * Real.sqrt η)
 
-theorem shared_interval_data_of_field_hypothesis (hS : ZeroEstimates.BandApproximantExists) : DyadicRefinementTransfer hS := by
+theorem dyadic_refinement_transfer_of_band_approximant (hS : ZeroEstimates.BandApproximantExists) : DyadicRefinementTransfer hS := by
   obtain ⟨cS, hSt⟩ := move_dyadic_transfer hS
   obtain ⟨auxiliaryOffset, hAuxiliaryOffset⟩ := move_excess_weights
   obtain ⟨thirdStepOffset, hThirdStep⟩ := change_modulus_capped_weights
   obtain ⟨c, hc⟩ : ∃ c : ℕ, c = cS + auxiliaryOffset + thirdStepOffset + 30 := ⟨_, rfl⟩
   refine ⟨c, ?_⟩
   intro w sc h η m k₀ k₁ lo U zc z Θ σ Pl Rest _ _ _ _ e f A θ q _ _ D R o ε S S₁ deltaR k ν Hn J ϖ lam t hH
-    hE hHeightAux14 hSup hθ hThetaAux4 hScale36 hfl hqz hScaleArg hz hZBound11 hmLeTheta hEAux9 hErrorAux3 hApproxAux hRadiusLe7 hδr hRLeS hSigmaLeTSq hD hDataEq hErrorNonneg18 ho hε0 hkAux4
-    hLogQUp hlo hIndexLower3 hUT hG hLeTheta hσ hCardLeTheta2 hWidthBounds hOrderAux2 hThetaPowDivLeU s
+    hE hHeightAux14 hSup hθ hThetaAux4 hScale36 hfl hqz hScaleArg hz hZBound11 hmLeTheta hEAux9 hErrorAux3 hApproxAux hApproxRegime hδr hRLeS hCardZLeSOne hD hDTransferBound hErrorNonneg18 ho hε0 hEpsLeOne
+    hLogQUp hlo hIndexLower3 hUT hG hLeTheta hσ hKThetaPowVarpiLeOne hWidthBounds hOrderAux2 hGapLowerBound s
   have hCSLeC : cS ≤ c := by omega
   have hT := hE.prime_power_scale_of_bounds.1
   have hTenLeT : (10 : ℝ) ≤ sc.T := (le_self_pow₀ (by norm_num) (by norm_num)).trans hT
@@ -108,16 +108,16 @@ theorem shared_interval_data_of_field_hypothesis (hS : ZeroEstimates.BandApproxi
   have hOneLeHn : (1 : ℝ) ≤ Hn := by
     have hk : 0 < k := by have := hH.kLowerBound; omega
     obtain ⟨h1, h2⟩ := hH.nodes ⟨0, hk⟩
-    have hDistConeLe : (1 : ℝ) ≤ (ν ⟨0, hk⟩ : ℝ) := by exact_mod_cast h1
+    have hOneLeNode : (1 : ℝ) ≤ (ν ⟨0, hk⟩ : ℝ) := by exact_mod_cast h1
     linarith
   have hLogHnNonneg : 0 ≤ Real.log Hn := Real.log_nonneg hOneLeHn
-  have hS1 : (1 : ℝ) ≤ S := by linarith [hRadiusLe7.hHundredLe7]
-  have hOneLeSOne : (1 : ℝ) ≤ S₁ := by linarith [hRadiusLe7.hBase3]
+  have hS1 : (1 : ℝ) ≤ S := by linarith [hApproxRegime.hHundredLe7]
+  have hOneLeSOne : (1 : ℝ) ≤ S₁ := by linarith [hApproxRegime.hBase3]
   have hLogSNonneg : 0 ≤ Real.log S := Real.log_nonneg hS1
   have hLogSOneNonneg : 0 ≤ Real.log S₁ := Real.log_nonneg hOneLeSOne
   have hSOnePowLogSNonneg : 0 ≤ S₁ ^ 6 * Real.log S := mul_nonneg (by positivity) hLogSNonneg
   have hsq : 0 ≤ Real.sqrt (Fintype.card σ * z) * Real.log S₁ := mul_nonneg (Real.sqrt_nonneg _) hLogSOneNonneg
-  have hRadiusParamNonneg : 0 ≤ deltaR := (one_div_pos.mpr (by linarith)).le.trans hRadiusLe7.lo_le2
+  have hRadiusParamNonneg : 0 ≤ deltaR := (one_div_pos.mpr (by linarith)).le.trans hApproxRegime.lo_le2
   have hTenDivLe : 10 / (t : ℝ) ≤ 30 / t := div_le_div_of_nonneg_right (by norm_num) (NNReal.coe_nonneg t)
   have hHNonneg : 0 ≤ h := le_trans (NNReal.coe_nonneg t) hH.heightBound7
   have hLamNonneg : 0 ≤ lam := by linarith [hH.hScaleBound32]
@@ -165,8 +165,8 @@ theorem shared_interval_data_of_field_hypothesis (hS : ZeroEstimates.BandApproxi
     rw [Real.log_mul (mul_pos two_pos (pow_pos hTPos n)).ne' hDRealPos.ne',
       Real.log_mul two_ne_zero (pow_pos hTPos n).ne', Real.log_pow] at a
     linarith [(hqa α).2, hfl α]
-  choose kappaChoice hKappaLow hDeltaNe3 hKappaMid hKappaSum2 hKappaHigh using hExistsAuxWidthDivisor auxiliaryOffset (by omega)
-  choose complement_mul_add hqDegree hqNe hValLeOne7 hInvKBound hCardAux3 using hExistsAuxWidthDivisor 4 (by omega)
+  choose qMid hQMidDvd hQMidNeZero hQMidScaledLe hModulusLeScaledQMid hZcLeLogQMid using hExistsAuxWidthDivisor auxiliaryOffset (by omega)
+  choose qReduced hQReducedDvd hqNe hQReducedScaledLe hModulusLeScaledQReduced hZcLeLogQReduced using hExistsAuxWidthDivisor 4 (by omega)
   have hAdmissible6 : ScaleBounds7 cS Θ sc h η (Fintype.card σ) := ScaleBounds7.mono hCSLeC hE
   have hTPowCSLe : sc.T ^ cS ≤ (t : ℝ) := (pow_le_pow_right₀ hOneLeT hCSLeC).trans hHeightAux14
   have hLogQLower2 : ∀ α, zc + (cS : ℝ) * Real.log sc.T + Real.log 2 ≤ Real.log (q α) := fun α => by
@@ -185,18 +185,18 @@ theorem shared_interval_data_of_field_hypothesis (hS : ZeroEstimates.BandApproxi
       ((m : ℝ) + 1) * Real.log 5 + cS * Real.log sc.T ≤ Real.log (e.scaledModuli 2 q α) :=
     fun α => ⟨by linarith [(hWidthBounds α).1], by linarith [(hWidthBounds α).2]⟩
   have hGapBound2 : ∀ α, 20 * Θ + cS * Real.log sc.T ≤ U - Real.log (q α) - Real.log Hn := fun α => by
-    linarith [hThetaPowDivLeU α]
-  obtain ⟨wi, R', hRPrime, -, -, s₁, hy1, hA1⟩ := hSt hH hAdmissible6 hTPowCSLe hSup hLogQLower2 hScaleArg hqz hz hZBound11 hmLeTheta hEAux9 hErrorAux3
-    hApproxAux hRadiusLe7 hδr hRHalf hSigmaLeTSq hD hDTotal hErrorNonneg18 ho hε0 hkAux4 hLogQLeU hLoLeU hUT hRLeGFive hLeTheta hσ hKThetaSmall hLogQRange hOrderAux2 hGapBound2 s
+    linarith [hGapLowerBound α]
+  obtain ⟨wi, R', hAdmissibleWi, -, -, s₁, hy1, hA1⟩ := hSt hH hAdmissible6 hTPowCSLe hSup hLogQLower2 hScaleArg hqz hz hZBound11 hmLeTheta hEAux9 hErrorAux3
+    hApproxAux hApproxRegime hδr hRHalf hCardZLeSOne hD hDTotal hErrorNonneg18 ho hε0 hEpsLeOne hLogQLeU hLoLeU hUT hRLeGFive hLeTheta hσ hKThetaSmall hLogQRange hOrderAux2 hGapBound2 s
   have hUle : U - Real.log Hn - 20 * Real.log sc.T + 30 * Real.log sc.T ≤ U + 30 * Real.log sc.T := by
     linarith
   obtain ⟨s₂, hy2, hA2⟩ := hAuxiliaryOffset (U := U - Real.log Hn - 20 * Real.log sc.T) (P := transferredIndicatorWeights e h η lam A f)
-    θ kappaChoice hE.prime_power_scale_of_bounds (ScaleBounds7.mono (by omega) hE).power_bound (HasUniformWeightApproximations.mono hUle hSup) (transferred_weights_within_bounds hH)
-    (fun α => by linarith [(hqa α).2, hfl α]) hScaleArg hz hZBound11 hRadiusLe7 (by linarith) hSigmaLeTSq (by linarith)
+    θ qMid hE.prime_power_scale_of_bounds (ScaleBounds7.mono (by omega) hE).power_bound (HasUniformWeightApproximations.mono hUle hSup) (transferred_weights_within_bounds hH)
+    (fun α => by linarith [(hqa α).2, hfl α]) hScaleArg hz hZBound11 hApproxRegime (by linarith) hCardZLeSOne (by linarith)
     (fun α => by linarith [(hqa α).1, hLogQUp α]) (by linarith) hIndexLower3 (by linarith)
     (by have hThetaLeEighth2 : (θ : ℝ) ≤ 1 / 8 := by exact_mod_cast hThetaAux4
         exact_mod_cast (show (θ : ℝ) ≤ 1      by linarith))
-    (fun α => ⟨hKappaLow α, hKappaMid α, hKappaHigh α⟩) hσ hScale36 s₁
+    (fun α => ⟨hQMidDvd α, hQMidScaledLe α, hZcLeLogQMid α⟩) hσ hScale36 s₁
   have hHalfLeA2 : (1 / 2 : ℝ) ≤ A := by exact_mod_cast hH.hHalfLeA
   have hThetaLeEighth : (θ : ℝ) ≤ 1 / 8 := by exact_mod_cast hThetaAux4
   have hTwoThetaLeA : 2 * θ ≤ A := by
@@ -208,30 +208,30 @@ theorem shared_interval_data_of_field_hypothesis (hS : ZeroEstimates.BandApproxi
   have hInvTLe4 : (sc.T)⁻¹ ≤ ((A - 2 * θ : ℝ≥0) : ℝ) := by
     rw [NNReal.coe_sub hTwoThetaLeA]; push_cast; linarith
   have hGapLeOne : A - 2 * θ ≤ 1 := tsub_le_self.trans hH.a_le_one
-  have hScaledTPowMono : ∀ α, (2 * sc.T ^ 4 * complement_mul_add α : ℝ) ≤ 2 * sc.T ^ 10 * complement_mul_add α := fun α =>
+  have hScaledTPowMono : ∀ α, (2 * sc.T ^ 4 * qReduced α : ℝ) ≤ 2 * sc.T ^ 10 * qReduced α := fun α =>
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT (by norm_num))
       (by norm_num)) (Nat.cast_nonneg _)
   obtain ⟨s₃, hSThree, hSThreeAux⟩ := hThirdStep (U := U - Real.log Hn - 20 * Real.log sc.T - 10 * Real.log sc.T)
-    (P := excessWeights θ (transferredIndicatorWeights e h η lam A f)) (A - 2 * θ) complement_mul_add
+    (P := excessWeights θ (transferredIndicatorWeights e h η lam A f)) (A - 2 * θ) qReduced
     hE.prime_power_scale_of_bounds (ScaleBounds7.mono (by omega) hE).power_bound (HasUniformWeightApproximations.mono (by linarith) hSup)
     (fun α => excess_weights_within_bounds θ (transferred_weights_within_bounds hH) α)
-    (fun α => by linarith [(hqa α).2, hfl α]) hScaleArg hz hZBound11 hRadiusLe7 (by linarith) hSigmaLeTSq (by linarith)
+    (fun α => by linarith [(hqa α).2, hfl α]) hScaleArg hz hZBound11 hApproxRegime (by linarith) hCardZLeSOne (by linarith)
     (fun α => by linarith [(hqa α).1, hLogQUp α]) (by linarith) hIndexLower3 (by linarith)
-    hInvTLe4 hGapLeOne hqDegree (fun α => ⟨hValLeOne7 α, (hInvKBound α).trans (hScaledTPowMono α)⟩) hCardAux3 hσ (by linarith) s₂
-  have hLocalProductExpansion := capped_excess_transferred_eq_scaled hH hθ hTwoThetaLeA
-  obtain ⟨s₄, hSFour⟩ := HasLocalProductExpansion.congr_weights_preserving_y hLocalProductExpansion s₃
+    hInvTLe4 hGapLeOne hQReducedDvd (fun α => ⟨hQReducedScaledLe α, (hModulusLeScaledQReduced α).trans (hScaledTPowMono α)⟩) hZcLeLogQReduced hσ (by linarith) s₂
+  have hWeightsEq := capped_excess_transferred_eq_scaled hH hθ hTwoThetaLeA
+  obtain ⟨s₄, hSFour⟩ := HasLocalProductExpansion.congr_weights_preserving_y hWeightsEq s₃
   obtain ⟨s₅, hSFive⟩ := HasLocalProductExpansion.mono
     (D' := D + stageTransferBound sc h η m k₀ k₁ e f A 2 k c Θ lam ε ϖ t + 200 * S₁ ^ 6 * Real.log S)
     (R' := R + 2000 * Real.sqrt (Fintype.card σ * z) * Real.log S₁) (o' := o + 100 * deltaR + 30 / t)
     (ε' := ε + Θ ^ c * (Real.sqrt ϖ + η ^ (1 / 4 : ℝ) + Real.sqrt (o₁ sc)) + 4 * o₁ sc)
     (by linarith) (by linarith) (by linarith) (by linarith) s₄
-  refine ⟨wi, R', complement_mul_add, hqNe, hRPrime, s₅, ?_, ?_⟩
+  refine ⟨wi, R', qReduced, hqNe, hAdmissibleWi, s₅, ?_, ?_⟩
   · rw [hSFive, hSFour, hSThree, hy2, hy1]
   · intro δ hδ
     have a3 := hSThreeAux _ (hA2 _ (hA1 δ hδ))
     rw [hSFive, hSFour]
     generalize s₃.y = Y at a3 ⊢
-    rw [hLocalProductExpansion] at a3
+    rw [hWeightsEq] at a3
     exact dominance_mono_upper_error (by linarith) (by linarith) a3
 
 end ZetaTheory.WeightedStepFiberCompatibility

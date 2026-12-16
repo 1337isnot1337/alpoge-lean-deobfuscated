@@ -12,7 +12,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds BorderedMinorLinearCombination factorialBound)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
@@ -214,7 +214,7 @@ theorem witt_span_bound_mul_eval (hL : PeriodRepresentation.weightedSpanLawsStat
 
 theorem polynomial_weight_bound_mono {p : ℕ} [Fact p.Prime] {m : ℕ} {K σ ν : Type} [Field K] [Fintype ν]
     [DecidableEq ν]
-    {ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)} {θ k k' : ℕ} {Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)}
+    {ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)} {θ k k' : ℕ} {Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)}
     (h : JacobianMultipleInThickening p m ρ θ k Q) (hk : k ≤ k') : JacobianMultipleInThickening p m ρ θ k' Q := by
   obtain ⟨E, hE, hQ⟩ := h
   have hd : ∀ {ι : Type} (dep : ι → ℕ), weightAtMost p dep K 1 (k : ℝ) ≤ weightAtMost p dep K 1 (k' : ℝ) := fun dep =>

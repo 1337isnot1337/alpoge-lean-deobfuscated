@@ -36,7 +36,7 @@ theorem inj (γ : GL ι ℤ) : Function.Injective (intMatrixCast4 ℝ γ.1).mulV
   have := congrArg (intMatrixCast4 ℝ γ⁻¹.1).mulVec h
   simpa only [mulVec_mulVec, cast_inv_mul_self, one_mulVec] using this
 
-def conjugatedRepresentation (L : Scheme2 Γ ι) (γ : GL ι ℤ) : Γ →* Matrix ι ι ProfiniteIntegers where
+def conjugatedRepresentation (L : LatticeRepresentationData Γ ι) (γ : GL ι ℤ) : Γ →* Matrix ι ι ProfiniteIntegers where
   toFun s := intMatrixCast4 ProfiniteIntegers γ⁻¹.1 * L.ρ s * intMatrixCast4 ProfiniteIntegers γ.1
   map_one' := by simp only [map_one, Matrix.mul_one]; exact cast_inv_mul_self ProfiniteIntegers γ
   map_mul' s t := by

@@ -10,7 +10,7 @@ import P.Arithmetic.W.WeightedHomogeneityOfWittOperations
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 private lemma sum_slotDegree_eq_weight3 {p : ℕ} {n : ℕ} {κ : Type} [Fintype κ] [DecidableEq κ]
@@ -47,7 +47,7 @@ private lemma matrix_eval_mem_filtration (hS : PeriodRepresentation.weightedSpan
     [Field K] [CharP K p] [CommRing S] [Algebra K S] [Fintype ι] [Fintype κ] [DecidableEq ι]
     [DecidableEq κ] {w : η → WittVector p S} {C : ℕ} (v : Matrix ι κ (WittVector p S))
     (hWitness : ∀ l a, WittWeightBound p K (m + 1) w (C : ℕ) (v l a)) (I : WittMultiIndex fun _ : κ => m + 1)
-    (M : JetCoeffIndex K (m + 1) (ι × κ)) (hM : ∀ b ∈ M.support, ∀ k, ∑ i, slotDegree p b (i, k) = slotDegree p I k) :
+    (M : WittCoordinatePolynomial K (m + 1) (ι × κ)) (hM : ∀ b ∈ M.support, ∀ k, ∑ i, slotDegree p b (i, k) = slotDegree p I k) :
     ev K _ (fun q => v q.1 q.2) M ∈ evalSpace p K (m + 1) w
       (C * ((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) /
           (p : ℝ) ^ m)) := by

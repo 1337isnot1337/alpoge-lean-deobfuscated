@@ -93,7 +93,7 @@ theorem floor_log_grid_exp_bounds {n : ℕ} {expo2 η : ℝ} (hn : 1 ≤ n) (hC 
       _ = Real.exp 1 * (n : ℝ) ^ expo2 := by
           rw [Real.exp_add, Real.rpow_def_of_pos hnNonneg, mul_comm (Real.log _) expo2]; ring
 
-theorem height_bound_or_degenerate {K C' : ℝ} {n : ℕ} (hK : 1 ≤ K) (hC' : 0 < C') (hn : 1 ≤ n) (hL : 1 ≤ Real.log n) :
+theorem height_and_scale_bounds {K C' : ℝ} {n : ℕ} (hK : 1 ≤ K) (hC' : 0 < C') (hn : 1 ≤ n) (hL : 1 ≤ Real.log n) :
     K * (C' * (n : ℝ) ^ 2 * Real.log n + n * (C' * n * Real.log n) + n) ≤
         max 6 (K * (2 * C' + 1)) * n ^ 2 * Real.log n ∧
       ((6 * n : ℕ) : ℝ) ≤ max 6 (K * (2 * C' + 1)) * n * Real.log n := by

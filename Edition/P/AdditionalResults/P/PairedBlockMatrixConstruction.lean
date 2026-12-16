@@ -47,11 +47,11 @@ end gen
 
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem mem_hom_iff2 (L : Scheme2 Γ ι) (a : Matrix ι ι ℤ) :
+theorem mem_hom_iff2 (L : LatticeRepresentationData Γ ι) (a : Matrix ι ι ℤ) :
     a ∈ Hom L L ⊤ ↔ intMatrixCast4 ℝ a * L.j = L.j * intMatrixCast4 ℝ a ∧ ∀ s, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L.ρ s * intMatrixCast4 ProfiniteIntegers a :=
   ⟨fun h => ⟨h.1, fun s => h.2 s trivial⟩, fun h => ⟨h.1, fun s _ => h.2 s⟩⟩
 
-theorem fromBlocks_mem_hom_sum_iff (L : Scheme2 Γ ι) (A B C D : Matrix ι ι ℤ) :
+theorem fromBlocks_mem_hom_sum_iff (L : LatticeRepresentationData Γ ι) (A B C D : Matrix ι ι ℤ) :
     fromBlocks A B C D ∈ Hom (L.sum2 L) (L.sum2 L) ⊤ ↔
       A ∈ Hom L L ⊤ ∧ B ∈ Hom L L ⊤ ∧ C ∈ Hom L L ⊤ ∧ D ∈ Hom L L ⊤ := by
   have e : ∀ (R : Type) [Ring R], intMatrixCast4 R (fromBlocks A B C D) = fromBlocks (intMatrixCast4 R A) (intMatrixCast4 R B) (intMatrixCast4 R C) (intMatrixCast4 R D) :=
@@ -68,7 +68,7 @@ theorem fromBlocks_mem_hom_sum_iff (L : Scheme2 Γ ι) (A B C D : Matrix ι ι �
   · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩⟩
     exact ⟨⟨a, b, c, d⟩, fun s => ⟨ha s, hb s, hc s, hd s⟩⟩
 
-theorem one_mem_hom_self (L : Scheme2 Γ ι) : (1 : Matrix ι ι ℤ) ∈ Hom L L ⊤ := by
+theorem one_mem_hom_self (L : LatticeRepresentationData Γ ι) : (1 : Matrix ι ι ℤ) ∈ Hom L L ⊤ := by
   rw [mem_hom_iff2]; simp
 
 def rightEmbeddedSubgroup (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) : AddSubgroup (ι ⊕ ι → ZMod n) where
@@ -84,7 +84,7 @@ def rightEmbeddedSubgroup (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) : AddSubg
 theorem mem_rightEmbeddedSubgroup {n : ℕ+} {H : AddSubgroup (ι → ZMod n)} {p : ι ⊕ ι → ZMod n} :
     p ∈ rightEmbeddedSubgroup n H ↔ p ∘ Sum.inl = 0 ∧ p ∘ Sum.inr ∈ H := Iff.rfl
 
-theorem stab_sum_of_stab (L : Scheme2 Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (st : Stab L n H) :
+theorem stab_sum_of_stab (L : LatticeRepresentationData Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (st : Stab L n H) :
     Stab (L.sum2 L) n (rightEmbeddedSubgroup n H) := by
   intro s p hp
   rw [mem_rightEmbeddedSubgroup] at hp ⊢
@@ -119,7 +119,7 @@ theorem fromBlocks_witness_of_projector {n : ℕ+} (H : AddSubgroup (ι → ZMod
   · rw [fromBlocks_mulVec, hk, zero_mulVec, zero_mulVec, zero_add, add_zero, smul_mulVec, mulVec_smul]
     ext (i | i) <;> rfl
 
-theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) (L : Scheme2 Γ ι) (χ : Γ → ProfiniteIntegers) (X : ℕ) (right_base_of_compatible_forms : ArithmeticCompatibleForms χ L) (avg : LevelFourRigidity (L.sum2 L) ⊤ X) :
+theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) (L : LatticeRepresentationData Γ ι) (χ : Γ → ProfiniteIntegers) (X : ℕ) (right_base_of_compatible_forms : ArithmeticCompatibleForms χ L) (avg : LevelFourRigidity (L.sum2 L) ⊤ X) :
     PairedBlockConstruction L X := by
   intro n H st hn hX
   have : Fact (n : ℕ).Prime := ⟨hn⟩

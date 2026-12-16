@@ -11,7 +11,7 @@ namespace ArithmeticCore.PointBounds2
 open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial StatementData Height ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
 open Fintype (card)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
 
 namespace HeightGapRelationFromReduction
@@ -70,7 +70,7 @@ theorem iterated_descent_exceptional : HeightGapRelationFromReduction := by
   have hBZeroBound : B 0 * (1 + η) ≤ H := (mul_le_mul_of_nonneg_right hB0 (by linarith)).trans (by exact_mod_cast hH)
   have hHNonneg : 0 ≤ H := (mul_pos (hBPos 0 (Nat.zero_le _)) (by linarith)).le.trans hBZeroBound
   have hnone : ∀ j ≤ K, ∀ (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) A, 𝓛.Size2 (G^[3 * j] g) →
-      FieldInequalityAt 𝓛 c₀ x (Matrix.of v) A → 𝓛.s = 0 →
+      IsTangentFrameAt 𝓛 c₀ x (Matrix.of v) A → 𝓛.s = 0 →
       height2 c₀ ≤ H / B j → False := by
     intro j hj 𝓛 c₀ A hS hA hs hHeightBound
     have h1 := hiso F σ r _ 𝓛 c₀ x _ A haK hS hA hs
@@ -85,7 +85,7 @@ theorem iterated_descent_exceptional : HeightGapRelationFromReduction := by
     have h4 : (M : ℝ) * height2 c₀ < B j * height2 c₀ := mul_lt_mul_of_pos_right (hMLeB j hj) (by linarith)
     nlinarith [mul_le_mul_of_nonneg_right hIterateCastLeM (by linarith : (0 : ℝ) ≤ height2 c₀)]
   have hInduction : ∀ j ≤ card σ, Exceptional2 (2 ^ M) (x ∘ .inl) ∨ ∃ (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F)
-      (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), 𝓛.Size2 (G^[3 * j] g) ∧ FieldInequalityAt 𝓛 c₀ x (Matrix.of v) A ∧
+      (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), 𝓛.Size2 (G^[3 * j] g) ∧ IsTangentFrameAt 𝓛 c₀ x (Matrix.of v) A ∧
       𝓛.s + j ≤ card σ ∧ (∀ i, 𝓛.ρ i = rename .inr (ρ i)) ∧ height2 c₀ + η ≤ H / B j := by
     intro j
     induction j with

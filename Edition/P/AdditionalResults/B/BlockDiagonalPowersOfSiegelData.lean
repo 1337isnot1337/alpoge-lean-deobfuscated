@@ -39,7 +39,7 @@ theorem cast_block_diagonal_submatrix {R : Type} [Ring R] {n o : Type} (a : Matr
     intMatrixCast4 R ((blockDiagonal fun _ : κ => a).submatrix id c) = (blockDiagonal fun _ : κ => intMatrixCast4 R a).submatrix id c := by
   ext; simp only [intMatrixCast4, map_apply, submatrix_apply, blockDiagonal_apply, id]; split_ifs <;> simp
 
-theorem pow (k : ComplexSubfield) (L : Scheme2 (FixingAutomorphisms k) ι) (hm : HasSiegelModel k L) : HasSiegelModel k (L.pow κ) := by
+theorem pow (k : ComplexSubfield) (L : LatticeRepresentationData (FixingAutomorphisms k) ι) (hm : HasSiegelModel k L) : HasSiegelModel k (L.pow κ) := by
   obtain ⟨h, τ, E, φ, hh, hs, hE, hPhiProp, hj, hρ⟩ := hm
   let ε : Fin (4 * card (ι × κ)) ≃ Fin h × κ :=
     Fintype.equivOfCardEq (by simp [Fintype.card_prod, hh, mul_assoc])

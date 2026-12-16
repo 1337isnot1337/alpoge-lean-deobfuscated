@@ -1,7 +1,7 @@
 /- Reading edition
-Collects slot separation, tagged scale bounds and adaptedness transfer, then proves shear
-transfer laws, an expansion weighted stage reduction, and a coordinate bound assembly for
-prime frames.
+Uses slot separation, tagged scale bounds and adaptedness to control
+shear displacement. Proves stabilizer invariance for the sheared
+points and derives lower bounds on weighted degrees and step values.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

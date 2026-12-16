@@ -1,7 +1,7 @@
 /- Reading edition
-Embeds countable characteristic zero fields into ℂ via transcendence bases, realizes prime
-ideals of rational polynomial rings as vanishing ideals of complex points, and clears
-denominators of rational polynomials.
+Embeds countable fields of characteristic zero into ℂ. A complex point realizing a prime ideal
+in countably many rational variables gives the contradiction needed for the algebraic dependence
+witness. Clearing denominators gives an integral witness for the computability argument.
 -/
 
 import P.Arithmetic.C.ComputablePolyFamilyClosure

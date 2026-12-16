@@ -144,7 +144,7 @@ theorem crossEnergy_window_le {g : ExtendedGridPoint} {n i₀ kl logTwoSteps : �
     _ = n * ε⁻¹ := by simp
 
 theorem window_family_norm_le {w : ZeroEstimates.Setup2} {sc sc' : InfiniteDepthScaling} {g : ExtendedGridPoint} {C c : ℕ} {ε Θ : ℝ} {r κ m N : ℕ}
-    {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT : PrimePowerApproximation.isAdmissible2 sc')
+    {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT : PrimePowerApproximation.isAdmissible2 sc')
     (hn : sc'.n = m) {q : ℕ} [NeZero q] (J : w.VanishingWeights sc' q (Cone.prefixProfile sc'.n ((scaleWindow g i₀ kl logTwoSteps).indicator fun _ => (1 : ℝ≥0))))
     {Z : SampleDomain → ZMod q} (hDataZ : Uniform2 Z) : norm2 (J.Y Z) ≤ 2 * Θ := by
   obtain ⟨hTSpec, -, hEOverT⟩ := hT
@@ -161,7 +161,7 @@ theorem window_family_norm_le {w : ZeroEstimates.Setup2} {sc sc' : InfiniteDepth
   nlinarith
 
 theorem weighted_window_sum_norm_le {w : ZeroEstimates.Setup2} {sc sc' : InfiniteDepthScaling} {g : ExtendedGridPoint} {C c : ℕ} {ε Θ : ℝ} {r κ m N : ℕ}
-    {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT : PrimePowerApproximation.isAdmissible2 sc')
+    {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT : PrimePowerApproximation.isAdmissible2 sc')
     (hn : sc'.n = m) {Q' : Fin (m + 1) → ℕ} [∀ i, NeZero (Q' i)]
     (K : ∀ i, w.VanishingWeights sc' (Q' i) (Cone.prefixProfile sc'.n ((scaleWindow g i₀ kl logTwoSteps).indicator fun _ => (1 : ℝ≥0))))
     (j : CoordIndex2 κ m → Fin (m + 1)) (Z : SampleDomain → ∀ α : CoordIndex2 κ m, ZMod (Q' (j α))) (hDataZ : ∀ α, Uniform2 fun o => Z o α) :
@@ -195,7 +195,7 @@ theorem weighted_window_sum_norm_le {w : ZeroEstimates.Setup2} {sc sc' : Infinit
     _ ≤ Θ ^ 5 := hThetaFive
 
 theorem window_stack_bound {w : ZeroEstimates.Setup2} {sc sc' : InfiniteDepthScaling} {g : ExtendedGridPoint} {C c : ℕ} {ε Θ : ℝ} {r κ m N : ℕ}
-    {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT : PrimePowerApproximation.isAdmissible2 sc')
+    {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT : PrimePowerApproximation.isAdmissible2 sc')
     (hn : sc'.n = m) {Q' : Fin (m + 1) → ℕ} [∀ i, NeZero (Q' i)]
     (K : ∀ i, w.VanishingWeights sc' (Q' i) (Cone.prefixProfile sc'.n ((scaleWindow g i₀ kl logTwoSteps).indicator fun _ => (1 : ℝ≥0))))
     (v : IntegralProjectivePoint) (X : SampleDomain → ResidueBox (κ := κ) Q') (hX : Uniform2 X) :

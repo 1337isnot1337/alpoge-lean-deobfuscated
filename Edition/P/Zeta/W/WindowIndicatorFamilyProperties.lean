@@ -156,7 +156,7 @@ theorem crossEnergy_windowIndicatorSum_le {g : ExtendedGridPoint} {κ m n : ℕ}
   exact mul_le_mul_of_nonneg_left hK hm0
 
 theorem window_family_transfer_bound {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {C c : ℕ} {ε Θ : ℝ} {r κ m N : ℕ} {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ}
-    (hT : PrimePowerApproximation.isAdmissible2 sc) (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) {Q : Fin (m + 1) → ℕ}
+    (hT : PrimePowerApproximation.isAdmissible2 sc) (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) {Q : Fin (m + 1) → ℕ}
     [∀ i, NeZero (Q i)] (J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl logTwoSteps α))
     (B : SampleDomain → ResidueBox (κ := κ) Q) (hB : Uniform2 B) :
     norm2 ((StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData).Y B) ≤ Θ ^ 4 := by

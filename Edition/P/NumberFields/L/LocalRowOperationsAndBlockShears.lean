@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes local representation invariance under unit row scaling, swaps, and
-weight-compatible row additions, and constructs bounded integral shears between coordinate
-blocks.
+Tracks local representations under row scaling by units, swaps and
+weighted row additions. Constructs bounded integral shears between
+blocks, estimates the lift parameters and proves a local proximity bound.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

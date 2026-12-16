@@ -17,7 +17,7 @@ open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 section
-variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ)
+variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ)
 def HasBoundedInverseDegree (X : ℕ) : Prop := ∃ N, 0 < N ∧ N ≤ X ∧ ∀ a ∈ Hom L L' ⊤, HasScaledLeftInverse a 1 → ∃ a' ∈ Hom L' L ⊤, a' * a = N • 1
 def ContainsCongruenceSubgroup (Δ : Subgroup Γ) : Prop := ∃ n, ∀ s, reduceMod4 n (L.ρ s) = 1 → s ∈ Δ
 def BoundedImageSpanning (c D : ℕ) : Prop := ∀ Δ, ContainsCongruenceSubgroup L Δ → ∀ n : ℕ+, ∃ N, 0 < N ∧ N ≤ (D * Δ.index + 2) ^ c ∧
@@ -35,7 +35,7 @@ def ComplexStructureDeterminedByHull : Prop := ∀ (ι : Type) [Fintype ι] [Dec
   IsPositiveAlternatingForm j E → IsPositiveAlternatingForm j' E → lieHullOfMatrix j = lieHullOfMatrix j' → IsLieAbelian (lieHullOfMatrix j) → j = j'
 def PeriodStructureAbelianTransfer : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] g Λ (P P' : Matrix (Fin g) ι ℂ) j j', IsLatticePeriodMatrix Λ P j →
   IsLatticePeriodMatrix Λ P' j' → j * j = -1 ∧ (IsLieAbelian (lieHullOfMatrix j) → IsLieAbelian (lieHullOfMatrix j'))
-def ExistsDualPolarizedRep : Prop := One fun {Γ ι} _ _ _ L => ∀ χ E, IsPolarizationForm2 χ L E → ∃ (L' : Scheme2 Γ ι) (E' : _) (t : ℕ), L'.j = -L.jᵀ ∧
+def ExistsDualPolarizedRep : Prop := One fun {Γ ι} _ _ _ L => ∀ χ E, IsPolarizationForm2 χ L E → ∃ (L' : LatticeRepresentationData Γ ι) (E' : _) (t : ℕ), L'.j = -L.jᵀ ∧
   (∀ s, (L.ρ s)ᵀ * L'.ρ s = χ s • 1) ∧ IsPolarizationForm2 χ L' E' ∧ E ∈ Hom L L' ⊤ ∧ E' ∈ Hom L' L ⊤ ∧ 0 < t ∧ -E' * E = t • 1 ∧
     L'.jᵀ * intMatrixCast4 ℝ E' = (t : ℝ) • (L.jᵀ * intMatrixCast4 ℝ E)⁻¹
 def PosDefOfTraceMoments : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Q b c : Matrix ι ι ℝ), Q.PosDef → (Q * b).PosDef →
@@ -48,7 +48,7 @@ def SmallPolarizationExists : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq 
     ∃ E₀, IsPositiveAlternatingForm j E₀ ∧ ∀ a b, |E₀ a b| ≤ scale2 24 R X
 def BoundedRiemannFormStatement : Prop := One fun L => ∀ h R X (τ : CoordinateFamily h) χ, Sc h R → IsComplexStructureRetract L.j τ → Core τ X → ArithmeticCompatibleForms χ L → IsometricProjectionBound (L.sum2 L) ⊤ X →
   ∃ E, IsPolarizationForm2 χ L E ∧ E.det ≤ scale2 30 R X
-def DeterminantCriterion : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : Scheme2 (FixingAutomorphisms k) ι), card ι = 2 →
+def DeterminantCriterion : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData (FixingAutomorphisms k) ι), card ι = 2 →
   FiniteDimensional ℚ k → HasSiegelModel k L → HasLargeDeterminantImage L (finrank ℚ k)
 def GradingImpliesIndexBound : Prop := One fun {_ ι} _ _ _ L => ∀ M D, card ι = 2 → 0 < M → GradingRep L M → HasLargeDeterminantImage L D → BoundedIndexData L (D * M ^ 4)
 def ExistsBoundedGrading : Prop := One fun {_ ι} _ _ _ L => ∀ R k D, card ι = 2 → ContainsSpecialLinear2 R → BoundedImageSpanning L (GrowthBounds.E k R) D →

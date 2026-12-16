@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 namespace ScaledComponentRepresentation
 

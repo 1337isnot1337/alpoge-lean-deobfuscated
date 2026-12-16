@@ -12,7 +12,7 @@ import P.Arithmetic.R.RelativeHeightInequalityAndDescent
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 open LayeredLineStatement
@@ -395,7 +395,7 @@ end ArithmeticCore.FixedDegree2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial squareThickening)
 
 namespace WeightBoundRelaxation
 
@@ -411,7 +411,7 @@ private theorem weightAtMost_mono2 {p : ℕ} {ι : Type} {dep : ι → ℕ} {K :
 
 private theorem weightBound_mono (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
     {ι κ : Type}
-    {t t' : ℝ} {k k' : ℕ} (ht : t' ≤ t) (hk : k ≤ k') (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) :
+    {t t' : ℝ} {k k' : ℕ} (ht : t' ≤ t) (hk : k ≤ k') (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) :
     squareThickening p K n t k r ≤ squareThickening p K n t' k' r :=
   Submodule.map_mono (inf_le_inf (weightAtLeast_antitone ht) (weightAtMost_mono2 (by exact_mod_cast hk)))
 

@@ -15,7 +15,7 @@ variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 theorem reduce_matrix_mul (n : ℕ+) (a b : Matrix ι ι ProfiniteIntegers) : reduceMod4 n (a * b) = reduceMod4 n a * reduceMod4 n b :=
   Matrix.map_mul (f := (Pi.evalRingHom (fun N : ℕ+ => ZMod N) n).comp ProfiniteIntegers.subtype)
 
-def diagonalEqualizer (L : Scheme2 Γ ι) (c : Γ →* Γ) (n : ℕ+) : AddSubgroup (ι ⊕ ι → ZMod n) where
+def diagonalEqualizer (L : LatticeRepresentationData Γ ι) (c : Γ →* Γ) (n : ℕ+) : AddSubgroup (ι ⊕ ι → ZMod n) where
   carrier := {v | (∀ i, v (Sum.inl i) = v (Sum.inr i)) ∧
     ∀ s, reduceMod4 n (L.ρ (c s)) *ᵥ (v ∘ Sum.inl) = reduceMod4 n (L.ρ s) *ᵥ (v ∘ Sum.inl)}
   zero_mem' := by
@@ -33,11 +33,11 @@ def diagonalEqualizer (L : Scheme2 Γ ι) (c : Γ →* Γ) (n : ℕ+) : AddSubgr
     · have e : (-v) ∘ Sum.inl = -(v ∘ Sum.inl) := rfl
       rw [e, mulVec_neg, mulVec_neg, hWitness.2 s]
 
-theorem mem_diagonal_equalizer_iff (L : Scheme2 Γ ι) (c : Γ →* Γ) (n : ℕ+) (v : ι ⊕ ι → ZMod n) : v ∈ diagonalEqualizer L c n ↔
+theorem mem_diagonal_equalizer_iff (L : LatticeRepresentationData Γ ι) (c : Γ →* Γ) (n : ℕ+) (v : ι ⊕ ι → ZMod n) : v ∈ diagonalEqualizer L c n ↔
     (∀ i, v (Sum.inl i) = v (Sum.inr i)) ∧
       ∀ s, reduceMod4 n (L.ρ (c s)) *ᵥ (v ∘ Sum.inl) = reduceMod4 n (L.ρ s) *ᵥ (v ∘ Sum.inl) := Iff.rfl
 
-theorem diagonal_equalizer_stable (L : Scheme2 Γ ι) (c : Γ →* Γ) (n : ℕ+) : Stab (L.sum2 (L.negateAndPrecompose c)) n (diagonalEqualizer L c n) := by
+theorem diagonal_equalizer_stable (L : LatticeRepresentationData Γ ι) (c : Γ →* Γ) (n : ℕ+) : Stab (L.sum2 (L.negateAndPrecompose c)) n (diagonalEqualizer L c n) := by
   intro s v hWitness
   rw [mem_diagonal_equalizer_iff] at hWitness
   obtain ⟨h1, h2⟩ := hWitness
@@ -67,7 +67,7 @@ theorem trace_mul_left_projection (A : Matrix (ι ⊕ ι) (ι ⊕ ι) ℤ) :
     (A * fromBlocks 1 0 0 0).trace = ∑ i, A (Sum.inl i) (Sum.inl i) := by
   simp [Matrix.trace, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
 
-theorem left_projection_mem_hom (L : Scheme2 Γ ι) (c : Γ →* Γ) :
+theorem left_projection_mem_hom (L : LatticeRepresentationData Γ ι) (c : Γ →* Γ) :
     (fromBlocks (1 : Matrix ι ι ℤ) 0 0 0) ∈ Hom (L.sum2 (L.negateAndPrecompose c)) (L.sum2 (L.negateAndPrecompose c)) ⊥ := by
   refine ⟨?_, fun s hs => ?_⟩
   · show intMatrixCast4 ℝ (fromBlocks (1 : Matrix ι ι ℤ) 0 0 0) * fromBlocks L.j 0 0 (-L.j) =
@@ -77,7 +77,7 @@ theorem left_projection_mem_hom (L : Scheme2 Γ ι) (c : Γ →* Γ) :
     subst hs
     simp
 
-theorem lower_left_trace_eq_zero (L : Scheme2 Γ ι) (c : Γ →* Γ) (hj : L.j * L.j = -1) (y : Matrix (ι ⊕ ι) (ι ⊕ ι) ℤ)
+theorem lower_left_trace_eq_zero (L : LatticeRepresentationData Γ ι) (c : Γ →* Γ) (hj : L.j * L.j = -1) (y : Matrix (ι ⊕ ι) (ι ⊕ ι) ℤ)
     (hy : y ∈ Hom (L.sum2 (L.negateAndPrecompose c)) (L.sum2 (L.negateAndPrecompose c)) ⊥) : ∑ i, y (Sum.inr i) (Sum.inl i) = 0 := by
   have hy1 : intMatrixCast4 ℝ y * fromBlocks L.j 0 0 (-L.j) = fromBlocks L.j 0 0 (-L.j) * intMatrixCast4 ℝ y := hy.1
   set C : Matrix ι ι ℝ := of fun i k => (y (Sum.inr i) (Sum.inl k) : ℝ) with hCEq

@@ -11,7 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open Fintype (card)
 
 private lemma evalWittPolynomial_rename {p : ℕ} [Fact p.Prime] {K S α β : Type} [Field K] [CommRing S]
@@ -372,10 +372,10 @@ private lemma chart_degree_and_weight_bound {n g l δ : ℕ} (hg : n ≤ g) (P :
     _ ≤ 10 * (g + 1) * (A + 1) * W * P := Nat.mul_le_mul_right _ inner
 
 private lemma eval_monomial_mem_thickening_mul {p : ℕ} [Fact p.Prime] {K σ ν : Type} [Field K]
-    [Finite σ] [Fintype ν] {n M : ℕ} (e : σ ⊕ ν ≃ Fin n) (R : CoordinateFamily p ν (JetCoeffIndex K (M + 1) (σ ⊕ ν)))
-    (f : MvPolynomial (Fin n) K →+* JetCoeffIndex K (M + 1) (σ ⊕ ν))
+    [Finite σ] [Fintype ν] {n M : ℕ} (e : σ ⊕ ν ≃ Fin n) (R : CoordinateFamily p ν (WittCoordinatePolynomial K (M + 1) (σ ⊕ ν)))
+    (f : MvPolynomial (Fin n) K →+* WittCoordinatePolynomial K (M + 1) (σ ⊕ ν))
     (hf : ∀ c, f c ∈ weightAtMost p (fun _ : σ ⊕ ν => M + 1) K 1 ((c.totalDegree : ℝ) / (p : ℝ) ^ M))
-    (g : Fin n × Fin M → JetCoeffIndex K (M + 1) (σ ⊕ ν))
+    (g : Fin n × Fin M → WittCoordinatePolynomial K (M + 1) (σ ⊕ ν))
     (hgν : ∀ k (j : Fin M), g (e (.inr k), j) = (R k).coeff ((j : ℕ) + 1))
     (hEvalInl : ∀ s (j : Fin M), g (e (.inl s), j) = X (succCoordIdx M (.inl s, j)))
     (L V k : ℕ) (b : Fin n × Fin M →₀ ℕ) (c : MvPolynomial (Fin n) K)
@@ -412,7 +412,7 @@ private lemma eval_monomial_mem_thickening_mul {p : ℕ} [Fact p.Prime] {K σ ν
         (∏ k' : ν, ∏ j : Fin M, X (succCoordIdx M (k', j)) ^ b (e (.inr k'), j)) := by
     simp only [map_prod, map_pow, AuxiliaryTheory.CoordinateModels.WittPolynomials.ev_X]
     rfl
-  rw [hProdEq, show ∀ x y z : JetCoeffIndex K (M + 1) (σ ⊕ ν), x * (y * z) = z * (x * y) from
+  rw [hProdEq, show ∀ x y z : WittCoordinatePolynomial K (M + 1) (σ ⊕ ν), x * (y * z) = z * (x * y) from
     fun x y z => by ring]
   refine Submodule.mul_mem_mul ⟨_, Submodule.mem_inf.2 ⟨mem_weightAtLeast_of_le ?_ hWeightSpec, mem_weightAtMost_of_le6 ?_ coordPoly2⟩,
     rfl⟩ (mem_weightAtMost_of_le6 ?_ (mul_mem_weightAtMost (hf c) coordPoly))
@@ -450,7 +450,7 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
       (homogenizedWittLift p K e (2 ^ l) (l + 10 * g + 10) q) := by
   classical
   set U := AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables p (fun _ : σ ⊕ ν => 2 ^ l + 1) K with hU
-  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
+  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (WittCoordinatePolynomial K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
   have hxe : x ∘ e = U := funext fun a => by simp [hx]
   have hΔ : (evalWittPolynomial p K x (Matrix.of fun i j => pderiv j (reindexPolynomials e ρ i)).det).coeff 0 =
       (evalWittPolynomial p K U (jacobianDet9 ρ)).coeff 0 := by
@@ -473,7 +473,7 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
     unfold homogenizedWittLift
     refine Finset.sum_congr rfl fun b _ => ?_
     have hRenameEq4 : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) :
-        JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν))) = rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) :=
+        WittCoordinatePolynomial K (2 ^ l + 1) (σ ⊕ ν))) = rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) :=
       algHom_ext fun i => by simp
     simp only [hx, hU, wittVariables_coeff_zero4, wittVariables_coeff_succ, hRenameEq4]
   set R := reducedCoeffs p K (l + 10 * g + 10) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l)
@@ -505,7 +505,7 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
         weightAtMost p (fun _ : σ ⊕ ν => 2 ^ l + 1) K 1 ((c.totalDegree : ℝ) / (p : ℝ) ^ 2 ^ l) := by
     intro c
     have hRenameEq4 : (aeval fun i => (x i).coeff 0 :
-        MvPolynomial (Fin (card (σ ⊕ ν))) K →ₐ[K] JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν)) =
+        MvPolynomial (Fin (card (σ ⊕ ν))) K →ₐ[K] WittCoordinatePolynomial K (2 ^ l + 1) (σ ⊕ ν)) =
         rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) :=
       algHom_ext fun i => by simp [hx, hU, wittVariables_coeff_zero4]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, hRenameEq4]

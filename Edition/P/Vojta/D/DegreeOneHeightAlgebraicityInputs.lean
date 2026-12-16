@@ -143,8 +143,8 @@ def LinearPeriodWeightedCopyBound : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype
   (∀ l, Bounded2 g (num l)) → ∀ (p : ℕ) [Fact p.Prime]
       (c' : Option γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
-    ∀ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ →
-        JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ)
+    ∀ (m : ℕ) (Q A : Fin m → WittCoordinatePolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ →
+        WittCoordinatePolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ)
       (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 → h.totalDegree ≤ e → wittFrobeniusSubstitution p _ _ h = ∑ i,
           A i * Q i →
     (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.CoordDual p n c f (Q i) (R i f)) →

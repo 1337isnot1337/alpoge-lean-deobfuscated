@@ -18,7 +18,7 @@ namespace ZetaTheory.Filter.SmallModulusShift.ZeroDensity
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
 theorem exists_levels_absorb_constant (K : ℕ) : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
-    ∀ (ε Θ : ℝ) (r κ m N : ℕ) (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ) (C : ℕ), TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+    ∀ (ε Θ : ℝ) (r κ m N : ℕ) (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ) (C : ℕ), FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     sc.T ≤ ϖ ∧ (K : ℝ) * PrimePowerApproximation.lowDigitSum sc 5 ≤ PrimePowerApproximation.lowDigitSum sc 6 := by
   refine ⟨729 * K + 2, fun c hc sc g hE ε Θ r κ m N ϖ i₀ kl logTwoSteps C hC => ?_⟩
   have hΘ : (100 : ℝ) ≤ Θ := hC.theta_ge_hundred

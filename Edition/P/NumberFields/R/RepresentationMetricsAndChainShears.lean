@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes reductions for representation metrics, single-step contraction, arithmetic
-shears and disjoint scale transfer, then derives paired shear identities for layered chain
-power sums.
+Derives metric estimates and rules for composing approximations under
+renaming. Bounds arithmetic shear errors, transfers disjoint scales
+and proves paired shear identities for layered chain power sums.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

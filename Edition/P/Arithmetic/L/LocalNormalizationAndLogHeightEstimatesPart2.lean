@@ -102,7 +102,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} {𝓛 : Ration
   (ε : Fin s ≃ σ) {x : σ ⊕ Fin r → F}
   {V : Matrix σ (σ ⊕ Fin r) F} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F} {ν : Matrix (Fin r') (σ ⊕ Fin r) F}
 
-theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (w : AbsoluteValue F ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r) (u : Bool × Bool → Fˣ) (D l' : ℕ)
+theorem local_model_log_estimate (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A) (w : AbsoluteValue F ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r) (u : Bool × Bool → Fˣ) (D l' : ℕ)
     {W : ℕ} (coordinateSetoid : integerShift.IsAdmissible12 W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1) (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
     (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1)
     (hx : ∀ l, w (x l / 1 * (u (false, integerShift.real) : F) ^ (-integerShift.e l)) ≤ 1 ∧

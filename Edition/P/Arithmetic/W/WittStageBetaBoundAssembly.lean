@@ -11,7 +11,7 @@ import P.Vojta.P.ProductBoundForGrowthIterates
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound weightedSpanLawsStatement)
 open ArithmeticCore.FixedDegree2.WittSpanCalculus
 
@@ -86,7 +86,7 @@ theorem monomial_mem_filtration_of_index_lt {Γ θ : ℕ} (hL : weightedSpanLaws
 
 theorem segmentPoint_coeff_mem_of_index_lt (hL : weightedSpanLawsStatement) (lin : LinearSubstitutionCoeffFormula) {Γ θ c : ℕ} (hΓ : 2 * m + 2 ≤ Γ)
     {ι μ : Type}
-    [Fintype ι] [DecidableEq ι] [Fintype μ] [DecidableEq μ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S)
+    [Fintype ι] [DecidableEq ι] [Fintype μ] [DecidableEq μ] (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S)
     (ν : Matrix ι μ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S)
     (hν : ∀ l i, WittWeightBound p K (m + 1) w c (ν l i)) (affine_height_le_projection_add_const : ActiveKeysBounded p m Γ θ x Q 𝔅)
     (I : WittMultiIndex fun _ : μ => m + 1)

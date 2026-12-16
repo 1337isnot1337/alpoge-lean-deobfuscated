@@ -1,6 +1,6 @@
 /- Reading edition
-Uses parameter and log-house bounds to control residuals and tower errors. Given the
-two base estimates and the order properties, sums these bounds to combine the lifts.
+Bounds the sum of the top orders and estimates the box, degree and logarithmic house errors
+using the lift parameters. These estimates give the error budget for combining lifts.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

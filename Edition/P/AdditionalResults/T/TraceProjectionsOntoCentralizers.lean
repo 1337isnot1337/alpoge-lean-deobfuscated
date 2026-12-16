@@ -35,13 +35,13 @@ theorem trace_from_blocks {ι κ : Type} [Fintype ι] [Fintype κ] (A : Matrix �
     (fromBlocks A B C D).trace = A.trace + D.trace := by
   simp [Matrix.trace, Fintype.sum_sum_type]
 
-theorem mem_end_iff_commute {ι : Type} [Fintype ι] [DecidableEq ι] (L : Scheme2 Unit ι) (x : Matrix ι ι ℤ) :
+theorem mem_end_iff_commute {ι : Type} [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData Unit ι) (x : Matrix ι ι ℤ) :
     x ∈ Hom L L (⊥ : Subgroup Unit) ↔ intMatrixCast4 ℝ x * L.j = L.j * intMatrixCast4 ℝ x := by
   show (intMatrixCast4 ℝ x * L.j = L.j * intMatrixCast4 ℝ x ∧ ∀ s ∈ (⊥ : Subgroup Unit), intMatrixCast4 ProfiniteIntegers x * L.ρ s = L.ρ s * intMatrixCast4 ProfiniteIntegers x) ↔ _
   refine ⟨fun hx => hx.1, fun hx => ⟨hx, fun s _ => ?_⟩⟩
   rw [Subsingleton.elim s 1, map_one, Matrix.mul_one, Matrix.one_mul]
 
-theorem proj_end_iff_trace_condition {ι : Type} [Fintype ι] [DecidableEq ι] (L : Scheme2 Unit ι) (N : ℕ) : Proj (Hom L L ⊥) N ↔ (0 < N ∧ ∀ x : Matrix ι ι ℤ, ∃ y,
+theorem proj_end_iff_trace_condition {ι : Type} [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData Unit ι) (N : ℕ) : Proj (Hom L L ⊥) N ↔ (0 < N ∧ ∀ x : Matrix ι ι ℤ, ∃ y,
     intMatrixCast4 ℝ y * L.j = L.j * intMatrixCast4 ℝ y ∧ ∀ z, intMatrixCast4 ℝ z * L.j = L.j * intMatrixCast4 ℝ z → ((N • x - y) * z).trace = 0) := by
   simp only [Proj, mem_end_iff_commute]
 
@@ -156,7 +156,7 @@ theorem cast_neg_symplectic_matrix {h : ℕ} : (-Matrix.J (Fin h) ℤ).map (Int.
     Matrix.map_neg _ Int.cast_neg, Matrix.map_one _ Int.cast_zero Int.cast_one]
 
 theorem neg_symplectic_form_invariant {h : ℕ} {τ : CoordinateFamily h} (hτ : τ ∈ siegelProof h) :
-    TorsionPoints2.IsPolarizationForm2 (fun _ => (1 : ProfiniteIntegers)) (Scheme2.ofComplexStructure (-hcLe2 τ)) (-Matrix.J (Fin h) ℤ) := by
+    TorsionPoints2.IsPolarizationForm2 (fun _ => (1 : ProfiniteIntegers)) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (-Matrix.J (Fin h) ℤ) := by
   obtain ⟨hsq, hInvariant28, hpos, -⟩ := (Siegel2.complex_structure_properties h).1 τ hτ
   refine ⟨?_, ⟨?_, ?_⟩, fun s => ?_⟩
   · show -hcLe2 τ * -hcLe2 τ = -1
@@ -166,21 +166,21 @@ theorem neg_symplectic_form_invariant {h : ℕ} {τ : CoordinateFamily h} (hτ :
     have e : (hcLe2 τ)ᵀ * Matrix.J (Fin h) ℝ = Siegel2.extendModuli τ := by
       rw [Siegel2.extendModuli]; exact eq_neg_of_add_eq_zero_left hInvariant28
     rw [cast_neg_symplectic_matrix, Matrix.transpose_neg, neg_mul_neg, e]; exact hpos
-  · simp [Scheme2.ofComplexStructure]
+  · simp [LatticeRepresentationData.ofComplexStructure]
 
 theorem centralizer_condition_of_common_input {h : ℕ} {τ : CoordinateFamily h} (adj : IntegralAdjointsAndTraceNondegeneracy) (hτ : τ ∈ siegelProof h) :
     ThetaMatrixArithmetic.TraceNondegenerate (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) := by
   intro x hx hXProp
   obtain ⟨m, B, hm, hB⟩ := ThetaMatrixArithmetic.Z.exists_int_multiple_matrix x
-  have hAdj := (adj Unit (SymplecticIndex h) (Scheme2.ofComplexStructure (-hcLe2 τ)) (fun _ => 1) (-Matrix.J (Fin h) ℤ) ⊥ (neg_symplectic_form_invariant hτ)).2
+  have hAdj := (adj Unit (SymplecticIndex h) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (fun _ => 1) (-Matrix.J (Fin h) ℤ) ⊥ (neg_symplectic_form_invariant hτ)).2
   have hxc := (mem_centralizer_iff_commute_real hτ x).1 hx
   have hActionEq : intMatrixCast4 ℝ B = (m : ℝ) • Siegel2.toR x := by
     rw [← to_real_of_rational_cast, hB]; ext i k; simp [Siegel2.toR]
-  have hBMem : B ∈ Hom (Scheme2.ofComplexStructure (-hcLe2 τ)) (Scheme2.ofComplexStructure (-hcLe2 τ)) ⊥ := by
+  have hBMem : B ∈ Hom (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) ⊥ := by
     rw [mem_end_iff_commute]
     show intMatrixCast4 ℝ B * -hcLe2 τ = -hcLe2 τ * intMatrixCast4 ℝ B
     rw [hActionEq, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, Matrix.neg_mul, hxc]
-  have hTraceZero : ∀ z ∈ Hom (Scheme2.ofComplexStructure (-hcLe2 τ)) (Scheme2.ofComplexStructure (-hcLe2 τ)) ⊥, (B * z).trace = 0 := by
+  have hTraceZero : ∀ z ∈ Hom (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) ⊥, (B * z).trace = 0 := by
     intro z hz
     rw [mem_end_iff_commute] at hz
     have hz' : ThetaMatrixArithmetic.queryKey z ∈ centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) :=

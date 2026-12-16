@@ -63,8 +63,8 @@ theorem exists_induced_rep_same_invariants (hI : inducedRepresentationExists) [F
       exact h x
     · intro h x
       exact h (restrictGaloisHom2 L M x)
-  obtain ⟨W, hOneLeITwo, hAlphaAddThreeLeTwoPowITwo, hOneLeSecondConstant, ρ', hch, hdim⟩ := hI Gal(M/ℚ) (fixingSubgroup3 K M) V τ
-  refine ⟨W, hOneLeITwo, hAlphaAddThreeLeTwoPowITwo, hOneLeSecondConstant, ρ', fun g => ?_, ?_⟩
+  obtain ⟨W, instAddCommGroupW, instModuleW, instFiniteDimensionalW, ρ', hch, hdim⟩ := hI Gal(M/ℚ) (fixingSubgroup3 K M) V τ
+  refine ⟨W, instAddCommGroupW, instModuleW, instFiniteDimensionalW, ρ', fun g => ?_, ?_⟩
   · rw [hch]
     rfl
   · rw [hdim, hinv]

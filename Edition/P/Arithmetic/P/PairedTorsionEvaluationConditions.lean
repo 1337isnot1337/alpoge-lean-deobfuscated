@@ -23,7 +23,7 @@ def PairedTorsionHypotheses (d : HeightSetup F s r) (k θ g : ℕ) (𝓛 : Ratio
   0 < k ∧ 0 < s ∧ 0 < r ∧ s + r ≤ d.K ∧ d.D + 1 ≤ d.T ∧ d.T ≤ d.W ∧ (d.K + 1) ^ d.K ≤ d.W ∧
   r * d.T + 3 ≤ θ + d.y ∧
   20 * k * (d.K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (d.y + 12 * (d.K + 1))) ≤ d.T ∧
-  d.W ≤ g ∧ 𝓛.Size2 g ∧ FieldInequalityAt 𝓛 c d.x V A ∧ (importedProjectiveLevelBound 0 2 g : ℝ) * (height2 c + fieldConstant2 F) ≤ d.J ∧
+  d.W ≤ g ∧ 𝓛.Size2 g ∧ IsTangentFrameAt 𝓛 c d.x V A ∧ (importedProjectiveLevelBound 0 2 g : ℝ) * (height2 c + fieldConstant2 F) ≤ d.J ∧
   ∑ l, ht (d.x l) ≤ d.K * d.J ∧ ¬ hasSmallTangentRelation d.x V (d.J / k) ∧
   (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c d.x) (V a l)) ∧
   RectangleScalingConditions d.K d.D d.W d.x d.J d.u d.integerShift d.κ₁ S ∧

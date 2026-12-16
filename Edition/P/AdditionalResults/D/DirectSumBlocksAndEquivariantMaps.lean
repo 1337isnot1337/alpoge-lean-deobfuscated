@@ -50,7 +50,7 @@ theorem intertwines_of_lower_left {R : Type} [Ring R] {A A' : Matrix ι ι R} {D
     fromBlocks 0 0 C 0 * fromBlocks A 0 0 D = fromBlocks A' 0 0 D' * fromBlocks 0 0 C 0 := by
   simp [fromBlocks_multiply, h]
 
-variable {Γ : Type} [Group Γ] {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ}
+variable {Γ : Type} [Group Γ] {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ}
 
 theorem cast_lower_left_block {R : Type} [Ring R] (b : Matrix (ι ⊕ κ) (ι ⊕ κ) ℤ) : intMatrixCast4 R b.toBlocks₂₁ = (intMatrixCast4 R b).toBlocks₂₁ := by
   ext; rfl
@@ -78,7 +78,7 @@ def low : Matrix (ι ⊕ κ) (ι ⊕ κ) ℤ →+ Matrix κ ι ℤ where
 
 theorem direct_sum_transpose_mul_form (E : Matrix ι ι ℤ) (E' : Matrix κ κ ℤ) :
     (L.sum2 L').jᵀ * intMatrixCast4 ℝ (fromBlocks E 0 0 E') = fromBlocks (L.jᵀ * intMatrixCast4 ℝ E) 0 0 (L'.jᵀ * intMatrixCast4 ℝ E') := by
-  simp [Scheme2.sum2, intMatrixCast4, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_map]
+  simp [LatticeRepresentationData.sum2, intMatrixCast4, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_map]
 
 end TorsionPoints2.P.DirectSumHomBlocks
 

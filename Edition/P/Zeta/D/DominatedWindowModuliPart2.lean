@@ -155,7 +155,7 @@ private theorem le_mul_mul_of_one_le {a b c : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b)
 set_option maxHeartbeats 800000 in
 theorem exists_dominated_window_moduli (hH : BandApproximantExists) : ∀ c₁ : ℕ, ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps → sc.n * Real.log sc.Y ≤ sc.T ^ (1 / 1000 : ℝ) / 4 →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps → sc.n * Real.log sc.Y ≤ sc.T ^ (1 / 1000 : ℝ) / 4 →
       GridParameters c sc g sc.e⁻¹ → (g.β * sc.e⁻¹) ^ c ≤ sc.G → sc.τ ≤ (sc.e⁻¹ ^ c)⁻¹ →
     ∀ radius9 : ℝ, Real.log radius9 ≤ Θ ^ 2 →
     ∃ (Q' : Fin (m + 1) → ℕ) (_ : ∀ i, NeZero (Q' i)),

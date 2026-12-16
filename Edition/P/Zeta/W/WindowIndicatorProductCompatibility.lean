@@ -135,7 +135,7 @@ private theorem exp_one_fifth_le : Real.exp (1 / 5) ≤ 5 / 4 := by
   linarith
 
 theorem productCompatibility_windowIndicator {C c c₀ : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hE : ScaleBounds7 c sc g) {ε Θ : ℝ} {r κ m N : ℕ} {ϖ : ℝ≥0}
-    {i₀ kl logTwoSteps : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hC : 10 ≤ C) (hc : c₀ + 2 ≤ c) {q₀ : ℕ}
+    {i₀ kl logTwoSteps : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hC : 10 ≤ C) (hc : c₀ + 2 ≤ c) {q₀ : ℕ}
     (hq₀ : q₀.Prime) (hqZeroEpsLower : 4 / ε ≤ q₀) (hqZeroEpsUpper : (q₀ : ℝ) ≤ 10 / ε) (α : CoordIndex2 κ m) :
     ZetaTheory.ProductCompatibleRescaling.ProductCompatibility c₀ sc g q₀ (i₀ - kl) (kl + logTwoSteps) m (windowIndicatorSum g i₀ kl logTwoSteps α) N := by
   obtain ⟨hR, hESecond, -, -⟩ := hE

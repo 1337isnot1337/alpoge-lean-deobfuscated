@@ -11,7 +11,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open Fintype (card)
 
 def zeroCoordIdx5 {ι : Type} (m : ℕ) (i : ι) : CoordIndex fun _ : ι => m + 1 := ⟨(i, 0), Nat.succ_pos m⟩
@@ -20,7 +20,7 @@ def succCoordIdx {ι : Type} (m : ℕ) (v : ι × Fin m) : CoordIndex fun _ : ι
   ⟨(v.1, (v.2 : ℕ) + 1), by simp⟩
 
 def homogenizedWittLift (p : ℕ) (K : Type) [Field K] {ι : Type} {n : ℕ} (e : ι ≃ Fin n) (m D : ℕ)
-    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) : JetCoeffIndex K (m + 1) ι :=
+    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) : WittCoordinatePolynomial K (m + 1) ι :=
   ∑ b ∈ q.support, rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b) *
     (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b)) *
     ∏ v ∈ b.support, X (succCoordIdx m (e.symm v.1, v.2)) ^ b v
@@ -121,20 +121,20 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 
 section Defs
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K Ω ι : Type} [Field K] [Field Ω] [Algebra K Ω]
   [DecidableEq ι]
 
-def coordPoly (ρ : ι → MvPolynomial ι (WittVector p K)) (i : ι) (j : ℕ) : JetCoeffIndex K (m + 1) ι :=
+def coordPoly (ρ : ι → MvPolynomial ι (WittVector p K)) (i : ι) (j : ℕ) : WittCoordinatePolynomial K (m + 1) ι :=
   (evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)).coeff j
 
 def wittCoord (x : CoordinateFamily p ι Ω) (v : CoordIndex fun _ : ι => m + 1) : Ω := (x v.1.1).coeff v.1.2
 
 def partialSpecialization (T : Finset ι) (x : CoordinateFamily p ι Ω) :
-    JetCoeffIndex K (m + 1) ι →ₐ[K] MvPolynomial (CoordIndex fun _ : ι => m + 1) Ω :=
+    WittCoordinatePolynomial K (m + 1) ι →ₐ[K] MvPolynomial (CoordIndex fun _ : ι => m + 1) Ω :=
   aeval fun v => if v.1.1 ∈ T then C (wittCoord (m := m) x v) else X v
 end Defs
 
@@ -147,10 +147,10 @@ def wittFamilyCoordinateStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : �
 def WittLiftStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K Ω ι : Type) [Field K] [Field Ω]
   [Algebra K Ω] [DecidableEq ι] (T : Finset ι) (x : CoordinateFamily p ι Ω),
   Function.Injective (ev K (fun _ : T => m + 1) fun l => x l) →
-  ∀ (G : Set (JetCoeffIndex K (m + 1) ι)) (f : JetCoeffIndex K (m + 1) ι) (s : MvPolynomial (CoordIndex fun _ : ι => m + 1) Ω),
+  ∀ (G : Set (WittCoordinatePolynomial K (m + 1) ι)) (f : WittCoordinatePolynomial K (m + 1) ι) (s : MvPolynomial (CoordIndex fun _ : ι => m + 1) Ω),
     eval (wittCoord x) s ≠ 0 →
     s * partialSpecialization T x f ∈ Ideal.span (partialSpecialization T x '' G) →
-    ∃ s' : JetCoeffIndex K (m + 1) ι, ev K (fun _ : ι => m + 1) x s' ≠ 0 ∧ s' * f ∈ Ideal.span G
+    ∃ s' : WittCoordinatePolynomial K (m + 1) ι, ev K (fun _ : ι => m + 1) x s' ≠ 0 ∧ s' * f ∈ Ideal.span G
 
 def GenericLiftingReduction : Prop := wittFamilyCoordinateStatement → WittLiftStatement → GenericApproximationFromWittApproximation
 

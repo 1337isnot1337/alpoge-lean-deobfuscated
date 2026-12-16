@@ -72,7 +72,7 @@ theorem exists_rational_frame_change (b : TorsionUniformization A X π) (y : IsT
   exact cellsFromWires n _ (congrFun hm i)
 
 theorem hasSiegelModel_of_isLevelStructure_and_torsionUniformization [NumberField K] [NumberField M] (base_input_of_profinite_integers : ProfiniteIntegerLaws) {W : Siegel2.CoordinateFamily h} {φ : Fin 8 → RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)}
-    (z : IsLevelStructure X π W φ l) {k : Siegel2.hErrorNonneg2.ComplexSubfield} (L : Scheme2 (TorsionPoints2.FixingAutomorphisms k) α) (y : IsTorsionUniformization P L.j v t) (hh : h = 4 * Fintype.card α)
+    (z : IsLevelStructure X π W φ l) {k : Siegel2.hErrorNonneg2.ComplexSubfield} (L : LatticeRepresentationData (TorsionPoints2.FixingAutomorphisms k) α) (y : IsTorsionUniformization P L.j v t) (hh : h = 4 * Fintype.card α)
     (γ : TorsionPoints2.FixingAutomorphisms k → absoluteGaloisGroup K) (hγ : ∀ σ x, e ((γ σ).1 x) = σ.1 (e x)) (hasCompatibleGaloisLift : ∀ σ, HasCompatibleGaloisLift ε π φ (γ σ))
     (law : ∀ σ (N : ℕ+) (m m' : α → ℤ), γ σ • t (fun i => m i / N) = t (fun i => m' i / N) →
       reduceMod4 N (L.ρ σ) *ᵥ (fun i => (m i : ZMod N)) = fun i => (m' i : ZMod N)) : HasSiegelModel k L := by

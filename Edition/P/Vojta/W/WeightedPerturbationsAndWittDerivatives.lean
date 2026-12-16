@@ -11,7 +11,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.GenericWittApproximation
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 
 section Weight
@@ -241,7 +241,7 @@ theorem weighted_perturbation_coeff {Ω κ : Type} [CommRing Ω] [Fintype κ] {x
 
 theorem weighted_perturbation_eval {Ω κ : Type} [CommRing Ω] [Algebra K Ω] [Fintype κ]
     {x : CoordinateFamily p ι Ω} {J : ι → κ → Ω} {x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1)} (h : HasWeightedLinearPart p m x J x')
-    (f : JetCoeffIndex K (m + 1) ι) :
+    (f : WittCoordinatePolynomial K (m + 1) ι) :
     constantCoeff (ev K (fun _ : ι => m + 1) x' f) = ev K (fun _ : ι => m + 1) x f := by
   induction f using MvPolynomial.induction_on with
   | C c => simp [ev, MvPolynomial.algebraMap_apply]
@@ -265,7 +265,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 
 private theorem eval_two_add_single_of_sq_zero {R S σ : Type} [CommRing R] [CommRing S]
     [DecidableEq σ] (f : R →+* S) (x : σ → S) (l : σ) {d : S} (hd : d * d = 0)

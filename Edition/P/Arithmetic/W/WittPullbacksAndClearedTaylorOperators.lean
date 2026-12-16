@@ -46,14 +46,14 @@ theorem exists_of_mem_support_rename {R : Type} [CommRing R] {σ ι : Type} {n :
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {n : ℕ} {σ ι : Type}
 
-theorem rename_mem_weightAtMost2 {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : JetCoeffIndex K n σ}
+theorem rename_mem_weightAtMost2 {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : WittCoordinatePolynomial K n σ}
     (hA : A ∈ weightAtMost p _ K (ω ∘ e) γ) : rename (coordMap6 n e) A ∈ weightAtMost p _ K ω γ := by
   refine mem_weightAtMost_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_support_rename he hb
   rw [indexWeight_mapDomain2]
   exact mem_weightAtMost_iff.1 hA a ha
 
-theorem rename_mem_weightAtLeast {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : JetCoeffIndex K n σ}
+theorem rename_mem_weightAtLeast {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : WittCoordinatePolynomial K n σ}
     (hA : A ∈ weightAtLeast p _ K (ω ∘ e) γ) : rename (coordMap6 n e) A ∈ weightAtLeast p _ K ω γ := by
   refine mem_weightAtLeast_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_support_rename he hb
@@ -87,12 +87,12 @@ theorem pull_eq_rename (e : σ → ι) : pull p K n e = rename (coordMap6 n e) :
   rfl
 
 omit [Fact p.Prime] in
-theorem ev_rename_fst {S : Type} [CommRing S] [Algebra K S] (e : σ → ι) (x : CoordinateFamily p ι S) (A : JetCoeffIndex K n σ) :
+theorem ev_rename_fst {S : Type} [CommRing S] [Algebra K S] (e : σ → ι) (x : CoordinateFamily p ι S) (A : WittCoordinatePolynomial K n σ) :
     ev K _ x (rename (coordMap6 n e) A) = ev K _ (x ∘ e) A := by
   simp only [ev, aeval_rename]
   rfl
 
-theorem pull_ev {κ : Type} (e : σ → ι) (r : CoordinateFamily p κ (JetCoeffIndex K n σ)) (F : JetCoeffIndex K n κ) :
+theorem pull_ev {κ : Type} (e : σ → ι) (r : CoordinateFamily p κ (WittCoordinatePolynomial K n σ)) (F : WittCoordinatePolynomial K n κ) :
     pull p K n e (ev K _ r F) = ev K _ (fun i =>
         WittVector.map (pull p K n e).toRingHom (r i)) F := by
   have key : (pull p K n e).comp (ev K (fun _ : κ => n) r) =
@@ -102,23 +102,23 @@ theorem pull_ev {κ : Type} (e : σ → ι) (r : CoordinateFamily p κ (JetCoeff
     rfl
   exact DFunLike.congr_fun key F
 
-def renameCoeffs (e : σ → ι) : CoordPolynomial (JetCoeffIndex K n σ) (fun _ : σ => n) →+* CoordPolynomial (JetCoeffIndex K n ι) (fun _ : ι => n) :=
-  (rename (R := JetCoeffIndex K n ι) (coordMap6 n e)).toRingHom.comp
+def renameCoeffs (e : σ → ι) : CoordPolynomial (WittCoordinatePolynomial K n σ) (fun _ : σ => n) →+* CoordPolynomial (WittCoordinatePolynomial K n ι) (fun _ : ι => n) :=
+  (rename (R := WittCoordinatePolynomial K n ι) (coordMap6 n e)).toRingHom.comp
       (MvPolynomial.map (rename (R := K) (coordMap6 n e)).toRingHom)
 
-theorem additionPullback_rename (e : σ → ι) (A : JetCoeffIndex K n σ) :
+theorem additionPullback_rename (e : σ → ι) (A : WittCoordinatePolynomial K n σ) :
     wittAdditionPullback p _ K (rename (coordMap6 n e) A) = renameCoeffs K e (wittAdditionPullback p _ K A) := by
   have h₁ : ∀ s : σ, WittVector.map (renameCoeffs K e)
-      (CoordinateFamily.map (C : JetCoeffIndex K n σ →+* CoordPolynomial (JetCoeffIndex K n σ) (fun _ : σ => n))
-      (wittVariables p (fun _ : σ => n) K) s) = CoordinateFamily.map (C : JetCoeffIndex K n ι →+* CoordPolynomial (JetCoeffIndex K n ι) (fun _ : ι => n))
+      (CoordinateFamily.map (C : WittCoordinatePolynomial K n σ →+* CoordPolynomial (WittCoordinatePolynomial K n σ) (fun _ : σ => n))
+      (wittVariables p (fun _ : σ => n) K) s) = CoordinateFamily.map (C : WittCoordinatePolynomial K n ι →+* CoordPolynomial (WittCoordinatePolynomial K n ι) (fun _ : ι => n))
       (wittVariables p (fun _ : ι => n) K) (e s) := by
     intro s
     ext j
     simp only [CoordinateFamily.map, WittVector.map_coeff, renameCoeffs, RingHom.comp_apply,
         AlgHom.toRingHom_eq_coe,
       RingHom.coe_coe, map_C, rename_C, rename_coeff_wittVariables]
-  have h₂ : ∀ s : σ, WittVector.map (renameCoeffs K e) (wittVariables p (fun _ : σ => n) (JetCoeffIndex K n σ) s) =
-      wittVariables p (fun _ : ι => n) (JetCoeffIndex K n ι) (e s) := by
+  have h₂ : ∀ s : σ, WittVector.map (renameCoeffs K e) (wittVariables p (fun _ : σ => n) (WittCoordinatePolynomial K n σ) s) =
+      wittVariables p (fun _ : ι => n) (WittCoordinatePolynomial K n ι) (e s) := by
     intro s
     ext j
     simp only [WittVector.map_coeff, renameCoeffs, RingHom.comp_apply, AlgHom.toRingHom_eq_coe,
@@ -134,7 +134,7 @@ theorem additionPullback_rename (e : σ → ι) (A : JetCoeffIndex K n σ) :
       rfl
   exact DFunLike.congr_fun key A
 
-theorem pull_derivative {e : σ → ι} (he : Function.Injective e) (I : WittMultiIndex fun _ : σ => n) (A : JetCoeffIndex K n σ) :
+theorem pull_derivative {e : σ → ι} (he : Function.Injective e) (I : WittMultiIndex fun _ : σ => n) (A : WittCoordinatePolynomial K n σ) :
     pull p K n e (D p K I A) = D p K (Finsupp.mapDomain (coordMap6 n e) I) (pull p K n e A) := by
   rw [pull_eq_rename]
   show rename (coordMap6 n e) ((wittAdditionPullback p _ K A).coeff I) = (wittAdditionPullback p _ K (rename (coordMap6 n e) A)).coeff _
@@ -153,8 +153,8 @@ theorem pull_frobeniusLift [Fintype σ] [Fintype ι] (e : σ → ι) (h : MvPoly
     simp only [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, rename_X, map_pow, rename_coeff_wittVariables]
   exact DFunLike.congr_fun key h
 
-theorem map_relationSpace_le {κ κ' : Type} (e : σ → ι) (e' : κ → κ') (r : CoordinateFamily p κ (JetCoeffIndex K n σ))
-    (r' : CoordinateFamily p κ' (JetCoeffIndex K n ι)) (k : ℕ) (hOneLeE4 : Function.Injective e')
+theorem map_relationSpace_le {κ κ' : Type} (e : σ → ι) (e' : κ → κ') (r : CoordinateFamily p κ (WittCoordinatePolynomial K n σ))
+    (r' : CoordinateFamily p κ' (WittCoordinatePolynomial K n ι)) (k : ℕ) (hOneLeE4 : Function.Injective e')
     (hr : ∀ i, ArithmeticCore.UniformSelection.Core.WittCoeffAgreement2 n (WittVector.map (pull p K n e).toRingHom (r i)) (r' (e' i))) :
     (ArithmeticCore.relationSpace p K n k r).map (pull p K n e).toLinearMap ≤ ArithmeticCore.relationSpace p K n k r' := by
   rintro _ ⟨_, ⟨F, hF, rfl⟩, rfl⟩
@@ -205,7 +205,7 @@ def indicesWeightBelow (p : ℕ) [Fact p.Prime] {ι : Type} [Finite ι] (dep : �
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
 
-def clearWittDenominator {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n ζ) : JetCoeffIndex K n (Option ζ) :=
+def clearWittDenominator {ζ : Type} (k : ℕ) (R : WittCoordinatePolynomial K n ζ) : WittCoordinatePolynomial K n (Option ζ) :=
   ∑ a ∈ R.support, R.coeff a • ((wittVariables p (fun _ : Option ζ => n) K none).coeff
       0 ^ (n * (p ^ (n - 1) * k - wittWeightedDegree p a)) *
     ev K _ (fun w => wittVariables p (fun _ : Option ζ => n) K (some w) * wittInverseNumerator n
@@ -238,17 +238,17 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) {α β : Type}
 
-def positiveFilteredSpan {ι κ : Type} (w : ℝ) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) : Submodule K (JetCoeffIndex K n ι) :=
+def positiveFilteredSpan {ι κ : Type} (w : ℝ) (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) : Submodule K (WittCoordinatePolynomial K n ι) :=
   (exactWeight p (fun _ : κ => n) K 1 w).map (ev K (fun _ : κ => n) r).toLinearMap
 
 variable (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K))
 
-def evaluatedDenominator : WittVector p (JetCoeffIndex K n (α ⊕ β)) := evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) den
+def evaluatedDenominator : WittVector p (WittCoordinatePolynomial K n (α ⊕ β)) := evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) den
 
-def graphSubstitution2 : CoordinateFamily p (α ⊕ β) (JetCoeffIndex K n (α ⊕ β)) :=
+def graphSubstitution2 : CoordinateFamily p (α ⊕ β) (WittCoordinatePolynomial K n (α ⊕ β)) :=
   Sum.elim 0 fun l => rel p K n den num l * -wittInverseNumerator n (evaluatedDenominator p K n den)
 
-def taylorOperator2 [Finite α] [Finite β] (t : ℕ) : JetCoeffIndex K n (α ⊕ β) →ₗ[K] JetCoeffIndex K n (α ⊕ β) :=
+def taylorOperator2 [Finite α] [Finite β] (t : ℕ) : WittCoordinatePolynomial K n (α ⊕ β) →ₗ[K] WittCoordinatePolynomial K n (α ⊕ β) :=
   ∑ I ∈ indicesWeightBelow p (fun _ : α ⊕ β => n) t,
     LinearMap.mulRight K ((evaluatedDenominator p K n den).coeff 0 ^ (n * (p ^ (n - 1) * t - wittWeightedDegree p I)) *
       ev K _ (graphSubstitution2 p K n den num) (monomial I 1)) ∘ₗ D p K I
@@ -273,7 +273,7 @@ def HasTruncatedInverseIdentity : Prop := ∀ (p : ℕ) [Fact p.Prime] (S : Type
   WittCoeffAgreement2 n (D * wittInverseNumerator n D) (WittVector.teichmuller p (D.coeff 0) ^ n)
 
 def HasInverseNumeratorWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
-    (ι : Type) (ω : ι → ℝ) (γ : ℝ) (D : WittVector p (JetCoeffIndex K n ι)),
+    (ι : Type) (ω : ι → ℝ) (γ : ℝ) (D : WittVector p (WittCoordinatePolynomial K n ι)),
   (∀ j < n, D.coeff j ∈ weightAtMost p _ K ω (γ * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n))) →
   ∀ j < n, (wittInverseNumerator n D).coeff j ∈ weightAtMost p _ K ω
       (((n : ℝ) - 1) * γ * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n)) ∧
@@ -291,8 +291,8 @@ def RelationCoeffWeightBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
         (t₀ * (c + 1) * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n))
 
 def HasWittProductCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
-    (ι κ : Type) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (i : κ)
-  (Z : WittVector p (JetCoeffIndex K n ι)) (ω : ι → ℝ) (γ : ℝ),
+    (ι κ : Type) (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) (i : κ)
+  (Z : WittVector p (WittCoordinatePolynomial K n ι)) (ω : ι → ℝ) (γ : ℝ),
       (∀ j < n, Z.coeff j ∈ weightAtMost p _ K ω (γ * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n))) →
   ∀ j < n, (r i * Z).coeff j ∈ positiveFilteredSpan p K n ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) r * weightAtMost p _ K ω
       (γ * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n))
@@ -310,7 +310,7 @@ def QuotientCoeffBoundOfWeightBounds : Prop := HasInverseNumeratorWeightBounds �
 def HasClearedTaylorVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
     (α β : Type) [Fintype α] [Fintype β]
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (b : ℕ)
-  (A : JetCoeffIndex K n (α ⊕ β)),
+  (A : WittCoordinatePolynomial K n (α ⊕ β)),
   0 < n → denominatorFrobeniusPower p K n (β := β) den ≠ 0 → A ∈ weightAtMost p _ K 1 b → VanishesOnGraph p K n den num A →
   ∑ I ∈ indicesWeightAtMost p (fun _ : α ⊕ β => n) b, D p K I A * ((evaluatedDenominator p K n (β := β) den).coeff 0 ^
     (n * (p ^ (n - 1) * b - wittWeightedDegree p I)) * ev K _ (graphSubstitution2 p K n den num)
@@ -321,7 +321,7 @@ def TaylorVanishingOfInverseIdentity : Prop := HasTruncatedInverseIdentity → H
 def HasTaylorPullbackLinearity : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
     (α β : Type) [Fintype α] [Fintype β]
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (t : ℕ)
-  (N : JetCoeffIndex K n α) (A : JetCoeffIndex K n (α ⊕ β)),
+  (N : WittCoordinatePolynomial K n α) (A : WittCoordinatePolynomial K n (α ⊕ β)),
   taylorOperator2 p K n den num t (pull p K n .inl N * A) =
       pull p K n .inl N * taylorOperator2 p K n den num t A
 
@@ -335,7 +335,7 @@ def TaylorOperatorWeightBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) 
     (α β : Type) [Fintype α] [Fintype β]
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (c t : ℕ),
       0 < n → den.totalDegree ≤ c → (∀ l, (num l).totalDegree ≤ c) →
-  ∀ (τ : α ⊕ β → ℝ) (t₀ γ : ℝ) (A : JetCoeffIndex K n (α ⊕ β)), 0 ≤ t₀ → (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) →
+  ∀ (τ : α ⊕ β → ℝ) (t₀ γ : ℝ) (A : WittCoordinatePolynomial K n (α ⊕ β)), 0 ≤ t₀ → (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) →
       A ∈ weightAtMost p _ K τ γ →
     taylorOperator2 p K n den num t A ∈ weightAtMost p _ K τ (γ + t₀ * ((n * c + c + 1) * t : ℕ))
 
@@ -346,7 +346,7 @@ def HasTaylorThickeningBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (c t : ℕ),
       0 < n → 0 < t → den.totalDegree ≤ c →
   (∀ l, (num l).totalDegree ≤ c) → denominatorFrobeniusPower p K n (β := β) den ≠ 0 →
-  ∀ (b : ℕ) (A : JetCoeffIndex K n (α ⊕ β)), t ≤ b → A ∈ weightAtMost p _ K 1 b → VanishesOnGraph p K n den num A →
+  ∀ (b : ℕ) (A : WittCoordinatePolynomial K n (α ⊕ β)), t ≤ b → A ∈ weightAtMost p _ K 1 b → VanishesOnGraph p K n den num A →
     denominatorFrobeniusPower p K n (β := β) den ^ (n * (b - t)) * taylorOperator2 p K n den num t A ∈
       squareThickening p K n t b (rel p K n den num) * weightAtMost p _ K 1 (b + n * c * b : ℕ)
 

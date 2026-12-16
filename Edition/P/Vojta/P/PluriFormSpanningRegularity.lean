@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that wedge products of Kähler differentials span the top exterior power, that their
-tensor powers span all pluri-forms, and deduces the universal regularity statement for
-pluri-forms.
+For every n, wedges of n Kähler differentials span the nth exterior power. Tensoring
+these spanning families expresses each pluriform as a finite sum of tensors of
+wedges, proving regularity when the allowed coefficient set is the whole field.
 -/
 
 module

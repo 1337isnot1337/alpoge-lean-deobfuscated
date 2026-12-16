@@ -75,7 +75,7 @@ private theorem lowDigitSum_rescaled (sc sc' : InfiniteDepthScaling) (h : sc'.T 
 
 theorem exists_rescaled_filter (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
     ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
     ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius9 * sc.T ^ c ≤ Q i) →
@@ -156,7 +156,7 @@ theorem exists_rescaled_filter (hH : BandApproximantExists) : ∃ C c : ℕ, ∀
       · show sc.e * sc.T ^ 26 ≤ (sc.T ^ 27) ^ (-20 : ℝ)
         rw [Real.rpow_neg (by positivity), show ((20 : ℝ)) = ((20 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
         exact hScaledErrorLeInvPow 20 (by omega)
-  have hNewSetup : TranscendenceBasisAlgSize C₁ c₁ sc' g ε Θ r κ m N ϖ i₀ kl logTwoSteps := by
+  have hNewSetup : FilterParameterBounds C₁ c₁ sc' g ε Θ r κ m N ϖ i₀ kl logTwoSteps := by
     refine { hSizeAux with baseLe2 := ?_, alphaSizeBound := ?_ }
     · show Θ ^ c₁ ≤ sc.T ^ 27
       have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith [hSizeAux.theta_ge_hundred]

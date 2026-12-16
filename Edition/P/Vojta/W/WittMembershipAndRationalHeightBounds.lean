@@ -46,8 +46,8 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
   obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hDenNe18
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
   set D := denominatorFrobeniusPower p K n (β := β) den with hDDef
-  set H : JetCoeffIndex K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) with hHDef
-  set jetCoeff : JetCoeffIndex K n (α ⊕ β) := leftVariableFrobeniusPower p K n (β := β) u with hxb
+  set H : WittCoordinatePolynomial K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) with hHDef
+  set jetCoeff : WittCoordinatePolynomial K n (α ⊕ β) := leftVariableFrobeniusPower p K n (β := β) u with hxb
   have ht₀ : 0 ≤ t₀ := (hτ (.inl u)).1.trans (hτ (.inl u)).2
   have hUnitBounds : ∀ l : α ⊕ β, 0 ≤ (1 : α ⊕ β → ℝ) l ∧ (1 : α ⊕ β → ℝ) l ≤ 1 :=
       fun _ => ⟨zero_le_one, le_rfl⟩
@@ -58,16 +58,16 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
       (f := fun s => (Sum.inl (e s) : α ⊕ β)))
     exact mem_weightAtMost_iff.2 fun c hc => le_of_eq (mem_exactWeight_iff.1 h1 c hc)
   have hLeftCoordWeight : jetCoeff ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 1 := coord_var_mem_weight_at_most_one hn (Sum.inl u : α ⊕ β)
-  have hWeightMap : ∀ x : JetCoeffIndex K n α, x ∈ weightAtMost p _ K 1 (a * k) →
+  have hWeightMap : ∀ x : WittCoordinatePolynomial K n α, x ∈ weightAtMost p _ K 1 (a * k) →
       pull p K n Sum.inl x ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 (a * k) :=
     fun x hx => (hIterRegular Sum.inl Sum.inl_injective).1 1 _ x hx
-  have hTWeight : ∀ x : JetCoeffIndex K n (α ⊕ β), x ∈ weightAtMost p _ K 1 (a * k) → T x ∈ weightAtMost p _ K 1 k' := fun x hx =>
+  have hTWeight : ∀ x : WittCoordinatePolynomial K n (α ⊕ β), x ∈ weightAtMost p _ K 1 (a * k) → T x ∈ weightAtMost p _ K 1 k' := fun x hx =>
     mem_weight_at_most_of_le16 (hHomogeneous 1 1 _ x zero_le_one hUnitBounds hx) (by
       have h1 : a * k + (n * N + N + 1) * 1 ≤ k' := by rw [hk']; omega
       have h2 := (Nat.cast_le (α := ℝ)).2 h1
       push_cast at h2 ⊢
       linarith)
-  let 𝒳 : Submodule K (JetCoeffIndex K n (α ⊕ β)) :=
+  let 𝒳 : Submodule K (WittCoordinatePolynomial K n (α ⊕ β)) :=
       Submodule.span K (Set.range fun f : Fin a → Fin m => T (∏ j, P (f j)))
   have hgen : ∀ f : Fin a → Fin m, T (∏ j, P (f j)) ∈ 𝒳 := fun f => Submodule.subset_span ⟨f, rfl⟩
   have hRelCoeff : ∀ c : ℕ, squareThickening p K n ((1 : ℕ) : ℝ) c (rel p K n den num) =
@@ -136,7 +136,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
         ring
       rw [e]
       exact Submodule.smul_mem _ c h₁
-  · set Y : JetCoeffIndex K n (α ⊕ β) := ∑ i, pull p K n Sum.inl (A i) * P i with hYDef
+  · set Y : WittCoordinatePolynomial K n (α ⊕ β) := ∑ i, pull p K n Sum.inl (A i) * P i with hYDef
     have hYPow : Y ^ a = ∑ f : Fin a → Fin m, pull p K n Sum.inl (∏ j, A (f j)) * ∏ j, P (f j) := by
       rw [hYDef, ← Fin.prod_const, Finset.prod_univ_sum (fun _ => Finset.univ)
         (fun _ i => pull p K n Sum.inl (A i) * P i), Fintype.piFinset_univ]

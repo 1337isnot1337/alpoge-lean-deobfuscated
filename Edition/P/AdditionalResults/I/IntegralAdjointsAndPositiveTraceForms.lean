@@ -70,7 +70,7 @@ theorem slot_degree_self_pos {E j a : Matrix ι ι ℝ} (hQ : (jᵀ * E).PosDef)
 
 variable {Γ : Type} [Group Γ]
 
-theorem scaled_adjoint_mem_hom {L : Scheme2 Γ ι} {χ : Γ → ProfiniteIntegers} {E : Matrix ι ι ℤ} {Δ : Subgroup Γ} (hinv : IsPolarizationForm2 χ L E)
+theorem scaled_adjoint_mem_hom {L : LatticeRepresentationData Γ ι} {χ : Γ → ProfiniteIntegers} {E : Matrix ι ι ℤ} {Δ : Subgroup Γ} (hinv : IsPolarizationForm2 χ L E)
     {a : Matrix ι ι ℤ} (ha : a ∈ Hom L L Δ) : scaledAdjoint E a ∈ Hom L L Δ := by
   obtain ⟨-, ⟨fiberPerm, hQ⟩, hE⟩ := hinv
   refine ⟨?_, fun s hs => ?_⟩

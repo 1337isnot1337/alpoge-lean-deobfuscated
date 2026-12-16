@@ -18,7 +18,7 @@ def ev (n : ℕ+) : TorsionPoints2.ProfiniteIntegers →+* ZMod n := (Pi.evalRin
 
 theorem reduce_matrix_eq_map_eval {κ : Type} (n : ℕ+) (u : Matrix κ β TorsionPoints2.ProfiniteIntegers) : TorsionPoints2.reduceMod4 n u = u.map (ev n) := rfl
 
-def modularAction (L : TorsionPoints2.Scheme2 GroupType β) (n : ℕ+) : MulAction GroupType (β → ZMod n) where
+def modularAction (L : TorsionPoints2.LatticeRepresentationData GroupType β) (n : ℕ+) : MulAction GroupType (β → ZMod n) where
   smul s p := TorsionPoints2.reduceMod4 n (L.ρ s) *ᵥ p
   one_smul p := by
     change TorsionPoints2.reduceMod4 n (L.ρ 1) *ᵥ p = p
@@ -27,13 +27,13 @@ def modularAction (L : TorsionPoints2.Scheme2 GroupType β) (n : ℕ+) : MulActi
     change TorsionPoints2.reduceMod4 n (L.ρ (s * t)) *ᵥ p = TorsionPoints2.reduceMod4 n (L.ρ s) *ᵥ (TorsionPoints2.reduceMod4 n (L.ρ t) *ᵥ p)
     rw [map_mul, reduce_matrix_eq_map_eval, reduce_matrix_eq_map_eval, reduce_matrix_eq_map_eval, Matrix.map_mul, mulVec_mulVec]
 
-def pm (L : TorsionPoints2.Scheme2 GroupType β) (n : ℕ+) : GroupType →* Equiv.Perm (β → ZMod n) :=
+def pm (L : TorsionPoints2.LatticeRepresentationData GroupType β) (n : ℕ+) : GroupType →* Equiv.Perm (β → ZMod n) :=
   letI := modularAction L n
   { toFun := MulAction.toPerm
     map_one' := Equiv.ext (one_smul GroupType)
     map_mul' := fun s t => Equiv.ext (mul_smul s t) }
 
-theorem modular_perm_apply (L : TorsionPoints2.Scheme2 GroupType β) (n : ℕ+) (s : GroupType) (p : β → ZMod n) :
+theorem modular_perm_apply (L : TorsionPoints2.LatticeRepresentationData GroupType β) (n : ℕ+) (s : GroupType) (p : β → ZMod n) :
     pm L n s p = TorsionPoints2.reduceMod4 n (L.ρ s) *ᵥ p := rfl
 end
 

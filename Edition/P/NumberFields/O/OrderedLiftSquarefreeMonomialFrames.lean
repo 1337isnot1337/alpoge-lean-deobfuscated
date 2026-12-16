@@ -1,7 +1,7 @@
 /- Reading edition
-Shows squarefree monomial derivative matrices over subsets form frames by splitting
-subsets on an inserted index, counts subsets, bounds block budgets, and assembles the
-ordered lift step.
+Proves the squarefree monomial derivative rows are independent by unitriangularity.
+Splits subsets according to membership of the new index to form blocks,
+counts the subsets and bounds the block budgets for the ordered lift.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

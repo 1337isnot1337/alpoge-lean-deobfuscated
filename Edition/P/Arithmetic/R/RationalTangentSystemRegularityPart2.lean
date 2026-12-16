@@ -12,16 +12,16 @@ noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
 open ArithmeticCore.V.Main7.SubstMap (subst)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt height2)
 open Fintype (card)
 
 def RationalTangentRegularity : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)
-  (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A, FieldInequalityAt 𝓛 c₀ x V A →
+  (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A, IsTangentFrameAt 𝓛 c₀ x V A →
     IsRegularSystemAt (Finset.univ.map (linear_combination_not_torsion 𝓛)) (fun i => subst c₀ (jacobianMatrix 𝓛 i)) x
 
 def ScaledEmbeddingTangentIdentity : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A (γ : Type) [Fintype γ] (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r))
-  (c : γ → F) (j : 𝓛.γ → γ) (ϑ : F), c ∘ j = c₀ → FieldInequalityAt 𝓛 c₀ x V A →
+  (c : γ → F) (j : 𝓛.γ → γ) (ϑ : F), c ∘ j = c₀ → IsTangentFrameAt 𝓛 c₀ x V A →
   𝒮.Regular2 c (fun i => x (.inl (𝓛.e i))) ϑ → 𝒮.coord2 c (fun i => x (.inl (𝓛.e i))) ϑ = x →
   (∀ (S : Type) [CommRing S] [Algebra F S] (t : Fin 𝓛.s → S) (θ : S), evalCoeffPoly (algebraMap F S ∘ c) t θ 𝒮.W = 0 →
     IsUnit (evalCoeffPoly (algebraMap F S ∘ c) t θ 𝒮.B) →

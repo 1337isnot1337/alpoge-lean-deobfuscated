@@ -20,8 +20,8 @@ def ProfiniteIntegerLaws : Prop := (∀ x, x ∈ ProfiniteIntegers ↔ ∀ (N N'
   (∀ (m : ℤ) (x : ProfiniteIntegers), m ≠ 0 → m • x = 0 → x = 0) ∧ (∀ (n : ℕ+) (x : ProfiniteIntegers), x.1 n = 0 ↔ ∃ y, x = (n : ℕ) • y) ∧
   (∀ (a b : ℤ) (x : ProfiniteIntegers), a • x = b → a ∣ b) ∧ ∀ x : ProfiniteIntegers, (∀ n, IsUnit (x.1 n)) → IsUnit x
 def HomSaturationAndIsometricMatchLaws : Prop := ForallSchemePairs fun {Γ ι κ} _ _ _ _ _ L L' => (∀ Δ, IsSaturated2 (Hom L L' Δ)) ∧ IsometricMatch L L ∧
-  (IsometricMatch L L' → IsometricMatch L' L ∧ (∀ L₁ : Scheme2 Γ ι, IsometricMatch L₁ L → IsometricMatch L₁ L') ∧ ∀ χ, ArithmeticCompatibleForms χ L' → ArithmeticCompatibleForms χ L) ∧
-  (∀ (L₁ : Scheme2 Γ ι) (L₁' : Scheme2 Γ κ), IsometricMatch L₁ L → IsometricMatch L₁' L' → IsometricMatch (L₁.sum2 L₁') (L.sum2 L')) ∧
+  (IsometricMatch L L' → IsometricMatch L' L ∧ (∀ L₁ : LatticeRepresentationData Γ ι, IsometricMatch L₁ L → IsometricMatch L₁ L') ∧ ∀ χ, ArithmeticCompatibleForms χ L' → ArithmeticCompatibleForms χ L) ∧
+  (∀ (L₁ : LatticeRepresentationData Γ ι) (L₁' : LatticeRepresentationData Γ κ), IsometricMatch L₁ L → IsometricMatch L₁' L' → IsometricMatch (L₁.sum2 L₁') (L.sum2 L')) ∧
   ∀ χ E E', IsPolarizationForm2 χ L E → IsPolarizationForm2 χ L' E' → IsPolarizationForm2 χ (L.sum2 L') (fromBlocks E 0 0 E')
 def EndomorphismStability : Prop := ForallSchemePairs fun L L' => (IsometricMatch L L' → TorsionMatrixCompatibility L' L' → TorsionMatrixCompatibility L L) ∧
   (TorsionMatrixCompatibility L L → TorsionMatrixCompatibility L L' → TorsionMatrixCompatibility L' L → TorsionMatrixCompatibility L' L' → TorsionMatrixCompatibility (L.sum2 L') (L.sum2 L')) ∧
@@ -30,13 +30,13 @@ def IntegralAdjointsAndTraceNondegeneracy : Prop := One fun L => ∀ χ E Δ, Is
   ∀ y ∈ Hom L L Δ, (∀ z ∈ Hom L L Δ, (y * z).trace = 0) → y = 0
 def ProjectionIndexBound : Prop := One fun {_ ι} _ _ _ L => ∀ χ N Δ, ArithmeticCompatibleForms χ L → TorsionMatrixCompatibility L L → Proj (Hom L L ⊥) N →
   ∃ m ≤ 4 ^ (card ι * card ι), Proj (Hom L L Δ) (m * N)
-def StableSublatticeRealization : Prop := One fun {Γ ι} _ _ _ L => ∀ n H, Stab L n H → ∃ L₁ : Scheme2 Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤,
+def StableSublatticeRealization : Prop := One fun {Γ ι} _ _ _ L => ∀ n H, Stab L n H → ∃ L₁ : LatticeRepresentationData Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤,
   T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧ ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H ↔ ∃ q, m = T *ᵥ q
 def RigidityFromProjectionBound : Prop := One fun L => ∀ Δ X, IsometricProjectionBound L Δ X → LevelFourRigidity L Δ X
 def HomLiftingFromSum : Prop := ForallSchemePairs fun L L' => ∀ χ X, ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ L' → LevelFourRigidity (L.sum2 L') ⊤ X → HomLiftBound L L' X
 def StableProjectionFromSumRigidity : Prop := One fun L => ∀ χ X, ArithmeticCompatibleForms χ L → LevelFourRigidity (L.sum2 L) ⊤ X → PairedBlockConstruction L X
 def ConditionalRationalTorsionBound : Prop := One fun L => ∀ c X, L.j * L.j = -1 → LevelFourRigidity (L.sum2 (L.negateAndPrecompose c)) ⊥ X → DiagonalTorsion L c X
-def StableSubgroupBoundFromBasisChanges : Prop := One fun {Γ ι} _ _ _ L => ∀ X, (∀ L₁ : Scheme2 Γ ι, IsometricMatch L₁ L → EquivariantBasisChanges L L₁ ⊤ X) → Sub L X
+def StableSubgroupBoundFromBasisChanges : Prop := One fun {Γ ι} _ _ _ L => ∀ X, (∀ L₁ : LatticeRepresentationData Γ ι, IsometricMatch L₁ L → EquivariantBasisChanges L L₁ ⊤ X) → Sub L X
 def CommutantBoundFromPowerSubgroups : Prop := One fun {_ ι} _ _ _ L => ∀ X, Sub (L.pow ι) X → CommutantGeneratedBound L X
 
 def ReductionTheoryExists : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ), Q.PosDef → ∃ (γ : GL ι ℤ) (w : ι → ℝ),
@@ -44,7 +44,7 @@ def ReductionTheoryExists : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι
 def ReducedFormGeneratorBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R N : ℕ) (c : ℝ) (Q : Matrix ι ι ℝ) (w : ι → ℝ)
   (U : AddSubgroup (Matrix ι ι ℤ)), ContainsSpecialLinear2 R → card ι ≤ R → 0 < c → c⁻¹ ≤ R → LaurentPoly c Q w → IntegralAdjoints Q U → Proj U N →
     Small2 (scale2 12 R N) (U : Set (Matrix ι ι ℤ))
-def ReducedPolarizationBasis : Prop := One fun {Γ ι} _ _ _ L => ∀ χ, ArithmeticCompatibleForms χ L → ∃ (γ : GL ι ℤ) (L₁ : Scheme2 Γ ι) (E : _) (w : _),
+def ReducedPolarizationBasis : Prop := One fun {Γ ι} _ _ _ L => ∀ χ, ArithmeticCompatibleForms χ L → ∃ (γ : GL ι ℤ) (L₁ : LatticeRepresentationData Γ ι) (E : _) (w : _),
   γ.1 ∈ Hom L₁ L ⊤ ∧ γ⁻¹.1 ∈ Hom L L₁ ⊤ ∧ IsPolarizationForm2 χ L₁ E ∧ LaurentPoly (1 / (card ι + 1).factorial) (L₁.jᵀ * intMatrixCast4 ℝ E) w
 def SmallHomSetStatement : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ (R N : ℕ) (c : ℝ) χ E E' w w' Δ, ContainsSpecialLinear2 R → card ι + card κ ≤ R →
   0 < c → c⁻¹ ≤ R → IsPolarizationForm2 χ L E → IsPolarizationForm2 χ L' E' → LaurentPoly c (L.jᵀ * intMatrixCast4 ℝ E) w → LaurentPoly c (L'.jᵀ * intMatrixCast4 ℝ E') w' →
@@ -79,20 +79,20 @@ def MinimalSubspaceSpanBound : Prop := ∀ h R X (τ : CoordinateFamily h) 𝔥,
 def SiegelProjectionStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] h R X (τ : CoordinateFamily h) (j : Matrix ι ι ℝ), ContainsSpecialLinear2 R → 4 * h ≤ R →
   IsComplexStructureRetract j τ → τ ∈ siegelProof h → (∀ γ : Siegel2.SubFamily h, IsComplexStructureRetract j (Siegel2.act2 γ.1 τ)) ∧ (Core τ X → ∃ N ≤ scale2 4 R X,
     Proj (Hom (.ofComplexStructure j) (.ofComplexStructure j) ⊥) N ∧
-      Proj (Hom ((Scheme2.ofComplexStructure j).sum2 (.ofComplexStructure (-hcLe2 τ))) ((Scheme2.ofComplexStructure j).sum2 (.ofComplexStructure (-hcLe2 τ))) ⊥) N)
+      Proj (Hom ((LatticeRepresentationData.ofComplexStructure j).sum2 (.ofComplexStructure (-hcLe2 τ))) ((LatticeRepresentationData.ofComplexStructure j).sum2 (.ofComplexStructure (-hcLe2 τ))) ⊥) N)
 def HodgeAlgebraTransport : Prop := ∀ (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (j : Matrix ι ι ℝ)
   (j' : Matrix κ κ ℝ) (a : Matrix κ ι ℤ) (a' : Matrix ι κ ℤ) (δ : ℕ), 0 < δ → a' * a = δ • 1 →
     intMatrixCast4 ℝ a * j = j' * intMatrixCast4 ℝ a → ∀ y, y ∈ lieHullOfMatrix j ↔ ∃ x ∈ lieHullOfMatrix j', y = intMatrixCast4 ℚ a' * x * intMatrixCast4 ℚ a
 def FormBoundFromCore : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] h R X (τ : CoordinateFamily h) (j : Matrix ι ι ℝ), Sc h R →
   IsComplexStructureRetract j τ → Core τ X → BoundedGeneratorsAndForms j (scale2 24 R X)
 
-def CompatibleSumClosed : Prop := ∀ (k : ComplexSubfield) (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : Scheme2 (FixingAutomorphisms k) ι)
-  (L' : Scheme2 (FixingAutomorphisms k) κ), HasSiegelModel k L → HasSiegelModel k L' → HasSiegelModel k (L.sum2 L')
-def CompatibleConjugateClosed : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : Scheme2 (FixingAutomorphisms k) ι) c, IsComplexConjugation c → HasSiegelModel k L →
+def CompatibleSumClosed : Prop := ∀ (k : ComplexSubfield) (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : LatticeRepresentationData (FixingAutomorphisms k) ι)
+  (L' : LatticeRepresentationData (FixingAutomorphisms k) κ), HasSiegelModel k L → HasSiegelModel k L' → HasSiegelModel k (L.sum2 L')
+def CompatibleConjugateClosed : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData (FixingAutomorphisms k) ι) c, IsComplexConjugation c → HasSiegelModel k L →
   HasSiegelModel k (L.negateAndPrecompose c)
-def CompatiblePowerAndIsogenyClosed : Prop := ∀ (k : ComplexSubfield) (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : Scheme2 (FixingAutomorphisms k) ι),
-  (∀ L' : Scheme2 (FixingAutomorphisms k) κ, IsometricMatch L' L → HasSiegelModel k L → HasSiegelModel k L') ∧ (HasSiegelModel k L → HasSiegelModel k (L.pow κ))
-def PeriodSetupExists : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : Scheme2 (FixingAutomorphisms k) ι), HasSiegelModel k L →
+def CompatiblePowerAndIsogenyClosed : Prop := ∀ (k : ComplexSubfield) (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : LatticeRepresentationData (FixingAutomorphisms k) ι),
+  (∀ L' : LatticeRepresentationData (FixingAutomorphisms k) κ, IsometricMatch L' L → HasSiegelModel k L → HasSiegelModel k L') ∧ (HasSiegelModel k L → HasSiegelModel k (L.pow κ))
+def PeriodSetupExists : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData (FixingAutomorphisms k) ι), HasSiegelModel k L →
   ∃ τ : CoordinateFamily (4 * card ι), Over k τ ∧ IsComplexStructureRetract L.j τ
 def BoundedCommonFieldWithConjugation : Prop := ∀ k₁ k₂ : ComplexSubfield, FiniteDimensional ℚ k₁ → FiniteDimensional ℚ k₂ → ∃ k : ComplexSubfield, k₁ ≤ k ∧ k₂ ≤ k ∧
   FiniteDimensional ℚ k ∧ finrank ℚ k ≤ (finrank ℚ k₁ * finrank ℚ k₂) ^ 2 ∧ ∃ c : FixingAutomorphisms k →* FixingAutomorphisms k, IsComplexConjugation c

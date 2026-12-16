@@ -34,7 +34,7 @@ structure PreliminaryHeightHypotheses : Prop where
   additional_base_consequence_of_base : CompatiblePowerAndIsogenyClosed
   base_witness_of_siegel_input : PeriodSetupExists
 
-variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ}
+variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ}
   {X Y R h : ℕ} {k : ComplexSubfield} {r : FixingAutomorphisms k →* Γ} {χ : Γ → ProfiniteIntegers} {Δ : Subgroup Γ}
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
@@ -66,7 +66,7 @@ namespace PreliminaryHeightHypotheses
 variable (o : PreliminaryHeightHypotheses) (s : Sc h R) (f : FiniteDimensional ℚ k)
 include o s f
 
-theorem projection_and_generator_bounds {L : Scheme2 (FixingAutomorphisms k) ι} (l : 4 * card ι ≤ h) (m : HasSiegelModel k L) :
+theorem projection_and_generator_bounds {L : LatticeRepresentationData (FixingAutomorphisms k) ι} (l : 4 * card ι ≤ h) (m : HasSiegelModel k L) :
     (∃ N ≤ scale2 18 R (finrank ℚ k), Proj (Hom (.ofComplexStructure L.j) (.ofComplexStructure L.j) ⊥) N) ∧ BoundedGeneratorsAndForms L.j (scale2 25 R (finrank ℚ k)) := by
   obtain ⟨τ, a, b⟩ := o.base_witness_of_siegel_input k ι L m
   obtain ⟨γ, 𝔥, c, d, e⟩ := o.consequence_of_shared_condition _ R k τ (s.mono l) f a
@@ -110,7 +110,7 @@ theorem uniform_bounds_of_preliminary (o : PreliminaryHeightHypotheses) : MainPa
     have := Nat.mul_le_mul l l
     constructor <;> nlinarith
   have two := o.isometric_projection_bound s f (by rw [Fintype.card_sum]; omega) (o.sum2 G G' n n')
-  have hSubBound : ∀ {μ : Type} [Fintype μ] [DecidableEq μ] {M : Scheme2 Γ μ}, Sub M (scale2 20 R (finrank ℚ k)) →
+  have hSubBound : ∀ {μ : Type} [Fintype μ] [DecidableEq μ] {M : LatticeRepresentationData Γ μ}, Sub M (scale2 20 R (finrank ℚ k)) →
       Sub M (scale2 60 R (finrank ℚ k)) := fun p n H s =>
     let ⟨N, u, m, a, b, d⟩ := p n H s; ⟨N, u, m, a, b.trans (up _ (by omega)), d⟩
   have hOrd := (o.stability_properties_of_base _ _ _ L L).2.2 ι

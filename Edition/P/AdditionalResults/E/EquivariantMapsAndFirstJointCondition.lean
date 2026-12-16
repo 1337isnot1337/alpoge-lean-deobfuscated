@@ -17,10 +17,10 @@ open Fintype (card)
 variable {Γ ι κ μ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
   [Fintype μ] [DecidableEq μ]
 
-theorem mem_hom_iff_intertwines {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
+theorem mem_hom_iff_intertwines {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
     a ∈ Hom L L' Δ ↔ intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a ∧ ∀ s ∈ Δ, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L'.ρ s * intMatrixCast4 ProfiniteIntegers a := Iff.rfl
 
-theorem comp {L₁ : Scheme2 Γ ι} {L₂ : Scheme2 Γ κ} {L₃ : Scheme2 Γ μ} {Δ Δ₁ Δ₂ : Subgroup Γ} {a : Matrix κ ι ℤ}
+theorem comp {L₁ : LatticeRepresentationData Γ ι} {L₂ : LatticeRepresentationData Γ κ} {L₃ : LatticeRepresentationData Γ μ} {Δ Δ₁ Δ₂ : Subgroup Γ} {a : Matrix κ ι ℤ}
     {b : Matrix μ κ ℤ} (ha : a ∈ Hom L₁ L₂ Δ₁) (hb : b ∈ Hom L₂ L₃ Δ₂) (h₁ : Δ ≤ Δ₁) (h₂ : Δ ≤ Δ₂) :
     b * a ∈ Hom L₁ L₃ Δ := by
   rw [mem_hom_iff_intertwines] at ha hb ⊢
@@ -37,7 +37,7 @@ theorem inj {a : Matrix κ ι ℤ} {δ : ℕ} (u : GL κ ℤ) (v : GL ι ℤ) (h
     _ = δ • 1 := by
         rw [Units.inv_mul, Matrix.mul_one, ha', Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Units.inv_mul]
 
-theorem relation_of_invertible_hom {L₁ L : Scheme2 Γ ι} (γ : GL ι ℤ) (h : γ.1 ∈ Hom L₁ L ⊤) : IsometricMatch L₁ L := by
+theorem relation_of_invertible_hom {L₁ L : LatticeRepresentationData Γ ι} (γ : GL ι ℤ) (h : γ.1 ∈ Hom L₁ L ⊤) : IsometricMatch L₁ L := by
   have hi : HasScaledLeftInverse γ.1 1 := by
     unfold TorsionPoints2.HasScaledLeftInverse
     exact ⟨one_pos, γ⁻¹.1, by rw [one_smul, Units.inv_mul]⟩

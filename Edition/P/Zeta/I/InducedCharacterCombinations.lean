@@ -114,16 +114,16 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
     completed_induced_ne_zero_off_line hH hR hDataZ hERHInput hInducedPowerSum (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ (a i) (b i) (ha i)
       (hb i) (Ξ i) (hCompletedEntire i) (hXiEq2 i)
   obtain ⟨D⟩ := nonempty_log_deriv_decomposition (M := M) hH hR hDataZ hERHInput hInducedPowerSum hCyclicOrthogonality hMI
-  obtain ⟨pairedRowProduct, hProductSpec, hDescent, -⟩ := exists_entire_induced_euler hH hR (⊤ : Subgroup Gal(M/ℚ)) 1
-  have hθ : ∀ γ : ℝ, ∑ σ, D.weightedZeroMultiplicity γ σ = (analyticOrderNatAt pairedRowProduct (1 / 2 + γ * Complex.I) : ℂ) := by
+  obtain ⟨trivialEulerFunc, hTrivialEulerEntire, hTrivialEulerFormula, -⟩ := exists_entire_induced_euler hH hR (⊤ : Subgroup Gal(M/ℚ)) 1
+  have hθ : ∀ γ : ℝ, ∑ σ, D.weightedZeroMultiplicity γ σ = (analyticOrderNatAt trivialEulerFunc (1 / 2 + γ * Complex.I) : ℂ) := by
     intro γ
-    rw [analytic_order_eq_sum_mul_induced_character hR hMI D ⊤ 1 pairedRowProduct hProductSpec hDescent γ]
+    rw [analytic_order_eq_sum_mul_induced_character hR hMI D ⊤ 1 trivialEulerFunc hTrivialEulerEntire hTrivialEulerFormula γ]
     simp [inducedCharacter_top_one]
   have h0 : ∑ σ, D.weightedZeroMultiplicity 0 σ = 0 := by
     rw [hθ 0]
-    have hProductHalfNeZero : pairedRowProduct (1 / 2 + ((0 : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-      simpa using trivial_function_ne_zero_half pairedRowProduct hProductSpec hDescent
-    have hOrderHalfEqZero : analyticOrderNatAt pairedRowProduct (1 / 2 + ((0 : ℝ) : ℂ) * Complex.I) = 0 := by
+    have hProductHalfNeZero : trivialEulerFunc (1 / 2 + ((0 : ℝ) : ℂ) * Complex.I) ≠ 0 := by
+      simpa using trivial_function_ne_zero_half trivialEulerFunc hTrivialEulerEntire hTrivialEulerFormula
+    have hOrderHalfEqZero : analyticOrderNatAt trivialEulerFunc (1 / 2 + ((0 : ℝ) : ℂ) * Complex.I) = 0 := by
       by_contra h
       exact hProductHalfNeZero (apply_eq_zero_of_analyticOrderNatAt_ne_zero h)
     rw [hOrderHalfEqZero]
@@ -192,9 +192,9 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
   · intro s hs hNumeratorZero
     by_contra hReNe
     have hFs : ∀ i, F i s ≠ 0 := by
-      intro i hIMem
+      intro i hFactorZero
       apply hXiNe i s hReNe
-      rw [hXiEq2 i s hs, hIMem, mul_zero]
+      rw [hXiEq2 i s hs, hFactorZero, mul_zero]
     rw [hfe s hFs] at hNumeratorZero
     exact (Finset.prod_ne_zero_iff.mpr fun i _ => zpow_ne_zero _ (hFs i)) hNumeratorZero
   · intro s hs

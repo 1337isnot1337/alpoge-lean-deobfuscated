@@ -13,7 +13,7 @@ namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta
   ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Lifts3
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 open Fintype (card)
 
@@ -62,19 +62,19 @@ def HasGenericHomogeneousRepresentation (k : ℕ) : Prop := ∀ (Ω : Type) [Fie
           scaledWittEval (𝒞.auxiliary_structure_of_components (CoordinateFamily.map (algebraMap Ω Ω') v) u f) R
               (𝒞.int_matrix_ext_of_mod_mul_vec (CoordinateFamily.map (algebraMap Ω Ω') v) u f)
 
-def HasWeightedFrameRepresentation (b D k : ℕ) (P : JetCoeffIndex (PrimeFieldClosure p) n Φ) : Prop :=
+def HasWeightedFrameRepresentation (b D k : ℕ) (P : WittCoordinatePolynomial (PrimeFieldClosure p) n Φ) : Prop :=
   ∀ f, ∃ R ∈ weightAtMost p (fun _ : ζ ⊕ Option Φ => n) (PrimeFieldClosure p) 1 k,
       ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ
     (v : CoordinateFamily p Φ S) (u : η → (WittVector p S)ˣ), IsWittPoint 𝓜 p c T Θ v →
       ev (PrimeFieldClosure p) _ v P = scaledWittEval (𝒞.frameScale b D v u f) R (𝒞.normalizedFrameCoords 𝓜.inv v u f)
 
-def GenericallyNonvanishing (P : JetCoeffIndex (PrimeFieldClosure p) n Φ) : Prop :=
+def GenericallyNonvanishing (P : WittCoordinatePolynomial (PrimeFieldClosure p) n Φ) : Prop :=
   ∀ (Ω : Type) [Field Ω] [Algebra (PrimeFieldClosure p) Ω] T Θ (v : CoordinateFamily p Φ Ω),
   IsWittPoint 𝓜 p c T Θ v → Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T) →
       ev (PrimeFieldClosure p) _ v P ≠ 0
 
 def HasSectionExpansion (b D e : ℕ) : Prop :=
-  ∃ (m : ℕ) (A : Fin m → JetCoeffIndex (PrimeFieldClosure p) n (Fin s)) (P : Fin m → JetCoeffIndex (PrimeFieldClosure p) n Φ)
+  ∃ (m : ℕ) (A : Fin m → WittCoordinatePolynomial (PrimeFieldClosure p) n (Fin s)) (P : Fin m → WittCoordinatePolynomial (PrimeFieldClosure p) n Φ)
       (h : MvPolynomial (Fin s) (PrimeFieldClosure p)),
     h ≠ 0 ∧ h.totalDegree ≤ e ∧ (∀ i, A i ∈ weightAtMost p _ _ 1 e ∧ HasWeightedFrameRepresentation 𝓜 𝒞 p n c b D e (P i)) ∧
     ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), IsWittPoint 𝓜 p c T Θ v →
@@ -92,7 +92,7 @@ def WittPowerBasisExpansionBound : Prop := ∀ (γ Φ : Type) [Fintype γ] [Fint
     (n g : ℕ),
   IsStandard g 𝓜 I → 0 < n → n ≤ a → ∃ E ≤ G g, ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (PrimeFieldClosure p)),
       VanishesOnIdeal I c →
-    ∀ P ∈ weightAtMost p (fun _ : Φ => n) (PrimeFieldClosure p) 1 g, ∃ A : Fin 𝓜.W.natDegree → JetCoeffIndex (PrimeFieldClosure p) n (Fin s),
+    ∀ P ∈ weightAtMost p (fun _ : Φ => n) (PrimeFieldClosure p) 1 g, ∃ A : Fin 𝓜.W.natDegree → WittCoordinatePolynomial (PrimeFieldClosure p) n (Fin s),
       (∀ j, A j ∈ weightAtMost p _ _ 1 (G g)) ∧ ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ
           (v : CoordinateFamily p Φ S),
         IsWittPoint 𝓜 p c T Θ v →
@@ -102,7 +102,7 @@ def WittPowerBasisExpansionBound : Prop := ∀ (γ Φ : Type) [Fintype γ] [Fint
 
 def genericVanishingTransfer : Prop := ∀ (γ Φ η : Type) [Fintype η] (s : ℕ) (𝓜 : ImportedModel γ s Φ Unit) I,
     ModelRelationsHold 𝓜 I →
-  ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeFieldClosure p)) (P : JetCoeffIndex (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η)),
+  ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeFieldClosure p)) (P : WittCoordinatePolynomial (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η)),
       VanishesOnIdeal I c → 0 < n →
     (∀ (Ω : Type) [Field Ω] [Algebra (PrimeFieldClosure p) Ω] T Θ (v : CoordinateFamily p Φ Ω) (u : η → (WittVector p Ω)ˣ),
         IsWittPoint 𝓜 p c T Θ v →
@@ -150,12 +150,12 @@ def WittProductDerivativeBound : Prop := ∀ (γ Φ : Type) [Fintype γ] [Fintyp
     (n t g : ℕ),
   IsStandard g 𝓜 I → 0 < n → ∃ D' ≤ G (g + n + t),
       ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (PrimeFieldClosure p)), VanishesOnIdeal I c →
-    ∃ Δ : (WittMultiIndex fun _ : Fin s => n) → JetCoeffIndex (PrimeFieldClosure p) n Φ → JetCoeffIndex (PrimeFieldClosure p) n Φ, ∀ J, indexWeight p 1 J ≤ t →
+    ∃ Δ : (WittMultiIndex fun _ : Fin s => n) → WittCoordinatePolynomial (PrimeFieldClosure p) n Φ → WittCoordinatePolynomial (PrimeFieldClosure p) n Φ, ∀ J, indexWeight p 1 J ≤ t →
       (∀ (k : ℕ) P, P ∈ weightAtMost p _ _ 1 k → Δ J P ∈ weightAtMost p _ _ 1 (k + D' : ℕ)) ∧
       (∀ (η ψ ζ : Type) [Fintype η] [Fintype ζ] (𝒞 : MonomialChartData Φ η ψ ζ) (b E k : ℕ) P,
           HasWeightedFrameRepresentation 𝓜 𝒞 p n c b E k P →
         HasWeightedFrameRepresentation 𝓜 𝒞 p n c b (E + D') (k + D') (Δ J P)) ∧
-      ∀ (N : JetCoeffIndex (PrimeFieldClosure p) n (Fin s)) P P',
+      ∀ (N : WittCoordinatePolynomial (PrimeFieldClosure p) n (Fin s)) P P',
           (∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S),
           IsWittPoint 𝓜 p c T Θ v → ev (PrimeFieldClosure p) _ T N = ev (PrimeFieldClosure p) _ v P * ev (PrimeFieldClosure p) _ v P') →
         ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), IsWittPoint 𝓜 p c T Θ v →

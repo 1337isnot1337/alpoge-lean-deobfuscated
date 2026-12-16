@@ -77,7 +77,7 @@ private lemma node_residue_box_estimate {sc : InfiniteDepthScaling} {κ m : ℕ}
       (TransferCertificate.nondegenerate_comp_balanced (is_balanced_map_of_bijective revModVector_bijective) X hX)
 
 private lemma truncated_span_norm_le {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {r κ m N : ℕ} [NeZero N] {ϖ : ℝ≥0}
-    {i₀ kl logTwoSteps C c : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hFortyLeVarpi : (40 : ℝ) ≤ ϖ)
+    {i₀ kl logTwoSteps C c : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hFortyLeVarpi : (40 : ℝ) ≤ ϖ)
     (𝓔 : Finset (CoordIndex2 κ m → ℤ)) (hinj : Function.Injective (gridLiftInt 𝓔 N)) {radius9 : ℝ}
     (hEntryBound14 : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (hLogBound28 : Real.log radius9 ≤ Θ ^ 2) (R : ℕ)
     (X : SampleDomain → weightedSimplex 𝓔 N) (hXNondeg7 : Uniform2 X) : norm2 ((truncatedSimplexFamily (w := w) 𝓔 N ϖ R).Y X) ≤ Θ ^ 4 := by
@@ -198,7 +198,7 @@ end Bounds
 
 theorem exists_window_family_small (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
     ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
     ∀ (Q' : Fin (m + 1) → ℕ) [∀ i, NeZero (Q' i)], (∀ i, radius9 * (g.β * sc.T) ^ c ≤ Q' i) →

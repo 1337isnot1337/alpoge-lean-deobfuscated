@@ -1,7 +1,7 @@
 /- Reading edition
-Assembles the primary direction inputs from slope, variant and closure results, and
-derives combined explicit, degree difference and local log norm bounds from the auxiliary
-parameter estimates and computable inputs.
+Combines point bounds, valued function fields, addition laws, tangent frames
+and box estimates. With the definability and growth hypotheses these yield
+explicit bounds, degree difference bounds and a local logarithmic norm bound.
 -/
 
 import P.Vojta.I.IngredientBundleAndMainExplicitBounds

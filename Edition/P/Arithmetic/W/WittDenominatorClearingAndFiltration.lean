@@ -19,10 +19,10 @@ namespace Data2
 variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [Fintype κ]
   (D : Data2 p α β κ)
 
-private def universalDenominator : WittVector p (JetCoeffIndex (PrimeFieldClosure p) D.n α) :=
+private def universalDenominator : WittVector p (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) :=
   evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p)) D.den
 
-private theorem mem_weightAtMost_of_le7 {Q : JetCoeffIndex (PrimeFieldClosure p) D.n α} {γ γ' : ℝ}
+private theorem mem_weightAtMost_of_le7 {Q : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α} {γ γ' : ℝ}
     (h : Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 γ)
     (hle : γ ≤ γ') : Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hle
@@ -61,7 +61,7 @@ private theorem den_coeff_zero_mem_weight_at_most :
 
 private theorem localized_den_eq_map_universal :
     evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal D.den = WittVector.map (algebraMap _ D.Field) D.universalDenominator := by
-  have hMapComp : (WittVector.map (algebraMap (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field)).comp
+  have hMapComp : (WittVector.map (algebraMap (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) D.Field)).comp
       (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p))) = evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal := by
     rw [evalWittPolynomial, comp_eval₂Hom, evalWittPolynomial]
     congr 1
@@ -328,7 +328,7 @@ private theorem weightedSpanBound_evalWittPolynomial {σ : Type} [Fintype σ] (y
 end WittWeightBound
 
 open ArithmeticCore.V.PeriodRepresentation (WittWeightBound) in
-theorem graph_eval_mem_filtration {b : ℕ} {A : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) :
+theorem graph_eval_mem_filtration {b : ℕ} {A : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β)} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) :
     D.graphEval2 A ∈ D.span_bounded_elements_eq_top ((D.N + 1) * b : ℕ) := by
   have L := D.localData18 p (PrimeFieldClosure p) D.n (Option α) D.Field (optionCoords D)
   have hSomeProp : ∀ a, WittWeightBound p (PrimeFieldClosure p) D.n (optionCoords D) 1 (D.localizedUniversal a) := fun a => L.2.2.2.1 (some a)
@@ -356,7 +356,7 @@ theorem relation_space_le_filtration : D.differenceChartEquations ≤ D.span_bou
 
 private theorem map_ev3 {ι S S' : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] [CommRing S']
     [Algebra (PrimeFieldClosure p) S']
-    (f : S →ₐ[PrimeFieldClosure p] S') (z : CoordinateFamily p ι S) (Q : JetCoeffIndex (PrimeFieldClosure p) D.n ι) :
+    (f : S →ₐ[PrimeFieldClosure p] S') (z : CoordinateFamily p ι S) (Q : WittCoordinatePolynomial (PrimeFieldClosure p) D.n ι) :
     f (ev (PrimeFieldClosure p) _ z Q) = ev (PrimeFieldClosure p) _ (fun l => WittVector.map f.toRingHom (z l)) Q := by
   unfold ev
   rw [← AlgHom.comp_apply, comp_aeval]
@@ -375,19 +375,19 @@ private theorem map_evalWittPolynomial {σ S S' : Type} [CommRing S] [Algebra (P
 
 open ArithmeticCore.V.PeriodRepresentation (WittWeightBound) in
 theorem exists_lift_of_mem_differenceChart {y : D.Field} (hy : y ∈ D.differenceChartEquations) (hk : D.k ≤ D.k') :
-    ∃ Z : JetCoeffIndex (PrimeFieldClosure p) D.n α, Z ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (D.N * D.k : ℕ) ∧ algebraMap _ D.Field Z = y ∧
+    ∃ Z : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α, Z ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (D.N * D.k : ℕ) ∧ algebraMap _ D.Field Z = y ∧
       D.pullLeft Z ∈ D.relationSubmodule3 := by
   obtain ⟨G, hG, rfl⟩ := hy
-  set r : CoordinateFamily p κ (JetCoeffIndex (PrimeFieldClosure p) D.n α) := fun i => evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) (D.ρ i) with hr
+  set r : CoordinateFamily p κ (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) := fun i => evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) (D.ρ i) with hr
   refine ⟨ev (PrimeFieldClosure p) _ r G, ?_, ?_, ?_⟩
-  · have L := D.localData18 p (PrimeFieldClosure p) D.n α (JetCoeffIndex (PrimeFieldClosure p) D.n α) (wittVariables p _ (PrimeFieldClosure p))
+  · have L := D.localData18 p (PrimeFieldClosure p) D.n α (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) (wittVariables p _ (PrimeFieldClosure p))
     have hRowsGood : ∀ i, WittWeightBound p (PrimeFieldClosure p) D.n (wittVariables p _ (PrimeFieldClosure p)) D.N (r i) := fun i =>
       weightedSpanBound_evalWittPolynomial D _ (fun a => L.2.2.2.1 a) (D.ρ i) (D.deg_le i)
     obtain ⟨Z, hZSpec, he⟩ := L.2.2.2.2.2.2.2 κ r D.N D.k hRowsGood (Submodule.mem_map_of_mem hG.2)
     have hEvalEq : ev (PrimeFieldClosure p) _ r G = Z := by simpa [ev_witt_variables] using he.symm
     rw [hEvalEq, Nat.cast_mul]
     exact hZSpec
-  · have h := map_ev3 D (IsScalarTower.toAlgHom (PrimeFieldClosure p) (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field) r G
+  · have h := map_ev3 D (IsScalarTower.toAlgHom (PrimeFieldClosure p) (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) D.Field) r G
     rw [IsScalarTower.coe_toAlgHom'] at h
     rw [h]
     show ev (PrimeFieldClosure p) _ _ G = ev (PrimeFieldClosure p) _ (fun i => evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.ρ i)) G

@@ -16,20 +16,20 @@ variable {Γ ι κ μ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype 
 
 theorem intMatrixCast_one3 (R : Type) [Ring R] : intMatrixCast4 R (1 : Matrix ι ι ℤ) = 1 := Matrix.map_one _ Int.cast_zero Int.cast_one
 
-theorem mem_hom_iff_intertwines2 {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
+theorem mem_hom_iff_intertwines2 {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
     a ∈ Hom L L' Δ ↔ intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a ∧ ∀ s ∈ Δ, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L'.ρ s * intMatrixCast4 ProfiniteIntegers a := Iff.rfl
 
-theorem mul_mem_hom {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {L'' : Scheme2 Γ μ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ}
+theorem mul_mem_hom {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {L'' : LatticeRepresentationData Γ μ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ}
     {b : Matrix μ κ ℤ} (ha : a ∈ Hom L L' Δ) (hb : b ∈ Hom L' L'' Δ) : b * a ∈ Hom L L'' Δ := by
   rw [mem_hom_iff_intertwines2] at ha hb ⊢
   refine ⟨?_, fun s hs => ?_⟩
   · rw [int_matrix_cast_mul, Matrix.mul_assoc, ha.1, ← Matrix.mul_assoc, hb.1, Matrix.mul_assoc]
   · rw [int_matrix_cast_mul, Matrix.mul_assoc, ha.2 s hs, ← Matrix.mul_assoc, hb.2 s hs, Matrix.mul_assoc]
 
-theorem mem_hom_of_mem_hom_top {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} (ha : a ∈ Hom L L' ⊤) :
+theorem mem_hom_of_mem_hom_top {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} (ha : a ∈ Hom L L' ⊤) :
     a ∈ Hom L L' Δ := mem_hom_iff_intertwines2.2 ⟨(mem_hom_iff_intertwines2.1 ha).1, fun s _ => (mem_hom_iff_intertwines2.1 ha).2 s (Subgroup.mem_top s)⟩
 
-def endomorphismSubring (L : Scheme2 Γ ι) (Δ : Subgroup Γ) : Subring (Matrix ι ι ℤ) where
+def endomorphismSubring (L : LatticeRepresentationData Γ ι) (Δ : Subgroup Γ) : Subring (Matrix ι ι ℤ) where
   carrier := {a | a ∈ Hom L L Δ}
   mul_mem' {a b} ha hb := mul_mem_hom (L := L) (L' := L) (L'' := L) hb ha
   one_mem' := mem_hom_iff_intertwines2.2 ⟨by rw [intMatrixCast_one3, Matrix.one_mul, Matrix.mul_one],
@@ -38,7 +38,7 @@ def endomorphismSubring (L : Scheme2 Γ ι) (Δ : Subgroup Γ) : Subring (Matrix
   zero_mem' := (Hom L L Δ).zero_mem
   neg_mem' ha := (Hom L L Δ).neg_mem ha
 
-theorem mem_endomorphism_subring_iff {L : Scheme2 Γ ι} {Δ : Subgroup Γ} {a : Matrix ι ι ℤ} : a ∈ endomorphismSubring L Δ ↔ a ∈ Hom L L Δ := Iff.rfl
+theorem mem_endomorphism_subring_iff {L : LatticeRepresentationData Γ ι} {Δ : Subgroup Γ} {a : Matrix ι ι ℤ} : a ∈ endomorphismSubring L Δ ↔ a ∈ Hom L L Δ := Iff.rfl
 
 theorem small_mono30 {X Y : ℕ} {S : Set (Matrix κ ι ℤ)} (h : Small2 X S) (hXY : X ≤ Y) : Small2 Y S := by
   unfold Small2 at h ⊢

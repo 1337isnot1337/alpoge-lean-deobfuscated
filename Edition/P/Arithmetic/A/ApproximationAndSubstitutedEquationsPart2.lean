@@ -11,7 +11,7 @@ namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
 open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.V.FourPointHypotheses.LiftedRegularity (subst_rename_sum_map)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt)
 
 private theorem aeval_subst_eq_eval_split {γ ι F : Type} [Field F] (c : γ → F) (y : ι → F)
     (P : MvPolynomial (γ ⊕ ι) ℤ) : aeval y (subst c P) = evaluationHom2 c y P := by

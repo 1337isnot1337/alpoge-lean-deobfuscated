@@ -1,7 +1,7 @@
 /- Reading edition
-Combines local factor networks over a finite set of digit expansions into one network with
-summed weights and error. Bounds floor-rounding error of scaled weights, then assembles
-the rectangle threshold reduction.
+Proves the index bounds and injectivity used in layered chains. Combines
+the networks for a finite set of digit expansions and controls
+rounding of the scaled weights in the rectangle threshold estimate.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

@@ -36,7 +36,7 @@ end
 
 variable {K : Ground2}
 structure LevelStructure3 (A : AbelianVariety2 K) (g : ℕ) where
-  L : Scheme2 (absoluteGaloisGroup K) (SymplecticIndex g)
+  L : LatticeRepresentationData (absoluteGaloisGroup K) (SymplecticIndex g)
   t : TorsionFamily (SymplecticIndex g) (GeometricPoint2 A)
   tEmbedding : IsTorsionParametrization t
   law : ∀ s n p, act2 s (t n (ofAdd p)) = t n (ofAdd (reduceMod4 n (L.ρ s) *ᵥ p))

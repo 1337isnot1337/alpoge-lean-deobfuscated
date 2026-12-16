@@ -87,7 +87,7 @@ private theorem norm_sq_le_crossEnergy {sc : InfiniteDepthScaling} {q : ℕ} [Ne
   nlinarith
 
 theorem window_family_stack_bound {w : ZeroEstimates.Setup2} {sc sc' : InfiniteDepthScaling} {g : ExtendedGridPoint} {C c : ℕ} {ε Θ : ℝ} {r κ m N : ℕ} {ϖ : ℝ≥0}
-    {i₀ kl logTwoSteps : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT' : PrimePowerApproximation.isAdmissible2 sc') (hn : sc'.n = m)
+    {i₀ kl logTwoSteps : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hT' : PrimePowerApproximation.isAdmissible2 sc') (hn : sc'.n = m)
     (hϖ : (40 : ℝ) ≤ ϖ) (R' : ℕ) {Q' : Fin (m + 1) → ℕ} [∀ i, NeZero (Q' i)]
     (K : ∀ i, w.VanishingWeights sc' (Q' i) (Cone.prefixProfile sc'.n ((scaleWindow g i₀ kl logTwoSteps).indicator fun _ => (1 : ℝ≥0))))
     (B : SampleDomain → ResidueBox (κ := κ) Q') (hB : Uniform2 B) :

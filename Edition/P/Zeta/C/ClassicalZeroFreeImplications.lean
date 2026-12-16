@@ -13,7 +13,7 @@ namespace ZetaTheory.Classical
 theorem internal_erh_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : internalERH :=
   internal_erh_of_inputs Deduction2.Compatibility.dedekind_zeta_functional_equation hERHInput
 
-theorem extended_riemann_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement :=
+theorem artin_riemann_factored_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement :=
   artin_factorization_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.dedekind_zeta_functional_equation Deduction2.Compatibility.exists_character_of_extension hERHInput
 
 theorem artin_meromorphy_of_zero_free_and_correlation_bounds (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)

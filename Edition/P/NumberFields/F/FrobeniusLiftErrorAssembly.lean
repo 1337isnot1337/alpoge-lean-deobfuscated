@@ -1,6 +1,6 @@
 /- Reading edition
-Combines monotonicity of Witt representations and graded families with explicit power and
-dimension estimates to control accumulated errors in the Frobenius lift construction.
+Enlarge the bounds in a Witt representation and the upper bound D in admissible data.
+Explicit power and dimension estimates then control accumulated errors in the Frobenius lift.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

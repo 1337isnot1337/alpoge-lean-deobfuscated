@@ -61,8 +61,8 @@ end
 section
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem exists_lattice_of_stable_subgroup (hDataZ : ProfiniteIntegerLaws) (L : Scheme2 Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (hS : Stab L n H) :
-    ∃ L₁ : Scheme2 Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤, T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧
+theorem exists_lattice_of_stable_subgroup (hDataZ : ProfiniteIntegerLaws) (L : LatticeRepresentationData Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (hS : Stab L n H) :
+    ∃ L₁ : LatticeRepresentationData Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤, T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧
       ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H ↔ ∃ q, m = T *ᵥ q := by
   have : NeZero (n : ℕ) := ⟨n.ne_zero⟩
   let f : (ι → ℤ) →+ (ι → ZMod n) :=
@@ -117,7 +117,7 @@ theorem exists_lattice_of_stable_subgroup (hDataZ : ProfiniteIntegerLaws) (L : S
           show intMatrixCast4 ProfiniteIntegers T' * L.ρ s * intMatrixCast4 ProfiniteIntegers T * (intMatrixCast4 ProfiniteIntegers T' * L.ρ t * intMatrixCast4 ProfiniteIntegers T) =
             intMatrixCast4 ProfiniteIntegers T' * L.ρ s * (intMatrixCast4 ProfiniteIntegers T * intMatrixCast4 ProfiniteIntegers T') * L.ρ t * intMatrixCast4 ProfiniteIntegers T by simp only [Matrix.mul_assoc], hMulEqSmul]
         simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_assoc])) }
-  obtain ⟨L₁, hConjJ, hQ⟩ : ∃ L₁ : Scheme2 Γ ι, L₁.j = (1 / (n : ℝ)) • (intMatrixCast4 ℝ T' * L.j * intMatrixCast4 ℝ T) ∧
+  obtain ⟨L₁, hConjJ, hQ⟩ : ∃ L₁ : LatticeRepresentationData Γ ι, L₁.j = (1 / (n : ℝ)) • (intMatrixCast4 ℝ T' * L.j * intMatrixCast4 ℝ T) ∧
       ∀ s, (n : ℕ) • L₁.ρ s = intMatrixCast4 ProfiniteIntegers T' * L.ρ s * intMatrixCast4 ProfiniteIntegers T := ⟨⟨_, ρ₁⟩, rfl, hP⟩
   refine ⟨L₁, T, ⟨?_, fun s _ => ?_⟩, T', ⟨?_, fun s _ => ?_⟩, h2, h1, fun m => ?_⟩
   · rw [hConjJ, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hMatMulReal, Matrix.smul_mul, Matrix.smul_mul,

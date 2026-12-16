@@ -22,8 +22,8 @@ private theorem ev_wittPolynomial_coeff_eq_eval_coeff {ι : Type} (n : ℕ) (z :
     ev (PrimeFieldClosure p) (fun _ : ι => n) z ((eval₂ (WittVector.map C)
         (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p)) F).coeff j) =
       (eval z F).coeff j := by
-  set e : JetCoeffIndex (PrimeFieldClosure p) n ι →+* PrimeFieldClosure p := (ev (PrimeFieldClosure p) (fun _ : ι => n) z :
-      JetCoeffIndex (PrimeFieldClosure p) n ι →+* PrimeFieldClosure p) with he
+  set e : WittCoordinatePolynomial (PrimeFieldClosure p) n ι →+* PrimeFieldClosure p := (ev (PrimeFieldClosure p) (fun _ : ι => n) z :
+      WittCoordinatePolynomial (PrimeFieldClosure p) n ι →+* PrimeFieldClosure p) with he
   have h1 : (WittVector.truncate n).comp ((WittVector.map e).comp (WittVector.map C)) =
       (WittVector.truncate n).comp (RingHom.id (ResidueClosureWittVectors p)) := by
     ext w i
@@ -45,7 +45,7 @@ private theorem ev_wittPolynomial_coeff_eq_eval_coeff {ι : Type} (n : ℕ) (z :
 
 private theorem ev_eq_zero_of_mem_relationIdeal (x : (α ⊕ β) ⊕ Bool → ResidueClosureWittVectors p)
     (hx : ∀ i, eval x (augmentedGraphEquations D.den D.num D.ρ i) = 0)
-    {G : JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)} (hG : G ∈ D.relationSubmodule3) :
+    {G : WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)} (hG : G ∈ D.relationSubmodule3) :
         ev (PrimeFieldClosure p) (fun _ => D.n) x G = 0 := by
   obtain ⟨m, hm, rfl⟩ := Submodule.mem_map.1 hG
   have hcomp : (ev (PrimeFieldClosure p) (fun _ : (α ⊕ β) ⊕ Bool => D.n) x).comp

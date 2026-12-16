@@ -35,18 +35,18 @@ theorem inl_support_factor_eq (den : MvPolynomial α (WittVector p K))
   simp [graphSubstitution2, Finsupp.mem_support_iff.1 hWitness]
 
 omit [Fact p.Prime] in
-theorem pull_inl_eq_rename (N : JetCoeffIndex K n α) :
+theorem pull_inl_eq_rename (N : WittCoordinatePolynomial K n α) :
     pull p K n (Sum.inl : α → α ⊕ β) N =
       rename (fun v : CoordIndex fun _ : α => n =>
           (⟨(Sum.inl v.1.1, v.1.2), v.2⟩ : CoordIndex fun _ : α ⊕ β => n)) N := by
-  refine congrArg (fun f : JetCoeffIndex K n α →ₐ[K] JetCoeffIndex K n (α ⊕ β) => f N)
+  refine congrArg (fun f : WittCoordinatePolynomial K n α →ₐ[K] WittCoordinatePolynomial K n (α ⊕ β) => f N)
       (MvPolynomial.algHom_ext fun v => ?_)
   rw [pull, ev_X]
   erw [rename_X]
   simp [wittVariables, v.2]
   rfl
 
-theorem coeff_eq_zero_of_mixed_index [Fintype α] [Fintype β] (N : JetCoeffIndex K n α) {J : WittMultiIndex fun _ : α ⊕ β => n}
+theorem coeff_eq_zero_of_mixed_index [Fintype α] [Fintype β] (N : WittCoordinatePolynomial K n α) {J : WittMultiIndex fun _ : α ⊕ β => n}
     {v : CoordIndex fun _ : α ⊕ β => n}
     (hWitness : v ∈ J.support) {l : β} (hl : v.1.1 = Sum.inr l) :
     D p K J (pull p K n Sum.inl N) = 0 := by
@@ -84,7 +84,7 @@ theorem D_one_eq_zero_of_ne_zero {ι : Type} {dep : ι → ℕ} {I : WittMultiIn
   exact ite_eq_right_iff.2 fun h => absurd h (Ne.symm hI)
 
 theorem taylorOperator_apply [Fintype α] [Fintype β] (den : MvPolynomial α (WittVector p K))
-    (num : β → MvPolynomial α (WittVector p K)) (t : ℕ) (A : JetCoeffIndex K n (α ⊕ β)) :
+    (num : β → MvPolynomial α (WittVector p K)) (t : ℕ) (A : WittCoordinatePolynomial K n (α ⊕ β)) :
     taylorOperator2 p K n den num t A = ∑ I ∈ indicesWeightBelow p (fun _ : α ⊕ β => n) t, D p K I A *
       ((evaluatedDenominator p K n den).coeff 0 ^ (n * (p ^ (n - 1) * t - wittWeightedDegree p I)) *
         ev K _ (graphSubstitution2 p K n den num) (monomial I 1)) := by
@@ -150,13 +150,13 @@ theorem taylor_value_at_one : HasTaylorValueAtOne := by
 section degree
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-theorem mem_weightAtMost_of_le3 {ι : Type} {ω : ι → ℝ} {γ γ' : ℝ} {Q : JetCoeffIndex K n ι}
+theorem mem_weightAtMost_of_le3 {ι : Type} {ω : ι → ℝ} {γ γ' : ℝ} {Q : WittCoordinatePolynomial K n ι}
     (h : Q ∈ weightAtMost p _ K ω γ)
     (hγ : γ ≤ γ') : Q ∈ weightAtMost p _ K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
 
 theorem one_mem_weightAtMost {ι : Type} {ω : ι → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) :
-    (1 : JetCoeffIndex K n ι) ∈ weightAtMost p _ K ω γ := by
+    (1 : WittCoordinatePolynomial K n ι) ∈ weightAtMost p _ K ω γ := by
   classical
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [MvPolynomial.mem_support_iff, coeff_one] at ha
@@ -166,10 +166,10 @@ theorem one_mem_weightAtMost {ι : Type} {ω : ι → ℝ} {γ : ℝ} (hγ : 0 �
   subst h0
   simpa [indexWeight] using hγ
 
-def scaledWeightFiltration4 {ι : Type} (τ : ι → ℝ) (u : ℝ) : WittAuxiliary.Filtration2 (JetCoeffIndex K n ι) where
+def scaledWeightFiltration4 {ι : Type} (τ : ι → ℝ) (u : ℝ) : WittAuxiliary.Filtration2 (WittCoordinatePolynomial K n ι) where
   F x := (weightAtMost p _ K τ (x * u)).toAddSubgroup
   one := by
-    show (1 : JetCoeffIndex K n ι) ∈ weightAtMost p _ K τ (((0 : ℤ) : ℝ) * u)
+    show (1 : WittCoordinatePolynomial K n ι) ∈ weightAtMost p _ K τ (((0 : ℤ) : ℝ) * u)
     rw [Int.cast_zero, zero_mul]
     exact one_mem_weightAtMost le_rfl
   mul := fun {x y a b} ha hb => by
@@ -177,7 +177,7 @@ def scaledWeightFiltration4 {ι : Type} (τ : ι → ℝ) (u : ℝ) : WittAuxili
     rw [Int.cast_add, add_mul]
     exact mul_mem_weightAtMost ha hb
 
-theorem ev_monomial_mem_weightAtMost3 {ι κ : Type} {τ : ι → ℝ} (z : CoordinateFamily p κ (JetCoeffIndex K n ι)) (a : ℝ)
+theorem ev_monomial_mem_weightAtMost3 {ι κ : Type} {τ : ι → ℝ} (z : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) (a : ℝ)
     (hz : ∀ v : CoordIndex fun _ : κ => n, (z v.1.1).coeff v.1.2 ∈ weightAtMost p _ K τ (a * coordWeight p v))
     (I : WittMultiIndex fun _ : κ => n) :
     ev K _ z (monomial I 1) ∈ weightAtMost p _ K τ (a * indexWeight p 1 I) := by
@@ -284,7 +284,7 @@ theorem flat_approximation_weight_bound : TaylorOperatorReduction := by
 section squareThickening
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-theorem one_mem_exactWeight {ι : Type} {ω : ι → ℝ} : (1 : JetCoeffIndex K n ι) ∈ exactWeight p _ K ω 0 := by
+theorem one_mem_exactWeight {ι : Type} {ω : ι → ℝ} : (1 : WittCoordinatePolynomial K n ι) ∈ exactWeight p _ K ω 0 := by
   classical
   refine mem_exactWeight_iff.2 fun a ha => ?_
   rw [MvPolynomial.mem_support_iff, coeff_one] at ha
@@ -298,15 +298,15 @@ theorem weightAtMost_mul_le2 {ι : Type} {ω : ι → ℝ} (a a' : ℝ) :
     weightAtMost p (fun _ : ι => n) K ω a * weightAtMost p _ K ω a' ≤ weightAtMost p _ K ω (a + a') :=
   Submodule.mul_le.2 fun _ hx _ hy => mul_mem_weightAtMost hx hy
 
-theorem weightFiltration_mul_le {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (w w' : ℝ) :
+theorem weightFiltration_mul_le {ι κ : Type} (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) (w w' : ℝ) :
     positiveFilteredSpan p K n w r * positiveFilteredSpan p K n w' r ≤ positiveFilteredSpan p K n (w + w') r := by
   refine Submodule.mul_le.2 fun x hx y hy => ?_
   obtain ⟨X, hX, rfl⟩ := Submodule.mem_map.1 hx
   obtain ⟨Y, hY, rfl⟩ := Submodule.mem_map.1 hy
   exact Submodule.mem_map.2 ⟨X * Y, weightedHomog_mul_mem hX hY, by simp only [AlgHom.toLinearMap_apply, map_mul]⟩
 
-theorem mul_mem_exactEval_weightAtMost {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (a : ℝ) {w w' : ℝ}
-    {x y : JetCoeffIndex K n ι}
+theorem mul_mem_exactEval_weightAtMost {ι κ : Type} (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) (a : ℝ) {w w' : ℝ}
+    {x y : WittCoordinatePolynomial K n ι}
     (hx : x ∈ positiveFilteredSpan p K n w r * weightAtMost p _ K 1 (a * w))
     (hy : y ∈ positiveFilteredSpan p K n w' r * weightAtMost p _ K 1 (a * w')) :
     x * y ∈ positiveFilteredSpan p K n (w + w') r * weightAtMost p _ K 1 (a * (w + w')) := by
@@ -315,14 +315,14 @@ theorem mul_mem_exactEval_weightAtMost {ι κ : Type} (r : CoordinateFamily p κ
   rw [mul_add]
   exact mul_le_mul' (weightFiltration_mul_le r w w') (weightAtMost_mul_le2 _ _) h
 
-theorem one_mem_exactEval_weightAtMost {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (a : ℝ) :
-    (1 : JetCoeffIndex K n ι) ∈ positiveFilteredSpan p K n 0 r * weightAtMost p _ K 1 (a * 0) := by
-  rw [← mul_one (1 : JetCoeffIndex K n ι), mul_zero]
+theorem one_mem_exactEval_weightAtMost {ι κ : Type} (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) (a : ℝ) :
+    (1 : WittCoordinatePolynomial K n ι) ∈ positiveFilteredSpan p K n 0 r * weightAtMost p _ K 1 (a * 0) := by
+  rw [← mul_one (1 : WittCoordinatePolynomial K n ι), mul_zero]
   exact Submodule.mul_mem_mul (Submodule.mem_map.2 ⟨1, one_mem_exactWeight, by
       simp only [AlgHom.toLinearMap_apply, map_one]⟩) (one_mem_weightAtMost le_rfl)
 
-theorem eval_monomial_mem_exactEval_weight {ι κ σ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι))
-    (z : CoordinateFamily p σ (JetCoeffIndex K n ι)) (a : ℝ)
+theorem eval_monomial_mem_exactEval_weight {ι κ σ : Type} (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι))
+    (z : CoordinateFamily p σ (WittCoordinatePolynomial K n ι)) (a : ℝ)
     (hz : ∀ v : CoordIndex fun _ : σ => n, (z v.1.1).coeff v.1.2 ∈ positiveFilteredSpan p K n (coordWeight p v) r * weightAtMost p _ K 1
         (a * coordWeight p v))
     (I : WittMultiIndex fun _ : σ => n) :
@@ -350,7 +350,7 @@ theorem eval_monomial_mem_exactEval_weight {ι κ σ : Type} (r : CoordinateFami
   rw [e, ev, aeval_monomial, map_one, one_mul, Finsupp.prod]
   exact key _
 
-theorem mem_weightAtMost_aux {ι κ : Type} {τ : ι → ℝ} {a : ℝ} {Q : JetCoeffIndex K n ι} (hn : 0 < n)
+theorem mem_weightAtMost_aux {ι κ : Type} {τ : ι → ℝ} {a : ℝ} {Q : WittCoordinatePolynomial K n ι} (hn : 0 < n)
     {I : WittMultiIndex fun _ : κ => n} {x : ℕ} (hI : indexWeight p 1 I ≤ x)
     (hQ : Q ∈ weightAtMost p _ K τ (a * ((p : ℝ) ^ (0 + 1) / (p : ℝ) ^ n))) :
     wittWeightedDegree p I ≤ p ^ (n - 1) * x ∧
@@ -386,7 +386,7 @@ theorem taylor_thickening_of_coeff_bounds : TaylorThickeningOfCoeffBounds := by
   have htb' : (t : ℝ) ≤ b := by exact_mod_cast hTLeB
   have hR1 := hApproximation12 p K n α β den num c 1 1 hden hnum zero_le_one fun _ => ⟨zero_le_one, le_rfl⟩
   have hLead3 := (hR1 0 hn).1
-  set f : WittMultiIndex (fun _ : α ⊕ β => n) → JetCoeffIndex K n (α ⊕ β) := fun I => D p K I A *
+  set f : WittMultiIndex (fun _ : α ⊕ β => n) → WittCoordinatePolynomial K n (α ⊕ β) := fun I => D p K I A *
     ((evaluatedDenominator p K n (β := β) den).coeff 0 ^ (n * (p ^ (n - 1) * b - wittWeightedDegree p I)) *
       ev K _ (graphSubstitution2 p K n den num) (monomial I 1)) with hf
   have hDenPowMulEq : denominatorFrobeniusPower p K n (β := β) den ^ (n * (b - t)) * taylorOperator2 p K n den num t A =

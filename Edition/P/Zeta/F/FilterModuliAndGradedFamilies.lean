@@ -140,7 +140,7 @@ def pushForward {κ m N : ℕ} [NeZero N] (𝓔 : Finset (CoordIndex2 κ m → �
   StructuralData.proj (TransferCertificate.reweight 1 Prod.fst
     (TransferCertificate.comap2 (fun p : ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N => shiftModVector 1 p.1 p.2) shiftModVector_balanced (StructuralData.stack J)))
 
-structure TranscendenceBasisAlgSize (C c : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (ε Θ : ℝ) (r κ m N : ℕ) (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ) :
+structure FilterParameterBounds (C c : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (ε Θ : ℝ) (r κ m N : ℕ) (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ) :
     Prop where
   ε_pos : 0 < ε
   epsBound : ε ≤ 1 / 10

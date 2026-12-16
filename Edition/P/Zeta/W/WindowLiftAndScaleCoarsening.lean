@@ -105,7 +105,7 @@ private theorem scaleWindow_eq (g : ExtendedGridPoint) (i₀ kl logTwoSteps : �
 theorem exists_window_lift (hH : BandApproximantExists) (c' : ℕ) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint),
     ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     (∀ (α : CoordIndex2 κ m) (Q₀ : ℕ) [NeZero Q₀], sc.T ^ (1 / 2000 : ℝ) ≤ Real.log Q₀ →
       Real.log Q₀ ≤ sc.T ^ (1 / 1000 : ℝ) → Nonempty (w.VanishingWeights sc Q₀ (windowIndicatorSum g i₀ kl logTwoSteps α))) →
     ∀ radius9 : ℝ, Real.log radius9 ≤ Θ ^ 2 →
@@ -166,7 +166,7 @@ theorem exists_window_lift (hH : BandApproximantExists) (c' : ℕ) : ∃ C c : �
     rw [le_div_iff₀ hε0]
     push_cast
     linarith [(Nat.cast_nonneg pairCurveIdeal : (0 : ℝ) ≤ pairCurveIdeal), hS.epsBound]
-  have hS' : TranscendenceBasisAlgSize pairCurveIdeal baseLevel (restrictDepthAndRescale sc m (baseLevel + c' + 20) hm1 hmn hOneLeSum hτ' hLambdaBound) g ε Θ m κ m N ϖ i₀ kl logTwoSteps := by
+  have hS' : FilterParameterBounds pairCurveIdeal baseLevel (restrictDepthAndRescale sc m (baseLevel + c' + 20) hm1 hmn hOneLeSum hτ' hLambdaBound) g ε Θ m κ m N ϖ i₀ kl logTwoSteps := by
     refine ⟨hS.ε_pos, hS.epsBound, hS.etaLe, hS.hKeyEq, le_rfl, hm1, le_rfl, ?_, hS.kappaLe, hS.epsInvLe, hS.log_Y_le,
       hS.theta_ge_hundred, ?_, ?_, hS.kl_le_start, hS.indexLe, hS.varpiEq, hS.hKTwoEq, hS.kl_eq, ?_, hS.logNLe⟩
     · exact (Nat.cast_le.mpr hS.mLeR).trans hS.r_le

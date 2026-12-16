@@ -1,6 +1,6 @@
 /- Reading edition
-Counts small subsets of Fin r by (r+1)^j, proves sum identities for function updates and
-subtype sums, and uses them to establish the lift-and-merge step.
+At most (r + 1)^j subsets of Fin r have cardinality at most j. Apply this bound, an
+identity for updating one summand and a bound on sums over subtypes to merge the lifts.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

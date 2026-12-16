@@ -411,7 +411,15 @@ Set $z_\gamma=1/2+i\gamma$.
 `P.M78042 188–198` begins the construction of this data.
 Both weight inputs are definitions in `P.M29208`. The share `w761053` (reading name [`frobeniusShare`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L56-L61), `P.M29208 50–55`) is zero unless $p$ is prime and does not divide the discriminant. For such a prime it is the fraction of prime ideals above $p$ at which the given automorphism is an arithmetic Frobenius.
 
-The normalization hypothesis `w883580.w909312` (reading name [`isShareSystem`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L24-L26), `P.M29208 18–20`) requires three things of a weight family. For each natural number $p$, the shares are nonnegative and sum to at most $1$. At all but finitely many primes this sum must equal $1$. The proof that the Frobenius share meets these clauses is not traced here.
+The normalization hypothesis `w883580.w909312` (reading name [`isShareSystem`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L24-L26), `P.M29208 18–20`) requires three things of a weight family. For each natural number $p$, the shares are nonnegative and sum to at most $1$. At all but finitely many primes this sum must equal $1$. The proof that the Frobenius share meets these clauses is [`frobeniusShare_isShare`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L26-L40) (`P.M48539`).
+Nonnegativity is by cases on the defining condition: the share is a ratio of two counts, or it is $0$ ([lines 28–29](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L28-L29)).
+For a prime $p$ not dividing the discriminant, the shares sum to $1$ ([`sum_frobeniusShare_eq_one`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L19-L24)).
+The proof puts the shares over their common denominator, the number of prime ideals above $p$.
+The numerators count those ideals by their arithmetic Frobenius, so they add up to the same total (`card_primes_over_eq_sum_frob_counts`, cited by statement).
+The denominator is nonzero (`card_primes_over_ne_zero`, also cited by statement), so the ratio is $1$.
+At every other $p$ each share is $0$, so the sum is $0\le1$ ([lines 30–33](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L30-L33)).
+The exceptional primes, where the sum is not $1$, therefore divide the discriminant.
+They form a subset of the divisors of $|\mathrm{discr}\,L|$, a finite set since the discriminant is nonzero ([lines 34–40](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L34-L40)).
 
 Define $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{z_\gamma}(D_k)$.
 The bridge `v490586` in `P.M28572 16–19` identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
@@ -439,6 +447,13 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
 2. **A bound involving prime powers.** `P.M86128 7–13` combines the arithmetic record `w257672` (`P.M26845 13–15`) and the additional estimate `w314569` (`P.M42831 18–23`) through `P.M92361 17–20`.
    The result `w285283` in `P.M45704 23–53` bounds a weighted sum of correlations between $f_\tau(u-j\log p)$ and $f_{c^j\tau}(u)$.
    Its quantifiers produce special test functions at arbitrarily large $T$. An arbitrary test function need not satisfy that bound.
+   The estimate is supplied for the Frobenius share by [`frobeniusShare_layered_bound`](../Edition/P/Zeta/F/FrobeniusShareLayeredCorrelation.lean#L23-L26) (`P.M92361 17–20`).
+   It takes three inputs: unbounded limit data for the field, the profile family statement `hq`, and a logarithmic-derivative decomposition record.
+   The proof is one assembly step. [`layeredCorrelation_of_unbounded`](../Edition/P/Zeta/L/LayeredCorrelationAlternate.lean#L20-L22) (`P.M46108`) combines the limit data with a band approximant ([`bandApproximant_exists_field`](../Edition/P/Zeta/B/BandApproximantAssembly.lean#L22-L25), `P.M55327`), a field estimate transferred from `hq` ([`field_estimate_of_base`](../Edition/P/Zeta/F/FieldEstimateTransfer.lean#L20-L23), `P.M68669`), and a prime correlation bound.
+   That bound is [`weightedExplicitBound_of_inputs`](../Edition/P/Zeta/W/WeightedExplicitBoundAssembly.lean#L22-L24) (`P.M39771`), from the same band approximant, independent sites ([`exists_independent_sites`](../Edition/P/Zeta/I/IndependentSitesFromFinitePlaces.lean#L21-L24), `P.M26760`), and a Chebotarev equidistribution input.
+   The equidistribution input is [`chebotarev_of_logDerivData`](../Edition/P/Zeta/C/ChebotarevFromLogDerivative.lean#L22-L25) (`P.M44509`), applied to the share-system proof traced above and to the decomposition record.
+   In the final assembly the limit data comes from the main field hypotheses ([`galois_condition_of_hypotheses`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L12-L14), `P.M86128 7–13`).
+   The main hypotheses, the profile statement, and the decomposition record stay hypotheses here. The layered assembly proof behind `layeredCorrelation_of_unbounded` is cited by statement, not traced.
 3. **Contradiction.** `P.M20676 46–49` invokes `w184098` (`P.M71019 22–33`).
    If positivity fails, `P.M90937 16–24` produces a bounded $\psi$ and $\kappa>0$.
    With $R=u_0\log(1+T/u_0)$ the logarithmic-derivative integral is bounded above by $-\kappa R^2+C(R+u_0)$ for sufficiently small positive shifts.
@@ -632,8 +647,36 @@ limit at $\rho$, which is $\overline{\theta_\gamma(\sigma)}$. Uniqueness of limi
 stated equality
 ([the limit comparison](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L176-L187),
 `P.M87396 171–182`). The record fields `hDifferentiable`, `hNonvanish` and `seriesHasSum` are used
-as hypotheses here. Their own proofs are not traced in this passage. The second called lemma,
-`exists_target_spectral_bounds`, is not traced here either.
+as hypotheses here. Their own proofs are not traced in this passage.
+
+**The spectral comparison (`P.M36439`).** The second called lemma is [`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65) (`w983485.w199773`, `P.M36439 52–60`), stated in the failed-positivity passage above.
+Its proof ([lines 66–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L325)) is an assembly of called estimates.
+The choices come first ([lines 66–116](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L116)).
+For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, cited by statement) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
+The working radius $r$ is at most $1$, at most $|\gamma|/3$ when $\gamma\ne0$, and small enough to sit below every chosen radius.
+Distinct centers are then more than $2r$ apart (`target_centers_separated`).
+A second called lemma (`exists_uniform_shifted_weight_bound`, cited by statement) gives one bound on the integral of the absolute weight against the sum of the three Cauchy kernels for all $k$ and all shifts $0<\delta\le1$.
+The constant is $C=A(72nM+24n\,\mathrm{kernelBound}/r^2)+1+K(60n\,\mathrm{kernelBound})$, where $A$ is the coefficient norm sum, $n=|G|$, $K$ is the number of record indices, and $M$ is the sum of $|M_f(k,c)|$ over all indices and distinct centers.
+
+Write $B$ for the logarithmic mass $R$ and $N(t)=\sum_\tau\|\widehat F_\tau(t)\|^2$ for the squared transform mass.
+Pointwise, $N(t)\le 3n\cdot2(B^2+4)g(t)$, where $g$ is the sum of the three Cauchy kernels at the centers ([lines 130–141](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L130-L141)).
+At distance greater than $r$ from each center, one may replace the factor $2(B^2+4)$ by $8/r^2$ ([lines 142–158](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L142-L158)).
+Both bounds come from called transform estimates, cited by statement.
+Integrating gives $\int N\le72nB$: the three shifted copies contribute equally by translation invariance, and each copy is at most $8B$ by a called integral estimate ([lines 161–194](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L161-L194)).
+Weighting by the shifted logarithmic derivative and using the kernel bound gives the two bounds the rest of the proof consumes, with factors $3n\cdot2(B^2+4)$ in general and $3n(8/r^2)$ away from the centers ([lines 196–235](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L196-L235)).
+
+For the pairing bound, write $q_k(t)$ for the real part of the diagonal correlation and $m_k(c)$ for the order of $D_k$ at $1/2+ci$.
+The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, cited by statement), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
+For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, cited by statement) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
+In particular, the proof supplies the pointwise correlation bound and uses $M_f(k,c)\le M$ for the local error inside the chosen radius.
+Summing over $k$ turns the error into $AE$.
+The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, cited by statement ([lines 277–298](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L277-L298)).
+Since $B\ge2/3$, the error and the extra $1$ are absorbed into $C(B+1)$ by `nlinarith`.
+
+The energy bound is shorter ([lines 299–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L299-L325)).
+Summing the weighted bound over the $K$ indices gives $K$ copies of $3n\cdot2(B^2+4)\mathrm{kernelBound}$.
+The inequality $B^2+4\le10B^2$, again from $B\ge2/3$, bounds each copy by $60n\,\mathrm{kernelBound}\,B^2$.
+The total is at most $CB^2$, by the choice of $C$.
 
 ## Filling in the removable singularities
 
@@ -922,13 +965,38 @@ Choose $L$ large enough that $3\kappa L^2/(8\pi)$ exceeds $|A'||C_1|L$ with room
 
 The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity as the hypothesis `hE`, instantiated upstream with `w184098` (`P.M71019:22`). It derives the central vanishing `h0` and the real-part nonnegativity from the order of the trivial-character factor (`P.M29129:106–122`), obtains `B ≥ 0` and `A ≥ m` from the eigenspace multiplicities (`P.M29129:127–133`), and proves the total order nonnegative by cases: on the critical line the bridge `v490586` (`P.M28572:16`) rewrites the order sum as `∑ g, θ_γ(g)·χ(g)` and the character positivity closes it (`P.M29129:139–147`); off the line the exact-order table and the sign bounds close it (`P.M29129:148–177`). Passage 1 then supplies the entire continuation `w725925` (`P.M29129:178`), and the zero-location and series-identity conclusions follow (`P.M29129:179–195`).
 
+The record $D$ itself comes from `w131417`, called at `P.M29129:104`.
+Its reading name is [`nonempty_log_deriv_decomposition`](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L194-L196) (`P.M78042:188–190`).
+The hypotheses are the continuation and realization packages `hH` and `hR`, the Dedekind completion package, the right half-plane zero-free input, and the induced-power-sum, cyclic-orthogonality, and character-average identities.
+None of those hypotheses is proved in this module.
+The index set is every pair $(H,\psi)$ with $H$ a subgroup of $\operatorname{Gal}(M/\mathbb Q)$ and $\psi$ a one-dimensional character of $H$ ([the choices](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L197-L205), `P.M78042:191–199`).
+For each pair, `w201118` supplies the entire factor $F_k$, and the ramified correction supplies a factor $E_k$ with a logarithmic-derivative identity.
+The [record function](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L258-L263) is the product $F_kE_k$.
+The coefficient $c_{\sigma k}$ is $\overline{\psi(\sigma)}/|G|$ when $H$ is the cyclic subgroup generated by $\sigma$, and $0$ otherwise ([the coefficient](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L55-L58), `P.M78042:49–52`).
+That support condition is what later restricts the coefficient sum to characters of one cyclic subgroup.
+The lower bound on $\Re s=2$ combines the expression for $F_k$ as an exponential times a possible factor $s-1$, a bound on the real part of the logarithmic series, and the lower bound for $E_k$ ([the product bound](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L208-L231), `P.M78042:202–225`).
+One constant $C$ then works for every index, because the index set is finite.
+It is built as one plus a finite sum of the products of the absolute growth constants and the reciprocals of the lower bounds ([the uniform constant](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L232-L249), `P.M78042:226–243`).
+The exponent $B$ is the sum of the absolute values of the individual growth exponents ([the uniform exponent](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L250-L252), `P.M78042:244–246`).
+Nonvanishing for $\Re s>1/2$ comes from the completed factor $\Xi_k$, which has no zero off the critical line under the stated hypotheses, together with nonvanishing of $E_k$ ([the nonvanishing field](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L264-L270), `P.M78042:258–264`).
+Growth and the lower bound are then read off from $C$ and $B$ ([the bound fields](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L271-L291), `P.M78042:265–285`).
+The conjugate symmetry of the coefficients is the separate lemma `conjCharCoeff_inv` ([the symmetry](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L60-L73), `P.M78042:54–67`).
+The remaining field is the prime-power identity, traced with the series above.
+
+The last assembly input is `w254530`, the positivity hypothesis `hpos` in the statement of `w991658` (`P.M29129:93`, [statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107)). Its reading name is [`isPositivityCompatible`](../Edition/P/Zeta/T/TrivialCharacterPositivity.lean#L27-L28) (`P.M51632 22–23`). For every positive-type $\theta$, the required inequality is $0\le\Re\sum_g\theta(g)\chi(g)$.
+
+The assembly uses it twice. First, `w961033` feeds it the two delta test functions and gives $B\ge0$ and $A\ge m$ ([the call](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L141-L145), `P.M29129 129–133`). That lemma is traced above.
+
+Second, on the critical line it is applied to $\theta_\gamma$ itself, whose positive type comes from `hE`. The pairing sum equals $N(1/2+i\gamma)$ as a complex number, so the cast lemma gives $N\ge0$ there ([the pairing](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L151-L159), `P.M29129 139–147`).
+
+In `P.M20676` the relevant character is `inducedRestrictedCharacter M ρ`. The proof applies the second component `hPD` of the character-theory input package to the induced representation $\rho'$, then uses `hRestrict` to transfer positivity to this character ([the supply](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L37-L47), `P.M20676 31–41`).
+
+The package itself stays a hypothesis, like `hH` and `hR` above. The assembly call then passes this `hpos` ([the call](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L52-L55), `P.M20676 46–49`).
+
 ### Un-inspected upstream dependencies (explicit disclosure)
 
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
-- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
-- The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
-- The assembly inputs `w131417`, `w254530` (called at `P.M29129:104`, `P.M29129:93`). The inputs `w201118` and `w112399` are traced above with `hH` and `hR` as hypotheses.
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.

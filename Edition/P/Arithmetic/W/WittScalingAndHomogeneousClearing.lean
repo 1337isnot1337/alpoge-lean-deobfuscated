@@ -65,12 +65,12 @@ private theorem witt_family_coeff_eq (r : κ → WittVector p S) (u : WittVector
     (hj : j ≤ m) :
     (r i * u).coeff j = MvPolynomial.eval₂Hom (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit) i *
+      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K (m + 1) Unit) i *
         WittVector.map MvPolynomial.C (wittVariables p (fun _ : Unit => m + 1) K ())).coeff j) := by
   have hY : ∀ k ≤ m, (r i).coeff k = (WittVector.map (MvPolynomial.eval₂Hom
       (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2))
-      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit) i)).coeff k := by
+      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K (m + 1) Unit) i)).coeff k := by
     intro k hk
     have hk' : k < m + 1 := by omega
     rw [WittVector.map_coeff]
@@ -112,7 +112,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
       (κ := κ) (m + 1) m 1
     (1 * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hCoeffMem) j hj'
-  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit)
+  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K (m + 1) Unit)
       (m + 1) m i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1))
       (wittVariables p (fun _ : Unit => m + 1) K ())) j hj'
@@ -222,18 +222,18 @@ private theorem clearing_variable_embedding_injective (j : μ) (f : φ) (b : Boo
   rintro (_ | a) (_ | c) h <;> simp_all [clearingVariableEmbedding]
 
 private def boundaryCorrection (p : ℕ) [Fact p.Prime] (n : ℕ) (j : μ) (c : Fin 4) (b : Bool)
-    (R' : φ → JetCoeffIndex (PrimeFieldClosure p) n (Option ζ)) :
-    JetCoeffIndex (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ) :=
+    (R' : φ → WittCoordinatePolynomial (PrimeFieldClosure p) n (Option ζ)) :
+    WittCoordinatePolynomial (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ) :=
   ∑ f, coordVar p (PrimeFieldClosure p) n (.inl (.inr (j, .inl (f, c)))) * pull p (PrimeFieldClosure p) n
       (clearingVariableEmbedding j f b) (R' f)
 
 theorem exists_weighted_cleared_jet_pair (hClearing : Lifts3.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
-    (R : φ → JetCoeffIndex (PrimeFieldClosure p) n ζ) (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k)
+    (R : φ → WittCoordinatePolynomial (PrimeFieldClosure p) n ζ) (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k)
     (τ : (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ → ℝ) (s s' : ℝ)
     (hτ : 0 ≤ s ∧ ∀ f, τ (.inl (.inr (j, .inl (f, 1)))) ≤ s ∧
         τ (.inl (.inr (j, .inl (f, 2)))) ≤ s' ∧
       ∀ i, τ (.inr (j, some (f, true, i))) ≤ s) :
-    ∃ P Q : JetCoeffIndex (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ),
+    ∃ P Q : WittCoordinatePolynomial (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ),
       P ∈ weightAtMost p _ _ τ (τ (.inl (.inr (j, .inr 1))) + s' + (n * k : ℕ) * s) ∧
       P ∈ weightAtMost p _ _ 1 ((n * k + 2 : ℕ) : ℝ) ∧ Q ∈ weightAtMost p _ _ 1 ((n * k + 2 : ℕ) : ℝ) ∧
       ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p] (x : CoordinateFamily p ((Option ι ⊕ μ ×

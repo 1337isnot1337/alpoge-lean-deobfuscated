@@ -18,7 +18,7 @@ open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 def TangentEntrySizeBound : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F}
   (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), 𝓛.Size2 g →
-      FieldInequalityAt 𝓛 c₀ x V A →
+      IsTangentFrameAt 𝓛 c₀ x V A →
   ∀ l, (∀ i, QuotOfSize2 (liftedSizeBound2 (card σ + r) g) (Sum.elim c₀ x) (V i l)) ∧
     ∀ k, QuotOfSize2 (liftedSizeBound2 (card σ + r) g) (Sum.elim c₀ x) (A k l)
 
@@ -37,7 +37,7 @@ structure CoordinateNamingData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq σ
     (nm : Ξ → Φ) : Prop where
   size : 𝓛.Size2 g
   degree : ∀ i, (subst c₀ (𝓛.ρ i)).totalDegree ≤ 2 ^ δ
-  point : FieldInequalityAt 𝓛 c₀ x V A
+  point : IsTangentFrameAt 𝓛 c₀ x V A
   normal : ∀ b, IsTangentVectorAt2 𝓛 c₀ x (ν b)
   names : 𝒩.name.map (fun o => o.elim 0 q) = normalizedColumnExchange2 𝒩.ε x V A ν
   named : ∀ k φ, boxCoord 𝒩.name k = some φ → φ ∈ Set.range nm
@@ -122,7 +122,7 @@ def ChartPointCountSizeBound : Prop := PolynomialBoundProperties → ∀ (σ γ'
   (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F} (ε : Fin s ≃ σ) (c' : γ' → F) (x : σ ⊕ Fin r → F) V A
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F)
-  (span : σ → Fin 𝓛.s ⊕ Fin r'), 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → r' ≤ card σ →
+  (span : σ → Fin 𝓛.s ⊕ Fin r'), 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → r' ≤ card σ →
   (∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) →
   let P := chartExpressionValues 𝓛 c₀ ε W D l' x V A ν span
   P.Finite ∧ P.ncard ≤ agreementSizeBound (card σ + r) 𝓛.s W ∧
@@ -130,7 +130,7 @@ def ChartPointCountSizeBound : Prop := PolynomialBoundProperties → ∀ (σ γ'
 
 def LiftedEquationsRegular : Prop := ∀ (σ γ' : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F} (c' : γ' → F)
-  (x : σ ⊕ Fin r → F) V A, 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → (∀ i, Bounded2 g (combinedRelations 𝓛 γ' i)) ∧
+  (x : σ ⊕ Fin r → F) V A, 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → (∀ i, Bounded2 g (combinedRelations 𝓛 γ' i)) ∧
     IsRegularSystemAt (Finset.univ.map (𝓛.e.trans (Function.Embedding.inl)))
       (fun i => subst (Sum.elim c₀ c') (combinedRelations 𝓛 γ' i)) x
 

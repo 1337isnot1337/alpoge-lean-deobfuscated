@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a doubling step that pairs a state with a chosen renamed copy, then proves
-inductively that geodesic, size, cardinality, error and Gram invariants survive each level
-up to the depth bound.
+Pair a state with a renamed copy at each doubling step. The induction
+tracks the joint law, Witt representation, size and cardinality bounds,
+the error, the counter and the Gram distance up to the prescribed depth.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

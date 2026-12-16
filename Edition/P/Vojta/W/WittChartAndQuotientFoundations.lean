@@ -22,7 +22,7 @@ def IsLiftData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ
     (den : MvPolynomial α (WittVector p K))
     (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ : ℝ)
     (a a' κ E k : ℕ) : Prop :=
-  ∃ 𝒳 : Submodule K (JetCoeffIndex K n (α ⊕ β)), 𝒳 ≤ weightAtMost p _ K 1 k ∧ 𝒳 ≤ weightAtMost p _ K τ γ ∧
+  ∃ 𝒳 : Submodule K (WittCoordinatePolynomial K n (α ⊕ β)), 𝒳 ≤ weightAtMost p _ K 1 k ∧ 𝒳 ≤ weightAtMost p _ K τ γ ∧
     (∀ Q ∈ 𝒳, ∃ B ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 k,
         denominatorFrobeniusPower p K n den ^ E * (Q - leftVariableFrobeniusPower p K n u ^ a * B) ∈
       relationSpace p K n k (rel p K n den num) * weightAtMost p _ K 1 k) ∧
@@ -34,7 +34,7 @@ def WeightedCopyFamily (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {
     (den : MvPolynomial α (WittVector p K))
     (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ : ℝ)
     (κ k : ℕ) : Prop :=
-  ∃ (m : ℕ) (P R : Fin m → JetCoeffIndex K n (α ⊕ β)) (A : Fin m → JetCoeffIndex K n α) (h : MvPolynomial σ K),
+  ∃ (m : ℕ) (P R : Fin m → WittCoordinatePolynomial K n (α ⊕ β)) (A : Fin m → WittCoordinatePolynomial K n α) (h : MvPolynomial σ K),
     (∀ i, P i ∈ weightAtMost p _ K τ γ ∧ P i ∈ weightAtMost p _ K 1 k ∧ R i ∈ weightAtMost p _ K 1 k ∧ A i ∈ weightAtMost p _ K 1 k ∧
       VanishesOnGraph p K n den num (P i - leftVariableFrobeniusPower p K n u * R i)) ∧ h ≠ 0 ∧ h.IsHomogeneous κ ∧
     VanishesOnGraph p K n den num (denominatorFrobeniusPower p K n den * wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) -
@@ -145,7 +145,7 @@ def frobeniusMap (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRing S] [Cha
 theorem coeff_map_frobenius {n : ℕ} {S : Type} [CommRing S] [CharP S p] (y : WittVector p S) :
     frobeniusMap p n S y = y.coeff 0 ^ p ^ (n - 1) := rfl
 
-def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : JetCoeffIndex K n ι :=
+def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : WittCoordinatePolynomial K n ι :=
   (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1)
 
 variable {K : Type} [Field K] {n : ℕ}
@@ -186,19 +186,19 @@ theorem coord_var_mem_weight_at_most_one2 {ι : Type} (hn : 0 < n) (l : ι) :
     coordVar p K n l ∈ weightAtMost p (fun _ : ι => n) K 1 1 :=
   coord_var_mem_weight_at_most hn 1 l
 
-theorem mem_weight_at_most_of_le16 {ι : Type} {ω : ι → ℝ} {a b : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω a)
+theorem mem_weight_at_most_of_le16 {ι : Type} {ω : ι → ℝ} {a b : ℝ} {A : WittCoordinatePolynomial K n ι} (h : A ∈ weightAtMost p _ K ω a)
     (hab : a ≤ b) :
     A ∈ weightAtMost p _ K ω b :=
   mem_weightAtMost_iff.2 fun c hc => (mem_weightAtMost_iff.1 h c hc).trans hab
 
-theorem mem_weight_at_most_of_exact_weight3 {ι : Type} {ω : ι → ℝ} {A : JetCoeffIndex K n ι} {c t₀ : ℝ} (hω : ∀ l, ω l ≤ t₀)
+theorem mem_weight_at_most_of_exact_weight3 {ι : Type} {ω : ι → ℝ} {A : WittCoordinatePolynomial K n ι} {c t₀ : ℝ} (hω : ∀ l, ω l ≤ t₀)
     (h : A ∈ exactWeight p _ K 1 c) : A ∈ weightAtMost p _ K ω (t₀ * c) := by
   refine WeightBounds.relax_weight_bound (ω' := fun _ => t₀) hω le_rfl (mem_weightAtMost_iff.2 fun a ha => le_of_eq ?_)
   rw [← mem_exactWeight_iff.1 h a ha]
   simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum, nsmul_eq_mul, Pi.one_apply]
   exact Finset.sum_congr rfl fun v _ => by ring
 
-theorem prod_mem_weight_at_most_sum11 {ι α : Type} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ)
+theorem prod_mem_weight_at_most_sum11 {ι α : Type} (s : Finset α) (A : α → WittCoordinatePolynomial K n ι) (d : α → ℝ)
     (h : ∀ a ∈ s, A a ∈ weightAtMost p _ K 1 (d a)) : ∏ a ∈ s, A a ∈ weightAtMost p _ K 1 (∑ a ∈ s, d a) := by
   classical
   induction s using Finset.induction_on with
@@ -246,13 +246,13 @@ theorem coeff_zero_frobenius_pow_mem_weight_at_most [CharP K p] {α : Type} (hn 
     (evalWittPolynomial p K (fun a => wittVariables p (fun _ : α => n) K a) F).coeff 0 ^ p ^ (n - 1) ∈
       weightAtMost p (fun _ : α => n) K 1 F.totalDegree := by
   have h : (evalWittPolynomial p K (fun a => wittVariables p (fun _ : α => n) K a) F).coeff 0 ^ p ^ (n - 1) =
-      eval₂ ((frobeniusMap p n (JetCoeffIndex K n α)).comp (WittVector.map (algebraMap K (JetCoeffIndex K n α))))
+      eval₂ ((frobeniusMap p n (WittCoordinatePolynomial K n α)).comp (WittVector.map (algebraMap K (WittCoordinatePolynomial K n α))))
         (fun a => coordVar p K n a) F := by
     rw [← coeff_map_frobenius, evalWittPolynomial, coe_eval₂Hom, eval₂_comp_left]
     rfl
   rw [h, eval₂_eq]
   refine Submodule.sum_mem _ fun a ha => ?_
-  have hc : ((frobeniusMap p n (JetCoeffIndex K n α)).comp (WittVector.map (algebraMap K (JetCoeffIndex K n α))))
+  have hc : ((frobeniusMap p n (WittCoordinatePolynomial K n α)).comp (WittVector.map (algebraMap K (WittCoordinatePolynomial K n α))))
       (F.coeff a) =
       C ((F.coeff a).coeff 0 ^ p ^ (n - 1)) := by
     simp [coeff_map_frobenius, WittVector.map_coeff]
@@ -312,7 +312,7 @@ theorem homogenize_to_degree_ne_zero {e : ℕ} {h : MvPolynomial σ K} (he : h.t
 end Homogenize
 
 theorem jet_relation_of_vanishes_on_graph {α β : Type} {den : MvPolynomial α (WittVector p K)}
-    {num : β → MvPolynomial α (WittVector p K)} {A : JetCoeffIndex K n (α ⊕ β)}
+    {num : β → MvPolynomial α (WittVector p K)} {A : WittCoordinatePolynomial K n (α ⊕ β)}
     (h : ∀ (S : Type) [Field S] [IsAlgClosed S] [Algebra K S] (x : CoordinateFamily p (α ⊕ β) S),
       (evalWittPolynomial p K (x ∘ Sum.inl) den).coeff 0 ≠ 0 →
       (∀ l, evalWittPolynomial p K (x ∘ Sum.inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ Sum.inl) (num l)) →
@@ -361,19 +361,19 @@ theorem grid_block_index_injective {ι ζ φ : Type} (s : Bool) (f : φ) :
 section Approximation3
 variable (p K n) {ι ζ φ : Type} [Fintype φ]
 
-def gridWeightedSum (j : Fin 4) (s : Bool) (R' : φ → JetCoeffIndex K n (Option ζ)) :
-    JetCoeffIndex K n (GridBoundary ι φ ⊕ ExceptionalFamily ζ φ) :=
+def gridWeightedSum (j : Fin 4) (s : Bool) (R' : φ → WittCoordinatePolynomial K n (Option ζ)) :
+    WittCoordinatePolynomial K n (GridBoundary ι φ ⊕ ExceptionalFamily ζ φ) :=
   ∑ f, coordVar p K n (.inl (.inr (.inl (f, j)))) * pull p K n (gridBlockIndex s f) (R' f)
 
-def scaledGridSum (R' : φ → JetCoeffIndex K n (Option ζ)) : JetCoeffIndex K n (GridBoundary ι φ ⊕ ExceptionalFamily ζ φ) :=
+def scaledGridSum (R' : φ → WittCoordinatePolynomial K n (Option ζ)) : WittCoordinatePolynomial K n (GridBoundary ι φ ⊕ ExceptionalFamily ζ φ) :=
   coordVar p K n (.inl (.inr (.inr 1))) * gridWeightedSum p K n 2 true R'
 
-def gridSumCombination (R' : φ → JetCoeffIndex K n (Option ζ)) : JetCoeffIndex K n (GridBoundary ι φ ⊕ ExceptionalFamily ζ φ) :=
+def gridSumCombination (R' : φ → WittCoordinatePolynomial K n (Option ζ)) : WittCoordinatePolynomial K n (GridBoundary ι φ ⊕ ExceptionalFamily ζ φ) :=
   gridWeightedSum p K n 3 false R' + coordVar p K n (.inr none) * gridWeightedSum p K n 2 true R'
 
 def cofactorFrobeniusMulPull {γ σ ν : Type} (c' : Option γ → WittVector p K)
     (cof : MvPolynomial (Option γ ⊕ GridBoundary (σ ⊕ ν) φ) ℤ)
-    (A' : JetCoeffIndex K n (Option σ)) : JetCoeffIndex K n (GridBoundary (σ ⊕ ν) φ) :=
+    (A' : WittCoordinatePolynomial K n (Option σ)) : WittCoordinatePolynomial K n (GridBoundary (σ ⊕ ν) φ) :=
   (evalWittPolynomial p K (fun a => wittVariables p _ K a) (specialize c' cof)).coeff 0 ^ p ^ (n - 1) *
     pull p K n GridBoundary.coordIndex4 A'
 end Approximation3

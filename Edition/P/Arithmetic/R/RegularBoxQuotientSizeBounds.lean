@@ -69,7 +69,7 @@ variable {σ γ' : Type} [Fintype σ] [DecidableEq σ] {s r r' g : ℕ} (𝓛 : 
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F)
 
 theorem quotOfSize_boxCoord_normalizedColumns (hB : PolynomialBoundProperties) (hT : TangentEntrySizeBound) (hS : 𝓛.Size2 g)
-    (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A)
+    (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (k : Incidence (σ ⊕ Fin r) s 𝓛.s r') :
     QuotOfSize2 (liftedSizeBound2 (card σ + r) g + g + 1) (Sum.elim (Sum.elim c₀ c') x)
       (boxCoord (normalizedColumnExchange2 ε x V A ν) k) := by
@@ -112,7 +112,7 @@ theorem card_adaptedRescalingIndex_le (hr' : r' ≤ card σ) :
 
 theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : TangentEntrySizeBound) (hQ : QuotientOfSizeTransfer)
     (hS : 𝓛.Size2 g)
-    (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ)
+    (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ)
     (W D l' b : ℕ)
     {y : F} (P Q : MvPolynomial (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℤ) (hP : Bounded2 b P)
     (hQb : Bounded2 b Q)
@@ -148,7 +148,7 @@ theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : TangentEntr
 
 theorem quotOfSize_chart_value (hB : PolynomialBoundProperties) (hT : TangentEntrySizeBound) (hQ : QuotientOfSizeTransfer)
     (hN : CertificateMapCompatibility)
-    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A)
+    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
     (hr' : r' ≤ card σ) (D W l' : ℕ) (κ : GaussianRayAgreement σ s 𝓛.s r)
     (hκ : κ.BoundedWithUnitMinors (normalizedColumnExchange2 ε x V A ν) W) {y : F}

@@ -323,7 +323,7 @@ theorem unitRhs_bounded (g : ℕ) (i : σ) (a : σ ⊕ Fin r) :
 variable {𝓛} {c : 𝓛.γ → F} {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ Fin r) F}
   {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
 
-theorem jacobian_kernel_trivial (hHeightBound53 : FieldInequalityAt 𝓛 c x V A) (u : σ ⊕ Fin r → F)
+theorem jacobian_kernel_trivial (hHeightBound53 : IsTangentFrameAt 𝓛 c x V A) (u : σ ⊕ Fin r → F)
     (hu : ((evalParamsVars c x).mapMatrix (jacobianMatrix 𝓛)).mulVec u = 0) : u = 0 := by
   have hσ : ∀ j, u (.inl j) = 0 := fun j => by
     have h := congrFun hu (.inl j)
@@ -351,13 +351,13 @@ theorem jacobian_kernel_trivial (hHeightBound53 : FieldInequalityAt 𝓛 c x V A
   · exact hσ j
   · exact congrFun h0 m
 
-theorem jacobian_det_ne_zero (hHeightBound53 : FieldInequalityAt 𝓛 c x V A) : evalParamsVars c x (jacobianMatrix 𝓛).det ≠ 0 := by
+theorem jacobian_det_ne_zero (hHeightBound53 : IsTangentFrameAt 𝓛 c x V A) : evalParamsVars c x (jacobianMatrix 𝓛).det ≠ 0 := by
   intro h0
   rw [RingHom.map_det] at h0
   obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
   exact hu0 (jacobian_kernel_trivial hHeightBound53 u hu)
 
-theorem jacobian_mulVec_tangent (hHeightBound53 : FieldInequalityAt 𝓛 c x V A) (i : σ) :
+theorem jacobian_mulVec_tangent (hHeightBound53 : IsTangentFrameAt 𝓛 c x V A) (i : σ) :
     ((evalParamsVars c x).mapMatrix (jacobianMatrix 𝓛)).mulVec (V i) = evalParamsVars c x ∘ unitRhs 𝓛 i := by
   funext a
   rcases a with j | i'

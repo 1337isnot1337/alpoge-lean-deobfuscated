@@ -1,7 +1,7 @@
 /- Reading edition
-Represents right invertible integer coordinate changes by unimodular matrices, shows their
-reductions modulo q are surjective and transport frame matrices by multiplication, and
-uses this to verify the coordinate change statement.
+Bounds the exceptional primes by counting residue homomorphisms and estimating heights.
+Represents a right-invertible change of coordinates by integer matrices L and R with LR =
+1. Reducing this identity modulo q gives the surjectivity needed to transport the frame.
 -/
 
 import P.NumberFields.S.SlopeReductionAndMetricFoundations

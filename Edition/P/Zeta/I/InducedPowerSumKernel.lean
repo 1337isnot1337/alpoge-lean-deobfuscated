@@ -33,21 +33,21 @@ theorem sum_induced_powers_eq_induced_ker : inducedPowerSum := by
     intro h
     split_ifs with h1
     · simp [h1]
-    · have hNonzero : (ψ h : ℂ) ≠ 1 := fun e => h1 (Units.ext e)
-      rw [geom_sum_eq hNonzero, hPsiPowNEqOne h, sub_self, zero_div]
+    · have hCharNeOne : (ψ h : ℂ) ≠ 1 := fun e => h1 (Units.ext e)
+      rw [geom_sum_eq hCharNeOne, hPsiPowNEqOne h, sub_self, zero_div]
   have hCharacterSum : ∀ χ : H →* ℂˣ,
       ∑ h : H, (χ h : ℂ) = if χ = 1 then (Nat.card H : ℂ) else 0 := by
     intro χ
     split_ifs with h1
     · subst h1
       simp [Nat.card_eq_fintype_card]
-    · have hNonzero : (Units.coeHom ℂ).comp χ ≠ 1 := by
+    · have hCharNeOne : (Units.coeHom ℂ).comp χ ≠ 1 := by
         intro h
         apply h1
         ext a
         have := congrArg (fun f => f a) h
         simpa using this
-      simpa using sum_hom_units_eq_zero ((Units.coeHom ℂ).comp χ) hNonzero
+      simpa using sum_hom_units_eq_zero ((Units.coeHom ℂ).comp χ) hCharNeOne
   have hKerCardEqFilter : Nat.card ψ.ker = (Finset.univ.filter fun h : H => ψ h = 1).card := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun h => MonoidHom.mem_ker)

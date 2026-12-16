@@ -44,9 +44,9 @@ theorem mul_T_pow_mono (sc : InfiniteDepthScaling) {radius9 : ℝ} (hR : 0 ≤ r
     radius9 * sc.T ^ a ≤ radius9 * sc.T ^ b :=
   mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith [sc.hundred_le_T]) hab) hR
 
-theorem TranscendenceBasisAlgSize.mono {C c C' c' : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {r κ m N : ℕ} {ϖ : ℝ≥0}
-    {i₀ kl logTwoSteps : ℕ} (h : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hC : C' ≤ C) (hc : c' ≤ c) :
-    TranscendenceBasisAlgSize C' c' sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps := by
+theorem FilterParameterBounds.mono {C c C' c' : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {r κ m N : ℕ} {ϖ : ℝ≥0}
+    {i₀ kl logTwoSteps : ℕ} (h : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hC : C' ≤ C) (hc : c' ≤ c) :
+    FilterParameterBounds C' c' sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps := by
   have hΘ : (1 : ℝ) ≤ Θ := by linarith [h.theta_ge_hundred]
   refine { h with cBound := ?_, baseLe2 := ?_, alphaSizeBound := ?_ }
   · exact le_trans (by exact_mod_cast hC) h.cBound

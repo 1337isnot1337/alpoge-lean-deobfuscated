@@ -76,12 +76,12 @@ variable (p K) [Fact p.Prime] (n : ℕ) {α β : Type}
   (den : MvPolynomial α (WittVector p K))
   (num : β → MvPolynomial α (WittVector p K))
 
-def denLeadingCoeff : JetCoeffIndex K n α := (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0
+def denLeadingCoeff : WittCoordinatePolynomial K n α := (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0
 
 abbrev LocalizedRing : Type := Localization.Away (denLeadingCoeff p K n den)
 
 def localizedUniversal : CoordinateFamily p α (LocalizedRing p K n den) :=
-  CoordinateFamily.map (IsScalarTower.toAlgHom K (JetCoeffIndex K n α) (LocalizedRing p K n den)).toRingHom
+  CoordinateFamily.map (IsScalarTower.toAlgHom K (WittCoordinatePolynomial K n α) (LocalizedRing p K n den)).toRingHom
     (wittVariables p (fun _ : α => n) K)
 
 theorem universal_den_coeff_zero :
@@ -116,7 +116,7 @@ def localizedLift (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : Coordi
     exact h.pow k)
 
 theorem localizedLift_algebraMap (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p α S)
-    (h : IsUnit ((evalWittPolynomial p K x den).coeff 0)) (r : JetCoeffIndex K n α) :
+    (h : IsUnit ((evalWittPolynomial p K x den).coeff 0)) (r : WittCoordinatePolynomial K n α) :
     localizedLift p K n den hn x h (algebraMap _ _ r) = ev K (fun _ : α => n) x r := by
   rw [localizedLift, IsLocalization.liftAlgHom_apply, IsLocalization.lift_eq]
   rfl
@@ -125,7 +125,7 @@ theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S 
     [Algebra K S]
     (x : CoordinateFamily p (α ⊕ β) S) (h : IsUnit ((evalWittPolynomial p K (x ∘ .inl) den).coeff 0))
     (hEvalRel : ∀ l, evalWittPolynomial p K (x ∘ .inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ .inl) (num l))
-    (A : JetCoeffIndex K n (α ⊕ β)) :
+    (A : WittCoordinatePolynomial K n (α ⊕ β)) :
     ev K _ x A = localizedLift p K n den hn (x ∘ .inl) h (ev K _ (localizedQuotientFamily p K n den num) A) := by
   set ψ := localizedLift p K n den hn (x ∘ .inl) h
   have hTruncateEq : ∀ a, WittVector.truncate n (CoordinateFamily.map ψ.toRingHom (localizedUniversal p K n den) a) =
@@ -202,12 +202,12 @@ private theorem ev_cleared_denominator {p : ℕ} [Fact p.Prime] {K : Type} [Fiel
       (evalWittPolynomial p K (x ∘ Sum.inl) den).coeff 0 ^ p ^ (n - 1) := by
   simp only [denominatorFrobeniusPower, map_pow]
   congr 1
-  have key : ∀ W : WittVector p (JetCoeffIndex K n (α ⊕ β)), ev K (fun _ : α ⊕ β => n) x (W.coeff 0) =
+  have key : ∀ W : WittVector p (WittCoordinatePolynomial K n (α ⊕ β)), ev K (fun _ : α ⊕ β => n) x (W.coeff 0) =
       WittVector.constantCoeff (WittVector.map (ev K _ x).toRingHom W) :=
     fun W => by simp [WittVector.map_coeff]
   rw [key]
   change WittVector.constantCoeff (WittVector.map (ev K _ x).toRingHom
-      (eval₂ (WittVector.map (algebraMap K (JetCoeffIndex K n (α ⊕ β)))) (fun a => wittVariables p _ K (Sum.inl a))
+      (eval₂ (WittVector.map (algebraMap K (WittCoordinatePolynomial K n (α ⊕ β)))) (fun a => wittVariables p _ K (Sum.inl a))
         den)) =
     WittVector.constantCoeff (eval₂ (WittVector.map (algebraMap K S)) (x ∘ Sum.inl) den)
   rw [eval₂_comp_left, eval₂_comp_left, eval₂_comp_left]

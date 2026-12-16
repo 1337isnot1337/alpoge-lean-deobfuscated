@@ -156,7 +156,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound weightedSpanLawsStatement)
 open ArithmeticCore.FixedDegree2.WittSpanCalculus
 
@@ -257,7 +257,7 @@ def stageSlot (s L Θ a : ℕ) : Option (Fin (s + 1)) :=
 def stageSequence {s r : ℕ} {φ : Type} (p : ℕ) [Fact p.Prime] (m Γ T Θ L e : ℕ) {K S : Type} [Field K]
     [CommRing S]
     [Algebra K S] (P : Wiring s r φ) (z : SystemData2 s r φ (WittVector p S))
-        (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r)) (a : ℕ) :
+        (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r)) (a : ℕ) :
     Set S :=
   if a < (Θ + 1) * L then stageSpace p m Γ T (a / L) (s - a % L) P z Q else
       {(z.x P.l₁).coeff 0 ^ (e * p ^ m)}
@@ -265,7 +265,7 @@ def stageSequence {s r : ℕ} {φ : Type} (p : ℕ) [Fact p.Prime] (m Γ T Θ L 
 theorem stage_space_subset_prior_span {s r : ℕ} {φ : Type} {p : ℕ} [Fact p.Prime] {m Γ T Θ L e : ℕ} {K S : Type}
     [Field K]
     [CommRing S] [Algebra K S] {P : Wiring s r φ} {z : SystemData2 s r φ (WittVector p S)}
-    {Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r)}
+    {Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r)}
     {a θ' j : ℕ} (hθ : θ' ≤ Θ) (hjs : j ≤ s) (hSLt : s < j + L) (ha : θ' * L + (s - j) < a) :
     stageSpace p m Γ T θ' j P z Q ⊆
       (Submodule.span K (⋃ b < a, stageSequence p m Γ T Θ L e P z Q b) : Set S) := by

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines singleton prime selections and constructs bounded Witt representatives from
-individual coordinate estimates using block projections and affine height bounds.
+Constructs a one-row lift and combines it with the given lift to decrease one order coordinate by one and replace
+D by D − Y. The second argument assembles bounded Witt representatives from individual coordinate estimates.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

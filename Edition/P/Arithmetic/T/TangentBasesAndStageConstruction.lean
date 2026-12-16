@@ -60,7 +60,7 @@ end Defs
 
 def TangentCramerBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (s r g : ℕ)
   (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F) (x : Fin s ⊕ Fin r → F) V A, 𝓛.Size2 g → s + r ≤ g →
-  FieldInequalityAt 𝓛 c x V A → ∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)
+  IsTangentFrameAt 𝓛 c x V A → ∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)
 
 def RectanglePlaceMatrixConditions : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [Fintype ι] [DecidableEq ι]
   (K D W : ℕ) (x : ι → F) (J : ℝ) (u : Bool → F) (integerShift : InfinitePlace F → RectangleRepresentation ι)
@@ -92,7 +92,7 @@ def StageRepresentativeConstruction (G : ℕ → ℕ) : Prop := ∀ (F : Type) [
   (ν : Matrix (Fin s ⊕ Fin r) (Fin s) F) (L : Fin s → ℝ),
   0 < k → 0 < s → s + r ≤ K → D + 1 ≤ T → T ≤ W → (K + 1) ^ K ≤ W → r * T + 3 ≤ θ + y →
   20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (y + 12 * (K + 1))) ≤ T → W ≤ g →
-  𝓛.Size2 g → FieldInequalityAt 𝓛 c x V A → G g * (height2 c + fieldConstant2 F) ≤ J → ∑ l, ht (x l) ≤ K * J →
+  𝓛.Size2 g → IsTangentFrameAt 𝓛 c x V A → G g * (height2 c + fieldConstant2 F) ≤ J → ∑ l, ht (x l) ≤ K * J →
   ¬ hasSmallTangentRelation x V (J / k) → (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)) →
   RectangleScalingConditions K D W x J u integerShift κ₁ S → AdaptedTangentBasisConditions x V (fun w => rectanglePlaceMatrix (κ₁ w) (u false)) ν L →
   (∀ a, J / k < L a) →

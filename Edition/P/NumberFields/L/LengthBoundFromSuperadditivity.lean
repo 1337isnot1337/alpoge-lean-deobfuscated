@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that an almost superadditive hypothesis yields the stated length bound for every
-pair n ≤ a, by unpacking the box data and bounding the index count by twenty.
+For n ≤ a, derive the length bound from the lattice realization hypothesis. Choose a scaling
+for the mass comparison and use the stage parameter estimates to control the resulting length.
 -/
 
 import P.NumberFields.S.ScaleToLengthReductionPart3

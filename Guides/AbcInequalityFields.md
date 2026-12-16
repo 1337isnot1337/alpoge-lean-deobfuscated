@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, and the replicated shift flag construction.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, the shifted presentation extension used by its `extend` field, the weighted value lift used by its `value` field, the bounded presentation assembly used by its `jacobianMatrix` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -281,30 +281,122 @@ It applies `flag` to the conductor field, a jet term built from `shrink2`, the s
 Finally `data` takes the presentation result, the value field, `conclusion7`, `integral3`, the flag result and the replicated shift flag field, and returns `weightedPresentationStatement`.
 This reduction assembles the field theorems. The argument above uses their statements.
 
+#### Bounded squarefree trace duals
+
+The `code` field is filled at [line 395](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L395) by [`exists_bounded_squarefree_trace_duals`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L427-L531).
+Its type is [`boundedTraceFrameStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L44-L49).
+Fix a number field $F$ and a natural number $g$ with $8\cdot\mathrm{dual}\cdot[F:\mathbb Q]\cdot\mu\le g$.
+Here $\mathrm{dual}$ is `dual_core_variant F` and $\mu$ is `idealApproximationConstant F`.
+The statement gives algebraic integers $s_j\in\mathcal O_F$, indexed by $j$ below $\mathrm{dual}+1$, and coefficient families $c_i$.
+Each $s_j$ has house at most $2g$ and value at least $g/2$ at every infinite place.
+The values $\mathrm{value2}\ s\ (c_i)$ form a [bounded trace dual frame](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L18-L22) at $G=(2g)^{\mathrm{dual}}g$.
+Each $c_i$ also has the weighted coefficient bound at $\log(2g)$ with bound $2G$.
+
+The proof first sets $t=\mu/g$.
+The size hypothesis gives $(1+t)^{\mathrm{dual}+1}-1\le 3/(8[F:\mathbb Q])$ ([lines 437–453](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L437-L453)).
+Each $s_j$ approximates a prescribed target at every infinite place, with error at most $\mu$ ([lines 454–462](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L454-L462)).
+The [target](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L305-L308) has norm $g$ at every infinite place.
+Its last coordinate is $g$ at a real place and $gi$ at a complex place.
+The other coordinates are signed copies of $g$, with the sign read from the place.
+The approximation step `exists_integer_approx_embedding` is used at its statement here.
+Since $16\mu\le g$, the error bound gives the house bound $2g$ and the lower bound $g/2$ for each $s_j$ ([lines 478–487](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L478-L487)).
+
+The coefficients are [selector coefficients](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L300-L303).
+For a subset $J$, the coefficient is a product of slopes over $J$ times a product of constants over the complement.
+The error bound `selector_value_error_bound` is used at its statement here.
+It bounds the distance from each value $\mathrm{value2}\ s\ (c_i)$ to $G$ times a place coordinate vector.
+Summing over the $[F:\mathbb Q]$ place coordinates gives total error at most $3G/4$ at each infinite place ([lines 488–508](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L488-L508)).
+The conversion `bounded_trace_duals_of_approximation` is also used at its statement.
+It turns that approximation into the bounded trace dual frame.
+For the coefficient bound, each slope has absolute value at most $1$ and each constant has absolute value at most $g$ ([lines 509–531](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L509-L531)).
+The weight $e^{\log(2g)|J|}=(2g)^{|J|}$ contributes one factor of $2g$ to each slope in $J$. Each weighted slope and each constant on the complement has absolute value at most $2g$.
+There are $\mathrm{dual}+1$ factors in all, so the product is at most $(2g)^{\mathrm{dual}+1}=2G$.
+
+#### The approximation count assembly
+
+The `codeBound2` field is filled at [lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397).
+The fill applies [`assemble_approximation_count_bound`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L192-L280) to five inputs.
+The inputs are a house ball count, a trace dual cover, an ideal box count, an approximation count bound, and a common approximation statement.
+Those five inputs are used at their statements here.
+The output type is [`traceDualMultiplierStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L50-L55).
+Write $d=[F:\mathbb Q]$ and let $L$ denote `logApproximationScale F`. Fix a bounded trace dual frame $b$ with bound $G\ge1$. Assume $2\log(2dG)+2L+5\le D$ and $0<\varepsilon\le e^{-9D}$.
+The statement gives an algebraic integer $s\in\mathcal O_F$ with house at most $e^{7D}$.
+For every $g$ with integral trace pairings against $b$, one more condition applies.
+If $sg$ is [near a trace dual](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L15-L17) within $\varepsilon$, then $g$ has a [bounded denominator approximation](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L23-L26) at $e^{7D}$, $\varepsilon$ and $D$.
+
+The cover input gives a finite set $T$ of representatives for $g$ up to integral trace pairings ([line 195](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L195)).
+Call a representative bad when it has no bounded denominator approximation.
+The proof chooses $s$ by counting ([lines 207–254](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L207-L254)).
+Suppose that for every $s\in\mathcal O_F$ with house at most $e^{7D}/2$, there were a bad $t$ for which $st$ is within $\varepsilon$ of a trace dual for $b$.
+Then the house ball would be covered by the sets of such $s$, one set per bad $t$.
+The count bound `approximation_count_le_of_cover` caps each such set at $|T|(1+8e^{6D})^{[F:\mathbb Q]}$.
+That lemma is used at its statement here.
+The cover size bound and the scale hypothesis on $D$ make the total smaller than the house ball count.
+So some $s$ avoids every bad representative.
+
+Now fix $g$ as in the statement.
+The cover gives a representative $t$ with $g-t$ having integral trace pairings ([lines 255–265](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L255-L265)).
+Nearness of $sg$ to a trace dual then transfers to nearness of $st$.
+So $t$ is not bad, by the choice of $s$.
+It has a bounded denominator approximation with some $y$ and ideal $I$.
+Replacing $y$ by $y+(g-t)$ keeps the same ideal and the same error sum ([lines 266–280](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L266-L280)).
+That gives the bounded denominator approximation for $g$.
+
+#### Denominator clearing
+
+The `denominator` field is filled at [line 398](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L398) by `bounded_denominator_clearing`.
+That name is [`simultaneous_integral_approximation`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L281-L396).
+Its type is [`SimultaneousIntegralApproximation`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L56-L61).
+Fix a set $S$ in $F$, a scale $D\ge2L+5$ where $L$ again denotes `logApproximationScale F`, and $\varepsilon$ with $0<\varepsilon\le1$.
+Assume every finite subset of $S$ of size at most $5[F:\mathbb Q]D+1$ has a bounded denominator approximation for its sum with parameters $e^{7D}$, $\varepsilon$ and $D$.
+The statement gives a nonzero algebraic integer $a\in\mathcal O_F$ with house at most $e^{4D}$.
+For every $g$ in $S$, the product $ag$ is near a trace dual within $\varepsilon$, against the identity frame.
+
+Write $R=e^{7D}$.
+The hypothesis first gives an approximant $y_g$ for each single $g$ in $S$ ([lines 288–303](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L288-L303)).
+The step `exists_bounded_approximation` is used at its statement here.
+The sum step `approx_sum_of_approx_parts` is also used at its statement.
+It extends the approximants to sums over finite subsets ([line 304](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L304)).
+If $S$ is empty, the proof takes $a=1$ ([lines 305–307](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L305-L307)).
+
+For each infinite place $w$, let $Z_w$ be the supremum of $w(g-y_g)$ over $g$ in $S$ ([lines 309–328](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L309-L328)).
+One chosen element of $S$ nearly attains each $Z_w$, up to a factor of two.
+A small subset $t_0$ of $S$ controls the denominator ideals of all elements of $S$ ([lines 329–359](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L329-L359)).
+Its size is at most $\lceil3[F:\mathbb Q]D\rceil$.
+The inputs `exists_small_inf_of_absNorm_bound` and `log_norm_inf_add_posLog_le` are used at their statements here.
+Adding the place choices to $t_0$ gives a set $t$ of size at most $5[F:\mathbb Q]D+1$ ([lines 360–376](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L360-L376)).
+The log norm bound for $t$ then feeds the choice of $a$ ([lines 377–388](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L377-L388)).
+The algebraic integer $a$ lies in the infimum of the denominator ideals over $t$.
+That infimum sits inside the denominator ideal of every $y_g$, for $g$ in $S$.
+So $ay_g$ has integral trace pairings.
+The choice of $a$ also gives $w(a)Z_w\le\varepsilon$ at every infinite place.
+Hence $w(ag-ay_g)\le\varepsilon$ at every infinite place, which is the required nearness ([lines 389–395](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L389-L395)).
+The step `exists_small_ideal_element2` is used at its statement here.
+
 #### Local generators from a surjective evaluation map
 
-The `base17` field of the encoding package is filled at [line 411](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L411) by [`local_generators_of_surjective_aeval`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L163-L203).
+The `base17` field of the encoding package is filled at [line 411](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L411) by [`local_generators_of_surjective_aeval`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L163-L202).
 Its type is `localKernelGeneratorsReduction`, the implication from `maximalIdealGeneratorsStatement` to `localKernelGeneratorsStatement` ([`ArithmeticPresentationAndJetLiftingInputs.lean:282`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L282)).
 The input says a maximal ideal in $\mathbb{Z}[x_1,\ldots,x_r]$ containing a prime number is generated by $r+1$ polynomials.
 The output concerns the ideal of relations among the chosen elements.
-Given a number field $F$, a tuple $s=(s_1,\ldots,s_r)$ of $\mathcal{O}_F$ whose squarefree values cover $\mathcal{O}_F$, and a maximal ideal $M$ containing every polynomial relation among the $s_i$, there are $r$ relations $f_i$ and a multiplier $t\notin M$.
+Given a number field $F$, a tuple $s=(s_1,\ldots,s_r)$ of $\mathcal{O}_F$ whose squarefree monomials span $\mathcal{O}_F$ over $\mathbb{Z}$, and a maximal ideal $M$ containing every polynomial relation among the $s_i$, there are $r$ relations $f_i$ and a multiplier $t\notin M$.
 For every relation $P$, the product $tP$ lies in the span of the $f_i$ ([lines 119–127](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L119-L127)).
 So $r$ local generators suffice after one multiplier outside $M$.
 
 The proof reduces the generator count by passing to the image of $M$.
 
-1. Let $\varphi$ be evaluation at $s$ as a ring map. It is surjective: every value of the squarefree evaluation is an evaluation of a squarefree sum ([lines 158–162](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L158-L162)), and those values cover $\mathcal{O}_F$ by hypothesis (lines 164–171).
-   The relation ideal is the kernel of $\varphi$ by definition (line 172), and it sits inside $M$.
-2. The preimage of the image ideal $\varphi(M)$ is $M$ itself (lines 173–176). Surjectivity gives the preimage as $M$ joined with the kernel, and the kernel already sits inside $M$.
-3. The image ideal $\varphi(M)$ is maximal (lines 177–179). Under a surjective map it is either everything or maximal, and everything would pull back to everything, against $M$ maximal.
-   It is also nonzero (lines 180–183): the zero ideal maximal would make $\mathcal{O}_F$ a field.
-   The kernel is not $M$ (lines 184–186), since equality would make the image ideal zero. The kernel is prime (line 187).
-4. The residue field $\mathcal{O}_F/\varphi(M)$ has prime characteristic $q$, and the constant polynomial $q$ lies in $M$ (lines 188–193). The cast of $q$ vanishes in the quotient, so it lies in $\varphi(M)$, and step 2 pulls it back into $M$.
-   The input hypothesis then gives $r+1$ polynomials spanning $M$ (line 194).
-5. In the Dedekind domain $\mathcal{O}_F$, the nonzero prime ideal $\varphi(M)$ has a local principal generator: some $\pi\in\varphi(M)$ and $a\notin\varphi(M)$ with $ax=c\pi$ solvable for every $x\in\varphi(M)$ ([lines 138–157](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L157), applied at line 195).
-   Surjectivity lifts $\pi$ and $a$ to polynomials $\pi'$ and $a'$, and step 2 gives $\pi'\in M$ and $a'\notin M$ (lines 196–199).
+1. Let $\varphi$ be evaluation at $s$ as a ring map. It is surjective. Every integer combination of squarefree monomials is a polynomial evaluation ([lines 158–161](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L158-L161)), and those values cover $\mathcal{O}_F$ by hypothesis (lines 164–170).
+   The relation ideal is the kernel of $\varphi$ by definition (lines 171–172), and it sits inside $M$.
+2. The preimage of the image ideal $\varphi(M)$ is $M$ itself (lines 173–175). Surjectivity gives the preimage as $M$ joined with the kernel, and the kernel already sits inside $M$.
+3. The image ideal $\varphi(M)$ is maximal (lines 176–178). Under a surjective map it is either everything or maximal, and everything would pull back to everything, against $M$ maximal.
+   It is also nonzero (lines 179–182): the zero ideal maximal would make $\mathcal{O}_F$ a field.
+   The kernel is not $M$ (lines 183–185), since equality would make the image ideal zero. The kernel is prime (line 186).
+4. The residue field $\mathcal{O}_F/\varphi(M)$ has prime characteristic $q$, and the constant polynomial $q$ lies in $M$ (lines 187–192). The cast of $q$ vanishes in the quotient, so it lies in $\varphi(M)$, and step 2 pulls it back into $M$.
+   The input hypothesis then gives $r+1$ polynomials spanning $M$ (line 193).
+5. In the Dedekind domain $\mathcal{O}_F$, the nonzero prime ideal $\varphi(M)$ has a local principal generator: some $\pi\in\varphi(M)$ and $a\notin\varphi(M)$ with $ax=c\pi$ solvable for every $x\in\varphi(M)$ ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156), applied at line 194).
+   Surjectivity lifts $\pi$ and $a$ to polynomials $\pi'$ and $a'$, and step 2 gives $\pi'\in M$ and $a'\notin M$ (lines 195–198).
 6. The closing lemma [`exists_local_prime_generators`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L44) takes a prime ideal strictly contained in a maximal ideal of a Noetherian ring, $r+1$ generators of the maximal ideal, and a pair $\pi',a'$ with $a'x-c\pi'$ in the prime ideal solvable for every $x$ in the maximal ideal. It returns the $r$ generators and the multiplier.
-   The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 200–203).
+   The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 199–202).
 
 The step 5 helper has a short proof ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156)).
 A nonzero prime ideal $p$ in a Dedekind domain strictly contains its square.
@@ -330,6 +422,30 @@ For $P\in I$, write $P=\sum a_i g_i$. Then $c_jtP=\sum a_ie_i+wg_j$ with $w=\sum
 Modulo $J$, this identity puts the image of $I$ inside $M$ times that image. The step uses $c_jt\notin M$ to write $1$ as a multiple of $c_jt$ plus an element of $M$. In $R/J$ the first resulting term is a multiple of $g_j$ times the image of $w\in I$, and the second lies in $M$ times the image of $P$ (lines 112–128).
 The image is finitely generated because the ring is Noetherian (line 113).
 Nakayama's lemma in determinant form then gives a multiplier $t'$ congruent to $1$ modulo $M$ that kills the image. In particular $t'\notin M$. So $t'P\in J$ for every $P\in I$ (lines 129–136).
+
+#### Maximal generators over a prime
+
+The `maximal` field is filled at [line 410](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L410) by [`maximal_generators_over_prime`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L422-L423) (original module `P.M22257`).
+Its type is [`maximalIdealGeneratorsStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L119-L122). A maximal ideal in $\mathbb{Z}[x_1,\ldots,x_r]$ containing a prime number $p$ is generated by $r+1$ polynomials.
+This is the input consumed at step 4 of the `base17` trace above.
+The proof never uses $p$. Both the primality hypothesis and the membership hypothesis are discarded, and the bound holds for every maximal ideal ([lines 422–423](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L422-L423)).
+
+The argument is induction on $r$ ([`maximal_generators_mv_polynomial_int`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L403-L420)).
+At $r=0$ there are no variables. The constant map from $\mathbb{Z}$ is surjective, so the ring is a principal ideal ring and $M$ has one generator $a$. The constant family with value $a$ spans $M$ (lines 407–412).
+For the step, the equivalence `MvPolynomial.finSuccEquiv` reads polynomials in $r+1$ variables as polynomials in one variable over polynomials in $r$ variables.
+Maximality pulls back along this equivalence, the one-variable step below gives $r+2$ generators, and the equivalence carries them back (lines 413–420).
+
+The one-variable step is [`maximal_generators_polynomial_step`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L346-L390).
+Let $A$ be a Jacobson ring in which every maximal ideal has $n+1$ generators, and let $N$ be a maximal ideal of $A[X]$. The claim is that $N$ has $n+2$ generators.
+
+1. Contract $N$ along the constant map $C\colon A\to A[X]$. The contraction is maximal because $A$ is Jacobson, by the Mathlib lemma `Polynomial.isMaximal_comap_C_of_isJacobsonRing` (lines 350–351). The hypothesis on $A$ gives generators $g$ of the contraction (line 352).
+2. Reduce coefficients modulo the contraction. This gives a surjective map $\varphi\colon A[X]\to (A/\text{contraction})[X]$ (lines 353–355). The target is a polynomial ring over a field, so the image ideal $\varphi(N)$ is principal. Lift its generator back to a polynomial $f$ (lines 356–357).
+3. The kernel of $\varphi$ sits inside the span of the constant generators $C\circ g$. Every coefficient of a kernel element lies in the contraction, which the $g$ span (lines 358–364). That span also sits inside $N$, since each $g_i$ contracts from $N$ (lines 365–369). It follows that $f\in N$. Its image lies in $\varphi(N)$, the preimage of $\varphi(N)$ is $N$ joined with the kernel, and both parts land in $N$ (lines 370–374).
+4. The returned generators are $f$ together with the constant generators $C\circ g$ (lines 375–376). They lie in $N$ by step 3. For the other inclusion, take $x\in N$. Its image $\varphi(x)$ is a multiple of the principal generator, and lifting the multiplier gives $c'$ with $x-c'f$ in the kernel of $\varphi$, hence in the span of $C\circ g$ (lines 381–390).
+
+The induction needs $\mathbb{Z}$ to be a Jacobson ring ([`int_is_jacobson_ring`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L392-L401)).
+For the zero ideal, membership in the Jacobson radical makes $1+x^2$ a unit, which forces $x=0$ (lines 394–399).
+A nonzero prime ideal of $\mathbb{Z}$ is maximal, and a maximal ideal is its own Jacobson radical (lines 400–401).
 
 #### The monomial coefficient identity
 
@@ -411,6 +527,33 @@ Set $y_i=\psi(e_i)$, where $e_i$ is the $i$-th unit vector ([line 32](../Edition
 Evaluating at the unit vector $e_j$ gives $z_j=\varphi(e_j)=\psi(fe_j)$.
 The vector $fe_j$ is column $j$ of $M$, which is $\sum_i M_{ij}e_i$.
 So $z_j=\sum_i y_iM_{ij}$, as required ([lines 33–41](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L33-L41)).
+
+#### The weighted polynomial estimates
+
+The `shrink2` field is filled at [line 403](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L403) by [`weighted_polynomial_estimates`](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L335), which is [`weighted_estimates_from_norm`](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L330-L333).
+Its type is [`weightedPolynomialEstimates`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L87-L93).
+Fix a number field $F$, an $r$-tuple $s$ of elements of $\mathcal{O}_F$ with each house at most $e^\ell$, and bounds $B,B'$.
+A polynomial $P$ has the [weighted bound](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L33-L34) at level $k$ when its degree in each variable is at most $k$ and every coefficient satisfies $|c_\mu|e^{\ell\deg\mu}\le B$.
+The statement gives three estimates.
+The Taylor expansion of $P$ at $s$ has, for every cutoff $m$, the [jet bound](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L31-L32) $e^{2kr}B$ on terms of total degree below $m$. The product of two bounded polynomials has bound $e^{kr}BB'$ at level $k+k'$, and every bounded squarefree coefficient family $c$ is realized by a polynomial at level $1$ with bound $B$ whose value at $s$ is the family value.
+The proof assembles one lemma for each estimate ([lines 330–333](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L330-L333)).
+
+For the Taylor estimate ([lines 192–216](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L192-L216)), each jet coefficient is bounded by a weighted norm sum over the support of $P$.
+That sum bound is used at its statement here.
+Each support term contributes at most $B2^{kr}$, since the coefficient bound gives $B$ and a support exponent has degree at most $kr$.
+The support has at most $(k+1)^r$ exponents, and both $(k+1)^r$ and $2^{kr}$ are at most $e^{kr}$.
+Multiplying the two losses gives $e^{2kr}B$.
+
+For the product estimate ([lines 219–268](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L219-L268)), the degree in each variable is bounded by the sum of the two degree bounds.
+A product coefficient is a sum over pairs of exponents adding to $\nu$.
+Splitting the weight $e^{\ell\deg\nu}$ across each pair bounds every term by $BB'$.
+Only pairs with the first exponent in the support of $P$ can contribute, and there are at most $(k+1)^r\le e^{kr}$ of those.
+So the product bound is $e^{kr}BB'$.
+
+For the realization estimate ([lines 313–328](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L313-L328)), the polynomial is the sum over subsets $J$ of $c_J$ times the squarefree monomial for $J$.
+Its degree in each variable is at most $1$.
+Each coefficient is either some $c_J$, with degree $|J|$, or zero, so the coefficient hypothesis on $c$ gives the bound $B$.
+Evaluating at $s$ returns the family value term by term.
 
 #### The shear inverse
 
@@ -506,6 +649,339 @@ The total splits over the two kinds of subsets (lines 350–361).
 Non-profile terms vanish, because the weight there is exactly $\ell|I|$.
 Profile terms match the old total over exponent vectors, which is at most $E$.
 So replication adds coordinates without changing the parameters or the total.
+
+#### The final assembly
+
+The `data` field is filled at [line 427](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L427) by [`weighted_presentation_reduction`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L235-L341) (original module `P.M41342`).
+Its type is [`weightedPresentationReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L293-L295).
+Its six inputs are a shifted presentation, a value lift, a different lift, a distinguished coordinate, a Taylor shift flag, and replication.
+The output is [`weightedPresentationStatement`](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L57-L73), for a number field $F$, a positive integer $n$ and a natural number $K$.
+
+First pick a small element of the different ideal.
+[`exists_small_nonzero_different`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L60-L61) gives $\delta\ne0$ in the different, with house at most $e^{L}$, where $L$ is the log approximation scale.
+The distinguished coordinate input turns $\delta$ into $\theta$ (line 239).
+Its house is at most the ideal constant times the square of the house of $\delta$, hence at most $e^{3L}$ (lines 241–250).
+
+The shifted presentation input is applied at $\theta$ (line 251).
+It gives $r$ coordinates $s$, two indices, an integer shift $v$, and a scale $\ell$.
+The count satisfies $r\le 9g$, where $d=[F:\mathbb Q]$ and [the field parameter](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L15) is $g=\lceil\log_2 d\rceil+2$.
+Also $s_{i_1}=\theta+v$, no coordinate is an integer of absolute value at most $K$, and $s$ carries a frame at $\Lambda=2\cdot10^6g^2X$ (lines 251–262).
+Here $X=L+\log(K+1)$.
+
+Two representation facts follow.
+The different lift represents each $\delta X_i$ below degree $2$ (lines 266–269). The proof drops the bound part of that input.
+The frame makes the evaluation map on integer combinations of squarefree monomials surjective (line 265).
+So the $\theta$ property gives, for each $i$, a value $a$ with $X_i-aX_{i_1}$ represented below degree $2$ (line 270).
+
+These two facts feed the flag input.
+For each $m$, it gives a Taylor shift flag for $s$ at width $4m$ (line 271).
+The replication input then repeats each coordinate $4n$ times.
+That step needs $m\le n$, so $4m\le4n$, and a size check $\ell m\le500(m+1)^5(\Lambda+g)$ (lines 300–324).
+Monotonicity allows the [stated height bound and total weight bound](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L64-L70). The latter is $n^5 L$ plus the lift bound.
+
+The returned tuple has $r(4n)$ coordinates, each a repeat of some $s_i$ (line 325).
+Its count is at most $40ng$ (lines 327–330).
+House bounds and the off-integer property come from $s$ directly.
+The size bound uses $\ell r\le\Lambda$ from the frame (lines 331–333).
+
+Last, take any $x$ in the ring of integers.
+The value lift writes $x$ with [weighted coefficients](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L38-L39) $|c_J|e^{\ell |J|}$ bounded by $8d^2$ times the house of $x$, plus $e^{2\Lambda}$ (line 335).
+[`exists_replicated_coefficients`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L205-L233) moves those coefficients to the replicated tuple.
+It puts each set in the first copy of its coordinates, so the value and the bound do not change.
+Two inequalities give the required bound. The first is $8d^2\le e^{\text{lift bound}}$ (lines 291–299). The second says that $2\Lambda$ is below the height bound (lines 284–286).
+
+#### Taylor vanishing gives a kernel power
+
+The `power` field is filled at [line 412](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L412) by [`taylor_vanishing_of_generator_property`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L338-L362).
+Its type is [`taylorVanishingReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L283): the local generators statement implies [`taylorVanishingImpliesKernelPower`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L128-L132).
+That output says the following. Fix coordinates $s$ with surjective evaluation, a nonzero $\delta$, and representations of each $\delta X_i$ below degree $2$.
+If the Taylor expansion of $P$ agrees with $0$ below degree $a$, then $P$ lies in the $a$-th power of the evaluation ideal.
+
+The proof is induction on $a$ (lines 340–343). The case $a=0$ is trivial.
+For the step, the induction hypothesis puts $P$ in the $n$-th power (line 343).
+The vanishing hypothesis gives a stronger exponent after shifting variables. Over the field, the shifted polynomial belongs to the $(n+1)$-st power of the variable ideal (line 344).
+Suppose $P$ is not in the $(n+1)$-th power.
+Then the colon ideal of that power by $P$ is not everything, since $1$ in the colon would put $P$ in the power (lines 346–351).
+Take a maximal ideal $M$ containing the colon (line 352).
+
+Two cases finish the step.
+First suppose the evaluation ideal sits inside $M$.
+The local generators input gives relations $f_i$ in the evaluation ideal and a multiplier $t\notin M$ clearing every relation into their span (line 354).
+A cited helper combines those generators with the two power memberships above. It gives $t^nP$ in the $(n+1)$-th power (line 355).
+So $t^n$ lies in the colon, hence in $M$. Primality of $M$ then puts $t$ in $M$, against the choice of $t$ (lines 356–357).
+Next suppose some relation $u$ lies outside $M$.
+Then $u^{n+1}$ lies in the $(n+1)$-th power, so $u^{n+1}$ lies in the colon and hence in $M$.
+Primality again puts $u$ in $M$, a contradiction (lines 358–362).
+The two cited helpers are used at their statements. Their proofs stay upstream.
+
+#### The exact jet lift from approximate lifts
+
+The `jets` field is filled at [line 415](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L415) by [`bounded_taylor_lift_assembly`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L530), which is [`taylor_lift_of_elimination_steps`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L515-L528).
+Its type is [`exactJetLiftReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L287).
+Weighted polynomial estimates, a lift of the leading jet and an approximate lift give [`exactJetLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L142-L145).
+Fix a bounded integral presentation with frame and a polynomial $P$ whose Taylor jet below degree $m$ has weighted bound $B\ge0$.
+It returns $P'$ with the same jet below degree $m$ and a weighted polynomial bound at degree $4m$.
+The bound is $e^{30m^3(r+g)}B+e^{200m^3\Lambda}$, where $g$ is the field parameter.
+
+The approximate lift input runs first, on the Taylor expansion of $P$ (line 518).
+It gives $P_0$ whose jet differs from the jet of $P$ by at most $e^{10m\Lambda}$, with a polynomial bound at degree $3m$.
+So the jet of $P-P_0$ has bound $e^{10m\Lambda}$ (lines 519–520).
+The elimination lemma produces a correction $R$ with the same Taylor coefficients as $P-P_0$ below degree $m$ and a polynomial bound at degree $4m$ (lines 522–523).
+The answer is $P'=P_0+R$ (line 524).
+Its jet agrees with the jet of $P$ below degree $m$, since the jet of $R$ supplies exactly the difference (lines 525–527).
+A cited addition lemma merges the two polynomial bounds. A cited exponential estimate absorbs the smaller terms into $e^{200m^3\Lambda}$ (line 528).
+The elimination, addition, and exponential lemmas are used at their statements.
+
+#### Linear relations from gradients
+
+The `integral3` field is filled at [line 416](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L416) by [`bounded_linear_taylor_relations`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L372), which is [`linear_taylor_relations_of_gradients`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L341-L370).
+Its type is [`distinguishedCoordinateStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L146-L153).
+Given a nonzero $\delta$, it produces a coordinate $\theta$ with house at most the ideal constant times the square of the house of $\delta$.
+It also gives a linear relation property. Suppose one coordinate $s_{i_1}$ equals $\theta$ plus an integer, evaluation is surjective, and each $\delta X_i$ is represented below degree $2$.
+Then each $X_i-aX_{i_1}$ is represented below degree $2$ for some $a$ in the ring of integers.
+
+A cited lemma supplies $\theta$ and its house bound (line 343).
+Fix the coordinates and the representations of the $\delta X_i$.
+The constant term of each representation is $0$ and its linear part is $\delta$ at coordinate $i$ (lines 348–356).
+So $\delta$ times each unit vector lies in the span of the gradients of relations at $s$.
+A cited span lemma then puts each unit vector in the sum of two pieces: multiples of the unit vector at $i_1$, and the gradient span (lines 358–359).
+Write the unit vector at $i$ as $a$ times the unit vector at $i_1$, plus a gradient-span element (lines 360–361).
+A cited lemma turns that element into a relation $P$ whose gradient it is, with value $0$ at $s$ (line 362).
+The Taylor expansion of $P$ then agrees with $X_i-aX_{i_1}$ below degree $2$: constant terms match, and linear coefficients match by the gradient equation (lines 363–370).
+The uniformizer, span, and gradient lemmas are used at their statements.
+
+#### Kernel generators from value lifts
+
+The `generators` field is filled at [line 406](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L406) by [`bounded_kernel_relations`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L357), which is [`bounded_kernel_relations_of_lifts`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L269-L355).
+Its type is [`boundedKernelGeneratorsReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L280): the weighted polynomial estimates and the value lift give [`boundedKernelGeneratorsStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L104-L108).
+That output starts from a bounded presentation frame for $s$ at parameters $\ell$ and $\Lambda$.
+It returns $4^r$ polynomials $\kappa_j$ whose span is the evaluation ideal of $s$.
+Each $\kappa_j$ has weighted bound $e^{8\Lambda}$ at level $2$.
+The estimates input is not used. The proof discards it and uses only the lift.
+
+A cited basis result supplies an integral basis $\omega$ with house controls ([line 271](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L271)).
+The lift writes each $\omega_i$ with weighted coefficients $L_i$ (line 272).
+The map $\sigma$ sends $x$ to the combination of the $L_i$ with the coordinates of $x$ in the basis $\omega$ (line 273).
+Evaluating the squarefree sum of $\sigma x$ at $s$ returns $x$ ([lines 274–286](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L274-L286)).
+Each lift evaluates to its basis element, and the coordinates rebuild $x$.
+
+The generators are indexed by pairs $(J,J')$ of subsets, reindexed by an equivalence with $\mathrm{Fin}\,(4^r)$ ([lines 287–291](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L287-L291)).
+The relation for a pair is the product of the two squarefree monomials minus the squarefree sum of $\sigma$ applied to the product of the corresponding coordinates ([lines 76–78](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L76-L78)).
+A cited span lemma says these relations span the evaluation ideal, using that $\sigma$ is a section (line 292).
+
+For the bound, write $x$ for the product of the coordinates in $J$ and $J'$.
+Each partial product has house at most $e^\Lambda$, since $\ell|J|\le\Lambda$ and $\ell|J'|\le\Lambda$.
+So $x$ has house at most $e^{2\Lambda}$ ([lines 320–333](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L320-L333)).
+The coefficients $\sigma x$ then have a weighted bound from the basis coordinate bound and the lift bounds ([lines 334–343](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L334-L343)).
+A cited degree and weight estimate for the relation, plus a cited error estimate using the frame size condition, closes at $e^{8\Lambda}$ ([lines 344–355](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L344-L355)).
+The basis, span, and estimate lemmas are used at their statements.
+
+#### Bounded shear data
+
+The `normal` field is filled at [line 417](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L417) by [`bounded_taylor_shear_data`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L246), which is [`exists_bounded_taylor_shear_data`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L157-L244).
+Its type is [`boundedShearExistenceStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L215-L220).
+Fix distinct indices $i_1$ and $i_2$, a nonzero $\gamma$, and bounds $\beta\le A$ with $2\le m$.
+Assume every polynomial $\eta$ has a lift $P$ whose Taylor expansion agrees with $\gamma\eta$ below degree $m$.
+For each $i$, also assume there are $a_i^0$ and an integral polynomial $P_i^0$ whose Taylor expansion agrees with $X_i-a_i^0X_{i_1}$ below degree $2$.
+Assume the ideal approximation constant times the house of $\gamma$ is at most $e^\beta$.
+The output is a [`BoundedTaylorRelations`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L182-L190) record: shear coefficients $a$, corrections $h$, and their bounds and relations.
+
+Two cited choice lemmas adjust the linear coefficients.
+One shifts any element by a multiple of $\gamma$ to house at most $e^\beta$.
+The other picks the shift at $i_2$ so every infinite place value lies between $e^A$ and $3e^A$ ([lines 160–161](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L160-L161)).
+Set $a_{i_1}=0$ and $a_i=a_i^0+\gamma t_i$ for $i\ne i_1$, where $t_i$ is the chosen shift ([lines 162–166](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L162-L166)).
+
+The correction starts from the residual $q_i$ of the degree $2$ lift.
+That residual vanishes below degree $2$.
+Applying the inverse shear gives $g_i$, still vanishing below degree $2$ ([lines 167–177](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L167-L177)).
+Set $h_{i_1}=0$. For $i\ne i_1$, $h_i$ keeps the terms of $g_i$ below degree $m$ and replaces each nonzero coefficient $c$ by $c+\gamma\tau(c)$.
+The companion $U_i$ replaces each such coefficient by $-\tau(c)$ ([lines 171–173](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L171-L173)).
+For $i\ne i_1$, comparing coefficients shows that $g_i-h_i-\gamma U_i$ vanishes below degree $m$ ([lines 178–188](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L178-L188)).
+
+The record fields then read off the construction ([lines 189–244](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L189-L244)).
+House bounds away from $i_2$ and coefficient bounds for $h$ come from the shift choice.
+Place bounds at $i_2$ come from the coset choice.
+Vanishing below degree $2$ and total degree below $m$ come from $g_i$ and the truncation.
+For the relation at $i\ne i_1$, the lift hypothesis supplies $P'$ for the remaining $\gamma$ multiple.
+Then $P_i^0+P'$ has Taylor expansion agreeing with the sheared coordinate below degree $m$.
+The choice and shear preservation lemmas are used at their statements.
+
+#### Small coordinate solutions by iteration
+
+The `parameter` field is filled at [line 419](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L419) by [`bounded_implicit_approximation`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L470), which is [`implicit_approximation_by_iteration`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L383-L468).
+Its type is [`smallCoordinateSolutionStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L224-L232).
+Fix distinct indices $i_1$ and $i_2$ and a bounded Taylor relations record $N$.
+Assume $\ell$ and $\beta$ are nonnegative and $\ell+3\beta+3m(r+3)\le A$.
+The output is a family $x$ of polynomials over $F$.
+Each $x_i$ has weighted house sum at most $2e^{\ell-A}$ and zero constant coefficient.
+Each $X_i-a_iX_{i_1}-x_i$ lies in the ideal generated by the jets away from $i_1$, plus terms of degree at least $m$.
+Also $a_{i_2}x_{i_1}+x_{i_2}=X_{i_2}$.
+For $i\ne i_1$, the residual $x_i$ plus $h_i$ evaluated at $x$ has degree at least $m$ in every term.
+
+Each correction $h_i$ vanishes below degree $2$, so it lies in the square of the variable ideal ([lines 384–394](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L384-L394)).
+The place bounds make $a_{i_2}$ nonzero, with house of its inverse at most $e^{-A}$ ([lines 395–406](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L395-L406)).
+Write $\rho=2e^{\ell-A}$. The exponent budget gives $\rho\le1$ ([lines 407–419](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L407-L419)).
+
+The contraction step is the heart of the proof.
+If every $z_i$ has weighted house sum at most $\rho$, then $h_i$ evaluated at $z$ has weighted house sum at most $\rho/2$ ([lines 420–447](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L420-L447)).
+Coefficients of $h_i$ have house at most $e^\beta$, and its support has at most $m^r$ exponents.
+A cited quadratic estimate bounds the evaluation by $m^re^\beta\rho^2$.
+The budget gives $m^re^\beta\rho\le1/2$, which leaves $\rho/2$.
+
+The jets of $N$ are then written as the linear shear term plus $h_i$ evaluated at that term ([lines 448–460](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L448-L460)).
+The answer is the cited implicit iterate at step $m+1$ ([lines 461–468](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L461-L468)).
+Its size bound uses the contraction step and the inverse house bound.
+Zero constant coefficient, the span membership, the linear identity at $i_2$, and the residual degree come from cited iterate lemmas.
+Those lemmas and the quadratic estimate are used at their statements.
+
+#### Residue classes from base digits
+
+The `finite` field is filled at [line 399](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L399) by [`exists_bounded_residue_encoding`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L290).
+That name is [`bounded_residue_encoding_by_digits`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L169-L289).
+Its type is [`boundedResidueLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L62-L65).
+Fix a nonzero $a$ with house at most $e^A$.
+The output is a tuple $t$ with $3$ blocks of $\mathrm{dual}$ entries.
+Each entry has house at most $\mathrm{idealConstant}\cdot e^A$.
+Every $x$ then agrees modulo $a$ with a squarefree-monomial value of $t$.
+The integer coefficients are at most $2^{\mathrm{dual}}(e^A+2)$ in absolute value.
+
+The proof starts with a selector tuple $u$ and an element $\theta$.
+Modulo $a$, each $x$ is a sum over subsets $g$ of selector factors `leadingCoefficientSpace u g` times integer polynomials in $\theta$ ([lines 247–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L247-L262)).
+A positive multiple $M$ of $a$ is chosen below $H^{2^{\mathrm{dual}}}$, where $H=\lfloor e^A\rfloor+1$.
+The three raw blocks are $u_j$, $\theta^{2^j}$, and $H^{2^j}$.
+Each raw entry is replaced by a congruent entry with house at most $\mathrm{idealConstant}\cdot\mathrm{house}(a)$ ([lines 190–198](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L190-L198)).
+
+For the coefficients, each coefficient of these polynomials is reduced modulo $M$.
+Reduction modulo $M$ does not change the class modulo $a$, since $a$ divides $M$.
+The reduced coefficient is written in base $H$.
+Its digits are placed by an inclusion-exclusion sum over subsets ([lines 209–212](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L209-L212)).
+A cited three-block identity turns those digits back into the coefficient polynomials in $\theta$ ([lines 243–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L243-L262)).
+Each digit is below $H$, so each digit is at most $e^A$.
+At most $2^{\mathrm{dual}}$ signed digits are added, which gives the coefficient bound ([lines 263–289](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L263-L289)).
+The selector representation, the multiple $M$, the entry reduction, and the three-block identity are used at their statements.
+
+#### Linear Taylor relations from trace duals
+
+The `conclusion7` field is filled at [lines 407–408](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L407-L408).
+It applies [`weighted_relations_of_taylor_bounds`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L74-L194) to three inputs.
+Those inputs are a trace dual basis, a linear jet identity, and polynomial weight bound laws.
+The result still takes the `shrink2` and `value` fields as inputs.
+Its output type is [`differentLinearLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L109-L113).
+Fix a presentation, an index $i$, and $\delta$ in the different ideal with house at most $e^\Lambda$.
+The output is a polynomial $P$ whose Taylor expansion agrees with $\delta X_i$ below degree $2$.
+The weighted bound for $P$ is at level $4$ with constant $e^{40\Lambda}$.
+
+Take an integral basis $\omega$ and its trace duals $\omega'$.
+Since $\delta$ is in the different, each $\delta\omega'_j$ is an algebraic integer $z_j$ ([lines 75–78](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L75-L78)).
+The `value` field writes each $\omega_j$ and each $z_j$ with bounded coefficients.
+The third part of `shrink2` turns those coefficients into level $1$ polynomials $\Omega_j$ and $L_j$ ([lines 81–89](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L81-L89)).
+Multiplication by $s_i$ on the basis gives an integer matrix $t_{jk}$.
+The lifts satisfy the two matrix identities for $\Omega$ and $L$, with $t$ transposed in the second one ([lines 90–105](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L90-L105)).
+They also satisfy $\sum_j \Omega_j(s)L_j(s)=\delta$, from $\sum_j\omega_j\omega'_j=1$ ([lines 106–115](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L106-L115)).
+The linear jet input then gives the stated congruence for $\sum_j (X_i\Omega_j-\sum_k t_{jk}\Omega_k)L_j$.
+
+Write $E=e^\Lambda$.
+The presentation size gives $8\le E$, rank at most $E$, and the basis and constant bounds used below ([lines 24–73](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L24-L73)).
+The lifts $\Omega_j$ have bound $E^3$, and the lifts $L_j$ have bound $E^4$.
+Each matrix entry $t_{jk}$ is at most $E^3$ in absolute value ([lines 141–162](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L141-L162)).
+So each product term has level $3$ bound $E^{14}$ ([lines 163–190](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L163-L190)).
+Summing over the basis costs one more factor of $E$.
+The total is below $E^{40}=e^{40\Lambda}$ at level $4$ ([lines 191–194](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L191-L194)).
+The trace dual basis, the linear jet identity, and the weight bound laws are used at their statements.
+
+#### Approximate jets from trace interpolation
+
+The `germs` field is filled at [line 414](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L414) by [`trace_interpolation_polynomial_exists`](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L385-L517).
+It takes the `shrink2` field as its only field input.
+Its output type is [`approximateJetLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L138-L141).
+Fix a presentation, a level $m$, and a jet $\eta$ with weighted bound $B\ge0$.
+The output is an integer polynomial $P$.
+The residual jet $\eta$ minus the Taylor expansion of $P$ has bound $e^{10m\Lambda}$.
+The polynomial $P$ has level $3m$ bound $e^{30m^3(r+\mathrm{dual})}B+e^{3m\Lambda}$.
+
+At $m=0$ the proof returns $P=0$ ([lines 387–391](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L387-L391)).
+For $m\ge1$, take the frame coefficients $c_i$ and trace duals $b'_i$ from the presentation.
+The third part of `shrink2` lifts each $c_i$ to a level $1$ polynomial $\Pi_i$ ([lines 392–396](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L392-L396)).
+Form $\Psi$ as a cutoff product.
+The first factor applies `binomialCutoff m` to $\sum_i b'_i\Pi_i$.
+The other factor is the Taylor sum of $\eta$ in the variables $X_i-s_i$, using only degrees below $m$ ([lines 397–399](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L397-L399)).
+Then $Q$ takes the trace of each coefficient of $\Psi$, and $P$ rounds each trace to an integer ([lines 400–419](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L400-L419)).
+
+Every exponent in $\Psi$ has each coordinate at most $3m$ ([lines 420–425](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L420-L425)).
+So $P$ has the stated level $3m$ degree bound.
+A cited trace identity says the low-degree coefficients of the Taylor expansion of $Q$ match $\eta$ ([lines 462–470](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L462-L470)).
+The difference $R$ between $Q$ and $P$ has coefficient house at most $1/2$, by rounding.
+A cited shifted bound turns that into the residual bound $e^{10m\Lambda}$ ([lines 438–461](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L438-L461)).
+For the size of $P$, each rounded trace is at most rank times the coefficient house, plus $1/2$.
+The weighted house bound for $\Psi$ and a cited size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
+The frame data, the cutoff and trace identities, and the size estimates are used at their statements.
+
+#### Shifting and extending a bounded presentation
+
+The `extend` field is filled at [line 404](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L404) by [`bounded_presentation_of_shift`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L165-L239).
+Its type is [`translatedPresentationExtension`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L94-L99).
+The tuple $s'$ has $r'$ generators.
+An embedding $e$ picks out $r$ of them, and each picked generator is $s_i+v_i$ for an integer $v_i$.
+Assume $s$ has a bounded presentation at scale $\Lambda$, with $1\le\ell$, $\ell r'\le\Lambda$, $|v_i|\le e^\ell$, and every $s'_i$ of house at most $e^\ell$.
+The output is a bounded presentation for $s'$ at scale $10\Lambda+5$.
+A bounded presentation has two clauses ([lines 22–27](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L22-L27)): every algebraic integer lifts to squarefree coefficients with a bound, and real coefficients representing zero at every embedding are near integer coefficients representing zero.
+
+Both clauses use one helper ([lines 141–163](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L141-L163)).
+It lifts $x$ in the $s$ coordinates, then rewrites the coefficients for the shifted generators.
+The rewritten coefficients represent $x$ in the $s'$ coordinates and are at most $e^{4\Lambda}(1+\mathrm{house}(x))$.
+The lift clause is that bound, weakened to $e^{10\Lambda+5}$ ([lines 170–174](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L170-L174)).
+
+For the approximation clause, round each real coefficient $x_J$ to an integer $n_J$.
+The rounded value has house at most $e^{2\Lambda}$ ([lines 175–218](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L175-L218)).
+At each embedding, the rounding errors are at most $1/2$, each squarefree monomial in $s'$ is at most $e^{\ell r'}$, and there are $2^{r'}$ terms.
+The helper lifts the rounded value to coefficients $c'$.
+The answer $n-c'$ represents zero.
+Its distance from $x$ is at most $1/2+e^{4\Lambda}(1+e^{2\Lambda})$, which the scale bounds absorb into $e^{10\Lambda+5}$ ([lines 219–239](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L219-L239)).
+The shifted coefficient estimate inside the helper is used at its statement.
+
+#### Weighted value lifts from the frame
+
+The `value` field is filled at [line 405](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L405) by [`bounded_value_lift_of_presentation`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L294-L372).
+Its type is [`weightedValueLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L100-L103).
+Given a bounded presentation with frame at parameters $\ell$ and $\Lambda$, every algebraic integer $x$ has squarefree coefficients $c$ with value $x$ and weighted bound $8d^2\mathrm{house}(x)+e^{2\Lambda}$, where $d=[F:\mathbb Q]$.
+
+The frame gives coefficient families $c_i$, a scale $G$, and trace duals $b'_i$ to the values of the $c_i$ ([lines 296–301](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L296-L301)).
+Set $q_i=\mathrm{Tr}(b'_ix)$ and $X_J=\sum_i q_ic_{iJ}$.
+Then $x$ is the sum of the $q_i$ times the frame values, so $X$ represents $x$ with real coefficients.
+The presentation also lifts $x$ to integer coefficients $c_0$.
+Hence $X-c_0$ represents zero at every embedding ([lines 302–317](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L302-L317)).
+The controlled approximation clause gives integer coefficients $c_1$ representing zero, within $e^\Lambda$ of $X-c_0$ ([line 318](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L318)).
+The answer is $c_0+c_1$, and its value is $x$ ([lines 319–322](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L319-L322)).
+
+For the bound, $2G|q_i|\le 8d\,\mathrm{house}(x)$ ([lines 323–333](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L323-L333)).
+The trace bound gives a factor $d$, and the frame gives $\mathrm{house}(b'_i)G\le4$.
+Summing over the $d$ frame families, with each weighted frame coefficient at most $2G$, gives $|X_J|e^{\ell|J|}\le 8d^2\mathrm{house}(x)$ ([lines 334–351](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L334-L351)).
+The answer differs from $X_J$ by at most $e^\Lambda$, and $e^\Lambda e^{\ell|J|}\le e^{2\Lambda}$ since $\ell r\le\Lambda$ ([lines 352–372](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L352-L372)).
+The trace dual expansion and trace bound lemmas are used at their statements.
+
+#### Assembling the bounded presentation
+
+The `jacobianMatrix` field is filled at [line 402](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L402) by [`parameter_choice_assembly2`](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L357-L490).
+Its type is [`boundedPresentationReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L80-L82): the trace dual frame, trace dual multiplier, simultaneous approximation, residue encoding, frame decomposition, and integer kernel inputs give a bounded presentation.
+The output statement is [`boundedPresentationStatement`](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L29-L32).
+Write $\ell$ for the dual core variant, $X$ for the log approximation scale, and $d$ for the degree.
+The proof sets $D=16\ell X$, $A=4D$, and $\Lambda=10^5\ell^2X$ ([lines 362–383](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L362-L383)).
+
+The frame input gives $\ell+1$ generators $s^c$ with a trace dual frame at $G=(2g)^\ell g$, where $g$ is $\lceil 8\ell d\cdot\mathrm{idealApproximationConstant}(F)\rceil$ ([lines 364–369](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L364-L369)).
+The multiplier input gives one more generator $s'$ of house at most $e^{7D}$ ([lines 388–389](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L388-L389)).
+The simultaneous approximation input gives a nonzero $a$ of house at most $e^A$.
+If $h$ pairs integrally with the frame and $s'h$ is near its trace dual, then $ah$ is near the trace dual of $\mathcal O_F$ ([lines 390–403](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L390-L403)).
+The residue encoding input gives $3\ell$ generators for residues modulo $a$ ([line 404](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L404)).
+The frame decomposition input gives $\ell+1$ more generators adapted to $a$ ([lines 406–407](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L406-L407)).
+
+The presentation tuple appends the four blocks: $s^c$, then $s'$, then the residue generators, then the decomposition generators ([lines 408–420](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L408-L420)).
+That is $5\ell+3$ generators, at most $7\ell$ since $\ell\ge2$.
+Every generator has house at most $e^{200\ell X}$ ([lines 425–447](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L425-L447)).
+A cited assembly lemma then reduces the presentation clauses to one approximation obligation, with the integer kernel input passed to it ([lines 452–453](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L452-L453)).
+Given approximation data, a cited lemma produces $h$ matching the trace data.
+The omitted generator $s'$ puts $h$ in the set that $a$ controls.
+For each $x\in\mathcal O_F$, the residue and decomposition blocks give an integer within $1/4$ of $\mathrm{Tr}(hx)$ by the total error estimate. Since this holds for every $x$, the traces are integral ([lines 454–490](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L454-L490)).
+The scale bounds and the approximation lemmas in this last step are used at their statements.
 
 <!-- passage-translation:end -->
 

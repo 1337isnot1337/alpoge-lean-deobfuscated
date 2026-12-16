@@ -33,7 +33,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [AbcInequalityFields.Statement](project-13/AbcInequalityFields.lean) | project-13 | `Statements.AbcInequalityFieldsProved` | Draft |
 | [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | **Checked** · The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement. |
 | [AbcInequalityRelative.RelativeForm](project-13/AbcInequalityRelativeA.lean) | project-13 | `Statements.AbcInequalityRelativeProvedA` | Draft |
-| [AbcInequalityRelative.AllDegrees](project-02/AbcInequalityRelativeB.lean) | project-02 | `Statements.AbcInequalityRelativeProvedB` | Draft |
+| [AbcInequalityRelative.AllDegrees](project-02/AbcInequalityRelativeB.lean) | project-02 | `Statements.AbcInequalityRelativeProvedB` | **Checked** · The height, radical and both sets of explicit constants agree by reduction. AllDegrees pairs the bounds for every number field in order of radical coefficient, first 2 + 1/(t+1) and then 1 + 1/(t+1). RelativeForm is part A. |
 | [ArtinHolomorphy.Statement](project-zeros/ArtinHolomorphy.lean) | project-zeros | `Statements.ArtinHolomorphyProved` | Draft |
 | [BogomolovMiyaokaYau.Statement](project-02/BogomolovMiyaokaYau.lean) | project-02 | `Statements.BogomolovMiyaokaYauProved` | Draft |
 | [BombieriLangConjecture.BombieriLangBound](project-05/BombieriLangConjectureA.lean) | project-05 | `Statements.BombieriLangConjectureProvedA` | Draft |
@@ -42,7 +42,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [BombieriLangHeights.WithForms](project-05/BombieriLangHeightsC.lean) | project-05 | `Statements.BombieriLangHeightsProvedC` | Draft |
 | [BombieriLangHeights.ExplicitlyComputed](project-09/BombieriLangHeightsD.lean) | project-09 | `Statements.BombieriLangHeightsProvedD` | Draft |
 | [BombieriLangHypersurface.Statement](project-04/BombieriLangHypersurface.lean) | project-04 | `Statements.BombieriLangHypersurfaceProved` | Draft |
-| [ClassGroupsAndFields.Statement](project-11/ClassGroupsAndFields.lean) | project-11 | `Statements.ClassGroupsAndFieldsProved` | Draft |
+| [ClassGroupsAndFields.Statement](project-11/ClassGroupsAndFields.lean) | project-11 | `Statements.ClassGroupsAndFieldsProved` | **Checked** · The five-exponential and six-exponential estimates are separate conclusions. The two sets of definitions agree with their public counterparts, and the final conjunction supplies both bounds. |
 | [DedekindConjecture.Quotient](project-zeros/DedekindConjectureC.lean) | project-zeros | `Statements.DedekindConjectureProvedC` | Draft |
 | [DedekindConjecture.Compositum](project-zeros/DedekindConjectureE.lean) | project-zeros | `Statements.DedekindConjectureProvedE` | Draft |
 | [EffectiveFaltings.Statement](project-02/EffectiveFaltings.lean) | project-02 | `Statements.EffectiveFaltingsProved` | Draft |

@@ -191,7 +191,7 @@ theorem period_encoding_remainder_mem_filtration (hClearing : Lifts3.Homogeneous
         PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n
           (fun i => scale36 * evalParamsVars (fun a => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c a)) t (𝒜.z j f i))
               k ⊔ submod) :
-    ∃ P R : JetCoeffIndex (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ),
+    ∃ P R : WittCoordinatePolynomial (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ),
       P ∈ weightAtMost p _ _ τ (τ (.inl (.inr (j, .inr 1))) + s' j + (n * k : ℕ) * s j) ∧
           P ∈ weightAtMost p _ _ 1 k' ∧
       R ∈ weightAtMost p _ _ 1 k' ∧

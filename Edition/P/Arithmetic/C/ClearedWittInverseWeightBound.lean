@@ -64,7 +64,7 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.FrobeniusLiftRelations ArithmeticCore.UniformSelection.IntegralCoefficientBound WittDescentBound in
 theorem mem_scaledGerm_succ_of_mul_mem {j E K : ℕ} (hj : j % 3 ≠ 1) (hE : E ≤ D.c) (hK : K ≤ 2 * D.c ^ 2)
-    {B : JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)} (hB : B ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.c)
+    {B : WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)} (hB : B ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.c)
     (hMemWeight4 : B ∈ weightAtMost p _ (PrimeFieldClosure p) D.τ D.c)
     (h : D.pullLeft D.denominatorFrobeniusPower2 ^ E * B ∈ (D.scaledGermValuation j ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 K) :
     B ∈ D.scaledGermValuation (j + 1) := by
@@ -123,7 +123,7 @@ theorem mem_scaledGerm_succ_of_mul_mem {j E K : ℕ} (hj : j % 3 ≠ 1) (hE : E 
   have hGCast : ((g : ℕ) : ℝ) = D.c + 1 := by rw [hg]; push_cast; ring
   have e1 : (1 - frobTrue) * S = 1 - frobTrue ^ g := by
     have := geom_sum_mul frobTrue g
-    linear_combination (-1 : JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) * this
+    linear_combination (-1 : WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) * this
   have e2 : 1 - (1 - frobTrue ^ g) ^ E = frobTrue ^ g * C := by
     have := geom_sum_mul (1 - frobTrue ^ g) E
     rw [← hC] at this
@@ -175,13 +175,13 @@ section Helpers
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {ι : Type}
 
-theorem one_mem_weightAtMost_zero : (1 : JetCoeffIndex K n ι) ∈ weightAtMost p (fun _ : ι => n) K 1 0 := by
+theorem one_mem_weightAtMost_zero : (1 : WittCoordinatePolynomial K n ι) ∈ weightAtMost p (fun _ : ι => n) K 1 0 := by
   simpa using pow_mem_weight_le (p := p) (zero_mem (weightAtMost p (fun _ : ι => n) K 1 0)) 0
 
-def denominatorFiltration2 (d : JetCoeffIndex K n ι) (hd : d ≠ 0) (lam : ℝ) : WittAuxiliary.Filtration2 (FractionRing (JetCoeffIndex K n ι)) where
+def denominatorFiltration2 (d : WittCoordinatePolynomial K n ι) (hd : d ≠ 0) (lam : ℝ) : WittAuxiliary.Filtration2 (FractionRing (WittCoordinatePolynomial K n ι)) where
   F x :=
     { carrier := {y | ∃ B ∈ weightAtMost p (fun _ : ι => n) K 1 (lam * x),
-        algebraMap _ (FractionRing (JetCoeffIndex K n ι)) d ^ x * y = algebraMap _ _ B}
+        algebraMap _ (FractionRing (WittCoordinatePolynomial K n ι)) d ^ x * y = algebraMap _ _ B}
       zero_mem' := ⟨0, zero_mem _, by simp⟩
       add_mem' := by
         rintro a b ⟨B, hB, h⟩ ⟨B', hB', h'⟩
@@ -192,7 +192,7 @@ def denominatorFiltration2 (d : JetCoeffIndex K n ι) (hd : d ≠ 0) (lam : ℝ)
   one := ⟨1, by simpa using one_mem_weightAtMost_zero (p := p) (K := K) (n := n) (ι := ι), by simp⟩
   mul := by
     rintro x x' a b ⟨B, hB, h⟩ ⟨B', hB', h'⟩
-    have hd' : algebraMap _ (FractionRing (JetCoeffIndex K n ι)) d ≠ 0 :=
+    have hd' : algebraMap _ (FractionRing (WittCoordinatePolynomial K n ι)) d ≠ 0 :=
       (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hd
     refine ⟨B * B', ?_, ?_⟩
     · have := mul_mem_weightAtMost hB hB'
@@ -201,10 +201,10 @@ def denominatorFiltration2 (d : JetCoeffIndex K n ι) (hd : d ≠ 0) (lam : ℝ)
     · rw [zpow_add₀ hd', map_mul, ← h, ← h']
       ring
 
-theorem denominatorFiltration_monotone2 (d : JetCoeffIndex K n ι) (hd : d ≠ 0) {lam : ℝ}
+theorem denominatorFiltration_monotone2 (d : WittCoordinatePolynomial K n ι) (hd : d ≠ 0) {lam : ℝ}
     (hdl : d ∈ weightAtMost p (fun _ : ι => n) K 1 lam) : Monotone (denominatorFiltration2 (p := p) d hd lam).F := by
   intro x x' hxx' y ⟨B, hB, h⟩
-  have hd' : algebraMap _ (FractionRing (JetCoeffIndex K n ι)) d ≠ 0 :=
+  have hd' : algebraMap _ (FractionRing (WittCoordinatePolynomial K n ι)) d ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hd
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, x' = x + k := ⟨(x' - x).toNat, by omega⟩
   refine ⟨d ^ k * B, ?_, ?_⟩
@@ -219,9 +219,9 @@ end Helpers
 theorem hasClearedWittInverseWeightBound (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) :
     HasClearedWittInverseWeightBound p K n := by
   intro ι c placeDividesInt hn hD0 hDegBound E hE j hj
-  have : CharP (FractionRing (JetCoeffIndex K n ι)) p :=
-    charP_of_injective_algebraMap (algebraMap K (FractionRing (JetCoeffIndex K n ι))).injective p
-  set d : FractionRing (JetCoeffIndex K n ι) := algebraMap _ _ (placeDividesInt.coeff 0) with hdDef
+  have : CharP (FractionRing (WittCoordinatePolynomial K n ι)) p :=
+    charP_of_injective_algebraMap (algebraMap K (FractionRing (WittCoordinatePolynomial K n ι))).injective p
+  set d : FractionRing (WittCoordinatePolynomial K n ι) := algebraMap _ _ (placeDividesInt.coeff 0) with hdDef
   have hd : d ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hD0
   set lam : ℝ := c * p / p ^ n with hLamDef2
   have hCoeffMem : ∀ i < n, placeDividesInt.coeff i ∈ weightAtMost p (fun _ : ι => n) K 1 (lam * p ^ i) := fun i hi => by
@@ -231,7 +231,7 @@ theorem hasClearedWittInverseWeightBound (p : ℕ) [Fact p.Prime] (K : Type) [Fi
   have hc0 : placeDividesInt.coeff 0 ∈ weightAtMost p (fun _ : ι => n) K 1 lam := by simpa using hCoeffMem 0 hn
   have hm := denominatorFiltration_monotone2 (p := p) (placeDividesInt.coeff 0) hD0 hc0
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  set X : WittVector p (FractionRing (JetCoeffIndex K (m + 1) ι)) :=
+  set X : WittVector p (FractionRing (WittCoordinatePolynomial K (m + 1) ι)) :=
     WittVector.teichmuller p d⁻¹ * WittVector.map (algebraMap _ _) placeDividesInt with hXDef2
   have hXCoeff : ∀ i, X.coeff i = d⁻¹ ^ p ^ i * algebraMap _ _ (placeDividesInt.coeff i) := fun i => by
     rw [hXDef2, WittAuxiliary.teichmuller_mul_coeff2, WittVector.map_coeff]

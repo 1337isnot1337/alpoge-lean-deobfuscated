@@ -16,10 +16,10 @@ section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) {α β : Type}
 
 variable (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K))
-def HasClearedWittInverseWeightBound : Prop := ∀ {ι : Type} (c : ℕ) (wittVec2 : WittVector p (JetCoeffIndex K n ι)), 0 < n →
+def HasClearedWittInverseWeightBound : Prop := ∀ {ι : Type} (c : ℕ) (wittVec2 : WittVector p (WittCoordinatePolynomial K n ι)), 0 < n →
     wittVec2.coeff 0 ≠ 0 →
   (∀ j < n, wittVec2.coeff j ∈ weightAtMost p _ K 1 (c * (p : ℝ) ^ (j + 1) / p ^ n)) →
-  ∀ E : WittVector p (FractionRing (JetCoeffIndex K n ι)), WittVector.map (algebraMap _ _) wittVec2 * E = 1 →
+  ∀ E : WittVector p (FractionRing (WittCoordinatePolynomial K n ι)), WittVector.map (algebraMap _ _) wittVec2 * E = 1 →
       ∀ j < n,
     ∃ B ∈ weightAtMost p (fun _ : ι => n) K 1 (n * c * (p : ℝ) ^ (j + 1) / p ^ n),
       algebraMap _ _ (wittVec2.coeff 0 ^ (n * p ^ j)) * E.coeff j = algebraMap _ _ B

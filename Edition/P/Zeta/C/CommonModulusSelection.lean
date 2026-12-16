@@ -77,7 +77,7 @@ private theorem exists_modulus_in_log_window2 (c' : ℕ) {T Θ height6 : ℝ} (h
 theorem exists_common_modulus_box_approx (hH : BandApproximantExists) (c' : ℕ) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint),
     ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     (∀ (α : CoordIndex2 κ m) (Q : ℕ) [NeZero Q], sc.T ^ (1 / 2000 : ℝ) ≤ Real.log Q →
       Real.log Q ≤ sc.T ^ (1 / 1000 : ℝ) → Nonempty (w.VanishingWeights sc Q (windowIndicatorSum g i₀ kl logTwoSteps α))) →
     ∀ height6 : ℝ, 1 ≤ height6 → Real.log height6 ≤ Θ ^ 2 →

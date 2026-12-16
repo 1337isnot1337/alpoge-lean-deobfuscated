@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the shear chain step and combines prime selection estimates for restrictions,
-matrix transformations and block sums to obtain the lift order step.
+Proves the shear chain step and shows how the degree and order conditions in AbcCriteria
+behave under restriction, order-compatible matrix multiplication and block sums.
 -/
 
 import P.NumberFields.L.LocalRowOperationsAndBlockShears

@@ -37,7 +37,7 @@ structure Data2 (p : ℕ) [Fact p.Prime] (α β κ : Type) [Fintype α] [Fintype
   deg_le : ∀ i, (ρ i).totalDegree ≤ N
   tauBounds : ∀ l, 0 ≤ τ l ∧ τ l ≤ t
   denNeZero : denominatorFrobeniusPower p (PrimeFieldClosure p) n (β := β) den ≠ 0
-  T : JetCoeffIndex (PrimeFieldClosure p) n (α ⊕ β) →ₗ[PrimeFieldClosure p] JetCoeffIndex (PrimeFieldClosure p) n (α ⊕ β)
+  T : WittCoordinatePolynomial (PrimeFieldClosure p) n (α ⊕ β) →ₗ[PrimeFieldClosure p] WittCoordinatePolynomial (PrimeFieldClosure p) n (α ⊕ β)
   pullCommute : ∀ F A, T (pull p (PrimeFieldClosure p) n .inl F * A) = pull p (PrimeFieldClosure p) n .inl F * T A
   T_one : T 1 = denominatorFrobeniusPower p (PrimeFieldClosure p) n (β := β) den ^ n
   weightBound8 : ∀ (ω : α ⊕ β → ℝ) (t₀ δ : ℝ) A, 0 ≤ t₀ → (∀ l, 0 ≤ ω l ∧ ω l ≤ t₀) →
@@ -54,19 +54,19 @@ namespace Data2
 variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [Fintype κ]
   (D : Data2 p α β κ)
 
-def denominatorFrobeniusPower2 : JetCoeffIndex (PrimeFieldClosure p) D.n α := (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) D.den).coeff 0 ^ p ^ (D.n - 1)
+def denominatorFrobeniusPower2 : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α := (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) D.den).coeff 0 ^ p ^ (D.n - 1)
 
-abbrev Field : Type := FractionRing (JetCoeffIndex (PrimeFieldClosure p) D.n α)
+abbrev Field : Type := FractionRing (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α)
 
 def localizedUniversal : CoordinateFamily p α D.Field := fun a =>
-  WittVector.map (algebraMap (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p) a)
+  WittVector.map (algebraMap (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) D.Field) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p) a)
 
 def inverseDenominator : WittVector p D.Field := Ring.inverse (evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal D.den)
 
 def trivialAbelianVariety : CoordinateFamily p (α ⊕ β) D.Field := Sum.elim D.localizedUniversal fun l =>
     D.inverseDenominator * evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.num l)
 
-def graphEval2 : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] D.Field := ev (PrimeFieldClosure p) _ D.trivialAbelianVariety
+def graphEval2 : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] D.Field := ev (PrimeFieldClosure p) _ D.trivialAbelianVariety
 
 def span_bounded_elements_eq_top (b : ℝ) : Submodule (PrimeFieldClosure p) D.Field :=
   evalSpace p (PrimeFieldClosure p) D.n (fun o : Option α => o.elim D.inverseDenominator D.localizedUniversal) b
@@ -76,13 +76,13 @@ def differenceChartEquations : Submodule (PrimeFieldClosure p) D.Field :=
 
 def IsForwardChain (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) : Prop :=
   𝒞 0 = ⊥ ∧ (∀ a < D.len, 𝒞 (a + 1) ≤ D.span_bounded_elements_eq_top D.k ∧ ∀ q ∈ 𝒞 (a + 1),
-    ∃ P R : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ _ (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ _ 1 D.k ∧
+    ∃ P R : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ _ (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ _ 1 D.k ∧
         R ∈ weightAtMost p _ _ 1 D.k ∧
       q ∈ Submodule.span (PrimeFieldClosure p) {D.graphEval2 P} * D.span_bounded_elements_eq_top D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ∧
       D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ∧
   (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k
 
-def auxiliaryPolys : CoordinateFamily p (Option (β ⊕ κ)) (JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) := fun i =>
+def auxiliaryPolys : CoordinateFamily p (Option (β ⊕ κ)) (WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) := fun i =>
   eval₂ (WittVector.map C) (wittVariables p _ (PrimeFieldClosure p)) (augmentedGraphEquations D.den D.num D.ρ i)
 
 def stageFactor (j : ℕ) : (α ⊕ β) ⊕ Bool := if j % 3 = 1 then .inl (.inl (D.u (j / 3))) else .inr true
@@ -93,15 +93,15 @@ def bound (j : ℕ) : ℝ :=
   if j % 3 = 1 then ((D.H + 1) * (D.H + 2) ^ (j / 3) : ℕ) * D.γ (j / 3) +
       (D.t * (D.n * D.N + D.N + 1) : ℕ) else D.c
 
-def scaledGermValuation (j : ℕ) : Submodule (PrimeFieldClosure p) (JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) :=
+def scaledGermValuation (j : ℕ) : Submodule (PrimeFieldClosure p) (WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) :=
   wittNullSpace p D.n D.k' (augmentedGraphEquations D.den D.num D.ρ) D.stageFactor D.to_exp_poly D.τ D.bound j
 
-def relationSubmodule3 : Submodule (PrimeFieldClosure p) (JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) := relationSpace p (PrimeFieldClosure p) D.n D.k' D.auxiliaryPolys
+def relationSubmodule3 : Submodule (PrimeFieldClosure p) (WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) := relationSpace p (PrimeFieldClosure p) D.n D.k' D.auxiliaryPolys
 
-def pullLeft : JetCoeffIndex (PrimeFieldClosure p) D.n α →ₐ[PrimeFieldClosure p] JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool) :=
+def pullLeft : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α →ₐ[PrimeFieldClosure p] WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool) :=
   pull p (PrimeFieldClosure p) D.n fun a => .inl (.inl a)
 
-def liftGraphVars : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool) :=
+def liftGraphVars : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool) :=
   pull p (PrimeFieldClosure p) D.n .inl
 
 def eq_inner_of_bounded : ℕ := (D.N + 2) * (D.k + 1)
@@ -114,7 +114,7 @@ def globalWeightBound : ℕ := 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.le
 def denominatorExponent3 : ℕ := D.n * D.globalWeightBound
 
 def CoverStage (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) : Prop :=
-  ∀ y ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a), ∀ Q : JetCoeffIndex (PrimeFieldClosure p) D.n α,
+  ∀ y ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a), ∀ Q : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α,
     algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y →
     D.pullLeft Q ∈ (D.scaledGermValuation (3 * a) ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ)
 
@@ -259,10 +259,10 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 
 private theorem graph_family_inl_eq_localized : D.trivialAbelianVariety ∘ Sum.inl = D.localizedUniversal := rfl
 
-private theorem localized_eval_eq_algebra_map (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) :
+private theorem localized_eval_eq_algebra_map (F : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) :
     ev (PrimeFieldClosure p) (fun _ : α => D.n) D.localizedUniversal F = algebraMap _ D.Field F := by
   have h : ev (PrimeFieldClosure p) (fun _ : α => D.n) D.localizedUniversal =
-      IsScalarTower.toAlgHom (PrimeFieldClosure p) (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field := by
+      IsScalarTower.toAlgHom (PrimeFieldClosure p) (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) D.Field := by
     refine MvPolynomial.algHom_ext fun v => ?_
     rw [ev_X, IsScalarTower.coe_toAlgHom', localizedUniversal, WittVector.map_coeff]
     simp [wittVariables, v.2]
@@ -271,7 +271,7 @@ private theorem localized_eval_eq_algebra_map (F : JetCoeffIndex (PrimeFieldClos
 
 private theorem localized_witt_eval_eq_map (P : MvPolynomial α (ResidueClosureWittVectors p)) :
     evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal P =
-      WittVector.map (algebraMap (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field)
+      WittVector.map (algebraMap (WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) D.Field)
           (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) P) := by
   rw [evalWittPolynomial, evalWittPolynomial, coe_eval₂Hom, coe_eval₂Hom, eval₂_comp_left]
   congr 1
@@ -302,7 +302,7 @@ theorem den_mul_graph_coord_eq_num (l : β) :
       D.inverseDenominator * evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.num l) from rfl,
     ← mul_assoc, den_mul_inverse_den_eq_one, one_mul]
 
-theorem gen_succ_pull (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) : D.graphEval2 (pull p (PrimeFieldClosure p) D.n .inl F) =
+theorem gen_succ_pull (F : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) : D.graphEval2 (pull p (PrimeFieldClosure p) D.n .inl F) =
     algebraMap _ D.Field F := by
   rw [graphEval2, (D.split_gadget_property_all_levels Sum.inl Sum.inl_injective).2.2.1, graph_family_inl_eq_localized, localized_eval_eq_algebra_map]
 
@@ -331,7 +331,7 @@ namespace Data2
 variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [Fintype κ]
   (D : Data2 p α β κ)
 
-private theorem lift_graph_pull_inl_eq_lift_base (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) : D.liftGraphVars (pull p (PrimeFieldClosure p) D.n .inl F) =
+private theorem lift_graph_pull_inl_eq_lift_base (F : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α) : D.liftGraphVars (pull p (PrimeFieldClosure p) D.n .inl F) =
     D.pullLeft F := by
   have h1 : pull p (PrimeFieldClosure p) D.n (Sum.inl : α → α ⊕ β) F =
       ev (PrimeFieldClosure p) _ (fun s => wittVariables p (fun _ : α ⊕ β => D.n) (PrimeFieldClosure p) (Sum.inl s)) F := rfl
@@ -349,8 +349,8 @@ private theorem map_pull_rel (l : β) :
     eval₂_mul, eval₂_rename, eval₂_X, Function.comp_def]
 
 theorem transfer {b e : ℕ} (hb : 1 ≤ b) (hTwoBLeK : 2 * b ≤ D.k') (he : e * D.N ≤ b)
-    {A : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)}
-    {Q : JetCoeffIndex (PrimeFieldClosure p) D.n α} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) (hQ : Q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b)
+    {A : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β)}
+    {Q : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) (hQ : Q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b)
     (h : algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ e * D.graphEval2 A = algebraMap _ D.Field Q) :
     D.pullLeft D.denominatorFrobeniusPower2 ^ (e + D.n * (2 * b - 1)) * D.liftGraphVars (D.T A) -
       D.pullLeft D.denominatorFrobeniusPower2 ^ (D.n * (2 * b)) * D.pullLeft Q ∈

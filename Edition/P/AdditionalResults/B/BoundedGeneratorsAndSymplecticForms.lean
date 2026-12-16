@@ -62,7 +62,7 @@ theorem bounded_constants_of_bounded_span (W : Submodule ℚ (Matrix ι ι ℚ))
   exact_mod_cast this
 
 theorem pull {j : Matrix ι ι ℝ} {j' : Matrix κ κ ℝ} {a : Matrix κ ι ℤ} {a' : Matrix ι κ ℤ} {δ : ℕ} {E : Matrix κ κ ℤ} (δ0 : 0 < δ) (e : a' * a = δ • 1)
-    (c : intMatrixCast4 ℝ a * j = j' * intMatrixCast4 ℝ a) (h : IsPolarizationForm2 1 (Scheme2.ofComplexStructure j') E) : IsPolarizationForm2 1 (Scheme2.ofComplexStructure j) (aᵀ * E * a) := by
+    (c : intMatrixCast4 ℝ a * j = j' * intMatrixCast4 ℝ a) (h : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure j') E) : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure j) (aᵀ * E * a) := by
   obtain ⟨hDeltaPos, ⟨sk, pd⟩, -⟩ := h
   have d : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 δ0.ne'
   have e' : intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a = (δ : ℝ) • 1 := by
@@ -70,7 +70,7 @@ theorem pull {j : Matrix ι ι ℝ} {j' : Matrix κ κ ℝ} {a : Matrix κ ι �
     ext i k
     rw [int_matrix_cast_apply, Matrix.smul_apply, Matrix.smul_apply, one_apply, one_apply]
     split_ifs <;> simp
-  refine ⟨smul_right_injective _ d ?_, ⟨?_, ?_⟩, fun s => by simp [Scheme2.ofComplexStructure]⟩
+  refine ⟨smul_right_injective _ d ?_, ⟨?_, ?_⟩, fun s => by simp [LatticeRepresentationData.ofComplexStructure]⟩
   · have : intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a * (j * j) = intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a * -1 := by
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ j, c, Matrix.mul_assoc j', c, ← Matrix.mul_assoc j', show j' * j' = -1 from hDeltaPos]
       simp
@@ -89,9 +89,9 @@ theorem neg_structure_mul_neg_form (m : τ ∈ siegelProof h) : (-hcLe2 τ)ᵀ *
   have : intMatrixCast4 ℝ (J (Fin h) ℤ) = J (Fin h) ℝ := by ext (i | i) (k | k) <;> simp [J, one_apply, apply_ite]
   rw [domainActionMatrix_neg, this, transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
   exact eq_neg_of_add_eq_zero_left ((Siegel2.complex_structure_properties h).1 τ m).2.1
-theorem neg_symplectic_form_compatible (m : τ ∈ siegelProof h) : IsPolarizationForm2 1 (Scheme2.ofComplexStructure (-hcLe2 τ)) (-J (Fin h) ℤ) :=
+theorem neg_symplectic_form_compatible (m : τ ∈ siegelProof h) : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (-J (Fin h) ℤ) :=
   ⟨(neg_mul_neg (hcLe2 τ) (hcLe2 τ)).trans ((Siegel2.complex_structure_properties h).1 τ m).1, ⟨by rw [transpose_neg, J_transpose],
-    (congrArg PosDef (neg_structure_mul_neg_form m)).mpr ((Siegel2.complex_structure_properties h).1 τ m).2.2.1⟩, fun s => by simp [Scheme2.ofComplexStructure]⟩
+    (congrArg PosDef (neg_structure_mul_neg_form m)).mpr ((Siegel2.complex_structure_properties h).1 τ m).2.2.1⟩, fun s => by simp [LatticeRepresentationData.ofComplexStructure]⟩
 theorem lie_of_neg_complex_structure : lieHullOfMatrix (-hcLe2 τ) = Siegel2.partner τ := congrArg sInf (Set.ext fun 𝔥 => Submodule.neg_mem_iff (Siegel2.project2 𝔥) (x := hcLe2 τ))
 theorem abs_neg_symplectic_entry_le_one (i k : SymplecticIndex h) : |(-J (Fin h) ℤ) i k| ≤ 1 := by
   rcases i with i | i <;> rcases k with k | k <;> simp [J, one_apply] <;> split_ifs <;> simp
@@ -130,7 +130,7 @@ theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoin
       · exact hcBound) hRed (neg_symplectic_form_compatible m) ((Siegel2.dominance_closure_properties ι ι _ _ _ hInvFactPos wt).1 _ m0 (min_le_left _ _))
     ((Siegel2.dominance_closure_properties _ ι _ _ _ c0 hTauCore).1 _ m0 (min_le_right _ _)) pr
   obtain ⟨a₁, u₁, δ, -, a₁', δ0, e₁, hGen⟩ := gen ι (Siegel2.SymplecticIndex h) R _ _ hHundredLeLam (by omega) hMain
-    ⟨a * γ.1, ⟨hIntertwine2, fun s _ => by simp [Scheme2.ofComplexStructure]⟩, 1, one_pos, _, hConjOne.trans (one_smul _ _).symm⟩
+    ⟨a * γ.1, ⟨hIntertwine2, fun s _ => by simp [LatticeRepresentationData.ofComplexStructure]⟩, 1, one_pos, _, hConjOne.trans (one_smul _ _).symm⟩
   have hTowerLe : scale2 1 R (scale2 12 (GrowthBounds.E 2 R) N) ≤ scale2 16 R X := num.1 1 15 16 R _ X hHundredLeLam (by omega) (by omega) (by
     rw [scale2, GrowthBounds.E_comp]
     exact num.1 14 4 15 R N X hHundredLeLam (by omega) (by omega) hN)

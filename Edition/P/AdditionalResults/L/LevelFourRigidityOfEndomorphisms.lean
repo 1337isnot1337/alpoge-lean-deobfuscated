@@ -101,7 +101,7 @@ theorem eval_four_int_matrix (a : Matrix ι ι ℤ) : evalFour.mapMatrix (intMat
 theorem inj (base_input_of_profinite_integers : ProfiniteIntegerLaws) : Function.Injective (Int.cast : ℤ → ProfiniteIntegers) :=
   (injective_iff_map_eq_zero (Int.castRingHom ProfiniteIntegers)).2 fun b h => zero_dvd_iff.1 (base_input_of_profinite_integers.2.2.2.1 0 b 0 ((smul_zero _).trans h.symm))
 
-variable {Γ : Type} [Group Γ] {L : Scheme2 Γ ι}
+variable {Γ : Type} [Group Γ] {L : LatticeRepresentationData Γ ι}
 theorem rho_mul_rho_inv (s : Γ) : L.ρ s * L.ρ s⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
 theorem rho_inv_mul_rho (s : Γ) : L.ρ s⁻¹ * L.ρ s = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
 theorem exists_integral_conjugate (left_combined_of_linear_input : TorsionMatrixCompatibility L L) (s : Γ) (a : Matrix ι ι ℤ) (m : a ∈ Hom L L ⊥) : ∃ a' ∈ Hom L L ⊥, intMatrixCast4 ProfiniteIntegers a' = L.ρ s * intMatrixCast4 ProfiniteIntegers a * L.ρ s⁻¹ :=

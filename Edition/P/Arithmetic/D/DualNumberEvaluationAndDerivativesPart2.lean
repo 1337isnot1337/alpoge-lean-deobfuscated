@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
 open ArithmeticCore.V.Main7.SubstMap (subst)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt)
 open TrivSqZeroExt
 
 private theorem eval_fst_eq_eval_fst {F κ : Type} [Field F] (y : κ → TrivSqZeroExt F F) (p : MvPolynomial κ ℤ) :

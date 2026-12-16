@@ -1,7 +1,7 @@
 /- Reading edition
-Defines inertia invariants, local Euler factors via Frobenius determinants, and
-propositions asserting meromorphy of Artin L-functions with pole order the invariant
-dimension, plus holomorphy for nontrivial irreducible representations.
+Defines inertia invariants and Euler factors from Frobenius determinants. The meromorphy statement
+allows a pole at 1 of order at most the dimension of the invariant subspace. The holomorphy
+statement asks for an entire continuation for every nontrivial irreducible representation.
 -/
 
 module
