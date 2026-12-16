@@ -202,6 +202,70 @@ $Bt\le(Br)^r\operatorname{reg}(P)$ enlarges the numerical bound by
 transitivity and each regular-form bound by monotonicity
 (`P.M07222 41–43, 100–102`).
 
+## Three proof chains in detail
+
+The next three sections expand the briefest arguments above. Every link is to the
+reading edition. “Proved” means a theorem in the cited file; “imported” means a
+hypothesis, `Prop`-valued field, or Mathlib result passed in, not proved at that site.
+
+### 1. The modulo-$N$ gap and count
+
+[CountingSubgroupPointsModN](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L1-L11)
+proves this chain from five explicit inputs: $q\ge0$, $q(n\bullet a)=n^{2}q(a)$,
+$|\{a:Bq(a)\le1\}|\le B$, the parallelogram law, and torsion invariance of $q$
+([inputs](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L53-L54), [counting
+theorem](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L68-L69)). It derives
+$1\le B^{3}q(a)$ for non-torsion $a$ and $\le B(\lfloor\sqrt{4B^{3}t}\rfloor+1)^{r}$
+points in a rank-$r$ subgroup — the packaged
+[SmallPointGapAndCounting](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L147-L149).
+This file does not prove the five inputs.
+
+*Colouring modulo $N$.* For a finite $\mathbb Z$-module $M$ of rank $\le r$,
+[exists_mod_coloring_of_rank_le](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L19-L29)
+sends $a$ to its coordinates for a basis of $M/\mathrm{torsion}$ in $(\mathbb Z/N)^{r'}$,
+$r'\le r$ (`finrank_le_of_rank_le` after `rank_quotient_le`). Same colour
+for $a,b$ means every coordinate difference is divisible by $N$
+(`ZMod.intCast_eq_intCast_iff_dvd_sub`). Taking those quotients $d$, lifting
+$\mathrm{equivFun}^{-1}d$ to $c\in M$, the quotient image of $a-b-Nc$ is $0$ by
+injectivity; so a nonzero integer kills it: it is torsion.
+
+For finite $s$ in a rank-$\le r$ subgroup $\Gamma$,
+[exists_residue_map_mod_torsion](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L32-L42)
+restricts to $\langle s\rangle$, a finite $\mathbb Z$-module of rank $\le r$ by
+injectivity of inclusion, extends the colouring by $0$ off $s$, and transfers “$a-b-Nc$
+torsion’’ to $T$ via the subtype map.
+
+*Finite reduction and gap.* If every finite subset of $S$ has cardinal $\le K$ then
+$S.\mathrm{encard}\le K$
+([fin](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L45-L51)), else a
+$(K+1)$-subset contradicts it. So bound finite $s$ only. For the gap
+([low](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L55-L66)): if $a$ is
+non-torsion and $B^{3}q(a)<1$, $k\mapsto k\bullet a$ injects $\{0,\ldots,B\}$
+(`injective_nsmul_iff_not_isOfFinAddOrder`), and for $k\le B$, $Bq(k\bullet
+a)=Bk^{2}q(a)\le B^{3}q(a)\le1$ — $B+1$ points in a set of cardinal $\le B$,
+contradiction.
+
+*One colour class.* Put $N=\lfloor\sqrt{4B^{3}t}\rfloor+1$, write the root as $n$ so the
+modulus is $n+1$ and $4B^{3}t<(n+1)^{2}$ (`Nat.lt_succ_sqrt'`,
+[setup](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L68-L74)). By
+`Finset.card_le_mul_card_image_of_maps_to` it suffices to bound each fibre by $B$ and
+the number of colours by $(n+1)^{r}$
+([colours](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L97-L98)).
+
+Fix a fibre and $b$ in it. Subtracting $b$ injects the fibre into $\{Bq\le1\}$ once
+every $a$ in it has $Bq(a-b)\le1$
+([injection](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L75-L79)). Same
+colour gives $c$ with $a-b-(n+1)\bullet c$ torsion; torsion invariance plus homogeneity
+gives $q(a-b)=(n+1)^{2}q(c)$
+([equality](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L80-L84)). If $c$
+were non-torsion, `low` and $q(a-b)\le2q(a)+2q(b)\le4t$ (parallelogram, $q\ge0$)
+multiplied by $(n+1)^{2}$ and $B^{3}$ contradict $(n+1)^{2}\le
+B^{3}q(a-b)\le4B^{3}t<(n+1)^{2}$ ([forcing $c$
+torsion](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L85-L91)). Hence
+$q(c)=0$ (torsion invariance at $0$, $q(0)=0$) and $Bq(a-b)=0$
+([smallness](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L92-L96)). No finite
+generation of $\Gamma$ is needed: finite $s$ generates a finitely generated subgroup (a `Module.Finite ℤ`-module).
+
 ## Reading the source
 
 The [two equivalences](../EntryPoints/project-01/LangSilvermanConjecture.lean#L147-L162)
