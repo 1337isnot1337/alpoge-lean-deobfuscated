@@ -833,7 +833,7 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
-- The arithmetic estimate `w285283`, the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
+- The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
@@ -919,6 +919,12 @@ divided by $|G|$. Writing $u=1+1/(2\varepsilon)$, the additive term is
 $$
 A\left[R^2\bigl(|C_1|\log u+\delta u\bigr)+(1+|C_1|)R\right].
 $$
+
+The sum itself is [`primeShiftCorrelation`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L29-L33) (`w417772`). It runs over primes $K_0<p\le e^T$. For each such prime, the power $j$ runs from $1$ to $\lfloor T/\log p\rfloor$, so $p^j\le e^T$. Each term carries a factor $\log p$.
+
+Inside, each group element $c$ is weighted by the share $\mathrm{sh}\,c\,p$. Each $\tau$ then contributes the integral of $f_\tau(u-j\log p)f_{c^j\tau}(u)e^{-u}$ over $[0,T]$. At the call site, $f$ is the half-twist [`expHalfTwist`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L29-L30), so $f_\tau(u)=e^{u/2}F_\tau(u)$.
+
+The damped sum [`primeSumFunctional`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L32-L36) has the same shape, with an extra factor $e^{-\delta j\log p}$ in each term. Setting $\delta=0$ in that definition gives this sum at the same cutoff.
 
 The additional estimate used in step 2 has a different role.
 [The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)
