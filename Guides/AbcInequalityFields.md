@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, and the final assembly used by its `data` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -435,6 +435,33 @@ Set $y_i=\psi(e_i)$, where $e_i$ is the $i$-th unit vector ([line 32](../Edition
 Evaluating at the unit vector $e_j$ gives $z_j=\varphi(e_j)=\psi(fe_j)$.
 The vector $fe_j$ is column $j$ of $M$, which is $\sum_i M_{ij}e_i$.
 So $z_j=\sum_i y_iM_{ij}$, as required ([lines 33–41](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L33-L41)).
+
+#### The weighted polynomial estimates
+
+The `shrink2` field is filled at [line 403](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L403) by [`weighted_polynomial_estimates`](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L335), which is [`weighted_estimates_from_norm`](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L330-L333).
+Its type is [`weightedPolynomialEstimates`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L87-L93).
+Fix a number field $F$, a tuple $s$ of $\mathcal{O}_F$ with each house at most $e^\ell$, and bounds $B,B'$.
+A polynomial $P$ has the [weighted bound](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L33-L34) at level $k$ when its degree in each variable is at most $k$ and every coefficient satisfies $|c_\mu|e^{\ell\deg\mu}\le B$.
+The statement gives three estimates.
+The Taylor expansion of $P$ at $s$ has [jet bound](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L31-L32) $e^{2kr}B$, the product of two bounded polynomials has bound $e^{kr}BB'$ at level $k+k'$, and every bounded squarefree coefficient family $c$ is realized by a polynomial at level $1$ with bound $B$ whose value at $s$ is the family value.
+The proof assembles one lemma for each estimate ([lines 330–333](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L330-L333)).
+
+For the Taylor estimate ([lines 192–217](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L192-L217)), each jet coefficient is bounded by a weighted norm sum over the support of $P$.
+That sum bound is used at its statement here.
+Each support term contributes at most $B2^{kr}$, since the coefficient bound gives $B$ and a support exponent has degree at most $kr$.
+The support has at most $(k+1)^r$ exponents, and both $(k+1)^r$ and $2^{kr}$ are at most $e^{kr}$.
+Multiplying the two losses gives $e^{2kr}B$.
+
+For the product estimate ([lines 219–269](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L219-L269)), the degree in each variable adds.
+A product coefficient is a sum over pairs of exponents adding to $\nu$.
+Splitting the weight $e^{\ell\deg\nu}$ across each pair bounds every term by $BB'$.
+Only pairs with the first exponent in the support of $P$ can contribute, and there are at most $(k+1)^r\le e^{kr}$ of those.
+So the product bound is $e^{kr}BB'$.
+
+For the realization estimate ([lines 314–328](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L314-L328)), the polynomial is the sum over subsets $J$ of $c_J$ times the squarefree monomial for $J$.
+Its degree in each variable is at most $1$.
+Each coefficient is either some $c_J$, with degree $|J|$, or zero, so the coefficient hypothesis on $c$ gives the bound $B$.
+Evaluating at $s$ returns the family value term by term.
 
 #### The shear inverse
 
