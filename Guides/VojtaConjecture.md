@@ -81,6 +81,81 @@ for every $v\in S$ ([`P.M11458 95–122`](../Edition/P/Arithmetic/E/EffectiveHei
 $\sum_{w\in T}n_w\le2d\log R$. The two normalizations divide by $[F:k]$
 and $[k:\mathbb Q]$, leaving $2\log R=2(\log 2+\sum_{v\in S}n_v)$.
 
+See the line-anchored passage translation below for the construction read in full.
+
+### Line-anchored passage translation: the modulus integer `R`
+
+<!-- passage-translation:start -->
+The integer `R` above is constructed by `w414965` at `P.M11458:95–122`
+(project-06): for a finite set `S` of places of `k`, there is a positive
+natural `R` whose norm at every place of `S` is not `1`, with
+`log R = log 2 + ∑ v ∈ S, w370835 v`. Every citation `P.Mxxxxx:a–b` refers
+to lines `a–b` of the original obfuscated module in project-06, recoverable
+byte-for-byte (SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-06 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w414965` | `P.M11458:95–122` | `theorem w414965 (S : Finset (w877358 k)) : ∃ R : ℕ+, (∀ v ∈ S, v.norm ((R : ℕ) : k) ≠ 1) ∧ Real.log (R : ℕ) = Real.log 2 + ∑ v ∈ S, v.w370835` | reading name `exists_modulus_for_places` |
+| `w370835` | `P.M11458:95–97, 119–122` | `v.w370835` (local weight `n_v`) | `1` at infinite places, `log (absNorm maximalIdeal)` at finite places |
+| `p` | `P.M11458:99` | `let p := Sum.elim (fun _ => 1) fun v => Ideal.absNorm v.maximalIdeal.asIdeal` | the place weight before taking the product |
+
+#### Construction (`P.M11458:99–104`)
+
+Places are a sum type (`w877358 k`): infinite on the left, finite on the
+right (line 99). `p` is `1` at infinite places and the absolute norm of the
+maximal ideal at finite places. Positivity is by cases (lines 100–103):
+`one_pos` at infinity, and `NumberField.HeightOneSpectrum.one_lt_absNorm`
+at finite places, since a maximal ideal in a number field ring has norm at
+least `2`. The product `∏ v ∈ S, p v` is positive (line 104), and
+`R := 2 * ∏ v ∈ S, p v` is packaged as a positive natural (`ℕ+`, line 105).
+The factor `2` is what makes the infinite-place argument work. The finite
+places would only need the product itself.
+
+#### Norm not one (`P.M11458:106–117`)
+
+Infinite place (lines 108–112): the norm of a natural cast to `k` at an
+infinite place `v`, raised to its multiplicity, is a power of a number at
+least `2` (the cast of `R`, which is at least `2` since `R = 2 * product`
+with product at least `1`). `one_lt_pow₀` with `InfinitePlace.mult_ne_zero`
+gives the norm strictly above `1`, hence not equal to `1`.
+
+Finite place (lines 113–117): `R` is divisible by `p v` for this `v`
+(`Finset.dvd_prod_of_mem`, line 113, times `2`). The norm at `v` is
+strictly below `1` iff the cast of `R` lies in the maximal ideal
+(`FinitePlace.norm_lt_one_iff_mem`, line 115). Divisibility by the absolute
+norm puts `R`, cast through `𝒪 k`, into the maximal ideal
+(`Ideal.absNorm_mem`, `Ideal.mul_mem_right`, line 117), so the norm is
+below `1`, hence not `1`. This is the guide's `‖R‖_v ≠ 1` step, with the
+two cases having opposite inequalities.
+
+#### The logarithm (`P.M11458:118–122`)
+
+`log (2 * ∏ p v)` splits by `Real.log_mul` and `Real.log_prod` (lines
+118–119, nonvanishing from positivity). The sum congr step (lines 120–122)
+matches each `log (p v)` with the local weight `w370835 v`: at infinite
+places both are `log 1 = 0` by `simp`, at finite places they are equal by
+`rfl`. The result is the guide's identity `log R = log 2 + ∑ v ∈ S, n_v`,
+with `n_v = w370835 v`.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The place type `w877358 k`, its norm `v.norm`, multiplicity, and weight
+  `w370835`. Used at their types only, except the `simp`/`rfl` identification
+  at `P.M11458:120–122`.
+- `NumberField.HeightOneSpectrum.one_lt_absNorm`,
+  `FinitePlace.norm_lt_one_iff_mem`, and `Ideal.absNorm_mem`. Mathlib or
+  upstream lemmas, used at their statements only.
+<!-- passage-translation:end -->
+
 **Why the common modulus also gives a lower bound.**
 [`exists_calibration`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L171-L201)
 (`P.M11458 165–195`) obtains `domainK`, `domainD`, `domainA` from
