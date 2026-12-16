@@ -27,7 +27,7 @@ theorem exists_ab_presentation [NumberField K] (A : AbelianVariety3 K) (hε : �
   let io := Hypotheses.CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl
   have inj : Function.Injective io := Hypotheses.map_injective_of_field A e rfl
   have alg {n : ℕ} (z : n ≠ 0) {y : KernelTestBounds A e} (q : n • y = 0) : ∃ P, io P = y :=
-    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion convolveMatrix) rfl z q
+    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion geometric_divisibility_and_torsion) rfl z q
   have tor : ∀ {n} {a : RatCharSpace (Fin g)}, n • a ∈ intLattice _ → (m * n) • j (withTensor a) = 0 := fun ha => by
     rw [← map_nsmul, mul_smul]
     exact k₂ _ (nsmul_cast_mem_lattice_iff.2 ha)

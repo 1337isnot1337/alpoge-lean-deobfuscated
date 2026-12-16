@@ -1,6 +1,6 @@
 /- Reading edition
-Combines local valuation estimates, graded space properties, and sufficient valuation
-tests to establish the required section criterion.
+Uses finitely many valuation tests and a control assignment attaining the bound to produce
+a valuation ring O with μ O = 0, an adapted basis and a witness for the height bound.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.Construction24.C
 
-theorem selectionMatrix (hAdaptedBasis6 : UniformBounds2.adaptedBasisProperties) (hJacobianBound : UniformBounds2.localJacobianBoundProperties) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (level2 : UniformBounds2.uniformGeneralTypeBound) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (exists_graded_membership_tests : UniformPoints2.C.SufficientValuationTests) (place_statement_of_inputs : UniformPoints2.C.ValuationIsolationAndFiniteness) : UniformPoints2.C.ZeroWeightValuationWitness := by
+theorem zero_weight_valuation_witness_of_tests (hAdaptedBasis6 : UniformBounds2.adaptedBasisProperties) (hJacobianBound : UniformBounds2.localJacobianBoundProperties) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (level2 : UniformBounds2.uniformGeneralTypeBound) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (exists_graded_membership_tests : UniformPoints2.C.SufficientValuationTests) (place_statement_of_inputs : UniformPoints2.C.ValuationIsolationAndFiniteness) : UniformPoints2.C.ZeroWeightValuationWitness := by
   intro k K _ _ _ _ fg σ _ _ z D f ι _ b μ w l e T hPull hb ⟨relativeMass, y, g, tb, hRegular, hg⟩ ⟨j, tr⟩ hT
   have rr := (weighted_section_properties k K fg σ z D f).1 μ
   obtain ⟨N, x, 𝒢, pd, fin, pu⟩ := exists_graded_membership_tests k K fg σ z D f ι b μ w hPull hb

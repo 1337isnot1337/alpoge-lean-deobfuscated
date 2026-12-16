@@ -71,7 +71,7 @@ theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : Integral
     instDiv (mul_mem (pow_mem mu n) hFactorMem8) (mul_mem hDetMem2 hPowProdMem) hInvScaledProdMem, reduce_mul4 (pow_mem mu n) hFactorMem8, reduce_mul4 hDetMem2 hPowProdMem, hReduceProd, ← hDvd28, reduce_pow3 hProdMem B, reduce_prod2 _ hEMem12] at this
   simp only [reduce_pow3 mu] at this
   exact this
-theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformBounds2.CharPOperatorInitBound) (frame_from_controlled_generators_proof : UniformBounds2.FrameFromControlledGenerators) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.ExistsScaledInitSubmodule := by
+theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformBounds2.CharPOperatorInitBound) (frame_from_controlled_generators_proof : UniformBounds2.FrameFromControlledGenerators) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.ExistsScaledInitSubmodule := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D μ hMu ht hD _ _ W hW m hm n s hs hk hg
   have hR : FinitelyGeneratedExtension Qbar R := FinitelyGeneratedExtension.trans hMu hD.fg
   haveI := hFlatRep hMu
@@ -81,8 +81,8 @@ theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformB
   refine ⟨M, a, c, x, θ, a1, top, hBound, by omega, c0, hθ, fun q d d0 K hK => ?_⟩
   choose hXNe6 xm hRel32 o s0 hCoeffMem50 hReduceEq6 using a2
   choose P γ A B hγ hP using fun i => hl i (d / X i ^ (m * (c * a + 1) * q)) (div_ne_zero d0 (pow_ne_zero _ (hXNe6 i)))
-  obtain ⟨D₀, h₀⟩ := (left_supplement_of_base Qbar Ω hMu τ t ht).1.exists
-  obtain ⟨D', h'⟩ := (left_supplement_of_base Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
+  obtain ⟨D₀, h₀⟩ := (hDualDerivations Qbar Ω hMu τ t ht).1.exists
+  obtain ⟨D', h'⟩ := (hDualDerivations Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
   have hDRestrict : ∀ i a, D' (.inr i) a = D i a := (rel Qbar Ω R (τ ⊕ κ) κ _ D' D .inr h' hD fun i hi => by
     rcases i with i | i
     · exact ⟨t i, rfl⟩

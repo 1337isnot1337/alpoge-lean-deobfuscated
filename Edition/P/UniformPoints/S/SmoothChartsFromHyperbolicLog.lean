@@ -1,7 +1,7 @@
 /- Reading edition
-Derives the smooth affine chart statement from a hyperbolic logarithmic input by
-enumerating a finite generating set and normalizing coordinates against each nonzero
-generator.
+Builds a list of homogeneous coordinates by deleting zero from the finite
+generators and adjoining 1 at the front. The model hypothesis applied
+to the constant polynomial 1 of degree zero gives smooth affine charts.
 -/
 
 import P.UniformPoints.S.SmoothAffineChartsStatement

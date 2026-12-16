@@ -47,7 +47,7 @@ theorem torsion_field_instance_holds : ArithmeticCore.AbelianHeights2.FaltingsHe
         obtain ⟨k, rfl⟩ := hBound
         rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul,
           hBetaLe5.ex_eq_of_sub_even (t := 0) (16 * k ^ 2) (by push_cast; ring), hBetaLe5.ex_zero]))⟩, (hε _).trans (by simp)⟩) fun Q o => by
-        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl N₀ o
+        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl N₀ o
         exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
           (congrArg _ (((fix γ).1 fun z m => e.injective ((hγ z).symm.trans (hτ _ ⟨⟨z, m⟩, rfl⟩))).2 Q
             (map_injective_of_field B e rfl (((CoordinateFamily.map B e rfl).map_nsmul _ _).trans (o.trans (map_zero _).symm)))))

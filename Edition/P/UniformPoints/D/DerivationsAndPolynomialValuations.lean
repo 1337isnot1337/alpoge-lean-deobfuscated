@@ -20,7 +20,7 @@ theorem derivation_aeval_eq_aeval_pderiv (du : ∀ a b, D a (y b) = if a = b the
     rcases eq_or_ne a b with rfl | n
     · simp
     · simp [n, n.symm]
-theorem low {δ : Derivation k K K} (hCancels11 : PreservesValuationRingOn δ O univ) (un : Uniform2 O π) {n : ℕ} {f : K} (h : O.valuation π ^ n ≤ O.valuation (δ f)) : O.valuation π ^ (n + 1) ≤ O.valuation f := by
+theorem low {δ : Derivation k K K} (hCancels11 : PreservesValuationRingOn δ O univ) (un : IsValuationUniformizer O π) {n : ℕ} {f : K} (h : O.valuation π ^ n ≤ O.valuation (δ f)) : O.valuation π ^ (n + 1) ≤ O.valuation f := by
   obtain ⟨p0, p1, hLtOne⟩ := un
   have v0 : 0 < O.valuation π := zero_lt_iff.2 (O.valuation.ne_zero_iff.2 p0)
   have hLeOne := (O.valuation_le_one_iff _).1 p1.le
@@ -37,7 +37,7 @@ theorem low {δ : Derivation k K K} (hCancels11 : PreservesValuationRingOn δ O 
   rw [e', map_mul, map_mul, map_pow] at h
   exact h.not_gt (mul_lt_of_lt_one_right (pow_pos v0 _) ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2
     (add_mem (mul_mem hLeOne (hCancels11 _ trivial m)) (mul_mem (mul_mem (natCast_mem O _) (hCancels11 _ trivial hLeOne)) m)))).trans_lt p1))
-theorem ord2 [CharZero k] (hOver9 : Over k O) (du : ∀ a b, D a (y b) = if a = b then 1 else 0) (hCancels11 : ∀ a, PreservesValuationRingOn (D a) O univ) (un : Uniform2 O π) (n : ℕ) :
+theorem ord2 [CharZero k] (hOver9 : Over k O) (du : ∀ a b, D a (y b) = if a = b then 1 else 0) (hCancels11 : ∀ a, PreservesValuationRingOn (D a) O univ) (un : IsValuationUniformizer O π) (n : ℕ) :
     ∀ p ≠ (0 : MvPolynomial σ k), p.totalDegree ≤ n → O.valuation π ^ n ≤ O.valuation (aeval y p) := by
   have c0 : ∀ p ≠ (0 : MvPolynomial σ k), p.totalDegree = 0 → 1 ≤ O.valuation (aeval y p) := fun p p0 h => by
     rw [totalDegree_eq_zero_iff_eq_C] at h

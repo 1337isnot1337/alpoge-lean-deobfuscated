@@ -9,7 +9,7 @@ namespace UniformPoints2.TranscendenceHeights.C
 open Set UniformBounds2 UniformPoints2.C
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 
-theorem weighted_section_properties (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (fin : UniformBounds2.TaggedSpanBound) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformPoints2.C.WeightedSectionProperties := by
+theorem weighted_section_properties (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (fin : UniformBounds2.TaggedSpanBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.ComputableRelationDegreeForRatios) : UniformPoints2.C.WeightedSectionProperties := by
   intro k K _ _ _ _ hBase σ _ _ z D hDSpec
   classical
   have mem : ∀ μ m g, g ∈ weightedSections D μ m ↔ AdaptedHeightBound D μ m (fun _ => 1) g := fun μ m g => by
@@ -32,7 +32,7 @@ theorem weighted_section_properties (control_assignment_properties_proof : Unifo
     rw [hMeasB, max_eq_right q.1]
     exact q.2 i
   · obtain ⟨z', e, tb, rfl, h⟩ := ext hDSpec.tb f.tb
-    obtain ⟨⟨E, hESpec, -⟩, r⟩ := left_supplement_of_base k K hBase σ z' tb
+    obtain ⟨⟨E, hESpec, -⟩, r⟩ := hDualDerivations k K hBase σ z' tb
     obtain ⟨hJacobianNe, hMulJ⟩ := r z D hDSpec
     exact ⟨(map_log_jacobian_det D z')⁻¹, inv_ne_zero hJacobianNe, fun O o m g γ => ((rel k F K σ τ z' E D' e hESpec f h).2 O o m _ γ).symm.trans
       (exists_congr fun u => and_congr_right fun _ => by rw [hMulJ E hESpec u]; exact scalar_substitution O hJacobianNe g _ γ m)⟩

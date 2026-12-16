@@ -28,7 +28,7 @@ theorem log_deriv_prod (s : Finset σ) {f : σ → M} (a : ∀ i, f i ≠ 0) : �
   induction s using Finset.cons_induction with
   | empty => simp
   | cons i s n ih => rw [Finset.prod_cons, Finset.sum_cons, log_deriv_mul4 δ (a i) (Finset.prod_ne_zero_iff.2 fun i _ => a i), ih]
-theorem exists_valuation_le_pow_of_inv_uniformizer {I : ValuationSubring M} [IsDiscreteValuationRing I] (un : Uniform2 I y⁻¹) (f : M) : ∃ c : ℕ, I.valuation f ≤ I.valuation y ^ c := by
+theorem exists_valuation_le_pow_of_inv_uniformizer {I : ValuationSubring M} [IsDiscreteValuationRing I] (un : IsValuationUniformizer I y⁻¹) (f : M) : ∃ c : ℕ, I.valuation f ≤ I.valuation y ^ c := by
   by_cases m : f ∈ I
   · exact ⟨0, ((I.valuation_le_one_iff _).2 m).trans_eq (pow_zero _).symm⟩
   have hFNe : f ≠ 0 := fun e => m (e ▸ zero_mem I)
@@ -48,8 +48,8 @@ theorem two_le_trdeg_of_tower {A B : Type} [Field A] [Field B] [Algebra A M] [Al
   rw [← trdeg_add_eq A B, ← trdeg_add_eq B K, ← one_add_one_eq_two]
   exact le_add_left (add_le_add (Cardinal.one_le_iff_pos.2 (trdeg_pos _ _)) (Cardinal.one_le_iff_pos.2 (trdeg_pos _ _)))
 variable [CharZero k] [Fintype σ] [DecidableEq σ]
-theorem exists_valuation_with_jacobian_bound (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {z ξ : σ → M} {E : σ → Derivation k M M} (hHomog37 : TranscendenceBasisWithDualDerivations z E) (n : map_log_jacobian_det E ξ ≠ 0) (x0 : ∀ i, ξ i ≠ 0) {a : σ → ℤ} (ha : ∀ i, δ (ξ i) / ξ i = a i)
-    {j : σ} (hEntryNe4 : a j ≠ 0) (s : ℤ) : ∃ O π, RelativeDerivation k O ∧ Uniform2 O π ∧ (∀ f ≠ 0, ∀ r : ℤ, δ f / f = r → (r ≠ 0 → O.valuation f ≠ 1) ∧ (r = s → 1 ≤ O.valuation f)) ∧
+theorem exists_valuation_with_jacobian_bound (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasis5 : adaptedBasisProperties) {z ξ : σ → M} {E : σ → Derivation k M M} (hHomog37 : TranscendenceBasisWithDualDerivations z E) (n : map_log_jacobian_det E ξ ≠ 0) (x0 : ∀ i, ξ i ≠ 0) {a : σ → ℤ} (ha : ∀ i, δ (ξ i) / ξ i = a i)
+    {j : σ} (hEntryNe4 : a j ≠ 0) (s : ℤ) : ∃ O π, IsDiscreteValuationRingOver k O ∧ IsValuationUniformizer O π ∧ (∀ f ≠ 0, ∀ r : ℤ, δ f / f = r → (r ≠ 0 → O.valuation f ≠ 1) ∧ (r = s → 1 ≤ O.valuation f)) ∧
       ∀ u, (∀ i, u i ∈ O) → O.valuation (map_log_jacobian_det E u) ≤ O.valuation π * O.valuation (map_log_jacobian_det E ξ / ∏ i, ξ i) := by
   have := charZero_of_algebra k M
   obtain ⟨N, b, hNDet, hbNe21, bs, hN⟩ : ∃ (N : Matrix σ σ ℤ) (b : ℤ), N.det ≠ 0 ∧ b ≠ 0 ∧ s * b ≤ 0 ∧ ∀ i, ∑ l, N l i * a l = if j = i then b else 0 := by
@@ -87,7 +87,7 @@ theorem exists_valuation_with_jacobian_bound (left_supplement_of_base : Analytic
   obtain ⟨hOMem10, -, ⟨π, hPi⟩, -, lt, -⟩ := hAdaptedBasis5 k M hHomog37.fg σ O η j ⟨tb, t1, fun P p q => un _ (mt (algebraicIndependent_iff.1 tb.1 P) p) ((hF _).1 (by
     rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq]
     exact sum_mem fun d m => mul_mem (F.algebraMap_mem _) (prod_mem fun i w => pow_mem ((hF _).2 (hi i fun z => q ((MvPolynomial.mem_vars_iff_mem_support j).2 ⟨d, m, z ▸ w⟩))) _)))⟩
-  obtain ⟨⟨Δ, hDeltaNe21, -⟩, ch⟩ := left_supplement_of_base k M hHomog37.fg σ η tb
+  obtain ⟨⟨Δ, hDeltaNe21, -⟩, ch⟩ := hDualDerivations k M hHomog37.fg σ η tb
   have hValPos : ∀ f ≠ 0, 0 < O.valuation f := fun f => (Valuation.pos_iff _).2
   refine ⟨O, π, hOMem10, hPi, fun f p r h => ?_, fun u m => ?_⟩
   · have w := mul_ne_zero (zpow_ne_zero b p) (zpow_ne_zero (-r) (h0 j))
@@ -143,9 +143,9 @@ theorem commutator3 {f : Option σ → M} {a : Option σ → ℕ} (h : ∀ i, �
   rw [← RingHom.map_det, Finset.prod_pow_eq_pow_sum, Fintype.prod_option] at this
   simp only [Option.elim, Finset.prod_const_one, mul_one] at this
   exact ⟨_, by rw [sq, mul_assoc, map_log_jacobian_det, this, pow_add, pow_one, mul_comm (algebraMap K M _), mul_assoc]⟩
-theorem graded_section_bound_of_valuation_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {𝒱 : Set (ValuationSubring M)} (hV : ∀ O ∈ 𝒱, ∀ g, HasLogJacobianValuationBound E O 1 g 1 → O.valuation g ≤ O.valuation (y ^ 2)⁻¹)
+theorem graded_section_bound_of_valuation_bounds (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasis5 : adaptedBasisProperties) {𝒱 : Set (ValuationSubring M)} (hV : ∀ O ∈ 𝒱, ∀ g, HasLogJacobianValuationBound E O 1 g 1 → O.valuation g ≤ O.valuation (y ^ 2)⁻¹)
     (hU : ∀ a g, g ∈ R a ↔ ∀ O ∈ 𝒱, algebraMap K M g * y ^ a ∈ O)
-    (hc : ∀ w > 0, ∀ g ∈ R w, ∀ O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → HasLogJacobianValuationBound E O w (algebraMap K M g * y ^ w * (y ^ 2)⁻¹ ^ w * π ^ (w - w ⌈/⌉ w)) 1)
+    (hc : ∀ w > 0, ∀ g ∈ R w, ∀ O, IsDiscreteValuationRingOver k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound E O w (algebraMap K M g * y ^ w * (y ^ 2)⁻¹ ^ w * π ^ (w - w ⌈/⌉ w)) 1)
     (exists_integer_log_deriv_relation : ∀ (ξ : Option σ → M) Δ, TranscendenceBasisWithDualDerivations (k := k) ξ Δ → ∀ J ≠ (0 : M), ∀ i₀, 2 ≤ Algebra.trdeg (adjoin k (range fun i => ξ i * Δ i J / J)) M →
       ∃ a ≠ (0 : Option σ → ℤ), ∃ c : ℤ, a i₀ = 0 ∧ ∑ i, (a i : M) * (ξ i * Δ i J / J) = c)
     (al : Algebra.IsAlgebraic (adjoin k (Submodule.span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap K M g * y ^ a} : Set M)) M) :
@@ -157,7 +157,7 @@ theorem graded_section_bound_of_valuation_bounds (left_supplement_of_base : Anal
     obtain ⟨e⟩ := Cardinal.eq.1 (hHomogExt4.tb.cardinalMk_eq h)
     exact ⟨_, h.comp_equiv e, fun i => s (e i).2⟩
   choose a ac g hGenMem14 e using hξ
-  obtain ⟨⟨Δ, hDeltaNe21, -⟩, ch⟩ := left_supplement_of_base k M hHomogExt4.fg _ ξ tb
+  obtain ⟨⟨Δ, hDeltaNe21, -⟩, ch⟩ := hDualDerivations k M hHomogExt4.fg _ ξ tb
   obtain ⟨n0, ch⟩ := ch _ E hHomogExt4
   have x0 := tb.1.ne_zero
   have hIntMem : ∀ f : Option σ → M, ∀ O ∈ 𝒱, (∀ i, f i ∈ O) → y ^ 2 * map_log_jacobian_det E f ∈ O := fun f O m h => (O.valuation_le_one_iff _).1 (by
@@ -205,7 +205,7 @@ theorem graded_section_bound_of_valuation_bounds (left_supplement_of_base : Anal
   have t2 : θ J / J = s := by simp only [hθ, Finset.sum_div, ← hs, mul_assoc, mul_div_assoc]
   have p0 : ∏ i, ξ i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => x0 i
   have q0 := mul_ne_zero p0 (zpow_ne_zero (-1) hNe2)
-  obtain ⟨O, π, hOMem10, un, hLe, hl⟩ := exists_valuation_with_jacobian_bound θ left_supplement_of_base hAdaptedBasis5 hHomogExt4 n0 x0 t1 hJ (b i + a i * (∑ i, b i - s))
+  obtain ⟨O, π, hOMem10, un, hLe, hl⟩ := exists_valuation_with_jacobian_bound θ hDualDerivations hAdaptedBasis5 hHomogExt4 n0 x0 t1 hJ (b i + a i * (∑ i, b i - s))
   have one := (hLe _ (mul_ne_zero (x0 i) (zpow_ne_zero (a i) q0)) _ (by
     rw [log_deriv_mul4 θ (x0 i) (zpow_ne_zero _ q0), hBox4 θ q0, log_deriv_mul4 θ p0 (zpow_ne_zero _ hNe2), log_deriv_prod θ _ x0, hBox4 θ hNe2, t2]
     simp only [t1]

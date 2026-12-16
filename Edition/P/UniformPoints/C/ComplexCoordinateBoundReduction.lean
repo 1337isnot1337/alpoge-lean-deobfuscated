@@ -66,7 +66,7 @@ theorem hUpperEstimate2 (uniform_height_bound_rules : HeightDominationRules) [Ch
   · exact ((uniform_height_bound_rules k K _ _ z ![a] (1 * B) (B + 1)).2.1 (((uniform_height_bound_rules k K _ _ z (z ∘ Fin.succ) 1 B).2.1 ((uniform_height_bound_rules k K _ _ z _ 0 0).1
       ((range_comp_subset_range _ z).trans (subset_insert _ _)))).2.2 _ _ (h a m))).1 (by omega)
 end
-theorem height_domination_assembly (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (relation_degree_bound : UniformPoints2.W.UniformTranslationBound) (chart_bound_of_height_inputs : UniformPoints2.W.BoundedAdmissibleExtension) (core : UniformPoints2.W.uniformLevelBound) : UniformPoints2.W.complexLevelBound := by
+theorem height_domination_assembly (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (relation_degree_bound : UniformPoints2.W.RelationDegreeFromSectionGrowth) (chart_bound_of_height_inputs : UniformPoints2.W.BoundedAdmissibleExtension) (core : UniformPoints2.W.uniformLevelBound) : UniformPoints2.W.complexLevelBound := by
   obtain ⟨a, haBound, ha⟩ := uniform_flag_bound_of_step
   obtain ⟨R, hRAuxiliary, hR⟩ := relation_degree_bound
   obtain ⟨W, hOffset, hW⟩ := chart_bound_of_height_inputs

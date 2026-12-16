@@ -1,6 +1,6 @@
 /- Reading edition
-Combines limit, residue and valuation hypotheses with two auxiliary conditions to
-establish the required conclusion for derivation ratios.
+Constructs the residue bigraded system from growth submodules and reduction modulo p.
+The Jacobian and adapted basis hypotheses control the valuations of the coordinates.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -12,7 +12,7 @@ namespace UniformPoints2.DerivationRatioBounds.C
 open Set UniformBounds2.ValuationDescent2.ForwardStep
 open UniformBounds2 (ht upper_companion)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
-theorem ratio_consequence_of_inputs (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ResidueBigradedSystem := by
+theorem residue_bigraded_system_of_growth (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ResidueBigradedSystem := by
   intro L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε w Δ hScalarSub lo cs f coordWeight un hw f' 𝒱 I Θ y h F ι _ _ _ x hDiffBound uy hThetaNe hF
   obtain ⟨t, htDef⟩ : ∃ t : ∀ U : ValuationSubring L, U.ValueGroup, t = ht fun i => (x i : L) := ⟨_, rfl⟩
   have t0 : ∀ U, 0 < t U := fun U => htDef ▸ one_pos.trans_le (le_max_left _ _)

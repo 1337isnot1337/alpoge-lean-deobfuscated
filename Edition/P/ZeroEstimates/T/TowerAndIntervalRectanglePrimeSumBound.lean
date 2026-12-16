@@ -35,8 +35,8 @@ theorem prime_weighted_tower_rect_estimate {σ : Type} [Fintype σ] {g : Extende
       ∑ P ∈ Ps, Real.log (P : ℕ) * (∑ α, (4 * (hConstants2 α).n * (g.β * Real.exp (iA α * g.η)) / (P : ℕ) +
           ϑ * Real.log (r α * a / g.β) + 4 * g.η * s α P * (g.K * g.η)) +
         Fintype.card σ * (2 * B + 100) * a / (P : ℕ)) ≤
-    ∑ P ∈ Ps, Real.log (P : ℕ) * ∑ α, ((g.intervalRect (iA α) (tA α)).auxiliary_structure_of_components (r α * a) (s α P) (P : ℕ) +
-      ((hConstants2 α).towerRect (iA α)).auxiliary_structure_of_components (g.β * Real.exp (iA α * g.η)) (s α P) (P : ℕ) -
+    ∑ P ∈ Ps, Real.log (P : ℕ) * ∑ α, ((g.intervalRect (iA α) (tA α)).cappedRectangleSumAboveCutoff (r α * a) (s α P) (P : ℕ) +
+      ((hConstants2 α).towerRect (iA α)).cappedRectangleSumAboveCutoff (g.β * Real.exp (iA α * g.η)) (s α P) (P : ℕ) -
       s α P * Real.log (P : ℕ)) := by
   have hper : ∀ P ∈ Ps, (∑ α, r α) * kappa * a *
         (quarticKernelIntegral (m ^ 2 / (P : ℕ)) / m ^ 2 -
@@ -44,8 +44,8 @@ theorem prime_weighted_tower_rect_estimate {σ : Type} [Fintype σ] {g : Extende
       ((∑ α, (4 * (hConstants2 α).n * (g.β * Real.exp (iA α * g.η)) / (P : ℕ) +
           ϑ * Real.log (r α * a / g.β) + 4 * g.η * s α P * (g.K * g.η))) +
         Fintype.card σ * (2 * B + 100) * a / (P : ℕ)) ≤
-      ∑ α, ((g.intervalRect (iA α) (tA α)).auxiliary_structure_of_components (r α * a) (s α P) (P : ℕ) +
-        ((hConstants2 α).towerRect (iA α)).auxiliary_structure_of_components (g.β * Real.exp (iA α * g.η)) (s α P) (P : ℕ) -
+      ∑ α, ((g.intervalRect (iA α) (tA α)).cappedRectangleSumAboveCutoff (r α * a) (s α P) (P : ℕ) +
+        ((hConstants2 α).towerRect (iA α)).cappedRectangleSumAboveCutoff (g.β * Real.exp (iA α * g.η)) (s α P) (P : ℕ) -
         s α P * Real.log (P : ℕ)) := by
     intro P hPs
     have hP2 : 2 ≤ (P : ℕ) := P.2.two_le

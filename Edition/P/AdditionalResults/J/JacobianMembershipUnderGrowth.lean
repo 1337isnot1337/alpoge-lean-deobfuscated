@@ -70,18 +70,18 @@ theorem growthFunction_of_comp_equiv {W : ValuationFamily Qbar} {S σ σ' : Type
   intro p h _ C c
   exact h C (isCartierOperator_comp_equiv (u := residueImage2 (W S p) ∘ w) ε c)
 
-theorem residue_lift_criterion_of_frame_axioms (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) : ResidueJacobianLifting := by
+theorem residue_lift_criterion_of_frame_axioms (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) : ResidueJacobianLifting := by
   intro L S σ σ' _ _ _ _ _ _ _ _ O φ i ε u E w Δ hWDelta lo cs f hCoordWeight un hw f' v P A n r g η z n0 hRMod γ hγ hg hη
   obtain ⟨W, red⟩ := DerivationHeights.ModPReduction.definingMatrixHeightBound_holds (k := Qbar)
   have := hFlatRep f.fg
   have := hFlatRep f'.fg
   obtain ⟨M, hMSpec, hGrowth46, -, l⟩ := lim W red L σ u n r _ _ n0 (fg_span_singleton g) (fg_span_singleton η) E f
-  obtain ⟨d, hDSpec, -⟩ := dvr_of_transcendence_center Qbar L f.fg σ O u i hCoordWeight
+  obtain ⟨d, hDSpec, -⟩ := hAdaptedBasisProps Qbar L f.fg σ O u i hCoordWeight
   have hSpanMul : ∀ a b, a * b ∈ O → ∀ b' ∈ span Qbar {b}, a * b' ∈ O := fun a b m b' q => by
     obtain ⟨c, rfl⟩ := mem_span_singleton.1 q
     rw [mul_smul_comm, Algebra.smul_def]
     exact mul_mem (d.2 c) m
-  have hMulMem : ∀ m ∈ M, u i * m ∈ O := fun m q => exists_prime_valuation_of_not_integral conductor_bounds_of_weight_zero_quotient f d hCoordWeight un (l O d 0 _ (inv_ne_zero un.1) (.inl ⟨1, by
+  have hMulMem : ∀ m ∈ M, u i * m ∈ O := fun m q => exists_prime_valuation_of_not_integral hLocalJacobian f d hCoordWeight un (l O d 0 _ (inv_ne_zero un.1) (.inl ⟨1, by
     rw [map_inv₀]
     exact one_lt_pow₀ ((one_lt_inv₀ ((Valuation.pos_iff _).2 un.1)).2 un.2.1) n0.ne', of_mem_span ⟨u, hDSpec, ((O.valuation_le_one_iff g).2 hg.1).trans_eq
       (by rw [mul_zero, pow_zero, one_mul])⟩ d.2⟩) m q)
@@ -98,6 +98,6 @@ theorem residue_lift_criterion_of_frame_axioms (dvr_of_transcendence_center : Un
     (subset_span ⟨⟨_, hη.1⟩, ⟨η, mem_span_singleton_self η, rfl⟩, hη.2⟩))
   exact ⟨m, e, fun U hUMem a β hBeta x y => l U hUMem a β hBeta (.inr ⟨of_mem_span x hUMem.2, of_mem_span y hUMem.2⟩) m q⟩
 
-theorem energy (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (log : UniformBounds2.JacobianOrPowerRatioBasis) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) : UniformBounds2.ReductionOfTaggedSpaces :=
-  retraction_for_local_charts_proof left_supplement_of_base conductor_bounds_of_weight_zero_quotient rel log (residue_lift_criterion_of_frame_axioms dvr_of_transcendence_center conductor_bounds_of_weight_zero_quotient lim hres)
+theorem energy (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (log : UniformBounds2.JacobianOrPowerRatioBasis) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) : UniformBounds2.ReductionOfTaggedSpaces :=
+  retraction_for_local_charts_proof hDualDerivations hLocalJacobian rel log (residue_lift_criterion_of_frame_axioms hAdaptedBasisProps hLocalJacobian lim hres)
 end UniformBounds2.LocalChartRetraction

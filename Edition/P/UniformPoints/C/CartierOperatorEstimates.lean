@@ -22,7 +22,7 @@ theorem succ_mul_le_of_split_exponent {d p s j r J a : ℕ} (hp : p = s * j + r)
   nlinarith
 theorem mul_add_le_mul_sq_succ (d e l : ℕ) : (d + 2) * ((e + l * (e + 1)) * (d + 2) + 1) ≤ (e + 1) * ((d + 2) ^ 2 * (l + 1)) := Nat.le.intro (k := (d + 2) * (d + 1)) (by ring)
 variable {k Ω R L σ τ κ I Λ : Type} [Field k] [Field Ω] [Field R] [Field L] [Algebra Ω R] [Fintype κ] [DecidableEq κ] [Fintype τ] [Fintype σ] [DecidableEq σ]
-theorem mem_in_width_iff_height_conductor_bound {D : κ → Derivation Ω R R} {m : ℕ} {g : R} : g ∈ inWidth D m ↔ ∀ O, RelativeDerivation Ω O → HasLogJacobianValuationBound D O m g 1 := mem_weightedDerivationSpace_iff
+theorem mem_in_width_iff_height_conductor_bound {D : κ → Derivation Ω R R} {m : ℕ} {g : R} : g ∈ inWidth D m ↔ ∀ O, IsDiscreteValuationRingOver Ω O → HasLogJacobianValuationBound D O m g 1 := mem_weightedDerivationSpace_iff
 theorem translate_zero_set_propagation2 {y : κ → R} {D : κ → Derivation Ω R R} (hHomog40 : TranscendenceBasisWithDualDerivations y D) {M e N : ℕ} {x : Fin M → R} {θ : R} (hTerm13 : UniformBoundCertificate Ω y (D ·) x θ e N) (δ : τ → Derivation ℤ R R)
     (hδ : ∀ a c, δ a (algebraMap Ω R c) ∈ range (algebraMap Ω R)) {V : Submodule Ω R} (fg : V.FG) {m : ℕ} (m0 : 0 < m) (ρ w : ℕ) : ∃ (l : ℕ) (K : ℕ → Submodule Ω R),
       ImportedChain (δ ·) V K ρ ∧ ∀ i ≤ ρ, K i ≠ ⊥ ∧ (i * m + w) * (card κ + 1) ≤ m * l ∧ K i ≤ SubFamily Ω (D ·) x θ (m * l) (i * m + w) := by

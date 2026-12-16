@@ -70,7 +70,7 @@ theorem form_homogeneous_quotient (h : HasAdaptedMultipliers D μ) : ∃ m > 0, 
   refine ⟨m, m0, n, fun i => g * x i, fun e => hStepAux5 (by simpa [ho] using congrFun e o), fun i => h _ (.inr ⟨i, rfl⟩), top_unique (hS.ge.trans (IntermediateField.adjoin.mono _ _ _ fun a p => ?_))⟩
   obtain ⟨i, rfl⟩ : a ∈ range x := hx.ge (.inr p)
   exact ⟨_, ⟨i, rfl⟩, _, ⟨o, rfl⟩, by simp only [ho, mul_one, mul_div_cancel_left₀ _ hStepAux5]⟩
-theorem exists_fg_submodule_of_control (fin : TaggedSpanBound) {n : ℕ} {x : Fin n → K} (hx : ∀ O, RelativeDerivation k O → (∀ i, x i ∈ O) → μ O = 1) (m : ℕ) : ∃ V : Submodule k K, V.FG ∧ ∀ g, g ∈ V ↔ AdaptedHeightBound D μ m (fun _ => 1) g := by
+theorem exists_fg_submodule_of_control (fin : TaggedSpanBound) {n : ℕ} {x : Fin n → K} (hx : ∀ O, IsDiscreteValuationRingOver k O → (∀ i, x i ∈ O) → μ O = 1) (m : ℕ) : ∃ V : Submodule k K, V.FG ∧ ∀ g, g ∈ V ↔ AdaptedHeightBound D μ m (fun _ => 1) g := by
   obtain ⟨V, hV⟩ := (control_assignment_properties_proof k K hHomog19.fg σ y D hHomog19 μ m fun _ => 1).1
   obtain ⟨δ, d0, c, n, ν, h⟩ := fin k K hHomog19.fg σ y D hHomog19 _ x
   exact ⟨V, ((((fg_span ((finite_range y).insert 1)).pow (c * (m + m + 1))).mul (span_range_fg ν)).map (LinearMap.mulLeft k (δ ^ (m + m + 1))⁻¹)).of_le fun g p =>

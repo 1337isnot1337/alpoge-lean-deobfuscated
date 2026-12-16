@@ -23,7 +23,7 @@ theorem le_32_mul_cube_mul {n d m B t : ℕ} (hBPos13 : 0 < B) (t0 : 0 < t) (h :
   rw [show (n + 3) * (11 * X) = 11 * ((n + 3) * X) by ring] at c
   omega
 
-theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (sum_option_split : UniformBounds2.BoxStabilityProperties) (hMulProps : UniformPoints2.C.GradedSpanGrowth) (box_section_containment : UniformPoints2.C.BoxSectionContainment) (fib : UniformPoints2.C.RelativeScaledBasisBound) (gauss_norm_mul : UniformPoints2.C.gaussLemmaStatement) (box_of_scaled_span_powers : UniformPoints2.C.BoxOfScaledSpanPowers) : UniformPoints2.C.BasisDegreeBoundOfBox := by
+theorem one2 (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (sum_option_split : UniformBounds2.BoxStabilityProperties) (hMulProps : UniformPoints2.C.GradedSpanGrowth) (box_section_containment : UniformPoints2.C.BoxSectionContainment) (fib : UniformPoints2.C.RelativeScaledBasisBound) (gauss_norm_mul : UniformPoints2.C.ScaledBasisOfAlgebraicSectionSpan) (box_of_scaled_span_powers : UniformPoints2.C.BoxOfScaledSpanPowers) : UniformPoints2.C.BasisDegreeBoundOfBox := by
   intro k K M _ _ _ _ _ _ _ _ σ _ _ z D y E hPartition ty hEvenLinear _ μ l F _ _ _ _ hRatQuot hAckGrowth m0 hBoundsPull lw d B t w N qMonomial hTotalDegLe hDown hBPos13 hp baseIndicator wt hBox
   have mul := fun c c' => ((hMulProps k K M σ z D y E hPartition ty hEvenLinear μ l hBoundsPull lw).1 c c').2
   replace box_section_containment := fun (F : Type) [Field F] [Algebra k F] [Algebra F M] [IsScalarTower k F M] => box_section_containment k K M σ z D y E hPartition ty hEvenLinear μ l F hRatQuot hAckGrowth m0 hBoundsPull lw
@@ -51,7 +51,7 @@ theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   obtain ⟨θ, hTheta, c2⟩ := c2 ((d + 1) * (w' + 1))
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   have fg : UniformBounds2.FinitelyGeneratedExtension F M := hEvenLinear.fg.imp fun S h => adjoin_eq_top_of_adjoin_eq_top k h
-  obtain ⟨D', hDPrimeSpec, -⟩ := (left_supplement_of_base F M fg _ f hTwoPowLe).1
+  obtain ⟨D', hDPrimeSpec, -⟩ := (hDualDerivations F M fg _ f hTwoPowLe).1
   have hScaledLe := box_of_scaled_span_powers F M fg _ f D' hDPrimeSpec (w * (w' + 1)) _ θ hTheta (by rwa [Fintype.card_fin, mul_left_comm])
   have hBoxCount := sc F w (t * (w' + 1) * w) N (w * (w' + 1)) (t * (w' + 1)) (by positivity) ((Nat.mul_le_mul_right _ wt).trans_eq (mul_right_comm _ _ _)) le_rfl hBox
   have hUp := up M _ _ _ (mul _ _) (((sum_option_split k F M _ _).2 hBoxCount).2.2 M _ hScaledLe)

@@ -41,6 +41,6 @@ def FrobeniusStableSpanExists : Prop := ForAllEmbeddedDomainCoordinates Qbar fun
   V.FG ∧ E ≠ ⊥ ∧ E ≤ V ∧ RatiosGenerate Ω (E : Set R) ∧ (∀ g ∈ V, AdaptedHeightBound D μ.one2 m (fun _ => 1) g) ∧ (∀ p g, (g ∈ E → g ∈ W R p → g ∈ F p) ∧ (g ∈ F p → g ∈ V ∧ g ∈ W R p)) ∧
   ∀ (I : Type) [Fintype I] [DecidableEq I], ForAllIndependentEmbeddings Qbar Ω R I fun L _ _ _ _ ι => ∃ M : Submodule Qbar L, M.FG ∧
     (∀ g ∈ M, IsControlledGrowthFunction Qbar μ t y ι m c b g ∧ g ∈ ∏ i, V.map (ι i).toLinearMap) ∧ ∀ᶠ p in primesAtTop, p % m = 1 → ReductionSpanGenerated W ι p (F p) M
-def FiberPowerReductionBundleStep : Prop := AnalyticFrameCoordinates → localJacobianBoundProperties → TaggedSpanBound → ControlAssignmentProperties → DerivationFiltrationBound → ExistsScaledInitSubmodule → FrobeniusPowerStability → FrobeniusFiltrationChain → FiberPowerReductionPropagation → FrobeniusStableSpanExists
-def FiberPowerTargetStep : Prop := AnalyticFrameCoordinates → localJacobianBoundProperties → GenericCompositumExists → ControlAssignmentProperties → UltralimitVanishing → FrobeniusStableSpanExists → WindowValuationStep ∧ ControlledWindowCriterion
+def FiberPowerReductionBundleStep : Prop := DualDerivationsAndJacobianChange → localJacobianBoundProperties → TaggedSpanBound → ControlAssignmentProperties → DerivationFiltrationBound → ExistsScaledInitSubmodule → FrobeniusPowerStability → FrobeniusFiltrationChain → FiberPowerReductionPropagation → FrobeniusStableSpanExists
+def FiberPowerTargetStep : Prop := DualDerivationsAndJacobianChange → localJacobianBoundProperties → GenericCompositumExists → ControlAssignmentProperties → UltralimitVanishing → FrobeniusStableSpanExists → WindowValuationStep ∧ ControlledWindowCriterion
 end UniformBounds2

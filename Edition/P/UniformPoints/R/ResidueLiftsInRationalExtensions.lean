@@ -144,7 +144,7 @@ theorem jacobian_scale_first_coordinate {X : M} {u : σ → M} {D : Option σ �
     · rw [Matrix.updateCol_ne (by simp), Matrix.one_apply]
       exact h.dual a (some j)
 theorem lift_of_homogeneous_coefficients [CharZero k] (hAdaptedBasis7 : adaptedBasisProperties) {u : σ → L} {E : σ → Derivation k L L} (h : TranscendenceBasisWithDualDerivations (k := k) u E) {O : ValuationSubring L} {i : σ} (d : IsValuationAdaptedBasis k O u i)
-    (p : Uniform2 O (u i)) {μ a : ℕ} (z : μ = 0) {G : Set L} (hG : ∀ g ∈ G, RelativeDerivation k O → ¬ (∀ a, HasLogJacobianValuationBound E O 1 a 1) → HasLogJacobianValuationBound E O a (g * u i ^ (a - a ⌈/⌉ μ)) 1)
+    (p : IsValuationUniformizer O (u i)) {μ a : ℕ} (z : μ = 0) {G : Set L} (hG : ∀ g ∈ G, IsDiscreteValuationRingOver k O → ¬ (∀ a, HasLogJacobianValuationBound E O 1 a 1) → HasLogJacobianValuationBound E O a (g * u i ^ (a - a ⌈/⌉ μ)) 1)
     {g : L} (m : g ∈ span k G) : u i ^ a * g ∈ O := by
   obtain ⟨r, -, -, -, s, -⟩ := hAdaptedBasis7 k L h.fg σ O u i d
   have o := (Valuation.pos_iff O.valuation).2 p.1
@@ -231,16 +231,16 @@ theorem right_base_of_compatible_forms {π : L} {R : ℕ → Submodule k L} (h :
     · obtain ⟨g, m, s⟩ := p' a
       exact ⟨d • g, smul_mem _ d m, by rw [Polynomial.coeff_C_mul, Algebra.smul_def, mul_left_comm]; exact (c d).mul s⟩
 
-theorem rational_extension_lift_of_kernel_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : BoundedSeminormKernelGenerators) [CharZero k₀] [CharZero k] [Algebra k₀ k] [Algebra k₀ M] [Algebra k₀ S'] [IsScalarTower k₀ k M] [IsScalarTower k₀ k S']
+theorem rational_extension_lift_of_kernel_bounds (hDualDerivations : DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : BoundedSeminormKernelGenerators) [CharZero k₀] [CharZero k] [Algebra k₀ k] [Algebra k₀ M] [Algebra k₀ S'] [IsScalarTower k₀ k M] [IsScalarTower k₀ k S']
     [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {β : Type} [Fintype β] [DecidableEq β] {s : β → k} (g : FinitelyGeneratedExtension k₀ k) (hs : IsTranscendenceBasis k₀ s)
     (l : IsLocalHom φ') (t : Transcendental L X) (a : adjoin L {X} = ⊤) (t' : Transcendental S X') (a' : adjoin S {X'} = ⊤) {u : σ → L} {i : σ}
     {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {w : τ → S} {Δ : τ → Derivation k S S} (f : TranscendenceBasisWithDualDerivations (k := k) u E) (f' : TranscendenceBasisWithDualDerivations (k := k) w Δ)
-    (p : Uniform2 O' (algebraMap L M (u i))) (h : ∀ j, rel φ (u j.1) (w (ε j))) :
+    (p : IsValuationUniformizer O' (algebraMap L M (u i))) (h : ∀ j, rel φ (u j.1) (w (ε j))) :
     ∃ (D : _) (D' : _) (u' : β ⊕ Option σ → M) (E' : _) (Δ' : _) (ε' : {j // j ≠ Sum.inr (some i)} ≃ β ⊕ Empty ⊕ Option τ),
       let w' := Sum.elim (algebraMap k S' ∘ s) (Sum.elim Empty.elim (algebraMap S' S' ∘ (Option.elim · X' (algebraMap S S' ∘ w))))
       TranscendenceBasisWithDualDerivations (k := k) (Option.elim · (algebraMap L M (u i) * X) (algebraMap L M ∘ u)) D ∧ TranscendenceBasisWithDualDerivations (k := k) (Option.elim · X' (algebraMap S S' ∘ w)) D' ∧
       TranscendenceBasisWithDualDerivations (k := k₀) u' E' ∧ TranscendenceBasisWithDualDerivations (k := k₀) w' Δ' ∧ IsValuationAdaptedBasis k₀ O' u' (.inr (some i)) ∧ u' (.inr (some i)) = algebraMap L M (u i) ∧ (∀ j, rel φ' (u' j.1) (w' (ε' j))) ∧
-      ∀ U Θ, RelativeDerivation k U → (∀ g, HasLogJacobianValuationBound D U 1 g 1 → U.valuation g ≤ U.valuation Θ) → RelativeDerivation k₀ U ∧ ∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (algebraMap L M (u i) * Θ) := by
+      ∀ U Θ, IsDiscreteValuationRingOver k U → (∀ g, HasLogJacobianValuationBound D U 1 g 1 → U.valuation g ≤ U.valuation Θ) → IsDiscreteValuationRingOver k₀ U ∧ ∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (algebraMap L M (u i) * Θ) := by
   have q := scalar_substitution t a ((map_ne_zero _).1 p.1)
   have c1 := cone2 t a f.tb
   have c2 := cone2 q.1 q.2 f.tb
@@ -250,11 +250,11 @@ theorem rational_extension_lift_of_kernel_bounds (left_supplement_of_base : Anal
   have hBasisReindex := transcendence_basis_reindex (x' := Sum.elim (algebraMap k M ∘ s) (Option.elim · X (algebraMap L M ∘ u))) (hs.sumElim_comp c1.2) (Equiv.sumComm _ _) (by rintro (_ | _) <;> rfl)
   have hBasisReindexS := transcendence_basis_reindex (x' := Sum.elim (algebraMap k S' ∘ s) (Sum.elim Empty.elim (algebraMap S' S' ∘ (Option.elim · X' (algebraMap S S' ∘ w)))))
     (hs.sumElim_comp hCone.2) (((Equiv.refl β).sumCongr (Equiv.emptySum _ _)).trans (Equiv.sumComm _ _)) (by rintro (_ | ⟨⟨⟩⟩ | _) <;> rfl)
-  obtain ⟨D₁, d1, -⟩ := (left_supplement_of_base k M g1 _ _ c1.2).1
-  obtain ⟨⟨D, d, -⟩, ch⟩ := left_supplement_of_base k M g1 _ _ c2.2
-  obtain ⟨D', d', -⟩ := (left_supplement_of_base k S' hGenFG _ _ hCone.2).1
-  obtain ⟨E', e', -⟩ := (left_supplement_of_base k₀ M (fg_field_extension_trans g g1) _ _ hBasisReindex).1
-  obtain ⟨Δ', δ', -⟩ := (left_supplement_of_base k₀ S' (fg_field_extension_trans g hGenFG) _ _ hBasisReindexS).1
+  obtain ⟨D₁, d1, -⟩ := (hDualDerivations k M g1 _ _ c1.2).1
+  obtain ⟨⟨D, d, -⟩, ch⟩ := hDualDerivations k M g1 _ _ c2.2
+  obtain ⟨D', d', -⟩ := (hDualDerivations k S' hGenFG _ _ hCone.2).1
+  obtain ⟨E', e', -⟩ := (hDualDerivations k₀ M (fg_field_extension_trans g g1) _ _ hBasisReindex).1
+  obtain ⟨Δ', δ', -⟩ := (hDualDerivations k₀ S' (fg_field_extension_trans g hGenFG) _ _ hBasisReindexS).1
   let γ : β ⊕ Empty ⊕ Option τ → {j : β ⊕ Option σ // j ≠ .inr (some i)} := Sum.elim (fun b => ⟨.inl b, by simp⟩)
     (Sum.elim Empty.elim fun o => ⟨.inr (o.map fun t => (ε.symm t).1), by cases o <;> simp [(ε.symm _).2]⟩)
   have bi : Function.Bijective γ := ⟨by rintro (_ | ⟨⟨⟩⟩ | _ | _) (_ | ⟨⟨⟩⟩ | _ | _) <;> simp [γ, Subtype.val_inj], by

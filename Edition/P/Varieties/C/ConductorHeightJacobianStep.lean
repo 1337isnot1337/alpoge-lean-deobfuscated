@@ -1,7 +1,7 @@
 /- Reading edition
-Combines sections from general type, a primality criterion, Jacobian parameter height
-bounds, integral model witnesses and a flagged box bound to prove the conductor-based
-height bound.
+Combines the general position bound with integral
+models and height estimates for the projection
+to bound height in terms of the conductor.
 -/
 
 import P.Varieties.F.FinitenessReductionRoadmap

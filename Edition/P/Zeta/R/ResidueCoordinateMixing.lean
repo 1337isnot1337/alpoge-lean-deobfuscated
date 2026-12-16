@@ -101,7 +101,7 @@ theorem band_approximant_multi_modulus_bound (hH : BandApproximantExists) : ∃ 
         (N * D + N * 2000 * (N * (R + 2)) * Real.log (2 * (N * (R + 2)) / δ)) ∧
       dist y (w.combinedApproximant (fun k : σ × Fin N => J k.1) X) ≤ √N * ε' + 4 * N * δ ∧
       w.d.adjustedD ν y ≤ N * D - ∑ P ∈ Ps, Real.log P *
-        (N * (∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α P) P - g.β / (2 * sc.T)) -
+        (N * (∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - g.β / (2 * sc.T)) -
             ε' * (10 * radius7 P * √(Fintype.card σ * z))) -
           (√N * (ζ + ε') + 16 * N ^ 2 * δ) * (10 * radius7 P * √(Fintype.card σ * z))) +
         N * 2000 * (N * (R + 2)) * Real.log (2 * (N * (R + 2)) / δ) := by
@@ -118,7 +118,7 @@ theorem band_approximant_multi_modulus_bound (hH : BandApproximantExists) : ∃ 
   let tt : Nat.Primes → (SampleDomain → (∀ α, ZMod (q α)) × (∀ _ : σ, Fin 1)) → w.A.M.F := fun P E =>
     ZeroEstimates.mixRows w.A.toEquivariantModel (fun α ω => residueQuotientCoord (v := fun _ => 1) Ω (P : ℕ) α (E ω))
       fun α => (s α P).toNNReal
-  let γ : Nat.Primes → ℝ := fun P => ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α P) P - g.β / (2 * sc.T))
+  let γ : Nat.Primes → ℝ := fun P => ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - g.β / (2 * sc.T))
   let ϱ : Nat.Primes → ℝ := fun P => 10 * radius7 P * Real.sqrt (Fintype.card σ * z)
   have hPerPrime : ∀ P : Nat.Primes, ∃ (Θ : Type) (_ : Fintype Θ) (_ : Nonempty Θ) (r : (SampleDomain → Θ) → w.A.M.F),
       Eqv r ∧ (∀ G, Uniform2 G → (r G).mean2 = 0) ∧ (P ∈ Ps → ∀ (E : SampleDomain → ∀ α, ZMod (q α))

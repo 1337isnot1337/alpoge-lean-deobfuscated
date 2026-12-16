@@ -111,7 +111,7 @@ theorem finite_generation_of_field_range_fg (Q : Type) [Field Q] [Algebra Q k] (
   have : Algebra.EssFiniteType k (IsScalarTower.toAlgHom k F M).range := IntermediateField.essFiniteType_iff.2 h
   have := Algebra.EssFiniteType.of_surjective (AlgEquiv.ofInjectiveField (IsScalarTower.toAlgHom k F M)).symm.toAlgHom (AlgEquiv.surjective _)
   exact ⟨IntermediateField.fg_top_iff.2 (.of_comp k F M), a, IntermediateField.fg_top_iff.2 (.comp Q k F)⟩
-theorem valuation_condition_restrict_scalars (h : RelativeDerivation F O) : RelativeDerivation k O := ⟨h.1, fun c => IsScalarTower.algebraMap_apply k F M c ▸ h.2 _⟩
+theorem valuation_condition_restrict_scalars (h : IsDiscreteValuationRingOver F O) : IsDiscreteValuationRingOver k O := ⟨h.1, fun c => IsScalarTower.algebraMap_apply k F M c ▸ h.2 _⟩
 variable [Algebra k K] [IsScalarTower k K M] {v z : σ → K}
 theorem exists_scalar_tower_of_range_le (h : ∀ a, algebraMap F M a ∈ range (algebraMap K M)) : ∃ _ : Algebra F K, IsScalarTower F K M ∧ IsScalarTower k F K := by
   choose j hj using h
@@ -162,8 +162,8 @@ variable {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHo
 variable [CharZero k]
 include hHomog35 gen hHomogExt2 tr hJacobianMul
 theorem exists_common_fiber_multiplier (coordBounds : localJacobianBoundProperties) (b : IsTranscendenceBasis k v) {t : F} (tt : Transcendental K (algebraMap F M t)) {g : K} (hgNe14 : g ≠ 0) (l : ℕ)
-    (h : ∀ (o : Option σ) O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → HasLogJacobianValuationBound E O (l + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * (y ^ 2)⁻¹ ^ (l + 1) * π ^ l) 1) :
-    ∃ (W : ℕ) (ψ : M), ψ ≠ 0 ∧ ∀ O, RelativeDerivation F O → ((∀ o : Option σ, algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) ∈ O) → ψ ∈ O) ∧ ∀ (o : Option σ) π, Uniform2 O π →
+    (h : ∀ (o : Option σ) O, IsDiscreteValuationRingOver k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound E O (l + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * (y ^ 2)⁻¹ ^ (l + 1) * π ^ l) 1) :
+    ∃ (W : ℕ) (ψ : M), ψ ≠ 0 ∧ ∀ O, IsDiscreteValuationRingOver F O → ((∀ o : Option σ, algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) ∈ O) → ψ ∈ O) ∧ ∀ (o : Option σ) π, IsValuationUniformizer O π →
       HasLogJacobianValuationBound E O (W + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * ψ * (y ^ 2)⁻¹ ^ (W + 1) * π ^ W) 1 := by
   have hyNeZero : y ≠ 0 := fun z => tr (z ▸ isAlgebraic_zero)
   obtain ⟨c, hc⟩ := val gen (algebraMap F M t)
@@ -212,20 +212,20 @@ theorem exists_common_fiber_multiplier (coordBounds : localJacobianBoundProperti
       ⟨(map_mul _ _ _).trans_le ((mul_le_of_le_one_left' (hValLeOne (p O o' d.2))).trans ((p' O o' d.2).trans (hc' O o' r (d.2 t)))), valuation_le_generator_of_lt_one (adjoin_inv_eq_top2 gen) o' r u.2.1⟩
 omit gen in
 include derivation_apply_algebra_map in
-theorem eq_zero_of_zsmul_eq_zero (left_supplement_of_base : AnalyticFrameCoordinates) (rel : BoundedSeminormKernelGenerators) [Algebra F K] [IsScalarTower F K M] [IsScalarTower k F K] [Fintype τ] [DecidableEq τ] (b : IsTranscendenceBasis k v) (e : τ ↪ σ) (b' : IsTranscendenceBasis F (v ∘ e))
+theorem eq_zero_of_zsmul_eq_zero (hDualDerivations : DualDerivationsAndJacobianChange) (rel : BoundedSeminormKernelGenerators) [Algebra F K] [IsScalarTower F K M] [IsScalarTower k F K] [Fintype τ] [DecidableEq τ] (b : IsTranscendenceBasis k v) (e : τ ↪ σ) (b' : IsTranscendenceBasis F (v ∘ e))
     (h : ∀ i ∉ range e, v i ∈ range (algebraMap F K)) (l : Algebra.trdeg F M = #(Option τ)) : ∃ (J : K) (D' : τ → Derivation F K K) (E' : Option τ → Derivation F M M), J ≠ 0 ∧ TranscendenceBasisWithDualDerivations (v ∘ e) D' ∧
-      TranscendenceBasisWithDualDerivations (Option.elim · (y * algebraMap K M J) (algebraMap K M ∘ v ∘ e)) E' ∧ (∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound D O m (g * J ^ m) 1 ↔ HasLogJacobianValuationBound D' O m g 1) ∧
-        ∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound E O m (g * (algebraMap K M J ^ 2) ^ m) 1 ↔ HasLogJacobianValuationBound E' O m g 1 := by
+      TranscendenceBasisWithDualDerivations (Option.elim · (y * algebraMap K M J) (algebraMap K M ∘ v ∘ e)) E' ∧ (∀ O, IsDiscreteValuationRingOver F O → ∀ m g, HasLogJacobianValuationBound D O m (g * J ^ m) 1 ↔ HasLogJacobianValuationBound D' O m g 1) ∧
+        ∀ O, IsDiscreteValuationRingOver F O → ∀ m g, HasLogJacobianValuationBound E O m (g * (algebraMap K M J ^ 2) ^ m) 1 ↔ HasLogJacobianValuationBound E' O m g 1 := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   have := IntermediateField.fg_top_iff.1 hHomog35.fg
   have := IntermediateField.fg_top_iff.1 hHomogExt2.fg
-  obtain ⟨⟨D₂, f₂, -⟩, r⟩ := left_supplement_of_base k K hHomog35.fg σ v b
+  obtain ⟨⟨D₂, f₂, -⟩, r⟩ := hDualDerivations k K hHomog35.fg σ v b
   obtain ⟨hJNe10, hTranscVal⟩ := r z D hHomog35
   have hTranscMul : Transcendental K (y * algebraMap K M (map_log_jacobian_det D v)) := mul_comm y _ ▸ transcendental_const_mul tr hJNe10
-  obtain ⟨⟨E₂, g₂, -⟩, r'⟩ := left_supplement_of_base k M hHomogExt2.fg _ _ (transcendence_basis_cons_transcendental b.1 hTranscMul hHomogExt2.tb.cardinalMk_eq_trdeg.ge)
+  obtain ⟨⟨E₂, g₂, -⟩, r'⟩ := hDualDerivations k M hHomogExt2.fg _ _ (transcendence_basis_cons_transcendental b.1 hTranscMul hHomogExt2.tb.cardinalMk_eq_trdeg.ge)
   obtain ⟨hJPrime5, hJ'⟩ := r' _ E hHomogExt2
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base F K (IntermediateField.fg_top_iff.2 (.of_comp k F K)) τ _ b').1
-  obtain ⟨E', g', -⟩ := (left_supplement_of_base F M (IntermediateField.fg_top_iff.2 (.of_comp k F M)) _ _ (transcendence_basis_cons_transcendental b'.1 hTranscMul l.le)).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations F K (IntermediateField.fg_top_iff.2 (.of_comp k F K)) τ _ b').1
+  obtain ⟨E', g', -⟩ := (hDualDerivations F M (IntermediateField.fg_top_iff.2 (.of_comp k F M)) _ _ (transcendence_basis_cons_transcendental b'.1 hTranscMul l.le)).1
   rw [hJacobianMul, Derivation.leibniz, derivation_apply_algebra_map, show E none y = 1 from hHomogExt2.dual none none, Option.elim_none, map_zero, smul_zero, zero_add, smul_eq_mul, mul_one, ← sq] at hJPrime5 hJ'
   refine ⟨_, D', E', hJNe10, f', g', fun O d m g => (height_conductor_bound_mul_jacobian_pow_iff hJNe10 (hTranscVal D₂ f₂) O m g 1).trans ((rel k F K σ τ v D₂ D' e f₂ f' h).2 O d m g 1), fun O d m g => (height_conductor_bound_mul_jacobian_pow_iff hJPrime5 (hJ' E₂ g₂) O m g 1).trans
     ((rel k F M _ _ _ E₂ E' e.optionMap g₂ (by convert g' using 1; funext o; cases o <;> rfl) ?_).2 O d m g 1)⟩

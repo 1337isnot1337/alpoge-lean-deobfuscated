@@ -21,9 +21,9 @@ theorem exists_extension_fixing_theta_ratios (t : ExplicitRepresentation A Ω j)
       ∀ (τ : RingAut ℂ) a, (∀ x : L, τ (e x) = e x) → specMap2 (τ : ℂ →+* ℂ) ≫ (j a).exists_morphism_of_point_map = (j a).exists_morphism_of_point_map → ∀ b c,
         τ (thetaLevel N Ω (remaining_condition Ω a) c / thetaLevel N Ω (remaining_condition Ω a) b) = thetaLevel N Ω (remaining_condition Ω a) c / thetaLevel N Ω (remaining_condition Ω a) b := by
   have n₀ : 4 * N ^ 2 ≠ 0 := by positivity
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A n₀
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A n₀
   obtain ⟨M, _, le, deg, fix⟩ := exists_torsion_field_degree_bound (DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)) fin
-    (t.dim ▸ (Torsion5.convolveMatrix _ A _ n₀).2.le) (GeometricPointStabilizers.exists_common_finite_support fin)
+    (t.dim ▸ (Torsion5.geometric_divisibility_and_torsion _ A _ n₀).2.le) (GeometricPointStabilizers.exists_common_finite_support fin)
   obtain ⟨ε, hε⟩ := diagonalEqualizer.K.exists_rational_exponential_lift e
   have root : e (ε (1 / 8)) = ex (1 / 8) := by simpa using hε (1 / 8)
   obtain ⟨L, _, le', mem, hLSpec, -⟩ := exists_root_of_unity_field (K := M) (ζ := ε (1 / 8)) (N := 16) (by decide)
@@ -34,7 +34,7 @@ theorem exists_extension_fixing_theta_ratios (t : ExplicitRepresentation A Ω j)
   have hσ (z) (m : z ∈ K) : τ (e z) = e z := hτ ⟨z, le' (le m)⟩
   obtain ⟨γ, hγ⟩ := exists_restriction_to_algebraic e hσ
   obtain ⟨d, hd⟩ := (galois_action_theta_conjugate (hσ := hσ) t principal N₀ hNormOne10 (root ▸ hτ ⟨_, mem⟩) fun Q o => by
-    obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl n₀ o
+    obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl n₀ o
     exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
       (congrArg _ (show γ • Q = Q from (fix γ).1 (fun z m => e.injective ((hγ z).symm.trans (hτ ⟨z, le' m⟩))) Q
         (map_injective_of_field A e rfl (((CoordinateFamily.map A e rfl).map_nsmul _ _).trans (o.trans (map_zero _).symm)))))).2 a a

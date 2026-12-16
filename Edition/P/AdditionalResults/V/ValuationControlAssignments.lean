@@ -15,7 +15,7 @@ open Coordinates4 (Qbar)
 section cmFieldPropertiesProof
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ]
 def AdaptedHeightBound (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ) (m : ℕ) (w : ∀ O : ValuationSubring K, O.ValueGroup) (g : K) : Prop :=
-  ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - m ⌈/⌉ μ O)) (w O)
+  ∀ O, IsDiscreteValuationRingOver k O → ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O m (g * π ^ (m - m ⌈/⌉ μ O)) (w O)
 def UniformLevelControl (D : σ → Derivation k K K) (m : ℕ) (g : K) : Prop := AdaptedHeightBound D (fun _ => m) m (fun _ => 1) g
 def HasAdaptedMultipliers (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ) : Prop := ∀ n (x : Fin n → K), ∃ m > 0, ∃ g ≠ 0, ∀ a ∈ insert 1 (range x), AdaptedHeightBound D μ m (fun _ => 1) (g * a) ∧ UniformLevelControl D m (g * a)
 def FactoredFrameData (y : σ → K) (D : σ → K → K) {M n : ℕ} (x : Fin M → K) (m : ℕ) (s : Fin n → K) {b l : ℕ} (X : Fin b → K) (e : Fin b → Fin l → K) (h : Fin b → σ → K) (N : ℕ) : Prop :=
@@ -31,7 +31,7 @@ def IsControlledGrowthFunction [Algebra Ω L] [Fintype I] [DecidableEq I] [Algeb
 structure Scheme2 [Algebra k Ω] (D : κ → Derivation Ω R R) : Prop where
   inv : ∀ (I I' L L' : Type) [Field L] [Algebra Ω L] [Field L'] [Algebra Ω L'] [Fintype I] (ι : I → R →ₐ[Ω] L) (e : I' ≃ I) (α : L ≃ₐ[Ω] L') O, IsIndependentCompositum ι →
     μ I' L' (fun i => (α : L →ₐ[Ω] L').comp (ι (e i))) O = μ I L ι (O.comap (α : L →+* L'))
-  fin : ∃ (n : ℕ) (x : Fin n → R), ∀ O, RelativeDerivation Ω O → (∀ i, x i ∈ O) → μ.one2 O = 1
+  fin : ∃ (n : ℕ) (x : Fin n → R), ∀ O, IsDiscreteValuationRingOver Ω O → (∀ i, x i ∈ O) → μ.one2 O = 1
   hundred_le_lam : HasAdaptedMultipliers D μ.one2
   exists_bounded_family3 : ∀ m > 0, ∀ n (g : Fin n → R), (∀ i, AdaptedHeightBound D μ.one2 m (fun _ => 1) (g i) ∧ UniformLevelControl D m (g i)) → ∃ (l : ℕ) (b : Fin l → Ω),
     ∀ (I : Type) [Fintype I] [DecidableEq I], ∃ c, ForAllIndependentEmbeddings k Ω R I fun _ _ _ _ _ ι => ∀ J : I → Fin n, IsControlledGrowthFunction k μ t y ι m c b (∏ i, ι i (g (J i)))
@@ -42,7 +42,7 @@ def ForAllEmbeddedDomainCoordinates (k : Type) [Field k] (p : ∀ (Ω R τ κ : 
     t y D μ, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → TranscendenceBasisWithDualDerivations y D → FinitenessOverClosure Ω R → Scheme2 k μ t y D → p Ω R τ κ t y D μ
 def ControlAssignmentProperties : Prop := ForAllDerivationBases fun k K _ _ _ _ _ _ _ D => ∀ μ m w, (∃ U : Submodule k K, ∀ g, g ∈ U ↔ AdaptedHeightBound D μ m w g) ∧ (∀ g, TaggedIndex D m w g → AdaptedHeightBound D μ m w g) ∧
   ∀ g, AdaptedHeightBound D μ m w g → (∀ m' w' g', AdaptedHeightBound D μ m' w' g' → AdaptedHeightBound D μ (m + m') (fun O => w O * w' O) (g * g')) ∧ (∀ w' μ', (∀ O, w O ≤ w' O ∧ (μ' O = 0 ∨ 0 < μ O ∧ μ O ≤ μ' O)) → AdaptedHeightBound D μ' m w' g) ∧
-    ∀ n (x : Fin n → K), (∀ O, RelativeDerivation k O → (∀ i, x i ∈ O) → μ O = 1) → TaggedIndex D m (fun O => w O * ht x O ^ m) g
+    ∀ n (x : Fin n → K), (∀ O, IsDiscreteValuationRingOver k O → (∀ i, x i ∈ O) → μ O = 1) → TaggedIndex D m (fun O => w O * ht x O ^ m) g
 def LocalMonomialFactorization : Prop := ForAllDerivationBases fun F K κ _ _ _ _ _ _ D => ∀ m > 0, ∀ s ≠ 0, UniformLevelControl D m s → ∀ O : ValuationSubring K, Over F O → ∃ (l : ℕ) (e : Fin l → K) (h : κ → K),
   (∀ j, e j ∈ O) ∧ (∀ i, ∃ A : Fin l → ℤ, h i = ∏ j, e j ^ A j) ∧ s = (∏ j, e j) * (map_log_jacobian_det D h / ∏ c, h c) ^ m
 def FrameFromControlledGenerators : Prop := ForAllDerivationBases fun F K κ _ _ _ _ _ y D => ∀ m > 0, ∀ n (s : Fin n → K), s ≠ 0 → (∀ i, UniformLevelControl D m (s i)) → RatiosGenerate F (range s) →

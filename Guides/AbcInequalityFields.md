@@ -241,12 +241,12 @@ outside this passage.
 
 ### Upstream results used here
 
-The following list records which inputs the proof uses. We trace two steps of the weighted presentation argument below.
+The following list records which inputs the proof uses. We trace several steps of the weighted presentation argument below.
 
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, and the closing lemma that returns the $r$ generators.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, and the integer kernel approximation used by its `kernel` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -330,6 +330,140 @@ For $P\in I$, write $P=\sum a_i g_i$. Then $c_jtP=\sum a_ie_i+wg_j$ with $w=\sum
 Modulo $J$, this identity puts the image of $I$ inside $M$ times that image. The step uses $c_jt\notin M$ to write $1$ as a multiple of $c_jt$ plus an element of $M$. In $R/J$ the first resulting term is a multiple of $g_j$ times the image of $w\in I$, and the second lies in $M$ times the image of $P$ (lines 112–128).
 The image is finitely generated because the ring is Noetherian (line 113).
 Nakayama's lemma in determinant form then gives a multiplier $t'$ congruent to $1$ modulo $M$ that kills the image. In particular $t'\notin M$. So $t'P\in J$ for every $P\in I$ (lines 129–136).
+
+#### The monomial coefficient identity
+
+The `monomial` field is filled at [line 421](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L421) by [`coeff_aeval_prod_of_not_related`](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L234-L256).
+Its type is [`representativeCoefficientsStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L239-L243).
+Work over any commutative ring. Fix distinct coordinates $i_1,i_2$, [truncated inverses](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L175-L178) $\Phi,G$, and representatives $\Gamma$ satisfying the [triangular congruences](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L194-L198).
+For exponent vectors $\mu,\nu$ with $\nu$ of degree below $m$, if $\nu$ is no greater than $\mu$ in the pair order, the $\nu$ coefficient of $\Phi(\prod_i \Gamma_i^{\mu_i})$ is $1$ when $\nu=\mu$ and $0$ otherwise.
+Compare the pairs $(\deg\alpha-\alpha_{i_1},\alpha_{i_2})$ lexicographically ([lines 168–169](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L168-L169)).
+
+The proof gives the substituted product a leading monomial.
+Give exponent $\alpha$ the weight $f(\alpha)=(m+2)(\deg\alpha-\alpha_{i_1})+\alpha_{i_2}$.
+The truncated weight ideal at level $t$ holds the polynomials whose terms below degree $m$ all score at least $t$ ([lines 15–27](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L15-L27)).
+A polynomial has leading monomial $\alpha$ when subtracting that monomial lands in the ideal one level above $f(\alpha)$ ([lines 80–82](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L80-L82)).
+Leading monomials multiply, and so do finite products of them ([lines 89–122](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L89-L122)).
+
+Each substituted representative $\Phi(\Gamma_i)$ has leading monomial $X_i$ ([lines 167–232](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L167-L232)).
+The inverse relation gives $\Phi(G_i)\equiv X_i$ in all degrees below $m$.
+Write $I=(G_j : j\ne i_1)$. Modulo terms of degree at least $m$, the difference $\Gamma_i-G_i$ belongs to $I$ for $i=i_1$, to $I^2$ for $i=i_2$, and to $I^2+(G_{i_2})$ otherwise.
+In degrees below $m$, the substituted generators of $I$ have weight at least $m+2$ and the substituted $G_{i_2}$ has weight at least $m+3$. Thus the three errors have weights at least $m+2$, $2(m+2)$ and $m+3$ respectively, strictly greater than $0$, $m+3$ and $m+2$ for the corresponding variables.
+Raising to the powers $\mu_i$ and multiplying gives leading monomial $\mu$ for the whole product (lines 238–245).
+
+The last step is a weight comparison.
+When $\nu$ is no greater in the pair order than $\mu$ and $\nu$ has degree below $m$, the weight satisfies $f(\nu)\le f(\mu)$ ([lines 152–165](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L152-L165)).
+If the difference from the monomial $\mu$ had a nonzero $\nu$ coefficient, the ideal membership would force $f(\mu)+1\le f(\nu)$.
+That contradicts the comparison, so the difference has $\nu$ coefficient $0$ (lines 246–250).
+The coefficient of the product at $\nu$ is then the coefficient of the monomial $\mu$ there, which is the stated $1$ or $0$ (lines 251–256).
+
+#### The monomial ranking and counts
+
+The `order` field is filled at [line 423](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L423) by [`bounded_exponent_order`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L388), which is [`bounded_exponent_order_properties`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L332-L386).
+Its type is [`monomialRankingAndCountStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L256-L260).
+Fix $r$, $m$ and coordinates $i_1,i_2$. Let $E$ be the exponent vectors of degree $d$ satisfying $1\le d<m$ ([lines 162–163](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L162-L163)).
+The statement gives four facts about $E$: a rank injective on $E$ that respects the [refined monomial order](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L168-L171), a vanishing weighted sum, the bound $|E|\le(r+1)^m$, and at most $m$ exponents concentrated on $i_1$.
+
+The rank starts from a three-digit number in base $m+1$ ([lines 234–235](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L234-L235)):
+$\bigl((m-(\deg\mu-\mu_{i_1}))(m+1)+(m-\mu_{i_2})\bigr)(m+1)+\mu_{i_1}$.
+The first two digits reverse their comparisons, while the last keeps its usual order. A larger $\deg\mu-\mu_{i_1}$ makes the first digit smaller. A larger $\mu_{i_2}$ makes the second digit smaller. A smaller $\mu_{i_1}$ makes the last digit smaller.
+So an earlier exponent in the order gets a smaller digit number ([lines 237–252](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L237-L252)).
+
+Digit numbers can collide, so the proof adds a tie-breaker ([lines 336–356](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L336-L356)).
+Each $\mu\in E$ also gets its index in $E$, a number below $|E|$. The rank is the digit number times $|E|$, plus that index.
+Equal ranks force equal digit numbers first, since the index is too small to carry. Then the indices agree, and equal indices mean equal exponents.
+The order comparison survives the same way. A smaller digit number stays smaller after scaling, whatever the index adds.
+
+The weighted sum, taken in $\mathbb R$, is $\sum_{\mu\in E}(m-\deg\mu)(\mu_{i_1}-\mu_{i_2})$.
+Swapping the coordinates $i_1$ and $i_2$ permutes $E$ and preserves degrees ([lines 253–268](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L253-L268)).
+Under the swap, the $\mu_{i_1}$ sum and the $\mu_{i_2}$ sum exchange places. Their difference is therefore zero ([lines 357–370](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L357-L370)).
+
+For the count, $E$ sits inside the exponents of degree at most $m$.
+Those exponents number at most $(r+1)^m$ by induction on $m$ ([lines 283–319](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L283-L319)).
+Each exponent of degree at most $k+1$ comes from one of degree at most $k$ by adding nothing or one unit vector. That is $r+1$ choices at each step.
+An exponent with $\deg\mu=\mu_{i_1}$ is a pure power of the $i_1$ coordinate ([lines 321–330](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L321-L330)).
+Its degree lies in $[1,m)$, so there are at most $m$ of them ([lines 374–386](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L374-L386)).
+
+#### Integer kernel approximation
+
+The `kernel` field is filled at [line 401](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L401) by [`integer_kernel_approximation`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L47-L49).
+Its type is [`integerKernelApproximationStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L75-L79).
+Fix an integer matrix $M$ with $d$ rows and $N$ columns, and $\varepsilon>0$.
+Assume a test on integer vectors $\xi$ that lie within $\varepsilon$ in each coordinate of a real row combination of $M$.
+Every such $\xi$ pairs to zero with every integer vector in the kernel of $M$.
+Then every real vector $x$ in the kernel of $M$ has an integer kernel vector $k$ within $N^2/\varepsilon$ in each coordinate.
+
+The proof is one application of a reduction to three inputs ([lines 47–49](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L47-L49)).
+The first input gives a basis of the kernel that works over both $\mathbb{Z}$ and $\mathbb{R}$ ([lines 349–354](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L349-L354)).
+The second input represents a linear functional taking integer values on the integer kernel by an integer vector with the same pairings there ([lines 356–358](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L356-L358)).
+The third input is the row span fact below ([lines 360–362](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L360-L362)).
+The reduction and the first two inputs are used at their statements here.
+
+The row span fact says this.
+If a real vector $z$ pairs to zero with every real vector in the kernel of $M$, then $z$ is a real combination of the rows of $M$.
+Its proof is [`mem_row_span_of_annihilates_kernel`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L14-L41).
+View $M$ over $\mathbb{R}$ and let $f$ be multiplication by $M$.
+Let $\varphi(x)=\sum_j z_jx_j$ ([lines 17–22](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L17-L22)).
+Then $\varphi$ vanishes on the kernel of $f$.
+The hypothesis applies because each coordinate of $Mx=0$ is one row equation ([lines 23–29](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L23-L29)).
+A Mathlib duality lemma then writes $\varphi$ as a functional $\psi$ on $\mathbb{R}^d$ composed with $f$ ([lines 30–31](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L30-L31)).
+Set $y_i=\psi(e_i)$, where $e_i$ is the $i$-th unit vector ([line 32](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L32)).
+Evaluating at the unit vector $e_j$ gives $z_j=\varphi(e_j)=\psi(fe_j)$.
+The vector $fe_j$ is column $j$ of $M$, which is $\sum_i M_{ij}e_i$.
+So $z_j=\sum_i y_iM_{ij}$, as required ([lines 33–41](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L33-L41)).
+
+#### The shear inverse
+
+The `inverse` field is filled at [line 418](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L418) by [`exists_truncated_shear_inverse`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L477-L496).
+Its type is [`shearInverseStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L221-L223).
+Work over any commutative ring.
+Fix a coordinate $i_1$, constants $a_j$ with $a_{i_1}=0$, and polynomials $h_i$ with no terms of degree below $2$.
+The [sheared coordinates](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L172-L174) apply the substitution $X_j\mapsto X_j-a_jX_{i_1}$ to $X_i+h_i$.
+The statement gives coordinates $\Phi$ that invert them below degree $m$.
+Both families have zero constant term.
+Substituting one family into the other returns every polynomial $\eta$ up to terms of degree at least $m$, in both orders ([lines 175–178](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L175-L178)).
+
+Write $F_i=X_i+h_i$.
+Each $h_i$ vanishes below degree $2$, so $F_i-X_i$ does too, and $F_i$ has no constant term ([lines 479–483](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L479-L483)).
+Modulo terms of degree at least $m$, a finite geometric sum gives the inverse substitution.
+The [coordinate lift](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L403-L405) is $\sum_{n<m}(1-\sigma_F)^nX_i$, where $\sigma_F$ substitutes $F$ for $X$.
+Each defect factor $1-\sigma_F$ [raises the vanishing order by at least one](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L393-L401). A polynomial vanishing below degree $k$ vanishes below degree $k+n$ after $n$ applications.
+So the sum inverts $\sigma_F$ below degree $m$ in both orders ([lines 426–431](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L426-L431) and [lines 447–452](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L447-L452)).
+The shear substitution and its negative cancel exactly, using $a_{i_1}=0$ ([lines 457–465](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L457-L465)).
+So $\Phi$ is the lift applied after the negative shear.
+That is, $\Phi_i$ substitutes the lift into $X_i+a_iX_{i_1}$ ([line 485](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L485)).
+One composition cancels the two shears and leaves the lift after $F$ ([lines 488–491](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L488-L491)).
+The other leaves $F$ after the lift, conjugated by the shear ([lines 492–496](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L492-L496)).
+Both agree with $\eta$ below degree $m$.
+The constant terms vanish because every coordinate involved vanishes below degree $1$ ([lines 486–487](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L486-L487)).
+
+#### The cubic conductor scaling
+
+The `conductor` field is filled at [line 409](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L409) by [`taylor_generation_cubic_scaling`](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L265-L304).
+Its type is [`scaledJetSurjectivityStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L114-L118).
+Fix a tuple $s$ whose [squarefree monomials](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L19-L20) span $\mathcal{O}_F$ over $\mathbb Z$, and an element $\delta\in\mathcal{O}_F$.
+Assume each scaled variable $\delta X_i$ agrees below degree $2$ with the [Taylor expansion](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L27-L28) of some integer polynomial $Q_i$, where agreement below a degree means equal coefficients in lower degrees ([lines 29–30](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L29-L30)).
+Then for every $m$ and every polynomial $\eta$ over $\mathcal O_F$, some integer polynomial has Taylor expansion agreeing with $\delta^{m^3}\eta$ below degree $m$.
+
+The case $m=0$ is empty, so take $m\ge1$ (lines 267–268).
+Surjectivity of the squarefree values lifts $\delta$ to an integer polynomial: some $D$ has $\mathrm{aeval}\ s\ D=\delta$ ([lines 149–154](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L149-L154), applied at line 270).
+Write $d$ for the Taylor expansion of $D$. Its constant term is $\delta$, so the error $C\delta-d$ vanishes below degree $1$ (lines 271–275).
+The scaled variables satisfy the same kind of estimate one degree higher: $dX_i$ differs from the Taylor expansion of $Q_i$ only in degree at least $2$ (lines 276–281).
+That step adds two errors. The product $(C\delta-d)X_i$ vanishes below degree $2$ because each factor vanishes below degree $1$. The hypothesis on $Q_i$ supplies the rest.
+
+Now expand $C(\delta^{m^3})=(d+(C\delta-d))^{m^3}$ by the binomial theorem and multiply by $\eta$ (lines 282–285).
+Each term has the form $\binom{m^3}{k}d^k(C\delta-d)^{m^3-k}\eta$ for some $k\le m^3$.
+The proof sorts the terms by which factor is large.
+
+1. If $m\le m^3-k$, the error power already vanishes below degree $m$ (lines 286–294). The whole term then vanishes below degree $m$, so the zero polynomial represents it.
+2. Otherwise $k$ is close to $m^3$, and a short arithmetic lemma gives $m^2\le k$ ([lines 251–261](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L251-L261), applied at line 295).
+   A square power lemma says $d^{m^2}$ times any polynomial is represented below degree $m$ ([lines 233–249](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L233-L249)).
+   The step from $j$ to $j+1$ multiplies the previous representative by $D^{2j+1}$ and adds a correction divisible by $D^{j+1}$. The exponent grows from $j^2$ to $j^2+2j+1=(j+1)^2$.
+   Multiplying that representation by the Taylor expansion of $D^{k-m^2}$ raises $d^{m^2}$ to $d^k$ and keeps the agreement below degree $m$ (lines 296–302).
+
+Representations add, so the full sum is represented below degree $m$.
+Converting back from vanishing error to equal coefficients gives the stated agreement (lines 303–304).
+The cubic exponent is what makes the split work: every binomial term has either at least $m$ error factors or at least $m^2$ factors of $d$.
 
 <!-- passage-translation:end -->
 

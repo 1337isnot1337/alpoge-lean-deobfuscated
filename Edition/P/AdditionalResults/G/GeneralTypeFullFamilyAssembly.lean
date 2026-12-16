@@ -33,13 +33,13 @@ theorem transportModel (q : Type) {Ω R : Type} [Field q] [Field Ω] [Field R] [
     have m : (a : R) ∈ R₁ := map_mem_of_mem_adjoin4 (RingHom.id R) R₁.toSubfield (fun c => (h₀ c.1).1 c.2) hG a.2
     exact mem_bot.2 ⟨⟨x, (h₀ x).2 (hx.symm ▸ m)⟩, Subtype.ext hx⟩
 
-theorem gen (left_supplement_of_base : AnalyticFrameCoordinates) (sub : GeneralTypeStableUnderBaseChange) (down : GeneralTypeDescends) (toTensor2 : BaseChangeProperties2) (pow : GenericCompositumExists) (cmp : HolomorphicCoordinateHeightComparison) (is_galois_of_algebraic_alg_closed : GeneralTypeSubfieldsBoundedByDescent) (hCompat59 : FiberPowerGeneralTypeSubfield) (q : Type) {k Ω R : Type} [Field q] [Field k] [Field Ω] [Field R] [CharZero q]
+theorem gen (hDualDerivations : DualDerivationsAndJacobianChange) (sub : GeneralTypeStableUnderBaseChange) (down : GeneralTypeDescends) (hBaseChange : BaseChangeProperties2) (pow : GenericCompositumExists) (cmp : HolomorphicCoordinateHeightComparison) (is_galois_of_algebraic_alg_closed : GeneralTypeSubfieldsBoundedByDescent) (hCompat59 : FiberPowerGeneralTypeSubfield) (q : Type) {k Ω R : Type} [Field q] [Field k] [Field Ω] [Field R] [CharZero q]
     [Algebra q Qbar] [Algebra.IsAlgebraic q Qbar] [Algebra q k] [Algebra k Ω] [Algebra Ω R] (interp : FinitenessOverClosure Ω R) (g : GeneralType2 Ω R) :
     ∃ n₀, ∀ n ≥ n₀, ForAllIndependentEmbeddings k Ω R (Fin n) fun L _ _ _ _ _ => ∃ W : IntermediateField k L, GeneralType2 k W ∧ Algebra.IsAlgebraic (adjoin Ω (W : Set L)) L := by
   let _ : Algebra q Ω := ((algebraMap k Ω).comp (algebraMap q k)).toAlgebra
   obtain ⟨Ω₀, R₀, fr, f, f₀, hfSpec⟩ := transportModel q g.1 interp
   have e (x : q) : algebraMap Ω₀ Ω (algebraMap q Ω₀ x) = algebraMap k Ω (algebraMap q k x) := (IsScalarTower.algebraMap_apply q Ω₀ Ω x).symm
-  exact fin (q := q) (k := k) (Ω₀ := Ω₀) (R₀ := R₀) left_supplement_of_base sub down toTensor2 pow is_galois_of_algebraic_alg_closed hCompat59 cmp e R₀.val fr f f₀ hfSpec interp g
+  exact fin (q := q) (k := k) (Ω₀ := Ω₀) (R₀ := R₀) hDualDerivations sub down hBaseChange pow is_galois_of_algebraic_alg_closed hCompat59 cmp e R₀.val fr f f₀ hfSpec interp g
 
 theorem finiteness_of_components : UniformBounds2.MainReductionChain := by
   intro left_supplement_of_base sub down toTensor2 pow cmp is_galois_of_algebraic_alg_closed hCompat59 k Ω R _ _ _ _ _ _ _ _ interp g

@@ -50,7 +50,7 @@ theorem exists_bounded_monomial_expansion2 {N c : ℕ} (ξ : Fin N → L) (a : M
   rw [aeval_def, eval₂_eq']
   exact sum_mem fun α m => Algebra.smul_def (a.coeff α) (∏ i, ξ i ^ α i) ▸ Submodule.smul_mem _ _ (Submodule.subset_span
     ⟨fun i => ⟨α i, Nat.lt_succ_of_le (((monomial_le_degreeOf i m).trans (degreeOf_le_totalDegree a i)).trans h)⟩, rfl⟩)
-theorem exists_int_lift_of_reduction (w : σ → W) (top : IntermediateField.adjoin k (range w) = ⊤) (r : σ → L) (h : ∀ P : MvPolynomial σ k, aeval r P = 0 ↔ aeval w P = 0) : ∃ g : W →ₐ[k] L, ∀ o, g (w o) = r o := by
+theorem exists_algHom_of_same_polynomial_relations (w : σ → W) (top : IntermediateField.adjoin k (range w) = ⊤) (r : σ → L) (h : ∀ P : MvPolynomial σ k, aeval r P = 0 ↔ aeval w P = 0) : ∃ g : W →ₐ[k] L, ∀ o, g (w o) = r o := by
   have : IsFractionRing (aeval w : _ →ₐ[k] W).range W := .of_field _ _ fun x => by
     obtain ⟨p, q, e⟩ := (IntermediateField.mem_adjoin_range_iff k w x).1 (top.ge trivial)
     exact ⟨⟨_, p, rfl⟩, ⟨_, q, rfl⟩, e⟩

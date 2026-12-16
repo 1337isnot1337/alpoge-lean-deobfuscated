@@ -1,7 +1,7 @@
 /- Reading edition
-Derives the product-descent degree and height bound from a binomial-matrix uniform bound
-by extracting a transcendence basis and type data and then applying the bound to each
-instance.
+Uses the Taylor expansion of the coordinates to construct
+a box in V. The hypothesis places a nonzero multiple of
+the prescribed power of the coordinate span inside V.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension

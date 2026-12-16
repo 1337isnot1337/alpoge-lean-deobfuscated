@@ -126,10 +126,10 @@ theorem rescaleUnit (f : ∀ z, ∃ a ∈ B, ∃ b ∈ B, a / b = z) : IsFractio
   obtain ⟨a, p, b, q, e⟩ := f z
   exact ⟨⟨a, p⟩, ⟨b, q⟩, e.symm⟩
 omit g in
-theorem exists_surface_model_chart [CharZero K] (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (fg : (⊤ : IntermediateField K R).FG) {z : Fin 2 → R} (tb : IsTranscendenceBasis K z) {A : Subalgebra K R} (d : ∀ a ∈ B, a ∈ O ∧ (O.valuation a = 1 → a⁻¹ ∈ B))
+theorem exists_surface_model_chart [CharZero K] (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (fg : (⊤ : IntermediateField K R).FG) {z : Fin 2 → R} (tb : IsTranscendenceBasis K z) {A : Subalgebra K R} (d : ∀ a ∈ B, a ∈ O ∧ (O.valuation a = 1 → a⁻¹ ∈ B))
     (d' : ∀ a ∈ A, a ∈ O ∧ (O.valuation a = 1 → a⁻¹ ∈ A)) (f : ∀ z, ∃ a ∈ B, ∃ b ∈ B, a / b = z) (f' : ∀ z, ∃ a ∈ A, ∃ b ∈ A, a / b = z)
     (nm : ∀ a : R, (∀ O' : ValuationSubring R, (A : Set R) ⊆ O' → a ∈ O') → a ∈ A) (m : y ∈ A) (n : ¬ ∃ P : Polynomial B, P.Monic ∧ O.valuation (Polynomial.aeval y P) < 1) :
-    (∃ w : Fin 2 → R, UniformBounds2.IsValuationAdaptedBasis K O w 0 ∧ UniformBounds2.Uniform2 O (w 0) ∧ ∀ s, w s ∈ A) ∧ ∀ b ∈ B, b ∈ O ∧ ∃ P : Polynomial K, P ≠ 0 ∧ O.valuation (Polynomial.aeval b P) < 1 := by
+    (∃ w : Fin 2 → R, UniformBounds2.IsValuationAdaptedBasis K O w 0 ∧ UniformBounds2.IsValuationUniformizer O (w 0) ∧ ∀ s, w s ∈ A) ∧ ∀ b ∈ B, b ∈ O ∧ ∃ P : Polynomial K, P ≠ 0 ∧ O.valuation (Polynomial.aeval b P) < 1 := by
   have o (c : K) : algebraMap K R c ∈ O := (d _ (B.algebraMap_mem c)).1
   obtain ⟨t₀, -, t0, htSpec⟩ := (small d f).resolve_left fun a => by
     obtain ⟨c, rfl⟩ : ∃ c : B, algebraMap B R c = y := ⟨⟨y, a y⟩, rfl⟩
@@ -143,9 +143,9 @@ theorem exists_surface_model_chart [CharZero K] (dvr_of_transcendence_center : U
   have ry := valuation_aeval_eq_one_of_coeffs (E := K) d (d' y m).1 n B.algebraMap_mem
   have b := (algebraicIndependent_pair2 o tl' ry t1).isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge
   have hPairProp : UniformBounds2.IsValuationAdaptedBasis K O ![t, y] 0 := ⟨b, tl', fun P p0 q => valuation_aeval_eq_one3 o tl' ry (not_X_dvd_of_not_mem_vars p0 q)⟩
-  obtain ⟨-, -, ⟨π, u⟩, p, -⟩ := dvr_of_transcendence_center K R fg (Fin 2) O _ 0 hPairProp
+  obtain ⟨-, -, ⟨π, u⟩, p, -⟩ := hAdaptedBasisProps K R fg (Fin 2) O _ 0 hPairProp
   have hTrdegTwo : Algebra.trdeg K R = 2 := tb.cardinalMk_eq_trdeg.symm.trans (by simp)
   have al (c : R) (hcMem14 : c ∈ O) : c ∈ A := all d' nm hcMem14 tl' ry b mt m
-  obtain ⟨w, p1, p2⟩ : ∃ w : Fin 2 → R, UniformBounds2.IsValuationAdaptedBasis K O w 0 ∧ UniformBounds2.Uniform2 O (w 0) := ⟨Function.update ![t, y] 0 π, p π u, by rwa [Function.update_self]⟩
-  exact ⟨⟨w, p1, p2, fun s => al _ ((dvr_of_transcendence_center K R fg (Fin 2) O w 0 p1).2.1 s)⟩, fun c hcMem14 => ⟨(d c hcMem14).1, exists_poly_valuation_lt_one d (d' y m).1 n htSpec t0 hTrdegTwo hcMem14⟩⟩
+  obtain ⟨w, p1, p2⟩ : ∃ w : Fin 2 → R, UniformBounds2.IsValuationAdaptedBasis K O w 0 ∧ UniformBounds2.IsValuationUniformizer O (w 0) := ⟨Function.update ![t, y] 0 π, p π u, by rwa [Function.update_self]⟩
+  exact ⟨⟨w, p1, p2, fun s => al _ ((hAdaptedBasisProps K R fg (Fin 2) O w 0 p1).2.1 s)⟩, fun c hcMem14 => ⟨(d c hcMem14).1, exists_poly_valuation_lt_one d (d' y m).1 n htSpec t0 hTrdegTwo hcMem14⟩⟩
 end ProjectiveVarieties2.G.SurfaceValuationAnalysis

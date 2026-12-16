@@ -48,7 +48,7 @@ theorem prod_ite_eq_pow_card (I : Fin m → Fin p) (i : Fin p) (ρ : K) :
     ∏ s, (if I s = i then ρ else 1) = ρ ^ (Finset.univ.filter fun s => I s = i).card := by
   rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
 
-theorem valuation_eq_uniformizer_pow {O : ValuationSubring K} (d : IsDiscreteValuationRing O) {π x : K} (u : Uniform2 O π) (x0 : x ≠ 0) (l : O.valuation x < 1) :
+theorem valuation_eq_uniformizer_pow {O : ValuationSubring K} (d : IsDiscreteValuationRing O) {π x : K} (u : IsValuationUniformizer O π) (x0 : x ≠ 0) (l : O.valuation x < 1) :
     ∃ e, 0 < e ∧ O.valuation x = O.valuation π ^ e := by
   obtain ⟨ϖ, i⟩ := IsDiscreteValuationRing.exists_irreducible O
   have w : O.valuation (ϖ : K) < 1 := (O.valuation_le_one ϖ).lt_of_ne fun e => i.not_isUnit ((O.valuation_eq_one_iff ϖ).2 e)
@@ -67,9 +67,9 @@ theorem comap_valuation_isEquiv4 (f : E →+* K) (O : ValuationSubring K) : (O.c
   (Valuation.isEquiv_iff_val_le_one).2 fun {x} => by
     rw [ValuationSubring.valuation_le_one_iff, Valuation.comap_apply, ValuationSubring.valuation_le_one_iff]; rfl
 
-theorem exists_ramification_index3 (f : E →+* K) {O : ValuationSubring K} (d : IsDiscreteValuationRing O) : ∃ e, 0 < e ∧ ∀ π₀ π, Uniform2 (O.comap f) π₀ → Uniform2 O π →
+theorem exists_ramification_index3 (f : E →+* K) {O : ValuationSubring K} (d : IsDiscreteValuationRing O) : ∃ e, 0 < e ∧ ∀ π₀ π, IsValuationUniformizer (O.comap f) π₀ → IsValuationUniformizer O π →
     O.valuation (f π₀) = O.valuation π ^ e := by
-  by_cases h : ∃ π₀ π, Uniform2 (O.comap f) π₀ ∧ Uniform2 O π
+  by_cases h : ∃ π₀ π, IsValuationUniformizer (O.comap f) π₀ ∧ IsValuationUniformizer O π
   · obtain ⟨a, b, p, q⟩ := h
     obtain ⟨e, e0, h⟩ := valuation_eq_uniformizer_pow d q ((map_ne_zero f).2 p.1) ((comap_valuation_isEquiv4 f O).lt_one_iff_lt_one.1 p.2.1)
     refine ⟨e, e0, fun a' b' p' q' => ?_⟩
@@ -87,7 +87,7 @@ theorem mul_lt_succ_mul_sub_ceilDiv (t w : ℕ) : t * w < (t + 1) * (w - w ⌈/�
   · rw [Nat.sub_eq_zero_of_le h]
     nlinarith
 
-theorem dropUnit (f : E →+* K) {O : ValuationSubring K} {u x : E} {π : K} {e w : ℕ} (p : Uniform2 (O.comap f) u) (q : Uniform2 O π) (e0 : 0 < e)
+theorem dropUnit (f : E →+* K) {O : ValuationSubring K} {u x : E} {π : K} {e w : ℕ} (p : IsValuationUniformizer (O.comap f) u) (q : IsValuationUniformizer O π) (e0 : 0 < e)
     (r : O.valuation (f u) = O.valuation π ^ e) (h : f x * (f u / π) ^ w ∈ O) : x * u ^ (w - w ⌈/⌉ e) ∈ O.comap f := by
   obtain ⟨t, rfl⟩ : ∃ t, e = t + 1 := ⟨e - 1, by omega⟩
   have hValPos := O.valuation.pos_iff.2 q.1
@@ -117,7 +117,7 @@ theorem weight_bound_of_inputs : ImportedAssumptions → DerivationIntegrality5 
     obtain ⟨e, he⟩ := Nat.nonempty_of_pos_sInf (Nat.pos_of_ne_zero ((if_neg h).symm.trans_ne z))
     obtain ⟨-, O, m, c, -⟩ := (hS _ _).1 he
     exact ⟨O, m, c⟩
-  · have key : ∀ (O : ValuationSubring K) (w : Fin r → K), IsValuationAdaptedBasis k O (Sum.elim (algebraMap E K ∘ u) w) (.inl i) → ∃ ϖ, Uniform2 O ϖ ∧
+  · have key : ∀ (O : ValuationSubring K) (w : Fin r → K), IsValuationAdaptedBasis k O (Sum.elim (algebraMap E K ∘ u) w) (.inl i) → ∃ ϖ, IsValuationUniformizer O ϖ ∧
         algebraMap E K (SmoothHypersurfaces2.one2 τ j * multilinearContract π fun s a => D (I s) (τ a)) * algebraMap E K (u i) ^ wt I i ∈ O ∧
         (O ∈ ℬ → algebraMap E K (SmoothHypersurfaces2.one2 τ j * multilinearContract π fun s a => D (I s) (τ a)) * (algebraMap E K (u i) / ϖ) ^ wt I i ∈ O) := fun O w d => by
       obtain ⟨D', hDPrimeSpec, -⟩ := (o.left_supplement_of_base k K fg _ _ d.1).1

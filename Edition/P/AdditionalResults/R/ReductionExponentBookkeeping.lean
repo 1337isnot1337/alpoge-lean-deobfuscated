@@ -115,7 +115,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     exact ⟨e1.le (subset_span ⟨g, hg, rfl⟩), hgMem8 C' hC' j _ (Finset.mem_singleton_self _) hp' g
       ((hAux j J hp' hIndexJ).ge (mul_le_mul' le_rfl (mul_le_mul' (pow_le_pow_left' l₀ _) le_rfl) hg))⟩
 end
-theorem assemble_reduction_bound (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.ReductionSpanPropagation := by
+theorem assemble_reduction_bound (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.ReductionSpanPropagation := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hBaseInput tb coordForm interp _ W hW I _ _ L _ _ _ _ ι tensorPow V M hSpanLe17 hMFG2
   have := charZero_of_algebra Qbar Ω
   obtain ⟨fL, -, -, hFinite, -⟩ := pow.2 Ω R coordForm.fg interp L I ι tensorPow
@@ -124,9 +124,9 @@ theorem assemble_reduction_bound (left_supplement_of_base : UniformBounds2.Analy
   have := hFlatRep hBaseInput
   have := hFlatRep hFinGen
   have := hFlatRep fL
-  obtain ⟨⟨D₀, f₀, -⟩, -⟩ := left_supplement_of_base Qbar Ω hBaseInput τ t tb
-  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := left_supplement_of_base Qbar R hFinGen _ _ (isTranscendenceBasis_sum_elim tb coordForm.tb)
-  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := left_supplement_of_base Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hFinite κ y coordForm.tb))
+  obtain ⟨⟨D₀, f₀, -⟩, -⟩ := hDualDerivations Qbar Ω hBaseInput τ t tb
+  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := hDualDerivations Qbar R hFinGen _ _ (isTranscendenceBasis_sum_elim tb coordForm.tb)
+  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := hDualDerivations Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hFinite κ y coordForm.tb))
   refine ⟨fun E lE hE => ?_, fun m hm N ρ c l b K 𝒦 hb hBlockSum2 hK hM => ?_⟩
   · obtain ⟨s, rfl⟩ := hMFG2
     rw [span_span_of_tower] at hE

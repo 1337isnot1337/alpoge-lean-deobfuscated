@@ -418,7 +418,7 @@ From the first three, [`elliptic_projective_data`](../Edition/P/AbelianHeights/E
 
 Applying `exists_abelian_variety_of_sub_law` to that data and the subtraction morphism (used here by statement) gives $A$, $c$, and $\theta$.
 
-The dimension is $1$ by [`dim_eq_one_of_equiv_elliptic`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L181-L193): $\theta$ identifies the kernel of doubling on $A$ with the $2$-torsion of the curve, the torsion cardinality formula (`Torsion5.convolveMatrix`, second component) gives $2^{2\dim A}=4$, and injectivity of powers of $2$ closes it.
+The dimension is $1$ by [`dim_eq_one_of_equiv_elliptic`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L181-L193): $\theta$ identifies the kernel of doubling on $A$ with the $2$-torsion of the curve, the torsion cardinality formula ([`Torsion5.geometric_divisibility_and_torsion`](../Edition/P/AdditionalResults/A/AbelianVarietyTorsionTheorem.lean#L16-L17), [second component](../Edition/P/AdditionalResults/G/GeometricMultiplicationAndTorsion.lean#L12-L15)) gives $2^{2\dim A}=4$, and injectivity of powers of $2$ closes it.
 
 The coordinate characterization is [`forall_homog_eval_eq_zero_iff`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L195-L218), which tests a triple over a commutative $K$-algebra. It annihilates every homogeneous equation of the geometric points if and only if it annihilates $W$'s polynomial. One direction tests that cubic itself. In the other, divisibility by the cubic descends from the algebraic numbers to $K$.
 

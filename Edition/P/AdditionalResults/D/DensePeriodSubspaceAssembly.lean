@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace UniformBounds2.TowerTransitivityReduction
 open IntermediateField DerivationHeights.Frame2.J
 
-theorem sub2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (s0 : UniformBounds2.jacobianBoundUnderEmbedding) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformBounds2.GeneralTypeStableUnderBaseChange := by
+theorem sub2 (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (s0 : UniformBounds2.jacobianBoundUnderEmbedding) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformBounds2.GeneralTypeStableUnderBaseChange := by
   classical
   intro k F L _ _ _ _ _ _ _ _ K _ _ j hG fg halg
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
@@ -19,7 +19,7 @@ theorem sub2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   have hz : TranscendenceBasisWithDualDerivations z D := ⟨factorialBoundedForms, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   have al := isAlgebraic_adjoin_comp j z tb.isAlgebraic_field halg
   obtain ⟨τ, _, y, hy⟩ := exists_finite_transcendenceBasis_of_fg _ al
-  obtain ⟨D', hD, -⟩ := (left_supplement_of_base F L fg τ y hy).1
+  obtain ⟨D', hD, -⟩ := (hDualDerivations F L fg τ y hy).1
   obtain ⟨φ, hPhiSpec, hφ⟩ := s0 k F L K j (Fin n) τ z D y D' hz hD halg
   refine (hundred_le_lam F L fg τ y D' hD (Fin n) (j ∘ z)).2 al m m0 (φ ^ m * j g)
     (mul_ne_zero (pow_ne_zero _ hPhiSpec) ((map_ne_zero j).2 hRegularOfDiff)) fun O hO => ?_

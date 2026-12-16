@@ -17,7 +17,7 @@ theorem aeval_eq_zero_iff_of_prime_relation {k L W σ : Type} [Field k] [Field L
   refine ⟨fun u => (h P).2 (((p.irreducible.dvd_iff.1 (hQDvd R y)).resolve_left fun v => (v.map (aeval r)).ne_zero hQRel).dvd.trans (hQDvd P u)), fun u => ?_⟩
   obtain ⟨S, rfl⟩ := (h P).1 u
   rw [map_mul, y, zero_mul]
-theorem teichScale (component_count_of_linear_descent : UniformPoints2.S.componentCountBound) (degree_bound_of_iso_input : UniformPoints2.S.minimalRelationDegreeBound) (box_section_comparison_of_inputs : UniformPoints2.S.boundedRationalTranscendenceBasis) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.S.TM := by
+theorem teichScale (component_count_of_linear_descent : UniformPoints2.S.componentCountBound) (degree_bound_of_iso_input : UniformPoints2.S.minimalRelationDegreeBound) (box_section_comparison_of_inputs : UniformPoints2.S.boundedRationalTranscendenceBasis) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.S.TM := by
   intro va mp hParamBounded k L _ _ _ _ _ N δ X ξ hAddLawComp id top
   refine ⟨hParamBounded va k L N δ X ξ hAddLawComp id top, fun W _ _ gt => ?_⟩
   classical
@@ -61,8 +61,8 @@ theorem teichScale (component_count_of_linear_descent : UniformPoints2.S.compone
     exact (hAevalMapIff j R).2 ((hKerDvd R).2 dvd_rfl))))
   refine (ENat.card_le_card_of_injective (f := fun j => (⟨Z j, m1 j⟩ : 𝒵)) fun j j' q => ?_).trans hZSpec
   obtain ⟨κ, _, z, hzSpec⟩ := exists_transcendence_basis_extension2 fg (hIndepSome j)
-  obtain ⟨D, coordForm, -⟩ := (left_supplement_of_base k L fg _ _ hzSpec).1
-  obtain ⟨g, hg⟩ := one2 β (w := w) (hThreeTermRatio _ (m1 j)) (fun x m n i => exists_int_lift_of_reduction w hSlotDegree _
+  obtain ⟨D, coordForm, -⟩ := (hDualDerivations k L fg _ _ hzSpec).1
+  obtain ⟨g, hg⟩ := one2 β (w := w) (hThreeTermRatio _ (m1 j)) (fun x m n i => exists_algHom_of_same_polynomial_relations w hSlotDegree _
     (aeval_eq_zero_iff_of_prime_relation (r := fun o => ev x (blockLinearForm β (some o)) / ev x (blockLinearForm β none)) hKerDvd hRPrime i ((h2 _ n).1 ((t2 x).2 (hZBound.le (mem_sUnion.2 ⟨_, m1 j, m⟩)) ())))) (hMem212 j) (p0 j) (fun s => D (.inl s)) fun s t => by
       rw [hp]
       exact (coordForm.dual (.inl s) (.inl t)).trans (if_congr Sum.inl_injective.eq_iff rfl rfl)

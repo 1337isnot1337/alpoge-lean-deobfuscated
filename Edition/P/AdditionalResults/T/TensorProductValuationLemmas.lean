@@ -140,7 +140,7 @@ theorem derivation_extension_unique {D : κ → Derivation Ω R R} {D₂ : τ �
     (hProdBound15 : ∀ (O : ValuationSubring L) m (g a : I → R), (∀ i, HasLogJacobianValuationBound D (O.comap (ι i : R →+* L)) m (g i) ((O.comap (ι i : R →+* L)).valuation (a i))) →
       HasLogJacobianValuationBound D₂ O m (∏ i, ι i (g i)) (ht (algebraMap Ω L ∘ t) O ^ (2 * Fintype.card τ * m) * O.valuation (∏ i, ι i (a i)))) (s0 : 0 < s) (hPos13 : 0 < N) (hb : ∀ i, t i ∈ b₀) {h : Set R}
     (hq : ∀ i (O : ValuationSubring L), (∀ c ∈ b₀, algebraMap Ω L c ∈ O) → maxValuation O (b.image (ι i)) ≤ maxValuation O (a.image (ι i)) → (∀ x ∈ w, ι i x ∈ O) ∧ ∀ η ∈ h, HasLogJacobianValuationBound D (O.comap (ι i : R →+* L)) 1 η 1)
-    {g : L} (d : ∀ O, RelativeDerivation k O → DerivativeDichotomy D₂ O (s * N) (productSpan k ι ((w : Set R) ^ N) * span k (insert 1 (range (algebraMap Ω L ∘ t))) ^ (Fintype.card τ * (s * N))) (productSpan k ι h) g) :
+    {g : L} (d : ∀ O, IsDiscreteValuationRingOver k O → DerivativeDichotomy D₂ O (s * N) (productSpan k ι ((w : Set R) ^ N) * span k (insert 1 (range (algebraMap Ω L ∘ t))) ^ (Fintype.card τ * (s * N))) (productSpan k ι h) g) :
     IsDerivationBounded k t y ι s b₀ w a b g := fun D' f O o => by
   rw [un D' f]
   have l : productSpan k ι ((w : Set R) ^ N) ≤ boundedSubmodule2 D₂ 0 ((∏ i, maxValuation O (w.image (ι i))) ^ N) k o.2 := span_le.2 (by

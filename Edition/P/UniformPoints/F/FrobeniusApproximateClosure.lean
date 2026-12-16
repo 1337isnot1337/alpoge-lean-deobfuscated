@@ -27,7 +27,7 @@ def approxClosure (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ → R) (s r
   ExponentVector W t y s r fun p _ C j => ∀ g ∈ residueImageSpan (W Ω p) (W R p) U ^ (a * j) * residueImageSpan _ _ H, C g ∈ residueImageSpan (W Ω p) (W R p) V
 variable {W : ValuationFamily Qbar} {ι : I → R →ₐ[Ω] L} [IsScalarTower Qbar Ω R] [IsScalarTower Qbar Ω L] [boundedStrip Qbar Ω] [boundedStrip Qbar R] [boundedStrip Qbar L] {t : τ → Ω} {y : κ → R}
 theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁} {D : κ → Derivation Ω R R} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (rel : ∀ O, RelativeDerivation Ω O → ∀ m g γ, HasLogJacobianValuationBound D₁ O m g γ ↔ HasLogJacobianValuationBound D O m g γ) {s r a : ℕ} (s0 : 0 < s) {U H : Submodule Ω R} (fU : U.FG) (hHFG : H.FG) (hSpanLe23 : U ≤ inWidth D s)
+    (rel : ∀ O, IsDiscreteValuationRingOver Ω O → ∀ m g γ, HasLogJacobianValuationBound D₁ O m g γ ↔ HasLogJacobianValuationBound D O m g γ) {s r a : ℕ} (s0 : 0 < s) {U H : Submodule Ω R} (fU : U.FG) (hHFG : H.FG) (hSpanLe23 : U ≤ inWidth D s)
     (hHLe17 : H ≤ inWidth D ((r + 1) * a + 1)) : approxClosure W t y s r a U H (inWidth D (a + 1)) := by
   obtain ⟨v, hvSub, rfl⟩ := fg_def.1 fU
   obtain ⟨h, hhSub, rfl⟩ := fg_def.1 hHFG
@@ -36,7 +36,7 @@ theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW :
   have f2 := (fg_span (R := Qbar) hvSub).pow a
   obtain ⟨M, -, hLimSpec, -, hM⟩ := lim W hW R (τ ⊕ κ) _ s (r + 1) _ _ s0 ((f1 (card τ * s)).mul f2) ((f1 (card τ * (r + 1))).mul (fg_span hhSub)) D₁ f₁
   have hMemLevel : ∀ g ∈ M, g ∈ inWidth D (a + 1) := fun g hg => mem_in_width_iff_height_conductor_bound.2 fun O o => (rel O o _ _ _).1 (by
-    have o' : RelativeDerivation Qbar O := o.dropUnit
+    have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
     have := hM O o' a 1 one_ne_zero (.inr (by
       rw [map_one, one_pow, one_pow]
       exact ⟨bound_mul_of_mem_span_pow t o'.2 o.2 _ _ fun x hx => (rel O o _ _ _).2 (mem_in_width_iff_height_conductor_bound.1 (hSpanLe23 (subset_span hx)) O o),

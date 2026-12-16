@@ -54,8 +54,8 @@ theorem exists_main_band_estimate (hH : BandApproximantExists) (hC : CombinedHei
       (∀ α P, s α P = 0 ∨ g.β / sc.T ≤ s α P ∧ s α P ≤ g.β * sc.T) → (∀ α P, s α P ≤ radius7 P) →
       (∀ P, 0 ≤ radius7 P) →
       ∑ P ∈ Ps, Real.log P * ∑ α,
-          ((g.intervalRect (iA α) (tA α)).auxiliary_structure_of_components (g.β * Real.exp (tA α * g.η)) (s α P) P +
-            ((hConstants2 α).towerRect (iA α)).auxiliary_structure_of_components (g.β * Real.exp (iA α * g.η)) (s α P) P - s α P * Real.log P) ≤
+          ((g.intervalRect (iA α) (tA α)).cappedRectangleSumAboveCutoff (g.β * Real.exp (tA α * g.η)) (s α P) P +
+            ((hConstants2 α).towerRect (iA α)).cappedRectangleSumAboveCutoff (g.β * Real.exp (iA α * g.η)) (s α P) P - s α P * Real.log P) ≤
         baseBound9 + gapBound + Fintype.card σ * ∑ P ∈ Ps, Real.log P *
           (g.β / sc.T + 300 * ε * radius7 P * Real.sqrt z + radius7 P / sc.T) + Fintype.card σ * g.β := by
   obtain ⟨auxiliaryOffset, hConstraint⟩ := hC

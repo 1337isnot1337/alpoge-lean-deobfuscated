@@ -11,7 +11,7 @@ noncomputable section
 namespace UniformPoints2.GaussValuations.C
 open Polynomial WithZero UniformBounds2 UniformPoints2.C Set
 
-theorem graded_mem_iff_valuation_bounds (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) : UniformPoints2.C.GradedSpanValuationDescription := by
+theorem graded_mem_iff_valuation_bounds (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) : UniformPoints2.C.GradedSpanValuationDescription := by
   classical
   intro k K M _ _ _ _ _ _ _ _ σ _ _ z D y E hCoordData g hEvenForm μ
   have rr := fun m => ((weighted_section_properties k K hCoordData.fg σ z D hCoordData).1 μ m).1
@@ -41,10 +41,10 @@ theorem graded_mem_iff_valuation_bounds (left_supplement_of_base : UniformBounds
     | zero => exact zero_mem O
     | add f f' _ _ a b => exact add_mem a b
     | smul s f _ e => rw [Algebra.smul_def]; exact mul_mem (a.1.2 s) e⟩
-  have hBoundAtPrime : ∀ P (u : σ → K) i, IsValuationAdaptedBasis k P u i → Uniform2 P (u i) → ∀ a π, Uniform2 P π → HasLogJacobianValuationBound D P a (p.coeff a * π ^ (a - a ⌈/⌉ μ P)) 1 := fun P u i d n a π r => by
-    obtain ⟨W, hWidthBound, hDistLe, hWeights⟩ := cone2 g hCoordData hEvenForm left_supplement_of_base dvr_of_transcendence_center d n (μ P)
-    have hDegSpec := (dvr_of_transcendence_center k K hCoordData.fg σ P u i d).1
-    have t : ∀ s a π, Uniform2 P π → (HasLogJacobianValuationBound D P a (s * π ^ (a - a ⌈/⌉ μ P)) 1 ↔ W (algebraMap K M s * y ^ a) ≤ 1) := fun s a π r => by
+  have hBoundAtPrime : ∀ P (u : σ → K) i, IsValuationAdaptedBasis k P u i → IsValuationUniformizer P (u i) → ∀ a π, IsValuationUniformizer P π → HasLogJacobianValuationBound D P a (p.coeff a * π ^ (a - a ⌈/⌉ μ P)) 1 := fun P u i d n a π r => by
+    obtain ⟨W, hWidthBound, hDistLe, hWeights⟩ := cone2 g hCoordData hEvenForm hDualDerivations hAdaptedBasisProps d n (μ P)
+    have hDegSpec := (hAdaptedBasisProps k K hCoordData.fg σ P u i d).1
+    have t : ∀ s a π, IsValuationUniformizer P π → (HasLogJacobianValuationBound D P a (s * π ^ (a - a ⌈/⌉ μ P)) 1 ↔ W (algebraMap K M s * y ^ a) ≤ 1) := fun s a π r => by
       rw [(coordBounds k K hCoordData.fg σ z D hCoordData P hDegSpec).2.1 u i _ _ _ d n, one_mul, ← map_pow, hWeights s a π r]
     exact (t _ a π r).2 ((hDistLe p a).trans (h _ ⟨hWidthBound, fun c => sp W 1 c hWidthBound.1.2 fun a _ s m => (t s a _ n).1 ((rr a s).1 m P hDegSpec _ n)⟩))
   rw [aeval_eq_sum_support]
@@ -67,7 +67,7 @@ theorem graded_mem_iff_valuation_bounds (left_supplement_of_base : UniformBounds
     have := hCoordData.fin
     refine hSq k K hCoordData.fg σ z D hCoordData (Finset.univ.image w) ⟨fun x => (Algebra.IsAlgebraic.isAlgebraic (R := IntermediateField.adjoin k (range z)) x).ringHom_of_comp_eq
       (IntermediateField.inclusion le).toRingHom (RingHom.id K) (IntermediateField.inclusion le).injective rfl⟩ _ (fun O ⟨_, u, i, t, _⟩ => ?_) P d.2 (by simpa using hWidthBound)
-    obtain ⟨-, -, ⟨ϖ, s⟩, b, -⟩ := dvr_of_transcendence_center k K hCoordData.fg σ O u i t
+    obtain ⟨-, -, ⟨ϖ, s⟩, b, -⟩ := hAdaptedBasisProps k K hCoordData.fg σ O u i t
     have := hBoundAtPrime O _ i (b ϖ s) (by rwa [Function.update_self]) 0 ϖ s
     rwa [heightConductorBound_zero_iff, Nat.zero_sub, pow_zero, mul_one, O.valuation_le_one_iff] at this
 end UniformPoints2.GaussValuations.C

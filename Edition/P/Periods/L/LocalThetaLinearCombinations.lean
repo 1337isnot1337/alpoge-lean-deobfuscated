@@ -50,7 +50,7 @@ theorem exists_local_theta_linear_combination : ThetaRatioFunctionExpansion := b
         rw [show z = ι (algebraMap K L ⟨z, m⟩) from (ι.commutes ⟨z, m⟩).symm, he, hτ]
       have fixed (Q) (o : (4 * M ^ 2) • Q = 0) : conjugateMap B hσ Q = Q := by
         obtain ⟨γ, hγ⟩ := exists_restriction_to_algebraic e hσ
-        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl (by positivity) o
+        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl (by positivity) o
         exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
           (congrArg _ (show γ • Q = Q from hyProp (.ofRingEquiv (f := γ.1) (map_ratCast γ.1)) (fun z => γ.2 z z.2)
             (fun z => e.injective ((hγ _).symm.trans (by rw [he, hτ]))) Q

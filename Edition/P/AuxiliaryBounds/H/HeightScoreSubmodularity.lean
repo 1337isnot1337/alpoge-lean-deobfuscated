@@ -1,7 +1,7 @@
 /- Reading edition
-Proves approximate submodularity of height values, Gram pairings and the combined rational
-score over generated subobjects, with defects controlled by the local join defect and a
-constant four.
+Compares the sum of two height scores with the scores of the join and meet.
+Local height and Gram pairing errors are bounded by the local join defect. For
+the combined rational score χ this gives χ(S) + χ(T) − 4 ≤ χ(S ⊔ T) + χ(S ⊓ T).
 -/
 
 module
@@ -29,7 +29,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 
 namespace Submodularity2
 
-theorem heightAt_submodular2 (ν : h.LocalPointData) (p : Place2 L) {S S' : h.W.M.Sub Unit} (hS : h.W.Generated S) (hS' : h.W.Generated S') :
+theorem heightAt_add_sub_localJoinDefect_le_sup_add_inf (ν : h.LocalPointData) (p : Place2 L) {S S' : h.W.M.Sub Unit} (hS : h.W.Generated S) (hS' : h.W.Generated S') :
     (h.stageFactor p).T.heightAt ((h.stageFactor p).placeImage S) (ν.n p).pt.1 + (h.stageFactor p).T.heightAt ((h.stageFactor p).placeImage S') (ν.n p).pt.1 -
         ((h.matrixBlock p).localJoinDefect S S').toReal ≤
       (h.stageFactor p).T.heightAt ((h.stageFactor p).placeImage (S ⊔ S')) (ν.n p).pt.1 +
@@ -81,7 +81,7 @@ theorem gram_sup_inf_sub_local_defect_le (p : Place2 L) (u : (h.A.res p.1.P).M.F
 
 end Submodularity2
 
-theorem ratIndicator_submodular_up_to_four (ν : h.LocalPointData) (s : Finset (Place2 L)) (u : ∀ p : Place2 L, (h.A.res p.1.P).M.F)
+theorem ratIndicator_add_sub_four_le_sup_add_inf (ν : h.LocalPointData) (s : Finset (Place2 L)) (u : ∀ p : Place2 L, (h.A.res p.1.P).M.F)
     (hs : ∀ p ∈ s, ∀ q ∈ ν.supp, p.1.P ≠ q.1.P) (lo : Place2 L → ℝ)
     (hlo : ∀ p, (u p).step (lo p) = ⊤) (hhi : ∀ p a, lo p + 1 < a → (u p).step a = ⊥)
     (hFirstMomentZero9 : ∀ p, (u p).mean2 = 0) {S S' : h.W.M.Sub Unit} (hS : h.W.Generated S) (hS' : h.W.Generated S') :
@@ -103,7 +103,7 @@ theorem ratIndicator_submodular_up_to_four (ν : h.LocalPointData) (s : Finset (
         h.logPrimeWeight p * (h.stageFactor p).T.heightAt ((h.stageFactor p).placeImage (S ⊓ S')) (ν.n p).pt.1 +
         h.logPrimeWeight p * ((h.matrixBlock p).localJoinDefect S S').toReal) := by
     refine Finset.sum_le_sum fun p _ => ?_
-    have k := mul_le_mul_of_nonneg_left (Submodularity2.heightAt_submodular2 h ν p hS hS') (hw p)
+    have k := mul_le_mul_of_nonneg_left (Submodularity2.heightAt_add_sub_localJoinDefect_le_sup_add_inf h ν p hS hS') (hw p)
     simp only [mul_add, mul_sub] at k
     linarith
   have h2 : ∑ p ∈ s, (h.logPrimeWeight p * pairing2 (Filtration2.indicator2 ((h.res p).red S)) (u p) +

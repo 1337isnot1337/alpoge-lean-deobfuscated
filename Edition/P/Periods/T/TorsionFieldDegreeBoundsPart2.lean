@@ -40,9 +40,9 @@ theorem exists_torsion_field_degree_bound2 {K : ComplexSubfield} [NumberField K]
   have := NeZero.mk N₀
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot AlgNumbers N
   obtain ⟨K₁, _, le₁, mem, hKOneMem, hKOneSpec⟩ := exists_root_of_unity_field (K := K) N₀ hζ.1
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix B N₀
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion B N₀
   obtain ⟨L, _, le₂, hLMem, hLSpec⟩ := exists_torsion_field_degree_bound
-    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 B)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (Torsion5.convolveMatrix _ B _ N₀).2.le
+    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 B)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (Torsion5.geometric_divisibility_and_torsion _ B _ N₀).2.le
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   have root (z) (h : z ^ N = 1) : z ∈ L := (hζ.eq_pow_of_pow_eq_one h).elim fun i q => q.2 ▸ le₂ (pow_mem mem i)
   exact ⟨L, ‹_›, le₁.trans le₂, hLMem.trans (Nat.mul_le_mul_left _ hKOneMem), root, fun γ =>
@@ -85,7 +85,7 @@ theorem level_structure_field_bound : levelStructureFieldBound := by
         obtain ⟨k, rfl⟩ := hBound
         rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul,
           hBetaLe5.ex_eq_of_sub_even (t := 0) (16 * k ^ 2) (by push_cast; ring), hBetaLe5.ex_zero]))⟩, (hε _).trans (by simp)⟩) fun Q o => by
-        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl N₀ o
+        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl N₀ o
         exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
           (congrArg _ (((fix γ).1 fun z m => e.injective ((hγ z).symm.trans (hτ _ ⟨⟨z, m⟩, rfl⟩))).2 Q
             (map_injective_of_field B e rfl (((CoordinateFamily.map B e rfl).map_nsmul _ _).trans (o.trans (map_zero _).symm)))))

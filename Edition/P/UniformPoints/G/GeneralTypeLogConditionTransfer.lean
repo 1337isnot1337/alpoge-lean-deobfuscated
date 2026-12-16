@@ -12,12 +12,12 @@ noncomputable section
 namespace UniformPoints2.UniformBoundReduction
 open IntermediateField GT Set UniformBounds2 UniformBounds2.BoundedRepresentationTransfer
 open Coordinates4 (Qbar)
-theorem log_condition_of_dimension_bound (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (down2 : UniformBounds2.GeneralTypeDescends) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {k K : Type} [Field k] [Field K] [Algebra k K] [CharZero k] [Algebra Qbar k] {n m : ℕ} (h : UniformPoints2.GeneralTypeLogT n m)
+theorem log_condition_of_dimension_bound (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (down2 : UniformBounds2.GeneralTypeDescends) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {k K : Type} [Field k] [Field K] [Algebra k K] [CharZero k] [Algebra Qbar k] {n m : ℕ} (h : UniformPoints2.GeneralTypeLogT n m)
     (interp : FinitenessOverClosure k K) (t : Algebra.trdeg k K = n) (gt : GeneralType2 k K) : HasNonzeroTaggedElement k K m := by
   obtain ⟨k₁, K₁, fr, f₁, f₂, hSpec⟩ := GeneralTypeDescentAndProducts.transportModel Qbar gt.1 interp
   have := charZero_of_algebra Qbar k₁
-  exact UniformPoints2.BoundedFieldRepresentations.log_condition_base_change left_supplement_of_base lower_comparison_of_hypotheses derivation_space_properties_proof K₁.val hSpec fr (h k₁ K₁ f₁ hSpec (fr.2.symm.trans t) (down2 k₁ k K K₁ K₁.val f₂ fr gt))
-theorem assemble_log_condition_transfer (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down2 : UniformBounds2.GeneralTypeDescends) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.uniformBoundFromFieldResults := by
+  exact UniformPoints2.BoundedFieldRepresentations.log_condition_base_change hDualDerivations hDerivationBaseChange derivation_space_properties_proof K₁.val hSpec fr (h k₁ K₁ f₁ hSpec (fr.2.symm.trans t) (down2 k₁ k K K₁ K₁.val f₂ fr gt))
+theorem assemble_log_condition_transfer (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down2 : UniformBounds2.GeneralTypeDescends) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.uniformBoundFromFieldResults := by
   rintro ⟨f, cf, hf⟩
   obtain ⟨c, cc, hc⟩ := exists_computable_uniform_index (H := UniformPoints2.GeneralTypeLogT) (fun d m j hjProp h k K _ _ _ _ _ fg interp t gt => by
     have l := h k K fg interp t gt
@@ -31,7 +31,7 @@ theorem assemble_log_condition_transfer (left_supplement_of_base : UniformBounds
     exact ⟨AlgebraicClosure k, inferInstance, inferInstance,
       ⟨(IsAlgClosed.lift : Qbar →ₐ[ℚ] AlgebraicClosure k).toRingHom.toAlgebra⟩⟩
   have := charZero_of_algebra k F
-  obtain ⟨L, _, _, _, _, j, fr⟩ := toTensor2.2 k K gt.1 F
-  exact UniformPoints2.BoundedFieldRepresentations.log_condition_descent left_supplement_of_base lower_comparison_of_hypotheses derivation_space_properties_proof j gt.1 interp fr (log_condition_of_dimension_bound left_supplement_of_base down2 lower_comparison_of_hypotheses derivation_space_properties_proof ((hc n).2 d (Nat.cast_le.1 (t.ge.trans le))) (toTensor2.1 k F L K j gt.1 interp fr).1 (fr.2.trans t)
+  obtain ⟨L, _, _, _, _, j, fr⟩ := hBaseChange.2 k K gt.1 F
+  exact UniformPoints2.BoundedFieldRepresentations.log_condition_descent hDualDerivations hDerivationBaseChange derivation_space_properties_proof j gt.1 interp fr (log_condition_of_dimension_bound hDualDerivations down2 hDerivationBaseChange derivation_space_properties_proof ((hc n).2 d (Nat.cast_le.1 (t.ge.trans le))) (hBaseChange.1 k F L K j gt.1 interp fr).1 (fr.2.trans t)
     (sub k F L K j gt (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 gt.1) (CommonExtensionBounds.isAlgebraic_of_eq_top2 _ fr.1)))
 end UniformPoints2.UniformBoundReduction

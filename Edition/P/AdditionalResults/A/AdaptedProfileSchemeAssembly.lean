@@ -12,7 +12,7 @@ namespace PartialHomomorphisms.AdaptedProfileReduction
 open IntermediateField BoundContext UniformBounds2 GT Set DerivationHeights.Frame2.J
 open Fintype (card)
 
-theorem model_of_poleOrder (hPartialHom : PartialHomomorphisms.AdaptedProfileCondition) (finite_log_jacobian_witnesses : PartialHomomorphisms.FiniteLogJacobianWitnesses) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : PartialHomomorphisms.AdaptedProfileScheme := by
+theorem model_of_poleOrder (hPartialHom : PartialHomomorphisms.AdaptedProfileCondition) (finite_log_jacobian_witnesses : PartialHomomorphisms.FiniteLogJacobianWitnesses) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) : PartialHomomorphisms.AdaptedProfileScheme := by
   intro Ω R _ _ _ _ ι _ J x hx hJ _ _ _ q t n y D _ tb co _
   refine ⟨fun I I' L L' _ _ _ _ _ e' e α O _ => ?_, ?_, hPartialHom Ω R ι J x hx hJ n y D co, fun m m0 r g hg => ?_⟩
   · refine congrArg (fun P : Prop => @ite ℕ P (Classical.propDecidable P) 1 0) (propext ⟨fun h i => ?_, fun h i => ?_⟩)
@@ -38,7 +38,7 @@ theorem model_of_poleOrder (hPartialHom : PartialHomomorphisms.AdaptedProfileCon
     exact (homogeneous_coefficients.dual (.inl a) (.inl b)).trans (by simp [Matrix.one_apply])
   have hDual := (UniformBounds2.WronskianHeightBounds.det_sum_elim_eq_mul_prod tb co.homogeneous_coefficients e homogeneous_coefficients.dual).2.2 t u
   rw [dg, Matrix.det_one, one_mul] at hDual
-  obtain ⟨a, a'⟩ := height_conductor_bound_prod left_supplement_of_base valuation_div_eq_one_iff dvr_of_transcendence_center homogeneous_coefficients o p (m := m) (algebraMap Ω L ∘ t) (fun i b => e i (u i b)) (fun i => e i (map_log_jacobian_det D (u i))) (fun i => e i (g (K i))) hDual
+  obtain ⟨a, a'⟩ := height_conductor_bound_prod hDualDerivations hJacobianOrBasis hAdaptedBasisProps homogeneous_coefficients o p (m := m) (algebraMap Ω L ∘ t) (fun i b => e i (u i b)) (fun i => e i (map_log_jacobian_det D (u i))) (fun i => e i (g (K i))) hDual
     (fun a => ⟨(map_ne_zero _).2 (tb.1.ne_zero a), hc _ (.inl ⟨a, rfl⟩)⟩) fun i => by
       have r := translateWitt (e i) O H1 (hT _) (hu i)
       rwa [log_jacobian_eq_det_div_prod, map_div₀, map_prod] at r

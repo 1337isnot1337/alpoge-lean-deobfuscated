@@ -21,7 +21,7 @@ private theorem UniformizationData.IsUniformizedBy.action_fixed_of_galois_torsio
     (hs : ∀ z, σ.1 (e z) = e (s.1 z)) {n : ℕ} (n₀ : n ≠ 0) (h : ∀ P : GeometricPoint2 A, n • P = 0 → s • P = P) {y}
     (hy : n • y = 0) : X.action σ y = y := by
   obtain ⟨P, rfl⟩ : ∃ P, CoordinateFamily.map A e rfl P = y :=
-    Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl n₀ hy
+    Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl n₀ hy
   refine CoordinateFamily.ext ?_
   conv_rhs => rw [← h P (Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 A) e rfl
     ((map_nsmul (CoordinateFamily.map A e rfl) n P).trans (hy.trans (map_zero (CoordinateFamily.map A e rfl)).symm)))]
@@ -85,7 +85,7 @@ theorem exists_lattice_action_and_charts : ThetaProjectiveModelExists := fun K _
     refine (law.actionIff σ a a).2 (cover.action_fixed_of_galois_torsion_fixed hs n₀ h ?_)
     rw [← map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, ← withTensor_nsmul2, ← law.mem_iff]
     exact (QuotientAddGroup.eq_zero_iff _).1 hy
-  refine ⟨k, Y, fun n n₀ => (Hypotheses.GeometricPointStabilizers.exists_common_finite_support (Hypotheses.GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (diagonalEqualizer.stepFiber.model5 A) n₀)).imp fun S hS σ hσ => ?_,
+  refine ⟨k, Y, fun n n₀ => (Hypotheses.GeometricPointStabilizers.exists_common_finite_support (Hypotheses.GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (diagonalEqualizer.stepFiber.model5 A) n₀)).imp fun S hS σ hσ => ?_,
     fun w E r hr ne good σ s hs frob j => ?_, ?_⟩
   · obtain ⟨s, hs⟩ := ThetaArithmetic.T.exists_restriction_to_algebraic e (K := K) fun z hz => σ.2 _ ⟨z, hz, rfl⟩
     exact fix (s := s) hs n₀ (hS s fun z hz => e.injective ((hs z).symm.trans (hσ z hz)))

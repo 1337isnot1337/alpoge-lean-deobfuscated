@@ -31,7 +31,7 @@ variable {K F M M' : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariet
 theorem map_torsion_eq_of_fixes_algebraics {σ : RingAut ℂ} (k : ∀ z, σ (e z) = e z) {Q : KernelTestBounds A e} (h : IsOfFinAddOrder Q) :
     conjugateMap A (fun z _ => k z) Q = Q := by
   obtain ⟨m, m₀, q⟩ := h.exists_nsmul_eq_zero
-  obtain ⟨P, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl m₀.ne' q
+  obtain ⟨P, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl m₀.ne' q
   exact FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext k) _ _ rfl P
 
 theorem ExplicitRepresentation.tor (h : ExplicitRepresentation A Ω j) {a} {n : ℕ} (n0 : n ≠ 0) (k : n • a ∈ standardLattice2 g) : IsOfFinAddOrder (j a) := by

@@ -180,7 +180,7 @@ theorem elliptic_projective_data (hprime : Prime (W.baseChange AlgNumbers).polyn
 
 theorem dim_eq_one_of_equiv_elliptic (A : AbelianVariety3 K) (θ : Hypotheses.GeometricPoint2 A ≃+ (W.baseChange AlgNumbers).Point)
     (hTorsionCard2 : Nat.card {P : (W.baseChange AlgNumbers).Point // 2 • P = 0} = 4) : Hypotheses.dim A = 1 := by
-  have h2 := (Torsion5.convolveMatrix K A 2 two_ne_zero).2
+  have h2 := (Torsion5.geometric_divisibility_and_torsion K A 2 two_ne_zero).2
   have hcard : Nat.card (nsmulAddMonoidHom (α := Hypotheses.GeometricPoint2 A) 2).ker =
       Nat.card {P : (W.baseChange AlgNumbers).Point // 2 • P = 0} := by
     refine Nat.card_congr (θ.toEquiv.subtypeEquiv fun P => ?_)

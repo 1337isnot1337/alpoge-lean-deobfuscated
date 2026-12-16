@@ -40,10 +40,10 @@ theorem exists_uniform_residue_field_bound {K M : ComplexSubfield} [NumberField 
   have hRLeN : 2 * R ^ 2 ≤ 2 * n ^ 2 := by gcongr
   obtain ⟨K₁, _, le₁, hζ, hZetaSpec, hDegBound⟩ := exists_root_of_unity_field (K := K) hN hPowEqOne
   have hEightMNe : 8 * m ≠ 0 := by omega
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) hEightMNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) hEightMNe
   obtain ⟨K₂, _, le₂, hK2Spec, hK2Bound⟩ := exists_torsion_field_degree_bound
     ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 (model5 A))).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin
-    ((Torsion5.convolveMatrix _ (model5 A) _ hEightMNe).2.le.trans ((Nat.pow_le_pow_right hEightMNe.bot_lt
+    ((Torsion5.geometric_divisibility_and_torsion _ (model5 A) _ hEightMNe).2.le.trans ((Nat.pow_le_pow_right hEightMNe.bot_lt
       (Nat.mul_le_mul_left 2 hA)).trans (Nat.pow_le_pow_left (Nat.mul_le_mul_left 8 hmn) _)))
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   obtain ⟨Y, rfl, hY⟩ := exists_model_of_compatible_data z (le₁.trans le₂) fun γ =>

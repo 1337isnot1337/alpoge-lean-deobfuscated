@@ -87,7 +87,7 @@ theorem sumElim_transcendenceBasis [DecidableEq σ] [DecidableEq ι] {t : τ →
   · obtain rfl : i = x := by simpa using b
     exact v (vars_map _ _ a)
 
-theorem exists_multilinear_frame_expansion [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) {n r m : ℕ} {z : Fin n → E} {D} {y : Fin r → E} (hz : TranscendenceBasisWithDualDerivations (k := k) z D) (hy : IsTranscendenceBasis Ω y)
+theorem exists_multilinear_frame_expansion [CharZero k] (hDualDerivations : DualDerivationsAndJacobianChange) {n r m : ℕ} {z : Fin n → E} {D} {y : Fin r → E} (hz : TranscendenceBasisWithDualDerivations (k := k) z D) (hy : IsTranscendenceBasis Ω y)
     {π : (Fin m → Fin n) → E} (hPiNe14 : π ≠ 0) : ∃ (m' : ℕ) (π' : (Fin m' → Fin r) → E), π' ≠ 0 ∧ ∀ O (u : Fin r → E) i D', IsValuationAdaptedBasis Ω O u i → TranscendenceBasisWithDualDerivations (k := Ω) u D' →
       ∃ (u' : Fin n → E) (i' : _) (D'' : _), IsValuationAdaptedBasis k O u' i' ∧ u' i' = u i ∧ TranscendenceBasisWithDualDerivations (k := k) u' D'' ∧ ∀ I : Fin m' → Fin r, ∃ J : Fin m → Fin n,
         (Finset.univ.filter fun s => J s = i').card = (Finset.univ.filter fun s => I s = i).card ∧
@@ -96,7 +96,7 @@ theorem exists_multilinear_frame_expansion [CharZero k] (left_supplement_of_base
   obtain ⟨τ, t, ht⟩ := exists_isTranscendenceBasis' k Ω
   obtain ⟨θ⟩ := Cardinal.eq.1 ((isTranscendenceBasis_sum_elim ht hy).cardinalMk_eq hz.tb)
   have := Fintype.ofInjective _ (θ.injective.comp Sum.inl_injective)
-  obtain ⟨D₁, h1, -⟩ := (left_supplement_of_base k E hz.fg _ _ (isTranscendenceBasis_sum_elim ht hy)).1
+  obtain ⟨D₁, h1, -⟩ := (hDualDerivations k E hz.fg _ _ (isTranscendenceBasis_sum_elim ht hy)).1
   have := h1.tb.isAlgebraic_field
   have ch : ∀ δ : Derivation k E E, (fun a => δ (z a)) = ∑ o, δ (Sum.elim (algebraMap Ω E ∘ t) y o) • fun a => D₁ o (z a) := fun δ =>
     funext fun a => (chain_of_normal h1.dual (.id k E) δ (z a)).trans (by simp)
@@ -108,7 +108,7 @@ theorem exists_multilinear_frame_expansion [CharZero k] (left_supplement_of_base
       simpa [MultilinearMap.sum_apply, Pi.single_apply, Finset.prod_ite_zero, ← _root_.funext_iff] using j)
   refine ⟨m', π', p, fun O u i D' d f => ?_⟩
   have d' := sumElim_transcendenceBasis ht d θ
-  obtain ⟨D₂, h2, -⟩ := (left_supplement_of_base k E hz.fg _ _ d'.1).1
+  obtain ⟨D₂, h2, -⟩ := (hDualDerivations k E hz.fg _ _ d'.1).1
   have := h2.tb.isAlgebraic_field
   have du : ∀ o o', D₂ (θ o) (Sum.elim (algebraMap Ω E ∘ t) u o') = if o = o' then 1 else 0 := fun o o' => by simpa using h2.dual (θ o) (θ o')
   refine ⟨_, _, D₂, d', by simp, h2, fun I => ⟨θ ∘ ex I, by simpa using w I i, (q (fun o a => D₂ (θ o) (z a)) (fun a b => D' a (y b)) (fun a => ?_)

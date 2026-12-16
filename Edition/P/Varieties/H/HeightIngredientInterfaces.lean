@@ -45,7 +45,7 @@ def LocalRingInclusion : Prop := ∀ (N n r r' : ℕ) (K R : Type) [Field K] [Ch
   SameModel2 K x' ψ' → ∀ O, Over K O → Local2 K x' O ⊆ Local2 K x O
 
 def SurfaceJacobianStrictDrop : Prop := ∀ (K R : Type) [Field K] [CharZero K] [Field R] [Algebra K R] (O : ValuationSubring R)
-  (z w u : Fin 2 → R) (D : Fin 2 → Derivation K R R), UniformBounds2.TranscendenceBasisWithDualDerivations z D → UniformBounds2.IsValuationAdaptedBasis K O w 0 → UniformBounds2.Uniform2 O (w 0) →
+  (z w u : Fin 2 → R) (D : Fin 2 → Derivation K R R), UniformBounds2.TranscendenceBasisWithDualDerivations z D → UniformBounds2.IsValuationAdaptedBasis K O w 0 → UniformBounds2.IsValuationUniformizer O (w 0) →
   (∀ j, u j ∈ O ∧ ∃ P : Polynomial K, P ≠ 0 ∧ O.valuation (Polynomial.aeval (u j) P) < 1) →
     O.valuation (map_log_jacobian_det D u) < O.valuation (map_log_jacobian_det D w)
 

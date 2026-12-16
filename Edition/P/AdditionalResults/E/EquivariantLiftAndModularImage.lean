@@ -119,9 +119,9 @@ theorem field [NumberField K] (hε : ∀ t, e (ε t) = ex t) (d : Hypotheses.dim
     ring)
   obtain ⟨K₁, _, le₁, hζ, hK1Aux, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := K) (by norm_num) one
   have hEightNe : 8 ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A hEightNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A hEightNe
   obtain ⟨K₂, _, le₂, hFieldProp, hSpec2⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound
-    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.convolveMatrix _ A _ hEightNe).2.le)
+    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.geometric_divisibility_and_torsion _ A _ hEightNe).2.le)
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   have q := (K₂.equivMap e.toRatAlgHom).toLinearEquiv
   refine ⟨K₂.map e.toRatAlgHom, q.finiteDimensional, ?_, fun x => ⟨x, le₂ (le₁ x.2), rfl⟩, fun γ f => ?_⟩

@@ -76,7 +76,7 @@ theorem explicit_coordinate_estimates : C.CoreFoundations :=
   have hL := l.conductorInput o e
   have hOrbit := b.areaExport hB
   have ib := b.baseExport hB
-  have ge := UniformPoints2.Top.tail_controlled_point_of_input (UniformPoints2.smooth_charts_of_hyperbolic_log SmoothHypersurfaces2.explicit_bounds_of_ingredients.smoothModelMonomial)
+  have ge := UniformPoints2.Top.general_position_of_smooth_charts (UniformPoints2.smooth_charts_of_hyperbolic_log SmoothHypersurfaces2.explicit_bounds_of_ingredients.smoothModelMonomial)
   ⟨hB, e, hL, l.conductor o e hL (l.conductorAux o e), l.isSmooth_iff_imported o e, l.recursionAux o e, l.jacobianInput o e hL,
     l.gridAux o e (l.gridInput o e), l.gridInput o e, l.valuationInput o e, l.directionAux o e, ib, hOrbit, b.periodExport hB, b.fieldData5 hB,
     b.secondExport hB hOrbit (b.periodExport hB) (b.idempotenceCondition hB) (b.companionExport hB (b.jointExport hB ib)) (b.dualExport hB),

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.W
 open MvPolynomial IntermediateField Set GT Module
-open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases PrimeDefects TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex RelativeDerivation IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
+open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases PrimeDefects TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex IsDiscreteValuationRingOver IsValuationAdaptedBasis IsValuationUniformizer PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
 open BoundContext (defectIdeal Over maxValuation2)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
@@ -45,10 +45,10 @@ def ValuationCancellation : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ 
   ∀ β ≠ (0 : K), O.valuation β < 1 → (∀ b ∈ A, δ b ∈ O) → δ β / β ∈ O → ∀ c, O.valuation (δ c) ≤ O.valuation c
 def LocalApproximationEstimates : Prop := ForAllDerivationBases fun k _ σ _ _ _ _ _ h D => ∀ T A β, hGrowthLe2 k T A β h → (∀ i, ∀ τ ∈ T, IntegralOverPlaces k A (h i * D i τ / τ)) ∧
   ∀ O, HasAdaptedValuationBasis k σ A O → (O.valuation β = 1 → isIntegralChart k O h) ∧ (O.valuation β < 1 → ∀ i c, O.valuation (h i * D i c) ≤ O.valuation c)
-def blockCoordinatesCharacterize : Prop := PrimeDefects fun k F K _ _ _ _ _ _ => ∀ n (t : K) (S : Finset F) (T Ξ : Set F), Transcendental F t → adjoin F {t} = ⊤ → S.Nonempty → (∀ a ∈ S, ∀ a' ∈ S, a ≠ a' → a - a' ∈ T) →
+def ApproximableFamilyRationalExtension : Prop := PrimeDefects fun k F K _ _ _ _ _ _ => ∀ n (t : K) (S : Finset F) (T Ξ : Set F), Transcendental F t → adjoin F {t} = ⊤ → S.Nonempty → (∀ a ∈ S, ∀ a' ∈ S, a ≠ a' → a - a' ∈ T) →
   ApproximableFamily k (Fin n) T Ξ → let j := algebraMap F K; let G := insert 1 ((fun a => t - j a) '' S ∪ image2 (fun a a' => j (a - a')) S S)
     ApproximableFamily k (Fin (n + 1)) (j '' T ∪ (fun a => t - j a) '' S) {w | ∃ c ∈ insert 1 Ξ, ∃ p ∈ G, ∃ q ∈ G, w = j c * p / q}
-def PeriodRepresentationOfChartBounds : Prop := PrimeDefects fun k F K _ _ _ _ _ _ => FiniteDimensional F K → ∀ n (T₀ Ξ : Set F) (T : Set K), ApproximableFamily k (Fin n) T₀ Ξ → (∀ O : ValuationSubring K, Over k O →
+def ApproximableFamilyFiniteExtension : Prop := PrimeDefects fun k F K _ _ _ _ _ _ => FiniteDimensional F K → ∀ n (T₀ Ξ : Set F) (T : Set K), ApproximableFamily k (Fin n) T₀ Ξ → (∀ O : ValuationSubring K, Over k O →
   (∀ τ ∈ T₀, O.valuation (algebraMap F K τ) = 1) → CancellationExtends (range (algebraMap F K)) O ∧ ∀ τ ∈ T, O.valuation τ = 1) → ApproximableFamily k (Fin n) T (algebraMap F K '' Ξ)
 def MonicResolventBound : Prop := ForAllFieldExtensions fun k F _ _ _ => ∀ (d : ℕ) (Δ : Polynomial F), Δ.Monic → Δ.natDegree ≤ d → ∃ (f : Polynomial F) (S : Finset F) (N : ℕ), f.Monic ∧ 0 < f.natDegree ∧ f.natDegree ≤ d.factorial ∧
   S.Nonempty ∧ S.card ≤ d + 1 ∧ Δ * f.derivative ∣ (∏ a ∈ S, (f - Polynomial.C a)) ^ N ∧ ∀ O : ValuationSubring F, Over k O → ∀ γ ≥ 1, (∀ i, O.valuation (Δ.coeff i) ≤ γ) →
@@ -61,18 +61,18 @@ def ApproximableBySmallSet (n s B : ℕ) : Prop := ForAllFieldExtensions fun k K
 def ApproximationBoundSuccessor : Prop := ∀ n s B, ApproximableBySmallSet n ((s + 2) ^ (s + 2) ^ 9) B → ApproximableBySmallSet (n + 1) s ((B + (s + 2) ^ (s + 2) ^ 9) ^ 2)
 def UniformApproximationBound : Prop := HasUniformBound 1 fun s B => ∀ n, ApproximableBySmallSet n s B
 
-def UniformTranslationBound : Prop := HasUniformBound 1 fun s C => forAllGenerators fun k _ σ _ _ _ _ _ _ _ D x => card σ ≤ s → ∀ l u, hasSectionGrowth D s l x u → BoundedAlgebraicRelations2 k C x
-def AdaptedValuationEstimates : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ _ D x => ∀ s (y : σ → K) i, 1 ∈ range x → BoundedAlgebraicRelations2 k s x → range y ⊆ range x → {O | IsValuationAdaptedBasis k O y i}.encard ≤ s ∧ ∀ O π, IsValuationAdaptedBasis k O y i → Uniform2 O π →
+def RelationDegreeFromSectionGrowth : Prop := HasUniformBound 1 fun s C => forAllGenerators fun k _ σ _ _ _ _ _ _ _ D x => card σ ≤ s → ∀ l u, hasSectionGrowth D s l x u → BoundedAlgebraicRelations2 k C x
+def AdaptedValuationEstimates : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ _ D x => ∀ s (y : σ → K) i, 1 ∈ range x → BoundedAlgebraicRelations2 k s x → range y ⊆ range x → {O | IsValuationAdaptedBasis k O y i}.encard ≤ s ∧ ∀ O π, IsValuationAdaptedBasis k O y i → IsValuationUniformizer O π →
   (∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ (s * p.totalDegree) ≤ O.valuation (aeval y p)) ∧ (∀ l, x l ≠ 0 → O.valuation π ^ (s * s) ≤ O.valuation (x l)) ∧
     ∀ u : σ → K, (∀ j, u j ∈ O) → O.valuation (π ^ s * map_log_jacobian_det D u) ≤ O.valuation (map_log_jacobian_det D y)
-def JacobianOrPowerRatioBasis : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O (v h : σ → K) i N, IsValuationAdaptedBasis k O v i → Uniform2 O (v i) → (∀ j, h j ∈ O ∧ O.valuation (v i) ^ N ≤ O.valuation (h j)) →
+def JacobianOrPowerRatioBasis : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O (v h : σ → K) i N, IsValuationAdaptedBasis k O v i → IsValuationUniformizer O (v i) → (∀ j, h j ∈ O ∧ O.valuation (v i) ^ N ≤ O.valuation (h j)) →
   O.valuation (map_log_jacobian_det D h) ≤ O.valuation (map_log_jacobian_det D v * ∏ j, h j) ∨ ∃ (i₀ : σ) (y : σ → K), IsValuationAdaptedBasis k O y i₀ ∧ y i₀ = h i₀ ∧ ∀ j ≠ i₀, ∃ p ≤ N, ∃ q ≤ N, y j = h j ^ p / h i₀ ^ q
 def RestrictedValuationCriterion : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ _ D ξ => ∀ s m g, 1 ∈ range ξ → BoundedAlgebraicRelations2 k s ξ → ApproximableFamily k σ ∅ (range ξ) → (∀ O (u y : σ → K) i, IsValuationAdaptedBasis k O u i →
   ((∀ j ≠ i, u j ∈ range ξ) ∧ range y ⊆ range ξ ∧ isIntegralChart k O y) ∨ (∀ j, ∃ a b, ∃ p ≤ s ^ 4, ∃ q ≤ s ^ 4, u j = ξ a ^ p / ξ b ^ q) → HasLogJacobianValuationBound D O m g 1) → g ∈ inWidth D m
 def BoundedAdmissibleExtension : Prop := HasUniformBound 1 fun s C => forAllGenerators fun k K σ ι _ _ _ _ _ _ D ξ => card ι ≤ s → 1 ∈ range ξ → BoundedAlgebraicRelations2 k s ξ → ApproximableFamily k σ ∅ (range ξ) →
   ∃ M ≤ C, ∃ x : Fin M → K, range ξ ⊆ range x ∧ Db k ξ C x ∧ AdmissibleSubspaceSequence D x
 
-def BoundedSeminormKernelGenerators : Prop := HasUniformBound 1 fun σ C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (a : Fin σ → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
+def UniformRelationDegreeForRatios : Prop := HasUniformBound 1 fun σ C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (a : Fin σ → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
   UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X → (∀ P, aeval ξ P = 0 ↔ ∀ x ∈ X, eval x P = 0) → (∀ i, (a i).totalDegree ≤ σ) → b.totalDegree ≤ σ → BoundedAlgebraicRelations2 k C fun i => aeval ξ (a i) / aeval ξ b
 def sectionsInBoundedSpan : Prop := HasUniformBound 1 fun σ c => ∀ N ≤ σ, ∀ m ≤ σ, ForAllDerivationBases fun k K κ _ _ _ _ _ y D => ∀ ξ : Fin N → K, range y ⊆ range ξ → adjoin k (range ξ) = ⊤ →
   (∀ θ ∈ UniformBounds2.toFamily2 k ξ, ∃ P ≠ (0 : MvPolynomial (Option κ) k), P.totalDegree ≤ σ ∧ aeval (Option.elim · θ y) P = 0) →
@@ -88,16 +88,16 @@ def UniformQuotientDenominatorBound : Prop := HasUniformBound 1 fun s a => ForAl
 def ForAllEmbeddedDomainCoordinates (s : ℕ) (p : ∀ (k K σ : Type) [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ], (σ → Derivation k K K) → ∀ M, (Fin M → K) → ℕ → Prop) : Prop :=
   ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => IsAlgClosed k → Uncountable k → Nonempty σ → ∀ M ≤ s, ∀ (x : Fin M → K) l u, 1 ∈ range x → adjoin k (range x) = ⊤ → AdmissibleSubspaceSequence D x → BoundedAlgebraicRelations2 k s x → hasSectionGrowth D s l x u → hDivLe D s x →
     p k K σ D M x l
-def iteratedSectionImprovement : Prop := HasUniformBound 2 fun s e => ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D M x l => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, AdaptedChart k x O b J → Uniform2 O π → ConductorBoundAtPowers D (l * (2 * s + 1)) O π ∨
+def iteratedSectionImprovement : Prop := HasUniformBound 2 fun s e => ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D M x l => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, AdaptedChart k x O b J → IsValuationUniformizer O π → ConductorBoundAtPowers D (l * (2 * s + 1)) O π ∨
   ∃ r ≤ e * (2 * s + 1), ((isIntegralChart k O fun a => x (J a) / x b) → r = 0) ∧ ∃ g, TaggedIndex D (m + 2 * e) (fun O => ht x O ^ (s + 4 * card σ * e)) g ∧
     ∀ u : σ → K, (∀ j, u j ∈ O) → O.valuation (π ^ r * x b ^ (s + 4 * card σ * e) * map_log_jacobian_det D u ^ (m + 2 * e)) ≤ O.valuation g
 def boundedSectionSpan : Prop := HasUniformBound 2 fun s B => ForAllEmbeddedDomainCoordinates s fun k K _ _ _ _ _ _ D _ x l => ∀ m < l, ∀ c ≤ s, ∃ ψ ≠ (0 : K), ∃ U : Fin B → K, UniformBounds2.toFamily2 k U = weightedDerivationSpace D m (fun O => ht x O ^ c) ∧ ∀ i, ψ * U i ∈ UniformBounds2.toFamily2 k x ^ B
-def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D M x l => ∀ j, ∀ f : K, (∀ O b (J : σ → Fin M) π, AdaptedChart k x O b J → Uniform2 O π → ConductorBoundAtPowers D (l * j) O π ∨ f ∈ O) → IsAlgebraic k f
+def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D M x l => ∀ j, ∀ f : K, (∀ O b (J : σ → Fin M) π, AdaptedChart k x O b J → IsValuationUniformizer O π → ConductorBoundAtPowers D (l * j) O π ∨ f ∈ O) → IsAlgebraic k f
 def uniformLevelBound : Prop := HasUniformBound 5 fun s B => ForAllEmbeddedDomainCoordinates s fun _ _ _ _ _ _ _ _ _ _ _ l => l ≤ B
 def complexLevelBound : Prop := HasUniformBound 6 fun s B => SectionGrowthLevelBound s B True ℂ
 def generalFieldLevelBound : Prop := HasUniformBound 7 fun s B => ∀ (k : Type) [Field k] [Algebra Qbar k], FinitelyGeneratedExtension Qbar k → SectionGrowthLevelBound s B False k
 def computableLevelFromGrowth : Prop := ∃ C : ℕ → ℕ → ℕ, (∀ n m, C n m ≤ E 100 (n + m)) ∧ ∀ n, ∀ m > 0, (∀ d < n, GeneralTypeLogT d m) → ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ [Algebra Qbar k], FinitelyGeneratedExtension Qbar k → FinitenessOverClosure k K → GeneralType2 k K → card σ = n →
   ∀ μ > 0, ∀ w, ∀ b > 0, w ≤ μ * b → b ^ n < finrank k (inWidth D w) → ∃ l > 0, l ≤ C n m * μ ∧ HasNonzeroTaggedElement k K l
-def ZeroEstimates : Prop := ∃ f : ℕ → ℕ → ℕ, (∀ n m, f n m ≤ E (100 ^ 8) (n + m)) ∧ ∀ n, ∀ m > 0, (∀ d < n, GeneralTypeLogT d m) → 0 < f n m ∧ GeneralTypeLogT n (f n m)
-def uniformFromCore : Prop := ZeroEstimates → UniformGenerationBound
+def ExplicitGeneralTypeLevelRecursion : Prop := ∃ f : ℕ → ℕ → ℕ, (∀ n m, f n m ≤ E (100 ^ 8) (n + m)) ∧ ∀ n, ∀ m > 0, (∀ d < n, GeneralTypeLogT d m) → 0 < f n m ∧ GeneralTypeLogT n (f n m)
+def uniformFromCore : Prop := ExplicitGeneralTypeLevelRecursion → UniformGenerationBound
 end UniformPoints2.W

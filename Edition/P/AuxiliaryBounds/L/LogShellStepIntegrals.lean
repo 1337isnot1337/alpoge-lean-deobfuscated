@@ -237,7 +237,7 @@ theorem eta_mul_heightBound_eq {g : ExtendedGridPoint} (S : RectangleRepresentat
 
 theorem sum_local_defect_eq {g : ExtendedGridPoint} (S : RectangleRepresentation g) (hi : ℝ) {s : ℝ} (hs : 0 ≤ s) (P : ℕ) {betaScale2 : ℝ} (hScaleLower14 : 0 < betaScale2) (n : ℕ)
     (hf : ∀ i, S.f i ≤ n) :
-    S.auxiliary_structure_of_components hi s P = betaScale2 * (crossEnergy n S.toBoundedStep (scaledTowerProfile g S hi s P betaScale2 0) -
+    S.cappedRectangleSumAboveCutoff hi s P = betaScale2 * (crossEnergy n S.toBoundedStep (scaledTowerProfile g S hi s P betaScale2 0) -
       totalWeight5 n (scaledTowerProfile g S hi s P betaScale2 1)) := by
   rw [boundedStep_sum_eq, lattice_unitDim_eq]
   have hnn : ∀ (k m i : ℕ), (((((S.f i - (m + k) : ℕ) : ℝ) * truncatedCellScale g S hi s P i / betaScale2).toNNReal : ℝ≥0) : ℝ) =
@@ -250,7 +250,7 @@ theorem sum_local_defect_eq {g : ExtendedGridPoint} (S : RectangleRepresentation
   rw [Finset.mul_sum]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
-  unfold RectangleRepresentation.auxiliary_structure_of_components
+  unfold RectangleRepresentation.cappedRectangleSumAboveCutoff
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← eta_mul_heightBound_eq S hi hs P i, ← sum_ramp_telescope (S.φ i : ℝ) (S.f i) n (hf i)

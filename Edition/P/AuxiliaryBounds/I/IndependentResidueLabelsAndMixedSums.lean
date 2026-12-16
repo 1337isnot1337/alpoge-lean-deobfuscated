@@ -182,7 +182,7 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
   let evalMap : (SampleDomain → ∀ α, ResidueVector w.D (q α)) → w.W.M.F := fun E => w.combinedApproximant J fun α ω => E ω α
   let tt : Place2 L → (SampleDomain → (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α)) → w.W.M.F := fun p E =>
     mixRows w.W (fun α ω => Hilbert.initialNodeLabel w component2 (𝔫 p) Ω α (E ω)) fun α => (s α p).toNNReal
-  let γ : Place2 L → ℝ := fun p => ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / (2 * sc.T))
+  let γ : Place2 L → ℝ := fun p => ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / (2 * sc.T))
   let ϱ : Place2 L → ℝ := fun p => 10 * sM p * Real.sqrt (k * z)
   have hExistsFiniteModel : ∀ p : Place2 L, ∃ (Θ : Type) (_ : Fintype Θ) (_ : Nonempty Θ) (r : (SampleDomain → Θ) → w.W.M.F),
       Eqv r ∧ (∀ G, Uniform2 G → InFixedPolar (r G)) ∧ (p ∈ Ps → ∀ (E : SampleDomain → ∀ α, ResidueVector w.D (q α))
@@ -269,7 +269,7 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
   have hPowTwelveLeMaxPow : ((N : ℝ) * R * sc.T) ^ 12 ≤ ((N : ℝ) * R * sc.T) ^ max c₀ 12 := pow_le_pow_right₀ hOneLeNRT hTwelveLeMax
   have hpow2 : ((N : ℝ) * R * sc.T * Real.log (g.β * sc.G)) ^ 12 ≤
       ((N : ℝ) * R * sc.T * Real.log (g.β * sc.G)) ^ max c₀ 12 := pow_le_pow_right₀ hOneLeNRTLogBetaG hTwelveLeMax
-  have hper : ∀ p ∈ Ps, w.logPrimeWeight p * ((N : ℝ) * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
+  have hper : ∀ p ∈ Ps, w.logPrimeWeight p * ((N : ℝ) * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
       400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) ≤ w.logPrimeWeight p * (N * (γ p - ((w.supportedSet + 1) * (ε * √k) +
         1 / (N * sc.T ^ 5)) * ϱ p) - (√N * (2 * √sc.T * k + ((w.supportedSet + 1) * (ε * √k) + 1 / (N * sc.T ^ 5))) +
           32 * N ^ 2 * (1 / (N * sc.T ^ 5))) * ϱ p) := by
@@ -279,11 +279,11 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
     have hnum := combined_error_terms_le (T := sc.T) (N := N) (k := k) (z := z) (ε := ε) (β := g.β)
       (ζ := 2 * √sc.T * k) (radius7 := radius7 p) (δ := 1 / (N * sc.T ^ 5)) (supportedSet := w.supportedSet) hHundredLeT hOneLeParam hParamLeT hOneLeK hCardSigma
       hZNonneg hZBound hε0 hLeOne hTPowNineLeN hNBeta hTwoSqrtTMulKNonneg le_rfl (hRadiusNonneg3 p) rfl
-    have e1 : ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T - 400 * w.supportedSet * ε * radius7 p * Real.sqrt z) =
-        ∑ α, (S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / sc.T) -
+    have e1 : ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T - 400 * w.supportedSet * ε * radius7 p * Real.sqrt z) =
+        ∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / sc.T) -
           k * (400 * w.supportedSet * ε * radius7 p * Real.sqrt z) := by
       simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
-    have e2 : γ p = ∑ α, (S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / (2 * sc.T)) := by
+    have e2 : γ p = ∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / (2 * sc.T)) := by
       simp only [γ, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
     have hRhoDef : ϱ p = 10 * min (radius7 p) (g.β * sc.T) * √(k * z) := rfl
     rw [e1, e2, hRhoDef]
@@ -292,9 +292,9 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
   refine ⟨y, hy1.mono (m1.trans hPowTwelveLeMaxPow) (by linarith), ?_, ?_⟩
   · rw [hXEqBoxSum]
     exact hy2.trans hMul
-  · have hScaledDifference : (N : ℝ) * (D - ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) -
+  · have hScaledDifference : (N : ℝ) * (D - ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) -
         g.β / sc.T - 400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) = N * D - ∑ p ∈ Ps, w.logPrimeWeight p *
-          ((N : ℝ) * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
+          ((N : ℝ) * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
             400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) := by
       rw [mul_sub, Finset.mul_sum]
       congr 1

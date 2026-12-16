@@ -675,7 +675,7 @@ The remaining inputs are the frame theorem, adapted discrete valuation theorem, 
 The result is the ordinary scalar-extension statement w992987.
 No height or conductor comparison is substituted for the ordinary equality.
 See [composeLeft and vertexProduct](../../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L69-L84)
-and [lower_comparison_of_hypotheses](../../Edition/P/AdditionalResults/L/LowerComparisonAssembly.lean#L12-L16).
+and [derivation_space_base_change_of_valuation_bounds](../../Edition/P/AdditionalResults/L/LowerComparisonAssembly.lean#L12-L16).
 
 ### Prime-denominator valuation rings
 

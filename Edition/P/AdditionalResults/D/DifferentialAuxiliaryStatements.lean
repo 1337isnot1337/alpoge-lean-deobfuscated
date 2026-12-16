@@ -22,7 +22,7 @@ structure DerivativeCertificate (y : κ → R) (D : κ → R → R) (x : ι → 
   cert : span Ω {θ} * toFamily2 Ω x ^ (N + e * (Fintype.card κ + 1) + 1) ≤ HasUniformBound Ω D x ^ e * U * toFamily2 Ω x ^ N
 def HasDerivationBasis (D : κ → Derivation Ω R R) (T : Finset R) (e : ℕ) : Prop := 0 < e ∧ HasNonzero T ∧ ∃ θ ≠ 0, ∃ S : Finset R, 1 ∈ S ∧ adjoin Ω (S : Set R) = ⊤ ∧ ∀ a ∈ S, TaggedIndex D e (maxValuation · T) (θ * a)
 def ValuationDerivativeBound [Algebra k L] (D : τ → Derivation k L L) (s : ℕ) (w : ∀ O : ValuationSubring L, O.ValueGroup) (q : ValuationSubring L → Prop) (g : L) : Prop :=
-  ∀ O, RelativeDerivation k O → (∀ β, w O < O.valuation β ^ s → HasLogJacobianValuationBound D O 1 g (O.valuation β)) ∧ (q O → HasLogJacobianValuationBound D O 1 g 1)
+  ∀ O, IsDiscreteValuationRingOver k O → (∀ β, w O < O.valuation β ^ s → HasLogJacobianValuationBound D O 1 g (O.valuation β)) ∧ (q O → HasLogJacobianValuationBound D O 1 g 1)
 variable [Algebra Ω L] [Fintype I] [DecidableEq I] [Algebra k L] (t : τ → Ω) (y : κ → R) (j : I → R →ₐ[Ω] L)
 variable (k) in
 def SatisfiesDerivativeBound (m : ℕ) (b : Finset Ω) (T : Finset R) (g : L) : Prop :=

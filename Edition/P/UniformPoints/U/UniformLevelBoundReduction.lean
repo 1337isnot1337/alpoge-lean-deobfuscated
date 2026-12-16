@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2
 open MvPolynomial IntermediateField Set GT Module
-open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
+open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex IsValuationAdaptedBasis IsValuationUniformizer PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -45,7 +45,7 @@ def jacobianMinorGivesChart : Prop := forAllGenerators fun k K σ ι _ _ _ _ _ _
 def existsPlaceWithLocalParameters : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ _ _ ξ => ∀ Δ ∈ Algebra.adjoin k (range ξ), ∀ a, let p := fun O : ValuationSubring K => (∀ l, ξ l ∈ O) ∧ O.valuation Δ = 1 ∧ a ∉ O
   (∃ O, Over k O ∧ p O) → ∃ (O : _) (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ (∀ j ≠ i, u j ∈ range ξ) ∧ p O
 def chartWronskianProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O (y : σ → K), Over k O → isIntegralChart k O y → map_log_jacobian_det D y ≠ 0 ∧ (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D y) ^ m) ∧
-  ∀ π, Uniform2 O π → ∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ p.totalDegree ≤ O.valuation (aeval y p)
+  ∀ π, IsValuationUniformizer O π → ∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ p.totalDegree ≤ O.valuation (aeval y p)
 def localChartsCoverPlaces : Prop := forAllGenerators fun k _ σ ι _ _ _ _ _ _ D x => IsAlgClosed k → 1 ∈ range x → Condition k σ x → (∀ O b, isChartPlace k x σ O b → ∃ J : σ → ι, isIntegralChart k O fun a => x (J a) / x b) ∧
   ∀ m g, (∀ O b, isChartPlace k x σ O b → HasLogJacobianValuationBound D O m g 1) → g ∈ inWidth D m
 def upperThreshold (b : ℕ) {n : ℕ} (P : MvPolynomial (Fin (n + 1)) ℂ) : Prop := ∃ M ≤ b, ∃ (A : Fin (M + 1) → MvPolynomial (Fin (n + 1)) ℂ) (Q : Option (Fin (n + 1)) → MvPolynomial (Fin (M + 1)) ℂ)
@@ -63,12 +63,12 @@ def modelGivesBlockCoordinates : Prop := ∀ (K : Type) [Field K] [Algebra ℂ K
 def ComputableQuotientDenominatorBound : Prop := HasComputableWitness fun s a => ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => card σ ≤ s → ∀ (ι : Type) [Fintype ι] (x : ι → K) l u b (J : σ → ι), hasSectionGrowth D s l x u → let y := fun i => x (J i) / x b
   AlgebraicIndependent k y → ∀ j > 0, ∀ t ∈ inWidth D (l * j), ∀ t' ∈ inWidth D (l * j), ∃ p ≠ (0 : MvPolynomial σ k), p.totalDegree ≤ a * j ∧ ∀ O, Over k O → O.valuation (aeval y p * (t / t')) ≤ ht y O ^ (a * j)
 def sectionImprovementStep : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ (ι : Type) [Fintype ι] (x : ι → K) O b (J : σ → ι) π m c e g, let w := map_log_jacobian_det D fun a => x (J a) / x b
-  1 ∈ range x → isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → Uniform2 O π → TaggedIndex D m (fun O => ht x O ^ c) g → O.valuation (π ^ (e + 1) * x b ^ c * w ^ m) ≤ O.valuation g →
+  1 ∈ range x → isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → IsValuationUniformizer O π → TaggedIndex D m (fun O => ht x O ^ c) g → O.valuation (π ^ (e + 1) * x b ^ c * w ^ m) ≤ O.valuation g →
     ∃ g', TaggedIndex D (m + 2) (fun O => ht x O ^ (c + 4 * card σ)) g' ∧ O.valuation (π ^ e * x b ^ (c + 4 * card σ) * w ^ (m + 2)) ≤ O.valuation g'
-def iteratedSectionImprovement : Prop := HasComputableWitness fun s e => ForAllEmbeddedDomainCoordinates s fun k _ σ _ _ _ _ _ D M x l => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → Uniform2 O π → ConductorBoundAtPowers D (l * (2 * s + 1)) O π ∨
+def iteratedSectionImprovement : Prop := HasComputableWitness fun s e => ForAllEmbeddedDomainCoordinates s fun k _ σ _ _ _ _ _ D M x l => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → IsValuationUniformizer O π → ConductorBoundAtPowers D (l * (2 * s + 1)) O π ∨
   ∃ g, TaggedIndex D (m + 2 * e) (fun O => ht x O ^ (s + 4 * card σ * e)) g ∧ O.valuation (x b ^ (s + 4 * card σ * e) * (map_log_jacobian_det D fun a => x (J a) / x b) ^ (m + 2 * e)) ≤ O.valuation g
 def boundedSectionSpan : Prop := HasComputableWitness fun s B => ForAllEmbeddedDomainCoordinates s fun k K _ _ _ _ _ _ D _ x l => ∀ m < l, ∀ c ≤ s, ∃ ψ ≠ (0 : K), ∃ U : Fin B → K, UniformBounds2.toFamily2 k U = weightedDerivationSpace D m (fun O => ht x O ^ c) ∧ ∀ i, ψ * U i ∈ UniformBounds2.toFamily2 k x ^ B
-def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D _ x l => ∀ j, ∀ f : K, (∀ O b π, isChartPlace k x σ O b → Uniform2 O π → ConductorBoundAtPowers D (l * j) O π ∨ f ∈ O) → IsAlgebraic k f
+def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D _ x l => ∀ j, ∀ f : K, (∀ O b π, isChartPlace k x σ O b → IsValuationUniformizer O π → ConductorBoundAtPowers D (l * j) O π ∨ f ∈ O) → IsAlgebraic k f
 def uniformLevelBound : Prop := HasComputableWitness fun s B => ForAllEmbeddedDomainCoordinates s fun _ _ _ _ _ _ _ _ _ _ _ l => l ≤ B
 def levelBoundFromInputs : Prop := boundedVectorComparison → iteratedSectionImprovement → boundedSectionSpan → integralFunctionsAlgebraic → uniformLevelBound
 
@@ -89,6 +89,6 @@ def uniformBoundFromFieldResults : Prop := ZeroEstimates → uniformGeneralTypeB
 def tailControlledFromUniform : Prop := uniformGeneralTypeBound → RegularSubfieldCount → FiniteGeneralTypeEmbeddings → GeneralPosition2.MainResults3
 def pointBoundsFromUniform : Prop := uniformGeneralTypeBound → UniformForSubfield → UniformComponentCover → Count2 → GeneralPosition2.PointBounds2
 def heightsStatementFromUniform : Prop := uniformGeneralTypeBound → Hyperbolic2 → FunctionFieldHeightBound → NumberFieldHeightBound → GeneralPosition2.EffectiveMixedShimuraModelForm
-theorem importedProjectiveLevelBound (tb : boundedVectorComparison) (indicatorWeight : iteratedSectionImprovement) (emb : boundedSectionSpan) (fix : integralFunctionsAlgebraic) (co : levelBoundFromInputs) (rc : irreducibleHasBoundedModel) (hFlatRep : boundedModelUltraproduct) (residueImage2 : uniformityOfBoundedModels) (hStep65 : modelGivesBlockCoordinates) (lc : complexLevelBoundFromModels) (hValChange : sectionsImplyWeightedSections) (lq : transferLevelBound) (cl : computableLevelFromGrowth) (st : fieldResultsFromLevelBounds)
-    (le : uniformBoundFromFieldResults) : uniformGeneralTypeBound := le (st cl (lq hValChange (lc (residueImage2 rc hFlatRep) hStep65 (co tb indicatorWeight emb fix))))
+theorem importedProjectiveLevelBound (tb : boundedVectorComparison) (hIteratedImprovement : iteratedSectionImprovement) (emb : boundedSectionSpan) (fix : integralFunctionsAlgebraic) (co : levelBoundFromInputs) (rc : irreducibleHasBoundedModel) (hFlatRep : boundedModelUltraproduct) (residueImage2 : uniformityOfBoundedModels) (hStep65 : modelGivesBlockCoordinates) (lc : complexLevelBoundFromModels) (hValChange : sectionsImplyWeightedSections) (lq : transferLevelBound) (cl : computableLevelFromGrowth) (st : fieldResultsFromLevelBounds)
+    (le : uniformBoundFromFieldResults) : uniformGeneralTypeBound := le (st cl (lq hValChange (lc (residueImage2 rc hFlatRep) hStep65 (co tb hIteratedImprovement emb fix))))
 end UniformPoints2

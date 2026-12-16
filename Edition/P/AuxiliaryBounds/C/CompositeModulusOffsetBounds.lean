@@ -40,13 +40,13 @@ theorem exists_aux_offset (hC : CombinedHeightEstimate L) :
       dist witnessOne (w.combinedApproximant (fun i : κ × Fin D.N => D.weightsA i.1) (fun i o => reduceCoords (targetModulus i.1) (X i o))) ≤
         4 * w.supportedSet * (D.ε + 1 / D.sc'.T) * Real.sqrt (Fintype.card κ * D.N) ∧
       w.adjustedD (D.ν X) witnessOne ≤ D.N * (D.heightA - ∑ p ∈ D.Ps ∪ D.P₂, w.logPrimeWeight p * ∑ α,
-        ((D.g.intervalRect (D.iA α) (D.tA α)).auxiliary_structure_of_components (D.g.β * Real.exp (D.tA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
+        ((D.g.intervalRect (D.iA α) (D.tA α)).cappedRectangleSumAboveCutoff (D.g.β * Real.exp (D.tA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
           D.g.β / D.sc'.T - 400 * w.supportedSet * D.ε * D.primeWeight3 p * Real.sqrt D.z)) + m₁ ∧
       w.IsRat witnessPrime R₁ (D.N * D.heightB + R₁) ∧
       dist witnessPrime (w.combinedApproximant (fun i : κ × Fin D.N => D.JB i.1) X) ≤
         4 * w.supportedSet * (D.ε + 1 / D.sc'.T) * Real.sqrt (Fintype.card κ * D.N) ∧
       w.adjustedD (D.ν X) witnessPrime ≤ D.N * (D.heightB - ∑ p ∈ D.Ps ∪ D.P₂, w.logPrimeWeight p * ∑ α,
-        (((D.hConstants2 α).towerRect (D.iA α)).auxiliary_structure_of_components (D.g.β * Real.exp (D.iA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
+        (((D.hConstants2 α).towerRect (D.iA α)).cappedRectangleSumAboveCutoff (D.g.β * Real.exp (D.iA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
           D.g.β / D.sc'.T - 400 * w.supportedSet * D.ε * D.primeWeight3 p * Real.sqrt D.z)) + m₁ := by
 
   obtain ⟨c0, hS⟩ := hC
@@ -337,8 +337,8 @@ theorem exists_aux_offset (hC : CombinedHeightEstimate L) :
 theorem composite_stage_bounds {w : Setup2 L} {c c₁ k : ℕ} {κ : Type} [Fintype κ] [DecidableEq κ] {targetModulus : κ → ℕ}
     [∀ α, NeZero (targetModulus α)] {commonModulus : ℕ} [NeZero commonModulus] (D : CompositeModulusData w c c₁ k κ targetModulus commonModulus) {p : Place2 L} (hp : p ∈ D.P₂) (α : κ) :
     (1 - D.g.η) * (D.g.β * Real.exp (D.tA α * D.g.η) - D.g.β * Real.exp (D.iA α * D.g.η)) ≤
-        (D.g.intervalRect (D.iA α) (D.tA α)).auxiliary_structure_of_components (D.g.β * Real.exp (D.tA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) ∧
-      0 ≤ ((D.hConstants2 α).towerRect (D.iA α)).auxiliary_structure_of_components (D.g.β * Real.exp (D.iA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) := by
+        (D.g.intervalRect (D.iA α) (D.tA α)).cappedRectangleSumAboveCutoff (D.g.β * Real.exp (D.tA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) ∧
+      0 ≤ ((D.hConstants2 α).towerRect (D.iA α)).cappedRectangleSumAboveCutoff (D.g.β * Real.exp (D.iA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) := by
   have hnot : p ∉ D.Ps := fun h => Finset.disjoint_left.mp D.disjoint_primes h hp
   have hCases14 : D.hComm4 α p = D.a₂ := by simp only [hComm4, if_neg hnot, if_pos hp]
   have hQ : p.1.P ∈ D.Qs := (mem_pairsOver D.Qs p).1 hp
@@ -346,7 +346,7 @@ theorem composite_stage_bounds {w : Setup2 L} {c c₁ k : ℕ} {κ : Type} [Fint
   have ha : 0 ≤ D.a₂ := le_trans (div_nonneg D.g.beta_pos.le hTPos23.le) D.hATwoLower
   rw [hCases14]
   refine ⟨(rect_aux_bounds D.g (D.tiles α).2.2 ((D.hQsSpec _ hQ).2.2.2 α) (D.hBetaExpLeATwo α)).1, ?_⟩
-  unfold RectangleRepresentation.auxiliary_structure_of_components
+  unfold RectangleRepresentation.cappedRectangleSumAboveCutoff
   refine Finset.sum_nonneg fun i _ => ?_
   exact mul_nonneg (mul_nonneg D.g.eta_pos.le (NNReal.coe_nonneg _))
     (le_min (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg D.g.beta_pos.le (Real.exp_pos _).le)) ha)

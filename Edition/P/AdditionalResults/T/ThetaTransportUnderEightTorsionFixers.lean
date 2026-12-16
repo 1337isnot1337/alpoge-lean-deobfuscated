@@ -33,7 +33,7 @@ theorem TorsionUniformization.theta_transport_of_fixes_level_eight [NumberField 
   replace hπ : ∀ a, io (π a) = j (withTensor a) := hπ
   have inj : Function.Injective io := Hypotheses.map_injective_of_field A e rfl
   have alg {n : ℕ} (z : n ≠ 0) {y : KernelTestBounds A e} (q : n • y = 0) : ∃ P, io P = y :=
-    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion convolveMatrix) rfl z q
+    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion geometric_divisibility_and_torsion) rfl z q
   have fx (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) : ∀ z ∈ K, σ.1 (e z) = e z := fun z k => σ.2 _ ⟨z, k, rfl⟩
   let φ : AbelianVarietyArithmetic.Invariant2 (e '' K) →* Module.End ℤ (KernelTestBounds A e) :=
     { toFun σ := (conjugateMap A (fx σ)).toIntLinearMap

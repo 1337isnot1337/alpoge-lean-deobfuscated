@@ -77,7 +77,7 @@ def encodedWitnessGivesChart : Prop := ForAllAlgClosedComplexEmbeddings fun k K 
 def chartEventuallyEncoded : Prop := ForAllAlgClosedComplexEmbeddings fun k K _ _ _ _ φ _ _ y => ∀ s r (η : Fin s ⊕ Fin r → K) m f (e : ℕ → k), adjoin k (range η) = ⊤ → Algebra.IsAlgebraic (adjoin ℚ (range y ∪ range e)) k →
   HasChartJacobianForm k (η ∘ .inr) m f → ∀ᶠ n in atTop, encodedChartWitness n (Sum.elim (φ ∘ algebraMap k K ∘ y) (pre (φ ∘ algebraMap k K ∘ e) n)) (φ ∘ η) m (φ f)
 
-def BoundedSeminormKernelGenerators : Prop := HasComputableWitness fun σ C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (a : Fin σ → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
+def ComputableRelationDegreeForRatios : Prop := HasComputableWitness fun σ C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (a : Fin σ → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
   UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X → (∀ P, aeval ξ P = 0 ↔ ∀ x ∈ X, eval x P = 0) → (∀ i, (a i).totalDegree ≤ σ) → b.totalDegree ≤ σ → BoundedAlgebraicRelations2 k C fun i => aeval ξ (a i) / aeval ξ b
 def sectionsInBoundedSpan : Prop := HasComputableWitness fun σ c => ∀ N ≤ σ, ∀ m ≤ σ, ForAllDerivationBases fun k K κ _ _ _ _ _ y D => ∀ ξ : Fin N → K, range y ⊆ range ξ → adjoin k (range ξ) = ⊤ →
   (∀ θ ∈ UniformBounds2.toFamily2 k ξ, ∃ P ≠ (0 : MvPolynomial (Option κ) k), P.totalDegree ≤ σ ∧ aeval (Option.elim · θ y) P = 0) →

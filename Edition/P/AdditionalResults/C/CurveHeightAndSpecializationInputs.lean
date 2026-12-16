@@ -105,5 +105,5 @@ def LogGeneralTypeHeightBound : Prop := ForAllFieldExtensions fun Ω R _ _ _ => 
 def FullIndexGeneralTypeEquivalence : Prop := ForAllFieldExtensions fun Ω R _ _ _ => ∀ (ι : Type) [Fintype ι] [Nonempty ι] (x : ι → R), LogGeneralType Ω univ x ↔ GeneralType2 Ω R
 def HeightBoundReductions : Prop := AlgebraicSpecializationDegreeBound → (LogFormSpecializationHeightBound → LogFormHeightBound) ∧ (LogGeneralTypeHeightBound → HeightConductorBound)
 def HyperbolicityFromHeightBounds : Prop := GeneralTypeStableUnderBaseChange → GeneralTypeOpenSpecialization → FullIndexGeneralTypeEquivalence → LogGeneralTypeHeightBound → Hyperbolic2
-def HypersurfaceBoundFromLogForms : Prop := AnalyticFrameCoordinates → LogFormHeightBound → SmoothHypersurfaceHeightBound
+def HypersurfaceBoundFromLogForms : Prop := DualDerivationsAndJacobianChange → LogFormHeightBound → SmoothHypersurfaceHeightBound
 end PartialHomomorphisms

@@ -17,14 +17,14 @@ theorem jacobianDet_eq_one2 {k K σ : Type} [Field k] [Field K] [Algebra k K] [F
   unfold map_log_jacobian_det
   rw [e, Matrix.det_one]
 
-theorem growthFunction_map (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {k Ω R L L' τ κ I I' : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Field L] [Field L']
+theorem growthFunction_map (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {k Ω R L L' τ κ I I' : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Field L] [Field L']
     [Algebra k Ω] [Algebra Ω R] [Algebra Ω L] [Algebra Ω L'] [Algebra k L] [Algebra k L'] [IsScalarTower k Ω L] [IsScalarTower k Ω L']
     [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype I] [DecidableEq I] [Fintype I'] [DecidableEq I']
     {t : τ → Ω} {y : κ → R} {ι : I → R →ₐ[Ω] L} {ι' : I' → R →ₐ[Ω] L'} (e : I ≃ I') (α : L →ₐ[Ω] L')
     (hα : ∀ i a, α (ι i a) = ι' (e i) a) (fg : FinitelyGeneratedExtension k L) (tb : IsTranscendenceBasis k (Z t y ι)) {m c l : ℕ} {b : Fin l → Ω} {g : L}
     (h : Good k t y ι m c b g) : Good k t y ι' m c b (α g) := by
   intro D' hD' O hO
-  obtain ⟨D, hD, -⟩ := (left_supplement_of_base k L fg _ _ tb).1
+  obtain ⟨D, hD, -⟩ := (hDualDerivations k L fg _ _ tb).1
   have := hD.sector_and_auxiliary_inputs
   obtain ⟨ε, hz⟩ : ∃ ε : τ ⊕ I × κ ≃ τ ⊕ I' × κ, ∀ a, α (Z t y ι a) = Z t y ι' (ε a) :=
     ⟨Equiv.sumCongr (Equiv.refl τ) (e.prodCongr (Equiv.refl κ)), fun a => by

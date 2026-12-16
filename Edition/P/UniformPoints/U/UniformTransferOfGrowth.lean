@@ -18,7 +18,7 @@ open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChang
 open DerivationHeights.ModPReduction.Preliminaries12
 open Coordinates4 (Qbar)
 
-theorem exists_linearIndependent_family_of_reduction_spans (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) {Ω R τ κ κ' : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R]
+theorem exists_linearIndependent_family_of_reduction_spans (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) {Ω R τ κ κ' : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R]
     [Algebra Qbar R] [IsScalarTower Qbar Ω R] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ']
     {t : τ → Ω} {y : κ → R} {D : κ → Derivation Ω R R} (hFG12 : FinitelyGeneratedExtension Qbar Ω) (tb : IsTranscendenceBasis Qbar t) (hD : TranscendenceBasisWithDualDerivations y D)
     (interp : FinitenessOverClosure Ω R) {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {m m' c' l' : ℕ} {b' : Fin l' → Ω} {V : Submodule Ω R} (hVFG3 : V.FG) {x₀ : κ' → R}
@@ -68,7 +68,7 @@ theorem exists_linearIndependent_family_of_reduction_spans (left_supplement_of_b
     rw [← e1, ev_antisymmetrize]
     refine sum_mem fun π _ => zsmul_mem ?_ _
     obtain ⟨α, hα⟩ := mp L' I ι' ((Equiv.prodCongrRight π).trans e).toEmbedding hIota
-    have g1 := growthFunction_map left_supplement_of_base (t := t) (y := y) ((Equiv.prodCongrRight π).trans e) α hα (hFG12.trans fL) (isTranscendenceBasis_sum_elim tb (hPowPart κ y hD.tb)) (hDepthCeil _ ha).1
+    have g1 := growthFunction_map hDualDerivations (t := t) (y := y) ((Equiv.prodCongrRight π).trans e) α hα (hFG12.trans fL) (isTranscendenceBasis_sum_elim tb (hPowPart κ y hD.tb)) (hDepthCeil _ ha).1
     rw [algHom_ev] at g1
     simp only [hα] at g1
     exact mem_growthSpace_iff.2 g1

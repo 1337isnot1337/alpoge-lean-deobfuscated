@@ -164,7 +164,7 @@ theorem UniformizationData.IsUniformizedBy.fixes_prime_to_p_torsion2 {F : Unifor
   have inj : Function.Injective (CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl) := Hypotheses.map_injective_of_field (model5 A) e rfl
   refine fixed_of_torsion_unipotent (A := model5 A) (γ := γ) (mul_ne_zero m₀ (by decide : 16 ≠ 0)) (fun N P n o => ?_) N P n o
   have N₀ : N ≠ 0 := fun c => n (c ▸ dvd_zero _)
-  obtain ⟨Q, rfl⟩ : ∃ Q, N • Q = P := (Torsion5.convolveMatrix K (model5 A) N N₀).1 P
+  obtain ⟨Q, rfl⟩ : ∃ Q, N • Q = P := (Torsion5.geometric_divisibility_and_torsion K (model5 A) N N₀).1 P
   rw [← mul_smul] at o
   let δ : AbelianVarietyArithmetic.absoluteGaloisGroup K := γ
   have o' : (N * N) • δ • Q = 0 := by rw [smul_comm, o, smul_zero]
@@ -173,7 +173,7 @@ theorem UniformizationData.IsUniformizedBy.fixes_prime_to_p_torsion2 {F : Unifor
   have := hm _ (neg_mem (bal.sub_mem_lattice_of_theta_close t n (b.ker.1 (show π _ = 0 by
     rw [← smul_sub, smul_smul, mul_left_comm, mul_smul, map_nsmul, map_nsmul, map_sub, smul_sub, o, ha', o', sub_zero,
       smul_zero])) (bal.norm_theta_diff_lt t hPos22 nine (σ := s) hσ f (fun i y z => by
-        obtain ⟨R, rfl⟩ := Hypotheses.exists_geometric_torsion_lift (A := model5 A) (Hypotheses.torsion_card_of_geometric_torsion convolveMatrix) rfl (by positivity) z
+        obtain ⟨R, rfl⟩ := Hypotheses.exists_geometric_torsion_lift (A := model5 A) (Hypotheses.torsion_card_of_geometric_torsion geometric_divisibility_and_torsion) rfl (by positivity) z
         exact (act R).trans (congrArg _ (h γ f i R (inj ((map_nsmul _ _ _).trans (z.trans (map_zero _).symm))))))
       N₀ (a := a) (a' := a') ((map_nsmul _ _ _).trans ((congrArg _ (hπ a).symm).trans (((Hypotheses.CoordinateFamily.map (model5 A) e
         rfl).map_nsmul _ _).symm.trans (by rw [pow_two, o, map_zero]; rfl))))

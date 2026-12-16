@@ -229,23 +229,23 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
     have hOneLeTwoPow : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
     have hq : 10 * L.x ≤ 2 ^ p * (10 * L.x) := le_mul_of_one_le_left (by linarith) hOneLeTwoPow
     have hz2 : 2 ^ p * (10 * L.x) ≤ z / 2 := by rw [pow_succ] at hz; linarith
-    have hm : ((LiftParameters.convolveMatrix z : ℕ) : ℝ) ≤ Real.exp (z / 2) :=
+    have hm : ((LiftParameters.floorExpHalf z : ℕ) : ℝ) ≤ Real.exp (z / 2) :=
       Nat.floor_le (Real.exp_pos _).le
-    have hLogLeHalf : Real.log (LiftParameters.convolveMatrix z) ≤ z / 2 := by
-      rcases Nat.eq_zero_or_pos (LiftParameters.convolveMatrix z) with h | h
+    have hLogLeHalf : Real.log (LiftParameters.floorExpHalf z) ≤ z / 2 := by
+      rcases Nat.eq_zero_or_pos (LiftParameters.floorExpHalf z) with h | h
       · rw [h, Nat.cast_zero, Real.log_zero]; linarith
-      · calc Real.log (LiftParameters.convolveMatrix z) ≤ Real.log (Real.exp (z / 2)) :=
+      · calc Real.log (LiftParameters.floorExpHalf z) ≤ Real.log (Real.exp (z / 2)) :=
             Real.log_le_log (by exact_mod_cast h) hm
           _ = z / 2 := Real.log_exp _
-    have hLogNonneg : 0 ≤ Real.log (LiftParameters.convolveMatrix z) := Real.log_natCast_nonneg _
+    have hLogNonneg : 0 ≤ Real.log (LiftParameters.floorExpHalf z) := Real.log_natCast_nonneg _
     have ih₁ := ih hp' (z / 2 + 3 * L.x) j (by linarith) (by linarith) fun z' hz' =>
       hzBound10 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inl hz')
     have ih₂ : ∀ i : Fin n, (i : ℕ) + 1 = j →
-        L.Lift (fun _ : Unit => z - Real.log (LiftParameters.convolveMatrix z)) (fun _ _ : Unit => (1 : A.CoordPolynomial))
-          (Pi.single ((), i) 1) (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.convolveMatrix z)))
+        L.Lift (fun _ : Unit => z - Real.log (LiftParameters.floorExpHalf z)) (fun _ _ : Unit => (1 : A.CoordPolynomial))
+          (Pi.single ((), i) 1) (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.floorExpHalf z)))
           (6 * (p + 1) ^ (j : ℕ) - 5) := by
       intro i hi
-      have := ih hp' (z - Real.log (LiftParameters.convolveMatrix z)) i (by linarith) (by linarith)
+      have := ih hp' (z - Real.log (LiftParameters.floorExpHalf z)) i (by linarith) (by linarith)
         fun z' hz' =>
           hzBound10 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inr hz')
       rwa [hi] at this

@@ -62,7 +62,7 @@ theorem exists_generated_field_lifting_expressions [Fintype σ] [Fintype μ] {ν
   obtain rfl : η = φ ∘ x := (funext hx).symm
   choose g hg using fun o => rational_expression_subfield_membership (φ.comp (algebraMap (adjoin k (range x)) K)).fieldRange (Sum.forall.2 ⟨fun i => ⟨algebraMap k _ (κ i), rfl⟩, fun i => ⟨⟨x i, subset_adjoin k _ ⟨i, rfl⟩⟩, rfl⟩⟩) (h' o)
   exact ⟨_, _, _, g, rfl, funext hg, top x, rfl⟩
-theorem bounded_frame_of_algebraic_generators [CharZero k] [Fintype σ] (left_supplement_of_base : AnalyticFrameCoordinates) (hundred_le_lam : boundedCommonFieldExtension) {r m : ℕ} {η : σ ⊕ Fin r → K} (htPos2 : adjoin k (range η) = ⊤) (a : ∀ o, IsAlgebraic (adjoin k (range (η ∘ .inr))) (η o))
+theorem bounded_frame_of_algebraic_generators [CharZero k] [Fintype σ] (hDualDerivations : DualDerivationsAndJacobianChange) (hundred_le_lam : boundedCommonFieldExtension) {r m : ℕ} {η : σ ⊕ Fin r → K} (htPos2 : adjoin k (range η) = ⊤) (a : ∀ o, IsAlgebraic (adjoin k (range (η ∘ .inr))) (η o))
     {f : Option (Fin r) → K} (hNoneNe : f none ≠ 0) (ind : AlgebraicIndependent k fun i => f (some i) / f none) (m0 : 0 < m)
     (hOrdBound2 : FinitelyGeneratedExtension k K → ∀ D, TranscendenceBasisWithDualDerivations (k := k) (η ∘ .inr) D → ∀ o, TaggedIndex D m (fun _ => 1) (f o)) : GT.GeneralType2 k K := by
   have fg : FinitelyGeneratedExtension k K := by rw [FinitelyGeneratedExtension, ← htPos2]; exact fg_adjoin_of_finite (finite_range η)
@@ -70,7 +70,7 @@ theorem bounded_frame_of_algebraic_generators [CharZero k] [Fintype σ] (left_su
     ((htPos2.ge.trans (adjoin_le_iff.2 (range_subset_iff.2 fun o => mem_algebraicClosure_iff.2 (a o)) : _ ≤ (algebraicClosure (adjoin k (range (η ∘ .inr))) K).restrictScalars k)) trivial)⟩
   have := isAlgebraic_adjoin_iff_top.1 a'
   have tb := Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite k (η ∘ .inr) ind.cardinalMk_le_trdeg
-  obtain ⟨D, hDProp, -⟩ := (left_supplement_of_base k K fg _ _ tb).1
+  obtain ⟨D, hDProp, -⟩ := (hDualDerivations k K fg _ _ tb).1
   refine (hundred_le_lam k K fg _ _ D hDProp _ fun i => f (some i) / f none).2 (ind.isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge).isAlgebraic_field m m0 _ hNoneNe fun O o => ?_
   obtain ⟨β, m, hBetaProp, e⟩ := exists_mem_valuation_eq_height (fun i => f (some i) / f none) O
   obtain ⟨i, hi⟩ : ∃ i, f none = β⁻¹ * f i := by

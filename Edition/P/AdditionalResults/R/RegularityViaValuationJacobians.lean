@@ -38,7 +38,7 @@ lemma height_eq_one_or_valuation (b : ι → K) (O : ValuationSubring K) : ht b 
     exact Or.inr ⟨j, (max_eq_right h.le).trans hj⟩
 
 lemma regular_iff_valuation_jacobian {n : ℕ} (D : Fin n → Derivation k K K) (m : ℕ) (g : K) :
-    Regular2 D m g ↔ ∀ O, RelativeDerivation k O → ∃ u : Fin n → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ O.valuation (map_log_jacobian_det D u) ^ m := by
+    Regular2 D m g ↔ ∀ O, IsDiscreteValuationRingOver k O → ∃ u : Fin n → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ O.valuation (map_log_jacobian_det D u) ^ m := by
   refine forall_congr' fun O => ⟨fun h hO => ?_, fun h h1 h2 => ?_⟩
   · obtain ⟨a, u, hg⟩ := h hO.1 hO.2
     refine ⟨fun i => u i, fun i => (u i).2, ?_⟩

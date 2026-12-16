@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the twisted tensor addition and span statement by splitting into two cases and
-choosing transcendence bases for the finitely generated extensions involved.
+Extends a transcendence basis and linear independence along the field
+embedding. Constructs a base change field over the new ground field.
 -/
 
 import P.AdditionalResults.V.ValuationsDerivationsAndGeneralType
@@ -8,7 +8,7 @@ import P.AdditionalResults.T.TensorLiftsOfFieldEmbeddings
 
 set_option autoImplicit false
 namespace UniformBounds2.FieldTensorLift
-theorem toTensor2 : UniformBounds2.BaseChangeProperties2 := by
+theorem field_base_change_properties : UniformBounds2.BaseChangeProperties2 := by
   refine ⟨fun k F L _ _ _ _ _ _ _ _ K _ _ j fg hg fr => ?_, fun k K _ _ _ _ fg F _ _ => ?_⟩
   · obtain ⟨σ, _, z, hz⟩ := exists_finite_transcendenceBasis_of_fg fg
     have hStep := algebraicIndependent_comp_of_trdeg_eq j hz fr.1 fr.2

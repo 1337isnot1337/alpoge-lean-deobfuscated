@@ -19,14 +19,14 @@ open Coordinates4 (Qbar)
 open UniformBounds2.FieldTensorLift (boundedStrip_of_fg semilinear_mem_of_pbasis_span pow_mul_pow_combine)
 theorem heightConductorBound_mul_pow_iff {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m q : ℕ} {g π : K} (n : π ≠ 0) :
     HasLogJacobianValuationBound D O m (g * π ^ q) 1 ↔ HasLogJacobianValuationBound D O m g (O.valuation (π⁻¹ ^ q)) := exists_congr fun _ => and_congr_right fun _ => valuation_mul_uniformizer_pow_le_iff _ n g q _
-theorem equationReplacement_of_bounds (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hSeminormGens : UniformBounds2.BoundedSeminormKernelGenerators) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.FrobeniusPowerStability := by
+theorem equationReplacement_of_bounds (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hSeminormGens : UniformBounds2.BoundedSeminormKernelGenerators) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.FrobeniusPowerStability := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D μ hBaseInput tb hFinFamily _ _ W hW m m1 N ρ V K hVFg hV hK
   have reductionAxioms_holds : DerivationHeights.ModPReduction.ReductionAxioms Qbar := DerivationHeights.ModPReduction.reductionAxioms_holds
   have hFgTrans : FinitelyGeneratedExtension Qbar R := hBaseInput.trans hFinFamily.fg
   have _b := boundedStrip_of_fg hBaseInput
   have _c := boundedStrip_of_fg hFgTrans
-  obtain ⟨D', hDSupp, -⟩ := (left_supplement_of_base Qbar R hFgTrans (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim tb hFinFamily.tb)).1
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base Qbar Ω hBaseInput τ t tb).1
+  obtain ⟨D', hDSupp, -⟩ := (hDualDerivations Qbar R hFgTrans (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim tb hFinFamily.tb)).1
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar Ω hBaseInput τ t tb).1
   have rel := (hSeminormGens Qbar Ω R (τ ⊕ κ) κ _ D' D Function.Embedding.inr hDSupp hFinFamily (Sum.forall.2 ⟨fun i _ => ⟨t i, rfl⟩, fun i h => absurd ⟨i, rfl⟩ h⟩)).2
   obtain ⟨a, rfl⟩ : ∃ a, m = a + 1 := ⟨m - 1, by omega⟩
   obtain ⟨v, hvFinite, rfl⟩ := Submodule.fg_def.1 hVFg
@@ -45,7 +45,7 @@ theorem equationReplacement_of_bounds (left_supplement_of_base : UniformBounds2.
     have hProdFg := (f2 e).mul (fg_span hwFinite)
     obtain ⟨M, -, hMFinite, -, hM⟩ := lim W hW R (τ ⊕ κ) _ (a + 1) r _ _ (Nat.succ_pos a) ((f1 (Fintype.card τ * (a + 1))).mul (f2 a)) ((f1 (Fintype.card τ * r)).mul hProdFg) D' hDSupp
     have hMSubSpan : ∀ g ∈ M, g ∈ span Ω v := fun g hg => (hV g).2 fun O o π u => (heightConductorBound_mul_pow_iff u.1).2 ((rel O o _ _ _).1 (by
-      have o' : RelativeDerivation Qbar O := o.dropUnit
+      have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
       have t0 : span Qbar (insert 1 (range (algebraMap Ω R ∘ t))) ≤ boundedSubmodule2 D' 0 1 Qbar o'.2 := span_le.2 (by
         rintro _ (rfl | ⟨l, rfl⟩)
         exacts [heightConductorBound_zero_iff.2 (map_one _).le, heightConductorBound_zero_iff.2 ((O.valuation_le_one_iff _).2 (o.2 _))])

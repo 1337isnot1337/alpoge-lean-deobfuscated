@@ -29,7 +29,7 @@ theorem maxMinor_square_eq_det (A : Matrix ι ι L) : norm2 v A = v A.det := by
   rw [det_zero_of_row_eq n (funext fun j => by simp [e]), map_zero]
   exact v.nonneg _
 end
-theorem chain_of_normal (left_supplement_of_base : AnalyticFrameCoordinates) {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] {r : ℕ} (hLowerPos : 0 < r) {Ω : IntermediateField k E} {y : Fin r → E}
+theorem chain_of_normal (hDualDerivations : DualDerivationsAndJacobianChange) {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] {r : ℕ} (hLowerPos : 0 < r) {Ω : IntermediateField k E} {y : Fin r → E}
     {D : Fin r → Derivation Ω E E} (f : TranscendenceBasisWithDualDerivations y D) (η : Derivation k E E) (h : ∀ a ∈ Ω, η a = 0) (a : E) : η a = ∑ j, η (y j) * D j a := by
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap k Ω).injective
   let δ : Derivation Ω E E := .mk' ⟨η.toLinearMap.toAddHom, fun c x => by
@@ -38,7 +38,7 @@ theorem chain_of_normal (left_supplement_of_base : AnalyticFrameCoordinates) {k 
   have e (x) : (δ - ∑ j, η (y j) • D j) x = η x - ∑ j, η (y j) * D j x := by
     rw [Derivation.sub_apply, ← Derivation.coeFnAddMonoidHom_apply (∑ j, η (y j) • D j), map_sum, Finset.sum_apply]
     rfl
-  have := (left_supplement_of_base Ω E f.fg (Fin r) y f.tb).1.unique (⟨f.fg, f.tb, fun i j => by rw [Derivation.add_apply, e]; simp [f.dual]⟩ : TranscendenceBasisWithDualDerivations y fun i => D i + (δ - ∑ j, η (y j) • D j)) f
+  have := (hDualDerivations Ω E f.fg (Fin r) y f.tb).1.unique (⟨f.fg, f.tb, fun i j => by rw [Derivation.add_apply, e]; simp [f.dual]⟩ : TranscendenceBasisWithDualDerivations y fun i => D i + (δ - ∑ j, η (y j) • D j)) f
   rw [← sub_eq_zero, ← e, add_eq_left.1 (congrFun this ⟨0, hLowerPos⟩), Derivation.zero_apply]
 end InvariantSubfieldBounds
 open InvariantSubfieldBounds
@@ -82,7 +82,7 @@ theorem no_bounds_on_invariant_subfield : ImportedAssumptions → NoBoundsOnInva
     swap
     · obtain ⟨u', h, q⟩ := g' _ _ u i huFrame hOver13
       simpa using le_max_of_le_right (b := 1) (hKey p M G _ u' 1 q (hProdLeOne p u' h))
-    have hO : RelativeDerivation Ω (X.O p) := ⟨(o.dvr_of_transcendence_center k E f₀.fg _ _ u i huFrame).1.1, hOver13⟩
+    have hO : IsDiscreteValuationRingOver Ω (X.O p) := ⟨(o.dvr_of_transcendence_center k E f₀.fg _ _ u i huFrame).1.1, hOver13⟩
     have hValPos : 0 < X.A.v p (e (u i)) := (X.A.v p).pos ((map_ne_zero e).2 un.1)
     have hValLtOne : X.A.v p (e (u i)) < 1 := not_le.1 fun h => un.2.1.not_ge (by simpa using ((X.germ p).val 1 (u i)).1 (by simpa using h))
     obtain h | ⟨u', i', hMem139, hCond16⟩ := o.valuation_div_eq_one_iff Ω E f.fg _ y D f _ hO

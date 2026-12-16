@@ -200,8 +200,8 @@ def DecrementOrderLift : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : Lif
 def SingleCoordHalvingStep : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.ParameterConditions → ∀ (z : ℝ) (j : Fin n) (c c' : ℕ), 2 ≤ L.N → 10 * L.x ≤ z → z ≤ 2 * L.J →
   c + c' + 5 ≤ L.U → L.Lift (fun _ : Unit => z / 2 + 3 * L.x) (fun _ _ : Unit => 1) (Pi.single ((), j) 1)
     (((j : ℕ) + 1) * L.κ₁ * (z / 2 + 3 * L.x)) c →
-  (∀ i : Fin n, (i : ℕ) + 1 = j → L.Lift (fun _ : Unit => z - Real.log (LiftParameters.convolveMatrix z)) (fun _ _ : Unit => 1)
-    (Pi.single ((), i) 1) (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.convolveMatrix z))) c') →
+  (∀ i : Fin n, (i : ℕ) + 1 = j → L.Lift (fun _ : Unit => z - Real.log (LiftParameters.floorExpHalf z)) (fun _ _ : Unit => 1)
+    (Pi.single ((), i) 1) (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.floorExpHalf z))) c') →
   L.Lift (fun _ : Unit => z) (fun _ _ : Unit => 1) (Pi.single ((), j) 1) (((j : ℕ) + 1) * L.κ₁ * z) (c + c' + 5)
 def IteratedSingleCoordLift : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.ParameterConditions → ∀ (p : ℕ) (z : ℝ), 2 ≤ L.N → 6 * n * (p + 1) ^ n ≤ L.U → 2 ^ p * (10 * L.x) ≤ z →
   z ≤ 2 * L.J → (∀ z' ∈ LiftParameters.preliminary_hypotheses L.x p z, L.Base z') → L.singleCoordOrderLift z (6 * n * (p + 1) ^ n)

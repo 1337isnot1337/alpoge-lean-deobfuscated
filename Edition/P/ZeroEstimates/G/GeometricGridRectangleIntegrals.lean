@@ -181,7 +181,7 @@ theorem RectangleRepresentation.tail_shell_integral_le {g : ExtendedGridPoint} (
 theorem RectangleRepresentation.tail_integral_sub_error_le {g : ExtendedGridPoint} (S : RectangleRepresentation g) {hi s : ℝ} {P : ℕ} (hs : 0 ≤ s) (hP : 0 < P)
     (hhi : 0 ≤ hi) :
     (∫ μ in Set.Ioi (4 * hi / P), S.smoothedWeight μ * min (S.weightedIndicatorSum μ * μ) s / μ) - 2 * g.η * s * (g.K * g.η) ≤
-      S.auxiliary_structure_of_components hi s P := by
+      S.cappedRectangleSumAboveCutoff hi s P := by
   have hIntegrandEq : (fun μ => S.smoothedWeight μ * min (S.weightedIndicatorSum μ * μ) s / μ) = fun μ =>
       ∑ i ∈ Finset.range g.K, (g.schemeTensor i).indicator (fun μ : ℝ => (S.φ i : ℝ) * min ((S.f i : ℝ) * μ) s / μ) μ :=
     funext fun μ => S.weighted_min_div_eq_sum_indicators s μ
@@ -190,7 +190,7 @@ theorem RectangleRepresentation.tail_integral_sub_error_le {g : ExtendedGridPoin
   have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.range g.K) => S.tail_shell_integral_le hs hP hhi i
   rw [sub_le_iff_le_add]
   refine hsum.trans (le_of_eq ?_)
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, RectangleRepresentation.auxiliary_structure_of_components, Finset.sum_filter]
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, RectangleRepresentation.cappedRectangleSumAboveCutoff, Finset.sum_filter]
   ring
 
 end ZeroEstimates

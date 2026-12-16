@@ -22,7 +22,7 @@ def IsAdmissibleRamification (y : Fin q → E) (μ : ValuationSubring E → ℕ)
   (∀ O, (∀ i, y i ∈ O) → μ O = 1) ∧ {O | ¬ (∀ i, y i ∈ O) ∧ μ O ≠ 0}.Finite
 
 def AdmissibleSubspaceSequence (z : Fin n → E) (μ : ValuationSubring E → ℕ) (w : ∀ O : ValuationSubring E, O.ValueGroup)
-    (π : (Fin m → Fin n) → E) : Prop := ∀ O (u : Fin n → E) i D, IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → TranscendenceBasisWithDualDerivations (k := k) u D → ∀ I,
+    (π : (Fin m → Fin n) → E) : Prop := ∀ O (u : Fin n → E) i D, IsValuationAdaptedBasis k O u i → IsValuationUniformizer O (u i) → TranscendenceBasisWithDualDerivations (k := k) u D → ∀ I,
   O.valuation (multilinearContract π (fun s a => D (I s) (z a)) * u i ^ (wt I i - wt I i ⌈/⌉ μ O)) ≤ w O
 
 variable {k}
@@ -31,8 +31,8 @@ def HasHeightControl (D : Fin n → Derivation k E E) (μ : ValuationSubring E �
   ∃ M > 0, ∃ g ≠ 0, AdaptedHeightBound D μ M (fun O => (ht x O)⁻¹) g
 
 def IsAdmissibleValuationSet (D : Fin n → Derivation k E E) (μ : ValuationSubring E → ℕ) (𝒜 : Set (ValuationSubring E)) : Prop :=
-  (∀ O ∈ 𝒜, ∃ (u : Fin n → E) (i : Fin n), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i)) ∧ (∀ f, {O ∈ 𝒜 | f ∉ O}.Finite) ∧
-    {O ∈ 𝒜 | ¬ ∀ j, PreservesValuationRingOn (D j) O univ}.Finite ∧ ∀ M g, (∀ O ∈ 𝒜, ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O M (g * π ^ (M - M ⌈/⌉ μ O)) 1) → AdaptedHeightBound D μ M (fun _ => 1) g
+  (∀ O ∈ 𝒜, ∃ (u : Fin n → E) (i : Fin n), IsValuationAdaptedBasis k O u i ∧ IsValuationUniformizer O (u i)) ∧ (∀ f, {O ∈ 𝒜 | f ∉ O}.Finite) ∧
+    {O ∈ 𝒜 | ¬ ∀ j, PreservesValuationRingOn (D j) O univ}.Finite ∧ ∀ M g, (∀ O ∈ 𝒜, ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O M (g * π ^ (M - M ⌈/⌉ μ O)) 1) → AdaptedHeightBound D μ M (fun _ => 1) g
 
 variable {L : Type} [Field L] [Algebra k L] [Algebra E L]
 
@@ -42,7 +42,7 @@ structure IsAnalyticGerm (O : ValuationSubring E) (μ : ℕ) (v : AbsoluteValue 
   sub : ∀ a, algebraMap E L a ∈ F
   keep : ∀ j, ∀ a ∈ F, ξ j a ∈ F ∧ (v a ≤ 1 → v (ξ j a) ≤ 1)
   comm : ∀ i j a, ξ i (ξ j a) = ξ j (ξ i a)
-  frame : ∃ (u : Fin n → E) (i : Fin n) (D : Fin n → Derivation k E E) (s : L), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) ∧ TranscendenceBasisWithDualDerivations u D ∧
+  frame : ∃ (u : Fin n → E) (i : Fin n) (D : Fin n → Derivation k E E) (s : L), IsValuationAdaptedBasis k O u i ∧ IsValuationUniformizer O (u i) ∧ TranscendenceBasisWithDualDerivations u D ∧
     (∀ j a, ξ j (algebraMap E L a) = (if j = i then s else 1) * algebraMap E L (D j a)) ∧
     (∀ c : ℕ, v s ^ c ≤ v (algebraMap E L (u i)) ^ (c - c ⌈/⌉ μ)) ∧
       v s ^ max μ 1 = v (algebraMap E L (u i)) ^ (max μ 1 - max μ 1 ⌈/⌉ μ)
@@ -95,13 +95,13 @@ def RationalConeAlternative : Prop := ∀ (P : Type) (Γ : AddSubgroup (P →₀
       (K.sum fun p a => w p * a) ≤ 0
 
 def AbsoluteValueExtension : Prop := ∀ (E L : Type) [Field E] [Field L] [Algebra E L] [Algebra.IsAlgebraic E L] (O : ValuationSubring E)
-  (π : E) (w : ℝ), IsDiscreteValuationRing O → Uniform2 O π → 0 < w → ∃ v : AbsoluteValue L ℝ, IsNonarchimedean v ∧
+  (π : E) (w : ℝ), IsDiscreteValuationRing O → IsValuationUniformizer O π → 0 < w → ∃ v : AbsoluteValue L ℝ, IsNonarchimedean v ∧
     v (algebraMap E L π) = Real.exp (-w) ∧
       ∀ a b, v (algebraMap E L a) ≤ v (algebraMap E L b) ↔ O.valuation a ≤ O.valuation b
 
 def Germ : Prop := ∀ (k E L : Type) [Field k] [CharZero k] [Field E] [Field L] [Algebra k E] [Algebra k L] [Algebra E L]
   [IsScalarTower k E L] [IsAlgClosure E L] (n μ : ℕ) (O : ValuationSubring E) (u : Fin n → E) (i : Fin n)
-  (v : AbsoluteValue L ℝ), FinitelyGeneratedExtension k E → IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → IsNonarchimedean v →
+  (v : AbsoluteValue L ℝ), FinitelyGeneratedExtension k E → IsValuationAdaptedBasis k O u i → IsValuationUniformizer O (u i) → IsNonarchimedean v →
   (∀ a b, v (algebraMap E L a) ≤ v (algebraMap E L b) ↔ O.valuation a ≤ O.valuation b) →
     ∃ (F : Subfield L) (ξ : Fin n → Derivation k L L), IsAnalyticGerm O μ v F ξ
 
@@ -155,7 +155,7 @@ def ForAllAlgebraicBaseSetups (Q : ∀ (Ω R : Type) [Field Ω] [Field R] [Algeb
     Q Ω R d r q t z D y μ
 
 def ExistsCompatibleWeighting : Prop := ForAllAlgebraicBaseSetups fun Ω R _ _ _ _ _ _ _ _ t z D y μ => ∃ ν : MultiplicityFunction Ω R, Scheme2 Qbar ν t z D ∧
-  (∀ O, RelativeDerivation Ω O → ν.one2 O = μ O) ∧ ∀ (I L : Type) [Field L] [Algebra Ω L] ι O, (∀ i j, ι i (y j) ∈ O) → ν I L ι O = 1
+  (∀ O, IsDiscreteValuationRingOver Ω O → ν.one2 O = μ O) ∧ ∀ (I L : Type) [Field L] [Algebra Ω L] ι O, (∀ i j, ι i (y j) ∈ O) → ν I L ι O = 1
 
 def UniformHeightControl (k : Type) {Ω R : Type} [Field k] [Field Ω] [Field R] [Algebra Ω R] [Algebra k R] {r : ℕ}
     (D : Fin r → Derivation Ω R R) (μ : ValuationSubring R → ℕ) : Prop := ∃ m > 0, ∃ (l : ℕ) (b : Fin l → R)
@@ -165,7 +165,7 @@ def UniformHeightControl (k : Type) {Ω R : Type} [Field k] [Field Ω] [Field R]
 
 def SpecializationIntegrality : Prop := ForAllAlgebraicBaseSetups fun Ω R _ _ _ _ _ _ _ _ t z _ y _ => ∀ (l r : ℕ) (b : Fin l → Ω) (ψ : Fin r → R),
   ∃ (l' : ℕ) (b' : Fin l' → R), ∀ (m s : ℕ), ForAllIndependentEmbeddings Qbar Ω R (Fin (s + 1)) fun L _ _ _ _ ι => ∀ (a : (Fin (s + 1) → Fin r) → Ω) D,
-    TranscendenceBasisWithDualDerivations (k := Qbar) (UniformBounds2.Z t z ι) D → (∀ O, RelativeDerivation Qbar O → (∀ i, algebraMap Ω L (b i) ∈ O) → (∀ i j, ι i (y j) ∈ O) →
+    TranscendenceBasisWithDualDerivations (k := Qbar) (UniformBounds2.Z t z ι) D → (∀ O, IsDiscreteValuationRingOver Qbar O → (∀ i, algebraMap Ω L (b i) ∈ O) → (∀ i j, ι i (y j) ∈ O) →
       HasLogJacobianValuationBound D O m (∑ J, a J • ∏ i, ι i (ψ (J i))) 1) → ∀ O : ValuationSubring R, BoundContext.Over Qbar O → (∀ i, b' i ∈ O) →
         ∑ J, a J • ∏ i, ψ (J i) ∈ O
 
@@ -175,7 +175,7 @@ def ReductionIntegralityTransfer : Prop := ForAllCharZeroFields fun k _ => ∀ (
     IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ t) y) (.inl i₀) → ∀ n, ForAllIndependentEmbeddings k Ω R (Fin (n + 1)) fun L _ _ _ _ ι =>
       let T := {O' : ValuationSubring L | IsValuationAdaptedBasis k O' (UniformBounds2.Z t y ι) (.inl i₀) ∧ ∀ i, O'.comap (ι i : R →+* L) = O}
       (∀ (A : Type) [Fintype A] (f : A → Fin (n + 1) → R), (∀ O' ∈ T, ∑ a, ∏ i, ι i (f a i) ∈ O') → ∑ a, ∏ i, f a i ∈ O) ∧
-        (Uniform2 O (algebraMap Ω R (t i₀)) → ∀ O' ∈ T, ∀ D, TranscendenceBasisWithDualDerivations (k := k) (UniformBounds2.Z t y ι) D → ∀ a, PreservesValuationRingOn (D a) O' univ)
+        (IsValuationUniformizer O (algebraMap Ω R (t i₀)) → ∀ O' ∈ T, ∀ D, TranscendenceBasisWithDualDerivations (k := k) (UniformBounds2.Z t y ι) D → ∀ a, PreservesValuationRingOn (D a) O' univ)
 
 def ModelExistenceStatement : Prop := ForAllAlgebraicBaseSetups fun _ _ _ _ _ _ _ _ _ _ _ _ D _ μ => UniformHeightControl Qbar D μ
 
@@ -195,11 +195,11 @@ def CompatiblePlaceExtension : Prop := ForAllTowerExtensions fun k E K _ _ _ _ _
     IsValuationAdaptedBasis k O (Sum.elim (algebraMap E K ∘ u) w) (.inl i)) ∧ ∀ (O : ValuationSubring K) (n : ℕ) (u' : Fin n → K) i',
       IsValuationAdaptedBasis k O u' i' → O.comap (algebraMap E K) = valSubring3 → ∃ w : Fin r → K, IsValuationAdaptedBasis k O (Sum.elim (algebraMap E K ∘ u) w) (.inl i)
 
-def DerivationIntegrality5 : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ O (u : σ → K) i D π, IsValuationAdaptedBasis k O u i → TranscendenceBasisWithDualDerivations (k := k) u D → Uniform2 O π → ∀ j a,
+def DerivationIntegrality5 : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ O (u : σ → K) i D π, IsValuationAdaptedBasis k O u i → TranscendenceBasisWithDualDerivations (k := k) u D → IsValuationUniformizer O π → ∀ j a,
   (if j = i then u i else 1) * D j a / a ∈ O ∧ (a ∈ O → (if j = i then u i / π else 1) * D j a ∈ O)
 
 def HasRamificationIndex2 {E K : Type} [Field E] [Field K] [Algebra E K] (O : ValuationSubring K) (e : ℕ) : Prop := ∀ π₀ π,
-  Uniform2 (O.comap (algebraMap E K)) π₀ → Uniform2 O π → O.valuation (algebraMap E K π₀) = O.valuation π ^ e
+  IsValuationUniformizer (O.comap (algebraMap E K)) π₀ → IsValuationUniformizer O π → O.valuation (algebraMap E K π₀) = O.valuation π ^ e
 
 def RamificationWeightExistence : Prop := ForAllTowerExtensions fun k E K _ _ _ _ _ _ p _ => ∀ (m q : ℕ) (τ : Fin p → E) (π : (Fin m → Fin p) → E)
   (y : Fin q → E) (ℬ : Set (ValuationSubring K)), IsTranscendenceBasis k τ → adjoin k (range y) = ⊤ → range τ ⊆ range y →

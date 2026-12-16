@@ -15,7 +15,7 @@ open IntermediateField Set Module MvPolynomial UniformBounds2 UniformPoints2.Der
 open Submodule (span)
 open Fintype (card)
 open scoped Pointwise
-variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordWeight : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations z D)
+variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange) (coordWeight : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations z D)
 include left_supplement_of_base coordWeight f
 theorem right_base_of_compatible_forms (e : adjoin k (range z)) {c : ℕ} (h : H k z c (algebraMap _ K e)) : ∃ Q : MvPolynomial σ k, Q.totalDegree ≤ card σ * c ∧ aeval z Q = algebraMap _ K e := by
   have := f.fin
@@ -61,7 +61,7 @@ theorem bound_le_ackermann (s : ℕ) : (s + 2) ^ auxiliaryBound2 (s + 1) (modelI
   have t : Control 6 20 s ((s + 1) * (B * (B + B))) := .mul a.mono (.mul b.mono (.add b.mono b.mono))
   exact Control.mono (j := 40) (.pow (.succ_of_scale_by_q .pairSub) (.add (.mul (.add (.mul a.mono (.add (.add (.mul (.mul b.mono a.mono) .pairSub) (.mul (.succ_of_scale_by_q (.mul t.mono b.mono)) .pairSub)) (.mul b.mono b.mono))) t.mono) b.mono)
     (.mul (.succ_of_scale_by_q b.mono) b.mono)))
-theorem width_rank_height_bound (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordWeight : UniformBounds2.adaptedBasisProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) : UniformPoints2.V.WidthRankAndHeightBound := by
+theorem width_rank_height_bound (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) : UniformPoints2.V.WidthRankAndHeightBound := by
   refine ⟨_, bound_le_ackermann, ?_⟩
   rintro s k K _ _ _ _ - σ _ _ z D f ⟨hn, -, hs, θ, top, φ, restrictMap2, hφ⟩ m hm
   classical
@@ -74,8 +74,8 @@ theorem width_rank_height_bound (left_supplement_of_base : UniformBounds2.Analyt
     rcases hRange.le ⟨i, rfl⟩ with e | ⟨j, e⟩
     exacts [e ▸ (valuation_le_inv_height ![θ] O 0).trans (le_mul_of_one_le_right' (one_le_height7 _ _)), e ▸ (valuation_le_inv_height z O j).trans (le_mul_of_one_le_left' (one_le_height7 _ _))]
   have p2 : ∀ a ∈ span k (insert 1 (range ξ)), H k z (s + 1) (φ * a) := fun a q => by simpa only [pow_one, mul_one] using p1 1 a ((pow_one (span k (insert 1 (range ξ)))).ge q)
-  obtain ⟨d, d0, hd⟩ := AdaptedBasisValuations.exists_uniform_denominator2 left_supplement_of_base coordWeight f eta (B := modelInst s) (m := m) (a := s) rfl rfl ξ (hRange ▸ subset_insert _ _) (hRange ▸ top) fun a q =>
-    (rel left_supplement_of_base coordWeight f hs restrictMap2 (by simpa only [mul_one] using p2 1 (Submodule.subset_span (.inl rfl))) (p2 a (Submodule.span_mono (subset_insert _ _) q))).imp fun P h => ⟨h.1, h.2.1.trans (by unfold modelInst; gcongr), h.2.2⟩
+  obtain ⟨d, d0, hd⟩ := AdaptedBasisValuations.exists_uniform_denominator2 hDualDerivations hAdaptedBasisProps f eta (B := modelInst s) (m := m) (a := s) rfl rfl ξ (hRange ▸ subset_insert _ _) (hRange ▸ top) fun a q =>
+    (rel hDualDerivations hAdaptedBasisProps f hs restrictMap2 (by simpa only [mul_one] using p2 1 (Submodule.subset_span (.inl rfl))) (p2 a (Submodule.span_mono (subset_insert _ _) q))).imp fun P h => ⟨h.1, h.2.1.trans (by unfold modelInst; gcongr), h.2.2⟩
   replace hd : ∀ g, TaggedIndex D m (fun O => ht z O ^ s) g → d * g ∈ span k (insert 1 (range ξ)) ^ auxiliaryBound2 (card (Option σ)) (modelInst s) m s := fun g q =>
     hd g fun O o => (q O o).mono (pow_le_pow_left' (ht_mono_of_range_subset (hRange ▸ subset_insert _ _)) s)
   have lc : auxiliaryBound2 (card (Option σ)) (modelInst s) m s ≤ auxiliaryBound2 (s + 1) (modelInst s) s s := by

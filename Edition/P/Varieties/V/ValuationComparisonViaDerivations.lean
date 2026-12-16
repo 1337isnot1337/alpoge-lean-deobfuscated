@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.B.ValuationMatrixBounds
 open UniformBounds2
 variable {K R : Type} [Field K] [Field R] [Algebra K R]
-theorem val {V : ValuationSubring R} (d : IsDiscreteValuationRing V) {π : K} (u : Uniform2 V (algebraMap K R π)) {a : R} (n : a ≠ 0) : ∃ c : K, V.valuation (algebraMap K R c) = V.valuation a := by
+theorem val {V : ValuationSubring R} (d : IsDiscreteValuationRing V) {π : K} (u : IsValuationUniformizer V (algebraMap K R π)) {a : R} (n : a ≠ 0) : ∃ c : K, V.valuation (algebraMap K R c) = V.valuation a := by
   have i : Irreducible (⟨_, (V.valuation_le_one_iff _).1 u.2.1.le⟩ : V) := IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal _ (fun e => u.1 (congrArg Subtype.val e))
     (le_antisymm (fun x m => Ideal.mem_span_singleton'.2 (((V.valuation_le_iff _ _).1 (u.2.2 _ ((V.valuation_lt_one_iff x).1 m))).imp fun _ e => Subtype.ext e))
       ((Ideal.span_singleton_le_iff_mem _).2 ((V.valuation_lt_one_iff _).2 u.2.1)))
@@ -19,7 +19,7 @@ theorem val {V : ValuationSubring R} (d : IsDiscreteValuationRing V) {π : K} (u
   refine (V.mem_or_inv_mem a).elim (k a n) fun m => ?_
   obtain ⟨c, e⟩ := k _ (inv_ne_zero n) m
   exact ⟨c⁻¹, by rw [map_inv₀, map_inv₀, e, map_inv₀, inv_inv]⟩
-theorem le {n : ℕ} {D : Fin n → Derivation K R R} {V V' : ValuationSubring R} {ρ ρ' : R} (n' : ρ' ≠ 0) (d : IsDiscreteValuationRing V') {π : K} (u : Uniform2 V' (algebraMap K R π))
+theorem le {n : ℕ} {D : Fin n → Derivation K R R} {V V' : ValuationSubring R} {ρ ρ' : R} (n' : ρ' ≠ 0) (d : IsDiscreteValuationRing V') {π : K} (u : IsValuationUniformizer V' (algebraMap K R π))
     (hundred_le_lam : ∀ f : R, ∃ m > 0, ∃ g ≠ 0, TaggedIndex D m (fun O => (ht ![f] O)⁻¹) g)
     (h : ∀ m g, TaggedIndex D m (fun _ => 1) g → (V.valuation g ≤ V.valuation ρ ^ m ↔ V'.valuation g ≤ V'.valuation ρ' ^ m)) : V ≤ V' := fun f hf => by
   obtain ⟨m, -, g, hGNe, b⟩ := hundred_le_lam f

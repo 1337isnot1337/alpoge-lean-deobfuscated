@@ -76,7 +76,7 @@ theorem eq_zero_of_zsmul_eq_zero {R : Type} [CommRing R] (O : ValuationSubring K
     mul_right_cancel₀ (pow_ne_zero j' ((map_ne_zero O.valuation).2 t0)) ?_⟩
   rw [map_mul, map_mul, map_pow, map_pow] at e
   rw [e, mul_assoc, ← pow_add, add_comm (t + 1), add_assoc]
-theorem ramificationBound [FiniteDimensional (adjoin k (range y)) K] (d : IsValuationAdaptedBasis k O y i) {π : K} (u : Uniform2 O π) {s : ℕ} (hs : Module.finrank (adjoin k (range y)) K ≤ s) : O.valuation π ^ s ≤ O.valuation (y i) := by
+theorem ramificationBound [FiniteDimensional (adjoin k (range y)) K] (d : IsValuationAdaptedBasis k O y i) {π : K} (u : IsValuationUniformizer O π) {s : ℕ} (hs : Module.finrank (adjoin k (range y)) K ≤ s) : O.valuation π ^ s ≤ O.valuation (y i) := by
   obtain ⟨a, b, t, a0, hbNeZero7, t0, hValLe, e⟩ := eq_zero_of_zsmul_eq_zero O (algebraMap (adjoin k (range y)) K).injective (minpoly.ne_zero_of_finite _ π) u.1 (minpoly.aeval _ π)
   obtain ⟨m, hm⟩ := exists_zpow_coordinate_valuation i _ (div_ne_zero a0 hbNeZero7)
   have q : O.valuation π ^ t = O.valuation (y i) ^ m := by

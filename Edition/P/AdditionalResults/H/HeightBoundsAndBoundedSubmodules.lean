@@ -27,7 +27,7 @@ theorem isTranscendenceBasis_sum_elim {t : τ → Ω} {y : σ → K} (a : IsTran
   have := (a.sumElim_comp b).comp_equiv (Equiv.sumComm τ σ)
   convert this using 1
   ext (i | i) <;> rfl
-theorem RelativeDerivation.dropUnit {O : ValuationSubring K} (h : RelativeDerivation Ω O) : RelativeDerivation k O := ⟨h.1, fun c => IsScalarTower.algebraMap_apply k Ω K c ▸ h.2 _⟩
+theorem IsDiscreteValuationRingOver.dropUnit {O : ValuationSubring K} (h : IsDiscreteValuationRingOver Ω O) : IsDiscreteValuationRingOver k O := ⟨h.1, fun c => IsScalarTower.algebraMap_apply k Ω K c ▸ h.2 _⟩
 end
 theorem FinitelyGeneratedExtension.fin (f : FinitelyGeneratedExtension k K) [Algebra.IsAlgebraic k K] : FiniteDimensional k K :=
   have := fg_top_iff.1 f
@@ -100,7 +100,7 @@ theorem pow_le_boundedSubmodule (a : U ≤ boundedSubmodule2 D m γ F o) (n : �
   | succ n h => simpa only [pow_succ, Nat.succ_mul] using mul_le_boundedSubmodule h a
 end
 variable (D m) in
-def weightedDerivationSpace (w : ∀ O : ValuationSubring K, O.ValueGroup) : Submodule k K := ⨅ (O) (h : RelativeDerivation k O), boundedSubmodule2 D m (w O) k h.2
+def weightedDerivationSpace (w : ∀ O : ValuationSubring K, O.ValueGroup) : Submodule k K := ⨅ (O) (h : IsDiscreteValuationRingOver k O), boundedSubmodule2 D m (w O) k h.2
 theorem mem_weightedDerivationSpace_iff {w : ∀ O : ValuationSubring K, O.ValueGroup} : g ∈ weightedDerivationSpace D m w ↔ TaggedIndex D m w g := by
   simp only [weightedDerivationSpace, Submodule.mem_iInf]; rfl
 section

@@ -19,7 +19,7 @@ theorem mul_mem_derivationSpace_of_tagged {k N ι : Type} [Field k] [Field N] [A
     θ * ν l ∈ inWidth D w := mem_weightedDerivationSpace_iff.2 fun O o => (hθ O o).imp fun u h => ⟨h.1, by
   rw [map_mul, ← inv_mul_cancel₀ (zero_lt_one.trans_le (le_max_left _ _ : 1 ≤ ht ν O)).ne', mul_right_comm]
   exact mul_le_mul' h.2 (valuation_le_inv_height _ _ l)⟩
-theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent) (descended_section_properties : UniformPoints2.P.DescendedSectionProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.C.UniformBoundsAndPairImplication := by
+theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent) (descended_section_properties : UniformPoints2.P.DescendedSectionProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.C.AutomorphismBoundOfControlledGeneration := by
   intro mp pr n k N _ _ _ _ z D _ _ tb du ac gt v ev
   classical
   have := mp k N N gt.1 gt
@@ -31,7 +31,7 @@ theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent)
       (FixedPoints.finrank_eq_card _ N).trans Nat.card_eq_fintype_card.symm⟩
   have al : ∀ a : N, IsAlgebraic K a := fun a => .of_finite _ a
   obtain ⟨z', hzMem, m'⟩ := exists_transcendence_basis_in_set tb K (by rwa [adjoin_self])
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base k N gt.1 _ z' hzMem).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations k N gt.1 _ z' hzMem).1
   have f : TranscendenceBasisWithDualDerivations (k := k) z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   obtain ⟨D₀, μ, f₀, -, hμ⟩ := mul k K N ga _ (fun i => ⟨z' i, m' i⟩) D' f'
   have key : ∀ m (g : K), AdaptedHeightBound D₀ μ m (fun _ => 1) g ↔ K.val g ∈ inWidth D' m := fun m g => by

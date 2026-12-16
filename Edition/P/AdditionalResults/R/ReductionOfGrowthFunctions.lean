@@ -39,16 +39,16 @@ theorem eventuallyMultiplicative_reduceInteger {W : ValuationFamily k} (R : Inte
   ⟨fun _ => reduce_zero3, fun _ => reduce_one3, fun a b => ((R.mem L a).and (R.mem L b)).mono fun _ h => reduce_add4 h.1 h.2,
     fun a b => ((R.mem L a).and (R.mem L b)).mono fun _ h => reduce_mul4 h.1 h.2⟩
 
-theorem isGrowthFunction_span_image [CharZero k] [Algebra.IsAlgebraic ℚ k] (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (derivation_eq_zero_of_algebraic_image : UniformBounds2.LocalSeparationAndMonogenicity) {W : ValuationFamily k} (R : IntegralChangeOfBasis W) [g : boundedStrip k L] [Fintype σ] [DecidableEq σ]
+theorem isGrowthFunction_span_image [CharZero k] [Algebra.IsAlgebraic ℚ k] (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (derivation_eq_zero_of_algebraic_image : UniformBounds2.LocalSeparationAndMonogenicity) {W : ValuationFamily k} (R : IntegralChangeOfBasis W) [g : boundedStrip k L] [Fintype σ] [DecidableEq σ]
     (u : σ → L) (s r : ℕ) (G H : Submodule k L) (hGFg : G.FG) (hHFg : H.FG) (S : Type) [Field S] [Algebra k S] [boundedStrip k S] (O : ValuationSubring L) (i : σ)
-    (φ : O →+* S) (w : {j // j ≠ i} → S) (M : Submodule k L) (d : IsValuationAdaptedBasis k O u i) (un : Uniform2 O (u i)) (hLocalHom2 : IsLocalHom φ)
+    (φ : O →+* S) (w : {j // j ≠ i} → S) (M : Submodule k L) (d : IsValuationAdaptedBasis k O u i) (un : IsValuationUniformizer O (u i)) (hLocalHom2 : IsLocalHom φ)
     (hc : ∀ c : k, ∃ h, φ ⟨algebraMap k L c, h⟩ = algebraMap k S c) (hw : ∀ j, ∃ h, φ ⟨u j.1, h⟩ = w j) (hMFg : M.FG) (mG : ∀ g ∈ G, g ∈ O)
     (hMulMemO : ∀ g ∈ H ⊔ M, u i * g ∈ O) (hGrowth50 : DerivationHeights.ModPReduction.Good W u s G {r} (fun _ => H) M) :
     DerivationHeights.ModPReduction.Good W w s (span k (endoRange φ G)) {r} (fun _ => span k (endoRange φ ((u i * ·) '' H))) (endoRange φ ((u i * ·) '' M)) := by
   obtain rfl : w = fun j => φ ⟨u j.1, mem_hom_iff_intertwines d j.1⟩ := funext fun j => (hw j).2.symm
   have : boundedStrip k k := { fg := fg_top_iff.2 inferInstance, reg := fun a _ => ⟨a, rfl⟩ }
   have : boundedStrip k (adjoin k (range u)) := DerivationHeights.ModPReduction.ResidueBasis.regular_adjoin u
-  obtain ⟨⟨D, f, -⟩, -⟩ := left_supplement_of_base k L g.fg σ u d.1
+  obtain ⟨⟨D, f, -⟩, -⟩ := hDualDerivations k L g.fg σ u d.1
   have := fg_top_iff.1 g.fg
   have := d.1.isAlgebraic_field
   have := Algebra.EssFiniteType.of_comp k (adjoin k (range u)) L
@@ -112,9 +112,9 @@ theorem isGrowthFunction_span_image [CharZero k] [Algebra.IsAlgebraic ℚ k] (le
   obtain ⟨x, m, -, q⟩ := mem_reduceSpan_iff.1 la
   exact ⟨x, m, q⟩
 
-theorem uniform_dimension_witness_bound2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (derivation_eq_zero_of_algebraic_image : UniformBounds2.LocalSeparationAndMonogenicity) : UniformBounds2.ModPReductionGrowth := by
+theorem uniform_dimension_witness_bound2 (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (derivation_eq_zero_of_algebraic_image : UniformBounds2.LocalSeparationAndMonogenicity) : UniformBounds2.ModPReductionGrowth := by
   intro W R L σ _ _ _ _ _ u s r G H _ hGFg hHFg S _ _ _ O i φ w M d un _ hLocalHom2
   have : Algebra.IsAlgebraic ℚ Coordinates4.Qbar := AlgebraicClosure.isAlgebraic ℚ
-  exact isGrowthFunction_span_image left_supplement_of_base derivation_eq_zero_of_algebraic_image R u s r G H hGFg hHFg S O i φ w M d un hLocalHom2
+  exact isGrowthFunction_span_image hDualDerivations derivation_eq_zero_of_algebraic_image R u s r G H hGFg hHFg S O i φ w M d un hLocalHom2
 
 end UniformBounds2.AdaptedBasisBounds

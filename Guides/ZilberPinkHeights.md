@@ -501,12 +501,85 @@ where `iff` ([`Statements.ZilberPinkHeightsDefinitions 256–257`](../Edition/St
 conjoins three equivalences: the two pure ones transport public predicates to internal ones through `body`/`modularModel` after `fromL`/`toL`
 ([`Statements.ZilberPinkHeightsDefinitions 232–246`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L251)),
 and `siegelBlockMatrices` ([`Statements.ZilberPinkHeightsDefinitions 248–254`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L253-L259)) does the same for mixed data through `fromD`/`toD` and `mixed_statement_iff`, which rewrites with the four named equalities (index, equations, heights, Ackermann-bound function), after which `Iff.rfl` closes every component except the model, which uses `mixed_model_iff`
-([`Statements.ZilberPinkHeightsDefinitions 198–208`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L203-L213)).
+([`Statements.ZilberPinkHeightsDefinitions 185–196`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L190-L201) for the model and [`Statements.ZilberPinkHeightsDefinitions 198–208`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L203-L213) for the statement).
 The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModelForm` is the third component of `iff`'s right-hand side); the pure projections destructure and drop one conjunct (noted above); `of` proves no bound.
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
+**The model equivalence.** `modularModel`
+([`Statements.ZilberPinkHeightsDefinitions 102–108`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L107-L113))
+is the equivalence between the public `ProjectiveModel` at $L$ and the
+internal `ProjectiveModel2` at `toL L`, at the same $J_0$, $\theta$, $\Gamma$, $R$
+and $\zeta$. Both directions rebuild the model record field by field.
+Five fields pass across unchanged, namely `card`, `ne`, `sep`, `alg` and `eqn`.
+Only the second field, `form`, changes type. In the forward direction the
+proof rewrites `h.form` with `pure_is_form_eq`
+([`Statements.ZilberPinkHeightsDefinitions 33–35`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L38-L40)).
+In the reverse direction it rewrites the goal with the same equality and
+then uses `h.form`. To prove that equality, the proof uses two
+`funext` steps and `propext`. Each direction then copies the four fields
+`holo`, `wt`, `inv` and `bdd`. So the model transport changes no bound
+and no equation data. It only restates which forms count.
+
+**The three-conjunct equivalence.** `body`
+([`Statements.ZilberPinkHeightsDefinitions 128–137`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L133-L142))
+is the equivalence between the public three conjuncts at $L$ and the
+internal three conjuncts at `toL L`, at the same $J_0$, $\theta$, $\Gamma$, $M$,
+$s$ and $\zeta$. The conjuncts are a projective model for
+the intersection of $\Gamma$ with the level-$M$ congruence subgroup and size
+`ackermannBound s`, a `ModelBound` at $\zeta$ with parameters `towerBound n r` and $r$ for $r=\mathrm{ackermannBound}^{[2]}(s)$, and `OptimalHeights` at
+$b\mapsto\mathrm{ackermannBound}^{[12]}(b+s)$.
+
+The proof is five rewrites and one congruence step.
+`pure_model_bound_eq`
+([`Statements.ZilberPinkHeightsDefinitions 116–120`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L121-L125))
+and `subgroup_bounds_of_equation_height`
+([`Statements.ZilberPinkHeightsDefinitions 122–126`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L127-L131))
+identify the second and third predicates with `ModelBound2` and
+`optimalSubsetBounds`. The equality `om`
+([`Statements.ZilberPinkHeightsDefinitions 91–94`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L96-L99))
+identifies `towerBound` with `SampleDomain` inside the second bound.
+The last two rewrites, `ackermannBound2` and `level2`, are `rfl`
+equalities for the bound function and the congruence subgroup.
+
+After those rewrites the second and third conjuncts match literally.
+The closing term is `and_congr (modularModel L J₀ _ θ _ _) Iff.rfl`.
+Only the first conjunct uses the model equivalence. Every Ackermann
+argument is the same on both sides, so this step changes no bound.
+
+**The mixed equalities.** The following equalities
+([`Statements.ZilberPinkHeightsDefinitions 148–183`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L153-L188))
+identify each public mixed predicate with its internal counterpart at
+`toD D`, at the same $\mu_0$, $\Gamma$ and $\theta$ where those occur.
+Ten of them are `rfl`. They cover the period points, the Hermitian
+domain, the complex dimension, the arithmetic and special predicates,
+the index, the small predicate, the Ackermann bound, the cut-out
+predicate and the equations predicate. Those ten change no data. The
+two sides are the same term once `toD` unfolds.
+
+The form predicate needs a separate argument in `mixed_is_form_eq`
+([`Statements.ZilberPinkHeightsDefinitions 153–155`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L158-L160)).
+It uses three `funext` steps and then `propext`. Each direction copies
+the five fields `holo`, `wt`, `inv`, `index` and `bdd`. The pure
+analogue above copies four fields and has no `index` field.
+
+The remaining equalities are rewrites on top of that step.
+The [equality of the two families of forms](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L162-L165) unfolds both sides, rewrites with
+`mixed_is_form_eq`, and closes by `rfl`.
+`mixed_optimal_within_eq` takes `funext` over the two subvarieties,
+unfolds both sides, rewrites with that equality of families, and closes by
+`rfl`. The two `_fun_eq` versions are the same equalities read as
+functions of $\Gamma$, by one `funext` each.
+`mixed_heights_at_most_eq` takes `funext` over the height bound,
+unfolds both sides, and rewrites with the forms, optimal-within and
+cut-out equalities before closing by `rfl`.
+
+So the mixed transport also changes no bound. The index, equations,
+heights and Ackermann arguments in `mixed_statement_iff` are the same
+on both sides. Only the model component needs a record rebuild, through
+`mixed_model_iff`. Its two directions transport `form` by the predicate equality and `cl` by the equality of families. The other four fields pass through unchanged.
+
+The ten `rfl` steps use definitional equality. This passage leaves the underlying definitions folded.
 
 ## Pure callers: the pair construction and the reduction inputs
 

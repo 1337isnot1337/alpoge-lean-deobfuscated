@@ -26,13 +26,13 @@ theorem exists_order_embedding_constant_predicates {κ : Type} [Fintype κ] {N :
   have m := fun i => (Finset.mem_filter.1 (Finset.orderEmbOfCardLe_mem _ (Nat.succ_le_of_lt l) i)).2
   exact ⟨_, fun i j => (m i).trans (m j).symm⟩
 variable {k K σ ι β : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype ι] [Fintype β] {O : ValuationSubring K} {π : K}
-theorem exponent_arith_bound (un : Uniform2 O π) {a w : K} (h : O.valuation a < O.valuation w) : O.valuation a ≤ O.valuation (π * w) := by
+theorem exponent_arith_bound (un : IsValuationUniformizer O π) {a w : K} (h : O.valuation a < O.valuation w) : O.valuation a ≤ O.valuation (π * w) := by
   have p := zero_le.trans_lt h
   have := un.2.2 (a / w) (by rw [map_div₀]; exact (div_lt_one₀ p).2 h)
   rwa [map_div₀, div_le_iff₀ p, ← map_mul] at this
 def HasScaledJacobianBound (D : σ → Derivation k K K) (x : ι → K) (c m : ℕ) (p : K) (U : β → K) (O : ValuationSubring K) (ρ : ℕ) : Prop :=
-  ∃ π, Uniform2 O π ∧ ∀ u : σ → K, (∀ j, u j ∈ O) → O.valuation (p * π ^ ρ) * (ht x O ^ c * O.valuation (map_log_jacobian_det D u) ^ m) ≤ maxValuation2 O U
-theorem eq_zero_of_zsmul_eq_zero {D : σ → Derivation k K K} {x : ι → K} {c m m' : ℕ} {p p' X : K} {U U' : β → K} {v : σ → K} (un : Uniform2 O π) (hMem211 : ∀ j, v j ∈ O)
+  ∃ π, IsValuationUniformizer O π ∧ ∀ u : σ → K, (∀ j, u j ∈ O) → O.valuation (p * π ^ ρ) * (ht x O ^ c * O.valuation (map_log_jacobian_det D u) ^ m) ≤ maxValuation2 O U
+theorem eq_zero_of_zsmul_eq_zero {D : σ → Derivation k K K} {x : ι → K} {c m m' : ℕ} {p p' X : K} {U U' : β → K} {v : σ → K} (un : IsValuationUniformizer O π) (hMem211 : ∀ j, v j ∈ O)
     (hMaximal20 : ∀ u : σ → K, (∀ j, u j ∈ O) → O.valuation (map_log_jacobian_det D u) ≤ O.valuation (map_log_jacobian_det D v)) (e : ht x O = O.valuation X) (up : maxValuation2 O U ≤ O.valuation (p * (X ^ c * map_log_jacobian_det D v ^ m))) (r : ℕ)
     (h : HasScaledJacobianBound D x c m' p' U' O r) (tr : ∀ ρ < r, HasScaledJacobianBound D x c m p U O ρ → HasScaledJacobianBound D x c m' p' U' O ρ) :
     ∃ ρ, O.valuation (p' * π ^ ρ * (X ^ c * map_log_jacobian_det D v ^ m')) ≤ maxValuation2 O U' ∧ maxValuation2 O U ≤ O.valuation (p * π ^ ρ * (X ^ c * map_log_jacobian_det D v ^ m)) := by

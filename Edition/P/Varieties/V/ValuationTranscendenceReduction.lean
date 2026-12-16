@@ -111,7 +111,7 @@ theorem valuation_le_on_adjoin_of_etale_generator {O : ValuationSubring K} {θ :
   have := hResZeroValLe (g * r - s * χ₀) (by rw [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_mul, hr, hs]; ring)
   rwa [map_sub, map_mul, map_mul, e, mul_zero, sub_zero, map_mul, r1, mul_one, ← va] at this
 
-theorem exists_uniformizer_factorization2 (O : ValuationSubring K) [IsDiscreteValuationRing O] {t : K} (t0 : t ≠ 0) (t1 : O.valuation t < 1) : ∃ (π ε : K) (e : ℕ), e ≠ 0 ∧ O.valuation ε = 1 ∧ t = ε * π ^ e ∧ UniformBounds2.Uniform2 O π := by
+theorem exists_uniformizer_factorization2 (O : ValuationSubring K) [IsDiscreteValuationRing O] {t : K} (t0 : t ≠ 0) (t1 : O.valuation t < 1) : ∃ (π ε : K) (e : ℕ), e ≠ 0 ∧ O.valuation ε = 1 ∧ t = ε * π ^ e ∧ UniformBounds2.IsValuationUniformizer O π := by
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
   obtain ⟨e, u, h⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible (x := (⟨t, (O.valuation_le_one_iff _).1 t1.le⟩ : O)) (fun z => t0 (congrArg Subtype.val z)) hπ
   have h : t = (u : O) * (π : K) ^ e := congrArg Subtype.val h
@@ -403,11 +403,11 @@ theorem split (splitInput2 : UniformBounds2.adaptedBasisOverFieldTower) {p : ℕ
     · rintro _ ⟨⟨j, rfl⟩, -⟩
       exact push ((algebraMap K Ω).comp (algebraMap F K)) (hs.isAlgebraic.isAlgebraic (u₀ j))
 
-theorem exists_unramified_extension (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) [IsAlgClosed Ω] (fg : UniformBounds2.FinitelyGeneratedExtension ℚ K) {x : σ → K} {i : σ} (hx : UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap K Ω)) x i) :
+theorem exists_unramified_extension (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) [IsAlgClosed Ω] (fg : UniformBounds2.FinitelyGeneratedExtension ℚ K) {x : σ → K} {i : σ} (hx : UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap K Ω)) x i) :
     ∃ (L : Type) (_ : Field L) (_ : CharZero L) (_ : Algebra K L) (_ : Algebra L Ω) (_ : IsScalarTower K L Ω) (ρ : L) (e : ℕ), UniformBounds2.FinitelyGeneratedExtension ℚ L ∧ 0 < e ∧ algebraMap L Ω ρ ^ e = algebraMap K Ω (x i) ∧
-      UniformBounds2.Uniform2 (O.comap (algebraMap L Ω)) ρ ∧ UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap L Ω)) (Function.update (algebraMap K L ∘ x) i ρ) i ∧
+      UniformBounds2.IsValuationUniformizer (O.comap (algebraMap L Ω)) ρ ∧ UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap L Ω)) (Function.update (algebraMap K L ∘ x) i ρ) i ∧
         ∀ δ : Derivation ℤ Ω Ω, UniformBounds2.PreservesValuationRingOn δ O (Set.range (algebraMap K Ω)) → UniformBounds2.PreservesValuationRingOn δ O (Set.range (algebraMap L Ω)) := by
-  have := (dvr_of_transcendence_center ℚ K fg σ _ x i hx).1.1
+  have := (hAdaptedBasisProps ℚ K fg σ _ x i hx).1.1
   obtain ⟨π, ε, e, e0, hRamification, hπ, hEpsSpec, hValSpec, hDVR⟩ := exists_uniformizer_factorization2 (O.comap (algebraMap K Ω)) (hx.1.1.ne_zero i) hx.2.1
   obtain ⟨η, hη⟩ := IsAlgClosed.exists_pow_nat_eq (algebraMap K Ω ε) (Nat.pos_of_ne_zero e0)
   obtain ⟨hNatUnit, hChart15⟩ := root_unit_etale_identity (O := O) e0 (by simpa using (comap_valuation_eq_one_iff5 _).1 (hx.2.2 (MvPolynomial.C (e : ℚ)) (MvPolynomial.C_ne_zero.2 (Nat.cast_ne_zero.2 e0)) (by rw [MvPolynomial.vars_C]; simp))) ((comap_valuation_eq_one_iff5 _).1 hRamification) hη
@@ -419,10 +419,10 @@ theorem exists_unramified_extension (dvr_of_transcendence_center : UniformBounds
   obtain ⟨η, rfl⟩ := hL.ge (mem_adjoin_simple_self K η)
   have m : algebraMap L Ω (η * algebraMap K L π) = algebraMap L Ω η * algebraMap K Ω π := by rw [map_mul, ← IsScalarTower.algebraMap_apply]
   have v : O.valuation (algebraMap L Ω (η * algebraMap K L π)) = O.valuation (algebraMap K Ω π) := by rw [m, map_mul, hNatUnit, one_mul]
-  have un : UniformBounds2.Uniform2 (O.comap (algebraMap L Ω)) (η * algebraMap K L π) := ⟨fun z => hEpsSpec (by simpa [z] using v.symm), (comap_valuation_lt_one_iff8 _).2 (v.trans_lt ((comap_valuation_lt_one_iff8 _).1 hValSpec)), fun a l =>
+  have un : UniformBounds2.IsValuationUniformizer (O.comap (algebraMap L Ω)) (η * algebraMap K L π) := ⟨fun z => hEpsSpec (by simpa [z] using v.symm), (comap_valuation_lt_one_iff8 _).2 (v.trans_lt ((comap_valuation_lt_one_iff8 _).1 hValSpec)), fun a l =>
     (comap_valuation_le_iff12 _).2 ((valuation_le_on_adjoin_of_etale_generator hChart15 ((comap_valuation_lt_one_iff8 _).1 hValSpec) (fun y h => (comap_valuation_le_iff12 _).1 (hDVR y ((comap_valuation_lt_one_iff8 _).2 h))) _ (hL.le ⟨a, rfl⟩) ((comap_valuation_lt_one_iff8 _).1 l)).trans_eq v.symm)⟩
   refine ⟨L, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _, e, f2, Nat.pos_of_ne_zero e0, by rw [m, mul_pow, hη, hπ, map_mul, map_pow], un,
-    (dvr_of_transcendence_center ℚ L f2 σ _ _ i ⟨hx.1.algebraMap_comp, (comap_valuation_lt_one_iff8 _).2 ?_, fun P a b => (comap_valuation_eq_one_iff5 _).2 ?_⟩).2.2.2.1 _ un, fun δ h => hL ▸ eta K Ω O _ _ δ hChart15 h⟩
+    (hAdaptedBasisProps ℚ L f2 σ _ _ i ⟨hx.1.algebraMap_comp, (comap_valuation_lt_one_iff8 _).2 ?_, fun P a b => (comap_valuation_eq_one_iff5 _).2 ?_⟩).2.2.2.1 _ un, fun δ h => hL ▸ eta K Ω O _ _ δ hChart15 h⟩
   · rw [Function.comp_apply, ← IsScalarTower.algebraMap_apply]
     exact (comap_valuation_lt_one_iff8 _).1 hx.2.1
   · rw [MvPolynomial.aeval_algebraMap_apply, ← IsScalarTower.algebraMap_apply]
@@ -430,10 +430,10 @@ theorem exists_unramified_extension (dvr_of_transcendence_center : UniformBounds
 
 variable [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] (E : IntermediateField ℚ Ω) {u : τ → K} (hE : ∀ z, z ∈ E ↔ IsAlgebraic (Algebra.adjoin ℚ (Set.range (algebraMap K Ω ∘ u))) z)
 include hE
-theorem residue_transcendence_data (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) [Algebra.IsAlgebraic K Ω] (fg : UniformBounds2.FinitelyGeneratedExtension ℚ K) {w : κ → K} {i : τ} (h : UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap K Ω)) (Sum.elim u w) (.inl i)) : (∀ j, (algebraMap K Ω ∘ w) j ∈ O) ∧
+theorem residue_transcendence_data (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) [Algebra.IsAlgebraic K Ω] (fg : UniformBounds2.FinitelyGeneratedExtension ℚ K) {w : κ → K} {i : τ} (h : UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap K Ω)) (Sum.elim u w) (.inl i)) : (∀ j, (algebraMap K Ω ∘ w) j ∈ O) ∧
     (∀ P : MvPolynomial κ E, (∀ α, algebraMap E Ω (P.coeff α) ∈ O) → O.valuation (MvPolynomial.aeval (algebraMap K Ω ∘ w) P) < 1 → ∀ α, O.valuation (algebraMap E Ω (P.coeff α)) < 1) ∧
       Algebra.IsAlgebraic (Algebra.adjoin E (Set.range (algebraMap K Ω ∘ w))) Ω := by
-  obtain ⟨⟨-, ok⟩, m, -⟩ := dvr_of_transcendence_center ℚ K fg _ _ _ _ h
+  obtain ⟨⟨-, ok⟩, m, -⟩ := hAdaptedBasisProps ℚ K fg _ _ _ _ h
   refine ⟨fun j => m (.inr j), fun P c l α => ?_, ⟨fun z => ?_⟩⟩
   · obtain ⟨P, rfl⟩ := exists_map_subtype_eq (O.toSubring.comap (algebraMap E Ω)) c
     rw [MvPolynomial.coeff_map]
@@ -448,7 +448,7 @@ theorem residue_transcendence_data (dvr_of_transcendence_center : UniformBounds2
     · exact (Algebra.adjoin E _).algebraMap_mem ⟨_, (hE _).2 (isAlgebraic_algebraMap (⟨_, Algebra.subset_adjoin ⟨j, rfl⟩⟩ : Algebra.adjoin ℚ (Set.range (algebraMap K Ω ∘ u))))⟩
     · exact Algebra.subset_adjoin (R := E) ⟨j, rfl⟩
 
-theorem exists_unramified_minimal_poly (galoisInput2 : UniformBounds2.LocalSeparationAndMonogenicity) [IsGalois K Ω] (fg : UniformBounds2.FinitelyGeneratedExtension ℚ K) {x : τ ⊕ κ → K} {i : τ ⊕ κ} (h : UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap K Ω)) x i) (un : UniformBounds2.Uniform2 (O.comap (algebraMap K Ω)) (x i))
+theorem exists_unramified_minimal_poly (galoisInput2 : UniformBounds2.LocalSeparationAndMonogenicity) [IsGalois K Ω] (fg : UniformBounds2.FinitelyGeneratedExtension ℚ K) {x : τ ⊕ κ → K} {i : τ ⊕ κ} (h : UniformBounds2.IsValuationAdaptedBasis ℚ (O.comap (algebraMap K Ω)) x i) (un : UniformBounds2.IsValuationUniformizer (O.comap (algebraMap K Ω)) (x i))
     (hxField : ∀ j, algebraMap K Ω (x (.inl j)) ∈ E) {w : κ → Ω} (hInrEq2 : ∀ j, algebraMap K Ω (x (.inr j)) = w j) (hw : ∀ j, w j ∈ O)
     (G : ∀ P : MvPolynomial κ E, (∀ α, algebraMap E Ω (P.coeff α) ∈ O) → O.valuation (MvPolynomial.aeval w P) < 1 → ∀ α, O.valuation (algebraMap E Ω (P.coeff α)) < 1)
     (V : Subring E) (hV : ∀ a, a ∈ V ↔ algebraMap E Ω a ∈ O ∧ algebraMap E Ω a ∈ (algebraMap K Ω).fieldRange) (ev : MvPolynomial κ V →+* Ω)

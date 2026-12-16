@@ -75,7 +75,7 @@ variable {K : ComplexSubfield} [NumberField K] {A : AbelianVarietyGalois.Abelian
 omit [NumberField K] in
 private theorem UniformizationData.IsUniformizedBy.exists_finite_fixing_set2 (c : F.IsUniformizedBy X) {N : ℕ} (N₀ : N ≠ 0) : ∃ S : Finset AlgNumbers,
     ∀ σ : AbelianVarietyGalois.Invariant2 (e '' K), (∀ z ∈ S, σ.1 (e z) = e z) → ∀ y, N • y = 0 → X.action σ y = y := by
-  obtain ⟨S, hS⟩ := GeometricPointStabilizers.exists_common_finite_support (s := {P | N • P = 0}) (GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) N₀)
+  obtain ⟨S, hS⟩ := GeometricPointStabilizers.exists_common_finite_support (s := {P | N • P = 0}) (GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) N₀)
   refine ⟨S, fun σ h y hy => ?_⟩
   obtain ⟨P, hP, rfl⟩ := F.exists_torsion_point_lift N₀ hy
   obtain ⟨γ, hγ⟩ := exists_algebraic_aut_lift e σ.1

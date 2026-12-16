@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformBounds2.BoxReductionAssembly
 open IntermediateField Set
-theorem isAut_unipotent_real (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (vec : UniformBounds2.derivationMatrixRigidity) (rankEmbeddings_of_tensorPow : UniformBounds2.ProductEmbeddingStructure) : UniformBounds2.EventuallyAlgebraicOverImage := by
+theorem isAut_unipotent_real (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (vec : UniformBounds2.derivationMatrixRigidity) (rankEmbeddings_of_tensorPow : UniformBounds2.ProductEmbeddingStructure) : UniformBounds2.EventuallyAlgebraicOverImage := by
   classical
   intro k Ω R _ _ _ _ _ _ _ _ fg ge r ψ hPsi gt
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap k Ω).injective
@@ -26,7 +26,7 @@ theorem isAut_unipotent_real (left_supplement_of_base : UniformBounds2.AnalyticF
   have htFinite : t.Finite := (Set.finite_range fun p : Fin r × Fin r => ψ p.1 / ψ p.2).subset fun a h => let ⟨i, j, q⟩ := hSub h; ⟨(i, j), q.symm⟩
   have := htFinite.fintype
   choose u u' hu using fun a : t => hSub a.2
-  obtain ⟨D, hD, -⟩ := (left_supplement_of_base Ω R fg t _ tb).1
+  obtain ⟨D, hD, -⟩ := (hDualDerivations Ω R fg t _ tb).1
   have hCoeEq : ((↑) : t → R) = fun a => ψ (u a) / ψ (u' a) := funext hu
   have n0 : ∀ i, ψ i ≠ 0 := li.ne_zero
   have key : ∀ δ : Derivation Ω L L, (∀ a ∈ Φ k ψ ι, δ a = 0) → ∀ a, δ a = 0 := fun δ h a => by
@@ -45,7 +45,7 @@ theorem isAut_unipotent_real (left_supplement_of_base : UniformBounds2.AnalyticF
     (adjoin_le_iff (T := (adjoin E (S : Set L)).restrictScalars Ω)).2 (subset_adjoin E (S : Set L)) (hS.ge trivial)
   obtain ⟨w, ws, hwBasis⟩ := exists_isTranscendenceBasis_subset2 _ hS'
   have := (S.finite_toSet.subset ws).fintype
-  obtain ⟨D', hD', -⟩ := (left_supplement_of_base E L ⟨S, hS'⟩ w _ hwBasis).1
+  obtain ⟨D', hD', -⟩ := (hDualDerivations E L ⟨S, hS'⟩ w _ hwBasis).1
   refine hwBasis.isEmpty_iff_isAlgebraic.1 ⟨fun a => ?_⟩
   have z := key ((D' a).restrictScalars Ω) (fun b hb => (D' a).map_algebraMap ⟨b, hE.le (subset_adjoin Ω _ hb)⟩) a
   have o := hD'.dual a a

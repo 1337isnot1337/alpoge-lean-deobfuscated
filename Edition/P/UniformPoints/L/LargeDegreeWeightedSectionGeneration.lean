@@ -14,7 +14,7 @@ open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set 
 open UniformBounds2.ResidueReductionTransfer (hFlatRep)
 open Coordinates4 (Qbar)
 
-theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {k K σ : Type} [Field k] [CharZero k] [Field K]
+theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {k K σ : Type} [Field k] [CharZero k] [Field K]
     [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) [Algebra Qbar k]
     (hFieldEmbeds : FinitelyGeneratedExtension Qbar k) {μ : ValuationSubring K → ℕ} {m : ℕ} {g : K} (hStepAux5 : g ≠ 0)
     (hFiltration10 : AdaptedHeightBound D μ m (fun O => (ht z O)⁻¹ ^ (Fintype.card σ + 1)) (g ^ (Fintype.card σ + 1))) :
@@ -33,8 +33,8 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
   have := hFlatRep fK'
   obtain ⟨Z, hTrBasis2, hInlEq, hInrSpec⟩ : ∃ Z : τ ⊕ σ → adjoin k (range z), IsTranscendenceBasis Qbar Z ∧ (∀ i, algebraMap _ K (Z (.inl i)) = algebraMap k K (t i)) ∧
       (algebraMap _ K ∘ Z) ∘ Function.Embedding.inr = z := ⟨_, isTranscendenceBasis_sum_elim hTrBasis hBound, fun _ => rfl, rfl⟩
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base Qbar _ hFinGenAdjoin _ Z hTrBasis2).1
-  obtain ⟨D₁, f₁, -⟩ := (left_supplement_of_base Qbar K fK' _ (algebraMap _ K ∘ Z) (by
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar _ hFinGenAdjoin _ Z hTrBasis2).1
+  obtain ⟨D₁, f₁, -⟩ := (hDualDerivations Qbar K fK' _ (algebraMap _ K ∘ Z) (by
     rw [show algebraMap _ K ∘ Z = Sum.elim (algebraMap k K ∘ t) z from funext (Sum.forall.2 ⟨hInlEq, congrFun hInrSpec⟩)]
     exact isTranscendenceBasis_sum_elim hTrBasis f.tb)).1
   have r := (rel Qbar k K _ σ _ D₁ D Function.Embedding.inr f₁ (by rw [hInrSpec]; exact f) (Sum.forall.2 ⟨fun i _ => ⟨_, (hInlEq i).symm⟩, fun i n => (n ⟨i, rfl⟩).elim⟩)).2
@@ -46,7 +46,7 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
       (fg_span_singleton (g ^ (Fintype.card σ + 1))) D₁ f₁
   refine top_le_iff.1 ((family_congr red f₀ f₁ (span_scaled_basis_eq_top b d0) (pow_ne_zero _ hStepAux5) l.succ_pos hSmulFixed hMSpec (mem_span_singleton_self _)
     fun α a o => subset_span ⟨(fun i => ⟨α i, Nat.lt_succ_of_le (a i)⟩, o), rfl⟩).ge.trans (span_mono fun x hMax2 => fun O o π u => ?_))
-  have o' : RelativeDerivation Qbar O := o.dropUnit
+  have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
   have h1 := one_le_height7 z O
   have p0 : ∀ e : ℕ, 0 < O.valuation π ^ e := fun e => pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 u.1)) e
   have le : m - m ⌈/⌉ μ O ≤ m + 1 - (m + 1) ⌈/⌉ μ O := by
@@ -86,14 +86,14 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
   rw [mul_one, mul_one, ← h, inv_one, one_pow, mul_one] at v
   exact v
 
-theorem large_degree_section_generation (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) : UniformPoints2.C.LargeDegreeSectionGeneration := by
+theorem large_degree_section_generation (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) : UniformPoints2.C.LargeDegreeSectionGeneration := by
   rintro k K _ _ _ _ hFinGen5 σ _ _ z D f _ μ l hFieldEmbeds _ ⟨relativeMass, y, g, ty, n, hg⟩ m hm
   obtain ⟨r, -, ch⟩ := weighted_section_properties k K hFinGen5 σ z D f
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base k K hFinGen5 σ y ty).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations k K hFinGen5 σ y ty).1
   obtain ⟨c, c0, hc⟩ := ch k σ y D' f'
   have eq : ∀ a w x, AdaptedHeightBound D' μ a w (x * c ^ a) ↔ AdaptedHeightBound D μ a w x := fun a w x =>
     forall₂_congr fun O o => forall₂_congr fun π _ => by rw [mul_right_comm, hc O o]
-  have sp := span_control_succ_eq_top lim rel level2 left_supplement_of_base f' hFieldEmbeds (mul_ne_zero n (pow_ne_zero l c0))
+  have sp := span_control_succ_eq_top lim rel level2 hDualDerivations f' hFieldEmbeds (mul_ne_zero n (pow_ne_zero l c0))
     (control_pow control_assignment_properties_proof f' ((eq _ _ _).2 (low fun a q => ((r μ l).1 _).1 (hg a q))) _)
   rw [mul_comm l] at sp
   refine UniformBounds2.BoundedRepresentationTransfer.adjoin_ratios_eq_top3 (UniformPoints2.C.weightedSections D μ) (((r μ 0).1 _).2 C.hStepAux5) (weighted_sections_mul_le weighted_section_properties control_assignment_properties_proof f μ) y (c := Fintype.card σ + 1) relativeMass n

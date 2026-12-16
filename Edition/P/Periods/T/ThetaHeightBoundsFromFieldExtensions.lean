@@ -140,10 +140,10 @@ theorem exists_period_data_with_field_bounds (b n : ℕ) : ForBoundedPeriodLatti
   obtain ⟨K₁, _, le₁, hζ, hZetaAux, hK1Spec⟩ := exists_root_of_unity_field (K := K) (by norm_num) hEpsPow
   have hEight : (8 : ℕ) ≠ 0 := by norm_num
   have h32 : (32 : ℕ) ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) hEight
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) hEight
   obtain ⟨K₂, _, le₂, hK2Spec, hK2Bound⟩ := exists_torsion_field_degree_bound
     ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 (model5 A))).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin
-    ((Torsion5.convolveMatrix _ (model5 A) _ hEight).2.le.trans (Nat.pow_le_pow_right hEight.bot_lt (Nat.mul_le_mul_left 2 hA)))
+    ((Torsion5.geometric_divisibility_and_torsion _ (model5 A) _ hEight).2.le.trans (Nat.pow_le_pow_right hEight.bot_lt (Nat.mul_le_mul_left 2 hA)))
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   obtain ⟨Y, hPos22, hY⟩ := exists_model_of_compatible_data z' (le₁.trans le₂) fun γ =>
     hasCompatibleGaloisLift _ (z₁ _ ⟨(hK2Bound (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩)

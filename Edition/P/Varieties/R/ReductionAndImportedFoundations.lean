@@ -22,7 +22,7 @@ def FinitelyManyDescentFields : Prop := ∀ (K Ω R : Type) [Field K] [CharZero 
     (∀ w ∈ W, α w = w) → (∀ w ∈ W', β w = w) → α = β) → 𝓕.Finite
 
 def IsReductionValuationRing {N : ℕ} {K R : Type} [Field K] [Field R] [Algebra K R] {O : ValuationSubring K} (π : O) (J : Ideal (Poly2 N O))
-    (x : Fin N → R) (V : ValuationSubring R) : Prop := IsDiscreteValuationRing V ∧ UniformBounds2.Uniform2 V (algebraMap K R π) ∧
+    (x : Fin N → R) (V : ValuationSubring R) : Prop := IsDiscreteValuationRing V ∧ UniformBounds2.IsValuationUniformizer V (algebraMap K R π) ∧
   (∀ (f : Poly2 N O) (m : ℕ) l, f.IsHomogeneous m → aeval x (map O.subtype f) / x l ^ m ∈ V ∧
     (V.valuation (aeval x (map O.subtype f) / x l ^ m) < 1 ↔ f ∈ hom_isSaturated (J ⊔ Ideal.span {C π}))) ∧
   ∀ w ∈ V, ∃ (f g : Poly2 N O) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ g ∉ hom_isSaturated (J ⊔ Ideal.span {C π}) ∧
@@ -49,7 +49,7 @@ def ReductionValuationUnique : Prop := ForDvrReductions fun N n K R _ _ _ O π J
   Algebra.trdeg K R = n → GT.GeneralType2 K R → IsReductionValuationRing π J x V → IsReductionValuationRing π (I'.comap (map O.subtype)) x' V' → V = V'
 
 def TameInertiaTrivial : Prop := ∀ (R : Type) [Field R] (V : ValuationSubring R) (π : R) (γ : R ≃+* R) (e : ℕ),
-  IsDiscreteValuationRing V → UniformBounds2.Uniform2 V π → γ π = π → ActsTriviallyOnResidueField V γ → γ ^ e = 1 → V.valuation (e : R) = 1 → γ = 1
+  IsDiscreteValuationRing V → UniformBounds2.IsValuationUniformizer V π → γ π = π → ActsTriviallyOnResidueField V γ → γ ^ e = 1 → V.valuation (e : R) = 1 → γ = 1
 
 def SemilinearAutomorphismUnique : Prop := ∀ (N n d : ℕ) (K Ω R : Type) [Field K] [NumberField K] [Field Ω] [Field R] [Algebra K Ω]
   [IsAlgClosure K Ω] [Algebra Ω R] [Finite (R ≃ₐ[Ω] R)] (S : Finset (HeightOneSpectrum (𝓞 K))) (I I' : Ideal (Poly2 N K))

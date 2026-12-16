@@ -13,7 +13,7 @@ namespace Torsion5
 open NumberField AbelianVarietyArithmetic Hypotheses
 variable {K : ComplexSubfield} [NumberField K]
 
-theorem convolveMatrix : GeometricDivisibilityAndTorsion := by
+theorem geometric_divisibility_and_torsion : GeometricDivisibilityAndTorsion := by
   exact geometric_torsion_of_uniformization exists_uniformization_coordinates exponential_kernel_is_lattice
 
 end Torsion5

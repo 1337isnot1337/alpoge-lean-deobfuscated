@@ -27,9 +27,9 @@ theorem exists_bounded_degree_torsion_field [NumberField K] (hε : ∀ t, e (ε 
     ring)
   obtain ⟨K₁, _, le₁, hζ, hK1Aux, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := K) (by norm_num) one
   have hEightNe : 8 ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A hEightNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A hEightNe
   obtain ⟨K₂, i, le₂, hK2Aux, hK2Prop⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound
-    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.convolveMatrix _ A _ hEightNe).2.le)
+    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.geometric_divisibility_and_torsion _ A _ hEightNe).2.le)
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   exact ⟨K₂, i, le₁.trans le₂, hK2Aux.trans (Nat.mul_le_mul_left _ hK1Aux), fun γ =>
     ⟨(hK2Prop (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩⟩
@@ -43,7 +43,7 @@ theorem level2 {X : Ab M e ε (Fin g)} {π : RatCharSpace (Fin g) →+ Hypothese
     (AddMonoidHom.mk' (fun a i => π (φ i a)) fun a b => funext fun i => by rw [map_add, map_add]; rfl) (Torsion5.intLattice _)
     (fun a o => z.low a fun i => congrFun o i) fun γ a => (H γ a).imp fun a' q => ⟨funext q.1, q.2⟩
   have h32 : 32 ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A (mul_ne_zero z.iso.ne h32)
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A (mul_ne_zero z.iso.ne h32)
   obtain ⟨S, hS⟩ := GeometricPointStabilizers.exists_common_finite_support (X := A) (s := {P | (l * 32) • P = 0}) fin
   obtain ⟨k', i, le', deg, fx⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound w (quotient_torsion_finite_and_card_le h32).1 (quotient_torsion_finite_and_card_le h32).2 ⟨S, fun γ f y o => by
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y

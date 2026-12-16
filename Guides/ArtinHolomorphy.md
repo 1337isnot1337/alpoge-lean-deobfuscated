@@ -217,6 +217,35 @@ Averaging characters gives $\sum_i n_i e_i=m$ (`P.M29129 123–126`).
 `w201118` (`P.M28332 130–134`) gives entire $F_i$ agreeing with $(s-1)^{e_i}\exp\mathcal L(\chi_i,s)$ on $\Re s>1$.
 Its inputs include continuation of ideal-character series and a correspondence matching local and real-place data (`P.M79029 46–53`, `P.M84816 14–22`, `P.M73338 36–44`).
 
+The proof of `w201118` is [`exists_entire_induced_euler`](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L135-L139) (`P.M28332 130–134`).
+It takes two packages as hypotheses.
+The first, `hH`, is analytic continuation for Hecke $L$-functions.
+The second, `hR`, matches a Galois character to a Hecke character.
+Neither package is proved in this module.
+The conclusion also carries a polynomial growth bound for $\Re s\ge-1/2$.
+
+First the subgroup is turned into a field.
+A private helper ([lines 21–35](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L21-L35)) takes the fixed field of $H$ inside $M$.
+Galois correspondence says $H$ is the fixing subgroup of that field.
+The character $\psi$ is then read as a character of $\operatorname{Gal}(M/K)$, where $K$ is the fixed field.
+The package `hR` supplies a Hecke character $c$ of $K$ matching it at finite primes.
+Induction of the logarithmic series, followed by the Hecke series identity, gives $\exp\mathcal L(\operatorname{Ind}\psi,s)=c.L(s)$ for $\Re s>1$ ([the identification](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L141-L160)).
+The package `hH` then supplies a completed function $\xi$, an entire $f$ with $f(s)=(s-1)c.L(s)$ for $\Re s>1$, and the growth bound (same link, last line).
+
+If $\psi$ is trivial, the proof takes $F=f$.
+Then $e_i=1$, and the factor $(s-1)$ in $f$ is exactly the required one ([the trivial case](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L161-L163)).
+If $\psi$ is not trivial, $c$ cannot be principal.
+A principal $c$ would force the transported character, and then $\psi$ itself, to be trivial ([the nonprincipal step](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L164-L172)).
+For nonprincipal $c$, the completed function satisfies $\xi(1)=0$.
+A private helper ([lines 37–89](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L37-L89)) divides $\xi$ by $s$ and by its gamma factor.
+The quotient is analytic for $\Re s>0$ and agrees with $f$ for $\Re s>1$, so it agrees with $f$ at $s=1$ as well.
+Hence $f(1)=0$.
+A second private helper ([lines 91–131](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L91-L131)) then takes $F$ to be the slope function `dslope f 1`.
+It is entire, equals $f(s)/(s-1)=c.L(s)$ for $\Re s>1$, and keeps a polynomial bound.
+Near $s=1$ the bound comes from compactness of the closed unit disc.
+Away from $s=1$ it comes from $\|f(s)/(s-1)\|\le\|f(s)\|$.
+Here $e_i=0$, so no $(s-1)$ factor is needed ([the nontrivial case](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L173-L175)).
+
 `w763718` (`P.M29129 65–71`) now gives $\prod_i F_i(s)^{n_i}=(s-1)^m\exp\mathcal L(\chi,s)$ in this half-plane.
 The central task of `w991658` (`P.M29129 87–104`) is to show that
 
@@ -324,7 +353,27 @@ C)=(\chi(1)-\chi(\tau))/2$ ([the half-sum lemma](../Edition/P/Zeta/I/InducedChar
 positivity-compatible $\chi$ (`hpos`) and $\tau^2=1$ gives $0\le\Re((\chi(1)-\chi(\tau))/2)$ and
 $0\le\Re((\chi(1)+\chi(\tau))/2-|G|^{-1}\sum_g\chi(g))$; that lemma is proved in its own `project-zeros` module
 ([`w961033`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
-`P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities. Since
+`P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities.
+
+The proof of `positivity_half_trace_bounds` (`w961033`) is short and uses only positivity. A class function
+is positivity-compatible when it pairs with every positive-type test
+function to a complex number with nonnegative real part. The lemma feeds
+it two test functions. The first is $\delta_1-\delta_\tau$. It is of
+positive type because its pairing with any $\varphi$ has real part half
+the sum $\sum_t|\varphi(\tau t)-\varphi(t)|^2$, after the shift
+$t\mapsto\tau t$ identifies the two squared-norm sums
+([the difference test function](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L47-L57),
+`P.M14354 41–51`). The second is
+$\delta_1+\delta_\tau-(2/|G|)$, with the constant term read as a constant
+function. It is of positive type by Cauchy-Schwarz applied to
+$t\mapsto\varphi(\tau t)+\varphi(t)$, whose sum is $2\sum_t\varphi(t)$.
+The resulting bound is exactly what the constant term subtracts
+([the sum test function](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L59-L82),
+`P.M14354 53–76`). Pairing $\chi$ with the two test functions gives
+$\chi(1)-\chi(\tau)$ and $\chi(1)+\chi(\tau)-(2/|G|)\sum_g\chi(g)$.
+Taking the real parts and halving gives the two stated inequalities
+([the two pairings](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L103),
+`P.M14354 78–97`). The hypothesis $\tau^2=1$ is not used in this proof. Since
 $m=|G|^{-1}\sum_g\chi(g)$, the cast lemma `w113187` (`P.M29129 24–29`) turns them into the integer inequalities $B:=\sum
 n_ib_i\ge0$ and $A-m:=\sum n_ia_i-m\ge0$ ([the sign bounds](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L139-L145),
 `P.M29129 127–133`). Off the line, applying step 2 to each $F_i$ and collecting by indicators gives
@@ -340,7 +389,9 @@ exactly what absorbs the $s^{e_i}$ correction at $0$.
 Set $z_\gamma=1/2+i\gamma$.
 `P.M98670 16–39` packages a finite family of entire functions $D_k$ and coefficients $c_{\sigma k}$ with a prime-power identity for their logarithmic derivatives.
 `P.M78042 188–198` begins the construction of this data.
-For a rational prime $p$ away from the discriminant, the weight `w761053` (`P.M29208 50–55`) is the fraction of primes over $p$ with a given arithmetic Frobenius. The weight vanishes at primes dividing the discriminant.
+Both weight inputs are definitions in `P.M29208`. The share `w761053` (reading name [`frobeniusShare`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L56-L61), `P.M29208 50–55`) is zero unless $p$ is prime and does not divide the discriminant. For such a prime it is the fraction of prime ideals above $p$ at which the given automorphism is an arithmetic Frobenius.
+
+The normalization hypothesis `w883580.w909312` (reading name [`isShareSystem`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L24-L26), `P.M29208 18–20`) requires three things of a weight family. For each natural number $p$, the shares are nonnegative and sum to at most $1$. At all but finitely many primes this sum must equal $1$. The proof that the Frobenius share meets these clauses is not traced here.
 
 Define $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{z_\gamma}(D_k)$.
 The bridge `v490586` in `P.M28572 16–19` identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
@@ -448,7 +499,7 @@ integrability, and the final displayed inequalities are proved in `P.M90937` lin
 
 **The negative quadratic bound (`P.M70045`).** The first called lemma is [`exists_target_negative_quadratic_bound`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40) (`w983485.w393973`, `P.M70045 30–35`).
 Write $Q_\theta(\varphi)=\sum_\sigma\theta(\sigma)\sum_\tau\varphi(\sigma\tau)\overline{\varphi(\tau)}$ for the form in the positivity condition.
-The reading edition calls it [`hEvalEq6`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
+The reading edition calls it [`correlationForm`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
 Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, `P.M04716 16–17`).
 Here $R=u_0\log(1+T/u_0)$ and $\theta_t(\sigma)$ is the weighted zero multiplicity at frequency $t$. The lemma assumes $\sum_\sigma\theta_0(\sigma)=0$ and that $\theta_\gamma$ fails the positivity condition.
 It produces $\psi$ with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa_0>0$ and a constant $C_0$ such that, for all $u_0>0$ and $T\ge0$,
@@ -516,8 +567,53 @@ Steps 1–3 collect the lemmas it calls, and steps 4–8 follow the two cases.
 
 For $\gamma\ne0$, the negative leading term therefore comes only from the two frequencies $\pm\gamma$, where the modulation $e^{\pm i\gamma u}$ cancels and leaves the full mass $W(0)=R$ next to $\varphi$ or $\overline\varphi$.
 At $t=0$ in this case, $R$ enters as a constant and disappears because $\sum_\sigma\theta_0(\sigma)=0$. When $\gamma=0$ all three frequencies coincide, and the nonconstant part $Rx$ survives in the single term.
-This passage uses the statement of `value_neg_eq_conj` and leaves its proof (`P.M87396 74–182`) for a later walkthrough.
-The second called lemma, `exists_target_spectral_bounds`, is not traced here either.
+**The conjugation symmetry (`P.M87396`).** The proof of `value_neg_eq_conj` (`P.M87396 74–182`)
+reads $\theta_\gamma(\sigma)$ as a residue. Write $g(s)=\sum_k c_{\sigma k}D_k'(s)/D_k(s)$ and
+$\rho=1/2+i\gamma$, so $\overline\rho=1/2-i\gamma$
+([the setup](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L80-L90), `P.M87396 75–85`).
+For every $z$, $(s-z)g(s)$ tends to $\sum_k c_{\sigma k}\operatorname{ord}_z(D_k)$ as $s\to z$ with
+$s\ne z$ ([the residue limit](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L91-L105),
+`P.M87396 86–100`). For a single factor the proof writes $D_k$ locally as $(s-z)^n$ times an
+analytic factor that does not vanish at $z$, so $(s-z)D_k'(s)/D_k(s)$ is $n$ plus a term that tends
+to $0$ ([`tendsto_mul_logDeriv_order`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L18-L54),
+`P.M87396 13–49`). The order is finite because infinite order at a point would force $D_k$ to vanish identically,
+against the record hypothesis `hNonvanish` at $s=2$.
+
+Conjugation is first checked where the prime-power series converges. For $\Re s>1$, the record
+field `seriesHasSum` gives the series at $s$ and at $\overline s$. Each term at $\overline s$ is
+the conjugate of the term at $s$ because the prime-power coefficient is real and conjugation commutes with the power of the positive real base
+([`prime_power_term_conj`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L57-L67),
+`P.M87396 52–62`). Uniqueness of the sum, plus conjugation of the pole term $1/(|G|(s-1))$, gives
+$g(\overline s)=\overline{g(s)}$
+([conjugation on the half-plane](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L106-L122),
+`P.M87396 101–117`).
+
+Analytic continuation moves this identity to the critical line. Let $P(s)=\prod_k D_k(s)$, and let
+$N(s)$ be the sum over $k$ of $c_{\sigma k}D_k'(s)\prod_{j\ne k}D_j(s)$. Where no $D_k$ vanishes,
+$N(s)=g(s)P(s)$
+([the numerator identity](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L123-L132),
+`P.M87396 118–127`). Both $N$ and $P$ are differentiable, and so are their conjugate twists
+$s\mapsto\overline{N(\overline s)}$ and $s\mapsto\overline{P(\overline s)}$
+([differentiability](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L133-L144),
+`P.M87396 128–139`). The two sides of $\overline{N(\overline s)}P(s)=N(s)\overline{P(\overline s)}$
+are therefore analytic. They agree near $s=2$, where $\Re s>1$ and the half-plane identity
+applies, so they agree everywhere
+([analytic continuation](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L145-L156),
+`P.M87396 140–151`). Near $\overline\rho$, with $s\ne\overline\rho$, every $D_k$ is eventually
+nonzero, since its order there is finite, and the same holds at $\overline s$ near $\rho$.
+Cancelling the nonzero factors $P(s)$ and $\overline{P(\overline s)}$ gives
+$g(s)=\overline{g(\overline s)}$ on a punctured neighbourhood of $\overline\rho$
+([cancellation](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L157-L175),
+`P.M87396 152–170`).
+
+The residue limit at $\overline\rho$ now has two values. Directly, it is
+$\theta_{-\gamma}(\sigma)$. Through the identity just proved, it is the conjugate of the residue
+limit at $\rho$, which is $\overline{\theta_\gamma(\sigma)}$. Uniqueness of limits gives the
+stated equality
+([the limit comparison](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L176-L187),
+`P.M87396 171–182`). The record fields `hDifferentiable`, `hNonvanish` and `seriesHasSum` are used
+as hypotheses here. Their own proofs are not traced in this passage. The second called lemma,
+`exists_target_spectral_bounds`, is not traced here either.
 
 ## Filling in the removable singularities
 
@@ -707,6 +803,26 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    At the call site $A$ is `D.w502354` and $B$ is the scale $R$ from step 7.
    Step 11 supplies the bound on $Z'$, and the conclusion is the $\kappa R^2/4$ cross term used in step 12.
 4. First choose `e2` using `D.w395792` at scale `w873201/(4(C0(1+|γ|))²)`. Next choose an integer `m > max 4 (1/e2)`, so `1/m ≤ e2`. Only now is the second scale `w873201/(4(C0 m)²)` fixed. Use it to choose `e1` (`P.M71019:32–43`).
+   The choice uses [`energy_small_of_fourier_decay`](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L149-L152) (`D.w395792`, in `P.M06171`).
+   Given a tolerance $\eta>0$, it produces a threshold $\varepsilon_0>0$ with this property.
+   For every $0<\varepsilon\le\varepsilon_0$, every $M\ge0$, every $T\in\mathbb R$, every $0<\delta\le1$ and every family $F$ whose truncated transforms obey $\|\widehat F_\tau(t)\|\le M\varepsilon$ and, for $t\ne0$, $\|\widehat F_\tau(t)\|\le M/|t|$, the energy `D.weightedL2Energy T δ F` is at most $\operatorname{ofReal}(\eta M^2)$.
+   The proof splits the frequency line into unit intervals $(n,n+1]$ for integers $n$.
+   On one interval the two transform bounds combine into a single squared bound.
+   If $\varepsilon|t|\le1$ the first bound gives the estimate, and if $\varepsilon|t|>1$ the second bound does ([two bounds](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L108-L130)).
+   The result is $\|\widehat F_\tau(t)\|^2\le M^2\cdot 2\varepsilon^2/(1+\varepsilon^2t^2)$.
+   On $(n,n+1]$ the shifted quantity $\max(|n|-1,0)$ is at most $|t|$ ([shift](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L36-L43)), so $t^2$ in the denominator can be replaced by $\max(|n|-1,0)^2$.
+   Summing over $\tau$ gives a factor $|G|$ ([interval bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L170-L181)).
+   For each fixed index $k$, the integral of the absolute weight over the interval is at most $\max(C,1)\log(2+|n|)$.
+   Here $C$ comes from the record bound `D.exists_logDeriv_bound`, used by statement only ([weight bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L193-L197)).
+   So one interval contributes at most $|G|M^2\max(C,1)$ times the term $2\varepsilon^2\log(2+|n|)/(1+\varepsilon^2\max(|n|-1,0)^2)$ ([per-interval bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L187-L220)).
+   The series of these terms over $n$ tends to $0$ as $\varepsilon\to0$.
+   For $\varepsilon^2\le1$ each term is at most $2\log(2+|n|)/(1+\max(|n|-1,0)^2)$ ([domination](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L54-L57)), and that dominating series converges because its terms are at most $40|n|^{-3/2}$ for $|n|\ge1$ ([summable](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L84-L92)).
+   Dominated convergence then gives the limit ([limit](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L94-L106)).
+   The threshold $\varepsilon_0$ is chosen so the series is below $\eta/(|\mathrm{idx}|\cdot|G|\max(C,1)+1)$ ([choice](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L156-L165)).
+   Summing the interval bounds over $n$ ([sum over intervals](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L221-L234)) and then over the index set ([final sum](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L242-L249)) gives the stated energy bound.
+   At the two calls (`P.M71019:33,43`) $\eta$ is first `w873201/(4(C0(1+|γ|))²)`, which fixes `e2`, and then `w873201/(4(C0 m)²)`, which fixes `e1`.
+   Step 11 (`P.M71019:94–99`) first applies the $e_1$ estimate to `w047994` with $M=C_0mR$ and $\varepsilon=\min(e_1,1/(4m))$. It then applies the $e_2$ estimate to `w260135` with $M=C_0(1+|\gamma|)R$ and $\varepsilon=1/m$.
+   Each application gives an error energy of at most `w873201/4·R²`.
 5. Instantiate the package at `m` and `min e1 (1/(4m))` to get `K0, A', C1, hK`; `w760272` supplies the prime-sum lower-bound data at `K0`, and `w783792` fixes the shift thresholds (`P.M71019:45–48`).
    The prime-sum data comes from [`exists_explicit_formula_comparison`](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L136-L139) (`w760272`, `P.M99978:130–133`).
    Given the share system and the cutoff $K_0$, it produces one constant $C$ that works for every $T>0$, every $\delta\ge0$ and every nonnegative family $F$ with the bounded-variation and support condition.
@@ -743,7 +859,33 @@ Proof walk-through of `w184098` (`P.M71019:22`):
     If $r<0$, then $e^{-x}\le1$. Multiplying by the negative $r$ gives $r\le e^{-x}r$, which is stronger than the stated bound (`P.M45707:16–18`).
     At the call site $x=\delta'T$ and $r$ is `w620971`. Step 8 supplies $x|r|\le1$ (`P.M71019:89`).
 11. The two approximation pieces have error lintegrals each at most `w873201/4·R²`, by the tolerance choices of step 4 and the Fourier decay bounds of step 2; together `D.w172219 T δ' (w047994 + w260135) ≤ w873201·R²` (`P.M71019:94–105`).
+
+    The combination uses `D.w454395`, reading name [`energy_add_le`](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L260-L262) in `P.M27915`. For interval-integrable families $P$ and $Q$, it bounds the energy of $P+Q$ by twice the energy of $P$ plus twice the energy of $Q$. The energy here is `D.w172219`.
+
+    Pointwise, the truncated transform of a sum is the sum of the transforms ([additivity](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L42-L50)). The triangle inequality and $(a+b)^2\le 2a^2+2b^2$ then bound the summed squared norms ([pointwise bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L68-L80)).
+
+    Multiplying by the nonnegative weight $|D.\mathtt{v668546}\ k\ \delta\ t|$ preserves the bound. Measurability of the weighted integrand ([measurability](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L129-L132)) lets the proof pull the factors of $2$ out of the nonnegative integrals (`lintegral`) and add them ([per-index bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L263-L280)).
+
+    Summing over $k$ gives the stated energy bound ([summation](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L281-L286)).
+
+    At the call site (`P.M71019:107`), $P$ and $Q$ are the two approximation pieces. Their separate bounds then give the combined bound above.
 12. Transfer the test-function upper bound across the decomposition `F = target + (w047994 + w260135)` using `D.w689551`: `D.w874905 T δ' F ≤ −κR² + C(R+u0) + κ/4·R²` (`P.M71019:114–121`).
+
+    The transfer uses `D.w689551`, reading name [`pairing_perturbation_le`](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L289-L294) in `P.M27915`. For interval-integrable families $F$ and $P$ with finite energies, it bounds the change in the pairing `D.explicitFormulaPairing` (`D.w874905`) when $P$ is added to $F$.
+
+    The bound is `D.coefNormSum` (`D.w502354`) times $2\sqrt{E_F E_P}+E_P$. Here $E_F$ and $E_P$ are the real values of the energies `D.weightedL2Energy T δ F` and `D.weightedL2Energy T δ P` (`D.w172219`). The hypothesis $0<\delta$ is not used in the proof.
+
+    The proof writes the pairing difference as a sum over $k$ of integrals ([difference](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L296-L305)). Finite energy for $F+P$ comes from the energy bound for a sum. Each pairing integral is integrable, so the integrals subtract term by term.
+
+    Pointwise, expanding the correlation for $F+P$ leaves two cross terms and one $P$ term ([pointwise bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L194-L215)). Each term is bounded by the coefficient norm sum for that $k$, the weight $|D.\mathtt{v668546}\ k\ \delta\ t|$, and products of square roots of the summed squared transform norms. The two cross terms give the factor $2$.
+
+    Integrating that bound uses integrability of the cross integrand ([cross integrability](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L174-L192)) and of the $P$ energy integrand ([weighted energy](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L141-L147)).
+
+    The cross integral is bounded by a product of square roots ([cross bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L217-L255)). The integrand is rewritten as a product of two square roots, and Hölder with exponents $2$ and $2$ applies.
+
+    Each index $k$ contributes at most the total energy, since all terms are nonnegative ([per-index bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L306-L317)). Summing over $k$ gives the stated bound ([summation](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L318-L344)).
+
+    At the call site (`P.M71019:119`), $F$ is the target family and $P$ is `w047994 + w260135`. The upper half of the absolute bound, the target bound, and the tolerance bound from step 3 give the inequality above.
 13. The squared-norm bound of step 6 controls both the prime-sum error coefficient and the pole coefficient: `(w686899 + w145145/(2π))·∑∫F² ≤ (|w686899| + |w145145|/(2π))·C0·u0` (`P.M71019:128–135`).
 14. Substitute the identity and the bounds: the prime sum is at least `w620971 − 1` minus the pole term minus `(1/2π)(−κR² + C(R+u0) + κ/4·R²)` (`P.M71019:139–143`), while the upper bound of step 2 gives `(1/2π)(3κ/4)R² ≤ 1 + (1/2π)C(R+u0) + (w417772 − w620971) +` the controlled error (`P.M71019:144–148`).
 15. The upper bound `w540136` controls the difference `w417772 − w620971`. Use `hS` for the squared-norm contribution. The resulting right side is strictly below the left side by `w619423`, the numerical estimate chosen in step 5 and applied in `P.M71019:53`. Lean finishes by linear arithmetic (`P.M71019:149`).
@@ -764,10 +906,9 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
-- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
-- The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
-- The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
+- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
+- The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
+- The assembly inputs `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`). The input `w201118` is traced where it is first used above; its packages `hH` and `hR` remain hypotheses there.
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
@@ -852,6 +993,12 @@ divided by $|G|$. Writing $u=1+1/(2\varepsilon)$, the additive term is
 $$
 A\left[R^2\bigl(|C_1|\log u+\delta u\bigr)+(1+|C_1|)R\right].
 $$
+
+The sum itself is [`primeShiftCorrelation`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L29-L33) (`w417772`). It runs over primes $K_0<p\le e^T$. For each such prime, the power $j$ runs from $1$ to $\lfloor T/\log p\rfloor$, so $p^j\le e^T$. Each term carries a factor $\log p$.
+
+Inside, each group element $c$ is weighted by the share $\mathrm{sh}\,c\,p$. Each $\tau$ then contributes the integral of $f_\tau(u-j\log p)f_{c^j\tau}(u)e^{-u}$ over $[0,T]$. At the call site (`P.M32764:34`), $f$ is the half-twist [`expHalfTwist`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L29-L30), so $f_\tau(u)=e^{u/2}F_\tau(u)$. The two exponential factors and $e^{-u}$ combine to $e^{-j\log p/2}=p^{-j/2}$.
+
+The damped sum [`primeSumFunctional`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L32-L36) has the same shape, with an extra factor $e^{-\delta j\log p}$ in each term. Setting $\delta=0$ in that definition gives this sum at the same cutoff.
 
 The additional estimate used in step 2 has a different role.
 [The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)

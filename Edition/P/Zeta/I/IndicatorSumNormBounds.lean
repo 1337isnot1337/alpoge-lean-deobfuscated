@@ -27,12 +27,12 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 theorem auxiliary_at_height_eq_rectangleSum {g : ExtendedGridPoint} (sc : InfiniteDepthScaling) (s : RectangleRepresentation g) (hf : ∀ i, s.f i ≤ sc.n) {P : ℕ}
     (hP : 3 * Real.exp (g.K * g.η) ≤ P) :
-    s.auxiliary_structure_of_components (g.β * Real.exp (g.K * g.η)) (heightScale5 sc g) P = s.weightedRectangleSum := by
+    s.cappedRectangleSumAboveCutoff (g.β * Real.exp (g.K * g.η)) (heightScale5 sc g) P = s.weightedRectangleSum := by
   have hβ := g.betaPos
   have hη := g.etaPos
   have hE := Real.exp_pos ((g.K : ℝ) * g.η)
   have hP0 : (0 : ℝ) < P := lt_of_lt_of_le (by positivity) hP
-  unfold RectangleRepresentation.auxiliary_structure_of_components RectangleRepresentation.weightedRectangleSum heightScale5
+  unfold RectangleRepresentation.cappedRectangleSumAboveCutoff RectangleRepresentation.weightedRectangleSum heightScale5
   rw [Finset.filter_true_of_mem]
   · refine Finset.sum_congr rfl fun i hi => ?_
     have hiLt : i < g.K := Finset.mem_range.mp hi
@@ -59,8 +59,8 @@ theorem auxiliary_at_height_eq_rectangleSum {g : ExtendedGridPoint} (sc : Infini
       nlinarith
     linarith
 
-theorem rectangle_sum_zero {g : ExtendedGridPoint} (s : RectangleRepresentation g) (hi : ℝ) (P : ℕ) : s.auxiliary_structure_of_components hi 0 P = 0 := by
-  unfold RectangleRepresentation.auxiliary_structure_of_components
+theorem rectangle_sum_zero {g : ExtendedGridPoint} (s : RectangleRepresentation g) (hi : ℝ) (P : ℕ) : s.cappedRectangleSumAboveCutoff hi 0 P = 0 := by
+  unfold RectangleRepresentation.cappedRectangleSumAboveCutoff
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [min_eq_right (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg g.betaPos.le (Real.exp_pos _).le)), mul_zero]
 

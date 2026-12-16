@@ -110,7 +110,7 @@ theorem ThetaUniformization3.exists_lower_dim_of_stable_projection [NumberField 
   obtain ⟨B, F, ch, S, ker, hKerSpec, coord, -⟩ := galois_action_criterion K (e := e) embeds (fun n z n₀ q => by
       obtain ⟨a, rfl⟩ := W.surjective z
       rw [← map_nsmul, mem, map_nsmul, map_nsmul] at q
-      obtain ⟨P, hP⟩ := Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl n₀ q
+      obtain ⟨P, hP⟩ := Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl n₀ q
       exact point P a hP) fun σ => by
     have h : (σ.1 : ℂ →+* ℂ).comp (e.comp (algebraMap K AlgNumbers)) = e.comp (algebraMap K AlgNumbers) :=
       RingHom.ext fun z => σ.2 _ ⟨z, z.2, rfl⟩

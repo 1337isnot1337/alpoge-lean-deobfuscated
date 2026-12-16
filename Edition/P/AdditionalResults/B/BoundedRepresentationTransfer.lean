@@ -45,7 +45,7 @@ theorem base_proof (derivation_space_properties_proof : UniformBounds2.Derivatio
 
 variable [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L]
 
-theorem translateWitt (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (j : K →ₐ[k] L) (f : FinitelyGeneratedExtension k K) (interp : FinitenessOverClosure k K)
+theorem translateWitt (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (j : K →ₐ[k] L) (f : FinitelyGeneratedExtension k K) (interp : FinitenessOverClosure k K)
     (fr : GridBoundary F j) (w : ℕ) : HasResidualProperty k K w ↔ HasResidualProperty F L w := by
   classical
   have := charZero_of_algebra k F
@@ -53,23 +53,23 @@ theorem translateWitt (left_supplement_of_base : UniformBounds2.AnalyticFrameCoo
   have := Fintype.ofFinite σ
   have hTrBasis : IsTranscendenceBasis F (j ∘ z) :=
     (FieldTensorLift.algebraicIndependent_comp_of_trdeg_eq j tb fr.1 fr.2).isTranscendenceBasis_iff_isAlgebraic.2 (FieldTensorLift.curve_valuation_ratio_cases j tb fr.1)
-  obtain ⟨D, hCoeffs4, -⟩ := (left_supplement_of_base k K f σ z tb).1
-  obtain ⟨D', hExtendedInput, -⟩ := (left_supplement_of_base F L (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 f) σ _ hTrBasis).1
-  have e := lower_comparison_of_hypotheses k F L K j interp fr σ z D D' w hCoeffs4 hExtendedInput
+  obtain ⟨D, hCoeffs4, -⟩ := (hDualDerivations k K f σ z tb).1
+  obtain ⟨D', hExtendedInput, -⟩ := (hDualDerivations F L (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 f) σ _ hTrBasis).1
+  have e := hDerivationBaseChange k F L K j interp fr σ z D D' w hCoeffs4 hExtendedInput
   refine ⟨fun h => ⟨σ, inferInstance, inferInstance, _, D', hExtendedInput, ?_⟩,
-    fun h => ⟨σ, inferInstance, inferInstance, z, D, hCoeffs4, dropUnit j (toTensor2.1 k F L K j f interp fr).2.1 ?_⟩⟩
+    fun h => ⟨σ, inferInstance, inferInstance, z, D, hCoeffs4, dropUnit j (hBaseChange.1 k F L K j f interp fr).2.1 ?_⟩⟩
   · rw [e]
     exact up j fr.1 (cubicResidual_property_of_level derivation_space_properties_proof h hCoeffs4)
   · rw [← e]
     exact cubicResidual_property_of_level derivation_space_properties_proof h hExtendedInput
 
-theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (down2 : UniformBounds2.GeneralTypeDescends) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) [Algebra Qbar k] {n w : ℕ}
+theorem mid (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (down2 : UniformBounds2.GeneralTypeDescends) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) [Algebra Qbar k] {n w : ℕ}
     (h : ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] [Algebra Qbar k], FinitelyGeneratedExtension Qbar k → FinitenessOverClosure k K →
       Algebra.trdeg k K = n → GeneralType2 k K → HasResidualProperty k K w) (interp : FinitenessOverClosure k K) (t : Algebra.trdeg k K = n)
     (gt : GeneralType2 k K) : HasResidualProperty k K w := by
   obtain ⟨k₁, K₁, fr, f₁, f₂, hSpec⟩ := GeneralTypeDescentAndProducts.transportModel Qbar gt.1 interp
   have := charZero_of_algebra Qbar k₁
-  exact (translateWitt left_supplement_of_base toTensor2 lower_comparison_of_hypotheses derivation_space_properties_proof K₁.val f₂ hSpec fr w).1 (h k₁ K₁ f₁ hSpec (fr.2.symm.trans t) (down2 k₁ k K K₁ K₁.val f₂ fr gt))
+  exact (translateWitt hDualDerivations hBaseChange hDerivationBaseChange derivation_space_properties_proof K₁.val f₂ hSpec fr w).1 (h k₁ K₁ f₁ hSpec (fr.2.symm.trans t) (down2 k₁ k K K₁ K₁.val f₂ fr gt))
 
 theorem hAuxBound6 : UniformBounds2.GeneralPositionBoundAssembly := by
   intro left_supplement_of_base sub down2 toTensor2 _ lower_comparison_of_hypotheses derivation_space_properties_proof _ form_homogeneous_quotient hm0 n

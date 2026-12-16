@@ -52,10 +52,10 @@ structure withinBounds (z : 𝒜 → ℝ) (a : σ × Fin n → ℝ≥0) (D : ℝ
   left_independent_input_proof : c ≤ L.U
 def Base (z : ℝ) : Prop := ∀ (j : Fin n) (Z : Unit → IntegerObservable), JointLawApproximation Z (fun _ => z) 0 → ∃ (y : A.M.F) (R : ℕ),
   A.AdmissibleData R (L.h / 2) y ∧ L.S.IsWittRepresentation Z (fun _ _ : Unit => 1) (Pi.single ((), j) 1) y (L.ε / 2) (100 * L.π) (L.μ₁ / 2)
-def convolveMatrix (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
+def floorExpHalf (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
 def preliminary_hypotheses (x : ℝ) : ℕ → ℝ → Finset ℝ
   | 0, z => {z}
-  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (convolveMatrix z))
+  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (floorExpHalf z))
 end LiftParameters
 
 def blockDiagWeights {R 𝒜 𝒜' σ σ' : Type} [Zero R] (w : σ → 𝒜 → R) (w' : σ' → 𝒜' → R) : σ ⊕ σ' → 𝒜 ⊕ 𝒜' → R
@@ -133,8 +133,8 @@ def FullMonomialRowLift : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : Li
 def HalvingRecursionStep : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.Admissible6 → ∀ (G : BoundedInterpolationData A.F n (L.U ^ 13) L.H), L.CountingAndHeightBounds G 0 →
   ∀ (z : ℝ) (j : Fin n) (c c' : ℕ), 10 * L.x ≤ z → z ≤ 2 * L.J → c + c' + 5 ≤ L.U →
   L.monomialRowLift G (z / 2 + 3 * L.x) j (((j : ℕ) + 1) * L.κ₁ * (z / 2 + 3 * L.x)) c →
-  (∀ i : Fin n, (i : ℕ) + 1 = j → L.monomialRowLift G (z - Real.log (LiftParameters.convolveMatrix z)) i
-    (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.convolveMatrix z))) c') →
+  (∀ i : Fin n, (i : ℕ) + 1 = j → L.monomialRowLift G (z - Real.log (LiftParameters.floorExpHalf z)) i
+    (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.floorExpHalf z))) c') →
   L.monomialRowLift G z j (((j : ℕ) + 1) * L.κ₁ * z) (c + c' + 5)
 def IteratedHalvingLift : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.Admissible6 → ∀ (G : BoundedInterpolationData A.F n (L.U ^ 13) L.H) (p : ℕ), L.CountingAndHeightBounds G p →
   ∀ (z : ℝ) (j : Fin n), 2 ^ p * (L.H + 10 * L.x) ≤ z → z ≤ 2 * L.J →

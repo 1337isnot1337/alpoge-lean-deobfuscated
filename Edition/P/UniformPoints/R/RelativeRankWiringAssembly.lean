@@ -1,7 +1,7 @@
 /- Reading edition
-Combines orbit-cardinality rank bounds, the Jacobian valuation framework, coefficient
-compatibility and coordinate weight inputs into a further downstream statement about
-relative ranks.
+Proves algebraicity of functions integral in the specified
+charts using adapted valuation estimates, chart Wronskians
+and the properties of derivation spaces and adapted bases.
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -15,7 +15,7 @@ open MvPolynomial Set
 open UniformBounds2 (inWidth HasLogJacobianValuationBound mem_weightedDerivationSpace_iff)
 open UniformPoints2.ValuationHeights
 
-theorem perm_apply_eq_of_fixes_torsion (relfinrank_bounds_of_orbit_card : UniformPoints2.W.AdaptedValuationEstimates) (hChartWronskian2 : UniformPoints2.chartWronskianProperties) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : UniformPoints2.W.integralFunctionsAlgebraic := by
+theorem integral_functions_algebraic_of_valuation_estimates (relfinrank_bounds_of_orbit_card : UniformPoints2.W.AdaptedValuationEstimates) (hChartWronskian2 : UniformPoints2.chartWronskianProperties) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : UniformPoints2.W.integralFunctionsAlgebraic := by
   intro s k K _ _ _ _ fg σ _ _ z D hDProp _ _ _ M _ x l u x1 top hTopBound rel hRel _ j f hf
   have lv := derivation_space_properties_proof k K fg σ z D hDProp
   choose p p0 hp using fun q : Fin M × (σ → Fin M) => Invariant2.den (k := k) (fun a => x (q.2 a) / x q.1) f

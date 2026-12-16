@@ -17,23 +17,23 @@ open Complex
 
 variable {G : Type*} [Group G] [Fintype G] {sh : G → ℕ → ℝ}
 
-noncomputable def hEvalEq6 (θ φ : G → ℂ) : ℂ :=
+noncomputable def correlationForm (θ φ : G → ℂ) : ℂ :=
   ∑ σ : G, θ σ * ∑ τ : G, φ (σ * τ) * starRingEnd ℂ (φ τ)
 
 theorem correlationForm_real_smul (θ φ : G → ℂ) (c : ℝ) :
-    hEvalEq6 θ (fun τ => (c : ℂ) * φ τ) = ((c ^ 2 : ℝ) : ℂ) * hEvalEq6 θ φ := by
-  simp only [hEvalEq6, map_mul, Complex.conj_ofReal, Finset.mul_sum]
+    correlationForm θ (fun τ => (c : ℂ) * φ τ) = ((c ^ 2 : ℝ) : ℂ) * correlationForm θ φ := by
+  simp only [correlationForm, map_mul, Complex.conj_ofReal, Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => ?_
   push_cast
   ring
 
 theorem correlationForm_conj (θ φ : G → ℂ) :
-    hEvalEq6 (fun σ => starRingEnd ℂ (θ σ)) (fun τ => starRingEnd ℂ (φ τ)) =
-      starRingEnd ℂ (hEvalEq6 θ φ) := by
-  simp only [hEvalEq6, map_sum, map_mul, Complex.conj_conj]
+    correlationForm (fun σ => starRingEnd ℂ (θ σ)) (fun τ => starRingEnd ℂ (φ τ)) =
+      starRingEnd ℂ (correlationForm θ φ) := by
+  simp only [correlationForm, map_sum, map_mul, Complex.conj_conj]
 
 theorem correlationForm_const_add_of_sum_zero (θ e : G → ℂ) (h0 : ∑ σ : G, θ σ = 0) (B : ℂ) :
-    hEvalEq6 θ (fun τ => B + e τ) = hEvalEq6 θ e := by
+    correlationForm θ (fun τ => B + e τ) = correlationForm θ e := by
   have key : ∀ σ : G, ∑ τ : G, (B + e (σ * τ)) * starRingEnd ℂ (B + e τ) =
       (∑ τ : G, (B * starRingEnd ℂ B + B * starRingEnd ℂ (e τ) + e τ * starRingEnd ℂ B)) +
         ∑ τ : G, e (σ * τ) * starRingEnd ℂ (e τ) := by
@@ -42,14 +42,14 @@ theorem correlationForm_const_add_of_sum_zero (θ e : G → ℂ) (h0 : ∑ σ : 
       Fintype.sum_equiv (Equiv.mulLeft σ) _ _ (fun τ => rfl)
     simp only [map_add, add_mul, mul_add, Finset.sum_add_distrib, hs]
     ring
-  unfold hEvalEq6
+  unfold correlationForm
   simp_rw [key, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, h0, zero_mul, zero_add]
 
 theorem norm_correlationForm_sub_le (θ φ e : G → ℂ) {a b : ℝ} (ha : ∀ τ, ‖φ τ‖ ≤ a)
     (hb : ∀ τ, ‖e τ‖ ≤ b) :
-    ‖hEvalEq6 θ (fun τ => φ τ + e τ) - hEvalEq6 θ φ‖ ≤
+    ‖correlationForm θ (fun τ => φ τ + e τ) - correlationForm θ φ‖ ≤
       (∑ σ : G, ‖θ σ‖) * (Fintype.card G * (2 * a * b + b ^ 2)) := by
-  unfold hEvalEq6
+  unfold correlationForm
   rw [← Finset.sum_sub_distrib, Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun σ _ => ?_)
   rw [← mul_sub, norm_mul]
@@ -77,7 +77,7 @@ theorem norm_correlationForm_sub_le (θ φ e : G → ℂ) {a b : ℝ} (ha : ∀ 
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 theorem exists_bounded_negative_witness {θ : G → ℂ} (h : ¬ isPositiveType θ) :
-    ∃ φ : G → ℂ, (∀ τ, ‖φ τ‖ ≤ 1) ∧ (hEvalEq6 θ φ).re < 0 := by
+    ∃ φ : G → ℂ, (∀ τ, ‖φ τ‖ ≤ 1) ∧ (correlationForm θ φ).re < 0 := by
   simp only [isPositiveType, not_forall, not_le] at h
   obtain ⟨φ, hφ⟩ := h
   set c : ℝ := 1 + ∑ τ : G, ‖φ τ‖ with hcDef
@@ -92,13 +92,13 @@ theorem exists_bounded_negative_witness {θ : G → ℂ} (h : ¬ isPositiveType 
     exact mul_neg_of_pos_of_neg (by positivity) hφ
 
 theorem correlationForm_re_eq_re_add_im {θ : G → ℂ} (hθ : ∀ σ, starRingEnd ℂ (θ σ) = θ σ) (φ : G → ℂ) :
-    (hEvalEq6 θ φ).re = (hEvalEq6 θ (fun τ => ((φ τ).re : ℂ))).re +
-      (hEvalEq6 θ (fun τ => ((φ τ).im : ℂ))).re := by
+    (correlationForm θ φ).re = (correlationForm θ (fun τ => ((φ τ).re : ℂ))).re +
+      (correlationForm θ (fun τ => ((φ τ).im : ℂ))).re := by
   have hThetaReal : ∀ σ, (θ σ).im = 0 := fun σ => by
     have := congrArg Complex.im (hθ σ)
     simp only [Complex.conj_im] at this
     linarith
-  simp only [hEvalEq6, Complex.re_sum, Complex.mul_re, Complex.im_sum, hThetaReal, zero_mul, sub_zero,
+  simp only [correlationForm, Complex.re_sum, Complex.mul_re, Complex.im_sum, hThetaReal, zero_mul, sub_zero,
     Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, ← Finset.sum_add_distrib,
     ← mul_add]
   refine Finset.sum_congr rfl fun σ _ => ?_
@@ -108,23 +108,23 @@ theorem correlationForm_re_eq_re_add_im {θ : G → ℂ} (hθ : ∀ σ, starRing
 
 theorem exists_real_negative_witness {θ : G → ℂ} (hθ : ∀ σ, starRingEnd ℂ (θ σ) = θ σ)
     (h : ¬ isPositiveType θ) :
-    ∃ x : G → ℝ, (∀ τ, |x τ| ≤ 1) ∧ (hEvalEq6 θ (fun τ => (x τ : ℂ))).re < 0 := by
+    ∃ x : G → ℝ, (∀ τ, |x τ| ≤ 1) ∧ (correlationForm θ (fun τ => (x τ : ℂ))).re < 0 := by
   obtain ⟨φ, hφ1, hφ⟩ := exists_bounded_negative_witness h
   rw [correlationForm_re_eq_re_add_im hθ] at hφ
-  by_cases hx : (hEvalEq6 θ (fun τ => ((φ τ).re : ℂ))).re < 0
+  by_cases hx : (correlationForm θ (fun τ => ((φ τ).re : ℂ))).re < 0
   · exact ⟨fun τ => (φ τ).re, fun τ => (Complex.abs_re_le_norm _).trans (hφ1 τ), hx⟩
   · refine ⟨fun τ => (φ τ).im, fun τ => (Complex.abs_im_le_norm _).trans (hφ1 τ), ?_⟩
     linarith
 
 theorem order_sum_eq_correlationForm_re (D : LogDerivDecomposition sh) (T t : ℝ) (F : G → ℝ → ℝ) :
     ∑ k, (analyticOrderNatAt (D.fn k) (1 / 2 + t * I) : ℝ) * (D.weightedGroupCorrelation T k F F t).re =
-      (hEvalEq6 (D.weightedZeroMultiplicity t) (fun τ => truncFourier T (F τ) t)).re := by
+      (correlationForm (D.weightedZeroMultiplicity t) (fun τ => truncFourier T (F τ) t)).re := by
   have h1 : ∀ k, (analyticOrderNatAt (D.fn k) (1 / 2 + t * I) : ℝ) * (D.weightedGroupCorrelation T k F F t).re =
       (((analyticOrderNatAt (D.fn k) (1 / 2 + t * I) : ℝ) : ℂ) * D.weightedGroupCorrelation T k F F t).re :=
     fun k => (Complex.re_ofReal_mul _ _).symm
   simp_rw [h1, ← Complex.re_sum]
   congr 1
-  simp only [LogDerivDecomposition.weightedGroupCorrelation, hEvalEq6, LogDerivDecomposition.weightedZeroMultiplicity, Finset.mul_sum, Finset.sum_mul]
+  simp only [LogDerivDecomposition.weightedGroupCorrelation, correlationForm, LogDerivDecomposition.weightedZeroMultiplicity, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Finset.sum_comm]

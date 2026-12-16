@@ -72,9 +72,9 @@ theorem UniformizationData.exists_bounded_field_of_torsion_fixed [NumberField K]
     ∃ (L : ComplexSubfield) (_ : NumberField L), finrank ℚ L ≤ D ∧
       (discr L).natAbs ≤ 3 ^ (selfPowerBound D * (n * n.factorial + n + 1)) ∧ ∀ σ : AbelianVarietyGalois.Invariant2 (e '' K),
         (∀ x : L, σ.1 (e x) = e x) → ∀ y, N • y = 0 → X.action σ y = y := by
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) N₀
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) N₀
   obtain ⟨L, _, -, deg, fix⟩ := exists_torsion_field_degree_bound (DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 (model5 A))) fin
-    ((Torsion5.convolveMatrix _ (model5 A) _ N₀).2.le.trans (Nat.pow_le_pow_right N₀.bot_lt
+    ((Torsion5.geometric_divisibility_and_torsion _ (model5 A) _ N₀).2.le.trans (Nat.pow_le_pow_right N₀.bot_lt
       (Nat.mul_le_mul_left 2 (F.dim_eq.trans_le hg)))) (GeometricPointStabilizers.exists_common_finite_support fin)
   replace deg := (deg.trans (Nat.mul_le_mul_left _ hb)).trans (le_self_add.trans hD)
   obtain ⟨S, out, size⟩ := exists_effective_form K n

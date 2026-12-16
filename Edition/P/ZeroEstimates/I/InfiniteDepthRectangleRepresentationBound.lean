@@ -203,7 +203,7 @@ theorem exists_harmonic_decomposition_norm_bounds (hH : BandApproximantExists) (
       Eqv r ∧ (∀ G, Uniform2 G → (r G).mean2 = 0) ∧
       ∀ (X : ∀ α, SampleDomain → ZMod (q α)) (Rx : ∀ α, SampleDomain → Fin (v α)) (G : SampleDomain → Θ),
         Uniform2 (pair2 (pair2 (fun ω α => X α ω) (fun ω α => Rx α ω)) G) →
-        ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α) P - g.β / (2 * sc.T)) ≤
+        ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α) P - g.β / (2 * sc.T)) ≤
             (w.A.pl P).b (w.combinedApproximant J X) ((w.A.pl P).nu2 ((coneSum Finset.univ fun α =>
               (s α).toNNReal • partitionValue w.A.toEquivariantModel
                 (fun ω => (((X α ω).val : ZMod (P : ℕ)), (X α ω).val / Ω α, Rx α ω))) ⊞₂ r G)) ∧
@@ -258,12 +258,12 @@ theorem exists_harmonic_decomposition_norm_bounds (hH : BandApproximantExists) (
   have hKey := local_pairing_partition_sum_bound ST hVSub hf hP hcard hs hs₀ hSZeroLeBetaT hqz hzBound Ω hOneLeOmega hTPowLeOmega hOmegaMulLeD hDBound21 _ _ G Y₀ X'' hPowEq hXe
   have hnorm := norm_full_realization_le ST hVSub hf hP hcard hs hs₀ hSZeroLeBetaT hqz hzBound Ω hOneLeOmega hDBound21 _ _ G hU'
   refine ⟨?_, by rw [← hSZeroCoe]; exact hnorm.1, by rw [← hSZeroCoe]; exact hnorm.2⟩
-  have hEval : ∀ α, (S α).auxiliary_structure_of_components (hi α) (s α) P = s α * (crossEnergy sc.n (S α).toBoundedStep
+  have hEval : ∀ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α) P = s α * (crossEnergy sc.n (S α).toBoundedStep
       (scaledTowerProfile g (S α) (hi α) (s α) P (s α) 0) - totalWeight5 sc.n (scaledTowerProfile g (S α) (hi α) (s α) P (s α) 1)) := by
     intro α
     rcases hs α with h0 | ⟨h1, _⟩
     · rw [h0, zero_mul]
-      unfold RectangleRepresentation.auxiliary_structure_of_components
+      unfold RectangleRepresentation.cappedRectangleSumAboveCutoff
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [min_eq_right (mul_nonneg (Nat.cast_nonneg _) (mul_pos g.betaPos (Real.exp_pos _)).le)]
       ring
@@ -288,7 +288,7 @@ theorem exists_harmonic_decomposition_norm_bounds (hH : BandApproximantExists) (
   have hF0 : 0 ≤ conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := Real.sqrt_nonneg _
   have hErrorEstimate := total_error_le_half_scaled_weight hT g.betaPos (Nat.cast_nonneg _) hcard hzBound s₀.2 hSZeroLeBetaT ST.e'' hPhiNonneg5 hΦ hF0 hF
     (η := Fintype.card σ * g.β / sc.T ^ 3) rfl
-  have hsum : ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α) P - g.β / (2 * sc.T)) =
+  have hsum : ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α) P - g.β / (2 * sc.T)) =
       ∑ α, s α * (crossEnergy sc.n (S α).toBoundedStep (scaledTowerProfile g (S α) (hi α) (s α) P (s α) 0) -
         totalWeight5 sc.n (scaledTowerProfile g (S α) (hi α) (s α) P (s α) 1)) - Fintype.card σ * g.β / (2 * sc.T) := by
     rw [Finset.sum_sub_distrib]

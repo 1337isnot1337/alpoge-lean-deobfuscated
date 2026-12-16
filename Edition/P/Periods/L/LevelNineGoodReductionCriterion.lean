@@ -107,7 +107,7 @@ theorem inertia_fixed_iff_three_and_balanced (b : TorsionUniformization A X π) 
   have mem : ∀ z ∈ M, (γ ^ k).1 z = z := fun z hz => LinearMap.congr_fun (β.ext (f₁ := ((γ ^ k).1.toRingHom.toRatAlgHom.comp
     M.val).toLinearMap) (f₂ := M.val.toLinearMap) fun i => hk _ (by simp)) ⟨z, hz⟩
   have f' : ActsByResiduePower ι 1 (γ ^ k).1 := by simpa only [one_pow] using residuePower_pow f k
-  refine fix_three_power_of_fix_three (fun n z => (Torsion5.convolveMatrix K A n z).1) (DistribMulAction.toAddMonoidEnd _ _ γ)
+  refine fix_three_power_of_fix_three (fun n z => (Torsion5.geometric_divisibility_and_torsion K A n z).1) (DistribMulAction.toAddMonoidEnd _ _ γ)
     (three γ f) k₀ fun j P o => ?_
   rw [← map_pow]
   refine fixed_of_torsion_unipotent m₀ (fun N P n o => ?_) _ P (odd j) o

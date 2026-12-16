@@ -1,7 +1,7 @@
 /- Reading edition
-Proves from the core foundations the asymptotic restriction property, producing a
-compatible family of weights whose valuative behaviour characterizes tagged derivative
-growth at generic points.
+Constructs compatible proportionality factors for the Jacobian
+minors from the hypotheses on the core. The factors give a frame
+witness for reading off bounds on valuations of derivatives.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap

@@ -13,9 +13,9 @@ namespace UniformPoints2.DescendedSections
 open MvPolynomial IntermediateField Set
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 
-theorem sum_product_of_injective_placement (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dichotomy4 : UniformBounds2.jacobianBoundOrAdaptedBasis) (uniformBound5 : UniformBounds2.LocalSeparationAndMonogenicity) (coordBounds2 : UniformBounds2.localJacobianBoundProperties) (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) : UniformPoints2.AbsoluteValueDegreeRepresentation := by
+theorem sum_product_of_injective_placement (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (dichotomy4 : UniformBounds2.jacobianBoundOrAdaptedBasis) (uniformBound5 : UniformBounds2.LocalSeparationAndMonogenicity) (coordBounds2 : UniformBounds2.localJacobianBoundProperties) (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) : UniformPoints2.AbsoluteValueDegreeRepresentation := by
   intro k K _ _ _ _ fg σ _ _ u D coordForm ac m m0 f hNotBound
-  obtain ⟨O, hRight, hNotHeight⟩ : ∃ O, UniformBounds2.RelativeDerivation k O ∧ ¬ UniformBounds2.HasLogJacobianValuationBound D O m f 1 := by
+  obtain ⟨O, hRight, hNotHeight⟩ : ∃ O, UniformBounds2.IsDiscreteValuationRingOver k O ∧ ¬ UniformBounds2.HasLogJacobianValuationBound D O m f 1 := by
     by_contra n
     exact hNotBound fun O d => by_contra fun a => n ⟨O, d, a⟩
   obtain ⟨-, a2, a3⟩ := coordBounds2 k K fg σ u D coordForm O hRight
@@ -25,7 +25,7 @@ theorem sum_product_of_injective_placement (left_supplement_of_base : UniformBou
     | base => exact h f
     | succ n _ ih => simpa only [mul_one] using (a3 _ _ _ ih).2.1 _ _ _ (h 1))
   rw [a2 w i m f 1 hwSpec un, one_mul] at hNotHeight
-  obtain ⟨⟨D', hDualD, -⟩, ch⟩ := left_supplement_of_base k K fg σ w hwSpec.1
+  obtain ⟨⟨D', hDualD, -⟩, ch⟩ := hDualDerivations k K fg σ w hwSpec.1
   have hProdOne : map_log_jacobian_det D w * map_log_jacobian_det D' u = 1 := ((ch u D coordForm).2 D' hDualD u).symm.trans (UniformBounds2.AdaptedBasisValuations.jacobian_dual_eq_one coordForm.dual)
   have g1 : f * map_log_jacobian_det D' u ^ m ∉ O := fun o => hNotHeight (by
     have : f = f * map_log_jacobian_det D' u ^ m * map_log_jacobian_det D w ^ m := by rw [mul_assoc, ← mul_pow, mul_comm (map_log_jacobian_det D' u), hProdOne, one_pow, mul_one]

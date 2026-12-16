@@ -16,11 +16,11 @@ open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChang
 open DerivationHeights.ModPReduction.Preliminaries12 (reduce_mul4 reduce_algebraMap2)
 open Coordinates4 (Qbar)
 open UniformBounds2.WronskianHeightBounds
-theorem uniformCoordinateBound_of_algebraic (fix : UniformBounds2.integralFunctionsAlgebraic) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformBounds2.FrobeniusFiltrationChain := by
+theorem uniformCoordinateBound_of_algebraic (fix : UniformBounds2.integralFunctionsAlgebraic) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformBounds2.FrobeniusFiltrationChain := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D _ hOmegaPos ht hD _ _ W hW m hm N ρ E V K D' h' hApprox lt hExponent ch hGroupLaw ld
   have := boundedStrip_of_finiteType hOmegaPos
   have := boundedStrip_of_finiteType h'.fg
-  obtain ⟨D₀, h₀⟩ := (left_supplement_of_base Qbar Ω hOmegaPos τ t ht).1.exists
+  obtain ⟨D₀, h₀⟩ := (hDualDerivations Qbar Ω hOmegaPos τ t ht).1.exists
   have := Module.Finite.iff_fg.2 hApprox
   obtain ⟨g, hg⟩ : ∃ g : Fin (Module.finrank Ω V) → R, span Ω (range g) = V := ⟨V.subtype ∘ Module.finBasis Ω V, by
     rw [range_comp, ← Submodule.map_span, Module.Basis.span_eq, Submodule.map_top, Submodule.range_subtype]⟩

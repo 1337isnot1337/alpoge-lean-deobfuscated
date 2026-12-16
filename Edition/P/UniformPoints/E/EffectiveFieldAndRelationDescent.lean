@@ -277,7 +277,7 @@ theorem bounded_generators_of_defect_ideal_equations (hTupleBounds3 : ImportedFr
     ⟨FractionRing (_ ⧸ p), inferInstance, inferInstance, algebraMap (_ ⧸ p) _ ∘ fun i => Ideal.Quotient.mkₐ Qbar p (X i), fun Q => by
       rw [aeval_algebraMap_apply, ← comp_aeval_apply, aeval_X_left_apply, map_eq_zero_iff _ (IsFractionRing.injective _ _)]
       exact Ideal.Quotient.eq_zero_iff_mem⟩
-  obtain ⟨φ, hφ⟩ := ValuationBoundAssembly.S.exists_int_lift_of_reduction e top (x ∘ Sum.inl) fun P => by
+  obtain ⟨φ, hφ⟩ := ValuationBoundAssembly.S.exists_algHom_of_same_polynomial_relations e top (x ∘ Sum.inl) fun P => by
     rw [← aeval_rename, hx]
     exact ⟨fun a => (r P).1 (le a), fun a => h.le (J := p.comap (rename Sum.inl)) (fun Q q s => hpProp (Ideal.subset_span (.inr ⟨Q, ⟨q, s⟩, rfl⟩))) a⟩
   let _ : Algebra Ω E := φ.toRingHom.toAlgebra

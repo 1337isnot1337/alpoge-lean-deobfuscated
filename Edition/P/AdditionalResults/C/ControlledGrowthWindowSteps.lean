@@ -36,7 +36,7 @@ def controlledGrowthSubmodule : Submodule k L where
     exact (boundedSubmodule2 D m _ k hO.2).smul_mem a (p D hD O hO π hπ)
 theorem mem_controlledGrowthSubmodule : g ∈ controlledGrowthSubmodule k μ t y ι m c b ↔ IsControlledGrowthFunction k μ t y ι m c b g := Iff.rfl
 
-theorem controlled_growth_map_of_compatible (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) [CharZero k] [Algebra k Ω] [Algebra Ω L'] [Algebra k L'] [IsScalarTower k Ω L] [IsScalarTower k Ω L']
+theorem controlled_growth_map_of_compatible (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) [CharZero k] [Algebra k Ω] [Algebra Ω L'] [Algebra k L'] [IsScalarTower k Ω L] [IsScalarTower k Ω L']
     [Fintype I'] [DecidableEq I'] {D₀ : κ → Derivation Ω R R} (hDeriv32 : Scheme2 k μ t y D₀) {ι' : I' → R →ₐ[Ω] L'} (e : I ≃ I') (α : L →ₐ[Ω] L')
     (hα : ∀ i a, α (ι i a) = ι' (e i) a) (scale2 : IsIndependentCompositum ι) (hActs : IsIndependentCompositum ι') (fg : FinitelyGeneratedExtension k L) (tb : IsTranscendenceBasis k (Z t y ι))
     (h : IsControlledGrowthFunction k μ t y ι m c b g) : IsControlledGrowthFunction k μ t y ι' m c b (α g) := by
@@ -53,13 +53,13 @@ theorem controlled_growth_map_of_compatible (left_supplement_of_base : UniformBo
   obtain ⟨π, rfl⟩ := sj π'
   have eqv : (O.valuation.comap (α : L →+* L')).IsEquiv (O.comap (α : L →+* L')).valuation :=
     Valuation.isEquiv_iff_val_le_one.2 fun {a} => (O.valuation_le_one_iff _).trans ((O.comap (α : L →+* L')).valuation_le_one_iff a).symm
-  have un : Uniform2 (O.comap (α : L →+* L')) π := ⟨fun z => hπ.1 (by rw [z, map_zero]), eqv.lt_one_iff_lt_one.1 hπ.2.1,
+  have un : IsValuationUniformizer (O.comap (α : L →+* L')) π := ⟨fun z => hπ.1 (by rw [z, map_zero]), eqv.lt_one_iff_lt_one.1 hπ.2.1,
     fun a p => (eqv a π).1 (hπ.2.2 _ (eqv.lt_one_iff_lt_one.2 p))⟩
   have o := (integral_or_comap_isDVR O hO.1 (α : L →+* L')).resolve_left fun a => by
     have p : O.valuation (α π⁻¹) ≤ 1 := (O.valuation_le_one_iff _).2 (a π⁻¹)
     rw [map_inv₀, map_inv₀, inv_le_one₀ ((Valuation.pos_iff _).2 hπ.1)] at p
     exact p.not_gt hπ.2.1
-  obtain ⟨D, hD, -⟩ := (left_supplement_of_base k L fg _ _ tb).1
+  obtain ⟨D, hD, -⟩ := (hDualDerivations k L fg _ _ tb).1
   have := hD.sector_and_auxiliary_inputs
   obtain ⟨ε, hz⟩ : ∃ ε : τ ⊕ I × κ ≃ τ ⊕ I' × κ, ∀ a, α (Z t y ι a) = Z t y ι' (ε a) :=
     ⟨Equiv.sumCongr (Equiv.refl τ) (e.prodCongr (Equiv.refl κ)), fun a => by
@@ -126,7 +126,7 @@ theorem controlled_window_criterion_proof (pow : UniformBounds2.GenericCompositu
 
 
 open DerivationHeights.ModPReduction.Preliminaries12 in
-theorem window_valuation_step_proof (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) (of_mem_span : UniformBounds2.FrobeniusStableSpanExists) : UniformBounds2.WindowValuationStep := by
+theorem window_valuation_step_proof (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) (of_mem_span : UniformBounds2.FrobeniusStableSpanExists) : UniformBounds2.WindowValuationStep := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D μ hTrdeg5 tb hD interp gt
   have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
   obtain ⟨W, hW⟩ := DerivationHeights.ModPReduction.definingMatrixHeightBound_holds (k := Qbar)
@@ -170,7 +170,7 @@ theorem window_valuation_step_proof (left_supplement_of_base : UniformBounds2.An
     rw [← e1, ev_antisymmetrize]
     refine sum_mem fun π _ => zsmul_mem ?_ _
     obtain ⟨α, hα⟩ := mp L' I ι' ((Equiv.prodCongrRight π).trans e).toEmbedding hActs
-    have g1 := controlled_growth_map_of_compatible left_supplement_of_base gt ((Equiv.prodCongrRight π).trans e) α hα scale2 hActs (hTrdeg5.trans fL) (isTranscendenceBasis_sum_elim tb (hPowPart κ y hD.tb)) (hgMem11 _ ha).1
+    have g1 := controlled_growth_map_of_compatible hDualDerivations gt ((Equiv.prodCongrRight π).trans e) α hα scale2 hActs (hTrdeg5.trans fL) (isTranscendenceBasis_sum_elim tb (hPowPart κ y hD.tb)) (hgMem11 _ ha).1
     rw [algHom_ev] at g1
     simp only [hα] at g1
     exact mem_controlledGrowthSubmodule.2 g1

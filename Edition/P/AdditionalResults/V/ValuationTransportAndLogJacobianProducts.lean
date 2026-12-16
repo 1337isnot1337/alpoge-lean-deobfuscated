@@ -55,12 +55,12 @@ section
 variable {k L σ : Type} [Field k] [Field L] [Algebra k L] [Fintype σ] [DecidableEq σ] {z : σ → L} {D : σ → Derivation k L L}
   {O : ValuationSubring L} {π : L}
 
-theorem height_conductor_bound_log_jacobian [CharZero k] (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) (o : RelativeDerivation k O) (p : Uniform2 O π) (w : σ → L) :
+theorem height_conductor_bound_log_jacobian [CharZero k] (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) (o : IsDiscreteValuationRingOver k O) (p : IsValuationUniformizer O π) (w : σ → L) :
     HasLogJacobianValuationBound D O 1 (map_log_jacobian_det D w / (∏ j, w j) * π) 1 := by
-  rcases valuation_div_eq_one_iff k L homogeneous_coefficients.fg σ z D homogeneous_coefficients O o with h | ⟨u, i, d, un⟩
+  rcases hJacobianOrBasis k L homogeneous_coefficients.fg σ z D homogeneous_coefficients O o with h | ⟨u, i, d, un⟩
   · exact h _
-  obtain ⟨⟨E, hESupplement, -⟩, ch⟩ := left_supplement_of_base k L homogeneous_coefficients.fg σ u d.1
-  obtain ⟨-, m, -, -, b, -⟩ := dvr_of_transcendence_center k L homogeneous_coefficients.fg σ O u i d
+  obtain ⟨⟨E, hESupplement, -⟩, ch⟩ := hDualDerivations k L homogeneous_coefficients.fg σ u d.1
+  obtain ⟨-, m, -, -, b, -⟩ := hAdaptedBasisProps k L homogeneous_coefficients.fg σ O u i d
   refine ⟨u, m, ?_⟩
   rw [(ch z D homogeneous_coefficients).2 E hESupplement w, one_mul, pow_one]
   have c := (b E hESupplement w).1
@@ -70,7 +70,7 @@ theorem height_conductor_bound_log_jacobian [CharZero k] (left_supplement_of_bas
   rw [map_mul, map_div₀, map_mul, div_mul_eq_mul_div, div_le_iff₀ (O.valuation.pos_iff.2 hProdZero5), mul_assoc]
   exact mul_le_mul' le_rfl ((mul_le_mul' le_rfl (un.2.2 π p.2.1)).trans c)
 
-theorem eq_zero_of_zsmul_eq_zero (p : Uniform2 O π) {β G : L} {H : O.ValueGroup} (hβ : O.valuation β = H) (H1 : 1 ≤ H) {m c : ℕ} {P : Prop} {_ : Decidable P}
+theorem eq_zero_of_zsmul_eq_zero (p : IsValuationUniformizer O π) {β G : L} {H : O.ValueGroup} (hβ : O.valuation β = H) (H1 : 1 ≤ H) {m c : ℕ} {P : Prop} {_ : Decidable P}
     (a : HasLogJacobianValuationBound D O m (G * π ^ m) (H ^ c)) (b : H = 1 → P → HasLogJacobianValuationBound D O m G 1) :
     HasLogJacobianValuationBound D O m (G * π ^ (m - m ⌈/⌉ (if P then 1 else 0 : ℕ))) (H ^ (c + m)) := by
   by_cases h : P
@@ -90,9 +90,9 @@ theorem eq_zero_of_zsmul_eq_zero (p : Uniform2 O π) {β G : L} {H : O.ValueGrou
     exact a.mono (pow_le_pow_right' H1 (Nat.le_add_right _ _))
 end
 
-theorem height_conductor_bound_prod (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) {k L τ κ I : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype τ] [DecidableEq τ]
+theorem height_conductor_bound_prod (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) {k L τ κ I : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype τ] [DecidableEq τ]
     [Fintype κ] [DecidableEq κ] [Fintype I] [DecidableEq I] {z : τ ⊕ I × κ → L} {D : τ ⊕ I × κ → Derivation k L L} {O : ValuationSubring L} {π : L}
-    (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) (o : RelativeDerivation k O) (p : Uniform2 O π) {m : ℕ} {H : O.ValueGroup} (s : τ → L) (u : I → κ → L) (j g : I → L)
+    (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) (o : IsDiscreteValuationRingOver k O) (p : IsValuationUniformizer O π) {m : ℕ} {H : O.ValueGroup} (s : τ → L) (u : I → κ → L) (j g : I → L)
     (e : map_log_jacobian_det D (Sum.elim s fun p => u p.1 p.2) = ∏ i, j i) (hs : ∀ a, s a ≠ 0 ∧ O.valuation (s a) ≤ H)
     (hg : ∀ i, O.valuation (g i) ≤ H * O.valuation (j i / ∏ b, u i b) ^ m) :
     HasLogJacobianValuationBound D O m ((∏ i, g i) * π ^ m) (H ^ (card I + card τ * m)) ∧ (H = 1 → (∀ i b, O.valuation (u i b) = 1) → HasLogJacobianValuationBound D O m (∏ i, g i) 1) := by
@@ -100,7 +100,7 @@ theorem height_conductor_bound_prod (left_supplement_of_base : UniformBounds2.An
     rw [map_prod, map_prod, ← Finset.prod_pow, ← Finset.card_univ, ← Finset.prod_const, ← Finset.prod_mul_distrib]
     exact Finset.prod_le_prod' fun i _ => hg i
   refine ⟨?_, fun h1 hu => ⟨Sum.elim s fun p => u p.1 p.2, ?_, ?_⟩⟩
-  · obtain ⟨u', m', a⟩ := height_conductor_bound_log_jacobian left_supplement_of_base valuation_div_eq_one_iff dvr_of_transcendence_center homogeneous_coefficients o p (Sum.elim s fun p => u p.1 p.2)
+  · obtain ⟨u', m', a⟩ := height_conductor_bound_log_jacobian hDualDerivations hJacobianOrBasis hAdaptedBasisProps homogeneous_coefficients o p (Sum.elim s fun p => u p.1 p.2)
     have S : O.valuation (∏ a, s a) ≤ H ^ card τ := by
       rw [map_prod, ← Finset.card_univ, ← Finset.prod_const]
       exact Finset.prod_le_prod' fun a _ => (hs a).2

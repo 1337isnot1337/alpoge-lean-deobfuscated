@@ -59,7 +59,7 @@ theorem exists_target_spectral_bounds (D : LogDerivDecomposition sh) (γ : ℝ) 
       (∃ δ0 : ℝ, 0 < δ0 ∧ ∀ δ, 0 < δ → δ ≤ δ0 →
         D.explicitFormulaPairing T δ (target γ ψ u0 T) ≤
           Real.pi * ∑ c ∈ ({0, γ, -γ} : Finset ℝ),
-            (hEvalEq6 (D.weightedZeroMultiplicity c) (fun τ => truncFourier T (target γ ψ u0 T τ) c)).re +
+            (correlationForm (D.weightedZeroMultiplicity c) (fun τ => truncFourier T (target γ ψ u0 T τ) c)).re +
           C * (logScaleBound u0 T + 1)) ∧
       ∀ δ, 0 < δ → δ ≤ 1 →
         D.weightedL2Energy T δ (target γ ψ u0 T) ≤ ENNReal.ofReal (C * logScaleBound u0 T ^ 2) := by
@@ -275,7 +275,7 @@ theorem exists_target_spectral_bounds (D : LogDerivDecomposition sh) (γ : ℝ) 
         rw [hEEq2]
         gcongr
     have hL : L = Real.pi * ∑ c ∈ S,
-        (hEvalEq6 (D.weightedZeroMultiplicity c) (fun τ => truncFourier T (F τ) c)).re := by
+        (correlationForm (D.weightedZeroMultiplicity c) (fun τ => truncFourier T (F τ) c)).re := by
       rw [hLDef3, Finset.sum_comm, Finset.mul_sum]
       refine Finset.sum_congr rfl fun c _ => ?_
       rw [← order_sum_eq_correlationForm_re D T c F, Finset.mul_sum]

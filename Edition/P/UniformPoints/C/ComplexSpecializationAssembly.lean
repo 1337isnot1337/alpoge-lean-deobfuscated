@@ -8,13 +8,13 @@ import P.UniformPoints.C.ComplexPointSpecialization
 set_option autoImplicit false
 namespace UniformPoints2.ComplexSpecialization
 open MvPolynomial Set
-theorem complex_specialization_main (smooth_charts_of_hyperbolic_log : UniformPoints2.existsSmoothAffineCharts) (tangent_coordinates_of_smoothness : UniformPoints2.smoothImpliesJacobianCriterion) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.irreducibleHasBoundedModel := by
+theorem complex_specialization_main (smooth_charts_of_hyperbolic_log : UniformPoints2.existsSmoothAffineCharts) (tangent_coordinates_of_smoothness : UniformPoints2.smoothImpliesJacobianCriterion) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.irreducibleHasBoundedModel := by
   intro n P ir
   obtain ⟨K, _, _, z, h, t⟩ := gen ir.prime
   obtain ⟨s, hs⟩ := exists_transcendence_basis_of_prime_relation ir.prime h t
   have fg : (⊤ : IntermediateField ℂ K).FG := t ▸ IntermediateField.fg_adjoin_of_finite (finite_range z)
   obtain ⟨M, x, hxProp, t', hx⟩ := smooth_charts_of_hyperbolic_log ℂ K n s hs fg
-  obtain ⟨D, coordForm, -⟩ := (left_supplement_of_base ℂ K fg (Fin n) s hs).1
+  obtain ⟨D, coordForm, -⟩ := (hDualDerivations ℂ K fg (Fin n) s hs).1
   have tg := fun c => tangent_coordinates_of_smoothness ℂ K fg (Fin n) s D coordForm (Fin (M + 1)) _ (embed2 hxProp t' (hx c).1) (hx c).2
   obtain ⟨A, g, f, h1, h2⟩ := exists_birational_specialization_of_prime ir.prime h t hxProp t' fun c => (hx c).1
   obtain ⟨degreeBound, hb⟩ := eventually_exists_bounded_ideal_generators fun c => BoundContext.defectIdeal ℂ fun i => x i / x c

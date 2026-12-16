@@ -12,7 +12,7 @@ namespace UniformPoints2.Primary.C
 open UniformBounds2 Set IntermediateField Filter
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {O : ValuationSubring K} {π a : K}
 
-theorem exists_pow_mul_unit_of_val_bounds (d : IsDiscreteValuationRing O) (m : a ∈ O) (a0 : a ≠ 0) : ∃ n : ℕ, ∀ π, Uniform2 O π → O.valuation a = O.valuation π ^ n := by
+theorem exists_pow_mul_unit_of_val_bounds (d : IsDiscreteValuationRing O) (m : a ∈ O) (a0 : a ≠ 0) : ∃ n : ℕ, ∀ π, IsValuationUniformizer O π → O.valuation a = O.valuation π ^ n := by
   obtain ⟨ϖ, i⟩ := IsDiscreteValuationRing.exists_irreducible O
   have e : ∀ c ∈ O, c ≠ 0 → ∃ n : ℕ, O.valuation c = O.valuation ϖ ^ n := fun c m c0 => by
     obtain ⟨n, u, q⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible (x := ⟨c, m⟩) (fun z => c0 (congrArg Subtype.val z)) i
@@ -20,9 +20,9 @@ theorem exists_pow_mul_unit_of_val_bounds (d : IsDiscreteValuationRing O) (m : a
   refine (e a m a0).imp fun n q π u => q.trans (congrArg (· ^ n) (le_antisymm (u.2.2 _ ((O.valuation_lt_one_iff ϖ).1 i.not_isUnit)) ?_))
   obtain ⟨r, w⟩ := e π ((O.valuation_le_one_iff π).1 u.2.1.le) u.1
   exact w.trans_le (pow_le_of_le_one zero_le (O.valuation_le_one ϖ) fun z => u.2.1.ne (by rw [w, z, pow_zero]))
-theorem order_sup_bounds_of_valuation (d : IsDiscreteValuationRing O) (u : Uniform2 O π) (m : a ∈ O) (a0 : a ≠ 0) (n : ℕ) :
-    (O.valuation a ≤ O.valuation π ^ n → n ≤ sSup {e | ∀ π, Uniform2 O π → O.valuation a ≤ O.valuation π ^ e}) ∧
-      (O.valuation π ^ n ≤ O.valuation a → sSup {e | ∀ π, Uniform2 O π → O.valuation a ≤ O.valuation π ^ e} ≤ n) := by
+theorem order_sup_bounds_of_valuation (d : IsDiscreteValuationRing O) (u : IsValuationUniformizer O π) (m : a ∈ O) (a0 : a ≠ 0) (n : ℕ) :
+    (O.valuation a ≤ O.valuation π ^ n → n ≤ sSup {e | ∀ π, IsValuationUniformizer O π → O.valuation a ≤ O.valuation π ^ e}) ∧
+      (O.valuation π ^ n ≤ O.valuation a → sSup {e | ∀ π, IsValuationUniformizer O π → O.valuation a ≤ O.valuation π ^ e} ≤ n) := by
   obtain ⟨r, q⟩ := exists_pow_mul_unit_of_val_bounds d m a0
   rw [GrowthAndSpan.P.sup_order_eq_of_valuation_pow u (q π u), q π u]
   exact ⟨(pow_le_pow_iff_right_of_lt_one₀ (O.valuation.pos_iff.2 u.1) u.2.1).1, (pow_le_pow_iff_right_of_lt_one₀ (O.valuation.pos_iff.2 u.1) u.2.1).1⟩
@@ -37,22 +37,22 @@ theorem valuation_mul_le_pow_of_div_mem {g c : K} {m r : ℕ} (l : r ≤ m) (p :
   field_simp
   ring
 variable [CharZero k]
-theorem finite_coord_valuations_below_one (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hInput69 : LocalSeparationAndMonogenicity) (fg : FinitelyGeneratedExtension k K) {W : Set K} (f : W.Finite) (a0 : a ≠ 0) :
+theorem finite_coord_valuations_below_one (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hInput69 : LocalSeparationAndMonogenicity) (fg : FinitelyGeneratedExtension k K) {W : Set K} (f : W.Finite) (a0 : a ≠ 0) :
     {O : ValuationSubring K | O.valuation a < 1 ∧ ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ ∀ j ≠ i, u j ∈ W}.Finite := by
   refine ((Finite.pi' fun _ : σ => f.insert a).biUnion fun y _ => finite_iUnion fun i : σ => (?_ : {O | IsValuationAdaptedBasis k O y i}.Finite)).subset ?_
   · refine (eq_empty_or_nonempty {O | IsValuationAdaptedBasis k O y i}).elim (fun e => finite_empty.subset e.le) fun ⟨O, d⟩ => ?_
-    obtain ⟨D, hHomog39, -⟩ := (left_supplement_of_base k K fg σ y d.1).1
+    obtain ⟨D, hHomog39, -⟩ := (hDualDerivations k K fg σ y d.1).1
     have := hHomog39.fin
     exact finite_of_encard_le_coe (CoordinateValuations.W.encard_adapted_places_le_finrank fun O d => (hInput69 k K fg σ O y i d).1.imp fun _ h => h.2)
   · rintro O ⟨l, u, i, d, m⟩
-    obtain ⟨relativeDimensionGain, hSpec, -⟩ := dvr_of_transcendence_center k K fg σ O u i d
+    obtain ⟨relativeDimensionGain, hSpec, -⟩ := hAdaptedBasisProps k K fg σ O u i d
     exact mem_biUnion (x := Function.update u i a) ((Function.forall_update_iff u fun _ c => c ∈ insert a W).2 ⟨.inl rfl, fun j n => .inr (m j n)⟩)
       (mem_iUnion.2 ⟨i, TranscendenceHeights.W.update_transcendence_coordinate relativeDimensionGain.2 d.1 hSpec d.2.2 a0 l⟩)
-theorem pow_bound_le_counting_bound (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hInput69 : LocalSeparationAndMonogenicity) (fg : FinitelyGeneratedExtension k K) {W : Set K} (f : W.Finite) : ∃ N ≠ 0, ∀ a ∈ W, a ≠ 0 → ∀ (O : ValuationSubring K) (u : σ → K) i π,
-    IsValuationAdaptedBasis k O u i → (∀ j ≠ i, u j ∈ W) → Uniform2 O π → O.valuation π ^ N ≤ O.valuation a := by
+theorem pow_bound_le_counting_bound (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hInput69 : LocalSeparationAndMonogenicity) (fg : FinitelyGeneratedExtension k K) {W : Set K} (f : W.Finite) : ∃ N ≠ 0, ∀ a ∈ W, a ≠ 0 → ∀ (O : ValuationSubring K) (u : σ → K) i π,
+    IsValuationAdaptedBasis k O u i → (∀ j ≠ i, u j ∈ W) → IsValuationUniformizer O π → O.valuation π ^ N ≤ O.valuation a := by
   obtain ⟨N, n, h⟩ := ((eventually_ne_atTop 0).and ((eventually_all_finite (f.subset (sep_subset W (· ≠ 0)))).2 fun a m =>
-    (eventually_all_finite (finite_coord_valuations_below_one (σ := σ) left_supplement_of_base dvr_of_transcendence_center hInput69 fg f m.2)).2 fun O ⟨l, u, i, d, _⟩ => (exists_pow_mul_unit_of_val_bounds (dvr_of_transcendence_center k K fg σ O u i d).1.1 ((O.valuation_le_one_iff a).1 l.le) m.2).elim
-      fun r q => (eventually_ge_atTop r).mono fun N le π (u : Uniform2 O π) => (pow_le_pow_of_le_one zero_le u.2.1.le le).trans_eq (q π u).symm)).exists
+    (eventually_all_finite (finite_coord_valuations_below_one (σ := σ) hDualDerivations hAdaptedBasisProps hInput69 fg f m.2)).2 fun O ⟨l, u, i, d, _⟩ => (exists_pow_mul_unit_of_val_bounds (hAdaptedBasisProps k K fg σ O u i d).1.1 ((O.valuation_le_one_iff a).1 l.le) m.2).elim
+      fun r q => (eventually_ge_atTop r).mono fun N le π (u : IsValuationUniformizer O π) => (pow_le_pow_of_le_one zero_le u.2.1.le le).trans_eq (q π u).symm)).exists
   exact ⟨N, n, fun a m a0 O u i π d w un => (lt_or_ge (O.valuation a) 1).elim (fun l => h a ⟨m, a0⟩ O ⟨l, u, i, d, w⟩ π un) (pow_le_one₀ zero_le un.2.1.le).trans⟩
 theorem exists_adjoin_insert_eq_top {z : σ → K} {D : σ → Derivation k K K} (hHomog39 : TranscendenceBasisWithDualDerivations z D) : ∃ θ, adjoin k (insert θ (range z)) = ⊤ := by
   have := hHomog39.fin

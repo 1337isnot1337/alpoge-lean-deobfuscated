@@ -57,7 +57,7 @@ theorem box_of_mul (b : Box k F (U : Set K) N) (c : K) (n : c ≠ 0) (U' : Set K
   rw [zero_add] at l'
   exact ⟨σ, inferInstance, inferInstance, t, D, τ, ω, γ, T, w, C c * s, mul_mem_coefficient_space (constant_mem_coefficient_space τ (mem_singleton c)) m fun _ e u q => by rw [mem_singleton_iff.1 e]; exact h u q, l'⟩
 
-theorem sum_option_split (hFrameCoords : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (binomialMatrix : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.BoxStabilityProperties := by
+theorem sum_option_split (hFrameCoords : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (hTaylorExpansion : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.BoxStabilityProperties := by
   intro k F K _ _ _ _ _ _ _ _ U N
   have := charZero_of_algebra k K
   refine ⟨box_of_ne_bot, fun b => ⟨box_pow b, box_of_mul b, ?_⟩⟩
@@ -71,7 +71,7 @@ theorem sum_option_split (hFrameCoords : UniformBounds2.AnalyticFrameCoordinates
   have := charZero_of_algebra k F'
   have fg : FinitelyGeneratedExtension k F' := FinitelyGeneratedExtension.trans T.fg T'.fg
   obtain ⟨E, hESupp, -⟩ := (hFrameCoords k F' fg (σ ⊕ σ') _ (isTranscendenceBasis_sum_elim T.tb T'.tb)).1
-  obtain ⟨θ, Θ⟩ := (binomialMatrix.1 k F' fg _ _ E hESupp).1
+  obtain ⟨θ, Θ⟩ := (hTaylorExpansion.1 k F' fg _ _ E hESupp).1
   have r := (rel k F F' _ σ' _ E D' .inr hESupp T'.tohFLe3 (by
     rintro (i | i) h
     exacts [⟨t i, rfl⟩, (h ⟨i, rfl⟩).elim])).1

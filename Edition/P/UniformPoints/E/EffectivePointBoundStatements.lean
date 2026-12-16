@@ -68,6 +68,6 @@ def UniformBoxBoundFromDominance : Prop := CertificateWiring.generalTypeRatiosGe
   (∃ e, UniformBounds2.GeneralPosition2.Dominates2 e X) → PointsInBoundedHypersurface C Ω X
 def ComponentAndLinearImageBounds : Prop := HasUniformBound 7 3 fun s C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ s, ∀ X : Set (Fin N → k), CutOutInWeight2 s X → (∃ 𝒵 : Set (Set _), 𝒵.encard ≤ C ∧ ⋃₀ 𝒵 = X ∧ ∀ Z ∈ 𝒵, Irred2 X Z ∧ CutOutInWeight2 C Z) ∧
   ∀ M ≤ s, ∀ f : (Fin N → k) →ₗ[k] Fin M → k, CutOutInWeight2 C {y | ∀ P, (∀ x ∈ X, eval (f x) P = 0) → eval y P = 0}
-def PeriodRepresentationOfChartBounds : Prop := CertificateWiring.generalTypeRatiosGenerate → generalTypeSubfieldInPowers → UniformOverIndependentParameters 21 1 fun s C Ω X => CutOutInWeight2 s X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ C ∧ points2 Ω X ⊆ ⋃₀ 𝒵 ∧ ∀ Z ∈ 𝒵, Irred2 X Z ∧ CutOutInWeight2 C Z ∧ ∀ e, ¬ UniformBounds2.GeneralPosition2.Dominates2 e Z
+def BoundedNondominatingIrreducibleCover : Prop := CertificateWiring.generalTypeRatiosGenerate → generalTypeSubfieldInPowers → UniformOverIndependentParameters 21 1 fun s C Ω X => CutOutInWeight2 s X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ C ∧ points2 Ω X ⊆ ⋃₀ 𝒵 ∧ ∀ Z ∈ 𝒵, Irred2 X Z ∧ CutOutInWeight2 C Z ∧ ∀ e, ¬ UniformBounds2.GeneralPosition2.Dominates2 e Z
 def PointBoundsFromFieldInputs : Prop := CertificateWiring.generalTypeRatiosGenerate → generalTypeSubfieldInPowers → PointBounds2.Uniform3 ∧ PointBounds2.Lang2 ∧ PointBounds2.Count2
 end UniformPoints2.Y

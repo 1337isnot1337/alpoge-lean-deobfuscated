@@ -16,7 +16,7 @@ open DerivationHeights.Frame2.J
 open DerivationHeights.Frame2 (Frame2 base_scale_input)
 open Coordinates4 (Qbar)
 
-theorem ultralimitFiltration (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) : UniformBounds2.ExistsGrowthSubmodule := by
+theorem ultralimitFiltration (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) : UniformBounds2.ExistsGrowthSubmodule := by
   intro W R L σ _ _ _ _ _ z s r G H s0 hsNe hrMem D hD
   have fr : ∀ {z : σ → L} {D}, TranscendenceBasisWithDualDerivations (k := Qbar) z D → Frame2 (k := Qbar) z D := fun h => ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
   obtain ⟨M, hSmulFixed, hDepthCeil, hMinimal⟩ := exists_minimal_fg_submodule (fun M : Submodule Qbar L => DerivationHeights.ModPReduction.Good W z s G {r} (fun _ => H) M)
@@ -27,16 +27,16 @@ theorem ultralimitFiltration (left_supplement_of_base : UniformBounds2.AnalyticF
     refine hMinimal (M ⊓ U.restrictScalars Qbar) (lt_of_le_of_ne inf_le_left fun e => hc fun x hx => ?_) h
     have : x ∈ M ⊓ U.restrictScalars Qbar := by rw [e]; exact hx
     exact this.2
-  rcases coordinate_bound_of_frame Qbar L hD.fg σ z D hD O hRelDim with h | ⟨u, i, coordWeight, un⟩
+  rcases hJacobianOrBasis Qbar L hD.fg σ z D hD O hRelDim with h | ⟨u, i, coordWeight, un⟩
   · have := (((h 1).pow a).mul (h (g / β))).smul (g' := β) (γ' := O.valuation β) (by simp)
     rwa [mul_one, one_pow, one_mul, mul_div_cancel₀ _ hβ] at this
-  obtain ⟨⟨D', hDSpec, -⟩, ch⟩ := left_supplement_of_base Qbar L hD.fg σ u coordWeight.1
+  obtain ⟨⟨D', hDSpec, -⟩, ch⟩ := hDualDerivations Qbar L hD.fg σ u coordWeight.1
   obtain ⟨hDz, ch⟩ := ch z D hD
   have e1 : map_log_jacobian_det D z = 1 := by
     rw [map_log_jacobian_det, ← Matrix.det_one (n := σ) (R := L)]
     exact congrArg _ (Matrix.ext fun a b => (hD.dual a b).trans Matrix.one_apply.symm)
   have e2 : base_scale_input D' z = (map_log_jacobian_det D u)⁻¹ := eq_inv_of_mul_eq_one_right ((ch D' hDSpec z).symm.trans e1)
-  have hBoundFam := fun m g γ => (conductor_bounds_of_weight_zero_quotient Qbar L hD.fg σ z D hD O hRelDim).2.1 u i m g γ coordWeight un
+  have hBoundFam := fun m g γ => (hLocalJacobian Qbar L hD.fg σ z D hD O hRelDim).2.1 u i m g γ coordWeight un
   have hValNe := (map_ne_zero O.valuation).2 hDz
   have hBetaValNe := (map_ne_zero O.valuation).2 hβ
   have hReduction : DerivationHeights.ModPReduction.IsUniformizingCoord Qbar O u i := ⟨hRelDim.2, coordWeight.2.1, fun P hP => by

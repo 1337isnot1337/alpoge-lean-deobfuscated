@@ -10,13 +10,13 @@ set_option autoImplicit false
 namespace UniformPoints2.DiscreteValuationDerivation
 open Set
 
-theorem dvr_derivation_statement_of_inputs (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformPoints2.jacobianMinorGivesChart := by
+theorem dvr_derivation_statement_of_inputs (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformPoints2.jacobianMinorGivesChart := by
   intro k K _ _ _ _ fg σ _ _ _ _ _ ι _ ξ top J Δ O u i hUnit tb mem v1 hAdaptedBasis hu
-  obtain ⟨D, hDCompat, -⟩ := (left_supplement_of_base k K fg σ _ tb).1
-  obtain ⟨⟨coordWeight, hValAlgIff⟩, -, -, hUpdateMem, -⟩ := dvr_of_transcendence_center k K fg σ O u i hAdaptedBasis
+  obtain ⟨D, hDCompat, -⟩ := (hDualDerivations k K fg σ _ tb).1
+  obtain ⟨⟨coordWeight, hValAlgIff⟩, -, -, hUpdateMem, -⟩ := hAdaptedBasisProps k K fg σ O u i hAdaptedBasis
   obtain ⟨π, un, fac⟩ := exists_uniformizer_factorization O
   have d' := hUpdateMem π un
-  obtain ⟨E, hECompat, -⟩ := (left_supplement_of_base k K fg σ _ d'.1).1
+  obtain ⟨E, hECompat, -⟩ := (hDualDerivations k K fg σ _ d'.1).1
   have hDerivPreserves : ∀ δ : Derivation k K K, δ π ∈ O → (∀ j ≠ i, δ (u j) ∈ O) → ∀ a ∈ O, δ a ∈ O := fun δ h h' a m => by
     refine shiftDerivation k K fg σ O _ i (δ.restrictScalars ℤ) d' (by rwa [Function.update_self]) ?_ a trivial m
     rintro _ (⟨c, rfl⟩ | ⟨j, rfl⟩) -

@@ -45,10 +45,10 @@ def Base (z : ℝ) : Prop := ∀ (j : Fin n) (Z : Unit → IntegerObservable), J
     ∃ (y : A.M.F) (R : ℕ),
   A.AdmissibleData R (L.h / 2) y ∧ L.S.IsWittRepresentation Z (fun _ _ : Unit => 1) (Pi.single ((), j) 1) y (L.ε / 2)
       (100 * L.π) (L.μ₁ / 2)
-def convolveMatrix (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
+def floorExpHalf (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
 def preliminary_hypotheses (x : ℝ) : ℕ → ℝ → Finset ℝ
   | 0, z => {z}
-  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (convolveMatrix z))
+  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (floorExpHalf z))
 end LiftParameters
 
 def blockDiagWeights {R 𝒜 𝒜' σ σ' : Type} [Zero R] (w : σ → 𝒜 → R) (w' : σ' → 𝒜' → R) : σ ⊕ σ' → 𝒜 ⊕ 𝒜' → R

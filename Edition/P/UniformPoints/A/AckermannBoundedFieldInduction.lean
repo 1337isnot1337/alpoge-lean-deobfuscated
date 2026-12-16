@@ -21,15 +21,15 @@ theorem exists_bounded_common_multiple {C : ℕ → ℕ → ℕ} (hCComputable :
   refine ⟨fun n m => (C n m + C n m + B ((n + 1) * (2 * (C n m + 1) * (n + 3) * (n + 1)) ^ n + 2 * (C n m + 1) * (n + 3) + n)).factorial, fun n m => UniformPoints2.W.Control.mono (UniformPoints2.W.Control.branchSelector (UniformPoints2.W.Control.add ((UniformPoints2.W.Control.add (hCComputable n m) (hCComputable n m)).mono (by norm_num))
     (UniformPoints2.W.Control.map_mem2 (hBComputable _) (field_size_le_ack_iterate (hCComputable n m) (Nat.le_add_right n m))))) (by norm_num), fun n m => ⟨Nat.factorial_pos _, (n + 1) * (2 * (C n m + 1) * (n + 3) * (n + 1)) ^ n + 2 * (C n m + 1) * (n + 3) + n, Nat.le_add_left _ _, (Nat.le_add_left _ _).trans (Nat.le_add_right _ _),
       (Nat.le_add_right _ _).trans (Nat.le_add_right _ _), fun l hlPos8 h => Nat.dvd_factorial hlPos8 (h.elim (fun a => (a.trans_eq (two_mul _)).trans (Nat.le_add_right _ _)) fun a => a.trans (Nat.le_add_left _ _))⟩⟩
-theorem exponent_arith_bound (computable_bound_of_box_estimates : UniformPoints2.W.computableLevelFromGrowth) (base_change_of_height_inputs : UniformPoints2.W.generalFieldLevelBound) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.W.ZeroEstimates := by
+theorem exponent_arith_bound (computable_bound_of_box_estimates : UniformPoints2.W.computableLevelFromGrowth) (hGeneralFieldBound : UniformPoints2.W.generalFieldLevelBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.W.ExplicitGeneralTypeLevelRecursion := by
   obtain ⟨C, hCComputable, hC⟩ := computable_bound_of_box_estimates
-  obtain ⟨B, hBComputable, hB⟩ := base_change_of_height_inputs
+  obtain ⟨B, hBComputable, hB⟩ := hGeneralFieldBound
   obtain ⟨F, cF, hF⟩ := exists_bounded_common_multiple hCComputable hBComputable
   refine ⟨F, cF, fun n m m0 ih => ⟨(hF n m).1, fun k K _ _ _ _ _ q g e gt => ?_⟩⟩
   obtain ⟨pos, s, hBezout, hParamBound, hCoordDep, hCoordWeight⟩ := hF n m
   have ex : ∃ l, 0 < l ∧ HasNonzeroTaggedElement k K l := by
     obtain ⟨fg, n, z, -, -, -, tb, -⟩ := id gt
-    obtain ⟨D, f, -⟩ := (left_supplement_of_base k K fg _ z tb).1
+    obtain ⟨D, f, -⟩ := (hDualDerivations k K fg _ z tb).1
     obtain ⟨i, i0, ne, ge⟩ := (derivation_space_properties_proof k K fg _ z D f 0).2.2.2.2.2 gt
     exact ⟨i, i0, (derivation_space_properties_proof k K fg _ z D f i).2.2.2.1.2 ⟨ne, ⟨fun x => isAlgebraic_algebraMap (⟨x, Eq.ge ge IntermediateField.mem_top⟩ : adjoin k _)⟩⟩⟩
   obtain ⟨l, ⟨hlPos8, lv⟩, hMin⟩ : ∃ l, (0 < l ∧ HasNonzeroTaggedElement k K l) ∧ ∀ l', 0 < l' ∧ HasNonzeroTaggedElement k K l' → l ≤ l' := by

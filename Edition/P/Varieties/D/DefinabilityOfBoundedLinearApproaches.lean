@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that, under point count hypotheses, the existence of bounded linear approach data
-over the complex numbers is expressible by formulas uniformly in definable families,
-assembled row by row.
+Proves definability of the existence of a linear
+approach. The search hypotheses allow bounded existential
+quantification over the parameters q, c and m.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap

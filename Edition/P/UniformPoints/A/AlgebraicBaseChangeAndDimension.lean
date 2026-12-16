@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace UniformPoints2.IntermediateFieldBounds.C
 open IntermediateField Set UniformBounds2
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
-theorem valuation_condition_algebraic_iff {F : Type} [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Algebra.IsAlgebraic k F] (O : ValuationSubring K) : RelativeDerivation k O ↔ RelativeDerivation F O := by
+theorem valuation_condition_algebraic_iff {F : Type} [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Algebra.IsAlgebraic k F] (O : ValuationSubring K) : IsDiscreteValuationRingOver k O ↔ IsDiscreteValuationRingOver F O := by
   refine and_congr_right fun _ => ⟨fun h c => ?_, fun h c => IsScalarTower.algebraMap_apply k F K c ▸ h _⟩
   let _ : Algebra k O := ((algebraMap k K).codRestrict O h).toAlgebra
   have : IsScalarTower k O K := .of_algebraMap_eq fun _ => rfl
@@ -17,7 +17,7 @@ theorem valuation_condition_algebraic_iff {F : Type} [Field F] [Algebra k F] [Al
   exact (show (y : K) = algebraMap F K c from e) ▸ y.2
 theorem exists_intermediate_field_preserving_bases [CharZero k] (Q : Type) [Field Q] [Algebra Q k] (hFgQk : FinitelyGeneratedExtension Q k) (fg : FinitelyGeneratedExtension k K) (fl : (algebraicClosure k K).FG) :
     ∃ (F : Type) (_ : Field F) (_ : CharZero F) (_ : Algebra k F) (_ : Algebra F K) (_ : IsScalarTower k F K) (_ : Algebra Q F), FinitelyGeneratedExtension Q F ∧ FinitelyGeneratedExtension F K ∧ FinitenessOverClosure F K ∧
-      (∀ (σ : Type) (y : σ → K), IsTranscendenceBasis k y ↔ IsTranscendenceBasis F y) ∧ ∀ O : ValuationSubring K, RelativeDerivation k O ↔ RelativeDerivation F O := by
+      (∀ (σ : Type) (y : σ → K), IsTranscendenceBasis k y ↔ IsTranscendenceBasis F y) ∧ ∀ O : ValuationSubring K, IsDiscreteValuationRingOver k O ↔ IsDiscreteValuationRingOver F O := by
   let a : Algebra Q (algebraicClosure k K) := ((algebraMap k _).comp (algebraMap Q k)).toAlgebra
   have : IsScalarTower Q k (algebraicClosure k K) := .of_algebraMap_eq' rfl
   have := fg_top_iff.1 hFgQk

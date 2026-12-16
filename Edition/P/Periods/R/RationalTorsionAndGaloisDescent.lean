@@ -79,7 +79,7 @@ end
 theorem encard_torsion_eq {K : ComplexSubfield} (A : AbelianVariety3 K) {n : ℕ} (n₀ : n ≠ 0) :
     {P : GeometricPoint2 A | n • P = 0}.encard = (n ^ (2 * dim A) : ℕ) := by
   have e : {P : GeometricPoint2 A | n • P = 0}.ncard = n ^ (2 * dim A) :=
-    (Torsion5.convolveMatrix K ⟨A.X, A.grp, A.proper, A.integral⟩ n n₀).2
+    (Torsion5.geometric_divisibility_and_torsion K ⟨A.X, A.grp, A.proper, A.integral⟩ n n₀).2
   rw [← e, (Set.finite_of_ncard_ne_zero (e.trans_ne (pow_ne_zero _ n₀))).cast_ncard_eq]
 
 theorem encard_rational_torsion_eq_of_fixed {K : ComplexSubfield} (A : AbelianVariety3 K) {n : ℕ} (n₀ : n ≠ 0)

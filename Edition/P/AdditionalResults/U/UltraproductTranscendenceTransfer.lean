@@ -349,7 +349,7 @@ lemma dropUnit (hC : CertificateBoundsSubFamily) (hK : DerivationSpaceProperties
     isAlgebraic_of_eq_top2 _ (top_le_iff.1 (hAdjoinTop.ge.trans (adjoin.mono _ _ _ (range_subset_iff.2 fun a =>
       ⟨_, hThetaMulMem a, _, h12, (mul_div_cancel_left₀ _ hSixth5).symm⟩))))⟩
 
-lemma eventually_logT_of_general_type [IsAlgClosed k] (hR : AnalyticFrameCoordinates) (hS : GeneralTypeStableUnderBaseChange) (hO : GeneralTypeHasCertificate) (hC : CertificateBoundsSubFamily) (hA : GeneralTypeOpenSpecialization) (hK : DerivationSpaceProperties) (U : Ultrafilter ℕ) (e : ℕ)
+lemma eventually_logT_of_general_type [IsAlgClosed k] (hR : DualDerivationsAndJacobianChange) (hS : GeneralTypeStableUnderBaseChange) (hO : GeneralTypeHasCertificate) (hC : CertificateBoundsSubFamily) (hA : GeneralTypeOpenSpecialization) (hK : DerivationSpaceProperties) (U : Ultrafilter ℕ) (e : ℕ)
     (z : ∀ j, Option σ → K j) (hz : ∀ j, adjoin k (range (z j)) = ⊤) (tb : ∀ j, IsTranscendenceBasis k fun i => z j (some i))
     (hP : ∀ j, ∃ P ≠ (0 : MvPolynomial _ k), P.totalDegree ≤ e ∧ aeval (z j) P = 0) (hg : ∀ j, GeneralType2 k (K j)) :
     ∃ m > 0, ∀ᶠ j in U, HasNonzeroTaggedElement k (K j) m := by
@@ -404,7 +404,7 @@ lemma eventually_logT_of_general_type [IsAlgClosed k] (hR : AnalyticFrameCoordin
   exact ⟨m, hM.pos, dropUnit hC hK hPiSpec hπ hF (adjoin F (range ξ)).val z D hD hz y (fun _ => rfl) hD' hM⟩
 end
 
-lemma exists_generalType_specialization (hR : AnalyticFrameCoordinates) (hS : GeneralTypeStableUnderBaseChange) (hT : BaseChangeProperties2) (hK : DerivationSpaceProperties) (hX : CubicResidualBaseChange) {k K Ω : Type} [Field k] [CharZero k] [Field K] [Algebra k K]
+lemma exists_generalType_specialization (hR : DualDerivationsAndJacobianChange) (hS : GeneralTypeStableUnderBaseChange) (hT : BaseChangeProperties2) (hK : DerivationSpaceProperties) (hX : DerivationSpaceBaseChange) {k K Ω : Type} [Field k] [CharZero k] [Field K] [Algebra k K]
     [Field Ω] [CharZero Ω] (f : k →+* Ω) {n e : ℕ} (z : Fin (n + 1) → K) (hz : adjoin k (range z) = ⊤)
     (hn : Algebra.trdeg k K = n) (hG : FinitenessOverClosure k K) (hP : ∃ P ≠ (0 : MvPolynomial _ k), P.totalDegree ≤ e ∧ aeval z P = 0)
     (hg : GeneralType2 k K) : ∃ (L : Type) (_ : Field L) (_ : Algebra Ω L) (y : Option (Fin n) → L), adjoin Ω (range y) = ⊤ ∧
@@ -449,8 +449,8 @@ lemma exists_generalType_specialization (hR : AnalyticFrameCoordinates) (hS : Ge
   rw [← div_div_div_cancel_right₀ ((map_ne_zero j).2 hGNeZero)]
   exact div_mem (h7 u hu) (h7 u' hu')
 
-theorem grading_rep (hR : UniformBounds2.AnalyticFrameCoordinates) (hS : UniformBounds2.GeneralTypeStableUnderBaseChange) (hT : UniformBounds2.BaseChangeProperties2) (hO : UniformBounds2.GeneralTypeHasCertificate) (hC : UniformBounds2.CertificateBoundsSubFamily) (hA : UniformBounds2.GeneralTypeOpenSpecialization) (hK : UniformBounds2.DerivationSpaceProperties)
-    (hX : UniformBounds2.CubicResidualBaseChange) : UniformBounds2.HypersurfaceUniformLogExponent := by
+theorem grading_rep (hR : UniformBounds2.DualDerivationsAndJacobianChange) (hS : UniformBounds2.GeneralTypeStableUnderBaseChange) (hT : UniformBounds2.BaseChangeProperties2) (hO : UniformBounds2.GeneralTypeHasCertificate) (hC : UniformBounds2.CertificateBoundsSubFamily) (hA : UniformBounds2.GeneralTypeOpenSpecialization) (hK : UniformBounds2.DerivationSpaceProperties)
+    (hX : UniformBounds2.DerivationSpaceBaseChange) : UniformBounds2.HypersurfaceUniformLogExponent := by
   intro n e
   by_contra h
   simp only [not_exists, not_and, ForAllFieldExtensions, not_forall] at h

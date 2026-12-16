@@ -15,7 +15,7 @@ open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChang
 open DerivationHeights.ModPReduction.Preliminaries12
 open Coordinates4 (Qbar)
 
-theorem of_lie_slices_and_uniform_bounds (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (lie_slices_of_reduction_inputs : UniformPoints2.V.ReductionModPSections) : UniformPoints2.V.lieDomainOverQBar := by
+theorem of_lie_slices_and_uniform_bounds (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (lie_slices_of_reduction_inputs : UniformPoints2.V.ReductionModPSections) : UniformPoints2.V.lieDomainOverQBar := by
   intro va Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hDerivSpace tb hD hDerivProp gt
   have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
   obtain ⟨W, hW⟩ := DerivationHeights.ModPReduction.definingMatrixHeightBound_holds (k := Qbar)
@@ -30,7 +30,7 @@ theorem of_lie_slices_and_uniform_bounds (left_supplement_of_base : UniformBound
     rintro _ ⟨a, b, ha, hb, rfl⟩
     exact ⟨a, reg2 _ ha, b, reg2 _ hb, rfl⟩)))) fun sj => mem_weightedDerivationSpace_iff.2 fun O o => (not_forall_mem_of_surjective o.1 sj o.2).elim
   obtain ⟨s, s1, F, ⟨hF, hM⟩, hh⟩ := lie_slices_of_reduction_inputs Ω R τ κ t y D hDerivSpace tb hD hDerivProp gt W hW z l hPowPos g hRegular (isTranscendenceBasis_sum_elim tb hTendsto) hz
-  obtain ⟨r, ψ, h, li, hψ, h0, h1, H⟩ := exists_linearIndependent_family_of_reduction_spans left_supplement_of_base pow componentBoundsAssembly_holds hDerivSpace tb hD hDerivProp hW (derivation_space_properties_proof Ω R hD.fg κ y D hD _).1 s1 hF hh hM
+  obtain ⟨r, ψ, h, li, hψ, h0, h1, H⟩ := exists_linearIndependent_family_of_reduction_spans hDualDerivations pow componentBoundsAssembly_holds hDerivSpace tb hD hDerivProp hW (derivation_space_properties_proof Ω R hD.fg κ y D hD _).1 s1 hF hh hM
   refine ⟨_, Nat.succ_pos _, nm, r, ψ, form_homogeneous_quotient li hEvalPoly h0 (mul_one h ▸ h1 1 (Or.inl rfl)) fun i => h1 _ (Or.inr ⟨i, rfl⟩), hψ, ?_⟩
   rw [zero_add]
   exact H

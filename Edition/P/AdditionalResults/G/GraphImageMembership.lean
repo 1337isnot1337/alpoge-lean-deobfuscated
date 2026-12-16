@@ -15,7 +15,7 @@ open Coordinates4 (Qbar)
 theorem mem_graphImage_iff {L S : Type} [Field L] [Field S] {O : ValuationSubring L} {φ : O →+* S} {G : Set L} {b : S} : b ∈ upper_companion φ G ↔ ∃ g ∈ G, (g, b) ∈ inducedMap φ :=
   ⟨fun ⟨g, m, e⟩ => ⟨g.1, m, mem_split_iff.2 ⟨g.2, e⟩⟩, fun ⟨g, m, e⟩ => (mem_split_iff.1 e).elim fun h e => ⟨⟨g, h⟩, m, e⟩⟩
 
-theorem graded_span_denominator_containment (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hundred_le_lam : boundedCommonFieldExtension) (lower_comparison_of_hypotheses : CubicResidualBaseChange) (derivation_space_properties_proof : DerivationSpaceProperties) (psi : ReductionOfTaggedSpaces) (reduction_box_of_analytic_propagation : exists_reduction_preserving_box) {k F K σ β κ : Type} [Field k] [CharZero k] [Field F] [Field K] [Algebra k F]
+theorem graded_span_denominator_containment (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hundred_le_lam : boundedCommonFieldExtension) (hDerivationBaseChange : DerivationSpaceBaseChange) (derivation_space_properties_proof : DerivationSpaceProperties) (psi : ReductionOfTaggedSpaces) (reduction_box_of_analytic_propagation : exists_reduction_preserving_box) {k F K σ β κ : Type} [Field k] [CharZero k] [Field F] [Field K] [Algebra k F]
     [Algebra F K] [Algebra k K] [IsScalarTower k F K] [Algebra Qbar k] [Algebra Qbar F] [IsScalarTower Qbar k F] (hBase72 : FinitelyGeneratedExtension Qbar k) (ge : FinitenessOverClosure k K) [Fintype σ] [DecidableEq σ]
     {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {n N : ℕ} (hBox9 : Box k F (inWidth D n : Set K) N) [Fintype β] [DecidableEq β] [Fintype κ] [DecidableEq κ] {s : β → F} {y : κ → K}
     (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis Qbar s) (ty : IsTranscendenceBasis F y) :
@@ -30,17 +30,17 @@ theorem graded_span_denominator_containment (left_supplement_of_base : AnalyticF
   have hTranscBasis : IsTranscendenceBasis Ω (Sum.elim ξ (j ∘ y)) := isTranscendenceBasis_of_card_le hAdaptedBasis.1 tt.isAlgebraic_field (by
     rintro _ ⟨i | i, rfl⟩
     exacts [Subalgebra.algebraMap_mem _ _, Algebra.subset_adjoin ⟨i, rfl⟩]) (by rw [Fintype.card_sum (α := Option β), add_comm])
-  obtain ⟨hLeftSupp, fL, -⟩ := (left_supplement_of_base Ω L (FinitelyGeneratedExtension.top Ω hFgTop) _ _ hTranscBasis).1
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base k K f.fg _ _ (isTranscendenceBasis_sum_elim hTendstoLine ty)).1
+  obtain ⟨hLeftSupp, fL, -⟩ := (hDualDerivations Ω L (FinitelyGeneratedExtension.top Ω hFgTop) _ _ hTranscBasis).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations k K f.fg _ _ (isTranscendenceBasis_sum_elim hTendstoLine ty)).1
   obtain ⟨c, c0, hc0⟩ := (derivation_space_properties_proof k K f.fg σ z D f 0).2.2.1 _ _ D' f'
-  have R := rel lower_comparison_of_hypotheses ge fr f' fL (by
+  have R := rel hDerivationBaseChange ge fr f' fL (by
     rintro (i | i)
     exacts [hξ i, ⟨1, one_ne_zero, 0, by simp⟩])
   have hY : ∀ i, ∃ h, φ ⟨Sum.elim ξ (j ∘ y) i, h⟩ = Sum.elim combined (algebraMap K S ∘ y) i := by
     rintro (i | i)
     exacts [hx i, hj _]
-  obtain ⟨hSpecLeft, hSpecRight⟩ := isTranscendenceBasis_of_residue dvr_of_transcendence_center hFgTop hAdaptedBasis hSurj22 lo hc (s := algebraMap F S ∘ s) hs hY
-  obtain ⟨Δ, hDelta30, -⟩ := (left_supplement_of_base Qbar S hSpecLeft _ _ hSpecRight).1
+  obtain ⟨hSpecLeft, hSpecRight⟩ := isTranscendenceBasis_of_residue hAdaptedBasisProps hFgTop hAdaptedBasis hSurj22 lo hc (s := algebraMap F S ∘ s) hs hY
+  obtain ⟨Δ, hDelta30, -⟩ := (hDualDerivations Qbar S hSpecLeft _ _ hSpecRight).1
   refine ⟨S, τ, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, combined, Δ, c ^ n * a, hDelta30, mul_ne_zero (pow_ne_zero _ c0) a0, fun M x => ?_⟩
   obtain ⟨Ψ, selectedCoordinates, hΨ⟩ := psi Ω L S β (τ ⊕ κ) O φ t _ hLeftSupp (algebraMap F S ∘ s) _ Δ hFgTop tt fL hAdaptedBasis un hSurj22 lo hc hs hY hDelta30 F (Fin M) (fun i => ⟨j (x i), (hj (x i)).1⟩) hF.le
   have ex : (φ ∘ fun i => (⟨j (x i), (hj (x i)).1⟩ : O)) = algebraMap K S ∘ x := funext fun i => (hj (x i)).2

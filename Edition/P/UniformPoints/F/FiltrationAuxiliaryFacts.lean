@@ -16,7 +16,7 @@ namespace UniformPoints2.DerivationFiltration.C
 open IntermediateField Set UniformBounds2
 variable {k F K L σ : Type} [Field k] [Field F] [Field K] [Field L] [Algebra k K]
 
-theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} (d : IsDiscreteValuationRing O) (π : O) : Irreducible π ↔ Uniform2 O π.1 := by
+theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} (d : IsDiscreteValuationRing O) (π : O) : Irreducible π ↔ IsValuationUniformizer O π.1 := by
   have e : ∀ a : O, a ∈ Ideal.span {π} ↔ O.valuation a ≤ O.valuation π := fun a =>
     Ideal.mem_span_singleton'.trans ((exists_congr fun c => Subtype.ext_iff).trans (O.valuation_le_iff _ _).symm)
   refine ⟨fun h => ?_, fun h => (IsDiscreteValuationRing.irreducible_iff_uniformizer π).2 (Ideal.ext fun a =>

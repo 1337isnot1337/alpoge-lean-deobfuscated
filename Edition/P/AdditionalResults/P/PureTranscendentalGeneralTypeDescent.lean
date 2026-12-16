@@ -177,7 +177,7 @@ theorem exists_dvr_extension_preserving_derivations (O : ValuationSubring K) [Is
 end UniformBounds2.ValuationDescent2
 open UniformBounds2.ValuationDescent2 MvPolynomial DerivationHeights.Frame2.J
 
-theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descent (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformBounds2.generalTypePureTranscendentalDescent := by
+theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descent (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformBounds2.generalTypePureTranscendentalDescent := by
   classical
   intro k F L _ _ _ _ _ _ _ _ K _ _ j n s hSHyp hs fg ⟨hj, e⟩ gt
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
@@ -185,8 +185,8 @@ theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descen
   generalize (Subtype.val : t → K) = z at hTGen
   have i := inj hj hs e (hTGen.cardinalMk_eq_trdeg.symm.trans_lt (Cardinal.lt_aleph0_of_finite _)) hSHyp
   have fr : ∀ u : t → K, IsTranscendenceBasis k u → ∃ D D', TranscendenceBasisWithDualDerivations (k := k) u D ∧ TranscendenceBasisWithDualDerivations (k := F) (j ∘ u) D' ∧ ∀ a x, D' a (j x) = j (D a x) := fun u h => by
-    obtain ⟨D, d⟩ := (left_supplement_of_base k K fg t u h).1.exists
-    obtain ⟨D', d'⟩ := (left_supplement_of_base F L gt.1 t _ (vertexProduct hj e h)).1.exists
+    obtain ⟨D, d⟩ := (hDualDerivations k K fg t u h).1.exists
+    obtain ⟨D', d'⟩ := (hDualDerivations F L gt.1 t _ (vertexProduct hj e h)).1.exists
     exact ⟨D, D', d, d', UniformBounds2.ValuationDescent2.composeLeft j h d.dual d'.dual⟩
   obtain ⟨D, D', d, d', c⟩ := fr z hTGen
   obtain ⟨m, m0, g, hgNe11, G⟩ := (hundred_le_lam F L gt.1 t _ D' d' t (j ∘ z)).1 gt
@@ -199,7 +199,7 @@ theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descen
   obtain ⟨α, p0⟩ := ne_zero_iff.1 P0
   refine (hundred_le_lam k K fg t _ D d t z).2 hTGen.isAlgebraic_field m m0 _ p0 fun O o => ?_
   have hp : 0 < ht z O := one_pos.trans_le (le_max_left _ _)
-  obtain h | ⟨u, l, hRegularAt2, un⟩ := coordinate_bound_of_frame k K fg t _ D d O o
+  obtain h | ⟨u, l, hRegularAt2, un⟩ := hJacobianOrBasis k K fg t _ D d O o
   · obtain ⟨b, hb⟩ := O.valuation_surjective (max 1 (ht z O * O.valuation (P.coeff α)))
     obtain ⟨u, huMem, h⟩ := h b
     rw [hb, one_mul, pow_one, max_le_iff] at h
@@ -207,7 +207,7 @@ theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descen
   obtain ⟨E, E', f, f', c'⟩ := fr u hRegularAt2.1
   have := o.1
   obtain ⟨U, hUMem, hUInt, cf, hUSpec⟩ := exists_dvr_extension_preserving_derivations hj hs i O o.2
-  have hDMem := ((left_supplement_of_base k K fg t u hRegularAt2.1).2 _ D d).1
+  have hDMem := ((hDualDerivations k K fg t u hRegularAt2.1).2 _ D d).1
   obtain ⟨w, hwMem2, h⟩ := G U hUMem
   have ke : ∀ a, ∀ x ∈ O, E a x ∈ O := fun a x => shiftDerivation k K fg t O u l ((E a).restrictScalars ℤ) hRegularAt2 un (by
     rintro _ (⟨c, rfl⟩ | ⟨b, rfl⟩) - <;> show E a _ ∈ O
@@ -216,7 +216,7 @@ theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descen
     · rw [f.dual]
       exact ite_mem.2 ⟨fun _ => one_mem O, fun _ => zero_mem O⟩) x trivial
   have hDetMap : map_log_jacobian_det D' (j ∘ u) = j (map_log_jacobian_det D u) := (congrArg _ (Matrix.ext fun _ _ => c _ _)).trans (AlgHom.map_det j _).symm
-  rw [((left_supplement_of_base F L gt.1 t _ f'.tb).2 _ D' d').2 E' f' w, hDetMap, map_mul] at h
+  rw [((hDualDerivations F L gt.1 t _ f'.tb).2 _ D' d').2 E' f' w, hDetMap, map_mul] at h
   replace h := ((le_inv_mul_iff₀ (one_pos.trans_le (le_max_left _ _))).1 h).trans
     (pow_le_pow_left' (mul_le_of_le_one_right' (hDetVal U E' w (fun a => hUSpec _ fun x y => (c' a x).symm ▸ hUInt _ (ke a x y)) hwMem2)) m)
   have key : ∀ x : K, U.valuation (j x) ≤ ht (j ∘ z) U → O.valuation x ≤ O.valuation (map_log_jacobian_det D u) ^ m / O.valuation (P.coeff α) := fun x hx => by
@@ -226,6 +226,6 @@ theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descen
       exact (mul_le_mul' hx (mul_le_of_le_one_left' ((U.valuation_le_one_iff _).2 (hUMem.2 a)))).trans h)) α
     rwa [coeff_C_mul, ← O.valuation_le_one_iff, map_mul, map_div₀, map_pow, div_mul_eq_mul_div, div_le_one₀ (pow_pos ((Valuation.pos_iff _).2 hDMem) m),
       ← le_div_iff₀ ((Valuation.pos_iff _).2 p0)] at this
-  exact ⟨u, (dvr_of_transcendence_center k K fg t O u l hRegularAt2).2.1, (le_inv_mul_iff₀ hp).2 ((le_div_iff₀ ((Valuation.pos_iff _).2 p0)).1 (max_le ((map_one O.valuation).symm.trans_le
+  exact ⟨u, (hAdaptedBasisProps k K fg t O u l hRegularAt2).2.1, (le_inv_mul_iff₀ hp).2 ((le_div_iff₀ ((Valuation.pos_iff _).2 p0)).1 (max_le ((map_one O.valuation).symm.trans_le
     (key 1 (by rw [map_one, map_one]; exact le_max_left _ _))) (Finset.sup_le fun b _ => key _ (le_max_of_le_right
       (Finset.le_sup (f := fun b => U.valuation ((j ∘ z) b)) (Finset.mem_univ b))))))⟩

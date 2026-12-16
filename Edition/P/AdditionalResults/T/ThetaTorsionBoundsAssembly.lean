@@ -10,9 +10,9 @@ set_option autoImplicit false
 namespace UniformBounds2.AdaptedBasisBounds
 open MvPolynomial
 
-theorem fin (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordWeight : UniformBounds2.adaptedBasisProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (level2 : UniformBounds2.uniformGeneralTypeBound) : UniformBounds2.TaggedSpanBound := by
+theorem fin (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (level2 : UniformBounds2.uniformGeneralTypeBound) : UniformBounds2.TaggedSpanBound := by
   intro Ω R _ _ _ _ _ κ _ _ y D f
-  refine exists_denominator_tagged_index_span (fun O i t o q z p => ?_) left_supplement_of_base coordWeight eta level2 f
+  refine exists_denominator_tagged_index_span (fun O i t o q z p => ?_) hDualDerivations hAdaptedBasisProps eta level2 f
   have p' : O.valuation (Function.update y i t i) < 1 := by rwa [Function.update_self]
   have q' : ∀ P : MvPolynomial κ Ω, P ≠ 0 → i ∉ P.vars → O.valuation (aeval (Function.update y i t) P) = 1 := fun P n v => by
     refine Eq.trans (congrArg _ ?_) (q P n v)

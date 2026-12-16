@@ -214,7 +214,7 @@ theorem local_box_estimate_of_perturbation (L : Type) [Field L] [NumberField L] 
       Eqv r ∧ (∀ G, Uniform2 G → InFixedPolar (r G)) ∧
       ∀ (X : ∀ α, SampleDomain → ResidueVector w.D (q α)) (Rx : ∀ α, SampleDomain → fiber3 α) (G : SampleDomain → Θ),
         Uniform2 (pair2 (pair2 (fun ω α => X α ω) (fun ω α => Rx α ω)) G) →
-        ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α) (p.1.P : ℕ) - g.β / (2 * sc.T)) ≤
+        ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α) (p.1.P : ℕ) - g.β / (2 * sc.T)) ≤
             (w.stageFactor p).b (w.combinedApproximant J X) ((w.stageFactor p).nu2 ((coneSum Finset.univ fun α =>
               (s α).toNNReal • partitionValue w.W
                 (fun ω => (Ideal.Quotient.mk 𝔫 (w.galoisIntegerLift component2 (X α) ω), coordinateQuotient2 (Ω α) (X α ω), Rx α ω))) ⊞₂ r G)) ∧
@@ -290,13 +290,13 @@ theorem local_box_estimate_of_perturbation (L : Type) [Field L] [NumberField L] 
     hNormScaleLeOmega hOmegaMulTPowLeD hCountLe _ _ G Y₀ X'' hYZero hXe
   have hnorm := norm_full_realization_le ST hVSub hf hP hcard hs hs₀ hSZeroLeBetaT hqz hZBound 𝔫 Ω hOneLeOmega hCountLe _ _ G hU'
   refine ⟨?_, by rw [← hSZeroCoe]; exact hnorm.1, by rw [← hSZeroCoe]; exact hnorm.2⟩
-  have hStepValueEq : ∀ α, (S α).auxiliary_structure_of_components (hi α) (s α) (p.1.P : ℕ) = s α * (crossEnergy sc.n (S α).toBoundedStep
+  have hStepValueEq : ∀ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α) (p.1.P : ℕ) = s α * (crossEnergy sc.n (S α).toBoundedStep
       (scaledTowerProfile g (S α) (hi α) (s α) (p.1.P : ℕ) (s α) 0) -
         totalWeight5 sc.n (scaledTowerProfile g (S α) (hi α) (s α) (p.1.P : ℕ) (s α) 1)) := by
     intro α
     rcases hs α with h0 | ⟨h1, _⟩
     · rw [h0, zero_mul]
-      unfold RectangleRepresentation.auxiliary_structure_of_components
+      unfold RectangleRepresentation.cappedRectangleSumAboveCutoff
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [min_eq_right (mul_nonneg (Nat.cast_nonneg _) (mul_pos g.betaPos (Real.exp_pos _)).le)]
       ring
@@ -321,7 +321,7 @@ theorem local_box_estimate_of_perturbation (L : Type) [Field L] [NumberField L] 
   have hF0 : 0 ≤ conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := Real.sqrt_nonneg _
   have hErrorEstimate := combined_local_errors_le hT g.betaPos (Nat.cast_nonneg _) hcard hZBound s₀.2 hSZeroLeBetaT ST.e'' hPhiNonneg5 hΦ hF0 hF
     (η := Fintype.card σ * g.β / sc.T ^ 3) rfl
-  have hsum : ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α) (p.1.P : ℕ) - g.β / (2 * sc.T)) =
+  have hsum : ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α) (p.1.P : ℕ) - g.β / (2 * sc.T)) =
       ∑ α, s α * (crossEnergy sc.n (S α).toBoundedStep (scaledTowerProfile g (S α) (hi α) (s α) (p.1.P : ℕ) (s α) 0) -
         totalWeight5 sc.n (scaledTowerProfile g (S α) (hi α) (s α) (p.1.P : ℕ) (s α) 1)) -
           Fintype.card σ * g.β / (2 * sc.T) := by

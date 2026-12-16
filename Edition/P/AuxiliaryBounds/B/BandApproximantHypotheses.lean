@@ -24,7 +24,7 @@ def ExtendedGridPoint.IsBandConstant (g : ExtendedGridPoint) (a : ℕ → ℝ �
   (∀ m, ∀ i < g.K, ∀ μ ∈ g.windowBand i, ∀ μ' ∈ g.windowBand i, a m μ = a m μ') ∧
     ∀ m μ, (∀ i < g.K, μ ∉ g.windowBand i) → a m μ = 0
 
-def RectangleRepresentation.auxiliary_structure_of_components {g : ExtendedGridPoint} (S : RectangleRepresentation g) (hi s : ℝ) (P : ℕ) : ℝ :=
+def RectangleRepresentation.cappedRectangleSumAboveCutoff {g : ExtendedGridPoint} (S : RectangleRepresentation g) (hi s : ℝ) (P : ℕ) : ℝ :=
   ∑ i ∈ (Finset.range g.K).filter (fun i : ℕ => 3 * hi / P ≤ g.β * Real.exp ((i : ℝ) * g.η)),
     g.η * S.φ i * min (S.f i * (g.β * Real.exp ((i : ℝ) * g.η))) s
 
@@ -63,7 +63,7 @@ def CombinedHeightEstimate : Prop :=
           (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1, Rx k ω)))) →
     ∃ y : w.A.M.F, IsRat w.d y ((N * R * sc.T) ^ c) (N * D + (N * R * sc.T) ^ c) ∧
       dist y (w.combinedApproximant (fun k : σ × Fin N => J k.1) X) ≤ 2 * (ε + 1 / sc.T) * Real.sqrt (Fintype.card σ * N) ∧
-      w.d.adjustedD ν y ≤ N * (D - ∑ P ∈ Ps, Real.log P * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α P) P - g.β / sc.T -
+      w.d.adjustedD ν y ≤ N * (D - ∑ P ∈ Ps, Real.log P * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - g.β / sc.T -
           100 * ε * radius7 P * Real.sqrt z)) + (N * R * sc.T * Real.log (g.β * sc.G)) ^ c
 
 def PerturbationDistanceBound : Prop :=

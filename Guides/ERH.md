@@ -126,8 +126,15 @@ $$
 There exists $A\ge1$ such that for every real $B$ there exists $C$ so the inequality holds for all sufficiently large $x$,
 all $q\in\mathcal Q$ between $x^A$ and $x^B$, all $c$ and every finite set $S$ of primes.
 The order matters. The error constant may depend on $B$ but must work uniformly in $q,c,S$.
-A separate input `w924064` in `P.M18924 23–40` supplies `w812585` (`P.M29208 23–25`).
-For any positive $A$, some $B$ makes the sum of $1/q$ in that range bounded below by a fixed positive constant for large $x$.
+A separate input `w924064` in `P.M18924:23` supplies `w812585` (`P.M29208 23–25`). It is [`isLogDenseModuli_splitPrimes`](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L29-L105). For $0<A$ it produces $B$ so that $\sum_{x^A\le q\le x^B,\,q\in\mathcal Q}1/q\ge1$ for all large $x$.
+
+Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are cited by statement.
+
+The [first](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L114) gives $|n\Phi(\varepsilon)-\log(1/\varepsilon)|\le K$ for small $\varepsilon>0$. The [second](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L59) bounds $\sum_p(\log p)p^{-(1+\varepsilon)}\le C/\varepsilon$.
+
+Set $M=e^{3n+2\max(K,0)}$, $a=1/(MeCA)$ and $B=C/a+1$. At $\varepsilon=a/\log x$, the first input applied at $\varepsilon$ and $M\varepsilon$ gives $\Phi(\varepsilon)-\Phi(M\varepsilon)\ge3$, because $\log M-2K\ge 3n$.
+
+A [pointwise bound](../Edition/P/ZeroEstimates/S/SplitPrimeReciprocalWindow.lean#L27-L31) bounds that difference from above by the window sum over $x^A\le q\le x^B$ and two tails. Write $S(t)=\sum_p (\log p)p^{-(1+t)}$. The first tail is bounded by $M\varepsilon e S(1/(A\log x))\le M a e C A=1$. The second is bounded by $S(\varepsilon)/(B\log x)\le C/(aB)\le1$. The window sum is therefore at least $1$.
 
 ### How the cutoff disappears
 
@@ -160,6 +167,44 @@ $$
 $$
 
 Thus $\lambda\ge c_0$, $1\le m_0\le\lambda$, and all twelve conditions in `P.M90161:128-145` hold together. Field 4 goes into the witness unchanged. For every prime choose an element of $\overline{\mathbb F}_p$ outside $\{0,1\}$, then a core and digits, and for $p\ge7$ a system (`P.M32461:18`, `P.M07851:25-26`, `P.M19709:297`, `P.M21443:32`). The initial set of primes with chosen compatible reductions modulo $p^j$ is **empty**, so all five obligations indexed by its members are vacuous (`P.M33057:14-28`, `P.M66326:31-53`). This proves exactly $\forall c_0\in\mathbb R,\ \exists w,\ c_0\le\lambda(w)$.
+
+One of the twelve is the ideal cover bound, the `cover` field. For every Galois automorphism $\tau$ and nonzero ideal $\mathfrak a$, each $x\in\mathcal O_L$ has a representative $y$ with $x-y\in\mathfrak a$ whose coordinates in the $\tau$-twisted integral basis have absolute value at most $\lambda(\mathrm{absNorm}\,\mathfrak a)^{1/d}$ ([`idealCoverBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L38-L40), `P.M90161:32-34`).
+
+Its threshold is [`exists_idealCoverBound`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L26-L34) (`P.M72526:20-28`). For each $\tau$, [`exists_small_coord_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L253-L256) applied to the twisted basis gives a constant $C_\tau>0$ with the same conclusion and exponent $1/[L:\mathbb Q]$.
+
+The threshold is $\sum_\tau C_\tau$. Every $\lambda$ at or above it is at least each $C_\tau$, since all terms are positive. The equality $d=[L:\mathbb Q]$ ([`card_index_eq_finrank3`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L23-L24)) converts the exponent.
+
+The assembly takes this threshold as one of the twelve bounds ([`BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small representative lemma is cited by statement only.
+
+Another of the twelve is the `box` field, [`BoxDefectLowerBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L59-L63) (`P.M90161`).
+For finite basic $y,z$ that are grid bounded at scales $0<\delta\le R$, and a finite set $s$ of places whose underlying primes differ from every prime in the support of $\nu$, it requires
+
+$$\mathrm{adjustedD}\ \nu\ (y\boxplus_2 z)+\sum_{p\in s}\mathrm{logPrimeWeight}\ p\cdot\mathrm{reductionDefectTerm}\ p\ y\ z\ R\le \mathrm{adjustedD}\ \nu\ y+\mathrm{adjustedD}\ \nu\ z+\lambda R\log(2R/\delta).$$
+
+Its threshold is explicit.
+[`box_estimate_of_components`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L117-L153) (`P.M61185`), reached through a one-line delegation in `P.M24021` ([`BoxDefectBoundExists`](../Edition/P/ZeroEstimates/B/BoxDefectBoundExists.lean#L24-L25)), uses $96$ as a witness for the threshold.
+The assembly [obtains a threshold $c_2$](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L30) as one of its twelve bounds and fills `box` from it ([line 59](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L59)).
+
+At each place $p$ the proof forms the scaled centered sum $(4R)^{-1}\bullet\mathrm{center2}$ of the two reductions ([`scaledCenteredSum`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L104-L105)).
+Its mean is zero, and the grid bounds on $y$ and $z$ give step bounds for it at every place.
+For the rational indicator $\chi$ of these scaled sums, the [estimate on generated submodules](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L129-L134) is $\chi(S)+\chi(T)-4\le\chi(S\vee T)+\chi(S\wedge T)$.
+The [convolution estimate](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L73-L80) bounds the step integral for $y\boxplus_2 z$ **below** by the sum of the two separate integrals minus $24\cdot 4R\log(2R/\delta)$. This is where the constant $96$ comes from.
+Three rewrites express those integrals through the adjusted degrees and Gram pairings.
+The defect identity ([`reduce_add_defect_identity`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L107-L113)) splits each defect term into the same three pairings, so the pairing sums cancel between the two sides.
+Since $R\log(2R/\delta)\ge0$, the error at $96$ is at most the error at any $\lambda\ge96$, and arithmetic closes the goal.
+The indicator estimate, convolution estimate and integral identities are cited by statement only.
+
+Another of the twelve is the house comparison, the `house` field ([`houseCoordComparable`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L41-L43), `P.M90161:35-37`). For every Galois automorphism $\tau$ and every $a\in\mathcal O_L$, each coordinate of $a$ in the $\tau$-twisted integral basis has absolute value at most $\lambda$ times the house of $a$, the maximum of $|\sigma(a)|$ over complex embeddings $\sigma$ of $L$.
+
+The house of $a$ is at most $\lambda$ times the sum of those absolute coordinates.
+
+Its threshold is [`exists_houseCoordComparable`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L36-L61) (`P.M72526:30-55`). For each $\tau$, [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L23) gives a constant $c_\tau\ge0$ bounding the absolute value of every coordinate by $c_\tau$ times the house. Set $K_\tau$ to $c_\tau$ plus the sum of the houses of the twisted basis elements.
+
+The threshold is $\sum_\tau K_\tau$. Every $\lambda$ at or above it is at least each $K_\tau$, since all terms are nonnegative. So $\lambda$ is at least each $c_\tau$, which gives the coordinate bound. It is also at least the house of each twisted basis element.
+
+For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L82) applied to the coordinate vector of $a$ bounds the house of $a$ by $\sum_j |a_j|\,\mathrm{house}(b_j)$, where $a=\sum_j a_j b_j$ in the twisted basis. Replacing each basis house by $\lambda$ gives the stated bound.
+
+The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The two basis lemmas are cited by statement only.
 
 #### Where the threshold enters
 
@@ -194,6 +239,78 @@ The five predicates of `w621260` appear in `P.M56340:18-19`. Each row describes 
 | `w354439` (`P.M71675:18-48`) | A rational approximant with a distance bound and an upper bound on the modified height subtracting a sum of local contributions. |
 | `w327258` (`P.M71675:50-79`) | When one layer changes on the specified interval, the two permitted lifts have scaled local images at distance at most $\beta/T$. |
 | `w782170` (`P.M71675:81-103`) | One auxiliary variable and approximant for all selected Frobenius pairs with the local bound involving $s(\log p+\log\lvert\Theta\rvert+3\eta)$ and $200\,n_{\rm sc}\log(\beta T)\beta e^{i_\alpha\eta}/p$, with an additional $\beta/T$ after summation. |
+
+Two of the five predicates are constructed from the band approximant hypothesis. The local estimate at Frobenius pairs, `w782170`, is [`TruncatedRectangleEstimate`](../Edition/P/ZeroEstimates/Q/QuantitativeMainBoundComponents.lean#L87-L109) (`P.M71675:81-103`).
+
+Its construction is [`cap_estimates_of_band_approximant`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L123-L138) (`P.M25603:117-132`). The final assembly applies it to the band approximant data ([line 38](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L37-L38)).
+
+The proof first takes a threshold $c_2\ge10$ from [`exists_cap_threshold_bound`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L53-L61) (`P.M25603:47-55`). Component data from the band approximants then gives $c_F\ge c_2$ ([`exists_component_data_of_band`](../Edition/P/ZeroEstimates/C/ComponentDataFromBandApproximants.lean#L23)).
+
+The cap threshold at $(c_2,c_F)$ gives $c_1$. The component data at $c_F$ gives $c_3$. The exponent in the predicate is $\max(c_1,c_3)$, so both inputs apply at once.
+
+For data satisfying the cap input conditions at that exponent, the component data gives a prime stage context $U$. The cap threshold gives the local bound at every selected prime for that same $U$.
+
+The conclusion packages the fields of $U$. These are the auxiliary variable $Z$ and its joint uniformity with the entire family of pairs $(X_\alpha,V_\alpha)$, the base point in the fixed polar with its invariance, norm and path approximation bounds, and the local bound at each prime. The component data lemma is used here by statement. The cap threshold is derived as follows.
+
+The cap threshold itself combines three bounds. Their thresholds are merged by taking a maximum, and the working exponent is at least $39$ ([lines 62-71](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L62-L71)).
+
+In the [two cases](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L76-L85), when $\sigma=1$ the trivial twist bound applies directly. At $\sigma\ne1$ the proof combines the prime component bound with the layer and separation bounds.
+
+Two elementary estimates absorb the error terms. They are a logarithmic ratio bound ([`log_ratio_bound2`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L25-L35)) and a small product bound ([`small_product_le`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L37-L50)). The condition $c\ge39$ ensures $T^{39}\le T^c\le\beta$ in the logarithmic bound. The three cap inputs are used here by statement.
+
+A second predicate also comes from the band approximant hypothesis. The layer change bound, `w327258`, is [`PerturbationDistanceBound`](../Edition/P/ZeroEstimates/Q/QuantitativeMainBoundComponents.lean#L56-L85) (`P.M71675:50-79`).
+
+Its construction is [`derived_from_shear`](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L114-L115). The assembly applies it to the same band data ([lines 37-38](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L37-L38)).
+
+The reduction has two steps. The [profile estimate from band approximants](../Edition/P/ZeroEstimates/B/BandApproximationPerturbationTransfer.lean#L45) turns the band hypothesis into [`ProfilePerturbationBound`](../Edition/P/ZeroEstimates/P/ProfilePerturbationData.lean#L81-L97). That bound is used here by statement only.
+
+[`perturbation_bound_of_aux_hypothesis`](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L20-L25) then takes the exponent $c$ from the auxiliary bound unchanged. The two layers at the changed index satisfy $f_{\rm low}\le f_{\rm up}\le f_{\rm low}+1$ at every cell, with equality off $[l,l+L_w)$ ([lines 31-36](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L31-L36)).
+
+Write $a_{\rm low},a_{\rm up}$ for the corresponding step functions. At each $(m,\mu)$ they satisfy $a_{\rm up}(m+1,\mu)\le a_{\rm low}(m,\mu)\le a_{\rm up}(m,\mu)$ ([lines 53-63](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L53-L63)).
+
+Where the two step functions differ at $(m,\mu)$, $\mu$ lies between $\beta e^{\min(l,K)\eta}$ and $\beta e^{\min(l+L_w,K)\eta}$. There $\beta/T^2\le\beta(a_{\rm up}-a_{\rm low})\le\mu$ ([lines 64-97](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L64-L97)).
+
+The window endpoints satisfy $\beta\le lo\le hi\le\beta T^2$ ([lines 37-45](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L37-L45)). The ratio $hi/lo$ is at most $p(1-1/T)$, from the hypothesis $e^{L_w\eta}\le p(1-1/T)$ ([lines 46-52](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L46-L52)).
+
+At every other automorphism the two layers are equal ([lines 98-103](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L98-L103)).
+
+These facts fill the perturbation data record, with the step functions as layers and $\beta$ as the scale ([lines 104-110](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L104-L110)). The auxiliary bound applied to that record gives the distance bound $\beta/T$ directly ([lines 111-112](../Edition/P/ZeroEstimates/P/PerturbationBoundFromAuxiliaryHypothesis.lean#L111-L112)).
+
+A third predicate also comes from the band approximant hypothesis. The combined height estimate, `w354439`, is [`CombinedHeightEstimate`](../Edition/P/ZeroEstimates/Q/QuantitativeMainBoundComponents.lean#L24-L54) (`P.M71675:18-48`).
+
+Its construction is [`quantitative_estimate_of_height_bound`](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L100-L101). The final assembly applies it to the band data ([line 37](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L37)).
+
+The exponent is $\max(c_0,12)$. Here $c_0$ comes from the local box estimate applied to the band data and the resulting profile perturbation bound ([lines 102-103](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L102-L103)). That estimate is used here by statement only.
+
+When the index type is empty, the approximant is $0$. The zero approximant has a rational top path. The remaining estimates follow from nonnegativity ([lines 142-159](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L142-L159)).
+
+Otherwise each selected place gets a finite model from the local box estimate. Places outside the selected set get the trivial model ([lines 183-206](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L183-L206)).
+
+The local target subtracts $\beta/(2T)$ from each auxiliary term. The error radius is $10\min({\rm radius},\beta T)\sqrt{kz}$, where $k$ is the number of indices and the minimum is taken separately at each place ([lines 169-182](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L169-L182)).
+
+The $N$ rows are then reindexed. Both the local data and the combined approximant become box sums over those rows ([lines 209-237](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L209-L237)).
+
+A rounded average over the rows gives the approximant $y$. Its error parameters are $\varepsilon\sqrt k$, $2\sqrt T\,k$ and $1/(NT^5)$ ([lines 257-262](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L257-L262)). That averaging result is used here by statement only.
+
+Size bounds and an error absorption step convert the average into the stated bounds. The power $12$ is absorbed by the exponent $\max(c_0,12)$ ([lines 263-300](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L263-L300)).
+
+The band approximant predicate itself, `w416668`, is [`BandApproximantExists`](../Edition/P/ZeroEstimates/A/ApproximationExistenceAndDepthStep.lean#L27-L32) (`P.M09036:22-27`). For each precision exponent $c_1$ it gives one exponent $c$ for all decreasing profiles that are constant on grid bands and bounded by $1$, given a witness at scale $c$ and a modulus in the range $Y^n(\beta T)^c\le q\le \exp T$.
+
+Its construction is [`main_of_constant_bound`](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L90-L94). The final assembly feeds it interval approximants built from the interval profile bound ([lines 32-34](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L32-L34)). That interval input is used here by statement only.
+
+If the interval input has exponent $C$, the output exponent is $(c_1+3)\cdot8+(c_1+3)C\cdot4+40$ ([lines 90-95](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L90-L95)).
+
+For each grid band $i<K$ and layer $j<n$, [`exists_grid_band_approximant`](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L28-L38) gives an approximant for the band profile glued at layer $j+1$.
+
+It applies the interval input at scale $T^{c_1+3}$ to $(\lambda,\lambda e^\eta]$, where $\lambda=\beta e^{i\eta}$ and $e^\eta<1.09$ ([lines 51-65](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L51-L65), [lines 74-88](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L74-L88)).
+
+The coefficient at $(i,j)$ is the drop $a_j-a_{j+1}$ at the right band endpoint ([lines 161-162](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L161-L162)). A weighted sum over all $Kn$ pairs combines the band approximants with these coefficients ([lines 163-166](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L163-L166)). That summation result is used here by statement only.
+
+The weighted sum of glued profiles equals $a$. This uses the grid decomposition of a band constant decreasing profile ([lines 167-173](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L167-L173)).
+
+The proof then checks the modulus and prime size side conditions ([lines 180-199](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L180-L199)). The [tolerance lemma](../Edition/P/ZeroEstimates/E/EnlargingResidueTolerance.lean#L21-L25) allows a larger residue radius $\tau'=(T^{4c_1+4})^{-1}$ because $\tau=(X^4)^{-1}\le\tau'$. It adds an error term to the first error parameter ([line 200](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L200)).
+
+A final monotonicity step enlarges the size parameters to $T^c$ and $\beta T^c$. It also sets both error parameters to $(T^{c_1})^{-1}$, absorbing the bounds from the parameter chain ([line 118](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L118), [lines 204-231](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L204-L231)).
 
 With exactly these hypotheses, there exist $c,c',b,h\in\mathbb N$ with $c\ge1$ and $C\in\mathbb R$ such that for **every** $w,m,q$, record `P : w022612 w c c' w879939 cH m q₀` (`P.M56340:20-21`) and $\sigma\in\Gamma$,
 
@@ -505,7 +622,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The construction behind the other predicate and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 

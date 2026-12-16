@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a volume hypothesis, propagation of translated zero sets, a unit condition and a
-base supplement to establish the joint conclusion.
+Proves the induction step for the degree of a basis. Growth of the graded span supplies the
+dimension estimate, and the box bound controls the degree at the first qualifying level.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace UniformPoints2.BigradedPowerBounds.C
 open UniformPoints2.C UniformBounds2
 
-theorem joint_bound_of_volume_and_translation (hGrowth69 : UniformPoints2.C.GradedSpanGrowth) (translate_zero_set_propagation2 : UniformPoints2.C.DimensionGrowthBound) (one : UniformPoints2.C.BasisDegreeBoundOfBox) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.C.BasisDegreeInductionStep := by
+theorem joint_bound_of_volume_and_translation (hGrowth69 : UniformPoints2.C.GradedSpanGrowth) (translate_zero_set_propagation2 : UniformPoints2.C.DimensionGrowthBound) (one : UniformPoints2.C.BasisDegreeBoundOfBox) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.C.BasisDegreeInductionStep := by
   rintro n b weightedMonomial prodB ih k K _ _ _ _ fg σ _ _ z D coordForm _ μ l' toAnalyticToolkit interp rfl hMuNe hBoundsPull lw'
   classical
   obtain ⟨l, lw, least⟩ : ∃ l, Lw D μ l ∧ ∀ m, Lw D μ m → l ≤ m := ⟨_, Nat.find_spec (⟨l', lw'⟩ : ∃ l, Lw D μ l), fun m => Nat.find_min' _⟩
@@ -23,7 +23,7 @@ theorem joint_bound_of_volume_and_translation (hGrowth69 : UniformPoints2.C.Grad
   rw [show ∏ d ∈ Finset.range (Fintype.card σ), b d = ∏ d ∈ Finset.range (Fintype.card σ + 1), β d by simp only [Finset.prod_range_succ', s0, s1, mul_one]]
   refine ⟨l, (le_or_gt l (2 * (32 * (Fintype.card σ + 3) ^ 3 * β (Fintype.card σ)))).elim (product_bound_of_last_weight_bound hBetaPos) fun hlGt => ?_, lw⟩
   obtain ⟨hSmulFixed, tb, hFixedSpec⟩ := cone2 fg coordForm.tb (interp trivial)
-  obtain ⟨E, hESpec, -⟩ := (left_supplement_of_base k (RatFunc K) hSmulFixed (Option σ) _ tb).1
+  obtain ⟨E, hESpec, -⟩ := (hDualDerivations k (RatFunc K) hSmulFixed (Option σ) _ tb).1
   obtain ⟨v1, J, hJSpec, g1, lo⟩ := hGrowth69 k K (RatFunc K) σ z D RatFunc.X E coordForm RatFunc.adjoin_X hESpec μ l hBoundsPull lw
   have hPowLe : ∀ c j, gradedSectionSpan D μ (RatFunc.X : RatFunc K) c ^ (j + 1) ≤ gradedSectionSpan D μ RatFunc.X ((j + 1) * c) := fun c j => by
     induction j with

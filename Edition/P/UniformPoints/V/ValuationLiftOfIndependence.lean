@@ -68,7 +68,7 @@ theorem is_transcendence_basis_some_of_dependent {v : Option σ → K} (top : ad
     | some s => exact mem_algebraicClosure_iff.2 (isAlgebraic_algebraMap (⟨_, subset_adjoin _ _ ⟨s, rfl⟩⟩ : adjoin k (range (v ∘ some)))))
   exact a.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 ⟨fun x => mem_algebraicClosure_iff.1 (l (top.ge mem_top))⟩)
 
-theorem general_type_of_specialization (hBaseInput21 : ValuationExtensionExistence) (dvr_of_transcendence_center : adaptedBasisProperties) (gauss_norm_mul : gaussLemmaStatement) (sub : GeneralTypeStableUnderBaseChange) (blockLinearForm : GeneralTypeBasisSpecialization) [CharZero k] [IsAlgClosed k] (fg : FinitelyGeneratedExtension k K) (fr : GridBoundary F j) {π R : Type} [Finite π] [Fintype σ] [Field R] [Algebra F R]
+theorem general_type_of_specialization (hBaseInput21 : ValuationExtensionExistence) (hAdaptedBasisProps : adaptedBasisProperties) (gauss_norm_mul : gaussLemmaStatement) (sub : GeneralTypeStableUnderBaseChange) (blockLinearForm : GeneralTypeBasisSpecialization) [CharZero k] [IsAlgClosed k] (fg : FinitelyGeneratedExtension k K) (fr : GridBoundary F j) {π R : Type} [Finite π] [Fintype σ] [Field R] [Algebra F R]
     [Algebra R L] [Algebra k R] [IsScalarTower F R L] [IsScalarTower k R L] [IsScalarTower k F R] {p : π → k} {η : π → F} (top : adjoin k (range η) = ⊤)
     (h0 : ∀ P : MvPolynomial π k, aeval η P = 0 → aeval p P = 0) {w : Option σ → K} {v : Option σ → R} (hAdjoinTop32 : adjoin F (range v) = ⊤)
     (c : ∀ O : ValuationSubring L, (∀ a ≠ 0, O.valuation (j a) = 1) → (∀ a, j a ∈ O) → (∀ l, O.valuation (algebraMap F L (η l - algebraMap k F (p l))) < 1) →
@@ -90,8 +90,8 @@ theorem general_type_of_specialization (hBaseInput21 : ValuationExtensionExisten
   have := Fintype.ofFinite Z
   obtain ⟨A, a, hASpec, hASubcondition, a0, ia, hA⟩ := hAdjoin9.exists_specialization_valuation η p h0 (not_forall.1 eq)
   obtain ⟨indexType, t₀, i, d₁, hParameterSpec, va⟩ := hBaseInput21 k F (hAdjoin9.fg_of_adjoin_finite_eq_top top) Z _ A a hZSpec hASpec hASubcondition a0 ia
-  obtain ⟨t, d₀, un⟩ : ∃ t, IsValuationAdaptedBasis k indexType t i ∧ Uniform2 indexType (t i) := by
-    obtain ⟨-, -, ⟨ϖ, u⟩, up, -⟩ := dvr_of_transcendence_center k F (hAdjoin9.fg_of_adjoin_finite_eq_top top) Z indexType t₀ i d₁
+  obtain ⟨t, d₀, un⟩ : ∃ t, IsValuationAdaptedBasis k indexType t i ∧ IsValuationUniformizer indexType (t i) := by
+    obtain ⟨-, -, ⟨ϖ, u⟩, up, -⟩ := hAdaptedBasisProps k F (hAdjoin9.fg_of_adjoin_finite_eq_top top) Z indexType t₀ i d₁
     exact ⟨_, up ϖ u, by rwa [Function.update_self]⟩
   obtain ⟨κ, _, z, hZBasis⟩ := exists_transcendence_basis_extension2 fg hIndep91
   obtain ⟨O, hOExtension, d, -, G⟩ := gauss_norm_mul k F L K j fg (hAdjoin9.fg_of_adjoin_finite_eq_top top) (fun _ a => (eq_bot_of_isAlgClosed_of_isAlgebraic (algebraicClosure k K)).le (mem_algebraicClosure_iff.2 a)) fr Z _ indexType t i _ d₀ un hZBasis
@@ -101,7 +101,7 @@ theorem general_type_of_specialization (hBaseInput21 : ValuationExtensionExisten
   have cl := c O u m fun l => (hAdjoin9.comap_valuation_isEquiv5 _ O).lt_one_iff_lt_one.1 (hOExtension ▸ hA _ hParameterSpec va l)
   have a1 : AlgebraicIndependent F (v ∘ some) := .of_comp (IsScalarTower.toAlgHom F R L) (algebraicIndependent_of_valuation_close G m hIndep91 (y := fun s => algebraMap R L (v (some s))) fun s => cl (some s) :)
   have a2 := is_transcendence_basis_some_of_dependent hAdjoinTop32 a1 hNotIndep7
-  have hMapTMemO : ∀ s, algebraMap F L (t s) ∈ O := fun s => hOExtension.ge ((dvr_of_transcendence_center k F (hAdjoin9.fg_of_adjoin_finite_eq_top top) Z _ t i d₀).2.1 s)
+  have hMapTMemO : ∀ s, algebraMap F L (t s) ∈ O := fun s => hOExtension.ge ((hAdaptedBasisProps k F (hAdjoin9.fg_of_adjoin_finite_eq_top top) Z _ t i d₀).2.1 s)
   have d' : IsValuationAdaptedBasis k (O.comap (algebraMap R L)) (Sum.elim (algebraMap F R ∘ t) (v ∘ some)) (.inl i) := by
     refine ⟨hAdjoin9.vertexProduct d₀.1 a2, (hAdjoin9.comap_valuation_isEquiv5 (algebraMap R L) O).lt_one_iff_lt_one.2 ?_, fun P n q => (hAdjoin9.comap_valuation_isEquiv5 (algebraMap R L) O).eq_one_iff_eq_one.2 ?_⟩
     · rw [Valuation.comap_apply, Sum.elim_inl, Function.comp_apply, ← IsScalarTower.algebraMap_apply]
@@ -116,7 +116,7 @@ theorem general_type_of_specialization (hBaseInput21 : ValuationExtensionExisten
   have hO : ∀ o, v o ∈ O.comap (algebraMap R L) := fun o => by
     simpa using O.add_mem _ _ ((O.valuation_le_one_iff _).1 (cl o).le) (m (w o))
   have hFgAlg : FinitelyGeneratedExtension k R := hAdjoin9.fg_top_trans_of_tower (hAdjoin9.fg_of_adjoin_finite_eq_top top) (hAdjoin9.fg_of_adjoin_finite_eq_top hAdjoinTop32)
-  obtain ⟨hParameterConditions, hParameterMem, -, -, -, hParameterConclusion⟩ := dvr_of_transcendence_center k R hFgAlg (Z ⊕ σ) _ _ _ d'
+  obtain ⟨hParameterConditions, hParameterMem, -, -, -, hParameterConclusion⟩ := hAdaptedBasisProps k R hFgAlg (Z ⊕ σ) _ _ _ d'
   obtain ⟨S, _, _, φ, hPhiSpec, lo, hc, ev⟩ := hAdjoin9.exists_residue_map2 (σ := Option σ) hParameterConditions.2
   obtain ⟨intLift, hIntLift⟩ := hParameterConclusion S φ (fun o => φ ⟨_, hParameterMem o.1⟩) hPhiSpec lo hc fun o => ⟨_, rfl⟩
   obtain ⟨g, hg⟩ := hAdjoin9.lift w (fun o => φ ⟨v o, hO o⟩) fun P => (ev v hO P).trans ((hAdjoin9.comap_valuation_isEquiv5 _ O).lt_one_iff_lt_one.trans (N O u m cl P))

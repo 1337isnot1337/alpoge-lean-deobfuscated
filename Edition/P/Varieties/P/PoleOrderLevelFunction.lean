@@ -12,9 +12,9 @@ namespace ProjectiveVarieties2.K.PoleOrderLevel
 open IntermediateField BoundContext UniformBounds2 GT Set DerivationHeights.Frame2.J PartialHomomorphisms PartialHomomorphisms.AdaptedProfileReduction Classical
 open Fintype (card)
 variable {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] {n q : ℕ}
-theorem exists_uniformizer_bound_of_conductor [CharZero Ω] (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (hOrderBound9 : localJacobianBoundProperties) {z : Fin n → R} {D : Fin n → Derivation Ω R R} (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) {O : ValuationSubring R} (o : RelativeDerivation Ω O) {m a : ℕ} (m0 : 0 < m) (am : a ≤ m) {g : R}
-    (h : ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - a)) 1) : ∃ (π : R) (u : Fin n → R), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g / π ^ a) ≤ O.valuation ((map_log_jacobian_det D u / ∏ j, u j) ^ m) := by
-  rcases valuation_div_eq_one_iff Ω R homogeneous_coefficients.fg _ z D homogeneous_coefficients O o with d | ⟨u, i, d, un⟩
+theorem exists_uniformizer_bound_of_conductor [CharZero Ω] (hJacobianOrBasis : jacobianBoundOrAdaptedBasis) (hOrderBound9 : localJacobianBoundProperties) {z : Fin n → R} {D : Fin n → Derivation Ω R R} (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) {O : ValuationSubring R} (o : IsDiscreteValuationRingOver Ω O) {m a : ℕ} (m0 : 0 < m) (am : a ≤ m) {g : R}
+    (h : ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O m (g * π ^ (m - a)) 1) : ∃ (π : R) (u : Fin n → R), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g / π ^ a) ≤ O.valuation ((map_log_jacobian_det D u / ∏ j, u j) ^ m) := by
+  rcases hJacobianOrBasis Ω R homogeneous_coefficients.fg _ z D homogeneous_coefficients O o with d | ⟨u, i, d, un⟩
   · have := o.1
     obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
     obtain ⟨β, -, hBetaSpec, e⟩ := exists_mem_valuation_eq_height (fun _ : Unit => g / π ^ a) O
@@ -40,26 +40,26 @@ theorem exists_uniformizer_bound_of_conductor [CharZero Ω] (valuation_div_eq_on
     rw [pow_sub₀ _ un.1 am]; ring
 variable (Ω) in
 def poleOrderLevel (y : Fin q → R) (μ : ValuationSubring R → ℕ) : MultiplicityFunction Ω R := fun _ L _ _ e O => if ∀ i j, e i (y j) ∈ O then 1 else
-  sInf {c | c ≠ 0 ∧ ∃ i, RelativeDerivation Ω (O.comap (e i : R →+* L)) ∧ (¬ ∀ j, e i (y j) ∈ O) ∧ μ (O.comap (e i : R →+* L)) = c}
+  sInf {c | c ≠ 0 ∧ ∃ i, IsDiscreteValuationRingOver Ω (O.comap (e i : R →+* L)) ∧ (¬ ∀ j, e i (y j) ∈ O) ∧ μ (O.comap (e i : R →+* L)) = c}
 variable {y : Fin q → R} {μ : ValuationSubring R → ℕ}
-theorem level_one_eq_mu_of_integral (h : ∀ O, (∀ i, y i ∈ O) → μ O = 1) (O : ValuationSubring R) (o : RelativeDerivation Ω O) : (poleOrderLevel Ω y μ).one2 O = μ O := by
+theorem level_one_eq_mu_of_integral (h : ∀ O, (∀ i, y i ∈ O) → μ O = 1) (O : ValuationSubring R) (o : IsDiscreteValuationRingOver Ω O) : (poleOrderLevel Ω y μ).one2 O = μ O := by
   by_cases a : ∀ j, y j ∈ O
   · rw [h O a]; exact if_pos fun _ => a
   refine (if_neg fun b => a (b ())).trans ?_
-  change sInf {c | c ≠ 0 ∧ ∃ _ : Unit, RelativeDerivation Ω O ∧ (¬ ∀ j, y j ∈ O) ∧ μ O = c} = _
+  change sInf {c | c ≠ 0 ∧ ∃ _ : Unit, IsDiscreteValuationRingOver Ω O ∧ (¬ ∀ j, y j ∈ O) ∧ μ O = c} = _
   by_cases z : μ O = 0
   · rw [z, Nat.sInf_eq_zero]
     exact .inr (eq_empty_of_forall_notMem fun c ⟨c0, _, _, _, e⟩ => c0 e.symm)
-  · rw [show {c | c ≠ 0 ∧ ∃ _ : Unit, RelativeDerivation Ω O ∧ (¬ ∀ j, y j ∈ O) ∧ μ O = c} = {μ O} from
+  · rw [show {c | c ≠ 0 ∧ ∃ _ : Unit, IsDiscreteValuationRingOver Ω O ∧ (¬ ∀ j, y j ∈ O) ∧ μ O = c} = {μ O} from
       subset_antisymm (fun c ⟨_, _, _, _, e⟩ => e.symm) (by rintro _ rfl; exact ⟨z, (), o, a, rfl⟩), csInf_singleton]
 theorem integral_iff_forall_mem (O : ValuationSubring R) : IsAdapted {none} O.valuation (Option.elim · 1 y) ↔ ∀ j, y j ∈ O := by
   simp [IsAdapted, Option.forall, O.valuation_le_one_iff]
-theorem model_of_poleOrder (finite_log_jacobian_witnesses : FiniteLogJacobianWitnesses) (left_supplement_of_base : AnalyticFrameCoordinates) (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (hDerivSetup : ControlAssignmentProperties) [Algebra Coordinates4.Qbar Ω] [Algebra Coordinates4.Qbar R] [IsScalarTower Coordinates4.Qbar Ω R] {d : ℕ} {t : Fin d → Ω} {z : Fin n → R}
+theorem model_of_poleOrder (finite_log_jacobian_witnesses : FiniteLogJacobianWitnesses) (hDualDerivations : DualDerivationsAndJacobianChange) (hJacobianOrBasis : jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (hDerivSetup : ControlAssignmentProperties) [Algebra Coordinates4.Qbar Ω] [Algebra Coordinates4.Qbar R] [IsScalarTower Coordinates4.Qbar Ω R] {d : ℕ} {t : Fin d → Ω} {z : Fin n → R}
     {D : Fin n → Derivation Ω R R} (tb : IsTranscendenceBasis Coordinates4.Qbar t) (co : TranscendenceBasisWithDualDerivations z D) (h1 : ∀ O, (∀ i, y i ∈ O) → μ O = 1) (hRegular43 : HasAdaptedMultipliers D μ) : Scheme2 Coordinates4.Qbar (poleOrderLevel Ω y μ) t z D := by
   have := charZero_of_algebra Coordinates4.Qbar Ω
   refine ⟨fun I I' L L' _ _ _ _ _ e' e α O _ => ?_, ⟨q, y, fun O _ h => if_pos fun _ => h⟩, fun l x => ?_, fun m m0 r g hg => ?_⟩
   · refine @if_congr ℕ _ _ (propDecidable _) (propDecidable _) _ _ _ _ (e.surjective.forall (p := fun i => ∀ j, e' i (y j) ∈ O.comap (α : L →+* L'))).symm rfl (congrArg sInf (Set.ext fun c => and_congr_right' ?_))
-    exact (e.surjective.exists (p := fun i => RelativeDerivation Ω ((O.comap (α : L →+* L')).comap (e' i : R →+* L)) ∧ (¬ ∀ j, e' i (y j) ∈ O.comap (α : L →+* L')) ∧
+    exact (e.surjective.exists (p := fun i => IsDiscreteValuationRingOver Ω ((O.comap (α : L →+* L')).comap (e' i : R →+* L)) ∧ (¬ ∀ j, e' i (y j) ∈ O.comap (α : L →+* L')) ∧
       μ ((O.comap (α : L →+* L')).comap (e' i : R →+* L)) = c)).symm
   · obtain ⟨m, m0, g, hGSpec, h⟩ := hRegular43 l x
     exact ⟨m, m0, g, hGSpec, fun a ha => ⟨fun O o => by rw [level_one_eq_mu_of_integral h1 O o]; exact (h a ha).1 O o, (h a ha).2⟩⟩
@@ -82,7 +82,7 @@ theorem model_of_poleOrder (finite_log_jacobian_witnesses : FiniteLogJacobianWit
   have dg : (Matrix.of fun a b => D' (.inl a) (algebraMap Ω L (t b))) = 1 := by
     ext a b
     exact (homogeneous_coefficients.dual (.inl a) (.inl b)).trans (by simp [Matrix.one_apply])
-  have cr := fun (u : I → Fin n → R) (g : I → L) => height_conductor_bound_prod left_supplement_of_base valuation_div_eq_one_iff dvr_of_transcendence_center homogeneous_coefficients o p (m := m) (algebraMap Ω L ∘ t) (fun i b => e i (u i b)) (fun i => e i (map_log_jacobian_det D (u i))) g
+  have cr := fun (u : I → Fin n → R) (g : I → L) => height_conductor_bound_prod hDualDerivations hJacobianOrBasis hAdaptedBasisProps homogeneous_coefficients o p (m := m) (algebraMap Ω L ∘ t) (fun i b => e i (u i b)) (fun i => e i (map_log_jacobian_det D (u i))) g
     (by have hDetProd := (UniformBounds2.WronskianHeightBounds.det_sum_elim_eq_mul_prod tb co e homogeneous_coefficients.dual).2.2 t u; rwa [dg, Matrix.det_one, one_mul] at hDetProd) fun a => ⟨(map_ne_zero _).2 (tb.1.ne_zero a), hc _ (.inl ⟨a, rfl⟩)⟩
   have hg' : ∀ i, O.valuation (e i (g (K i))) ≤ UniformBounds2.ht (algebraMap Ω L ∘ b) O * O.valuation (e i (map_log_jacobian_det D (u i)) / ∏ b, e i (u i b)) ^ m := fun i => by
     have r := AdaptedProfileReduction.translateWitt (e i) O H1 (hT _) (hu i)
@@ -96,12 +96,12 @@ theorem model_of_poleOrder (finite_log_jacobian_witnesses : FiniteLogJacobianWit
   rw [if_neg c1] at k
   by_cases c2 : poleOrderLevel Ω y μ I L e O = 0
   · rwa [c2]
-  obtain ⟨i, hPrimeSpec, e0⟩ : ∃ i, RelativeDerivation Ω (O.comap (e i : R →+* L)) ∧ μ (O.comap (e i : R →+* L)) = poleOrderLevel Ω y μ I L e O := by
+  obtain ⟨i, hPrimeSpec, e0⟩ : ∃ i, IsDiscreteValuationRingOver Ω (O.comap (e i : R →+* L)) ∧ μ (O.comap (e i : R →+* L)) = poleOrderLevel Ω y μ I L e O := by
     rw [poleOrderLevel, if_neg c1] at c2 ⊢
     obtain ⟨-, i, a, -, b⟩ := Nat.sInf_mem (Nat.nonempty_of_pos_sInf (Nat.pos_of_ne_zero c2))
     exact ⟨i, a, b⟩
   have am : m ⌈/⌉ poleOrderLevel Ω y μ I L e O ≤ m := (ceilDiv_le_iff_le_mul (Nat.pos_of_ne_zero c2)).2 (Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero c2))
-  obtain ⟨ϖ, w, hVarpiSpec, hVarpiNotLe, hw⟩ := exists_uniformizer_bound_of_conductor valuation_div_eq_one_iff hOrderBound9 co hPrimeSpec m0 am (g := g (K i)) (by rw [← e0, ← level_one_eq_mu_of_integral h1 _ hPrimeSpec]; exact (hg _).1 _ hPrimeSpec)
+  obtain ⟨ϖ, w, hVarpiSpec, hVarpiNotLe, hw⟩ := exists_uniformizer_bound_of_conductor hJacobianOrBasis hOrderBound9 co hPrimeSpec m0 am (g := g (K i)) (by rw [← e0, ← level_one_eq_mu_of_integral h1 _ hPrimeSpec]; exact (hg _).1 _ hPrimeSpec)
   generalize m ⌈/⌉ poleOrderLevel Ω y μ I L e O = s at am hw
   have hBoundUpdate := (cr (Function.update u i w) (Function.update (fun i => e i (g (K i))) i (e i (g (K i) / ϖ ^ s))) fun j => by
     by_cases hJEq10 : j = i

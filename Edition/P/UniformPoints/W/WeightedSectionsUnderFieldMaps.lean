@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that weighted sections and finiteness hypotheses pull back along field maps
-compatible with derivations, then descends spans of sections from an algebraically closed
-extension to the base field.
+Pushes weighted sections forward along a field embedding and pulls multiplicity
+conditions back. Over an algebraic closure, generic multiplicity one
+identifies the section space in each degree with the span of the images.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -22,7 +22,7 @@ theorem pp (φ : K →+* L) (ψ : L →+* F) : pull (pull μ φ) ψ = pull μ (�
 section
 variable (φ : K →+* L) (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c')
 include hc
-theorem comap_over_of_not_contained {O : ValuationSubring L} (hRightO2 : RelativeDerivation F O) (n : ¬ ∀ a, φ a ∈ O) : RelativeDerivation k (O.comap φ) :=
+theorem comap_over_of_not_contained {O : ValuationSubring L} (hRightO2 : IsDiscreteValuationRingOver F O) (n : ¬ ∀ a, φ a ∈ O) : IsDiscreteValuationRingOver k (O.comap φ) :=
   have := hRightO2.1
   ⟨(LowerComparisonBaseChange.map_mem_or_isDVR_comap φ O).resolve_left n, fun c => (hc c).elim fun c' e => show φ _ ∈ O from e ▸ hRightO2.2 c'⟩
 theorem bounds_pull (h : GenericMultiplicityOne k μ) : GenericMultiplicityOne F (pull μ φ) := h.elim fun T h => ⟨T.map ⟨φ, φ.injective⟩, fun O hRightO2 q => by
@@ -32,7 +32,7 @@ theorem bounds_pull (h : GenericMultiplicityOne k μ) : GenericMultiplicityOne F
 end
 
 variable [CharZero k] [CharZero F] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} {D' : σ → Derivation F L L} {m : ℕ}
-  (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties)
+  (left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties)
 include left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center in
 theorem map_mem_weightedSections (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (weighted_section_properties : WeightedSectionProperties) {z' : σ → L} (f : TranscendenceBasisWithDualDerivations z D) (f' : TranscendenceBasisWithDualDerivations z' D') (φ : K →+* L)
     (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (cm : ∀ a x, D' a (φ x) = φ (D a x)) {g : K} (h : g ∈ weightedSections D μ m) :
@@ -153,8 +153,8 @@ theorem reduction_main (eta : UniformBounds2.derivationPreservationEtaleAdjoin) 
 end UniformPoints2.UniformizerTransfer.C
 
 open UniformBounds2 UniformPoints2.C in
-theorem UniformPoints2.UniformizerTransfer.C.uniform_bound_of_analytic_frame_estimates (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin)
-    (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) (toTensor2 : UniformBounds2.BaseChangeProperties2) : UniformPoints2.C.WeightedSectionTransfer := by
+theorem UniformPoints2.UniformizerTransfer.C.uniform_bound_of_analytic_frame_estimates (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin)
+    (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) (hBaseChange : UniformBounds2.BaseChangeProperties2) : UniformPoints2.C.WeightedSectionTransfer := by
   intro k F L _ _ _ _ _ _ _ _ K _ _ j ge fr σ _ _ z D D' f f'
   have congr3 : LowerComparisonBaseChange.ChartCompatibility2 := fun k F L _ _ _ _ _ _ _ _ K _ _ j σ _ _ z t =>
     ⟨fun r => ValuationDescent2.vertexProduct r.1 r.2 t, fun _ _ d d' => ValuationDescent2.composeLeft j t d.dual d'.dual⟩
@@ -165,17 +165,17 @@ theorem UniformPoints2.UniformizerTransfer.C.uniform_bound_of_analytic_frame_est
   have r := (weighted_section_properties k K f.fg σ z D f).1
   have r' := (weighted_section_properties F L f'.fg σ _ D' f').1
   refine ⟨fun μ m hf => le_antisymm (fun g h => ?_) (Submodule.span_le.2 ?_), fun ι _ b μ' w hw p hb =>
-    ⟨fun i => dropUnit left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center congr3 toTensor2 ge fr f f' eta derivInput hw (fun _ _ => rfl) ((r' μ' w).2.2.1 p _ (hb i)),
+    ⟨fun i => dropUnit hDualDerivations hJacobianOrBasis hAdaptedBasisProps congr3 hBaseChange ge fr f f' eta derivInput hw (fun _ _ => rfl) ((r' μ' w).2.2.1 p _ (hb i)),
       fun m g h => Submodule.subset_span fun O hRightO2 π un => ?_⟩⟩
   · rcases m.eq_zero_or_pos with rfl | m0
     · refine Submodule.span_mono (Set.image_mono fun a q => Submodule.subset_span fun O hRightO2 π _ => ?_)
-        ((lower_comparison_of_hypotheses k F L K j ge fr σ z D D' 0 f f').le (mem_weightedDerivationSpace_iff.2 fun O hRightO2 => (isDiscreteValuationRing_iff_uniformizer hRightO2.1).elim fun π u => ?_))
+        ((hDerivationBaseChange k F L K j ge fr σ z D D' 0 f f').le (mem_weightedDerivationSpace_iff.2 fun O hRightO2 => (isDiscreteValuationRing_iff_uniformizer hRightO2.1).elim fun π u => ?_))
       · rw [Nat.zero_sub, pow_zero, mul_one]
         exact mem_weightedDerivationSpace_iff.1 q O hRightO2
       · simpa only [Nat.zero_sub, pow_zero, mul_one] using ((r' _ 0).1 g).1 h O hRightO2 π u.1
-    · exact reduction_main left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center congr3 toTensor2 ge fr f f' eta derivInput hLocalJacobian weighted_section_properties m0 hf h
+    · exact reduction_main hDualDerivations hJacobianOrBasis hAdaptedBasisProps congr3 hBaseChange ge fr f f' eta derivInput hLocalJacobian weighted_section_properties m0 hf h
   · rintro _ ⟨g, h, rfl⟩
-    exact map_mem_weightedSections left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian weighted_section_properties f f' (j : K →+* L) hc cm h
+    exact map_mem_weightedSections hDualDerivations hJacobianOrBasis hAdaptedBasisProps hLocalJacobian weighted_section_properties f f' (j : K →+* L) hc cm h
   have jacobianDet_map3 := LowerComparisonBaseChange.jacobianDet_map3 (j : K →+* L) cm
   by_cases t : ∀ a, (j : K →+* L) a ∈ O
   · exact triv f _ jacobianDet_map3 t un.2.1 g _
@@ -184,9 +184,9 @@ theorem UniformPoints2.UniformizerTransfer.C.uniform_bound_of_analytic_frame_est
   obtain ⟨s, hs⟩ := Nat.exists_eq_succ_of_ne_zero (n := hMeasB D w b (O.comap (j : K →+* L))) (Nat.one_le_iff_ne_zero.1 (le_max_left _ _))
   rw [hs] at q
   rcases s.eq_zero_or_pos with rfl | s0
-  · exact up left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f f' _ jacobianDet_map3 hRightO2 un d ((ceil_div_le_self2 _ _).trans_eq (ceilDiv_one m).symm) (ceil_div_le_self2 _ _) q
+  · exact up hDualDerivations hJacobianOrBasis hAdaptedBasisProps hLocalJacobian f f' _ jacobianDet_map3 hRightO2 un d ((ceil_div_le_self2 _ _).trans_eq (ceilDiv_one m).symm) (ceil_div_le_self2 _ _) q
   have n := Nat.notMem_of_lt_sInf ((lt_max_iff.1 (s.lt_succ_self.trans_eq hs.symm)).resolve_left (not_lt.2 s0))
   obtain ⟨i, n⟩ := not_forall.1 (not_and.1 n s0)
   obtain ⟨ϖ, n⟩ := not_forall.1 n
-  exact transfer_uniformizer_bound_of_failure left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f f' _ jacobianDet_map3 hRightO2 un d s0 (p O) hw q (Classical.not_imp.1 n).1 (Classical.not_imp.1 n).2
+  exact transfer_uniformizer_bound_of_failure hDualDerivations hJacobianOrBasis hAdaptedBasisProps hLocalJacobian f f' _ jacobianDet_map3 hRightO2 un d s0 (p O) hw q (Classical.not_imp.1 n).1 (Classical.not_imp.1 n).2
     (((r' μ' w).1 _).1 (hb i) O hRightO2 π un)

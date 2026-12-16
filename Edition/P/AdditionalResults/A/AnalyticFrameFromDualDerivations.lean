@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace UniformBounds2.AdaptedBasisValuations
 
-theorem analytic_frame_coordinates : UniformBounds2.AnalyticFrameCoordinates := by
+theorem analytic_frame_coordinates : UniformBounds2.DualDerivationsAndJacobianChange := by
   intro k K _ _ _ _ fg σ _ _ z tb
   obtain ⟨D, du⟩ := exists_dual_derivations9 tb
   exact ⟨⟨D, ⟨fg, tb, du⟩, fun D' h => funext fun a => derivation_ext_of_transcendenceBasis tb fun b => (h.dual a b).trans (du a b).symm⟩,

@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace UniformBounds2.TowerTransitivityReduction
 open IntermediateField DerivationHeights.Frame2.J
 
-theorem rightEmbeddedSubgroup (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformBounds2.jacobianBoundUnderEmbedding := by
+theorem rightEmbeddedSubgroup (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformBounds2.jacobianBoundUnderEmbedding := by
   intro k F L _ _ _ _ _ _ _ _ K _ _ j σ τ _ _ _ _ z D y D' hz hy halg
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
@@ -43,9 +43,9 @@ theorem rightEmbeddedSubgroup (left_supplement_of_base : UniformBounds2.Analytic
     simp only [Matrix.of_apply, θ]
     rcases e a with p | p <;> rfl
   refine ⟨map_log_jacobian_det θ (j ∘ z), by rw [hDetEq]; exact hd, fun O hO u hu => ?_⟩
-  rcases coordinate_bound_of_frame F L hy.fg τ y D' hy O hO with h | ⟨v, i, hWitness, hπ⟩
+  rcases hJacobianOrBasis F L hy.fg τ y D' hy O hO with h | ⟨v, i, hWitness, hπ⟩
   · exact h _
-  obtain ⟨E, hE, -⟩ := (left_supplement_of_base F L hy.fg τ v hWitness.1).1
+  obtain ⟨E, hE, -⟩ := (hDualDerivations F L hy.fg τ v hWitness.1).1
   have := hE.tb.isAlgebraic_field
   have keep : ∀ δ : Derivation k L L, (∀ f, δ (algebraMap F L f) ∈ O) → (∀ a, δ (v a) ∈ O) → ∀ x ∈ O, δ x ∈ O := by
     intro δ h1 h2 x hx
@@ -77,7 +77,7 @@ theorem rightEmbeddedSubgroup (left_supplement_of_base : UniformBounds2.Analytic
         simpa using hO.2 f'
       · rw [ev]
         simp [hE.dual])
-  refine ⟨v, (dvr_of_transcendence_center F L hy.fg τ O v i hWitness).2.1, ?_⟩
+  refine ⟨v, (hAdaptedBasisProps F L hy.fg τ O v i hWitness).2.1, ?_⟩
   rw [← jacobian_comp_eq_mul (du := hz.dual) (j := j) θ u, hDetEq, one_mul, pow_one]
   refine (congrArg O.valuation hDetSpec).trans_le ?_
   rw [map_mul]

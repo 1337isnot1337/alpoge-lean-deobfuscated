@@ -90,7 +90,7 @@ theorem exists_period_data_and_finite_fixers : AdelicRepresentationExists := fun
           subst o
           exact congrArg _ (funext fun i => by simp)⟩)
     choose τ hτ using fun q => show ∃ R : GeometricPoint2 A, CoordinateFamily.map A e rfl R = w q by
-      refine Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl
+      refine Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl
         (Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) => (q i).den_nz) ((w.map_nsmul _ _).symm.trans
           ((ker _).2 ⟨fun i => (∏ l ∈ Finset.univ.erase i, (q l).den : ℕ) * (q i).num, funext fun i => ?_⟩))
       rw [Pi.smul_apply, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i), nsmul_eq_mul, Nat.cast_mul, mul_assoc,
@@ -107,7 +107,7 @@ theorem exists_period_data_and_finite_fixers : AdelicRepresentationExists := fun
         exact congrArg _ (funext fun i => by simp [mul_div_cancel₀])
     exact ⟨⟨U, t, u, P, j, π, ρ, rfl, x, p, k, hτ, hρ⟩⟩
   · have inj : Function.Injective (CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl) := Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 A) e rfl
-    refine (Hypotheses.GeometricPointStabilizers.exists_common_finite_support (Hypotheses.GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (diagonalEqualizer.stepFiber.model5 A) N.ne_zero)).imp fun Z h s f =>
+    refine (Hypotheses.GeometricPointStabilizers.exists_common_finite_support (Hypotheses.GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (diagonalEqualizer.stepFiber.model5 A) N.ne_zero)).imp fun Z h s f =>
       ext_iff_mulVec.2 fun v => ?_
     have := (F.torsionSmulIff s N (fun i => (v i).cast) _).1 (h s f _ (show (N : ℕ) • F.torsion _ = 0 from inj (by
       rw [map_zero, ← F.torsion.map_nsmul, F.map_torsion, F.kernel]

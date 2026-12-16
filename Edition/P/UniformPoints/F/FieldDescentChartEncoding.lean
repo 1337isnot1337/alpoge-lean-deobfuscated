@@ -14,7 +14,7 @@ open MvPolynomial IntermediateField Set
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedImplicitDerivative)
 
-theorem encoded_witness_gives_chart (exists_finite_generators3 : UniformPoints2.boundedObjectsDescend) (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.encodedWitnessGivesChart := by
+theorem encoded_witness_gives_chart (exists_finite_generators3 : UniformPoints2.boundedObjectsDescend) (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.encodedWitnessGivesChart := by
   intro k K _ _ cl _ _ φ ι _ y s r η n m f top tb pb
   obtain ⟨a, η', q, χ, A, B, i, v, ha, hq, hη, hChiCont, hOffset, hRelDeg, hTorsion, z, q0, hBounded, hAux, hPotential, hRoots, e⟩ := pb
   obtain ⟨c1, c2⟩ := exists_finite_generators3 k K φ ι y
@@ -42,7 +42,7 @@ theorem encoded_witness_gives_chart (exists_finite_generators3 : UniformPoints2.
     exact ⟨w, (SmoothHypersurfaces2.Vojta.FieldEmbeddingTransfer.has_bounded_implicit_derivative_map_iff φ).1 h, fun c => (hw (.inr c)).symm⟩
   choose w hImplicit hw using hExists
   have hTrBasis : IsTranscendenceBasis k (liftedCoords5 ∘ some) := is_transcendence_basis_of_basis_algebraic tb fun j => isAlgebraic_of_implicit_expression (hImplicit j) _ (hMemAdjoin _)
-  obtain ⟨D, hD, -⟩ := (left_supplement_of_base k K (show (⊤ : IntermediateField k K).FG from top ▸ fg_adjoin_of_finite (finite_range η)) (Fin r) _ hTrBasis).1
+  obtain ⟨D, hD, -⟩ := (hDualDerivations k K (show (⊤ : IntermediateField k K).FG from top ▸ fg_adjoin_of_finite (finite_range η)) (Fin r) _ hTrBasis).1
   have hDet : (Matrix.of v).det = φ (map_log_jacobian_det D (η ∘ .inr)) := by
     rw [map_log_jacobian_det, RingHom.map_det]
     congr 1

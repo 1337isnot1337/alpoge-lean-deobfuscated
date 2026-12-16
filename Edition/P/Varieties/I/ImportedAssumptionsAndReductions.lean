@@ -21,7 +21,7 @@ structure ImportedAssumptions : Prop extends SlopeInputs2 where
   rings : ProjectiveVarieties2.StableAlgebraLocalization
   baseData3 : ProjectiveVarieties2.LogDerivativeUnitCover
   chartChoice : B.DerivationFrameCover
-  left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates
+  left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange
   valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis
   dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties
   hOrderBound9 : UniformBounds2.localJacobianBoundProperties

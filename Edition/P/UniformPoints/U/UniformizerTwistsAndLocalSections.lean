@@ -14,7 +14,7 @@ open BoundContext (Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] {O O' : ValuationSubring K} {π π' h : K}
 
-theorem scale2 (d : RelativeDerivation k O) (u : Uniform2 O π) {a : K} (m : a ∈ O) (n : a ≠ 0) : ∃ c, O.valuation a = O.valuation π ^ c := by
+theorem scale2 (d : IsDiscreteValuationRingOver k O) (u : IsValuationUniformizer O π) {a : K} (m : a ∈ O) (n : a ≠ 0) : ∃ c, O.valuation a = O.valuation π ^ c := by
   have := d.1
   obtain ⟨ϖ, i⟩ := IsDiscreteValuationRing.exists_irreducible O
   have p : ∀ a ∈ O, a ≠ 0 → ∃ c, O.valuation a = O.valuation ϖ ^ c := fun a m n => by
@@ -24,7 +24,7 @@ theorem scale2 (d : RelativeDerivation k O) (u : Uniform2 O π) {a : K} (m : a �
   obtain ⟨c, e⟩ := p π ((O.valuation_le_one_iff π).1 u.2.1.le) u.1
   rw [le_antisymm (e.trans_le (pow_le_of_le_one zero_le l.le fun z => u.2.1.ne (by rw [e, z, pow_zero]))) (u.2.2 _ l)]
   exact p a m n
-theorem eventually_pow_mul_mem (d : RelativeDerivation k O) (u : Uniform2 O π) (l : O.valuation h < 1) (ψ : K) : ∀ᶠ n in atTop, h ^ n * ψ ∈ O := by
+theorem eventually_pow_mul_mem (d : IsDiscreteValuationRingOver k O) (u : IsValuationUniformizer O π) (l : O.valuation h < 1) (ψ : K) : ∀ᶠ n in atTop, h ^ n * ψ ∈ O := by
   by_cases m : ψ ∈ O
   · exact .of_forall fun n => mul_mem (pow_mem ((O.valuation_le_one_iff h).1 l.le) n) m
   have n : ψ ≠ 0 := fun z => m (z ▸ O.zero_mem)
@@ -35,13 +35,13 @@ theorem eventually_pow_mul_mem (d : RelativeDerivation k O) (u : Uniform2 O π) 
 theorem valuation_inv_lt_one_of_not_mem {a : K} (n : a ∉ O) : O.valuation a⁻¹ < 1 := by
   rw [map_inv₀]
   exact inv_lt_one_of_one_lt₀ (not_le.1 (mt (O.valuation_le_one_iff a).1 n))
-theorem top (d : RelativeDerivation k O) (u : Uniform2 O π) (u' : Uniform2 O' π') (l : O ≤ O') : O = O' := le_antisymm l fun a m => by_contra fun n => by
+theorem top (d : IsDiscreteValuationRingOver k O) (u : IsValuationUniformizer O π) (u' : IsValuationUniformizer O' π') (l : O ≤ O') : O = O' := le_antisymm l fun a m => by_contra fun n => by
   obtain ⟨c, q⟩ := (eventually_pow_mul_mem d u (valuation_inv_lt_one_of_not_mem n) π'⁻¹).exists
   have := (O'.valuation_le_one_iff _).2 (mul_mem (pow_mem m c) (l q))
   rw [← mul_assoc, ← mul_pow, mul_inv_cancel₀ fun z : a = 0 => n (z ▸ O.zero_mem), one_pow, one_mul, map_inv₀] at this
   exact u'.2.1.not_ge ((inv_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 u'.1))).1 this)
 variable [CharZero k]
-theorem map_mem2 {S : Type} [Fintype S] {P : S → ValuationSubring K} (i : P.Injective) (d : ∀ s, RelativeDerivation k (P s) ∧ ∃ π, Uniform2 (P s) π) (s : S) {Ψ : Set K} (f : Ψ.Finite) :
+theorem map_mem2 {S : Type} [Fintype S] {P : S → ValuationSubring K} (i : P.Injective) (d : ∀ s, IsDiscreteValuationRingOver k (P s) ∧ ∃ π, IsValuationUniformizer (P s) π) (s : S) {Ψ : Set K} (f : Ψ.Finite) :
     ∃ ρ, (P s).valuation ρ = 1 ∧ ∀ s' ≠ s, ∀ ψ ∈ Ψ, ρ * ψ ∈ P s' := by
   classical
   have : ∀ s', ∃ h, (P s).valuation h = 1 ∧ (∀ r, (P r).valuation h ≤ 1) ∧ (s' ≠ s → (P s').valuation h < 1) := fun s' => by
@@ -62,7 +62,7 @@ theorem map_mem2 {S : Type} [Fintype S] {P : S → ValuationSubring K} (i : P.In
   exact ⟨_, by simp only [map_pow, map_prod, a, Finset.prod_const_one, one_pow], fun s' e => q ⟨s', e⟩⟩
 variable [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} {μ : ValuationSubring K → ℕ} {ν m : ℕ} {g g' : K} {γ γ' : O.ValueGroup}
 variable (D ν O m g γ) in
-def UniformizerTwistedBound : Prop := ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ ν) γ
+def UniformizerTwistedBound : Prop := ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O m (g * π ^ ν) γ
 omit [CharZero k] in
 theorem UniformizerTwistedBound.smul (a : UniformizerTwistedBound O D ν m g γ) (l : O.valuation h * γ ≤ γ') (e : g' = h * g) : UniformizerTwistedBound O D ν m g' γ' := fun π u => by
   rw [e, mul_assoc]
@@ -71,7 +71,7 @@ omit [CharZero k] in
 theorem UniformizerTwistedBound.mul_left_of_mem {γ : O.ValueGroup} (a : UniformizerTwistedBound O D ν m g γ) (l : h ∈ O) (e : g' = h * g) : UniformizerTwistedBound O D ν m g' γ := a.smul (mul_le_of_le_one_left' ((O.valuation_le_one_iff h).2 l)) e
 variable (f : TranscendenceBasisWithDualDerivations z D)
 include f
-theorem twisted_bound_iff_of_zero_weight (hJacobianBound : localJacobianBoundProperties) (d : RelativeDerivation k O) {u : σ → K} {i : σ} (v : IsValuationAdaptedBasis k O u i) (w : Uniform2 O (u i)) (e : μ O = 0) :
+theorem twisted_bound_iff_of_zero_weight (hJacobianBound : localJacobianBoundProperties) (d : IsDiscreteValuationRingOver k O) {u : σ → K} {i : σ} (v : IsValuationAdaptedBasis k O u i) (w : IsValuationUniformizer O (u i)) (e : μ O = 0) :
     UniformizerTwistedBound O D (m - m ⌈/⌉ μ O) m g 1 ↔ O.valuation (g * u i ^ m) ≤ O.valuation (map_log_jacobian_det D u ^ m) := by
   have a := fun g => (hJacobianBound k K f.fg σ z D f O d).2.1 u i m g 1 v w
   rw [e, ceilDiv_zero, Nat.sub_zero, map_pow, ← one_mul (O.valuation (map_log_jacobian_det D u) ^ m)]
@@ -91,9 +91,9 @@ theorem hundred_le_lam (control_assignment_properties_proof : ControlAssignmentP
   refine UniformizerTwistedBound.mul_left_of_mem (r L O o) (h := d * φ / a ^ L) ((O.valuation_le_one_iff _).1 ?_) (by rw [mul_pow]; field_simp; ring)
   rw [map_div₀, map_mul, map_pow, e]
   exact div_le_one_of_le₀ ((mul_le_mul' le_rfl (valuation_le_inv_height (Subtype.val : Φ → K) O ⟨φ, p⟩)).trans (q O o.2)) zero_le
-theorem exists_adapted_chart_with_integral_power_mul (hAdaptedBasis6 : adaptedBasisProperties) (b : K) {T T₀ : Finset K} (hT : ∀ t ∈ T, t ∈ O) (hMuOneOfContains : ∀ O, RelativeDerivation k O → (∀ t ∈ T₀, t ∈ O) → μ O = 1) {u : σ → K} {i : σ} (v : IsValuationAdaptedBasis k O u i) {N : Finset K → (σ → K) → Prop}
-    (nb : ∀ u (T : Finset K), IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ t ∈ T, t ∈ O) → ∃ A ⊇ T, N A u ∧ ∀ a ∈ A, a ∈ O) : ∃ (u : σ → K) (A : Finset K) (C : ℕ), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) ∧
-      (N A u ∧ T ⊆ A ∧ ∀ U, RelativeDerivation k U → (∀ a ∈ A, a ∈ U) → U.valuation (u i) = 1 → μ U = 1) ∧ (∀ a ∈ A, a ∈ O) ∧ u i ^ C * b ∈ O := by
+theorem exists_adapted_chart_with_integral_power_mul (hAdaptedBasis6 : adaptedBasisProperties) (b : K) {T T₀ : Finset K} (hT : ∀ t ∈ T, t ∈ O) (hMuOneOfContains : ∀ O, IsDiscreteValuationRingOver k O → (∀ t ∈ T₀, t ∈ O) → μ O = 1) {u : σ → K} {i : σ} (v : IsValuationAdaptedBasis k O u i) {N : Finset K → (σ → K) → Prop}
+    (nb : ∀ u (T : Finset K), IsValuationAdaptedBasis k O u i → IsValuationUniformizer O (u i) → (∀ t ∈ T, t ∈ O) → ∃ A ⊇ T, N A u ∧ ∀ a ∈ A, a ∈ O) : ∃ (u : σ → K) (A : Finset K) (C : ℕ), IsValuationAdaptedBasis k O u i ∧ IsValuationUniformizer O (u i) ∧
+      (N A u ∧ T ⊆ A ∧ ∀ U, IsDiscreteValuationRingOver k U → (∀ a ∈ A, a ∈ U) → U.valuation (u i) = 1 → μ U = 1) ∧ (∀ a ∈ A, a ∈ O) ∧ u i ^ C * b ∈ O := by
   classical
   obtain ⟨d, -, ⟨π, p⟩, q, -⟩ := hAdaptedBasis6 k K f.fg σ O u i v
   replace q := q π p
@@ -106,14 +106,14 @@ theorem exists_adapted_chart_with_integral_power_mul (hAdaptedBasis6 : adaptedBa
   refine ⟨u, A, C, q, p, ⟨n, Finset.subset_union_left.trans s, fun U o w x => hMuOneOfContains U o fun τ r => (U.valuation_le_one_iff τ).1 ?_⟩, a, c⟩
   simpa only [map_mul, map_pow, x, one_pow, one_mul] using (U.valuation_le_one_iff _).2 (w _ (s (Finset.mem_union_right _ (Finset.mem_image_of_mem _ r))))
 theorem exists_control_assignment_attaining_bound (hAdaptedBasis6 : adaptedBasisProperties) (hJacobianBound : localJacobianBoundProperties) (b : K) (tr : Transcendental k b) (hb : ∀ O, μ O ≠ 0 → b ∈ O) (e : ℕ) (T : ValuationSubring K → Finset K) (hT : ∀ O, ∀ t ∈ T O, t ∈ O)
-    (T₀ : Finset K) (hMuOneOfContains : ∀ O, RelativeDerivation k O → (∀ t ∈ T₀, t ∈ O) → μ O = 1) (hScaleExists2 : ∀ Φ : Set K, Φ.Finite → ∃ m > 0, ∃ t ≠ 0, ∀ φ ∈ Φ, AdaptedHeightBound D μ m (fun _ => 1) (φ * t))
+    (T₀ : Finset K) (hMuOneOfContains : ∀ O, IsDiscreteValuationRingOver k O → (∀ t ∈ T₀, t ∈ O) → μ O = 1) (hScaleExists2 : ∀ Φ : Set K, Φ.Finite → ∃ m > 0, ∃ t ≠ 0, ∀ φ ∈ Φ, AdaptedHeightBound D μ m (fun _ => 1) (φ * t))
     (𝒢 : Set (ValuationSubring K)) (hAdaptedBasis8 : ∀ O ∈ 𝒢, ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i) (fin : {O ∈ 𝒢 | μ O = 0}.Finite) (R : ℕ → Submodule k K) (fg : ∀ m, (R m).FG)
     (hControlR : ∀ m, ∀ g ∈ R m, AdaptedHeightBound D μ m (fun _ => 1) g) (pu : ∀ m g, (∀ O ∈ 𝒢, UniformizerTwistedBound O D (m - m ⌈/⌉ μ O) m g 1) → g ∈ R m) (N : Finset K → (σ → K) → σ → ValuationSubring K → Prop)
-    (nb : ∀ O u i (T : Finset K), IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ t ∈ T, t ∈ O) → ∃ A ⊇ T, N A u i O ∧ ∀ a ∈ A, a ∈ O) :
-    ∃ (O : ValuationSubring K) (u : σ → K) (i : σ) (A : Finset K) (m : ℕ) (t : K), 0 < m ∧ μ O = 0 ∧ N A u i O ∧ T O ⊆ A ∧ (∀ U, RelativeDerivation k U → (∀ a ∈ A, a ∈ U) → U.valuation (u i) = 1 → μ U = 1) ∧
+    (nb : ∀ O u i (T : Finset K), IsValuationAdaptedBasis k O u i → IsValuationUniformizer O (u i) → (∀ t ∈ T, t ∈ O) → ∃ A ⊇ T, N A u i O ∧ ∀ a ∈ A, a ∈ O) :
+    ∃ (O : ValuationSubring K) (u : σ → K) (i : σ) (A : Finset K) (m : ℕ) (t : K), 0 < m ∧ μ O = 0 ∧ N A u i O ∧ T O ⊆ A ∧ (∀ U, IsDiscreteValuationRingOver k U → (∀ a ∈ A, a ∈ U) → U.valuation (u i) = 1 → μ U = 1) ∧
       (∀ _ : Fintype A, AdaptedHeightBound D μ m (fun U => (ht (Subtype.val : A → K) U)⁻¹ ^ e) t) ∧ O.valuation (t * u i ^ m) = O.valuation (map_log_jacobian_det D u) ^ m := by
   classical
-  have hGood : ∀ O ∈ 𝒢, RelativeDerivation k O := fun O m => let ⟨u, i, v⟩ := hAdaptedBasis8 O m; (hAdaptedBasis6 k K f.fg σ O u i v).1
+  have hGood : ∀ O ∈ 𝒢, IsDiscreteValuationRingOver k O := fun O m => let ⟨u, i, v⟩ := hAdaptedBasis8 O m; (hAdaptedBasis6 k K f.fg σ O u i v).1
   choose u₀ i v₀ using fun O : {O ∈ 𝒢 | μ O = 0} => hAdaptedBasis8 O O.2.1
   choose u A C v w n a c using fun O => exists_adapted_chart_with_integral_power_mul f hAdaptedBasis6 b (hT _) hMuOneOfContains (v₀ O) (N := fun A u => N A u (i O) O) fun u => nb O u (i O)
   have := fin.fintype

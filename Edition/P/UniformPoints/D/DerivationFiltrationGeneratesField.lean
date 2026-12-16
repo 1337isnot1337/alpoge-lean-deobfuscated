@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that ratios of elements in a derivation-controlled filtration generate the whole
-field once the filtration index m satisfies m ≥ 2^(2^(n+12)), using monotonicity and
-multiplicative closure.
+Assume μ is generically one and K is algebraic over the field of controlled
+ratios at some level w. The ratios at every level m ≥ 2^(2^(n+12)) then generate
+K. The proof reduces to weighted sections with positive multiplicities.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -17,7 +17,7 @@ variable {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K] {n w m : �
 
 theorem ratios_generate_mono {U V : Set K} (h : U ⊆ V) (a : RatiosGenerate k U) : RatiosGenerate k V := BoundedRepresentationTransfer.adjoin_ratios_eq_top_of_scaled one_ne_zero (fun g q => (one_mul g).symm ▸ h q) a
 
-theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) [Algebra Qbar k] (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
+theorem mid (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) [Algebra Qbar k] (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
     (lw : Lw D μ w) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : RatiosGenerate k (weightedSections D μ m : Set K) := by
   obtain ⟨w0, y, g, ty, hStepAux5, h⟩ := lw
   obtain ⟨k₁, K₁, A, fr, f₁, f₂, hFieldSpec⟩ := transportModel Qbar hCoeffs4.fg interp (((finite_range z).union (finite_range y)).insert g)
@@ -25,7 +25,7 @@ theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) 
   obtain ⟨z₁, rfl⟩ : ∃ z₁ : Fin n → K₁, K₁.val ∘ z₁ = z := ⟨fun i => ⟨z i, A _ (.inr (.inl ⟨i, rfl⟩))⟩, rfl⟩
   obtain ⟨y₁, rfl⟩ : ∃ y₁ : Fin n → K₁, K₁.val ∘ y₁ = y := ⟨fun i => ⟨y i, A _ (.inr (.inr ⟨i, rfl⟩))⟩, rfl⟩
   obtain ⟨g₁, rfl⟩ : ∃ g₁ : K₁, K₁.val g₁ = g := ⟨⟨g, A _ (.inl rfl)⟩, rfl⟩
-  obtain ⟨D₁, hDOne4, -⟩ := (left_supplement_of_base k₁ K₁ f₂ (Fin n) z₁ ((isTranscendenceBasis_iff_comp fr z₁).2 hCoeffs4.tb)).1
+  obtain ⟨D₁, hDOne4, -⟩ := (hDualDerivations k₁ K₁ f₂ (Fin n) z₁ ((isTranscendenceBasis_iff_comp fr z₁).2 hCoeffs4.tb)).1
   obtain ⟨b, hbNone, hbSome⟩ : ∃ b : Option (Fin n) → K₁, b none = g₁ * 1 ∧ ∀ i, b (some i) = g₁ * y₁ i := ⟨fun o => g₁ * o.elim 1 y₁, rfl, fun _ => rfl⟩
   obtain ⟨kl, up⟩ := (uniform_bound_of_analytic_frame_estimates k₁ k K K₁ K₁.val hFieldSpec fr (Fin n) z₁ D₁ D hDOne4 hCoeffs4).2 _ b μ w w0 p (by
     rintro (_ | i)
@@ -43,27 +43,27 @@ theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) 
   rintro _ ⟨a, q, rfl⟩
   exact up m a q
 
-theorem top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (toTensor2 : UniformBounds2.BaseChangeProperties2) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
+theorem top (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hBaseChange : UniformBounds2.BaseChangeProperties2) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
     (bounds_pull : GenericMultiplicityOne k μ) (lw : Lw D μ w) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : RatiosGenerate k (weightedSections D μ m : Set K) := by
   obtain ⟨w0, y, G, ty, hDegBound51, hG⟩ := lw
   obtain ⟨F, _, _, ⟨_⟩⟩ : ∃ (F : Type) (_ : Field F) (_ : Algebra k F), Nonempty (Algebra Qbar F) := by
     have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
     exact ⟨AlgebraicClosure k, inferInstance, inferInstance, ⟨(IsAlgClosed.lift : Qbar →ₐ[ℚ] AlgebraicClosure k).toRingHom.toAlgebra⟩⟩
   have := charZero_of_algebra k F
-  obtain ⟨L, _, _, _, _, j, fr⟩ := toTensor2.2 k K hCoeffs4.fg F
-  obtain ⟨D', hDExt, -⟩ := (left_supplement_of_base F L (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 hCoeffs4.fg) (Fin n) _ ((isTranscendenceBasis_iff_comp fr z).1 hCoeffs4.tb)).1
+  obtain ⟨L, _, _, _, _, j, fr⟩ := hBaseChange.2 k K hCoeffs4.fg F
+  obtain ⟨D', hDExt, -⟩ := (hDualDerivations F L (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 hCoeffs4.fg) (Fin n) _ ((isTranscendenceBasis_iff_comp fr z).1 hCoeffs4.tb)).1
   obtain ⟨ν, p', u⟩ : ∃ ν : ValuationSubring L → ℕ, (∀ O, 0 < ν O) ∧ ∀ m, weightedSections D' ν m = Submodule.span F (j '' weightedSections D μ m) :=
     ⟨pull μ j.toRingHom, fun O => by
       unfold pull
       split_ifs
       exacts [one_pos, p _], fun m => (uniform_bound_of_analytic_frame_estimates k F L K j interp fr (Fin n) z D D' hCoeffs4 hDExt).1 μ m bounds_pull⟩
-  have t := mid (w := w) left_supplement_of_base weighted_section_properties uniform_bound_of_analytic_frame_estimates all large_degree_section_generation hDExt (toTensor2.1 k F L K j hCoeffs4.fg interp fr).1 p' ⟨w0, j ∘ y, j G, (isTranscendenceBasis_iff_comp fr y).1 ty, (map_ne_zero j).2 hDegBound51, by
+  have t := mid (w := w) hDualDerivations weighted_section_properties uniform_bound_of_analytic_frame_estimates all large_degree_section_generation hDExt (hBaseChange.1 k F L K j hCoeffs4.fg interp fr).1 p' ⟨w0, j ∘ y, j G, (isTranscendenceBasis_iff_comp fr y).1 ty, (map_ne_zero j).2 hDegBound51, by
       rw [u]
       rintro _ (rfl | ⟨i, rfl⟩)
       · exact Submodule.subset_span ⟨_, hG 1 (.inl rfl), by rw [mul_one, mul_one]⟩
       · exact Submodule.subset_span ⟨_, hG _ (.inr ⟨i, rfl⟩), map_mul j G (y i)⟩⟩ hm
   rw [u] at t
-  exact BoundedRepresentationTransfer.dropUnit j (toTensor2.1 k F L K j hCoeffs4.fg interp fr).2.1 t
+  exact BoundedRepresentationTransfer.dropUnit j (hBaseChange.1 k F L K j hCoeffs4.fg interp fr).2.1 t
 
 attribute [local irreducible] weightedSections
 theorem mem_hom_iff_intertwines (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) {g : K} : g ∈ weightedSections D μ m ↔ AdaptedHeightBound D μ m (fun _ => 1) g := ((weighted_section_properties k K hCoeffs4.fg (Fin n) z D hCoeffs4).1 μ m).1 g
@@ -99,11 +99,11 @@ theorem low (control_assignment_properties_proof : UniformBounds2.ControlAssignm
   · exact .inr (triv interp al (.inr ⟨a bounds_pull, fun a p b q => (mem_hom_iff_intertwines weighted_section_properties hCoeffs4).2 (control_zero_mul control_assignment_properties_proof hCoeffs4 ((mem_hom_iff_intertwines weighted_section_properties hCoeffs4).1 p) ((mem_hom_iff_intertwines weighted_section_properties hCoeffs4).1 q))⟩))
   · exact (Classical.em (weightedSections D μ w = ⊥)).elim (fun n0 => .inr (triv interp al (.inl n0))) fun n0 => .inl (c hlPos8 n0 al)
 
-theorem filtered_adjoin_eq_top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (level2 : UniformBounds2.uniformGeneralTypeBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K)
+theorem filtered_adjoin_eq_top (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (level2 : UniformBounds2.uniformGeneralTypeBound) (hBaseChange : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K)
     {T : Finset K} (hT : ∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) (al : Algebra.IsAlgebraic (UniformPoints2.CertificateWiring.controlledRatioField D μ w) K) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : UniformPoints2.CertificateWiring.controlledRatioField D μ m = ⊤ := by
   rcases low control_assignment_properties_proof weighted_section_properties hCoeffs4 interp ⟨T, fun O _ => hT O⟩ al with lw | t
   · obtain ⟨ν, v, a, b, c, d⟩ := reduce2 level2 control_assignment_properties_proof weighted_section_properties hCoeffs4 hT lw
-    have g := ratios_generate_mono (SetLike.coe_subset_coe.2 (d m)) (top left_supplement_of_base toTensor2 weighted_section_properties uniform_bound_of_analytic_frame_estimates all large_degree_section_generation hCoeffs4 interp a b c hm)
+    have g := ratios_generate_mono (SetLike.coe_subset_coe.2 (d m)) (top hDualDerivations hBaseChange weighted_section_properties uniform_bound_of_analytic_frame_estimates all large_degree_section_generation hCoeffs4 interp a b c hm)
     rw [embed2 weighted_section_properties hCoeffs4]
     simpa only [RatiosGenerate, SetLike.mem_coe] using g
   · exact t _
@@ -112,10 +112,10 @@ omit [CharZero k] in
 theorem homogeneous_of_dual_basis (fg : (⊤ : IntermediateField k K).FG) (hTransBasis17 : IsTranscendenceBasis k z) (du : (Matrix.of fun i j => D i (z j)) = 1) : TranscendenceBasisWithDualDerivations z D :=
   ⟨fg, hTransBasis17, fun a b => by rw [← Matrix.one_apply, ← du, Matrix.of_apply]⟩
 
-theorem htPos2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (level2 : UniformBounds2.uniformGeneralTypeBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) : UniformPoints2.C.pointBoundsFromUniform := by
+theorem htPos2 (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (level2 : UniformBounds2.uniformGeneralTypeBound) (hBaseChange : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) : UniformPoints2.C.ControlledRatiosAtDoubleExponentialLevel := by
   intro n k K _ _ _ _ z D fg interp hTransBasis17 du μ T hT hl m hm
   obtain ⟨l, al⟩ := hl
-  refine filtered_adjoin_eq_top left_supplement_of_base level2 toTensor2 control_assignment_properties_proof weighted_section_properties uniform_bound_of_analytic_frame_estimates all large_degree_section_generation (homogeneous_of_dual_basis fg hTransBasis17 du) interp hT al (le_of_eq_of_le ?_ (ge_iff_le.1 hm))
+  refine filtered_adjoin_eq_top hDualDerivations level2 hBaseChange control_assignment_properties_proof weighted_section_properties uniform_bound_of_analytic_frame_estimates all large_degree_section_generation (homogeneous_of_dual_basis fg hTransBasis17 du) interp hT al (le_of_eq_of_le ?_ (ge_iff_le.1 hm))
   with_reducible_and_instances rfl
 
 end UniformPoints2.DerivationFiltration.C

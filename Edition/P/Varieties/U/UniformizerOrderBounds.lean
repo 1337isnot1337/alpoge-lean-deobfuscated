@@ -16,12 +16,12 @@ namespace ProjectiveVarieties2.K.UniformizerOrderBounds
 section ord
 variable {E : Type} [Field E] {O : ValuationSubring E} {π : E} {ord : E → ℤ}
 
-def IsNormalizedOrder (O : ValuationSubring E) (π : E) (ord : E → ℤ) : Prop := Uniform2 O π ∧ ∀ a ≠ 0, O.valuation a = O.valuation π ^ ord a
+def IsNormalizedOrder (O : ValuationSubring E) (π : E) (ord : E → ℤ) : Prop := IsValuationUniformizer O π ∧ ∀ a ≠ 0, O.valuation a = O.valuation π ^ ord a
 
-theorem valuation_uniformizer_eq {π' : E} (h : Uniform2 O π) (h' : Uniform2 O π') : O.valuation π' = O.valuation π :=
+theorem valuation_uniformizer_eq {π' : E} (h : IsValuationUniformizer O π) (h' : IsValuationUniformizer O π') : O.valuation π' = O.valuation π :=
   le_antisymm (h.2.2 _ h'.2.1) (h'.2.2 _ h.2.1)
 
-theorem exists_order_of_dvr (hO : IsDiscreteValuationRing O) (h : Uniform2 O π) : ∃ ord, IsNormalizedOrder O π ord := by
+theorem exists_order_of_dvr (hO : IsDiscreteValuationRing O) (h : IsValuationUniformizer O π) : ∃ ord, IsNormalizedOrder O π ord := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
   have A : ∀ a ∈ O, a ≠ 0 → ∃ n : ℕ, O.valuation a = O.valuation ϖ ^ n := fun a ha a0 => by
     obtain ⟨n, u, e⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible (x := (⟨a, ha⟩ : O))
@@ -68,7 +68,7 @@ theorem IsNormalizedOrder.pow (h : IsNormalizedOrder O π ord) {a : E} (a0 : a �
 theorem IsNormalizedOrder.topPath (h : IsNormalizedOrder O π ord) {a : E} (e : O.valuation a = 1) : ord a = 0 :=
   h.eq (by rintro rfl; simp at e) (by rw [e, zpow_zero])
 
-theorem IsNormalizedOrder.exists_uniform_multiplier_of_lifts (h : IsNormalizedOrder O π ord) {π' : E} (h' : Uniform2 O π') : ord π' = 1 :=
+theorem IsNormalizedOrder.exists_uniform_multiplier_of_lifts (h : IsNormalizedOrder O π ord) {π' : E} (h' : IsValuationUniformizer O π') : ord π' = 1 :=
   h.eq h'.1 (by rw [valuation_uniformizer_eq h.1 h', zpow_one])
 
 theorem valuation_eq_one_of_mem_inv_mem7 {a : E} (a0 : a ≠ 0) (m : a ∈ O) (m' : a⁻¹ ∈ O) : O.valuation a = 1 := by
@@ -171,9 +171,9 @@ theorem jacobian_eq_one_of_dual4 (a : TranscendenceBasisWithDualDerivations z D)
     ext i j; rw [of_apply, a.dual, one_apply]
   rw [map_log_jacobian_det, this, det_one]
 
-theorem jacobian_valuation_le_of_uniformizer (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) (h : Uniform2 O (u i)) {u' : Fin n → E}
+theorem jacobian_valuation_le_of_uniformizer (hAdaptedBasisProps : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) (h : IsValuationUniformizer O (u i)) {u' : Fin n → E}
     (m : ∀ j, u' j ∈ O) : O.valuation (map_log_jacobian_det D u') ≤ O.valuation (map_log_jacobian_det D u) := by
-  simpa using ((hOrderBound9 k E a.fg _ z D a O (dvr_of_transcendence_center k E a.fg _ O u i d).1).2.1 u i 1 (map_log_jacobian_det D u') 1 d h).1 ⟨u', m, by simp⟩
+  simpa using ((hOrderBound9 k E a.fg _ z D a O (hAdaptedBasisProps k E a.fg _ O u i d).1).2.1 u i 1 (map_log_jacobian_det D u') 1 d h).1 ⟨u', m, by simp⟩
 
 omit [CharZero k] in
 theorem hundred_le_lam {μ : ValuationSubring E → ℕ} {x : Fin l → E} {M : ℕ} {g : E} (h : ∀ j, AdaptedHeightBound D μ M (fun _ => 1) (g * SmoothHypersurfaces2.one2 x j)) :
@@ -187,11 +187,11 @@ theorem hundred_le_lam {μ : ValuationSubring E → ℕ} {x : Fin l → E} {M : 
   rw [← div_eq_inv_mul, le_div_iff₀ p]
   exact le
 
-theorem log_abs_det_eq_ord_formula (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) {ord : E → ℤ}
+theorem log_abs_det_eq_ord_formula (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) {ord : E → ℤ}
     (h : IsNormalizedOrder O (u i) ord) {L : Type} [Field L] [Algebra E L] {v : AbsoluteValue L ℝ} {w : ℝ}
     (hπ : v (algebraMap E L (u i)) = Real.exp (-w))
     (hWitness : ∀ a b, v (algebraMap E L a) ≤ v (algebraMap E L b) ↔ O.valuation a ≤ O.valuation b) {u' : Fin n → E} {i' : Fin n}
-    {D' : Fin n → Derivation k E E} {s : L} (d' : IsValuationAdaptedBasis k O u' i') (h' : Uniform2 O (u' i')) (a' : TranscendenceBasisWithDualDerivations u' D') {A : Matrix (Fin n) (Fin n) L}
+    {D' : Fin n → Derivation k E E} {s : L} (d' : IsValuationAdaptedBasis k O u' i') (h' : IsValuationUniformizer O (u' i')) (a' : TranscendenceBasisWithDualDerivations u' D') {A : Matrix (Fin n) (Fin n) L}
     (hA : ∀ j b, A j b = (if j = i' then s else 1) * algebraMap E L (D' j (z b))) {μ : ℕ}
     (hs : v s ^ max μ 1 = v (algebraMap E L (u' i')) ^ (max μ 1 - max μ 1 ⌈/⌉ μ)) :
     A.det ≠ 0 ∧ Real.log (v A.det) = -(w * (-ord (map_log_jacobian_det D u) + (1 - 1 / μ))) := by
@@ -203,34 +203,34 @@ theorem log_abs_det_eq_ord_formula (left_supplement_of_base : AnalyticFrameCoord
   have hDetEq : A.det = s * algebraMap E L (map_log_jacobian_det D' z) := by
     rw [eA, det_mul, det_diagonal, ← RingHom.map_det, Finset.prod_ite_eq']
     simp [map_log_jacobian_det]
-  obtain ⟨n1, c1⟩ := (left_supplement_of_base k E a.fg _ u' d'.1).2 z D a
-  have hJacobianMul := ((left_supplement_of_base k E a.fg _ u d.1).2 z D a).1
+  obtain ⟨n1, c1⟩ := (hDualDerivations k E a.fg _ u' d'.1).2 z D a
+  have hJacobianMul := ((hDualDerivations k E a.fg _ u d.1).2 z D a).1
   have e2 : map_log_jacobian_det D' z = (map_log_jacobian_det D u')⁻¹ := eq_inv_of_mul_eq_one_right ((c1 D' a' z).symm.trans (jacobian_eq_one_of_dual4 a))
   have hOrdEq : ord (map_log_jacobian_det D u') = ord (map_log_jacobian_det D u) := le_antisymm
-    ((h.valuation_le_iff_ord_le hJacobianMul n1).1 (jacobian_valuation_le_of_uniformizer dvr_of_transcendence_center hOrderBound9 a d' h' (dvr_of_transcendence_center k E a.fg _ O u i d).2.1))
-    ((h.valuation_le_iff_ord_le n1 hJacobianMul).1 (jacobian_valuation_le_of_uniformizer dvr_of_transcendence_center hOrderBound9 a d h.1 (dvr_of_transcendence_center k E a.fg _ O u' i' d').2.1))
+    ((h.valuation_le_iff_ord_le hJacobianMul n1).1 (jacobian_valuation_le_of_uniformizer hAdaptedBasisProps hOrderBound9 a d' h' (hAdaptedBasisProps k E a.fg _ O u i d).2.1))
+    ((h.valuation_le_iff_ord_le n1 hJacobianMul).1 (jacobian_valuation_le_of_uniformizer hAdaptedBasisProps hOrderBound9 a d h.1 (hAdaptedBasisProps k E a.fg _ O u' i' d').2.1))
   have hJacobianNeZero : algebraMap E L (map_log_jacobian_det D' z) ≠ 0 := by rw [e2]; simpa using n1
   refine ⟨by rw [hDetEq]; exact mul_ne_zero (v.ne_zero_iff.1 s0) hJacobianNeZero, ?_⟩
   rw [hDetEq, map_mul, Real.log_mul s0 (v.ne_zero_iff.2 hJacobianNeZero), hScaleSpec, e2, h.log_abs_eq_neg_mul_ord hπ hWitness (inv_ne_zero n1), h.ord_inv5 n1, hOrdEq]
   push_cast
   ring
 
-theorem exists_uniform_height_conductor_bound (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (level2 : uniformGeneralTypeBound) (a : TranscendenceBasisWithDualDerivations z D) {P : Type} (O : P → ValuationSubring E) (u : P → Fin n → E)
-    (i : P → Fin n) (hd : ∀ p, IsValuationAdaptedBasis k (O p) (u p) (i p) ∧ Uniform2 (O p) (u p (i p))) (hf : ∀ f, {p | f ∉ O p}.Finite)
+theorem exists_uniform_height_conductor_bound (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (level2 : uniformGeneralTypeBound) (a : TranscendenceBasisWithDualDerivations z D) {P : Type} (O : P → ValuationSubring E) (u : P → Fin n → E)
+    (i : P → Fin n) (hd : ∀ p, IsValuationAdaptedBasis k (O p) (u p) (i p) ∧ IsValuationUniformizer (O p) (u p (i p))) (hf : ∀ f, {p | f ∉ O p}.Finite)
     (hk : {p | ¬ ∀ j, PreservesValuationRingOn (D j) (O p) univ}.Finite) (ν : P → ℕ) (hν : {p | ν p ≠ 1}.Finite) (x : Fin l → E)
     (al : Algebra.IsAlgebraic (adjoin k (range x)) E) :
     ∃ (ord : P → E → ℤ) (t : P → Fin (l + 1)) (Γ : AddSubgroup (P →₀ ℚ)) (H K : P →₀ ℚ), (∀ p, IsNormalizedOrder (O p) (u p (i p)) (ord p)) ∧
       (∀ p, (O p).valuation (SmoothHypersurfaces2.one2 x (t p)) = ht x (O p)) ∧ (∀ f ≠ 0, ∃ γ ∈ Γ, ∀ p, γ p = ord p f) ∧
       (∀ p, H p = -ord p (SmoothHypersurfaces2.one2 x (t p))) ∧ (∀ p, K p = -ord p (map_log_jacobian_det D (u p)) + (1 - 1 / ν p)) ∧ 0 ≤ H ∧
-      (∀ p, ∃ γ ∈ Γ, ∃ c : ℕ, Finsupp.single p 1 ≤ γ + c • H) ∧ ∀ N : ℕ, ∀ γ ∈ Γ, H ≤ γ + N • K → ∃ g ≠ 0, ∀ j p π, Uniform2 (O p) π →
+      (∀ p, ∃ γ ∈ Γ, ∃ c : ℕ, Finsupp.single p 1 ≤ γ + c • H) ∧ ∀ N : ℕ, ∀ γ ∈ Γ, H ≤ γ + N • K → ∃ g ≠ 0, ∀ j p π, IsValuationUniformizer (O p) π →
         HasLogJacobianValuationBound D (O p) N (g * SmoothHypersurfaces2.one2 x j * π ^ (N - N ⌈/⌉ ν p)) 1 := by
   classical
-  have hLocalSpec := fun p => dvr_of_transcendence_center k E a.fg _ (O p) (u p) (i p) (hd p).1
+  have hLocalSpec := fun p => hAdaptedBasisProps k E a.fg _ (O p) (u p) (i p) (hd p).1
   choose ord ho using fun p => exists_order_of_dvr (hLocalSpec p).1.1 (hd p).2
   choose t ht' using fun p => exists_coord_valuation_eq_height x (O p)
   have fa : ∀ {m : ℕ} (y : Fin m → E), {p | ¬ ∀ j, y j ∈ O p}.Finite := fun y =>
     (finite_iUnion fun j => hf (y j)).subset fun p hp => by simpa using hp
-  have hJacobianMulAt := fun p => ((left_supplement_of_base k E a.fg _ (u p) (hd p).1.1).2 z D a).1
+  have hJacobianMulAt := fun p => ((hDualDerivations k E a.fg _ (u p) (hd p).1.1).2 z D a).1
   let Γ : AddSubgroup (P →₀ ℚ) :=
     { carrier := {γ | ∃ f ≠ 0, ∀ p, γ p = ord p f}
       zero_mem' := ⟨1, one_ne_zero, fun p => by rw [(ho p).topPath (map_one _)]; rfl⟩
@@ -256,7 +256,7 @@ theorem exists_uniform_height_conductor_bound (left_supplement_of_base : Analyti
       have e : (O p).valuation (map_log_jacobian_det D (u p)) = 1 := by
         refine le_antisymm (jacobian_val_le_of_perm_bound _ fun τ => Finset.prod_le_one fun b _ => ?_) ?_
         · exact ((O p).valuation_le_one_iff _).2 (hn.1.2 _ _ (mem_univ _) ((hLocalSpec p).2.1 b))
-        · simpa [jacobian_eq_one_of_dual4 a] using jacobian_valuation_le_of_uniformizer dvr_of_transcendence_center hOrderBound9 a (hd p).1 (hd p).2 hn.1.1
+        · simpa [jacobian_eq_one_of_dual4 a] using jacobian_valuation_le_of_uniformizer hAdaptedBasisProps hOrderBound9 a (hd p).1 (hd p).2 hn.1.1
       exact hp (by simp [(ho p).topPath e, hn.2])
   have hLocalBound := fun p => ne_zero_of_valuation_eq_height (ht' p)
   refine ⟨ord, t, Γ, .ofSupportFinite _ hOrdSupportFinite, .ofSupportFinite _ hJacSupportFinite, ho, ht', hΓ, fun _ => rfl, fun _ => rfl, fun p => ?_,

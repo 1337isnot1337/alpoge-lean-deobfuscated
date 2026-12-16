@@ -69,19 +69,19 @@ private theorem h_bounds (hN : L.ParameterConditions) :
     nlinarith
 
 private theorem convolve_matrix_log_bounds {z : ℝ} (hz : 0 ≤ z) :
-    1 ≤ LiftParameters.convolveMatrix z ∧ Real.log (LiftParameters.convolveMatrix z) ≤ z / 2 ∧
-      z / 2 ≤ Real.log (LiftParameters.convolveMatrix z) + 1 ∧ 0 ≤ Real.log (LiftParameters.convolveMatrix z) ∧
-      (LiftParameters.convolveMatrix z : ℝ) ≤ Real.exp (z / 2) := by
+    1 ≤ LiftParameters.floorExpHalf z ∧ Real.log (LiftParameters.floorExpHalf z) ≤ z / 2 ∧
+      z / 2 ≤ Real.log (LiftParameters.floorExpHalf z) + 1 ∧ 0 ≤ Real.log (LiftParameters.floorExpHalf z) ∧
+      (LiftParameters.floorExpHalf z : ℝ) ≤ Real.exp (z / 2) := by
   have hy : (1 : ℝ) ≤ Real.exp (z / 2) := Real.one_le_exp (by linarith)
-  have hu : 1 ≤ LiftParameters.convolveMatrix z := Nat.le_floor (by simpa using hy)
-  have hu' : (1 : ℝ) ≤ LiftParameters.convolveMatrix z := by exact_mod_cast hu
-  have hle : (LiftParameters.convolveMatrix z : ℝ) ≤ Real.exp (z / 2) := Nat.floor_le (Real.exp_pos _).le
-  have hlt : Real.exp (z / 2) < LiftParameters.convolveMatrix z + 1 := Nat.lt_floor_add_one _
+  have hu : 1 ≤ LiftParameters.floorExpHalf z := Nat.le_floor (by simpa using hy)
+  have hu' : (1 : ℝ) ≤ LiftParameters.floorExpHalf z := by exact_mod_cast hu
+  have hle : (LiftParameters.floorExpHalf z : ℝ) ≤ Real.exp (z / 2) := Nat.floor_le (Real.exp_pos _).le
+  have hlt : Real.exp (z / 2) < LiftParameters.floorExpHalf z + 1 := Nat.lt_floor_add_one _
   refine ⟨hu, ?_, ?_, Real.log_nonneg hu', hle⟩
-  · calc Real.log (LiftParameters.convolveMatrix z) ≤ Real.log (Real.exp (z / 2)) :=
+  · calc Real.log (LiftParameters.floorExpHalf z) ≤ Real.log (Real.exp (z / 2)) :=
           Real.log_le_log (by linarith) hle
       _ = z / 2 := Real.log_exp _
-  · have h2 : Real.exp (z / 2) ≤ 2 * LiftParameters.convolveMatrix z := by linarith
+  · have h2 : Real.exp (z / 2) ≤ 2 * LiftParameters.floorExpHalf z := by linarith
     have h3 := Real.log_le_log (Real.exp_pos _) h2
     rw [Real.log_exp, Real.log_mul (by norm_num) (by positivity)] at h3
     linarith [Real.log_two_lt_d9]
@@ -197,7 +197,7 @@ theorem lift_doubling_step_holds : liftDoublingStep := by
   have hx : (100 : ℝ) ≤ L.x := le_trans (by exact_mod_cast hN.sizes2.1) hN.size.2.2.2
   have hzNonneg : 0 ≤ z := by linarith
   obtain ⟨hu1, hCoord, hCoordAux, hLogNonneg, huAux⟩ := convolve_matrix_log_bounds hzNonneg
-  generalize LiftParameters.convolveMatrix z = u at hY hu1 hCoord hCoordAux hLogNonneg huAux
+  generalize LiftParameters.floorExpHalf z = u at hY hu1 hCoord hCoordAux hLogNonneg huAux
   obtain ⟨hkPos24, -⟩ := kappa_nonneg_le_half_lam_sq hN
   obtain ⟨hhNonneg2, hHLe10, hSpec⟩ := h_bounds hN
   have hcard : Fintype.card (Unit ⊕ Unit) ≤ L.N := by simpa using hN2

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the independent input by constructing the function s ↦ s · (s · (s + 1))ˢ and
-verifying its required growth estimate.
+Bounds quotient denominators by s · (s · (s + 1))ˢ. The proof checks the growth bound and applies
+the polynomial valuation estimate separately according as the selected coordinate vanishes or not.
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements

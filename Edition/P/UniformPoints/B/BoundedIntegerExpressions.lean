@@ -181,7 +181,7 @@ theorem tagged_index_mul_jacobian_pow_of_regular {n m : ℕ} {D₀ D : Fin n →
   exact mul_le_mul' (O.valuation_le_one a) le_rfl
 
 open UniformBounds2 DerivationHeights.Frame2.J IntermediateField in
-theorem chartData2 (rel : UniformPoints2.BoundedSeminormKernelGenerators) (sections_in_bounded_span : UniformPoints2.sectionsInBoundedSpan) (chart_exponents_obstruct_sections : UniformPoints2.chartExponentsObstructSections) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hAnalytic53 : UniformBounds2.localJacobianBoundProperties) (wd : SmoothHypersurfaces2.Vojta.WordPolynomialBounds) : UniformPoints2.existsAdmissibleSetup := by
+theorem chartData2 (rel : UniformPoints2.ComputableRelationDegreeForRatios) (sections_in_bounded_span : UniformPoints2.sectionsInBoundedSpan) (chart_exponents_obstruct_sections : UniformPoints2.chartExponentsObstructSections) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAnalytic53 : UniformBounds2.localJacobianBoundProperties) (wd : SmoothHypersurfaces2.Vojta.WordPolynomialBounds) : UniformPoints2.existsAdmissibleSetup := by
   obtain ⟨c₁, h₁, rel⟩ := rel
   obtain ⟨c₂, h₂, sections_in_bounded_span⟩ := sections_in_bounded_span
   refine ⟨_, computable_scaled_self_pow_bound h₁ h₂, fun σ => ⟨by have := truncatedLogAffineNorm (B := σ + 2 + c₁ σ + c₂ (σ + c₁ σ)) le_rfl; omega, ?_⟩⟩
@@ -199,8 +199,8 @@ theorem chartData2 (rel : UniformPoints2.BoundedSeminormKernelGenerators) (secti
   have fg : FinitelyGeneratedExtension k W := hAdjoin9.fg_of_adjoin_finite_eq_top top
   obtain ⟨Y, hY⟩ := hAdjoin9.right_independent_of_basis_change w top
   obtain ⟨hn, s, ty⟩ := card_le_and_exists_basis_reindex hY hZProp
-  obtain ⟨D, hDCoord, -⟩ := (left_supplement_of_base k W fg (Fin n) _ ty).1
-  obtain ⟨hDetNe, hDSpec⟩ := (left_supplement_of_base k W fg (Fin n) z hZProp).2 _ D hDCoord
+  obtain ⟨D, hDCoord, -⟩ := (hDualDerivations k W fg (Fin n) _ ty).1
+  obtain ⟨hDetNe, hDSpec⟩ := (hDualDerivations k W fg (Fin n) z hZProp).2 _ D hDCoord
   replace hDSpec := hDSpec D₀ ⟨fg, hZProp, fun a b => (Matrix.ext_iff.2 du a b).trans Matrix.one_apply⟩
   have hEntries : ∀ o : Option (Fin n), TaggedIndex D m (fun _ => 1) (o.elim g (fun i => g * z i) * map_log_jacobian_det D z ^ m) := fun o =>
     tagged_index_mul_jacobian_pow_of_regular (by cases o; exacts [hRelZero, r1 _]) hDSpec

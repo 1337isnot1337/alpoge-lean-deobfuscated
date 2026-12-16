@@ -14,12 +14,12 @@ noncomputable section
 namespace UniformPoints2.FiberDifferentialBounds.C
 open Set UniformBounds2 UniformPoints2.C
 theorem logHeight2 {k F M σ τ ι ι' κ κ' : Type} [Field k] [Field F] [Field M] [Algebra k M] [Algebra F M] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {E : σ → Derivation k M M}
-    {E' : τ → Derivation F M M} {Θ theta12 : M} {b : ι → M} {b' : ι' → M} {m : ℕ} {f : κ → M} (ε : κ' → κ) (h : hBasis2 E' F theta12 b' m f) (a : ∀ O, RelativeDerivation F O → ∀ x, HasLogJacobianValuationBound E' O m (x * theta12 ^ m) 1 → HasLogJacobianValuationBound E O m (x * Θ ^ m) 1)
-    (c : ∀ O, RelativeDerivation F O → (∀ i, b i ∈ O) → ∀ i, b' i ∈ O) : hBasis2 E F Θ b m (f ∘ ε) := fun O d j l => ⟨fun π u => by
+    {E' : τ → Derivation F M M} {Θ theta12 : M} {b : ι → M} {b' : ι' → M} {m : ℕ} {f : κ → M} (ε : κ' → κ) (h : hBasis2 E' F theta12 b' m f) (a : ∀ O, IsDiscreteValuationRingOver F O → ∀ x, HasLogJacobianValuationBound E' O m (x * theta12 ^ m) 1 → HasLogJacobianValuationBound E O m (x * Θ ^ m) 1)
+    (c : ∀ O, IsDiscreteValuationRingOver F O → (∀ i, b i ∈ O) → ∀ i, b' i ∈ O) : hBasis2 E F Θ b m (f ∘ ε) := fun O d j l => ⟨fun π u => by
   have := (h O d (ε j) l).1 π u
   rw [mul_right_comm] at this ⊢
   exact a O d _ this, fun n => a O d _ ((h O d (ε j) l).2 (c O d n))⟩
-theorem eval2 (flt : UniformPoints2.C.ScaledBasisOfLowerDimensionBound) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.RelativeScaledBasisBound := by
+theorem eval2 (flt : UniformPoints2.C.ScaledBasisOfLowerDimensionBound) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.ComputableRelationDegreeForRatios) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.RelativeScaledBasisBound := by
   intro k K M _ _ _ _ _ _ _ _ σ _ _ z D y E partitionData gen evenLinearForm _ μ l F _ _ _ _ rationalMatrixQuotient _ p _ ⟨relativeMass, v, g, tb, hRegular, hg⟩ d B hp _ hTotalDeg
   have derivation_apply_algebra_map := GaussValuations.C.derivation_apply_algebra_map partitionData evenLinearForm
   have tr := GaussValuations.C.translateWitt partitionData evenLinearForm
@@ -41,7 +41,7 @@ theorem eval2 (flt : UniformPoints2.C.ScaledBasisOfLowerDimensionBound) (hCompar
     obtain ⟨e, be⟩ := exists_fin_transcendence_basis_subfamily (isAlgebraic_of_subset_field_adjoin (F := F) tb.isAlgebraic (IntermediateField.subset_adjoin F (range v))) (trdeg_eq_of_extension_succ partitionData.tb evenLinearForm.tb hTotalDeg)
     obtain ⟨v', e', hExt, q, h⟩ := TranscendenceHeights.C.ext partitionData.tb be
     have t1 : Algebra.trdeg F M = Cardinal.mk (Option (Fin d)) := hTotalDeg.trans (by simp)
-    obtain ⟨J, D', E', hEPrime, f', g', a, a'⟩ := eq_zero_of_zsmul_eq_zero partitionData evenLinearForm derivation_apply_algebra_map tr hEvalOption left_supplement_of_base rel hExt e' (q ▸ be) h t1
+    obtain ⟨J, D', E', hEPrime, f', g', a, a'⟩ := eq_zero_of_zsmul_eq_zero partitionData evenLinearForm derivation_apply_algebra_map tr hEvalOption hDualDerivations rel hExt e' (q ▸ be) h t1
     have hJNe : algebraMap K M J ≠ 0 := (map_ne_zero _).2 hEPrime
     have c0 : g / J ^ l ≠ 0 := div_ne_zero hRegular (pow_ne_zero _ hEPrime)
     have hScaled (o : Option (Fin d)) : UniformLevelControl D' l (g / J ^ l * (o.map e).elim 1 v) := fun O o' π u => (a O o' _ _).1 (by
@@ -63,7 +63,7 @@ theorem eval2 (flt : UniformPoints2.C.ScaledBasisOfLowerDimensionBound) (hCompar
   have tt := transcendental_of_not_mem_base_range gen tr ht
   obtain ⟨e, be⟩ := exists_fin_transcendence_basis_subfamily (Y := algebraMap K M ∘ v) (isAlgebraic_of_subset_field_adjoin (F := F) (transcendence_basis_cons_transcendental tb.1 tt evenLinearForm.tb.cardinalMk_eq_trdeg.ge).isAlgebraic
     (range_subset_iff.2 (Option.forall.2 ⟨IntermediateField.algebraMap_mem _ t, fun i => IntermediateField.subset_adjoin F _ (mem_range_self i)⟩))) hTotalDeg
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base F M hFin _ _ be).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations F M hFin _ _ be).1
   obtain ⟨c, c0, hc⟩ := (weighted_section_properties k M evenLinearForm.fg _ _ E evenLinearForm).2.2 F _ _ D' f'
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero relativeMass.ne'
   obtain ⟨W, ψ, hW, hψ⟩ := exists_common_fiber_multiplier partitionData gen evenLinearForm tr hEvalOption coordBounds tb tt hRegular l fun o O d n π u => by

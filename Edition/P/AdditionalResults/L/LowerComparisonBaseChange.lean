@@ -194,7 +194,7 @@ theorem cubicResidual_fg (fin : UniformBounds2.TaggedSpanBound) (f : Transcenden
 variable {j}
 omit [Fintype σ] [DecidableEq σ] [CharZero k] in
 theorem lift (li : ∀ (ι : Type) (ψ : ι → K), LinearIndependent k ψ → LinearIndependent F (j ∘ ψ)) {valSubring3 : ValuationSubring K} (hOver12 : BoundContext.Over k valSubring3) {u : σ → K} {i : σ}
-    (hRegularAt2 : IsValuationAdaptedBasis k valSubring3 u i) (un : Uniform2 valSubring3 (u i)) (tb : IsTranscendenceBasis F (j ∘ u)) : ∃ O : ValuationSubring L, (∀ a ∈ valSubring3, j a ∈ O) ∧ IsValuationAdaptedBasis F O (j ∘ u) i ∧ ∀ b, j b ∈ O → b ∈ valSubring3 := by
+    (hRegularAt2 : IsValuationAdaptedBasis k valSubring3 u i) (un : IsValuationUniformizer valSubring3 (u i)) (tb : IsTranscendenceBasis F (j ∘ u)) : ∃ O : ValuationSubring L, (∀ a ∈ valSubring3, j a ∈ O) ∧ IsValuationAdaptedBasis F O (j ∘ u) i ∧ ∀ b, j b ∈ O → b ∈ valSubring3 := by
   obtain ⟨O, hMapMem15, hValCond, hOSpec⟩ := exists_valuation_extension_unit_on_adjoin li valSubring3 hOver12 hRegularAt2.2.1 ((MvPolynomial.supported k {i}ᶜ).map (MvPolynomial.aeval u)) (by
     rintro _ ⟨P, p, rfl⟩ n
     exact hRegularAt2.2.2 P (fun e => n (by simp [e])) fun q => MvPolynomial.mem_supported.1 p q rfl)
@@ -242,10 +242,10 @@ theorem valuation_jacobianDet_le_one (eta : UniformBounds2.derivationPreservatio
   exact AdaptedBasisValuations.derivation_mem_of_mem hRegularAt2.2.1 hRegularAt2.2.2 (f.tb.1.ne_zero i) δ (fun c => q _ (.inl ⟨c, rfl⟩)) (fun l => q _ (.inr ⟨l, rfl⟩)) _ c.2 p
 variable (congr3 : ChartCompatibility2) (fin : UniformBounds2.TaggedSpanBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (ge : FinitenessOverClosure k K) (fr : GridBoundary F j) (f : TranscendenceBasisWithDualDerivations z D) (f' : TranscendenceBasisWithDualDerivations (j ∘ z) D')
 include congr3 fin toTensor2 ge fr f f'
-theorem dropUnit (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) {a : K} (h : j a ∈ inWidth D' m) : a ∈ inWidth D m := mem_weightedDerivationSpace_iff.2 fun valSubring3 hRightO2 => by
+theorem dropUnit (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) {a : K} (h : j a ∈ inWidth D' m) : a ∈ inWidth D m := mem_weightedDerivationSpace_iff.2 fun valSubring3 hRightO2 => by
   have cF := charZero_of_algebra k F
   obtain ⟨ge', li, -⟩ := toTensor2.1 k F L K j f.fg ge fr
-  rcases coordinate_bound_of_frame k K f.fg σ z D f valSubring3 hRightO2 with t | ⟨u, i, hRegularAt2, un⟩
+  rcases hJacobianOrBasis k K f.fg σ z D f valSubring3 hRightO2 with t | ⟨u, i, hRegularAt2, un⟩
   · rcases m.eq_zero_or_pos with rfl | m0
     · have o : (1 : L) ∈ inWidth D' 0 := mem_weightedDerivationSpace_iff.2 fun O _ => heightConductorBound_zero_iff.2 (map_one _).le
       obtain ⟨c, e⟩ := IntermediateField.mem_bot.1 (ge' _ (isIntegral_of_smul_mem_submodule _ (fun e => one_ne_zero ((Submodule.eq_bot_iff _).1 e 1 o)) (cubicResidual_fg fin f') (j a)
@@ -259,17 +259,17 @@ theorem dropUnit (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordina
       exact ⟨u, u1, (AlgebraicExtensionComparison.one2 m0 le_rfl (hb.ge.trans huLe)).trans_eq (by rw [inv_one])⟩
   have tb := (congr3 k F L K j σ u hRegularAt2.1).1 fr
   obtain ⟨O, hMapMem15, hRegularLift, o⟩ := lift li hRightO2.2 hRegularAt2 un tb
-  obtain ⟨y, hyMem35, hy⟩ := mem_weightedDerivationSpace_iff.1 h O (dvr_of_transcendence_center F L f'.fg σ O _ i hRegularLift).1
-  obtain ⟨⟨D₂, f₂, -⟩, ch⟩ := left_supplement_of_base F L f'.fg σ _ tb
+  obtain ⟨y, hyMem35, hy⟩ := mem_weightedDerivationSpace_iff.1 h O (hAdaptedBasisProps F L f'.fg σ O _ i hRegularLift).1
+  obtain ⟨⟨D₂, f₂, -⟩, ch⟩ := hDualDerivations F L f'.fg σ _ tb
   obtain ⟨θ, χ, top, hChart20⟩ := (derivInput k K f.fg σ valSubring3 u i hRegularAt2).2 un
   have mm : ∀ x ∈ adjoin k (range u), j x ∈ adjoin F (range (j ∘ u)) := fun x q =>
     (adjoin_le_iff (T := ((adjoin F (range (j ∘ u))).restrictScalars k).comap j)).2 (range_subset_iff.2 fun i => subset_adjoin F _ ⟨i, rfl⟩) q
   obtain ⟨all, χ', et'⟩ := etaleChart_map hMapMem15 fr.1 _ _ mm top hChart20
   have l1 := valuation_jacobianDet_le_one eta hRegularLift f₂ all et' hyMem35
   have e : map_log_jacobian_det D' (j ∘ u) = j (map_log_jacobian_det D u) := jacobianDet_map3 (j : K →+* L) ((congr3 k F L K j σ z f.tb).2 D D' f f') u
-  have n := pow_ne_zero m ((left_supplement_of_base k K f.fg σ u hRegularAt2.1).2 z D f).1
+  have n := pow_ne_zero m ((hDualDerivations k K f.fg σ u hRegularAt2.1).2 z D f).1
   rw [(ch _ D' f').2 D₂ f₂ y, e, map_mul, one_mul] at hy
-  refine ⟨u, (dvr_of_transcendence_center k K f.fg σ valSubring3 u i hRegularAt2).2.1, ?_⟩
+  refine ⟨u, (hAdaptedBasisProps k K f.fg σ valSubring3 u i hRegularAt2).2.1, ?_⟩
   rw [one_mul, ← map_pow]
   refine (valSubring3.valuation_le_iff _ _).2 ⟨⟨a / map_log_jacobian_det D u ^ m, o _ ((O.valuation_le_one_iff _).1 ?_)⟩, div_mul_cancel₀ _ n⟩
   rw [map_div₀, map_div₀, map_pow, map_pow]
@@ -321,7 +321,7 @@ theorem mem_span_image_of_stable [IsAlgClosed F] {g : L} (h : g ∈ inWidth D' m
   refine hSpanStable _ st g h ?_
   rw [← inv_mul_cancel_left₀ z g, ← map_inv₀]
   exact mul_mem (Algebra.subset_adjoin ⟨_, rfl⟩) (mem_div_iff_forall_mul_mem.1 t g h)
-theorem reduction_main (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) : inWidth D' m = span F (j '' inWidth D m) := by
+theorem reduction_main (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) : inWidth D' m = span F (j '' inWidth D m) := by
   refine le_antisymm (fun g h => ?_) (span_le.2 ?_)
   swap
   · rintro _ ⟨g, h, rfl⟩
@@ -336,9 +336,9 @@ theorem reduction_main (left_supplement_of_base : UniformBounds2.AnalyticFrameCo
     (e.ge.trans ((adjoin_le_iff (T := ((adjoin (AlgebraicClosure F) (j' '' T)).restrictScalars F).comap j')).2 fun y q => subset_adjoin _ _ ⟨y, q, rfl⟩)) trivial)))
   have hFrame : GridBoundary (AlgebraicClosure F) ((j'.restrictScalars k).comp j) := ⟨(congrArg _ (range_comp j' j)).trans (gen _ fr.1), fr'.2.trans fr.2⟩
   obtain ⟨T, hT⟩ := f'.fg
-  obtain ⟨D'', f'', -⟩ := (left_supplement_of_base _ L' ((congrArg IntermediateField.FG (gen _ hT)).mp (fg_adjoin_of_finite (T.finite_toSet.image j'))) σ _ ((congr3 F _ L' L j' σ _ f'.tb).1 fr')).1
+  obtain ⟨D'', f'', -⟩ := (hDualDerivations _ L' ((congrArg IntermediateField.FG (gen _ hT)).mp (fg_adjoin_of_finite (T.finite_toSet.image j'))) σ _ ((congr3 F _ L' L j' σ _ f'.tb).1 fr')).1
   have u := up (j' : L →+* L') (fun c => ⟨_, (j'.commutes c).trans (IsScalarTower.algebraMap_apply F (AlgebraicClosure F) L' c)⟩) f' ((congr3 F _ L' L j' σ _ f'.tb).2 D' D'' f' f'') h
   refine mem_of_map_mem_span (toTensor2.1 F _ L' L j' f'.fg (toTensor2.1 k F L K j f.fg ge fr).1 fr').2.1 (span_mono ?_ (mem_span_image_of_stable congr3 fin toTensor2 ge hFrame f f'' u))
   rintro _ ⟨a, q, rfl⟩
-  exact ⟨j a, subset_span ⟨a, dropUnit congr3 fin toTensor2 ge hFrame f f'' left_supplement_of_base dvr_of_transcendence_center coordinate_bound_of_frame eta derivInput q, rfl⟩, rfl⟩
+  exact ⟨j a, subset_span ⟨a, dropUnit congr3 fin toTensor2 ge hFrame f f'' hDualDerivations hAdaptedBasisProps hJacobianOrBasis eta derivInput q, rfl⟩, rfl⟩
 end UniformBounds2.LowerComparisonBaseChange

@@ -99,13 +99,13 @@ theorem right_base_of_compatible_forms {σ : Type} (x : ι → K') (I : σ → �
   · rw [← b]; exact hMeasB m
   · rw [← reduce_mul4 m1 hgMem10, e, ← hOddPart]; rfl
 end
-theorem derive_from_key_vanishing (key : UniformBounds2.PrimeReductionKey) (multiplierStatement_holds : UniformBounds2.HomogeneousCompletionOfMinor) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.CertificateSameWeightHeight := by
+theorem derive_from_key_vanishing (key : UniformBounds2.PrimeReductionKey) (multiplierStatement_holds : UniformBounds2.HomogeneousCompletionOfMinor) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.CertificateSameWeightHeight := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hDSpec ht hD _ _ W hW M x θ e N l K hKSpec m hm d hd d0 hK
   have hR : FinitelyGeneratedExtension Qbar R := FinitelyGeneratedExtension.trans hDSpec hD.fg
   haveI := hFlatRep hDSpec
   haveI := hFlatRep hR
-  obtain ⟨D₀, h₀⟩ := (left_supplement_of_base Qbar Ω hDSpec τ t ht).1.exists
-  obtain ⟨D', h'⟩ := (left_supplement_of_base Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
+  obtain ⟨D₀, h₀⟩ := (hDualDerivations Qbar Ω hDSpec τ t ht).1.exists
+  obtain ⟨D', h'⟩ := (hDualDerivations Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
   have hDRestrict : ∀ i a, D' (.inr i) a = D i a := (rel Qbar Ω R (τ ⊕ κ) κ _ D' D .inr h' hD fun i hi => by
     rcases i with i | i
     · exact ⟨t i, rfl⟩

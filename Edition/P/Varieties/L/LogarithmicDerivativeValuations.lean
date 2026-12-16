@@ -16,7 +16,7 @@ namespace ProjectiveVarieties2.K
 namespace hSq2
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {O : ValuationSubring K} [IsDiscreteValuationRing O] {π : K}
 
-theorem size2 (h : Uniform2 O π) {a : K} (ha : a ∈ O) (a0 : a ≠ 0) : ∃ n : ℕ, (O.valuation a < 1 → n ≠ 0) ∧
+theorem size2 (h : IsValuationUniformizer O π) {a : K} (ha : a ∈ O) (a0 : a ≠ 0) : ∃ n : ℕ, (O.valuation a < 1 → n ≠ 0) ∧
     ∀ δ : Derivation k K K, PreservesValuationRingOn δ O univ → δ a / a - n * (δ π / π) ∈ O := by
   have ir : Irreducible (⟨π, (O.valuation_le_one_iff π).1 h.2.1.le⟩ : O) :=
     (IsDiscreteValuationRing.irreducible_iff_uniformizer _).2 (Ideal.ext fun b => by
@@ -39,7 +39,7 @@ theorem size2 (h : Uniform2 O π) {a : K} (ha : a ∈ O) (a0 : a ≠ 0) : ∃ n 
       field_simp
       ring
 
-theorem all (h : Uniform2 O π) {δ : Derivation k K K} (hδ : PreservesValuationRingOn δ O univ) {b : K} (hb : b ∈ O) (hp : b * (δ π / π) ∈ O) (a : K) :
+theorem all (h : IsValuationUniformizer O π) {δ : Derivation k K K} (hδ : PreservesValuationRingOn δ O univ) {b : K} (hb : b ∈ O) (hp : b * (δ π / π) ∈ O) (a : K) :
     b * δ a / a ∈ O := by
   have t : ∀ a ∈ O, b * δ a / a ∈ O := fun a ha => by
     by_cases a0 : a = 0

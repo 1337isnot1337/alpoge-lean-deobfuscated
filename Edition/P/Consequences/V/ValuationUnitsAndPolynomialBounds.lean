@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that a nonzero element of valuation order zero has valuation one and uses polynomial
-boundedness in a conditional group estimate.
+Applies the frame bound to X 1 − 1. Outside Q, order zero makes s and each tⱼ
+units. On Q the local pair score becomes the positive part of the order of tⱼ − 1.
 -/
 
 module

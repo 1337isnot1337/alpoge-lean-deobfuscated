@@ -67,7 +67,7 @@ theorem fixed_of_torsion_unipotent {γ : absoluteGaloisGroup K} {l : ℕ} (l₀ 
     (o : N • P = 0) : γ • P = P := by
   have pp : p.Prime := Fact.out
   obtain ⟨s, l, q, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd l₀ p pp.ne_one
-  obtain ⟨Q, rfl⟩ : ∃ Q, l • Q = P := (Torsion5.convolveMatrix K A l (right_ne_zero_of_mul l₀)).1 P
+  obtain ⟨Q, rfl⟩ : ∃ Q, l • Q = P := (Torsion5.geometric_divisibility_and_torsion K A l (right_ne_zero_of_mul l₀)).1 P
   refine sub_eq_zero.1 (eq_zero_of_coprime_nsmul_eq_zero ((pp.coprime_iff_not_dvd.2 n).pow_left s) ?_ ?_)
   · rw [smul_comm γ, ← smul_sub, ← mul_smul]
     exact h (N * l) Q (fun r => (pp.dvd_mul.1 r).elim n q) (by rw [mul_smul, o])
@@ -129,7 +129,7 @@ theorem fixes_prime_to_p_torsion (b : TorsionUniformization A X π) (t : p ≠ 2
     push_cast
     ring)
   obtain ⟨K₁, _, le₁, hζ, -, hK1Spec⟩ := exists_root_of_unity_field (K := K) (by norm_num) hEpsPow
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A (by norm_num : 8 ≠ 0)
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A (by norm_num : 8 ≠ 0)
   obtain ⟨K₂, _, le₂, -, hK2Spec⟩ := exists_torsion_field_degree_bound
     ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin le_rfl
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
@@ -175,7 +175,7 @@ theorem fixes_torsion_iff (b : TorsionUniformization A X π) (t : p ≠ 2) {r : 
   have mem : ∀ z ∈ M, (γ ^ k).1 z = z := fun z hz => LinearMap.congr_fun (β.ext (f₁ := ((γ ^ k).1.toRingHom.toRatAlgHom.comp
     M.val).toLinearMap) (f₂ := M.val.toLinearMap) fun i => hk _ (by simp)) ⟨z, hz⟩
   have f' : ActsByResiduePower ι 1 (γ ^ k).1 := by simpa only [one_pow] using residuePower_pow f k
-  refine fixes_two_power_torsion_of_pow_fixes (fun n z => (Torsion5.convolveMatrix K A n z).1) (DistribMulAction.toAddMonoidEnd _ _ γ) (four γ f) k₀
+  refine fixes_two_power_torsion_of_pow_fixes (fun n z => (Torsion5.geometric_divisibility_and_torsion K A n z).1) (DistribMulAction.toAddMonoidEnd _ _ γ) (four γ f) k₀
     fun j P o => ?_
   rw [← map_pow]
   refine fixed_of_torsion_unipotent m₀ (fun N P n o => ?_) _ P (odd j) o

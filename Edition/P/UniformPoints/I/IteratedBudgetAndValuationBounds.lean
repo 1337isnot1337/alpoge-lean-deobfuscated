@@ -160,7 +160,7 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
   simp only [← v2]
   exact height_conductor_bound_of_product o.2 α _ (algebraMap _ L ∘ x) (v := Sum.elim v v') (Sum.forall.2 ⟨v0, w0⟩) (Sum.forall.2 ⟨v1, hWidthBound⟩) h3
     (fun π => by rw [Function.comp_apply, hx]; exact h0 π) (fun π => by rw [prod_map_monoElt_ratio α hα π]; exact h0 _) two_mul_dist_le_of_geodesics
-theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerators) (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightBounds) (hN : generalTypePureTranscendentalDescent) (hC : ProductEmbeddingStructure) {k Ω R τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R]
+theorem fin (hF : DualDerivationsAndJacobianChange) (hR : BoundedSeminormKernelGenerators) (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightBounds) (hN : generalTypePureTranscendentalDescent) (hC : ProductEmbeddingStructure) {k Ω R τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R]
     [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] {t : τ → Ω} {y : κ → R} (hFinGenBase : FinitelyGeneratedExtension k Ω) (tb : IsTranscendenceBasis k t) (hFinGen3 : FinitelyGeneratedExtension Ω R) (ty : IsTranscendenceBasis Ω y) (ge : FinitenessOverClosure Ω R)
     {m c r l N₀ : ℕ} (hm : 0 < m) {b : Fin l → Ω} (hRangeSub8 : range b ⊆ range t) {ψ : Fin r → R} (bi : RatioGeneratingBasis Ω ψ)
     (hb : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : Ω), ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) (h4 : 4 ≤ N₀) (C : ℕ → ℕ)
@@ -242,7 +242,7 @@ theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerator
   obtain ⟨S, hS, hSBasis⟩ := exists_isTranscendenceBasis_subset (R := F) (range fun π : Equiv.Perm (Fin N × Fin r) => commutator3 ψ (j ∘ π) / commutator3 ψ j)
   obtain ⟨η⟩ := Cardinal.eq.1 (hDSpec2.tb.cardinalMk_eq hSBasis)
   have hu := fun i => hS (η i).2
-  have hg' := fun π O (o : RelativeDerivation F O) => (hg π O o).mono (pow_le_pow_left' (hz O o.2) c)
+  have hg' := fun π O (o : IsDiscreteValuationRingOver F O) => (hg π O o).mono (pow_le_pow_left' (hz O o.2) c)
   obtain ⟨p, θ, φ, χ, hLinearP, hLinearD, hLinearV, hBSpec, hBLast⟩ := hB D hDSpec2 _ (hSBasis.comp_equiv η) fun i => let ⟨π, e⟩ := hu i; ⟨_, _, hg' π, hg' 1, by
     rw [Algebra.smul_def, Algebra.smul_def, mul_div_mul_left _ _ ((map_ne_zero _).2 hGSpec22)]; exact e⟩
   have hMain41 := reduction_main hP hD hC hFinGen3 ge bi c hm b (h4.trans h5) j pj al hu ⟨p, θ, φ, χ, hLinearP, hLinearD, hLinearV, hBSpec, fun O o => ⟨(mul_le_mul' le_rfl (hz O o)).trans (hBLast O o).1, (hBLast O o).2⟩⟩

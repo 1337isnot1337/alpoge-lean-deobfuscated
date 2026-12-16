@@ -49,14 +49,14 @@ theorem exists_adapted_coordinates_of_logT (form_homogeneous_quotient : UniformB
       exact mul_mem_graded_piece_add a hr
     · rw [Fin.cons_succ, mul_comm (u * s), ← mul_assoc]
       exact mul_mem_graded_piece_add (b _) hs
-theorem assemble_generating_coordinates (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.fieldResultsFromLevelBounds := by
+theorem assemble_generating_coordinates (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.fieldResultsFromLevelBounds := by
   rintro ⟨C, hCProp, hC⟩ ⟨B, hBProp, hB⟩
   obtain ⟨F, cF, hF⟩ := exists_computable_common_multiple hCProp hBProp
   refine ⟨F, cF, fun n m m0 ih => ⟨(hF n m).1, fun k K _ _ _ _ _ q g e gt => ?_⟩⟩
   obtain ⟨pos, s, hBezout, hParamBound, hCoordDep, hCoordWeight⟩ := hF n m
   have ex : ∃ l, 0 < l ∧ HasNonzeroTaggedElement k K l := by
     obtain ⟨fg, n, z, -, -, -, tb, -⟩ := id gt
-    obtain ⟨D, f, -⟩ := (left_supplement_of_base k K fg _ z tb).1
+    obtain ⟨D, f, -⟩ := (hDualDerivations k K fg _ z tb).1
     obtain ⟨i, i0, ne, ge⟩ := (derivation_space_properties_proof k K fg _ z D f 0).2.2.2.2.2 gt
     exact ⟨i, i0, (derivation_space_properties_proof k K fg _ z D f i).2.2.2.1.2 ⟨ne, ⟨fun x => isAlgebraic_algebraMap (⟨x, Eq.ge ge IntermediateField.mem_top⟩ : adjoin k _)⟩⟩⟩
   obtain ⟨l, ⟨hlPos8, lv⟩, hMin⟩ : ∃ l, (0 < l ∧ HasNonzeroTaggedElement k K l) ∧ ∀ l', 0 < l' ∧ HasNonzeroTaggedElement k K l' → l ≤ l' := by

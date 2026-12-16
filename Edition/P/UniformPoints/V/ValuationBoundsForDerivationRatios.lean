@@ -25,7 +25,7 @@ theorem curve_valuation_ratio_cases {S τ : Type} [Field S] [Fintype τ] {v : τ
   simp only [div_mul_cancel₀ _ hThetaNe13, pow_succ, Finset.prod_mul_distrib]
   ring
 variable (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {k L σ : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype σ] [DecidableEq σ] {u : σ → L} {E : σ → Derivation k L L}
-  (f : TranscendenceBasisWithDualDerivations u E) {U : ValuationSubring L} (d : RelativeDerivation k U) {Θ a b m : L} (hThetaNe14 : Θ ≠ 0) (hThetaMax : ∀ g, HasLogJacobianValuationBound E U 1 g 1 → U.valuation g ≤ U.valuation Θ) {n r : ℕ}
+  (f : TranscendenceBasisWithDualDerivations u E) {U : ValuationSubring L} (d : IsDiscreteValuationRingOver k U) {Θ a b m : L} (hThetaNe14 : Θ ≠ 0) (hThetaMax : ∀ g, HasLogJacobianValuationBound E U 1 g 1 → U.valuation g ≤ U.valuation Θ) {n r : ℕ}
   (H : ∀ β ≠ (0 : L), U.valuation a < U.valuation β ^ n ∨ U.valuation a ≤ U.valuation β ^ n ∧ HasLogJacobianValuationBound E U 1 (b * Θ) (U.valuation β ^ r) →
     HasLogJacobianValuationBound E U 1 m (U.valuation β))
 include conductor_bounds_of_weight_zero_quotient f d hThetaNe14 hThetaMax

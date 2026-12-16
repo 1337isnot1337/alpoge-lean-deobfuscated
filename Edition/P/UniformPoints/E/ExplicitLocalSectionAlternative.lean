@@ -1,6 +1,6 @@
 /- Reading edition
-Combines independent coordinate estimates and local valuation criteria to obtain a section
-alternative with an explicitly bounded correction exponent.
+Iterates the section improvement step using adapted valuations and chart Wronskians.
+If c bounds the quotient denominators, the new bound at s is s · c(s) · (2s + 1).
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -16,8 +16,8 @@ open Fintype (card)
 open UniformPoints2.W (Control E)
 theorem scaled_parameter_le_ack {q s a : ℕ} (h : a ≤ E q s) : Control 7 (q + 1 + 1 + 1 + 1) s (s * a * (2 * s + 1)) :=
   Control.mul (Control.mul Control.pairSub (Control.mono h (by omega))) (Control.succ_of_scale_by_q (Control.mul Control.discriminant_estimates_le_bound Control.pairSub))
-theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.UniformQuotientDenominatorBound) (relfinrank_bounds_of_orbit_card : UniformPoints2.W.AdaptedValuationEstimates) (hWronskian3 : UniformPoints2.chartWronskianProperties) (hImprove : UniformPoints2.sectionImprovementStep) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.W.iteratedSectionImprovement := by
-  obtain ⟨c, cc, hc⟩ := left_independent_input_proof
+theorem iterated_improvement_of_valuation_estimates (hQuotientDenominators : UniformPoints2.W.UniformQuotientDenominatorBound) (hAdaptedValuations : UniformPoints2.W.AdaptedValuationEstimates) (hWronskian3 : UniformPoints2.chartWronskianProperties) (hImprove : UniformPoints2.sectionImprovementStep) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.W.iteratedSectionImprovement := by
+  obtain ⟨c, cc, hc⟩ := hQuotientDenominators
   refine ⟨fun s => s * c s * (2 * s + 1), fun s => Control.mono (scaled_parameter_le_ack (cc s)) (by norm_num), ?_⟩
   intro s k K _ _ _ _ fg σ _ _ z D hDCondition _ _ _ M hModelData x l u x1 top _ rel hRelTransfer hExistsG m m0 hMCondition O b J π ⟨pd, go⟩ un
   replace hc := hc s k K fg σ z D hDCondition
@@ -33,7 +33,7 @@ theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.Uniform
   obtain ⟨m', rfl⟩ := Nat.exists_eq_add_of_le hMCondition.le
   obtain ⟨g', hGPrimeProperty, hGPrimeCondition⟩ := hExistsG m' (by omega)
   have ⟨hbNeZero7, hInteger, v, i, hAdmissible81, _⟩ := pd
-  have hPlaceProperty := (dvr_of_transcendence_center k K fg σ O v i hAdmissible81).1
+  have hPlaceProperty := (hAdaptedBasisProps k K fg σ O v i hAdmissible81).1
   have pos : ∀ {a : K}, a ≠ 0 → 0 < O.valuation a := fun h => zero_lt_iff.2 ((map_ne_zero _).2 h)
   have hValuationMulPowBound : ∀ {w}, (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → ∀ (q : K) n (u : σ → K), (∀ j, u j ∈ O) → O.valuation (q * map_log_jacobian_det D u ^ n) ≤ O.valuation (q * w ^ n) :=
     fun iff q n u hu => by
@@ -96,23 +96,23 @@ theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.Uniform
     obtain ⟨G, p, q⟩ := st e m s g hgProfile h
     exact ⟨0, Nat.zero_le _, fun _ => rfl, G, p, fun u hu => by rw [pow_zero, one_mul]; exact (hValuationMulPowBound iff _ _ u hu).trans q⟩
   obtain ⟨sub, i', hPlaceHyp⟩ := go.resolve_left hEmpty11
-  obtain ⟨low, -, up⟩ := (relfinrank_bounds_of_orbit_card k K fg σ z D hDCondition _ x top s _ i' x1 rel sub).2 O π hPlaceHyp un
-  have du := (dvr_of_transcendence_center k K fg σ O v i hAdmissible81).2.2.2.1 π un
+  obtain ⟨low, -, up⟩ := (hAdaptedValuations k K fg σ z D hDCondition _ x top s _ i' x1 rel sub).2 O π hPlaceHyp un
+  have du := (hAdaptedBasisProps k K fg σ O v i hAdmissible81).2.2.2.1 π un
   have iff := fun m g γ => (coordBounds k K fg σ z D hDCondition O hPlaceProperty).2.1 _ i m g γ du (by rwa [Function.update_self])
-  replace up := up _ (dvr_of_transcendence_center k K fg σ O _ i du).2.1
+  replace up := up _ (hAdaptedBasisProps k K fg σ O _ i du).2.1
   generalize map_log_jacobian_det D (Function.update v i π) = w at iff up
   have hJacNeZero2 : w ≠ 0 := by
     rintro rfl
     simpa using (iff _ _ _).1 (coordBounds k K fg σ z D hDCondition O hPlaceProperty).1
   have hRatioEvalNeZero : (map_log_jacobian_det D fun a => x (J a) / x b) ≠ 0 := (map_ne_zero O.valuation).1 ((pos (mul_ne_zero (pow_ne_zero s un.1) hJacNeZero2)).trans_le up).ne'
-  refine (key w hJacNeZero2 iff (dvr_of_transcendence_center k K fg σ O _ i' hPlaceHyp).2.1 hPlaceHyp.1.1 low).imp_right fun h => ⟨_, le_rfl, fun q => (hEmpty11 q).elim,
+  refine (key w hJacNeZero2 iff (hAdaptedBasisProps k K fg σ O _ i' hPlaceHyp).2.1 hPlaceHyp.1.1 low).imp_right fun h => ⟨_, le_rfl, fun q => (hEmpty11 q).elim,
     g * ((x b ^ (2 * card σ) * map_log_jacobian_det D fun a => x (J a) / x b) ^ 2) ^ e, ?_, fun u hu => (hValuationMulPowBound iff _ _ u hu).trans ?_⟩
   · clear h key
     induction e with
     | zero => simpa using hgProfile
     | succ e ih =>
       rw [show m + 2 * (e + 1) = m + 2 * e + 2 by ring, show s + 4 * card σ * (e + 1) = s + 4 * card σ * e + 4 * card σ by ring, pow_succ _ e, ← mul_assoc g]
-      exact (ValuationDerivation.jacobian_update_formula left_supplement_of_base dichotomy3 shiftDerivation coordBounds hDCondition hbNeZero7 (y := fun a => x (J a) / x b) (u := fun a => x (J a) / x b) (i := i) (fun j => ⟨J j, rfl⟩) (fun j _ => ⟨J j, rfl⟩) hRatioEvalNeZero ih).1
+      exact (ValuationDerivation.jacobian_update_formula hDualDerivations dichotomy3 shiftDerivation coordBounds hDCondition hbNeZero7 (y := fun a => x (J a) / x b) (u := fun a => x (J a) / x b) (i := i) (fun j => ⟨J j, rfl⟩) (fun j _ => ⟨J j, rfl⟩) hRatioEvalNeZero ih).1
   · rw [show π ^ (e * (2 * s + 1)) * x b ^ (s + 4 * card σ * e) * w ^ (m + 2 * e) = π ^ e * x b ^ s * w ^ m * ((x b ^ (2 * card σ) * (π ^ s * w)) ^ 2) ^ e by ring,
       map_mul, map_mul _ g, map_pow _ _ e, map_pow _ _ e, map_pow _ _ 2, map_pow _ _ 2, map_mul _ (x b ^ _), map_mul _ (x b ^ _)]
     exact mul_le_mul' h (pow_le_pow_left' (pow_le_pow_left' (mul_le_mul_right up _) 2) e)

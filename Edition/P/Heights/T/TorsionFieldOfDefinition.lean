@@ -34,9 +34,9 @@ theorem exists_bounded_degree_torsion_field [NumberField K] (hε : ∀ t, e (ε 
     ring
   obtain ⟨K₁, _, le₁, hζ, hK1Deg, hK1Spec⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := K) (mul_ne_zero (by norm_num) n0) one
   have hEightNe : 8 ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A hEightNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A hEightNe
   obtain ⟨K₂, i, le₂, hK2Aux, hK2Prop⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound
-    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.convolveMatrix _ A _ hEightNe).2.le)
+    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.geometric_divisibility_and_torsion _ A _ hEightNe).2.le)
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   have hEighthMem : ε (1 / 8) ∈ K₂ := by
     rw [show (1 / 8 : ℚ) = n * (1 / (8 * n)) by field_simp, scale2 hε]
@@ -56,7 +56,7 @@ theorem level2 {X : _root_.diagonalEqualizer.Ab M e ε (Fin g)} {π : RatCharSpa
   obtain ⟨w, hw⟩ := ActionDescent.act2 ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Fin 8 → Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le))
     (AddMonoidHom.mk' (fun a i => π (φ i a)) fun a b => funext fun i => by rw [map_add, map_add]; rfl) (Torsion5.intLattice _)
     (fun a o => z.low a fun i => congrFun o i) fun γ a => (H γ a).imp fun a' q => ⟨funext q.1, q.2⟩
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A (mul_ne_zero z.iso.ne hNNeZero7)
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A (mul_ne_zero z.iso.ne hNNeZero7)
   have kill : ∀ a, N • a ∈ Torsion5.intLattice _ → ∀ i, (l * N) • π (φ i a) = 0 := fun a m i => by
     have := z.up _ m i
     rwa [map_nsmul, map_nsmul, map_nsmul, ← mul_smul] at this

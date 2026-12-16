@@ -1,7 +1,7 @@
 /- Reading edition
-Derives lift relations from pointwise jump bounds, proves the jump of the Vojta constant
-satisfies the required property eventually, and gives lifts between strictly ordered jump
-iterates.
+Transfers lifts along pointwise jump bounds. Every function dominating
+the jump of the imported Vojta constant satisfies QuantitativeInputs.
+Iterating the lift compares the jumps at any two strictly ordered indices.
 -/
 
 import P.Consequences.P.ProductCompatibilityBoundStatements

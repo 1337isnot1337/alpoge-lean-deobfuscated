@@ -157,12 +157,12 @@ theorem property_update_of_valuation_lt_one {i : κ} {t : R} (tb : IsTranscenden
     exact eval₂Hom_congr' rfl (fun j m _ => Function.update_of_ne (fun e : j = i => v (e ▸ m)) _ _) rfl
   exact ⟨(algebraicIndependent_of_ne_zero p' q' (by rwa [Function.update_self])).isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge, p', q'⟩
 
-variable [CharZero Ω] (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations y D)
+variable [CharZero Ω] (left_supplement_of_base : DualDerivationsAndJacobianChange) (coordWeight : adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations y D)
 include left_supplement_of_base coordWeight f
 
 theorem jacobian_valuation_bound_of_prime (eta : derivationPreservationEtaleAdjoin) {θ : R} (top : adjoin (adjoin Ω (range y)) {θ} = ⊤) (d π : MvPolynomial κ Ω) (p : Prime π) (q : pairConsistencyIndicator y π O)
     (hDvdCase : ¬π ∣ d → IsEtaleGenerator O θ (minpoly (adjoin Ω (range y)) θ)) :
-    RelativeDerivation Ω O ∧ ∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation (aeval y d) * O.valuation (map_log_jacobian_det D z) ≤ 1 := by
+    IsDiscreteValuationRingOver Ω O ∧ ∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation (aeval y d) * O.valuation (map_log_jacobian_det D z) ≤ 1 := by
   classical
   have := charZero_of_injective_algebraMap (algebraMap Ω (adjoin Ω (range y))).injective
   obtain ⟨i, v⟩ : π.vars.Nonempty := Finset.nonempty_iff_ne_empty.2 fun e => by
@@ -198,7 +198,7 @@ theorem jacobian_valuation_bound_of_prime (eta : derivationPreservationEtaleAdjo
 
 theorem trace_mem_span_pow [FiniteDimensional (adjoin Ω (range y)) R] {h : R} {N : ℕ}
     (hPrimeBound13 : ∀ (π : MvPolynomial κ Ω) O, Prime π → pairConsistencyIndicator y π O → O.valuation h ≤ ht y O ^ N)
-    (hValBound19 : ∀ O, RelativeDerivation Ω O → (∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation (map_log_jacobian_det D z) ≤ ht y O) → O.valuation h ≤ ht y O ^ N) :
+    (hValBound19 : ∀ O, IsDiscreteValuationRingOver Ω O → (∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation (map_log_jacobian_det D z) ≤ ht y O) → O.valuation h ≤ ht y O ^ N) :
     (Algebra.trace (adjoin Ω (range y)) R h : R) ∈ span Ω (insert 1 (range y)) ^ (Fintype.card κ * N) := by
   have := charZero_of_injective_algebraMap (algebraMap Ω (adjoin Ω (range y))).injective
   have hyMem : ∀ j, y j ∈ adjoin Ω (range y) := fun j => subset_adjoin _ _ ⟨j, rfl⟩
@@ -300,7 +300,7 @@ theorem exists_uniform_denominator2 (eta : derivationPreservationEtaleAdjoin) {N
     · exact (map_mul _ _ _).symm.trans_le (ev i O o)
   refine ⟨aeval y d * ((∏ i, (e i : R)) ^ a * aeval y d ^ m), mul_ne_zero (hd ▸ d0) (mul_ne_zero (pow_ne_zero _
     (Finset.prod_ne_zero_iff.2 fun i _ z => e0 i (Subtype.ext z))) (pow_ne_zero _ (hd ▸ d0))), fun g hg => ?_⟩
-  have key : ∀ j (O : ValuationSubring R), RelativeDerivation Ω O → (∀ z : κ → R, (∀ j, z j ∈ O) →
+  have key : ∀ j (O : ValuationSubring R), IsDiscreteValuationRingOver Ω O → (∀ z : κ → R, (∀ j, z j ∈ O) →
       O.valuation (aeval y d) * O.valuation (map_log_jacobian_det D z) ≤ ht y O ^ (t * B + 1)) →
         O.valuation ((∏ i, (e i : R)) ^ a * aeval y d ^ m * g * pb.basis j) ≤ ht y O ^ L := fun j O r h => by
     obtain ⟨u, uo, l⟩ := hg O r

@@ -9,13 +9,13 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ValuationBoundAssembly.C
 open IntermediateField Set
-open UniformBounds2 (TranscendenceBasisWithDualDerivations HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation Uniform2 ht one_le_height7 valuation_le_inv_height height_pos)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations HasLogJacobianValuationBound AdaptedHeightBound IsDiscreteValuationRingOver IsValuationUniformizer ht one_le_height7 valuation_le_inv_height height_pos)
 open UniformPoints2.C (weightedSections GenericMultiplicityOne residueImage2 hMeasB)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
 open scoped Classical
 
-theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.ZeroWeightValuationWitness) (controlled_residue_of_log_bounds : UniformPoints2.C.ResidueSectionRestriction) (ext : UniformPoints2.C.ResiduePowerLifting) (exists_int_lift_of_reduction : UniformPoints2.C.BoundedResidueBasisDegree) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hLocalJacobianBound2 : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ScaledBasisOfLowerDimensionBound := by
+theorem uniform_condition_of_residue_bounds (hZeroWeightWitness : UniformPoints2.C.ZeroWeightValuationWitness) (controlled_residue_of_log_bounds : UniformPoints2.C.ResidueSectionRestriction) (ext : UniformPoints2.C.ResiduePowerLifting) (hResidueBasisDegree : UniformPoints2.C.BoundedResidueBasisDegree) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobianBound2 : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ScaledBasisOfLowerDimensionBound := by
   intro d B hp k K _ _ _ _ fg σ _ _ z D hCoordForm _ Θ b w hBaseSpec hWeightSpec cs hCoeffNe kl tb
   obtain ⟨μ, hMuBounds, μ1, μ2, hMuSpec⟩ : ∃ μ : ValuationSubring K → ℕ, (∀ O, (∀ o, b o ∈ O) → 0 < μ O ∧ μ O ≤ w) ∧ (∀ O, ¬ (∀ o, b o ∈ O) → μ O = 0) ∧
       (∀ O, (∀ o, b o ∈ O) → HasLogJacobianValuationBound D O 1 Θ 1 → μ O = 1) ∧ ∀ O, (∀ o, b o ∈ O) → ¬ HasLogJacobianValuationBound D O 1 Θ 1 → μ O = w :=
@@ -36,8 +36,8 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
       exact bound_of_le_uniformizer_exponent un (kl o O hPlace12 π un) (Nat.sub_le _ _)
   obtain ⟨i₀⟩ : Nonempty σ := Fintype.card_pos_iff.1 (by omega)
   have hDenomNe : b none ≠ 0 := (div_ne_zero_iff.1 (tb.1.ne_zero i₀)).2
-  choose T T1 hPlaceData3 using exists_finite_residue_generators σ dvr_of_transcendence_center fg
-  obtain ⟨O, u, i, A, m, t₀, m0, hmBound, nb, hSelectionBound, hμ, hMatrixSpec, hSelectionSpec⟩ := selectionMatrix k K fg σ z D hCoordForm (Option σ) b μ w w (card σ + 1) T hMuSupport (fun O => by
+  choose T T1 hPlaceData3 using exists_finite_residue_generators σ hAdaptedBasisProps fg
+  obtain ⟨O, u, i, A, m, t₀, m0, hmBound, nb, hSelectionBound, hμ, hMatrixSpec, hSelectionSpec⟩ := hZeroWeightWitness k K fg σ z D hCoordForm (Option σ) b μ w w (card σ + 1) T hMuSupport (fun O => by
       by_cases q : ∀ o, b o ∈ O
       · rw [if_pos q]; exact hMuBounds O q
       · rw [if_neg q]; exact μ1 O q) ⟨hBaseSpec, _, b none * Θ ^ w, tb, mul_ne_zero hDenomNe (pow_ne_zero _ hCoeffNe), by
@@ -46,11 +46,11 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
       · rw [mul_right_comm, mul_div_cancel₀ _ hDenomNe]; exact gb (some i)⟩ (by_contra fun q => tb.1.transcendental i₀ (mem_algebraicClosure_iff.1 (div_mem
         (mem_algebraicClosure_iff.2 (not_not.1 fun x => q ⟨some i₀, x⟩)) (mem_algebraicClosure_iff.2 (not_not.1 fun x => q ⟨none, x⟩))))) T1
   have ⟨hAdapted23, un, ⟨hMemA12, E, hHomogeneousE, _⟩, hGenerated14, _⟩ := nb
-  obtain ⟨hBaseAux, ch⟩ := height_conductor_bound_change_of_basis left_supplement_of_base hCoordForm hHomogeneousE
-  obtain ⟨hPlace12, huMem, -, -, -, q⟩ := dvr_of_transcendence_center k K fg σ O u i hAdapted23
+  obtain ⟨hBaseAux, ch⟩ := height_conductor_bound_change_of_basis hDualDerivations hCoordForm hHomogeneousE
+  obtain ⟨hPlace12, huMem, -, -, -, q⟩ := hAdaptedBasisProps k K fg σ O u i hAdapted23
   obtain ⟨S, _, _, φ, sj, lo, hPhiSpec, top⟩ := hPlaceData3 O u i hAdapted23
   obtain ⟨residueData, hResidueSpec⟩ := q S φ (fun j => φ ⟨u j, huMem j⟩) sj lo hPhiSpec fun j => ⟨huMem j, rfl⟩
-  obtain ⟨Δ, hDeltaSupport, -⟩ := (left_supplement_of_base k S residueData _ _ hResidueSpec).1
+  obtain ⟨Δ, hDeltaSupport, -⟩ := (hDualDerivations k S residueData _ _ hResidueSpec).1
   obtain ⟨t, gt, v1⟩ : ∃ t, AdaptedHeightBound E μ m (fun U => (ht (Subtype.val : A → K) U)⁻¹ ^ (card σ + 1)) t ∧ O.valuation (u i ^ m * t) = 1 :=
     ⟨t₀ / map_log_jacobian_det D u ^ m, fun U d π p => by rw [div_mul_eq_mul_div]; exact (ch U _ _ _).1 (hMatrixSpec U d π p), by
       rw [← mul_div_assoc, mul_comm, map_div₀, hSelectionSpec, map_pow, div_self (pow_pos (valuation_pos_of_ne_zero hBaseAux) m).ne']⟩
@@ -93,7 +93,7 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
     · have := (hControl none U d π p).mul ((r1 none U y d).2 x)
       rw [mul_one, mul_right_comm, Option.elim_none, one_mul] at this
       exact bound_of_le_uniformizer_exponent p this l.2
-    · exact bound_of_le_uniformizer_exponent p (height_conductor_bound_succ_mul_inv left_supplement_of_base hJacobianOrBasis2 dvr_of_transcendence_center hHomogeneousE hMemA12 i d p x (gt U d π p)) l.1
+    · exact bound_of_le_uniformizer_exponent p (height_conductor_bound_succ_mul_inv hDualDerivations hJacobianOrBasis2 hAdaptedBasisProps hHomogeneousE hMemA12 i d p x (gt U d π p)) l.1
   obtain ⟨β, eβ⟩ : ∃ β : Option A → S, ∀ o, β o = φ ⟨_, r2 o⟩ := ⟨_, fun _ => rfl⟩
   have hBetaNoneNe : β none ≠ 0 := (eβ none).trans_ne ((map_ne_zero_iff_valuation_eq_one lo _).2 ((congrArg (fun x => O.valuation (u i ^ m * x)) (one_mul t)).trans v1))
   have hBetaMem : ∀ o, β o ∈ residueImage2 φ (u i) E ν m := fun o => ⟨_, ⟨_, (rr _ _).2 (hControl o), rfl⟩, (eβ o).symm⟩
@@ -118,7 +118,7 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
       cases o with
       | none => exact .inl rfl
       | some j => exact .inr ⟨j, rfl⟩)
-  obtain ⟨h, h0, hh⟩ := exists_int_lift_of_reduction k K S σ _ O φ u i E (Equiv.refl _) _ Δ sj lo hPhiSpec hHomogeneousE hAdapted23 un (fun j => ⟨huMem j, rfl⟩) hDeltaSupport ν y g c a m n n0 hWeightSpec hNuZero hNuPos3 ty hySpec c0
+  obtain ⟨h, h0, hh⟩ := hResidueBasisDegree k K S σ _ O φ u i E (Equiv.refl _) _ Δ sj lo hPhiSpec hHomogeneousE hAdapted23 un (fun j => ⟨huMem j, rfl⟩) hDeltaSupport ν y g c a m n n0 hWeightSpec hNuZero hNuPos3 ty hySpec c0
     (fun j l => ⟨_, hBetaNoneNe, (Nat.le_one_iff_eq_zero_or_eq_one.1 l).elim (fun e => e ▸ hBetaMem none) fun e => e ▸ hBetaNoneMemSucc⟩) fun J p q => hc J _ (mul_pow_mem_scaled_span_pow g y J p q)
   rw [card_compl_singleton_of_card_succ cs i] at hh
   obtain ⟨N, hNEq⟩ : ∃ N, (d + 3) * n + 1 = N := ⟨_, rfl⟩
@@ -133,7 +133,7 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
   have x1 : φ (x i) = h := by rw [hxDef5, dif_pos rfl, mul_one]
   have hValEqOne := (map_ne_zero_iff_valuation_eq_one lo _).1 (x1.trans_ne h0)
   have hPowNe : (u i * (Θ / map_log_jacobian_det D u)) ^ N ≠ 0 := pow_ne_zero _ (mul_ne_zero un.1 (div_ne_zero hCoeffNe hBaseAux))
-  have fa : ∀ j U, RelativeDerivation k U → ∀ π, Uniform2 U π → HasLogJacobianValuationBound D U N (x j / (u i * (Θ / map_log_jacobian_det D u)) ^ N * Θ ^ N * π ^ (N - N ⌈/⌉ ν U)) 1 := fun j U d π p => (ch U _ _ _).2 (by
+  have fa : ∀ j U, IsDiscreteValuationRingOver k U → ∀ π, IsValuationUniformizer U π → HasLogJacobianValuationBound D U N (x j / (u i * (Θ / map_log_jacobian_det D u)) ^ N * Θ ^ N * π ^ (N - N ⌈/⌉ ν U)) 1 := fun j U d π p => (ch U _ _ _).2 (by
     convert hOneLe11 j U d π p using 1
     have := un.1
     rw [← G2, mul_pow, div_pow]

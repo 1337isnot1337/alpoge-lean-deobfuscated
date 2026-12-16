@@ -61,7 +61,7 @@ variable {K : ComplexSubfield} {A : AbelianVariety3 K} {O : ValuationSubring K} 
 private theorem nsmul_is_dominant (A : AbelianVariety3 K) {n : ℕ} (n₀ : n ≠ 0) : IsDominant (𝟙 A.X ^ n).left := by
   refine ⟨dense_iff_inter_open.2 fun U hU ne => ?_⟩
   obtain ⟨_, ⟨P, rfl⟩, hP⟩ := Torsion5.alg_closed_points_very_dense (algebraMap K AlgNumbers) A.X _ U isClosed_univ hU (by rwa [Set.univ_inter])
-  obtain ⟨Q, rfl⟩ : ∃ Q, Q ≫ 𝟙 A.X ^ n = P := ((Torsion5.convolveMatrix K (diagonalEqualizer.stepFiber.model5 A) n n₀).1 P).imp fun Q h => by
+  obtain ⟨Q, rfl⟩ : ∃ Q, Q ≫ 𝟙 A.X ^ n = P := ((Torsion5.geometric_divisibility_and_torsion K (diagonalEqualizer.stepFiber.model5 A) n n₀).1 P).imp fun Q h => by
     rw [comp_pow, Category.comp_id]
     exact h
   exact ⟨_, (hP ⟨IsLocalRing.closedPoint AlgNumbers, rfl⟩).2, Q.left _, rfl⟩

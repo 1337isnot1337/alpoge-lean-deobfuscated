@@ -72,7 +72,7 @@ theorem eq_zero_of_torsion_eq_zero {φ : Hypotheses.GeometricPoint2 A →+ Hypot
     (inf_principal_eq_bot.1 (discreteTopology_subtype_iff.1 d 0 v.ker.zero_mem))
     (L := (J.map e).mulVecLin) fun x q => by
       obtain ⟨m, m₀, q⟩ := q.exists_nsmul_eq_zero
-      obtain ⟨P, hP⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl m₀.ne' q
+      obtain ⟨P, hP⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl m₀.ne' q
       rw [mulVecLin_apply, ← hIndexJ, ← hP, hSizeBound8.ext_map_eq_map, z P, map_zero]
       refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, m₀, map_injective_of_field A e rfl ?_⟩
       rw [map_nsmul, hP, q, map_zero]

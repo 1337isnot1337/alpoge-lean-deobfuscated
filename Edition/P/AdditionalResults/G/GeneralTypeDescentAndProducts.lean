@@ -96,7 +96,7 @@ theorem exists_general_type_descent (down : GeneralTypeDescends) (is_galois_of_a
   exists_general_type_descent_aux down is_galois_of_algebraic_alg_closed (algebraicClosure k K) (fun a al => mem_bot.2 ⟨⟨a, mem_algebraicClosure_iff.2 (al.restrictScalars k)⟩, rfl⟩) f j h W g
 end
 
-variable (left_supplement_of_base : AnalyticFrameCoordinates) (sub : GeneralTypeStableUnderBaseChange) (down : GeneralTypeDescends) (toTensor2 : BaseChangeProperties2) (pow : GenericCompositumExists) (is_galois_of_algebraic_alg_closed : GeneralTypeSubfieldsBoundedByDescent) (hCompat59 : FiberPowerGeneralTypeSubfield) {q Ω R : Type} [Field q] [Field Ω] [Field R] [CharZero q] [Algebra q Qbar] [Algebra.IsAlgebraic q Qbar]
+variable (left_supplement_of_base : DualDerivationsAndJacobianChange) (sub : GeneralTypeStableUnderBaseChange) (down : GeneralTypeDescends) (toTensor2 : BaseChangeProperties2) (pow : GenericCompositumExists) (is_galois_of_algebraic_alg_closed : GeneralTypeSubfieldsBoundedByDescent) (hCompat59 : FiberPowerGeneralTypeSubfield) {q Ω R : Type} [Field q] [Field Ω] [Field R] [CharZero q] [Algebra q Qbar] [Algebra.IsAlgebraic q Qbar]
 include left_supplement_of_base sub down toTensor2 pow is_galois_of_algebraic_alg_closed hCompat59
 theorem base_proof [Algebra q Ω] [Algebra Ω R] (f : FinitelyGeneratedExtension q Ω) (interp : FinitenessOverClosure Ω R) (g : GeneralType2 Ω R) : ∃ n > 0, ∃ (L : Type) (_ : Field L) (_ : Algebra Ω L) (ι : Fin n → R →ₐ[Ω] L), IsIndependentCompositum ι ∧
     ∃ (C : Type) (_ : Field C) (_ : Algebra q C) (c : C →+* L), (∀ x, c (algebraMap q C x) = algebraMap Ω L (algebraMap q Ω x)) ∧ GeneralType2 q C ∧ ∀ a : L, IsAlgebraic (adjoin Ω (range c)) a := by

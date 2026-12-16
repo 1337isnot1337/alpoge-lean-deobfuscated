@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.P
 open MvPolynomial IntermediateField Set Module
-open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases TranscendenceBasisWithDualDerivations HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht)
+open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases TranscendenceBasisWithDualDerivations HasLogJacobianValuationBound AdaptedHeightBound IsDiscreteValuationRingOver IsValuationAdaptedBasis IsValuationUniformizer ht)
 open UniformPoints2.W (Db IntegralOverPlaces HasAdaptedValuationBasis)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over)
@@ -20,7 +20,7 @@ open Fintype (card)
 open Complexes.FirstOrder3
 section cmFieldPropertiesProof
 variable (k : Type) {K ι κ σ : Type} [Field k] [Field K] [Algebra k K] [Fintype ι] [Fintype κ] [Fintype σ] [DecidableEq σ]
-def order2 (O : ValuationSubring K) (a : K) : ℕ := sSup {e | ∀ π, Uniform2 O π → O.valuation a ≤ O.valuation π ^ e}
+def order2 (O : ValuationSubring K) (a : K) : ℕ := sSup {e | ∀ π, IsValuationUniformizer O π → O.valuation a ≤ O.valuation π ^ e}
 def DerivativeStableCoordinates (A : Finset K) (h : σ → K) : Prop := (∀ i, h i ∈ A) ∧ ∃ D, TranscendenceBasisWithDualDerivations (k := k) h D ∧ ∀ i a, IntegralOverPlaces k A a → IntegralOverPlaces k A (D i a)
 def Sc (z : ι → K) (p : K) (A : Finset K) (h : σ → K) (η : K) : Prop := DerivativeStableCoordinates k A h ∧ η ∈ range z ∧ ∀ O : ValuationSubring K, Over k O → (∀ a ∈ A, a ∈ O) →
   O.valuation η = ht z O ∧ ((∀ i, O.valuation (h i) = 1) → O.valuation η = 1 ∧ O.valuation p = 1)
@@ -29,7 +29,7 @@ def haMem (z : ι → K) (p : K) (Ξ : Set K) : Prop := ∀ O : ValuationSubring
 def HasOrderRatioCoordinates (O : ValuationSubring K) (h : σ → K) : Prop := ∃ (i : σ) (y : σ → K), IsValuationAdaptedBasis k O y i ∧ y i = h i ∧ ∀ j ≠ i, y j = h j ^ order2 O (h i) / h i ^ order2 O (h j)
 def PolynomialGrowthFiltration2 (n s : ℕ) (Λ : ℕ → Submodule k K) (x : ι → K) : Prop := (∀ i j, Λ i * Λ j ≤ Λ (i + j)) ∧ (∃ u ≠ 0, ∀ i, u * x i ∈ Λ 1) ∧ 1 ∈ Λ 0 ∧ ∀ j > 0, (Λ j).FG ∧ finrank k (Λ j) ≤ (s * j) ^ n
 variable {k} (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ)
-def ConductorBoundAfterTwist (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : Prop := ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - m ⌈/⌉ μ O)) γ
+def ConductorBoundAfterTwist (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : Prop := ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O m (g * π ^ (m - m ⌈/⌉ μ O)) γ
 def filteredWindow (z : ι → K) (m c : ℕ) : Submodule k K := Submodule.span k {g | AdaptedHeightBound D μ m (fun O => ht z O ^ c) g}
 def hDivLe (c : ℕ) (z : ι → K) : Prop := ∀ m > 0, filteredWindow D μ z m c ≠ ⊥
 def HasDominatingPower (l : ℕ) (z : ι → K) : Prop := 0 < l ∧ ∃ u ≠ 0, AdaptedHeightBound D μ l (fun O => (ht z O)⁻¹) u
@@ -40,7 +40,7 @@ def AdmissibleSubspaceSequence (s : ℕ) (z : κ → K) (x : ι → K) : Prop :=
   ∀ m c g, (∀ O b (J : σ → ι), AdaptedChart k μ s x O b J → ConductorBoundAfterTwist D μ O m g (ht z O ^ c)) → g ∈ filteredWindow D μ z m c
 end cmFieldPropertiesProof
 
-def LocalActivityOrderCriterion : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ μ O (h : σ → K) D' m g (e : K), RelativeDerivation k O → TranscendenceBasisWithDualDerivations (k := k) h D' → (∀ i, h i ∈ O) → e ≠ 0 → let G := g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e
+def LocalActivityOrderCriterion : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ μ O (h : σ → K) D' m g (e : K), IsDiscreteValuationRingOver k O → TranscendenceBasisWithDualDerivations (k := k) h D' → (∀ i, h i ∈ O) → e ≠ 0 → let G := g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e
   (¬ HasOrderRatioCoordinates k O h → G ∈ O → ConductorBoundAfterTwist D μ O m g (O.valuation e)) ∧ (HasOrderRatioCoordinates k O h → (∀ i c, O.valuation (h i * D' i c) ≤ O.valuation c) ∧
     (ConductorBoundAfterTwist D μ O m g (O.valuation e) ↔ G ∈ O ∧ (G ≠ 0 → m ⌈/⌉ μ O ≤ order2 O G)))
 def WeightedOrderComparison : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ A (h : σ → K) O O' (r r' : ℕ), DerivativeStableCoordinates k A h → (∀ a ∈ A, a ∈ O ∧ a ∈ O') → HasOrderRatioCoordinates k O h → HasOrderRatioCoordinates k O' h →
@@ -62,17 +62,17 @@ def GradedPolynomialRepresentation : Prop := HasComputableWitness fun s a => For
 def JacobianUpdatePreservesWindow : Prop := ForAllDerivationBases fun _ K σ _ _ _ _ _ _ D => ∀ μ (ι : Type) [Fintype ι] (x : ι → K) b (y u : σ → K) i m c, x b ≠ 0 → (∀ j, y j ∈ range fun l => x l / x b) → (∀ j ≠ i, u j ∈ range fun l => x l / x b) →
   map_log_jacobian_det D y ≠ 0 → ∀ g ∈ filteredWindow D μ x m c, x b ^ (c + 4 * card σ) * map_log_jacobian_det D y ^ (m + 1) * map_log_jacobian_det D (Function.update u i (g / (x b ^ c * map_log_jacobian_det D y ^ m))) ∈ filteredWindow D μ x (m + 2) (c + 4 * card σ)
 def WindowValuationStep : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ μ (ι : Type) [Fintype ι] (x : ι → K) O b (J : σ → ι) π m c e g, let w := map_log_jacobian_det D fun a => x (J a) / x b
-  1 ∈ range x → isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → Uniform2 O π → g ∈ filteredWindow D μ x m c → O.valuation (π ^ (e + 1) * x b ^ c * w ^ m) ≤ O.valuation g →
+  1 ∈ range x → isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → IsValuationUniformizer O π → g ∈ filteredWindow D μ x m c → O.valuation (π ^ (e + 1) * x b ^ c * w ^ m) ≤ O.valuation g →
     ∃ g' ∈ filteredWindow D μ x (m + 2) (c + 4 * card σ), O.valuation (π ^ e * x b ^ (c + 4 * card σ) * w ^ (m + 2)) ≤ O.valuation g'
 def ForAllEmbeddedDomainCoordinates (s : ℕ) (p : ∀ (k K σ : Type) [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ], (σ → Derivation k K K) → (ValuationSubring K → ℕ) → ∀ M, (Fin M → K) → ℕ → ℕ →
     (ValuationSubring K → K → Prop) → Prop) : Prop :=
   ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => IsAlgClosed k → Nonempty σ → ∀ μ (κ : Type) [Fintype κ] (z : κ → K), ∀ M ≤ s, ∀ c ≤ s, ∀ (x : Fin M → K) l l', 1 ∈ range x → adjoin k (range x) = ⊤ → AdmissibleSubspaceSequence D μ s z x → BoundedAlgebraicRelations2 k s x →
     Db k z c x → hDivLe D μ c z → HasDominatingPower D μ l' z → (∀ j > 0, (filteredWindow D μ z (l * j) (2 * c * j)).FG ∧ finrank k (filteredWindow D μ z (l * j) (2 * c * j)) ≤ (s * j) ^ card σ) → 0 < l →
       p k K σ D μ M x l c fun O π => ∀ j, ∀ t ∈ filteredWindow D μ z (l * j) (2 * c * j), ConductorBoundAfterTwist D μ O (l * j) t (O.valuation π ^ j * ht z O ^ (2 * c * j))
-def iteratedSectionImprovement : Prop := HasComputableWitness fun s e => ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D μ M x l c Γ => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, AdaptedChart k μ s x O b J → Uniform2 O π → Γ O π ∨
+def iteratedSectionImprovement : Prop := HasComputableWitness fun s e => ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ D μ M x l c Γ => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, AdaptedChart k μ s x O b J → IsValuationUniformizer O π → Γ O π ∨
   ∃ r ≤ (e + 1) * (2 * s + 3), ((isIntegralChart k O fun a => x (J a) / x b) → μ O = 1 → r = 0) ∧ ∃ g ∈ filteredWindow D μ x (m + 2 * e) (c + 4 * card σ * e), ∀ u : σ → K, (∀ j, u j ∈ O) →
     O.valuation (π ^ r * x b ^ (c + 4 * card σ * e) * map_log_jacobian_det D u ^ (m + 2 * e)) ≤ O.valuation (g * π ^ (m + 2 * e - (m + 2 * e) ⌈/⌉ μ O))
-def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ _ μ M x _ _ Γ => ∀ f : K, (∀ O b (J : σ → Fin M) π, AdaptedChart k μ s x O b J → Uniform2 O π → Γ O π ∨ f ∈ O) → IsAlgebraic k f
+def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates s fun k K σ _ _ _ _ _ _ μ M x _ _ Γ => ∀ f : K, (∀ O b (J : σ → Fin M) π, AdaptedChart k μ s x O b J → IsValuationUniformizer O π → Γ O π ∨ f ∈ O) → IsAlgebraic k f
 def uniformLevelBound : Prop := HasComputableWitness fun s B => ForAllEmbeddedDomainCoordinates s fun _ _ _ _ _ _ _ _ _ _ _ _ l _ _ => l ≤ B
 def AdmissibleData2 (s l : ℕ) {k K σ ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype ι] (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ) (z : ι → K) (p : K) : Prop :=
   HasDominatingPower D μ l z ∧ hDivLe D μ s z ∧ (∀ j > 0, (filteredWindow D μ z (l * j) 0).FG ∧ finrank k (filteredWindow D μ z (l * j) 0) ≤ (s * j) ^ card σ) ∧ ∀ O, (∀ i, z i ∈ O) → O.valuation p = 1 → μ O = 1

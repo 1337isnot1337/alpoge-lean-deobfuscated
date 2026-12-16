@@ -13,15 +13,15 @@ open BoundContext (Over maxValuation2)
 open Fintype (card)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 
-theorem embedded_coordinate_bound_of_span_bounds (height_base_change_of_jacobian_bounds : UniformPoints2.localChartsCoverPlaces) (hWronskian2 : UniformPoints2.chartWronskianProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (fix : UniformPoints2.integralFunctionsAlgebraic) (s e B C : ℕ)
+theorem embedded_coordinate_bound_of_span_bounds (hChartCover : UniformPoints2.localChartsCoverPlaces) (hWronskian2 : UniformPoints2.chartWronskianProperties) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (fix : UniformPoints2.integralFunctionsAlgebraic) (s e B C : ℕ)
     (tb : (fun s B : ℕ => ForAllFinGenExtensions fun k K σ _ _ _ _ _ => IsAlgClosed k → ∀ M ≤ s, ∀ x : Fin M → K, 1 ∈ range x → adjoin k (range x) = ⊤ → BoundedAlgebraicRelations2 k s x → ∀ U : Fin (B + 1) → Fin s → K,
   (∀ i, U i ≠ 0 ∧ ∀ l, U i l ∈ UniformBounds2.toFamily2 k x ^ s) → ∃ i j, i < j ∧ ∃ g, ∀ J, ∃ φ ≠ (0 : K), ∀ O b, isChartPlace k x σ O b → O.valuation φ * maxValuation2 O (U j) ^ J ≤ maxValuation2 O (U i) ^ J * ht x O ^ g) (B + s) C)
-    (indicatorWeight : (fun s e : ℕ => ForAllEmbeddedDomainCoordinates s fun k _ σ _ _ _ _ _ D M x l => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → Uniform2 O π → ConductorBoundAtPowers D (l * (2 * s + 1)) O π ∨
+    (hIteratedImprovement : (fun s e : ℕ => ForAllEmbeddedDomainCoordinates s fun k _ σ _ _ _ _ _ D M x l => ∀ m > 0, m < l → ∀ O b (J : σ → Fin M) π, isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → IsValuationUniformizer O π → ConductorBoundAtPowers D (l * (2 * s + 1)) O π ∨
   ∃ g, TaggedIndex D (m + 2 * e) (fun O => ht x O ^ (s + 4 * card σ * e)) g ∧ O.valuation (x b ^ (s + 4 * card σ * e) * (map_log_jacobian_det D fun a => x (J a) / x b) ^ (m + 2 * e)) ≤ O.valuation g) s e)
     (emb : (fun s B : ℕ => ForAllEmbeddedDomainCoordinates s fun k K _ _ _ _ _ _ D _ x l => ∀ m < l, ∀ c ≤ s, ∃ ψ ≠ (0 : K), ∃ U : Fin B → K, UniformBounds2.toFamily2 k U = weightedDerivationSpace D m (fun O => ht x O ^ c) ∧ ∀ i, ψ * U i ∈ UniformBounds2.toFamily2 k x ^ B) (s + 4 * s * e) B) :
     ForAllEmbeddedDomainCoordinates s fun _ _ _ _ _ _ _ _ _ _ _ l => l ≤ C + 1 + 2 * e := by
   intro k K _ _ _ _ fg σ _ _ z D coordForm cl ne M hM x l u x1 top scaleChain rel hTransfer binaryEncode
-  have hConjugate := indicatorWeight k K fg σ z D coordForm cl ne M hM x l u x1 top scaleChain rel hTransfer binaryEncode
+  have hConjugate := hIteratedImprovement k K fg σ z D coordForm cl ne M hM x l u x1 top scaleChain rel hTransfer binaryEncode
   have fx := fix s k K fg σ z D coordForm cl ne M hM x l u x1 top scaleChain rel hTransfer binaryEncode
   beta_reduce at hConjugate fx ⊢
   have hTopLe := (card_basis_le_generator_count coordForm.tb top).trans hM
@@ -48,11 +48,11 @@ theorem embedded_coordinate_bound_of_span_bounds (height_base_change_of_jacobian
   obtain ⟨δ, hδ⟩ : ∃ δ, (j : ℕ) + 1 + 2 * e = i + 1 + 2 * e + (δ + 1) := ⟨j - i - 1, by omega⟩
   obtain ⟨a₀, e1⟩ := id x1
   have al : ∀ a, IsAlgebraic k (φ * (ψ j / ψ i) ^ (l * (g + 1)) * u ^ ((δ + 1) * (g + 1)) * x a) := fun a => fx (2 * s + 1) _ fun O b π pd un => by
-    obtain ⟨J, hJSpec⟩ := (height_base_change_of_jacobian_bounds k K fg σ z D coordForm _ x top cl x1 scaleChain).1 O b pd
+    obtain ⟨J, hJSpec⟩ := (hChartCover k K fg σ z D coordForm _ x top cl x1 scaleChain).1 O b pd
     refine (hConjugate (j + 1) j.1.succ_pos (by omega) O b J π pd hJSpec un).imp_right fun ⟨g', g1, g2⟩ => ?_
     have h := hφ O b pd
     obtain ⟨hPdHead, hPdNext, t, o, d, -⟩ := pd
-    have hDimGain := (dvr_of_transcendence_center k K fg σ O t o d).1
+    have hDimGain := (hAdaptedBasisProps k K fg σ O t o d).1
     obtain ⟨hRelSpec, a', -⟩ := hWronskian2 k K fg σ z D coordForm O _ hDimGain.2 hJSpec
     have hx : ∀ a, O.valuation (x a) ≤ O.valuation (x b) := fun a => (O.valuation_le_iff _ _).2 ⟨⟨_, hPdNext a⟩, div_mul_cancel₀ _ hPdHead⟩
     have X : ht x O = O.valuation (x b) := le_antisymm (ht_le_of_forall_valuation_le (by simpa only [e1, map_one] using hx a₀) hx) (valuation_le_inv_height x O b)
@@ -74,12 +74,12 @@ theorem embedded_coordinate_bound_of_span_bounds (height_base_change_of_jacobian
   have h0 := mul_ne_zero (mul_ne_zero hPhiSpec (pow_ne_zero (l * (g + 1)) (div_ne_zero (hPsiNe2 j) (hPsiNe2 i)))) (pow_ne_zero ((δ + 1) * (g + 1)) hTransfer.2.1)
   exact coordForm.tb.1.transcendental ne.some (is_algebraic_of_scaled_generators top x1 h0 al _)
 
-theorem embedded_coordinate_length_bound_of_local_charts (height_base_change_of_jacobian_bounds : UniformPoints2.localChartsCoverPlaces) (hWronskian2 : UniformPoints2.chartWronskianProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hComputable22 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.levelBoundFromInputs := by
-  rintro ⟨hCard, hScalarPullback, tb⟩ ⟨cG, hReindex, indicatorWeight⟩ ⟨hFlipTheta, pE, emb⟩ fix
+theorem embedded_coordinate_length_bound_of_local_charts (hChartCover : UniformPoints2.localChartsCoverPlaces) (hWronskian2 : UniformPoints2.chartWronskianProperties) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hComputable22 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.levelBoundFromInputs := by
+  rintro ⟨hCard, hScalarPullback, tb⟩ ⟨cG, hReindex, hIteratedImprovement⟩ ⟨hFlipTheta, pE, emb⟩ fix
   have ad := fun f g a b => ((hComputable22 f g).2 a b).1
   have mu := fun f g a b => ((hComputable22 f g).2 a b).2.1
   have i0 : Computable fun s : ℕ => s := Computable.id
   exact ⟨_, ad _ _ (ad _ _ (hScalarPullback.comp (ad _ _ (pE.comp (ad _ _ i0 (mu _ _ (mu _ _ (.const 4) i0) hReindex))) i0)) (.const 1)) (mu _ _ (.const 2) hReindex),
-    fun s => embedded_coordinate_bound_of_span_bounds height_base_change_of_jacobian_bounds hWronskian2 dvr_of_transcendence_center fix s _ _ _ (tb _) (indicatorWeight s) (emb _)⟩
+    fun s => embedded_coordinate_bound_of_span_bounds hChartCover hWronskian2 hAdaptedBasisProps fix s _ _ _ (tb _) (hIteratedImprovement s) (emb _)⟩
 
 end UniformPoints2.ValuationSpans

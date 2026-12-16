@@ -129,19 +129,19 @@ theorem exists_equiv_sum_excluding_none (ι σ : Type) : ∃ e : {i : Option ι 
     cases a <;> cases b <;> simp_all, by
     rintro ⟨(_ | i) | i, n⟩
     exacts [absurd rfl n, ⟨.inl i, rfl⟩, ⟨.inr i, rfl⟩]⟩).symm, fun _ => rfl⟩
-theorem transfer_scaled_valuation_bound (left_supplement_of_base : AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : BoundedSeminormKernelGenerators) {Q F τ κ β : Type} [Field Q] [CharZero Q] [CharZero k] [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Algebra k Ω] [Algebra Ω L] [Algebra k L]
+theorem transfer_scaled_valuation_bound (hDualDerivations : DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : BoundedSeminormKernelGenerators) {Q F τ κ β : Type} [Field Q] [CharZero Q] [CharZero k] [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Algebra k Ω] [Algebra Ω L] [Algebra k L]
     [IsScalarTower k Ω L] [Algebra Q Ω] [Algebra Q L] [IsScalarTower Q Ω L] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype β] [DecidableEq β]
     {Y : σ → K} {E : σ → Derivation k K K} (hHomogeneousY : TranscendenceBasisWithDualDerivations Y E) {z : τ → F} (hTransBasis15 : IsTranscendenceBasis k z) {v : κ → K} {derivs6 : κ → Derivation F K K} (hHomogeneousV : TranscendenceBasisWithDualDerivations v derivs6) {j : K →ₐ[k] L} (fr : GridBoundary Ω j)
     {t : β → Ω} (tt : IsTranscendenceBasis Q t) {ξ : τ → L} (hξ : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, ξ i = c • j (algebraMap F K (z i)) + algebraMap Ω L c')
     {derivsL : β ⊕ τ ⊕ κ → Derivation Q L L} (hHomogeneous22 : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω L ∘ t) (Sum.elim ξ (j ∘ v))) derivsL) : ∃ (c : K) (E' : σ → Derivation Ω L L), c ≠ 0 ∧ TranscendenceBasisWithDualDerivations (j ∘ Y) E' ∧
-      (∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound E O m g 1 → HasLogJacobianValuationBound derivs6 O m (g * c ^ m) 1) ∧ ∀ (U : ValuationSubring L) (y : K) (r : Ω), r ≠ 0 → RelativeDerivation Ω U → (∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (j y ^ 2)⁻¹) →
+      (∀ O, IsDiscreteValuationRingOver F O → ∀ m g, HasLogJacobianValuationBound E O m g 1 → HasLogJacobianValuationBound derivs6 O m (g * c ^ m) 1) ∧ ∀ (U : ValuationSubring L) (y : K) (r : Ω), r ≠ 0 → IsDiscreteValuationRingOver Ω U → (∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (j y ^ 2)⁻¹) →
         ∀ g, HasLogJacobianValuationBound derivsL U 1 g 1 → U.valuation g ≤ U.valuation ((algebraMap Ω L r)⁻¹ * j ((y ^ 2)⁻¹ * c)) := by
   have := charZero_of_algebra k Ω
   have fL := FinitelyGeneratedExtension.top Ω hHomogeneous22.fg
   have hSumBasis := isTranscendenceBasis_sum_elim hTransBasis15 hHomogeneousV.tb
   obtain ⟨e⟩ : Nonempty (σ ≃ τ ⊕ κ) := Cardinal.eq.1 (hHomogeneousY.tb.cardinalMk_eq_trdeg.trans hSumBasis.cardinalMk_eq_trdeg.symm)
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base k K hHomogeneousY.fg _ _ (hSumBasis.comp_equiv e)).1
-  obtain ⟨c0, hc0⟩ := (left_supplement_of_base k K hHomogeneousY.fg _ _ hHomogeneousY.tb).2 _ D₀ f₀
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations k K hHomogeneousY.fg _ _ (hSumBasis.comp_equiv e)).1
+  obtain ⟨c0, hc0⟩ := (hDualDerivations k K hHomogeneousY.fg _ _ hHomogeneousY.tb).2 _ D₀ f₀
   have ev : (Sum.elim (algebraMap F K ∘ z) v ∘ e) ∘ (Function.Embedding.inr.trans e.symm.toEmbedding) = v :=
     funext fun i => congrArg (Sum.elim (algebraMap F K ∘ z) v) (e.apply_symm_apply (.inr i))
   have r₀ := (polynomial_independence_lift_of_ratios k F K _ κ _ D₀ derivs6 (Function.Embedding.inr.trans e.symm.toEmbedding) f₀ (by rw [ev]; exact hHomogeneousV) fun i h => by
@@ -151,18 +151,18 @@ theorem transfer_scaled_valuation_bound (left_supplement_of_base : AnalyticFrame
   have hSumElimBasis : IsTranscendenceBasis Ω (Sum.elim ξ (j ∘ v)) := ResidueGraph.isTranscendenceBasis_of_card_le hHomogeneous22.tb tt.isAlgebraic_field (by
     rintro _ ⟨i | i, rfl⟩
     exacts [Subalgebra.algebraMap_mem _ _, Algebra.subset_adjoin ⟨i, rfl⟩]) (by rw [Fintype.card_sum (α := β), add_comm])
-  obtain ⟨hSupplement, hWeightSupport, -⟩ := (left_supplement_of_base Ω L fL _ _ (hSumElimBasis.comp_equiv e)).1
+  obtain ⟨hSupplement, hWeightSupport, -⟩ := (hDualDerivations Ω L fL _ _ (hSumElimBasis.comp_equiv e)).1
   have r₁ := (polynomial_independence_lift_of_ratios Q Ω L _ _ _ derivsL hSupplement (e.toEmbedding.trans .inr) hHomogeneous22 hWeightSupport fun i h => by
     obtain b | b := i
     · exact ⟨_, rfl⟩
     · exact absurd ⟨e.symm b, congrArg Sum.inr (e.apply_symm_apply b)⟩ h).2
   have hAlgebraicBasis := (FieldTensorLift.algebraicIndependent_comp_of_trdeg_eq j hHomogeneousY.tb fr.1 fr.2).isTranscendenceBasis_iff_isAlgebraic.2 (FieldTensorLift.curve_valuation_ratio_cases j hHomogeneousY.tb fr.1)
-  obtain ⟨E', g', -⟩ := (left_supplement_of_base Ω L fL _ _ hAlgebraicBasis).1
+  obtain ⟨E', g', -⟩ := (hDualDerivations Ω L fL _ _ hAlgebraicBasis).1
   obtain ⟨ω, hOmegaSpec, hω⟩ := exists_det_scale_of_affine_coords j f₀ hWeightSupport (fun i => by
     simp only [Function.comp_apply]
     obtain b | b := e i
     exacts [hξ b, ⟨1, one_ne_zero, 0, by simp⟩]) Y
-  obtain ⟨c1, hc1⟩ := (left_supplement_of_base Ω L fL _ _ hAlgebraicBasis).2 _ hSupplement hWeightSupport
+  obtain ⟨c1, hc1⟩ := (hDualDerivations Ω L fL _ _ hAlgebraicBasis).2 _ hSupplement hWeightSupport
   refine ⟨_, E', c0, g', fun U d m g h => (r₀ U d _ _ _).1 ((height_conductor_iff_of_det_scale c0 (hc0 E hHomogeneousY)).2 h), fun U y r hrNe7 d hdBound g h => ?_⟩
   have u1 : ∀ r : Ω, r ≠ 0 → U.valuation (algebraMap Ω L r) = 1 := fun r hrNe7 => (U.valuation_eq_one_iff ⟨_, d.2 r⟩).1
     (IsUnit.of_mul_eq_one ⟨_, d.2 r⁻¹⟩ (Subtype.ext ((map_mul _ _ _).symm.trans (by rw [mul_inv_cancel₀ hrNe7]; exact map_one _))))

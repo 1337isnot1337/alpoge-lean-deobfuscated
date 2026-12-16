@@ -1,6 +1,6 @@
 /- Reading edition
-Uses Witt evaluation to detect defect ideal powers and proves that adding finite sums of
-such defects away from coordinate zero preserves the packed stages relation.
+Detects powers of the defect ideal by Witt evaluation. Adding these defects off coordinate zero
+preserves geometric approximation of chain orbits, yielding the Teichmüller word congruence.
 -/
 
 import P.NumberFields.U.UniversalOddPrimeWordEstimates

@@ -94,7 +94,7 @@ theorem exists_transcendenceBasis_subset_finite {s : Set K} (f : s.Finite) (h : 
   obtain ⟨t, a, b⟩ := exists_isTranscendenceBasis_subset (R := k) s
   exact ⟨t, (f.subset a).fintype, _, fun i => a i.2, b⟩
 
-theorem pull (left_supplement_of_base : AnalyticFrameCoordinates) [CharZero k] {W : Type} [Field W] [Algebra k W] [Algebra W K] [IsScalarTower k W K]
+theorem pull (hDualDerivations : DualDerivationsAndJacobianChange) [CharZero k] {W : Type} [Field W] [Algebra k W] [Algebra W K] [IsScalarTower k W K]
     (hDvrDichotomy : ∀ O : ValuationSubring K, IsDiscreteValuationRing O → (∀ a, algebraMap W K a ∈ O) ∨ IsDiscreteValuationRing (O.comap (algebraMap W K)))
     {N n : ℕ} (ξ : Fin N → K) (htPos2 : adjoin k (range ξ) = ⊤) {z : Fin n → W} {D : Fin n → Derivation k W W} (tb : IsTranscendenceBasis k z)
     (hDerivDelta3 : (Matrix.of fun i j => D i (z j)) = 1) : n ≤ N ∧ ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (y : σ → K) (E : σ → Derivation k K K) (φ : K),
@@ -111,8 +111,8 @@ theorem pull (left_supplement_of_base : AnalyticFrameCoordinates) [CharZero k] {
   obtain ⟨t, -, y, hytBasis, hCardEq⟩ := exists_transcendenceBasis_subset_finite (Set.finite_range ξ) htPos2
   have hSumBasis := tb.sumElim_comp hTransBasis
   obtain ⟨e⟩ : Nonempty (I ⊕ Fin n ≃ t) := Cardinal.eq.1 (hSumBasis.cardinalMk_eq hCardEq)
-  obtain ⟨⟨E, hE, -⟩, -⟩ := left_supplement_of_base k K fg _ _ ((isTranscendenceBasis_equiv e).2 hCardEq)
-  obtain ⟨⟨θ, hθ, -⟩, ch⟩ := left_supplement_of_base k K fg _ _ hSumBasis
+  obtain ⟨⟨E, hE, -⟩, -⟩ := hDualDerivations k K fg _ _ ((isTranscendenceBasis_equiv e).2 hCardEq)
+  obtain ⟨⟨θ, hθ, -⟩, ch⟩ := hDualDerivations k K fg _ _ hSumBasis
   obtain ⟨φ, hPhiNeZero, hJacEq⟩ : ∃ φ ≠ 0, ∀ u, map_log_jacobian_det E u = φ * map_log_jacobian_det θ u := ⟨_, (ch _ E hE).1, (ch _ E hE).2 θ hθ⟩
   clear ch
   have cd : Fintype.card I + n ≤ N := by

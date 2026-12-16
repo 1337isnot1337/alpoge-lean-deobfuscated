@@ -1,6 +1,6 @@
 /- Reading edition
-Proves product and power inclusions for Frobenius lifts and combines reduction arguments
-with valuation estimates to obtain the residue multiplier criterion.
+Shows that products and powers of residue image spans lie in the spans of the corresponding
+products and powers. Uses reduction and valuation estimates to bound the residue basis degree.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -19,13 +19,13 @@ open DerivationHeights.ModPReduction.Preliminaries12 (reduce_of_not_mem2 reduce_
 open Fintype (card)
 open Coordinates4 (Qbar)
 
-theorem frobenius_lift_mul_le {K K' : Type} [Field K] [Field K'] [Algebra K K'] (W : ValuationSubring K) (W' : ValuationSubring K') [Corresponds W W'] (U U' : Submodule K K') :
+theorem residueImageSpan_mul_le {K K' : Type} [Field K] [Field K'] [Algebra K K'] (W : ValuationSubring K) (W' : ValuationSubring K') [Corresponds W W'] (U U' : Submodule K K') :
     residueImageSpan W W' U * residueImageSpan W W' U' ≤ residueImageSpan W W' (U * U') := mul_le.2 fun _ a _ b => by
   obtain ⟨g, m, w, rfl⟩ := mem_reduceSpan_iff.1 a
   obtain ⟨g', m', w', rfl⟩ := mem_reduceSpan_iff.1 b
   rw [← reduce_mul4 w w']
   exact hMeasB (Submodule.mul_mem_mul m m')
-theorem frobenius_lift_pow_le {K K' : Type} [Field K] [Field K'] [Algebra K K'] (W : ValuationSubring K) (W' : ValuationSubring K') [Corresponds W W'] (U : Submodule K K') (n : ℕ) :
+theorem residueImageSpan_pow_le {K K' : Type} [Field K] [Field K'] [Algebra K K'] (W : ValuationSubring K) (W' : ValuationSubring K') [Corresponds W W'] (U : Submodule K K') (n : ℕ) :
     residueImageSpan W W' U ^ n ≤ residueImageSpan W W' (U ^ n) := by
   induction n with
   | zero =>
@@ -33,7 +33,7 @@ theorem frobenius_lift_pow_le {K K' : Type} [Field K] [Field K'] [Algebra K K'] 
     exact hMeasB (Submodule.one_le.1 le_rfl)
   | succ n q =>
     rw [pow_succ, pow_succ]
-    exact (mul_le_mul' q le_rfl).trans (frobenius_lift_mul_le W W' _ _)
+    exact (mul_le_mul' q le_rfl).trans (residueImageSpan_mul_le W W' _ _)
 theorem eventually_lift_common_multiplier {W : ValuationFamily Qbar} (red : IntegralChangeOfBasis W) {S : Type} [Field S] [Algebra Qbar S] [boundedStrip Qbar S] {N : Submodule Qbar S} (fN : N.FG) (T : Finset S) :
     ∀ᶠ p in primesAtTop, ∀ c ≠ 0, c ∈ residueImage2 (W S p) '' N → (∀ y ∈ T, residueImage2 (W S p) y * c ∈ residueImage2 (W S p) '' N) → ∃ h ∈ N, (∀ y ∈ T, y * h ∈ N) ∧ residueImage2 (W S p) h = c := by
   classical
@@ -78,24 +78,24 @@ theorem exists_multiplier_of_reduction_growth {W : ValuationFamily Qbar} (red : 
     exact hMeasB (subset_span (mem_insert _ _))
   obtain ⟨a, a0, a1, a2⟩ := exists_nonzero_common_multiplier C (residueImage2 (W S p) ∘ Sum.elim t z) c'.gen c.lin ((c.mon fun _ => ⟨p - 1, Nat.sub_lt pp.pos one_pos⟩).trans (if_pos fun _ => Nat.sub_add_cancel pp.one_le))
     (hOneMem (range t)) (fun i => hMeasB (subset_span (.inr ⟨i, rfl⟩))) (hOneMem (range z)) (fun i => hMeasB (subset_span (.inr ⟨i, rfl⟩))) n1 hnMem3 (hMeasB (mem_span_singleton_self q)) (hMeasB my)
-    (((mul_le_mul' le_rfl ((mul_le_mul' (frobenius_lift_pow_le _ _ _ _) (frobenius_lift_pow_le _ _ _ _)).trans (frobenius_lift_mul_le _ _ _ _))).trans (frobenius_lift_mul_le _ _ _ _)).trans (reduced_span_mono _ _ le)) hj l (hTraceCompat C c j _ (Finset.mem_singleton_self _) hj)
+    (((mul_le_mul' le_rfl ((mul_le_mul' (residueImageSpan_pow_le _ _ _ _) (residueImageSpan_pow_le _ _ _ _)).trans (residueImageSpan_mul_le _ _ _ _))).trans (residueImageSpan_mul_le _ _ _ _)).trans (reduced_span_mono _ _ le)) hj l (hTraceCompat C c j _ (Finset.mem_singleton_self _) hj)
   obtain ⟨h, h1, h2, rfl⟩ := hFinalBound a a0 (image_mono u a1) fun y m => by
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 m
     exact image_mono u (a2 i)
   exact ⟨h, fun e => a0 (e ▸ reduce_zero3), h1, fun j => h2 _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))⟩
 
-theorem residue_multiplier_criterion (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) : ResidueMultiplierCriterion := by
+theorem residue_multiplier_criterion (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) : ResidueMultiplierCriterion := by
   intro L S σ ι τ _ _ _ _ _ _ _ _ O φ i u E w t z s G η q y hSurj21 lo cs f coordWeight un hw hTransBasis16 s0 hSuccLevel hValuation q0 hyPos hη hG
   classical
   obtain ⟨W, red⟩ := DerivationHeights.ModPReduction.definingMatrixHeightBound_holds (k := Qbar)
-  obtain ⟨d, hd, -, -, -, k⟩ := dvr_of_transcendence_center Qbar L f.fg σ O u i coordWeight
+  obtain ⟨d, hd, -, -, -, k⟩ := hAdaptedBasisProps Qbar L f.fg σ O u i coordWeight
   obtain ⟨hImage, hImageBound⟩ := k S φ w hSurj21 lo cs hw
   have := hFlatRep f.fg
   have := hFlatRep hImage
-  obtain ⟨Δ, f₁, -⟩ := (left_supplement_of_base Qbar S hImage _ w hImageBound).1
-  obtain ⟨Δ', f₂, -⟩ := (left_supplement_of_base Qbar S hImage _ _ hTransBasis16).1
+  obtain ⟨Δ, f₁, -⟩ := (hDualDerivations Qbar S hImage _ w hImageBound).1
+  obtain ⟨Δ', f₂, -⟩ := (hDualDerivations Qbar S hImage _ _ hTransBasis16).1
   obtain ⟨M, hM, hGrowth46, -, l⟩ := lim W red L σ u s (s + 1) _ _ s0 hSuccLevel (fg_span_singleton η) E f
-  have hMulMem : ∀ m ∈ M, u i * m ∈ O := fun m q => exists_prime_valuation_of_not_integral conductor_bounds_of_weight_zero_quotient f d coordWeight un (l O d 0 _ (inv_ne_zero un.1) (.inl ⟨1, by
+  have hMulMem : ∀ m ∈ M, u i * m ∈ O := fun m q => exists_prime_valuation_of_not_integral hLocalJacobian f d coordWeight un (l O d 0 _ (inv_ne_zero un.1) (.inl ⟨1, by
     rw [map_inv₀]
     exact one_lt_pow₀ ((one_lt_inv₀ ((Valuation.pos_iff _).2 un.1)).2 un.2.1) s0.ne', fun g a => heightConductorBound_zero_iff.2 ((O.valuation_le_one_iff g).2 (hValuation g a))⟩) m q)
   obtain ⟨N, fN, hN⟩ := commutant_bound_of_pow_sub cs hM hMulMem
@@ -118,12 +118,12 @@ theorem residue_multiplier_criterion (left_supplement_of_base : UniformBounds2.A
       exact h2 j)
   exact ⟨m, e, fun U hUMem n β hBetaPos x y => l U hUMem n β hBetaPos (.inr ⟨x, of_mem_span y hUMem.2⟩) m a⟩
 
-theorem exists_int_lift_of_reduction (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) : UniformPoints2.C.BoundedResidueBasisDegree := by
+theorem bounded_residue_basis_degree_of_reduction (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) : UniformPoints2.C.BoundedResidueBasisDegree := by
   intro k _ _ L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε v Δ hSurj21 lo cs f coordWeight un hv f' μ z g c a w m m0 hMData hMuNeZero μ1 hTransBasis16 hRegular c0 hw hc
   have : CharZero k := charZero_of_injective_algebraMap (algebraMap Qbar k).injective
   have e : ∀ x b, b ∈ UniformPoints2.C.residueImage2 φ (u i) E μ x ↔ AdmissibleSubspaceSequence φ (u i) E μ x b := fun x b =>
     ⟨fun ⟨a, ⟨g, p, q⟩, r⟩ => ⟨g, (((weighted_section_properties k L f.fg σ u E f).1 μ x).1 g).1 p, (show u i ^ x * g = a from q).symm ▸ a.2, (congrArg φ (Subtype.ext q)).trans r⟩,
       fun ⟨g, p, q⟩ => ⟨⟨_, q.1⟩, ⟨g, (((weighted_section_properties k L f.fg σ u E f).1 μ x).1 g).2 p, rfl⟩, q.2⟩⟩
   simp only [e] at hw hc ⊢
-  exact exists_controlled_residue_multiplier left_supplement_of_base rel control_assignment_properties_proof (residue_multiplier_criterion left_supplement_of_base dvr_of_transcendence_center conductor_bounds_of_weight_zero_quotient lim hres) ε hSurj21 lo cs f un hv f'.tb m0 hMData hMuNeZero μ1 hTransBasis16 hRegular c0 hw hc
+  exact exists_controlled_residue_multiplier hDualDerivations rel control_assignment_properties_proof (residue_multiplier_criterion hDualDerivations hAdaptedBasisProps hLocalJacobian lim hres) ε hSurj21 lo cs f un hv f'.tb m0 hMData hMuNeZero μ1 hTransBasis16 hRegular c0 hw hc
 end UniformPoints2.ResidueMultipliers.C

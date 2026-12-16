@@ -125,9 +125,9 @@ theorem copy_index_weight_bounds_hold : CopyIndexWeightBounds := by
     have h1 : (X (pl j) : MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)).totalDegree ≤ k := by
       rw [totalDegree_X]
       exact hk
-    exact embedTwoSlot_mem_weight_le (frobeniusLift_mem_weightAtMost3 hn _ h1)
+    exact copy_index_mem_weight_le (frobeniusLift_mem_weightAtMost3 hn _ h1)
   · intro B
-    exact embedTwoSlot_mem_weight_le (CopyIndexWeightBounds.ev_monomial_mem_weight_at_most3 ρ hρ hn B)
+    exact copy_index_mem_weight_le (CopyIndexWeightBounds.ev_monomial_mem_weight_at_most3 ρ hρ hn B)
 
 end ArithmeticCore.NumberFields.PrimeSelectionBound
 

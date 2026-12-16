@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the basis degree induction step with removal of the companion hypothesis and
-exponent monotonicity to obtain a uniform double exponential basis degree bound.
+Removes the companion hypothesis at each induction step. The product recurrence gives the degree
+bound 2 ^ ex n. Monotonicity in the degree bound permits replacing it by 2 ^ (2 ^ (n + 10)).
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension

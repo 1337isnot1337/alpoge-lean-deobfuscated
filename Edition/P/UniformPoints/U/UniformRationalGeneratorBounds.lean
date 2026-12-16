@@ -16,7 +16,7 @@ open IntermediateField (adjoin adjoin_le_iff)
 open Set (range range_subset_iff)
 open MvPolynomial (aeval eval)
 
-theorem exists_uniform_bounded_rational_presentation (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (computability3 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (rel : UniformPoints2.BoundedSeminormKernelGenerators) (sections_in_bounded_span : UniformPoints2.sectionsInBoundedSpan) (bounded_field_representations : UniformPoints2.largeWeightRatiosGenerate) : SmoothHypersurfaces2.Vojta.HasComputableWitness fun σ C => σ ≤ C ∧ UniformBounds2.ForAllAlgClosedCharZero fun k _ =>
+theorem exists_uniform_bounded_rational_presentation (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (computability3 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (rel : UniformPoints2.ComputableRelationDegreeForRatios) (sections_in_bounded_span : UniformPoints2.sectionsInBoundedSpan) (bounded_field_representations : UniformPoints2.largeWeightRatiosGenerate) : SmoothHypersurfaces2.Vojta.HasComputableWitness fun σ C => σ ≤ C ∧ UniformBounds2.ForAllAlgClosedCharZero fun k _ =>
     ∀ (L W : Type) [Field L] [Field W] [Algebra k L] [Algebra k W], ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (ξ : Fin N → L), UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X →
       (∀ P, aeval ξ P = 0 ↔ ∀ x ∈ X, eval x P = 0) → adjoin k (range ξ) = ⊤ → recursiveStep σ k W → Nonempty (W →ₐ[k] L) →
       ∃ w : Fin C → W, adjoin k (range w) = ⊤ ∧ ∀ j : W →ₐ[k] L, ∃ (a : Fin C → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
@@ -51,7 +51,7 @@ theorem exists_uniform_bounded_rational_presentation (left_supplement_of_base : 
       ∃ P : MvPolynomial (Fin N) k, P.totalDegree ≤ c σ ∧ aeval ξ P = d * j g := fun j => by
     letI : Algebra W L := j.toRingHom.toAlgebra
     haveI : IsScalarTower k W L := IsScalarTower.of_algebraMap_eq fun c => (j.commutes c).symm
-    obtain ⟨nN, ι, _, _, y, E, φ, hBounds29, symplecticForm, hFormProp, h⟩ := pull left_supplement_of_base (fun O o => UniformBounds2.TowerTransitivityReduction.integral_or_comap_isDVR O o _) ξ htPos2 tb hDerivDelta3
+    obtain ⟨nN, ι, _, _, y, E, φ, hBounds29, symplecticForm, hFormProp, h⟩ := pull hDualDerivations (fun O o => UniformBounds2.TowerTransitivityReduction.integral_or_comap_isDVR O o _) ξ htPos2 tb hDerivDelta3
     have cd : Fintype.card ι ≤ N := by
       choose f hf using fun s => symplecticForm (Set.mem_range_self s)
       have := Fintype.card_le_of_injective f fun a b h => hBounds29.tb.1.injective (by rw [← hf, ← hf, h])
@@ -82,8 +82,8 @@ theorem exists_uniform_bounded_rational_presentation (left_supplement_of_base : 
   beta_reduce
   rw [p2, p2, mul_div_mul_left _ _ d1, map_div₀]
 
-theorem uniform_rational_generator_bound (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (computability3 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (rel : UniformPoints2.BoundedSeminormKernelGenerators) (sections_in_bounded_span : UniformPoints2.sectionsInBoundedSpan) (bounded_field_representations : UniformPoints2.largeWeightRatiosGenerate) : UniformPoints2.rightInvertibleDominates := by
-  obtain ⟨C, hComputable21, h⟩ := exists_uniform_bounded_rational_presentation left_supplement_of_base computability3 rel sections_in_bounded_span bounded_field_representations
+theorem uniform_rational_generator_bound (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (computability3 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (rel : UniformPoints2.ComputableRelationDegreeForRatios) (sections_in_bounded_span : UniformPoints2.sectionsInBoundedSpan) (bounded_field_representations : UniformPoints2.largeWeightRatiosGenerate) : UniformPoints2.rightInvertibleDominates := by
+  obtain ⟨C, hComputable21, h⟩ := exists_uniform_bounded_rational_presentation hDualDerivations computability3 rel sections_in_bounded_span bounded_field_representations
   refine ⟨C, hComputable21, fun σ => ?_⟩
   rintro k _ _ _ N hN X cut ⟨L, _, _, ξ, W, gp, le, ne, lv⟩
   obtain ⟨K, hKFinite, htPos2, ev⟩ := exists_intermediateField_lift (k := k) ξ
