@@ -270,6 +270,79 @@ Bounds on how closely powers of $\ell$ approach $1$ and $z$ enter here too.
 `P.M43685 177–198` gives a bounded search for a negative value starting beyond any prescribed $M$, using the phase $2\pi(m\xi-t-\eta)$.
 `P.M38139 80–102` takes the start beyond the sign threshold and transfers negativity to the recurrence.
 
+### How the count-six search bound is assembled
+
+The last step above is the theorem [`mult_six_negative_witness_computable`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L65-L108) (`w791893`, `P.M38139 59–102`).
+This subsection follows the module `P.M38139` from its two definitions to that theorem.
+Labels such as L91–L93 link to lines of the reading-edition file `MultiplicitySixEffectiveNegativity.lean`.
+The matching lines of `P.M38139` are six lower.
+
+**What is proved.** The conclusion is [`CriticalNegativeEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L73-L74): there is a computable $N'(N,k,H)$ for which [`CriticalNegativeWithin`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L67-L71) holds.
+That is, for every start $N$ and every class form with count six that is neither stable nor of the critical form, some $m$ with $N\le m\le N'(N,k,H)$ has $u_{Lm+r}<0$.
+The statement does not assume that the class is not oscillating, so the proof treats both cases.
+
+**The normal form with bounds.** [`MultSixNormalFormBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L16-L26) (`w560042`, `P.M38139 10–20`) takes five functions $a,b,c,g,\kappa$ of $(k,H)$.
+In this subsection $c$ is one of these functions, and the dominant count is written out as count six.
+The definition speaks about a class form with count six that is not of the critical form, not stable and not oscillating.
+For such a form it asks for unit complex numbers $\ell,z$ and real numbers $A,B,C,g_0$ such that for all $x,m$,
+
+$$
+D(x,m)=\rho^m\left((Ax+C)(1-\Re(\ell^m/z))+B\,\Im(\ell^m/z)+g_0\right).
+$$
+
+It also asks for the following bounds, in which $a,b,c,g,\kappa$ are evaluated at $(k,H)$.
+
+* $1/(a+1)\le A\le b$, $|B|\le b$ and $|C|\le c$.
+* $|\ell^q-1|\ge(\kappa+1)^{-q}$ for every $q>0$.
+* $|\ell^m-z|\ge(\kappa+1)^{-(m+1)}$ for every $m$ with $\ell^m\ne z$.
+* Either $-g_0\ge1/(g+1)$, or $g_0=0$ and $7A\le|B|$.
+
+[`HasComputableMultSixBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L28-L30) (`w546337`, `P.M38139 22–24`) says that computable $a,b,c,g,\kappa$ with this property exist.
+It is proved by [`critical_class_parameters_computable`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L313-L339) at `P.M51448 308–334`, which is not traced here.
+
+**The search bound is computable.** The search theorem [`exists_negative_critical_index`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L183-L190) (stated at `P.M43685 177–184`) finds its index below [`criticalSearchBound`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L16-L17), which is
+
+$$
+S(M,a,b,c,g,\kappa)=16\,\kappa^{\,M+g(72b+32c)+16\kappa^M+18ac+24}.
+$$
+
+[`primrec_nat_pow`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L32-L37) (`w043436`, `P.M38139 26–31`) shows that the power of natural numbers is primitive recursive, by recursion on the exponent.
+[`computable_mult_six_neg_bound`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L39-L52) (`w223924`, `P.M38139 33–46`) then shows that $S$ is computable when its six arguments are computable functions, because it is built from constants, sums, products and powers.
+
+**A class with count six is nonempty.** [`pos_card_and_radius_of_mult_six`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L54-L63) (`w143782`, `P.M38139 48–57`) says that count six gives $s>0$ and $\rho>0$.
+If $I$ were empty, the count would be $0$ ([L56–L59](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L56-L59)).
+So $I$ has an index $i$, and $\rho=|\beta_i|>0$ because the bases of a class form are nonzero ([L60–L63](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L60-L63)).
+
+**The bound.** The theorem takes a computable sign threshold $N_0$ with [`StrictDominantSignAgreement`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L78), computable $N_1,W$ with [`NegativeLeadingWindow`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L87-L91), and computable $a,b,c,g,\kappa$ as above ([L67–L69](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L67-L69)).
+With all of them evaluated at $(k,H)$, it sets ([L70–L72](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L70-L72))
+
+$$
+N'(N,k,H)=\max\bigl(\max(N,N_1)+W,\ S(\max(N,N_0),\,a+1,\,b,\,c,\,g+1,\,\kappa+1)\bigr).
+$$
+
+This function is computable by the previous step, and because maxima and sums of computable functions are computable ([L73–L85](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L73-L85)).
+
+**The oscillating case.** If the class is oscillating, the window hypothesis is applied with the start $M=\max(N,N_1)$ ([L87–L90](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L87-L90)).
+It gives $m$ with $M\le m<M+W$ and $u_{Lm+r}<0$.
+Then $N\le m$, and $m\le M+W\le N'(N,k,H)$.
+
+**The other case.** If the class is not oscillating, the lemma gives $s>0$ and $\rho>0$, and the normal form applies ([L91–L93](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L91-L93)).
+The search theorem is used with $a+1,b,c,g+1,\kappa+1$ and the start $M=\max(N,N_0)$ ([L94–L98](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L94-L98)).
+Its hypotheses are written with $1/a$, $1/g$ and powers of $\kappa$, and they ask for $a>0$, $g>0$ in the first alternative, and $\kappa\ge1$.
+The shift by one in the normal form supplies these.
+The search returns $m$ with $M\le m\le S$ and
+
+$$
+(Am+C)(1-\Re(\ell^m/z))+B\,\Im(\ell^m/z)+g_0<0.
+$$
+
+So $N\le m\le N'(N,k,H)$ ([L99](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L99)).
+By the identity at $x=m$, and because $\rho^m>0$, this gives $D(m,m)<0$ ([L100–L102](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L100-L102)).
+Since $m\ge N_0$ and $s>0$, the sign threshold gives $u_{Lm+r}\,D(m,m)>0$ ([L103](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L103)).
+A nonnegative $u_{Lm+r}$ would make that product at most $0$, so $u_{Lm+r}<0$ ([L104–L108](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L104-L108)).
+
+[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L23) applies the theorem to the sign threshold, the oscillating window and `critical_class_parameters_computable` at [L23](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L23) of `RecurrencePositivityResults.lean`.
+
 ### A count-six example where the two indices matter
 
 Can the leading term be nonnegative at every index and the class still
