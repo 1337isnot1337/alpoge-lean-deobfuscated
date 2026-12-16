@@ -5713,7 +5713,7 @@ This constructs w991681 in lines 34–64, under precisely the positivity assumpt
 
 The predicate w413139 in [P.M06717 68–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L68-L83) means that every evaluated monomial of a polynomial has valuation at most that of the entire polynomial.
 It is stated for $W:M\to\mathbb Z^{\mathrm m0}$ and the chosen generator $y$.
-Write $\exp(m)$ for the nonzero element of this ordered multiplicative group with zero whose integer logarithm is $m$.
+In this ordered multiplicative group with zero, $\exp(m)$ is the nonzero element with integer logarithm $m$.
 In particular $\exp(0)=1$ and multiplication adds integer exponents.
 Zero is not $\exp(m)$ for any integer $m$.
 
@@ -6051,7 +6051,7 @@ Addition uses the valuation sum inequality, and scalar multiplication uses the a
 No finite basis of the submodule is required in this argument.
 Let $I$ be the valuation ring of $W_\infty$ and $v_I$ its intrinsic valuation.
 For all $f$ the inequality for the intrinsic valuation of its valuation subring
-$v_W_\infty(f)\le v_W_\infty(y)^c$ is equivalent to the normalized inequality $W_\infty(f)\le\exp(c)$.
+$v_I(f)\le v_I(y)^c$ is equivalent to the normalized inequality $W_\infty(f)\le\exp(c)$.
 This follows by valuation equivalence and $W_\infty(y)=\exp(1)$.
 Also $y^{-1}$ is nonzero and has value $\exp(-1)$.
 By the strict-value fact every value strictly below one is bounded by that value.
