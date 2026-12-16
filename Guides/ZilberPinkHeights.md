@@ -444,6 +444,17 @@ The abelian input gives $|A-\operatorname{Li}(x)/n|\le CT/n$ since the upper fie
 In [`transfer_scaled_count_error`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L36-L52) (`P.M50899 31–47`), $Un=zc$ makes the error over $K$ equal to $(n/z)|U-\operatorname{Li}(x)/n|$.
 The triangle inequality adds $|U-A|\le B_1+B_2$ to the abelian error before rescaling; $n(B_1+B_2)\le T/2$ then gives $(C+1/2)T/z$.
 
+**The direct estimate for small $x$.** [`chebotarev_bound_of_abelian`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L204-L209) (`P.M50899 199–204`) takes the large-range branch at $x=1000$; below that it uses [`chebotarev_bound_small`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L156-L202) (`P.M50899 151–197`) without the abelian counting theorem.
+[`frobenius_count_le_prime_power_count`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimePowerCountingBound.lean#L84-L90) (`P.M44572 79–85`) sums the count at each integer norm up to $\lfloor x\rfloor$: for a prime power the count is at most $\delta d_L$, and for other integers it is zero ([`P.M44572 19–77`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimePowerCountingBound.lean#L24-L82)).
+
+Two bounds hold on the wider interval $2\le x\le3000$ with the same right-hand side $M=\tfrac32\sqrt{x}\log x$.
+For the number of prime powers, the proof splits the interval and checks an upper count with a finite filter at each upper endpoint for $\lfloor x\rfloor$, using lower bounds for $\sqrt{x}$ and $\log x$ from the lower endpoint
+([`P.M65353 62–89`](../Edition/P/SpecialSubvarieties/S/SmallRangePrimePowerAndIntegralBounds.lean#L67-L94), [`prime_power_count_le_of_le_3000`](../Edition/P/SpecialSubvarieties/S/SmallRangePrimePowerAndIntegralBounds.lean#L96-L135), `P.M65353 91–130`).
+For $\operatorname{Li}(x)=\int_2^x dt/\log t$, the proof bounds the integrand by $1/\log2$ up to $3$, then compares it with the derivative of $\tfrac32\sqrt{t}\log t$ on $[3,x]$ if $x>3$
+([`logarithmicIntegral_le_of_le_3000`](../Edition/P/SpecialSubvarieties/S/SmallRangePrimePowerAndIntegralBounds.lean#L193-L273), `P.M65353 188–268`).
+
+Thus both $c$ and $\delta\operatorname{Li}(x)$ lie in $[0,\delta d_L M]$ (using $d_L\ge1$ for the integral). Their absolute difference is at most that common upper bound, not twice it. Since $C+1/2\ge3/2$ and $\ell_L\ge0$, this is at most the required $(C+1/2)\delta T$ ([`P.M50899 165–197`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L170-L202)).
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
