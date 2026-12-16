@@ -21,6 +21,49 @@ The [hypersurface entry point](../EntryPoints/project-01/ShafarevichVarietiesA.l
 
 The quantifiers are separate in `Statements.ShafarevichVarieties 49–57`. The adapter checks agreement of definitions at `Statements.ShafarevichVarietiesProvedA 4–17`. The two imports in `P.M27131 7–8` come from `P.M03098 101–111` and `P.M03098 129–130`. The useful line in the assembly is `P.M40018 61–63`, where the proof of the height bound becomes an input to counting.
 
+### Normalising the local data before the two global approximations
+
+[`P.M54145 26–63`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L32-L69) is the reading theorem `szpiro_of_form_size_bound`.
+Its arrow inputs, in order, are `ArithmeticComputability2`, `HeightScaleEstimates`, `EliminationExists`, `SubstitutionLaws`, `GoodReductionCriterion`, `ValuationIntegralityCriteria`, `SizeHeightComparison`, `LocalMatrixApproximationBound`, and `FormSizeBoundOverBase`.
+The last two are destructured at original line 28 as $\langle c_g,\cdot,hGlConj\rangle$ and $\langle c_m,k_m,hDomainMul\rangle$; the quantitative exponent is assembled in the next section below.
+Before either global approximation is used, the proof replaces the given local matrices by one family that is the identity outside a finite set $S_0$ definable from $F$ alone.
+
+1. **The elimination certificate.** From `EliminationExists` the proof takes $\langle e\rangle$ at original line 31.
+   An `InvariantCertificate n d` in [`P.M05916 65–73`](../Edition/P/Hypersurfaces/H/HypersurfaceReductionFrames.lean#L71-L79) carries $\phi_l$, $G_{lij}$, the identity $C(\operatorname{val}F(\phi_l))X_i^N=\sum_j\operatorname{map}(\operatorname{val}F)(G_{lij})\,\partial_jF$, and a nonvanishing clause `ne` for smooth homogeneous $F$ when $(d:K)\ne0$.
+   The two matrix-approximation instances are $g_1$ at size $n$ and $g_2$ in size one, both at the bound $\sigma=n+d$ (original lines 32–33).
+   The form-size instance is $hc$ at $(n+d,n,d)$ with the hypothesis $3\le d$ (original line 34).
+2. **The product $P_0$ and the prime norms.** `norm2 S` supplies $P_0=\prod_{w\in S}Nw>0$, $1\le\Delta$, and $\log P_0=\sum_{w\in S}\log Nw$ ([`P.M99478 37–41`](../Edition/P/Hypersurfaces/V/ValuationUnitsAndLogarithmicBounds.lean#L45-L49)).
+   The second component of `ValuationIntegralityCriteria` classifies every valuation subring of $K$ as $\top$ or $(v.\mathrm{valuation}\,K).\mathrm{valuationSubring}$ for a height-one $v$, and records that $P_S$ has valuation $\ne1$ at every $v\in S$ ([`P.M82975 55–60`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L61-L66)).
+3. **One prime outside $S$.** The proof shows $\exists v_0\notin S$ by contradiction (original lines 38–43).
+   If every $v$ lay in $S$, the classification in step 2 discharges the hypothesis of the integrality criterion at $N=P_S$ for $y=((P_S+1):K)^{-1}$ at every valuation subring: the case $O=\top$ is trivial, and at $O$ from $v\in S$ the hypothesis $v_O(P_S)=1$ contradicts the clause recorded in step 2.
+   That criterion, the first component of the same predicate, says integrality at all $O$ with $v_O(N)=1$ is equivalent to $\exists e$, `IsIntegral ℤ ((N:L)^e*y)` ([`P.M82975 55–56`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L61-L62)).
+   The resulting integral element is fed to `eq_zero_of_integral_pow_div_succ`, which forces $P_S=0$ ([`P.M99478 27–32`](../Edition/P/Hypersurfaces/V/ValuationUnitsAndLogarithmicBounds.lean#L34-L39)).
+   This contradicts $P_0>0$, so $v_0\notin S$ exists; no choice of $v_0$ depending on $F$ is needed beyond this.
+4. **Smoothness over $K$ from one prime.** At $v_0$ the hypothesis gives $a,g,G,q,s$ with $\operatorname{map}G=C(a)\operatorname{subst}_gF$ and $s$ smooth for $G$.
+   For arbitrary $\alpha,\gamma$, `hScaledSubst` proves `IsSmoothForm2 (C(α:K) * subst γ.val F)` (original lines 45–48) by the rescaling identity from [`P.M32536 17–19`](../Edition/P/Hypersurfaces/H/HeightBoundsFromLocalEquivalence.lean#L22-L24):
+
+$$
+C(\alpha)\operatorname{subst}_{\gamma}F
+=C(\alpha a^{-1})\operatorname{subst}_{g^{-1}\gamma}\bigl(C(a)\operatorname{subst}_gF\bigr).
+$$
+
+   Rewriting the right-hand factor by $q$ replaces $C(a)\operatorname{subst}_gF$ by the image of the integral model $G$; `smooth_form_unit_mul` ([`P.M32536 9–12`](../Edition/P/Hypersurfaces/H/HeightBoundsFromLocalEquivalence.lean#L14-L17)) and the substitution/map clauses of `SubstitutionLaws` transport smoothness back.
+   With $\alpha=\gamma=1$ and `hSubstOne` at original line 44, $F$ itself is smooth over $K$.
+5. **The nonvanishing index.** Apply `e.ne` to $F$ itself, using $(d:K)\ne0$ from $d\ge3$ and the smoothness just proved.
+   This gives an index $l$ with $hNeWitness:\operatorname{val}F(e.\phi_l)\ne0$ (original line 49); $l$ depends on $F$ but not on any prime.
+6. **The exceptional set $S_0$.** `exists_finite_exceptional_primes` ([`P.M99478 34–36`](../Edition/P/Hypersurfaces/V/ValuationUnitsAndLogarithmicBounds.lean#L41-L44)) applied to the finite set consisting of $\operatorname{val}F(e.\phi_l)$, its inverse, $(d:K)^{-1}$, $0$, and the coefficient image $F.\mathrm{support}.\mathrm{image}\,F.\mathrm{coeff}$ gives $S_0$ such that every element of that set lies in the valuation ring at each $v\notin S_0$.
+   In the source the set is the insert-chain `insert (val F (e.φ l)) (insert (val F (e.φ l))⁻¹ (insert (d:K)⁻¹ (insert 0 (F.support.image F.coeff))))` (original line 50).
+7. **Identity outside $S_0$.** The family $ch$ at original lines 51–63 chooses, for each $v$, a pair $(a_v,g_v)$ with $v\notin S_0\Rightarrow a_v=1\wedge g_v=1$ and $v\notin S\Rightarrow$ `GoodReduction3` for $C(a_v)\operatorname{subst}_{g_v}F$.
+   * If $v\in S_0\cap S$, take $(1,1)$; the second clause is vacuous.
+   * If $v\in S_0\setminus S$, take the pair supplied by `GoodReduction` at $v$; the first clause is vacuous.
+   * If $v\notin S_0$, take $(1,1)$ and prove good reduction of $F$ at $v$ by the criterion below.
+8. **The criterion at $v\notin S_0$.** `GoodReductionCriterion` says that for homogeneous $F$ with $v_O(d)=1$, good reduction is equivalent to integrality of all coefficients together with $v_O(\operatorname{val}F(e.\phi_l))=1$ for some $l$ ([`P.M05916 95–97`](../Edition/P/Hypersurfaces/H/HypersurfaceReductionFrames.lean#L101-L103)).
+   Here $v_O(d)=1$ because $(d:K)\in O$ always and $(d:K)^{-1}\in O$ by $v\notin S_0$, via `valuation_eq_one_of_mem_of_inv_mem`.
+   Coefficients on the support lie in $O$ by the coefficient part of the insert-chain; coefficients off the support are $0$, hence in $O$.
+   The index $l$ from step 5 has valuation $1$ because both $\operatorname{val}F(e.\phi_l)$ and its inverse lie in $O$.
+
+After `choose a g hUnit20 hGSpec24 using ch` (original line 64, reading line 70), the hypotheses of `LocalMatrixApproximationBound` are exactly the first clause, and those of `GoodReduction` at $v\notin S$ are exactly the second; the next subsection applies $g_1,g_2,hc$ to this normalised family.
+
 ### Local coordinates to global coefficients
 
 Follow `P.M54145 26–63`. One prime outside $S$ suffices to deduce smoothness over $K$. The proof then makes the local changes equal to the identity off a finite auxiliary set by controlling the coefficients, $d^{-1}$ and a nonvanishing polynomial test together with its inverse.
@@ -135,6 +178,45 @@ already in $B$. Line 30 gets computability by adding the primitive
 recursive function $\sigma\mapsto\sigma^2+4$ to $G_{\rm ht}$.
 <!-- passage-translation:end -->
 
+### Packaging the height bound into the count
+
+The two conclusions of Part A are not proved in isolation.
+[`P.M99403 214–220`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L219-L225) lists the last fields of the structure `EffectiveFormIngredients` in structure order:
+
+* `arithmeticConsequence : ArithmeticComputability2 → HeightScaleEstimates → LocalMatrixApproximationBound`;
+* `FormCoefficientDescent : … → FormSizeBoundOverBase`, with the intermediate inputs `ScaledFormChainBound`, `ValuationChangeOfVariablesBounds`, `ComplexSubstitutionBounds2`, `GaloisMatrixDescentBound`, and `FormSizeBoundOverExtension`;
+* `hUExp : … → FormSizeBoundOverBase → SIntegralFormHeightBound`;
+* `hPowPos5 : … → FormSizeBoundOverBase → IntegerFormCoefficientBound`;
+* `hUPowFifteen : … → LocalMatrixApproximationBound → FormSizeBoundOverBase → Szpiro2`;
+* `NorthcottCounting : SizeHeightComparison → BoundedHeightCounting`;
+* `FormCounting : ArithmeticComputability2 → BoundedHeightCounting → Szpiro2 → Count2`.
+
+The same structure records what the two quantified inputs assert.
+`LocalMatrixApproximationBound` supplies a computable witness $c$ (value at $\sigma$) such that, for all $\sigma$ and $n\le\sigma$ with $g_v=1$ off a finite $S$, some $\gamma$ and $0<b\le U_c(\Delta)$ satisfy $v(((g_v)^{-1}\gamma)_{ij})\le1$ and $v((b(\gamma^{-1}g_v)_{ij}))\le1$ at every $v$ ([`P.M99403 180–184`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L185-L189)).
+`FormSizeBoundOverBase` supplies a computable witness $c$ (value at $\sigma$) such that, for all $\sigma$, $n\le\sigma$, $d\le\sigma$, $3\le d$, $0<N$, and homogeneous $F$ with `GoodReductionAwayFrom N F`, some $g$ over $K$ has every coefficient `IntegralSize (rowSchedule c r (NΔ))` ([`P.M99403 186–188`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L191-L193)).
+`BoundedHeightCounting` is the statement $\exists T$, $\#T\le\exp(16r^2B)$ and $h(x)\le B\Rightarrow x\in T$ for $1\le B$ ([`P.M99403 190–191`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L195-L196)).
+
+In `height_constants_input` ([`P.M03098 52–79`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L57-L84)) these five fields are filled at original lines 75–79 by `effective_coefficient_height_bound`, `second_effective_condition_of_bounds`, `szpiro_of_form_size_bound` (the theorem of the previous subsection), `northcott_card_le_exp`, and `form_count_bound`.
+The Northcott field is [proved in `P.M53166 7–15`](../Edition/P/Hypersurfaces/N/NorthcottCountFromSizeFacts.lean#L12-L20): for $1\le B$ it chooses $m$ from `exists_nat_between_exp_bounds`, covers $\{x:h(x)\le B\}$ by `exists_finset_cover_of_bounded_conjugates` at the bound $\exp B$, and for each such $x$ transports the denominator and conjugate bounds from `(sh K x).1 : Size2 (exp (h x)) x` along $\exp(h(x))\le\exp B$.
+
+The assembly is [`P.M40018 48–63`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L53-L68), `cases_of_input_bound`.
+Its sixteen explicit arguments ending in `ta : TracePairingEmbeddingBound` are consumed in this order:
+
+1. $m:=q.hQZero2\,k$, $v:=q.hGammaEq11\,k\,m$, and $sz:=l.hTwoLeC\,l.C1$ (original lines 51–53).
+2. `hStep`, the compactness conclusion `FormRepresentationCompactness` applied to the Jacobian-encoding formula package and to `l.EventualFormRepresentation … (l.growthStatement sz (l.ValuativeCertificate l.C1) ce) l.jacobian_encoding` (original lines 54–55).
+3. $el:=l.D2\,l.C0\,l.D1$ and then `ge`, the output `FormSizeBoundOverExtension` of `l.annihilated_size_bound` fed with `hStep`, the Jacobian parameter bound `ch`, `el`, the integral Jacobian encoding, and the size arithmetic (original lines 56–57).
+4. `hInterleave`, `hOrthogonal`, and `hFiniteness` (original lines 58–60), which enter `hDescent` and the final tuple.
+5. `hDescent := l.FormCoefficientDescent … hInterleave hValChange hOrthogonal (l.GaloisMatrixDescent … hFiniteness hTraceDual4 ta) ge` (original line 61), of type `FormSizeBoundOverBase`.
+6. `sp := l.hUPowFifteen … hCertificates … gi interleave2 sh (l.arithmeticConsequence l.C0 l.D_one_pos) hDescent` (original line 62), of type `Szpiro2`.
+7. The returned tuple (original line 63) is
+   $\langle l.hUExp\ldots hDescent,\ l.hPowPos5\ldots hDescent,\ sp,\ l.FormCounting\,l.C0\,(l.NorthcottCounting\,sh)\,sp\rangle$.
+
+Thus the height bound `sp` is literally passed as the third argument of `FormCounting`, together with `NorthcottCounting sh`; this is the single line at which the Szpiro proof becomes the counting proof.
+
+[`P.M03098 101–111`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L106-L116) then obtains this fourfold conjunction by feeding `cases_of_input_bound` the compactness, formula-calculus, uniform-computable-bound, height-estimate, and height-constant packages, followed by the cell-decomposition, primitive-recursive parameter-height, and uniform-frame inputs and the algebraic components `l` (original lines 102–106).
+Its projections are `effective_height_results.1`, `.2.1`, `.2.2.1`, and `.2.2.2`, named respectively at original lines 108–111 the `SIntegralFormHeightBound`, `IntegerFormCoefficientBound`, `Szpiro2`, and `Count2` theorems.
+The `EffectiveCase2` namespace repeats the last two as `importedHypersurfaceSzpiroProof` and `count2` at original lines 129–130, and [`P.M27131 4–10`](../Edition/P/AdditionalResults/E/EffectiveHeightResultExports.lean#L9-L15) re-exports both (lines 7–8) under `EffectiveHeightResults`, which is the form read by the entry point.
+
 ## B · A homogeneous ideal
 
 Here $N$ counts the variables, $n$ is the projective dimension and $d$ controls the degrees of equations generating the ideal after saturation. The [second entry point](../EntryPoints/project-01/ShafarevichVarietiesB.lean#L94-L122) preserves **one computable function** $G$ for three conclusions. Put
@@ -154,6 +236,48 @@ There is no $d\ge3$ restriction in this part. For fixed $N,n,d,K,S$ the three co
 Saturation means that for each coordinate $X_i$ some power $X_i^e$ carries the tested polynomial into the ideal. `IsSmooth` requires a prime saturated ideal with no nonzero linear form after every map of the coefficients to a field, and a tangent space of dimension $n+1$ at every nonzero point of the affine cone. `GoodOutside` permits a different matrix at each $v\notin S$. It tests the tangent-space condition on the contraction of the transformed ideal to the valuation ring (`Statements.ShafarevichVarieties 96–102`, `Statements.ShafarevichVarieties 116–121` and `Statements.ShafarevichVarieties 155–162`).
 
 `IsGeneral` adds generation up to saturation by the degree-$d$ part and a general-type condition for every function field presentation (`Statements.ShafarevichVarieties 164–166`). The field is generated by ratios of homogeneous coordinates, and homogeneous equations must cut out exactly the indicated relations (`Statements.ShafarevichVarieties 135–141`). For general type the field must be finitely generated. There must be a transcendence basis $z_i$, dual derivations $D_i$, an integer $m>0$ and a nonzero $a$ such that $a$ and all $az_i$ are regular in the following sense. At each discrete valuation ring containing $K$, each tested element must be expressible as an integral multiple of $\det(D_i u_j)^m$ for some integral $u_j$ (`Statements.ShafarevichVarieties 74–80`).
+
+### The three height steps that produce the relation
+
+The target of all three steps is the predicate in [`P.M04462 55–59`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L61-L65): there are $L'/L$ and $R/L'$, a generic point $x$, generators $t_i$ with $\operatorname{adjoin}L'(\operatorname{range}t)=\top$, and $\chi\ne0$ over $L$ with $\chi(t)=0$, $\deg\chi\le c$, and $h(\chi_\alpha)\le B$ for every $\alpha$.
+The three roadmap statements in [`P.M99734 12–25`](../Edition/P/Varieties/F/FinitenessReductionRoadmap.lean#L18-L31) are the same predicate at three successive bounds:
+
+* `projectionHeightBound`: degree bound $(2r)^c$ and coefficient bound $(2r)^cB$, from `HasBoundedProjection` data and $h(\tau_a)\le B$;
+* `conductorHeightBound2`: degree bound $(2r)^c$ and coefficient bound $(2r)^c(1+\log M+\log\Delta)$, from an integral model adapted to $M$;
+* `goodReductionHeightBound`: degree bound $(2r)^c$ and coefficient bound $(2r)^cC(S)$, quantified by `uniformOverPrimeSets` with condition $N+d\le\sigma$.
+
+`RoadmapSteps` ([`P.M99734 48–57`](../Edition/P/Varieties/F/FinitenessReductionRoadmap.lean#L54-L63)) packages the implications between them, and `general_case_of_all_inputs` at original lines 59–65 forms first $sz$, the `goodReductionHeightBound`, by `liftStep2` applied to `jacobianStep` applied to `primaryStep`, and only then the counting conclusion by `countP` applied to `descentStep sz`.
+[`P.M07814 14–23`](../Edition/P/Varieties/G/GeneralCaseHeightBoundAssembly.lean#L19-L28) fills the nine fields of that structure by `projection_height_bound_of_foundations`, `conductor_height_bound_of_inputs`, `good_reduction_bound_of_conductor_bound`, `birational_finiteness_of_height_bound`, `automorphism_count_of_foundations`, `galois_discriminant_bound`, `computable_factorial_bound`, `base_field_finiteness_of_counts`, and `general_case_of_specialization_inputs`, in that order.
+
+**Step 1: projection.** [`P.M94002 12–52`](../Edition/P/Varieties/P/ProjectionHeightPrimaryStep.lean#L18-L58) proves `CoreFoundations → projectionHeightBound`.
+Its hypothesis destructures at original line 18 as the bounded-projection package $\langle e,\cdot,\chi,a,f,\mathrm{evalHom},h\chi,ha,hf,h,h'\rangle$ of [`P.M04462 48–53`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L54-L59): homogeneous $a(o)$ of degree $e$, coefficient support in bounded algebraic relations, $\chi\ne0$ with coefficients in bounded $\mathrm{Val}$-expressions in $\tau$, the identities $x_i f_j(t)=x_j f_i(t)$ on the chart $a(\mathrm{none})\ne0$, and a nonvanishing witness.
+The proof then performs four transports, in this order:
+
+1. `exists_common_field_extension` at $s+2$ moves $a,f$ to a common finite extension $L/K$ with degree bound `dg` (original lines 20–21).
+2. `exists_descent_of_supported` descends $\chi$ to $\chi'$ over $K$, returning the degree bound `hChiSpec` and the coefficientwise bounded-rational-expression property `hChiRest` used for heights (original line 22); `NumberField.of_module_finite K L` then makes $L$ a number field (original line 23).
+3. `areaExport` transports the generic point to $R$ over $L$, giving `hUp`; the generation laws give `hGen` for $\operatorname{gen}G$ (original lines 24–27).
+4. `form_homogeneous_quotient` produces the tuple $t$ with `t₁` the generation equality and `t₂` the relation $\chi'(t)=0$, using $h,h'$ rewritten through `quarterMin` compatibility `mm`, `hMapComp`, and `ev` (original lines 28–37).
+
+The returned `finrank ℚ L` bound is proved at original lines 47–48 from `[L:K]` via `finrank_mul_finrank ℚ K L`, `dg`, and the two growth estimates `le_two_mul_pow_one` and `le_pow_self4`.
+The degree bound at original line 44 is `hChiSpec` weakened by `le_pow_self4` and monotonicity in the exponent.
+The coefficient bound at original lines 45–46 is `discriminant_estimates_le_bound` with $A:=0$, the hypothesis $1\le B$, $h(\tau_a)\le B$, and `hq` applied to `hChiRest α`, followed by `mul_le_mul_of_nonneg_right`; the remaining exponent comparison consumes the placeholder at original lines 51–52.
+
+**Step 2: conductor.** [`P.M97356 10–57`](../Edition/P/Varieties/C/ConductorHeightJacobianStep.lean#L16-L63) proves `conductorHeightBound2` from the projection step and the Jacobian parameter bound.
+The witness is $hBase(s_2\sigma)+ch(s_2\sigma)$ at original line 20, where $s_1\sigma=\sigma+\sigma+cm\,\sigma+e_0\sigma+e_0\sigma$ with $e_0\sigma=ce(\sigma+\sigma+1)$, and $s_2\sigma=s_1\sigma+cf(s_1\sigma)+cf(s_1\sigma)$ (original lines 14–19); the scale inequalities for `hf`, `hb`, and `hh` at original lines 46–47 and 56–57 are discharged by `omega` against $s_1\sigma$ and $s_2\sigma$.
+The integral-model witnesses give $e$ and $y$ over $K$ with `SupportedWithPowers` and `IsAdapted M` (original line 24), which are then transported along $\varphi:K\to\mathbb C$ and rewritten by `rangeWithZero` to give `SupportedWithPowers` over $\mathbb C$ for $\varphi\circ y$ (original lines 25–26).
+Primality of the saturated ideal over $\mathbb C$ is obtained from `hKSpec.integral ℂ φ` by identifying the prime $P$ with $\operatorname{hom\_isSaturated}(\operatorname{gen}(\mathrm{quarterMin}\,\varphi\,G))$ (original lines 30–32).
+Separating sections `ga` are obtained at original lines 33–42 from a transcendence basis $z$ and dual derivations $D$ produced by the lattice input, fed to `GeneralTypeYieldsSections` together with the saturation identity and the support statement `hR1.2 l`.
+The flagged-box input `hf` at scale $s_1\sigma$ then returns $k$ and the approach package $\langle p,lp,\tau,c_1,c_2\rangle$, where `PrimeIffPrimeToDegree` applied to the prime just proved supplies the required `IsPrimeToDegree k` (original lines 46–49).
+Transferring $\tau$ back from $\mathbb C$ to $K$ gives `hTransfer`, and the Jacobian bound `hh` at scale $s_2\sigma$ bounds its coefficients by $(2r)^{ch(s_2\sigma)}(1+\log M+\log\Delta)$.
+Finally `hb`, the projection step at scale $s_2\sigma$, is applied with that bound as its $B$; `SizeBound2.up` with `pow_add` merges the two exponents into $hBase(s_2\sigma)+ch(s_2\sigma)$ (original lines 51–57).
+
+**Step 3: lift to good reduction.** [`P.M38467 11–38`](../Edition/P/Varieties/G/GoodReductionHeightLiftStep.lean#L16-L43) proves `goodReductionHeightBound` from `conductorHeightBound2` and `NormalizedIntegralGenerators`.
+The witness is $f(\sigma+g\sigma+g\sigma)+(g\sigma+1+1)$ at original line 14.
+Normalisation ([`P.M04462 142–146`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L148-L152)) returns $D$, a coordinate change $\gamma$, an integer $0<t$ bounded by the height schedule at $\Delta$, generators $G$ of the moved ideal $\operatorname{move}\gamma I$, the model predicate at degree $D$, `IsGeneralTypeSystem n D G`, and adaptation to $M=tP_S$.
+The conductor step is applied at the enlarged scale $\sigma+g\sigma+g\sigma$, at degree $D$, and at $M=tP_S$, whose positivity is $t>0$ times `Finset.prod_ne_zero_iff` for the norms in $S$ (original lines 17–19).
+Transport back along $\operatorname{move}\gamma I$ uses `rw [e, …move…]` and `isFunctionField_mulVec_of_move2` (original lines 20–22); the degree and field-degree bounds are weakened by `pow_le_pow_right`.
+The only new estimate is the coefficient absorption at original lines 25–38: $t$ is bounded by `heightBound19`, whose logarithmic clause gives $\log t\le r\log(\mathrm{rowSchedule}\ldots)$, and $1+\log(tP_S)+\log\Delta$ is split by `Real.log_mul`, `Nat.cast_prod`, and `Real.log_prod`, then bounded by a multiple of $C(S)$ after generalising $(2r)^{g\sigma+1}$ and $\sum_{w\in S}\log Nw$ and finishing with `nlinarith`.
+In formulas, the conductor bound $(2r)^{f(\sigma+g\sigma+g\sigma)}(1+\log(tP_S)+\log\Delta)$ is absorbed into $(2r)^{f(\sigma+g\sigma+g\sigma)+(g\sigma+1+1)}C(S)$, which is exactly the increase $g\sigma+1+1$ in the witness.
 
 ### Why the relation suffices for geometric counting
 
@@ -175,6 +299,31 @@ $$
 
 by `P.M99734 39–42` and `P.M89228 4–7`. Under the descent hypotheses, including agreement of lifts of inertia fixing the respective subfields, the number of possible $W$ is at most $\#\mathcal L\,c^c$ (`P.M04462 166–172`). `P.M92906 34–61` applies this estimate, chooses representatives and recovers function fields over $K$. The finite union over geometric classes multiplies the two bounds (`P.M41436 30–48`). The proof uses $P_S\Delta\le\exp C(S)$ to put the result in the stated form (`P.M41436 7–15` and `P.M92906 13–30`).
 
+### The estimates inside geometric descent to $K$
+
+The descent count of the previous subsection is assembled from four named estimates.
+First, $P_S\Delta\le\exp C(S)$ is [`P.M41436 7–15`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L13-L21), `prod_absNorm_mul_discr_le_exp`: both sides are rewritten through $\exp(1+\log P_S+\log\Delta)=e\cdot P_S\cdot\Delta$, and $e\ge1$ absorbs the factor $e$.
+Second, the reusable absorption lemma is [`P.M41436 17–28`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L23-L34), `discriminant_estimates_le_bound`:
+
+$$
+0\le\Delta,\ 1\le\kappa,\ P\Delta\le e^{\kappa},\ A\le c,\ L\le(2AP\Delta)^e,\ U\le Lc^c
+\ \Longrightarrow\
+U\le\exp\!\bigl((e(2c+1)+c^2)\kappa\bigr).
+$$
+
+Its proof uses $m\le(\exp\kappa)^m$ for every $m$, from $m\kappa+1\le\exp(m\kappa)$, to get $2AP\Delta\le(\exp\kappa)^{2c+1}$, and then `pow_add` and `pow_mul` to collect the exponent.
+Third, the covering lemma [`P.M41436 30–41`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L36-L47), `count2`, chooses for each geometric representative $J$ a finite set $U_J$ of $K$-representatives with $\#U_J\le B$, filters the geometric set by the admissible predicate, and bounds the biUnion by $\#T\cdot B$ via `Finset.card_biUnion_le` and `Finset.sum_le_card_nsmul`.
+Fourth, [`P.M41436 43–48`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L49-L54), `exists_finset_representatives_of_encard_le`, converts an `encard ≤ n` bound on the set of subfields $W$ into a concrete `Finset` of representatives of cardinality at most $n$, by `Set.finite_of_encard_le_coe` and a choice function.
+
+These are applied in [`P.M92906 13–56`](../Edition/P/Varieties/B/BirationalCountAssemblyStep.lean#L19-L62) as follows.
+The geometric representatives $T$ come from `birationalClassesFinite` at the same $\sigma$ (original line 23), and `count2` is applied with per-class bound $B=\exp(((2r)^{c_4(c_3\sigma)}(2c_3\sigma+1)+(c_3\sigma)^2)C(S))$ (original lines 24–26).
+For a fixed $J$ with a geometric model $R/\overline K$, the automorphism bound gives `ENat.card (R ≃ₐ[Ω] R) ≤ c₃σ`, converted at original line 39 to `Nat.card … ≤ c₃σ` by `ENat.card_eq_coe_natCard`.
+With $M=AP_S$, positivity is `Nat.mul_pos Nat.card_pos commonDen` (original line 40), and `boundedFieldExtensionCount` at scale $c_3\sigma$ returns $\mathcal L$ covering every intermediate field of $K$-rank at most $c_3\sigma$ whose elements are `IsFixedByInertiaOver {M⁻¹}` — that is, fixed by every $\Omega$-automorphism acting trivially on residues at every valuation ring containing $M^{-1}$ ([`P.M89221 10–13`](../Edition/P/Hypersurfaces/A/ArithmeticOrbitFinitenessAssembly.lean#L17-L20)).
+The hypothesis of `FamilyCountByFields` ([`P.M04462 166–172`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L172-L178)) is then verified for the family $\mathcal F$ of fields $W$ generated by coordinate ratios in three parts: finite generation over $K$ by `dropUnit` and `fg_of_adjoin_ratios`, finiteness over $\overline K$ by `interp`, and $\operatorname{adjoin}\Omega(W)=\top$; the inertia-agreement clause is discharged by `o.secondExport` together with the computation $v_O(M)=1$ extracted from $v_O(M^{-1})\le1$ and integrality of $M$ (original lines 47–55).
+The factorial witness feeding $c_4$ is $4(s!+4)$: [`P.M89228 4–7`](../Edition/P/AdditionalResults/C/ComputableFactorialBound.lean#L9-L12) defines it as $(1+s!+2+1)\cdot4$ with computability from the addition closure, applied through `finite_bounded_discriminant_fields`.
+The automorphism witness $c_3$ itself comes from [`P.M11675 11–17`](../Edition/P/Varieties/A/AutomorphismCountStep.lean#L16-L22): the map $G$ supplied by the foundations is used at $\sigma+1$, a bounded model $\langle gt,T,\xi,a,b,c\rangle$ is chosen, and $\#\mathrm{Aut}$ is bounded by $\#\mathrm{AlgHom}$ through `card_algEquiv_le_card_algHom`.
+Finally the per-class representatives are chosen by `exists_finset_representatives_of_encard_le`, and `discriminant_estimates_le_bound` at original line 56 combines $A\le c_3\sigma$, the bound on $\#\mathcal L$, $\#\mathcal F\le\#\mathcal L\cdot c_3^{c_3}$, and $P_S\Delta\le\exp C(S)$ into the per-class exponential; `exp_add` and `add_mul` at original lines 28–30 then glue it to the geometric bound.
+
 ### When birational representatives give isomorphism representatives
 
 `IsRigid` is a specific disjunction here. A canonically polarised variety has a generating family of regular pluricanonical coefficients presenting the same model. The other branch requires $n=2$ and a minimal surface, defined by `IsGeneral` in dimension two together with the generation condition. The latter compares valuation sizes of the generating family with powers of Jacobian determinants on local functions (`Statements.ShafarevichVarieties 187–190` and `Statements.ShafarevichVarieties 197–206`).
@@ -182,6 +331,33 @@ by `P.M99734 39–42` and `P.M89228 4–7`. Under the descent hypotheses, includ
 For two presentations in a common field, `SameModel` requires equality of the local function sets at **every** valuation ring containing $K$ (`Statements.ShafarevichVarieties 180–185` and `Statements.ShafarevichVarieties 194–195`). `P.M68290 78–96` establishes one inclusion by splitting into the two rigidity cases, then exchanges the models to get equality. The selection lemma at `P.M68290 58–60` allows representatives to be chosen from the rigid objects themselves without increasing the list size. This makes the two-sided argument applicable.
 
 Finally `P.M07013 10–30` adds the exponents for the bounded relation and birational count to obtain one $G$ valid for all three results. `P.M78656 18` passes it to `Statements.ShafarevichVarietiesProvedB 24–42` and `Statements.ShafarevichVarietiesProvedB 44–61`, where the public smoothness predicates are matched and both finite sets are retained.
+
+### The rigidity and adapter arguments, field by field
+
+[`P.M68290 78–96`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L84-L102) is `rigid_implies_general_and_sameModel`; once the input predicates are named, its proof separates into the three constructions `gen`, `fr`, and `le` below.
+The three inputs are `LocalRingInclusion` ([`P.M68290 37–39`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L43-L45)): given `HasSmoothCanonicalModel` for both $x$ and $x'$, `HasRegularDerivationBound` for both $\psi$ and $\psi'$, and `SameModel x' ψ'`, one has $\mathrm{Local}_{x'}(O)\subseteq\mathrm{Local}_x(O)$ at every $O$ over $K$;
+`SurfaceLocalRingInclusion` ([`P.M68290 51–53`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L57-L59)), the same inclusion at $n=2$ given `HasSmoothCanonicalModel 2` for both $x$ and $x'$ and `HasRegularDerivationBound` on $\psi'$ alone (without needing `SameModel x' ψ'` or $\psi$); and `CanonicalImpliesGeneral` ([`P.M68290 55–56`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L61-L62)).
+Inside the proof:
+
+* `gen` at original line 81 eliminates the disjunction `IsRigid`: the canonical branch is `g N n d K I`, and the surface branch is `h.1 ▸ h.2.1` with $h.1:n=2$ rewriting the dimension in `IsGeneral 2 d I`.
+* `fr` at original lines 82–84 produces, for either branch and either presentation $x$, a tuple $\psi$ with `HasRegularDerivationBound K n x ψ`: from the canonical branch by `.imp … k.1` discarding `SameModel`, and from the surface branch by the cast $h.1:n=2$.
+* `le` at original lines 85–95 builds `HasSmoothCanonicalModel` for both tuples at degree $d$ from `gen` — its fields are `(gen I h).1`, `(gen I h).2.1`, and the generic point — then cases on the second rigidity disjunct: canonical gives $\psi',k',e$ with `SameModel x' ψ'` and applies `LocalRingInclusion`; surface gives $\psi',k'$ by `h'.2` and applies `SurfaceLocalRingInclusion`.
+* Equality at original line 96 is `Set.Subset.antisymm` of the two inclusions, which is exactly `SameModel2` as equality of the `Local` sets at every $O$ over $K$.
+
+The selection step in the same module, [`P.M68290 58–60`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L64-L66), is `BirationalRepresentativeSelection`: from representatives $T$ for a set $\mathcal I$ of ideals up to `Birational2 K` it returns $T'$ with $\#T'\le\#T$ such that for each $I\in\mathcal I$ there is $J\in T'\cap\mathcal I$ sharing a common $R$ with generic points for $I$ and $J$.
+In `cases_of_input_bound` this is applied at original lines 111–114 to $\mathcal I=\{I:\text{rigid}\wedge\text{GoodOutside}\}$ and the birational set $T$ obtained from the imported general case, so the isomorphism conclusion can use representatives that are themselves rigid — the hypothesis `iso` needs — without changing the bound; the parallel second component at original lines 116–120 is the same argument for the other imported statement.
+
+The final single function is [`P.M07013 10–30`](../Edition/P/Varieties/G/GeneralCaseFromSpecializations.lean#L16-L36).
+Its witness is $f+g$ at original line 13, with computability from `((o.addClosure _ _).2 hf hg).1`.
+The conversion `hIdealImp` at original lines 21–22 sends `ImportedIsGeneral` plus `GoodOutside2` to `IsAdmissibleVariety` by appending the `GoodReductionAwayFromS` input `hAbsSumLe`, and `up` at original lines 18–20 is monotonicity of $(2r)^cC(S)$ in $c$ from `Nat.pow_le_pow_right`.
+The returned triple at original lines 27–30 is, in order, the bounded relation weakened from exponent $f$ to $f+g$ by `SizeBound2.up` and `up`, the birational set $T$ weakened by `c' := c.trans (exp_le_exp.2 (up _ le_add_left))`, and the selected set $T'$ with cardinality `(Nat.cast_le.2 l).trans c'` and the isomorphism conclusion from `iso`.
+
+The public adapter then only translates predicates.
+[`Statements.ShafarevichVarietiesProvedB 6–22`](../Edition/Statements/ShafarevichVarietiesProvedB.lean#L13-L29) is fifteen definitional equalities proved by fifteen `rfl`s: `subst`, `cond`, `Regular`, `GeneralType`, `IsSaturated`, `tangent`, `move`, `IsFunctionField`, `Birational`, `Smooth`, `GoodOutside`, `Local`, `SameModel`, `Generate`, `Isomorphic`.
+`isSmooth_iff_imported` at original lines 24–26 rebuilds the structure from its two fields in both directions.
+Only that smoothness conjunct changes in `IsGeneral` and `IsCanonicallyPolarised`, handled by `and_congr … Iff.rfl` at original lines 28–34; `IsMinimalSurface` adds `and_congr (general_variety_iff_imported 2 d I) Iff.rfl` at original lines 36–38, and `IsRigid` combines the two by `or_congr` at original lines 40–42, preserving the conjunct $n=2$.
+In `generalCase_iff_imported` at original lines 44–55 both directions keep the same $G$, the same computability proof, and the same $T,T'$ with their cardinality bounds; only the hypotheses are converted, by `.2` in one direction (original lines 49–50) and by `.1` in the other (original lines 54–55).
+`published_result` at original lines 60–61 is `iff.2`, applied to `CollectedHeightResults.importedShafarevichForVarieties`, which [`P.M78656 18`](../Edition/P/AdditionalResults/C/CollectedHeightBoundResults.lean#L23) defines as `importedLogarithmicGeneralBound`; this closes Part B at exactly the $G$ of `P.M07013`.
 
 For the two counting arguments, locate part 2 of the [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
