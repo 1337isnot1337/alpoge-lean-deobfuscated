@@ -27247,7 +27247,7 @@ w397753	VolumeApproximationByCoverDegree
 w397755	discriminantToLargeConductorRatio
 w397761	derivativeDivisibility
 w397762	indicator_nonneg3
-w397768	place_polynomial_eval_bound
+w397768	place_aeval_derivative_eq_one_of_separable
 w397777	div_le_one_of_le2
 w397782	jacobian_det_is_homogeneous2
 w397785	ringHom_aeval_comm2

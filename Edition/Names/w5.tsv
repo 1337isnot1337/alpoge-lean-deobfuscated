@@ -1215,7 +1215,7 @@ w504406	open_app_le_top_bijective
 w504408	smooth_of_nonempty_smooth_locus
 w504411	cross2_smul_left
 w504413	hSigmaPtMomentZero
-w504414	place_le_one_iff_order_nonneg
+w504414	place_lt_one_iff_zero_lt_order2
 w504417	fstHom2
 w504419	hecke_fixed_points_finite
 w504422	padIdentity_map
@@ -2736,7 +2736,7 @@ w509993	threePointApprox_holds
 w509994	hHeightInt
 w510000	log_height_coord_le_of_first_eq_one
 w510005	prime_pow_mul_compl_eq_top
-w510010	place_order_pos_iff
+w510010	place_order_npow
 w510014	hEDef10
 w510021	weighted_sum_single_both
 w510024	append_tail_target_obj_eq
@@ -2946,7 +2946,7 @@ w510739	aeval_smul_of_homogeneous11
 w510741	hEvalZ
 w510751	finrank_tower_restrict_scalars
 w510753	hFlatRep
-w510755	place_value_dim_eq_zero
+w510755	place_aeval_le_one_of_le_one
 w510757	hIter9Bound
 w510758	to_real_of_integral_lift
 w510759	low_algebraMap_eq
@@ -8300,7 +8300,7 @@ w529999	LaurentRing
 w530000	theta_height_consequence_of_comparison
 w530002	hPrimeEstimate
 w530004	indicatorStep_le_one
-w530008	place_bound_of_integral_closure
+w530008	exists_prime_mem_iff_place_lt_one
 w530009	scaled_period_pair_one
 w530012	WeightedMinorSubmodularity
 w530014	eventually_linear_log_le_sq
@@ -22336,7 +22336,7 @@ w580268	valuation_eq_one_of_inv_mem2
 w580270	chart_pullback_and_cone_immersion
 w580271	hVStep
 w580279	hVDecomp
-w580280	function_order_inv
+w580280	function_le_one_iff_order_nonneg
 w580281	hNGEq
 w580283	TracePowerValuationBound
 w580284	bounded_specialization_none
@@ -25106,7 +25106,7 @@ w590361	linForm
 w590363	rpow_error_le_smaller_rpow
 w590365	image_subset_invariant
 w590375	map_coordinate_poly_congr
-w590377	base_place_order_comparison
+w590377	base_place_nonzero_const_eq_one
 w590389	hPairAux14
 w590397	conj_add2
 w590398	twisted_deriv_one

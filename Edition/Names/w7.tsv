@@ -11734,7 +11734,7 @@ w742583	PowerSumVanishingSplitsClasses
 w742584	exists_local_section
 w742588	restrict_eq_zero_of_aeval_eq_zero
 w742592	hEvaluation
-w742593	base_place_order_add_bound
+w742593	base_place_le_one_iff_order_nonneg
 w742595	augmentedHomogenization
 w742597	hDNeZero
 w742600	complexMat_mul_ad
@@ -16801,7 +16801,7 @@ w760895	FarPlacesFew
 w760896	hAdjoinStable
 w760904	hLocC
 w760907	hPolarTwoOne
-w760915	uniformizer_value_lt_one
+w760915	place_le_uniformizer_of_lt_one
 w760917	hRestrict3
 w760918	hSuppSub
 w760919	realization_of_finite_restrictions
@@ -24509,7 +24509,7 @@ w788490	split_inf_eq_inf
 w788495	one_lt_valuation_of_order_neg2
 w788502	slash_invariant_congruence
 w788510	singleUpperShear
-w788511	function_order_div
+w788511	function_le_iff_order_ge
 w788513	hCoordinateSpec
 w788516	conjugated_block_intertwine
 w788518	powerGrading_gradedMonoid
@@ -27278,7 +27278,7 @@ w798216	hOrderZero7
 w798218	shift_neg_shift
 w798219	adjugate_derivation_div_eq_ratio
 w798220	hN2Aux
-w798222	base_place_order_nonneg
+w798222	base_place_const_le_one
 w798242	hGEllLeGPrime
 w798248	layered_point_reduces_to_zero
 w798249	complex_shift_mem_domain

@@ -12976,7 +12976,7 @@ w846485	DiscriminantBoundOfInertia
 w846486	derivZeroOfCoordZero
 w846487	zero_sum_min_le_integral_sums
 w846488	hOneLeSixteenthPow
-w846490	valuation_inv_gt_one_of_not_mem
+w846490	valuation_subring_eq_one_of_inv_mem
 w846492	hMatrixScale2
 w846496	hMemTraceIff
 w846498	hTLBound
@@ -14399,7 +14399,7 @@ w851705	hMemRange6
 w851706	hYMem3
 w851709	boundary_center_blowup_proj_one
 w851710	growthProfile_drop_le_sum_tail_drop
-w851711	place_lt_one_iff_order_pos
+w851711	place_one_lt_iff_order_neg
 w851718	max_valuation_eq_base_max
 w851720	unindexed_beta_log_sum_lower_bound
 w851722	survives_swap
@@ -15432,7 +15432,7 @@ w855617	int_mod_fin_coe
 w855623	isMonicPole_map
 w855624	smul_linComb
 w855625	derivation_bounds_hold
-w855627	place_order_zero_iff
+w855627	place_order_inv_eq_neg
 w855628	hE2Eq
 w855632	toFiltration_F
 w855639	normFromZero_stack_sq_le
@@ -22586,7 +22586,7 @@ w881512	hbSpec14
 w881516	GenusBoundedByGoodFamilyDegree
 w881517	pderiv_coeff_sum_le
 w881521	noGeneralTypeSubfield
-w881530	normalized_place_residue_constant
+w881530	place_derivation_le_derivation_uniformizer
 w881538	RationalTorusFromCommuting
 w881539	AbcQuadrupleTower
 w881542	exists_derivation_formally_etale

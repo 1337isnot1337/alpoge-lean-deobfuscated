@@ -2630,7 +2630,7 @@ w609449	hQPrimeLe
 w609453	cut_out_in_weight_pull_path
 w609463	restrictedRel
 w609465	factorial_power_lt_twice_nat_abs
-w609467	base_place_order_pos
+w609467	base_place_int_le_one
 w609468	approximation_coarse_bound
 w609471	map_rescaledSupportFiber_step_le
 w609473	reindex_vars
@@ -3315,7 +3315,7 @@ w611831	compat_valuation_bound
 w611834	FixesPrimeToPlaceTorsion
 w611837	gram_sub_const_eq
 w611838	mul_vec_eq_zero_iff_relation_zero
-w611841	place_order_pow
+w611841	place_le_one_iff_zero_le_order
 w611844	prod_is_probability
 w611847	basicIndex_frameValue_eq_sum
 w611853	DualChainSymmetry
@@ -7995,7 +7995,7 @@ w628616	exists_descent_of_aut_invariant
 w628617	det_unit_and_inverse_of_right_inverse
 w628619	hRangeSubset4
 w628625	g2_eq_of_lattice_eq
-w628633	bivariate_aeval_expansion
+w628633	bivariate_aeval_mem_adjoin
 w628636	hExtension14
 w628641	norm_theta_half_of_mod_two_eq
 w628644	hSigmaExpand
@@ -13829,7 +13829,7 @@ w649769	relativeDegree
 w649772	point_map_block_diag_concat
 w649775	castReal_kroneckerConj_adMatrix
 w649778	hCompositeStalkMap
-w649779	place_parameter_pole_bound
+w649779	pow_dvd_iff_le_place_order_aeval
 w649781	mk_decomposed_and_parabolic
 w649782	FixedPrimeProductCountReduction
 w649785	hWSpec5
@@ -22280,7 +22280,7 @@ w679872	hMapInj
 w679873	extendedTaylorHom
 w679877	hResidueNe
 w679883	mem_stabilizers_of_nonneg_graded
-w679890	derivation_determined_by_generator
+w679890	derivation_generator_ne_zero
 w679892	stepInput
 w679894	mem_strict_support_off_center_iff
 w679898	g2_mem_valuationSubring
@@ -26664,7 +26664,7 @@ w695615	genericCoords2
 w695619	exists_admissible_locus_in_saturation
 w695621	common_divisor_gap_reduction_holds
 w695627	explicit_le_translate_count_constant
-w695630	exists_prime_of_integral_closure
+w695630	place_eq_of_lt_one_iff_on_integral_closure
 w695632	prod_lift_comp_galois_eq_prod
 w695633	hLogTwoLt3
 w695634	octic_balance_derivative_identity

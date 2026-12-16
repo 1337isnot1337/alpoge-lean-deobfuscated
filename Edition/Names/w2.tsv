@@ -5976,7 +5976,7 @@ w221816	common_affine_embedding_refinement_aux
 w221817	kappa17_cast_eq
 w221819	countable_torus_elements
 w221824	exists_preimage_of_mem_regular
-w221825	place_order_nonneg_iff
+w221825	place_eq_one_iff_order_eq_zero
 w221828	height_outside_locus_of_conductor
 w221829	hWitnessAux3
 w221830	holomorphic_ev_section_of_homogeneous
@@ -10360,7 +10360,7 @@ w237730	mem_span_exterior_products
 w237733	norm_term_smul_le
 w237735	twisted_exp_eq_exp_of_deriv_zero
 w237736	order_neg_of_dim_zero_of_one_lt
-w237737	integral_closure_is_dedekind
+w237737	exists_prime_center_of_aeval_lt_one
 w237742	toFrac_eq_zero_iff
 w237743	transport_of_value_condition
 w237745	hDegBound
@@ -15575,7 +15575,7 @@ w256165	fourierSample_decay
 w256168	thetaScalingStep
 w256175	height_unit_equation_vector_le
 w256183	weightedHomog_mul_mem
-w256187	base_place_order_inv
+w256187	base_place_order_npow
 w256188	pullbackApprox_monotone
 w256189	mem_of_fixed_by_aut_over_intermediate
 w256195	hqLeScaled

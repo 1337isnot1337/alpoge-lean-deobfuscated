@@ -336,7 +336,7 @@ w001147	PlaneCurveGenus
 w001151	cone_vanishing_mul_iff_factor
 w001156	ShiftedCriterionOfStarCoordinates
 w001157	fieldExtension_compatible_aux
-w001160	base_place_order_div
+w001160	base_place_order_inv_eq_neg
 w001166	next_of_partner_mem
 w001174	hSecondFamilyYEq
 w001177	one_le_of_towerSize_sq_le
@@ -2194,7 +2194,7 @@ w007897	HasRegularIndependentForms
 w007899	homogeneous_aeval_of_degree_one
 w007903	atypical_framework_holds
 w007904	square_step_value_comparison
-w007907	place_order_inv
+w007907	place_lt_one_iff_zero_lt_order
 w007908	prod_ico_eq_prod_nonzero_zmod
 w007910	clifford_word_bound_assembly
 w007911	TowerBounds4
@@ -8317,7 +8317,7 @@ w030100	hPos6
 w030102	subst_sub_aeval_trunc_eq
 w030104	ad_ratCast_mulVec
 w030109	exists_perm_roots_eq_of_preconnected
-w030117	function_order_pow
+w030117	function_eq_one_iff_order_eq_zero
 w030127	ad_mulVec_eq_commutator
 w030128	riemannTransformedArg
 w030134	cubefullGapTwoFromWeightedInequality
@@ -8671,7 +8671,7 @@ w031442	eigenvalue_int_of_sl2
 w031447	det_comp_clm
 w031451	rationalEisensteinSeries
 w031455	HankelCoeffIntegrality
-w031458	exists_local_constant_approximation
+w031458	place_order_derivation_of_order_pos
 w031466	boundedPrimeReductionStatement
 w031468	SubmultiplicativeStep
 w031474	HeightConjectureEquiv

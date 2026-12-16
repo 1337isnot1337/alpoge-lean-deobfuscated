@@ -1073,7 +1073,7 @@ w103792	norm_natCast_le_one8
 w103794	boolIndicator_sigmaTensor
 w103804	szpiro_power_exponent_eq
 w103809	eval_one_zero_homogenize_binary
-w103815	place_subtraction_bound
+w103815	place_eval_nested_polynomial_le_one
 w103818	dot_diagonal_mulVec
 w103826	ambient
 w103828	hFunction
@@ -4396,7 +4396,7 @@ w115814	cancelsOnSteps_boxSum
 w115818	nondegenerate_residual_u_family
 w115820	one_le_local_coefficient_product
 w115822	lowerBound2
-w115823	place_parameter_difference_order
+w115823	place_aeval_eq_pow_nat_degree_of_one_lt
 w115828	paired_cone_zero_zero
 w115832	stabilizerUnits
 w115841	wordTensor
@@ -15147,7 +15147,7 @@ w154496	deriv_comp_through_third
 w154499	two_norm_le_norm_sin_pi_mul
 w154500	exists_base_value_of_aeval_root
 w154501	maxCoordAbs
-w154508	base_place_order_zpow
+w154508	base_place_lt_iff_order_gt
 w154509	bounded_differential_of_mem_closure
 w154510	eventually_adjusted_section_bound
 w154514	nat_degree_le_bivariate_degree_bound
@@ -19110,7 +19110,7 @@ w168988	hBetaSpec
 w168990	nonvanishing_reduction_level_of_large
 w168991	cubic_differential_clear_denom
 w168996	local_pairing_sub_le_norm_mul_dist
-w168997	place_order_div
+w168997	place_lt_iff_order_gt
 w169000	primePowerSum
 w169006	residue_alg_hom_surjective
 w169011	gadgetCopy_shiftedStep_tensor
@@ -24280,7 +24280,7 @@ w187659	ComponentGermUniqueness
 w187661	hDegreeNeZero2
 w187676	boundary_entry_eq_restricted_ker
 w187678	withTensor_nsmul
-w187679	uniformizer_transcendental2
+w187679	place_lt_one_of_order_eq_one
 w187683	period_nondensity_and_density
 w187686	dimension_finiteness_of_const_bounds
 w187687	marked_transform_of_center_comap_top
@@ -25439,7 +25439,7 @@ w191786	SpecializedTaylorSeriesExistence
 w191792	CotangentCoefficientReduction
 w191799	combine_regular_system_blocks
 w191803	hEOneBound
-w191806	cubic_polynomial_eval_bound
+w191806	cubic_aeval_and_derivative_expansion
 w191809	cyclotomic_alternative_of_theta_data_proof
 w191812	gram_eq_zero_of_disjointGenerated
 w191813	iteratedLogDerivIdeal

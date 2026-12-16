@@ -7214,7 +7214,7 @@ w925674	torsion_valuation_transfer_of_inputs
 w925676	dim_eq_on_generated_submodules
 w925680	coeff_auxiliary_polynomial_map
 w925694	stage_hypotheses_block_scale
-w925696	place_order_sum_bound
+w925696	place_eq_iff_order_eq
 w925704	fiber_degree_lt_card_succ_bot
 w925706	exists_weight_vector
 w925707	two_le_absNorm_heightOne
@@ -16444,7 +16444,7 @@ w958995	normalizedEvaluation_fst
 w958998	pureModelHeights
 w958999	isPolyMap_ext_fst
 w959006	exists_common_denominator39
-w959010	base_place_order_sub_bound
+w959010	base_place_lt_one_iff_order_pos
 w959015	map_coordinate_delta_product
 w959021	exists_kerSubscheme_iso
 w959022	witt_comparison_of_scale_compatibility
@@ -17760,7 +17760,7 @@ w963786	weight_mul_degree_sq_le_iterate
 w963790	algebraMap_ne_zero5
 w963792	exists_circle_point_ge
 w963795	LargestPrimeOfValueRadical
-w963796	normalized_place_uniformizer_exists
+w963796	normalized_place_exists_residue_constant
 w963803	hEOneYLower
 w963804	cleared_mixed_eval_mem_filtration
 w963808	Definable2

@@ -12008,7 +12008,7 @@ w442933	actOn_intCast_eq_arithmeticAction
 w442938	mutually_indep_of_nondegenerate2
 w442939	J_mul_toR_of_isInfSymplectic
 w442940	low_coeffs_in_of_supported_in
-w442942	base_place_order_const
+w442942	base_place_eq_one_of_order_eq_zero
 w442948	hSubLt
 w442952	RescaledChartFiltration
 w442953	hSecondAtX
@@ -15910,7 +15910,7 @@ w456970	aeval_comp_ringHom
 w456977	ReducedProductMembership
 w456981	card_le_of_withinBounds
 w456987	congruence_elements_commute_with_endos
-w456989	place_nested_eval_bound
+w456989	place_eval_nested_polynomial_sub_le
 w456996	normSumEnd_mul_factor
 w456998	iad_sq_eq_neg_ad_sq
 w457002	RegularVanishingCriterion
@@ -17308,7 +17308,7 @@ w461908	AuxFieldAndModelExists
 w461916	exists_chart_differential
 w461921	matrix_eq_zero_of_aeval_eq_zero
 w461923	val_natCast_le_one5
-w461924	base_place_order_pow
+w461924	base_place_le_iff_order_ge
 w461929	tower_zero_bound_mono
 w461930	paired_fourth_power_identities
 w461931	subgroup_bounds_of_equation_height
@@ -24081,7 +24081,7 @@ w486214	hQThreeLeBigQ
 w486224	hSuppFinite3
 w486228	flat_supportedGradedCokernel
 w486229	weightedHeightBound
-w486233	place_aeval_bound
+w486233	place_le_one_of_aeval_lt_one
 w486235	cellCountingStatement
 w486241	exists_monotone_breakpoints
 w486242	hBound9_2
