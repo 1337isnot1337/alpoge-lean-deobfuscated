@@ -1,7 +1,8 @@
 /- Reading edition
 Establishes finite-renaming equivariance for reduction, least-upper-bound maps, canonical
 points, site pairings, and reduced partitions on an imported height-transfer site,
-together with a centered Gram upper bound and independence monotonicity.
+together with a centered Gram upper bound and independence monotonicity. The names
+reduce2, nu2, closure3 and pairing2 are archive names. The statements give their roles.
 -/
 
 module
