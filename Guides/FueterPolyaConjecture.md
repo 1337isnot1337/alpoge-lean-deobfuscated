@@ -500,10 +500,9 @@ Each input is proved by a one-line assembly. `w993062` applies `w039471` to a
 component extracted from `w439130.w340962.w966908`. `w963168` applies `w522608`
 to a fourfold component from `w439130.V.v651840`. `w199792` applies `w642079`
 (first argument the derivation input `w963168` itself) to components from
-`w387988.w897473`. So the dichotomy proof is the only one of the three that
-consumes another input. The components are black boxes here. Their statements
-are not reproduced, by design of this passage: the value is in the types and
-the consumption points.
+`w387988.w897473`. The dichotomy is the only assembly that passes one of
+these three results into another. Its proof takes the derivation input as an
+argument and then discards it, as the case split below shows.
 
 The assembly is the structure instance `w652370 : w836271`
 (`05/P.M37896:37–67`), which fills every named field of the reduction
@@ -547,12 +546,10 @@ and `L` supplies the exceptional polynomial for the cubic route.
 
 ### Upstream results used here
 
-This translation verifies every cited line above directly from the recovered
-source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here, apart from the components
-traced next.
+The three one-line applications above supply the derivation, finiteness and
+dichotomy inputs. Here is how each application works.
 
-One component is traced here. `w522608` (`05/P.M82312`, reading name
+**Logarithmic derivatives.** `w522608` (`05/P.M82312`, reading name
 [`padic_bound_from_log_deriv_control`](../Edition/P/Arithmetic/L/LogDerivativeValuationTransfer.lean#L13-L17))
 has type `PadicBoundFromLogDerivativeControl`
 ([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L19-L20)):
@@ -609,8 +606,43 @@ inequality holds. Multiplying by the positive degree $[F:\mathbb{Q}]$ clears the
 of at most $H_0$ for each coordinate of $p$. Every admissible triple therefore lies
 in the finite Northcott set, which is `w902384` for this $F$.
 
-- The remaining components inside the three supply proofs (`05/P.M48583:18–29`):
-  `w642079`, and the extracted components from
+**Dichotomy.** `w642079` (`05/P.M82456`, reading name
+[`integral_dichotomy_from_basis_bounds`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L140-L152))
+has type `IntegralDichotomyFromDualBasisBounds`
+([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L22-L24)):
+the derivation input, a regular dual basis existence statement, a trace dual
+criterion, and differential basis properties together imply the dichotomy
+`v209832`. The proof discards the derivation input. It applies the existence
+statement at $x$ to get basis data $\mathcal B$ with $\mathcal B.t = x$ whose
+scaled dual coefficients $\mathcal B.s\ a = x^{a_2} \mathcal B.\mathrm{dual}\ a_1$
+are all regular differential coefficients
+([`IntegralBasisData`](../Edition/P/Consequences/C/CurveDifferentialsAndTaylorDeterminants.lean#L17-L44)).
+It then splits on whether the index type
+$\mathcal B.\mathrm{Index2} = \sum_l \mathrm{Fin}(\mathcal B.d\ l - 1)$ is a
+subsingleton. If it is,
+[`exists_independent_integral_family`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L117-L138)
+gives the first alternative: a $k$-independent family of length
+$[K:k(x)]$ containing $x$, integral over $k[x]$, with each
+$\varphi_i / x$ integral over $k[x^{-1}]$. The family obtained by composing with the [index map](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L103-L115) sends $l = 0$ to
+$x$, a nonzero index with $\mathcal B.d\ l = 1$ to the basis vector
+$\mathcal B.\omega\ l$, and every other index to $1$. The subsingleton
+hypothesis makes the index map injective. By [positivity away from zero](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L96-L101), two nonzero indices with
+$\mathcal B.d\ l \ne 1$ would each give an element $(l, 0)$ of `Index2`, so
+their first coordinates coincide. If `Index2` is not a subsingleton, two distinct indices $a, b$
+give $\alpha = \mathcal B.s \circ ![a, b]$. Independence of $\alpha$ is the
+first differential basis property composed with the injective map $![a, b]$.
+The trace bound is the forward direction of the trace dual criterion at each
+$\alpha_i$: regularity of $\alpha_i$ puts
+$\alpha_i \cdot \mathrm{KaehlerDifferential.D}\ k\ K\ x$ in the local span at
+every valuation containing $k$, which supplies the criterion's hypothesis.
+The valuation bound $O.\mathrm{valuation}(x \alpha_i) < 1$ at valuations containing $k$ with
+$x \notin O$ is
+[`valuation_t_mul_regular_coeff_lt_one`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L63-L89)
+applied to the same regularity.
+
+The following inputs are used at their statements.
+
+- The hypotheses extracted at `05/P.M48583:18–29` from
   `w439130.w340962`, `w439130.V.v651840`, and `w387988.w897473`.
 - The valuation conditions `w534333` and `P.w317210` at
   `05/P.M89084:37–40` and the exceptional-polynomial condition
