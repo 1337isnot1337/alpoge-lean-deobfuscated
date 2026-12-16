@@ -172,6 +172,44 @@ Each implication is stated as a field of `PackingReductionLemmas` (`w836271`, [`
   * `CurveHeightBound` (`w040161`, archive lines 274–275; proved by [`curve_height_bound`](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L304-L322), `w836093`, `P.M98326 299–317`): $\mathrm{budget}(z)=1+|z_1|+|z_2|$ (`v115716`, [`P.M88718 30`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L36)) is at most $C(1+|\mathrm{val}\,f\,z|)^A$ ($A\in\mathbb N$) on integral zeros of irreducible $G$ once $\mathrm{val}\,f\,z$ avoids a finite set $E\subseteq\mathbb Q$.
   * `CurveCountAssembly` (`w050875`, archive line 282; proved by [`curve_value_sqrt_count`](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L297-L332), `w377090`, `P.M20918 291–326`): combines both with `IntegralPointBoundOffPolynomialCurves` ([`P.M88718 35–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L41-L43)) and `PolyDerivLowerCount` ([`P.M88718 100–102`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L106-L108), `w355330`) to prove `CurveValueSqrtCount` (`w048710`, archive lines 277–280), factoring $H\ne0$ into irreducibles, taking the union of their section lists $L$ and summing their constants $C$ (if $H$ is a nonzero constant unit, the factor set and $L$ are empty and $C=0$).
 
+**Integral parametrization off a finite set.** [`integral_parametrization_cofinite`](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L23-L83) (`P.M18849 17–77`) first replaces the given pair by a primitive pair $(p_1,q_1)$.
+
+The replacement carries a common right factor and inverse data $A,B$ ([line 25](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L25)).
+
+The primitive pair still lies on $G=0$, and one component has positive degree ([lines 26–37](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L26-L37)).
+
+Since $G$ does not divide $B$ ([lines 38–40](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L38-L40)), their common integer zeros form a finite set. That finite set is the exception list. The returned parametrization rescales the parameter by a fixed denominator $a$ ([lines 52–54](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L52-L54)).
+
+At an integral zero $z$ outside the exception list, $B$ does not vanish ([lines 55–56](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L55-L56)). A divisibility by $G$ then forces each component value at the ratio $A(z)/B(z)$ to equal the matching coordinate of $z$ ([lines 58–73](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L58-L73)).
+
+The denominator choice makes $aA(z)/B(z)$ an integer $t$, and evaluating the rescaled pair at $t$ returns $z$ ([lines 74–83](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L74-L83)).
+
+**Coordinate height from the value.** The proof of [`curve_height_bound`](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L304-L322) (`P.M98326 299–317`) bounds each coordinate separately and then adds the two bounds.
+
+The exceptional values are the union of the two finite sets, the constant is $1+K_0+K_1$, and the exponent is $n_0+n_1$ ([lines 306–312](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L306-L312)). Both powers are absorbed into the summed exponent since $1+|f(z)|\ge1$ ([lines 313–322](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L313-L322)).
+
+One coordinate bound starts from a linear combination of terms $x^i f^j$ that is divisible by $G$ and has at least one nonzero coefficient ([lines 139–141](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L139-L141)). It comes from a dimension count.
+
+The coefficient grid is smaller than the space of coefficient pairs, so the comparison map has a nonzero kernel ([lines 147–162](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L147-L162)).
+
+Take the highest row of coefficients that is not zero. Its polynomial in the value $r=f(z)$ is bounded below away from zero once $|r|$ is large ([lines 225–238](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L225-L238)).
+
+Small values of $r$ form the finite exception set, using a common denominator for values of $f$ at integer points ([lines 239–256](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L239-L256)).
+
+At a zero of $G$, the relation becomes a polynomial equation for the coordinate $x$ with coefficients depending on $r$ ([lines 257–272](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L257-L272)).
+
+A root bound then controls $|x|$ by $1$ plus the coefficient sum divided by $\varepsilon$, and the coefficient sum grows at most like $(1+|r|)^n$ ([lines 273–300](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L273-L300)).
+
+**Counting values factor by factor.** The proof of [`curve_value_sqrt_count`](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L297-L332) (`P.M20918 291–326`) treats one irreducible factor at a time. If the factor has a nonconstant polynomial parametrization, the integral parametrization above feeds the parametrized count.
+
+If not, the non-parametrized count applies with an empty section list ([lines 280–292](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L280-L292)).
+
+The section list for $H$ is the union over its irreducible factors, and the constant is the sum of the factor constants ([lines 300–314](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L300-L314)).
+
+Each counted value has a witness where some factor vanishes, so the value set is covered by the factor value sets ([lines 315–323](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L315-L323)). Adding the factor bounds gives the square-root count for $H$ ([lines 324–332](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L324-L332)).
+
+The helpers below these proofs stay cited by statement: the common right factor, the divisibility from a common parametrization, the finite common zeros, the root bound, and the two one-factor counts.
+
 * **Exceptional-form consequences ([`P.M88718 284–291`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L297)).**
   `ExceptionalFormConsequences` (`w517788`, archive line 291; proved by [`assemble_lattice_obstructions`](../Edition/P/Arithmetic/L/LatticeCollisionsForLinearSlices.lean#L309-L310), `w919885`, `P.M98101 303–304`) derives three facts from `CoordinateChangeTransport`: `LineFamilyNotInjective` (`w869498`, archive lines 284–285), `LineFamilyBoundedBelow` (`w448136`, archive line 287: `HasLinearRayFamily f S` plus `BddBelow (Set.range (val f))` on all of $\mathbb Z^2$ implies `IsCompositeOrQuadraticNorm f`), and `QuadraticFormNotInjective` (`w896656`, archive line 289).
   Only the middle conjunct `o₂ : LineFamilyBoundedBelow` enters `assemble_bounded_below_value_cases` ([`P.M88718 415–417`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L421-L423)); the other two serve the pairing theorems.
