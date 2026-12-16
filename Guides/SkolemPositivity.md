@@ -402,6 +402,24 @@ It also asks for the following bounds, in which $a,b,c,g,\kappa$ are evaluated a
 [`HasComputableMultSixBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L28-L30) (`w546337`, `P.M38139 22–24`) says that computable $a,b,c,g,\kappa$ with this property exist.
 It is proved by [`critical_class_parameters_computable`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L313-L339) at `P.M51448 308–334`, which is not traced here.
 
+**The parameters are computable.** The paragraph above cites `HasComputableMultSixBounds` but leaves its proof, [`critical_class_parameters_computable`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L313-L339) (`w634150`, `P.M51448 308–334`), unopened. In this module the reading lines are five higher than the archive lines. The proof does not choose new bounds. It takes the five functions that [`critical_class_parameter_bounds`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L126-L131) (`w967092`, `P.M51448 121–126`) already shows satisfy `MultSixNormalFormBounds`, and proves that each of them is computable.
+
+Write $M(k,H)$ for [`algebraicDataBound`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L205-L206) (`w064057`). The five functions are
+
+$$
+a=(M+1)^{k!+1},\qquad b=c=2\,(M+1)^{k!+1},\qquad g=\bigl(5(M+1)\bigr)^{2(k!+1)},\qquad \kappa=\bigl(3(M+1)\bigr)^{k!+1},
+$$
+
+with $M$ evaluated at $(k,H)$. Each is built from $M$, the factorial, constants, sums, products and powers.
+
+- Three closure facts come first ([lines 314–319](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L314-L319)). If $f$ and $g$ are computable, so are $f+g$, $f\cdot g$ and $f^g$, because `Primrec.nat_add`, `Primrec.nat_mul` and `primrec_nat_pow4` (`w252459`) are primitive recursive, and a primitive recursive function is computable.
+- $M+1$ is computable ([lines 320–321](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L320-L321)): [`algebraicDataBound_computable`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L263) (`w397850`) gives $M$, and adding the constant $1$ keeps computability.
+- $k!+1$ is computable ([lines 322–323](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L322-L323)): the factorial is primitive recursive (`primrec_factorial`, `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
+- $a$ is a power of these two, so it is computable, and $b=c=2a$ is a constant times $a$ ([lines 324–327](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L324-L327)).
+- $g$ raises $5(M+1)$ to the power $2(k!+1)$, and $\kappa$ raises $3(M+1)$ to the power $k!+1$ ([lines 328–333](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L333)).
+
+The last step ([lines 334–339](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L334-L339)) lists the five functions, the computability proofs `ha`, `hb`, `hb`, `hg` and `hκ`, and `critical_class_parameter_bounds`. So the parameters that the count-six search bound uses are not only explicit but computable, and the bound $N'(N,k,H)$ built from them is computable as well.
+
 **The search bound is computable.** The search theorem [`exists_negative_critical_index`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L183-L190) (stated at `P.M43685 177–184`) finds its index below [`criticalSearchBound`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L16-L17), which is
 
 $$
