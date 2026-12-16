@@ -69,6 +69,110 @@ Here $n>0$ supplies the index 0. If $x$ has small height then $y_0$ does too, by
 
 Homogenize in $X_b$ and multiply by one extra $X_b$ to include points off the chart. This gives the required polynomial outside $I$. `Statements.BombieriLangConjectureProvedA 6–51` converts the variety records and applies the equivalences to `w602599` and `w805179`. For one integer equation working over many fields simultaneously, see [the hypersurface construction](BombieriLangHypersurface.md).
 
+### Tracing the form conversion and the fixed-field product
+
+Two determinant identities do the coefficient work in `P.M78901`. Fix a basis $D_j$ of derivations and write $J(z)=\det(D_jz_i)$ for a tuple $z$, with $i$ indexing the entries and $j$ the derivations ([JacobianUnitCoordinateCover.lean#L127-L129](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L127-L129)). The logarithmic matrix has entries $D_jz_i/z_i$; factoring $z_i^{-1}$ out of row $i$ gives
+$$
+J_{\log}(z)=\det\big(D_jz_i/z_i\big)=J(z)\Big/\prod_i z_i
+$$
+([JacobianUnitCoordinateCover.lean#L158-L165](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L158-L165)).
+In particular, for the selected algebraically independent tuple $t$, $J(t)\ne0$ is imported from the transcendence-basis hypothesis (`P.M78901` original line 96).
+
+The wedge computation is then formal. Since $dt_l/t_l$ differs from $dt_l$ by the scalar $t_l^{-1}$ in the $l$-th factor,
+$$
+\bigwedge_l(dt_l/t_l)=\Big(\prod_lt_l\Big)^{-1}\bigwedge_ldt_l,\qquad
+\Big(\bigwedge_l(dt_l/t_l)\Big)^{\otimes m}=\Big(\prod_lt_l\Big)^{-m}\Big(\bigwedge_ldt_l\Big)^{\otimes m}.
+$$
+Hence
+$$
+f_i\Big(\prod_lt_l\Big)^m\Big(\bigwedge_l(dt_l/t_l)\Big)^{\otimes m}
+=f_i\Big(\bigwedge_ldt_l\Big)^{\otimes m}:
+$$
+the same pluriform, rewritten with the logarithmic wedge. What the logarithmic theorem actually tests is not this coefficient in isolation, but the quotient by $J_{\log}(\cdot)^m$. The proof implements the rewrite in exactly that form. It sets
+$$
+f'_i=f_iJ(t)^m\qquad(\text{original line 98}),
+$$
+the product that evaluating $f_i(\bigwedge dt)^{\otimes m}$ under the derivation basis produces, and proves
+$$
+\frac{f'_i}{J_{\log}(P.x\circ T')^m}=f_i\Big(\prod_lt_l\Big)^m
+\qquad(\text{original lines 141--147}).
+$$
+Indeed $P.x\circ T'=t$ (line 140), so $J_{\log}(P.x\circ T')=J(t)/\prod_lt_l$, and
+$$
+f_iJ(t)^m\Big/\Big(J(t)\Big/\prod_lt_l\Big)^m=f_i\Big(\prod_lt_l\Big)^m
+$$
+by the scalar cancellation `mul_pow_div_jacobian_pow` (JacobianUnitCoordinateCover.lean#L442-L443), using $J(t)\ne0$. This identity is the precise point at which the boundary factor $(\prod_lt_l)^m$ enters: it is not an extra hypothesis, it is forced by changing the wedge basis from $dt_l$ to $dt_l/t_l$.
+
+Regularity of $f'_i$ at divisorial valuation rings is the content of the supporting lemma at original lines 58--81, applied at lines 168--169. Fix a divisorial ring $O$. The ordinary regularity hypothesis represents
+$$
+f_iJ(t)^m=\sum_a c_a\prod_eJ(z_{a,e})\qquad(c_a,z_{a,e}\in O)
+$$
+(lines 68--73, obtained by evaluating the pluriform representation). The proof chooses, among the unit-normalised $t$ and all the $z_{a,e}$, a tuple $y$ maximising $O$-valuation of $J$; each coordinate is then replaced by $1+y_l$ when its valuation is not already $1$, which makes every coordinate a unit without changing $J$ (lines 13--57 of the same module: maximality at lines 26--27, unit adjustment at lines 35--40, Jacobian invariance at lines 41--44). For the resulting unit tuple $u$,
+$$
+\frac{f'_i}{J_{\log}(u)^m}
+=\frac{f'_i(\prod_lu_l)^m}{J(u)^m}
+=\Big(\prod_lu_l\Big)^m\sum_ac_a\prod_e\frac{J(z_{a,e})}{J(u)}\in O,
+$$
+because $J(u)$ has maximal valuation among the candidates, so every quotient $J(z_{a,e})/J(u)$ has valuation $\le1$ (lines 47--56). Since the $k=0$ factor is $P.x_b^0=1$, this membership is $f'_i/J_{\log}(u)^m\in O$, exactly the required local representation (lines 77--81). The valuation-maximisation lemma and the shift-invariance are proved in the traced module; the existence of the derivation basis and of the pluriform evaluation are the imported inputs `PluriFormEvaluation` and `DivisorialOverNumberField` in the lemma statement (original lines 58--68).
+
+The ratios do not change: $f'_i/f'_0=f_i/f_0$ because the common factor $J(t)^m$ is nonzero, so algebraic independence of the $f'$-ratios follows from that of the $f$-ratios (lines 170--171, via `pow_ne_zero` applied to $J(t)\ne0$). The selected tuple $t$ itself is lifted to the chart pair $P$ as follows. The pair $P$ built from the full generic tuple $w$ has coordinates $1$ followed by those $w_i$ that are generically nonzero ([ChartCoordinatesAndFunctionFieldEval.lean#L139-L144](../Edition/P/Vojta/C/ChartCoordinatesAndFunctionFieldEval.lean#L139-L144), [L180-L190](../Edition/P/Vojta/C/ChartCoordinatesAndFunctionFieldEval.lean#L180-L190)). Each $t_l=w(Tl)$ is nonzero because the $t_l$ are algebraically independent over $\mathbb Q$ (line 135; `ht.ne_zero`), so there is an index $T'l$ in $P$'s coordinates with $P.x(T'l)=t_l$ generically and with the same identification after every specialisation $w\mapsto w'$ (lines 136--140). The second, specialisation-uniform, clause is what later lets an exceptional relation on $P$-coordinates be read back on the $w'(Tl)=x_{Tl}/x_b$ (line 174).
+
+The size estimate for the new quotients is lines 148--167. Starting from $f_i=a_i/b'_i$ with $a_i,b'_i$ bounded at size $g$ in the tuple $w$ (line 151), the proof multiplies the numerator by $(\prod_lX(Tl))^m$ (lines 152--156), which is exactly the factor produced by the identity above. The product costs size $g+m\cdot n\le s$ where $s=G(G(Gg))$ (lines 108--110), and the box-estimate components destructured at line 111 then transfer the bounded quotient from relations in $w$ to relations in $P.x$ at size $s_2=G(Gs)$ (lines 157--159). Those transfer components are hypotheses (`BoxEstimates`), not proved in this module. Assembling them gives the logarithmic input package at lines 160--167: $P.M+1\le s_2$, $P.x\circ T'=t$ algebraically independent, all $P.x$ of size $s_2$ over $t$, and $m+0+(n+1)\le s_2$.
+
+Lines 172--178 now apply the logarithmic theorem (`ImportedLangVojtaWith`, the hypothesis `w833823`) to $s_2,P,T',m,f'$ and the specialisation. The only point needing care is the boundary term. The chart pair from $w$ has the trivial boundary family $r=1$, $g\equiv1$, $\deg\equiv0$ ([ChartCoordinatesAndFunctionFieldEval.lean#L186-L190](../Edition/P/Vojta/C/ChartCoordinatesAndFunctionFieldEval.lean#L186-L190)), and its truncated counting function is
+$$
+\frac1{[F:\mathbb Q]}\sum_v{}^{\!'} \log|\mathfrak p_v|,
+$$
+summed only over places satisfying, for the sole boundary index, $v_{\mathfrak p}(1)<v_{\mathfrak p}(y_b)^0$ in multiplicative valuation, i.e. $1<1$ — impossible, so the sum is empty and the count is $0$ ([ChartCoordinatesAndFunctionFieldEval.lean#L197-L212](../Edition/P/Vojta/C/ChartCoordinatesAndFunctionFieldEval.lean#L197-L212)). Lines 176--178 use precisely this: the summand $(Gs_2)\cdot\mathrm{truncCount}$ is rewritten by $h_0$ and `mul_zero` to $0$, then removed by `zero_add`. There is no analytic input here; the boundary was chosen trivially, so its contribution vanishes definitionally. The left branch (exceptional relation) is transferred back along $T'$ at line 174. In the pipeline assembly this is the step-|8 application of `p.w602599` to the logarithmic bound formed at step 7 from `p.lang` (`P.M77279` original lines 88--89): the logarithmic bound `p.lang` is an imported field of the auxiliary-estimates structure, and `P.M78901` is the conditional conversion that consumes it.
+
+It remains to pass from the auxiliary tuple back to the original projective point $x$ (lines 183--234). The generic tuple is $w(\mathrm{none})=\theta$, $w(\mathrm{some}\,i)=X_i/X_b$, and the specialisation is $w'(\mathrm{none})=\theta_F$, $w'(\mathrm{some}\,i)=x_i/x_b$ (lines 193--195); that $w'$ preserves polynomial relations is the imported specialisation lemma applied at line 195. On the height branch, rescaling by $x_b^{-1}$ does not change projective height (`Height.logHeight_smul_eq_logHeight`, line 212, using $x_b\ne0$), and dropping coordinates gives an inequality, not an equality:
+$$
+\log\mathrm{Height}(x)=\log\mathrm{Height}(x_b^{-1}\!\cdot x)\le\log\mathrm{Height}(\text{auxiliary tuple}).
+$$
+The lemma behind the inequality computes height on the support of a tuple and embeds that support into the auxiliary tuple ([ChartCoordinatesAndFunctionFieldEval.lean#L227-L239](../Edition/P/Vojta/C/ChartCoordinatesAndFunctionFieldEval.lean#L227-L239)). A scaled coordinate $x_l/x_b$ can be supported only when its generic counterpart $w(\mathrm{some}\,l)$ is nonzero: if $w(\mathrm{some}\,l)=0$ then $X_l\in I$ by the generic-vanishing criterion ([ChartCoordinatesAndFunctionFieldEval.lean#L278-L284](../Edition/P/Vojta/C/ChartCoordinatesAndFunctionFieldEval.lean#L278-L284)), the point $x$ annihilates $I$, hence $x_l=0$ (lines 214--219). So every possibly nonzero scaled coordinate is literally an entry $w'(\mathrm{some}\,l)$ of the auxiliary tuple, and no height is lost by the drop. Dividing by $d=[F:\mathbb Q]>0$ (lines 205--206, 230--231), using $1\le|\mathrm{disc}\,F|$ so $1+\log|\mathrm{disc}\,F|\ge0$ (lines 207--210), and dominating the iterated growth by $G'$ (lines 221--229) gives the stated bound at lines 233--234.
+
+For the product assembly in `P.M47828`, first note how the coefficients $f_i$ are obtained from abstract pluriforms (lines 296--314). With a derivation basis dual to the transcendence basis $t$ (line 302), the evaluation map sends $(\bigwedge dt)^{\otimes m}$ to $1$: the homogeneous evaluation at the constant tuple $t$ returns $J(t)$, and duality makes that determinant $1$ (lines 304--306). Setting $f_i=\mathrm{ev}(\omega_i)$ (line 307), injectivity of evaluation gives $\omega_i=f_i\cdot(\bigwedge dt)^{\otimes m}$ (lines 308--310), and the independence and regularity hypotheses rewrite verbatim to the coefficient tuple (lines 311--314). Evaluating at the dual basis is what normalises the wedge to $1$; the existence of the evaluation maps is imported.
+
+The dual basis used above is constructed, not assumed, in the same module
+(original lines 256--294; [BombieriLangFromChartHeightBounds.lean#L262-L300](../Edition/P/Vojta/B/BombieriLangFromChartHeightBounds.lean#L262-L300)).
+Algebra $\mathbb Q[T_1,\dots,T_n]$ acts on $K$ through evaluation at $t$; injectivity
+is algebraic independence, and $K$ is algebraic over $\mathbb Q(t)$ because $t$ is a
+transcendence basis, extended to the fraction field (lines 259--276). The polynomial
+ring is formally étale over its fraction field by localisation, and $K$ is separable
+algebraic over it, so the composite is formally étale (lines 277--282). Kähler
+differentials therefore base-change: the transported basis satisfies
+$b_i=D(t_i)$ for the universal derivation $D$ (lines 283--290), and mapping the
+dual basis through the linear-map/derivation equivalence gives derivations
+$D_j$ with matrix $(D_jt_i)=1$ (lines 291--294). That identity matrix is precisely
+the statement $J(t)=1$ used to normalise evaluation at $t$ above; for a general
+tuple $z$ the same basis gives $J(z)=\det(D_jz_i)$.
+
+The quantitative bound is then assembled at lines 417--446. One chooses $b$ with $X_b\notin I$, a primitive element $\theta$, and a coordinate transcendence basis $T$ (lines 420--422); for each of the finitely many generic coordinates $w_o$ one chooses a size $g_a(o)$ bounding its relation over $t$, and for each $f_i$ a size bounding its rational expression in $w$ (lines 429--430). Taking
+$$
+g=M+m+\sum_og_a(o)+\sum_ig_i
+$$
+(line 435) dominates every individual size, since each summand is at most the total sum (lines 431--434, used with `omega` at lines 436--438). Feeding this $g$, the forms $f_i$, and the field $F$ into the chart alternative yields, for every point $x$ with $x_b\ne0$, either a bounded exceptional relation on the ratios $y_l=x_{Tl}/x_b$ or $\log\mathrm{Height}(x)/d\le G(g+d)(1+\log|\mathrm{disc}\,F|)$; clearing the division by $d>0$ gives the unnormalised bound $C=d\,G(g+d)(1+\log|\mathrm{disc}\,F|)$ used below (lines 439--446). Crucially $g$ and $E=Gg$ are fixed before $F$ and before any point $x$.
+
+Fix now $F$, $E$, $C$ and the chart alternative hypothesis (lines 363--369). The two finite sets are
+$$
+S=\{H\in\mathbb Z[Y]:H\ne0,\ H\text{ bounded at size }E\},\qquad
+U=\{u\in F:\log\mathrm{Height}_1(u)\le C\}.
+$$
+$S$ is a finset because a bounded polynomial has exponents $\le E$ in each variable and coefficients bounded in absolute value by $2^E$, so coefficient tuples inject into a finite box (BombieriLangFromChartHeightBounds.lean#L48-L82); it is defined at line 372 by filtering that finset. $U$ is a finset by the imported finiteness of bounded-height elements in a number field, `NumberField.finite_setOfPred_logHeight₁_le` (line 373). Every $u\in U$ is integral over $k$ (finite dimensionality over $\mathbb Q$, then tower, lines 374--375), so each minimal polynomial $\mathrm{minpoly}_k(u)$ is nonzero and vanishes at $u$ (lines 377--380). Form
+$$
+H(Y)=\Big(\prod_{u\in U}\mathrm{minpoly}_k(u)\Big)(Y_{\ell_0})\cdot\prod_{H\in S}H(Y),
+\qquad \ell_0=\langle0,h_n\rangle\ (\text{line 371}),
+$$
+where the $H\in S$ are mapped $\mathbb Z\to k$ (lines 376--388). The index $\ell_0$ exists only because $n>0$; it is the first chart ratio at which the small-height alternative will be read off. Evaluation splits as a product (lines 383--387), and homogenisation in $X_b$ (lines 316--351: each monomial $a$ of $H$ is replaced by $\mathrm{coeff}_a X_b^{D-|a|}\prod_lX(Tl)^{a_l}$ with $D$ the total degree, homogeneous of degree $D$, and evaluating at $x$ with $x_b\ne0$ factors out $x_b^D$) produces a homogeneous $Q$ with
+$$
+\mathrm{eval}_xQ=x_b^{D}\cdot H(y),\qquad y_l=x_{Tl}/x_b,
+$$
+and the final polynomial is $X_bQ$, homogeneous of degree $D+1$ (lines 388--391).
+
+Nonvanishing outside $I$ is lines 392--402. At the generic point ($X_b\ne0$ there, lines 392--393), the factors are $X_b$, $X_b^D$, $p(Y_{\ell_0})$ and $\prod_{H\in S}H(t)$, where $t_l$ are the generic ratios. The ratio tuple $t$ is algebraically independent over $k$ (lines 395--396, transported from $h_T$ along the fraction-field inclusion), so $t_{\ell_0}$ is transcendental over $k$; if $p(t_{\ell_0})=0$ then $p=0$ by `transcendental_iff`, contradicting line 377. Each $S$-factor is nonzero for the same reason: if a mapped $\bar H$ vanished at $t$, algebraic independence forces $\bar H=0$, and injectivity of $\mathbb Z\to k$ on coefficients forces $H=0$, excluded by the filter in $S$ (lines 399--402). Hence $X_bQ\notin I$.
+
+Vanishing at every $F$-point is lines 403--415, by cases. If $x_b=0$ the prefactor $X_b$ vanishes. Otherwise $\mathrm{eval}_x(X_bQ)=x_b^{D+1}H(y)$ by homogenisation, and the chart alternative at $x$ gives the two cases: an exceptional $H\in S$ vanishing at $y$ kills its factor in the second product (lines 408--412); or $\log\mathrm{Height}(x)\le C$, in which case $\log\mathrm{Height}_1(y_{\ell_0})\le\log\mathrm{Height}(x)\le C$ by the ratio-height lemma (lines 353--361: $\log\mathrm{Height}_1(x_i/x_b)$ is the height of the pair $(x_i,x_b)$, a composition of $x$, hence at most $\log\mathrm{Height}(x)$), so $y_{\ell_0}\in U$ and the minimal-polynomial product vanishes at $y_{\ell_0}$ (lines 413--415). Thus the single polynomial $X_bQ$, depending on $F$ through $U$ (and through $C$), vanishes on all $F$-points and lies outside $I$. The box transfers, pluriform evaluation, logarithmic inequality, and bounded-height finiteness are imported hypotheses; the determinant algebra, the $(\prod t_l)^m$ factor, the empty truncated count, the height comparison, and the product/homogenisation argument are proved in the traced lines.
+
 ## Part B in project-01
 
 ### Logarithmic finiteness over finitely generated fields
