@@ -961,6 +961,43 @@ the total bound $K+e$ on $P$. In the
 with the base exponent-zero case, where the Frobenius power is $1$
 and the total bound $k$ on $P$ suffices.
 
+#### Evaluating the representative and closing the depth-two branch
+
+At the integer factor-system point, the
+[relation check](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L34-L61)
+(`P.M78530 28–55`) proves all relations vanish before passing to
+Witt coordinates. The value slot is $F(x,y)$ by evaluation after
+renaming, and the divisor and cofactor slots multiply to $y$
+by the splitting theorem and $y>0$. In the group indexed by $j$,
+the grouping theorem gives $U_j^j\mid F(x,y)$; the other slot is
+the exact quotient, so their product recovers the value slot.
+
+[`relation_ideal_vanishes`](../Edition/P/Roth/W/WittRelationIdealVanishing.lean#L50-L67)
+(`P.M13869 44–60`) sends each Witt coefficient of an evaluated
+relation to zero. The relation-space weight is measured in the
+relation coordinates before substitution. Its lower bound of $1$
+rules out a constant term, so the polynomial vanishes when those
+coefficients are set to zero. Multiplying by the other weight-bounded
+factor still evaluates to zero, placing $J_k$ in the kernel. The
+[evaluation compatibility lemma](../Edition/P/Roth/F/FactorSystemEvalCompat.lean#L14-L24)
+(`P.M32421 9–19`) checks that the two renamed binary variables still
+evaluate to the Witt coordinates of $x,y$. Hence
+[`depth_two_factor_aux_of_estimates` at the point](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L149-L152)
+(`P.M78530 143–146`) uses $\operatorname{rename}(\mathcal A)-P\in J_k$
+to conclude that $P$ has the same nonzero evaluation as $\mathcal A$.
+This is why replacing the certificate by $P$ does not lose the
+nonvanishing witness.
+
+The [component assembly](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryComponents.lean#L53-L59)
+(`P.M25128 47–53`) takes $h,e,\nu$ from the parameter theorem
+and passes its bounds, including $R(K+e)\le k$ and $2\le r$, to the
+uniform auxiliary construction. It returns the factor parameter
+conditions and the uniform nonvanishing bound together.
+[`depth_two_factor_aux_exists`](../Edition/P/Roth/M/MainBoundsAssembly.lean#L56-L58)
+(`P.M24323 50–52`) supplies those components to produce the depth-two
+existence theorem used in the binomial and square-root alternatives
+above.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
