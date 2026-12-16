@@ -1439,8 +1439,31 @@ the estimate to
 two explicit terms `14·m·(35·m^3)·(1/(1200·m^6))/s.N` and `2·(35·m^3)·(1/(1200·m^6))`, and only then
 is absorbed (`P.M03919:58–61`). A second weighted-ratio step, using the scaling bound `hs` obtained
 from `w700763` at `P.M71893:17` and applied at `P.M71893:47`, passes from `1/m_T` to `1/T.k`
-(`P.M71893:67–79`). The scaling bound `w680903` and the weighted-ratio lemmas `w733290`, `w915868`,
-`w739605` are used at their types here; their proofs are not opened in this subsection.
+(`P.M71893:67–79`). The scaling bound `w680903` is used at its type here.
+
+The three weighted-ratio lemmas are short. Write $S = \sum_f c_f$ for the weight total of a rule,
+with every $c_f \ge 0$.
+[`rule_inequality_perturbation`](../Edition/P/Arithmetic/R/RuleInequalityPerturbationBoundsPart2.lean#L37-L53)
+(`w915868`, `P.M81095:32–48`) moves a rule inequality $(S-\gamma)R \le \sum_f c_f(a_f+b_f) + e$ to
+values $R', a'_f, b'_f$ that are each within $\delta$ of $R, a_f, b_f$. A list induction,
+[`weighted_pair_sum_perturbation_le`](../Edition/P/Arithmetic/R/RuleInequalityPerturbationBoundsPart2.lean#L20-L35)
+(`P.M81095:15–30`), gives $\sum_f c_f(a_f+b_f) \le \sum_f c_f(a'_f+b'_f) + 2\delta S$, and
+$(S-\gamma)(R'-R) \le |S-\gamma|\,\delta$, so the error becomes $e + (|S-\gamma| + 2S)\,\delta$. In
+`w132419` the first explicit term above is $e$ and the second is $\delta$.
+[`combined_rule_error_le_inv_m`](../Edition/P/Arithmetic/R/RuleInequalityPerturbationBoundsPart2.lean#L55-L85)
+(`w739605`, `P.M81095:50–80`) then absorbs them. It assumes $1 \le k \le m$, $1 \le m\cdot s.N$,
+$0 \le C \le k^2$ and $0 \le \gamma \le k$. The term $e$ equals $490/(1200\,m^2\,s.N)$, which is at
+most $490/(1200\,m)$ because $m\cdot s.N \ge 1$. Since $|C-\gamma| + 2C \le 3m^2$, the second
+contribution is at most $3m^2\cdot 70/(1200\,m^3) = 210/(1200\,m)$, and the two add to
+$700/(1200\,m) \le 1/m$.
+[`weighted_ratio_error_bound`](../Edition/P/Arithmetic/W/WeightedSumScalingErrorPart2.lean#L31-L46)
+(`w733290`, `P.M54510:26–41`) is the rescaled form used at `P.M71893:67–79`. It assumes a scale
+$l_0 > 0$ with $|R - l_0 D| \le \eta\, l_0$ and each $a_f, b_f$ within $\eta\, l_0$ of
+$l_0 a'_f, l_0 b'_f$. The same induction,
+[`weighted_sum_le_scaled_add_error`](../Edition/P/Arithmetic/W/WeightedSumScalingErrorPart2.lean#L10-L29)
+(`P.M54510:5–24`), followed by division by $l_0$, gives
+$(S-\gamma)D \le \sum_f c_f(a'_f+b'_f) + (|S-\gamma| + 2S)\,\eta + e/l_0$. In `w316807` the scale
+$l_0$ is the scaled relative mass, $\eta = 1/(20\,T.k^4)$ and $e = 1/m_T$.
 
 **Step 2: approximate rules give denominator vanishing.**
 [`uniform_bound_of_length_bound`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L56-L110)
@@ -1492,7 +1515,7 @@ result as `hB` to `w024765` (see
 `P.M84219` then specialises `hB` at `P.M84219:172–176` and consumes it at `P.M84219:236–237`.
 Downstream, `w205976` (`P.M11723:288–293`) only enlarges constants in the resulting bound. The
 principal remaining named inputs used at their types in this exposition are `w282740`'s inputs,
-`w733290`, `w915868`, `w739605`, `w680903`, `w715643`, `w496967`, `w837817` (`P.M91207:297–299`),
+`w680903`, `w715643`, `w496967`, `w837817` (`P.M91207:297–299`),
 and the hypotheses of `w747823`. With those inputs and the stated changes of parameters, the cited modules give the following sequence of reductions
 `w561528 → w196341 → w072665 → w265919 → w509073`. The first step uses the uniform slope hypothesis `w175935`, not a single instance of `w561528`.
 
