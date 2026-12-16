@@ -352,6 +352,114 @@ is in the product approximation ideal at `t`
 ([`P.M47548:241–279`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L254-L292)), which is
 `productVanishingStatement` ([`P.M75506:68–76`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L78-L86)).
 
+### 4. Counting, derivative shift, assembly (`P.M49390`, `P.M06143`, `P.M48899`, `P.M09670`, `P.M22246`, `P.M22415`)
+
+**The auxiliary polynomial.** Index sets are `indicesOfExactWeight p n e = {a | indexWeight p 1 a = e}` and the low first-slot
+subset `exactWeightIndicesFirstSlotLt p n e ν`
+([`P.M49390:10–14`](../Edition/P/ExplicitBounds/W/WittIndexCountingAndEmbeddingCriteria.lean#L15-L20)). The embedding criterion
+asks for an algebra map `σ` that is injective, preserves exact weight, and carries the first-variable approximation ideal at `ν`
+into the ideal of a linear Witt form `α·X₀ + β·X₁`, for every `α, β` not both zero at level `0`
+([`InjectiveCoordinateChange`](../Edition/P/ExplicitBounds/W/WittIndexCountingAndEmbeddingCriteria.lean#L22-L34),
+`P.M49390:16–25`). It is supplied by a Witt matrix pullback: if `IsUnit B.det`, `matrixPullback B` is injective
+([`P.M06143:111–118`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L126-L133)); it preserves exact weight
+because Witt coordinates pull back to weighted homogeneous polynomials of the same weight
+([`P.M06143:143–151`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L158-L167)); and it carries the
+first-variable ideal to the linear-form ideal, since the zeroth row of `B` is that linear form
+([`P.M06143:167–181`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L186-L204)). Taking `B = !![α, β; 0,
+1]` (determinant `α`) or `!![α, β; 1, 0]` (determinant `−β`) according to which of `(α)₀, (β)₀` is nonzero proves the criterion
+([`exists_injective_coordinate_change`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L208-L221),
+`P.M06143:185–198`).
+
+With these `σ_i`, let `U_i` be the image of the exact-weight monomials of first-slot weight `≥ ν`. Each `U_i` has the same finrank
+as that monomial space, and lies in the `i`-th linear approximation ideal
+([`P.M48899:117–129`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L131-L144)). A finrank induction over
+subsets of factors shows the exact-weight space has finrank at most the intersection's finrank plus `|s|·(#low-slot indices)`; if
+`d·(#low) < (#exact)`, the intersection of the exact-weight space with all `U_i` is nonzero
+([`P.M48899:130–163`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L145-L178)). Any nonzero `Q` there is
+a nonzero exact-weight-`e` polynomial in every linear-form ideal at `ν` — `existsAuxPolynomial`
+([`P.M75506:52–57`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L61-L67)) — and
+([`aux_exists_of_count`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L180-L187), `P.M48899:165–172`)
+reduces this to the counting inequality.
+
+The counting inequality is proved by tilting. Split off the base index `(1, 0)`; the remaining `2n−1` indices carry tilted weights
+`(1 + lam·1_{first slot})·coordWeight`
+([`tiltedWeight`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L80-L86), `P.M09670:74–80`). Restricted to
+non-base indices, an exact-weight index has tilted weight `indexWeight₁(a) − a(base)·coordWeight(base) + lam·indexWeight_first(a)`
+([`weight_restrictNonbase`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L95-L108), `P.M09670:89–102`), so
+low-first-slot indices inject into tilted-weight vectors bounded by `e + lam·ν`, counted by the volume bound
+([`ncard_lowSlot_le`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L178-L207), `P.M09670:172–201`).
+Conversely, completing a non-base vector by the required base exponent gives an exact-weight index
+([`indexWeight_completeIndex`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L226-L255),
+`P.M09670:220–249`), and volume gives the lower bound `e^(2n−1) / ((2n−1)!·∏coordWeight) ≤ #(exact)`
+([`ncard_exactWeight_ge`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L257-L268), `P.M09670:251–262`).
+Cancelling the common denominator, the sufficient hypothesis is the clean inequality `d·(e + lam·ν + 2(2 + lam))^(2n) < (1 +
+lam)^n · e^(2n)` ([`count_comparison_of_params`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L270-L308),
+`P.M09670:264–302`), packaged as `auxExistenceCountingStatement` by
+([`aux_existence_counting_holds`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L312-L314),
+`P.M09670:306–308`).
+
+**Derivative shift.** Witt derivatives lose index weight, no more: if `Q` is in the linear-form approximation ideal at `ν` and
+`indexWeight I ≤ c`, then `D I Q` is in the ideal at `ν − c`
+([`derivativeLossStatement`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L88-L95), `P.M75506:78–83`). The
+proof pulls `Q` back by Witt addition, where every monomial of weighted degree `≥ ν` lands in the coefficientwise filtration at
+`ν` ([`additionPullback_eval_mem`](../Edition/P/ExplicitBounds/A/ApproximationIdealFiltrationAndDerivatives.lean#L299-L328),
+`P.M22246:260–287`), then reads off `D I Q` as one coefficient of the difference (`diff_eq_coeff_addition_pullback`), losing
+exactly `indexWeight I ≤ c`
+([`derivative_loss_holds`](../Edition/P/ExplicitBounds/A/ApproximationIdealFiltrationAndDerivatives.lean#L331-L354),
+`P.M22246:290–312`).
+
+**Nonvanishing of the certificate.** At an integer Witt point the zeroth Witt coordinates are the integers themselves
+([`eval_witt_variable_zero_at_integer`](../Edition/P/ExplicitBounds/I/IntegerWittProductNonvanishing.lean#L15-L26),
+`P.M22415:10–20`). Hence for `p ∤ x·y` the evaluation of `(Frob (X₀·X₁))^(2H)` at the graph point `(x, y, F(x, y))` is a power of
+`x·y ≠ 0` modulo `p`, in particular nonzero
+([`eval_product_frobenius_power_ne_zero`](../Edition/P/ExplicitBounds/I/IntegerWittProductNonvanishing.lean#L28-L40),
+`P.M22415:22–34`), i.e. `frobeniusEvalNonzeroStatement`.
+
+**Assembly into `w428036`.** Two reduction lemmas connect these pieces. First, if for every multi-index `I` of weight `≤ c` the
+shifted product `Frob(X₁)^K · D I Q` reduces modulo relations to a `null … 1` polynomial, then `(Frob (X₀·X₁))^(2H)` itself lies
+in `null … 2` at the thresholds of `w307991`
+([`frobenius_monomial_power_reduction`](../Edition/P/ExplicitBounds/M/MonomialPowerReductionViaFrobenius.lean#L139-L163),
+`P.M46983:131–151`). Second, that shift hypothesis is discharged: take `D I Q` in each linear ideal at `t₀` by derivative loss
+(losing `indexWeight I`, using `t₀ + indexWeight I ≤ ν`), apply the product transfer of §3 with `K ≥ (d−1)(n+2)(t₀+1)` to reach
+the ideal of `wittEvalForm F`, reduce modulo the graph relations at weight `K + e`, and check the two `null` steps separately —
+the exceptional pair `(y, 1)` and the pair `(x, y)`
+([`derived_aux_reduction_step`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L56-L81), `P.M27913:50–72`,
+derivative and product steps at [`P.M27913:77–90`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L86-L101),
+graph-relation reduction at [`P.M27913:92–99`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L101-L110),
+and separate pair check at [`P.M27913:146–147`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L163-L164)).
+
+The assembly theorem now reads as a procedure
+([`binary_auxiliary_of_component_bounds`](../Edition/P/ExplicitBounds/B/BinaryAuxiliaryConstructionAssembly.lean#L26-L49),
+`P.M10971:21–43`): get `D` from good reduction, enlarge `(2d)^3 ≤ k` by the parameter constraints to bound `integerLogHeight D`;
+for `p ∤ x·y·D` get squarefree reduction and `p ∤ F(1, 0)`; factor into separated Witt linears; take the counted `Q`; take the
+homogeneous certificate `f` with `Frob f` in the derivative ideal of `Q`; output the witness `Frob(X₀·X₁)^(2h)`, which lies in the
+`null` space by the two reduction lemmas and evaluates nonzero by `p ∤ x·y`. The constraints feeding this are
+`parameterConstraints`: `1 ≤ n`, `t₀ + 4n ≤ ν + 1`, `(d−1)(n+2)(t₀+1) ≤ K`, certificate bound `+ K + 4n ≤ h`, `5h + e ≤ k`, and
+`(2d)^3 ≤ k` ([`P.M75506:122–125`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L137-L140)), and the assembled
+statement is `assemblyStatement`: the eight component statements imply `∀ … parameterConstraints → existsAuxPolynomial n d e ν →
+RothNonvanishingHypothesis` — that is `w428036`
+([`P.M75506:140–145`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L155-L160)).
+
+**Parameters, and the name check for `w690265`.** The parameters are chosen with `e = 32·n·d²·(t+1)`, `K = (d−1)(n+2)(e+1)`, `h =
+polynomialHTwoBound`, `k = polynomialRothIndexBound`, and `lam = κ − 2`, yielding both `RothParameterConditions` (`w053542`) at `κ
++ 1/(t+1)` and `parameterConstraints`, plus the counting inequality
+([`binary_parameters_of_simple_kappa`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L99-L110),
+`P.M33124:94–105`, final tuple at
+[`P.M33124:205–214`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L211-L220)).
+`simple_roth_bound_of_components` then packages `⟨K, h, e, t₀, w053542, w428036⟩`
+([`P.M75506:158–167`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L173-L183)), and `P.M57823` instantiates
+every component concretely — `good_reduction_holds`, `binary_witt_factorization_at_depth`,
+`separated_factors_product_ideal_bound`, `aux_existence_counting_holds`, `derivative_loss_holds`,
+`eval_product_frobenius_power_ne_zero`, and the remaining elimination, combination, and relation inputs — in
+([`simple_binary_parameters_exist`](../Edition/P/ExplicitBounds/E/ExplicitRothBoundConclusion.lean#L28-L32), `P.M57823:22–26`).
+
+One precision matters. `w690265` (`P.M10391:68–71`) is `RothParametersExist adm`, using the exponential index bound `w581183 n d
+t`. The concrete theorem just cited proves the polynomial-index analogue `RothParametersExistWith polynomialRothIndexBound
+ThueSiegelAdmissibleChernoff` (`w799813 w002529 w433496` in `P.M57823:22`): exactly the same `∃ K h e t₀, w053542 ∧ w428036` at
+increased `κ + 1/(t+1)`, with the polynomial index bound in place of `w581183`. So the traced chain proves the `w428036` component
+and the `w690265`-shaped parameter existence, in its polynomial-bound Chernoff form; it is not cited here as a proof of the
+literal exponential-index `w690265`.
+
 ## Accounting for the exponent
 
 For $d\ge3$ the key choices are
