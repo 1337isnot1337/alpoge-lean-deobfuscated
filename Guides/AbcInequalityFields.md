@@ -317,3 +317,101 @@ The reduction theorem supplies the universal vanishing assertion. The
 auxiliary certificate supplies its particular argument. Neither alone
 would give the contradiction.
 <!-- passage-translation:end -->
+
+## Three proof chains, unpacked
+
+The passage translation above stops where the binary-form proof starts. What follows traces, in
+`project-13`, the three places where the guide previously appealed to a named input without opening
+it: the passage from approximate evaluation to exact Witt vanishing, the witness system and the Witt
+factorisation, and the recursive descent behind the first conjunct. Archive line numbers are those
+of the restored `project-13` modules; links go to the reading edition, whose lines differ.
+
+### From `w561528` to exact vanishing: `w923919` is proved, not rounded
+
+The gap is real but it is closed in `project-13`, in four steps. The approximate statement is
+[`PrimeApproximationForRuleSystem`](../Edition/P/NumberFields/S/ScaledLatticeRealizationAndFrobeniusData.lean#L48-L63),
+`w561528` at `P.M74154:36–47`: for admissible `y,e` it produces a lattice model `L` at accuracy
+`1/(1200·m^6)` and, for every `q`-twisted `y'`, the bound `|val(x.eval L) − val(x.eval (stage, y'))|
+≤ w756867 x · (1/(1200·m^6))` for `x ∈ w395860 T s`. The exact statement consumed at
+`P.M84219:74–76` is
+[`nonzeroWittVanishing`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L42-L51),
+i.e. `w509073 = w923919 (· ≠ 0)` at `P.M47063:35–44`: no `q`, no `L`, no error term, only `σ` with
+`IsUnit (σ M)`, `k < p`, and `w546075` vanishing for `σ ∘ z`.
+
+**Step 1: the slope gives an approximate rule statement.**
+[`lengthBoundHolds`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L53-L56)
+(`w731778`, `P.M55066:47–50`) has conclusion `w196341`, the
+[`ruleApproximationStatement`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L94-L102)
+at `P.M47063:87–95`, whose accuracy is `1/T.k` and whose twist is by `(WittVector.frobenius)^[T.n −
+T.dep l]`. It is proved from the slope hypothesis by
+[`length_bound_holds_of_le`](../Edition/P/NumberFields/L/LengthBoundFromSuperadditivity.lean#L17-L86)
+(`w316807`, `P.M71893:12–13`). There one chooses the scaling instance `s` and the parameter
+$m_T = 2\,T.k\cdot w472919(a^2,a,20\,T.k^4)$ (`P.M71893:17–20`), applies the slope `w175935`
+(`P.M23577:7–10`, itself
+[`core_slope_hypothesis`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34),
+`w282740` at `P.M30189:22–29`) at that $m_T$ to obtain `q, L, p, τ` and the `1/(1200·m_T^6)`
+estimate (`P.M71893:30–34`), converts the Frobenius twist by `w183539` (`P.M71893:38–40`), and feeds
+the estimate to
+[`approximate_rules_of_valuation_control`](../Edition/P/NumberFields/A/ApproximateRulesFromValuationControlPart3.lean#L26-L68)
+(`w132419`, `P.M03919:21–29`), whose conclusion is the same approximate rule inequality at accuracy
+`1/m_T`. Inside that lemma the error is not rounded: it enters a weighted-ratio estimate with the
+two explicit terms `14·m·(35·m^3)·(1/(1200·m^6))/s.N` and `2·(35·m^3)·(1/(1200·m^6))`, and only then
+is absorbed (`P.M03919:58–61`). A second weighted-ratio step, using the scaling bound `hs` obtained
+from `w700763` at `P.M71893:17` and applied at `P.M71893:47`, passes from `1/m_T` to `1/T.k`
+(`P.M71893:67–79`). The scaling bound `w680903` and the weighted-ratio lemmas `w733290`, `w915868`,
+`w739605` are used at their types here; their proofs are not opened in this subsection.
+
+**Step 2: approximate rules give denominator vanishing.**
+[`uniform_bound_of_length_bound`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L56-L112)
+(`w505443`, `P.M91207:51–53`) takes `hM : w731778 …` and concludes the packaged statement
+[`projectiveBoundHolds`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L47-L52)
+(`w213642`, `P.M55066:41–46`) for
+[`denominatorWittVanishing`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L55-L67)
+(`w072665`, `P.M47063:48–60`): now `∃ q ≤ 2J^10` comes first, and for every `z` with `(q)^e·z = σ∘y`
+the conclusion `w546075 p n s k z (map σ ρ) pl g τ γ` is exact. The proof instantiates `hM` to get
+`q` and then `p, σ, N` with the Frobenius-twisted approximate inequalities (`P.M91207:87–96`),
+rewrites an arbitrary such `z` into stage form by
+[`scaled_lift_compatibility_holds`](../Edition/P/NumberFields/W/WeightFiltrationTransferLemmas.lean#L413-L432)
+(`w828961`, `P.M37811:407–427`, whose second component says the mapped relations still vanish), and
+closes with `vanishing_of_membership_and_lengths` (`P.M91207:97–105`). That lemma's statement,
+[`VanishingFromStageBounds`](../Edition/P/Arithmetic/W/WittPointNullMembershipIngredients.lean#L95-L106)
+(`w747823`, `P.M76373:89–100`), takes approximate rule inequalities at accuracy `1/(sz k)` together
+with null-membership and stage-length bounds as hypotheses and concludes `vanishesOnWittNullSpace`
+with no error term. Its proof (`w812492`, `P.M17534:53–117`) is by contradiction: a nonzero stage
+evaluation (`P.M17534:57–58`) is propagated to the last stage, compared by monotonicity and a
+finrank ratio bound, and closed by `linarith` (`P.M17534:110–117`). So exactness comes from that
+dimension contradiction, not from rounding `1/(1200·m^6)`: the error is weakened to `1/T.k` — for
+`Auxiliary4` this is exactly `1/(sz k)`, the accuracy hypothesised in `w747823`.
+
+**Step 3: denominator vanishing gives balanced vanishing.**
+[`balanced_vanishing_of_remainder`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L235-L311)
+(`w401520`, `P.M91207:230–232`) assumes `w072665` in packaged form and a bounded-integral-remainder
+input `hR : w407550`. It chooses, for each `j < s`, an approximant `c j` to a power of `q` divided
+by `z (u j)` from `hR` (`P.M91207:263–272`), checks admissibility of the scaled tuple
+(`P.M91207:273–280`), applies the denominator form, and converts back using
+`hz'` at the `inl` coordinates, i.e. a power of `q` times `z'` is `σ (z l)`
+(`P.M91207:281–309`), extracting `IsUnit (σ M)` from the unit of `σ (M · ∏ z (u j))`.
+The conclusion is `w265919` (`P.M47063:46`), i.e. `w923919` with `ok u := ∀ φ, house u ≤ 3‖φ u‖`.
+
+**Step 4: balanced vanishing gives nonzero vanishing.**
+[`nonzero_vanishing_of_balanced`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L427-L479)
+(`w486392`, `P.M91207:422–424`) assumes the balanced form and a place-bounds input. For each `j` it
+factors `m_j · z (u j) = U_j · V_j` with `U_j` balanced, `m_j` small, and both houses controlled by
+`log (9·w281795 F)` terms (`P.M91207:431–436`); the factorisation lemma `w715643` is used at that
+call site. It then applies the balanced form to the extended data at scale `2J`
+(`P.M91207:458–461`), extracts `IsUnit (σ M)` from `IsUnit (σ (M · ∏ m_j))` (`P.M91207:462–463`),
+converts the vanishing back (`P.M91207:464–469`, via the named lemma `w496967`), and gets each
+`σ (m_j)` a unit to supply the unit argument to `w496967` (`P.M91207:470–473`); the `ok`-condition
+`z (u j) ≠ 0` of `w509073` is the `hu` input hypothesis (`P.M91207:428,436`).
+
+**Wiring.** In the abc proof these steps are assembled in term mode at `P.M11723:120–134`: `w979751`
+feeds `w316807 slope …` into `w505443`, then `w401520`, then `w486392`, and `w114651` passes the
+result as `hB` to `w024765` (see
+[`projective_estimate_of_slope`](../Edition/P/NumberFields/E/ExplicitAbcTowerBounds.lean#L125-L140)).
+`P.M84219` then specialises `hB` at `P.M84219:172–176` and consumes it at `P.M84219:236–237`.
+Downstream, `w205976` (`P.M11723:288–293`) only enlarges constants in the resulting bound. The
+principal remaining named inputs used at their types in this exposition are `w282740`'s inputs,
+`w733290`, `w915868`, `w739605`, `w680903`, `w715643`, `w496967`, `w837817` (`P.M91207:297–299`),
+and the hypotheses of `w747823`; every implication among the five statements (four implications)
+`w561528 → w196341 → w072665 → w265919 → w509073` is proved in the modules cited.
+
