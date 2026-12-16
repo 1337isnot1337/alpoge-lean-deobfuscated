@@ -366,7 +366,25 @@ The tangent and radical bounds supply the frame estimates. Point bounds from the
 
 First `assemble_constraint_reduction` uses the product-formula data and the `reg` and `equation2` fields of `jump_iterate_property`. Its output gives the local place bounds. Then `assemble_atlas_frame_transfer` combines the product-formula and dual basis data with local point realization, integrality, germ membership, the finite cardinality and dual basis weight bounds, the local place bounds, the log Jacobian witness, the parameter height bound and the log Jacobian estimates.
 
-With the transfer applied, the proof unfolds the auxiliary bound and absorbs the linear terms in the error bound. The absorbing lemma is cited by statement here. So is each transfer input. What the passage fixes is the wiring: implicit height plus tangent frames gives point bounds, the transfer gives chart bounds, and absorption gives the stated auxiliary shape.
+With the transfer applied, the proof unfolds the auxiliary bound and absorbs the linear terms in the error bound. Each transfer input stays cited by statement here. What the passage fixes is the wiring: implicit height plus tangent frames gives point bounds, the transfer gives chart bounds, and absorption gives the stated auxiliary shape. The three helpers behind that wiring are traced next.
+
+The tangent and radical bounds are themselves an assembly ([reading edition](../Edition/P/Arithmetic/P/PointBoundsFinalAssembly.lean#L27-L31)). One frame theorem takes a tuple of stage results. The stages are specialised generators, the kernel alternative, the auxiliary alternative, and the elimination step.
+
+Then come the zero stage height bound, the initial system, and the successive product step. The last stages are iterated descent to the exceptional set, the tangent bound from a determinant bound, the nonvanishing extension, and the main point bound. No new estimate enters at this step. The stage proofs stay cited by statement.
+
+Point bounds from the implicit height bound work in two steps ([reading edition](../Edition/P/Vojta/I/ImplicitCoordinateHeightTransfer.lean#L16-L41)). First, each dependent coordinate has log height at most $G(b)$ times the sum of the field degree and the independent log heights. The implicit bound needs one nonvanishing derivative.
+
+If every coefficient condition failed, the diagonal derivative would vanish at the point. The off diagonal derivatives vanish by specialization. So a whole row of the tangent matrix would be zero. Its determinant would vanish, against the tangent data. Clearing the degree denominator gives the stated bound.
+
+Second, the tangent minor bound is applied at an enlarged parameter ([reading edition](../Edition/P/Vojta/I/ImplicitCoordinateHeightTransfer.lean#L43-L88)). The enlargement is $n+2^\beta(1+2^\beta G(2^\beta))$. It absorbs the number of dependent coordinates and the implicit factor $G(2^\beta)$.
+
+Bounded relations at level $2^\beta$ stay bounded at the enlarged level, since $2^\beta\le2^{2^g}$. Summing the dependent height bounds gives a total height at most $(1+BK)(J+d)$, with $B=2^\beta$, $K=G(B)$, $J$ the independent height sum, and $d$ the degree. Dividing by $g+1$ leaves at most $(J+d)/B$. The leftover degree term is the final $+d$ in the error shape.
+
+Absorption of the linear terms is a comparison of error shapes ([reading edition](../Edition/P/Vojta/D/DivisorHeightEstimateAssembly.lean#L15-L46)). Take natural numbers $X,T,Y,d$ with $X+T\le Y$ and $d\ge1$, and a real number $L\ge0$. The base $1+\log d$ is at least one, so the bracket $d(1+\log d)^X+L$ grows with $X$. The degree $d$ also sits below that bracket.
+
+Hence $X$ times its bracket plus $dT$ is at most $(X+T)$ times the bracket at $Y$, and then at most $Y$ times its bracket. In the main lemma the exceptional alternative only weakens. Both the degree bound and the coefficient bound $2^{\text{level}}$ grow with the level. The extra error terms $d$ and $dT$ combine into $d(T+1)$.
+
+Raising the bound from $X$ to $X+Z+T+1$ absorbs them. Nonnegativity of the log discriminant comes from the discriminant being a nonzero integer.
 
 **How the majorant transfer works.** The replacement lemma `majorant_transfer_of_le` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35)) takes any two bound functions with the first below the second at every size and level. It applies the place bound at the smaller bound and keeps the same charts, places, divisors, and equations.
 
