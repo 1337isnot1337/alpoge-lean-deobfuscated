@@ -360,7 +360,9 @@ exactly what absorbs the $s^{e_i}$ correction at $0$.
 Set $z_\gamma=1/2+i\gamma$.
 `P.M98670 16–39` packages a finite family of entire functions $D_k$ and coefficients $c_{\sigma k}$ with a prime-power identity for their logarithmic derivatives.
 `P.M78042 188–198` begins the construction of this data.
-For a rational prime $p$ away from the discriminant, the weight `w761053` (`P.M29208 50–55`) is the fraction of primes over $p$ with a given arithmetic Frobenius. The weight vanishes at primes dividing the discriminant.
+Both weight inputs are definitions in `P.M29208`. The share `w761053` (reading name [`frobeniusShare`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L56-L61), `P.M29208 50–55`) is zero unless $p$ is prime and does not divide the discriminant. For such a prime it is the fraction of prime ideals above $p$ at which the given automorphism is an arithmetic Frobenius.
+
+The normalization hypothesis `w883580.w909312` (reading name [`isShareSystem`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L24-L26), `P.M29208 18–20`) requires three things of a weight family. For each natural number $p$, the shares are nonnegative and sum to at most $1$. At all but finitely many primes this sum must equal $1$. The proof that the Frobenius share meets these clauses is not traced here.
 
 Define $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{z_\gamma}(D_k)$.
 The bridge `v490586` in `P.M28572 16–19` identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
@@ -831,7 +833,7 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
-- The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
+- The arithmetic estimate `w285283`, the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
