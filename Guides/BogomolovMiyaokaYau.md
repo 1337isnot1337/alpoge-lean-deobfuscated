@@ -513,10 +513,23 @@ transports to the submodule, `fintype_card_le_finrank` gives $\dim\ge3$, and the
 ([`three_le_genus_of_forms`](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L34-L49)). The assembly weakens $3\le g$ to $2\le g$
 ([`global_model_exists`](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L96-L118)).
 
+`importedGlobalModelProof` applies `global_model_exists` to the scheme base and to the first two components of `Inputs.final_consequence` ([assembly](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean#L32)). The three arguments are these.
+
+In `scheme_base_of_smooth_curve_inputs`, the result `a` comes from applying the effective companion to the curve prerequisites. To obtain the weighted copy family properties `b`, the proof combines the curve geometry inputs, `a` and height base change.
+The record `s` supplies two steps. Interpolation gives `u` from `b`, then point evaluation gives `v` from `b` and `u`.
+The 18 fields include scheme inputs, saturation, change of base, local and companion data, `alpha3 a`, `nu5 a`, sheets of a covering, interpolation, point evaluation, a Siegel lemma bound, a total count, a height lower bound, a node input, a box estimate, a column bound, a Gram determinant bound and a nondegenerate pair ([scheme base](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean#L12-L21)).
+In the octic assembly this argument supplies the gluing scheme, properness, reducedness and the bounded linear system input, as traced above.
+
+The curve arithmetic prerequisites `hb` are the first component of `Inputs.final_consequence`. The assembly passes `hb` to the function field construction, to the stable model construction from the two nodal closures, and to the genus bound from the three regular forms ([consuming assembly](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L96-L118)).
+In [the genus bound](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L37-L48), the arithmetic data in `hb` give finite dimensionality of the regular forms and characterize their dimension. The coefficient identification and word data then transfer that dimension to the genus. The proof of this component stays upstream. Only its supply point and its three uses are traced here.
+
+The Jacobian derivation existence `hj` is the second component. The assembly passes the same `hj` to the nodal closure lemma on both charts, once for $y^2=a(x)$ and once for the reciprocal chart ([both closures](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L111-L117)).
+Inside that lemma, `hj` and admissibility produce the dualising nodal derivation $\delta$ with $\delta(x)=-y$, as traced above. The proof of this component also stays upstream.
+
 In one sentence: the octic $H^2+4X^4$ is proved squarefree, monic and admissible for both charts; its function field is constructed as an `AdjoinRoot` with an algebraic-constancy proof; each chart's
 integral closure is proved finite, reduced and nodal modulo the packaged Jacobian input; the two closures are glued by proved properness, flatness, reducedness and the relation
 $\theta'=-\iota(x)^2\theta$; and stability follows from the displayed locally principal divisor by one imported ampleness criterion. The packaged inputs are exactly $k$, `hb` (curve arithmetic
-prerequisites) and `hj` (Jacobian derivation existence), all supplied by `importedGlobalModelProof` from the common scheme base.
+prerequisites) and `hj` (Jacobian derivation existence), supplied as traced in the three passages above.
 
 Use parts 2 through 4 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
