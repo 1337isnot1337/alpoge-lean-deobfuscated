@@ -32,11 +32,11 @@ Before either global approximation is used, the proof replaces the given local m
    An `InvariantCertificate n d` in [`P.M05916 65–73`](../Edition/P/Hypersurfaces/H/HypersurfaceReductionFrames.lean#L71-L79) carries $\phi_l$, $G_{lij}$, the identity $C(\operatorname{val}F(\phi_l))X_i^N=\sum_j\operatorname{map}(\operatorname{val}F)(G_{lij})\,\partial_jF$, and a nonvanishing clause `ne` for smooth homogeneous $F$ when $(d:K)\ne0$.
    The two matrix-approximation instances are $g_1$ at size $n$ and $g_2$ in size one, both at the bound $\sigma=n+d$ (original lines 32–33).
    The form-size instance is $hc$ at $(n+d,n,d)$ with the hypothesis $3\le d$ (original line 34).
-2. **The product $P_0$ and the prime norms.** `norm2 S` supplies a proof $P_0$ of $P_S=\prod_{w\in S}Nw>0$, $1\le\Delta$, and $\log P_S=\sum_{w\in S}\log Nw$ ([`P.M99478 37–41`](../Edition/P/Hypersurfaces/V/ValuationUnitsAndLogarithmicBounds.lean#L45-L49)).
+2. **The product $P_S$ and the prime norms.** Put $P_S=\prod_{w\in S}Nw$. The three conclusions of `norm2 S` are $P_0 : 0<P_S$, $1\le\Delta$, and $\log P_S=\sum_{w\in S}\log Nw$ ([`P.M99478 37–41`](../Edition/P/Hypersurfaces/V/ValuationUnitsAndLogarithmicBounds.lean#L45-L49)).
    The second component of `ValuationIntegralityCriteria` classifies every valuation subring of $K$ as $\top$ or $(v.\mathrm{valuation}\,K).\mathrm{valuationSubring}$ for a height-one $v$, and records that $P_S$ has valuation $\ne1$ at every $v\in S$ ([`P.M82975 55–60`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L61-L66)).
 3. **One prime outside $S$.** The proof shows $\exists v_0\notin S$ by contradiction (original lines 38–43).
    If every $v$ lay in $S$, the classification in step 2 discharges the hypothesis of the integrality criterion at $N=P_S$ for $y=((P_S+1):K)^{-1}$ at every valuation subring: the case $O=\top$ is trivial, and at $O$ from $v\in S$ the hypothesis $v_O(P_S)=1$ contradicts the clause recorded in step 2.
-   That criterion, the first component of the same predicate, says that for $N>0$, membership of $y$ in all $O$ with $v_O(N)=1$ is equivalent to $\exists e$, `IsIntegral ℤ ((N:L)^e*y)` ([`P.M82975 55–56`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L61-L62)).
+   The first component of the same predicate, applied here with $L=K$, says that for $N>0$, membership of $y$ in all $O$ with $v_O(N)=1$ is equivalent to $\exists e$, `IsIntegral ℤ ((N:L)^e*y)` ([`P.M82975 55–56`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L61-L62)).
    The resulting integral element is fed to `eq_zero_of_integral_pow_div_succ`, which forces $P_S=0$ ([`P.M99478 27–32`](../Edition/P/Hypersurfaces/V/ValuationUnitsAndLogarithmicBounds.lean#L34-L39)).
    This contradicts $P_0$, so $v_0\notin S$ exists; no choice of $v_0$ depending on $F$ is needed beyond this.
 4. **Smoothness over $K$ from one prime.** At $v_0$ the hypothesis gives $a,g,G,q,s$ with $\operatorname{map}G=C(a)\operatorname{subst}_gF$ and $s$ smooth for $G$.
@@ -260,7 +260,7 @@ The proof then performs four transports, in this order:
 
 The returned `finrank ℚ L` bound is proved at original lines 47–48 from `[L:K]` via `finrank_mul_finrank ℚ K L`, `dg`, and the two growth estimates `le_two_mul_pow_one` and `le_pow_self4`.
 The degree bound at original line 44 is `hChiSpec` weakened by `le_pow_self4` and monotonicity in the exponent.
-The coefficient bound at original lines 45–46 is `discriminant_estimates_le_bound` with $A:=0$, the hypothesis $1\le B$, $h(\tau_a)\le B$, and `hq` applied to `hChiRest α`, followed by `mul_le_mul_of_nonneg_right`; the remaining exponent comparison consumes the placeholder at original lines 51–52.
+The coefficient bound at original lines 45–46 is `C.PrimitiveElement2.discriminant_estimates_le_bound` with $A:=0$, the hypothesis $1\le B$, $h(\tau_a)\le B$, and `hq` applied to `hChiRest α`, followed by `mul_le_mul_of_nonneg_right`; the remaining exponent comparison consumes the placeholder at original lines 51–52.
 
 **Step 2: conductor.** [`P.M97356 10–57`](../Edition/P/Varieties/C/ConductorHeightJacobianStep.lean#L16-L63) proves `conductorHeightBound2` from the projection step and the Jacobian parameter bound together with `CoreFoundations`, `GeneralTypeYieldsSections`, `PrimeIffPrimeToDegree`, `IntegralModelWitnesses` and `UniformlyBounded2 GeneralPositionStatement`.
 The witness is $hBase(s_2\sigma)+ch(s_2\sigma)$ at original line 20, where $s_1\sigma=\sigma+\sigma+cm\,\sigma+e_0\sigma+e_0\sigma$ with $e_0\sigma=ce(\sigma+\sigma+1)$, and $s_2\sigma=s_1\sigma+cf(s_1\sigma)+cf(s_1\sigma)$ (original lines 14–19); the scale inequalities for `hf`, `hb`, and `hh` at original lines 46–47 and 56–57 are discharged by `omega` against $s_1\sigma$ and $s_2\sigma$.
@@ -303,7 +303,7 @@ by `P.M99734 39–42` and `P.M89228 4–7`. Under the descent hypotheses, includ
 
 The descent count of the previous subsection is assembled from four named estimates.
 First, $P_S\Delta\le\exp C(S)$ is [`P.M41436 7–15`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L13-L21), `prod_absNorm_mul_discr_le_exp`: both sides are rewritten through $\exp(1+\log P_S+\log\Delta)=e\cdot P_S\cdot\Delta$, and $e\ge1$ absorbs the factor $e$.
-Second, the reusable absorption lemma is [`P.M41436 17–28`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L23-L34), `discriminant_estimates_le_bound`:
+Second, the reusable absorption lemma is [`P.M41436 17–28`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L23-L34), `C.RatioFieldDescent.discriminant_estimates_le_bound`:
 
 $$
 0\le\Delta,\ 1\le\kappa,\ P\Delta\le e^{\kappa},\ A\le c,\ L\le(2AP\Delta)^e,\ U\le Lc^c
@@ -322,7 +322,7 @@ With $M=AP_S$, positivity is `Nat.mul_pos Nat.card_pos commonDen` (original line
 The hypothesis of `FamilyCountByFields` ([`P.M04462 166–172`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L172-L178)) is then verified for the family $\mathcal F$ of fields $W$ generated by coordinate ratios in three parts: finite generation over $K$ by `dropUnit` and `fg_of_adjoin_ratios`, relative algebraic closedness of $K$ in $W$ by `interp` (every element of $W$ algebraic over $K$ belongs to $K$), and $\operatorname{adjoin}\Omega(W)=\top$; the inertia-agreement clause is discharged by `o.secondExport` together with the computation $v_O(M)=1$ extracted from $v_O(M^{-1})\le1$ and integrality of $M$ (original lines 47–55).
 The factorial witness feeding $c_4$ is $4(s!+4)$: [`P.M89228 4–7`](../Edition/P/AdditionalResults/C/ComputableFactorialBound.lean#L9-L12) defines it as $(1+s!+2+1)\cdot4$ with computability from `o.addClosure`. This proof applies `finite_bounded_discriminant_fields o.hull` directly and leaves its `unramifiedDiscriminantBound` argument unused.
 The automorphism witness $c_3$ itself comes from [`P.M11675 11–17`](../Edition/P/Varieties/A/AutomorphismCountStep.lean#L16-L22): the map $G$ supplied by the foundations is used at $\sigma+1$, a bounded model $\langle gt,T,\xi,a,b,c\rangle$ is chosen, and $\#\mathrm{Aut}$ is bounded by $\#\mathrm{AlgHom}$ through `card_algEquiv_le_card_algHom`.
-Finally the per-class representatives are chosen by `exists_finset_representatives_of_encard_le`, and `discriminant_estimates_le_bound` at original line 56 combines $A\le c_3\sigma$, the bound on $\#\mathcal L$, $\#\mathcal F\le\#\mathcal L\cdot c_3^{c_3}$, and $P_S\Delta\le\exp C(S)$ into the per-class exponential; `exp_add` and `add_mul` at original lines 28–30 then glue it to the geometric bound.
+Finally the per-class representatives are chosen by `exists_finset_representatives_of_encard_le`, and `C.RatioFieldDescent.discriminant_estimates_le_bound` at original line 56 combines $A\le c_3\sigma$, the bound on $\#\mathcal L$, $\#\mathcal F\le\#\mathcal L\cdot(c_3\sigma)^{c_3\sigma}$, and $P_S\Delta\le\exp C(S)$ into the per-class exponential; `exp_add` and `add_mul` at original lines 28–30 then glue it to the geometric bound.
 
 ### When birational representatives give isomorphism representatives
 
