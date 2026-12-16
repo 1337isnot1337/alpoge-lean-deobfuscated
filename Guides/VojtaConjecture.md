@@ -163,6 +163,241 @@ the auxiliary $R$ from step 3 is then rewritten by its logarithm and
 $W$ and the target inequality are unfolded, leaving a linear consequence
 (`P.M11458 224–234`).
 
+### The data package $\Delta$ and the closed exceptional union $Z_e$
+
+**What $\Delta$ records.** In the reading edition, and in `P.M92435 10–24`, a package is a structure with $q+1$ charts
+$U_0,\dots,U_q$, $s$ coordinates $t_{ij}$ on each chart, a subtuple $\tau$ of length $\dim V$, a scalar $\varphi$, one
+local equation per chart for each of $K,D,A$ (called $\kappa_i,h_i,a_i$), a positive integer $m$, and sections
+$\sigma_0,\dots,\sigma_{\dim V}$ of $mA$
+([`VojtaTowerData`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityFramework.lean#L16-L30)). The fields also
+assert that every chart is nonempty, the atlas has size at most $g$, and $K$ is the
+divisor of the top form $\varphi\bigwedge d\tau_i$. The ratios
+$\sigma_{\ell+1}/\sigma_0$ are algebraically independent over $k$, and $m\le g$.
+The scalar $\varphi$, each chart equation and each section admit polynomial relations
+over $\tau$ of size at most $g$. Thus $g$ controls the input descriptions.
+
+**One common $g$ exists.** The existence proof is `setup_exists` (`P.M11458 77–93`; [reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L83-L99)). It first obtains $m$ and $\sigma$
+from bigness of $A$, then an atlas for the three divisors $K,D,A$ indexed by `Fin 3`, and a coefficient $\varphi$ from
+canonicity. The dual-basis input assigns to every element $y$ of the function field a size $sz(y)$ and a nonzero
+integral polynomial relation expressing $y$ over $\tau$ at that size. Only finitely many elements occur in the `Sum.elim` range over the
+coordinates $t_{ij}$, the three families of chart equations $f_{e,i}$, and the sections $\sigma_\ell$; hence the set
+of their sizes is finite and has an upper bound $b$, while $\varphi$ is handled separately by its explicit $sz(\varphi)$ summand. The proof then chooses $g=q+s+m+sz(\varphi)+b$. For a
+coordinate, $sz(t_{ij})\le b\le g$; for $\varphi$ the term $sz(\varphi)$ is included explicitly; for an equation or a
+section the corresponding size is at most $b$ and $q+s+m+sz(\varphi)\ge0$. The helper `small` upgrades each individual
+relation from its own size to size $g$ by monotonicity in the size parameter. The atlas size inequality $q+s\le g$ and
+$m\le g$ are immediate from the definition of $g$. This part is conditional on the imported atlas, dual-basis,
+canonical-form and bigness inputs; inside `P.M11458` those inputs are hypotheses, and at the end they are supplied by
+the named reductions in lines 310–315 of the original file.
+
+**Bounded polynomials form a finite box.** By definition
+([`Bounded`](../Edition/Statements/VojtaConjecture.lean#L22-L26)), $H$ is bounded at level $e$ when $\deg H\le e$ and
+$\sum_{a\in\operatorname{supp}H}|H_a|\le2^e$. Monotonicity is immediate: if $e\le e'$ then $\deg H\le e\le e'$ and
+$2^e\le2^{e'}$ (`P.M11458 11–12`;
+[`bounded_mono2`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L17-L18)). Finiteness is the
+content of `P.M11458 14–38`
+([`bounded_polys_finite`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L20-L44)). Fix a monomial
+exponent $a$ in the support and a variable $i$. The exponent of $i$ is at most the $i$-th partial degree, hence at
+most the total degree, hence $<e+1$. Separately, if $a$ is in the support, $|H_a|$ is one nonnegative summand in the
+coefficient sum, so $|H_a|\le2^e$; if $a$ is not in the support the coefficient is $0$. Therefore every bounded
+polynomial is determined by finitely many integers: its coefficients indexed by exponent tuples in
+$\{0,\dots,e\}^{\sigma}$, each lying in the finite interval $[-2^e,2^e]$. The proof makes this an injection into a
+finite $\Pi$-box: if two bounded polynomials have the same coefficient function on that box, then at any exponent $a$,
+either $a$ lies in one support and the common value is read off from the box, or both coefficients are zero. A subset
+of a finite set is finite, so $\{H:\text{$H$ bounded at level $e$}\}$ is finite. In the application
+$\sigma=\mathrm{Fin}(\dim V)$ is finite, so no infinite-variable issue arises.
+
+**Definition and closedness of $Z_e$.** For a package $\Delta$,
+([`vojtaExceptionalSet`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityFramework.lean#L34-L36); `P.M92435 28–30`)
+$Z_e$ is the union of the supports of $K,D,A$, the points missing at least one chart, the points where $\sigma_0$ is
+not a unit, and the points where some nonzero $H$ bounded at level $e$ has $H(\tau)$ not a unit. Closedness is proved
+in `P.M11458 127–135`
+([`exceptionalSet_isClosed`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L133-L141)) by checking
+the pieces separately. Divisor supports are closed: off the support a local equation is a unit, and the unit locus of
+a fixed rational function is open, so the support is closed
+([`support_isClosed`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L71-L76)). The missing-chart
+locus is a finite union over $i$ of complements of the open charts. The locus where a fixed function is not a unit is
+the complement of an open set. Finally, the $H$-locus is a finite union, indexed by the finitely many nonzero bounded
+$H$, of complements of unit loci; the code uses finiteness exactly at this point, through `isClosed_biUnion`. A finite
+union of closed sets is closed.
+
+**Why $Z_e$ is proper.** The proof that $Z_e\ne X$ is `P.M11458 137–149`
+([`exceptionalSet_ne_univ`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L143-L155)). Suppose
+$Z_e=X$. Then the generic point lies in $Z_e$, and every piece of the union must be contradicted there. At the generic
+point every nonzero rational function is a unit, because it is regular and its inverse is regular at the generic point
+([`generic_point_isUnit`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L78-L79)). Hence the
+generic point is in no divisor support: membership in a support is exactly failure of the local equation to be a unit,
+while the relevant chart equations are nonzero by definition of a divisor. It lies in every nonempty chart, because a
+nonempty open contains the generic point; nonempty is part of $\Delta$. It also sees $\sigma_0$ as a unit, since
+bigness records $\sigma_0\ne0$. The remaining case is the genuinely arithmetic one. If some nonzero bounded $H$ had
+$H(\tau)$ not a unit at the generic point, then in fact $H(\tau)=0$ in the function field, for a nonunit at the
+generic point must be zero. Mapping coefficients $\mathbb Z\to\mathbb Q$ preserves this vanishing, and algebraic
+independence of $\tau$ over $\mathbb Q$ then forces the mapped polynomial over $\mathbb Q$ to be zero. Injectivity of
+$\mathbb Z\to\mathbb Q$ gives $H=0$, contrary to the choice of $H$. Thus no piece contains the generic point, so $Z_e$
+is a proper closed subset. Properness is therefore reduced to algebraic independence of the chosen $\tau$; it is not
+an extra analytic assumption.
+
+**Monotonicity in $e$.** If $e\le e'$ then $Z_e\subseteq Z_{e'}$ (`P.M11458 151–153`;
+[`mono`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L157-L159)). All pieces except the $H$-piece
+are independent of $e$. For that piece, boundedness at level $e$ implies boundedness at level $e'$ by `bounded_mono2`,
+so the same $H$ witnesses membership in $Z_{e'}$. Consequently avoiding $Z_{\max(G(g),B)}$ implies avoiding both
+$Z_{G(g)}$ and $Z_B$, which is used repeatedly below.
+
+**What avoiding $Z_e$ gives for a point.** The lemma `off_exceptional_props` (`P.M11458 155–163`; [reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169)) extracts, for
+$P_{\mathrm{pt}}\notin Z_e$, membership in every chart, disjointness from the three supports, $\sigma_0$ a unit at
+$P_{\mathrm{pt}}$, and absence of a bounded relation for the evaluated coordinates at every level $e'\le e$. The last
+clause is the bridge from scheme theory to the exceptional alternative in the height bounds: if $H$ were a nonzero
+polynomial bounded at level $e'$ with $H(P(\tau))=0$, then polynomial evaluation commutes with the point evaluation
+(regularity of the $\tau_i$ at a point of a chart is propagated by induction on $H$ in
+[`regular_aeval_value`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L49-L64)), so $H(\tau)$ would
+evaluate to $0$ at $P$. A unit cannot evaluate to $0$, so $H(\tau)$ cannot be a unit at $P_{\mathrm{pt}}$; enlarging
+$H$ from level $e'$ to level $e$ by monotonicity then puts $P_{\mathrm{pt}}$ in the $H$-piece of $Z_e$, contradiction.
+Hence outside $Z_e$ neither exceptional alternative at level $\le e$ can occur.
+
+### From place-dependent divisors to the single divisor $D$
+
+**Two different height statements.** The place-dependent statement is `ParameterizedAtlasPlaceBound` (`P.M12552
+11–23`; [reading edition](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L16-L28)). It has fixed $K$ and $A$
+only. Suppose $P$ lies in every chart and the exceptional alternative fails. Choose
+maximizing charts $c(w)$ and a finite set $T$ of places of $F$. For each $w\in T$ take
+a normal crossings divisor $D_w$ and an equation $h_w$ for it of size at most $g$
+on chart $c(w)$. The bound gives $\sum_w\ell_K(c(w))+\sum_{w\in T}(\ell_{D_w}(c(w))-n_w)
+\le\frac1{j+1}\sum_w\ell_A(c(w))+\mathrm{err}$. Here $\ell_E$ abbreviates the negative log norm of the chosen chart
+equation. The truncated statement instead fixes one divisor $D$ with normal crossings and concludes
+$\sum_w\ell_K+\sum_w\ell_D \le\sum_{w\notin S}\min(\ell_D,n_w)+\sum_{w\in S}n_w +\frac1{j+1}\sum_w\ell_A+\mathrm{err}$
+(`P.M44786 26–39`;
+[`LogDivisorHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L32-L45)). The
+reduction between them is proved in `P.M78198`; the two explicit exponent/error pairs are imported black-box inputs to
+that reduction, not proved there.
+
+**The combinatorial splitting lemma.** The heart is the private lemma at `P.M78198 7–39`
+([`exists_finset_finsum_sub_le`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L12-L44)). Let
+$l_w=-\log\|P(h(c(w)))\|$ and $n_w$ be the logarithmic place weight, assumed nonnegative. Fix two complementary
+predicates $p$ and $q$. If $l$ has finite support, represented by a finset $s$, put $T_1=\{w\in s:p(w)\}$ and
+$T=\{w\in s:p(w)\ \text{or}\ n_w<l_w\}$. Then $\sum_w l_w-\sum_{q(w)}\min(l_w,n_w) \le\sum_{w\in
+T}(l_w-n_w)+\sum_{w\in T_1}n_w$. The proof is pointwise after rewriting both `finsum`s as sums over $s$. If $p(w)$
+holds, the right side contributes $(l_w-n_w)+n_w=l_w$, matching the untruncated term. If $p(w)$ fails but $n_w<l_w$,
+the truncated term is $n_w$, so the left contribution is $l_w-n_w$, exactly the term put into $T$. If $p(w)$ fails and
+$n_w\ge l_w$, the truncated term is $l_w$, the left contribution is $0$, and no term is needed. Finite support is
+essential to turn the infinite sums into these finite case checks.
+
+**Finite support of the chosen local terms.** In the application $l_w$ really has finite support: `P.M78198 41–53`
+([`finite_support_selected_neg_log_norm`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L46-L58))
+bounds the support by the union over charts $i$ of the places where the evaluated $h_i$ is nonzero and has norm
+$\ne1$. For a fixed nonzero value the product formula makes the latter set finite; for a zero value the set is empty.
+This uses the product-formula package `hL`, an imported input to the reduction, not a new estimate for $h_i$
+themselves.
+
+**Feeding the single divisor $D$ into all places of $T$.** The main reduction (`P.M78198 55–66`;
+[`truncated_bounds_from_place_facts`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L60-L71))
+starts from the place-dependent bound for $K,A$. Its exceptional alternative is passed through unchanged. Given charts
+$c$ and a finite set $S$ of places of $F$, it applies the splitting lemma with $p(w):=(w\in S)$ and $q(w):=(w\notin
+S)$. Thus $T_1$ is the support of $l$ intersected with $S$. The set $T$ adds to $T_1$
+the supported places outside $S$ where $n_w<l_w$ and truncation strictly lowers the
+local term. For each $w\in T$, take $D_w=D$ and $h_w=h(c(w))$. The normal crossings
+hypothesis on $D$ is separate from the package, which supplies the size bound and
+the equation on each chart. The place-dependent conclusion becomes
+$\sum\ell_K+\sum_{w\in T}(l_w-n_w) \le\frac1{j+1}\sum\ell_A+\mathrm{err}$. Since $T_1\subseteq S$ and all $n_w$ are
+nonnegative, $\sum_{w\in T_1}n_w\le\sum_{w\in S}n_w$ by monotonicity of finite sums over subsets. Adding the splitting
+inequality and this subset bound, then cancelling the $\sum_{w\in T}(l_w-n_w)$ term, yields precisely the truncated
+inequality with the full $\sum\ell_D$ on the left and $\sum_{w\notin S}\min(\ell_D,n_w)+\sum_{w\in S}n_w$ on the
+right. No new height estimate has been proved: a place-dependent estimate for $K,A$ plus finite-support bookkeeping
+produces the truncated $D$-estimate, with the *same* error term.
+
+**Where the two error shapes come from.** They are the errors of the two imported place-dependent inputs. In the
+degree-dependent case the input is `ExplicitAtlasPlaceBound`: $e(g,j,d)=T(g+d,j)$ and
+$\mathrm{err}(g,j,d,L)=L+T(g+d,j)$
+([`ExplicitAtlasPlaceBound`](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L36-L37); `P.M12552 30`).
+Applying the reduction gives `DegreeDependentLogDivisorBound` (`P.M44786 41–42`), proved at `P.M53072 26`
+([`degree_dependent_log_divisor_bound`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34))
+using the explicit place-dependent bound. In the uniform case the input is
+`UniformCanonicalHeightBound` (`P.M44786 44–45`). Its two parameters are
+$e(g,j,d)=T(g,j)$ and $\mathrm{err}(g,j,d,L)=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ ([reading
+edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51)). Applying the same
+reduction gives `UniformLogDivisorHeightBound` (`P.M44786 47–48`), proved at `P.M07054 21`
+([`uniform_log_divisor_height_bound`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28))
+using the uniform canonical bound (`P.M07054 18–19`). The Weil-function transfer then
+turns these two log-divisor bounds into
+global truncated bounds with unchanged $e$ and $\mathrm{err}$: the degree-dependent one is `P.M23771 7–8`
+([`main_bound_at_data_size_add_degree`](../Edition/P/Arithmetic/G/GenusShiftedMainBound.lean#L13-L14)), and the
+uniform one is `P.M45611 7–9` ([`main_bound_log_power`](../Edition/P/Arithmetic/L/LogPowerMainBound.lean#L12-L14)). At
+this stage $d=[F:\mathbb Q]$ and $L=\log|\mathrm{disc}\,F|$ are still unnormalized; normalization is the next step.
+The substantive analytic inputs are therefore the two place-dependent bounds and the Weil transfer; `P.M78198` itself
+is a reduction that preserves the error term exactly.
+
+### Normalization and forgetting $\Delta$
+
+**Monotonicity of the tower bound.** The normalization assumes $T$ is monotone in both arguments: $b\le b'$ and $j\le
+j'$ imply $T(b,j)\le T(b',j')$ (`P.M11458 257–259`;
+[`effective_statement_of_bounds`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L263-L268)). For
+the concrete tower $T(b,j)=E_3\bigl((j+2)^{2^{2\cdot10^{15}(b+1)^5}}\bigr)$ (`P.M12552 28`;
+[`atlasPlaceTowerBound`](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L34-L34)), monotonicity is proved at
+`P.M11458 301–307` by induction on the exponential tower height: raising the base $j+2$ and raising the exponent
+$2\cdot10^{15}(b+1)^5$ both preserve the inequalities, and exponentiation by $2$ and then threefold iteration preserve
+them again. Since the rounding step chooses $j\le J=\lfloor\varepsilon^{-1} \rfloor_+$, monotonicity in $j$ replaces
+the unknown $j$ by the fixed $J$ in the final exceptional level. Monotonicity in $b$ is used differently in the two
+rows, as follows.
+
+**Removing both exceptional alternatives.** The assembly lemma `height_inequality_of_bound` (`P.M11458 197–234`;
+[reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240)) takes as hypotheses,
+for every $j\le J$, the bounds $e(g,j,d)\le B$ and $\mathrm{err}(g,j,d,L)\le dX$, where $d=[F:\mathbb Q]$. It assumes
+$P$ lies outside $Z_{\max(G(g),B)}$. By monotonicity of $Z_e$, this excludes the level-$G(g)$ alternative used for the
+coordinate bound and the level-$e(g,j,d)$ alternative, because $e(g,j,d)\le B\le\max(G(g),B)$. Only then can the
+global truncated bound be invoked. After dividing by $[k:\mathbb Q]$ and using $[F:\mathbb Q]=[F:k][k:\mathbb Q]$, the
+error term becomes $\mathrm{err}/d\le X$. A bound $B$ valid for every $j\le J$
+allows the exceptional set to be fixed before the point determines which $j$ to use.
+
+**Bounded-degree row.** Here $e(g,j,d)=T(g+d,j)$ and $\mathrm{err}=L+T(g+d,j)$, with $L=\log|\mathrm{disc}\,F|$.
+Assume $[F:k]\le r$ and set $B=T(g+r[k:\mathbb Q],J)$. Then $d=[F:k][k:\mathbb Q]\le r[k:\mathbb Q]$, so $g+d\le
+g+r[k:\mathbb Q]$; monotonicity in both arguments gives $T(g+d,j)\le B$ for $j\le J$ (`P.M11458 274–279`). Writing
+$R_F=L/d$, one has $dR_F=L$ and $d\ge1$, hence $\mathrm{err}=L+T(g+d,j)\le L+B\le d(R_F+B)$. So one may take $X=R_F+B$
+in the assembly lemma, and adding back the Weil error $W$ gives the displayed error $R_F+B+W$. This is exactly the
+calculation at `P.M11458 271–279` ([reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L277-L291)). The point is that the degree
+$d$ is absorbed by the factor $d$ in front of $X$; no logarithmic power of $d$ is needed once $[F:k]$ is bounded by
+the fixed $r$.
+
+**All-degrees row and the key logarithm inequality.** Here $e(g,j,d)=T(g,j)$ and $\mathrm{err}=T(g,j)\bigl(d(1+\log
+d)^{T(g,j)}+L\bigr)$, still with $d$ now unbounded. Set $B=T(g,J)$. Monotonicity in $j$ gives $T(g,j)\le B$ for $j\le
+J$ (`P.M11458 280–285`). Dividing by $d$ and writing $L=dR_F$ gives $\mathrm{err}/d=T(g,j)\bigl((1+\log
+d)^{T(g,j)}+R_F\bigr) \le B\bigl((1+\log d)^B+R_F\bigr)$, using $1+\log d\ge1$ to increase the exponent from $T(g,j)$
+to $B$. The remaining step is purely real-analytic and is isolated as `P.M11458 242–255`
+([`log_power_bound_aux`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L248-L261)): for $d\ge1$,
+$x\ge0$, $c\ge0$, $B\bigl((1+\log d)^B+x\bigr)+c \le2^B(B+c)\log(2d)^B(1+x)$. Its proof starts from $1+\log
+d\le2\log(2d)$: indeed $\log(2d)=\log2+\log d$, $\log d\ge0$, and $2\log2>1$, so $1+\log d\le2\log2+2\log d$.
+Raising to the $B$-th power gives $(1+\log d)^B\le(2\log(2d))^B=:y$, and $y\ge1$. Writing $u=(1+\log d)^B$, the
+desired inequality follows from $Bu\le By$, $Bx\le Bxy$, $c\le cy$, and the remaining nonnegative cross terms
+$(B+c)xy$; the Lean proof packages these as the `nlinarith` hints with $y-1\ge0$, $c\ge0$, and $x\ge0$. The factor
+$2^B$ is now transparent: it is the $2$ in $2\log(2d)$ raised to the $B$-th power, separated from $\log(2d)^B$ by
+multiplicativity of powers. Applying the auxiliary inequality with $x=R_F$ and $c=W$ (which is nonnegative by
+`P.M11458 237–239`) gives $\mathrm{err}/d+W\le2^B(B+W)\log(2d)^B(1+R_F)$, which is the all-degrees error. Note the
+mechanism: increasing the exponent to $B$ is harmless only because the base $1+\log d$ is at least $1$; replacing
+$1+\log d$ by $2\log(2d)$ then creates both the harmless constant $2^B$ and the logarithm that survives in the
+statement.
+
+**Forgetting $\Delta$ and the quantifier order.** The final theorem (`P.M11458 287–297`;
+[`uniform_of_effective`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L293-L303)) starts from the
+effective statement, which provides, for the given $K,D,A$, some $g$ and a package $\Delta$, together with closedness
+and properness of every $Z_e$. It chooses this one $\Delta$ once and for all. It then defines $Z$ to be
+$Z_{\max(G(g),B)}$ for the appropriate $B$: in the bounded-degree case, for each fixed $r$, $B=T(g+r[k:\mathbb Q],J)$;
+in the all-degrees case $B=T(g,J)$, and $B$ is returned as part of the conclusion. Properness of $Z$ is properness of
+$Z_e$ as a closed subset, and the three supports are contained in $Z$ because they are the first three pieces of its
+defining union. Only after this $Z$ (and, in the all-degrees case, $B$) has been fixed does the proof quantify over
+$S$ and over the three Weil functions: the common modulus $N$ is obtained at that stage, and the constant $C$ is then
+$B+W$ in the bounded-degree case or $2^B(B+W)$ in the all-degrees case, with $W$ depending on $S$ and $N$. This is
+exactly the quantifier pattern of `VojtaBothDegrees`
+([`VojtaBothDegrees`](../Edition/Statements/VojtaConjecture.lean#L347-L359)): $\forall\varepsilon>0$, then (for
+bounded degree) $\forall r\,\exists Z$, or (for all degrees) $\exists Z\,\exists B$, and only then $\forall
+S\,\forall\,l_K,l_D,l_A\,\exists C\,\forall F\,\forall P\notin Z$. In particular $Z$ may depend on $K,D,A,\varepsilon$
+and, in the bounded case, on $r$; it may not depend on $S$, on the Weil functions, on $F$, or on $P$. The constant $C$
+may depend on $S$ and the Weil functions (through $N$ and $W$), but not on $F$ or $P$. Forgetting $\Delta$ therefore does not weaken the conclusion with respect to
+the point: the exceptional set is fixed before the point field and the point are ever mentioned. The concrete tower
+functions are inserted at `P.M11458 310–317` ([reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L323)), giving the proof-side
+`uniformHeightStatement`. The adapter described above transfers this result
+to `VojtaBothDegrees`.
+
 Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
