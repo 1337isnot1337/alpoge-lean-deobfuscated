@@ -34,11 +34,11 @@ theorem arithmetic_estimates_of_ext : BasePeriodBoundsFromExt := by
   have d0 := ThetaMatrixArithmetic.cast_finrank_pos
   have d3 := ThetaMatrixArithmetic.D.last_stage_size_bound
   have g2 := complex_rho_grade_two_blocks f.hOneLeL4 f.orbit_spec ThetaMatrixArithmetic.hAtZero3
-  have hCombined := hCombined hfAux f.hScaleBound20 theta_standard_rational
+  have hCombined := hComp10 hfAux f.hScaleBound20 theta_standard_rational
   have hDoubleG := frame_estimate_of_power_bounds f
   refine frobeniusData_mono (frobeniusData_and2 (f.hSetup g c c0) (frame_estimate_of_distance f g)) ?_
   rintro M hM ⟨⟨⟨m, rfl⟩, 𝒯, B⟩, g1⟩
-  obtain ⟨C, hCBound⟩ := hCBound f.reduction_exists2 (ThetaMatrixArithmetic.norm_lower_bound_of_conjugate_bounds ThetaMatrixArithmetic.exists_galois_enclosure_with_lifts) g _ c 𝒯 B c0
+  obtain ⟨C, hCBound⟩ := hSizeBound9 f.reduction_exists2 (ThetaMatrixArithmetic.norm_lower_bound_of_conjugate_bounds ThetaMatrixArithmetic.exists_galois_enclosure_with_lifts) g _ c 𝒯 B c0
   obtain ⟨κ, hGLe4⟩ := frame_estimate_of_log_bound f g c c0
   obtain ⟨a, hRelBound⟩ := padic_valuation_comparison (SymplecticIndex g)
   obtain ⟨c', c1, hcBound⟩ := f.reduction_exists2 g c c0

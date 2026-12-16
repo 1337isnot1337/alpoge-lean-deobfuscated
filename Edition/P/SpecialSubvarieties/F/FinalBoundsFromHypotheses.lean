@@ -12,7 +12,7 @@ open PureShimuraBounds2 (GroundRelation StrongGrowth hxPolar)
 open PureShimuraBounds2.J (B)
 open PureShimuraBounds2.K.everyAtom ZilberPink3.J
 theorem frameMatrix_branch_conditions {S : Scheme2} (x : CoreHypotheses2 S) : Frame2 19 930 (fun F => embeddingFactorizationBound F S ∧ WeaklySpecialComplexity F S ∧ LiftedFinitenessCount F S) ∧ Frame2 19 930 (EmbeddingUniformBounds · S) := by
-  have hAtX := hAtX x
+  have hAtX := projectiveNumerator x
   have hBaseInput := PureShimura2.LinearGroup.HeightBoundedSubspaces.integral_descent_of_height_bounds
   have hNInput := Siegel2.N.siegel_reduction_bounds
   have hFInput := MatrixPresentation.secondary_discriminant_holds geometric_arithmetic_inputs.G.f.fieldTag
@@ -53,7 +53,7 @@ theorem frameMatrix_branch_conditions {S : Scheme2} (x : CoreHypotheses2 S) : Fr
     p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2) (hAnalytic2 (up hAtX 18 930) (hAnalytic2 (up mk 18 930) (hAnalytic2 (up hIntStepZ 18 930) (hAnalytic2 (up hHeightBound 18 930)
     (hAnalytic2 (up hIntStepR 18 930) (hAnalytic2 (up sz 18 930) (up hLowerStep 18 930)))))))
   have hHeightMod := hJT (RelationInput.assemble_relation_input_bundle geometric_arithmetic_inputs lie_and_local_inputs kerFixedField (BundledAxiomProjections.mixed_arithmetic_ext ⟨⟩) uniformThetaBounds_holds heightLieStatement_holds) (up hAtX 16 901) mk
-  have hHeightNine := hJT (hHeightNine geometric_arithmetic_inputs lie_and_local_inputs auxiliary_generator_inputs o.consequence_of_common_and_shared (heights_statement ⟨⟩) (height_consequence ⟨⟩) (linear_input_of_heights ⟨⟩) (linear_height_consequence ⟨⟩) (model_state_input ⟨⟩) (parameter_conjugation_input ⟨⟩) hFamilyNine.mod hFamilyNine.rel hFamilyNine.lie_domain_cover_of_algebraicity hFamilyNine.alg hDist9_2.alg
+  have hHeightNine := hJT (descent_tree_of_inputs geometric_arithmetic_inputs lie_and_local_inputs auxiliary_generator_inputs o.consequence_of_common_and_shared (heights_statement ⟨⟩) (height_consequence ⟨⟩) (linear_input_of_heights ⟨⟩) (linear_height_consequence ⟨⟩) (model_state_input ⟨⟩) (parameter_conjugation_input ⟨⟩) hFamilyNine.mod hFamilyNine.rel hFamilyNine.lie_domain_cover_of_algebraicity hFamilyNine.alg hDist9_2.alg
     (fun _ _ => MixedCoordinateModels.residue_zero_iff_exists_nsmul) exists_int_lift_of_reduction) (up hAtX 18 931) (hAnalytic2 (up pd 18 931) (hAnalytic2 (up mk 18 931) (hAnalytic2 (up growth_statement_of_inputs 18 931) (hAnalytic2 (up coefficient_reduction_iter 18 931)
     (hAnalytic2 (up iterated_bound_holds2 18 931) (hAnalytic2 (up rel 18 931) (hAnalytic2 (up fac 18 931) hIntStepConj)))))))
   have zp : Frame2 19 1 (LiftedFinitenessCount · S) := lo (m := 18) (i := 932) (parameter_poly_bound_mono geometric_arithmetic_inputs.h0) 1 1 (fun F g (p : _ ∧ _ ∧ _ ∧ _ ∧ _) =>

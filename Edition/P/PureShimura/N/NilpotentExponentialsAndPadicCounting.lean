@@ -177,7 +177,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => by positivity
   have hMemF : ∀ k f, D.hFLe3 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ hFamilyBound2.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
   have hEPos := E.pos.2.2.2.1
-  have hApprox : hApprox T z w := ⟨hEPos, fun i => hMemF _ _ (E.coordForm i), fun y n => Function.ne_iff.1 fun e : z y = 0 => (E.exists_uniform_bound8 y (t1 ▸ n)).elim
+  have hApprox : hApprox14 T z w := ⟨hEPos, fun i => hMemF _ _ (E.coordForm i), fun y n => Function.ne_iff.1 fun e : z y = 0 => (E.exists_uniform_bound8 y (t1 ▸ n)).elim
     fun a h => h.1 (by rw [e, dotProduct_zero]), fun a k f p => by
       rw [(hTSpec a).2.1] at p
       exact t1 ▸ (E.int _ k f (m0 a) p).imp fun P u => ⟨u.1, fun m => (u.2.1 m).1, u.2.2⟩,

@@ -189,7 +189,7 @@ theorem dual_apply_sum_mul_eval : FrobeniusData fun M => ∀ μ ∈ hermitianDom
     rw [mul_inv_cancel₀ two_ne_zero, one_smul] at hKeyAux
     rw [← sub_eq_iff_eq_add'.2 hKeyAux]; exact sub_mem ⟨_, rfl⟩ (add_mem ⟨_, rfl⟩ (r2 _ hBMemRange _ (h _).2)))
   rw [← (blocks_of_graded_projections e a z).2.2] at hz
-  have hZSpec := hZSpec (D := D) z
+  have hZSpec := rho_inv_mul_rho (D := D) z
   generalize BinaryPolynomial2 D ℚ *ᵥ z = z at hz hZSpec
   obtain ⟨u, hu⟩ := main_of_finiteness_inputs e (β := group_compatibility_of_lifts (intToRat γ.1) b 0) (δ := castMap2 δ) fun x => by
     obtain ⟨⟨y, hYSpec, y2⟩, hSubmoduleMem⟩ := h x

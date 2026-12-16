@@ -47,7 +47,7 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
     (fun i j => (Int.natCast_dvd_natCast.2 (Dvd.intro _ rfl)).trans (e.1 i j)) fun y m => e.2 y m.1
   have sz := fun x y => exists_element_of_equal_values h exceptionRate L' n0 minActivity (x := x) (y := y) L.1 (mul_comm d 3).dvd sp
   have hAdjoint := fun k f (a : D.hFLe3 3 (p * k) f) => (hTransferInput3 p b 𝒥 s h exceptionRate).2 _ 1 k f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 a)
-  have hAdjointAt := fun y => hAdjointAt h exceptionRate (y := y)
+  have hAdjointAt := fun y => hJT h exceptionRate (y := y)
   have fn := fun k f γ y (v : SingleStepContraction D p b τ 𝒥 (M * (3 * d)) γ) => v.contraction_scaling h exceptionRate (k := k) (f := f) (y := y) L.1
   have hCompactBound : ∀ T ∈ 𝒯, ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖bound_of_combined_polynomial_families (M * (3 * d)) (τ y)‖ ^ 4 ^ g ≤
       ‖eval (bound_of_combined_polynomial_families (M * (3 * d)) (τ y)) (∏ i ∈ T, X i)‖ → ∃ y' ∈ K, ∃ γ ∈ Γ ⊓ Γ₁, y = act2 γ y' := fun T t ε e0 => by

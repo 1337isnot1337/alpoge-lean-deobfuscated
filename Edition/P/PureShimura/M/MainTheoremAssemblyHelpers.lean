@@ -63,7 +63,7 @@ theorem eq_of_points (slotLabels : DiagonalAbsoluteValueEstimates) (nb : RepSubg
   obtain rfl := funext e
   obtain ⟨κ, _, r₀, R⟩ := exists_levelFunction G
   obtain ⟨s, Φ, φ, f, -⟩ := h sp v.lt κ r₀ δ R h'
-  have hInvDeltaLeSucc : ∀ j, hInvDeltaLeSucc m m (δ j)⁻¹ ≤ p + 1 := fun j => (IsRelated2.group_compatibility_of_lifts hp (n1 (ρ.J (j.cast o.can.2)))).1 _ (by
+  have hInvDeltaLeSucc : ∀ j, finiteIndex m m (δ j)⁻¹ ≤ p + 1 := fun j => (IsRelated2.group_compatibility_of_lifts hp (n1 (ρ.J (j.cast o.can.2)))).1 _ (by
     simpa only [Set.mem_preimage, one_mul, mul_one] using (nb _).2 v.lt 1 1 1 _ p.coprime_one_left (absoluteHeight_self D) (mul_one _)
       (Commute.one_left _) (diagonalTorsion_of_dvd (by simp) (h' j)))
   have cr : ∀ j, CoordStepRel m m v.V p (s j) (δ j) (Φ j) := fun j => by
