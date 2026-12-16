@@ -1,6 +1,8 @@
 /- Reading edition
-Proves that a matrix anticommuting with an invertible matrix has trace zero over a field
-of characteristic different from two.
+Proves that M has trace zero if it anticommutes with an invertible matrix B over a field
+of characteristic different from two. Multiplying MB = −BM on the right by B⁻¹ gives
+BMB⁻¹ = −M. By cyclicity, tr(BMB⁻¹) = tr(MB⁻¹B) = tr(M), so tr(M) = −tr(M).
+Thus 2 tr(M) = 0, and the characteristic assumption lets us cancel 2.
 -/
 
 module
