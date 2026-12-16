@@ -253,6 +253,237 @@ It supplies `PrimitiveSumRadicalBound A` via `radical_bound_of_constant_le` (`w6
 Given an odd $n$ with $(x\mapsto 2^x)^{[6]}(y+400+1)\le n$, it rewrites the left-hand side to $2^{2^{T_4(y+400+1)}}$ using `iterate_two_pow_eq_tower` and two unfoldings of `expTower`, then applies `double_exp_dominates_threshold` at $u=T_4(y+400)$ and $v=T_4(y+400+1)$ — with $2\le y+400\le u$ by `le_tower` and $u+1\le v$ by `tower_add_le_tower_add_input` at $c=1$ — to conclude the strict inequality $24+2A<n$.
 Finally, [`injectiveFromProof`](../Edition/P/Arithmetic/S/SixfoldTowerRationalInjection.lean#L57) (`w884596`, `P.M12871 52`) specializes $z=421$ (so $y=20$ and $A=T_6(420)$) with `le_rfl`.
 
+## The proved inputs in detail
+
+The five hypotheses of `uniform_zero_sum_radical_bound_of_proximity` (`w972596`) are not axioms in the final assembly.
+In `P.M12871` they are supplied, in order, by `default_kappa39_valid` (`w582772`), `zero_sum_frame_proximity_bound` (`w797762`), `zero_sum_tail_height_bounds` (`w021305`), `sum_coordinate_forms_discriminant_identity` (`w650896`) and `list_height_and_log_bounds` (`w645750`).
+Below we unpack the four geometric inputs, then the two rational inputs to `P.M22364`, and finally the numerical bound for the first input.
+
+### Local form selection (`P.M23597`)
+
+The statement proved is [`zeroSumFrameProximityBound`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L29-L34) (`w108576`, `P.M96122 24–29`): for $j\ge2$ in the guide notation (Lean `n`), every zero-sum $x\in K^{n+1}$ with `NoVanishingSubsum x` admits $(T,f_\infty,f_{\mathrm{fin}})$ placewise linearly independent for $L=$ `sumAndCoordinateForms`, with $\log N(T)/[K:\mathbb Q]=\operatorname{logRadical2}(x)$ and
+
+$$
+(n+1)h(x)-n\log n\le \Phi_T(x'),\qquad x'=(x_1,\dots,x_n).
+$$
+
+Three private lemmas prepare the choice of forms.
+[`log_sum_le_sum_log_div`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L18-L34) (`w828694`, `P.M23597 12–28`) is the logarithmic ratio estimate.
+For $f\colon\operatorname{Fin}(n+1)\to\mathbb R$ strictly positive, $f_k\le ca$ with $c>0$, it asserts
+
+$$
+(n+1)\log f_k-\sum_r\log f_r-n\log c
+\le\sum_{i:\operatorname{Fin} n}\log\frac{a}{f(k.\mathrm{succAbove}\,i)}.
+$$
+
+It first gets $0<a$ from $0<f_k\le ca$, rewrites $\log f_k\le\log c+\log a$ by `Real.log_mul` and monotonicity, splits $\sum_r\log f_r$ at $k$ (`Fin.sum_univ_succAbove`), and writes the right-hand sum as $n\log a-\sum_i\log f(k.\mathrm{succAbove}\,i)$ via `Real.log_div`; `nlinarith` with $0\le n$ closes it ([lines 22–34](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L22-L34), `P.M23597 16–28`).
+
+[`linearIndependent_sumAndCoordinateForms`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L36-L64) (`w925884`, `P.M23597 30–58`) says that omitting any one row $k$ leaves $n$ linearly independent forms $i\mapsto L_{k.\mathrm{succAbove}\,i}$.
+A relation with coefficients $g$ is extended by $0$ at $k$ (`Fin.insertNth`) to $G$.
+At coordinate $j$ only the sum row and the $j.\mathrm{succ}$ row contribute, hence $G_0+G_{j.\mathrm{succ}}=0$ for every $j$.
+If $k=0$ then $G_0=0$ by construction; if $k=s+1$ the case $j=s$ gives $G_0=0$ since $G_k=0$.
+Then every $G_{j.\mathrm{succ}}=0$, and pulling back along `succAbove` gives $g=0$.
+This is why `PlacewiseLinearIndependent` below needs no extra check at each place.
+
+[`sumAndCoordinateForms_dotProduct`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L66-L73) (`w071443`, `P.M23597 60–67`) evaluates a row against the tail:
+$L_r\cdot x'=-x_0$ if $r=0$, and $L_r\cdot x'=x_r$ if $r=s+1$.
+The case $r=0$ is $\sum_jx_{j.\mathrm{succ}}=-x_0$, i.e. the zero-sum relation rewritten by `Fin.sum_univ_succ` and closed by `linear_combination`; the other case is `simp` with the definition of `sumAndCoordinateForms`.
+
+The main proof is [`zero_sum_frame_proximity_bound`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L75-L270) (`w797762`, `P.M23597 69–264`).
+Every $x_r\ne0$: the singleton $\{r\}$ is nonempty and proper (its cardinality is $1\ne n+1$), so `NoVanishingSubsum` gives $x_r\ne0$ ([lines 78–85](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L78-L85), `P.M23597 72–79`).
+
+For each place choose a coordinate where the local norm of $x$ is attained, `infChoice w` and `finChoice v`, using `exists_eq_ciSup_of_finite`; a `choose` makes them functions ([lines 106–109](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L106-L109), `P.M23597 100–103`).
+The omitted index at $w$ (resp. $v$) will be this maximizer, and $f_\infty(w)=(\mathrm{infChoice}\,w).\mathrm{succAbove}$, $f_{\mathrm{fin}}(v)=(\mathrm{finChoice}\,v).\mathrm{succAbove}$.
+
+Two norm comparisons feed `log_sum_le_sum_log_div`.
+At an infinite place, $\|x\|_w\le n\|x'\|_w$: the $0$th term is $w(x_0)=w(-\sum_jx_{j.\mathrm{succ}})\le\sum_jw(x_{j.\mathrm{succ}})\le n\|x'\|_w$ by the triangle inequality, and a tail term is $\le\|x'\|_w\le n\|x'\|_w$ since $1\le n$ ([lines 114–128](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L114-L128), `P.M23597 108–122`).
+At a finite place the factor is $1$, not $n$: $v(x_0)\le\|x'\|_v$ by ultrametricity (`FinitePlace.add_le` and `max_le`, packaged as a `Finset.sum_induction`), and tail terms are $\le\|x'\|_v$ ([lines 129–143](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L129-L143), `P.M23597 123–137`).
+This $c=n$ versus $c=1$ is exactly why only the infinite places contribute the $-n\log n$ term.
+
+Let $U$ be the finite union of the multiplicative supports of the $v(x_r)$ (`FinitePlace.hasFiniteMulSupport`, using $x_r\ne0$); outside $U$ every $v(x_r)=1$ ([lines 144–152](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L144-L152), `P.M23597 138–146`).
+Let $P(v)$ say that the values $v(x_i)$ are not all equal, and put $T=U.\mathrm{filter}\,P$.
+If $\neg P(v)$ then $\|x\|_v=v(x_r)$ for every $r$, since the supremum is over a constant finite family ([lines 154–159](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L154-L159), `P.M23597 148–153`).
+Every $P(v)$ lies in $U$: outside $U$ all values are $1$.
+
+The witnesses and proofs are therefore $\langle T,f_\infty,f_{\mathrm{fin}},\text{independence},\log N(T)/[K:\mathbb Q]=\operatorname{logRadical2}(x),\text{proximity}\rangle$ ([lines 165–168](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L165-L168), `P.M23597 159–162`).
+Independence at every place is the omitted-row lemma above, applied to the chosen maximizer.
+For the radical identity, $\log N(T)=\sum_{v\in T}\log N(v)$ (`Real.log_prod`, norms nonzero) and the `finsum` defining `logRadical2` restricts to $U$ and then to $T$ (`finsum_eq_sum_of_support_subset`, `Finset.sum_filter`), since off $T$ the `if` term is $0$ ([lines 169–179](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L169-L179), `P.M23597 163–173`).
+
+The proximity inequality is proved by logarithms.
+The product formula for each coordinate,
+$\sum_w w.\mathrm{mult}\log w(x_r)+\sum_{v\in U}\log v(x_r)=0$ (`prod_abs_eq_one`, restricted to $U$, then `Real.log_one`), is `hpf` ([lines 199–210](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L199-L210), `P.M23597 193–204`).
+Also $\log(\text{relative height of }x)=\sum_w w.\mathrm{mult}\log\|x\|_w+\sum_{v\in U}\log\|x\|_v$, by `finprod_eq_prod_of_mulSupport_subset` and `Real.log_mul`/`Real.log_prod` ([lines 191–198](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L191-L198), `P.M23597 185–192`).
+
+Write $e=\sum_{v\in U\setminus T}\log\|x\|_v$.
+Off $T$ one has $\|x\|_v=v(x_r)$, so $\sum_{v\in U}\log v(x_r)=\sum_{v\in T}\log v(x_r)+e$ and $\sum_{v\in U}\log\|x\|_v=\sum_{v\in T}\log\|x\|_v+e$ ([lines 211–218](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L211-L218), `P.M23597 205–212`).
+Hence `hpf` gives, per coordinate $r$, infinite logs $+\sum_T$ finite logs $=-e$; summing over the $n+1$ coordinates gives $-(n+1)e$ (`hSumCoordLogs`, [lines 255–262](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L255-L262), `P.M23597 249–256`).
+
+Now apply the ratio lemma at the maximizer.
+Infinite places give, with $c=n$ and $a=\|x'\|_w$,
+
+$$
+(n+1)\log\|x\|_w-\sum_r\log w(x_r)-n\log n
+\le\sum_i\log\frac{\|x'\|_w}{w(L_{(\mathrm{infChoice}\,w).\mathrm{succAbove}\,i}\cdot x')},
+$$
+
+using $w(L_r\cdot x')=w(x_r)$ (the minus sign at $r=0$ dies under $w$) ([lines 219–227](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L219-L227), `P.M23597 213–221`).
+Finite places give the same shape with $c=1$, so the $n\log c$ term is $0$ ([lines 228–236](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L228-L236), `P.M23597 222–230`).
+
+Weighting the infinite inequalities by $w.\mathrm{mult}\ge0$, using $\sum_w w.\mathrm{mult}=[K:\mathbb Q]$ (`InfinitePlace.sum_mult_eq`), and summing the finite ones over $T$ gives `hInfiniteLogDiff` and `hFiniteLogDiffLe` ([lines 237–254](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L237-L254), `P.M23597 231–248`).
+Unfolding `frameProximitySum` and `absoluteLogProjectiveHeight`, multiplying through by $d=[K:\mathbb Q]>0$, and substituting the height decomposition, `linarith` closes the goal from these two aggregates and `hSumCoordLogs` — the stray $e$ cancels ([lines 263–270](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L263-L270), `P.M23597 257–264`).
+
+### Tail height comparison (`P.M45540`)
+
+The statement is [`zeroSumTailHeightBounds`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L36-L39) (`w112082`, `P.M96122 31–34`): for $1\le n$ and zero-sum $x$ with no vanishing proper subsum,
+
+$$
+h(x')\le h(x)\qquad\text{and}\qquad h(x)\le h(x')+\log n.
+$$
+
+The tail is nonzero: the singleton $\{(\langle0,hn\rangle:\operatorname{Fin} n).\mathrm{succ}\}$ is nonempty and proper (a successor is never $0:\operatorname{Fin}(n+1)$), so `NoVanishingSubsum` forces that coordinate, hence the tail tuple, to be nonzero ([`tail_ne_zero_of_no_vanishing_subsum`](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L54-L65), `w505877`, `P.M45540 49–60`).
+Consequently both relative heights are positive: a nonzero coordinate makes every local norm positive (`InfinitePlace.pos_iff`, `FinitePlace.pos_iff`, `le_ciSup`), a finite product of positives is positive, and an infinite `finprod` is either a finite product or $1$ ([lines 17–41](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L17-L41), `P.M45540 12–36`).
+
+The subtle point is the finite places, where the two norms are **equal**.
+For an ultrametric $v$ and $M\ge0$ bounding all $v(f_i)$ on a finset $s$, one has $v(\sum_{i\in s}f_i)\le M$, by finset induction with `FinitePlace.add_le` and `max_le` ([`finite_place_sum_le_of_forall_le2`](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L43-L52), `w266678`, `P.M45540 38–47`).
+Since $x_0=-\sum_jx_{j.\mathrm{succ}}$, this bounds the $0$th finite term by the tail norm with factor $1$; the reverse inequality is restriction of the supremum.
+Thus $\|x\|_v=\|x'\|_v$ for every finite $v$ (`hF`, [lines 98–110](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L98-L110), `P.M45540 93–105`), and the finite `finprod` factors in the two relative heights are identical.
+
+At infinite places only inequalities are available, and they are exactly the two needed.
+Restriction gives $\|x'\|_w\le\|x\|_w$ (`hI1`, [lines 78–81](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L78-L81), `P.M45540 73–76`).
+Conversely $\|x\|_w\le n\|x'\|_w$ (`hI2`, [lines 82–97](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L82-L97), `P.M45540 77–92`): by the triangle inequality $w(x_0)=w(\sum_jx_{j.\mathrm{succ}})\le\sum_jw(x_{j.\mathrm{succ}})\le n\|x'\|_w$, and a tail term satisfies $w(x_{j.\mathrm{succ}})\le\|x'\|_w\le n\|x'\|_w$ using $1\le n$ and $\|x'\|_w\ge0$.
+
+Exponentiating by the multiplicities gives, for the infinite products $P$ and $P'$,
+
+$$
+P'\le P\le n^{[K:\mathbb Q]}P'.
+$$
+
+The second inequality raises $\|x\|_w\le n\|x'\|_w$ to $w.\mathrm{mult}$, splits the product (`mul_pow`, `Finset.prod_mul_distrib`, `Finset.prod_pow_eq_pow_sum`), and uses $\sum_w w.\mathrm{mult}=[K:\mathbb Q]$ ([lines 111–123](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L111-L123), `P.M45540 106–118`).
+Replacing the finite factor of $x$ by that of $x'$ via `hF` yields $\mathrm{relH}(x')\le\mathrm{relH}(x)\le n^{[K:\mathbb Q]}\mathrm{relH}(x')$ ([lines 124–140](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L124-L140), `P.M45540 119–134`).
+
+Taking $\log$ (legitimate since $\mathrm{relH}(x')>0$) and dividing by $[K:\mathbb Q]>0$ gives the two claims: the first by monotonicity of $\log$ alone, the second from $\log\mathrm{relH}(x)\le[K:\mathbb Q]\log n+\log\mathrm{relH}(x')$ (`Real.log_mul`, `Real.log_pow`) ([lines 141–152](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L141-L152), `P.M45540 135–146`).
+Note the loss is only $\log n$: the finite places contribute nothing, by the equality above.
+
+### The coordinate-sum discriminant identity (`P.M02406`)
+
+[`hhNonneg2`](../Edition/P/Roth/S/SubspaceAndRadicalBoundStatements.lean#L18) (`w767044`, `P.M41196 12`) is $\operatorname{hh}(L)=1+\operatorname{listHeight2}(L)+\log|\operatorname{discr}K|$, and the claim is [`sumCoordinateFormsDiscriminantIdentity`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L41-L42) (`w602839`, `P.M96122 36–37`): $\operatorname{hh}(L)=\Delta_K:=1+\log|\operatorname{discr}K|$ for $L$ the coordinate-sum forms.
+It suffices to show $\operatorname{listHeight2}(L)=0$.
+
+Every entry of every such form is $0$ or $1$: by definition the entry is $1$ if $r=0$ or $r=j.\mathrm{succ}$, else $0$, obtained by `unfold` and `split_ifs` ([`sum_coordinate_forms_eq_zero_or_one`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L18-L21), `w099725`, `P.M02406 12–15`).
+
+For any $y$ with values in $\{0,1\}$, both local norms of $\mathrm{Fin.cons}\,1\,y$ equal $1$.
+Indeed the norm is $\le1$ because each entry has norm $0$ or $1$ (`ciSup_le`), and $\ge1$ because the $0$th entry is $1$ (`le_ciSup` at $0$, `map_one`).
+This is proved once at infinite places ([lines 23–30](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L23-L30), `w617728`, `P.M02406 17–24`) and once at finite places ([lines 32–39](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L32-L39), `w611941`, `P.M02406 26–33`).
+
+Hence $\mathrm{formHeight2}(L_r)=h(\mathrm{cons}\,1\,(L_r))=0$: the relative height is a product of $1$'s, $\log1=0$ ([`form_height_sum_coordinate_forms`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L41-L44), `w595727`, `P.M02406 35–38`).
+`listHeight2` is the supremum over $r$ of these, so it is $0$ by `simp`; unfolding `hhNonneg2` and rewriting `add_zero` gives $\operatorname{hh}(L)=1+\log|\operatorname{discr}K|$ ([`sum_coordinate_forms_discriminant_identity`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L46-L52), `w650896`, `P.M02406 40–46`).
+
+### List height and log bounds (`P.M50041`)
+
+The statement is [`listHeightAndLogBounds`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L25-L27) (`w672945`, `P.M96122 20–22`): for all $K,n,R,L,T$,
+
+$$
+0\le\operatorname{listHeight2}(L),\quad
+0\le\log|\operatorname{discr}K|,\quad
+0\le\log N(T),\quad
+h(L_r)\le\operatorname{listHeight2}(L)\ \forall r.
+$$
+
+Only the definitions matter: $h(y)=\log\mathrm{relH}(y)/[K:\mathbb Q]$, $\mathrm{formHeight2}(y)=h(\mathrm{cons}\,1\,y)$, $\operatorname{listHeight2}(L)=\sup_r\mathrm{formHeight2}(L_r)$, and each local norm is a finite supremum of place values.
+
+Prepending $1$ can only increase local norms.
+At both kinds of places the tail coordinates are among the coordinates of $\mathrm{cons}\,1\,x$, so $\|x\|_w\le\|\mathrm{cons}\,1\,x\|_w$ and $\|x\|_v\le\|\mathrm{cons}\,1\,x\|_v$ ([lines 27–39](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L27-L39), `w923535`/`w638826`, `P.M50041 22–34`), via `sup_fin_succ_le_sup` (a supremum over successors is $\le$ the full supremum, [lines 17–19](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L17-L19), `w584300`, `P.M50041 12–14`).
+In fact the prepended norms are $\ge1$: entry $0$ contributes norm $1$ (`le_ciSup` at $0$), so $\mathrm{relH}(\mathrm{cons}\,1\,x)\ge1$ as a product of factors $\ge1$ ([lines 86–89](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L86-L89), `w088032`); comparing finite `finprod`s uses the finite-multiplicative-support lemma for $\mathrm{cons}\,1\,x$ ([lines 53–72](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L53-L72), `w064246`, `P.M50041 48–67`).
+
+It follows that $\mathrm{relH}(x)\le\mathrm{relH}(\mathrm{cons}\,1\,x)$ when the finite factor is handled by the same prepended-support lemma ([`relative_log_height_le_cons_one`](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L91-L97), `w552167`, `P.M50041 85–90`), and $\mathrm{relH}(x)\ge0$ always (products of nonnegative norms, [lines 82–84](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L82-L84), `w662281`, `P.M50041 77–79`).
+Therefore $h(x)\le\mathrm{formHeight2}(x)$ (`affine_height_le_form_height`, [lines 102–108](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L102-L108), `w377196`, `P.M50041 95–101`): divide by $[K:\mathbb Q]>0$. If $\mathrm{relH}(x)=0$ the left logarithm is $\log0=0\le\log\mathrm{relH}(\mathrm{cons}\,1\,x)$, and otherwise $\log$ is monotone.
+Also $\mathrm{formHeight2}\ge0$ since $\mathrm{relH}(\mathrm{cons}\,1\,x)\ge1$ (so its log is $\ge0$), giving $\operatorname{listHeight2}(L)\ge0$ as a supremum of nonnegative terms (`Real.iSup_nonneg`).
+
+The two remaining components are pure integrality.
+$|\operatorname{discr}K|\ge1$ as a nonzero integer (`Int.one_le_abs (discr_ne_zero K)`, cast to $\mathbb R$), so its log is $\ge0$.
+Each ideal norm $N(v)\ge1$ as a positive natural (a maximal ideal is nonzero, so `Ideal.absNorm_eq_zero_iff` excludes norm $0$), so $N(T)$, a finite product of such, is $\ge1$ and its log is $\ge0$.
+Assembling these with $h(L_r)\le\mathrm{formHeight2}(L_r)\le\sup_r\mathrm{formHeight2}(L_r)$ (`le_ciSup`) is `list_height_and_log_bounds` ([lines 110–121](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L110-L121), `w645750`, `P.M50041 103–114`).
+
+### The rational inputs (`P.M32891` and `P.M23531`)
+
+`radical_estimate_of_explicit_constant` (`w658676`, `P.M22364`) consumes two proved packages over $\mathbb Q$.
+The first is [`PrimitiveIntegerHeightRadicalBounds`](../Edition/P/Roth/U/UnitEquationAndIntegerRadicalReductions.lean#L31-L35) (`w430728`, `P.M43861 26–30`): for primitive ($a$'s gcd $1$), all-nonzero $a\colon\operatorname{Fin}(j+1)\to\mathbb Z$,
+
+$$
+h(a)=\log\|a\|_\infty,\qquad
+\operatorname{logRadical2}(a)\le\log\operatorname{rad}\Bigl(\prod_k|a_k|\Bigr),\qquad
+1\le\operatorname{rad}\Bigl(\prod_k|a_k|\Bigr),\qquad
+|a_i|\le\|a\|_\infty,
+$$
+
+with $\|a\|_\infty=\sup_i|(a_i:\mathbb R)|$ (`intSupNorm`).
+
+It is proved by [`dependent_int_input`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L75-L115) (`w397538`, `P.M32891 70–110`), `intro`-ing $n,a$ with $hg\colon\gcd a=1$ and $ha_0\colon\forall i,a_i\ne0$; then $m:=\prod_j(a_j).\mathrm{natAbs}\ne0$.
+Everything is based on identifying finite places of $\mathbb Q$ with primes.
+
+[`exists_prime_for_finite_place`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L17-L24) (`w753691`, `P.M32891 12–19`) extracts, from the rational place equivalence, a prime $p$ with $v(k:\mathbb Q)=1\iff\neg(p:\mathbb Z)\mid k$ (via `padicNorm.int_eq_one_iff`).
+If $\gcd a=1$ then at every finite $v$ some coordinate has $v(a_{i_0})=1$: otherwise $p$ divides every $a_i$, hence $p\mid\gcd a=1$, impossible for a prime.
+Since $v(a_i:\mathbb Q)\le1$ for all $i$ (`rat_finite_place_intCast_le_one`, [`RationalHeightAndOrthogonalityExamples.lean` lines 38–41](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L38-L41), `w155657`, `P.M82843 32–35`), the finite norm is exactly $1$ ([`finite_norm_eq_one_of_gcd_one`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L26-L41), `w470184`, `P.M32891 21–36`).
+
+For the radical, [`exists_places_of_prime_support`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L43-L69) (`w409494`, `P.M32891 38–64`) builds $T$ from the prime divisors $p\mid m$ transported to finite places by the inverse equivalence, and checks $N(T)=\operatorname{rad}(m)$ (a product over `m.primeFactors.attach`) and: $v\notin T$ and every prime divisor of $k$ divides $m$ imply $v(k:\mathbb Q)=1$ (otherwise the place's prime divides $k$, hence $m$, hence the place lies in $T$).
+
+The height identity is now a computation.
+At the unique infinite place $w$ (multiplicity $1$: the sum of multiplicities is $1$ and each is positive, `rat_infinite_place_mult`, [lines 22–27](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L22-L27), `w891259`, `P.M82843 16–21`; hence also $\#\{\text{infinite places}\}=1$, [lines 29–33](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L29-L33), `w056465`, `P.M82843 23–27`) one has $\|a\|_w=\|a\|_\infty$ (`rat_infinite_norm_intCast`, [lines 55–58](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L55-L58), `w554093`, `P.M82843 49–52`).
+Unfolding $h$, replacing every finite norm by $1$ (`finprod_one`), the infinite product by $\|a\|_\infty$ (one factor, power $1$), and $[{\mathbb Q}:{\mathbb Q}]=1$ (`Module.finrank_self`) leaves $\log\|a\|_\infty$ ([lines 80–85](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L80-L85), `P.M32891 75–80`).
+
+For the radical bound, outside $T$ every $v(a_j)=1$: a prime divisor of $(a_j).\mathrm{natAbs}$ divides $m=\prod_k(a_k).\mathrm{natAbs}$ (`Finset.dvd_prod_of_mem`).
+Hence the support of the `logRadical2` summand ($v$ with not all $v(a_i)$ equal) is contained in $T$.
+Over $\mathbb Q$ (`finrank=1`) the `finsum` is a sum over $T$; termwise it is $\le\log N(v)$ — equality if the values differ, else $0\le\log N(v)$ since $N(v)>1$ (`log_abs_norm_nonneg`, [lines 71–73](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L71-L73), `w548359`, `P.M32891 66–68`).
+Summing gives $\log N(T)$ (`Real.log_prod`) $=\log\operatorname{rad}(m)$ ([lines 86–111](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L86-L111), `P.M32891 81–106`).
+Finally $\operatorname{rad}(m)\ge1$ (a product of primes, each $\ge1$; indeed $>0$) and $|(a_i:\mathbb R)|\le\|a\|_\infty$ is `le_ciSup` for the defining supremum ([lines 112–115](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L112-L115), `P.M32891 107–110`).
+
+The second package is [`PrimitivePairAndDiscriminantFacts`](../Edition/P/Roth/U/UnitEquationAndIntegerRadicalReductions.lean#L37-L39) (`w418874`, `P.M43861 32–34`): pairwise opposite primitive pairs have absolute value $1$, and $\log|\operatorname{discr}\mathbb Q|=0$.
+`P.M22364` uses only the second conjunct (`key` rewritten by `h2.2`), but both are proved by [`primitive_pair_input`](../Edition/P/Roth/P/PrimitiveTwoTermRelation.lean#L16-L24) (`w358349`, `P.M23531 11–19`).
+Given $a_0+a_1=0$, `omega` gives $a_1=-a_0$; all $\mathrm{natAbs}$ are equal (`Fin.forall_fin_two`, `Int.natAbs_neg`), so $a_i\mid a_j$ for all $j$ and $a_i\mid\gcd a=1$ (`Finset.dvd_gcd`); hence $|a_i|=1$ (`Int.isUnit_iff_abs_eq`).
+The discriminant identity is `log_abs_discr_rat` ([lines 81–82](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L81-L82), `w863121`, `P.M82843 75–76`): rewrite by `NumberField.discr_rat` and `simp`.
+Over $\mathbb Q$ the factor $\Delta_{\mathbb Q}=1+\log|\operatorname{discr}\mathbb Q|$ in the uniform bound is therefore just $1$, which is what makes the exponentiation in `P.M22364` produce $\exp(A(j,1,t))$ with no extra discriminant factor.
+
+### The height-four shift $380$ in `P.M15024`
+
+It remains to bound the proximity constant itself.
+`ImportedBelow h y c a` means $a\le2^{2^{T_h(y+c)}}$ ([`ExplicitTowerBoundsForAbcConstants.lean` line 31](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L31), `w098372`, `P.M26213 26`).
+Its algebra is: `.mono` widens $c$; `.pow e` sends $c\mapsto c+e$; `.mul`/`.add` send $(c,c')\mapsto\max(c,c')+2$; `.exp` sends $h\mapsto h+1$; `.up` sends $h\mapsto h+1$ at the same $c$ (via $a\le2^a$); `.absorb_shift`/`.restore_shift` move $c$ between the shift and the base $y$ ([lines 35–63](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L35-L63), `P.M26213 30–58`).
+Constants $\le2^{20}\le2^y$ (for $y\ge20$) sit at shift $0$ via `tower_bound_of_le_two_pow_twenty` ([line 40–41](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L40-L41), `P.M26213 35–36`); in `P.M15024`, `below_of_le_two_pow` ($a\le2^y\Rightarrow$ shift $0$, [line 53](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L53), `w790401`, `P.M15024 48`) and `below_of_le_base` ($a\le y\Rightarrow$ shift $0$, [lines 55–56](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L55-L56), `w719995`, `P.M15024 50–51`) supply the parameters.
+
+Validity and numerics are separate statements about the same constant.
+[`default_kappa39_valid`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L20-L25) (`w582772`, `P.M15024 15–20`) is the term `bound_chain_of` ([`SubspaceAndUnitEquationBoundAssembly.lean` lines 50–55](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L50-L55), `w426400`, `P.M47743 45–50`) fed with `default_kappa30_valid` and twelve further subspace/wedge/scaling inputs, concluding `UniformZeroSumProximityBound (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant)`.
+[`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L14-L15) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$:
+
+$$
+8n^2(t+1)\cdot B\cdot(G(n,n{+}1,d,s,u)+1)+4^nn(2\cdot0+n+1),
+$$
+
+where $B=(C_3+C_7+\mathrm{exponentFn}(d)+1)(0+1)(n+R+1)(d+1)(R^n+1)$ at $R=n+1$, $s=n^2(t+1)-1$, $u=2R^nn^2(n+R+1)(t+1)-1$ ([lines 139–143](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L139-L143), `w414760`, `P.M85490 133–137`).
+The wedge constant itself is $(C_3+C_9+1)(n+R+2)^2(d+1)(n!+1)(s+1)(1+\sum_{k<n}\mathrm{boundFun}\binom nk(R^n)d(\cdots)u)$ ([lines 98–100](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L98-L100), `w235643`, `P.M85490 92–94`).
+`default_kappa39_below` bounds this expression by $2^{2^{T_4(y+380)}}=T_6(y+380)$. The proof uses only the formula for the constant.
+
+Upstream, `defaultKappa30` is bounded at height $4$, shift $340$.
+[`default_kappa30_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L253-L263) (`w711293`, `P.M15024 248–258`) feeds `kappa22_below` (`totalSize`, height $3$ shift $150$, [lines 213–228](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L213-L228), `w221187`, `P.M15024 208–223`) into $5\cdot\mathrm{totalSize}^2$ (shift $160$, height $3$), then `block_size_tower_bound` (shift $30$ at the absorbed base, restoring to $190$), then `PolyBounds2.imported_below_succ_default` (height $+1$, shift $130$ at the absorbed base $y+190$, restoring to $320$; [lines 42–44](../Edition/P/Arithmetic/D/DoubleExponentialPrimeDefectBound.lean#L42-L44), `w539477`, `P.M79380 36–38`).
+The final expression also includes `kappa28_below` (`compositeKappa`, height $1$ shift $90$, [lines 230–251](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L230-L251), `w755211`, `P.M15024 225–246`) raised by `.up` three times, the block-size argument raised once, the argument $u$ raised four times, squared parameter factors, and slot constants at height $4$; successive `.add`/`.mul` ($+2$ each) are absorbed by `.mono` to $340$.
+
+[`kappa37_succ_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L265-L297) (`w680358`, `P.M15024 260–292`) bounds the wedge constant $G$ at $R=n+1$, height $4$, shift $370$.
+Its $n$ summands are each `defaultKappa30 (n.choose k) ((n+1)^n) d (2*(n+(n+1)+1)*(s+1)-1) u`, bounded at base $y+20$ (all inputs absorbed: $\binom nk\le2^n\le2^y$, $(n+1)^n$ by `pow_below_of_le_base`, $d$, and the two displayed parameters) and restored to shift $20+340=360$ ([lines 275–279](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L275-L279), `P.M15024 270–274`).
+Summing over $n$ values (`Finset.sum_le_card_nsmul`, then one `.mul` by $n$) gives the sum at shift $362$ ([lines 280–286](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L280-L286), `P.M15024 275–281`).
+The polynomial prefactors are bounded at height $0$: `secondMinkowskiConstant n (n+1) d` at shift $12$ ([lines 287–289](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L287-L289), `P.M15024 282–284`), `reducedBasisConstant integralApproximationDegreeFactor n (n+1) d` $=2^n\cdot n+n^2+n\cdot(2d(d+1))$ at shift $10$ ([lines 290–292](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L290-L292), `P.M15024 285–287`), and $n!$ at shift $0$ via $n!\le n^n$ (`Nat.factorial_le_pow`, [lines 293–294](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L293-L294), `P.M15024 288–289`).
+Multiplying $(C_3+C_9+1)\cdot(n+(n+1)+2)^2\cdot(d+1)\cdot(n!+1)\cdot(s+1)$ by $(1+\text{sum})$, with the height-$0$ prefactor raised by `.up` four times to height $4$ ([lines 295–297](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L295-L297), `P.M15024 290–292`), and widening, gives shift $370$.
+
+Finally [`default_kappa39_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L299-L325) (`w407082`, `P.M15024 294–320`) assumes $20\le y$, $n\le y$, $d\le y$ and $t$ at height $0$ shift $0$, and proves the displayed `importedKappa39 … n d t` is `ImportedBelow 4 y 380`.
+Height-$0$ inputs: $n,d$ (shift $0$), $(n+1)^n$ (shift $0$, `pow_below_of_le_base`, [lines 58–64](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L58-L64), `w354050`, `P.M15024 53–59`), $n+(n+1)+1$ (shift $10$), $s=n^2(t+1)-1$ (shift $10$, [lines 308–309](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L308-L309), `P.M15024 303–304`), and $u=2(n+1)^nn^2(n+(n+1)+1)(t+1)-1$ (shift $20$, [lines 310–311](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L310-L311), `P.M15024 305–306`); the two subtractions are discharged by `.of_le2 (Nat.sub_le _ _)`.
+`secondMinkowskiConstant` is at shift $12$ ([lines 312–314](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L312-L314), `P.M15024 307–309`) and `wedgeRigidityConstant secondMinkowskiConstant n (n+1) d` at shift $20$ ([lines 315–317](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L315-L317), `P.M15024 310–312`).
+The bracket $B$ (with `integralPointScalingConstant d` built as $2d+2$ and the $C_S\equiv0$ factor as $(0+1)$) is at shift $40$ ([lines 318–321](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L318-L321), `P.M15024 313–316`).
+
+The last line is now forced by the combinator arithmetic.
+The prefix $8n^2(t+1)$ is at height $0$ shift $6$ (pow $2$, mul $+2$, mul $+2$); times $B$ (shift $40$) gives shift $42$; `.up` four times gives height $4$, shift $42$.
+`hG.add (slotLabels 1)` is height $4$, shift $\max(370,0)+2=372$; multiplying gives shift $\max(42,372)+2=374$.
+The second summand $4^nn(2\cdot0+n+1)$ is at height $0$ shift $8$, raised to height $4$ at shift $8$ ([lines 323–325](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L323-L325), `P.M15024 318–320`).
+One `.add` gives $\max(374,8)+2=376$, and `.mono (by decide)` widens it to the stated $380$, leaving $4$ of slack in this last step.
+Feeding this at base $y+10$ through `default_kappa40_zero_below` (already traced above) then yields shift $400$, i.e. $U(j,d,0)\le2^{2^{T_4(y+400)}}=T_6(y+400)$ after the two definitional exponentiations in `ImportedBelow`.
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.

@@ -215,6 +215,259 @@ bounds $2^{2(n-1)}$ by $b$, and `P.M59793 58–79` compares the full
 working cutoff with $C$. The final step uses monotonicity in the threshold
 since $1+\log L+\sigma$ is nonnegative (`P.M59793 8–20`).
 
+## Tracing the three chains in full
+
+Three computations are compressed above: $f\mapsto G=XYF$ with the primes of $S$ removed from $mxy$; the derivation of $y^{-2-\varepsilon}<eP_S$ from the split estimate; and domination of the working cutoff by $C=2^{(z+2)^{16000}}$. Each is traced in the reading edition (archive range alongside).
+
+### From $f$ to $G=XYF$, and removing the primes of $S$
+
+The [homogenization](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L16-L17)
+(`homogenize5`, `w946152`, `P.M56035 10–11`) is
+$F(X,Y)=\sum_{i\in\operatorname{supp}f}f_iX^iY^{d-i}$, with
+[value the expected sum](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L32-L34).
+Casting to any field $K$ ($y\ne0$ in $K$, $\deg f\le d$) gives
+$F(x,y)=y^df_K(x/y)$
+([`cast_eval_homogenize_eq_mul_eval_div`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L36-L48)).
+
+The norm is preserved exactly:
+$\operatorname{binaryCoeffNorm}F=L$. The
+[coefficient formula](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L60-L61)
+gives $f_k$ at $\operatorname{single}_0(k)+\operatorname{single}_1(d-k)$,
+and [`padded_tensor_homogenize`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L78-L101)
+shows $i\mapsto\operatorname{single}_0(i)+\operatorname{single}_1(d-i)$
+injective (evaluate a `Finsupp` at $0$), the support of $F$ in its image,
+and `sum_subset`/`sum_image` reindexing the sum to $\sum_i|f_i|$;
+homogeneity is [`homogenize_is_homogeneous6`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L103-L111).
+
+The augmented form
+[`augmentedHomogenization`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L17)
+(`w742595`, `P.M61493 11`) is $F\cdot X_0X_1$; its target
+([`AugmentedHomogenizationProperties`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L21-L23),
+`w659245`, `P.M61493 15–17`) says: $\deg f=d$, $d\ge2$, $f$ irreducible
+over $\mathbb Q$ imply $G=XYF$ squarefree homogeneous of degree $d+2$
+with the same norm $L$.
+
+Squarefreeness comes first for $F$ over $\mathbb Q$
+([`squarefree_map_homogenize_of_irreducible`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L134-L136),
+`P.M56035 128–198`). Under `binaryFinSuccEquiv` (`finSuccEquiv ℚ 1`),
+$F$ becomes $P$ with coefficient $C(f_i)X_1^{d-i}$ of $X^i$, writing $X_1$ for the remaining variable
+([lines 142–154](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L142-L154)),
+unit leading coefficient $C(f_d)$, and $X_1\mapsto1$ recovering
+$f_{\mathbb Q}$ ([lines 155–177](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L155-L177)).
+If $a^2\mid F$ then $A^2\mid P$ with $A$ of unit leading coefficient, so
+specialization preserves degree and $A_{\rm spec}^2\mid f_{\mathbb Q}$;
+irreducibility forces $a$ a unit
+([lines 178–204](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L178-L204)).
+
+Then $X_0,X_1\nmid F$: $F(1,0)=f_d$
+([`eval_one_zero_homogenize_binary`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L18-L27),
+`P.M47374 12–21`), $F(0,1)=f_0$
+([`eval_zero_one_homogenize_binary`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L29-L37),
+`P.M47374 23–31`), and $f_0\ne0$
+([`coeff_zero_ne_zero_of_irreducible`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L44-L56),
+`w212696`, `P.M47374 38–50`): $f_0=0$ gives $X\mid f_{\mathbb Q}$, hence
+$d=1$, contra $d\ge2$. In the main proof
+([`augmented_homogenization_properties`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L58-L102),
+`w328592`, `P.M47374 52–96`), $X_0\nmid F$ follows from $F(0,1)=f_0\ne0$
+([lines 81–85](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L81-L85));
+$X_1\nmid FX_0$ since evaluation at $(1,0)$ kills both $X_1\mid F$
+($f_d\ne0$) and $X_1\mid X_0$ ([lines 86–93](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L86-L93)).
+Two `squarefree_mul_iff` steps give $FX_0X_1$ squarefree
+([lines 94–97](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L94-L97));
+homogeneity is $d+1+1=d+2$ ([lines 70–74](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L70-L74)),
+and `support_mul_X`/`coeff_mul_X` keep the norm unchanged
+([lines 98–102](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L98-L102)).
+
+Values: $G(x,y)=F(x,y)xy$
+([`eval_form_eq_mul_xy`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L16-L18),
+`w955431`, `P.M29870 11–13`), and $F(x,y)\ne0$ for $y\ne0$
+([`eval_homogenize_ne_zero_of_irreducible`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L206-L221),
+`P.M56035 200–215`): else $f_{\mathbb Q}$ has root $x/y$, forcing degree
+$1<d$. Since $x\ne0$ as well, $G(x,y)\ne0$.
+
+For nonzero integers $m,x,y$ and a finite set of primes $S$, the two estimates are packaged as
+[`PadicProductLogBounds`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L25-L29)
+(`w508174`, `P.M61493 19–23`):
+$V_S(mxy)\le\log|m|+\log|x|+\log|y|+\log P_S$ and $1/(|x||y|)\le P_S$.
+Tools: $\log|z|_l=-v_l(z)\log l$ ([`log_padic_norm_int`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L13-L19), `w845451`, `P.M95698 8–14`) and $\log n=V_S(n)+\sum_{l\in S}v_l(n)\log l$ ([`log_nat_split_finset`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L21-L33), `w850690`, `P.M95698 16–28`). The proof
+([`padic_product_log_bounds`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L35-L89),
+`w629130`, `P.M95698 30–84`) expands
+$\log P_S=-\sum_{l\in S}(v_l(x)+v_l(y))\log l$
+([lines 39–52](../Edition/P/Roth/P/PadicProductLogBounds.lean#L39-L52)),
+uses $\log|z|=V_S(z)+\sum_{l\in S}v_l(z)\log l$, $V_S(z)\ge0$
+([lines 54–58](../Edition/P/Roth/P/PadicProductLogBounds.lean#L54-L58)),
+and additivity $v_l(mxy)=v_l(m)+v_l(x)+v_l(y)$
+([lines 63–69](../Edition/P/Roth/P/PadicProductLogBounds.lean#L63-L69)).
+Dropping the $m$-terms over $S$
+([lines 70–78](../Edition/P/Roth/P/PadicProductLogBounds.lean#L70-L78))
+and splitting $\log|mxy|$
+([lines 79–84](../Edition/P/Roth/P/PadicProductLogBounds.lean#L79-L84))
+yields the first bound by `linarith`: the logarithmic $S$-parts of $x,y$ sum
+to $-\log P_S$, so subtracting them contributes $+\log P_S$. The second compares logs with $V_S\ge0$
+([lines 85–89](../Edition/P/Roth/P/PadicProductLogBounds.lean#L85-L89)).
+At $m=F(x,y)$
+([lines 170–178](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L170-L178),
+`P.M29870 165–173`) this is $V_S(G(x,y))\le\log|F(x,y)|+\log|x|+\log y+\log P_S$ and $\log P_S\ge-\log|x|-\log y$.
+
+### The Ridout implication in `P.M29870`
+
+[`truncated_bound_to_ridout_of`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L111-L112)
+(`w477964`, `P.M29870 106–107`) takes exactly the two propositions
+above; [`truncated_bound_to_ridout`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L274) (`w231124`, `P.M29870 269`) feeds it `augmented_homogenization_properties` and `padic_product_log_bounds`. With
+$n=12(\lfloor\log_2(d+2)\rfloor+1)(t+1)^2+2$ and step $s=12t+11$
+([`chernoffDimensionParameter`/`chernoffStepParameter`](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L31-L36),
+`w591814`, `w149115`, `P.M10391 25–27`), set $\varepsilon=1/(t+1)$,
+$\kappa=2+2\varepsilon/3$, $\beta=\varepsilon/12$:
+$2/(3(t+1))=2\varepsilon/3$, $1/(12t+12)=\varepsilon/12$,
+$0<\varepsilon\le1$, $\varepsilon(t+1)=1$
+([lines 134–141](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L134-L141)).
+
+The cutoff
+`(d+6)(C n (d+2) s + 8(d+4)(t+1)) + 6(t+1)n`
+([`ridoutHeightBound`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L22-L23),
+`w591566`, `P.M77217 16–17`; unfolded at
+[lines 144–146](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L144-L146))
+dominates $C n (d+2) s$ ([lines 147–151](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L147-L151)).
+Hence the hypothesis $\text{cutoff}\cdot(1+\log L+\sigma)\le\log y$ gives $(8(d+6)(d+4)+6n)(1+\log L+\sigma)\le\varepsilon\log y$
+([`hCoeffBound`, lines 152–165](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L152-L165),
+`P.M29870 147–160`), since $\varepsilon(t+1)=1$ absorbs the
+$8(d+4)(t+1)$ and $6(t+1)n$ terms; also $\log2+\log L<\varepsilon\log y$
+([lines 166–169](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L166-L169)).
+
+$e=|\alpha-x/y|>0$ precedes all logs of $e$
+([lines 184–187](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L184-L187)):
+$e=0$ forces $F(x,y)=0$. The goal
+$\log y\cdot(-2-\varepsilon)<\log(eP_S)$ becomes
+$y^{-2-\varepsilon}<eP_S$ by
+[`rpow_lt_of_log_mul_lt2`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L20-L23)
+(`w736692`, `P.M29870 15–18`).
+
+**Close regime $e\le1$.** $\log y,\log|x|\le H:=\log\max(|x|,y)$
+([lines 192–194](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L192-L194)).
+The split estimate applies to $G$: rewriting
+$\operatorname{binaryCoeffNorm}G=L$,
+$C n (d+2) s\,(1+\log L)\le\text{cutoff}\cdot(1+\log L+\sigma)\le\log y\le H$
+([`hRidoutBound`, lines 195–201](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L195-L201)),
+with $x,y$ coprime, $G(x,y)\ne0$, $2\le n$ and admissibility from
+`simpleOrSqrt_approximationDepth` ([lines 202–208](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L202-L208)).
+Rewriting $G(x,y)=F(x,y)xy$, $\kappa=2+2\varepsilon/3$,
+$\beta=\varepsilon/12$ makes the left side $(d-5\varepsilon/6)H$
+([lines 209–211](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L209-L211)).
+
+$|\alpha|\le L$ ([line 182](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L182))
+plus $e\le1$ give $|x/y|\le L+1$
+([lines 212–215](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L212-L215)).
+The Lipschitz bound $|u^i-v^i|\le iR^i|u-v|$ ($1\le R$, $|u|,|v|\le R$), by
+induction from $u^{i+1}-v^{i+1}=u(u^i-v^i)+v^i(u-v)$
+([`abs_pow_sub_pow_le_mul_abs_sub`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L273-L294),
+`P.M56035 267–288`), summed with $i\le d$ and $R^i\le R^d$ (using $1\le R$), gives
+$|f(u)-f(v)|\le dLR^d|u-v|$
+([`abs_eval_sub_eval_le_mul_abs_sub`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L296-L320),
+`P.M56035 290–314`). At $u=x/y$, $v=\alpha$, $R=L+1\ge1$:
+$|F(x,y)|\le y^ddL(L+1)^de$
+([lines 216–221](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L216-L221)),
+and logs split into
+
+$$
+\log|F(x,y)|\le d\log y+K+\log e,\quad
+K=\log d+\log L+d\log(L+1)
+\quad\text{([lines 226–231](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L226-L231))}.
+$$
+
+The cutoff pays for $K+(n-1)\sigma\le\varepsilon\log y/6$
+([lines 232–249](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L232-L249),
+`P.M29870 227–244`): $\log d\le d-1$, $\log(L+1)\le1+\log L$ (from
+$L+1\le2L$), $(n-1)\le n$, $12d\le8(d+6)(d+4)$ and nonnegative cross
+terms close by `linarith` against `hCoeffBound`.
+
+Assembly is
+[`exponent_inequality_assembly`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L25-L30)
+(`w635714`, `P.M29870 20–25`): with $a=\log y$, $h=H$,
+$\mathrm{off}=V_S(G(x,y))$, $l_F=\log|F(x,y)|$, $N=n-1$,
+
+$$
+\begin{aligned}
+(d-\tfrac{5\varepsilon}6)h&<\mathrm{off}+N\sigma
+\le l_F+\log|x|+a+\log P_S+N\sigma\\
+&\le da+K+\log e+h+a+\log P_S+N\sigma
+\le (d+1+\tfrac\varepsilon6)a+h+\log(eP_S).
+\end{aligned}
+$$
+
+Thus $(d-1-\frac{5\varepsilon}6)h<(d+1+\frac\varepsilon6)a+\log(eP_S)$;
+and $(d-1-\frac{5\varepsilon}6)(h-a)\ge0$ ($d\ge2$, $\varepsilon\le1$)
+gives $(d-1-\frac{5\varepsilon}6)a$ below the left side, i.e.
+$a(-2-\varepsilon)<\log(eP_S)$. Instantiation:
+([lines 250–251](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L250-L251)).
+
+**Far regime $e>1$.** Only $\log P_S\ge-\log|x|-\log y$ and, for
+$|x|>2Ly$, the reverse triangle inequality are used. Aim at
+$-(\log2+\log L)-2\log y\le\log e+\log P_S$
+([lines 255–256](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L255-L256));
+with $\log2+\log L<\varepsilon\log y$ this is the goal by `linarith`
+([line 271](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L271)).
+If $|x|\le2Ly$, $\log|x|\le\log(2L)+\log y$ and $\log e>0$ suffice
+([lines 257–260](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L257-L260)).
+Else $|\alpha|\le L\le|x|/(2y)$ and $\big||x/y|-|\alpha|\big|\le e$ give $|x|/(2y)\le e$, so $\log e+\log P_S\ge-\log2-2\log y$
+([lines 261–270](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L261-L270)).
+
+### From the working cutoff to the explicit constant
+
+[`truncatedBoundToRidout`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L128)
+(`P.M77217 122`) says a split bound for `SimpleOrSqrtKappa` with constant $C$ yields Ridout
+with cutoff $\operatorname{ridoutHeightBound}C$. The explicit chain
+realizes it at $C=\operatorname{truncatedCountHeightBound}B$ as the
+fourth component of a five-tuple
+([`explicit_bounds_of_reductions`](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L161-L171),
+`w128601`, `P.M41319 155–165`):
+$\langle h,hs,h_{\rm cons}\,\_\,hs,hR\,\_\,(\text{split-mono }hK\,hs),hA\,\_\,(\text{radical-mono }hK\,h)\rangle$,
+so `.2.2.2.1` is the $hR$ component.
+[`constant_chain_bounds`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L28-L32)
+(`w925279`, `P.M86714 22–26`) is the same for any
+`uniformIntegerVanishing B`, with `truncated_bound_to_ridout` as $hR$.
+
+Dominating the working cutoff uses
+[`explicitRidoutConstant`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L12)
+(`w121076`, `P.M59793 6`), $C=2^{((d+t+2)^b+2)^{16000}}$,
+$b=(2d+4)^{24(t+1)^2+2}$ (right-associated, §1). Monotonicity finishes:
+pointwise $C_0\le C_0'$ ($d\ge2$) transfers Ridout bounds
+([`ridout_with_mono`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L21-L26),
+`w363436`, `P.M59793 15–20`), since $1+\log L+\sigma\ge0$
+([`log_coefficient_norm_nonneg`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L14-L19),
+`w793198`, `P.M59793 8–13`).
+
+Numerically, $2^{2(n-1)}\le b$
+([`ridout_exponent_power_bound`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L45-L55),
+`w460085`, `P.M59793 39–49`): with $r=\lfloor\log_2(d+2)\rfloor+1$,
+$2^r\le2(d+2)=2d+4$ (`Nat.pow_log_le_self`) and
+$2(n-1)=24(t+1)^2r+2$, so
+$2^{2(n-1)}=(2^r)^{24(t+1)^2}\cdot4\le(2d+4)^{24(t+1)^2}(2d+4)^2=b$.
+With `Poly y e a := a ≤ (y+2)^e`, `ExpPoly y e a := a ≤ 2^(y+2)^e`
+([lines 11–12](../Edition/P/Arithmetic/E/ExplicitExponentialConstantBounds.lean#L11-L12)),
+$\operatorname{rothBaseParameter}(n,d+2,s)+1\le(d+t+2)^{30}$
+([`ridout_base_succ_poly_bound`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L28-L43),
+`w261784`, `P.M59793 22–37`) raised to $2^{2(n-1)}\le b$ inside
+$\operatorname{certificateDegreeBound}(2(n-1))\,N=(N+1)^{2^{2(n-1)}}$
+([definition](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L16),
+`w858573`, `P.M10391 11`) gives `Poly z 30 _`, $z=(d+t+2)^b$:
+enlarge exponent (`Nat.pow_le_pow_right`), commute powers
+(`pow_right_comm`) to $z^{30}\le(z+2)^{30}$
+([`certificate_degree_poly_bound`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L57-L62),
+`w748045`, `P.M59793 51–56`).
+
+[`default_ridout_const_le_explicit`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L64-L85)
+(`w757078`, `P.M59793 58–79`) uses $d+t+2\le z$, generalizes
+$(d+t+2)^b$ to $z$, unfolds `ridoutHeightBound`,
+`truncatedCountHeightBound`, `rothIndexBound`, `hTwoBound`, and closes
+the `ExpPoly z 16000 _` goal (bound $\le2^{(z+2)^{16000}}$) by
+`ExpPoly.mono` from the certificate bound and `Poly z 1 d/t/log₂(d+2)`.
+Then [`ridout_with_explicit_constant`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L87-L88)
+(`w079463`, `P.M59793 81–82`) is `ridout_with_mono` applied to
+`(constant_chain_bounds uniform_integer_vanishing_default).2.2.2.1`,
+and the adapter checks five definitions by `rfl` and the entire target by one further `rfl`
+([`EffectiveRidoutProved`](../Edition/Statements/EffectiveRidoutProved.lean#L9-L22))
+against [`Statements.EffectiveRidout`](../Edition/Statements/EffectiveRidout.lean#L30-L51).
+
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
 `project-03`. With the sources available, use the
 [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
