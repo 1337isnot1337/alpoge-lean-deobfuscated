@@ -380,13 +380,26 @@ The average $v$ is a genuine fixed vector with $[v]=[y]$, so `hinv` applies to i
 
 **Traced and cited inputs.** The statement and the local proof steps above are traced directly in `P.M15249 31–81`.
 The project-local theorem `w238218` is cited at `P.M15249 45`.
-Its statement is read at `P.M05420 12–15`.
-Its proof is summarized, not traced line by line. It chooses bases of $U$ and $X\mathbin{/}U$, uses `Module.Basis.sumQuot`, and compares matrix traces (`P.M05420 16–32`).
+Its statement is read at `P.M05420 12–15`, as [`trace_eq_restrict_add_quotient`](../Edition/P/Zeta/T/TraceDecompositionAlongSubspaces.lean#L17-L20).
+For an endomorphism $f$ of a finite-dimensional complex space $X$ and a submodule $U$ with $f(U)\subseteq U$, it states $\operatorname{tr}_X(f)=\operatorname{tr}_U(f|_U)+\operatorname{tr}_{X/U}(\bar f)$.
+Its proof (`P.M05420 16–32`) runs as follows.
+
+1. Choose a basis `basisU` of $U$ and a basis `bQ` of $X\mathbin{/}U$ with `Module.Free.chooseBasis` (`P.M05420 17–18`).
+   `Module.Basis.sumQuot` combines them into a basis `b` of $X$ indexed by the disjoint union of the two index types (`P.M05420 19`).
+2. Rewrite all three traces as matrix traces in these bases with `LinearMap.trace_eq_matrix_trace` (`P.M05420 20–21`).
+   Unfolding `Matrix.trace` and `Matrix.diag` and applying `Fintype.sum_sum_type` splits the diagonal sum for $X$ into its $U$ part and its quotient part (`P.M05420 22`).
+   `congr 1` then reduces the identity to equality of diagonal entries on each part (`P.M05420 23`).
+3. On a $U$ index $i$, invariance gives $f(\mathrm{basisU}\ i)\in U$ (`P.M05420 25`).
+   `Module.Basis.sumQuot_inl` identifies the basis vector, and `Module.Basis.sumQuot_repr_inl_of_mem` says its coordinates in `b` agree with its coordinates in `basisU` (`P.M05420 26–27`).
+   The diagonal entry is therefore the corresponding entry of the matrix of $f|_U$ (`P.M05420 28`).
+4. On a quotient index $j$, `Module.Basis.sumQuot_repr_inr` gives the coordinates, `Module.Basis.sumQuot_inr` identifies the basis vector with the class of `bQ j`, and `Submodule.mapQ_apply` identifies the induced map on that class (`P.M05420 29–32`).
+   The diagonal entry is therefore the corresponding entry of the matrix of $\bar f$.
+
 The definitions `w099778` and `w468125` are read at `P.M15249 14–25`.
 The project-local definition `w800957` is read at `P.M70825 34–35`. It is unfolded, not used as a hidden proof input.
 
 **Unexpanded external names.** The proof also uses standard Mathlib lemmas about traces, quotient modules, finite sums and scalar cancellation.
-They include `LinearMap.trace_conj'`, `Submodule.comapSubtypeEquivOfLe`, `Representation.character`, `Representation.mem_invariants`, `Submodule.finrank_eq_zero`, `eq_bot_iff`, `Submodule.mem_bot`, `Submodule.Quotient.mk_surjective`, `Nat.cast_ne_zero`, `Fintype.card_ne_zero`, `Submodule.Quotient.mk_eq_zero`, `Equiv.sum_comp`, `Equiv.mulLeft`, `Finset.sum_const`, `Finset.card_univ`, `Nat.cast_smul_eq_nsmul`, `smul_smul`, `inv_mul_cancel₀` and `one_smul`.
+They include `LinearMap.trace_conj'`, `Submodule.comapSubtypeEquivOfLe`, `Representation.character`, `Representation.mem_invariants`, `Submodule.finrank_eq_zero`, `eq_bot_iff`, `Submodule.mem_bot`, `Submodule.Quotient.mk_surjective`, `Nat.cast_ne_zero`, `Fintype.card_ne_zero`, `Submodule.Quotient.mk_eq_zero`, `Equiv.sum_comp`, `Equiv.mulLeft`, `Finset.sum_const`, `Finset.card_univ`, `Nat.cast_smul_eq_nsmul`, `smul_smul`, `inv_mul_cancel₀`, `one_smul`, `Module.Free.chooseBasis`, `Module.Basis.sumQuot`, `LinearMap.trace_eq_matrix_trace`, `Fintype.sum_sum_type`, `Module.Basis.sumQuot_inl`, `Module.Basis.sumQuot_repr_inl_of_mem`, `Module.Basis.sumQuot_repr_inr`, `Module.Basis.sumQuot_inr` and `Submodule.mapQ_apply`.
 They are cited as black-box rewriting inputs and are not expanded here.
 
 ## C. The quotient of two zeta functions
