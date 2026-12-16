@@ -396,6 +396,19 @@ is `both_of_compatible` at the already-established stage hypotheses: a proof
 term with **no arguments**. Every use below passes this one term; no height
 theorem re-opens the analytic input.
 
+**The Frobenius count bound.** `frobenius_count_bound_of_stages`
+([`P.M90265 12–16`](../Edition/P/SpecialSubvarieties/E/ExplicitFrobeniusCountFromStages.lean#L17-L21))
+proves `chebotarevCountingBound 2` from the stage hypotheses $H$.
+The target counts prime ideals with Frobenius $\sigma$ against the conjugacy-class density times the logarithmic integral of $x$, with error at most $2$ times that density times $\sqrt{x}\,(\log|\mathrm{disc}\,L|+[L:\mathbb Q]\log x)$ for $x\ge2$
+([`P.M62015 23–28`](../Edition/P/SpecialSubvarieties/E/EffectiveNumberTheoryStatements.lean#L28-L33)).
+The proof applies `abelian_chebotarev_three_halves` to five fields of $H$: `base_analytic_result`, `internalBound`, `secondInput2`, `order` and `hCoprime3`.
+That gives the abelian counting bound with constant $3/2$
+([`P.M20001 21–22`](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevThreeHalvesBound.lean#L26-L27)).
+It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with constant $C\ge3/2$ into the general bound with constant $C+1/2$
+([`P.M50899 199–200`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L204-L205)).
+The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
+The remaining field of $H$, `baseInput9`, does not enter this proof.
+
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
 applied to `both` (the fifth to `both.to_combined_input`, for the separate
@@ -426,7 +439,7 @@ The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModel
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-Not traced here: the stage-hypotheses term, `internalBound`, `frobenius_count_bound_of_stages`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
+Not traced here: the stage-hypotheses term, `internalBound`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
 
 ## Pure callers: the pair construction and the reduction inputs
 
