@@ -616,6 +616,16 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 7. Set `u0 := 2εT` and `R := w089582 u0 T ≥ 0`; the test-function package applies because `T1 ≤ T` and `1 ≤ u0 ≤ T` (`P.M71019:55–61`).
 8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two damped transforms divided by `|G|`; this forces `δ'·T·|w620971| ≤ 1` (`P.M71019:62–71`).
 9. Apply the explicit identity `D.w809984` at `δ'` (`P.M71019:79`), and collect the lower bounds: the prime-sum lower bound `w222260`, the pole-integral comparison `w906346`, and the product comparison `w723341` (`P.M71019:80–82`).
+    The product comparison is [`exp_mass_le_product_integrals`](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L51-L100) (`w723341`, `P.M64099:45–94`).
+    It assumes $T\ge0$, $\delta\ge0$, the bounded-variation and support condition on $F$, and $F_\tau(u)\ge0$ everywhere.
+    The conclusion bounds $e^{-\delta T}$ times the product of the damped mass and the second mass of the half-twisted family by the product of two sums of integrals, with weights $e^{-(1/2-\delta)u}$ and $e^{(1/2-\delta)u}$.
+    Unfolding the two masses gives $\sum_\tau\int_0^T F_\tau(u)e^{-u/2}\,du$ and $\sum_\tau\int_0^T F_\tau(u)e^{u/2}\,du$ (`P.M64099:51–61`).
+    Both are nonnegative, since $F$ is (`P.M64099:62–69`).
+    The first mass is at most the first sum on the right. Pointwise, $-u/2\le-(1/2-\delta)u$ because $\delta u\ge0$ on $[0,T]$ (`P.M64099:70–77`).
+    The factor $e^{-\delta T}$ times the second mass is at most the second sum. Pointwise, $-\delta T+u/2\le(1/2-\delta)u$ because $\delta(T-u)\ge0$ on $[0,T]$ (`P.M64099:78–91`).
+    Multiplying the two factor bounds, with the nonnegativity above as side conditions, gives the conclusion (`P.M64099:92–94`).
+    At the call site the inputs are $T$, $\delta'$, the support condition on $F$, and the nonnegativity of $F$.
+    Dividing by the positive group order $|G|$ (`P.M71019:83–88`) turns the conclusion into the bound on $e^{-\delta'T}$ times the product term that step 10 uses.
 10. Since `exp(-δ'T)·w620971 ≤` the product term and `exp(-x)r ≥ r−1` when `x|r| ≤ 1` (`w509761`), the product term is at least `w620971 − 1` (`P.M71019:84–89`).
     The estimate is [`sub_one_le_exp_neg_mul`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L15-L24) (`P.M45707:9–18`): for $x\ge0$ and $x|r|\le1$, it states $r-1\le e^{-x}r$.
     If $r\ge0$, `Real.add_one_le_exp` gives $1-x\le e^{-x}$. Multiplying by $r$ and using $xr\le1$ closes the case (`P.M45707:11–15`).
@@ -645,7 +655,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constants `w668633`, `w760272` (called at `P.M71019:27`, `P.M71019:46`) and `w723341`, `w917169`, `v296260` (called at `P.M71019:82`, `P.M71019:67`).
+- The numerical and comparison constants `w668633`, `w760272` (called at `P.M71019:27`, `P.M71019:46`) and `w917169`, `v296260` (called at `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w772709`, `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:97`, `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
