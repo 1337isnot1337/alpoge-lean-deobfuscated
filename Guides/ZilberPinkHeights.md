@@ -350,6 +350,259 @@ sites; their own proofs were not inspected here:
   (`P.M77963:72`), which produces the scale `A 5 R` in the conclusion.
 <!-- passage-translation:end -->
 
+## The public boundary: one closed analytic input, three specializations
+
+The public statement takes no analytic hypothesis. That hypothesis is discharged
+once, as a closed proof term, and then specialized into the three internal
+theorems. This section traces only that wiring: the exact analytic proposition,
+its construction, and how `HeightsBridge.of` turns the three internal results
+into the conjunction in `Statements.ZilberPinkHeights` (H 392–393, cited at the
+top of this guide).
+
+**The proposition.** `AnalyticNumberTheoryHypotheses.OrthogonalToBoth`
+([`P.M50461 14–16`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L19-L21))
+is a structure with two fields, and nothing else:
+
+* `UniformDedekindZetaZeroFreeRegion`: some real $\delta>0$ works for **every**
+  number field $K$ at once. For each $K$ there is $f:\mathbb C\to\mathbb C$,
+  differentiable on $\{s\mid 1-\delta<\operatorname{Re}s\}$, equal to
+  $(s-1)\,\zeta_K(s)$ when $\operatorname{Re}s>1$, and **nonzero** throughout
+  $\operatorname{Re}s>1-\delta$ ([`P.M50461 7–9`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L12-L14)).
+  The pole at $s=1$ is cancelled in $f$; no nonvanishing is asserted at or left
+  of $\operatorname{Re}s=1-\delta$.
+* `BoundedFrobeniusPrime`: for number-field extensions $K\subseteq L$ with $L/K$
+  Galois, every $K$-automorphism $\sigma$ of $L$ and every positive integer $r$, there are a
+  prime $p\nmid r$ and a maximal ideal $Q$ of $\mathcal O_L$ such that $\mathrm{N}(Q\cap\mathcal O_K)=p$, with
+  $\sigma$ the arithmetic Frobenius at $Q$ and the explicit real inequality
+  $$p\le\bigl(\operatorname{finrank}_{\mathbb Q}L+\log|\operatorname{disc}L|
+  +\log r+2\bigr)^{24},$$
+  with $\log$ real (`Real.log`) and exponent exactly $24$
+  ([`P.M50461 10–13`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L15-L18)).
+
+There is no relation between the two fields: the first field name
+(`finite_coord_valuations_below_one` in the reading edition) does not describe
+the region, and the exponent $24$ is independent of $\delta$.
+
+**Construction of the closed term.** `EffectiveChebotarev.both_of_compatible`
+([`P.M06673 5–7`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L10-L12))
+builds the structure from stage hypotheses $H$ with $\delta$ fixed to the
+literal $1/2$ (so the region is $\operatorname{Re}s>1-\tfrac12$): for each $K$ it
+takes the quadruple $\langle Z,a,b,c\rangle$ supplied by $H$'s internal bound at
+$K$ and returns $\langle Z, a.\mathrm{differentiableOn}, b, \ldots\rangle$, the
+last component re-applying $c$ with its region hypothesis closed by `linarith`.
+The second field is the effective-Chebotarev conclusion applied to
+`frobenius_count_bound_of_stages H`. Then `both` ([`P.M06673 8`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L13))
+is `both_of_compatible` at the already-established stage hypotheses: a proof
+term with **no arguments**. Every use below passes this one term; no height
+theorem re-opens the analytic input.
+
+**Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
+is five one-line theorems, each the corresponding conditional internal theorem
+applied to `both` (the fifth to `both.to_combined_input`, for the separate
+encoding conclusion, which is not one of the three heights conjuncts):
+
+1. `joint_input_consequence`: the internal three-conjunct pure existence
+   statement `existsModelWithBounds` (original `P.M97678 28–30`, traced in the
+   next section). This is an **intermediate** result: the public pure proof uses
+   the next theorem, not this one, and `P.M50948 6` applies this theorem inside
+   that next one.
+2. `importedPureModelHeightsProof`: the four-conjunct `existsModelWithFullBounds`.
+3. `importedPureAnyModelBoundsProof`: `ArithmeticIntersectionBounds`, for a
+   supplied model.
+4. `importedMixedShimuraHeightsProof`: `EffectiveMixedShimuraModelForm`.
+
+Because the antecedent has been supplied, items 2–4 have the bare internal
+proposition types; there is no residual implication for a user to discharge.
+
+**Assembly.** `HeightsBridge.of`
+([`Statements.ZilberPinkHeightsDefinitions 259–260`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L264-L265))
+is `iff.mpr ⟨model_heights_of_full_bounds a, any_model_bounds_of_intersection b, c⟩`,
+where `iff` ([`Statements.ZilberPinkHeightsDefinitions 256–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L261-L262))
+conjoins three equivalences: the two pure ones transport public predicates to internal ones through `body`/`modularModel` after `fromL`/`toL`
+([`Statements.ZilberPinkHeightsDefinitions 232–246`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L251)),
+and `siegelBlockMatrices` ([`Statements.ZilberPinkHeightsDefinitions 248–254`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L253-L259)) does the same for mixed data through `fromD`/`toD` and `mixed_statement_iff`, which rewrites with the four named equalities (index, equations, heights, Ackermann-bound function), after which `Iff.rfl` closes every component except the model, which uses `mixed_model_iff`
+([`Statements.ZilberPinkHeightsDefinitions 198–208`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L203-L213)).
+The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModelForm` is the third component of `iff`'s right-hand side); the pure projections destructure and drop one conjunct (noted above); `of` proves no bound.
+[`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
+is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
+
+Not traced here: the stage-hypotheses term, `internalBound`, `frobenius_count_bound_of_stages`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
+
+## Pure callers: the pair construction and the reduction inputs
+
+The internal pure proofs traced above begin where their inputs are already
+assembled with `Q.H.importedPureModelHeightsProof` (`P.M09161 176–178`) for existence and `fin`
+(`P.M28051 43–137`) for a supplied model. This section traces the two **callers**
+that manufacture those inputs. The shared first step is a reduction choice that
+neither pure proof repeats.
+
+**Choosing $F$.** `exists_reduction_with_double_exp_bound`
+([`P.M69385 6–10`](../Edition/P/SpecialSubvarieties/D/DoubleExponentialReductionChoice.lean#L12-L16))
+has the form: for any proposition $P$ and any $k$ producing $P$ from a growth
+function $F$ with `ReductionInputs F` and `BoundedFormProperty F` (reading name
+`hBetaLe5.BoundedFormProperty`), the conclusion $P$ holds. It sets
+$o:=\langle h\rangle$, eliminates the source choice to obtain $S$ and $n$, writes
+`use 14`, and applies $k$ at $F':=\mathrm{hxPolar}^{[900]}F$: the resulting
+`ReductionInputs F'` has most components transported by `.at g l 900` (the second
+inner component by `e 900`), except the second of the five components, which is
+`core_implication_chain o` itself, un-iterated. Both pure callers use this with
+different $P$; the iterate count $900$ and the literal $14$ belong to this choice.
+
+**Existence caller.** [`P.M50948 5–6`](../Edition/P/SpecialSubvarieties/P/PureModelHeightAssembly.lean#L10-L11)
+defines the two internal pure existence theorems as one-line functions of
+$h:\mathrm{OrthogonalToBoth}$: `joint_input_consequence h` calls the pair
+construction (next paragraph) at the fixed pair proof `pair2`, and
+`importedPureModelHeightsProof h` calls `ThetaEval.everyAtom.htSpec` at
+`to_combined_input h` on `joint_input_consequence h`. The pair proof has type
+`ModelPairConstruction`
+([`P.M64320 84`](../Edition/P/SpecialPoints/H/HomogeneousFiberModelStatements.lean#L90-L90)),
+an arrow with exactly six antecedents — separating forms exist, an equivariant
+family of separating forms, bounded fiber polynomials, an augmented coordinate
+model bound, Gram determinant and generation bounds, and a projective model of
+coordinates — followed by `∀ F, ReductionInputs F → BoundedFormProperty F →
+BoundedModelPairsExist`.
+
+[`P.M80539 10–13`](../Edition/P/SpecialSubvarieties/M/ModelExistenceFromPairConstruction.lean#L16-L19)
+is `exists_model_with_bounds_of_pair h p`: with $o:=$ `to_combined_input h`, it
+applies the counting-bounds constructor `CongruenceCountingBounds.fin` to
+`cut2` (the `EquationHeightBound` input), to `exists_reduction_with_double_exp_bound h (p …)` (the reduction
+choice above, at $P:=\mathrm{BoundedModelPairsExist}$), and to `basic_companion h`.
+The six arguments fed to $p$, in order, are `separating_forms_exist o`,
+`hSizeNonneg o`, `bounded_polynomial_data o`, `hFlatRep` (three $o$-projections
+plus `shiftDerivation`), `reg2` (three $o$-projections plus `sym` and
+`shiftDerivation`), and `projective_model_of_coordinates o`
+([`P.M44773 17–23`](../Edition/P/SpecialPoints/P/ProjectiveModelConstructionInputs.lean#L22-L28)
+for the first, second, third and sixth). So the pair step introduces no new
+mathematical input: every antecedent is an already-proved theorem built from
+$o$-projections and $o$-independent proved inputs.
+
+The output of this caller is `existsModelWithBounds`, whose definition
+([`P.M97678 28–30`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L34-L37))
+has three conjuncts. Write $A$ for [the function `PureShimuraBounds2.ackermannBound2`](../Edition/P/SpecialPoints/E/EffectiveZilberPinkFormulations.lean#L83). The first gives a projective model of size $A(s)=\mathrm{ack}(20,s+9)$ for
+$\Gamma\cap\Gamma(M)$. The other two give `ModelBound2` at $\zeta$ with bound $A(A(s))$ and
+`orbitClosureBounds` at $\omega\mapsto A(\omega+A(s))$. `htSpec` then calls
+`Q.H.importedPureModelHeightsProof` with six further $o$-projections, `cut2`, and this proof
+([`P.M44773 24–25`](../Edition/P/SpecialPoints/P/ProjectiveModelConstructionInputs.lean#L29-L30));
+`Q.H.importedPureModelHeightsProof` returns the same three conjuncts and appends exactly
+one new conjunct, `optimalSubsetBounds` at $b\mapsto A^{[12]}(b+s)$
+([`P.M09161 176–178`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L181-L183)),
+producing `existsModelWithFullBounds`
+([`P.M12759 16–18`](../Edition/P/SpecialPoints/O/OptimalSubsetFinitenessBounds.lean#L23-L27)).
+Here `optimalSubsetBounds` (at $c$) means: for every $\Gamma$-closed $V$ cut out over
+the integers at size $b$, the optimal subvarieties are finite, at most $c(b)$ in
+number, each is itself cut out at size $c(b)$, and in dimension $0$ every
+coordinate ratio on its cone satisfies a nonzero integral polynomial of size
+$c(b)$ ([`P.M12759 10–14`](../Edition/P/SpecialPoints/O/OptimalSubsetFinitenessBounds.lean#L16-L21)).
+That fourth conjunct — not any strengthening of the first three — is the entire
+difference between the internal statement and its full version.
+
+**Supplied-model caller.** The chain has three links.
+[`P.M43695 4–5`](../Edition/P/SpecialSubvarieties/A/AtomwiseConclusionAssembly.lean#L9-L10)
+wraps `exists_reduction_with_double_exp_bound h` around a function of $(F,\mathrm{ok},\mathrm{al})$ that calls
+the atomwise theorem at `to_combined_input h` and `basic_companion h` (this time
+at $P$ inferred from the final type `ArithmeticIntersectionBounds`).
+[`P.M18176 9–12`](../Edition/P/SpecialPoints/A/ArithmeticBoundsFromAbelianVarietyInputs.lean#L14-L17)
+is that atomwise step: given $o,F,\mathrm{ok},\mathrm{al}$ and
+`lv : OrderedLevels`, it calls `intersection_bounds_of_reduction` with, in order,
+a principal-reduction proof (`eq_zero_of_zsmul_eq_zero` at `chart_bound_scale o`),
+the separating-basis construction (three $o$-projections), the bounded-family
+equation replacement (six named inputs ending in
+`exists_common_evaluation_basis2`), and fourth — in the `bounds_pull` slot
+defined below — `satisfiesChartEquations.fin` at six $o$-projections, then
+$F,\mathrm{ok},\mathrm{al},\mathrm{lv}$.
+
+[`P.M21305 17–22`](../Edition/P/SpecialPoints/A/ArithmeticBoundsFromModelReduction.lean#L22-L27)
+is the body of `intersection_bounds_of_reduction`. Its four inputs are named by
+their types in [`P.M84930 42–43`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L47-L48):
+`principalModelReductionFromInputs` (a 12-antecedent arrow ending in
+`∀ F, ReductionInputs F → BoundedFormProperty F → boundedPrincipalModelReduction`),
+`separatingBasisConstruction`, `boundedFamilyEquationReplacement`, and
+`ThetaTorsionAndClosedSubgroupBounds`, which unfolds to
+`EquationHeightBound → boundedPrincipalModelReduction → OrderedLevels →
+ArithmeticIntersectionBounds`. The body applies that fourth input (`bounds_pull`)
+to `cut2`, to the principal-reduction proof, and to `lv`. That principal proof supplies the twelve antecedents in the order of
+`principalModelReductionFromInputs` beginning with `separating_forms_exist o`, `hFlatRep …`, `reg2 …`,
+`projective_model_of_coordinates o`, the separating-basis input, the
+bounded-family input, `basis_chart_inverse_conditions …`,
+`linear_theta_coordinate_comparison …`, `scaled_pair_bound_of_family_equation …`,
+`scaled_pair_bound_of_coordinate_change`, `bounded_projective_inverse_polynomials`,
+and `hControl5 …`, and only then $F,\mathrm{ok},\mathrm{al}$. Its conclusion type
+`boundedPrincipalModelReduction` is the strict statement: for a supplied model
+at size $s$ there is $R$ with $s\le R<\mathrm{ack}(20,s+9)$ — strict upper bound —
+carrying comparison data `ExplicitAbc` at level $M$, size $R$
+([`P.M84930 40–41`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L45-L46)),
+which is the `boundedPrincipalModelReduction` input `fin` consumes (traced above). The final output type
+`ArithmeticIntersectionBounds`
+([`P.M42314 7–10`](../Edition/P/SpecialPoints/A/ArithmeticIntersectionBoundStatement.lean#L13-L17))
+is `existsModelWithFullBounds` with the model no longer produced but **supplied**
+at size $s$: it universally quantifies $(r,\theta,\zeta)$ with a
+$\mathrm{ProjectiveModel}$ for $\Gamma\cap\Gamma(M)$ at $s$ and existentially
+returns $\xi$ with the same four conjuncts at $A(s)$.
+
+Not traced here: the proof of `pair2`, of `CongruenceCountingBounds.fin`, of
+`cut2`, and of the twelve antecedent theorems. The verified content is the
+argument graph: one reduction choice at iterate $900$, six pair antecedents from
+$o$ and $o$-independent proved inputs, twelve reduction antecedents in fixed order, and the strict
+$R<\mathrm{ack}(20,s+9)$ in the intermediate reduction statement, which the
+supplied-model transfer above uses twice.
+
+## Mixed caller: discharging the seventeen inputs of the final assembly
+
+The mixed proof body traced above is `final_assembly6`/`w791585`
+([`P.M98842 147–149`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
+eight plain inputs, then nine inputs parameterized by a growth function
+$F$ (with `GroundRelation F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
+`ContainsSpecialLinear2 R`) and a scheme $S$: seventeen explicit arguments. This
+section traces only where that caller in `P.M96381` gets each one; it does not
+repeat the $P.M98842$ argument.
+
+[`P.M96381 31`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L36-L36)
+reduces the theorem to `statement_of_height_inputs`: the analytic input $h$
+enters only through `core_implication_chain ⟨h⟩` (to choose $S,n$ by source
+elimination) and `three_step_bound_of_parameter_data ⟨h⟩ S n` (to build the
+core hypotheses $x$). Everything after that is $x$-dependent wiring.
+
+Inside `statement_of_height_inputs` ([`P.M96381 20–30`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L35))
+the preparation is completely explicit:
+
+* `hx` is `hJT (exp_mul_exp_heisenberg …) (up (projectiveNumerator x) 19 930) (frameMatrix_branch_conditions x).1`,
+  where `exp_mul_exp_heisenberg` takes six named inputs — note $930$ here, not $940$ below.
+* `hAux` is an `intStep` (tensor/polynomial and rational-image/canonical-height
+  parameters) at `firstRadius.embed2 … F S g p.nm`, applied to `projectiveNumerator x`.
+* `sz` is `sizeBoundSupClosure` at parameters $(6,1)$, proved by
+  `SupClosureSizeProof` at seven named inputs ending in the integral-descent theorem and $g$.
+* `g` is `ground_base_scale` at $m=19$, closed by `decide`. The $19$ here is the
+  same $19$ as in every `up _ 19 940` below: one scale index drives the whole
+  packaging.
+
+The packaging step is the six-deep `hAnalytic2` nesting
+`hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, packaging
+the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
+`six_level_three_step_bound`, `group_compatibility_of_lifts`,
+`(frameMatrix_branch_conditions x).2`, `hx`, `hAux`, `sz`. It destructures to a
+package $p$ plus six further components. The second of the seven (first named step theorem after `projectiveNumerator x`),
+`six_level_three_step_bound` ([`P.M96381 15–19`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24)),
+is itself an `intStep` whose function, given the embedding data
+$\langle\gamma,r,\mathcal B,\mathfrak u,e,s_1\rangle$ and level data, upgrades
+$e$ by the congruence-level embedding theorem at level $N$ with the bound $N\le R\le F(R)$
+obtained from `l.trans (lt_growth_self g R).le`, and converts the resulting
+factorial divisibility through $F(F(R))\le\mathrm{hxPolar}\,F\,R$ (two iterates,
+`iterate_mono_count` at $m=2$, $n=99$) via `factorial_dvd_factorial`.
+
+The final application passes, in order: `smul_up_eq_self`,
+`product_coefficient_result ⟨⟩`, `linear_input_of_heights ⟨⟩`,
+`derived_linear_input ⟨⟩`, `ConeDefinabilityProof.matrixCentralizer`, `opt`
+(the descent theorem at sixteen explicit inputs: the geometric/arithmetic inputs,
+two named theorems, and `⟨⟩` applications), `theta_base_compat`, and
+`closedness_statement` — the eight plain inputs — then
+$p.\mathrm{inducedMap.toGroundRelation}$ (`GroundRelation F`), the function
+`fun R r => (fin … R r).trans (ack_mono_left R …)` as the $\mathrm{ack}(23,\cdot)$
+bound (three `by decide` side conditions as written), $p.\mathrm{nm}$, and finally
+the six packaged components in the order obtained above, occupying the six
+remaining $F,S$-parameterized slots in the signature's order.
+
+Not traced here: the proofs of `hJT`, `firstRadius.embed2`, `SupClosureSizeProof`, the packaging machinery, or `opt` — proved inputs wired at the cited positions. Verified is the complete positional discharge (eight plain arguments, $\mathrm{GroundRelation}$, the displayed `fin`-transitivity bound, $p$ and its six components), after which `final_assembly6` needs no further hypothesis, matching the choices-before-$\forall\Gamma,V,b$ structure above.
+
 ## Read the original
 
 [`Statements.ZilberPinkHeightsProvedC 1–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L7-L11) (`w225141.w765667` at lines 4–5) applies the assembly lemma `of` ([`Statements.ZilberPinkHeightsDefinitions 259–260`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L264-L265), after the three statement equivalences and `iff` at [`Statements.ZilberPinkHeightsDefinitions 232–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L262)).

@@ -116,6 +116,26 @@ $$
 
 Differentiating $F(1,t,s)=0$ gives $-F_V=F_Z\,\partial s$ at the point. Thus $D_1(1,t)=D_0(1,t)\nu(t)$ with $D_0(1,t)\ne0$ (`P.M09888 338–361`). Write $D_0=HB$ and $D_1=HA$. Cancellation makes $B(1,t)$ a denominator for $\nu$, so $\deg B\ge\deg B(1,t)>2N$. Combining this with the degree bound on $D_0$ proves the common-divisor inequality (`P.M09888 406–433`).
 
+### Differentiating the weighted equation and comparing the two norms on a common divisor
+
+The theorem is `data_of_norm_denominator_bound`, proved in [NormDenominatorToPolynomialData.lean:312-L439](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L312-L439) (`P.M09888 306–433`). It proves the implication `dataFromNormDenominatorBound` stated in [FunctionFieldModelReductionStatements.lean:100-L108](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L100-L108) (`P.M39105 94–102`), whose inputs are $1\le a$, $2\le N$ (here $N$ is the covering degree), the weighted monic form, generation by $s$, the equation $G(1,t,s)=0$, and the shifted-denominator property $hR$. That last property — every representation over $k=\overline{\mathbb Q}$ of $\nu=\operatorname{Norm}(l+\partial s)$ has denominator degree $>2N$ — is **assumed** in this theorem; its proof is the preceding denominator section.
+
+The equation $G$ (called $F$ above) belongs to $K[U,V][Z]$, with $K$ a number field. The embedding $i:K\to k$ supplies the coefficients for evaluation in $k(t)$ and in $\Omega$. The weighted form is `WeightedMonicForm`, in [NumberFieldCurveHeightStatementsPart2.lean:19-L23](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatementsPart2.lean#L19-L23) (`P.M40876 13–17`): monic of degree $N$ with coefficient of $Z^j$ homogeneous of degree $a(N-j)$ for $j\le N$. The norm construction is `normInAdjoinRoot G H` (the norm from adjoining a root of $G$), applied in `WeightedCurveData.R` to `derivative G` and to the directional derivative `weightedDirectionalDerivative G α β lam`, both defined in [NumberFieldCurveHeightStatementsPart2.lean:24-L30](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatementsPart2.lean#L24-L30) (`P.M40876 18–24`). The target structure `WeightedCurveData` adds the common-divisor field $R$ in [NumberFieldCurveHeightStatementsPart2.lean:32-L39](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatementsPart2.lean#L32-L39) (`P.M40876 26–32`).
+
+The value $a=28\delta^9$ is assembled before this theorem is applied. `IntegralQuotientEquationBound` produces a form of weight $2\delta m$ in [FunctionFieldModelReductionStatements.lean:137-L148](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L137-L148) (`P.M39105 131–142`), and the assembly calls it with $m=14\delta^8$ and $n=2\delta^5+1$, rewriting $2\delta\cdot14\delta^8=28\delta^9$, in [ExplicitHeightBoundAssembly.lean:171-L181](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L171-L181) (`P.M96308 163–172`).
+
+1. **After evaluation at $(1,t)$, $G$ is the minimal polynomial of $s$ over $k(t)$.** Writing $\psi$ for evaluation at $(1,t)$ and `baseHom` for evaluation at $(1,\mathrm{gen}\,t)$ over $k(t)$, the proof shows `G.map baseHom = minpoly k(t) s` in [NormDenominatorToPolynomialData.lean:327-L333](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L327-L333) (`P.M09888 321–327`): both sides are monic, the minimal polynomial divides the mapped $G$ because $G(1,t,s)=0$, and both degrees equal $N$ using generation $k(t)\langle s\rangle=\top$.
+2. **Norms in the adjoin-root algebra are norms of evaluations.** For every $H$, `baseHom (normInAdjoinRoot G H) = Algebra.norm k(t) (H.eval₂ ψ s)`, in [NormDenominatorToPolynomialData.lean:344-L346](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L344-L346) (`P.M09888 338–340`). The proof transports the norm along `baseHom` by a determinant/matrix lemma, replaces the mapped $G$ by the minimal polynomial from step 1, and transports along the adjoin-root equivalence sending the root class to $s$.
+3. **Differentiate $G(1,t,s)=0$.** Two private lemmas in [NormDenominatorToPolynomialData.lean:265-L296](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L265-L296) (`P.M09888 259–290`) prove the chain rule: first $\partial(P(1,t))=(\partial_V P)(1,t)$ using $\partial t=1$, then $$\partial\bigl(G(1,t,s)\bigr)=(\partial_V G)(1,t,s)+(\partial_Z G)(1,t,s)\,\partial s,$$ where $\partial_V$ is `coefficientPartialDerivative 1` (coefficient-wise in $V$) and $\partial_Z$ is the polynomial `derivative`.
+4. **Specialize and identify $D_1$.** Substituting $G(1,t,s)=0$ gives $(\partial_V G)(1,t,s)+(\partial_Z G)(1,t,s)\partial s=0$, hence $-G_V=G_Z\,\partial s$ at the point. With $\alpha=0$, $\beta=-1$ and $\lambda=lU^{a-1}$, and using $\psi(X_0)=1$ so that $\lambda$ evaluates to $l$, `linear_combination hd` proves that $-G_V+lU^{a-1}G_Z$ evaluated at $(1,t,s)$ equals $G_Z(1,t,s)\cdot(l+\partial s)$, in [NormDenominatorToPolynomialData.lean:347-L360](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L347-L360) (`P.M09888 341–354`). Call the two adjoin-root norms $D_0=\operatorname{Norm}(G_Z)$ and $D_1=\operatorname{Norm}(-G_V+lU^{a-1}G_Z)$. Applying step 2 to both norms gives $D_1(1,t)=D_0(1,t)\,\nu$ in $k(t)$, where $\nu=\operatorname{Norm}_{\Omega/k(t)}(l+\partial s)$ (see step 6 for its polynomial form).
+5. **$D_0(1,t)\ne0$.** The derivative evaluation $G_Z(1,t,s)$ is nonzero by separability of the minimal polynomial (`aeval_derivative_ne_zero` after rewriting $G.\mathrm{map}$ as the minimal polynomial), and `Algebra.norm_ne_zero_iff` turns this into nonvanishing of the norm image. Lean calls this nonvanishing proof `hΔ` and the identity from step 4 `hΦ`. See [NormDenominatorToPolynomialData.lean:358-L367](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L358-L367) (`P.M09888 352–361`). Nonvanishing is essential: it is what later cancels the common factor.
+6. **Dehomogenize.** Let $\rho:K[U,V]\to k[X]$ send $U$ to $1$ and $V$ to $X$ and act on coefficients by $i$. The proof shows that the coercion of `baseHom P` to $\Omega$ equals `aeval t (ρ P)`, in [NormDenominatorToPolynomialData.lean:368-L375](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L368-L375) (`P.M09888 362–369`).Thus a relation $\mathrm{baseHom}(A)=\mathrm{baseHom}(B)\,\nu$ becomes $\nu\cdot(\rho B)(t)=(\rho A)(t)$ in $\Omega$. This is the equation that $hR$ needs once we know $\rho B\ne0$.
+7. **The other fields of `WeightedCurveData` are proved here.** Homogeneity of $\lambda=lU^{a-1}$ of degree $a-1$ is `isHomogeneous_C.mul (isHomogeneous_X_pow … (a-1))`, and geometric irreducibility is proved by transporting irreducibility of the minimal polynomial over the algebraic closure, in [NormDenominatorToPolynomialData.lean:376-L411](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L376-L411) (`P.M09888 370–405`). The fields $1\le a$, $2\le N$ and the weighted form are the inputs passed through unchanged.
+8. **Factor a common divisor.** Let $H$ (Lean `h`) divide both $D_0$ and $D_1$, say $D_0=HB$ and $D_1=HA$, with $B,A$ called `k,m` in Lean. Nonvanishing of the `baseHom` image of $D_0$ gives nonvanishing of the images of $H$ and $B$. Cancelling the image of $H$ in $D_1(1,t)=D_0(1,t)\nu$ gives $\mathrm{baseHom}(A)=\mathrm{baseHom}(B)\,\nu$, in [NormDenominatorToPolynomialData.lean:412-L439](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L412-L439) (`P.M09888 406–433`). The same range proves $\rho B\ne0$ (otherwise its `baseHom` image would vanish) and applies $hR$ to $\rho A,\rho B$ to get the **strict** inequality $2N<\deg(\rho B)$.
+9. **Bound $\deg(\rho B)$ by $\deg B$.** Dehomogenization at $(1,X)$ does not raise total degree: each monomial $U^{i}V^{j}$ becomes $X^{j}$ of degree $j\le i+j$, so $\deg(\rho B)\le\deg B$ (`dehomogenize_nat_degree_le`), in [NormDenominatorToPolynomialData.lean:298-L308](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L298-L308) (`P.M09888 292–302`). Hence $2N<\deg B$ as well.
+10. **Bound $\deg D_0$.** The determinant estimate `derivative_norm_total_degree_le` gives $\deg D_0\le N\cdot(a(N-1))$ from the weighted homogeneity, in [NormDenominatorToPolynomialData.lean:211-L230](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L211-L230) (`P.M09888 205–224`); its proof bounds the root-multiplication matrix entries using homogeneity and then applies a determinant degree bound, in [NormDenominatorToPolynomialData.lean:187-L209](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L187-L209) (`P.M09888 181–203`). Since $D_0=HB$ with $H,B\ne0$ in the domain $K[U,V]$, total degree adds: $\deg H+\deg B\le aN(N-1)$, rewritten with $G.\mathrm{natDegree}=N$ and $N(a(N-1))=aN(N-1)$ by `ring`.
+11. **Combine.** From $2N<\deg B$ and $\deg H+\deg B\le aN(N-1)$ the tactic `omega` concludes $$\deg H+2N<aN(N-1),$$ with a strict inequality because the denominator bound is strict. This is precisely field $R$ of `WeightedCurveData`, and it completes the proof of the implication: the differentiation identity and the cancellation are proved in `P.M09888`, while the shifted-denominator property $hR$ and the weighted equation $G(1,t,s)=0$ with $a=28\delta^9$ are inputs supplied by the earlier sections.
+
 ## Where the height estimate enters
 
 The transformed equation comes with a bound on the sum $\Sigma$ of the coefficient heights of $F$ and the auxiliary data, defined in `P.M40876 44–46` and `P.M97649 7–11`. With $Y_\ast=15aNd$, the arithmetic input gives
@@ -130,6 +150,86 @@ when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and `P.M10611 167–192`). Its proof is 
 * Assuming the height is too large, `P.M10611 113–128` invokes the construction specified in `P.M87940 27–61`. There are five integral coordinates and two relations. In the notation of `P.M58935 16–21` these are a transformed equation $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$.
 * The selection rule `P.M56484 104–119` supplies a prime avoiding an excluded integer and $d$ maps from the ring of integers into Witt vectors. Their product on each element equals its norm. The rule forces vanishing for every polynomial in a prescribed space at the combined coordinate point.
 * `P.M10611 129–143` invokes local nonvanishing witnesses for each map. `P.M88021 244–263` multiplies the polynomials in their separate coordinate blocks. `P.M88021 289–293` checks membership and nonvanishing of the product. This contradicts the selection rule. The production of the local witnesses is a separate input to this argument.
+
+### The Witt-vector contradiction inside the weighted height bound
+
+The contradiction is proved in `bound_of_number_field_prime_selection` in
+[EffectiveCurveHeightBoundAssembly.lean:119-L154](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L119-L154) (`P.M10611 113–143`). It proves,
+**assuming** a prime-selection hypothesis `hO`, that $\mathrm{ht}(t)\le A\cdot\mathrm{dataHeight}+J_0$ for $A=\mathrm{curveHeightMultiplier}(a,N,d)(Q+1)$. The caller
+`weighted_parameter_height_bound` then supplies `hO` and converts $A,J_0$ into the explicit powers of $15aNd$ in
+[EffectiveCurveHeightBoundAssembly.lean:178-L204](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L178-L204) (`P.M10611 167–192`), matching the
+statement form in [ExplicitCurveHeightStatementsPart4.lean:14-L15](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart4.lean#L14-L15) (`P.M92723 8–9`).
+
+1. **Assume the height is too large.** After `by_contra`, the proof derives the strict inequality $A\cdot\mathrm{dataHeight}<\mathrm{ht}(t)$ and $\mathrm{ht}(t)\ge
+   J_0$ by `linarith`, in [EffectiveCurveHeightBoundAssembly.lean:119-L135](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L119-L135)
+   (`P.M10611 113–128`). Both inequalities are needed: the first triggers the auxiliary construction, the second supplies its height threshold.
+2. **Five integral coordinates.** The construction is invoked as the theorem `large_height_auxiliary_construction`; its *statement type*
+   `LargeHeightAuxiliaryConstruction` is defined in
+   [CurveTransferParametersAndStatements.lean:32-L67](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L32-L67) (`P.M87940 27–61`), and the
+   theorem itself is proved in [PackagedCurveBoundProof.lean:14-L62](../Edition/P/ExplicitBounds/P/PackagedCurveBoundProof.lean#L14-L62) (`P.M72736 8–52`) from an
+   integral-model alternative and two reduction-exception lemmas. It returns $J$, an integral model $G'$ over $\mathcal O_F$, $m_0\in\mathcal O_F$, five coordinates
+   $z_0,\dots,z_4\in\mathcal O_F$, a scale $\tau\ge0$, and an excluded nonzero integer $M$ with $\log|M|\le kJ$, in
+   [CurveTransferParametersAndStatements.lean:38-L50](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L38-L50) (`P.M87940 33–45`). The
+   coordinate height bounds are $\log\max(1,\mathrm{house}(z_l))\le\tau w_l J$ with $\tau w_l\le1/5$, where $(w_l)=![1,a,1,1,1]$.
+3. **The two relations.** The relations are `curveRelations G' m0`, defined in
+   [ExplicitCurveReductionStatements.lean:22-L27](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L22-L27) (`P.M58935 16–21`): the first
+   component renames the variables of $G'$ by $U\mapsto X_0$, $V\mapsto X_2$, $Z\mapsto X_1$, and the second is $C(m_0)-X_3X_0-X_4X_2$. Evaluating at $z$ therefore
+   gives exactly $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$, as recorded in the construction output. The cutoffs in that output are
+   $\mathrm{curveSelectionDegreeBound}=2(d+1)\cdot\mathrm{relationWeightCutoff}$ with $\mathrm{relationWeightCutoff} =\mathrm{witnessWeightBound}+100a^2N^4+5$, in
+   [ExplicitCurveReductionStatements.lean:47-L55](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L47-L55) (`P.M58935 41–49`).
+
+The selection rule is the definition `NumberFieldPrimeSelectionBound` in
+[ArithmeticConstraintAndVanishingData.lean:116-L131](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L116-L131) (`P.M56484 104–119`), and the
+prescribed polynomial space is the inductively defined `null` in
+[ArithmeticConstraintAndVanishingData.lean:91-L96](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L91-L96) (`P.M56484 82–86`). It is applied
+with $\iota=\mathrm{Fin}\,5$, $\kappa=\mathrm{Fin}\,2$, $n=2$, $s=1$, the two relations above, $u\equiv0$, $g\equiv\mathrm{witnessWeightBound}+1$, $\tau_l=\tau w_l$,
+and the single-step $\gamma$. Write $L=\log\max(1,|\mathrm{Norm}(z_0)|)$, the value of `integerLogHeight (Algebra.norm ℤ (z 0))`. The proof uses $L\le J/5$ and the construction inequality
+$\gamma+1/k\le g\cdot(L/J)$ to verify the hypothesis at $j=0$. See
+[EffectiveCurveHeightBoundAssembly.lean:136-L144](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L136-L144) (`P.M10611 129–135`). The output is
+a prime $p\nmid M$ with $k<p$, maps $\sigma_i:\mathcal O_F\to W(p)$ ($i\in\mathrm{Fin}\,d$) satisfying $\prod_i\sigma_i(x)=(\mathrm{Norm}(x):W(p))$, and the
+universal vanishing statement for the `null` space at the combined point $(z_l)_{l,i}\mapsto\sigma_i(z_l)$, in
+[ArithmeticConstraintAndVanishingData.lean:125-L131](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L125-L131) (`P.M56484 113–119`). In the
+application the norm-product formula is the component discarded by `-` in the `obtain`; only $p\nmid M$, $k<p$, and universal vanishing are used.
+
+4. **Pass from $k<p$ to the cutoff.** From $k=\mathrm{curveSelectionDegreeBound}<p$ the proof derives $\mathrm{relationWeightCutoff}(a,N)<p$ by `lt_of_le_of_lt
+   (size_le_selection_size …)`, in [EffectiveCurveHeightBoundAssembly.lean:145-L154](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L145-L154)
+   (`P.M10611 136–143`). This weaker bound is the exact hypothesis of the single-Witt-witness statement.
+5. **Local witnesses, one per $\sigma_i$.** For each $i$, the last component of the construction output (`hp`) is applied to $p$ and $\sigma_i$; it supplies the
+   Witt-ring admissibility and reduced curve data over the residue field, the two nonvanishing statements for $\mathrm{Norm}(F_Z)$ at $[0,1]$ and at
+   $[\bar\sigma_i(z_0),\bar\sigma_i(z_2)]$ (with $\bar{\ }=\mathrm{constantCoeff}:W(p)\to k_p$), the nonvanishing of $\bar\sigma_i(z_0)$ and $\bar\sigma_i(m_0)$, and
+   vanishing of both lifted relations at $(\sigma_i(z_l))_l$, in
+   [CurveTransferParametersAndStatements.lean:50-L67](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L50-L67) (`P.M87940 45–61`). These are
+   precisely the hypotheses of `SingleWittWitnessStatement` in
+   [ExplicitCurveReductionStatements.lean:62-L84](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L62-L84) (`P.M58935 56–77`), whose conclusion
+   is a polynomial $P_i$ in the three prescribed membership classes with $\mathrm{ev}(\sigma_i\circ z,P_i)\ne0$. That statement is a *definition* here; it is proved
+   as the imported theorem `single_witt_witness` in
+   [ExplicitWeightedCurveHeightBound.lean:69-L70](../Edition/P/ExplicitBounds/E/ExplicitWeightedCurveHeightBound.lean#L69-L70) (`P.M81657 60–61`), by applying
+   `witt_witness_of_homogenization` to its single explicit input `tower_auxiliary_nonvanishing`. The proof in `P.M10611` invokes it; it does not reprove it.
+
+6. **Multiply the local witnesses.** The product statement `ProductWittWitnessStatement` in
+   [ExplicitCurveReductionStatements.lean:86-L106](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L86-L106) (`P.M58935 79–98`) **assumes** such
+   a $P_i$ for every $i$ and concludes that a product polynomial lies in the combined `null` space with nonzero evaluation. Its proof `combine_witt_witnesses` in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:253-L264](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L253-L264) (`P.M88021 244–255`)
+   chooses the $P_i$ and forms $\prod_i \mathrm{embed}_i(P_i)$, where $\mathrm{embed}_i$ renames variable $l$ to $(l,i)$, in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:16-L20](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L16-L20) (`P.M88021 10–14`).
+   Membership in `null` at $s=1$ is checked in three components: the unweighted bound ($d$ copies of the cutoff degree sum to at most $k$, using
+   $2d\cdot\mathrm{cutoff}\le k$) and the weighted bound with weights $\tau w_l$ ([ProductsOfWittWitnessesAcrossEmbeddings.lean:265-L275](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L265-L275), `P.M88021 256–265`), and the $(\mathrm{span}\{(\prod_i\mathrm{wittFrobeniusSubstitution}\;\dots\;(X_{(0,i)}))^{n+1}\}\sqcup
+   \mathrm{relationSpace})\cdot\mathrm{weight}$ component, where $n=\mathrm{witnessWeightBound}$ and $n+1\le\mathrm{cutoff}$ gives
+   $(n+1)+\mathrm{cutoff}\le2\cdot\mathrm{cutoff}$, assembled in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:286-L303](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L286-L303) (`P.M88021 275–291`). Nonvanishing is `map_prod` plus evaluation of each renamed block, in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:304-L305](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L304-L305) (`P.M88021 292–293`).
+7. **Contradiction.** Selection says every polynomial in the combined `null` space evaluates to $0$ at $(\sigma_i(z_l))_{l,i}$; the product in step 6 lies in that
+   space and evaluates nonzero. The final line is exactly this clash, in
+   [EffectiveCurveHeightBoundAssembly.lean:145-L154](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L145-L154) (`P.M10611 136–143`).
+
+To summarize the layering: inside `P.M10611` the proved ingredients are the elementary derivations of the strict inequality $A\cdot\mathrm{dataHeight}<\mathrm{ht}(t)$ and the non-strict $J_0\le\mathrm{ht}(t)$, the assembly of the $j<1$
+selection hypothesis from the construction bounds, and the final clash. The genuinely imported inputs at this layer are the construction theorem (`P.M72736`), the
+single-witness theorem (`P.M81657`), the product theorem (`P.M88021`, proved there from the assumed local witnesses), and the selection bound
+`NumberFieldPrimeSelectionBound`, which is a hypothesis `hO` of `bound_of_number_field_prime_selection` but is supplied by its caller via
+`number_field_prime_selection_bound` in [EffectiveCurveHeightBoundAssembly.lean:88-L92](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L88-L92)
+(`P.M10611 82–86`); that theorem's proof in turn invokes the coordinate-vanishing criterion in
+[EffectiveCurveHeightBoundAssembly.lean:68-L80](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L68-L80) (`P.M10611 62–74`). No local witness or
+selection prime is constructed inside `P.M10611` itself beyond invoking those theorems.
 
 Finally, specialization at $\Delta(t_0)=0$ requires a separate estimate because of the denominator in $s$. `P.M70076 247–255` and `P.M96308 182–187` retain a direct small-height alternative. Otherwise each original coordinate has height at most $(\delta+2)^6(1+\eta+h(t_0))$. The full change-of-model estimate in `P.M39105 144–152` gives $\Sigma\le(\delta d+2)^{200}(1+\eta)$. Since $N\le\delta$, one has $Y_\ast\le X_\ast^{10}$. `P.M00823 37–51` and `P.M00823 63–69` absorb these factors into the two final exponents.
 
