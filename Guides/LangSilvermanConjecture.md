@@ -202,6 +202,250 @@ $Bt\le(Br)^r\operatorname{reg}(P)$ enlarges the numerical bound by
 transitivity and each regular-form bound by monotonicity
 (`P.M07222 41–43, 100–102`).
 
+## Three proof chains in detail
+
+The next three sections expand the briefest arguments above. Every link is to the
+reading edition. “Proved” means a theorem in the cited file; “imported” means a
+hypothesis, `Prop`-valued field, or Mathlib result passed in, not proved at that site.
+
+### 1. The modulo-$N$ gap and count
+
+[CountingSubgroupPointsModN](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L1-L11)
+proves this chain from five explicit inputs: $q\ge0$, $q(n\bullet a)=n^{2}q(a)$,
+$|\{a:Bq(a)\le1\}|\le B$, the parallelogram law, and torsion invariance of $q$
+([inputs](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L53-L54), [counting
+theorem](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L68-L69)). It derives
+$1\le B^{3}q(a)$ for non-torsion $a$. For $t\in\mathbb N$, it counts at most $B(\lfloor\sqrt{4B^{3}t}\rfloor+1)^{r}$
+points with $q(a)\le t$ in a subgroup of rank at most $r$. Together these form the packaged
+[SmallPointGapAndCounting](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L147-L149).
+This file does not prove the five inputs.
+
+*Colouring modulo $N$.* For a finitely generated $\mathbb Z$-module $M$ of rank $\le r$,
+[exists_mod_coloring_of_rank_le](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L19-L29)
+sends $a$ to its coordinates for a basis of $M/\mathrm{torsion}$ in $(\mathbb Z/N)^{r'}$,
+$r'\le r$ (`finrank_le_of_rank_le` after `rank_quotient_le`). Same colour
+for $a,b$ means every coordinate difference is divisible by $N$
+(`ZMod.intCast_eq_intCast_iff_dvd_sub`). Taking those quotients $d$, lifting
+$\mathrm{equivFun}^{-1}d$ to $c\in M$, the quotient image of $a-b-Nc$ is $0$ by
+injectivity; so a nonzero integer kills it: it is torsion.
+
+For finite $s$ in a rank-$\le r$ subgroup $\Gamma$,
+[exists_residue_map_mod_torsion](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L32-L42)
+restricts to $\langle s\rangle$, a finitely generated $\mathbb Z$-module of rank $\le r$ by
+injectivity of inclusion, extends the colouring by $0$ off $s$, and transfers “$a-b-Nc$
+torsion’’ to $T$ via the subtype map.
+
+*Finite reduction and gap.* If every finite subset of $S$ has cardinal $\le K$ then
+$S.\mathrm{encard}\le K$
+([fin](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L45-L51)), else a
+$(K+1)$-subset contradicts it. So bound finite $s$ only. For the gap
+([low](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L55-L66)): if $a$ is
+non-torsion and $B^{3}q(a)<1$, $k\mapsto k\bullet a$ injects $\{0,\ldots,B\}$
+(`injective_nsmul_iff_not_isOfFinAddOrder`), and for $k\le B$, $Bq(k\bullet
+a)=Bk^{2}q(a)\le B^{3}q(a)\le1$ — $B+1$ points in a set of cardinal $\le B$,
+contradiction.
+
+*One colour class.* Put $n=\lfloor\sqrt{4B^{3}t}\rfloor$ and $N=n+1$. Thus the
+modulus is $n+1$ and $4B^{3}t<(n+1)^{2}$ (`Nat.lt_succ_sqrt'`,
+[setup](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L68-L74)). By
+`Finset.card_le_mul_card_image_of_maps_to` it suffices to bound each fibre by $B$ and
+the number of colours by $(n+1)^{r}$
+([colours](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L97-L98)).
+
+Fix a fibre and $b$ in it. Subtracting $b$ injects the fibre into $\{Bq\le1\}$ once
+every $a$ in it has $Bq(a-b)\le1$
+([injection](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L75-L79)). Same
+colour gives $c$ with $a-b-(n+1)\bullet c$ torsion; torsion invariance plus homogeneity
+gives $q(a-b)=(n+1)^{2}q(c)$
+([equality](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L80-L84)). If $c$
+were non-torsion, `low` and $q(a-b)\le2q(a)+2q(b)\le4t$ (parallelogram, $q\ge0$)
+multiplied by $(n+1)^{2}$ and $B^{3}$ contradict $(n+1)^{2}\le
+B^{3}q(a-b)\le4B^{3}t<(n+1)^{2}$ ([forcing $c$
+torsion](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L85-L91)). Hence
+$q(c)=0$ (torsion invariance at $0$, $q(0)=0$) and $Bq(a-b)=0$
+([smallness](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L92-L96)). No finite
+generation of $\Gamma$ is needed: finite $s$ generates a finitely generated subgroup (a `Module.Finite ℤ`-module).
+
+### 2. Lattice minima, polarization, and the Gram determinant
+
+Two proved layers. The lattice layer
+([LatticeMinimaAndDeterminantBounds](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L1-L3))
+proves successive minima for
+[IndependentLatticeVectorBound](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L150-L152).
+The quadratic layer
+([QuadraticPolarizationAndSmallGenerators](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L84-L97))
+derives
+[GramDeterminantAndGenerationBounds](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L153-L155)
+from it; the determinant is
+[heightPairingDet](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L94-L94).
+
+*Determinant versus a lower bound.*
+[first](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L15-L36): if $A$
+is invertible and $0<\varepsilon\le\|An\|^{2}$ for all nonzero $n\in\mathbb Z^{r}$, then
+$\varepsilon^{r}\le r^{r}\det(A)^{2}$. For $r=0$ this is immediate. For $r>0$, write $\varepsilon=rt^{2}$ with
+$t=\sqrt{\varepsilon/r}$, this is $t^{r}\le|\det A|$. If false, the volume computation
+(`Real.volume_pi_ball`, `Measure.addHaar_preimage_linearMap`) gives the strict
+Haar-measure inequality for the Mathlib lattice-point theorem, yielding a nonzero
+integer vector with $|(An)_i|<t$ for all $i$ — quadratic value $<rt^{2}=\varepsilon$,
+contradiction.
+
+*Successive minima.* Sublevel sets $\{n:\|An\|^{2}\le c\}$ are finite
+([finite_int_vectors](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L38-L44)):
+$n_i=\sum_j(A^{-1})_{ij}(An)_j$ and $|(An)_j|\le1+c$ since a square is at most the sum
+of squares. Hence a matrix $n$ with $\det n\ne0$ minimizing $\sum_jq(n_j)$,
+$q(m)=\|Am\|^{2}$, exists; sorting rows preserves this (`Tuple.sort`, `det_permute`),
+and each $q(n_j)>0$ else a row gives $\det n=0$
+([minimizer](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L46-L55)).
+
+Gram–Schmidt on $An_j$ gives orthogonal $U$ ($U^{T}U=1$) with $(UAn_i)_j=0$ for $i<j$
+([Gram–Schmidt](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L56-L61)).
+Key replacement: if $(UAm)_j\ne0$ then $q(n_j)\le q(m)$ — write $m$ in the row basis, a
+nonzero term has index $i\ge j$ by triangularity, replacing row $i$ by $m$ keeps
+determinant nonzero (`det_updateRow_sum`), minimality gives $q(n_i)\le q(m)$, sortedness
+$q(n_j)\le q(n_i)$ ([key
+step](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L62-L74)). Rescaling
+by $\mathrm{diag}(q(n_j)^{-1/2})UA$ and applying `first` at $\varepsilon=1$ (a nonzero
+coordinate forces $q(n_j)\le q(m)$; $U$ preserves norms) gives $\prod_jq(n_j)\le
+r^{r}\det(A)^{2}$ since $\det U^{2}=1$
+([rescaling](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L75-L89)).
+
+*From $A$ to a symmetric form.* Positive semidefinite $M$ factors as $M=A^{T}A$, $\det
+M=(\det A)^{2}$, $x^{T}Mx=\|Ax\|^{2}$ ([gram
+factor](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L92-L95), Mathlib
+`CStarAlgebra.nonneg_iff_eq_star_mul_self`). For `min`
+([min](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L97-L119)): extend
+$0\le n^{T}Mn$ from $\mathbb Z^{r}$ (via $\mathbb Q^{r}$) to $\mathbb R^{r}$ by density of $\mathbb Q^{r}$
+and clearing denominators, so $M$ is positive semidefinite; apply `first` to a
+Gram factor of $M+\delta I$ ($\delta>0$) and let $\delta\to0^{+}$, giving
+$\varepsilon^{r}\le r^{r}\det M$ (hence $\det M\ne0$); then a Gram factor of $M$ and the
+successive-minima result give $\prod_jn_j^{T}Mn_j\le r^{r}\det M$. Only Mathlib is
+imported here.
+
+*Polarization.* Parallelogram alone gives biadditive $\beta(a,b)=(q(a+b)-q(a)-q(b))/2$
+with $\beta(a,a)=q(a)$
+([exists_biadditive_polarization](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L13-L38)):
+the identity $q(x+y+z)=q(x+y)+q(x+z)+q(y+z)-q(x)-q(y)-q(z)$ follows from four
+parallelogram instances (`linarith`), yielding additivity in each variable;
+$\beta(a,a)=q(a)$ is $b=a$ with $q(0)=0$. Hence the Gram form of $\sum_in_iP_i$ is
+$q(\sum_in_iP_i)$
+([gram_eval](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L40-L46)),
+and a nonzero combination of a $\mathbb Z$-independent family is non-torsion (a killer
+$k$ forces $kn_i=0$ for all $i$) ([not
+torsion](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L48-L53)).
+
+*Determinant to a generating sublevel set.*
+[fin](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L55-L80)
+assumes $B>0$, $1\le Bq(\sum_i n_i P_i)$ for $n\ne0$ and $\det n\ne0$ with
+$\prod_jq(\sum_in_{ji}P_i)\le r^{r}d$. Each row is nonzero, every subproduct of the
+$Bq(\mathrm{row}_j)\ge1$ is $\ge1$, so $1\le(Br)^{r}d$. Put $t=(Br)^{r}d/B$, $N=|\det
+n|$. Adjugate: $\det n\bullet P_i=\sum_j\mathrm{adj}(n)_{ij}\bullet(\sum_ln_{jl}\bullet
+P_l)$, so suffices $q(\mathrm{row}_j)\le t$: indeed $Bq(\mathrm{row}_j)\le
+Bq(\mathrm{row}_j)\prod_{l\ne
+j}Bq(\mathrm{row}_l)=\prod_lBq(\mathrm{row}_l)\le(Br)^{r}d$ (`Finset.mul_prod_erase`,
+erased subproduct $\ge1$). Closure under $\mathbb Z$-multiples and sign change $\det
+n\to|\det n|$ finish.
+
+`reg2`
+([reg2](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L84-L97))
+applies the lattice bound to the Gram matrix at $\varepsilon=1/B$: symmetric since
+$P_i+P_j=P_j+P_i$; $\varepsilon\le n^{T}Mn$ is, by `gram_eval`, exactly $1\le
+Bq(\sum_in_iP_i)$, from gap plus non-torsion. Assembly closes it: `P.min` is
+`LatticeMinima.min`
+([LieSubspaceMinimumAndIntersection](../Edition/P/AdditionalResults/L/LieSubspaceMinimumAndIntersection.lean#L10-L10))
+and `reg2` of it is the Gram bound
+([GroundRelationConditionAssembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L228-L229)).
+
+### 3. Over the ground field: inertia, discriminant, and $\log n$
+
+`rel`
+([PeriodCoordinateHeightsAndRelations](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L54-L56))
+assembles `Over` from many imported inputs listed there (inertia control, discriminant
+bound, integral charts, theta/bad-locus/regular-form bounds, canonical-height agreement,
+§2 regulator bound, generation transfer, growth bounds, height laws, period points);
+`rel` itself proves the assembly and cost absorption. Its output
+[BoundedSeminormKernelGenerators](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L41-L41)
+takes the transfer bound and the gap-and-count theorem as inputs. Only the gap is used. For $g>0$ it gives `Poly.ImportedOverGround` at the public constant.
+
+*Transfer bound.*
+[HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L17-L20):
+given theta cover data over $L\supseteq K$, $g>0$ and a regular top form, a form-ideal height bound $H$ gives `HeightBelow2` over $K$ at
+$H+g[\mathrm{discTerm}+\kappa\log n]$, $\kappa=\mathrm{card}\,\iota\cdot\delta+6$,
+$\mathrm{discTerm}=[L:\mathbb Q](\log|\mathrm{disc}\,L|/[L:\mathbb Q]-\log|\mathrm{disc}\,K|/[K:\mathbb Q])$,
+$n$ the integral-chart denominator.
+Monotonicity is
+[mono](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L47-L49). So
+bound $\mathrm{discTerm},\log n$ by multiples of $t$ and absorb them plus
+$\mathrm{ack}(31,g)$ into $Bt$, $B=(2d)^{\mathrm{ack}(32,g)}$.
+
+*Roots of unity.* Inertia control needs: for prime $p\nmid\mathrm{levelBound2}(8g)$, fixing prime-to-$p$ torsion and prime-to-$p$
+roots of unity fixes $s.k$ pointwise
+([PeriodSetupWithInertiaControl](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L21-L23)).
+The roots half is proved
+([roots_eq_of_dist_lt_one](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L16-L51)):
+for nonarchimedean $v$ with $v(n)=1$ and $\eta^n=\zeta^n=1$, use $v(\zeta)=1$ to obtain $v(\eta-\zeta)<1$ from the conditional hypothesis. Write
+$\eta=u\zeta$; then $v(u)=1$, $v(u-1)<1$, ultrametric induction gives $v(u^k-1)<1$ and
+$v(1+\cdots+u^{k-1}-k)<1$. At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$; the sum cannot
+vanish since $v(n)=1$, so $u=1$.
+
+*Setup.* Inertia control gives $s,z$; independent characters give $f$ with no relation;
+integral charts give $n\ne0$, $\log n\le\mathrm{slotDegree}(1,8g)[s.k:\mathbb Q]^{12}(1+\log\mathrm{Height}\,z.y)$
+and an integral addition law
+([setup](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L57-L68),
+[BoundedIntegralThetaChartData](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L28-L30)).
+Hence theta cover data and period points; Ackermann bounds give a large $Z$ dominating
+all small parameters
+([auxiliary](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L69-L71),
+[exists_aux_bound_of_ack_estimates](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L65-L71)).
+
+*Sublemma `last`.* For generating $\{q\le t\}$,
+([last](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L72-L77)) takes
+$1\le at$ and theta bound $J$ at $H=at$, $a=(2d)^{\mathrm{ack}(11,g)}$ (imported theta
+bound; hence $t\ge0$), then the bad set $S$: good reduction off $S$ and $\sum_{w\in
+S}\log\mathrm{absNorm}\,w\le\mathrm{hasCompactSupport2}(g,d,0)(at+t+1)$ (imported
+bad-reduction bound).
+
+Apply
+[DiscriminantBoundOfInertia](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L24-L27)
+with $L=s.k$, $N_0=\mathrm{levelBound2}(8g)\prod_{w\in S}\mathrm{absNorm}\,w>0$
+([choice](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L78-L81)). Its
+hypothesis is that inertia fixes $L$ pointwise at each $w$ with $(N_0:\mathcal O_K)\notin w$. The proof
+([inertia](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L81-L95))
+shows $w\in S\Rightarrow(N_0:\mathcal O_K)\in w$ ($\mathrm{absNorm}\,w\in w$ by
+`Ideal.absNorm_mem`, and it divides $N_0$), so the hypothesis $(N_0:\mathcal O_K)\notin
+w$ forces $w\notin S$. The translations $(n:\mathcal O_K)\notin w\leftrightarrow\neg
+p\mid n$ come from the inertia datum at $w$ (one direction by `(h1).2` with `(v3).1`;
+the other by `(h1).1` with `v2` and `(v3).2`). Good reduction at $w$ fixes prime-to-$p$ torsion,
+`roots_eq_of_dist_lt_one` fixes prime-to-$p$ roots of unity, and $hRatioBound$ fixes
+$s.k$. Conclusion: $\mathrm{discTerm}\le2[L:\mathbb Q]^{2}\log N_0$.
+
+*Absorption.* Three bounds feed `fin`: $\log N_0\le\mathrm{levelBound2}(8g)+\sum_{w\in
+S}\log\mathrm{absNorm}\,w$
+([log_mul_prod_le_add_sum_log](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L53-L63),
+induction on $S$, $\log x\le x$); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
+$\log\mathrm{Height}\,z.y\le D(at)$ from
+[bound_of_combined_polynomial_families](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L18-L45),
+$D=[s.k:\mathbb Q]$, with $\log n\le uD^{12}(1+\log\mathrm{Height}\,z.y)$. That
+conversion uses the imported projective laws ($\mathrm{ht}$ of theta coordinates $\le
+H$, each a root-of-unity multiple of a coordinate), the admissibility dichotomy for the
+lift $j$ closing $\mathrm{ht}(j\circ y)\le H$ in both cases, and height normalization
+$\mathrm{ht}(j\circ y)=\log\mathrm{Height}\,y/[L:\mathbb Q]$.
+
+Lemma `fin`
+([statement](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L105-L108),
+[proof](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L109-L153))
+is real arithmetic: $2\le Z$, parameters $\le$ stated powers of $Z$, $1\le at$,
+$\sigma\le c(at+t+1)$, the preceding bounds on $\log N_0$, $\mathrm{discTerm}$, the height and $\log n$, and $4Z^{33}+bZ\le B$ imply $at+b+g(\mathrm{discTerm}+\kappa\log
+n)\le Bt$, by $h=Zt$, $g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ (after multiplying $\mathrm{discTerm}\le8Z^{5}h$ and $\kappa\log n\le2Z^{29}h$ by $g\le Z$).
+Applied in `rel` with $b=\mathrm{ack}(31,g)$ and the auxiliary $Z$-bounds
+([assembly](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L96-L100)),
+then $1\le at\le Bt$ gives the numerical clause while `mono` enlarges the bound on every regular form. Together these give `Poly.Over A (Bt)`.
+
+*Closing tuple.* [End of
+`rel`](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L101-L108):
+singleton via `last` with multiplier $1$; threshold is `last`; regulator via §2
+($NP_i\in\langle S_t\rangle$, generation transfer, `last` at $t$, `mono` to
+$(Br)^{r}\mathrm{reg}(P)$). New costs over `Below`: inertia at $w\notin S$ and `fin`.
+
 ## Reading the source
 
 The [two equivalences](../EntryPoints/project-01/LangSilvermanConjecture.lean#L147-L162)

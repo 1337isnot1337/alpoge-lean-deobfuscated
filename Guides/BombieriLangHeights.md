@@ -209,6 +209,247 @@ The procedure takes neither $\theta$ nor a proof of hyperbolicity as input. The 
 
 `Statements.BombieriLangHeightsProvedD 13–38` transfers the chain condition and retains the same function and partial recursiveness proof. For the next step from a height alternative to one polynomial, see [the hypersurface guide](BombieriLangHypersurface.md).
 
+## Three chains in detail: absorption, elimination, search
+
+The sections above state the three conclusions. This section expands the three places where an exceptional alternative
+is not merely quoted but processed: in `project-05` it is absorbed into the height bound, in `project-04` it is
+eliminated by a genericity hypothesis or else turned into a model failing that hypothesis, and in `project-09` it is
+searched for, chart by chart, by a partial procedure. Hypotheses named `hS`, `hV`, `field`, `sectionFamily_exists`, or
+`hPG` below are inputs at the layer being traced; everything derived from them by the displayed lines is proved there.
+Edition links are to the reading files.
+
+### Project-05: absorbing half of the point height
+
+Keep the notation $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $L=\log|\operatorname{disc}F|$. The two
+imported estimates for a growth function $G$ are `PolynomialSectionHeightBound`, which produces polynomial
+representatives $p_i$ and a first bound for $X$, and `ImportedPairHeightWith`, which bounds $Y$ for divisorial forms.
+Their shapes are the definitions at
+[EffectiveSpecializationHeightReductionsPart2:37-42](../Edition/P/Vojta/E/EffectiveSpecializationHeightReductionsPart2.lean#L37-L42)
+and [LangVojtaExplicitInequalities:26-36](../Edition/P/Arithmetic/L/LangVojtaExplicitInequalities.lean#L26-L36). The
+absorption itself, and all growth comparisons, are proved.
+
+**1. Representatives at doubled size.** Set $n=P.n$. Assume $N=n+1$, algebraic independence over $\mathbb Q$ of $(f_{i+1}/f_0)_{i<n}$, and `FormsBounded2 g P T m 0 f`. The last condition requires `PairBounded2 g P T`,
+bound $m+N\le g$, and quotients $f_i/J(x_T)^m$ of size $g$
+([EffectiveHeightBoundFramework:27-28](../Edition/P/Arithmetic/E/EffectiveHeightBoundFramework.lean#L27-L28)), the
+proof applies the section bound at $2g$, after transporting `PairBounded2` by monotonicity in size. The ratios it
+needs are $f_i/f_0$, and these are obtained at size $2g$ by cross-multiplying the representations of $f_i/J^m$ and
+$f_0/J^m$: numerators and denominators multiply, bounded sizes add, and the case $f_0=0$ is the zero quotient. This is
+`quot_of_size_div_of_common_denominator`, with $J\ne0$ supplied from the pair-bounded hypothesis as recorded at the
+call site
+([LangVojtaSizeAndGrowthEstimatesPart2:40-55](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L40-L55),
+[LangVojtaBoundsFromPairHeightsPart2:47-48](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L47-L48)).
+The output is a common multiplier $q$ and polynomials $p_i$ with `Bounded2 (G (2*g)) (p i)` and $qf_i=p_i(x)$,
+together with the dichotomy at every specialization: either $y_T$ is exceptional at size $G(2g)$, or, with $A=G(2g)$,
+$$
+X\le A(1+Y).
+$$
+Internally the section bound gives the unnormalized $h_F(y)\le A\,(d+h_F((p_i(y))_i))$; dividing by
+$d>0$ gives the displayed form
+([LangVojtaBoundsFromPairHeightsPart2:38-46](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L38-L46),
+[LangVojtaBoundsFromPairHeightsPart2:52-56](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L52-L56)).
+
+**2. The next size makes the $X$-coefficient $1/(2A)$.** Put $g'=2A-1$, so $g'+1=2A$. That $g\le g'$ and $A\le g'$
+follow from the two growth facts for a `Good` function, $4x^2+4\le G(x)$ and $3x\le G(x)$, the second proved from the
+first by `nlinarith`
+([LangVojtaBoundsFromPairHeightsPart2:58-62](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L58-L62),
+[LangVojtaSizeAndGrowthEstimatesPart2:57-65](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L57-L65)).
+The lift comparisons used later are $A\le G'(g)$, $G(g')\le G'(g)$, $2Am\le G'(g)$ and $2A\,(1+G(g'+d))\le
+G'(g+d)$, packaged as `lift_growth_bounds4`
+([LangVojtaSizeAndGrowthEstimatesPart2:67-70](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L67-L70)).
+Here $G$ is monotone by `hG.1`, $3x\le G(x)$ makes the iterates nondecreasing in the iteration count, and `Lift` gives $G^{[k]}\le G'$ for $k\le99$. The two product bounds come from
+$4x^2+4\le G(x)$ at $x=A$ and $x=G^{[4]}(g+d)$ respectively, followed by monotonicity
+([LangVojtaSizeAndGrowthEstimatesPart2:71-81](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L71-L81),
+[LangVojtaSizeAndGrowthEstimatesPart2:98-109](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L98-L109)).
+
+**3. The second estimate charges $X$ only $1/(2A)$.** Apply the pair height bound at size $g'$, twist $0$, with the
+same $f$, the representatives $p$, and the multiplier $q$; the forms hypothesis is transported by $g\le g'$ and
+`Bounded2 (G (2*g)) (p i)` by $A\le g'$. Outside exceptionality at size $G(g')$ on $y_T$, its conclusion is the
+defining inequality of `ImportedPairHeightWith` with error $G(g'+d)(1+L)$; rewriting $(g':\mathbb R)+1=2A$ turns the
+coefficient $k+1/(g'+1)$ at $k=0$ into $1/(2A)$:
+$$
+Y\le mt+\frac{X}{2A}+G(g'+d)(1+L).
+$$
+Call the last term $R$. The two exceptional alternatives are enlarged to size $G'(g)$ by the first two lift
+comparisons ([LiftedLangVojtaBoundsPart2:26-34](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L26-L34)).
+
+**4. Absorption.** This is a proved real-arithmetic lemma: from $X\le A(1+Y)$ and $h_2$ in the form $Y\le
+mt+X/(2A)+R$, with $A>0$ and $t\ge0$, conclude $X\le Et+2A(1+R)$ whenever $2Am\le E$. The proof multiplies $h_2$ by
+$A$; the identity $A\cdot X/(2A)=X/2$ is by `field_simp`, substitution then leaves $X/2$ on the right, and `nlinarith`
+closes after using $2Amt\le Et$
+([LangVojtaBoundsFromPairHeightsPart2:18-25](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L18-L25)).
+Here $E=G'(g)$ by the third lift comparison, $A>0$ from $4(2g)^2+4\le G(2g)$, and $t=\mathtt{truncCount2}\ge0$ because
+Lean’s `finsum_nonneg` applies twice to logarithms of natural numbers, and the denominator $d$ is positive
+([LiftedLangVojtaBoundsPart2:35-38](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L35-L38),
+[LangVojtaBoundsFromPairHeightsPart2:27-31](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L27-L31)).
+The coefficient of $X$ in the bound for $Y$ is $1/(2A)$ and that of $Y$ in the bound for $X$ is $A$. Substitution therefore costs exactly $X/2$.
+
+**5. Absorbing the error term.** It remains to replace $2A(1+R)$ by $G'(g+d)(1+L)$. The fourth lift comparison,
+multiplied by $1+L\ge0$, gives $2A(1+G(g'+d))(1+L)\le G'(g+d)(1+L)$, and `nlinarith` with $AL\ge0$ finishes; $L\ge0$
+because $|\operatorname{disc}F|\ge1$ for a nonzero integer discriminant
+([LiftedLangVojtaBoundsPart2:39-44](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L39-L44),
+[LangVojtaBoundsFromPairHeightsPart2:33-36](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L33-L36)).
+The result $X\le G'(g)t+G'(g+d)(1+L)$ is precisely the error shape in the definition of `ImportedLangVojtaWith`,
+exceptionality now at size $G'(g)$. So `imported_lang_vojta_of_lift` is proved *relative* to the two imported
+estimates `hS` and `hV`: representatives, size doubling, growth comparisons, absorption and error enlargement are all
+in the traced lines.
+
+**6. Naming the bound $\operatorname{ack}(17,g+5)$.** The assembled inequality at the weak Ackermann bound is
+enlarged by `importedQuantitativeLangVojtaProof`: it enlarges the exceptional size and both coefficients by
+`effective_bound_le_ack` at $g$ for the exceptional size and truncation coefficient and at $g+d$ for the discriminant coefficient, using $t\ge0$ and $1+L\ge0$ again
+([AssembledExplicitInequalitiesPart2:47-62](../Edition/P/Arithmetic/A/AssembledExplicitInequalitiesPart2.lean#L47-L62),
+[ExplicitInequalitiesAssemblyPart4:30-30](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L30-L30)).
+Finally the public statement is identified with the imported one by `rfl`-definitional equalities and the two-way
+`Pair` conversions, and conjoined with logarithmic forms being divisorial
+([BombieriLangHeightsProvedC:13-42](../Edition/Statements/BombieriLangHeightsProvedC.lean#L13-L42)).
+
+### Project-04: eliminating the exceptional alternative in `Special`
+
+Both `Special` conclusions have the same skeleton. Given $M\le g$ and $y$ in a number field with $y_0=1$ (projective
+case), resp. also boundary data `Data2 g B e ![]` and some $B_j(y)\ne0$ (logarithmic case), one must either bound
+$h_F(y)$ or produce a site of positive dimension, of size $G'(g)$, specializing to $y$, to which every
+size-$g$ relation at $y$ lifts back to the generic tuple, and which fails the relevant general-type condition:
+`ImportedGeneralCase` in the projective case, `HasVolumeControlledRatios` in the logarithmic case
+([ProjectiveHeightReductionCriteria:30-32](../Edition/P/Arithmetic/P/ProjectiveHeightReductionCriteria.lean#L30-L32),
+[ValuationControlledHeightReductions:42-46](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L42-L46)).
+These two conditions are intermediate tests. The first asks, for every positive-size basis of derivations, for functions with independent ratios in the
+span of products of Jacobian determinants over every valuation ring containing $\mathbb Q$
+([ArithmeticSearchStatementInterfaces:19-22](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L19-L22));
+the second fixes a common exponent $m$ and functions with independent ratios. For each $f_i$ and valuation chart it requires a tuple $u$ of nonzero entries with
+$v(f_i)\le v(\det_X(u))^m$, with every $u_l$ a unit if some normalized boundary equation is a unit on that chart
+([ValuationControlledHeightReductions:18-26](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L18-L26)).
+The dichotomy argument is proved in both copies; apart from the growth hypotheses, the inputs are quantitative matrix
+descent, one component of the box estimates, and the specialization height bound `field`, itself proved just above
+from ordered levels and the level bound
+([SectionToSpecializationHeightTransfer:88-104](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L88-L104),
+[ProjectiveHeightBoundsForSpecializations:53-71](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L53-L71),
+[SectionToSpecializationHeightTransfer:64-86](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L64-L86),
+[ProjectiveHeightBoundsForSpecializations:31-51](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L31-L51)).
+
+**The auxiliary site.** Matrix descent is applied at size $g+2$ to $y$ alone: $M+2\le g+2$ and $y_0=1$ are the only
+hypotheses on the input point and dimension. It returns $s\ge g+2$, a site $X$, a comparison $G^{[9]}s\le G_1(g+2)$, the size statement `X.Size2 s`,
+specialization `Specialises2 X.x y`, and the key genericity property $\neg\mathtt{Exceptional2}\,(G^{[9]}s)\,(y\circ
+X.T)$ — no nonzero polynomial bounded by $G^{[9]}s$ vanishes on the selected coordinates of $y$
+([HeightTransferStatements:38-40](../Edition/P/Arithmetic/H/HeightTransferStatements.lean#L38-L40),
+[SectionToSpecializationHeightTransfer:91-91](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L91-L91)).
+Growth bookkeeping turns this into $s\le G_1^{[2]}g$ and $G(s)\le G^{[9]}s$
+([SectionToSpecializationHeightTransfer:93-94](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L93-L94),
+[ProjectiveHeightBoundsForSpecializations:59-61](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L59-L61)).
+
+**If the general condition holds, exceptionality disappears.** Split by cases on `gen : 0 < X.n → general condition on
+X`. In the positive case, apply `field` at size $s$ to $X$ and $y$. Projectively `field` is the bound with no boundary
+term
+([SectionToSpecializationHeightTransfer:60-62](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L60-L62));
+logarithmically it also needs boundary data at size $s$, obtained by monotonicity of `Data2`, and a boundary equation
+nonzero at $X.x$, obtained from the one nonzero at $y$ by contraposing specialization
+([ProjectiveHeightBoundsForSpecializations:15-18](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L15-L18),
+[ProjectiveHeightBoundsForSpecializations:27-29](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L27-L29),
+[ProjectiveHeightBoundsForSpecializations:65-65](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L65-L65)).
+The exceptional alternative of `field` is `Exceptional2 (G s) (y ∘ X.T)`; enlarging by $G(s)\le G^{[9]}s$ it
+contradicts the genericity property, so it is resolved away and the height inequality survives, with coefficients
+enlarged to $G'$ — projectively the discriminant coefficient, logarithmically also the boundary-count coefficient,
+using nonnegativity of the count and of $1+L$
+([SectionToSpecializationHeightTransfer:95-99](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L95-L99),
+[ProjectiveHeightBoundsForSpecializations:20-25](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L20-L25),
+[ProjectiveHeightBoundsForSpecializations:63-66](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L63-L66)).
+
+**If it fails, $X$ is the exceptional model.** Now `Classical.not_imp` gives $0<X.n$ and failure of the general
+condition. The size is transported $s\to G'(g)$ through the growth comparison above, and specialization is unchanged.
+The remaining clause is the reverse implication: every $\rho$ bounded by $g$ with $\rho(y)=0$ satisfies $\rho(X.x)=0$.
+Suppose not. The relevant box component is `SpecialisationVanishingBound`: for a generic tuple $w$ over the selected
+tuple (all coordinates of algebraic size $s$ over it), if $\rho$ is bounded by $s$ and nonzero at $w$, there is a nonzero
+$H$ bounded by $G(s)$ such that at every specialization $w'$ still killing
+$\rho$, $H$ kills $w'\circ T$
+([EffectiveAlgebraicSizePredicates:80-84](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L80-L84)). It is
+the ninth component of `BoxEstimates`, reached in the code by the long `.2.…2.1` projection
+([EffectiveAlgebraicSizePredicates:105-108](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L105-L108)).
+Apply it to $w=X.x$, $T=X.T$, $h=\rho$, with coordinate size from `X.Size2 s`, boundedness enlarged $g\le s$, and
+$\rho(X.x)\ne0$ the supposition. At $w'=y$ specialization and $\rho(y)=0$ give $H(y\circ X.T)=0$; enlarging $H$ from
+$G(s)$ to $G^{[9]}s$ produces exactly an exceptional relation for $y_T$, contradicting genericity. Hence no such
+$\rho$ exists, and the returned site has the stated reverse property
+([SectionToSpecializationHeightTransfer:100-104](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L100-L104),
+[ProjectiveHeightBoundsForSpecializations:67-71](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L67-L71)).
+Note the direction of the argument: forward specialization $X.x\to y$ is `sp`; the converse for bounded $\rho$ is not
+formal, and is bought precisely by genericity plus the vanishing bound.
+
+### Project-09: a witness on every chart, then one bounded search
+
+The target is a partial recursive function of $((N,w,G,H),d)$, returning $C$ with $h_F(y)\le C L_F$ on the cones,
+under irreducibility of $w$, its root $\theta$, scale closure of both cone lists, and hyperbolicity modulo the second
+cone. The search interface is `EffectiveHeightSearch`: a computable $c(s,d)$, a recursively enumerable predicate $P$,
+soundness (a witness bounds every solution), and completeness (if every solution generates `ImportedGeneralCase`, a
+witness exists)
+([ArithmeticSearchStatementInterfaces:29-31](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L29-L31)).
+Three derived steps are proved; the inputs are the closure hypotheses, `EffectiveHeightSearch`, and two
+general-case inputs discussed at the end.
+
+**Charts are definable.** A chart point is $x$ with $w(x_0)=0$, all $G$-equations vanishing at
+$\operatorname{trunc}_N x$ (coordinates $x_0,\dots,x_N$, then $0$), some $H$-equation nonzero there, and $x_{b+1}=1$
+([HyperbolicConeChartDefinability:16-22](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L16-L22)).
+`definable_cone_chart_rel` assembles this from the closures: the graph of truncation is definable by an `ite` on
+$i<N+1$, evaluation of the coded polynomials is definable, and the four clauses are $w$-equation, a universal over the
+list $G$, an existential over the list $H$, and the chart equation, conjoined
+([HyperbolicConeChartDefinability:24-48](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L24-L48)). The
+resulting code $E$ and its specification are used in both directions below.
+
+**Hyperbolicity gives the general case on a chart field.** Fix the chart ($b$, with $y_j=x_{j+1}$ and $y_b=1$) and a
+root $\theta$ of $w$ with $x_0=\theta$. A coded polynomial $c$ becomes a polynomial over $\mathbb Q(\theta)$ by
+substituting the generator for the first variable; evaluating at $z$ over $\mathbb C$ recovers $c(\theta,z)$, and
+$c(\theta,z)$ is the sum of the evaluations of its homogeneous components
+([HyperbolicConeChartDefinability:62-78](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L62-L78)).
+Scale closure of the $G$-cone forces every homogeneous component of every $G$-equation to vanish at $y$: scale $y$ by
+arbitrary scalars and compare homogeneous degrees
+([HyperbolicConeChartDefinability:80-82](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L80-L82)).
+Since some $H$-equation $c$ is nonzero at $y$, not all its components vanish there, else the sum would; choose $e$
+with component $h_e(y)\ne0$. Now hyperbolicity is applied with $S=Z_G(\theta)\setminus\{0\}$, $\Delta=Z_H(\theta)$,
+$h=h_e$: the cone clause holds because any $z\ne0$ agreeing with $y$ on all homogeneous vanishings kills every
+$G$-equation componentwise; $h$ vanishes on $\Delta$ by the same component argument with $H$ in place of $G$; and
+$h_e(y)\ne0$ by choice. The conclusion `ImportedGeneralCase` of $\mathbb Q(\theta,y)$ is then transported along the
+equality of the $\mathbb Q$-field it generates, i.e. $\operatorname{adjoin}\mathbb{Q}(\{\theta\}\cup\operatorname{range}y)=\mathtt{prefixField}(N{+}1,x)$, and invariance of the general case under field isomorphism
+([HyperbolicConeChartDefinability:84-125](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L84-L125)).
+For an arbitrary admissible $x$ whose $x_0$ is some other root, irreducibility of $w$ gives $\sigma$ with
+$\sigma(x_0)=\theta$; definability transports admissibility to $\sigma\circ x$, the previous paragraph applies, and
+`prefixField` commutes with $\sigma$ by `adjoin_map`, so the general case transports back
+([HyperbolicConeChartDefinability:127-140](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L127-L140)).
+
+**One search for all charts.** Destructure the search interface as $c,P,hPs$. The combined predicate $Q$ on input
+$((N,w,G,H),d)$ asks for a list of witnesses $(s_b)_{b<N}$ (missing entries default to zero) and a number $\bar c$ with $P$ on each chart code $E_b$ at
+witness $s_b$, and $c(s_b,d)\le\bar c$ for all $b$
+([NormalizedHeightComparison:36-38](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L36-L38)). $Q$ is
+recursively enumerable by bounded search over $b<N$ together with computable comparisons, supplied by the closure
+hypothesis; the partial function is obtained from $Q$ by the choice principle and projects out $\bar c$
+([NormalizedHeightComparison:42-54](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L42-L54)). Termination
+under the hypotheses is proved: completeness of $P$ plus the previous paragraph gives a witness $s_b$ for every chart
+$b$, choice gives the family, and $\bar c=\sum_b c(s_b,d)$ dominates each $c(s_b,d)$ by `single_le_sum`; hence $Q$
+holds at this pair, the partial search is defined there, and the extracted pair satisfies $Q$ with bound $C=p.2$
+([NormalizedHeightComparison:55-71](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L55-L71)). Without
+hyperbolicity this existence step is simply unavailable: the procedure may diverge, which is exactly partiality.
+
+**Applying the bound.** Let now $F$ be degree $d$, $t\in F$ a root of $w$, and $y\in Z_G(t)\setminus Z_H(t)$. If $y=0$
+the height is $0$ and the claim is nonnegativity of $C(1+L)$. Else choose $b$ with $y_b\ne0$, embed
+$\sigma:F\to\mathbb C$ sending $t\mapsto\theta$ (again irreducibility), and normalize $y'=(t,y_b^{-1}y)$, $z_c=(\sigma
+y_b)^{-1}\sigma y$. Conjugation of evaluations, plus scale closure of both cones, puts $z_c$ in $Z_G(\theta)$ with
+some $H$-equation nonzero, and $z_{c,b}=1$; i.e. the extended tuple $x$ built from $\sigma y'$ is admissible on chart
+$b$ ([NormalizedHeightComparison:72-120](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L72-L120)).
+Soundness of $P$ at witness $s_b$ bounds $h_F(1,t,y_b^{-1}y)\le c(s_b,d)(1+L)$, and $h_F(y)=h_F(y_b^{-1}y)\le
+h_F(1,t,y_b^{-1}y)$ because the normalized tuple is a subtuple of the extended one (`logHeight_comp_le`, after
+rescaling invariance); finally $c(s_b,d)\le C$ from $Q$
+([NormalizedHeightComparison:21-28](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L21-L28),
+[NormalizedHeightComparison:121-127](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L121-L127)).
+
+**Inputs at this layer.** The two general-case hypotheses are `GeneralCaseTransfer` (including isomorphism
+invariance) and `HyperbolicGeneralCase`. The latter requires hyperbolicity modulo $\Delta$, $y_b=1$, the cone clause above, and a homogeneous $h$
+vanishing on $\Delta$ but not at $y$ to the general case of $\operatorname{adjoin} k\,(\operatorname{range}y)$
+([ArithmeticSearchStatementInterfaces:119-127](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L127)).
+They, and `EffectiveHeightSearch` itself, are supplied by named assembly theorems —
+`basis_form_evaluation_consequence`, `search_height_inputs`, `combine_hyperbolic_left_conclusion` — and packed with
+the chart reduction into `importedHyperbolicAlgorithmTheorem`; their proofs lie upstream of the traced lines
+([BasisDataAndFormEvaluationAssembly:20-32](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32)).
+Proved in the traced lines are definability of charts from the closures, homogeneous-component extraction, transport
+between roots, the bounded-search packaging, and the final chart application. The public statement differs only by the
+chain-induction identification of the two hyperbolicity predicates, the same partial function and its partial
+recursiveness being retained
+([BombieriLangHeightsProvedD:36-44](../Edition/Statements/BombieriLangHeightsProvedD.lean#L36-L44)).
+
 ## Reading the originals
 
 Use parts 5, 6, 7, 9 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to inspect the height comparison, the construction of a special model and the search.

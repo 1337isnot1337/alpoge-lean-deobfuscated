@@ -214,6 +214,247 @@ $$
 
 `Statements.SzpiroConjectureSharpProvedQ 20–39, 41–80, 82–92` checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
 
+## Tracing the three main chains in Lean
+
+This section expands the summaries above. Part F citations are project-01; Part Q citations are project-10.
+Each step gives the reading-edition link and the original coded name.
+
+### Part F (project-01): local orders, elimination, and clearing denominators
+
+Fix a number field $F$, a finite place $v$, and $W$ over $F$ with $\Delta\ne0$. Write $\operatorname{ord}_v$ for the integer order
+(`projectiveVanishingOrder`, original `w698702`, project-01 `P.M44073 57`) and $m_v$ for `minDiscOrd2`
+(`w029572`, `P.M44073 65–66`), the least discriminant order among integral models at $v$. The scale uses integer division. Put
+
+$$
+s_v=\frac{\operatorname{ord}_v\Delta-m_v}{12},\qquad
+a_v=\operatorname{ord}_v c_4-4s_v,\qquad
+b_v=\operatorname{ord}_v c_6-6s_v,
+$$
+
+$$
+g_v=\min\bigl(3a_v,\;2b_v,\;m_v+\operatorname{ord}_v1728\bigr).
+$$
+
+These are `localScaleOrder`, `adjustedC4Order`, `adjustedC6Order`, `localCommonOrder` (`w914237`, `w033364`,
+`w932616`, `w291182`): [definitions](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L178-L188)
+(project-01 `P.M44073 172–182`).
+
+Assume $c_4c_6\ne0$ and choose an integral model $W'$ attaining $m_v$. Then
+$\operatorname{ord}_v\Delta(W')=m_v$ (upper bound: $W'$ is not `DivAt2` at $m_v+1$; lower bound: `Nat.sInf_le`
+applied to $W'$), so $a_v,b_v$ are the ordinary orders of $c_4(W'),c_6(W')$, hence $\ge0$:
+[model invariant orders nonnegative](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L121-L123)
+(`w173766`, project-01 `P.M14037 116–118`). Adding $m_v\ge0$ and $\operatorname{ord}_v1728\ge0$ gives $g_v\ge0$
+(`w754844`, `P.M14037 160–167`).
+
+The local input is the proposition `LocalRadicalOrderBound` (`w917284`, `P.M44073 192–197`):
+[statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203). For $x=j/1728$ it says
+
+$$
+g_v+\mathbf 1_{v\in R(x)}\le a_v+b_v+f_v+4\operatorname{ord}_v6,
+$$
+
+where $R(x)$ is the set of finite places where $x$ or $x-1$ is a nonunit and $f_v$ is `condExp2` (`v405730`,
+`P.M44073 69–72`). In `P.M14037` this, the global comparisons `w309048` (`P.M44073 201–210`) and the exceptional
+bound `w716368` (`P.M44073 212–214`) are hypotheses; the summation below is proved from them.
+
+Let $S$ be the finite set of places where any of $a_1,a_2,a_3,a_4,a_6,c_4,c_6,\Delta,6$ has nonzero order.
+Outside $S$ all of $m_v,f_v,a_v,b_v,g_v$ vanish and $x,x-1$ are units (`local_data_of_unit_coefficients`), using
+[normalized $j$ formulas](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L174-L191)
+(`w670500`, `w403573`, `P.M14037 169–186`): $x=c_4^3/(1728\Delta)$ and $x-1=c_6^2/(1728\Delta)$ from `W.c_relation`.
+[Finite support](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L393-L411) (`P.M14037 388–406`)
+rewrites each `∑ᶠ` as a sum over $S$ (`finsum_eq_sum_of_zero_outside`). Multiplying the local inequality by
+$\log Nv\ge0$, summing, and using $\sum_v\operatorname{ord}_v6\log Nv=d\log6$ (the norm of $6$) gives
+`radical_add_common_order_le` (`w920922`, `P.M14037 377–385`):
+[statement](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L382-L390) and
+[pointwise step](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L412-L437). With $G\ge0$
+(`w551391`, `P.M14037 434–439`) this is $R(x)+G\le A+B+T+4\log6$.
+
+Now eliminate. Put $H=h(x)+G$, $L=\log|\operatorname{disc}F|/d$, $0<\epsilon<1/5$. The global comparisons
+[statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L216) give $D\le H$,
+$3A\le H$, $2B\le H+\log2$, hence $A+B\le H/3+(H+\log2)/2=5H/6+\log2/2$. Sharp abc (`w725609`, `P.M24050 10–12`)
+for $x\ne0,1$ gives $h(x)\le(1+\epsilon)(R(x)+L)+C$, so, using $G\ge0$ and the summed bound,
+
+$$
+H\le(1+\epsilon)(R(x)+G+L)+C\le(1+\epsilon)\bigl(A+B+T+4\log6+L\bigr)+C.
+$$
+
+Substituting $A+B$ and moving $5(1+\epsilon)H/6$ left gives
+$\frac{1-5\epsilon}{6}H\le(1+\epsilon)(T+\tfrac12\log2+4\log6+L)+C$. Halving
+$\log2+8\log6\le16$ (`w862894`, `P.M14037 468–480`, from $\log(2\cdot6^8)$ and $2.7^{16}\le e^{16}$:
+[reading](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L473-L485)) absorbs the constant
+into $(1+\epsilon)(T+8+L)+C$; and $\max(D,h(j)-\log1728)\le H$ uses
+$h(j)-\log1728\le h(j/1728)$ from $h(j)\le h(j/1728)+h(1728)$ and $h(1728)\le\log1728$ (`w613216`, `w614190`,
+`P.M14037 447–464`):
+[height 1728](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L452-L469). This is the generic
+branch of `normalized_j_height_bound_of_aux` (`w075873`, `P.M14037 482–538`):
+[generic elimination](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543).
+
+The exceptional branch (`P.M14037 500–515`,
+[reading](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L505-L520)) is shorter: if $c_4=0$
+then $j=0$; if $c_6=0$ then $j=1728$ by `W.c_relation`, and in both cases $h(j)-\log1728\le0$. With
+$D\le5T+12\log6$ (`w716368`) the maximum is $\le5T+12\log6$; multiply by $(1-5\epsilon)/6\ge0$. The $\log2$ room
+comes from abc at $x=-1$: $h(-1)=0$ and $R(-1)\le\log2$ (`w398625`, `P.M14037 344–375`) give
+$0\le(1+\epsilon)(\log2+L)+C$, after which `nlinarith` closes. Both branches give `w044962` (`P.M44073 225–228`).
+
+For $(D,h(j))$, put $x=m\ge0$ in the clearing lemma, so $\epsilon=1/(36m+41)\in(0,1/5)$
+([auxiliary bounds](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L13-L18), `w961994`,
+`w887227`, `P.M20432 8–13`). The lemma `six_plus_epsilon_of_aux_inequality` (`w115744`, `P.M20432 15–35`)
+[multiplies by $36x+41$](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L20-L40): the left
+factor becomes $(36x+41)(1-5\epsilon)/6=6x+6$, the right side becomes
+$(36x+42)(T+8+L)+(36x+41)c$ with $c=C(d,36m+40)\ge0$, and with
+$(6+1/(x+1))(T+L)=6(6x+7)(T+L)/(6x+6)$ the difference of the two cleared sides is
+$(6x+6)(7c+56)-(36x+41)c-48(6x+7)=(6x+1)c+48x\ge0$, which is what `nlinarith [mul_nonneg hx hc]` checks.
+Projecting: `le_max_left` is $D$; for $h(j)$ use `le_max_right` and $\log1728<8$ (`w141654`, `P.M20432 37–45`,
+via $1728<2.7^8\le e^8$:
+[reading](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L42-L50)), so $7c+56$ plus
+$\log1728$ fits inside the common allowance $7c+72$:
+[two projections](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L52-L80) (`w766816`,
+`P.M20432 47–75`).
+
+The naive height is the same argument with $9$ for $8$, with the slack additive constant $72$ matching the common allowance $7C+72$. The lemma
+`naive_height_bound_of_sharp_abc` (`w292793`, `P.M68303 26–40`):
+[reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45) feeds
+$-(1+\epsilon)\log2\le(1+\epsilon)L+K$ into the pointwise input `w103668` and, when $c_4 c_6\ne0$, applies abc to $x=j/1728$
+(nonzero, $\ne1$, by `w415391`, `P.M68303 16–24`). The clearing lemma `le_six_add_inv_mul_add_error`
+(`w012086`, `P.M68303 42–63`)
+[over the common denominator $6(36e+41)$](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L47-L68)
+(`field_simp`/`ring` identities `hl`, `hr`, `hg`, then `nlinarith`) gives
+$M\le(6+1/(e+1))(T+E)+7K+72$. Its first projection (`w248187`, `P.M68303 98–115`) at $e=m$, index $36m+40$:
+[reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L103-L120). With
+`w664660` (`P.M18111 54–55`; type `w670095`, `P.M22359 47–49`) this is `w408426` (`P.M62298 23–27`).
+
+The constant comes from specializing relative abc (`w412950`,
+[source](../Edition/P/Arithmetic/E/ExplicitRelativeHeightInequality.lean#L12-L15), `P.M29007 7–10`) at
+$k=\mathbb Q$: the $\log|\operatorname{disc}k|$ term vanishes and
+$(1+\log[k:\mathbb Q])^E=1$ for every $E$
+([specialization](../Edition/P/Arithmetic/E/ExplicitFactorialHeightBound.lean#L13-L21), `w968224`, `w981245`,
+`P.M01979 7–15`). What remains is $C_0(d,t)=2^{2^{((d+3)!)^{160}(t+2)^2}}$ (`w592345`, `P.M62298 7`); at
+$t=36m+40$, $(t+2)^2=(36m+42)^2$, giving
+$7\cdot2^{2^{((d+3)!)^{160}(36m+42)^2}}+72$ (`w897224`, `P.M62298 9–12`):
+[computation](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L15-L18) and the packaged triple
+at [lines 29–33](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L29-L33) (project-01).
+The public wrapper only rewrites definitional equalities (`w685450` etc.):
+[definitions](../Edition/Statements/SzpiroConjectureSharpProvedF.lean#L15-L32),
+[result](../Edition/Statements/SzpiroConjectureSharpProvedF.lean#L34-L41) (`w791800.w765667`, original lines 8–34).
+
+### Part Q (project-10), first chain: integrability and the disk
+
+Let $f(x)=4x^3+b_2x^2+2b_4x+b_6$ (`w526547`, project-10 `P.M22568 10–11`), $\mathcal A=2\int|f|^{-1}$
+(`w019722`, `P.M22568 13`), $S=\max(|c_4|^3,|c_6|^2)$ (`w019674`, `P.M22568 23`):
+[definitions](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L16-L32).
+
+Integrability (`w005071`, project-10 `P.M45237 96–142`) uses distinct roots: $\Delta\ne0$ makes the
+two-torsion discriminant (a product of squared differences) nonzero, so over $\mathbb C$
+$f(t)=4(t-x)(t-y)(t-z)$ with $x,y,z$ pairwise distinct, by
+`linear_combination t^2*hb + t*hc + hd`:
+[distinct factors](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L16-L34) (`w699135`,
+`P.M45237 10–28`). Off the roots, partial fractions
+$((t-x)(t-y)(t-z))^{-1}=\sum_{\mathrm{cyc}}((x-y)(x-z))^{-1}(t-x)^{-1}$ (`field_simp; ring`) and
+`norm_add₃_le` give
+[partial fractions](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L36-L62) (`w824713`,
+`P.M45237 30–56`); at a root the left side is $0$ in Lean's convention $\|0\|^{-1}=0$ and the right side is
+nonnegative. Far away, if
+$\|t\|>1+2M$ ($M=\|x\|+\|y\|+\|z\|$) then $\|t-e\|\ge(1+\|t\|)/4$ (`norm_sub_norm_le`, `linarith`), the product
+is $\ge((1+\|t\|)/4)^3$, and inverting against the factor $4$ gives $16(1+\|t\|)^{-3}$:
+[tail](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L64-L90) (`w164670`, `P.M45237 58–84`).
+Near a root, $\|t\|^{-1}$ is locally integrable on $\mathbb C$ since $1<2=\dim_{\mathbb R}\mathbb C$
+(`locallyIntegrable_of_norm_le_rpow`, `integrableOn_isCompact`):
+[local](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L92-L100) (`w493361`, `P.M45237 86–94`).
+`Integrable.mono'` then assembles: majorant = three translated indicators (closed ball radius $1+3M$) times the
+partial-fraction coefficients plus the tail, integrable by `comp_sub_right`/`const_mul`/`add` and
+`integrable_one_add_norm`. The cubic is continuous (`fun_prop`), so its reciprocal norm is measurable. For $\|t\|\le1+2M$ the shifts lie
+in that ball so the indicators are true inverse distances and $\|4u\|^{-1}\le\|u\|^{-1}$, while for
+$\|t\|>1+2M$ the tail bound applies:
+[majorant](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L102-L148).
+
+The lower bound (`w856556`, project-10 `P.M21472 50–96`) translates to the depressed cubic
+$f(u-b_2/12)=4u^3-(c_4/12)u-c_6/216$ by `ring`
+([reading](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L15-L18), `w242846`, `P.M21472 10–13`).
+The zero set is finite, hence null, so $f\ne0$ a.e.:
+[a.e. nonzero](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L20-L33) (`w867123`, `P.M21472 15–28`).
+Put $R=S^{1/6}$: $S>0$ since $c_4=c_6=0$ would give $\Delta=0$ (`linear_combination h/1728` on `W.c_relation`);
+$R^6=S$, and $\|c_4\|^3\le S$, $\|c_6\|^2\le S$ give $\|c_4\|\le R^2$, $\|c_6\|\le R^3$ (`pow_le_pow_iff_left₀`):
+[$S>0$, bounds on $R$](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L57-L82). On
+$|x+b_2/12|<R$, $|f|\le4R^3+R^3/12+R^3/216\le5R^3$
+([norm on ball](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L35-L53), `w106908`,
+`P.M21472 30–48`). So $(5R^3)^{-1}\le|f|^{-1}$ a.e. on the ball (`inv_anti₀`), and
+`setIntegral_le_integral` extends the ball integral to $\mathbb C$. By `Complex.volume_ball` the ball
+contributes $\pi R^2(5R^3)^{-1}=\pi/(5R)$; times the factor $2$ in $\mathcal A$ and $\pi>3$ this is
+$\ge R^{-1}=S^{-1/6}$:
+[disk integral](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L83-L101). This proves
+`ComplexLowerBoundOfIntegrability` (`w893970` = `ComplexPeriodIntegrability` (`w034334`) → `ComplexPeriodLowerBound` (`w001507`)):
+[statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L95-L101) (`P.M22568 89–95`).
+
+Over $\mathbb Z$, $S$ for the complex base change is $\max(|c_4|^3,(c_6)^2)$ (`Complex.norm_intCast`, `sq_abs`:
+[reading](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L15-L18), `w561284`), and
+$1728|\Delta|\le2S$ from `W.c_relation` by `abs_sub` (`w388790`):
+[reading](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L20-L31). Taking logs in
+$S^{-1/6}\le\mathcal A$ gives $h_{\mathrm{int}}=-\tfrac12\log\mathcal A\le\tfrac1{12}\log S$ (`w525877`):
+[reading](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L33-L43). With the abc bound
+$S\le6^{12}(K(36T_W)^{1+\epsilon})^{6/(1-5\epsilon)}$, splitting logs and using
+$\tfrac1{12}\bigl(12\log6+\tfrac6{1-5\epsilon}(\log K+(1+\epsilon)\log36T_W)\bigr)
+=\log6+\tfrac{\log K+(1+\epsilon)\log36T_W}{2(1-5\epsilon)}$ (`field_simp; ring`) gives $\log B_{T_W}$
+(`w646609`, `P.M16585 40–77`):
+[log computation](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L45-L82). In project-10 this
+is wired as `w022911` (`P.M74234 58–60`):
+[MainCurveTheoremsPart2](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66), plugging `w005071` and
+`w856556` into `w587507` (`P.M74488 54–58`) to get `ExplicitAbcFaltingsBound` (`w835793`):
+[statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L87-L91).
+
+### Part Q (project-10), second chain: divisor count and final assembly
+
+For $k\ge1$, $\tau(m)\le(2k)^{2^k}m^{1/k}$ (`w564066`, project-10 `P.M47223 72–104`; type `w307547`). The
+prime-power step is, for prime $p$,
+$e+1\le(\text{if }p<2^k\text{ then }2k\text{ else }1)(p^e)^{1/k}$ (`w891139`, `P.M47223 43–70`):
+[prime power factor](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L49-L76). Write
+$(p^e)^{1/k}=(p^{1/k})^e$. If $p<2^k$: Bernoulli (`one_add_mul_le_pow`) gives $1+e(r-1)\le r^e$, hence
+$e+1\le\max(1,1/(r-1))r^e$ for $r>1$ (`w807105`):
+[Bernoulli step](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L14-L25). At $r=2^{1/k}$,
+$1+\tfrac1{2k}\le2^{1/k}$ because $\log2>\tfrac12$ (`Real.log_two_gt_d9`, `Real.add_one_le_exp`), so
+$r-1\ge1/(2k)$ and the max is $\le2k$ (`w446588`, `w791142`):
+[two lemmas](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L27-L47); then
+$(2^{1/k})^e\le(p^{1/k})^e$ since $2\le p$. If $p\ge2^k$: $(2^k)^{1/k}=2\le p^{1/k}$ (`Real.rpow_le_rpow`)
+and $e+1\le2^e$ (`Nat.lt_two_pow_self`), no penalty. Multiplying over $p\mid m$ using
+$\tau(m)=\prod(e_p+1)$ (`Nat.card_divisors`) and $m^{1/k}=\prod p^{e_p/k}$ (`Real.finsetProd_rpow`):
+penalties contribute $(2k)^{\#\{p\mid m:p<2^k\}}\le(2k)^{2^k}$ since those primes lie in
+`Finset.range (2^k)` (`Finset.card_le_card`, `pow_le_pow_right₀`); $m=0$ is trivial. Full proof:
+[product argument](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L78-L110).
+
+Now take a globally minimal integral equation with $\Delta\ne0$ and replace $T_W$ by the conductor $N$. For $p\mid\Delta$ the local estimates (`P.M93117 21–29`) give exponent
+$1$ if $p\nmid c_4$ and between $2$ and $2+v_p(1728)$ if $p\mid c_4$
+([reading](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L26-L34));
+hence $N=\prod_{p\mid\Delta}p^{\text{exponent}_p}$ is a finite product (`w387742`):
+[conductor product](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L36-L53). Each weighted-radical
+factor ($p^2$ if $p\mid c_4$, else $p$, from
+[definition](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L17-L23), `w537826` / `w445573`) divides the corresponding conductor factor $p^{\text{exponent}_p}$ (since the exponent is $\ge2$, resp. $1$), so
+$T_W\mid N$ and $1\le N$ (`w385480`, `P.M93117 61–71`), whence $T_W\ge1$ and $T_W\le N$ by
+`Nat.pos_of_dvd_of_pos`/`Nat.le_of_dvd` in the assembly below:
+[divisibility](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L66-L76).
+
+Assume $0<\epsilon<1/5$ and $K\ge1$. For $B_a=6(K(36a)^{1+\epsilon})^{1/(2(1-5\epsilon))}$ (`w707298`), project-10 `P.M75345` proves monotonicity in $a$
+(`w980737`, 21–30, `gcongr`), positivity for $a\ge1$ (`w055908`, 32–38), the twelfth power
+$B_a^{12}=6^{12}(K(36a)^{1+\epsilon})^{6/(1-5\epsilon)}$ (`w466370`, 40–49) and
+$\log B_a=\log6+(\log K+(1+\epsilon)\log36a)/(2(1-5\epsilon))$ (`w467298`, 51–61):
+[helpers](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L26-L66). The assembly
+`conductor_bound_of_abc_and_divisibility` (`w689739`, `P.M75345 63–97`) rewrites the right side of the abc bound at $T_W$
+(`w636706`, 16–19) as $B_{T_W}^{12}$ and uses $B_{T_W}^{12}\le B_N^{12}$. It rewrites the Faltings bound
+as $\log B_{T_W}$ and enlarges it to $\log B_N$ (`log_le_log`). For the Tamagawa product it uses
+$\prod_p i_p\le\tau(|\Delta|)$ (`w093067`:
+[statement](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L43-L47)), then $\tau(|\Delta|)\le
+(2k)^{2^k}|\Delta|^{1/k}$, $|\Delta|\le1728|\Delta|\le\max\{|c_4|^3,c_6^2,1728|\Delta|\}\le B_N^{12}$, and
+$(B_N^{12})^{1/k}=B_N^{12/k}$ (`rpow_natCast`/`rpow_mul`, `ring_nf`):
+[all three conclusions](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102).
+
+Specializing at $\epsilon=1/(n+6)$, $K=\mathrm{tower}(3,12(n+5)+90)$ is `w066376` (`P.M04824 15–25`):
+[reading](../Edition/P/Arithmetic/E/ExplicitWeierstrassConductorBounds.lean#L21-L31), via `w322033`
+(`P.M04824 9–10`) $=$ `w190578` (`P.M56423 9–11`) applied to `w689739`, with $0<\epsilon$ by `positivity`,
+$\epsilon<1/5$ from $n\ge0$, and $1\le K$ by `Nat.one_le_two_pow`. Finally `Statements.SzpiroConjectureSharpProvedQ`
+matches Ogg witnesses constructor by constructor (`w333539`, original lines 41–68; $\mathrm I^{\star}$ splits at
+$0$), hence exponents and conductor (`w268921`, `w716796`), rewrites `OverRationals` (`w118672`) and transfers
+`w066376` (`w765667`):
+[conductor equality](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L82-L99),
+[height/index equalities](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L27-L41).
+
 ## Reading the originals
 
 Use parts 1, 2 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics). These excerpts show the cancellation at 1728 and the disk estimate.
