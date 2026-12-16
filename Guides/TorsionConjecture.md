@@ -190,7 +190,25 @@ $$
 
 ### Where the inputs are supplied
 
-`P.M29306 63` proves `w627975` from `w713147 : w023956` by `P.w313001`. Here `w023956` lists properties of `w603599` (`P.M90018 13–15`) and `w713147` is its proof (`P.M29306 58`). `P.M29306 64` applies `v233583` to obtain `w369628`. `P.M29306 67` takes `w804198` from `P.tor` (`P.M58824 96`). These fill the `key` and `tor` fields of `w926195 : w772755` (`P.M29306 109–110`). Then `w505831 w926195` is the first field of `w433116 : w130799` (`P.M29306 111–112`). The structure `w130799` lists the inputs of `P.M84879` (`P.M84879 12–32`). `v844889` uses it as `o.w502884` (`P.M84879 13` and `P.M84879 56`).
+`P.M29306 63` proves `w627975` from `w713147 : w023956` by `P.w313001`. Here `w023956` lists properties of `w603599` (`P.M90018 13–15`) and `w713147` is its proof (`P.M29306 58`).
+
+In the reading edition `w023956` is `ApproximationStatement`, `w713147` is `base_input`, and the proof is [`base_input_of_profinite_integers`](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L113-L115) in `P.M23414`.
+It assembles the five clauses in order. The moduli $N,N',n$ are positive integers and $x_N$ denotes the component in $\mathbb Z/N\mathbb Z$.
+
+1. Membership in `w603599` can be tested against integer values.
+   First `mem_profinite_iff` unfolds the subring definition. A family lies in `w603599` exactly when casting the component at $N'$ down to $N$ gives the component at $N$, for every $N\mid N'$ ([lines 13–16](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L13-L16)).
+   Then `one2` converts this to the integer test. If the component at $N'$ equals an integer $m$, its cast to $N$ is still $m$, and the converse applies the test to the least residue of the component at $N'$ ([lines 24–32](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L24-L32)).
+2. `w603599` has no torsion as a $\mathbb Z$-module.
+   If $m\ne0$ and $m\cdot x=0$, fix $N$ and look at the component at $|m|N$. The equation there gives $|m|N\mid m\cdot\mathrm{val}(x_{|m|N})$. Cancelling $|m|$ gives $N\mid\mathrm{val}(x_{|m|N})$, and casting down to $N$ gives $x_N=0$ ([lines 34–51](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L34-L51)).
+3. The component $x_n$ vanishes exactly when $x$ is divisible by $n$ inside `w603599`.
+   For the forward direction the quotient is built componentwise as the class of $\mathrm{val}(x_{nN})/n$ modulo $N$. The vanishing of $x_n$ makes each numerator divisible by $n$. Compatibility of the $y_N$ follows from compatibility of $x$ after cancelling a factor $n$ in a congruence, and $n y_N=x_N$ by construction ([lines 55–78](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L55-L78)).
+   The reverse direction is $n y_n=0$ in $\mathbb Z/n$ ([lines 79–81](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L79-L81)).
+4. If $a\cdot x=b$ in `w603599` then $a\mid b$ in $\mathbb Z$.
+   The equation holds in every component $\mathbb Z/N\mathbb Z$. For $a=0$, taking $N=|b|+1$ forces $b=0$, and for $a\ne0$, taking $N=|a|$ gives $|a|\mid b$ ([lines 83–96](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L83-L96)).
+5. A componentwise unit is a unit.
+   Choose a unit representing each component and take its inverse. Compatibility of $x$ and the cast homomorphisms show these inverses form a compatible family, and that family is the inverse of $x$ ([lines 98–109](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L98-L109)).
+
+`P.M29306 64` applies `v233583` to obtain `w369628`. `P.M29306 67` takes `w804198` from `P.tor` (`P.M58824 96`). These fill the `key` and `tor` fields of `w926195 : w772755` (`P.M29306 109–110`). Then `w505831 w926195` is the first field of `w433116 : w130799` (`P.M29306 111–112`). The structure `w130799` lists the inputs of `P.M84879` (`P.M84879 12–32`). `v844889` uses it as `o.w502884` (`P.M84879 13` and `P.M84879 56`).
 
 ### Source dictionary
 
@@ -244,7 +262,7 @@ $$
 
 In `v844889`, $e$ is the fixed embedding, `Φ.L` and `Φ'.L` are the records of the two varieties (`P.M97374 32–33`), and `v949032 e r` is $e(r(s)x)=s(e(x))$ (`P.M97374 41`). The name `w870640` is the type of the field $k$, opened at `P.M74371 11`. The condition `w524132 R` is the first clause of `Sc` (`P.M74371 101`). Neither is unfolded here.
 
-This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` (`P.M98369 31–65`), the conjunct `tor` of `w505831` (`P.M35410 98–123`), the identity `w323364` (`P.M35410 53–55`), the exponent count in `v537254` (`P.M35410 71–73`), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and `P.M29306 109–112`). The cited inputs include `w023956` (`P.M29306 58`), `res`, `w455305` and `w831843` (`P.M84879 54–58`), and the statements behind `w627975` (`P.M10388 129`), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the definition of $L_1$ at `P.M10388 115–116`.
+This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` (`P.M98369 31–65`), the conjunct `tor` of `w505831` (`P.M35410 98–123`), the identity `w323364` (`P.M35410 53–55`), the exponent count in `v537254` (`P.M35410 71–73`), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and `P.M29306 109–112`). The cited inputs include `res`, `w455305` and `w831843` (`P.M84879 54–58`), and the statements behind `w627975` (`P.M10388 129`), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the definition of $L_1$ at `P.M10388 115–116` and the five clauses of `w023956` traced above.
 
 ## Why the factorial disappears
 
