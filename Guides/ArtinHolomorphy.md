@@ -993,6 +993,14 @@ After exchanging the sums, the $|G|$ equal inner sums cancel the $1/|G|$ from th
 
 In the number-field assembly, [`average_induced_combination`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54) (`P.M29129 31–42`) averages the integer combination for $\chi$ term by term. It keeps exactly the coefficients $n_i$ with $\psi_i=1$. The assembly identifies this sum with $m$ using its hypothesis `hm` ([identifying the trivial coefficients](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L136-L138), `P.M29129 124–126`).
 
+### Proof trace: a character average counts invariants (`P.M03761`)
+
+The sixth component, `averageCharacter_eq_invariantsDim` (`w641140`), takes the trace of the averaging operator $P=|G|^{-1}\sum_{g\in G}\rho(g)$ on a finite-dimensional complex representation $V$. Lean first makes $|G|$ invertible in $\mathbb C$ because the finite group is nonempty. The imported `Representation.isProj_averageMap` identifies $P$ as a projection onto $V^G$: left multiplication permutes the summands, so $P$ lands in the invariants, and every invariant vector is fixed by $P$. The projection trace lemma therefore replaces $\dim V^G$ by $\operatorname{tr}(P)$ ([the averaging projector](../Edition/P/Zeta/A/AverageCharacterInvariants.lean#L19-L23), `P.M03761 14–18`).
+
+Unfolding `Representation.averageMap` and `GroupAlgebra.average` exposes the scalar and the finite sum. Linearity of trace gives $\operatorname{tr}(P)=|G|^{-1}\sum_g \operatorname{tr}(\rho(g))$, which is the claimed character average by the definition of `Representation.character` ([expanding the trace](../Edition/P/Zeta/A/AverageCharacterInvariants.lean#L24-L25), `P.M03761 19–20`).
+
+This supplies `hm` in the main proof: apply the identity to the induced representation $\rho'$ of $\operatorname{Gal}(M/\mathbb Q)$, rewrite its character using `hRestrict`, and use `hdim` to identify its invariant dimension with the invariant dimension $m$ of the original $\rho$ ([identifying the invariant dimension](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L48-L51), `P.M20676 42–45`). Together with the preceding trace, this explains why the signed sum of the trivial-character coefficients is the exponent $m$.
+
 ### Proof trace: the induced representation (`P.M30687`)
 
 In this subsection $G$ is any finite group, $H$ is any subgroup, and $\tau$ is a representation of $H$ on a complex vector space $W$ ([the variables](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L68-L69), `P.M30687 62–63`).
