@@ -102,6 +102,33 @@ Here is how intersections, maximal components and strict dimension growth enter.
   So $\dim W+1$ is a chain length below $W'$, hence at most $\dim W'$.
   This uses the chain bound and the existence of a greatest chain length.
 
+The finite union, monotonicity and greatest chain clauses come from three lemmas in the same module.
+
+* [`closed_sUnion_irreducible_cover`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L32-L50) (`P.M43028 26–44`) handles a finite family of closed sets.
+  Its union is closed, and a subvariety inside the union already lies in one member.
+  The proof is induction on the finite family.
+  For the empty family the union is empty, hence closed, and a subvariety is nonempty, so it cannot sit inside.
+  Adding one closed set $a$ to a family writes the new union as $a$ together with the old union.
+  The binary union axiom closes that union.
+  The prime property of a subvariety $W$ inside it gives $W\subseteq a$ or $W$ inside the old union.
+  In the second case the induction hypothesis puts $W$ inside a member of the old family.
+
+* [`dim_mono2`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L110-L112) (`P.M43028 104–106`) gives monotonicity of dimension on arbitrary subsets.
+  If $W\subseteq W'$, every chain of subvarieties below $W$ is also a chain below $W'$, by transitivity of inclusion.
+  So the supremum of chain lengths below $W$ is at most the supremum below $W'$.
+  That comparison needs the chain lengths below $W'$ to be bounded above.
+  [`chains_bddAbove`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L104-L108) (`P.M43028 98–102`) supplies the bound for every set.
+  Each term of a chain is closed, and a closed set lies inside $X$, so every chain length below any set is a chain length below $X$.
+  The boundedness axiom for $X$ then bounds them all.
+
+* [`dim_isGreatest_chains`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L114-L118) (`P.M43028 108–112`) shows the dimension of a subvariety $W$ is itself a chain length, and the greatest one.
+  The constant chain at $W$ makes $0$ a chain length, so the set of chain lengths is nonempty.
+  It is also bounded above, by the chain bound above.
+  A nonempty bounded set of natural numbers contains its supremum, so $\dim W$ is attained by a chain.
+  No chain length exceeds the supremum, by definition of supremum.
+
+Together with the closed intersection, irreducible decomposition and strict growth traces, these passages cover every clause of the bundle.
+
 Two private lemmas in `P.M41482` prepare the main step.
 
 * [`defect_le_dim_sub`](../Edition/P/Siegel/S/SpecialDefectPrinciple.lean#L15-L20) (`w136959`, `P.M41482 9–14`): if $T$ is special and $W\subseteq T$, then `Nat.sInf_le` bounds the infimum of special-superset dimensions by $\dim T$, giving $d(W)\le(\dim T:\mathbb Z)-\dim W$.
