@@ -6648,6 +6648,893 @@ and [generic parameter construction](../Edition/P/UniformPoints/G/GenericPointAn
 
 **Prove equality at each admissible point (lines 39–46).** Membership of each generic ratio in $F(j(C))$ descends to membership of each specialized ratio in $C$ by the tensor specialization lemma. Hence $k(w(q))\subseteq C$. For the opposite inclusion put $E_q=k(w(q)\circ\operatorname{some})$. If a finite family in $C$ is linearly independent over $E_q$, algebraic independence of the coordinate tuple converts this to polynomial independence of that family. The tensor lemma lifts it to polynomial independence at $\eta$, hence linear independence over $E_\eta=F(w'\circ\operatorname{some})$. The lifted family lies in $F(w')$, so its size is at most $d_\eta$, by [P.M84306 27–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84306.lean#L27-L34). In particular its size is at most $d_q$. The equality lemma in [P.M84306 35–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84306.lean#L35-L40) now bounds the rank of $C/E_q$ by $d_q=[k(w(q)):E_q]$ and turns the inclusion into equality. Applying this result to both admissible parameters gives $k(w(p))=C=k(w(q))$.
 
+### Transporting the general-type witness through field embeddings
+
+The general-type predicate is defined in [P.M44114 11–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M44114.lean#L11-L16) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeForDynamicalModuli.lean#L17-L22)).
+It includes finite generation of the field extension, not merely the
+existence of a nonzero regular differential.
+For a finite transcendence basis $z$ with index set $\operatorname{Fin}(n)$,
+a dual derivation frame $D$ and degree $m>0$, write
+$\Delta_D(u)=\det(D_a(u_b))$.
+The element $g\ne0$ in the definition must satisfy the regularity predicate
+v703907 both for $g$ itself and for every product $gz_i$.
+At every relative discrete valuation ring $O$, the regularity predicate
+requires a representation $g=a\Delta_D(u)^m$ with $a\in O$ and $u\in O^n$.
+The proofs below transport that witness without replacing general type
+by a condition on a particular preferred transcendence basis.
+
+The local bound w648548 in [P.M32657 60–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L60-L62) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L66-L68)) concerns a tower
+$k\subseteq F\subseteq L$, a $k$-embedding $j:K\to L$,
+and dual frames $D$ over $k$ and $D'$ over $F$ on the two fields.
+Assume $L$ is algebraic over $F(j(K))$.
+The goal is a single $\phi\in L\setminus\{0\}$ such that, for every
+relative discrete valuation ring $O$ of $L/F$ and tuple $u$ in $K$
+whose images lie in $O$, there exists an integral tuple $v$ with
+$$
+v_O(\phi j(\Delta_D(u)))\le v_O(\Delta_{D'}(v)).
+$$
+Here and below the valuations are multiplicative.
+The tuple $v$ has the index set of the target frame.
+The two frames need not have the same dimension, and the source
+does not assert equality of the two determinants after base change.
+To obtain the single scalar it first constructs enough derivations of $L$
+over $k$ to complement the rows supplied by $D'$.
+
+#### Extending a derivation with specified values on independent coordinates
+
+The starting lemma w585816 in [P.M68666 10–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68666.lean#L10-L37) ([reading](../Edition/P/AdditionalResults/D/DerivationExtensionAndDeterminants.lean#L16-L43)) works in a tower
+$k\subseteq K\subseteq L$ of characteristic zero.
+Its input is a $k$-derivation $\delta:K\to L$, a transcendence basis
+$y=(y_i)$ of $L/K$, and an arbitrary family of values $w_i\in L$.
+It constructs a $k$-derivation $D:L\to L$ satisfying
+$$
+D|_K=\delta,\qquad D(y_i)=w_i.
+$$
+In this equality the restriction on $K$ uses its given map to $L$.
+The argument does not require $\delta$ to take values in $K$.
+
+Let $R=K[y_i:i\in\iota]$.
+Algebraic independence identifies $R$ with the polynomial ring
+in the basis variables over $K$.
+The field $K(y)$ is the localization of $R$ at its nonzero elements,
+so the algebra $K(y)/R$ is formally étale.
+Since $y$ is a transcendence basis, $L/K(y)$ is algebraic.
+Characteristic zero makes this algebraic extension separable,
+hence it too is formally étale.
+Composition gives the formal étaleness of $L/R$.
+The source uses the formal smoothness consequence of this statement
+for a lift across a square-zero ideal.
+
+Use the trivial square-zero extension $A=L\oplus L\epsilon$,
+with $\epsilon^2=0$, represented in Lean by TrivSqZeroExt.
+The coefficient map from $K$ to $A$ sends
+$$
+a\longmapsto a+\delta(a)\epsilon.
+$$
+It preserves addition and multiplication by the additivity
+and Leibniz rule for $\delta$.
+In particular its projection to the first component is the
+original field map $K\to L$.
+Map each polynomial variable to $y_i+w_i\epsilon$.
+The multivariate evaluation map $\varphi:K[X_i]\to A$
+thus has first component equal to evaluation at $y$.
+Via the polynomial-ring equivalence with $R$ it equips $A$
+with the required $R$-algebra structure.
+
+The first-component projection $A\to L$ is an $R$-algebra map.
+The compatibility follows by checking the coefficient and variable
+maps of the polynomial ring and using the equivalence with $R$.
+It is surjective, since $a\in L$ has the lift $a+0\epsilon$.
+Its kernel is the second component, whose square is zero.
+Apply the formal smooth lifting theorem to the identity of $L$,
+obtaining a ring map $\psi:L\to A$ with first component the identity.
+Because it is a lift over $R$, on polynomial evaluations it satisfies
+$$
+\psi(P(y))=\varphi(P).
+$$
+In particular its second component on $K$ is $\delta$,
+by taking $P$ constant, and on $y_i$ is $w_i$,
+by taking $P=X_i$.
+
+Define $D(a)$ to be the second component of $\psi(a)$.
+The multiplication formula in the square-zero extension gives
+$$
+D(ab)=aD(b)+bD(a).
+$$
+Additivity follows from addition of second components.
+On the image of $k$ the second component vanishes because
+the given $\delta$ is a $k$-derivation.
+The product formula therefore also proves the $k$-linearity
+needed for the derivation constructor.
+This is exactly the construction at lines 31–37,
+and explains why the lift gives an ordinary derivation rather than
+a map obeying a different multiplication law.
+
+The lemma ext in [P.M68666 38–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68666.lean#L38-L42) ([reading](../Edition/P/AdditionalResults/D/DerivationExtensionAndDeterminants.lean#L44-L48)) drops the assumption that the
+tuple $y$ is a full transcendence basis.
+Extend its range to a transcendence basis over $K$,
+indexed by a subtype of $L$.
+Extend the assigned values $w$ to that basis, taking zero as
+the default away from the range of the original tuple.
+Algebraic independence supplies injectivity of $y$,
+so the extended value at $y_i$ is exactly $w_i$.
+Apply w585816 and restrict the conclusion to the original tuple.
+The proof only assigns values on an independent set;
+it does not prescribe incompatible values on algebraic relations.
+
+The specialization up at lines 43–44 starts with a derivation
+$D:K\to K$ and composes it with the $K$-linear map $K\to L$.
+Apply ext to the empty family of prescribed coordinates.
+The result is a derivation of $L$ that agrees with $D$ on $K$
+after embedding the values into $L$.
+This particular extension preserves the image of $K$,
+which is stronger than the conclusion for a general $K\to L$ derivation
+with unconstrained values on $K$.
+
+#### Separating differentials by derivations preserving a subfield
+
+The next statement v709014 in [P.M68666 47–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68666.lean#L47-L76) ([reading](../Edition/P/AdditionalResults/D/DerivationExtensionAndDeterminants.lean#L53-L82)) considers
+$\omega\in\Omega_{L/k}$.
+Suppose every $k$-derivation $\delta:L\to L$ preserving the image of $K$
+has $\widetilde\delta(\omega)=0$,
+where $\widetilde\delta$ is its induced linear functional on Kähler
+differentials.
+The conclusion is $\omega=0$.
+The preservation condition is on the image of the field,
+not on a valuation ring.
+
+The proof first considers the image of $\omega$ under
+$\Omega_{L/k}\to\Omega_{L/K}$.
+For any $L$-linear functional $q$ on $\Omega_{L/K}$,
+the composition $q\circ d_{L/K}$ is a $K$-derivation.
+Regarded as a $k$-derivation, it sends every element of the image of
+$K$ to zero, hence satisfies the preservation hypothesis.
+By uniqueness of the universal factorization of a derivation,
+its functional on $\Omega_{L/k}$ is the composition of $q$
+with the differential map to $\Omega_{L/K}$.
+Thus every functional $q$ vanishes on the image of $\omega$.
+The separation of vectors by linear functionals over a field
+gives zero image in $\Omega_{L/K}$.
+
+Exactness of the differential sequence supplies
+$\eta\in L\otimes_K\Omega_{K/k}$ with image $\omega$
+under the base-change map to $\Omega_{L/k}$.
+Choose a basis $b$ of $\Omega_{K/k}$ as a $K$-vector space.
+For each basis index $m$, the coordinate functional $b_m^*$
+composed with $d_{K/k}$ is a $k$-derivation of $K$ into itself.
+Use up to extend it to a derivation $\delta_m$ of $L$.
+Its restriction to $K$ is the original coordinate derivation,
+so it satisfies the preservation hypothesis.
+
+The universal property identifies the functional of $\delta_m$
+after the map $\Omega_{K/k}\to\Omega_{L/k}$ with
+$b_m^*$ followed by the inclusion of $K$ in $L$.
+Consequently for a pure tensor $a\otimes\zeta$,
+its functional after the base-change map is
+$$
+a\,j_K(b_m^*(\zeta)),
+$$
+where $j_K:K\to L$ is the given inclusion.
+This is the coordinate of that tensor in the base-changed basis.
+The proof extends the equality to all tensors by additivity
+and induction on the tensor product.
+It uses the equality of the two maps, not a choice of expression
+for $\eta$ as a single tensor.
+Applying it to $\eta$ shows that every base-changed basis
+coordinate of $\eta$ is $\widetilde\delta_m(\omega)=0$.
+Therefore $\eta=0$, and its image $\omega$ is zero.
+The exactness step alone would only place $\omega$ in the image;
+the extension of the coordinate derivations proves its vanishing.
+
+Now fix a finite algebraically independent tuple $x$ over $k$.
+The lemma v237384 in [P.M68666 79–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68666.lean#L79-L95) ([reading](../Edition/P/AdditionalResults/D/DerivationExtensionAndDeterminants.lean#L85-L101)) asserts that the vectors
+$$
+(\delta(x_i))_i
+$$
+for derivations preserving the image of $K$ span the whole space
+$L^\iota$.
+Suppose their span is proper.
+Choose a nonzero linear functional $p:L^\iota\to L$
+vanishing on that span.
+With $e_i$ the standard coordinate vectors, consider
+$$
+\omega=\sum_i p(e_i)d_{L/k}x_i.
+$$
+For an arbitrary derivation $\delta$ its induced functional on
+this element is $p((\delta(x_i))_i)$:
+expand the latter by the standard basis of the finite function space,
+then use linearity and the defining property of the universal derivation.
+Thus $\omega$ is annihilated by all the subfield-preserving derivations,
+and v709014 shows that $\omega=0$.
+
+For any vector $w\in L^\iota$, apply ext with the tower beginning at $k$
+and the zero derivation on $k$ to prescribe $\Delta(x_i)=w_i$.
+Here $\Delta$ need not preserve $K$.
+The same evaluation identity for $\omega$ now gives $p(w)=0$.
+Since $w$ was arbitrary, $p=0$, contradicting its choice.
+This proves the span assertion for the constrained derivations.
+The two distinct uses of ext are important: preserving $K$
+is required for separation of $\omega$, but not for prescribing
+an arbitrary test vector after $\omega$ is known to vanish.
+
+#### Completing the determinant rows
+
+The linear algebra lemma v281232 in [P.M68666 101–136](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68666.lean#L101-L136) ([reading](../Edition/P/AdditionalResults/D/DerivationExtensionAndDeterminants.lean#L107-L142))
+starts with independent rows $r_a\in L^\sigma$ indexed by $\tau$
+and a spanning family $s_t\in L^\sigma$ indexed by an arbitrary type $T$.
+It produces a finite index type $\rho$, a selection $c:\rho\to T$
+and an equivalence $e:\sigma\simeq\tau\sqcup\rho$
+such that the square matrix with rows
+$r_a$ and $s_{c(b)}$, ordered by $e$, has nonzero determinant.
+
+To see the selection, use the combined family on $\tau\sqcup T$.
+Its restriction to the range of the left injection is independent.
+Extend that independent subset of indices to a maximal independent
+subset of the full index set using the linear-independence extension theorem.
+Let $\rho$ be the subtype of right indices occurring in the extension.
+The map from $\tau\sqcup\rho$ into the full index set is injective,
+and its range is precisely the extended subset:
+all left indices belong to the extension,
+and each right index is present exactly when it satisfies the subtype condition.
+Thus the selected rows are independent.
+Every right-family vector lies in the span of the extended family
+by the maximal-independent-extension property.
+Since the right family spans, the selected rows span $L^\sigma$.
+They constitute a basis.
+
+Comparing its index set with the standard basis of $L^\sigma$
+gives the equivalence $e$.
+This also implies finiteness of $\rho$,
+by its injection into the disjoint union identified with $\sigma$.
+No finite hypothesis on the original right index type $T$ is needed.
+After reindexing the rows by $e$, independence of the square matrix rows
+implies it is a unit in the matrix ring, hence its determinant is nonzero.
+
+The determinant factorization w940860 in [P.M68666 138–157](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68666.lean#L138-L157) ([reading](../Edition/P/AdditionalResults/D/DerivationExtensionAndDeterminants.lean#L144-L163))
+uses such an equivalence $e$ but does not require the matrices
+in its own statement to be invertible.
+Write $R,R'$ for the two upper-row arrays, $S$ for the lower rows,
+and $J$ and $C$ for the upper square matrix and lower rectangular matrix.
+Suppose
+$$
+R=JR',\qquad R'_{ai}\in O,\qquad
+S_{bi}-\sum_a C_{ba}R'_{ai}\in O.
+$$
+Form the square matrix $A'$ indexed by $\tau\sqcup\rho$,
+with upper rows $R'$ and lower rows $S-CR'$
+and with columns reindexed by $e^{-1}$.
+All its entries belong to the valuation subring $O$.
+The original combined square matrix, with rows and columns indexed
+by $\sigma$, is the simultaneous reindexing of
+$$
+\begin{pmatrix}J&0\\C&I\end{pmatrix}A'.
+$$
+This identity is checked entrywise by splitting the row index
+according to the disjoint union.
+In the upper block the equation is $R=JR'$;
+in the lower block the two terms involving $CR'$ cancel.
+The determinant of $A'$ belongs to $O$, by expanding as a signed
+sum of products of integral entries.
+Simultaneously reindexing rows and columns does not change the determinant,
+and the block matrix has determinant $\det(J)$.
+It follows that the combined determinant equals $\det(J)t$
+for $t=\det(A')\in O$.
+The proof deliberately requires integrality only of the corrected lower rows;
+the coefficients $C$ themselves need not belong to $O$.
+
+#### The scalar for the local determinant comparison
+
+Return to w635750 in [P.M79724 8–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M79724.lean#L8-L78) ([reading](../Edition/P/AdditionalResults/S/SubgroupComparisonAssembly.lean#L14-L84)).
+The dimensions are indexed by $\sigma$ for the basis $z$ of $K/k$
+and $\tau$ for the basis $y$ of $L/F$.
+First the rows $r_a=(D'_a(j(z_i)))_i$ are independent over $L$.
+For a linear relation with coefficients $c_a\in L$,
+form $\delta=\sum_a c_aD'_a$.
+It is an $F$-derivation of $L$.
+The relation says that it vanishes on $j(z_i)$ for every $i$.
+The original derivation expansion v113546 expresses its value
+at any $j(h)$ in terms of these values and the images of $D_i(h)$.
+Thus $\delta$ vanishes on the whole image $j(K)$.
+As it also vanishes on $F$, it vanishes on $F(j(K))$.
+The earlier algebraic-extension vanishing theorem w836126 extends
+this to all of $L$, using the given algebraicity and characteristic zero.
+In particular evaluating at $y_b$ gives $c_b=0$
+by the duality of $D'$.
+These are the steps at lines 14–28.
+
+The image tuple $j(z)$ is algebraically independent over $k$.
+The spanning statement just proved, applied to the image of $F$,
+provides a spanning family of evaluation rows of $k$-derivations
+of $L$ that preserve the image of $F$.
+Complete the rows of $D'$ by v281232.
+Write $c_b$ for the selected derivations,
+and let $\Theta$ be the family on $\sigma$ obtained by combining
+the restrictions of $D'_a$ to $k$ and the $c_b$ via $e$.
+The chosen scalar is
+$$
+\phi=\Delta_\Theta(j(z)).
+$$
+It is nonzero by the row-completion conclusion.
+The family $\Theta$ is chosen before the valuation ring $O$
+and the tuple $u$ in the final estimate.
+In particular the scalar does not depend on the place.
+The identity w693887 at lines 31–38 expresses the determinant
+of this combined family as the determinant of the corresponding
+row arrays; this identifies precisely the matrix to which
+w940860 will later be applied.
+
+Fix a relative discrete place $O$ of $L/F$ and a tuple $u$ with
+$j(u_i)\in O$.
+Use the published frame alternative w999701 for $D'$.
+In the first branch, every field element satisfies the degree-one
+local bound with factor one.
+Apply it to $\phi j(\Delta_D(u))$ and obtain the desired tuple immediately.
+In the other branch there is a transcendence basis $v$ adapted to $O$
+and its distinguished coordinate is a uniformizer.
+Choose the derivations $E_a$ dual to $v$ over $F$.
+
+The local integral-derivation theorem w951829 provides the following
+implication for any $k$-derivation $\delta$ of $L$:
+if its values on the image of $F$ and on the coordinates of $v$
+are integral at $O$, it sends all of $O$ into $O$.
+Indeed restrict $\delta$ to $\mathbb Z$ and apply w951829 with the
+base field $F$ and the adapted tuple $v$.
+This is the helper keep at lines 44–49.
+For each $E_a$ its values on the image of $F$ vanish,
+and its values on $v$ are zero or one.
+Hence $E_a(j(u_i))\in O$.
+
+Set
+$$
+R_{ai}=D'_a(j(u_i)),\quad
+R'_{ai}=E_a(j(u_i)),\quad
+J_{aa'}=D'_a(v_{a'}),\quad
+C_{ba}=c_b(v_a),\quad S_{bi}=c_b(j(u_i)).
+$$
+The derivation expansion on $L/F$ in the dual frame $E$
+gives $R=JR'$.
+For the corrected lower rows consider the derivations
+$$
+\delta_b=c_b-\sum_a c_b(v_a)E_a
+$$
+over $k$, with the $E_a$ restricted to $k$.
+Their values on $v$ vanish by duality.
+On the image of $F$ they agree with $c_b$,
+which sends that image into itself by the choice of the spanning family.
+Since $O$ contains $F$, these values are integral too.
+The implication keep therefore puts $\delta_b(j(u_i))$ in $O$.
+These values are exactly the entries of $S-CR'$.
+This verifies the hypotheses of w940860 without requiring $c_b$
+to preserve $O$ individually.
+In particular the cancellation in the corrected lower rows
+is necessary for that application.
+
+The resulting integral $t$ satisfies
+$$
+\Delta_\Theta(j(u))=\Delta_{D'}(v)t.
+$$
+The original determinant chain rule w375084, applied to the
+$k$-embedding and the source dual frame $D$, gives
+$$
+\Delta_\Theta(j(u))=\phi j(\Delta_D(u)).
+$$
+The adapted-basis theorem supplies $v_a\in O$.
+Taking valuations, using $v_O(t)\le1$, proves the claimed local estimate.
+The two branches exhaust the frame alternative.
+The whole construction establishes w648548 with the same scalar
+for all choices of $O$ and $u$.
+
+#### Converting regularity to a height-weighted witness
+
+The proof of w710439 in [P.M77319 10–104](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M77319.lean#L10-L104) ([reading](../Edition/P/AdditionalResults/R/RegularityViaValuationJacobians.lean#L16-L110)) replaces the basis-dependent
+definition of general type by a criterion involving a given dual
+frame and a prescribed finite tuple $x$.
+For a finite tuple $b$ write
+$$
+H_O(b)=\max(1,\max_i v_O(b_i)).
+$$
+The empty maximum uses the value-group bottom as in the source;
+the resulting height is one for an empty tuple.
+The lemmas at lines 20–32 prove that $H_O(b)\ge1$,
+that it is positive, and that each $v_O(b_i)\le H_O(b)$.
+They also prove the precise alternative that either $H_O(b)=1$
+or it equals the value of a particular coordinate.
+If the finite supremum of the coordinate values is at most one,
+the first branch applies.
+If it exceeds one the index set is nonempty,
+and a coordinate attaining that finite supremum supplies the second branch.
+The proof chooses such a coordinate only after proving nonemptiness.
+
+The local inequality formulation of v703907, original w163028
+in lines 34–44, is
+$$
+\forall O\ \exists u\in O^n,\qquad v_O(g)\le v_O(\Delta_D(u))^m,
+$$
+where $O$ ranges over discrete valuation rings containing the image of $k$.
+In the forward direction a regularity representation
+$g=a\Delta_D(u)^m$ with $a\in O$ gives the inequality
+by the valuation-ring membership characterization.
+In the reverse direction that same characterization of the comparison
+of two values supplies a coefficient $a\in O$
+with $g=a\Delta_D(u)^m$.
+The tuple in the field is converted to a tuple in the valuation subring
+using its coordinate membership proofs.
+The equivalence also holds when the determinant vanishes;
+it is obtained from the valuation-ring comparison lemma rather than
+cancellation of a possibly zero determinant.
+
+For a finite tuple $b$, the next lemma w558633
+in [P.M77319 46–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M77319.lean#L46-L62) ([reading](../Edition/P/AdditionalResults/R/RegularityViaValuationJacobians.lean#L52-L68)) combines regularity of $g$
+and regularity of every $gb_i$ into the single condition
+$$
+\forall O\ \exists u\in O^n,\qquad
+v_O(g)\le H_O(b)^{-1}v_O(\Delta_D(u))^m.
+$$
+In the forward direction use the height alternative at the place $O$.
+If the height is one, regularity of $g$ supplies the witness.
+Otherwise choose a coordinate attaining the height.
+Regularity of $gb_i$ then gives
+$H_O(b)v_O(g)\le v_O(\Delta_D(u))^m$.
+Since the height is positive, this is the asserted inequality.
+It is not necessary to find a common witness for all the regularity
+representations before choosing the coordinate.
+Conversely a witness for the weighted inequality satisfies
+both $v_O(g)\le v_O(\Delta_D(u))^m$ and
+$v_O(gb_i)\le v_O(\Delta_D(u))^m$ for every $i$,
+by the two height bounds.
+Thus the local inequality implies the required regularities.
+
+To change the frame in the weighted inequality use w683317,
+lines 64–76.
+Apply w648548 to the identity embedding, with both coefficient
+fields equal to $k$.
+The field generated by the identity image is all of $K$,
+so its algebraicity hypothesis holds.
+For a pair of frames on $K$ this supplies $\phi\ne0$ with
+$$
+v_O(\phi)v_O(\Delta_D(u))\le v_O(\Delta_{D'}(u'))
+$$
+for an integral $u'$ whenever $u$ is integral.
+For any nonnegative $m$ and any weight function $\gamma(O)$,
+multiply a bound $v_O(g)\le\gamma(O)v_O(\Delta_D(u))^m$
+by $v_O(\phi)^m$ and apply the local comparison to the $m$th power.
+The result is the same bound in the new frame
+with element $\phi^m g$ and the same weight.
+No extra condition on $\gamma$ is used in this transfer.
+The multiplier is uniform over the valuation rings and independent
+of the degree, apart from the indicated power.
+
+The separate height-transfer lemma w499190 in lines 78–86
+changes a weight $H_O(y)^{-1}$ to $H_O(x)^{-1}$,
+assuming every coordinate of $x$ is algebraic over $k(y)$.
+The published height-denominator input w681056 supplies $d\ne0$
+and an integer $l\ge0$ such that
+$$
+v_O(d)H_O(x)\le H_O(y)^l
+$$
+at every valuation ring containing $k$.
+Given a nonzero witness $g$ of degree $m>0$ for the old weight,
+the new element and degree are
+$$
+g_{\mathrm{new}}=d g^{l+1},\qquad m_{\mathrm{new}}=m(l+1).
+$$
+The degree is positive and the element nonzero.
+At each place retain the old integral tuple.
+The numerical inequality needed for it is w857491 at lines 10–18:
+if $A\le h^{-1}J^m$ and $d_0 h'\le h^l$ with $h,h'\ge1$, then
+$$
+\begin{aligned}
+h'd_0 A^{l+1}
+&\le h^{l+1}A^{l+1}\\
+&=(hA)^{l+1}\\
+&\le J^{m(l+1)}.
+\end{aligned}
+$$
+This uses $h^l\le h^{l+1}$ and the positive height factors.
+Apply it to the valuations of $g,d$, the two tuple heights
+and the determinant value.
+Dividing by $H_O(x)$ proves the new weighted inequality.
+The successor $l+1$ is needed even if the height input returns $l=0$;
+it preserves a positive degree.
+
+Now the forward clause of w641148, lines 88–95,
+starts with general type of $K/k$ and a given dual frame $D$.
+The definition provides another frame $D'$ dual to a basis $y$,
+with a positive-degree nonzero regularity witness.
+Convert those regularities to the weight $H_O(y)^{-1}$
+by w558633, then transfer the frame by w683317.
+Every coordinate of the prescribed tuple $x$ is algebraic over $k(y)$
+because $y$ is a transcendence basis.
+Apply w499190 to obtain the weight $H_O(x)^{-1}$ in the given frame.
+There is no assumption that $x$ is itself a transcendence basis
+or even algebraically independent in this forward clause.
+
+For the converse, assume $K$ is algebraic over $k(x)$ and
+a positive-degree nonzero witness for $H_O(x)^{-1}$ has been supplied
+in the frame $D$ dual to $z$.
+Choose an equivalence from a finite initial segment $\operatorname{Fin}(n)$
+to the index set of $z$.
+Reindex the basis and its frame by this equivalence.
+This retains both the transcendence-basis condition and duality,
+and makes the frame have exactly the indexing required by the definition.
+Use w683317 to transfer the witness to the reindexed frame.
+The coordinates of the reindexed $z$ are algebraic over $k(x)$,
+so w499190 gives the witness with weight $H_O(z)^{-1}$.
+Finally the reverse implication of w558633 supplies regularity
+of the new element and its products with every basis coordinate.
+The given finite generation and the positive-degree and nonzero
+conditions complete the definition of general type.
+This is the precise two-direction criterion w710439
+in [P.M32657 68–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L68-L70) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L74-L76)).
+
+#### Restricting a discrete place and ascending general type
+
+The restriction lemma w271831 in [P.M54753 7–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M54753.lean#L7-L40) ([reading](../Edition/P/AdditionalResults/R/RestrictedValuationsAndAlgebraicity.lean#L13-L46)) concerns a field map
+$f:K\to L$ and a discrete valuation ring $O$ of $L$.
+It shows that either the image $f(K)$ is contained in $O$,
+or the comap $V=f^{-1}(O)$ is a discrete valuation ring.
+The valuation-ring structure of the comap itself is already available.
+To obtain a discrete ring in the nontrivial case,
+use the injection $V\to O$ induced by $f$.
+If the image of an element of $V$ is a unit in $O$,
+its inverse in $L$ equals the image of the inverse in $K$.
+The latter belongs to $V$, proving that units are reflected.
+Nonzero elements also map to nonzero elements.
+Thus strict divisibility in $V$ maps to strict divisibility in $O$,
+and well-founded divisibility pulls back from $O$.
+The valuation-ring principal-ideal criterion makes $V$ a principal ideal ring.
+
+If $f(K)$ is not contained in $O$, choose $a$ whose image lies outside.
+Then $a\ne0$ and $a^{-1}$ belongs to $V$ by the valuation-ring alternative.
+This inverse is not a unit in $V$:
+an inverse in $V$ would have to be $a$, contradicting its choice.
+It is also nonzero.
+Consequently the maximal ideal of $V$ is not zero,
+which supplies the remaining nontriviality condition in the DVR constructor.
+The proof separates the trivial restriction branch instead of
+calling a field a discrete valuation ring.
+
+The algebraicity helper w012919 in [P.M54753 42–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M54753.lean#L42-L58) ([reading](../Edition/P/AdditionalResults/R/RestrictedValuationsAndAlgebraicity.lean#L48-L64)) assumes
+$K$ algebraic over $k(z)$ and $L$ algebraic over $F(j(K))$.
+Put $E=F(j(z))$.
+The map $j$ carries $k(z)$ into $E$,
+as is checked on the coordinate generators and the base field.
+This gives an injective map of $k(z)$ into $E$.
+Transporting an algebraic relation over $k(z)$ along that map
+shows that each $j(a)$ for $a\in K$ is algebraic over $E$.
+The intermediate field $F(j(K))$ is consequently contained in the
+relative algebraic closure of $E$ in $L$.
+The source maps the former intermediate field into that closure,
+then transports the given algebraicity of every element of $L$.
+Transitivity of algebraicity over the relative algebraic closure
+gives algebraicity of $L$ over $E$.
+It does not require the image of $K$ to generate $L$ over $F$.
+
+If $z$ has finite index set, w163539 in lines 60–65
+selects a transcendence basis of $L/F$ from the finite generating tuple
+$j(z)$ for this algebraicity assertion.
+The theorem on a transcendence basis contained in a set
+whose generated field is algebraically cofinal supplies the subset.
+The subtype of selected coordinates is finite because
+the original range was finite.
+This yields a finite index type and basis suitable for choosing
+the target dual derivation frame.
+
+These two helpers feed the ascent theorem v121055
+in [P.M93396 8–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93396.lean#L8-L49) ([reading](../Edition/P/AdditionalResults/D/DensePeriodSubspaceAssembly.lean#L14-L55)), whose statement w456900 is at P.M32657 line 70.
+Assume general type of $K/k$, finite generation of $L/F$,
+and algebraicity of $L$ over $F(j(K))$.
+Unpack the source regularity witness $(z,D,m,g)$.
+The algebraicity helper supplies $L$ algebraic over $F(j(z))$.
+Choose a finite basis $y$ of $L/F$ and its dual frame $D'$.
+The local determinant transfer gives the fixed nonzero $\phi$.
+The candidate target element is $g_L=\phi^m j(g)$,
+which is nonzero because the embedding is injective.
+
+Apply the converse of the general-type criterion with tuple $j(z)$,
+degree $m$, and element $g_L$.
+It remains to establish the weighted bound at every relative discrete
+place $O$ of $L/F$.
+For any element $q$ satisfying source regularity at degree $m$,
+the helper key constructs an integral target tuple giving
+$$
+v_O(\phi^m j(q))\le v_O(\Delta_{D'}(v))^m.
+$$
+First use the restriction alternative for $O$ along $j$.
+If all of $j(K)$ is integral, choose $a=q$ and $u=z$:
+the source determinant at $z$ is one by duality, so
+$q=a\Delta_D(u)^m$.
+If the comap is a discrete valuation ring, it contains the image of $k$
+by the scalar tower relation and the assumption that $O$ contains $F$.
+The source regularity at that comap gives
+$q=a\Delta_D(u)^m$ with $j(a)$ and all $j(u_i)$ in $O$.
+Both cases produce the same kind of factorization.
+Apply the local transfer to $u$ and raise its estimate to power $m$.
+The coefficient $j(a)$ has valuation at most one,
+so it does not increase the bound on $\phi^m j(q)$.
+This proves key in lines 20–38.
+
+At a place where the height of $j(z)$ is one,
+apply key to $q=g$.
+Otherwise choose a coordinate $j(z_i)$ attaining the height.
+Apply key to $q=gz_i$, which also satisfies source regularity.
+It gives
+$$
+v_O(\phi^m j(g))H_O(j(z))\le v_O(\Delta_{D'}(v))^m.
+$$
+The height is positive, so divide by it.
+Thus in both branches the target witness satisfies the required weight.
+The converse criterion gives general type of $L/F$.
+This ascent theorem only assumes algebraicity over the compositum,
+not the equal-transcendence-degree condition used later in descent.
+
+#### Passing a determinant witness down an algebraic extension
+
+The descent input w164138 in [P.M32657 73–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L73-L76) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L79-L82)) has extra data:
+a tower $k\subseteq K\subseteq L$ with $L/K$ algebraic,
+a tuple $x$ in $K$ over which $K$ is algebraic,
+and a positive integer $M$.
+There are $M$ tuples $w_l$ in $K$.
+For each $l$ a primitive element of $L/K$ and a polynomial relation
+are supplied which satisfy the unit-derivative integrality condition
+at any valuation containing $k$ where the image of $w_l$ is integral.
+The primitive element and relation may depend on $l$.
+The witness $g\ne0$ in $L$ is measured in a frame of $L/k$
+with weight
+$$
+\bigl(H_O(j_K(x))\prod_{l\in\operatorname{Fin}(M)}
+                    H_O(j_K(w_l))\bigr)^{-1}.
+$$
+The assertion is that $K/k$ is of general type.
+The product of the $M$ height factors is matched to the degree $M$
+of the witness; it is not an arbitrary count of auxiliary charts.
+
+First the minimal-polynomial estimate w225675
+in [P.M84171 5–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84171.lean#L5-L19) ([reading](../Edition/P/AdditionalResults/T/ThetaRatioGaloisEquivariance.lean#L10-L24)) supplies the input w876214.
+For $q\in L\setminus\{0\}$ choose
+$$
+e=\deg(\operatorname{minpoly}_{K}q)>0,\qquad
+N=\operatorname{minpoly}_{K}(q)(0)\ne0.
+$$
+Algebraicity makes the minimal polynomial monic and positive-degree,
+and $q\ne0$ gives nonzero constant coefficient.
+If at every valuation ring $O$ of $L$ restricting to a specified ring $V$
+of $K$ one has $v_O(q)\le v_O(j_K(a))$,
+the desired conclusion is $v_V(N)\le v_V(a)^e$.
+
+Extend the valuation of $V$ to an algebraic closure of $K$.
+The mapped minimal polynomial splits there.
+The constant coefficient is, up to the sign $(-1)^e$,
+the product of its roots counted with multiplicity.
+The sign contributes value one.
+For each root $\rho$, the algebraic-extension root-set theorem supplies
+a $K$-algebra embedding of $L$ into the algebraic closure sending $q$ to $\rho$.
+Pull the extended valuation ring back along that embedding.
+Its comap to $K$ is exactly $V$, since the embedding fixes $K$.
+Equivalence of the corresponding valuations, as characterized by
+their unit-sublevel sets, transports the hypothesized comparison.
+It bounds the value of each root by the value of the image of $a$.
+Taking the product over the root multiset gives the bound by its
+cardinality power, and the cardinality is $e$ because the polynomial splits.
+Restrict the comparison to $K$.
+This is the required estimate for $N$.
+Neither normality of $L/K$ nor an assumption that all the roots lie
+in $L$ is used; the embeddings go into the algebraic closure.
+
+The helper module [P.M50603 10–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50603.lean#L10-L48) ([reading](../Edition/P/AdditionalResults/A/AlgebraicExtensionJacobianComparison.lean#L15-L53)) supplies the source-side frame.
+If $K$ is algebraic over $k(x)$ and $L$ is algebraic over $K$,
+finite generation of $L/k$ makes $L$ finite over $k(x)$:
+use algebraicity by transitivity and finite type over the intermediate field.
+Then $K$ is finite over $k(x)$ by the finite-module left-factor theorem.
+Since $x$ is finite, $k(x)$ is finitely generated over $k$,
+hence so is $K$.
+This is w960948, and avoids assuming finite generation of $K$ in advance.
+
+A transcendence basis of $K/k$ remains a transcendence basis
+after mapping into the algebraic extension $L$ (up, line 19).
+In particular its cardinality equals that of any given basis of $L/k$.
+Choose a basis of $K/k$ and reindex it by a cardinality equivalence
+to the given finite index set of the latter.
+This proves v072991, lines 21–24.
+For a dual frame on $K$ at such a basis $u$, characteristic zero
+makes the algebraic extension of the generated rational field separable.
+The published derivation expansion and determinant chain rule then give
+$$
+\Delta_{D'}(j_K(h))
+=\Delta_{D'}(j_K(u))\,j_K(\Delta_D(h))
+$$
+for any tuple $h$ and any $k$-derivation frame $D'$ on $L$
+with the same row index set.
+When $D'$ is dual to $j_K(u)$,
+the expansion instead gives pointwise equality
+$D'_a(j_K(h))=j_K(D_a(h))$.
+The Kronecker delta coefficients eliminate all other terms in the sum.
+These are w292363 and v163401 at lines 34–40.
+The values of $D_a$ on the image of $k$ vanish and on the
+coordinates $u_b$ are zero or one (lines 42–48).
+They therefore belong to any valuation ring in question.
+Restriction to $\mathbb Z$ does not change the values (line 25).
+
+The remaining helpers at [P.M50603 51–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50603.lean#L51-L76) ([reading](../Edition/P/AdditionalResults/A/AlgebraicExtensionJacobianComparison.lean#L56-L81)) handle the heights.
+For a valuation ring $V$ of $K$, choose $h\in K\setminus\{0\}$
+with $v_V(h)=H_V(x)$ such that at every place $O$ of $L$,
+$v_O(j_K(h))\le H_O(j_K(x))$.
+Take $h=1$ if the height is one;
+otherwise take a coordinate of $x$ attaining the height.
+That coordinate is nonzero because the height is strictly greater than one,
+and its value at any place is bounded by the corresponding tuple height.
+The choice depends on $V$ but works simultaneously at every $O$.
+
+For an extension ring $O$ with comap $V$, membership of $j_K(a)$ in $O$
+is equivalent to membership of $a$ in $V$.
+The comapped valuation is equivalent to $v_V$ by this membership test.
+It therefore preserves strict comparison with one and equality with one.
+In particular the adaptedness condition on a tuple $u$ at $V$
+lifts to the image tuple at $O$:
+polynomial evaluation commutes with the field map,
+and the equality of valuation with one transfers via the equivalence.
+The basis property lifts by algebraicity as above.
+There is no assertion that the valuation groups themselves coincide.
+
+For v798554 suppose $\pi$ is a uniformizer of $V$ in the sense
+of the maximum-small-value property.
+If some image coordinate $j_K(w_i)$ is outside $O$, then $w_i$ is outside $V$.
+The inverse has value strictly less than one at $V$,
+so $v_V(w_i^{-1})\le v_V(\pi)$.
+Transfer that comparison to $O$.
+If $v_O(y j_K(\pi))<1$, multiplicativity gives
+$$
+v_O(y)/v_O(j_K(w_i))\le v_O(yj_K(\pi))<1.
+$$
+The denominator is positive because its value exceeds one.
+It follows that $v_O(y)\le H_O(j_K(w))$.
+This is the nonintegral-chart branch of the later determinant bound.
+
+The three ordered-group inequalities at [P.M50603 79–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50603.lean#L79-L93) ([reading](../Edition/P/AdditionalResults/A/AlgebraicExtensionJacobianComparison.lean#L84-L98))
+are used to assemble the powers without loss of the required exponent.
+First, if $t\ge1$, $m>0$ and $\max(1,nt)\le J$, then
+$nt\le J\le J^m$, since $J\ge1$.
+Therefore $n\le t^{-1}J^m$.
+Second, if $e>0$, $t\ge1$ and $n\le(J^m/t)^e$,
+then $t^e\ge t$ and the right hand side is at most
+$t^{-1}J^{me}$.
+These are v122109 and v224196.
+Finally suppose $t,c\ne0$, $t\le T$ and
+$$
+g\le (T\prod_l\max(1,P_l))^{-1}(cJy)^M,\qquad
+y\le\max(1,P_l)\quad(l\in\operatorname{Fin}(M)).
+$$
+Multiplying the $M$ comparisons gives
+$y^M\le\prod_l\max(1,P_l)$.
+All the factors on the right are nonzero.
+Use this bound and $T^{-1}\le t^{-1}$ in the first inequality
+and cancel the nonzero product and $c^M$.
+The result is $g/c^M\le J^M/t$.
+This is v395425; the equality of the number of factors with $M$
+accounts for the power $y^M$.
+
+#### Applying the minimal-polynomial estimate to the descent witness
+
+In [P.M93911 9–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93911.lean#L9-L49) ([reading](../Edition/P/AdditionalResults/E/EmbeddedRelationAssembly.lean#L14-L54)) choose the source-side basis $z_0$ of $K/k$
+with the same index set as the given basis $z$ of $L/k$,
+and its dual frame $D_0$.
+The finite-generation and basis helpers above justify the choice.
+Let
+$$
+c=\Delta_D(j_K(z_0))\ne0,\qquad q=g/c^M.
+$$
+The determinant is nonzero by the dual-frame theorem on $L/k$
+applied to the image of the source basis.
+Apply w876214 to $q\ne0$ and choose the positive exponent $e$
+and nonzero $N\in K$ once, before fixing a place of $K$.
+Use the converse of w710439 for $x$ and $D_0$:
+the candidate degree is $Me$ and the element is $N$.
+They satisfy the required positivity and nonzero conditions.
+
+Fix a relative discrete place $V$ of $K/k$.
+Choose the height representative $h$ for $x$ as above.
+The frame alternative for $D_0$ at $V$ supplies two cases.
+If every element satisfies the degree-one local determinant bound,
+take an element of valuation $\max(1,v_V(N)H_V(x))$
+by surjectivity of the valuation.
+The corresponding integral tuple has determinant value at least that maximum.
+The first ordered-group inequality, with $m=Me$,
+gives the required height-weighted witness for $N$.
+No extension to $L$ is needed in this case.
+
+Otherwise choose an adapted tuple $u$ at $V$
+whose distinguished coordinate $u_i$ is a uniformizer.
+To apply the minimal-polynomial comparison,
+the proof establishes for every valuation ring $O$ of $L$
+whose comap is $V$ the bound
+$$
+v_O(q)\le v_O(j_K(\Delta_{D_0}(u)^M/h)).
+$$
+The image $j_K(u)$ is an adapted basis at $O$ by the preceding helpers.
+The adapted-basis theorem then makes $O$ a relative discrete place over $k$
+and supplies the local logarithmic determinant estimate for its adapted basis.
+It does not require the image of the uniformizer of $V$
+to be a uniformizer of $O$.
+Choose a tuple $y$ witnessing the given inequality for $g$ at $O$.
+Let $D_2$ be the frame on $L/k$ dual to $j_K(u)$
+and $D_1$ the frame on $K/k$ dual to $u$.
+
+Changing the frame on $L$ gives
+$$
+\Delta_D(y)=
+\Delta_D(j_K(u))\,\Delta_{D_2}(y)
+=c\,j_K(\Delta_{D_0}(u))\,\Delta_{D_2}(y),
+$$
+using the algebraic-extension chain rule with $z_0$.
+To apply the last ordered-group inequality it remains to show, for every $l$,
+$$
+v_O(\Delta_{D_2}(y))\le H_O(j_K(w_l)).
+$$
+There are two cases for each $l$ separately.
+
+If all coordinates of $j_K(w_l)$ lie in $O$, the given primitive
+element and relation for $l$ satisfy the étale-type hypothesis at $O$.
+Every $D_{1,a}$ preserves $V$ by w951829 applied
+to the adapted uniformizer tuple $u$:
+its values on the base field and the tuple are zero or one.
+The corresponding $D_{2,a}$ agrees with $D_{1,a}$ on the image of $K$
+by the dual frame restriction identity.
+Thus its values on the image of the elements of $K$ lying in $O$
+belong to $O$.
+Apply the étale derivation theorem w584885 with base $K$,
+the supplied primitive element and polynomial.
+The generated field is all of $L$, so $D_{2,a}$ sends every element
+of $O$ into $O$.
+Here the derivations are restricted to $\mathbb Z$ as required by w584885.
+All entries of the derivative matrix on the integral tuple $y$ are therefore
+integral, and the determinant has value at most one.
+Since the height is at least one, this proves the desired inequality.
+
+If some coordinate of $j_K(w_l)$ is outside $O$,
+the adapted-basis logarithmic bound supplies
+$$
+v_O(\Delta_{D_2}(y)j_K(u_i))<1,
+$$
+because $y$ is integral.
+Apply v798554 to the uniformizer $u_i$ of the source place $V$.
+It bounds the determinant value by $H_O(j_K(w_l))$.
+This second branch uses the source uniformizer comparison
+rather than requiring an étale generator at $O$.
+
+The original inequality for $g$, together with the changed determinant,
+now has the form of v395425:
+the large height is $H_O(j_K(x))$,
+the smaller height representative is $v_O(j_K(h))$,
+the coefficient is $v_O(c)$,
+and the $M$ auxiliary factors bound $v_O(\Delta_{D_2}(y))$.
+Both values to be cancelled are nonzero because $c,h\ne0$.
+The result is the asserted comparison of $q=g/c^M$
+with $j_K(\Delta_{D_0}(u)^M/h)$.
+Since this is true at every extension $O$ of $V$,
+the chosen minimal-polynomial estimate yields
+$$
+v_V(N)\le
+\left(\frac{v_V(\Delta_{D_0}(u))^M}{v_V(h)}\right)^e.
+$$
+By the defining choice of $h$, $v_V(h)=H_V(x)\ge1$.
+Use v224196 and $e>0$ to reduce the denominator power from $e$ to one.
+This gives
+$$
+v_V(N)\le H_V(x)^{-1}v_V(\Delta_{D_0}(u))^{Me}.
+$$
+The tuple $u$ is integral at $V$ by adaptedness.
+Both cases therefore supply the witness required by w710439,
+with the same fixed element $N$ and degree $Me$ for every $V$.
+This proves w164138 and finishes the algebraic descent input.
+
+These proofs enter the top-level general-type package through
+[P.M30292 69–72, 78–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L69-L79):
+the local scalar comparison, the equivalent witness criterion,
+ascent, the minimal-polynomial estimate and the chart-dependent descent.
+The subsequent purely transcendental and general coefficient-field
+descent arguments are distinct steps; the present argument is not
+a proof that every base change reflects general type without hypotheses.
+
 ### Transferring general type back from a specialization
 
 The input in P.M16746 (the predicate now named `GeneralTypeFromSpecialization`) is proved by [P.M31477 6–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31477.lean#L6-L15), original `w352298`. It concerns two field towers $k\subseteq F\subseteq L$ and $k\subseteq F'\subseteq L'$ in characteristic zero. The tuples $\eta,p$ generate $F,F'$ over $k$, and $w,w'$ generate $L,L'$ over their respective base fields. Write $I(\eta)$ and $I(p)$ for their polynomial evaluation kernels over $k$. The input is $I(\eta)\subseteq I(p)$, not equality.
