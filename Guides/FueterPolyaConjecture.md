@@ -549,10 +549,45 @@ and `L` supplies the exceptional polynomial for the cubic route.
 
 This translation verifies every cited line above directly from the recovered
 source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here:
+sites. Their own proofs were not inspected here, apart from the one component
+traced next.
 
-- The components inside the three supply proofs (`05/P.M48583:18–29`):
-  `w039471`, `w522608`, `w642079`, and the extracted components from
+One component is traced here. `w642079` (`05/P.M82456`, reading name
+[`integral_dichotomy_from_basis_bounds`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L140-L152))
+has type `IntegralDichotomyFromDualBasisBounds`
+([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L22-L24)):
+the derivation input, a regular dual basis existence statement, a trace dual
+criterion, and differential basis properties together imply the dichotomy
+`v209832`. The proof discards the derivation input. It applies the existence
+statement at $x$ to get basis data $\mathcal B$ with $\mathcal B.t = x$ whose
+scaled dual coefficients $\mathcal B.s\ a = x^{a_2} \mathcal B.\mathrm{dual}\ a_1$
+are all regular differential coefficients
+([`IntegralBasisData`](../Edition/P/Consequences/C/CurveDifferentialsAndTaylorDeterminants.lean#L17-L44)).
+It then splits on whether the index type
+$\mathcal B.\mathrm{Index2} = \sum_l \mathrm{Fin}(\mathcal B.d\ l - 1)$ is a
+subsingleton. If it is,
+[`exists_independent_integral_family`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L117-L138)
+gives the first alternative: a $k$-independent family of length
+$\mathrm{finrank}\ k⟮x⟯\ K$ containing $x$, integral over $k[x]$, with each
+$\varphi_i / x$ integral over $k[x^{-1}]$. Its index choice sends $l = 0$ to
+$x$, an index with $\mathcal B.d\ l = 1$ to the basis vector
+$\mathcal B.\omega\ l$, and every other index to $1$. The subsingleton
+hypothesis makes this choice injective: two nonzero indices with
+$\mathcal B.d\ l \ne 1$ would each give an element $(l, 0)$ of `Index2`, so
+they coincide. If `Index2` is not a subsingleton, two distinct indices $a, b$
+give $\alpha = \mathcal B.s \circ ![a, b]$. Independence of $\alpha$ is the
+first differential basis property composed with the injective map $![a, b]$.
+The trace bound is the forward direction of the trace dual criterion at each
+$\alpha_i$: regularity of $\alpha_i$ puts
+$\alpha_i \cdot \mathrm{KaehlerDifferential.D}\ k\ K\ x$ in the local span at
+every valuation containing $k$, which supplies the criterion's hypothesis.
+The valuation bound $O.\mathrm{valuation}(x \alpha_i) < 1$ at valuations with
+$x \notin O$ is
+[`valuation_t_mul_regular_coeff_lt_one`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L63-L89)
+applied to the same regularity.
+
+- The remaining components inside the three supply proofs (`05/P.M48583:18–29`):
+  `w039471`, `w522608`, and the extracted components from
   `w439130.w340962`, `w439130.V.v651840`, and `w387988.w897473`.
 - The valuation conditions `w534333` and `P.w317210` at
   `05/P.M89084:37–40` and the exceptional-polynomial condition
