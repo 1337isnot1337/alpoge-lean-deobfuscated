@@ -640,10 +640,22 @@ $x \notin O$ is
 [`valuation_t_mul_regular_coeff_lt_one`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L63-L89)
 applied to the same regularity.
 
+The three extracted hypotheses are supplied in `05/P.M48583` itself. Each one is a short composition. The applications above then consume them.
+
+**Finiteness hypothesis.** [`pairing_arithmetic_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L23-L24) has type `RegularFormsPointFiniteness`. It applies `regular_forms_from_bombieri_lang`, traced above, to the third component of the atlas bounds. That component comes from `certificate_search_and_atlas_bounds` applied at its own first component, the certificate search totality.
+
+The same component feeds `bombieri_lang_of_computable_bounds` in the scheme-setting module. So the finiteness hypothesis rests on the chart height bounds, not on a separate imported statement. The atlas bounds theorem is cited by statement here.
+
+**Derivation hypothesis.** [`pairing_extension_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L26-L28) has type `LogDerivativeIntegralityUnderAlgebraicity`, the input `w306930`. It applies `padic_bound_from_log_deriv_control`, traced above, to one control statement.
+
+That control statement is `algebraic_control_from_root_bounds` applied to three root estimates. They are the simple root bound, the separated root coefficient bound, and the nearest root critical point bound. Each estimate is cited by statement here.
+
+**Dichotomy hypothesis.** [`pairing_curve_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L30-L34) has type `FunctionFieldIntegralDichotomy`. It applies `integral_dichotomy_from_basis_bounds`, traced above, to four inputs. The first is the derivation hypothesis just supplied, so the dichotomy proof receives it and discards it, as noted above.
+
+The other three inputs all come from `trace_dual_denominator_bounds`. It feeds the regular dual basis construction, with the two-chart integral basis existence as the other argument. It also serves directly as the trace dual criterion. And it feeds the differential basis properties construction. Those three constructions are cited by statement here.
+
 The following inputs are used at their statements.
 
-- The hypotheses extracted at `05/P.M48583:18–29` from
-  `w439130.w340962`, `w439130.V.v651840`, and `w387988.w897473`.
 - The valuation conditions `w534333` and `P.w317210` at
   `05/P.M89084:37–40` and the exceptional-polynomial condition
   `w342071` at `05/P.M89084:71–72`.
