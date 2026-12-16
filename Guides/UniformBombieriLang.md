@@ -73,6 +73,319 @@ $$
 The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,100,g)$ by the indexed `Control` arithmetic. This is the growth requirement of `ExceptionalOrBoundedHeight` (P.M16746 26–28). The inputs for regular ratio generation, adapted valuation bases and the recursive projective estimate come from earlier parts of the published proof.
 
 
+### Completing the dimension induction for the degree of a basis witness
+
+The geometric induction step used in the double-exponential bound is w922810 in P.M61470 119.
+It is proved by w872102 in [P.M34301 8–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M34301.lean#L8-L42).
+The numerical recurrence applied afterwards does not replace this proof: the step compares the lower growth estimate for the graded sections with an upper estimate obtained by descending through intermediate fields.
+The induction hypothesis is a bound $b(d)$ in each smaller dimension $d<n$, in the version that does not require relative algebraic closedness of the base.
+The conclusion in dimension $n$ initially requires that algebraic elements over $k$ in $K$ belong to $k$.
+The removal of that condition is a separate theorem at the end of this passage.
+The box extraction and the basis-degree bound of a box are used below through their original interfaces w310173 and w018890.
+
+#### The upper growth estimate by field descent
+
+In [P.M84011 11–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84011.lean#L11-L21), let $K/k$ have characteristic zero and let $U$ be a $k$-submodule of $K$.
+Write $r_F(i)$ for the dimension over an intermediate coefficient field $F$ of the $F$-span of $U^i$.
+The submodule power $U^i$ uses multiplication in $K$.
+Fix a nonnegative real constant $C$ and a positive antitone function $\tau$ on the natural numbers.
+The hypothesis concerning boxes over proper smaller-dimensional intermediate fields is
+$$
+\operatorname{trdeg}_F K=d<n,\quad
+\operatorname{Box}(k,F,U^j,N),\quad j>0
+\quad\Longrightarrow\quad \tau(d)N\le j,
+$$
+with the relative algebraic closedness condition on $F$ as in the source.
+The extraction input at a field $F$ of positive remaining transcendence degree supplies a nontrivial intermediate extension $F'$ that is relatively algebraically closed in $K$.
+It supplies a positive integer $j'$, a real number $r\ge0$, and a rank comparison for every intermediate field $E/F$ of transcendence degree $q$:
+$$
+r_F(i)\le(ri+1)^q r_E(i)
+\qquad(i>0,\ j'\mid i).
+$$
+It also supplies positive integers $J',N'$ with a box over $F'$ in the $J'$th power of the $F$-span of $U$ and $rJ'\le CN'$.
+The divisibility condition on $i$ is part of the extraction input and is retained in the induction.
+
+The strong induction variable in v113546 is the remaining transcendence degree $d=\operatorname{trdeg}_F K$.
+At an intermediate stage the data include a positive modulus $j$, an exponent $J$ and a positive box size $N$.
+There is a box over $F$ in $U^J$, and a nonnegative real parameter $\rho$ with
+$$
+\rho J\le(n-d)CN.
+$$
+For all positive $i$ divisible by $j$, the accumulated estimate is
+$$
+r_k(i)\le P_d(i)r_F(i),\qquad
+P_d(i)=\prod_{x=d}^{n-1}(nCi/\tau(x)+1).
+$$
+If $J\ne0$, the stronger estimate for an intermediate $E/F$ of transcendence degree $q$ is
+$$
+r_k(i)\le P_d(i)(\rho i+1)^q r_E(i).
+$$
+All the product factors are nonnegative because $C\ge0$, $\tau(x)>0$ and $i\ge0$.
+These two rank inequalities are separately carried as induction hypotheses; the stronger one is not required when $J=0$.
+
+At $d=0$, the algebraicity criterion for transcendence degree zero says that $K/F$ is algebraic.
+Since $F$ is relatively algebraically closed in $K$, every element belongs to the image of $F$.
+Thus the dimension of $K$ over $F$ is one.
+This is how the source obtains finite dimension even though finite dimension was not a general hypothesis of the descent.
+Every $F$-span of $U^i$ consequently has dimension at most one.
+For any lower cutoff $m$, the index $i=j(m+1)$ is positive, divisible by $j$, and at least $m$.
+Apply the accumulated estimate and replace $r_F(i)$ by one.
+The interval of indices in $P_0(i)$ is precisely the initial range of length $n$.
+This proves the frequently-at-top conclusion in the base case, not a bound for every $i$ without its divisibility constraint.
+
+For positive $d$, apply the extraction input at $F$.
+Write $d'=\operatorname{trdeg}_{F'}K$.
+The strict dimension drop follows from the nontriviality of $F'/F$ together with the relative algebraic closedness condition on $F$.
+Write $d=p+d'$ with $p\ge1$.
+The tower identity for transcendence degree gives $\operatorname{trdeg}_F F'=p$.
+We must preserve the old rank information while using the new extraction comparison.
+The source chooses a nonnegative parameter $s$ with $s\le r$, $sJ\le(n-d)CN$ and the stronger rank estimate with factor $(si+1)^q$ for indices divisible by $jj'$.
+If $rJ\le\rho J$, choose $s=r$.
+Then the bound on $sJ$ follows from the previous budget.
+Compose the previous accumulated rank inequality with the new extraction comparison at $E$.
+The required indices are multiples of both moduli, as follows from divisibility by their product.
+If $rJ>\rho J$, choose $s=\rho$.
+Since $J\ge0$, this inequality implies $\rho<r$.
+It also implies $J\ne0$, so the previous stronger rank estimate is available.
+The source uses exactly that estimate in this case.
+The choice avoids increasing the old budget when bringing the new rank comparison into the induction.
+
+The boxes are combined in [P.M84011 45–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84011.lean#L45-L57).
+The new box over $F'$ can be raised to the $N$th power, multiplying its size by $N$.
+The old box over $F$ can be raised to the $N'$th power, multiplying its size by $N'$.
+The box-stability input w230998 then combines them along the field tower.
+The new box over $F'$ has exponent $JN'+J'N$ and size $NN'$.
+In rewriting the submodule in the extraction input the source uses w066715:
+the $i$th power of the $F$-span of $U$ equals the $F$-span of $U^i$.
+This identity follows from the product-of-spans identity and the transitivity of scalar extension for spans.
+It is used here to ensure that the combined box concerns powers of the original $k$-submodule.
+The nonnegative parameter $s$ satisfies
+$$
+s(JN'+J'N)
+\le (n-d)CNN'+CNN'
+\le (n-d')CNN'.
+$$
+The first summand uses $sJ\le(n-d)CN$.
+The second uses $s\le r$ and $rJ'\le CN'$.
+The last inequality uses $d-d'=p\ge1$.
+The calculation is valid also when $J=0$.
+Both $N$ and $N'$ are positive.
+
+The hypothesis on boxes over smaller-dimensional fields applies to $F'$ viewed as an intermediate field over $k$.
+It bounds $\tau(d')NN'$ by $JN'+J'N$.
+Multiply by $s\ge0$ and combine with the previous inequality.
+Cancel the positive factor $NN'$ to obtain
+$$
+s\tau(d')\le(n-d')C\le nC.
+$$
+For every $x$ in the interval $d'\le x<d$, antitonicity gives $\tau(x)\le\tau(d')$.
+Thus $s\tau(x)\le nC$.
+Dividing by the positive $\tau(x)$ and multiplying by the nonnegative $i$ gives
+$$
+si+1\le nCi/\tau(x)+1.
+$$
+Multiplying these $p$ inequalities yields a bound for $(si+1)^p$ by the product of the new factors on the interval $[d',d)$.
+Combining this product with the old $P_d(i)$ gives $P_{d'}(i)$.
+For an intermediate field $E/F'$ of transcendence degree $q$, the tower formula gives $\operatorname{trdeg}_F E=p+q$.
+Apply the stronger estimate with exponent $p+q$ and absorb the first $p$ factors just as above.
+The remaining factor is $(si+1)^q$.
+For $E=F'$ the remaining exponent is zero, giving the ordinary accumulated estimate.
+This establishes both rank inequalities for the next induction stage.
+The modulus is now $jj'$, the box is the combined one, and the parameter is $s$.
+The strict decrease to $d'$ permits the strong induction hypothesis.
+No bound on the number of descent stages other than the dimension decrease is needed.
+The resulting conclusion is
+$$
+\exists^\mathrm{freq} i\to\infty:\quad
+r_k(i)\le \prod_{x<n}(nCi/\tau(x)+1).
+$$
+
+#### Using the explicit intermediate-field extraction theorem
+
+The wrapper w102136 in [P.M45922 9–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45922.lean#L9-L31) supplies the extraction input required by v113546.
+Here $K/k$ is finitely generated, $k$ is relatively algebraically closed in $K$, $U$ is finitely generated and nonzero, and its ratios generate $K$.
+The constant for the descent is $C=2^{2(n+2)^2}$.
+For any coefficient field $F$ encountered in the descent, $K/F$ remains finitely generated: use the same finite generating set as for $K/k$.
+The $F$-span of $U$ is finitely generated by the same finite set of vectors as the original $k$-span.
+Its ratios generate $K$ over $F$ since the original ratios already generate over $k$.
+Characteristic zero transfers from $k$ to $F$ by injectivity of the algebra map.
+Apply w310173 to this span in dimension $d$.
+It returns a nontrivial relatively algebraically closed field $F'$ and positive parameters $j,T,j'$ together with a box of size $N$.
+The rank comparison w915899 concerns powers of the $j$th power of the $F$-span.
+Its parameter $T$ is a natural number.
+For indices $i$ divisible by $j$ write $i=ja$.
+The rank comparison becomes the desired estimate with real parameter $r=T/j$:
+$$
+r_F(i)\le(ri+1)^q r_E(i).
+$$
+The equality of the two versions of the span under scalar extension is w066715.
+The equality $r(ja)=Ta$ uses $j>0$.
+The box exponent for the original $F$-span is $J=jj'$.
+The quantitative part of w310173 gives $Tj'\le 2^{2(d+2)^2}N$.
+Positivity of $T,j'$ forces $N>0$.
+Since $d\le n$, the right-hand constant is at most $C$.
+Consequently $rJ=Tj'\le CN$, as required by the abstract descent.
+The wrapper starts that descent with $F=k$, $d=n$, $j=1$, $J=0$, $N=1$, $\rho=0$.
+The trivial box condition follows from nonvanishing of the zeroth submodule power and the first clause of w230998.
+The accumulated product is empty and the rank comparison reduces to the identity for a $k$-span.
+The stronger estimate has the false premise $J\ne0$.
+This proves w108477 with the exact constant in its statement.
+
+#### Choosing the least degree and the shifted induction weights
+
+Return to [P.M34301 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M34301.lean#L8-L22).
+There is some witness degree $l'$; choose the least degree $l$ satisfying $L_l(D,\mu)$.
+In particular $l>0$.
+Set $\beta(0)=1$ and $\beta(d+1)=b(d)$.
+Monotonicity follows at zero from $b(0)>0$ and at successors from monotonicity of $b$.
+Thus every $\beta(d)$ is positive.
+The original product over the smaller dimensions equals the product over the shifted range:
+$$
+\prod_{d<n} b(d)=\prod_{d<n+1}\beta(d).
+$$
+Put $A=32(n+3)^3$.
+The proof splits according to whether $l\le2A\beta(n)$.
+The small case is the numerical lemma w445136 in P.M63908 47–50.
+Since every other factor is at least one, $\beta(n)$ is at most the product of all the shifted weights.
+The numerical size estimate described below bounds $2A$ by $2^{4(n+3)^3}$.
+This immediately gives the required induction bound in that case.
+
+In the other case $l>2A\beta(n)$.
+The auxiliary field is $M=K(Y)$ with $Y$ the rational-function indeterminate.
+The lemma v439092, [P.M63908 8–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L8-L17), proves its finite generation over $k$, the transcendence-basis condition for the tuple $(Y,z)$ and relative algebraic closedness of $k$ in $M$.
+Finite generation uses generation of $M$ by the single indeterminate over $K$ and the tower rule.
+The new indeterminate is a transcendence basis over $K$, so combining the bases and reindexing by the option type gives the displayed basis over $k$.
+For the last property an element of $M$ algebraic over $k$ is algebraic over $K$.
+A rational function that is not constant is transcendental over $K$.
+Therefore this element is a constant from $K$, and relative algebraic closedness of $k$ in $K$ puts that constant in $k$.
+The source chooses a dual derivation frame on $M$ for this enlarged basis.
+The graded-span growth input w329354 yields a positive $J$ and a submodule
+$$
+U=v844034(D,\mu,Y,2lJ)
+$$
+whose ratios generate $M$.
+Its powers satisfy the lower estimate
+$$
+l(iJ)^{n+1}\le(n+1)!r_k(i)
+$$
+for every positive $i$.
+The submodule is finitely generated and nonzero.
+Indeed the lower estimate at $i=1$ excludes the zero submodule since $l,J>0$.
+The product rule for the graded spans proves by induction that the $(j+1)$st power of the span at degree $c$ is contained in the span at degree $(j+1)c$.
+
+To apply the upper growth bound in dimension $n+1$, choose
+$$
+\tau(d)=\frac1{4A\beta(d)J}.
+$$
+All denominators are positive.
+Monotonicity of $\beta$ gives antitonicity of $\tau$.
+We must check the box hypothesis for every relatively algebraically closed intermediate $F$ with $\operatorname{trdeg}_F M=d<n+1$.
+Suppose there is a box over $F$ in $U^j$ of size $N$, where $j>0$.
+If $N=0$, the required inequality is immediate.
+Otherwise the power containment for graded spans carries the box into the graded span of degree $w=2ljJ$.
+The source performs this by composing the witness inclusion in the box data with the submodule power containment.
+The degree is positive.
+Let $t=\lfloor w/N\rfloor+1$, so $w\le tN$.
+The box degree theorem w018890 now supplies a basis witness of degree $m\le A\beta(d)t$.
+For $d=d'+1$ its required smaller-dimensional bound is $b(d')=\beta(d)$, available because $d'<n$.
+For $d=0$ no such predecessor hypothesis is needed.
+The other hypotheses are exactly those of the box degree theorem: positive bound, relative algebraic closedness over $F$, and the specified transcendence degree.
+Leastness of $l$ implies $l\le m$.
+Since $\beta(d)\le\beta(n)$, the large case implies $2A\beta(d)<l$.
+
+The arithmetic lemma v455516, [P.M63908 18–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L18-L22), now applies with $C=A\beta(d)$.
+It assumes $2C<l$ and $l\le C(\lfloor2ljJ/N\rfloor+1)$.
+Multiplying the latter inequality by $N$ and using the division remainder bound gives
+$$
+lN\le C(2ljJ+N).
+$$
+The first hypothesis gives $2CN\le lN$.
+Combining these inequalities gives $lN\le4CljJ$ and hence $N\le4CjJ$, since $l>0$.
+This is precisely $\tau(d)N\le j$.
+Thus every box required by the upper growth theorem has the needed inequality.
+The argument uses the least witness degree in an essential way; an arbitrary degree with a witness would not provide the lower bound $l\le m$.
+
+#### Comparing the upper and lower growth bounds
+
+The lemma v655071 in [P.M63908 32–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L32-L46) compares the lower estimate with the frequently-at-top upper estimate in dimension $n+1$.
+Choose one positive integer $i$ at which the upper estimate holds.
+There is such an integer because the upper estimate holds frequently at the at-top filter.
+Writing $D_0=(n+1)2^{2(n+3)^2}$, the upper factors are
+$$
+D_0 i\,4A\beta(d)J+1.
+$$
+The expression is a natural number cast to the reals, so the inequality converts back to the natural-number rank bound.
+Each product term without the final one is positive.
+Hence adding one is at most doubling that term.
+The resulting bound for each factor is $D_0\,8A\,\beta(d)(iJ)$.
+Multiplying over $d<n+1$ yields
+$$
+r_k(i)\le (D_0\,8A)^{n+1}
+(iJ)^{n+1}\prod_{d<n+1}\beta(d).
+$$
+Substitute into the lower estimate and cancel the positive power $(iJ)^{n+1}$.
+This gives
+$$
+l\le(n+1)!(D_0\,8A)^{n+1}
+\prod_{d<n+1}\beta(d).
+$$
+The constant estimate size, [P.M63908 23–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L23-L31), bounds the first two factors by $2^{4(n+3)^3}$.
+It uses $n+3\le2^{n+3}$, $n+1\le2^{n+3}$ and $(n+1)!\le(n+1)^{n+1}$.
+Replace each of the factors $n+1$ and $n+3$ by those powers of two, while keeping the explicit powers $8=2^3$ and $32=2^5$.
+The exponent after collecting powers is bounded above by $4(n+3)^3$ using the nonnegativity of $n^2,n^3$.
+The same size estimate also bounds $2A$ in the small case: the other factors of the size expression are positive and its exponent $n+1$ is positive.
+Both cases therefore give the original result
+$$
+l\le 2^{4(n+3)^3}\prod_{d<n}b(d).
+$$
+This completes w872102 and explains the factor in the subsequent numerical recurrence.
+
+#### Removing relative algebraic closedness without changing the degree
+
+The second assembly w547041 in [P.M02004 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02004.lean#L8-L22) takes a bound valid under relative algebraic closedness and proves the version without that hypothesis.
+It does not enlarge the bound.
+Take $F$ to be the relative algebraic closure of $k$ in $K$.
+The construction w220534 in [P.M81389 13–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81389.lean#L13-L23) supplies the field and scalar-tower structures with $F$ finitely generated over $\overline{\mathbb Q}$ and $K$ finitely generated over $F$.
+The finite generation of the relative algebraic closure as an intermediate field follows from finite generation of $K/k$.
+The algebraic closure here means the subfield of elements of $K$ algebraic over $k$, not a separately adjoined algebraic closure of $K$.
+An element of $K$ algebraic over $F$ is algebraic over $k$ by transitivity and hence belongs to $F$.
+Thus $F$ is relatively algebraically closed in $K$.
+Because $F/k$ is algebraic, a tuple is a transcendence basis over $k$ if and only if it is one over $F$.
+
+The relative discrete valuation conditions over the two fields also agree by w628036, [P.M81389 7–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81389.lean#L7-L12).
+The discrete-valuation-ring condition is unchanged.
+If the ring contains $k$, every element of $F$ is integral over $k$ and therefore integral over the ring.
+A valuation ring is integrally closed in its fraction field, so it contains the image of $F$.
+The reverse containment follows by the scalar-tower identity.
+The equivalence is for the same valuation subring of $K$, not for a choice of a new extension of that valuation.
+In particular the generic-multiplicity-one hypothesis transfers using the same finite set of witnesses.
+
+Choose a derivation frame $D'$ over $F$ dual to the original coordinate tuple.
+This is possible by preservation of the transcendence basis.
+The frame comparison clause of w605964 gives $c\ne0$ and an equivalence of local determinant bounds over $F$ after multiplying by $c^m$ at degree $m$.
+Using the equivalence of relative valuation conditions and commuting $c^m$ with the uniformizer twist gives
+$$
+gc^m\in R_m(D',\mu)\quad\Longleftrightarrow\quad
+g\in R_m(D,\mu).
+$$
+The membership equivalences with the adapted predicates are used at both ends of this calculation.
+For a witness at degree $m$ over $k$, replace its nonzero multiplier $g$ by $gc^m$.
+The coordinate tuple remains a transcendence basis over $F$.
+For each product with a basis coordinate, the membership equivalence gives membership in the new section space.
+Conversely for a witness over $F$, divide its multiplier by $c^m$.
+Nonvanishing and the inverse membership equivalence follow because $c\ne0$.
+Both directions preserve the witness degree exactly.
+Apply the original bound over $F$ using the transferred witness, the same positive weights, and the same dimension.
+Its output degree is within the unchanged bound, and the inverse witness transport gives a witness at that degree over $k$.
+This is w491596, which is applied after each geometric induction step in the numerical assembly of the double-exponential bound.
+
+See [the upper growth descent](../Edition/P/UniformPoints/S/SubspaceGrowthByFieldDescent.lean#L14-L81),
+[its explicit wrapper](../Edition/P/UniformPoints/E/ExplicitSubspaceGrowthBound.lean#L14-L36),
+[the comparison of lower and upper growth](../Edition/P/UniformPoints/C/CountingBoundsForPositiveWeights.lean#L13-L55),
+[the dimension induction](../Edition/P/UniformPoints/T/TranslationAndVolumeAssembly.lean#L13-L47),
+[the relative algebraic closure](../Edition/P/UniformPoints/A/AlgebraicBaseChangeAndDimension.lean#L12-L28),
+and [the witness transport](../Edition/P/UniformPoints/G/GradedBoundsUnderBaseExtension.lean#L13-L27).
+
 ### Why sufficiently high regular ratios generate the function field
 
 The ratio-generation theorem used to choose the common denominator below is not merely a consequence of the definition of general type.
