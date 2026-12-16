@@ -6699,6 +6699,223 @@ Because the prime was arbitrary in the joint eventual conditions, the conclusion
 [P.M30292, lines 92–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L92-L94) records the assembly: w039880 is w369628 by v233583; w859924 is w859282 by w446696; and w824007 applies w067502 to those two assertions and the frame existence and restriction inputs w018664 and w617276.
 The result is the key spanning step used later in the fibre-power argument.
 
+### Cartier operators on independent products and their reduction spans
+
+The preceding certificate and filtration statements concern one extension $R/\Omega$.
+To propagate the spans to several embeddings of $R$ into a common field $L$, the original proof introduces the product compatibility statement w743359.
+Its definition is [P.M32608 29–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L29-L31) ([reading 35–37](../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L35-L37)).
+The two conclusions are different: containment of the Cartier image in a product of target submodules, and equality after adjoining a bounded power of the span of the base coordinates.
+The latter uses the additional Cartier image condition on the original factor.
+Neither conclusion asserts that the Cartier operator is multiplicative.
+
+#### The coefficientwise Cartier expansion
+
+For [P.M99007 13–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L13-L35) ([reading 18–40](../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L18-L40)), original w066486, write $t=(t_l)_{l\in\sigma}$ for the base tuple in $\Omega$ and $y=(y_j)_{j\in\tau}$ for the relative tuple in $R$.
+Let $\iota_i:R\to L$ be the given $\Omega$-embeddings, indexed by the finite set $I$.
+Use $C_0,C_R,C_L$ for the three specified Cartier operators, respectively on the tuples $t$, $(t,y)$ and $(t,\iota_i(y_j))_{i,j}$.
+All three have the same characteristic parameter $p$.
+The source assumes their Cartier properties, not an arbitrary family of additive maps.
+
+A multi-index $\gamma$ on the disjoint union $\sigma\sqcup\tau$ takes values in $\operatorname{Fin}(p)$.
+The Cartier expansion property of $C_R$ gives, separately for each $g_i\in R$, a family of coefficients $h_i(\gamma)\in R$ with
+$
+g_i=\sum_\gamma h_i(\gamma)^p
+\left(\prod_l t_l^{\gamma(l)}\right)
+\left(\prod_j y_j^{\gamma(j)}\right).
+$
+The products involving $t$ are interpreted through the structure map into $R$.
+The same expansion is made for every $i$.
+No compatibility among the chosen coefficients $h_i$ is required.
+
+Apply $\iota_i$ to each equality and multiply the resulting finite sums.
+Since each $\iota_i$ fixes $\Omega$, the base-coordinate monomials can be collected into one coefficient.
+An index for the resulting sum is a family $\Gamma=(\gamma_i)_{i\in I}$.
+For this family put
+$
+a_\Gamma=\prod_i\prod_l t_l^{\gamma_i(l)},\qquad
+H_\Gamma=\prod_i\iota_i(h_i(\gamma_i)),\qquad
+Y_\Gamma=\prod_{i,j}\iota_i(y_j)^{\gamma_i(j)}.
+$
+Then
+$
+\prod_i\iota_i(g_i)=\sum_\Gamma H_\Gamma^p(a_\Gamma\cdot Y_\Gamma).
+$
+Here the coefficient $a_\Gamma$ is in $\Omega$, whereas $H_\Gamma$ and $Y_\Gamma$ are in $L$.
+The factorization uses multiplicativity of the embeddings and of the $p$th power, before applying the Cartier operator.
+It does not use multiplicativity of the operator.
+
+Multiply this equality by $c\in\Omega$.
+Additivity of $C_L$ and its Frobenius-semilinearity transform the summand with index $\Gamma$ into
+$
+H_\Gamma C_L(ca_\Gamma Y_\Gamma).
+$
+The relative-monomial rule w392675, invoked at original line 27, says that this term is zero unless
+$
+\gamma_i(j)+1=p\qquad\text{for every }(i,j)\in I\times\tau.
+$
+For a surviving index its coefficient is $C_0(ca_\Gamma)$.
+Define
+$
+w(c,\Gamma)=
+\begin{cases}
+C_0(ca_\Gamma),&\text{if every relative exponent is }p-1,\\
+0,&\text{otherwise}.
+\end{cases}
+$
+The source defines this function before choosing the expansions of the $g_i$.
+In particular it depends only on the frame, the multi-index, and the scalar.
+
+To express the remaining factors using $C_R$, use the reversed indices in $\operatorname{Fin}(p)$.
+The value of the reversed index is $p-1-\gamma(l)$.
+Define
+$
+u(\gamma)=\prod_l t_l^{p-1-\gamma(l)}.
+$
+The reversal is applied only to the base exponents in this definition.
+On a surviving index all relative exponents already equal $p-1$, so their reversed indices have value zero.
+The complementary-monomial extraction property of $C_R$ therefore gives
+$
+C_R(u(\gamma_i)g_i)=h_i(\gamma_i).
+$
+The source obtains this by rewriting the original expansion with the complementary-monomial identity at lines 32–34.
+The factor belonging to a relative coordinate in that identity is one because its complementary exponent is zero.
+Substituting into the product of embedded coefficients gives the claimed expansion
+$
+C_L\left(c\prod_i\iota_i(g_i)\right)
+=\sum_\Gamma w(c,\Gamma)
+   \prod_i\iota_i\bigl(C_R(u(\gamma_i)g_i)\bigr).
+$
+If an index does not satisfy the relative condition, both sides of the summand comparison are zero by the definition of $w$ and the relative-monomial rule.
+This completes the two branches of the termwise equality.
+The formula expresses the large Cartier image through a finite sum of products of the smaller Cartier images.
+
+#### A submodule power which contains all complementary base monomials
+
+The separate elementary lemma w318077 is [P.M99007 37–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L37-L42) ([reading 42–47](../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L42-L47)).
+Let $T$ be a $k$-submodule of a field, containing $1$ and each member of a finite tuple $t$.
+For $\gamma:\sigma\to\operatorname{Fin}(p)$, the factor $t_l^{\gamma(l)}$ belongs to $T^{\gamma(l)}$.
+The remaining $p-1-\gamma(l)$ factors can be filled by powers of the element $1\in T$.
+Consequently
+$
+t_l^{\gamma(l)}=
+t_l^{\gamma(l)}1^{p-1-\gamma(l)}
+\in T^{p-1}.
+$
+The subtraction is legitimate because the index is strictly below $p$.
+Taking the product over $l$ gives
+$
+\prod_l t_l^{\gamma(l)}\in T^{|\sigma|(p-1)}.
+$
+The use of the unit is essential: without it a smaller submodule power need not be contained in a larger power.
+In the application below the base tuple is indexed by $\tau$ rather than $\sigma$, so the exponent becomes $|\tau|(p-1)$.
+
+#### Containment and equality of the product Cartier image
+
+The proof of w743359 is w715666 in [P.M99007 43–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L43-L88) ([reading 48–93](../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L48-L93)).
+For any $\Omega$-submodule $U\subset R$ write
+$
+P(U)=\prod_{i\in I}\iota_i(U)
+$
+for the product submodule of $L$; this is the linear span of products of individual images, not the Cartesian product of the spaces.
+The hypotheses give $\Omega$-submodules $\Theta,F\subset R$ such that $C_R(\Theta)\subset F$.
+The proof first constructs $C_0$ from the given base frame and uses the expansion w066486.
+
+For any family $g_i\in\Theta$ and scalar $c\in\Omega$, each $u(\gamma_i)g_i$ remains in $\Theta$, since $u(\gamma_i)$ is an $\Omega$-scalar.
+Thus $C_R(u(\gamma_i)g_i)$ lies in $F$.
+Its image under $\iota_i$ belongs to the corresponding mapped submodule.
+Each product in the expansion belongs to $P(F)$.
+Closure under scalars and sums puts the complete expression in $P(F)$.
+The product-span criterion at original line 48 now gives
+$
+C_L(cx)\in P(F)\qquad(x\in P(\Theta),\ c\in\Omega).
+$
+Taking $c=1$ yields the first conclusion.
+The stronger assertion with arbitrary $c$ is needed because the product submodule is an $\Omega$-span, and the Cartier operator is not assumed $\Omega$-linear.
+
+For the equality assertion, assume the additional Cartier image condition w813283.
+Its definition is [P.M32608 13–13](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L13) ([reading 19](../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L19)).
+It provides, for each $h\in F$, a witness $g\in\Theta$ such that for every $c\in\Omega$,
+$
+C_R(cg)=C_R\left(c\prod_j y_j^{p-1}\right)h.
+$
+Let $G$ be the given $k$-submodule of $L$ with $\operatorname{span}_\Omega G=P(\Theta)$.
+Set
+$
+T=\operatorname{span}_k\bigl(\{1\}\cup\{t_l:l\in\tau\}\bigr),\qquad
+q=|\tau|(p-1).
+$
+The coordinates in the definition of $T$ are regarded as elements of $L$.
+Since they all come from $\Omega$, extending scalars sends $T$ to the unit submodule $\Omega\cdot1$.
+The inclusion into this unit submodule is checked on each spanning generator.
+The reverse inclusion follows because $1$ is a spanning generator of $T$.
+
+Extension of scalars commutes with submodule multiplication and powers.
+It follows that
+$
+\operatorname{span}_\Omega(T^qG)=P(\Theta).
+$
+Every element of $T^qG$ therefore lies in $P(\Theta)$.
+The containment already proved yields
+$
+\operatorname{span}_\Omega C_L(T^qG)\subseteq P(F).
+$
+The proof of the opposite inclusion does not claim a preimage in $G$ for every element of $P(F)$.
+
+First it proves the auxiliary assertion at original lines 74–78:
+for $x\in\operatorname{span}_\Omega G$ and $c\in\Omega$,
+$
+C_L(cx)\in\operatorname{span}_\Omega C_L(T^qG).
+$
+To check the assertion, reduce by the product-span criterion to $x\in G$ and an arbitrary scalar $c$.
+Expand $c$ over the base monomials using the Cartier frame on $\Omega$:
+$
+c=\sum_\gamma v(\gamma)^p\prod_l t_l^{\gamma(l)}.
+$
+Additivity and Frobenius-semilinearity give
+$
+C_L(cx)=\sum_\gamma v(\gamma)
+ C_L\left(\left(\prod_l t_l^{\gamma(l)}\right)x\right).
+$
+By w318077 the monomial in parentheses lies in $T^q$.
+Each Cartier image in this sum belongs to the generating set of the desired span.
+The coefficients $v(\gamma)$ lie in $\Omega$.
+This verifies the auxiliary assertion without requiring $G$ to be closed under $\Omega$-scalars.
+
+For a generating product $\prod_i\iota_i(h_i)$ of $P(F)$, choose the witnesses $g_i\in\Theta$ supplied by the Cartier image condition.
+Put
+$
+a=\prod_l t_l^{p-1},\qquad
+Y=\prod_j y_j^{p-1}.
+$
+The auxiliary assertion places $C_L(a\prod_i\iota_i(g_i))$ in the desired span.
+To identify this value, apply the formula w066486 with the same scalar $a$ to the two families $g_i$ and $h_i^pY$.
+The witness condition and Frobenius-semilinearity give, for every $u\in\Omega$,
+$
+C_R(ug_i)=C_R(uY)h_i=C_R(u h_i^pY).
+$
+Thus the two sums furnished by w066486 coincide.
+This proves that the Cartier value on the witness product equals the value on the product of the $h_i^pY$.
+
+The product in the second value is
+$
+\prod_i\iota_i(h_i^pY)=
+\left(\prod_i\iota_i(h_i)\right)^p
+\prod_{i,j}\iota_i(y_j)^{p-1}.
+$
+Pull the first factor out of the Cartier operator using Frobenius-semilinearity.
+The remaining Cartier value is
+$
+C_L\left(a\prod_{i,j}\iota_i(y_j)^{p-1}\right)=1.
+$
+This is the relative-monomial rule followed by the base Cartier value at the monomial with every exponent $p-1$.
+The required indices exist because $p>0$; the proof explicitly obtains this from the prime hypothesis.
+The entire value is therefore $\prod_i\iota_i(h_i)$.
+Every generating product of $P(F)$ belongs to the span, proving
+$
+\operatorname{span}_\Omega C_L(T^qG)=P(F).
+$
+The exponent $q$ is determined by the base tuple alone, not by the number of embeddings or by the dimension of $G$.
+
 ### From unit polynomial evaluations to adapted bases
 
 The valuation condition used in the height argument is obtained by [P.M68881 13–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L13-L47) (original `w982965`, reading `adapted_of_unit_polynomial_evaluations`) and [67–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L67-L73) (original `w331963`). Let $K/k$ be a field extension with a transcendence basis $z$ of size $n$, and let $O$ be a valuation subring of $K$ with multiplicative valuation $v$. Suppose $w$ is a tuple of length $r$ with $n\le r+1$, and that
