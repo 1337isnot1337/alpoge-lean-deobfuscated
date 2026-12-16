@@ -355,6 +355,97 @@ Bq(\sum_in_iP_i)$, from gap plus non-torsion. Assembly closes it: `P.min` is
 and `reg2` of it is the Gram bound
 ([GroundRelationConditionAssembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L228-L229)).
 
+### 3. Over the ground field: inertia, discriminant, and $\log n$
+
+`rel`
+([PeriodCoordinateHeightsAndRelations](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L54-L56))
+assembles `Over` from many imported inputs listed there (inertia control, discriminant
+bound, integral charts, theta/bad-locus/regular-form bounds, canonical-height agreement,
+§2 regulator bound, generation transfer, growth bounds, height laws, period points);
+`rel` itself proves the assembly and cost absorption. Its output
+[BoundedSeminormKernelGenerators](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L41-L41)
+is: transfer plus height gap gives `Poly.Over` at the public constant.
+
+*Transfer bound.*
+[HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L17-L20):
+a regular-form bound $H$ over $L\supseteq K$ gives `HeightBelow2` over $K$ at
+$H+g[\mathrm{discTerm}+\kappa\log n]$, $\kappa=\mathrm{card}\,\iota\cdot\delta+6$,
+$\mathrm{discTerm}=[L:\mathbb Q](\log|\mathrm{disc}\,L|/[L:\mathbb Q]-\log|\mathrm{disc}\,K|/[K:\mathbb Q])$,
+$n$ the integral-chart denominator.
+Monotonicity is
+[mono](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L47-L49). So
+bound $\mathrm{discTerm},\log n$ by multiples of $t$ and absorb them plus
+$\mathrm{ack}(31,g)$ into $Bt$, $B=(2d)^{\mathrm{ack}(32,g)}$.
+
+*Roots of unity.* Inertia control needs: for prime $p\nmid\mathrm{levelBound2}(8g)$, fixing prime-to-$p$ torsion and prime-to-$p$
+roots of unity fixes $s.k$ pointwise
+([PeriodSetupWithInertiaControl](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L21-L23)).
+The roots half is proved
+([roots_eq_of_dist_lt_one](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L16-L51)):
+for nonarchimedean $v$, $v(n)=1$, $v(\eta-\zeta)<1$ with $\eta^n=\zeta^n=1$, write
+$\eta=u\zeta$; then $v(u)=1$, $v(u-1)<1$, ultrametric induction gives $v(u^k-1)<1$ and
+$v(1+\cdots+u^{k-1}-k)<1$. At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$; the sum cannot
+vanish since $v(n)=1$, so $u=1$.
+
+*Setup.* Inertia control gives $s,z$; independent characters give $f$ with no relation;
+integral charts give $n\ne0$, $\log n\le\mathrm{slotDegree}(1,8g)[s.k:\mathbb Q]^{12}(1+\log\mathrm{Height}\,z.y)$
+and an integral addition law
+([setup](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L57-L68),
+[BoundedIntegralThetaChartData](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L28-L30)).
+Hence theta cover data and period points; Ackermann bounds give a large $Z$ dominating
+all small parameters
+([auxiliary](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L69-L71),
+[exists_aux_bound_of_ack_estimates](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L65-L71)).
+
+*Sublemma `last`.* For generating $\{q\le t\}$,
+([last](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L72-L77)) takes
+$1\le at$ and theta bound $J$ at $H=at$, $a=(2d)^{\mathrm{ack}(11,g)}$ (imported theta
+bound; hence $t\ge0$), then the bad set $S$: good reduction off $S$ and $\sum_{w\in
+S}\log\mathrm{absNorm}\,w\le\mathrm{hasCompactSupport2}(g,d,0)(at+t+1)$ (imported
+bad-reduction bound).
+
+Apply
+[DiscriminantBoundOfInertia](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L24-L27)
+with $L=s.k$, $N_0=\mathrm{levelBound2}(8g)\prod_{w\in S}\mathrm{absNorm}\,w>0$
+([choice](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L78-L81)). Its
+hypothesis is inertia control off $S$; the proof
+([inertia](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L81-L95))
+shows $w\in S\Rightarrow(N_0:\mathcal O_K)\in w$ ($\mathrm{absNorm}\,w\in w$ by
+`Ideal.absNorm_mem`, and it divides $N_0$), so the hypothesis $(N_0:\mathcal O_K)\notin
+w$ forces $w\notin S$. The translations $(n:\mathcal O_K)\notin w\leftrightarrow\neg
+p\mid n$ come from the inertia datum at $w$ (one direction by `(h1).2` with `(v3).1`;
+the other by `(h1).1` with `v2` and `(v3).2`). Good reduction at $w$ fixes prime-to-$p$ torsion,
+`roots_eq_of_dist_lt_one` fixes prime-to-$p$ roots of unity, and $hRatioBound$ fixes
+$s.k$. Conclusion: $\mathrm{discTerm}\le2[L:\mathbb Q]^{2}\log N_0$.
+
+*Absorption.* Three bounds feed `fin`: $\log N_0\le\mathrm{levelBound2}(8g)+\sum_{w\in
+S}\log\mathrm{absNorm}\,w$
+([log_mul_prod_le_add_sum_log](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L53-L63),
+induction on $S$, $\log x\le x$); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
+$\log\mathrm{Height}\,z.y\le D(at)$ from
+[bound_of_combined_polynomial_families](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L18-L45),
+$D=[s.k:\mathbb Q]$, with $\log n\le uD^{12}(1+\log\mathrm{Height}\,z.y)$. That
+conversion uses the imported projective laws ($\mathrm{ht}$ of theta coordinates $\le
+H$, each a root-of-unity multiple of a coordinate), the admissibility dichotomy for the
+lift $j$ closing $\mathrm{ht}(j\circ y)\le H$ in both cases, and height normalization
+$\mathrm{ht}(j\circ y)=\log\mathrm{Height}\,y/[L:\mathbb Q]$.
+
+Lemma `fin`
+([statement](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L105-L108),
+[proof](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L109-L153))
+is real arithmetic: $2\le Z$, parameters $\le$ stated powers of $Z$, $1\le at$,
+$\sigma\le c(at+t+1)$, $4Z^{33}+bZ\le B$ imply $at+b+g(\mathrm{discTerm}+\kappa\log
+n)\le Bt$, by $h=Zt$, $g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ (after multiplying $\mathrm{discTerm}\le8Z^{5}h$ and $\kappa\log n\le2Z^{29}h$ by $g\le Z$).
+Applied in `rel` with $b=\mathrm{ack}(31,g)$ and the auxiliary $Z$-bounds
+([assembly](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L96-L100)),
+then `mono` enlarges the transfer bound to $Bt$: `Poly.Over A (Bt)`.
+
+*Closing tuple.* [End of
+`rel`](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L101-L108):
+singleton via `last` with multiplier $1$; threshold is `last`; regulator via §2
+($NP_i\in\langle S_t\rangle$, generation transfer, `last` at $t$, `mono` to
+$(Br)^{r}\mathrm{reg}(P)$). New costs over `Below`: inertia at $w\notin S$ and `fin`.
+
 ## Reading the source
 
 The [two equivalences](../EntryPoints/project-01/LangSilvermanConjecture.lean#L147-L162)
