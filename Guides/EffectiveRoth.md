@@ -290,6 +290,68 @@ At finite depth `n` this becomes the statement consumed later
 `(α_i)₀ ≠ 0` (via `Or.inl`) and pairwise separated determinants. This is `wittFactorizationStatement`
 ([`P.M75506:44–51`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L53-L60)).
 
+### 3. Separated Witt factor ideal estimates (`P.M41817`, `P.M53972`, `P.M47548`)
+
+The next stage transfers one-factor ideal membership to the product. Give the `(slot, level)` coordinates of `wittMul` the weight
+`p^level` on one slot and `0` on the other
+([`slotWeight`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L16), `P.M41817:11`). By induction on the
+ghost-sum recursion, the `j`-th Witt multiplication polynomial is weighted homogeneous of weight `p^j`
+([`is_weighted_homogeneous_witt_mul`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L51-L86),
+`P.M41817:46–81`); in particular a monomial using the left coordinate at level `i` with exponent `e` forces `e·p^i ≤ p^j`
+([`left_exponent_mul_pow_le`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L94-L101), `P.M41817:89–96`).
+Monomials using the left `j`-th coordinate use it exactly once and no other left coordinate
+([`eval_monomial_factor_left_coeff`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L122-L147),
+`P.M41817:117–142`), while lower monomials vanish when the first `j` coefficients of the left factor vanish
+([`eval_lower_monomial_eq_zero`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L169-L189),
+`P.M41817:164–184`). Testing against `V^j(1)` isolates the leading term:
+
+$$
+(l\cdot U)_j = l_j\cdot (U_0)^{p^j} + \text{(lower terms in }l_0,\dots,l_{j-1}),
+$$
+
+([`coeff_mul_eq_leading_add_sum`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L217-L243),
+`P.M41817:212–238`).
+
+Define the weighted coefficient ideal of a Witt vector `f` at weight `w` as the span of its coefficient monomials of
+`wittMonomialDegree ≥ w` ([`weightedCoeffIdeal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L22-L23),
+`P.M53972:17–18`). These ideals multiply by adding weights
+([`mul_mem_weighted_coeff_ideal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L59-L74), `P.M53972:54–69`).
+The vanishing (approximation) ideal at threshold `t` equals the weighted coefficient ideal at `t·p^(n−1)`: both are spanned by the
+same monomials, after rescaling `indexWeight` by `p^(n−1)`
+([`weight_ideal_eq_weighted_coeff_ideal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L110-L161),
+`P.M53972:105–156`). Induction on `j` using the leading-term formula shows `(U_0)^{(j+1)p^j}·l_j` lies in the product ideal
+([`coeff_zero_pow_mul_coeff_mem_product`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L168-L217),
+`P.M53972:163–212`), and extending from coefficients to all monomials of `Q`, splitting each monomial index into a sub-index of
+weight in `[t·p^(n−1), t·p^(n−1) + p^(n−1))`, gives the transfer lemma:
+
+> if `Q ∈ weightedCoeffIdeal n l (t·p^(n−1))`, then > `(U_0)^(n·p^(n−1)·(t+1))·Q ∈ weightedCoeffIdeal n (l·U) (t·p^(n−1))`
+
+([`coeff_zero_pow_mul_mem_product_ideal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L247-L302),
+`P.M53972:242–297`).
+
+Separation enters through determinants. If all pairwise products `v_i·v_k` (`i ≠ k`) lie in an ideal of weight `N`, then any
+monomial `∏ v_i^(e_i)` with `2s ≤ Σe_i` and each `e_i + s ≤ Σe_i` lies in weight `s·N`
+([`mixed_prod_mem_weighted_coeff_ideal`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L18-L21),
+`P.M47548:13–16`). Also, for separated linear forms `L_k = a_k·x + b_k·y`, the power `y^(|s|−1)` lies in the span of the
+omitted-factor products `∏_{k≠i} L_k`: the key identity expresses `y·∏_{k≠i} L_k` through two omitted products with coefficient
+the inverse determinant `a_i·b_c − a_c·b_i`
+([`pow_mem_span_omitted_linear_products`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L108-L113),
+`P.M47548:103–108`, key identity at
+[`P.M47548:129–151`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L134-L156)).
+
+Now fix the `d` separated factors `l_i` of §2, put `U_i = ∏_{k≠i} l_k`, and `u_i = (U_i)₀`. Transfer along `l_i·U_i = ∏ l_k` shows
+`(u_i)^(n·p^(n−1)·(t+1))·Q` is in the product ideal whenever `Q` is in the `i`-th factor ideal, and pairwise `(u_i·u_k)^(p^(n−1))`
+is in the product ideal at weight `p^(n−1)`, since `U_i·U_k` is the full product times factors
+([`P.M47548:166–201`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L171-L207)). The zeroth coefficients
+`(l_i)₀` are the separated linear forms in the two level-`0` variables, their determinants are nonzero
+([`P.M47548:215–240`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L224-L253)), so the omitted-product
+span gives `(Frob X₁)^(d−1) = Σ_i r_i^(p^(n−1))·u_i^(p^(n−1))` (same range). Raising to `(n+2)(t+1)` and expanding, each monomial
+`∏(u_i^(p^(n−1)))^(e_i)` with `Σe_i = (n+2)(t+1)` either has some `e_i ≥ n(t+1)`, in which case the transfer lemma applies to that
+factor, or all `e_i < n(t+1)`, in which case the mixed-product lemma applies with `s = t`. Hence `(Frob X₁)^((d−1)(n+2)(t+1))·Q`
+is in the product approximation ideal at `t`
+([`P.M47548:241–279`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L254-L292)), which is
+`productVanishingStatement` ([`P.M75506:68–76`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L78-L86)).
+
 ## Accounting for the exponent
 
 For $d\ge3$ the key choices are
