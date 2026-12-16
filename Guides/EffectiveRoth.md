@@ -262,6 +262,49 @@ with `g`, then `resultant f g ≠ 0`
 `P.M30137:234–291`). The latter proof passes to the fraction ring (`P.M30137:241–249` in the same range) and clears denominators
 by integer normalization (`P.M30137:269–283`).
 
+The determinant step is a permutation expansion. Each entry in column `j`
+has weight `c j` minus its row index
+([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L151-L172),
+`P.M30137:145–166`). A permutation term picks one entry from each column.
+Its weight is the sum of the column weights minus the sum of the row
+indices. The permutation only reorders the row indices, so that second sum
+never changes. Every term has the same weight. Signs do not affect weight,
+and a sum of equal-weight terms keeps that weight.
+
+The squarefree step writes `f = h·q` and differentiates the product
+([`squarefree_derivative_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L220-L238),
+`P.M30137:214–232`). The term `h·q′` is already divisible by `h`. So `h`
+dividing `f′` forces `h` to divide `h′·q`. Primality leaves two cases. If
+`h` divides `h′`, degrees clash. In characteristic zero the derivative of
+a positive-degree polynomial has degree exactly one less
+([`nat_degree_derivative_eq_sub_one`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L174-L185),
+`P.M30137:168–179`), and `h′` is nonzero. If `h` divides `q`, then `h²`
+divides `f`, against squarefreeness.
+
+The resultant step argues by contradiction over the fraction ring
+([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
+`P.M30137:234–291`). A vanishing resultant gives a common divisor `d` of
+the images of `f` and `g` there. The divisor is not a unit, so it has
+positive degree. Writing `f = d·a′` and `g = d·b′` gives `g·a′ = f·b′`,
+with `a′` of smaller degree than `f`. Integer normalization clears the
+denominators in `a′` and `b′` without changing degrees. The identity then
+holds over the original ring, with the multiplier of `g` still of smaller
+degree than `f`.
+
+That last inequality is ruled out prime factor by prime factor
+([`degree_le_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L186-L218),
+`P.M30137:180–212`). Induction on the prime factorization of `f` handles a
+unit at once. For `f = a·q` with `q` prime, `q` divides one side of
+`g·A = f·C′`. If `q` divides `g` and has positive degree, the exclusion
+hypothesis fires. A degree-zero `q` cancels and the induction hypothesis
+applies. If `q` divides `A`, both sides cancel `q` and the degree bound
+gains `q.natDegree` on each side. So `f` has degree at most the multiplier degree,
+against the strict inequality above.
+
+Library facts below these proofs stay cited by statement: weighted
+homogeneity of products and sums, the vanishing resultant criterion over a
+field, and integer normalization.
+
 Apply this to `P` and its derivative over `ℚ[Y]`. Squarefreeness over `ℚ` transfers through `finSuccEquiv`; the degree is exactly `d`
 because the top coefficient is `F(1, 0) ≠ 0`, and the derivative then has degree `d − 1`
 ([`resultant_derivative_ne_zero_of_squarefree`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L31-L44),
