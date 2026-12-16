@@ -1,6 +1,39 @@
 /- Reading edition
-Proves by induction on dimension that every finite-dimensional complex representation of a
-finite group is isomorphic to a finite product of irreducible representations.
+P.M94837 · Decomposing a representation into finitely many irreducibles
+
+project-zeros · imports `P.M64843` (`P.Zeta.A.ArtinEntireModelsAndRepInvariants`, source line 3)
+and `P.M83032` (`P.Zeta.R.ReducibleRepresentationSplitting`, source line 4).
+
+1. Bundled helpers in `ZetaTheory.ArtinHolomorphy3.Decomposition2` (`v628191`, source lines 8–90).
+   The section assumes `{G : Type} [Group G]` (12); `[Fintype G]` is added only on
+   `exists_equiv_sum_irreducible` (66).
+   · `FiniteDimensionalRepresentation` (`w558414`, 14–19; instance attributes on line 21): bundles
+     `E : Type`, its `AddCommGroup`, `Module ℂ` and `FiniteDimensional ℂ` instances, and
+     `σ : Representation ℂ G E` so finite families can be indexed by `Fin k`.
+   · `equiv_empty_pi_of_subsingleton` (`w873804`, 23–27): for `[Subsingleton V]` (without
+     `[FiniteDimensional ℂ V]` or `[Fintype G]`) and any `P : Fin 0 → ...`, gives
+     `Nonempty (ρ.Equiv (piRepresentation fun j => (P j).σ))` via `LinearEquiv.ofSubsingleton`.
+   · `equiv_single_pi` (`w919891`, 29–39): for `[FiniteDimensional ℂ V]` (without `[Fintype G]`),
+     equates `ρ` with the `Fin 1` product `piRepresentation` via `x ↦ (fun _ => x)` and `f ↦ f 0`.
+   · `equiv_pi_append` (`w945671`, 41–64): without `[Fintype G]` or `[FiniteDimensional]` on
+     `V, V₁, V₂`, lifts `ρ.Equiv (ρ₁.prod ρ₂)` and `Fin k₁`-, `Fin k₂`-product decompositions of
+     `ρ₁, ρ₂` to a `Fin (k₁ + k₂)` decomposition indexed by `Sum.elim P₁ P₂ ∘ finSumFinEquiv.symm`,
+     composing `prodCongr`, `LinearEquiv.sumPiEquivProdPi.symm` and `LinearEquiv.piCongrLeft`
+     (47–50) and checking equivariance coordinatewise (51–64).
+   · `exists_equiv_sum_irreducible` (`w302418`, 66–86): assumes `[Fintype G]`, `n : ℕ`,
+     `[FiniteDimensional ℂ V]` and `Module.finrank ℂ V = n`. By `Nat.strong_induction_on n`
+     (71–72), returns `k = 0` when `Subsingleton V` (74–75), `k = 1` when `ρ.IsIrreducible`
+     (76–77), and otherwise splits `ρ` via `exists_proper_decomposition_of_not_irreducible`
+     (`P.M83032`, 78), applies the induction hypothesis to both strictly smaller-dimensional
+     factors (79–80), and concatenates via `equiv_pi_append` (81–86).
+
+2. Exported unbundled wrapper in `ZetaTheory.ArtinHolomorphy3` (source lines 92–110).
+   · `exists_irreducible_decomposition2` (`w985761`, 100–106): for `{G : Type} [Group G]
+     [Fintype G]` (98) and any finite-dimensional complex representation `ρ` on `V : Type`,
+     unpacks `exists_equiv_sum_irreducible` at `n = Module.finrank ℂ V` into `k : ℕ`,
+     `E : Fin k → Type`, instances, and irreducible `σ : ∀ j, Representation ℂ G (E j)` with
+     `Nonempty (ρ.Equiv (piRepresentation σ))`. `k` is `0` when `V` is trivial, and the factors
+     `σ j` need not be pairwise non-isomorphic. Called by `P.M04028`.
 -/
 
 module
