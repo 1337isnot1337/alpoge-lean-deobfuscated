@@ -194,11 +194,11 @@ The [reduction](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants
 
 It also concludes that coordinates with nonzero labels $a,a'$ differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`thetaVar2`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
 
-The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$. So the sixth power lies in $O$, and then the coordinate does too.
+The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$ ([lines 66–67](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L66-L67)). So the sixth power lies in $O$, and then the coordinate does too ([lines 68–69](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L68-L69)).
 
-Distinctness comes from [`torsion_x_sub_not_mem_nonunits`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L70-L86). When $a\ne\pm b$, the inverse twelfth power of the difference is again a modular orbit value with coefficients in $O$. The lemma `wp_difference_units_of_orbits` gives nonvanishing. With the inverse in $O$ as well, the difference is a unit.
+Distinctness comes from [`torsion_x_sub_not_mem_nonunits`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L70-L86). When $a\ne\pm b$, the inverse twelfth power of the difference is again a modular orbit value with coefficients in $O$ ([lines 73–81](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L73-L81)). The lemma `wp_difference_units_of_orbits` gives nonvanishing ([line 72](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L72)). With the inverse in $O$ as well, the difference is a unit ([lines 82–85](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L82-L85)).
 
-Both integrality arguments use [`modular_orbit_value_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L53-L64). It forms a monic polynomial from the finite orbit. Invariance expresses its coefficients as integral polynomials in $j=c_4^3$, so they lie in $O$.
+Both integrality arguments use [`modular_orbit_value_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L53-L64). It forms a monic polynomial from the finite orbit ([lines 55–57](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L55-L57)). Invariance expresses its coefficients as integral polynomials in $j=c_4^3$, so they lie in $O$ ([lines 58–64](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L58-L64)).
 
 Three further steps supply the finite place estimates, conjugate torsion and the dual witness.
 
