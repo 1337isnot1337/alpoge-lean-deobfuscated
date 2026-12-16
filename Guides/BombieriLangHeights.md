@@ -209,6 +209,99 @@ The procedure takes neither $\theta$ nor a proof of hyperbolicity as input. The 
 
 `Statements.BombieriLangHeightsProvedD 13–38` transfers the chain condition and retains the same function and partial recursiveness proof. For the next step from a height alternative to one polynomial, see [the hypersurface guide](BombieriLangHypersurface.md).
 
+## Three chains in detail: absorption, elimination, search
+
+The sections above state the three conclusions. This section expands the three places where an exceptional alternative
+is not merely quoted but processed: in `project-05` it is absorbed into the height bound, in `project-04` it is
+eliminated by a genericity hypothesis or else turned into a model failing that hypothesis, and in `project-09` it is
+searched for, chart by chart, by a partial procedure. Hypotheses named `hS`, `hV`, `field`, `sectionFamily_exists`, or
+`hPG` below are inputs at the layer being traced; everything derived from them by the displayed lines is proved there.
+Edition links are to the reading files.
+
+### Project-05: absorbing half of the point height
+
+Keep the notation $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $L=\log|\operatorname{disc}F|$. The two
+imported estimates for a growth function $G$ are `PolynomialSectionHeightBound`, which produces polynomial
+representatives $p_i$ and a first bound for $X$, and `ImportedPairHeightWith`, which bounds $Y$ for divisorial forms.
+Their shapes are the definitions at
+[EffectiveSpecializationHeightReductionsPart2:37-42](../Edition/P/Vojta/E/EffectiveSpecializationHeightReductionsPart2.lean#L37-L42)
+and [LangVojtaExplicitInequalities:26-36](../Edition/P/Arithmetic/L/LangVojtaExplicitInequalities.lean#L26-L36). The
+absorption itself, and all growth comparisons, are proved.
+
+**1. Representatives at doubled size.** Starting from `FormsBounded2 g P T m 0 f`, i.e. `PairBounded2 g P T`, the
+bound $m+N\le g$, and quotients $f_i/J(x_T)^m$ of size $g$
+([EffectiveHeightBoundFramework:27-28](../Edition/P/Arithmetic/E/EffectiveHeightBoundFramework.lean#L27-L28)), the
+proof applies the section bound at $2g$, after transporting `PairBounded2` by monotonicity in size. The ratios it
+needs are $f_i/f_0$, and these are obtained at size $2g$ by cross-multiplying the representations of $f_i/J^m$ and
+$f_0/J^m$: numerators and denominators multiply, bounded sizes add, and the case $f_0=0$ is the zero quotient. This is
+`quot_of_size_div_of_common_denominator`, with $J\ne0$ supplied from the pair-bounded hypothesis as recorded at the
+call site
+([LangVojtaSizeAndGrowthEstimatesPart2:40-55](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L40-L55),
+[LangVojtaBoundsFromPairHeightsPart2:47-48](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L47-L48)).
+The output is a common multiplier $q$ and polynomials $p_i$ with `Bounded2 (G (2*g)) (p i)` and $qf_i=p_i(x)$,
+together with the dichotomy at every specialization: either $y_T$ is exceptional at size $G(2g)$, or, with $A=G(2g)$,
+$$
+X\le A(1+Y).
+$$
+Internally the section bound gives the unnormalized $h_F(y)\le A\,(d+h_F((p_i(y))_i))$; dividing by
+$d>0$ gives the displayed form
+([LangVojtaBoundsFromPairHeightsPart2:38-46](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L38-L46),
+[LangVojtaBoundsFromPairHeightsPart2:52-56](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L52-L56)).
+
+**2. The next size makes the $X$-coefficient $1/(2A)$.** Put $g'=2A-1$, so $g'+1=2A$. That $g\le g'$ and $A\le g'$
+follow from the two growth facts for a `Good` function, $4x^2+4\le G(x)$ and $3x\le G(x)$, the second proved from the
+first by `nlinarith`
+([LangVojtaBoundsFromPairHeightsPart2:58-62](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L58-L62),
+[LangVojtaSizeAndGrowthEstimatesPart2:57-65](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L57-L65)).
+The lift comparisons used later are $A\le G'(g)$, $G(g')\le G'(g)$, $2Am\le G'(g)$ and $2A\,(1+G(g'+d))\le
+G'(g+d)$, packaged as `lift_growth_bounds4`
+([LangVojtaSizeAndGrowthEstimatesPart2:67-70](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L67-L70)).
+They are proved, not imported: $3x\le G(x)$ gives monotonicity steps, `Lift` gives $G^{[k]}\le G'$ for $k\le99$, and
+the two product bounds come from $4x^2+4\le G(x)$ at $x=A$ resp. a fourth iterate, followed by monotonicity
+([LangVojtaSizeAndGrowthEstimatesPart2:71-81](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L71-L81),
+[LangVojtaSizeAndGrowthEstimatesPart2:98-109](../Edition/P/Arithmetic/L/LangVojtaSizeAndGrowthEstimatesPart2.lean#L98-L109)).
+
+**3. The second estimate charges $X$ only $1/(2A)$.** Apply the pair height bound at size $g'$, twist $0$, with the
+same $f$, the representatives $p$, and the multiplier $q$; the forms hypothesis is transported by $g\le g'$ and
+`Bounded2 (G (2*g)) (p i)` by $A\le g'$. Outside exceptionality at size $G(g')$ on $y_T$, its conclusion is the
+defining inequality of `ImportedPairHeightWith` with error $G(g'+d)(1+L)$; rewriting $(g':\mathbb R)+1=2A$ turns the
+coefficient $k+1/(g'+1)$ at $k=0$ into $1/(2A)$:
+$$
+Y\le mt+\frac{X}{2A}+G(g'+d)(1+L).
+$$
+Call the last term $R$. The two exceptional alternatives are enlarged to size $G'(g)$ by the first two lift
+comparisons ([LiftedLangVojtaBoundsPart2:26-34](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L26-L34)).
+
+**4. Absorption.** This is a proved real-arithmetic lemma: from $X\le A(1+Y)$ and $h_2$ in the form $Y\le
+mt+X/(2A)+R$, with $A>0$ and $t\ge0$, conclude $X\le Et+2A(1+R)$ whenever $2Am\le E$. The proof multiplies $h_2$ by
+$A$; the identity $A\cdot X/(2A)=X/2$ is by `field_simp`, substitution then leaves $X/2$ on the right, and `nlinarith`
+closes after using $2Amt\le Et$
+([LangVojtaBoundsFromPairHeightsPart2:18-25](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L18-L25)).
+Here $E=G'(g)$ by the third lift comparison, $A>0$ from $4(2g)^2+4\le G(2g)$, and $t=\mathtt{truncCount2}\ge0$ because
+it is a finite sum of logarithms of naturals divided by $d$
+([LiftedLangVojtaBoundsPart2:35-38](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L35-L38),
+[LangVojtaBoundsFromPairHeightsPart2:27-31](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L27-L31)).
+The mechanism is the factor $1/2$: $Y$ is charged to $X$ at rate $1/(2A)$ and $X$ back to $Y$ at rate $A$.
+
+**5. Absorbing the error term.** It remains to replace $2A(1+R)$ by $G'(g+d)(1+L)$. The fourth lift comparison,
+multiplied by $1+L\ge0$, gives $2A(1+G(g'+d))(1+L)\le G'(g+d)(1+L)$, and `nlinarith` with $AL\ge0$ finishes; $L\ge0$
+because $|\operatorname{disc}F|\ge1$ for a nonzero integer discriminant
+([LiftedLangVojtaBoundsPart2:39-44](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L39-L44),
+[LangVojtaBoundsFromPairHeightsPart2:33-36](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L33-L36)).
+The result $X\le G'(g)t+G'(g+d)(1+L)$ is precisely the error shape in the definition of `ImportedLangVojtaWith`,
+exceptionality now at size $G'(g)$. So `imported_lang_vojta_of_lift` is proved *relative* to the two imported
+estimates `hS` and `hV`: representatives, size doubling, growth comparisons, absorption and error enlargement are all
+in the traced lines.
+
+**6. Naming the bound $\operatorname{ack}(17,g+5)$.** The assembled inequality at the weak Ackermann bound is
+enlarged by `importedQuantitativeLangVojtaProof`: it enlarges the exceptional size and both coefficients by
+`effective_bound_le_ack` at $g$ for the exceptional size and truncation coefficient and at $g+d$ for the discriminant coefficient, using $t\ge0$ and $1+L\ge0$ again
+([AssembledExplicitInequalitiesPart2:47-62](../Edition/P/Arithmetic/A/AssembledExplicitInequalitiesPart2.lean#L47-L62),
+[ExplicitInequalitiesAssemblyPart4:30-30](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L30-L30)).
+Finally the public statement is identified with the imported one by `rfl`-definitional equalities and the two-way
+`Pair` conversions, and conjoined with logarithmic forms being divisorial
+([BombieriLangHeightsProvedC:13-42](../Edition/Statements/BombieriLangHeightsProvedC.lean#L13-L42)).
+
 ## Reading the originals
 
 Use parts 5, 6, 7, 9 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to inspect the height comparison, the construction of a special model and the search.
