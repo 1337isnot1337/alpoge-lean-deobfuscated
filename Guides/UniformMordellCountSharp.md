@@ -221,6 +221,88 @@ Specialisation is archive `P.M92690` lines 42–44, reading [`closing_condition`
 
 So the count at index 11 is `hB`’s five-fold lift from `jump2^[1] G`, packaged as `degree`; the neighbouring indices come from the independent `hA`/`hC` lift hypotheses and the fields that consume them. Proved in `P.M92690` itself: only `up`, `first`, the tuple assembly, and the projections. Wired inputs, in order of appearance: the tower `Good` fact, `frames`, the integral pipeline, the curves pipeline `P.M84528` (next section), and the three lift-to-Ackermann facts. None of these is an assumption of the final theorem — each is a named theorem applied — but none is proved in `P.M92690` either.
 
+## Proof chain 2 · Project-08 model: `P.M25770` → `P.M46015` → `P.M33361` → `P.M84528` → `P.M69241`
+
+Archive project-08 ranges in this section, unless a reading-edition range is linked. The chain, read bottom-up, is:
+
+```text
+public Model
+  ↑  entry adapter (§2.1)
+ManyPointsGiveBoundedModel ack18        -- P.M25770 w856920
+  ↑  many_points_model_of_input + comparison (§2.3, P.M46015 w324932)
+BoundedModelOfManyPoints ack18          -- P.M33361 w915614
+  ↑  pipeline .1 + IteratedLift 5 + lifted fibre (§2.4–2.5)
+QuantitativeIntegralAndThueBounds       -- P.M78596 w602133, proved in P.M84528 w671944
+  ↑  ModelHeightBounds antecedent (§3, P.M69241 w831048)
+```
+
+### 2.1 Public `Model`, and the entry adapter identifies every predicate by `rfl`
+
+The public statement is `Model := UniformModel strongBound`, where `strongBound g := ack 18 (g + 5)` ([Statements lines 47 and 110–111](../Edition/Statements/UniformMordellCountSharp.lean#L47-L47), [lines 101–103 for `UniformModel`](../Edition/Statements/UniformMordellCountSharp.lean#L101-L103)). Unfolded, for `2 ≤ C.genus` and the **strict** inequality `strongBound C.genus < ENat.card C.Point`, it asks for `P : F[X][X]`, `t y : C.field` with `IsModel P t y`, `DegreeLe P (strongBound C.genus)`, and `height P ≤ strongBound (C.genus + finrank ℚ F) * (1 + log |discr F|)`. The three predicates are: `IsModel`, the five fields `transcendental`, `adjoin_eq`, `root`, `natDegree_pos`, `natDegree_eq` ([lines 28–33](../Edition/Statements/UniformMordellCountSharp.lean#L28-L33)); `DegreeLe G n := G.natDegree ≤ n ∧ ∀ i, (G.coeff i).natDegree ≤ n` (line 35); and `height`, the sum over coefficients of `absoluteLogHeight := logHeight₁ x / finrank ℚ F` ([lines 15 and 38–39](../Edition/Statements/UniformMordellCountSharp.lean#L15-L15), [lines 38–39](../Edition/Statements/UniformMordellCountSharp.lean#L38-L39)). Note the asymmetry that later sections must preserve: the *threshold* and the *degree bound* use `G C.genus` only, while the *height bound* uses `G (C.genus + d)`.
+
+The project-08 adapter in [UniformMordellCountSharpM](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L73-L78) proves, by `⟨rfl, rfl, rfl, rfl⟩`, that the public `absoluteLogHeight`, `DegreeLe`, `height` and `strongBound` are *equal* (not merely equivalent) to the imported `importedAbsoluteLogHeight` (`StatementData.ht`), `importedModelDegreeLe` (`DegreeLe2`), `importedModelHeight` (`height2`) and `importedStrongBound` (`manyPointsModelConstant`). The renamed imports are fixed at [lines 25–32 of the same file](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L25-L32). `manyPointsModelConstant g := ack 18 (g + 5)` is the reading definition in `P.M33361` ([ExplicitUniformCurveAndPointBounds line 14](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L14-L14)), so `strongBound` and it have the same defining body; the adapter nevertheless records the equality as a rewrite step because the names live in different namespaces.
+
+Curve conversion is as in §1.1: `smoothCurveDefinitionsAgree` is `⟨rfl, rfl, rfl⟩` for `formsOn`/`constants`/`localRing` ([lines 44–48](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L44-L48)); `toImportedCurve`/`fromImportedCurve` reuse `X hom smooth proper integral` ([lines 52–56](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L52-L56)); `inverse` gives both round trips and `(toImportedCurve C).genus2 = C.genus` by `rfl` ([lines 60–63](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L60-L63)); and `points` transports `UniformPoints G` for arbitrary `G` ([lines 67–69](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L67-L69)). For models, `isModelIff` is `⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5⟩, fun h => ⟨h.1, h.2, h.3, h.4, h.5⟩⟩` ([lines 82–84](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L82-L84)): the imported `importedIsModel` has the identical five fields in the identical order ([CurvePointCountingCorollaries lines 33–38](../Edition/P/Consequences/C/CurvePointCountingCorollaries.lean#L33-L38)), with `DegreeLe2` at [line 40](../Edition/P/Consequences/C/CurvePointCountingCorollaries.lean#L40-L40) and `height2` (sum of `StatementData.ht` over coefficients) at [lines 43–44](../Edition/P/Consequences/C/CurvePointCountingCorollaries.lean#L43-L44) matching the public formulas above. The iff `model` then eliminates `⟨P, t, y, c⟩`, converts the curve, and rebuilds with `(isModelIff P t y).mp c.1` resp. `.mpr c.1`, keeping `c.2` — the conjunction `DegreeLe … ∧ height … ≤ …` — verbatim ([entry-point lines 88–95](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L88-L95)). Finally `uniformModelStatementIff` unfolds `Model`, rewrites `strongBound` by `modelBoundDefinitionsAgree.2.2.2`, and closes by `model _`; `proveUniformMordellModel` is `.mpr importedUniformModelTheorem` ([lines 97–105](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L97-L105)). Everything in this subsection is proved in the adapter except the last named theorem.
+
+### 2.2 `P.M25770`: two applications, and a namespace trap
+
+Archive project-08 `P.M25770` is eleven lines; its two theorems are lines 7 and 9:
+
+```lean
+theorem w137155 : w190998 w565234 := w424218 w395860 w540378
+theorem w856920 : w396448 w451595 := w324932 w395860 w915614
+```
+
+Reading names: `importedUniformModelTheorem` in [ImportedPointAndModelBounds line 15](../Edition/P/Curves/I/ImportedPointAndModelBounds.lean#L15-L15) (and the count analogue at line 13): `many_points_model_of_input curveFieldComparison curve_model_height_bound_ack_eighteen`. Read the identifiers through the opens. `open w839823` (line 5) puts `P.M33361`’s namespace in scope, so the count line’s `w540378` is `P.M33361`’s `w540378 : w101778 w565234` (archive `P.M33361` line 70; reading `point_bound_sixteen_jumps`, [ExplicitUniformCurveAndPointBounds line 76](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L76-L76)) — **not** project-03 `P.M92690`’s `w540378 : w101778 (ack 11 ·)` from §1.4. The same original identifier denotes different theorems in different namespaces/projects; the guide’s earlier `P.M92690 46` is the project-03 one. On the model line, `w451595` is `manyPointsModelConstant`, `w396448` is the curve-side model predicate defined in `P.M46015`, `w324932` is its transport theorem, `w395860` is the comparison package of §1.2, and `w915614` is `P.M33361`’s `BoundedModelOfManyPoints w451595` (archive line 41).
+
+### 2.3 `P.M46015`: every hypothesis transfer, with no bound weakened
+
+The target predicate is defined at archive `P.M46015` lines 7–9, reading [`ManyPointsGiveBoundedModel` lines 13–15](../Edition/P/Curves/C/CurveBoundsViaFunctionFields.lean#L13-L15): for imported `C : SmoothCurveData F`, under `2 ≤ C.genus2` and `G C.genus2 < ENat.card C.RationalPoint2`, there exist `P : F[X][X]` and `t y : C.field` with `importedIsModel P t y ∧ DegreeLe2 P (G C.genus2) ∧ height2 P ≤ G (C.genus2 + finrank ℚ F) * (1 + log |discr F|)`. This is word-for-word the public `UniformModel` after the §2.1 identifications, with `C.field` unchanged (no field conversion occurs anywhere in this chain).
+
+The comparison extraction is `w731238.w265778` (archive lines 11–14), reading [`genus_and_point_count_of_field_comparison` lines 17–20](../Edition/P/Curves/C/CurveBoundsViaFunctionFields.lean#L17-L20): given `(w : CurveFunctionFieldComparison)`, return `⟨IsCurveFunctionField F C.field, C.genus2 = genus2 F C.field, ENat.card C.RationalPoint2 = (points2 F C.field).encard⟩` by `obtain ⟨h, hSubEq, -, e, -⟩ := w F C` and the same `congrArg finrank` / `ENat.card_congr` pair as §1.2. Here, unlike project-03’s application of the constant `w395860`, the package `w` is an explicit argument; `P.M25770` supplies it. The Riemann–Roch component and the pointwise clause for `e` are again discarded — they are not needed to transport counts or models.
+
+The model transport itself, `w324932` (archive lines 21–24), reading [`many_points_model_of_input` lines 27–30](../Edition/P/Curves/C/CurveBoundsViaFunctionFields.lean#L27-L30), is:
+
+```lean
+fun F _ _ C two many => by
+  obtain ⟨base, gen, card⟩ := w.genus_and_point_count_of_field_comparison C
+  rw [gen] at two many ⊢
+  exact h F _ base two (card ▸ many)
+```
+
+Step by step: (i) `gen : C.genus2 = genus2 F C.field` rewrites the genus hypothesis `two`, the strict threshold `many : G C.genus2 < ENat.card …`, and the goal’s two genus occurrences (the degree argument `G C.genus2` and the height argument `G (C.genus2 + d)`) to function-field genus. (ii) `card ▸ many` rewrites the cardinal in `many` along `ENat.card C.RationalPoint2 = (points2 F C.field).encard`, turning the public-style strict inequality into the `(points2 …).encard` inequality that the hypothesis `h` expects. (iii) `h F _ base two (card ▸ many)` applies `h : BoundedModelOfManyPoints G` — archive `P.M78596` lines 14–17, reading [lines 20–23](../Edition/P/Consequences/U/UniformCurvePointCountSpecifications.lean#L20-L23), whose statement is exactly “`IsCurveFunctionField` + `2 ≤ genus2` + strict `G genus2 < encard points2` ⇒ `∃ P t y`, model, `DegreeLe2 P (G genus2)`, `height2 P ≤ G (genus2 + d) * (1 + log |discr|)`” — and the result is definitionally the rewritten goal. No growth function changes, no degree or height bound is weakened, and `d`/`L` enter only where they already were in `h`’s statement. The parallel count transport `w424218` (archive lines 16–19, reading [lines 22–25](../Edition/P/Curves/C/CurveBoundsViaFunctionFields.lean#L22-L25)) is the same three steps with `two` only.
+
+### 2.4 `P.M33361`: `BoundedModelOfManyPoints` at `ack 18`, via `.1` of the pipeline
+
+Archive `P.M33361` lines 35–41, reading [lines 41–47](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L41-L47):
+
+```lean
+theorem w806237 : v383889 5 w593288 w451595 := w506851.w067410 w992591 (by norm_num)
+theorem w856445 {G B} (h : v383889 5 G B) (fibre : w054166 G) : w669514 B :=
+  (w897473.w671944 _ _ h).1 fibre
+theorem w915614 : w669514 w451595 := w856445 w806237 w536695
+```
+
+- `w806237` (`iterated_lift_five_ack_eighteen`, reading line 41) is `IteratedLift 5 liftedVojtaBound manyPointsModelConstant`. The source `w593288` is the reading `liftedVojtaBound := jump2 importedVojtaConst` ([ComputableLiftedVojtaBound line 13](../Edition/P/Consequences/C/ComputableLiftedVojtaBound.lean#L13-L13)); the proof `w506851.w067410` (archive `P.M51103` lines 47–49) proves a five-fold lift from that source to any `B = fun g => ack m (g + 5)` with `m = 4 + (5 + 8) + 1`, and `w992591` is the `rfl`-lemma `w451595 = fun g => ack 18 (g + 5)` (archive line 12, reading [line 18](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L18-L18)), so `(by norm_num)` discharges `18 = 4 + (5 + 8) + 1`. The Ackermann arithmetic inside `w067410` is the index-18 calculation already summarised in “Where index 18 comes from” above; its transfer role here is only the displayed `IteratedLift 5`.
+- `w856445` (`curve_model_height_bound_of_lift`) is a one-line projection: `(w671944 _ _ h).1 fibre`, where `w671944` is the curves pipeline of §2.5 and `.1` selects its first component, “unrestricted height bound at `G` ⇒ bounded model at `B`”. The second component (count/affine, used in §1.4) is discarded in this branch — the same pipeline theorem feeds both conclusions through different projections.
+- The fibre argument `w536695` is reading `lifted_vojta_height_bound : UnrestrictedDenseHeightBound liftedVojtaBound` ([lines 27–35](../Edition/P/Consequences/C/ComputableLiftedVojtaBound.lean#L27-L35)). Its proof is the project-08 use of `P.M02883`’s **first** component: `IteratedLift 1 importedVojtaConst liftedVojtaBound` is `⟨Good, fun b => by rw [Function.iterate_one]; exact le_of_eq rfl⟩` because `liftedVojtaBound` is definitionally one `jump2`; the frames hypothesis `TangentMinorHeightBound importedVojtaConst (fun g d => importedVojtaConst (g + d))` is `vojta_base_height_bound` after unfolding `growthValue`; and the conclusion is `(height_bound_implications_of_lift hUnitCase2).1 frames`. So the model branch passes through one `jump2` from the imported Vojta constant, with error `G (g + d) * (1 + L)` and side condition `True` (reading [DenseRelativeHeightReductions line 46](../Edition/P/Consequences/D/DenseRelativeHeightReductions.lean#L46-L46)) — the unrestricted regime, in contrast to §1.3’s `d ≤ g` regime. That is exactly why the model threshold may be taken independent of `d` at the pipeline stage: §3 shows where this is spent.
+
+### 2.5 `P.M78596` is a definition; its proof is `P.M84528`, and `P.M69241` is one named antecedent
+
+Archive `P.M78596` lines 30–31 define `w602133` and contain no proof of it; the file is definitions only (its other lines define `w101778`, `w669514`, `w174758`, used above). Reading [lines 37–39](../Edition/P/Consequences/U/UniformCurvePointCountSpecifications.lean#L37-L39) restates it as `QuantitativeIntegralAndThueBounds`. The proof is archive project-08 `P.M84528` line 138, `theorem w671944 : w602133`, reading [`quantitative_bounds_of_pipeline` lines 144–145](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L144-L145). That proof is a long sequence of named `have`s and a final assembly. The node that matters here is archive line 190, reading [`hKappaAux14 : ModelHeightBounds := assemble_model_height_bounds` at line 196](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L196-L196): `assemble_model_height_bounds` is `P.M69241`’s `w831048` (§3), whose type `ModelHeightBounds` is the implication ending in `BoundedModelOfManyPoints G'` ([CurvesProofDependencyStatements lines 68–69](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L68-L69)). Neighbouring named inputs include the large-height and small-point place assemblies at [lines 195 and 201](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L195-L201), which supply the two arithmetic estimates that `P.M69241` takes as hypotheses `hL`/`hK` (§3.3–3.4).
+
+The close of the proof is three lines, reading [lines 290–292](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L290-L292):
+
+```lean
+have h := assemble_curve_reductions
+unfold QuantitativeIntegralAndThueAssembly at h
+apply h <;> assumption
+```
+
+`QuantitativeIntegralAndThueAssembly` is a long implication whose final segment reads `… → ModelHeightBounds → ExplicitCurvePointBoundReduction → UniformCountAssembly → QuantitativeIntegralAndThueBounds` ([QuantitativeIntegralAndThueAssembly lines 34–36](../Edition/P/Consequences/Q/QuantitativeIntegralAndThueAssembly.lean#L34-L36)), and `assemble_curve_reductions` is a proved theorem of that implication type ([CurveBoundMonotonicityAndAssembly line 215](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L215-L215)). So the precise black-box boundary at this layer is: `P.M84528` proves nothing about heights itself; it collects roughly 150 named inputs (growth closure, two-chart integral basis, trace-dual bounds, the place assemblies, `ModelHeightBounds`, …), unfolds the assembly specification, and discharges each antecedent by `assumption`. Each collected term is a theorem or definition elsewhere in the reading library — e.g. the integral-basis and trace-dual inputs at [lines 146–149](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L146-L149) — not a new axiom introduced here. What remains genuinely conditional is inside the collected nodes themselves, and §3 opens the one that produces the model: `P.M69241` proves `ModelHeightBounds` *from* its five hypotheses, so its output is exactly as unconditional as those inputs are in the pipeline.
+
+Summary of proved vs. imported in this chain. Proved locally: the entry adapter (§2.1), both transports in `P.M46015` (§2.3), the `.1` projection in `P.M33361` (§2.4), and the two applications in `P.M25770` (§2.2). Definition-only: `P.M78596`, the predicates in `P.M46015`/`P.M33361`, and `P.M69241`’s specification type. Wired theorems applied, not proved at the site: `curveFieldComparison`, `w067410`’s lift to `ack 18`, `lifted_vojta_height_bound`, `quantitative_bounds_of_pipeline` with its `assemble_curve_reductions` close, and — next section — `assemble_model_height_bounds` itself.
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the growth calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 and the model argument in part 9 for the projects used here.
 
 ```sh
