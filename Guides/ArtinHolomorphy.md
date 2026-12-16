@@ -723,6 +723,9 @@ Proof walk-through of `w184098` (`P.M71019:22`):
     The first factor is [`dampedMass`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L35-L36) (`w917169`, in `P.M45704`). For a family $f$ it is $\sum_\tau\int_0^T f_\tau(u)e^{-u}\,du$.
     At the call site $f$ is the half-twisted family, $f_\tau(u)=e^{u/2}F_\tau(u)$ ([`expHalfTwist`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L29-L30)), so the factor equals $\sum_\tau\int_0^T F_\tau(u)e^{-u/2}\,du$.
     The product comparison in step 9 proves this rewriting ([lines 57–62](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L57-L62)) and the factor's nonnegativity when $F$ is nonnegative ([lines 68–71](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L68-L71)).
+    The second factor is [`mass2`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L38-L39) (`v296260`, in `P.M45704`). For a family $f$ it is the plain mass $\sum_\tau\int_0^T f_\tau(u)\,du$, with no damping weight.
+    At the call site $f$ is the half-twisted family, so the factor equals $\sum_\tau\int_0^T F_\tau(u)e^{u/2}\,du$.
+    The product comparison in step 9 proves this rewriting ([lines 63–67](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L63-L67)) and the factor's nonnegativity when $F$ is nonnegative ([lines 72–75](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L72-L75)).
 9. Apply the explicit identity `D.w809984` at `δ'` (`P.M71019:79`), and collect the lower bounds: the prime-sum lower bound `w222260`, the pole-integral comparison `w906346`, and the product comparison `w723341` (`P.M71019:80–82`).
     The product comparison is [`exp_mass_le_product_integrals`](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L51-L100) (`w723341`, `P.M64099:45–94`).
     It assumes $T\ge0$, $\delta\ge0$, the bounded-variation and support condition on $F$, and $F_\tau(u)\ge0$ everywhere.
@@ -763,7 +766,6 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constant `v296260` (called at `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
