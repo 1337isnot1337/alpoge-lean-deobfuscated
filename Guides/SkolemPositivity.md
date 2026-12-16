@@ -361,6 +361,66 @@ lemma](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61)) via an imp
 wiring — canonical bounds, then the sign threshold — is
 [`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L23).
 
+### 2. A class dichotomy becomes two finite interval tests (`P.M48845`, `P.M34347`)
+
+Suppose a predicate $P$ admits a computable dichotomy: computable $N,N'$ such that every nonempty $P$-class
+either is nonnegative from $N(k,H)$ onward, or has a negative term in $[N,N']$ and negative terms
+arbitrarily far out ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L106-L116)). This
+chain proves, **from that dichotomy alone**, computable Boolean tests for global and ultimate positivity
+([specifications](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L118-L126)). No further analysis
+of $P$ enters; the searches for stable, oscillating and critical witnesses are entirely inside the
+dichotomy's proof.
+
+First, the dichotomy is restated for list recurrences
+([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L48-L66)). Given a
+valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and an
+imported decomposition theorem supplies one class form $\beta,Q$ for this residue (L58). If $s=0$ the form
+is empty, so $u_{Lq+r}=0$ for every $q$ (L60–L65) and the left, eventually-nonnegative outcome holds
+trivially. If $s>0$, the assumed dichotomy applies directly, using the promise that **every** nonempty form
+satisfies $P$ (L66) — this is where `ClassesSatisfy` is consumed.
+
+Second, the finite check itself is proved correct and primitive recursive
+([`checkNonnegativeInterval`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L143-L158)): it
+folds `decide (m < lo) || decide (0 ≤ u m)` over `List.range (hi+1)`, i.e. it tests exactly the indices in
+$[lo,hi]$ (scanning from $0$ but skipping $m<lo$). Primitive recursiveness uses that iterating the
+recurrence step is primitive recursive
+([L129–L134](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L129-L134)) together with fold/range/lt primrec lemmas. Correctness is an
+induction on the folded list: the `and`/`or` fold is true iff every listed index $\ge lo$ passes
+([`check_nonnegative_interval_iff`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L160-L182)).
+
+Third, computability plumbing ([L68–L91](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L68-L91))
+expresses $k=\mathtt{length}$, $H$, $L$, $K=N\,k\,H$, $K'+1$, $LK$, $L(K'+1)$ and $L\max(K,K'+1)$ as
+computable compositions (`Primrec` multiplication/maximum and length/height lemmas). The $+1$ in $K'+1$ is
+built in here (L79–L80) so that the inclusive upper endpoint below covers the class witness at index $K'$.
+
+**Global test.** The Boolean function checks $[0,\,L\max(K,K'+1)]$
+([L92–L99](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L92-L99)). Correctness rewrites the goal by
+the interval iff and proves the contrapositive form (L96–L97): if the check passes but some $u_m<0$ (L108),
+write $m=Lq+r$ with $q=m/L$, $r=m\%L<L$ (L104–L105) and apply the list dichotomy at $r$ (L98–L99). Three
+cases ([L109–L120](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L109-L120)):
+
+* left outcome and $q\ge K$: the class term $u_m$ is nonnegative — contradiction (L110–L113);
+* left outcome and $q<K$: then $q+1\le K$, so $m<L(q+1)\le LK\le hi$, and the passing check already gives
+  $u_m\ge0$ — contradiction (L114–L117). This is why the global test must include the whole prefix before
+  $LK$;
+* right outcome: the bounded witness $q_0\in[K,K']$ with $u_{Lq_0+r}<0$ satisfies $Lq_0+r\le hi$ since
+  $L(q_0+1)\le L(K'+1)\le hi$, again contradicting the passing check (L118–L120).
+
+The converse is trivial: global nonnegativity restricts to the interval (L97).
+
+**Ultimate test.** The Boolean function checks $[LK,\,L(K'+1)]$
+([L121–L130](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L121-L130)). Forward: a passing check
+yields eventual nonnegativity with the explicit bound $LK$ (L132–L133). For $m\ge LK$ write again $m=Lq+r$;
+then $q\ge K$ by division monotonicity (L134–L136). The left outcome gives $u_m\ge0$ (L137–L139). In the
+right outcome the witness index $Lq_0+r$ lies in the checked interval: $LK\le Lq_0$ by monotonicity (L141)
+and $Lq_0+r<L(q_0+1)\le L(K'+1)$ (L140–L142), so the check gives $u_{Lq_0+r}\ge0$, contradicting its
+negativity (L143). Backward: from eventual nonnegativity $\langle M_0,\cdot\rangle$, every checked $m\ge LK$
+has $q=m/L\ge K$ (L144–L147); the left outcome applies as before, and in the right outcome the arbitrarily
+late negative term at some $q_0\ge M_0$ contradicts eventuality because $Lq_0+r\ge q_0\ge M_0$ (using
+$q_0\le Lq_0$, L151–L153). Note the upper endpoint is discarded here (`_` at L144): dichotomy plus
+eventuality already forces all terms with $q\ge K$ nonnegative, whereas the forward direction needs the
+upper endpoint to catch the bounded witness.
+
 ```sh
 python3 scripts/inventory.py --copies project-03 P.M48845
 python3 scripts/inventory.py --read . project-03 P.M48845 | cat -n | sed -n '62,147p'
