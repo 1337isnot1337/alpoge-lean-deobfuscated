@@ -687,6 +687,134 @@ It specializes this comparison at each prime and passes the strict count to `aux
 (`P.M86714 13–16`) supplies the comparison by applying `witt_count_lt_of_lattice_estimates`
 to the lattice bounds and the simplex volume formula. The strict tail bound then yields the common auxiliary in the $n\ge3$ branch.
 
+### Why the substitution in the primitive lift works
+
+#### Composition reverses matrix multiplication
+
+Write $K$ for the algebraic closure of the prime field and
+$\mathbf X=(X_0,X_1)^{\mathsf T}$ for the two Witt variables. For
+$B\in M_2(W(K))$, let $\sigma_B$ be the algebra endomorphism of the
+coordinate polynomial ring denoted by
+[`matrixAction`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L73-L88)
+(`P.M93850 64–76`). On a generator $X_{\ell,j}$, with $j<n$, it takes
+Witt coefficient $j$ of entry $\ell$ of $B\mathbf X$. The matrix acts
+on Witt vectors, while $\sigma_B$ acts on polynomials in their
+coordinates.
+
+The [composition lemma](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L90-L111)
+(`P.M93850 78–95`) checks equality on the coordinate generators.
+To compute $\sigma_B(\sigma_C(X_{\ell,j}))$, apply $\sigma_B$ to the
+coefficients of $C\mathbf X$. Since $\sigma_B$ fixes $K$, this commutes
+with applying $C$ over the polynomial ring. For each input variable,
+the image under the coefficient map and the corresponding entry of
+$B\mathbf X$ agree after truncation at $n$: their coefficients below
+$n$ agree by the definition of $\sigma_B$. The action of $C$ respects
+this truncated equality, so coefficient $j<n$ is the one from
+$C(B\mathbf X)$. Thus the algebra maps compose as
+
+$$
+\sigma_B\circ\sigma_C=\sigma_{CB},
+$$
+
+with the matrix factors in the opposite order. No equality of the
+untruncated vectors is needed.
+
+The [identity and injectivity lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L113-L126)
+(`P.M93850 97–109`) first check $\sigma_I=\mathrm{id}$ on the
+generators. When $\det B$ is a unit, $BB^{-1}=I$, so
+$\sigma_{B^{-1}}\circ\sigma_B=\sigma_{BB^{-1}}=\mathrm{id}$. The
+left inverse proves the injectivity used by the primitive lift.
+
+#### Converting the integral grading to normalized Witt weight
+
+The substitution proof grades $X_{\ell,j}$ by the integer $p^j$.
+For an exponent vector $a$, write $d(a)=\sum_{\ell,j}a_{\ell,j}p^j$.
+The name [`degreeFiltration`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L20-L30)
+(`P.M93850 14–23`) does not mean that its piece $F_N$ contains
+all degrees at most $N$: it is the additive subgroup of polynomials
+homogeneous of weighted degree $N$. Multiplying elements of $F_N$
+and $F_M$ gives an element of $F_{N+M}$.
+
+By the [coordinate weight definition](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L39-L41)
+(`P.M36453 34–36`), the normalized weight of $X_{\ell,j}$ is
+$p^{j+1}/p^n$ in either slot. In
+[`index_weight_eq_scaled_weight`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L33-L39)
+(`P.M93850 26–32`), Lean compares the two finite support sums
+term by term and factors out the common scalar:
+
+$$
+\operatorname{indexWeight}(p,1,a)=d(a)\frac{p}{p^n}.
+$$
+
+Thus [`totalDegree_le_of_mem_filtration`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L41-L48)
+(`P.M93850 34–41`) yields an equality of weights on the support,
+despite the `le` in its name. For each $a$ with nonzero coefficient in
+$P\in F_N$, homogeneity gives $d(a)=N$; the scaling identity then gives
+normalized weight $Np/p^n$. This lets the substitution proof work in the
+integral grading and return to `exactWeight` at the end.
+
+#### From homogeneous coordinates to exact weight
+
+The [input degree lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L50-L66)
+(`P.M93850 43–57`) put constants in $F_0$ and Witt coefficient
+$j$ of each $X_\ell$ in $F_{p^j}$. For $j<n$ the coefficient is a
+generator of degree $p^j$; for $j\ge n$ it is zero. The
+[filtered matrix action lemma](../Edition/Q/AdditionalResults/T/TeichmullerScalingAndFilteredWitt.lean#L228-L237)
+(`Q.M31110 219–228`) gives the same degree condition for each row
+of $B\mathbf X$: a lifted matrix entry has all coefficients in $F_0$,
+so Witt multiplication by it leaves the degree parameter $1$ unchanged,
+and the Witt sum of the row terms retains that parameter. Here
+parameter $1$ means that coefficient $j$ lies in $F_{1\cdot p^j}$.
+This is how
+[`matrix_action_coord_homogeneous`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L128-L135)
+(`P.M93850 111–117`) shows that $\sigma_B(X_{\ell,j})$ is homogeneous
+of the same degree as $X_{\ell,j}$.
+
+For a monomial $cX^a$, the
+[monomial lemma](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L137-L148)
+(`P.M93850 119–130`) expands its image as $c$ times the product
+of the substituted generators raised to their exponents. Each power
+contributes $a_{\ell,j}p^j$ to the degree, and $c$ contributes zero,
+so the product is homogeneous of degree $d(a)$.
+[`matrix_action_preserves_weight`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L150-L159)
+(`P.M93850 132–140`) writes $Q$ as a sum over its support. If $Q$
+has exact weight $\gamma$, the scaling identity puts the image of
+each supported monomial in the same `exactWeight` submodule at
+$\gamma$. Closure under sums gives the result for $\sigma_B(Q)$.
+This part uses no invertibility of $B$; invertibility is needed for
+injectivity, not for membership in the submodule.
+
+#### Transporting the first-slot weight ideal
+
+For a Witt vector $f$ with polynomial coefficients, let
+$\operatorname{ev}_f$ denote evaluation of a one-slot coordinate
+polynomial at the first $n$ coefficients of $f$.
+[`weightIdeal2`](../Edition/P/Roth/B/BinaryWittAuxiliaryConstructionCriteria.lean#L26-L28)
+(`P.M58536 20–22`) takes the ideal span of the images
+$\operatorname{ev}_f(P)$ for $P$ in the one-slot `weightAtLeast`
+submodule at $t$. The bound $t$ is imposed on $P$ before evaluation.
+
+The [evaluation lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L161-L175)
+(`P.M93850 142–152`) first check on the one-slot generators that
+$\sigma_B\circ\operatorname{ev}_{X_0}=\operatorname{ev}_{(B\mathbf X)_0}$.
+Indeed, a generator in position $j$ goes to $X_{0,j}$ under
+$\operatorname{ev}_{X_0}$, then to coefficient $j$ of $(B\mathbf X)_0$
+under $\sigma_B$. Expanding the two-term matrix row identifies
+$(B\mathbf X)_0$ with $L=B_{00}X_0+B_{01}X_1$, with matrix entries
+lifted to the Witt vectors over the coordinate ring.
+
+In [`matrix_action_bound`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L177-L194)
+(`P.M93850 154–167`), Lean proves the source ideal is contained in the
+comap of the target ideal along $\sigma_B$. For a source generator
+$g=\operatorname{ev}_{X_0}(P)$, the same witness $P$ gives
+$\sigma_B(g)=\operatorname{ev}_L(P)$, a target generator at the same
+$t$. Checking this on generators suffices for the ideal inclusion by
+`Ideal.span_le`. This transports ideal membership without requiring
+the linear form to be homogeneous in the first-slot weight alone.
+For the matrix with first row $(\alpha,\beta)$ and unit determinant,
+`primitive_lift_exists` packages this transport together with
+injectivity and preservation of exact total weight.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
