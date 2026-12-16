@@ -52,6 +52,39 @@ has $\deg B_0>2N$. Here is the role of the shift $l$.
 
 This last strict inequality is where genus at least two makes a difference. For genus one the displayed degree calculation gives only $2N$.
 
+### The divisor $R$: local coefficients, degree and support
+
+All counts in `exists_shift_large_norm_denominator` (`v796865`) are statements about one divisor, `R := differentialDivisor AlgNumbers t + (2 : ℤ) • (principalDivisorOfFunction AlgNumbers t)⁻` (`P.M62953 61`). By `differential_divisor_apply`, the coefficient of the first summand at $Q$ is `differentialOrder`, namely $\operatorname{ord}_Q(dt/du_Q)$ for the uniformizer $u_Q$.
+
+* **Genus and $N\ge2$.** `hgg` (`P.M62953 40–45`) uses `Genus2.eq` to identify the hypothesis `Genus2 Ω g` with the canonical value `genus2`. `hn2` (`P.M62953 46–60`) handles $N=[\Omega:k(t)]=1$. In that case $k(t)=\Omega$, `genus_eq_zero_of_adjoin_eq_top` gives genus $0$, contradicting $g\ge2$.
+* **Poles of $t$.** If $|t|_Q>1$, `unramifiedAtInfinity` forces $|t|_Q=\exp(1)$, so $\operatorname{ord}_Qt=-1$. Then `deriv_order_eq_order_sub_one` gives $\operatorname{ord}_Q(dt/du_Q)=-2$, while $(t)_\infty$ contributes $2\cdot1$. Hence $R_Q=0$ (`hRZeroOfOrderNeg`, `P.M62953 62–71`).
+* **Zeros of $t-b$.** If $e=\operatorname{ord}_Q(t-b)>0$, then $t$ is integral at $Q$, so the pole term vanishes. Since $d(t-b)=dt$, the same lemma gives $R_Q=e-1$ (`hRamificationCoeffAtFinitePlace`, `P.M62953 72–85`).
+
+`deriv_order_eq_order_sub_one` needs the order to be nonzero as an element of $k$ (hypothesis `hn`). The orders $-1$ and $e>0$ satisfy this because $k=\overline{\mathbb Q}$ has characteristic $0$.
+
+The degree `hDegreeR` (`P.M62953 86–89`) needs no local information:
+
+$$
+\deg R=\deg\operatorname{div}(dt)+2\deg(t)_\infty=(2g-2)+2N.
+$$
+
+The first term is `(canonical_degree_and_dimension hsep).1`, which applies because $t$ is separating. The second is `degree_pole_divisor_eq_finrank`, so $\deg(t)_\infty=[\Omega:k(t)]$. Then `hgg` rewrites `genus2` as $g$.
+
+A place $Q$ that is not a pole of $t$ has a residue $b=Q.\mathrm{ev}(t)$ with $\operatorname{ord}_Q(t-b)>0$ (`hfin`, `P.M62953 90–91`). By the two local formulas, $R_Q\ne0$ forces $e_Q\ge2$. `hDerivativePoleAtRamification` (`P.M62953 92–101`) then puts $b$ in $S$ by the branch hypothesis `hS`, and `isAdaptedGenerator` gives $|\partial s|_Q=\exp(e_Q-1)$. The proof uses this twice.
+
+1. **The shifted value is nonzero.** Since $\deg R>0$, some $Q$ has $R_Q>0$. At this ramified place $x=l+\partial s$ has a pole of order $e_Q-1$ (`hShiftPreservesRamifiedPole`, `P.M62953 150–161`). Thus $x\ne0$ (`P.M62953 199–209`), and `norm_ne_zero` gives $\operatorname{Norm}(x)\ne0$ (`P.M62953 215`).
+2. **The pushforward lies over $S$.** Let $\pi$ be `simpleSubfieldInclusion t` and $P'_b$ the zero of $y-b$ on $k(t)$, where $y$ is the generator $t$. If $(\pi_*R)(P)\ne0$, then some $Q$ above $P$ has $R_Q\ne0$. Thus $b=Q.\mathrm{ev}(t)\in S$, and `generator_sub_const_zero_fiber_order` gives $P=P'_b$ (`hsupp`, `P.M62953 235–248`). Distinct $b$ give distinct $P'_b$ because $b$ is the residue of $y$ there (`hinj`, `P.M62953 230–234`).
+
+By `FunctionFieldMorphism.degree_push` and `hsum` (`P.M62953 249–251`),
+
+$$
+2g-2+2N=\deg R=\deg\pi_*R=\sum_{b\in S}(\pi_*R)(P'_b).
+$$
+
+Each summand is $\sum_{Q\mid P'_b}(e_Q-1)\ge0$ (`hPushNonneg`, `P.M62953 182–187`), so `Int.toNat` changes no exponent.
+
+For $b\in S$, `hNormOrderLeNegRamification` (`P.M62953 188–198`) bounds $\operatorname{ord}_{P'_b}\operatorname{Norm}(x)\le-(\pi_*R)(P'_b)$. Since $|y|_{P'_b}\le1$, `valuation_aeval_le_one4` gives $\operatorname{ord}_{P'_b}A(y)\ge0$. Therefore $\operatorname{Norm}(x)B(y)=A(y)$ forces $\operatorname{ord}_{P'_b}B(y)\ge(\pi_*R)(P'_b)$. Then `linear_pow_dvd_of_valuation_bound` turns this into $(X-b)^{(\pi_*R)(P'_b)}\mid B$ (`hdvd`, `P.M62953 217–229`). `sum_root_exponents_le_natDegree` (`P.M62953 22–29`) multiplies these pairwise coprime factors, giving $2g-2+2N\le\deg B$. With $g\ge2$, the final `omega` yields $\deg B>2N$ (`P.M62953 252–256`).
+
 ## Translate the denominator into a polynomial condition
 
 The new equation $F(U,V,Z)$ is monic of degree $N$ in $Z$. Its coefficient of $Z^i$ is homogeneous of degree $a(N-i)$ in $U,V$, where $a=28\delta^9$. It satisfies $F(1,t,s)=0$. The factor $28$ comes from $2\delta\cdot14\delta^8$ (`P.M39105 131–142` and `P.M96308 163–172`).
