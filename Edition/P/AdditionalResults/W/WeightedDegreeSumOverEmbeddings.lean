@@ -77,7 +77,7 @@ theorem rigidity_of_equal_determinants {P Q Q' : SixthRootPoint} {σ σ' : ℂ �
   exact ⟨⟨P, P, h, s, rfl, rfl, k, hs⟩, k.1, k.2.1⟩
 
 theorem embedding_degree_sum_bound (I : GaloisTransportOfMatrices) (hReciprocalSum : SquarefreeReciprocalSumBound) {K : Type} [Field K] [NumberField K] {ι : K →+* ℂ} {P : SixthRootPoint} {j : K}
-    (hj : ι j = modularJ P.τ) (st : TracelessCMWitness ι P.τ φ) (c : IsogenyDegreeCompatible p P.τ) (hd : finrank ℚ K ≤ p)
+    (hj : ι j = modularJ P.τ) (st : TracelessNonCMWitness ι P.τ φ) (c : IsogenyDegreeCompatible p P.τ) (hd : finrank ℚ K ≤ p)
     (hf : ∀ σ : ℂ ≃+* ℂ, (∀ x, σ (ι x) = ι x) ↔ GaloisNormalizes σ P.τ φ ∧ σ P.c₄ = P.c₄ ∧ σ P.c₆ = P.c₆)
     (σ : (K →+* ℂ) → ℂ ≃+* ℂ) (Q : (K →+* ℂ) → SixthRootPoint) (M : (K →+* ℂ) → ModMatrix p) (X : (K →+* ℂ) → EntrywiseBound)
     (hσ : ∀ e x, σ e (ι x) = e x) (hr : ∀ e, GaloisTorsionMatrix (σ e) P (Q e) p (M e))

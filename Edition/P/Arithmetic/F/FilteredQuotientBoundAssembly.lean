@@ -1,7 +1,7 @@
 /- Reading edition
-Combines multiplicativity and monotonicity of evaluated weight filtrations with the
-elementary inequality (g+2)⁸k + (g+2)⁸k + (g+2)¹² ≤ (g+2)²⁰ to prove the filtered quotient
-bound at growth (g+2)²⁰.
+Combine multiplicativity and monotonicity of the evaluated
+weight filtration. Since k ≤ g, the two terms (g+2)⁸k and
+the remainder (g+2)¹² fit within the quotient bound (g+2)²⁰.
 -/
 
 import P.Arithmetic.W.WittStageChainsAndArithmeticReductions

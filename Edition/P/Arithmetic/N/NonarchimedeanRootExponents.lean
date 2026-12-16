@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that integers coprime to q are units at q-adic places, and that roots of
-polynomials whose coefficient sizes have q-integral exponents also have q-integral
-exponents, with a tangent congruence.
+Use that integers coprime to q have absolute value one at q-adic
+places. For degree m < q, pass q-integrality from coefficient
+exponents to root exponents and derive the tangent congruence.
 -/
 
 import P.Arithmetic.N.NonarchimedeanRootExponentInduction

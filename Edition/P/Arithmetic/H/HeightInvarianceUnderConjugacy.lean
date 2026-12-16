@@ -1,6 +1,6 @@
 /- Reading edition
-Identifies scalar height with the affine height of the pair (x, 1) and proves invariance
-under number field embeddings and algebraic conjugacy.
+Identify the scalar height of x with the absolute logarithmic projective height of [x :
+1]. Prove invariance under embeddings of number fields and under algebraic conjugacy.
 -/
 
 import P.Arithmetic.C.CharpolyTangentHeightDescent

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that integer-polynomial substitution commutes with ring maps and partial derivatives
-and evaluates Jacobian determinants. Also proves a telescoping product identity, Witt
-coordinate rescaling, and vanishing of tangent vectors under an invertible Jacobian.
+Construct the auxiliary Witt polynomials Q₀ and R'
+from the given inputs. Substitution and Jacobian
+identities control their weights and evaluations.
 -/
 
 import P.Arithmetic.P.PivotedMinorsAndCramerExpansion

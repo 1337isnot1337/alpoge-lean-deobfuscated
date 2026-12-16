@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that reindexing preserves Witt weight bounds and combines filtered span
-monotonicity with stage factor estimates to derive the terminal stage coefficient bound.
+Bound the rescaling correction in the Witt filtration. Reindex the weighted spans, then
+combine their monotonicity with stage factor estimates to bound the terminal coefficients.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves monotonicity of dual subgroup pairs for an automorphism family, restricts algebra
-maps into intermediate fields, and checks compositum conditions persist under such
-restrictions, assembling these into a dual-pair result.
+In a dual pair, enlarging one subgroup shrinks the other. Restrict
+algebra maps to intermediate fields, check the compositum conditions
+and combine the Galois and translation results for dual pairs.
 -/
 
 module

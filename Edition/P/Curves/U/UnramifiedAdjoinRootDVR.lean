@@ -1,6 +1,6 @@
 /- Reading edition
-Shows adjoining a root of a monic polynomial with irreducible reduction over a discrete
-valuation ring yields an unramified discrete valuation ring with extended maximal ideal.
+A monic polynomial with irreducible reduction stays irreducible over the fraction field. Adjoining a root gives a discrete
+valuation ring whose maximal ideal is the extension of the old one. Perfection of the residue field is preserved.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

@@ -1,7 +1,7 @@
 /- Reading edition
-Restricts polynomials and points to a subset of coordinates by zero extension, and shows
-that a variety with vanishing outer coordinates is isomorphic to its ratio-coordinate
-model while preserving homogeneous vanishing.
+Restrict polynomials to selected coordinates and extend tuples
+by zero. Use homogeneous vanishing to transfer points in both
+directions between the original variety and its coordinate model.
 -/
 
 import P.Hyperbolicity.H.HyperbolicProofDependencyChain

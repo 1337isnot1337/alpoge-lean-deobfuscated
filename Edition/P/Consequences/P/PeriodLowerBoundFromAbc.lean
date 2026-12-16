@@ -1,6 +1,6 @@
 /- Reading edition
-Chooses ε = 1/(n+1), rescales abc-type invariant bounds into the form N^(6+12δ), and
-converts them into lower bounds of the shape N^−(1/2+δ) for periods.
+Take ε = 1/(3m + 8) and δ = 1/(m + 1). Rescale the abc estimate to exponent
+6 + 12δ in N, then derive a period lower bound with exponent −(1/2 + δ).
 -/
 
 module

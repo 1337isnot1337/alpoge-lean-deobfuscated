@@ -1,7 +1,7 @@
 /- Reading edition
-States coefficient expansion, formal inversion and filtration membership results for Witt
-vector polynomials under linear, tangent, rescaled chart and triangular substitutions,
-plus implications deriving them from filtration and change of variables principles.
+State the Witt coefficient and filtration bounds for changes of variables.
+Relate successive stages to local rescaling, adelic bases and triangular
+factorization, then assemble the tangent and characteristic polynomial bounds.
 -/
 
 import P.Arithmetic.W.WittChainTransferStatements

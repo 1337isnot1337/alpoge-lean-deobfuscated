@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the height of a form by the sum of its coordinate heights and shows that it
-dominates the affine height, including for the zero vector.
+Bound the affine height of a form by the sum of its scalar coordinate heights, and bound the absolute
+logarithmic projective height by the affine height. Both comparisons include the zero vector.
 -/
 
 module

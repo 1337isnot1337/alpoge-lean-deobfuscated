@@ -1,6 +1,6 @@
 /- Reading edition
-Specializes the natural number inequality at 49 to obtain a primitive radical bound with ε
-= 1/50 and derives explicit height and torsion estimates.
+Specialize the integer abc inequality at n = 49, so ε = 1/50. Combine the resulting radical
+estimate with height and torsion bounds to obtain an explicit count of group points.
 -/
 
 import P.Arithmetic.E.ExplicitTowerConstantsPrimitiveRecursive

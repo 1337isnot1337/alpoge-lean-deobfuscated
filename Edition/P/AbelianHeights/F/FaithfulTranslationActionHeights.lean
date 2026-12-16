@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that a faithful translation action on a field separates group elements. It then
-combines distance equality and pointwise hypotheses with product height bounds to derive
-the translation comparison statement.
+Use faithfulness to distinguish translations. Extend the automorphisms of
+the compositum and use their linear independence to construct a nonzero
+element satisfying the required transformation law for dual subgroups.
 -/
 
 module

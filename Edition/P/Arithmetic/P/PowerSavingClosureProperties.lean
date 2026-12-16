@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the power-saving count property is monotone, closed under unions, and holds on
-bounded vertical or horizontal strips by using products of linear factors vanishing at the
-integer columns.
+Prove that a power saving persists under subsets and unions.
+For bounded vertical or horizontal strips, multiply linear
+factors that vanish on the finitely many integer columns or rows.
 -/
 
 module

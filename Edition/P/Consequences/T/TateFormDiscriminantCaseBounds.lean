@@ -1,6 +1,6 @@
 /- Reading edition
-Combines Kodaira case estimates to bound discriminant divisibility at two and three and
-obtains a component-dependent auxiliary bound for Tate forms outside type I.
+Combine the cases at 2, 3 and primes at least 5 to bound the valuation of the discriminant
+for additive reduction. Derive the Tamagawa bounds for both additive and type I forms.
 -/
 
 module

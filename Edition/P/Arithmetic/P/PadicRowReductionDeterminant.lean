@@ -1,7 +1,7 @@
 /- Reading edition
-Chooses a row of minimal q-adic size and subtracts q-integral multiples of it from the
-other rows, preserving the determinant while making the remaining rows q-integral relative
-to x.
+Choose a row whose coefficient has minimal q-adic valuation, hence maximal
+q-adic absolute value. Subtract q-integral multiples of this row to
+preserve the determinant and make the other rows q-integral relative to x.
 -/
 
 module

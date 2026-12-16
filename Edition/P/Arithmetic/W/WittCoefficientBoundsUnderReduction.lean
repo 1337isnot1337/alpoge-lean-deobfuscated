@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes weighted bounds for Witt variables and constants, relates indices to weights,
-and proves evaluation congruences after quotienting and truncating Witt vectors.
+Use the Witt filtration criterion to derive the coefficient formula for rescaling corrections.
+Compare indices and weights, then check evaluation congruences under quotient and truncation.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions

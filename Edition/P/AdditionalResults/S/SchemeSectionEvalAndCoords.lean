@@ -1,7 +1,7 @@
 /- Reading edition
-Defines section evaluation ring homomorphisms at affine points, characterizes basic open
-membership via units, develops homogeneous coordinate properties for affine covers, and
-proves that algebraically closed points meet every nonempty locally closed subset.
+Evaluate sections in the residue field at a point, characterize basic opens by
+invertibility and compare projective coordinates. For a scheme locally of finite type
+over a field, points over an algebraically closed extension meet every nonempty open.
 -/
 
 import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs

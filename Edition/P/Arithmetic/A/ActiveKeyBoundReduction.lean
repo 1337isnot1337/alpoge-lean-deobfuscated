@@ -1,7 +1,7 @@
 /- Reading edition
-Relates weighted indices to slot degree sums and stage thresholds, then combines
-filtration closure facts and numerical inequalities to prove the active key bound
-reduction for Witt coordinate estimates.
+Reduce the two Witt coordinate bounds to estimates on directional
+segments and active keys. Compare the weighted index with
+sums of slot degrees to control the filtration at each stage.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions

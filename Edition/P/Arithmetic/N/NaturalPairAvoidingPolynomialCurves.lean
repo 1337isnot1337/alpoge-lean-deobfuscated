@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a pair of natural numbers outside every rationally parametrized curve in a
-finite family by avoiding finitely many coordinate values.
+Avoid a finite family of polynomially parametrized curves over ℚ by choosing two
+natural coordinates in turn, excluding only finitely many values at each step.
 -/
 
 module

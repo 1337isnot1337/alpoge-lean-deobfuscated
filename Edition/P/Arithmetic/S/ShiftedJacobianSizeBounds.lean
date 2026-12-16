@@ -1,6 +1,6 @@
 /- Reading edition
-Combines algebraic size estimates and a growth hypothesis to bound shifted parameters,
-Jacobian determinants, logarithmic Jacobians, and associated graded families.
+Use the growth hypothesis to estimate shifted parameters, Jacobian determinants and logarithmic
+Jacobians. Bound the algebraic sizes of the finite families of parameters and scaled determinants.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Uses local Weil function data and bounds for finitely many evaluated coordinates to obtain
-the stated control at points outside the divisor support.
+Prove that at a point outside the divisor support the local Weil function vanishes at all
+but finitely many places. Use a common bound for the finitely many local coordinates.
 -/
 
 module

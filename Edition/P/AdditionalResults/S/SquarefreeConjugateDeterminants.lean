@@ -137,8 +137,8 @@ theorem exists_conjugate_prime_step [Fact l.Prime] (c : WithoutComplexMultiplica
 
 variable [Fact p.Prime] {K : Type} [Field K] {ι : K →+* ℂ} {φ : ModMatrix p}
 
-theorem exists_reduced_interpretation (N : ℕ) (hNNeZero11 : N ≠ 0) (hN : ∀ n, HasPrimitiveIsogenyOfDet x n → n ∣ N) (S : TracelessCMWitness ι x φ) :
-    ∃ (τ' : ℍ) (φ' : ModMatrix p), TracelessCMWitness ι τ' φ' ∧ φ'.det = φ.det ∧ IsogenyDegreeCompatible p τ' := by
+theorem exists_reduced_interpretation (N : ℕ) (hNNeZero11 : N ≠ 0) (hN : ∀ n, HasPrimitiveIsogenyOfDet x n → n ∣ N) (S : TracelessNonCMWitness ι x φ) :
+    ∃ (τ' : ℍ) (φ' : ModMatrix p), TracelessNonCMWitness ι τ' φ' ∧ φ'.det = φ.det ∧ IsogenyDegreeCompatible p τ' := by
   induction N using Nat.strong_induction_on generalizing x φ with | _ N ih => ?_
   by_cases q : ∀ n, HasPrimitiveIsogenyOfDet x n → Squarefree (ordCompl[p] n.natAbs)
   · exact ⟨x, φ, S, rfl, criterion_of_squarefree_ord_compl hC hI S.cm q⟩
@@ -194,7 +194,7 @@ theorem exists_reduced_interpretation (N : ℕ) (hNNeZero11 : N ≠ 0) (hN : ∀
     rw [← Matrix.mul_assoc, o, Matrix.smul_mul, Matrix.mul_assoc, k, Matrix.mul_smul, smul_comm]
 
 omit [Fact p.Prime] in
-theorem compatibleCM_of_ext (hE : Ext) : CompatibleCMExists := fun p _ K _ _ ι x φ _ S => by
+theorem compatibleCM_of_ext (hE : Ext) : CompatibleNonCMWitnessExists := fun p _ K _ _ ι x φ _ S => by
   obtain ⟨j, hj⟩ := (hE K ι).2 (modularJ x) fun σ h => by
     obtain ⟨P, P', M, c, rfl, a, r, -⟩ := S.fix σ h
     rw [conjugate_j_of_translation r, a]

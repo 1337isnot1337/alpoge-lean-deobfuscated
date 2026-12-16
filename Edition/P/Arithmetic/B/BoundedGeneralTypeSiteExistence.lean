@@ -1,6 +1,6 @@
 /- Reading edition
-Combines integral polynomial relations, explicit polynomial size bounds, and matrix
-selection hypotheses to obtain a bounded positive-dimensional site of general type.
+Use the dual basis and algebraic relation estimates with a curve example and the general type hypothesis on
+its model. Construct a positive-dimensional site of bounded size with function field of general type over ℚ.
 -/
 
 import P.Arithmetic.P.ProjectiveHeightReductionCriteria

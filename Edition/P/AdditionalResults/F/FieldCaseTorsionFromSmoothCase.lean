@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the smooth case torsion result with the height implication obtained from addition
-laws and an auxiliary bound to establish the field case.
+Apply the implication from the smooth case of the torsion bound to the field case. The
+proof takes the first projection of the reduction and supplies the smooth-case theorem.
 -/
 
 import P.Varieties.G.GoodReductionMainResult

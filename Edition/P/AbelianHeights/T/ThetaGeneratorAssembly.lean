@@ -1,7 +1,7 @@
 /- Reading edition
-Combines generation, normalization and value hypotheses about theta data into a single
-theta statement, obtaining generators for a given level and period matrix and then
-verifying the remaining properties.
+Use generic theta evaluations and their Galois action to
+construct the pullback by multiplication by M². Every theta
+translation fixes the image of this algebra endomorphism.
 -/
 
 module

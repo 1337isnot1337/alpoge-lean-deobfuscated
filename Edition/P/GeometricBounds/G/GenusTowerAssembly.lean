@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the core argument, level and pointwise inputs to prove the main volume statement,
-the existence of towers, the genus ingredient bundle, and the final genus bound.
+Combine the volume and tower results with the differential
+estimates to prove effectivity and rigidity for marked mass.
 -/
 
 import P.GeometricBounds.I.ImportedComponentAssembly

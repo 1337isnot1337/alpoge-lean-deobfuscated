@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that a total-degree-two rational binary polynomial on a wide region is a
-line-family case, a norm-form or composite case, or linear in the first variable, by
-analyzing the discriminant of its quadratic part.
+For a rational polynomial of total degree at most two on a set containing vertical cone
+tails, analyze the quadratic discriminant. Either a linear ray family exists, the polynomial
+is composite or a quadratic norm, or its degree in the first variable is at most one.
 -/
 
 module

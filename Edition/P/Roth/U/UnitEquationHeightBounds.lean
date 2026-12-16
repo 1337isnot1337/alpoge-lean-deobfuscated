@@ -1,6 +1,6 @@
 /- Reading edition
-For a unit equation Σ aᵢxᵢ = 1 without vanishing subsums, forms the vector with a leading
-−1 and bounds its height. Also bounds the height of x by that vector and the coefficients.
+For an equation ∑ aᵢxᵢ = 1 in units outside T with no vanishing subsum, prepend −1 to the summands. Check
+the subsum condition and bound the logarithmic radical of this enlarged vector, then compare heights.
 -/
 
 module

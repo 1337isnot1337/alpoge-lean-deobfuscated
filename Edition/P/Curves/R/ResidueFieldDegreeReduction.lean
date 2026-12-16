@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that reducing a function field along a valuation ring preserves transcendence of a
-parameter and cannot increase the degree over the parameter, via normalized polynomial
-relations.
+If the reduction of φ is transcendental over the residue field, then φ was
+transcendental over the base field. Normalize polynomial relations to bound
+the degree after reduction by the original degree when the latter is finite.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

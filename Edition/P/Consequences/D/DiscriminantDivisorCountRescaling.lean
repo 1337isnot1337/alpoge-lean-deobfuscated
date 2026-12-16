@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the prime factorization formula for the divisor count with an exponent rescaling
-inequality to derive a bound involving the absolute Weierstrass discriminant.
+Use the divisor formula and an estimate on the discriminant to bound the number of
+divisors of |Δ| by a constant times a power of the weighted radical of the curve.
 -/
 
 module

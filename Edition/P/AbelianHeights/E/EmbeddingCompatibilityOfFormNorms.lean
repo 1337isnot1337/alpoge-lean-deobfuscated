@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that triple forms, transcendence frames and archimedean form norms behave well under
-field embeddings, with norms scaling by a nonzero integer, then assembles these facts into
-the embedding compatibility statement.
+Track top-degree differential forms, transcendence
+frames and archimedean norms under embeddings. Compare
+the norms after scaling a form by a nonzero integer.
 -/
 
 module

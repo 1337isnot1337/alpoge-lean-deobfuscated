@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that schemes of finite type over a number field are Noetherian with countably many
-opens and a countable function field, and characterizes the generic point via membership
-in all nonempty opens.
+For an abelian variety over a number field, show that the underlying scheme
+is Noetherian with countably many opens and a countable function field. Use
+these facts to factor generic complex points through the generic stalk.
 -/
 
 module

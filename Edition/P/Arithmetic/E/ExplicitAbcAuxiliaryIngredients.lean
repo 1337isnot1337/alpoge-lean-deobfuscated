@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles the auxiliary parameter estimates from local arithmetic results, second Witt
-coordinate formulas, certificate construction, power expansion, and height iteration.
+Assemble the slope-two reduction from local arithmetic, the second Witt coordinate formulas, certificates
+and power expansions. Use the local estimates for the height bound and then deduce the slope-two conclusion.
 -/
 
 import P.Arithmetic.E.ExplicitAbcAssembly

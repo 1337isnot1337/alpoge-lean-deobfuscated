@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the weighted sum identity over places lying above, finiteness of relevant supports,
-the nonarchimedean determinant bound, and the logarithmic product formula, then derives
-the global minor sum bound.
+Use place restriction, weighted sums over places above a base place and
+a complementary height estimate to control the global minor sum. Also
+prove finite support, a local determinant bound and the product formula.
 -/
 
 import P.Arithmetic.C.CharpolyTangentHeightDescent

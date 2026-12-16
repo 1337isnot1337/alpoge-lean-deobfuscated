@@ -1,7 +1,7 @@
 /- Reading edition
-Considers the exponential sum over roots of maximal modulus R, normalizes them onto the
-unit torus, and relates shifted layer sums to derive a nonvanishing statement for the
-dominant layer.
+For a real-valued sum over bases of the same positive modulus, normalize
+the bases to lie on the unit circle. Under the torus recurrence hypothesis,
+one negative value implies negative values at arbitrarily large indices.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Checks the Tate types of the curve with coefficients (0, −1, 1, −10, −20) and uses the
-point (5, 5) to establish local index five at 11 under auxiliary hypotheses.
+For the curve (0, −1, 1, −10, −20), use the point (5, 5) and the local index hypotheses
+to prove that the index is five at 11 and one elsewhere. Its Tamagawa product is five.
 -/
 
 module

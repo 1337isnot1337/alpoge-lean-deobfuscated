@@ -1,7 +1,7 @@
 /- Reading edition
-Proves valuation estimates for a degree p radical extension. These cover non-vanishing of
-sums of p-th powers, Frobenius additivity modulo the maximal ideal, integrality of roots,
-and Galois displacement bounds. They are assembled into the dual frame lifting result.
+When α is not a p-th power, independence over the p-th powers prevents a
+nontrivial sum of bⱼᵖ αʲ for j < p from vanishing. Use this and the Frobenius
+estimates to lift a differential frame across a degree p radical extension.
 -/
 
 module

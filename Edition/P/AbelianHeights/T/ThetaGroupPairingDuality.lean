@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the root-of-unity commutator pairing of a theta group, proves bimultiplicativity,
-constructs annihilator subgroups, and uses character counting to show the dual subgroup
-has cardinality index² times the original.
+Define the theta commutator pairing and prove bimultiplicativity.
+Count characters to show that the subgroup dual to G has
+order |G| times the square of the relative index [H₀ : G].
 -/
 
 module

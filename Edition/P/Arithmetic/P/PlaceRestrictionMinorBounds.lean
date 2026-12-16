@@ -1,7 +1,7 @@
 /- Reading edition
-Relates place values to ideal norms and valuation orders, proves linearity of
-log-derivative directions, and combines archimedean and nonarchimedean minor estimates
-with base-change sums over places above a base place.
+Relate valuations to ideal norms and orders and prove finiteness of the
+cost support. Establish base-change sums, linearity of logarithmic derivative
+directions and separate archimedean and nonarchimedean minor bounds.
 -/
 
 import P.Arithmetic.P.PlaceSumsAndProductFormula

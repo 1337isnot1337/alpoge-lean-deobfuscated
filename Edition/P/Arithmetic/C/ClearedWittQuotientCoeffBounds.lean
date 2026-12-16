@@ -1,7 +1,7 @@
 /- Reading edition
-Splits Witt vectors into truncation plus shifted tail, handles Teichmüller multiplication
-and powers of coefficient-zero elements, and bounds cleared quotient coefficients and
-evaluated monomials within weighted filtrations.
+Split Witt vectors into a truncation and a shifted tail. Use Teichmüller
+multiplication and powers of vectors with zeroth coefficient zero to bound
+cleared quotient coefficients and monomials in the weighted filtration.
 -/
 
 import P.Arithmetic.W.WittStageCoefficientBoundReductions

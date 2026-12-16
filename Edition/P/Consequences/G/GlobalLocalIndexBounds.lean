@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that for a globally minimal integral Weierstrass curve each local component index
-lies between 1 and the p-adic valuation of Δ, packaging these as a function on primes.
+Assume the local Tate and Tamagawa estimates. For a globally minimal model, show that the local index
+is between 1 and max(1, vₚ(Δ)). Bound the product of the indices by the number of divisors of |Δ|.
 -/
 
 module

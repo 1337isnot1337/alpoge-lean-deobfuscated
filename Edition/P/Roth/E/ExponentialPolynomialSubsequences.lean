@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds heights of powers, products and sums of algebraic numbers. Rewrites an exponential
-polynomial along an arithmetic progression of indices as a new exponential polynomial with
-bounded-height coefficients and bases.
+Restrict an exponential sum over a number field to a progression whose step
+kills every root of unity in the field. Combine equal powers to get
+nondegenerate bases and bound the heights of the new bases and coefficients.
 -/
 
 module

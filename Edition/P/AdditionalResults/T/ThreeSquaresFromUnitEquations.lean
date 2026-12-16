@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the height bound for x with x − eᵢ all squares from an effective S-unit equation
-bound, using that a²−b² being a local unit forces a−b to be a local unit, with constant
-28c+20.
+For locally integral a and b, if a² − b² is a local unit
+then so is a − b. Use this step and the S-unit equation
+bound to bound the height of x when each x − eᵢ is a square.
 -/
 
 module

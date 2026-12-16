@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds q² using logarithms of primes up to q² outside an exceptional set and combines the
-stated auxiliary hypotheses to establish compatibility.
+Sum logarithms of primes up to q² outside an exceptional set. For a non-CM parameter with a
+traceless witness, bound q² in terms of field degree, root discriminant, j-height and bad reduction.
 -/
 
 module
@@ -34,7 +34,7 @@ theorem sq_le_sum_log_primes {p : ℕ} (hp : 37 ≤ p) {q : ℝ} (hQGeOne : 1 �
   nlinarith [log_two_gt_d9, mul_le_mul_of_nonneg_left a (zero_le_one.trans hQGeOne), mul_le_mul hQGeOne l1 zero_le_one (by positivity),
     mul_le_mul_of_nonneg_right hQGeOne (zero_le_one.trans l1)]
 
-theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) (Φ : ModularPolynomialCongruence) (hR : IsRamanujanSystem) (hG : ComputableBound) : CMHeightBound := by
+theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) (Φ : ModularPolynomialCongruence) (hR : IsRamanujanSystem) (hG : ComputableBound) : NonCMPrimeWeightBound := by
   intro p _ K _ _ ι τ φ j hp hj S ce
   obtain ⟨T, _, Q, U, hQ, hU, hRelation, hm⟩ := exists_subspace_cover_convolve_bound hE hC hI hp hj S ce
   obtain ⟨hQGeOne, hBaseBound, hPEqPower⟩ := plane_scale_power_identities φ

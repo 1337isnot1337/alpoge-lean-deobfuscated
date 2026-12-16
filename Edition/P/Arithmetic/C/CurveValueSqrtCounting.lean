@@ -1,7 +1,7 @@
 /- Reading edition
-Combines curve height bounds, rational parametrizations and a derivative counting lemma to
-show values of f on zeros of a nonzero H, off finitely many polynomial sections, number
-O(√N).
+Count values of f of absolute value at most N on integer zeros of a nonzero H,
+outside finitely many polynomial sections. Combine height and integral point bounds
+with polynomial parametrizations over ℚ and a derivative estimate to obtain O(√N).
 -/
 
 module

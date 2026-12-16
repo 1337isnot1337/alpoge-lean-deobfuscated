@@ -1,7 +1,7 @@
 /- Reading edition
-Develops the inner derivative of bivariate polynomials and Kähler differentials of
-evaluated polynomials, showing a plane relation cannot have both partials vanishing at a
-discrete valuation.
+For a local plane model over a perfect field, use Kähler differentials to show that the
+two partial derivatives of a generator of the relation ideal cannot both vanish at the
+place. The argument uses local generation, discreteness and the residue dimension bound.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

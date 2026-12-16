@@ -1,7 +1,7 @@
 /- Reading edition
-Computes the archimedean square norm of a zero dimensional model as |s(b)|². Shows regular
-models exist and are unique up to scalars, then assembles the pointed curve existence
-statement.
+Compute the archimedean square norm in dimension zero. Combine the
+cases to obtain good reduction outside finitely many primes and
+regular top-form models of abelian varieties, unique up to scalars.
 -/
 
 module

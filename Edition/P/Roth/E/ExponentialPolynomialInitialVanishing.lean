@@ -1,6 +1,6 @@
 /- Reading edition
-Uses weighted finite differences to prove that sufficiently many initial zeros force every
-polynomial coefficient of an exponential sum with distinct nonzero bases to vanish.
+Over a field of characteristic zero, use weighted finite differences to show that enough initial zeros
+of an exponential sum with distinct nonzero bases force all its polynomial coefficients to vanish.
 -/
 
 module

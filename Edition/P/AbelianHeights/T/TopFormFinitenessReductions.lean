@@ -1,6 +1,6 @@
 /- Reading edition
-States reductions showing finiteness of top-form heights from differential and model
-hypotheses, and Faltings height bounds from finiteness and ideal bounds.
+State conditions for finiteness of top-form heights. Combine that finiteness, norm comparisons
+and bounds on theta and Faltings heights to control the archimedean norm of top forms.
 -/
 
 module

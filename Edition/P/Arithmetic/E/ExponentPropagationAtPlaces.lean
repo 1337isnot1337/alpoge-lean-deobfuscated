@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that q-integral valuation exponents and tangent congruences pass to sums under
-nonarchimedean conditions, then proves the general exponent propagation statement by
-induction.
+Show that q-integral valuation exponents and tangent congruences pass
+to sums under the nonarchimedean hypotheses. Use the given induction
+hypothesis to propagate the exponent bound through one more stage.
 -/
 
 import P.Arithmetic.N.NonarchimedeanRootExponentInduction

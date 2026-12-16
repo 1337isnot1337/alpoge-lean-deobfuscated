@@ -1,7 +1,7 @@
 /- Reading edition
-Relates theta functions at scaled points to level theta values with explicit
-rational-exponential phases, tracks Galois conjugacy of period points modulo the lattice,
-and assembles a model whose torsion kernel matches given data.
+Track the phases of theta values under scaling and the Galois
+action on period points. Construct a complex uniformization whose
+balanced period kernel agrees with the given rational kernel.
 -/
 
 import P.AbelianHeights.T.ThetaHeightReductionStatements

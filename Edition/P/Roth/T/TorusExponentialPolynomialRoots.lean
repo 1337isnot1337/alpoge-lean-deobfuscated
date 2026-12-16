@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds trigonometric sums on the unit torus, proves continuity and compactness facts, and
-studies a bivariate characteristic polynomial whose evaluation vanishes at eigenvalue
-relations, assembling an exponential polynomial result.
+Study trigonometric sums and the characteristic polynomial associated to critical values.
+Under the stated inputs a real-valued Laurent polynomial on the unit torus is either
+nonnegative everywhere or takes a negative value separated from zero by an explicit bound.
 -/
 
 module

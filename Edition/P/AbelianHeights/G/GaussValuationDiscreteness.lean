@@ -1,7 +1,7 @@
 /- Reading edition
-For Gauss valuations on rational function fields, shows some monomial attains the value,
-elements admit normalized fraction representations, and discrete values persist, so the
-extension is again a field place.
+For a Gauss valuation on a rational function field, exhibit a
+monomial attaining the norm and normalize fractions of value
+at most one. Show that discreteness passes to the extension.
 -/
 
 module

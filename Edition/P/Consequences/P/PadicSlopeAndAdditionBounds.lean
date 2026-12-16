@@ -1,6 +1,6 @@
 /- Reading edition
-Uses ultrametric estimates and two alternative slope formulas to bound the x-coordinate of
-a sum of points with small p-adic x-coordinates.
+Compare two formulas for the slope to show that the x-coordinate of the sum has norm at least one. The
+small-coordinate hypothesis for singular reduction then forces the sum to have nonsingular reduction.
 -/
 
 module

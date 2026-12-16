@@ -1,7 +1,7 @@
 /- Reading edition
-Develops reindexed block diagonal matrices, proving transpose, addition, scaling,
-negation, multiplication and congruence rules, and showing Siegel upper half space points
-and theta multipliers combine blockwise.
+Prove matrix identities for reindexed block diagonals and check the Siegel
+condition blockwise. Riemann theta values with rational characteristics multiply
+across blocks, and the associated real periods and Galois data combine.
 -/
 
 import P.Siegel.G.GaloisTransportOfThetaFunctions

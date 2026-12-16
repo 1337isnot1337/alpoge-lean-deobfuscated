@@ -1,6 +1,6 @@
 /- Reading edition
-Uses positivity of the weighted radical, the numeric fact log 6 < 2 and an exponent
-identity to pass from an abc-type inequality to a conductor exponent bound.
+Convert the ε-dependent Faltings height estimate into an explicit bound in terms of the log of the
+weighted radical. The estimate uses the abc constants, positivity of the radical and log 6 < 2.
 -/
 
 module

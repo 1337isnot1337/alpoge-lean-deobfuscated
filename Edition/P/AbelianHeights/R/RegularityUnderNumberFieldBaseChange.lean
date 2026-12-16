@@ -1,7 +1,7 @@
 /- Reading edition
-Shows generic coordinates persist under compositum base change and that valuation subring
-domination pulls membership back, combining these to prove regularity is preserved under
-base change of number fields.
+Descend everywhere regularity from the extension over ℚ̄ to compositum models
+above a sufficiently large finite extension of the number field. Use generic
+coordinates and domination of valuation rings to pull membership back.
 -/
 
 module

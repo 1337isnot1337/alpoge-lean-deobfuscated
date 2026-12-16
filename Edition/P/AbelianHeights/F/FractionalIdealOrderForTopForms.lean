@@ -1,7 +1,7 @@
 /- Reading edition
-Shows each nonzero fractional ideal contains a nonzero element whose order at a prime is
-bounded by the ideal count, then combines regularity inputs to bound orders of top-form
-coefficients.
+Find an element of a fractional ideal with controlled order at a prime. Apply
+base change for top forms and lift a Gauss valuation to choose a multiplier in
+the ideal for which the local form norm times its absolute value is at least one.
 -/
 
 module

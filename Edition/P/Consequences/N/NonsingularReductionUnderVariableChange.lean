@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a point group equivalence and its x-coordinate formula with reduction stability
-hypotheses to identify the nonsingular reduction sets under a p-adic variable change.
+Use the x-coordinate formula for the equivalence of point groups to identify their nonsingular
+reduction subgroups. Deduce that the local index is unchanged by the variable change.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Computes dimensions of pole-bounded spaces via rank additivity of quotients of integral
-closures of t and t⁻¹, giving a Riemann–Roch type count m·n+1.
+Use the integral closures of k[t] and k[t⁻¹] to compute the pole space dimension.
+For sufficiently large m, its dimension plus dim H is m [K : k(t)] + 1.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

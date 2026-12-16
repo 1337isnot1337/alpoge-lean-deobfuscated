@@ -6699,6 +6699,1070 @@ Because the prime was arbitrary in the joint eventual conditions, the conclusion
 [P.M30292, lines 92–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L92-L94) records the assembly: w039880 is w369628 by v233583; w859924 is w859282 by w446696; and w824007 applies w067502 to those two assertions and the frame existence and restriction inputs w018664 and w617276.
 The result is the key spanning step used later in the fibre-power argument.
 
+### Cartier operators on independent products and their reduction spans
+
+The preceding certificate and filtration statements concern one extension $R/\Omega$.
+To propagate the spans to several embeddings of $R$ into a common field $L$, the original proof introduces the product compatibility statement w743359.
+Its definition is [P.M32608 29–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L29-L31) ([reading 35–37](../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L35-L37)).
+First the Cartier image lies in the product of the target submodules. To get equality with that product, multiply $G$ by a bounded power of the $k$-span of $1$ and the base coordinates, apply Cartier, then take the $\Omega$-span.
+The latter uses the additional Cartier image condition on the original factor.
+Neither conclusion asserts that the Cartier operator is multiplicative.
+
+#### The coefficientwise Cartier expansion
+
+For [P.M99007 13–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L13-L35) ([reading 18–40](../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L18-L40)), original w066486, write $t=(t_l)_{l\in\sigma}$ for the base tuple in $\Omega$ and $y=(y_j)_{j\in\tau}$ for the relative tuple in $R$.
+Let $\iota_i:R\to L$ be the given $\Omega$-embeddings, indexed by the finite set $I$.
+Use $C_0,C_R,C_L$ for the three specified Cartier operators, respectively on the tuples $t$, $(t,y)$ and $(t,\iota_i(y_j))_{i,j}$.
+All three have the same characteristic parameter $p$.
+The source assumes their Cartier properties, not an arbitrary family of additive maps.
+
+A multi-index $\gamma$ on the disjoint union $\sigma\sqcup\tau$ takes values in $\operatorname{Fin}(p)$.
+The Cartier expansion property of $C_R$ gives, separately for each $g_i\in R$, a family of coefficients $h_i(\gamma)\in R$ with
+$$
+g_i=\sum_\gamma h_i(\gamma)^p
+\left(\prod_l t_l^{\gamma(l)}\right)
+\left(\prod_j y_j^{\gamma(j)}\right).
+$$
+The products involving $t$ are interpreted through the structure map into $R$.
+The same expansion is made for every $i$.
+No compatibility among the chosen coefficients $h_i$ is required.
+
+Apply $\iota_i$ to each equality and multiply the resulting finite sums.
+Since each $\iota_i$ fixes $\Omega$, the base-coordinate monomials can be collected into one coefficient.
+An index for the resulting sum is a family $\Gamma=(\gamma_i)_{i\in I}$.
+For this family put
+$$
+a_\Gamma=\prod_i\prod_l t_l^{\gamma_i(l)},\qquad
+H_\Gamma=\prod_i\iota_i(h_i(\gamma_i)),\qquad
+Y_\Gamma=\prod_{i,j}\iota_i(y_j)^{\gamma_i(j)}.
+$$
+Then
+$$
+\prod_i\iota_i(g_i)=\sum_\Gamma H_\Gamma^p(a_\Gamma\cdot Y_\Gamma).
+$$
+Here the coefficient $a_\Gamma$ is in $\Omega$, whereas $H_\Gamma$ and $Y_\Gamma$ are in $L$.
+The factorization uses multiplicativity of the embeddings and of the $p$th power, before applying the Cartier operator.
+It does not use multiplicativity of the operator.
+
+Multiply this equality by $c\in\Omega$.
+Additivity of $C_L$ and its Frobenius-semilinearity transform the summand with index $\Gamma$ into
+$$
+H_\Gamma C_L(ca_\Gamma Y_\Gamma).
+$$
+The relative-monomial rule w392675, invoked at original line 27, says that this term is zero unless
+$$
+\gamma_i(j)+1=p\qquad\text{for every }(i,j)\in I\times\tau.
+$$
+For a surviving index its coefficient is $C_0(ca_\Gamma)$.
+Define
+$$
+w(c,\Gamma)=
+\begin{cases}
+C_0(ca_\Gamma),&\text{if every relative exponent is }p-1,\\
+0,&\text{otherwise}.
+\end{cases}
+$$
+The source defines this function before choosing the expansions of the $g_i$.
+In particular it depends only on the frame, the multi-index, and the scalar.
+
+To express the remaining factors using $C_R$, use the reversed indices in $\operatorname{Fin}(p)$.
+The value of the reversed index is $p-1-\gamma(l)$.
+Define
+$$
+u(\gamma)=\prod_l t_l^{p-1-\gamma(l)}.
+$$
+The reversal is applied only to the base exponents in this definition.
+On a surviving index all relative exponents already equal $p-1$, so their reversed indices have value zero.
+The complementary-monomial extraction property of $C_R$ therefore gives
+$$
+C_R(u(\gamma_i)g_i)=h_i(\gamma_i).
+$$
+The source obtains this by rewriting the original expansion with the complementary-monomial identity at lines 32–34.
+The factor belonging to a relative coordinate in that identity is one because its complementary exponent is zero.
+Substituting into the product of embedded coefficients gives the claimed expansion
+$$
+C_L\left(c\prod_i\iota_i(g_i)\right)
+=\sum_\Gamma w(c,\Gamma)
+   \prod_i\iota_i\bigl(C_R(u(\gamma_i)g_i)\bigr).
+$$
+If an index does not satisfy the relative condition, both sides of the summand comparison are zero by the definition of $w$ and the relative-monomial rule.
+This completes the two branches of the termwise equality.
+The formula expresses the large Cartier image through a finite sum of products of the smaller Cartier images.
+
+#### One submodule power contains every base monomial with exponents below $p$
+
+The separate elementary lemma w318077 is [P.M99007 37–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L37-L42) ([reading 42–47](../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L42-L47)).
+Let $T$ be a $k$-submodule of a field, containing $1$ and each member of a finite tuple $t$.
+For $\gamma:\sigma\to\operatorname{Fin}(p)$, the factor $t_l^{\gamma(l)}$ belongs to $T^{\gamma(l)}$.
+The remaining $p-1-\gamma(l)$ factors can be filled by powers of the element $1\in T$.
+Consequently
+$$
+t_l^{\gamma(l)}=
+t_l^{\gamma(l)}1^{p-1-\gamma(l)}
+\in T^{p-1}.
+$$
+The subtraction is legitimate because the index is strictly below $p$.
+Taking the product over $l$ gives
+$$
+\prod_l t_l^{\gamma(l)}\in T^{|\sigma|(p-1)}.
+$$
+The use of the unit is essential: without it a smaller submodule power need not be contained in a larger power.
+In the application below the base tuple is indexed by $\tau$ rather than $\sigma$, so the exponent becomes $|\tau|(p-1)$.
+
+#### Containment and equality of the product Cartier image
+
+The proof of w743359 is w715666 in [P.M99007 43–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L43-L88) ([reading 48–93](../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L48-L93)).
+For any $\Omega$-submodule $U\subset R$ write
+$$
+P(U)=\prod_{i\in I}\iota_i(U)
+$$
+for the product submodule of $L$; this is the linear span of products of individual images, not the Cartesian product of the spaces.
+The hypotheses give $\Omega$-submodules $\Theta,F\subset R$ such that $C_R(\Theta)\subset F$.
+The proof first constructs $C_0$ from the given base frame and uses the expansion w066486.
+
+For any family $g_i\in\Theta$ and scalar $c\in\Omega$, each $u(\gamma_i)g_i$ remains in $\Theta$, since $u(\gamma_i)$ is an $\Omega$-scalar.
+Thus $C_R(u(\gamma_i)g_i)$ lies in $F$.
+Its image under $\iota_i$ belongs to the corresponding mapped submodule.
+Each product in the expansion belongs to $P(F)$.
+Closure under scalars and sums puts the complete expression in $P(F)$.
+The product-span criterion at original line 48 now gives
+$$
+C_L(cx)\in P(F)\qquad(x\in P(\Theta),\ c\in\Omega).
+$$
+Taking $c=1$ yields the first conclusion.
+The stronger assertion with arbitrary $c$ is needed because the product submodule is an $\Omega$-span, and the Cartier operator is not assumed $\Omega$-linear.
+
+For the equality assertion, assume the additional Cartier image condition w813283.
+Its definition is [P.M32608 13–13](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L13) ([reading 19](../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L19)).
+It provides, for each $h\in F$, a witness $g\in\Theta$ such that for every $c\in\Omega$,
+$$
+C_R(cg)=C_R\left(c\prod_j y_j^{p-1}\right)h.
+$$
+Let $G$ be the given $k$-submodule of $L$ with $\operatorname{span}_\Omega G=P(\Theta)$.
+Set
+$$
+T=\operatorname{span}_k\bigl(\{1\}\cup\{t_l:l\in\tau\}\bigr),\qquad
+q=|\tau|(p-1).
+$$
+The coordinates in the definition of $T$ are regarded as elements of $L$.
+Since they all come from $\Omega$, extending scalars sends $T$ to the unit submodule $\Omega\cdot1$.
+The inclusion into this unit submodule is checked on each spanning generator.
+The reverse inclusion follows because $1$ is a spanning generator of $T$.
+
+Extension of scalars commutes with submodule multiplication and powers.
+It follows that
+$$
+\operatorname{span}_\Omega(T^qG)=P(\Theta).
+$$
+Every element of $T^qG$ therefore lies in $P(\Theta)$.
+The containment already proved yields
+$$
+\operatorname{span}_\Omega C_L(T^qG)\subseteq P(F).
+$$
+The proof of the opposite inclusion does not claim a preimage in $G$ for every element of $P(F)$.
+
+First it proves the auxiliary assertion at original lines 74–78:
+for $x\in\operatorname{span}_\Omega G$ and $c\in\Omega$,
+$$
+C_L(cx)\in\operatorname{span}_\Omega C_L(T^qG).
+$$
+To check the assertion, reduce by the $\Omega$-span inclusion criterion to $x\in G$ and an arbitrary scalar $c$.
+Expand $c$ over the base monomials using the Cartier frame on $\Omega$:
+$$
+c=\sum_\gamma v(\gamma)^p\prod_l t_l^{\gamma(l)}.
+$$
+Additivity and Frobenius-semilinearity give
+$$
+C_L(cx)=\sum_\gamma v(\gamma)
+ C_L\left(\left(\prod_l t_l^{\gamma(l)}\right)x\right).
+$$
+By w318077 the monomial in parentheses lies in $T^q$.
+Each Cartier image in this sum belongs to the generating set of the desired span.
+The coefficients $v(\gamma)$ lie in $\Omega$.
+This verifies the auxiliary assertion without requiring $G$ to be closed under $\Omega$-scalars.
+
+For a generating product $\prod_i\iota_i(h_i)$ of $P(F)$, choose the witnesses $g_i\in\Theta$ supplied by the Cartier image condition.
+Put
+$$
+a=\prod_l t_l^{p-1},\qquad
+Y=\prod_j y_j^{p-1}.
+$$
+The auxiliary assertion places $C_L(a\prod_i\iota_i(g_i))$ in the desired span.
+To identify this value, apply the formula w066486 with the same scalar $a$ to the two families $g_i$ and $h_i^pY$.
+The witness condition and Frobenius-semilinearity give, for every $u\in\Omega$,
+$$
+C_R(ug_i)=C_R(uY)h_i=C_R(u h_i^pY).
+$$
+Thus the two sums furnished by w066486 coincide.
+This proves that the Cartier value on the witness product equals the value on the product of the $h_i^pY$.
+
+The product in the second value is
+$$
+\prod_i\iota_i(h_i^pY)=
+\left(\prod_i\iota_i(h_i)\right)^p
+\prod_{i,j}\iota_i(y_j)^{p-1}.
+$$
+Pull the first factor out of the Cartier operator using Frobenius-semilinearity.
+The remaining Cartier value is
+$$
+C_L\left(a\prod_{i,j}\iota_i(y_j)^{p-1}\right)=1.
+$$
+This is the relative-monomial rule followed by the base Cartier value at the monomial with every exponent $p-1$.
+The required indices exist because $p>0$; the proof explicitly obtains this from the prime hypothesis.
+The entire value is therefore $\prod_i\iota_i(h_i)$.
+Every generating product of $P(F)$ belongs to the span, proving
+$$
+\operatorname{span}_\Omega C_L(T^qG)=P(F).
+$$
+The exponent $q$ is determined by the base tuple alone, not by the number of embeddings or by the dimension of $G$.
+
+#### Reduction of product submodules and the common Cartier operator
+
+The next module establishes the compatibility needed to use the preceding product
+argument after reduction at a prime. Its proof is not a new Cartier construction:
+it transports the given frames and uses the product statement already proved.
+
+Source: [P.M69922, lines 14–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69922.lean#L14-L143).
+Reading edition: [ReducedProductSubmodules, lines 20–149](../Edition/P/AdditionalResults/R/ReducedProductSubmodules.lean#L20-L149).
+
+For the auxiliary frames in characteristic zero, the ground field here is
+$\overline{\mathbb Q}$. Declaration w510753 uses its algebraic closedness to
+turn the relevant finitely generated extension into a regular extension:
+the minimal polynomial of an algebraic element has degree one.
+Declaration v099498 packages the frame using its duality, independence,
+finiteness and commutation conditions. These are the preliminary results
+used when applying the frame-reduction axiom; they do not assert that
+an arbitrary characteristic-zero derivation admits a Cartier operator.
+
+**Product submodules (v784864, w898319, w106505; original lines 20–35).**
+
+For a finite family of embeddings $\iota_i:R\to L$ over $\Omega$, write
+$$
+ P(U)=\prod_i\iota_i(U).
+$$
+Here each image is a linear-map image of a submodule, and the outer product is
+a product of submodules in the common field $L$.
+In particular, the product is not the Cartesian product of the underlying sets.
+The original definition uses precisely the finite product of these images.
+
+A commutative-semiring rearrangement, v784864, records the identity
+$$
+ (M^{m+1}B^{q(m+2)})^j
+ (M^{1+Am}KB^{q(m+2)A})
+ =
+ B^{q(m+2)(j+A)}
+ (M^{(m+1)j+1+Am}K).
+$$
+It will be used with submodule multiplication.
+No inequality or divisibility hypothesis on the natural-number exponents is
+needed for this identity.
+
+Mapping products and powers through each embedding gives
+$$
+ \iota_i(U^nK)=\iota_i(U)^n\iota_i(K).
+$$
+Taking the product over the finite index set and regrouping the factors proves
+$$
+ P(U^nK)=P(U)^nP(K).
+$$
+This is w898319; the regrouping does not require the images of the
+different embeddings to have trivial intersections.
+
+For w106505, consider the set
+$$
+ S_U=\{\prod_i\iota_i(u_i):\ \forall i,\ u_i\in U\}.
+$$
+Each individual image submodule is the span of the image of the underlying
+set of $U$. Multiplying these spans expresses their product as the span
+of products of generators. A generator in this latter description has
+one element of $\iota_i(U)$ for each $i$.
+For every such element choose a preimage $u_i\in U$.
+The resulting product lies in $S_U$, since its factors agree
+coordinate by coordinate with the original product.
+Conversely, every product defining $S_U$ is a product of elements of the
+image submodules.
+Thus the sets of generating products coincide and
+$$
+ P(U)=\operatorname{span}_{\Omega} S_U.
+$$
+
+**Changing the scalar field (ex, w538789, v537254; original lines 38–59).**
+
+For a $k$-submodule $A\subseteq L$, let
+$$
+ E(A)=\operatorname{span}_{\Omega}(A:L).
+$$
+The map ex is a monoid homomorphism on submodules.
+The unit is the span of $1$; spanning it again over $\Omega$ gives the
+unit submodule over $\Omega$.
+For multiplication, the product $AB$ is the span over $k$ of products
+of one element from each submodule.
+The tower rule for spans permits replacing this inner $k$-span by its
+set of generators when taking the outer $\Omega$-span.
+The span of these products is $E(A)E(B)$.
+Consequently w538789 gives
+$$
+ E(A^nK)=E(A)^nE(K).
+$$
+
+Let $B$ be the $k$-span of $1$ and the base coordinates $t$.
+All its generators lie in the copy of $\Omega$ in $L$.
+It follows that $E(B)\leq 1$ as submodules over $\Omega$.
+In the hypotheses of v537254, write $M$ and $\mathcal K$ for the
+two submodules over $k$ satisfying
+$$
+ E(M)\leq P(V),\qquad E(\mathcal K)=P(K).
+$$
+If
+$$
+ g\in B^e(M^n\mathcal K),
+$$
+then $g$ belongs to the $\Omega$-span of this product.
+The homomorphism ex identifies that span with
+$$
+ E(B)^e(E(M)^nE(\mathcal K)).
+$$
+Monotonicity of submodule multiplication and of natural-number powers
+therefore places $g$ in $P(V)^nP(K)$.
+Using w898319, the latter is $P(V^nK)$.
+The factor $B^e$ disappears only after changing scalars;
+it need not disappear from the original $k$-submodule.
+
+**Compatibility of residue embeddings (w731930, w536965; original lines 62–68).**
+
+The residue notation below always refers to the valuation subrings
+and correspondence data in the statement.
+In w731930 the three corresponding valuation subrings supply the
+structure maps on residue fields.
+To verify the scalar-tower law, take an element of the lowest residue field
+and choose an integral representative using w806458.
+The correspondence identity w315637 identifies each of its images with
+the residue of the corresponding image of that representative.
+The two original embeddings compose as the original scalar tower requires.
+Their residues consequently agree.
+This proves the required scalar-tower instance.
+
+Suppose the reduction of an embedding $\iota$ is $\bar\iota$
+and the residue compatibility holds on the specified elements.
+For the reduction-span operation of the source,
+the image of a reduced span under $\bar\iota$ is the span of the
+images of its generating residues.
+By the compatibility identity, those generators are exactly the residues
+of the original images under $\iota$.
+The two spans agree by equality of the generating image sets.
+This is w536965; the proof uses the linear-map image of a span
+and composition of images rather than a claim that reduction is
+a field homomorphism on the entire unreduced field.
+
+**The products of integral lifts (w859727; original lines 73–85).**
+
+Fix the prime and the correspondence instances required by the declaration.
+Use $\rho_R$ and $\rho_L$ for the residue operations in its hypotheses.
+Let $F$ be a submodule of the reduced field of $R$ with
+$$
+ F\leq \operatorname{red}(V).
+$$
+Set
+$$
+ S_F=\{u\in V:\ u\text{ is integral and }\rho_R(u)\in F\}.
+$$
+The corresponding reduced embeddings are denoted by $\bar\iota_i$.
+The compatibility hypothesis asserts that integral elements map to
+integral elements and that their residues commute with these embeddings.
+
+For $u_i\in S_F$, the product of the $\iota_i(u_i)$ is integral.
+Its residue is
+$$
+ \rho_L\bigl(\prod_i\iota_i(u_i)\bigr)
+   =\prod_i\bar\iota_i(\rho_R(u_i)).
+$$
+Each factor on the right belongs to $\bar\iota_i(F)$.
+The residue of the product is therefore a generator of the product
+submodule of these images.
+
+For the reverse inclusion, w106505 reduces the problem to a product of
+the $\bar\iota_i(f_i)$ with $f_i\in F$.
+Since $F\leq\operatorname{red}(V)$, each $f_i$ lies in
+$\operatorname{red}(V)$.
+The lifting result w538126 supplies an element $u_i\in V$
+which is integral and whose residue is exactly $f_i$.
+In particular $u_i\in S_F$.
+The residue of their product maps to the required generating product.
+Taking spans proves the equality
+$$
+ \operatorname{span}_{\bar\Omega}
+ \{\rho_L(\prod_i\iota_i(u_i)):u_i\in S_F\}
+ =
+ \prod_i\bar\iota_i(F).
+$$
+The reverse inclusion uses the stated lifting lemma, not an assumption
+that arbitrary elements of a span of residues are individually residues.
+
+**The finite intersections of reduction conditions
+(w123296, hom, w115084, w139160, w294552; original lines 88–119).**
+
+All eventual statements here are on the source's prime filter.
+In w123296 the reduction axioms give the correspondence conditions
+for the pairs
+$$
+ (\overline{\mathbb Q},\Omega),\
+ (\overline{\mathbb Q},R),\
+ (\overline{\mathbb Q},L),\
+ (\Omega,R),\
+ (\Omega,L).
+$$
+Intersecting these five eventual conditions gives the instances
+simultaneously.
+There is no assertion about every prime.
+
+In hom, fix one of the embeddings $\iota_i:R\to L$.
+Equip $L$ with the induced $R$-algebra structure.
+Its restriction to the ground field agrees with the existing structure,
+by the commutation property of the embedding.
+The reduction axiom for this embedding supplies a compatible reduced
+homomorphism on an eventual set of primes.
+Since the index type is finite, the eventual conditions for all the
+$\iota_i$ can be intersected.
+For each resulting prime the homomorphisms are algebra homomorphisms over
+the residue field of $\Omega$:
+to verify this, lift a base residue to an integral element of $\Omega$
+and use the compatibility of the corresponding structure maps and of
+$\iota_i$.
+The resulting maps have both the integral-element and residue
+compatibility needed in w859727.
+
+For a fixed natural number $j$, w115084 writes $U^j$ as the
+product of $j$ copies of a finitely generated $\overline{\mathbb Q}$-submodule $U$.
+The finite-product reduction axiom applies to this family.
+Using its cardinality $j$ proves
+$$
+ \operatorname{red}(U^j)=\operatorname{red}(U)^j
+$$
+eventually.
+The exponent $j$ is fixed before obtaining the eventual condition;
+this lemma alone does not make the assertion uniform in unbounded $j$.
+
+For w139160, choose a finite generating set $s$ for an $\overline{\mathbb Q}$-submodule $U$.
+The finite-span axiom computes $\operatorname{red}_{\overline{\mathbb Q}}(U)$ by the span
+over the reduced ground field of the residues of $s$.
+It also computes the reduction over $\Omega$ of
+$\operatorname{span}_{\Omega}U=\operatorname{span}_{\Omega}s$
+using the same generating residues.
+The scalar-tower identity w731930 makes the nested spans agree.
+Hence eventually
+$$
+ \operatorname{span}_{\bar\Omega}\operatorname{red}_{\overline{\mathbb Q}}(U)
+ =
+ \operatorname{red}_{\Omega}(\operatorname{span}_{\Omega}U).
+$$
+The finite generation is used to apply the finite-span axiom on
+both sides.
+
+Finally, in w294552, every $\iota_i(V)$ is finitely generated
+because $V$ is finitely generated and the embedding is linear.
+The finite-product axiom for this family expresses the reduction
+of their product as the product of their reductions.
+For each factor, w536965 exchanges reduction with its compatible
+embedding.
+This proves eventually, with the required correspondence instances,
+$$
+ \operatorname{red}_{\Omega}(P(V))
+   =\prod_i\bar\iota_i(\operatorname{red}_{\Omega}(V)).
+$$
+
+**A common reduced Cartier product statement
+(w133764; original lines 120–143).**
+
+This declaration is the application of w715666 from P.M99007.
+It should be distinguished from declarations with the same original
+obfuscated name in other namespaces.
+It takes the product-compatibility assertion as a hypothesis,
+together with the valuation family and the characteristic-zero frames
+for the base, the single extension, and the extension containing all
+the embedded relative coordinates.
+
+The eventual frame-reduction conditions for $\Omega,R,L$ are
+intersected with the required ground-field correspondence and the
+prime condition.
+The preliminary frame result v099498 supplies the characteristic-zero
+input in each application.
+For the resulting primes, the reduced frames give Cartier operators
+on the reduced fields of $R$ and $L$.
+
+Fix compatible reduced embeddings and any Cartier operators on the
+two reduced coordinate systems satisfying the stated properties.
+The first coordinate identity in the proof expresses the reduction of
+the single-extension tuple $(t,y)$ as the tuple of the reduced base
+and relative coordinates.
+For the base part this is the correspondence identity for the structure map;
+for the relative part it is the definition of the reduced tuple.
+
+The second coordinate identity expresses the reduction of
+$(t,\iota_i(y_j))$ as the tuple built from the reduced base coordinates
+and the values $\bar\iota_i(\rho_R(y_j))$.
+Its relative part uses the compatibility of the chosen reduced embeddings.
+Its base part again follows from the structure-map identity.
+These are the equalities e1 and e2 of the source.
+
+With the residue scalar towers established by w731930,
+the two identities transport the specifications of the reduced frames
+and Cartier operators to exactly the form needed by w715666.
+The source applies that theorem with the reduced fields and
+the chosen reduced embeddings.
+The first conclusion is the containment
+of Cartier images of products of the relevant factor submodules.
+For the second conclusion assume the Cartier image condition and let $G$ be a submodule over the residue field of $\overline{\mathbb Q}$ whose $\bar\Omega$-span is the product of the reduced copies of $\Theta$.
+Let $T$ be the span over that residue field of $1$ and the reduced base coordinates in the product field.
+Then the $\bar\Omega$-span of the $C'$-image of $T^{|\tau|(p-1)}G$ equals the product of the reduced copies of $F$.
+
+This final step retains the universal quantifiers over compatible
+reduced embeddings and over Cartier operators satisfying their
+specifications.
+It does not identify all possible Cartier operators without proof,
+nor does it choose a new operator independently of the supplied frame.
+
+#### The exponent change and one step of reduction-span propagation
+
+Source: [P.M61982, lines 12–146](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61982.lean#L12-L146) ([reading edition](../Edition/P/AdditionalResults/R/ReductionExponentBookkeeping.lean#L18-L152)).
+
+The argument uses the eventual product compatibility of P.M69922 to
+transport a Cartier step on the single extension into the product field.
+Its other major input is the previously established reduction-growth
+statement w719631. The latter is invoked, not reproved, in this module.
+
+**The arithmetic of the shifted exponents (v508012, v952775, v233583;
+original lines 12–35).**
+
+The first auxiliary declaration transports the height predicate w588642
+when the derivative order is unchanged and the value bound is enlarged.
+This is an application of monotonicity in the bound.
+It does not permit increasing the derivative order.
+
+For the numerical inequality v952775, suppose
+$$
+ c\leq c'+1,\qquad (q+1)(m+2)\leq c'.
+$$
+The first inequality gives
+$$
+ c(m+1)+q(m+2)\leq (c'+1)(m+1)+q(m+2).
+$$
+Subtracting the expression on the right from $c'(m+2)$
+in integer arithmetic gives
+$$
+ c'-(m+1)-q(m+2)\geq 1.
+$$
+Therefore
+$$
+ c(m+1)+q(m+2)<c'(m+2).
+$$
+The strictness, including the case of equality in both hypotheses,
+is needed in the valuation argument.
+
+In v233583, let $B$ be the span over the ground field of
+$1$ and the base coordinates $t$.
+This submodule is finitely generated by the finite family of coordinates
+together with $1$.
+For fixed $m,q,N,i$, define the two submodules
+$$
+ G=M^{m+1}B^{q(m+2)},\qquad
+ H=M^{1+(N+i)m}\mathcal K B^{q(m+2)(N+i)}.
+$$
+The given finite generation of $M,\mathcal K$, together with that of
+$B$, permits applying the eventual product and power reduction lemmas
+of P.M69922 to the fixed factors in these expressions.
+Reduction also identifies $B$ with the span of the reduced
+base coordinates and $1$.
+
+At a prime in the resulting eventual set, take $j,J$ satisfying
+$$
+ p=(m+2)j+1+(m+2)(N+i),
+ \qquad
+ J+N=(m+1)(j+N+i)+1.
+$$
+These give the exact natural-number exponent identities
+$$
+ p-1=(m+2)(j+N+i),
+ \qquad
+ J-i=(m+1)j+1+(N+i)m.
+$$
+In the second identity the relation for $J+N$ first gives
+$J=(m+1)j+1+(N+i)m+i$, so the subtraction is legitimate.
+The commutative-semiring identity v784864 of P.M69922 now gives
+$$
+ \overline G^{\,j}\overline H
+ =
+ \overline B^{\,q(p-1)}
+ \bigl(\overline M^{\,J-i}\overline{\mathcal K}\bigr).
+$$
+Here a bar on a submodule denotes the reduction used by the original
+declaration.
+The exponent $j$, which varies with the prime, occurs on the already
+reduced submodule $\overline G$.
+The proof does not commute a reduction operation with a varying
+unbounded power by invoking w115084.
+
+**The input to the one-step construction (v122109, original lines 36–49).**
+
+Write $P(V)$ for the product of the embedded copies of $V$, as in
+P.M69922.
+The hypotheses supply the characteristic-zero frames, including the
+uniqueness condition for the frame derivation on the product field,
+and the finitely generated submodules
+$$
+ V,\quad K,\quad M,\quad \mathcal K.
+$$
+The scalar-extension condition on the last of these is
+$$
+ \operatorname{span}_{\Omega}\mathcal K=P(K).
+$$
+The base coordinates $t$ belong to the range of the larger tuple $b$
+used in the height estimates.
+Every element of $M$ belongs to $P(V)$ and satisfies
+the height predicate at order $m+2$ with the prescribed exponent $c$.
+Elements of $\mathcal K$ satisfy the height predicate at order
+$(m+2)(N+i)$ with the given exponent $c'$.
+There is also the eventual Cartier containment on the reduced
+single-extension submodule
+$$
+ V_p^{J-i}K_p.
+$$
+
+Set $s=m+2$, $q=|\tau|$, and
+$$
+ r=1+s(N+i).
+$$
+Use the same $G,H$ as in v233583 with this value of $q$.
+The powers and products used to define them are finitely generated.
+The source applies the reduction-growth statement w719631 with these
+inputs and with $s,r$.
+It obtains a finitely generated submodule $M'$.
+The output includes the reduction-growth property for $M'$,
+a containment principle against a finitely generated candidate
+$\Omega$-submodule satisfying the required growth condition,
+and a valuation comparison principle.
+All three conclusions are used below; merely producing the
+submodule $M'$ is not sufficient for v122109.
+
+**Containment in the original product span (original lines 50–66).**
+
+Use $P(V)$ as the candidate submodule in the containment principle.
+It is finitely generated because it is a finite product of
+linear-map images of the finitely generated submodule $V$.
+
+Intersect the eventual conditions for compatible reductions,
+the common Cartier product theorem, the exponent identity,
+and the reductions of the product submodules and scalar spans.
+Take an admissible prime for the growth condition, so $p=sj+r$.
+Put $j_0=j+N+i$.
+Then
+$$
+ p=sj_0+1.
+$$
+The corresponding value $J$ is characterized by
+$$
+ J+N=(m+1)j_0+1,
+$$
+which is exactly the condition for the single-extension
+Cartier containment.
+By the arithmetic above, $J-i=(m+1)j+1+(N+i)m$.
+
+Take an element of the reduced input $\overline G^j\overline H$.
+The exponent identity places it in
+$$
+ \overline B^{q(p-1)}
+   (\overline M^{J-i}\overline{\mathcal K}).
+$$
+The original containment $M\leq P(V)$, followed by the
+compatibility of product reduction, gives
+$$
+ \operatorname{span}_{\bar\Omega}\overline M
+ \leq \prod_\ell\bar\iota_\ell(V_p).
+$$
+The scalar-extension condition on $\mathcal K$, together with
+w139160 and w294552, similarly identifies
+$$
+ \operatorname{span}_{\bar\Omega}\overline{\mathcal K}
+ =\prod_\ell\bar\iota_\ell(K_p).
+$$
+Thus v537254, applied over the reduced fields, places the input in
+$$
+ \prod_\ell\bar\iota_\ell(V_p^{J-i}K_p).
+$$
+The first conclusion of the common Cartier product statement
+maps this product submodule into
+$\prod_\ell\bar\iota_\ell(V_p)$, by the given containment for the
+single-extension Cartier operator.
+
+Product reduction identifies the latter submodule with the reduction
+of $P(V)$.
+The lifting lemma supplies the required integral representative from
+$P(V)$ for the reduced output.
+These verifications establish the candidate growth condition.
+The containment conclusion of w719631 therefore yields
+$$
+ M'\leq P(V).
+$$
+
+**The improved height bound (original lines 67–92).**
+
+The height conclusion has to be checked for the derivation permitted
+by the target predicate and for the relevant valuation ring.
+The uniqueness assumption identifies that derivation with the
+product-field derivation used in the construction.
+
+For the chosen valuation, write $h$ for the height parameter of $b$.
+The source obtains $h\geq1$ from w017923 and chooses
+a nonzero element $\beta$ of value $h$ using w549013.
+The element $1$ has value at most $h$, and each base
+coordinate has value at most $h$, because $t$ is contained
+in the range of $b$.
+The span $B$ therefore has the height bound of order zero with
+value bound $h$.
+
+By the height lemmas for powers and products, $G$ has order
+$s(m+1)$ and value bound
+$$
+ h^{c(m+1)+qs}.
+$$
+For $H$, the order is
+$$
+ s(1+(N+i)m)+s(N+i)
+ =s(1+(N+i)(m+1)).
+$$
+Equivalently this is $r(m+1)+1$, where $r=1+s(N+i)$.
+Its bound is the product of the bounds on its three factors,
+namely
+$$
+ h^{c(1+(N+i)m)+c'+qs(N+i)}.
+$$
+The two different orders match those required by the valuation
+comparison conclusion of w719631 with the parameter $m+1$.
+
+Define the target exponent
+$$
+ e=\max\{c-1,(q+1)s\}.
+$$
+The natural-number subtraction in this formula is the subtraction
+from the original statement.
+In particular $c\leq e+1$, also when $c=0$.
+Moreover $(q+1)s\leq e$.
+By v952775,
+$$
+ c(m+1)+qs<es.
+$$
+Use $\beta^e$, which is nonzero, in the valuation comparison.
+
+If $h=1$, all the displayed powers of $h$ equal $1$.
+The non-strict bounds on both $G$ and $H$ give the second
+alternative of the valuation comparison.
+In this case no strict inequality between their values is claimed.
+
+If $1<h$, the strict exponent inequality gives
+$$
+ h^{c(m+1)+qs}<h^{es}.
+$$
+This is the first alternative of the valuation comparison;
+in this branch the stronger condition on $G$ suffices.
+In both branches its conclusion bounds the elements of $M'$
+at order $(m+1)+1=s$, with value bound
+$$
+ v_O(\beta^e)=h^e.
+$$
+This establishes the claimed height exponent
+$\max\{c-1,(|\tau|+1)(m+2)\}$.
+
+**Propagation of the reduced span (original lines 93–110).**
+
+The remaining conclusion concerns a Cartier step with both the
+containment and the image hypotheses w446596.
+Intersect the eventual reduction conditions with the
+growth property of $M'$, the common Cartier product statement,
+and the eventual lower bound on $p$ by $r$.
+
+For an admissible prime $p=sj_0+1$, the latter inequality gives
+$j_0\geq N+i$.
+Write $j=j_0-(N+i)$.
+Then $p=sj+r$, as required by the growth condition for $M'$.
+
+Let $F,F'$ be the reduced submodules in the hypothesis of the
+propagation statement.
+The source's target span $T$, generated by reduced products
+of integral lifts belonging to $V$ and reducing into $F'$,
+is identified by w859727:
+$$
+ T=\prod_\ell\bar\iota_\ell(F').
+$$
+Write $P_p(U)=\prod_\ell\bar\iota_\ell(U)$ for brevity.
+
+The assumed generation property for $M$ says that $P_p(F)$
+is generated over the reduced base field by its intersection
+with the residues of elements of $M$.
+Define the submodule over the reduced ground field
+$$
+ M_0=(P_p(F)\text{ with scalars restricted})
+       \cap\overline M.
+$$
+The generation property gives
+$$
+ \operatorname{span}_{\bar\Omega}M_0=P_p(F),
+ \qquad M_0\leq\overline M.
+$$
+The equality is obtained using the two inclusions of the span:
+its generators lie in $P_p(F)$, and the assumed generators
+of $P_p(F)$ lie in $M_0$.
+
+Now take
+$$
+ D=M_0^{J-i}\overline{\mathcal K}
+$$
+as the ground-field submodule in the second conclusion of
+the common Cartier product theorem.
+Its scalar extension is
+$$
+ \operatorname{span}_{\bar\Omega}D
+ =
+ P_p(F)^{J-i}P_p(K_p)
+ =
+ P_p(F^{J-i}K_p).
+$$
+Here the first equality uses the scalar extension of
+$\overline{\mathcal K}$, and the second uses w898319.
+The Cartier image condition on $F^{J-i}K_p$ with target $F'$
+therefore gives
+$$
+ \operatorname{span}_{\bar\Omega}
+ C_L\bigl(\overline B^{q(p-1)}D\bigr)
+ =P_p(F')=T.
+$$
+
+For every generator $C_L(x)$ on the left,
+the inclusion $M_0\leq\overline M$ and the exponent identity
+give
+$$
+ x\in\overline G^j\overline H.
+$$
+The growth property of $M'$ identifies this output as
+a residue of an element from $M'$.
+At the same time it belongs to $T$, by the displayed equality.
+All the generators on the left therefore belong to the
+intersection of $T$ with the residues of $M'$.
+Taking their span proves the required generation property for
+$F'$.
+This is a propagation of spanning, rather than a statement that
+$M'$ maps surjectively onto the entire residue field.
+
+**Assembly of the finite family of steps (w002291, original lines 112–146).**
+
+The last declaration assembles the statement w885326.
+Its inputs include the analytic-frame existence theorem w846000,
+the independent-compositum theorem w896348, the Cartier product
+compatibility w743359, and the reduction-growth theorem w719631.
+
+The finite-generation conclusions of the independent-compositum
+input and of the field towers give the required finitely
+generated extensions of the algebraically closed ground field.
+Regularity follows from the preliminary algebraically closed
+field argument of P.M69922.
+The source then applies the analytic-frame theorem to the
+three coordinate systems: the base tuple, the tuple for the
+single extension, and the tuple with all the embedded relative
+coordinates.
+In the last application it retains the uniqueness conclusion
+for the derivation.
+These are the hypotheses needed to apply v122109.
+
+The first part of w885326, proved at original lines 125–131,
+starts with a finitely generated $M$ whose scalar extension
+equals $P(E)$ for a submodule $E\leq V$.
+Choose a finite generating set $a$ of $M$.
+The finite generation of $V$ implies finite generation of
+$E$, since these are vector spaces over a field.
+After intersecting the relevant eventual conditions,
+the span of reduced products of lifts into $E_p$ is
+$$
+ P_p(E_p)=\operatorname{red}_{\Omega}(P(E)).
+$$
+The reduction of $P(E)=\operatorname{span}_{\Omega}M$
+is the span of the residues of $a$, by the finite-span
+reduction property.
+Each of these generating residues belongs both to the target
+submodule and to the residues of $M$.
+This proves the initial generation condition.
+
+For the second part, at original lines 132–146, the given
+order $m$ is at least two.
+Write it as $m_0+2$ for a natural number $m_0$.
+For every $i$ in the finite index type
+$\operatorname{Fin}(\rho+1)$, choose the exponent from the
+given height-bound hypothesis for $\mathcal K_i$.
+Apply v122109 with $m_0$, $i$, $K_i$ and $\mathcal K_i$.
+Denote the resulting submodule by $M'_i$.
+
+All these submodules satisfy the same height bound at order $m$
+with exponent
+$$
+ \max\{c-1,(|\tau|+1)m\}.
+$$
+They also lie in the same product submodule $P(V)$.
+Define $M'$ to be their supremum over the finite index type.
+Finite suprema of finitely generated submodules are finitely generated.
+The height-bound submodule and $P(V)$ with restricted scalars
+are both submodules, and every $M'_i$ lies in their intersection.
+Consequently their supremum has the required two containments.
+
+For the eventual propagation conclusion, intersect the
+eventual conditions obtained from v122109 for each of the
+finitely many indices.
+At a prime in the intersection, the step indexed by $i$
+gives generation by the residues of $M'_i$.
+Since $M'_i\leq M'$, enlarging the generating residue set
+to that of $M'$ preserves generation.
+The same $M'$ thus works for all the finitely many indices.
+This is the finite simultaneous choice in w885326; the proof
+does not assert a simultaneous choice over an unbounded
+index family.
+
+#### The precise interfaces for the propagation argument
+
+The reduction-span generation condition in [P.M67406, lines 15–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L15-L17) ([reading edition](../Edition/P/AdditionalResults/C/CartierReductionChains.lean#L21-L23))
+uses two different kinds of subsets.
+Declaration v379560 takes a submodule $V$ of $R$, a prime $p$ and
+a subset $F$ of the residue field of $R$.
+Its output is the subset
+$$
+ A(V,p,F)=\{g\in R:g\in V,\ g\in W(R,p),\ \rho_R(g)\in F\}.
+$$
+In particular $F$ is not a submodule of the original field.
+The second subset, denoted $M$ in w591806, is a subset of $L$.
+The assertion quantifies over the correspondence of the valuation
+subrings of the base $\Omega$ and the product field $L$.
+For every submodule $T$ over the residue field of $\Omega$, it assumes
+$$
+ T=\operatorname{span}_{\bar\Omega}
+ \{\rho_L(\prod_{i\in I}\iota_i(g_i)):\forall i,\ g_i\in A\}.
+$$
+It then requires
+$$
+ T\leq \operatorname{span}_{\bar\Omega}(T\cap\rho_L(M)).
+$$
+The use of the entire intersection in the conclusion is important.
+One is not required to lift each element of $T$ to an element of $M$.
+The assertion concerns the span of those elements of $T$ that are
+images of elements of $M$ under the specified residue operation.
+Nor is integrality of the members of $M$ added to w591806:
+the source writes the image of the set $M$ under w398963 directly.
+The integral-lift requirement on the factors belongs instead to v379560.
+
+The closure hypothesis w366016 in [P.M67406, lines 18–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L18-L19) ([reading edition](../Edition/P/AdditionalResults/C/CartierReductionChains.lean#L24-L25))
+uses w820043 with the same numerical parameters $m,N$.
+For every allowed operator $C$ and index $J$ it requires
+$$
+ \forall i\leq\rho,\quad C(V_p^{J-i}K_{i,p})\subseteq V_p.
+$$
+This is only containment, not a claim that $C$ has the Cartier
+image property on that entire input.
+The submodule $V_p$ does not depend on $i$.
+It is precisely this common ambient submodule that permits taking
+the supremum of the individual outputs in the proof of w002291.
+
+For comparison, the stabilization assertion w397929 in
+[P.M67406, lines 27–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L27-L30) ([reading edition](../Edition/P/AdditionalResults/C/CartierReductionChains.lean#L33-L36))
+has additional hypotheses on the initial submodule $E$ and the
+finite-dimensional ambient submodule $V$.
+It assumes $\dim_\Omega V<\rho$ and $E\leq V$,
+the analytic condition v887503 on the family $K$,
+the closure hypothesis w366016,
+and the initial image condition w449706.
+Its eventual conclusion supplies functions $F:\mathbb N\to
+\operatorname{Submodule}_{\bar\Omega}(\bar R)$ and
+$n:\mathbb N\to\mathbb N$ satisfying
+$$
+ F(0)=E_p,\qquad n(a)\leq\rho,\qquad
+ E_p\leq F(a)\leq V_p.
+$$
+The transition is the full predicate w446596 on the pair
+$$
+ (F(a)^{J-n(a)}K_{n(a),p},\,F(a+1)).
+$$
+The sequence also satisfies $F(a)=F(\rho)$ for every $a\geq\rho$.
+This conclusion is distinct from the propagation theorem:
+the stabilization assertion supplies the sequence of submodules
+and indices, whereas the propagation assertion concerns the
+generation property for a permitted step in such a sequence.
+In particular, the proof of w002291 does not require the
+dimension inequality or the initial certificate hypothesis of
+w397929. Those hypotheses belong to the separate input.
+
+The exact comparison principle used to construct the new
+ground-field submodule is w719631 in
+[P.M32608, lines 32–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L32-L37) ([reading edition](../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L38-L43)).
+The outer quantification w535948 fixes the valuation family,
+the regular extension $L$ over the algebraically closed ground field,
+the finite coordinate tuple $z$, and natural numbers $s,r$ with $s>0$.
+It also requires finite generation of the two submodules $G,H$.
+For every frame derivation $D$ satisfying w387038 on $z$,
+w719631 supplies a finitely generated submodule $M'$ satisfying
+the reduction-growth predicate with parameters
+$$
+ (W,z,s,G,\{r\},\,r'\mapsto H).
+$$
+The singleton is the set of admissible offsets.
+Thus in v122109 the offset is exactly $1+(m+2)(N+i)$,
+not an arbitrary offset chosen separately for each prime.
+The comparison against a candidate submodule $U$ quantifies over
+a regular extension $\Omega$ of the ground field, a scalar tower
+through $\Omega$, and a finitely generated $\Omega$-submodule
+$U$ of $L$.
+If $U$ satisfies the same reduction-growth predicate, the conclusion
+is the inclusion of underlying sets $M'\subseteq U$.
+No uniqueness of $M'$ is claimed.
+
+The valuation part of w719631 applies to any valuation subring $O$
+satisfying w927134, any natural $a$, and any nonzero $\beta\in L$.
+Write $v=v_O$ and let $Q_D(O,d,g,\lambda)$ denote w588642,
+keeping its derivative order $d$ and bound $\lambda$ separate.
+The two sufficient alternatives are
+$$
+ \exists\gamma<v(\beta)^s,\quad
+ \forall g\in G,\ Q_D(O,sa,g,\gamma)
+$$
+and
+$$
+ \left(\forall g\in G,\ Q_D(O,sa,g,v(\beta)^s)\right)
+ \ \land\
+ \left(\forall\eta\in H,\ Q_D(O,ra+1,\eta,v(\beta)^r)\right).
+$$
+Either alternative implies
+$$
+ \forall g\in M',\quad Q_D(O,a+1,g,v(\beta)).
+$$
+The strict bound in the first alternative must be a common
+bound for the entire submodule $G$.
+It is not enough to choose an unrelated value for each element.
+The second alternative involves both submodules and requires
+no strict bound.
+These quantifiers explain the two cases $h=1$ and $h>1$ in
+v122109, with the specific choice of $\beta^e$ made there.
+
+Finally, the assembly is visible in
+[P.M30292, lines 95–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L95-L101) ([reading edition](../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L100-L106)).
+The declarations w858738 and w297791 establish w719631 and w743359
+respectively.
+The latter is exactly the product theorem w715666 from P.M99007.
+Declaration w610646 obtains w885326 by applying w002291
+to w018664, w006397, w297791 and w858738.
+The first two supply the frame and independent-compositum inputs;
+the last two supply product compatibility and reduction growth.
+The stabilization theorem is supplied separately as w045353,
+via the earlier assertion w719271.
+The concluding application w211327 passes both w045353 and
+w610646, along with the other previously established inputs,
+to w217577 to obtain w350496.
+The definition of that implication chain is w796709 in
+[P.M67406, line 40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L40) ([reading edition](../Edition/P/AdditionalResults/C/CartierReductionChains.lean#L46)).
+This identifies the role of the product argument without substituting
+it for the separate characteristic-zero stabilization argument.
+
 ### From unit polynomial evaluations to adapted bases
 
 The valuation condition used in the height argument is obtained by [P.M68881 13–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L13-L47) (original `w982965`, reading `adapted_of_unit_polynomial_evaluations`) and [67–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L67-L73) (original `w331963`). Let $K/k$ be a field extension with a transcendence basis $z$ of size $n$, and let $O$ be a valuation subring of $K$ with multiplicative valuation $v$. Suppose $w$ is a tuple of length $r$ with $n\le r+1$, and that
@@ -11618,6 +12682,1330 @@ the source applies it in the top-level theorem at
 The published transitivity criterion is a separate mathematical input,
 not a consequence of the abstract ascent/descent reductions alone.
 
+### Transporting adapted valuations and evaluating a tensor expression on the diagonal
+
+The finite-type tower criterion w066221 uses a local statement w534052 about the diagonal of a family of independent copies.
+Its first assertion is an integrality implication for a finite sum of products.
+Its second assertion controls the dual derivations when a distinguished coordinate is a uniformizer.
+The proof of these assertions in P.M85421 uses P.M05169.
+The latter first develops valuation transport for an adapted tuple, then proves an integrality criterion that allows simultaneous specialization of the copies.
+These steps do not assert that the field of independent copies admits a field homomorphism to the original field identifying the copies.
+The diagonal evaluation is instead made on a tensor-product algebra.
+
+#### Two integrality preliminaries
+
+Let $V$ be a valuation subring of $L$ and $f:R\to L$ a field homomorphism.
+The valuation of $V$ restricted along $f$ need not have the same value-group type as the valuation attached to $f^{-1}(V)$.
+The lemma v387518 asserts equivalence of these two valuations.
+The equivalence is proved by comparing the inequalities with one:
+\[
+v_{f^{-1}(V)}(a)\le1\quad\Longleftrightarrow\quad
+f(a)\in V\quad\Longleftrightarrow\quad v_V(f(a))\le1.
+\]
+This is the equivalence criterion for valuations used in the source.
+Consequently the later arguments can transport equalities and strict inequalities with one between the two rings.
+They do not identify the value groups literally.
+
+The lemma int uses the integral closedness of valuation rings.
+Let $A$ be a commutative ring, $f:A\to L$ a ring homomorphism, and assume its entire image is contained in $V$.
+If $z\in L$ is integral with respect to $f$, choose a monic polynomial over $A$ witnessing this fact.
+The image condition factors $f$ through the valuation ring, so the polynomial can be mapped to a monic polynomial with coefficients in $V$.
+Its evaluation at $z$ is still zero, by compatibility of polynomial evaluation with coefficient maps.
+Thus $z$ is integral over $V$.
+Since $V$ is integrally closed in its fraction field $L$, $z$ is the image of an element of $V$.
+This proves $z\in V$.
+The condition that the *whole* coefficient ring maps into $V$ is used here.
+
+See [P.M05169 9–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L9-L14) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L15-L20).
+
+The next lemma w857491 turns a bound on small values of the coefficient field into a bound on the value of a fixed algebraic element.
+Let $h\in R$ be nonzero and algebraic over a field $F$.
+The conclusion is that there exists a natural number $d$ with the following property.
+For every valuation subring $V$ of $R$ and value $\gamma$, assume
+\[
+v_V(c)<1\ \Longrightarrow\ v_V(c)\le\gamma
+\qquad(c\in F),
+\]
+where the inclusion $F\to R$ is understood.
+If $v_V(h)<1$, then
+\[
+v_V(h)^d\le\gamma.
+\]
+The exponent is chosen independently of the valuation and of $\gamma$.
+
+Choose a nonzero polynomial $p$ over $F$ with $p(h)=0$ and set $d=\deg p$.
+Write $\eta=v_V(h)$.
+The nonzero element $h$ has $\eta>0$, and the premise gives $\eta<1$.
+Suppose, towards a contradiction, that $\eta^d\not\le\gamma$.
+For any two distinct indices $i<j$ with $j$ in the support of $p$, consider the terms $p_i h^i$ and $p_j h^j$.
+If their values were equal, cancellation of the nonzero factors would give
+\[
+v_V(p_i/p_j)=\eta^{j-i}.
+\]
+The value on the right is strictly less than one since $j-i>0$.
+Therefore it is at most $\gamma$ by the coefficient-field assumption.
+Also $j-i\le j\le d$, so $\eta^d\le\eta^{j-i}$.
+This contradicts the supposed failure of the bound.
+In particular, the values of distinct nonzero support terms are pairwise distinct.
+
+The support of $p$ is nonempty because $p$ is nonzero.
+Choose an index at which the value of a support term is maximal.
+The preceding inequality makes that maximum unique.
+The nonarchimedean valuation identity for a sum with a unique largest-valued term then gives
+\[
+v_V\left(\sum_{j\in\operatorname{supp}p}p_jh^j\right)
+=v_V(p_{j_0}h^{j_0}).
+\]
+The sum is zero, whereas its selected term has nonzero value since both factors are nonzero.
+This contradiction proves the desired bound.
+The proof uses no fixed choice of a uniformizer in $V$.
+The exponent is the degree of the chosen annihilating polynomial for $h$, not the degree of a valuation-dependent relation.
+
+See [P.M05169 15–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L15-L30) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L21-L36).
+
+#### Removing a power of a prime from an integrality witness
+
+The lemma w225675 is a separate algebraic argument.
+Let $A$ be an integrally closed domain embedded in a field $L$, and let $\pi$ be a prime element of $A$.
+Suppose that $\pi^r z$ is integral over $A$.
+Assume also that $z$ lies in every valuation ring $V$ of $L$ satisfying both
+\[
+v_V(a)=1\quad\text{if }\pi\nmid a,\qquad
+v_V(\pi)<1.
+\]
+Here and below values on $A$ are taken after its given map to $L$.
+The claim is integrality of $z$ itself over $A$.
+
+The source localizes $A$ at the prime ideal $(\pi)$.
+Call this localization $A_{(\pi)}$.
+The prime element is nonzero and the original algebra map is injective.
+Thus every element of the complement of $(\pi)$ maps to a nonzero element of the field $L$.
+The localization map to $L$ exists and is compatible with the map from $A$.
+The source first proves that $z$ is integral over $A_{(\pi)}$.
+Assume this is false.
+The integral closure of $A_{(\pi)}$ inside $L$ is an integrally closed subring of $L$.
+The valuation separation theorem supplies a valuation subring $V$ containing this integral closure but not $z$.
+In particular it contains the images of both $A_{(\pi)}$ and $A$.
+Since $\pi\in A$, its value is at most one.
+
+There are two cases for this value.
+If it equals one, apply the lemma int to the element $\pi^r z$.
+It belongs to $V$ since it is integral over $A$.
+Its value is $v_V(\pi)^r v_V(z)=v_V(z)$.
+Hence $z$ itself belongs to $V$, a contradiction.
+If instead the value of $\pi$ is strictly less than one, consider any $a\in A$ not divisible by $\pi$.
+It is a unit of the localization.
+Its image in $V$ is a unit since both the element and its inverse come from the localization.
+Consequently its value is one.
+The assumed valuation test for $z$ applies to this $V$.
+It again gives $z\in V$, a contradiction.
+Thus $z$ is integral over $A_{(\pi)}$.
+
+The localization integrality theorem now gives an element $s$ in the complement of $(\pi)$ for which $sz$ is integral over $A$.
+The proof has produced two integral multiples:
+\[
+\pi^r z,\qquad sz,\quad \pi\nmid s.
+\]
+The source does not assume that the two multipliers generate the unit ideal of $A$.
+The remaining step uses the coefficients of the minimal polynomial and primality rather than a Bézout identity.
+
+See [P.M05169 31–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L31-L48) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L37-L54).
+
+Write $Q(A)$ for the fraction field of $A$.
+The embedding of $A$ in $L$ extends to an algebra structure over $Q(A)$.
+Since $\pi^r$ is nonzero, the given integrality of $\pi^rz$ implies that $z$ is integral over $Q(A)$.
+Indeed one can multiply by the inverse of $\pi^r$ in that field.
+Let $P$ be the monic minimal polynomial of $z$ over $Q(A)$.
+
+For any nonzero $a\in A$ for which $az$ is integral over $A$, use the coefficient relation for scaling the roots of the minimal polynomial.
+The source combines it with the fact that $A$ is integrally closed.
+If $l$ is a coefficient index and $m=\deg P-l$ (with natural-number subtraction), it produces $b\in A$ such that
+\[
+b=P_l a^m
+\]
+in the fraction field.
+Here $b$ is taken to be the $l$-th coefficient of the minimal polynomial of $az$ over $A$.
+Apply this relation with $a=\pi^r$ and with $a=s$.
+For each $l$ it yields $b,b'\in A$ with
+\[
+b=P_l\pi^{rm},\qquad b'=P_l s^{m'}
+\]
+in the fraction field (the proof only needs the stated coefficient exponents).
+Eliminating $P_l$ gives an equality in $A$ by injectivity of the fraction-field map:
+\[
+bs^{m'}=b'\pi^{rm}.
+\]
+Since $\pi$ is prime and $\pi\nmid s$, it does not divide $s^{m'}$.
+The prime-power divisibility lemma therefore gives $\pi^{rm}\mid b$.
+Write $b=\pi^{rm}c$ with $c\in A$.
+Cancellation in the fraction field, justified by $\pi\ne0$, now gives $P_l=c$.
+Thus every coefficient of $P$ lifts to $A$.
+
+The coefficient-lifting result for polynomials produces a monic polynomial over $A$ whose image is $P$.
+Evaluation at $z$ vanishes because $P(z)=0$.
+This is exactly an integrality witness for $z$ over $A$.
+Notice the roles of the assumptions: the integrally closed domain permits descent of the minimal-polynomial coefficients, while the prime element permits cancellation of its powers from the second multiple.
+No factorial or uniform exponent is chosen in this argument.
+
+See [P.M05169 49–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L49-L65) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L55-L71).
+
+#### The adapted-coordinate predicate for polynomial evaluations
+
+Now fix a field extension $R/k$, a tuple $u:\sigma\to R$ and a distinguished index $o$.
+For a valuation subring $V$ of $R$, the predicate w950745 is
+\[
+v_V(u_o)<1,\qquad
+v_V(Q(u))=1\quad\text{if }X_o\nmid Q,
+\]
+for multivariate polynomials $Q$ over $k$.
+This form of the adaptedness condition differs slightly from the one stated using polynomials whose variable sets avoid $o$.
+The source establishes the implication from the latter condition to w950745.
+
+The lemma v253188 first observes that if a polynomial $P$ is nonzero and $o$ is not among its variables, then $X_o$ does not divide $P$.
+If $P=X_oQ$, nonvanishing of $P$ implies nonvanishing of $Q$.
+A nonzero coefficient of $Q$ gives a nonzero coefficient of $X_oQ$ with positive exponent of the distinguished variable.
+Thus $o$ occurs in the variable set of $P$, contrary to the premise.
+This uses support of a polynomial, not just the appearance of the variable in a chosen expression.
+
+Suppose $v_V(u_o)<1$ and every nonzero polynomial avoiding $o$ evaluates with value one.
+The lemma w455305 proves that every polynomial evaluates to an element of $V$.
+In fact a nonzero coefficient is the evaluation of a nonzero constant polynomial, hence has value one.
+The distinguished coordinate has value less than one and is integral.
+For any other coordinate, the polynomial $X_j$ is nonzero and avoids $o$, so its value is one.
+Therefore all coordinates are integral.
+The polynomial-evaluation closure lemma puts the evaluation of every polynomial in $V$.
+
+For v413562, take a polynomial $Q$ not divisible by $X_o$.
+Divide off the terms containing $X_o$ to write
+\[
+Q=X_o P+Q_0,
+\]
+where $Q_0$ is the remainder modulo the distinguished monomial.
+The remainder is nonzero because $X_o$ does not divide $Q$.
+Its variable set avoids $o$, by the coefficient formula for this remainder.
+Consequently $v_V(Q_0(u))=1$.
+On the other hand $P(u)$ is integral by w455305.
+Since the distinguished coordinate has value less than one,
+\[
+v_V(u_o P(u))<1.
+\]
+The two summands have distinct values, and the larger value is one.
+The nonarchimedean sum formula gives $v_V(Q(u))=1$.
+This proves w950745 from the original variable-avoidance condition.
+
+Conversely, for a ring satisfying w950745 the lemma v509008 shows that every polynomial evaluation is integral.
+The nonzero polynomials avoiding $o$ are not divisible by $X_o$, by v253188.
+Their evaluations have value one by the defining condition.
+Thus w455305 applies again.
+This consequence will be used for many polynomial factors without any separate nonvanishing requirement for those factors.
+
+See [P.M05169 69–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L69-L84) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L75-L90).
+
+#### Fractions with a unit denominator
+
+Suppose $u_o\ne0$ and $V$ satisfies w950745.
+For an element $a$ in the field $k(u)$ generated by the tuple, assume $a\in V$.
+The lemma w865992 produces polynomials $P,Q$ with
+\[
+X_o\nmid Q,\qquad a Q(u)=P(u).
+\]
+In particular $Q(u)$ is a unit of $V$.
+
+Membership in the field generated by $u$ gives a representation $a=A(u)/B(u)$ by polynomials.
+The source handles $A=0$ or $B=0$ separately, using the zero element and the denominator one.
+These cases are present because Lean's field division is total.
+In the remaining case both polynomials are nonzero.
+Factor their maximal powers of the prime element $X_o$:
+\[
+A=X_o^p A_0,\qquad B=X_o^q B_0,
+\]
+with $X_o\nmid A_0$ and $X_o\nmid B_0$.
+The valuations of $A_0(u)$ and $B_0(u)$ are both one.
+Write $\eta=v_V(u_o)$, which satisfies $0<\eta<1$.
+The inequality expressing integrality of $a$ becomes
+\[
+\eta^p/\eta^q\le1.
+\]
+Equivalently $\eta^p\le\eta^q$.
+For positive $\eta<1$, this gives $q\le p$.
+Choose $r$ with $p=q+r$.
+Take $P=X_o^r A_0$ and $Q=B_0$.
+The evaluation of $B_0$ is nonzero because its value is one.
+The original fraction identity and cancellation of powers of the nonzero $u_o$ now yield $aQ(u)=P(u)$.
+This establishes the unit-denominator representation.
+
+If $aQ(u)=P(u)$ with $X_o\nmid Q$, the helper val gives
+\[
+v_V(a)=v_V(P(u)),
+\]
+since the multiplier $Q(u)$ has value one.
+The equality holds for the particular representation, and it does not require choosing a canonical polynomial numerator.
+
+The theorem v121055 compares two valuation rings $O,V$ of the same field $R$.
+Assume both satisfy w950745 for the same tuple and distinguished index.
+For $a\in k(u)\cap O$, use w865992 in $O$ to obtain a unit-denominator representation.
+The denominator remains a unit in $V$, because w950745 is satisfied in $V$ as well.
+The numerator evaluation belongs to $V$ by v509008.
+The value equality in $V$ now gives $a\in V$.
+Thus integral elements of the basis field for one adapted valuation ring are also integral for the other.
+This statement is only about elements of the generated field, not all of $R$.
+
+The related bound w908866 assumes $v_V(a)<1$ for $a\in k(u)$.
+Use the unit-denominator representation in $V$ and the value equality.
+The numerator then has value strictly less than one.
+If it were not divisible by $X_o$, its value would be one by w950745.
+Thus $P=X_o P_1$.
+The evaluation of $P_1$ is integral, so
+\[
+v_V(a)=v_V(u_o)v_V(P_1(u))\le v_V(u_o).
+\]
+This is the local small-value bound on the basis field.
+The statement does not assert that $u_o$ is a uniformizer of the whole field $R$.
+
+See [P.M05169 85–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L85-L109) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L91-L115).
+
+#### Derivations preserving the adapted basis field
+
+For w107538, keep $u_o\ne0$ and assume $V$ satisfies w950745. Let $\delta$ be a $k$-derivation on $R$ and suppose $\delta(u_j)\in V$ for every coordinate.
+The conclusion is that $\delta(a)\in V$ for $a\in k(u)\cap V$.
+First prove integrality of $\delta(P(u))$ for every polynomial $P$.
+The derivative of a constant coefficient vanishes.
+In the addition case integrality follows by addition of the two derivative evaluations.
+In the multiplication-by-a-variable step, the Leibniz formula gives
+\[
+\delta(P(u)u_j)=P(u)\delta(u_j)+u_j\delta(P(u)).
+\]
+The polynomial evaluations and the coordinate values are integral.
+The coordinate derivative is integral by assumption, and the other derivative is integral by induction.
+Both products and their sum are therefore integral.
+
+For the given $a$, take a unit-denominator representation $aQ(u)=P(u)$.
+Apply the product rule to this equality:
+\[
+Q(u)\delta(a)=\delta(P(u))-a\delta(Q(u)).
+\]
+The right side belongs to $V$ since $a\in V$ and both polynomial derivatives are integral.
+The factor $Q(u)$ has value one.
+Its multiplication does not change the valuation of $\delta(a)$.
+Consequently $\delta(a)\in V$.
+This proves preservation on the basis field without assuming preservation on the full algebraic extension.
+
+The transport lemma v888293 considers a $k$-algebra embedding $f:R\to L$ and an injective map of indices $e:\sigma\to\sigma'$.
+Suppose a larger tuple $U:\sigma'\to L$ satisfies $U_{e(j)}=f(u_j)$.
+If a valuation ring $W$ of $L$ is adapted in the sense w950745 to $U$ at $e(o)$, its preimage under $f$ satisfies w950745 for $u$ at $o$.
+The equivalence of valuations from v387518 transfers the strict inequality at the distinguished coordinate.
+For a nonzero polynomial in the smaller tuple avoiding $o$, rename its variables along $e$.
+Injectivity of the renaming map preserves nonvanishing.
+If the renamed polynomial used $e(o)$, its variable support would contain the image of some original variable that maps to $e(o)$.
+Injectivity would make that variable $o$, contrary to the avoidance assumption.
+The renamed polynomial therefore has value one upon evaluation in $U$.
+Compatibility of the tuples identifies this evaluation with $f(P(u))$.
+The valuation equivalence transports the equality with one to the preimage ring.
+Apply v413562 to recover the full w950745 condition.
+This is the mechanism by which the adaptedness of a valuation on the compositum implies adaptedness on each copy.
+
+See [P.M05169 110–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L110-L129) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L116-L135).
+
+#### Diagonal evaluation: the two maps and the separating element
+
+The main lemma v122109 of P.M05169 uses two tuples, a smaller tuple $u$ in $R$ and a tuple $U$ in $L$ that is algebraically independent over $k$.
+The former is a transcendence basis over $k$.
+For each member $i$ of a finite indexing type $I$, there is a $k$-algebra embedding $\iota_i:R\to L$.
+There are coordinate maps $e_i$ into the index type of $U$ and a map $\phi$ back to the index type of $u$ satisfying
+\[
+e_i(o)=o',\qquad U_{e_i(j)}=\iota_i(u_j),\qquad \phi(e_i(j))=j.
+\]
+Thus all copies of the distinguished coordinate have the same index $o'$ in the larger tuple.
+The left-inverse condition implies injectivity of each $e_i$.
+It also permits diagonal evaluation of a polynomial in $U$ by replacing its variables with the tuple $u\circ\phi$.
+
+There is a commutative ring $A$ with maps
+\[
+s_i:R\to A,\qquad \Phi:A\to L,\qquad M:A\to R.
+\]
+Here $\Phi$ and $M$ are ring homomorphisms. The hypotheses say $\Phi$ is injective, $\Phi(s_i(a))=\iota_i(a)$ and $M(s_i(a))=a$.
+There is also a ring homomorphism $\rho:k[X_{\sigma'}]\to A$.
+Its compositions with the two maps are prescribed:
+\[
+\Phi(\rho(P))=P(U),\qquad M(\rho(P))=P(u\circ\phi).
+\]
+The proof needs both identities, one to test integrality in the independent-copy field and the other to descend a monic equation to $R$.
+The diagonal map $M$ is a ring homomorphism from $A$, not from $L$.
+
+Let $O$ be adapted to $u$ at $o$ in the sense w950745.
+A separating element $h\in R$ is supplied with three properties.
+It is integral over the restriction of $O$ to the basis field $k(u)$.
+It has value one at $O$.
+At any other valuation ring $V$ adapted to $u$ at $o$, its value is strictly less than one, unless $V=O$.
+The last condition is a disjunction including the selected ring, not a bound on $h$ at arbitrary places.
+
+Suppose $x$ belongs to the subring generated by all images $s_i(R)$ in $A$.
+The hypothesis on $\Phi(x)$ is that it is integral at every adapted valuation $W$ of $L$ at $o'$ for which every preimage $\iota_i^{-1}(W)$ equals $O$.
+The conclusion of v122109 is $M(x)\in O$.
+In particular, the integrality test in the hypothesis is restricted to the valuations with the specified preimages.
+The separating element will be used to handle all other adapted valuations of $L$.
+
+See [P.M05169 131–136](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L131-L136) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L137-L142).
+
+#### A common integral multiple with diagonal-unit coefficient
+
+The proof first equips $L$ with its algebra structure over the polynomial ring in the variables of $U$ via evaluation at $U$.
+Algebraic independence of $U$ makes this map injective.
+This supplies the faithful scalar action needed to apply the prime-removal lemma w225675 with $X_{o'}$.
+Algebraic independence of the smaller transcendence basis gives $u_o\ne0$.
+
+For every $x$ in the indicated generated subring, the source proves the existence of a polynomial $D$ and natural number $r$ such that
+\[
+v_O(M(\rho(D)))=1,\qquad
+X_{o'}^r D\cdot\Phi(x)
+\text{ is integral over }k[X_{\sigma'}].
+\]
+In the second condition the polynomial factor acts through the prescribed evaluation at $U$.
+The unit condition is on the *diagonal evaluation* of $D$ at $u\circ\phi$.
+It does not require $D(U)$ to have value one at every adapted valuation on $L$.
+This distinction explains why the proof retains $D$ through the subsequent argument.
+
+Use induction on membership in the generated subring.
+For a generator $x=s_i(a)$, the transcendence-basis property of $u$ implies that $a$ is algebraic over the $k$-subalgebra generated by $u$.
+Via the evaluation isomorphism from the polynomial ring onto this subalgebra, the source obtains a nonzero polynomial $Q$ such that $Q(u)a$ is integral over the polynomial ring.
+Factor out the largest power of the distinguished prime:
+\[
+Q=X_o^r Q_0,\qquad X_o\nmid Q_0.
+\]
+Take $D=\operatorname{rename}_{e_i}(Q_0)$.
+The diagonal evaluation of $D$ is $Q_0(u)$ because $\phi\circ e_i$ is the identity.
+It has value one by the adaptedness predicate.
+The relation $U\circ e_i=\iota_i\circ u$ gives
+\[
+(\operatorname{rename}_{e_i}P)(U)=\iota_i(P(u))
+\]
+for every polynomial $P$.
+Since the renamed distinguished variable is $X_{o'}$, the integral multiple of $a$ maps to precisely $X_{o'}^rD\cdot\Phi(s_i(a))$.
+Transport the monic polynomial witnessing integrality along the same renaming and the field embedding $\iota_i$.
+Compatibility of the two evaluation maps proves the desired integrality in $L$.
+
+For the constants zero and one take $D=1$ and $r=0$.
+Their diagonal coefficient has value one and both elements are integral.
+In the addition case suppose $x$ has witnesses $(D,r)$ and $y$ has witnesses $(D',r')$.
+Take $(DD',r+r')$ for their sum.
+Its diagonal value is still one by multiplicativity.
+Its integral multiple expands as the sum of
+\[
+(X_{o'}^{r'}D')(X_{o'}^rD\,\Phi(x)),\qquad
+(X_{o'}^rD)(X_{o'}^{r'}D'\,\Phi(y)).
+\]
+Each original integral element is multiplied by a coefficient of the polynomial ring, so each summand is integral.
+Their sum is integral as well.
+In the negation case use the same polynomial and exponent and negate the integral element.
+For the product case use $(DD',r+r')$ again.
+The new integral multiple is the product of the two original integral multiples.
+This gives closure under multiplication.
+The induction proves the existence of a witness for every $x$ in the subring, including the products of separating elements that will be used below.
+
+See [P.M05169 137–164](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L137-L164) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L143-L170).
+
+#### The correction for valuation rings with a wrong preimage
+
+Apply w857491 to $h$ over the basis field $k(u)$.
+It supplies a natural exponent $d$ such that a small valuation of $h$ can be compared to the small-value bound for the basis field.
+The premise $h\ne0$ follows from its value one at $O$.
+Choose $(D,r)$ from the preceding induction for the given $x$.
+Choose another witness $(D',r')$ for the subring element
+\[
+H_A=\left(\prod_{i\in I}s_i(h)\right)^{dr}.
+\]
+This is in the subring because each factor belongs to one of its generating images.
+All exponents are natural and the case $r=0$ is allowed.
+Define
+\[
+z=\Phi(\rho(D)x\,\rho(D')H_A).
+\]
+The product of the two integral-multiple witnesses shows that $X_{o'}^{r+r'}z$ is integral over the polynomial ring.
+The proof now applies w225675 to remove that power of the prime $X_{o'}$.
+
+For the valuation test of w225675, let $W$ be any valuation ring of $L$ such that $X_{o'}$ has small value and every polynomial not divisible by it has value one.
+These conditions say exactly that $W$ satisfies w950745 for $U$ at $o'$.
+For each $i$ let $V_i=\iota_i^{-1}(W)$.
+The valuation-transport lemma v888293 makes $V_i$ adapted to $u$ at $o$.
+Here injectivity of $e_i$ comes from its specified left inverse $\phi$.
+
+The integrality assumption on $h$ over the restriction of $O$ to $k(u)$ gives
+\[
+\iota_i(h)\in W\quad(i\in I).
+\]
+Indeed, by v121055 every coefficient of its monic equation, lying in $O\cap k(u)$, belongs also to $V_i$.
+Apply int to this equation in $R$ with the valuation ring $V_i$.
+This gives $h\in V_i$, hence its image belongs to $W$.
+No small-value inequality for $h$ is needed for this preliminary containment.
+
+There are two cases.
+If $V_i=O$ for every $i$, then $\Phi(x)\in W$ by the hypothesis of the diagonal lemma.
+The polynomial evaluations $D(U)$ and $D'(U)$ belong to $W$ by v509008.
+Every factor $\iota_i(h)$ belongs to $W$ as just proved.
+All factors in
+\[
+z=D(U)\Phi(x)D'(U)\left(\prod_i\iota_i(h)\right)^{dr}
+\]
+are therefore integral at $W$.
+It follows directly that $z\in W$.
+
+Otherwise choose an index $i$ with $V_i\ne O$.
+The separating hypothesis gives $v_{V_i}(h)<1$.
+Every element of the basis field with small value at $V_i$ has value at most $v_{V_i}(u_o)$ by w908866.
+The choice of $d$ through w857491 therefore gives
+\[
+v_{V_i}(h)^d\le v_{V_i}(u_o).
+\]
+The denominator $u_o$ is nonzero.
+The inequality implies $h^d/u_o\in V_i$.
+Transporting through the embedding yields
+\[
+\frac{\iota_i(h)^d}{U_{o'}}=\iota_i(h^d/u_o)\in W.
+\]
+
+The first integral multiple $U_{o'}^r D(U)\Phi(x)$ belongs to $W$ by int, since all polynomial evaluations at $U$ are integral at $W$.
+The remaining factor $D'(U)$ belongs to $W$ as well.
+For all other indices $j\ne i$, the elements $\iota_j(h)$ are integral.
+Consequently the following expression is in $W$:
+\[
+\big(U_{o'}^r D(U)\Phi(x)\big)
+\left(\frac{\iota_i(h)^d}{U_{o'}}\right)^r
+D'(U)\prod_{j\ne i}\iota_j(h)^{dr}.
+\]
+Algebraic independence of $U$ makes the distinguished denominator nonzero.
+Cancel its powers and restore the missing factor at $i$ in the finite product.
+The resulting expression is exactly $z$.
+Thus $z$ is integral at $W$ also in the case of a wrong preimage.
+The exponent $dr$ compensates for the precise power $r$ of the distinguished prime in the first integral witness.
+This is why the correction does not require assuming the original integrality test for such a $W$.
+
+The hypothesis of w225675 now holds for every relevant valuation ring of $L$.
+It concludes that $z$ itself is integral over the polynomial ring, without the factor $X_{o'}^{r+r'}$.
+
+See [P.M05169 165–186](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L165-L186) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L171-L192).
+
+#### Descending the resulting monic equation
+
+The integrality of $z$ supplies a monic polynomial $q$ over $k[X_{\sigma'}]$ whose evaluation at $z$ is zero.
+Write
+\[
+x_A=\rho(D)x\,\rho(D')H_A\in A,
+\qquad z=\Phi(x_A).
+\]
+Transport the coefficients of $q$ through $\rho$.
+Compatibility of $\Phi\circ\rho$ with evaluation at $U$ identifies the image of this polynomial equation under $\Phi$ with the equation for $z$.
+Injectivity of $\Phi$ then gives the equation in $A$ itself.
+Now apply the diagonal map $M$ to it.
+The resulting monic equation shows that $M(x_A)$ is integral with respect to $M\circ\rho$.
+The images of all coefficients of that polynomial ring lie in $O$.
+Indeed they are evaluations at $u\circ\phi$, equivalently evaluations of renamed polynomials at $u$.
+Every such evaluation is integral by v509008.
+The lemma int therefore gives $M(x_A)\in O$.
+
+By the defining property of $M$ on the copies,
+\[
+M(x_A)=M(\rho(D))\,M(x)\,M(\rho(D'))
+\left(\prod_{i\in I}h\right)^{dr}.
+\]
+Both polynomial factors have value one by the chosen integral-multiple witnesses.
+Every occurrence of $h$ has value one at $O$ by hypothesis.
+Thus the value of the displayed expression equals the value of $M(x)$.
+The integrality of $M(x_A)$ implies $v_O(M(x))\le1$.
+Hence $M(x)\in O$, which finishes v122109.
+The proof uses injectivity of $\Phi$ for descending a polynomial equation, not injectivity of the diagonal map.
+In fact the diagonal map can identify many distinct elements of the tensor algebra.
+
+See [P.M05169 187–189](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L187-L189) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L193-L195).
+
+#### Obtaining the tensor algebra from independent products
+
+The maps required in v122109 are supplied by w401430 of P.M05169.
+Let $\iota_i:R\to L$ be $\Omega$-embeddings with the independent-product property.
+For every $\Omega$-linearly independent family $\psi:\kappa\to R$, this property says that the family indexed by $J:I\to\kappa$ with entries
+\[
+\prod_{i\in I}\iota_i(\psi_{J(i)})
+\]
+is $\Omega$-linearly independent in $L$.
+The construction uses the finite tensor product over $\Omega$ of copies of $R$ indexed by $I$.
+Write $A$ for this tensor-product algebra.
+The multiplication map from a pure tensor to the product of its embedded factors defines a map $\Phi:A\to L$.
+The analogous product of the factors themselves defines $M:A\to R$:
+\[
+\Phi(\bigotimes_i a_i)=\prod_i\iota_i(a_i),\qquad
+M(\bigotimes_i a_i)=\prod_i a_i.
+\]
+The source constructs these as algebra homomorphisms by the multilinear lift and checks multiplication on pure tensors using the finite-product distributivity identity.
+They are then used as ring homomorphisms.
+
+For injectivity of $\Phi$, choose an $\Omega$-basis of $R$ as a vector space.
+The tensor-product basis of $A$ is indexed by families of indices of that basis, one index for each $i\in I$.
+The pure tensor basis elements map under $\Phi$ to the corresponding independent products in $L$.
+Their linear independence is exactly the assumed product-independence property, applied to the chosen basis of $R$.
+Since the tensor basis spans $A$, the underlying linear map of $\Phi$ is injective.
+
+For each index $i$, the single-factor inclusion $s_i:R\to A$ inserts $a$ at $i$ and $1$ at every other tensor factor.
+The formulas on pure tensors give
+\[
+\Phi(s_i(a))=\iota_i(a),\qquad M(s_i(a))=a.
+\]
+For the first equality use $\iota_j(1)=1$ on all other factors.
+For the second equality use the finite product of the single-coordinate family.
+This proves precisely the map conditions of the diagonal lemma, without requiring that $A$ be a field or that $M$ extend to its fraction field.
+
+See [P.M05169 191–203](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L191-L203) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L197-L209).
+
+#### Two field-generation helpers for the derivative assertion
+
+The lemma tow concerns a predicate $p$ on elements of a field $L$.
+Suppose it holds for all elements of the intermediate field $k(S)$ generated by a set $S$.
+Suppose also that adjoining any one element $\theta_i$ of a finite indexed family preserves the assertion that all elements of the field satisfy $p$, provided the starting field contains $k(S)$.
+Then $p$ holds throughout $k(S\cup\{\theta_i:i\in I\})$.
+The proof first asserts this for every finite subset of indices.
+For the empty subset the field is $k(S)$.
+For inserting an index $i$, the identity for consecutive adjunctions identifies the new field with the result of adjoining $\theta_i$ to the previous field.
+The previous field contains $k(S)$ and satisfies $p$ by induction.
+The one-element extension hypothesis gives the conclusion.
+Taking the finite subset to be all indices proves tow.
+The predicate need not itself be a ring or field closure property; the closure on adjoining a generator is a separate hypothesis.
+
+The helper all checks when the field generated by the copied coordinates and primitive elements is the full ambient field.
+Suppose the supremum of the field ranges of the embeddings $\iota_i:R\to L$ is the top intermediate field over $\Omega$.
+Suppose $R=k(u)(\theta)$, and an intermediate field $E$ of $L/k$ contains every $\iota_i(u_j)$ and $\iota_i(\theta)$.
+For a fixed $i$, the inverse image of $E$ under $\iota_i:R\to L$, viewed as a $k$-algebra homomorphism by restriction of scalars, is an intermediate field of $R/k$.
+It contains the coordinates and $\theta$, hence it is all of $R$ by the generation hypothesis and the identity for nested adjunctions.
+Thus every $\iota_i(a)$ belongs to $E$.
+The existence of a specified index $i_0$ lets the source use one field range to see that the image of $\Omega$ is contained in $E$.
+The field $E$ can therefore be regarded as an intermediate field over $\Omega$.
+It contains the supremum of all the ranges, which is top.
+Hence every $z\in L$ belongs to $E$.
+This proves the helper used to close the subsequent induction adjoining primitive elements.
+
+See [P.M05169 205–219](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L205-L219) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L211-L225).
+
+#### Applying the diagonal lemma to the field tower
+
+The theorem v930599 proves w534052 in the characteristic-zero tower $k\subseteq\Omega\subseteq R$.
+The chosen base tuple $t$ is a transcendence basis of $\Omega/k$ and the fibre tuple $y$ is a transcendence basis of $R/\Omega$ with its specified dual derivations.
+The tower inputs include finite generation, relative algebraic closedness and general type as in w671555. See [P.M69038 38–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L38-L41) and [`ForAllTranscendenceBases`](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L44-L47).
+Fix an adapted valuation $O$ of $R/k$ for the combined tuple $(t,y)$, with distinguished index on the base side, say $o$.
+For a compositum of $n+1$ independent copies of $R/\Omega$, denote its embeddings by $\iota_i$ and its field by $L$.
+The combined basis of $L/k$ is
+\[
+Z(t,y,\iota)=\big(t,(\iota_i(y_a))_{(i,a)}\big).
+\]
+The independent-compositum input w896348 supplies the transcendence-basis property of the copied fibre coordinates over $\Omega$ and their product independence.
+The tower-basis theorem joins the base tuple to the copied fibre basis.
+The source reorders the resulting sum index type to put the base coordinates first.
+The resulting tuple $Z$ is a transcendence basis of $L/k$.
+
+For each copy define the index map $e_i$ by leaving the base indices fixed and sending a fibre index $a$ to $(i,a)$.
+Because $\iota_i$ is an $\Omega$-algebra embedding, the common base entries agree with their images under every $\iota_i$.
+The fibre entries agree by definition.
+The index map sends the distinguished base index to the same distinguished index in $Z$ for all copies.
+Its left inverse on each copy is the map that keeps base indices and forgets the copy index on fibre indices.
+These are precisely the coordinate maps required by the diagonal integrality lemma.
+The finite generation assumptions on $R/\Omega$ and $\Omega/k$ imply finite generation of $R/k$.
+Thus the input w494866 can be applied to $O$ and the combined basis.
+It supplies the separating element $h$ with the properties used in v122109.
+It also supplies, conditionally on the distinguished coordinate being a uniformizer, a primitive element and its monic polynomial with unit derivative.
+These are two distinct outputs of w494866.
+
+See [P.M85421 8–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85421.lean#L8-L23) and [the reading edition](../Edition/P/AdditionalResults/D/DiagonalStatementAssembly.lean#L14-L29).
+
+The first part of w534052 is the implication
+\[
+\left(\forall W\in T,\quad \sum_{a\in A_0}\prod_i\iota_i(f_{ai})\in W\right)
+\quad\Longrightarrow\quad
+\sum_{a\in A_0}\prod_i f_{ai}\in O,
+\]
+where $A_0$ is a finite index type, $f_{ai}\in R$, and $T$ consists of the valuations adapted to $Z$ at the common distinguished index with every preimage under $\iota_i$ equal to $O$.
+To prove it, use w401430 with product independence to obtain the tensor algebra and the maps $\Phi,M,s_i$.
+Let
+\[
+x=\sum_{a\in A_0}\prod_i s_i(f_{ai}).
+\]
+This belongs to the subring generated by the images of the $s_i$, since it is a finite sum of finite products of those images.
+Its $\Phi$-image is the sum of products in the hypothesis.
+Its $M$-image is the sum of products in the conclusion.
+
+For the polynomial map $\rho$ into this tensor algebra, take the coefficients from the base field via $s_0$.
+Use the base coordinate from the same map $s_0$.
+For a fibre coordinate $(i,a)$ use $s_i(y_a)$.
+Under $\Phi$, these evaluations become the given coefficients in $L$ and the coordinates of $Z$.
+For the base coordinates this uses the fact that the embedding $\iota_0$ fixes $\Omega$.
+Under $M$, the coefficients and all base coordinates are the original ones, and every copy of a fibre coordinate becomes $y_a$.
+Compatibility with polynomial evaluation follows by comparing the two coefficient homomorphisms and all variables.
+The predicate w950745 for $O$ follows from adaptedness by v413562.
+For any other valuation ring satisfying w950745 on the combined tuple, the implication v253188 gives the variable-avoidance form needed to invoke the separating property of $h$.
+Likewise a ring on the large field satisfying w950745 and the preimage equalities belongs to $T$, since $Z$ is a transcendence basis.
+All hypotheses of v122109 are now present.
+That lemma gives $M(x)\in O$, and expansion under $M$ gives the first assertion of w534052.
+
+See [P.M85421 24–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85421.lean#L24-L36) and [the reading edition](../Edition/P/AdditionalResults/D/DiagonalStatementAssembly.lean#L30-L42).
+
+#### The uniformizer case: preservation under adjoining primitive elements
+
+For the second assertion assume the distinguished coordinate of $(t,y)$ is a uniformizer of $O$.
+Fix $W\in T$, a dual derivation family $D$ of $Z$ over $k$, and an index $a$ of this family.
+We must show that the derivation $D_a$ preserves $W$ on all elements of $L$.
+The second output of w494866 provides $\theta$ and a polynomial $\chi$ over $k(t,y)$.
+The field $R$ is generated over $k(t,y)$ by $\theta$.
+The polynomial is monic, vanishes at $\theta$, has integral coefficients at $O$, and its derivative evaluated at $\theta$ has value one at $O$.
+The source uses these four conditions as the input w862183 to w584885. See [P.M32657 26–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L26-L27) and [`IsEtaleGenerator`](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L32-L33).
+
+First consider the field $k(Z)$.
+Every coordinate derivative $D_a(Z_j)$ is either zero or one by duality.
+These values belong to $W$.
+The ring $W$ is adapted to $Z$, so w107538 applies to the basis field and shows that $D_a$ preserves its integral elements.
+Thus the predicate
+\[
+p(z):\quad z\in W\ \Longrightarrow\ D_a(z)\in W
+\]
+holds on $k(Z)$.
+
+Now suppose the predicate holds on an intermediate field $E$ containing $k(Z)$.
+Fix a copy index $i$ and consider the extension obtained by adjoining $\iota_i(\theta)$ to $E$.
+The map $\iota_i$ carries $k(t,y)$ into $E$, because the images of all the generating coordinates belong to $k(Z)$.
+Restrict its codomain to $E$ on this basis field.
+This gives a ring homomorphism $g:k(t,y)\to E$.
+Map the coefficients of $\chi$ along $g$ to obtain a polynomial $\chi^g$.
+Evaluation of this polynomial at $\iota_i(\theta)$ is the image under $\iota_i$ of the original evaluation.
+This identity also applies to the derivative polynomial.
+
+The new polynomial is monic because coefficient maps preserve the leading coefficient of a monic polynomial.
+Its evaluation is zero.
+Its coefficients belong to $W$, because the preimage of $W$ under $\iota_i$ is $O$ and the original coefficients were integral at $O$.
+The value of its derivative at $\iota_i(\theta)$ is one by equivalence of the pulled-back valuation with the valuation of $O$.
+Thus $\iota_i(\theta)$ and $\chi^g$ satisfy w862183 for $E\subseteq L$ and $W$.
+Since the predicate holds throughout $E$, $D_a$ preserves integral elements in the image of $E$.
+View $D_a$ as a derivation over $\mathbb Z$ by restriction of scalars and apply w584885 with coefficient field $E$.
+The conclusion is preservation on $E(\iota_i(\theta))$.
+
+The induction lemma tow now gives preservation on the field generated by $Z$ and all the copied primitive elements.
+By all, that field is all of $L$: it contains each copied coordinate and primitive element, hence each entire field range, whose supremum is top.
+The existence of the index $0$ is ensured by the number of copies being $n+1$.
+It follows that $D_a$ preserves $W$ everywhere in $L$.
+The choice of $a$ and of the dual family was arbitrary.
+This proves the second part of w534052.
+The proof does not assume that the original primitive element is a uniformizer; the uniformizer condition is on the distinguished basis coordinate, and is used to obtain the monic polynomial with unit derivative.
+
+See [P.M85421 37–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85421.lean#L37-L48) and [the reading edition](../Edition/P/AdditionalResults/D/DiagonalStatementAssembly.lean#L43-L54).
+
+#### Separating the coefficient-field and fibre cases of an adapted place
+
+The split-coordinate assertion w872263 is proved by w410916 in P.M30669.
+Let $t$ be a finite transcendence basis of $\Omega/k$.
+Let $u$ be an adapted basis of $R/k$ indexed by the sum of the base and fibre index types, and let $O$ be the adapted ring.
+There are two alternatives.
+Either the entire image of $\Omega$ is contained in $O$, or the adapted basis can be changed to one of the form $(u_0,w)$ with distinguished coordinate in $u_0$.
+In the latter alternative $u_0$ is adapted for the preimage of $O$ on $\Omega$, its distinguished coordinate is a uniformizer in that preimage ring, and $w$ is a transcendence basis of $R/\Omega$.
+The combined basis is adapted for $O$ itself.
+The conclusion does not require the image of that uniformizer to be a uniformizer of $O$.
+
+The proof first uses w866873 on the given adapted tuple to obtain that $O$ is a discrete valuation ring.
+If $\Omega$ is not contained in $O$, choose $s\in\Omega$ whose image is not integral at $O$.
+Apply the earlier split-basis theorem w791147 of P.M58644 with this $s$, the given basis $t$, the given adapted tuple $u$ and the preimage valuation ring on $\Omega$.
+Its output is exactly the second alternative above.
+The implication from failure of the first alternative proves the disjunction.
+This short assembly does not repeat the proof of w791147; the latter is the original input supplying the changed basis.
+
+See [P.M30669 7–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30669.lean#L7-L12) and [the reading edition](../Edition/P/AdditionalResults/S/SplitCoordinateWeightTransfer.lean#L12-L17).
+
+### Comparing Jacobian bounds in the tower
+
+The preceding diagonal integrality theorem is used with fractions built from Jacobian determinants.
+P.M06740 supplies the identities and elementary valuation inequalities needed to construct those fractions.
+Write $J_D(u)$ for the original determinant w707046.
+Write $H_O(b)$ for the height ht of a finite tuple, the maximum of one and the coordinate valuations.
+Use $P_O(D,m,g,\gamma)$ to denote the original predicate w588642: there exists an integral tuple $u$ with
+\[
+v_O(g)\le\gamma v_O(J_D(u))^m.
+\]
+The global predicate w161820 requires this local predicate at each discrete valuation over the coefficient field.
+In this notation the weight belongs to the particular valuation's value group; no common value-group identification is assumed.
+
+#### Transport of inequalities and a product identity
+
+For $b\ne0$ the equivalence w093269 is
+\[
+a/b\in O\quad\Longleftrightarrow\quad v_O(a)\le v_O(b).
+\]
+It follows by expressing membership as valuation at most one and using positivity of the value of $b$.
+The lemma v888293 transports an inequality under a homomorphism $f:K\to L$ when $O$ is the preimage of $O'$.
+The condition $v_O(a)\le v_O(b)$ means there is a coefficient $c\in O$ with $a=bc$.
+Apply $f$ to this equality; the image $f(c)$ belongs to $O'$ by the preimage condition.
+This supplies the corresponding witness for $v_{O'}(f(a))\le v_{O'}(f(b))$.
+In particular, the argument also covers the case $b=0$ without dividing by it.
+
+The height comparison w373444 follows by applying this inequality transport to each coordinate.
+Suppose $H_O(b)\le v_O(\beta)$.
+Because $1\le H_O(b)$, the value of $f(\beta)$ at $O'$ is at least one.
+For each $b_i$, its value at $O$ is at most $H_O(b)$ and hence at most the value of $\beta$.
+Transport gives the analogous bound on $f(b_i)$.
+Taking the maximum with one yields
+\[
+H_{O'}(f\circ b)\le v_{O'}(f(\beta)).
+\]
+The proof does not compare values in different value groups directly.
+
+See [P.M06740 9–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L9-L18) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L15-L24).
+
+In w883369, use a family of $\Omega$-embeddings $j_i:R\to K$ for $i\in\operatorname{Fin}(n+1)$.
+Let $a_J\in\Omega$ and $\varphi_{Ji}\in R$ be finite families, and let $p,\beta,s\in\Omega$, $d\in R$.
+The source expresses the fraction
+\[
+\frac{(\sum_J a_J\prod_i j_i(\varphi_{Ji}))p^m}
+{\beta^c(s\prod_i j_i(d))^m}
+\]
+as a sum of products of elements from the separate copies.
+The maps from $\Omega$ into the relevant fields are implicit in this formula.
+For the $J$-th product, the factor from the $i$-th copy is the image of
+\[
+\frac{\lambda_{Ji}\varphi_{Ji}}{d^m},
+\qquad
+\lambda_{Ji}=
+\begin{cases}
+a_Jp^m/(\beta^c s^m)&i=0,\\
+1&i\ne0.
+\end{cases}
+\]
+Thus the common coefficient and the base-field part of the denominator are placed in the single factor with index zero.
+All copies contribute their own factor $d^m$ in the denominator.
+The proof expands the homomorphisms across products, powers and divisions.
+It distributes the products over the fractions and uses the finite product of the indicator family $\lambda_{Ji}$.
+That product is the distinguished coefficient because the index zero belongs to $\operatorname{Fin}(n+1)$.
+The remaining identity is obtained by rearranging the field operations and the powers.
+This is a purely algebraic rewriting; the nonzero assumptions needed in the later valuation proof are established there.
+The same identity can be used with every $j_i$ equal to the identity of $R$ to express the diagonal fraction.
+
+See [P.M06740 19–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L19-L28) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L25-L34).
+
+#### Keeping track of the exponents in a product of integral fractions
+
+The local inequality w075181 combines three integral fractions and an inverse factor.
+Use the notation of its statement: $\mu,s,\beta,p,j_0,j_1,J$ are elements of $K$, and $m,m_1,c,n,N$ are natural numbers.
+Assume $\beta,p,j_0,j_1,J$ are nonzero.
+Suppose all of
+\[
+A=\frac{\mu p^m}{\beta^c(j_0j_1^{n+1})^m},
+\qquad B=\frac{\beta s}{j_0^{m_1}},
+\qquad C=\frac{(j_0j_1)^{n+1}}{J^{n+1}p},
+\qquad\beta^{-1}
+\]
+belong to $O$.
+Assume also $cm_1+N\le nm$.
+Choose $r$ with $nm=cm_1+N+r$.
+The required integral element is
+\[
+\frac{\mu^{m_1}s^{nm}\beta^N}{J^{m_1(n+1)m}}.
+\]
+The source forms the product
+\[
+A^{m_1}B^{nm}C^{mm_1}(\beta^{-1})^r.
+\]
+Each factor is in $O$ by the hypotheses and closure under natural powers.
+The product is in $O$ by multiplication.
+Expanding the factors gives exponent $mm_1$ of $p$ in the numerator of the first and the denominator of the third, so those factors cancel.
+The exponent of $j_1$ in the denominator of the first is $(n+1)mm_1$, the same as its numerator exponent in the third.
+For $j_0$, the denominator contributions are $mm_1$ and $nmm_1$, and the numerator contribution is $(n+1)mm_1$.
+These cancel as well.
+The remaining exponent of $\beta$ is $nm-cm_1-r=N$ by the chosen equality.
+The only uncancelled denominator is the stated power of $J$.
+The nonzero assumptions justify each cancellation, and neither $\mu$ nor $s$ needs to be nonzero.
+The result gives the exact exponent bookkeeping needed when the diagonal fraction, a base witness and a changed Jacobian are multiplied.
+
+See [P.M06740 29–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L29-L38) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L35-L44).
+
+#### Reindexing and elementary operations on the local predicate
+
+The theorem w854504 reindexes a basis and its dual derivations along a bijection of finite index types.
+Finite generation is unchanged.
+The transcendence-basis property is preserved by the bijection.
+The Kronecker-delta relation of the dual basis is preserved because the bijection is injective.
+Thus the new tuple and derivations still satisfy w387038.
+
+For w909141, suppose $P_O(D\circ e,m,g,\gamma)$ is witnessed by a tuple $u$ indexed by the new type.
+Use $u\circ e^{-1}$ on the original type.
+Every entry remains in $O$.
+The determinant for the original derivations and this tuple equals the determinant of the reindexed derivations and $u$.
+Indeed both rows and columns of the matrix are simultaneously permuted by the same bijection.
+The determinant is unchanged by simultaneous row and column reindexing, not merely up to an unknown scalar.
+The original local bound now gives $P_O(D,m,g,\gamma)$.
+
+The lemma w213669 treats the first alternative of w999701.
+Suppose $P_O(D,1,a,1)$ holds for every $a$.
+For $m>0$, write $m=r+1$.
+The local power rule applied to $P_O(D,1,1,1)$ yields $P_O(D,r,1,1)$.
+Multiplication with $P_O(D,1,g,1)$ gives $P_O(D,m,g,1)$.
+Thus this alternative supplies all positive-degree local estimates without the adapted-coordinate calculations.
+
+The lemma w714484 removes a known factor using its valuation.
+Suppose $P_O(D,m,g\beta,1)$ and $0<\gamma\le v_O(\beta)$.
+The last inequalities imply $\beta\ne0$.
+Multiply the element of the predicate by $\beta^{-1}$.
+Its value is at most $\gamma^{-1}$ since inversion reverses inequalities on positive values.
+The scalar-multiplication rule for w588642 therefore gives
+\[
+P_O(D,m,g,\gamma^{-1}).
+\]
+This operation is used to remove powers of the height-realizing coefficient.
+It is a consequence of the local scalar rule, not division by a potentially zero height.
+
+Finally, w373776 takes an integral tuple $u$ with nonzero $J_D(u)$.
+If $g/J_D(u)^m$ belongs to $O$, the quotient criterion w093269 gives
+\[
+v_O(g)\le v_O(J_D(u))^m.
+\]
+Hence $u$ is a witness for $P_O(D,m,g,1)$.
+This allows the later argument to establish the local predicate by showing one explicit fraction lies in the valuation ring.
+
+See [P.M06740 40–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L40-L59) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L46-L65).
+
+#### Changing an adapted coordinate to a uniformizer
+
+In characteristic zero the helper v099498 obtains dual derivations from w846000 for a given finite transcendence basis in a finitely generated extension.
+The companion w874362 says that for two such frames $z',D$ and $z,D'$, the determinant $J_D(z)$ is nonzero and
+\[
+J_D(v)=J_D(z)J_{D'}(v)
+\]
+for every tuple $v$.
+These are direct uses of the two parts of w846000.
+
+The lemma w444202 applies when $u$ is an adapted basis of $O$ but its distinguished coordinate $u_i$ is not a uniformizer of $O$.
+The given frame $z,D$ satisfies w387038.
+For every natural $n$, the lemma supplies an integral tuple $u'$ with $J_D(u')\ne0$ and
+\[
+\frac{J_D(u)^{n+2}}{J_D(u')^{n+2}u_i}\in O.
+\]
+The extra factor $u_i$ in the denominator is important in the subsequent diagonal fraction.
+
+Use w866873 to choose a uniformizer $\pi$ of $O$ and replace the distinguished coordinate by $\pi$.
+Call the resulting basis $u'$.
+The replacement remains adapted, and all its coordinates are integral.
+Use v099498 to choose its dual family $D_2$.
+The change-of-frame identity gives $J_D(u')\ne0$ and
+\[
+J_D(u)=J_D(u')J_{D_2}(u).
+\]
+The distinguished coordinate $u_i$ is nonzero because it belongs to a transcendence basis; the uniformizer is nonzero by definition.
+
+Apply the first determinant bound of w866873 to the frame for $u'$ and the tuple $u$.
+It bounds the value of $J_{D_2}(u)\pi$ by the product of the coordinate values of $u$.
+All factors other than $u_i$ have value at most one, so
+\[
+v_O(J_{D_2}(u)\pi)\le v_O(u_i).
+\]
+The quotient criterion therefore gives
+\[
+J_{D_2}(u)\pi/u_i\in O.
+\]
+Next, $v_O(u_i)<1$ by adaptedness.
+The maximality property of the uniformizer gives $v_O(u_i)\le v_O(\pi)$.
+Equality would make $u_i$ a uniformizer as well: it is nonzero, small, and would bound the value of every small element.
+This contradicts the stated non-uniformizer hypothesis.
+Consequently $v_O(u_i/\pi)<1$.
+Apply the same maximality property to $u_i/\pi$ to obtain $v_O(u_i/\pi)\le v_O(\pi)$.
+Thus $u_i/\pi^2\in O$.
+Also $\pi\in O$.
+
+The desired fraction is obtained from the product
+\[
+(J_{D_2}(u)\pi/u_i)^{n+2}
+(u_i/\pi^2)^{n+1}\pi^n.
+\]
+All three factors are integral.
+The exponent of $\pi$ in the product is $(n+2)-2(n+1)+n=0$.
+The exponent of $u_i$ is $-(n+2)+(n+1)=-1$.
+The product equals $J_{D_2}(u)^{n+2}/u_i$.
+Using the change-of-frame identity gives exactly the claimed fraction with $J_D(u)$ and $J_D(u')$.
+This is the origin of the extra power in the changed-coordinate bound.
+
+See [P.M06740 60–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L60-L85) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L66-L91).
+
+#### Jacobians of independent copies and Jacobians in a tower
+
+The theorem w857491 in P.M06740 compares the determinant for the combined family of embeddings with the determinant in the source field.
+Let $z,D$ be a frame over $k$ in $K$.
+Let $j_i:K\to L$ be a finite family of $k$-embeddings.
+Suppose the tuple $(j_i(z_a))_{(i,a)}$ in $L$ has a dual derivation family $E$ satisfying w387038.
+For any tuple $w$ in $K$, the conclusion is
+\[
+J_E((j_i(w_a))_{(i,a)})=\prod_i j_i(J_D(w)).
+\]
+To see the matrix identity, apply the chain rule for the source frame to $E_{i,p}$ along $j_{i'}$.
+On the image of the basis $z_q$, its value is the Kronecker delta for equality of the pair indices $(i,p)$ and $(i',q)$.
+If $i=i'$, only the source basis index $p$ survives the chain-rule sum.
+The result is $j_i(D_p(w_q))$.
+If $i\ne i'$, every summand vanishes.
+After reindexing the pairs to group the copies, the Jacobian matrix is block diagonal with the matrices $j_i((D_p(w_q))_{p,q})$ as blocks.
+The determinant of this block diagonal matrix is the product of the block determinants.
+Since each $j_i$ commutes with determinant evaluation, this yields the claimed product.
+The proof uses characteristic zero through separability of the source extension over its basis field in the chain rule.
+
+See [P.M06740 86–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L86-L99) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L92-L105).
+
+In a tower $k\subseteq\Omega\subseteq K$, suppose the fibre tuple $z$ has a dual frame $E$ over $\Omega$, and $(t,z)$ has a dual frame $E'$ over $k$.
+The theorem w072722 is the application of the frame-restriction input w243048 to the inclusion of the fibre indices.
+Every omitted coordinate is one of the base coordinates, coming from $\Omega$.
+The theorem gives $E'_{\mathrm{inr}(i)}(a)=E_i(a)$ for every $a\in K$.
+It also gives, for any discrete valuation $O$ over $\Omega$,
+\[
+P_O(E',m,g,\gamma)\quad\Longleftrightarrow\quad P_O(E,m,g,\gamma).
+\]
+The restriction on the valuation is used for this equivalence.
+
+For w683382, additionally take a dual base frame $D_0$ for $t$ in $\Omega$ over $k$.
+For any base tuple $u$ and fibre tuple $w$, the claimed determinant factorization is
+\[
+J_{E'}((u,w))=J_{D_0}(u)J_E(w),
+\]
+where the first determinant on the right is mapped into $K$.
+The derivation restriction on the coefficient field gives the upper-left block of the matrix as the image of the base Jacobian matrix.
+The same restriction says that each fibre derivation vanishes on all base-field elements, so the lower-left block is zero.
+The lower-right block is the fibre Jacobian matrix by w072722.
+The upper-right block may be nonzero, and the proof makes no assumption about it.
+The matrix is block upper triangular.
+The determinant of a block upper triangular matrix with square diagonal blocks is the product of their determinants.
+Compatibility of the scalar map with the determinant gives the displayed formula.
+This separates the base determinant from the fibre determinant with no factor involving the upper-right block.
+
+See [P.M06740 100–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L100-L112) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L106-L118).
+
+### Combining the base and fibre witnesses of general type
+
+The proof in P.M87220 uses the preceding diagonal and Jacobian lemmas to construct a certificate for the tower $k\subseteq\Omega\subseteq R$.
+The source proves w066221: in characteristic zero, given v959244 for $k$, general type of $\Omega/k$ and the data in w671555, general type of $R/k$ follows.
+The data in w671555 include finite generation of the base field and fibre field, the specified transcendence basis and dual fibre derivations, relative algebraic closedness of $\Omega$ in $R$, and general type of $R/\Omega$.
+The proof does not assume that a general-type certificate over $\Omega$ is already a certificate over $k$.
+It constructs a nonzero element with an inverse-height bound and then combines it with a separate positive-degree bound for the joined transcendence basis. The latter estimate tests $1$ and the fibre coordinates $y$, with the base coordinates $t$ included in $b'$.
+
+#### The diagonal fraction at an adapted valuation
+
+Use the tower data and the notation of w596958.
+Let $u$ be a transcendence basis of $\Omega/k$, $w$ a transcendence basis of $R/\Omega$, and suppose their combined tuple is adapted to $O$ at a base index $i_0$.
+In particular $u_{i_0}$ has small value in $O$.
+The dual frames for the original base and fibre tuples $t,y$ are $D_0,D$.
+Put $j_0=J_{D_0}(u)$ and $j_1=J_D(w)$, viewing base-field elements in the larger fields by their structure maps.
+Both determinants are nonzero by the frame-change theorem w874362.
+Let $\iota_i:R\to L$ be $n+1$ independent copies, and suppose
+\[
+g_L=\sum_J a_J\prod_i\iota_i(\varphi_{Ji})
+\]
+satisfies w767388 for degree $m$, weight exponent $c$ and base coefficient tuple $b$.
+Here $a_J\in\Omega$ and $\varphi_{Ji}\in R$.
+Let $\beta\in\Omega$ satisfy
+\[
+H_{O|_\Omega}(b)\le v_{O|_\Omega}(\beta).
+\]
+Choose $p=u_{i_0}$, or choose $p=1$ if the image of $u_{i_0}$ is a uniformizer of $O$.
+The assertion is
+\[
+\frac{(\sum_J a_J\prod_i\varphi_{Ji})p^m}
+{\beta^c(j_0j_1^{n+1})^m}\in O.
+\]
+The proof will test a sum of products in $L$ at the valuation rings specified by the diagonal theorem w534052.
+
+First choose dual derivations for $u$ and $w$ by w846000.
+The determinant comparisons with $D_0,D$ give the stated nonvanishing of $j_0,j_1$.
+Use w896348 to obtain finite generation of $L/\Omega$ and a transcendence basis consisting of the images of the original fibre basis $y$ in all the copies.
+Its basis property is available also for the copied basis $w$.
+Join the original base basis $t$ to the copied $y$ basis.
+Choose dual derivations $E$ for the copied $y$ basis over $\Omega$ and $\widetilde D$ for the joined basis over $k$.
+Join the new base basis $u$ to the copied $w$ basis and choose its dual frame $D_1$ over $k$.
+Finite generation of $L/k$ used in these choices follows by composition of finite generation in the tower.
+
+Apply w534052 with the adapted combined basis $(u,w)$ and the chosen family of copies.
+Let $T$ be the valuation rings of $L$ adapted to the corresponding joined basis $(u,(\iota_i(w_a)))$ at the common distinguished coordinate, with every preimage on a copy equal to $O$.
+Use w883369, first with all embeddings equal to the identity of $R$, to express the desired diagonal fraction as a sum of products of fractions from $R$.
+It suffices by the first assertion of w534052 to establish that the same sum of products after applying the independent embeddings belongs to every $W\in T$.
+This is the exact role of the algebraic sum-of-products identity.
+The proof does not specialize arbitrary elements of $L$ to $R$.
+
+See [P.M87220 11–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L11-L32) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L16-L37).
+
+Fix $W\in T$.
+It is a discrete valuation over $k$ by w866873 applied to its adapted basis.
+The predicate w767388 for $g_L$ applied to the original joined frame $\widetilde D$ gives an integral tuple $x$ satisfying
+\[
+v_W(g_L)\le H_W(b)^c\,v_W(J_{\widetilde D}(x))^m.
+\]
+The preimage of $W$ on $\Omega$ is the preimage of $O$ on $\Omega$.
+Indeed, for the copy with index zero the preimage is $O$, and that embedding fixes the coefficient field.
+Consequently w373444 transports the assumption on $\beta$ to
+\[
+H_W(b)\le v_W(\beta).
+\]
+Since the left side is at least one, $\beta$ is nonzero in $L$.
+
+The next bound is
+\[
+v_W(J_{D_1}(x)p)\le1.
+\]
+If $p=u_{i_0}$, it follows from the adapted-coordinate determinant estimate in w866873, since every coordinate of $x$ is integral at $W$.
+If $p=1$, the premise says that the distinguished coordinate is a uniformizer of $O$.
+The second assertion of w534052 says that every member of the frame $D_1$ preserves integral elements at $W$.
+Thus all entries of the Jacobian matrix of $x$ lie in $W$.
+The determinant also belongs to $W$, because it is a sum of signed products of these entries.
+This proves the bound in both cases.
+In particular, the second case is not obtained by applying the adapted-coordinate inequality without its distinguished-coordinate factor.
+
+The determinant comparisons w874362, w683382 and w857491 give
+\[
+J_{\widetilde D}(x)
+=j_0\left(\prod_i\iota_i(j_1)\right)J_{D_1}(x).
+\]
+Here the frame change is from the old joined basis to the new joined basis.
+The tower factorization separates the base determinant, and the block-diagonal determinant identity separates the copied fibre determinants.
+All factors of $j_0\prod_i\iota_i(j_1)$ are nonzero.
+Substitution into the original bound for $g_L$, followed by the inequalities for $\beta$ and $J_{D_1}(x)p$, gives
+\[
+v_W(g_Lp^m)\le
+v_W\left(\beta^c(j_0\prod_i\iota_i(j_1))^m\right).
+\]
+By w093269 the fraction on the independent-copy side is integral at $W$.
+The identity w883369 identifies it with the required sum of products of the embedded fractions.
+The first assertion of w534052 now concludes integrality of the corresponding diagonal fraction in $O$.
+This proves w596958.
+
+See [P.M87220 33–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L33-L50) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L38-L55).
+
+#### Constructing the inverse-height witness
+
+The theorem w684590 fixes a finite coefficient tuple $b'$ in $\Omega$ and a natural exponent $N$.
+It aims to produce a nonzero $G\in R$ and a degree $M$ such that
+\[
+w161820(D',M,O\mapsto H_O(b')^{-N},G)
+\]
+holds for the joined frame $D'$ on $R/k$.
+All the coefficient maps into $R$ are understood in the height.
+The exponent $N$ is prescribed and the degree $M$ is constructed.
+
+Apply v959244 to the given tower.
+It supplies $m>0$, an exponent $c$, a finite base coefficient tuple $b$ and a finite family $\psi$ in $R$.
+Every member of $\psi$ satisfies the global degree-$m$ bound with weight one over $\Omega$.
+For every number of independent copies the predicate supplies coefficients giving a sum of products with global weight $H(b)^c$ over $k$, and with nonzero diagonal sum.
+Apply the forward implication of w710439 to the general-type field $\Omega/k$, using the joined tuple of base coefficients $b,b'$.
+Obtain $m_1>0$ and $s\ne0$ in $\Omega$ such that
+\[
+w161820(D_0,m_1,O_0\mapsto H_{O_0}(b,b')^{-1},s).
+\]
+The two certificates are obtained before a local valuation on $R$ is chosen.
+Choose a natural number $n$ with
+\[
+cm_1+N\le(n+1)m.
+\]
+This is possible because $m>0$.
+Use the existence part of w896348 to obtain $n+2$ independent copies of $R$.
+Equip their compositum with the induced $k$-algebra structure through $\Omega$.
+The defining property of v959244 gives coefficients $a_J$ for which
+\[
+g_L=\sum_J a_J\prod_i\iota_i(\psi_{J(i)})
+\]
+has the required global bound, and
+\[
+\mu=\sum_J a_J\prod_i\psi_{J(i)}\ne0.
+\]
+The nonvanishing is asserted for the diagonal sum, not just for the sum in the independent-copy field.
+Set
+\[
+M=m_1(n+2)m,\qquad
+G=\mu^{m_1}s^{(n+1)m}.
+\]
+The image of $s$ in $R$ is nonzero, so $G\ne0$.
+These choices do not depend on a valuation of $R$.
+
+See [P.M87220 52–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L52-L64) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L57-L69).
+
+Now fix any discrete valuation $O$ of $R$ over $k$.
+Choose $\beta$ in the set consisting of $1$ and the entries of $(b,b')$ that realizes the height at the preimage $O|_\Omega$.
+Existence and nonvanishing of this element follow from w549013.
+Using range inclusion of the tuple $b'$ into $(b,b')$ and inequality transport w373444 gives
+\[
+H_O(b')\le v_O(\beta).
+\]
+To prove the local assertion with weight $H_O(b')^{-N}$, it is enough by w714484 to prove the local bound with weight one for $G\beta^N$.
+The value $H_O(b')^N$ is positive, and its upper bound by $v_O(\beta^N)$ justifies the use of w714484.
+
+Apply the valuation alternative w999701 to the frame $D'$ and $O$.
+If every element has a degree-one local bound of weight one, w213669 gives the required bound at degree $M$.
+Here $M>0$ follows from positivity of $m,m_1$ and the number of copies.
+This case uses none of the adapted-basis constructions.
+Otherwise obtain an adapted basis with a distinguished uniformizer.
+The split-coordinate theorem w872263 gives two further alternatives, depending on whether $O$ contains the image of $\Omega$.
+
+See [P.M87220 65–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L65-L72) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L70-L77).
+
+Suppose first that $O$ contains the image of $\Omega$.
+It is then a discrete valuation over $\Omega$.
+The restriction identity w072722 reduces the local predicate for $D'$ to the one for the fibre frame $D$.
+Each $\psi_j$ satisfies the degree-$m$ bound of weight one for that frame by the first part of v959244.
+The finite-product rule w611169 gives the degree-$(n+2)m$ bound for each diagonal product of $n+2$ factors.
+Since the predicate at fixed degree and weight is an $\Omega$-submodule when $O$ contains $\Omega$, the sum with coefficients $a_J$ has the same bound.
+Thus $\mu$ has a local bound of degree $(n+2)m$ and weight one.
+Raising this bound to the power $m_1$ gives degree $M$.
+The additional coefficient $s^{(n+1)m}\beta^N$ lies in the image of $\Omega$, so its value is at most one.
+The scalar rule therefore gives the bound for $G\beta^N$ with weight one.
+This completes the first alternative of w872263.
+
+See [P.M87220 73–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L73-L78) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L78-L83).
+
+In the remaining alternative, the split-coordinate theorem supplies a combined adapted basis $(u,w)$ for $O$ with distinguished base index $i_0$.
+The base tuple $u$ is adapted for the preimage on $\Omega$, and its distinguished entry is a uniformizer there.
+The fibre tuple $w$ is a transcendence basis over $\Omega$.
+Take their dual frames and use the determinant comparisons to obtain nonzero
+\[
+j_0=J_{D_0}(u),\qquad j_1=J_D(w).
+\]
+As before base quantities are mapped into $R$.
+
+The base witness for $s$ can now be evaluated using w931621, since the distinguished coordinate is a uniformizer of the preimage valuation ring on $\Omega$.
+Its adapted-basis form of the local predicate gives
+\[
+v_{O|_\Omega}(s)\le H_{O|_\Omega}(b,b')^{-1}v_{O|_\Omega}(j_0)^{m_1}.
+\]
+The selected $\beta$ realizes the height on the right.
+Multiplying by its value and transporting the inequality from $\Omega$ to $R$ by v888293 gives
+\[
+\beta s/j_0^{m_1}\in O.
+\]
+The quotient criterion applies because $j_0\ne0$.
+Also $1/\beta\in O$: its value in $O$ is at most one, by the height comparison and $H_O(b')\ge1$.
+These are the second and fourth integral factors needed for w075181.
+
+The first integral factor comes from w596958 applied to the chosen $n+2$ copies and to the diagonal sum $\mu$.
+Its height assumption on $b$ follows from the height realization on the enlarged tuple $(b,b')$.
+After replacing the parameter $n$ in that lemma by $n+1$, it gives
+\[
+\frac{\mu p^m}{\beta^c(j_0j_1^{n+2})^m}\in O
+\]
+for either of the admissible choices of $p$.
+The tower determinant factorization w683382 in the joined field gives $J_{D'}((u,w))=j_0j_1$.
+There are two cases for the image of $u_{i_0}$ in $R$.
+If it is a uniformizer of $O$, choose $p=1$ and $J=J_{D'}((u,w))$.
+The third integral factor for w075181, with its parameter $n$ replaced by $n+1$, becomes
+\[
+(j_0j_1)^{n+2}/J^{n+2}=1.
+\]
+The tuple $(u,w)$ is integral and its determinant is nonzero.
+If it is not a uniformizer of $O$, choose $p=u_{i_0}$.
+Apply w444202 to $(u,w)$ with the original parameter $n$.
+It supplies an integral tuple $u'$ with determinant $J=J_{D'}(u')\ne0$ and
+\[
+(j_0j_1)^{n+2}/(J^{n+2}p)\in O.
+\]
+This is precisely the third factor required in that case.
+The element $p$ is nonzero by independence of the combined adapted basis.
+The two cases distinguish uniformizer status in $O$ from uniformizer status in its preimage on $\Omega$; the latter alone would not justify choosing $p=1$.
+
+In both cases apply w075181 with parameter $n+1$ in place of $n$.
+Its exponent inequality is the previously chosen $cm_1+N\le(n+1)m$.
+The resulting integral fraction is
+\[
+\frac{\mu^{m_1}s^{(n+1)m}\beta^N}{J^{m_1(n+2)m}}
+=\frac{G\beta^N}{J^M}\in O.
+\]
+The tuple defining $J$ is integral and $J\ne0$.
+The lemma w373776 makes this an instance of the local predicate for $G\beta^N$ at degree $M$ with weight one.
+Applying w714484 removes the factor $\beta^N$ as explained above.
+This proves the prescribed inverse-height bound at every discrete valuation over $k$ and finishes w684590.
+
+See [P.M87220 79–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L79-L99) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L84-L104).
+
+#### A common positive-degree certificate for the basis coordinates
+
+The next theorem v122109 in P.M87220 is a different declaration from v122109 in P.M05169.
+Here the source needs a finite tuple $b'$ in $\Omega$ containing the base transcendence-basis entries, numbers $e>0,c$, and a nonzero element $\theta\in R$ such that
+\[
+w161820(D',e,O\mapsto H_O(b')^c,\theta f)
+\qquad(f\in\{1\}\cup\operatorname{range}(y)).
+\]
+It is a positive-height estimate, complementary to the inverse-height witness just constructed.
+
+Apply the model certificate theorem w811516 to $R/\Omega$ with its fibre frame.
+Obtain the family $x$ of model generators, the nonzero $\theta$, a positive degree $e$, and the additional certificate parameter.
+The model certificate includes every element of $\{1\}\cup\operatorname{range}(y)$ in the range of $x$.
+Apply the initialization theorem w230445 to this certificate with parameters $a=1$ and $w=0$, and with the full submodule w467740 at these parameters.
+At $a=1,w=0$ this submodule is the product of the span of $\theta$ and the span of the model generators $x_j$.
+It contains $\theta x_j$ for every $j$.
+The initialization theorem provides a finite family $g_i$ spanning that submodule and a finite coefficient tuple $b$ containing the base basis $t$.
+It also supplies the copied-product predicate for any finite index type, at degree $e$.
+
+Choose the index type Unit and use the identity embedding $R\to R$ as its only copy.
+Its independent-compositum condition holds: the field range of the identity is top, and the transcendence-degree equality uses cardinality one.
+For this one-copy family the initialization theorem supplies an exponent $c$ and the global bounds for every $g_i$ after identifying the joined index type with the original sum type of the base and fibre coordinates.
+The equivalence $\tau\oplus(\mathrm{Unit}\times\kappa)\simeq\tau\oplus\kappa$ transports the original frame by w854504.
+Then w909141 transports the local predicate back to $D'$.
+The single-factor product under the identity embedding is $g_i$ itself.
+Thus every $g_i$ has degree $e$ and weight $H_O(b)^c$ at every discrete valuation over $k$.
+
+For each $j$, express $\theta x_j$ as
+\[
+\theta x_j=\sum_i a_{ji}g_i,\qquad a_{ji}\in\Omega.
+\]
+The coefficients exist because the span of the $g_i$ equals the stated submodule and $\theta x_j$ belongs to it.
+Choose such coefficients for every model generator.
+Define the enlarged tuple $b'$ to be the concatenation of $b$ and all coefficients $a_{ji}$ indexed by the finite product of the two generator index types.
+It still contains the base basis entries $t$.
+The output exponent is $c+1$.
+For $f\in\{1\}\cup\operatorname{range}(y)$ choose $j$ with $f=x_j$ from the model certificate.
+At any discrete valuation over $k$, the bound for $g_i$ may be multiplied by $a_{ji}$ using the scalar rule.
+The value of each coefficient is at most $H_O(b')$, and $H_O(b)\le H_O(b')$ by range inclusion.
+Consequently the new weight is bounded above by $H_O(b')^{c+1}$.
+All the summands have the same degree $e$ and the enlarged weight.
+The local submodule of w404386 over $k$ is closed under finite sums.
+The expansion for $\theta x_j$ therefore gives the asserted common bound.
+The output element $\theta$ and the positive degree $e$ are inherited from the model certificate.
+The proof needs no new general-type hypothesis over $k$ for this construction.
+
+See [P.M87220 101–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L101-L129) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L106-L134).
+
+#### The final cancellation of the height
+
+The theorem w636031 assembles w066221.
+Choose a dual frame $D_0$ for the base basis $t$ and a dual frame $D'$ for the joined basis $(t,y)$, using w846000 and finite generation in the tower.
+From the preceding positive-degree certificate obtain $b',e,c,\theta$, with $t$ contained in the range of $b'$, $e>0$ and $\theta\ne0$.
+Use w684590 with the same tuple $b'$ and prescribed exponent $N=c+1$.
+It gives $M,G$ with $G\ne0$ and the inverse-height bound of exponent $c+1$.
+The desired final element is $G\theta$, which is nonzero, and the final degree is $M+e>0$.
+The joined basis is a transcendence basis of $R/k$.
+In particular $R$ is algebraic over the field it generates.
+The reverse implication of the witness criterion w710439 can therefore be applied once the final global inverse-height estimate for the joined tuple has been verified.
+
+Fix a discrete valuation $O$ over $k$.
+Choose $\beta$ realizing the height of the joined basis $(t,y)$, with $\beta$ equal either to one or to an entry of that basis.
+Write $H=H_O(b')$.
+The positive and negative certificates combine by the multiplication rule to show, for each $f\in\{1\}\cup\operatorname{range}(y)$,
+\[
+P_O(D',M+e,G\theta f,H^{-1}).
+\]
+Indeed the product of the weights is $(H^{c+1})^{-1}H^c=H^{-1}$.
+For any $a\in R$ with $v_O(a)\le H$, multiply this predicate by $a$.
+Since $H>0$, its resulting weight is at most one.
+Thus
+\[
+P_O(D',M+e,G\theta (af),1)
+\]
+holds for such $a$ and $f$.
+
+The proof applies this last assertion to the chosen height-realizing $\beta$.
+If $\beta=1$, take $a=1$ and $f=1$.
+If $\beta$ is a base-basis entry, it belongs to the range of $b'$ and hence has value at most $H$.
+Take $a=\beta$ and $f=1$.
+If $\beta$ is a fibre-basis entry, take $a=1$ and $f=\beta$.
+In every case $v_O(1)\le H$ and the indicated $f$ belongs to the required set.
+Therefore $G\theta\beta$ has a degree-$(M+e)$ bound with weight one.
+The value of $\beta$ is the height of $(t,y)$, which is positive.
+Use w714484 to remove $\beta$ and obtain the local weight equal to the inverse of that height.
+
+Since the valuation $O$ was arbitrary, this is the global predicate w161820 for $G\theta$ with the joined-basis inverse-height weight.
+The hypotheses of the reverse implication in w710439 have all been met.
+It yields general type of $R/k$.
+This is the conclusion of w066221, used as an input to the earlier abstract tower reduction in P.M08753.
+The construction of the two nonzero witnesses precedes the choice of valuation; only the local height-realizing coefficient and the integral tuple witnessing the local determinant inequality vary with the valuation.
+Thus the proof establishes the uniform global certificate required by the original criterion.
+
+See [P.M87220 131–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L131-L150) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L136-L155).
+
 ### Why the admissible specializations generate the same field
 
 The connected-family input is [P.M72054 8–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72054.lean#L8-L46) (original `w764216`, reading [connected_family_arithmetic_of_inputs](../Edition/P/UniformPoints/C/ConnectedFamilyArithmeticAssembly.lean#L13-L51)). Its target is [P.M16746 38–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L38-L41). Let $k$ be algebraically closed of characteristic zero, $L/k$ a finitely generated extension and $Z$ a nonempty irreducible closed algebraic set. Each tuple $w(q)$, indexed by $\operatorname{Option}(\sigma)$, consists of ratios of linear combinations of a fixed family $\beta_l\in L$ with coefficients taken from $q\in Z$. The distinguished coordinate of the tuple is indexed by `none`. This coordinate is distinct from the denominator common to all ratios.
@@ -13302,6 +15690,1125 @@ Let $u$ be the tuple of images of the variables of $D$ and replace $u_i$ by $a$.
 **Make the intermediate extension algebraic without inverting the element.** For the original finite-type algebra $A\subseteq K$ there need not be an algebraic extension $K/A$. In [P.M43963 125–146](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43963.lean#L125-L146), original `v044035`, choose a transcendence basis $w$ of $K$ over $A$. It is finite because independence over $A$ implies independence over $k$ and the original transcendence basis of $K/k$ is finite. Put $B=A[w]$. This is finite type over $k$, and $K$ is algebraic over it by the choice of $w$.
 If $a^{-1}\in B$, express it as $p(w)$ for a polynomial over $A$. Then evaluation of $C(a)p-1$ at $w$ is zero, where $C(a)$ denotes the constant polynomial with value $a$. Independence over $A$ gives the polynomial identity $C(a)p=1$. Apply the constant-coefficient map to obtain $a\,p(0)=1$ in $A$. This would imply $a^{-1}\in A$, a contradiction.
 Consequently adjoining $w$ has not inverted $a$. Apply `mid` to $B$ to obtain the adapted valuation containing $B$ and satisfying $v(a)<1$. In particular it contains $A$. This proves the full valuation-existence input in P.M03224 without an extra algebraicity assumption on the original $A\subseteq K$. See [reading prime centers and normalization](../Edition/P/AdditionalResults/V/ValuationRingsCenteredOnNonUnits.lean#L15-L60), [reading basis replacement and assembly](../Edition/P/AdditionalResults/V/ValuationRingsCenteredOnNonUnits.lean#L64-L152), and [reading input theorem](../Edition/P/AdditionalResults/B/BetweennessFromValuationCenters.lean#L11-L13).
+
+### The elementary inputs for specialization of polynomial points
+
+The helper module [P.M76575 9–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L9-L126) ([reading 15–132](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L15-L132)) separates the valuation calculations from the algebraic independence and polynomial evaluation calculations used in the parameter-specialization proof.
+Here a valuation subring $O$ of a field $L$ carries its multiplicative valuation $v_O$.
+Write $k$ for the coefficient field and use the given algebra maps to regard its elements as elements of $L$.
+The requirement that every coefficient from $k$ lies in $O$ is stronger than requiring only that the polynomial coordinates lie in $O$.
+The arguments below use that requirement exactly where it is needed.
+
+#### Valuation restriction and a unit multiplier
+
+The first comparison, original v048702 ([P.M76575 9–10](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L9-L10), [reading 15–16](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L15-L16)), applies to a field homomorphism $f:\Omega\to L$.
+Set $V=f^{-1}(O)$.
+The valuation defined by the ring $V$ and the valuation $v_O\circ f$ may have different value groups.
+They are equivalent because, for every $x\in\Omega$,
+$$
+v_V(x)\le1\ \Longleftrightarrow\ x\in V
+\ \Longleftrightarrow\ f(x)\in O
+\ \Longleftrightarrow\ v_O(f(x))\le1.
+$$
+The proof uses the equivalence criterion at one rather than identifying these valuations as functions into a common group.
+In later applications strict comparison with one and equality to one are transported across this equivalence.
+
+For v482476 ([P.M76575 11–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L11-L14), [reading 17–20](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L17-L20)), suppose $x\ne0$, $x\in O$ and $x^{-1}\in O$.
+Then $v_O(x)$ is positive, so the second membership gives $v_O(x)^{-1}\le1$ and therefore $1\le v_O(x)$.
+Combining with the first membership gives $v_O(x)=1$.
+This is the specific unit criterion used for nonzero coefficients from a field contained in a valuation subring.
+In small ([P.M76575 15–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L15-L16), [reading 21–22](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L21-L22)), if $v_O(x)<1$ and $y\in O$, multiplicativity gives
+$$
+v_O(xy)=v_O(x)v_O(y)\le v_O(x)<1.
+$$
+Here the second factor is only required to be integral, not a unit.
+
+The integrality input v485831 ([P.M76575 17–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L17-L23), [reading 23–29](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L23-L29)) allows an arbitrary commutative coefficient ring $A$.
+Let $f:A\to L$ be a ring homomorphism with image in $O$ and let $q\in A[T]$ be monic.
+Suppose $q_f(dz)=0$ and $v_O(d)=1$, where $q_f$ denotes the polynomial obtained by applying $f$ to its coefficients.
+The map $f$ factors through $O$, so coefficientwise mapping gives a monic polynomial over $O$ having $dz$ as a root.
+Thus $dz$ is integral over $O$.
+A valuation ring is integrally closed in its fraction field $L$, whence $dz\in O$.
+By multiplicativity,
+$$
+v_O(z)=v_O(dz)\le1.
+$$
+This proves $z\in O$ without asserting that the coefficients of a minimal polynomial of $z$ were integral to begin with.
+The hypothesis on the multiplier is its unit value, not just its nonvanishing.
+
+#### Algebraicity over a generated field
+
+The lemma up ([P.M76575 26–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L26-L29), [reading 32–35](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L32-L35)) starts with a commutative ring $A$ acting faithfully on $L$ and an intermediate field $E/k$ in $L$ containing the image of $A$.
+An algebraic equation for $z$ over $A$ is transported by the restricted structure map $A\to E$.
+Faithfulness gives injectivity of the original structure map into $L$, and hence of the restricted map into $E$.
+The nonzero polynomial in the definition of algebraicity therefore stays nonzero.
+Its evaluation still vanishes because both coefficient maps into $L$ agree.
+Consequently $z$ is algebraic over $E$.
+The same argument is used with a generated algebra in place of $A$; it does not require the generated algebra to be a field.
+
+For the finite index set $\nu$, w382937 ([P.M76575 30–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L30-L37), [reading 36–43](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L36-L43)) takes a tuple $\xi:\nu\to L$ and an algebraically independent indexed subfamily $Y_0$.
+Choose a maximal subset $Y\supseteq Y_0$ on which $\xi$ is algebraically independent.
+Existence follows from finiteness of the collection of subsets of $\nu$.
+For $j\in Y$, the coordinate $\xi_j$ lies in $A_Y=k[\xi_i:i\in Y]$ and is algebraic over $A_Y$.
+For $j\notin Y$, suppose $\xi_j$ is not algebraic over $A_Y$.
+The insertion criterion would make the subfamily on $Y\cup\{j\}$ algebraically independent.
+This contradicts maximality of $Y$.
+Thus every coordinate of $\xi$ is algebraic over $A_Y$, and the proof retains the prescribed starting subfamily.
+
+In v072991 ([P.M76575 38–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L38-L46), [reading 44–52](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L44-L52)), assume further that $k(\xi)=L$.
+Begin the preceding construction with the empty independent family.
+The resulting family on $Y$ is algebraically independent.
+Let $E=k(\xi_i:i\in Y)$.
+Every $\xi_j$ is algebraic over $E$, using the equivalence between algebraicity over the generated algebra and over the generated field.
+The relative algebraic closure of $E$ in $L$ is a field containing every $\xi_j$ and the coefficient field $k$.
+Generation by $\xi$ implies that this relative algebraic closure equals $L$.
+The independence and algebraicity criteria now identify the selected subfamily as a transcendence basis of $L/k$.
+
+The lemma gen ([P.M76575 47–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L47-L50), [reading 53–56](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L53-L56)) regards the tuple $\xi$ as a tuple in $k(\xi)$ itself, by giving each coordinate its generated-field membership.
+The field generated by this new tuple over $k$ is the top intermediate field in $k(\xi)$.
+Indeed the lift of that generated field to $L$ is $k(\xi)$, and the intermediate-field lift is injective.
+This is a generation equality in the smaller ambient field, rather than a second independent hypothesis on $\xi$.
+The scalar-tower assertion w731930 ([P.M76575 51–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L51-L52), [reading 57–58](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L57-L58)) supplies the compatible maps when an intermediate field of $E\subseteq L$ is inserted in the tower $k\subseteq E\subseteq L$.
+The separate finite-generation statement v704198 ([P.M76575 53–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L53-L54), [reading 59–60](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L59-L60)) turns the generation equality for a finite tuple into finite generation of the top intermediate field.
+
+The kernel-lifting lemma lift ([P.M76575 55–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L55-L71), [reading 61–77](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L61-L77)) has the same algebra-to-fraction-field construction as the later lemma lift' in P.M87110.
+Its domain, however, is the generated field $k(\xi)\subseteq L$ itself; no assumption that $\xi$ generates the ambient $L$ is needed.
+The hypothesis is equality of the two polynomial evaluation kernels for $\xi$ and a tuple $w$ in a second field $S$.
+Evaluation on the first tuple surjects onto $k[\xi]$.
+The forward kernel inclusion gives an algebra homomorphism $k[\xi]\to S$, and the reverse kernel inclusion proves injectivity.
+The fraction-ring extension therefore gives a $k$-embedding $k(\xi)\to S$.
+Every $w_j$ belongs to its range, as witnessed by the fraction-field image of the polynomial variable $X_j$.
+This is the range conclusion of lift, as opposed to the explicit coordinate equality on the whole ambient field in lift'.
+
+#### Clearing a multiplier before specializing
+
+The lemma rel ([P.M76575 72–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L72-L80), [reading 78–86](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L78-L86)) produces the polynomial relation needed by the monic integrality argument.
+Suppose $z$ is algebraic over $k[x_i:i\in\sigma]$.
+The algebraic integral-multiple lemma gives a nonzero element $d$ of that algebra for which $dz$ satisfies a monic polynomial over the algebra.
+Since the algebra is the range of evaluation on $x$, choose a polynomial $D\in k[X_\sigma]$ representing $d$.
+Each coefficient of the monic relation lifts along the same surjection.
+The monic-lifting lemma supplies a monic polynomial $q\in k[X_\sigma][T]$ mapping to the given monic relation.
+In particular the lift is monic before evaluation, rather than merely having a leading coefficient that specializes to one.
+The output is
+$$
+D(x)\ne0,\qquad q\text{ monic},\qquad q_x(D(x)z)=0.
+$$
+More precisely, the integral-multiple result is applied to the algebraicity of $z$ over the evaluation range, with that range regarded as a subalgebra.
+The hypothesis that the range element representing the multiplier is nonzero is an assertion in a subtype.
+If its evaluation in $L$ were zero, subtype equality would identify the range element with zero.
+This is how the source obtains the nonzero scalar required in the conclusion.
+The lifting theorem for the monic relation is applied to the range-restricted evaluation map on coefficients, which is surjective.
+It returns a polynomial with the prescribed image and degree and with monicity; the degree equality is not needed in rel.
+The identity for evaluation after mapping the coefficients converts the original root equation into the required equation for the lifted polynomial.
+The distinction between $D(x)\ne0$ and $v(D(x))=1$ matters: this lemma supplies the former, while a separately chosen exceptional polynomial will supply the latter.
+
+The next identities make the simultaneous specialization of this relation legitimate.
+For v657442 ([P.M76575 81–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L81-L84), [reading 87–90](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L87-L90)), partition the variables into parameter indices $\iota$ and point indices $\nu$.
+For $c\in k^\iota$, first substitute the constants $c_i$ into the parameter variables of $Q\in k[X_{\iota\sqcup\nu}]$.
+Evaluating the resulting polynomial at $x$ gives exactly $Q(c,x)$ in $L$.
+The proof composes the two algebra evaluations and compares them on every variable in the disjoint union.
+The coefficients from $k$ in the second evaluation are mapped by the given field structure.
+
+For v159054 ([P.M76575 85–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L85-L91), [reading 91–97](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L91-L97)), let $f:\sigma\to\nu$ select coordinates, let $D\in k[X_\sigma]$, and let $q\in k[X_\sigma][T]$.
+Rename the coefficient polynomials of $q$ and $D$ along $f$.
+Form the polynomial in the full set of variables obtained by evaluating the renamed $q$ at $(\operatorname{rename}_f D)X_j$.
+Its value at $x$ is
+$$
+q_{x\circ f}\bigl(D(x\circ f)x_j\bigr).
+$$
+The univariate evaluation commutes with the coefficient homomorphism, and multivariate evaluation after renaming agrees with evaluating at the selected coordinates.
+No injectivity of $f$ is needed for this identity.
+In particular the monic relation for a scaled coordinate can be written as a single polynomial relation in all the parameters and point variables before invoking relation transfer.
+
+#### Polynomial evaluation in the valuation ring
+
+In the following lemmas assume that every image of an element of $k$ belongs to $O$.
+For v748064 ([P.M76575 95–96](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L95-L96), [reading 101–102](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L101-L102)), a nonzero $a\in k$ and its inverse both have images in $O$; the unit criterion gives $v_O(a)=1$.
+For w053718 ([P.M76575 97–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L97-L101), [reading 103–107](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L103-L107)), if the coordinates of $x$ belong to $O$, then so does $P(x)$ for every polynomial over $k$.
+The polynomial induction starts with coefficient images, is closed under addition, and is closed under multiplication by a variable.
+There is no degree restriction on $P$.
+
+The approximation lemma w305471 ([P.M76575 102–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L102-L111), [reading 108–117](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L108-L117)) assumes $y_i\in O$ and $v_O(x_i-y_i)<1$ for every coordinate.
+The latter inequality implies $x_i-y_i\in O$; adding back $y_i$ first establishes $x_i\in O$.
+For a constant polynomial the two evaluations agree, so their difference is zero.
+For a sum of polynomials the differences add, and the valuation inequality preserves the strict bound below one.
+For the multiplication-by-variable step use
+$$
+P(x)x_i-P(y)y_i=(x_i-y_i)P(x)+(P(x)-P(y))y_i.
+$$
+Both $P(x)$ and $y_i$ are integral.
+The first summand has value less than one because $x_i-y_i$ does, and the second because the induction hypothesis holds.
+The sum still has value less than one.
+Thus
+$$
+v_O(P(x)-P(y))<1
+$$
+for every polynomial.
+This argument proves congruence modulo the maximal ideal directly, without a continuity hypothesis or a choice of a metric on $L$.
+
+Apply this comparison in w040689 ([P.M76575 112–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L112-L118), [reading 118–124](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L118-L124)) to the tuples $(c,\xi)$ and $(c',\xi)$, with $c_i'$ in $k$ and $v_O(c_i-c_i')<1$.
+All point coordinates are unchanged and integral.
+For $Q\in k[X_\iota,X_\nu]$, let $Q_{c'}$ denote the polynomial obtained by substituting the constants $c_i'$.
+The previous evaluation identity gives
+$$
+v_O\bigl(Q(c,\xi)-Q_{c'}(\xi)\bigr)<1.
+$$
+If either term has value less than one, the other is a sum or difference of two terms having value less than one.
+It follows that
+$$
+v_O(Q(c,\xi))<1\ \Longleftrightarrow\ v_O(Q_{c'}(\xi))<1.
+$$
+This equivalence compares two evaluations in the original field, not an evaluation at a separately given specialized point in a different field.
+
+#### The prime of polynomials whose evaluations reduce to zero
+
+In w814753 ([P.M76575 119–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L119-L126), [reading 125–132](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L125-L132)), assume $k$ algebraically closed and $\nu$ finite.
+Retain the approximation condition on $c,c'$ and integrality of $\xi$.
+Define
+$$
+\mathfrak q=\{P\in k[X_\nu]:v_O(P(\xi))<1\}.
+$$
+Evaluation at $\xi$ maps into $O$ by w053718.
+The ideal $\mathfrak q$ is the inverse image of the maximal ideal of $O$ under this map.
+It is prime because the maximal ideal is prime and the map is unital.
+For every $Q$ vanishing at the original pair $(c,\xi)$, the approximation lemma shows that $Q_{c'}$ lies in $\mathfrak q$.
+Consequently each $x\in V_k(\mathfrak q)$ satisfies $Q(c',x)=0$ for every such $Q$.
+Now suppose $P$ vanishes at every $k$-point satisfying these specialized relations.
+In particular $P$ vanishes on $V_k(\mathfrak q)$.
+The Nullstellensatz for the prime ideal $\mathfrak q$ gives $I(V_k(\mathfrak q))=\mathfrak q$, so $P$ belongs to $\mathfrak q$.
+Equivalently, $v_O(P(\xi))<1$.
+This is the forward valuation implication later combined with inj, whose reverse-implication argument is given above.
+The use of algebraic closedness is here, in identifying the vanishing ideal of the prime, not in the elementary approximation calculation.
+
+#### Reduction and the coefficient field of the residue map
+
+The compatibility statement v952861 ([P.M76575 145–152](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L145-L152), [reading 151–158](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L151-L158)) assumes a ring homomorphism $\varphi:O\to S$ to a field with a $k$-algebra structure.
+Assume that $\varphi$ agrees with the latter structure map on $k$.
+For an integral tuple $\eta$, put $\bar\eta_i=\varphi(\eta_i)$, with each coordinate regarded as an element of $O$.
+The claim is
+$$
+P(\bar\eta)=\varphi(P(\eta)).
+$$
+The expression on the right is defined because the evaluation is integral.
+The proof again uses polynomial induction.
+For a constant, it is the specified equality on the coefficient field.
+For addition, use preservation of addition by $\varphi$ and the two induction hypotheses.
+For multiplication by a variable, use preservation of multiplication and the definition of $\bar\eta_i$.
+This equality is valid without surjectivity or locality of $\varphi$.
+
+The residue-field construction v163401 ([P.M76575 153–159](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L153-L159), [reading 159–165](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L159-L165)) then chooses $S=O/\mathfrak m_O$ and $\varphi$ the residue map.
+The $k$-algebra structure on $S$ is induced by the composition $k\to O\to S$.
+This supplies compatibility on coefficients by construction.
+The residue map is surjective and local.
+Its kernel consists precisely of elements of the maximal ideal.
+Consequently the compatibility theorem gives
+$$
+P(\bar\eta)=0\ \Longleftrightarrow\ v_O(P(\eta))<1.
+$$
+There is no independent identification of the coefficient field in the residue field required for this choice.
+
+#### A finite algebra forcing coordinatewise specialization
+
+The separate lemma v903378 ([P.M76575 161–187](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L161-L187), [reading 167–193](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L167-L193)) assumes $k$ algebraically closed, finitely many coefficients $c_i$, and a tuple $c'\in k^\iota$.
+Suppose that every polynomial relation of $c$ holds for $c'$ and that at least one $c_i$ differs from $c_i'$ in $L$.
+The relation inclusion makes evaluation at $c'$ factor through the generated algebra $k[c]$.
+The map into $k$ is realized by the published valuation-extension theorem w593874 of the imported valuation module.
+This gives a valuation subring $O$ containing $k[c]$ and an extending map to $k$, whose zero test is strict valuation below one.
+Apply that zero test to the polynomial $X_i-c_i'$.
+Writing $b_i=c_i-c_i'$, one gets $v_O(b_i)<1$ for every $i$.
+At least one $b_i$ is nonzero by the hypothesis.
+Hence the largest value among the finite tuple of differences is positive and strictly less than one.
+Choose an index attaining it and write $a=b_{i_0}$.
+In particular $a\ne0$.
+Define the finite-type $k$-subalgebra
+$$
+A=k[a,\ b_i/a:i\in\iota]\subseteq L.
+$$
+Every $b_i/a$ belongs to $O$ by maximality of $v_O(a)$, and $a$ belongs to $O$ as well.
+Thus $A\subseteq O$ by algebra generation.
+The inverse $a^{-1}$ cannot belong to $A$: otherwise both $a$ and its inverse would belong to $O$ and the unit criterion would contradict $v_O(a)<1$.
+Now take *any* valuation subring $O'$ containing $A$ for which $v_{O'}(a)<1$.
+The equality $b_i=a(b_i/a)$ and integrality of the second factor imply $v_{O'}(b_i)<1$.
+The conclusion therefore forces all the coordinate differences to lie in the maximal ideal of every such $O'$.
+Unlike the more general relation-ideal construction in P.M87110 above, the chosen generators here are ratios of individual coordinate differences, and the specialized coordinates belong to the original coefficient field.
+
+#### Constructing the Gauss extension from a prime of the coefficient ring
+
+The valuation extension used in the preceding specialization construction is not an additional axiom about independently chosen values.
+The first theorem w108803 in [P.M82773 10–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L10-L46) ([reading 17–53](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L17-L53)) constructs a valuation ring by localization.
+Start with a valuation ring $V$ of $K$, an extension field $L/K$, and an algebraically independent family $x:\iota\to L$.
+Let $\rho:V\to\kappa(V)$ be the residue map, and write $\bar Q$ for coefficientwise reduction of $Q\in V[X_\iota]$.
+The kernel
+$$
+\mathfrak p=\ker(V[X_\iota]\longrightarrow\kappa(V)[X_\iota])
+$$
+is prime since the target polynomial ring is a domain.
+The homomorphism
+$$
+\phi:V[X_\iota]\longrightarrow L,\qquad Q\longmapsto Q(x)
+$$
+is injective: the coefficient inclusion into $K[X_\iota]$ is injective, and evaluation on $x$ is injective by independence over $K$.
+If $Q\notin\mathfrak p$, then $Q\ne0$, so $\phi(Q)$ is nonzero in $L$ and therefore invertible.
+Consequently $\phi$ extends to the localization $A=V[X_\iota]_{\mathfrak p}$.
+The localized map agrees with evaluation on the original polynomial ring.
+The local-ring factorization theorem produces a valuation ring $O$ of $L$ containing the image of $A$ and a local homomorphism from $A$ to $O$.
+If $\bar Q=0$, then $Q\in\mathfrak p$ and the image of $Q$ in $A$ belongs to the maximal ideal.
+Its image in $O$ cannot be a unit, because the map is local and would then reflect that unit property to $A$.
+It follows that $v_O(Q(x))<1$.
+If $\bar Q\ne0$, then $Q$ becomes a unit in the localization.
+The map to $O$ sends it to a unit, giving $v_O(Q(x))=1$.
+These two conclusions include polynomials with zero evaluation: the zero polynomial is in the first case, not the second.
+They establish a residue-sensitive evaluation rule for *integral coefficients* before any assertion about general coefficients in $K$.
+
+The full Gauss formula is w776436 in [P.M82773 48–140](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L48-L140) ([reading 55–147](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L55-L147)).
+Apply w108803 to obtain $O$.
+For every $a\in V$, view $a$ as the constant polynomial over $V$.
+If it reduces to zero its evaluation has value less than one, and otherwise its evaluation has value one.
+In both cases the image of $a$ belongs to $O$.
+If $a$ belongs to the maximal ideal of $V$, its constant polynomial reduces to zero and $v_O(a)<1$.
+These two facts identify the restricted ring:
+$$
+O\cap K=V.
+$$
+For the reverse containment, suppose $a\in K$ has image in $O$ but $a\notin V$.
+Then $a\ne0$, since zero belongs to $V$.
+The valuation-ring alternative in $V$ gives $a^{-1}\in V$.
+Moreover $v_V(a)>1$, so $v_V(a^{-1})<1$.
+The constant-polynomial observation makes the image of $a^{-1}$ have value less than one in $O$.
+But the image of $a$ has value at most one in $O$.
+Their product therefore has value strictly less than one, contrary to its being one.
+This proves equality of the comap with $V$, not equality between valuations in potentially different value groups.
+
+Now let $P\in K[X_\iota]$ be arbitrary.
+If $P=0$, its evaluation is zero and the supremum over its empty support is the bottom value, also zero.
+If $P\ne0$, the support is finite and nonempty.
+Choose $\alpha_0$ attaining the largest value of a coefficient in $O$:
+$$
+a=P_{\alpha_0}\ne0,\qquad
+v_O(a)=\max_{\alpha\in\operatorname{supp}P}v_O(P_\alpha).
+$$
+The coefficient $a$ has positive value because both the field map and the valuation detect zero.
+For a coefficient in the support, multiplicativity and the maximality inequality give
+$$
+v_O(a^{-1}P_\alpha)\le v_O(a^{-1})v_O(a)=1.
+$$
+For an index outside the support the normalized coefficient is zero, and the same weak inequality holds.
+Thus *all* coefficients of $a^{-1}P$ lie in $O\cap K=V$.
+The coefficient-range criterion for polynomial maps gives $Q\in V[X_\iota]$ mapping to $a^{-1}P$ in $K[X_\iota]$.
+Comparison at $\alpha_0$ gives $Q_{\alpha_0}=1$ in $V$ by injectivity of the inclusion.
+Therefore the reduction of $Q$ is nonzero: its coefficient at $\alpha_0$ is still one.
+The second branch of w108803 gives
+$$
+v_O(Q(x))=1.
+$$
+Under coefficient inclusion $Q(x)=a^{-1}P(x)$.
+Multiplying this identity of values by the positive value of $a$ gives
+$$
+v_O(P(x))=v_O(a)=
+\sup_{\alpha\in\operatorname{supp}P}v_O(P_\alpha).
+$$
+The proof derives the maximum formula from one coefficient with nonzero reduction after normalization.
+It does not impose a unique maximizing exponent, and does not assume that cancellation is impossible for arbitrary sums of elements in $L$.
+The algebraic independence of $x$ was needed in constructing the injective map out of the polynomial ring.
+
+#### Extending a partial specialization to a valuation ring
+
+The other direct input to v903378 is the specialization-extension theorem w593874.
+Its proof in [P.M82773 142–245](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L142-L245) ([reading 149–252](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L149-L252)) first establishes w281792 for a subring $R\subseteq\Omega$ and a ring homomorphism $\xi:R\to K$.
+No algebraic closedness of $K$ is needed at this stage.
+Consider pairs $(B,g)$ where $R\subseteq B\subseteq\Omega$ is a subring and $g:B\to K$ extends $\xi$.
+In the formal construction the second component is a total function $\Omega\to K$ whose ring-homomorphism conditions are required only on $B$.
+This avoids comparing functions with varying dependent domain types.
+Order the pairs by inclusion of their subrings and agreement of the larger function on the smaller subring.
+The relation is reflexive.
+Transitivity follows from transitivity of inclusion and composition of the two agreement equalities.
+The initial pair extends $\xi$ by zero off $R$, which places no additional conditions on its behavior there.
+It is an upper bound for the empty chain.
+
+For a nonempty chain of such pairs, let $U$ be the union of its subrings.
+For two elements of $U$, choose chain members containing them individually.
+Comparability produces a chain member containing both, so their sum and product belong to $U$.
+Negation belongs to the same chain member as the original element.
+Zero and one belong to a fixed member of the nonempty chain.
+Thus $U$ is a subring.
+Define a total function $F$ by choosing, for each element of $U$, a member of the chain containing it and using that member's function.
+Outside $U$ use zero.
+The value on $U$ is independent of the choice: two candidate members are comparable, and their functions agree on the smaller.
+This also proves agreement with every member on its own domain.
+To verify the two ring-operation identities, take a single chain member containing both operands and use the identities for its function.
+The value of one is one, and on $R$ the function agrees with $\xi$ because each member of the chain extends $\xi$.
+Hence $(U,F)$ is an admissible upper bound of the entire chain.
+The maximal-element theorem for chain-bounded relations gives a maximal pair $(B,g)$.
+Restricting its function to $B$ yields an actual ring homomorphism.
+Maximality gives the following property:
+if a subring $C\supseteq B$ admits a map to $K$ extending $g$, then $C\subseteq B$.
+It does not assert uniqueness of the maximal pair or that $g$ is injective.
+
+The next input w809460 in [P.M82773 247–278](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L247-L278) ([reading 254–285](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L254-L285)) works with any homomorphism $f:A\to K$ from a subring of the field $\Omega$.
+The ideal $\mathfrak p=\ker f$ is prime.
+Every element of its prime complement maps to a nonzero element of $K$, and hence to a unit.
+Localize $A$ at $\mathfrak p$ inside $\Omega$ to obtain a subring $C$.
+The universal property of localization extends $f$ to $f':C\to K$.
+The maximal ideal of $C$ is the extension of $\mathfrak p$.
+It is contained in $\ker f'$ because the extended map kills the original ideal.
+If $f'(c)\ne0$, then $c$ is not in the maximal ideal of this local ring and is a unit of $C$.
+Taking its inverse in $C$ and comparing in the field $\Omega$ proves $c^{-1}\in C$.
+This gives an extension with all elements having nonzero image invertible in its domain.
+
+For w951274 in [P.M82773 280–288](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L280-L288) ([reading 287–295](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L287-L295)), assume directly that the domain $A$ has this inverse property for $f$.
+The kernel of $f$ is proper since $f(1)=1$.
+If an ideal strictly containing the kernel contains $a$ outside the kernel, then $f(a)\ne0$, so $a\ne0$ in $\Omega$.
+The assumed inverse property supplies $a^{-1}\in A$.
+Multiplying $a$ by that inverse places one in the ideal.
+Thus every proper ideal containing the kernel equals it, proving maximality.
+
+The single-element extension lemma w919410 in [P.M82773 290–343](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L290-L343) ([reading 297–350](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L297-L350)) now assumes $K$ is algebraically closed.
+Retain the inverse property of $A$ and $f$.
+Let $x\in\Omega$, and suppose $M$ is a maximal ideal of $A[x]$ such that
+$$
+\ker f\subseteq M\cap A.
+$$
+The quotient $F=A/\ker f$ is a field by the preceding result.
+The quotient $E=A[x]/M$ is a field by maximality of $M$.
+The displayed containment induces a homomorphism $F\to E$, which is injective as a unital field homomorphism.
+Similarly $f$ induces an embedding $F\to K$.
+Let $\bar x$ be the image of $x$ in $E$.
+The proof checks that $E$ is generated as an $F$-algebra by $\bar x$.
+For the adjoin induction, the generator $x$ maps to $\bar x$, each coefficient from $A$ maps into the image of $F$, and addition and multiplication preserve the generated subalgebra.
+Surjectivity of the quotient map then proves that every element of $E$ lies in this singly generated algebra.
+In particular $E$ is finite type over $F$.
+The finite-type-field theorem gives finiteness as an $F$-module, and hence algebraicity of $E/F$.
+The formal proof supplies the torsion-free condition using injectivity of the field structure map.
+Since $K$ is algebraically closed, the $F$-algebra structure on $K$ allows an $F$-embedding $E\to K$.
+Compose with the quotient map $A[x]\to E$ to obtain $f':A[x]\to K$.
+For $a\in A$, its image in $E$ is the image of its class in $F$.
+Compatibility of the embedding with the $F$-structure gives $f'(a)=f(a)$.
+Thus the required extension exists without assuming that $x$ is integral over $A$; the maximal ideal above the kernel is the relevant hypothesis.
+
+Now take the maximal pair $(B,g)$ obtained from $R,\xi$.
+By applying w809460 to this pair and using maximality, the inverse property holds already in $B$:
+$$
+g(b)\ne0\Longrightarrow b^{-1}\in B.
+$$
+Indeed, the localization extension contains the inverse of the image of $b$, and maximality places the whole larger subring back inside $B$.
+Such a $b$ is a unit of $B$ because it is nonzero in $\Omega$.
+The kernel $\mathfrak m=\ker g$ is maximal, by the same unit argument as w951274.
+The extension lemma shows that any $y\in\Omega$ for which some maximal ideal of $B[y]$ contains the extended ideal of $\mathfrak m$ belongs already to $B$.
+The reason is that the resulting map on $B[y]$ extends $g$, so maximality forces $B[y]\subseteq B$.
+These are the preparatory implications in [P.M82773 345–369](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L345-L369) ([reading 352–376](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L352-L376)).
+
+To establish the valuation-ring alternative, take $x\in\Omega$ with $x\notin B$.
+Then $x\ne0$.
+Suppose the extension of $\mathfrak m$ to $B[x]$ were proper.
+It would be contained in a maximal ideal $M$ of $B[x]$.
+The comap of $M$ would contain $\mathfrak m$.
+The preparatory implication would give $x\in B$, a contradiction.
+Therefore
+$$
+\mathfrak m B[x]=B[x].
+$$
+At this point the source uses the polynomial inverse lemma in [P.M82773 370–388](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L370-L388) ([reading 377–395](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L377-L395)).
+It produces a polynomial $p$ over $B$ vanishing at $x^{-1}$, with leading coefficient satisfying
+$$
+\operatorname{lc}(p)-1\in\mathfrak m.
+$$
+Hence $g(\operatorname{lc}(p))=1$.
+By the inverse property of $B$, the leading coefficient is a unit of $B$.
+Multiplying $p$ by the inverse of this leading coefficient gives a monic polynomial over $B$ still vanishing at $x^{-1}$.
+Thus $x^{-1}$ is integral over $B$.
+The ring $B[x^{-1}]$ is an integral extension.
+The lying-over theorem for a maximal ideal in an integral extension supplies a maximal ideal of $B[x^{-1}]$ lying over $\mathfrak m$.
+The required condition on the kernel of the structure map holds since the inclusion into $\Omega$ is injective.
+Apply the preparatory implication again, now with $y=x^{-1}$, to conclude $x^{-1}\in B$.
+This proves $x\in B$ or $x^{-1}\in B$ for every $x\in\Omega$.
+There is no requirement that the maximal partial map extend to the whole field $\Omega$.
+
+The ring $B$ with this alternative is a valuation subring $O$ of $\Omega$.
+The homomorphism $g:O\to K$ extends the original map $\xi$ on $R$.
+For $a\in O$, if $g(a)=0$ then $a$ cannot be a unit, since a unital homomorphism sends a unit to a unit.
+Conversely if $a$ is a nonunit and $g(a)\ne0$, the inverse property would make $a$ a unit.
+The maximal ideal of the valuation ring consists exactly of its nonunits.
+The equivalence between membership in this ideal and strict value below one yields
+$$
+g(a)=0\ \Longleftrightarrow\ v_O(a)<1.
+$$
+This is the conclusion of w593874 in [P.M82773 389–406](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L389-L406) ([reading 396–413](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L396-L413)).
+In particular the theorem need not make $g$ surjective onto $K$.
+The target $K$ was prescribed before the valuation was constructed; it need not equal the residue field of $O$.
+The induced embedding of that residue field into $K$ is sufficient for the specialization use in P.M76575.
+
+#### Comparing specialization homomorphisms on the integral closure
+
+The next part of P.M82773 compares two maps rather than constructing one map.
+The conjugacy theorem is a separate result immediately following w593874.
+It is not an additional hypothesis of the construction v903378.
+The argument first compares quotient maps, then moves the prime kernels by a Galois action and lifts the resulting quotient automorphism.
+
+**The common quotient (w512935 and w396344).** In [P.M82773 408–416](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L408-L416) ([reading 415–423](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L415-L423)), let $B$ be a commutative ring, $Q$ an ideal and $\psi:B\to K$ a ring homomorphism into a field with kernel $Q$.
+The quotient lift is
+$$
+\phi:B/Q\to K,\qquad [b]\mapsto\psi(b).
+$$
+The equality of kernels supplies the inclusion needed for the lift.
+To show injectivity, the source uses the zero-fiber criterion for ring homomorphisms.
+Take $z\in B/Q$ with $\phi(z)=0$ and choose a representative $b$ using surjectivity of the quotient map.
+The quotient-lift identity gives $\psi(b)=0$.
+Hence $b\in Q$ and $z=[b]=0$.
+This uses the entire equality $\ker\psi=Q$, not just the inclusion defining the quotient map.
+
+In [P.M82773 418–466](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L418-L466) ([reading 425–473](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L425-L473)), assume $B$ is an $A$-algebra and $Q$ is prime, lying over $P\subseteq A$.
+The two homomorphisms $\psi_1,\psi_2:B\to K$ have kernel $Q$.
+They agree on the image of $A$.
+In addition the source assumes both range inclusions:
+$$
+\forall b\in B,\ \exists c\in B:\ \psi_2(b)=\psi_1(c),
+$$
+$$
+\forall b\in B,\ \exists c\in B:\ \psi_1(b)=\psi_2(c).
+$$
+Agreement of kernels alone would not give these inclusions.
+Use w512935 to see that the induced maps $\phi_j:B/Q\to K$ are injective.
+The first range hypothesis proves $\operatorname{im}\phi_2\subseteq\operatorname{im}\phi_1$.
+In detail, choose a quotient element mapping to the given element of the second image.
+Choose a representative $b$ of the quotient element and then $c$ using the first hypothesis.
+The class of $c$ maps under $\phi_1$ to that same element of $K$.
+The other inclusion is obtained using the second hypothesis in the opposite direction.
+Thus the two images are equal as subrings of $K$.
+The range-restricted homomorphism
+$$
+e_j:B/Q\to\operatorname{im}\phi_j
+$$
+is injective by injectivity of $\phi_j$, and is surjective by its construction.
+The source makes each of these a ring equivalence.
+Identify the two range subrings by the equivalence $\lambda$ given by their equality.
+This equivalence preserves the underlying elements of $K$.
+The composite chosen in the source is
+$$
+f=e_1^{-1}\circ\lambda\circ e_2.
+$$
+In particular it is not the composite with the two maps exchanged.
+Applying $e_1$ to $f(z)$ gives $\lambda(e_2(z))$.
+Comparing the values in the ambient field gives
+$$
+\phi_1(f(z))=\phi_2(z)\qquad(z\in B/Q).
+$$
+
+The lies-over condition provides the algebra structure of $B/Q$ over $A/P$.
+To obtain an algebra equivalence, it remains to show that $f$ fixes the image of $A/P$.
+Take a class in $A/P$ and choose a representative $a\in A$.
+Its image in $B/Q$ is the class of the image of $a$ under the original structure map.
+Apply $\phi_1$ to this class and to the result of applying $f$ to it.
+The quotient-lift identities and the composite identity show that these two values are the images of $a$ under $\psi_1$ and $\psi_2$, respectively.
+They agree by hypothesis.
+Injectivity of $\phi_1$ proves equality of the two classes.
+This establishes the algebra commutation property of $f$.
+Finally, for $b,c\in B$ with $[c]=f([b])$, substitute this equality into the composite identity to obtain
+$$
+\psi_1(c)=\psi_2(b).
+$$
+The conclusion is an automorphism of the quotient, not yet a lift to the original field.
+The lemma assumes primality, not maximality, of $Q$.
+It does not require $B/Q$ to be a field.
+
+**Roots of mapped monic polynomials (w222814).** In [P.M82773 469–502](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L469-L502) ([reading 476–509](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L476-L509)) let $R$ be a subring of the algebraically closed field $\Omega$ and write $S$ for its integral closure in $\Omega$.
+For any homomorphism $\psi:S\to K$ to a field and monic polynomial $q\in S[T]$, the assertion is that every root of the coefficientwise image $q^\psi$ in $K$ belongs to the image of $\psi$.
+The target field $K$ is not assumed algebraically closed.
+The proof is by induction on the natural degree $n$ of $q$.
+The polynomial and the root are quantified after $n$, so the induction hypothesis can be applied to a different monic polynomial.
+
+If $n=0$, the monic polynomial equals $1$.
+Its mapped polynomial also equals $1$ and has no root.
+This disposes of the zero-degree case without choosing an element of the integral closure.
+
+If $n=m+1$, map the coefficients to $\Omega$ using the inclusion of $S$.
+The polynomial remains monic, its natural degree is unchanged, and its ordinary degree is nonzero.
+Algebraic closedness of $\Omega$ supplies a root $\omega\in\Omega$ of the mapped polynomial.
+The original monic polynomial over $S$ witnesses integrality of $\omega$ over $S$.
+Every element of $S$ is integral over $R$.
+Transitivity of integrality gives integrality of $\omega$ over $R$.
+Consequently the element $s$ with underlying value $\omega$ belongs to $S$.
+The root identity in $\Omega$ reflects to the identity $q(s)=0$ in $S$, by injectivity of the inclusion.
+The proof has not used injectivity of $\psi$.
+
+Use division by the monic polynomial $T-s$.
+The root identity gives the exact factorization
+$$
+q=(T-s)q_1,\qquad q_1=q/_{\mathrm{monic}}(T-s).
+$$
+Since the factor $T-s$ and the product $q$ are monic, the quotient is monic.
+The natural-degree formula for monic division gives
+$$
+\operatorname{natDegree}(q_1)=\operatorname{natDegree}(q)-1=m.
+$$
+Both of these facts are checked before using the induction hypothesis.
+If $x\in K$ is the root specified in the hypothesis, mapping and evaluating the factorization gives
+$$
+0=(x-\psi(s))q_1^\psi(x).
+$$
+Since $K$ is a field, one of the two factors is zero.
+If $x-\psi(s)=0$, the required preimage is $s$.
+If the second factor is zero, apply the induction hypothesis to $q_1$ at the same root $x$.
+It gives a preimage $c\in S$ with $x=\psi(c)$.
+The two branches prove the assertion for the successor degree.
+The splitting used here takes place in the integral closure of the original ring, not in the target of specialization.
+
+**Equality of images independently of the prime kernels (w537794).** In [P.M82773 505–512](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L505-L512) ([reading 512–519](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L512-L519)) let $\psi_1,\psi_2:S\to K$ agree on $R$, with $\Omega$ algebraically closed.
+Fix $b\in S$.
+By integrality there is a monic polynomial $p\in R[T]$ vanishing at $b$.
+Its image $q$ in $S[T]$ is monic.
+The two composites of the inclusion $R\to S$ with the homomorphisms to $K$ are equal because the homomorphisms agree on every element of $R$.
+The coefficient-map composition identities therefore give
+$$
+q^{\psi_1}=q^{\psi_2}.
+$$
+Evaluation of the right side at $\psi_2(b)$ is zero, since applying a ring homomorphism commutes with polynomial evaluation.
+In particular $\psi_2(b)$ is a root of the left side.
+Apply w222814 to $\psi_1,q$ and that root.
+It supplies an element $c\in S$ with
+$$
+\psi_2(b)=\psi_1(c).
+$$
+Exchanging the two maps and reversing the agreement equality gives the reverse image inclusion.
+This proves both range conditions used by w396344, without any equality of the two kernels.
+The equality of kernels is a different part of the conjugacy argument.
+
+**Integrally closedness and the fraction field (w686450).** In [P.M82773 514–535](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L514-L535) ([reading 521–542](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L521-L542)), assume $R$ is integrally closed and write $F$ for the subfield generated by its elements in $\Omega$.
+Suppose $x\in F$ is integral over $R$.
+The inclusion of $R$ into $\Omega$ is injective.
+The universal property of the fraction field extends it to an injective map
+$$
+j:\operatorname{Frac}(R)\to\Omega.
+$$
+The range subfield of $j$ is $F$.
+The source proves this using the fraction-field range lemma.
+Its hypothesis is that the image of the original ring inclusion consists of precisely the elements of $R$.
+One direction uses that the image of a subtype element is its underlying value, which belongs to $R$.
+For the reverse direction, an element of $R$ in $\Omega$ gives the corresponding subtype element mapping to it.
+The equality of the subring generated by the elements of $R$ with $R$ then supplies the range statement.
+
+Use this equality to write $x=j(w)$ for $w$ in the fraction field.
+Equip $j$ with its $R$-algebra homomorphism structure by the fraction-field lift identity on coefficients.
+Its injectivity reflects the integrality of $x=j(w)$ back to integrality of $w$ over $R$.
+Since $R$ is integrally closed, every integral element of its fraction field comes from $R$.
+Choose $r\in R$ whose image is $w$.
+Applying $j$ identifies $x$ with the original image of $r$ in $\Omega$.
+Hence $x\in R$.
+This conclusion is not an assertion that every integral element of $\Omega$ belongs to $R$; the assumption $x\in F$ is used before integrally closedness.
+
+**Agreement on the perfect closure (w980356).** In [P.M82773 537–571](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L537-L571) ([reading 544–578](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L544-L578)) retain integrally closedness of $R$ and algebraic closedness of $\Omega$.
+Let $\xi,\eta:S\to K$ agree on $R$ and let $b\in S$ have underlying value in the perfect closure of $F$ in $\Omega$.
+Choose an exponential characteristic $q$ of $F$.
+The perfect-closure membership criterion gives a natural number $n$ and $f\in F$ with
+$$
+b^{q^n}=f
+$$
+in $\Omega$.
+Thus the power belongs to $F$.
+It is integral over $R$, since $b$ is integral and integrality is preserved by powers.
+The preceding fraction-field lemma gives $b^{q^n}\in R$.
+In the integral closure the power is therefore the image of a specific element of $R$.
+The equality in $S$ is checked by comparing the underlying values in $\Omega$.
+Agreement on $R$ gives
+$$
+\xi(b^{q^n})=\eta(b^{q^n}).
+$$
+Using multiplicativity of the maps, this is
+$$
+\xi(b)^{q^n}=\eta(b)^{q^n}.
+$$
+The source now splits according to exponential characteristic.
+
+In characteristic zero the exponential characteristic is $1$.
+The displayed equality then immediately gives $\xi(b)=\eta(b)$.
+In positive characteristic $q$ is prime.
+The natural-number cast of $q$ is zero in $F$, and the inclusion sends this equation to $\Omega$.
+Injectivity of the subtype inclusion gives the same equation in $S$.
+Mapping it by $\xi$ gives that $q$ is zero in $K$.
+Since $K$ is a field and $q$ is prime, this implies characteristic $q$ on $K$.
+Only after establishing this characteristic does the source use the injectivity of the iterated Frobenius map.
+Its $n$th iterate sends an element $a$ to $a^{q^n}$.
+Hence equality of the two powers implies $\xi(b)=\eta(b)$.
+No surjectivity of Frobenius on the target field is needed.
+This is the part of the comparison that accounts for inseparability in the fraction field.
+
+**The Galois extension used for conjugation (w593372 and w151450).** In [P.M82773 573–584](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L573-L584) ([reading 580–591](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L580-L591)), suppose $\Omega$ is algebraic over the subring $R$, in the sense of the original algebraicity predicate.
+Keep $F$ equal to the subfield generated by $R$ in $\Omega$.
+Set
+$$
+E=\operatorname{perfectClosure}(F,\Omega).
+$$
+Each image of an element of $R$ belongs to $F$ by the definition of the generated subfield.
+The inclusion of $F$ into $E$ then puts that element in $E$.
+The source uses this membership proof to restrict the codomain of the inclusion $R\to\Omega$ to $E$.
+The restricted ring map defines the algebra structure of $E$ over $R$.
+The two maps $R\to E\to\Omega$ compose to the original inclusion.
+This equality gives the scalar-tower instance.
+For the extension-of-scalars algebraicity lemma, the first map must be injective.
+Equality of two images in $E$ implies equality of their underlying elements of $\Omega$.
+The original elements of $R$ are therefore equal, by the subtype equality criterion.
+Algebraicity of $\Omega$ over $R$ extends to algebraicity over $E$ using this injective map.
+The proof does not first assume that $R$ is a field.
+
+In [P.M82773 586–590](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L586-L590) ([reading 593–597](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L593-L597)), impose algebraic closedness of $\Omega$.
+Together with the preceding algebraicity result this makes $\Omega$ an algebraic closure of $E$.
+As the perfect closure is perfect, the algebraic closure is separable and normal over $E$.
+Consequently
+$$
+\operatorname{IsGalois}(E,\Omega).
+$$
+It is this Galois extension, rather than the possibly inseparable extension over the fraction field itself, that is used below.
+The original argument has therefore separated the treatment of purely inseparable powers from the use of Galois automorphisms.
+
+**The topology on the invariant subring (w417535).** The general continuity lemma in [P.M82773 592–616](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L592-L616) ([reading 599–623](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L599-L623)) takes a field $E$ and an integral extension field $\Omega/E$.
+Let $G$ denote the group of $E$-algebra automorphisms of $\Omega$, and let $U$ be an invariant subring of $\Omega$.
+Assume $U$ has a discrete topology.
+The invariance assumption is what makes the action of $G$ take values in $U$.
+The topology on $G$ is the one used for the stabilizer-open result on algebraic elements.
+The lemma proves continuity of the action
+$$
+G\times U\longrightarrow U.
+$$
+By discreteness of the target, it suffices to show that inverse images of singleton sets are open.
+Fix an element $v$ of the target and a point $(g_0,u_0)$ in that inverse image.
+The membership condition on the point says $g_0(u_0)=v$.
+The source constructs the neighborhood
+$$
+N=\{g:g_0^{-1}g\in\operatorname{Stab}_G(u_0)\}\times\{u_0\}.
+$$
+Here the stabilizer refers to the underlying element of $\Omega$.
+Consider a point $(g,u)$ of $N$.
+Membership in the singleton factor gives $u=u_0$.
+Membership in the first factor gives
+$$
+(g_0^{-1}g)(u_0)=u_0.
+$$
+Act by $g_0$ and use the group action identity and inverse cancellation to obtain
+$$
+g(u_0)=g_0((g_0^{-1}g)(u_0))=g_0(u_0).
+$$
+This is an equality in $\Omega$.
+The equality of elements of the invariant subring follows from the subtype equality criterion.
+It identifies the image of the point with $v$.
+Thus $N$ is contained in the desired inverse image.
+
+To establish openness of $N$, use that the stabilizer of an integral element of $\Omega$ is open in $G$.
+The assumption that $\Omega$ is integral over $E$ supplies integrality of $u_0$.
+The map $g\mapsto g_0^{-1}g$ is continuous by continuity of group multiplication.
+Hence the first factor of $N$ is an inverse image of an open set under a continuous map.
+The second factor is open by the discrete topology of $U$.
+Their product is open in $G\times U$.
+Finally $(g_0,u_0)$ belongs to this product, since $g_0^{-1}g_0=1$ and the identity belongs to the stabilizer.
+These are the three verifications of the neighborhood criterion for openness in the original proof.
+Applying the criterion at every point of the singleton inverse image proves continuity.
+There is no use of a topology inherited from a valuation ring on $\Omega$.
+
+**Restricting the scalars of an automorphism (w477573).** In [P.M82773 618–626](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L618-L626) ([reading 625–633](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L625-L633)), assume that all elements of $R$ in $\Omega$ belong to the range of the structure map $E\to\Omega$.
+Given $\sigma\in\operatorname{Aut}_E(\Omega)$, the source retains its underlying ring equivalence.
+For any $r\in R$, choose $e\in E$ whose image equals the image of $r$.
+The defining property of the $E$-algebra automorphism is
+$$
+\sigma(\operatorname{algebraMap}_{E,\Omega}(e))
+=\operatorname{algebraMap}_{E,\Omega}(e).
+$$
+Substituting the chosen equality proves the algebra commutation property on the image of $r$.
+This supplies the remaining field of the structure of an $R$-algebra equivalence.
+It gives an $R$-algebra automorphism $\tau$ with
+$$
+\forall x\in\Omega,\qquad \tau(x)=\sigma(x).
+$$
+This equality of underlying functions will be used both to check invariance of the integral closure and to express the final conjugating element over the original ring.
+
+**Conjugacy on the integral closure (conj).** The theorem in [P.M82773 628–715](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L628-L715) ([reading 635–722](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L635-L722)) assumes $R$ is integrally closed, $\Omega$ is algebraically closed and algebraic over $R$, and $\xi,\eta:S\to K$ are ring homomorphisms agreeing on $R$.
+The desired conclusion is the existence of an $R$-algebra automorphism $\tau$ of $\Omega$ with
+$$
+\forall a,b\in S,\qquad b=\tau(a)\ \Longrightarrow\ \eta(a)=\xi(b).
+$$
+The equality $b=\tau(a)$ here is an equality of underlying elements of $\Omega$.
+The maps themselves are defined only on the integral closure $S$.
+Neither map is asserted to extend to a map defined on the entire algebraic closure.
+
+First construct $E$ as above and apply w151450 to obtain the Galois instance.
+For every $r\in R$, its underlying value belongs to $F$ and therefore belongs to $E$.
+The corresponding subtype element of $E$ proves membership of $r$ in the range of the field inclusion.
+This is the range condition required in w477573.
+View the integral closure as the subring $S$ of $\Omega$.
+For $\sigma\in G$ and an element $x$ integral over $R$, use w477573 to obtain an $R$-algebra automorphism with the same underlying function as $\sigma$.
+An integral element remains integral under this $R$-algebra map.
+Thus the image under $\sigma$ lies again in $S$.
+This proves the invariant-subring condition.
+Equip $S$ with the discrete topology and use w417535 to obtain the continuous action of $G$ on $S$.
+The integrality needed by w417535 follows from algebraicity of the field extension over $E$.
+
+The fixed-point subring is
+$$
+A=S^G.
+$$
+The scalar action of $A$ on $S$ commutes with the action of $G$.
+Indeed, for $a\in A$, $b\in S$ and $g\in G$,
+$$
+g(ab)=g(a)g(b)=ag(b).
+$$
+The second equality uses the fixed-point membership of $a$.
+The image of the structure map $A\to S$ consists of the fixed elements: a fixed element of $S$ defines an element of the fixed-point subring with that same underlying value.
+The source registers the invariant-algebra property from precisely this construction.
+These are the algebra-action hypotheses for the imported profinite theorems.
+
+Next prove agreement on $A$.
+If $a\in A$, its underlying element of $\Omega$ is fixed by every element of $G$.
+This follows by applying the underlying-value map to each fixed-point equality in $S$.
+The infinite Galois fixed-field criterion puts this underlying element in the bottom intermediate field of $\Omega/E$.
+Membership in the bottom field is membership in the range of $E\to\Omega$.
+Thus the underlying value of $a$ belongs to the perfect closure of $F$ in $\Omega$.
+Apply w980356 to $a$, now considered as an integral element.
+The original agreement on $R$ supplies the comparison hypothesis of w980356.
+It follows that
+$$
+\xi(a)=\eta(a)\qquad(a\in A).
+$$
+This deduction does not require identifying the fixed subring with $R$.
+
+Let
+$$
+Q_1=\ker\xi,\qquad Q_2=\ker\eta.
+$$
+Since the target is a field, the two ideals are prime.
+Their contractions to $A$ are equal.
+For an element of $A$, membership in the contraction of $Q_1$ is equivalent to its image in $K$ being zero under $\xi$.
+The agreement just proved makes this equivalent to zero image under $\eta$.
+That in turn is the membership condition for the contraction of $Q_2$.
+This proves equality by extensionality of ideals.
+In particular it gives the hypothesis of the transitivity result for primes of an invariant algebra under a profinite group.
+
+The source applies Algebra.IsInvariant.exists_smul_of_under_eq_of_profinite at lines 674–675.
+Its input consists of the two prime ideals with equal contraction, for the continuous invariant action constructed above.
+It produces $g\in G$ with
+$$
+gQ_1=Q_2.
+$$
+This step aligns the kernels only; it does not yet identify the values of the specialization maps.
+Define the ring homomorphism
+$$
+\psi_1:S\to K,\qquad \psi_1(b)=\xi(g^{-1}(b)).
+$$
+The action of $g^{-1}$ on the invariant subring is a unital ring homomorphism, so the displayed composition has the required ring-homomorphism structure.
+The kernel computation is
+$$
+\begin{aligned}
+b\in\ker\psi_1
+&\iff \xi(g^{-1}(b))=0\\
+&\iff g^{-1}(b)\in Q_1\\
+&\iff b\in gQ_1\\
+&\iff b\in Q_2.
+\end{aligned}
+$$
+The third equivalence is the membership formula for the pointwise action of a group on ideals.
+This is why the definition of $\psi_1$ uses $g^{-1}$.
+The two maps $\psi_1,\eta$ now have the common kernel $Q_2$.
+
+It remains to check two separate agreement properties.
+For $a\in A$, the equality $g^{-1}(a)=a$ follows directly from membership in the fixed ring.
+Hence $\psi_1(a)=\xi(a)=\eta(a)$.
+For $r\in R$, choose an element of $E$ representing its image in $\Omega$.
+The automorphism $g^{-1}$ fixes this element's image in $\Omega$ by its $E$-algebra property.
+The same equality holds in $S$ because the underlying values agree.
+It follows that the two maps $\psi_1,\eta$ also agree on $R$.
+The first agreement is needed to obtain an algebra equivalence over the invariant quotient.
+The second is needed for the monic-polynomial image comparison w537794.
+Use that comparison on the two maps in both orders.
+The two image inclusions then hold with no new assumptions on $K$.
+
+Set $P=Q_2\cap A$, with contraction understood along the structure map.
+By definition, $Q_2$ lies over $P$.
+The common kernel, the two image inclusions, and the agreement on $A$ are exactly the hypotheses of w396344.
+It gives an $A/P$-algebra automorphism
+$$
+f:S/Q_2\longrightarrow S/Q_2
+$$
+with the comparison property
+$$
+[c]=f([b])\quad\Longrightarrow\quad\psi_1(c)=\eta(b).
+$$
+At this stage the automorphism is only defined on the quotient of the integral closure.
+The original proof does not replace the action of $G$ with an abstract quotient automorphism.
+
+The final profinite input is Ideal.Quotient.stabilizerHom_surjective_of_profinite, invoked at lines 701–702.
+It applies to the stabilizer of $Q_2$ in $G$ and to the quotient algebra over $A/P$.
+Surjectivity gives $h$ in that stabilizer whose induced quotient automorphism equals $f$.
+Being in the stabilizer means that $h$ preserves $Q_2$, so its action passes to the quotient.
+The equality of automorphisms implies
+$$
+[h(b)]=f([b])\qquad(b\in S).
+$$
+Use the comparison property with $c=h(b)$.
+This yields $\psi_1(h(b))=\eta(b)$.
+Expanding the definition of $\psi_1$ gives
+$$
+\eta(b)=\xi(g^{-1}(h(b)))=\xi((g^{-1}h)(b)).
+$$
+The order of the group product is forced by the two successive adjustments.
+It does not rely on the group being abelian.
+Use w477573 on the element $g^{-1}h\in G$ to obtain an $R$-algebra automorphism $\tau$ of $\Omega$ with the same underlying function.
+For any $a,b\in S$ satisfying the equality in the theorem, the underlying value of $b$ equals $\tau(a)$.
+By the function equality furnished by w477573 it equals $(g^{-1}h)(a)$ in $\Omega$.
+As both elements lie in the invariant subring, subtype equality gives $b=(g^{-1}h)(a)$ in $S$.
+Substitution into the comparison identity gives $\eta(a)=\xi(b)$.
+This finishes conj.
+
+The proof uses transitivity on prime ideals and surjectivity onto quotient automorphisms at distinct steps.
+The first aligns the kernels; the second compares values while preserving that common kernel.
+The preliminary perfect-closure agreement and monic-polynomial image lemma supply the hypotheses for these steps in the indicated order.
+
+#### A parameter polynomial which controls every scaled coordinate
+
+Return to [P.M76575 191–210](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L191-L210) ([reading 197–216](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L197-L216)) with the tower $k\subseteq\Omega\subseteq L$.
+The identity w255767 first writes a polynomial $P$ in the disjoint variable sets $\sigma$ and $\iota$ as a polynomial in the $\sigma$ variables whose coefficients are polynomials in the $\iota$ variables.
+Evaluate the latter coefficients at a tuple $c:\iota\to\Omega$.
+Evaluating the resulting polynomial at $y:\sigma\to L$ gives
+$$
+P(y,c)=\sum_\alpha P_\alpha(c)y^\alpha.
+$$
+The proof uses polynomial induction with the scalar-tower equality in the constant case and the separate actions of the two kinds of variables in the product case.
+It does not require the coefficient evaluations to be injective.
+The lemmas w638629 and w654096 identify finite generation of a field extension with essential finite type.
+The first composes essential finite type along a tower, and the second deduces it over an intermediate coefficient field from essential finite type over the smaller field.
+For v784864, if an intermediate field $E$ contains a transcendence basis of $L/k$, it contains the field generated by that basis over $k$.
+Every element of $L$ is algebraic over the latter field, hence over $E$ by up.
+The tower-basis lemma v042171 concatenates a basis of $\Omega/k$ and a basis of $L/\Omega$, using a swap of sum indices to match the source's stated order.
+
+The main theorem v537254 in [P.M76575 212–292](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L212-L292) ([reading 218–298](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L218-L298)) fixes $k$ algebraically closed, a generating tuple $c$ for $\Omega/k$, and a finite tuple $\xi:\nu\to L$.
+Let $f:\sigma\to\nu$ select a subtuple $y=\xi\circ f$ algebraically independent over $\Omega$.
+Every $\xi_j$ is assumed algebraic over the $\Omega$-algebra generated by $y$.
+The theorem first chooses one polynomial $s\in k[C_\iota]$ with $s(c)\ne0$.
+The same $s$ will work for every specialized coefficient tuple $c'\in k^\iota$ with $s(c')\ne0$ and every specialized point tuple $w:\nu\to L'$ meeting the relation hypotheses.
+No valuation ring of $\Omega$ has yet been chosen when $s$ is constructed.
+
+The field $E=k(y,c)\subseteq L$ contains the image of $\Omega$.
+To see this, pull back $E$ along the field inclusion $\Omega\to L$.
+The comap contains every $c_i$, so it equals the top intermediate field over $k$ by the generation hypothesis.
+The field $E$ also contains all $y_i$.
+Induction on the operations generating the algebra $\Omega[y]$ places that entire algebra in $E$.
+Every $\xi_j$ is thus algebraic over $E$ by the lemma up.
+Convert this statement to algebraicity over the algebra $k[y,c]$ using the generated-field equivalence.
+Apply rel to each $\xi_j$ to obtain
+$$
+D_j(y,c)\ne0,\qquad
+q_j(T)\in k[Y_\sigma,C_\iota][T]\text{ monic},\qquad
+(q_j)_{y,c}(D_j(y,c)\xi_j)=0.
+$$
+The choice is over all $j\in\nu$, a finite family.
+The multiplier $D_j$ has coefficients $D_{j,\alpha}(C)$ when viewed as a polynomial in $Y_\sigma$ over $k[C_\iota]$.
+If every $D_{j,\alpha}(c)$ vanished, the polynomial obtained by specializing its coefficients at $c$ would be zero.
+The identity w255767 would imply $D_j(y,c)=0$, contrary to the relation construction.
+Hence for every $j$ there exists an exponent $\alpha_j$ such that
+$$
+D_{j,\alpha_j}(c)\ne0.
+$$
+Choose one such exponent for each $j$, and define
+$$
+s(C)=\prod_{j\in\nu}D_{j,\alpha_j}(C).
+$$
+All its factors evaluate nonzero at $c$, so $s(c)\ne0$.
+For the empty tuple the product is one; the finite product argument also covers this case.
+If $s(c')\ne0$, each selected coefficient $D_{j,\alpha_j}(c')$ is nonzero.
+This does not assert that every coefficient of every $D_j$ remains nonzero under specialization.
+
+#### Integrality under the extended valuation
+
+Fix $c',L',w$ satisfying the hypotheses of v537254, and a valuation subring $V$ of $\Omega$ containing the image of $k$ such that
+$$
+v_V(c_i-c'_i)<1\qquad(i\in\iota).
+$$
+The differences are integral, and adding back $c_i'$ shows $c_i\in V$.
+Use the Gauss extension theorem w776436 along the independent tuple $y$ to obtain $O$ on $L$ with comap $V$.
+The equivalence of restricted valuations transports both the coefficient-field membership and the strict approximation inequality to $O$.
+In particular $O$ contains the image of $k$ and all original parameter coordinates.
+
+For any commutative ring $A$, coefficient map $\gamma:A\to\Omega$ with image in $V$, and $P\in A[Y_\sigma]$, consider $\gamma(P)$ over $\Omega$.
+Suppose some coefficient $P_\beta$ has $v_V(\gamma(P_\beta))=1$.
+Every coefficient of $\gamma(P)$ has value at most one in $O$.
+The unit coefficient is nonzero, so its index belongs to the support of $\gamma(P)$.
+The supremum over that support is at least one and at most one.
+By the Gauss formula,
+$$
+v_O(\gamma(P)(y))=1.
+$$
+This is the auxiliary assertion g1 in the source.
+Its proof handles coefficient maps that are not injective by using the support *after* mapping the coefficients.
+
+Apply g1 first to a nonzero polynomial $Q$ over $k$.
+Choose a nonzero coefficient of $Q$.
+Its value in $V$ is one because $V$ contains the field $k$.
+It follows that
+$$
+v_O(Q(y))=1\qquad(0\ne Q\in k[Y_\sigma]).
+$$
+This gives in particular integrality of all $y_i$, by taking $Q=Y_i$.
+Next apply polynomial approximation in $V$ to $D_{j,\alpha_j}(C)$ at $c$ and $c'$.
+The difference of its two evaluations has value less than one.
+The evaluation at $c'$ is nonzero in $k$ and therefore has value one.
+The strong triangle inequality implies equality of the values of the two evaluations: if a difference has smaller value than one term, the other has the same value.
+Hence
+$$
+v_V(D_{j,\alpha_j}(c))=1.
+$$
+All other coefficients $D_{j,\alpha}(c)$ belong to $V$ by integrality of $c$.
+Apply g1 with coefficient map given by evaluation at $c$.
+The sum-variable identity gives
+$$
+v_O(D_j(y,c))=1.
+$$
+The coefficients of $(q_j)_{y,c}$ are integral since every coordinate of $(y,c)$ belongs to $O$.
+The polynomial is monic, and its specified root is $D_j(y,c)\xi_j$.
+The unit-multiplier integrality lemma now implies $\xi_j\in O$.
+This proves integrality of the entire tuple, not just of the algebraically independent coordinates.
+The exceptional polynomial was chosen to guarantee the required unit multipliers without assuming integrality of the remaining coordinates first.
+
+#### Exact kernel comparison and the remaining independent variables
+
+The theorem's relation hypotheses are two distinct assertions.
+First, every polynomial over $k$ vanishing at $(c,\xi)$ also vanishes at $(c',w)$.
+Second, every polynomial over $k$ vanishing at $w$ vanishes at every $k$-point $x$ for which all the original relations of $(c,\xi)$ hold at $(c',x)$.
+The second assertion permits the Nullstellensatz argument applied to the prime of integral evaluations.
+Using w814753 and the integrality just established gives
+$$
+P(w)=0\Longrightarrow v_O(P(\xi))<1.
+$$
+Call this implication $N$.
+It is not yet the desired equivalence; the next argument supplies the algebraicity required by inj.
+
+For each $j$, the monic equation for $D_j(y,c)\xi_j$ can be encoded as a polynomial in the full parameter and point variables by v159054.
+Rename the independent-variable indices using $f$, and include the parameter indices as the other summand.
+The original vanishing hypothesis for all polynomials transfers this encoded relation to $(c',w)$.
+The same evaluation identity decodes the result as
+$$
+(q_j)_{w\circ f,c'}\bigl(D_j(w\circ f,c')w_j\bigr)=0.
+$$
+One must show the specialized multiplier is nonzero.
+Suppose $D_j(w\circ f,c')=0$.
+After substituting $c'$ in the full renamed polynomial, this gives a polynomial in the point variables vanishing at $w$.
+Implication $N$ gives value less than one for the corresponding evaluation at $\xi$.
+The congruence comparison w040689 removes the substitution of $c'$ and replaces it by the original tuple $c$.
+Thus $v_O(D_j(y,c))<1$, contradicting its unit value.
+This proves $D_j(w\circ f,c')\ne0$.
+
+Put $A'=k[w_i:i\in\operatorname{range} f]$.
+Every polynomial in $(w\circ f,c')$ evaluates in $A'$: evaluate the parameter coefficients at $c'$ in $k$ and then evaluate in the selected coordinates.
+Hence the coefficients of $(q_j)_{w\circ f,c'}$ and the multiplier $D_j(w\circ f,c')$ belong to $A'$.
+The displayed monic equation proves that the scaled coordinate is integral over $A'$.
+It is therefore algebraic over $A'$.
+The multiplier itself is a nonzero element of $A'$ and hence algebraic over $A'$.
+The algebraicity-of-product lemma for a nonzero factor gives algebraicity of $w_j$ over $A'$.
+Now apply inj to $\xi,w,f$.
+Its required algebraicity is exactly the one just proved, its forward implication is $N$, and its unit condition on the selected original coordinates is the application of g1 to $k[Y_\sigma]$ above.
+The result is
+$$
+v_O(P(\xi))<1\ \Longleftrightarrow\ P(w)=0
+$$
+for every polynomial $P$ over $k$.
+No equality of kernels of the original point evaluations in $L$ and $L'$ is asserted before reduction.
+
+The last output of v537254 concerns an arbitrary tuple $t:\tau\to\Omega$ satisfying
+$$
+v_V(Q(t))=1\qquad(0\ne Q\in k[T_\tau]).
+$$
+In particular $t_i\in V$, by the coordinate-polynomial case.
+Take a nonzero $P\in k[Y_\sigma,T_\tau]$.
+Under the sum-variable equivalence its coefficient polynomial family is not identically zero, since that equivalence is injective.
+Choose a nonzero coefficient polynomial $P_\beta(T)$.
+Its evaluation at $t$ has value one by hypothesis.
+All coefficient evaluations lie in $V$ by integrality of $t$.
+Apply g1 with the coefficient evaluation at $t$.
+Using w255767 again gives
+$$
+v_O(P(y,t))=1.
+$$
+Thus the extended valuation retains the required unit property simultaneously for the chosen independent fibre coordinates and any base tuple with the stated unit property.
+
+#### Restricting the construction to an intermediate field
+
+The final theorem pre in [P.M76575 315–367](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L315-L367) ([reading 321–373](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L321-L373)) starts with a further field $R$ in the tower $\Omega\subseteq R\subseteq L$ and a finite tuple $\eta:\mu\to R$.
+The coordinates of $\eta$ map into specified coordinates of $\xi$ via $e:\mu\to\nu$:
+$$
+\eta_m\longmapsto \xi_{e(m)}.
+$$
+A map $b:\sigma\to\mu$ selects an $\Omega$-independent subtuple of $\eta$.
+By injectivity and compatibility of the field maps, $\xi\circ e\circ b$ is independent over $\Omega$.
+Using the range splitting of $e\circ b$, the corresponding indexed subfamily on its range is independent.
+Extend this subfamily to a maximal independent subset $Y$ of the full finite index set $\nu$ using w382937.
+The resulting $Y$ contains the selected range, and every coordinate of $\xi$ is algebraic over the $\Omega$-algebra generated by $\xi|_Y$.
+Apply v537254 using the inclusion $Y\hookrightarrow\nu$.
+This chooses $s$ for the full tuple, before choosing a particular valuation or specialization.
+For a polynomial $P$ over $k$ in the $\mu$ variables one has the evaluation identity
+$$
+\operatorname{algebraMap}_{R,L}(P(\eta))=(\operatorname{rename}_e P)(\xi).
+$$
+It follows from the coordinate compatibility and commutation of evaluation with field maps and renaming.
+
+The quantifiers in pre distinguish the two fields of point coordinates from the intermediate field in which the valuation is sought.
+The relation-transfer hypotheses at lines 319–321 concern the entire $\nu$-tuple, not just the coordinates indexed by $\mu$.
+The first is an implication for every polynomial in the $\iota\sqcup\nu$ variables.
+The second tests the specialized relations on every $k$-point indexed by $\nu$.
+No independent lifting property for arbitrary $k$-points indexed by $\mu$ is postulated.
+The map $e$ need not itself be injective; its role is to identify the specified coordinates.
+Only the map from the independent index type $\sigma$ to the selected independent subfamily must be injective.
+Thus the construction chooses the exceptional polynomial before restricting to the $\mu$-tuple.
+
+The first conclusion of pre is the parameter-relation inclusion.
+If a polynomial in the $c$ variables vanishes at $c$, rename it along the parameter inclusion into the full variable set.
+It is now a relation on the original full tuple and hence on the specialized full tuple by the first hypothesis.
+Restricting to the parameter coordinates and using injectivity of the field maps gives its vanishing at $c'$.
+This conclusion needs no valuation hypothesis.
+
+The second conclusion applies when each $c_i$ equals the image of $c_i'$ in $\Omega$.
+In this case every relation on $\eta$ transfers to $w\circ e$ by the evaluation identity and the full relation inclusion.
+For the reverse inclusion, use the top valuation ring of $L$.
+Every original coordinate is integral in that ring.
+Since the parameters equal the specialized ones, their differences are zero and have value strictly less than one.
+Apply w814753 using the second full relation hypothesis.
+A polynomial vanishing at $w\circ e$, after renaming along $e$, has value less than one on $\xi$.
+A nonzero element of $L$ has value one in the top valuation ring, since it and its inverse both belong to the ring.
+Therefore the original evaluation must vanish.
+Injectivity of $R\to L$ gives the claimed equivalence of ordinary polynomial relations for $\eta$ and $w\circ e$.
+This is a separate branch from reduction at a nontrivial valuation.
+
+For the remaining conclusion take a valuation subring $V$ of $\Omega$ containing $k$ and approximating the parameters as in v537254.
+Obtain $O$ in $L$ from the theorem on the full tuple.
+Define $O_R$ to be the comap of $O$ along $R\to L$.
+Equivalence of the restricted valuation transports strict inequalities with one from $O$ to $O_R$.
+If $a\in\Omega$ has value less than one in $V$, the original comap identity for $O$ gives the same strict inequality for its image in $L$.
+The scalar-tower identity identifies this image with the successive image through $R$, so the strict inequality holds in $O_R$.
+The conclusion at lines 324–329 asks for a strict-comparison implication on the base field:
+$$
+v_V(a)<1\ \Longrightarrow\
+v_{O_R}(\operatorname{algebraMap}_{\Omega,R}(a))<1.
+$$
+The proof obtains this from the two valuation equivalences, first on $V$ and then on $O_R$.
+Specifically, the comap equality for the valuation on $L$ identifies the valuation of the original base ring with the restriction along $\Omega\to L$.
+The scalar-tower equality makes the same underlying element the image of $\operatorname{algebraMap}_{\Omega,R}(a)$ under $R\to L$.
+The equivalence for the second comap transports its strict inequality to $O_R$.
+The statement records the implication just displayed, rather than a new equality of value groups.
+All $\eta_m$ lie in $O_R$ by coordinate compatibility and integrality of $\xi$.
+For a polynomial $P$ in the $\eta$ variables, the evaluation identity and the exact kernel comparison for $O$ give
+$$
+v_{O_R}(P(\eta))<1\ \Longleftrightarrow\
+P(w\circ e)=0.
+$$
+This conclusion is inherited from the full tuple, rather than a new independent application of the Nullstellensatz in $R$.
+
+Finally consider $t:\tau\to\Omega$ and a distinguished $i\in\tau$.
+Assume every nonzero polynomial in the $t$ variables avoiding $i$ evaluates with value one in $V$.
+The source defines an index map $\sigma\to Y$ sending $j$ to the member of $Y$ represented by $e(b(j))$.
+This map is injective: equality of two such members gives equality of the corresponding independent coordinates, and algebraic independence implies injectivity of the coordinate tuple.
+The image of $(t,\eta\circ b)$ in $L$ is thus the tuple $(t,\xi|_Y)$ with the independent coordinates selected by this injective map.
+Use the already described variable-removal lemma w121142, now with this injection and the simultaneous unit property supplied by v537254.
+For every nonzero $P$ in the combined variables avoiding the distinguished $t$ variable, it gives value one for the evaluation in $L$.
+Equivalence of the comap valuation and the evaluation identity transport that equality to $R$:
+$$
+v_{O_R}(P(t,\eta\circ b))=1.
+$$
+Only the nonzero polynomials avoiding the distinguished variable are required.
+In particular the construction does not assert that the remaining coordinate $t_i$ becomes a unit.
+This finishes the intermediate-field specialization argument, with the same exceptional parameter polynomial chosen for the full tuple.
 
 ### Extending the parameter valuation to the full tuple
 
@@ -21543,6 +25050,1025 @@ This proves the second clause, with the same $T$, without loss of a factor depen
 
 See `w440554` and the conclusion of `w938749` in [P.M19842, 173–228](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19842.lean#L173-L228), [TranscendenceDegreeVanishingRelations, 179–234](../Edition/P/AdditionalResults/T/TranscendenceDegreeVanishingRelations.lean#L179-L234).
 The two-clause interface `w250492` is [P.M32806, 53–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L53-L54), [TaylorExpansionBoxesAndVanishingOrders, 59–60](../Edition/P/AdditionalResults/T/TaylorExpansionBoxesAndVanishingOrders.lean#L59-L60).
+
+### Why a derivation acting by a matrix on the generators must be scalar
+
+The determinant-ratio argument needs a restriction on derivations that act on a finite family by a matrix, up to a common multiple of the family.
+The required statement is w226204, supplied by v821038 and used to construct w781405.
+It is not an assumption that every derivation of a general-type field vanishes.
+The restriction is on derivations satisfying a particular equation on a linearly independent family whose pairwise ratios generate the field.
+The source proves the restriction by passing to an algebraically closed coefficient field and then excluding two ways a derivation could make that field rational over an intermediate field.
+
+#### Excluding a rational function field
+
+The statement w275580 in P.M32657 says that if $t$ is transcendental over $K$ and $K(t)=L$, then $L/K$ is not of general type.
+In v343061 the input is w710439, the general-type criterion giving a nonzero element satisfying the weighted derivation bounds.
+Assume for a contradiction that $L/K$ is of general type.
+The singleton tuple indexed by Unit, with value $t$, is a transcendence basis by w131110.
+The dual-derivation result w979282 therefore gives a family $D$ indexed by Unit.
+Its unique member has $D(t)=1$, by the diagonal part of the duality condition.
+Apply the forward direction of w710439 to this basis and the singleton height tuple with value $t$.
+It supplies $m>0$ and $g\ne0$.
+For every discrete valuation ring $O$ over $K$, the criterion supplies an integral tuple $u$ and a bound on the valuation of $g$.
+The multiplier on the right is the inverse of the height of the singleton tuple.
+That height is at least one by its definition as a maximum with one.
+Consequently its inverse is at most one, and the factor can be discarded in this upper bound.
+The determinant w707046 has a single row and column, so its value is $D(u(*))$.
+Thus the resulting assertion is a bound of the form
+\[
+v_O(g)\le v_O(D(u(*)))^m,\qquad u(*)\in O
+\]
+for every such $O$, with the same positive $m$ and nonzero $g$.
+The source applies w117377 from P.M48928 to precisely this assertion.
+That theorem excludes it for the rational function field generated by $t$ and a derivation sending $t$ to one.
+In particular, the conclusion is not obtained by assuming that a general-type field has no transcendental elements.
+The contradiction uses the uniform local valuation condition over all discrete places.
+
+See [P.M55691 9–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55691.lean#L9-L17) and [the reading edition](../Edition/P/AdditionalResults/R/RationalImageHeightAssembly.lean#L14-L22).
+
+#### Lifting a derivation to the algebraic coefficient extension
+
+In P.M30056 the fields are $k,F,L,K$, with the specified tower of algebras $k\to F\to L$.
+The embedding $j:K\to L$ is a $k$-algebra map.
+Suppose $F/k$ is algebraic and the image of $K$ generates $L$ over $F$ as a field.
+The first result w974392 lifts a $k$-derivation $\delta$ of $K$ to a $k$-derivation $d$ of $L$ satisfying
+\[
+d(j(a))=j(\delta(a)).
+\]
+To justify this lift, use $j$ itself to give $L$ its $K$-algebra structure.
+The compatibility of $j$ with $k$ gives the scalar tower $k\to K\to L$.
+The characteristic of $K$ is zero because the map from $k$ is injective.
+The source must show that the resulting extension $L/K$ is algebraic before calling the derivation-extension theorem.
+An arbitrary element of $L$ belongs to the field adjoined over $F$ by the range of $j$.
+The proof uses field-adjoin induction on this membership.
+An element in the range is the image of an element of $K$, so it is algebraic over $K$.
+An element coming from $F$ is algebraic over $k$, and hence its image in $L$ is algebraic over $K$.
+The algebraic elements are closed under addition, inversion and multiplication.
+These cases prove algebraicity of the entire extension.
+The original call w463765 then extends the derivation along the algebraic tower.
+The resulting derivation is initially over $k$, not asserted to be over $F$ at this point.
+
+See [P.M30056 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30056.lean#L8-L22) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralTypeExcludesSimpleTranscendental.lean#L14-L28).
+
+The second result w252292 uses the general-type stability input w456900 and the exclusion w275580 just discussed.
+Assume $K/k$ is of general type and $L=F(j(K))$.
+For an intermediate field $K_0$ of $L/F$, suppose that $t\in L$ is transcendental over $K_0$.
+The goal is to exclude $L=K_0(t)$.
+If this equality held, $L/K_0$ would be finitely generated, with the single generator $t$.
+The scalar tower $k\to K_0\to L$ is inherited from the prescribed algebra structures.
+Since $F\subseteq K_0$, generation of $L$ by the image of $K$ over $F$ implies generation by that image over $K_0$.
+The extension of the latter adjoined field to $L$ is therefore algebraic (it is the top intermediate field).
+These are the hypotheses of the general-type base-change theorem w456900.
+It gives general type of $L/K_0$.
+But w275580 applied over $K_0$ excludes general type of the simple transcendental extension $K_0(t)$.
+This is why the proof rules out every such intermediate field, not merely rationality over $F$ itself.
+
+See [P.M30056 24–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30056.lean#L24-L30) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralTypeExcludesSimpleTranscendental.lean#L30-L36).
+
+#### The generalized eigenspaces of a derivation
+
+Work now with a field extension $L/F$ and an $F$-derivation $d:L\to L$.
+The proof in P.M80563 uses its underlying $F$-linear endomorphism, called v676901.
+Write $E$ for this endomorphism, and write $A(c)$ for its maximal generalized eigenspace at $c\in F$.
+An element of $A(c)$ is annihilated by $(E-c\,\mathrm{id})^n$ for some natural number $n$.
+This is a generalized eigenspace, not just the kernel of $E-c\,\mathrm{id}$.
+The distinction is necessary in the case where the restriction of $E$ to a finite-dimensional invariant space has a nontrivial nilpotent part.
+
+There are two preliminary observations.
+In characteristic zero, w084031 proves that $d$ annihilates an element $a$ algebraic over $F$.
+Apply $d$ to the minimal polynomial evaluated at $a$.
+The chain rule and the fact that $d$ kills coefficients give
+\[
+0=(\operatorname{minpoly}_F(a))'(a)\,d(a).
+\]
+Irreducibility of the minimal polynomial and characteristic zero give separability.
+Its derivative does not vanish at the root $a$.
+Since $L$ is a field, $d(a)=0$.
+The argument uses algebraicity of $a$; it does not say $d$ vanishes on all of $L$.
+
+The result up permits a change of coefficient field for the same underlying function.
+Suppose a field $k$ has an algebra structure on $L$ and $d$ annihilates the image of every element of $k$.
+The source constructs a $k$-linear derivation $d'$ with $d'(a)=d(a)$.
+Additivity and the product rule are inherited from $d$.
+For $c\in k$ and $a\in L$, the product rule applied to the image of $c$ times $a$ gives
+\[
+d(ca)=c\,d(a),
+\]
+because the other term is zero by the hypothesis on $k$.
+This supplies exactly the new scalar-linearity condition.
+The construction does not require changing the additive map or its Leibniz rule.
+
+See [P.M80563 9–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L9-L20) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L15-L26).
+
+The main multiplicative property of the generalized eigenspaces is proved by w918528.
+For $c,e\in F$ suppose
+\[
+(E-c\,\mathrm{id})^m a=0,\qquad
+(E-e\,\mathrm{id})^n b=0.
+\]
+The conclusion is
+\[
+(E-(c+e)\,\mathrm{id})^{m+n}(ab)=0.
+\]
+The induction is on the sum $s=m+n$, with the two exponents and the two elements varying.
+If $s=0$, the exponent $m$ is zero.
+The first assumption then says that $a=0$, and the desired product is zero.
+For positive $s$, the proof separately handles $m=0$ and $n=0$.
+In each of these cases one of the elements is zero, so the conclusion follows immediately.
+In the remaining case write the exponents as $m'+1$ and $n'+1$.
+The central identity is
+\[
+(E-(c+e)\,\mathrm{id})(ab)
+=((E-c\,\mathrm{id})a)b+a((E-e\,\mathrm{id})b).
+\]
+Indeed, expand the left-hand side using the Leibniz rule and distribute the scalar $(c+e)$.
+Both terms on the right have one fewer shifted endomorphism left to apply to one factor.
+The induction hypothesis applies to the first with exponents $m'$ and $n'+1$.
+Its first annihilation condition is obtained by composing the power of the shifted endomorphism with one more application of the same endomorphism.
+The second annihilation condition is unchanged from the original hypothesis on $b$.
+The induction hypothesis applies to the second term with exponents $m'+1$ and $n'$.
+Here it is the hypothesis on $b$ that loses one application, while that on $a$ is unchanged.
+Both exponent sums are $s-1$.
+By additivity the remaining power of the shifted operator kills the sum of the two terms.
+This proves the displayed formula with exponent $m+n$.
+There is no requirement that $d$ be diagonalizable.
+Taking witnesses for membership in the maximal generalized eigenspaces gives w140705:
+\[
+a\in A(c),\ b\in A(e)\quad\Longrightarrow\quad ab\in A(c+e).
+\]
+The special case $c=0$ is characterized separately by w017836:
+\[
+a\in A(0)\quad\Longleftrightarrow\quad \exists n,\ E^n(a)=0.
+\]
+In this case the condition is local nilpotence on the individual element, not a single nilpotence index for the field.
+
+See [P.M80563 22–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L22-L50) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L28-L56).
+
+The obstruction encoded by w816339 is that there exist an intermediate field $K$ of $L/F$ and an element $t$ transcendental over $K$ with $K(t)=L$.
+The helper w887455 allows one to prove the last equality by checking a generating set.
+If $S$ generates $L$ as a field over $F$, and all of $S$ lies in $K(t)$, then $K(t)=L$.
+The proof restricts scalars on the intermediate field $K(t)$ to $F$ and uses the universal property of field adjunction.
+This is an equality of intermediate fields rather than of polynomial subalgebras.
+It will be used in both of the following cases.
+
+See [P.M80563 52–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L52-L55) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L58-L61).
+
+#### The locally nilpotent case produces a rational generator
+
+First suppose the field is generated over $F$ by a set $S$ contained in $A(0)$.
+Suppose that some $x\in S$ has $d(x)\ne0$.
+The source constructs a transcendental generator over the constant field of $d$.
+
+Define $C=\{a\in L:d(a)=0\}$, called v569334.
+The proof defines $C$ as an intermediate field over $F$.
+For two constants, the derivative of their product vanishes by the product rule.
+The derivative of their sum vanishes by additivity.
+The image of every coefficient of $F$ is constant by the defining property of an $F$-derivation.
+The inverse formula for a derivation shows that the inverse of a constant is constant.
+Thus $C$ contains the coefficient field and is closed under the field operations.
+By up the function $d$ can also be viewed as a derivation over $C$.
+
+The source needs polynomial antiderivatives over a field of characteristic zero.
+The lemma v034485 proves their existence by induction on polynomials, using sums and monomials.
+For a monomial $cX^n$, the chosen antiderivative is
+\[
+\frac{c}{n+1}X^{n+1}.
+\]
+The denominator is nonzero by characteristic zero.
+The derivative of this polynomial is the original monomial.
+In the additive case the sum of two antiderivatives differentiates to the sum of the two polynomials.
+This argument gives an actual polynomial, not a formal infinite series.
+
+See [P.M80563 57–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L57-L76) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L63-L82).
+
+The theorem v509967 first uses local nilpotence of $x$ to find $s$ with
+\[
+d(s)\ne0,\qquad d^2(s)=0.
+\]
+Indeed, choose an exponent $n$ annihilating $x$.
+Induct on that exponent with the element varying.
+If the exponent is zero, then $x=0$ and the assumption $d(x)\ne0$ is impossible.
+At a positive exponent, if $d^2(x)=0$, take $s=x$.
+Otherwise apply the induction hypothesis to $d(x)$, whose annihilating exponent is one smaller and whose derivative is still nonzero.
+The characteristic of $L$ is inherited from $F$.
+With this choice of $s$, set
+\[
+t=s/d(s).
+\]
+The denominator is nonzero.
+Its derivative vanishes since $d^2(s)=0$.
+The product and inverse rules therefore give $d(t)=1$.
+The derivation $d'$ over the constant field $C$ agrees with $d$ everywhere.
+If $t$ were algebraic over $C$, w084031 applied to $d'$ would give $d(t)=0$.
+This contradicts $d(t)=1$.
+Consequently $t$ is transcendental over $C$.
+
+It remains to show that $C(t)$ contains every generator $a\in S$.
+Again choose an exponent $n$ with $E^n(a)=0$.
+This time the source proves the stronger assertion that $a$ is a polynomial in $t$ with coefficients in $C$.
+The proof is by induction on $n$.
+For $n=0$, the equation gives $a=0$, represented by the zero polynomial.
+For $n>0$, the induction hypothesis represents $d(a)$ as $p(t)$ for a polynomial $p\in C[X]$.
+Choose $q\in C[X]$ with $q'=p$ by v034485.
+Because the derivation over $C$ kills the coefficients, its chain rule gives
+\[
+d(q(t))=q'(t)d(t)=p(t)=d(a).
+\]
+Thus $a-q(t)$ belongs to the constant field $C$.
+Adding that constant as the constant polynomial gives a polynomial representing $a$.
+This completes the induction for each generator independently.
+Polynomial evaluation at $t$ lies in the algebra adjoined by $t$, and hence also in the intermediate field $C(t)$.
+The helper w887455 now gives $L=C(t)$.
+Together with transcendence of $t$ over $C$, this proves w816339.
+The locally nilpotent case does not use algebraic closedness of $F$.
+It uses characteristic zero and the hypothesis that the generating set lies in the zero generalized eigenspace.
+
+See [P.M80563 78–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L78-L108) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L84-L114).
+
+#### The nonzero generalized weight case produces a rational generator
+
+The other case of the proof uses a finite family of eigenvalues and the presence of a nonzero eigenvalue with a nonzero generalized eigenvector.
+The field $F$ has characteristic zero.
+The weights used in the argument are rational numbers obtained from eigenvalues by an additive map $\ell:F\to\mathbb Q$.
+The map need not respect multiplication.
+The source defines two constructions G and H.
+
+For a subset $S\subseteq\mathbb Q$, let
+\[
+G(S)=\sum_{\ell(c)\in S}A(c).
+\]
+This denotes the supremum of the indicated submodules, not the set-theoretic union of the generalized eigenspaces.
+If $a\in A(c)$ and $\ell(c)\in S$, then $a\in G(S)$ by w813647.
+If $S\subseteq T$, then $G(S)\subseteq G(T)$ by w359530.
+For $a\in L$, the predicate $H(S,a)$ is defined by the existence of a rational weight $q$ and an element $b\ne0$ such that
+\[
+b\in G(\{q\}),\qquad ab\in G(\{p:p-q\in S\}).
+\]
+The nonzero denominator $b$ allows a quotient of generalized weight spaces to be assigned a weight condition.
+The denominator is itself in a single-weight subspace.
+The numerator need not be in a single-weight subspace when $S$ has more than one element.
+The definition does not assert uniqueness of the witness or identify $H(S,a)$ with $a\in G(S)$.
+
+See [P.M80563 110–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L110-L116) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L116-L122).
+
+Suppose that every sum of a weight in $S$ and a weight in $T$ lies in $U$.
+The lemma w599162 proves
+\[
+a\in G(S),\ b\in G(T)\quad\Longrightarrow\quad ab\in G(U).
+\]
+First fix $c$ with $\ell(c)\in S$ and $a\in A(c)$.
+Multiplication on the left by $a$ is an $F$-linear map.
+For $e$ with $\ell(e)\in T$, multiplication carries $A(e)$ into $A(c+e)$ by w140705.
+The latter generalized eigenspace is included in $G(U)$ since $\ell(c+e)=\ell(c)+\ell(e)\in U$.
+The universal property of the supremum gives that all of $G(T)$ is carried into $G(U)$.
+Next fix the element $b\in G(T)$.
+Use multiplication on the right by $b$ as an $F$-linear map.
+The first step shows that every summand $A(c)$ of $G(S)$ lies in the inverse image of $G(U)$.
+Taking the supremum proves the claim for all $a\in G(S)$.
+This two-step argument avoids assuming that every element of a sum of eigenspaces lies in an individual eigenspace.
+
+The unit $1$ belongs to $G(\{0\})$ by w648397, since $d(1)=0$ and $\ell(0)=0$.
+With denominator $1$ and weight $0$, any membership $a\in G(S)$ gives $H(S,a)$ by w258478.
+In particular the zero element has this latter predicate for every weight set.
+These facts supply both the base case for powers and the zero cases of later arguments.
+
+See [P.M80563 117–123](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L117-L123) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L123-L129).
+
+The multiplication rule w543634 extends w599162 to H.
+Suppose $H(S,a)$ is witnessed by $q,u$ and $H(T,b)$ by $r,v$.
+Use the product $uv$ as denominator; it is nonzero because both original denominators are nonzero.
+It belongs to $G(\{q+r\})$ by w599162.
+The numerator for the product is
+\[
+(ab)(uv)=(au)(bv).
+\]
+A weight of $au$ has difference from $q$ in $S$, and a weight of $bv$ has difference from $r$ in $T$.
+The sum of these differences is in $U$ by hypothesis.
+Applying w599162 to the two numerators proves $H(U,ab)$.
+
+For addition, w063142 assumes the same set $S$ for both elements.
+Use the same product denominator $uv$ and the same weight $q+r$.
+The numerator splits as
+\[
+(a+b)uv=(au)v+u(bv).
+\]
+The first term has weight differences in $S$ because the second factor contributes the single weight $r$.
+The second term has weight differences in $S$ because the first factor contributes the single weight $q$.
+The corresponding $G$ is a submodule, so it contains their sum.
+This proves $H(S,a+b)$ without assuming that $S$ itself is closed under addition.
+
+See [P.M80563 124–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L124-L139) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L130-L145).
+
+For inversion, w800684 assumes $H(\{k\},a)$.
+If $a=0$, the inverse is zero and its membership follows from the zero submodule element.
+Otherwise write the witness as $q,u$.
+The numerator $au$ is nonzero.
+It lies in the single-weight subspace $G(\{k+q\})$, since its weight difference from $q$ is $k$.
+Use $au$ as a denominator for $a^{-1}$.
+Multiplying that denominator by $a^{-1}$ gives $u$, which has weight $q$.
+The difference from the new denominator weight $k+q$ is $-k$.
+Thus $H(\{-k\},a^{-1})$ holds.
+The zero case is included in the formal statement and is not used to supply a nonzero denominator for a nonzero homogeneous element.
+
+Induction using multiplication gives w666543:
+\[
+H(\{k\},a)\quad\Longrightarrow\quad H(\{nk\},a^n)
+\]
+for natural $n$.
+The exponent-zero case uses $1$ with weight zero.
+For a successor exponent, the weight of the product is the old weight plus $k$.
+The integer-power version w592921 follows by writing an integer as a natural number or its negative.
+In the negative case use w800684 on the natural power.
+The integer exponents are essential below, where the grading subgroup is a subgroup of the integers rather than just the natural numbers.
+
+See [P.M80563 140–161](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L140-L161) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L146-L167).
+
+The proof must separate weight zero from nonzero weights.
+The lemma w000454 says that $H(\mathbb Q\setminus\{0\},1)$ is false.
+Suppose such a membership had a witness $q,u$.
+The denominator lies in $G(\{q\})$.
+Since multiplication by $1$ leaves it unchanged, the numerator condition puts the same element in the supremum of generalized eigenspaces with rational weights different from $q$.
+The two sets of eigenvalues indexing these suprema are disjoint: their images under $\ell$ cannot be both equal to and different from $q$.
+The maximal generalized eigenspaces of a linear endomorphism are independent.
+Their suprema over disjoint index sets therefore intersect only in zero.
+The denominator would be zero, contradicting its defining condition.
+The argument works even if $\ell$ is not injective, since disjointness is checked on preimages of disjoint sets.
+
+Define $C_\ell$ as the intermediate field v436134 whose carrier is
+\[
+\{a:H(\{0\},a)\}.
+\]
+It is not defined as the constant field of $d$.
+Multiplication preserves this set by the H multiplication rule with $0+0=0$.
+Addition preserves it by the H addition rule.
+Every coefficient of $F$ belongs to it because $G(\{0\})$ contains $1$ and is closed under $F$-scalar multiplication.
+Inversion preserves it by the singleton-weight inverse rule with $-0=0$.
+These properties construct the intermediate field in the original proof.
+
+See [P.M80563 162–173](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L162-L173) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L168-L179).
+
+The lemma w188619 proves transcendence over $C_\ell$ of any nonzero element $t$ with $H(\{g\},t)$ for $g\ne0$.
+Assume instead that $t$ is algebraic.
+Because $t\ne0$, choose an annihilating polynomial $p$ over $C_\ell$ whose constant coefficient is nonzero.
+The nonzero constant coefficient matters: it will be inverted at the end.
+Expanding polynomial evaluation and separating the constant term gives
+\[
+\sum_{i<p.\mathrm{natDegree}}p_{i+1}t^{i+1}=-p_0.
+\]
+Here the coefficients are viewed in $L$ by the intermediate field inclusion.
+For each summand, its coefficient has H weight zero.
+The integer $i+1$ is positive, so $(i+1)g\ne0$ in $\mathbb Q$.
+The power rule places $t^{i+1}$ in H with singleton weight $(i+1)g$.
+The product rule places the summand in $H(\mathbb Q\setminus\{0\},-)$.
+The sum also lies in this predicate by induction using the addition rule; the empty sum is zero and satisfies the predicate.
+The coefficient $(-p_0)^{-1}$ lies in $C_\ell$, hence has H weight zero.
+Multiplying the sum by it keeps the weight set in the complement of zero.
+The polynomial equation makes the resulting element exactly $1$.
+This contradicts w000454.
+Thus the nonzero homogeneous weight produces a transcendental element over the weight-zero field.
+This is not merely a consequence of a nonzero derivative of $t$.
+
+See [P.M80563 174–189](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L174-L189) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L180-L195).
+
+The theorem tor combines these facts under a finite-eigenvalue hypothesis.
+Assume a generating set $S$ for $L/F$ is contained in the supremum of $A(c)$ for $c$ in a finite set $\Lambda\subseteq F$.
+Assume also there exist $c_0\in\Lambda$, $c_0\ne0$, and $x\in A(c_0)$ with $x\ne0$.
+The proof chooses a $\mathbb Q$-linear functional on $F$ that does not vanish at $c_0$.
+This is possible by separation of nonzero vectors by the algebraic dual of a vector space.
+Because $\Lambda$ is finite, the values of this functional on $\Lambda$ have a common nonzero integer denominator.
+Multiplying by that denominator gives an additive map $\ell:F\to\mathbb Q$ such that
+\[
+\ell(c_0)\ne0,\qquad
+\ell(c)\in\mathbb Z\quad(c\in\Lambda).
+\]
+The source uses IsLocalization.exist_integer_multiples for this denominator choice.
+The scaling does not annihilate the nonzero value at $c_0$.
+
+Define an additive subgroup $\Gamma$ of $\mathbb Z$ by
+\[
+n\in\Gamma\quad\Longleftrightarrow\quad
+\exists a\ne0,\ H(\{n\},a),
+\]
+where the integer is cast into $\mathbb Q$ in the predicate.
+The group addition law follows from multiplication of nonzero witnesses and the singleton-weight multiplication rule.
+The zero weight has nonzero witness $1$.
+The negative weight has nonzero witness $a^{-1}$ by the inversion rule.
+The source uses cyclicity of subgroups of $\mathbb Z$ to choose an integer $g$ generating $\Gamma$.
+Because $g$ belongs to $\Gamma$, choose a nonzero $t$ with H weight $g$.
+
+For any $c\in\Lambda$ and any nonzero $a\in A(c)$, the integer representing $\ell(c)$ belongs to $\Gamma$.
+Indeed, $a$ itself is a witness via inclusion in $G(\{\ell(c)\})$ and the implication from G to H.
+Cyclicity gives an integer $k$ such that $\ell(c)=kg$.
+Apply this fact to the specified nonzero element in $A(c_0)$.
+Since $\ell(c_0)\ne0$, the generator $g$ cannot be zero.
+By w188619, the element $t$ is transcendental over $C_\ell$.
+
+It remains to prove that $C_\ell(t)=L$.
+For a nonzero $a\in A(c)$ with $c\in\Lambda$, use the integer $k$ with $\ell(c)=kg$.
+The integer power $t^k$ is nonzero and has H weight $kg$.
+Its inverse has H weight $-kg$.
+As $a$ has H weight $kg$, the product
+\[
+a(t^k)^{-1}
+\]
+has H weight zero and hence lies in $C_\ell$.
+Multiplying this element by $t^k$ recovers $a$.
+The field $C_\ell(t)$ contains all integer powers of $t$ and all elements of $C_\ell$.
+It therefore contains $a$.
+If $a=0$, containment is automatic.
+The field, restricted to scalars in $F$, has an underlying $F$-submodule that contains every $A(c)$ for $c\in\Lambda$.
+It contains their supremum, hence all of $S$.
+The helper w887455 gives the desired field-generation equality.
+This proves w816339.
+No decomposition of arbitrary field elements into finitely many eigenvectors is assumed: only the generating set needs membership in the specified finite supremum.
+
+See [P.M80563 192–220](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L192-L220) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L198-L226).
+
+#### A finite-dimensional invariant generating span must have zero derivative
+
+The next result v537254 assumes $F$ algebraically closed and of characteristic zero.
+Let $x:\iota\to L$ be a finite family generating $L$ over $F$ as a field.
+Suppose $d(x_i)$ lies in the $F$-span of that family for every $i$.
+Suppose also that w816339 is false.
+The conclusion is $d(x_i)=0$ for every $i$.
+
+Write $V=\operatorname{span}_F\{x_i\}$.
+By the hypothesis on the generators and linearity, the endomorphism $E$ carries $V$ into $V$.
+The submodule $V$ is finite-dimensional because the index type is finite.
+Restrict $E$ to an endomorphism of $V$.
+Over the algebraically closed field $F$, the supremum of the maximal generalized eigenspaces of this restricted endomorphism is all of $V$.
+The inclusion of $V$ into $L$ maps each such generalized eigenspace into the corresponding $A(c)$ for $E$ on $L$.
+Consequently every $x_i$ belongs to the supremum of all $A(c)$ in $L$.
+This is the precise place where algebraic closedness is used to pass to generalized eigenspaces.
+The argument does not require the restricted endomorphism to be semisimple.
+
+Suppose $d(x_i)\ne0$ for some fixed $i$.
+The source splits according to whether there exist $c\ne0$ and a nonzero element $a\in A(c)$.
+In the affirmative case, each of the finitely many $x_j$ belongs to a finite supremum of generalized eigenspaces, by the finite-support property of membership in a supremum of submodules.
+Choose a finite set of eigenvalues for each $j$.
+Take their finite union and insert the eigenvalue $c$ with the given nonzero generalized eigenvector.
+The resulting finite set meets the hypotheses of tor.
+That theorem yields w816339, contrary to the assumed absence of a rational generator over an intermediate field.
+In the negative case, every generalized eigenspace with $c\ne0$ contains only zero.
+Thus the supremum containing all $x_j$ is contained in $A(0)$.
+The generating family lies in the zero generalized eigenspace.
+Apply v509967 with the selected generator whose derivative is nonzero.
+It again yields w816339, a contradiction.
+Both cases exclude the assumption $d(x_i)\ne0$.
+In particular, the proof uses the absence of simple transcendental generation at precisely the two places where the preceding constructions produce it.
+
+See [P.M80563 222–246](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L222-L246) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L228-L252).
+
+#### Removing a common scalar term by dividing by an eigenvector
+
+The lemma w648953 works with a finite family $\psi$ whose pairwise ratios generate $L$ over $F$.
+It assumes that at least one $\psi_{i_0}$ is nonzero.
+For an element $\mu\in L$, suppose
+\[
+d(\psi_i)-\mu\psi_i\in\operatorname{span}_F\{\psi_j\}
+\]
+for all indices.
+Continue to assume that $F$ is algebraically closed of characteristic zero and w816339 is false.
+The claim is that there exists a single $c\in F$ with
+\[
+d(\psi_i)-\mu\psi_i=c\psi_i
+\]
+for all $i$.
+
+The linear endomorphism $E-\operatorname{mul}_\mu$ preserves the finite-dimensional span of the family.
+The span is nontrivial because it contains the specified nonzero $\psi_{i_0}$.
+Consequently its restricted endomorphism has an eigenvalue $c$ and a nonzero eigenvector $\phi$.
+As an element of $L$, this means
+\[
+d(\phi)-\mu\phi=c\phi,\qquad\phi\ne0.
+\]
+For arbitrary $a\in L$, the product and inverse rules and this eigenvector identity give
+\[
+d(a\phi^{-1})=(d(a)-\mu a-ca)\phi^{-1}.
+\]
+The source uses $\phi$ as a common denominator for the family, not as a new field generator assumed independent of it.
+Let the new family consist of $\psi_i\phi^{-1}$.
+Multiplication by $\phi^{-1}$ carries the old span into the new span by linearity.
+The displayed derivative identity and the hypothesis show that the derivative of every member of the new family lies in its span.
+The new family generates $L$ as a field: for every pair of indices the quotient of the new elements is the original quotient $\psi_i/\psi_j$.
+The common nonzero factor cancels, so the field generated by the new elements contains all the original ratios.
+Their field generation hypothesis gives the equality with $L$.
+The result v537254 now shows that every new generator has derivative zero.
+Since $\phi^{-1}\ne0$, the derivative identity forces $d(\psi_i)-\mu\psi_i-c\psi_i=0$ for every $i$.
+The same eigenvalue $c$ works for all of them.
+
+See [P.M80563 248–270](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L248-L270) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L254-L276).
+
+#### Descending the scalar matrix from the algebraic coefficient extension
+
+The theorem w443571 returns to the embedding $j:K\to L$ over $k$, with $F/k$ algebraic and $F$ algebraically closed.
+It assumes $k$ has characteristic zero, $L=F(j(K))$, and the image family $j\circ\psi$ is linearly independent over $F$.
+The original ratios $\psi_i/\psi_j$ generate $K$ over $k$.
+The given equation for a $k$-derivation $\delta$ of $K$ is
+\[
+\delta(\psi_i)=\sum_l B_{il}\psi_l+\mu\psi_i,
+\qquad B\in\operatorname{Mat}_r(k),\quad\mu\in K.
+\]
+A derivation $d_1$ over $k$ on $L$ is supplied, agreeing with $\delta$ on the image of $K$.
+Also w816339 for $L/F$ is false.
+The conclusion is $B=\operatorname{scalar}(c)$ for a coefficient $c$ in $k$, not merely in $F$.
+
+First split on whether the index type $\operatorname{Fin}r$ is empty.
+When it is empty all such matrices are equal, so the scalar matrix with coefficient zero suffices.
+Otherwise choose an index $i_0$.
+Characteristic zero of $F$ follows from the injection of $k$.
+Since every element of $F$ is algebraic over $k$, w084031 shows that $d_1$ annihilates the image of $F$ in $L$.
+Using up, view the same function as an $F$-derivation $d$.
+By the lift identity and the original matrix equation,
+\[
+d(j(\psi_i))-j(\mu)j(\psi_i)
+=\sum_l \operatorname{algebraMap}_{k,F}(B_{il})\,j(\psi_l).
+\]
+The scalar tower accounts for the coefficient on the right.
+The image of a ratio is the ratio of the images, because $j$ is a field homomorphism.
+The field generated over $F$ by all image ratios contains $j(K)$: restrict scalars to $k$, take the inverse image under $j$, and use the original generation of $K$ by the ratios.
+Since $j(K)$ generates $L$ over $F$, the image ratios generate $L$.
+The image family has a nonzero member at $i_0$ by linear independence.
+The displayed equation has its right-hand side in the span of the family.
+All hypotheses of w648953 over $F$ are now satisfied.
+It yields $c_F\in F$ with
+\[
+d(j(\psi_i))-j(\mu)j(\psi_i)=c_Fj(\psi_i)
+\]
+for each $i$.
+
+Subtract this equation from the matrix equation row by row.
+For a fixed $i$, linear independence of the image family implies that each coefficient in the relation vanishes.
+Thus
+\[
+\operatorname{algebraMap}_{k,F}(B_{il})
+=\begin{cases}c_F&i=l,\\0&i\ne l.\end{cases}
+\]
+In particular $c_F$ is the image of the specific coefficient $B_{i_0i_0}$.
+Choose $c=B_{i_0i_0}\in k$.
+Injectivity of the scalar map from $k$ to $F$ proves equality of every matrix entry with the corresponding entry of $\operatorname{scalar}(c)$.
+This final step is needed to get the scalar conclusion over the original coefficient field.
+
+See [P.M80563 272–298](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L272-L298) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L278-L304).
+
+The short assembly v821038 in P.M03046 supplies w226204.
+It assumes the general-type base-change theorem w456900, the rational-field exclusion w275580, and the tensor/base-change result w357598.
+For a general-type finitely generated field $K/F$ with $F$ relatively algebraically closed in $K$, it takes the algebraic closure of $F$ as a new coefficient field.
+The second part of w357598 supplies a compatible ambient field $L$ and an embedding $j$ of $K$.
+The generation property of that embedding is passed to w974392, giving a lift of the specified derivation of $K$.
+The first part of w357598 supplies linear independence over the new coefficient field of the images of the original independent family.
+The original field-generation condition on ratios and the original matrix identity are passed unchanged to w443571.
+For its remaining hypothesis, any simple transcendental generation over an intermediate field would contradict w252292.
+That result uses general type of the original field, the generation property of the embedding and the two general-type inputs.
+Hence w443571 applies and gives the scalar matrix over the original field.
+The original assembly neither strengthens the conclusion to the vanishing of every derivation nor assumes that the common scalar term $\mu$ is in the coefficient field.
+
+See [P.M03046 7–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03046.lean#L7-L11) and [the reading edition](../Edition/P/AdditionalResults/S/ScalarDerivationMatrixAssembly.lean#L12-L16).
+
+### Why the determinant-ratio field leaves only an algebraic extension
+
+The conclusion w781405 is the next input in the general-type determinant-ratio construction.
+It is proved by v905798 in P.M15605 from the dual-derivation theorem, the independent-embedding theorem, the matrix rigidity just established, and the product-embedding structure of w224932.
+The key is to show that every derivation of the ambient field over the coefficient field which annihilates the determinant-ratio field is identically zero.
+P.M57244 develops the required chain rule and transfers the matrix rigidity statement from the original field to the common ambient field.
+
+#### Derivations along an embedding and the chain rule
+
+Fix fields $\Omega,R,L$ and an $\Omega$-algebra embedding $j:R\to L$.
+The structure w665140 is a condition on a map $d:R\to L$.
+It asks for additivity, the product rule along $j$, and vanishing on the image of $\Omega$:
+\[
+d(ab)=j(a)d(b)+j(b)d(a).
+\]
+The map is not a derivation from $R$ to itself.
+Its kernel is the intermediate field w595371 of $R/\Omega$.
+For elements of the kernel, the product rule gives vanishing on their product, and additivity gives vanishing on their sum.
+The coefficient condition puts $\Omega$ in the kernel.
+For the inverse, first handle $a=0$, where the inverse is zero.
+For nonzero $a$ in the kernel, apply the product rule to $aa^{-1}=1$.
+The image of $1$ from the coefficient field has derivative zero.
+The term involving $d(a)$ vanishes.
+This leaves $j(a)d(a^{-1})=0$.
+Since $j(a)\ne0$, the inverse also belongs to the kernel.
+The source thereby constructs an intermediate field, not only a subspace of $R$.
+
+See [P.M57244 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L8-L22) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L14-L28).
+
+The theorem v784864 says that if $\Omega$ has characteristic zero and $a$ is algebraic over the kernel field, then $d(a)=0$.
+First the kernel field has characteristic zero by the inclusion of $\Omega$.
+The proof establishes the polynomial chain rule for every polynomial $p$ over the kernel:
+\[
+d(p(a))=j(p'(a))d(a).
+\]
+For a constant polynomial, the coefficient belongs to the kernel and the derivative of the polynomial is zero.
+For a sum, additivity of $d$, polynomial differentiation and the embedding prove the identity.
+In the monomial induction step, write the next monomial as the previous monomial multiplied by $X$.
+Apply the product rule along $j$ to its evaluation at $a$.
+The induction hypothesis handles the derivative of the previous monomial.
+The polynomial product rule and the fact that $X'=1$ give the claimed identity.
+Now apply it to the minimal polynomial of $a$ over the kernel.
+Its evaluation vanishes, so the left side is $d(0)=0$.
+Its derivative is nonzero at $a$ by irreducibility and separability in characteristic zero.
+The embedding sends that nonzero derivative to a nonzero element of $L$.
+The displayed identity therefore implies $d(a)=0$.
+
+The result w732350 gives one important example of a map along an embedding.
+For an $\Omega$-derivation $\delta:L\to L$, the function $a\mapsto\delta(j(a))$ satisfies w665140.
+The additivity and product rule follow by applying the homomorphism identities for $j$ before the derivation identities for $\delta$.
+The map kills the coefficients because $j$ respects the scalar map and $\delta$ is over $\Omega$.
+
+See [P.M57244 23–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L23-L41) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L29-L47).
+
+Assume $\Omega$ has characteristic zero and keep the $\Omega$-derivation $\delta:L\to L$. For a finite transcendence basis $y:\sigma\to R$ over $\Omega$, take dual $\Omega$-derivations $D_a:R\to R$ with
+\[
+D_a(y_b)=\begin{cases}1&a=b,\\0&a\ne b.\end{cases}
+\]
+The theorem v113546 proves the formula
+\[
+\delta(j(f))=\sum_{a\in\sigma}\delta(j(y_a))\,j(D_a f).
+\]
+The source proves this by studying the difference between the two sides as a map of $f$.
+The difference is additive because $\delta\circ j$ and each $D_a$ are additive.
+For a product $fg$, apply the Leibniz rule to each $D_a(fg)$ and the multiplicativity of $j$.
+The sum of those terms splits into $j(f)$ times the sum for $g$ and $j(g)$ times the sum for $f$.
+Subtracting from the Leibniz formula for $\delta(j(fg))$ gives the product rule along $j$ for the difference.
+On coefficients every term vanishes.
+Thus the difference is a map of the type w665140.
+On $f=y_b$, duality makes all terms in the sum vanish except the term at $a=b$.
+That term is exactly $\delta(j(y_b))$.
+The kernel field of the difference therefore contains the whole subalgebra generated over $\Omega$ by the basis.
+Every $f\in R$ is algebraic over this subalgebra by the transcendence-basis hypothesis.
+It is consequently algebraic over the larger kernel field as well.
+The preceding algebraicity argument v784864 annihilates the difference at $f$.
+This proves the formula for arbitrary elements of the field, not only polynomials in the basis.
+
+See [P.M57244 42–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L42-L58) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L48-L64).
+
+#### Descending a relation using independent products
+
+The coefficient-descent lemma v467982 is about a family of embeddings $\iota_z:R\to L$ indexed by a finite type $I$.
+It assumes the independent-product condition used in the compositum theorem:
+for every linearly independent family $\omega:\kappa\to R$ over $\Omega$, the family
+\[
+J\longmapsto\prod_{z\in I}\iota_z(\omega_{J(z)})
+\]
+indexed by functions $J:I\to\kappa$ is linearly independent over $\Omega$ in $L$.
+Let $N$ be another finite type with an embedding into $I$.
+Take $v:N\to R$ and coefficients $B:N\to L$ satisfying
+\[
+\sum_{p\in N}B_p\iota_z(v_p)=0
+\qquad(z\in I).
+\]
+For an arbitrary $\Omega$-linear functional $\ell:L\to\Omega$, the conclusion is the relation
+\[
+\sum_{p\in N}\ell(B_p)v_p=0
+\]
+in $R$, with the coefficients mapped to $R$.
+There is no assertion that the functional is multiplicative, or that one may simply apply it to the original relation and pull $\iota_z(v_p)$ out.
+
+Choose an independent subfamily $\omega$ of $v$ spanning the same subspace over $\Omega$.
+The indexing type $\kappa$ embeds into $N$ by the chosen subfamily, and hence into $I$.
+Call the resulting embedding $e:\kappa\hookrightarrow I$.
+The index type $\kappa$ is finite because it embeds into the finite type $N$.
+Write each $v_p$ in this basis:
+\[
+v_p=\sum_{s\in\kappa}c_{ps}\omega_s,\qquad c_{ps}\in\Omega.
+\]
+These coefficients are chosen by membership in the span.
+
+The proof now shows that the square matrix with entries
+\[
+M_{sb}=\iota_{e(b)}(\omega_s)
+\]
+has nonzero determinant.
+If $\kappa$ is empty, the determinant is one.
+Otherwise choose a distinguished element $b_0\in\kappa$.
+For each permutation $\pi$ of $\kappa$, extend the assignment $e(b)\mapsto\pi(b)$ to a function on $I$ by the constant value $b_0$ outside the image of $e$.
+The extension is injective as a function of the permutation: evaluating at $e(b)$ recovers $\pi(b)$.
+Assume the determinant is zero.
+Expand it by permutations and multiply the zero determinant by the common product
+\[
+\prod_{z\notin e(\kappa)}\iota_z(\omega_{b_0}).
+\]
+The determinant expansion, with this extra product, is an $\Omega$-linear relation among the independent products indexed by the distinct extended assignments.
+Its coefficients are the signs of the permutations, cast into $\Omega$.
+The identity permutation has coefficient one.
+Independence would force that coefficient to be zero.
+This proves $\det M\ne0$.
+
+See [P.M57244 59–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L59-L83) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L65-L89).
+
+Substitute the basis expansions of $v_p$ into the original relation at $z=e(b)$.
+Interchanging the finite sums gives
+\[
+\sum_s\left(\sum_p c_{ps}B_p\right)M_{sb}=0
+\qquad(b\in\kappa),
+\]
+where scalars in $\Omega$ act on $L$.
+This says the row vector with entries $\sum_p c_{ps}B_p$ multiplied by $M$ is zero.
+Since the determinant of $M$ is nonzero, that row vector itself is zero.
+Apply $\ell$ to each entry of the zero vector.
+Linearity over $\Omega$ gives
+\[
+\sum_p c_{ps}\ell(B_p)=0
+\qquad(s\in\kappa).
+\]
+Finally expand $\sum_p\ell(B_p)v_p$ using the same basis expansion and interchange the finite sums.
+The coefficient of each $\omega_s$ is the last zero sum.
+This proves the desired relation in $R$.
+The proof has used independent products to solve the relations over $L$ first, and only then applied the linear functional to scalar coefficients.
+
+See [P.M57244 84–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L84-L93) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L90-L99).
+
+#### Writing the ratio equations as linear relations in matrix entries
+
+The next helpers organize the quotient rule.
+For a family $\psi:\operatorname{Fin}r\to R$, two indices $i,i'$, and a pair $p=(p_1,p_2)$ of indices, define
+\[
+q_{ii',p}=
+\begin{cases}\psi_{p_2}/\psi_{i'}&p_1=i,\\0&\text{otherwise}\end{cases}
+-
+\begin{cases}\psi_i\psi_{p_2}/\psi_{i'}^2&p_1=i',\\0&\text{otherwise}.\end{cases}
+\]
+This is v407895.
+The two contributions select rows $i$ and $i'$ of a matrix, respectively.
+For any coefficients $B_{ab}\in L$, w169351 proves
+\[
+\sum_p B_{p_1p_2}j(q_{ii',p})
+=\frac{\sum_l B_{il}j(\psi_l)}{j(\psi_{i'})}
+-\frac{j(\psi_i)\sum_l B_{i'l}j(\psi_l)}{j(\psi_{i'})^2}.
+\]
+The proof rewrites the sum over index pairs as two successive finite sums.
+The indicator at $p_1=i$ collapses the first row sum, and that at $p_1=i'$ collapses the second.
+The embedding respects subtraction, products, powers and division.
+Distributing the coefficients and moving the denominator outside the sum gives the displayed expression.
+This identity itself is expressed using field division; the nonzero denominators required for the derivative manipulations will be checked in the applications.
+
+A second sum identity w743629 will isolate the correction terms in the chain rule.
+For a finite family $g_p\in R$, corrections $g'_{ap}\in R$ and coefficients $c_a\in R$, it states
+\[
+\sum_p B_p j\left(g_p-\sum_a g'_{ap}c_a\right)
+=\sum_p B_p j(g_p)-\sum_a\left(\sum_p B_p j(g'_{ap})\right)j(c_a).
+\]
+Expand the homomorphism across sums, differences and products.
+Distribute multiplication over the sums and use associativity to regroup $B_p(j(g'_{ap})j(c_a))$ as $(B_p j(g'_{ap}))j(c_a)$.
+The finite double sum can be interchanged, giving the stated result.
+The next helper w075181 realizes a finite weighted sum of derivations as a derivation.
+For weights $c_a\in R$ and a finite subset of indices $S$, there is an $\Omega$-derivation with value
+\[
+g\longmapsto\sum_{a\in S}c_aD_a(g).
+\]
+The source inducts on the finite set, taking the zero derivation for the empty set and adding $c_aD_a$ for each inserted index.
+This uses the module structure on derivations with values in the field $R$.
+
+See [P.M57244 96–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L96-L112) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L102-L118).
+
+#### Matrix rigidity in the common field forces constancy on every copy
+
+The theorem v537254 of P.M57244 uses a family $\psi$ with all entries nonzero, a distinguished index $o$, and the family of embeddings with independent products above.
+It assumes an embedding of the pair-index type $\operatorname{Fin}r\times\operatorname{Fin}r$ into $I$.
+Take a finite transcendence basis of $R/\Omega$ of the form
+\[
+y_a=\psi_{u(a)}/\psi_{u'(a)}
+\]
+and its dual derivations $D_a$.
+The input vec is precisely the scalar matrix rigidity statement over the original field:
+any derivation of $R/\Omega$ acting on $\psi$ by an $\Omega$-matrix plus a common multiple of $\psi$ must have a scalar matrix.
+Now consider an $\Omega$-derivation $\delta:L\to L$ with coefficients $B_{ij}\in L$ and $\mu_z\in L$ satisfying
+\[
+\delta(\iota_z(\psi_i))
+=\sum_j B_{ij}\iota_z(\psi_j)+\mu_z\iota_z(\psi_i)
+\]
+for every $z$ and $i$.
+The matrix is common to all embeddings, whereas the multiple $\mu_z$ may vary with $z$.
+The conclusion is $\delta(\iota_z(a))=0$ for every $z$ and $a\in R$.
+It is stronger than constancy of the individual ratio expressions, but it will be deduced from them using the chain rule.
+
+First apply the quotient rule to $\iota_z(\psi_i)/\iota_z(\psi_{i'})$.
+The denominator is nonzero since $\psi_{i'}\ne0$ and $\iota_z$ is injective.
+Substituting the equations for the two derivatives makes the common term involving $\mu_z$ cancel.
+Use w169351 to express the remaining terms as
+\[
+\delta(\iota_z(\psi_i/\psi_{i'}))
+=\sum_p B_{p_1p_2}\iota_z(q_{ii',p}).
+\]
+Call this equation hw, as in the source.
+The terms involving $B$ are now linear in its entries.
+
+See [P.M57244 113–125](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L113-L125) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L119-L131).
+
+Fix an arbitrary $\Omega$-linear functional $\ell:L\to\Omega$.
+The proof constructs a derivation $\delta'$ of $R/\Omega$ using w075181 on the entire finite basis index set.
+Its coefficient at $D_a$ is
+\[
+c_a=\sum_p\ell(B_{p_1p_2})q_{u(a),u'(a),p}\in R.
+\]
+In particular $\delta'$ is an actual derivation of $R$, with
+\[
+\delta'(g)=\sum_a c_a D_a(g).
+\]
+The goal is to show it acts on $\psi$ with matrix entries $\ell(B_{ij})$ and a common multiple.
+This cannot be inferred by applying $\ell$ to the products in the ambient derivation equation.
+
+For a fixed $i$ use the chain rule v113546 for the function $g=\psi_i/\psi_o$ at each $\iota_z$.
+Replace the derivatives of both this function and the basis ratios by hw.
+Using the finite sum identity w743629 gives a relation
+\[
+\sum_p B_{p_1p_2}\iota_z
+\left(q_{io,p}-\sum_a q_{u(a),u'(a),p}D_a(\psi_i/\psi_o)\right)=0
+\]
+for every $z$.
+The index type of the coefficients is the pair-index type, which embeds into $I$ by hypothesis.
+Thus the coefficient-descent lemma v467982 applies.
+It gives
+\[
+\sum_p\ell(B_{p_1p_2})
+\left(q_{io,p}-\sum_a q_{u(a),u'(a),p}D_a(\psi_i/\psi_o)\right)=0
+\]
+in $R$.
+Use w743629 again, now for the identity embedding of $R$.
+The definition of $\delta'$ expresses the second part of this sum as $\delta'(\psi_i/\psi_o)$.
+The first part is the quotient-rule matrix expression by w169351.
+Consequently
+\[
+\delta'(\psi_i/\psi_o)
+=\frac{\sum_j\ell(B_{ij})\psi_j}{\psi_o}
+-\frac{\psi_i\sum_j\ell(B_{oj})\psi_j}{\psi_o^2}.
+\]
+All coefficients on this right side lie in the original field.
+
+The proof differentiates $(\psi_i/\psi_o)\psi_o=\psi_i$ using $\delta'$.
+Substitute the last formula and use $\psi_o\ne0$ to cancel denominators.
+The result is
+\[
+\delta'(\psi_i)=\sum_j\ell(B_{ij})\psi_j+\mu'\psi_i,
+\qquad
+\mu'=\frac{\delta'(\psi_o)-\sum_j\ell(B_{oj})\psi_j}{\psi_o}.
+\]
+The expression $\mu'$ depends on the chosen row $o$ but not on $i$.
+The matrix has entries in $\Omega$ because $\ell$ takes values in $\Omega$.
+The original rigidity input vec therefore applies to $\delta'$.
+It gives a scalar matrix, so there exists $c_\ell\in\Omega$ such that
+\[
+\ell(B_{ij})=\begin{cases}c_\ell&i=j,\\0&i\ne j.\end{cases}
+\]
+This conclusion holds for every linear functional $\ell$, even though the value $c_\ell$ can depend on it.
+
+See [P.M57244 126–144](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L126-L144) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L132-L150).
+
+To recover the matrix over $L$, compare each entry $B_{ij}$ with the candidate scalar matrix having diagonal entry $B_{oo}$.
+Every $\Omega$-linear functional annihilates
+\[
+B_{ij}-\begin{cases}B_{oo}&i=j,\\0&i\ne j.\end{cases}
+\]
+Indeed the two diagonal entries have the same value under the functional, while off-diagonal entries have value zero.
+The algebraic dual separates elements of the $\Omega$-vector space $L$.
+Therefore the difference itself is zero, for all entries.
+The original matrix over $L$ is scalar with coefficient $\beta=B_{oo}$.
+
+Return to the chain rule for $\delta(\iota_z(a))$ along the basis ratios.
+For each basis ratio $y_s$, hw and w169351 write its derivative as the difference of the two quotient terms coming from the matrix $B$.
+After replacing $B$ by the scalar matrix, these are
+\[
+\frac{\beta\iota_z(\psi_{u(s)})}{\iota_z(\psi_{u'(s)})}
+\quad\text{and}\quad
+\frac{\iota_z(\psi_{u(s)})\beta\iota_z(\psi_{u'(s)})}
+{\iota_z(\psi_{u'(s)})^2}.
+\]
+They coincide because the denominator is nonzero.
+Thus $\delta(\iota_z(y_s))=0$ for every basis index.
+Every term in the chain rule for $\delta(\iota_z(a))$ is zero.
+This proves the required vanishing on the whole image of each embedding.
+
+See [P.M57244 145–155](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L145-L155) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L151-L161).
+
+#### The derivative of the compatible matrix factorization
+
+The final local identity v957874 produces the common-matrix equation from the compatible factorization given by the determinant-ratio theorem.
+Suppose an invertible square matrix $A$ over $L$, vectors $x,\nu$, and a nonzero scalar $c$ satisfy
+\[
+x=cA\nu,\qquad \delta(\nu_j)=0\text{ for every }j.
+\]
+Here invertibility is supplied by the hypothesis $\det A\ne0$.
+Write $\delta A$ for the matrix obtained by applying $\delta$ to each entry.
+The result states
+\[
+\delta(x_i)=\sum_j((\delta A)A^{-1})_{ij}x_j+
+\frac{\delta c}{c}x_i.
+\]
+First multiply $x=cA\nu$ by $(\delta A)A^{-1}$.
+The nonsingular inverse identity gives
+\[
+((\delta A)A^{-1})x=c(\delta A)\nu.
+\]
+The $i$-th component is the matrix sum on the right of the claimed equation.
+The original factorization also gives $x_i=c\sum_b A_{ib}\nu_b$.
+Differentiating the sum and using $\delta(\nu_b)=0$ leaves $\sum_b\delta(A_{ib})\nu_b$.
+Differentiating the product with $c$ yields
+\[
+\delta c\sum_b A_{ib}\nu_b+c\sum_b\delta(A_{ib})\nu_b.
+\]
+Replace the second sum using the inverse-matrix identity and the first using the original factorization.
+Since $c\ne0$, the factor $\delta c/c$ is legitimate.
+The displayed formula follows.
+The matrix part depends on $A$ alone, not on the particular scalar or vector attached to a copy of the original field.
+
+The final helper w580646 chooses a transcendence basis from a field-generating set $S$.
+The equality $\Omega(S)=R$ gives algebraicity of $R$ over the adjoined field.
+Equivalently the set adjoins a subalgebra over which $R$ is algebraic.
+The standard existence result for a transcendence basis inside an algebraically generating set then supplies a subset $t\subseteq S$ whose subtype inclusion is a transcendence basis.
+The proof will use this helper twice: first on the ratios of the original family and then on a finite generating set of the ambient field.
+
+See [P.M57244 156–171](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L156-L171) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L162-L177).
+
+#### The eventual algebraicity theorem
+
+The assembly v905798 in P.M15605 proves w781405.
+Use the characteristic-zero setup of w189009 in P.M69038, including finite generation of $R/\Omega$ and relative algebraic closedness of $\Omega$ in $R$.
+The family $\psi:\operatorname{Fin}r\to R$ satisfies w450223:
+$r>0$, linear independence over $\Omega$, and generation of $R$ over $\Omega$ by all ratios $\psi_i/\psi_j$.
+Assume $R/\Omega$ is of general type.
+For the number $s$ of blocks the theorem chooses the explicit threshold
+\[
+s_0=r+4.
+\]
+For every $s\ge s_0$, let $L$ carry the family $\iota$ indexed by $\operatorname{Fin}s\times\operatorname{Fin}r$ satisfying the compositum hypothesis v499093.
+The target is algebraicity of $L$ over the field adjoined over $\Omega$ by the elements of $\Phi(k,\psi,\iota)$.
+The source does not claim $L=\Phi(k,\psi,\iota)$.
+
+Characteristic zero passes from $k$ to $\Omega$.
+The independent-compositum theorem w896348 gives finite generation of $L/\Omega$ and the independent-product condition for the family of embeddings.
+Since $r>0$ and $s\ge r+4$, the index set has sufficient cardinality for an embedding of $\operatorname{Option}(\operatorname{Fin}r)$.
+The original code constructs such an embedding by comparing cardinalities.
+The previously established determinant-ratio theorem w224932 is applied to this embedding and the family $\psi$.
+It supplies a matrix $A$ with nonzero determinant and, for every index $z$, a scalar $c_z$ and a vector $\nu_z$ such that
+\[
+\iota_z\circ\psi=c_z A\nu_z
+\]
+in vector notation.
+Every coordinate of $\nu_z$ belongs to $\Phi(k,\psi,\iota)$.
+These are the determinant-ratio factorization outputs used here, not additional assumptions on the derivation.
+
+See [P.M15605 8–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M15605.lean#L8-L19) and [the reading edition](../Edition/P/AdditionalResults/D/DomainAutomorphismAssembly.lean#L13-L24).
+
+Choose a transcendence basis inside the set of all ratios $\psi_i/\psi_j$ by w580646.
+This set is finite because the pair-index type is finite.
+The chosen subset $t$ is therefore finite.
+For each basis element choose indices $u(a),u'(a)$ witnessing its expression as a ratio.
+The subtype inclusion of $t$ is identified pointwise with this chosen family of ratios.
+The dual-derivation theorem w846000 gives the corresponding family $D_a$ on $R$.
+The duality property transfers to the ratio family using the pointwise equality.
+Linear independence of $\psi$ ensures every $\psi_i$ is nonzero.
+
+Now take any $\Omega$-derivation $\delta:L\to L$ that annihilates every member of $\Phi(k,\psi,\iota)$.
+The coordinates of every $\nu_z$ are killed by $\delta$ by their membership in that field.
+Each $c_z$ is nonzero: if it were zero, the factorization at any coordinate would imply $\iota_z(\psi_i)=0$, contrary to injectivity and nonvanishing of $\psi_i$.
+The source chooses the index of $\operatorname{Fin}r$ supplied by positivity of $r$ for this contradiction.
+The matrix derivative formula v957874 applies to each factorization.
+It gives the common matrix $(\delta A)A^{-1}$, together with a scalar term $\delta(c_z)/c_z$ depending on $z$.
+The pair-index embedding into $\operatorname{Fin}s\times\operatorname{Fin}r$ is obtained from the inclusion $\operatorname{Fin}r\hookrightarrow\operatorname{Fin}s$ and the identity on the second factor.
+That inclusion is available from the threshold on $s$.
+Apply the vanishing theorem v537254 of P.M57244 to these data.
+Its scalar rigidity input is w226204 over $\Omega$ and $R$, using their general-type, relative algebraic closedness, independence and ratio-generation hypotheses.
+The vanishing theorem yields
+\[
+\delta(\iota_z(a))=0
+\quad\text{for all }z\text{ and }a\in R.
+\]
+The kernel of $\delta$ along the identity embedding of $L$ is an intermediate field over $\Omega$ by w732350 and w595371.
+It contains every field range of $\iota_z$.
+Their supremum is the top field by v499093.
+Thus the kernel is all of $L$, which proves the key assertion that any such derivation $\delta$ is identically zero.
+
+See [P.M15605 20–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M15605.lean#L20-L35) and [the reading edition](../Edition/P/AdditionalResults/D/DomainAutomorphismAssembly.lean#L25-L40).
+
+The last step converts this vanishing assertion into algebraicity.
+Let
+\[
+E=\Omega(\Phi(k,\psi,\iota))\subseteq L.
+\]
+The characteristic of $E$ is zero.
+The finite generation of $L/\Omega$ obtained earlier gives a finite set $S$ generating $L$ over $\Omega$.
+The same set generates $L$ over the larger coefficient field $E$:
+the intermediate field adjoined over $E$ by $S$, after restriction of scalars to $\Omega$, contains the field generated over $\Omega$ by $S$.
+The latter is all of $L$.
+Therefore $L/E$ is finitely generated.
+Use w580646 to choose a transcendence basis of $L/E$ from $S$.
+This basis is finite, being a subset of the finite set of generators.
+
+If the basis had an index $a$, the dual-derivation theorem over $E$ would give a derivation $D'_a$ of $L/E$ taking the corresponding basis element to one.
+Restrict scalars of that derivation to $\Omega$.
+It annihilates every element of $\Phi$ because $\Phi$ is contained in the adjoined field $E$, whose elements are constants for an $E$-derivation.
+The key assertion just proved applies to this restricted derivation.
+Its value at the chosen basis element is zero.
+This contradicts the diagonal duality equation asserting that its value is one.
+Hence the basis index type is empty.
+The transcendence-basis criterion for algebraicity now gives that $L/E$ is algebraic.
+This finishes w781405 with its precise threshold and coefficient field.
+The original assembly P.M30292 uses the rational-function exclusion at line 110, the matrix rigidity at line 111 and this eventual algebraicity conclusion at line 112.
+They enter the subsequent determinant-ratio construction through the stated interfaces; no converse to the algebraicity result is used.
+
+See [P.M15605 36–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M15605.lean#L36-L48) and [the reading edition](../Edition/P/AdditionalResults/D/DomainAutomorphismAssembly.lean#L41-L53).
 
 ### Counting the leading coefficients over an intermediate field
 

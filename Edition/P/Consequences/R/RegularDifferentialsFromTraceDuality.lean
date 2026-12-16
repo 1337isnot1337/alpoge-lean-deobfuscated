@@ -1,6 +1,6 @@
 /- Reading edition
-Uses trace duality on both parameter charts to bound polynomial trace coordinates and
-establish a basis of regular differentials.
+Use trace duality on the two charts to prove independence of the candidate differentials and show that their span
+contains all regular differentials. Their number bounds the genus, with equality when the candidates are regular.
 -/
 
 module

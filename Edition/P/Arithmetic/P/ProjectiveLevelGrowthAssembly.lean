@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes monotonicity and explicit growth estimates for the projective level bound,
-then combines cancellation and algebraic estimates to obtain the larger polynomial bound.
+Bound the projective level function at parameters 0 and 1. Combine the growth estimates
+with denominator vanishing to contradict the unit condition in the forward chain.
 -/
 
 import P.Arithmetic.P.ParameterizedAugmentedGraphEquationsPart2

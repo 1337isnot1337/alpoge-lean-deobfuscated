@@ -1,7 +1,7 @@
 /- Reading edition
-Repeats the growth inequalities, the auxiliary block ring identity, and Frobenius
-filtration memberships used to place a period-encoded remainder inside a good set times
-the (g+2)¹² weighted filtration.
+Construct P and R with bounded weights. Control q modulo multiples of
+the evaluation of P and bound the evaluated Frobenius remainder using
+the given submodule times the evaluation space of degree (g + 2)¹².
 -/
 
 import P.Arithmetic.W.WittScalingAndHomogeneousClearing

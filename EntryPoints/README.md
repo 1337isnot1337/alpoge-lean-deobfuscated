@@ -42,7 +42,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [BombieriLangHeights.WithForms](project-05/BombieriLangHeightsC.lean) | project-05 | `Statements.BombieriLangHeightsProvedC` | Draft |
 | [BombieriLangHeights.ExplicitlyComputed](project-09/BombieriLangHeightsD.lean) | project-09 | `Statements.BombieriLangHeightsProvedD` | Draft |
 | [BombieriLangHypersurface.Statement](project-04/BombieriLangHypersurface.lean) | project-04 | `Statements.BombieriLangHypersurfaceProved` | Draft |
-| [ClassGroupsAndFields.Statement](project-11/ClassGroupsAndFields.lean) | project-11 | `Statements.ClassGroupsAndFieldsProved` | Draft |
+| [ClassGroupsAndFields.Statement](project-11/ClassGroupsAndFields.lean) | project-11 | `Statements.ClassGroupsAndFieldsProved` | **Checked** · The five-exponential and six-exponential estimates are separate conclusions. The two sets of definitions agree with their public counterparts, and the final conjunction supplies both bounds. |
 | [DedekindConjecture.Quotient](project-zeros/DedekindConjectureC.lean) | project-zeros | `Statements.DedekindConjectureProvedC` | Draft |
 | [DedekindConjecture.Compositum](project-zeros/DedekindConjectureE.lean) | project-zeros | `Statements.DedekindConjectureProvedE` | Draft |
 | [EffectiveFaltings.Statement](project-02/EffectiveFaltings.lean) | project-02 | `Statements.EffectiveFaltingsProved` | Draft |

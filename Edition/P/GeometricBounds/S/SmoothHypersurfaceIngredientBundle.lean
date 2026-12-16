@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles the ingredient bundle for the smooth hypersurface argument by filling each
-required field with a previously established component theorem.
+Assemble the ingredients for point height transfer, including bounded nonarchimedean series,
+convergent Laurent expansions, local injectivity of the plane model and area mean value estimates.
 -/
 
 import P.GeometricBounds.B.BaseChangeOfGenusAlgebras

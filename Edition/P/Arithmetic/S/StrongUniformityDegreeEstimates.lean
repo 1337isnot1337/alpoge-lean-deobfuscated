@@ -30,7 +30,7 @@ theorem imported_degree_bound_add_twenty_le {d : ℕ} (hd : 1 ≤ d) :
   have h1 : 6 * (60 * d ^ 2) = 360 * d ^ 2 := by ring
   have h2 : 2 ^ (d + 2) ≤ 2 ^ (360 * d ^ 2) := Nat.pow_le_pow_right two_pos (by nlinarith)
   have h3 : 0 < 2 ^ d := Nat.two_pow_pos d
-  unfold importedDegreeBound levelExponentBound doubleExponentialConstant
+  unfold importedDegreeBound levelExponentBound tripleExponentialConstant
   rw [h1]
   rw [pow_add] at h2
   refine double_exp_sum_le ?_ (by omega) (by omega)

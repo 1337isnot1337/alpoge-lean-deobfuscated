@@ -1,6 +1,6 @@
 /- Reading edition
-Proves period matrices with term models are algebraic, reducing rational period points to
-integral coordinates.
+Verify the algebraic period condition by rescaling rational characteristics. At every positive level,
+the theta coordinates at each rational period point are algebraic up to a common complex scalar.
 -/
 
 import P.AbelianHeights.T.TorsionKernelModelFromThetaValues

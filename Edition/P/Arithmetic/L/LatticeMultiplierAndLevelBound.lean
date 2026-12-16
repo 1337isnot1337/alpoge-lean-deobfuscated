@@ -1,6 +1,6 @@
 /- Reading edition
-Shows lattice multipliers for a curve without complex multiplication are integers and
-proves an explicit numerical bound for a level constant by a double exponential.
+Show that lattice multipliers are integers in the absence of complex multiplication.
+Bound the level constant explicitly by 2 raised to 2^(5000 · 2^(6m) + 186).
 -/
 
 import P.Arithmetic.L.LevelEstimateHeightComparison

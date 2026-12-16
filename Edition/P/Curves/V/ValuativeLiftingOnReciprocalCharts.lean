@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs lifts of valuative squares by switching between reciprocal integral closure
-charts and combines these lifts with the model hypotheses.
+Switch between reciprocal integral closure charts to lift valuative squares. Use the
+overlap and separatedness assumptions to prove that the glued model is proper and smooth.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

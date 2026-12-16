@@ -1,7 +1,7 @@
 /- Reading edition
-Combines polynomial and torsion inputs to derive canonical height bounds, subgroup
-counting estimates, independent-point bounds, and uniform finiteness for bounded-height
-number field elements.
+Combine the inputs on dual abelian varieties, base change,
+semistable counts, theta levels and torsion. Derive the height gap
+and subgroup estimates, then prove finiteness at bounded height.
 -/
 
 import P.Heights.C.CanonicalHeightsInputAssembly

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes scalar height bounds for sums, products and integers, proves invariance under
-field endomorphisms, and controls complex embedding norms by exponentiating the height.
+Prove scalar height bounds for sums, products and integers and invariance under field
+endomorphisms. Bound each complex absolute value of x by exp([K : ℚ] times the scalar height of x).
 -/
 
 module

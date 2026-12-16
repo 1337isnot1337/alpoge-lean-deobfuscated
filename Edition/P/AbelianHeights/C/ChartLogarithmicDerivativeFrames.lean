@@ -1,7 +1,7 @@
 /- Reading edition
-Proves integral Kähler derivatives along a frame are closed under constants, sums,
-products and unit inverses, relates rational places above number-field primes, and
-assembles chart elements having integral differentials.
+Relate finite places of the algebraic closure of ℚ to primes of a
+number field. Extend a smooth frame to the compositum and bound the
+Kähler differentials of every element of the resulting valuation ring.
 -/
 
 module

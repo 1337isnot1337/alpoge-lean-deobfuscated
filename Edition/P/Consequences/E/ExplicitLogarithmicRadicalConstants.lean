@@ -1,6 +1,6 @@
 /- Reading edition
-Combines elementary logarithmic estimates with a radical inequality hypothesis to derive a
-further bound using an explicit constant depending on the error parameter.
+Combine a lower height estimate for the minimal curve of a coprime sum with the Faltings height upper
+bound in terms of its weighted radical. Rearranging gives the abc bound for c with exponent 1 + 1/(n + 1).
 -/
 
 module

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that an additive family of field automorphisms indexed by a finite group sends
-subgroups to automorphism subgroups, whose fixed fields have codimension equal to the
-subgroup order, giving a Galois-type correspondence.
+A faithful action of a finite additive group on a field E
+identifies each subgroup H with a subgroup of automorphisms.
+Show that the extension degree [E : Eᴴ] equals the order of H.
 -/
 
 module

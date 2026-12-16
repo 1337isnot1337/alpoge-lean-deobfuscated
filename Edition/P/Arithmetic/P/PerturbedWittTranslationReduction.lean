@@ -1,7 +1,7 @@
 /- Reading edition
-Reduces Witt-polynomial evaluations at translated or perturbed coordinates modulo a
-high-index ideal, and shows that evaluated monomials lie in weighted filtrations and that
-column evaluations and tangent substitutions respect filtration bounds.
+Test translated Witt coefficients for submodule membership with dual
+linear functionals. Bound monomial evaluations in the filtration and reduce
+perturbed evaluations to translated ones modulo the high-index ideal.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions

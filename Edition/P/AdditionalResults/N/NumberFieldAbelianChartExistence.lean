@@ -1,6 +1,6 @@
 /- Reading edition
-Uses arithmetic data supplied by the integral and Thue corollaries to establish finite
-chart presentations for abelian varieties over number fields.
+Use the finite tables and the elimination height estimate from the effective Vojta
+argument to obtain finite chart presentations for abelian varieties over number fields.
 -/
 
 import P.AdditionalResults.A.AbelianProjectiveTransferStatements

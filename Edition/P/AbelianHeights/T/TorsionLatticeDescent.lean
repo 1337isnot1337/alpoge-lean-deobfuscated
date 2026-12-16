@@ -1,6 +1,6 @@
 /- Reading edition
-Proves negation, symmetry and scaling equivalences for scaled period lattice membership
-and combines them with theta-function hypotheses to establish a torsion descent statement.
+Use symmetry and scaling of the period lattice together with the theta evaluation hypotheses to express
+the target theta function field as the linearly disjoint compositum of the fixed subfields over ℚ̄.
 -/
 
 module

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that points reducing to the singular point on a suitably normalized p-adic curve
-force high divisibility of y and the cubic, via a discriminant scaling identity giving p⁷
-divisibility.
+For type I₀*, derive divisibility conditions on y and the cubic at a point with singular
+reduction. Use the discriminant scaling identity and the hypothesis that p⁷ does
+not divide the cubic discriminant to cover these points by at most three classes.
 -/
 
 module

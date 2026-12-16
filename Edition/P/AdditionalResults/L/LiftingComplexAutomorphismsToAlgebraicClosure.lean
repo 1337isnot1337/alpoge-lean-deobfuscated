@@ -1,6 +1,6 @@
 /- Reading edition
-Lifts a field automorphism of ℂ fixing a subfield to an automorphism of the algebraic
-closure of ℚ over K, proving the lift is compatible with the embedding and multiplicative.
+Restrict a complex automorphism along the embedding e of ℚ̄ into ℂ. If it fixes a subfield containing
+e(K), the resulting automorphism of ℚ̄ fixes K. Check compatibility with e and composition.
 -/
 
 import P.AdditionalResults.P.ProfiniteGaloisRepresentationData

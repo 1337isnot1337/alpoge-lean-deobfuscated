@@ -1,7 +1,7 @@
 /- Reading edition
-Develops closure properties of scaled period lattice membership under addition,
-divisibility, negation and scaling, then shows balanced torsion parametrizations commute
-with Galois automorphisms matched through theta-function label symmetry.
+Use addition, divisibility and scaling of periods to compare the Galois actions
+on balanced torsion parametrizations. Embed the abelian variety’s function
+field into the fixed field so that its image generates that field over ℚ̄.
 -/
 
 module

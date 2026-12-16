@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that roots of nonzero univariate integer polynomials lie in an algebraically closed
-characteristic-zero base field and transports algebraic size bounds across reindexing.
+Deduce the size bound for a universal point from a finite-index model for closed subgroups and
+a bounded generic lift. The proof uses homogeneous evaluation and algebraicity of coordinates.
 -/
 
 module

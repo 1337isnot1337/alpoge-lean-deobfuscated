@@ -1,7 +1,7 @@
 /- Reading edition
-Shows naturals and integers have valuation at most one, a small natural has a small prime
-factor, algebraic integers are integral, and maps between algebraic characteristic-zero
-fields are algebraic.
+Show that elements integral over ℤ have valuation at most one and extract
+a prime of value less than one from a nonzero natural of small value.
+Combine this with extension of valuations to obtain the finite-place facts.
 -/
 
 module

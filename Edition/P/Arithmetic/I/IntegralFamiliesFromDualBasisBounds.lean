@@ -1,6 +1,6 @@
 /- Reading edition
-Combines valuation estimates for regular differentials with linear independence of
-parameter powers to construct integral families under a subsingleton index hypothesis.
+When the index type is a subsingleton, use independence of parameter powers to construct integral
+families. In the other case, apply valuation estimates for the coefficients of regular differentials.
 -/
 
 module

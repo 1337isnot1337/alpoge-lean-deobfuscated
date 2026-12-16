@@ -1,7 +1,7 @@
 /- Reading edition
-Defines successive reductions from prime selection through Witt vanishing and period
-independence to height algebraicity, then combines them to obtain a Laurent frame height
-relation.
+Pass from prime selection through uniform Witt vanishing to weighted
+and unweighted small homogeneous relations. Use the degree-one and
+general period transfer bounds to obtain a bounded relation on t.
 -/
 
 import P.Vojta.P.ProjectiveLevelBoundAssembly

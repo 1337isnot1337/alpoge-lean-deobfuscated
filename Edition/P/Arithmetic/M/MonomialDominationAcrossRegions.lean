@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes that monomial domination passes to subsets and finite unions, then applies an
-estimate away from edge roots to maximal weight regions.
+Show that monomial domination passes to subsets and binary unions. Away from edge roots the Newton step either
+gives domination on a sector or decreases both the positive slope and the trailing degree of its edge polynomial.
 -/
 
 module

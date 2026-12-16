@@ -63,13 +63,13 @@ theorem large_parameter_bounds_contradiction {B A p k d h ϖ l : ℝ} {E D : ℕ
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [NumberField K] {ι : K →+* ℂ} {τ : ℍ} {φ : ModMatrix p}
 
-theorem exists_j_preimage_of_interpretation (hE : Ext) (S : TracelessCMWitness ι τ φ) : ∃ j, ι j = modularJ τ := (hE K ι).2 _ fun σ h => by
+theorem exists_j_preimage_of_interpretation (hE : Ext) (S : TracelessNonCMWitness ι τ φ) : ∃ j, ι j = modularJ τ := (hE K ι).2 _ fun σ h => by
   obtain ⟨P, P', M, c, rfl, a, r, -⟩ := S.fix σ h
   rw [conjugate_j_of_translation r, a]
 
-theorem false_of_height_bound (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionIntegralDistinct) (hC : GaloisConjugateTorsion) (hA : QuadraticLogRootDiscriminantBound) (hI : CMHeightBound) {A E d : ℕ}
+theorem false_of_height_bound (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionIntegralDistinct) (hC : GaloisConjugateTorsion) (hA : QuadraticLogRootDiscriminantBound) (hI : NonCMPrimeWeightBound) {A E d : ℕ}
     (H : GaloisImages2.ArithBounds A E) (hPLarge4 : 37 ≤ p) (hp : (A + E + 10 ^ 80 : ℝ) ^ (10 ^ 10 * (E + 4)) ≤ p)
-    (hd : (A + E + 10 ^ 80) ^ 3 * d ≤ primeWeight2 φ) (hK : finrank ℚ K ≤ 60 * d) (S : TracelessCMWitness ι τ φ) (ce : IsogenyDegreeCompatible p τ) {j : K}
+    (hd : (A + E + 10 ^ 80) ^ 3 * d ≤ primeWeight2 φ) (hK : finrank ℚ K ≤ 60 * d) (S : TracelessNonCMWitness ι τ φ) (ce : IsogenyDegreeCompatible p τ) {j : K}
     (hj : ι j = modularJ τ) (hϖ : p * badReductionHeight p j ≤ finrank ℚ K * (ht j + ht j)) : False := by
   obtain ⟨P, rfl⟩ := exists_frame_tau_eq τ
   obtain ⟨K₁, _, _, ι₁, f₁, a, ha, e₁, d₁⟩ := exists_nth_root_extension_degree_le ι (a := j) three_ne_zero ((modularJ_eq P).symm.trans hj.symm)
@@ -84,7 +84,7 @@ theorem false_of_height_bound (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionI
     exact ⟨⟨P, P, _, c * c', rfl, rfl, t, by rw [Matrix.mul_assoc, k, Matrix.mul_smul, ← Matrix.mul_assoc, k',
       Matrix.smul_mul, smul_smul, Matrix.mul_assoc]⟩, t.1, t.2.1⟩)
     fun σ h => ⟨S.fix σ fun x => by rw [← e₁, ← e₂, h], by rw [← ha, ← e₂, h], by rw [← hb, h]⟩
-  have S' : TracelessCMWitness (ι₂.comp L.subtype) P.τ φ := ⟨S.cm, S.ne, S.tr, fun σ h => ((hL σ).1 h).1⟩
+  have S' : TracelessNonCMWitness (ι₂.comp L.subtype) P.τ φ := ⟨S.cm, S.ne, S.tr, fun σ h => ((hL σ).1 h).1⟩
   obtain ⟨i, hi⟩ := exists_j_preimage_of_interpretation hE S'
   obtain ⟨u, hu⟩ := (hE L (ι₂.comp L.subtype)).2 P.c₄ fun σ h => ((hL σ).1 h).2.1
   obtain ⟨v, hV⟩ := (hE L (ι₂.comp L.subtype)).2 P.c₆ fun σ h => ((hL σ).1 h).2.2
@@ -109,14 +109,14 @@ theorem false_of_height_bound (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionI
   · have : (finrank ℚ K : ℝ) ≤ 60 * d := by exact_mod_cast hK
     nlinarith
 
-theorem wittLiftWithBasis_holds (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionIntegralDistinct) (hC : GaloisConjugateTorsion) (hT : GaloisImageCMReduction) (hM : CompatibleCMExists) (hD : Dual) (hP : BadReductionHeightBound2)
-    (hA : QuadraticLogRootDiscriminantBound) (hI : CMHeightBound) : GaloisImages2.UniformBoundStatement5 := fun A E H F _ _ W _ cm p hp => by
+theorem wittLiftWithBasis_holds (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionIntegralDistinct) (hC : GaloisConjugateTorsion) (hT : NonCMGaloisImageReduction) (hM : CompatibleNonCMWitnessExists) (hD : Dual) (hP : BadReductionHeightBound2)
+    (hA : QuadraticLogRootDiscriminantBound) (hI : NonCMPrimeWeightBound) : GaloisImages2.UniformBoundStatement5 := fun A E H F _ _ W _ cm p hp => by
   have := Fact.mk hp
   have d1 : 1 ≤ finrank ℚ F := finrank_pos
   have hOneLeB11 : 1 ≤ A + E + 10 ^ 80 := by omega
   have key : ∀ n, 2 ≤ n → n ≤ 4 → (A + E + 10 ^ 80) ^ (10 ^ 10 * (E + 4)) * finrank ℚ F ^ n < p → 37 ≤ p ∧
       ∀ (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (φ : ModMatrix p), finrank ℚ K ≤ 60 * finrank ℚ F →
-        TracelessCMWitness ι τ φ → φ.det = 0 ∧ n ≠ 4 := fun n hArg hBound h => by
+        TracelessNonCMWitness ι τ φ → φ.det = 0 ∧ n ≠ 4 := fun n hArg hBound h => by
     have c := (Nat.le_mul_of_pos_right _ (by positivity)).trans h.le
     have hPLarge4 : 37 ≤ p := le_trans (by omega) ((Nat.le_self_pow (by omega) _).trans c)
     refine ⟨hPLarge4, fun K _ _ ι τ ψ hK S₀ => by_contra fun z => ?_⟩

@@ -1,7 +1,7 @@
 /- Reading edition
-Combines eventual periodicity of integral polynomial sections with a sublinear bound on
-missed values to show that finitely many sections cover every sufficiently large natural
-number.
+For polynomial sections over ℚ, coverage by integer-valued evaluations
+in the sector is eventually periodic. Combine this with a sublinear
+count of missed values to cover all sufficiently large natural numbers.
 -/
 
 module

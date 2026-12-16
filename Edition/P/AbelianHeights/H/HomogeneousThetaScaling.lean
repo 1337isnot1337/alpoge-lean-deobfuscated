@@ -1,7 +1,7 @@
 /- Reading edition
-Uses that homogeneous polynomials scale by the d-th power under coordinate rescaling,
-together with theta-function axioms and density, to establish a projective scaling
-property of theta coordinates.
+Scale homogeneous polynomials in the theta coordinates and use density to
+construct a generic theta point. Its zeroth coordinate is one, its entries
+generate the field and its homogeneous relations are the theta relations.
 -/
 
 module

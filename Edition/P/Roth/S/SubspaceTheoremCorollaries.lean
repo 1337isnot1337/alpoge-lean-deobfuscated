@@ -1,7 +1,7 @@
 /- Reading edition
-Combines quantitative subspace-type hypotheses with component lemmas to derive explicit
-and computable bounds for recursions, rounding, polynomials, unit equations, abc-type
-sums, recurrences and binary forms.
+Derive bounds for linear forms, simultaneous approximation and polynomial
+roots from quantitative subspace estimates. Use zero-sum estimates to treat
+abc, exponential recurrences and weighted sums, tracking computability.
 -/
 
 module

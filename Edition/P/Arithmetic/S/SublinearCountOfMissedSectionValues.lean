@@ -1,6 +1,6 @@
 /- Reading edition
-Combines sparse counts off an auxiliary curve with bounds on values missed by polynomial
-sections on the curve to obtain a sublinear exceptional count.
+Combine a power saving off the curve with a square-root count on the curve. Eventual periodicity then rules
+out any missing values beyond a threshold, so the sections cover all sufficiently large natural numbers.
 -/
 
 module

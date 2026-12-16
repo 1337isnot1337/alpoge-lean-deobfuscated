@@ -1,7 +1,7 @@
 /- Reading edition
-Studies triple forms attached to models over a number field, showing nonvanishing, scalar
-compatibility and proportionality of regular models, then combines tower-stage models and
-Galois descent to prove the regular model statement.
+Prove nonvanishing, scalar compatibility and proportionality for
+regular models of top forms. Choose a finite Galois compositum containing
+the required coefficients and descend a regular model from it.
 -/
 
 module

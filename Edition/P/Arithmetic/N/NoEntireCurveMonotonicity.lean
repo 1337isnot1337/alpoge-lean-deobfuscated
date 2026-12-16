@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that the absence of nonconstant entire curves in a set of points passes to every
-subset, and starts a conditional height-gap implication by writing the dimension as a
-successor.
+Pass the absence of nonconstant entire curves to subsets.
+Apply the valuative and general transfer hypotheses to
+the cone and its function field to obtain the height gap.
 -/
 
 import P.Arithmetic.P.ProjectiveHeightReductionCriteria

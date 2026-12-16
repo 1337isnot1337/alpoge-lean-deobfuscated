@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the Frobenius prime pair sets are finite and nonempty, and that exponentiating the
-Artin logarithmic series of the constant character one recovers the Dedekind zeta function
-for Re s > 1.
+Show the sets of Frobenius prime pairs are finite. In a Galois extension
+they are nonempty, and exponentiating the Artin logarithmic series of the
+constant character one gives the Dedekind zeta function for Re s > 1.
 -/
 
 module

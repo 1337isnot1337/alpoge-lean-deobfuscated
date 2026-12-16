@@ -1,6 +1,6 @@
 /- Reading edition
-Re-exports a smooth hypersurface result and an imported logarithmic hyperbolic bound under
-a common namespace, whose precise content depends on externally defined predicates.
+Export the invariant form metric result and the following rigidity statement. For d ≥ 3, arbitrarily
+short chains between two forms imply that an invertible linear substitution relates them.
 -/
 
 import P.Hypersurfaces.M.MetricAndHyperbolicityAssembly

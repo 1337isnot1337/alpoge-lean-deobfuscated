@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that a p-adic Weierstrass curve whose a3, a4, a6 and b2 are divisible by p can be
-changed by a shear r = s substitution so all five coefficients become divisible by p.
+Use a shear with parameter s and r = t = 0 to make all five coefficients divisible by p where
+needed. For starred types the identity suffices. The change preserves each Tate form outside type I.
 -/
 
 module

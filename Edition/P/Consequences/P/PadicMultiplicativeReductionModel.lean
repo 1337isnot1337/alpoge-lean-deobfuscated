@@ -1,6 +1,6 @@
 /- Reading edition
-For a p-adic Weierstrass curve with p dividing Δ but not c4, finds a coordinate change
-making the model special with b8 associated to Δ, via explicit c4 polynomial identities.
+At a prime dividing Δ but not c₄, change variables to make b₂ a unit and b₈ a divisor of
+both b₄ and b₆. Show that the new b₈ is associated to the original nonzero discriminant.
 -/
 
 module

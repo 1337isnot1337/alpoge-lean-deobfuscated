@@ -1,7 +1,7 @@
 /- Reading edition
-Shows numbers with multiplicative height below 2 are integral with bounded minimal
-polynomial coefficients, hence lie in a finite set. Pigeonhole on powers then yields that
-sufficiently small height forces a root of unity.
+In a fixed number field, bound the minimal polynomial coefficients of
+elements of small height to obtain a finite set. Comparing powers then shows
+that a nonzero element of sufficiently small height is a root of unity.
 -/
 
 module

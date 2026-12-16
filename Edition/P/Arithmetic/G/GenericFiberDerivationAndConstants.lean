@@ -1,6 +1,6 @@
 /- Reading edition
-Extends both polynomial partial derivatives to the fraction field and combines them into a
-derivation with constant field ℚ(f) when f is closed and has positive y-degree.
+Extend both partial derivatives to the fraction field. If f has positive y-degree and ℚ(f) is relatively
+algebraically closed there, construct a derivation sending x to one whose constant field is exactly ℚ(f).
 -/
 
 module

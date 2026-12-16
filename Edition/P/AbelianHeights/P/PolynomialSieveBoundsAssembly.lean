@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles four component results to prove the polynomial sieve statement, which replaces
-one frame coordinate by an element far from p-th powers while keeping a valid frame.
+Use residue derivations to exchange a coordinate of a sharp frame. An integral element u with valuation
+of u − tᵖ at least one for every t can replace some coordinate to give a bounded differential frame.
 -/
 
 module

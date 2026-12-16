@@ -80,7 +80,7 @@ theorem exists_cm_torsion_model (hΔ : W.Δ ≠ 0) (c : GaloisImages2.WithoutCom
     (e : (Fin 2 → ZMod p) →+ GeometricPoints W) (r : _ →* GL (Fin 2) (ZMod p)), IsTorsionBasis W p e ∧
     (∀ g v, galoisAction W g (e v) = e ((r g).1 *ᵥ v)) ∧ ∀ (K : IntermediateField F (AlgebraicClosure F)) φ, φ ≠ 0 →
       φ.trace = 0 → (∀ g ∈ K.fixingSubgroup, ∃ t : ZMod p, (r g).1 * φ = t • (φ * (r g).1)) →
-      TracelessCMWitness (f.comp (algebraMap K _)) τ φ := by
+      TracelessNonCMWitness (f.comp (algebraMap K _)) τ φ := by
   obtain ⟨ι⟩ : Nonempty (F →+* ℂ) := inferInstance
   obtain ⟨f, rfl⟩ := exists_algebraicClosure_extension ι
   have D : (W.map (f.comp (algebraMap F _))).Δ ≠ 0 := by rw [W.map_Δ]; exact (_root_.map_ne_zero _).2 hΔ
@@ -142,7 +142,7 @@ theorem exists_smul_of_det_zero {ψ : ModMatrix p} (d : ψ.det = 0) {w : Fin 2 �
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hi]
   fin_cases i <;> fin_cases j <;> simp [k]
 
-theorem galoisImageCMReduction_holds : GaloisImageCMReduction := fun F _ _ W _ p _ _ c => ⟨full_of_unramified W.isUnit_Δ.ne_zero, fun h => by
+theorem galoisImageCMReduction_holds : NonCMGaloisImageReduction := fun F _ _ W _ p _ _ c => ⟨full_of_unramified W.isUnit_Δ.ne_zero, fun h => by
   obtain ⟨f, τ, e, r, b, hr, S⟩ := exists_cm_torsion_model (p := p) W.isUnit_Δ.ne_zero c
   suffices ∃ (K : IntermediateField F (AlgebraicClosure F)) (φ : ModMatrix p), 0 < finrank F K ∧ finrank F K ≤ 60 ∧
       φ ≠ 0 ∧ φ.trace = 0 ∧ (∀ g ∈ K.fixingSubgroup, ∃ t : ZMod p, (r g).1 * φ = t • (φ * (r g).1)) ∧

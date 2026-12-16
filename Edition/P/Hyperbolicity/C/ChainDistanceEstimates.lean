@@ -1,7 +1,7 @@
 /- Reading edition
-Proves rescaling and concatenation properties of chains connecting points through
-holomorphic discs, then bounds chain lengths between nearby chart points so that nearby
-points are joined by short chains.
+Rescale and concatenate chains of holomorphic discs. For
+x near x₀, connect A x₀ to a nonzero scalar multiple of A
+x by a short chain in S and obtain the reverse estimate.
 -/
 
 import P.Hyperbolicity.L.LogConeMetricsAndExtremalDisks

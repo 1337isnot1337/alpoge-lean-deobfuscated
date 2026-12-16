@@ -1,7 +1,7 @@
 /- Reading edition
-Combines a Gaussian filtration model, cone‑preserving basic joins, a parameter
-characterization, and the degree estimate with constant 2000 to establish the full package
-of inputs unconditionally.
+Build an arithmetic model whose filtration preserves joins. Combine
+it with degree theory, the estimates with constant 2000 and the
+parameter characterization to obtain the field theory inputs.
 -/
 
 module

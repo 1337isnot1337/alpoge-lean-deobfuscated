@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that any valuation ring of the function field containing the constants has a center
-on the proper variety, using an equidistant center lemma derived from properness.
+Apply the existence part of the valuative criterion for properness to find a
+center for every valuation ring of the function field that contains the constants.
 -/
 
 module

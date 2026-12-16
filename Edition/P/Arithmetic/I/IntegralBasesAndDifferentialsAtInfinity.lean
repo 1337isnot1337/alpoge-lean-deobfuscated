@@ -1,6 +1,6 @@
 /- Reading edition
-Combines denominator clearing, trace integrality and valuation estimates to derive a
-polynomial support dichotomy from the function field integral dichotomy.
+Clear denominators and use trace integrality to pass to the generic fibre. Obtain either an independent
+polynomial family bounded at infinity or two independent generic differentials at infinity.
 -/
 
 module

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves companion matrices of ∏(X − aᵢ) give characteristic polynomials ∏(X − h(aᵢ)),
-bounds generic polynomial coefficients, shows number-field embedding matrices are
-nonsingular, and evaluates polynomials at dual numbers.
+If C is the companion matrix of ∏(X − aᵢ), then h(C) has characteristic
+polynomial ∏(X − h(aᵢ)). Bound coefficients, prove nonsingularity
+of embedding matrices and evaluate polynomials on dual numbers.
 -/
 
 import P.Arithmetic.R.RootInvariantNaturalityAndDegreeBounds

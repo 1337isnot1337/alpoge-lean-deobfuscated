@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a Hall type bound |x| ≤ C·|x³−y²|^(2+1/(m+1)) from an abc inequality, via a power
-bound on x and the algebra of the exponent ε = 1/(36c+5).
+Use the abc inequality with ε = 1/(36m + 41) to bound a power of x. Rearranging
+the exponents yields Hall’s bound |x| ≤ C |x³ − y²|^(2 + 1/(m + 1)).
 -/
 
 module

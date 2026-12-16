@@ -1,7 +1,7 @@
 /- Reading edition
-Proves integrality, finiteness, base change and multiplier valuation lemmas for
-transcendental frames. Combines algebraic closedness of the base with finiteness over
-coordinates to produce descent to number field models.
+Use relative algebraic closedness of the number field in the function field,
+finiteness over coordinates and compatibility of top forms to descend models.
+Track integrality and the valuation of the multiplier under base change.
 -/
 
 module

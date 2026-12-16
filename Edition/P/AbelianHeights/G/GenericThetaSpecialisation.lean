@@ -1,7 +1,7 @@
 /- Reading edition
-Homogenizes polynomials in theta coordinates and shows that at generic points the abstract
-generators specialize to theta quotients, giving evaluation homomorphisms into ℂ under
-which linearly independent relations force vanishing coefficients.
+Homogenize theta polynomials and specialize their coordinates to theta
+quotients at generic points. Use linear independence of the evaluations to
+force the coefficients of a relation to vanish and obtain linear disjointness.
 -/
 
 module

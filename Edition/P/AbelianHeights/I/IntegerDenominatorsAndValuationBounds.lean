@@ -1,7 +1,7 @@
 /- Reading edition
-Collects elementary facts about valuations with x·y = 1, finds a nonzero integer with
-small valuation at finitely many primes, and combines these power bounds into a local
-lower bound statement.
+Clear finitely many local obstructions using a nonzero integer. Convert the local
+power inequalities into a global upper bound for the form ideal height in terms of
+the fractional ideal norm and archimedean norms, with an additive error of one.
 -/
 
 module

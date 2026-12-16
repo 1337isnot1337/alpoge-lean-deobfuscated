@@ -1,7 +1,7 @@
 /- Reading edition
-Bundles arithmetic, degree, addition-law, window-convention and base-change hypotheses
-into one structure, and shows these give Galois number fields limit data whose height
-parameter is arbitrarily large.
+Collect a join-preserving model with Frobenius-invariant dimension, a degree
+theory with estimates of constant 2000, and the window and base-change
+assumptions. Deduce limit data of unbounded height over Galois number fields.
 -/
 
 module

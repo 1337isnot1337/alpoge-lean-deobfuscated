@@ -1,6 +1,6 @@
 /- Reading edition
-Combines perturbed equation and evaluation reductions with shifted coefficient and inverse
-Jacobian bounds, using compatibility of universal Witt jet substitution with evaluation.
+Control coefficients and translations in the Witt filtration. Combine bounds on shifted coefficients
+and the inverse Jacobian with the perturbed equation and evaluation lemmas to estimate the jet.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions

@@ -1,6 +1,6 @@
 /- Reading edition
-Sets up integer lifts, tangent data and height bounds on a graph variety to derive the
-Jacobian estimate bounding g1 and g2 cross derivatives by budget^ε·|g1g2| off a curve.
+Lift the graph and its tangent data to derive a bound on the Jacobian determinant
+of g₁ and g₂. Its size is at most C times the budget to the power ε times |g₁ g₂|.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that b8 has exact p-adic order n + 4 for positive n under the star coefficient
-conditions and an additional hypothesis.
+For n ≥ 1 with the prescribed star orders, b₈ has p-adic order n + 4. For
+odd n assume p^(n+4) ∤ b₆, and for even n assume p^(n+5) ∤ a₄² − 4a₂a₆.
 -/
 
 module

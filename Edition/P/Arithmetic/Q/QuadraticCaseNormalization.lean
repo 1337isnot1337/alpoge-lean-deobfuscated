@@ -1,6 +1,6 @@
 /- Reading edition
-Computes the value of a normalized general bivariate quadratic at integer points and
-reduces a bijective quadratic pairing polynomial to that explicit normal form.
+Evaluate a general bivariate quadratic at integer arguments. Use the line and sparsity
+hypotheses to reduce a quadratic pairing polynomial to the form 2f = (x + y)² + dx + ey + g.
 -/
 
 module

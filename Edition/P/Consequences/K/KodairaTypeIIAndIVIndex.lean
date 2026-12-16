@@ -1,6 +1,6 @@
 /- Reading edition
-Computes the component index for p-adic Weierstrass curves of Kodaira types II, III and IV
-through divisibility arguments on a4, a6 and b8 at singular reduction points.
+Use coefficient divisibility at points with singular reduction to bound
+the number of cosets needed to cover them in Kodaira types II, III and IV.
 -/
 
 module
