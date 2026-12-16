@@ -443,6 +443,47 @@ Given $a_0+a_1=0$, `omega` gives $a_1=-a_0$; all $\mathrm{natAbs}$ are equal (`F
 The discriminant identity is `log_abs_discr_rat` ([lines 81–82](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L81-L82), `w863121`, `P.M82843 75–76`): rewrite by `NumberField.discr_rat` and `simp`.
 Over $\mathbb Q$ the factor $\Delta_{\mathbb Q}=1+\log|\operatorname{discr}\mathbb Q|$ in the uniform bound is therefore just $1$, which is what makes the exponentiation in `P.M22364` produce $\exp(A(j,1,t))$ with no extra discriminant factor.
 
+### The height-four shift $380$ in `P.M15024`
+
+It remains to bound the proximity constant itself.
+`ImportedBelow h y c a` means $a\le2^{2^{T_h(y+c)}}$ ([`ExplicitTowerBoundsForAbcConstants.lean` line 31](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L31), `w098372`, `P.M26213 26`).
+Its algebra is: `.mono` widens $c$; `.pow e` sends $c\mapsto c+e$; `.mul`/`.add` send $(c,c')\mapsto\max(c,c')+2$; `.exp` sends $h\mapsto h+1$; `.up` sends $h\mapsto h+1$ at the same $c$ (via $a\le2^a$); `.absorb_shift`/`.restore_shift` move $c$ between the shift and the base $y$ ([lines 35–63](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L35-L63), `P.M26213 30–58`).
+Constants $\le2^{20}\le2^y$ (for $y\ge20$) sit at shift $0$ via `tower_bound_of_le_two_pow_twenty` ([line 40–41](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L40-L41), `P.M26213 35–36`); in `P.M15024`, `below_of_le_two_pow` ($a\le2^y\Rightarrow$ shift $0$, [line 53](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L53), `w790401`, `P.M15024 48`) and `below_of_le_base` ($a\le y\Rightarrow$ shift $0$, [lines 55–56](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L55-L56), `w719995`, `P.M15024 50–51`) supply the parameters.
+
+Validity and numerics are separate statements about the same constant.
+[`default_kappa39_valid`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L20-L25) (`w582772`, `P.M15024 15–20`) is the term `bound_chain_of` ([`SubspaceAndUnitEquationBoundAssembly.lean` lines 50–55](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L50-L55), `w426400`, `P.M47743 45–50`) fed with `default_kappa30_valid` and twelve further subspace/wedge/scaling inputs, concluding `UniformZeroSumProximityBound (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant)`.
+[`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L14-L15) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$:
+
+$$
+8n^2(t+1)\cdot B\cdot(G(n,n{+}1,d,s,u)+1)+4^nn(2\cdot0+n+1),
+$$
+
+where $B=(C_3+C_7+\mathrm{exponentFn}(d)+1)(0+1)(n+R+1)(d+1)(R^n+1)$ at $R=n+1$, $s=n^2(t+1)-1$, $u=2R^nn^2(n+R+1)(t+1)-1$ ([lines 139–143](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L139-L143), `w414760`, `P.M85490 133–137`).
+The wedge constant itself is $(C_3+C_9+1)(n+R+2)^2(d+1)(n!+1)(s+1)(1+\sum_{k<n}\mathrm{boundFun}\binom nk(R^n)d(\cdots)u)$ ([lines 98–100](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L98-L100), `w235643`, `P.M85490 92–94`).
+`default_kappa39_below` bounds exactly this expression by $T_4$; it never uses validity.
+
+Upstream, `defaultKappa30` is bounded at height $4$, shift $340$.
+[`default_kappa30_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L253-L263) (`w711293`, `P.M15024 248–258`) feeds `kappa22_below` (`totalSize`, height $3$ shift $150$, [lines 213–228](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L213-L228), `w221187`, `P.M15024 208–223`) into $5\cdot\mathrm{totalSize}^2$ (shift $160$, height $3$), then `block_size_tower_bound` (shift $30$ at the absorbed base, restoring to $190$), then `PolyBounds2.imported_below_succ_default` (height $+1$, shift $130$ at the absorbed base $y+190$, restoring to $320$; [lines 42–44](../Edition/P/Arithmetic/D/DoubleExponentialPrimeDefectBound.lean#L42-L44), `w539477`, `P.M79380 36–38`).
+The final expression also includes `kappa28_below` (`compositeKappa`, height $1$ shift $90$, [lines 230–251](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L230-L251), `w755211`, `P.M15024 225–246`) raised by `.up` three times, the block-size argument raised once, the argument $u$ raised four times, squared parameter factors, and slot constants at height $4$; successive `.add`/`.mul` ($+2$ each) are absorbed by `.mono` to $340$.
+
+[`kappa37_succ_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L265-L297) (`w680358`, `P.M15024 260–292`) bounds the wedge constant $G$ at $R=n+1$, height $4$, shift $370$.
+Its $n$ summands are each `defaultKappa30 (n.choose k) ((n+1)^n) d (2*(n+(n+1)+1)*(s+1)-1) u`, bounded at base $y+20$ (all inputs absorbed: $\binom nk\le2^n\le2^y$, $(n+1)^n$ by `pow_below_of_le_base`, $d$, and the two displayed parameters) and restored to shift $20+340=360$ ([lines 275–279](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L275-L279), `P.M15024 270–274`).
+Summing over $n$ values (`Finset.sum_le_card_nsmul`, then one `.mul` by $n$) gives the sum at shift $362$ ([lines 283–286](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L283-L286), `P.M15024 278–281`).
+The polynomial prefactors are bounded at height $0$: `secondMinkowskiConstant n (n+1) d` at shift $12$ ([lines 287–289](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L287-L289), `P.M15024 282–284`), `reducedBasisConstant integralApproximationDegreeFactor n (n+1) d` $=2^n\cdot n+n^2+n\cdot(2d(d+1))$ at shift $10$ ([lines 290–292](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L290-L292), `P.M15024 285–287`), and $n!$ at shift $0$ via $n!\le n^n$ (`Nat.factorial_le_pow`, [lines 293–294](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L293-L294), `P.M15024 288–289`).
+Multiplying $(C_3+C_9+1)\cdot(n+(n+1)+2)^2\cdot(d+1)\cdot(n!+1)\cdot(s+1)$ by $(1+\text{sum})$, with the height-$0$ prefactor raised by `.up` four times to height $4$ ([lines 295–297](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L295-L297), `P.M15024 290–292`), and widening, gives shift $370$.
+
+Finally [`default_kappa39_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L299-L325) (`w407082`, `P.M15024 294–320`) assumes $20\le y$, $n\le y$, $d\le y$ and $t$ at height $0$ shift $0$, and proves the displayed `importedKappa39 … n d t` is `ImportedBelow 4 y 380`.
+Height-$0$ inputs: $n,d$ (shift $0$), $(n+1)^n$ (shift $0$, `pow_below_of_le_base`, [lines 58–64](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L58-L64), `w354050`, `P.M15024 53–59`), $n+(n+1)+1$ (shift $10$), $s=n^2(t+1)-1$ (shift $10$, [lines 308–309](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L308-L309), `P.M15024 303–304`), and $u=2(n+1)^nn^2(n+(n+1)+1)(t+1)-1$ (shift $20$, [lines 310–311](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L310-L311), `P.M15024 305–306`); the two subtractions are discharged by `.of_le2 (Nat.sub_le _ _)`.
+`secondMinkowskiConstant` is at shift $12$ ([lines 312–314](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L312-L314), `P.M15024 307–309`) and `wedgeRigidityConstant secondMinkowskiConstant n (n+1) d` at shift $20$ ([lines 315–317](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L315-L317), `P.M15024 310–312`).
+The bracket $B$ (with `integralPointScalingConstant d` built as $2d+2$ and the $C_S\equiv0$ factor as $(0+1)$) is at shift $40$ ([lines 318–321](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L318-L321), `P.M15024 313–316`).
+
+The last line is now forced by the combinator arithmetic.
+The prefix $8n^2(t+1)$ is at height $0$ shift $6$ (pow $2$, mul $+2$, mul $+2$); times $B$ (shift $40$) gives shift $42$; `.up` four times gives height $4$, shift $42$.
+`hG.add (slotLabels 1)` is height $4$, shift $\max(370,0)+2=372$; multiplying gives shift $\max(42,372)+2=374$.
+The second summand $4^nn(2\cdot0+n+1)$ is at height $0$ shift $8$, raised to height $4$ at shift $8$ ([lines 323–325](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L323-L325), `P.M15024 318–320`).
+One `.add` gives $\max(374,8)+2=376$, and `.mono (by decide)` widens it to the stated $380$ — the $4$ of slack is the only rounding in the whole height-$4$ bound.
+Feeding this at base $y+10$ through `default_kappa40_zero_below` (already traced above) then yields shift $400$, i.e. $U(j,d,0)\le2^{2^{T_4(y+400)}}=T_6(y+400)$ after the two definitional exponentiations in `ImportedBelow`.
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.
