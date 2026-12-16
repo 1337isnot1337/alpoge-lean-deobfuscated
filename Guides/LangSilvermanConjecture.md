@@ -396,10 +396,46 @@ relative bound
 ([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L14-L51))
 then applies. Its proof writes the discriminant of $L$ through the norm $n$ of the
 different ideal. A prime dividing $n$ ramifies, so it divides $N$. Each prime
-exponent in the discriminant is at most $[L:\mathbb Q]^2$, cited by statement, so
+exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next, so
 $n$ divides $N^{[L:\mathbb Q]^2}$ and $\log n\le[L:\mathbb Q]^2\log N$. The tower
 formula for discriminants identifies $[L:\mathbb Q]$ times the normalized difference with $\log n$, which
 gives the stated bound with room to spare.
+
+*Why each prime exponent is at most the degree squared.*
+[discr_factorization_le_degree_sq](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L225-L246)
+(`P.M45138 220–241`) proves it for any number field $K$ of degree $n$ and any
+prime $p$, with no hypothesis. Put $q=p^n$, so $n<q$. The absolute discriminant
+is the norm of the different ideal, and the norm of $(q)$ has $p$-exponent
+exactly $n\cdot n$. So it suffices to compare the different with $(q)$ prime by
+prime.
+
+1. **Reduction to primes above $p$.** If every prime $P$ above $p$ occurs in the
+   different at most as often as in $(q)$, then the $p$-exponents of the norms
+   compare the same way
+   ([absNorm_factorization_le_of_counts](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L173-L223), `P.M45138 168–218`).
+   The factors above $p$ multiply to a divisor of $(q)$, and the other factors
+   have norm prime to $p$.
+2. **A nonzero idempotent modulo $q$.** Write $(q)=P^jQ$ with $Q$ prime to $P$,
+   and suppose $P^j$ divides the different. The Chinese remainder theorem gives
+   $x\in Q$ with $1-x\in P^j$. Then $x^2-x\in(q)$ but $x\notin(q)$, so
+   $1\otimes x$ is a nonzero idempotent of $\mathbb Z/q\otimes\mathcal O_K$
+   ([lines 116–159](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L116-L159)). That ring is free of rank $n$ over
+   $\mathbb Z/q$, and $\mathbb Z/q$ is local because every element is a unit or
+   reduces to $0$ modulo $p$
+   ([isLocalRing_zmod_prime_pow](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L16-L33), `P.M45138 11–28`).
+3. **Its trace is a small positive integer.** Over a local ring, multiplication
+   by a nonzero idempotent is a projection whose image is a free summand. Its
+   trace is the rank $r$ of that image, with $1\le r\le n$
+   ([trace_idempotent_eq_bounded_rank](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L35-L73), `P.M45138 30–68`). The
+   trace commutes with base change to $\mathbb Z/q$
+   ([trace_baseChange_zmod](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L77-L84), `P.M45138 72–79`), so
+   $\operatorname{Tr}(x)\equiv r\pmod q$. Since $0<r\le n<q$, $q$ does not
+   divide $\operatorname{Tr}(x)$.
+4. **Contradiction.** For $x\in Q$ with trace outside $(q)$, the library lemma
+   `not_dvd_differentIdeal_of_intTrace_not_mem` says $P^j$ does not divide the
+   different. So $P$ occurs in the different fewer than $j$ times
+   ([different_count_lt_prime_pow_count](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L101-L171), `P.M45138 96–166`),
+   and step 1 gives the exponent bound $n^2$.
 
 *Where the integral charts come from.*
 [realization_of_degree_and_period_data](../Edition/P/AdditionalResults/P/PeriodLatticeRealizationAssembly.lean#L12-L42)
