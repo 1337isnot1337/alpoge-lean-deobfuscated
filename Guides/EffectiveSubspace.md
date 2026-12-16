@@ -114,6 +114,29 @@ $$
 \log\bigl(N!\,(k!)^N\bigr)+Nk\,h_L\le Nr(1+r+h_L)\le4^r\,r\,(h_L+r).
 $$
 
+The three helpers in this step are proved as follows. The determinant bounds they call are used at their statements.
+
+**The Cramer matrix.** `w895140` (`P.M25325 92–191`), reading [exists_cramer_matrix_of_wedge_line](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196), collects every $J$ with $L_J\cdot\omega=0$ into a matrix $F$ whose rows are those $L_J$. The kernel of $F$ is the relation space by definition.
+
+The line condition makes that kernel one-dimensional. Rank and nullity then give $\dim\operatorname{span}(\text{rows of }F)+1=N$.
+
+Take an independent subset $s$ of the rows that spans the same space. It has $N-1$ rows. Some unit vector $e_{j_0}$ lies outside their span, since otherwise the span would be everything and its dimension would be $N$. Adjoining $e_{j_0}$ gives $N$ independent rows. Reindexing them by $\mathrm{Fin}\,N$ gives the matrix $A$, and independence of the rows makes $\det A\ne0$.
+
+The Cramer vector $v$ satisfies $Av=\det(A)e_{i_0}$, where row $i_0$ of $A$ is $e_{j_0}$. Every row in $s$ is therefore orthogonal to $v$.
+
+The unit row gives $v_{j_0}=\det A$, so $v\ne0$. Span induction extends the orthogonality from $s$ to every relation row $L_J$. Hence $v$ lies in the relation space, which the line condition identifies with $K\omega$. So $v$ is a nonzero multiple of $\omega$, row $i_0$ is a unit vector, and every other row is a selected wedge $L_J$.
+
+**The minor bound.** `w069745` (`P.M25325 194–211`), reading [abs_wedge_entry_le_prod_sup](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L199-L216), writes the entry $(L_J)_I$ as the determinant of the $k\times k$ matrix with entries $L_{J(a)}$ at the coordinates of $I$. The transpose in the definition does not change the determinant.
+
+Each entry in row $a$ is one coordinate of the form $L_{J(a)}$. It is therefore at most $\|(1,L_{J(a)})\|_w$, since the extra coordinate only enlarges the supremum.
+
+Two determinant bounds finish the estimate. At an archimedean place, the factorial-weighted bound charges one factor of $k!$ for the $k!$ terms of the expansion. At a nonarchimedean place, the ultrametric bound charges nothing, because a sum is at most its largest term. Either way the bound is the product over $a$ of the suprema $\|(1,L_{J(a)})\|_w$, with the constant $k!$ or $1$ as displayed above.
+
+**The factorial estimate.** `w778729` (`P.M36955 107–148`), reading [log_factorial_bound_le](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154), proves the packaged form
+$\log\bigl(N!\,(k!\,e^{h_1 k})^N\bigr)\le4^r r(h_1+r)$ for $1\le k\le r$, $1\le N\le2^r$ and $h_1\ge0$. The bound $m!\le m^m$ gives $\log N!\le N\log N$ and $\log k!\le k\log k$. From $N\le2^r$ and $\log2<1$ comes $\log N\le r$. From $\log k\le k-1$ comes $\log k\le r$.
+
+Expanding the logarithm gives $\log N!+N(\log k!+kh_1)$. The inner bracket is at most $r^2+rh_1$. The total is therefore at most $Nr(1+r+h_1)$. Using $N\le2^r$ once and $1+r+h_1\le2^r(h_1+r)$ once more gives $4^r r(h_1+r)$. At $h_1=h_L$ the left side is $\log(N!(k!)^N)+Nkh_L$, so this is the closing estimate above with no step left over.
+
 **A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` (`P.M63654 96–184`) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
 
 $$
