@@ -318,7 +318,7 @@ v780494	gridSum	declaration	project-11	P.M32817	26	RationalAbc/LocalEstimate/Coe
 v783589	ForAllData	block	project-01	P.M71966	11	Statements.LangSilvermanConjecture	369
 v783589	everyAtom	alias	project-11	P.M56484	74	Integration/Vanishing.lean	29
 v783589	everyAtom	declaration	project-11	P.M41727	31	RationalAbc/LocalEstimate/PairConstraints.lean	35
-v785543	importedMixedShimuraEffectiveBound	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	21
+v785543	importedMixedShimuraEffectiveBound	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	20
 v791575	scaleParameter	body	project-11	P.M09223	28	RationalAbc/Size.lean	28
 v791575	scaleParameter	body	project-11	P.M09223	29	RationalAbc/Size.lean	29
 v791575	scaleParameter	body	project-11	P.M09223	47	RationalAbc/Parameters.lean	18
@@ -1749,7 +1749,7 @@ w337807	compare_scaled_model	body	project-11	P.M98521	80	Integration/Lifts.lean	
 w340002	sourceAlgebraicNumbers	alias	project-11	Statements.MordellPlaneCurvesProved	6	EntryPoints/project-11/MordellPlaneCurves.lean	17
 w340002	sourceAlgebraicNumbers	body	project-11	Statements.MordellPlaneCurvesProved	6	EntryPoints/project-11/MordellPlaneCurves.lean	24
 w340883	pairSum	declaration	project-11	P.M31764	22	RationalAbc/LocalEstimate/Gaussian.lean	35
-w341522	importedPureShimuraEffectiveBound	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	20
+w341522	importedPureShimuraEffectiveBound	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	19
 w341530	LineHeightWith	block	project-02	P.M08516	14	Statements.SharpMordellConjecture	667
 w343941	fixedDegreeProof	alias	project-13	Statements.AbcInequalityRelativeProvedA	17	EntryPoints/project-13/AbcInequalityRelativeA.lean	12
 w343941	fixedDegreeProof	body	project-13	Statements.AbcInequalityRelativeProvedA	17	EntryPoints/project-13/AbcInequalityRelativeA.lean	29
@@ -1983,8 +1983,8 @@ w417270	translationOnComplement	alias	project-11	P.M85002	35	Integration/Elimina
 w417270	translationOnComplement	body	project-11	P.M85002	35	Integration/Elimination.lean	95
 w417471	IsNormalCrossings	block	project-06	P.M92435	49	Statements.VojtaConjecture	334
 w417832	evaluation_mod_prime_power	declaration	project-11	P.M77216	29	Integration/CombineLocalBounds.lean	61
-w418208	importedMixedShimuraZilberPink	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	19
-w418208	importedPureShimuraZilberPink	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	18
+w418208	importedMixedShimuraZilberPink	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	18
+w418208	importedPureShimuraZilberPink	alias	project-zilber-pink	Statements.ZilberPinkConjectureProvedC	6	EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean	17
 w418289	length_sub_preimage_le_relative	declaration	project-11	P.M68730	19	Integration/RelativeLowerBound.lean	48
 w418901	hlog_rad	body	project-11	P.M63695	99	RationalAbc/Factorization.lean	118
 w419758	coarse_coordinate_bounds	declaration	project-11	P.M72799	109	Integration/CellRepresentation.lean	162
