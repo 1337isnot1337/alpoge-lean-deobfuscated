@@ -193,6 +193,96 @@ $$
 
 with integral entries and $x_0,w,m_0$ nonzero. The size bounds include $L_S$. A fifth coordinate supplies the transformed curve equation. These two relations are the inputs to the vanishing rule (`P.M79584 21–23`, `P.M24416 117–122` and `P.M24416 155–163`). The resulting height estimate is stated in `P.M41258 53–58`. The final transfer in `P.M49836 154–183` uses $2+1000+1000+379+41\cdot2^{406}\le2^{420}$, leaving the $L_S$ term visible in the conclusion.
 
+## Three proof chains, unpacked
+
+The sections above compress three substantial arguments into a few displays. This section expands them in the order the files prove them. *Proved* below means proved in the cited reading file. *Imported* means a named lemma or `Prop` used there but proved elsewhere. Line links are to the reading edition of the project named in the heading.
+
+### A. Project 03: both cases discharge the same `R` obligation
+
+#### A.1 The common obligation
+
+The target is not a theorem but a structure field. [`WeightedMonicForm`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L19-L24) records that $F$ is monic of degree $N$ in the root variable $Z$ and that the $Z^i$ coefficient is homogeneous of degree $a(N-i)$ in the binary variables. [`normInAdjoinRoot`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L24-L30) is the norm from the algebra obtained by adjoining a root of $F$. The directional derivative is **coefficientwise** in $U,V$: $\alpha,\beta$ differentiate the coefficients of $F$, while only $\lambda F_Z$ differentiates in $Z$. [`WeightedCurveData.R`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L32-L39) is the obligation both packagings must supply:
+
+$$
+h\mid \operatorname{Norm}(F_Z),\quad
+h\mid \operatorname{Norm}(\alpha F_U^{\mathrm{coef}}+\beta F_V^{\mathrm{coef}}+\lambda F_Z)
+\ \Longrightarrow\
+\deg h+2N<aN(N-1).
+$$
+
+Geometric irreducibility over $\overline F$ is a second field of the same structure, alongside $1\le a$ and $2\le N$. Neither packaging proves the height bound itself; each only builds this data and a coefficient-cost estimate, after which the arithmetic theorem applies.
+
+#### A.2 Smooth plane case: shear, then choose the direction
+
+**Step 1: a small nonvanishing chart point.** [`exists_bounded_nat_pair_eval_ne_zero`](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L34-L35) gives naturals $u,v\le N$ with $G(u,1,v)\ne0$. The proof is by contradiction on the grid $\{0,\dots,N\}^2$: substituting $(X_0,1,X_1)$ gives $Q$ of degree at most $N$ in each variable ([lines 51–58](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L51-L58)), so vanishing on the $(N+1)\times(N+1)$ grid forces $Q=0$; homogeneity then spreads vanishing from the chart $r_1\ne0$ to every $r$, and $X_1G=0$ as a function forces $G=0$ ([lines 64–79](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L64-L79)).
+
+**Step 2: shear and normalize.** [`chart2` and `normalizedSpecialization`](../Edition/P/Arithmetic/P/PlaneCurveShearChart.lean#L15-L20) send $G$ to $G(U+uZ,Z,V+vZ)$ and divide by $G(u,1,v)$, exactly the substitution displayed above. That the result is `WeightedMonicForm 1 N` is **imported** (`coord_dual_masked_pushforward`), used at ([`PlaneCurveChartCommonDivisorDegree` lines 27–30](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L27-L30)).
+
+**Step 3: choose $j\le 2N^3$.** [`exists_direction_common_divisor_degree_lt`](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L22-L26) states the conclusion with $(\alpha,\beta,\lambda)=(1,j,j^2)$: every common divisor $h$ of the two norms has $\deg h+2N<1\cdot N(N-1)$. The proof has three inputs, all imported by name:
+
+| Input | Role |
+|---|---|
+| `resultant_derivative_ne_zero` | $\operatorname{Norm}(F_Z)\ne0$, from monic $F$ and geometric irreducibility |
+| `masked_pushforward_gradient_ne_zero` | smoothness of $G$ transported to the chart |
+| `exists_direction_nonzero_over_discriminant` | some $j\le2N^3$ with no common zero of the combined system over the discriminant locus |
+
+Given such a $j$, suppose $h$ divides both norms. The first norm is homogeneous ([line 32](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L32-L32)), so the imported `common_divisor_degree_zero_of_no_common_zero` reduces $\deg h>0$ to a common zero in the root algebra; pulling that zero back to explicit coordinates ([lines 36–39](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L36-L39)) contradicts the choice of $j$. Hence $\deg h=0$, and the strict inequality is pure arithmetic: writing $N=k+4$ (using $N\ge4$), $2N<N(N-1)$ by `nlinarith` ([lines 40–43](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L40-L43)). This is the entire content of the $N\ge4$ hypothesis in the smooth case: with $a=1$ and $\deg h=0$ it is exactly $2<N-1$.
+
+**Step 4: packaging and cost.** [`plane_curve_packaging_sixth_power`](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L50-L57) obtains $u,v$ from Step 1 and $j$ from Step 3, then assembles the data ([lines 67–69](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L67-L69)): $a=1$, $\alpha=1$, $\beta=j$, $\lambda=C(j^2)$ (constant, hence homogeneous of degree $a-1=0$), with `R` discharged by Step 3. The transformed coefficient sum is **imported** (`nested_coeff_height_sum_masked_pushforward_le`, line 58). Locally proved is only the cost of the auxiliary data: $j\le2N^3\le2(N+1)^6$ and $j^2\le4(N+1)^6$ against $Q=(N+1)^6$ ([lines 70–82](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L70-L82)), $\operatorname{ht}(j)\le j$ and $\operatorname{ht}(j^2)\le j^2$ ([lines 83–87](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L83-L87), from $\operatorname{ht}(n)\le n$, proved at lines 28–35 via $\log2\le1$), and $\operatorname{ht}(1)=0$. The two alternatives for an original point — direct ratio bound, or a transformed solution $F(1,t,s)=0$ — come from the imported `height_ratio_bound_or_affine_chart` ([lines 91–102](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L91-L102)).
+
+#### A.3 Superelliptic case: the norms are explicit powers
+
+**Step 1: homogenize.** [`superellipticPolynomial`](../Edition/P/Arithmetic/P/PureRootCoverPolynomial.lean#L16-L19) is $Z^N-C(\mathrm{swappedHomogenize}\ f\ n)$ with $n=aN$. The homogenization is homogeneous of degree $n$ and satisfies $\mathrm{swappedHomogenize}\ f\ n\ (1,t)=f(t)$ ([lines 21–31](../Edition/P/Arithmetic/P/PureRootCoverPolynomial.lean#L21-L31)); $F$ is monic of degree $N$ and `WeightedMonicForm a N` ([lines 40–60](../Edition/P/Arithmetic/P/PureRootCoverPolynomial.lean#L40-L60)), and evaluation at $(1,t)$ gives $s^N-f(t)$ ([lines 62–64](../Edition/P/Arithmetic/P/PureRootCoverPolynomial.lean#L62-L64)).
+
+**Step 2: choose $\beta$.** [`exists_nat_le_degree_eval_ne_zero`](../Edition/P/Arithmetic/S/SuperellipticPackaging.lean#L14-L21) gives $j\le m$ with $f(j)\ne0$: otherwise $f$ vanishes at $m+1$ distinct points, more than its degree, so $f=0$. Take $(\alpha,\beta,\lambda)=(1,j,0)$; $\lambda=0$ is homogeneous of degree $a-1$, as it is homogeneous of every degree.
+
+**Step 3: compute both norms.** Here everything is proved in [`SuperellipticCommonDivisorDegree`](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L158-L171):
+
+$$
+F_Z=NZ^{N-1},\qquad
+\operatorname{Norm}(F_Z)=N^N\operatorname{Norm}(\zeta)^{N-1},
+$$
+
+$$
+\alpha F_U^{\mathrm{coef}}+\beta F_V^{\mathrm{coef}}+\lambda F_Z
+=-C\bigl(\partial_0\tilde f+j\,\partial_1\tilde f\,\bigr),
+\qquad
+\operatorname{Norm}(\cdots)=\bigl(-(\partial_0\tilde f+j\,\partial_1\tilde f)\bigr)^N,
+$$
+
+where $\zeta$ is the root in the adjoin-root algebra and $\tilde f=\mathrm{swappedHomogenize}\ f\ n$. The second line uses that the coefficient partials of $F$ are just $-\partial_i\tilde f$ (only the constant coefficient is nonconstant in $U,V$), and that the norm of a constant $u$ is $u^N$ ([lines 149–152](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L149-L152)).
+
+**Step 4: no prime divides both.** It suffices to show any common divisor $h$ is a unit, for then $\deg h=0$ ([lines 187–195](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L187-L195)). Otherwise take a prime $\pi\mid h$ ([lines 196–198](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L196-L198)). From $\pi\mid\operatorname{Norm}(F_Z)$ and $N^N$ a unit, $\pi\mid\operatorname{Norm}(\zeta)$, hence $\pi\mid\tilde f$ since $\operatorname{Norm}(\zeta)^N=\tilde f^{\,N}$ ([lines 153–157](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L153-L157) and [lines 199–206](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L199-L206)). From $\pi\mid\operatorname{Norm}(\text{directional})$, $\pi$ divides the directional derivative itself (line 207). The contradiction is [`no_common_prime_dvd_form_and_directional`](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L72-L139), proved in five moves:
+
+1. Dehomogenize ($X_0\mapsto1$, $X_1\mapsto X$; $\tilde f\mapsto f$).
+Euler's identity $X_0\partial_0\tilde f+X_1\partial_1\tilde f=n\tilde f$ dehomogenizes to the identity the file computes by `ring`:
+
+   $$
+   \mathrm{dehom}(\partial_0\tilde f+C(\beta)\partial_1\tilde f)
+   =n\,f+(C(\beta)-X)f'.
+   $$
+
+2. Squarefreeness makes $f$ coprime to $f'$ (separability over a perfect field).
+3. $f(\beta)\ne0$ makes $f$ coprime to $C(\beta)-X$, since $X-C(\beta)$ is
+irreducible and would divide $f$ exactly when it is a root.
+4. Hence $\mathrm{dehom}(\pi)$, dividing both $f$ and
+$nf+(C(\beta)-X)f'$, divides $(C(\beta)-X)f'$ and is a unit.
+5. But $\tilde f_n=X_0^{\,n-\deg f}\tilde f_{\deg f}$ and primality force
+$X_0\mid\pi$ ([lines 111–128](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L111-L128)): the alternative $\pi\mid\tilde f_{\deg f}$ would, after dehomogenizing and using $\tilde f_{\deg f}(0,1)=\text{leading coefficient}\ne0$ (lines 62–65), force $\pi$ to be a unit, contradicting Step 4.
+
+Finally the two degree cases are separated by evaluation at $(0,1)$: if $n=\deg f$ then $X_0\mid\pi\mid\tilde f_n$ evaluates to $0$, contradiction; if $n=\deg f+1$ then $X_0\mid\pi\mid\partial_0\tilde f+j\partial_1\tilde f$, and $\partial_0(X_0\tilde f_{\deg f})$ still evaluates to $\tilde f_{\deg f}(0,1)\ne0$, contradiction ([lines 132–139](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L132-L139)). This is exactly where the restriction $m=aN$ or $m+1=aN$ is used, and nowhere else.
+
+**Step 5: packaging.** [`superelliptic_packaging_add_two`](../Edition/P/Arithmetic/S/SuperellipticPackaging.lean#L23-L41) assembles the data with `R` from Step 4: $\deg h=0$, and $2N<3N\le a(N-1)N=aN(N-1)$ by multiplying $3\le a(N-1)$ by $N$. Geometric irreducibility is **imported** (`irreducible_superelliptic_over_alg_closure`, line 36). The coefficient cost is proved: $\operatorname{ht}$ of the transformed polynomial is at most that of $f$ ([`PureRootCoverPolynomial` lines 107–134](../Edition/P/Arithmetic/P/PureRootCoverPolynomial.lean#L107-L134)), $\operatorname{ht}(j)\le m$ ([`SuperellipticPackaging` lines 47–52](../Edition/P/Arithmetic/S/SuperellipticPackaging.lean#L47-L52)), giving $c=m+2$; and the solution is preserved, $s^N-f(t)=0$ (line 56).
+
+So the two numerical hypotheses are the same inequality read twice: $\deg h=0$ reduces `R` to $2<a(N-1)$; smoothness forces $a=1$, hence $N\ge4$; superellipticity allows general $a$, hence $a(N-1)\ge3$.
+
+| | Smooth plane | Superelliptic |
+|---|---|---|
+| $(\alpha,\beta,\lambda)$ | $(1,j,j^2)$, $j\le2N^3$ | $(1,j,0)$, $j\le m$, $f(j)\ne0$ |
+| Why no common divisor | imported selection lemma + smoothness | explicit norms + Euler + coprimality |
+| $\deg h$ | $0$, then $N\ge4$ | $0$, then $a(N-1)\ge3$ |
+| Cost $c$ | $100(N+1)^6$ | $m+2$ |
+
 To follow the divisor argument, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 7 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
