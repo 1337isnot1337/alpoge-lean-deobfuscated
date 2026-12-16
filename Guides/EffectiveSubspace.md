@@ -166,6 +166,51 @@ Neither assembly proves the other's instance.
 `P.M21481` proves $w155753\,w679185$ conditionally on an auxiliary null-membership hypothesis at [P.M21481 40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L40), and then discharges that hypothesis from the counting and factorization inputs.
 The rest of this section traces the shared counting, extraction, elimination and closure inputs first, then the `P.M12257` route, and finally the `P.M21481` route, where the prime-selection argument appears in unpacked form inside the hole of $w083402$.
 
+### The counting polynomial: $w340040\to w849243\to w722405$
+
+All of the counting statements are defined in one place, [P.M42929 10–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L10-L59), reading [WittWeightCountingAndFactorization](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L15-L64).
+For an exponent block $\alpha:\mathrm{Fin}(m+1)\to\mathbb N$ the weight is
+
+$$w355209\ p\ \alpha=\sum_{j=0}^{m}p^{j}\alpha_j,\qquad w424600\ p\ m\ \theta\ c=\sum_{\alpha}\exp\!\Bigl(-\frac{c\,w355209\,p\,\alpha}{\theta p^{m}}\Bigr)\quad\text{in }\mathbb R_{\ge0}\cup\{\infty\}.$$
+
+The partition-sum estimate $w340040$ asks, for $2\le p$ and $0<\theta$, $0<c$, that the sum at $c=1$ be finite and nonzero and that
+
+$$w424600\ p\ m\ \theta\ c\le \frac{\exp(2c/\theta)}{c^{\,m+1}}\;w424600\ p\ m\ \theta\ 1.$$
+
+The counting conclusion $w849243$ is the statement actually consumed downstream.
+For parameters with $2\le p$, $1\le N$, $8(q+1)N\le2^{b}$, $16\le X$, $m+1=X^{2}(2b)$ and $8N\le\theta$ (the last inequality read in $\mathbb R$), it produces a single total weight $S$ with
+
+$$(S:\mathbb R)\le N(m+1)\Bigl(1+\frac2X\Bigr)\theta p^{m}$$
+
+and the strict slice inequality
+
+$$q\sum_{i}\#\{a:\textstyle\sum_k w355209\,p\,(a_k)=S,\;w355209\,p\,(a_i)<(m+1)(1-\tfrac1X)\theta p^{m}\}\;<\;\#\{a:\textstyle\sum_k w355209\,p\,(a_k)=S\}.$$
+
+Note the direction and the quantifiers: $S$ is existential, the right side counts all $N$-tuples of blocks of total weight $S$, the left side counts, for each coordinate $i$, those tuples whose $i$-th block is *undersized* by the factor $1-1/X$.
+The factor $q$ is the number of matrix substitutions that will later be imposed as linear conditions.
+
+The estimate $w340040$ is proved by $w518264$ in [P.M17711 44–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M17711.lean#L44-L101), reading [tuple_exp_sum_comparison](../Edition/P/ExplicitBounds/W/WittWeightExponentialSumComparison.lean#L49-L107).
+With $y_j=p^{j}/(\theta p^{m})$ the exponential of a sum factors as a product over coordinates, the sum over $\alpha$ factors via `w560068` (`tsum_prod_eq_prod_tsum2`, lines 67–77) and evaluates by the geometric-series identity (`ENNReal.tsum_geometric`, line 75) into $\prod_j(1-e^{-dy_j})^{-1}$, and $\sum_j c\,y_j\le2c/\theta$ (lines 79–87, the geometric sum $\sum_{j\le m}p^{j}\le2p^{m}$) gives the factor $\exp(2c/\theta)$ after rescaling each factor by $e^{cy_j}/c$.
+Finiteness and nonvanishing at $c=1$ are the two other clauses, obtained from positivity of the same product.
+
+The slice inequality $w849243$ is proved by $w148056$ in [P.M56745 334–464](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M56745.lean#L334-L464), reading [tuple_counting_of_exp_sum_bound](../Edition/P/ExplicitBounds/W/WeightedTupleCountingByExponentialTails.lean#L339-L469).
+The proof assumes the negation, so every $S\le V:=\lfloor U\rfloor$ with
+
+$$U=N(m+1)\Bigl(1+\frac2X\Bigr)\theta p^{m},\qquad L=(m+1)\Bigl(1-\frac1X\Bigr)\theta p^{m},$$
+
+fails the strict inequality, and splits the total partition sum $w424600\,p\,m\,\theta\,1^{N}$ into the part with total weight at most $V$ and the tail.
+The undersized part is bounded, coordinate by coordinate, by applying $w340040$ at $c=1+1/X$; the tail is bounded by applying it at $c=1-1/X$ after extracting the factor $e^{-U/(X\theta p^{m})}$.
+The hypothesis $m+1=X^{2}(2b)$ is used exactly to evaluate $((m+1)/X^{2})=2b$, which bounds the undersized factor (the product of the two explicit $K$ and $R$ terms in the proof) by $2/2^{b}$ (lines 424–426), and together with $8(q+1)N\le2^{b}$ and $3\le b$ (derived at lines 354–358) this makes the undersized contribution at most $1/4$ of the total and the tail contribution at most $1/4$ (lines 433–449).
+Their sum is $<1$ times $w424600\,p\,m\,\theta\,1^{N}$, which is nonzero and finite, contradicting the split (the closing computation at lines 450–464).
+So the strict inequality is not an averaging heuristic: the constants $8(q+1)N\le2^{b}$, $16\le X$ and $8N\le\theta$ are exactly what make the two error terms each at most a quarter.
+
+From a slice $S$, the polynomial $w722405$ is obtained by $w142011$ in [P.M44981 117–204](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M44981.lean#L117-L204), reading [aux_poly_of_tuple_counting](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L123-L212).
+One fixes finite index sets for the weight-$S$ monomials and for the undersized monomials in each coordinate, and the strict slice inequality becomes $q\sum_i(\text{undersized}_i)<(\text{total})$ at line 143.
+The coefficient map $L$ sends a coefficient vector $c$ to the coefficients of the substituted polynomials $ev(\text{matrix}_f)(\Phi c)$ at undersized monomials, for all $f\in\mathrm{Fin}\,q$ and $i\in\mathrm{Fin}\,N$ (lines 151–156); its codomain has finrank $q\sum_i(\text{undersized}_i)$ and its domain finrank the total count, so the kernel is nonzero by rank (lines 157–166).
+A nonzero kernel vector $c$ gives $P_0=\Phi c\ne0$ whose support lies in the weight-$S$ set (lines 177–188), hence $P_0$ is weighted homogeneous of weight $S$, i.e. exact weight $\gamma=S/p^{m}$, and $(S:\mathbb R)\le N(m+1)(1+2/X)\theta p^{m}$ divided by $p^{m}$ is the stated bound $\gamma\le N(m+1)(1+2/X)\theta$ at line 189.
+That every substituted polynomial has no undersized monomial is the kernel condition evaluated at $(f,i)$ (lines 194–204): a monomial of $ev(\cdot)(P_0)$ outside the weight-at-least submodule would have $i$-th slot degree below $(m+1)(1-1/X)\theta$, would be one of the indices of $L$, and its coefficient would be $0$ because $c\in\ker L$; hence it is not in the support.
+The output is precisely $w722405$ (`ExactWeightPolynomialExistence`): for every prime $p$, every field $K$ of characteristic $p$, every family of $q$ matrices over Witt vectors, and parameters satisfying the same four inequalities as above, there is a nonzero $P_0$ of exact weight $\gamma$ as displayed with all $q$ substitutions having the prescribed weight at least $(m+1)(1-1/X)\theta$ in each single coordinate.
+
 To inspect the gap argument in part 10 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), follow the [inventory instructions](../CONTRIBUTING.md#trace-the-mathematics) and run
 
 ```sh
