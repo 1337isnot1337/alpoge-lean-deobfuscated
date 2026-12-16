@@ -1,6 +1,46 @@
 /- Reading edition
-Proves Frobenius reciprocity for permutation representations on G⧸H, identifying
-G-invariant maps from ℂ[G⧸H] to V with H-invariant vectors and equating their dimensions.
+P.M61199 · Why do G-invariant maps from ℂ[G⧸H] to V correspond to H-invariant vectors in V?
+
+In namespace ZetaTheory.ArtinHolomorphy3 (w920300.w842245, project-zeros), with section
+variables {G : Type} [Group G] [Fintype G] (source line 13) and, inside FrobeniusReciprocity
+(w422971, lines 15–104), {H : Subgroup G} {V : Type} [AddCommGroup V] [Module ℂ V]
+{τ : Representation ℂ G V} (line 17), this file establishes Frobenius reciprocity for the left
+coset permutation representation Representation.ofMulAction ℂ G (G ⧸ H) on
+MonoidAlgebra ℂ (G ⧸ H) (where G ⧸ H is the quotient by QuotientGroup.leftRel H, so
+a ~ b iff a⁻¹ * b ∈ H).
+
+1. Orbit map and its linear extension (source lines 19–44). Given w ∈ V fixed by H (i.e.
+   w ∈ Representation.invariants (τ.comp H.subtype)), cosetOrbitMap (w905217, lines 19–26) lifts
+   g ↦ τ g w to G ⧸ H → V via Quotient.lift, since a⁻¹ * b ∈ H implies τ a w = τ b w. Its
+   evaluation cosetOrbitMap w hw (a : G ⧸ H) = τ a w (inducedFunction_mk, w984704, lines 28–30,
+   rfl) and G-equivariance (inducedFunction_smul, w550522, lines 32–36) follow immediately.
+   cosetOrbitLinearMap (v973109, lines 38–40) extends it ℂ-linearly to MonoidAlgebra ℂ (G ⧸ H)
+   via Finsupp.linearCombination and MonoidAlgebra.coeffLinearEquiv, satisfying
+   coset_orbit_linear_map_single (w789800, lines 42–44) on MonoidAlgebra.single q c.
+2. Invariance of intertwining maps (source lines 46–69). invariant_hom_equivariant (w041837,
+   lines 46–57) translates membership of f in ((ofMulAction ℂ G (G ⧸ H)).linHom τ).invariants
+   into f (g • x) = τ g (f x) by evaluating (τ g ∘ f ∘ g⁻¹) = f at g • x. Conversely,
+   coset_orbit_linear_map_mem_invariants (w518013, lines 59–69) verifies invariance of
+   cosetOrbitLinearMap w hw on generators via MonoidAlgebra.lhom_ext' and inducedFunction_smul.
+3. Linear equivalence (cosetHomInvariantsEquiv, v831783, source lines 71–102). Maps
+   f ↦ f (MonoidAlgebra.single ((1 : G) : G ⧸ H) 1), which is H-fixed because every h ∈ H fixes
+   the trivial coset (lines 74–80), with inverse w ↦ cosetOrbitLinearMap w.1 w.2 (line 87).
+   left_inv checks generators via MonoidAlgebra.lhom_ext' (lines 88–98); right_inv evaluates at
+   single ((1 : G) : G ⧸ H) 1 using τ 1 = 1 (lines 99–102).
+4. Dimension equality (finrank_invariants_permutation_hom_eq, w460524, source lines 106–109).
+   Takes [FiniteDimensional ℂ V] and applies (cosetHomInvariantsEquiv H τ).finrank_eq to obtain
+     Module.finrank ℂ ((ofMulAction ℂ G (G ⧸ H)).linHom τ).invariants =
+       Module.finrank ℂ (Representation.invariants (τ.comp H.subtype)).
+
+Note [FiniteDimensional ℂ V] is omitted from cosetHomInvariantsEquiv (it is required only on
+finrank_invariants_permutation_hom_eq at line 106), so the linear equivalence holds for arbitrary
+complex representations τ on V : Type.
+
+Small cases. When H = ⊤, G ⧸ H is a singleton and Hom_G(ℂ, V) ≃ V^G. When H = ⊥, G ⧸ H ≃ G,
+ofMulAction is the left regular representation ℂ[G], and Hom_G(ℂ[G], V) ≃ V (both have dimension
+dim_ℂ V, e.g. 2 for a 2-dimensional τ). When V = 0, both sides have dimension 0.
+
+Imported directly only by P.M94670 (outside all 56 entry trees).
 -/
 
 module
