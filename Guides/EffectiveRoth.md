@@ -248,6 +248,48 @@ proving `goodReductionStatement` ([`P.M75506:38–42`](../Edition/P/ExplicitBoun
 for `1 ≤ d`, squarefree `F` with `F(1, 0) ≠ 0`, there is nonzero `D` with `integerLogHeight D ≤ (2d)^3 * (1 + log L(F))` such that
 every prime `p ∤ D` satisfies `p ∤ F(1, 0)` and `F mod p` squarefree.
 
+### 2. Witt-adic Hensel lifting and linear factorization (`P.M95651`, `P.M29167`, `P.M42982`, `P.M36574`)
+
+Fix such a prime `p`. In `W(k)`, divisibility by `p^n` is vanishing of the first `n` Witt coefficients
+([`p_pow_dvd_iff_coeff_zero3`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L37-L54), `P.M95651:32–49`).
+Hence `W(k)` is complete for the `(p)`-adic topology: the precision clause builds a Witt vector coefficientwise from a coherent
+sequence `f(i+1)` ([`witt_is_adic_complete`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L88-L98),
+`P.M95651:83–93`). A Henselian ring then lifts simple roots: if `f` has unit leading coefficient and `a ∈ k` is a root of `f mod
+p` with nonzero derivative, there is `ρ` with `f(ρ) = 0` and `ρ₀ = a`
+([`exists_witt_root_of_simple_root2`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L100-L115),
+`P.M95651:95–110`; the scaled-monic Hensel application is at
+[`P.M95651:112–134`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L117-L139) in the same theorem).
+
+Dehomogenize by `F(X, 1)` ([`dehomogenizeBinary`](../Edition/P/ExplicitBounds/B/BinaryFormDehomogenizationPart2.lean#L15-L16),
+`P.M29167:9–10`). Homogeneous forms recover from their dehomogenization by homogenizing, coefficients are the corresponding binary
+coefficients ([`dehomogenize_binary_coeff`](../Edition/P/ExplicitBounds/B/BinaryFormDehomogenizationPart2.lean#L38-L46),
+`P.M29167:32–40`), and squarefreeness is preserved, by homogenizing a squared factor of the dehomogenization
+([`squarefree_dehomogenize_binary`](../Edition/P/ExplicitBounds/B/BinaryFormDehomogenizationPart2.lean#L90-L115),
+`P.M29167:84–109`).
+
+The factorization theorem is
+([`exists_separated_witt_linear_factors`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L16-L22),
+`P.M42982:11–17`): the `W`-lift of `F` is a product of `d` linear forms `C(α_i)·X₀ + C(β_i)·X₁`, every `(α_i)₀ ≠ 0`, and for `i ≠
+j` the determinant `(α_i·β_j − α_j·β_i)₀ ≠ 0`. The proof reduces `F(X, 1)` modulo `p`: it is squarefree of degree `d` with nonzero
+top coefficient, hence separable with `d` distinct roots `r_i`, each with nonzero derivative
+([`P.M42982:33–46`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L39-L53) and
+[`P.M42982:48–68`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L55-L75)). It then lifts the polynomial to
+`W`, whose leading coefficient `F(1, 0)` is a unit, lifts each `r_i` by §2's Hensel lemma, and counts roots: the `d` distinct
+lifts exhaust the root multiset, giving `liftPoly = C(coeff_d) · ∏ (X − C(ρ_i))`
+([`P.M42982:69–92`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L76-L99) and
+[`P.M42982:93–111`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L100-L118)). Normalizing one factor's `α`
+to carry `coeff_d` and the rest to `1` keeps every `(α_i)₀ ≠ 0`
+([`P.M42982:112–125`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L119-L132)). Homogenizing the
+one-variable factorization gives the binary product; the determinant is `α_i·α_j·(ρ_i − ρ_j)`, whose zeroth coefficient is nonzero
+because the `r_i` are distinct
+([`P.M42982:126–148`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L133-L155)).
+
+At finite depth `n` this becomes the statement consumed later
+([`binary_witt_factorization_at_depth`](../Edition/P/ExplicitBounds/B/BinaryWittFactorizationAtFiniteDepth.lean#L14-L31),
+`P.M36574:9–25`): `(wittEvalForm p n F).coeff j` equals `(∏ i, linearWittForm p n (α_i) (β_i)).coeff j` for `j < n`, with
+`(α_i)₀ ≠ 0` (via `Or.inl`) and pairwise separated determinants. This is `wittFactorizationStatement`
+([`P.M75506:44–51`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L53-L60)).
+
 ## Accounting for the exponent
 
 For $d\ge3$ the key choices are
