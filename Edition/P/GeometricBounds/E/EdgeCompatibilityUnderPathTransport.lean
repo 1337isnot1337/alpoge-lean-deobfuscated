@@ -1,6 +1,12 @@
 /- Reading edition
 Uses stability of ordered products across cuts to establish local compatibility of edge
 labels and propagate it along continuous paths.
+
+By hRootCovering, only finitely many parameters T give a nonseparable polynomial
+u.1.F T. Every tracked point belongs to this set. Gaps in its real coordinates
+isolate the column of point i in a narrow strip. Gaps in its imaginary coordinates
+allow cuts just below and above i. Raising the cut adds only i, last in the
+ordered product, so cancelling the lower product isolates gen i.
 -/
 
 import P.GeometricBounds.M.MonodromyStepInterface
@@ -169,10 +175,10 @@ private theorem eventually_square_point_map_strip_prod_eq (cross : FrameMonodrom
     _ = Q.S.M u.1 a b h v := by rw [h3.2]
     _ = walkEndpoint (Q.ε u) v (subsetWord P) := (Q.edges u).2.2 a b h v hadm
 
-private theorem eventually_square_point_map_gen_eq (path : MonodromyConclusions) (importedPlaneHeightTheorem : RootCoveringProps) (cross : FrameMonodromyProps)
+private theorem eventually_square_point_map_gen_eq (path : MonodromyConclusions) (hRootCovering : RootCoveringProps) (cross : FrameMonodromyProps)
     {k d : ℕ} (Q : GaloisBasis k (d + 2)) (u : Good k (d + 2)) (i : Fin (d + 2)) :
     ∀ᶠ u' in 𝓝 u, ∀ v, walkEndpoint (Q.ε u') v (Q.R.K u.degreeSteps u'.degreeSteps (gen i)) = walkEndpoint (Q.ε u) v (gen i) := by
-  have hNonSepFinite : {T : ℂ | ¬(u.1.F T).Separable}.Finite := ((importedPlaneHeightTheorem k (d + 2) Q.pos).2.2 u.1).2.1
+  have hNonSepFinite : {T : ℂ | ¬(u.1.F T).Separable}.Finite := ((hRootCovering k (d + 2) Q.pos).2.2 u.1).2.1
   have hNotSeparable2 : ∀ j, ¬(u.1.F (Q.R.y u.degreeSteps j)).Separable := (Q.edges u).2.1
   have hinj : Function.Injective (Q.R.y u.degreeSteps) := fun j j' e =>
     (Q.R.sorted u.degreeSteps).injective (by simp only [e])
@@ -238,11 +244,11 @@ private theorem eventually_square_point_map_gen_eq (path : MonodromyConclusions)
   rw [hgen, map_mul, map_inv]
   exact square_point_inv_mul_eq path.walkTrace h0 h1 v
 
-private theorem eventually_affine_compatible (path : MonodromyConclusions) (importedPlaneHeightTheorem : RootCoveringProps) (cross : FrameMonodromyProps)
+private theorem eventually_affine_compatible (path : MonodromyConclusions) (hRootCovering : RootCoveringProps) (cross : FrameMonodromyProps)
     {k d : ℕ} (Q : GaloisBasis k (d + 2)) (u : Good k (d + 2)) :
     ∀ᶠ u' in 𝓝 u, IsLabelingIsomorphism (Q.R.K u.degreeSteps u'.degreeSteps) (Q.ε u) (Q.ε u') := by
   have hGenEventually : ∀ᶠ u' in 𝓝 u, ∀ i v, walkEndpoint (Q.ε u') v (Q.R.K u.degreeSteps u'.degreeSteps (gen i)) =
-      walkEndpoint (Q.ε u) v (gen i) := eventually_all.2 fun i => eventually_square_point_map_gen_eq path importedPlaneHeightTheorem cross Q u i
+      walkEndpoint (Q.ε u) v (gen i) := eventually_all.2 fun i => eventually_square_point_map_gen_eq path hRootCovering cross Q u i
   filter_upwards [hGenEventually] with u' hu'
   refine path.lift d (Fin k) (Q.ε u) _ _ _ (Q.R.lift _ _) (Q.edges u).1.1 fun v i => ?_
   rw [hu' i v, ((path.walkTrace d (Fin k) (Q.ε u) v).2.2.2.1 i).1]
@@ -278,8 +284,8 @@ private theorem affine_compatible_of_holomorphic_at_identity (carry : ConjugacyG
   exact h2π
 
 theorem edge_compatibility_of_frame_laws : EdgeCompatibilityStep := by
-  intro path importedPlaneHeightTheorem cross k d Q
-  exact ⟨eventually_affine_compatible path importedPlaneHeightTheorem cross Q,
-    affine_compatible_of_holomorphic_at_identity path.carry Q (eventually_affine_compatible path importedPlaneHeightTheorem cross Q)⟩
+  intro path hRootCovering cross k d Q
+  exact ⟨eventually_affine_compatible path hRootCovering cross Q,
+    affine_compatible_of_holomorphic_at_identity path.carry Q (eventually_affine_compatible path hRootCovering cross Q)⟩
 
 end ArithmeticCore.MilnorWood2.RootMonodromy
