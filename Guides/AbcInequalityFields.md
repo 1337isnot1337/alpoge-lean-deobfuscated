@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace two steps of th
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, and the monomial ranking and counts used by its `order` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, and the shear inverse used by its `inverse` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -383,6 +383,31 @@ Those exponents number at most $(r+1)^m$ by induction on $m$ ([lines 283–319](
 Each exponent of degree at most $k+1$ comes from one of degree at most $k$ by adding nothing or one unit vector. That is $r+1$ choices at each step.
 An exponent with $\deg\mu=\mu_{i_1}$ is a pure power of the $i_1$ coordinate ([lines 321–330](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L321-L330)).
 Its degree lies in $[1,m)$, so there are at most $m$ of them ([lines 374–386](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L374-L386)).
+
+#### The shear inverse
+
+The `inverse` field is filled at [line 418](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L418) by [`exists_truncated_shear_inverse`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L477-L496).
+Its type is [`shearInverseStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L221-L223).
+Work over any commutative ring.
+Fix a coordinate $i_1$, constants $a_j$ with $a_{i_1}=0$, and polynomials $h_i$ with no terms of degree below $2$.
+The [sheared coordinates](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L172-L174) apply the substitution $X_j\mapsto X_j-a_jX_{i_1}$ to $X_i+h_i$.
+The statement gives coordinates $\Phi$ that invert them below degree $m$.
+Both families have zero constant term.
+Substituting one family into the other returns every polynomial $\eta$ up to terms of degree at least $m$, in both orders ([lines 175–178](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L175-L178)).
+
+Write $F_i=X_i+h_i$.
+Each $h_i$ vanishes below degree $2$, so $F_i-X_i$ does too, and $F_i$ has no constant term ([lines 479–483](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L479-L483)).
+The inverse of the $F$ substitution is a finite sum.
+The [coordinate lift](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L403-L405) is $\sum_{n<m}(1-\sigma_F)^nX_i$, where $\sigma_F$ substitutes $F$ for $X$.
+Each defect factor $1-\sigma_F$ raises the vanishing order by one.
+So the sum inverts $\sigma_F$ below degree $m$ in both orders ([lines 426–431](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L426-L431) and [lines 447–452](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L447-L452)).
+The shear substitution and its negative cancel exactly, using $a_{i_1}=0$ ([lines 457–465](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L457-L465)).
+So $\Phi$ is the lift applied after the negative shear.
+That is, $\Phi_i$ substitutes the lift into $X_i+a_iX_{i_1}$ ([line 485](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L485)).
+One composition cancels the two shears and leaves the lift after $F$ ([lines 488–491](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L488-L491)).
+The other leaves $F$ after the lift, conjugated by the shear ([lines 492–496](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L492-L496)).
+Both agree with $\eta$ below degree $m$.
+The constant terms vanish because every coordinate involved vanishes below degree $1$ ([lines 486–487](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L486-L487)).
 
 <!-- passage-translation:end -->
 
