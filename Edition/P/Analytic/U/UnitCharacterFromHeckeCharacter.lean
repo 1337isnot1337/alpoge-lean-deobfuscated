@@ -1,7 +1,43 @@
 /- Reading edition
-Defines the part of an ideal prime to a finite set, proves its multiplicativity, and
-builds a unit character matching a Hecke character on the avoiding part of principal
-ideals.
+P.M01691 · How does a Hecke character on ideals induce a multiplicative character on Kˣ?
+
+In project-zeros, let d : HeckeCharacter K (P.M33870, line 18) and let S : Finset (Ideal (𝓞 K))
+consist of maximal ideals (hS) containing every maximal ideal with d.modulus ≤ p (hsupp). Neither
+d.supportSet2 = ∅ nor finite order on d is assumed. The main theorem
+exists_unit_character_of_hecke (w658857, source lines 85–130) constructs a homomorphism
+δ : Kˣ →* ℂˣ such that whenever x : 𝓞 K, u : Kˣ, and A, B : Ideal (𝓞 K) satisfy (u : K) = x,
+(x) = A · B, SupportedOnPrimes K S A, and AvoidsPrimes K S B (P.M63431, lines 23–27), we have
+(δ u : ℂ) = d.toFun B. Here x ≠ 0 is not an extra hypothesis; it follows from u.ne_zero.
+
+1. The prime-to-S part of an ideal (source lines 16–38). Defines primeToPart (w723038, lines
+   17–18) as the product of the multiset (normalizedFactors I).filter (· ∉ S) (for I = ⊥ this is
+   the empty product ⊤). Proves every normalized factor is maximal
+   (isMaximal_of_mem_normalizedFactors, w727969, lines 20–25), multiplicativity on nonzero ideals
+   I, J ≠ ⊥ (primeToPart_mul2, w626038, lines 27–32), and primeToPart S ⊤ = ⊤ (primeToPart_top2,
+   w455199, lines 34–38).
+2. Filtering a splitting and avoiding S (source lines 40–83). If A · B ≠ ⊥ with
+   SupportedOnPrimes K S A and AvoidsPrimes K S B, then A has no factors outside S and B has all
+   factors outside S, so primeToPart S (A · B) = B (primeToPart_supported_mul_avoiding, w573260,
+   lines 40–65). Always primeToPart S I ≠ ⊥ (primeToPart_ne_bot, w032409, lines 67–72), even for
+   I = ⊥, and by hS it satisfies AvoidsPrimes K S (primeToPart_avoids, w887211, lines 74–83): any
+   p ∈ S containing the product contains a filtered maximal factor Q, forcing Q = p.
+3. Monoid homomorphism on 𝓞 K (source lines 90–109). By hsupp and primeToPart_avoids, every
+   primeToPart S I is coprime to d.modulus, so d.toFun (primeToPart S I) ≠ 0 by d.eq_zero_iff
+   (lines 90–94). Set g : 𝓞 K →* ℂ to send 0 to 0 and x ≠ 0 to d.toFun (primeToPart S (x))
+   (lines 95–109), splitting on x = 0 and y = 0 for map_mul and otherwise applying
+   primeToPart_mul2 and d.map_mul.
+4. Localization to Kˣ and evaluation (source lines 110–130). Every y ∈ nonZeroDivisors (𝓞 K)
+   satisfies g y ≠ 0, hence IsUnit (g y) in ℂ, so IsLocalization.toLocalizationMap.lift yields
+   F : K →* ℂ and δ := Units.map F : Kˣ →* ℂˣ (lines 110–118). Given (u : K) = x and (x) = A · B,
+   u ≠ 0 implies x ≠ 0 and (x) ≠ ⊥, so δ u = g x = d.toFun (primeToPart S (A · B)) = d.toFun B
+   (lines 119–130).
+
+Sanity check: take K = ℚ, S = {(2)}, and d((m)) = χ₄(|m|) for the nontrivial character χ₄ mod 4
+(d.modulus = (4), d.supportSet2 = {∞}, since a ≡ 1 mod 4 gives χ₄(|a|) = sign a). For x = ±12
+and (12) = (4)(3) with (4) supported on S and (3) avoiding S, δ(12) = δ(−12) = d((3)) = −1 (note
+δ(−1) = d((1)) = 1), and for u = 3/5 localization gives δ(3/5) = g(3)/g(5) = (−1)/1 = −1.
+
+Used by P.M86045.
 -/
 
 import Mathlib
@@ -64,8 +100,8 @@ private lemma primeToPart_supported_mul_avoiding (S : Finset (Ideal (𝓞 K))) {
     have : (UniqueFactorizationMonoid.normalizedFactors B).filter (fun P => P ∉ S) =
         UniqueFactorizationMonoid.normalizedFactors B := by
       rw [Multiset.filter_eq_self]
-      intro P hP hPProp
-      exact hB P hPProp (Ideal.le_of_dvd (UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hP))
+      intro P hP hPMemS
+      exact hB P hPMemS (Ideal.le_of_dvd (UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hP))
     rw [this]
     exact Ideal.prod_normalizedFactors_eq_self hB0
   rw [h1, h2, Ideal.top_mul]
@@ -122,12 +158,12 @@ theorem exists_unit_character_of_hecke (d : HeckeCharacter K) (S : Finset (Ideal
     exact hNonzero _
   let F : K →* ℂ := (IsLocalization.toLocalizationMap (nonZeroDivisors (𝓞 K)) K).lift hg
   refine ⟨Units.map F, ?_⟩
-  intro x u A B hSpec hAB hA hB
+  intro x u A B huEqX hAB hA hB
   have hx : x ≠ 0 := by
     rintro rfl
-    exact u.ne_zero (by simpa using hSpec)
+    exact u.ne_zero (by simpa using huEqX)
   have hSpanNeBot : Ideal.span {x} ≠ ⊥ := Ideal.span_singleton_eq_bot.not.2 hx
-  rw [Units.coe_map, hSpec, RingOfIntegers.coe_eq_algebraMap]
+  rw [Units.coe_map, huEqX, RingOfIntegers.coe_eq_algebraMap]
   have hF : F (algebraMap (𝓞 K) K x) = g x :=
     (IsLocalization.toLocalizationMap (nonZeroDivisors (𝓞 K)) K).lift_eq hg x
   rw [hF]
