@@ -1,7 +1,50 @@
 /- Reading edition
-Finds a finite set of rational primes covering ramification and the lifted modulus, then
-shows a principal base-changed character forces some twist by a realized Galois character
-to be principal.
+P.M42917 · If a base-changed Hecke character is principal, why must some Galois twist be principal?
+
+project-zeros · `Deduction2.ZetaDivisibility` (`v648205.w538264`, source line 14).
+Combines `RayNormReciprocity.NormIndex.exists_finset_ramified_primes` (`w613759`, `P.M92301`),
+`mangoldt_lift_eq_sum_twists` (`w621119`, `P.M82430`), `exists_entire_pole_removed_lSeries`
+(`w434814`, `P.M48102`), `exists_entire_factor_removing_primes` (`w454555`, `P.M03360`),
+`HeckeCharacter.trivialValue` (`v122109`, `P.M58045`), and `one_lSeries_eq_dedekindZeta`
+(`w618041`, `P.M64010`).
+
+Main theorem: `exists_principal_twist_of_lift_principal` (`w515752`, source lines 93–178).
+Assumes a Galois extension `K'/K` of number fields (20–21), `hr : galoisCharacterRealization`
+(`w590000`), `hhk : heckeAnalyticContinuation` (`w632576`), `hab : ∀ a b : Gal(K'/K),
+a * b = b * a`, a character `c` on `K` and its base change `c'` on `K'` (`c'.toFun I =
+c.toFun (Ideal.relNorm (𝓞 K) I)`), twists `d χ` with `(d χ).toFun I = c.toFun I *
+(realizingHeckeCharacter hr χ).toFun I`, and `hp : c'.isPrincipal2` (`v137734`). Proves
+`∃ χ : Gal(K'/K) →* ℂˣ, (d χ).isPrincipal2` (uniqueness of `χ` is not asserted).
+
+1. Prime-ideal integer divisors (23–53).
+   `exists_prime_factor_mem_of_nat_cast_mem` (`w332069`, 23–42): by `Nat.recOnMul`, if `a ≠ 0` and
+   `(a : S) ∈ P` for a prime ideal `P`, then some `ℓ ∈ a.primeFactors` satisfies `(ℓ : S) ∈ P`
+   (`a ≠ 0` is essential because `0.primeFactors = ∅`; `a = 1` contradicts `P ≠ ⊤`).
+   `prime_dvd_of_both_mem` (`w602180`, 44–53): if prime `ℓ` and `a : ℕ` both lie in a prime ideal
+   `P`, then `ℓ ∣ a` (else Bézout's identity puts `1 ∈ P`).
+2. Covering ramification and `c'.modulus` (`exists_prime_set_covering_ramification`, `w462815`, 55–91).
+   Takes the finset `R` of ramified maximal ideals of `𝓞 K` (61) and defines `T` as the prime
+   factors of `Ideal.absNorm c'.modulus * ∏ p ∈ R, Ideal.absNorm p` (nonzero since `c'.modulus ≠ ⊥`
+   via `c'.mapBot` and each `p ∈ R` is nonzero, 62–70). Every `p ∈ R` contains some `ℓ ∈ T`
+   (72–77), and every finite prime `v` of `𝓞 K'` whose norm avoids `T` is coprime to `c'.modulus`
+   (78–91). If `R = ∅` (unramified), `∏ p ∈ R` is `1`.
+3. Product identity on `1 < s.re` (101–156).
+   Suppose for contradiction that `∀ χ, ¬ (d χ).isPrincipal2` (101–102). Using `hp` and `P.M82430`,
+   `(trivialValue K').twistedMangoldt n = ∑ χ, (d χ).twistedMangoldt n` for all `n` avoiding `T`
+   (104–118). `P.M48102` supplies entire `f χ` agreeing with `(d χ).lSeries` on `1 < s.re` (no
+   `s - 1` factor because each `d χ` is non-principal); `P.M03360` supplies entire `A χ` and `A1`
+   (nonzero on `0 < s.re`) removing `T` (119–121). Comparing the filtered log series with
+   `(Real.log 2)⁻¹ • (d χ).twistedMangoldt` gives summability (122–139), so
+   `A1 s * dedekindZeta K' s = ∏ χ, A χ s * f χ s` for `1 < s.re` (140–156).
+4. Residue contradiction at `s = 1` (157–178).
+   Multiplying by `x - 1` and sending real `x → 1⁺`, the left side tends to
+   `A1 1 * dedekindZeta_residue K'` while the right side tends to `0` (as a finite product of
+   entire functions times `x - 1`), contradicting `A1 1 ≠ 0` and `dedekindZeta_residue_ne_zero K'`.
+
+Small-case check: when `K' = K`, `galoisCharacters K K` is the singleton `{1}`, `R = ∅`, and if
+`d 1` were non-principal the identity `A1 s * dedekindZeta K s = A 1 s * f 1 s` would make
+`(x - 1) * A1 x * dedekindZeta K x → 0` as `x → 1⁺`, contradicting `A1 1 ≠ 0` and the nonzero
+residue of `dedekindZeta K` at `1`.
 -/
 
 import Mathlib
@@ -75,18 +118,18 @@ private theorem exists_prime_set_covering_ramification {K K' : Type} [Field K] [
     mul_ne_zero hm0 (Finset.prod_ne_zero_iff.mpr hNormNe)
   refine ⟨(Ideal.absNorm c'.modulus * ∏ p ∈ R, Ideal.absNorm p).primeFactors,
     fun ℓ hℓ => (Nat.mem_primeFactors.mp hℓ).1, ?_, ?_⟩
-  · intro p hp hpProp
-    have hpR : p ∈ R := (hR p).2 ⟨hp, hpProp⟩
+  · intro p hp hpRam
+    have hpR : p ∈ R := (hR p).2 ⟨hp, hpRam⟩
     obtain ⟨ℓ, hℓ, hPrimeFactor⟩ :=
       exists_prime_factor_mem_of_nat_cast_mem p hp.isPrime _ (hNormNe p hpR) (Ideal.absNorm_mem p)
     exact ⟨ℓ, Nat.primeFactors_mono (dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ hpR) _) hProdNe hℓ,
       hPrimeFactor⟩
-  · intro v hvMem
+  · intro v hvCoprimeT
     rw [Ideal.isCoprime_iff_sup_eq]
-    by_contra hNonzero
+    by_contra hSupNeTop
     have hle : c'.modulus ≤ v.asIdeal :=
       calc c'.modulus ≤ v.asIdeal ⊔ c'.modulus := le_sup_right
-        _ = v.asIdeal := (v.isMaximal.eq_of_le hNonzero le_sup_left).symm
+        _ = v.asIdeal := (v.isMaximal.eq_of_le hSupNeTop le_sup_left).symm
     have hNormNe2 : Ideal.absNorm v.asIdeal ≠ 0 := by
       rw [Ne, Ideal.absNorm_eq_zero_iff]
       exact v.ne_bot
@@ -94,7 +137,7 @@ private theorem exists_prime_set_covering_ramification {K K' : Type} [Field K] [
     have hPrimeFactor := Nat.mem_primeFactors.mp hℓ
     have hdvd : ℓ ∣ Ideal.absNorm c'.modulus :=
       prime_dvd_of_both_mem v.asIdeal v.isPrime ℓ _ hPrimeFactor.1 hEllMem (hle (Ideal.absNorm_mem _))
-    exact hvMem ℓ (Nat.mem_primeFactors.mpr ⟨hPrimeFactor.1, dvd_mul_of_dvd_left hdvd _, hProdNe⟩) hPrimeFactor.2.1
+    exact hvCoprimeT ℓ (Nat.mem_primeFactors.mpr ⟨hPrimeFactor.1, dvd_mul_of_dvd_left hdvd _, hProdNe⟩) hPrimeFactor.2.1
 
 theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealization) (hhk : heckeAnalyticContinuation)
     (hab : ∀ a b : Gal(K'/K), a * b = b * a) (c : HeckeCharacter K) (c' : HeckeCharacter K')
@@ -104,13 +147,13 @@ theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealizatio
     (hp : c'.isPrincipal2) :
     ∃ χ : Gal(K'/K) →* ℂˣ, (d χ).isPrincipal2 := by
   classical
-  by_contra hNonzero
-  push Not at hNonzero
-  obtain ⟨T, hTSpec, hTCondition, hTEstimate2⟩ := exists_prime_set_covering_ramification (K := K) c'
+  by_contra hNoPrincipalTwist
+  push Not at hNoPrincipalTwist
+  obtain ⟨T, hTAllPrime, hTRam, hTCoprime⟩ := exists_prime_set_covering_ramification (K := K) c'
   have hΛ : ∀ n : ℕ, (∀ ℓ ∈ T, ¬ ℓ ∣ n) →
       (HeckeCharacter.trivialValue K').twistedMangoldt n = ∑ χ ∈ Chebotarev.galoisCharacters K K', (d χ).twistedMangoldt n := by
     intro n hn
-    rw [← mangoldt_lift_eq_sum_twists hr hab c c' hc' d hd T hTCondition n hn]
+    rw [← mangoldt_lift_eq_sum_twists hr hab c c' hc' d hd T hTRam n hn]
     unfold HeckeCharacter.twistedMangoldt
     refine finsum_congr fun v => Finset.sum_congr rfl fun k hk => ?_
     split_ifs with h
@@ -118,13 +161,13 @@ theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealizatio
         have := (Finset.mem_Icc.mp hk).1
         omega
       have hcop : IsCoprime v.asIdeal c'.modulus :=
-        hTEstimate2 v fun ℓ hℓ hEllDvd => hn ℓ hℓ (by rw [← h]; exact dvd_pow hEllDvd hkNe)
+        hTCoprime v fun ℓ hℓ hEllDvd => hn ℓ hℓ (by rw [← h]; exact dvd_pow hEllDvd hkNe)
       rw [hp v.asIdeal v.ne_bot hcop]
       rfl
     · rfl
   choose f hfd hfeq using fun χ : Gal(K'/K) →* ℂˣ => exists_entire_pole_removed_lSeries hhk (d χ)
-  choose A hDiff9 hNeBot hAEq using fun χ : Gal(K'/K) →* ℂˣ => exists_entire_factor_removing_primes (d χ) T hTSpec
-  obtain ⟨A1, hA1Spec, hAOneCondition, hAOneEstimate⟩ := exists_entire_factor_removing_primes (HeckeCharacter.trivialValue K') T hTSpec
+  choose A hADiff hAFactorNeZero hAEq using fun χ : Gal(K'/K) →* ℂˣ => exists_entire_factor_removing_primes (d χ) T hTAllPrime
+  obtain ⟨A1, hA1Diff, hA1NeZero, hA1Eq⟩ := exists_entire_factor_removing_primes (HeckeCharacter.trivialValue K') T hTAllPrime
   have hsum : ∀ χ : Gal(K'/K) →* ℂˣ, ∀ s : ℂ, 1 < s.re → LSeriesSummable
       (fun n ↦ if ∀ ℓ ∈ T, ¬ ℓ ∣ n then (d χ).twistedMangoldt n / (Real.log n : ℂ) else 0) s := by
     intro χ s hs
@@ -150,10 +193,10 @@ theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealizatio
         (fun n ↦ if ∀ ℓ ∈ T, ¬ ℓ ∣ n then (d χ).twistedMangoldt n / (Real.log n : ℂ) else 0) s) := by
       intro χ
       rw [hfeq χ s hs]
-      simp only [hNonzero χ, ↓reduceIte, one_mul]
+      simp only [hNoPrincipalTwist χ, ↓reduceIte, one_mul]
       exact hAEq χ s hs
     rw [Finset.prod_congr rfl fun χ _ => h1 χ, ← Complex.exp_sum,
-      ← LSeries_sum fun χ _ => hsum χ s hs, ← HeckeCharacter.one_lSeries_eq_dedekindZeta (K := K') s, hAOneEstimate s hs]
+      ← LSeries_sum fun χ _ => hsum χ s hs, ← HeckeCharacter.one_lSeries_eq_dedekindZeta (K := K') s, hA1Eq s hs]
     congr 2
     funext n
     rw [Finset.sum_apply]
@@ -162,14 +205,14 @@ theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealizatio
     · simp
   have hres := NumberField.tendsto_sub_one_mul_dedekindZeta_nhdsGT K'
   have hA1Tendsto : Tendsto (fun x : ℝ => A1 x) (𝓝[>] 1) (𝓝 (A1 1)) := by
-    have := (hA1Spec.continuous.comp continuous_ofReal).tendsto 1
+    have := (hA1Diff.continuous.comp continuous_ofReal).tendsto 1
     exact this.mono_left nhdsWithin_le_nhds
   have hL := hA1Tendsto.mul hres
   have hR : Tendsto (fun x : ℝ => ((x : ℂ) - 1) * ∏ χ ∈ Chebotarev.galoisCharacters K K', A χ x * f χ x)
       (𝓝[>] 1) (𝓝 0) := by
     have hc : Continuous (fun x : ℝ => ((x : ℂ) - 1) * ∏ χ ∈ Chebotarev.galoisCharacters K K', A χ x * f χ x) :=
       (continuous_ofReal.sub continuous_const).mul (continuous_finsetProd _ fun χ _ =>
-        ((hDiff9 χ).continuous.comp continuous_ofReal).mul ((hfd χ).continuous.comp continuous_ofReal))
+        ((hADiff χ).continuous.comp continuous_ofReal).mul ((hfd χ).continuous.comp continuous_ofReal))
     have := (hc.tendsto 1).mono_left (nhdsWithin_le_nhds (s := Set.Ioi (1 : ℝ)))
     simpa using this
   have heq : (fun x : ℝ => A1 x * ((x - 1 : ℝ) * dedekindZeta K' x)) =ᶠ[𝓝[>] 1]
@@ -180,7 +223,7 @@ theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealizatio
     ring
   have hlim := tendsto_nhds_unique_of_eventuallyEq (by simpa using hL) hR heq
   rcases mul_eq_zero.mp hlim with h | h
-  · exact hAOneCondition _ (by simp) h
+  · exact hA1NeZero _ (by simp) h
   · exact dedekindZeta_residue_ne_zero K' (by exact_mod_cast h)
 
 end

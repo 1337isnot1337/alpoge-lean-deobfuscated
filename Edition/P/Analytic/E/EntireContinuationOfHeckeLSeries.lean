@@ -1,7 +1,42 @@
 /- Reading edition
-Assuming analytic continuation of Hecke L-functions, produces an entire function agreeing
-with the Hecke L-series for Re s > 1, multiplied by (s − 1) when the character is
-principal, using nonvanishing gamma factors.
+P.M48102 · How do we strip the gamma factor and trivial zeros from a completed Hecke L-function?
+
+project-zeros · `Deduction2.ZetaDivisibility` (`v648205.w538264`, source line 5).
+Imports `P.M33870` (`P.Analytic.H.HeckeCharactersAndAnalyticHypotheses`, line 2, supplying
+`HeckeCharacter` `w043154`, `gammaFactor2` `v368909`, `isPrincipal2` `v137734`, `lSeries`
+`w040367`, and `heckeAnalyticContinuation` `w632576`) and `P.M20871`
+(`P.Analytic.F.FrobeniusPrimeSetsAndHeckeGRH`, line 3, unused in the body).
+
+Main theorem: `exists_entire_pole_removed_lSeries` (`w434814`, source lines 36–84).
+Assumes `hhk : heckeAnalyticContinuation` (an assumed hypothesis, not proved here) and a Hecke
+character `c : HeckeCharacter K` over a number field `K : Type`. Produces an entire function
+`f : ℂ → ℂ` (`Differentiable ℂ f`) such that for every `s : ℂ` with `1 < s.re`,
+  f s = (if c.isPrincipal2 then s - 1 else 1) * c.lSeries s.
+The theorem asserts neither uniqueness of `f`, nor an explicit formula for `s.re ≤ 1`, nor
+`f 1 ≠ 0` (and discards the polynomial growth bound carried by `hhk` on `-1 / 2 ≤ s.re`).
+
+1. Reciprocal gamma factor (`differentiable_inv_gamma_factor`, `w838323`, 13–23).
+   Writes `(c.gammaFactor2 s)⁻¹` as `(Gammaℝ s)⁻¹ ^ (nrRealPlaces K - c.supportSet2.card) *
+   (Gammaℝ (s + 1))⁻¹ ^ c.supportSet2.card * (Gammaℂ s)⁻¹ ^ nrComplexPlaces K`. Because
+   `Gammaℝ⁻¹` and `Gammaℂ⁻¹` are entire on all of `ℂ` (vanishing at the poles of `Gammaℝ` on
+   `s.re ≤ 0`), `(c.gammaFactor2 ·)⁻¹` is differentiable everywhere on `ℂ`.
+2. Nonvanishing on the right half-plane (`gamma_factor_ne_zero_of_re_pos`, `w397253`, 25–33).
+   For `0 < s.re`, `Gammaℝ s ≠ 0` and `Gammaℝ (s + 1) ≠ 0`, and `Gammaℂ s = Gammaℝ s *
+   Gammaℝ (s + 1) ≠ 0`, so `c.gammaFactor2 s ≠ 0`.
+3. Principal case (40–43). When `c.isPrincipal2` holds, returns the second witness `f₀` from
+   `hhk K c` directly, which is entire and equals `(s - 1) * c.lSeries s` for `1 < s.re`.
+4. Non-principal case (44–84). When `¬ c.isPrincipal2`, `hhk K c` gives an entire `ξ` with
+   `ξ s = s * (s - 1) * c.gammaFactor2 s * c.lSeries s` for `1 < s.re` and `ξ 1 = 0`, `ξ 0 = 0`
+   (44). Setting `h s := ξ s * (c.gammaFactor2 s)⁻¹` (47–50), `h` is entire with `h 0 = 0` and
+   `h 1 = 0`. Setting `u := dslope h 0` (51–61) yields an entire function with `s * u s = h s`
+   and `u 1 = 0`; taking `f := dslope u 1` (62–84) yields an entire function with
+   `s * (s - 1) * f s = h s`. For `1 < s.re`, `s ≠ 0`, `s - 1 ≠ 0`, and `0 < s.re` gives
+   `c.gammaFactor2 s * (c.gammaFactor2 s)⁻¹ = 1`, so cancelling `s * (s - 1)` leaves `f s = c.lSeries s`.
+
+Small-case check: for `K = ℚ` (`nrRealPlaces ℚ = 1`, `nrComplexPlaces ℚ = 0`) and a non-principal
+character `c`, `c.supportSet2.card ∈ {0, 1}`, so `c.gammaFactor2 s` is `Gammaℝ s` (card `0`) or
+`Gammaℝ (s + 1)` (card `1`), both nonzero at `s = 2`, giving `f 2 = c.lSeries 2`; for the trivial
+character on `ℚ`, the principal branch yields `f 2 = (2 - 1) * c.lSeries 2 = c.lSeries 2`.
 -/
 
 import Mathlib
@@ -42,18 +77,18 @@ open scoped Classical in
 theorem exists_entire_pole_removed_lSeries (hhk : heckeAnalyticContinuation) (c : HeckeCharacter K) :
     ∃ f : ℂ → ℂ, Differentiable ℂ f ∧
       ∀ s : ℂ, 1 < s.re → f s = (if c.isPrincipal2 then s - 1 else 1) * c.lSeries s := by
-  obtain ⟨⟨ξ, hXiDifferentiable, hξ, hXiImp⟩, ⟨f₀, hF0Mem, hF0Spec, -⟩⟩ := hhk K c
+  obtain ⟨⟨ξ, hXiDifferentiable, hξ, hXiImp⟩, ⟨f₀, hF0Diff, hF0Eq, -⟩⟩ := hhk K c
   by_cases hc : c.isPrincipal2
-  · refine ⟨f₀, hF0Mem, fun s hs => ?_⟩
+  · refine ⟨f₀, hF0Diff, fun s hs => ?_⟩
     simp only [hc, ↓reduceIte]
-    exact hF0Spec s hs
-  · obtain ⟨hXiValue, hXiNeZero⟩ := hXiImp hc
+    exact hF0Eq s hs
+  · obtain ⟨hXiOneZero, hXiZero⟩ := hXiImp hc
     set g : ℂ → ℂ := fun s => (c.gammaFactor2 s)⁻¹ with hgDef2
     have hgd : Differentiable ℂ g := differentiable_inv_gamma_factor c
     set h : ℂ → ℂ := fun s => ξ s * g s with hHDef2
     have hHDifferentiable : Differentiable ℂ h := hXiDifferentiable.mul hgd
-    have hHZero : h 0 = 0 := by simp [hHDef2, hXiNeZero]
-    have hHOneZero : h 1 = 0 := by simp [hHDef2, hXiValue]
+    have hHZero : h 0 = 0 := by simp [hHDef2, hXiZero]
+    have hHOneZero : h 1 = 0 := by simp [hHDef2, hXiOneZero]
     set u : ℂ → ℂ := dslope h 0 with huDef
     have hud : Differentiable ℂ u := by
       rw [← differentiableOn_univ]

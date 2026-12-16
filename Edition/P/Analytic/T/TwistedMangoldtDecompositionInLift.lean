@@ -1,7 +1,51 @@
 /- Reading edition
-Shows that for integers avoiding ramified primes, the von Mangoldt coefficient of a
-base-changed Hecke character equals the sum of coefficients of its twists by the Galois
-realizations of all characters of the abelian group.
+P.M82430 · Why does the lifted twisted von Mangoldt function equal the sum over Galois twists?
+
+project-zeros · `Deduction2.ZetaDivisibility` (`v648205.w538264`, source line 10).
+Combines `HeckeCharacter.twistedMangoldt` (`v471415`, `P.M58045`), `ChebyshevBounds.finite_primes_absNorm_le`
+(`v481545.w919143`, `P.M85065`), and `Chebotarev.sum_characters_pow_eq` (`w636409.w214772`,
+`P.M21965`, using `realizingHeckeCharacter` `w043416` and `galoisCharacters` `w203552` from
+`P.M71685`).
+
+Main theorem: `mangoldt_lift_eq_sum_twists` (`w621119`, source lines 109–238).
+Assumes a Galois extension `K'/K` of number fields (16–17), `hr : galoisCharacterRealization`
+(`w590000`, `P.M33870`, assumed rather than proved), `hab : ∀ a b : Gal(K'/K), a * b = b * a`, a
+character `c` on `K` and its base change `c'` on `K'` satisfying `c'.toFun I = c.toFun (relNorm I)`
+for all ideals `I`, twists `d χ` with `(d χ).toFun I = c.toFun I * (realizingHeckeCharacter hr χ).toFun I`,
+a finset `T : Finset ℕ` covering all ramified maximal ideals of `𝓞 K` (`hT`, 114–115), and `n : ℕ`
+with `hn : ∀ ℓ ∈ T, ¬ ℓ ∣ n` (116). Proves
+  c'.twistedMangoldt n = ∑ χ ∈ Chebotarev.galoisCharacters K K', (d χ).twistedMangoldt n.
+Unused hypotheses: `T`, `hT`, and `hn` are carried in the signature but never referenced in the
+proof body, because `Chebotarev.sum_characters_pow_eq` (line 143) holds at every finite prime `v`
+and every `k ≥ 1`, including ramified primes (where `galoisCharacterRealization` sets the
+realizing character to `0` whenever `χ` is nontrivial on inertia). At `n = 0` and `n = 1`, both
+sides are `0` (`Finset.Icc 1 0 = ∅` and `1 < Ideal.absNorm v.asIdeal`).
+
+1. Prime-norm, relative-norm and index helpers (21–107; write `N(v) := Ideal.absNorm v.asIdeal`,
+   `f_v := v.asIdeal.inertiaDegIn (𝓞 K')`, and `c(I) := c.toFun I`).
+   Proves `1 < N(v)` (`one_lt_absNorm_prime`, `w961997`, 21–29), `c(I^k) = c(I)^k` (`toFun_pow2`,
+   `w094174`, 31–35), `0 < f_v` (`inertiaDegIn_pos`, `w698410`, 37–39), `N(w) = N(v)^f_v`
+   (`abs_norm_eq_abs_norm_under_pow_inertia_deg`, `w127425`, 41–45), and `relNorm w = v^f_v`
+   (`relNorm_eq_under_pow_inertiaDeg`, `w409898`, 47–55) for `w` lying over `v = w.under (𝓞 K)`.
+   `sum_pow_divisible_reindex` (`w100283`, 57–91) reindexes `j ∈ [1, n]` with `a^j = n ∧ f ∣ j` to
+   `k ∈ [1, n]` with `a^(f * k) = n` using `1 < a` and `0 < f`. `support_local_sum_subset_finite`
+   (`w792520`, 93–107) restricts the `finsum` in `twistedMangoldt` to `{v | N(v) ≤ n}`.
+2. Summing the twisted side (121–145).
+   For each `v` with `N(v) ≤ n`, swaps `∑ χ` and `∑ k ∈ [1, n]`, pulls out `c(v)^k`, and applies
+   `sum_characters_pow_eq` (using `hab` and `1 ≤ k`), leaving `g_v * f_v * c(v)^k * log N(v)` when
+   `N(v)^k = n` and `f_v ∣ k`, where `g_v = (v.asIdeal.primesOver (𝓞 K')).ncard`.
+3. Grouping the lifted side by fibers over `v` (146–228).
+   Restricts `c'.twistedMangoldt n` to `{w | N(w) ≤ n}` and partitions by `w ↦ w.under (𝓞 K)`
+   (152–159). Every `w` over `v` gives the same `k`-sum (161–178). When that sum is nonzero, some
+   `k ≥ 1` has `N(v)^(f_v * k) = n`, so every prime `w` over `v` satisfies `N(w) = N(v)^f_v ≤ n`,
+   hence the filtered fiber has cardinality `g_v` (196–228).
+4. Matching the two sides (229–238).
+   Swaps `∑ χ` and `∑ v` on the right and matches each `v`-term via `sum_pow_divisible_reindex`.
+
+Small-case check: for a quadratic extension `K'/K` with `c` trivial (`c.toFun _ = 1`) and an
+inert prime `v` of norm `q` (`f_v = 2`, `g_v = 1`), the two Galois characters `{1, χ}` give
+`1^k + (-1)^k`, so the contribution of `v` (and the sole prime `w` above it) is `0` at `n = q`
+(`k = 1`, matching `N(w) = q^2 > q`) and `2 * log q = log (q^2)` at `n = q^2` (`k = 2`).
 -/
 
 import Mathlib
