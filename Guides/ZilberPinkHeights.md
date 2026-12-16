@@ -479,6 +479,14 @@ Finally, $1/\log t\ge1/\log x$ on $[2,x]$. Integrating gives $\operatorname{Li}(
 ([`sub_two_div_log_le_logIntegral`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L65-L79), `P.M45190 60–74`).
 In particular $2nW<\operatorname{Li}(x)-\mathcal E$.
 
+**From the count to a prime avoiding $r$.** In [`conclusion_of_effective_chebotarev`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L160-L179) (`P.M45190 155–174`), suppose there is no desired witness at the cutoff $x=T^{24}$.
+Any prime ideal counted by $c=\operatorname{primeIdealCount}(\operatorname{frobeniusPrimes}(\sigma),x)$ with rational prime norm $p\nmid r$ would already give one: take the maximal ideal $Q$ above it supplied by the Frobenius condition. Thus every rational prime norm in this count divides $r$, and the factorial bound gives $c\le2[K:\mathbb Q]W$.
+The lower side of the Chebotarev estimate gives $\delta(\operatorname{Li}(x)-\mathcal E)\le c$, with the same density $\delta$ as above
+([`P.M45190 175–184`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L180-L189), [`P.M45190 193–201`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L198-L206)).
+
+For $m=[L:K]=|\operatorname{Gal}(L/K)|$, [`one_le_conjDensity_mul_card`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L81-L86) (`P.M45190 76–81`) gives $\delta m\ge1$ because the conjugacy class contains $\sigma$.
+Since $W\ge0$, the strict cutoff inequality gives $I-\mathcal E>0$ for $I=\operatorname{Li}(x)$. Multiplying the count inequalities by $m$ puts $I-\mathcal E\le\delta m(I-\mathcal E)\le mc\le2nW$, where $n=m[K:\mathbb Q]$. This contradicts $2nW<I-\mathcal E$, so the requested prime $p\le T^{24}$ exists ([`P.M45190 187–208`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L192-L213)).
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
