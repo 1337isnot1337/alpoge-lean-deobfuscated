@@ -12607,6 +12607,341 @@ This separates the base determinant from the fibre determinant with no factor in
 
 See [P.M06740 100–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06740.lean#L100-L112) and [the reading edition](../Edition/P/AdditionalResults/J/JacobianHeightValuationBounds.lean#L106-L118).
 
+### Combining the base and fibre witnesses of general type
+
+The proof in P.M87220 uses the preceding diagonal and Jacobian lemmas to construct a certificate for the tower $k\subseteq\Omega\subseteq R$.
+The source proves w066221: in characteristic zero, given v959244 for $k$, general type of $\Omega/k$ and the data in w671555, general type of $R/k$ follows.
+The data in w671555 include finite generation of the base field and fibre field, the specified transcendence basis and dual fibre derivations, relative algebraic closedness of $\Omega$ in $R$, and general type of $R/\Omega$.
+The proof does not assume that a general-type certificate over $\Omega$ is already a certificate over $k$.
+It constructs a nonzero element with an inverse-height bound and then combines it with a separate positive-degree bound for a finite generating tuple.
+
+#### The diagonal fraction at an adapted valuation
+
+Use the tower data and the notation of w596958.
+Let $u$ be a transcendence basis of $\Omega/k$, $w$ a transcendence basis of $R/\Omega$, and suppose their combined tuple is adapted to $O$ at a base index $i_0$.
+In particular $u_{i_0}$ has small value in $O$.
+The dual frames for the original base and fibre tuples $t,y$ are $D_0,D$.
+Put $j_0=J_{D_0}(u)$ and $j_1=J_D(w)$, viewing base-field elements in the larger fields by their structure maps.
+Both determinants are nonzero by the frame-change theorem w874362.
+Let $\iota_i:R\to L$ be $n+1$ independent copies, and suppose
+\[
+g_L=\sum_J a_J\prod_i\iota_i(\varphi_{Ji})
+\]
+satisfies w767388 for degree $m$, weight exponent $c$ and base coefficient tuple $b$.
+Here $a_J\in\Omega$ and $\varphi_{Ji}\in R$.
+Let $\beta\in\Omega$ satisfy
+\[
+H_{O|_\Omega}(b)\le v_{O|_\Omega}(\beta).
+\]
+Choose $p=u_{i_0}$, or choose $p=1$ if the image of $u_{i_0}$ is a uniformizer of $O$.
+The assertion is
+\[
+\frac{(\sum_J a_J\prod_i\varphi_{Ji})p^m}
+{\beta^c(j_0j_1^{n+1})^m}\in O.
+\]
+The proof will test a sum of products in $L$ at the valuation rings specified by the diagonal theorem w534052.
+
+First choose dual derivations for $u$ and $w$ by w846000.
+The determinant comparisons with $D_0,D$ give the stated nonvanishing of $j_0,j_1$.
+Use w896348 to obtain finite generation of $L/\Omega$ and a transcendence basis consisting of the images of the original fibre basis $y$ in all the copies.
+Its basis property is available also for the copied basis $w$.
+Join the original base basis $t$ to the copied $y$ basis.
+Choose dual derivations $E$ for the copied $y$ basis over $\Omega$ and $\widetilde D$ for the joined basis over $k$.
+Join the new base basis $u$ to the copied $w$ basis and choose its dual frame $D_1$ over $k$.
+Finite generation of $L/k$ used in these choices follows by composition of finite generation in the tower.
+
+Apply w534052 with the adapted combined basis $(u,w)$ and the chosen family of copies.
+Let $T$ be the valuation rings of $L$ adapted to the corresponding joined basis $(u,(\iota_i(w_a)))$ at the common distinguished coordinate, with every preimage on a copy equal to $O$.
+Use w883369, first with all embeddings equal to the identity of $R$, to express the desired diagonal fraction as a sum of products of fractions from $R$.
+It suffices by the first assertion of w534052 to establish that the same sum of products after applying the independent embeddings belongs to every $W\in T$.
+This is the exact role of the algebraic sum-of-products identity.
+The proof does not specialize arbitrary elements of $L$ to $R$.
+
+See [P.M87220 11–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L11-L32) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L16-L37).
+
+Fix $W\in T$.
+It is a discrete valuation over $k$ by w866873 applied to its adapted basis.
+The predicate w767388 for $g_L$ applied to the original joined frame $\widetilde D$ gives an integral tuple $x$ satisfying
+\[
+v_W(g_L)\le H_W(b)^c\,v_W(J_{\widetilde D}(x))^m.
+\]
+The preimage of $W$ on $\Omega$ is the preimage of $O$ on $\Omega$.
+Indeed, for the copy with index zero the preimage is $O$, and that embedding fixes the coefficient field.
+Consequently w373444 transports the assumption on $\beta$ to
+\[
+H_W(b)\le v_W(\beta).
+\]
+Since the left side is at least one, $\beta$ is nonzero in $L$.
+
+The next bound is
+\[
+v_W(J_{D_1}(x)p)\le1.
+\]
+If $p=u_{i_0}$, it follows from the adapted-coordinate determinant estimate in w866873, since every coordinate of $x$ is integral at $W$.
+If $p=1$, the premise says that the distinguished coordinate is a uniformizer of $O$.
+The second assertion of w534052 says that every member of the frame $D_1$ preserves integral elements at $W$.
+Thus all entries of the Jacobian matrix of $x$ lie in $W$.
+The determinant also belongs to $W$, because it is a sum of signed products of these entries.
+This proves the bound in both cases.
+In particular, the second case is not obtained by applying the adapted-coordinate inequality without its distinguished-coordinate factor.
+
+The determinant comparisons w874362, w683382 and w857491 give
+\[
+J_{\widetilde D}(x)
+=j_0\left(\prod_i\iota_i(j_1)\right)J_{D_1}(x).
+\]
+Here the frame change is from the old joined basis to the new joined basis.
+The tower factorization separates the base determinant, and the block-diagonal determinant identity separates the copied fibre determinants.
+All factors of $j_0\prod_i\iota_i(j_1)$ are nonzero.
+Substitution into the original bound for $g_L$, followed by the inequalities for $\beta$ and $J_{D_1}(x)p$, gives
+\[
+v_W(g_Lp^m)\le
+v_W\left(\beta^c(j_0\prod_i\iota_i(j_1))^m\right).
+\]
+By w093269 the fraction on the independent-copy side is integral at $W$.
+The identity w883369 identifies it with the required sum of products of the embedded fractions.
+The first assertion of w534052 now concludes integrality of the corresponding diagonal fraction in $O$.
+This proves w596958.
+
+See [P.M87220 33–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L33-L50) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L38-L55).
+
+#### Constructing the inverse-height witness
+
+The theorem w684590 fixes a finite coefficient tuple $b'$ in $\Omega$ and a natural exponent $N$.
+It aims to produce a nonzero $G\in R$ and a degree $M$ such that
+\[
+w161820(D',M,O\mapsto H_O(b')^{-N},G)
+\]
+holds for the joined frame $D'$ on $R/k$.
+All the coefficient maps into $R$ are understood in the height.
+The exponent $N$ is prescribed and the degree $M$ is constructed.
+
+Apply v959244 to the given tower.
+It supplies $m>0$, an exponent $c$, a finite base coefficient tuple $b$ and a finite family $\psi$ in $R$.
+Every member of $\psi$ satisfies the global degree-$m$ bound with weight one over $\Omega$.
+For every number of independent copies the predicate supplies coefficients giving a sum of products with global weight $H(b)^c$ over $k$, and with nonzero diagonal sum.
+Apply the forward implication of w710439 to the general-type field $\Omega/k$, using the joined tuple of base coefficients $b,b'$.
+Obtain $m_1>0$ and $s\ne0$ in $\Omega$ such that
+\[
+w161820(D_0,m_1,O_0\mapsto H_{O_0}(b,b')^{-1},s).
+\]
+The two certificates are obtained before a local valuation on $R$ is chosen.
+Choose a natural number $n$ with
+\[
+cm_1+N\le(n+1)m.
+\]
+This is possible because $m>0$.
+Use the existence part of w896348 to obtain $n+2$ independent copies of $R$.
+Equip their compositum with the induced $k$-algebra structure through $\Omega$.
+The defining property of v959244 gives coefficients $a_J$ for which
+\[
+g_L=\sum_J a_J\prod_i\iota_i(\psi_{J(i)})
+\]
+has the required global bound, and
+\[
+\mu=\sum_J a_J\prod_i\psi_{J(i)}\ne0.
+\]
+The nonvanishing is asserted for the diagonal sum, not just for the sum in the independent-copy field.
+Set
+\[
+M=m_1(n+2)m,\qquad
+G=\mu^{m_1}s^{(n+1)m}.
+\]
+The image of $s$ in $R$ is nonzero, so $G\ne0$.
+These choices do not depend on a valuation of $R$.
+
+See [P.M87220 52–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L52-L64) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L57-L69).
+
+Now fix any discrete valuation $O$ of $R$ over $k$.
+Choose $\beta$ in the set consisting of $1$ and the entries of $(b,b')$ that realizes the height at the preimage $O|_\Omega$.
+Existence and nonvanishing of this element follow from w549013.
+Using range inclusion of the tuple $b'$ into $(b,b')$ and inequality transport w373444 gives
+\[
+H_O(b')\le v_O(\beta).
+\]
+To prove the local assertion with weight $H_O(b')^{-N}$, it is enough by w714484 to prove the local bound with weight one for $G\beta^N$.
+The value $H_O(b')^N$ is positive, and its upper bound by $v_O(\beta^N)$ justifies the use of w714484.
+
+Apply the valuation alternative w999701 to the frame $D'$ and $O$.
+If every element has a degree-one local bound of weight one, w213669 gives the required bound at degree $M$.
+Here $M>0$ follows from positivity of $m,m_1$ and the number of copies.
+This case uses none of the adapted-basis constructions.
+Otherwise obtain an adapted basis with a distinguished uniformizer.
+The split-coordinate theorem w872263 gives two further alternatives, depending on whether $O$ contains the image of $\Omega$.
+
+See [P.M87220 65–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L65-L72) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L70-L77).
+
+Suppose first that $O$ contains the image of $\Omega$.
+It is then a discrete valuation over $\Omega$.
+The restriction identity w072722 reduces the local predicate for $D'$ to the one for the fibre frame $D$.
+Each $\psi_j$ satisfies the degree-$m$ bound of weight one for that frame by the first part of v959244.
+The finite-product rule w611169 gives the degree-$(n+2)m$ bound for each diagonal product of $n+2$ factors.
+Since the predicate at fixed degree and weight is an $\Omega$-submodule when $O$ contains $\Omega$, the sum with coefficients $a_J$ has the same bound.
+Thus $\mu$ has a local bound of degree $(n+2)m$ and weight one.
+Raising this bound to the power $m_1$ gives degree $M$.
+The additional coefficient $s^{(n+1)m}\beta^N$ lies in the image of $\Omega$, so its value is at most one.
+The scalar rule therefore gives the bound for $G\beta^N$ with weight one.
+This completes the first alternative of w872263.
+
+See [P.M87220 73–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L73-L78) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L78-L83).
+
+In the remaining alternative, the split-coordinate theorem supplies a combined adapted basis $(u,w)$ for $O$ with distinguished base index $i_0$.
+The base tuple $u$ is adapted for the preimage on $\Omega$, and its distinguished entry is a uniformizer there.
+The fibre tuple $w$ is a transcendence basis over $\Omega$.
+Take their dual frames and use the determinant comparisons to obtain nonzero
+\[
+j_0=J_{D_0}(u),\qquad j_1=J_D(w).
+\]
+As before base quantities are mapped into $R$.
+
+The base witness for $s$ can now be evaluated using w931621, since the distinguished coordinate is a uniformizer of the preimage valuation ring on $\Omega$.
+Its adapted-basis form of the local predicate gives
+\[
+v_{O|_\Omega}(s)\le H_{O|_\Omega}(b,b')^{-1}v_{O|_\Omega}(j_0)^{m_1}.
+\]
+The selected $\beta$ realizes the height on the right.
+Multiplying by its value and transporting the inequality from $\Omega$ to $R$ by v888293 gives
+\[
+\beta s/j_0^{m_1}\in O.
+\]
+The quotient criterion applies because $j_0\ne0$.
+Also $1/\beta\in O$: its value in $O$ is at most one, by the height comparison and $H_O(b')\ge1$.
+These are the second and fourth integral factors needed for w075181.
+
+The first integral factor comes from w596958 applied to the chosen $n+2$ copies and to the diagonal sum $\mu$.
+Its height assumption on $b$ follows from the height realization on the enlarged tuple $(b,b')$.
+After replacing the parameter $n$ in that lemma by $n+1$, it gives
+\[
+\frac{\mu p^m}{\beta^c(j_0j_1^{n+2})^m}\in O
+\]
+for either of the admissible choices of $p$.
+The frame-change determinant identity in the joined field is $J_{D'}((u,w))=j_0j_1$.
+There are two cases for the image of $u_{i_0}$ in $R$.
+If it is a uniformizer of $O$, choose $p=1$ and $J=J_{D'}((u,w))$.
+The third integral factor for w075181, with its parameter $n$ replaced by $n+1$, becomes
+\[
+(j_0j_1)^{n+2}/J^{n+2}=1.
+\]
+The tuple $(u,w)$ is integral and its determinant is nonzero.
+If it is not a uniformizer of $O$, choose $p=u_{i_0}$.
+Apply w444202 to $(u,w)$ with the original parameter $n$.
+It supplies an integral tuple $u'$ with determinant $J=J_{D'}(u')\ne0$ and
+\[
+(j_0j_1)^{n+2}/(J^{n+2}p)\in O.
+\]
+This is precisely the third factor required in that case.
+The element $p$ is nonzero by independence of the combined adapted basis.
+The two cases distinguish uniformizer status in $O$ from uniformizer status in its preimage on $\Omega$; the latter alone would not justify choosing $p=1$.
+
+In both cases apply w075181 with parameter $n+1$ in place of $n$.
+Its exponent inequality is the previously chosen $cm_1+N\le(n+1)m$.
+The resulting integral fraction is
+\[
+\frac{\mu^{m_1}s^{(n+1)m}\beta^N}{J^{m_1(n+2)m}}
+=\frac{G\beta^N}{J^M}\in O.
+\]
+The tuple defining $J$ is integral and $J\ne0$.
+The lemma w373776 makes this an instance of the local predicate for $G\beta^N$ at degree $M$ with weight one.
+Applying w714484 removes the factor $\beta^N$ as explained above.
+This proves the prescribed inverse-height bound at every discrete valuation over $k$ and finishes w684590.
+
+See [P.M87220 79–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L79-L99) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L84-L104).
+
+#### A common positive-degree certificate for the basis coordinates
+
+The next theorem v122109 in P.M87220 is a different declaration from v122109 in P.M05169.
+Here the source needs a finite tuple $b'$ in $\Omega$ containing the base transcendence-basis entries, numbers $e>0,c$, and a nonzero element $\theta\in R$ such that
+\[
+w161820(D',e,O\mapsto H_O(b')^c,\theta f)
+\qquad(f\in\{1\}\cup\operatorname{range}(y)).
+\]
+It is a positive-height estimate, complementary to the inverse-height witness just constructed.
+
+Apply the model certificate theorem w811516 to $R/\Omega$ with its fibre frame.
+Obtain the family $x$ of model generators, the nonzero $\theta$, a positive degree $e$, and the additional certificate parameter.
+The model certificate includes every element of $\{1\}\cup\operatorname{range}(y)$ in the range of $x$.
+Apply the initialization theorem w230445 to this certificate with parameters $a=1$ and $w=0$, and with the full submodule w467740 at these parameters.
+At $a=1,w=0$ this submodule is the product of the span of $\theta$ and the span of the model generators $x_j$.
+It contains $\theta x_j$ for every $j$.
+The initialization theorem provides a finite family $g_i$ spanning that submodule and a finite coefficient tuple $b$ containing the base basis $t$.
+It also supplies the copied-product predicate for any finite index type, at degree $e$.
+
+Choose the index type Unit and use the identity embedding $R\to R$ as its only copy.
+Its independent-compositum condition holds: the field range of the identity is top, and the transcendence-degree equality uses cardinality one.
+For this one-copy family the initialization theorem supplies an exponent $c$ and the global bounds for every $g_i$ after identifying the joined index type with the original sum type of the base and fibre coordinates.
+The equivalence $\tau\oplus(\mathrm{Unit}\times\kappa)\simeq\tau\oplus\kappa$ transports the original frame by w854504.
+Then w909141 transports the local predicate back to $D'$.
+The single-factor product under the identity embedding is $g_i$ itself.
+Thus every $g_i$ has degree $e$ and weight $H_O(b)^c$ at every discrete valuation over $k$.
+
+For each $j$, express $\theta x_j$ as
+\[
+\theta x_j=\sum_i a_{ji}g_i,\qquad a_{ji}\in\Omega.
+\]
+The coefficients exist because the span of the $g_i$ equals the stated submodule and $\theta x_j$ belongs to it.
+Choose such coefficients for every model generator.
+Define the enlarged tuple $b'$ to be the concatenation of $b$ and all coefficients $a_{ji}$ indexed by the finite product of the two generator index types.
+It still contains the base basis entries $t$.
+The output exponent is $c+1$.
+For $f\in\{1\}\cup\operatorname{range}(y)$ choose $j$ with $f=x_j$ from the model certificate.
+At any discrete valuation over $k$, the bound for $g_i$ may be multiplied by $a_{ji}$ using the scalar rule.
+The value of each coefficient is at most $H_O(b')$, and $H_O(b)\le H_O(b')$ by range inclusion.
+Consequently the new weight is bounded above by $H_O(b')^{c+1}$.
+All the summands have the same degree $e$ and the enlarged weight.
+The local submodule of w404386 over $k$ is closed under finite sums.
+The expansion for $\theta x_j$ therefore gives the asserted common bound.
+The output element $\theta$ and the positive degree $e$ are inherited from the model certificate.
+The proof needs no new general-type hypothesis over $k$ for this construction.
+
+See [P.M87220 101–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L101-L129) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L106-L134).
+
+#### The final cancellation of the height
+
+The theorem w636031 assembles w066221.
+Choose a dual frame $D_0$ for the base basis $t$ and a dual frame $D'$ for the joined basis $(t,y)$, using w846000 and finite generation in the tower.
+From the preceding positive-degree certificate obtain $b',e,c,\theta$, with $t$ contained in the range of $b'$, $e>0$ and $\theta\ne0$.
+Use w684590 with the same tuple $b'$ and prescribed exponent $N=c+1$.
+It gives $M,G$ with $G\ne0$ and the inverse-height bound of exponent $c+1$.
+The desired final element is $G\theta$, which is nonzero, and the final degree is $M+e>0$.
+The joined basis is a transcendence basis of $R/k$.
+In particular $R$ is algebraic over the field it generates.
+The reverse implication of the witness criterion w710439 can therefore be applied once the final global inverse-height estimate for the joined tuple has been verified.
+
+Fix a discrete valuation $O$ over $k$.
+Choose $\beta$ realizing the height of the joined basis $(t,y)$, with $\beta$ equal either to one or to an entry of that basis.
+Write $H=H_O(b')$.
+The positive and negative certificates combine by the multiplication rule to show, for each $f\in\{1\}\cup\operatorname{range}(y)$,
+\[
+P_O(D',M+e,G\theta f,H^{-1}).
+\]
+Indeed the product of the weights is $(H^{c+1})^{-1}H^c=H^{-1}$.
+For any $a\in R$ with $v_O(a)\le H$, multiply this predicate by $a$.
+Since $H>0$, its resulting weight is at most one.
+Thus
+\[
+P_O(D',M+e,G\theta (af),1)
+\]
+holds for such $a$ and $f$.
+
+The proof applies this last assertion to the chosen height-realizing $\beta$.
+If $\beta=1$, take $a=1$ and $f=1$.
+If $\beta$ is a base-basis entry, it belongs to the range of $b'$ and hence has value at most $H$.
+Take $a=\beta$ and $f=1$.
+If $\beta$ is a fibre-basis entry, take $a=1$ and $f=\beta$.
+In every case $v_O(1)\le H$ and the indicated $f$ belongs to the required set.
+Therefore $G\theta\beta$ has a degree-$(M+e)$ bound with weight one.
+The value of $\beta$ is the height of $(t,y)$, which is positive.
+Use w714484 to remove $\beta$ and obtain the local weight equal to the inverse of that height.
+
+Since the valuation $O$ was arbitrary, this is the global predicate w161820 for $G\theta$ with the joined-basis inverse-height weight.
+The hypotheses of the reverse implication in w710439 have all been met.
+It yields general type of $R/k$.
+This is the conclusion of w066221, used as an input to the earlier abstract tower reduction in P.M08753.
+The construction of the two nonzero witnesses precedes the choice of valuation; only the local height-realizing coefficient and the integral tuple witnessing the local determinant inequality vary with the valuation.
+Thus the proof establishes the uniform global certificate required by the original criterion.
+
+See [P.M87220 131–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87220.lean#L131-L150) and [the reading edition](../Edition/P/AdditionalResults/S/SchemeBoundsAndCoefficientVanishing.lean#L136-L155).
+
 ### Why the admissible specializations generate the same field
 
 The connected-family input is [P.M72054 8–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72054.lean#L8-L46) (original `w764216`, reading [connected_family_arithmetic_of_inputs](../Edition/P/UniformPoints/C/ConnectedFamilyArithmeticAssembly.lean#L13-L51)). Its target is [P.M16746 38–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L38-L41). Let $k$ be algebraically closed of characteristic zero, $L/k$ a finitely generated extension and $Z$ a nonempty irreducible closed algebraic set. Each tuple $w(q)$, indexed by $\operatorname{Option}(\sigma)$, consists of ratios of linear combinations of a fixed family $\beta_l\in L$ with coefficients taken from $q\in Z$. The distinguished coordinate of the tuple is indexed by `none`. This coordinate is distinct from the denominator common to all ratios.
