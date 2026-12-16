@@ -204,6 +204,214 @@ The small piece is a case split on cardinality. Let $\mathrm{Small}=\{O':\sigma\
 
 That lemma, and the algebra producing $h+\sigma\le M$ and then $\Lambda_0\le\Lambda_{\max}=a(1+c_k)(1+M)+ae$, is the part summarized under [Eliminating the remaining height dependence](#eliminating-the-remaining-height-dependence) above. What remains is to convert $\Lambda_0\le\Lambda_{\max}$ into a count of **values**. Every $O'\in\mathrm{Small}$ satisfies $h(t_{0,O'})\le s_0(O')\le\Lambda_0\le\Lambda_{\max}$, so the $t_0$-image of $\mathrm{Small}$ is contained in $\{x\in E:h(x)\le\Lambda_{\max}\}$, where $\Lambda_{\max}$ is cast from $\mathbb N$ to $\mathbb R$. The second clause of `DiscriminantAndHeightCountBound` — a Northcott-type bound $\{x:h(x)\le H\}.encard\le G([E:\mathbb Q]+H)$ for $H\in\mathbb N$ — therefore bounds this image by $G(k+\Lambda_{\max})$ ([`P.M20793 215–225`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L221-L231)). Adding the trivial bound $G(n+q+e)$ from the cardinality case gives the small-piece charge. The final assembly of the three charges is a single `add_le_add` chain ending in `le_rfl` against the definition of `subfieldCountBound` ([`P.M20793 299–305`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L305-L311)).
 
+## The fiber over one value of $t$: why $2n$, and why $n=12g^3$ suffices
+
+Everything above bounds distinct values $t_O$, not places. The passage from values to places is short and completely explicit. The degree parameter is `modelDegreeBound g = 12 * g^3` ([`modelDegreeBound`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L74) at `P.M25834 65`), and `DegreeLe2 P n` means both $\deg_Y P\le n$ and $\deg_T P_i\le n$ for every coefficient $P_i$ ([`DegreeLe2`](../Edition/P/Consequences/C/CurvePointCountingCorollaries.lean#L40) at `P.M52362 34`). For a model in the sense of `importedIsModel`, $\deg_Y P=[K:F(t)]$ ([`importedIsModel`](../Edition/P/Consequences/C/CurvePointCountingCorollaries.lean#L33-L38) at `P.M52362 27–32`), so `DegreeLe2 P n` gives $[K:F(t)]\le n$ through the first component alone. Positivity is part of the model structure: $0<\deg_Y P$, hence $[K:F(t)]>0$ and $K/F(t)$ is finite-dimensional ([`P.M20793 471–474`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L477-L480)).
+
+The fiber bound itself is not proved in `P.M20793`; it is the second clause of the input `PlaceResidueProperties` ([`PlaceResidueProperties`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L16-L20), `P.M09629 10–14`): for transcendental $t$ with $K/F(t)$ finite-dimensional, every fiber $\{O:t_O=c\}$ has cardinality at most $2[K:F(t)]$. Applied with the near-minimal model and weakened by $[K:F(t)]\le n$, this gives $\#\{O:t_O=c\}\le2n$ for every $c\in F$ ([`P.M20793 475–481`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L481-L487)). Two conventions are worth noting. First, the factor $2$ is already in the specification; `P.M20793` only replaces $[K:F(t)]$ by the uniform bound $n$. Second, `residueValue` is defined to be $0$ at a pole ([`residueValue`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L24) at `P.M25834 17`), so the fiber over $0$ contains both genuine zeros and poles of $t$. No separate pole count is needed at this step, because the specification is stated for the fiber of `residueValue` itself, for every $c$ including $0$.
+
+The covering argument is then finite combinatorics. The grouping bound applied to finite subsets and transferred to all places (see below) shows the $t$-image of all places is finite, with at most $\sum_{0\le k\le d}\mathrm{subfieldCountBound}(G,g,k)$ values; call this finite set $V$ and its cardinality $B$. Every place lies in the union of the fibers over $c\in V$, so by `encard_bi_union_le_sum` ([`encard_bi_union_le_sum`](../Edition/P/Consequences/F/FixedDegreePointBoundReduction.lean#L98-L104) at `P.M94224 93–99`),
+$$
+\#\{\text{places}\}\le\sum_{c\in V}2n=|V|\cdot2n\le B\cdot2n.
+$$
+See [`P.M20793 482–497`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L488-L503). The model degree $n=12g^3$ enters the final bound in exactly two places: inside the group charges through $a=G(n)$, $r$, $e$, $M$ and $\Lambda_{\max}$, and here as the multiplicative fiber factor $2n$, which is absorbed into the iterate count by `subfield_count_sum_mul_le_iterate` ([`P.M20793 428–454`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L434-L460)).
+
+## Where the two `P.M25834` estimates come from
+
+Both estimates in `P.M25834` are implications whose proofs are assembled elsewhere, and the grouping proof only consumes the statements. It is still useful to see what the two proofs have in common, because the design of `P.M20793` — a threshold $\Lambda_0$ linear in $1+h+m$, and an error $m$ with small coefficient on $L_E$ — is dictated by them.
+
+**Large height.** The proof is `assemble_large_height_point_count` in `P.M50494` ([`assemble_large_height_point_count`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L18-L20) at `P.M50494 13–15`). Starting from a model, it replaces the model by a smooth integral-basis model via `SizedBasisExistence`, picks two distinct basis indices — possible since the genus is at least $2$ — and forms the ratio $r=s_1/s_0$ of the corresponding basis elements. The ratio is transcendental, and its derivative is nonzero, so `FunctionArithmeticAndValueBounds` controls both the zeros of a fixed nonzero function and the places where one controlled function has much larger height than another ([`P.M50494 49–55`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L54-L60)). The complement of the resulting set of "good" places has cardinality at most $\beta=G(g_4)(6+2g_1)+4g_1^3$: it is a union of nine exceptional sets: the bad places for the basis, zeros of $s_0$, and four height-comparison sets are bounded by $G(g_4)$ each (six sets contributing $6G(g_4)$); the unions of zeros of the basis elements $\omega_j$ and their duals each cost at most $(\mathfrak m+1)G(g_4)$ (where $\mathfrak m+1\le g_1$, contributing $2g_1 G(g_4)$); and the roots of the determinant polynomial are bounded by the fiber bound $2[K:F(\mathcal B.t)]\le2g_1$ summed over at most $(\mathfrak m+1)(2g_1)$ roots, giving at most $4g_1^3$ — summing all nine pieces gives $\beta$ ([`P.M50494 74–110`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L79-L115), [`P.M50494 117–124`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L122-L129), and [`P.M50494 149–161`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L154-L166)). On good places the heights of $t$, $y$ and the ratio dominate one another. The argument then proceeds by contradiction: if too many places were large, intersecting with the good places would still leave a large set, from which `PointSelectionWithErrorBound` selects a place where the local auxiliary bounds and the determinant estimate combine into a log-derivative bound for the ratio, contradicting the height comparisons on good places. The output threshold is $G(g)(1+h_P+m)$ precisely because every comparison above is linear in the heights of the functions involved.
+
+**Small height.** The proof is `model_bounds_from_point_selection` in `P.M51829`, proving `SmallHeightPlaceAssembly` ([`SmallHeightPlaceAssembly`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L64-L65) at `P.M09629 58–59`). Its supply chain, in the order used, is: `SizedBasisExistence` for a smooth basis model of degree $\le G(n)$ ([`SizedBasisExistence`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L85-L88) at `P.M25834 76–79`); the shift-chain construction of good places of height $\le H_2=C_2(1+H)$; `AuxiliaryRatioHeightBounds` for ratio functions on independent copies, with an exceptional set of size $\le a_2$ ([`AuxiliaryRatioHeightBounds`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L144-L164) at `P.M25834 131–149`); `PointSelectionWithErrorBound` to choose the copies and a specialization achieving the determinant estimate with error $\eta$ ([`PointSelectionWithErrorBound`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L129-L142) at `P.M25834 116–129`); and `BoundedModelFromRatios` to rebuild a model of degree $\le12g_K^3$ from the ratio bounds ([`BoundedModelFromRatios`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L166-L177) at `P.M25834 151–162`). The detailed height bookkeeping — how $\eta$, restricted to $H/(q+1)$ in two halves, is absorbed under `Lift G G'` — is the content of [Building the second model and companion place](#building-the-second-model-and-companion-place) above. For the grouping proof only two features of the conclusion matter: the new model has degree at most $12(\operatorname{genus}K_0)^3=12g^3=n$, so near-minimality of $P_E$ applies to it; and the companion place satisfies $s_0(O_1)\le G(n)h_{P_E}+E_1$ with the **same** $G(n)$ that defines the threshold $\Lambda_0$, which is what makes the quartering algebra in `height_add_sigma_explicit_bound` close.
+
+## Assembling `explicit_curve_point_bound_reduction`
+
+The theorem proved in `P.M20793` is `ExplicitCurvePointBoundReduction` ([`explicit_curve_point_bound_reduction`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L464-L467), `P.M20793 458–461`), whose statement lists its inputs in a fixed order: `PlaceResidueProperties`, `HasGaussianFiltrationModel modelDegreeBound`, `NumberFieldHeightFacts`, then for all $G,G'$ with `Lift G G'`, the inputs `DiscriminantAndHeightCountBound G`, `NumberFieldDescentModel G`, `LargeHeightPointCountBound G`, `SmallModelAndPointExistence G`, `BoundedDegreeDenseHeightBound G`, concluding `UniformPointCountBound G'` ([`ExplicitCurvePointBoundReduction`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L70-L71) at `P.M09629 64–65`). The proof destructures `Lift G G'` into `Good G` and the domination $G^{[99]}(b)\le G'(b)$ for all $b$ ([`Lift`](../Edition/P/Vojta/E/EffectiveGrowthAndPolynomialPredicates.lean#L19) at `P.M51105 13`), obtains the near-minimal model of degree $\le12g^3$ from `HasGaussianFiltrationModel` via `exists_near_minimal_height_model` ([`exists_near_minimal_height_model`](../Edition/P/Consequences/F/FixedDegreePointBoundReduction.lean#L70-L82) at `P.M94224 65–77`), and then runs the argument above. The finiteness hypothesis on $S$ in the grouping is removed by `image_encard_le_of_finite_subsets`: if the $t$-image of all places had more than $B$ elements, a subset of $B+1$ values would lift to a finite subset of places violating the finite bound ([`image_encard_le_of_finite_subsets`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L19-L31) at `P.M20793 13–25`, applied at [`P.M20793 465–468`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L471-L474)). The fiber step and the iterate collapse then give, in one chain,
+$$
+\#\{\text{places}\}\le\Bigl(\sum_{0\le k\le d}\mathrm{subfieldCountBound}(G,g,k)\Bigr)\cdot2n\le G^{[99]}(g+d)\le G'(g+d),
+$$
+which is `UniformPointCountBound G'` ([`UniformPointCountBound`](../Edition/P/Consequences/U/UniformCurvePointCountSpecifications.lean#L17-L18) at `P.M78596 11–12`; final step at [`P.M20793 498–499`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L504-L505)).
+
+It remains to name where the pipeline inputs come from. In `quantitative_bounds_of_pipeline` ([`quantitative_bounds_of_pipeline`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L144) at `P.M84528 138`) the seven curve-pipeline bindings are `PlaceResidueProperties` from `point_evaluation_and_fiber_bounds`, `DiscriminantNorthcottStatement` from `discriminant_and_northcott_bounds`, `LargeHeightPlaceCountAssembly` from `assemble_large_height_point_count`, `ExplicitCurvePointBoundReduction` from `explicit_curve_point_bound_reduction`, `NumberFieldDescentAssembly` from `assemble_model_fiber_bounds`, `SmallHeightPlaceAssembly` from `model_bounds_from_point_selection`, and `HasGaussianFiltrationModel modelDegreeBound` from `bounded_model_of_differential_model` ([`P.M84528 172–195`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L178-L201) and [`P.M84528 246–247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)); `NumberFieldHeightFacts` is supplied by `number_field_height_facts` ([`P.M84528 154`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L160)), and the `BoundedDegreeDenseHeightBound` input is obtained inside `assemble_curve_reductions` from its `Quantitative` hypothesis ([`P.M05735 305–306`](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L310-L311)). These are fed to `assemble_curve_reductions`, which is applied to the named hypotheses at the end of the same proof ([`P.M84528 284–286`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L290-L292)). The sixteen-jump bookkeeping that turns the resulting `UniformPointCountBound` at $G_{16}$ into the statement of the theorem is traced in [Recover the point count and its growth rate](#recover-the-point-count-and-its-growth-rate) above; the last identification is definitional, since `degreeBound` for the public statement is *equal* (by `rfl`) to `sixteenJumpPointBound`, and the point-count equivalence transports the imported bound to `Statement` ([`bound` and `uniformMordellCount`](../EntryPoints/project-08/UniformMordellCount.lean#L31-L43)).
+
+## The constants of `P.M20793`, in one table
+
+The global constants below ($a,q,c_k,r,e,c,M,\Lambda_{\max}$) are defined at [`P.M20793 108–126`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L114-L132); the local constants $m,\Lambda_0,H,E_1$ are set inside `encard_bound_of_discriminant_estimate` at [`P.M20793 173–181`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L179-L187) (with $\Lambda_0$ also set at [`P.M20793 276–278`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L282-L284) in `parameter_image_bound_over_adjoin`).
+Here $n=12g^3$, $k=[E:\mathbb Q]$ for the group field $E$, and $h=h_{P_E}$.
+
+| Symbol | Definition | Role |
+|---|---|---|
+| $a$ | $G(n)$ | height multiplier in $\Lambda_0$ and in the companion-place bound |
+| $q$ | $4(a+2)^2$ | auxiliary parameter in `SmallModelAndPointExistence`; gives the saving $H/(q+1)$ |
+| $c_k$ | $G(k)$ | discriminant rate for degree-$k$ fields |
+| $r$ | $G(n+q+k)+4(a+2)ac_k$ | complexity parameter; $k\le r$, $G(n+q)\le r$, $4(a+2)ac_k\le r$ |
+| $e$ | $G(r)$ | additive part of the error $m$ |
+| $c$ | $G(n+q)$ | constant term of $E_1$ |
+| $m$ | $\max\{0,L_E/(r+1)+e\}$ | error fed to the two `P.M25834` estimates |
+| $\Lambda_0$ | $a(1+h+m)$ | large/small threshold for $s_0(O')$ |
+| $M$ | $1+2(ae+(a+2)(ae+c)+a+1)$ | bound for $h+\sigma$ in the large-`Small` case |
+| $\Lambda_{\max}$ | $a(1+c_k)(1+M)+ae$ | bound for $\Lambda_0$, hence for $h(t_{0,O'})$ on `Small` |
+| $H$ | $\Lambda_0+h$ | height bound for $t_0$ on `Small` in the small-model application |
+| $E_1$ | $H/(q+1)+am+c$ | height bound for the second model $P'$ |
+
+The inequalities $k\le r$, $G(n)\le r$ and $c=G(n+q)\le r$ are not extra hypotheses.
+They follow from the definition of $r$, from $x\le G(x)$ for `Good G`,
+and from monotonicity of $G$ ([`P.M20793 168–171`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L174-L177)
+and [`P.M20793 268–271`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L274-L277)).
+Each is used exactly where a hypothesis of a `P.M25834` specification requires it:
+$k\le r$ is the bounded-degree predicate $Q(r,k)$;
+$G(n)\le r$ is the hypothesis $G(g)\le g'$ in `LargeHeightPointCountBound`;
+and $G(n+q)\le r$ is the hypothesis $G(g+k_{\mathrm{aux}})\le g'$ in `SmallModelAndPointExistence`.
+
+## The two clauses of the discriminant bound, side by side
+
+[`DiscriminantAndHeightCountBound`](../Edition/P/Consequences/U/UniformCurvePointCountSpecifications.lean#L30-L33)
+(`P.M78596 23–26`) packages two different finiteness statements under one name.
+Confusing them makes the grouping argument look circular, so it is worth separating them.
+
+1. **Discriminant from generators.**
+   If $T$ generates a number field $F$ over $\mathbb Q$ and $h(x)\le H$ for all $x\in T$,
+   with $H\ge0$, then $\log|\operatorname{disc}F|\le G([F:\mathbb Q])(1+H)$.
+   In `P.M20793` this is applied once per degree group, in the field $E$,
+   to the preimage of $T(O_0)$, with $H=h_{P_0}+\sigma$.
+   The output is the estimate $L_E\le G(k)(1+h+\sigma)$ used to define $m$.
+2. **Northcott count.**
+   For $H\in\mathbb N$, the set $\{x\in F:h(x)\le H\}$ has cardinality at most $G([F:\mathbb Q]+H)$.
+   In `P.M20793` this is applied once per group, after the height comparison,
+   to count the possible values $t_{0,O'}$ for $O'\in\mathrm{Small}$,
+   with $H=\Lambda_{\max}$ (a natural number) and the bound sharpened to $G(k+\Lambda_{\max})$.
+
+The first clause is used with a **real** height bound $H=h+\sigma$.
+The second is used with a **natural** height bound $\Lambda_{\max}$.
+The cast between them is harmless because `ht x ≤ (Λmax : ℝ)` is exactly the inclusion
+`{x | ht x ≤ Λmax} ⊆ {x | ht x ≤ (Λmax : ℕ)}` used at
+[`P.M20793 220–224`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L226-L230).
+Neither clause is proved in `P.M20793`; both are hypotheses `hW` of
+`explicit_curve_point_bound_reduction`, supplied in the pipeline by
+`discriminant_and_northcott_bounds` via `DiscriminantNorthcottStatement`
+([`DiscriminantNorthcottStatement`](../Edition/P/Consequences/U/UniformCurvePointCountSpecifications.lean#L35),
+`P.M78596 28`).
+
+## A worked degree tower, schematically
+
+The following schematic is not a Lean example; it only makes the definitions concrete.
+Suppose $[F:\mathbb Q]=3$ and $P_0$ has rational coefficients, so $Z\subseteq\mathbb Q$ and $h_{P_0}$ is computed over $\mathbb Q$.
+
+* Places with $t_O,y_O\in\mathbb Q$ and small $s(O)$ generate $\Phi(O)=\bot\simeq\mathbb Q$,
+  if no nonrational value has appeared at height $\le s(O)$.
+  They lie in the group $k=1$, with $E=\bot\simeq\mathbb Q$ of degree $1$ and $\sigma$ the least such height (the $k=0$ summand in $\sum_{0\le k\le d}$ is vacuous).
+* The first place with a genuinely cubic coordinate value forces $\Phi(O)=F$ at its height.
+  Every place of larger height then also has $\Phi(O)=F$, since $T(O)$ contains that cubic value.
+  The minimizer of the group $k=3$ is that first cubic place, and $E=F$.
+* Intermediate quadratic values are impossible in this schematic when $F$ has no quadratic subfield,
+  so the group $k=2$ is empty and contributes $0$ to the sum.
+  If $F$ did have a quadratic subfield $E'$, places generating exactly $E'$ would form the group $k=2$,
+  with minimizer the least-height such place.
+
+In each group the discriminant charge is $G(k)(1+h+\sigma)$ for **that group's** minimum $\sigma$.
+The proof never pays $\log|\operatorname{disc}F|$ for the rational places,
+because those places are counted in the group $k=1$ with $L_{\mathbb Q}=\log|\operatorname{disc}\mathbb Q|=0$:
+the formula $L_E\le G(1)(1+h+\sigma)$ is still true as an upper bound,
+and the counting for $k=1$ proceeds through the same three-way split with $E=\bot\simeq\mathbb Q$.
+
+## Edge cases, and what each hypothesis is for
+
+* **Empty degree group.** If $R_k=\varnothing$, its $t$-image is empty and contributes $0$.
+  The proof discharges this before choosing a minimizer
+  ([`P.M20793 337–339`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L343-L345)).
+* **Infinite $S$.** `Set.exists_min_image` needs finiteness.
+  This is why the grouping is proved for finite $S$ first and only afterwards transferred
+  to all places by `image_encard_le_of_finite_subsets`.
+  There is no claim that a global minimizer exists among all places.
+* **No near-minimal model.** The inequality $h\le p+1$ for the second model $P'$
+  is used to bound $1+h+\sigma$ by a multiple of itself plus constants.
+  Without near-minimality at the same degree bound $n$, the second model could have
+  arbitrarily large height and the quartering algebra would not close.
+* **$[K:F(t)]=0$.** Excluded by `natDegree_pos` in `importedIsModel`.
+  It is also what makes $K/F(t)$ finite-dimensional, which the fiber bound requires.
+* **$t$ algebraic over $F$.** Excluded by `transcendental` in `importedIsModel`.
+  The fiber specification assumes transcendence as a hypothesis, so it does not apply to algebraic $t$.
+* **Genus $<2$.** The ratio argument producing a transcendental $s_2/s_1$ needs two independent
+  regular differentials, and the descended genus must still be $\ge2$ for both
+  `P.M25834` estimates to apply over $E$.
+  Descent preserves the genus exactly, so $2\le g$ propagates from $F$ to $E$.
+* **$r<[E:\mathbb Q]$.** The bounded-degree predicate $Q(r,k)\equiv(k\le r)$ would fail,
+  and the error term would revert to the unrestricted form $G(r+k)(1+L_E)$,
+  whose coefficient of $L_E$ is not small.
+  The definition $r=G(n+q+k)+\cdots$ is designed to prevent this.
+* **`Small` empty or small.** If $\#\mathrm{Small}\le G(n+q+e)$, the proof does not invoke
+  the small-model estimate at all; the $t_0$-image is bounded by the cardinality directly.
+  The strict inequality in `SmallModelAndPointExistence` is therefore matched exactly.
+* **All of $Q$ exceptional.** If $Q\subseteq B$, the bound is already $\le G(n)\le$ the group charge.
+  No descended place is needed.
+* **$\Lambda_0=0$.** The proof only uses $\Lambda_0\ge0$:
+  it is recorded as `mul_nonneg` of the cast of $a$ and $1+h+m\ge0$ at `P.M20793 179`.
+  In fact `Good G` gives $a=G(n)\ge(n+2)^{n+2}\ge1$, so $\Lambda_0\ge1+h+m$ in all cases that occur;
+  the height comparison does not rely on the stronger statement, only on nonnegativity.
+
+## The nine exceptional sets in the large-height proof
+
+For reference, the complement of the good places in `assemble_large_height_point_count`
+is covered by the following nine sets
+([`P.M50494 125–141`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L130-L146)).
+
+1. `badPlaces`: $t$, $y_1$ not integral at $O$, or $D$ does not preserve $O$.
+   Bounded by $G(g_4)$ from `FunctionArithmeticAndValueBounds`.
+2. Zeros of $\omega_l$ for some basis index $l$.
+   Union over $m+1\le g_1$ indices, each $\le G(g_4)$.
+3. Zeros of the dual basis elements. Same bound as (2).
+4. Roots of the determinant polynomial $p=\det(\mathrm{table})$ evaluated at $t_O$.
+   At most $(m+1)(2g_1)$ values of $t_O$, each fiber $\le2(m+1)$ by the fiber bound,
+   total $\le4g_1^3$.
+5. Zeros of $s_0$. Bounded by $G(g_4)$, since $s_0\ne0$ is degree-compatible.
+6. `heightBad`: $h(t_O)>G(g_4)(1+H_4+h(r_O))$.
+   Bounded by $G(g_4)$ from the height-comparison clause, using $Dr\ne0$.
+7. $C(y_1)$: $h(y_{1,O})>G(g_4)(1+H_4+h(t_O))$.
+8. $C(t_0)$: the analogous set for the original generator $t_0$.
+9. $C(y_0)$: the analogous set for the original generator $y_0$.
+
+Sets (7)–(9) are bounded by the same height-comparison clause with $(a,b)=(t,y_1)$, $(t,t_0)$, $(t,y_0)$,
+using $Dt=1\ne0$ and degree-compatibility of all three functions.
+Summing the nine bounds and using $m+1\le g_1$ gives the stated
+$\beta=G(g_4)(6+2g_1)+4g_1^3$ ([`P.M50494 151–161`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L156-L166)).
+
+## What the fiber bound does not do
+
+It is easy to over-read the step from values to places, so three non-claims are worth recording.
+
+* It does **not** bound the possible $y_O$ for a fixed $t_O$ separately.
+  The proof counts places with $t_O=c$ directly via the specification,
+  without separating the possible $y_O$ values or specializing the equation $P(c,Y)=0$.
+* It does **not** require $c$ to be attained.
+  If the fiber is empty, its cardinality $0$ satisfies the bound trivially; the covering sum is over the attained values in $V$ only.
+* It does **not** distinguish poles.
+  A pole of $t$ has $t_O=0$ by convention and is counted in the fiber over $0$.
+  The same convention is used in the definition of $s(O)$, so poles are never treated as places of infinite height in this argument.
+
+## Dependency summary
+
+In text form, the logical flow for one degree group is:
+
+1. `finite_parameter_image_bound` chooses the group field $E$ and its minimizer height $\sigma$.
+2. `parameter_image_bound_over_adjoin` descends $P_0$, $K$ and the places outside $B$ to $E$, $K_0$.
+3. `DiscriminantAndHeightCountBound` clause 1 bounds $L_E$ by $G(k)(1+h+\sigma)$.
+4. `LargeHeightPointCountBound` bounds the descended places with $s_0(O')>\Lambda_0$.
+5. `encard_bound_of_discriminant_estimate` bounds the rest:
+   trivially by cardinality, or via `SmallModelAndPointExistence` plus clause 2.
+6. `explicit_curve_point_bound_reduction` sums over $k$, transfers from finite sets to all places,
+   multiplies by the fiber bound $2n$, and collapses the iterate count to $G^{[99]}(g+d)\le G'(g+d)$.
+
+The deep estimates (`DiscriminantAndHeightCountBound`, `NumberFieldDescentModel`,
+`LargeHeightPointCountBound`, `SmallModelAndPointExistence`, `BoundedDegreeDenseHeightBound`,
+`PlaceResidueProperties`, `HasGaussianFiltrationModel`) are consumed as hypotheses of
+`explicit_curve_point_bound_reduction`; `P.M20793` itself proves the grouping, descent, case-split,
+finite-to-all transfer, and fiber-covering assembly (`encard_bound_of_discriminant_estimate`,
+`parameter_image_bound_over_adjoin`, `finite_parameter_image_bound`,
+`explicit_curve_point_bound_reduction`) together with the height algebra
+(`height_add_sigma_explicit_bound`, `scaled_ratio_mul_le`, `max_zero_div_add_le`,
+`coordinate_height_le_of_sum_bound`) and the growth bookkeeping
+(`subfield_count_le_iterate_twenty_eight`, `subfield_count_sum_mul_le_iterate`).
+
 To inspect the field grouping, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 8 with the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
