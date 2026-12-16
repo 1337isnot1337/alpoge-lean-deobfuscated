@@ -464,6 +464,65 @@ depend on $n_0$ and $m$ respectively, but $N_m\le X$ is chosen before $P$,
 before $n_0$, and before any coordinate — which is why one finite set at
 the single level $X!$ bounds all CM-fixed torsion.
 
+### Assembling `ack 6 (g + 9)`
+
+Write $W_a(R,t)=(t+2)^{E(a,R)}$ for the scale (`scale2` in Lean, unfolded
+in every proof below). The numerical package proved in
+`AckermannGrowthBounds` is the `NumericalBounds` structure: the nesting
+rule $X\le W_b(R,Y)\Rightarrow W_a(R,X)\le W_c(R,Y)$ for $a,b<c$
+([line 66](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66-L66)),
+the level identities and $X^n\le W_1(R,X)$, and the key existence claim
+([lines 67–69](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L67-L69)):
+for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
+$W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
+three components (`nested_bound_le_higher_level`, `level_bound_properties`,
+`exists_scale_le_bound`) from the imported growth lemmas
+([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
+the assembly supplies them as `o.num`, and derives
+$W_{61}(R,d)\le\mathrm{bound}$ and
+$W_1(R,W_{61}(R,d))\le\mathrm{bound}$ from $W_{99}$ by two applications of
+the nesting rule ([intermediate bounds](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L68-L70)).
+
+The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
+$H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
+([lines 92–104](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)).
+Its proof first shows `ContainsSpecialLinear2 (ack 5 (H+99))` from the
+computed values $\mathrm{ack}\,4\,0=13$, $\mathrm{ack}\,4\,1=65533$ and
+$\mathrm{ack}\,5\,1=\mathrm{ack}\,4(\mathrm{ack}\,4\,1)$
+([lines 15–22](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L15-L22)),
+then discharges the three `Sc` conditions by monotonicity of `ack 5`,
+of factorials, and the `Le 99` combinators (`Le.pairSub`, `Le.add`,
+`Le.mul`, `Le.pow`) fed with $h'\le H\le\mathrm{ack}\,5(H+99)$.
+
+The exponent bound $E(99,R)\le\mathrm{ack}\,6(g+9)$ is a six-step climb in
+`iterated_exp_le_ack_six`. The hypothesis
+$32(g+1)^2+99\le\mathrm{ack}\,6(g+2)$ is obtained from
+`change_support_weight_bound`: `Le 99 (ack 6 g) (32(g+1)^2+99)` by the
+same combinators from $g\le\mathrm{ack}\,6\,g$, a tower bound
+(`tower_le_ack_four3`), and $n+99\le\mathrm{ack}\,5\,n$ from
+`ack_two` and `ContainsSpecialLinear2`
+([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28),
+[lines 108–113](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L108-L113)).
+Each further application of $\mathrm{ack}\,5(\mathrm{ack}\,6\,k)=
+\mathrm{ack}\,6(k+1)$ ([line 13](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L13-L13))
+raises the index by one: $s_2$ gives
+$\mathrm{ack}\,5(32(g+1)^2+99)\le\mathrm{ack}\,6(g+3)$, and the factorial
+step gives $(\mathrm{ack}\,5(\cdots))!+1197\le\mathrm{ack}\,6(g+5)$
+([lines 114–119](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L114-L119)).
+The final calculation is
+$E(99,R)\le\mathrm{ack}\,5((\mathrm{ack}\,5(\cdots))!+999+2\cdot99)
+ \le\mathrm{ack}\,5(\mathrm{ack}\,6(g+5))=\mathrm{ack}\,6(g+6)
+ \le\mathrm{ack}\,6(g+9)$,
+where the first inequality is the imported `iterate_le_ack_five` and
+$999+2\cdot99=1197$ matches the factorial step
+([lines 120–123](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L120-L123)).
+Finally, for $d>0$, $d+2\le\mathrm{ack}\,6(g+9)\cdot d$ because
+`ContainsSpecialLinear2 (ack 6 (g+9))` (unfolded and closed by
+`nlinarith`), and monotonicity in base and exponent gives
+$W_{99}(R,d)=(d+2)^{E(99,R)}\le(\mathrm{ack}\,6(g+9)\cdot d)^{\mathrm{ack}\,6(g+9)}
+ =\mathrm{bound}(g,d)$
+([lines 125–130](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L125-L130)).
+
 For the common-level argument, use [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 2 and the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
