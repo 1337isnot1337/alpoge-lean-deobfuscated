@@ -802,6 +802,548 @@ This converts the kernel hypotheses into those of `w789048`. The evaluation of $
 At [P.M30292 129–131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L129-L131) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L134-L136)), w792922 supplies w642110; w234396 is applied with w792922, w103569, w180897 and w994682 to obtain w037197.
 The next declaration supplies w691958, the component theorem discussed below.
 
+## The ultraproduct argument supplying the qualitative separator
+
+The qualitative covering induction uses the separator implication w612619, not the explicit degree estimate of the later recursive cut.
+Its proof w154482 in [P.M27908 57–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L57-L82) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L62-L87)) applies the open-specialization statement of the preceding section to fields constructed from sequences of counterexamples.
+The auxiliary module [P.M85983 11–355](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L11-L355) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L17-L361)) provides the quotient constructions and relation transfers used in this argument.
+Throughout this passage, let $\mathcal U$ be the hyperfilter on $\mathbb N$ in the source.
+An assertion holding eventually means that the set of indices where it holds belongs to $\mathcal U$.
+
+### The field quotients and the direction of relation transfer
+
+The structure w977758 in [P.M85983 11–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L11-L14) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L17-L20)) asserts that a ring homomorphism $\pi:\prod_n A_n\to F$, with fields $A_n$ and $F$, is surjective and satisfies
+
+$$
+\pi(f)=0\quad\Longleftrightarrow\quad
+\forall^{\mathcal U}n,\ f(n)=0.
+$$
+
+The predicate includes the kernel equivalence as data; merely specifying a map from a product to a field is not enough.
+The quotient construction w302246 in [P.M85983 16–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L16-L29) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L22-L35)) starts with the ideal
+
+$$
+I=\{f\in\prod_n A_n:\forall^{\mathcal U}n,\ f(n)=0\}.
+$$
+
+For addition, intersect the two eventual vanishing sets and use pointwise addition.
+For multiplication by a ring element, the eventual vanishing of the ideal element alone suffices.
+The zero sequence belongs to the ideal, and the constant one sequence cannot belong because an eventual assertion in a proper ultrafilter has an instance.
+To establish maximality, take an ideal $J$ containing $I$ and an element $x\in J\setminus I$.
+The complement property of an ultrafilter implies that $x(n)\ne0$ eventually.
+Use the pointwise inverse sequence, with the field convention at zero.
+The sequence $1-x^{-1}x$ belongs to $I$.
+Since $x\in J$, the sequence $x^{-1}x$ belongs to $J$ as well.
+Their sum is one, so $J$ is the whole ring.
+The quotient by $I$ is therefore a field, and its quotient map gives both required fields of w977758.
+
+In [P.M85983 33–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L33-L40) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L39-L46)), equality of two classes is obtained by applying the kernel equivalence to their difference:
+
+$$
+\pi(f)=\pi(g)\quad\Longleftrightarrow\quad
+\forall^{\mathcal U}n,\ f(n)=g(n).
+$$
+
+For maps $g_n:A_n\to B_n$ and a second quotient $\varpi:\prod_n B_n\to G$, the product map followed by $\varpi$ kills $\ker\pi$.
+Indeed, a sequence eventually equal to zero maps to a sequence eventually equal to zero.
+Surjectivity of $\pi$ then induces $\gamma:F\to G$ with
+
+$$
+\gamma(\pi f)=\varpi((g_n(f(n)))_n).
+$$
+
+This constructs the coefficient-field embedding used below; it does not require the component fields to have fixed degree or dimension.
+
+The algebraic-closedness result w977758.v417229 in [P.M85983 42–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L42-L49) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L48-L55)) assumes every $A_n$ is algebraically closed.
+Take a monic irreducible polynomial over $F$.
+Surjectivity of $\pi$ gives a monic lift over the product ring, with the same degree as the original polynomial.
+Every coordinate specialization of this lift is monic of that degree.
+The degree is positive by irreducibility, so each specialized polynomial has a root $x_n$ in $A_n$.
+Choose these roots to obtain a sequence $x$.
+Evaluation of the lifted polynomial at $x$ is zero as an element of the product, because every coordinate evaluates to zero.
+Mapping this identity by $\pi$ proves that the original polynomial has root $\pi(x)$.
+This is the root criterion for algebraic closedness used in the final argument.
+
+The evaluation identity w418405 in [P.M85983 51–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L51-L62) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L57-L68)) uses a coefficient ring $R$, homomorphisms $g_n:R\to A_n$ and $\gamma:R\to E$, and a field map $\rho:E\to F$.
+Assume $\rho(\gamma(r))=\pi((g_n(r))_n)$ for all coefficients $r$.
+For tuples $z_n$ in $A_n$ and $y$ in $E$, assume $\rho(y_i)=\pi((z_{n,i})_n)$ for each index.
+Induction on a multivariate polynomial $P$ gives
+
+$$
+\rho(\operatorname{eval}_2(\gamma,y,P))
+=\pi((\operatorname{eval}_2(g_n,z_n,P))_n).
+$$
+
+For a constant polynomial this is the compatibility of the coefficient maps.
+Addition uses additivity of both ring maps and the pointwise addition of sequences.
+For multiplication of a polynomial by a variable, use the induction hypothesis and the compatibility for that variable.
+The field map $\rho$ is injective.
+Consequently, its value on an evaluation vanishes exactly when the evaluation vanishes.
+Applying the quotient kernel criterion gives the equivalence between vanishing at $y$ and eventual vanishing at $z_n$ for each fixed $P$.
+
+The finite-coordinate refinement w977758.fin in [P.M85983 64–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L64-L71) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L70-L77)) changes the order of the quantifiers for polynomials over a field $k$.
+Let $I_y=\ker(\operatorname{aeval}_y:k[X_\sigma]\to E)$, where $\sigma$ is finite.
+The polynomial ring is Noetherian, so choose a finite set of generators of $I_y$.
+For each generator, the preceding equivalence supplies eventual vanishing at $z_n$.
+Intersect these finitely many eventual sets.
+At each index in that intersection, the entire ideal $I_y$ is contained in the evaluation kernel of $z_n$, because the latter is an ideal containing all the generators.
+Thus
+
+$$
+\forall^{\mathcal U}n,\quad
+\forall P\in k[X_\sigma],\quad P(y)=0\ \Longrightarrow\ P(z_n)=0.
+$$
+
+The source proves this simultaneous implication, not simultaneous equality of kernels.
+The finite-generation step is essential because an ultrafilter is not closed under arbitrary intersections.
+The hyperfilter also satisfies the eventual lower bound w053006 in [P.M85983 74–75](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L74-L75) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L80-L81)): for every fixed natural number $m$, eventually $m\le n$.
+The proof uses its refinement of the cofinite filter on the natural numbers.
+
+### Clearing rational expressions and specializing coefficients
+
+The denominator-clearing lemma clear in [P.M85983 77–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L77-L99) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L83-L105)) assumes an inclusion of the polynomial evaluation kernels of two tuples $\xi,\tau$ over $k$.
+Here $\xi$ and $\tau$ may take values in different extension fields of $k$.
+There are additional tuples $y,x$ respectively, and for every index $i$ choose polynomials $a_i,b_i$ over $k$ such that
+
+$$
+b_i(\tau)\ne0,\qquad y_i b_i(\xi)=a_i(\xi),
+\qquad x_i b_i(\tau)=a_i(\tau).
+$$
+
+No separate nonvanishing assumption on $b_i(\xi)$ occurs in this lemma.
+For each polynomial $P$ in the additional coordinates, the proof constructs a numerator $a$ and denominator $b$ with the analogous three properties for $P(y),P(x)$.
+For $P=C(r)$, take $a=C(r)$ and $b=1$.
+For a sum of polynomials whose pairs are $(a,b)$ and $(a',b')$, use the pair
+
+$$
+(ab'+a'b,\ bb').
+$$
+
+Both identities follow by expanding the products and substituting the two earlier numerator identities.
+The denominator remains nonzero at $\tau$ because the two factors are nonzero there.
+For multiplication by a variable, multiply the numerator and denominator by those of the corresponding coordinate.
+The same substitution proves the two evaluation identities.
+If $P(y)=0$, the resulting numerator vanishes at $\xi$.
+The kernel inclusion transfers its vanishing to $\tau$.
+Since $b(\tau)\ne0$, the second evaluation identity forces $P(x)=0$.
+This proves the implication for every polynomial in the enlarged tuples.
+
+For the rational specialization w529103 in [P.M85983 101–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L101-L115) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L107-L121)), take an algebraically independent set $t$ in a characteristic-zero field $k$ over $\mathbb Q$.
+Each coordinate of a finite tuple $y$ belongs to $\mathbb Q(t)$.
+Evaluation at the family of elements of $t$ is injective on $\mathbb Q[X_t]$.
+Represent each $y_i$ by a ratio of polynomial evaluations in this family.
+If the denominator polynomial is zero, the quotient evaluates to zero by the division convention, and replace the representation with $(0,1)$.
+Otherwise the denominator evaluates nonzero by algebraic independence, so clearing it gives the required product identity.
+The product of the finitely many denominator polynomials is nonzero.
+A nonzero polynomial over the infinite field $\mathbb Q$ cannot vanish on all rational assignments to its variables.
+Choose one assignment $\tau:t\to\mathbb Q$ at which that product is nonzero.
+Every denominator is nonzero at this assignment.
+The tuple of specialized ratios $x$ therefore lies in $\mathbb Q^\sigma$.
+A polynomial in the $t$ variables vanishing at the original family is zero and so also vanishes at $\tau$.
+Applying clear to the numerator-denominator pairs proves that every rational polynomial relation of $y$ is satisfied by $x$.
+
+The ultraproduct form w977758.w715738 in [P.M85983 117–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L117-L126) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L123-L132)) takes the quotient $\Omega$ of the product of the fields $\mathbb Q(t_n)$, with every $t_n$ algebraically independent.
+For any finite subset $S$ of $\Omega$, choose representing sequences for its elements by surjectivity.
+Use the simultaneous relation implication w977758.fin with coefficient field $\mathbb Q$ and the tuple of elements of $S$.
+The coefficient compatibility follows from preservation of rational constants by the ring homomorphism.
+There is an index $n$ at which every rational relation of $S$ holds for its representing tuple in $\mathbb Q(t_n)$.
+Apply the preceding rational specialization at this index.
+The resulting rational tuple satisfies every polynomial relation of $S$.
+The evaluation map at that rational tuple factors through the subalgebra generated by $S$, since the kernel of the original evaluation is contained in its kernel.
+The source concludes
+
+$$
+\operatorname{Nonempty}\bigl(\mathbb Q[S]\to_{\mathbb Q}\mathbb Q\bigr).
+$$
+
+It constructs a homomorphism on the finitely generated algebra, not a field homomorphism from all of $\Omega$ into $\mathbb Q$.
+This is the precise finite rational-point property required of the auxiliary coefficient field in the final contradiction.
+
+The interpolation lemma v519385 in [P.M85983 128–137](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L128-L137) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L134-L143)) fixes a finite variable type $\sigma$ and natural degree bound $\delta$.
+For an arbitrary sequence of polynomials $A_n\in k[X_\sigma]$, use the finite set of exponent vectors of total degree at most $\delta$.
+Form the polynomial with coefficients in the product ring
+
+$$
+Q=\sum_{|\alpha|\le\delta}(n\mapsto [X^\alpha]A_n)X^\alpha.
+$$
+
+For each index satisfying $\deg A_n\le\delta$, the specialization of $Q$ by coefficient evaluation at $n$ equals $A_n$.
+For an exponent in the finite indexing set, equality is the defining coefficient identity.
+For an exponent outside the set, the coefficient of the sum is zero and the degree bound forces the coefficient of $A_n$ to be zero.
+Thus the lemma packages bounded-degree polynomials even if their coefficients vary without any common finite coefficient set.
+Its conclusion is conditional on the degree bound at the chosen index.
+
+There is a second, distinct use of finite coefficients in v010477, [P.M85983 139–160](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L139-L160) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L145-L166)).
+For a tower $k\to F\to E$ and finite tuple $\eta$ in $E$, take the ideal of relations in $F[X_\nu]$.
+Choose a finite generating set of the ideal by Noetherianity.
+Let $S\subset F$ be the union of the coefficient sets of those generators.
+Introduce variables indexed by $S$ as well as the tuple variables, with coefficients now in $k$.
+Define the homomorphism
+
+$$
+\psi:k[X_{S\sqcup\nu}]\longrightarrow F[X_\nu],
+\qquad
+X_s\mapsto C(s),\quad X_i\mapsto X_i.
+$$
+
+Every generator of the relation ideal is in its image: expand the generator as the sum of its monomials and replace each coefficient by the variable corresponding to that element of $S$.
+The variable powers and their products are in the image as well.
+Evaluation after $\psi$ at $\eta$ is the evaluation of the combined parameter-and-tuple family $(S,\eta)$ in $E$.
+Evaluation after $\psi$ at a candidate $x\in F^\nu$ similarly equals evaluation of $(S,x)$ in $F$.
+These equalities of algebra homomorphisms are checked on variables.
+If every $k$-polynomial relation of $(S,\eta)$ vanishes at $(S,x)$, lift each chosen generator along $\psi$ and apply this hypothesis to its lift.
+The generator then vanishes at $x$.
+Ideal generation extends vanishing to every relation of $\eta$ over $F$.
+Thus a finite parameter tuple suffices to recover the whole $F$-relation inclusion; the source does not assert that the generators themselves have coefficients in $k$.
+
+### The bounded-rank submodule and the generated field model
+
+In w223354, [P.M85983 162–174](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L162-L174) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L168-L180)), let $K$ be an intermediate field of $k/Q$ with module rank at most $d$.
+The rank is less than the infinite cardinal $\aleph_0$, hence the extension is finite-dimensional.
+Its finite dimension is at most $d$.
+Choose a finite basis indexed by its dimension and pad it with zero vectors to make a family $\alpha_j$ indexed by $\operatorname{Fin}(d)$.
+Every element $x\in K$ belongs to the span of this padded family because each original basis vector occurs.
+The spanning-family characterization gives coefficients $e_j\in Q$ such that
+
+$$
+x=\sum_{j<d} e_j\alpha_j.
+$$
+
+The theorem chooses the family first and gives coefficients for every $x\in k$, with the displayed equality required only if $x\in K$.
+For $x\notin K$ the source takes zero coefficients and discharges the implication by the membership contradiction.
+
+The generated-field helper w903254 in [P.M85983 176–180](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L176-L180) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L182-L186)) treats a tuple $w$ in an extension $E/F$.
+When its coordinates are regarded as elements of the intermediate field $F(w)$, they generate the whole field over $F$.
+The proof maps the generated intermediate field back into $E$ by the injective lift and uses equality of the two images of the generator family.
+In w287822, [P.M85983 182–185](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L182-L185) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L188-L191)), a ring map $\beta:F\to G$ of fields supplies the $F$-algebra structure on $G$.
+For an arbitrary tuple $g$ in $G$, take $E=F(g)$ as an intermediate field with inclusion $\rho:E\to G$.
+Its canonical generator tuple $y$ maps to $g$ and generates $E/F$ by w903254.
+The coefficient map into $G$ is $\beta$ by construction.
+This chooses a field generated by the tuple, rather than imposing a finite-generation condition on all of $G$.
+
+For two sequences $u,v$ in fields $B_n$ with every $v_n\ne0$, w977758.v964276 in [P.M85983 190–192](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L190-L192) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L196-L198)) gives
+
+$$
+\frac{\varpi(u)}{\varpi(v)}=\varpi((u_n/v_n)_n).
+$$
+
+Indeed, $\varpi(v)=0$ would imply eventual zero of $v$, contradicting its pointwise nonvanishing.
+Multiply through by $\varpi(v)$, and use the quotient map's multiplicativity and coordinatewise cancellation.
+The evaluation lemma w487973 in [P.M85983 194–199](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L194-L199) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L200-L205)) uses the coefficient sequence field $F$ and ambient product quotient $G$.
+For $Q\in(k^\mathbb N)[X_\sigma]$, coefficient compatibility is assumed in the form
+
+$$
+\rho(\pi(f))=\varpi((f(n))_n),
+$$
+
+where the embeddings $F\to E$ and $k\to B_n$ are understood.
+The general polynomial evaluation identity then gives
+
+$$
+\rho((\operatorname{map}\pi\, Q)(y))
+=\varpi(((\operatorname{map}\operatorname{ev}_n Q)(z_n))_n).
+$$
+
+The source rewrites algebra evaluation after coefficient mapping as evaluation with the composite coefficient maps.
+This identity allows the degree-controlled sequence polynomials from v519385 to be used in the limit field.
+
+For the bounded-rank transfer w977758.v814383 in [P.M85983 201–211](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L201-L211) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L207-L217)), suppose $A_n$ are coefficient fields embedded in $k$, $K_n$ are intermediate fields with rank at most $d$, and $\pi_0:\prod_n A_n\to\Omega$ is compatible with $\pi:k^\mathbb N\to F$ under the specified map $\Omega\to F$.
+Apply w223354 for each $n$ with the same bound $d$.
+Write $\alpha_{n,j}$ for the padded spanning vectors and $e_{n,j}(x_n)$ for the chosen coefficients of $x_n$.
+Let
+
+$$
+U=\operatorname{span}_{\Omega}\{\pi((\alpha_{n,j})_n):j<d\}\subseteq F.
+$$
+
+This is finitely generated, because the indexing type is finite.
+If $x_n\in K_n$ eventually, then on those indices $x_n$ equals the padded linear combination.
+The equality criterion for $\pi$ transfers this pointwise identity to $F$.
+The class of the sequence of coefficients is the image of an element of $\Omega$, by coefficient compatibility with $\pi_0$.
+After applying $\pi$ to the finite sum, each summand is therefore an $\Omega$-scalar multiple of one of the generators of $U$.
+This proves $\pi(x)\in U$.
+Membership of every component in $K_n$ is not necessary: eventual membership suffices.
+
+### Choosing nonvanishing points in a sequence of sets
+
+In [P.M85983 213–235](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L213-L235) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L219-L241)), assume each tuple $\xi_n$ in $B_n$ has exactly the vanishing relations of a set $Y_n\subseteq k^\sigma$ over $k$.
+Write $Z_n\subseteq Y_n$ for subsets such that every polynomial of degree at most $n$ vanishing on $Z_n$ also vanishes on $Y_n$.
+Let $y$ be the tuple in $E$ representing $\xi_n$ through $\rho$ and $\varpi$.
+The theorem v279909 starts with any $P\in F[X_\sigma]$ with $P(y)\ne0$.
+Lift its coefficients along the surjection $\pi$ to obtain $Q\in(k^\mathbb N)[X_\sigma]$ with $\operatorname{map}\pi\,Q=P$.
+Write $Q_n$ for its polynomial at index $n$.
+The evaluation formula w487973 and injectivity of $\rho$ imply that $\xi_n$ does not annihilate $Q_n$ eventually.
+The degree of $Q_n$ is at most the degree of $Q$ because mapping coefficients cannot add support.
+Eventually $n$ is at least $\deg Q$.
+At each index with these two properties, if every point of $Z_n$ annihilated $Q_n$, the degree hypothesis would imply vanishing on $Y_n$.
+The exact generic-point relation would then imply $Q_n(\xi_n)=0$, a contradiction.
+Thus there is eventually a point $x_n\in Z_n$ with $Q_n(x_n)\ne0$.
+Choose such a tuple sequence on the eventual set (the remaining indices do not affect its class).
+Put $x_i=\pi((x_{n,i})_n)$.
+For any relation $R$ over $F$ vanishing at $y$, lift its coefficients in the same manner.
+Its specialized evaluation at $\xi_n$ vanishes eventually.
+By the exact relation hypothesis, it vanishes at every point of $Y_n$ on those indices.
+The chosen $x_n$ belong to $Z_n\subseteq Y_n$ eventually, so the lifted polynomial vanishes at the chosen points eventually.
+The evaluation formula with the identity map of $F$ gives $R(x)=0$.
+On the other hand $P(x)=0$ would imply eventual vanishing of $Q_n(x_n)$, contradicting its eventual nonvanishing.
+The result is a point in the limit field satisfying all relations of $y$ and not annihilating $P$, with its coordinate sequences eventually in $Z_n$.
+The point can depend on $P$; the theorem does not choose one point avoiding all nonzero polynomials simultaneously.
+
+### Relations of the augmented tuple of ratios
+
+The more delicate transfer v288850 in [P.M85983 238–269](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L238-L269) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L244-L275)) starts with a fixed finite coordinate type $\sigma$, a finite ratio index type $\mu$, and a uniform degree bound $\delta$.
+Each $Y_n$ is cut out by a family $T_n$ of polynomials over $k$ of degree at most $\delta$.
+Its tuple $\xi_n$ has precisely its vanishing relations.
+For every $n$, take numerator polynomials $a_{n,i}$ and a denominator $b_n$, all of degree at most $\delta$, with $b_n(\xi_n)\ne0$.
+There is a distinguished index $o\in\mu$ such that $a_{n,o}=1$ for all $n$.
+Augment $\xi_n$ by the coordinates $a_{n,i}(\xi_n)/b_n(\xi_n)$.
+Suppose a tuple $y$ in $E$ represents this augmented family and that a sequence of candidate $k$-tuples $x_n$ in the same enlarged coordinate space satisfies every $F$-relation of $y$ after passing to the quotient.
+The goal is that eventually every $k$-relation of the augmented $\xi_n$ holds at $x_n$.
+
+First, the auxiliary implication called key at lines 246–248 takes a polynomial $Q$ with sequence coefficients which vanishes at every augmented $\xi_n$ after specializing at $n$.
+The evaluation identity makes $\operatorname{map}\pi\,Q$ vanish at $y$, by injectivity of $\rho$.
+The hypothesis on the candidate tuple makes it vanish at the limit candidate.
+Applying the evaluation identity again shows that the specialized $Q$ vanishes at $x_n$ eventually.
+
+For each $n$, let $p_n$ be the restriction of $x_n$ to the original coordinate type $\sigma$.
+If $p_n$ already satisfies all equations in $T_n$, take $A_n=0$.
+Otherwise choose one polynomial $A_n\in T_n$ which is nonzero at $p_n$.
+In either case $\deg A_n\le\delta$, $A_n(\xi_n)=0$, and
+
+$$
+A_n(p_n)=0\quad\Longrightarrow\quad p_n\in Y_n.
+$$
+
+In the second case the antecedent is impossible, so the implication holds.
+This choice avoids imposing a bound on the number of equations in $T_n$.
+Apply v519385 to $A_n$, $b_n$ and separately to each numerator sequence, producing $A',b',a'_i$ with sequence coefficients.
+The renamed polynomial $A'$ in the original-coordinate variables vanishes on the augmented $\xi_n$ at every index.
+Likewise, for each ratio coordinate the polynomial
+
+$$
+X_{\operatorname{inr}(i)}\,\operatorname{rename}_{\operatorname{inl}} b'
+-\operatorname{rename}_{\operatorname{inl}} a'_i
+$$
+
+vanishes after every specialization, by the ratio definition and nonzero denominator.
+Apply key to the first polynomial and to each of these finitely many ratio equations.
+On their common eventual set, $A_n(p_n)=0$, and the ratio coordinates $q_{n,i}$ of $x_n$ satisfy
+
+$$
+q_{n,i}b_n(p_n)=a_{n,i}(p_n).
+$$
+
+The first equality forces $p_n\in Y_n$.
+The distinguished index $o$ gives $q_{n,o}b_n(p_n)=1$, so $b_n(p_n)\ne0$.
+This last step is the reason for adjoining the coordinate representing the inverse denominator; the original hypotheses alone need not guarantee nonvanishing at an arbitrary candidate point.
+Because $p_n\in Y_n$, every original-coordinate relation of $\xi_n$ transfers to $p_n$.
+Use clear with these two original-coordinate tuples.
+For each original coordinate the numerator is the corresponding variable and the denominator is one.
+For each ratio coordinate the numerator-denominator pair is $(a_{n,i},b_n)$.
+Their two cleared product identities and nonvanishing at $p_n$ have just been proved.
+Therefore every relation of the augmented tuple transfers at every index in the common eventual set.
+This gives one eventual assertion containing the universal quantifier over the polynomials, as required for the open-specialization argument.
+
+### Extracting one specialization with a prescribed nonzero parameter polynomial
+
+The theorem spec in [P.M85983 272–304](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L272-L304) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L278-L310)) abstracts the preceding eventual relation property as an input pt.
+For every sequence of candidate $k$-tuples, if its limit tuple satisfies all $F$-relations of $y$, then eventually the candidate at index $n$ satisfies all $k$-relations of $\xi_n$.
+It also assumes that the embedding $k\to F$ maps each element to its constant sequence class.
+Apply v010477 to obtain the finite coefficient set $S\subset F$ for the relation ideal of $y$.
+For each element of $S$, choose a representing sequence $c_i(n)\in k$.
+These choices precede the choice of a polynomial $s\in k[X_S]$ which is nonzero at the parameter tuple in $E$.
+The evaluation identity and the ultrafilter complement rule imply that $s(c(n))\ne0$ eventually.
+Apply the simultaneous implication w977758.fin to the combined tuple of parameters and $y$, with the component tuple $(c(n),\xi_n)$ in $B_n$.
+Its coefficient compatibility follows from the constant-sequence condition and the compatibility between $\pi,\varpi,\rho$.
+For the parameter variables, the required equality follows from the chosen representatives $c_i$.
+For the tuple variables, it follows from the hypothesis on $y$.
+We obtain eventual inclusion of the combined evaluation kernels over $k$.
+The remaining goal is the universally quantified fibre condition
+
+$$
+\forall^{\mathcal U}n,\quad\forall z\in k^\sigma,\quad
+I_k(S,y)\subseteq I_k(c(n),z)\ \Longrightarrow\
+I_k(\xi_n)\subseteq I_k(z).
+$$
+
+Here $I_k$ denotes the indicated evaluation ideal over $k$; the coefficients are not those of $F[X_\sigma]$.
+Suppose this eventual statement fails.
+By the ultrafilter complement property, eventually there is a candidate $z_n$ satisfying all the combined relations but failing the latter inclusion.
+Choose these candidates on that eventual set.
+For each combined relation, its vanishing at $(c(n),z_n)$ eventually gives vanishing at $(S,z)$ in $F$, where $z_i=\pi((z_{n,i})_n)$.
+The defining property of $S$ from v010477 then makes $z$ satisfy all $F$-relations of $y$.
+Apply pt to this candidate sequence.
+It gives eventual inclusion of $I_k(\xi_n)$ in $I_k(z_n)$, contrary to the eventual failure used to choose the sequence.
+This proves the remaining fibre condition.
+Intersect the three eventual conditions: nonvanishing of $s$, inclusion of the combined evaluation kernels, and the universal fibre condition.
+Choose an index in their intersection and use its parameter tuple $c(n)$.
+This is exactly the output of spec.
+In particular, the finite set $S$ is chosen before the polynomial $s$, while the index and specialized parameter tuple may depend on $s$.
+
+### Lifting the ratios and transferring constancy
+
+In v076777, [P.M85983 307–319](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L307-L319) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L313-L325)), start with the original tuple $y$ representing $\xi_n$ and uniformly bounded-degree numerator and denominator sequences as above.
+Here the ratio index type need not be finite.
+Apply v519385 to the denominator sequence and each numerator sequence to get $b'$ and $a'_i$.
+Define the augmented tuple in $E$ by
+
+$$
+\eta=\left(y,\ \left(\frac{(\operatorname{map}\pi\,a'_i)(y)}
+{(\operatorname{map}\pi\,b')(y)}\right)_i\right).
+$$
+
+For original coordinates the representative identity is unchanged.
+For ratio coordinates use preservation of division by $\rho$ and the sequence-coefficient evaluation formula for each numerator and the denominator.
+The specialization identities identify the resulting sequences of evaluations with $a_{n,i}(\xi_n)$ and $b_n(\xi_n)$.
+The pointwise denominator nonvanishing allows the quotient identity w977758.v964276.
+It follows that each ratio coordinate represents the sequence of the corresponding ratios.
+This proves existence of the augmented tuple within $E$, without extending $E$ to accommodate new generators.
+
+The constancy lemma const in [P.M85983 322–327](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L322-L327) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L328-L333)) considers a finite tuple $y$ representing tuples $\xi_n$.
+If $F(y)=\bot$ as an intermediate field over $F$, every $y_i$ is the image of an element $u_i\in F$.
+Choose a representing sequence $f_i$ for each $u_i$ by surjectivity of $\pi$.
+The representative equality for $y_i$ and compatibility of the coefficient maps give
+
+$$
+\varpi((f_i(n))_n)=\varpi((\xi_{n,i})_n),
+$$
+
+with the embeddings of $k$ into $B_n$ understood.
+The quotient equality criterion makes $\xi_{n,i}$ equal to the image of $f_i(n)$ eventually.
+Intersect the finitely many eventual conditions for all $i$.
+At an index of the intersection every coordinate of $\xi_n$ lies in the image of $k$.
+By the generated-field criterion this means $k(\xi_n)=\bot$.
+Only existence of such an index is claimed by const.
+
+### Assembling the fields and finite-rank data
+
+The construction w313267 in [P.M85983 330–341](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L330-L341) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L336-L347)) starts with a field $k$, a sequence of extension fields $B_n/k$, and tuples $\xi_n$ in them.
+Take the two quotient fields $F$ of $k^\mathbb N$ and $G$ of $\prod_n B_n$ via w302246.
+The component embeddings $k\to B_n$ induce $\beta:F\to G$ by w977758.map.
+Let $g_i=\varpi((\xi_{n,i})_n)$.
+Apply w287822 to $\beta$ and this tuple.
+The resulting $E/F$, inclusion $\rho:E\to G$, and tuple $y$ satisfy $F(y)=\top$ in $E$ and $\rho(y_i)=g_i$.
+Equip $F$ with the $k$-algebra structure given by the constant sequence map followed by $\pi$.
+Equip $E$ with the composite $k\to F\to E$.
+This gives the required scalar tower and constant-sequence identity by construction.
+The compatibility of the coefficient sequence maps follows by composing the identity for $\beta$ with the inclusion of $E$ into $G$.
+These are the data used by both the relation-transfer arguments and general-type base change.
+
+The construction w231378 in [P.M85983 343–354](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85983.lean#L343-L354) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UltraproductFieldConstructions.lean#L349-L360)) takes in addition algebraically independent sets $t_n\subset k$, intermediate fields $K_n$ over $\mathbb Q(t_n)$, and the rank bound $d$.
+Take $\Omega$ to be the quotient of the product of the fields $\mathbb Q(t_n)$.
+The embeddings of those fields into $k$ induce a map $\Omega\to F$ via the quotient compatibility result.
+The resulting algebra structures on $F$ and $E$ again form the specified scalar tower.
+The field $\Omega$ has characteristic zero, since the composite from $\mathbb Q$ into this quotient is an injective ring homomorphism.
+Apply w977758.v814383 to obtain the finitely generated $\Omega$-submodule $U\subset F$ containing the classes of sequences eventually lying in $K_n$.
+Apply w977758.w715738 to obtain the rational-point homomorphism property for every finitely generated rational subalgebra $\mathbb Q[S]$ of $\Omega$.
+These two properties are supplied together; there is no claim that $U$ is a subfield or that $\Omega$ equals the constant field $k$.
+
+### General type in the selected generated field
+
+The first base-change helper up in [P.M27908 12–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L12-L26) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L17-L31)) assumes a characteristic-zero field $k$, a tower $k\to F\to E$, and a finite tuple $w$ in $E$.
+If $k(w)/k$ is of general type, then the general-type base-change input w456900 gives the same property for $F(w)/F$.
+For this application, the inclusion of $k(w)$ in $F(w)$ is a $k$-algebra homomorphism: all the generators lie in the latter field, and it contains the image of $k$.
+The field $F(w)$ is finitely generated over $F$ by the finite tuple.
+The field generated over $F$ by the image of $k(w)$ contains all of $w$ and so is the whole of $F(w)$.
+In particular the algebraicity condition over that generated field is satisfied.
+These are the finite-generation and algebraicity hypotheses of w456900, which proves the claim.
+
+The second helper up' in [P.M27908 28–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L28-L35) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L33-L40)) starts with an intermediate field $k_0$ of $E/k$ whose elements all belong to the image of $F$ in $E$.
+Use the inverse of the field equivalence from $F$ onto that image to construct the homomorphism $k_0\to F$.
+It equips $F$ with the $k_0$-algebra structure for which $k_0\to F\to E$ is the original inclusion.
+The scalar tower identity follows from the inverse equivalence.
+Apply up with $k_0$ as base to transfer general type of $k_0(w)/k_0$ to $F(w)/F$.
+This step accounts for the generated coefficient field inside $E$ that occurs in open specialization.
+
+The transfer theorem w448990 in [P.M27908 38–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L38-L55) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L43-L60)) assumes $k$ algebraically closed of characteristic zero and the compatible quotient setup for $\xi_n,y$.
+The tuple coordinate and selection index types $\sigma,\mu$ are finite, with a map $e:\mu\to\sigma$.
+For each $n$ the selected generated field is $W_n=k(\xi_n\circ e)$.
+Assume every $W_n/k$ is of general type and assume pt, the eventual relation implication used in spec.
+Apply spec first to get the finite set $S$ of coefficients in $F$ and its specialization property.
+Apply the already established open-specialization input w128749 to the tuple of parameters in $E$ given by the images of $S$, the tuple $y$, and the selection $e$.
+It supplies a parameter polynomial $s$ nonvanishing on the original tuple and a general-type implication for each specialization meeting its two relation conditions.
+Apply the specialization property for this particular $s$ to select $n$ and $c:S\to k$.
+The resulting nonvanishing and combined-kernel inclusion meet the first hypotheses of w128749.
+The fibre implication from spec meets its remaining relation hypothesis.
+At this index the assumed general type of $W_n/k$ is the general type of the selected specialized field required by w128749.
+Its conclusion is general type of $k_0(y\circ e)/k_0$, where $k_0$ is the field over $k$ generated by the images of $S$ in $E$.
+Every generator of $k_0$ is in the image of $F\to E$, so the whole $k_0$ is contained in that image.
+Apply up' to pass from $k_0$ to $F$.
+The result is general type of $F(y\circ e)/F$.
+Thus the transfer is proved through the open-specialization input, not by assuming general type is preserved by arbitrary ultraproducts.
+
+### The contradiction producing a uniform separator
+
+In [P.M27908 57–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L57-L67) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L62-L72)), w154482 proves w612619 from the three supplied statements w456900, w635813 and w128749.
+Fix an algebraically closed characteristic-zero field $k$ and the natural numbers $N,\delta,d$ in the uniform statement v419420.
+Suppose there is no uniform bound for the degree of a polynomial which vanishes on the allowed coefficient-field points but does not vanish everywhere on the set.
+Negating that existential uniform statement gives, for every proposed bound $n$, a set $t_n\subset k$ algebraically independent over $\mathbb Q$, an intermediate field $K_n$ over $\mathbb Q(t_n)$ of module rank at most $d$, and a set $Y_n\subseteq k^N$.
+The set satisfies both the cutout predicate at $\delta$ and the dominance predicate at $\delta$.
+Moreover every polynomial of degree at most $n$ vanishing on $Y_n(K_n)$ vanishes on all of $Y_n$.
+The rank bound, dimension and cutout and dominance parameter are fixed independently of $n$.
+Choose all these data as sequences.
+Unpack the dominance witnesses into a field $L_n/k$, a generic tuple $\xi_n$, numerator polynomials $a_{n,i}$ indexed by $\operatorname{Fin}(\delta)$, a denominator $b_n$, and the field
+
+$$
+W_n=k\left(\frac{a_{n,i}(\xi_n)}{b_n(\xi_n)}:i<\delta\right)\subseteq L_n.
+$$
+
+Every $W_n$ is nonbottom and of general type over $k$.
+The tuple $\xi_n$ has exactly the polynomial relations of $Y_n$.
+All numerator and denominator polynomials have degree at most $\delta$.
+Unpack the cutout predicate to choose equation families $T_n$ of the same degree bound whose common zero sets are $Y_n$.
+
+At [P.M27908 68–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L68-L74) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L73-L79)), construct the quotient fields $F,G,E$ and the tuple $y$ from $\xi_n$ via w313267, so $y$ generates $E/F$.
+Construct $\Omega$ and $U$ from $t_n,K_n$ via w231378.
+The denominator evaluations $b_n(\xi_n)$ are nonzero: if one were zero, every ratio would be zero, so the field generated by the ratios would be bottom, contradicting the chosen $W_n$.
+This is a derived assertion, not a further hypothesis of the dominance predicate.
+Enlarge the numerator index type to $\operatorname{Option}(\operatorname{Fin}(\delta))$.
+At the index none use the constant polynomial one, and at each some index use the corresponding original numerator.
+The new numerator family still satisfies the bound $\delta$, since the constant one has degree zero.
+This adds the inverse denominator to the tuple solely to ensure the denominator-clearing argument works on specializations.
+The selected generated field used in the transfer remains the one generated by the original ratios.
+
+At [P.M27908 75–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L75-L76) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L80-L81)), apply v076777 to obtain the augmented tuple $\eta$ representing the original coordinates and all the ratio sequences, including the inverse denominator.
+Apply v288850 using the cutout equation families $T_n$, the exact relation witnesses of $\xi_n$, the uniform degree bounds, and the distinguished index none.
+This supplies pt for the augmented tuple.
+The selection map for w448990 sends $i$ to $\operatorname{inr}(\operatorname{some}(i))$.
+Thus it selects only the original ratios, not the added inverse denominator or the original coordinates.
+The fields $W_n$ and their general-type witnesses meet precisely the hypotheses for this selection.
+The transfer theorem gives general type of the intermediate field $W\subseteq E$ generated over $F$ by those selected coordinates of $\eta$.
+
+At [P.M27908 77–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L77-L79) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L82-L84)), apply v279909 to the original tuples $y,\xi_n$, with $Z_n=Y_n(K_n)$.
+The inclusion $Z_n\subseteq Y_n$ is by the definition of the allowed points.
+The failure of the proposed degree bound $n$ gives the hypothesis for every polynomial of degree at most $n$.
+Therefore for each $P\in F[X_N]$ not vanishing at $y$, obtain a candidate sequence of points $x_n$ eventually in $Z_n$.
+Its coordinate classes in $F$ satisfy every relation of $y$ and do not annihilate $P$.
+Each coordinate sequence lies in $K_n$ eventually.
+The property of the finitely generated submodule $U$ therefore places every coordinate class in $U$.
+This yields the separation condition
+
+$$
+\forall P\notin I_F(y),\quad\exists x\in U^N:
+\quad I_F(y)\subseteq I_F(x),\quad P\notin I_F(x).
+$$
+
+The ideal inclusion is over $F$, which is why the varying sequence coefficients in v279909 are necessary.
+
+Now use the supplied dense-family obstruction w635813, whose interface is [P.M57935 20–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L20-L21) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L26-L27)).
+It asserts that under its coefficient-field rational-point property and finite-submodule hypotheses, a generated extension with this separating family has no nonbottom intermediate field of general type over the base.
+Here $F$ is algebraically closed by w977758.v417229 applied to the constant sequence of algebraically closed fields $k$.
+The characteristic-zero tower $\Omega\to F\to E$ and rational-point property for $\Omega$ are provided by w231378.
+The same construction supplies finite generation of $U$ over $\Omega$.
+The tuple $y$ generates $E/F$ by w313267.
+The preceding separation condition is exactly the remaining point hypothesis.
+The general-type field $W$ from w448990 must consequently be bottom over $F$.
+
+Finally, at [P.M27908 80–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27908.lean#L80-L82) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9807dee893a1831a6e4e94519628592add452b0d/Edition/P/AdditionalResults/U/UniformGeneralTypeViaUltraproducts.lean#L85-L87)), apply const to the finite tuple of selected ratio coordinates of $\eta$.
+Its class generates $W$, which has just been shown to be bottom, and each coordinate represents the sequence of corresponding ratios in $L_n$.
+Const supplies an index $n$ at which the field generated over $k$ by those ratios is bottom.
+By the defining equality for $W_n$, this contradicts its nonbottom hypothesis.
+The assumption of failure of uniform separation is impossible.
+This proves the uniform existential degree bound in v419420 from the three inputs of w612619.
+The component theorem in the next section is combined with this separator in the covering induction; the contradiction here has not supplied an explicit Ackermann degree bound.
+
 ## The qualitative component bound used by the intermediate pipeline
 
 The qualitative decomposition input is `w691958 : w090075` at [P.M30292 131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L131) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L136)).
