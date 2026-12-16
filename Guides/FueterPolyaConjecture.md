@@ -196,8 +196,8 @@ coefficient values — are the named inputs `hD`, `hF`, `hL` of its final theore
 Write a rational quadratic of total degree at most two as
 $f=Ax^2+Bxy+C'y^2+Dx+Ey+G$ with $A,B,C',D,E,G\in\mathbb Q$, realized by a bijection
 $e:\mathbb N\times\mathbb N\simeq\mathbb N$ with $f(x,y)=e(x,y)$ on naturals
-([The expansion and its values](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L36-L49),
-`07/P.M97034 31–44`, theorem `quadratic_case_reduction`).
+([The expansion and its values](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L17-L35),
+`07/P.M97034 12–30`, theorem `quadratic_case_reduction`).
 Second differences at lattice points read off integers immediately:
 $2A=e(2,0)-2e(1,0)+e(0,0)$,
 $B=e(1,1)-e(1,0)-e(0,1)+e(0,0)$, and
@@ -351,7 +351,7 @@ This completes the second contradiction.
 
 ### Shear to monic, the derivation route, and the cube-twist route, module by module
 
-The three modules below are not three more copies of the input summary above. Each final theorem is an implication whose hypotheses are named `Prop`s from `05/P.M89084`; the work proved *inside* the
+The three modules below are not three more copies of the input summary above. The two route theorems are implications whose hypotheses are named `Prop`s from `05/P.M89084` (while the shear theorem is proved directly from bijectivity); the work proved *inside* each
 module is the construction between those hypotheses, and the text below separates the two at every step.
 
 **Shear to monic (`05/P.M77587`, proved).** If $\deg f\le1$ then $f$ is affine-linear, $f(s,t)=f(0,0)+sa+tb$ with $a=f(1,0)-f(0,0)$, $b=f(0,1)-f(0,0)$; injectivity would force $(b,-a)=(0,0)$ and then
@@ -381,9 +381,9 @@ AlgebraicResidueAtInfinity → IntersectionRankAtInfinity → DerivationTaylorHo
 z\in\mathbb Q\langle\iota f\rangle$ — the constant field is exactly the function field $\mathbb Q(f)$ (`05/P.M54614 188–191`, after a proved module-change lemma at `05/P.M54614 51–55`). Reindex the
 bounded family to $\varphi':\mathrm{Fin}(n+1)$, linearly independent over $\mathbb Q\langle\iota f\rangle$ and containing $CX$ at some index $i_0$ (`05/P.M54614 185`, `192–194`). The
 separating-coefficients input gives $c_i\in E$ with $\sum_i c_iD^{[j]}(\iota\varphi'_i)=0$ for all $j<n$ and $\sum_i c_iD^{[n]}(\iota\varphi'_i)\ne0$, plus the specialization property used below
-(`05/P.M54614 195`; type at `05/P.M89084 128–136`). The Taylor input gives $\tau:E\to E[[T]]$ with $\mathrm{coeff}_j(\tau z)=D^{[j]}z/j!$; from $D(\iota(CX))=1$ and $D(\iota f)=0$ one gets
+(`05/P.M54614 195`; type at `05/P.M89084 128–131`). The Taylor input gives $\tau:E\to E[[T]]$ with $\mathrm{coeff}_j(\tau z)=D^{[j]}z/j!$; from $D(\iota(CX))=1$ and $D(\iota f)=0$ one gets
 $\tau(\iota(CX))=C(\iota(CX))+T$ and $\tau(\iota f)=C(\iota f)$, both proved in-module (`05/P.M54614 57–77`, `196–201`). Set $F=f_E-C(C(\iota f))$ and $\Phi=\sum_iC(Cc_i)\varphi'_{i,E}$ in $E[X][X]$;
-$F$ is monic of degree $n+1$ because $f$ is monic (`05/P.M54614 205–215`), and evaluating along $(C+T,\tau(\iota X))$ kills $F$ (`05/P.M54614 216–218`). The $j$-th Taylor coefficient of $\Phi$ along
+$F$ is monic of degree $n+1$ because $f$ is monic (`05/P.M54614 205–215`), and evaluating along $(C(\iota(CX))+T,\tau(\iota X))$ kills $F$ (`05/P.M54614 216–218`). The $j$-th Taylor coefficient of $\Phi$ along
 that branch is $(\sum_i c_iD^{[j]}(\iota\varphi'_i))/j!$, so the order is exactly $n$: vanishing for $j<n$ and nonvanishing at $j=n$ after dividing by $n!\ne0$ (`05/P.M54614 227–237`). Also $(\partial
 F)(\iota(CX),\iota X)\ne0$: otherwise $\partial f=0$ in the fraction field, contradicting $\deg f=n+1\ge1$ (`05/P.M54614 219–226`). The valuation-vs-rank input is not proved here; it is consumed as
 follows. For every valuation $O$ with $x_0\notin O$ and a zero of $F$ at $(x_0,\rho)$, the residue input supplies $\gamma_i$ algebraic over $\mathbb Q\langle\iota f\rangle$ with
@@ -409,7 +409,7 @@ $s\in A$ set $t(s)=(a-bcs^3)/(1-cs^3)$, well-defined since $cs^3\ne1$, let $\Phi
 (from $t(s)=t(s')$, $(a-b)(cs^3-cs'^3)=0$ and $a\ne b$, then cube injectivity), and $cs^3(f(\Phi(s))-b)=f(\Phi(s))-a$ with ratio $(f(\Phi(s))-a)/(f(\Phi(s))-b)=cs^3$ (`05/P.M54773 136–164`). The
 finiteness hypothesis says only finitely many such $\Phi(s)$ lie off $H=0$ (their $f$-values are in the finite exceptional image), so some irreducible factor $G\in S$ contains $\Phi(s)$ for infinitely
 many $s\in A$ (`05/P.M54773 165–180`; factorization of a zero of $H$ is proved at `05/P.M54773 64–71`). If $G\in T$, those $s$ satisfy $R_G(cs^3,\theta)\ne0$ by construction of $A$, and the scaling
-identity $(R_G)_{cs^3}(\theta)=R_G(cs^3,\theta)$ contradicts the finiteness attached to $R_G$ (`05/P.M54773 182–190`, identity proved at `05/P.M54773 15–37`). If $G\notin T$ then $f(G=0)$ is finite by
+identity `((R G).map (ResidueVector c)).evalEval s θ = (R G).evalEval (c*s^3) θ` contradicts the finiteness attached to $R_G$ (`05/P.M54773 182–190`, identity proved at `05/P.M54773 15–37`). If $G\notin T$ then $f(G=0)$ is finite by
 definition of $T$, but $t$ is injective on the infinite $s$-set and $f(\Phi(s))=t(s)$, impossible (`05/P.M54773 191–195`). That is the full route: the trichotomy, rigidity, rootless-specialization,
 and cube-twist-finiteness statements are the inputs; the prime choice, the infinite $s$-family, and the factor dichotomy are proved in `05/P.M54773`.
 
@@ -603,7 +603,7 @@ normalization, so $0<g\le3$ (`05/P.M15143 90–107`). Dividing by $g$ gives a pr
 Suppose some $|z_i|>1$; at a maximal coordinate write $M=|z_{i_0}|$ as a real, so $M\ge2$ (`05/P.M15143 129–139`). The radical bound applied to $x$ at $i_0$ controls $|x_{i_0}|$. Its radical is at
 most $3M^4$, not just at most $\prod|z_j|$: a prime dividing $\prod x_j$ divides some $s_jz_j^n$, so it divides $s_j$ (hence $3$) or $z_j$, whence the prime factors of $\prod x_j$ are among those of
 $3\prod z_j$; that product of distinct primes divides $|3\prod z_j|\le3M^r\le3M^4$ since $M\ge1$ and $r\le4$ (`05/P.M15143 140–170`). Also $M^n\le3|x_{i_0}|$: from $s_{i_0}z_{i_0}^n=gx_{i_0}$ take
-absolute values, $|s_{i_0}|M^n=g|x_{i_0}|$, with $|s_{i_0}|\ge1$ and $g\le3$ (`05/P.M15143 171–183`). Combining, with $\exp A\le4^A$ (from $e^1\le4$), $M^n\le3\exp(A)(3M^4)^4=243\cdot4^AM^{16}$
+absolute values, $|s_{i_0}|M^n=g|x_{i_0}|$, with $|s_{i_0}|\ge1$ and $g\le3$ (`05/P.M15143 171–183`). Combining, with $\exp A\le4^A$ (from $e^1\le4$), $M^n\le3\exp(A)(3M^4)^4=243\exp(A)M^{16}\le243\cdot4^AM^{16}$
 (`05/P.M15143 184–194`): the constants are $3\cdot3^4=243$ and $(M^4)^4=M^{16}$, exactly. In the other direction $n>24+2A$ in integers means $n\ge25+2A$, i.e. $n-16\ge9+2A$; with $M\ge2$,
 $2^{9+2A}=512\cdot4^A\le M^{n-16}$, and multiplying by $M^{16}$ gives $512\cdot4^AM^{16}\le M^n$ (`05/P.M15143 195–201`). Since $512>243$ and $4^AM^{16}>0$, this is a contradiction; hence every
 $|z_i|\le1$ (`05/P.M15143 202–203`). The strict hypothesis and the exponent $4$ in the radical bound are both load-bearing here: exponent $5$ would give $M^{20}$ and no contradiction at this
