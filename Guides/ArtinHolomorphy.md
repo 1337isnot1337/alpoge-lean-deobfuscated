@@ -217,6 +217,35 @@ Averaging characters gives $\sum_i n_i e_i=m$ (`P.M29129 123–126`).
 `w201118` (`P.M28332 130–134`) gives entire $F_i$ agreeing with $(s-1)^{e_i}\exp\mathcal L(\chi_i,s)$ on $\Re s>1$.
 Its inputs include continuation of ideal-character series and a correspondence matching local and real-place data (`P.M79029 46–53`, `P.M84816 14–22`, `P.M73338 36–44`).
 
+The proof of `w201118` is [`exists_entire_induced_euler`](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L135-L139) (`P.M28332 130–134`).
+It takes two packages as hypotheses.
+The first, `hH`, is analytic continuation for Hecke $L$-functions.
+The second, `hR`, matches a Galois character to a Hecke character.
+Neither package is proved in this module.
+The conclusion also carries a polynomial growth bound for $\Re s\ge-1/2$.
+
+First the subgroup is turned into a field.
+A private helper ([lines 21–35](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L21-L35)) takes the fixed field of $H$ inside $M$.
+Galois correspondence says $H$ is the fixing subgroup of that field.
+The character $\psi$ is then read as a character of $\operatorname{Gal}(M/K)$, where $K$ is the fixed field.
+The package `hR` supplies a Hecke character $c$ of $K$ matching it at finite primes.
+Induction of the logarithmic series, followed by the Hecke series identity, gives $\exp\mathcal L(\operatorname{Ind}\psi,s)=c.L(s)$ for $\Re s>1$ ([the identification](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L141-L160)).
+The package `hH` then supplies a completed function $\xi$, an entire $f$ with $f(s)=(s-1)c.L(s)$ for $\Re s>1$, and the growth bound (same link, last line).
+
+If $\psi$ is trivial, the proof takes $F=f$.
+Then $e_i=1$, and the factor $(s-1)$ in $f$ is exactly the required one ([the trivial case](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L161-L163)).
+If $\psi$ is not trivial, $c$ cannot be principal.
+A principal $c$ would force the transported character, and then $\psi$ itself, to be trivial ([the nonprincipal step](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L164-L172)).
+For nonprincipal $c$, the completed function satisfies $\xi(1)=0$.
+A private helper ([lines 37–89](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L37-L89)) divides $\xi$ by $s$ and by its gamma factor.
+The quotient is analytic for $\Re s>0$ and agrees with $f$ for $\Re s>1$, so it agrees with $f$ at $s=1$ as well.
+Hence $f(1)=0$.
+A second private helper ([lines 91–131](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L91-L131)) then takes $F$ to be the slope function `dslope f 1`.
+It is entire, equals $f(s)/(s-1)=c.L(s)$ for $\Re s>1$, and keeps a polynomial bound.
+Near $s=1$ the bound comes from compactness of the closed unit disc.
+Away from $s=1$ it comes from $\|f(s)/(s-1)\|\le\|f(s)\|$.
+Here $e_i=0$, so no $(s-1)$ factor is needed ([the nontrivial case](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L173-L175)).
+
 `w763718` (`P.M29129 65–71`) now gives $\prod_i F_i(s)^{n_i}=(s-1)^m\exp\mathcal L(\chi,s)$ in this half-plane.
 The central task of `w991658` (`P.M29129 87–104`) is to show that
 
@@ -879,7 +908,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
 - The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
-- The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`).
+- The assembly inputs `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`). The input `w201118` is traced where it is first used above; its packages `hH` and `hR` remain hypotheses there.
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
