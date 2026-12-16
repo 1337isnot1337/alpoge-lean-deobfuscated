@@ -11618,6 +11618,330 @@ the source applies it in the top-level theorem at
 The published transitivity criterion is a separate mathematical input,
 not a consequence of the abstract ascent/descent reductions alone.
 
+### Transporting adapted valuations and evaluating a tensor expression on the diagonal
+
+The finite-type tower criterion w066221 uses a local statement w534052 about the diagonal of a family of independent copies.
+Its first assertion is an integrality implication for a finite sum of products.
+Its second assertion controls the dual derivations when a distinguished coordinate is a uniformizer.
+The proof of these assertions in P.M85421 uses P.M05169.
+The latter first develops valuation transport for an adapted tuple, then proves an integrality criterion that allows simultaneous specialization of the copies.
+These steps do not assert that the field of independent copies admits a field homomorphism to the original field identifying the copies.
+The diagonal evaluation is instead made on a tensor-product algebra.
+
+#### Two integrality preliminaries
+
+Let $V$ be a valuation subring of $L$ and $f:R\to L$ a field homomorphism.
+The valuation of $V$ restricted along $f$ need not have the same value-group type as the valuation attached to $f^{-1}(V)$.
+The lemma v387518 asserts equivalence of these two valuations.
+The equivalence is proved by comparing the inequalities with one:
+\[
+v_{f^{-1}(V)}(a)\le1\quad\Longleftrightarrow\quad
+f(a)\in V\quad\Longleftrightarrow\quad v_V(f(a))\le1.
+\]
+This is the equivalence criterion for valuations used in the source.
+Consequently the later arguments can transport equalities and strict inequalities with one between the two rings.
+They do not identify the value groups literally.
+
+The lemma int uses the integral closedness of valuation rings.
+Let $A$ be a commutative ring, $f:A\to L$ a ring homomorphism, and assume its entire image is contained in $V$.
+If $z\in L$ is integral with respect to $f$, choose a monic polynomial over $A$ witnessing this fact.
+The image condition factors $f$ through the valuation ring, so the polynomial can be mapped to a monic polynomial with coefficients in $V$.
+Its evaluation at $z$ is still zero, by compatibility of polynomial evaluation with coefficient maps.
+Thus $z$ is integral over $V$.
+Since $V$ is integrally closed in its fraction field $L$, $z$ is the image of an element of $V$.
+This proves $z\in V$.
+The condition that the *whole* coefficient ring maps into $V$ is used here.
+
+See [P.M05169 9–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L9-L14) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L15-L20).
+
+The next lemma w857491 turns a bound on small values of the coefficient field into a bound on the value of a fixed algebraic element.
+Let $h\in R$ be nonzero and algebraic over a field $F$.
+The conclusion is that there exists a natural number $d$ with the following property.
+For every valuation subring $V$ of $R$ and value $\gamma$, assume
+\[
+v_V(c)<1\ \Longrightarrow\ v_V(c)\le\gamma
+\qquad(c\in F),
+\]
+where the inclusion $F\to R$ is understood.
+If $v_V(h)<1$, then
+\[
+v_V(h)^d\le\gamma.
+\]
+The exponent is chosen independently of the valuation and of $\gamma$.
+
+Choose a nonzero polynomial $p$ over $F$ with $p(h)=0$ and set $d=\deg p$.
+Write $\eta=v_V(h)$.
+The nonzero element $h$ has $\eta>0$, and the premise gives $\eta<1$.
+Suppose, towards a contradiction, that $\eta^d\not\le\gamma$.
+For any two distinct indices $i<j$ with $j$ in the support of $p$, consider the terms $p_i h^i$ and $p_j h^j$.
+If their values were equal, cancellation of the nonzero factors would give
+\[
+v_V(p_i/p_j)=\eta^{j-i}.
+\]
+The value on the right is strictly less than one since $j-i>0$.
+Therefore it is at most $\gamma$ by the coefficient-field assumption.
+Also $j-i\le j\le d$, so $\eta^d\le\eta^{j-i}$.
+This contradicts the supposed failure of the bound.
+In particular, the values of distinct nonzero support terms are pairwise distinct.
+
+The support of $p$ is nonempty because $p$ is nonzero.
+Choose an index at which the value of a support term is maximal.
+The preceding inequality makes that maximum unique.
+The nonarchimedean valuation identity for a sum with a unique largest-valued term then gives
+\[
+v_V\left(\sum_{j\in\operatorname{supp}p}p_jh^j\right)
+=v_V(p_{j_0}h^{j_0}).
+\]
+The sum is zero, whereas its selected term has nonzero value since both factors are nonzero.
+This contradiction proves the desired bound.
+The proof uses no fixed choice of a uniformizer in $V$.
+The exponent is the degree of the chosen annihilating polynomial for $h$, not the degree of a valuation-dependent relation.
+
+See [P.M05169 15–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L15-L30) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L21-L36).
+
+#### Removing a power of a prime from an integrality witness
+
+The lemma w225675 is a separate algebraic argument.
+Let $A$ be an integrally closed domain embedded in a field $L$, and let $\pi$ be a prime element of $A$.
+Suppose that $\pi^r z$ is integral over $A$.
+Assume also that $z$ lies in every valuation ring $V$ of $L$ satisfying both
+\[
+v_V(a)=1\quad\text{if }\pi\nmid a,\qquad
+v_V(\pi)<1.
+\]
+Here and below values on $A$ are taken after its given map to $L$.
+The claim is integrality of $z$ itself over $A$.
+
+The source localizes $A$ at the prime ideal $(\pi)$.
+Call this localization $A_{(\pi)}$.
+The prime element is nonzero and the original algebra map is injective.
+Thus every element of the complement of $(\pi)$ maps to a nonzero element of the field $L$.
+The localization map to $L$ exists and is compatible with the map from $A$.
+The source first proves that $z$ is integral over $A_{(\pi)}$.
+Assume this is false.
+The integral closure of $A_{(\pi)}$ inside $L$ is an integrally closed subring of $L$.
+The valuation separation theorem supplies a valuation subring $V$ containing this integral closure but not $z$.
+In particular it contains the images of both $A_{(\pi)}$ and $A$.
+Since $\pi\in A$, its value is at most one.
+
+There are two cases for this value.
+If it equals one, apply the lemma int to the element $\pi^r z$.
+It belongs to $V$ since it is integral over $A$.
+Its value is $v_V(\pi)^r v_V(z)=v_V(z)$.
+Hence $z$ itself belongs to $V$, a contradiction.
+If instead the value of $\pi$ is strictly less than one, consider any $a\in A$ not divisible by $\pi$.
+It is a unit of the localization.
+Its image in $V$ is a unit since both the element and its inverse come from the localization.
+Consequently its value is one.
+The assumed valuation test for $z$ applies to this $V$.
+It again gives $z\in V$, a contradiction.
+Thus $z$ is integral over $A_{(\pi)}$.
+
+The localization integrality theorem now gives an element $s$ in the complement of $(\pi)$ for which $sz$ is integral over $A$.
+The proof has produced two integral multiples:
+\[
+\pi^r z,\qquad sz,\quad \pi\nmid s.
+\]
+The source does not assume that the two multipliers generate the unit ideal of $A$.
+The remaining step uses the coefficients of the minimal polynomial and primality rather than a Bézout identity.
+
+See [P.M05169 31–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L31-L48) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L37-L54).
+
+Write $Q(A)$ for the fraction field of $A$.
+The embedding of $A$ in $L$ extends to an algebra structure over $Q(A)$.
+Since $\pi^r$ is nonzero, the given integrality of $\pi^rz$ implies that $z$ is integral over $Q(A)$.
+Indeed one can multiply by the inverse of $\pi^r$ in that field.
+Let $P$ be the monic minimal polynomial of $z$ over $Q(A)$.
+
+For any nonzero $a\in A$ for which $az$ is integral over $A$, use the coefficient relation for scaling the roots of the minimal polynomial.
+The source combines it with the fact that $A$ is integrally closed.
+If $l$ is a coefficient index and $m=\deg P-l$ (with natural-number subtraction), it produces $b\in A$ such that
+\[
+b=P_l a^m
+\]
+in the fraction field.
+Here $b$ is taken to be the $l$-th coefficient of the minimal polynomial of $az$ over $A$.
+Apply this relation with $a=\pi^r$ and with $a=s$.
+For each $l$ it yields $b,b'\in A$ with
+\[
+b=P_l\pi^{rm},\qquad b'=P_l s^{m'}
+\]
+in the fraction field (the proof only needs the stated coefficient exponents).
+Eliminating $P_l$ gives an equality in $A$ by injectivity of the fraction-field map:
+\[
+bs^{m'}=b'\pi^{rm}.
+\]
+Since $\pi$ is prime and $\pi\nmid s$, it does not divide $s^{m'}$.
+The prime-power divisibility lemma therefore gives $\pi^{rm}\mid b$.
+Write $b=\pi^{rm}c$ with $c\in A$.
+Cancellation in the fraction field, justified by $\pi\ne0$, now gives $P_l=c$.
+Thus every coefficient of $P$ lifts to $A$.
+
+The coefficient-lifting result for polynomials produces a monic polynomial over $A$ whose image is $P$.
+Evaluation at $z$ vanishes because $P(z)=0$.
+This is exactly an integrality witness for $z$ over $A$.
+Notice the roles of the assumptions: the integrally closed domain permits descent of the minimal-polynomial coefficients, while the prime element permits cancellation of its powers from the second multiple.
+No factorial or uniform exponent is chosen in this argument.
+
+See [P.M05169 49–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L49-L65) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L55-L71).
+
+#### The adapted-coordinate predicate for polynomial evaluations
+
+Now fix a field extension $R/k$, a tuple $u:\sigma\to R$ and a distinguished index $o$.
+For a valuation subring $V$ of $R$, the predicate w950745 is
+\[
+v_V(u_o)<1,\qquad
+v_V(Q(u))=1\quad\text{if }X_o\nmid Q,
+\]
+for multivariate polynomials $Q$ over $k$.
+This form of the adaptedness condition differs slightly from the one stated using polynomials whose variable sets avoid $o$.
+The source establishes the implication from the latter condition to w950745.
+
+The lemma v253188 first observes that if a polynomial $P$ is nonzero and $o$ is not among its variables, then $X_o$ does not divide $P$.
+If $P=X_oQ$, nonvanishing of $P$ implies nonvanishing of $Q$.
+A nonzero coefficient of $Q$ gives a nonzero coefficient of $X_oQ$ with positive exponent of the distinguished variable.
+Thus $o$ occurs in the variable set of $P$, contrary to the premise.
+This uses support of a polynomial, not just the appearance of the variable in a chosen expression.
+
+Suppose $v_V(u_o)<1$ and every nonzero polynomial avoiding $o$ evaluates with value one.
+The lemma w455305 proves that every polynomial evaluates to an element of $V$.
+In fact a nonzero coefficient is the evaluation of a nonzero constant polynomial, hence has value one.
+The distinguished coordinate has value less than one and is integral.
+For any other coordinate, the polynomial $X_j$ is nonzero and avoids $o$, so its value is one.
+Therefore all coordinates are integral.
+The polynomial-evaluation closure lemma puts the evaluation of every polynomial in $V$.
+
+For v413562, take a polynomial $Q$ not divisible by $X_o$.
+Divide off the terms containing $X_o$ to write
+\[
+Q=X_o P+Q_0,
+\]
+where $Q_0$ is the remainder modulo the distinguished monomial.
+The remainder is nonzero because $X_o$ does not divide $Q$.
+Its variable set avoids $o$, by the coefficient formula for this remainder.
+Consequently $v_V(Q_0(u))=1$.
+On the other hand $P(u)$ is integral by w455305.
+Since the distinguished coordinate has value less than one,
+\[
+v_V(u_o P(u))<1.
+\]
+The two summands have distinct values, and the larger value is one.
+The nonarchimedean sum formula gives $v_V(Q(u))=1$.
+This proves w950745 from the original variable-avoidance condition.
+
+Conversely, for a ring satisfying w950745 the lemma v509008 shows that every polynomial evaluation is integral.
+The nonzero polynomials avoiding $o$ are not divisible by $X_o$, by v253188.
+Their evaluations have value one by the defining condition.
+Thus w455305 applies again.
+This consequence will be used for many polynomial factors without any separate nonvanishing requirement for those factors.
+
+See [P.M05169 69–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L69-L84) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L75-L90).
+
+#### Fractions with a unit denominator
+
+Suppose $u_o\ne0$ and $V$ satisfies w950745.
+For an element $a$ in the field $k(u)$ generated by the tuple, assume $a\in V$.
+The lemma w865992 produces polynomials $P,Q$ with
+\[
+X_o\nmid Q,\qquad a Q(u)=P(u).
+\]
+In particular $Q(u)$ is a unit of $V$.
+
+Membership in the field generated by $u$ gives a representation $a=A(u)/B(u)$ by polynomials.
+The source handles $A=0$ or $B=0$ separately, using the zero element and the denominator one.
+These cases are present because Lean's field division is total.
+In the remaining case both polynomials are nonzero.
+Factor their maximal powers of the prime element $X_o$:
+\[
+A=X_o^p A_0,\qquad B=X_o^q B_0,
+\]
+with $X_o\nmid A_0$ and $X_o\nmid B_0$.
+The valuations of $A_0(u)$ and $B_0(u)$ are both one.
+Write $\eta=v_V(u_o)$, which satisfies $0<\eta<1$.
+The inequality expressing integrality of $a$ becomes
+\[
+\eta^p/\eta^q\le1.
+\]
+Equivalently $\eta^p\le\eta^q$.
+For positive $\eta<1$, this gives $q\le p$.
+Choose $r$ with $p=q+r$.
+Take $P=X_o^r A_0$ and $Q=B_0$.
+The evaluation of $B_0$ is nonzero because its value is one.
+The original fraction identity and cancellation of powers of the nonzero $u_o$ now yield $aQ(u)=P(u)$.
+This establishes the unit-denominator representation.
+
+If $aQ(u)=P(u)$ with $X_o\nmid Q$, the helper val gives
+\[
+v_V(a)=v_V(P(u)),
+\]
+since the multiplier $Q(u)$ has value one.
+The equality holds for the particular representation, and it does not require choosing a canonical polynomial numerator.
+
+The theorem v121055 compares two valuation rings $O,V$ of the same field $R$.
+Assume both satisfy w950745 for the same tuple and distinguished index.
+For $a\in k(u)\cap O$, use w865992 in $O$ to obtain a unit-denominator representation.
+The denominator remains a unit in $V$, because w950745 is satisfied in $V$ as well.
+The numerator evaluation belongs to $V$ by v509008.
+The value equality in $V$ now gives $a\in V$.
+Thus integral elements of the basis field for one adapted valuation ring are also integral for the other.
+This statement is only about elements of the generated field, not all of $R$.
+
+The related bound w908866 assumes $v_V(a)<1$ for $a\in k(u)$.
+Use the unit-denominator representation in $V$ and the value equality.
+The numerator then has value strictly less than one.
+If it were not divisible by $X_o$, its value would be one by w950745.
+Thus $P=X_o P_1$.
+The evaluation of $P_1$ is integral, so
+\[
+v_V(a)=v_V(u_o)v_V(P_1(u))\le v_V(u_o).
+\]
+This is the local small-value bound on the basis field.
+The statement does not assert that $u_o$ is a uniformizer of the whole field $R$.
+
+See [P.M05169 85–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L85-L109) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L91-L115).
+
+#### Derivations preserving the adapted basis field
+
+For w107538, let $\delta$ be a $k$-derivation on $R$ and suppose $\delta(u_j)\in V$ for every coordinate.
+The conclusion is that $\delta(a)\in V$ for $a\in k(u)\cap V$.
+First prove integrality of $\delta(P(u))$ for every polynomial $P$.
+The derivative of a constant coefficient vanishes.
+In the addition case integrality follows by addition of the two derivative evaluations.
+In the multiplication-by-a-variable step, the Leibniz formula gives
+\[
+\delta(P(u)u_j)=P(u)\delta(u_j)+u_j\delta(P(u)).
+\]
+The polynomial evaluations and the coordinate values are integral.
+The coordinate derivative is integral by assumption, and the other derivative is integral by induction.
+Both products and their sum are therefore integral.
+
+For the given $a$, take a unit-denominator representation $aQ(u)=P(u)$.
+Apply the product rule to this equality:
+\[
+Q(u)\delta(a)=\delta(P(u))-a\delta(Q(u)).
+\]
+The right side belongs to $V$ since $a\in V$ and both polynomial derivatives are integral.
+The factor $Q(u)$ has value one.
+Its multiplication does not change the valuation of $\delta(a)$.
+Consequently $\delta(a)\in V$.
+This proves preservation on the basis field without assuming preservation on the full algebraic extension.
+
+The transport lemma v888293 considers an embedding $f:R\to L$ and an injective map of indices $e:\sigma\to\sigma'$.
+Suppose a larger tuple $U:\sigma'\to L$ satisfies $U_{e(j)}=f(u_j)$.
+If a valuation ring $W$ of $L$ is adapted in the sense w950745 to $U$ at $e(o)$, its preimage under $f$ satisfies w950745 for $u$ at $o$.
+The equivalence of valuations from v387518 transfers the strict inequality at the distinguished coordinate.
+For a nonzero polynomial in the smaller tuple avoiding $o$, rename its variables along $e$.
+Injectivity of the renaming map preserves nonvanishing.
+If the renamed polynomial used $e(o)$, its variable support would contain the image of some original variable that maps to $e(o)$.
+Injectivity would make that variable $o$, contrary to the avoidance assumption.
+The renamed polynomial therefore has value one upon evaluation in $U$.
+Compatibility of the tuples identifies this evaluation with $f(P(u))$.
+The valuation equivalence transports the equality with one to the preimage ring.
+Apply v413562 to recover the full w950745 condition.
+This is the mechanism by which the adaptedness of a valuation on the compositum implies adaptedness on each copy.
+
+See [P.M05169 110–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05169.lean#L110-L129) and [the reading edition](../Edition/P/AdditionalResults/A/AdaptedValuationTransport.lean#L116-L135).
+
 ### Why the admissible specializations generate the same field
 
 The connected-family input is [P.M72054 8–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72054.lean#L8-L46) (original `w764216`, reading [connected_family_arithmetic_of_inputs](../Edition/P/UniformPoints/C/ConnectedFamilyArithmeticAssembly.lean#L13-L51)). Its target is [P.M16746 38–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L38-L41). Let $k$ be algebraically closed of characteristic zero, $L/k$ a finitely generated extension and $Z$ a nonempty irreducible closed algebraic set. Each tuple $w(q)$, indexed by $\operatorname{Option}(\sigma)$, consists of ratios of linear combinations of a fixed family $\beta_l\in L$ with coefficients taken from $q\in Z$. The distinguished coordinate of the tuple is indexed by `none`. This coordinate is distinct from the denominator common to all ratios.
