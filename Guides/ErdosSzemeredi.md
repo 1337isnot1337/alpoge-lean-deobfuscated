@@ -94,6 +94,8 @@ negating the disjunction gives two simultaneous upper bounds. The bridge
 (`v581810`).
 The proof in `P.M37201 142–158` builds a finite set of primes containing the
 supports of $A$ and $C$ and applies the preceding selection estimates.
+[From small growth to concentration](#from-small-growth-to-concentration)
+traces that proof.
 
 Here is what that existence claim means (`P.M77800 110–119`). There are
 nonempty finite sets $\Gamma\subset F^\times$ with nonnegative weights summing
@@ -115,6 +117,53 @@ the primes of $S$. “Small” in `P.M51105 19–26` means a nonzero integral
 polynomial of total degree at most $E$ and sum of absolute coefficients at
 most $2^E$. The unit estimate requires the absence of such a relation on
 the specified tuple, including the auxiliary element.
+
+### From small growth to concentration
+
+The [assembly](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L147-L163)
+(`P.M37201 142–158`) uses $\eta=1/(n+1)$, $s=70(n+1)$, $t=2^{16000s^2}$
+and $\kappa=2^{-50s}$. It has four steps.
+
+**The primes.** The ring of integers is not a field, so it has a nonzero
+prime ideal $p$. Let $P$ consist of $p$ together with every prime at which some
+element of $A\cup C$ has nonzero order. A nonzero order of $x$ at $q$ puts $q$ in the
+support of $x$ or of $x^{-1}$, so each element contributes finitely many
+primes (`P.M37201 23–35`). Thus $P$ is finite and nonempty, and every element
+of $A\cup C$ has order zero outside $P$. The set $B$ plays no role here.
+
+**A stuck state.** The [selection step](../Edition/P/Consequences/S/SumProductProofArchitecture.lean#L127-L135)
+(`P.M46938 121–129`) receives both small-growth bounds and two lower bounds on
+$\log N$ from `P.M37201 135–141`. It also receives the entropy bound of
+`P.M37201 134`. Given the size and field hypotheses, that estimate uses the
+sum bound $|A+B|$ without the product bound $|AC|$. The base partition is
+the [dyadic one](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L62)
+(`P.M77800 56`). Here $c\sim c'$ when $\lfloor\log_2|c|_w\rfloor=\lfloor\log_2|c'|_w\rfloor$
+at every infinite place $w$. The output is a state $\sigma$ whose
+multiplicative partition refines the dyadic one and which is
+[stuck](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L110-L112)
+with parameters $\eta/70$, $\kappa$ and $R_0$. In particular no split of
+$\sigma$ is good.
+
+**Two estimates per prime.** The [concentration step](../Edition/P/Consequences/S/SumProductProofArchitecture.lean#L169-L174)
+(`P.M46938 163–168`) asks for two facts at each prime of $P$ where a partition
+of $\sigma$ fails to keep the orders constant. This can happen on a class of
+$\lambda$ in $A'$ or a class of $\mu$ in $C$. For each such prime,
+`P.M37201 152–156` first feeds the copy-separation input at $(\eta/70,1/t,t)$
+through the valuation-scale input. This gives a depth $\Delta\ge1$ and integer
+centers constant on the $\mu$-classes in $C$. The mean absolute deviation
+of the orders from these centers is at most
+$t\Delta$, and two coupled copies have orders at least $\Delta$ apart with
+probability at least $1/t$. The closeness bound, using the copy-entropy
+bound at $(\eta/70,\kappa)$, then gives near-pair mass at least
+$\kappa_3=2^{-2^{200t^3}}$. The step returns the existence claim with
+parameters $(\kappa_3,t,R_0)$.
+
+**Matching the parameters.** A monotonicity lemma (`P.M37201 37–42`) lowers
+the pair fraction to $1/u$ and raises the deviation factor to $u$. It uses
+$2^{2^{200t^3}}\le u$ and $t\le u$ from `P.M37201 63–71`. This gives the claim
+with parameters $(1/u,u,R_0)$ required by the bridge. The [line-by-line
+derivation](#1-from-two-failed-bounds-to-a-stuck-state-and-localconcentration)
+below gives the inequalities used at each step.
 
 ### How the proof bounds the heights of ratios
 
