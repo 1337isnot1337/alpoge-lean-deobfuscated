@@ -53,6 +53,122 @@ Here $\varpi$ is the normalized weighted prime sum at poles of $j$ away from $6p
 
 Finally `P.M46991 7–9` and `P.M99069 26–28` supply abc at $t=10$, so $A=T(a)$ and $E=2^e$ with $a=2^{16}\cdot12=786432$ and $e=2^{13}\cdot12=98304$. By `P.M26075 8–10` and `P.M87355 14–38` the coefficient $C$ is at most $T(b)$ whenever $9\le e\le a$ and $a+e+36\le b$. Taking $b=2^{20}$ works. `P.M34273 24–27` and `P.M38520 7–11` assemble the strengthened result. `Statements.SerreUniformityQuestionProvedWA 16–22` keeps the quartic implication.
 
+### Tracing the WA contradiction, step by step
+
+Two proved theorems in `P.M44732` do the heavy lifting, and both are conditional on
+named propositions about heights and torsion that are hypotheses, not conclusions, of
+these theorems. Keeping that distinction straight is most of the trace.
+
+**1. Adjoining a cube root of $j$ and a square root of $j-1728$.**
+`false_of_height_bound` (`P.M44732 65–68`, [lines 70–73](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73))
+assumes `FinitePlaceFacts2`, `Ext`, `TorsionIntegralDistinct`, `GaloisConjugateTorsion`,
+`QuadraticLogRootDiscriminantBound` and `CMHeightBound`, together with the abc hypothesis
+`ArithBounds A E`, $37\le p$,
+$(A+E+10^{80})^{10^{10}(E+4)}\le p$, $(A+E+10^{80})^3d\le k$ for the weight $k$ below,
+$[K:\mathbb Q]\le60d$, a traceless witness $S$, and $p\varpi\le[K:\mathbb Q](h(j)+h(j))$.
+It first passes to a cube-root extension of $j$ and then to a square-root extension of
+$f_1j-1728$ ([`P.M44732 70–72`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L75-L77)),
+and then to a subfield $L$ of the second extension fixing the normalizer condition and
+$c_4,c_6$. In $L$ it obtains $i$ above $j(\tau)$ and elements $u,v$ above $c_4,c_6$, and
+injectivity of the embedding gives
+$$
+i=u^3,\qquad i-1728=v^2
+\qquad\text{(P.M44732 83–88, [lines 88–93](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L88-L93))}.
+$$
+Nonvanishing of $u$ and $v$, hence $i\ne0$ and $i\ne1728$, is recovered from
+$c_4\ne0$ and $c_6\ne0$ for the non-CM period pair when the bound is applied.
+
+**2. The height bound with coefficient $21/22$.**
+`j_height_bound_of_cube_and_square` (`P.M57827 144–146`,
+[lines 150–152](../Edition/P/AdditionalResults/H/HeightBoundsAndRadicalExtensions.lean#L150-L152))
+proves, from `FinitePlaceFacts2` and `ArithBounds A E` and the two equations above,
+$$
+h(j)\le\frac{12}{11}\Bigl(\log p+\frac78 h(j)+\varpi\Bigr)
++A\Bigl(\frac{\log|\operatorname{disc}L|}{m}+(1+\log m)^E\Bigr)+10^4,
+$$
+with $m=[L:\mathbb Q]$, $\varpi$ the bad-reduction height `badReductionHeight p j` and
+$\log|\operatorname{disc}L|/m$ the root discriminant, both defined in `P.M61427 104–108`
+([lines 110–114](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L110-L114)).
+The proof applies abc to $j/1728\ne0,1$ and divides by the degree, applies the
+log-radical estimate at $M=24$, and uses the cube/square shape to show the auxiliary
+set `smallZeroPlaces (6 * p) j` is empty; then `log (6 * p)` is split and the proof
+closes by `linarith` (`P.M57827 148–163`,
+[lines 154–169](../Edition/P/AdditionalResults/H/HeightBoundsAndRadicalExtensions.lean#L154-L169)).
+Since $\frac{12}{11}\cdot\frac78=\frac{21}{22}$, moving the $h(j)$ term to the left
+leaves the margin $1-\frac{21}{22}=\frac1{22}$ that the rest of the argument spends.
+
+**3. The simultaneous bounds that cannot all hold.**
+`large_parameter_bounds_contradiction` (`P.M44732 13–18`,
+[lines 18–23](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L18-L23))
+is a proved abstract lemma: from $10^{80}\le B$, $0\le A\le B$, $E\le B$,
+$B^{10^{10}(E+4)}\le p$, $p^{1/4}\le k$, $k^2\le p$, $B^3d\le k$, $0<D\le360d$,
+$0\le h$, $0\le\varpi$, $p\varpi\le120dh$, the root-discriminant bound
+$D\le p\to l\le10^{50}\bigl(D/k+e^{2(1+\log p)^{3/4}}/p^{1/80}\bigr)
+(h+\log^3p+\varpi)+10(\log p)^2(1+\varpi)$,
+the height bound of step 2 in the variables $h,l,D$, and
+$k^2\le10^{50}(D+k\sqrt D)(h+\log^3p+\varpi)+100l$, it derives `False`.
+In `false_of_height_bound` these three estimates are supplied respectively by the
+assumed `QuadraticLogRootDiscriminantBound`, by step 2, and by the assumed
+`CMHeightBound`, with $B=A+E+10^{80}$, $D=m$, $h=h(i)$; the side goals
+$k^2\le p$ and $p\varpi\le120\,d\,h$ use $k=p^{1/4}$ or $p^{1/2}$ according as
+$\det\phi=0$ or not (`primeWeight2`, `P.M61427 175`,
+[line 181](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L181-L181)),
+with the second from $p\varpi\le[K:\mathbb Q](h+h)$ and $[K:\mathbb Q]\le60d$
+([`P.M44732 94–101`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L99-L106)).
+Note $360=60\cdot3\cdot2$: the factor $60$ is the auxiliary degree over $F$, and
+$3\cdot2$ is the cube-then-square extensions.
+
+**4. Why the fourth power, and the $n=2$ versus $n=4$ split.**
+The assembled theorem (`P.M44732 107–149`) assumes, besides the inputs of steps
+1 and 3, `GaloisImageCMReduction`, `CompatibleCMExists`, `Dual` and
+`BadReductionHeightBound2`, and proves `UniformBoundStatement5`, i.e.
+`Uniform3` at $C=(A+E+10^{80})^{10^{10}(E+4)}$
+(`P.M68925 44–49`, [lines 50–55](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55)).
+Its internal `key` says: for $2\le n\le4$, if $C\,d_F^{\,n}<p$ then $37\le p$ and every
+auxiliary witness over a field of degree at most $60d_F$ has $\det\phi=0$ and $n\ne4$
+([`P.M44732 112–114`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L117-L119)).
+The bound $(A+E+10^{80})^3d_F\le k$ is obtained by raising to the $n$-th power,
+$((A+E+10^{80})^3d_F)^n\le p$, and taking $n$-th roots. In the singular case
+$k=p^{1/4}$ this needs $n\cdot\frac14\ge1$; under the outer contrary assumption the
+proof forces $n=4$ exactly there, while in the invertible case $k=p^{1/2}$ and
+$2\le n$ already gives $n\cdot\frac12\ge1$
+([`P.M44732 119–129`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L124-L134)).
+Step 3 is then applied through `q`. If $\det\phi=0$, the assumed `Dual` produces a
+second period pair joined by a matrix of determinant $p$ (`P.M61427 150–152`,
+[lines 156–158](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L156-L158)),
+and the proof applies `q` to whichever of $j,j'$ has the larger height, bounding
+$h(j)+h(j')$ by twice that height. If $\det\phi\ne0$ it applies `q` directly, with
+$h(j)\le h(j)+h(j)$ from $h(j)\ge0$
+([`P.M44732 130–139`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L135-L144)).
+At threshold $Cd_F^4$ the alternative $n=4$ contradicts `key`, so no witness exists
+and SL follows, with GL when $p\nmid\operatorname{disc}F$ via the reduction.
+At the weaker threshold $Cd_F^2$, `key` with $n=2$ forces $\det\phi=0$, which the
+reduction turns into a stable cyclic subgroup and exclusion of the invertible
+normalizer alternative
+([`P.M44732 140–149`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L145-L154)).
+
+**5. Compressing $C$ into $T(2^{20})$.**
+`le_pow_bound` (`P.M87355 14–15`,
+[lines 19–20](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L19-L20))
+proves $9\le e$, $e\le a$, $a+e+36\le b\Rightarrow
+(2^{2^a}+2^e+10^{80})^{10^{10}(2^e+4)}\le2^{2^b}$.
+The proof bounds the base by $2^{2^{a+1}}$ using $10^n\le2^{2^a}$ for $4n\le2^a$,
+raises it to $2^{e+35}$, and absorbs the exponents by
+$2^{a+1}\cdot2^{e+35}=2^{a+e+36}\le2^b$
+([`P.M87355 19–28`](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L24-L33)).
+The abc input at $t=10$ is the definition in `P.M46991 7–9`
+([lines 12–14](../Edition/P/NumberFields/D/DoubleTowerAbcInequality.lean#L12-L14)),
+proved as a theorem in `P.M99069 26–28`
+([lines 31–33](../Edition/P/NumberFields/F/FixedDegreeAbcDerivation.lean#L31-L33)):
+`expTower` is the iterated exponential (`P.M26075 8–10`,
+[lines 13–15](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15)),
+so at $t=10$ the coefficient is $A=2^{2^{2^{16}\cdot12}}=T(a)$ with
+$a=786432$ and the exponent is $E=2^{2^{13}\cdot12}=2^e$ with $e=98304$.
+Indeed $9\le e\le a$ and $a+e+36=884772\le1048576=2^{20}=b$, so $C\le T(2^{20})$
+and $T(2^{20})d^4$ is the quartic WA threshold. The propositions named in steps
+1, 3 and 4 are hypotheses of the traced theorems; discharging them is the
+upstream assembly, not part of these two proofs.
+
 ## WB · Project 04 · Eliminating the field discriminant
 
 The single basis in `Statements.SerreUniformityQuestion 47–57` must realize each invertible $g$ satisfying $\det g=1$ **or** $p\nmid D$. This proof obtains a degree-only estimate in two stages.
