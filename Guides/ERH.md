@@ -294,6 +294,24 @@ A rounded average over the rows gives the approximant $y$. Its error parameters 
 
 Size bounds and an error absorption step convert the average into the stated bounds. The power $12$ is absorbed by the exponent $\max(c_0,12)$ ([lines 263-300](../Edition/P/ZeroEstimates/C/CombinedHeightFromIndependentRows.lean#L263-L300)).
 
+The band approximant predicate itself, `w416668`, is [`BandApproximantExists`](../Edition/P/ZeroEstimates/A/ApproximationExistenceAndDepthStep.lean#L27-L32) (`P.M09036:22-27`). For each precision exponent $c_1$ it gives one exponent $c$ for all decreasing profiles that are constant on grid bands and bounded by $1$.
+
+Its construction is [`main_of_constant_bound`](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L90-L94). The final assembly feeds it interval approximants built from the interval profile bound ([lines 32-34](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L32-L34)). That interval input is used here by statement only.
+
+If the interval input has exponent $C$, the output exponent is $(c_1+3)\cdot8+(c_1+3)C\cdot4+40$ ([lines 90-95](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L90-L95)).
+
+For each grid band $i<K$ and layer $j<n$, [`exists_grid_band_approximant`](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L28-L38) gives an approximant for the glued band profile.
+
+It applies the interval input at scale $T^{c_1+3}$ to $(\lambda,\lambda e^\eta]$, where $\lambda=\beta e^{i\eta}$ and $e^\eta<1.09$ ([lines 51-65](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L51-L65), [lines 74-88](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L74-L88)).
+
+The coefficient at $(i,j)$ is the drop $a_j-a_{j+1}$ at the right band endpoint ([lines 161-162](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L161-L162)). A weighted sum over all $Kn$ pairs combines the band approximants with these coefficients ([lines 163-166](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L163-L166)). That summation result is used here by statement only.
+
+The weighted sum of glued profiles equals $a$. This uses the grid decomposition of a band constant decreasing profile ([lines 167-173](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L167-L173)).
+
+The proof then checks the modulus and prime size side conditions ([lines 180-199](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L180-L199)). A radius reduction lemma, used by statement, puts the approximant at the smaller error radius ([line 200](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L200)).
+
+A final monotonicity step enlarges the size parameters to $T^c$ and $\beta T^c$. It also sets both error parameters to $(T^{c_1})^{-1}$, absorbing the bounds from the parameter chain ([line 118](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L118), [lines 204-231](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L204-L231)).
+
 With exactly these hypotheses, there exist $c,c',b,h\in\mathbb N$ with $c\ge1$ and $C\in\mathbb R$ such that for **every** $w,m,q$, record `P : w022612 w c c' w879939 cH m q₀` (`P.M56340:20-21`) and $\sigma\in\Gamma$,
 
 $$
@@ -604,7 +622,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind the other two predicates and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The construction behind the other predicate and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
