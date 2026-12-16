@@ -448,6 +448,44 @@ Micro-steps in the append, in code order ([lines 140–161](../Edition/P/Additio
 
 The laws need no modification: the output law family is exactly `G.law` ([line 147](../Edition/P/AdditionalResults/A/AbelianPresentationHeightReduction.lean#L140-L147)). Completeness is `G.complete` transported along $f$; soundness rewrites $f(P\cdot Q^{-1})$ as $f(P)-f(Q)$ (`ofMul_mul`, `ofMul_inv`, `map_add`, `map_neg`, `← sub_eq_add_neg`) and applies `G.sound` ([lines 162–167](../Edition/P/AdditionalResults/A/AbelianPresentationHeightReduction.lean#L162-L167)). Notably the two hypotheses `range P.left ⊆ X`, `range Q.left ⊆ X` required by [`IsLawOn2`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L13-L18) are discarded (`_`) in this proof: the projective laws are correct for *all* represented pairs, and only the equation family depends on $X$.
 
-**Assembly and the missing bounds.** [`importedAdditionLawsExistProof`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51) (`P.M74759 34–35`) is one term: `height_estimate_of_cut_and_presentation` applied to `projective_group_model_exists`, `closed_sets_have_homogeneous_cuts`, and the modular package `projModel_group_law_holds … global_subtraction_law_holds`. Those three are supplied proved inputs; the assembly itself adds nothing. Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
+**The three arguments to the modular package.** The package `projModel_group_law_holds` takes three proved theorems as arguments. Each one is traced here.
+
+*Chart cotangent relations.* [`chart_cotangent_relations_holds`](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L17-L59) (`P.M20606`) proves `InfinitesimalFormExistence`. The first component, additivity at the identity, is supplied by `additive_at_identity_of_zero_chart` ([line 19](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L19)).
+
+For each chart $b$ in use, the supplied `exists_polynomial_infinitesimal_difference` gives coefficients $c_{abl}$ such that a dual number point over $x$ with tangent part $y$, minus the point over $x$ itself, has identity chart coordinates $e_a+\sum_l c_{abl}(x)y_l$ in the tangent part.
+
+For a chart not in use the coefficients are $0$ and the claim is vacuous ([lines 20–29](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L20-L29)).
+
+Let $N$ be the largest total degree among all $c_{abl}$. Each coefficient is homogenized to degree $N$ by `exists_homogeneous_chart_extension`, giving $C_{abl}$. The output coefficients are $X_bC_{abl}$ for $l\ne b$, and $X_bC_{abb}-\sum_jX_jC_{abj}$ for $l=b$, all homogeneous of degree $N+1$ ([lines 30–41](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L30-L41)).
+
+The correction term makes the contraction vanish: $\sum_l c'_{abl}X_l=0$ by direct cancellation ([lines 42–45](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L42-L45)).
+
+At a point with $x_b=1$ and $y_b=0$, which the two chart hypotheses give from the first and second parts of the dual number coordinates, each output coefficient evaluates like the original: the $l=b$ term is killed by $y_b=0$, and for $l\ne b$ the homogenization agrees with $c_{abl}$ at $x_b=1$. So the tangent coordinates match, and `chart_coords_congr` transfers the chart statement.
+
+A chart not in use is discharged by the supplied `chart_of_invalid_chart` ([lines 46–59](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L46-L59)).
+
+*Bracket relation.* [`bracket_relation_holds`](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L41-L102) (`P.M76073`) proves `InfinitesimalFormClosedness`: for two derivations $D,D'$, the coefficients above satisfy the Lie bracket identity. The proof compares two ways of pushing a point $P$ into iterated dual numbers.
+
+The map `dualDoubleOuter D` applies $D$ to both parts of a dual number. The map `dualDoubleInner D'` applies $D'$ first and then reads the result in the outer slot ([lines 18–24](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L18-L24)).
+
+Both maps are compatible with the plain inclusions, which is checked by extensionality ([lines 26–36](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L26-L36)).
+
+The chart relation hypothesis, applied to each derivation, says the difference between the $D$ pushforward of $P$ and $P$ itself has tangent coordinates $\sum_l c_{abl}D(x_l)$ at the identity chart ([lines 44–46](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L44-L46)).
+
+Pushing once more, in the two orders, and subtracting at the identity chart with `identity_chart_sub_of_additive` gives one expression for the double difference ([lines 47–56](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L47-L56)).
+
+The second expression comes from swapping the two dual number slots. After the swap and a subtraction, only the term $D(\sum_l c_{abl}D'(x_l))$ survives in the innermost slot. Subtracting the analogous $D'$ term gives $D(\sum_l c_{abl}D'(x_l))-D'(\sum_l c_{abl}D(x_l))$ ([lines 57–81](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L57-L81)).
+
+The inclusion compatibilities rewrite this second double difference into the same group element as the first ([lines 82–96](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L82-L96)).
+
+Chart coordinates are unique, so the innermost slots agree. Expanding the derivation commutator and the sums turns that agreement into the bracket identity, closed by `linear_combination` ([lines 97–102](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L97-L102)).
+
+*Global subtraction law.* [`global_subtraction_law_holds`](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L117-L128) (`P.M49421 112–123`) proves `PolynomialSubtractionLawExistence`. The chart pair construction is traced in the gluing section above.
+
+This theorem only concatenates it: choose the law family for every pair $(b,b')$ of chart indices, then reindex the triples $(b,b',j)$ by a finite equivalence with `Fin` of the triple count. Soundness is the chart pair statement read at the triple's own pair.
+
+Completeness takes $b$ and $b'$ to be charts representing the two points, which exist by the point hypotheses, and reads the nonzero output entry from that pair's family ([lines 119–128](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L119-L128)).
+
+**Assembly and the missing bounds.** [`importedAdditionLawsExistProof`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51) (`P.M74759 34–35`) is one term: `height_estimate_of_cut_and_presentation` applied to `projective_group_model_exists`, `closed_sets_have_homogeneous_cuts`, and the modular package `projModel_group_law_holds … global_subtraction_law_holds`. The three arguments to the package are traced above. What remains supplied is the helper level: additivity at the identity, the infinitesimal difference coefficients, homogenization, identity chart subtraction, and chart coordinate uniqueness, each used at its statement. The assembly itself adds nothing. Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
 
 For the stronger demand that the exceptional subgroup and its translate themselves admit bounded-degree equations, see [Effective Faltings cosets](EffectiveFaltingsCosets.md).
