@@ -309,6 +309,108 @@ At $m=F(x,y)$
 ([lines 170–178](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L170-L178),
 `P.M29870 165–173`) this is $V_S(G(x,y))\le\log|F(x,y)|+\log|x|+\log y+\log P_S$ and $\log P_S\ge-\log|x|-\log y$.
 
+### The Ridout implication in `P.M29870`
+
+[`truncated_bound_to_ridout_of`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L111-L112)
+(`w477964`, `P.M29870 106–107`) takes exactly the two propositions
+above; [`truncated_bound_to_ridout`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L274) (`w231124`, `P.M29870 269`) feeds it `augmented_homogenization_properties` and `padic_product_log_bounds`. With
+$n=12(\lfloor\log_2(d+2)\rfloor+1)(t+1)^2+2$, step $12t+11$
+([`chernoffDimensionParameter`/`chernoffStepParameter`](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L31-L36),
+`w591814`, `w149115`, `P.M10391 25–27`), set $\varepsilon=1/(t+1)$,
+$\kappa=2+2\varepsilon/3$, $\beta=\varepsilon/12$:
+$2/(3(t+1))=2\varepsilon/3$, $1/(12t+12)=\varepsilon/12$,
+$0<\varepsilon\le1$, $\varepsilon(t+1)=1$
+([lines 134–141](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L134-L141)).
+
+The cutoff
+`(d+6)(C n (d+2) s + 8(d+4)(t+1)) + 6(t+1)n`
+([`ridoutHeightBound`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L22-L23),
+`w591566`, `P.M77217 16–17`; unfolded at
+[lines 144–146](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L144-L146))
+dominates $C n (d+2) s$ ([lines 147–151](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L147-L151)).
+Hence the hypothesis $\text{cutoff}\cdot(1+\log L+\sigma)\le\log y$ gives $(8(d+6)(d+4)+6n)(1+\log L+\sigma)\le\varepsilon\log y$
+([`hCoeffBound`, lines 152–165](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L152-L165),
+`P.M29870 147–160`), since $\varepsilon(t+1)=1$ absorbs the
+$8(d+4)(t+1)$ and $6(t+1)n$ terms; also $\log2+\log L<\varepsilon\log y$
+([lines 166–169](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L166-L169)).
+
+$e=|\alpha-x/y|>0$ precedes all logs of $e$
+([lines 184–187](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L184-L187)):
+$e=0$ forces $F(x,y)=0$. The goal
+$\log y\cdot(-2-\varepsilon)<\log(eP_S)$ becomes
+$y^{-2-\varepsilon}<eP_S$ by
+[`rpow_lt_of_log_mul_lt2`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L20-L23)
+(`w736692`, `P.M29870 15–18`).
+
+**Close regime $e\le1$.** $\log y,\log|x|\le H:=\log\max(|x|,y)$
+([lines 192–194](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L192-L194)).
+The split estimate applies to $G$: rewriting
+$\operatorname{binaryCoeffNorm}G=L$,
+$C n (d+2) s\,(1+\log L)\le\text{cutoff}\cdot(1+\log L+\sigma)\le\log y\le H$
+([`hRidoutBound`, lines 195–201](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L195-L201)),
+with $G(x,y)\ne0$, $2\le n$, admissibility from
+`simpleOrSqrt_approximationDepth` ([lines 202–208](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L202-L208)).
+Rewriting $G(x,y)=F(x,y)xy$, $\kappa=2+2\varepsilon/3$,
+$\beta=\varepsilon/12$ makes the left side $(d-5\varepsilon/6)H$
+([lines 209–211](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L209-L211)).
+
+$|\alpha|\le L$ ([line 182](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L182))
+plus $e\le1$ give $|x/y|\le L+1$
+([lines 212–215](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L212-L215)).
+The Lipschitz bound $|u^i-v^i|\le iR^i|u-v|$ ($1\le R$, $|u|,|v|\le R$), by
+induction from $u^{i+1}-v^{i+1}=u(u^i-v^i)+v^i(u-v)$
+([`abs_pow_sub_pow_le_mul_abs_sub`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L273-L294),
+`P.M56035 267–288`), summed with $i\le d$ and $R^i\le R^d$ (using $1\le R$), gives
+$|f(u)-f(v)|\le dLR^d|u-v|$
+([`abs_eval_sub_eval_le_mul_abs_sub`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L296-L320),
+`P.M56035 290–314`). At $u=x/y$, $v=\alpha$, $R=L+1\ge1$:
+$|F(x,y)|\le y^ddL(L+1)^de$
+([lines 216–221](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L216-L221)),
+and logs split into
+
+$$
+\log|F(x,y)|\le d\log y+K+\log e,\quad
+K=\log d+\log L+d\log(L+1)
+\quad\text{([lines 226–231](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L226-L231))}.
+$$
+
+The cutoff pays for $K+(n-1)\sigma\le\varepsilon\log y/6$
+([lines 232–249](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L232-L249),
+`P.M29870 227–244`): $\log d\le d-1$, $\log(L+1)\le1+\log L$ (from
+$L+1\le2L$), $(n-1)\le n$, $12d\le8(d+6)(d+4)$ and nonnegative cross
+terms close by `linarith` against `hCoeffBound`.
+
+Assembly is
+[`exponent_inequality_assembly`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L25-L30)
+(`w635714`, `P.M29870 20–25`): with $a=\log y$, $h=H$,
+$\mathrm{off}=V_S$, $N=n-1$,
+
+$$
+\begin{aligned}
+(d-\tfrac{5\varepsilon}6)h&<\mathrm{off}+N\sigma
+\le l_F+\log|x|+a+\log P_S+N\sigma\\
+&\le da+K+\log e+h+a+\log P_S+N\sigma
+\le (d+1+\tfrac\varepsilon6)a+h+\log(eP_S).
+\end{aligned}
+$$
+
+Thus $(d-1-\frac{5\varepsilon}6)h<(d+1+\frac\varepsilon6)a+\log(eP_S)$;
+and $(d-1-\frac{5\varepsilon}6)(h-a)\ge0$ ($d\ge2$, $\varepsilon\le1$)
+gives $(d-1-\frac{5\varepsilon}6)a$ below the left side, i.e.
+$a(-2-\varepsilon)<\log(eP_S)$. Instantiation:
+([lines 250–251](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L250-L251)).
+
+**Far regime $e>1$.** Only $\log P_S\ge-\log|x|-\log y$ and, for
+$|x|>2Ly$, the reverse triangle inequality are used. Aim at
+$-(\log2+\log L)-2\log y\le\log e+\log P_S$
+([lines 255–256](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L255-L256));
+with $\log2+\log L<\varepsilon\log y$ this is the goal by `linarith`
+([line 271](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L271)).
+If $|x|\le2Ly$, $\log|x|\le\log(2L)+\log y$ and $\log e>0$ suffice
+([lines 257–260](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L257-L260)).
+Else $|\alpha|\le L\le|x|/(2y)$ and $\big||x/y|-|\alpha|\big|\le e$ give $|x|/(2y)\le e$, so $\log e+\log P_S\ge-\log2-2\log y$
+([lines 261–270](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L261-L270)).
+
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
 `project-03`. With the sources available, use the
 [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
