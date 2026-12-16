@@ -246,7 +246,8 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, the shifted presentation extension used by its `extend` field, the weighted value lift used by its `value` field, the bounded presentation assembly used by its `jacobianMatrix` field, the squarefree remainder used by its `infinite` field, the dyadic jet shift used by its `shift` field, the shifted presentation assembly used by its `presentation` field, the weighted polynomial estimates used by its `shrink2` field, the leading jet lift used by its `symbol` field, the bounded representatives used by its `small` field, and the Taylor shift flag assembly used by its `flag` field.
+  component `w682013.v992012.w652370`. The [weighted presentation](#how-bound_of_encoding_properties-supplies-the-weighted-presentation)
+  below explains how the proof uses these inputs.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -268,10 +269,51 @@ theorem bound_of_encoding_properties : weightedPresentationStatement :=
 
 The argument `encoding_and_denominator_properties` fills the structure [`WeightedPresentationInputs`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L13-L44) field by field ([lines 394–427](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L394-L427)).
 Some fields name a single theorem. Others apply an assembly theorem to several inputs.
-The encoding fields come first: bounded squarefree trace duals, an approximation count assembled from a house bound, a trace integral cover and an ideal box count, denominator clearing, residue encoding, a squarefree remainder, and integer kernel approximation (lines 395–401).
-The presentation fields follow: parameter choice, weighted polynomial estimates, shift extension, value lift, kernel relations, and a conclusion assembled from trace duals, a linear Taylor relation and polynomial weight bound laws (lines 402–408).
-The local fields supply conductor scaling, maximal generators, local generators from a surjective evaluation map, Taylor vanishing, a symbol elimination step, germs, jets, integral relations, shear data and its inverse, and a bounded implicit approximation (lines 409–419).
-The closing fields supply small representatives, a monomial coefficient identity, a dyadic jet shift, the monomial order, shift flags, and the presentation and data reductions (lines 420–427).
+
+Start with [the final assembly](#the-final-assembly) to see what the proof needs.
+The [presentation](#shifted-presentation-assembly) supplies controlled generators.
+The [Taylor shift flag](#assembling-the-taylor-shift-flag) supplies polynomials whose coefficients vanish above a chosen rank.
+
+<details>
+
+<summary>Find a field of <code>WeightedPresentationInputs</code> in the proof (31 fields)</summary>
+
+| Lean field | Where it is filled | Argument |
+| --- | --- | --- |
+| `code` | [Line 395](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L395) | [Bounded squarefree trace duals](#bounded-squarefree-trace-duals) |
+| `codeBound2` | [Line 396](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396) | [The approximation count assembly](#the-approximation-count-assembly) |
+| `denominator` | [Line 398](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L398) | [Denominator clearing](#denominator-clearing) |
+| `finite` | [Line 399](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L399) | [Residue classes from base digits](#residue-classes-from-base-digits) |
+| `infinite` | [Line 400](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L400) | [Squarefree remainder at infinite places](#squarefree-remainder-at-infinite-places) |
+| `kernel` | [Line 401](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L401) | [Integer kernel approximation](#integer-kernel-approximation) |
+| `jacobianMatrix` | [Line 402](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L402) | [Assembling the bounded presentation](#assembling-the-bounded-presentation) |
+| `shrink2` | [Line 403](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L403) | [The weighted polynomial estimates](#the-weighted-polynomial-estimates) |
+| `extend` | [Line 404](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L404) | [Shifting and extending a bounded presentation](#shifting-and-extending-a-bounded-presentation) |
+| `value` | [Line 405](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L405) | [Weighted value lifts from the frame](#weighted-value-lifts-from-the-frame) |
+| `generators` | [Line 406](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L406) | [Kernel generators from value lifts](#kernel-generators-from-value-lifts) |
+| `conclusion7` | [Line 407](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L407) | [Linear Taylor relations from trace duals](#linear-taylor-relations-from-trace-duals) |
+| `conductor` | [Line 409](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L409) | [The cubic conductor scaling](#the-cubic-conductor-scaling) |
+| `maximal` | [Line 410](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L410) | [Maximal generators over a prime](#maximal-generators-over-a-prime) |
+| `base17` | [Line 411](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L411) | [Local generators from a surjective evaluation map](#local-generators-from-a-surjective-evaluation-map) |
+| `power` | [Line 412](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L412) | [Taylor vanishing gives a kernel power](#taylor-vanishing-gives-a-kernel-power) |
+| `symbol` | [Line 413](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L413) | [Leading jet lift by elimination](#leading-jet-lift-by-elimination) |
+| `germs` | [Line 414](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L414) | [Approximate jets from trace interpolation](#approximate-jets-from-trace-interpolation) |
+| `jets` | [Line 415](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L415) | [The exact jet lift from approximate lifts](#the-exact-jet-lift-from-approximate-lifts) |
+| `integral3` | [Line 416](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L416) | [Linear relations from gradients](#linear-relations-from-gradients) |
+| `normal` | [Line 417](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L417) | [Bounded shear data](#bounded-shear-data) |
+| `inverse` | [Line 418](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L418) | [The shear inverse](#the-shear-inverse) |
+| `parameter` | [Line 419](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L419) | [Small coordinate solutions by iteration](#small-coordinate-solutions-by-iteration) |
+| `small` | [Line 420](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L420) | [Bounded representatives from the small solution](#bounded-representatives-from-the-small-solution) |
+| `monomial` | [Line 421](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L421) | [The monomial coefficient identity](#the-monomial-coefficient-identity) |
+| `shift` | [Line 422](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L422) | [Dyadic jet shift](#dyadic-jet-shift) |
+| `order` | [Line 423](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L423) | [The monomial ranking and counts](#the-monomial-ranking-and-counts) |
+| `flag` | [Line 424](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L424) | [Assembling the Taylor shift flag](#assembling-the-taylor-shift-flag) |
+| `construct_replicated_shift_flag` | [Line 425](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L425) | [The replicated shift flag](#the-replicated-shift-flag) |
+| `presentation` | [Line 426](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L426) | [Shifted presentation assembly](#shifted-presentation-assembly) |
+| `data` | [Line 427](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L427) | [The final assembly](#the-final-assembly) |
+
+</details>
+
 The `order` field is `bounded_exponent_order`, proved in the same module at [line 388](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L388) from `bounded_exponent_order_properties`.
 
 The reduction [`weighted_presentation_of_inputs`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L46-L55) then wires the package together.
@@ -1169,7 +1211,7 @@ Set $A=\ell+3\beta+3m(r+3)$, so $\gamma$ meets the size hypothesis at level $\be
 
 The `normal` field then gives bounded Taylor relations at levels $\beta$ and $A$ ([line 245](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L245)).
 The `inverse` field gives a truncated inverse $\Phi$ of the sheared coordinates ([line 246](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L246)).
-The `shift` field gives, for each positive-degree exponent below $m$, denoted by $\mu$ and integer $N$, a polynomial in the evaluation ideal ([line 247](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L247)).
+For each $\mu$ with $1\le\deg\mu<m$ and each integer $N$, the `shift` field gives a polynomial in the evaluation ideal ([line 247](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L247)).
 Its $\mu$ coefficient after substitution by $\Phi$ is $N\gamma$ when $\mu$ is a pure $i_1$ power, and $N$ otherwise.
 For $\nu\ne\mu$ of positive degree below $m$, the coefficient at $\nu$ vanishes unless `RefinedMonomialOrder i₁ i₂ ν μ` holds.
 The `order` field gives the rank that turns that vanishing into vanishing above $\mu$ ([line 248](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L248)).
