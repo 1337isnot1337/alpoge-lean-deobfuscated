@@ -139,16 +139,16 @@ private theorem MvAtLevel.det {n : Type*} [Fintype n] [DecidableEq n] (A : Matri
   exact (CoeffBounded.det A h).mono (mul_le_towerStep hn le_rfl)
     (factorial_mul_pow_le_towerStep le_rfl hn)
 
-private theorem MvAtLevel.partial_homogenize {ι : Type} (T : ι → Prop) [DecidablePred T] (n : ι)
-    {E : MvPolynomial ι ℤ} (h : MvAtLevel M k E) : MvAtLevel M (k + 1) (partial_homogenize T n E) := by
+private theorem MvAtLevel.homogenize14 {ι : Type} (T : ι → Prop) [DecidablePred T] (n : ι)
+    {E : MvPolynomial ι ℤ} (h : MvAtLevel M k E) : MvAtLevel M (k + 1) (homogenize14 T n E) := by
   unfold MvAtLevel at *; rw [towerBound_succ]
-  exact (h.partial_homogenize T n).mono (by rw [two_mul]; exact add_le_towerStep le_rfl le_rfl) (le_towerStep _)
+  exact (h.homogenize14 T n).mono (by rw [two_mul]; exact add_le_towerStep le_rfl le_rfl) (le_towerStep _)
 
-private theorem MvAtLevel.partial_homogenize_to_degree {ι : Type} (T : ι → Prop) [DecidablePred T] (n : ι) {K : ℕ}
+private theorem MvAtLevel.homogenizeTo {ι : Type} (T : ι → Prop) [DecidablePred T] (n : ι) {K : ℕ}
     {E : MvPolynomial ι ℤ} (h : MvAtLevel M k E) (hK : K ≤ towerBound7 M k) :
-    MvAtLevel M (k + 1) (partial_homogenize_to_degree T n K E) := by
+    MvAtLevel M (k + 1) (homogenizeTo T n K E) := by
   unfold MvAtLevel at *; rw [towerBound_succ]
-  exact (h.partial_homogenize_to_degree T n K).mono (add_le_towerStep le_rfl hK) (le_towerStep _)
+  exact (h.homogenizeTo T n K).mono (add_le_towerStep le_rfl hK) (le_towerStep _)
 
 private theorem PolyAtLevel.coeff {P : Polynomial (MvPolynomial σ ℤ)} (h : PolyAtLevel M k P) (n : ℕ) :
     MvAtLevel M k (P.coeff n) :=
@@ -195,7 +195,7 @@ private theorem PolyAtLevel.polynomial_sum_next_level {ι : Type*} (s : Finset �
 private theorem PolyAtLevel.derivative2 {P : Polynomial (MvPolynomial σ ℤ)} (hP : PolyAtLevel M k P) :
     PolyAtLevel M (k + 1) (Polynomial.derivative P) := by
   unfold PolyAtLevel at *; rw [towerBound_succ]
-  exact hP.derivative2.mono (le_towerStep _) (mul_le_towerStep le_rfl le_rfl)
+  exact hP.coefficientBound_derivative.mono (le_towerStep _) (mul_le_towerStep le_rfl le_rfl)
 
 private theorem PolyAtLevel.comp {P Q : Polynomial (MvPolynomial σ ℤ)} (hP : PolyAtLevel M k P)
     (hQ : PolyAtLevel M k Q) : PolyAtLevel M (k + 1) (P.comp Q) := by
@@ -273,7 +273,7 @@ private theorem reducedCoords_atLevel (hM : 2 ≤ M) (hd' : d' ≤ M) {k : ℕ} 
 
 private theorem homogenizeAll_atLevel {k : ℕ} {E : CoordPoly 𝒞 d₀ d'} (hE : MvAtLevel M k E) :
     MvAtLevel M (k + 3) (homogenizeAll E) :=
-  ((hE.partial_homogenize _ _).partial_homogenize _ _).partial_homogenize _ _
+  ((hE.homogenize14 _ _).homogenize14 _ _).homogenize14 _ _
 
 private theorem resultantNorm_atLevel (hM : 2 ≤ M) (hd' : d' ≤ M) {k : ℕ} (hk : 2 ≤ k) (c : Bool)
     {h : Polynomial (CoordPoly 𝒞 d₀ d')} (hh : PolyAtLevel M k h) :
@@ -356,7 +356,7 @@ private theorem homogenizeJointly_atLevel {k : ℕ} {E E' : CoordPoly 𝒞 d₀ 
       max (maxMarkedDegree T E) (maxMarkedDegree T E') ≤ towerBound7 M j := fun T _ j hj =>
     max_le ((maxMarkedDegree_le_totalDegree T E).trans (hE.1.trans (towerBound_mono3 M hj)))
       ((maxMarkedDegree_le_totalDegree T E').trans (hRenamed.1.trans (towerBound_mono3 M hj)))
-  exact ((hE.partial_homogenize_to_degree _ _ (hK _ k le_rfl)).partial_homogenize_to_degree _ _ (hK _ (k + 1) (by omega))).partial_homogenize_to_degree _ _
+  exact ((hE.homogenizeTo _ _ (hK _ k le_rfl)).homogenizeTo _ _ (hK _ (k + 1) (by omega))).homogenizeTo _ _
     (hK _ (k + 2) (by omega))
 
 private theorem normExponent_toNat_bounds (𝒞 : Cone) (g e a : ℕ) :
