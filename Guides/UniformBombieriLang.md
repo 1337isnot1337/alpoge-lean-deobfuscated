@@ -6916,6 +6916,311 @@ $
 $
 The exponent $q$ is determined by the base tuple alone, not by the number of embeddings or by the dimension of $G$.
 
+#### Reduction of product submodules and the common Cartier operator
+
+The next module establishes the compatibility needed to use the preceding product
+argument after reduction at a prime. Its proof is not a new Cartier construction:
+it transports the given frames and uses the product statement already proved.
+
+Source: [P.M69922, lines 14–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69922.lean#L14-L143).
+Reading edition: [ReducedProductSubmodules, lines 20–149](../Edition/P/AdditionalResults/R/ReducedProductSubmodules.lean#L20-L149).
+
+For the auxiliary frames in characteristic zero, the ground field here is
+\(\overline{\mathbb Q}\). Declaration w510753 uses its algebraic closedness to
+turn the relevant finitely generated extension into a regular extension:
+the minimal polynomial of an algebraic element has degree one.
+Declaration v099498 packages the frame using its duality, independence,
+finiteness and commutation conditions. These are the preliminary results
+used when applying the frame-reduction axiom; they do not assert that
+an arbitrary characteristic-zero derivation admits a Cartier operator.
+
+**Product submodules (v784864, w898319, w106505; original lines 20–35).**
+
+For a finite family of embeddings \(\iota_i:R\to L\) over \(\Omega\), write
+\[
+ P(U)=\prod_i\iota_i(U).
+\]
+Here each image is a linear-map image of a submodule, and the outer product is
+a product of submodules in the common field \(L\).
+In particular, the product is not the Cartesian product of the underlying sets.
+The original definition uses precisely the finite product of these images.
+
+A commutative-semiring rearrangement, v784864, records the identity
+\[
+ (M^{m+1}B^{q(m+2)})^j
+ (M^{1+Am}KB^{q(m+2)A})
+ =
+ B^{q(m+2)(j+A)}
+ (M^{(m+1)j+1+Am}K).
+\]
+It will be used with submodule multiplication.
+No inequality or divisibility hypothesis on the natural-number exponents is
+needed for this identity.
+
+Mapping products and powers through each embedding gives
+\[
+ \iota_i(U^nK)=\iota_i(U)^n\iota_i(K).
+\]
+Taking the product over the finite index set and regrouping the factors proves
+\[
+ P(U^nK)=P(U)^nP(K).
+\]
+This is w898319; the regrouping does not require the images of the
+different embeddings to have trivial intersections.
+
+For w106505, consider the set
+\[
+ S_U=\{\prod_i\iota_i(u_i):\ \forall i,\ u_i\in U\}.
+\]
+Each individual image submodule is the span of the image of the underlying
+set of \(U\). Multiplying these spans expresses their product as the span
+of products of generators. A generator in this latter description has
+one element of \(\iota_i(U)\) for each \(i\).
+For every such element choose a preimage \(u_i\in U\).
+The resulting product lies in \(S_U\), since its factors agree
+coordinate by coordinate with the original product.
+Conversely, every product defining \(S_U\) is a product of elements of the
+image submodules.
+Thus the sets of generating products coincide and
+\[
+ P(U)=\operatorname{span}_{\Omega} S_U.
+\]
+
+**Changing the scalar field (ex, w538789, v537254; original lines 38–59).**
+
+For a \(k\)-submodule \(A\subseteq L\), let
+\[
+ E(A)=\operatorname{span}_{\Omega}(A:L).
+\]
+The map ex is a monoid homomorphism on submodules.
+The unit is the span of \(1\); spanning it again over \(\Omega\) gives the
+unit submodule over \(\Omega\).
+For multiplication, the product \(AB\) is the span over \(k\) of products
+of one element from each submodule.
+The tower rule for spans permits replacing this inner \(k\)-span by its
+set of generators when taking the outer \(\Omega\)-span.
+The span of these products is \(E(A)E(B)\).
+Consequently w538789 gives
+\[
+ E(A^nK)=E(A)^nE(K).
+\]
+
+Let \(B\) be the \(k\)-span of \(1\) and the base coordinates \(t\).
+All its generators lie in the copy of \(\Omega\) in \(L\).
+It follows that \(E(B)\leq 1\) as submodules over \(\Omega\).
+In the hypotheses of v537254, write \(M\) and \(\mathcal K\) for the
+two submodules over \(k\) satisfying
+\[
+ E(M)\leq P(V),\qquad E(\mathcal K)=P(K).
+\]
+If
+\[
+ g\in B^e(M^n\mathcal K),
+\]
+then \(g\) belongs to the \(\Omega\)-span of this product.
+The homomorphism ex identifies that span with
+\[
+ E(B)^e(E(M)^nE(\mathcal K)).
+\]
+Monotonicity of submodule multiplication and of natural-number powers
+therefore places \(g\) in \(P(V)^nP(K)\).
+Using w898319, the latter is \(P(V^nK)\).
+The factor \(B^e\) disappears only after changing scalars;
+it need not disappear from the original \(k\)-submodule.
+
+**Compatibility of residue embeddings (w731930, w536965; original lines 62–68).**
+
+The residue notation below always refers to the valuation subrings
+and correspondence data in the statement.
+In w731930 the three corresponding valuation subrings supply the
+structure maps on residue fields.
+To verify the scalar-tower law, take an element of the lowest residue field
+and choose an integral representative using w806458.
+The correspondence identity w315637 identifies each of its images with
+the residue of the corresponding image of that representative.
+The two original embeddings compose as the original scalar tower requires.
+Their residues consequently agree.
+This proves the required scalar-tower instance.
+
+Suppose the reduction of an embedding \(\iota\) is \(\bar\iota\)
+and the residue compatibility holds on the specified elements.
+For the reduction-span operation of the source,
+the image of a reduced span under \(\bar\iota\) is the span of the
+images of its generating residues.
+By the compatibility identity, those generators are exactly the residues
+of the original images under \(\iota\).
+The two spans agree by equality of the generating image sets.
+This is w536965; the proof uses the linear-map image of a span
+and composition of images rather than a claim that reduction is
+a field homomorphism on the entire unreduced field.
+
+**The products of integral lifts (w859727; original lines 73–85).**
+
+Fix the prime and the correspondence instances required by the declaration.
+Use \(\rho_R\) and \(\rho_L\) for the residue operations in its hypotheses.
+Let \(F\) be a submodule of the reduced field of \(R\) with
+\[
+ F\leq \operatorname{red}(V).
+\]
+Set
+\[
+ S_F=\{u\in V:\ u\text{ is integral and }\rho_R(u)\in F\}.
+\]
+The corresponding reduced embeddings are denoted by \(\bar\iota_i\).
+The compatibility hypothesis asserts that integral elements map to
+integral elements and that their residues commute with these embeddings.
+
+For \(u_i\in S_F\), the product of the \(\iota_i(u_i)\) is integral.
+Its residue is
+\[
+ \rho_L\bigl(\prod_i\iota_i(u_i)\bigr)
+   =\prod_i\bar\iota_i(\rho_R(u_i)).
+\]
+Each factor on the right belongs to \(\bar\iota_i(F)\).
+The residue of the product is therefore a generator of the product
+submodule of these images.
+
+For the reverse inclusion, w106505 reduces the problem to a product of
+the \(\bar\iota_i(f_i)\) with \(f_i\in F\).
+Since \(F\leq\operatorname{red}(V)\), each \(f_i\) lies in
+\(\operatorname{red}(V)\).
+The lifting result w538126 supplies an element \(u_i\in V\)
+which is integral and whose residue is exactly \(f_i\).
+In particular \(u_i\in S_F\).
+The residue of their product maps to the required generating product.
+Taking spans proves the equality
+\[
+ \operatorname{span}_{\bar\Omega}
+ \{\rho_L(\prod_i\iota_i(u_i)):u_i\in S_F\}
+ =
+ \prod_i\bar\iota_i(F).
+\]
+The reverse inclusion uses the stated lifting lemma, not an assumption
+that arbitrary elements of a span of residues are individually residues.
+
+**The finite intersections of reduction conditions
+(w123296, hom, w115084, w139160, w294552; original lines 88–119).**
+
+All eventual statements here are on the source's prime filter.
+In w123296 the reduction axioms give the correspondence conditions
+for the pairs
+\[
+ (\overline{\mathbb Q},\Omega),\
+ (\overline{\mathbb Q},R),\
+ (\overline{\mathbb Q},L),\
+ (\Omega,R),\
+ (\Omega,L).
+\]
+Intersecting these five eventual conditions gives the instances
+simultaneously.
+There is no assertion about every prime.
+
+In hom, fix one of the embeddings \(\iota_i:R\to L\).
+Equip \(L\) with the induced \(R\)-algebra structure.
+Its restriction to the ground field agrees with the existing structure,
+by the commutation property of the embedding.
+The reduction axiom for this embedding supplies a compatible reduced
+homomorphism on an eventual set of primes.
+Since the index type is finite, the eventual conditions for all the
+\(\iota_i\) can be intersected.
+For each resulting prime the homomorphisms are algebra homomorphisms over
+the residue field of \(\Omega\):
+to verify this, lift a base residue to an integral element of \(\Omega\)
+and use the compatibility of the corresponding structure maps and of
+\(\iota_i\).
+The resulting maps have both the integral-element and residue
+compatibility needed in w859727.
+
+For a fixed natural number \(j\), w115084 writes \(U^j\) as the
+product of \(j\) copies of a finitely generated submodule \(U\).
+The finite-product reduction axiom applies to this family.
+Using its cardinality \(j\) proves
+\[
+ \operatorname{red}(U^j)=\operatorname{red}(U)^j
+\]
+eventually.
+The exponent \(j\) is fixed before obtaining the eventual condition;
+this lemma alone does not make the assertion uniform in unbounded \(j\).
+
+For w139160, choose a finite generating set \(s\) for a \(k\)-submodule \(U\).
+The finite-span axiom computes \(\operatorname{red}_k(U)\) by the span
+over the reduced ground field of the residues of \(s\).
+It also computes the reduction over \(\Omega\) of
+\(\operatorname{span}_{\Omega}U=\operatorname{span}_{\Omega}s\)
+using the same generating residues.
+The scalar-tower identity w731930 makes the nested spans agree.
+Hence eventually
+\[
+ \operatorname{span}_{\bar\Omega}\operatorname{red}_k(U)
+ =
+ \operatorname{red}_{\Omega}(\operatorname{span}_{\Omega}U).
+\]
+The finite generation is used to apply the finite-span axiom on
+both sides.
+
+Finally, in w294552, every \(\iota_i(V)\) is finitely generated
+because \(V\) is finitely generated and the embedding is linear.
+The finite-product axiom for this family expresses the reduction
+of their product as the product of their reductions.
+For each factor, w536965 exchanges reduction with its compatible
+embedding.
+This proves eventually, with the required correspondence instances,
+\[
+ \operatorname{red}_{\Omega}(P(V))
+   =\prod_i\bar\iota_i(\operatorname{red}_{\Omega}(V)).
+\]
+
+**A common reduced Cartier product statement
+(w133764; original lines 120–143).**
+
+This declaration is the application of w715666 from P.M99007.
+It should be distinguished from declarations with the same original
+obfuscated name in other namespaces.
+It takes the product-compatibility assertion as a hypothesis,
+together with the valuation family and the characteristic-zero frames
+for the base, the single extension, and the extension containing all
+the embedded relative coordinates.
+
+The eventual frame-reduction conditions for \(\Omega,R,L\) are
+intersected with the required ground-field correspondence and the
+prime condition.
+The preliminary frame result v099498 supplies the characteristic-zero
+input in each application.
+For the resulting primes, the reduced frames give Cartier operators
+on the reduced fields of \(R\) and \(L\).
+
+Fix compatible reduced embeddings and any Cartier operators on the
+two reduced coordinate systems satisfying the stated properties.
+The first coordinate identity in the proof expresses the reduction of
+the single-extension tuple \((t,y)\) as the tuple of the reduced base
+and relative coordinates.
+For the base part this is the correspondence identity for the structure map;
+for the relative part it is the definition of the reduced tuple.
+
+The second coordinate identity expresses the reduction of
+\((t,\iota_i(y_j))\) as the tuple built from the reduced base coordinates
+and the values \(\bar\iota_i(\rho_R(y_j))\).
+Its relative part uses the compatibility of the chosen reduced embeddings.
+Its base part again follows from the structure-map identity.
+These are the equalities e1 and e2 of the source.
+
+With the residue scalar towers established by w731930,
+the two identities transport the specifications of the reduced frames
+and Cartier operators to exactly the form needed by w715666.
+The source applies that theorem with the reduced fields and
+the chosen reduced embeddings.
+The first conclusion is the containment
+of Cartier images of products of the relevant factor submodules.
+The second is the equality of the reduced product span after the
+base-coordinate submodule power is inserted, under the additional
+Cartier image condition.
+
+This final step retains the universal quantifiers over compatible
+reduced embeddings and over Cartier operators satisfying their
+specifications.
+It does not identify all possible Cartier operators without proof,
+nor does it choose a new operator independently of the supplied frame.
+
 ### From unit polynomial evaluations to adapted bases
 
 The valuation condition used in the height argument is obtained by [P.M68881 13–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L13-L47) (original `w982965`, reading `adapted_of_unit_polynomial_evaluations`) and [67–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L67-L73) (original `w331963`). Let $K/k$ be a field extension with a transcendence basis $z$ of size $n$, and let $O$ be a valuation subring of $K$ with multiplicative valuation $v$. Suppose $w$ is a tuple of length $r$ with $n\le r+1$, and that
