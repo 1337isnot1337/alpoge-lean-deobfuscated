@@ -241,12 +241,12 @@ outside this passage.
 
 ### Upstream results used here
 
-The following list records which inputs the proof uses. We trace two steps of the weighted presentation argument below.
+The following list records which inputs the proof uses. We trace several steps of the weighted presentation argument below.
 
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, and the shear inverse used by its `inverse` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, and the cubic scaling used by its `conductor` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -408,6 +408,34 @@ One composition cancels the two shears and leaves the lift after $F$ ([lines 488
 The other leaves $F$ after the lift, conjugated by the shear ([lines 492–496](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L492-L496)).
 Both agree with $\eta$ below degree $m$.
 The constant terms vanish because every coordinate involved vanishes below degree $1$ ([lines 486–487](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L486-L487)).
+
+#### The cubic conductor scaling
+
+The `conductor` field is filled at [line 409](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L409) by [`taylor_generation_cubic_scaling`](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L265-L306).
+Its type is [`scaledJetSurjectivityStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L114-L118).
+Fix a tuple $s$ whose squarefree values cover $\mathcal{O}_F$, and an element $\delta\in\mathcal{O}_F$.
+Assume each scaled variable $\delta X_i$ agrees below degree $2$ with the [Taylor expansion](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L27-L28) of some integer polynomial $Q_i$, where agreement below a degree means equal coefficients in lower degrees ([lines 29–30](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L29-L30)).
+Then for every $m$ and every $\eta$, some integer polynomial has Taylor expansion agreeing with $\delta^{m^3}\eta$ below degree $m$.
+
+The case $m=0$ is empty, so take $m\ge1$ (lines 267–268).
+Surjectivity of the squarefree values lifts $\delta$ to an integer polynomial: some $D$ has $\mathrm{aeval}\ s\ D=\delta$ ([lines 149–154](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L149-L154), applied at line 270).
+Write $d$ for the Taylor expansion of $D$. Its constant term is $\delta$, so the error $C\delta-d$ vanishes below degree $1$ (lines 272–276).
+The scaled variables satisfy the same kind of estimate one degree higher: $dX_i$ differs from the Taylor expansion of $Q_i$ only in degree at least $2$ (lines 277–283).
+That step adds two errors. The product $(C\delta-d)X_i$ vanishes below degree $2$ because each factor vanishes below degree $1$. The hypothesis on $Q_i$ supplies the rest.
+
+Now expand $C(\delta^{m^3})=(d+(C\delta-d))^{m^3}$ by the binomial theorem and multiply by $\eta$ (lines 284–286).
+Each term has the form $\binom{m^3}{k}d^k(C\delta-d)^{m^3-k}\eta$ for some $k\le m^3$.
+The proof sorts the terms by which factor is large.
+
+1. If $m\le m^3-k$, the error power already vanishes below degree $m$ (lines 288–296). The whole term then vanishes below degree $m$, so the zero polynomial represents it.
+2. Otherwise $k$ is close to $m^3$, and a short arithmetic lemma gives $m^2\le k$ ([lines 251–261](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L251-L261), applied at line 298).
+   A square power lemma says $d^{m^2}$ times any polynomial is represented below degree $m$ ([lines 233–249](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L233-L249)).
+   Its induction step spends the scaled variable estimate to gain one degree at a time, which is why the exponent is a square.
+   Multiplying that representation by the Taylor expansion of $D^{k-m^2}$ raises $d^{m^2}$ to $d^k$ and keeps the agreement below degree $m$ (lines 299–304).
+
+Representations add, so the full sum is represented below degree $m$.
+Converting back from vanishing error to equal coefficients gives the stated agreement (lines 305–306).
+The cubic exponent is what makes the split work: every binomial term has either at least $m$ error factors or at least $m^2$ factors of $d$.
 
 <!-- passage-translation:end -->
 
