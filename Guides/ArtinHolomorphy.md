@@ -50,6 +50,119 @@ $$
 \prod_v P_v((Nv)^{-s})^{-1}=\exp\mathcal L(\chi_\rho,s).
 $$
 
+### Proof trace: a Frobenius lift becomes the Euler product
+
+This subsection follows four `project-zeros` modules in order: `P.M30947`
+constructs one valid local factor, `P.M43301` shows that the pair average does
+not depend on the construction, `P.M41335` exponentiates the trace series for a
+single finite-order operator, and `P.M81545` assembles those local identities
+into the Euler product on $\Re s>1$. Definitions such as the Euler-factor
+predicate and the pair average are imported from `P.M82919`; the theorems below
+are proved in the modules named.
+
+[Local factor existence](../Edition/P/Zeta/L/LocalFactorExistence.lean#L21-L23)
+(`P.M30947 16–18`, `w499763`) proves that, for $\rho$ a finite-dimensional
+complex representation of $\operatorname{Gal}(L/K)$ with $L/K$ Galois and a
+finite prime $v$ of $K$, some $P$ satisfies the Euler-factor predicate
+`w969198`. The proof first establishes invariance of $\mathcal O_L$ over
+$\mathcal O_K$, then obtains a prime $Q$ of $\mathcal O_L$ lying over $v$ by
+`Ideal.exists_ideal_over_maximal_of_isIntegral`; $Q\ne\bot$ and finiteness of
+$\mathcal O_L/Q$ are recorded before an arithmetic Frobenius lift is chosen
+([the prime above $v$](../Edition/P/Zeta/L/LocalFactorExistence.lean#L41-L53),
+`P.M30947 36–48`). Next, `IsArithFrobAt.exists_of_isInvariant` supplies
+$\sigma\in\operatorname{Gal}(L/K)$ acting modulo $Q$ as the $(Nv)$-power map,
+and `hσ.mem_stabilizer` gives $\sigma\bullet Q=Q$
+([the stabilized lift](../Edition/P/Zeta/L/LocalFactorExistence.lean#L53-L59),
+`P.M30947 48–54`).
+
+Stabilization is what makes the restriction possible. For
+$g\in I_Q$ and $y\in\mathcal O_L$, the proof uses
+$g\bullet(\sigma\bullet y)-\sigma\bullet y\in\sigma\bullet Q=Q$ and rewrites
+membership in the pointwise-smul ideal to obtain
+$\sigma^{-1}g\sigma\in I_Q$
+([conjugation preserves inertia](../Edition/P/Zeta/L/LocalFactorExistence.lean#L60-L66),
+`P.M30947 55–61`). If $x\in V^{I_Q}$ then
+$\rho(\sigma^{-1}g\sigma)x=x$, and the group identity
+$g\sigma=\sigma(\sigma^{-1}g\sigma)$ gives
+$\rho(g)(\rho(\sigma)x)=\rho(\sigma)x$; hence $\rho(\sigma)$ restricts to
+$A$ on $V^{I_Q}$, and $P(z)=\det(1-zA)$ is returned, with the two predicate
+components closed by `rfl`
+([the restricted operator](../Edition/P/Zeta/L/LocalFactorExistence.lean#L67-L77),
+`P.M30947 62–72`).
+
+The independence of the lift is proved in `P.M43301`. For a Frobenius lift
+$\sigma$ at $Q$, [power congruences are inertia cosets](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L58-L77)
+(`P.M43301 52–71`, `w422467`): $g$ acts modulo $Q$ as the $(Nv)^j$ power iff
+$g(\sigma^j)^{-1}\in I_Q$, where the forward direction subtracts the congruence
+for $\sigma^j$ (`w714757`, proved by induction in the same module) from the
+congruence for $g$. The trace is conjugation-invariant
+([`w982732`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L88-L94),
+`P.M43301 82–88`). For one fixed valid $(Q,\sigma,A)$,
+[the congruence-set sum](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L96-L104)
+(`P.M43301 90–98`, `w444526`) is the sum over $h\in I_Q$ of
+$\chi_\rho(h\sigma^j)$. Writing $S=\sum_{h\in I_Q}\rho(h)$, the proof shows
+$S$ maps $V$ into $V^{I_Q}$ and acts as $|I_Q|$ times the identity there
+([the inertia projector](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L129-L142),
+`P.M43301 123–136`); cyclicity of trace then collapses the sum to
+$|I_Q|\operatorname{tr}(A^j)$
+([the trace collapse](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L143-L165),
+`P.M43301 137–159`).
+
+Now let $(Q',g)$ range over all pairs in the average $b_{v,j}(\chi_\rho)$.
+Galois transitivity gives $\tau$ with $\tau\bullet Q=Q'$
+([transitivity at $v$](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L174-L193),
+`P.M43301 168–187`), and conjugation
+$g\mapsto\tau^{-1}g\tau$ identifies the congruence set at $Q'$ with that at
+$Q$ while preserving $\chi_\rho$ and cardinality
+([uniform fibers by conjugation](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L208-L224),
+`P.M43301 202–218`). Thus every nonempty fiber has the same sum
+$n\operatorname{tr}(A^j)$ and the same cardinality $n$, so the uniform-fiber
+lemma (`w908842`, `P.M43301 14–27`) yields
+$b_{v,j}(\chi_\rho)=\operatorname{tr}(A^j)$ for $j\ge1$ and for every valid
+choice: this is `w236791`
+([the average identity](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L167-L172),
+`P.M43301 161–166`). Note the hypothesis is $1\le j$; the $j=0$ term is not
+part of the logarithmic series.
+
+For a single operator of finite order, `P.M41335` proves the power-series
+identity. If $A^n=1$ with $n\ge1$ and $|z|<1$, there is $w$ with
+$\sum_{j\ge0}\operatorname{tr}(A^{j+1})z^{j+1}/(j+1)=w$ (as a `HasSum`) and
+$\exp w=(\det(1-zA))^{-1}$
+([the trace-log identity](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L38-L41),
+`P.M41335 32–35`, `w377328`). The polynomial $X^n-1$ is separable, hence $A$ is
+semisimple
+([semisimplicity](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L44-L48),
+`P.M41335 38–42`); on an eigenbasis every eigenvalue $d_i$ satisfies
+$|d_i|=1$, so $|zd_i|<1$, $1-zd_i\ne0$,
+$\operatorname{tr}(A^k)=\sum_i d_i^k$, and
+$\det(1-zA)=\prod_i(1-zd_i)$
+([eigenvalues, traces, determinant](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L66-L83),
+`P.M41335 60–77`). Mathlib's Taylor series for $-\log(1-\cdot)$ and
+$\exp(-\log t)=t^{-1}$ for $t\ne0$ finish the analytic identity
+([logarithm to determinant](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L84-L93),
+`P.M41335 78–87`).
+
+Finally `P.M81545` applies this at $z=(Nv)^{-s}$, where $\Re s>1$ gives
+$|z|<1$ because $Nv\ge2$
+([norm powers in the disc](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L34-L41),
+`P.M81545 28–35`). Its theorem `w434123` assumes a valid family $P_v$ for all
+$v$ and proves
+$\prod_v P_v((Nv)^{-s})^{-1}=\exp\mathcal L(\chi_\rho,s)$ as a `HasProd`
+([the assembled product](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L53),
+`P.M81545 41–47`). Choosing the data $(Q_v,\sigma_v,A_v)$ for every $v$, the
+proof gets $A_v^{\operatorname{ord}\sigma_v}=1$ from
+$\rho(\sigma_v^k)$ on inertia invariants
+([finite order of $A_v$](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L65-L70),
+`P.M81545 59–64`), applies `w377328` with $n=\operatorname{ord}\sigma_v$, and
+rewrites each logarithmic term by `w236791` at $j+1$ together with
+`Complex.cpow_nat_mul`
+([local term identification](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L71-L79),
+`P.M81545 65–73`). What remains outside this module is the imported
+summability of the log terms and the product-of-exponentials lemma used in
+the last two lines
+([assembly](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L80-L82),
+`P.M81545 74–76`); the local exponentiation itself is proved above.
+
 ### Regrouping the logarithmic weights
 
 A prime $w$ above a rational prime $v$ determines $v$ by contraction.
