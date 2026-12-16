@@ -89,6 +89,86 @@ $$
 G_{\rm ct}(\sigma)=\sigma^2+4+G_{\rm ht}(\sigma).
 $$
 
+See the line-anchored passage translation below for the injection, the exponent comparison, and the assembly read in full.
+
+### Line-anchored passage translation: the box injection and the exponent
+
+<!-- passage-translation:start -->
+The counting step is three lemmas at `P.M72386:6–25` (project-01) and their
+assembly at `P.M72386:28–42`. `box` (lines 6–18) forms the finite set `U` of
+polynomials. `v952775` (lines 19–22) is the exponent comparison.
+`hom` (lines 23–25) keeps transformed forms in the box. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-01, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-01 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `box` | `P.M72386:6–18` | `theorem box (n d) (T : Finset K) : ∃ U, U.card ≤ T.card ^ (d+1)^n ∧ ∀ P, P.totalDegree ≤ d → (∀ α, P.coeff α ∈ T) → P ∈ U` | the finite box of coefficient tuples |
+| `v952775` | `P.M72386:19–22` | `theorem v952775 (h : 0 < r) : (d+1)^n * (16 * r^2) ≤ (2*r)^((n+d)*(n+d)+4)` | exponent comparison in `ℕ` |
+| `hom` | `P.M72386:23–25` | `theorem hom (h : F.IsHomogeneous d) (a) (g) : (C a * aeval (fun i => ∑ j, C (g i j) * X j) F).totalDegree ≤ d` | transformed forms keep degree at most `d` |
+
+#### The injection (`P.M72386:6–18`)
+
+`box` proves injectivity on the set of polynomials of total degree at most
+`d` (lines 9–15). The test exponents are `β : Fin n → Fin (d+1)`, i.e.
+`{0, ..., d}^n`, `(d+1)^n` slots. If every coordinate of `α` is at most `d`,
+the coefficients at `α` agree by `congrFun e` at that slot (lines 11–12). If
+some coordinate exceeds `d`, both coefficients vanish: a nonzero coefficient
+at `α` would give total degree at least the degree in that coordinate
+(`monomial_le_degreeOf`, `degreeOf_le_totalDegree`, lines 13–14). Hence
+`MvPolynomial.ext` closes (line 10). The finite set `U` is the image inside
+`Fintype.piFinset (fun _ : Fin n → Fin (d+1) => T)` (lines 16–18), with
+cardinality at most `T.card ^ (d+1)^n` by `Finset.card_le_card_of_injOn`. This
+is the guide's injection, including why unused slots (exponent sums above
+`d`) do no harm: both sides vanish there.
+
+#### Exponent and homogeneity (`P.M72386:19–25`)
+
+`v952775` rewrites `(2r)^((n+d)^2 + 4)` as `(2r)^((n+d)^2) * (2r)^4`
+(lines 20: `pow_add`, `pow_mul`, `mul_pow`) and compares factors: first
+`(d+1)^n ≤ (2r)^(n+d)` (lines 21–22, using `d + 1 ≤ 2^(n+d)` at `r ≥ 1` via
+`Nat.lt_pow_self` and monotonicity), then raised to power `n` and bounded by
+`(2r)^((n+d) * n) ≤ (2r)^((n+d)^2)`. Second, `16 r^2 ≤ (2r)^4` factor
+(lines 21–22). The product gives the displayed bound. `hom` is two lines:
+substitution of linear forms preserves homogeneity (`h.aeval` with
+`IsHomogeneous.sum`, `isHomogeneous_C_mul_X`), scalar multiplication keeps
+total degree (`IsHomogeneous.C_mul`, `.totalDegree_le`), and the bound is
+`d` after `one_mul` (lines 23–25).
+
+#### Assembly (`P.M72386:28–42`)
+
+The theorem chooses `G σ = σ * σ + 4 + G σ` with computability transported
+from `cG` (line 30, `Primrec` combinators). For given `n, d, K, S`, it checks
+`B ≥ 1` in the form `1 ≤ (2r)^(G (n+d)) * C(S)` (lines 32–34:
+`v966035 S ≥ 1` by two `le_add_of_nonneg_right` steps over log sums, then
+`one_le_mul_of_one_le_of_one_le`). It obtains `T` from the coefficient-count
+input `no` at that bound (line 35), forms `U` by `box` (line 36), and proves
+membership for every eligible `F`: the height-bound input `sz` gives `a, g`
+with coefficient bound `B`, `hom` keeps total degree at most `d`, and `hT`
+puts each coefficient in `T` (line 37). The count bound follows by casting
+`U.card ≤ T.card^(d+1)^n ≤ exp(16 r² B)^(d+1)^n` (lines 38–39) and applying
+`v952775` at `r = finrank ℚ K` with `r ≥ 1` positivity `w971503` (lines
+40–42). Note `T` and `U` are chosen before `F` in the proof term (lines
+35–37), matching the guide's quantifier order.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The coefficient-count input `no` (giving `T` with `≤ exp(16 r² B)`
+  elements, lines 35, 38–39) and the height-bound input `sz`, the statement
+  `w087046`, and size predicate `v966035`. Used at their types only.
+- `MvPolynomial` degree API at `P.M72386:13–14` (`monomial_le_degreeOf`,
+  `degreeOf_le_totalDegree`) and homogeneity API at `:24–25`. Mathlib lemmas.
+<!-- passage-translation:end -->
+
 ## B · A homogeneous ideal
 
 Here $N$ counts the variables, $n$ is the projective dimension and $d$ controls the degrees of equations generating the ideal after saturation. The [second entry point](../EntryPoints/project-01/ShafarevichVarietiesB.lean#L94-L122) preserves **one computable function** $G$ for three conclusions. Put
