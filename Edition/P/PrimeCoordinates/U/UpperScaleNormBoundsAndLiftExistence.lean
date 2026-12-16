@@ -74,8 +74,8 @@ theorem residue_zero_iff_exists_nsmul {q q' : ℕ} [NeZero q] [NeZero q'] (hq : 
   set yh := (projectedShift s.lambdaNNReal ρ yo : (SampleDomain → ZMod (p ^ n)) → W.M.F)
   have eqv : Eqv yh := projected_shift_equivariant2 s.lambdaNNReal ρ hS.eqv
   have up := projected_shift_approx_le_partition hj hS.eqv hP (by linarith) s.lambdaNNReal ρ
-  obtain ⟨A, hA, iA, n746359⟩ := exists_indep_coupling_le_error (V := project2 (p ^ n) (lift2 X')) iX.symm (by prove_determined_by) hNondegEZero
-  have hTrans := n746359.trans hEZeroIndep
+  obtain ⟨A, hA, iA, hCouplingErrorLe⟩ := exists_indep_coupling_le_error (V := project2 (p ^ n) (lift2 X')) iX.symm (by prove_determined_by) hNondegEZero
+  have hTrans := hCouplingErrorLe.trans hEZeroIndep
   have hDistY : dist y (yh A) ≤ ρ * (3 * δ + 1) :=
     dist_proj_to_projected_shift_le hj h hS hq hP (by linarith [h.prime_pow_le_succ]) (by linarith) hNondeg hA iA.symm
       (hTrans.trans (by linarith))
