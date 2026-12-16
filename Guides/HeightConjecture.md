@@ -569,6 +569,19 @@ UniqueCompatibleGroupLaw`, proved by `height_bounds_of_ingredients` from the nam
 `P.M67914 55`) is `.1`; `unique_compatible_group_law` (`w235589`, `P.M67914 57`) is `.2`; `importedDegreeStability` (`w780226`, `P.M67914 59`) is `lower_consequence_of_height_lower semistable_model_bound`
 (the closed-ray argument traced above).
 
+**The bad-prime norm bound.** `number_field_principal_ideal_result` (`w105467`, [`P.M34878 11–47`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L16-L52)) proves
+`BadPrimesNormBound` ([`P.M00430 32–34`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L38-L40)): for $n\ne0$ there is a finite set $S$ of height-one primes of $\mathcal O_K$
+such that $n\notin w$ for $w\notin S$ and $\sum_{w\in S}\log N(w)\le[K:\mathbb Q]\log n$. Put $I=(n)$, which is nonzero because $n\ne0$ in $\mathcal O_K$, and take $S$ to be the primes dividing $I$
+(`Ideal.finite_factors`).
+
+1. **Primes outside $S$** ([`P.M34878 20–24`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L25-L29)). If $n\in w$ then $(n)\le w$, so $w\mid I$ and $w\in S$.
+2. **The product divides $I$** ([`P.M34878 25–32`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L30-L37)). Distinct maximal ideals are coprime, and each $w\in S$ divides $I$, so
+   `Finset.prod_dvd_of_coprime` gives $\prod_{w\in S}w\mid I$.
+3. **The norm of $I$** ([`P.M34878 33–37`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L38-L42)). `Ideal.absNorm_span_singleton` and `Algebra.norm_algebraMap` give
+   $N(I)=|N_{K/\mathbb Q}(n)|=n^{[K:\mathbb Q]}$, using that $\mathcal O_K$ has rank $[K:\mathbb Q]$ over $\mathbb Z$.
+4. **Comparing norms** ([`P.M34878 38–47`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L43-L52)). The norm is multiplicative and $N(I)>0$, so step 2 gives
+   $\prod_{w\in S}N(w)\le n^{[K:\mathbb Q]}$. Every $N(w)$ is positive, so taking logarithms turns the product into $\sum_{w\in S}\log N(w)$ and the right side into $[K:\mathbb Q]\log n$.
+
 `importedSlopeSharpness` (`w244196`, `P.M67914 61–65`) is `slope_sharpness_of_log_bounds _ ack_bound_explicit importedAllVarietiesOccurInFamilies dual_bound_holds three_factor_integral_bound
 curve_product_form_bounds curve_log_differential_representation height_bound_of_log_lattice number_field_principal_ideal_result (exists_family_member_of_parts …)`. Against `SlopeSharpReduction` (`w028003`,
 [`P.M00430 54–55`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L60-L61)) the arguments line up as: $C=\mathrm{ack}_{28}$ (the underscore, fixed by `ack_bound_explicit`),
