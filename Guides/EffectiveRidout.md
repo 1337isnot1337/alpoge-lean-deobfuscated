@@ -815,6 +815,44 @@ For the matrix with first row $(\alpha,\beta)$ and unit determinant,
 `primitive_lift_exists` packages this transport together with
 injectivity and preservation of exact total weight.
 
+### The auxiliary construction at depth two
+
+#### Choosing the parameters without a lattice count
+
+In this section $d$ is the degree of the binary form $F$, rather than
+the degree of the univariate polynomial in the Ridout statement. Put
+$\beta=1/(t+1)$, $k=\operatorname{truncatedAuxDegreeBound}(2,d,t)$ and
+$r=\operatorname{factorGroupingRadius}(2,d,t)$.
+[`depth_two_parameter_choice`](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L13-L41)
+(`P.M91274 8–36`) chooses
+
+$$
+t_0=\nu=2(3d+4)(t+1),\qquad
+a=d+\nu+2,\qquad K=a^3,\qquad h=1,\qquad
+e=\left\lceil\sqrt{2d}\,(\nu+\tfrac12)+1\right\rceil.
+$$
+
+The ceiling makes $e$ large enough for the root approximation certificate.
+Its upper bound $e<\sqrt{2d}(\nu+1/2)+2$, together with
+$\sqrt{2d}\le 2d$, gives $e\le2d(\nu+1)+2$. Lean bounds this by $2a^2$
+and then shows $K+e\le a^8$.
+The [depth-two degree budget](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L42-L67)
+(`P.M91274 37–62`) has the summand
+$(r^2+1)(\operatorname{rothIndexBound}(2,d,t)+a^8+1)$.
+This covers $(r^2+1)(K+e)$ and gives $a^5\le k$.
+The same estimate also pays for $8d(d+1)\le k$ and
+$4(d+2)/k\le1$ via bounds by $a^3$.
+
+The [last parameter inequality](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L68-L98)
+(`P.M91274 63–93`) converts the ceiling's upper bound into
+$e+3+4(d+2)/k\le(\kappa+\beta)(\nu-2)$. Replacing
+$\sqrt{2d}(\nu+1/2)$ by $\sqrt{2d}(\nu-2)$ costs
+$\tfrac52\sqrt{2d}\le5d$, and the other terms cost at most $6$.
+The term $\beta(\nu-2)=2(3d+4)-2/(t+1)\ge6d+6$ covers this loss,
+while $\sqrt{2d}\le\kappa$ covers the main term. Finally
+$r=4(d+1)(t+1)$ gives $\beta r=4(d+1)$, the radius inequality
+for $n=2$.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
