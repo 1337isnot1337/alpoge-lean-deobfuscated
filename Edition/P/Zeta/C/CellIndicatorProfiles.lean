@@ -1,7 +1,9 @@
 /- Reading edition
-Defines three level profiles on a grid of cells. One is a plain indicator of levels below
-a cell height, one is a ramp weighted by r, l and j, and one decays linearly over a chosen
-cell set.
+Defines a primewise approximation predicate and three level profiles on a grid of cells.
+The predicate asks that for most good primes, every uniform digit array close to a given
+array gives a shifted value close to the restricted value. One profile is a plain indicator
+of levels below a cell height, one is a ramp weighted by r, l and j, and one decays linearly
+over a chosen cell set.
 -/
 
 module
