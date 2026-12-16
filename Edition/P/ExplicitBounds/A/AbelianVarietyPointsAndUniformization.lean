@@ -232,7 +232,7 @@ namespace ArithBounds.AbelianVariety2
 open CategoryTheory AlgebraicGeometry Limits NumberField IsDedekindDomain
 open scoped Polynomial
 variable {K F : AlgebraicIntermediateField}
-section IterateBounds
+section NormalizedUniformization
 
 open Classical in
 noncomputable def evalSection2 {R : Type} [CommRing R] {Y : Scheme} (P : Spec (.of R) ⟶ Y)
@@ -250,7 +250,7 @@ structure IsNormalizedComplexUniformization {X : AbelianVariety4 F} {σ : F →+
   deriv : HasFDerivAt (fun z i => evalSection2 (u z).toSchemeHom U (t i)) (ContinuousLinearMap.id ℂ
     (I → ℂ)) 0
 
-end IterateBounds
+end NormalizedUniformization
 
 end ArithBounds.AbelianVariety2
 
