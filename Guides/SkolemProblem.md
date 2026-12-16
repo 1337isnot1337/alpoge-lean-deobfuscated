@@ -292,6 +292,84 @@ the cutoff sum contains this final summand, other summands are nonnegative, and 
 $+(N+1)$ slack. Thus `P.M55575` proves only the implication `hS → hN → UniformZeroPeriodicity`:
 `hS` is discharged by `P.M49425`, `hN` is the `P.M50225` reduction traced above.
 
+### 2. From roots to an exponential polynomial, then grouping by residue class
+
+**Representation (`P.M24575`).** The conclusion
+[`RecSeqExpPolyReprSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L65-L74) is: in a number field $K$ containing all roots of the mapped
+characteristic polynomial, $D\ne0$ and $D\,u_k=\sum_iP_i(k)\alpha_i^k$ for all $k$, with
+$\alpha_i$ exhaustive, injective, nonzero, integral of house $\le M+1$, $\mathrm{natDegree}(P_i)<N+1$, and
+$D,P_i$ coefficients integral of house $\le\mathrm{polyCoeffBound}(N+1,M)$. The reduction
+([`RecSeqExpPolyReprReduction`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L76-L77)) assumes four specs, named in order in
+[`recurrence_zero_bound_of_root_facts`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L14-L44):
+`hDeg` ([`PolyExpRecurrenceSolutionSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L39-L42)): $(X-Ca)^m\mid$ charpoly and $a\ne0$ imply
+$k\mapsto k^ja^k$ solves the recurrence for $j<m$; `hB`
+([`RecSeqCharAndUniquenessSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L44-L48)): the sequence and uniqueness from the first $N$ terms;
+`hRoot` ([`CharRootIntegralHouseBoundSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L50-L52)): roots integral of house $\le M+1$;
+`hI` ([`ExpPolyInterpolationSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L54-L61)): from injective nonzero roots with multiplicities
+summing to $N$ and bounded $b$, some $D\ne0$, $P_i$ of degree $<m_i$, all of bounded house,
+interpolate $D\,b_k$ on the first $N$ indices only.
+
+The proof sets $g$ the mapped polynomial ($g\ne0$ since its root count is $N+1$), enumerates
+distinct roots $\alpha$ from `g.roots.toFinset` via `equivFin.symm`, and gets injectivity and
+root-hood from `Subtype.val_injective` and `mem_roots`. Nonvanishing
+([`hAlphaNe`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L28-L34)): at $x=0$ only the term with $\mathrm{rev}(i)=0$, i.e.
+$i=\mathrm{Fin.last}\,N$, survives in $X^{N+1}-\sum_ic_iX^{\mathrm{rev}(i)}$, so
+$\alpha_s=0$ forces $c(\mathrm{Fin.last}\,N)=0$, against `hlast`. Multiplicities
+$m_s=\mathrm{count}(\alpha_s)$ sum to $N+1$ by `Multiset.toFinset_sum_count_eq` and reindexing,
+each $\le N+1$ as one summand ([`P.M24575` multiplicities](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L36-L42)); `hRoot` bounds every $\alpha_s$.
+Applying `hI`, exhaustion is membership in the root finset, and
+$\mathrm{natDegree}(P_i)<N+1$ follows from $\deg P_i<m_i\le N+1$ via
+`natDegree_lt_iff_degree_lt`, with $P_i=0$ by `simp`
+([`P.M24575` assembly](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L43-L51)).
+
+Extension from the first $N+1$ terms uses uniqueness. $D\cdot u$ solves the recurrence:
+rewrite by `hB.1`'s recurrence, push the cast, distribute $D$ (`Finset.mul_sum`), close by
+`sum_congr`/`ring` ([`P.M24575`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L52-L58)). The exponential polynomial does too: expand
+$P_s(k)$ over $j<m_s$ by `eval_eq_sum_range'`, swap sums (`Finset.sum_comm` twice), and apply
+`hDeg` at each $(s,j)$, where $(X-C\alpha_s)^{m_s}\mid g$ is `count_roots` plus
+`pow_rootMultiplicity_dvd`; the monomial recurrence reassembles by `ring`
+([`P.M24575`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L59-L79)). Agreement on the window is interpolation `hPe` with `hB.1`; uniqueness
+`hB.2` and `congrFun` give all $k$ ([`P.M24575`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L80-L85)). So this module proves the reduction
+exactly: its four hypotheses are supplied downstream with
+`polyExpSeq_satisfies_recurrence`, `rec_seq_initial_recurrence_unique`,
+`recurrence_root_integral_bounded`, and `interpolation_bound_of_uniqueness` applied to
+`exp_poly_initial_vanishing` (the sum-uniqueness input)
+([`P.M85133`](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L33-L39);
+[`recurrence_bound_of_hypotheses` signature](../Edition/P/Roth/R/RecurrenceZeroBoundAssembly.lean#L14-L20)).
+
+**Grouping (`P.M10217`).** This proves [`ExpPolyNondegenSubseqSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L87-L96) outright. Given $L>0$,
+$r<L$, and torsion-killing `hLBound` ($\zeta$ of finite order $\Rightarrow\zeta^L=1$), put
+$\ell(X)=LX+r$ and $G_b=\sum_{\alpha_i^L=b}C(\alpha_i^r)(P_i\circ\ell)$, discard $G_b=0$, and
+output $\beta$ enumerating the surviving $b=\alpha_i^L$, $Q_s=G_{\beta_s}$ with $n'\le n$,
+nondegenerate $\beta$, $Q_s\ne0$, $\mathrm{natDegree}(Q_s)<N$, houses $\le(M+1)^L$ for $\beta$ and
+$\le\mathrm{zeroSetConst}(N,M,L,R)$ for $Q$ coefficients, and
+$\sum_iP_i(Lm+r)\alpha_i^{Lm+r}=\sum_sQ_s(m)\beta_s^m$ for all $m$
+([`exp_poly_progression_bound`](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L53-L66)).
+
+Card is `card_filter_le`/`card_image_le`; $\beta_s\ne0$ by `pow_ne_zero`. Nondegeneracy: if
+$s\ne t$ and $(\beta_s/\beta_t)^m=1$, $m>0$, lift to $\alpha_i,\alpha_j$; `div_pow`/`pow_mul`
+give $(\alpha_i/\alpha_j)^{Lm}=1$, `hLBound` gives $(\alpha_i/\alpha_j)^L=1$, hence
+$\alpha_i^L=\alpha_j^L$, contradicting $s\ne t$
+([`P.M10217` quotient](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L67-L73)) — precisely
+[`hasNondegenerateBases`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L95-L96): no quotient of distinct grouped bases is torsion, since
+torsion would collapse already at exponent $L$. Degree: each summand has natDegree
+$\le\mathrm{natDegree}(P_i)\cdot\mathrm{natDegree}(\ell)\le N-1$ ($\ell$ affine), and a sum is
+bounded by its summands ([`P.M10217` degree](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L74-L85)).
+
+Houses use the file's five helpers (monotone, multiply, power, sum costing cardinality, and the nat-cast base case)
+([`P.M10217` helpers](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L17-L38)). A coefficient of $P_i\circ\ell$ is
+$\sum_{j<N}(P_i).coeff_j(\ell^j).coeff_t$; $(\ell^j).coeff_t$ is a natural
+$a\le(L+r)^j\le(2L)^N$ by [`linear_pow_coeff_nat_bound`](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L40-L50) (compute in
+$\mathbb N[X]$, evaluate at $1$, bound one coefficient by the sum). The factor $\alpha_i^r$
+costs $(M+1)^L$ since $r<L$. Summing over $j<N$ and over the fiber $\alpha_i^L=b$ (at most $n\le N$
+elements) gives $N\cdot((M+1)^L\cdot(N\cdot R\cdot(2L)^N))=\mathrm{zeroSetConst}(N,M,L,R)
+=N^2(M+1)^L(2L)^NR$ ([`zeroSetConst`](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L35-L38);
+[`P.M10217` coefficients](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L88-L114)). The identity rewrites the grouped sum over the
+enumeration, removes the $G_b=0$ filter by `Finset.sum_filter_of_ne`, ungroups by
+`Finset.sum_fiberwise_of_maps_to`, and closes termwise by `eval_comp`, `pow_add`, `pow_mul`,
+`ring` ([`P.M10217` identity](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L115-L127)). No $A,C$ black box occurs; `hLBound` is
+the caller's torsion input from `P.M28172`.
+
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ```sh
