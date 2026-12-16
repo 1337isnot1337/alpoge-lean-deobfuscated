@@ -19,12 +19,18 @@ $$
 The equality with `NumberField.dedekindZeta` is required only on the right of $1$.
 The zero condition applies to $Z$ at $1$ as well. It says nothing about zeros with $\Re s\le 0$, or whether any zeros exist.
 
-| Source in `project-zeros` | Role |
+## Which `erhProof` supplies the result?
+
+The archive uses `w012975` twice. Both declarations read as `erhProof` in Lean, so follow the namespace.
+[`Consequences.erhProof`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) supplies two proved inputs.
+[`AuxiliaryInterpolation.erhProof`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L71-L74) takes those inputs as hypotheses and constructs the entire function field by field.
+
+| Source in `project-zeros` | Step in the reading edition |
 | --- | --- |
-| `Statements.ExtendedRiemannHypothesisProvedB 8–10` | `w118672` identifies the statement with `w920300.w740790` by `rfl`. The body of `w765667` uses `w920300.w591126.w012975` directly. |
-| `P.M62342 13–16` | Definition of that internal statement. |
-| `P.M80051 11–12` | Applies `w551064` to two theorems, `v648205.v879065.w797686` and `w883580.w578280`. The later Artin results in the file are separate. |
-| `P.M05175 72–73` | Forwards both arguments to `w920300.w930170.w012975` in `P.M33739 66–69`. In the namespace at `P.M33739:11`, this second `w012975` is conditional on both inputs. |
+| `Statements.ExtendedRiemannHypothesisProvedB 8–10` | [The wrapper](../Edition/Statements/ExtendedRiemannHypothesisProvedB.lean#L13-L15) checks the statement equality by `rfl` (`w118672`). The proof `published_result` (`w765667`) uses `Consequences.erhProof` directly. |
+| `P.M62342 13–16` | [`internalERH`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L19-L22) (`w920300.w740790`) spells out the quantifiers above. |
+| `P.M80051 11–12` | [The outer proof](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) applies `internal_erh_of_inputs` (`w551064`) to [the functional equation](../Edition/P/Analytic/Z/ZetaCharacterCompatibility.lean#L41) (`w797686`) and [the zero-free region](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L23) (`w578280`). |
+| `P.M05175 72–73` | [`internal_erh_of_inputs`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L77-L78) passes both arguments to the inner proof in `P.M33739 66–69`. |
 
 To inspect the numbered originals, get `Arithmetic_part12of14.tar.gz` from [MIT’s source page](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html).
 With that archive at the repository root, substitute any module and line range below in this [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
@@ -35,23 +41,32 @@ python3 scripts/inventory.py --read . project-zeros P.M33739 | cat -n | sed -n '
 
 ## The two inputs have different jobs
 
-1. **Completion** (`w230043`, `P.M79029 55–59`). There is an entire $\xi$ with $\xi(1-s)=\xi(s)$ everywhere. For $\Re s>1$ it equals
+1. **Completion** (`w230043`, [`P.M79029 55–59`](../Edition/P/Zeta/H/HeckeCharacterLFunctions.lean#L61-L65)). There is an entire $\xi$ with $\xi(1-s)=\xi(s)$ everywhere. For $\Re s>1$ it equals
    $s(s-1)D^{s/2}\Gamma_{\mathbb R}(s)^{r_1}\Gamma_{\mathbb C}(s)^{r_2}\zeta_K(s)$,
    where $D$ is the absolute discriminant and $r_1,r_2$ count real and complex places.
-2. **Nonvanishing** (`w697485`, `P.M87040 11–17`). On $U=\{\Re s>1/2\}$ there is a holomorphic, nowhere zero $W$ agreeing with $(s-1)\zeta_K(s)$ for $\Re s>1$.
+2. **Nonvanishing** (`w697485`, [`P.M87040 11–17`](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L16-L22)). On $U=\{\Re s>1/2\}$ there is a holomorphic, nowhere zero $W$ agreeing with $(s-1)\zeta_K(s)$ for $\Re s>1$.
    No extension of $W$ outside $U$ is required.
 
 Here is how `P.M33739 66–128` uses them.
 
-* **Remove the archimedean factors.** `P.M33739 19–60` · Define $A(s)=D^{-s/2}\Gamma_{\mathbb R}(s)^{-r_1}\Gamma_{\mathbb C}(s)^{-r_2}$ using powers of reciprocal gamma functions.
+* **Remove the archimedean factors.** [`P.M33739 19–60`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L24-L65) · Define $A(s)=D^{-s/2}\Gamma_{\mathbb R}(s)^{-r_1}\Gamma_{\mathbb C}(s)^{-r_2}$ using powers of reciprocal gamma functions.
   `w989352` proves it entire. At least one place exists since $r_1+2r_2=[K:\mathbb Q]>0$, so `w180505` gives $A(0)=0$. By `w271190`, $A(s)\ne0$ throughout $\Re s>0$.
-* **Remove a zero at the origin.** `P.M33739 70–92` · Set $H=\xi A$ and let $Z$ be `dslope H 0`.
+* **Remove a zero at the origin.** [`P.M33739 70–92`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L75-L97) · Set $H=\xi A$ and let $Z$ be `dslope H 0`.
   Since $H(0)=0$, this equals $H(s)/s$ for $s\ne0$ and uses the derivative at $0$. The removable singularity lemma gives an entire function.
   Cancelling factors on $\Re s>1$ recovers the prescribed values.
-* **Identify the two continuations.** `P.M33739 93–106` · $Z$ and $W$ agree near $2$. The identity theorem on the convex half-plane $U$ gives $Z=W$ there, hence no zeros there.
-* **Reflect a putative zero.** `P.M33739 107–128` · If $0<\Re s<1/2$ and $Z(s)=0$, nonvanishing of $A(s)$ forces $\xi(s)=0$.
+* **Identify the two continuations.** [`P.M33739 93–106`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L98-L111) · $Z$ and $W$ agree near $2$. The identity theorem on the convex half-plane $U$ gives $Z=W$ there, hence no zeros there.
+* **Reflect a putative zero.** [`P.M33739 107–128`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L112-L133) · If $0<\Re s<1/2$ and $Z(s)=0$, nonvanishing of $A(s)$ forces $\xi(s)=0$.
   Then $\xi(1-s)=0$ and $1-s\ne0$, so $Z(1-s)=0$, contradicting $1-s\in U$.
   The symmetry belongs to $\xi$. Only the implication about zeros transfers to $Z$.
+
+### Why the argument covers $s=1$
+
+The defining equality with $(s-1)\zeta_K(s)$ only holds for $\Re s>1$, so substituting $s=1$ there would be invalid.
+Instead, $1$ lies inside $U$. The [identity theorem step](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L102-L111) gives $Z(1)=W(1)\ne0$.
+
+Two local names in the reading draft are easy to reverse. In the [unpacking of the zero-free hypothesis](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L74),
+`hWNonzero` supplies **agreement** on $\Re s>1$, while `hWZeta` supplies **nonvanishing** on $U$.
+The [order of the conjuncts](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L16-L19) explains both uses.
 
 ## Where the functional equation enters
 
