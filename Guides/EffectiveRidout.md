@@ -583,6 +583,60 @@ region empty, and the tail also vanishes since every power of $V/E$
 has positive exponent ([the zero case](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L268-L278),
 `P.M89663 262–272`).
 
+#### The strict tail bound gives a strict monomial count
+
+Fix a prime $p$. Let $A$ be the set of exponent vectors of total Witt
+weight exactly $e$, and let $R\subseteq A$ consist of those with weight
+in the first slot strictly less than $\nu$
+([the index sets](../Edition/P/Roth/W/WittIndexSetsAndWeightPreservation.lean#L16-L21),
+`P.M64716 10–14`). The strict count needed for the auxiliary is
+$D|R|<|A|$. The lattice model has dimension $2n-1$, not $2n$,
+because one exponent is determined by the exact weight.
+
+The [coordinate enumeration](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L15-L55)
+(`P.M35427 10–50`) leaves out level zero in the second slot, retaining
+all $n$ first-slot coordinates as the set $X$. A free coordinate at
+level $\ell_j$ has weight $w_j=p^{\ell_j-(n-1)}$; the omitted weight
+is $p^{-(n-1)}$
+([the weights](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L66-L93),
+`P.M35427 61–88`). Given free exponents $m_j$ with $\sum_j w_jm_j\le e$,
+the omitted exponent must be
+
+$$
+e p^{n-1}-\sum_j p^{\ell_j}m_j.
+$$
+
+It is a nonnegative integer by the bound on the free weight. The
+[completion and projection](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L150-L248)
+(`P.M35427 145–243`) give $C(e)\le |A|$ by completing each free
+vector, and $|R|\le C_X(e,\nu)$ by forgetting the omitted coordinate.
+Projection is injective because $e$ determines the omitted exponent,
+and it preserves the first-slot weight because no first-slot coordinate
+was dropped.
+
+In each slot the free weights are distinct powers of $1/p$, whose
+finite sum is at most $2$ since $p\ge2$
+([geometric bounds](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L107-L148),
+`P.M35427 102–143`). Consequently the enlargement in the lattice
+estimate costs at most $4$ in the full sum and $2$ in the first-slot
+sum. With $N=2n-1$, the [lattice-to-volume calculation](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L250-L311)
+(`P.M35427 245–306`) now reads
+
+$$
+D C_X(e,\nu)
+\le D\,\operatorname{vol}S_X(e+4,\nu+2)
+= \left[D(1+4/e)^N B_n\!\left(\frac{\nu+2}{e+4}\right)\right]
+  \operatorname{vol}S(e)
+< \operatorname{vol}S(e)\le C(e).
+$$
+
+Here $2(\nu+2)\le e+4$ places the cutoff in the range of the volume
+formula, and $e>0$ makes the full volume positive, so the strict tail
+bound on the bracket stays strict after multiplication.
+Finally [the Witt count comparison](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L313-L333)
+(`P.M35427 308–328`) inserts the two bounds on $|A|$ and $|R|$ and
+casts back to a strict inequality of natural numbers.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
