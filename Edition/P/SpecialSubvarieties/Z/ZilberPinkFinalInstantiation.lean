@@ -21,7 +21,7 @@ theorem stageCost : modularRelationBound :=
 theorem smul_up_eq_self {k : ℕ} (hk : 6 ≤ k) : IsTrivialOn k := by
   obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
   have f := ZilberPink3.J.normalized_model_identities (n := n) (by omega)
-  exact MixedCoordinateModels.smul_up_eq_self stageCost ⟨f.good, f.hKappaInput, f.pair, f.as⟩ (exists_cover2 MixedShimura2.AnalyticUniformization.importedIteratedJumpAckermannBound (BundledAxiomProjections.optimal_uniformization_ext ⟨⟩) f.good)
+  exact MixedCoordinateModels.smul_up_eq_self stageCost ⟨f.good, f.hKappaInput, f.pair, f.as⟩ (exists_cover2 MixedShimura2.AnalyticUniformization.jetIndex_package (BundledAxiomProjections.optimal_uniformization_ext ⟨⟩) f.good)
 theorem compatibility_of_successive_data {k : ℕ} (hk : 7 ≤ k) : IsAdmissibleData2 k := by
   obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
   exact MixedCoordinateModels.compatibility_of_successive_data stageCost (smul_up_eq_self (by omega)) (smul_up_eq_self (by omega))

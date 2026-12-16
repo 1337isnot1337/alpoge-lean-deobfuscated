@@ -36,7 +36,7 @@ theorem normalized_model_identities {n : ℕ} (hn : 5 ≤ n) : G.DistanceBounds 
   have b := optimal_minor_assembly ⟨⟩
   have go := G.growthFunctionExists_of_tower towerGrowthStatement_holds (hn.trans n.le_succ)
   have al := MixedShimura2.C.dimension_formula_of_inputs hUnitResult l b.hB1 go b.hMLeB2 b.reductionBound b.hThetaSum b.hBoundInput4 b.hDepth8 b.hBoundInput3
-  have fa := MixedShimura2.AnalyticUniformization.lower_bound_and_monodromy MixedShimura2.AnalyticUniformization.importedIteratedJumpAckermannBound (optimal_uniformization_ext ⟨⟩) go
+  have fa := MixedShimura2.AnalyticUniformization.lower_bound_and_monodromy MixedShimura2.AnalyticUniformization.jetIndex_package (optimal_uniformization_ext ⟨⟩) go
   have ju := MixedShimura2.curve_lift_criterion_of_inputs hUnitResult l (optimal_theta_assembly ⟨⟩) b (optimal_fiber_composite ⟨⟩) go al fa.1
   have hOptimalResult := MixedShimura2.lift_invariance_of_inputs hUnitResult l b go al
   ⟨go, MixedShimura2.C.level_statement_of_inputs hUnitResult l b.hB1 go b.hMLeB2 b.hDepth8, al, MixedShimura2.C.successor_statement_of_inputs hUnitResult l b.hB1 (G.growthFunctionExists_of_tower towerGrowthStatement_holds hn) b.hMLeB2 b.hThetaSum b.hDepth8,

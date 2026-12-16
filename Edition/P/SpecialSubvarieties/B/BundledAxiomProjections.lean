@@ -721,7 +721,7 @@ theorem optimal_reduction_theory (o : Hypotheses) : MixedShimura2.AdaptedValuati
 theorem optimal_induced_hom_family (o : Hypotheses) : MixedShimura2.InducedHomFamilyExists :=
   MixedShimura2.uniform_family_holds (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (optimal_theta_assembly o) (optimal_minor_assembly o) (optimal_family_uniformity o) (optimal_endomorphism_bound o) (optimal_reduction_theory o)
 theorem optimal_uniformization_input (_o : Hypotheses) : MixedShimura2.AnalyticUniformization.JetIndex :=
-  MixedShimura2.AnalyticUniformization.importedIteratedJumpAckermannBound
+  MixedShimura2.AnalyticUniformization.jetIndex_package
 theorem analytic_uniformization_lie_consequence (o : Hypotheses) : Siegel2.AnalyticUniformization.CoverIsCoveringMap :=
   analytic_uniformization_h_property o (analytic_uniformization_lie_base o)
 theorem analytic_uniformization_composite (o : Hypotheses) : Siegel2.AnalyticUniformization.AnalyticLiftingUpperHalfPlane :=
