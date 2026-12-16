@@ -638,7 +638,33 @@ The hypothesis says $y$ pairs with each $e_j$ to an integer $m_j$.
 An integer kernel vector $k$ equals its projection, and linearity writes that projection as $\sum_j k_j e_j$.
 Pairing with $y$ and swapping the sums gives $\sum_j m_j k_j$, so the integer vector $m$ has the same pairings as $y$ on the kernel.
 
-The lattice approximation step, the projection construction, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
+The projection comes from [`exists_kernel_projection_complement`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L325-L358).
+Let $f$ be multiplication by $M$ on integer vectors.
+Its range is a submodule of $\mathbb{Z}^d$, so it has a basis $U_1,\dots,U_r$, and each $U_l$ is $Mw_l$ for some integer vector $w_l$ ([lines 331–333](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L331-L333)).
+Write $c_l(z)$ for the coordinates of $Mz$ in the basis $U$, and set $\rho(z)=z-\sum_l c_l(z)w_l$ ([lines 334–339](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L334-L339)).
+Then $z=\rho(z)+\sum_l c_l(z)w_l$ by definition, which is the splitting used above ([lines 340–341](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L340-L341)).
+The images $Mw_l=U_l$ form a basis, so they are independent over $\mathbb{Z}$ and therefore over $\mathbb{R}$ ([lines 342–347](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L342-L347)).
+Applying $M$ gives $M\rho(z)=Mz-\sum_l c_l(z)U_l=0$, because the coordinates rebuild $Mz$ ([lines 348–355](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L348-L355)).
+For a kernel vector $k$ every coordinate $c_l(k)$ is zero, so $\rho(k)=k$ ([lines 356–358](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L356-L358)).
+
+The lattice approximation step is [`lattice_approx_of_dual_bound`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L280-L308), applied with the bound $1/\varepsilon$.
+Its hypothesis is the one proved above: every nonzero $y$ in the real span with integer pairings against the integer span has $\|y\|\ge\varepsilon$.
+First it replaces $b$ by a reduced basis $b'$ with the same integer span, hence the same real span, so the hypothesis carries over ([lines 284–290](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L284-L290)).
+The reduction property and that hypothesis bound every Gram–Schmidt vector $b'^*_i$ by $\|b'^*_i\|\le n/\varepsilon$ ([line 291](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L291)).
+A rounding argument gives $u$ in the integer span with $\|x-u\|^2\le\frac14\sum_i\|b'^*_i\|^2$ ([lines 292–293](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L292-L293)).
+The sum is at most $n(n/\varepsilon)^2$, so $\|x-u\|\le n\sqrt n/(2\varepsilon)$ ([lines 298–308](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L298-L308)).
+
+The rounding argument is [`gramSchmidt_lattice_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L264-L270), the case of all $n$ basis vectors in [`exists_lattice_approx_prefix`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L204-L260).
+That lemma inducts on the number $k$ of leading basis vectors used.
+With no vectors the span is zero, and $0$ approximates it exactly ([lines 209–212](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L209-L212)).
+For the step, write $y=a\,b_i+w$ with $w$ in the span of the earlier vectors, and let $m$ be $a$ rounded to the nearest integer ([lines 224–228](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L224-L228)).
+The vector $b_i-b^*_i$ lies in the earlier span, so the induction approximates $w+(a-m)(b_i-b^*_i)$ there by an integer combination $x$ ([lines 229–233](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L229-L233)).
+The candidate is $m\,b_i+x$ ([lines 234–236](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L234-L236)).
+Its error is $\bigl(w+(a-m)(b_i-b^*_i)-x\bigr)+(a-m)b^*_i$, and the first part lies in the earlier span, which is orthogonal to $b^*_i$ ([lines 237–244](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L237-L244)).
+Pythagoras and $(a-m)^2\le\frac14$ add at most $\frac14\|b^*_i\|^2$ to the earlier bound ([lines 245–253](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L245-L253)).
+Once $k$ reaches the number of basis vectors, the set of vectors stops growing and nothing changes ([lines 254–260](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L254-L260)).
+
+The reduced basis, the Gram–Schmidt bound from the dual minimum, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
 
 The row span fact says this.
 If a real vector $z$ pairs to zero with every real vector in the kernel of $M$, then $z$ is a real combination of the rows of $M$.
