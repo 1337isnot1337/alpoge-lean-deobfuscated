@@ -534,7 +534,9 @@ For adapted $(s,1)$ with $s\in\mathcal O_L$, and for adapted coprime integer pai
 
 Its threshold is [`exists_frameValueHeightBound`](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L25-L28) (`P.M62568`), with witness $3\max(c_0,0)$.
 
-The base case is an adapted $(0,1)$ value ([lines 29-36](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L29-L36)). A cited generic fiber bound gives the estimate with constant $\max(c_0,0)$ in place of $c_0$.
+The base case is an adapted $(0,1)$ value ([lines 29-36](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L29-L36)). The generic fiber bound gives the estimate with constant $\max(c_0,0)$ in place of $c_0$.
+
+**The height at $(0,1)$.** In [`height_generic_fiber_le_sum2`](../Edition/P/ZeroEstimates/G/GenericFiberHeightSumUpperBound.lean#L24-L82) (`P.M74494 19–77`), write $D=\deg E$ and $X=\log(2H(D+1))$. Adaptedness identifies the value with the support filtration, so its integrated score is the sum of the negative normalized degree scores of the $2D$ evaluated section steps ([lines 35-41](../Edition/P/ZeroEstimates/G/GenericFiberHeightSumUpperBound.lean#L35-L41)). The [section degree recurrence](../Edition/P/ZeroEstimates/A/AdaptedSectionDegreeRecurrence.lean#L75-L77) bounds each summand by the difference of two consecutive section scores plus an error. For the step $j+1\le 2D$, the proof bounds $\log(2(j+1))$ by $2X$ and the error by $c_1(2D)(2X)$ ([lines 46-66](../Edition/P/ZeroEstimates/G/GenericFiberHeightSumUpperBound.lean#L46-L66)). The initial score is zero, so telescoping leaves the negative score of the last section and a total error of $8c_1D^2X$. The [expansion score lower bound](../Edition/P/ZeroEstimates/E/ExpansionSubobjectScoreLowerBound.lean#L23-L24) bounds that negative score by the sum of the section scores plus $c_2D^2X$, giving $c_0=c_2+8c_1$ ([lines 67-82](../Edition/P/ZeroEstimates/G/GenericFiberHeightSumUpperBound.lean#L67-L82)).
 
 For $(s,1)$, the shear matrix $\begin{pmatrix}1&s\\0&1\end{pmatrix}$ has determinant $1$ ([lines 42-51](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L42-L51)).
 
@@ -544,7 +546,7 @@ A logarithm bound then absorbs the height change. The factor $3$ in the threshol
 
 For a coprime pair, an $SL_2(\mathbb Z)$ completion supplies the moving matrix instead ([lines 88-105](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L88-L105)). The same move and logarithm steps close the bound, with $\log\max(|p_1|,|p_2|)$ as the height term ([lines 106-145](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L106-L145)).
 
-The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The generic fiber bound, the move lemmas, the logarithm bounds and the completion lemma are cited by statement only.
+The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The section degree recurrence, the expansion score lower bound, the move lemmas, the logarithm bounds and the completion lemma are cited by statement only.
 
 Another of the twelve is the width bound, the `nodeBound` field ([`widthBound3`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L88-L93), `P.M90161`).
 
