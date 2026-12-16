@@ -24,7 +24,7 @@ theorem LatticeRationalityAlgebra.hPowLe10 {E I J : Type} [NormedAddCommGroup E]
 
 theorem LatticeRationalityAlgebra.span_bounded_elements_eq_top {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} (s : CellAssignment W) {r : (Fin h → ℂ) → ℂ} (r1 : Differentiable ℂ r) {R : V (Fin h) → ℂ}
     (hR : ∀ v, R v = ex ((4 : ℕ) ^ 2 * (hcLe2 v.1 ⬝ᵥ remaining_condition W v)) * r (remaining_condition W v))
-    (hShift23 : ∀ l v, R (v + localShiftPoint l) = ex ((4 : ℕ) ^ 2 * sym v (localShiftPoint l)) * R v) : ∃ γ : LayeredIndex (Fin h) 4 → ℂ, ∀ v, R v = γ ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion 4 W v := by
+    (hShift : ∀ l v, R (v + localShiftPoint l) = ex ((4 : ℕ) ^ 2 * sym v (localShiftPoint l)) * R v) : ∃ γ : LayeredIndex (Fin h) 4 → ℂ, ∀ v, R v = γ ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion 4 W v := by
   obtain ⟨π, hπ⟩ := s.exists_differential_equiv_rat
   have hFourNeZero : ((4 : ℕ) : ℝ) ≠ 0 := by norm_num
   obtain ⟨γ, hγ⟩ := s.span_bounded_elements_eq_top (m := 4) (F := fun a => R (((4 : ℕ) : ℝ)⁻¹ • a)) (by decide) (by decide)
@@ -40,7 +40,7 @@ theorem LatticeRationalityAlgebra.span_bounded_elements_eq_top {h : ℕ} {W : Ma
       push_cast
       ring⟩ fun l => funext fun a => by
       show ex _ * R _ = R _
-      rw [smul_add, inv_smul_smul₀ hFourNeZero, hShift23, ← mul_assoc, ← ex_add, sym_smul_left, sym_smul_left, sym_antisymm a]
+      rw [smul_add, inv_smul_smul₀ hFourNeZero, hShift, ← mul_assoc, ← ex_add, sym_smul_left, sym_smul_left, sym_antisymm a]
       refine (fun (A B : ℂ) (z : A = 0) => show ex A * B = B by rw [z, ex_zero, one_mul]) _ _ ?_
       push_cast
       ring
@@ -57,7 +57,7 @@ theorem complete_theta_embedding_exists : CanonicalHeights2.CompleteThetaEmbeddi
   obtain ⟨f, d, hHolo⟩ := ThetaMultiplierCorrection.holomorphic s hH k
   obtain ⟨Λ, hΛ, t⟩ := exists_level_four_parametrization s
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
-  have hSurjCond : ∀ z, ∃ a, remaining_condition W a = z := fun z => hP ▸ P.surjective z
+  have hRemainingSurj : ∀ z, ∃ a, remaining_condition W a = z := fun z => hP ▸ P.surjective z
   have v (a) : Complex.exp (Real.pi / 2 * f (remaining_condition W a)) • thetaLevel 4 W (remaining_condition W a) =
       Complex.exp (Real.pi / 2 * hermitianForm H (remaining_condition W a) (remaining_condition W a)) • mul_vec_eq_of_cm_fixed_torsion 4 W a := by
     rw [hHolo, SiegelPeriodHermitianForms.exp_pi_div_two_add_imaginary, s.shifted_eq_exp_smul, smul_smul, ex]
@@ -72,35 +72,35 @@ theorem complete_theta_embedding_exists : CanonicalHeights2.CompleteThetaEmbeddi
       rw [Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]))⟩, fun a => ?_,
     ⟨fun z => ?_, fun a m => ?_⟩, fun z n n0 m => ?_⟩, ⟨hH, (d.const_mul _).cexp.smul t.diff, fun l m => ⟨1, norm_one, fun z => ?_⟩⟩,
     fun z => smul_ne_zero (Complex.exp_ne_zero _) (t.ne z), fun z a m => ?_, fun z w c q => (t.inj z w).1 ?_, fun z c η q => ?_⟩,
-    ⟨s, hΛ, hu, k⟩, fun F hFMem hF => ?_⟩
+    ⟨s, hΛ, hu, k⟩, fun F hFDifferentiable hF => ?_⟩
   · rw [hP]
     exact (hΛ a).trans LevelFourTheta.mem_lattice_iff_exists_shift
   · obtain ⟨b, hb⟩ := QuotientAddGroup.mk_surjective (ρ a)
     exact ⟨_, (hu b a).2 hb.symm⟩
-  · obtain ⟨a, rfl⟩ := hSurjCond z
+  · obtain ⟨a, rfl⟩ := hRemainingSurj z
     rw [hu, hΛ, map_zero, eq_comm, QuotientAddGroup.eq_zero_iff]
   · rw [← p0, hu] at m
     exact hPeriodPoints.inj (m.trans (map_zero ρ).symm)
-  · obtain ⟨a, rfl⟩ := hSurjCond z
+  · obtain ⟨a, rfl⟩ := hRemainingSurj z
     rw [← hP, ← map_nsmul, hP, hΛ] at m
     obtain ⟨l, hl⟩ := ThetaMultiplierCorrection.mem_lattice_iff_exists_shift m
     obtain ⟨q, rfl⟩ := LatticeRationalityAlgebra.embed2 n0 hl
     exact ⟨τ q, (hu _ _).2 (hPeriodPoints.tor q)⟩
-  · obtain ⟨b, rfl⟩ := hSurjCond l
+  · obtain ⟨b, rfl⟩ := hRemainingSurj l
     obtain ⟨l', rfl⟩ := ThetaMultiplierCorrection.mem_lattice_iff_exists_shift ((hΛ b).1 m)
-    obtain ⟨a, rfl⟩ := hSurjCond z
+    obtain ⟨a, rfl⟩ := hRemainingSurj z
     beta_reduce
     rw [v a, ← periodMap_add, v, s.thetaTorsion_add_lattice (by decide), periodMap_add, ThetaMultiplierCorrection.hermitian_pair_add_add, ThetaMultiplierCorrection.hermitian_pair_swap hH (remaining_condition W a) (remaining_condition W (localShiftPoint l')),
       smul_smul, smul_smul, ex, SiegelPeriodHermitianForms.e2 _ _ _ (k _ _)]
-  · obtain ⟨b, rfl⟩ := hSurjCond z
+  · obtain ⟨b, rfl⟩ := hRemainingSurj z
     obtain ⟨c, hc⟩ := hPeriodPoints.val a b ((hu b a).1 m)
     exact ⟨_, (v b).trans ((congrArg _ hc).trans (smul_smul _ _ _))⟩
   · exact ⟨_, ((eq_inv_smul_iff₀ (Complex.exp_ne_zero _)).2 (q.trans (smul_smul _ _ _))).trans (smul_smul _ _ _)⟩
-  · obtain ⟨b, rfl⟩ := hSurjCond z
+  · obtain ⟨b, rfl⟩ := hRemainingSurj z
     exact (hPeriodPoints.all b _ η (((eq_inv_smul_iff₀ (Complex.exp_ne_zero _)).2 ((v b).symm.trans q)).trans (smul_smul _ _ _))).imp
       fun a => (hu b a).2
   · obtain ⟨γ, hγ⟩ := LatticeRationalityAlgebra.span_bounded_elements_eq_top s (r := fun z => (Complex.exp (Real.pi / 2 * f z))⁻¹ * F z)
-      (((d.const_mul _).cexp.inv fun _ => Complex.exp_ne_zero _).mul hFMem)
+      (((d.const_mul _).cexp.inv fun _ => Complex.exp_ne_zero _).mul hFDifferentiable)
       (R := fun a => (Complex.exp (Real.pi / 2 * hermitianForm H (remaining_condition W a) (remaining_condition W a)))⁻¹ * F (remaining_condition W a))
       (fun a => by
         beta_reduce
@@ -110,7 +110,7 @@ theorem complete_theta_embedding_exists : CanonicalHeights2.CompleteThetaEmbeddi
         rw [periodMap_add, hF _ ((hΛ _).2 (LevelFourTheta.mem_lattice_iff_exists_shift.2 ⟨l, rfl⟩)), ThetaMultiplierCorrection.hermitian_pair_add_add, ThetaMultiplierCorrection.hermitian_pair_swap hH (remaining_condition W a) (remaining_condition W (localShiftPoint l))]
         exact LatticeRationalityAlgebra.curve_valuation_ratio_cases _ (Complex.exp_ne_zero _) (Complex.exp_ne_zero _) (SiegelPeriodHermitianForms.e2 _ _ _ (k _ _))
     refine ⟨γ, fun z => ?_⟩
-    obtain ⟨a, rfl⟩ := hSurjCond z
+    obtain ⟨a, rfl⟩ := hRemainingSurj z
     beta_reduce
     rw [v a, dotProduct_smul, ← hγ, smul_eq_mul, mul_inv_cancel_left₀ (Complex.exp_ne_zero _)]
 
