@@ -1553,6 +1553,12 @@ Inside, each group element $c$ is weighted by the share $\mathrm{sh}\,c\,p$. Eac
 
 The damped sum [`primeSumFunctional`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L32-L36) has the same shape, with an extra factor $e^{-\delta j\log p}$ in each term. Setting $\delta=0$ in that definition gives this sum at the same cutoff.
 
+**Choosing a profile scale for each bin.** In the construction, use bins of width $\Delta=1/m$ and put $u_0=2\varepsilon T$. For the bin starting at $r\Delta$, [`binScale_and_profileSum_bounds`](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L19-L34) (`P.M75958 13–28`) controls the integer scale $n$ supplied to the layered profile. It is the ceiling of
+$E=e^{\varepsilon T}\,[u_0/(u_0+r\Delta)]\,e^{r\Delta/2}/\varepsilon$.
+The ratio in brackets lies between $\varepsilon$ and $1$ for $0\le r\Delta\le T$. Thus $n\ge E\ge e^{\varepsilon T}$. For the [upper endpoint of the scale range](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L57-L92) (`P.M75958 51–86`), Lean absorbs the ceiling's extra $1$ into $(1/\varepsilon+1)e^{(\varepsilon+1/2)T}$ and uses the lower bound on $T$ to fit this below $e^{9T/10}$.
+
+This places $n$ in the range where the arithmetic input controls the profile mass. If $P$ is the sum of the profile values through index $\lfloor\beta/\eta\rfloor$, the [two mass bounds](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L107-L130) (`P.M75958 101–124`) give $c_1 n\le\eta P\le n$. The lower bound comes from the arithmetic input; the upper bound uses the pointwise cap $n$ and $\eta(\lfloor\beta/\eta\rfloor+1)\le\beta+\eta\le1$. In particular $P>0$, which will allow the construction to normalize each block by its bin integral.
+
 The additional estimate used in step 2 has a different role.
 [The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)
 (`P.M42831:18–23`) applies `w665743.w953440` to `w501828` and three
