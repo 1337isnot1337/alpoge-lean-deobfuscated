@@ -1004,7 +1004,33 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    Both rest on [`exists_uniform_log_deriv_partial_fractions`](../Edition/P/Zeta/L/LogDerivativeZeroExpansion.lean#L59-L183) (`w391324`, `P.M30363:53–177`). For every centre $c$ with $\operatorname{Re}c=2$ it gives $n\le L\log(2+|\operatorname{Im}c|)$ points $\rho_i$ with $\operatorname{Re}\rho_i\le1/2$ and $\|f'/f(z)-\sum_i1/(z-\rho_i)\|\le L\log(2+|\operatorname{Im}c|)$ wherever $\|z-c\|\le13/8$ and $f(z)\ne0$.
    The record fields supply the growth data ([`LogDerivDecomposition`](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L27-L40), `P.M98670:21–34`): $\|f(c)\|\ge1/C_D$ on $\operatorname{Re}=2$, and $\|f(z)\|\le C_D(1+\|z\|)^{B}$ on $\operatorname{Re}z\ge0$, which contains the disc $\|z-c\|\le15/8$.
    So $\|f(z)\|\le M\|f(c)\|$ there with $M=C_D^2(5+|\operatorname{Im}c|)^{|B|}+2$ (`P.M30363:79–116`), and $\log M$ is at most a constant times $\log(2+|\operatorname{Im}c|)$ (`P.M30363:122–132`).
-   Three disc estimates are used by statement (`P.M30363:134–136`). The first factors $f=\prod_i(z-\rho_i)\,g$ with the $\rho_i$ in the disc of radius $7/4$ and $g$ zero-free there. The second is the zero count $n\log(15/14)\le\log M$. The third bounds the modulus of $g$ by $M\cdot14^n\|g(c)\|$.
+   Three disc estimates supply the factorization, the zero count and the quotient bound (`P.M30363:134–136`). Each now has its own passage.
+
+   The factorization is [`exists_zero_free_factor_on_closed_ball`](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L124-L127) (`P.M92634`). It writes $f=\prod_i(z-\rho_i)\,g$ with every $\rho_i$ in the disc of radius $7/4$ around $c$ and $g$ zero-free on that disc. The zeros of $f$ in the closed disc form a finite set.
+
+   The function is analytic there and nonzero at $c$, so its zero set is discrete in the disc, and a discrete subset of a compact disc is finite ([lines 26–38](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L26-L38)). One zero $\rho$ comes out with its full multiplicity.
+
+   The analytic order at $\rho$ is finite, since $f$ is not identically zero ([lines 40–46](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L40-L46)).
+
+   Dividing by $(z-\rho)^m$ away from $\rho$ and taking the local quotient value at $\rho$ gives an entire quotient that is nonzero at $\rho$ and has the same zeros as $f$ elsewhere ([lines 48–80](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L48-L80)). Induction on the number of distinct zeros in the disc finishes the factorization. With no zeros, $g$ is $f$ itself.
+
+   Otherwise one zero comes out as above, the quotient has one fewer distinct zero in the disc, and the induction appends $m$ copies of that zero to the list from the quotient ([lines 82–120](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L82-L120)).
+
+   The zero count is [`zero_count_mul_log_le_log_bound`](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L17-L21) (`P.M06376`). It assumes $\|f(z)\|\le M\|f(c)\|$ on the disc of radius $15/8$ and concludes $n\log(15/14)\le\log M$. The proof reflects each zero across the circle of radius $15/8$.
+
+   The reflected function $F$ is $g$ times the product of the factors $((15/8)^2-\overline{\rho_i-c}\,(z-c))/(15/8)$ ([lines 30–34](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L30-L34)).
+
+   On the circle each reflected factor has the same modulus as $z-\rho_i$, so $\|F\|=\|f\|$ there ([lines 22–29](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L22-L29), [lines 35–41](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L35-L41)). The maximum modulus principle then bounds $\|F(c)\|$ by $M\|f(c)\|$ ([lines 42–49](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L42-L49)).
+
+   At the centre every reflected factor equals $15/8$, so $\|F(c)\|=\|g(c)\|(15/8)^n$ ([lines 50–53](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L50-L53)). Each factor of $f$ at $c$ is at most $7/4$, so $\|f(c)\|\le(7/4)^n\|g(c)\|$ ([lines 58–63](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L58-L63)).
+
+   Cancelling $\|g(c)\|$, which is positive since $f(c)\ne0$, gives $(15/8)^n\le M(7/4)^n$. Dividing and taking logarithms gives the stated count ([lines 64–83](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L64-L83)).
+
+   The quotient bound is [`norm_nonvanishing_factor_le`](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L17-L21) (`P.M05478`). Under the same growth bound it gives $\|g(z)\|\le M\cdot14^n\|g(c)\|$ for $z$ in the disc of radius $7/4$.
+
+   On the circle of radius $15/8$ each factor $w-\rho_i$ has modulus at least $15/8-7/4=1/8$, so the product has modulus at least $(1/8)^n$ ([lines 30–38](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L30-L38)). The growth bound on $f$ then gives $\|g(w)\|\le M\|f(c)\|8^n$ on that circle ([lines 39–46](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L39-L46)).
+
+   The maximum modulus principle carries the same bound inside the disc, where $z$ sits ([lines 47–52](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L47-L52)). The centre estimate $\|f(c)\|\le(7/4)^n\|g(c)\|$ and the identity $14^n=(7/4)^n8^n$ finish the bound ([lines 53–63](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L53-L63)).
    With $A=\log M+n\log14$, a fourth disc estimate, `w537355`, also used by statement, bounds $\|g'/g\|$ by $KA$ on the disc of radius $13/8$ (`P.M30363:145–159`). Its [proof](../Edition/P/Zeta/E/EntireLogDerivDiskBounds.lean#L103-L107) takes $K=864$.
    Each $\rho_i$ is a zero of $f$, so `hNonvanish` forces $\operatorname{Re}\rho_i\le1/2$, and [`logDeriv_prod_sub_mul`](../Edition/P/Zeta/L/LogDerivativeZeroExpansion.lean#L27-L40) splits $f'/f$ as $\sum_i1/(z-\rho_i)+g'/g$ (`P.M30363:160–177`).
    For the integral bound take $c=2+i(t+1/2)$. Every $s=1/2+\delta+iu$ with $u\in[t,t+1]$ is within $13/8$ of $c$, and $\operatorname{Re}\,1/(s-\rho_i)$ is the Poisson kernel $a_i/(a_i^2+(u-\operatorname{Im}\rho_i)^2)$ with $a_i=1/2+\delta-\operatorname{Re}\rho_i>0$ (`P.M30363:205–242`).
