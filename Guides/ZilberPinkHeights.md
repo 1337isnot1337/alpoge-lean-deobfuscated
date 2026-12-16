@@ -521,7 +521,33 @@ then uses `h.form`. To prove that equality, the proof uses two
 `holo`, `wt`, `inv` and `bdd`. So the model transport changes no bound
 and no equation data. It only restates which forms count.
 
-This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the `body` and `mixed_*_eq` equivalence proofs for separate treatment.
+**The three-conjunct equivalence.** `body`
+([`Statements.ZilberPinkHeightsDefinitions 128–137`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L133-L142))
+is the equivalence between the public three conjuncts at $L$ and the
+internal three conjuncts at `toL L`, at the same $J_0$, $\theta$, $\Gamma$, $M$,
+$s$ and $\zeta$. The conjuncts are a projective model for
+the intersection of $\Gamma$ with the level-$M$ congruence subgroup and size
+`ackermannBound s`, a `ModelBound` at $\zeta$ with parameters `towerBound n r` and $r$ for $r=\mathrm{ackermannBound}^{[2]}(s)$, and `OptimalHeights` at
+$b\mapsto\mathrm{ackermannBound}^{[12]}(b+s)$.
+
+The proof is five rewrites and one congruence step.
+`pure_model_bound_eq`
+([`Statements.ZilberPinkHeightsDefinitions 116–120`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L121-L125))
+and `subgroup_bounds_of_equation_height`
+([`Statements.ZilberPinkHeightsDefinitions 122–126`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L127-L131))
+identify the second and third predicates with `ModelBound2` and
+`optimalSubsetBounds`. The equality `om`
+([`Statements.ZilberPinkHeightsDefinitions 91–94`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L96-L99))
+identifies `towerBound` with `SampleDomain` inside the second bound.
+The last two rewrites, `ackermannBound2` and `level2`, are `rfl`
+equalities for the bound function and the congruence subgroup.
+
+After those rewrites the second and third conjuncts match literally.
+The closing term is `and_congr (modularModel L J₀ _ θ _ _) Iff.rfl`.
+Only the first conjunct uses the model equivalence. Every Ackermann
+argument is the same on both sides, so this step changes no bound.
+
+This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. The `mixed_*_eq` equivalence proofs remain separate.
 
 ## Pure callers: the pair construction and the reduction inputs
 
