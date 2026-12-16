@@ -983,6 +983,16 @@ The eight components and their theorems, in order:
 7. **`involutionCharacterSplit`:** for $c$ with $c^2=1$ there are natural numbers $a,b$ with $\chi(1)=a+b$, $\chi(c)=a-b$ and $a$ at least the invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L66-L69), `P.M41277 60–63`; [`involution_character_decomp`](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L21), `P.M75350 16`).
 8. **`inducedRepresentationExists`:** a representation of a subgroup has an induced representation with the induced character and the same invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`; [`inducedRepresentationExists_holds`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
 
+### Proof trace: summing the induced powers (`P.M65693`)
+
+The fourth component, `sum_induced_powers_eq_induced_ker` (`w006355`), sets $n=\operatorname{ord}(\psi)$. This is positive because $h^{|H|}=1$ for each $h\in H$, hence $\psi^{|H|}=1$. Each value $\psi(h)$ is an $n$-th root of unity. Its geometric sum over $0\le j<n$ is $n$ on $\ker\psi$ and zero elsewhere ([the order and geometric sum](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L22-L37), `P.M65693 17–32`).
+
+The proof counts $\sum_{h\in H}\sum_{j<n}\psi(h)^j$ twice. The geometric sum gives $n|\ker\psi|$ ([counting by group elements](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L51-L58), `P.M65693 46–53`). In the opposite order, only $j=0$ contributes: every power with $0<j<n$ is a nontrivial character, whose sum over $H$ is zero by `sum_hom_units_eq_zero`. Thus the double sum is $|H|$, giving $n|\ker\psi|=|H|$ ([counting by character powers](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L38-L69), `P.M65693 33–64`).
+
+Write $K$ for the image of $\ker\psi$ under the inclusion $H\hookrightarrow G$. It has the same cardinality as the kernel ([the kernel in the ambient group](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L70-L76), `P.M65693 65–71`). Now fix $g$ and exchange the sum over powers with the sum over conjugating elements $x$. For each $x$, the powers contribute $n$ if $x^{-1}gx\in K$ and zero otherwise, including when the conjugate is outside $H$. The induction formula divides by $|H|$, so the factor becomes $n/|H|=1/|K|$. This is exactly the normalization for $\operatorname{Ind}_K^G 1$ ([the pointwise sum and normalization](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L77-L94), `P.M65693 72–89`).
+
+The off-critical-line proof uses this identity as its `inducedPowerSum` hypothesis to group the completed factors associated with the powers of $\psi$ ([grouping the completed factors](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L53-L55), `P.M73415 41–43`).
+
 ### Proof trace: averaging an induced linear character (`P.M05021`)
 
 The fifth component, `averageInducedCharacter_eq_ite` (`w400534`), starts with the [induction formula](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L30) (`P.M41277 20–24`): for each $g$ it sums $\psi(x^{-1}gx)$ over $x\in G$ for which $x^{-1}gx\in H$, and divides by $|H|$.
