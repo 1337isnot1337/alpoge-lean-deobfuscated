@@ -263,6 +263,266 @@ For the final inequality take $h=32(g+1)^2$ and $R=\operatorname{ack}(5,(\operat
 
 Finally `P.M84879 111–130` applies the matrix argument inside a stronger two-variety theorem. The public proof takes the second variety equal to the first and projects the fifth of six conjuncts (`P.M21270 73–78`, `P.M29306 99–116` and `Statements.TorsionConjectureProved 32–45`). The separate assertion about CM numbers is paired with that projection.
 
+## Pinpointed assemblies: specialization, CM-fixed counting, and the Ackermann scale
+
+The chains below are proved in the reading edition from the inputs named
+in each case: specialization is definitional, counting takes $\Phi$, $r$, $c$
+and the matrix multiplier as hypotheses, and Ackermann takes growth lemmas
+from imported `GrowthBounds`. Traced: consumption, order of choices, bounds.
+
+### Specializing the two-variety theorem to the pair $(A,A)$
+
+For a number field $K$ with $[K:\mathbb Q]\le d$ and $\dim A,\dim B\le g$, the two-variety statement has six conjuncts at the common
+bound `bound g d`, where `bound g d = (ack 6 (g+9) * d) ^ ack 6 (g+9)`
+([public statement](../Edition/Statements/TorsionConjecture.lean#L43),
+[imported copy](../Edition/P/AdditionalResults/L/LatticeOrdersAndComplexStructures.lean#L15)):
+`KernelCardBounds`, `GaloisMapsLiftToHom`, `StableSubgroupProjector`,
+`GaloisSpansEndomorphisms`, `importedTorsionCM`, and `LadicPrimeBound`
+([six conjuncts](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L81)).
+The kernel conjunct works both over $K$ and after base change. In each case, if a morphism with finite
+geometric kernel exists, one exists with kernel cardinality at most the bound (see [line 48](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L48-L48));
+the torsion conjunct is the pair of `encard` bounds defining
+`importedTorsionCM`
+([lines 62–64](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L62-L64));
+the last conjunct bounds a prime $\ell$ from a prime-power fixed-point
+hypothesis when $\dim A\ne0$
+([lines 66–68](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L66-L68)).
+
+Specialization is one term. With $B:=A$ both dimension hypotheses are the
+single `hg : A.dim2 ≤ g`, and the fifth conjunct is extracted by
+$\mathtt{(h\ g\ d\ K\ A\ A\ hd\ hg\ hg).2.2.2.2.1}$. Since `∧` associates
+right, the four `.2`s discard `KernelCardBounds`, `GaloisMapsLiftToHom`,
+`StableSubgroupProjector`, `GaloisSpansEndomorphisms` in order, and `.1`
+selects `importedTorsionCM` from `importedTorsionCM ∧ LadicPrimeBound`
+([specialization term](../Edition/Statements/TorsionConjectureProved.lean#L45-L46)).
+No bound is weakened: the same `bound g d` is used, and the discarded
+conjuncts are assembled from shared inputs below. The sixth uses the fifth.
+
+Transport to the public statement is definitional. The six public and
+imported definitions (`Algebraic`, `Ground`, `specMap`, `bound`, `IsCM`,
+`CMFieldProperties`) are equal by `rfl`
+([definitions_eq](../Edition/Statements/TorsionConjectureProved.lean#L15-L22)).
+The variety structures are converted field-by-field (`toGrp`, `proper`,
+`integral`) in both directions, and both round trips are `rfl`
+([conversions](../Edition/Statements/TorsionConjectureProved.lean#L24-L37)).
+Hence `Torsion ↔ Clause` is proved by applying the hypothesis in one
+direction and the conversion in the other
+([torsionIffImportedClause](../Edition/Statements/TorsionConjectureProved.lean#L42-L43)),
+and the full public statement factors as
+`Statement ↔ Clause ∧ (type of cmFieldPropertiesProof)` by
+`and_congr torsionIffImportedClause Iff.rfl`
+([iff](../Edition/Statements/TorsionConjectureProved.lean#L48-L49)).
+The theorem is then the pair of the specialized clause and the CM-field
+proof ([published_result](../Edition/Statements/TorsionConjectureProved.lean#L51-L52)).
+
+It remains to see where `twoVarietyResultProof` comes from.
+`two_variety_result_of_hypotheses` proves it from a `CombinedHypotheses`
+record `o` (twenty named fields, including `num`, `fifth_supplement_of_cm_action`
+and `fixed_torsion_bound_of_cm_properties`
+([record](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L17-L37))).
+Inside the proof, the scale $R$ is chosen from `o.num.2.2 g`
+([line 117](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L116-L118)),
+the intermediate bounds are derived from `scale2 99 R d ≤ bound g d`
+([lines 68–70](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L68-L70)),
+and the counting hypothesis
+`scale2 61 R d ^ card (symplecticIndex A.dim2) ≤ bound g d` is obtained
+from the level-bound component of `o.num`
+([lines 126–128](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L126-L128)).
+The pair-bounds conclusion `P` is raised from `scale2 61 R d` to
+`bound g d` by `.mono` ([line 128](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L128-L128)),
+and the fifth component of the final tuple is
+`o.fifth_supplement_of_cm_action … hr hc w P.tor`, i.e. the
+$X^{\mathrm{card}}\le Y$ counting reduction of the next section applied to
+the `tor` field at level `scale2 61 R d`
+([line 131](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L131-L131)).
+The returned tuple is exactly the six conjuncts, in order: the kernel
+pair, the lift, the projector, the spanning statement, `T`, and finally
+`fixed_torsion_bound_of_cm_properties … T`
+([lines 132–135](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L132-L135)).
+The record `o` itself is assembled by named one-line proofs
+(`fifth_supplement` from `P.fifth_supplement_of_cm_action`,
+`cmFieldPropertiesProof` from `P.cm_field_properties`,
+`common_statement_consequence` from
+`P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
+finally `combined_hypotheses` and
+`twoVarietyResultProof := two_variety_result_of_hypotheses combined_hypotheses`)
+([assembly lines 103–105](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L103-L105),
+[lines 116–121](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L116-L121)).
+Those named proofs are inputs here; the specialization and tuple
+assembly above are what is proved in these two files.
+
+The CM-field conjunct paired in `published_result` is proved directly.
+For a root of unity $\zeta$ with $\zeta^n=1$ for some $n>0$, `‖e ζ‖ = 1` by
+`Complex.norm_eq_one_of_pow_eq_one`, and the witness $y=\zeta^{-1}$
+satisfies $e(y)=\overline{e(\zeta)}$ by `map_inv₀` and
+`Complex.inv_eq_conj`
+([root-of-unity case](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L15-L19)).
+For a totally real field the witness is $x$ itself: the embedding
+$e\circ\mathrm{algebraMap}$ is real by
+`IsTotallyReal.complexEmbedding_isReal`, so $e(x)$ is a real cast and is
+fixed by conjugation
+([totally-real case](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L21-L26)).
+For a CM field the witness is the field's own `complexConj`, transported
+along the same embedding by `IsCMField.complexEmbedding_complexConj`
+([CM case](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L27-L31)).
+Only the first conclusion is consumed by the sixth conjunct:
+`fixed_torsion_bound_of_cm_properties` uses `hW.1 ζ hζ` to put the CM-fixing subgroup
+inside the roots-of-unity-fixing subgroup. This enlarges the fixed set and bounds $\ell$
+by the CM-fixed `encard` in `hT.1`
+([enlargement](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L99-L107)).
+The bound $\ell\le\#\mathrm{Fix}$ is orbit counting: for a finite $p$-group
+$S$ on $(\mathbb Z/p)^\beta$ with $\beta$ finite and nonempty and $0$ fixed,
+$|\mathrm{Fix}|\equiv|(\mathbb Z/p)^\beta|\equiv0\pmod p$ and the fixed set
+is nonempty, so its positive cardinality is at least $p$
+([prime_le_encard_fixed_points](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L40-L54));
+the $p$-group is the image of $H$ under the modular permutation action,
+which is a $p$-group because for each $s\in H$ some $s^{p^k}$ fixes every $p$-torsion point
+([lines 69–76](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L69-L76)).
+
+### From CM-fixed points to coordinates: the factorial re-application
+
+The counting reduction has the form: given a level structure $\Phi$
+($L$, the torsion family $t$, its parametrization property, and the Galois
+law $\mathrm{act}_2\,s\,(t_n p)=t_n(\rho_n(s)p)$,
+[lines 38–42](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L38-L42)),
+an embedding-compatible $r$, the endomorphism $c$ induced by complex conjugation, a bound
+$X^{\#\mathrm{indices}}\le Y$, and the matrix assertion `DiagonalTorsion`
+at $X$ — for every $n>0$ some $0<N\le X$ kills every $p$ with
+$\rho_n(r(c\,s))p=\rho_n(r(s))p$ for all $s$
+([lines 91–92](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L91-L92)) —
+conclude `importedTorsionCM Y A`
+([TorsionCountReduction](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L63-L64)).
+Everything in this subsection is proved from those hypotheses; their
+existence is the input.
+
+Let $U$ be the set of CM numbers. First, $r(c\,s)$ and $r(s)$ agree on $U$. If $y$ witnesses
+$x\in U$, i.e. $e(y)=\overline{e(x)}$ for all embeddings, then applying
+this at $e\circ r(s)$ gives $e(r(s)y)=\overline{e(r(s)x)}$, and the
+four-step calculation
+$e(r(c\,s)x)=(c\,s)(e(x))=\overline{s(\overline{e(x)})}
+ =\overline{e(r(s)y)}=e(r(s)x)$
+followed by injectivity of $e$ gives $r(c\,s)x=r(s)x$
+([apply_conj_eq_of_fixed](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L21-L29)).
+Consequently $(r\,s)^{-1}r(c\,s)$ fixes $U$ pointwise
+([lines 35–36](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L35-L36)).
+If $P=t_n(p)$ is fixed by every $U$-fixing automorphism, the Galois law
+$\Phi.\mathrm{law}$ and injectivity of $t_n$ give
+$\rho_n((r\,s)^{-1}r(c\,s))p=p$, and inserting
+$(r\,s)(r\,s)^{-1}$ before $r(c\,s)$ (`mul_inv_cancel_left`), using
+`map_mul`, multiplicativity of reduction mod $n$, and
+`mulVec_mulVec`, yields
+$\rho_n(r(c\,s))p=\rho_n(r(s))p$
+([mul_vec_eq_of_cm_fixed_torsion](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L37-L43),
+[reduction is multiplicative](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L15-L17)).
+This is the hypothesis of the matrix assertion, with the comap record
+$\Phi.L.\mathrm{comap2}\ r$.
+
+The factorial step is inside `fifth_supplement_of_cm_action`. It first
+fixes $m=X!$ and obtains the common multiplier $N$ at level $m$ from the
+matrix assertion ([lines 74–75](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L74-L75)).
+It also proves a `key` lemma: every CM-fixed $P$ with $P^n=1$ is
+$t_n(p)$ for some $p$ satisfying the matrix equality — existence of $p$
+is the range characterization of the torsion parametrization
+([line 23](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L22-L23)),
+applied via `(Φ.tEmbedding n).2`
+([key lemma](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L76-L82)).
+For the inclusion of the CM-fixed torsion set in $t_m$-coordinates, apply
+`key` at $n_0=\mathrm{orderOf}\,P$ (positive since $P$ has finite order),
+then apply the matrix assertion again at $n_0$ to get
+$0<N_{n_0}\le X$ with $P^{N_{n_0}}=1$ via `map_pow` and `ofAdd_nsmul`
+([lines 87–90](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L87-L90)).
+Since $N_{n_0}\mid X!$ (`Nat.dvd_factorial`), $P^{X!}=1$ by
+`pow_mul`, so `key` at $m$ writes $P=t_m(p)$, and the level-$m$
+multiplier $N$ gives `N • p = 0` coordinatewise
+([lines 91–95](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L91-L95)).
+Hence the whole CM-fixed torsion set is contained in the image of the finite set
+of $p$ with $N{\cdot}p=0$ in every coordinate
+([lines 83–85](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L83-L85)).
+
+Counting that finite set uses only $0<N\le X$ and $X^{\#}\le Y$: each
+coordinate contributes at most $N$ residues killed by $N$
+(`IsAddCyclic.card_nsmul_eq_zero_le`), the product over all coordinates
+is at most $N^{\#}$, and raising $N\le X$ to the $\#$ gives
+$N^{\#}\le X^{\#}\le Y$; `Set.encard` monotonicity and
+`Set.encard_image_le` turn the inclusion into
+$\#\{P\ \mathrm{torsion\ and\ CM\!-\!fixed}\}\le Y$
+([lines 96–105](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L96-L105)).
+The rational bound is a subset argument, not a recount. Base change
+$P\mapsto P\circ\mathtt{prob}\,K$ from $K$-points to geometric points is
+injective because a flat surjective structure map is an epimorphism and
+`cancel_epi` applies
+([lines 48–53](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L48-L53));
+it preserves finite order (`pow` transport) and lands in CM-fixed points
+because every arithmetic automorphism fixes a base-changed point (the
+same `s.commutes` computation as in the definition of `act2`)
+([lines 55–66](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L55-L66)).
+Therefore `#A(K)_tors = #(image) ≤ #(CM-fixed set) ≤ Y` by
+`InjOn.encard_image` and `Set.encard_le_encard`
+([lines 106–112](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L106-L112)).
+Note the order of quantifiers that makes this work: $N_{n_0}$ and $N_m$
+depend on $n_0$ and $m$ respectively, but $N_m\le X$ is chosen before $P$,
+before $n_0$, and before any coordinate — which is why one finite set at
+the single level $X!$ bounds all CM-fixed torsion.
+
+### Assembling `ack 6 (g + 9)`
+
+Write $W_a(R,t)=(t+2)^{E(a,R)}$ for the scale (`scale2` in Lean, unfolded
+in every proof below). The numerical package proved in
+`AckermannGrowthBounds` is the conjunction `NumericalBounds`. Under `ContainsSpecialLinear2 R` it gives the nesting
+rule $X\le W_b(R,Y)\Rightarrow W_a(R,X)\le W_c(R,Y)$ for $a,b<c$
+([line 66](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66-L66)),
+the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key existence claim
+([lines 67–69](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L67-L69)):
+for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
+$W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
+three components (`nested_bound_le_higher_level`, `level_bound_properties`,
+`exists_scale_le_bound`) from the imported growth lemmas
+([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
+the assembly supplies them as `o.num`, and derives
+$W_{61}(R,d)\le\mathrm{bound}$ and
+$W_1(R,W_{61}(R,d))\le\mathrm{bound}$ from $W_{99}$ by two applications of
+the nesting rule ([intermediate bounds](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L68-L70)).
+
+The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
+$H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
+([lines 92–104](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)).
+Its proof first shows `ContainsSpecialLinear2 (ack 5 (H+99))` from the
+computed values $\mathrm{ack}\,4\,0=13$, $\mathrm{ack}\,4\,1=65533$ and
+$\mathrm{ack}\,5\,1=\mathrm{ack}\,4(\mathrm{ack}\,4\,1)$
+([lines 15–22](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L15-L22)),
+then discharges the three `Sc` conditions by monotonicity of `ack 5`,
+of factorials, and the `Le 99` combinators (`Le.pairSub`, `Le.add`,
+`Le.mul`, `Le.pow`) fed with $h'\le H\le\mathrm{ack}\,5(H+99)$.
+
+The exponent bound $E(99,R)\le\mathrm{ack}\,6(g+9)$ is a six-step climb in
+`iterated_exp_le_ack_six`. The hypothesis
+$32(g+1)^2+99\le\mathrm{ack}\,6(g+2)$ is obtained from
+`change_support_weight_bound`: `Le 99 (ack 6 g) (32(g+1)^2+99)` by the
+same combinators from $g\le\mathrm{ack}\,6\,g$, a tower bound
+(`tower_le_ack_four3`), and $n+99\le\mathrm{ack}\,5\,n$ from
+`ack_two` and `ContainsSpecialLinear2`
+([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28),
+[lines 108–113](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L108-L113)).
+Each further application of $\mathrm{ack}\,5(\mathrm{ack}\,6\,k)=
+\mathrm{ack}\,6(k+1)$ ([line 13](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L13-L13))
+raises the index by one: $s_2$ gives
+$\mathrm{ack}\,5(32(g+1)^2+99)\le\mathrm{ack}\,6(g+3)$, and the factorial
+step gives $(\mathrm{ack}\,5(\cdots))!+1197\le\mathrm{ack}\,6(g+5)$
+([lines 114–119](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L114-L119)).
+The final calculation is
+$E(99,R)\le\mathrm{ack}\,5((\mathrm{ack}\,5(\cdots))!+999+2\cdot99)
+ \le\mathrm{ack}\,5(\mathrm{ack}\,6(g+5))=\mathrm{ack}\,6(g+6)
+ \le\mathrm{ack}\,6(g+9)$,
+where the first inequality is the imported `iterate_le_ack_five` and
+$999+2\cdot99=1197$ matches the factorial step
+([lines 120–123](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L120-L123)).
+Finally, for $d>0$, $d+2\le\mathrm{ack}\,6(g+9)\cdot d$ because
+`ContainsSpecialLinear2 (ack 6 (g+9))` (unfolded and closed by
+`nlinarith`), and monotonicity in base and exponent gives
+$W_{99}(R,d)=(d+2)^{E(99,R)}\le(\mathrm{ack}\,6(g+9)\cdot d)^{\mathrm{ack}\,6(g+9)}
+ =\mathrm{bound}(g,d)$
+([lines 125–130](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L125-L130)).
+
 For the common-level argument, use [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 2 and the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
