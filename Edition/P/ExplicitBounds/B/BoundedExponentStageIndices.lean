@@ -18,7 +18,7 @@ def StageIndex.exponent4 (f : StageIndex B s A) (i : Fin s) : ℤ := (f.2.2 i).1
 
 def StageIndex.shift (f : StageIndex B s A) : ℕ := if f.2.1 = 0 then 0 else 1
 
-def StageIndex.stageWeight4 (l c W : ℕ) (f : StageIndex B s A) : ℕ :=
+def StageIndex.stageWeight (l c W : ℕ) (f : StageIndex B s A) : ℕ :=
   if f.2.1 = 0 then (if f.exponent4 = 0 then 0 else min (l + c + ∑ i, (f.exponent4 i).natAbs) W)
   else W
 
