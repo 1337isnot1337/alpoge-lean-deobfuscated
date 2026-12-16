@@ -303,6 +303,136 @@ apply h <;> assumption
 
 Summary of proved vs. imported in this chain. Proved locally: the entry adapter (§2.1), both transports in `P.M46015` (§2.3), the `.1` projection in `P.M33361` (§2.4), and the two applications in `P.M25770` (§2.2). Definition-only: `P.M78596`, the predicates in `P.M46015`/`P.M33361`, and `P.M69241`’s specification type. Wired theorems applied, not proved at the site: `curveFieldComparison`, `w067410`’s lift to `ack 18`, `lifted_vojta_height_bound`, `quantitative_bounds_of_pipeline` with its `assemble_curve_reductions` close, and — next section — `assemble_model_height_bounds` itself.
 
+## Proof chain 3 · Inside `P.M69241`: near-minimal height, the two `P.M25834` estimates, and why only the point cutoff is genus-only
+
+Archive project-08 ranges below (the project-03 restored copies of `P.M69241` and `P.M25834` are textually identical, checked by diff). Reading ranges are linked. In this section `a := G n` and `b := G (n + 2a)` are local abbreviations for readability, not Lean names; `hP` is `height2 P` for the near-minimal model `P` selected in §3.2, and `Λ := a * (1 + hP + e₁)` is the height budget called `w940399`/`heightBudget` in the proof.
+
+### 3.1 The two arithmetic inputs are definitions in `P.M25834`, evaluated at places by `residueValue`
+
+Evaluation at a place is defined once, at archive `P.M25834` line 17, reading [`residueValue` line 24](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L24-L24):
+
+```lean
+def residueValue (O : points2 F K) (f : K) : F :=
+  if h : f ∈ O.1 then (O.2.2 f h).choose else 0
+```
+
+Here `O.2.2` is the second component of `points2`, `∀ y ∈ O, ∃ c : F, O.valuation (y − algebraMap F K c) < 1` (§1.2), so `.choose` picks a residue representative in `F`. If `f ∉ O` — a pole at that valuation ring — the value in `F` is defined to be `0`, so `ht (residueValue O f)` is the height of that conventional value, never an infinite quantity. Every height of an evaluation below is `ht (residueValue O t)` or `ht (residueValue O y)`.
+
+The degree bound that resets every model in this argument is archive line 65, reading [`modelDegreeBound` line 74](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L74-L74): `modelDegreeBound g := 12 * g ^ 3`. In `P.M69241` the proof sets `n := modelDegreeBound (genus2 F K)` (archive line 139, reading line 144), and the private lemma `twelve_mul_cube_le_growth` (archive lines 81–86, reading [lines 86–91](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L86-L91)) shows `n ≤ G g` for `2 ≤ g`, via `12 g ^ 3 ≤ (g + 2) ^ 4 ≤ (g + 2) ^ (g + 2) ≤ G g`, the last step being the `Good G` lower bound. This one inequality — degree bound controlled by `G` at the genus alone — is the seed of every genus-only threshold below.
+
+The first estimate, archive `P.M25834` lines 164–168, reading [`LargeHeightPointCountBound` lines 179–183](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L179-L183), says: for any `N`, `Q`, `err` with `DenseRelativeHeightBound N Q err`, any `F K P t y g g'` with `IsCurveFunctionField`, `2 ≤ genus2`, `importedIsModel P t y`, `DegreeLe2 P g`, `G g ≤ g'` and `Q g' d`,
+
+```text
+{O | G g * (1 + height2 P + max 0 (err g' d (log |discr F|))) < ht (residueValue O t) + ht (residueValue O y)}.encard ≤ G (g + N g').
+```
+
+Call the set on the left `Bad`. Note three things: the `max 0 (err …)` truncation inside the threshold; that the right-hand bound `G (g + N g')` mentions neither `height2 P`, nor `err`, nor `d` except through the hypothesis `Q g' d`; and that with `Q := fun _ _ => True` the hypothesis `Q g' d` is `trivial` for every `d`.
+
+The second estimate, archive lines 170–176, reading [`SmallModelAndPointExistence` lines 185–191](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L185-L191), says: under the same `DenseRelativeHeightBound N Q err`, for `P t y g k g' H E T` with `IsCurveFunctionField`, `2 ≤ genus2`, model, `DegreeLe2 P g`, `height2 P ≤ H`, `∀ O ∈ T, ht (residueValue O t) ≤ H`, `G (g + k) ≤ g'`, `Q g' d`, `G (g + k + N g') < T.encard`, and
+
+```text
+H / (k + 1) + G g * max 0 (err g' d (log |discr F|)) + G (g + k) ≤ E,
+```
+
+there is a new model `(∃ P' t' y', importedIsModel P' t' y' ∧ DegreeLe2 P' (modelDegreeBound genus) ∧ height2 P' ≤ E)` **and** a place `O ∈ T` with `ht (residueValue O t) + ht (residueValue O y) ≤ G g * height2 P + E`. Two features matter. First, `E` is a hypothesised ceiling: a caller may instantiate `E` as the left-hand expression itself and close that hypothesis by `le_rfl`. Second, the new model’s degree is reset to `modelDegreeBound` of the genus — i.e. to `n` — whatever `g, k, g'` were. `P.M69241` uses only the first conjunct and discards the place with `-`.
+
+Both are `Prop`-valued definitions in `P.M25834`; no proof terms occur there. In `P.M69241` they enter as hypotheses `hL` and `hK` of `ModelHeightBounds` (§3.3). Their unconditional supply in the full pipeline is by the large/small place assemblies of §2.5; inside `P.M69241` the argument is exactly as strong as those two hypotheses.
+
+### 3.2 `exists_model_height_near_inf` (archive lines 19–39): well-ordering the natural-number height bounds
+
+The private statement (archive lines 19–23, reading [lines 24–28](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L24-L28)) is: if there exists one model of degree `≤ n` in `K`, then there exists one, still of degree `≤ n`, whose height satisfies, for every competing model `P'` of degree `≤ n` in the same `K`,
+
+```text
+height2 P ≤ max 0 (height2 P' + 1).
+```
+
+Proof, step by step (archive lines 24–39, reading [lines 30–44](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L30-L44)):
+
+1. **An integer bound exists.** From the given model, `exists_nat_ge (height2 P)` supplies `k : ℕ` with `height2 P ≤ (k : ℝ)`, so `hP : ∃ k : ℕ, ∃ P t y, model ∧ DegreeLe2 P n ∧ height2 P ≤ k` holds (lines 25–29).
+2. **Take the least such integer.** `obtain ⟨P, t, y, hm, hd, hk⟩ := Nat.find_spec hP` (line 30) gives a model whose height is at most `(Nat.find hP : ℝ)`. `Nat.find` is well-ordering on `ℕ`: `Nat.find hP` is the *least* natural number for which a degree-`≤ n` model of height `≤ k` exists. This is the whole selection principle — heights are real numbers with no minimum in general, but their natural-number ceilings are well-ordered.
+3. **Case `Nat.find hP = 0`.** Then `hk` gives `height2 P ≤ 0` after `Nat.cast_zero`, and `le_max_of_le_left hk` closes `height2 P ≤ max 0 (height2 P' + 1)` (lines 32–34). This case is why the conclusion carries `max 0 (…)` rather than a bare `height2 P' + 1` with a sign hypothesis.
+4. **Case `Nat.find hP > 0`.** `Nat.find_min hP (show Nat.find hP − 1 < Nat.find hP by omega)` says no degree-`≤ n` model has height `≤ ((Nat.find hP − 1 : ℕ) : ℝ)`; applied to `P'` this gives `¬ height2 P' ≤ ((Nat.find hP − 1 : ℕ) : ℝ)`. Rewriting the cast subtraction (`Nat.cast_sub`, `1 ≤ Nat.find hP`) and `not_le` yields `(Nat.find hP : ℝ) − 1 < height2 P'`; with `hk : height2 P ≤ (Nat.find hP : ℝ)`, `linarith` gives `height2 P ≤ height2 P' + 1 ≤ max 0 (height2 P' + 1)` via `le_max_of_le_right` (lines 35–39).
+
+The `+1` is exactly the integrality gap: a competitor is excluded only below the integer `Nat.find hP − 1`, while the selected model may have height up to the integer `Nat.find hP`. At the use site in the main proof this is converted to the cleaner `height2 P ≤ height2 P' + 1` (archive lines 185–186, reading [lines 190–191](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L190-L191)) by transitivity through `max_le`: `max 0 (height2 P' + 1) ≤ height2 P' + 1` because `0 ≤ height2 P' + 1` (`linarith` from the private `height_nonneg`, archive line 184, reading [lines 20–22](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L20-L22)) and equality in the second component. Note what the selection does **not** give: any a-priori bound on `hP` itself. The starting model from `HasGaussianFiltrationModel` (§3.3) has degree `≤ n` and some finite height; near-minimality is a comparison property, used only at the end to eliminate `hP` (§3.6).
+
+### 3.3 Main theorem setup (archive lines 132–148): hypotheses, near-minimal start, and the first estimate instantiated
+
+`w831048 : w981062` (archive lines 131–132, reading [`assemble_model_height_bounds` lines 137–138](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L137-L138)) proves `ModelHeightBounds`, defined as `HasGaussianFiltrationModel modelDegreeBound → ∀ G G', Lift G G' → LargeHeightPointCountBound G → SmallModelAndPointExistence G → UnrestrictedDenseHeightBound G → BoundedModelOfManyPoints G'` ([CurvesProofDependencyStatements lines 68–69](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L68-L69)). `Lift G G'` unfolds to `Good G ∧ ∀ b, G^[99] b ≤ G' b` ([EffectiveGrowthAndPolynomialPredicates line 19](../Edition/P/Vojta/E/EffectiveGrowthAndPolynomialPredicates.lean#L19-L21)), destructured as `⟨hG, hGG'⟩`. `HasGaussianFiltrationModel n` supplies, for a curve function field of genus `≥ 2`, *some* model of degree `≤ n genus` with no height control ([CurveSpecializationAndHeightReductions lines 112–113](../Edition/P/Consequences/C/CurveSpecializationAndHeightReductions.lean#L112-L113)).
+
+The intro pattern (archive line 133) names, in order: the Gaussian-model hypothesis `hInitial`, `G G'`, the lift, `hL` (large-height estimate), `hK` (small-model estimate), `hF` (unrestricted dense bound), then `F`, its instances, `K`, its instances, `hReduction : IsCurveFunctionField F K`, `hg2 : 2 ≤ genus2 F K`, and `hN : G' genus < (points2 F K).encard` — the many-points hypothesis of the goal `BoundedModelOfManyPoints G'`. Then (archive lines 136–137, reading [lines 141–142](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L141-L142)): obtain an initial model `P₁` from `hInitial F K hReduction hg2`, and apply `exists_model_height_near_inf` to get `P, t, y` with the near-minimal property, which is retained as `hModelAux`/`w159613` for §3.6. The proof then sets (archive lines 139–146, reading [lines 144–151](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L144-L151)):
+
+```text
+n = 12g³,  d = finrank ℚ F,  L = log |discr F|,
+e₁ = max 0 ((G (G n + d) : ℝ) * (1 + L)) = max 0 ((G (a + d) : ℝ) * (1 + L)),
+Λ = (G n : ℝ) * (1 + height2 P + e₁) = a * (1 + hP + e₁),
+T = {O : points2 F K | ht (residueValue O t) ≤ Λ}.
+```
+
+Here `e₁` depends on `F` through both `d` and `L`, and `hP` is the height of the selected model for this `F, K`; `a = G n` depends only on the genus `g` (through `n = 12g³`). The first estimate is instantiated (archive lines 143–144, reading [lines 148–149](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L148-L149)) as `hL G (fun _ _ => True) (fun g d L => (G (g + d) : ℝ) * (1 + L)) hF F K P t y n (G n) hReduction hg2 hm hdP le_rfl trivial`. Reading off §3.1: `N := G`, `Q := True`, `err g d L := G (g + d) * (1 + L)`, dense-bound hypothesis `hF` (which is definitionally that `DenseRelativeHeightBound`), `g := n`, `g' := G n = a`; the side hypotheses are `le_rfl : G n ≤ G n` and `trivial`. The conclusion is `Bad.encard ≤ G (n + G (G n))`, i.e. `Bad.encard ≤ G (n + G a)`, where now `Bad`’s threshold is `a * (1 + hP + max 0 (err a d L))` and `err a d L = (G (a + d) : ℝ) * (1 + L)`, so the threshold is exactly `Λ` by the definition of `e₁`. **The bound `G (n + G a)` is genus-only although the set `Bad` is cut out by the `F`-dependent number `Λ`.** That separation is the mechanism of the whole proof.
+
+### 3.4 Many points force `T` large (archive lines 147–175): a genus-only cutoff
+
+First the counting bound (archive lines 147–148, reading [lines 152–153](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L152-L153)): `G (n + G (G n)) + G (n + 2 * G n + G (G (n + 2 * G n))) ≤ G' genus`, proved as `(nested_growth_sum_le_iterate hG (twelve_mul_cube_le_growth hG hg2)).trans (hGG' _)`. In `a, b` notation the two summands are `G (n + G a)` and `G (n + 2a + G b)`. The private lemma (reading [lines 93–94](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L93-L94)) bounds their sum by `G^[99] b₀` for any `b₀` with `n ≤ G b₀`; here `b₀ := genus` via `twelve_mul_cube_le_growth`, and `hGG'` converts `G^[99] genus ≤ G' genus`. Every argument occurring — `n = 12g³`, `a = G n`, `b = G (n + 2a)`, `G a`, `G b` — is built from the genus by iterated application of `G`; `d`, `L`, `hP` and `Λ` do not occur.
+
+Then `hGrowthLtEncard` (archive lines 149–175, reading [lines 154–180](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L154-L180)) proves `((G (n + 2a + G b) : ℕ) : ℕ∞) < T.encard` by contradiction. If `T.encard ≤ (G (n + 2a + G b) : ℕ∞)`, then every place lies in `T ∪ Bad`: for `O ∉ T`, `ht (residueValue O t) > Λ` by `not_le`, and `ht (residueValue O y) ≥ 0` by the private `ht_nonneg`, so `linarith` puts `O ∈ Bad` (lines 152–161). Hence `(points2 F K).encard = (univ).encard ≤ T.encard + Bad.encard ≤ G (n + 2a + G b) + G (n + G a) ≤ G' genus` as elements of `ℕ∞`, the last step by casting the sum bound above (`omega` only commutes the summands). This contradicts `hN : G' genus < (points2 F K).encard`. So more than `G' genus` places force more than `G (n + 2a + G b)` places with `ht (residueValue O t) ≤ Λ` — a statement whose numerical threshold is genus-only, about a set defined using `Λ`.
+
+### 3.5 The second model (archive lines 176–186): the small-model estimate instantiated at `k = 2a`, `H = Λ`
+
+Preliminaries (archive lines 176–180, reading [lines 181–185](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L181-L185)): `1 ≤ (G n : ℝ)` from `b < G b` (`Good`); `0 ≤ e₁` by `le_max_left`; and `height2 P ≤ Λ` by `nlinarith` after unfolding `Λ = a * (1 + hP + e₁)`, using `hP ≥ 0` and `e₁ ≥ 0`. This last fact is the `height2 P ≤ H` hypothesis of the second estimate with `H := Λ`.
+
+The application (archive lines 181–183, reading [lines 186–188](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L186-L188)) is `hK G (fun _ _ => True) (fun g d L => (G (g + d) : ℝ) * (1 + L)) hF F K P t y n (2 * G n) (G (n + 2 * G n)) Λ _ T …`. Instantiation against §3.1: `N := G`, `Q := True`, same `err`, `g := n`, `k := 2a`, `g' := b = G (n + 2a)`, `H := Λ`, `T` as above, and `E` left as an underscore to be inferred from the final `le_rfl`. The hypotheses check in order: curve field, genus `≥ 2`, model, `DegreeLe2 P n`, `height2 P ≤ Λ` (above), `∀ O ∈ T, ht (residueValue O t) ≤ Λ` (the definition of `T`, supplied as `fun O hO => hO`), `G (n + 2a) ≤ b` by `le_rfl`, `Q` by `trivial`, and `G (n + 2a + G b) < T.encard` — exactly `hGrowthLtEncard`. The final `le_rfl` forces
+
+```text
+E = Λ / (2a + 1) + a * max 0 (err b d L) + (b : ℝ)
+  = Λ / (2a + 1) + a * max 0 ((G (b + d) : ℝ) * (1 + L)) + b.
+```
+
+The first conjunct of the conclusion gives `P', t', y'` with model, `DegreeLe2 P' n` (reset to `n`, not to `b`), and `height2 P' ≤ E`; the second conjunct (a place in `T` of controlled combined height) is discarded with `-`. Immediately, `height2 P ≤ height2 P' + 1` is obtained from near-minimality as in §3.2 (archive lines 184–186). Note where `d` and `L` have now entered the *height* side: inside `err b d L`. They have not entered any cardinal bound.
+
+### 3.6 Eliminating `hP` (archive lines 187–214): degree by genus, height by `G' (g + d) * (1 + L)`
+
+**Degree bound.** `n ≤ G' genus` (archive lines 187–189, reading [lines 192–194](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L192-L194)): `n ≤ G genus` (twelve lemma) `≤ G^[99] genus` (private iterate-monotonicity, reading [lines 59–61](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L59-L61), at `i = 1, j = 99`) `≤ G' genus` (`hGG'`). The `refine` at archive lines 194–195 upgrades `DegreeLe2 P' n` to `DegreeLe2 P' (G' genus)` componentwise by transitivity, and supplies the model and degree parts of the goal before the height calculation. Genus-only again: `n = 12g³` and `G^[99]` started at `g`.
+
+**The controlling growth bound.** `hC`/`hGrowthExprBound` (archive lines 190–193, reading [lines 195–198](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L195-L198)): apply the private nested-bound lemma (statement at reading [lines 109–112](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L109-L112)),
+
+```text
+2 + G (G n + d) + 2 * (G n * G (G (n + 2 * G n) + d)) + 2 * G (n + 2 * G n) ≤ G^[99] b₀
+```
+
+with `b₀ := genus + d` this time. Its hypotheses are `n ≤ G (genus + d)` (twelve lemma composed with monotonicity `hG.1` along `genus ≤ genus + d`), `d ≤ genus + d` (`Nat.le_add_left`), and `2 ≤ genus + d` (`omega` from `hg2`). Composing with `hGG'` and casting to `ℝ` gives, in `a, b` notation,
+
+```text
+2 + G (a + d) + 2 * (a * G (b + d)) + 2 * b ≤ G' (genus + d).        (★)
+```
+
+This is the first place in the counting chain where the base point is `genus + d` rather than `genus`, and the proof marks it: `d` appears both as the base shift and inside the arguments `G n + d`, `G (n + 2Gn) + d`.
+
+**Removing the `max 0`s and dividing `Λ`.** Two `max_eq_right (by positivity)` rewrites (archive lines 198–201, reading [lines 203–206](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L203-L206)) turn `e₁` into `(G (a + d) : ℝ) * (1 + L)` and the `max 0 (err b d L)` in `hh'` into `(G (b + d) : ℝ) * (1 + L)`. The needed `0 ≤ 1 + L` is recorded in context as `w262360`, from the private log-disc bound (archive lines 41–47, reading [lines 46–52](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L46-L52)). Next, `Λ / (2a + 1) ≤ (1 + hP + e₁) / 2` (archive lines 202–205, reading [lines 207–210](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L207-L210)), by `div_le_div_iff₀`, unfolding `Λ = a * (1 + hP + e₁)`, `push_cast`, and `nlinarith` with `1 ≤ a`: algebraically this is `2a ≤ 2a + 1` times the nonnegative quantity `1 + hP + e₁`.
+
+**Rearrangement.** `linarith` on `hh'`, the division bound, the `e₁` equality, and `hP ≤ height2 P' + 1` (archive lines 206–210, reading [lines 211–215](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L211-L215)) gives
+
+```text
+height2 P' ≤ 2 + (G (a + d) : ℝ) * (1 + L) + 2 * (a * ((G (b + d) : ℝ) * (1 + L))) + 2 * (b : ℝ).   (†)
+```
+
+The algebra is: `height2 P' ≤ (1 + hP + e₁)/2 + a * G (b + d) * (1 + L) + b`, and `hP ≤ height2 P' + 1` replaces `hP` by `height2 P' + 1`, leaving `height2 P'` on both sides with coefficient `1/2` on the right; doubling yields `(†)`. This is the only place `hP` is eliminated, and it costs exactly the factor `2` and the constant `2`. The `d, L` dependence in `(†)` is inherited verbatim from `e₁` and from `err b d L` — i.e. from the two instantiations, not from the elimination.
+
+**Final comparison.** The closing `calc` (archive lines 211–214, reading [lines 216–219](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L216-L219)) bounds the right side of `(†)` by `(2 + G (a + d) + 2 * (a * G (b + d)) + 2 * b) * (1 + L)` via `nlinarith` with `mul_nonneg` facts against `0 ≤ L` — expanding the product multiplies every nonnegative summand by `1 + L ≥ 1`, and the two summands already containing `(1 + L)` match exactly — and then by `G' (genus + d) * (1 + L)` using `(★)` and `mul_le_mul_of_nonneg_right` with `0 ≤ 1 + L`. Since `d` was set to `finrank ℚ F` and `L` to `log |discr F|`, this is precisely the height bound in `BoundedModelOfManyPoints G'` (§2.3).
+
+### 3.7 Why the separation holds — and what is proved where
+
+| Quantity | Depends on | Reason in the proof |
+|---|---|---|
+| `n = 12g³`, `a = G n`, `b = G (n + 2a)` | `g` only | definitions from `n`, `G` |
+| `Bad.encard ≤ G (n + G a)`, `T` lower bound `G (n + 2a + G b)`, sum `≤ G' g` | `g` only | §3.4: nested-sum lemma at base `g`; `G (g + N g')` in §3.1 mentions no `d, L, hP` |
+| degree bound `G' g` | `g` only | twelve lemma + iterate monotonicity at base `g` (§3.6) |
+| `Λ = a (1 + hP + e₁)`, `e₁ = max 0 (G (a + d) (1 + L))` | `g, d, L, hP` | definition of the budget in `hL`’s instantiation |
+| `height2 P' ≤ G' (g + d) (1 + L)` | `g, d, L` | `e₁` and `err b d L` terms in `(†)`, plus `(★)` at base `g + d` |
+
+The mechanism in one sentence: the large-height estimate bounds the *number* of places where the combined height exceeds a threshold by a genus-only quantity, whatever the threshold’s value; so `> G' g` places force `> G (n + 2a + G b)` places under the (possibly large, `F`-dependent) budget `Λ`; dividing that budget by `k + 1 = 2a + 1` in the small-model estimate produces a second model whose height, after eliminating the near-minimal `hP`, is controlled by the two error terms `G (a + d) (1 + L)` and `a · G (b + d) (1 + L)` — the exact places where `d` and `L` enter — and `(★)` packages them as `G' (g + d) (1 + L)`.
+
+Proved in `P.M69241`: the near-minimal selection (§3.2, complete proof), the private growth lemmas (`twelve_mul_cube_le_growth`, the two nested bounds, iterate monotonicity/addition/multiplication helpers, reading [lines 54–132](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L54-L132)), and the main assembly (§§3.3–3.6) conditional on its five hypotheses. Not proved there: `HasGaussianFiltrationModel` existence (hypothesis `hInitial`), `hL`/`hK` (the `P.M25834` definitions of §3.1, supplied upstream by the place assemblies of §2.5), and `hF : UnrestrictedDenseHeightBound G`, used only as the dense-bound argument to both instantiations. In the full pipeline, `P.M84528` builds the `HasGaussianFiltrationModel` input (`hModelProp2`, [QuantitativeBoundsAssemblyPart2 line 253](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L253-L253)), while `hL`/`hK` and `hF` (from the intro'd unrestricted premise by monotonicity) are derived inside `assemble_curve_reductions` ([CurveBoundMonotonicityAndAssembly lines 299–307](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L299-L307)) and passed together into the `ModelHeightBounds` antecedent (`P.M69241`).
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the growth calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 and the model argument in part 9 for the projects used here.
 
 ```sh
