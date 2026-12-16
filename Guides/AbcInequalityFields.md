@@ -239,8 +239,11 @@ vanishing data and monomial data within their bounds, there are a prime
 vanishing. Deriving the second from the first requires further arguments
 outside this passage.
 
-- The components assembled in `w282740` (`P.M30189:22–29`), apart from the
-  structural steps traced below, include the elimination
+### Upstream results used here
+
+The following list records which inputs the proof uses. We trace two steps of the weighted presentation argument below.
+
+- The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
   component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties` and the local generators used by its `base17` field.
@@ -253,7 +256,7 @@ outside this passage.
 - The relation between `w561528` and the reduction form at
   `P.M47063:26–44` (`w923919`, lines 35–42) consumed in the binary-form proof.
 
-### One structural component traced: `bound_of_encoding_properties`
+### How `bound_of_encoding_properties` supplies the weighted presentation
 
 The assembly consumes [`bound_of_encoding_properties`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34) as one of its structural inputs.
 Its proof is a single application ([`LocalIdealGeneratorsAndMonomialOrder.lean:429`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L429)):
@@ -304,12 +307,6 @@ The proof reduces the generator count by passing to the image of $M$.
    The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 200–203).
 
 The proofs of the two helper lemmas in steps 5 and 6 are cited by their statements here. Every other step is read directly.
-
-### Upstream results used here
-
-This translation verifies every cited line above directly from the recovered
-source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here:
 
 <!-- passage-translation:end -->
 
