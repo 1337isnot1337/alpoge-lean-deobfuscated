@@ -297,6 +297,22 @@ splits according to the number of indices in $I$.
   below $e^{-m/(2G)}R^m\le R^m$, so $\lVert T'\rVert<X^{-k!}R^m\le\lVert T\rVert$.
 <!-- passage-translation:end -->
 
+#### Where the gap in moduli comes from
+
+In [`conjugate_norm_gap`](../Edition/P/Roth/C/ConjugateNormGap.lean#L117-L203) (`w900165`, `P.M79110 111–197`), take two nonzero bases $a,b$ with $|\sigma(a)|<|\sigma(b)|$. Write $d=[K:\mathbb Q]$ and let $h$ bound their scalar logarithmic heights.
+The lift $\tau$ preserves height ([L105-L110](../Edition/P/Roth/C/ConjugateNormGap.lean#L105-L110)) and satisfies $\sigma(\tau y)=\overline{\sigma(y)}$. Thus
+
+$$
+\beta=\frac{a\tau(a)}{b\tau(b)}-1,\qquad
+|\sigma(\beta)|=1-\frac{|\sigma(a)|^2}{|\sigma(b)|^2}>0.
+$$
+
+The product and inverse bounds cost at most $4h$ for the quotient, and subtracting $1$ costs at most $\log 2$ ([L122-L164](../Edition/P/Roth/C/ConjugateNormGap.lean#L122-L164)).
+The [height lower bound on the norm](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L41-L101) now gives $|\sigma(\beta)|\ge\exp(-d\,\mathrm{scalarHeight}(\beta))\ge 3^{-d(4h+1)}$ ([L165-L183](../Edition/P/Roth/C/ConjugateNormGap.lean#L165-L183)).
+Writing $t=3^{-d(4h+1)}$, the squared ratio is at most $1-t$. Since $(1-t/2)^2\ge1-t$ and $1-t/2\ge0$, the ratio itself is at most $1-t/2$ ([L184-L203](../Edition/P/Roth/C/ConjugateNormGap.lean#L184-L203)).
+
+For the remainder bound, the proof takes $a=\alpha_i$ and $b=\alpha_{i_0}$ with $|\sigma(b)|=R$, and uses the house bounds to take $h=B+1$. Replacing $d$ by $k!$ weakens the gap but makes it uniform: $t/2$ is at least $1/G$ for $G=\mathrm{factorialGapBound}(k,B)$ ([height and gap comparison](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L130-L151), [definition of $G$](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L13)).
+
 ## Why counts five, six and seven differ
 
 The **dominant count** is $c=\sum_{i\in I}(\deg Q_i+1)$. A repeated root can contribute more than one.
