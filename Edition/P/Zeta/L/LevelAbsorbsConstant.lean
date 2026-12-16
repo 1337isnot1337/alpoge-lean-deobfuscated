@@ -1,6 +1,7 @@
 /- Reading edition
-Proves that for any constant K and sufficiently large exponent constants, the window
-parameter is at least T and K times the fifth level is at most the sixth.
+Proves that for any constant K, once c is at least 729 K + 2, the window parameter ϖ is at
+least T and K times the fifth level is at most the sixth. The archive name lowDigitSum sc n
+is T raised to -(1/3)^n. No digits are summed. ScaleBounds7 is an archive name, not a count.
 -/
 
 module
@@ -20,9 +21,9 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 theorem exists_levels_absorb_constant (K : ℕ) : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ) (C : ℕ), TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     sc.T ≤ ϖ ∧ (K : ℝ) * PrimePowerApproximation.lowDigitSum sc 5 ≤ PrimePowerApproximation.lowDigitSum sc 6 := by
-  refine ⟨729 * K + 2, fun c hc sc g hE ε Θ r κ m N ϖ i₀ kl logTwoSteps C hC => ?_⟩
-  have hΘ : (100 : ℝ) ≤ Θ := hC.theta_ge_hundred
-  have hTwoPowLeT : (2 : ℝ) ^ c ≤ sc.T := le_trans (pow_le_pow_left₀ (by norm_num) (by linarith) c) hC.baseLe2
+  refine ⟨729 * K + 2, fun c hc sc g hE ε Θ r κ m N ϖ i₀ kl logTwoSteps C hTranscendenceSize => ?_⟩
+  have hΘ : (100 : ℝ) ≤ Θ := hTranscendenceSize.theta_ge_hundred
+  have hTwoPowLeT : (2 : ℝ) ^ c ≤ sc.T := le_trans (pow_le_pow_left₀ (by norm_num) (by linarith) c) hTranscendenceSize.baseLe2
   have hTwoLeC : 2 ≤ c := by omega
   have hFourLeT : (4 : ℝ) ≤ sc.T := by
     have h : (2 : ℝ) ^ 2 ≤ (2 : ℝ) ^ c := pow_le_pow_right₀ (by norm_num) hTwoLeC
@@ -35,7 +36,7 @@ theorem exists_levels_absorb_constant (K : ℕ) : ∃ c₀ : ℕ, ∀ c : ℕ, c
     have hsq : 4 * sc.T ≤ sc.T ^ 2 := by nlinarith
     have hOneLeExpIndexEta : 1 ≤ Real.exp (i₀ * g.η) := Real.one_le_exp (mul_nonneg (Nat.cast_nonneg _) g.etaPos.le)
     have hb := mul_le_mul_of_nonneg_left hOneLeExpIndexEta g.betaPos.le
-    rw [hC.varpiEq]
+    rw [hTranscendenceSize.varpiEq]
     linarith
   · unfold PrimePowerApproximation.lowDigitSum
     have hsplit : sc.T ^ (-((1 / 3 : ℝ) ^ 6)) = sc.T ^ ((2 : ℝ) / 729) * sc.T ^ (-((1 / 3 : ℝ) ^ 5)) := by
