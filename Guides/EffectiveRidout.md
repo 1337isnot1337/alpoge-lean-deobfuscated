@@ -637,6 +637,56 @@ Finally [the Witt count comparison](../Edition/P/Roth/B/BinomialTailWittIndexCom
 (`P.M35427 308–328`) inserts the two bounds on $|A|$ and $|R|$ and
 casts back to a strict inequality of natural numbers.
 
+#### From the count to one polynomial for all the forms
+
+The count is used over the algebraic closure of the prime field at $p$.
+Let $W$ be the polynomial space of exact weight $e$, with monomial basis
+indexed by $A$. Inside $W$, take the span of the monomials indexed by
+$A\setminus R$. Every one of these has first-slot weight at least $\nu$.
+For such a monomial, keep only its first-slot exponents: this factor
+is the evaluation at the first Witt variable of a one-slot monomial
+of weight at least $\nu$, so it is a generator of the corresponding
+weight ideal. Multiplying by the remaining monomial and taking linear
+combinations keeps the result in the ideal
+([membership from first-slot weight](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L34-L94),
+`P.M87136 28–88`).
+
+For each Witt linear form $l_i=\alpha_i X+\beta_i Y$, at least one of
+$\alpha_i,\beta_i$ has nonzero zeroth coefficient and is a unit. The
+[primitive lift](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L198-L211)
+(`P.M93850 171–184`) completes the row $(\alpha_i,\beta_i)$ by $(0,1)$
+if $\alpha_i$ is a unit by this criterion, or $(1,0)$ in the other case.
+The resulting determinant is $\alpha_i$ or $-\beta_i$. The substitution
+is injective, preserves exact weight, and sends membership in the first
+Witt variable's weight ideal to membership in the weight ideal of $l_i$.
+
+Let $U_i$ be the image of the span indexed by $A\setminus R$ under that
+substitution. The [dimension calculation](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L105-L129)
+(`P.M87136 99–123`) uses injectivity to keep $\dim U_i=|A|-|R|$, so
+each $U_i$ has codimension $|R|$ in $W$ and lies in the required ideal.
+Adjoining an intersection with $U_i$ lowers the dimension by at most
+$|R|$: the dimension of the sum of the two spaces is at most $\dim W$,
+and the dimensions of sum and intersection add up to the sum of
+their dimensions. [Inducting over the forms](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L130-L160)
+(`P.M87136 124–154`) gives
+
+$$
+\dim\left(W\cap\bigcap_i U_i\right)\ge |A|-D|R|>0.
+$$
+
+A nonzero element $Q$ of that intersection has exact weight $e$ and
+belongs to the weight ideal of every $l_i$. The
+[index-count criterion](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L162-L167)
+(`P.M87136 156–161`) applies the dimension argument for every prime $p$
+and every such family of forms.
+
+[The proof of the binomial criterion](../Edition/P/Roth/B/BinomialAuxExistence.lean#L14-L15)
+(`P.M95229 9–10`) obtains the strict count through
+`witt_count_lt_of_lattice_estimates`.
+That is how [the chain assembly](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L19-L22)
+(`P.M86714 13–16`) uses both volume lemmas and the strict tail inequality
+to produce the common auxiliary needed in the $n\ge3$ branch.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
