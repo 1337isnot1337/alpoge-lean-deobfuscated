@@ -98,7 +98,7 @@ theorem frameEquations (fiberPoint : ScalarExtendedLieEmbedding) (pt : DomainPoi
         show (2 * I) • _ = (2 * I) • _
         rw [monoElt, smul_sub, ← Matrix.mul_smul, ← Matrix.smul_mul, ← h.2]
         exact (hWeightBound T μ h _ ((complex_lie_eq_map_span u0).ge ⟨s, m, rfl⟩)).1))]
-  have e1 : ∀ T μ μ', IsSiegelLift ρ T μ → (Eqv D Γ μ μ' ↔ ∃ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T), IsSiegelLift ρ T' μ') := fun T μ μ' h => by
+  have e1 : ∀ T μ μ', IsSiegelLift ρ T μ → (Eqv D Γ μ μ' ↔ ∃ T' ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T), IsSiegelLift ρ T' μ') := fun T μ μ' h => by
     constructor
     · rintro ⟨γ, m, s, m', rfl⟩
       obtain ⟨β, b1, b2⟩ := im.1 γ m
@@ -122,7 +122,7 @@ theorem frameEquations (fiberPoint : ScalarExtendedLieEmbedding) (pt : DomainPoi
     have : IsSiegelLift ρ T μ := ⟨h.1, by rw [v, smul_inv_smul₀ two_mul_i_ne_zero]⟩
     exact ⟨μ, ⟨((pt n g r 𝔲 D ρ T₀ μ₀ P h₀).2 μ).2 ⟨T, this⟩, m⟩, this⟩⟩
   have e2 : ∀ (𝔥 : Siegel2.Lie (g + r)) (U : RationalSubspace n), (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U → ∀ T, MixedShimura2.IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
-      MixedShimura2.hull2 (Eqv D Γ) (domain2 D μ₀ U) = {μ | ∃ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T), IsSiegelLift ρ T' μ} := fun 𝔥 U e T h u =>
+      MixedShimura2.hull2 (Eqv D Γ) (domain2 D μ₀ U) = {μ | ∃ T' ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔥 T), IsSiegelLift ρ T' μ} := fun 𝔥 U e T h u =>
     Set.ext fun μ' => ⟨fun ⟨μ, m, v⟩ => let ⟨T₁, t1, t2⟩ := (hSubalgSpec 𝔥 U e).1 μ m
       ((e1 T₁ μ μ' t1).1 v).imp fun _ w => ⟨MixedShimura2.orbit_hull_mono _ ((MixedShimura2.locus_mono u _).trans (h.lie_domain_eq_of_admissible t2).le) w.1, w.2⟩,
       fun ⟨T', ⟨β, m, T₁, w, v⟩, h'⟩ => let ⟨μ, t1, t2⟩ := (hSubalgSpec 𝔥 U e).2 T₁ (h.mem_lie_domain_iff_admissible.1 w)

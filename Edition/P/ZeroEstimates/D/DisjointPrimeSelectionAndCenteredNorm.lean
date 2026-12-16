@@ -21,7 +21,7 @@ theorem exists_disjoint_prime_divisor_sets (hc : IsCoprime p.1 p.2) (hp : E.IsAd
       (∀ ℓ ∈ 𝔓 v, ((ℓ : ℕ) : ℤ) ∣ E.u v p) ∧
       Real.log |(E.u v p : ℝ)| - k * (2 * Real.log (2 * E.H)) ≤ primeLogWeight (𝔓 v) (E.u v p) ∧
       ∀ y z, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) y z ≤
-        A.auxiliary_structure_of_components (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
+        A.valuationPairingSum (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
   obtain ⟨𝔓, 𝔔, hd, h⟩ := IntegralEvaluation.exists_disjoint_prime_factor_split (u := fun v => E.u v p)
     (fun v => IntegralEvaluation.u_ne_zero_of_adapted E hp v) (mul_nonneg (by norm_num) (log_two_mul_nat_nonneg2 E.H))
     (pairwise_exists_common_divisor_bound E hc)

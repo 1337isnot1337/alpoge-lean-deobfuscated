@@ -120,16 +120,16 @@ private theorem add_le_of_rearranged_sums {x₁ x₂ u w v X₁ X₂ Y₂ Y₃ :
   exact add_le_add (add_le_add le_rfl h₄) h₃
 theorem localDefect_submodular [DecidableEq ι] [DecidableEq κ] (ℓ : Nat.Primes) (s : Matrix κ ι ℤ)
     {X X' : A.M.Sub ι}
-    (h : commutant_bound_of_pow_sub s (X ⊓ X') = commutant_bound_of_pow_sub s X ⊓ commutant_bound_of_pow_sub s X') :
+    (h : mapIntMatrix s (X ⊓ X') = mapIntMatrix s X ⊓ mapIntMatrix s X') :
     A.localMapDefect ℓ s X + A.localMapDefect ℓ s X' +
-        A.localMapDefect ℓ (fromCols (1 : Matrix κ κ ℤ) 1) (blockSum2 (commutant_bound_of_pow_sub s X) (commutant_bound_of_pow_sub s X')) ≤
+        A.localMapDefect ℓ (fromCols (1 : Matrix κ κ ℤ) 1) (blockSum2 (mapIntMatrix s X) (mapIntMatrix s X')) ≤
       A.localMapDefect ℓ s (X ⊔ X') + A.localMapDefect ℓ s (X ⊓ X') +
         A.localMapDefect ℓ (fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 X X') := by
   rw [localTau_add_eq_rel_lift_sup, localTau_add_eq_rel_lift_sup]
   unfold localMapDefect
   have hA := A.map_frobenius_lift2 ℓ s X
   have hB := A.map_frobenius_lift2 ℓ s X'
-  have htop : SubmoduleModel.Sub.map (intMatrixCast ℚ s) (X ⊔ X') = commutant_bound_of_pow_sub s X ⊔ commutant_bound_of_pow_sub s X' := SubmoduleModel.Sub.map_sup2 _ _ _
+  have htop : SubmoduleModel.Sub.map (intMatrixCast ℚ s) (X ⊔ X') = mapIntMatrix s X ⊔ mapIntMatrix s X' := SubmoduleModel.Sub.map_sup2 _ _ _
   have e₂ := (A.pl ℓ).T.rel_add (map_mono2 s ((A.placeImage ℓ).monotone.le_map_sup X X'))
     (A.map_frobenius_lift2 ℓ s (X ⊔ X'))
   have e₃ := (A.pl ℓ).T.rel_map_le s (A.placeImage ℓ (X ⊔ X')) (A.placeImage ℓ X ⊔ A.placeImage ℓ X')
@@ -145,8 +145,8 @@ theorem localDefect_submodular [DecidableEq ι] [DecidableEq κ] (ℓ : Nat.Prim
 include d in
 theorem tau_submodular [DecidableEq ι] [DecidableEq κ] (s : Matrix κ ι ℤ) {X X' : A.M.Sub ι}
     (hX : A.Generated X)
-    (hX' : A.Generated X') (h : commutant_bound_of_pow_sub s (X ⊓ X') = commutant_bound_of_pow_sub s X ⊓ commutant_bound_of_pow_sub s X') :
-    A.tau2 s X + A.tau2 s X' + ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ (commutant_bound_of_pow_sub s X) (commutant_bound_of_pow_sub s X') ≤
+    (hX' : A.Generated X') (h : mapIntMatrix s (X ⊓ X') = mapIntMatrix s X ⊓ mapIntMatrix s X') :
+    A.tau2 s X + A.tau2 s X' + ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ (mapIntMatrix s X) (mapIntMatrix s X') ≤
       A.tau2 s (X ⊔ X') + A.tau2 s (X ⊓ X') +
         ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ X X' := by
   have n₁ := d.summable s X hX
@@ -165,15 +165,15 @@ theorem tau_submodular [DecidableEq ι] [DecidableEq κ] (s : Matrix κ ι ℤ) 
   simp [ENNReal.toReal_add, extendedLocalDefect_ne_top, n₁, n₂, n₃, n₄, hSummableS, hSummableIdentityCols] at r
   simp only [localDefect_eq_toReal]
   nlinarith [mul_le_mul_of_nonneg_left r (Real.log_natCast_nonneg ℓ)]
-theorem map_clearDenominators (t : Matrix κ ι ℚ) (X : A.M.Sub ι) : commutant_bound_of_pow_sub (clearDenominators t) X = X.map t := by
+theorem map_clearDenominators (t : Matrix κ ι ℚ) (X : A.M.Sub ι) : mapIntMatrix (clearDenominators t) X = X.map t := by
   have h : (denominatorProduct t : ℚ) ≠ 0 := by exact_mod_cast (denominatorProduct_pos t).ne'
-  rw [commutant_bound_of_pow_sub, intMatrixCast_clearDenominators, map_smul_of_isUnit h.isUnit]
+  rw [mapIntMatrix, intMatrixCast_clearDenominators, map_smul_of_isUnit h.isUnit]
 theorem restrictedVolume_add_deg_eq (ht : (S₀.map t : A.M.Sub Unit) = ⊤) (U : A.M.Sub Unit) :
     d.restrictedVolume S₀ t U + d.deg U = d.deg (S₀ ⊓ U.comap2 t) - d.deg (S₀ ⊓ SubmoduleModel.Sub.comap2 t ⊥) +
       A.tau2 (clearDenominators t) (S₀ ⊓ U.comap2 t) - FiniteRankModel.size2 U * Real.log (denominatorProduct t) := by
   have h : (denominatorProduct t : ℚ) ≠ 0 := by exact_mod_cast (denominatorProduct_pos t).ne'
-  have hInfComapEq : nsmul_eq_zero_of_mem_kernel (clearDenominators t) (S₀ ⊓ U.comap2 t) = S₀ ⊓ SubmoduleModel.Sub.comap2 t ⊥ := by
-    rw [nsmul_eq_zero_of_mem_kernel, intMatrixCast_clearDenominators, comap_smul_of_isUnit h.isUnit, inf_assoc, ← comap_inf2,
+  have hInfComapEq : infKer (clearDenominators t) (S₀ ⊓ U.comap2 t) = S₀ ⊓ SubmoduleModel.Sub.comap2 t ⊥ := by
+    rw [infKer, intMatrixCast_clearDenominators, comap_smul_of_isUnit h.isUnit, inf_assoc, ← comap_inf2,
       inf_eq_right.2 bot_le]
   unfold DegreeTheory.restrictedVolume DegreeTheory.rationalVolume DegreeTheory.volume3
   rw [hInfComapEq, map_clearDenominators, map_inf_comap_eq ht]
@@ -199,7 +199,7 @@ theorem restrictedHeight_deg_sup_inf_bound (h₀ : A.Generated S₀) (ht : (S₀
       rw [map_sub, hMapYEqU, ← e, add_sub_cancel_left]; exact hu'
   have hinf : S₀ ⊓ (U ⊓ U').comap2 t = (S₀ ⊓ U.comap2 t) ⊓ (S₀ ⊓ U'.comap2 t) := by
     rw [comap_inf2, inf_inf_distrib_left]
-  have iX : ∀ V, commutant_bound_of_pow_sub (clearDenominators t) (S₀ ⊓ V.comap2 t) = V := fun V => by rw [map_clearDenominators, map_inf_comap_eq ht]
+  have iX : ∀ V, mapIntMatrix (clearDenominators t) (S₀ ⊓ V.comap2 t) = V := fun V => by rw [map_clearDenominators, map_inf_comap_eq ht]
   have tm := tau_submodular d (clearDenominators t) hGeneratedInfComapU hGeneratedInfComapUAlt (by rw [← hinf, iX, iX, iX])
   rw [iX, iX] at tm
   have sl := d.sup_left hGeneratedInfComapU hGeneratedInfComapUAlt

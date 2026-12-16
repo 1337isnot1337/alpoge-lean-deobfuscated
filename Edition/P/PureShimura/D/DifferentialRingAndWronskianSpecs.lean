@@ -18,7 +18,7 @@ open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock)
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix)
 open PureShimura2.N (SizeAtMost2)
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring IsKilledByAd)
+open PureShimura2.LinearGroup (chartJetDet IsKilledByAd)
 
 structure PointedDifferentialAlgebra (A : Type) [CommRing A] [Algebra ℂ A] (N : ℕ) where
   d : Fin N → Derivation ℂ A A
@@ -67,14 +67,14 @@ def SimultaneousDiagonalization : Prop := ∀ (N : ℕ) (J W : SquareMatrix (N +
   J * W = W * matrixBlock 1 0 T → ⨆ μ, Module.End.eigenspace T.mulVecLin μ = ⊤ → (T - 1).det ≠ 0 →
   ∃ (P : SquareMatrix N ℂ) (Λ : Fin N → ℂ), P.det ≠ 0 ∧ T * P = P * diagonal Λ ∧ (∀ a, flagWeightsSatisfy (Λ a)) ∧ ∀ i j, flagWeightsSatisfy ((W * matrixBlock 1 0 P) i j)
 
-abbrev criterion_of_coordinate_denominators {n : ℕ} (α : SquareMatrix n ℚ) : SquareMatrix n ℂ := α.map Rat.cast
+abbrev ratMatrixToComplex {n : ℕ} (α : SquareMatrix n ℚ) : SquareMatrix n ℂ := α.map Rat.cast
 def DomainSizeBound (D : Datum2) (q : ℕ) (α : SquareMatrix D.n ℚ) : Prop := HasBoundedDenominator D q α ∧ HasBoundedDenominator D q α⁻¹ ∧ ∀ a, (∀ x ∈ D.X, IsKilledByAd D x a) → α *ᵥ a = a
 def scaledIntegralityTransitivity : Prop := ∀ (D : Datum2) y, D.IsSpecialPoint y → (∀ i j, flagWeightsSatisfy (D.bracket2 y i j)) ∧ ∀ N₀ : ℕ, 0 < N₀ → ∃ c : ℕ, ∀ Z N : ℕ, 2 ≤ Z → 0 < N → N ≤ 2 ^ Z →
   ∃ (l q : ℕ) (O : ValuationSubring ℂ), l.Prime ∧ Z < l ∧ ¬ l ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧ O.valuation (l : ℂ) < 1 ∧
     O.valuation (N₀ : ℂ) = 1 ∧ ∀ σ : ℂ ≃+* ℂ, ∃ g, DomainSizeBound D q g ∧ modularAction D g y = y ∧ ∀ i j,
-      O.valuation ((criterion_of_coordinate_denominators g * (D.bracket2 y).map σ : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - (D.bracket2 y).map σ) * criterion_of_coordinate_denominators g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O
-def SpecialPointExpandingStabilizer : Prop := ∀ (D : Datum2) y, D.IsSpecialPoint y → ∃ g, D.EquivariantBasisChanges D g ∧ modularAction D g y = y ∧ ⨆ μ, Module.End.eigenspace (criterion_of_coordinate_denominators g).mulVecLin μ = ⊤ ∧
-  ∃ (O : ValuationSubring ℂ) (γ : O.ValueGroup), 1 < γ ∧ ∀ v μ, v ≠ 0 → D.pm y *ᵥ v = v → criterion_of_coordinate_denominators g *ᵥ v = μ • v → O.valuation μ = γ
+      O.valuation ((ratMatrixToComplex g * (D.bracket2 y).map σ : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - (D.bracket2 y).map σ) * ratMatrixToComplex g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O
+def SpecialPointExpandingStabilizer : Prop := ∀ (D : Datum2) y, D.IsSpecialPoint y → ∃ g, D.EquivariantBasisChanges D g ∧ modularAction D g y = y ∧ ⨆ μ, Module.End.eigenspace (ratMatrixToComplex g).mulVecLin μ = ⊤ ∧
+  ∃ (O : ValuationSubring ℂ) (γ : O.ValueGroup), 1 < γ ∧ ∀ v μ, v ≠ 0 → D.pm y *ᵥ v = v → ratMatrixToComplex g *ᵥ v = μ • v → O.valuation μ = γ
 
 def FiniteCosetRepresentatives : Prop := ∀ (D : Datum2) (q : ℕ), 0 < q → ∃ T : Finset (SquareMatrix D.n ℚ), T.card ≤ (3 * q ^ 3) ^ D.n ^ 2 ∧ (∀ t ∈ T, DomainSizeBound D q t) ∧
   ∀ α, DomainSizeBound D q α → (∃ t ∈ T, ∃ δ ∈ D.level2 3, α = castMap2 δ * t) ∧ ∀ γ ∈ D.level2 3, DomainSizeBound D q (α * castMap2 γ)
@@ -95,14 +95,14 @@ structure BoxInputIndex (C : D.ThetaFamilyData) (ζ : ℂ) (l q j Y : ℕ) (𝒜
     (∀ a, (∀ x ∈ D.X, IsKilledByAd D x (matrixCentralizer a)) → ∀ i, (q : ℤ) ∣ (w *ᵥ a - a) i) → (∀ α ∈ 𝒜, ∃ s, α * countable4 w = countable4 s * α) → sameValueAt l w 1
 def WitnessOfCongruenceData : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) ζ l q j Y 𝒜 m (b : _ → Fin m → _), BoxInputIndex C ζ l q j Y 𝒜 b → Nonempty (BoxOutputIndex C ζ m l Y)
 
-def exists_lattice_matrix_factorization (α : SquareMatrix D.n ℚ) (k : ℕ) (f : Vec2 D.n ℝ → ℂ) (x : Vec2 D.n ℝ) : ℂ := f (modularAction D α x) / D.idx5 (criterion_of_coordinate_denominators α) x ^ k
+def exists_lattice_matrix_factorization (α : SquareMatrix D.n ℚ) (k : ℕ) (f : Vec2 D.n ℝ → ℂ) (x : Vec2 D.n ℝ) : ℂ := f (modularAction D α x) / D.idx5 (ratMatrixToComplex α) x ^ k
 def ExistsLocalDifferentialModel : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D), ∀ y ∈ D.X, ∃ (A : Type) (_ : CommRing A) (_ : Algebra ℂ A) (R : PointedDifferentialAlgebra A c.N) (τ : relMatrix D →ₐ[ℂ] A)
   (e : A) (B : Matrix (Fin D.n) (Fin c.N) ℂ) (G : Matrix (Fin c.N) (Fin D.n) ℂ), IsDomain A ∧ R.Loc ∧ G * B = 1 ∧ B * G = D.pm y ∧
   R.ev e ≠ 0 ∧ (∀ f, R.ev (τ f) = f.1 y ∧ (τ f = 0 ↔ ∀ x ∈ D.X, f.1 x = 0)) ∧
-  (∀ k (f : Fin (c.N + 1) → relMatrix D) (w : relMatrix D), w.1 = local_constancy_of_analytic_ring c (fun i => (f i).1) →
+  (∀ k (f : Fin (c.N + 1) → relMatrix D) (w : relMatrix D), w.1 = chartJetDet c (fun i => (f i).1) →
     e ^ ((c.N + 1) * k + 1) * τ w = (R.cVar fun i => e ^ k * τ (f i)).det) ∧
-  ∀ g, D.EquivariantBasisChanges D g → modularAction D g y = y → ∃ ψ, R.Sub ψ (G * criterion_of_coordinate_denominators g * B) ∧
-    ∀ k (f f' : relMatrix D), f'.1 = exists_lattice_matrix_factorization g k f.1 → e ^ k * τ f' = (G * criterion_of_coordinate_denominators g * B).det ^ k • ψ (e ^ k * τ f)
+  ∀ g, D.EquivariantBasisChanges D g → modularAction D g y = y → ∃ ψ, R.Sub ψ (G * ratMatrixToComplex g * B) ∧
+    ∀ k (f f' : relMatrix D), f'.1 = exists_lattice_matrix_factorization g k f.1 → e ^ k * τ f' = (G * ratMatrixToComplex g * B).det ^ k • ψ (e ^ k * τ f)
 def AuxiliaryPolynomialExistence4 : Prop := ∀ (D : Datum2) (M k j : ℕ) (κ : Type) (θ : Vec2 D.n ℝ → κ → ℂ) (S : Finset (D.X → ℂ)), HasLocalProductExpansion.LaurentPoly D M θ k →
   (∀ f ∈ S, ∃ F ∈ D.polynomialGrowthFunctions, f = D.X.restrict F ∧ ∀ γ ∈ D.level2 M, D.X.restrict (EntrywiseAnalyticAt.certificateBoxes D γ (k * j) F) ∈ S) →
   ∃ p : Polynomial (MvPolynomial κ ℂ), p.Monic ∧ p.natDegree = S.card ∧ isWeightedHomogeneous j p ∧
@@ -112,7 +112,7 @@ variable (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) (k : ℕ)
 abbrev LayeredIndex := (Fin (c.N + 1) → Fin (C.r 3)) × Fin (c.N + 1) × Fin (C.r 3)
 def exceptionRateNNReal (i : Fin (C.r 3)) (x : Vec2 D.n ℝ) : ℂ := C.θ 3 x i
 def wronskianProductTerm (α : SquareMatrix D.n ℚ) (a : LayeredIndex C c) (x : Vec2 D.n ℝ) : ℂ :=
-  local_constancy_of_analytic_ring c (Function.update (exceptionRateNNReal C ∘ a.1) a.2.1 (exists_lattice_matrix_factorization α k (exceptionRateNNReal C a.2.2))) x * local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ a.1) x ^ (k - 1)
+  chartJetDet c (Function.update (exceptionRateNNReal C ∘ a.1) a.2.1 (exists_lattice_matrix_factorization α k (exceptionRateNNReal C a.2.2))) x * chartJetDet c (exceptionRateNNReal C ∘ a.1) x ^ (k - 1)
 def ConjugationCompatible (ζ z : ℂ) : Prop := zFamily C ζ ∧ z ≠ 0 ∧ ∀ σ u α β M, σ ζ = ζ → D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → 0 < M →
   (∀ x x', C.IsConjugateAtLevel σ u M x x' → ∃ v, C.GaloisCompatibleData σ (modularAction D α x) (modularAction D β x') v) → ∀ x x', C.IsConjugateAtLevel σ u M x x' → ∃ s : ℂ, s ≠ 0 ∧
     (∀ i, exceptionRateNNReal C i x' = s * σ (exceptionRateNNReal C i x) ∧ exists_lattice_matrix_factorization β k (exceptionRateNNReal C i) x' = s * σ (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) x)) ∧

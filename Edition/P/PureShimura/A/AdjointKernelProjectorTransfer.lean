@@ -45,9 +45,9 @@ open boundConstant
 theorem agreeOff (holds_of_chartData : LinearGroup.CorrespondenceCommutesWithCentralizer) : renamingAwayTransfer := fun D C p hp v σ d α β y y' x x' u u' c h m m' l o => by
   have q := hp.out.pos
   let f : SquareMatrix D.n v.V →+* SquareMatrix D.n ℂ := v.V.subtype.mapMatrix
-  have hFIntMatrix : ∀ A : SquareMatrix D.n ℤ, f ((Int.castRingHom v.V).mapMatrix A) = criterion_of_coordinate_denominators (queryKey A) := fun A => Matrix.ext fun i j =>
+  have hFIntMatrix : ∀ A : SquareMatrix D.n ℤ, f ((Int.castRingHom v.V).mapMatrix A) = ratMatrixToComplex (queryKey A) := fun A => Matrix.ext fun i j =>
     (map_intCast v.V.subtype _).trans (Rat.cast_intCast _).symm
-  have qs : ∀ (e : ℕ) (A : SquareMatrix D.n ℚ), criterion_of_coordinate_denominators ((e : ℚ) • A) = (e : ℂ) • criterion_of_coordinate_denominators A := fun e A => Matrix.ext fun i j =>
+  have qs : ∀ (e : ℕ) (A : SquareMatrix D.n ℚ), ratMatrixToComplex ((e : ℚ) • A) = (e : ℂ) • ratMatrixToComplex A := fun e A => Matrix.ext fun i j =>
     (Rat.cast_mul _ _).trans (congrArg (· * _) (Rat.cast_natCast e))
   have hMulVecMem : ∀ (g : SquareMatrix D.n v.V) (z : Vec2 D.n ℂ), (∀ i, z i ∈ v.V) → ∀ i, (f g *ᵥ z) i ∈ v.V := fun g z a i =>
     show ∑ j, (g i j).1 * z j ∈ v.V from sum_mem fun j _ => mul_mem (g i j).2 (a j)
@@ -63,14 +63,14 @@ theorem agreeOff (holds_of_chartData : LinearGroup.CorrespondenceCommutesWithCen
   obtain ⟨g, g', a, i, b⟩ := lim m
   obtain ⟨g₁, -, a₁, -, b₁⟩ := lim m'
   obtain ⟨e, A, B, e0, hA, hB, l⟩ := l
-  have k : f g₁ * criterion_of_coordinate_denominators α = criterion_of_coordinate_denominators β * f g := smul_cancel_natCast (K := ℂ) e0 (by
+  have k : f g₁ * ratMatrixToComplex α = ratMatrixToComplex β * f g := smul_cancel_natCast (K := ℂ) e0 (by
     rw [← mul_smul_comm, ← smul_mul_assoc, ← qs, ← qs, ← hA, ← hB, ← hFIntMatrix, ← hFIntMatrix, ← map_mul, ← map_mul,
       (a₁.mul (integer_matrix_matches_const A)).eq c q ((integer_matrix_matches_const B).mul a) l])
   obtain ⟨ε, e1, e2⟩ := exists_projector_commuting D
   have cm : f g * ε = ε * f g := mem_of_rational_projections_mem2 ((LinearMap.mulLeft ℂ (f g)).eqLocus (LinearMap.mulRight ℂ (f g))) ε fun φ => by
     obtain ⟨t, t0, Z, hDataZ⟩ := den (ε.map φ)
     have hDataZ : queryKey Z = (t : ℚ) • ε.map φ := Matrix.ext hDataZ
-    refine smul_cancel_natCast (K := ℂ) t0 (show (t : ℂ) • (f g * criterion_of_coordinate_denominators (ε.map φ)) = (t : ℂ) • (criterion_of_coordinate_denominators (ε.map φ) * f g) from ?_)
+    refine smul_cancel_natCast (K := ℂ) t0 (show (t : ℂ) • (f g * ratMatrixToComplex (ε.map φ)) = (t : ℂ) • (ratMatrixToComplex (ε.map φ) * f g) from ?_)
     rw [← mul_smul_comm, ← smul_mul_assoc, ← qs, ← hDataZ, ← hFIntMatrix, ← map_mul, ← map_mul, (a.mul (integer_matrix_matches_const Z)).eq c q ((integer_matrix_matches_const Z).mul a)
       (holds_of_chartData D C σ y y' u m Z fun s => cast_injective2 ?_)]
     rw [cast_mul3, cast_mul3, hDataZ, smul_mul_assoc, mul_smul_comm, commute_rational_projection φ]

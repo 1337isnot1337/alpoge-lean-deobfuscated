@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace HermitianTransfer.SiegelGrowth
 open Matrix Complex Siegel4 Siegel4.Uniformity2 Siegel4.HasPermutationExpansion Siegel4.uniformThetaSelfBound
-open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex act2 den isComplexStructureAt domain2 siegelProof hcLe2 toR intToRat IsAdmissibleExtension hFinMod project2 lower_left_trace_eq_zero IsInfinitesimallySymplectic coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization extendModuli TorsionMatrixCompatibility scheme_bound_of_auxiliary_inputs)
+open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex act2 den isComplexStructureAt domain2 siegelProof hcLe2 toR intToRat IsAdmissibleExtension hFinMod project2 anticommutingSubmodule IsInfinitesimallySymplectic coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization extendModuli TorsionMatrixCompatibility lieLocus)
 open PureShimura2 (LieLattice2 ad killingMatrix2 periodPoints2 hermitianDomain2 complexDimension2 Frame2 IsAdaptedFrame2 IsAut2 IsArithmeticSubgroup)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g n m : ℕ} {L : LieLattice2 n} {J₀ : Fin n → ℝ}
@@ -73,46 +73,46 @@ theorem datum_of_admissible (ac : BoundedThetaActionMatrices) (hReduce13 : Arith
   · simp only [map_mul]
     exact ((d.mul τ u).2 _).2 _
 
-theorem hodge_norm_eq_one_add_trace (τ : CoordinateFamily g) : encoding_of_combined_input τ = 1 + ((extendModuli τ)ᵀ * extendModuli τ).trace := by
+theorem hodge_norm_eq_one_add_trace (τ : CoordinateFamily g) : growthWeight τ = 1 + ((extendModuli τ)ᵀ * extendModuli τ).trace := by
   rw [extendModuli, transpose_neg, neg_mul_neg, transpose_mul, J_transpose, mul_assoc, ← mul_assoc (-_), neg_mul, J_squared, neg_neg,
-    one_mul, encoding_of_combined_input]
+    one_mul, growthWeight]
 
-theorem nu2 {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) : hDivMul2 𝔥 fun τ => (τ.map im).det / ‖height_properties_of_number_field_eq τ τ₀‖ ^ 2 := by
-  obtain ⟨κ, hKappaPos, hκ⟩ : ∃ κ : ℝ, 0 < κ ∧ ∀ τ ∈ siegelProof g, (τ.map im).det / ‖height_properties_of_number_field_eq τ τ₀‖ ^ 2 = (κ * meanDet (extendModuli τ) (extendModuli τ₀))⁻¹ :=
+theorem nu2 {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) : hDivMul2 𝔥 fun τ => (τ.map im).det / ‖kernelDet τ τ₀‖ ^ 2 := by
+  obtain ⟨κ, hKappaPos, hκ⟩ : ∃ κ : ℝ, 0 < κ ∧ ∀ τ ∈ siegelProof g, (τ.map im).det / ‖kernelDet τ τ₀‖ ^ 2 = (κ * meanDet (extendModuli τ) (extendModuli τ₀))⁻¹ :=
     ⟨2 ^ g * siegelNormalizer τ₀ ^ 2, mul_pos (by positivity) (pow_pos (normalizer_pos h).1 2), fun τ u => by
       have a := (normalizer_pos h).1.ne'
       have b := u.2.det_pos.ne'
       rw [← (limitForm_sq_eq ⟨τ, u⟩ ⟨τ₀, h⟩).1, siegelDistance, rho2, div_pow, mul_pow, sq (siegelNormalizer τ), (normalizer_pos u).2, ← inv_div]
       congr 1
       field_simp⟩
-  have en : ∀ τ : CoordinateFamily g, 1 ≤ encoding_of_combined_input τ ∧ ∀ i j, |extendModuli τ i j| ≤ encoding_of_combined_input τ := fun τ => hodge_norm_eq_one_add_trace τ ▸ ThetaZerosAsModularZeros.one_le_trace_and_entry_le (extendModuli τ)
+  have en : ∀ τ : CoordinateFamily g, 1 ≤ growthWeight τ ∧ ∀ i j, |extendModuli τ i j| ≤ growthWeight τ := fun τ => hodge_norm_eq_one_add_trace τ ▸ ThetaZerosAsModularZeros.one_le_trace_and_entry_le (extendModuli τ)
   obtain ⟨N, hN⟩ : ∃ N, N = Fintype.card (SymplecticIndex g) := ⟨_, rfl⟩
   have t0 := (en τ₀).1
-  refine ⟨κ * (N.factorial * encoding_of_combined_input τ₀ ^ N) + κ⁻¹ ^ (N + 4) * (1 + N * (N * (8 * encoding_of_combined_input τ₀) ^ 2)), N + 4, by omega, fun τ u => ?_⟩
+  refine ⟨κ * (N.factorial * growthWeight τ₀ ^ N) + κ⁻¹ ^ (N + 4) * (1 + N * (N * (8 * growthWeight τ₀) ^ 2)), N + 4, by omega, fun τ u => ?_⟩
   obtain ⟨d1, -, d2, -⟩ := kernel_meanDet_bounds h u.1
   rw [meanDet_comm] at d1 d2
   have t1 := (en τ).1
-  have d3 : meanDet (extendModuli τ) (extendModuli τ₀) ≤ N.factorial * encoding_of_combined_input τ₀ ^ N * encoding_of_combined_input τ ^ (N + 4) := by
-    have := Matrix.det_le (abv := AbsoluteValue.abs) (A := (2 : ℝ)⁻¹ • (extendModuli τ + extendModuli τ₀)) (x := encoding_of_combined_input τ₀ * encoding_of_combined_input τ) fun i j => by
+  have d3 : meanDet (extendModuli τ) (extendModuli τ₀) ≤ N.factorial * growthWeight τ₀ ^ N * growthWeight τ ^ (N + 4) := by
+    have := Matrix.det_le (abv := AbsoluteValue.abs) (A := (2 : ℝ)⁻¹ • (extendModuli τ + extendModuli τ₀)) (x := growthWeight τ₀ * growthWeight τ) fun i j => by
       have a := abs_le.1 ((en τ).2 i j)
       have b := abs_le.1 ((en τ₀).2 i j)
       have c := mul_nonneg (sub_nonneg.2 t0) (sub_nonneg.2 t1)
-      exact abs_le.2 (show -(encoding_of_combined_input τ₀ * encoding_of_combined_input τ) ≤ 2⁻¹ * (extendModuli τ i j + extendModuli τ₀ i j) ∧ 2⁻¹ * (extendModuli τ i j + extendModuli τ₀ i j) ≤ encoding_of_combined_input τ₀ * encoding_of_combined_input τ from
+      exact abs_le.2 (show -(growthWeight τ₀ * growthWeight τ) ≤ 2⁻¹ * (extendModuli τ i j + extendModuli τ₀ i j) ∧ 2⁻¹ * (extendModuli τ i j + extendModuli τ₀ i j) ≤ growthWeight τ₀ * growthWeight τ from
         ⟨by nlinarith, by nlinarith⟩)
     rw [← hN, nsmul_eq_mul, mul_pow, ← mul_assoc] at this
     exact ((le_abs_self _).trans this).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ t1 (by omega)) (by positivity))
-  have hTauBound : encoding_of_combined_input τ ≤ (1 + N * (N * (8 * encoding_of_combined_input τ₀) ^ 2)) * meanDet (extendModuli τ) (extendModuli τ₀) ^ 4 := by
+  have hTauBound : growthWeight τ ≤ (1 + N * (N * (8 * growthWeight τ₀) ^ 2)) * meanDet (extendModuli τ) (extendModuli τ₀) ^ 4 := by
     have p := ((Siegel2.complex_structure_properties g).1 τ u.1).2.2.1
-    have dg : ∀ i, extendModuli τ i i ≤ 4 * meanDet (extendModuli τ) (extendModuli τ₀) ^ 2 * encoding_of_combined_input τ₀ := fun i => le_trans (by simpa using d2 (Pi.single i 1))
+    have dg : ∀ i, extendModuli τ i i ≤ 4 * meanDet (extendModuli τ) (extendModuli τ₀) ^ 2 * growthWeight τ₀ := fun i => le_trans (by simpa using d2 (Pi.single i 1))
       (mul_le_mul_of_nonneg_left ((le_abs_self _).trans ((en τ₀).2 i i)) (by positivity))
-    have of : ∀ i j, extendModuli τ i j * extendModuli τ i j ≤ (8 * encoding_of_combined_input τ₀) ^ 2 * meanDet (extendModuli τ) (extendModuli τ₀) ^ 4 := fun i j => by
+    have of : ∀ i j, extendModuli τ i j * extendModuli τ i j ≤ (8 * growthWeight τ₀) ^ 2 * meanDet (extendModuli τ) (extendModuli τ₀) ^ 4 := fun i j => by
       have s : extendModuli τ j i = extendModuli τ i j := p.1.apply i j
       have a := p.posSemidef.dotProduct_mulVec_nonneg (Pi.single i 1 + Pi.single j 1)
       have b := p.posSemidef.dotProduct_mulVec_nonneg (Pi.single i 1 - Pi.single j 1)
       simp only [star_trivial, mulVec_add, mulVec_sub, add_dotProduct, sub_dotProduct, single_dotProduct, one_mul,
         mulVec_single_one, Pi.add_apply, Pi.sub_apply, col_apply, s] at a b
-      have c : 0 ≤ meanDet (extendModuli τ) (extendModuli τ₀) ^ 2 * encoding_of_combined_input τ₀ := by positivity
-      exact (sq _).ge.trans ((sq_le_sq' (b := 8 * encoding_of_combined_input τ₀ * meanDet (extendModuli τ) (extendModuli τ₀) ^ 2) (by linarith [dg i, dg j])
+      have c : 0 ≤ meanDet (extendModuli τ) (extendModuli τ₀) ^ 2 * growthWeight τ₀ := by positivity
+      exact (sq _).ge.trans ((sq_le_sq' (b := 8 * growthWeight τ₀ * meanDet (extendModuli τ) (extendModuli τ₀) ^ 2) (by linarith [dg i, dg j])
         (by linarith [dg i, dg j])).trans_eq (by ring))
     have := Finset.sum_le_card_nsmul Finset.univ _ _ fun j _ => Finset.sum_le_card_nsmul Finset.univ _ _ fun i _ => of i j
     rw [Finset.card_univ, ← hN, nsmul_eq_mul, nsmul_eq_mul] at this
@@ -136,12 +136,12 @@ theorem closed_set_reduction (hReduce13 : ArithmeticSubgroupGivesDatum) : Arithm
   have d := datum_of_admissible ac hReduce13 h h0
   have K := nsmul_eq_zero_of_mem_kernel (fun γ τ u => by
     rw [← ((ac g).1 γ τ).1, ← ((ac g).1 γ τ).2]; exact ((((ac g).2.2.2 _ ((ac g).2.1 γ)).2.2 τ u).2.2.1)) (arithmeticSubgroup 𝔥)
-  have hn : ∀ τ ∈ domain2 𝔥, height_properties_of_number_field_eq τ τ₀ ≠ 0 := fun τ u => K.hNonzero ⟨τ, u.1⟩ ⟨τ₀, h.1⟩
-  have hh : Differentiable ℂ fun τ : Fin g → Fin g → ℂ => height_properties_of_number_field_eq (of τ) τ₀ := by
-    simp only [height_properties_of_number_field_eq, det_apply', Matrix.smul_apply, Matrix.sub_apply, of_apply, smul_eq_mul]
+  have hn : ∀ τ ∈ domain2 𝔥, kernelDet τ τ₀ ≠ 0 := fun τ u => K.hNonzero ⟨τ, u.1⟩ ⟨τ₀, h.1⟩
+  have hh : Differentiable ℂ fun τ : Fin g → Fin g → ℂ => kernelDet (of τ) τ₀ := by
+    simp only [kernelDet, det_apply', Matrix.smul_apply, Matrix.sub_apply, of_apply, smul_eq_mul]
     fun_prop
-  have D : GaussianFiltrationData 𝔥 (fun δ : arithmeticSubgroup 𝔥 => act2 δ.1.1) (fun δ τ => (den δ.1.1 τ).det * height_properties_of_number_field_eq (act2 δ.1.1 τ) τ₀ * (height_properties_of_number_field_eq τ τ₀)⁻¹)
-      fun τ => (τ.map im).det / ‖height_properties_of_number_field_eq τ τ₀‖ ^ 2 := by
+  have D : GaussianFiltrationData 𝔥 (fun δ : arithmeticSubgroup 𝔥 => act2 δ.1.1) (fun δ τ => (den δ.1.1 τ).det * kernelDet (act2 δ.1.1 τ) τ₀ * (kernelDet τ τ₀)⁻¹)
+      fun τ => (τ.map im).det / ‖kernelDet τ τ₀‖ ^ 2 := by
     refine ⟨d.sp, d.ne, fun τ u => ⟨(d.mul τ u).1, fun γ => ⟨a_mem_Icc d γ u, fun δ => ⟨act_mul4 d δ γ u, ?_⟩⟩⟩,
       fun γ => ⟨(DifferentiableOn.mul (d.holomorphic γ).1 (hh.comp_differentiableOn (differentiableOn_pi.2 fun p =>
         differentiableOn_pi.2 fun q => (d.holomorphic γ).2 p q))).mul (hh.differentiableOn.inv fun τ u => hn _ u), (d.holomorphic γ).2⟩,
@@ -167,13 +167,13 @@ theorem closed_set_reduction (hReduce13 : ArithmeticSubgroupGivesDatum) : Arithm
       (saturate_eq_self_iff d c1).2 fun γ u τ v => by_contra fun n => ?_⟩
     · obtain ⟨k, f1, -, C, e, hFinite35⟩ := w.1
       refine ⟨f1, 1 + |C| * g.factorial ^ k, e + g * k, fun τ u => ?_⟩
-      obtain ⟨t1, t2⟩ : 1 ≤ encoding_of_combined_input τ ∧ ∀ i j, |hcLe2 τ i j| ≤ encoding_of_combined_input τ := ThetaZerosAsModularZeros.one_le_trace_and_entry_le (hcLe2 τ)
+      obtain ⟨t1, t2⟩ : 1 ≤ growthWeight τ ∧ ∀ i j, |hcLe2 τ i j| ≤ growthWeight τ := ThetaZerosAsModularZeros.one_le_trace_and_entry_le (hcLe2 τ)
       have p := u.1.2.det_pos
-      have a : ‖f τ‖ ^ 2 * (τ.map im).det ^ (1 * k) ≤ C * encoding_of_combined_input τ ^ e := hFinite35 τ u _ (hSpecAll τ u)
+      have a : ‖f τ‖ ^ 2 * (τ.map im).det ^ (1 * k) ≤ C * growthWeight τ ^ e := hFinite35 τ u _ (hSpecAll τ u)
       have b := Matrix.det_le (abv := AbsoluteValue.abs) (A := (τ.map im)⁻¹) fun i j => t2 (.inr i) (.inl j)
       rw [det_nonsing_inv, Ring.inverse_eq_inv', Fintype.card_fin, nsmul_eq_mul] at b
       rw [one_mul, ← le_mul_inv_iff₀ (by positivity), ← inv_pow] at a
-      have c : ‖f τ‖ ^ 2 ≤ |C| * encoding_of_combined_input τ ^ e * (g.factorial * encoding_of_combined_input τ ^ g) ^ k := a.trans (mul_le_mul
+      have c : ‖f τ‖ ^ 2 ≤ |C| * growthWeight τ ^ e * (g.factorial * growthWeight τ ^ g) ^ k := a.trans (mul_le_mul
         (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)) (pow_le_pow_left₀ (by positivity)
           ((le_abs_self _).trans b) k) (by positivity) (by positivity))
       rw [add_mul, one_mul]
@@ -184,13 +184,13 @@ theorem closed_set_reduction (hReduce13 : ArithmeticSubgroupGivesDatum) : Arithm
   obtain ⟨c1, c2⟩ := closed_iff_separating.1 ((hCond g 𝔥 _ _ _ _ D Γ W).2 c)
   refine closed_iff_separating.2 ⟨c1, fun τ u v => ?_⟩
   obtain ⟨f, ⟨k, f1, f2, C, hFinite35⟩, hfProp, hfSpec⟩ := c2 τ u v
-  refine ⟨fun σ => f σ * (height_properties_of_number_field_eq σ τ₀)⁻¹ ^ k, ⟨k, DifferentiableOn.mul f1 ((hh.differentiableOn.inv fun τ u => hn _ u).pow k),
+  refine ⟨fun σ => f σ * (kernelDet σ τ₀)⁻¹ ^ k, ⟨k, DifferentiableOn.mul f1 ((hh.differentiableOn.inv fun τ u => hn _ u).pow k),
     fun γ x σ y => ?_, C, 0, fun σ y _ _ => ?_⟩, mul_ne_zero hfProp (pow_ne_zero k (inv_ne_zero (hn τ u))),
     fun σ y => mul_eq_zero_of_left (hfSpec σ y) _⟩
   · have e := f2 γ x σ y
     have := hn _ (a_mem_Icc d γ y)
     beta_reduce at e this ⊢
-    rw [e, mul_pow, mul_pow, inv_pow (height_properties_of_number_field_eq (act2 _ _) _)]
+    rw [e, mul_pow, mul_pow, inv_pow (kernelDet (act2 _ _) _)]
     field_simp
   · refine le_trans (le_of_eq ?_) ((hFinite35 σ y).trans_eq (by rw [pow_zero, mul_one]))
     beta_reduce

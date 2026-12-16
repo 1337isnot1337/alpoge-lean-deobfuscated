@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 abbrev UnitInterval := unitInterval
@@ -93,7 +93,7 @@ def BoundedChartGeneration : Prop := ∃ C : ℕ, ∀ (g : ℕ) (d e : Type) [Fi
   (hPrimeCase h b o).Nonempty → IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ →
   IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) →
   (∀ q q', (b, q) ∈ S → (b, q') ∈ S → JoinedIn (valuation_condition_algebraic_iff S b o Set.univ) (0, q) (0, q')) →
-  ∃ (a : SubmoduleReindexing g) (k : ℕ), a.bounded_descent_of_flatness ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
+  ∃ (a : SubmoduleReindexing g) (k : ℕ), a.IsAnalyticDisc ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
     (∀ t ∈ ball (0 : ℂ) a.R, ∃ ξ, (b + t • o, (a.β t, ξ)) ∈ S) ∧
     Submonoid.closure {γ : Γ | RelChain IntegralAdjoints k a (a.map (act5 γ.1))} = ⊤ ∧
     ∀ q, (b, q) ∈ S → ∃ γ ∈ Γ, ∃ a', RelChain IntegralAdjoints k a a' ∧ a'.β a'.c = act5 γ q.1

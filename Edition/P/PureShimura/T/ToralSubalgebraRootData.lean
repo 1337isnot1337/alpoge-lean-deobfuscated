@@ -13,7 +13,7 @@ set_option pp.maxSteps 400
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.hBOne
 open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K Module
-open GeometricPointStabilizers (centralizerSet left_combined_of_linear_input)
+open GeometricPointStabilizers (centralizerSet lieNormalizer)
 
 section
 open LieAlgebra LieModule LieAlgebra.IsKilling
@@ -98,7 +98,7 @@ theorem exists_self_normalizing_abelian (a : 𝔤) (d : ∀ x : 𝔤, ⁅a, ⁅a
 end
 
 theorem exists_self_normalizing_abelian_subspace {n : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) {a : Vec2 n ℂ} (d : extendedDegree (ad L ℂ a)) : ∃ T : centralizerSet n ℂ,
-    (∀ s ∈ T, ad L ℂ a *ᵥ s = 0 ∧ ∀ t ∈ T, ad L ℂ s *ᵥ t = 0) ∧ left_combined_of_linear_input L T ≤ T := by
+    (∀ s ∈ T, ad L ℂ a *ᵥ s = 0 ∧ ∀ t ∈ T, ad L ℂ s *ᵥ t = 0) ∧ lieNormalizer L T ≤ T := by
   letI := hModLoc L ℂ; letI := la L ℂ
   have := isKilling_of_period L ℂ hIndexJ
   obtain ⟨M, -, k⟩ := d.inv2 0

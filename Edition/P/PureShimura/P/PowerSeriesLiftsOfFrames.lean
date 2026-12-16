@@ -156,14 +156,14 @@ theorem conjugate_pair_relation_holds (frameRigidity_of_inputs : FrameRigiditySt
   obtain ⟨-, routingLowerBound, hIndexCount, hThird, -⟩ := frameRigidity_of_inputs D s E y (product_coeff_of_chart h)
   obtain ⟨c', a', f', e'⟩ : ∃ c', isLatticeAutomorphism s.H ⊤ c' ∧ isWeightTriangular s.H s.μ c' ∧ c' * c = 1 := by
     obtain ⟨β, -, b, -⟩ := hk.2.2
-    have k : E * normProduct.criterion_of_coordinate_denominators β * normProduct.criterion_of_coordinate_denominators δ = E := by
-      rw [Matrix.mul_assoc, show normProduct.criterion_of_coordinate_denominators β * normProduct.criterion_of_coordinate_denominators δ = 1 from (map_mul (Rat.castHom ℂ).mapMatrix β δ).symm.trans (b ▸ map_one _),
+    have k : E * normProduct.ratMatrixToComplex β * normProduct.ratMatrixToComplex δ = E := by
+      rw [Matrix.mul_assoc, show normProduct.ratMatrixToComplex β * normProduct.ratMatrixToComplex δ = 1 from (map_mul (Rat.castHom ℂ).mapMatrix β δ).symm.trans (b ▸ map_one _),
         Matrix.mul_one]
     obtain ⟨c', a', f', e'⟩ := hIndexCount _ (hkProp ▸ hThird n δ _ hk k :)
     obtain ⟨S, r⟩ := instBoundedInv (product_coeff_of_chart h)
     exact ⟨c', ⟨a', fun _ _ _ => trivial⟩, f', by
       rw [← mul_one (c' * c), ← r, ← Matrix.mul_assoc, Matrix.mul_assoc c', ← e, ← Matrix.mul_assoc c']
-      exact congrArg (· * S) ((congrArg (fun F : Frame2 s D => (F * normProduct.criterion_of_coordinate_denominators δ : Frame2 s D)) e'.symm).trans k)⟩
+      exact congrArg (· * S) ((congrArg (fun F : Frame2 s D => (F * normProduct.ratMatrixToComplex δ : Frame2 s D)) e'.symm).trans k)⟩
   let ε : _ ≃ Fin (negOneWeightCard s Λ) := Finite.equivFin {i // s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ}
   obtain ⟨Z, z, z0, hZProp, hZRest⟩ : ∃ Z : Vec2 s.s.N (ComplexPowerSeries (Fin (negOneWeightCard s Λ))), ActiveKeysBounded s.H s.μ Λ Z ∧ (∀ i, constantCoeff (Z i) = 0) ∧
       (∀ k, Z (ε.symm k).1 = X k) ∧ ∀ v η, IsLineSpecialization v η → ∃ V, ActiveKeysBounded s.H s.μ Λ V ∧ η ∘ Z = fun i => X () * C (V i) :=

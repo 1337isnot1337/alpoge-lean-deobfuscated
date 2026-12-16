@@ -66,7 +66,7 @@ theorem curve_valuation_ratio_cases (h : LinearGroup.IsProductDatum e') (q : Lin
     refine forall_congr' fun φ => ?_
     rw [show φ ∘ hJT e₂ a (hJT e' c b) = hJT e₂ (φ ∘ a) (φ ∘ hJT e' c b) from comp_paired_vector φ, show φ ∘ hJT e' c b = hJT e' (φ ∘ c) (φ ∘ b) from comp_paired_vector φ, m,
       show φ ∘ (a - b) = φ ∘ a - φ ∘ b from funext fun i => φ.map_sub _ _]
-def shift_invariant_of_le (U : RationalSubspace E.n) (t : Vec2 E.n ℤ) (a b : Vec2 E.n ℝ) : Prop := E.TorsionMatrixCompatibility U a ∧ b ∈ E.scheme_bound_of_auxiliary_inputs U a ∧ LinearGroup.RationalSlTwoFrame E U t b
+def IsCompatibleWithFrame (U : RationalSubspace E.n) (t : Vec2 E.n ℤ) (a b : Vec2 E.n ℝ) : Prop := E.TorsionMatrixCompatibility U a ∧ b ∈ E.subspaceSlice U a ∧ LinearGroup.RationalSlTwoFrame E U t b
 theorem arithmeticAction_inv_apply2 {n : ℕ} (γ : IntGL n) (y : Vec2 n ℝ) : act2 γ⁻¹ (act2 γ y) = y := by rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel, PrimeFiltrationFamily.arithmeticAction_one_apply]
 theorem isBoundedDatum_mono10 (s : isBoundedDatum E R) {R' : ℕ} (l : R ≤ R') : isBoundedDatum E R' :=
   ⟨le_trans s.1 l, ⟨s.2.1.1.trans l, fun i j k => (s.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j =>
@@ -83,14 +83,14 @@ theorem rowspan_bounds_step (scaleChain : PureShimuraBounds2.Ackermann2.UniformP
   exact ⟨fun y n => (h1 y n).imp fun _ p => ⟨p.1.trans e, p.2⟩, fun V v => ⟨mono (h2 V v).1 e, commutatorPreimage_eq U V ▸ mono (h2 V v).2 e⟩⟩
 variable (x : LieAndAnalyticInputs)
 include x
-theorem shift_invariant_of_le.modularAction {γ : IntGL E.n} (g : γ ∈ E.level2 3) {a b} (h : shift_invariant_of_le U t a b) : shift_invariant_of_le (U.map (castMap2 γ).mulVecLin) (γ.1 *ᵥ t) (act2 γ a) (act2 γ b) :=
+theorem IsCompatibleWithFrame.modularAction {γ : IntGL E.n} (g : γ ∈ E.level2 3) {a b} (h : IsCompatibleWithFrame U t a b) : IsCompatibleWithFrame (U.map (castMap2 γ).mulVecLin) (γ.1 *ᵥ t) (act2 γ a) (act2 γ b) :=
   have g := (((x.lv E 3).1 γ).1 g).1
   ⟨(PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 g h.1).1, (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 g h.1).2.1.le ⟨b, h.2.1, rfl⟩, LinearGroup.EffectiveHeightBounds4.sl_two_frame_map g h.2.2⟩
 theorem admissible_map_of_mem {γ : IntGL E.n} (g : γ ∈ E.level2 3) {a} (h : E.IsAdmissibleExtension U a) : E.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) (act2 γ a) :=
   have n := (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 (((x.lv E 3).1 γ).1 g).1 (compatible_of_admissible h)).1
   ⟨n.1, n.2.1, PrimeFiltrationFamily.arithmetic_action_mem_mapped_span h.2.2⟩
 theorem reduce2 (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) (g : MonotoneWithAckermannLowerBound F) (h : LinearGroup.IsProductDatum e') (q : LinearGroup.IsProductDatum e₂) (s : isBoundedDatum E R) (u : E.Sub U) (m : matrixCentralizer t ∈ U) (h1 : LinearGroup.SpannedByBounded U (F^[4] R))
-    (h2 : ∀ i, |t i| ≤ F^[4] R) : ∃ G, LinearGroup.SpannedByBounded G (F^[8] R) ∧ ∀ a c b, E₂.IsAdmissibleExtension G (hJT e₂ a (hJT e' c b)) ↔ c ∈ IsDirectSumDecomposition.X ∧ shift_invariant_of_le U t a b := by
+    (h2 : ∀ i, |t i| ≤ F^[4] R) : ∃ G, LinearGroup.SpannedByBounded G (F^[8] R) ∧ ∀ a c b, E₂.IsAdmissibleExtension G (hJT e₂ a (hJT e' c b)) ↔ c ∈ IsDirectSumDecomposition.X ∧ IsCompatibleWithFrame U t a b := by
   have hBotLe : ∀ X, LinearGroup.SpannedByBounded (⊥ : RationalSubspace E.n) X := fun _ => show (⊥ : RationalSubspace E.n) ≤ _ from bot_le
   have s1 := ((rowspan_bounds_step scaleChain g s le_rfl (U := Submodule.span ℚ {matrixCentralizer t}) (Submodule.span_mono (Set.singleton_subset_iff.2
     ⟨Submodule.mem_span_singleton_self _, t, rfl, h2⟩))).2 _ (hBotLe _)).2
@@ -113,8 +113,8 @@ theorem reduce2 (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAnd
   obtain ⟨⟨hEvalFour, hRootAux⟩, hGrowth⟩ := this.1 p2
   exact ⟨r2, ((x.energyBounds E U b ⟨hMemImage, u, hEvalFour⟩).1 a ⟨r1, hGrowth⟩).1, ⟨hMemImage, by simpa using neg_mem hGrowth⟩, m, fun a v w => hRootAux a ((hC a).2 ⟨v, w⟩)⟩
 theorem exists_avoidance_extension (t1 : LinearGroup.HeightSizeComparisons) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (pt : PureShimuraBounds2.EffectiveBounds3.uniformIntegralVectorBound F) (h : LinearGroup.IsProductDatum e') (q : LinearGroup.IsProductDatum e₂) (s : isBoundedDatum E R)
-    (s₂ : isBoundedDatum E₂ R) {y c₀} (n : E.TorsionMatrixCompatibility U y) (c0 : c₀ ∈ IsDirectSumDecomposition.X) {N : ℕ} (l : N ≤ R) (d : E.PrimePowerOrbitLocalSpec U N) : ∃ t G, (∀ y, E.TorsionMatrixCompatibility U y → ∃ y', shift_invariant_of_le U t y y') ∧
-      (∃ n ≤ F^[9] R, E₂.PrimePowerOrbitLocalSpec G n) ∧ ∀ a c b, E₂.IsAdmissibleExtension G (hJT e₂ a (hJT e' c b)) ↔ c ∈ IsDirectSumDecomposition.X ∧ shift_invariant_of_le U t a b := by
+    (s₂ : isBoundedDatum E₂ R) {y c₀} (n : E.TorsionMatrixCompatibility U y) (c0 : c₀ ∈ IsDirectSumDecomposition.X) {N : ℕ} (l : N ≤ R) (d : E.PrimePowerOrbitLocalSpec U N) : ∃ t G, (∀ y, E.TorsionMatrixCompatibility U y → ∃ y', IsCompatibleWithFrame U t y y') ∧
+      (∃ n ≤ F^[9] R, E₂.PrimePowerOrbitLocalSpec G n) ∧ ∀ a c b, E₂.IsAdmissibleExtension G (hJT e₂ a (hJT e' c b)) ↔ c ∈ IsDirectSumDecomposition.X ∧ IsCompatibleWithFrame U t a b := by
   obtain ⟨γ, hγ, r⟩ := (re E R s).1 y n.1
   have hGammaProp := (((x.lv E 3).1 γ).1 hγ).1
   have n' := (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 hGammaProp n).1
@@ -132,10 +132,10 @@ theorem exists_avoidance_extension (t1 : LinearGroup.HeightSizeComparisons) (sca
   have p := (mem_congruence_product_iff q x.lv dvd_rfl _).2 ⟨_, hγ, _, (mem_congruence_product_iff h x.lv dvd_rfl _).2 ⟨_, one_mem _, _, hγ, rfl⟩, rfl⟩
   have e1 : ∀ a c b, act2 (pair2 e₂ γ (pair2 e' 1 γ)) (hJT e₂ a (hJT e' c b)) = hJT e₂ (act2 γ a) (hJT e' c (act2 γ b)) := fun a c b => by
     rw [action_pair_concat, action_pair_concat, PrimeFiltrationFamily.arithmeticAction_one_apply]
-  have scaledBoxBudget : ∀ a b, shift_invariant_of_le _ (v *ᵥ t₀) (act2 γ a) b → shift_invariant_of_le U (γ⁻¹.1 *ᵥ v *ᵥ t₀) a (act2 γ⁻¹ b) := fun a b w => by
-    have := shift_invariant_of_le.modularAction x (U := U.map (castMap2 γ).mulVecLin) (inv_mem hγ) w
+  have scaledBoxBudget : ∀ a b, IsCompatibleWithFrame _ (v *ᵥ t₀) (act2 γ a) b → IsCompatibleWithFrame U (γ⁻¹.1 *ᵥ v *ᵥ t₀) a (act2 γ⁻¹ b) := fun a b w => by
+    have := IsCompatibleWithFrame.modularAction x (U := U.map (castMap2 γ).mulVecLin) (inv_mem hγ) w
     rwa [map_inverse_map_eq_self, arithmeticAction_inv_apply2] at this
-  have ex : ∀ y, E.TorsionMatrixCompatibility U y → ∃ y', shift_invariant_of_le _ (v *ᵥ t₀) (act2 γ y) y' := fun y n =>
+  have ex : ∀ y, E.TorsionMatrixCompatibility U y → ∃ y', IsCompatibleWithFrame _ (v *ᵥ t₀) (act2 γ y) y' := fun y n =>
     have n' := (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 hGammaProp n).1
     (t1 E t₀ _ _ N v hStageBound n' hVSpec).imp fun _ w => ⟨n', w⟩
   obtain ⟨y', w⟩ := ex y n
@@ -145,7 +145,7 @@ theorem exists_avoidance_extension (t1 : LinearGroup.HeightSizeComparisons) (sca
   · have := admissible_map_of_mem x (inv_mem (inv_mem p)) w
     rw [map_inverse_map_eq_self, inv_inv, e1, g2] at this
     exact ⟨this.1, arithmeticAction_inv_apply2 γ b ▸ scaledBoxBudget a _ this.2⟩
-  · have := shift_invariant_of_le.modularAction x hγ w.2
+  · have := IsCompatibleWithFrame.modularAction x hγ w.2
     rw [mulVec_mulVec, γ.mul_inv, one_mulVec] at this
     have := admissible_map_of_mem x (inv_mem p) ((g2 _ _ _).2 ⟨w.1, this⟩)
     rwa [← e1, arithmeticAction_inv_apply2] at this

@@ -87,7 +87,7 @@ theorem eq_of_fixed (gp : hPowDiv2.QuadraticFieldExtensionBound) (N : FormAlgebr
   have m := le (LinearMap.mem_range_self _ (permutationTags v))
   rw [mulVecLin_apply, projection_mulVec hy vp] at m
   generalize ad D.L ℝ y *ᵥ v = u at h2 m
-  have k : ∀ a, realMatrix α *ᵥ a = a → (scaleFactor5.criterion_of_coordinate_denominators D α).mulVecLin (permutationTags a) = permutationTags a := fun a h => (complexify_mulVec2 (realMatrix α) a).symm.trans (congrArg permutationTags h)
+  have k : ∀ a, realMatrix α *ᵥ a = a → (scaleFactor5.ratMatrixToComplex D α).mulVecLin (permutationTags a) = permutationTags a := fun a h => (complexify_mulVec2 (realMatrix α) a).symm.trans (congrArg permutationTags h)
   have z := fixed_vector_in_eigenspaces_zero (fun a => p1.ne (a.symm.trans (map_one _))) (by rw [map_smul, map_add, map_smul, k u h2, k v h]) m
   have v0 : v = 0 := funext fun i => by
     have : Complex.I * (u i : ℂ) + (v i : ℂ) = 0 := congrFun ((smul_eq_zero.1 z).resolve_left (by norm_num)) i

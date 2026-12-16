@@ -36,13 +36,13 @@ noncomputable instance instDecidableEqAlgebraicClosure (K : Type) [Field K] : De
 abbrev CoordinateFamily {K : Type} [Field K] (W : WeierstrassCurve K) : Type :=
   (W.toAffine⁄(AlgebraicClosure K)).Point
 
-abbrev is_galois_of_algebraic_alg_closed {K : Type} [Field K] (W : WeierstrassCurve K)
+abbrev galoisPointMap {K : Type} [Field K] (W : WeierstrassCurve K)
     (σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K) : CoordinateFamily W →+ CoordinateFamily W :=
   Point.map (W' := W.toAffine) (σ : AlgebraicClosure K →ₐ[K] AlgebraicClosure K)
 
 def HasStableCyclicSubgroup {K : Type} [Field K] (W : WeierstrassCurve K) (N : ℕ) : Prop :=
   ∃ T : CoordinateFamily W, addOrderOf T = N ∧
-    ∀ σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K, is_galois_of_algebraic_alg_closed W σ T ∈ AddSubgroup.zmultiples T
+    ∀ σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K, galoisPointMap W σ T ∈ AddSubgroup.zmultiples T
 
 def HasNonScalarRationalEndomorphism {K : Type} [Field K] (W : WeierstrassCurve K) : Prop :=
   ∃ φ : CoordinateFamily W →+ CoordinateFamily W, (∀ n : ℤ, ∃ P : CoordinateFamily W, φ P ≠ n • P) ∧

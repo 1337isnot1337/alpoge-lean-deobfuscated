@@ -589,12 +589,12 @@ theorem effective_normal_form_proof (exists_uniform_linear_system_bound : Pointe
   clear β β' heBound7 hB₀
   have g1 := IntBoundedEntries.group_compatibility_of_lifts h5 h6 h7 hTwoLeCube hUMem9 hAdditionalCondition
   have g2 := IntBoundedEntries.group_compatibility_of_lifts (v := -v₀) (s := -s₀) h5 h6 h7 hTwoLeCube (by simpa using hUMem9) (by simpa using hAdditionalCondition)
-  have e1 : group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀) * group_compatibility_of_lifts 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = 1 := by
+  have e1 : jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀) * jacobiBlockMatrix 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = 1 := by
     rw [(((rho_inv_mul_rho g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, ← ((rho_inv_mul_rho g r).1 ℚ).2.1]
     simp [ratQuotient_neg, scaledBoxBudget]
   rw [inv_eq_right_inv e1] at h
-  generalize group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀) = G at *
-  generalize group_compatibility_of_lifts 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = G' at *
+  generalize jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀) = G at *
+  generalize jacobiBlockMatrix 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = G' at *
   have e2 : G' * G = 1 := mul_eq_one_comm.1 e1
   have d0 : (2 * q * q * q' : ℚ) ≠ 0 := by positivity
   generalize hW : Submodule.span ℚ (_ : Set (MatrixFamily (g + r) ℚ)) = W

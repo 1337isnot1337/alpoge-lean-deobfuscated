@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 
 def NormBoundedByPower {ι E : Type} [Norm E] (B : ι → ℝ) (f : ι → E) : Prop := ∃ c : ℕ, ∀ i, ‖f i‖ ≤ B i ^ c

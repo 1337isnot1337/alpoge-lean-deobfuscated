@@ -20,7 +20,7 @@ def JacobiZeroLocusStatement (H : FiniteCoords) : Prop := ∀ g n M c 𝒯, Good
 variable (H : FiniteCoords) {γ : SubFamily (g + (n + 1))} {p q : SiegelFiberTorusPoint g n}
 include H
 theorem saturation_arithmetic_action_image {r : ℕ} (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {γ : SubFamily (g + r)} (a : FixesLowVectors γ) {Z : Set (CoordinateFamily (g + r))} (hDataZ : Z ⊆ siegelBlockMatrices g r) :
-    relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 γ.1 '' Z) = act2 γ.1 '' relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) Z := by
+    orbitSet (degree_closure_realization g r M) (act2 γ.1 '' Z) = act2 γ.1 '' orbitSet (degree_closure_realization g r M) Z := by
   obtain ⟨S, nm⟩ := blockSumEmbedding.fin
   have pairing2 := fun δ h => ((blockSumEmbedding.mem δ).1 h).1
   ext T
@@ -59,7 +59,7 @@ theorem jacobiPoly_zero_invariant {f : SiegelFiberTorusPoint g n → ℂ} (hf : 
 variable (hGridInvariance : MumfordTateAlgebraStatement) (blockSumEmbedding : ThetaFamilyStructure g (n + 1) M 𝒯) (D : AsympMonotone g (n + 1) M (hENondegenerate2 n))
 include hGridInvariance blockSumEmbedding
 theorem upperSet_chartData_eq_closure {Y : Set (SiegelFiberTorusPoint g n)} (hY : Y ⊆ univ2 g n) : up (siegelBlockMatrices g (n + 1)) D.θ signMatrix Y =
-    relfinrank_bounds_of_orbit_card (degree_closure_realization g (n + 1) M) {T | ∃ p ∈ Y, ∃ t, T = signMatrix p + firstDiagonalShift g n t} := by
+    orbitSet (degree_closure_realization g (n + 1) M) {T | ∃ p ∈ Y, ∃ t, T = signMatrix p + firstDiagonalShift g n t} := by
   ext T
   constructor
   · rintro ⟨h, p, hp, e⟩

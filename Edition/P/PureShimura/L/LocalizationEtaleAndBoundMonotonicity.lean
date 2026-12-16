@@ -149,8 +149,8 @@ theorem divides_prod_of_mem {s : Finset ι} {f : ι → T.R} (h : ∀ i, f i ∈
 
 variable (O) in
 theorem ratIndicator {D : Datum2} {C : D.ThetaFamilyData} {o : TorsionExponents T D} {ε : m.κ ≃ Fin (C.r 3)} (is : Is o 1 C 3 m) (li : normalizationMatrix.IsScaledLinearChange C o m ε) :
-    (∀ c ∈ m.χ, ∃ A ∈ C.𝒯 3, ∀ l ∈ A, placeDividesInt m O (m.z (ε.symm l)) (m.degree_le_of_bounded_shear c)) ∧
-      ∀ A ∈ C.𝒯 3, ∀ i, ∃ c ∈ m.χ, placeDividesInt m O (m.degree_le_of_bounded_shear c) (∏ l ∈ insert i A, m.z (ε.symm l)) := by
+    (∀ c ∈ m.χ, ∃ A ∈ C.𝒯 3, ∀ l ∈ A, placeDividesInt m O (m.z (ε.symm l)) (m.generatorMonomial c)) ∧
+      ∀ A ∈ C.𝒯 3, ∀ i, ∃ c ∈ m.χ, placeDividesInt m O (m.generatorMonomial c) (∏ l ∈ insert i A, m.z (ε.symm l)) := by
   classical
   obtain ⟨a, e, v1, v2, v3⟩ := is.hVertical
   obtain ⟨-, b, hb⟩ := li
@@ -217,12 +217,12 @@ theorem exists_power_coeff_combination (ε : m.κ ≃ κ) [Fintype ι] {u b : ι
   exact ⟨M, Q, countable4, by simpa [hQ] using congrArg Subtype.val hc.symm⟩
 
 theorem mem_closure_and_place_divides (a : SubringExtensionData m n) (cs : ∀ q ∈ a.cs, q ∈ O) : a.u ∈ adjoin O (range m.z) ∧
-    ∃ c ∈ m.χ, placeDividesInt m O (m.z (a.I 0)) a.u ∧ placeDividesInt m O (m.degree_le_of_bounded_shear c) a.u ∧ (a.u ≠ 0 → m.z (a.I 0) ≠ 0) := by
+    ∃ c ∈ m.χ, placeDividesInt m O (m.z (a.I 0)) a.u ∧ placeDividesInt m O (m.generatorMonomial c) a.u ∧ (a.u ≠ 0 → m.z (a.I 0) ≠ 0) := by
   obtain ⟨c, p, u, e, s⟩ := a.hu.2
   have z := fun i => Subring.subset_closure (s := algebraMap AlgNumbers T.R '' a.cs ∪ range m.z) (.inr ⟨i, rfl⟩)
   have l := (Subring.closure_le (t := (adjoin O (range m.z)).toSubring) (s := algebraMap AlgNumbers T.R '' a.cs ∪ range m.z)).2 (by
     rintro _ (⟨q, v, rfl⟩ | ⟨i, rfl⟩); exacts [Subalgebra.algebraMap_mem _ (⟨q, cs q v⟩ : O), coord_mem_adjoin2 i])
-  have k : m.degree_le_of_bounded_shear c ∈ _ := prod_mem fun i _ => pow_mem (z i) _
+  have k : m.generatorMonomial c ∈ _ := prod_mem fun i _ => pow_mem (z i) _
   exact ⟨l (hFamilyBound2.mem_closure_and_place_divides a).1, c, p,
     ⟨1, _, l (mul_mem (mul_mem (s (.inr rfl)) k) (s (.inl rfl))), by rw [e]; ring⟩,
     ⟨1, _, l (mul_mem (mul_mem (z (a.I 0)) (s (.inr rfl))) (s (.inl rfl))), by rw [e]; ring⟩, fun h z => h (by simp [e, z])⟩

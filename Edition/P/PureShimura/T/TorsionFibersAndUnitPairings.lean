@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 open Ideal (mem_span_singleton mem_span_singleton_self)
 open Ideal.Quotient (mk)
@@ -71,9 +71,9 @@ theorem exists_unit_pairing_separating_points (eps : EtaleDiagonalIdempotent) (h
       Units.map (r x).toMonoidHom h = Units.map (r x').toMonoidHom h)) b) g.2) (mk _ g))))
 variable (a) in
 def HasLevelCompatibleMatrix (ξ : a.R →+* e.w.V) (θ : SquareMatrix D.n ℚ) : Prop := ∃ ω Γ, IsUnit (ξ ω) ∧ isLatticeAutomorphism e.H ⊤ Γ ∧ ∀ x y E, a.On2 x y E → translateWitt θ y = y → IsUnit (x ω) →
-  E * criterion_of_coordinate_denominators θ = (Γ.map x).map e.w.V.subtype * E
-theorem conj_relation_of_gl_mul (g : GL (Fin e.s.N) c.R) {x : c.R →+* e.w.V} {Γ : SquareMatrix e.s.N c.R} (h : (g.1.map x).map e.w.V.subtype * E * criterion_of_coordinate_denominators θ =
-    (Γ.map x).map e.w.V.subtype * E) : E * criterion_of_coordinate_denominators θ = ((g⁻¹.1 * Γ).map x).map e.w.V.subtype * E := by
+  E * ratMatrixToComplex θ = (Γ.map x).map e.w.V.subtype * E
+theorem conj_relation_of_gl_mul (g : GL (Fin e.s.N) c.R) {x : c.R →+* e.w.V} {Γ : SquareMatrix e.s.N c.R} (h : (g.1.map x).map e.w.V.subtype * E * ratMatrixToComplex θ =
+    (Γ.map x).map e.w.V.subtype * E) : E * ratMatrixToComplex θ = ((g⁻¹.1 * Γ).map x).map e.w.V.subtype * E := by
   rw [Matrix.map_mul, Matrix.map_mul, Matrix.mul_assoc, ← h, Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.map_mul, map_inv_mul_eq_one, map_one8,
     Matrix.one_mul]
 namespace FactorialHypotheses

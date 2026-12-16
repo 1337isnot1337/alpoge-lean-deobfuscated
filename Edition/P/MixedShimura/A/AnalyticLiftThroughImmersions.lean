@@ -186,7 +186,7 @@ theorem lift (L : auxiliaryForms) (B : factorization3) {M : ℕ} {c : ℝ} {𝒯
     (U : Set (Fin n → ℂ)) (hU : U ∈ 𝓝 (0 : Fin n → ℂ)) :
     ∃ (w₀ : Fin n → ℂ) (ρ : ℝ) (β : (Fin n → ℂ) → CoordinateFamily (g + r)), 0 < ρ ∧ Metric.ball w₀ ρ ⊆ U ∧
       (∀ i j, AnalyticOnNhd ℂ (fun w => β w i j) (Metric.ball w₀ ρ)) ∧
-      ∀ w ∈ Metric.ball w₀ ρ, IsAdmissibleExtension 𝔮 (β w) ∧ NonzeroScalarProportional (co M (β w)) (Y w) ∧ β w ∈ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) F.AlgNumbers p := by
+      ∀ w ∈ Metric.ball w₀ ρ, IsAdmissibleExtension 𝔮 (β w) ∧ NonzeroScalarProportional (co M (β w)) (Y w) ∧ β w ∈ F.pointClosureOver (siegelBlockMatrices g r) (co M) F.AlgNumbers p := by
   have hFamily25 := B.hMLeB2 g r M c 𝒯 hg
   obtain ⟨-, -, hPointCondition, hLocClosed⟩ := B.hDepth8 g r M c 𝒯 hg 𝔮 p hp
   have hPointProperty : TorsionMatrixCompatibility 𝔮 p := (((L.hMatrixInput g r).2.2 p hp.1).2.2.1 𝔮 hp).1
@@ -206,7 +206,7 @@ theorem lift (L : auxiliaryForms) (B : factorization3) {M : ℕ} {c : ℝ} {𝒯
     AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero (f := fun w => eval (Y w) P)
       (fun w hw => analyticAt_eval_of_analyticAt (hb hw).2.2 P) (convex_closedBall _ _).isPreconnected
       (Metric.mem_closedBall_self hδ.le) (hrel P hP ((eval_eq_zero_iff_of_proportional hk h0).2 h)) hw
-  let W : Set (ℂ × SquareMatrix3 (g + r)) := {x | x.1 ≠ 0 ∧ Matrix.of x.2 ∈ scheme_bound_of_auxiliary_inputs 𝔮 p}
+  let W : Set (ℂ × SquareMatrix3 (g + r)) := {x | x.1 ≠ 0 ∧ Matrix.of x.2 ∈ lieLocus 𝔮 p}
   obtain ⟨w₀, ρ, β, hρ, h1, h2, h3⟩ := exists_local_analytic_section5 W (cone2 g r M) (fun w => (Y w, 0)) 0 δ hδ
     (fun w hw => (analyticAt_pi_iff.2 (hb hw).2.2).prod analyticAt_const)
     (fun w hw => by
@@ -229,7 +229,7 @@ theorem lift (L : auxiliaryForms) (B : factorization3) {M : ℕ} {c : ℝ} {𝒯
       have e2 : ∀ᶠ x' : ℂ × SquareMatrix3 (g + r) in 𝓝 x, (Matrix.of x'.2).IsSymm → Matrix.of x'.2 ∈ siegelBlockMatrices g r :=
         continuous_snd.continuousAt.eventually (eventually_mem_of_isSymm hx.2.1)
       refine (e1.and e2).mono fun x' h hx' => ⟨h.1, ?_⟩
-      have hMatrixMemClosure : Matrix.of x'.2 ∈ closure (scheme_bound_of_auxiliary_inputs 𝔮 p) :=
+      have hMatrixMemClosure : Matrix.of x'.2 ∈ closure (lieLocus 𝔮 p) :=
         map_mem_closure (f := fun x : ℂ × SquareMatrix3 (g + r) => Matrix.of x.2) continuous_snd hx' fun y hy => hy.2
       have hSymmClosed : IsClosed {T : CoordinateFamily (g + r) | T.IsSymm} := isClosed_eq continuous_id.matrix_transpose continuous_id
       exact hclosed _ (h.2 (closure_minimal (fun T hT => hT.1.1) hSymmClosed hMatrixMemClosure)) hMatrixMemClosure)

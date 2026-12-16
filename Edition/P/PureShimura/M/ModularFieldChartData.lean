@@ -65,8 +65,8 @@ structure FieldOfDefinition : Prop where
   loc : ∀ y ∈ D.X, (∀ c : AlgNumbers, W.consistentBlockSum y (algebraMap _ _ c) c) ∧ ∀ a : W.L y, W.ev y a ≠ 0 → a.1⁻¹ ∈ W.L y
   den : ∀ A : Finset W.F, ∃ y ∈ D.X, ∀ a ∈ A, ∃ z, W.consistentBlockSum y a z ∧ (z = 0 → a = 0)
   pull : ∀ d α, IsBoundedIsogeny D D d α → ∀ y ∈ D.X, ∀ a z, W.consistentBlockSum y (W.π α a) z ↔ W.consistentBlockSum (translateWitt α y) a z
-  val : ∀ d α, IsBoundedIsogeny D D d α → ∀ i l, W.ζ α l / W.ζ 1 i ∈ W.normalization4 (W.Z ⊤ i) ∧ ∀ y ∈ D.X, D.idx5 (criterion_of_coordinate_denominators α) y ≠ 0 ∧ (C.θ 3 y i ≠ 0 →
-    W.consistentBlockSum y (W.ζ α l / W.ζ 1 i) (C.θ 3 (translateWitt α y) l / (D.idx5 (criterion_of_coordinate_denominators α) y ^ W.k * C.θ 3 y i)) ∧ W.consistentBlockSum y (W.f i l) (C.θ 3 y l / C.θ 3 y i))
+  val : ∀ d α, IsBoundedIsogeny D D d α → ∀ i l, W.ζ α l / W.ζ 1 i ∈ W.normalization4 (W.Z ⊤ i) ∧ ∀ y ∈ D.X, D.idx5 (ratMatrixToComplex α) y ≠ 0 ∧ (C.θ 3 y i ≠ 0 →
+    W.consistentBlockSum y (W.ζ α l / W.ζ 1 i) (C.θ 3 (translateWitt α y) l / (D.idx5 (ratMatrixToComplex α) y ^ W.k * C.θ 3 y i)) ∧ W.consistentBlockSum y (W.f i l) (C.θ 3 y l / C.θ 3 y i))
   spliceComm : ∀ d α d' β, IsBoundedIsogeny D D d α → IsBoundedIsogeny D D d' β → (∀ i l, W.π α (W.ζ β l / W.ζ 1 i) = W.ζ (β * α) l / W.ζ α i) ∧
     ∀ γ ∈ D.level2 3, W.ζ (queryKey γ.1 * α) = W.ζ α
   grading_rep : ∀ a, ∃ M, IsPositiveMultipleOfThree M ∧ a ∈ W.logT M
@@ -95,7 +95,7 @@ structure FieldOfDefinition : Prop where
       (((∑ b, deriv (ε · ((W.P j).t b)) z • ((W.P j).Γ b).map (ε z)) * W.E j (w z)) i k) z
   hk : ∀ j j' d α, IsBoundedIsogeny D D d α → (W.P j).IsTransition (W.S j).subtype (W.P j') ((W.π α : W.F →+* W.F).comp (W.S j').subtype) (W.d j) (W.c j j' α) ∧
     ∀ y ∈ D.X, W.S j ≤ W.L y → W.S j' ≤ W.L (translateWitt α y) → ∃ c₀ : SquareMatrix s.N ℂ, (∀ a b, W.consistentBlockSum y (W.c j j' α a b) (c₀ a b)) ∧
-      W.E j' (translateWitt α y) * criterion_of_coordinate_denominators α = c₀ * W.E j y
+      W.E j' (translateWitt α y) * ratMatrixToComplex α = c₀ * W.E j y
 def ZetaRatioIntegral (O : Subring ℂ) (d : ℕ) : Prop := W.EtaleIdentityChart O (3 * d ^ 2) ∧ ∀ α, IsBoundedIsogeny D D d α → ∀ i l, W.ζ α l / W.ζ 1 i ∈ W.normalization4 (W.Z O i)
 def isogenyIntegralAway : Prop := ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ v : Place2 p, ∀ d ∈ coprimeLevelSet D.n p, W.ZetaRatioIntegral v.V.toSubring d
 variable {p : ℕ} (v : Place2 p)

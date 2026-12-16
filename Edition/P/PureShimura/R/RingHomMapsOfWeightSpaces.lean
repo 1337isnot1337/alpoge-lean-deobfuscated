@@ -61,7 +61,7 @@ theorem mem_centralizer_iff7 {S : Set (SquareMatrix n K)} : g ∈ genericFiberMa
   ⟨fun h => Submonoid.mem_centralizer_iff.1 h.1, fun h => ⟨Submonoid.mem_centralizer_iff.2 h,
     Submonoid.mem_centralizer_iff.2 fun z m => Commute.units_inv_right (h z m)⟩⟩
 theorem mem_centralizer_singleton_iff2 {z : SquareMatrix n K} : g ∈ genericFiberMap {z} ↔ z * g.1 = g.1 * z := by simp [mem_centralizer_iff7]
-theorem mem_stabilizer_iff3 {x : Vec2 n K} : g ∈ smul_up_eq_self x ↔ g.1 *ᵥ x = x := (Submonoid.mem_units_iff _ _).trans ⟨fun h => h.1, fun h => ⟨h, by
+theorem mem_stabilizer_iff3 {x : Vec2 n K} : g ∈ vecStabilizer x ↔ g.1 *ᵥ x = x := (Submonoid.mem_units_iff _ _).trans ⟨fun h => h.1, fun h => ⟨h, by
   change g⁻¹.1 *ᵥ x = x
   conv_lhs => rw [← h, mulVec_mulVec, Units.inv_mul, one_mulVec]⟩⟩
 theorem mem_G_iff : g ∈ G L K ↔ harm L g.1 ∧ ∀ z ∈ lieCenter L K, z * g.1 = g.1 * z := Subgroup.mem_inf.trans (and_congr

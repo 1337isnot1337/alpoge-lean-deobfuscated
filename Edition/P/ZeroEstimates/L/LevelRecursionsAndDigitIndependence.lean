@@ -15,17 +15,17 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 namespace LevelData
 variable (L : LevelData)
 
-theorem large_at_top : L.hundred_le_lam L.n = lift2 L.Z := by
-  simp [hundred_le_lam, largeRec]
+theorem large_at_top : L.largeRecursionAtLevel L.n = lift2 L.Z := by
+  simp [largeRecursionAtLevel, largeRec]
 
 theorem large_step {k : ℕ} (hk : k < L.n) (ω : SampleDomain) :
-    L.hundred_le_lam k ω = (((lift2 (L.X k) ω + (L.s : ℤ) * L.hundred_le_lam (k + 1) ω : ℤ) : ZMod (L.M k)).val : ℤ) := by
+    L.largeRecursionAtLevel k ω = (((lift2 (L.X k) ω + (L.s : ℤ) * L.largeRecursionAtLevel (k + 1) ω : ℤ) : ZMod (L.M k)).val : ℤ) := by
   have h : L.n - k = (L.n - (k + 1)) + 1 := by omega
   have h' : L.n - (L.n - (k + 1) + 1) = k := by omega
-  simp only [hundred_le_lam, h, largeRec]
+  simp only [largeRecursionAtLevel, h, largeRec]
   rw [h']
 
-theorem large_bounds {k : ℕ} (hk : k ≤ L.n) (ω : SampleDomain) : 0 ≤ L.hundred_le_lam k ω ∧ L.hundred_le_lam k ω < L.M k := by
+theorem large_bounds {k : ℕ} (hk : k ≤ L.n) (ω : SampleDomain) : 0 ≤ L.largeRecursionAtLevel k ω ∧ L.largeRecursionAtLevel k ω < L.M k := by
   rcases Nat.lt_or_ge k L.n with h | h
   · rw [L.large_step h]
     exact ⟨by positivity, by exact_mod_cast ZMod.val_lt _⟩
@@ -49,14 +49,14 @@ theorem small_top_eq_top2 (top : SampleDomain → ℤ) : L.small top L.n = top :
 
 theorem small_eq_val_add_step_mul_succ (top : SampleDomain → ℤ) {k : ℕ} (hk : k < L.n) (ω : SampleDomain) :
     L.small top k ω =
-      (((lift2 (L.X k) ω + (L.q₀ : ℤ) * L.small top (k + 1) ω : ℤ) : ZMod (L.modulus_eq_step_mul_succ2 k)).val : ℤ) := by
+      (((lift2 (L.X k) ω + (L.q₀ : ℤ) * L.small top (k + 1) ω : ℤ) : ZMod (L.stepModulus k)).val : ℤ) := by
   have h : L.n - k = (L.n - (k + 1)) + 1 := by omega
   have h' : L.n - (L.n - (k + 1) + 1) = k := by omega
   simp only [small, h, smallRec]
   rw [h']
 
 theorem small_bounds (top : SampleDomain → ℤ) {k : ℕ} (hk : k < L.n) (ω : SampleDomain) :
-    0 ≤ L.small top k ω ∧ L.small top k ω < L.modulus_eq_step_mul_succ2 k := by
+    0 ≤ L.small top k ω ∧ L.small top k ω < L.stepModulus k := by
   rw [L.small_eq_val_add_step_mul_succ top hk]
   exact ⟨by positivity, by exact_mod_cast ZMod.val_lt _⟩
 
@@ -78,7 +78,7 @@ theorem small_aux_eq_of_tail_eq (top : SampleDomain → ℤ) {j : ℕ} (hj : j �
     rw [hX (L.n - (j + 1)) le_rfl (by omega), ih (by omega) (fun i hi hi' => hX i (by omega) hi')]
 
 theorem large_determined_by_tail_and_z {k : ℕ} (hk : k ≤ L.n) :
-    determinedBy (L.hundred_le_lam k) (fun ω => ((fun j : {j : Fin L.n // k ≤ (j : ℕ)} => L.X j ω), L.Z ω)) := by
+    determinedBy (L.largeRecursionAtLevel k) (fun ω => ((fun j : {j : Fin L.n // k ≤ (j : ℕ)} => L.X j ω), L.Z ω)) := by
   intro ω ω' h
   have hX : ∀ j : {j : Fin L.n // k ≤ (j : ℕ)}, L.X j ω = L.X j ω' := fun j => congrFun (congrArg Prod.fst h) j
   exact L.large_aux_eq_of_tail_eq (by omega) (fun i hi hi' => hX ⟨⟨i, hi'⟩, by simp; omega⟩) (congrArg Prod.snd h)
@@ -132,9 +132,9 @@ theorem tail_r_determined_by_blank_out {k : ℕ} (hk : k < L.n) :
   have hj := j.2
   exact congrFun hX ⟨j.1, fun e => by have := congrArg Fin.val e; simp at this; omega⟩
 
-theorem indep_digit_reduced_large_succ {k : ℕ} (hk : k < L.n) : Indep (L.X k) (project2 (L.M (k + 1)) (L.hundred_le_lam (k + 1))) :=
+theorem indep_digit_reduced_large_succ {k : ℕ} (hk : k < L.n) : Indep (L.X k) (project2 (L.M (k + 1)) (L.largeRecursionAtLevel (k + 1))) :=
   (L.indep_digit_blank_out hk).mono (Locality.factors_through_self _)
-    (determinedBy_trans2 (Locality.determined_comp (L.hundred_le_lam (k + 1)) fun z : ℤ => (z : ZMod (L.M (k + 1))))
+    (determinedBy_trans2 (Locality.determined_comp (L.largeRecursionAtLevel (k + 1)) fun z : ℤ => (z : ZMod (L.M (k + 1))))
       (determinedBy_trans2 (L.large_determined_by_tail_and_z (by omega)) (L.tail_z_determined_by_blank_out hk)))
 
 theorem indep_digit_small_succ (c : ℤ) {k : ℕ} (hk : k < L.n) : Indep (L.X k) (L.small (L.scaledTop c) (k + 1)) :=
@@ -148,13 +148,13 @@ theorem modulus_eq_step_mul_succ_of_lt2 {k : ℕ} (hk : k < L.n) : L.M k = L.s *
   have : L.n - k = L.n - (k + 1) + 1 := by omega
   rw [this]; ring
 
-theorem small_modulus_eq_u_mul_M_succ (k : ℕ) : L.modulus_eq_step_mul_succ2 k = L.u * L.M (k + 1) := by
-  simp only [modulus_eq_step_mul_succ2, M, u]
+theorem small_modulus_eq_u_mul_M_succ (k : ℕ) : L.stepModulus k = L.u * L.M (k + 1) := by
+  simp only [stepModulus, M, u]
   rw [← pow_add, Nat.sub_sub]
   congr 1; ring
 
-theorem s_dvd_small_modulus (k : ℕ) : L.s ∣ L.modulus_eq_step_mul_succ2 k := by
-  simp only [s, modulus_eq_step_mul_succ2]
+theorem s_dvd_small_modulus (k : ℕ) : L.s ∣ L.stepModulus k := by
+  simp only [s, stepModulus]
   apply Nat.pow_dvd_pow
   have h1 : L.b ≤ L.b₀ := le_trans (Nat.le_add_left _ _) L.hb0Large
   calc 2 * L.b = L.b + L.b := two_mul _

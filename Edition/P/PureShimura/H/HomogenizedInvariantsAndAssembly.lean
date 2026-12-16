@@ -47,7 +47,7 @@ theorem algebraic_transfer (fn : GaloisTransportOfHomomorphisms) : Lattice3.Frob
   obtain ⟨u', w, -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ _ _ u k).1
   have p2 := Nat.mul_pos p p
   have lv : ∀ g, ∀ γ ∈ D.level2 M, o.mat g = queryKey γ.1 → g ∈ m.Γ := fun g γ a e => (is.level2 g).2 ⟨γ, a, by rw [e, one_mul, mul_one]⟩
-  have key : ∀ y, ∃ s : ℂ, s ≠ 0 ∧ ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f → Ψ f = f → T.ev y (T.ρ g' (Ψ (T.ρ g⁻¹ f))) = s ^ j * T.ev y f := fun y => by
+  have key : ∀ y, ∃ s : ℂ, s ≠ 0 ∧ ∀ j, ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree j f → Ψ f = f → T.ev y (T.ρ g' (Ψ (T.ρ g⁻¹ f))) = s ^ j * T.ev y f := fun y => by
     obtain ⟨_, v, n, e⟩ := exists_conj_preimage2 inverse_matching_holds (T := correspondenceOfDatum C) k (Nat.mul_pos p2 (pow_pos h.1 2)) ((t.mul_right _).mul_right _) _
       (o.im.1.le ⟨g'⁻¹ • y, rfl⟩)
     obtain ⟨x, rfl⟩ := o.im.1.ge (C.wf _ _ _ _ n).1

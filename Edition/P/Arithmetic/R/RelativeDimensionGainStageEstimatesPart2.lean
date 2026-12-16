@@ -201,7 +201,7 @@ theorem stageGain_le_of_bounds (h1f : TranslatedWeightCongruenceMonotonicity) (h
     (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) (hp : importedConstantSizeC k < p) {N : ℝ} (hN : (importedConstantSizeC k : ℝ) ≤ N)
     {y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
     (i : Fin s) :
-    expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (product_le_sections (ι := ι) (φ := φ) (k := k) κ n i) ≤
+    expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageTupleConstraintJoin (ι := ι) (φ := φ) (k := k) κ n i) ≤
       expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint (ι := ι) (φ := φ) (k := k) κ n i) := by
   obtain ⟨-, hθ, -, -, hE, -, -⟩ := hTopLeftEqOne k s hk hsk
   have hR : (0 : ℝ) < importedConstantSizeC k := by unfold importedConstantSizeC; positivity
@@ -243,7 +243,7 @@ theorem stageGain_le_of_bounds (h1f : TranslatedWeightCongruenceMonotonicity) (h
       intro l
       rw [conic_param_grid_vertex, hOmegaEq]
       exact eval_stage_coordinate_polynomial (Fintype.equivFin ι) ρ u i (fun m => (g m : ℤ)) l
-    unfold product_le_sections at hq
+    unfold stageTupleConstraintJoin at hq
     have hmem := expressionSubmodule_join_le_mem (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y')
       (List.mem_map.2 ⟨g, by simp, rfl⟩) hq
     change (q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) ∈ translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
@@ -328,7 +328,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
     fun i => relativeDimensionGain_eq_zero_of_le h1 (expressionSubmodule_stage_le_of_congr h1f hn hy i)
   have hStageGainZeroOfLe : ∀ i j : Fin s, j ≤ i → relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageConstraint κ n j) = 0 :=
     fun i j h => relativeDimensionGain_eq_zero_of_le h1 (expressionSubmodule_base_le_of_congr h1f hn hy h)
-  have hStagePairGainZero : ∀ i : Fin s, relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (product_le_sections κ n i) = 0 :=
+  have hStagePairGainZero : ∀ i : Fin s, relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageTupleConstraintJoin κ n i) = 0 :=
     fun i => relativeDimensionGain_eq_zero_of_le h1 (stageGain_le_of_bounds h1f h2 hTopLeftEqOne hk hsk hι hn hnk hρ hu hp hN hy i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i →
       relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' := by
@@ -353,7 +353,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
     intro i
     rw [hrj i]
     have hSumNonneg : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
-    have hD : relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) ≤
+    have hD : relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n) ≤
         ∑ j ∈ Finset.range i, r j := by
       refine (relativeDimensionGain_inf_le h1 _ _ _).trans ?_
       rw [hStageBaseGainZero i, add_zero]
@@ -361,7 +361,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
       rw [hStagePairGainZero i, add_zero]
       exact hpre i i le_rfl
     have hD0 := relativeDimensionGain_nonneg (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i)
-      (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
+      (stageExpression2 κ n x i ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n)
     have hAtI := relativeDimensionGain_nonneg (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     have hmem : stageRule2 κ n x i (stageExpression2 κ n x i) ∈ (ruleSystem ι κ φ n s k x).rules :=
       List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩
@@ -374,10 +374,10 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
           dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) *
           relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
-          relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) + 1 / (importedConstantSizeC k : ℝ) := by
+          relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n) + 1 / (importedConstantSizeC k : ℝ) := by
       have h := weighted_rule_gain_le (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') (o := (.inl () : VertexInputIndex ι s (vertexInputBound ι n s k)))
         (dp := dp) (R := (importedConstantSizeC k : ℝ))
-        (D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)) (hR _ hmem)
+        (D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n)) (hR _ hmem)
         (fun f hf => by obtain ⟨hAtZero3, -, rfl⟩ := List.mem_map.1 hf; rfl)
         (fun f hf => by
           obtain ⟨hAtZero3, -, rfl⟩ := List.mem_map.1 hf
@@ -397,7 +397,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
     have hR' : (importedConstantSizeC k : ℝ) ≠ 0 := hScalePos.ne'
     set S0 := ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)
     set X := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i)
-    set D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
+    set D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n)
     set prefixSum := ∑ j ∈ Finset.range i, r j
     set c := growthScale k s (i + 1)
     have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum + 1 / (importedConstantSizeC k : ℝ) := by

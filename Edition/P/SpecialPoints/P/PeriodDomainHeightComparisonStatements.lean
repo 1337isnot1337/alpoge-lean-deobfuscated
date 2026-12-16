@@ -69,7 +69,7 @@ def PeriodicAnalyticData (M : ℕ) (y : V a → Vec2 D.n ℝ) (T : Fin a → Int
 def coordVal (N : Fin a → Vec2 D.n ℚ) (z : V a) : Vec2 D.n ℂ := ∑ j, z j • permutationTags (countable_algebraicClosure_rat (N j))
 def BoundedNilpotentFamily (R : ℕ) (N : Fin a → Vec2 D.n ℚ) : Prop := a ≤ R ∧ ReducedFourVertexData R (Matrix.of N) ∧
   ∀ i j k, ad D.L ℚ (N i) *ᵥ N j = 0 ∧ ad D.L ℚ (N i) * ad D.L ℚ (N j) * ad D.L ℚ (N k) = 0
-def SlotIndex (e : Vec2 D.n ℝ) : Prop := ∀ w : ℂ, 0 ≤ w.im → ∀ x ∈ D.X, ∃ y, D.shift_invariant_of_le (w • permutationTags e) x y
+def SlotIndex (e : Vec2 D.n ℝ) : Prop := ∀ w : ℂ, 0 ≤ w.im → ∀ x ∈ D.X, ∃ y, D.IsAdjointDomainShift (w • permutationTags e) x y
 def IsSplitGadget {K : Type} [Field K] (e h f : Vec2 D.n K) : Prop := ad D.L K e ^ 3 = 0 ∧ ad D.L K e *ᵥ f = h ∧
   ad D.L K h *ᵥ e = (2 : K) • e ∧ ad D.L K h *ᵥ f = -((2 : K) • f)
 def HasAdjointWeight (h : Vec2 D.n ℝ) (l : ℤ) (w : Vec2 D.n ℝ) : Prop := ad D.L ℝ h *ᵥ w = (l : ℝ) • w
@@ -82,25 +82,25 @@ def AnalyticLiftStatement : Prop := ForAllThetaBases fun D M _ _ θ => ∀ s (ζ
     ∃ y T, PeriodicAnalyticData M y T ∧ y 0 = y₁ ∧ ∀ z ∈ shiftedUpperHalfSpace 1 a, y z ∈ O ∧ ψ (y z) = g (hIdem4 z)
 def HyperbolicityFromHeightBounds : Prop := ∀ (D : Datum2) M R a (y : V a → Vec2 D.n ℝ) T, ActionDatum D R → a ≤ R → PeriodicAnalyticData M y T → ‖y 0‖ ≤ R → ∃ N, BoundedNilpotentFamily (A 1 R) N ∧
   (∀ j, EntrywiseAnalyticAt.domainActionMatrix D (T j) = D.e2 (permutationTags (countable_algebraicClosure_rat (N j))) ∧ CellAssignment (A 1 R) (T j)) ∧ ∀ z ∈ shiftedUpperHalfSpace (3 / 4) a, ‖y z‖ ≤ A 1 R * (1 + ‖z‖) ^ A 1 R
-def GlobalPositivityFromOnePoint : Prop := ∀ (D : Datum2) e, ad D.L ℝ e ^ 3 = 0 → ∀ x ∈ D.X, (∀ w : ℂ, 0 ≤ w.im → ∃ y, D.shift_invariant_of_le (w • permutationTags e) x y) → SlotIndex e
+def GlobalPositivityFromOnePoint : Prop := ∀ (D : Datum2) e, ad D.L ℝ e ^ 3 = 0 → ∀ x ∈ D.X, (∀ w : ℂ, 0 ≤ w.im → ∃ y, D.IsAdjointDomainShift (w • permutationTags e) x y) → SlotIndex e
 def PositiveMonodromyDecomposition : Prop := ∀ (D : Datum2) M R R' a q (y : V a → Vec2 D.n ℝ) T N (G : _ → scaleFactor7 D.n q) G' S₀ S₁, ActionDatum D R → PeriodicAnalyticData M y T → ‖y 0‖ ≤ R → BoundedNilpotentFamily R N →
   (∀ j, EntrywiseAnalyticAt.domainActionMatrix D (T j) = D.e2 (permutationTags (countable_algebraicClosure_rat (N j)))) → AsympMonotone R' G G' (fun j => EntrywiseAnalyticAt.domainActionMatrix D (T j)) →
   (∀ z ∈ shiftedUpperHalfSpace (3 / 4) a, TriBits D S₀ S₁ (y z) (G z)) → (∀ j, SlotIndex (countable_algebraicClosure_rat (N j))) ∧ ∀ z : V a,
-    (∀ j, |(z j).re| ≤ 1 ∧ 0 ≤ (z j).im) → ∃ x ∈ D.X, ‖x‖ ≤ A 1 R ∧ D.shift_invariant_of_le (coordVal N fun j => I * (z j).im) x (y z)
-def AdjointPairs : Prop := ∀ (D : Datum2) R e, ActionDatum D R → ad D.L ℝ e ^ 3 = 0 → SlotIndex e → ∀ t : ℝ, 0 ≤ t → ∀ x ∈ D.X, ∀ y, D.shift_invariant_of_le ((I * t) • permutationTags e) x y →
+    (∀ j, |(z j).re| ≤ 1 ∧ 0 ≤ (z j).im) → ∃ x ∈ D.X, ‖x‖ ≤ A 1 R ∧ D.IsAdjointDomainShift (coordVal N fun j => I * (z j).im) x (y z)
+def AdjointPairs : Prop := ∀ (D : Datum2) R e, ActionDatum D R → ad D.L ℝ e ^ 3 = 0 → SlotIndex e → ∀ t : ℝ, 0 ≤ t → ∀ x ∈ D.X, ∀ y, D.IsAdjointDomainShift ((I * t) • permutationTags e) x y →
   (∀ v, supportFiltration D y (D.pm y *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v) ≤ R * supportFiltration D x v) ∧ t ^ 2 * supportFiltration D y (permutationTags e) ≤ A 1 R
 def WeightedSlTwoNormEstimate : Prop := ∀ (D : Datum2) (R : ℕ) (e h f y : Vec2 D.n ℝ) (t : ℝ), ScaleAtLeast65536 R → Small2 D.L R → y ∈ periodPoints2 D.L → IsSplitGadget e h f →
   ‖e‖ ≤ R → ‖h‖ ≤ R → ‖f‖ ≤ R → 0 ≤ t → (∀ v, supportFiltration D y (D.pm y *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v) ≤ R * ‖v‖ ^ 2) →
     ∀ l w, HasAdjointWeight h l w → supportFiltration D y (permutationTags w) * (1 + t) ^ l ≤ slotDegree 4 R * ‖w‖ ^ 2
 def FinitenessEstimates : Prop := ∀ (D : Datum2) (e h f : Vec2 D.n ℝ), IsSplitGadget e h f → SlotIndex e → ∀ x ∈ D.X, ∃ w₁ w₂, HasAdjointWeight h 1 w₁ ∧ HasAdjointWeight h 2 w₂ ∧
-  ∀ u y, HasAdjointWeight h 2 u → D.shift_invariant_of_le (I • permutationTags u) x y → PureShimura2.N.exceptionRateNNReal D y *ᵥ (h + w₁ + w₂) = -(h + w₁ + w₂)
+  ∀ u y, HasAdjointWeight h 2 u → D.IsAdjointDomainShift (I • permutationTags u) x y → PureShimura2.N.exceptionRateNNReal D y *ᵥ (h + w₁ + w₂) = -(h + w₁ + w₂)
 def CompatibleSlTwoTriples : Prop := ∀ (D : Datum2) R a (N : Fin a → Vec2 D.n ℚ), ScaleAtLeast65536 R → Small2 D.L R → BoundedNilpotentFamily R N → (∀ j, SlotIndex (countable_algebraicClosure_rat (N j))) →
   ∃ (h f : Fin a → Vec2 D.n ℚ) (P : SquareMatrix D.n ℤ) (l : Fin a → Fin D.n → ℤ), ReducedFourVertexData (A 1 R) (Matrix.of h) ∧ ReducedFourVertexData (A 1 R) (Matrix.of f) ∧
     P.det ≠ 0 ∧ (∀ i j, |P i j| ≤ A 1 R) ∧ ∀ k, IsSplitGadget (∑ j ∈ Finset.Iic k, N j) (h k) (f k) ∧
       (∀ j ≤ k, HasAdjointWeight (countable_algebraicClosure_rat (h k)) 2 (countable_algebraicClosure_rat (N j))) ∧ (∀ j, HasAdjointWeight (countable_algebraicClosure_rat (h k)) 0 (countable_algebraicClosure_rat (h j))) ∧
         ∀ i, HasAdjointWeight (countable_algebraicClosure_rat (h k)) (l k i) (countable_algebraicClosure_rat (matrixCentralizer (Pᵀ i))) ∧ ∀ j, 0 < l k i → 0 ≤ l j i
 def AdaptedValuationEstimates : Prop := ∀ (D : Datum2) R a (N : Fin a → Vec2 D.n ℚ), ActionDatum D R → BoundedNilpotentFamily R N → (∀ j, SlotIndex (countable_algebraicClosure_rat (N j))) → ∀ t : Fin a → ℝ,
-  (∀ j, 0 ≤ t j) → ∀ x ∈ D.X, ‖x‖ ≤ R → ∀ y, D.shift_invariant_of_le (coordVal N fun j => I * t j) x y → HasBoundedKillingFormReduction (A 3 R) y
+  (∀ j, 0 ≤ t j) → ∀ x ∈ D.X, ‖x‖ ≤ R → ∀ y, D.IsAdjointDomainShift (coordVal N fun j => I * t j) x y → HasBoundedKillingFormReduction (A 3 R) y
 def IntegralBasisChangeBound : Prop := ∀ n R (Q : SquareMatrix n ℝ) (U : SquareMatrix n ℤ) χ χ', ScaleAtLeast65536 R → n ≤ R → U.det ≠ 0 → |U.det| ≤ R → Siegel2.LaurentPoly (1 / R) Q χ →
   Siegel2.LaurentPoly (1 / R) ((Siegel2.intMatrixToReal2 U)ᵀ * Q * Siegel2.intMatrixToReal2 U) χ' → ∀ i j, |U i j| ≤ A 1 R
 def CountingBoundTransfer : Prop := ForAllThetaBases fun D M _ _ θ => ∀ R 𝔉 c P, ScaleAtLeast65536 R → D.n ≤ R → CellAssignment R P →
@@ -111,11 +111,11 @@ def CountingBoundOnLiftImage : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ]
   HasBoundedGraphParametrization (fun z => Sum.elim (g z) fun p : Fin D.n × Fin q => G z p.1 p.2) b →
   PureShimuraBounds2.F.countingYieldsCurve D θ (· ∈ y '' BoundedWittIndex a) fun δ e => slotDegree (D.n ^ 2 + 40) (δ + e + b)
 def uniformFromCore : Prop := ForAllThetaBases fun D M _ _ θ => ∀ s (ζ : V s) F b, AdmissibleGrowthFunction ζ F → ActionDatum D b → HasBoundedFrameCover D M θ ζ b →
-  ∀ P, CellAssignment b P → PureShimuraBounds2.F.countingYieldsCurve D θ (D.IntegralChangeOfBasis P (1 / b)) (local_constancy_of_analytic_ring D.n (integerLogHeight (hxPolar F) b))
+  ∀ P, CellAssignment b P → PureShimuraBounds2.F.countingYieldsCurve D θ (D.IntegralChangeOfBasis P (1 / b)) (countingSlotDegree D.n (integerLogHeight (hxPolar F) b))
 def AnalyticFrameCoordinates : Prop := ∀ (D : Datum2) (K : scaleFactor5.LocalAlgebraicChart D) M b k r (θ : Vec2 D.n ℝ → V r) (J : Fin (K.N + 1) → Fin r), ScaleAtLeast65536 b → Small2 D.L b → hgLe2 D K b →
   0 < k → k ≤ b → r ≤ b → (∀ i, D.IsAutomorphicForm M k (θ · i)) →
   (∀ j f, D.IsAutomorphicForm M (k * j) f → ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P) →
-  (∀ y ∈ D.X, ‖θ y‖ ≤ scale2 b ‖y‖ ∧ 1 ≤ scale2 b ‖y‖ * ‖θ y‖) → let W := LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange fun i x => θ x (J i)
+  (∀ y ∈ D.X, ‖θ y‖ ≤ scale2 b ‖y‖ ∧ 1 ≤ scale2 b ‖y‖ * ‖θ y‖) → let W := LinearGroup.chartJetDet K.toThetaCoordinateChange fun i x => θ x (J i)
   D.IsAutomorphicForm M (k * (K.N + 1) + 1) W ∧ ∃ (q : ℕ) (G : _ → scaleFactor7 D.n q), ∃ G' S₀ S₁, Frame2 D M (A 1 b) {y ∈ D.X | θ y (J 0) ≠ 0 ∧ W y ≠ 0}
     (fun y => (Fin.cons (θ y (J 0) ^ (k * (K.N + 1) + 1) / W y ^ k) fun i => θ y i / θ y (J 0) : V (r + 1))) G G' S₀ S₁
 def DensePeriodSubspaceIsTop : Prop := ∀ (D : Datum2) M M' b r r' q O O' (ψ : _ → V r) (ψ' : _ → V r') (G : _ → scaleFactor7 D.n q) G' S₀ S₁

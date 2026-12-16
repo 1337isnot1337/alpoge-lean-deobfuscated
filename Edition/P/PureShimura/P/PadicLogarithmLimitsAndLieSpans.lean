@@ -66,7 +66,7 @@ variable (l) in
 theorem deep (fin : hasTranslationInvariantSize.ThetaTorsionAndClosedSubgroupBounds) (i : C.Support2 k y) : ∃ E : ComplexSubfield, FiniteDimensional ℚ E ∧ ∀ σ ∈ hgLe2 E, ∀ a : SquareMatrix D.n ℤ_[l], CombinedMaskIndex C σ y y a →
     gatherAt 2 a = gatherAt 2 1 := (fin D C k y i _ blockProjectionMatrix).2.imp fun _ h => ⟨h.1, fun σ s _ m => m.elim fun w q =>
       (gatherAt_eq_of_congr m q.1 blockProjectionMatrix dvd_rfl (h.2 σ w s q.1)).trans ((map_one _).trans (map_one _).symm)⟩
-theorem exists_lift_embedding (size2 : LogarithmExistence) : GeometricPointStabilizers.uniform_points_of_bounds l C k y ≤ submoduleComap2 P.j (Submodule.span ℂ
+theorem exists_lift_embedding (size2 : LogarithmExistence) : GeometricPointStabilizers.lAdicLieSpan l C k y ≤ submoduleComap2 P.j (Submodule.span ℂ
     {b | ∃ ω ∈ PureShimura2.W.boundedIntegralGeneratorData D, ∃ a ∈ projective_height_properties C k y P, b = ω.map (Rat.castHom ℂ) *ᵥ a}) := Submodule.span_le.2 (by
   rintro _ ⟨ω, o, u, G, x, ⟨σ, s, m⟩, t, ⟨N, hN, h⟩, rfl⟩
   refine Submodule.subset_span ⟨ω, o, _, ?_, (comp_mulVec_map _ _ _).trans (congrArg (· *ᵥ _) (Matrix.ext fun _ _ => map_ratCast P.j _))⟩
@@ -91,7 +91,7 @@ open MvPolynomial in
 theorem exists_unipotent_conjugation {S : Scheme2} (size2 : LogarithmExistence) (pl : CoordinateDenominatorBound) (fin : hasTranslationInvariantSize.ThetaTorsionAndClosedSubgroupBounds) (ht : SourceHypotheses.UnipotentClosureVanishing S) (i : (S.C D).Support2 k y) :
     ∀ W ≤ degreeBlock (D.shiftDerivation (D.partner y)), (∀ a ∈ projective_height_properties (S.C D) k y P, ∀ w ∈ W, ad D.L ℂ a *ᵥ w ∈ W) → ∀ t : IsIntegralAutomorph, ∃ s : List (SquareMatrix D.n ℂ),
       (∀ A ∈ s, ∃ Z ∈ degreeBlock (D.partner y), ad D.L ℂ Z ^ 3 = 0 ∧ A = D.e2 Z) ∧
-        ∀ w, t ∘ w ∈ W → t ∘ ((s.prod * scaling_zero_iff_components D.L (permutationTags y) * s.prod⁻¹) *ᵥ w) ∈ W := fun W le st t => by
+        ∀ w, t ∘ w ∈ W → t ∘ ((s.prod * iSmulAd D.L (permutationTags y) * s.prod⁻¹) *ᵥ w) ∈ W := fun W le st t => by
   obtain ⟨E, hE, dp⟩ := deep l fin i
   have := i.2.1
   obtain ⟨v, hv⟩ := (pl l).2 P t.symm
@@ -172,7 +172,7 @@ theorem exists_adic_lift_intertwining (hk : ProjectiveHeightLaws) (hOrderAux : L
   obtain ⟨β', i, i'⟩ := exists_inverse_of_rank_eq hBetaProp.1 hBetaProp.2.1
   obtain ⟨B, rfl⟩ := exists_int_of_limMatrix_eq_rat (β := β) (hwProp.mul fun N N' a b => (p.action_entry_compatible N N' a b).2) (by rw [limMatrix_mul, hBetaBound, mul_assoc, huMulEqOne, mul_one])
   obtain ⟨B', rfl⟩ := exists_int_of_limMatrix_eq_rat (β := β') (huProp.mul fun N N' a b => (q.action_entry_compatible N N' a b).2) (by
-    rw [limMatrix_mul, ← mul_one (LinearGroup.mul_le_shifted_ack_pow β'), ← hwMulEqOne, hBetaBound, ← mul_assoc, ← mul_assoc, ← LinearGroup.ratEmbed_mul, i', LinearGroup.ratEmbed_one, one_mul])
+    rw [limMatrix_mul, ← mul_one (LinearGroup.ratMatrixToAlgebra β'), ← hwMulEqOne, hBetaBound, ← mul_assoc, ← mul_assoc, ← LinearGroup.ratEmbed_mul, i', LinearGroup.ratEmbed_one, one_mul])
   have gg : B * B' = 1 := intMatrixToRat_injective ((intMatrixToRat_mul _ _).trans (i.trans (Matrix.map_one _ Int.cast_zero Int.cast_one).symm))
   have cg := (congr_iff_limMatrix_eq ((IsCoherentSeq.const B).mul huProp) hwProp).2 (by rw [limMatrix_mul, preservesLie_complexify, hBetaBound])
   have ac : act2 ⟨B, B', gg, mul_eq_one_comm.1 gg⟩ = (realMatrix (queryKey B)).mulVec := funext fun x => congrArg (· *ᵥ x)

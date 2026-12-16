@@ -158,7 +158,7 @@ private theorem erase_of_sup_coordinate_line {a : ℕ} (hB : B.FG) (off : B ≤ 
   refine ⟨c, hc.mono fun D hD i f hf hCond => ?_⟩
   simpa only [zero_box] using is_eigen_cancel_line (g := 1) hj hB off .topPath .topPath (.subst_computed_inputs w.1 w.2 f)
     (by rw [zero_box]; exact hD i f hf hCond)
-theorem proj (hB : B.FG) (a : ℕ) (h : X.levelCompatible k B) : X.levelCompatible (k.erase a) (B.map (consequence_of_common_and_shared a)) := by
+theorem proj (hB : B.FG) (a : ℕ) (h : X.levelCompatible k B) : X.levelCompatible (k.erase a) (B.map (eraseCoord a)) := by
   have line : (toFamily2 (basisVector a) : Condition p m).FG := Submodule.fg_span_singleton _
   have fg : ((B ⊔ toFamily2 (basisVector a)) ⊓ hyp 1 a).FG := fg_of_le (hB.sup line) inf_le_left
   have adm : isTame ((B ⊔ toFamily2 (basisVector a)) ⊓ hyp 1 a ⊔ B ⊓ toFamily2 (basisVector a)) :=

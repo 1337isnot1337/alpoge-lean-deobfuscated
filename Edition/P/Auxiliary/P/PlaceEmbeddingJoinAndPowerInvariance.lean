@@ -25,12 +25,12 @@ universe u
 namespace Full2
 
 private theorem J_scheme_eq_firstMoment_sup (Z : Full2) {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) (β β' : ℝ) :
-    Z.J (PathScheme.eq_zero_of_zsmul_eq_zero x β x' β') = ((Z.F x).translate2 β ⊔ (Z.F x').translate2 β').mean2 := by
-  have hFalseWitness : HasStandardBasisColumns (PathScheme.eq_zero_of_zsmul_eq_zero x β x' β').v := fun _ => ⟨false, fun _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero]⟩
+    Z.J (PathScheme.shiftedPair x β x' β') = ((Z.F x).translate2 β ⊔ (Z.F x').translate2 β').mean2 := by
+  have hFalseWitness : HasStandardBasisColumns (PathScheme.shiftedPair x β x' β').v := fun _ => ⟨false, fun _ => by simp [PathScheme.shiftedPair]⟩
   rw [← Z.rep.deg _ (PathScheme.admissible_weighted_pair hx hx' β β'), integrated_column_dimension_eq_integral, column_integral_eq_translate Z.rep.mass hFalseWitness,
     firstMoment_eq_columnSpanFiltration Z.rep.mass hFalseWitness]
   congr 1 with b
-  simp [columnSpanFiltration_step, columnSpan, iSup_bool_eq, PathScheme.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one, sup_comm]
+  simp [columnSpanFiltration_step, columnSpan, iSup_bool_eq, PathScheme.shiftedPair, SubmoduleModel.Sub.mapVector_one, sup_comm]
 
 namespace Local2
 variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ)
@@ -46,7 +46,7 @@ private theorem measure_sup_shift_eq {x x' : PartitionPath CoordSlot} (hx : x.Is
   rw [← J_scheme_eq_firstMoment_sup Z hx hx', Z.model.nestedBound_self.additionLawsExistIff.weighted_pair_eq_tower_add hx hx', ← Z.tower_value_eq_hinge hℓ D.R hx hx',
     ← (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff.weighted_pair_eq_tower_add hx hx', ← D.R.value _ (PathScheme.admissible_weighted_pair hx hx' β β'),
     SubmoduleModel.Sub.span_bool_eq_sup]
-  simp [PathScheme.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one]
+  simp [PathScheme.shiftedPair, SubmoduleModel.Sub.mapVector_one]
 
 private theorem frobeniusLift_sup_le {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) (b b' t : ℝ) :
     D.placeEmbedding.placeImage ((Z.F x).step b ⊔ (Z.F x').step b') ≤ D.R.truncatedScaledSub x b t ⊔ D.R.truncatedScaledSub x' b' t := by
@@ -88,8 +88,8 @@ theorem frobeniusLift_sup_eq {x x' : PartitionPath CoordSlot} (hx : x.IsFinitely
 
 theorem growthRate_span_pow_eq_listSum {m : ℕ} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ)
     (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ) (h : ∀ i j, (x i j).AdaptedTo (c.I j)) :
-    D.R.T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => D.R.upperRay (c.pow (x i)) (a i)) =
-      D.R.T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => D.R.upperRay (PartitionPath.listSum2 (List.ofFn (x i))) (a i)) := by
+    D.R.T.growthRate (SubmoduleModel.Sub.columnImageSpan v fun i => D.R.upperRay (c.pow (x i)) (a i)) =
+      D.R.T.growthRate (SubmoduleModel.Sub.columnImageSpan v fun i => D.R.upperRay (PartitionPath.listSum2 (List.ofFn (x i))) (a i)) := by
   let x₀ : Option κ → PartitionPath CoordSlot :=
       fun o => o.elim PartitionPath.zeroPath fun i => PartitionPath.listSum2 (List.ofFn (x i))
   let x₁ : Option κ → PartitionPath CoordSlot := fun o => o.elim PartitionPath.zeroPath fun i => c.pow (x i)

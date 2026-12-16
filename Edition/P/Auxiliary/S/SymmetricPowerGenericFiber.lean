@@ -87,7 +87,7 @@ theorem u_ne_zero_of_adapted (hp : E.IsAdapted (intPairToRat p)) (v : Fin k) : E
   hp.2 v (by rw [← cast_u_eq_eval, h, Int.cast_zero])
 
 theorem eval_kernel_eq_shift_image (hp : E.IsAdapted (intPairToRat p)) (j : ℕ) :
-    nsmul_eq_zero_of_mem_kernel (evalRow p (j + 1)) (E.product_le_sections (j + 1)) = commutant_bound_of_pow_sub (shiftMatrix p.2 (-p.1) j) (E.product_le_sections j) := by
+    infKer (evalRow p (j + 1)) (E.sectionSubmodule (j + 1)) = mapIntMatrix (shiftMatrix p.2 (-p.1) j) (E.sectionSubmodule j) := by
   have hneg : E.IsAdapted (-(p.1 : ℚ), -(p.2 : ℚ)) := by
     refine ⟨fun h => hp.1 ?_, fun v h => hp.2 v ?_⟩
     · simp only [Prod.ext_iff, Prod.fst_zero, Prod.snd_zero, neg_eq_zero] at h
@@ -96,18 +96,18 @@ theorem eval_kernel_eq_shift_image (hp : E.IsAdapted (intPairToRat p)) (j : ℕ)
       linear_combination -h
   have hm : intMatrixCast ℚ (shiftMatrix p.2 (-p.1) j) = shiftMatrix (p.2 : ℚ) (-(p.1 : ℚ)) j := by
     rw [cast_shiftMatrix_rat, Int.cast_neg]
-  rw [nsmul_eq_zero_of_mem_kernel, commutant_bound_of_pow_sub, cast_evalRow_rat, hm, comap_evalRow_bot_eq_map_shiftMatrix hp.1, ← LocalModels.Data2.sections_comap_linear E.toData2 hneg j,
+  rw [infKer, mapIntMatrix, cast_evalRow_rat, hm, comap_evalRow_bot_eq_map_shiftMatrix hp.1, ← LocalModels.Data2.sections_comap_linear E.toData2 hneg j,
       map_comap_eq2, inf_comm]
   rfl
 
 theorem eval_image_eq_step (hp : E.IsAdapted (intPairToRat p)) (j : ℕ) :
-    commutant_bound_of_pow_sub (evalRow p (j + 1)) (E.product_le_sections (j + 1)) = (E.eval2 (intPairToRat p)).step (E.degree2 - j) := by
+    mapIntMatrix (evalRow p (j + 1)) (E.sectionSubmodule (j + 1)) = (E.eval2 (intPairToRat p)).step (E.degree2 - j) := by
   have hidx : E.stepIndex ((E.degree2 : ℝ) - j) = j + 1 := by
     have hc : ⌈((E.degree2 : ℝ) - j)⌉ = (E.degree2 : ℤ) - j := by
       exact_mod_cast Int.ceil_intCast ((E.degree2 : ℤ) - j)
     simp only [LocalModels.Data2.stepIndex, hc]
     omega
-  rw [LocalModels.Data2.eval_step_eq_map E.toData2 hp, hidx, commutant_bound_of_pow_sub, cast_evalRow_rat]
+  rw [LocalModels.Data2.eval_step_eq_map E.toData2 hp, hidx, mapIntMatrix, cast_evalRow_rat]
 
 theorem supportFiltration_eval_boundedBy (hp : E.IsAdapted (intPairToRat p)) : IsIntegerStep (E.eval2 (intPairToRat p)) E.degree2 :=
   LocalModels.Data2.supportFiltration_eval_of_adapted E.toData2 hp ▸ LocalModels.Data2.supportFiltration_eval_boundedBy E.toData2 hp.1
@@ -150,10 +150,10 @@ theorem sum_range_partial_sums (a : ℕ → ℝ) (n : ℕ) :
     exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem sum_section_dim_sub_eq_norm_sq_sub (hp : E.IsAdapted (intPairToRat p)) :
-    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E.product_le_sections j) - j * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j))) =
+    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E.sectionSubmodule j) - j * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j))) =
       norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2 := by
   have hl (j : ℕ) :
-      FiniteRankModel.size2 (E.product_le_sections j) = ∑ i ∈ Finset.range j, FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - i)) := by
+      FiniteRankModel.size2 (E.sectionSubmodule j) = ∑ i ∈ Finset.range j, FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - i)) := by
     rw [LocalModels.Data2.dim_product_eq_sum_steps E.toData2 hp.1 j, LocalModels.Data2.supportFiltration_eval_of_adapted E.toData2 hp]
   have hn := (supportFiltration_eval_boundedBy E hp).norm_sq_eq_weighted_step_sum
   rw [A.mass, mul_one] at hn

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over inSomeLocalChart)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over inSomeLocalChart)
 open Transfer4 (queryKey)
 
 abbrev EnvironmentProperty := ∀ {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime], Environment D C p → Prop
@@ -59,26 +59,26 @@ theorem subFamily_symm {v : normProduct.Place2 p} {j} (h : normProduct.SubFamily
 theorem exists_rightInverse {s : normProduct.GradedPairingData} {E} (h : normProduct.Frame s y E) : ∃ S : Matrix (Fin D.n) (Fin s.N) ℂ, E * S = 1 := by
   obtain ⟨g, k⟩ := E.mulVecLin.exists_rightInverse_of_surjective (Submodule.eq_top_of_finrank_eq (h.1.trans (by simp)))
   exact ⟨LinearMap.toMatrix' g, toLin'.injective (by rw [toLin'_mul, toLin'_toMatrix', toLin'_one]; exact k)⟩
-theorem mul_inv_eq_one2 (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators α⁻¹ = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_mul_inv h, rat_cast_single_one]
-theorem inv_mul_eq_one3 (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α⁻¹ * criterion_of_coordinate_denominators α = 1 := mul_eq_one_comm.1 (mul_inv_eq_one2 h)
-theorem mul_right_cancel_of_hom {m : ℕ} {E E' : Matrix (Fin m) (Fin D.n) ℂ} (h : IsBoundedIsogeny D D d α) (k : E * criterion_of_coordinate_denominators α = E' * criterion_of_coordinate_denominators α) : E = E' := by
-  simpa only [Matrix.mul_assoc, mul_inv_eq_one2 h, Matrix.mul_one] using congrArg (fun M : Matrix (Fin m) (Fin D.n) ℂ => M * criterion_of_coordinate_denominators α⁻¹) k
+theorem mul_inv_eq_one2 (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α * ratMatrixToComplex α⁻¹ = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_mul_inv h, rat_cast_single_one]
+theorem inv_mul_eq_one3 (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α⁻¹ * ratMatrixToComplex α = 1 := mul_eq_one_comm.1 (mul_inv_eq_one2 h)
+theorem mul_right_cancel_of_hom {m : ℕ} {E E' : Matrix (Fin m) (Fin D.n) ℂ} (h : IsBoundedIsogeny D D d α) (k : E * ratMatrixToComplex α = E' * ratMatrixToComplex α) : E = E' := by
+  simpa only [Matrix.mul_assoc, mul_inv_eq_one2 h, Matrix.mul_one] using congrArg (fun M : Matrix (Fin m) (Fin D.n) ℂ => M * ratMatrixToComplex α⁻¹) k
 theorem translate_inv_translate (h : IsBoundedIsogeny D D d α) : translateWitt α⁻¹ (translateWitt α y) = y := by rw [← rational_action_mul, admissible_inv_mul h, rational_action_one]
 theorem hom_degree_mul (h : IsBoundedIsogeny D D d α) (k : 0 < d') : IsBoundedIsogeny D D (d * d') α := mul_one α ▸ isogeny_trans h (admissible_one2 k)
-theorem matrix_intertwines_adjoint (h : D.Hom D α) : criterion_of_coordinate_denominators α * D.complexAdjoint y = D.complexAdjoint (translateWitt α y) * criterion_of_coordinate_denominators α := by
-  have k : ∀ v, criterion_of_coordinate_denominators α * ad D.L ℂ v = ad D.L ℂ (criterion_of_coordinate_denominators α *ᵥ v) * criterion_of_coordinate_denominators α := fun v => by
-    have a : ∀ x : Vec2 D.n ℚ, criterion_of_coordinate_denominators (ad D.L ℚ x) = ad D.L ℂ fun i => x i := fun x => by ext; simp [ad, Matrix.sum_apply]
+theorem matrix_intertwines_adjoint (h : D.Hom D α) : ratMatrixToComplex α * D.complexAdjoint y = D.complexAdjoint (translateWitt α y) * ratMatrixToComplex α := by
+  have k : ∀ v, ratMatrixToComplex α * ad D.L ℂ v = ad D.L ℂ (ratMatrixToComplex α *ᵥ v) * ratMatrixToComplex α := fun v => by
+    have a : ∀ x : Vec2 D.n ℚ, ratMatrixToComplex (ad D.L ℚ x) = ad D.L ℂ fun i => x i := fun x => by ext; simp [ad, Matrix.sum_apply]
     conv_lhs => rw [pi_eq_sum_univ' v]
     conv_rhs => rw [pi_eq_sum_univ' v]
     simp only [mulVec_sum, L.ad_sum, mulVec_smul, L.ad_smul, Finset.mul_sum, Finset.sum_mul, mul_smul_comm, smul_mul_assoc]
     refine Finset.sum_congr rfl fun i _ => congrArg _ ?_
-    have := congrArg criterion_of_coordinate_denominators (h.1 (Pi.single i 1))
+    have := congrArg ratMatrixToComplex (h.1 (Pi.single i 1))
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, a, a] at this
     convert this using 3 <;> ext j <;> simp [Pi.single_apply, apply_ite]
   rw [Datum2.complexAdjoint, k]
   congr 2; ext i; simp [permutationTags, translateWitt, mulVec, dotProduct]
 theorem lowerTriangular_of_frame_relation (s : TaggedSlotIndex) {E E'} {Γ : SquareMatrix s.s.N ℂ} {c : ℂ} (f : normProduct.Frame s.s y E) (f' : normProduct.Frame s.s (translateWitt α y) E') (h : D.Hom D α)
-    (k : c • (E' * criterion_of_coordinate_denominators α) = Γ * E) : normProduct.isWeightTriangular Γ := by
+    (k : c • (E' * ratMatrixToComplex α) = Γ * E) : normProduct.isWeightTriangular Γ := by
   obtain ⟨S, hS⟩ := exists_rightInverse f
   obtain ⟨S', hS'⟩ := exists_rightInverse f'
   let Q : SquareMatrix s.s.N ℂ → SquareMatrix s.s.N ℂ := fun J => (2 : ℂ)⁻¹ • (Complex.I • J - J ^ 2)
@@ -161,9 +161,9 @@ theorem family_mem (h : a.On2 x y E) : y ∈ D.X := (hgIntegrable h).elim fun _ 
 theorem mul_right_cancel3 (h : a.On2 x y E) {A B : SquareMatrix e.s.N ℂ} (k : A * E = B * E) : A = B := by
   obtain ⟨S, t⟩ := exists_rightInverse (a.fr _ _ _ h).2.1
   simpa only [Matrix.mul_assoc, t, Matrix.mul_one] using congrArg (fun M : EnvironmentMatrix e => M * S) k
-theorem chart_iff_exists_congruence (h : a.On2 x y E) : a.On2 x y' E' ↔ ∃ γ ∈ D.level2 L, y' = translateWitt (castMap2 γ) y ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
+theorem chart_iff_exists_congruence (h : a.On2 x y E) : a.On2 x y' E' ↔ ∃ γ ∈ D.level2 L, y' = translateWitt (castMap2 γ) y ∧ E' * ratMatrixToComplex (castMap2 γ) = E := by
   simp only [mulVec_castInt_eq, complexCast_castInt]; exact (a.fr _ _ _ h).2.2 y' E'
-theorem on_translate (u : γ ∈ D.level2 L) (h : a.On2 x (translateWitt (castMap2 γ) y) E) : a.On2 x y (E * criterion_of_coordinate_denominators (castMap2 γ)) := (chart_iff_exists_congruence h).2 ⟨γ⁻¹, inv_mem u, by
+theorem on_translate (u : γ ∈ D.level2 L) (h : a.On2 x (translateWitt (castMap2 γ) y) E) : a.On2 x y (E * ratMatrixToComplex (castMap2 γ)) := (chart_iff_exists_congruence h).2 ⟨γ⁻¹, inv_mem u, by
   rw [← castGL_inv, translate_inv_translate (height_of_mem_congruence u)], by rw [← castGL_inv, Matrix.mul_assoc, mul_inv_eq_one2 (height_of_mem_congruence u), Matrix.mul_one]⟩
 theorem valuation_lt_one_iff_congMod : (∀ f, e.w.V.valuation (x f - x' f : ℂ) < 1) ↔ AsympMonotone (maximalIdeal _) x' x :=
   forall_congr' fun f => (e.w.V.valuation_lt_one_iff (x f - x' f)).symm
@@ -193,10 +193,10 @@ theorem over_derivation_compat (o : Over a b η g α) (φ φ' i) : isGaugeCompat
 theorem map_mul_inv_eq_one2 {A : Type} [CommRing A] (x : a.R →+* A) : g.1.map x * g⁻¹.1.map x = 1 := by
   rw [← Matrix.map_mul, g.mul_inv, Matrix.map_one _ (map_zero x) (map_one x)]
 theorem map_inv_mul_eq_one {A : Type} [CommRing A] (x : a.R →+* A) : g⁻¹.1.map x * g.1.map x = 1 := mul_eq_one_comm.1 (map_mul_inv_eq_one2 x)
-def modularAction (α : SquareMatrix D.n ℚ) (P : CoordinateFamily e) : CoordinateFamily e := ⟨translateWitt α P.y, auxWidth p α * P.a, P.E * criterion_of_coordinate_denominators α⁻¹⟩
-theorem action_frame_mul (h : IsBoundedIsogeny D D d α) : (modularAction α P).E * criterion_of_coordinate_denominators α = P.E := by rw [modularAction, Matrix.mul_assoc, inv_mul_eq_one3 h, Matrix.mul_one]
+def modularAction (α : SquareMatrix D.n ℚ) (P : CoordinateFamily e) : CoordinateFamily e := ⟨translateWitt α P.y, auxWidth p α * P.a, P.E * ratMatrixToComplex α⁻¹⟩
+theorem action_frame_mul (h : IsBoundedIsogeny D D d α) : (modularAction α P).E * ratMatrixToComplex α = P.E := by rw [modularAction, Matrix.mul_assoc, inv_mul_eq_one3 h, Matrix.mul_one]
 theorem eq_modularAction2 (h : IsBoundedIsogeny D D d α) (c : d.Coprime p) : Eq P (modularAction α P) := ⟨d, c, α, h, rfl, rfl, action_frame_mul h⟩
-theorem eq_of_congruence_translate (u : γ ∈ D.level2 M) (h : Q.y = translateWitt (castMap2 γ) P.y ∧ Q.a = auxWidth p (castMap2 γ) * P.a ∧ Q.E * criterion_of_coordinate_denominators (castMap2 γ) = P.E) : Eq P Q :=
+theorem eq_of_congruence_translate (u : γ ∈ D.level2 M) (h : Q.y = translateWitt (castMap2 γ) P.y ∧ Q.a = auxWidth p (castMap2 γ) * P.a ∧ Q.E * ratMatrixToComplex (castMap2 γ) = P.E) : Eq P Q :=
   ⟨1, Nat.coprime_one_left p, _, height_of_mem_congruence u, h⟩
 theorem eq_refl : Eq P P := ⟨1, Nat.coprime_one_left p, 1, absoluteHeight_self, (rational_action_one _).symm, by rw [adelic_map_one, one_mul], by rw [rat_cast_single_one, Matrix.mul_one]⟩
 theorem symm12 (h : Eq P Q) : Eq Q P := let ⟨d, c, _, k, h1, h2, h3⟩ := h; ⟨d, c, _, admissible_inv k, by rw [h1, translate_inv_translate k],
@@ -204,7 +204,7 @@ theorem symm12 (h : Eq P Q) : Eq Q P := let ⟨d, c, _, k, h1, h2, h3⟩ := h; �
 theorem trans8 (h : Eq P Q) (h' : Eq Q T) : Eq P T := let ⟨_, c, _, k, h1, h2, h3⟩ := h; let ⟨_, c', _, k', g1, g2, hComp10⟩ := h'
   ⟨_, c'.mul_left c, _, isogeny_trans k' k, by rw [g1, h1, rational_action_mul], by rw [g2, h2, adelic_map_mul, mul_assoc], by
     rw [rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, hComp10, h3]⟩
-theorem act6 (h : Eq P Q) (θ) : Eq (P.height_properties_of_number_field_eq θ) (Q.height_properties_of_number_field_eq θ) := let ⟨d, c, α, k, h1, h2, h3⟩ := h
+theorem act6 (h : Eq P Q) (θ) : Eq (P.rightMulA θ) (Q.rightMulA θ) := let ⟨d, c, α, k, h1, h2, h3⟩ := h
   ⟨d, c, α, k, h1, (congrArg (· * θ) h2).trans (mul_assoc _ _ _), h3⟩
 theorem survives3 (h : Eq P Q) (g) : Eq (P.survives g) (Q.survives g) := let ⟨d, c, α, k, h1, h2, h3⟩ := h
   ⟨d, c, α, k, h1, h2, (Matrix.mul_assoc _ _ _).trans (congrArg _ h3)⟩
@@ -222,7 +222,7 @@ theorem frame_unique_of_three_dvd (l : 3 ∣ L) (h : a.On2 x y E) (h' : a.On2 x 
   obtain ⟨γ, u, t, rfl⟩ := (chart_iff_exists_congruence h).1 h'
   rw [linear_combination_not_torsion h3 (hgIntegrable h) (roundedWeight_le_scaled l u) t, rat_cast_single_one, Matrix.mul_one]
 theorem on_over_transport (l : 3 ∣ L) (o : Over a b η g α) (h : a.On2 x y E) :
-    ∃ E', b.On2 (x.comp η) (translateWitt α y) E' ∧ E' * criterion_of_coordinate_denominators α = (g.1.map x).map e.w.V.subtype * E := by
+    ∃ E', b.On2 (x.comp η) (translateWitt α y) E' ∧ E' * ratMatrixToComplex α = (g.1.map x).map e.w.V.subtype * E := by
   obtain ⟨E₁, E', h1, h2, t⟩ := o.2.2.2 x y E h
   rw [Nat.cast_one, one_smul, frame_unique_of_three_dvd h3 l h h1] at t
   exact ⟨E', h2, t⟩
@@ -230,7 +230,7 @@ theorem on_over_trivial (l : 3 ∣ L) (o : Over a b η g 1) (h : a.On2 x y E) : 
   obtain ⟨E', t, u⟩ := on_over_transport h3 l o h
   rwa [← u, rat_cast_single_one, Matrix.mul_one, ← rational_action_one y]
 theorem exists_congruence_of_eq (h : Eq P Q) (u : P.a ∈ levelCongruenceSet D p 3) (v : Q.a ∈ levelCongruenceSet D p 3) :
-    ∃ γ ∈ D.level2 3, Q.y = translateWitt (castMap2 γ) P.y ∧ Q.a = auxWidth p (castMap2 γ) * P.a ∧ Q.E * criterion_of_coordinate_denominators (castMap2 γ) = P.E := by
+    ∃ γ ∈ D.level2 3, Q.y = translateWitt (castMap2 γ) P.y ∧ Q.a = auxWidth p (castMap2 γ) * P.a ∧ Q.E * ratMatrixToComplex (castMap2 γ) = P.E := by
   obtain ⟨d, c, α, k, t⟩ := h
   obtain ⟨γ, w, rfl⟩ := exists_congruence_of_height k c three_pos (finiteness_branch_of_auxiliary_results h3) (by
     have := levelSet_mul_mem v (levelSet_inv_mem h3 u); rwa [t.2.1, mul_assoc, gen_mul_inv h3 u.1, mul_one] at this)

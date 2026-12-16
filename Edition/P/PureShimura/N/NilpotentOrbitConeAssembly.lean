@@ -56,24 +56,24 @@ theorem main' {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R : firstRadius �
     ⟨fun k => Finset.univ.filter fun i => i.1 < k, by simp⟩
   replace id := fun k => id (σ k) fun i u j v => ((hσ k i).1 u).trans_le (le_of_not_gt fun n => v ((hσ k j).2 n))
   have degree_blockSum_ge := fun k => O.degree_blockSum_ge P E (σ k)
-  have normExponent : Monotone fun k => ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 := fun k k' h =>
+  have normExponent : Monotone fun k => ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 := fun k k' h =>
     E.mono fun i u => (hσ k' i).2 (((hσ k i).1 u).trans_le h)
-  have hEvMem : ∀ k i, e i ∈ ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 ↔ i.1 < k := fun k i => by
+  have hEvMem : ∀ k i, e i ∈ ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 ↔ i.1 < k := fun k i => by
     rw [mem_realSpan_adjoin, O.lie_corootSum_e, (smul_left_injective ℝ (hb i).2.1).eq_iff, ← hσ]
     simp
-  have sU : ∀ k, ∑ i ∈ σ k, e i ∈ ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := fun k =>
+  have sU : ∀ k, ∑ i ∈ σ k, e i ∈ ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := fun k =>
     ⟨mem_realSpan_adjoin.2 (degree_blockSum_ge k).top, sum_mem fun i _ => hXZeroProp i⟩
   have sk : ∀ k (h : k < r), ∑ i ∈ σ (k + 1), e i = e ⟨k, h⟩ + ∑ i ∈ σ k, e i := fun k h => by
     rw [← Finset.sum_insert (by simp [hσ])]
     exact Finset.sum_congr (Finset.ext fun i => by simp only [hσ, Finset.mem_insert, Fin.ext_iff]; omega) fun _ _ => rfl
-  have ok : ∀ k, withinBounds (weightFiltration6 bs a 0) (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) := fun k => ⟨sum_mem fun i _ => smul_mem _ _
+  have ok : ∀ k, withinBounds (weightFiltration6 bs a 0) (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) := fun k => ⟨sum_mem fun i _ => smul_mem _ _
     (add_neg_cancel (b i) ▸ F.monoElt _ _ _ (hb i).2.2.1 _ (hb i).2.2.2), (id k).1, quintic_ad_annihilates fun _ => E.top_le_of_eigen_mem _⟩
   obtain ⟨B, hB⟩ := M.curve_point_gives_solution m0 (degree_blockSum_ge r) F D (id r).1
-  refine ⟨x₀, _, _, r, fun k => ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2, fun k => (-2 : ℝ) • ∑ i ∈ σ (k + 1), e i, fun k => _, B, m0,
+  refine ⟨x₀, _, _, r, fun k => ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2, fun k => (-2 : ℝ) • ∑ i ∈ σ (k + 1), e i, fun k => _, B, m0,
     z0, degree_blockSum_ge r, fun P => E.top_le_of_eigen_mem _, normExponent, ?_, rfl, ⟨a, ok r, fun k => ⟨(id k).2, _, rfl, ok k⟩⟩, fun k h => ⟨smul_mem _ _ (sU _), fun n => ?_,
       eventually_mem_cone_zero P two_pos ((degree_blockSum_ge (k + 1)).scaleParameter P), fun N u t t0 v => ?_⟩, hB, fun m k c hc R O hO => ?_⟩
   · refine eq_bot_iff.2 fun v h => ?_
-    rw [mem_realSpan_adjoin, Frame2.scheme_bound_of_auxiliary_inputs, Finset.sum_eq_zero fun i u => absurd ((hσ 0 i).1 u) (Nat.not_lt_zero _)] at h
+    rw [mem_realSpan_adjoin, Frame2.corootSum, Finset.sum_eq_zero fun i u => absurd ((hσ 0 i).1 u) (Nat.not_lt_zero _)] at h
     simpa using h.symm
   · rw [smul_mem_iff _ (by norm_num), sk k h, add_mem_cancel_right (sU k).1, hEvMem] at n
     exact n.false
@@ -89,7 +89,7 @@ theorem main' {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R : firstRadius �
   rw [← 𝒰.unique t1, eventually_map]
   have hBRange : ∀ i, b i ∈ Set.range a ∧ -b i ∈ Set.range a := fun i => ⟨grade_mem_range_of_ne_zero P.toIsZeroWeightSupported F D _ _ (hb i).2.2 (hb i).2.1,
     grade_mem_range_of_ne_zero P.toIsZeroWeightSupported F D _ _ (theta_mem_gradedPiece_neg P.toIsZeroWeightSupported (hb i).2.2) fun n => (hb i).2.1 (by rw [← P.sq (e i), n, map_zero])⟩
-  have hEventuallyMem : ∀ᶠ q in 𝓕, ∀ k (i : Fin r), i.1 < k → ex q.2 (e i) ∈ ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := by
+  have hEventuallyMem : ∀ᶠ q in 𝓕, ∀ k (i : Fin r), i.1 < k → ex q.2 (e i) ∈ ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := by
     filter_upwards [hEstimate13, t1.eventually hBinaryEquiv] with q h1 h2 k i n
     refine ⟨M.degree_closure_realization _ _ ((id k).1 _ h1.1) _ ((hEvMem k i).2 n), hSupportedSubalg _ (M.mem q.2 _ m0) (h1.2 ▸ h2.1) r b (fun i => ex q.2 (e i)) hBProp
       (fun i => ⟨(hb i).1, M.exp_mem_graded (F.degree_closure_realization h1.1) (hb i).2.2⟩) ?_ i⟩
@@ -126,7 +126,7 @@ end PureShimura2.N.A
 namespace PureShimura2.N.hBound6
 open Matrix Complex Filter Topology PureShimura2.L
 open NormedSpace (exp)
-def TaggedIndex (D : Datum2) (B : ℝ) (Y : Vec2 D.n ℝ) : Prop := ∀ x ∈ D.X, ∃ y, D.shift_invariant_of_le (I • permutationTags Y) x y ∧ (y + (2 : ℝ)⁻¹ • Y) ⬝ᵥ D.twistedKillingForm x *ᵥ (y + (2 : ℝ)⁻¹ • Y) ≤ B
+def TaggedIndex (D : Datum2) (B : ℝ) (Y : Vec2 D.n ℝ) : Prop := ∀ x ∈ D.X, ∃ y, D.IsAdjointDomainShift (I • permutationTags Y) x y ∧ (y + (2 : ℝ)⁻¹ • Y) ⬝ᵥ D.twistedKillingForm x *ᵥ (y + (2 : ℝ)⁻¹ • Y) ≤ B
 variable {D : Datum2} {m : ℕ} {N : Fin m → Vec2 D.n ℤ}
 theorem exists_adapted_basis4 (s2 : Siegel2.WeightedMaximum) (P : IntGL D.n) {c : ℝ} (c0 : 0 < c) : ∃ (bs : Module.Basis (Fin D.n) ℝ (Vec2 D.n ℝ))
     (χ : Vec2 D.n ℝ → Option (Fin D.n) → ℝ) (C : ℝ), (∀ x i, bs.repr x i = (hgZero2 ℝ P⁻¹ *ᵥ x) i) ∧ (∀ φ x i, bs.repr x i = 0 → bs.repr (rho2 D φ x) i = 0) ∧
@@ -178,7 +178,7 @@ theorem nilpotent_triple_products_vanish (i j k : Fin m) : ad D.L ℤ (N i) *ᵥ
 
 variable {B : ℝ} (hRelation3 : ∀ t : Fin m → ℝ, (∀ j, 0 ≤ t j) → TaggedIndex D B (∑ j, t j • countable_algebraicClosure_rat (matrixCentralizer (N j))))
 include hRelation3
-theorem pos' (ev : MatrixExpFacts) (z : Fin m → ℂ) (h : ∀ j, 0 ≤ (z j).im) : ∀ x ∈ D.X, ∃ y, D.shift_invariant_of_le (∑ j, z j • fun i => (N j i : ℂ)) x y := by
+theorem pos' (ev : MatrixExpFacts) (z : Fin m → ℂ) (h : ∀ j, 0 ≤ (z j).im) : ∀ x ∈ D.X, ∃ y, D.IsAdjointDomainShift (∑ j, z j • fun i => (N j i : ℂ)) x y := by
   intro x hx
   have a : ∑ j, (z j).re • countable_algebraicClosure_rat (matrixCentralizer (N j)) ∈ A.ev w 2 := sum_mem fun j _ => Submodule.smul_mem _ _ (hN j)
   have b : ∑ j, (z j).im • countable_algebraicClosure_rat (matrixCentralizer (N j)) ∈ A.ev w 2 ∧ _ := ⟨sum_mem fun j _ => Submodule.smul_mem _ _ (hN j), hRelation3 _ h⟩
@@ -196,7 +196,7 @@ theorem pos' (ev : MatrixExpFacts) (z : Fin m → ℂ) (h : ∀ j, 0 ≤ (z j).i
   exact ⟨_, this⟩
 
 theorem hFactorCond (idealUnit : domainAutomorphismProperties) (hFinite37 : AlgebraicDerivativeBounds) {K : Set (Vec2 D.n ℝ)} (cp : IsCompact K ∧ K ⊆ D.X) : ∃ B : ℝ, ∀ t : Fin m → ℝ, (∀ j, 0 ≤ t j) →
-    ∀ x ∈ K, ∀ y, D.shift_invariant_of_le (∑ j, (I * t j) • fun i => (N j i : ℂ)) x y → ‖y + ∑ j, (t j / 2) • fun i => (N j i : ℝ)‖ ≤ B := by
+    ∀ x ∈ K, ∀ y, D.IsAdjointDomainShift (∑ j, (I * t j) • fun i => (N j i : ℂ)) x y → ‖y + ∑ j, (t j / 2) • fun i => (N j i : ℝ)‖ ≤ B := by
   obtain ⟨c, c0, hc⟩ := hFinite37 D K cp.2 cp.1
   refine ⟨√(B / c), fun t h x hx y k => (le_abs_self _).trans (Real.abs_le_sqrt ((le_div_iff₀' c0).2 ((hc x hx _).trans ?_)))⟩
   have b : ∑ j, t j • countable_algebraicClosure_rat (matrixCentralizer (N j)) ∈ A.ev w 2 ∧ True := ⟨sum_mem fun j _ => Submodule.smul_mem _ _ (hN j), trivial⟩
@@ -215,7 +215,7 @@ theorem exists_ultrafilter_cone_data (P : IntGL D.n) {c : ℝ} (c0 : 0 < c) (�
       (∀ o, A.withinBounds 𝔮 (w o) ∧ A.ev (w o) 2 ≤ A.ev (w none) 2 ∧ ∃ V, project2 V = A.ev (w o) 2) ∧
       (∀ j, S j ∈ A.ev (w (some j)) 2 ∧ ∀ᶠ Y in 𝓝 (S j), Y ∈ A.ev (w (some j)) 2 → Y ∈ C) ∧
       (∀ (κ : Type) [Fintype κ] (Y : κ → Vec2 D.n ℝ) (t : κ → ℝ), (∀ k, Y k ∈ C) → (∀ k, 0 ≤ t k) → TaggedIndex D B (∑ k, t k • Y k)) ∧
-      ∀ᶠ y in (𝒰 : Filter _), ∃ x ∈ D.X, ‖x‖ ≤ B ∧ ∃ t : Fin m → ℝ, (∀ j, 0 ≤ t j) ∧ D.shift_invariant_of_le (I • permutationTags (∑ j, t j • S j)) x y := by
+      ∀ᶠ y in (𝒰 : Filter _), ∃ x ∈ D.X, ‖x‖ ≤ B ∧ ∃ t : Fin m → ℝ, (∀ j, 0 ≤ t j) ∧ D.IsAdjointDomainShift (I • permutationTags (∑ j, t j • S j)) x y := by
   have M : auxHeight2 D := auxHeight_holds
   obtain ⟨φ, R⟩ := mem_roots_map_of_eval_eq_zero (D := D)
   obtain ⟨bs, χ, C, b1, hRespectsZero, h0, hBsProp⟩ := exists_adapted_basis4 Siegel2.weighted_maximum_estimate P c0

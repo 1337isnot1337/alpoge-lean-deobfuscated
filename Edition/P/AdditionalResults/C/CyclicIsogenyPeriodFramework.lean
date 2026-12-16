@@ -66,7 +66,7 @@ def energy (z : Fin 4 → ℂ) : Fin 8 → ℂ :=
 
 def periodVector : Fin 4 → ℂ := ![Λ.L1.ω₁, Λ.L1.ω₂, Λ.L2.ω₁, Λ.L2.ω₂]
 
-def projection_zero_of_neg_eigenvector : Fin 8 → ℂ := Λ.energy fun i => Λ.periodVector i / 2
+def halfPeriodWeierstrassValues : Fin 8 → ℂ := Λ.energy fun i => Λ.periodVector i / 2
 
 def productPeriodLattice : AddSubgroup (Fin 4 → ℂ) :=
   AddSubgroup.pi Set.univ fun i => (Λ.matrixBlock i).lattice.toAddSubgroup
@@ -124,12 +124,12 @@ def analyticDimensionBound : Prop :=
     1000 * (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N ≤ ℓ → 46000 ≤ ℓ →
       ∃ F : MvPolynomial (Fin 4) ℤ, F ≠ 0 ∧ (∀ i, F.degreeOf i < leftKer ℓ) ∧
         ∀ κ : Fin 2 → ℕ, κ 0 + κ 1 < Compat ℓ →
-          MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector (Λ.iteratedDerivation4 κ (embedXVariables (MvPolynomial.map (Int.castRingHom ℂ) F))) = 0
+          MvPolynomial.aeval Λ.halfPeriodWeierstrassValues (Λ.iteratedDerivation4 κ (embedXVariables (MvPolynomial.map (Int.castRingHom ℂ) F))) = 0
 
 def MultiplicityDegreeBound : Prop :=
   ∀ (l : ℂ) (Λ : PeriodData l) (D T : ℕ), 9 * ((144 * D) ^ 2 + 1) < T →
     ∀ F : MvPolynomial (Fin 4) ℂ, F ≠ 0 → (∀ i, F.degreeOf i < D) →
-      (∀ κ : Fin 2 → ℕ, κ 0 + κ 1 < T → MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector (Λ.iteratedDerivation4 κ (embedXVariables F)) = 0) →
+      (∀ κ : Fin 2 → ℕ, κ 0 + κ 1 < T → MvPolynomial.aeval Λ.halfPeriodWeierstrassValues (Λ.iteratedDerivation4 κ (embedXVariables F)) = 0) →
       (∀ β : ℂ, (∀ z ∈ Λ.L1.lattice, β * z ∈ Λ.L1.lattice) → ∃ n : ℤ, β = n) →
         Λ.N ≤ (144 * D) ^ 6
 

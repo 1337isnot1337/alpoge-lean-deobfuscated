@@ -47,12 +47,12 @@ theorem upperTail_le_coordinateTail : S.toIntegerGrading.upperTail N ≤ S.upper
   refine iSup₂_le fun l hl => le_iSup₂_of_le l (Set.mem_Ici.2 hl) (le_iSup_of_le 0 ?_)
   rw [S.U_zero, one_mul]
 
-theorem lowerTail_le_coordinateTail : S.toIntegerGrading.positive_part_diff_le_log_diff (-N) ≤ S.upperTailAggregate N := by
+theorem lowerTail_le_coordinateTail : S.toIntegerGrading.lowerTail (-N) ≤ S.upperTailAggregate N := by
   rw [coordinateTail_eq_lower]
   refine iSup₂_le fun l hl => le_iSup₂_of_le l (Set.mem_Iio.2 hl) (le_iSup_of_le 0 ?_)
   rw [S.vertical_zero, one_mul]
 
-theorem dim_lowerTail_eq_upperTail (i : ℤ) : FiniteRankModel.size2 (S.toIntegerGrading.positive_part_diff_le_log_diff (-i)) = FiniteRankModel.size2 (S.toIntegerGrading.upperTail i) := by
+theorem dim_lowerTail_eq_upperTail (i : ℤ) : FiniteRankModel.size2 (S.toIntegerGrading.lowerTail (-i)) = FiniteRankModel.size2 (S.toIntegerGrading.upperTail i) := by
   rw [← dim_endoMap_unit (S.lower_signed_family.scaleParameter 1), ← dim_endoMap_unit (S.upper_signed_family.scaleParameter 1) (S.toIntegerGrading.upperTail i)]
   exact congrArg FiniteRankModel.size2 (S.join i).symm
 
@@ -60,7 +60,7 @@ theorem dim_coordinateTail_le : FiniteRankModel.size2 (S.upperTailAggregate N) �
   set P := (S.toIntegerGrading.upperTail N).mapEnd (S.u 1)
   have hP : ∀ i, FiniteRankModel.size2 (P.mapEnd (S.π i)) ≤ FiniteRankModel.size2 (S.toIntegerGrading.upperTail N) := fun i =>
     (FiniteRankModel.dim_endoMap_le _ _).trans (FiniteRankModel.dim_endoMap_le _ _)
-  have le : S.upperTailAggregate N ≤ S.toIntegerGrading.upperTail N ⊔ S.toIntegerGrading.positive_part_diff_le_log_diff (-N) ⊔
+  have le : S.upperTailAggregate N ≤ S.toIntegerGrading.upperTail N ⊔ S.toIntegerGrading.lowerTail (-N) ⊔
       (Finset.Ico (-N : ℤ) N).sup fun i => P.mapEnd (S.π i) := by
     refine iSup_le fun i => ?_
     by_cases h₁ : (N : ℤ) ≤ i
@@ -75,7 +75,7 @@ theorem dim_coordinateTail_le : FiniteRankModel.size2 (S.upperTailAggregate N) �
     push_cast
     ring
   calc FiniteRankModel.size2 (S.upperTailAggregate N) ≤ _ := FiniteRankModel.dim_mono le
-    _ ≤ FiniteRankModel.size2 (S.toIntegerGrading.upperTail N) + FiniteRankModel.size2 (S.toIntegerGrading.positive_part_diff_le_log_diff (-N)) +
+    _ ≤ FiniteRankModel.size2 (S.toIntegerGrading.upperTail N) + FiniteRankModel.size2 (S.toIntegerGrading.lowerTail (-N)) +
         (Finset.Ico (-N : ℤ) N).card * FiniteRankModel.size2 (S.toIntegerGrading.upperTail N) :=
       (FiniteRankModel.dim_sup_le_add _ _).trans (add_le_add (FiniteRankModel.dim_sup_le_add _ _) (dim_finset_sup_le _ _ hP))
     _ = _ := by rw [card, S.dim_lowerTail_eq_upperTail]; ring

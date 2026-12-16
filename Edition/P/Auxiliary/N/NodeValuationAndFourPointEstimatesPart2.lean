@@ -59,10 +59,10 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliar
   rw [abs_of_nonneg (by positivity), Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast] at hTowerBound
   have above := h.four_point_height_bound d star
   have below := h.le_ack_five_factorial_add d hTowerBound
-  have sections := indicatorWeight h.residue_zero_iff_exists_nsmul ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius]; omega)
-  simp only [FourPointHeights.FourPointHypotheses.residue_zero_iff_exists_nsmul, Fin.sum_univ_three, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc,
+  have sections := indicatorWeight h.threeBranchSupportData ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius]; omega)
+  simp only [FourPointHeights.FourPointHypotheses.threeBranchSupportData, Fin.sum_univ_three, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc,
     Nat.cast_one, Nat.cast_mul, Nat.cast_two, mul_one] at sections
-  change _ ≤ d.adjustedDegree2 ν (h.residue_zero_iff_exists_nsmul.product_le_sections (2 * E.degree2)) at sections
+  change _ ≤ d.adjustedDegree2 ν (h.threeBranchSupportData.sectionSubmodule (2 * E.degree2)) at sections
   have m₁ := FourPointHeights.eventually_error_le_mul_scale (m := 2 * E.degree2 + 2 * R₁) (n := E.degree2) (by omega) (by nlinarith)
   have m₂ := FourPointHeights.eventually_error_le_mul_scale (m := 4 * R₀ + 3) (n := E.degree2) (by omega) (by nlinarith)
   have m₃ := FourPointHeights.eventually_error_le_mul_scale (m := (2 * R₀ + 2) * (2 * R₁) + (2 * E.degree2 + 2 * R₁)) (n := E.degree2) (by omega) (by nlinarith)

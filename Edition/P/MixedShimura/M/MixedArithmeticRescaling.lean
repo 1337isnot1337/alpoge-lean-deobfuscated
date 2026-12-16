@@ -119,12 +119,12 @@ theorem mixed_bounds_first_holds : MixedArithmeticBounds.EvaluationBoundFromTran
   refine ⟨(Fintype.card (SymplecticIndex g → Fin 2) + (g + 1)) * e, fun r M h4 hM T hT c₀ n0 N n x m hN hm Γ _ ν t hp => ?_⟩
   rw [← (((b1 g r).1 T hT).2.2.2 M (none, c₀)).2] at n0 ⊢
   obtain ⟨p, hR⟩ := @Finite.exists_max _ _ _ ⟨(0, (none, c₀), (none, c₀))⟩ _
-    fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν (![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) p.2)
-  obtain ⟨R, hREq⟩ : ∃ R, R = ν (![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) p.2) := ⟨_, rfl⟩
+    fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν (![1, 1 / 2] p.1 * coordinateRatio (MixedShimura2.co M T) p.2)
+  obtain ⟨R, hREq⟩ : ∃ R, R = ν (![1, 1 / 2] p.1 * coordinateRatio (MixedShimura2.co M T) p.2) := ⟨_, rfl⟩
   rw [← hREq] at hR
   have hCoordRatioLe : ∀ a b, ν (MixedShimura2.co M T a / MixedShimura2.co M T b) ≤ R := fun a b => (congrArg ν (one_mul _).symm).trans_le (hR (0, a, b))
   have r1 : 1 ≤ R := by have := hCoordRatioLe (none, c₀) (none, c₀); rwa [div_self n0, map_one] at this
-  have r2 : ν (1 / 2) ≤ R := (congrArg ν (by simp [mem_roots_map_of_eval_eq_zero, n0])).trans_le (hR (1, (none, c₀), (none, c₀)))
+  have r2 : ν (1 / 2) ≤ R := (congrArg ν (by simp [coordinateRatio, n0])).trans_le (hR (1, (none, c₀), (none, c₀)))
   have relativeMass : 0 < M * N := Nat.mul_pos hM hN
   have := (gb g r M c₀ h4 hM T hT n0 N hN Γ ν ⊤ (R ^ g * t ^ Fintype.card (SymplecticIndex g → Fin 2)) R
     (one_le_mul (one_le_pow₀ r1) (one_le_pow₀ hp.1)) r1 (fun _ => trivial)
@@ -149,7 +149,7 @@ theorem mixed_bounds_first_holds : MixedArithmeticBounds.EvaluationBoundFromTran
   refine this.trans (mul_le_mul' (pow_le_pow_right₀ hp.1 (Nat.mul_le_mul_right _ (Nat.le_add_right _ _)))
     ((pow_le_pow_right₀ r1 (Nat.mul_le_mul_right _ (Nat.le_add_left _ (Fintype.card (SymplecticIndex g → Fin 2))))).trans ?_))
   rw [hREq, ← map_pow]
-  exact Finset.le_sup (f := fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν ((![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) p.2) ^ _))
+  exact Finset.le_sup (f := fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν ((![1, 1 / 2] p.1 * coordinateRatio (MixedShimura2.co M T) p.2) ^ _))
     (Finset.mem_univ p)
 
 open Classical in

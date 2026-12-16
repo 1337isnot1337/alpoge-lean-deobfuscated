@@ -100,8 +100,8 @@ theorem isHomogeneous_sub2 {f' : T.R} (h : T.extendedDegree j f) (h' : T.extende
   simp only [map_sub, mul_sub]; exact congrArg₂ _ (h u x) (h' u x)
 theorem degree_algebraMap_mul (c : AlgNumbers) (h : T.extendedDegree j f) : T.extendedDegree j (algebraMap AlgNumbers T.R c * f) := by simpa using degree_mul4 (homogeneous_algebraMap c) h
 theorem isHomogeneous_coord_pow (i : m.κ) (k : ℕ) : T.extendedDegree k (m.z i ^ k) := by simpa using extended_degree_pow (m.hOneLeZ2 i) k
-theorem mem_invariants_of_le2 (h : A ≤ H) (a : f ∈ T.perm_apply_eq_of_fixes_torsion H) : f ∈ T.perm_apply_eq_of_fixes_torsion A := fun g k => a g (h k)
-theorem mem_invariants_bot2 : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun g k => by rw [Subgroup.mem_bot.1 k, map_one]; rfl
+theorem mem_invariants_of_le2 (h : A ≤ H) (a : f ∈ T.fixedPoints H) : f ∈ T.fixedPoints A := fun g k => a g (h k)
+theorem mem_invariants_bot2 : f ∈ T.fixedPoints ⊥ := fun g k => by rw [Subgroup.mem_bot.1 k, map_one]; rfl
 theorem mem_B_bot_iff_isIntegral : f ∈ m.B V ⊥ ↔ IsIntegral (m.A V ⊤) f := m.mem_integral_iff.trans (and_iff_right mem_invariants_bot2)
 theorem mem_B_bot (h : f ∈ m.B V A) : f ∈ m.B V ⊥ := mem_B_bot_iff_isIntegral.2 (m.mem_integral_iff.1 h).2
 theorem rho_mem_B_bot (a : γ ∈ m.Γ) (h : f ∈ m.B V A) : T.ρ γ f ∈ m.B V ⊥ := mem_B_bot_iff_isIntegral.2 (m.isIntegral_rho a (m.mem_integral_iff.1 h).2)
@@ -128,12 +128,12 @@ theorem grw (u : m.IsAdaptedValuation2 V w) (i : f ∈ m.B V A) (h : w.valuation
   show w.valuation (T.ι (co a.1 k)) < 1
   rw [r, co, torusCoaction_homogeneous (homogeneous_algebraMap b), coeff_monomial]
   split_ifs; exacts [(u.valuation_const_lt_one_iff b).2 l, by simp]
-theorem exists_valuation_one_mul_mem (G : TaggedIndex m V p) (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (h : T.ι f ∈ w) :
+theorem exists_valuation_one_mul_mem (G : TaggedIndex m V p) (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.fixedPoints A) (h : T.ι f ∈ w) :
     ∃ e ∈ m.B V A, w.valuation (T.ι e) = 1 ∧ e * f ∈ m.B V A := by
   obtain ⟨-, _, _, _, -, G⟩ := G
   obtain ⟨e, b, r, c, d, k⟩ := G.compare_of_coordinate_dependence le u a (IsTrivialOn A).one_mem one_ne_zero (by simpa using h)
   exact ⟨e, b, d, k ▸ mul_mem c (one_mem _)⟩
-theorem exists_homogeneous_unit_multiplier (G : TaggedIndex m V p) (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (h : T.ι f ∈ w) (d : T.extendedDegree j f) :
+theorem exists_homogeneous_unit_multiplier (G : TaggedIndex m V p) (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.fixedPoints A) (h : T.ι f ∈ w) (d : T.extendedDegree j f) :
     ∃ k, ∃ e ∈ m.B V A, T.extendedDegree k e ∧ w.valuation (T.ι e) = 1 ∧ e * f ∈ m.B V A := by
   obtain ⟨e, b, c, r⟩ := exists_valuation_one_mul_mem G le u a h
   obtain ⟨k, t⟩ := exists_coeff_valuation_eq_one T.ι (fun k => mem_of_integral3 u (termModel.coeff_torusConjugate_mem_B b k)) c
@@ -153,7 +153,7 @@ theorem isHomogeneous_map_iff (b : encodedChartWitness s g Φ) : T.extendedDegre
   · simp only [b _ f, T.stabilizer_proj_eq_of_cond_indep, smul_comm s u]; exact h u _
 theorem map_conj_rho (b : encodedChartWitness s g Φ) (γ : T.G) (f : T.R) : Φ (T.ρ (g * γ * g⁻¹) f) = T.ρ γ (Φ f) := eq_of_agree_on_eigenvectors fun x => by
   simp only [b _ _, ev_rho, T.stabilizer_proj_eq_of_cond_indep, mul_inv_rev, inv_inv, mul_smul, inv_smul_smul]
-theorem map_mem_invariants_inf_conj (b : encodedChartWitness s g Φ) (h : f ∈ T.perm_apply_eq_of_fixes_torsion A) : Φ f ∈ T.perm_apply_eq_of_fixes_torsion (H ⊓ powAct g A) := fun γ k => by rw [← map_conj_rho b]; exact congrArg Φ (h _ k.2)
+theorem map_mem_invariants_inf_conj (b : encodedChartWitness s g Φ) (h : f ∈ T.fixedPoints A) : Φ f ∈ T.fixedPoints (H ⊓ powAct g A) := fun γ k => by rw [← map_conj_rho b]; exact congrArg Φ (h _ k.2)
 theorem coeff_map_of_equivariant (b : encodedChartWitness s g Φ) (f : T.R) (k : ℕ) : co (Φ f) k = Φ (co f k) :=
   (congrArg (coeff · k) (torusCoaction_map (Φ : T.R →+* T.R) (fun _ _ => (isHomogeneous_map_iff b).2) f)).trans (coeff_map _ _)
 theorem encoded_witness_trans_rho (b : encodedChartWitness s g Φ) (β : T.G) : encodedChartWitness s β (Φ.trans (T.ρ (β⁻¹ * g))) := fun x f => by
@@ -167,15 +167,15 @@ abbrev densityProperty (H A : Subgroup T.G) := H ⧸ A.subgroupOf H
 theorem finite_quotient_of_open (le : H ≤ m.Γ) (o : A ∈ T.Op) : Finite (densityProperty H A) :=
   haveI : (A.subgroupOf H).FiniteIndex := ⟨fun e => m.op.2 A o (Subgroup.relIndex_eq_zero_of_le_right le e)⟩
   Subgroup.finite_quotient_of_finiteIndex
-theorem rho_out_eq_of_invariant (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (γ : H) : T.ρ (γ : densityProperty H A).out f = T.ρ γ f := by
+theorem rho_out_eq_of_invariant (a : f ∈ T.fixedPoints A) (γ : H) : T.ρ (γ : densityProperty H A).out f = T.ρ γ f := by
   obtain ⟨t, e⟩ := QuotientGroup.mk_out_eq_mul (A.subgroupOf H) γ
   rw [e]; exact (rho_mul_apply _ _ _).trans (congrArg _ (a _ t.2))
-theorem rho_one_coset_out (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) : T.ρ ((1 : H) : densityProperty H A).out f = f := (rho_out_eq_of_invariant a 1).trans (by simp)
-theorem rho_smul_coset_out (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (γ : H) (q : densityProperty H A) : T.ρ γ (T.ρ q.out f) = T.ρ (γ • q).out f := by
+theorem rho_one_coset_out (a : f ∈ T.fixedPoints A) : T.ρ ((1 : H) : densityProperty H A).out f = f := (rho_out_eq_of_invariant a 1).trans (by simp)
+theorem rho_smul_coset_out (a : f ∈ T.fixedPoints A) (γ : H) (q : densityProperty H A) : T.ρ γ (T.ρ q.out f) = T.ρ (γ • q).out f := by
   rw [← MulAction.Quotient.coe_smul_out, rho_out_eq_of_invariant a]; exact (rho_mul_apply _ _ f).symm
-theorem sum_orbit_mem_invariants [Fintype (densityProperty H A)] (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) : ∑ q : densityProperty H A, T.ρ q.out f ∈ T.perm_apply_eq_of_fixes_torsion H := fun γ k => by
+theorem sum_orbit_mem_invariants [Fintype (densityProperty H A)] (a : f ∈ T.fixedPoints A) : ∑ q : densityProperty H A, T.ρ q.out f ∈ T.fixedPoints H := fun γ k => by
   rw [map_sum]; exact Fintype.sum_equiv (MulAction.toPerm (⟨γ, k⟩ : H)) _ _ (rho_smul_coset_out a ⟨γ, k⟩)
-theorem coeff_orbit_poly_mem_invariants [Fintype (densityProperty H A)] (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (n : ℕ) : (∏ q : densityProperty H A, (X + C (T.ρ q.out f))).coeff n ∈ T.perm_apply_eq_of_fixes_torsion H := fun γ k => by
+theorem coeff_orbit_poly_mem_invariants [Fintype (densityProperty H A)] (a : f ∈ T.fixedPoints A) (n : ℕ) : (∏ q : densityProperty H A, (X + C (T.ρ q.out f))).coeff n ∈ T.fixedPoints H := fun γ k => by
   refine (coeff_map (T.ρ γ : T.R →+* T.R) n).symm.trans (congrArg (coeff · n) ?_)
   rw [Polynomial.map_prod]
   exact Fintype.prod_equiv (MulAction.toPerm (⟨γ, k⟩ : H)) _ _ fun q => by simp [← rho_smul_coset_out a ⟨γ, k⟩ q]
@@ -219,7 +219,7 @@ theorem empty2 (G : TaggedIndex m V p) (u : m.IsAdaptedValuation2 V w) (b : f �
   obtain ⟨a, c, d, -, e⟩ := dropUnit le_rfl b (T.ev x : T.R →+* ℂ) (fun _ => termModel.ev_mem k.1) (modular_uniform_below_budget (termModel.ev_mem k.1 b) n)
   exact (termModel.exists_coordinate_polynomial k.1 ((u ⟨a, G.inv2 (m.mem_integral_iff.1 c).1 (m.mem_integral_iff.1 c).2⟩).2.1
     (e (smallValuationSubmonoid T.ι w) fun γ l y z => show w.valuation _ < 1 by rw [map_mul]; exact small (h γ l) (mem_of_integral3 u z)))).ne d
-theorem rel (G : TaggedIndex m V p) (o : A ∈ T.Op) {ι : Type} [Fintype ι] (y : ι → T.R) (a : ∀ i, y i ∈ T.perm_apply_eq_of_fixes_torsion A ∧ T.extendedDegree j (y i))
+theorem rel (G : TaggedIndex m V p) (o : A ∈ T.Op) {ι : Type} [Fintype ι] (y : ι → T.R) (a : ∀ i, y i ∈ T.fixedPoints A ∧ T.extendedDegree j (y i))
     (n : A.relIndex m.Γ < Fintype.card ι) : ∃ (k : ℕ) (c : ι → m.A V ⊤), (∀ i, T.extendedDegree k (c i).1) ∧ (∃ i, c i ∉ m.toFamily2 V ⊤) ∧
       ∑ i, (c i).1 * y i = 0 := by
   classical

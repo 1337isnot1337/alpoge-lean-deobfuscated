@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.FinitenessStatement
 open Matrix PureShimura2 MixedShimura3 Set
-open MixedShimura3.MixedDatum (IsAdmissibleExtension TorsionMatrixCompatibility scheme_bound_of_auxiliary_inputs specialHull SpecialSet2 stateAt)
+open MixedShimura3.MixedDatum (IsAdmissibleExtension TorsionMatrixCompatibility pairedLocus specialHull SpecialSet2 stateAt)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl)
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -36,7 +36,7 @@ theorem sound (a : OptimalSubvarietyInputs) (t : frameTransportUnderBasisChange)
   have : Countable (Siegel2.Lie (g + r)) := (Function.Surjective.countable (f := fun s : Finset (Siegel2.MatrixFamily (g + r) ℚ) =>
     LieSubalgebra.lieSpan ℚ _ (Submodule.span ℚ (s : Set (Siegel2.MatrixFamily (g + r) ℚ)))) fun U => (IsNoetherian.noetherian U.toSubmodule).imp
       fun s h => by simp only [h]; exact U.lieSpan_eq)
-  refine Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator (fun V v _ => PureShimura2.PrimeFiltrationFamily.subset_member_of_countable_cover a.G.f.binaryTag hFinMod v) ((countable_range fun l : B.L r => MixedDatum.relfinrank_bounds_of_orbit_card M {z | IsAdmissibleExtension l z}).mono ?_) ?_
+  refine Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator (fun V v _ => PureShimura2.PrimeFiltrationFamily.subset_member_of_countable_cover a.G.f.binaryTag hFinMod v) ((countable_range fun l : B.L r => MixedDatum.levelOrbit M {z | IsAdmissibleExtension l z}).mono ?_) ?_
     fun p u => have w := (L1 ⊥ bot_symmetric p u).1; ⟨_, ⟨⟨_, p, w, bottom_generated_lie_le _, rfl⟩, MixedShimura3.mem_orbit_hull ((((L2 _ _).1 w).2 _).2 w)⟩, ?_⟩
   · rintro _ ⟨l, x, h, -, rfl⟩; exact ⟨l, congrArg _ (Set.ext ((L2 l x).1 h).2).symm⟩
   · rintro _ ⟨l, x, h, -, rfl⟩; exact (lm.alg l x ((L2 _ _).1 h).1).1
@@ -54,7 +54,7 @@ theorem closedness_statement (a : OptimalSubvarietyInputs) (t : frameTransportUn
   have m : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
   have hThetaEqvIff : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, ∀ μ' ∈ MixedShimura3.hermitianDomain2 D μ₀, Siegel2.NonzeroScalarProportional (Θ (e.σ μ)) (Θ (e.σ μ')) ↔ Eqv D.trivialValue2 Γ μ μ' := fun μ u μ' v =>
     (sep _ (m μ u) _ (m μ' v)).trans (gp.2.2 μ u μ' v).1
-  have hImageEq : ∀ W ⊆ MixedShimura3.hermitianDomain2 D μ₀, hom_isSaturated (B.X r) Θ e.σ W = MixedDatum.relfinrank_bounds_of_orbit_card M (e.σ '' W) := fun W s => Subset.antisymm
+  have hImageEq : ∀ W ⊆ MixedShimura3.hermitianDomain2 D μ₀, hom_isSaturated (B.X r) Θ e.σ W = MixedDatum.levelOrbit M (e.σ '' W) := fun W s => Subset.antisymm
     (fun z ⟨u, x, v, q⟩ => MixedShimura3.orbit_hull_mono (singleton_subset_iff.2 (mem_image_of_mem _ v)) ((sep _ (m x (s v)) _ u).1 q)) (by
       rintro _ ⟨γ, u, δ, v, _, ⟨x, w, rfl⟩, rfl⟩
       obtain ⟨η, -, -, k, -⟩ := (t g r B).1 γ (MixedShimura2.fixes_low_of_mem_level_group a.l u) δ (LinearGroup.roundedWeight_le_scaled hModelCond v)
@@ -65,7 +65,7 @@ theorem closedness_statement (a : OptimalSubvarietyInputs) (t : frameTransportUn
   have sU : ∀ U, MixedShimura3.HasLocalProductExpansion.IsLieStableSubspace D.trivialValue2 U → (MixedShimura3.domain2 D.trivialValue2 μ₀ U).Nonempty → SpecialSet2 M ⊥ (hom_isSaturated (B.X r) Θ e.σ (MixedShimura3.domain2 D.trivialValue2 μ₀ U)) ∧
       hom_isSaturated (B.X r) Θ e.σ (MixedShimura2.hull2 (Eqv D.trivialValue2 Γ) (MixedShimura3.domain2 D.trivialValue2 μ₀ U)) = hom_isSaturated (B.X r) Θ e.σ (MixedShimura3.domain2 D.trivialValue2 μ₀ U) := fun U u ⟨μ, v⟩ =>
     have s : SpecialSet2 M ⊥ (hom_isSaturated (B.X r) Θ e.σ (MixedShimura3.domain2 D.trivialValue2 μ₀ U)) := ⟨_, _, (d3 U u.1 μ v).1, bottom_generated_lie_le _,
-      (hImageEq (MixedShimura3.domain2 D.trivialValue2 μ₀ U) fun _ x => x.1).trans (congrArg (MixedDatum.relfinrank_bounds_of_orbit_card M) (d3 U u.1 μ v).2.2.symm)⟩
+      (hImageEq (MixedShimura3.domain2 D.trivialValue2 μ₀ U) fun _ x => x.1).trans (congrArg (MixedDatum.levelOrbit M) (d3 U u.1 μ v).2.2.symm)⟩
     have c : MixedShimura2.hull2 (Eqv D.trivialValue2 Γ) (MixedShimura3.domain2 D.trivialValue2 μ₀ U) ⊆ MixedShimura3.hermitianDomain2 D μ₀ := fun x ⟨y, q, w⟩ => by
       obtain ⟨γ, i, rfl⟩ := eqv_bot_iff.1 w
       exact MixedShimura3.HasLocalProductExpansion.IsIntegralAutomorph.mem_hom_iff_intertwines (γ := γ) (gp.1.1 γ i) q.1

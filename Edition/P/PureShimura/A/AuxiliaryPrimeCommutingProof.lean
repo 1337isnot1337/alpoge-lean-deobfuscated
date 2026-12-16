@@ -54,9 +54,9 @@ theorem auxiliary_prime_commuting_of_inputs (grp : GroupStructureAndHeckeTori) (
   obtain ⟨a, a1, a2⟩ := lq 3 γ hBs (localImage_sub_one_bounded hMod q cg)
   obtain ⟨h, h', z, z', hScaledLe, hTagCapacity, hFirstIndexCard⟩ := hHundredLeLam a ((gamma_components_separable_of_inputs p e eg (by omega) P b γ bs q).adjoin_eq_ev a1)
     fun x m => invariant_of_adjoin (limit_preserves_ambientCone (keep D C _ _ u U₀ m0 a0) hMod q) a1 _ (ratCast_mem_ambientCone m)
-  have hCommuteTransfer : ∀ M N, logT p M → ∀ θ ∈ LinearGroup D p, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq θ) → hasDenominatorBound N θ → ∀ τ ∈ e.hImageMem4, Commute τ γ → Commute τ θ →
+  have hCommuteTransfer : ∀ M N, logT p M → ∀ θ ∈ LinearGroup D p, IntegralChangeOfBasis P (P.rightMulA θ) → hasDenominatorBound N θ → ∀ τ ∈ e.hImageMem4, Commute τ γ → Commute τ θ →
       ∃ i ≤ (M * N * p) ^ expo3, ∃ j ≤ (M * N * p) ^ expo3, i ≠ j ∧ ∃ κ ∈ levelCongruenceSet D p M, ∃ η ∈ e.hImageMem4, η = τ ^ i * κ * τ⁻¹ ^ j ∧ Commute η γ ∧
-        Commute η θ ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η) := fun M N l θ m r d τ m' k k' => by
+        Commute η θ ∧ IntegralChangeOfBasis P (P.rightMulA η) := fun M N l θ m r d τ m' k k' => by
     have t : ∀ (i : ℕ) {x}, Commute τ x → (τ ^ i)⁻¹ * x * τ ^ i = x := fun i x k => by
       rw [Matrix.mul_assoc, ← (k.pow_left i).eq, ← Matrix.mul_assoc, K.gen_inv_mul hThreeLtP (pow_mem_auxiliarySet (sub m') i), Matrix.one_mul]
     obtain ⟨i, one_le_I_two, j, hFirstCond, ne, κ, hKappaMem5, hKappa16, hPow6, hTrans8, hFinal23⟩ := mem_ideal_of_weightedHomogeneous p e eg (by omega) M N γ θ ℕ (Finset.range ((M * N * p) ^ expo3 + 1))
@@ -118,11 +118,11 @@ theorem auxiliary_prime_commuting_of_inputs (grp : GroupStructureAndHeckeTori) (
     have hComplexMem : auxWidth p θ ∈ LinearGroup D p := K.mem_gen_of_admissible hThetaGood.1
     have hFixH : localMatrixProj q (auxWidth p θ) *ᵥ h = h := (pow_one (θ.map Rat.cast : SquareMatrix D.n ℚ_[q.1.1]) ▸ (hThetaGood.nsmul_eq_zero_of_mem_kernel one_pos h).2 (by
       rw [ad_mul_vec_antisymm, (hKerFixIff _).2 (mulVec_adelicEmbed_eq_iff.1 hBound q), neg_zero]) :)
-    have hPowGood : ∀ i : ℕ, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq (auxWidth p θ ^ i)) := fun i => by
+    have hPowGood : ∀ i : ℕ, IntegralChangeOfBasis P (P.rightMulA (auxWidth p θ ^ i)) := fun i => by
       induction i with
       | zero => rw [pow_zero, mulRight_one]; exact (r1 P bs.bounded_descent_of_flatness).1
-      | succ i ih => exact (((r2 _ _).2 ih).2.1 ⟨P.y, _, P.E * normProduct.criterion_of_coordinate_denominators θ⁻¹⟩ (.inr ⟨N, cN, θ, hThetaGood.1, (hThetaGood.y hInvLogMulLe).symm,
-          by simp [CoordinateFamily.height_properties_of_number_field_eq, bs.1, pow_succ'], by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, K.admissible_inv_mul hThetaGood.1, rat_cast_single_one, Matrix.mul_one]; rfl⟩)).eventual_base_mem P.E
+      | succ i ih => exact (((r2 _ _).2 ih).2.1 ⟨P.y, _, P.E * normProduct.ratMatrixToComplex θ⁻¹⟩ (.inr ⟨N, cN, θ, hThetaGood.1, (hThetaGood.y hInvLogMulLe).symm,
+          by simp [CoordinateFamily.rightMulA, bs.1, pow_succ'], by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, K.admissible_inv_mul hThetaGood.1, rat_cast_single_one, Matrix.mul_one]; rfl⟩)).eventual_base_mem P.E
     have hSmulOne := hCoeffEq.mul_eq_smul_one_of_reverse z (hTransfer γ hBs.1).1 ((hKerFixIff h).1 (ad_mulVec_self h))
     have hScalar := hCoeffEq.mul_eq_smul_one_of_reverse z (hTransfer _ hComplexMem).1 hFixH
     have hComplexLevel : hasDenominatorBound N (auxWidth p θ) := hasDenominatorBound_complexify (denominatorBound_of_heightData hThetaGood.1)

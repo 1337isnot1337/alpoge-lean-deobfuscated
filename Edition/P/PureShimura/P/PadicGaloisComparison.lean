@@ -821,13 +821,13 @@ theorem congr_inv {n : ℕ} (N : ℕ) (A B : IntGL n) (h : sameValueAt N A.1 B.1
         ((Int.castRingHom (ZMod N)).mapMatrix B.1 * (Int.castRingHom (ZMod N)).mapMatrix (B⁻¹).1) := by rw [hB, mul_one]
     _ = _ := by rw [← h, ← mul_assoc, hA, one_mul]
 
-theorem padicCast_intCast_apply {n : ℕ} (A : SquareMatrix n ℤ) (a b : Fin n) : (E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey A)) a b = ((A a b : ℤ) : ℚ_[l]) := by
-  simp [E.proj_mul_centralizer_eq_mul_proj, Transfer4.queryKey]
+theorem padicCast_intCast_apply {n : ℕ} (A : SquareMatrix n ℤ) (a b : Fin n) : (E.toPadicSquareMatrix (l := l) (Transfer4.queryKey A)) a b = ((A a b : ℤ) : ℚ_[l]) := by
+  simp [E.toPadicSquareMatrix, Transfer4.queryKey]
 
-theorem padicCast_intCast_eq_mapMatrix {n : ℕ} (A : SquareMatrix n ℤ) : E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey A) = (Int.castRingHom ℚ_[l]).mapMatrix A := by
+theorem padicCast_intCast_eq_mapMatrix {n : ℕ} (A : SquareMatrix n ℤ) : E.toPadicSquareMatrix (l := l) (Transfer4.queryKey A) = (Int.castRingHom ℚ_[l]).mapMatrix A := by
   ext a b; rw [padicCast_intCast_apply]; simp [RingHom.mapMatrix_apply]
 
-theorem entryNormLe_one_padicCast_intCast {n : ℕ} (A : SquareMatrix n ℤ) : EntriesBounded2 1 (E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey A)) := fun a b => by
+theorem entryNormLe_one_padicCast_intCast {n : ℕ} (A : SquareMatrix n ℤ) : EntriesBounded2 1 (E.toPadicSquareMatrix (l := l) (Transfer4.queryKey A)) := fun a b => by
   rw [padicCast_intCast_apply]; exact Padic.norm_int_le_one _
 
 theorem padic_norm_prime_eq_one_of_ne (p : ℕ) (hp : p.Prime) (hl : l ≠ p) : ‖(p : ℚ_[l])‖ = 1 := by
@@ -853,7 +853,7 @@ theorem entryNormLe_sub_comm {n : ℕ} (X Y : SquareMatrix n ℚ_[l]) (ε : ℝ)
   rw [show (Y - X) a b = -((X - Y) a b) by simp, norm_neg]; exact h a b
 
 theorem entryNormLe_padicCast_of_eqv {n : ℕ} (p N : ℕ) (hNormOne8 : ‖(p : ℚ_[l])‖ = 1) (X Y : SquareMatrix n ℚ) (h : Transfer4.Eqv p N X Y) :
-    EntriesBounded2 ‖(N : ℚ_[l])‖ (E.proj_mul_centralizer_eq_mul_proj (l := l) X - E.proj_mul_centralizer_eq_mul_proj (l := l) Y) := by
+    EntriesBounded2 ‖(N : ℚ_[l])‖ (E.toPadicSquareMatrix (l := l) X - E.toPadicSquareMatrix (l := l) Y) := by
   obtain ⟨j', A, hA⟩ := h
   intro a b
   have h1 := congrFun (congrFun hA a) b
@@ -892,13 +892,13 @@ theorem padic_galois_comparison_intertwiner : LocalAlignmentMatrices := by
   have hCastInvMul : zInvCast * zCast = 1 := by rw [hInvDef4, hZInvCast, ← map_mul, hInvMulZ, map_one]
   have hEntry4 : ∀ a b, zCast a b = ((Z a b : ℤ_[l]) : ℚ_[l]) := fun a b => rfl
   have hZCastCoeffLeOne : EntriesBounded2 1 zCast := fun a b => by rw [hEntry4, ← PadicInt.norm_def]; exact PadicInt.norm_le_one _
-  have hZCastApprox : ∀ M, Transfer4.logT p M → EntriesBounded2 ‖(M : ℚ_[l])‖ (zCast - E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (w M).1)) := by
+  have hZCastApprox : ∀ M, Transfer4.logT p M → EntriesBounded2 ‖(M : ℚ_[l])‖ (zCast - E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (w M).1)) := by
     intro M hM
     obtain ⟨e', -, hle, hnorm⟩ := exists_padic_exponent_dvd_norm_le (l := l) M hM.1
     have hM' : Transfer4.logT p (M * (3 * l ^ e')) := ⟨Nat.mul_pos hM.1 (hLogTPowers e').1, dvd_mul_of_dvd_left hM.2.1 _,
       Nat.coprime_mul_iff_left.mpr ⟨hM.2.2, (hLogTPowers e').2.2⟩⟩
     intro a b
-    have hEntry9 : (zCast - E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (w M).1) : SquareMatrix D.n ℚ_[l]) a b =
+    have hEntry9 : (zCast - E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (w M).1) : SquareMatrix D.n ℚ_[l]) a b =
         ((Z a b - (((w M).1 a b : ℤ) : ℤ_[l]) : ℤ_[l]) : ℚ_[l]) := by
       rw [Matrix.sub_apply, hEntry4, padicCast_intCast_apply]; push_cast; rfl
     rw [hEntry9]; apply hnorm
@@ -935,7 +935,7 @@ theorem padic_galois_comparison_intertwiner : LocalAlignmentMatrices := by
       show ‖((inverseLimit a b : ℤ_[l]) : ℚ_[l])‖ ≤ 1
       rw [← PadicInt.norm_def]; exact PadicInt.norm_le_one _
 
-  have hZCastCommutes : ∀ ω ∈ W.boundedIntegralGeneratorData D, zCast * E.proj_mul_centralizer_eq_mul_proj (l := l) ω = E.proj_mul_centralizer_eq_mul_proj (l := l) ω * zCast := by
+  have hZCastCommutes : ∀ ω ∈ W.boundedIntegralGeneratorData D, zCast * E.toPadicSquareMatrix (l := l) ω = E.toPadicSquareMatrix (l := l) ω * zCast := by
     intro ω hω
     obtain ⟨d, hd, f, hf⟩ := exists_common_denom_rat_vec (fun entry : Fin D.n × Fin D.n => ω entry.1 entry.2)
     set Ω : SquareMatrix D.n ℤ := Matrix.of fun i j => f (i, j) with hOmegaDef
@@ -956,19 +956,19 @@ theorem padic_galois_comparison_intertwiner : LocalAlignmentMatrices := by
         _ = q (ci (Ω * (w (3 * l ^ j)).1)) := by rw [hcomm j]
         _ = q (ci Ω) * q (ci (w (3 * l ^ j)).1) := by rw [map_mul ci, map_mul q]
         _ = q (ci Ω * Z) := by rw [map_mul q, hDataZ j]
-    have hOmegaCast : (PadicInt.Coe.ringHom).mapMatrix ((Int.castRingHom ℤ_[l]).mapMatrix Ω) = (d : ℚ_[l]) • E.proj_mul_centralizer_eq_mul_proj (l := l) ω := by
+    have hOmegaCast : (PadicInt.Coe.ringHom).mapMatrix ((Int.castRingHom ℤ_[l]).mapMatrix Ω) = (d : ℚ_[l]) • E.toPadicSquareMatrix (l := l) ω := by
       ext i j
       have h := congrArg (Rat.cast : ℚ → ℚ_[l]) (hf (i, j))
       push_cast at h
-      simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply, E.proj_mul_centralizer_eq_mul_proj, smul_eq_mul, Ω, Matrix.of_apply]
+      simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply, E.toPadicSquareMatrix, smul_eq_mul, Ω, Matrix.of_apply]
       rw [← h]; rfl
     have := congrArg (PadicInt.Coe.ringHom).mapMatrix hZMap
     rw [map_mul, map_mul, hOmegaCast, ← hInvDef4, Matrix.mul_smul, Matrix.smul_mul] at this
     exact smul_right_injective _ (by exact_mod_cast hd.ne' : (d : ℚ_[l]) ≠ 0) this
   have hlim := R.lim σ γ hγ l
   have hRhoCoeffLeOne : EntriesBounded2 1 (R.ϱ l σ) := hlim.1.2.1
-  have hZCastIntertwines : zCast * E.proj_mul_centralizer_eq_mul_proj (l := l) δ ^ e = R.ϱ l σ ^ (c * e) * zCast := by
-    set Δ := E.proj_mul_centralizer_eq_mul_proj (l := l) δ ^ e with hDeltaDef2
+  have hZCastIntertwines : zCast * E.toPadicSquareMatrix (l := l) δ ^ e = R.ϱ l σ ^ (c * e) * zCast := by
+    set Δ := E.toPadicSquareMatrix (l := l) δ ^ e with hDeltaDef2
     set ϱ := R.ϱ l σ with hRhoDef3
     set K₀ : ℝ := 1 + ∑ a, ∑ b, ‖Δ a b‖ with hKZeroDef
     have hDeltaNormSumNonneg : 0 ≤ ∑ a, ∑ b, ‖Δ a b‖ := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
@@ -986,16 +986,16 @@ theorem padic_galois_comparison_intertwiner : LocalAlignmentMatrices := by
     have hε0 : 0 ≤ ‖((3 * l ^ j : ℕ) : ℚ_[l])‖ := norm_nonneg _
     have hlj : 0 ≤ (l : ℝ) ^ (-(j : ℤ)) := by positivity
     set ε := ‖((3 * l ^ j : ℕ) : ℚ_[l])‖ with hEpsDef
-    set w' := E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (w (3 * l ^ j)).1) with hwPrimeDef
-    set g' := E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (γ (3 * l ^ j))) with hGPrimeDef
+    set w' := E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (w (3 * l ^ j)).1) with hwPrimeDef
+    set g' := E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (γ (3 * l ^ j))) with hGPrimeDef
     have hW' : EntriesBounded2 ε (zCast - w') := hZCastApprox _ (hLogTPowers j)
     have hg' : EntriesBounded2 ε (ϱ - g') := hlim.2 _ hN
     have hw1 : EntriesBounded2 1 w' := entryNormLe_one_padicCast_intCast _
     have hg1 : EntriesBounded2 1 g' := entryNormLe_one_padicCast_intCast _
-    have hX : w' * Δ = E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (w (3 * l ^ j)).1 * δ ^ e) := by
+    have hX : w' * Δ = E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (w (3 * l ^ j)).1 * δ ^ e) := by
       show (Rat.castHom ℚ_[l]).mapMatrix _ * (Rat.castHom ℚ_[l]).mapMatrix δ ^ e = (Rat.castHom ℚ_[l]).mapMatrix _
       rw [map_mul, map_pow]
-    have hY : g' ^ (c * e) * w' = E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (γ (3 * l ^ j) ^ (c * e) * (w (3 * l ^ j)).1)) := by
+    have hY : g' ^ (c * e) * w' = E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (γ (3 * l ^ j) ^ (c * e) * (w (3 * l ^ j)).1)) := by
       show ((Rat.castHom ℚ_[l]).mapMatrix ((Int.castRingHom ℚ).mapMatrix _)) ^ (c * e) *
           (Rat.castHom ℚ_[l]).mapMatrix ((Int.castRingHom ℚ).mapMatrix _) =
         (Rat.castHom ℚ_[l]).mapMatrix ((Int.castRingHom ℚ).mapMatrix _)
@@ -1031,8 +1031,8 @@ theorem padic_galois_comparison_intertwiner : LocalAlignmentMatrices := by
       have hε := padic_norm_three_mul_pow_le (l := l) j
       have hε0 : 0 ≤ ‖((3 * l ^ j : ℕ) : ℚ_[l])‖ := norm_nonneg _
       set ε := ‖((3 * l ^ j : ℕ) : ℚ_[l])‖ with hEpsDef
-      set w' := E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (w (3 * l ^ j)).1) with hwPrimeDef
-      set g' := E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (γ (3 * l ^ j))) with hGPrimeDef
+      set w' := E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (w (3 * l ^ j)).1) with hwPrimeDef
+      set g' := E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (γ (3 * l ^ j))) with hGPrimeDef
       have hW' : EntriesBounded2 ε (zCast - w') := hZCastApprox _ (hLogTPowers j)
       have hg' : EntriesBounded2 ε (R.ϱ l σ - g') := hlim.2 _ hN
       have hw1 : EntriesBounded2 1 w' := entryNormLe_one_padicCast_intCast _

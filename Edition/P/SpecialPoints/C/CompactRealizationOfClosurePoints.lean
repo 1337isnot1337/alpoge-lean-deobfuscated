@@ -113,7 +113,7 @@ theorem controlledTensor : CompactRealizationReduction := fun bs down2 monoElt f
   obtain ⟨q, hq, eq⟩ := hC.isClosed.closure_subset_iff.2 (by
     rintro _ ⟨⟨a1, a2⟩, y, hy, l, rfl⟩
     rw [show (fun o => l ^ (1 : κ → ℕ) o * s y o) = l • s y from funext fun o => by simp] at a1 a2 ⊢
-    obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K := by
+    obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ orbitSet (D.level2 M) K := by
       by_contra hn
       rw [dotProduct_smul, norm_smul, norm_smul, mul_left_comm] at a1
       exact absurd (mul_le_mul_of_nonneg_left (hKCondition y ⟨hy, hn⟩) (norm_nonneg _)) (not_le.2 a1)

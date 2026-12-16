@@ -50,8 +50,8 @@ theorem target_matches (he : IsCompactFactorProjection D e) (a : K.IsComponentwi
   obtain rfl := linear_combination_not_torsion c2 b1 c.ok.1 (b2.symm.trans e2)
   exact jetCorrespondence_congr hBlockEnd ((hDistBound j f g).1 h) (fun x m => by rw [scaleFactor5.K.intSlash_eq_realSlash_cast, L.cast_integral_matrix_one, scaleFactor5.K.slash_one_apply cn m]) fun _ _ => rfl
 include it haStep
-theorem jet_row_reconstruction_of_inputs (hPos13 : 0 < N) (ModularTransformationAxioms : 3 ∣ N) (h : CombinedMaskIndex K Y ζ d v) {A γ β} (m : γ ∈ D.level2 3) (m' : β ∈ D.level2 3) (a : shift_invariant_of_le K Y d N 1 1 A 1)
-    (b : shift_invariant_of_le K Y d N 1 γ A β) : queryKey (ZMod N) (v N) * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) (v N) := by
+theorem jet_row_reconstruction_of_inputs (hPos13 : 0 < N) (ModularTransformationAxioms : 3 ∣ N) (h : CombinedMaskIndex K Y ζ d v) {A γ β} (m : γ ∈ D.level2 3) (m' : β ∈ D.level2 3) (a : ShiftedBasisRel K Y d N 1 1 A 1)
+    (b : ShiftedBasisRel K Y d N 1 γ A β) : queryKey (ZMod N) (v N) * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) (v N) := by
   obtain ⟨A', l, -⟩ := h.hIgnore N hPos13 ModularTransformationAxioms
   obtain ⟨β₁, p1, p2⟩ := l 1 (one_mem _)
   obtain rfl := indicator2 cn hPos13 ModularTransformationAxioms (one_mem _) (a.r hBlockEnd it haStep hPos13 ModularTransformationAxioms (one_mem _) (one_mem _) (p2.one2 cn hBlockEnd hPos13 ModularTransformationAxioms (isUnit_of_isAutomorphism (h.wr N hPos13).1) p1))
@@ -70,14 +70,14 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
     intro p q r γ m β i
     have := hν N j f f' _ a b ((el D).2.2.1 γ m) p q r
     rwa [i, ModularDescentOfCorrespondences.slash_rat_cast_eq, ModularDescentOfCorrespondences.slash_rat_cast_eq] at this
-  have hShiftInvariant : ∀ N, 0 < N → 3 ∣ N → ∀ A B, shift_invariant_of_le K Y c N A 1 B 1 → ∀ γ ∈ D.level2 3, ∀ β ∈ D.level2 3, ν N (castMap2 γ) = castMap2 β → shift_invariant_of_le K Y c N A γ B β :=
+  have hShiftInvariant : ∀ N, 0 < N → 3 ∣ N → ∀ A B, ShiftedBasisRel K Y c N A 1 B 1 → ∀ γ ∈ D.level2 3, ∀ β ∈ D.level2 3, ν N (castMap2 γ) = castMap2 β → ShiftedBasisRel K Y c N A γ B β :=
     fun N a b A B p γ m β m' i l => jetCorrespondence_congr hBlockEnd (nu N a b _ _ (ModularDescentOfCorrespondences.growthRate cn haStep finiteIndex a (coordForm haStep a b (one_mem _) A l) m).2
       (coordForm haStep a b (one_mem _) B l) (p l) γ m β i) (fun x q => by rw [action_mulVec_compose cn m q, one_mul]) fun x q => by rw [action_mulVec_compose cn m' q, one_mul]
   obtain ⟨u, u1, hLeMul3, hUSpec⟩ := H M ν M0 hNilComm t fun γ m => by
     have a := mul_pos hPos13 M0
     have b := hNilComm.mul_left N₀
     obtain ⟨τ, hTauSpec, p⟩ := G.2 _ b dvd_rfl
-    have q : ∀ γ ∈ D.level2 3, shift_invariant_of_le K Y c (N₀ * M) 1 γ (τ • 1) γ := fun γ m l =>
+    have q : ∀ γ ∈ D.level2 3, ShiftedBasisRel K Y c (N₀ * M) 1 γ (τ • 1) γ := fun γ m l =>
       jetCorrespondence_congr hBlockEnd (p γ m l) (fun x _ => by rw [one_mulVec]; rfl) fun x _ => by rw [smul_mulVec, one_mulVec]; rfl
     obtain ⟨β, b1, b2⟩ := (t.int _ a b γ m).1
     have := sector_and_auxiliary_inputs cn c2 a b m b1 c.ok.1 ((q γ m).det cn hBlockEnd it haStep a b m)
@@ -104,7 +104,7 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
     rw [this]; exact (mul_div_cancel₀ _ (pow_ne_zero _ (finite_coord_valuations_below_one cn (isAut_of_mem_congruence m) hy).1)).symm
   choose F f1 f2 using this
   obtain ⟨A, hA⟩ := exists_matrix_representation a b f1
-  have p : shift_invariant_of_le K Y c N A 1 1 1 := fun l => jetCorrespondence_congr hBlockEnd (f2 l) (fun x q => by rw [shifted_eq_of_principal cn a b (one_mem _) q, hA x q])
+  have p : ShiftedBasisRel K Y c N A 1 1 1 := fun l => jetCorrespondence_congr hBlockEnd (f2 l) (fun x q => by rw [shifted_eq_of_principal cn a b (one_mem _) q, hA x q])
     fun x q => by rw [shifted_eq_of_principal cn a b (one_mem _) q, one_mulVec]
   have q := hShiftInvariant N a b _ _ ((p.isUnit_and_invert cn hBlockEnd it haStep a b (one_mem _)).2 _ _ p)
   refine ⟨_, fun γ m => (t.int N a b γ m).1.imp fun β r => ⟨r.1, cg γ m β r.2, q γ m β r.1 r.2⟩, fun β m => ?_⟩
@@ -132,12 +132,12 @@ theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.Spe
     exact ⟨c, u, rfl, rfl, u1, hLeMul3, proportional_symm9 (proportional_trans8 ⟨t, t0, rfl⟩ (proportional_theta_at_correspondence hBlockEnd (θ' := fun x => t • Y.η M x)
       fun i => jetCorrespondence_congr hBlockEnd (p 1 (one_mem _) i) (fun x q => slash_eq_of_congruence cn (hAtZero3 i) (one_mem _) q) fun x q =>
         congrArg (t * ·) (slash_eq_of_congruence cn (hAtZero3 i) (one_mem _) q)))⟩
-  have hMaskCompare : ∀ {c d u v} M, 0 < M → 3 ∣ M → CombinedMaskIndex K Y (ζ 3) c u → CombinedMaskIndex K Y (ζ 3) d v → ∀ A (β : ι → IntGL D.n), shift_invariant_of_le K Y d (N₁ * M) 1 1 A 1 →
-      (∀ i, β i ∈ D.level2 3 ∧ UniformPowerComparison K Y c _ (u (N₁ * M)) A (γ i) (β i) ∧ shift_invariant_of_le K Y d _ 1 (γ i) A (β i)) → sameValueAt M (u M) (v M) :=
+  have hMaskCompare : ∀ {c d u v} M, 0 < M → 3 ∣ M → CombinedMaskIndex K Y (ζ 3) c u → CombinedMaskIndex K Y (ζ 3) d v → ∀ A (β : ι → IntGL D.n), ShiftedBasisRel K Y d (N₁ * M) 1 1 A 1 →
+      (∀ i, β i ∈ D.level2 3 ∧ UniformPowerComparison K Y c _ (u (N₁ * M)) A (γ i) (β i) ∧ ShiftedBasisRel K Y d _ 1 (γ i) A (β i)) → sameValueAt M (u M) (v M) :=
     fun M a b p q A β r s => have a' := mul_pos n1 a
       sameValueAt_iff_reduce_eq.2 (((sameValueAt_iff_reduce_eq.1 (p.co M _ a' (dvd_mul_left _ _))).trans (sameValueAt_iff_reduce_eq.1 (hGammaSpec M _ _ (p.wr _ a') (q.wr _ a') fun i => ⟨_, (s i).2.1.1,
         jet_row_reconstruction_of_inputs cn hBlockEnd it haStep c2 a' (b.mul_left _) q (hGammaMemN i) (s i).1 r (s i).2.2⟩))).trans (sameValueAt_iff_reduce_eq.1 (q.co M _ a' (dvd_mul_left _ _))).symm)
-  have hMaskExists : ∀ {c u} N, 0 < N → 3 ∣ N → CombinedMaskIndex K Y (ζ 3) c u → ∃ A, ∃ β : ι → IntGL D.n, shift_invariant_of_le K Y c N 1 1 A 1 ∧
+  have hMaskExists : ∀ {c u} N, 0 < N → 3 ∣ N → CombinedMaskIndex K Y (ζ 3) c u → ∃ A, ∃ β : ι → IntGL D.n, ShiftedBasisRel K Y c N 1 1 A 1 ∧
       ∀ i, β i ∈ D.level2 3 ∧ UniformPowerComparison K Y c N (u N) A (γ i) (β i) := fun N a b p => by
     obtain ⟨A, l, -⟩ := p.hIgnore N a b
     choose β hβ using fun i => l _ (hGammaMemN i)

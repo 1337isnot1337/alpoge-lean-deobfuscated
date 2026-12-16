@@ -103,7 +103,7 @@ theorem jetSymPowMatrix_map {K : Type} [Field K] (φ : O →+* K) (mappedLift : 
 
 theorem product_le_sections_eq_comap {K : Type} [Field K] {M : FiniteRankModel.{0} K} (φ : O →+* K) (D : Data2 M k)
     (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) O) (hg : ∀ v, D.g v = (mappedLift v).map φ) (one : ∀ v, (mappedLift v).det = 1)
-    (e : ℕ) : D.product_le_sections e = (lam D.z D.R).comap2 ((jetSymPowMatrix mappedLift D.R e).map φ) := by
+    (e : ℕ) : D.sectionSubmodule e = (lam D.z D.R).comap2 ((jetSymPowMatrix mappedLift D.R e).map φ) := by
   have hMatrixMapEq : (jetSymPowMatrix mappedLift D.R e).map φ = Matrix.of fun i j => truncInvSymPow (D.g i.1) (2 * D.R i.1) e i.2 j := by
     rw [jetSymPowMatrix_map φ mappedLift one]
     ext i j

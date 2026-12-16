@@ -16,10 +16,10 @@ theorem slotOf (hProjLaws : CompactProjectionLaws) (h : IsCompactFactorProjectio
     have := ((hProjLaws D e h).2.1 (permutationTags v)).1
     rw [← complexify_mulVec2, ad_complexify, ad_complexify] at this
     exact (Matrix.map_mul (f := ofRealHom)).trans this), RationalProjection2.ad_mul_proj_eq hProjLaws h⟩
-theorem hull2 (minLie : F.MinimalLieDomainProperties) (D : Datum2) : ∃ V, D.IsMinimalLie V D.y₀ ∧ D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X := by
+theorem hull2 (minLie : F.MinimalLieDomainProperties) (D : Datum2) : ∃ V, D.IsMinimalLie V D.y₀ ∧ D.subspaceSlice V D.y₀ = D.X := by
   obtain ⟨V, -, t, s⟩ := (minLie D ⊤ D.y₀).1 ⟨mem_connectedComponentIn D.mem, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
   exact ⟨V, t, s.trans (Set.ext fun _ => ⟨And.left, fun m => ⟨m, mem_realSpan_top⟩⟩)⟩
-theorem hFlatRep (el : SpecialPointStructure2) (h : IsCompactFactorProjection D e) {V} (t : D.IsMinimalLie V D.y₀) (s : D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X) (x) : e *ᵥ x ∈ project2 V :=
+theorem hFlatRep (el : SpecialPointStructure2) (h : IsCompactFactorProjection D e) {V} (t : D.IsMinimalLie V D.y₀) (s : D.subspaceSlice V D.y₀ = D.X) (x) : e *ᵥ x ∈ project2 V :=
   Submodule.span_le.2 (fun y hy => realSpan_le_realSpan_iff.2 ((el D).2.2.2.2 V t s y hy).1 (admissible_minimal_subspace hy).2.2) (h.2 x).1
 theorem adjoin_eq_ev (h : IsCompactFactorProjection D e) : Algebra.adjoin ℝ (Set.range fun x => ad D.L ℝ (e *ᵥ x)) = Algebra.adjoin ℝ (ad D.L ℝ '' D.X) :=
   le_antisymm (Algebra.adjoin_le (by
@@ -118,7 +118,7 @@ theorem arg (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_hold
   choose! H' hInvEq7 using fun q m => lift (tendsto_inv_one (h1 q m).1)
   obtain ⟨E, e1, e2⟩ : ∃ E : SquareMatrix D.n (ApproximableFamily 𝓕), (∀ i, (convergentEval 𝓕 i).mapMatrix E = e.map ofReal) ∧
     (mk 𝓕).mapMatrix E = e.map (algebraMap ℝ _) := ⟨e.map (algebraMap ℝ _), fun _ => rfl, rfl⟩
-  have hCastEq : ∀ g, ratMatrixMap ℂ g = criterion_of_coordinate_denominators D g := fun g => Matrix.ext fun _ _ => (ofReal_ratCast _).symm
+  have hCastEq : ∀ g, ratMatrixMap ℂ g = ratMatrixToComplex D g := fun g => Matrix.ext fun _ _ => (ofReal_ratCast _).symm
   have hMulInv : ∀ q ∈ U, (mk 𝓕).mapMatrix (H q) * (mk 𝓕).mapMatrix (H' q) = 1 := fun q m => by
     rw [← map_mul, ← map_one (mk 𝓕).mapMatrix, mapMatrix_mk_eq_iff]
     exact (h1 q m).2.mono fun i k => by rw [map_mul, map_one, hH q m, hInvEq7 q m, mul_nonsing_inv _ k.1.1]
@@ -139,8 +139,8 @@ theorem arg (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_hold
   rw [← map_one (mk 𝓕).mapMatrix, ← map_sub, ← map_mul, mapMatrix_mk_eq_iff] at hU3
   have v1 := (homogeneous_mk_iff_eventually _).1 u1.2
   simp only [map_mul, map_sub, map_one, e1] at v0 hU2 hU3
-  have hEventuallyEq : ∀ g, padicGL D g → U ∈ 𝓝[D.X] (realMatrix g *ᵥ c) → ∀ᶠ i in 𝓕, h (realMatrix g *ᵥ c) i * criterion_of_coordinate_denominators D g * (h c i)⁻¹ * (convergentEval 𝓕 i).mapMatrix u *
-      e.map ofReal = (convergentEval 𝓕 i).mapMatrix u * criterion_of_coordinate_denominators D g * e.map ofReal := fun g k m => by
+  have hEventuallyEq : ∀ g, padicGL D g → U ∈ 𝓝[D.X] (realMatrix g *ᵥ c) → ∀ᶠ i in 𝓕, h (realMatrix g *ᵥ c) i * ratMatrixToComplex D g * (h c i)⁻¹ * (convergentEval 𝓕 i).mapMatrix u *
+      e.map ofReal = (convergentEval 𝓕 i).mapMatrix u * ratMatrixToComplex D g * e.map ofReal := fun g k m => by
     have := u4 g k m
     rw [inv_eq_right_inv (hMulInv c hCMem4), ← mapMatrix_ratCast (mk 𝓕)] at this
     simp only [← map_mul, mapMatrix_mk_eq_iff] at this

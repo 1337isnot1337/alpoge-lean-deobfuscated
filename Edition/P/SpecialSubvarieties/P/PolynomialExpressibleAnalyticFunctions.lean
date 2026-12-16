@@ -14,7 +14,7 @@ open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval pderiv)
 open GrowthBounds (ScaleAtLeast65536 slotDegree)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
-open MixedShimura2.Special2 (ComplexSubfield weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
+open MixedShimura2.Special2 (ComplexSubfield weights5 thetaCharAtLevel thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly permutationTags)
 
@@ -83,15 +83,15 @@ theorem card_le_of_withinBounds (ok : D.withinBounds N) : Fintype.card D.tailInd
   have a : Fintype.card D.tailIndices ≤ N := by have := ok.card; omega
   ⟨a, (Fintype.card_le_of_injective (fun b => ((D.c₀, .inl (none, b)) : D.tailIndices)) fun _ _ h => by simpa using h).trans a,
     (Fintype.card_le_of_injective (fun o => ((D.c₀, .inl (o, D.c₀.1 none)) : D.tailIndices)) fun _ _ h => by simpa using h).trans a⟩
-theorem thetaValue_ne_zero (ok : D.withinBounds N) (c : NonvanishingCoordinateChoice M D.T) (o : UpperIndex r) : eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o) ≠ 0 :=
+theorem thetaValue_ne_zero (ok : D.withinBounds N) (c : NonvanishingCoordinateChoice M D.T) (o : UpperIndex r) : thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o) ≠ 0 :=
   left_ne_zero_of_mul (co_eq_theta_mul_exp ok.mem.1 o (c.1 o) ▸ c.2 o)
 theorem hCoordOrOne (ok : D.withinBounds N) (c : NonvanishingCoordinateChoice M D.T) (o : UpperIndex r) (b : LayeredIndex g M) :
-    (D.x (c, .inl (o, b)) : ℂ) = eq_zero_of_posDef_conj M (tau2 D.T) b (localLift D.T o) / eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o) := by
+    (D.x (c, .inl (o, b)) : ℂ) = thetaCharAtLevel M (tau2 D.T) b (localLift D.T o) / thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o) := by
   rw [ok.x, hNormSmul, Sum.elim_inl, co_eq_theta_mul_exp ok.mem.1, co_eq_theta_mul_exp ok.mem.1, mul_div_mul_right _ _ (GaloisActionOnDomainPoints.ex_ne_zero _)]
 theorem coe_x_inr_ne_zero (ok : D.withinBounds N) (c : NonvanishingCoordinateChoice M D.T) (χ : X) : (D.x (c, .inr χ) : ℂ) ≠ 0 :=
   (ok.x c _).trans_ne (Finset.prod_ne_zero_iff.2 fun o _ => zpow_ne_zero _ (c.2 o))
 theorem coe_linearForm_eq_thetaDeriv (ok : D.withinBounds N) (t : D.IsCompatibleTangentLift δ Δ) (o : UpperIndex r) (b : LayeredIndex g M) :
-    (D.SampleDomain δ (o, b) : ℂ) = derivation_div_self_sub M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o) b :=
+    (D.SampleDomain δ (o, b) : ℂ) = thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o) b :=
   ((map_sum (algebraMap k ℂ) _ _).trans (Finset.sum_congr rfl fun c _ =>
     congrArg ((D.A o b c : ℂ) * ·) ((t.2.2 D.c₀).1 (o, c)))).trans (ok.A o _ b).symm
 theorem coe_coordVector_eq (ok : D.withinBounds N) (p q : LayeredIndex g M → k) : (fun i => ((thetaPolynomialInputs D.ζ D.u p q i : k) : ℂ)) =
@@ -99,12 +99,12 @@ theorem coe_coordVector_eq (ok : D.withinBounds N) (p q : LayeredIndex g M → k
   rw [← ok.ζ, ← funext ok.u]
   exact map_embedding_eq (fun a : k => (a : ℂ)) (fun _ => rfl) _ _ _ _
 theorem exists_bounded_scaled_theta_derivative (ok : D.withinBounds N) (t : D.IsCompatibleTangentLift δ Δ) {y : ℂ → ι → ℂ} (h1 : ∀ i, ∃ j, ∀ s, y s j = D.extendedParameters2 i) (h2 : ∀ p, ∃ j, ∀ s, y s j = D.SampleDomain δ p)
-    (o : UpperIndex r) (c b : LayeredIndex g M) {z : ℂ → Fin g → ℂ} (h3 : ∀ e, ∃ j, ∀ s, y s j = eq_zero_of_posDef_conj M (tau2 D.T) e (z s) / eq_zero_of_posDef_conj M (tau2 D.T) c (z s)) :
-    ∃ h, HasBoundedPolynomialRepresentation y (3 * N + 1) h ∧ ∀ s, eq_zero_of_posDef_conj M (tau2 D.T) c (z s) ≠ 0 → h s = 2 ^ N * derivation_div_self_sub M (tau2 D.T) c (z s) (localLift Δ o) b := by
+    (o : UpperIndex r) (c b : LayeredIndex g M) {z : ℂ → Fin g → ℂ} (h3 : ∀ e, ∃ j, ∀ s, y s j = thetaCharAtLevel M (tau2 D.T) e (z s) / thetaCharAtLevel M (tau2 D.T) c (z s)) :
+    ∃ h, HasBoundedPolynomialRepresentation y (3 * N + 1) h ∧ ∀ s, thetaCharAtLevel M (tau2 D.T) c (z s) ≠ 0 → h s = 2 ^ N * thetaRatioDirectionalDeriv M (tau2 D.T) c (z s) (localLift Δ o) b := by
   have a : ∀ i, ∃ j, ∀ s, y s j = thetaPolynomialInputs (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)) 0 0 i := fun i =>
     (h1 (.inr i)).imp fun _ h s => (h s).trans (congrFun (ok.coe_coordVector_eq 0 0) i)
   have a' : ∀ i, ∃ j, ∀ s, y s j = thetaPolynomialInputs (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)) 0
-      (fun e => eq_zero_of_posDef_conj M (tau2 D.T) e (z s) / eq_zero_of_posDef_conj M (tau2 D.T) c (z s)) i := by
+      (fun e => thetaCharAtLevel M (tau2 D.T) e (z s) / thetaCharAtLevel M (tau2 D.T) c (z s)) i := by
     rintro (_ | ⟨i, e⟩)
     · exact a none
     · fin_cases i
@@ -163,9 +163,9 @@ theorem symmetric_shift_proof : periodSymmetricDescent := by
   have hNGe : 65536 ≤ N := ok.hundred_le_lam
   have hOkSpec := ok.card_le_of_withinBounds.2.2
   have z0 : ∀ o, localLift D.T o + (0 : ℂ) • localLift Δ o = localLift D.T o := fun o => by rw [zero_smul, add_zero]
-  have n0 : ∀ (c : NonvanishingCoordinateChoice M D.T) o, eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o + (0 : ℂ) • localLift Δ o) ≠ 0 := fun c o => (z0 o).symm ▸ ok.thetaValue_ne_zero c o
+  have n0 : ∀ (c : NonvanishingCoordinateChoice M D.T) o, thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o + (0 : ℂ) • localLift Δ o) ≠ 0 := fun c o => (z0 o).symm ▸ ok.thetaValue_ne_zero c o
   let y : ℂ → γ ⊕ D.tailIndices ⊕ D.Φ → ℂ := fun s => Sum.elim (permutationTags κ) (Sum.elim (fun j => j.2.elim (fun p =>
-    eq_zero_of_posDef_conj M (tau2 D.T) p.2 (localLift D.T p.1 + s • localLift Δ p.1) / eq_zero_of_posDef_conj M (tau2 D.T) (j.1.1 p.1) (localLift D.T p.1 + s • localLift Δ p.1))
+    thetaCharAtLevel M (tau2 D.T) p.2 (localLift D.T p.1 + s • localLift Δ p.1) / thetaCharAtLevel M (tau2 D.T) (j.1.1 p.1) (localLift D.T p.1 + s • localLift Δ p.1))
       fun _ => D.x j + s * δ j) fun j => D.logarithmicCoordinate δ j + s * φ j)
   have constantLift : ∀ a ∈ Set.range κ, ∃ j, ∀ s, y s j = a := fun a ⟨i, e⟩ => ⟨.inl i, fun _ => congrArg Subtype.val e⟩
   have K : ∀ {Y h h' d}, HasBoundedPolynomialRepresentation y Y h → Y ≤ 99 * N → h =ᶠ[𝓝 0] h' → h' 0 = 0 → HasDerivAt h' d 0 → d = 0 := fun a l =>
@@ -179,7 +179,7 @@ theorem symmetric_shift_proof : periodSymmetricDescent := by
       · exact affine_line_at_zero_and_deriv _ _)
   have V : ∀ j, HasBoundedPolynomialRepresentation y 1 fun s => D.logarithmicCoordinate δ j + s * φ j := fun j => HasBoundedPolynomialRepresentation.coord3 ⟨.inr (.inr j), fun _ => rfl⟩
   obtain ⟨ψ, hψ⟩ : ∃ ψ : NonvanishingCoordinateChoice M D.T → X → ℂ, ∀ c χ,
-    ψ c χ = φ (c, χ) - ∑ o, D.e χ o * two_pow_d_le_D M (tau2 D.T) (c.1 o) (localLift D.T o) (localLift Δ o) := ⟨_, fun _ _ => rfl⟩
+    ψ c χ = φ (c, χ) - ∑ o, D.e χ o * thetaDirectionalDerivLogDeriv M (tau2 D.T) (c.1 o) (localLift D.T o) (localLift Δ o) := ⟨_, fun _ _ => rfl⟩
   have a : ∀ c χ, ψ c χ = ψ D.c₀ χ := fun c χ => by
     choose h a1 a2 using fun o => ok.exists_bounded_scaled_theta_derivative t (fun i => constantLift _ (hκ ⟨i, rfl⟩)) (fun p => constantLift _ (hκ' ⟨p, rfl⟩)) o (D.c₀.1 o) (c.1 o)
       (z := fun s => localLift D.T o + s • localLift Δ o) fun e => ⟨.inr (.inl (D.c₀, .inl (o, e))), fun _ => rfl⟩
@@ -225,7 +225,7 @@ theorem symmetric_shift_proof : periodSymmetricDescent := by
     simp only [s2, Option.elim, mul_zero, zero_add, mul_ite, Finset.sum_ite_mem, Finset.univ_inter,
       mul_div_cancel₀ _ (two_ne_zero' ℂ), mul_div_cancel₀ _ two_pi_I_ne_zero, mul_div_assoc]
   have e2 : (D.correctedLogDerivative δ φ c' χ : ℂ) = φ (c', χ) - ∑ o, D.e χ o *
-      (two_pow_d_le_D M (tau2 D.T) (c'.1 o) (localLift D.T o) (localLift Δ o) - two_pow_d_le_D M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o)) := by
+      (thetaDirectionalDerivLogDeriv M (tau2 D.T) (c'.1 o) (localLift D.T o) (localLift Δ o) - thetaDirectionalDerivLogDeriv M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o)) := by
     refine congrArg ((φ (c', χ) : ℂ) - ·) ((map_sum (algebraMap k ℂ) _ _).trans (Finset.sum_congr rfl fun o _ => ?_))
     rw [map_mul, map_intCast, (ok.aevalTower_aeval_scaled _ _ (localLift Δ o) (ok.thetaValue_ne_zero c' o)).2, ← funext (ok.coe_linearForm_eq_thetaDeriv t o), ← funext (ok.hCoordOrOne c' o),
       ← ok.coe_coordVector_eq, ← MvPolynomial.aeval_algebraMap_apply]

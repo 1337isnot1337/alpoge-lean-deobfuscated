@@ -32,7 +32,7 @@ theorem theta_ratio_conjugate_finiteness_proof (base : PureShimuraBounds2.Weight
   have q0 : (Q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hMNPos.ne'
   have hQNeZero : (Q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hMNPos.ne'
   refine ⟨((Polynomial.nthRoots (8 * Q ^ 2) (1 : ℂ)).toFinset ×ˢ (.univ : Finset (LayeredIndex g Q × LayeredIndex g Q))).image fun p =>
-    p.1 * (bound_of_combined_polynomial_families Q τ p.2.1 / bound_of_combined_polynomial_families Q τ p.2.2), Finset.card_image_le.trans ?_, fun σ f ⟨c, c0, e⟩ i i' => ?_⟩
+    p.1 * (thetaConstantAtLevel Q τ p.2.1 / thetaConstantAtLevel Q τ p.2.2), Finset.card_image_le.trans ?_, fun σ f ⟨c, c0, e⟩ i i' => ?_⟩
   · rw [Finset.card_product, show 8 * Q ^ (4 * g + 2) = 8 * Q ^ 2 * (Q ^ (g + g) * Q ^ (g + g)) by ring]
     exact Nat.mul_le_mul ((Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)) (by simp)
   obtain ⟨τ', u, mk, k, hu, hk⟩ := g1 σ τ hτ
@@ -41,11 +41,11 @@ theorem theta_ratio_conjugate_finiteness_proof (base : PureShimuraBounds2.Weight
     field_simp at ht
     exact_mod_cast ht
   obtain ⟨a, a0, v⟩ := mk.val
-  replace v : ∀ i, σ (bound_of_combined_polynomial_families Q τ i) = a * bound_of_combined_polynomial_families Q τ' i := fun i => (v Q _ (by positivity) dvd_rfl fun l => (i l : ℕ)).trans (by
+  replace v : ∀ i, σ (thetaConstantAtLevel Q τ i) = a * thetaConstantAtLevel Q τ' i := fun i => (v Q _ (by positivity) dvd_rfl fun l => (i l : ℕ)).trans (by
     rw [hu, show (fun l => (((fromBlocks (k • 1) 0 0 1 *ᵥ fun l => ((i l : ℕ) : ℤ)) l : ℤ) : ℚ) / Q) = fun l => ((i l : ℕ) : ℚ) / Q +
       (Sum.elim (fun j => 2 * Q * t * (i (.inl j) : ℕ)) 0 l : ℤ) from funext (block_mulVec_div q0 ht _), thetaValue_add_int, ex_add_int2 (b := 0) (∑ j, -(t * (i (.inr j) : ℕ) * (i (.inl j) : ℕ))) (by
           simp only [Finset.sum_div, Int.cast_sum, zero_add]
-          exact Finset.sum_congr rfl fun j _ => by simp; field_simp), ex_zero, one_mul, bound_of_combined_polynomial_families])
+          exact Finset.sum_congr rfl fun j _ => by simp; field_simp), ex_zero, one_mul, thetaConstantAtLevel])
   obtain ⟨γ, -, rfl⟩ := b.sep τ hτ τ' mk.tgt ⟨c / a, div_ne_zero c0 a0, funext fun i => by
     have := congrFun e i
     rw [Function.comp_apply, ← hj, v, hj] at this

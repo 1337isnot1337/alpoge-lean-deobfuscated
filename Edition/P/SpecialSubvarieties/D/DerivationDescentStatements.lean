@@ -13,7 +13,7 @@ namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval)
 open GrowthBounds (ScaleAtLeast65536 E slotDegree)
-open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
+open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly weights5 thetaCharAtLevel thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly permutationTags)
 
@@ -37,7 +37,7 @@ variable {g r M : ℕ}
 def tangentDeformationForm (N : ℕ) (T : CoordinateFamily (g + r)) (c₀ : UpperIndex r → LayeredIndex g M) : Prop := ∀ v : PreservesUpper g r M → ℂ,
   LocalModelGrowth N (fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (valueRatio M (c₀ none) (tau2 T)))
     (fun p => MixedShimura2.co M T p / MixedShimura2.co M T (p.1, c₀ p.1)) v →
-  ∃ Δ : CoordinateFamily (g + r), Δ.IsSymm ∧ tau2 Δ = 0 ∧ ∀ p, v p = derivation_div_self_sub M (tau2 T) (c₀ p.1) (localLift T p.1) (localLift Δ p.1) p.2
+  ∃ Δ : CoordinateFamily (g + r), Δ.IsSymm ∧ tau2 Δ = 0 ∧ ∀ p, v p = thetaRatioDirectionalDeriv M (tau2 T) (c₀ p.1) (localLift T p.1) (localLift Δ p.1) p.2
 def TangentDeformationExists : Prop := ∀ g M, logT 7 g M → ∀ r R, layeredSizeAtMost g r M R → ∀ T ∈ siegelBlockMatrices g r, ∀ c₀ : UpperIndex r → LayeredIndex g M,
   (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → tangentDeformationForm (E 10 R) T c₀
 def heightBound12 {ν : Type} {k : ComplexSubfield} [NumberField k] (W : Submodule k (ν → k)) (x : ν → k) (isGood : ValuationSubring ℂ → Prop)
@@ -71,7 +71,7 @@ def logarithmicCoordinate (v : D.tailIndices → k) (j : D.Φ) : k := (D.x (j.1,
 def correctedLogDerivative (δ : D.tailIndices → k) (φ : D.Φ → k) (c : NonvanishingCoordinateChoice M D.T) (χ : X) : k := φ (c, χ) - ∑ o, D.e χ o *
   aeval (thetaPolynomialInputs D.ζ D.u (fun b => D.SampleDomain δ (o, b)) fun b => D.x (c, .inl (o, b))) (D.W (c.1 o))
 def IsCompatibleTangentLift (v : D.tailIndices → k) (Δ : CoordinateFamily (g + r)) : Prop := Δ.IsSymm ∧ tau2 Δ = 0 ∧ ∀ c : NonvanishingCoordinateChoice M D.T,
-  (∀ p, (v (c, .inl p) : ℂ) = derivation_div_self_sub M (tau2 D.T) (c.1 p.1) (localLift D.T p.1) (localLift Δ p.1) p.2) ∧
+  (∀ p, (v (c, .inl p) : ℂ) = thetaRatioDirectionalDeriv M (tau2 D.T) (c.1 p.1) (localLift D.T p.1) (localLift Δ p.1) p.2) ∧
   ∀ χ, (D.logarithmicCoordinate v (c, χ) : ℂ) = ∑ o, D.e χ o * correctedThetaLogDeriv M D.T Δ (c.1 o) o 0 0
 def IsBoundedChart (v : AbsoluteValue k ℝ) (c : NonvanishingCoordinateChoice M D.T) : Prop := ∀ p, v (D.x (c, .inl p)) ≤ 1
 structure withinBounds (N : ℕ) : Prop where
@@ -86,11 +86,11 @@ structure withinBounds (N : ℕ) : Prop where
   e : ∀ χ, ∑ o, D.e χ o = 0 ∧ ∀ o, (D.e χ o).natAbs ≤ N
   cons : ∃ (n : ℤ) (s : Finset (weights5 r)) (b : weights5 r → X), n ≠ 0 ∧ n.natAbs ≤ N ∧
     ∀ χ o, n * D.e χ o = ∑ μ ∈ s, D.e χ (some μ) * D.e (b μ) o
-  A : ∀ o w b, derivation_div_self_sub M (tau2 D.T) (D.c₀.1 none) 0 w b = ∑ c, D.A o b c * derivation_div_self_sub M (tau2 D.T) (D.c₀.1 o) (localLift D.T o) w c
+  A : ∀ o w b, thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 none) 0 w b = ∑ c, D.A o b c * thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 o) (localLift D.T o) w c
   tan : tangentDeformationForm N D.T D.c₀.1
   om : ∀ (v : AbsoluteValue k ℝ) E c o, QuasiUltrametricBound v E → v 2⁻¹ ≤ E → (∀ b, v (D.u b) ≤ E ∧ v (D.u b)⁻¹ ≤ E) → D.IsBoundedChart v c →
     ∃ A : LayeredIndex g M → LayeredIndex g M → k, (∀ a b, v (A a b) ≤ E ^ N) ∧
-      ∀ w b, derivation_div_self_sub M (tau2 D.T) (D.c₀.1 none) 0 w b = ∑ a, A b a * derivation_div_self_sub M (tau2 D.T) (c.1 o) (localLift D.T o) w a
+      ∀ w b, thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 none) 0 w b = ∑ a, A b a * thetaRatioDirectionalDeriv M (tau2 D.T) (c.1 o) (localLift D.T o) w a
   tor : ∀ (v : AbsoluteValue k ℝ) c χ (O : ValuationSubring ℂ), D.IsBoundedChart v c → (∀ p : k, (p : ℂ) ∈ O ↔ v p ≤ 1) → ¬ D.isGood O →
     v (D.x (c, .inr χ)) = 1
   par : ∀ (Δ : CoordinateFamily (g + r)) (S : CoordinateFamily r), Δ.IsSymm → tau2 Δ = 0 → S.IsSymm →
@@ -108,7 +108,7 @@ def derivationLiftStatement : Prop := IsChartPreimage fun {_ _ _ k} _ {_ _ γ} _
     (fun j : D.tailIndices => Sum.elim (fun _ => 0) (fun χ => D.x j * φ (j.1, χ)) j.2) ∈ relativeTangent Y κ D.x
 def periodSymmetricDescent : Prop := IsChartPreimage fun {_ r M _} _ {_ _ _} _ _ _ D N κ => ∀ δ Δ φ, D.IsCompatibleTangentLift δ Δ → Set.range (D.SampleDomain δ) ⊆ Set.range κ →
   Sum.elim δ φ ∈ relativeTangent (slotDegree 9 N) κ (Sum.elim D.x (D.logarithmicCoordinate δ)) → ∃ S : CoordinateFamily r, S.IsSymm ∧ ∀ c χ, (D.correctedLogDerivative δ φ c χ : ℂ) =
-    ∑ o, D.e χ o * (two_pow_d_le_D M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o) + 2 * Real.pi * I * (2 * halfQuadraticForm S o))
+    ∑ o, D.e χ o * (thetaDirectionalDerivLogDeriv M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o) + 2 * Real.pi * I * (2 * halfQuadraticForm S o))
 def LieEnvelopeDimensionCondition : Prop := IsChartPreimage fun D N κ => ∀ X Y δ Δ φ, slotDegree 9 N ≤ X → HasLocalProductExpansion X Y (Sum.elim κ (Sum.elim D.x (D.logarithmicCoordinate δ))) → D.IsCompatibleTangentLift δ Δ →
   Set.range (D.SampleDomain δ) ∪ Set.range (D.correctedLogDerivative δ φ D.c₀) ⊆ Set.range κ →
   Sum.elim δ φ ∈ relativeTangent (slotDegree 4 X) κ (Sum.elim D.x (D.logarithmicCoordinate δ)) → δ = 0

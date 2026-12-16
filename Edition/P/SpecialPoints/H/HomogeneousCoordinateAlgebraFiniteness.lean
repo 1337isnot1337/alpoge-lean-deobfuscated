@@ -130,9 +130,9 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
     obtain ⟨i, P, P', p1, p2, hPEq, hPRest⟩ := S.form_homogeneous_quotient c hDistLe6 (fun k f a => integral_of_linear_coordinates (it k f a)) a
     obtain ⟨m, d, e, R, e1, e2⟩ := nm j f i P P' (integral_of_linear_coordinates (it j f a)) p1 p2 hPEq hPRest
     choose φ e3 eventually_chart_bound using fun t => S.exists_quotient_of_integral c cn hEntrywiseAnalytic hDivMul5 (e1 t).2.2.2.1 d1 d0 (e1 t).2.2.2.2
-    have hHoloDiff : D.IsHolomorphicAtIdentity fun y => f y - ∑ t, eval (z y) (e t) * φ t y := (first_height_le_second_height D).sub_mem a.1.1
+    have hHoloDiff : D.IsHolomorphicAtIdentity fun y => f y - ∑ t, eval (z y) (e t) * φ t y := (holomorphicAtIdentitySubalgebra D).sub_mem a.1.1
       (adjustedPlaceLogSum _ fun t => (homogeneous_mul (S.ev (e1 t).2.2.1) (e3 t)).1).1
-    have hEq := fun y m => sub_eq_zero.1 (cut2 c hHoloDiff (S.ev d1).1.1 d0 (fun y m n => (mul_eq_zero.1 (cut2 c ((first_height_le_second_height D).mul_mem hHoloDiff (S.ev d1).1.1)
+    have hEq := fun y m => sub_eq_zero.1 (cut2 c hHoloDiff (S.ev d1).1.1 d0 (fun y m n => (mul_eq_zero.1 (cut2 c ((holomorphicAtIdentitySubalgebra D).mul_mem hHoloDiff (S.ev d1).1.1)
       (S.ev p2).1.1 hPEq (fun y m n => by
         simp only [Pi.mul_apply, sub_mul, e2 y m n, Finset.sum_mul, eventually_chart_bound _ y m, mul_assoc, sub_self]) y m)).resolve_right n) y m)
     refine ⟨⟨m, d, e, φ, fun t => ⟨(e1 t).1.trans h1.le, (e1 t).2.2.1, e3 t⟩, hEq⟩, ∑ t, e t * R t, IsHomogeneous.sum _ _ _ fun t _ => ?_,
@@ -197,7 +197,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
       ((l t).trans (normExponent _ 15 (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 15) (by omega))) (fun q => weight_mono4 (v2 (.inr (.inr (t, q.1.castLE (l t), q.2))))
         (normExponent _ 33 ((ack_le_iterate2 g 7 _).trans (Function.iterate_add_apply F 7 26 B).ge) le_rfl)) (fun q => weight_mono4 (σ1 q.1) (ground_iterate_mono_index g (by omega) B')) ?_)
       ((ack_le_iterate2 g 3 _).trans ((Function.iterate_add_apply F 3 33 B').ge.trans (ground_iterate_mono_index g (by omega) B')))⟩
-  rw [← mul_zero ((σ ^ h) ^ n t), ← cut2 c ((first_height_le_second_height D).add_mem (homogeneous_pow3 (b1 t) (n t)).1.1 (adjustedPlaceLogSum _ fun i => (homogeneous_mul (S.ev (homogenize_isHomogeneous9 _ _))
+  rw [← mul_zero ((σ ^ h) ^ n t), ← cut2 c ((holomorphicAtIdentitySubalgebra D).add_mem (homogeneous_pow3 (b1 t) (n t)).1.1 (adjustedPlaceLogSum _ fun i => (homogeneous_mul (S.ev (homogenize_isHomogeneous9 _ _))
     (homogeneous_pow3 (b1 t) _)).1).1) (S.ev (homogenize_isHomogeneous9 δ v₁)).1.1 v3 (fun y m a => v6 t y m _ a (b2 t y m)) y k.1.1, Pi.add_apply, mul_add,
     Finset.mul_sum, mul_pow]
   refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)

@@ -83,8 +83,8 @@ theorem isAdapted_unipotent_pair (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) 
   simp
   exact_mod_cast (show Q + (v : ℕ) ≠ 0 by omega)
 
-theorem frobeniusScore_empty_product : h.normalizedDegreeScore (E.product_le_sections 0) = 0 := by
-  have : h.e (Fin 0) (E.product_le_sections 0) = ⊥ := Subtype.ext (Subsingleton.elim _ _)
+theorem frobeniusScore_empty_product : h.normalizedDegreeScore (E.sectionSubmodule 0) = 0 := by
+  have : h.e (Fin 0) (E.sectionSubmodule 0) = ⊥ := Subtype.ext (Subsingleton.elim _ _)
   simp only [Ext.normalizedDegreeScore, this, ← DegreeTheory.adjustedDegree_triv h.deg, DegreeTheory.adjustedDegree_bot, zero_div]
 
 theorem radius_inequalities {d k R : ℝ} (hOneLeCardD2 : 1 ≤ d) (hOneLe29 : 1 ≤ k) (hR1 : 1 ≤ R) :

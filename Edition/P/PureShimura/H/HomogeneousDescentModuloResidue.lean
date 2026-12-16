@@ -87,7 +87,7 @@ theorem integral_homogeneous_descent_of_fin (fin : ∀ (p : ℕ) [Fact p.Prime] 
   have : CharP (ResidueField v.V) p := (CharP.charP_iff_prime_eq_zero hp.out).2 (map_natCast (residue v.V) p ▸
     (residue_eq_zero_iff _).2 ((v.V.valuation_lt_one_iff _).2 v.lt))
   have hN : ∀ n, (∏ i ∈ range n, h.map (σ' ^ i)).IsHomogeneous (∑ _ ∈ range n, k) := fun n => .prod _ _ _ fun _ _ => hk.map _
-  have w : ∀ {h}, (∃ y, UniformResiduesBelowDepth v C h y) → ∃ y ∈ D.scheme_bound_of_auxiliary_inputs ⊤ c, UniformResiduesBelowDepth v C h y := Exists.imp fun y t => ⟨mem_top3 t.choose_spec.1.1 c, t⟩
+  have w : ∀ {h}, (∃ y, UniformResiduesBelowDepth v C h y) → ∃ y ∈ D.subspaceSlice ⊤ c, UniformResiduesBelowDepth v C h y := Exists.imp fun y t => ⟨mem_top3 t.choose_spec.1.1 c, t⟩
   have t : ∀ n, ∃ y, UniformResiduesBelowDepth v C (∏ i ∈ range (2 ^ n), h.map (σ' ^ i)) y := fun n => by
     induction n with
     | zero => rw [pow_zero, prod_range_one]; exact exists_nonvanishing_map_pow co z 0 ex

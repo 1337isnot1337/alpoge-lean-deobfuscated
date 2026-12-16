@@ -167,7 +167,7 @@ theorem rel (sl : EntrywiseAnalyticAt.automorphicFormsClosure) (h : F.Independen
     ((Finset.sum_le_card_nsmul _ _ d fun i _ => Nat.lt_succ_iff.1 (α i).2).trans (by simp)))
   have hProdPow : ∀ α (s : ℂ) x, ∏ o, (s * G o x) ^ t α o = s ^ ((m + 1) * d) * ∏ o, G o x ^ t α o := fun α s x => by
     simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hSumT]
-  have dep : ¬LinearIndependent ℂ fun α (x : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) => (∏ o, G o ^ t α o) x := fun li => by
+  have dep : ¬LinearIndependent ℂ fun α (x : D.subspaceSlice ⊤ D.y₀) => (∏ o, G o ^ t α o) x := fun li => by
     have := hC (w * ((m + 1) * d)) _ (fun α => ∏ o, G o ^ t α o) (fun α => ⟨(hSub19 _).1 (prod_mem fun o _ =>
       _root_.pow_mem ((hSub19 _).2 (g o).1) _), fun γ a y b => by
         simp only [Finset.prod_apply, Pi.pow_apply, (g _).2 γ a y b, hProdPow, pow_mul]⟩) li
@@ -188,10 +188,10 @@ theorem rel (sl : EntrywiseAnalyticAt.automorphicFormsClosure) (h : F.Independen
 theorem disjoint_center (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (sl : EntrywiseAnalyticAt.automorphicFormsClosure) (hDim10 : F.IndependentFormCountBound) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (m0 : FrobeniusNorm) : WronskianGaloisEquivariance := by
   intro D C c σ y y' u M w ι F F' M0 hNilpComm h hCoordForm p
   obtain ⟨hy, hy', -⟩ := C.wf _ _ _ _ h
-  suffices key : ∀ I J : Fin (c.N + 1) → ι, local_constancy_of_analytic_ring c (F ∘ J) y ≠ 0 →
-      σ (local_constancy_of_analytic_ring c (F ∘ I) y) * local_constancy_of_analytic_ring c (F' ∘ J) y' = σ (local_constancy_of_analytic_ring c (F ∘ J) y) * local_constancy_of_analytic_ring c (F' ∘ I) y' from fun I J => by
-    by_cases a : local_constancy_of_analytic_ring c (F ∘ J) y = 0
-    · by_cases b : local_constancy_of_analytic_ring c (F ∘ I) y = 0
+  suffices key : ∀ I J : Fin (c.N + 1) → ι, chartJetDet c (F ∘ J) y ≠ 0 →
+      σ (chartJetDet c (F ∘ I) y) * chartJetDet c (F' ∘ J) y' = σ (chartJetDet c (F ∘ J) y) * chartJetDet c (F' ∘ I) y' from fun I J => by
+    by_cases a : chartJetDet c (F ∘ J) y = 0
+    · by_cases b : chartJetDet c (F ∘ I) y = 0
       · rw [a, b, map_zero, zero_mul, zero_mul]
       · exact (key J I b).symm
     · exact key I J a
@@ -199,19 +199,19 @@ theorem disjoint_center (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capac
   obtain ⟨𝓜, hSub19⟩ := (sl D).1
   obtain ⟨-, -, -, -, hLast⟩ := normExponent D c
   have ir := (overflow_le_bucket_capacity D ⊤ _ EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.2.2.2.2.2.1
-  rw [show D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.mem_realSpan_top.ge trivial)] at ir
+  rw [show D.subspaceSlice ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.mem_realSpan_top.ge trivial)] at ir
   replace ir := fun f a f' b => ir f f' ((hSub19 f).1 a).1 ((hSub19 f').1 b).1
   obtain ⟨A, -, hA⟩ := C.lin M σ y y' u M0 hNilpComm h
   obtain ⟨⟨u', -, h', e⟩, -⟩ := m0 D (correspondenceOfDatum C) σ y y' u h
   have r2 : ∀ x' ∈ D.X, ∃ x ∈ D.X, C.IsConjugateAtLevel σ u M x x' := fun x' hx' =>
     let ⟨x, v, a, b⟩ := (correspondenceOfDatum C).tot M _ _ _ _ M0 hNilpComm h' x' hx'
     ⟨x, (C.wf _ _ _ _ a).2.1, (e M M0 x x').2 ⟨v, a, b⟩⟩
-  have hLocalF : ∀ I, D.IsAutomorphicForm M ((c.N + 1) * w + 1) (local_constancy_of_analytic_ring c (F ∘ I)) := fun I => wo D c M w _ fun i => (hCoordForm _).1
-  have hLocalFMem : ∀ I, local_constancy_of_analytic_ring c (F' ∘ I) ∈ 𝓜 := fun I => (hSub19 _).2 (wo D c M w _ fun i => (hCoordForm _).2).1
+  have hLocalF : ∀ I, D.IsAutomorphicForm M ((c.N + 1) * w + 1) (chartJetDet c (F ∘ I)) := fun I => wo D c M w _ fun i => (hCoordForm _).1
+  have hLocalFMem : ∀ I, chartJetDet c (F' ∘ I) ∈ 𝓜 := fun I => (hSub19 _).2 (wo D c M w _ fun i => (hCoordForm _).2).1
   obtain ⟨b, hMem97, ⟨x₀, hx₀, hx0⟩, hb⟩ := exists_mul_det_cross_sub_eq_zero ir (aevalTower_aeval_scaled c) (fun G P g v x hx s => chain_of_normal c (fun o => (hLast _).1 ((hSub19 _).1 (g o)).1) v hx s)
     σ (C.IsConjugateAtLevel σ u M) (fun x hx => let ⟨x', v, a, b⟩ := (hA x hx).1; ⟨x', (C.wf _ _ _ _ a).2.1, v, a, b⟩) r2
     (fun i => ⟨(hSub19 _).2 (hCoordForm i).1.1, (hSub19 _).2 (hCoordForm i).2.1⟩) p
-    (fun e => rel sl hDim10 M0 hNilpComm (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c) fun o => (hCoordForm _).1) (local_constancy_of_analytic_ring c) (fun _ _ => rfl) I J ((hSub19 _).2 (hLocalF J).1) hy h0
+    (fun e => rel sl hDim10 M0 hNilpComm (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c) fun o => (hCoordForm _).1) (chartJetDet c) (fun _ _ => rfl) I J ((hSub19 _).2 (hLocalF J).1) hy h0
   obtain ⟨k, hkFirst, hkSecond⟩ := (C.base M M0 hNilpComm).1.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hkFirst.ne'
   choose Q cartanForm_map_one complement_mul_add using fun I => (hkSecond ((c.N + 1) * w + 1) _).1
@@ -220,12 +220,12 @@ theorem disjoint_center (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capac
   have hEMem : ∀ I, E I ∈ 𝓜 := fun I => eval_mvPolynomial_mem (fun i => by
     have := sum_mem (S := 𝓜) (t := Finset.univ) fun j _ => 𝓜.smul_mem ((hSub19 _).2 ((C.base M M0 hNilpComm).1.holomorphic j)) (A i j)
     rwa [Finset.sum_fn] at this) _
-  have hExistsScalar : ∀ x ∈ D.X, ∀ x', C.IsConjugateAtLevel σ u M x x' → ∃ t : ℂ, (local_constancy_of_analytic_ring c (F ∘ J) x ≠ 0 → t ≠ 0) ∧ ∀ I, E I x' = t * σ (local_constancy_of_analytic_ring c (F ∘ I) x) :=
+  have hExistsScalar : ∀ x ∈ D.X, ∀ x', C.IsConjugateAtLevel σ u M x x' → ∃ t : ℂ, (chartJetDet c (F ∘ J) x ≠ 0 → t ≠ 0) ∧ ∀ I, E I x' = t * σ (chartJetDet c (F ∘ I) x) :=
     fun x hx x' ⟨v, a, b⟩ => by
       obtain ⟨t, t0, ht⟩ := (hA x hx).2 x' v a b
-      refine ⟨t ^ ((c.N + 1) * w + 1) * σ (local_constancy_of_analytic_ring c (F ∘ J) x ^ k), fun z => mul_ne_zero (pow_ne_zero _ t0)
+      refine ⟨t ^ ((c.N + 1) * w + 1) * σ (chartJetDet c (F ∘ J) x ^ k), fun z => mul_ne_zero (pow_ne_zero _ t0)
         ((map_ne_zero σ).2 (pow_ne_zero _ z)), fun I => ?_⟩
-      rw [mul_assoc, ← map_mul, show local_constancy_of_analytic_ring c (F ∘ J) x ^ k * local_constancy_of_analytic_ring c (F ∘ I) x = _ from complement_mul_add I x hx, ringEquiv_eval,
+      rw [mul_assoc, ← map_mul, show chartJetDet c (F ∘ J) x ^ k * chartJetDet c (F ∘ I) x = _ from complement_mul_add I x hx, ringEquiv_eval,
         ← TranscendenceData.toFiltration_smul2 ((cartanForm_map_one I).map _), ← ht]
   have z := (ir b hMem97 _ (sub_mem (mul_mem (hEMem I) (hLocalFMem J)) (mul_mem (hEMem J) (hLocalFMem I))) fun x' hx' => by
     obtain ⟨x, hx, r⟩ := r2 x' hx'

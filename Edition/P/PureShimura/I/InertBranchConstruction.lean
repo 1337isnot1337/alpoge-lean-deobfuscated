@@ -149,7 +149,7 @@ theorem secondary_branch_inert_case (wt : MixedShimura2.Special2.WeightedTensor)
   generalize P ^ (d + c) = B at hd ⊢
   have hDecay5 := ht_nonneg13 ξ
   have key : SegmentOutputs k (approxClosure C ζ m₀ m (d + c) B (ht ξ) k y) B (ht ξ / P + B) fun O => ¬ errorSubspace C y O ∧
-      MixedShimura2.Special2.isInertConjugate (MixedShimura2.Special2.mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (MixedShimura2.Special2.mem_roots_map_of_eval_eq_zero (C.θ 3 y')) O ∧ y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y} := by
+      MixedShimura2.Special2.isInertConjugate (MixedShimura2.Special2.coordinateRatio (C.θ 3 y)) (MixedShimura2.Special2.coordinateRatio (C.θ 3 y')) O ∧ y' ∉ orbitSet (D.level2 3) {y} := by
     refine (SegmentOutputs.of_split_by_predicate (W := approxClosure C ζ m₀ m c B (ht ξ) k y) wt (bound_of_divides_nat wt a0) (SegmentOutputs.of_finite_cover3 wt
       (ι := Fin (C.r 3) × Finset (Fin (C.r 3)) × Fin (C.r 3)) (fun i O => C.θ 3 y i.1 ≠ 0 ∧ i.2.1 ∈ C.𝒯 3 ∧
         hPowLe14 ζ (embed2 (C.θ 3) i.1 y) (embed2 (C.θ 3) i.1 y') i.2.1 i.2.2 O) le_rfl (fun O _ b => ?_) fun i ⟨O, b⟩ => .one2 wt

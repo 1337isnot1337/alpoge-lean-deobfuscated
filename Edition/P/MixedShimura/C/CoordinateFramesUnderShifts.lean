@@ -56,16 +56,16 @@ variable {g r : ℕ} {d e : Type} [Fintype d] [Fintype e] {h : MvPolynomial d �
   {Γ : Subgroup (SubFamily (g + r))}
 def WeightControlled (X : MixedPeriodModel h S Γ g r) (x : Point3 (g + r)) : CoordinateFamily (g + r) := point2 (sym (X.pr x)) (X.v x) (local_rules (X.s₁ x) + I • local_rules (X.s₂ x))
 def IsEquivariantMatrixForm (X : MixedPeriodModel h S Γ g r) (v : IsPowerProductForm g r ℚ) (s : ReducedFourVertexData r ℚ) : Prop := s.IsSymm ∧
-  (∀ p ∈ S, sym p.2.1 = rationalSymplecticAction (group_compatibility_of_lifts 1 v s) (WeightControlled X p.2.1)) ∧
-    ∀ γ : Γ, intToRat γ.1.1 * group_compatibility_of_lifts 1 v s = group_compatibility_of_lifts 1 v s * group_compatibility_of_lifts (repMatrix ℚ (X.π γ)) (X.b γ) (X.c γ)
+  (∀ p ∈ S, sym p.2.1 = rationalSymplecticAction (jacobiBlockMatrix 1 v s) (WeightControlled X p.2.1)) ∧
+    ∀ γ : Γ, intToRat γ.1.1 * jacobiBlockMatrix 1 v s = jacobiBlockMatrix 1 v s * jacobiBlockMatrix (repMatrix ℚ (X.π γ)) (X.b γ) (X.c γ)
 theorem period_block_symm (X : MixedPeriodModel h S Γ g r) {p : ParameterFiberPair (g + r) d e} (hp : p ∈ S) :
     (local_rules (X.s₁ p.2.1) + I • local_rules (X.s₂ p.2.1)).IsSymm :=
   ((X.ran p hp).2.2.2.1.map _).add (((X.ran p hp).2.2.2.2.map _).smul I)
-theorem mem_of_lift (jacobi_lift_statement_holds : JacobiGroupLiftStatement) (v : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 v s) :=
+theorem mem_of_lift (jacobi_lift_statement_holds : JacobiGroupLiftStatement) (v : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) : IsLowFixingSymplectic (jacobiBlockMatrix 1 v s) :=
   (((jacobi_lift_statement_holds g r).1 ℚ).1 _).2 ⟨1, one_mem _, v, s, hs, rfl⟩
 
 theorem coordinate_frame_of_shift (routing_lower_bound : GramDeterminantBounds) (hRoutingAux : LieBlockAlgebraStatement) (jacobi_lift_statement_holds : JacobiGroupLiftStatement) (hPackedAux : MixedCoordinateStatement) (complex_structure_equivariance2 : ComplexStructureEquivariance) {X Y : MixedPeriodModel h S Γ g r} {v v₀ : IsPowerProductForm g r ℚ}
-    {s : ReducedFourVertexData r ℚ} (hT : shift_invariant_of_le X Y v₀) (hF : IsEquivariantMatrixForm X v s) : ∃ v' s', IsEquivariantMatrixForm Y v' s' := by
+    {s : ReducedFourVertexData r ℚ} (hT : PeriodModelShift X Y v₀) (hF : IsEquivariantMatrixForm X v s) : ∃ v' s', IsEquivariantMatrixForm Y v' s' := by
   have hmul := ((jacobi_lift_statement_holds g r).1 ℚ).2.2
   have e0 := (hmul 1 (one_mem _) v s).2.1 1 v₀ 0
   rw [Matrix.mul_one] at e0
@@ -113,14 +113,14 @@ theorem minimal_lie_data_proof : MinimalLieDataFromInputs := by
   have hτ : ∀ p ∈ S, tau2 (sym p.2.1) = sym (Z.pr p.2.1) := fun p hp => by
     rw [show Z.pr = X.pr from congrArg PeriodicAnalyticData.pr hper, hSymPrEqTau p hp]
   have hα := mem_of_lift jacobi_lift_statement_holds v hs
-  set α := group_compatibility_of_lifts 1 v s with hAlphaBound2
+  set α := jacobiBlockMatrix 1 v s with hAlphaBound2
   have hu : IsUnit α.det := SymplecticGroup.symplectic_det hα.1
   obtain ⟨𝔩, hLiftWitness⟩ := (hConstruction _ α hα.1).1 (mk false 𝔫 B L)
   obtain ⟨routeWitness, e0, e1, e2⟩ := (hRoutingAux g r).2.2.2 false 𝔫 B L hConstructionAux.degree_blockSum_ge
   have hn := hConstructionAux.mon
   have hSymPrCondition : ∀ p ∈ S, Siegel2.TorsionMatrixCompatibility 𝔫 (sym (Z.pr p.2.1)) := fun p hp => ⟨(Z.hAnalytic2 p hp).2, hn.sp, fun A hA =>
     hn.normal _ ⟨p, hp, rfl⟩ _ (Submodule.subset_span ⟨A, hA, rfl⟩)⟩
-  have hSymPrMem : ∀ p ∈ S, ∀ q ∈ S, sym (Z.pr q.2.1) ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔫 (sym (Z.pr p.2.1)) := fun p hp q hq =>
+  have hSymPrMem : ∀ p ∈ S, ∀ q ∈ S, sym (Z.pr q.2.1) ∈ Siegel2.lieLocus 𝔫 (sym (Z.pr p.2.1)) := fun p hp q hq =>
     ⟨(Z.hAnalytic2 q hq).2, hn.diff _ ⟨q, hq, rfl⟩ _ ⟨p, hp, rfl⟩⟩
   have hc : ∀ p ∈ S, WeightControlled Z p.2.1 ∈ siegelBlockMatrices g r ∧ tau2 (WeightControlled Z p.2.1) = sym (Z.pr p.2.1) ∧ lowerUnit (WeightControlled Z p.2.1) = Z.v p.2.1 ∧
       hSignSq (WeightControlled Z p.2.1) = local_rules (Z.s₁ p.2.1) + I • local_rules (Z.s₂ p.2.1) := fun p hp => by
@@ -138,7 +138,7 @@ theorem minimal_lie_data_proof : MinimalLieDataFromInputs := by
     · simp
     · simpa using hx
     · simpa [scaledBoxBudget] using L.smul_mem 2 hT
-  have hws : ∀ p ∈ S, ∀ q ∈ S, WeightControlled Z q.2.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (mk false 𝔫 B L) (WeightControlled Z p.2.1) := fun p hp q hq => by
+  have hws : ∀ p ∈ S, ∀ q ∈ S, WeightControlled Z q.2.1 ∈ MixedShimura2.lieLocus (mk false 𝔫 B L) (WeightControlled Z p.2.1) := fun p hp q hq => by
     rw [(((unipotent_decomposition_of_inputs g r _ (hc p hp).1).2.2.1 _ (hProjectedCondition p hp).2.1 hww).2.2.2 (hProjectedCondition p hp)).2.1, e0, e1, e2]
     obtain ⟨a1, a2, a3, hQFinalCondition⟩ := hc q hq
     obtain ⟨-, hPSecondCondition, hPThirdCondition, hPFinalCondition⟩ := hc p hp
@@ -176,7 +176,7 @@ theorem minimal_lie_data_proof : MinimalLieDataFromInputs := by
     refine ⟨s'.card, fun j => t (s'.equivFin.symm j), fun j => (s'.equivFin.symm j).1.1,
       fun j => (s'.equivFin.symm j).1.2, fun Y hY => ?_⟩
     have h3 := congrArg (fun W => α * W * α⁻¹) (hst _ (parabolic_conj_of_inverse (hAuxInput g r α hα).1 hα h2 hY))
-    have h4 : ∀ γ : Γ, group_compatibility_of_lifts (repMatrix ℚ (Z.π γ)) (Z.b γ) (Z.c γ) = α⁻¹ * intToRat γ.1.1 * α := fun γ => by
+    have h4 : ∀ γ : Γ, jacobiBlockMatrix (repMatrix ℚ (Z.π γ)) (Z.b γ) (Z.c γ) = α⁻¹ * intToRat γ.1.1 * α := fun γ => by
       rw [Matrix.mul_assoc, hRoutingAux2, ← Matrix.mul_assoc, h2, Matrix.one_mul]
     have h5 : ∀ P Q : MatrixFamily (g + r) ℚ, α⁻¹ * P * α * (α⁻¹ * Q * α) = α⁻¹ * (P * Q) * α := fun P Q => by
       simp only [Matrix.mul_assoc]

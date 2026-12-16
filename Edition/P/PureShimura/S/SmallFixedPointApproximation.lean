@@ -114,8 +114,8 @@ theorem small_fixed_point_approx_of_bounds (w : ReductionTheoryBounds) (z : Inte
   have hTransBound := (hodge_self_le_dim (mem_periods_of_mem_domain S.1)).trans (natCast_le_pow2 l t)
   rw [Fintype.card_fin] at a1
   replace a1 := a1.trans (mul_le_pow_add5 t (sq_le_pow_double t (Nat.cast_nonneg _) (natCast_le_pow2 l t)) le_rfl (by positivity))
-  have a2 : ζ * derivation_div_self_sub D x ((T ^ ρ)⁻¹ • u) ≤ (1 / B) ^ 2 := by
-    rw [derivation_div_self_sub, domainPairMatrix_eq_quadForm, show (T ^ ρ)⁻¹ • u - x = (T ^ ρ)⁻¹ • (u - T ^ ρ • x) by rw [smul_sub, inv_smul_smul₀ p.ne'], cartanForm_smul, one_div,
+  have a2 : ζ * domainSeparation D x ((T ^ ρ)⁻¹ • u) ≤ (1 / B) ^ 2 := by
+    rw [domainSeparation, domainPairMatrix_eq_quadForm, show (T ^ ρ)⁻¹ • u - x = (T ^ ρ)⁻¹ • (u - T ^ ρ • x) by rw [smul_sub, inv_smul_smul₀ p.ne'], cartanForm_smul, one_div,
       inv_pow, inv_pow, mul_left_comm, inv_mul_le_iff₀ (pow_pos p 2), le_mul_inv_iff₀ (by positivity), mul_comm, ← pow_mul]
     exact (mul_le_pow_add5 t (sq_le_pow_double t B.cast_nonneg tb) (mul_le_pow_add5 t (natCast_le_pow2 le_rfl t) a1 (C.nonneg8 _)) (mul_nonneg ζ.cast_nonneg (C.nonneg8 _))).trans
       (pow_le_pow_of_le6 t (by omega))
@@ -140,7 +140,7 @@ theorem small_fixed_point_approx_of_bounds (w : ReductionTheoryBounds) (z : Inte
       Nat.cast_le.1 (s1.trans ((pow_le_pow_of_le6 t (by omega)).trans fin.le)), s2⟩, ⟨m, d1⟩, fun i => (d2 _ ((r i).2 _ m)).1 ?_⟩
   · have := C.norm_add_le6 (x' - x) x
     rw [sub_add_cancel, ← domainPairMatrix_eq_quadForm x (x' - x)] at this
-    rw [derivation_div_self_sub] at d1
+    rw [domainSeparation] at d1
     rw [pow_add]
     nlinarith [hodge_self_le_dim (mem_periods_of_mem_domain S.1), succ_le_pow2 l t, pow_le_pow_left₀ zero_le_two t 3, D.n.cast_nonneg (α := ℝ)]
   · have := lie_bracket_preserved (r i).1 u x'

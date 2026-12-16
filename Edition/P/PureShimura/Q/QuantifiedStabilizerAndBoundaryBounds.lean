@@ -26,7 +26,7 @@ def SmallBoundaryBoundQuantified : Prop := ∀ D, hasBoundedRepresentationData D
   (q : Fin (D.hFinMod V y + 1) → MvPolynomial (Fin ((S.C D).r 3) ⊕ Fin ((S.C D).r 3)) ℤ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η →
   D.TorsionMatrixCompatibility V y → D.PrimePowerOrbitLocalSpec V B' → D.Hom D δ → Lower2 N δ → leftKer D (D.level2 (3 * N ^ 2)) V y d → B' + N + d ≤ B →
   (∀ i, (q i).totalDegree ≤ B ∧ ∀ μ, |(q i).coeff μ| ≤ B) → let X : ℝ := (Module.finrank ℚ k + η + B + 2) ^ c
-  ∃ P : MvPolynomial _ ℂ, P ≠ 0 ∧ (P.totalDegree : ℝ) ≤ X ∧ (∀ μ, IsBoundedAlgebraic X (P.coeff μ)) ∧ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y,
+  ∃ P : MvPolynomial _ ℂ, P ≠ 0 ∧ (P.totalDegree : ℝ) ≤ X ∧ (∀ μ, IsBoundedAlgebraic X (P.coeff μ)) ∧ ∀ x ∈ D.subspaceSlice V y,
     (S.C D).θ 3 x i₀ ≠ 0 → (S.C D).θ 3 (reindexRat δ x) i₁ ≠ 0 → eval (fun i => aeval (Sum.elim (Siegel2.F.embed2 ((S.C D).θ 3) i₀ x)
       (Siegel2.F.embed2 ((S.C D).θ 3) i₁ (reindexRat δ x))) (q i)) P = 0
 end PureShimura2.GeometricPointStabilizers

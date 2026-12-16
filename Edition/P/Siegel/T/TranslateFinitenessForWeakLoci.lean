@@ -41,7 +41,7 @@ private theorem arithmeticAction_inv_action3 (hL2 : GramDeterminantBounds) (δ :
   exact (h₃ τ).1
 
 private theorem exists_lie_image_of_action (hL2 : GramDeterminantBounds) (lieTransport : LieDomainTransportByIsomorphism) {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ₀)
-    (γ : SubFamily g) : ∃ liePrime : Lie g, TorsionMatrixCompatibility liePrime (act2 γ.1 τ₀) ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ = scheme_bound_of_auxiliary_inputs liePrime (act2 γ.1 τ₀) := by
+    (γ : SubFamily g) : ∃ liePrime : Lie g, TorsionMatrixCompatibility liePrime (act2 γ.1 τ₀) ∧ act2 γ.1 '' lieLocus 𝔩 τ₀ = lieLocus liePrime (act2 γ.1 τ₀) := by
   obtain ⟨h₁, h₂, -, -⟩ := hL2 g
   have hα := (h₂ γ).1
   obtain ⟨liePrime, hC⟩ := (lieTransport g _ hα).1 𝔩
@@ -51,20 +51,20 @@ private theorem exists_lie_image_of_action (hL2 : GramDeterminantBounds) (lieTra
 
 private theorem finite_translates_meeting_compact (hL2 : GramDeterminantBounds) (hLocalCharts : ReductionTheoryFacts) (hW : FiniteTranslatesMeetingReducedSet) {𝔩 : Lie g} {τ₀ : CoordinateFamily g}
     (hN : TorsionMatrixCompatibility 𝔩 τ₀) (K : Set (CoordinateFamily g)) (hK : K ⊆ siegelProof g) (hKc : IsCompact K) :
-    (translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) K).Finite := by
+    (translatesMeeting (lieLocus 𝔩 τ₀) K).Finite := by
   obtain ⟨c, G, hc, hG⟩ := (hLocalCharts g).2.2.2.1 K hK hKc
   have hF := hW g c 𝔩 τ₀ hc hN
   refine (G.finite_toSet.biUnion fun δ _ => hF.image fun Z => act2 δ⁻¹.1 '' Z).subset ?_
   rintro Z ⟨⟨γ, rfl⟩, κ, hKappaMem2, hKappa⟩
   obtain ⟨δ, hDeltaMem, hδ⟩ := hG κ hKappa
-  have hcomp : act2 δ.1 '' (act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀) = act2 (δ * γ).1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := by
+  have hcomp : act2 δ.1 '' (act2 γ.1 '' lieLocus 𝔩 τ₀) = act2 (δ * γ).1 '' lieLocus 𝔩 τ₀ := by
     rw [Set.image_image]
     exact Set.image_congr fun τ hτ => (arithmetic_action_mul5 hL2 δ γ hτ.1).symm
-  have hImage : act2 δ.1 '' (act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀) ∈ translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) {τ | IsReduced3 c τ} :=
+  have hImage : act2 δ.1 '' (act2 γ.1 '' lieLocus 𝔩 τ₀) ∈ translatesMeeting (lieLocus 𝔩 τ₀) {τ | IsReduced3 c τ} :=
     ⟨⟨δ * γ, hcomp⟩, act2 δ.1 κ, Set.mem_image_of_mem _ hKappaMem2, hδ⟩
-  have hInvImage : act2 δ⁻¹.1 '' (act2 δ.1 '' (act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := by
+  have hInvImage : act2 δ⁻¹.1 '' (act2 δ.1 '' (act2 γ.1 '' lieLocus 𝔩 τ₀)) = act2 γ.1 '' lieLocus 𝔩 τ₀ := by
     rw [Set.image_image]
-    conv_rhs => rw [← Set.image_id (act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀)]
+    conv_rhs => rw [← Set.image_id (act2 γ.1 '' lieLocus 𝔩 τ₀)]
     refine Set.image_congr ?_
     rintro σ ⟨τ, hτ, rfl⟩
     exact arithmeticAction_inv_action3 hL2 δ (arithmeticAction_mem_siegel4 hL2 γ hτ.1)
@@ -79,14 +79,14 @@ theorem local_finiteness_and_translate_lifting2 : LocalFinitenessAndTranslateLif
   intro g 𝔩 τ₀ hN
   refine ⟨finite_translates_meeting_compact hL2 hLocalCharts hW hN, fun Γ => ?_⟩
   have hCompact : ∀ (O K : Set (CoordinateFamily g)), IsCompact K → K ⊆ siegelProof g → O ∩ siegelProof g ⊆ K →
-      ∃ 𝒳 : Set (Set (CoordinateFamily g)), 𝒳.Finite ∧ (∀ Z ∈ 𝒳, ∃ γ ∈ Γ, Z = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀) ∧
-        O ∩ relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) ⊆ ⋃₀ 𝒳 := by
+      ∃ 𝒳 : Set (Set (CoordinateFamily g)), 𝒳.Finite ∧ (∀ Z ∈ 𝒳, ∃ γ ∈ Γ, Z = act2 γ.1 '' lieLocus 𝔩 τ₀) ∧
+        O ∩ orbitSet Γ (lieLocus 𝔩 τ₀) ⊆ ⋃₀ 𝒳 := by
     intro O K hKc hKs hNbhdSpec
-    refine ⟨{Z ∈ translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) K | ∃ γ ∈ Γ, Z = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀},
+    refine ⟨{Z ∈ translatesMeeting (lieLocus 𝔩 τ₀) K | ∃ γ ∈ Γ, Z = act2 γ.1 '' lieLocus 𝔩 τ₀},
       (finite_translates_meeting_compact hL2 hLocalCharts hW hN K hKs hKc).subset fun Z hDataZ => hDataZ.1, fun Z hDataZ => hDataZ.2, ?_⟩
     rintro σ ⟨hSigma, γ, hγ, τ, hτ, rfl⟩
     have hs : act2 γ.1 τ ∈ siegelProof g := arithmeticAction_mem_siegel4 hL2 γ hτ.1
-    exact ⟨act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀, ⟨⟨⟨γ, rfl⟩, act2 γ.1 τ, Set.mem_image_of_mem _ hτ, hNbhdSpec ⟨hSigma, hs⟩⟩,
+    exact ⟨act2 γ.1 '' lieLocus 𝔩 τ₀, ⟨⟨⟨γ, rfl⟩, act2 γ.1 τ, Set.mem_image_of_mem _ hτ, hNbhdSpec ⟨hSigma, hs⟩⟩,
       γ, hγ, rfl⟩, Set.mem_image_of_mem _ hτ⟩
   refine ⟨fun τ hτ hTauSub => ?_, fun liePrime τ' hN' hsub => ?_⟩
   · obtain ⟨O, K, hO, hTauMem18, hKc, hKs, hNbhdSpec⟩ := (hLocalCharts g).2.2.2.2 τ hτ
@@ -103,7 +103,7 @@ theorem local_finiteness_and_translate_lifting2 : LocalFinitenessAndTranslateLif
     exact ⟨γ, hγ, τ'', hTauMem, rfl⟩
   · obtain ⟨O, K, hO, hTauMem18, hKc, hKs, hNbhdSpec⟩ := (hLocalCharts g).2.2.2.2 τ' hN'.1
     obtain ⟨𝒳, hCurve, hDataZ, hcov⟩ := hCompact O K hKc hKs hNbhdSpec
-    have hws : ∀ Z ∈ 𝒳, ∃ gamma5 τ'', TorsionMatrixCompatibility gamma5 τ'' ∧ Z = scheme_bound_of_auxiliary_inputs gamma5 τ'' := by
+    have hws : ∀ Z ∈ 𝒳, ∃ gamma5 τ'', TorsionMatrixCompatibility gamma5 τ'' ∧ Z = lieLocus gamma5 τ'' := by
       intro Z hZMem
       obtain ⟨γ, -, rfl⟩ := hDataZ Z hZMem
       obtain ⟨gamma5, hGammaMem10, heq⟩ := exists_lie_image_of_action hL2 lieTransport hN γ

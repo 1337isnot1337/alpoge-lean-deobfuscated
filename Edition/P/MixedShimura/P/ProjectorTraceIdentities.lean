@@ -12,9 +12,9 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ValuationGaloisDescent
 open Matrix Siegel2 MixedShimura2.MixedArithmeticBounds MixedShimura2.MixedArithmeticBounds.I
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
 open MixedShimura2.PointedDifferentialAlgebra (flattenMatrix)
-open ThetaMatrixArithmetic (survives augmentedCoords shift_invariant_of_le queryKey)
+open ThetaMatrixArithmetic (survives augmentedCoords twistedTranslate queryKey)
 variable {g r : ℕ}
 
 lemma block_diagonal_mul_vec_flatten {R : Type} [CommRing R] (A : MatrixFamily g R) (y : MixedShimura2.IsPowerProductForm g r R) : rowSchedule (Fin r) A *ᵥ flattenMatrix y = flattenMatrix (A * y) := by
@@ -135,7 +135,7 @@ theorem beta (nz : ThetaNonvanishing4) : PointedDifferentialAlgebra.TraceBoundsF
   generalize ha : c * ((r * (Y + 2)) ^ 2 + 1) = a at ok
   have hRealMatrixEq : ∀ i j, realMatrix (hqFixed q v₀) i j = v₀ i j / q := fun i j => by simp [realMatrix, hqFixed, div_eq_inv_mul]
   have hKey : ∀ (A : ReducedFourVertexData r ℤ), (∀ i j, |A i j| ≤ Y + 2) → ∀ N', N' ∣ 2 * D ^ 2 * 2 * q → ∀ x : SymplecticIndex g × Fin r → ℤ,
-      withinBounds k' Z (r * a) (r * a) ((∏ j, shift_invariant_of_le (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (hErrorNonneg2.realOrder (tau2 T))
+      withinBounds k' Z (r * a) (r * a) ((∏ j, twistedTranslate (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (hErrorNonneg2.realOrder (tau2 T))
         fun i => flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) (i, j)) *
           ex ((∑ j, intQuadraticForm (shiftedCentralBlock T (hqFixed q v₀)) fun i => A i j) / 2) / ϑ ^ r) := fun A hA N' d x => by
     have := withinBounds.abelianProd (k := k') (Z := Z) (a := a) (b := a) Finset.univ

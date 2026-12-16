@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.SubmoduleModel
 open Matrix Module MvPolynomial PureShimura2.L PureShimura2.Datum2
 open Siegel2 (NonzeroScalarProportional)
-open Siegel2.F (coordForm commutant_bound_of_pow_sub)
+open Siegel2.F (coordForm relImage)
 variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n}
 
 section
@@ -154,7 +154,7 @@ theorem exists_twist_by_automorphism {κ : Type} [Fintype κ] (σ : ℂ ≃+* �
   exact σ.map_eq_zero_iff.symm
 theorem closed_image_under_matching {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {R : A → A → Prop} {σ : ℂ ≃+* ℂ} (B : Matrix κ κ ℂ)
     (h : ∀ x x', R x x' → x ∈ X ∧ x' ∈ X ∧ NonzeroScalarProportional (fun i => σ (θ x i)) (B *ᵥ θ x')) (o : ∀ x' ∈ X, ∃ x, R x x')
-    (w : Siegel2.F.Closed2 X (coordForm θ) W) : Siegel2.F.Closed2 X (coordForm θ) (commutant_bound_of_pow_sub R W) := by
+    (w : Siegel2.F.Closed2 X (coordForm θ) W) : Siegel2.F.Closed2 X (coordForm θ) (relImage R W) := by
   obtain ⟨S, a, rfl⟩ := w
   refine ⟨{g ∈ coordForm θ | ∃ f ∈ S, ∀ x x', R x x' → (f x = 0 ↔ g x' = 0)}, fun _ => And.left, Set.ext fun x' =>
     ⟨fun ⟨x, b, r⟩ => ⟨(h _ _ r).2.1, fun g ⟨_, f, c, e⟩ => (e x x' r).1 (b.2 f c)⟩, fun b => ?_⟩⟩

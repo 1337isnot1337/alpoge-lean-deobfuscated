@@ -27,7 +27,7 @@ def formProduct2 (m : Multiset (Fin k)) : K[X] := (m.map fun v => linearForm (D.
 def radiusMultiset : Multiset (Fin k) := Finset.univ.val.bind fun v => Multiset.replicate (2 * D.R v) v
 
 def formSpan2 (e : ℕ) (m : Multiset (Fin k)) (N : ℕ) : M.Sub (Fin N) :=
-  (D.product_le_shiftSpan e (N + Multiset.card m)).comap2 (multMatrix (formProduct2 D m) N (N + Multiset.card m))
+  (D.shiftSpan e (N + Multiset.card m)).comap2 (multMatrix (formProduct2 D m) N (N + Multiset.card m))
 
 theorem natDegree_formProduct_le (m : Multiset (Fin k)) : (formProduct2 D m).natDegree ≤ Multiset.card m := by
   induction m using Multiset.induction_on with
@@ -36,12 +36,12 @@ theorem natDegree_formProduct_le (m : Multiset (Fin k)) : (formProduct2 D m).nat
     simp only [formProduct2, Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons] at ih ⊢
     exact (natDegree_mul_le).trans (by have := natDegree_linear_form_le_one (D.g v) 0; omega)
 
-theorem formSpan_zero (e : ℕ) : formSpan2 D e 0 e = D.product_le_sections e := by
+theorem formSpan_zero (e : ℕ) : formSpan2 D e 0 e = D.sectionSubmodule e := by
   simp only [formSpan2, formProduct2, Multiset.map_zero, Multiset.prod_zero, Multiset.card_zero, Nat.add_zero,
     mulMatrix_one, D.shiftSpan_self]
   exact SubmoduleModel.Sub.comap_one _
 
-theorem formSpan_radiusMultiset {e : ℕ} (he : e ≤ 2 * D.degree2 + 1) : formSpan2 D e (radiusMultiset D) e = D.product_le_saturatedFamily e e := by
+theorem formSpan_radiusMultiset {e : ℕ} (he : e ≤ 2 * D.degree2 + 1) : formSpan2 D e (radiusMultiset D) e = D.shiftPreimageFamily e e := by
   have hcard : Multiset.card (radiusMultiset D) = 2 * D.degree2 := by
     rw [radiusMultiset, Multiset.card_bind, LocalModels.Data2.degree2, Finset.mul_sum]
     show (Finset.univ.val.map fun v => Multiset.card (Multiset.replicate (2 * D.R v) v)).sum = ∑ v, 2 * D.R v
@@ -50,12 +50,12 @@ theorem formSpan_radiusMultiset {e : ℕ} (he : e ≤ 2 * D.degree2 + 1) : formS
   have hProductEq : formProduct2 D (radiusMultiset D) = D.productPolynomial_mul := by
     simp [formProduct2, radiusMultiset, Multiset.map_bind, Multiset.prod_bind, LocalModels.Data2.productPolynomial_mul,
       Finset.prod_eq_multiset_prod]
-  simp only [formSpan2, hProductEq, LocalModels.Data2.product_le_saturatedFamily, min_eq_left he]
+  simp only [formSpan2, hProductEq, LocalModels.Data2.shiftPreimageFamily, min_eq_left he]
   rw [hcard]
 
 theorem map_shiftMatrix_le {e e' : ℕ} (he : e ≤ e') (α β : K) :
-    (D.product_le_shiftSpan e e').map (shiftMatrix α β e') ≤ D.product_le_shiftSpan e (e' + 1) := by
-  rw [SubmoduleModel.Sub.map_le_iff_le_comap3, LocalModels.Data2.product_le_shiftSpan, LocalModels.Data2.product_le_shiftSpan]
+    (D.shiftSpan e e').map (shiftMatrix α β e') ≤ D.shiftSpan e (e' + 1) := by
+  rw [SubmoduleModel.Sub.map_le_iff_le_comap3, LocalModels.Data2.shiftSpan, LocalModels.Data2.shiftSpan]
   refine iSup_le fun i => ?_
   have hi := i.isLt
   rw [← SubmoduleModel.Sub.map_le_iff_le_comap3, SubmoduleModel.Sub.map_map2, shiftMatrix_eq_multMatrix,
@@ -98,7 +98,7 @@ theorem formSpan_le_cons {e N : ℕ} {m : Multiset (Fin k)} (he : e ≤ N + Mult
 variable [Infinite K]
 
 theorem comap_shiftMatrix_span {α β : K} (h : D.IsAdapted (β, -α)) {e e' : ℕ} (he : e ≤ e') :
-    (D.product_le_shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e') = D.product_le_shiftSpan e e' := by
+    (D.shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e') = D.shiftSpan e e' := by
   have hab : (α, β) ≠ 0 := by
     rintro h0
     have hα : α = 0 := congrArg Prod.fst h0
@@ -112,19 +112,19 @@ theorem comap_shiftMatrix_span {α β : K} (h : D.IsAdapted (β, -α)) {e e' : �
     simp at h1 hCoeffZero
     simp [h1, hCoeffZero]
   refine le_antisymm ?_ (SubmoduleModel.Sub.map_le_iff_le_comap3.1 (map_shiftMatrix_le D he α β))
-  have hC : (D.product_le_shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e') ≤ D.product_le_sections e' := by
+  have hC : (D.shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e') ≤ D.sectionSubmodule e' := by
     rw [← D.sections_comap_linear h e']
     exact SubmoduleModel.Sub.comap_mono2 _ (D.shiftSpan_le_sections (by omega))
-  have hMapLe : ((D.product_le_shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e')).map (shiftMatrix α β e') ≤
-      (D.product_le_shiftSpan e e').map (shiftMatrix α β e') := by
+  have hMapLe : ((D.shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e')).map (shiftMatrix α β e') ≤
+      (D.shiftSpan e e').map (shiftMatrix α β e') := by
     rw [← D.shiftSpan_inf_map_linear hab he]
     exact le_inf (SubmoduleModel.Sub.map_comap_le2 _ _) (SubmoduleModel.Sub.map_mono2 _ hC)
   have hinj : SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) (shiftMatrix α β e') ⊥ = ⊥ := by
     rw [shiftMatrix_eq_multMatrix]
     exact comap_multMatrix_bot hq e' 1 natDegree_linear_le
-  calc (D.product_le_shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e')
-      ≤ ((D.product_le_shiftSpan e e').map (shiftMatrix α β e')).comap2 (shiftMatrix α β e') := SubmoduleModel.Sub.map_le_iff_le_comap3.1 hMapLe
-    _ = D.product_le_shiftSpan e e' := by rw [SubmoduleModel.Sub.comap_map_eq2, hinj, sup_bot_eq]
+  calc (D.shiftSpan e (e' + 1)).comap2 (shiftMatrix α β e')
+      ≤ ((D.shiftSpan e e').map (shiftMatrix α β e')).comap2 (shiftMatrix α β e') := SubmoduleModel.Sub.map_le_iff_le_comap3.1 hMapLe
+    _ = D.shiftSpan e e' := by rw [SubmoduleModel.Sub.comap_map_eq2, hinj, sup_bot_eq]
 
 theorem comap_shiftMatrix_formSpan {α β : K} (h : D.IsAdapted (β, -α)) {e N : ℕ} {m : Multiset (Fin k)}
     (he : e ≤ N + Multiset.card m) :

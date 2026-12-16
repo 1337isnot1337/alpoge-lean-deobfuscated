@@ -50,9 +50,9 @@ theorem interior_commuting_centralizer_nonempty {D : Datum2} {O : Set (Vec2 D.n 
   obtain ⟨c, -, Z⟩ := GrowthHypothesis.hPrimeCase D.n
   obtain ⟨a, p, l⟩ := low (connectedComponentIn_subset _ _ hy).2
   obtain ⟨r, hrPos, b⟩ := Metric.isOpen_iff.1 o y yo
-  have hOpenSet : IsOpen {v | c * hPowDiv2.derivation_div_self_sub D y v < min 1 (r * r * a)} := isOpen_lt (by unfold hPowDiv2.derivation_div_self_sub hPowDiv2.hPolar; fun_prop) continuous_const
+  have hOpenSet : IsOpen {v | c * hPowDiv2.domainSeparation D y v < min 1 (r * r * a)} := isOpen_lt (by unfold hPowDiv2.domainSeparation hPowDiv2.hPolar; fun_prop) continuous_const
   obtain ⟨v, m, k⟩ := reg2 (toLin'.toLinearMap ∘ₗ adLinear D.L ℝ) (fun v w u (e : ad D.L ℝ v *ᵥ w = 0) => (base_scale_input v w u).trans (by
-    rw [e, ad_zero, zero_mulVec, zero_add]; rfl)) hOpenSet ⟨y, by simp [hPowDiv2.derivation_div_self_sub, hPowDiv2.hPolar, hrPos, p]⟩ fun v m u (e : ad D.L ℝ v *ᵥ ad D.L ℝ v *ᵥ u = 0) => by
+    rw [e, ad_zero, zero_mulVec, zero_add]; rfl)) hOpenSet ⟨y, by simp [hPowDiv2.domainSeparation, hPowDiv2.hPolar, hrPos, p]⟩ fun v m u (e : ad D.L ℝ v *ᵥ ad D.L ℝ v *ᵥ u = 0) => by
       obtain ⟨x, hx, -, -, k⟩ := Z D le_rfl y hy v (lt_min_iff.1 m).1.le
       refine by_contra fun (c : ad D.L ℝ v *ᵥ u ≠ 0) => ?_
       have := (connectedComponentIn_subset _ _ hx).2.dotProduct_mulVec_pos c

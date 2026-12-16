@@ -25,7 +25,7 @@ def OptimalSubgroupDescent : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Λ 
     ∀ W, OptimalWithin2 D μ₀ Γ V W → ∃ 𝒲 : Set (Set _), (∀ W₀ ∈ 𝒲, OptimalWithin2 D.trivialValue2 μ₀ Λ V W₀) ∧ W = Set.sUnion 𝒲
 variable (F : ℕ → ℕ) (S : Scheme2)
 def HasEqualityFactorization : Prop := ∀ g r M R (B : MixedDatum g), ZilberPink3.logT 9 g M → ZilberPink3.layeredSizeAtMost g r M R → IsBoundedContext B R → let Θ := stateAt (MixedShimura2.co M) ((S.C B.D).θ M)
-  (∀ (l : B.L r) x, IsAdmissibleExtension l x → MixedDatum.SizeAtMost2 l R → complementDigitSum Θ (F R) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x))) ∧ ∀ V, Siegel2.F.Closed2 (B.X r) (coordForm Θ) V → complementDigitSum Θ R V →
+  (∀ (l : B.L r) x, IsAdmissibleExtension l x → MixedDatum.SizeAtMost2 l R → complementDigitSum Θ (F R) (levelOrbit M (pairedLocus l x))) ∧ ∀ V, Siegel2.F.Closed2 (B.X r) (coordForm Θ) V → complementDigitSum Θ R V →
     {W | Siegel2.F.Optimal2 (B.X r) (coordForm Θ) (SpecialSet2 M ⊥) V W}.Finite ∧ {W | Siegel2.F.Optimal2 (B.X r) (coordForm Θ) (SpecialSet2 M ⊥) V W}.ncard ≤ F R ∧
       ∀ W, Siegel2.F.Optimal2 (B.X r) (coordForm Θ) (SpecialSet2 M ⊥) V W → complementDigitSum Θ (F R) W
 def FinitenessFromBounds : Prop := RationalPeriodMapAtLevel → ZilberPinkAssembly (fun F S => embeddingFactorizationBound F S ∧ WeaklySpecialComplexity F S ∧ LiftedFinitenessCount F S) HasEqualityFactorization

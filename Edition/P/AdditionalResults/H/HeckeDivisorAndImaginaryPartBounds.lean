@@ -117,7 +117,7 @@ theorem divisorBound_holds : ModularFiniteness.GL.DivisorBound := by
 
 open Classical in
 def imThresholdSubdatum (D : GaussianFiltrationData) (T : ℕ → ℝ) (S : SetSequence D.n 0) (Ti : Finset (Fin D.n)) : SetSequence D.n 0 :=
-  fun m => (S m).filter (fun x => ∀ i ∈ ten_pow_eight_le_T D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti))
+  fun m => (S m).filter (fun x => ∀ i ∈ nonCentralizerFixedIndices D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti))
 
 open Classical in
 theorem heightPartition_holds : ModularFiniteness.GL.ExistsHeightPartition := by
@@ -125,10 +125,10 @@ theorem heightPartition_holds : ModularFiniteness.GL.ExistsHeightPartition := by
   obtain ⟨Ti, S', hsub, hImLarge2, hF⟩ := hP (X D.n 0) T hTGrowth.1 S (Finset (Fin D.n))
     (fun Ti => imThresholdSubdatum D T S Ti) hSpecialLinear2
     (Filter.Eventually.of_forall fun m x hx =>
-      ⟨(ten_pow_eight_le_T D).filter (fun i => 3 * T m ^ 2 < (x.1 i).im),
+      ⟨(nonCentralizerFixedIndices D).filter (fun i => 3 * T m ^ 2 < (x.1 i).im),
         Finset.mem_filter.mpr ⟨hx, fun i hi =>
           ⟨fun h => Finset.mem_filter.mpr ⟨hi, h⟩, fun h => (Finset.mem_filter.mp h).2⟩⟩⟩)
-  refine ⟨S', Ti ∩ ten_pow_eight_le_T D, hsub, hImLarge2, Finset.inter_subset_right,
+  refine ⟨S', Ti ∩ nonCentralizerFixedIndices D, hsub, hImLarge2, Finset.inter_subset_right,
     Filter.Eventually.of_forall fun m x hx i hi => ?_⟩
   have h0 : x ∈ imThresholdSubdatum D T S Ti m := hF m hx
   have h := (Finset.mem_filter.mp h0).2 i hi
@@ -290,7 +290,7 @@ theorem triangularization_holds : ModularFiniteness.GL.TriangularizationStatemen
     exact hd
   · intro hj
     have hle : (x.1 (D.a i)).im ≤ 3 * T m ^ 2 := by
-      by_cases hj0 : D.a i ∈ ten_pow_eight_le_T D
+      by_cases hj0 : D.a i ∈ nonCentralizerFixedIndices D
       · exact not_lt.mp (fun h => hj ((hO x hx (D.a i) hj0).mp h))
       · have hMem : D.a i ∈ D.fiberTranslationCentralizer := by
           by_contra hn

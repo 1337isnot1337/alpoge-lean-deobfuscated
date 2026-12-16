@@ -28,7 +28,7 @@ structure Realization (Q : PartitionPath N → Prop) (f : Functional N) where
   mem : ∀ x, Q x → U x ∈ T.C Unit
   gen : T.toMeasuredLattice.GeneralPosition2 fun p : {x // Q x} × ℝ => T.scale2 p.2 (U p.1.1)
   value : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme N ρ κ), s.IsStandard Q →
-    T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => T.scale2 (-s.β i) (U (s.x i))) = f s
+    T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan s.v fun i => T.scale2 (-s.β i) (U (s.x i))) = f s
 
 structure NestedPowerBound (Q : PartitionPath N → Prop) (J f : Functional N) : Prop where
   additionLawsExistIff : IsAdmissibleFunctional Q f
@@ -49,7 +49,7 @@ def truncatedScaledSub (x : PartitionPath N) (β t : ℝ) : R.T.Sub Unit :=
   R.T.o ⊓ R.T.scale2 (Real.exp t * β) (R.U (x.rescaleTime (Real.exp t)))
 def upperRay (x : PartitionPath N) (β : ℝ) : R.T.Sub Unit := R.T.closedInf (Set.range (R.truncatedScaledSub x β))
 def towerSpan {ρ κ : Type} [Fintype ρ] [Fintype κ] (s : PathScheme N ρ κ) (b : ℝ) : R.T.Sub ρ :=
-  SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => R.upperRay (s.x i) (b - s.β i)
+  SubmoduleModel.Sub.columnImageSpan s.v fun i => R.upperRay (s.x i) (b - s.β i)
 
 end Realization
 

@@ -16,7 +16,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.Q (bounded_mul6)
 open PureShimura2.LT.A (B)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat IsKilledByAd)
-open PureShimura2.normProduct (isAdaptedTripleBlock criterion_of_coordinate_denominators)
+open PureShimura2.normProduct (isAdaptedTripleBlock ratMatrixToComplex)
 open PureShimura2.Top.KernelBound (ker_ratCast_eq_bot)
 variable {Φ : ℕ → ℕ} {S : Scheme2}
 theorem chart_assembly_holds {n : ℕ} {L : LieLattice2 n} {s t : Set (Vec2 n ℚ)} {V : RationalSubspace n} (h : ∀ x ∈ s, ∀ y ∈ t, ad L ℚ x *ᵥ y ∈ V) {x y} (a : x ∈ Submodule.span ℚ s)

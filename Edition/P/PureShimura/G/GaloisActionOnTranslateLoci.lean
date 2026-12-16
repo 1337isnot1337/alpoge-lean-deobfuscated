@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.GradientModel
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Lie (isAutomorphismMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : TaggedSlotIndex} {E : Frame2 s D} {q c : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ} {Z a z : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l}
   {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
@@ -46,7 +46,7 @@ theorem compat_locus_comp_ring_equiv (σ : ℂ ≃+* ℂ) (h : compatLocus s Λ 
   rw [(hRelation3 s).map_ex, show σ.toRingHom ∘ (-(σ.symm ∘ Z)) = -Z from funext fun j => by simp] at this
   exact this.trans ((congrArg σ k).trans (map_zero σ)))
 theorem image_subset_invariant {S : Scheme2} (powAct : GaloisTransportOfLieDomains) (hAuxGen3 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (m : (S.C D).GaloisCompatibleData σ y y u) (T : D.IsMinimalLie U y) (M0 : 0 < M) (hCubeMul : 3 ∣ M) :
-    Siegel2.F.commutant_bound_of_pow_sub ((S.C D).IsConjugateAtLevel σ u M) (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) := by
+    Siegel2.F.relImage ((S.C D).IsConjugateAtLevel σ u M) (orbitSet (D.level2 M) (D.subspaceSlice U y)) ⊆ orbitSet (D.level2 M) (D.subspaceSlice U y) := by
   obtain ⟨U', -, hUSpec, rk, -, h⟩ := (powAct S D σ y y u m).2.2 U T
   obtain ⟨⟨u', w, -⟩, -, -, k⟩ := LinearGroup.inverse_matching_holds D (LinearGroup.correspondenceOfDatum _) σ y y u m
   obtain rfl : U = U' := Submodule.eq_of_le_of_finrank_le (inf_eq_left.1 (Submodule.eq_of_le_of_finrank_le inf_le_left
@@ -61,9 +61,9 @@ theorem image_subset_invariant {S : Scheme2} (powAct : GaloisTransportOfLieDomai
     simpa only [Units.inv_mul_cancel_left] using sameValueAt_mul γ⁻¹.1 c⟩).2 _ z r).1 ⟨β, b, x, rfl, rfl⟩
   exact ⟨δ, d, _, n₁, rfl⟩
 theorem subset_locus_of_congruence_translates (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (fieldInput2 : F.LocalFinitenessAndTranslateLifting) (T : D.IsMinimalLie U y) {B : Set (Vec2 D.n ℝ)} (m : y ∈ B)
-    (h : ∀ M, 0 < M → ∃ γ ∈ D.level2 M, B ⊆ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y) : B ⊆ D.scheme_bound_of_auxiliary_inputs U y := by
+    (h : ∀ M, 0 < M → ∃ γ ∈ D.level2 M, B ⊆ act2 γ '' D.subspaceSlice U y) : B ⊆ D.subspaceSlice U y := by
   have f := (fieldInput2 D U y T.1).1 {y} (Set.singleton_subset_iff.2 T.1.1) isCompact_singleton
-  obtain ⟨Y, r⟩ : ∃ Y, ∀ M, 0 < M → ∃ γ ∈ D.level2 M, B ⊆ Y ∧ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = Y := by
+  obtain ⟨Y, r⟩ : ∃ Y, ∀ M, 0 < M → ∃ γ ∈ D.level2 M, B ⊆ Y ∧ act2 γ '' D.subspaceSlice U y = Y := by
     by_contra! c
     choose M p k using c
     obtain ⟨γ, l, b⟩ := h _ (Finset.prod_pos fun a (_ : a ∈ f.toFinset) => p a)
@@ -113,7 +113,7 @@ theorem galois_orbit_assembly (powAct : GaloisTransportOfLieDomains) (hAuxGen3 :
   generalize q.map σ.symm.toRingHom = r at r1 r2 hMapSymm
   have p' := frame_mul_automorphism p r1.1 r2
   have i : ∀ v : Vec2 G.s.N ℂ, σ.symm.toRingHom ∘ σ ∘ v = v := fun v => funext fun j => σ.symm_apply_apply _
-  have hSubset : TriBits G.toTaggedSlotIndex Λ (r * E) ⊆ D.scheme_bound_of_auxiliary_inputs U y := e ▸ subset_locus_of_congruence_translates minLie map_arithmeticAction2 fieldInput2 T ⟨0, fun _ b => (b rfl).elim, p'⟩ fun M M0 => by
+  have hSubset : TriBits G.toTaggedSlotIndex Λ (r * E) ⊆ D.subspaceSlice U y := e ▸ subset_locus_of_congruence_translates minLie map_arithmeticAction2 fieldInput2 T ⟨0, fun _ b => (b rfl).elim, p'⟩ fun M M0 => by
     have M0 : 0 < 3 * M := by omega
     have hCubeMul := dvd_mul_right 3 M
     have b := ((S.C D).base _ M0 hCubeMul).1

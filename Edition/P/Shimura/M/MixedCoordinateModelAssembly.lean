@@ -26,18 +26,18 @@ theorem _root_.MixedCoordinateModels.mixed_coordinate_statement_holds {level8 : 
     ⟨fun v f o => o.2 p u v, fun v => e.ge ⟨(B.levelPowerOperator_prod.2.1 _ _).2 ⟨X p u, u.2⟩, fun f o => ?_⟩⟩⟩
   obtain ⟨d, P, hP, -, rfl⟩ := s o
   obtain ⟨γ, m, hGeneratorCondition, g1⟩ := 𝒟.gen p.1 u.1 (univ.image fun c => Finsupp.single (none, c) 1) (by
-    simp [MixedShimura2.IsWeightCompatible, MixedShimura2.mul_vec_eq_of_cm_fixed_torsion])
+    simp [MixedShimura2.IsWeightCompatible, MixedShimura2.pairIndicator])
   choose j hj using fun c => g1 _ (mem_image_of_mem _ (mem_univ c))
   obtain ⟨i₀, i0⟩ := Function.ne_iff.1 (b.model.ne _ u.2)
   obtain ⟨a₀, a0⟩ := Function.ne_iff.1 (𝒟.model.ne _ u.1)
-  have hThetaProdEq : ∀ q ∈ B.X r, ∀ c, ∏ l, 𝒟.θ q.1 (j c l) = Siegel2.bound_of_combined_polynomial_families M (MixedShimura2.tau2 q.1) c * γ.prod fun k e => MixedShimura2.co M q.1 k ^ e := fun q u c => by
+  have hThetaProdEq : ∀ q ∈ B.X r, ∀ c, ∏ l, 𝒟.θ q.1 (j c l) = Siegel2.thetaConstantAtLevel M (MixedShimura2.tau2 q.1) c * γ.prod fun k e => MixedShimura2.co M q.1 k ^ e := fun q u c => by
     rw [← (((a.b.hB1 g r).1 _ u.1).2.2.2 M (none, c)).2]
     exact (Finsupp.prod_finsetSum_index (fun _ => pow_zero _) fun _ => pow_add _).trans (by
       rw [← hj, Finsupp.prod_add_index' (fun _ => pow_zero _) fun _ => pow_add _]; simp)
   have hScaledEval : ∀ q ∈ B.X r, (H (B.π (MixedShimura2.tau2 q.1)) ^ k') ^ d * eval (MixedDatum.stateAt 𝒟.θ θ q) (aeval (fun I : (Fin k' → Fin n → _) × (Fin k → κ) =>
       ((∏ i, ∏ l, ∏ o, .X (j (I.1 i l) o, i₀)) * ∏ i, .X (a₀, I.2 i) : MvPolynomial _ ℂ)) P) =
       ((((γ.prod fun k e => MixedShimura2.co M q.1 k ^ e) * θ q.2 i₀ ^ m) ^ n) ^ k' * 𝒟.θ q.1 a₀ ^ k) ^ d * eval (LinearGroup.stateAt B.e (fun x (I : Fin k' → Fin n → _) =>
-        ∏ i, H x * ∏ l : Fin n, Siegel2.bound_of_combined_polynomial_families M (t x) (I i l)) (fun x (I : Fin k → κ) => ∏ i, θ x (I i)) (B.flipFirstBlock q)) P := fun q u => by
+        ∏ i, H x * ∏ l : Fin n, Siegel2.thetaConstantAtLevel M (t x) (I i l)) (fun x (I : Fin k → κ) => ∏ i, θ x (I i)) (B.flipFirstBlock q)) P := fun q u => by
     rw [show ∀ x G, eval x (aeval G P) = eval (fun I => eval x (G I)) P from fun _ _ => eval₂Hom_bind₁ _ _ _ _, ← eval_smul_of_is_homogeneous hP, ← eval_smul_of_is_homogeneous hP]
     refine congrArg (eval · P) (funext fun I => ?_)
     simp [MixedDatum.stateAt, LinearGroup.stateAt, MixedDatum.flipFirstBlock, LinearGroup.prob, prod_mul_distrib, hThetaProdEq q u, show (t fun i => B.π (MixedShimura2.tau2 q.1) i) = MixedShimura2.tau2 q.1 from ht _ u.1.2]

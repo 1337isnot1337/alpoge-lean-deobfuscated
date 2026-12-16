@@ -135,10 +135,10 @@ theorem eventuallyDivisible.smul (N : eventuallyDivisible L w) (c : ℂ) : event
 theorem eventuallyDivisible.powAct (N : eventuallyDivisible L w) (σ : IsIntegralAutomorph) : eventuallyDivisible L (S σ w) := fun v => by rw [← galoisMap_galoisMap_symm σ v, ← galoisMap_bracket, ← galoisMap_bracket, ← galoisMap_bracket, N, map_zero]
 theorem ad_cube_nilpotent_of_eigen_neg_I {y : Vec2 n ℝ} (h : y ∈ periodPoints2 L) (e : B L (permutationTags y) w = -I • w) : eventuallyDivisible L w := fun v => by
   have k := ad_iad_mulVec_commutator (L := L) (permutationTags y) w
-  rw [show scaling_zero_iff_components L (permutationTags y) *ᵥ w = w by rw [scaling_zero_iff_components, smul_mulVec, ← bracket_apply, e, smul_smul]; simp] at k
+  rw [show iSmulAd L (permutationTags y) *ᵥ w = w by rw [iSmulAd, smul_mulVec, ← bracket_apply, e, smul_smul]; simp] at k
   have c := tripotent_of_mem_period h
   unfold IsNilpotentCube at c
-  have := (weight_relations (H := -scaling_zero_iff_components L (permutationTags y)) (W := ad L ℂ w) (by linear_combination (norm := noncomm_ring) -c)
+  have := (weight_relations (H := -iSmulAd L (permutationTags y)) (W := ad L ℂ w) (by linear_combination (norm := noncomm_ring) -c)
     (by linear_combination (norm := noncomm_ring) k)).2.2
   rw [bracket_apply, bracket_apply, bracket_apply, mulVec_mulVec, mulVec_mulVec, ← pow_three', this, zero_mulVec]
 end

@@ -15,7 +15,7 @@ open Function hiding eval
 open GrowthBounds (IsTrivialOn)
 open MixedShimura2 (toFiltration_smul2)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient)
-open Siegel2.F (coordForm compare_of_coordinate_dependence)
+open Siegel2.F (coordForm pointClosureOver)
 variable {P κ : Type} {j k : ℕ} {Y : Set P} {𝒯 : Finset (Finset κ)} (θ : P → κ → ℂ)
 
 abbrev scale2 (τ : Fin j → P) (c : Fin j → κ) : ℂ := ∏ i, θ (τ i) (c i)
@@ -225,7 +225,7 @@ theorem dim_pi_ge_sum (n : ℕ) : ∀ W : Fin j → Set P, (∀ i, F.Subvariety2
     omega
 theorem gen {V : Set P} (hV : F.Subvariety2 Y (coordForm θ) V) {𝒮 : Set (Set P)} (c : 𝒮.Countable) (h : ∀ S ∈ 𝒮, F.Closed2 Y (coordForm θ) S) :
     ∃ p ∈ V, ∀ S ∈ 𝒮, p ∈ S → V ⊆ S := by
-  have : ∀ S ∈ 𝒮, ∃ t : Set ℂ, t.Countable ∧ ∀ K, t ⊆ K → ∀ p ∈ S, V ⊆ compare_of_coordinate_dependence Y θ K p → V ⊆ S := fun S m => by
+  have : ∀ S ∈ 𝒮, ∃ t : Set ℂ, t.Countable ∧ ∀ K, t ⊆ K → ∀ p ∈ S, V ⊆ pointClosureOver Y θ K p → V ⊆ S := fun S m => by
     by_cases e : V ⊆ S
     · exact ⟨∅, Set.countable_empty, fun _ _ _ _ _ => e⟩
     obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := Set.not_subset.1 e

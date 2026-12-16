@@ -20,7 +20,7 @@ theorem ArithmeticFamilyModel.height_arithmeticAction_le (h : ArithmeticFamilyMo
   (h.height_le_dim_of_special v (h.exists_local_minimal_denominator v u).1.1 (h.inv2 k.1.1 g (h.exists_local_minimal_denominator v u).1.2)).trans k.2.le
 variable {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {x : Vec2 D.n ℝ} (h : IsProductDatum e) (u : x ∈ D.X)
 include h u
-theorem height_append_le_add_dim {K y z} (k : D'.TorsionMatrixCompatibility K y) (m : z ∈ D'.scheme_bound_of_auxiliary_inputs K y) : E.sd (hJT e x z) ≤ E.sd (hJT e x y) + D'.hFinMod K y := by
+theorem height_append_le_add_dim {K y z} (k : D'.TorsionMatrixCompatibility K y) (m : z ∈ D'.subspaceSlice K y) : E.sd (hJT e x z) ≤ E.sd (hJT e x y) + D'.hFinMod K y := by
   have r : project2 (K.map ((concatLinear ℚ e).comp (LinearMap.inr ℚ _ _))) = (project2 K).map ((concatLinear ℝ e).comp (LinearMap.inr ℝ _ _)) := by
     simp only [project2, Submodule.map_span, Submodule.map_coe, image_image]
     exact congrArg _ (image_congr fun a _ => (cast_concat 0 a).trans (congrArg (hJT e · _) (funext fun _ => Rat.cast_zero)))
@@ -30,7 +30,7 @@ theorem height_append_le_add_dim {K y z} (k : D'.TorsionMatrixCompatibility K y)
     obtain ⟨b, j, o⟩ := r.le (L.cast_mem_realSpan i)
     exact r.ge ⟨_, L.ad_mulVec_mem_of_generators k.2.2 b j, o ▸ ((ad_concat_mulVec h x 0 y b).trans (congrArg (hJT e · _) (mulVec_zero _))).symm⟩⟩
   obtain ⟨a, b⟩ := (v.hBlock5 E _ _).2 n
-  have w : hJT e x z ∈ E.scheme_bound_of_auxiliary_inputs _ (hJT e x y) := ⟨(concat_mem_domain_iff h x z).2 ⟨u, m.1⟩, L.realSpan_le_realSpan_iff.2 (le_sup_left (b := E.partner (hJT e x y)))
+  have w : hJT e x z ∈ E.subspaceSlice _ (hJT e x y) := ⟨(concat_mem_domain_iff h x z).2 ⟨u, m.1⟩, L.realSpan_le_realSpan_iff.2 (le_sup_left (b := E.partner (hJT e x y)))
     (r.ge ⟨_, m.2, ((concat_sub _ _ _ _).trans (congrArg (hJT e · _) (sub_self x))).symm⟩)⟩
   have c := (periodCoordinate_mono (partner_le_of_admissible (((v.hBlock5 E _ _).1 a).1 _ w))).trans ((v.energyBounds E _ _ (L.compatible_of_admissible a)).1 _ w).2.le
   have d : E.hFinMod (K.map ((concatLinear ℚ e).comp (LinearMap.inr ℚ _ _))) (hJT e x y) ≤ D'.hFinMod K y := by
@@ -41,8 +41,8 @@ theorem height_append_le_add_dim {K y z} (k : D'.TorsionMatrixCompatibility K y)
   change E.sd _ ≤ _ at c
   omega
 theorem exists_projective_relation (zp : ZilberPink2) {Γ' Δ 𝓕' 𝓖} (g : IsProductSubgroup e Γ Γ' Δ) (a : ArithmeticFamilyModel D Γ 𝓕) (a' : ArithmeticFamilyModel D' Γ' 𝓕') (b : ArithmeticFamilyModel E Δ 𝓖) {V S}
-    (w : Siegel2.F.Subvariety2 D'.X 𝓕' V) (l : ∀ U y, D'.TorsionMatrixCompatibility U y → V ⊆ relfinrank_bounds_of_orbit_card Γ' (D'.scheme_bound_of_auxiliary_inputs U y) → S ⊆ relfinrank_bounds_of_orbit_card Γ' (D'.scheme_bound_of_auxiliary_inputs U y)) :
-    ∃ W, Siegel2.F.Closed2 D'.X 𝓕' W ∧ ¬ V ⊆ W ∧ ∀ T, (∃ U y, D'.TorsionMatrixCompatibility U y ∧ T = relfinrank_bounds_of_orbit_card Γ' (D'.scheme_bound_of_auxiliary_inputs U y)) →
+    (w : Siegel2.F.Subvariety2 D'.X 𝓕' V) (l : ∀ U y, D'.TorsionMatrixCompatibility U y → V ⊆ orbitSet Γ' (D'.subspaceSlice U y) → S ⊆ orbitSet Γ' (D'.subspaceSlice U y)) :
+    ∃ W, Siegel2.F.Closed2 D'.X 𝓕' W ∧ ¬ V ⊆ W ∧ ∀ T, (∃ U y, D'.TorsionMatrixCompatibility U y ∧ T = orbitSet Γ' (D'.subspaceSlice U y)) →
       (T ∩ graphSpecialPoints D'.L D.L x).Nonempty → Siegel2.F.dim D'.X 𝓕' V + Siegel2.F.dim D'.X 𝓕' T < Siegel2.F.dim D'.X 𝓕' S → V ∩ T ⊆ W := by
   obtain ⟨s, s1, s2⟩ := box_weakly_special_dim_le v h g a a' b u w
   obtain ⟨Z, hZProp, hZApprox, hZRatio⟩ := b.exists_closed_defect_bound v zp s
@@ -50,7 +50,7 @@ theorem exists_projective_relation (zp : ZilberPink2) {Γ' Δ 𝓕' 𝓖} (g : I
   rintro _ ⟨K, y, k, rfl⟩ ⟨_, ⟨β, i, p, j, rfl⟩, f⟩ d _ ⟨y2, γ, i', q, j', rfl⟩
   by_contra hCubeAux
   obtain ⟨T, t⟩ := (b.snd v).2 _ s
-  have o : ∀ y ∈ V, hJT e x y ∈ productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V := fun y m => append_mem_productSet_iff.2 ⟨subset_arithmetic_saturation _ _ rfl, m⟩
+  have o : ∀ y ∈ V, hJT e x y ∈ productSet3 e (orbitSet Γ {x}) V := fun y m => append_mem_productSet_iff.2 ⟨subset_arithmetic_saturation _ _ rfl, m⟩
   have hRatioAt := hZRatio _ (o _ y2) hCubeAux
   rw [defect_eq_of_isLeast v.n1 b.n t] at hRatioAt
   obtain ⟨G, m, rfl, c⟩ := change_support_weight_bound h v g a' b t.1.1 w (fun y m => t.1.2 (o y m)) y2

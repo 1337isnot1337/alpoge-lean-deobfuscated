@@ -52,9 +52,9 @@ theorem has_of_equiv {σ σ' : Type} [Fintype σ] [DecidableEq σ] [Fintype σ']
     funext α
     simp [Equiv.piCongrLeft_symm_apply]
   have h1 := (h (fun α => X (eq α)) hX').reindex3 hst eq
-  have key : ∀ β₁ β₂ : σ', β₁ = β₂ → (fun o => lift2 (w.right_independent_of_basis_change β) (X β₁ o)) = fun o => lift2 (w.right_independent_of_basis_change β) (X β₂ o) := by
+  have key : ∀ β₁ β₂ : σ', β₁ = β₂ → (fun o => lift2 (w.galoisConjugateBasis β) (X β₁ o)) = fun o => lift2 (w.galoisConjugateBasis β) (X β₂ o) := by
     rintro _ _ rfl; rfl
-  have e1 : ((fun α o => lift2 (w.right_independent_of_basis_change β) (X (eq α) o)) ∘ eq.symm) = fun β' o => lift2 (w.right_independent_of_basis_change β) (X β' o) := by
+  have e1 : ((fun α o => lift2 (w.galoisConjugateBasis β) (X (eq α) o)) ∘ eq.symm) = fun β' o => lift2 (w.galoisConjugateBasis β) (X β' o) := by
     funext β'
     exact key _ _ (eq.apply_symm_apply β')
   rw [e1] at h1

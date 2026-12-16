@@ -76,13 +76,13 @@ end EvaluationHeightLoss
 theorem exists_eval_row_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (Hp : ℕ), p ≠ 0 → 1 ≤ Hp →
     NumberField.house (p.1 : L) ≤ Hp → NumberField.house (p.2 : L) ≤ Hp →
     ∀ e : ℕ, 1 ≤ e → e ≤ 2 * E.degree2 →
-      -h.normalizedDegreeScore ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) ≤ -h.normalizedDegreeScore (E.product_le_saturatedFamily e e) + scaledExpansionCost h c E Hp := by
+      -h.normalizedDegreeScore ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) ≤ -h.normalizedDegreeScore (E.shiftPreimageFamily e e) + scaledExpansionCost h c E Hp := by
   obtain ⟨regConst, hOneLeConst, hreg⟩ := TraceBounds2.exists_coord_matrix_entry_bound h
   have hLogCardNonneg : 0 ≤ Real.log (Fintype.card h.D) := Real.log_natCast_nonneg _
   have hLogConstNonneg : 0 ≤ Real.log regConst := Real.log_nonneg hOneLeConst
   refine ⟨2 * Real.log regConst + 8 * Real.log (Fintype.card h.D) + 10, by positivity,
     fun {k} E p Hp _ hHp h1 h2 e he1 hELeTwiceRadius => ?_⟩
-  have hw : h.W.Generated (E.product_le_saturatedFamily e e) := (E.toData2.word_saturatedFamily_and_sections (fun v b => (E.fin v).2 b) e e).1
+  have hw : h.W.Generated (E.shiftPreimageFamily e e) := (E.toData2.word_saturatedFamily_and_sections (fun v b => (E.fin v).2 b) e e).1
   let t : Matrix Unit (Fin e) (𝓞 L) := LocalModels.evalRow p e
   have htF : (toF t : Matrix Unit (Fin e) L) = LocalModels.evalRow ((p.1 : L), (p.2 : L)) e := by
     ext u i
@@ -103,14 +103,14 @@ theorem exists_eval_row_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E
       _ = (Hp : ℝ) ^ (e - 1) := by rw [← pow_add, hi]
   have hRegBound := hreg t _ hHouseBound
   have hBoundPos : 0 < regConst * (Hp : ℝ) ^ (e - 1) := mul_pos (by linarith) (pow_pos (by linarith) _)
-  have hExtBound := h.toExt.score_kernel_image_bound (E.product_le_saturatedFamily e e) hw t hBoundPos hRegBound
+  have hExtBound := h.toExt.score_kernel_image_bound (E.shiftPreimageFamily e e) hw t hBoundPos hRegBound
   rw [htF] at hExtBound
-  have hk : h.W.Generated (E.product_le_saturatedFamily e e ⊓ (⊥ : h.W.M.Sub Unit).comap2 (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) :=
+  have hk : h.W.Generated (E.shiftPreimageFamily e e ⊓ (⊥ : h.W.M.Sub Unit).comap2 (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) :=
     SubmoduleModel.Generated.inf hw (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot _))
   have hK := h.toExt.frobeniusFamilyScore_nonpos _ hk
-  have hτ : 0 ≤ h.A.tau2 (reg2 h.ω t) (h.e (Fin e) (E.product_le_saturatedFamily e e)) / Fintype.card h.D :=
+  have hτ : 0 ≤ h.A.tau2 (reg2 h.ω t) (h.e (Fin e) (E.shiftPreimageFamily e e)) / Fintype.card h.D :=
     div_nonneg (GeneratedSubmoduleCone.tau_nonneg _ (h.generated_e _ hw)) (Nat.cast_nonneg _)
-  have hlg : FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) ≤ 1 := by
+  have hlg : FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) ≤ 1 := by
     calc _ ≤ FiniteRankModel.size2 (⊤ : h.W.M.Sub Unit) := FiniteRankModel.dim_strictMono.monotone le_top
       _ = 1 := by rw [FiniteRankModel.dim_top, h.W.mass]; simp
   have hLogMulEq : Real.log (regConst * (Hp : ℝ) ^ (e - 1)) = Real.log regConst + ((e - 1 : ℕ) : ℝ) * Real.log Hp := by
@@ -132,7 +132,7 @@ theorem exists_eval_row_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E
   have hLogHpNonneg : 0 ≤ Real.log Hp := Real.log_nonneg hOneLeHp
   have hPowLogLe : ((e - 1 : ℕ) : ℝ) * Real.log Hp ≤ 2 * ((E.degree2 : ℝ) + 1) * Real.log Hp :=
     mul_le_mul_of_nonneg_right hem hLogHpNonneg
-  have hMapBound : FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) *
+  have hMapBound : FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) *
       Real.log (regConst * (Hp : ℝ) ^ (e - 1)) ≤ 1 * Real.log (regConst * (Hp : ℝ) ^ (e - 1)) :=
     mul_le_mul_of_nonneg_right hlg hLogBoundNonneg
   have hdt : 2 * ((e : ℝ) + 1) * Real.log (Fintype.card h.D) ≤

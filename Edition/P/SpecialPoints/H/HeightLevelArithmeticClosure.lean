@@ -14,7 +14,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.heightSubmodule
 open Matrix MvPolynomial PureShimura2 PureShimura2.Datum2 Setup6 PureShimuraBounds2.K
-open PureShimura2.heightSubmodule (criterion_of_coordinate_denominators)
+open PureShimura2.heightSubmodule (ratMatrixToComplex)
 variable {R R' j k n : ℕ} {a b : ℂ} {σ : Type}
 theorem height_bound_iterate (h : flagWeightsSatisfy R a) : flagWeightsSatisfy (A j R) a := height_bound_mono6 h (standardProductBasis le_rfl)
 theorem idealUnit (h : flagWeightsSatisfy (A j R) a) (e : j ≤ k := by decide) : flagWeightsSatisfy (A k R) a := height_bound_mono6 h (ack_iterate_mono_index e)
@@ -57,12 +57,12 @@ theorem bounded_projector_entries (h : isBoundedDatum D R) (q : hasBoundedCoords
   have : smallCols ℝ (hFrame7 h.1) y 0 := ⟨q⟩
   exact ⟨(everyAtom.coordinate_height_transfer.2.2 _ _ (hundred_le_lam h.1 (j := 1))).2 fun x => AlgebraicHeight.alg_bound_mono ((PureShimuraBounds2.K.degreeBlock (K := ℝ) (hFrame7 h.1) 30 (b := D.bracket2 y) :) (i, l, x)) (double_ack_level_le_ack_six _ 30),
     (everyAtom.coordinate_height_transfer.2.2 _ _ (hundred_le_lam h.1 (j := 1))).2 fun x => AlgebraicHeight.alg_bound_mono ((PureShimuraBounds2.K.degreeBlock (K := ℝ) (hFrame7 h.1) 30 (b := D.pm y) :) (i, l, x)) (double_ack_level_le_ack_six _ 30)⟩
-theorem bounded_det_one_add (h : isBoundedDatum D R) (q : hasBoundedCoords ℝ R y) {α : SquareMatrix D.n ℚ} (s : ReducedFourVertexData R α) : flagWeightsSatisfy (A 3 R) (1 + (criterion_of_coordinate_denominators α - 1) * D.pm y).det := by
+theorem bounded_det_one_add (h : isBoundedDatum D R) (q : hasBoundedCoords ℝ R y) {α : SquareMatrix D.n ℚ} (s : ReducedFourVertexData R α) : flagWeightsSatisfy (A 3 R) (1 + (ratMatrixToComplex α - 1) * D.pm y).det := by
   have B := hundred_le_lam h.1 (j := 2)
   have : levelPowerOperator (hFrame7 B) D.n 0 := ⟨standardProductBasis h.2.1.1⟩
   have : smallCols ℂ (hFrame7 B) (D.pm y) 0 := ⟨fun i => (bounded_projector_entries h q i.1 i.2.1).2⟩
-  have : smallCols ℂ (hFrame7 B) (criterion_of_coordinate_denominators α) 0 := ⟨fun i => height_bound_iterate (P.height_bound_map (Rat.castHom ℂ) (s i.1 i.2.1))⟩
-  exact height_bound_mono6 ((PureShimuraBounds2.K.degreeBlock (K := ℂ) (hFrame7 B) 30 (b := (1 + (criterion_of_coordinate_denominators α - 1) * D.pm y).det) :) ()) (scale_le_next_iterate _ 30)
+  have : smallCols ℂ (hFrame7 B) (ratMatrixToComplex α) 0 := ⟨fun i => height_bound_iterate (P.height_bound_map (Rat.castHom ℂ) (s i.1 i.2.1))⟩
+  exact height_bound_mono6 ((PureShimuraBounds2.K.degreeBlock (K := ℂ) (hFrame7 B) 30 (b := (1 + (ratMatrixToComplex α - 1) * D.pm y).det) :) ()) (scale_le_next_iterate _ 30)
 
 theorem adjoin_bounded_elements_mono (e : R ≤ R') : ValuedField R ≤ ValuedField R' := IntermediateField.adjoin.mono _ _ _ fun _ h => height_bound_mono6 h e
 theorem HasBoundedDegreeAndSpanningSet.up {K} (h : HasBoundedDegreeAndSpanningSet K R) (e : R ≤ R') : HasBoundedDegreeAndSpanningSet K R' := ⟨h.1, h.2.1.trans e, h.2.2.imp fun _ h => ⟨h.1.trans e, h.2⟩⟩

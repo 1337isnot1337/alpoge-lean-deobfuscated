@@ -149,7 +149,7 @@ end DefectSummation
 namespace DefectSummation
 
 theorem exists_neg_saturated_height_bound2 : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (Hp : ℕ), 1 ≤ Hp →
-    ∀ e : ℕ, 1 ≤ e → e ≤ 2 * E.degree2 → -h.normalizedDegreeScore (E.product_le_saturatedFamily e e) ≤ scaledExpansionCost h c E Hp := by
+    ∀ e : ℕ, 1 ≤ e → e ≤ 2 * E.degree2 → -h.normalizedDegreeScore (E.shiftPreimageFamily e e) ≤ scaledExpansionCost h c E Hp := by
   obtain ⟨c1, hc1, hFirstBound⟩ := exists_score_bound_by_shift_span h
   obtain ⟨c2, hSpanConstantBound, hSpan⟩ := exists_generated_height_bound h
   obtain ⟨zeroOffConstant, hc3, hZeroOff⟩ := exists_neg_saturated_height_bound h
@@ -159,7 +159,7 @@ theorem exists_neg_saturated_height_bound2 : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : �
   have a2 := hSpan E e he1 heLeTwiceRadius
   have a3 := hZeroOff E e he1 heLeTwiceRadius
   have hR : (0 : ℝ) ≤ 2 * (E.degree2 : ℝ) + 1 := by positivity
-  have hScaledNegBound : (2 * (E.degree2 : ℝ) + 1) * -h.normalizedDegreeScore (E.product_le_sections e) ≤ (2 * (E.degree2 : ℝ) + 1) * expansionHeightBound h zeroOffConstant E :=
+  have hScaledNegBound : (2 * (E.degree2 : ℝ) + 1) * -h.normalizedDegreeScore (E.sectionSubmodule e) ≤ (2 * (E.degree2 : ℝ) + 1) * expansionHeightBound h zeroOffConstant E :=
     mul_le_mul_of_nonneg_left a3 hR
   have hZeroOffEstimate := mul_heightBound_le_scaledCost h (c := zeroOffConstant) E hHp
   have b1 := scaledExpansionCost_one_le h hc1 E hHp
@@ -172,9 +172,9 @@ end DefectSummation
 theorem exists_sum_eval_dim_defect_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (Hp : ℕ), p ≠ 0 → 1 ≤ Hp →
     NumberField.house (p.1 : L) ≤ Hp → NumberField.house (p.2 : L) ≤ Hp →
     ∀ e : ℕ, 1 ≤ e → e ≤ 2 * E.degree2 → ∀ s : Finset (Place2 L),
-      ∑ q ∈ s, (FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
+      ∑ q ∈ s, (FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
         FiniteRankModel.size2 (M := (h.A.res q.1.P).M)
-          (((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))) * h.logPrimeWeight q ≤
+          (((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))) * h.logPrimeWeight q ≤
         scaledExpansionCost h c E Hp := by
   obtain ⟨regularityConstant, hRegularityConstantBound, hreg⟩ := TraceBounds2.exists_coord_matrix_entry_bound h
   obtain ⟨negativityConstant, hNegativityConstantBound, hneg⟩ := DefectSummation.exists_neg_saturated_height_bound2 h
@@ -182,19 +182,19 @@ theorem exists_sum_eval_dim_defect_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ
   have hLogConstNonneg : 0 ≤ Real.log regularityConstant := Real.log_nonneg hRegularityConstantBound
   refine ⟨2 * Real.log regularityConstant + 8 * Real.log (Fintype.card h.D) + 10 + negativityConstant, by linarith,
     fun {k} E p Hp _ hHp h1 h2 e he1 heLeTwiceRadius s => ?_⟩
-  have hw : h.W.Generated (E.product_le_saturatedFamily e e) := (E.toData2.word_saturatedFamily_and_sections (fun v b => (E.fin v).2 b) e e).1
+  have hw : h.W.Generated (E.shiftPreimageFamily e e) := (E.toData2.word_saturatedFamily_and_sections (fun v b => (E.fin v).2 b) e e).1
   let t : Matrix Unit (Fin e) (𝓞 L) := LocalModels.evalRow p e
   have htF : (toF t : Matrix Unit (Fin e) L) = LocalModels.evalRow ((p.1 : L), (p.2 : L)) e := by
     ext u i
     simp [t, toF, LocalModels.evalRow]
-  have hcol : ∑ q ∈ s, (FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
+  have hcol : ∑ q ∈ s, (FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
         FiniteRankModel.size2 (M := (h.A.res q.1.P).M)
-          (((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))) * h.logPrimeWeight q ≤
-      h.A.tau2 (reg2 h.ω t) (h.e (Fin e) (E.product_le_saturatedFamily e e)) / Fintype.card h.D := by
-    refine le_trans (Finset.sum_le_sum fun q _ => ?_) (DefectSummation.sum_tau_le_global h (E.product_le_saturatedFamily e e) hw t s)
+          (((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))) * h.logPrimeWeight q ≤
+      h.A.tau2 (reg2 h.ω t) (h.e (Fin e) (E.shiftPreimageFamily e e)) / Fintype.card h.D := by
+    refine le_trans (Finset.sum_le_sum fun q _ => ?_) (DefectSummation.sum_tau_le_global h (E.shiftPreimageFamily e e) hw t s)
     have hwt : 0 ≤ h.logPrimeWeight q := div_nonneg (Real.log_natCast_nonneg _) (Nat.cast_nonneg _)
     have hMapTEq : t.map q.1.ι = LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e := DefectSummation.evalRow_map _ p e
-    have hq := DefectSummation.dim_map_reduction_defect h q (E.product_le_saturatedFamily e e) hw t
+    have hq := DefectSummation.dim_map_reduction_defect h q (E.shiftPreimageFamily e e) hw t
     rw [htF, hMapTEq] at hq
     exact mul_le_mul_of_nonneg_right hq hwt
   have hOneLeHp : (1 : ℝ) ≤ Hp := by exact_mod_cast hHp
@@ -213,13 +213,13 @@ theorem exists_sum_eval_dim_defect_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ
       _ = (Hp : ℝ) ^ (e - 1) := by rw [← pow_add, hi]
   have hRegBound := hreg t _ hHouseBound
   have hBoundPos : 0 < regularityConstant * (Hp : ℝ) ^ (e - 1) := mul_pos (by linarith) (pow_pos (by linarith) _)
-  have hExtBound := h.toExt.score_kernel_image_bound (E.product_le_saturatedFamily e e) hw t hBoundPos hRegBound
+  have hExtBound := h.toExt.score_kernel_image_bound (E.shiftPreimageFamily e e) hw t hBoundPos hRegBound
   rw [htF] at hExtBound
-  have hk : h.W.Generated (E.product_le_saturatedFamily e e ⊓ (⊥ : h.W.M.Sub Unit).comap2 (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) :=
+  have hk : h.W.Generated (E.shiftPreimageFamily e e ⊓ (⊥ : h.W.M.Sub Unit).comap2 (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) :=
     SubmoduleModel.Generated.inf hw (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot _))
   have hK := h.toExt.frobeniusFamilyScore_nonpos _ hk
   have hI := h.toExt.frobeniusFamilyScore_nonpos _ (SubmoduleModel.Generated.map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e) hw)
-  have hlg : FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) ≤ 1 := by
+  have hlg : FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) ≤ 1 := by
     calc _ ≤ FiniteRankModel.size2 (⊤ : h.W.M.Sub Unit) := FiniteRankModel.dim_strictMono.monotone le_top
       _ = 1 := by rw [FiniteRankModel.dim_top, h.W.mass]; simp
   have hLogMulEq : Real.log (regularityConstant * (Hp : ℝ) ^ (e - 1)) = Real.log regularityConstant + ((e - 1 : ℕ) : ℝ) * Real.log Hp := by
@@ -241,7 +241,7 @@ theorem exists_sum_eval_dim_defect_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ
   have hLogHpNonneg : 0 ≤ Real.log Hp := Real.log_nonneg hOneLeHp
   have hPowLogLe : ((e - 1 : ℕ) : ℝ) * Real.log Hp ≤ 2 * ((E.degree2 : ℝ) + 1) * Real.log Hp :=
     mul_le_mul_of_nonneg_right hem hLogHpNonneg
-  have hMapBound : FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) *
+  have hMapBound : FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) *
       Real.log (regularityConstant * (Hp : ℝ) ^ (e - 1)) ≤ 1 * Real.log (regularityConstant * (Hp : ℝ) ^ (e - 1)) :=
     mul_le_mul_of_nonneg_right hlg hLogBoundNonneg
   have hdt : 2 * ((e : ℝ) + 1) * Real.log (Fintype.card h.D) ≤

@@ -35,51 +35,51 @@ private theorem coeffwise_derivative_mul (u v : K[X][X]) : coeffwiseDerivative2 
 private theorem coeffwise_derivative_const (f : K[X]) : coeffwiseDerivative2 (C f) = C (derivative f) := by
   ext1 n; rw [coeff_coeffwise_derivative2, coeff_C, coeff_C]; split_ifs <;> simp
 
-private theorem wronskian_bracket_add (G u v : K[X][X]) : cast_finrank_pos G (u + v) = cast_finrank_pos G u + cast_finrank_pos G v := by
-  simp only [cast_finrank_pos, coeffwise_derivative_add, derivative_add]; ring
+private theorem wronskian_bracket_add (G u v : K[X][X]) : polyJacobian G (u + v) = polyJacobian G u + polyJacobian G v := by
+  simp only [polyJacobian, coeffwise_derivative_add, derivative_add]; ring
 
-private theorem wronskian_bracket_sub (G u v : K[X][X]) : cast_finrank_pos G (u - v) = cast_finrank_pos G u - cast_finrank_pos G v := by
-  simp only [cast_finrank_pos, sub_eq_add_neg, coeffwise_derivative_add, coeffwise_derivative_neg, derivative_add, derivative_neg]; ring
+private theorem wronskian_bracket_sub (G u v : K[X][X]) : polyJacobian G (u - v) = polyJacobian G u - polyJacobian G v := by
+  simp only [polyJacobian, sub_eq_add_neg, coeffwise_derivative_add, coeffwise_derivative_neg, derivative_add, derivative_neg]; ring
 
-private theorem wronskian_bracket_zero (G : K[X][X]) : cast_finrank_pos G 0 = 0 := by
+private theorem wronskian_bracket_zero (G : K[X][X]) : polyJacobian G 0 = 0 := by
   have h := wronskian_bracket_add G 0 0
   rw [add_zero] at h
   linear_combination -h
 
 private theorem wronskian_bracket_sum (G : K[X][X]) (s : Finset ℕ) (f : ℕ → K[X][X]) :
-    cast_finrank_pos G (∑ i ∈ s, f i) = ∑ i ∈ s, cast_finrank_pos G (f i) := by
+    polyJacobian G (∑ i ∈ s, f i) = ∑ i ∈ s, polyJacobian G (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp only [Finset.sum_empty, wronskian_bracket_zero]
   | insert j s hj ih => rw [Finset.sum_insert hj, Finset.sum_insert hj, wronskian_bracket_add, ih]
 
-private theorem wronskian_bracket_mul2 (G u v : K[X][X]) : cast_finrank_pos G (u * v) = cast_finrank_pos G u * v + u * cast_finrank_pos G v := by
-  simp only [cast_finrank_pos, coeffwise_derivative_mul, derivative_mul]; ring
+private theorem wronskian_bracket_mul2 (G u v : K[X][X]) : polyJacobian G (u * v) = polyJacobian G u * v + u * polyJacobian G v := by
+  simp only [polyJacobian, coeffwise_derivative_mul, derivative_mul]; ring
 
-private theorem wronskian_bracket_self (G : K[X][X]) : cast_finrank_pos G G = 0 := by
-  simp only [cast_finrank_pos]; ring
+private theorem wronskian_bracket_self (G : K[X][X]) : polyJacobian G G = 0 := by
+  simp only [polyJacobian]; ring
 
-private theorem wronskian_bracket_const (G : K[X][X]) (f : K[X]) : cast_finrank_pos G (C f) = derivative G * C (derivative f) := by
-  simp only [cast_finrank_pos, coeffwise_derivative_const, derivative_C, mul_zero, sub_zero]
+private theorem wronskian_bracket_const (G : K[X][X]) (f : K[X]) : polyJacobian G (C f) = derivative G * C (derivative f) := by
+  simp only [polyJacobian, coeffwise_derivative_const, derivative_C, mul_zero, sub_zero]
 
 private theorem wronskian_bracket_pow_succ2 (G u : K[X][X]) (k : ℕ) :
-    cast_finrank_pos G (u ^ (k + 1)) = ((k + 1 : ℕ) : K[X][X]) * u ^ k * cast_finrank_pos G u := by
+    polyJacobian G (u ^ (k + 1)) = ((k + 1 : ℕ) : K[X][X]) * u ^ k * polyJacobian G u := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, wronskian_bracket_mul2, ih]; push_cast; ring
 
-private theorem wronskian_bracket_pow_char (p : ℕ) [Fact p.Prime] [CharP K p] (G u : K[X][X]) : cast_finrank_pos G (u ^ p) = 0 := by
+private theorem wronskian_bracket_pow_char (p : ℕ) [Fact p.Prime] [CharP K p] (G u : K[X][X]) : polyJacobian G (u ^ p) = 0 := by
   obtain ⟨k, hk⟩ : ∃ k, p = k + 1 := ⟨p - 1, (Nat.succ_pred_eq_of_pos (Fact.out : p.Prime).pos).symm⟩
   have h0 : ((k + 1 : ℕ) : K[X][X]) = 0 := by rw [← hk]; exact CharP.cast_eq_zero _ p
   rw [hk, wronskian_bracket_pow_succ2, h0, zero_mul, zero_mul]
 
-private theorem dvd_wronskian_bracket_of_dvd2 (G w : K[X][X]) (h : G ∣ w) : G ∣ cast_finrank_pos G w := by
+private theorem dvd_wronskian_bracket_of_dvd2 (G w : K[X][X]) (h : G ∣ w) : G ∣ polyJacobian G w := by
   obtain ⟨v, rfl⟩ := h
   rw [wronskian_bracket_mul2, wronskian_bracket_self, zero_mul, zero_add]
   exact dvd_mul_right G _
 
 private theorem wronskian_bracket_const_mul_x_pow_char_mul (p : ℕ) [Fact p.Prime] [CharP K p] (G : K[X][X]) (f : K[X]) (i : ℕ) :
-    cast_finrank_pos G (C f * X ^ (p * i)) = derivative G * C (derivative f) * X ^ (p * i) := by
+    polyJacobian G (C f * X ^ (p * i)) = derivative G * C (derivative f) * X ^ (p * i) := by
   rw [wronskian_bracket_mul2, wronskian_bracket_const, show (X : K[X][X]) ^ (p * i) = (X ^ i) ^ p from pow_mul' _ _ _, wronskian_bracket_pow_char p]
   ring
 
@@ -226,12 +226,12 @@ theorem differential_nondivisibility : differentialNondivisibility := by
     have h0 : ((p : ℕ) : K[X][X]) = 0 := CharP.cast_eq_zero _ p
     rw [hk] at h0; push_cast at h0 ⊢; linear_combination h0
   set u := R * R' ^ (p - 1) * S ^ p with hu
-  have hdu : cast_finrank_pos G u = S ^ p * R' ^ k * (R' * cast_finrank_pos G R - R * cast_finrank_pos G R') := by
+  have hdu : polyJacobian G u = S ^ p * R' ^ k * (R' * polyJacobian G R - R * polyJacobian G R') := by
     rw [hu, hPredEq, wronskian_bracket_mul2, wronskian_bracket_pow_char p, wronskian_bracket_mul2, wronskian_bracket_pow_succ2]
-    linear_combination (R * R' ^ k * cast_finrank_pos G R' * S ^ p) * hcast
-  have hGDvd : G ∣ cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p := by
-    have e : cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p =
-        S ^ p * R' ^ k * (R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2) +
+    linear_combination (R * R' ^ k * polyJacobian G R' * S ^ p) * hcast
+  have hGDvd : G ∣ polyJacobian G u - derivative G * htPos2 p * C n ^ p := by
+    have e : polyJacobian G u - derivative G * htPos2 p * C n ^ p =
+        S ^ p * R' ^ k * (R' * polyJacobian G R - R * polyJacobian G R' - derivative G * htPos2 p * R' ^ 2) +
           derivative G * htPos2 p * ((R' * S) ^ p - C n ^ p) := by
       have hPowSplit : R' ^ p = R' ^ k * R' ^ 2 := by rw [hk, pow_add]
       rw [hdu, mul_pow, hPowSplit]; ring
@@ -249,9 +249,9 @@ theorem differential_nondivisibility : differentialNondivisibility := by
       refine congrArg (C (h ^ p) * u - ·) (Finset.sum_congr rfl (fun i _ => ?_))
       simp only [f', map_mul]; ring
     rw [e]; exact dvd_mul_of_dvd_right hf _
-  have hGDvdSum : G ∣ C (h ^ p) * cast_finrank_pos G u -
+  have hGDvdSum : G ∣ C (h ^ p) * polyJacobian G u -
       ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i) := by
-    have hEvalZero : cast_finrank_pos G (C (h ^ p)) = 0 := by rw [map_pow]; exact wronskian_bracket_pow_char p G _
+    have hEvalZero : polyJacobian G (C (h ^ p)) = 0 := by rw [map_pow]; exact wronskian_bracket_pow_char p G _
     have := dvd_wronskian_bracket_of_dvd2 G _ hGDvdScaledUSubSum
     rwa [wronskian_bracket_sub, wronskian_bracket_mul2, wronskian_bracket_sum, hEvalZero, zero_mul, zero_add,
       Finset.sum_congr rfl (fun i _ => wronskian_bracket_const_mul_x_pow_char_mul p G (f' i) i)] at this
@@ -259,8 +259,8 @@ theorem differential_nondivisibility : differentialNondivisibility := by
       C (h ^ p * X ^ (p - 1) * n ^ p)) := by
     have e : derivative G * (∑ i ∈ Finset.range N, C (derivative (f' i)) * X ^ (p * i) -
         C (h ^ p * X ^ (p - 1) * n ^ p)) =
-        C (h ^ p) * (cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p) -
-          (C (h ^ p) * cast_finrank_pos G u - ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i)) := by
+        C (h ^ p) * (polyJacobian G u - derivative G * htPos2 p * C n ^ p) -
+          (C (h ^ p) * polyJacobian G u - ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i)) := by
       have hs : ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i) =
           derivative G * ∑ i ∈ Finset.range N, C (derivative (f' i)) * X ^ (p * i) := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => mul_assoc _ _ _

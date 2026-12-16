@@ -17,8 +17,8 @@ open BoundedIntegralClosure (AlgebraicIntegers bounded_integrality_closure)
 open Closure4 (boundedIntegral_mono)
 open Siegel2.F (AlgNumbers)
 theorem det_functional_matrix_mul {D : Datum2} {β cd} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j))
-    (T : Matrix (Fin (domainComplexDimension D + 1)) (Fin (domainComplexDimension D + 1)) ℂ) {y} (hy : y ∈ D.X) : local_constancy_of_analytic_ring D β (fun x => T *ᵥ s x) y = T.det * local_constancy_of_analytic_ring D β s y := by
-  rw [local_constancy_of_analytic_ring, local_constancy_of_analytic_ring, ← det_mul]
+    (T : Matrix (Fin (domainComplexDimension D + 1)) (Fin (domainComplexDimension D + 1)) ℂ) {y} (hy : y ∈ D.X) : directionalJetDet D β (fun x => T *ᵥ s x) y = T.det * directionalJetDet D β s y := by
+  rw [directionalJetDet, directionalJetDet, ← det_mul]
   exact congrArg det (Matrix.ext fun j i => i.cases rfl fun i => c.derivation_linear_combination h (T j) hy i)
 def auxiliaryBound6 {R : Type} [Semiring R] (e c c' : ℕ) (Y : R) : R := (Y + 2) ^ c + 2 + (Y * (e + 1) + 1) + (Y + Y + (Y * (e + 1) + 1) + 2) ^ c'
 def boundPolynomial (e c : ℕ) (Y : ℝ) : ℝ := e * (Y + 2) ^ c + (Y + (Y + Y) + 2) ^ c + (Y + (Y * (e + 1) + 1) * (e + 1 + (Y + 2) ^ c))
@@ -72,7 +72,7 @@ theorem main_statement_of_hypotheses (bs : ThetaBaseExistence) (monoElt : ModelC
   obtain ⟨A, hAEntriesAlgebraic, e1⟩ : ∃ A : Fin (domainComplexDimension D + 1) → Fin r → ℂ, (∀ j i, A j i ∈ AlgNumbers) ∧ ∀ y, linearCoordinates z A y = T'.map Int.cast *ᵥ s y :=
     ⟨fun j i => (T' * A₀) j i, fun _ _ => intCast_mem _ _, fun y => ((congrArg _ (a2 y)).trans (mm T' A₀ _)).symm⟩
   have e2 : ∀ y, s y = T.map Int.cast *ᵥ linearCoordinates z A y := fun y => by rw [e1, hMulVecLeftInverse]
-  have hValuesEqOnX : ∀ y ∈ D.X, local_constancy_of_analytic_ring D β (linearCoordinates z A) y = local_constancy_of_analytic_ring D β s y := fun y m => by
+  have hValuesEqOnX : ∀ y ∈ D.X, directionalJetDet D β (linearCoordinates z A) y = directionalJetDet D β s y := fun y m => by
     rw [funext e2, det_functional_matrix_mul cc (fun j => (combination_homogeneous E A j).1.1) _ m, ← Int.cast_det, t2, Int.cast_one, one_mul]
   have hYCastNonneg : (0 : ℝ) ≤ Y := Y.cast_nonneg
   have hScaledWLeScaledY : w * (domainComplexDimension D + 1) + 1 ≤ Y * (domainComplexDimension D + 1) + 1 := Nat.succ_le_succ (Nat.mul_le_mul_right _ (by omega))
@@ -100,18 +100,18 @@ theorem main_statement_of_hypotheses (bs : ThetaBaseExistence) (monoElt : ModelC
   rw [adjugateTracePairing, show auxiliaryBound6 (domainComplexDimension D) (c₂ (domainComplexDimension D)) c₃ (Y : ℝ) = (auxiliaryBound6 (domainComplexDimension D) (c₂ (domainComplexDimension D)) c₃ Y : ℕ) by simp [auxiliaryBound6]] at hYUpperBound
   generalize auxiliaryBound6 (domainComplexDimension D) (c₂ (domainComplexDimension D)) c₃ Y = Q at *
   generalize boundPolynomial (domainComplexDimension D) (c₂ (domainComplexDimension D)) Y = B₃ at *
-  have hCoordinateSpec := fun y (v : zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) y) k (t : AlgNumbers) (o : Option _) f =>
-    hRowSchedule D r M w z Δ hn hM E A M k (fun x => t * o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) y hZASpec M0 dvd_rfl f
+  have hCoordinateSpec := fun y (v : zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * directionalJetDet D β (linearCoordinates z A) x ^ w) (z x)) y) k (t : AlgNumbers) (o : Option _) f =>
+    hRowSchedule D r M w z Δ hn hM E A M k (fun x => t * o.elim (lam * directionalJetDet D β (linearCoordinates z A) x ^ w) (z x)) y hZASpec M0 dvd_rfl f
       (v.isBetweenAt_of_affine 1 (fun o' : Option _ => o'.elim (C t * X o) fun j => ∑ i, C ⟨_, hAEntriesAlgebraic j i⟩ * X (some i)) 0 (by simp) v.1 fun x m =>
         ⟨m, by simp, fun o' => by
           cases o' <;> simp only [Option.elim_none, Option.elim_some, map_sum, map_mul, aeval_C, aeval_X, map_one, one_pow, div_one] <;> rfl⟩)
   have f1 : ∀ (t : ℂ) i, D.IsAutomorphicForm M (w * 1) fun x => t * z x i := fun t i => homogeneous_const_mul t ((mul_one w).symm ▸ E.coordForm i)
-  have hLambdaMulPowNeZero : ∀ y, zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) y → lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w ≠ 0 :=
+  have hLambdaMulPowNeZero : ∀ y, zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * directionalJetDet D β (linearCoordinates z A) x ^ w) (z x)) y → lam * directionalJetDet D β (linearCoordinates z A) y ^ w ≠ 0 :=
     fun y v u => mul_ne_zero hLambdaCondition (pow_ne_zero w (hValuesEqOnX _ EntrywiseAnalyticAt.P.base_point_mem_domain ▸ right_ne_zero_of_mul (hAuxSpec _ EntrywiseAnalyticAt.P.base_point_mem_domain ▸ hEvalNeZero)))
       ((aeval_X _ none).symm.trans (v.2 (X none) ((aeval_X _ none).trans u) _ EntrywiseAnalyticAt.P.base_point_mem_domain))
   have := liftData7.countable4
   have := liftData7.countable_mvPolynomial2 (Option (Fin r)) AlgNumbers
-  obtain ⟨y₀, v₀⟩ : ∃ y, zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) y :=
+  obtain ⟨y₀, v₀⟩ : ∃ y, zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * directionalJetDet D β (linearCoordinates z A) x ^ w) (z x)) y :=
     cc.modelPoint _ (analytic_eval (algebraMap AlgNumbers ℂ) fun o : Option _ => o.rec hLambdaMulPow.1.1 fun i => (E.coordForm i).1.1)
   obtain ⟨s0, ind, hBaseCoordinateSpec⟩ := hCoordinateSpec y₀ v₀ _ ⟨_, hBoundImpliesAlgebraic hSecondCoeffBound⟩ none (homogeneous_const_mul _ hLambdaMulPow)
   have al : ∀ i o, firstRadius Q (extendProfiles (linearCoordinates z A y₀)) (chartCoordinates5 w z β A lam d₁ d₂ i y₀ o) ∧ IntegralRootBound B₃ Q (chartCoordinates5 w z β A lam d₁ d₂ i y₀ o) (extendProfiles (linearCoordinates z A y₀)) := by
@@ -173,9 +173,9 @@ theorem main_statement_of_hypotheses (bs : ThetaBaseExistence) (monoElt : ModelC
     refine heightBoundedAtRoots_mono ((congrArg (HeightBoundedAtRoots q _ _ w) ?_).mp a) (by linarith)
     change _ * φ (d i * (d₁ * z y₀ i / _ / (d₂ * _ / _ ^ _))) = _
     rw [map_mul, map_div₀, map_div₀, map_div₀, map_pow, map_mul, map_mul φ d₂, hPhiMapSum, hPhiSpec _ (hBoundImpliesAlgebraic hFirstCoeffBound), hPhiSpec _ (hBoundImpliesAlgebraic hSecondCoeffBound), hPhiSpec _ (hBoundImpliesAlgebraic (d1 i)),
-      show φ (z y₀ i) = z y i from hPhiCoordinates (some i), show φ (lam * _) = lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w from hPhiCoordinates none,
+      show φ (z y₀ i) = z y i from hPhiCoordinates (some i), show φ (lam * _) = lam * directionalJetDet D β (linearCoordinates z A) y ^ w from hPhiCoordinates none,
       ← Finset.prod_erase_mul _ _ (Finset.mem_univ i)]
-    generalize lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w = G, linearCoordinates z A y 0 = t at g1 s1
+    generalize lam * directionalJetDet D β (linearCoordinates z A) y ^ w = G, linearCoordinates z A y 0 = t at g1 s1
     field_simp
     ring
 

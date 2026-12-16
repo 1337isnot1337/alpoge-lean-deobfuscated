@@ -28,7 +28,7 @@ theorem hundred_le_lam : ∃ 𝔮, IsAdmissibleExtension 𝔮 T ∧ 𝔥 ≤ �
   let ⟨_, hp, h⟩ := (l.hMatrixInput g r).2.1
   ⟨_, (h T a.1).1.admissible_inf_normalizer l a, le_inf (fun A m => (hp A).2 (a.2.1 A m)) 𝔥.le_normalizer, inf_le_right⟩
 include G l a in
-theorem mem_of_mem_closure2 : ∀ q ∈ siegelBlockMatrices g r, q ∈ closure (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) → q ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T) := by
+theorem mem_of_mem_closure2 : ∀ q ∈ siegelBlockMatrices g r, q ∈ closure (orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)) → q ∈ orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T) := by
   intro q hq cl
   obtain ⟨𝔮, cartanForm_map_one, complement_mul_add, hQSpec⟩ := hundred_le_lam l a
   obtain ⟨m1, hRhoInvMul, -, hMul⟩ := l.orbitEquiv g r g r
@@ -57,7 +57,7 @@ theorem mem_of_mem_closure2 : ∀ q ∈ siegelBlockMatrices g r, q ∈ closure (
 
 include G l k b1 b a
 theorem gen (K : Subfield ℂ) [Countable K] :
-    ∃ x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, hFinMod 𝔥 T ≤ growthRate K (co M x) ∧ scheme_bound_of_auxiliary_inputs 𝔥 T ⊆ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) K x := by
+    ∃ x ∈ lieLocus 𝔥 T, hFinMod 𝔥 T ≤ growthRate K (co M x) ∧ lieLocus 𝔥 T ⊆ F.pointClosureOver (siegelBlockMatrices g r) (co M) K x := by
   obtain ⟨D, Φ, Ξ, h⟩ := l.dataExists g r 𝔥 T a
   obtain ⟨op, hOpen17, z, -, im⟩ := h.op
   have hAnalytic2 : ∀ P, AnalyticOnNhd ℂ (fun w => eval (co M (Φ w)) P) D := fun P w hw =>
@@ -66,8 +66,8 @@ theorem gen (K : Subfield ℂ) [Countable K] :
     (MvPolynomial.cardinalMk_le_max.trans (max_le (max_le Cardinal.mk_le_aleph0 Cardinal.mk_le_aleph0) le_rfl))
   obtain ⟨w₀, hw₀, gen⟩ := k.genericPoint3 _ D (Set.range fun Q w => eval (co M (Φ w)) (map K.subtype Q)) op
     (hOpen17.isConnected ⟨0, z⟩) (Set.countable_range _) (by rintro _ ⟨Q, rfl⟩; exact hAnalytic2 _)
-  have m₀ : Φ w₀ ∈ scheme_bound_of_auxiliary_inputs 𝔥 T := im.le ⟨_, hw₀, rfl⟩
-  have sub : scheme_bound_of_auxiliary_inputs 𝔥 T ⊆ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) K (Φ w₀) := fun x hx => ⟨hx.1, by
+  have m₀ : Φ w₀ ∈ lieLocus 𝔥 T := im.le ⟨_, hw₀, rfl⟩
+  have sub : lieLocus 𝔥 T ⊆ F.pointClosureOver (siegelBlockMatrices g r) (co M) K (Φ w₀) := fun x hx => ⟨hx.1, by
     rintro _ ⟨n, P, -, o, rfl⟩ e
     obtain ⟨Q, rfl⟩ := over_iff_exists_map.1 o
     obtain ⟨w, hw, rfl⟩ := im.ge hx
@@ -83,9 +83,9 @@ theorem gen (K : Subfield ℂ) [Countable K] :
     rw [← e']
     exact eval_ratio_vanish_transfer (sub hy.1) hy.2 j o e
 
-theorem exists_proportional_of_vanishing (K : Subfield ℂ) [Countable K] (r1 : ∀ x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, growthRate K (co M x) ≤ hFinMod 𝔥 T) (x : PreservesUpper g r M → ℂ) (o : IsAdapted 𝒯 x)
-    (hx : ∀ n (P : MvPolynomial (PreservesUpper g r M) ℂ), P.IsHomogeneous n → (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, eval (co M y) P = 0) → eval x P = 0) :
-    ∃ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, NonzeroScalarProportional (co M y) x := by
+theorem exists_proportional_of_vanishing (K : Subfield ℂ) [Countable K] (r1 : ∀ x ∈ lieLocus 𝔥 T, growthRate K (co M x) ≤ hFinMod 𝔥 T) (x : PreservesUpper g r M → ℂ) (o : IsAdapted 𝒯 x)
+    (hx : ∀ n (P : MvPolynomial (PreservesUpper g r M) ℂ), P.IsHomogeneous n → (∀ y ∈ lieLocus 𝔥 T, eval (co M y) P = 0) → eval x P = 0) :
+    ∃ y ∈ lieLocus 𝔥 T, NonzeroScalarProportional (co M y) x := by
   classical
   obtain ⟨⟨U, hU, xU⟩, hO⟩ := o
   obtain ⟨x₀, m₀, -, sub⟩ := gen G l k b1 b a K
@@ -96,8 +96,8 @@ theorem exists_proportional_of_vanishing (K : Subfield ℂ) [Countable K] (r1 : 
     analytic_at_mv_polynomial_eval2 (analytic_at_co_comp b1 (fun i j => h.hAnalytic2 i j w hw) (im.le ⟨w, hw, rfl⟩).1 M) P
   choose cc hcc using hO
   obtain ⟨c₀, hc⟩ : ∃ c₀, x c₀ ≠ 0 := ⟨_, hcc none⟩
-  let A := F.embed2 (co M) c₀ '' {y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T | co M y c₀ ≠ 0}
-  have mv : ∀ P, P ∈ vanishingIdeal ℂ A ↔ ∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, co M y c₀ ≠ 0 → eval (F.embed2 (co M) c₀ y) P = 0 := fun P =>
+  let A := F.embed2 (co M) c₀ '' {y ∈ lieLocus 𝔥 T | co M y c₀ ≠ 0}
+  have mv : ∀ P, P ∈ vanishingIdeal ℂ A ↔ ∀ y ∈ lieLocus 𝔥 T, co M y c₀ ≠ 0 → eval (F.embed2 (co M) c₀ y) P = 0 := fun P =>
     ⟨fun h y a b => h _ ⟨y, ⟨a, b⟩, rfl⟩, fun h _ ⟨y, a, e⟩ => e ▸ h y a.1 a.2⟩
   have hVanishEval : ∀ P ∈ vanishingIdeal ℂ A, eval (fun i => x i / x c₀) P = 0 := fun P h =>
     let ⟨n, Q, cartanForm_map_one, complement_mul_add⟩ := exists_homogenization13 P c₀
@@ -127,7 +127,7 @@ theorem exists_proportional_of_vanishing (K : Subfield ℂ) [Countable K] (r1 : 
       obtain ⟨K, K1, K2, hKSub⟩ := local_compact_nhds ((MvPolynomial.continuous_eval _).continuousAt.eventually_ne h0)
       obtain ⟨K', s1, s2, hProper⟩ := b.proper K hKSub fun y h =>
         ⟨⟨U, hU, Finset.prod_ne_zero_iff.2 ((hh y).1 (K2 h)).1⟩, fun o => ⟨_, ((hh y).1 (K2 h)).2 o⟩⟩
-      have : ∀ y, ∃ p, y ∈ K ∩ A → p ∈ K' ∧ p ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T) ∧ ∀ i, co M p i = y i * co M p c₀ := fun y => by
+      have : ∀ y, ∃ p, y ∈ K ∩ A → p ∈ K' ∧ p ∈ orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T) ∧ ∀ i, co M p i = y i * co M p c₀ := fun y => by
         by_cases h : y ∈ K ∩ A
         swap
         · exact ⟨T, fun a => (h a).elim⟩
@@ -166,18 +166,18 @@ theorem exists_proportional_of_vanishing (K : Subfield ℂ) [Countable K] (r1 : 
 
 
 theorem transcendence_degree_le_orbit_dim (gc : GaloisTransportExists) (hg : Good g M c 𝒯) {𝔮 ambientLie : Lie (g + r)} {𝔲 uPrime2 : Sub r} {a' : CoordinateFamily (g + r)} (sl : AdmissibleLieDecomposition 𝔮 𝔥 ambientLie uPrime2)
-    (u : modular_uniform_below_budget g 𝔲 ≤ 𝔥) (q : IsAdmissibleExtension 𝔮 T) (w : a' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T) (q' : IsAdmissibleExtension ambientLie a') {𝒬 : Finset (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ)}
+    (u : modular_uniform_below_budget g 𝔲 ≤ 𝔥) (q : IsAdmissibleExtension 𝔮 T) (w : a' ∈ lieLocus 𝔥 T) (q' : IsAdmissibleExtension ambientLie a') {𝒬 : Finset (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ)}
     (h1 : ∀ P ∈ 𝒬, (∀ m, P.coeff m ∈ F.AlgNumbers) ∧ ∃ n, P.IsHomogeneous n)
     (h2 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, (∀ P ∈ 𝒬, eval (fun i => co M p i.1 * co M p' i.2) P = 0) ↔
-      ∃ γ ∈ degree_closure_realization g r M, ∃ γ' ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧ IsAdmissibleExtension ambientLie (act2 γ'.1 p') ∧ act2 γ'.1 p' ∈ scheme_bound_of_auxiliary_inputs 𝔥 (act2 γ.1 p)) :
-    ∀ x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, growthRate (kerFixedField F.AlgNumbers (co M a')) (co M x) ≤ hFinMod 𝔥 T := by
+      ∃ γ ∈ degree_closure_realization g r M, ∃ γ' ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧ IsAdmissibleExtension ambientLie (act2 γ'.1 p') ∧ act2 γ'.1 p' ∈ lieLocus 𝔥 (act2 γ.1 p)) :
+    ∀ x ∈ lieLocus 𝔥 T, growthRate (kerFixedField F.AlgNumbers (co M a')) (co M x) ≤ hFinMod 𝔥 T := by
   intro x hx
   have x0 := co_ne_zero b hx.1
   obtain ⟨c₀, hc⟩ := Function.ne_iff.1 x0
   have hRank := countable_ratioField F.AlgNumbers (co M a')
   obtain ⟨j, hj⟩ := ((k.hRK _ _ (kerFixedField F.AlgNumbers (co M a')) _ _ x0 x0).1 c₀ hc _).1 le_rfl
   refine k.chartLift _ _ _ ((fun δ : SubFamily (g + r) => (fun y i => co M y (j i) / co M y c₀) ''
-    {y ∈ scheme_bound_of_auxiliary_inputs 𝔥 (act2 δ.1 a') | co M y c₀ ≠ 0}) '' {δ | IsAdmissibleExtension ambientLie (act2 δ.1 a')}) hRank ((Set.to_countable _).image _) ?_ fun t ht => ?_
+    {y ∈ lieLocus 𝔥 (act2 δ.1 a') | co M y c₀ ≠ 0}) '' {δ | IsAdmissibleExtension ambientLie (act2 δ.1 a')}) hRank ((Set.to_countable _).image _) ?_ fun t ht => ?_
   · rintro _ ⟨δ, (z : IsAdmissibleExtension ambientLie (act2 δ.1 a')), rfl⟩
     have hUp := z.up sl.le.2.2.1 q.2.1
     obtain ⟨D, Φ, Ξ, h⟩ := l.dataExists g r 𝔥 _ ((((l.hMatrixInput g r).2.2 _ z.1).2.2.2.1 𝔥 a.2.1).2 ((hUp.partner_le l).trans sl.le.2.1))

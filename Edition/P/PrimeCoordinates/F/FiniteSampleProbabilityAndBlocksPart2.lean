@@ -64,16 +64,16 @@ structure SignedDigitExpansion where
   I : Finset CoordSlot
 namespace SignedDigitExpansion
 def coord3 (B : SignedDigitExpansion) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOn B.I)
-def cast_val_of_dvd (B : SignedDigitExpansion) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOff B.I)
+def offBlockPartition (B : SignedDigitExpansion) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOff B.I)
 def Is {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Setoid.ker Z = B.coord3
 def refinesBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := B.coord3 ≤ Setoid.ker Z
-def isLocalOffBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Loc Z ∧ B.cast_val_of_dvd ≤ Setoid.ker Z
+def isLocalOffBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Loc Z ∧ B.offBlockPartition ≤ Setoid.ker Z
 def move (g : RenamingGroup) (B : SignedDigitExpansion) : SignedDigitExpansion := ⟨g * B.g, B.I⟩
 def copySupport (I : Finset CoordSlot) : SignedDigitExpansion := ⟨1, I⟩
 def Split2 (B B₁ B₂ : SignedDigitExpansion) : Prop :=
-  ∃ (g : RenamingGroup) (I₁ I₂ : Finset CoordSlot), Disjoint I₁ I₂ ∧ B₁.coord3 = (SignedDigitExpansion.mk g I₁).coord3 ∧ B₁.cast_val_of_dvd = (SignedDigitExpansion.mk g I₁).cast_val_of_dvd ∧
-    B₂.coord3 = (SignedDigitExpansion.mk g I₂).coord3 ∧ B₂.cast_val_of_dvd = (SignedDigitExpansion.mk g I₂).cast_val_of_dvd ∧
-    B.coord3 = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).coord3 ∧ B.cast_val_of_dvd = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).cast_val_of_dvd
+  ∃ (g : RenamingGroup) (I₁ I₂ : Finset CoordSlot), Disjoint I₁ I₂ ∧ B₁.coord3 = (SignedDigitExpansion.mk g I₁).coord3 ∧ B₁.offBlockPartition = (SignedDigitExpansion.mk g I₁).offBlockPartition ∧
+    B₂.coord3 = (SignedDigitExpansion.mk g I₂).coord3 ∧ B₂.offBlockPartition = (SignedDigitExpansion.mk g I₂).offBlockPartition ∧
+    B.coord3 = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).coord3 ∧ B.offBlockPartition = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).offBlockPartition
 end SignedDigitExpansion
 
 def digitIndex (q l : ℕ) : CoordSlot := (q - 2, l)

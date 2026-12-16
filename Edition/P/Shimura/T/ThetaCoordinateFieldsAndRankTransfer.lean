@@ -56,10 +56,10 @@ theorem homogeneous_eval_zero_iff_eventually {α : ι → ι' →₀ ℕ} {N k :
     {𝒰 : Ultrafilter ℕ} {u : ℕ → κ → ℂ} {v : ℕ → κ' → ℂ} {c c'} (h : IsAlgebraicUltralimit K 𝒰 (fun m => Sum.elim (fun i => u m i / u m c)
       fun i => v m i / v m c') (Sum.elim (fun i => x i / x c) fun i => x' i / x' c'))
     (ev : ∀ᶠ m in (𝒰 : Filter ℕ), u m c ≠ 0 ∧ v m c' ≠ 0) (h0 : x c ≠ 0) (hNeZero35 : x' c' ≠ 0) {P : MvPolynomial (ι × κ') ℂ}
-    (hP : P.IsHomogeneous k) (o : Over K P) : eval (commutatorPreimage_eq (degree_le_of_bounded_shear α fun i => x (π i) * t i) x') P = 0 ↔
-      ∀ᶠ m in (𝒰 : Filter ℕ), eval (commutatorPreimage_eq (degree_le_of_bounded_shear α fun i => u m (π i) * t i) (v m)) P = 0 := by
-  have e : ∀ (x : κ → ℂ) (y : κ' → ℂ), x c ≠ 0 → y c' ≠ 0 → (eval (commutatorPreimage_eq (degree_le_of_bounded_shear α fun i => x (π i) * t i) y) P = 0 ↔
-      eval (commutatorPreimage_eq (degree_le_of_bounded_shear α fun i => x (π i) / x c * t i) fun i => y i / y c') P = 0) := fun x y a b =>
+    (hP : P.IsHomogeneous k) (o : Over K P) : eval (commutatorPreimage_eq (monomialMap α fun i => x (π i) * t i) x') P = 0 ↔
+      ∀ᶠ m in (𝒰 : Filter ℕ), eval (commutatorPreimage_eq (monomialMap α fun i => u m (π i) * t i) (v m)) P = 0 := by
+  have e : ∀ (x : κ → ℂ) (y : κ' → ℂ), x c ≠ 0 → y c' ≠ 0 → (eval (commutatorPreimage_eq (monomialMap α fun i => x (π i) * t i) y) P = 0 ↔
+      eval (commutatorPreimage_eq (monomialMap α fun i => x (π i) / x c * t i) fun i => y i / y c') P = 0) := fun x y a b =>
     eq_zero_iff_of_proportional (θ := id) (K := Set.univ) ⟨k, P, hP, fun _ => trivial, rfl⟩ (proportional_product (proportional_homogeneous_monomials hN ⟨x c, a, funext fun i => by
       rw [Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_div_cancel₀ _ a]⟩) (proportional_div_coord b))
   have := h.polynomial_eval (fun i : ι × κ' => bind₁ (fun j => X (.inl (π j)) * C (t j)) (monomial (α i.1) 1) * X (.inr i.2))
@@ -70,7 +70,7 @@ theorem homogeneous_eval_zero_iff_eventually {α : ι → ι' →₀ ℕ} {N k :
 end
 
 theorem extended_theta_ratio_fields (a : OptimalSubvarietyInputs) {g r M n k : ℕ} {c 𝒯} (hg : Good g M c 𝒯) {𝔲 : MixedShimura2.Sub r} {otherSub : MixedShimura2.Sub (r + n)} (D : MixedShimura2.AsympMonotone g r M 𝔲)
-    (D' : MixedShimura2.AsympMonotone g (r + n) M otherSub) (hu : ∀ S', S' ∈ otherSub ↔ ∃ S ∈ 𝔲, S' = (cast_finrank_pos r n)ᵀ * S * cast_finrank_pos r n) {κ w : Fin n → ℂ}
+    (D' : MixedShimura2.AsympMonotone g (r + n) M otherSub) (hu : ∀ S', S' ∈ otherSub ↔ ∃ S ∈ 𝔲, S' = (leftProjMatrix r n)ᵀ * S * leftProjMatrix r n) {κ w : Fin n → ℂ}
     (hw : ∀ j, ex (w j / 2) = κ j + k) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hX : copyIndex T w ∈ siegelBlockMatrices g (r + n)) :
     (∀ j, κ j ∈ kerFixedField AlgNumbers (D'.θ (copyIndex T w))) ∧ ∀ E, (∀ i i', D.θ T i' / D.θ T i ∈ kerFixedField E (D'.θ (copyIndex T w))) ∧
       ((∀ j, κ j ∈ E) → ∀ i i', D'.θ (copyIndex T w) i' / D'.θ (copyIndex T w) i ∈ kerFixedField E (D.θ T)) := by
@@ -79,7 +79,7 @@ theorem extended_theta_ratio_fields (a : OptimalSubvarietyInputs) {g r M n k : �
   obtain ⟨c₀, h₀⟩ := ((a.b.hMLeB2 g r M c 𝒯 hg).off T hT).2 none
   refine ⟨fun j => ?_, fun E => ⟨fun i i' => ?_, fun hE i i' => ?_⟩⟩
   · let o : UpperIndex (r + n) := some ⟨(Fin.natAdd r j, Fin.natAdd r j), le_rfl⟩
-    have v1 : ∀ i, mul_vec_eq_of_cm_fixed_torsion o (Fin.castAdd n i) = mul_vec_eq_of_cm_fixed_torsion none i := fun i => by simp [o, mul_vec_eq_of_cm_fixed_torsion, castAdd_ne_natAdd2]
+    have v1 : ∀ i, pairIndicator o (Fin.castAdd n i) = pairIndicator none i := fun i => by simp [o, pairIndicator, castAdd_ne_natAdd2]
     have := monomial_ratio_mem_fixedField D' AlgNumbers hX (β := Finsupp.single (o, c₀) 1) (β' := Finsupp.single (none, c₀) 1)
       ⟨by simp, fun S' hS' => by
         obtain ⟨S, -, rfl⟩ := (hu S').1 hS'
@@ -87,10 +87,10 @@ theorem extended_theta_ratio_fields (a : OptimalSubvarietyInputs) {g r M n k : �
         simp only [v1]; rfl⟩
     simp only [monomialEval2, Finsupp.prod_single_index, pow_zero, pow_one] at this
     rw [theta_coord_copyIndex a.l a.b.hB1 hT _ v1, theta_coord_copyIndex a.l a.b.hB1 hT _ (o₁ := none) (fun _ => rfl), mul_div_mul_left _ _ h₀,
-      Finset.prod_eq_single j (fun j' _ h => by simp [o, mul_vec_eq_of_cm_fixed_torsion, h, ex]) (by simp)] at this
-    have e1 : mul_vec_eq_of_cm_fixed_torsion o (Fin.natAdd r j) = 1 := by simp [o, mul_vec_eq_of_cm_fixed_torsion]
+      Finset.prod_eq_single j (fun j' _ h => by simp [o, pairIndicator, h, ex]) (by simp)] at this
+    have e1 : pairIndicator o (Fin.natAdd r j) = 1 := by simp [o, pairIndicator]
     simp only [e1, Rat.cast_one, one_mul, mul_one, hw] at this
-    simp only [mul_vec_eq_of_cm_fixed_torsion, Option.elim, Rat.cast_zero, zero_mul, zero_div, ex, mul_zero, Complex.exp_zero,
+    simp only [pairIndicator, Option.elim, Rat.cast_zero, zero_mul, zero_div, ex, mul_zero, Complex.exp_zero,
       Finset.prod_const_one, div_one] at this
     simpa using sub_mem this (natCast_mem _ k)
   · have := monomial_ratio_mem_fixedField D' E hX (weightCompatible_mapDomain (fun x => (ι x.1, x.2)) (fun S' hS' => by
@@ -103,8 +103,8 @@ theorem extended_theta_ratio_fields (a : OptimalSubvarietyInputs) {g r M n k : �
   · have := monomial_ratio_mem_fixedField D E hT (weightCompatible_mapDomain (fun x => (ρ x.1, x.2)) (fun S hS =>
       ⟨_, (hu _).2 ⟨S, hS, rfl⟩, fun x => by rw [quadratic_form_pull (embedMatrix_apply n)]; simp only [hρ]⟩) (D'.hom i' i))
     have e : co M (copyIndex T w) = fun x => co M T (ρ x.1, x.2) * _ := funext fun x => theta_coord_copyIndex a.l a.b.hB1 hT _ (hρ x.1) x.2
-    have hSummable : ∀ β, monomialEval2 (fun x : PreservesUpper g (r + n) M => ∏ j, ex ((mul_vec_eq_of_cm_fixed_torsion x.1 (Fin.natAdd r j) : ℂ) *
-        (w j * mul_vec_eq_of_cm_fixed_torsion x.1 (Fin.natAdd r j)) / 2)) β ∈ kerFixedField E (D.θ T) := fun β =>
+    have hSummable : ∀ β, monomialEval2 (fun x : PreservesUpper g (r + n) M => ∏ j, ex ((pairIndicator x.1 (Fin.natAdd r j) : ℂ) *
+        (w j * pairIndicator x.1 (Fin.natAdd r j)) / 2)) β ∈ kerFixedField E (D.θ T) := fun β =>
       prod_mem fun x _ => pow_mem ((le_sup_left : _ ≤ kerFixedField E _) (prod_mem fun j _ => by
         rcases indexVector_zero_or_one x.1 (Fin.natAdd r j) with h | h
         · simp [h, ex]
@@ -120,13 +120,13 @@ theorem theta_field_transfer_of_inputs (a : OptimalSubvarietyInputs) (x : LieAnd
   rintro M M0 ⟨⟨c, 𝒯, hg⟩, mu, em, al⟩ hBase f ⟨r, 𝔲, D, B⟩ n κ K k1_2 hkAddTwo hPowEq19 hMulLe18
   have hBase2 := ((S.C B.D).base M M0 hBase).1
   let φ : ReducedFourVertexData r ℚ →ₗ[ℚ] ReducedFourVertexData (r + n) ℚ :=
-    { toFun := fun S => (cast_finrank_pos r n)ᵀ * S * cast_finrank_pos r n
+    { toFun := fun S => (leftProjMatrix r n)ᵀ * S * leftProjMatrix r n
       map_add' := fun _ _ => by rw [Matrix.mul_add, Matrix.add_mul]
       map_smul' := fun _ _ => by simp }
-  have hu : ∀ S', S' ∈ 𝔲.map φ ↔ ∃ S ∈ 𝔲, S' = (cast_finrank_pos r n)ᵀ * S * cast_finrank_pos r n := fun S' =>
+  have hu : ∀ S', S' ∈ 𝔲.map φ ↔ ∃ S ∈ 𝔲, S' = (leftProjMatrix r n)ᵀ * S * leftProjMatrix r n := fun S' =>
     ⟨fun ⟨S, a, e⟩ => ⟨S, a, e.symm⟩, fun ⟨S, a, e⟩ => ⟨S, a, e.symm⟩⟩
   have fr := (Submodule.equivMapOfInjective φ (fun S S' e => (sandwich_transpose_cancel (embedMatrix_apply n) S).symm.trans
-    ((congrArg (cast_finrank_pos r n * · * (cast_finrank_pos r n)ᵀ) e).trans (sandwich_transpose_cancel (embedMatrix_apply n) S'))) 𝔲).finrank_eq
+    ((congrArg (leftProjMatrix r n * · * (leftProjMatrix r n)ᵀ) e).trans (sandwich_transpose_cancel (embedMatrix_apply n) S'))) 𝔲).finrank_eq
   generalize 𝔲.map φ = otherSub at hu fr
   obtain ⟨D'⟩ := mu (r + n) otherSub fun S' h => by
     obtain ⟨S, h', rfl⟩ := (hu S').1 h

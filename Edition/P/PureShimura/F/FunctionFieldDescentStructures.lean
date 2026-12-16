@@ -162,8 +162,8 @@ theorem wronskian_action (γ : a.G) (t : Fin a.n → S.M) : S.logDeriv2 (fun b =
       ring⟩ (S.ρ γ).injective (fun f => by simp [S.hRhoComm, (S.shiftDerivation _).2, h])
     ((IsLocalization.isAlgebraic S.M (nonZeroDivisors a.H)).1 _)))
 theorem wronskian_eq_pow_mul {f : Fin (a.n + 1) → a.H} (n : f 0 ≠ 0) {u : Fin (a.n + 1) → S.F} (h : ∀ i, S.ψ (u i) * S.ι (f 0) = S.ι (f i)) :
-    S.ι (a.local_constancy_of_analytic_ring f) = S.ι (f 0) ^ (a.n + 1) * S.logDeriv2 fun b => S.ψ (u b.succ) := by
-  rw [logDeriv2, ← det_cons_mul_eq_pow_mul_det S.δ (fun p => (S.shiftDerivation p).1) (fun i => S.ψ (u i)) ((mul_eq_right₀ (S.discriminant_ne_zero_of_adjoint n)).1 (h 0)), gramBoundConstant.local_constancy_of_analytic_ring, RingHom.map_det]
+    S.ι (a.firstJetDet f) = S.ι (f 0) ^ (a.n + 1) * S.logDeriv2 fun b => S.ψ (u b.succ) := by
+  rw [logDeriv2, ← det_cons_mul_eq_pow_mul_det S.δ (fun p => (S.shiftDerivation p).1) (fun i => S.ψ (u i)) ((mul_eq_right₀ (S.discriminant_ne_zero_of_adjoint n)).1 (h 0)), gramBoundConstant.firstJetDet, RingHom.map_det]
   exact congrArg _ (Matrix.ext fun i l => by cases l using Fin.cases <;> simp [h, (S.shiftDerivation _).2])
 theorem embed2 (b : a.ExpansionTermIndex A w θ) {l : κ} (n : θ l ≠ 0) (i : κ) : ∃ u, S.ψ u * S.ι (θ l) = S.ι (θ i) :=
   ((S.mem (S.ι (θ i) / S.ι (θ l))).2 ⟨A, w, _, _, ⟨⟨b.op.1, automorphic_of_expansion b l, n⟩, automorphic_of_expansion b i, fun y m => b.alg y m i l⟩,
@@ -180,7 +180,7 @@ structure WeightedMaximum (a : gramBoundConstant) (k : ℕ) extends HasLocalProd
   spliceComm : a.j 1 = 1 ∧ ∀ γ γ', a.j (γ * γ') = a.j γ * a.π γ (a.j γ')
   π : a.G → F →+* F
   psi_equivariant : ∀ γ x, toHasLocalProductExpansion.ψ (π γ x) = ρ γ (toHasLocalProductExpansion.ψ x)
-theorem exists_nonvanishing_index (b : a.ExpansionTermIndex A w θ) : ∃ I, θ (I 0) ≠ 0 ∧ a.local_constancy_of_analytic_ring (θ ∘ I) ≠ 0 := (exists_point5 a).elim fun y => (b.wz y).imp fun _ n =>
+theorem exists_nonvanishing_index (b : a.ExpansionTermIndex A w θ) : ∃ I, θ (I 0) ≠ 0 ∧ a.firstJetDet (θ ∘ I) ≠ 0 := (exists_point5 a).elim fun y => (b.wz y).imp fun _ n =>
   mul_ne_zero_iff.1 fun z => n (by rw [z, map_zero])
 theorem ev_cocycle_ne_zero (c : a.j 1 = 1 ∧ ∀ γ γ', a.j (γ * γ') = a.j γ * a.π γ (a.j γ')) (γ : a.G) (y : a.Y) : a.ev y (a.j γ) ≠ 0 :=
   left_ne_zero_of_mul_eq_one (by rw [← map_mul, ← c.2 γ γ⁻¹, mul_inv_cancel, c.1, map_one])
@@ -214,13 +214,13 @@ theorem nonempty_weighted_data (c : a.IsAdmissibleWeight3 k) : Nonempty (Weighte
 
 namespace WeightedMaximum
 variable (S : WeightedMaximum a k)
-def det_eq_sum_vandermonde_div (y : Fin a.n → S.F) : S.F := (of fun p b => S.D p (y b)).det
-def base_scale_input (π : S.F →+* S.F) : S.F := S.det_eq_sum_vandermonde_div fun b => π (S.t b)
-theorem jacobian_map_eq (π : S.F →+* S.F) (y : Fin a.n → S.F) : S.det_eq_sum_vandermonde_div (fun b => π (y b)) = S.base_scale_input π * π (S.det_eq_sum_vandermonde_div y) :=
+def jacobianDet (y : Fin a.n → S.F) : S.F := (of fun p b => S.D p (y b)).det
+def base_scale_input (π : S.F →+* S.F) : S.F := S.jacobianDet fun b => π (S.t b)
+theorem jacobian_map_eq (π : S.F →+* S.F) (y : Fin a.n → S.F) : S.jacobianDet (fun b => π (y b)) = S.base_scale_input π * π (S.jacobianDet y) :=
   S.co.det (δ := fun p y => S.D p (π y)) (fun p => ⟨by simp [(S.co.shiftDerivation p).1], by simp [(S.co.shiftDerivation p).2]⟩) π.injective y
 theorem cocycle_eq_one_of_fix {π : S.F →+* S.F} (h : ∀ b, π (S.t b) = S.t b) : S.base_scale_input π = 1 :=
   (congrArg det (Matrix.ext fun p b => by simp [h, S.co.dt, one_apply, eq_comm])).trans det_one
-theorem wronskian_eq_omega_mul (y : Fin a.n → S.F) : S.logDeriv2 (fun b => S.ψ (y b)) = S.ω * S.ψ (S.det_eq_sum_vandermonde_div y) := S.omega_spec.2 ▸
+theorem wronskian_eq_omega_mul (y : Fin a.n → S.F) : S.logDeriv2 (fun b => S.ψ (y b)) = S.ω * S.ψ (S.jacobianDet y) := S.omega_spec.2 ▸
   S.co.det (δ := fun p y => S.δ p (S.ψ y)) (fun p => ⟨by simp [(S.shiftDerivation p).1.1], by simp [(S.shiftDerivation p).1.2]⟩) S.ψ.injective y
 def isWeightedLift (w : ℕ) (x : S.F) (h : a.H) : Prop := S.ι h = S.ψ x * S.ω ^ w
 variable {S} {x x' : S.F} {v : κ → S.F}
@@ -266,7 +266,7 @@ theorem standardProductBasis [Finite κ] (b : a.ExpansionTermIndex A w θ) : ∃
   rw [S.map_aeval10, ← _root_.funext hu, aeval_mul_const_of_homogeneous (q.map _), aeval_map_algebraic, map_pow] at e2
   have q0 := left_ne_zero_of_mul (e2.symm.trans_ne (pow_ne_zero _ (S.discriminant_ne_zero_of_adjoint n')))
   rw [e1, S.wronskian_eq_omega_mul, mul_pow, ← pow_mul, pow_succ, mul_left_comm, mul_right_inj' (pow_ne_zero _ (S.discriminant_ne_zero_of_adjoint n))] at e2
-  refine ⟨fun i => u i / aeval u Q * S.det_eq_sum_vandermonde_div (fun b => u (I b.succ)) ^ w, fun i => ?_, Q.coeffs, fun π c r i => ?_⟩
+  refine ⟨fun i => u i / aeval u Q * S.jacobianDet (fun b => u (I b.succ)) ^ w, fun i => ?_, Q.coeffs, fun π c r i => ?_⟩
   · rw [isWeightedLift, map_mul, map_pow, mul_assoc, ← mul_pow, mul_comm _ S.ω, e2, map_div₀, ← mul_assoc, div_mul_cancel₀ _ q0, hu]
   have p := fun i => r i _ _ n (hu i)
   rw [map_mul, map_pow, mul_assoc, ← mul_pow, mul_comm (π _) (S.base_scale_input π), ← S.jacobian_map_eq, map_div₀, aeval_def, eval₂_eq, map_sum,

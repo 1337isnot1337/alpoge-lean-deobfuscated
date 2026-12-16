@@ -29,7 +29,7 @@ variable {K F M M' : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariet
 
 theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {σ : RingAut ℂ} (hσ : ∀ z ∈ K, σ (e z) = e z) (x : Fin g → ℂ) :
     ∃ q : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧ ∀ a a', GaloisMapsTo j σ a a' →
-      remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • q z := by
+      remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • q z := by
   classical
   have sg := h.sg
   obtain ⟨U, t, u, N, hu, hNNeZero7, hj⟩ := h.exp
@@ -51,7 +51,7 @@ theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {
   have hSInv : ∀ y, S (S' y) = y := fun y => Hypotheses.CoordinateFamily.ext (by
     rw [hS, hS', ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     simp)
-  have hThetaScalar : ∀ a, ∃ c : ℂ, c ≠ 0 ∧ mul_vec_eq_of_cm_fixed_torsion 4 Ω a = c • thetaLevel 4 Ω (P a) := fun a =>
+  have hThetaScalar : ∀ a, ∃ c : ℂ, c ≠ 0 ∧ scaledTranslatedThetaChar 4 Ω a = c • thetaLevel 4 Ω (P a) := fun a =>
     ⟨_, ex_ne_zero2 _, hP ▸ sg.shifted_eq_exp_smul 4 a⟩
   have hMulVecDiff : ∀ N : Matrix (Fin g) (Fin g) ℂ, Differentiable ℂ fun x : Fin g → ℂ => N *ᵥ x := fun N =>
     (LinearMap.toContinuousLinearMap N.mulVecLin).differentiable

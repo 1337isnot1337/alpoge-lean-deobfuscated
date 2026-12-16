@@ -15,7 +15,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 
 def subalgebraSliceRealization : Prop := forAllCoordinateEmbeddings fun _ D μ₀ g _ _ 𝔲 e => ∀ U : RationalSubspace _, ∀ μ₁ ∈ hermitianDomain2 D μ₀, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → D.u ≤ U →
   (∀ x ∈ U, ad D.L ℂ μ₁ *ᵥ splitting_map ℂ x ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 _ ℚ))) → ∃ l, TorsionMatrixCompatibility l (e.σ μ₁) ∧ MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 ∧
-    scheme_bound_of_auxiliary_inputs l (e.σ μ₁) = e.σ '' {μ ∈ hermitianDomain2 D μ₀ | μ - μ₁ ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 _ ℚ))}
+    pairedLocus l (e.σ μ₁) = e.σ '' {μ ∈ hermitianDomain2 D μ₀ | μ - μ₁ ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 _ ℚ))}
 
 namespace Descent5
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ ν : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
@@ -82,7 +82,7 @@ theorem tag_sub {m : ℕ} (x y : Vec2 m ℝ) : permutationTags (x - y) = permuta
 
 theorem hEtaFactorNonneg (p : ∀ x, B.ρ (P *ᵥ x) = castBlock (e.ρ x)) (s : ∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) (m : μ ∈ hermitianDomain2 D μ₀)
     (t : ∀ x ∈ U, ad D.L ℂ μ *ᵥ splitting_map ℂ x ∈ degreeBlock U) (z : U ≤ Z e) :
-    TorsionMatrixCompatibility (e.hLabelCoord U) (e.σ μ) ∧ scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ) = e.σ '' {ν ∈ hermitianDomain2 D μ₀ | ν - μ ∈ degreeBlock U} := by
+    TorsionMatrixCompatibility (e.hLabelCoord U) (e.σ μ) ∧ pairedLocus (e.hLabelCoord U) (e.σ μ) = e.σ '' {ν ∈ hermitianDomain2 D μ₀ | ν - μ ∈ degreeBlock U} := by
   obtain ⟨k, hKSpec, k2⟩ := sigma_mem_and_period_identities e a p m
   have h1 : ∀ ν ∈ degreeBlock U, hcLe2 e.ρ ν ∈ MixedShimura2.degreeBlock (e.hLabelCoord U).1 := fun ν u =>
     (MixedShimura2.LocalUniformization.mem_scalar_extension_iff_map_mem (U := (e.hLabelCoord U).1.toSubmodule)).2 fun φ => by

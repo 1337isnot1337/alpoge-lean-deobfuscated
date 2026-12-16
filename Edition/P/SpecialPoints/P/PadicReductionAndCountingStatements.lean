@@ -34,7 +34,7 @@ def SmallPointGapAndCounting : Prop := On2 fun e => ∀ c₁ c₂ c₃ c₄ last
 def ReductionFromSubgroupCounting : Prop := On2 fun {D C p _} e => ∀ c c₁ c₂ c₃, E.SourceSlot D → natSmulCancels e c → FieldInequalityAt (rfl : compatibleLevelsExist = forAllLargePrimeData _) e c₁ → FieldInequalityAt (rfl : LatticeModel.AdaptedPolynomialBasis = forAllLargePrimeData _) e c₂ →
   0 < c₃ → FieldInequalityAt (rfl : BoundedThetaSetupExists = forAllLargePrimeData _) e c₃ → ∀ (P : CoordinateFamily e) b γ u t θ N (w : ℕ → IntGL D.n) w' 𝔱 U x, ExpansionTermIndex P b γ → C.GaloisCompatibleData e.v.σ P.y P.y u → HasTaggedMatrixLimit u γ →
     Nat.Coprime N p → LatticeModel.thetaChar D t θ N → ad D.L ℝ P.y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 → HasTaggedMatrixLimit (fun M => (w M).1) w' → BoxTagIndex e γ θ w'⁻¹ 𝔱 →
-    x ∈ D.scheme_bound_of_auxiliary_inputs U P.y → (∀ z ∈ 𝔱, w' *ᵥ alpha_coroot p z ∈ padicSpan p U) → (∀ M, logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) →
+    x ∈ D.subspaceSlice U P.y → (∀ z ∈ 𝔱, w' *ᵥ alpha_coroot p z ∈ padicSpan p U) → (∀ M, logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) →
     ∀ c', c ≤ c' → QuantitativeReduction.segmentLocalData (mul_supported D.n) p ((N * p) ^ c') U t P.y x u w 𝔱
 def exponentBoxCard (n : ℕ) : ℕ := (4 * Params.K n + 1) ^ n
 def vanishingDegreeBound (n k : ℕ) : ℕ := (n * (exponentBoxCard n * (4 * Params.K n) + 1) ^ (4 * Params.K n) + 1 + 1) * (4 * Params.K n) * exponentBoxCard n + n * (n * (k * (exponentBoxCard n * (4 * Params.K n))))

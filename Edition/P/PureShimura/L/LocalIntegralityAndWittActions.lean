@@ -76,19 +76,19 @@ theorem Loc.weightLevelSet (e : Loc p) (n : ℕ) : ∃ f : SquareMatrix n e.K �
   simpa using Valuation.map_sub_lt _ h1 (hr _ (a' i j) (congrFun (congrFun b' i) j))
 end
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D C p} {P : CoordinateFamily e}
-theorem mulRight_mulRight (η η') : (P.height_properties_of_number_field_eq η).height_properties_of_number_field_eq η' = P.height_properties_of_number_field_eq (η * η') := congrArg (CoordinateFamily.mk P.y · P.E) (Matrix.mul_assoc _ _ _)
-theorem mulRight_one : P.height_properties_of_number_field_eq 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (Matrix.mul_one _)
+theorem mulRight_mulRight (η η') : (P.rightMulA η).rightMulA η' = P.rightMulA (η * η') := congrArg (CoordinateFamily.mk P.y · P.E) (Matrix.mul_assoc _ _ _)
+theorem mulRight_one : P.rightMulA 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (Matrix.mul_one _)
 theorem mulLeft_mulLeft (g g') : (P.survives g').survives g = P.survives (g * g') := congrArg (CoordinateFamily.mk P.y P.a) (by
   rw [Matrix.map_mul, Matrix.mul_assoc]; rfl)
 theorem mulLeft_one2 : P.survives 1 = P := congrArg (CoordinateFamily.mk P.y P.a) (by rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.one_mul])
-theorem FieldInequalityAt.nsmul_eq_zero_of_mem_kernel (hModelBound7 : E.SourceSlot D) {c x h} (a : FieldInequalityAt P c x h) (u : IsUnit h) {α : SquareMatrix D.n ℚ} (k : P.E * normProduct.criterion_of_coordinate_denominators α = P.E) : α = 1 := by
+theorem FieldInequalityAt.nsmul_eq_zero_of_mem_kernel (hModelBound7 : E.SourceSlot D) {c x h} (a : FieldInequalityAt P c x h) (u : IsUnit h) {α : SquareMatrix D.n ℚ} (k : P.E * normProduct.ratMatrixToComplex α = P.E) : α = 1 := by
   obtain ⟨-, -, Q, ⟨d, -, β, ⟨-, -, β', -, e1, -⟩, -, -, hInner⟩, -, E₀, on, hAlgProj⟩ := a
-  have h1 : E₀ * normProduct.criterion_of_coordinate_denominators (β * α - β) = 0 := by
+  have h1 : E₀ * normProduct.ratMatrixToComplex (β * α - β) = 0 := by
     rw [← Matrix.one_mul E₀, ← nonsing_inv_mul h ((isUnit_iff_isUnit_det _).1 u), Matrix.mul_assoc _ h, ← hAlgProj, Matrix.mul_assoc,
-      show normProduct.criterion_of_coordinate_denominators (β * α - β) = normProduct.criterion_of_coordinate_denominators (β * α) - normProduct.criterion_of_coordinate_denominators β from map_sub (Rat.castHom ℂ).mapMatrix _ _, rat_cast_int_matrix_mulVec, Matrix.mul_sub,
+      show normProduct.ratMatrixToComplex (β * α - β) = normProduct.ratMatrixToComplex (β * α) - normProduct.ratMatrixToComplex β from map_sub (Rat.castHom ℂ).mapMatrix _ _, rat_cast_int_matrix_mulVec, Matrix.mul_sub,
       ← Matrix.mul_assoc Q.E, hInner, k, sub_self, Matrix.mul_zero]
   have h2 : β * α - β = 0 := Matrix.ext fun i j => congrFun (hModelBound7 (fun i => (β * α - β) i j) fun y hy => funext fun k => by
-    have := congrFun (((c.fr _ _ _ on).2.1.2.2.1 fun i => normProduct.criterion_of_coordinate_denominators (β * α - β) i j).1 (funext fun i => congrFun (congrFun h1 i) j) y hy) k
+    have := congrFun (((c.fr _ _ _ on).2.1.2.2.1 fun i => normProduct.ratMatrixToComplex (β * α - β) i j).1 (funext fun i => congrFun (congrFun h1 i) j) y hy) k
     refine Complex.ofReal_injective (Eq.trans ?_ this)
     simp [complexAdjoint, ad, permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct, Matrix.sum_apply]) i
   rw [← Matrix.one_mul α, ← e1, Matrix.mul_assoc, sub_eq_zero.1 h2]
@@ -108,7 +108,7 @@ theorem embed2 (grp : compatibleLevelsExist) (red : AdaptedPolynomialBasis) (for
   rw [pow_one, pow_one] at galoisConjugation_of_inputs
   have σ := e.hH.1
   have hMulInv : ∀ a ∈ e.hImageMem4, a * a⁻¹ = 1 := fun a h => mul_nonsing_inv a ((isUnit_iff_isUnit_det _).1 (gi a h).1)
-  have ex : ∀ η ∈ e.hImageMem4, IntegralChangeOfBasis (P.height_properties_of_number_field_eq η) P → ∃! j, j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra (P.height_properties_of_number_field_eq η) (P.survives j) := fun η a r =>
+  have ex : ∀ η ∈ e.hImageMem4, IntegralChangeOfBasis (P.rightMulA η) P → ∃! j, j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra (P.rightMulA η) (P.survives j) := fun η a r =>
     let ⟨_, m, _⟩ := (hnProp _ _ _ m0).2.2.1 η a
     ((hnProp _ _ _ m).2.2.2.2.1 _ _ _ m0).2 r
   have mu : ∀ {η j η' j'}, HasLocalProductExpansion P η j → HasLocalProductExpansion P η' j' → HasLocalProductExpansion P (η * η') (j * j') := fun a a' => ⟨(gi _ a.1).2.2 _ a'.1,
@@ -130,7 +130,7 @@ theorem embed2 (grp : compatibleLevelsExist) (red : AdaptedPolynomialBasis) (for
     have u' : IsUnit h' := isUnit_of_mul_isUnit_left (hkSnd ▸ u)
     obtain ⟨_, -, α, -, -, e1, e2⟩ := (n1 _ _ h1).2.2.2.2 _ _ _ _ _ _ a' a u' (by
       rwa [hkSnd, ← Matrix.mul_assoc, nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 u'), Matrix.one_mul])
-    rw [a.nsmul_eq_zero_of_mem_kernel (model_bound_of_growth_and_coordinates D _ hg e.hundred_le_lam).1 u e2, adelic_map_one, Matrix.one_mul, show (P.height_properties_of_number_field_eq _).a = P.a * _ from rfl, ‹P.a = 1›,
+    rw [a.nsmul_eq_zero_of_mem_kernel (model_bound_of_growth_and_coordinates D _ hg e.hundred_le_lam).1 u e2, adelic_map_one, Matrix.one_mul, show (P.rightMulA _).a = P.a * _ from rfl, ‹P.a = 1›,
       Matrix.one_mul] at e1
     rw [← Matrix.one_mul η', e1, Matrix.mul_assoc, mul_eq_one_comm.1 (hMulInv _ s'.1), Matrix.mul_one]
   · have hγ := mem_good_of_mem_levelSet (e := e) hPCond
@@ -143,7 +143,7 @@ theorem embed2 (grp : compatibleLevelsExist) (red : AdaptedPolynomialBasis) (for
       have h1 := ((((galoisConjugation_of_inputs _).2 _ (((galoisConjugation_of_inputs P).2 _ hPSpec).2.1 η s.1)).1 _ _ (((galoisConjugation_of_inputs P).2 _ hPSpec).2.2.1 j)).2.2 s.2.2)
       have h2 := (n1 _ _ h1).2.2.1 _ (gi _ hγ).2.1
       rw [mulRight_mulRight, mulRight_mulRight, ← Matrix.mul_assoc, ← k, Matrix.mul_assoc, hMulInv _ hγ, Matrix.mul_one,
-        show ((P.height_properties_of_number_field_eq γ).survives _).height_properties_of_number_field_eq γ⁻¹ = ((P.height_properties_of_number_field_eq γ).height_properties_of_number_field_eq γ⁻¹).survives _ from rfl, mulRight_mulRight, hMulInv _ hγ, mulRight_one] at h2
+        show ((P.rightMulA γ).survives _).rightMulA γ⁻¹ = ((P.rightMulA γ).rightMulA γ⁻¹).survives _ from rfl, mulRight_mulRight, hMulInv _ hγ, mulRight_one] at h2
       exact un ⟨s.1, map_mem_group2 two_ne_zero.isUnit e.σ.toRingHom (fun _ _ => Subring.mem_top _) s.2.1, h2⟩ s
     have hPowProp : ∀ m : ℕ, HasLocalProductExpansion P (η ^ (m + 1)) (j ^ (m + 1)) := fun m => by
       induction m with

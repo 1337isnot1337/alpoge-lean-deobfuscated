@@ -192,29 +192,29 @@ theorem hCompact2 (al : p.everyAtom) (mem_roots_map_of_eval_eq_zero : LocalChart
   have := abs_le.1 m1
   exact ⟨τ, by omega⟩
 end
-theorem eq_zero_of_nilpotent_annihilated {q u} (R : ComponentProjection (p.P j) q) (z : B D.L (S σ.symm (permutationTags D.y₀)) (q *ᵥ A.criterion_of_coordinate_denominators u) = 0) (a : u ∈ p.U j)
+theorem eq_zero_of_nilpotent_annihilated {q u} (R : ComponentProjection (p.P j) q) (z : B D.L (S σ.symm (permutationTags D.y₀)) (q *ᵥ A.ratVecToComplex u) = 0) (a : u ∈ p.U j)
     (hNilpotent5 : IsNilpotent (ad D.L ℚ u)) : u = 0 := by
-  have hBilinZero : ∀ w ∈ W (p.P j), B D.L (A.criterion_of_coordinate_denominators u - q *ᵥ A.criterion_of_coordinate_denominators u) w = 0 := fun w b => by
+  have hBilinZero : ∀ w ∈ W (p.P j), B D.L (A.ratVecToComplex u - q *ᵥ A.ratVecToComplex u) w = 0 := fun w b => by
     rw [bracket_antisymm, map_sub, ← R.stabilizer_proj_eq_of_cond_indep, R.id _ (by rw [bracket_antisymm]; exact neg_mem (bracket_mem_component p j _ w b)), sub_self, neg_zero]
   have pl : A.Place2 E ((σ.trans powAct).trans σ.symm) (.refl ℂ) := fun c d e => σ.symm_apply_eq.2
     (((p.cm.2.2 σ c d).2.symm.trans (congrArg σ e) :))
-  obtain ⟨w, hw⟩ := real_ceiling_bound (x := S σ (q *ᵥ A.criterion_of_coordinate_denominators u)) (by
-    have := R.map_filter_compl D.mem (x := S ((σ.trans powAct).trans σ.symm) (A.criterion_of_coordinate_denominators u - q *ᵥ A.criterion_of_coordinate_denominators u)) fun w b => by
+  obtain ⟨w, hw⟩ := real_ceiling_bound (x := S σ (q *ᵥ A.ratVecToComplex u)) (by
+    have := R.map_filter_compl D.mem (x := S ((σ.trans powAct).trans σ.symm) (A.ratVecToComplex u - q *ᵥ A.ratVecToComplex u)) fun w b => by
       rw [← galoisMap_galoisMap_symm ((σ.trans powAct).trans σ.symm) w, ← galoisMap_bracket, hBilinZero _ ((degree_blockSum_ge _).galoisMap_mem_generated p.cm (σ := ((σ.trans powAct).trans σ.symm).symm)
         (fun c d e => (RingEquiv.symm_apply_eq _).2 (pl c d e).symm) b), map_zero]
     rw [map_sub, galois_fixes_rat_cast, mulVec_sub, R.id _ ((degree_blockSum_ge _).galoisMap_mem_generated p.cm pl (R.mem _)), sub_eq_zero, ← galoisMap_galoisMap, ← galoisMap_galoisMap] at this
     exact ((congrArg (S σ) this).trans (galoisMap_galoisMap_symm _ _)).symm)
-  have hAdMul : ad D.L ℂ (q *ᵥ A.criterion_of_coordinate_denominators u) = q * ad D.L ℂ (A.criterion_of_coordinate_denominators u) := ext_iff_mulVec.2 fun w => by
-    rw [← mulVec_mulVec, ← bracket_apply, ← bracket_apply, bracket_antisymm, ← R.stabilizer_proj_eq_of_cond_indep, bracket_antisymm (A.criterion_of_coordinate_denominators u), mulVec_neg]
-  have n0 : IsNilpotent (ad D.L ℂ (A.criterion_of_coordinate_denominators u)) := (congrArg IsNilpotent (ad_ratToComplex u)).mpr (hNilpotent5.map (algebraMap ℚ ℂ).mapMatrix)
-  have n1 : IsNilpotent (ad D.L ℂ (q *ᵥ A.criterion_of_coordinate_denominators u)) := by
+  have hAdMul : ad D.L ℂ (q *ᵥ A.ratVecToComplex u) = q * ad D.L ℂ (A.ratVecToComplex u) := ext_iff_mulVec.2 fun w => by
+    rw [← mulVec_mulVec, ← bracket_apply, ← bracket_apply, bracket_antisymm, ← R.stabilizer_proj_eq_of_cond_indep, bracket_antisymm (A.ratVecToComplex u), mulVec_neg]
+  have n0 : IsNilpotent (ad D.L ℂ (A.ratVecToComplex u)) := (congrArg IsNilpotent (ad_ratToComplex u)).mpr (hNilpotent5.map (algebraMap ℚ ℂ).mapMatrix)
+  have n1 : IsNilpotent (ad D.L ℂ (q *ᵥ A.ratVecToComplex u)) := by
     rw [hAdMul]
     exact Commute.isNilpotent_mul_left (ext_iff_mulVec.2 fun w => by rw [← mulVec_mulVec, ← mulVec_mulVec]; exact R.stabilizer_proj_eq_of_cond_indep _ w) n0
   have hAdZero : ad D.L ℝ D.y₀ *ᵥ w = 0 := ofReal_injective2 (by rw [ofReal_ad_mulVec, hw, bracket_conj_eq, z, map_zero]; exact funext fun _ => rfl)
   have hQuadZero : w ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ w = 0 := ofReal_eq_zero.1 (by
     rw [killing_real_cast, hw, killing_galois_conj, killing_eq_trace_ad_mul, (isNilpotent_trace_of_isNilpotent ((Commute.refl _).isNilpotent_mul_left n1)).eq_zero, map_zero])
   obtain rfl := LinearGroup.DomainOrbitGeometry.eq_zero_of_ad_kernel_nonneg (mem_connectedComponentIn D.mem) hAdZero hQuadZero.ge
-  rw [show q *ᵥ A.criterion_of_coordinate_denominators u = 0 from by_contra fun z => galoisMap_ne_zero z (hw.symm.trans (funext fun _ => rfl)), sub_zero] at hBilinZero
+  rw [show q *ᵥ A.ratVecToComplex u = 0 from by_contra fun z => galoisMap_ne_zero z (hw.symm.trans (funext fun _ => rfl)), sub_zero] at hBilinZero
   refine ratCast_matrix_injective ((eq_zero_of_bracket_eq_zero p fun i ρ c => ?_).trans castComplex_zero.symm)
   obtain rfl | e := eq_or_ne j i
   · rw [bracket_conj_eq, galois_fixes_rat_cast, hBilinZero _ (e_mem_generated c), map_zero]
@@ -245,7 +245,7 @@ theorem mem_centralizer_iff_commute2 (a2 : Siegel2.F.GaloisTransitivity) (a) : a
   · rw [rat_cast_ad_mulVec, castComplex_zero, bracket_eq_zero_of_mem_torus (mem_rationalPart_iff.1 c) (mem_rationalPart_iff.1 d)]
   · rw [← complexSpan_rationalPart_eq a2 (torus_galois_stable p)] at c
     rw [bracket_antisymm, neg_eq_zero, ← mem_bot ℂ]
-    exact map_mem_of_complexSpan (B D.L (A.criterion_of_coordinate_denominators a)) (fun b d => base_point_mem_domain (by rw [← rat_cast_ad_mulVec, h b d, castComplex_zero])) c
+    exact map_mem_of_complexSpan (B D.L (A.ratVecToComplex a)) (fun b d => base_point_mem_domain (by rw [← rat_cast_ad_mulVec, h b d, castComplex_zero])) c
 theorem mem_comap_degreeBlock (a2 : Siegel2.F.GaloisTransitivity) (al : p.everyAtom) {U₀} (h₀ : ∀ U, isAdaptedTripleBlock D.y₀ (reindexRat (T p)) U → U ≤ U₀) (m : x ∈ W (p.P j)) :
     x ∈ ((degreeBlock U₀).comap (B D.L (permutationTags D.y₀))).comap (S σ) := by
   obtain ⟨q, R⟩ := exists_finite_fiber_values D.mem (bracket_mem_component p j)

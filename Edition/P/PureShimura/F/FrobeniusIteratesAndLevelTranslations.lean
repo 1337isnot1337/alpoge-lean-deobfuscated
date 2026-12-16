@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.hInitialBound3
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 
 theorem iterated_product_intertwine {n : ℕ} {R R' A : Type} [CommRing R] [CommRing R'] [CommRing A] {x : R →+* A} {x' : R' →+* A} {φ φ' σ} {G G'} {Γ : SquareMatrix n A}
     (h : x.comp φ = RingHom.comp σ x) (h' : x'.comp φ' = σ.comp x') (c : Intertwining2 σ (G.map x) (G'.map x') Γ) (j : ℕ) :
@@ -43,7 +43,7 @@ theorem one_le_valuation_of_isUnit {a : e.w.V} (h : IsUnit a) : 1 ≤ e.v.ν a.1
   have := congrArg (fun z : e.w.V => e.v.ν z.1) h
   simp only [MulMemClass.coe_mul, map_mul, OneMemClass.coe_one, map_one] at this
   exact this ▸ mul_le_of_le_one_right (e.v.ν.nonneg _) ((e.hMemIff14 _).1 u.2)
-theorem exists_congruence_element_of_same_point {a : LevelStructure2 e L} {ξ} (h : a.On2 ξ y E) (h' : a.On2 ξ y' E') : ∃ γ ∈ D.level2 L, E' * criterion_of_coordinate_denominators (castMap2 γ) = E :=
+theorem exists_congruence_element_of_same_point {a : LevelStructure2 e L} {ξ} (h : a.On2 ξ y E) (h' : a.On2 ξ y' E') : ∃ γ ∈ D.level2 L, E' * ratMatrixToComplex (castMap2 γ) = E :=
   let ⟨γ, g, _, u⟩ := ((a.fr _ _ _ h).2.2 _ _).1 h'; ⟨γ, g, complexCast_castInt γ ▸ u⟩
 theorem hSqrtLe4 {A : Type} [CommRing A] (G : SquareMatrix e.s.N A) : weightOneMinor e.H e.μ G = (of fun i j : {c // e.s.w c = 2} => G i.1 j.1).det :=
   det_submatrix_equiv_self (Equiv.subtypeEquivRight fun i => by
@@ -65,7 +65,7 @@ theorem embed_frobenius_pow_comm (n : ℕ) (w) : complexEmbedding2 e ((e.frobeni
   RingHom.congr_fun (comp_pow_eq_pow_comp (x := complexEmbedding2 e) (φ := e.frobeniusOnValuationRing) (σ := e.v.σ.toRingHom) (RingHom.ext fun w => e.hK.1 w.1) n) w
 section
 variable {a a' : LevelStructure2 e L} {ξ baseHom2 Γ}
-theorem eq_of_scaled_period_eq (hBranch6 : PureShimura2.E.SourceSlot D) (o : a.On2 ξ y E) (h : (p : ℂ) ^ k • (E * criterion_of_coordinate_denominators α) = (p : ℂ) ^ k • (E * criterion_of_coordinate_denominators β)) : α = β := by
+theorem eq_of_scaled_period_eq (hBranch6 : PureShimura2.E.SourceSlot D) (o : a.On2 ξ y E) (h : (p : ℂ) ^ k • (E * ratMatrixToComplex α) = (p : ℂ) ^ k • (E * ratMatrixToComplex β)) : α = β := by
   refine sub_eq_zero.1 (Matrix.ext fun i j => congrFun (hBranch6 (fun i => (α - β) i j) fun y' m => funext fun r => ?_) i)
   have := ((a.fr _ _ _ o).2.1.2.2.1 (permutationTags (countable_algebraicClosure_rat fun i => (α - β) i j))).1 (funext fun r => by
     simpa [mulVec, dotProduct, mul_apply, permutationTags, countable_algebraicClosure_rat, mul_sub, sub_eq_zero] using congrFun₂ (smul_right_injective _ (projection_zero_of_neg_eigenvector (K := ℂ) (p := p) k) h) r j) y' m
@@ -118,7 +118,7 @@ variable {a a' : LevelStructure2 e 3} {φ : a.R →+* a.R} (h3 : 3 < p) (hδ : I
 include h3 hδ m l f
 theorem exists_iterate_height_transport (o : Prop) (c : d.Coprime p) (N : ℕ) : ∀ x β E, (o → IsBoundedIsogeny D D d β) → a.On2 x (translateWitt β D.y₀) E → ∃ α β' E', IsBoundedIsogeny D D (p ^ N) α ∧
     auxWidth p α ∈ levelCongruenceSet D p 3 ∧ (o → IsBoundedIsogeny D D d β') ∧ α * β = β' * e.δ ^ N ∧ a.On2 (x.comp (φ ^ N)) (translateWitt α (translateWitt β D.y₀)) E' ∧
-    (p : ℂ) ^ N • (E' * criterion_of_coordinate_denominators α) = ((iterate_shifted_ack_le φ (e.Φ a φ) N).map x).map e.w.V.subtype * E := by
+    (p : ℂ) ^ N • (E' * ratMatrixToComplex α) = ((iterate_shifted_ack_le φ (e.Φ a φ) N).map x).map e.w.V.subtype * E := by
   induction N with
   | zero => exact fun x β E h u => ⟨1, β, E, absoluteHeight_self, pow_zero e.δ ▸ delta_pow_mem_levelSet 0, h, by simp, by rwa [rational_action_one], by
       rw [iterate_shifted_ack_le, map_one4, map_one4, rat_cast_single_one, pow_zero, one_smul, Matrix.mul_one, Matrix.one_mul]⟩
@@ -187,7 +187,7 @@ theorem complex_rho_grade_two_blocks {ξ baseHom2 Γ} (g : congruentModAwayFromP
   obtain ⟨γ, g, rfl⟩ := exists_congruence_element_of_same_point hMid2 o
   obtain ⟨γ', g', rfl⟩ := exists_congruence_element_of_same_point o' v'
   rw [map_pow_smul, map_pow_smul, map_pow_smul, map_pow_smul, genericMatrix_map_coordinateEval, map_inl_coordinateEval] at hFPrimeCond
-  have := (smul_mul_eq_iff_of_inv (F := E' * criterion_of_coordinate_denominators (castMap2 γ' * β * castMap2 γ)) (projection_zero_of_neg_eigenvector N) (projection_zero_of_neg_eigenvector k) (ratMatrix_mul_inv_of_isogeny a1) hTail15 hFPrimeCond).1 (by
+  have := (smul_mul_eq_iff_of_inv (F := E' * ratMatrixToComplex (castMap2 γ' * β * castMap2 γ)) (projection_zero_of_neg_eigenvector N) (projection_zero_of_neg_eigenvector k) (ratMatrix_mul_inv_of_isogeny a1) hTail15 hFPrimeCond).1 (by
     rw [← Matrix.mul_assoc c', ← hFCond, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc])
   rw [← pow_add, ← two_mul, ← t, Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec] at this
   rw [← eq_of_scaled_period_eq hBranch6 v' this, ← mul_one α₁, hHead2, ← mul_assoc, mul_assoc _ (e.δ ^ N), admissible_mul_inv (pow_height_and_renaming hδ.1 hδ.2 N).1, mul_one]

@@ -182,12 +182,12 @@ theorem exists_composed_correspondence (d : HasBoundedDuplicationModel D) (e : d
     congr 4
     exact funext fun x => Prod.ext rfl ((congrArg (d.h *ᵥ ·) (galois_comp_mulVec _ _ _)).trans (mulVec_mulVec _ _ _))
 theorem trivial_galois_correspondence (hbMem : N.AdaptedValuationEstimates) (e : c.σ = .refl ℂ) : movesTo D c.h c.y c.y' ∧
-    ∀ k f', isChartAnalyticAt D f' c.y' → K.J c k (K.lam c ^ k • effective_etale_lifting_of_growth D c.h k f') f' := by
+    ∀ k f', isChartAnalyticAt D f' c.y' → K.J c k (K.lam c ^ k • weightedPullback D c.h k f') f' := by
   have m := contraction_of_conjugate c idealUnit ch
   obtain ⟨σ, y, y', G, s, hy, hy', a, s0, o⟩ := c
   obtain rfl : σ = .refl ℂ := e
   obtain ⟨d1, d2⟩ : D.pm y * G⁻¹ * D.pm y' = D.pm y * G⁻¹ ∧ D.pm y' * G * D.pm y = D.pm y' * G := hDualDerivations (RingHom.id ℂ) a m
-  have q : N.ComplexStructureProjections.mul_le_shifted_ack_pow (ad D.L ℂ (G *ᵥ permutationTags y)) = G * D.pm y * G⁻¹ :=
+  have q : N.ComplexStructureProjections.negIEigenproj (ad D.L ℂ (G *ᵥ permutationTags y)) = G * D.pm y * G⁻¹ :=
     (mul_nonsing_inv_cancel_right G _ a.1).symm.trans (congrArg (· * G⁻¹) (N.ComplexStructureProjections.minusProj_intertwine (a.2 _).symm))
   have t : movesTo D G y y' := ⟨hy', N.ComplexStructureProjections.plusProj_mulVec_of_eigen_I (N.ComplexStructureProjections.projection_relation (N.ComplexStructureProjections.ResidueVector hy') (by
     rw [q, mul_assoc G, mul_assoc G]
@@ -200,20 +200,20 @@ theorem trivial_galois_correspondence (hbMem : N.AdaptedValuationEstimates) (e :
   refine ⟨chartAnalytic_smul ((C y hy y' t).2.2.2 k f' h).1 _, h, fun w => (jetCoeff_smul K hy ((C y hy y' t).2.2.2 k f' h).1 _ w).trans ?_⟩
   have n := automorphyFactor_ne_zero2 ch idealUnit hy a t
   have := (jetCorrespondence_closure (V := K.V) (σ := .refl ℂ) (τ := fun x => (x.1, G *ᵥ x.2)) (p := (1, K.cd y)) (p' := ((D.idx5 G y)⁻¹, K.cd y'))
-    {b | ∃ u, isChartAnalyticAt D u y' ∧ b = (K.hat k (effective_etale_lifting_of_growth D G k u), K.hat k u)} (by
+    {b | ∃ u, isChartAnalyticAt D u y' ∧ b = (K.hat k (weightedPullback D G k u), K.hat k u)} (by
       rintro _ ⟨u, hu, rfl⟩
       have h1 := ((C y hy y' t).2.2.2 k u hu).1
       have h2 := derivative_hat_eventually K (k := k) hy' hu (D.idx5 G y)⁻¹
       refine ⟨analyticAt_hat K hy h1 _, analyticAt_hat K hy' hu _, ?_, fun x => ⟨_, Subring.subset_closure ⟨_, chartAnalytic_of_hat_analytic K hy' (inv_ne_zero n)
         ((derivAlong_analyticAt (vectorField_analyticAt K) (analyticAt_hat K hy' hu _)).congr (h2 (x.1, G *ᵥ x.2))), rfl⟩,
           (derivative_hat_eventually K hy h1 _ x).trans (hat_eventuallyEq K hy ?_ _), h2 _⟩⟩
-      · show 1 ^ k * effective_etale_lifting_of_growth D G k u (K.pt (K.cd y)) = _ ^ k * u (K.pt (K.cd y'))
-        rw [(K.bij.2 y hy).2.1, (K.bij.2 y' hy').2.1, effective_etale_lifting_of_growth, (C y hy y' t).1, one_pow, one_mul, inv_pow, div_eq_inv_mul]
+      · show 1 ^ k * weightedPullback D G k u (K.pt (K.cd y)) = _ ^ k * u (K.pt (K.cd y'))
+        rw [(K.bij.2 y hy).2.1, (K.bij.2 y' hy').2.1, weightedPullback, (C y hy y' t).1, one_pow, one_mul, inv_pow, div_eq_inv_mul]
       · obtain ⟨φ, hu⟩ := hu
         filter_upwards [(tendsto_const_nhds.prodMk tendsto_id).eventually ((C y hy y' t).2.1 _ (DegreeCompatible.controlled_approx_of_same_point ch hu hy')),
           self_mem_nhdsWithin] with z r hz
         rw [Pi.add_apply, ((C z hz _ (r a).1).2.2.2 k u ⟨φ, (r a).2.2⟩).2]
-        simp only [effective_etale_lifting_of_growth, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_div, mul_div_assoc])
+        simp only [weightedPullback, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_div, mul_div_assoc])
     _ (Subring.subset_closure ⟨f', h, rfl⟩)).2.2 w
   refine (congrArg₂ (· ^ k * ·) (congrArg (s * ·) ((congrArg det (Matrix.mul_assoc _ _ _).symm).trans (matrixPointMap_eq_det K G y).symm))
     (this.trans (aevalTower_aeval_scaled_hat_eq_pow_mul_rankIndex K hy' h _ _))).trans ?_

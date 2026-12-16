@@ -168,7 +168,7 @@ theorem conj (h : GaloisUniformization Ω j φ) (hσ : ∀ z ∈ M, σ (e z) = e
     simp only [η, p]
     refine Eq.trans (congrArg σ ?_) ((congrFun hu1Spec 0).trans (mul_assoc _ _ _))
     have : point2 (0 : LayeredIndex (Fin g) 4) = 0 := by ext <;> simp [point2]
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, this, hBetaLe5.translate_zero2, Nat.cast_smul_eq_nsmul]
+    rw [Transcendence.K.scaledTranslatedThetaChar, this, hBetaLe5.translate_zero2, Nat.cast_smul_eq_nsmul]
 
 variable (j) in
 def Int (B : LinearMap.BilinForm ℝ (V (Fin g))) : Prop :=

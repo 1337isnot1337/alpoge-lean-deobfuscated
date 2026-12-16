@@ -18,15 +18,15 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B
 open Matrix Complex PureShimura2 MvPolynomial
-open Siegel2 (CoordinateFamily LayeredIndex siegelProof bound_of_combined_polynomial_families diagonal_equalizer_stable GradingRep ratIndicator den complex_structure_properties gram_bounds theta_level_group_properties)
+open Siegel2 (CoordinateFamily LayeredIndex siegelProof thetaConstantAtLevel diagonal_equalizer_stable GradingRep ratIndicator den complex_structure_properties gram_bounds theta_level_group_properties)
 open Siegel4.ThetaModularProducts (action_mem_and_transforms siegel_domain_bounds exp_decay_mul_poly_bounded isHomogeneous_prod_vars)
 open hPowDiv2 (thetaChar choices)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix blockMinGram)
 variable {g M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
 theorem intermediate_bounds_of_final_bound (l : GradingRep g M 𝒯) : ∃ C₁ C₂ C₃ δ : ℝ, 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧ 0 < δ ∧ ∀ τ ∈ siegelProof g,
-    1 ≤ C₁ * (‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det) ∧ ∃ t : ℝ, 0 ≤ t ∧ ‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det ≤ C₃ * (1 + t) ^ g ∧
-      ∀ T ∈ 𝒯, ‖ratIndicator M T τ‖ ≤ C₂ * Real.exp (-(δ * t)) * ‖bound_of_combined_polynomial_families M τ‖ ^ 4 ^ g := by
+    1 ≤ C₁ * (‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det) ∧ ∃ t : ℝ, 0 ≤ t ∧ ‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det ≤ C₃ * (1 + t) ^ g ∧
+      ∀ T ∈ 𝒯, ‖ratIndicator M T τ‖ ≤ C₂ * Real.exp (-(δ * t)) * ‖thetaConstantAtLevel M τ‖ ^ 4 ^ g := by
   obtain ⟨M0, -, c₁, c, η, hc, cc, -, red, -, bs⟩ := id l
   obtain ⟨B, hBPos, hB⟩ := siegel_domain_bounds (g := g) Siegel2.reduced_metric_and_complex_structure_bounds hc
   obtain ⟨D, δ, δ0, hD⟩ := bs.decay
@@ -35,8 +35,8 @@ theorem intermediate_bounds_of_final_bound (l : GradingRep g M 𝒯) : ∃ C₁ 
   replace r := (Siegel2.siegel_translation_and_compactness g).2.1 _ _ _ hc cc r
   obtain ⟨t0, -, b1, b2⟩ := hB _ r
   obtain ⟨⟨i, d1⟩, d2, d3⟩ := hD _ r
-  have e : ‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det = ‖bound_of_combined_polynomial_families M (Siegel2.act2 γ.1 τ)‖ ^ 4 * ((Siegel2.act2 γ.1 τ).map im).det := by
-    rw [← (action_mem_and_transforms (Siegel4.GroupAction2.bounded_theta_action_matrices complex_structure_properties) γ t).2.2, pow_mul ‖bound_of_combined_polynomial_families M (Siegel2.act2 γ.1 τ)‖ 2 2, (theta_level_group_properties g M 𝒯 l).2.2.2.2.2.2.1 γ τ t]
+  have e : ‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det = ‖thetaConstantAtLevel M (Siegel2.act2 γ.1 τ)‖ ^ 4 * ((Siegel2.act2 γ.1 τ).map im).det := by
+    rw [← (action_mem_and_transforms (Siegel4.GroupAction2.bounded_theta_action_matrices complex_structure_properties) γ t).2.2, pow_mul ‖thetaConstantAtLevel M (Siegel2.act2 γ.1 τ)‖ 2 2, (theta_level_group_properties g M 𝒯 l).2.2.2.2.2.2.1 γ τ t]
     ring
   refine ⟨?_, _, t0, ?_, fun T hT => ?_⟩
   · rw [e, div_mul_eq_mul_div, one_le_div (by positivity), mul_left_comm]
@@ -46,12 +46,12 @@ theorem intermediate_bounds_of_final_bound (l : GradingRep g M 𝒯) : ∃ C₁ 
       (d2 i).trans (le_abs_self D)) 4) b2 r.1.2.det_pos.le (by positivity)
   · obtain ⟨π, ζ, z, tt, hMono⟩ := bs.mono γ
     obtain ⟨s, -, hs⟩ := hMono τ t
-    have hNormScale : ∀ i, ‖bound_of_combined_polynomial_families M (Siegel2.act2 γ.1 τ) (π i)‖ = ‖s‖ * ‖bound_of_combined_polynomial_families M τ i‖ := fun i => by
+    have hNormScale : ∀ i, ‖thetaConstantAtLevel M (Siegel2.act2 γ.1 τ) (π i)‖ = ‖s‖ * ‖thetaConstantAtLevel M τ i‖ := fun i => by
       rw [hs, norm_mul, norm_mul, norm_eq_one_of_pow_eq_one (z i) (by positivity), mul_one]
     have hProdBound := d3 _ (tt T hT)
     simp only [Finset.prod_map, Equiv.coe_toEmbedding, norm_prod, hNormScale, Finset.prod_mul_distrib, Finset.prod_const,
       bs.card T hT] at hProdBound
-    have hDeltaLe : δ ≤ ‖s‖ * ‖bound_of_combined_polynomial_families M τ‖ := by
+    have hDeltaLe : δ ≤ ‖s‖ * ‖thetaConstantAtLevel M τ‖ := by
       obtain ⟨i, rfl⟩ := π.surjective i
       exact (d1.trans_eq (hNormScale i)).trans (mul_le_mul_of_nonneg_left (norm_le_pi_norm _ i) (norm_nonneg s))
     rw [ratIndicator, norm_prod, div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
@@ -59,7 +59,7 @@ theorem intermediate_bounds_of_final_bound (l : GradingRep g M 𝒯) : ∃ C₁ 
     rw [mul_pow, ← mul_assoc, mul_comm _ (‖s‖ ^ _)]
     exact mul_le_mul_of_nonneg_right (hProdBound.trans (mul_le_mul_of_nonneg_right (le_abs_self D) (Real.exp_pos _).le)) (by positivity)
 theorem cusp_product_bounded (l : GradingRep g M 𝒯) {T} (hT : T ∈ 𝒯) {k : ℕ} {P : MvPolynomial (LayeredIndex g M) ℂ} (h : P.IsHomogeneous k) :
-    ∃ K : ℝ, ∀ τ ∈ siegelProof g, ‖eval (bound_of_combined_polynomial_families M τ) ((∏ i ∈ T, X i) * P)‖ ^ 4 * (τ.map im).det ^ (4 ^ g + k) ≤ K := by
+    ∃ K : ℝ, ∀ τ ∈ siegelProof g, ‖eval (thetaConstantAtLevel M τ) ((∏ i ∈ T, X i) * P)‖ ^ 4 * (τ.map im).det ^ (4 ^ g + k) ≤ K := by
   obtain ⟨_, C₂, C₃, δ, -, p2, hBound, δ0, s⟩ := intermediate_bounds_of_final_bound l
   obtain ⟨C, hC⟩ := ((theta_level_group_properties g M 𝒯 l).2.2.2.2.2.2.2 k P h).bdd
   obtain ⟨K, hK⟩ := exp_decay_mul_poly_bounded δ0 (g * (4 ^ g + k))
@@ -69,11 +69,11 @@ theorem cusp_product_bounded (l : GradingRep g M 𝒯) {T} (hT : T ∈ 𝒯) {k 
   have e0 := Real.exp_pos (-(δ * t))
   have e1 : Real.exp (-(δ * t)) ^ 4 ≤ Real.exp (-(δ * t)) :=
     pow_le_of_le_one e0.le (Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))) four_ne_zero
-  rw [map_mul, show eval (bound_of_combined_polynomial_families M τ) (∏ i ∈ T, X i) = ratIndicator M T τ by simp [ratIndicator], norm_mul]
-  calc _ ≤ (C₂ * Real.exp (-(δ * t)) * ‖bound_of_combined_polynomial_families M τ‖ ^ 4 ^ g * (C * ‖bound_of_combined_polynomial_families M τ‖ ^ k)) ^ 4 * (τ.map im).det ^ (4 ^ g + k) :=
+  rw [map_mul, show eval (thetaConstantAtLevel M τ) (∏ i ∈ T, X i) = ratIndicator M T τ by simp [ratIndicator], norm_mul]
+  calc _ ≤ (C₂ * Real.exp (-(δ * t)) * ‖thetaConstantAtLevel M τ‖ ^ 4 ^ g * (C * ‖thetaConstantAtLevel M τ‖ ^ k)) ^ 4 * (τ.map im).det ^ (4 ^ g + k) :=
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity)
           (mul_le_mul (a2 T hT) (hC τ u) (norm_nonneg _) (by positivity)) 4) (by positivity)
-    _ = (C₂ * C) ^ 4 * (Real.exp (-(δ * t)) ^ 4 * (‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det) ^ (4 ^ g + k)) := by
+    _ = (C₂ * C) ^ 4 * (Real.exp (-(δ * t)) ^ 4 * (‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det) ^ (4 ^ g + k)) := by
         generalize 4 ^ g = q
         ring
     _ ≤ (C₂ * C) ^ 4 * (Real.exp (-(δ * t)) * (C₃ * (1 + t) ^ g) ^ (4 ^ g + k)) :=
@@ -98,7 +98,7 @@ theorem holomorphic_comp_period {u : CoordinateFamily g → ℂ} (h : Siegel2.Is
   exact ⟨_, h.comp (differentiableOn_pi.2 fun i => differentiableOn_pi.2 (c i)) (Set.forall_mem_image.2 fun y v =>
     (congrArg (· ∈ siegelProof g) (k y v)).mpr (m y v)), fun y v => congrArg u (k y v).symm⟩
 theorem theta_char_transform (l : GradingRep g M 𝒯) (h3 : 3 ∣ M) (hEvenB : Even b) (hChoices2 : choices g M b) {γ δ} (v : δ ∈ diagonal_equalizer_stable g M) (t : IsEquivariantLift τ γ δ) {y} (u : y ∈ D.X) {s : ℂ}
-    (e : bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 (τ y)) = s • bound_of_combined_polynomial_families M (τ y)) : s ^ (2 * b) * 𝒥 (act2 γ y) ^ b = D.idx5 (domainActionMatrix D γ) y ^ (p * b) * 𝒥 y ^ b := by
+    (e : thetaConstantAtLevel M (Siegel2.act2 δ.1 (τ y)) = s • thetaConstantAtLevel M (τ y)) : s ^ (2 * b) * 𝒥 (act2 γ y) ^ b = D.idx5 (domainActionMatrix D γ) y ^ (p * b) * 𝒥 y ^ b := by
   obtain ⟨-, -, _, _, _, -, -, -, -, -, bs⟩ := l
   have d : ((3 : ℕ) : ℤ) ∣ (2 * M : ℕ) := Int.natCast_dvd_natCast.2 (h3.mul_left 2)
   have c : hPowDiv2.queryKey γ * 1 = 1 * hPowDiv2.queryKey γ := (mul_one _).trans (one_mul _).symm
@@ -124,24 +124,24 @@ theorem period_data_of_canonical_heights (lv : F.CanonicalHeights2) : CutOutFrom
   obtain ⟨C, C0, hC⟩ := theta_char_norm_identity exceptionRateNNReal m
   obtain ⟨st, -, -, -, -, -, -, hStSpec⟩ := theta_level_group_properties g M 𝒯 l
   have key : ∀ P ∈ 𝒢, ∀ T ∈ 𝒯, ∃ f, (∃ k ≤ p * b * (ω + 4 ^ g), IsForm2 D.L D.y₀ Λ k f) ∧
-      {x ∈ D.X | eval (bound_of_combined_polynomial_families M (τ x)) ((∏ i ∈ T, X i) * P) = 0} = frameZeroSet D f := fun P hP T hT => by
+      {x ∈ D.X | eval (thetaConstantAtLevel M (τ x)) ((∏ i ∈ T, X i) * P) = 0} = frameZeroSet D f := fun P hP T hT => by
     obtain ⟨k, hKMem, hKSpec⟩ := (hG P hP).1
     obtain ⟨K, hK⟩ := cusp_product_bounded l hT hKSpec
     have a := hStSpec _ _ ((isHomogeneous_prod_vars l hT).mul hKSpec)
     refine ((heights_statement_holds D Λ (eventually_lam_le lv la) (p * b * (4 ^ g + k)) _).2 ?_).imp fun f h => ⟨⟨_, Nat.mul_le_mul_left _ (by omega), h.1⟩, h.2⟩
     generalize (∏ i ∈ T, X i) * P = Q, 4 ^ g + k = n at a hK ⊢
-    refine ⟨fun x => eval (bound_of_combined_polynomial_families M (τ x)) Q ^ (2 * b) * 𝒥 x ^ (b * n), (HasLocalProductExpansion.holomorphic D).mul_mem ((HasLocalProductExpansion.holomorphic D).pow_mem (holomorphic_comp_period exceptionRateNNReal m a.holomorphic) _)
+    refine ⟨fun x => eval (thetaConstantAtLevel M (τ x)) Q ^ (2 * b) * 𝒥 x ^ (b * n), (HasLocalProductExpansion.holomorphic D).mul_mem ((HasLocalProductExpansion.holomorphic D).pow_mem (holomorphic_comp_period exceptionRateNNReal m a.holomorphic) _)
       ((HasLocalProductExpansion.holomorphic D).pow_mem exceptionRateNNReal.holomorphic.1 _), fun γ v y u => ?_, ⟨(C ^ n * K) ^ b, fun y u => ?_⟩, Set.ext fun y => and_congr_right fun u => by
         simp only [mul_eq_zero, pow_ne_zero _ (hC y u).1, or_false, pow_eq_zero_iff (mul_ne_zero two_ne_zero exists_injective_family_of_distinct_fibers.ne')]⟩
     · obtain ⟨δ, w, t⟩ := (la.1 γ).1 v
       obtain ⟨s, -, e⟩ := (st δ).1 w _ (m y u)
-      have e1 := a.inv _ (m y u) _ (m _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms lv t.1 u)) s ((congrArg (bound_of_combined_polynomial_families M) (t.2 y u)).trans e)
+      have e1 := a.inv _ (m y u) _ (m _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms lv t.1 u)) s ((congrArg (thetaConstantAtLevel M) (t.2 y u)).trans e)
       have e2 := congrArg (· ^ n) (theta_char_transform exceptionRateNNReal m l h3 hEvenB hChoices2 w t u e)
       beta_reduce at e1 e2 ⊢
       rw [e1]
-      linear_combination eval (bound_of_combined_polynomial_families M (τ y)) Q ^ (2 * b) * e2
+      linear_combination eval (thetaConstantAtLevel M (τ y)) Q ^ (2 * b) * e2
     · have d := (m y u).2.det_pos
-      refine le_of_eq_of_le (b := (C ^ n * (‖eval (bound_of_combined_polynomial_families M (τ y)) Q‖ ^ 4 * ((τ y).map im).det ^ n)) ^ b) ?_
+      refine le_of_eq_of_le (b := (C ^ n * (‖eval (thetaConstantAtLevel M (τ y)) Q‖ ^ 4 * ((τ y).map im).det ^ n)) ^ b) ?_
         (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left (hK _ (m y u)) (by positivity)) _)
       rw [mul_left_comm, ← mul_pow C, ← (hC y u).2, norm_mul, norm_pow, norm_pow]
       ring

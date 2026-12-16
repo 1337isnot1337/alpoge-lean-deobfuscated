@@ -27,7 +27,7 @@ theorem monotone_shifted_step (D : Data2 M k) (v : Fin k) : Monotone (component2
   (D.z v).anti (by gcongr)
 
 theorem mem_sections_iff_forall {D : Data2 M k} {e : ℕ} {x : Fin e → M.W} :
-    x ∈ (D.product_le_sections e).1 ↔ ∀ v, x ∈ (filteredWindow (D.g v) (component2 D v) e).1 :=
+    x ∈ (D.sectionSubmodule e).1 ↔ ∀ v, x ∈ (filteredWindow (D.g v) (component2 D v) e).1 :=
   FiniteRankModel.mem_iInf_of_finite (S := fun v => filteredWindow (D.g v) (component2 D v) e)
 
 def withBounds (D : Data2 M k) (R : Fin k → ℕ) (h : ∀ v, IsIntegerStep (D.z v) (R v)) :
@@ -48,7 +48,7 @@ theorem exists_common_bounds {N : FiniteRankModel.{0} K} (D : Data2 M k) (D' : D
 
 theorem sub_eq_map_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z = D.z) {v : Fin k} (hWitness : D'.R v = D.R v + 1)
     (hw : ∀ w ≠ v, D'.R w = D.R w) (e : ℕ) :
-    D'.product_le_sections (e + 1) = (D.product_le_sections e).map (shiftMatrix (D.g v 0 0) (D.g v 0 1) e) := by
+    D'.sectionSubmodule (e + 1) = (D.sectionSubmodule e).map (shiftMatrix (D.g v 0 0) (D.g v 0 1) e) := by
   have hShiftedStepEqOffV : ∀ w ≠ v, component2 D' w = component2 D w := fun w hw' =>
     funext fun j => by simp only [component2, hz, hw w hw']
   have hShiftedStepZeroBot : component2 D' v 0 = ⊥ := by simpa [component2, hz, hWitness] using (D.int v).2.2
@@ -72,10 +72,10 @@ theorem sub_eq_map_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z
 
 variable [Infinite K]
 
-theorem generated_le_iff_sub_le {D : Data2 M k} {e : ℕ} {𝔟 : SaturatedFamily M} : D.generatedFamily e ≤ 𝔟 ↔ D.product_le_sections e ≤ 𝔟.b e :=
+theorem generated_le_iff_sub_le {D : Data2 M k} {e : ℕ} {𝔟 : SaturatedFamily M} : D.generatedFamily e ≤ 𝔟 ↔ D.sectionSubmodule e ≤ 𝔟.b e :=
   ⟨fun h => (D.sections_le_saturatedFamily le_rfl).trans (SaturatedFamily.le_iff_pointwise.1 h e), D.generatedFamily_le_of_sections_le⟩
 
-theorem generated_eq_of_sub_eq {D : Data2 M k} {D' : Data2 M k'} {e : ℕ} (h : D'.product_le_sections e = D.product_le_sections e) :
+theorem generated_eq_of_sub_eq {D : Data2 M k} {D' : Data2 M k'} {e : ℕ} (h : D'.sectionSubmodule e = D.sectionSubmodule e) :
     D'.generatedFamily e = D.generatedFamily e :=
   le_antisymm (generated_le_iff_sub_le.2 (h ▸ generated_le_iff_sub_le.1 le_rfl))
     (generated_le_iff_sub_le.2 (h ▸ generated_le_iff_sub_le.1 le_rfl))

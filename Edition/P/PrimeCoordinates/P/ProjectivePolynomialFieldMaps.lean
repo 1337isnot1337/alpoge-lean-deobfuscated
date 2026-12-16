@@ -28,8 +28,8 @@ theorem local_pair_score_map (a : ℕ) (b l : OnePoint k) (f g : k[X]) :
   unfold localPairScore
   rw [targetPolynomial_map, pair_degree_map, projectiveVanishingOrder_map]
   split_ifs <;> simp_all
-theorem projective_ratio_map (x y : k) : ratio_const_of_sq_eq (φ x) (φ y) = (ratio_const_of_sq_eq x y).map φ := by
-  by_cases x = 0 <;> simp_all [ratio_const_of_sq_eq]
+theorem projective_ratio_map (x y : k) : projectiveRatio (φ x) (φ y) = (projectiveRatio x y).map φ := by
+  by_cases x = 0 <;> simp_all [projectiveRatio]
 theorem projective_pair_eval_map (f g : k[X]) (s : OnePoint k) :
     projectivePairEval (f.map φ) (g.map φ) (s.map φ) = (projectivePairEval f g s).map φ := by
   induction s using OnePoint.rec <;> simp [projectivePairEval, pair_degree_map, ← projective_ratio_map]

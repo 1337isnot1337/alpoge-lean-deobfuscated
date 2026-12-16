@@ -159,7 +159,7 @@ def LocalClusterHeightEstimate : Prop := ∀ (k n g : ℕ) (J θ : ℝ) (L : Typ
   (z : Fin n → L) (w : InfinitePlace L) (x₀ : L) (X : Finset L), k ≤ n → NumberFieldBounds2 n J L → (n + 4) ^ 2 ≤ g → 1 ≤ J →
     0 < θ → θ ≤ 1 → IsNormalizedRootConfiguration ρ → (∀ j, logHeight₁ (ρ j) ≤ J) → (∀ j, logHeight₁ (z j) ≤ J) → logHeight₁ x₀ ≤ J →
     rootDifferenceProduct4 ρ x₀ ≠ 0 → (∀ x ∈ X, rootDifferenceProduct4 ρ x ≠ 0 ∧ x ≠ x₀ ∧ logHeight₁ x ≤ J ∧
-      ∀ a, w (x - x₀) ≤ θ * w (x - exists_fourth_root_of_vanishing ρ a)) → G g < X.card → ∃ x ∈ X, reciprocalDifferenceHeight ρ x - log θ ≤
+      ∀ a, w (x - x₀) ≤ θ * w (x - prependZero ρ a)) → G g < X.card → ∃ x ∈ X, reciprocalDifferenceHeight ρ x - log θ ≤
         placeLogNormSum (pointDifferencePlaces ρ x \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀ ∪ coordinatePrimeSupport z)) + (n + 4) ^ 3 * J / g + G g
 
 def CellDecomposition : Prop := ∀ (α : Type) (T : Finset α) (f : α → ℂ) (R θ : ℝ) (M : ℕ), 1 ≤ R → 0 < θ → θ ≤ 1 →

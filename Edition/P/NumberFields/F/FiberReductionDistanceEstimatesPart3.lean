@@ -17,12 +17,12 @@ variable {A : LocalExpansionData}
 
 private theorem rel_eval_row_le_dim_sub_dim {k : ℕ} (E : A.B.IntegralSupportData k) {π : A.pairConsistencyIndicator} {E' : LocalModels.Data2 (A.upper_companion π).M k} (h : E.IsReduction π E')
     (s q : A.CoordPolynomial) (e : ℕ) :
-    ValuedLattice.rel ((E'.product_le_sections e).map (evalRow (π.upper_companion s, π.upper_companion q) e) : (A.upper_companion π).M.Sub Unit)
-      (A.reduce2 π ((E.product_le_sections e).map (evalRow ((s : A.F), (q : A.F)) e))) ≤ FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
-  have low := A.B.red_sub2 π (evalRow (s, q) e) (E.product_le_sections e)
+    ValuedLattice.rel ((E'.sectionSubmodule e).map (evalRow (π.upper_companion s, π.upper_companion q) e) : (A.upper_companion π).M.Sub Unit)
+      (A.reduce2 π ((E.sectionSubmodule e).map (evalRow ((s : A.F), (q : A.F)) e))) ≤ FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) := by
+  have low := A.B.red_sub2 π (evalRow (s, q) e) (E.sectionSubmodule e)
   rw [LocalModels.map_evalRow, toFieldMatrix, LocalModels.map_evalRow] at low
   refine (ValuedLattice.rel_anti_right _ low).trans ?_
-  rw [← FiniteRankModel.rel_toReal, ← A.B.dim_red π (E.product_le_sections e),
+  rw [← FiniteRankModel.rel_toReal, ← A.B.dim_red π (E.sectionSubmodule e),
     ← FiniteRankModel.rel_toReal_eq_dim_sub (Lengths.GenericFiberReductionDistanceBound.red_sections_le E h e)]
   exact ENNReal.toReal_mono (FiniteRankModel.rel_ne_top _ _) (MeasuredSystem.rel_map_le _ _ _ _)
 
@@ -41,7 +41,7 @@ private theorem adapted_of_reduction_adapted {k : ℕ} (E : A.B.IntegralSupportD
 private theorem dist_reduce_generic_fiber_sq_le {k : ℕ} (E : A.B.IntegralSupportData k) (π : A.pairConsistencyIndicator) (E' : LocalModels.Data2 (A.upper_companion π).M k) (s q : A.CoordPolynomial)
     (h : E.IsReduction π E') (hs' : E'.IsAdapted (π.upper_companion s, π.upper_companion q)) :
     dist (A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))) (E'.eval2 (π.upper_companion s, π.upper_companion q)) ^ 2 ≤
-      4 * E.degree2 * ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
+      4 * E.degree2 * ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule (j + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (j + 1))) := by
   have hp := adapted_of_reduction_adapted E h hs'
   have hTotalRadiusEq : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, h.2.2, LocalModels.Data2.degree2]
   have hx : GridBounded (E'.eval2 (π.upper_companion s, π.upper_companion q)) 1 E.degree2 :=
@@ -53,7 +53,7 @@ private theorem dist_reduce_generic_fiber_sq_le {k : ℕ} (E : A.B.IntegralSuppo
     exact Finset.sum_congr rfl fun v _ => by rw [h.2.1 v]; exact LocalExpansionData.degree_reduce π (E.z v)
   have l1 : ∫ a, ValuedLattice.rel ((E'.eval2 (π.upper_companion s, π.upper_companion q)).step a)
       ((A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))).step a) ≤
-      ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
+      ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule (j + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (j + 1))) := by
     rw [integral_eq_sum_ceil_grid one_pos (r := E.degree2) (fun a => by rw [← hx.1, ← hy.1])
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hy.bounded2.low a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact le_top))
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hx.2.2 a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact bot_le))]

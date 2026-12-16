@@ -82,7 +82,7 @@ theorem exp_mul_exp_heisenberg : FinitenessFromBounds := by
   have up : ∀ {m n}, m ≤ n → F^[m] R ≤ F^[n] R := fun h => iterate_mono_count γ h R
   obtain ⟨h, 𝒟, ε, f, e, k⟩ := exists_local_datum a lm fa lv r B
   obtain ⟨t, n, -⟩ := k R _ b hLevel.2 ((GrowthBounds.le_E 95 M).trans hLevel.1) (iterate_bound_step (m := 0) γ b le_rfl) (bounded_mono239 s (up (m := 0) (by omega)))
-  have hs : ∀ m (l : B.L r) y, IsAdmissibleExtension l y → MixedDatum.SizeAtMost2 l (F^[m + 1] R) → complementDigitSum Θ (F^[m + 1 + 1] R) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l y)) := fun m l y c d =>
+  have hs : ∀ m (l : B.L r) y, IsAdmissibleExtension l y → MixedDatum.SizeAtMost2 l (F^[m + 1] R) → complementDigitSum Θ (F^[m + 1 + 1] R) (levelOrbit M (pairedLocus l y)) := fun m l y c d =>
     complementDigitSum_mono (Θ := Θ) (ht g M ⟨lv.1, (Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index (by omega) _)).trans lv.2⟩ _ f _ (level_bound_mono t (up (by omega))) l y c d)
       (apply_le_iterate_succ5 γ le_rfl)
   have hIdem4 : ∀ z k, f.toFamily2.θ z k = Θ z (ε k.1, k.2) := fun x i => congrArg (· * (S.C B.D).θ M x.2 i.2) (e x.1 i.1)

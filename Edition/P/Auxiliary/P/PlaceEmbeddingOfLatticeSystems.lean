@@ -39,7 +39,7 @@ theorem exists_placeEmbedding_of_rank_eq (M : FiniteRankModel.{0} ℚ) (hm : M.m
     (V : A → T.Sub Unit) (gen : ∀ (ι : Type) [Fintype ι], M.approxClosure (Set.range U) ι = Set.univ)
     (pure : ∀ a, T.isIntegralSaturated (V a)) (top : ∃ a, U a = ⊤ ∧ V a = T.o)
     (rk : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → A),
-      T.growthRate (T.hom_isSaturated (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => V (a i))) = FiniteRankModel.size2 (columnSpan v fun i => U (a i))) :
+      T.growthRate (T.hom_isSaturated (SubmoduleModel.Sub.columnImageSpan v fun i => V (a i))) = FiniteRankModel.size2 (columnSpan v fun i => U (a i))) :
     ∃ b : PlaceEmbedding M T, ∀ a, b.placeImage (U a) = V a := by
   obtain ⟨f, hU, hrk, hinf, hFSpec⟩ := exists_val_preserving_lift gen pure (top.imp fun _ h => h.1) rk
   have hi : ∀ {ι : Type} [Fintype ι] (S S' : M.Sub ι), (f ι (S ⊓ S')).1 = (f ι S).1 ⊓ (f ι S').1 :=

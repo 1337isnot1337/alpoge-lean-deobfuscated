@@ -57,7 +57,7 @@ theorem hom_ext_coords {μ ν : W.S j →+* R} (k : μ.comp (kappaRestrict A j) 
   exacts [DFunLike.congr_fun k a, congrFun f l, i _ N (Subtype.ext (mul_inv_cancel₀ (Nat.cast_ne_zero.2 A.fin.2.2.1.ne'))) (by simp),
     i _ _ (gen_mul_inv_eq_one A) (by rw [inverse_eq_eval_coords, inverse_eq_eval_coords, k, f])]
 include A
-theorem wittFamily_of_localization (m : b ∈ S) (n : b ≠ 0) (e : T = mulVec_w_eq_zero S b m) (le : S ≤ T) {ε : T →+* ℂ} (h : W.CoordinateFamily y (ε.comp (inclusion le))) : W.CoordinateFamily y ε := by
+theorem wittFamily_of_localization (m : b ∈ S) (n : b ≠ 0) (e : T = awaySubring S b m) (le : S ≤ T) {ε : T →+* ℂ} (h : W.CoordinateFamily y (ε.comp (inclusion le))) : W.CoordinateFamily y ε := by
   subst e
   rintro ⟨a, k, f⟩
   have u : ε ⟨b, le m⟩ ^ k ≠ 0 := pow_ne_zero _ ((IsUnit.of_mul_eq_one ⟨_, inv_mem_awaySubring m⟩ (Subtype.ext (mul_inv_cancel₀ n))).map ε).ne_zero

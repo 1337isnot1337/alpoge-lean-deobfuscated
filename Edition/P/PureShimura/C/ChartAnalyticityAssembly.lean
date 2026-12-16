@@ -11,11 +11,11 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.IsCheapDecodable
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset
 open Transfer4 (queryKey Lower2 logT)
-open E (proj_mul_centralizer_eq_mul_proj)
+open E (toPadicSquareMatrix)
 open GeometricPointStabilizers (EntriesBounded2 hHeightAux4 indexMap2 toFamily2)
 open hEAux7 (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEval std_properties)
 open hEAux7.Ab (FinitenessEstimates)
-open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le forall_mem_countable integralAuto_iff)
+open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le unitBallSubring integralAuto_iff)
 open hTwoLeShift (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
 
 theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound3 : heightsStatementFromUniform) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) : ChartAnalyticityImplication S := fun hBase ty D => by
@@ -48,7 +48,7 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
         ∀ l' : pairConsistencyIndicator, l' ≠ l → shiftedCoordEval l' α ∈ rangeSubfield2 D.n l' ∧ ‖(shiftedCoordEval l' α).1 - 1‖ ≤ ‖(M : ℚ_[l'])‖) ∧
       (∃ s ∈ FinitenessEstimates D, ∃ (q : ℕ) (A : _), (∀ b ∈ 𝔱, s.1 *ᵥ b = b) ∧ q.Coprime (l * M) ∧ Lower2 q s.1 ∧ (q : ℚ) • (s.1 - 1) = (M : ℚ) • queryKey A ∧
         ¬ ‖(u⁻¹ * shiftedCoordEval l s * u).1‖ ≤ 1) ∧ ∀ N, logT p N → l.1 ^ (2 * D.n) ∣ N →
-      ‖u⁻¹.1 * ((shiftedCoordEval l (std_properties (w N)))⁻¹.1 * proj_mul_centralizer_eq_mul_proj (queryKey (γ N)) * (shiftedCoordEval l (std_properties (w N))).1) * u.1‖ ≤ 1 := fun l m M M0 countable_mvPolynomial2 => by
+      ‖u⁻¹.1 * ((shiftedCoordEval l (std_properties (w N)))⁻¹.1 * toPadicSquareMatrix (queryKey (γ N)) * (shiftedCoordEval l (std_properties (w N))).1) * u.1‖ ≤ 1 := fun l m M M0 countable_mvPolynomial2 => by
     obtain ⟨nd, W, hNd, hWSpec⟩ := (hB l).1 m
     obtain ⟨W', hWAuxSpec, hDistGeo, -, -, ternaryWeights⟩ := hIgnore D _ _ y R σ p v r₀ γ c E e' x w 𝔱 δ₀ δ witness mk hModel l (hPrimeLarge l m).2
     obtain rfl := projectiveCoords_unique hNd hWAuxSpec v.hp.1 witness (hPrimeLarge l m).2
@@ -88,8 +88,8 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
       exact (norm_mul_le_of_le hThreeTermRatio.2.1 le_rfl).trans_lt ((lt_inv_mul_iff₀ hPowPos).1 (by rw [mul_one]; exact (norm_lt_iff_entries (inv_pos.2 hPowPos)).2 hFinal))
     · obtain ⟨ω, o⟩ : ∃ ω, ω = shiftedCoordEval l (std_properties (w N)) := ⟨_, rfl⟩
       have weight_one : ‖ω.1‖ ≤ 1 ∧ ‖ω⁻¹.1‖ ≤ 1 ∧ ‖W - ω.1‖ ≤ ‖(N : ℚ_[l])‖ := o ▸ ⟨norm_intMatrix_le_one _, norm_intMatrix_le_one _, (hNBoundReal (norm_nonneg _)).1 (hNd N lv)⟩
-      rw [← o, show ω⁻¹.1 * proj_mul_centralizer_eq_mul_proj (queryKey (γ N)) * ω.1 = W⁻¹ * R.ϱ l σ * W + ω⁻¹.1 * ((W - ω.1) * W⁻¹ * R.ϱ l σ * W - (R.ϱ l σ * (W - ω.1) +
-        (R.ϱ l σ - proj_mul_centralizer_eq_mul_proj (queryKey (γ N))) * ω.1)) by
+      rw [← o, show ω⁻¹.1 * toPadicSquareMatrix (queryKey (γ N)) * ω.1 = W⁻¹ * R.ϱ l σ * W + ω⁻¹.1 * ((W - ω.1) * W⁻¹ * R.ϱ l σ * W - (R.ϱ l σ * (W - ω.1) +
+        (R.ϱ l σ - toPadicSquareMatrix (queryKey (γ N))) * ω.1)) by
           simp only [sub_mul, mul_sub, mul_add, (mul_inv_and_inv_mul_of_isUnit hDistGeo.1.1).1, ← mul_assoc, Units.inv_mul, one_mul]; abel, mul_add, add_mul]
       exact norm_add_le_of_le4 hThreeTermRatio.2.2.1 (norm_conj_le_of_scaled ⟨hThreeTermRatio.1, hThreeTermRatio.2.1⟩ (((norm_mul_le_of_norm_le_one weight_one.2.1 _).trans (norm_sub_le_of_le_of_le ((hProd5 (norm_and_inv_le_one hDistGeo).1 _).trans ((hProd5 (norm_and_inv_le_one r1).1 _).trans
         ((hProd5 (norm_and_inv_le_one hDistGeo).2 _).trans weight_one.2.2))) (norm_add_le_of_le4 ((norm_mul_le_of_norm_le_one (norm_and_inv_le_one r1).1 _).trans weight_one.2.2) ((hProd5 weight_one.1 _).trans
@@ -143,12 +143,12 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
       ⟨A₃, by rw [hA3Spec, ← mul_assoc, Units.mul_inv_cancel_left]⟩
     rw [← card_powerset, ← Nat.cast_le (α := ℕ∞), ← Set.encard_coe_eq_coe_finsetCard]
     refine le_trans (Set.encard_le_encard fun J m => ?_) ((Set.encard_image_le
-      (fun Λ : Set (SquareMatrix D.n ℚ) => T.filter fun l => ¬ ∀ B ∈ Λ, ‖(u l)⁻¹.1 * proj_mul_centralizer_eq_mul_proj B‖ ≤ 1) _).trans this)
+      (fun Λ : Set (SquareMatrix D.n ℚ) => T.filter fun l => ¬ ∀ B ∈ Λ, ‖(u l)⁻¹.1 * toPadicSquareMatrix B‖ ≤ 1) _).trans this)
     obtain ⟨s, s1, s2⟩ := hProd J (mem_powerset.1 m)
     obtain ⟨mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places, d, hFrame7, hBoundSpec6⟩ := (hS s).1 s1
     have hProdEq : s.1 * queryKey (w (N ^ 2))⁻¹.1 * (ω * g).1 = (s * g).1 := congrArg Units.val (show s * (std_properties (w (N ^ 2)))⁻¹ * (ω * g) = s * g by
       rw [← o, mul_assoc, inv_mul_cancel_left])
-    have hConjEq : ∀ l, (u l)⁻¹.1 * proj_mul_centralizer_eq_mul_proj (s * g).1 = ((u l)⁻¹ * shiftedCoordEval l s * u l * ((u l)⁻¹ * shiftedCoordEval l g)).1 := fun l =>
+    have hConjEq : ∀ l, (u l)⁻¹.1 * toPadicSquareMatrix (s * g).1 = ((u l)⁻¹ * shiftedCoordEval l s * u l * ((u l)⁻¹ * shiftedCoordEval l g)).1 := fun l =>
       congrArg Units.val (show (u l)⁻¹ * shiftedCoordEval l (s * g) = _ by simp [mul_assoc])
     refine ⟨_, ⟨s.1, d, mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places, hFrame7, hBoundSpec6, rfl⟩, Finset.ext fun l => mem_filter.trans ⟨fun a => by_contra fun b => a.2 ?_, fun a =>
       ⟨mem_powerset.1 m a, fun b => (s2 l (mem_powerset.1 m a)).2 a (norm_left_le_of_mul ((g2 l).1 (mem_powerset.1 m a)) (hConjEq l ▸ b _
@@ -157,7 +157,7 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
     obtain n0 | n0 := D.n.eq_zero_or_pos
     · exact (matrix_norm_le_iff zero_le_one).2 fun i => (n0 ▸ i).elim0
     have := (hProd5 (norm_intMatrix_le_one A) _).trans (levelStepCount.1 (mul_mem ((s2 l a.1).1 b) ((g2 l).1 a.1))).1
-    rwa [← hConjEq, mul_assoc, show proj_mul_centralizer_eq_mul_proj _ * proj_mul_centralizer_eq_mul_proj _ = _ from (map_mul (criterion_of_coordinate_denominators ℚ_[l]) _ _).symm, ← hProdEq, ← e, Nat.cast_smul_eq_nsmul, map_nsmul, mul_smul_comm,
+    rwa [← hConjEq, mul_assoc, show toPadicSquareMatrix _ * toPadicSquareMatrix _ = _ from (map_mul (ratMatrixCastHom ℚ_[l]) _ _).symm, ← hProdEq, ← e, Nat.cast_smul_eq_nsmul, map_nsmul, mul_smul_comm,
       ← Nat.cast_smul_eq_nsmul ℚ_[l], norm_smul, hTwoLeShift.norm_natCast_eq_one_of_not_dvd4 (l.2.coprime_iff_not_dvd.1
         (c.of_dvd_right ((dvd_pow_self _ n0.ne').trans (hPowDvd l a.1))).symm), one_mul] at this
   have fin : 𝔅.Finite := by_contra fun i => let ⟨T, a, b⟩ := Set.Infinite.exists_subset_card_eq i E

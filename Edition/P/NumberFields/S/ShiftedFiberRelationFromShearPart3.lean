@@ -67,7 +67,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
   set g : Matrix (Fin 2) (Fin 2) A.CoordPolynomial := !![1, s; 0, 1]
   set C : Fin (j + 1) → Matrix Unit (Fin (j + 1)) A.CoordPolynomial := fun i => LocalModels.coord2 A.CoordPolynomial (j + 1) i * LocalModels.symPowMatrix g (j + 1)
   have hΓ := h A E (s : A.F) j hk hs'
-  have coef : ∀ i, A.B.op ℓ (C i) (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ A.B.placeImage ℓ (V i) := by
+  have coef : ∀ i, A.B.op ℓ (C i) (A.B.placeImage ℓ (E.sectionSubmodule (j + 1))) ≤ A.B.placeImage ℓ (V i) := by
     intro i
     refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hΓ).trans ?_))
     have hg : (!![1, -(s : A.F); 0, 1] : Matrix (Fin 2) (Fin 2) A.F) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
@@ -101,9 +101,9 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
           rw [evalRow_eq_sum_pow_smul_coord, Matrix.sum_mul]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Matrix.smul_mul, unit_matrix_mul_eq_smul]
-  have key : (A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Y := by
+  have key : (A.B.placeImage ℓ (E.sectionSubmodule (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Y := by
     rw [← A.B.op_intMatrix, hEvSum]
-    refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ Y)
+    refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (E.sectionSubmodule (j + 1))) ≤ Y)
       (fun a b ha hb => (A.B.op_add ℓ a b _).trans (sup_le ha hb)) ?_ fun i _ => ?_
     · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => u ^ G : Matrix Unit Unit A.CoordPolynomial)) (o := Fin (j + 1)),
         A.B.op_mul]
@@ -121,16 +121,16 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
       refine le_sup_of_le_right (op_mono A ℓ _ ?_)
       rw [← A.B.op_mul]
       exact op_frobenius_lift_le_origin A ℓ _ _
-  have e0 : (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) = (E.product_le_sections (j + 1)).map (intMatrixCast A.F (EvaluationDefects.ev 0 (j + 1))) := by
+  have e0 : (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) = (E.sectionSubmodule (j + 1)).map (intMatrixCast A.F (EvaluationDefects.ev 0 (j + 1))) := by
     rw [SupportReduction.eval_step_eq_map_evalRow E.toData2 h₀ j]
     congr 1
     simpa [intMatrixCast] using (LocalModels.map_evalRow (Int.castRingHom A.F) ((0 : ℤ), (1 : ℤ)) (j + 1)).symm
   calc (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j))) Y
       ≤ (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
-          ((A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) +
-        (A.bracket2 ℓ).T.rel ((A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) Y :=
+          ((A.B.placeImage ℓ (E.sectionSubmodule (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) +
+        (A.bracket2 ℓ).T.rel ((A.B.placeImage ℓ (E.sectionSubmodule (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) Y :=
         MeasuredSystem.rel_triangle _ _ _ _
-    _ = A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
+    _ = A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1)) := by
         rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le key, add_zero, e0]
         rfl
 

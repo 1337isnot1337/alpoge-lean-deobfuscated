@@ -47,12 +47,12 @@ theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : Quad
   generalize hW : (X + Z + 2 + (X + Z + 2) ^ d) ^ c2 = W at hc
   generalize hE : 16 * c1 * W + 2 + 16 * (X + Z + 2) = E at hc
   generalize hY : 2 * ((2 * ((2 * n ^ 4 * (1 + primeData) ^ c1 * E + 1) * (1 + primeData) ^ c1) + 1) ^ n) ^ n * (X + Z + 2) ^ primeData = Y at hc
-  have op : ∀ x ∈ D.X, ∀ x' ∈ D.X, derivation_div_self_sub D x' x ≤ primeData ^ 2 → ∀ v, 0 ≤ hPolar D x' v → hPolar D x v ≤ ((1 + primeData) ^ c1 : ℕ) ^ 2 * hPolar D x' v :=
+  have op : ∀ x ∈ D.X, ∀ x' ∈ D.X, domainSeparation D x' x ≤ primeData ^ 2 → ∀ v, 0 ≤ hPolar D x' v → hPolar D x v ≤ ((1 + primeData) ^ c1 : ℕ) ^ 2 * hPolar D x' v :=
     fun x a x' b l v p => ((num D le x a x' b).2.2.2.1 v).trans (mul_le_mul_of_nonneg_right (le_trans (by
       have := Real.sqrt_le_iff.2 ⟨Nat.cast_nonneg primeData, l⟩
       push_cast; gcongr) (le_self_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ (by omega)) two_ne_zero)) p)
   have hStep : ∀ (Z' : ℕ) x, IsReduced2 D Z' x → X + Z' + 2 ≤ X + Z + 2 + (X + Z + 2) ^ d → ∀ γ ∈ D.level2 3, γ ≠ 1 →
-      1 ≤ W * derivation_div_self_sub D x (act2 γ x) := fun Z' x a l γ m n => (((hFrame25 Z' x a).2 γ m n dvd_rfl).1).trans (mul_le_mul_of_nonneg_right
+      1 ≤ W * domainSeparation D x (act2 γ x) := fun Z' x a l γ m n => (((hFrame25 Z' x a).2 γ m n dvd_rfl).1).trans (mul_le_mul_of_nonneg_right
     (by rw [← hW]; exact_mod_cast Nat.pow_le_pow_left l c2) ((mem_periods_of_mem_domain a.1).2.posSemidef.dotProduct_mulVec_nonneg _))
   obtain ⟨α, a1, g, a2, a3, hAlphaSpec⟩ := exists_residue_approx_element (of_basis_and_gram_bounds gatherAt routing_lower_bound) derivation_kernel_of_local_constancy approximate_nilpotent_ad_exp sp hRSpec T n1 hZSpec hTSpec hu hy ⟨h, hh⟩ (c := primeData) (V := (X + Z + 2) ^ primeData)
     (R := (1 + primeData) ^ c1) (E := E) (W := W) (num D le y hy y hy).2.2.2.2.2.2.1 (by omega) (fun g l => by

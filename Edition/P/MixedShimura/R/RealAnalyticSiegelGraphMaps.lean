@@ -87,10 +87,10 @@ theorem tangent_statement_from_inputs : TangentInLieFromInputs := by
     have c2 : Continuous fun p : MatrixFamily (g + r) ℂ × CoordinateFamily (g + r) => p.1 - inducedMap (sym (α 0)) := continuous_fst.sub continuous_const
     exact c1.sub (((continuous_const (y := periodGraphQuotient (sym (α 0)))).matrix_mul c2).matrix_mul
       ((continuous_const (y := fromRows (1 : CoordinateFamily (g + r)) (0 : CoordinateFamily (g + r)))).matrix_mul continuous_snd))
-  have := (eval_smul_of_homogeneous 𝔩 (sym (α 0))).closed_of_finiteDimensional.mem_of_tendsto ((hc.tendsto _).comp (t2.prodMk_nhds t1)) (by
+  have := (lieTangentSubspace 𝔩 (sym (α 0))).closed_of_finiteDimensional.mem_of_tendsto ((hc.tendsto _).comp (t2.prodMk_nhds t1)) (by
     filter_upwards [nhdsWithin_le_nhds h] with t ht
-    have a1 : periodGraphQuotient (sym (α 0)) * (inducedMap (sym (α t)) - inducedMap (sym (α 0))) * periodGraphInclusion (sym (α 0)) ∈ eval_smul_of_homogeneous 𝔩 (sym (α 0)) := by
-      refine Submodule.span_induction (p := fun A _ => periodGraphQuotient (sym (α 0)) * A * periodGraphInclusion (sym (α 0)) ∈ eval_smul_of_homogeneous 𝔩 (sym (α 0)))
+    have a1 : periodGraphQuotient (sym (α 0)) * (inducedMap (sym (α t)) - inducedMap (sym (α 0))) * periodGraphInclusion (sym (α 0)) ∈ lieTangentSubspace 𝔩 (sym (α 0)) := by
+      refine Submodule.span_induction (p := fun A _ => periodGraphQuotient (sym (α 0)) * A * periodGraphInclusion (sym (α 0)) ∈ lieTangentSubspace 𝔩 (sym (α 0)))
         ?_ (by simp) (fun a b _ _ ha hb => ?_) (fun c a _ ha => ?_) ht.2
       · rintro _ ⟨A, hA, rfl⟩; exact Submodule.subset_span ⟨A, hA, rfl⟩
       · rw [Matrix.mul_add, Matrix.add_mul]; exact add_mem ha hb

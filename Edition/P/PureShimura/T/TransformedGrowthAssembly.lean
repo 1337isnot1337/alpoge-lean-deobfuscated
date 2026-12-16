@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.matrixSubring2.P
 open Matrix Finset Complex Filter Topology PureShimura2.L
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators GradedPairingData)
+open normProduct (ratMatrixToComplex GradedPairingData)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {n N : ℕ} {c : FiniteCoords μ n} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ψ : T.F →+* μ.M} {x : T.X}
 
@@ -19,7 +19,7 @@ theorem pr_mem3 (o : TorsionExponents T D) (x : T.X) : o.pr x ∈ D.X := o.im.1.
 theorem chart_defined_of_unit_ne_zero (a : SubringExtensionData m n) (h : T.ev x a.u ≠ 0) : a.Support2 x :=
   let ⟨_, _, _, e, _⟩ := a.hu.2
   left_ne_zero_of_mul (left_ne_zero_of_mul (by rwa [e, map_mul, map_mul] at h))
-theorem chartUnit_invariant (a : SubringExtensionData m n) : a.u ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+theorem chartUnit_invariant (a : SubringExtensionData m n) : a.u ∈ T.fixedPoints m.Γ := by
   obtain ⟨k, -, u, e, s⟩ := a.hu.2
   have z := fun i => Algebra.subset_adjoin (R := AlgNumbers) (Set.mem_range_self (f := m.z) i)
   have l := s.trans ((Subring.closure_le (t := (Algebra.adjoin AlgNumbers (Set.range m.z)).toSubring)).2 (by
@@ -62,7 +62,7 @@ structure GaussianFiltrationData (a : SubringExtensionData m n) (P : isChartPlac
 theorem hkReal (unipotentCriterion_holds : AlgebraicRelationProperty) (va : DiscreteValueAndLogHeightBounds) (pt : DomainPointsHaveHermitianLifts) (hk : equivariantFrameComparison) (hIgnore : hasSplitHeight μ o m ψ) {a a' : SubringExtensionData m n} {P P' c' 𝓔 ePrime} (h : GaussianFiltrationData (N := N) o ψ a P c 𝓔)
     (h' : GaussianFiltrationData (N := N) o ψ a' P' c' ePrime) (g : T.G) (π) (p : encodedChartWitness g π) : ∃ e, P.IsTransition a.A.subtype P' (π.comp a'.A.subtype) a.d e ∧
       ∀ x, T.ev x a.u ≠ 0 → T.ev (g • x) a'.u ≠ 0 → ∃ e₀ : SquareMatrix N ℂ, (∀ i j, Val ⊥ x (e i j) (e₀ i j)) ∧
-        ePrime.map (μ.val (o.pr (g • x))) * criterion_of_coordinate_denominators (o.mat g) = e₀ * 𝓔.map (μ.val (o.pr x)) := by
+        ePrime.map (μ.val (o.pr (g • x))) * ratMatrixToComplex (o.mat g) = e₀ * 𝓔.map (μ.val (o.pr x)) := by
   obtain ⟨π', p1, p2⟩ := hIgnore.pull g π p
   obtain ⟨e, e1, e2⟩ := hk T D o m K μ ψ N n a.tocomplementDigitSum a'.tocomplementDigitSum c c' _ _ P P' 𝓔 ePrime g π π' hIgnore h.ok h'.ok h.isUnit_of_commutesWithCalc h'.isUnit_of_commutesWithCalc
     (fun b f => ⟨(h.co b).2 f, (h'.co b).2 f⟩) h.re h'.re p p1 p2
@@ -182,8 +182,8 @@ theorem transformed_growth_sum_holds : transformedGrowthSumAssembly := fun c2 el
     rw [e] at t
     beta_reduce
     generalize 𝓔.map (μ.val (o.pr x)) = V at t lm hY
-    have hIntertwine : ∀ Q : Polynomial ℚ, V * criterion_of_coordinate_denominators (Polynomial.aeval (o.mat γ) Q) = Polynomial.aeval e₀ Q * V := fun Q => by
-      rw [show criterion_of_coordinate_denominators _ = _ from (Polynomial.aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix (o.mat γ) Q).symm]
+    have hIntertwine : ∀ Q : Polynomial ℚ, V * ratMatrixToComplex (Polynomial.aeval (o.mat γ) Q) = Polynomial.aeval e₀ Q * V := fun Q => by
+      rw [show ratMatrixToComplex _ = _ from (Polynomial.aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix (o.mat γ) Q).symm]
       induction Q using Polynomial.induction_on with
       | C r => simp [Algebra.algebraMap_eq_smul_one]
       | add p q a b => rw [map_add, map_add, Matrix.mul_add, Matrix.add_mul, a, b]

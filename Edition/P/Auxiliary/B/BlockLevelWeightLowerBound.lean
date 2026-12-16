@@ -23,7 +23,7 @@ variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b 
 theorem exists_local_data_gram_lower_bound {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (o : σ → Fin R.n)
     {t : σ → ℝ≥0} (ht : ∀ α, 0 < t α ∧ t α ≤ R.budget (z α))
     {ε : ℝ} (hε : 0 < ε) : ∃ τ : W.toHeightModel.LocalPointData, τ.bound ≤ ε ∧
-      ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - ε * norm2 x ≤ τ.auxiliary_structure_of_components x := by
+      ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - ε * norm2 x ≤ τ.weightedBusemannSlopeSum x := by
   set N := norm2 (W.K Z (blockLevelWeights o t))
   have hN : 0 ≤ N := dist_nonneg
   obtain ⟨v, hVPos, hVSmall, hParamBound⟩ := Approximation13.exists_pos_mul_and_rpow_le N (5 * (N + ε / 2)) (half_pos hε)

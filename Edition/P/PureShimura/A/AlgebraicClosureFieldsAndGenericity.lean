@@ -37,7 +37,7 @@ section
 variable {A A' κ : Type} {Y : Set A} {ω : A → κ → ℂ} {y : A} {B B' : ℝ} {k e e' Q Q' : ℕ} {a : A → ℂ} {t : Fin e → ℂ} {f : ℂ} {x : κ → ℂ}
 theorem subalgebra_member_of_surj {Y' : Set A'} {π : A' → A} {y : A'} (m : Set.MapsTo π Y' Y ∧ Set.SurjOn π Y' Y) (h : zeroLocus4 Y' (fun x => ω (π x)) y) :
     zeroLocus4 Y ω (π y) := ⟨m.1 h.1, fun R z _ u => let ⟨x, v, w⟩ := m.2 u; w ▸ h.2 R z x v⟩
-theorem subset_conjugate_locus (h : zeroLocus4 Y ω y) : Y ⊆ Siegel2.F.compare_of_coordinate_dependence Y ω AlgNumbers y := fun x u => ⟨u, by
+theorem subset_conjugate_locus (h : zeroLocus4 Y ω y) : Y ⊆ Siegel2.F.pointClosureOver Y ω AlgNumbers y := fun x u => ⟨u, by
   rintro _ ⟨k, P, -, c, rfl⟩ z
   obtain ⟨q, rfl⟩ := liftData7.lift AlgNumbers.toSubring P c
   exact (eval_map _ _ q).trans (h.2 q ((eval_map _ _ q).symm.trans z) x u)⟩
@@ -144,10 +144,10 @@ theorem dominatesIterates_subalgebra [Countable σ] (h : ∀ o, D.IsHolomorphicA
   let ⟨ι, c, F, a, b⟩ := dominatesIterates_forall (U := fun _ : Unit => U) fun _ => h; ⟨ι, c, F, a, fun y m u => b y m u ()⟩
 theorem GenericProperty.ex (c : complementDigitSum D β cd) (h : GenericProperty D P) : ∃ y, P y := let ⟨_, _, F, a, b⟩ := h; let ⟨y, m, u⟩ := c.modelPoint F a; ⟨y, b y m u⟩
 theorem exists_derivation_apply_eq [Fintype σ] (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) {y} (v : zeroLocus4 D.X U y) (i) :
-    ∃ d : Derivation ℚ ℂ ℂ, ∀ o, d (U y o) = posDef_succ_smul_sub_of_form_le D (β i) (U · o) y := by
+    ∃ d : Derivation ℚ ℂ ℂ, ∀ o, d (U y o) = directionalDeriv D (β i) (U · o) y := by
   classical
   let φ : MvPolynomial σ AlgNumbers →+* ℂ := eval₂Hom AlgNumbers.subtype (U y)
-  let d : MvPolynomial σ AlgNumbers →+ ℂ := .mk' (fun P => ∑ o, φ (pderiv o P) * posDef_succ_smul_sub_of_form_le D (β i) (U · o) y) fun P Q => by
+  let d : MvPolynomial σ AlgNumbers →+ ℂ := .mk' (fun P => ∑ o, φ (pderiv o P) * directionalDeriv D (β i) (U · o) y) fun P Q => by
     simp only [map_add, add_mul, Finset.sum_add_distrib]
   have k : φ.rangeRestrict.toAddMonoidHom.ker ≤ d.ker := fun P z => by
     have := c.derivation_congr (f := fun x => eval (U x) (map AlgNumbers.subtype P)) (g := fun x => eval (U x) 0) (fun x m =>

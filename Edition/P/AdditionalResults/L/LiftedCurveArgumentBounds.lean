@@ -130,10 +130,10 @@ theorem hRoots3 (h1 : AdjointPairs) (hAckInput : ChartCountingTransferProperties
     nlinarith
   have hTenMulSeventhLeEighth : 10 * M ^ 7 ≤ M ^ 8 := by rw [pow_succ' M 7]; exact Nat.mul_le_mul_right _ hM
   have hTenMulEighthLeNinth : 10 * M ^ 8 ≤ M ^ 9 := by rw [pow_succ' M 8]; exact Nat.mul_le_mul_right _ hM
-  have hN2 : AdmissibleFrame (C.compare_of_coordinate_dependence P) (M ^ 8) ξ :=
+  have hN2 : AdmissibleFrame (C.localize P) (M ^ 8) ξ :=
     mass_normalized_level_mono ((hIterInput2 X X C α ξ hα2 hN).1 _ P hPControl).1 (by omega)
-  have hPowerEstimate10 : UniformQuantitativeBounds (C.compare_of_coordinate_dependence P) (M ^ 8) (b (M ^ 8 + M ^ 7 + 3)) :=
-    (hAckInput X X (C.compare_of_coordinate_dependence P) (C.compare_of_coordinate_dependence P) _).2.2.1 hN2.smooth ((h2b X C b _ hS).2.1 P hPControl hBounded20) (M ^ 8)
+  have hPowerEstimate10 : UniformQuantitativeBounds (C.localize P) (M ^ 8) (b (M ^ 8 + M ^ 7 + 3)) :=
+    (hAckInput X X (C.localize P) (C.localize P) _).2.2.1 hN2.smooth ((h2b X C b _ hS).2.1 P hPControl hBounded20) (M ^ 8)
       (le_trans hX (Nat.le_self_pow (by norm_num) M))
   have hfd : ∀ x ∈ C.U, ∀ ζ, fderiv ℝ (fun y => (F' y, u y)) x ζ = (fderiv ℝ F' x ζ, fderiv ℝ u x ζ) := by
     intro x hx ζ
@@ -144,7 +144,7 @@ theorem hRoots3 (h1 : AdjointPairs) (hAckInput : ChartCountingTransferProperties
       right_ne_zero_of_mul (left_ne_zero_of_mul (left_ne_zero_of_mul hx)),
       right_ne_zero_of_mul (left_ne_zero_of_mul hx),
       fun i => Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hx) i (Finset.mem_univ _)⟩
-  have hPairRegular : IsLocalDiffeo (C.compare_of_coordinate_dependence P).U (fun x => (F' x, u x)) := by
+  have hPairRegular : IsLocalDiffeo (C.localize P).U (fun x => (F' x, u x)) := by
     refine ⟨hN2.smooth.1, ((h1 X C).1 hS _ α _ (poly_map_prod hF
       (poly_map_mono_degree (decode2 h1 hu) (by omega)))).mono fun x hx => hx.1, fun x hx => ?_⟩
     have hD := (hPx x hx.2).1
@@ -164,7 +164,7 @@ theorem hRoots3 (h1 : AdjointPairs) (hAckInput : ChartCountingTransferProperties
     exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (f := (fderiv ℝ (fun y => (F' y, u y)) x).toLinearMap)
       (by rw [finrank_prod, finrank_self, hdim])).2 hsur
-  obtain ⟨n, a0, a1, σ, hn, hσ, hcov⟩ := h5 X V (C.compare_of_coordinate_dependence P) (M ^ 8) _ ξ F' u E hN2 hPowerEstimate10
+  obtain ⟨n, a0, a1, σ, hn, hσ, hcov⟩ := h5 X V (C.localize P) (M ^ 8) _ ξ F' u E hN2 hPowerEstimate10
     (fun l => chart_fn_of_invert P (.mono (by omega) (hF l))) hPairRegular fun x hx =>
       ⟨⟨(hE x hx).1, hPNeZeroOn x hx⟩, (hE x hx).2.1⟩
   refine ⟨n, a0, a1, σ, hn.trans (hb (by omega)), hcov, fun j => ?_⟩

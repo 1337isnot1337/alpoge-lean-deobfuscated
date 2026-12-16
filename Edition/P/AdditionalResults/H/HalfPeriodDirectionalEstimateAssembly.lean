@@ -480,7 +480,7 @@ theorem half_period_directional_estimate (hInvPeriod : InverseFirstPeriodBounds)
       (embedXVariables (MvPolynomial.map (Int.castRingHom ℂ) F))) 0 := by
     rw [iteratedDeriv_eval_line Λ (fun i => Λ.periodVector i / 2) (Λ.hWidthBound + (a : ℂ) • Λ.periodVector3) _ k 0
       (hsub (Metric.mem_closedBall_self hRPos.le))]
-    simp [indicatorWeight, PeriodData.projection_zero_of_neg_eigenvector]
+    simp [indicatorWeight, PeriodData.halfPeriodWeierstrassValues]
   rw [hDerivEq]
   refine hIteratedDerivBound.trans ?_
   rw [hExpFactor, hREqExp]

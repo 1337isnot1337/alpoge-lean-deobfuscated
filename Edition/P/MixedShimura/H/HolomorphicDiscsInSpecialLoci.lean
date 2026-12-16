@@ -44,20 +44,20 @@ theorem analyticOn_of_admissible_disc {T : ℂ → CoordinateFamily (g + r)} (h 
   analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun j => analytic_on_nhd_coord h.1 (i, j) t ht
 theorem theta_holomorphic_of_disc (b : factorization3) {T : ℂ → CoordinateFamily (g + r)} (h : IsAdmissibleDisc2 T) (M : ℕ) : IsHolomorphicAtIdentity fun t => co M (T t) := fun _ t ht =>
   ((((b.hB1 g r).1 _ (h.2 t ht)).2.2.1 _).comp_of_eq (analyticOn_of_admissible_disc h t ht) rfl).differentiableAt.differentiableWithinAt
-theorem monomials_holomorphic {κ κ' : Type} {f : ℂ → κ → ℂ} (h : IsHolomorphicAtIdentity f) (α : κ' → κ →₀ ℕ) : IsHolomorphicAtIdentity fun t => degree_le_of_bounded_shear α (f t) := fun i => by
-  simpa [eval_monomial, degree_le_of_bounded_shear] using (analytic_on_nhd_eval h (monomial (α i) 1)).differentiableOn
+theorem monomials_holomorphic {κ κ' : Type} {f : ℂ → κ → ℂ} (h : IsHolomorphicAtIdentity f) (α : κ' → κ →₀ ℕ) : IsHolomorphicAtIdentity fun t => monomialMap α (f t) := fun i => by
+  simpa [eval_monomial, monomialMap] using (analytic_on_nhd_eval h (monomial (α i) 1)).differentiableOn
 theorem mem_ball_unit_iff {w : Unit → ℂ} : w ∈ ball (0 : Unit → ℂ) 1 ↔ w () ∈ ball (0 : ℂ) 1 := by
   simp [pi_norm_lt_iff, Unique.forall_iff]
 theorem analyticOn_unit_comp {f : ℂ → ℂ} (h : AnalyticOnNhd ℂ f (ball 0 1)) : AnalyticOnNhd ℂ (fun w : Unit → ℂ => f (w ())) (ball 0 1) :=
   fun _ hw => (h _ (mem_ball_unit_iff.1 hw)).comp_of_eq (analyticAt_pi_iff.1 analyticAt_id ()) rfl
 theorem disc_in_one_of_countable_union (l : auxiliaryForms) {T : ℂ → CoordinateFamily (g + r)} (h : IsAdmissibleDisc2 T) {𝒳 : Set (Set (CoordinateFamily (g + r)))} (h1 : 𝒳.Countable)
-    (h2 : ∀ X ∈ 𝒳, ∃ 𝔩 T, TorsionMatrixCompatibility 𝔩 T ∧ X = scheme_bound_of_auxiliary_inputs 𝔩 T) (h3 : ∀ᶠ t in 𝓝 0, T t ∈ ⋃₀ 𝒳) : ∃ X ∈ 𝒳, ∀ t ∈ ball (0 : ℂ) 1, T t ∈ X :=
+    (h2 : ∀ X ∈ 𝒳, ∃ 𝔩 T, TorsionMatrixCompatibility 𝔩 T ∧ X = lieLocus 𝔩 T) (h3 : ∀ᶠ t in 𝓝 0, T t ∈ ⋃₀ 𝒳) : ∃ X ∈ 𝒳, ∀ t ∈ ball (0 : ℂ) 1, T t ∈ X :=
   (l.algebraic g r Unit (ball 0 1) (fun w => T (w ())) 𝒳 isOpen_ball ((convex_ball _ _).isConnected (nonempty_ball.2 one_pos))
     (fun i j => analyticOn_unit_comp (analytic_on_nhd_coord h.1 (i, j))) h1 h2 (Set.image_subset_iff.2 fun _ hw => h.2 _ (mem_ball_unit_iff.1 hw))
     ⟨0, mem_ball_self one_pos, ((continuous_apply ()).tendsto (0 : Unit → ℂ)).eventually h3⟩).imp fun _ a =>
       ⟨a.1, fun t ht => a.2 ⟨fun _ => t, mem_ball_unit_iff.2 ht, rfl⟩⟩
 theorem disc_in_special_of_eventually (l : auxiliaryForms) {T : ℂ → CoordinateFamily (g + r)} (h : IsAdmissibleDisc2 T) {𝔩 : Lie (g + r)} {p : CoordinateFamily (g + r)} (h2 : TorsionMatrixCompatibility 𝔩 p)
-    (h3 : ∀ᶠ t in 𝓝 0, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 p) : ∀ t ∈ ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 p := by
+    (h3 : ∀ᶠ t in 𝓝 0, T t ∈ lieLocus 𝔩 p) : ∀ t ∈ ball (0 : ℂ) 1, T t ∈ lieLocus 𝔩 p := by
   obtain ⟨_, rfl, a⟩ := disc_in_one_of_countable_union l h (Set.countable_singleton _) (fun _ e => ⟨𝔩, p, h2, e⟩) (by simpa using h3)
   exact a
 
@@ -79,7 +79,7 @@ theorem transcendence_bound_add_finrank (G : GeometricAndArithmeticHypotheses) {
   rw [LinearEquiv.finrank_map_eq] at this
   exact fun j => (this (e ∘ j)).imp fun P a => ⟨a.1, fun t ht => by simpa [pairEntry, partitionEntropy] using a.2 t ht⟩
 theorem tangent_mem_of_disc_in_special (l : auxiliaryForms) {κ : Type} {w : ℂ → κ → ℂ} {T : ℂ → CoordinateFamily (g + r)} {Δ : CoordinateFamily (g + r)} (h : IsVerticalTangent w T Δ) {𝔩 : Lie (g + r)}
-    (h1 : TorsionMatrixCompatibility 𝔩 (T 0)) (h2 : ∀ t ∈ ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (T 0)) : Δ ∈ eval_smul_of_homogeneous 𝔩 (T 0) := by
+    (h1 : TorsionMatrixCompatibility 𝔩 (T 0)) (h2 : ∀ t ∈ ball (0 : ℂ) 1, T t ∈ lieLocus 𝔩 (T 0)) : Δ ∈ lieTangentSubspace 𝔩 (T 0) := by
   obtain ⟨𝒬, a, b⟩ := l.projector g r 𝔩 _ h1
   exact b Δ fun P hP => by
     simpa [eval_rename] using h (rename .inr P) fun t ht => by simpa [eval_rename] using a P hP _ (h2 t ht)
@@ -103,7 +103,7 @@ theorem le_normalizer_of_block_condition (l : auxiliaryForms) (𝔲 : Sub r) {�
   refine (LieSubalgebra.mem_normalizer_iff _ _).2 fun B hB => ?_
   obtain ⟨S', hSMem, rfl⟩ := (a3 𝔲 B).1 hB
   exact (a3 𝔲 _).2 ⟨_, 𝔲.smul_mem (2 * c) hSMem, ((a1 ℚ (-c) 0 0 a 0 v 0 S S').2.2.2.2 hSMem2 (by simp [IsInfinitesimallySymplectic])).trans (by simp [scaledBoxBudget])⟩
-theorem tangent_space_mono {n : ℕ} {𝔩 liePrime : Lie n} (h : 𝔩 ≤ liePrime) (T : CoordinateFamily n) : eval_smul_of_homogeneous 𝔩 T ≤ eval_smul_of_homogeneous liePrime T := Submodule.span_mono (Set.image_mono h)
+theorem tangent_space_mono {n : ℕ} {𝔩 liePrime : Lie n} (h : 𝔩 ≤ liePrime) (T : CoordinateFamily n) : lieTangentSubspace 𝔩 T ≤ lieTangentSubspace liePrime T := Submodule.span_mono (Set.image_mono h)
 
 theorem exists_algebraic_relation6 (k : Inputs2) {κ : Type} [Fintype κ] {s : ℂ → κ → ℂ} {f : ℂ → ℂ} (hs : IsHolomorphicAtIdentity s) (hf : IsHolomorphicAtIdentity fun t (_ : Unit) => f t)
     (h : ∀ t ∈ ball (0 : ℂ) 1, IsAlgebraic (Algebra.adjoin ℚ (Set.range (s t))) (f t)) : ∃ P : Polynomial (MvPolynomial κ ℂ),
@@ -143,7 +143,7 @@ theorem closed_image_of_fixesLow (G : GeometricAndArithmeticHypotheses) (b : fac
     F.Closed2 (siegelBlockMatrices g r) D.coordForm (act2 γ.1 '' W) ∧ (F.Subvariety2 (siegelBlockMatrices g r) D.coordForm W →
       F.Subvariety2 (siegelBlockMatrices g r) D.coordForm (act2 γ.1 '' W)) ∧ D.complexDimension2 (act2 γ.1 '' W) = D.complexDimension2 W := by
   obtain ⟨a1, -, -, a2, a3⟩ := (G.f.hFixedTR _ _ _ _ ((b.hBoundInput3 g r M c 𝒯 hg 𝔲 D).2.2 γ hγ)).2 W hW
-  rw [show F.commutant_bound_of_pow_sub (fun T T' => T ∈ siegelBlockMatrices g r ∧ T' = act2 γ.1 T) W = act2 γ.1 '' W from Set.ext fun T' => exists_congr
+  rw [show F.relImage (fun T T' => T ∈ siegelBlockMatrices g r ∧ T' = act2 γ.1 T) W = act2 γ.1 '' W from Set.ext fun T' => exists_congr
     fun T => and_congr_right fun h => (and_iff_right (subset_of_closed6 hW h)).trans eq_comm] at a1 a2 a3
   exact ⟨a1, a2, congrArg sSup a3⟩
 def lowerRightBlockLinearMap (K : Type) [Field K] (g r : ℕ) : ReducedFourVertexData r K →ₗ[K] ReducedFourVertexData (g + r) K where

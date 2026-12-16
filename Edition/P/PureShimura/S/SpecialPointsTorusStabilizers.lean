@@ -307,7 +307,7 @@ theorem special_point_properties_hold (a2 : Siegel2.F.GaloisTransitivity) (lv : 
   · have hBaseMem : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
     have a := (((lv D 3).1 γ).1 m).1
     obtain ⟨U, -, t, e⟩ := (minLie D ⊤ _).1 ⟨hBaseMem, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
-    replace e : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X := e.trans (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top)
+    replace e : D.subspaceSlice U D.y₀ = D.X := e.trans (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top)
     refine ⟨(lv D 3).2 γ a, fun x k => (c2 D U _ γ m t (e ▸ a.2)).2 x (mem_centralizer_iff2.2 fun u hu => ?_)⟩
     rw [ad_mul_vec_antisymm, neg_eq_zero]
     exact ((minLie D U _).2 t).2.2 _ _ (compatible_of_admissible ⟨hBaseMem, nsmul_eq_zero_of_mem_kernel.1, nsmul_eq_zero_of_mem_kernel.2 _ (k _ hBaseMem)⟩)

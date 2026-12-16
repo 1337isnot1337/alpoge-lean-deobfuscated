@@ -64,9 +64,9 @@ theorem ratio_height_bound_of_theta_bounds {level2 B' : ℕ → ℕ} {A' : ℕ �
       show ex (1 / (8 * M ^ 2)) ^ 4 = _
       rw [ex, Transcendence.K.ex, ← exp_nat_mul]
       congr 1
-      push_cast; field_simp; ring⟩, bound_of_combined_polynomial_families M τ c₀, hc₀, funext fun c => by
+      push_cast; field_simp; ring⟩, thetaConstantAtLevel M τ c₀, hc₀, funext fun c => by
       obtain ⟨i, rfl⟩ := selectCoordinateBlock.surjective c
-      have h1 : algebraMap k ℂ (y i) = bound_of_combined_polynomial_families M τ i / bound_of_combined_polynomial_families M τ c₀ := hy i
+      have h1 : algebraMap k ℂ (y i) = thetaConstantAtLevel M τ i / thetaConstantAtLevel M τ c₀ := hy i
       have h2 : algebraMap k ℂ ζ = ex (1 / (8 * M ^ 2)) := rfl
       have h3 := ex_ne_zero (1 / (8 * M ^ 2))
       simp only [Pi.smul_apply, Function.comp_apply, Equiv.symm_apply_apply, map_div₀, map_pow, h1, h2,

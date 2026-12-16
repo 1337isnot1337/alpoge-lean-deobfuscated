@@ -31,9 +31,9 @@ def splitPowerCoordinates : (((∀ v, X₀ v) × (B → Z₀) × (B → W₀)) �
 
 theorem rat_restricts_tensor_product :
     RatRestricts (tensor2 (tensor2 (maskedGradedTensor T₀ fun _ => True) (act2 t T))
-            (bigTensor (X := fun (_ : Z₀) _ => CoordinatePair t × SegmentOutputs t) fun _ => int_matrix_ext_of_mod_mul_vec t V ∅))
-      (tensor2 (int_matrix_ext_of_mod_mul_vec t V ∅) (fullySelectedTensor t T T₀)) := by
-  unfold maskedGradedTensor act2 int_matrix_ext_of_mod_mul_vec fullySelectedTensor
+            (bigTensor (X := fun (_ : Z₀) _ => CoordinatePair t × SegmentOutputs t) fun _ => selectedBoxTensor t V ∅))
+      (tensor2 (selectedBoxTensor t V ∅) (fullySelectedTensor t T T₀)) := by
+  unfold maskedGradedTensor act2 selectedBoxTensor fullySelectedTensor
   rw [bigTensor_unweightedProductSum (fun (_ : Z₀) => selectedBoxFactor t V ∅)]
   simp only [tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts ((splitPowerCoordinates t).trans (swapAssignmentsEquiv t

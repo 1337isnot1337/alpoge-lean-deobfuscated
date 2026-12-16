@@ -19,7 +19,7 @@ theorem exists_differentiable_level_four_theta_lift {G : ℕ} {W : Matrix (Fin G
     (∀ b, levelFourTheta W b ≠ 0 ∧ ∃ s : ℂ, s ≠ 0 ∧ levelFourTheta W b = s • Y (π b)) ∧ ∀ a, ∃ b, trivialAbelianVariety 4 W a = levelFourTheta W b := by
   obtain ⟨Λ, -, hTSpec⟩ := ThetaArithmetic.T.exists_level_four_parametrization sg
   obtain ⟨π, hπ⟩ := sg.exists_differential_equiv_rat
-  have hFormEq : ∀ v, levelFourTheta W v = mul_vec_eq_of_cm_fixed_torsion 4 W v := fun v => _root_.funext (theta_const_eq_translate sg _)
+  have hFormEq : ∀ v, levelFourTheta W v = scaledTranslatedThetaChar 4 W v := fun v => _root_.funext (theta_const_eq_translate sg _)
   have hFormNe : ∀ v, levelFourTheta W v ≠ 0 := fun v => trivialAbelianVariety_ne_zero sg ⟨2, rfl⟩ four_ne_zero (((4 : ℕ) : ℝ) • v)
   exact ⟨π, thetaLevel 4 W, hTSpec.diff, fun v => ⟨hFormNe v, _, left_ne_zero_of_smul (((hFormEq v).trans (sg.shifted_eq_exp_smul 4 v)).symm.trans_ne (hFormNe v)), ((hFormEq v).trans (sg.shifted_eq_exp_smul 4 v)).trans (by rw [hπ])⟩,
     fun a => ⟨((4 : ℕ) : ℝ)⁻¹ • a, congrArg (trivialAbelianVariety 4 W) (smul_inv_smul₀ (Nat.cast_ne_zero.2 four_ne_zero) a).symm⟩⟩

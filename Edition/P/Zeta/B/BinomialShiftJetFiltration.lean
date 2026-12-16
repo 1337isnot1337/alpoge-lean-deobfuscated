@@ -58,16 +58,16 @@ theorem binomial_action_eq_zero_above {W : Type*} [AddCommGroup W] [Module ℚ W
 
 theorem mem_sections_iff_forall (E : IntegralSupportData A k) (node : Fin k → ℤ) (hg : ∀ v, E.mappedLift v = shear6 (node v)) {R : ℕ}
     (hR : ∀ v, E.R v = R) (e : ℕ) (y : Fin e → A.M.W) :
-    y ∈ (E.product_le_sections e).1 ↔ ∀ v (m : Fin e),
+    y ∈ (E.sectionSubmodule e).1 ↔ ∀ v (m : Fin e),
       (fun _ : Unit => act2 A.M.W (intMatrixCast ℚ (taylorMatrix (node v) e)) y m) ∈ ((E.z v).step ((R : ℝ) - (m : ℕ))).1 := by
   rw [FourPointHeights.sections_eq_iInf_branchSpace, LocalModels.Truncation.mem_iInf_iff]
   refine forall_congr' fun v => ?_
-  rw [FourPointHeights.branchSpace, LocalModels.BoundedSubmoduleSystem.map_symPow_eq_comap_inv (E.det v), SubmoduleModel.Sub.mem_comap2, FourPointHeights.repr_aut_trace_dual_mul_aut_basis,
+  rw [FourPointHeights.branchSpace, LocalModels.BoundedSubmoduleSystem.map_symPow_eq_comap_inv (E.det v), SubmoduleModel.Sub.mem_comap2, FourPointHeights.stepProductSub,
     LocalModels.mem_sigmaTensor_iff, hR v, E.cast v, hg v, inv_cast_shift_split_coordinate, symPowMatrix_shear_eq_binomial]
 
 theorem mem_jetFiltration_iff_truncated (E : IntegralSupportData A k) (node : Fin k → ℤ) (hg : ∀ v, E.mappedLift v = shear6 (node v)) {R : ℕ}
     (hR : ∀ v, E.R v = R) {N d : ℕ} (hd : d < N) (y : Fin N → A.M.W) (hy : ∀ n : Fin N, d < n → y n = 0) :
-    y ∈ (E.product_le_sections N).1 ↔ (fun m : Fin (d + 1) => y (Fin.castLE hd m)) ∈ (E.product_le_sections (d + 1)).1 := by
+    y ∈ (E.sectionSubmodule N).1 ↔ (fun m : Fin (d + 1) => y (Fin.castLE hd m)) ∈ (E.sectionSubmodule (d + 1)).1 := by
   rw [mem_sections_iff_forall E node hg hR, mem_sections_iff_forall E node hg hR]
   refine forall_congr' fun v => ⟨fun h m => ?_, fun h m => ?_⟩
   · have hm := h (Fin.castLE hd m)

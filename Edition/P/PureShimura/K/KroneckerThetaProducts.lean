@@ -27,8 +27,8 @@ theorem theta_kronecker_prod (hτ : τ ∈ siegelProof g) (y : SymplecticIndex G
   refine tsum_congr fun n => ?_
   simp only [term, ← ex_sum_eq_prod, dot_product_eq_sum_slices ε, slice_mul_vec_tensor_embed, Finset.sum_add_distrib, Finset.sum_div]
   rfl
-theorem theta_const_kronecker_prod (hτ : τ ∈ siegelProof g) (M : ℕ) (c : LayeredIndex G M) : bound_of_combined_polynomial_families M (tensorEmbed ε ℂ τ) c = ∏ k, bound_of_combined_polynomial_families M τ (valClosure (hIdem4 ε) c k) := by
-  simp only [bound_of_combined_polynomial_families, epsilon_eq_first_offset_mul_ratio, theta_kronecker_prod ε hτ]
+theorem theta_const_kronecker_prod (hτ : τ ∈ siegelProof g) (M : ℕ) (c : LayeredIndex G M) : thetaConstantAtLevel M (tensorEmbed ε ℂ τ) c = ∏ k, thetaConstantAtLevel M τ (valClosure (hIdem4 ε) c k) := by
+  simp only [thetaConstantAtLevel, epsilon_eq_first_offset_mul_ratio, theta_kronecker_prod ε hτ]
   rfl
 theorem kronecker_eq_block_diagonal {ι κ μ R : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype μ] [DecidableEq μ] [CommRing R]
     (e : μ ≃ ι × κ) (A : Matrix ι ι R) : tensorEmbed e R A = shiftedVertexProduct e R (diagonal fun _ => A) := by
@@ -215,7 +215,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
     split_ifs
     exacts [(map_nsmul _ _ _).symm, (map_zero _).symm])
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 n0
-  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, bound_of_combined_polynomial_families M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = bound_of_combined_polynomial_families M σ i ^ r := fun σ h i => by
+  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, thetaConstantAtLevel M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = thetaConstantAtLevel M σ i ^ r := fun σ h i => by
     rw [theta_const_kronecker_prod ε h, ← Fin.prod_const]
     exact Finset.prod_congr rfl fun k _ => congrArg _ (funext fun j => by simp [valClosure])
   obtain ⟨-, t, t0, ht⟩ := (exceptionRateNNReal _ (tensor_embed_mem_siegel ε hτ).1 (r * B) _ (by positivity) (Nat.mul_pos hq (Int.natAbs_pos.2 d0))

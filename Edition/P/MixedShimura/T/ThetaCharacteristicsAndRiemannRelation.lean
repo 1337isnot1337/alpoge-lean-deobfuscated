@@ -96,8 +96,8 @@ def liftToIntegerVector {M : ℕ} (c : LayeredIndex g M) : AuxVar2 g := fun i =>
 def thetaWithCharacteristic2 (M : ℕ) (τ : CoordinateFamily g) (a : AuxVar2 g) : (Fin g → ℂ) → ℂ := thetaChar τ ((M : ℂ)⁻¹ • matrixCentralizer a)
 theorem levelTheta_neg (M : ℕ) (τ : CoordinateFamily g) (a : AuxVar2 g) (z : Fin g → ℂ) : thetaWithCharacteristic2 M τ (-a) (-z) = thetaWithCharacteristic2 M τ a z := by
   rw [thetaWithCharacteristic2, thetaWithCharacteristic2, map_neg, smul_neg, theta_neg_neg]
-theorem levelTheta_zero_eq_nullValue {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaWithCharacteristic2 M τ (liftToIntegerVector c) 0 = bound_of_combined_polynomial_families M τ c :=
-  (thetaChar_zero _ _).trans ((theta_rational_eq τ (liftToIntegerVector c) M).symm.trans (by simp [bound_of_combined_polynomial_families, liftToIntegerVector]))
+theorem levelTheta_zero_eq_nullValue {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaWithCharacteristic2 M τ (liftToIntegerVector c) 0 = thetaConstantAtLevel M τ c :=
+  (thetaChar_zero _ _).trans ((theta_rational_eq τ (liftToIntegerVector c) M).symm.trans (by simp [thetaConstantAtLevel, liftToIntegerVector]))
 theorem reduce2 {M : ℕ} (h : 0 < M) (a : AuxVar2 g) : ∃ (c : LayeredIndex g M) (k : ℤ), (∀ i, (M : ℤ) ∣ a i - liftToIntegerVector c i) ∧
     ∀ τ z, thetaWithCharacteristic2 M τ a z = ex (k / (2 * M)) * thetaWithCharacteristic2 M τ (liftToIntegerVector c) z := by
   have m0 : (0 : ℤ) < M := Int.natCast_pos.2 h
@@ -114,7 +114,7 @@ theorem cellsFromWires {h : ℕ} (h0 : 0 < h) {κ : Type} (a m : κ → ℤ) :
   have : (h : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h0.ne'
   rw [map_add, intVecToComplex_zsmul, smul_add, smul_smul]; congr 2; push_cast; field_simp
 theorem weightLevelSet {M : ℕ} (h4 : 4 ∣ M) (h : 0 < M) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (a : AuxVar2 g) :
-    ∃ p : LayeredIndex g M, bound_of_combined_polynomial_families M τ p ≠ 0 ∧ ∀ i, 2 ∣ a i + liftToIntegerVector p i := by
+    ∃ p : LayeredIndex g M, thetaConstantAtLevel M τ p ≠ 0 ∧ ∀ i, 2 ∣ a i + liftToIntegerVector p i := by
   obtain ⟨q, rfl⟩ : ∃ q, M = 2 * (2 * q) := h4.imp fun _ e => by omega
   obtain ⟨m, hm⟩ := exists_halfShift_thetaChar_ne_zero hτ ((((2 * (2 * q) : ℕ) : ℂ))⁻¹ • matrixCentralizer a) 0
   rw [← cellsFromWires (by omega)] at hm

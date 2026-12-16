@@ -206,7 +206,7 @@ theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosure
       exact ⟨no.empty, fun _ _ _ _ _ ⟨_, t, _⟩ => t.elim⟩
     obtain ⟨ad, -, hAd⟩ := (hAlgebra3 n D μ₀ h₀ g r B 𝔲 e).2.2.1 U u μ m
     have c := (alg _ _ (((l1 g r B).2 _ _).1 ad).1).1.1
-    rw [show hom_isSaturated (B.X r) Θ e.σ (domain2 D μ₀ U) = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ)) from Subset.antisymm
+    rw [show hom_isSaturated (B.X r) Θ e.σ (domain2 D μ₀ U) = levelOrbit M (pairedLocus (e.hLabelCoord U) (e.σ μ)) from Subset.antisymm
       (fun p ⟨a, ν, b, q⟩ => orbit_hull_mono (singleton_subset_iff.2 (hAd.ge ⟨ν, b, rfl⟩)) ((sep _ (mp.mem b.1) _ a).1 q)) fun p a => by
         have hA := closed_subset_ambient c a
         obtain ⟨γ, c1, δ, c2, p₀, finiteness_branch_of_auxiliary_results, hBound⟩ := a

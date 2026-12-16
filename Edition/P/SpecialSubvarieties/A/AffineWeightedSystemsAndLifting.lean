@@ -13,7 +13,7 @@ noncomputable section
 namespace ShimuraComponentBounds.P
 open Siegel2 MixedShimura2 MvPolynomial ZilberPink3 ZilberPink3.P MixedShimura3 MixedShimura3.SpecialPointSystem
 open GrowthBounds (ScaleAtLeast65536 E Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio GlobalSections2)
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar integerLogHeight flagWeightsSatisfy)
 attribute [local irreducible] GrowthBounds.E
 variable {R : ℕ}
@@ -48,11 +48,11 @@ def y : s.S.κ → ℂ := F.embed2 s.S.θ s.i s.p
 def y' : s.S'.κ → ℂ := F.embed2 s.S'.θ s.i' s.q
 
 theorem both_ratio_ranks_eq_zero_of_sd_le {T T'} (h : s.UniformPowerComparison.R T T') (v : T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁)) (lo : s.p ∈ s.S.projectiveLocus F.AlgNumbers T)
-    (sd : s.S'.sd T' ≤ s.S'.sd s.q + s.S'.total_degree_aeval_le_sq T') : s.S.total_degree_aeval_le_sq T = 0 ∧ s.S'.total_degree_aeval_le_sq T' = 0 := by
+    (sd : s.S'.sd T' ≤ s.S'.sd s.q + s.S'.thetaRatioTrDeg T') : s.S.thetaRatioTrDeg T = 0 ∧ s.S'.thetaRatioTrDeg T' = 0 := by
   obtain ⟨a1, a2, a3, hMulLeftLe, -⟩ := s.UniformPowerComparison.mem _ _ h
-  have r1 : s.S'.total_degree_aeval_le_sq T' ≤ s.S.total_degree_aeval_le_sq T := ratio_rank_le_of_dependence s.k.hRK (s.S.model.ne _ a1) (s.S'.model.ne _ a2) a3
-  have e : s.S.complexDimension2 (s.S.projectiveLocus F.AlgNumbers T) = s.S.total_degree_aeval_le_sq T := dim_locus_eq_trdeg s.G s.k a1
-  suffices z : s.S.total_degree_aeval_le_sq T = 0 from ⟨z, by omega⟩
+  have r1 : s.S'.thetaRatioTrDeg T' ≤ s.S.thetaRatioTrDeg T := ratio_rank_le_of_dependence s.k.hRK (s.S.model.ne _ a1) (s.S'.model.ne _ a2) a3
+  have e : s.S.complexDimension2 (s.S.projectiveLocus F.AlgNumbers T) = s.S.thetaRatioTrDeg T := dim_locus_eq_trdeg s.G s.k a1
+  suffices z : s.S.thetaRatioTrDeg T = 0 from ⟨z, by omega⟩
   by_contra z
   refine s.mapProp ⟨_, locus_irreducible_of_algClosed s.G a1, lo, point_closure_subset_of_mem_closed ((fiber_defined_by _ s.S.θ s.h𝒢 le_rfl (a := s.a ∘ s.e₁) fun i => s.alg _).closure_subset2 subset_rfl) v,
     e.ge.trans' (Nat.one_le_iff_ne_zero.2 z), fun τ hτ => (sd_trdeg_le_of_mem_locus s.G s.k a1 hτ).1.trans ?_⟩
@@ -158,7 +158,7 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ScaleAtLeast6553
     rw [rename_rename, Ideal.mem_comap, specializeLeft2, bind₁_rename, Sum.elim_comp_inr, bind₁_X_left] at this
     exact this
   have m1 : T' ∈ W := hz.subset ⟨a2, fun Q hQ k hk => (homogeneous_zero_iff_proportional hk hGenLast).1 (by rw [← eval_rename]; exact z _ ((up Q).2 hQ))⟩
-  have hWLeT : s.S'.complexDimension2 W ≤ s.S'.total_degree_aeval_le_sq T' := (mono (W' := s.S'.projectiveLocus F.AlgNumbers T') s.G fun τ t => ⟨(hz.superset t).1, by
+  have hWLeT : s.S'.complexDimension2 W ≤ s.S'.thetaRatioTrDeg T' := (mono (W' := s.S'.projectiveLocus F.AlgNumbers T') s.G fun τ t => ⟨(hz.superset t).1, by
     rintro _ ⟨k, Q, hk, o, rfl⟩ h
     exact (hz.superset t).2 Q ((up Q).1 (hNormSmul _ (over_rename o _) (by
       rw [eval_rename]; exact (homogeneous_zero_iff_proportional hk hGenLast).2 h))) k hk⟩).trans (dim_locus_eq_trdeg (K := F.AlgNumbers) s.G s.k a2).le
@@ -169,7 +169,7 @@ end AuxiliaryPolynomialData
 theorem galois_conj_mem_stepFiber (G : GeometricAndArithmeticHypotheses) (S : SpecialPointSystem) {μ : ℕ} {𝒢 : Set (MvPolynomial (Fin μ ⊕ S.κ) ℤ)} (h : RankPresentation R 𝒢) {a : Fin μ → ℂ} {σ : ℂ ≃+* ℂ}
     (s1 : ∀ i, σ (a i) = a i) (s2 : σ S.ζ = S.ζ) {p p'} (c : F.GaloisRelated S.X S.θ σ p p') (m : p ∈ StepFiber S.X S.θ 𝒢 a)
     (mapProp : ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p) : S.sd p' = S.sd p ∧ p' ∈ StepFiber S.X S.θ 𝒢 a ∧
-      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p' ∧ mem_roots_map_of_eval_eq_zero (S.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (S.θ p) i) := by
+      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p' ∧ coordinateRatio (S.θ p') = fun i => σ (coordinateRatio (S.θ p) i) := by
   obtain ⟨hFirstCond, hSum8⟩ := ((G.f.hDyadicTheta _ _ _ S.θ S.𝒯 _ _ _ _ S.model S.spec).2.2 σ s2).2 p p' c
   obtain ⟨hStep53, hFixed53⟩ := (hSum8 ((σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) fun y h => h).2 _
     ((fiber_defined_by _ _ h le_rfl (K := (σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) s1).closure_subset2 subset_rfl)
@@ -180,8 +180,8 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
   obtain ⟨-, ha, t0⟩ := degree_height_of_input h0 ar
   have d0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hTwoLeX2 : (2 : ℝ) ≤ d + t + 2 := by linarith
-  have cl : ∀ s j b p p', R < n j + s → z j ≤ b → R ≤ b → G j p p' → p ∈ StepFiber S.X S.θ 𝒢 a → extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (S.θ p))) d →
-      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p → heightsBoundedBy (mem_roots_map_of_eval_eq_zero (S.θ p)) ((d + t + 2) ^ Φ^[s * 7] b) := fun s => by
+  have cl : ∀ s j b p p', R < n j + s → z j ≤ b → R ≤ b → G j p p' → p ∈ StepFiber S.X S.θ 𝒢 a → extendedDegree (Sum.elim a (coordinateRatio (S.θ p))) d →
+      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p → heightsBoundedBy (coordinateRatio (S.θ p)) ((d + t + 2) ^ Φ^[s * 7] b) := fun s => by
     induction s with
     | zero => exact fun j _ _ _ h => absurd (hBound j).1 (not_le.2 h)
     | succ s ih =>
@@ -238,7 +238,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
       exacts [h (.inl (.inl j)), h (.inr j)]
     have H1 : heightsBoundedBy T.a (t + b) := hConsForall (logHeight2 · ≤ t + b) (fun j => (ha j).trans (by linarith [Nat.cast_nonneg (α := ℝ) b]))
       ((hHeight ()).trans (by linarith))
-    have hHeightBound : extendedDegree (Sum.elim T.a (mem_roots_map_of_eval_eq_zero ((S' j).θ q))) (U * d) := D2.of_dist_le2 le_rfl fun k h => by
+    have hHeightBound : extendedDegree (Sum.elim T.a (coordinateRatio ((S' j).θ q))) (U * d) := D2.of_dist_le2 le_rfl fun k h => by
       rintro (j | j)
       · exact h (.inl j)
       · exact (congrFun (ratios_eq_of_proportional (proportional_normalized hi')) j).subst (motive := (· ∈ k)) (div_mem (h (.inr j.1)) (h (.inr j.2)))
@@ -259,7 +259,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
       obtain ⟨hDegreeY, hHeightY, -⟩ := degree_height_of_input h0 (iso _ _ _ _ hDegBoundE c2 finiteness_branch_of_auxiliary_results finiteness_branch_of_auxiliary_results (Sum.elim T.a T.y') T.y id _ _
         (input_of_height_bound h0 D2 hYBound (by positivity) (hLeU (GrowthBounds.up c2))) fun I hI constantLift j => T.coordinate_y_mem_ideal hI constantLift j)
       have hYEst := ratio_heights_le_two_mul h0 (x := T.y) (hDegreeY.of_dist_le2 le_rfl fun k h j => h (.inr j)) fun j => hHeightY (.inr j)
-      rw [show mem_roots_map_of_eval_eq_zero T.y = _ from ratios_eq_of_proportional (proportional_normalized hi), hEComp] at hYEst
+      rw [show coordinateRatio T.y = _ from ratios_eq_of_proportional (proportional_normalized hi), hEComp] at hYEst
       have hCastTowerLeU : ((E 5 b : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up le_rfl))
       exact fun j => (discriminant_estimates_le_bound hContainsSL5 hTwoLeX2 ((hYEst j).trans (by gcongr))).trans (pow_le_pow_right₀ (by linarith)
         (((iterate_bound_step g hContainsSL5 hU.le).trans (iterate_mono_count (n := 7) g (by norm_num) _)).trans (iterate_mono_count (m := 0) g (Nat.zero_le _) _)))
@@ -307,10 +307,10 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   obtain ⟨a1, -, t0⟩ := degree_height_of_input h0 ar
   obtain ⟨k, _, adjointPairs, hkAddTwo⟩ := a1.elim (extendedDegree_of_height_bound cn.2.1)
   have := Special2.numberField_sup_adjoin_range k hInput2
-  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (mem_roots_map_of_eval_eq_zero (S.θ p)))).1
-  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (S.θ p))).ncard := ⟨_, rfl⟩
+  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (coordinateRatio (S.θ p)))).1
+  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (coordinateRatio (S.θ p))).ncard := ⟨_, rfl⟩
   have n1 : 1 ≤ n := hn ▸ (Set.ncard_pos fin).2 ⟨_, RingEquiv.refl ℂ, fun _ _ => rfl, rfl⟩
-  have dg : extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (S.θ p))) (n * (d * R)) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
+  have dg : extendedDegree (Sum.elim a (coordinateRatio (S.θ p))) (n * (d * R)) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
     (fun L c => (G₀.f.fieldTag L c).1) k hInput2 hn.ge).trans (Nat.mul_le_mul_left n adjointPairs), by
       rintro (i | i)
       exacts [le_sup_left (a := k) (hkAddTwo (.inl i)), Special2.mem_sup_adjoin_range k _ i]⟩
@@ -334,7 +334,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
     rw [hY, Nat.cast_mul, Nat.cast_mul]
     nlinarith [mul_le_mul_of_nonneg_left mU (mul_nonneg (by linarith : (0 : ℝ) ≤ n) d0),
       mul_le_mul_of_nonneg_right b1 (show 0 ≤ t + 2 by linarith)]
-  have hConjInvariant : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ S.X, (mem_roots_map_of_eval_eq_zero (S.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (S.θ p) i)) →
+  have hConjInvariant : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ S.X, (coordinateRatio (S.θ p') = fun i => σ (coordinateRatio (S.θ p) i)) →
       ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 2 U * U) ∧ S.KernelTestBounds (S.sp p') N := fun σ p' m e => by
     have v2 : (2 : ℝ) ≤ (E 1 U : ℕ) := by exact_mod_cast le_trans (by norm_num) g1
     have w := scale2 g1 hTwoLeY (by linarith) (le_mul_of_one_le_left (by linarith) (by linarith)) (GrowthBounds.le_E 1 U)
@@ -351,7 +351,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
     generalize ((E 1 U : ℕ) * Y) ^ E 1 U = W at hWidthBound ⊢
     have periodVector3 : W ≤ (E 1 U : ℕ) * W := le_mul_of_one_le_left (by linarith) (by linarith)
     nlinarith [mul_le_mul_of_nonneg_right v2 (show 0 ≤ (E 1 U : ℕ) * W by linarith)]
-  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (S.θ p)), ∃ p', mem_roots_map_of_eval_eq_zero (S.θ p') = ξ ∧ S.sd p' = S.sd p ∧ p' ∈ StepFiber S.X S.θ 𝒢 a ∧
+  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (coordinateRatio (S.θ p)), ∃ p', coordinateRatio (S.θ p') = ξ ∧ S.sd p' = S.sd p ∧ p' ∈ StepFiber S.X S.θ 𝒢 a ∧
       ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p' ∧ ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 2 U * U) ∧ S.KernelTestBounds (S.sp p') N := by
     rintro _ ⟨σ, s, rfl⟩
     obtain ⟨p', c, -⟩ := S.spec.is_galois_of_algebraic_alg_closed σ (s _ (hkAddTwo (.inr ()))) p hp.1

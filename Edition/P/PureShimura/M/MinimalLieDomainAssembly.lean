@@ -14,7 +14,7 @@ open Matrix Module
 
 theorem minimalLieDomain_of_inputs (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) : F.MinimalLieDomainProperties := by
   intro D
-  have A : ∀ U y, D.TorsionMatrixCompatibility U y → ∃ U₀ ≤ U, D.IsMinimalLie U₀ y ∧ D.scheme_bound_of_auxiliary_inputs U₀ y = D.scheme_bound_of_auxiliary_inputs U y := fun U y h => by
+  have A : ∀ U y, D.TorsionMatrixCompatibility U y → ∃ U₀ ≤ U, D.IsMinimalLie U₀ y ∧ D.subspaceSlice U₀ y = D.subspaceSlice U y := fun U y h => by
     obtain ⟨V, h1, h2, h3⟩ : ∃ V, D.Sub V ∧ project2 U ⊓ D.pp y ≤ project2 V ∧ ∀ U', D.Sub U' → project2 U ⊓ D.pp y ≤ project2 U' → V ≤ U' :=
       ⟨sInf {U' | D.Sub U' ∧ project2 U ⊓ D.pp y ≤ project2 U'}, sInf_isSub fun _ => And.left, fun x a => mem_realSpan_sInf_iff.2 fun _ b => b.2 a,
         fun U' a b => sInf_le ⟨a, b⟩⟩
@@ -25,7 +25,7 @@ theorem minimalLieDomain_of_inputs (hc : Lie.Comparison2) (co : Lie.PeriodDomain
     obtain ⟨b, hBCondition, hTransferIff⟩ := exists_rep_mem_iff_invariant hc co h.1 a.1
     exact (hTransferIff _ (realSpan_isSub h1) (ad_mulVec_mem_of_generators h5.2.2)).2 (h2 ⟨(hTransferIff _ (realSpan_isSub h.2.1) (ad_mulVec_mem_of_generators h.2.2)).1 a.2, hBCondition⟩)
   refine fun U y => ⟨A U y, fun t => ?_⟩
-  have C : ∀ U' y', D.TorsionMatrixCompatibility U' y' → D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs U' y' → U ≤ U' := fun U' y' h s => by
+  have C : ∀ U' y', D.TorsionMatrixCompatibility U' y' → D.subspaceSlice U y ⊆ D.subspaceSlice U' y' → U ≤ U' := fun U' y' h s => by
     have m := s ⟨t.1.1, (sub_self y).symm ▸ zero_mem _⟩
     have N := compatible_inf t.1 ((energyBounds D U' y' h).1 y m).1
     have k := ((energyBounds D U y t.1).2.1 _ N fun x a => ⟨a.1, realSpan_inf.ge ⟨a.2, sub_sub_sub_cancel_right x y y' ▸

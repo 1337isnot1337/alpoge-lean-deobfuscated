@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
 open LinearGroup (congr_refl2 sameValueAt_of_dvd)
 open LatticeModel.K (absoluteHeight_iff admissible_mul_inv admissible_inv_mul admissible_inv isogeny_trans admissible_one2 mem_principalCongruence_iff roundedWeight_le_scaled)
 variable {D : Datum2} {d M N p j r : ℕ} {α β : SquareMatrix D.n ℚ} {γ : IntGL D.n} {v : Place2 p}
@@ -74,11 +74,11 @@ theorem bounded_preserves_integral_of_special_linear (progression2 : BoundedWeig
   choose μ hμ using fun k => (he k).1 _ hc
   refine large_primes_mono_imp (large_primes_and_max (large_primes_forall_index fun q : _ × _ => large_primes_mem_valuation (al q.1 q.2))
     (large_primes_forall_index fun q : _ × _ => large_primes_mem_valuation (mem_algebraicClosure_iff.1 (E⁻¹ q.1 q.2).2))) fun p V _ lt ⟨v1, v2⟩ _ δ ⟨⟨i, hk⟩, fx, _, ty⟩ => ?_
-  choose l hl using fun k => (he k).2 (paired_bounds_of_height_and_growth δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (paired_bounds_of_height_and_growth δ).mulVecLin .id)).2 (by
+  choose l hl using fun k => (he k).2 (ratCastComplexMatrix δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (ratCastComplexMatrix δ).mulVecLin .id)).2 (by
     rintro _ ⟨x, u, rfl⟩; exact (cast_mulVec δ x).symm.trans (by rw [fx x u]; rfl)))
   have u : ∀ k, μ k = 0 → V.valuation (l k) = 1 := fun k z => by
     simpa using ty (e k) 0 (l k) (e.ne_zero k) (by rw [hμ, z, Int.cast_zero]) (hl k)
-  have key : ∀ β : SquareMatrix D.n ℚ, (∀ k, μ k = 0 → ∃ l ∈ V, paired_bounds_of_height_and_growth β *ᵥ e k = l • e k) → PreservesIntegralCutOut V β := fun β h x hxMem hxRel i => by
+  have key : ∀ β : SquareMatrix D.n ℚ, (∀ k, μ k = 0 → ∃ l ∈ V, ratCastComplexMatrix β *ᵥ e k = l • e k) → PreservesIntegralCutOut V β := fun β h x hxMem hxRel i => by
     obtain ⟨a, haMem, rfl⟩ : ∃ a : Vec2 D.n ℂ, (∀ k, a k ∈ V) ∧ x = ∑ k, a k • e k := ⟨x ᵥ* E⁻¹.map (algebraMap AlgNumbers ℂ),
       fun k => V.toSubring.sum_mem (t := .univ) fun t _ => V.mul_mem _ _ (hxMem t) (v2 (t, k)), (vecMul_one x).symm.trans (by
         rw [← F, ← vecMul_vecMul, vecMul_eq_sum]; rfl)⟩

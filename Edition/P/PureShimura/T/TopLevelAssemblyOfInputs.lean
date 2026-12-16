@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.hTwoLeShift
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)

@@ -49,15 +49,15 @@ theorem graph_isSubalgebra (h : D.Sub U) : (prodDatum D D).Sub (inducedMap D U) 
       abel
     rw [this]
     exact sub_mem (add_mem (h _ d _ d') (mem_normalizer_iff2.1 c _ d')) (mem_normalizer_iff2.1 c' _ d)
-theorem mem_product_orbit_graph_iff {y a b : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) : hJT a b ∈ (prodDatum D D).scheme_bound_of_auxiliary_inputs (inducedMap D U) (hJT y y) ↔ D.TorsionMatrixCompatibility U a ∧ b ∈ D.scheme_bound_of_auxiliary_inputs U a := by
+theorem mem_product_orbit_graph_iff {y a b : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) : hJT a b ∈ (prodDatum D D).subspaceSlice (inducedMap D U) (hJT y y) ↔ D.TorsionMatrixCompatibility U a ∧ b ∈ D.subspaceSlice U a := by
   have m := mem_real_normalizer_iff.2 h.2.2
   have e : (hJT a b - hJT y y ∈ project2 (inducedMap D U)) ↔ a ∈ project2 (nz D U) ∧ b - a ∈ project2 U := by
     rw [concat_sub, mem_real_graph_iff, sub_sub_sub_cancel_right, Submodule.sub_mem_iff_left _ m]
   exact ⟨fun k => ⟨⟨((concat_mem_domain_iff a b).1 k.1).1, h.2.1, mem_real_normalizer_iff.1 (e.1 k.2).1⟩, ((concat_mem_domain_iff a b).1 k.1).2, (e.1 k.2).2⟩,
     fun k => ⟨(concat_mem_domain_iff a b).2 ⟨k.1.1, k.2.1⟩, e.2 ⟨mem_real_normalizer_iff.2 k.1.2.2, k.2.2⟩⟩⟩
 theorem mem_congruence_orbit_graph_iff (lv : F.CanonicalHeights2) {M : ℕ} (h3 : 3 ∣ M) {y p q : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) :
-    hJT p q ∈ relfinrank_bounds_of_orbit_card ((prodDatum D D).level2 M) ((prodDatum D D).scheme_bound_of_auxiliary_inputs (inducedMap D U) (hJT y y)) ↔
-      ∃ a, D.TorsionMatrixCompatibility U a ∧ p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {a} ∧ q ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U a) := by
+    hJT p q ∈ orbitSet ((prodDatum D D).level2 M) ((prodDatum D D).subspaceSlice (inducedMap D U) (hJT y y)) ↔
+      ∃ a, D.TorsionMatrixCompatibility U a ∧ p ∈ orbitSet (D.level2 M) {a} ∧ q ∈ orbitSet (D.level2 M) (D.subspaceSlice U a) := by
   constructor
   · rintro ⟨γ, g, u, hu, e⟩
     obtain ⟨α, c, β, d, rfl⟩ := (mem_congruence_product_iff lv h3 γ).1 g

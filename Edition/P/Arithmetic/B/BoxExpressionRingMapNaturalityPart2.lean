@@ -22,7 +22,7 @@ theorem lead_map {ι : Type} {n : ℕ} (M : Matrix ι (Fin n) S) (τ : Fin n →
   rfl
 
 theorem row_replacement_det_map {ι : Type} {n : ℕ} (M : Matrix ι (Fin n) S) (τ : Fin n → ι) (i : Fin n) (l : ι) :
-    exists_eval_det_ne_zero_of_indep (M.map f) τ i l = f (exists_eval_det_ne_zero_of_indep M τ i l) :=
+    updatedLeadingMinor (M.map f) τ i l = f (updatedLeadingMinor M τ i l) :=
   lead_map f M _ _
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {s s' r r' : ℕ} (κ : GaussianRayAgreement σ s s' r)
@@ -62,7 +62,7 @@ theorem certificate_map_compatibility : CertificateMapCompatibility := by
   intro σ _ _ s s' r r' D W l' κ S S' _ _ f z
   refine ⟨active_ratio_variable_map f κ z, base_det_map f κ z, ?_, ?_⟩
   · rintro ((((_ | l) | l) | ⟨(_ | l), (a | j)⟩) | (_ | j)) <;>
-      simp [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, map_x_apply, active_ratio_variable_map, base_det_map, forms_map, row_replacement_det_map, snoc_matrix_map, lead_map, apply_ite f, map_ofNat]
-  · simp [GaussianRayAgreement.auxiliary_structure_of_components, map_x_apply, active_ratio_variable_map, map_prod]
+      simp [GaussianRayAgreement.systemVarData, map_x_apply, active_ratio_variable_map, base_det_map, forms_map, row_replacement_det_map, snoc_matrix_map, lead_map, apply_ite f, map_ofNat]
+  · simp [GaussianRayAgreement.coordinateProductMinorRatioTuple, map_x_apply, active_ratio_variable_map, map_prod]
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

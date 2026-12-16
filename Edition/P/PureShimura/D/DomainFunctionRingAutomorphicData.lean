@@ -16,7 +16,7 @@ namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P
 open scoped Classical
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {β : Matrix (Fin D.n) (Fin D'.n) ℚ} {y : Vec2 D.n ℝ} {M N : ℕ}
 
 structure PointCountHypotheses : Prop where
@@ -162,7 +162,7 @@ def coordWeight (p : Fin c.N) : Derivation ℂ (restrictedFunctionAlgebra D) (re
 def translationAlgHom (g : selfHomUnits D) : restrictedFunctionAlgebra D →ₐ[ℂ] restrictedFunctionAlgebra D := (Pi.algHom _ _ fun y => ev (g • y)).codRestrict _ fun F =>
   ⟨_, growth_comp_hom c c Y.hc Y.ce g.2.1 (mem_span_image2 F), funext fun y => extend_apply_of_mem _ (g • y).2⟩
 def cVar (g : selfHomUnits D) : Matrix (Fin c.N) (Fin c.N) (restrictedFunctionAlgebra D) := of fun p q => mk (chartJacobian_entry_mem c c Y.hc Y.ce Y.hFinMod g⁻¹.2.1 q p)
-theorem det_jacobian_eq_factor (g : selfHomUnits D) (y : D.X) : ev (g • y) (cVar c Y g).det = D.idx5 (criterion_of_coordinate_denominators g.1.1) y := by
+theorem det_jacobian_eq_factor (g : selfHomUnits D) (y : D.X) : ev (g • y) (cVar c Y g).det = D.idx5 (ratMatrixToComplex g.1.1) y := by
   have := chartJacobian_comp c c Y.hc Y.ce c g.2.1 g⁻¹.2.1 y.2
   rw [(autGroup_isInversePair g).2.2.1, chartJacobian_self_eq_one c y.2] at this
   rw [eq_inv_of_mul_eq_one_left (factor_mul_jacobianDet_eq_one c Y.hc Y.ce (autGroup_isInversePair g).first_joint_of_inputs y.2), squareDet_eq_det, AlgHom.map_det, ← det_transpose]

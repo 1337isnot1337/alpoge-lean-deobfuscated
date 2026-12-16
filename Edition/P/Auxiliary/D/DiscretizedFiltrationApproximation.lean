@@ -30,45 +30,45 @@ theorem jointMeasure_eq_map_graph {x y : Filtration2 L} {φ : ℝ → ℝ} (hφ 
   · rw [show φ ⁻¹' Ici b = Ici c from ext h1, Ici_inter_Ici, h2, ← x.anti.map_sup, ← Filtration2.distribution_Ici,
       measureReal_def]
 
-def exists_bounded_coeffs_det_ne_zero (A δ s : ℝ) : ℝ := max (-A) (min A (δ * ⌊s / δ⌋))
+def clippedFloor (A δ s : ℝ) : ℝ := max (-A) (min A (δ * ⌊s / δ⌋))
 
-theorem measurable_clippedFloor (A δ : ℝ) : Measurable (exists_bounded_coeffs_det_ne_zero A δ) := by
-  unfold exists_bounded_coeffs_det_ne_zero
+theorem measurable_clippedFloor (A δ : ℝ) : Measurable (clippedFloor A δ) := by
+  unfold clippedFloor
   fun_prop
 
 theorem jointMeasure_discretize_truncate (x : Filtration2 L) (A : ℝ≥0) {δ : ℝ} (hδ : 0 < δ) :
-    jointMeasure x ((x.discretize δ 0 hδ).truncate2 A) = x.extendedGroupLaw.map fun s => (s, exists_bounded_coeffs_det_ne_zero A δ s) := by
+    jointMeasure x ((x.discretize δ 0 hδ).truncate2 A) = x.extendedGroupLaw.map fun s => (s, clippedFloor A δ s) := by
   refine jointMeasure_eq_map_graph (measurable_clippedFloor _ _) fun b => ?_
   have key (s : ℝ) : b ≤ δ * ⌊s / δ⌋ ↔ δ * ⌈b / δ⌉ ≤ s := by
     rw [← div_le_iff₀' hδ, ← Int.ceil_le, Int.le_floor, le_div_iff₀' hδ]
   simp only [Filtration2.step_truncate, Filtration2.step_discretize, zero_add, sub_zero]
   split_ifs with h1 h2
   · exact Or.inl ⟨fun s => h1.trans (le_max_left _ _), rfl⟩
-  · exact Or.inr (Or.inr ⟨_, fun s => by simp [exists_bounded_coeffs_det_ne_zero, h1, h2, key], rfl⟩)
-  · exact Or.inr (Or.inl ⟨fun s => by simp [exists_bounded_coeffs_det_ne_zero, not_le.1 h1, not_le.1 h2], rfl⟩)
+  · exact Or.inr (Or.inr ⟨_, fun s => by simp [clippedFloor, h1, h2, key], rfl⟩)
+  · exact Or.inr (Or.inl ⟨fun s => by simp [clippedFloor, not_le.1 h1, not_le.1 h2], rfl⟩)
 
 theorem abs_sub_clippedFloor_le {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (s : ℝ) :
-    |s - exists_bounded_coeffs_det_ne_zero A δ s| ≤ δ + max (|s| - A) 0 := by
+    |s - clippedFloor A δ s| ≤ δ + max (|s| - A) 0 := by
   have h1 : δ * ⌊s / δ⌋ ≤ s := (le_div_iff₀' hδ).1 (Int.floor_le _)
   have h2 := (div_lt_iff₀' hδ).1 (Int.lt_floor_add_one (s / δ))
-  rw [abs_le, exists_bounded_coeffs_det_ne_zero]
+  rw [abs_le, clippedFloor]
   simp only [max_def, min_def]
   split_ifs <;> constructor <;> linarith [le_abs_self s, neg_abs_le s]
 
 theorem tendsto_clippedFloor_sq_error {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : MemLp (fun s : ℝ => s) 2 μ) :
-    Tendsto (fun n : ℕ => ∫ s, (s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s) ^ 2 ∂μ) atTop (𝓝 0) := by
-  have hb (n : ℕ) (s : ℝ) : |s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s| ≤ 1 / (n + 1) + max (|s| - n) 0 :=
+    Tendsto (fun n : ℕ => ∫ s, (s - clippedFloor n (1 / (n + 1)) s) ^ 2 ∂μ) atTop (𝓝 0) := by
+  have hb (n : ℕ) (s : ℝ) : |s - clippedFloor n (1 / (n + 1)) s| ≤ 1 / (n + 1) + max (|s| - n) 0 :=
     abs_sub_clippedFloor_le n.cast_nonneg (by positivity) s
   simpa using tendsto_integral_of_dominated_convergence (μ := μ) (f := fun _ => 0)
-    (F := fun (n : ℕ) s => (s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s) ^ 2) (fun s => 2 + 2 * s ^ 2)
+    (F := fun (n : ℕ) s => (s - clippedFloor n (1 / (n + 1)) s) ^ 2) (fun s => 2 + 2 * s ^ 2)
     (fun n => ((measurable_id.sub (measurable_clippedFloor _ _)).pow_const 2).aestronglyMeasurable)
     ((integrable_const 2).add (hμ.integrable_sq.const_mul 2))
     (fun n => .of_forall fun s => by
-      have h : |s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s| ≤ 1 + |s| := (hb n s).trans (add_le_add
+      have h : |s - clippedFloor n (1 / (n + 1)) s| ≤ 1 + |s| := (hb n s).trans (add_le_add
         (div_le_one_of_le₀ (by simp) (by positivity)) (max_le (by simp) (abs_nonneg s)))
       simp only [norm_pow, Real.norm_eq_abs]
-      nlinarith [abs_nonneg (s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s), sq_abs s, sq_nonneg (|s| - 1)])
+      nlinarith [abs_nonneg (s - clippedFloor n (1 / (n + 1)) s), sq_abs s, sq_nonneg (|s| - 1)])
     (.of_forall fun s => by
       have h := squeeze_zero (fun _ => abs_nonneg _) (hb · s) (by
         simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).add
@@ -78,7 +78,7 @@ theorem tendsto_clippedFloor_sq_error {μ : Measure ℝ} [IsFiniteMeasure μ]
       simpa using h.pow 2)
 
 theorem dist_sq_discretize_truncate (x : Filtration2 L) (A : ℝ≥0) {δ : ℝ} (hδ : 0 < δ) :
-    filtrationDist x ((x.discretize δ 0 hδ).truncate2 A) ^ 2 = ∫ s, (s - exists_bounded_coeffs_det_ne_zero A δ s) ^ 2 ∂x.extendedGroupLaw := by
+    filtrationDist x ((x.discretize δ 0 hδ).truncate2 A) ^ 2 = ∫ s, (s - clippedFloor A δ s) ^ 2 ∂x.extendedGroupLaw := by
   rw [filtrationDist_sq_eq_integral, jointMeasure_discretize_truncate x A hδ]
   exact integral_map (measurable_id.prodMk (measurable_clippedFloor _ _)).aemeasurable (by fun_prop)
 

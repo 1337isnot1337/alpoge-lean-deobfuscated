@@ -38,7 +38,7 @@ theorem expansion_term_symmetries_of_inputs (grp : GroupStructureAndHeckeTori) (
   rw [pow_one, pow_one] at galoisConjugation_of_inputs
   have σ := e.hH.1
   have hMulInv : ∀ a ∈ e.hImageMem4, a * a⁻¹ = 1 := fun a h => mul_nonsing_inv a ((isUnit_iff_isUnit_det _).1 (gi a h).1)
-  have ex : ∀ η ∈ e.hImageMem4, IntegralChangeOfBasis (P.height_properties_of_number_field_eq η) P → ∃! j, j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra (P.height_properties_of_number_field_eq η) (P.survives j) := fun η a r =>
+  have ex : ∀ η ∈ e.hImageMem4, IntegralChangeOfBasis (P.rightMulA η) P → ∃! j, j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra (P.rightMulA η) (P.survives j) := fun η a r =>
     let ⟨_, m, _⟩ := (hnProp _ _ _ m0).2.2.1 η a
     ((hnProp _ _ _ m).2.2.2.2.1 _ _ _ m0).2 r
   have mu : ∀ {η j η' j'}, HasLocalProductExpansion P η j → HasLocalProductExpansion P η' j' → HasLocalProductExpansion P (η * η') (j * j') := fun a a' => ⟨(gi _ a.1).2.2 _ a'.1,
@@ -60,7 +60,7 @@ theorem expansion_term_symmetries_of_inputs (grp : GroupStructureAndHeckeTori) (
     have u' : IsUnit h' := isUnit_of_mul_isUnit_left (hkSnd ▸ u)
     obtain ⟨_, -, α, -, -, e1, e2⟩ := (n1 _ _ h1).2.2.2.2 _ _ _ _ _ _ a' a u' (by
       rwa [hkSnd, ← Matrix.mul_assoc, nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 u'), Matrix.one_mul])
-    rw [a.nsmul_eq_zero_of_mem_kernel (model_bound_of_growth_and_coordinates D _ hg e.hundred_le_lam).1 u e2, adelic_map_one, Matrix.one_mul, show (P.height_properties_of_number_field_eq _).a = P.a * _ from rfl, ‹P.a = 1›,
+    rw [a.nsmul_eq_zero_of_mem_kernel (model_bound_of_growth_and_coordinates D _ hg e.hundred_le_lam).1 u e2, adelic_map_one, Matrix.one_mul, show (P.rightMulA _).a = P.a * _ from rfl, ‹P.a = 1›,
       Matrix.one_mul] at e1
     rw [← Matrix.one_mul η', e1, Matrix.mul_assoc, mul_eq_one_comm.1 (hMulInv _ s'.1), Matrix.mul_one]
   · have hγ := mem_good_of_mem_levelSet (e := e) hPCond
@@ -73,7 +73,7 @@ theorem expansion_term_symmetries_of_inputs (grp : GroupStructureAndHeckeTori) (
       have h1 := ((((galoisConjugation_of_inputs _).2 _ (((galoisConjugation_of_inputs P).2 _ hPSpec).2.1 η s.1)).1 _ _ (((galoisConjugation_of_inputs P).2 _ hPSpec).2.2.1 j)).2.2 s.2.2)
       have h2 := (n1 _ _ h1).2.2.1 _ (gi _ hγ).2.1
       rw [mulRight_mulRight, mulRight_mulRight, ← Matrix.mul_assoc, ← k, Matrix.mul_assoc, hMulInv _ hγ, Matrix.mul_one,
-        show ((P.height_properties_of_number_field_eq γ).survives _).height_properties_of_number_field_eq γ⁻¹ = ((P.height_properties_of_number_field_eq γ).height_properties_of_number_field_eq γ⁻¹).survives _ from rfl, mulRight_mulRight, hMulInv _ hγ, mulRight_one] at h2
+        show ((P.rightMulA γ).survives _).rightMulA γ⁻¹ = ((P.rightMulA γ).rightMulA γ⁻¹).survives _ from rfl, mulRight_mulRight, hMulInv _ hγ, mulRight_one] at h2
       exact un ⟨s.1, map_mem_group2 two_ne_zero.isUnit e.σ.toRingHom (fun _ _ => Subring.mem_top _) s.2.1, h2⟩ s
     have hPowProp : ∀ m : ℕ, HasLocalProductExpansion P (η ^ (m + 1)) (j ^ (m + 1)) := fun m => by
       induction m with

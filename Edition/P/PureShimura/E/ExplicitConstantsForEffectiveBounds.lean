@@ -210,7 +210,7 @@ theorem combined_effective_bound (cn : ProjectiveThetaImageInvariance) (ch : Fun
   have hSpecI := fun i => leafOrbit_maximal_in_twistedFixedSet (I i) (l i) al hLower8 p2 M0 hThreeDvd b (h i).1 fun j => ((h i).2 j).2.2
   have hAlI := fun i => (al D M _ θ 𝒯 M0 hThreeDvd b _ _ (L.compatible_of_admissible (am i))).2
   obtain ⟨t1, t2⟩ := al D M _ θ 𝒯 M0 hThreeDvd b ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
-  rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+  rw [show orbitSet (D.level2 M) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
   have de : D.hFinMod ⊤ D.y₀ = W.domainComplexDimension D := by rw [Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   have hVolume : ∀ i e, extendedDegree (modularFormSet D (D.level2 M)) (⋃₀ {W | Siegel2.F.dim D.X (coordForm θ) W = e ∧ Maximal (fun W => Siegel2.F.Subvariety2 D.X (coordForm θ) W ∧ W ⊆ scaledOrbitSet (δ i)) W})
@@ -252,7 +252,7 @@ theorem combined_effective_bound (cn : ProjectiveThetaImageInvariance) (ch : Fun
   have k : ∀ i, _ → D.hFinMod (fixedSubspace (δ i)) (x i) = D.hFinMod (fixedSubspace (δ i₀)) (x i₀) ∧ scaledOrbitSet (δ i) = scaledOrbitSet (δ i₀) := fun i (u : _ = _ ∧ _) =>
     ⟨u.2, (hSubset _ _ u.1.symm).antisymm (hSubset _ _ u.1)⟩
   refine (group_compatibility_of_lifts (w := w) (C := C) ad G _ (fun i u => ?_) (hVolume i₀ (D.hFinMod (fixedSubspace (δ i₀)) (x i₀)))
-    (W := fun i => relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (δ i)) (x i)))).trans ?_
+    (W := fun i => orbitSet (D.level2 M) (D.subspaceSlice (fixedSubspace (δ i)) (x i)))).trans ?_
   · obtain ⟨e1, e2⟩ := k i ((Prod.ext_iff.1 (Finset.mem_filter.1 u).2).imp_right (congrArg Fin.val))
     refine ⟨(hSpecI i).1.1, Set.subset_sUnion_of_mem ⟨(hAlI i).trans e1, e2 ▸ hSpecI i⟩, fun j v le => inj (le.antisymm ((hSpecI i).2
       ⟨(hSpecI j).1.1, (hSpecI j).1.2.trans ((k j ((Prod.ext_iff.1 (Finset.mem_filter.1 v).2).imp_right

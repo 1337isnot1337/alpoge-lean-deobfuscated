@@ -15,7 +15,7 @@ open MvPolynomial (aeval)
 variable {g r M : ℕ} {X : Type} [Fintype X]
 
 def isDerivativeRelation (c₀ : LayeredIndex g M) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) (o : UpperIndex r) (ω : LayeredIndex g M → k) (d : LayeredIndex g M → LayeredIndex g M → k) : Prop :=
-  ∃ w, (∀ b, (ω b : ℂ) = derivation_div_self_sub M (tau2 T) c₀ 0 w b) ∧ ∀ c c', MixedShimura2.co M T (o, c) ≠ 0 → (d c c' : ℂ) = derivation_div_self_sub M (tau2 T) c (localLift T o) w c'
+  ∃ w, (∀ b, (ω b : ℂ) = thetaRatioDirectionalDeriv M (tau2 T) c₀ 0 w b) ∧ ∀ c c', MixedShimura2.co M T (o, c) ≠ 0 → (d c c' : ℂ) = thetaRatioDirectionalDeriv M (tau2 T) c (localLift T o) w c'
 theorem posLog_le_log_of_le {x E : ℝ} (hE : 1 ≤ E) (h0 : 0 ≤ x) (h : x ≤ E) : posLog x ≤ Real.log E := by
   rw [Real.posLog_eq_log_max_one h0]
   exact Real.log_le_log (by positivity) (max_le hE h)

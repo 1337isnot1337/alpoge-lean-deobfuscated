@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.hInitialBound3
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N k : ℕ} {a a' : LevelStructure2 e L}
   {S B A : Type} [CommRing S] [CommRing B] [CommRing A] {𝓗 : Set (SquareMatrix D.n ℚ)} (ι : a.R →+* B) (ι' : a'.R →+* B) {ω : B} {ζ : e.w.V} (c : SquareMatrix e.s.N B)
   (x : a.R →+* S) (x' : a'.R →+* S) (Γ : SquareMatrix e.s.N S)

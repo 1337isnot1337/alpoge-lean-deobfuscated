@@ -41,7 +41,7 @@ theorem cut_out_bound_of_bounded_relations (f : IsTrivialOn) {𝒯} (hl : Gradin
   obtain ⟨-, -, hidx, -, hTransform, hinv, -, -⟩ := f.hSecondAux2 g M 𝒯 hl
   have ia : FixedField.isActionOn (fun (γ : SubFamily g) τ => act2 γ.1 τ) Γ (siegelProof g) := fun τ hτ =>
     ⟨arithmetic_action_one3 f.hLTwo τ, fun γ _ => ⟨arithmeticAction_mem_of_terms f.hLTwo γ hτ, fun δ _ => arithmetic_action_mul3 f.hLTwo δ γ hτ⟩⟩
-  have hActionProperty : FixedField.FiniteOrbitClosed2 (fun (γ : SubFamily g) τ => act2 γ.1 τ) Γ (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) := fun W hW =>
+  have hActionProperty : FixedField.FiniteOrbitClosed2 (fun (γ : SubFamily g) τ => act2 γ.1 τ) Γ (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) := fun W hW =>
     ⟨translates_finite f.hLTwo hidx hinv Γ hW, fun γ _ => hTransform γ W hW⟩
   obtain ⟨Y, hY, rfl⟩ := FixedField.exists_preimage_optimal (f.dimEq2 g M 𝒯 hl Γ hΓ) f.hNSucc hno ia hActionProperty hW
   have hs := FixedField.subset_of_closed3 hY.1

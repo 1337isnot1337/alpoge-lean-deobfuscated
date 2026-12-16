@@ -43,7 +43,7 @@ theorem exists_cover2 (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (
     (Y : (Fin m → ℂ) →ₗ[ℂ] CoordinateFamily (g + r)) (L : _ →ₗ[ℂ] Vec2 B.E.n ℂ), LocalChart2 (B.X r) x lexKey ch V₀ V φ ∧ (∀ v, v ∘ Sum.inr = 0 → v ∈ V) ∧
     (∀ z ∈ B.X r, L (ch z) = B.E.co (B.flipFirstBlock x) (B.flipFirstBlock z) ∧ ch z ∘ Sum.inr = B.D.co x.2 z.2 ∧ ∀ w, ch z ∘ Sum.inl = w ↔ IsTranslationBound x.1 z.1 (Y w)) ∧
     ∀ 𝔨, MixedShimura2.TorsionMatrixCompatibility 𝔨 x.1 → ∃ U : Submodule ℂ (Fin m → ℂ), finrank ℂ U = MixedShimura2.hFinMod 𝔨 x.1 ∧
-      ∀ z ∈ B.X r, z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 x.1 ↔ ch z ∘ Sum.inl ∈ U := by
+      ∀ z ∈ B.X r, z.1 ∈ MixedShimura2.lieLocus 𝔨 x.1 ↔ ch z ∘ Sum.inl ∈ U := by
   obtain ⟨𝔭, p, q⟩ := (a.l.hMatrixInput g r).2.1
   obtain ⟨linearInput, hImage, -⟩ := q _ h.1
   obtain ⟨Ω, Φ, Ξ, ⟨o, hMulVec, hZeroBounded, hFrameZero, im⟩, hAnalytic2, ind, hRootsMem, -, sub⟩ := a.l.dataExists g r 𝔭 _ (linearInput.left_combined_of_linear_input a.l)
@@ -126,7 +126,7 @@ theorem exists_cover2 (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (
 theorem exists_local_chart_with_linear_slices (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (h : x ∈ B.X r) : ∃ (m : ℕ) (ch : B.P r → Fin m ⊕ Fin B.D.n → ℂ) (V₀ V φ : _)
     (Y : (Fin m → ℂ) →ₗ[ℂ] CoordinateFamily (g + r)), LocalChart2 (B.X r) x lexKey ch V₀ V φ ∧
     (∀ z ∈ B.X r, ch z ∘ Sum.inr = B.D.co x.2 z.2 ∧ ∀ w, ch z ∘ Sum.inl = w ↔ IsTranslationBound x.1 z.1 (Y w)) ∧
-    ∀ l, TorsionMatrixCompatibility l x → ∃ W ≤ V, finrank ℂ W = hFinMod l x ∧ scheme_bound_of_auxiliary_inputs l x = {z ∈ B.X r | ch z ∈ W} := by
+    ∀ l, TorsionMatrixCompatibility l x → ∃ W ≤ V, finrank ℂ W = hFinMod l x ∧ pairedLocus l x = {z ∈ B.X r | ch z ∈ W} := by
   obtain ⟨m, ch, V₀, V, φ, Y, L, t, v0, c, sub⟩ := exists_cover2 a y h
   refine ⟨m, ch, V₀, V, φ, Y, t, fun z u => (c z u).2, fun l n => ?_⟩
   obtain ⟨U, -, u⟩ := sub _ n.1
@@ -136,9 +136,9 @@ theorem exists_local_chart_with_linear_slices (a : OptimalSubvarietyInputs) (y :
   have s := fun U n => (y.overflow_le_bucket_capacity B.E U (B.flipFirstBlock x) n).2.2.2.2.2
   let p := LinearMap.funLeft ℂ ℂ (Sum.inl : Fin m → Fin m ⊕ Fin B.D.n)
   let W := V ⊓ (U.comap p ⊓ (B.E.slice l.2 (B.flipFirstBlock x)).comap L)
-  have e : ∀ z ∈ B.X r, ch z ∈ W ↔ z ∈ scheme_bound_of_auxiliary_inputs l x := fun z m => (and_iff_right (t.op z m).1).trans (and_congr (u z m).symm
+  have e : ∀ z ∈ B.X r, ch z ∈ W ↔ z ∈ pairedLocus l x := fun z m => (and_iff_right (t.op z m).1).trans (and_congr (u z m).symm
     (((s _ n.2).1 _ (paired_point_mem_domain m)).trans (by rw [← (c z m).1]; rfl)).symm)
-  have X : ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, z ∈ B.X r := fun z k => mem_domain_of_paired_point k.1.1 k.2.1
+  have X : ∀ z ∈ pairedLocus l x, z ∈ B.X r := fun z k => mem_domain_of_paired_point k.1.1 k.2.1
   refine ⟨W, inf_le_left, ?_, Set.ext fun z => ⟨fun k => ⟨X z k, (e z (X z k)).2 k⟩, fun k => (e z k.1).1 k.2⟩⟩
   have hKerInf : W ⊓ LinearMap.ker L = U'.comap p ⊓ LinearMap.ker (LinearMap.funLeft ℂ ℂ Sum.inr) := by
     refine le_antisymm (t.le (inf_le_left.trans inf_le_left) fun z m k => ?_) (t.le (fun v k => v0 v k.2) fun z m k => ?_)
@@ -171,7 +171,7 @@ theorem local_statement_of_inputs (a : OptimalSubvarietyInputs) (y : LieAndAnaly
   obtain ⟨m, ch, V₀, V, φ, Y, t, c, s⟩ := exists_local_chart_with_linear_slices a y d (mem_domain_of_paired_point n.1.1 n.2.1)
   obtain ⟨W, w, k, e⟩ := s l n
   have ta : ∀ W ≤ V, tangent4 {z ∈ B.X r | ch z ∈ W} x = W.map (fderiv ℂ φ (ch x)).toLinearMap := fun W w => t.tangent4 w
-  refine ⟨?_, ?_, fun l' n' => ?_, {P | ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, MvPolynomial.eval (lexKey z) P = 0}, fun _ => id, fun Δ u => ?_⟩
+  refine ⟨?_, ?_, fun l' n' => ?_, {P | ∀ z ∈ pairedLocus l x, MvPolynomial.eval (lexKey z) P = 0}, fun _ => id, fun Δ u => ?_⟩
   · obtain ⟨Ω, Φ, hOneLeIOne, hThreeLeTwoPow, hOneLeCo, hKMulCoLe, hCubicBoundLe, hNoDvdTwoPow, hKMulNoLe, b, hScaledNoLe⟩ := t.chart2 w k
     refine ⟨Ω, Φ, hOneLeIOne, hThreeLeTwoPow, hOneLeCo, hKMulCoLe, hCubicBoundLe.trans e.symm, hNoDvdTwoPow, hKMulNoLe, fun i => Y (b i ∘ Sum.inl), fun i => b i ∘ Sum.inr,
       fun u z m => (hScaledNoLe u z m).trans ?_⟩

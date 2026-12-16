@@ -85,7 +85,7 @@ theorem weight_property_of_expansion (lv : PureShimura2.F.CanonicalHeights2) (h 
     rw [e _ ((((lv D M).1 γ).1 a).1.2.le ⟨y, u, rfl⟩), e y u, pow_mul, ← MixedShimura2.toFiltration_smul2 p]
     exact congrArg (eval · P) (_root_.funext fun i => (h.2.2.1 i).2 γ a y u)⟩⟩⟩
 theorem directional_deriv_eq_chart_fderiv (c : FunctionalTranscendence.ThetaCoordinateChange D) {f y} (m : D.IsHolomorphicAtIdentity f) (u : y ∈ D.X) (p) :
-    W.posDef_succ_smul_sub_of_form_le D (c.B.col p) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) (Pi.single p 1) := by
+    W.directionalDeriv D (c.B.col p) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) (Pi.single p 1) := by
   obtain ⟨a, -, e⟩ := c.bij.2 y u
   have i : Set.InjOn (D.co D.y₀) D.X := fun x v x' v' q => (c.bij.2 x v).2.1.symm.trans ((congrArg c.pt (c.op.2.2.2.1
     ((c.bij.2 x v).2.2.trans (q.trans (c.bij.2 x' v').2.2.symm)))).trans (c.bij.2 x' v').2.1)

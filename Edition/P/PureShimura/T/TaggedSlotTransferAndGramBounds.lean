@@ -161,10 +161,10 @@ theorem gram_bounds_assembly (w : boundedFiberWitnesses) (power_series_lift_prop
       (fun z hz z' e1 => by
         have E := (coordinate_agreement_of_inputs N _ M hMPos11 a m U₁ φ I₁ l hPullAtPoint n b κ V _ y g s z hz z' e1).1 i c cf
         refine mk_eq_mk_iff_dvd.1 (o.rec ?_ fun j => congrArg _ (E j))
-        show mul_le_shifted_ack_pow (z.comp y) (mk _ h') = mul_le_shifted_ack_pow (z'.comp y) (mk _ h')
+        show mapModP (z.comp y) (mk _ h') = mapModP (z'.comp y) (mk _ h')
         rw [h4]
-        exact congrArg (·⁻¹.1) (Units.ext (RingHom.eqOn_set_closure (f := mul_le_shifted_ack_pow (z.comp y)) (g := mul_le_shifted_ack_pow (z'.comp y))
-          (by rintro _ ⟨j, rfl⟩; exact congrArg (mk _) (E j)) h1) : Units.map (mul_le_shifted_ack_pow _).toMonoidHom h = Units.map (mul_le_shifted_ack_pow _).toMonoidHom h))
+        exact congrArg (·⁻¹.1) (Units.ext (RingHom.eqOn_set_closure (f := mapModP (z.comp y)) (g := mapModP (z'.comp y))
+          (by rintro _ ⟨j, rfl⟩; exact congrArg (mk _) (E j)) h1) : Units.map (mapModP _).toMonoidHom h = Units.map (mapModP _).toMonoidHom h))
       _ hz (powerConstraints_singleton (.inl ⟨_, rfl⟩) (scale2 r N M hMPos11 a m U₁ φ I₁ l hPullAtPoint n hn b κ V _ y g s f F f1 hCombined3 pairing2))).imp fun _ =>
         .imp fun _ => .imp_left MvPowerSeries.isUnit_iff_constantCoeff.2
   obtain ⟨I₂, P₂⟩ := cn U₁ I₁ U₂ τ hTauSpec

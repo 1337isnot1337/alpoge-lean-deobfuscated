@@ -26,14 +26,14 @@ theorem map_mem_of_upperTail {f : M.toSubmoduleModel.endomorphismAlgebra} {i : �
   toSubmodule_mono ((G.endoMap_upperTail f i).trans_le (iSup₂_le h)) (apply_mem_mapEnd hw)
 
 theorem map_mem_of_lowerTail {f : M.toSubmoduleModel.endomorphismAlgebra} {i : ℤ} {S : M.Sub Unit}
-    (h : ∀ l < i, endoRange (f * G.π l) ≤ S) {w : M.W} (hw : w ∈ toSubmodule2 (G.positive_part_diff_le_log_diff i)) : f.1 w ∈ toSubmodule2 S :=
+    (h : ∀ l < i, endoRange (f * G.π l) ≤ S) {w : M.W} (hw : w ∈ toSubmodule2 (G.lowerTail i)) : f.1 w ∈ toSubmodule2 S :=
   toSubmodule_mono ((G.endoMap_lowerTail f i).trans_le (iSup₂_le h)) (apply_mem_mapEnd hw)
 
 theorem endoRange_zero_le (S : M.Sub Unit) : endoRange (0 : M.toSubmoduleModel.endomorphismAlgebra) ≤ S :=
   (endoRange_eq_bot_iff.2 rfl).trans_le bot_le
 
 theorem projection_range_le_upperTail {i l : ℤ} (h : i ≤ l) : endoRange (G.π l) ≤ G.upperTail i := G.range_proj_le_upperTail h
-theorem projection_range_le_lowerTail {i l : ℤ} (h : l < i) : endoRange (G.π l) ≤ G.positive_part_diff_le_log_diff i := G.range_proj_le_lowerTail h
+theorem projection_range_le_lowerTail {i l : ℤ} (h : l < i) : endoRange (G.π l) ≤ G.lowerTail i := G.range_proj_le_lowerTail h
 
 theorem projection_mem_upperTail (i : ℤ) (w : M.W) : (G.π i).1 w ∈ toSubmodule2 (G.upperTail i) :=
   toSubmodule_mono (G.range_proj_le_upperTail le_rfl) (apply_mem_mapEnd trivial)
@@ -42,7 +42,7 @@ theorem projection_mem_of_upperTail_succ {i : ℤ} {w : M.W} (hw : w ∈ toSubmo
     (G.π i).1 w ∈ toSubmodule2 S :=
   map_mem_of_upperTail G (fun l hl => by rw [G.trace_zero_on_real_span i l (by omega)]; exact endoRange_zero_le S) hw
 
-theorem projection_mem_of_between_lowerTails {i : ℤ} {S : M.Sub Unit} (h₁ : G.positive_part_diff_le_log_diff i ≤ S) (h₂ : S ≤ G.positive_part_diff_le_log_diff (i + 1))
+theorem projection_mem_of_between_lowerTails {i : ℤ} {S : M.Sub Unit} (h₁ : G.lowerTail i ≤ S) (h₂ : S ≤ G.lowerTail (i + 1))
     {w : M.W} (hw : w ∈ toSubmodule2 S) : (G.π i).1 w ∈ toSubmodule2 S := by
   have hProjMem : (1 - G.π i).1 w ∈ toSubmodule2 S := by
     refine toSubmodule_mono h₁ (map_mem_of_lowerTail G (i := i + 1) (fun l hl => ?_) (toSubmodule_mono h₂ hw))
@@ -59,7 +59,7 @@ theorem sum_projection_mul_projection (s : Finset ℤ) (l : ℤ) :
   simp [Finset.sum_mul, G.proj_mul_proj]
 
 theorem projection_remainder_mem_tails (T : ℤ) (w : M.W) :
-    (1 - ∑ i ∈ Finset.Ico (-T) T, G.π i).1 w ∈ toSubmodule2 (G.upperTail T ⊔ G.positive_part_diff_le_log_diff (-T)) := by
+    (1 - ∑ i ∈ Finset.Ico (-T) T, G.π i).1 w ∈ toSubmodule2 (G.upperTail T ⊔ G.lowerTail (-T)) := by
   refine toSubmodule_mono (A := endoRange _) ?_ (apply_mem_mapEnd trivial)
   rw [G.endoRange_eq_iSup_mul_proj]
   refine iSup_le fun l => ?_
@@ -73,7 +73,7 @@ theorem projection_remainder_mem_tails (T : ℤ) (w : M.W) :
     · exact (G.range_proj_le_upperTail (by simp_all)).trans le_sup_left
 
 def errorSubspace (Lower : ℤ → M.Sub Unit) (T : ℤ) : M.Sub Unit :=
-  G.upperTail T ⊔ G.positive_part_diff_le_log_diff (-T) ⊔ (Finset.Ico (-T) T).sup fun i => G.upperTail i ⊓ Lower i
+  G.upperTail T ⊔ G.lowerTail (-T) ⊔ (Finset.Ico (-T) T).sup fun i => G.upperTail i ⊓ Lower i
 
 variable {Lower : ℤ → M.Sub Unit} {T : ℤ}
 
@@ -86,7 +86,7 @@ theorem mem_errorSubspace_of_projections {w : M.W} (h : ∀ i ∈ Finset.Ico (-T
     (toSubmodule_mono le_sup_right (Submodule.sum_mem _ fun i hi => ?_))
   exact toSubmodule_mono (Finset.le_sup (f := fun i => G.upperTail i ⊓ Lower i) hi) ⟨projection_mem_upperTail G i w, h i hi⟩
 
-theorem weighted_subst_error_mem (h₁ : ∀ i, G.positive_part_diff_le_log_diff i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.positive_part_diff_le_log_diff (i + 1))
+theorem weighted_subst_error_mem (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.lowerTail (i + 1))
     {J : Type} [Fintype J] {f : J → M.W} {b : J → K} {c : ℤ → K}
     (h : ∀ i ∈ Finset.Ico (-T) T, ∀ j, f j ∈ toSubmodule2 (G.upperTail (i + 1)) ∨ f j ∈ toSubmodule2 (Lower i) ∨ b j = c i) :
     (G.subst_computed_inputs c).1 (∑ j, f j) - ∑ j, b j • f j ∈ toSubmodule2 (errorSubspace G Lower T) := by
@@ -112,7 +112,7 @@ theorem dim_finset_sup_le_sum {J : Type} (s : Finset J) (A : J → M.Sub Unit) :
 
 theorem dim_errorSubspace_le :
     size2 (errorSubspace G Lower T) ≤
-      size2 (G.upperTail T) + size2 (G.positive_part_diff_le_log_diff (-T)) + ∑ i ∈ Finset.Ico (-T) T, size2 (G.upperTail i ⊓ Lower i) :=
+      size2 (G.upperTail T) + size2 (G.lowerTail (-T)) + ∑ i ∈ Finset.Ico (-T) T, size2 (G.upperTail i ⊓ Lower i) :=
   (dim_sup_le_add _ _).trans (add_le_add (dim_sup_le_add _ _) (dim_finset_sup_le_sum _ _))
 
 end AuxiliaryTheory.PrimeCoordinates.FiltrationSteps

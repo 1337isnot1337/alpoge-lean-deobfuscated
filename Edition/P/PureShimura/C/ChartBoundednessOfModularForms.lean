@@ -25,7 +25,7 @@ open Metric
 open EntrywiseAnalyticAt (ActiveKeysBounded)
 open EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mem_of_terms)
 open FunctionalTranscendence (ThetaCoordinateChange)
-open W (posDef_succ_smul_sub_of_form_le domainComplexDimension)
+open W (directionalDeriv domainComplexDimension)
 variable {D : Datum2} {M k w : ℕ} {f g : Vec2 D.n ℝ → ℂ} {y : Vec2 D.n ℝ}
 
 theorem exp_mul_poly_bounded {δ : ℝ} (h : 0 < δ) (m : ℕ) : ∃ C, ∀ σ : ℝ, 0 ≤ σ → Real.exp (-(δ * σ)) * (1 + σ) ^ m ≤ C :=
@@ -73,7 +73,7 @@ theorem bounded_norm_of_chart_cover (intCast_mulVec_eq : EntrywiseAnalyticAt.Fin
   rw [← normFromZero_sq, ← norm_invariant_congruence_action h i m]
   exact pow_le_pow_left₀ weightedNorm_nonneg2 ((normFromZero_le_norm (arithmeticAction_mem_of_terms (isAut_of_mem_congruence i) m)).trans ((hC a _ q).trans (hC' ⟨a, ha, rfl⟩))) 2
 theorem derivation_mulVec_eq_fderiv (c : ThetaCoordinateChange D) (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (v : Fin c.N → ℂ) :
-    posDef_succ_smul_sub_of_form_le D (c.B *ᵥ v) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) v := by
+    directionalDeriv D (c.B *ᵥ v) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) v := by
   obtain ⟨m, -, e⟩ := c.bij.2 y hy
   rw [← (differentiableAt_chart_comp c h m).lineDeriv_eq_fderiv]
   refine EventuallyEq.deriv_eq (((Continuous.tendsto' (f := fun s : ℂ => c.cd y + s • v) (by fun_prop) 0 _ (by simp)).eventually
@@ -84,7 +84,7 @@ theorem derivation_mulVec_eq_fderiv (c : ThetaCoordinateChange D) (h : D.IsHolom
       (c.bij.1 _ q).1
 theorem wronskian_form_and_bounded (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (c : ThetaCoordinateChange D) (M0 : 0 < M) (d : 3 ∣ M) {N : ℕ} (e : N = c.N) {β : Fin N → Vec2 D.n ℂ}
     (hβ : ∀ i, D.pm D.y₀ *ᵥ β i = β i) {s : Fin (N + 1) → Vec2 D.n ℝ → ℂ} (h : ∀ i, D.IsAutomorphicForm M k (s i))
-    (hg : ∀ y, g y = (of fun j => (Fin.cons (s j y) fun i => posDef_succ_smul_sub_of_form_le D (β i) (s j) y : Fin (N + 1) → ℂ)).det) :
+    (hg : ∀ y, g y = (of fun j => (Fin.cons (s j y) fun i => directionalDeriv D (β i) (s j) y : Fin (N + 1) → ℂ)).det) :
     D.IsAutomorphicForm M (k * (N + 1) + 1) g ∧ Control D (k * (N + 1) + 1) g := by
   subst e
   choose v hWitness using fun i => FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c scaling_zero_iff_components lie_property (β i)
@@ -124,10 +124,10 @@ theorem exists_norm_bound_of_gram_bound (nm : NumericalBounds) (a : D.NilpotentC
     (pow_le_pow_left₀ (norm_nonneg _) k1_2 2) n1.le).trans_eq (by ring))) p0).trans (mul_le_mul_of_nonneg_right s n1.le)
   have d := hμ x m (y - x)
   have c1 : (0 : ℝ) < c := by positivity
-  have d0 : 0 ≤ derivation_div_self_sub D x y / c := div_nonneg (le_trans (by positivity) d) c1.le
+  have d0 : 0 ≤ domainSeparation D x y / c := div_nonneg (le_trans (by positivity) d) c1.le
   have hTNonneg : 0 ≤ |C| * (1 + R) ^ e := by positivity
   generalize |C| * (1 + R) ^ e = T at hK6 hTNonneg
-  have hDivLeTS : derivation_div_self_sub D x y / c ≤ T * S := by
+  have hDivLeTS : domainSeparation D x y / c ≤ T * S := by
     linarith [mul_le_mul_of_nonneg_right (hK6.trans (mul_le_mul_of_nonneg_left hLower8 hTNonneg)) (add_nonneg zero_le_one d0),
       mul_le_mul_of_nonneg_left hBoundLe6 (mul_nonneg hTNonneg (p0.le.trans s))]
   linarith [Real.le_sqrt_of_sq_le ((le_div_iff₀' hMuCond).2 (d.trans ((div_le_iff₀ c1).1 hDivLeTS))), norm_sub_norm_le y x]

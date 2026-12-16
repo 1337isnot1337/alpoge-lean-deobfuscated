@@ -53,7 +53,7 @@ def liftCondition2 : Prop := ∀ (D : Datum2) (c : HasBoundedDuplicationModel D)
     d.y' = g *ᵥ c.y ∧ d.h = g.map ofReal ∧ ∀ k f, isChartAnalyticAt D f d.y' → d.J k (certificateBoxes D g k f) f
 def IntertwinerEntryBound : Prop := ∀ (D : Datum2) M k, 0 < M → 3 ∣ M → 0 < k → ∃ j r θ, ExpansionTermIndex (D := D) M (k * j) (r := r) θ
 def AlgebraicIdempotentExists : Prop := ∀ D : Datum2, ∃ e, IsCompactFactorProjection D e ∧ (∀ i j, IsAlgebraic ℚ (e i j)) ∧ (∀ g, EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g → g * e = e * g) ∧
-  ∀ U, D.IsMinimalLie U D.y₀ → D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X → (∀ x ∈ U, e *ᵥ countable_algebraicClosure_rat x = 0 → x = 0) ∧
+  ∀ U, D.IsMinimalLie U D.y₀ → D.subspaceSlice U D.y₀ = D.X → (∀ x ∈ U, e *ᵥ countable_algebraicClosure_rat x = 0 → x = 0) ∧
     ∀ a ∈ Algebra.adjoin ℝ (ad D.L ℝ '' D.X), (∀ b ∈ Algebra.adjoin ℝ (ad D.L ℝ '' D.X), (e * a * b).trace = 0) → e * a = 0
 def SpecialPointsAlgebraicAndDense : Prop := ∀ (D : Datum2) y, D.IsSpecialPoint y → (∀ i, IsAlgebraic ℚ (y i)) ∧ ∃ T ≤ hOneLe11 D, (∀ g ∈ T, g⁻¹ ∈ T ∧ realMatrix g *ᵥ y = y) ∧
   IsPreconnected (closure (realMatrix '' (T : Set (SquareMatrix D.n ℚ)))) ∧

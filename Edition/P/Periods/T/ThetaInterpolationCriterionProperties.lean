@@ -27,7 +27,7 @@ theorem IsAlgebraicThetaNull.isPrimitiveRoot (h : IsAlgebraicThetaNull ζ y) (hM
   exact .mk_of_lt ζ (by positivity) h.1.1 fun j h₀ hj => h.1.2 j (mem_Ioo.2 ⟨h₀, hj⟩)
 
 private theorem compatible_half_iff_reducesTo_two (hM : M ≠ 0) (h₄ : 4 ∣ M) (b : LayeredIndex (Fin g) M) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    ModEqPair (M / 2) (hBetaLe5.up b) ((M / 4) • l) ↔ CongruentModLattice 2 (point2 b) (torsion_of_smooth_case 4 l) := by
+    ModEqPair (M / 2) (hBetaLe5.up b) ((M / 4) • l) ↔ CongruentModLattice 2 (point2 b) (scaledShiftPoint 4 l) := by
   obtain ⟨m, rfl⟩ := h₄
   have m₀ : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul hM)
   have key (u : ℕ) (v k : ℤ) : (u : ℝ) / (4 * m : ℕ) - ((4 : ℕ) : ℝ)⁻¹ * v = ((2 : ℕ) : ℝ)⁻¹ * k ↔
@@ -37,7 +37,7 @@ private theorem compatible_half_iff_reducesTo_two (hM : M ≠ 0) (h₄ : 4 ∣ M
     field_simp
     constructor <;> intro h <;> linarith
   rw [show 4 * m / 2 = 2 * m by omega, show 4 * m / 4 = m by omega]
-  simp only [ModEqPair, CongruentModLattice, torsion_of_smooth_case, point2, localShiftPoint, hBetaLe5.up, Prod.ext_iff, funext_iff, Prod.fst_sub, Prod.snd_sub,
+  simp only [ModEqPair, CongruentModLattice, scaledShiftPoint, point2, localShiftPoint, hBetaLe5.up, Prod.ext_iff, funext_iff, Prod.fst_sub, Prod.snd_sub,
     Prod.smul_fst, Prod.smul_snd, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, nsmul_eq_mul, key, forall_and]
   refine ⟨fun ⟨h, h'⟩ => ?_, fun ⟨k, h, h'⟩ => ⟨fun i => ⟨_, h i⟩, fun i => ⟨_, h' i⟩⟩⟩
   choose k hk using h

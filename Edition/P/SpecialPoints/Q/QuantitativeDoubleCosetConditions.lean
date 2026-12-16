@@ -50,7 +50,7 @@ def UniformQuantitativeBounds (c p E : ℕ) (t : Vec2 D.n ℤ) (γ : ℕ → Squ
     Set.encard {Λ : Set (SquareMatrix D.n ℚ) | ∃ (s : SquareMatrix D.n ℚ) (d : ℕ), D.Hom D s ∧ (∀ a ∈ 𝔱, s *ᵥ a = a) ∧ d.Coprime N ∧ Lower2 d s ∧
       Λ = {B | ∃ (d' : ℕ) (A : SquareMatrix D.n ℤ), d'.Coprime N ∧ (d' : ℚ) • B = s * queryKey (w (N ^ 2))⁻¹.1 * g * queryKey A}} ≤ E
 def subspaceAndVectorPreservation (p : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
-  x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ 𝔱 ≤ U ∧ (∀ M, Transfer4.logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧ True
+  x ∈ D.subspaceSlice U y ∧ 𝔱 ≤ U ∧ (∀ M, Transfer4.logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧ True
 def Sub (c p E : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
   UniformQuantitativeBounds c p E t γ w 𝔱 ∧ subspaceAndVectorPreservation p U t y x w 𝔱
 end PureShimuraBounds2.EffectiveBounds3

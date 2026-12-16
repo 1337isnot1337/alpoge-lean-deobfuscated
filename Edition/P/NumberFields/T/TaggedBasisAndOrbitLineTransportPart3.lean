@@ -37,7 +37,7 @@ def DigitShearCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {_} _ 
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ (m + 1))) a (α γ : σ) (i : ℕ)
     (χ : ZMod (p ^ (m + 1))), α ≠ γ → Uniform2 (fun ω α => E α ω) →
     (∀ k, level2 (fun j => a (α, j)) (k + i) ≤ level2 (fun j => a (γ, j)) k) →
-    S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (Function.update E α fun ω => E α ω + (p : ZMod (p ^ (m + 1))) ^ i * χ * E γ ω) a =
-      S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) E a
+    S.primePowerCombination (indicatorWeight U) (m + 1) (Function.update E α fun ω => E α ω + (p : ZMod (p ^ (m + 1))) ^ i * χ * E γ ω) a =
+      S.primePowerCombination (indicatorWeight U) (m + 1) E a
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

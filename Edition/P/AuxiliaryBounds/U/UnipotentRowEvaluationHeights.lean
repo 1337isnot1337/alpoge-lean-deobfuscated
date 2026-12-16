@@ -88,10 +88,10 @@ theorem formSpan_mono {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ}
 theorem evalRow_map_formSpan_eq {h : LocalExpansionData L} {k : ℕ} (E : h.ExpansionData k) (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : 𝓞 L); 0, 1])
     {Q : ℕ} (hQ : 1 ≤ Q) {e : ℕ} (he : e ≤ 2 * E.degree2 + 1) {m : Multiset (Fin k)} (hm : m ≤ radiusMultiset E.toData2) :
     (formSpan2 E.toData2 e m e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) =
-      (E.product_le_sections e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) := by
+      (E.sectionSubmodule e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) := by
   have hoff : E.toData2.IsAdapted ((Q : L), 1) := by simpa using isAdapted_scaled_pair E hg hQ (one_ne_zero : (1 : L) ≠ 0)
-  have htop : (E.toData2.product_le_saturatedFamily e e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) =
-      (E.product_le_sections e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) := by
+  have htop : (E.toData2.shiftPreimageFamily e e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) =
+      (E.sectionSubmodule e).map (LocalModels.evalRow ((Q : L), (1 : L)) e) := by
     rw [← E.toData2.eval_generatedFamily_eq_diagonal e hoff.1, E.toData2.eval_generatedFamily_off_support e hoff]
   refine le_antisymm ?_ ?_
   · rw [← htop, ← formSpan_radiusMultiset E.toData2 he]
@@ -102,7 +102,7 @@ theorem evalRow_map_formSpan_eq {h : LocalExpansionData L} {k : ℕ} (E : h.Expa
 
 
 theorem commutant_reg_map {ι κ : Type} [Fintype ι] [Fintype κ] (X : Matrix κ ι (𝓞 L)) (S : h.W.M.Sub ι) :
-    ArithmeticModel.commutant_bound_of_pow_sub (reg2 h.ω X) (h.e ι S) = h.e κ (S.map (toF X)) := by
+    ArithmeticModel.mapIntMatrix (reg2 h.ω X) (h.e ι S) = h.e κ (S.map (toF X)) := by
   change SubmoduleModel.Sub.map (intMatrixCast ℚ (reg2 h.ω X)) (h.e ι S) = _
   rw [show intMatrixCast ℚ (reg2 h.ω X) = reg2 h.b (toF X) from (reg_toF_eq_map_intCast h.ω h.b h.b_eq X).symm, h.e_map]
 
@@ -168,11 +168,11 @@ theorem exists_padic_weights_localDefect {k : ℕ} (E : h.ExpansionData k) (hg :
     {Q : ℕ} (hQ : 1 ≤ Q) {d : ℕ} (hd : d + 1 ≤ 2 * E.degree2 + 1) (m : Multiset (Fin k))
     (hm : m ≤ radiusMultiset E.toData2) :
     ∃ c : Fin k → ℝ, (∀ v, 0 ≤ c v) ∧
-      ∑ v, c v = FiniteRankModel.size2 (h.e _ (formSpan2 E.toData2 (d + 1) m (d + 1))) - FiniteRankModel.size2 (h.e _ (E.product_le_sections (d + 1))) ∧
+      ∑ v, c v = FiniteRankModel.size2 (h.e _ (formSpan2 E.toData2 (d + 1) m (d + 1))) - FiniteRankModel.size2 (h.e _ (E.sectionSubmodule (d + 1))) ∧
       ∀ ℓ : Nat.Primes, h.A.localMapDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1)))
           (h.e _ (formSpan2 E.toData2 (d + 1) m (d + 1))) +
           ENNReal.ofReal (∑ v : Fin k, (padicValInt ℓ ((Q : ℤ) + ((v : ℕ) : ℤ)) : ℝ) * c v) ≤
-        h.A.localMapDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1))) (h.e _ (E.product_le_sections (d + 1))) := by
+        h.A.localMapDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1))) (h.e _ (E.sectionSubmodule (d + 1))) := by
   classical
   induction m using Multiset.induction_on with
   | empty =>
@@ -222,22 +222,22 @@ theorem exists_padic_weights_localDefect {k : ℕ} (E : h.ExpansionData k) (hg :
 
 theorem log_mul_dim_drop_le_tau {k : ℕ} (E : h.ExpansionData k) (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : 𝓞 L); 0, 1])
     {Q : ℕ} (hQ : 1 ≤ Q) {e : ℕ} (he₁ : 1 ≤ e) (he : e ≤ 2 * E.degree2) :
-    Real.log Q * (FiniteRankModel.size2 (E.toData2.product_le_saturatedFamily e e) - FiniteRankModel.size2 (E.product_le_sections e)) ≤
-      h.A.tau2 (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) e)) (h.e (Fin e) (E.product_le_sections e)) / Fintype.card h.D := by
+    Real.log Q * (FiniteRankModel.size2 (E.toData2.shiftPreimageFamily e e) - FiniteRankModel.size2 (E.sectionSubmodule e)) ≤
+      h.A.tau2 (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) e)) (h.e (Fin e) (E.sectionSubmodule e)) / Fintype.card h.D := by
   classical
   obtain ⟨d, rfl⟩ : ∃ d, e = d + 1 := ⟨e - 1, by omega⟩
   have hd : d + 1 ≤ 2 * E.degree2 + 1 := by omega
   obtain ⟨c, hc0, hcs, hτ⟩ := exists_padic_weights_localDefect h E hg hQ hd (radiusMultiset E.toData2) le_rfl
   rw [formSpan_radiusMultiset E.toData2 hd, h.eqMap, h.eqMap] at hcs
   rw [formSpan_radiusMultiset E.toData2 hd] at hτ
-  have hProductSections : h.W.Generated (E.product_le_sections (d + 1)) := by
-    unfold LocalModels.Data2.product_le_sections
+  have hProductSections : h.W.Generated (E.sectionSubmodule (d + 1)) := by
+    unfold LocalModels.Data2.sectionSubmodule
     exact LocalModels.Determinant2.generated_iInf fun v =>
       SubmoduleModel.Generated.map _ (LocalModels.FiltrationTheory2.generated_sigma_tensor2 fun _ => (E.fin v).2 _)
-  have hw : h.A.Generated (h.e _ (E.product_le_sections (d + 1))) := h.generated_e _ hProductSections
+  have hw : h.A.Generated (h.e _ (E.sectionSubmodule (d + 1))) := h.generated_e _ hProductSections
   have hE := h.deg.summable (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1))) _ hw
   have h1 : ∀ ℓ : Nat.Primes, ∑ v : Fin k, (padicValInt ℓ ((Q : ℤ) + ((v : ℕ) : ℤ)) : ℝ) * c v ≤
-      h.A.localDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1))) (h.e _ (E.product_le_sections (d + 1))) := fun ℓ => by
+      h.A.localDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1))) (h.e _ (E.sectionSubmodule (d + 1))) := fun ℓ => by
     rw [ArithmeticModel.localDefect_eq_toReal]
     exact (ENNReal.ofReal_le_iff_le_toReal (ArithmeticModel.extendedLocalDefect_ne_top ℓ hE)).1 (le_trans le_add_self (hτ ℓ))
   have hu : ∀ v : Fin k, (Q : ℤ) + ((v : ℕ) : ℤ) ≠ 0 := fun v => by omega
@@ -255,15 +255,15 @@ theorem log_mul_dim_drop_le_tau {k : ℕ} (E : h.ExpansionData k) (hg : ∀ v, E
     rw [abs_of_nonneg (by positivity)]
     linarith [(Nat.cast_nonneg (v : ℕ) : (0 : ℝ) ≤ (v : ℕ))]
   have h3 : ∑ ℓ ∈ s, Real.log ℓ * h.A.localDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1)))
-      (h.e _ (E.product_le_sections (d + 1))) ≤ h.A.tau2 (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1)))
-      (h.e _ (E.product_le_sections (d + 1))) :=
+      (h.e _ (E.sectionSubmodule (d + 1))) ≤ h.A.tau2 (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1)))
+      (h.e _ (E.sectionSubmodule (d + 1))) :=
     Summable.sum_le_tsum s (fun ℓ _ => mul_nonneg (hPrimeLogNonneg ℓ) (by rw [ArithmeticModel.localDefect_eq_toReal]; exact ENNReal.toReal_nonneg))
       (ArithmeticModel.summable_log_mul_localDefect hE)
   have hcard : (0 : ℝ) < Fintype.card h.D := by
     haveI : Nonempty h.D := h.ω.index_nonempty
     exact_mod_cast Fintype.card_pos
   rw [le_div_iff₀ hcard]
-  calc Real.log Q * (FiniteRankModel.size2 (E.toData2.product_le_saturatedFamily (d + 1) (d + 1)) - FiniteRankModel.size2 (E.product_le_sections (d + 1))) * Fintype.card h.D
+  calc Real.log Q * (FiniteRankModel.size2 (E.toData2.shiftPreimageFamily (d + 1) (d + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (d + 1))) * Fintype.card h.D
       = ∑ v, c v * Real.log Q := by rw [← Finset.sum_mul, hcs]; ring
     _ ≤ ∑ v, c v * ∑ ℓ ∈ s, (padicValInt ℓ ((Q : ℤ) + ((v : ℕ) : ℤ)) : ℝ) * Real.log ℓ :=
         Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (h2 v) (hc0 v)
@@ -272,7 +272,7 @@ theorem log_mul_dim_drop_le_tau {k : ℕ} (E : h.ExpansionData k) (hg : ∀ v, E
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun ℓ _ => Finset.sum_congr rfl fun v _ => by ring
     _ ≤ ∑ ℓ ∈ s, Real.log ℓ * h.A.localDefect ℓ (reg2 h.ω (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (d + 1)))
-          (h.e _ (E.product_le_sections (d + 1))) :=
+          (h.e _ (E.sectionSubmodule (d + 1))) :=
         Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left (h1 ℓ) (hPrimeLogNonneg ℓ)
     _ ≤ _ := h3
 

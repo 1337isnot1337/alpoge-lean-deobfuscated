@@ -17,7 +17,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
 open LinearGroup (congr_refl2 sameValueAt_of_dvd)
 open LatticeModel.K (absoluteHeight_iff admissible_mul_inv admissible_inv_mul admissible_inv isogeny_trans admissible_one2 mem_principalCongruence_iff roundedWeight_le_scaled)
 variable {D : Datum2} {d M N p j r : ℕ} {α β : SquareMatrix D.n ℚ} {γ : IntGL D.n} {v : Place2 p}
@@ -39,11 +39,11 @@ theorem bounded_integral_preservation_quantitative {ℱ : ℕ → ℕ} (hRelatio
   refine PureShimuraBounds2.M.large_primes_mono_imp (PureShimuraBounds2.M.large_primes_and_max (PureShimuraBounds2.M.large_primes_forall_index fun q : _ × _ => PureShimuraBounds2.M.large_primes_mem_valuation (hProg q.1 q.2))
     (PureShimuraBounds2.M.large_primes_forall_index fun q : _ × _ => PureShimuraBounds2.M.large_primes_mem_valuation (c := (E⁻¹ q.1 q.2).1) (hRelation32.bounded_inverse_entries (E := of e) hProg F
       ((Fintype.card_fin _).trans_le (z₀.1.2.1.1.trans (hRelation32.le_apply_self R))) (by omega) q.1 q.2))) fun p V _ lt ⟨v1, v2⟩ _ δ ⟨⟨i, hk⟩, fx, _, ty⟩ => ?_
-  choose l hl using fun k => (he k).2 (paired_bounds_of_height_and_growth δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (paired_bounds_of_height_and_growth δ).mulVecLin .id)).2 (by
+  choose l hl using fun k => (he k).2 (ratCastComplexMatrix δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (ratCastComplexMatrix δ).mulVecLin .id)).2 (by
     rintro _ ⟨x, u, rfl⟩; exact (cast_mulVec δ x).symm.trans (by rw [fx x u]; rfl)))
   have u : ∀ k, μ k = 0 → V.valuation (l k) = 1 := fun k z => by
     simpa using ty (e k) 0 (l k) (e.ne_zero k) (by rw [hμ, z, Int.cast_zero]) (hl k)
-  have key : ∀ β : SquareMatrix D.n ℚ, (∀ k, μ k = 0 → ∃ l ∈ V, paired_bounds_of_height_and_growth β *ᵥ e k = l • e k) → PreservesIntegralCutOut V β := fun β h x hxMem hxRel i => by
+  have key : ∀ β : SquareMatrix D.n ℚ, (∀ k, μ k = 0 → ∃ l ∈ V, ratCastComplexMatrix β *ᵥ e k = l • e k) → PreservesIntegralCutOut V β := fun β h x hxMem hxRel i => by
     obtain ⟨a, haMem, rfl⟩ : ∃ a : Vec2 D.n ℂ, (∀ k, a k ∈ V) ∧ x = ∑ k, a k • e k := ⟨x ᵥ* E⁻¹.map (algebraMap AlgNumbers ℂ),
       fun k => V.toSubring.sum_mem (t := .univ) fun t _ => V.mul_mem _ _ (hxMem t) (v2 (t, k)), (vecMul_one x).symm.trans (by
         rw [← F, ← vecMul_vecMul, vecMul_eq_sum]; rfl)⟩
@@ -139,7 +139,7 @@ end PureShimura2.Lattice3.GoodParams
 namespace PureShimura2.Lattice3.Reduction25
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
+open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
 variable {D : Datum2} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {p j j' : ℕ} {A Δ : Subgroup T.G} {x : T.X} {v : Place2 p} {y : Vec2 D.n ℝ}
   {f f' : T.R}
 theorem prime_power_similitude_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (coprime_similitude_spec_holds : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (al : PureShimuraBounds2.M.GoodReductionAndHeckeBounds ℱ S) {M R r} (z₀ : PureShimuraBounds2.M.Z S R o C M m) (hr : r.Prime) (l : r ≤ R) :
@@ -175,8 +175,8 @@ theorem assembled_spec_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation
   have out : ∀ {U} {Q : SquareMatrix D.n ℚ → Prop}, (∃ α, PreservesSubspaceFixingCenter r (3 * n) U α ∧ Q α) → ∃ j α, IsBoundedIsogeny D D (r ^ j) α ∧ Eqv r (3 * n) α 1 ∧ (∀ x ∈ U, α *ᵥ x ∈ U) ∧
       (∀ a, (∀ x ∈ U, ad D.L ℚ a *ᵥ x = 0) → α *ᵥ a = a) ∧ Q α := fun ⟨α, ⟨⟨⟨j, a⟩, b⟩, c, d⟩, e⟩ =>
     ⟨j, α, a, b, c, fun z h => d z (L.mem_centralizer_iff2.2 fun x k => by rw [L.ad_mul_vec_antisymm, h x k, neg_zero]), e⟩
-  have two : ∀ U, isAdaptedTripleBlock (o.pr x) 𝔱 U → ∀ A, logT m A → m.EtaleIdentityChart v.V A → ∀ O O', ValuationSeparates v o m A O → ValuationSeparates v o m A O' → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U (o.pr x), y ∈ O) →
-      (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U (o.pr x), y ∈ O') → ∃ α, PreservesSubspaceFixingCenter r (3 * n) U α ∧ translateWitt α (o.pr x) ∈ O ∧ translateWitt α (o.pr x) ∈ O' := by
+  have two : ∀ U, isAdaptedTripleBlock (o.pr x) 𝔱 U → ∀ A, logT m A → m.EtaleIdentityChart v.V A → ∀ O O', ValuationSeparates v o m A O → ValuationSeparates v o m A O' → (∃ y ∈ D.subspaceSlice U (o.pr x), y ∈ O) →
+      (∃ y ∈ D.subspaceSlice U (o.pr x), y ∈ O') → ∃ α, PreservesSubspaceFixingCenter r (3 * n) U α ∧ translateWitt α (o.pr x) ∈ O ∧ translateWitt α (o.pr x) ∈ O' := by
     rintro U rk A l e O O' h h' ⟨y, w, a⟩ ⟨y', w', a'⟩
     obtain ⟨-, Δ, -, g⟩ := (congruence_level_data_holds _ _ _ _ o m _ z₀).1 r (3 * n) U
     have K := K Δ fun η k => ((g η).1 k).1.1
@@ -273,7 +273,7 @@ theorem reduction_statement_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRel
 end PureShimura2.keyEstimate.Assembly3
 namespace PureShimura2.Lattice3
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
 theorem level_subgroup_etale_reduction_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (hGround7 : GoodPointStatement) (hRA : hasFamilySizeWithAdvice) (eigenbasis : BoundedWeightEigenbasis) (hT1Mem : DiagonalTorsionMultiplicative) (hTorsionBound : PureShimuraBounds2.M.ConditionalRationalTorsionBound ℱ) (hTransfer10 : PureShimuraBounds2.M.LocalFrobLiftFromOrbit ℱ S) (hBridge4 : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S)
     (hIndepBound : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (hLevel22 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (hSourceIndex : PureShimuraBounds2.M.FrobeniusInertiaAndGaloisCongruence ℱ S) (hSplitInput : PureShimuraBounds2.M.GeneralPrimePowerOrbit ℱ S) : PureShimuraBounds2.M.LevelSubgroupEtaleReduction (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D c 𝔱 M T o m R hData17 z₀

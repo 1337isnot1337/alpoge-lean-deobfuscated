@@ -272,19 +272,19 @@ theorem rho_block_zero_of_ne_height_le {a a' : WittPolynomials.WittMultiIndex de
     ((S.mu_monomial_has_shift a').block_eq_zero_of_shift_ne (fun e => hNonzero (DFunLike.coe_injective e)) t)
 private def top : WittPolynomials.WittMultiIndex dep :=
   Finsupp.equivFunOnFinite.symm fun β => S.p ^ β.1.2 * S.sizeCeiling
-private theorem kernel_eq_comap_top_monomial : S.nsmul_eq_zero_of_mem_kernel = Sub.comapEnd (S.h.μ (MvPolynomial.monomial S.top 1)) ⊥ := by
-  rw [AffineWeightedSystem.nsmul_eq_zero_of_mem_kernel, MvPolynomial.monomial_eq, MvPolynomial.C_1, one_mul,
+private theorem kernel_eq_comap_top_monomial : S.monomialKernel = Sub.comapEnd (S.h.μ (MvPolynomial.monomial S.top 1)) ⊥ := by
+  rw [AffineWeightedSystem.monomialKernel, MvPolynomial.monomial_eq, MvPolynomial.C_1, one_mul,
     Finsupp.prod_fintype _ _ fun _ => pow_zero _]
   simp only [AffineWeightedSystem.top, Finsupp.coe_equivFunOnFinite_symm]
 theorem mu_monomial_kernel_le_top_kernel {a : WittPolynomials.WittMultiIndex dep} (h : ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling) :
-    Sub.comapEnd (S.h.μ (MvPolynomial.monomial a 1)) ⊥ ≤ S.nsmul_eq_zero_of_mem_kernel := by
+    Sub.comapEnd (S.h.μ (MvPolynomial.monomial a 1)) ⊥ ≤ S.monomialKernel := by
   have hTopMonomialEq : MvPolynomial.monomial S.top (1 : PrimeFieldClosure2 S.p) =
       MvPolynomial.monomial (S.top - a) 1 * MvPolynomial.monomial a 1 := by
     rw [MvPolynomial.monomial_mul_monomial, one_mul, tsub_add_cancel_of_le]
     exact fun β => by simpa [AffineWeightedSystem.top] using h β
   rw [S.kernel_eq_comap_top_monomial, hTopMonomialEq, map_mul, ← Sub.gc_mapEnd_comapEnd, Sub.mapEnd_mul]
   exact ((Sub.gc_mapEnd_comapEnd _).monotone_l ((Sub.gc_mapEnd_comapEnd _).l_u_le ⊥)).trans (Sub.gc_mapEnd_comapEnd _).l_bot.le
-theorem kernel_graded_of_intertwining : S.m.a.G.weightedCoeffBound S.nsmul_eq_zero_of_mem_kernel :=
+theorem kernel_graded_of_intertwining : S.m.a.G.weightedCoeffBound S.monomialKernel :=
   S.kernel_eq_comap_top_monomial ▸ S.m.a.G.kernel_graded_of_intertwining (S.mu_monomial_has_shift S.top)
 end AffineWeightedSystem
 

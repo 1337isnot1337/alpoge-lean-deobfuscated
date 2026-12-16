@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -130,7 +130,7 @@ theorem tagCoordMap (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorp
   exact (mul_le_mul_of_nonneg_right b (by positivity)).trans_eq (by ring)
 
 variable (c : ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
-theorem derivation_mulVec_eq_fderiv2 (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (w : Fin c.N → ℂ) : posDef_succ_smul_sub_of_form_le D (c.B *ᵥ w) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) w := by
+theorem derivation_mulVec_eq_fderiv2 (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (w : Fin c.N → ℂ) : directionalDeriv D (c.B *ᵥ w) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) w := by
   obtain ⟨m, -, e⟩ := c.bij.2 y hy
   rw [← (((holomorphic_iff_chart c).1 h).differentiableAt (c.op.1.mem_nhds m)).lineDeriv_eq_fderiv]
   refine EventuallyEq.deriv_eq (((Continuous.tendsto' (f := fun s : ℂ => c.cd y + s • w) (by fun_prop) 0 _ (by simp)).eventually

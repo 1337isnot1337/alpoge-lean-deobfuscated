@@ -40,21 +40,21 @@ theorem pairwise_first_rows_independent : Pairwise fun v w : Fin 3 => intMatrixC
     intMatrixCast ℚ (threeBranchMatrices v) 0 1 * intMatrixCast ℚ (threeBranchMatrices w) 0 0 := by
   intro v w hvw
   fin_cases v <;> fin_cases w <;> simp [threeBranchMatrices] at hvw ⊢
-def residue_zero_iff_exists_nsmul : IntegralSupportData A 3 :=
+def threeBranchSupportData : IntegralSupportData A 3 :=
   ⟨⟨fun v => intMatrixCast ℚ (threeBranchMatrices v), cast_threeBranchMatrices_det_ne_zero, h.pairwise_first_rows_independent, fun v => E.z v.castSucc, fun _ => R₀, h.int⟩,
     threeBranchMatrices, fun _ => rfl, threeBranchMatrices_det, fun _ => h.fin _, 1, threeBranchMatrices_norm_le_one⟩
 
-theorem threeBranch_totalRadius : h.residue_zero_iff_exists_nsmul.degree2 = 3 * R₀ := by
-  simp [residue_zero_iff_exists_nsmul, LocalModels.Data2.degree2]
+theorem threeBranch_totalRadius : h.threeBranchSupportData.degree2 = 3 * R₀ := by
+  simp [threeBranchSupportData, LocalModels.Data2.degree2]
 theorem threeBranch_sections_le_branch (e : ℕ) (v : Fin 3) :
-    h.residue_zero_iff_exists_nsmul.product_le_sections e ≤ branchSpace (intMatrixCast ℚ (threeBranchMatrices v)) (E.z v.castSucc) R₀ e :=
+    h.threeBranchSupportData.sectionSubmodule e ≤ branchSpace (intMatrixCast ℚ (threeBranchMatrices v)) (E.z v.castSucc) R₀ e :=
   iInf_le _ v
 theorem sections_eq_threeBranch_inf_jet {e : ℕ} (he : 2 * R₁ ≤ e) :
-    E.product_le_sections e =
-      h.residue_zero_iff_exists_nsmul.product_le_sections e ⊓ (LocalModels.jetStepSpace (E.z 3) R₁).comap2 (intMatrixCast ℚ (ev_add_taylor (a : ℤ) c (2 * R₁) e)) := by
+    E.sectionSubmodule e =
+      h.threeBranchSupportData.sectionSubmodule e ⊓ (LocalModels.jetStepSpace (E.z 3) R₁).comap2 (intMatrixCast ℚ (truncSymPowTriangular (a : ℤ) c (2 * R₁) e)) := by
   have hR : E.R (Fin.last 3) = R₁ := by rw [h.range]; rfl
-  rw [sections_eq_inf_last_branchSpace E h.residue_zero_iff_exists_nsmul.toData2 h.threeBranchMatrices_first_row (fun _ => rfl)
-      (fun v => by fin_cases v <;> simp [residue_zero_iff_exists_nsmul, h.range]) e, cast_truncSymPow he, hR,
+  rw [sections_eq_inf_last_branchSpace E h.threeBranchSupportData.toData2 h.threeBranchMatrices_first_row (fun _ => rfl)
+      (fun v => by fin_cases v <;> simp [threeBranchSupportData, h.range]) e, cast_truncSymPow he, hR,
     branchSpace_eq_comap_jet (Nat.cast_ne_zero.2 h.c_ne_zero) (E.det _) (congrFun h.g_zero_eq (Fin.last 3))
       (hR ▸ h.fourth_boundedBy) he]
   rfl
@@ -62,27 +62,27 @@ theorem twice_last_radius_le_twice_total : 2 * R₁ ≤ 2 * E.degree2 := by
   rw [h.degree2]
   omega
 theorem jet_block_map_eq_top :
-    commutant_bound_of_pow_sub (fromCols (ev_add_taylor (a : ℤ) c (2 * R₁) (2 * E.degree2))
+    mapIntMatrix (fromCols (truncSymPowTriangular (a : ℤ) c (2 * R₁) (2 * E.degree2))
       (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
-    (blockSum2 (h.residue_zero_iff_exists_nsmul.product_le_sections (2 * E.degree2)) (LocalModels.jetStepSpace (E.z 3) R₁)) = ⊤ := by
+    (blockSum2 (h.threeBranchSupportData.sectionSubmodule (2 * E.degree2)) (LocalModels.jetStepSpace (E.z 3) R₁)) = ⊤ := by
   refine map_fromCols_eq_top_of_dim _ ?_
   rw [← h.sections_eq_threeBranch_inf_jet h.twice_last_radius_le_twice_total, mass_sections_of_twice_radius_le _ le_rfl, mass_sections_of_twice_radius_le _ (by rw [h.threeBranch_totalRadius, h.degree2]; omega),
     mass_jetStepSpace h.fourth_boundedBy, h.threeBranch_totalRadius]
-  simp [Fin.sum_univ_four, Fin.sum_univ_three, residue_zero_iff_exists_nsmul, h.range, h.degree2, A.mass]
+  simp [Fin.sum_univ_four, Fin.sum_univ_three, threeBranchSupportData, h.range, h.degree2, A.mass]
   ring
 variable (d : DegreeTheory A)
 
 include d in
 theorem branch_terms_le_sum_localDefect :
-    A.auxiliary_structure_of_components a (E.z 3) (E.z 0) + A.auxiliary_structure_of_components b (E.z 3) (E.z 1) + A.auxiliary_structure_of_components c (E.z 3) (E.z 2) +
+    A.valuationPairingSum a (E.z 3) (E.z 0) + A.valuationPairingSum b (E.z 3) (E.z 1) + A.valuationPairingSum c (E.z 3) (E.z 2) +
       (Real.log a * ((R₀ - (E.z 0).mean2) * (R₁ - (E.z 3).mean2) - profileMoment (E.z 3) R₁) +
         Real.log b * ((R₀ - (E.z 1).mean2) * (R₁ - (E.z 3).mean2) - profileMoment (E.z 3) R₁) +
         Real.log c * ((R₀ - (E.z 2).mean2) * (R₁ - (E.z 3).mean2) - profileMoment (E.z 3) R₁)) ≤
     ∑ ℓ ∈ primeDivisors a ∪ primeDivisors b ∪ primeDivisors c, Real.log ℓ * A.localDefect ℓ
-      (fromCols (ev_add_taylor (a : ℤ) c (2 * R₁) (2 * E.degree2)) (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
-      (blockSum2 (h.residue_zero_iff_exists_nsmul.product_le_sections (2 * E.degree2)) (LocalModels.jetStepSpace (E.z 3) R₁)) := by
+      (fromCols (truncSymPowTriangular (a : ℤ) c (2 * R₁) (2 * E.degree2)) (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
+      (blockSum2 (h.threeBranchSupportData.sectionSubmodule (2 * E.degree2)) (LocalModels.jetStepSpace (E.z 3) R₁)) := by
   have key (v : Fin 3) (u : ℕ) (hu : u ≠ 0) (hWitness : threeBranchMatrices v 0 0 * a + threeBranchMatrices v 0 1 * c = (u : ℤ)) := by
-    have := global_defect_lower_bound d (generated_sections_of_finite_basic _ h.residue_zero_iff_exists_nsmul.fin _) (h.fin _) (h.fin 3) h.fourth_boundedBy (threeBranchMatrices_det v)
+    have := global_defect_lower_bound d (generated_sections_of_finite_basic _ h.threeBranchSupportData.fin _) (h.fin _) (h.fin 3) h.fourth_boundedBy (threeBranchMatrices_det v)
       (h.threeBranch_sections_le_branch _ v) h.jet_block_map_eq_top hu fun j i => by rw [← hWitness]; exact pow_dvd_truncSymPow_mul_symPow h.twice_last_radius_le_twice_total _ _ j i
     rwa [sum_codimProfile_mul_affine h.fourth_boundedBy (R₀ - (E.z v.castSucc).mean2) 1
       (f := fun j => (R₀ : ℝ) - j - (E.z v.castSucc).mean2) fun j => by ring, one_mul] at this
@@ -96,14 +96,14 @@ theorem branch_terms_le_sum_localDefect :
   linarith
 theorem le_ack_five_factorial_add {m : ℝ} (hTower : d.rationalVolume (stepTensor (E.z 0) R₀) (laurentEvaluation (c / a) R₀) ≤
       (E.z 0).mean2 * Real.log (c / a) + m) :
-    d.adjustedDegree2 ν (h.residue_zero_iff_exists_nsmul.product_le_sections (2 * E.degree2)) - d.adjustedD ν (E.z 3) + A.auxiliary_structure_of_components a (E.z 3) (E.z 0) +
-        A.auxiliary_structure_of_components b (E.z 3) (E.z 1) + A.auxiliary_structure_of_components c (E.z 3) (E.z 2) + d.laurentVolumeCorrection (E.z 3) (E.z 0) R₁ R₀ (c / a) -
+    d.adjustedDegree2 ν (h.threeBranchSupportData.sectionSubmodule (2 * E.degree2)) - d.adjustedD ν (E.z 3) + A.valuationPairingSum a (E.z 3) (E.z 0) +
+        A.valuationPairingSum b (E.z 3) (E.z 1) + A.valuationPairingSum c (E.z 3) (E.z 2) + d.laurentVolumeCorrection (E.z 3) (E.z 0) R₁ R₀ (c / a) -
         Real.log c * ((E.degree2 + ∑ v, (E.z v).mean2) * (R₁ - (E.z 3).mean2) + 8 * R₁ ^ 2) -
         (Real.log 2 * (4 * R₁ * (E.degree2 + R₀)) + sizeLogCost (2 * E.degree2 + 2 * R₁) +
           2 * R₁ * (m + 3 * sizeLogCost (4 * R₀ + 3)) +
           3 * sizeLogCost ((2 * R₀ + 2) * (2 * R₁) + (2 * E.degree2 + 2 * R₁))) ≤
-      d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) := by
-  have hΓ := generated_sections_of_finite_basic _ h.residue_zero_iff_exists_nsmul.fin (2 * E.degree2)
+      d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) := by
+  have hΓ := generated_sections_of_finite_basic _ h.threeBranchSupportData.fin (2 * E.degree2)
   have hS : A.Generated (LocalModels.jetStepSpace (E.z 3) R₁) := generated_sigma_tensor2 fun j => (h.fin 3).2 _
   have hs := Finset.disjoint_union_left.2 ⟨Finset.disjoint_union_left.2
       ⟨h.primeFactors_disjoint_support (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_right a b) c) _) h.a_ne_zero2,
@@ -112,7 +112,7 @@ theorem le_ack_five_factorial_add {m : ℝ} (hTower : d.rationalVolume (stepTens
   have hZeroBranchBound := h.threeBranch_sections_le_branch (2 * E.degree2) 0
   rw [show intMatrixCast ℚ (threeBranchMatrices 0) = 1 by simp [threeBranchMatrices], branchSpace_one] at hZeroBranchBound
   have top := h.jet_block_map_eq_top
-  rw [commutant_bound_of_pow_sub, cast_fromCols_right_one, map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, cast_truncSymPow h.twice_last_radius_le_twice_total] at top
+  rw [mapIntMatrix, cast_fromCols_right_one, map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, cast_truncSymPow h.twice_last_radius_le_twice_total] at top
   obtain ⟨q, hq, hWitness⟩ := exists_augmented_height_bound d h.a_pos (by have := h.add; omega) h.twice_last_radius_le_twice_total hΓ (h.fin 0) (h.int 0)
     (h.fin 3) hZeroBranchBound top hTower
   have hRadiusEstimate := adjustedDegree_inf_comap_ge d _ ν hΓ hS h.jet_block_map_eq_top _ hs hq

@@ -40,7 +40,7 @@ theorem smooth_ext {C : LocalAlgebraicChart X} (hC : IsCOneChart C) : IsCOneChar
   · exact (l.contDiff.comp contDiff_snd).contDiffOn
 
 theorem smooth_invert {C : LocalAlgebraicChart X} (hC : IsCOneChart C) {g : X → ℝ} (hg : ContDiffOn ℝ 1 g C.U) :
-    IsCOneChart (C.compare_of_coordinate_dependence g) := by
+    IsCOneChart (C.localize g) := by
   refine ⟨hg.continuousOn.isOpen_inter_preimage hC.1 (isOpen_compl_singleton (x := (0 : ℝ))), ?_⟩
   rintro h (rfl | hh)
   · exact (hg.mono fun x hx => hx.1).inv fun x hx => hx.2
@@ -72,7 +72,7 @@ open Metric Set Module Filter Topology ChartCalculus AckermannDomination
 theorem dominates_ack_eight_proof (h1 : AdjointPairs) (hAckInput : ChartCountingTransferProperties) (h2b : AlgebraicAdjoinRules) (hIterInput2 : FrameStabilityRules) (h7 : ComplexEquationZeroCount) : DominatesAckEight := by
   classical
   intro X _ _ _ C D K b ξ η r g c hK hb hN hD hr hg hNLe hFI hc hKLe M W _ _ _ hM V _ _ _ F hF Z hZCond
-  set Dg : LocalAlgebraicChart (ℂ × ℂ) := ⟨{p | p.1 ∈ D.U ∧ 0 < g p}, ((D.ext ℂ).compare_of_coordinate_dependence g).G⟩ with hDEq10
+  set Dg : LocalAlgebraicChart (ℂ × ℂ) := ⟨{p | p.1 ∈ D.U ∧ 0 < g p}, ((D.ext ℂ).localize g).G⟩ with hDEq10
   have hSP := smooth_prod hN.smooth hD
   have hS0 : IsCOneChart ((C.abelianProd D).ext W) := smooth_ext hSP
   have hS1 : IsCOneChart (((C.abelianProd D).ext W).ext ℂ) := smooth_ext hS0
@@ -99,10 +99,10 @@ theorem dominates_ack_eight_proof (h1 : AdjointPairs) (hAckInput : ChartCounting
     · exact ⟨_, .gen (Or.inl rfl), fun _ _ => rfl⟩
     · exact ⟨_, .gen (Or.inr (Or.inl ⟨_, Or.inl ⟨_, Or.inr ⟨f, hf, rfl⟩, rfl⟩, rfl⟩)), fun _ _ => rfl⟩
     · exact ⟨_, .gen (Or.inr (Or.inr ⟨l, rfl⟩)), fun _ _ => rfl⟩
-  have hRestrictedF : IsPolyMap (((C.abelianProd D).ext W).adjoin_eq_ev fun x => r x.1.2) M F := by
+  have hRestrictedF : IsPolyMap (((C.abelianProd D).ext W).adjoinComplex fun x => r x.1.2) M F := by
     intro l
-    refine mono18 (C := (C.abelianProd (D.adjoin_eq_ev r)).ext W)
-      (C' := ((C.abelianProd D).ext W).adjoin_eq_ev fun x => r x.1.2) (fun x hx => hx) ?_ (hF l)
+    refine mono18 (C := (C.abelianProd (D.adjoinComplex r)).ext W)
+      (C' := ((C.abelianProd D).ext W).adjoinComplex fun x => r x.1.2) (fun x hx => hx) ?_ (hF l)
     rintro h (⟨_, (⟨f, hf, rfl⟩ | ⟨_, (rfl | rfl | hf), rfl⟩), rfl⟩ | ⟨l, rfl⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨_, Or.inl ⟨f, hf, rfl⟩, rfl⟩))
     · exact Or.inl rfl

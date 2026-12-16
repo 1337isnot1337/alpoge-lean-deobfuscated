@@ -80,10 +80,10 @@ theorem mem_E_iff {x : WittMultiIndex n → M.W} : x ∈ (P.E n).1 ↔ (∀ m : 
     ∀ j a, x ∈ (transformedStepSubmodule (lineChartMatrix2 p j a) (P.z j a) P.c.R n).1 := by
   simp only [ProjectivePlaneFiltrationData.E, SubmoduleModel.Sub.val_inf, Submodule.mem_inf, LocalModels.Truncation.mem_iInf_iff]
   rw [transformedStepSubmodule, homogeneous_substitution_matrix_one, SubmoduleModel.Sub.map_one2, mem_sigmaTensor_iff]
-def chain_of_normal (n i : ℕ) : M.Sub (WittMultiIndex n) :=
+def thresholdStepSubmodule (n i : ℕ) : M.Sub (WittMultiIndex n) :=
   P.E n ⊓ productSub fun m : WittMultiIndex n => P.c.z.step (P.c.R - m.1 0 + if m.1 0 < i then 1 else 0)
 theorem planeChart_action_mem_constraint {i : ℕ} {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W}
-    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n i).1) (m : WittMultiIndex n) :
+    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (thresholdStepSubmodule P n i).1) (m : WittMultiIndex n) :
     (fun _ => y m) ∈ (P.c.z.step (P.c.R - m.1 1 + if m.1 1 < i then 1 else 0)).1 := by
   have hs : m.1 0 + m.1 1 + m.1 2 = n := by simpa [Fin.sum_univ_three] using sum_exponents_eq_degree m
   obtain ⟨d, hd, hMOneEqSub⟩ : ∃ d, d ≤ n ∧ m.1 1 = n - d := ⟨n - m.1 1, Nat.sub_le _ _, by omega⟩
@@ -103,7 +103,7 @@ abbrev star (j : OnePoint (ZMod p)) : Data2 M (primeFieldProjectivePoints p K).c
 theorem infty_chart_action_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W}
     (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (P.E n).1) {d : ℕ} (hd : d ≤ n) :
     act2 M.W (symPowMatrix (chartMatrix (K := K) OnePoint.infty) (d + 1)) (y ∘ slice (Equiv.swap 0 1) hd) ∈
-      ((star P j).product_le_sections (d + 1)).1 := by
+      ((star P j).sectionSubmodule (d + 1)).1 := by
   refine LocalModels.Truncation.mem_iInf_iff.2 fun v => ?_
   obtain ⟨t, hg, hz⟩ : ∃ t, (star P j).g v = chartMatrix (embed2 p t) ∧ (star P j).z v = t.elim P.c.z (P.z j) :=
     exists_preimage3 (fun t => by induction t using OnePoint.rec; exacts [P.c.int, P.int j _]) v
@@ -114,7 +114,7 @@ theorem infty_chart_action_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex 
   · refine ⟨_, (mem_sigmaTensor_iff _ _).2 fun r => ?_, rfl⟩
     have h1 : (slice (Equiv.swap (0 : Fin 3) 1) hd r).1 1 = r := by
       simpa using slice_zero (Equiv.swap (0 : Fin 3) 1) hd r
-    have hc : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n 0).1 :=
+    have hc : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (thresholdStepSubmodule P n 0).1 :=
       Submodule.mem_inf.2 ⟨hy, (mem_sigmaTensor_iff _ _).2 fun m => by simpa using ((mem_E_iff P).1 hy).1 m⟩
     simpa [h1] using planeChart_action_mem_constraint P hc (slice (Equiv.swap 0 1) hd r)
   · rename_i s
@@ -154,7 +154,7 @@ theorem integerStep_H (j : OnePoint (ZMod p)) : IsIntegerStep (P.H j) ((p + 1) *
     rw [h0]
     exact (Data2.saturatedFamily_zero_eq_bot _ e).trans_le bot_le
 theorem planeChart_coeff_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W} {m : WittMultiIndex n}
-    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n (m.1 1)).1) {π}
+    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (thresholdStepSubmodule P n (m.1 1)).1) {π}
     (hπ : IsCellProjection P.c (P.c.R - m.1 1) π) :
     (fun _ => π (y m)) ∈ ((P.H j).step (((p + 1) * P.c.R : ℕ) - (m.1 1 + m.1 0 : ℕ))).1 := by
   have hs : m.1 0 + m.1 1 + m.1 2 = n := by simpa [Fin.sum_univ_three] using sum_exponents_eq_degree m

@@ -165,7 +165,7 @@ theorem sigma_equivariant (c : HasBoundedDuplicationModel D) (h : β ∈ D.level
   obtain ⟨t, t1, t2, hTCondition, hTRelation, hTConclusion⟩ := (hBlockEnd D K c).2.2.2.2.2.2.2.2.2 _ a.1 _ hy _ (a.2.2 _ hy)
   refine ⟨t, t1, t2, hTCondition, fun k f o => (((hBlockEnd D K t).2.2.2.2.2.2.2.2.1 t1).2 _ _ _).2 ⟨hTCondition ▸ o,
     eventually_mem_nhdsWithin.mono fun x hx => ?_⟩⟩
-  rw [hTConclusion, one_pow, one_smul, hTRelation, effective_etale_lifting_of_growth, lifted_action_eq K hcLe2 h hx]
+  rw [hTConclusion, one_pow, one_smul, hTRelation, weightedPullback, lifted_action_eq K hcLe2 h hx]
   rfl
 include cn hcLe2 it haStep in
 theorem hasPlaceSum_of_forall {Y : depth4 D} {σ : ℂ ≃+* ℂ} (h0 : 0 < N) (h : ∀ x ∈ D.X, ∃ c : HasBoundedDuplicationModel D, c.σ = σ ∧ c.y' = x ∧ TaggedIndex K Y N c) :

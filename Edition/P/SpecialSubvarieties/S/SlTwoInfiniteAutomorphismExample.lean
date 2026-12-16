@@ -20,7 +20,7 @@ lemma arithmeticAction_mul_apply (γ δ : GL (Fin n) ℤ) : PureShimura2.act2 (�
   funext fun x => (congrArg (· *ᵥ x) (cast_integral_matrix_mul γ δ)).trans (mulVec_mulVec _ _ _).symm
 lemma arithmeticAction_one_apply : PureShimura2.act2 (1 : GL (Fin n) ℤ) = id := funext fun x => (congrArg (· *ᵥ x) cast_integral_matrix_one).trans (one_mulVec x)
 
-def exists_ev_expansion_of_invariant : Subgroup (GL (Fin n) ℤ) where
+def automorphismSubgroup : Subgroup (GL (Fin n) ℤ) where
   carrier := {γ | IsAut2 L J₀ γ}
   one_mem' := ⟨fun x => by simp, by rw [arithmeticAction_one_apply, Set.image_id]⟩
   mul_mem' := fun {γ δ} a b => ⟨fun x => by
@@ -32,11 +32,11 @@ def exists_ev_expansion_of_invariant : Subgroup (GL (Fin n) ℤ) where
     rw [Units.inv_mul_eq_iff_eq_mul, ← mul_assoc, this, Units.mul_inv_cancel_right], by
     conv_lhs => rw [← a.2, ← Set.image_comp, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply, Set.image_id]⟩
 
-theorem interval_power_estimate : IsArithmeticSubgroup L J₀ (exists_ev_expansion_of_invariant L J₀) :=
+theorem interval_power_estimate : IsArithmeticSubgroup L J₀ (automorphismSubgroup L J₀) :=
   ⟨fun _ h => h, {1}, Set.finite_singleton _, fun γ h => ⟨1, rfl, by rwa [inv_one, one_mul]⟩⟩
 end
 
-def compatible_weights_of_flow_estimates : LieLattice2 3 where
+def sl2LieLattice : LieLattice2 3 where
   c := ![!![0, -2, 0; 0, 0, 1; 0, 0, 0], !![2, 0, 0; 0, 0, 0; 0, 0, -2], !![0, 0, 0; -1, 0, 0; 0, 2, 0]]
   alt := by decide
   jac := by decide
@@ -44,48 +44,48 @@ def compatible_weights_of_flow_estimates : LieLattice2 3 where
 def J₀ : Fin 3 → ℝ := ![-1 / 2, 0, 1 / 2]
 
 lemma ad_mulVec_eq_conj {R : Type} [CommRing R] (x : Fin 3 → R) :
-    ad compatible_weights_of_flow_estimates R x = !![2 * x 1, -2 * x 0, 0; -x 2, 0, x 0; 0, 2 * x 2, -2 * x 1] := by
+    ad sl2LieLattice R x = !![2 * x 1, -2 * x 0, 0; -x 2, 0, x 0; 0, 2 * x 2, -2 * x 1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [ad, compatible_weights_of_flow_estimates, Fin.sum_univ_three, mul_comm]
+  fin_cases i <;> fin_cases j <;> simp [ad, sl2LieLattice, Fin.sum_univ_three, mul_comm]
 
-lemma killing_matrix_sl_two : killingMatrix2 compatible_weights_of_flow_estimates ℝ = !![0, 0, 4; 0, 8, 0; 4, 0, 0] := by
-  have : killingMatrix2 compatible_weights_of_flow_estimates ℤ = !![0, 0, 4; 0, 8, 0; 4, 0, 0] := by decide
-  rw [show killingMatrix2 compatible_weights_of_flow_estimates ℝ = (killingMatrix2 compatible_weights_of_flow_estimates ℤ).map (Int.cast : ℤ → ℝ) from rfl, this]
+lemma killing_matrix_sl_two : killingMatrix2 sl2LieLattice ℝ = !![0, 0, 4; 0, 8, 0; 4, 0, 0] := by
+  have : killingMatrix2 sl2LieLattice ℤ = !![0, 0, 4; 0, 8, 0; 4, 0, 0] := by decide
+  rw [show killingMatrix2 sl2LieLattice ℝ = (killingMatrix2 sl2LieLattice ℤ).map (Int.cast : ℤ → ℝ) from rfl, this]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-lemma ad_base_point_sl_two : ad compatible_weights_of_flow_estimates ℝ J₀ = !![0, 1, 0; -1 / 2, 0, -1 / 2; 0, 1, 0] := by
+lemma ad_base_point_sl_two : ad sl2LieLattice ℝ J₀ = !![0, 1, 0; -1 / 2, 0, -1 / 2; 0, 1, 0] := by
   rw [ad_mulVec_eq_conj]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [J₀] <;> norm_num
 
-theorem mem_hom_iff_intertwines : J₀ ∈ periodPoints2 compatible_weights_of_flow_estimates := by
+theorem mem_hom_iff_intertwines : J₀ ∈ periodPoints2 sl2LieLattice := by
   refine ⟨?_, ?_⟩
   · rw [ad_base_point_sl_two, pow_three]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> norm_num
-  · rw [show -(killingMatrix2 compatible_weights_of_flow_estimates ℝ * (1 + (2 : ℝ) • ad compatible_weights_of_flow_estimates ℝ J₀ ^ 2)) = diagonal ![4, 8, 4] by
+  · rw [show -(killingMatrix2 sl2LieLattice ℝ * (1 + (2 : ℝ) • ad sl2LieLattice ℝ J₀ ^ 2)) = diagonal ![4, 8, 4] by
       rw [ad_base_point_sl_two, killing_matrix_sl_two, pow_two, one_fin_three]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> norm_num]
     exact posDef_diagonal_iff.2 fun i => by fin_cases i <;> simp
 
-theorem complex_dimension_sl_two : complexDimension2 compatible_weights_of_flow_estimates J₀ = 1 := by
-  have a := rank_le_width (ad compatible_weights_of_flow_estimates ℝ J₀)
-  have e : (!![1, 0, 0; 0, 1, 0] : Matrix (Fin 2) (Fin 3) ℝ) * ad compatible_weights_of_flow_estimates ℝ J₀ *
+theorem complex_dimension_sl_two : complexDimension2 sl2LieLattice J₀ = 1 := by
+  have a := rank_le_width (ad sl2LieLattice ℝ J₀)
+  have e : (!![1, 0, 0; 0, 1, 0] : Matrix (Fin 2) (Fin 3) ℝ) * ad sl2LieLattice ℝ J₀ *
       (!![0, -2; 1, 0; 0, 0] : Matrix (Fin 3) (Fin 2) ℝ) = 1 := by
     rw [ad_base_point_sl_two]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
   have b := (rank_mul_le_left _ (!![0, -2; 1, 0; 0, 0] : Matrix (Fin 3) (Fin 2) ℝ)).trans
-    (rank_mul_le_right (!![1, 0, 0; 0, 1, 0] : Matrix (Fin 2) (Fin 3) ℝ) (ad compatible_weights_of_flow_estimates ℝ J₀))
+    (rank_mul_le_right (!![1, 0, 0; 0, 1, 0] : Matrix (Fin 2) (Fin 3) ℝ) (ad sl2LieLattice ℝ J₀))
   rw [e, rank_one, Fintype.card_fin] at b
   rw [complexDimension2]
   omega
 
 def standardTriple : Fin 3 → MatrixFamily 1 ℤ := ![fromBlocks 0 1 0 0, fromBlocks 1 0 0 (-1), fromBlocks 0 0 1 0]
 
-def embedInterval : PeriodRepresentation compatible_weights_of_flow_estimates J₀ 1 0 where
+def embedInterval : PeriodRepresentation sl2LieLattice J₀ 1 0 where
   ρ i := (Int.castRingHom ℚ).mapMatrix (standardTriple i)
   z := Fin.elim0
   t := Fin.elim0
@@ -98,7 +98,7 @@ def embedInterval : PeriodRepresentation compatible_weights_of_flow_estimates J�
     fin_cases i
     exacts [a, b, c]
   lie i j := by
-    have : ∀ i j, standardTriple i * standardTriple j - standardTriple j * standardTriple i = ∑ k, compatible_weights_of_flow_estimates.c i k j • standardTriple k := by decide
+    have : ∀ i j, standardTriple i * standardTriple j - standardTriple j * standardTriple i = ∑ k, sl2LieLattice.c i k j • standardTriple k := by decide
     rw [← map_mul, ← map_mul, ← map_sub, this, map_sum]
     exact Finset.sum_congr rfl fun k _ => (map_zsmul _ _ _).trans (Int.cast_smul_eq_zsmul ℚ _ _).symm
   hRhoSymp i := by
@@ -120,18 +120,18 @@ lemma goodLocus_add (s t : R) : U s * U t = U (s + t) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [U, mul_apply, Fin.sum_univ_three] <;> ring
 lemma U_zero2 : U (0 : R) = 1 := by rw [one_fin_three]; simp [U]
-lemma unipotent_conj_ad (t : R) (x : Fin 3 → R) : U t * ad compatible_weights_of_flow_estimates R x = ad compatible_weights_of_flow_estimates R (U t *ᵥ x) * U t := by
+lemma unipotent_conj_ad (t : R) (x : Fin 3 → R) : U t * ad sl2LieLattice R x = ad sl2LieLattice R (U t *ᵥ x) * U t := by
   rw [ad_mulVec_eq_conj, ad_mulVec_eq_conj]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [U, mul_apply, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
 end
 
-lemma unipotent_preserves_period_points (t : ℝ) {x : Fin 3 → ℝ} (h : x ∈ periodPoints2 compatible_weights_of_flow_estimates) : U t *ᵥ x ∈ periodPoints2 compatible_weights_of_flow_estimates := by
+lemma unipotent_preserves_period_points (t : ℝ) {x : Fin 3 → ℝ} (h : x ∈ periodPoints2 sl2LieLattice) : U t *ᵥ x ∈ periodPoints2 sl2LieLattice := by
   have a : U t * U (-t) = 1 := by rw [goodLocus_add, add_neg_cancel, U_zero2]
   have u : IsUnit (U t) := isUnit_iff_exists.2 ⟨_, a, by rw [goodLocus_add, neg_add_cancel, U_zero2]⟩
-  have s : ∀ k : ℕ, U t * ad compatible_weights_of_flow_estimates ℝ x ^ k = ad compatible_weights_of_flow_estimates ℝ (U t *ᵥ x) ^ k * U t := fun k =>
+  have s : ∀ k : ℕ, U t * ad sl2LieLattice ℝ x ^ k = ad sl2LieLattice ℝ (U t *ᵥ x) ^ k * U t := fun k =>
     SemiconjBy.pow_right (unipotent_conj_ad t x) k
-  have k : star (U t) * killingMatrix2 compatible_weights_of_flow_estimates ℝ * U t = killingMatrix2 compatible_weights_of_flow_estimates ℝ := by
+  have k : star (U t) * killingMatrix2 sl2LieLattice ℝ * U t = killingMatrix2 sl2LieLattice ℝ := by
     rw [killing_matrix_sl_two]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [U, mul_apply, Fin.sum_univ_three] <;> ring
@@ -142,7 +142,7 @@ lemma unipotent_preserves_period_points (t : ℝ) {x : Fin 3 → ℝ} (h : x ∈
   have := h.2
   rwa [mul_add, mul_one, Matrix.mul_smul] at this
 
-lemma unipotent_preserves_domain (t : ℝ) {x : Fin 3 → ℝ} (h : x ∈ hermitianDomain2 compatible_weights_of_flow_estimates J₀) : U t *ᵥ x ∈ hermitianDomain2 compatible_weights_of_flow_estimates J₀ := by
+lemma unipotent_preserves_domain (t : ℝ) {x : Fin 3 → ℝ} (h : x ∈ hermitianDomain2 sl2LieLattice J₀) : U t *ᵥ x ∈ hermitianDomain2 sl2LieLattice J₀ := by
   have c : Continuous fun t : ℝ => U t *ᵥ x := Continuous.matrix_mulVec (continuous_matrix fun i j => by
     fin_cases i <;> fin_cases j <;> simp [U] <;> fun_prop) continuous_const
   rw [hermitianDomain2, connectedComponentIn_eq h]
@@ -152,7 +152,7 @@ lemma unipotent_preserves_domain (t : ℝ) {x : Fin 3 → ℝ} (h : x ∈ hermit
 def V (k : ℤ) : GL (Fin 3) ℤ :=
   ⟨U k, U (-k), by rw [goodLocus_add, add_neg_cancel, U_zero2], by rw [goodLocus_add, neg_add_cancel, U_zero2]⟩
 
-lemma unipotent_is_aut (k : ℤ) : IsAut2 compatible_weights_of_flow_estimates J₀ (V k) := by
+lemma unipotent_is_aut (k : ℤ) : IsAut2 sl2LieLattice J₀ (V k) := by
   have e : ∀ x, PureShimura2.act2 (V k) x = U (k : ℝ) *ᵥ x := fun x => congrArg (· *ᵥ x) (by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [V, U])
@@ -164,7 +164,7 @@ lemma unipotent_is_aut (k : ℤ) : IsAut2 compatible_weights_of_flow_estimates J
 
 theorem ex : ∃ (L : LieLattice2 3) (J₀ : Fin 3 → ℝ) (Γ : Subgroup (GL (Fin 3) ℤ)), J₀ ∈ periodPoints2 L ∧
     (∃ g m, Nonempty (PeriodRepresentation L J₀ g m)) ∧ IsArithmeticSubgroup L J₀ Γ ∧ complexDimension2 L J₀ = 1 ∧ (Γ : Set (GL (Fin 3) ℤ)).Infinite :=
-  ⟨compatible_weights_of_flow_estimates, J₀, exists_ev_expansion_of_invariant _ _, mem_hom_iff_intertwines, ⟨1, 0, ⟨embedInterval⟩⟩, interval_power_estimate _ _, complex_dimension_sl_two, Set.infinite_of_injective_forall_mem (f := V)
+  ⟨sl2LieLattice, J₀, automorphismSubgroup _ _, mem_hom_iff_intertwines, ⟨1, 0, ⟨embedInterval⟩⟩, interval_power_estimate _ _, complex_dimension_sl_two, Set.infinite_of_injective_forall_mem (f := V)
     (fun _ _ h => congrArg (fun γ : GL (Fin 3) ℤ => γ.1 1 2) h) unipotent_is_aut⟩
 
 end HermitianTransfer.ExponentVector

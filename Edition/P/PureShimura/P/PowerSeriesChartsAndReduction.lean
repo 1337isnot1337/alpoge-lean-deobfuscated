@@ -220,7 +220,7 @@ theorem etale_chart_of_algebraic_point (idealUnit : Siegel2.F.GaloisTransitivity
   replace i : ∀ b ∈ m.B V A, v.valuation (T.ι (T.ρ g b - b)) < 1 := fun b t => by
     rw [eq_sum_torus_coeffs (T.ρ g b - b), map_sum]
     exact Valuation.map_sum_lt _ one_ne_zero fun j _ => (g2 _ (sub_mem (l.diagonal_equalizer_stable V a t) t)).1 (i b t) j
-  have hom : ∀ j, ∀ b ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree j b → T.ι b ∈ v → T.ι (T.ρ g b) ∈ v → v.valuation (T.ι (T.ρ g b - b)) < 1 := fun j b t d o o' => by
+  have hom : ∀ j, ∀ b ∈ T.fixedPoints A, T.extendedDegree j b → T.ι b ∈ v → T.ι (T.ρ g b) ∈ v → v.valuation (T.ι (T.ρ g b - b)) < 1 := fun j b t d o o' => by
     have hRatioMem : T.ι b / T.ι 1 ∈ w := by
       rw [map_one, div_one]
       by_contra n

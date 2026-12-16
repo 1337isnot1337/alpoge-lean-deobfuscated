@@ -88,8 +88,8 @@ theorem exists_ad_eigenvector_decomp (P : IsCartanDecompositionPoint κ θ y p) 
     simp only [k1_2, smul_lie, sub_self]
 
 variable [FiniteDimensional ℝ G]
-theorem Frame2.hPairIndep {r : ℕ} {e f : Fin r → G} (F : Frame2 e f) (s : Finset (Fin r)) : HasIntegralEigenvalues (Frame2.scheme_bound_of_auxiliary_inputs e f s) := fun c x n h => by_contra fun q =>
-  n (F.indicator2 (S := ev (Frame2.scheme_bound_of_auxiliary_inputs e f s) c) (P := ⊥) (fun i => isStable_eigenspace_of_commute (F.corootSum_lie_coroot_comm s i) c) (fun m x a b d => by
+theorem Frame2.hPairIndep {r : ℕ} {e f : Fin r → G} (F : Frame2 e f) (s : Finset (Fin r)) : HasIntegralEigenvalues (Frame2.corootSum e f s) := fun c x n h => by_contra fun q =>
+  n (F.indicator2 (S := ev (Frame2.corootSum e f s) c) (P := ⊥) (fun i => isStable_eigenspace_of_commute (F.corootSum_lie_coroot_comm s i) c) (fun m x a b d => by
     choose k hk using (F.wt m x b d).2
     exact absurd ⟨∑ i ∈ s, k i, (eigenvalue_unique b (mem_realSpan_adjoin.1 a) (Frame2.lie_corootSum_eigen d s)).trans (by simp [hk])⟩ q) (mem_realSpan_adjoin.2 h))
 

@@ -35,12 +35,12 @@ theorem height_nat_one {Q : ℕ} (hQ : 1 ≤ Q) : ht ((Q : ℤ), (1 : ℤ)) = Re
 
 theorem combined_span_mono {p : ℤ × ℤ} (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) {j : ℕ} (hj : j < 2 * E.degree2)
     (s : Finset Nat.Primes) :
-    d.deg (E.product_le_sections (j + 1)) - d.deg (E.product_le_sections j) + FiniteRankModel.size2 (E.product_le_sections j) * ht p -
+    d.deg (E.sectionSubmodule (j + 1)) - d.deg (E.sectionSubmodule j) + FiniteRankModel.size2 (E.sectionSubmodule j) * ht p -
         j * ht p * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) +
-        ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (evalRow p (j + 1)) (E.product_le_sections (j + 1)) -
+        ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (evalRow p (j + 1)) (E.sectionSubmodule (j + 1)) -
         2 * sizeLogCost (2 * j + 1) - 3 * sizeLogCost (4 * E.degree2 + 1) ≤
       d.deg ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) := by
-  have hw : ∀ e, A.Generated (E.product_le_sections e) := fun e => ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin e
+  have hw : ∀ e, A.Generated (E.sectionSubmodule e) := fun e => ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin e
   have h1 := d.adjustedDegree_add_defects_le_volume (ν := LocalPointData.triv A) (evalRow p (j + 1)) (hw (j + 1)) s
     (by simp [LocalPointData.triv])
   have h2 := IntegralEvaluation.adjusted_degree_shift_matrix_le d (LocalPointData.triv A) hc (hw j)
@@ -55,17 +55,17 @@ theorem dim_genericFiber_step_eq_rho {p : ℤ × ℤ} (hp : E.IsAdapted (intPair
   have h0 : intPairToRat p ≠ 0 := hp.1
   have := (E.toData2.generatedFamily (j + 1)).dim_eval_eq_growthRate h0
   rw [E.toData2.eval_generatedFamily_off_support (j + 1) hp, E.toData2.growthRate_generatedFamily] at this
-  simpa [ArithmeticModel.commutant_bound_of_pow_sub, IntegralEvaluation.cast_evalRow_rat] using this
+  simpa [ArithmeticModel.mapIntMatrix, IntegralEvaluation.cast_evalRow_rat] using this
 
-theorem dim_sections_succ (j : ℕ) : FiniteRankModel.size2 (E.product_le_sections (j + 1)) = FiniteRankModel.size2 (E.product_le_sections j) + E.rho2 (j + 1) := by
+theorem dim_sections_succ (j : ℕ) : FiniteRankModel.size2 (E.sectionSubmodule (j + 1)) = FiniteRankModel.size2 (E.sectionSubmodule j) + E.rho2 (j + 1) := by
   simp [LocalModels.Data2.rho2]
 
-theorem mul_rho_sub_degree_le_dim_saturated (e : ℕ) : e * E.rho2 e - (E.toData2.generatedFamily e).degree4 ≤ FiniteRankModel.size2 (E.toData2.product_le_saturatedFamily e e) := by
+theorem mul_rho_sub_degree_le_dim_saturated (e : ℕ) : e * E.rho2 e - (E.toData2.generatedFamily e).degree4 ≤ FiniteRankModel.size2 (E.toData2.shiftPreimageFamily e e) := by
   have hm := (E.toData2.generatedFamily e).monotone_growth_deficit
   have ht := (E.toData2.generatedFamily_hasFiniteDegree e).tendsto_pairing
   have := hm.ge_of_tendsto ht e
   rw [E.toData2.growthRate_generatedFamily] at this
-  have hb : (E.toData2.generatedFamily e).b e = E.toData2.product_le_saturatedFamily e e := rfl
+  have hb : (E.toData2.generatedFamily e).b e = E.toData2.shiftPreimageFamily e e := rfl
   rw [hb] at this
   linarith
 
@@ -85,12 +85,12 @@ theorem support_degree_le_gram_sub_norm_sq {p : ℚ × ℚ} (hp : p ≠ 0) :
   linarith
 
 theorem terminal_sections_degree_lower (hR : 1 ≤ E.degree2) :
-    ∑ v, -d.D (E.z v) - 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.product_le_sections (2 * E.degree2)) := by
+    ∑ v, -d.D (E.z v) - 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.sectionSubmodule (2 * E.degree2)) := by
   have := SupportReduction.degree_sections_lower_with_defects E d hR (e := 2 * E.degree2) (by omega) ∅
   simpa using this
 
-theorem degree_sections_zero : d.deg (E.product_le_sections 0) = 0 := by
-  have : E.product_le_sections 0 = ⊥ := Subtype.ext (Subsingleton.elim _ _)
+theorem degree_sections_zero : d.deg (E.sectionSubmodule 0) = 0 := by
+  have : E.sectionSubmodule 0 = ⊥ := Subtype.ext (Subsingleton.elim _ _)
   rw [this, ← DegreeTheory.adjustedDegree_triv d, DegreeTheory.adjustedDegree_bot]
 
 theorem translation_form_apply_nat_one (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) (Q : ℕ) (v : Fin k) :
@@ -99,19 +99,19 @@ theorem translation_form_apply_nat_one (hg : ∀ v, E.mappedLift v = !![1, ((v :
 
 theorem exists_primes_dimension_gap_le_defect (d : DegreeTheory A) (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) {Q : ℕ} (hQ : 1 ≤ Q) {e : ℕ} (he₁ : 1 ≤ e)
     (he : e ≤ 2 * E.degree2) :
-    ∃ s : Finset Nat.Primes, Real.log Q * (FiniteRankModel.size2 (E.product_le_saturatedFamily e e) - FiniteRankModel.size2 (E.product_le_sections e)) ≤
-      ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.product_le_sections e) := by
+    ∃ s : Finset Nat.Primes, Real.log Q * (FiniteRankModel.size2 (E.shiftPreimageFamily e e) - FiniteRankModel.size2 (E.sectionSubmodule e)) ≤
+      ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.sectionSubmodule e) := by
   have hc : IsCoprime ((Q : ℤ), (1 : ℤ)).1 ((Q : ℤ), (1 : ℤ)).2 := isCoprime_one_right
   have hp : E.IsAdapted (intPairToRat ((Q : ℤ), (1 : ℤ))) := LevelStepLifting.adapted_of_translation_charts E hg hQ
   obtain ⟨c, hc0, hcs, hτ⟩ := exists_weights_padicVal_le_defect E hc hp he₁ he
   set s : Finset Nat.Primes := Finset.univ.biUnion fun v =>
     (IntegralEvaluation.finite_prime_divisors (IntegralEvaluation.u_ne_zero_of_adapted E hp v)).toFinset with hs
   refine ⟨s, ?_⟩
-  have hw : A.Generated (E.product_le_sections e) := ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin e
-  have hfin : ∀ ℓ : Nat.Primes, A.localMapDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.product_le_sections e) ≠ ⊤ :=
+  have hw : A.Generated (E.sectionSubmodule e) := ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin e
+  have hfin : ∀ ℓ : Nat.Primes, A.localMapDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.sectionSubmodule e) ≠ ⊤ :=
     fun ℓ => ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ hw)
   have h1 : ∀ ℓ : Nat.Primes, ∑ v, (padicValInt ℓ (E.u v ((Q : ℤ), (1 : ℤ))) : ℝ) * c v ≤
-      A.localDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.product_le_sections e) := fun ℓ => by
+      A.localDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.sectionSubmodule e) := fun ℓ => by
     rw [ArithmeticModel.localDefect_eq_toReal]
     exact (ENNReal.ofReal_le_iff_le_toReal (hfin ℓ)).1 (hτ ℓ)
   have hPrimeLogNonneg : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ := fun ℓ =>
@@ -126,7 +126,7 @@ theorem exists_primes_dimension_gap_le_defect (d : DegreeTheory A) (hg : ∀ v, 
     push_cast
     rw [abs_of_nonneg (by positivity)]
     linarith [(Nat.cast_nonneg (v : ℕ) : (0 : ℝ) ≤ (v : ℕ))]
-  calc Real.log Q * (FiniteRankModel.size2 (E.product_le_saturatedFamily e e) - FiniteRankModel.size2 (E.product_le_sections e)) = ∑ v, c v * Real.log Q := by
+  calc Real.log Q * (FiniteRankModel.size2 (E.shiftPreimageFamily e e) - FiniteRankModel.size2 (E.sectionSubmodule e)) = ∑ v, c v * Real.log Q := by
         rw [← hcs, Finset.mul_sum]
         exact Finset.sum_congr rfl fun v _ => mul_comm _ _
     _ ≤ ∑ v, c v * ∑ ℓ ∈ s, (padicValInt ℓ (E.u v ((Q : ℤ), (1 : ℤ))) : ℝ) * Real.log ℓ :=
@@ -135,7 +135,7 @@ theorem exists_primes_dimension_gap_le_defect (d : DegreeTheory A) (hg : ∀ v, 
         simp_rw [Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun ℓ _ => Finset.sum_congr rfl fun v _ => by ring
-    _ ≤ ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.product_le_sections e) :=
+    _ ≤ ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (evalRow ((Q : ℤ), (1 : ℤ)) e) (E.sectionSubmodule e) :=
         Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left (h1 ℓ) (hPrimeLogNonneg ℓ)
 
 theorem sizeLogCost_mono {m m' : ℕ} (hm : 1 ≤ m) (h : m ≤ m') : sizeLogCost m ≤ sizeLogCost m' := by
@@ -148,7 +148,7 @@ theorem sizeLogCost_mono {m m' : ℕ} (hm : 1 ≤ m) (h : m ≤ m') : sizeLogCos
 
 theorem translation_fiber_step_degree_lower (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) {Q : ℕ} (hQ : 1 ≤ Q) {j : ℕ}
     (hj : j < 2 * E.degree2) :
-    d.deg (E.product_le_sections (j + 1)) - d.deg (E.product_le_sections j) - Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 -
+    d.deg (E.sectionSubmodule (j + 1)) - d.deg (E.sectionSubmodule j) - Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 -
         5 * sizeLogCost (4 * E.degree2 + 1) ≤ d.deg ((E.eval2 (intPairToRat ((Q : ℤ), (1 : ℤ)))).step (E.degree2 - j)) := by
   have hc : IsCoprime ((Q : ℤ), (1 : ℤ)).1 ((Q : ℤ), (1 : ℤ)).2 := isCoprime_one_right
   have hp : E.IsAdapted (intPairToRat ((Q : ℤ), (1 : ℤ))) := LevelStepLifting.adapted_of_translation_charts E hg hQ
@@ -219,16 +219,16 @@ theorem translation_fiber_D_upper {A : ArithmeticModel} {d : DegreeTheory A} (hA
   have hL : 0 ≤ Real.log Q := Real.log_nonneg (by exact_mod_cast hQ)
   have hD := ConeExtension2.fiber_D_eq_sum_neg_step_degree2 d E hc hp
   have hsum : ∑ j ∈ Finset.range (2 * E.degree2), -d.deg ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) ≤
-      ∑ j ∈ Finset.range (2 * E.degree2), (-(d.deg (E.product_le_sections (j + 1)) - d.deg (E.product_le_sections j)) +
+      ∑ j ∈ Finset.range (2 * E.degree2), (-(d.deg (E.sectionSubmodule (j + 1)) - d.deg (E.sectionSubmodule j)) +
         Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 + 5 * sizeLogCost (4 * E.degree2 + 1)) :=
     Finset.sum_le_sum fun j hj => by
       have := ConeExtension2.translation_fiber_step_degree_lower d E hg hQ (Finset.mem_range.1 hj)
       linarith
-  have hDegTelescope : ∑ j ∈ Finset.range (2 * E.degree2), (d.deg (E.product_le_sections (j + 1)) - d.deg (E.product_le_sections j)) =
-      d.deg (E.product_le_sections (2 * E.degree2)) - d.deg (E.product_le_sections 0) := Finset.sum_range_sub (fun j => d.deg (E.product_le_sections j)) _
-  have hrhs : ∑ j ∈ Finset.range (2 * E.degree2), (-(d.deg (E.product_le_sections (j + 1)) - d.deg (E.product_le_sections j)) +
+  have hDegTelescope : ∑ j ∈ Finset.range (2 * E.degree2), (d.deg (E.sectionSubmodule (j + 1)) - d.deg (E.sectionSubmodule j)) =
+      d.deg (E.sectionSubmodule (2 * E.degree2)) - d.deg (E.sectionSubmodule 0) := Finset.sum_range_sub (fun j => d.deg (E.sectionSubmodule j)) _
+  have hrhs : ∑ j ∈ Finset.range (2 * E.degree2), (-(d.deg (E.sectionSubmodule (j + 1)) - d.deg (E.sectionSubmodule j)) +
         Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 + 5 * sizeLogCost (4 * E.degree2 + 1)) =
-      -(d.deg (E.product_le_sections (2 * E.degree2)) - d.deg (E.product_le_sections 0)) +
+      -(d.deg (E.sectionSubmodule (2 * E.degree2)) - d.deg (E.sectionSubmodule 0)) +
         Real.log Q * ∑ j ∈ Finset.range (2 * E.degree2), (E.toData2.generatedFamily (j + 1)).degree4 +
         ((2 * E.degree2 : ℕ) : ℝ) * (5 * sizeLogCost (4 * E.degree2 + 1)) := by
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_neg_distrib, hDegTelescope, ← Finset.mul_sum,

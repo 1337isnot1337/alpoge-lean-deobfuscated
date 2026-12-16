@@ -18,15 +18,15 @@ variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainCompl
 theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : hPowDiv2.QuotientGrowthBound) (z : ScaleAtLeast65536 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
     (h : WronskianPullbackConditions β α q δ) (q0 : 0 < q) (hK6 : k ≠ 0) (c₀ : 𝒞 y₀) (fx : reindexRat α y₀ = y₀) (li : ∀ u a, scaleFactor5.isChartAnalyticAt D u y₀ → u y₀ ≠ 0 →
       (∀ᶠ x in 𝓝[D.X] y₀, u (reindexRat α x) = a * u x) → ∀ᶠ x in 𝓝[D.X] y₀, u x = u y₀) (I₀ : Fin (domainComplexDimension D + 1) → Fin r)
-    (n₀ : W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1)) (hj : j = w * (domainComplexDimension D + 1) + 1)
+    (n₀ : W.directionalJetDet D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1)) (hj : j = w * (domainComplexDimension D + 1) + 1)
     (l : domainComplexDimension D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z) (l' : r ≤ Z ∧ j ≤ Z ∧ r ^ (domainComplexDimension D + 1) ≤ Z)
     (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm (M * q) k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ domainComplexDimension D)
     (s : ∀ k ≤ (r + r) * (w * d₀) + (w * j + w * j), ∀ u, D.IsAutomorphicForm (M * q) k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ ∃ t : ℂ, t ≠ 0 ∧ (∀ i, flagWeightsSatisfy Z (t * η y i)) ∧ ∀ i, flagWeightsSatisfy Z (t * (k * (δ y ^ w * η (reindexRat α y) i)))) :
-    HasScaledHomogeneousExpansion D (flagWeightsSatisfy (A 11 Z)) j η fun y I => W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := by
+    HasScaledHomogeneousExpansion D (flagWeightsSatisfy (A 11 Z)) j η fun y I => W.directionalJetDet D β (fun x => η x ∘ I) y ^ w := by
   obtain ⟨η', e'⟩ : ∃ η' : Vec2 D.n ℝ → Fin r → ℂ, ∀ y, η' y = fun i => k * δ y ^ w * η (reindexRat α y) i := ⟨_, fun _ => rfl⟩
-  obtain ⟨N, hN⟩ : ∃ N : (Fin (domainComplexDimension D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, ∀ I y, N I y = W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := ⟨_, fun _ _ => rfl⟩
-  obtain ⟨N', hN'⟩ : ∃ N' : Vec2 D.n ℝ → ℂ, ∀ y, N' y = W.local_constancy_of_analytic_ring D β (fun x => η' x ∘ I₀) y ^ w := ⟨_, fun _ => rfl⟩
+  obtain ⟨N, hN⟩ : ∃ N : (Fin (domainComplexDimension D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, ∀ I y, N I y = W.directionalJetDet D β (fun x => η x ∘ I) y ^ w := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨N', hN'⟩ : ∃ N' : Vec2 D.n ℝ → ℂ, ∀ y, N' y = W.directionalJetDet D β (fun x => η' x ∘ I₀) y ^ w := ⟨_, fun _ => rfl⟩
   have hWeights := homogeneous_coefficients_coord LaurentPoly
   have f1 : ∀ i, D.IsAutomorphicForm (M * q) w (η · i) := fun i => homogeneous_of_dvd_level (hWeights i) (dvd_mul_right M q)
   have f2 : ∀ i, D.IsAutomorphicForm (M * q) w (η' · i) := fun i => homogeneous_congr (homogeneous_const_mul k (h.coordForm M w _ (hWeights i))) fun y _ => (congrFun (e' y) i).trans (mul_assoc _ _ _)
@@ -38,7 +38,7 @@ theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it :
   have m₀ := (v _ c₀).1
   have law : ∀ y ∈ D.X, k * N' y = (k * δ y ^ w) ^ j * N I₀ (reindexRat α y) := fun y m => by
     have := c.wronskian_mul (g := fun x => k * δ x ^ w) (s := fun x => η (reindexRat α x) ∘ I₀) (fun i => h.ne.2.2 _ (hWeights _).1.1)
-      ((first_height_le_second_height D).smul_mem (pow_mem h.ne.2.1 w) k) m
+      ((holomorphicAtIdentitySubalgebra D).smul_mem (pow_mem h.ne.2.1 w) k) m
     rw [h.wr (fun x => η x ∘ I₀) (fun i => (hWeights _).1.1) y m] at this
     rw [hN, hN', show (fun x => η' x ∘ I₀) = fun x i => k * δ x ^ w * (η (reindexRat α x) ∘ I₀) i from funext fun x => by rw [e']; rfl, this, hj]
     ring

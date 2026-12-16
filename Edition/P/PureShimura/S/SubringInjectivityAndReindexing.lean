@@ -53,7 +53,7 @@ theorem exists_compatibleTransport_and_boundedArithmeticModel (pt : DomainPoints
     {ϑ : Fin 2 → AlgNumbers} (d0 : 0 < d₀) (n0 : 0 < N₀) (v1 : d₀ ∣ N₀) (v2 : 2 ∣ N₀) (v3 : (killingMatrix2 s.L ℤ).det.natAbs ∣ N₀) (hScaleEq22 : N' ∣ N₀)
     (t0 : ϑ 0 = j ξ) (t1 : ϑ 1 = (d₀ : AlgNumbers)⁻¹) (cs : ∀ i, ↑(a i).cs = range ϑ) {O : Subring AlgNumbers} (hO : O = .closure (range ϑ))
     (hNormSmul : ∀ b : 𝓞 K, j b ∈ O) (cast_val_of_dvd : ∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ i, b i ∈ Algebra.adjoin O (range m.z)) ∧
-      m.degree_le_of_bounded_shear c ^ k = ∑ i, b i * (a i).u) (ρ : ∀ i, Fin 2 ⊕ Option m.κ → (a i).A)
+      m.generatorMonomial c ^ k = ∑ i, b i * (a i).u) (ρ : ∀ i, Fin 2 ⊕ Option m.κ → (a i).A)
     (r1 : ∀ i, T.φ (ρ i (.inl 0)) = T.ι (algebraMap AlgNumbers T.R (ϑ 0)))
     (r2 : ∀ i l, T.φ (ρ i (.inr (some l))) = T.ι (m.z l) / T.ι (m.z ((a i).I 0))) (hKey10 : T.k ≤ R₀) (hXiMem4 : BoundedRepresentation R₀ ξ)
     (map_log_jacobian_det : ∀ i, IsJacobsonRing (a i).A)

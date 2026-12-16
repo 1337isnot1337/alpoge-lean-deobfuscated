@@ -19,7 +19,7 @@ theorem pure_transfer_compatible (hAtZero3 : AuxiliaryResults15) (m1 : LieBlockA
     (sp : F.Spec (siegelBlockMatrices g r) D.θ D.SpecialSet2 D.toFamily2 D.KernelTestBounds (ex (1 / (2 * M ^ 2)))) {Γ : Subgroup (SubFamily (g + r))}
     (h1 : ∀ γ ∈ Γ, FixesLowVectors γ) (hN : ∀ γ : SubFamily (g + r), FixesLowVectors γ → (∀ i j, (N : ℤ) ∣ (γ.1 - 1) i j) → γ ∈ Γ) :
     F.Closed2 (siegelBlockMatrices g r) D.coordForm = F.Closed2 (siegelBlockMatrices g r) (F.coordForm (co M)) ∧ transferCompatible (siegelBlockMatrices g r) (siegelBlockMatrices g r) (co M) (blockDilation (N : ℚ)⁻¹)
-      D.SpecialSet2 (fourierJacobiSums Γ) (IsMixedSpecial Γ) (mixedOrbitRel Γ) {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = scheme_bound_of_auxiliary_inputs 𝔥 T} := by
+      D.SpecialSet2 (fourierJacobiSums Γ) (IsMixedSpecial Γ) (mixedOrbitRel Γ) {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = lieLocus 𝔥 T} := by
   have H : FiniteCoords := ⟨hAtZero3.hLTwo, hAtZero3.hSecondAux2, m1, rho_inv_mul_rho, base_ad_cube_mul_vec, hPullData⟩
   have hΓ : IsLowCongruenceSubgroup Γ := ⟨h1, N, hPos13, hN⟩
   have hM : 0 < M := G.grading_rep.1
@@ -87,7 +87,7 @@ theorem pure_transfer_compatible (hAtZero3 : AuxiliaryResults15) (m1 : LieBlockA
     rwa [H.action_mul_apply3 p (FixesLowVectors.inv2 y) (hContractionProperty _ T t), this, (H.arithmetic_action_inv_cancel y (hContractionProperty _ _ t1)).2, ← H.action_mul_apply3 hProductMem (FixesLowVectors.inv2 (hu δ' y).1) t] at q
   obtain ⟨e, e0, hThetaWeight⟩ := wt H hAtZero3.hThetaExtension G.grading_rep (θ := fun T => co M (blockDilation (N : ℚ)⁻¹ T)) fun T t x => by
     rw [coord_none_eq_thetaNull b1 (hContractionProperty _ T t), (H.rescale_properties _ t).2.1]
-  have s1 : ∀ S', D.SpecialSet2 S' ↔ ∃ Y ∈ {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = scheme_bound_of_auxiliary_inputs 𝔥 T}, S' = up (siegelBlockMatrices g r) (co M) (blockDilation (N : ℚ)⁻¹) Y := by
+  have s1 : ∀ S', D.SpecialSet2 S' ↔ ∃ Y ∈ {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = lieLocus 𝔥 T}, S' = up (siegelBlockMatrices g r) (co M) (blockDilation (N : ℚ)⁻¹) Y := by
     intro S'
     constructor
     · rintro ⟨𝔥, T, a, -, rfl⟩
@@ -107,7 +107,7 @@ theorem pure_transfer_compatible (hAtZero3 : AuxiliaryResults15) (m1 : LieBlockA
     (fun T t => ⟨hMulBound6.arithmeticAction_one_apply H.routing_lower_bound T, fun γ a => ⟨H.arithmetic_action_mem (hΓ.1 γ a) t, fun δ b => H.action_mul_apply3 (hΓ.1 γ a) (hΓ.1 δ b) t⟩⟩)
     (fun _ _ _ => Iff.rfl) (fun γ a W h => preimage_scaled_action_closed H b1 hBound hM hDvd22 (hΓ.1 γ a) h)
     (hFiniteCosetReps.imp fun S h => ⟨h.1, fun γ a => (h.2 γ a).imp fun _ b => ⟨b.1, b.2.1, b.2.2.2⟩⟩) (fun p a q b h => ?_) ?_ ?_
-    {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = scheme_bound_of_auxiliary_inputs 𝔥 T} ?_ (fun S => ⟨?_, ?_⟩) fun S' _ => s1 S'⟩
+    {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = lieLocus 𝔥 T} ?_ (fun S => ⟨?_, ?_⟩) fun S' _ => s1 S'⟩
   · obtain ⟨δ, x, y⟩ := hBound.sep _ (hContractionProperty _ p a) _ (hContractionProperty _ q b) h
     obtain ⟨γ, u, w⟩ := hScaleIntertwinesAction δ x
     exact ⟨γ, u, by rw [← hScaleMulInv q, y, ← w p a, hScaleMulInv]⟩

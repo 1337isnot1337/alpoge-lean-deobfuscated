@@ -31,15 +31,15 @@ end
 def ForAllSystems (Q : ∀ (D : Datum2) (s : TaggedSlotIndex), Frame2 s D → Vec2 D.n ℝ → Prop) : Prop := ∀ D s E y, productCoeff s E 0 y → Q D s E y
 def FrameRigidityStatement : Prop := ForAllSystems fun D s E y => (∀ x, productCoeff s E 0 x → x = y) ∧ (∀ q, Lie.isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q → productCoeff s (q * E) 0 y) ∧
   (∀ E', productCoeff s E' 0 y → ∃ q, Lie.isAutomorphismMatrix s.H.L q ∧ isWeightTriangular s.H s.μ q ∧ E' = q * E) ∧
-  (∀ d α E', normProduct.IsBoundedIsogeny D D d α → E' * normProduct.criterion_of_coordinate_denominators α = E → productCoeff s E' 0 (normProduct.translateWitt α y)) ∧ ∀ Z, ad s.H.L ℂ Z ^ 3 = 0 → (∃ w, IsNilpotentFrameCurve s E Z w) ∧
+  (∀ d α E', normProduct.IsBoundedIsogeny D D d α → E' * normProduct.ratMatrixToComplex α = E → productCoeff s E' 0 (normProduct.translateWitt α y)) ∧ ∀ Z, ad s.H.L ℂ Z ^ 3 = 0 → (∃ w, IsNilpotentFrameCurve s E Z w) ∧
     ∀ w, IsNilpotentFrameCurve s E Z w → AnalyticAt ℂ (fun z => D.co D.y₀ (w z)) 0 ∧ (fun z => w z - y) =O[𝓝 0] fun z => z
 def SpecialLocusAlgebraicity : Prop := ForAllSystems fun D s E _ => ∀ V y₁, D.TorsionMatrixCompatibility V y₁ → ∃ T : Set (MvPolynomial (Fin s.s.N) ℂ), ∀ Z x,
-  ActiveKeysBounded s.H s.μ ⊤ Z → productCoeff s E Z x → (x ∈ D.scheme_bound_of_auxiliary_inputs V y₁ ↔ ∀ P ∈ T, MvPolynomial.eval Z P = 0)
-def EquivariantFiberLiftExists : Prop := ForAllSystems fun D s E _ => ∀ Λ M U y₀, D.TorsionMatrixCompatibility U y₀ → ControlAssignment s Λ E (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y₀)) →
-  ∃ γ ∈ D.level2 M, TriBits s Λ E ⊆ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y₀
+  ActiveKeysBounded s.H s.μ ⊤ Z → productCoeff s E Z x → (x ∈ D.subspaceSlice V y₁ ↔ ∀ P ∈ T, MvPolynomial.eval Z P = 0)
+def EquivariantFiberLiftExists : Prop := ForAllSystems fun D s E _ => ∀ Λ M U y₀, D.TorsionMatrixCompatibility U y₀ → ControlAssignment s Λ E (orbitSet (D.level2 M) (D.subspaceSlice U y₀)) →
+  ∃ γ ∈ D.level2 M, TriBits s Λ E ⊆ act2 γ '' D.subspaceSlice U y₀
 def GroupTranslatesControlled : Prop := ForAllSystems fun _ s E _ => ∀ Λ, ∀ q ∈ FiniteGrowthAlgebra.G s.H Λ ⊤, isWeightTriangular s.H s.μ q → ControlAssignment s Λ (q * E) (TriBits s Λ E)
-def ChartFillsSpecialLocus : Prop := ∀ (D : Datum2) s U t y Λ (E : Frame2 s D), IsAdaptedChartData s U t y Λ E → TriBits s Λ E ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ negOneWeightCard s Λ = D.hFinMod U y ∧
-  ∀ᶠ x in 𝓝[D.scheme_bound_of_auxiliary_inputs U y] y, x ∈ TriBits s Λ E
+def ChartFillsSpecialLocus : Prop := ∀ (D : Datum2) s U t y Λ (E : Frame2 s D), IsAdaptedChartData s U t y Λ E → TriBits s Λ E ⊆ D.subspaceSlice U y ∧ negOneWeightCard s Λ = D.hFinMod U y ∧
+  ∀ᶠ x in 𝓝[D.subspaceSlice U y] y, x ∈ TriBits s Λ E
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}
 def budget (C : D.ThetaFamilyData) (v : RulePiece p) (κ : ℕ) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℝ := v.ν (f y) / digitIndex C v y ^ κ
@@ -96,9 +96,9 @@ variable (e) in
 def Condition (B : ℕ) (Z : Vec2 e.s.N ℂ) : Prop := ad e.H.L ℂ Z ^ 3 = 0 ∧ ∀ i, e.v.ν (Z i) ≤ (p : ℝ)⁻¹ ^ B
 def GlobalPositivityFromOnePoint : Prop := forAllLargePrimeData fun {D _ p _} e _ => (∀ P : CoordinateFamily e, P.withinBounds → ∃ k y E, ∀ M, HasLocalFactorNetwork M k P y E) ∧
   (∀ M k (P : CoordinateFamily e) y E, logT p M → HasLocalFactorNetwork M k P y E →
-    (∀ y' E', HasLocalFactorNetwork M k P y' E' ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y ∧ E' * normProduct.criterion_of_coordinate_denominators (castMap2 γ) = E) ∧
+    (∀ y' E', HasLocalFactorNetwork M k P y' E' ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y ∧ E' * normProduct.ratMatrixToComplex (castMap2 γ) = E) ∧
     (∀ Q, IntegralChangeOfBasis P Q → Q.withinBounds → ∃ y' E', HasLocalFactorNetwork M k Q y' E') ∧ ∀ j Q k' y' E', SingleStepContraction (p ^ j) P Q → HasLocalFactorNetwork M k' Q y' E' →
-      ∃ α ∈ diagonalEqualizer D j M (k' * k⁻¹), y' = normProduct.translateWitt α y ∧ E' * normProduct.criterion_of_coordinate_denominators α = E) ∧
+      ∃ α ∈ diagonalEqualizer D j M (k' * k⁻¹), y' = normProduct.translateWitt α y ∧ E' * normProduct.ratMatrixToComplex α = E) ∧
   ∀ (P : CoordinateFamily e) h, HasCompatibleGaloisLift P h → (∀ M k y E, HasLocalFactorNetwork M k P y E → productCoeff e.toTaggedSlotIndex (h⁻¹ * E) 0 y) ∧ ∀ Z, Condition e 1 Z →
     (∃ Q, SlotIndex P h Z Q) ∧ ∀ Q, SlotIndex P h Z Q → HasCompatibleGaloisLift Q (h * ex e.H Z) ∧ ∀ Q', SlotIndex P h Z Q' → LatticeModel.Eq Q Q'
 def PoincareSeriesConvergence : Prop := forAllLargePrimeData fun {_ C p _} e _ => ∀ M k (P : CoordinateFamily e) c h (σ : Type) [Finite σ] (F : c.R →+* MvPowerSeries σ e.w.V), logT p M →
@@ -121,7 +121,7 @@ def PadicValuationDecayBound : Prop := forAllLargePrimeData fun {D C p _} e _ =>
       SlotIndex U g Z Q → HasLocalFactorNetwork M k Q x F → budget C e.v κ f x ≤ p ^ (-A)) → budget C e.v κ f y' ≤ ρ ^ (A / B)
 def ValuationDecayAssembly : Prop := LatticeModel.AdaptedPolynomialBasis → FrameRigidityStatement → ThetaCoordinateCompatibility → PadicEvaluationProperties → GlobalPositivityFromOnePoint → PoincareSeriesConvergence → LinearRelationBound → PadicDiscPropagation → PadicValuationDecayBound
 def HeckeCompatibilityOfPoints : Prop := forAllLargePrimeData fun {D _ p _} e _ => ∀ M k k' (U U' Q Q' : CoordinateFamily e) h h' y E y' E' d α Z x F x' F', logT p M → HasCompatibleGaloisLift U h → HasCompatibleGaloisLift U' h' →
-  HasLocalFactorNetwork M k U y E → HasLocalFactorNetwork M k' U' y' E' → normProduct.IsBoundedIsogeny D D d α → y' = normProduct.translateWitt α y → E' * normProduct.criterion_of_coordinate_denominators α = E → Condition e 2 Z → Condition e 2 ((h'⁻¹ * h) *ᵥ Z) →
+  HasLocalFactorNetwork M k U y E → HasLocalFactorNetwork M k' U' y' E' → normProduct.IsBoundedIsogeny D D d α → y' = normProduct.translateWitt α y → E' * normProduct.ratMatrixToComplex α = E → Condition e 2 Z → Condition e 2 ((h'⁻¹ * h) *ᵥ Z) →
   SlotIndex U h Z Q → SlotIndex U' h' ((h'⁻¹ * h) *ᵥ Z) Q' → HasLocalFactorNetwork M k Q x F → HasLocalFactorNetwork M k' Q' x' F' →
     ∃ γ ∈ D.level2 M, ∃ γ' ∈ D.level2 M, x' = act2 γ' (normProduct.translateWitt α (act2 γ x))
 def HeckeCompatibilityAssembly : Prop := FrameRigidityStatement → ThetaCoordinateCompatibility → PadicEvaluationProperties → GlobalPositivityFromOnePoint → LinearRelationBound → HeckeCompatibilityOfPoints
@@ -132,8 +132,8 @@ def HeckeOrbitValuationBound : Prop := forAllLargePrimeData fun {D C p _} e c =>
     ∃ β ∈ diagonalEqualizer D j M (k * k'⁻¹), budget C e.v κ f (normProduct.translateWitt β y') ≤ p ^ (((a + 1) * κ : ℝ) - m / (r ^ 2 * p ^ (c * (j + 1))))
 def HeckeValuationAssembly : Prop := LatticeModel.AdaptedPolynomialBasis → FrameRigidityStatement → BlockDiagonalFactorization → GlobalPositivityFromOnePoint → PadicDiscPropagation → PadicValuationDecayBound → HeckeCompatibilityOfPoints → HeckeOrbitValuationBound
 def PadicApproximationOfOrbits : Prop := ∀ (D : Datum2) (p : ℕ) [Fact p.Prime] U t y j z, ∀ k ∈ levelCongruenceSet D p 3, 3 < p → GeneralPosition2 D U t y →
-  (∀ M, logT p M → ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ β ∈ diagonalEqualizer D j M k, z = normProduct.translateWitt β x) →
-  ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ (w : ℕ → IntGL D.n), ∃ β₀ ∈ diagonalEqualizer D j 3 k, z = normProduct.translateWitt β₀ x ∧ HasTaggedMatrixLimit (fun M => (w M).1) (k⁻¹ * auxWidth p β₀) ∧
+  (∀ M, logT p M → ∃ x ∈ D.subspaceSlice U y, ∃ β ∈ diagonalEqualizer D j M k, z = normProduct.translateWitt β x) →
+  ∃ x ∈ D.subspaceSlice U y, ∃ (w : ℕ → IntGL D.n), ∃ β₀ ∈ diagonalEqualizer D j 3 k, z = normProduct.translateWitt β₀ x ∧ HasTaggedMatrixLimit (fun M => (w M).1) (k⁻¹ * auxWidth p β₀) ∧
     ∀ M, logT p M → (w M ∈ D.level2 3 ∧ (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
       ∃ β ∈ diagonalEqualizer D j M k, z = normProduct.translateWitt β (act2 (w M) x)
 def MainPadicAssembly : Prop := LatticeModel.AdaptedPolynomialBasis → OrderDiscriminantBound → tubeRelationProperties → FrameRigidityStatement → EquivariantFiberLiftExists → GroupTranslatesControlled → ChartFillsSpecialLocus → BlockDiagonalFactorization → GlobalPositivityFromOnePoint → PadicDiscPropagation → PadicValuationDecayBound → HeckeOrbitValuationBound → PadicApproximationOfOrbits → EigenDecomposition

@@ -109,9 +109,9 @@ theorem isThetaTransformation_partialInversion (h : CellAssignment W) (i : ν) :
   · rw [det_partialInversionLinearMap, show 8 = 2 * 4 from rfl, pow_mul, div_pow _ _ 2, one_div (2 : ℂ), cpow_ofNat_inv_pow, div_pow,
       div_pow, mul_pow, neg_pow, I_pow_four]
     norm_num
-  · have e0 : torsion_of_smooth_case 2 (partialInversionCorrespondence i).cellsFromWires = 0 := by
+  · have e0 : scaledShiftPoint 2 (partialInversionCorrespondence i).cellsFromWires = 0 := by
       rw [show (partialInversionCorrespondence i).cellsFromWires = 0 from rfl]
-      ext j <;> simp [torsion_of_smooth_case, localShiftPoint]
+      ext j <;> simp [scaledShiftPoint, localShiftPoint]
     have e1 : hcLe2 ((partialInversionCorrespondence i).map a).1 = hcLe2 a.1 + Pi.single i (-(a.2 i : ℂ) - a.1 i) := by
       rw [show ((partialInversionCorrespondence i).map a).1 = Function.update a.1 i (-a.2 i) from rfl]
       ext j

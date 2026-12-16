@@ -73,10 +73,10 @@ theorem exists_conj_pow_of_triangular (N : ℕ) : ∀ g, isLatticeAutomorphism H
     intro g a b
     have e := E.neg2.mul_index_eq_index_mul_shift (p := p) b
     obtain ⟨g', c, d⟩ := ih _ (E.neg2.automorphism_of_shift_conj r a e) (isWeightTriangular_iff_subFamily.2 (shift_preserves_subfamily (isWeightTriangular_iff_subFamily.1 b)))
-    have f : hCofWeight p H μ A * g = mul_mem_zeroBlock_of_symm p H (-μ) g * hCofWeight p H μ A := smul_left_cancel_of_isRegular (r.pow 2) (by
+    have f : hCofWeight p H μ A * g = scaleByWeightDiffPower p H (-μ) g * hCofWeight p H μ A := smul_left_cancel_of_isRegular (r.pow 2) (by
       have h := E.shift_mul_shift_neg (p := p)
       have h' := (diagonal_same_weight _).hCofWeight.eq.trans h
-      rw [← mul_one (_ * g), ← mul_smul_comm, ← h', ← one_mul (mul_mem_zeroBlock_of_symm p H (-μ) g * _), ← smul_mul_assoc, ← h, mul_assoc, mul_assoc,
+      rw [← mul_one (_ * g), ← mul_smul_comm, ← h', ← one_mul (scaleByWeightDiffPower p H (-μ) g * _), ← smul_mul_assoc, ← h, mul_assoc, mul_assoc,
         ← mul_assoc g, ← mul_assoc (hCofWeight p H (-μ) A), ← e]
       rfl)
     exact ⟨g', c, by rw [pow_succ, mul_assoc, f, ← mul_assoc, d, mul_assoc]⟩

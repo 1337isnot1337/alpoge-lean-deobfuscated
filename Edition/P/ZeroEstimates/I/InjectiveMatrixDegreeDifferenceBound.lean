@@ -84,16 +84,16 @@ theorem deg_sub_le_image_sub_of_injective {A : ArithmeticModel} (d : DegreeTheor
     (hg : Function.Injective g.mulVec) {N : ℕ} (hN : 1 ≤ N) (hEntriesBounded2 : entriesBoundedBy (intMatrixCast ℚ g) N) :
     d.deg S - d.deg S' - (FiniteRankModel.size2 S - FiniteRankModel.size2 S') * Real.log N -
         3 * sizeLogCost (Fintype.card ι + 2 * Fintype.card κ) ≤
-      d.deg (ArithmeticModel.commutant_bound_of_pow_sub g S) - d.deg (ArithmeticModel.commutant_bound_of_pow_sub g S') := by
+      d.deg (ArithmeticModel.mapIntMatrix g S) - d.deg (ArithmeticModel.mapIntMatrix g S') := by
   classical
   set G : Matrix κ ι ℚ := intMatrixCast ℚ g with hGEq2
-  set B : A.M.Sub κ := ArithmeticModel.commutant_bound_of_pow_sub g S' with hSumEq17
+  set B : A.M.Sub κ := ArithmeticModel.mapIntMatrix g S' with hSumEq17
   set X : A.M.Sub (ι ⊕ κ) := ArithmeticModel.blockSum2 S B with hXDef5
   have hB : A.Generated B := ArithmeticModel.generated_map _ hS'
   have hX : A.Generated X := ArithmeticModel.generated_direct_sum hS hB
   have hBLeMapS : B ≤ S.map G := SubmoduleModel.Sub.map_mono2 _ hle
   have hDimEq5 : FiniteRankModel.size2 B = FiniteRankModel.size2 S' := GeneratedSubmoduleCone.dim_commutant hg S'
-  have hDimMapS : FiniteRankModel.size2 (ArithmeticModel.commutant_bound_of_pow_sub g S) = FiniteRankModel.size2 S := GeneratedSubmoduleCone.dim_commutant hg S
+  have hDimMapS : FiniteRankModel.size2 (ArithmeticModel.mapIntMatrix g S) = FiniteRankModel.size2 S := GeneratedSubmoduleCone.dim_commutant hg S
   have hNNeZeroQ : (N : ℚ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
   have hNPosR : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have key := d.degree_scaleCols_add_eq hS hB G (1 : Matrix κ κ ℚ) hNNeZeroQ
@@ -127,13 +127,13 @@ theorem deg_sub_le_image_sub_of_injective {A : ArithmeticModel} (d : DegreeTheor
   have v1 : d.rationalVolume X (Matrix.fromCols G 1) = d.volume3 X t1 := by rw [← hCastTOne, d.rationalVolume_intMatrixCast hX]
   have v2 : d.rationalVolume K (Matrix.fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι κ ℚ)) = d.volume3 K pr := by
     rw [← hPrCast, d.rationalVolume_intMatrixCast hK]
-  have hMapT1Eq : ArithmeticModel.commutant_bound_of_pow_sub t1 X = ArithmeticModel.commutant_bound_of_pow_sub g S := by
+  have hMapT1Eq : ArithmeticModel.mapIntMatrix t1 X = ArithmeticModel.mapIntMatrix g S := by
     show X.map (intMatrixCast ℚ t1) = S.map G
     rw [hCastTOne]; exact block_sum_map_from_cols_one_eq G hBLeMapS
-  have hKerT1EqK : ArithmeticModel.nsmul_eq_zero_of_mem_kernel t1 X = K := by
+  have hKerT1EqK : ArithmeticModel.infKer t1 X = K := by
     show X ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t1) ⊥ = K
     rw [hCastTOne]
-  have hCutBot : ArithmeticModel.nsmul_eq_zero_of_mem_kernel pr K = ⊥ := by
+  have hCutBot : ArithmeticModel.infKer pr K = ⊥ := by
     show K ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ pr) ⊥ = ⊥
     rw [hPrCast]; exact block_sum_inf_comap_from_cols_eq_bot S B G
   have hDimKEq : FiniteRankModel.size2 K = FiniteRankModel.size2 S' := by
@@ -142,11 +142,11 @@ theorem deg_sub_le_image_sub_of_injective {A : ArithmeticModel} (d : DegreeTheor
     have h2 : FiniteRankModel.size2 X = FiniteRankModel.size2 S + FiniteRankModel.size2 B := FiniteRankModel.dim_sum S B
     have h3 : FiniteRankModel.size2 (S.map G) = FiniteRankModel.size2 S := hDimMapS
     rw [hKEq]; linarith
-  have hCommutant : ArithmeticModel.commutant_bound_of_pow_sub pr K = S' := by
-    have hle' : S' ≤ ArithmeticModel.commutant_bound_of_pow_sub pr K := by
+  have hCommutant : ArithmeticModel.mapIntMatrix pr K = S' := by
+    have hle' : S' ≤ ArithmeticModel.mapIntMatrix pr K := by
       show S' ≤ K.map (intMatrixCast ℚ pr)
       rw [hPrCast]; exact le_map_from_cols_zero_block_sum_inf hle G
-    have hDimPrKLe : FiniteRankModel.size2 (ArithmeticModel.commutant_bound_of_pow_sub pr K) ≤ FiniteRankModel.size2 S' := by
+    have hDimPrKLe : FiniteRankModel.size2 (ArithmeticModel.mapIntMatrix pr K) ≤ FiniteRankModel.size2 S' := by
       have h1 := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ pr) K
       have h2 : K ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ pr) ⊥ = ⊥ := hCutBot
       rw [h2, FiniteRankModel.dim_bot] at h1
@@ -156,7 +156,7 @@ theorem deg_sub_le_image_sub_of_injective {A : ArithmeticModel} (d : DegreeTheor
   have hDegXAdd : d.deg X = d.deg S + d.deg B := d.blockSum S B hS hB
   have hτ1 := GeneratedSubmoduleCone.tau_nonneg t1 hX
   have hτ2 := GeneratedSubmoduleCone.tau_nonneg pr hK
-  have e1 : d.volume3 X t1 = d.deg S + d.deg B - d.deg K - d.deg (ArithmeticModel.commutant_bound_of_pow_sub g S) + A.tau2 t1 X := by
+  have e1 : d.volume3 X t1 = d.deg S + d.deg B - d.deg K - d.deg (ArithmeticModel.mapIntMatrix g S) + A.tau2 t1 X := by
     unfold DegreeTheory.volume3; rw [hKerT1EqK, hMapT1Eq, hDegXAdd]
   have e2 : d.volume3 K pr = d.deg K - d.deg S' + A.tau2 pr K := by
     unfold DegreeTheory.volume3; rw [hCutBot, hCommutant, MatrixAndDegreeTheory.deg_bot d]; ring

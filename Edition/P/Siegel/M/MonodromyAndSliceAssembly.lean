@@ -17,7 +17,7 @@ noncomputable section
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem separated_sets_step_bound : ProductModelCriterion → DiagonalJoinBound := by
   intro hSum R₀ hR
@@ -96,7 +96,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem cover_path_monodromy_of_ingredients : AnalyticUniformization.hLambdaBounds → AnalyticUniformization.CoverIsCoveringMap → boundedWeightRealization → DiagonalJoinBound → BlockStatementFamily → PathChainDecomposition → CoverPathMonodromyBounds := by
   classical
@@ -192,7 +192,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 theorem bound_of_coefficient_gram : coefficientNorm2 → GramDeterminantBounds → SiegelQuadraticNormComparisons := by
@@ -257,7 +257,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem bounded_constant_of_reduction_inputs : OrderDiscriminantBound → TorsionReductionRigidity → uniformDimensionWitnessBound → SmallParameterNonvanishing → GoodSliceBasePointExists := by
   classical
@@ -401,7 +401,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 theorem explicit_exponent_dominates (c₁ C c₀ : ℕ) : ∃ c : ℕ, c = 3 * (C + 3) + (c₁ + 1) * 3 + (c₁ + 2) * c₀ ∧ ∀ X : ℝ, 2 ≤ X →
@@ -533,7 +533,7 @@ theorem approximable_reduction_holds : AnalyticUniformization.hLambdaBounds → 
   have hsa : ∀ v ∈ heightSubmodule g, ∀ δ : SubFamily g, act2 δ.1 (sym v) ∈ siegelProof g := fun v hWitness δ => by
     rw [← sym_action_eq hSum8 δ v hWitness]
     exact ((hSum8 g).2.2.2 δ v hWitness).2.1
-  have hMapValid : (a₀.map (blockComponent3 false)).bounded_descent_of_flatness :=
+  have hMapValid : (a₀.map (blockComponent3 false)).IsAnalyticDisc :=
     (((ch _ 0 a₀ hValid).1 a₀ ⟨fun _ => a₀, rfl, rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩).2.2 g _ (han false _)
       (hpr false)).1
   refine ⟨r, y, T₀.card, β, remaining_condition, fun i => ⟨T i, hT i⟩, _, a₀.map (blockComponent3 false), fun j => sym (blockComponent3 j (a₀.β 0)),

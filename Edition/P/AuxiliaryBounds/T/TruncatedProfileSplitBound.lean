@@ -106,7 +106,7 @@ theorem exists_uniform_split_support_approx (L : Type) [Field L] [NumberField L]
   have hRUpper : (R : ℝ) ≤ 100 * l * xVal2 ^ 2 + 4 := by
     have : (R : ℝ) = N + 1 := by simp [hRDef]
     nlinarith
-  choose g hXAction hYBound4 using fun v : Fin k => exists_renaming_shift (w.right_independent_of_basis_change β) hXY ((v : ℕ) : 𝓞 L)
+  choose g hXAction hYBound4 using fun v : Fin k => exists_renaming_shift (w.galoisConjugateBasis β) hXY ((v : ℕ) : 𝓞 L)
   have hfin : ∀ v, w.isFiniteBasic (g v • z) := fun v => by
     rw [EquivariantModel.smul_eq_actOn]; exact w.isFiniteBasic_modularAction _ hZSpec
   have hint : ∀ v, LocalModels.IsIntegerStep (g v • z) R := fun v => by

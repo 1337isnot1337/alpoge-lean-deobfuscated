@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds
 open Siegel2 Matrix Complex
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ}
 
 namespace Place2

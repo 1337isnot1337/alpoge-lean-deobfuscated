@@ -18,7 +18,7 @@ open scoped BigOperators NumberField
 namespace ZeroEstimates.Field
 
 theorem BoxEstimates.conjugate_basis_bound {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {h : LocalExpansionData L} {supportedSet : ℝ} {m0 : ℕ}
-    (hL : BoxEstimates h supportedSet m0) (τ : L ≃ₐ[ℚ] L) : IntegralBasisBounds2 (h.right_independent_of_basis_change τ) supportedSet := by
+    (hL : BoxEstimates h supportedSet m0) (τ : L ≃ₐ[ℚ] L) : IntegralBasisBounds2 (h.galoisConjugateBasis τ) supportedSet := by
   exact
     { one_le := le_trans (by norm_num) hL.hundred
       card_le := hL.filtrationScore_le_genericInner

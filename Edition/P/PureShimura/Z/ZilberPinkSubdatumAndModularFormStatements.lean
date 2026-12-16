@@ -108,7 +108,7 @@ def finiteCover : Prop := forAllPeriodPoints fun c D X => ∀ M, 0 < M → 3 ∣
   (∀ i, D.IsAutomorphicForm M w (z · i)) ∧ ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k
 def DerivationFromBoundedRelations : Prop := forAllPeriodPoints fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (s · i)) →
   (∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f s) → ∀ k, c * w ≤ k → ∀ y ∈ D.X, ∀ g, D.IsHolomorphicAtIdentity g → ∃ f, D.IsAutomorphicForm M k f ∧ Control D k f ∧
-    f y = g y ∧ (∀ v, D.pm D.y₀ *ᵥ v = v → posDef_succ_smul_sub_of_form_le D v f y = posDef_succ_smul_sub_of_form_le D v g y) ∧
+    f y = g y ∧ (∀ v, D.pm D.y₀ *ᵥ v = v → directionalDeriv D v f y = directionalDeriv D v g y) ∧
     ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 M, x = act2 γ y
 def holomorphicQuotientIsModular : Prop := ∀ D Γ Y k k' f g φ, isIrreducibleDatum D → HasNonscalarAdjointCommutant D → GradingRep D Γ Y → coefficientSpace D Γ 1 (k + k') f → coefficientSpace D Γ 1 k' g → (∃ y ∈ D.X, g y ≠ 0) →
   D.IsHolomorphicAtIdentity φ → (∀ y ∈ D.X, f y = φ y * g y) → coefficientSpace D Γ 1 k φ
@@ -133,14 +133,14 @@ def ModularApproximation : Prop := ∀ η > 0, forAllGenerators fun c D X y₀ t
     f i (queryKey γ * l * queryKey γ⁻¹) (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f i l y) →
   (∀ l x, (∀ i, HasCompatibleGaloisLift D B (t i) (l i)) → nearTwistedFixedPoint D y₀ t η (B ^ c) l x → f 0 (l 0) x = f 1 (l 1) x) →
     ∃ u, coefficientSpace D Γ 1 k u ∧ ∀ i l, HasCompatibleGaloisLift D B (t i) l → Set.EqOn u (f i l) (IsTrivialOn D (realSquareMatrix l))
-def boundedCoordinateWitness : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (B : ℝ) (N : ℕ), 0 ≤ B → 0 < N → HasBoundedRepresentative B (Siegel2.bound_of_combined_polynomial_families M τ) →
-  HasBoundedRepresentative ((B + N + 2) ^ c) (Siegel2.bound_of_combined_polynomial_families (M * N) τ) ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, (∀ i j, (α i j).den ∣ N) →
-    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => Siegel2.bound_of_combined_polynomial_families M (Siegel2.rationalSymplecticAction α τ) i ^ 2)
-      fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * Siegel2.bound_of_combined_polynomial_families M τ i ^ 2)
+def boundedCoordinateWitness : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (B : ℝ) (N : ℕ), 0 ≤ B → 0 < N → HasBoundedRepresentative B (Siegel2.thetaConstantAtLevel M τ) →
+  HasBoundedRepresentative ((B + N + 2) ^ c) (Siegel2.thetaConstantAtLevel (M * N) τ) ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, (∀ i j, (α i j).den ∣ N) →
+    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => Siegel2.thetaConstantAtLevel M (Siegel2.rationalSymplecticAction α τ) i ^ 2)
+      fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * Siegel2.thetaConstantAtLevel M τ i ^ 2)
 def thetaHeightFromCommutingMatrices : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (N : ℕ) (U : Set (Siegel2.MatrixFamily g ℤ)),
   (∀ A ∈ U, (∀ A' ∈ U, A * A' = A' * A) ∧ Siegel2.hcLe2 τ * A.map Int.cast = A.map Int.cast * Siegel2.hcLe2 τ ∧
     -(J (Fin g) ℤ * Aᵀ * J (Fin g) ℤ * A).trace ≤ N) →
-  Siegel2.hcLe2 τ ∈ Submodule.span ℝ ((fun A => A.map Int.cast) '' U) → HasBoundedRepresentative ((N + 2) ^ c) (Siegel2.bound_of_combined_polynomial_families M τ)
+  Siegel2.hcLe2 τ ∈ Submodule.span ℝ ((fun A => A.map Int.cast) '' U) → HasBoundedRepresentative ((N + 2) ^ c) (Siegel2.thetaConstantAtLevel M τ)
 def polynomialMatrixSquareRoot : Prop := ∀ m, ∃ c r : ℕ, 0 < r ∧ ∀ (β : SquareMatrix m ℤ) (N : ℕ), (∀ x ∈ spectrum ℂ (β.map (Int.cast : ℤ → ℂ)), x.im = 0 ∧
   0 < x.re ∧ x.re ≤ N) → ∃ (T : SquareMatrix r (Polynomial ℤ)) (q : ℕ), 0 < q ∧ q ≤ (N + 2) ^ c ∧ Tᵀ = T ∧
     (∀ i j, (T i j).natDegree ≤ c ∧ ∀ s, |(T i j).coeff s| ≤ (N + 2) ^ c) ∧
@@ -192,7 +192,7 @@ def ModelProjectiveEmbeddingBounds (S : Scheme2) : Prop := ∀ D₀, hasBoundedR
     ∀ N : ℕ, 0 < N → ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((X + Real.log N + 2) ^ c) d ∧ ∀ α, AdmissibleExtension D' D α N X → (∀ i k, (α i k).den ∣ N) →
       ∃ j, D'.IsHolomorphicAtIdentity j ∧ ExplicitAbc D'.X ((X + Real.log N + 2) ^ c) d w w' (fun y => j y • z D M (reindexRat α y)) (z D' M')
 def ThetaSetupFromQuantitativeBounds : Prop := FiniteGrowthAlgebra.ExistsStdRootGrading → FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → FiniteGrowthAlgebra.boundedCommonFieldExtension → FiniteGrowthAlgebra.domainAutomorphismProperties → FiniteGrowthAlgebra.InvariantsSeparateCartanOrbits → FiniteGrowthAlgebra.IntegralSemisimpleConjugacy → BoundedThetaSetupExists
-def rationalApproxAssembly : Prop := E.BoundedFrobeniusPrime → FiniteGrowthAlgebra.ExistsStdRootGrading → FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → FiniteGrowthAlgebra.FrobeniusProjectiveFiltration → FiniteGrowthAlgebra.ua_mem_univ → FiniteGrowthAlgebra.CongruenceApproxOfExp → BoundedThetaSetupExists → SmallPointGapAndCounting → ApproxStatement
+def rationalApproxAssembly : Prop := E.BoundedFrobeniusPrime → FiniteGrowthAlgebra.ExistsStdRootGrading → FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → FiniteGrowthAlgebra.FrobeniusProjectiveFiltration → FiniteGrowthAlgebra.PadicQuadraticAdjointApproximation → FiniteGrowthAlgebra.CongruenceApproxOfExp → BoundedThetaSetupExists → SmallPointGapAndCounting → ApproxStatement
 def ReductionStatement : Prop := E.BoundedFrobeniusPrime → FiniteGrowthAlgebra.ExistsStdRootGrading → FiniteGrowthAlgebra.CongruenceApproxOfExp → BoundedThetaSetupExists → ApproxStatement → pairReduction
 def quotientDecayFromCone : Prop := UniformFiltrationExistence → boundedQuotientFamily
 def dominatingFormsAssembly : Prop := UniformFiltrationExistence → SmallPointGapAndCounting → finiteCover

@@ -50,10 +50,10 @@ theorem main_of_inputs9 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs)
   obtain ⟨i₂, e₂⟩ := Nat.exists_eq_add_of_le (show k' + k ≤ a₂ * (q * a₁ * (δ + b)) from (show _ ≤ δ + b by omega).trans
     ((Nat.le_mul_of_pos_left _ (mul_pos q0 a0)).trans (Nat.le_mul_of_pos_left _ hATwoPos)))
   let T := AdmissibleSubspaceSequence D μ₀ (fun μ => co M (e.σ μ).1) (fun μ => t (e.σ μ).2) (E 1 b)
-  have T₁ : ∀ c, T 1 0 (stepIndex e (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion c.1)) fun μ => co M (e.σ μ).1 c := fun c => by
-    have v : ∀ {l} p, tracedHeight l b (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion c.1 p) := fun p => by
+  have T₁ : ∀ c, T 1 0 (stepIndex e (MixedShimura2.pairIndicator c.1)) fun μ => co M (e.σ μ).1 c := fun c => by
+    have v : ∀ {l} p, tracedHeight l b (MixedShimura2.pairIndicator c.1 p) := fun p => by
       obtain ⟨_ | o, c⟩ := c
-      exacts [⟨1, ⟨by simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion], by simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion]⟩, .discriminant_estimates_le_bound⟩, .ite6 _ .one2]
+      exacts [⟨1, ⟨by simp [MixedShimura2.pairIndicator], by simp [MixedShimura2.pairIndicator]⟩, .discriminant_estimates_le_bound⟩, .ite6 _ .one2]
     have cr : ∀ {l}, Le l b (Fintype.card (Fin r)) := .pairSub ((Fintype.card_fin r).trans_le sr.2.1)
     refine ⟨⟨(coord_tagged_character idealUnit h₀ e a x M c).ho, (coord_tagged_character idealUnit h₀ e a x M c).finiteIndex⟩, hqLower fun i => tracedHeight.heightAtMost_E_succ (k := 0) (j := 50) hJProp ?_,
       fun μ μ' s s' y _ => by simpa using congrFun y c, 1, zero_le_one, fun μ => by simpa using norm_le_pi_norm _ c⟩
@@ -63,7 +63,7 @@ theorem main_of_inputs9 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs)
   have T₂ : ∀ c, T 0 1 0 fun μ => t (e.σ μ).2 c := fun c => ⟨equivariant_zero_of_holomorphic a x idealUnit h₀ e (sc.holomorphic.2.2.2 c), hqPos2 _ _,
     fun μ μ' s s' _ y => by simpa using congrFun y c, 1, zero_le_one, fun μ => by simpa using norm_le_pi_norm _ c⟩
   have T₃ : T U.card k' 0 fun μ => (∏ c ∈ U, co M (e.σ μ).1 (none, c)) * eval (t (e.σ μ).2) h := by
-    have i0 : stepIndex e (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion none) = 0 := funext fun _ => by simp [stepIndex, show MixedShimura2.mul_vec_eq_of_cm_fixed_torsion (r := r) none = 0 from rfl]
+    have i0 : stepIndex e (MixedShimura2.pairIndicator none) = 0 := funext fun _ => by simp [stepIndex, show MixedShimura2.pairIndicator (r := r) none = 0 from rfl]
     simpa [i0, eval_eq] using (AdmissibleSubspaceSequence.degree_le_of_bounded_shear (fun c => T₁ (none, c)) (fun _ => 1) U).mul
       (AdmissibleSubspaceSequence.sum2 (hqPos2 _ 0) h.support fun β m => by simpa using AdmissibleSubspaceSequence.admissibleSubspaceSequence_monomial T₂ hh m)
   obtain ⟨S, ψ, p, eq⟩ := AdmissibleSubspaceSequence.eval2 (fun c : _ × κ => (T₁ c.1).mul (T₂ c.2)) hP (((T₁ c₀).pow i₁).mul ((T₂ witnessIndex).pow i₂))

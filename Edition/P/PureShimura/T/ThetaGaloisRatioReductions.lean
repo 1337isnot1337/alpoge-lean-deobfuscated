@@ -14,7 +14,7 @@ open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open FurtherProperties FurtherProperties.P
 variable {g : ℕ}
-theorem sub2 (M : ℕ) {N : ℕ} (hN : 0 < N) : ∃ j : LayeredIndex g M → LayeredIndex g (M * N), ∀ τ i, bound_of_combined_polynomial_families (M * N) τ (j i) = bound_of_combined_polynomial_families M τ i :=
+theorem sub2 (M : ℕ) {N : ℕ} (hN : 0 < N) : ∃ j : LayeredIndex g M → LayeredIndex g (M * N), ∀ τ i, thetaConstantAtLevel (M * N) τ (j i) = thetaConstantAtLevel M τ i :=
   ⟨fun i a => ⟨i a * N, Nat.mul_lt_mul_of_pos_right (i a).2 hN⟩, fun τ i => congrArg (Siegel2.exceptionRateNNReal τ) (funext fun a => by
     push_cast; exact mul_div_mul_right _ _ (Nat.cast_ne_zero.2 hN.ne'))⟩
 theorem block_mulVec_div {Q : ℕ} (q0 : (Q : ℚ) ≠ 0) {k t : ℤ} (h : k = 1 + 2 * Q ^ 2 * t) (y : Fin g ⊕ Fin g → ℤ) (l) :
@@ -39,7 +39,7 @@ theorem base_implies_statement (base : Siegel2.ThetaBaseExistence) (g1 : Normali
   have q0 : (Q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hQPos18.ne'
   have hQNeZero : (Q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hQPos18.ne'
   refine ⟨((Polynomial.nthRoots (8 * Q ^ 2) (1 : ℂ)).toFinset ×ˢ (.univ : Finset (LayeredIndex g Q × LayeredIndex g Q))).image fun p =>
-    p.1 * (bound_of_combined_polynomial_families Q τ p.2.1 / bound_of_combined_polynomial_families Q τ p.2.2), Finset.card_image_le.trans ?_, fun σ f ⟨c, c0, e⟩ i i' => ?_⟩
+    p.1 * (thetaConstantAtLevel Q τ p.2.1 / thetaConstantAtLevel Q τ p.2.2), Finset.card_image_le.trans ?_, fun σ f ⟨c, c0, e⟩ i i' => ?_⟩
   · rw [Finset.card_product, show 8 * Q ^ (4 * g + 2) = 8 * Q ^ 2 * (Q ^ (g + g) * Q ^ (g + g)) by ring]
     exact Nat.mul_le_mul ((Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)) (by simp)
   obtain ⟨τ', u, mk, k, hu, hk⟩ := g1 σ τ hτ
@@ -48,11 +48,11 @@ theorem base_implies_statement (base : Siegel2.ThetaBaseExistence) (g1 : Normali
     field_simp at ht
     exact_mod_cast ht
   obtain ⟨a, a0, v⟩ := mk.val
-  replace v : ∀ i, σ (bound_of_combined_polynomial_families Q τ i) = a * bound_of_combined_polynomial_families Q τ' i := fun i => (v Q _ (by positivity) dvd_rfl fun l => (i l : ℕ)).trans (by
+  replace v : ∀ i, σ (thetaConstantAtLevel Q τ i) = a * thetaConstantAtLevel Q τ' i := fun i => (v Q _ (by positivity) dvd_rfl fun l => (i l : ℕ)).trans (by
     rw [hu, show (fun l => (((fromBlocks (k • 1) 0 0 1 *ᵥ fun l => ((i l : ℕ) : ℤ)) l : ℤ) : ℚ) / Q) = fun l => ((i l : ℕ) : ℚ) / Q +
       (Sum.elim (fun j => 2 * Q * t * (i (.inl j) : ℕ)) 0 l : ℤ) from funext (block_mulVec_div q0 ht _), thetaValue_add_int, ex_add_int2 (b := 0) (∑ j, -(t * (i (.inr j) : ℕ) * (i (.inl j) : ℕ))) (by
           simp only [Finset.sum_div, Int.cast_sum, zero_add]
-          exact Finset.sum_congr rfl fun j _ => by simp; field_simp), ex_zero, one_mul, bound_of_combined_polynomial_families])
+          exact Finset.sum_congr rfl fun j _ => by simp; field_simp), ex_zero, one_mul, thetaConstantAtLevel])
   obtain ⟨γ, -, rfl⟩ := b.sep τ hτ τ' mk.tgt ⟨c / a, div_ne_zero c0 a0, funext fun i => by
     have := congrFun e i
     rw [Function.comp_apply, ← hj, v, hj] at this
@@ -75,10 +75,10 @@ theorem card_option_index_le_exp {R n : ℕ} (l : R ≤ n) (n0 : 0 < n) : (Finty
   nlinarith
 theorem hLogHeight2 (σ : ℂ ≃+* ℂ) {x y s : ℂ} (h : σ (s * y) = s * y) (n : y ≠ 0) : 2 ^ g * (s * y) * σ (x / y) = σ (2 ^ g * s * x) := by
   rw [show 2 ^ g * s * x = 2 ^ g * (s * y) * (x / y) by field_simp, map_mul, map_mul σ (2 ^ g), h, map_pow, map_ofNat]
-theorem kerFixedField {M Q : ℕ} {τ : CoordinateFamily g} {s : ℂ} {B : ℝ} (l : M ≤ Q) (hQPos18 : 0 < Q) (hB : 0 ≤ B) (s0 : s ≠ 0) (hs : ∀ i, IsBoundedAlgebraic B (s * bound_of_combined_polynomial_families M τ i))
-    (a : everyAtom (2 ^ g * s) (6 * g + B) τ) {i₀ j₀} (e : bound_of_combined_polynomial_families Q τ j₀ = bound_of_combined_polynomial_families M τ i₀) (n0 : bound_of_combined_polynomial_families M τ i₀ ≠ 0) {T : Finset ℂ}
-    (c : T.card ≤ 8 * Q ^ (4 * g + 2)) (o : ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * Q ^ 2) = 1 → σ z = z) → NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
-      σ (bound_of_combined_polynomial_families Q τ i / bound_of_combined_polynomial_families Q τ j) ∈ T) : ∃ κ : K.RootOfUnityField, κ.Q = Q ∧ HasBoundedDegree (Real.exp ((14 * g + 13) * (2 * Q ^ 2 : ℕ) + B) - 1) κ.K ∧
+theorem kerFixedField {M Q : ℕ} {τ : CoordinateFamily g} {s : ℂ} {B : ℝ} (l : M ≤ Q) (hQPos18 : 0 < Q) (hB : 0 ≤ B) (s0 : s ≠ 0) (hs : ∀ i, IsBoundedAlgebraic B (s * thetaConstantAtLevel M τ i))
+    (a : everyAtom (2 ^ g * s) (6 * g + B) τ) {i₀ j₀} (e : thetaConstantAtLevel Q τ j₀ = thetaConstantAtLevel M τ i₀) (n0 : thetaConstantAtLevel M τ i₀ ≠ 0) {T : Finset ℂ}
+    (c : T.card ≤ 8 * Q ^ (4 * g + 2)) (o : ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * Q ^ 2) = 1 → σ z = z) → NonzeroScalarProportional (thetaConstantAtLevel M τ) (σ ∘ thetaConstantAtLevel M τ) → ∀ i j,
+      σ (thetaConstantAtLevel Q τ i / thetaConstantAtLevel Q τ j) ∈ T) : ∃ κ : K.RootOfUnityField, κ.Q = Q ∧ HasBoundedDegree (Real.exp ((14 * g + 13) * (2 * Q ^ 2 : ℕ) + B) - 1) κ.K ∧
         K.everyAtom (2 ^ g * s) (6 * g + B) τ := by
   classical
   have n1 : Q ≤ 2 * Q ^ 2 := by nlinarith
@@ -96,9 +96,9 @@ theorem kerFixedField {M Q : ℕ} {τ : CoordinateFamily g} {s : ℂ} {B : ℝ} 
   have g1 := mul_le_mul_of_nonneg_left hOneLeTwoQSq hGNonneg
   have g2 := mul_le_mul_of_nonneg_left hQLeTwoQSq hGNonneg
   obtain ⟨L, l1, hLSpec⟩ := exists_common_field_of_bounded (B := (2 * g + 1) * n + (B + n) + (10 * g + 10) * n) (f := fun o : Option (LayeredIndex g Q) =>
-    o.elim ζ fun i => 2 ^ g * s * bound_of_combined_polynomial_families Q τ i) .univ (fun i _ => i.rec (mono u (by linarith)) fun i => FurtherProperties.P.relfinrank_bounds_of_orbit_card (f := fun o : Option (LayeredIndex g M) =>
-      o.elim ζ fun i => s * bound_of_combined_polynomial_families M τ i) (W.CramerKernelSpan.mono (a _) (by linarith)) (Option.rec (mono u (by linarith)) fun i =>
-        mono (hs i) (by linarith)) (by linarith) (by linarith) (by linarith) c1 (T.image (2 ^ g * (s * bound_of_combined_polynomial_families M τ i₀) * ·))
+    o.elim ζ fun i => 2 ^ g * s * thetaConstantAtLevel Q τ i) .univ (fun i _ => i.rec (mono u (by linarith)) fun i => FurtherProperties.P.relfinrank_bounds_of_orbit_card (f := fun o : Option (LayeredIndex g M) =>
+      o.elim ζ fun i => s * thetaConstantAtLevel M τ i) (W.CramerKernelSpan.mono (a _) (by linarith)) (Option.rec (mono u (by linarith)) fun i =>
+        mono (hs i) (by linarith)) (by linarith) (by linarith) (by linarith) c1 (T.image (2 ^ g * (s * thetaConstantAtLevel M τ i₀) * ·))
       ((Nat.cast_le.2 (Finset.card_image_le.trans c)).trans (by
         rw [Nat.cast_mul, Nat.cast_pow]
         refine (mul_le_mul (show _ ≤ Real.exp 8 by linarith [Real.add_one_le_exp 8, Nat.cast_ofNat (R := ℝ) (n := 8)]) (pow_le_exp_mul2 Q _)

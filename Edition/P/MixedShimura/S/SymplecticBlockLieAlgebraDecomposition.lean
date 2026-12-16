@@ -201,7 +201,7 @@ theorem mem_cornerLie_iff (𝔲 : Sub r) (A : MatrixFamily (g + r) ℚ) : A ∈ 
 
 theorem mem_mk_and_projections (ε : Bool) (𝔥 : Lie g) (B : Submodule ℚ (IsPowerProductForm g r ℚ)) (L : Sub r) (hT : IsSplitGadget 𝔥 B L) :
     (∀ A, A ∈ mk ε 𝔥 B L ↔ ∃ c, (ε = false → c = 0) ∧ ∃ a ∈ 𝔥, ∃ v ∈ B, ∃ S ∈ L, A = toSubmodule2 c a v S) ∧
-      projection_zero_of_neg_eigenvector (mk ε 𝔥 B L) = 𝔥 ∧ weight_polynomial_matrix_bound (mk ε 𝔥 B L) = B ∧ two_pow_mono (mk ε 𝔥 B L) = L := by
+      baseBlockLieSubalgebra (mk ε 𝔥 B L) = 𝔥 ∧ weight_polynomial_matrix_bound (mk ε 𝔥 B L) = B ∧ two_pow_mono (mk ε 𝔥 B L) = L := by
   obtain ⟨hSkewSym, -, hav, hLast⟩ := hT
   let K : LieSubalgebra ℚ (MatrixFamily (g + r) ℚ) :=
     { carrier := {A | ∃ c, (ε = false → c = 0) ∧ ∃ a ∈ 𝔥, ∃ v ∈ B, ∃ S ∈ L, A = toSubmodule2 c a v S}

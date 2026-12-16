@@ -65,12 +65,12 @@ theorem indexWeight : CountingToRelationsStep := fun v A κ _ X θ 𝒯 hTSet sp
   replace hT : T ⊆ formsOver θ K := fun f u => let ⟨k, P, a, b, d⟩ := hT u; ⟨k, P, a, fun m => hClosureLeK (b m), d⟩
   obtain ⟨-, a3, hDimBound⟩ := v.hStep16 A κ X θ 𝒯 hTSet sp hSubSpec ζ M S
   have hTopSub := (v.p2 A κ X θ 𝒯 M).2 (S.sub X S.top).2 K hKAlgClosed
-  have hMemOwnFiber : ∀ p ∈ X, p ∈ Siegel2.F.compare_of_coordinate_dependence X θ K p := fun p u => ⟨u, fun _ _ h => h⟩
+  have hMemOwnFiber : ∀ p ∈ X, p ∈ Siegel2.F.pointClosureOver X θ K p := fun p u => ⟨u, fun _ _ h => h⟩
   obtain ⟨p, m, l⟩ := (v.p2 A κ X θ 𝒯 M).1 W K w.1 (countable_coe_iff.1 hKCountable)
   have hWSubX : W ⊆ X := fun x u => (w.1.1.choose_spec.2.le u).1
   have hMem := hWSubX m
-  have lw : Siegel2.F.compare_of_coordinate_dependence X θ K p = W := by_contra fun n => by
-    have lt : W ⊂ Siegel2.F.compare_of_coordinate_dependence X θ K p := lt_of_le_of_ne l (Ne.symm n)
+  have lw : Siegel2.F.pointClosureOver X θ K p = W := by_contra fun n => by
+    have lt : W ⊂ Siegel2.F.pointClosureOver X θ K p := lt_of_le_of_ne l (Ne.symm n)
     have h1 := w.2.2 _ (hTopSub p hMem).1 lt fun x u => e.superset ⟨u.1, fun f k => u.2 f (hT k) ((e.subset (w.2.1 m)).2 f k)⟩
     have h4 := (N W w.1).2 _ (hTopSub p hMem).1 lt
     rw [(a3 K hKAlgClosed p hMem).2 W m l, (a3 K hKAlgClosed p hMem).2 _ (hMemOwnFiber p hMem) subset_rfl] at h1
@@ -78,7 +78,7 @@ theorem indexWeight : CountingToRelationsStep := fun v A κ _ X θ 𝒯 hTSet sp
   obtain ⟨c₀, (c0 : θ p c₀ ≠ 0)⟩ := Function.ne_iff.1 (M.ne p hMem)
   obtain ⟨r1, r2⟩ := (hTopSub p hMem).2 c₀ c0
   rw [lw] at r1 r2
-  have hIndep : ∀ q ∈ X, Siegel2.F.compare_of_coordinate_dependence X θ K q = W → θ q c₀ ≠ 0 → ∀ j : Fin (Siegel2.F.dim X (coordForm θ) W) → κ, AlgebraicIndependent K (Siegel2.F.embed2 θ c₀ q ∘ j) →
+  have hIndep : ∀ q ∈ X, Siegel2.F.pointClosureOver X θ K q = W → θ q c₀ ≠ 0 → ∀ j : Fin (Siegel2.F.dim X (coordForm θ) W) → κ, AlgebraicIndependent K (Siegel2.F.embed2 θ c₀ q ∘ j) →
       ¬ Siegel2.F.IsOptimalAt X θ sp {τ ∈ V | ∀ i, θ τ (j i) = Siegel2.F.embed2 θ c₀ q (j i) * θ τ c₀} q := by
     rintro q u rfl c1 j
     exact v.hFlag2 A κ X θ 𝒯 hTSet sp hSubSpec ζ M S K hKCountable hKAlgClosed V ⟨T, hT, e⟩ q u w c₀ j c1

@@ -27,7 +27,7 @@ private theorem sum_pi_fin_four_eq {β : Fin 4 → Type} [∀ e, Fintype (β e)]
 
 theorem cycle_contraction_is_sign_network {X : Type} {p q : ℕ}
     (T : Fin 4 → X → Fin (2 ^ p) → Fin (2 ^ q) → SignType) :
-    IsSignNetwork (CellSide := fun _ => X) homogeneous_vanish_of_generic ![p, p, q, q] (cycleContraction T) := by
+    IsSignNetwork (CellSide := fun _ => X) fourCycleEndpoints ![p, p, q, q] (cycleContraction T) := by
   refine ⟨fun v x y => T v x (![y 0, y 0, y 1, y 1] v) (![y 2, y 3, y 3, y 2] v),
     fun v x y y' h => ?_, fun x => ?_⟩
   · fin_cases v

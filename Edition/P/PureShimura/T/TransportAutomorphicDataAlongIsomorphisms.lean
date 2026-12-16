@@ -15,15 +15,15 @@ namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex MvPolynomial PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P
 open Siegel2 (NonzeroScalarProportional)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {β : Matrix (Fin D.n) (Fin D'.n) ℚ} {M N w : ℕ} {j : Vec2 D.n ℝ → ℂ}
   {f : Vec2 D'.n ℝ → ℂ} {F : restrictedFunctionAlgebra D}
 
 structure truncated (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (j : Vec2 D.n ℝ → ℂ) : Prop where
   (m : j ∈ D.polynomialGrowthFunctions) (inv_mem_polynomialGrowth : j⁻¹ ∈ D.polynomialGrowthFunctions) (nz : ∀ y ∈ D.X, j y ≠ 0)
-  spliceComm : ∀ g g', D.EquivariantBasisChanges D g → D'.EquivariantBasisChanges D' g' → α * g = g' * α → ∀ y ∈ D.X, D'.idx5 (criterion_of_coordinate_denominators g') (translateWitt α y) * j y = j (translateWitt g y) * D.idx5 (criterion_of_coordinate_denominators g) y
+  spliceComm : ∀ g g', D.EquivariantBasisChanges D g → D'.EquivariantBasisChanges D' g' → α * g = g' * α → ∀ y ∈ D.X, D'.idx5 (ratMatrixToComplex g') (translateWitt α y) * j y = j (translateWitt g y) * D.idx5 (ratMatrixToComplex g) y
   wr : ∀ (c : ThetaCoordinateChange D) (c' : ThetaCoordinateChange D'), ∃ (e : c'.N + 1 = c.N + 1) (s : ℂ), s ≠ 0 ∧ ∀ f, (∀ i, f i ∈ D'.polynomialGrowthFunctions) → ∀ y ∈ D.X,
-    LinearGroup.local_constancy_of_analytic_ring c (fun i x => f i (translateWitt α x)) y * j y = s * LinearGroup.local_constancy_of_analytic_ring c' (f ∘ Fin.cast e) (translateWitt α y)
+    LinearGroup.chartJetDet c (fun i x => f i (translateWitt α x)) y * j y = s * LinearGroup.chartJetDet c' (f ∘ Fin.cast e) (translateWitt α y)
 variable (α j) in
 def Place2 (w : ℕ) (f : Vec2 D'.n ℝ → ℂ) (F : restrictedFunctionAlgebra D) : Prop := ∀ y : D.X, F.1 y = f (translateWitt α y.1) * (j y)⁻¹ ^ w
 theorem ext {F G : restrictedFunctionAlgebra D} (h : ∀ y, ev y F = ev y G) : F = G := Subtype.ext (funext h)
@@ -34,20 +34,20 @@ theorem curve_valuation_ratio_cases {W E s t a l : ℂ} {n : ℕ} (k : W ^ w = a
     E * (s * l ^ w) ^ (n * w + 1) = ((s * l ^ w) ^ n * (t * W * l)) ^ w := by
   rw [mul_pow _ (t * W * l), mul_pow _ l, mul_pow t, k, ← mul_assoc _ a, ← e, pow_succ, pow_mul]
   ring
-theorem exists_perm_nonzero_wronskian_lead (a : gramBoundConstant) {y : a.Y} {f : Fin (a.n + 1) → a.H} (h : a.ev y (a.local_constancy_of_analytic_ring f) ≠ 0) :
-    ∃ σ : Fin (a.n + 1) → Fin (a.n + 1), a.ev y (f (σ 0) * a.local_constancy_of_analytic_ring (f ∘ σ)) ≠ 0 := by
+theorem exists_perm_nonzero_wronskian_lead (a : gramBoundConstant) {y : a.Y} {f : Fin (a.n + 1) → a.H} (h : a.ev y (a.firstJetDet f) ≠ 0) :
+    ∃ σ : Fin (a.n + 1) → Fin (a.n + 1), a.ev y (f (σ 0) * a.firstJetDet (f ∘ σ)) ≠ 0 := by
   obtain ⟨i, k⟩ := not_forall.1 fun z : ∀ i, a.ev y (f i) = 0 => h (((a.ev y).map_det _).trans (det_eq_zero_of_column_eq_zero 0 z))
   refine ⟨Equiv.swap 0 i, ?_⟩
-  rw [Equiv.swap_apply_left, show a.local_constancy_of_analytic_ring (f ∘ Equiv.swap 0 i) = _ * a.local_constancy_of_analytic_ring f from det_permute (Equiv.swap 0 i)
+  rw [Equiv.swap_apply_left, show a.firstJetDet (f ∘ Equiv.swap 0 i) = _ * a.firstJetDet f from det_permute (Equiv.swap 0 i)
     (of fun i => Fin.cons (f i) fun p => a.d p (f i) : Matrix (Fin (a.n + 1)) (Fin (a.n + 1)) a.H), map_mul, map_mul, map_intCast]
   exact mul_ne_zero k (mul_ne_zero (Int.cast_ne_zero.2 (Units.ne_zero _)) h)
 variable (c : ThetaCoordinateChange D) (Y : PointCountHypotheses) (integralInput2 : analyticDivisionProperty) (h : scaledDerivative D D' α β) (J : truncated α j)
-theorem weight_invariant_iff_transform (g : selfHomUnits D) : (chartData2 c Y integralInput2).j g ^ w * (chartData2 c Y integralInput2).π g F = F ↔ ∀ y : D.X, F.1 (g • y) = D.idx5 (criterion_of_coordinate_denominators g.1.1) y ^ w * F.1 y := by
-  have : ∀ y : D.X, ev (g • y) ((cVar c Y g).det ^ w * translationAlgHom c Y g⁻¹ F) = D.idx5 (criterion_of_coordinate_denominators g.1.1) y ^ w * F.1 y := fun y => by
+theorem weight_invariant_iff_transform (g : selfHomUnits D) : (chartData2 c Y integralInput2).j g ^ w * (chartData2 c Y integralInput2).π g F = F ↔ ∀ y : D.X, F.1 (g • y) = D.idx5 (ratMatrixToComplex g.1.1) y ^ w * F.1 y := by
+  have : ∀ y : D.X, ev (g • y) ((cVar c Y g).det ^ w * translationAlgHom c Y g⁻¹ F) = D.idx5 (ratMatrixToComplex g.1.1) y ^ w * F.1 y := fun y => by
     rw [map_mul, map_pow, det_jacobian_eq_factor]; exact congrArg (_ * F.1 ·) (inv_smul_smul g y)
   exact ⟨fun e y => (congrArg (ev (g • y)) e).symm.trans (this y), fun e => ext ((MulAction.surjective g).forall.2 fun y =>
     (this y).trans (e y).symm)⟩
-theorem ev_wronskian_eq (f : Fin (c.N + 1) → restrictedFunctionAlgebra D) (y : D.X) : ev y ((chartData2 c Y integralInput2).local_constancy_of_analytic_ring f) = LinearGroup.local_constancy_of_analytic_ring c (fun i => guardedPhi (f i).1) y :=
+theorem ev_wronskian_eq (f : Fin (c.N + 1) → restrictedFunctionAlgebra D) (y : D.X) : ev y ((chartData2 c Y integralInput2).firstJetDet f) = LinearGroup.chartJetDet c (fun i => guardedPhi (f i).1) y :=
   ((ev y).map_det _).trans (congrArg det (Matrix.ext fun i => Fin.cases (extend_apply_of_mem (f i).1 y.2).symm fun _ => rfl))
 include h
 theorem exists_preimage_translate {x} (m : x ∈ D'.X) : ∃ y : D.X, translateWitt α y.1 = x := ⟨⟨translateWitt β x, h.2.1.2 x m⟩, h.symm.scaledBoxBudget x⟩
@@ -63,10 +63,10 @@ theorem exists_preimage_of_weighted_pullback (F : restrictedFunctionAlgebra D) (
     simp only [h.scaledBoxBudget, Pi.mul_apply, Pi.pow_apply, extend_apply_of_mem _ y.2, inv_pow, mul_inv_cancel_right₀ (pow_ne_zero w (J.nz _ y.2))]⟩
 theorem extendedGroupLaw (p : Place2 α j w f F) (γ : D'.level2 1) : (chartData2 c Y integralInput2).j (h.lam γ) ^ w * (chartData2 c Y integralInput2).π (h.lam γ) F = F ↔
     ∀ x ∈ D'.X, f (act2 γ.1 x) = D'.idx5 (domainActionMatrix D' γ.1) x ^ w * f x := by
-  have : ∀ y : D.X, F.1 (h.lam γ • y) = D.idx5 (criterion_of_coordinate_denominators (h.lam γ).1.1) y ^ w * F.1 y ↔
+  have : ∀ y : D.X, F.1 (h.lam γ • y) = D.idx5 (ratMatrixToComplex (h.lam γ).1.1) y ^ w * F.1 y ↔
       f (act2 γ.1 (translateWitt α y.1)) = D'.idx5 (domainActionMatrix D' γ.1) (translateWitt α y.1) ^ w * f (translateWitt α y.1) := fun y => by
-    have e : D'.idx5 (criterion_of_coordinate_denominators (queryKey γ.1.1)) _ * _ = j (h.lam γ • y).1 * _ := J.spliceComm _ _ (autGroup_isInversePair _).first_joint_of_inputs (equivariant_of_mem_congruence3 γ.2) (h.lam_eq_iff.1 rfl) _ y.2
-    rw [p, p, h.lam_smul_map, show domainActionMatrix D' γ.1 = criterion_of_coordinate_denominators (queryKey γ.1.1) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm,
+    have e : D'.idx5 (ratMatrixToComplex (queryKey γ.1.1)) _ * _ = j (h.lam γ • y).1 * _ := J.spliceComm _ _ (autGroup_isInversePair _).first_joint_of_inputs (equivariant_of_mem_congruence3 γ.2) (h.lam_eq_iff.1 rfl) _ y.2
+    rw [p, p, h.lam_smul_map, show domainActionMatrix D' γ.1 = ratMatrixToComplex (queryKey γ.1.1) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm,
       (eq_mul_inv_iff_mul_eq₀ (J.nz _ y.2)).2 e, inv_pow, mul_inv_eq_iff_eq_mul₀ (pow_ne_zero w (J.nz _ (h.lam γ • y).2))]
     exact Eq.congr_right (by ring)
   exact (weight_invariant_iff_transform c Y integralInput2 _).trans ⟨fun e x m => (exists_preimage_translate h m).elim fun y k => k ▸ (this y).1 (e y), fun e y => (this y).2 (e _ (h.1.2 _ y.2))⟩
@@ -86,8 +86,8 @@ theorem model_bound_of_growth_and_coordinates (C : D'.ThetaFamilyData) (p : 0 < 
   have relativeMass : ∀ y : D.X, s * (j y)⁻¹ ^ w ≠ 0 := fun y => mul_ne_zero s0 (pow_ne_zero w (inv_ne_zero (J.nz _ y.2)))
   have hHomogEval : ∀ {i} {P : MvPolynomial _ ℂ}, P.IsHomogeneous i → ∀ y, aeval (fun l => ev y (θ l)) P =
       eval (C.θ M (translateWitt α y.1)) P * (s * (j y)⁻¹ ^ w) ^ i := fun k y => by simp only [hθ]; exact GeometricPointStabilizers.HodgeDecomposition.scaleChain k _ _
-  have wr : ∀ (I : Fin (c.N + 1) → _) y, ev y ((chartData2 c Y integralInput2).local_constancy_of_analytic_ring (θ ∘ I)) = (s * (j y)⁻¹ ^ w) ^ (c.N + 1) *
-      (t * LinearGroup.local_constancy_of_analytic_ring c' (fun i x => C.θ M x (I (Fin.cast e i))) (translateWitt α y.1) * (j y)⁻¹) := fun I y => by
+  have wr : ∀ (I : Fin (c.N + 1) → _) y, ev y ((chartData2 c Y integralInput2).firstJetDet (θ ∘ I)) = (s * (j y)⁻¹ ^ w) ^ (c.N + 1) *
+      (t * LinearGroup.chartJetDet c' (fun i x => C.θ M x (I (Fin.cast e i))) (translateWitt α y.1) * (j y)⁻¹) := fun I y => by
     refine (ev_wronskian_eq c Y integralInput2 (θ ∘ I) y).trans ((heightSubmodule.P.wronskian_congr_on_domain c (F' := fun i x => s * (j x)⁻¹ ^ w * C.θ M (translateWitt α x) (I i)) (fun i x m =>
       (extend_apply_of_mem _ m).trans ((hθ ⟨x, m⟩ (I i)).trans (mul_comm _ _))) y.2).trans ?_)
     exact (heightSubmodule.P.wronskian_mul c Y.hc Y.ce Y.cn y.2 ((relMatrix D).mul_mem ((relMatrix D).algebraMap_mem s) ((relMatrix D).pow_mem J.inv_mem_polynomialGrowth w)).1 fun i =>

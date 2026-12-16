@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 namespace EffectiveModularRelations.C
 
 open MvPolynomial
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 noncomputable section
 
@@ -22,7 +22,7 @@ def KernelExtensionPrimeTrdeg : Prop :=
     (Ideal.map (MvPolynomial.map (algebraMap hK6 ℂ))
       (RingHom.ker (aeval ξ : MvPolynomial (Fin n) hK6 →ₐ[hK6] ℂ))).IsPrime ∧
     ModularFiniteness.quotientTranscendenceDegree (Ideal.map (MvPolynomial.map (algebraMap hK6 ℂ))
-      (RingHom.ker (aeval ξ : MvPolynomial (Fin n) hK6 →ₐ[hK6] ℂ))) = total_degree_aeval_le_sq hK6 ξ
+      (RingHom.ker (aeval ξ : MvPolynomial (Fin n) hK6 →ₐ[hK6] ℂ))) = rangeTrDeg hK6 ξ
 
 end
 

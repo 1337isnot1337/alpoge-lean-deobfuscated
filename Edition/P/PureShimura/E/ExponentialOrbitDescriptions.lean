@@ -66,7 +66,7 @@ theorem exists_exp_orbit_rep {V : Submodule ℝ (Vec2 D.n ℝ)} (h : y ∈ D.X) 
   exact add_mem e1 (V.smul_mem _ (hV _ (hV _ e1)))
 theorem ad_mulVec_mem_realSpan (h : D.TorsionMatrixCompatibility U y) (m : Y ∈ project2 U) : ad D.L ℝ Y *ᵥ y ∈ project2 U := by
   rw [ad_mul_vec_antisymm]; exact neg_mem (ad_mulVec_mem_of_generators h.2.2 Y m)
-theorem exp_mem_orbit (h : D.TorsionMatrixCompatibility U y) (m : Y ∈ project2 U) : exp (ad D.L ℝ Y) *ᵥ y ∈ D.scheme_bound_of_auxiliary_inputs U y :=
+theorem exp_mem_orbit (h : D.TorsionMatrixCompatibility U y) (m : Y ∈ project2 U) : exp (ad D.L ℝ Y) *ᵥ y ∈ D.subspaceSlice U y :=
   ⟨exp_ad_mem_hermitianDomain Y h.1, exp_sub_mem (realSpan_isSub h.2.1 Y m) (ad_mulVec_mem_realSpan h m)⟩
 theorem orbit_eq_exp_image : LeafIsExpOrbit := fun _ _ _ h _ => ⟨fun m => let ⟨Y, a, _, b⟩ := exists_exp_orbit_rep h.1 (realSpan_isSub h.2.1) (ad_mulVec_mem_of_generators h.2.2) m.1 m.2; ⟨Y, a, b⟩,
   fun ⟨_, a, b⟩ => b ▸ exp_mem_orbit h a⟩

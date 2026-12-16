@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex MvPolynomial PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.MatrixGroup
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 variable {D D' : Datum2} {c : ThetaCoordinateChange D} {Y : PointCountHypotheses} {integralInput2 : analyticDivisionProperty} {T : AuxiliaryBounds} (K : (chartData2 c Y integralInput2).shareChannel T)
 
 theorem model_coord_smul_invariant (s : ℂˣ) (x : T.X) : (K.pt.symm (s • x)).2 = (K.pt.symm x).2 := by
@@ -23,8 +23,8 @@ theorem forall_level_iff {M : ℕ} {P : T.G → Prop} : (∀ γ ∈ isInversePai
   ⟨fun h g γ a e => K.g.apply_symm_apply g ▸ h _ (isInversePair_id.mem_hom_iff_intertwines.2 ⟨γ, a, (one_mul _).trans (e.trans (mul_one _).symm)⟩), fun h g m =>
     let ⟨γ, a, e⟩ := isInversePair_id.mem_hom_iff_intertwines.1 m; h _ γ a ((congrArg (·.1.1) (K.g.symm_apply_apply g)).trans ((one_mul _).symm.trans (e.trans (mul_one _))))⟩
 open scoped Classical in
-def eq_zero_of_trace (y : Vec2 D.n ℝ) : D.X := if h : y ∈ D.X then ⟨y, h⟩ else ⟨_, base_point_mem_domain⟩
-theorem toDomainPoint_of_mem {y : Vec2 D.n ℝ} (h : y ∈ D.X) : eq_zero_of_trace y = ⟨y, h⟩ := dif_pos h
+def toDomainPoint (y : Vec2 D.n ℝ) : D.X := if h : y ∈ D.X then ⟨y, h⟩ else ⟨_, base_point_mem_domain⟩
+theorem toDomainPoint_of_mem {y : Vec2 D.n ℝ} (h : y ∈ D.X) : toDomainPoint y = ⟨y, h⟩ := dif_pos h
 def optionIdx (J : truncated (D := D) (D' := D) 1 1) (n : c.N = complexDimension2 D.L D.y₀) : TorsionExponents T D where
   pr x := (K.pt.symm x).2.1
   mat := (Units.coeHom _).comp ((selfHomUnits D).subtype.comp K.g.symm.toMonoidHom)
@@ -41,7 +41,7 @@ def optionIdx (J : truncated (D := D) (D' := D) 1 1) (n : c.N = complexDimension
     rfl
   op A := (K.op A).trans (exists_congr fun _ => and_congr_right fun _ => forall_level_iff K (P := (· ∈ A)))
   can := ⟨K.can.1, K.can.2.trans n⟩
-  sec y := K.pt (1, eq_zero_of_trace y)
+  sec y := K.pt (1, toDomainPoint y)
   sc y h := ⟨by rw [K.pt.symm_apply_apply, toDomainPoint_of_mem h], fun g => by
     obtain ⟨s, e, k⟩ := K.act (K.g.symm g) ⟨y, h⟩
     rw [K.g.apply_symm_apply] at e

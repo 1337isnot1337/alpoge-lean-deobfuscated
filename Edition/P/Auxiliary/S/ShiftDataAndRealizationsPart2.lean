@@ -68,7 +68,7 @@ structure Realization2 where
   U : T → N.toSubmoduleModel.Sub Unit
   mono : Monotone U
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
-    N.rel (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l)
+    N.rel (SubmoduleModel.Sub.columnImageSpan v fun i => U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l)
 
 structure ModelRealization where
   N : MeasuredLattice.{0} ℤ
@@ -79,7 +79,7 @@ structure ModelRealization where
   gen : N.GeneralPosition2 fun p : T × ℝ => U p.1 ⊔ N.shiftedBase p.2 Unit
   shift : ∀ ϑ φ l, (N.shift ϑ Unit ⟨_, gen.1 (l, φ)⟩).1 = U (τ.sh ϑ l) ⊔ N.shiftedBase (φ - ϑ) Unit
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
-    N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => U (l i)) ⊔ N.shiftedBase φ ρ) = τ.r φ v l - Fintype.card ρ * φ
+    N.volume3 (SubmoduleModel.Sub.columnImageSpan v (fun i => U (l i)) ⊔ N.shiftedBase φ ρ) = τ.r φ v l - Fintype.card ρ * φ
 
 structure Real where
   C : Closed2
@@ -90,7 +90,7 @@ structure Real where
   shift4 : ∀ ϑ l, U (τ.sh ϑ l) = C.scale2 (-ϑ) (U l)
   gen : C.toMeasuredLattice.GeneralPosition2 fun p : T × ℝ => C.joinShiftedUnit p.2 (U p.1)
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
-    C.toMeasuredLattice.volume3 (C.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (l i))) = τ.r φ v l - Fintype.card ρ * φ
+    C.toMeasuredLattice.volume3 (C.joinShiftedUnit φ (SubmoduleModel.Sub.columnImageSpan v fun i => U (l i))) = τ.r φ v l - Fintype.card ρ * φ
 
 end ShiftData
 

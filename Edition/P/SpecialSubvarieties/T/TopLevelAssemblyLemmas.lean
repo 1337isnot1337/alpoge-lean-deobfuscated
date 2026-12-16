@@ -121,10 +121,10 @@ theorem eq_top_of_base_and_generator_mem (o : IsTrivialOn) : uniformFromCore := 
   obtain ⟨Λ, bounds_pull, hΛ, -⟩ := hDelAux g 𝔥 G a j w G₀ M 𝒯 st
   replace cl := cl g 𝔥 G a j w G₀ M 𝒯 st
   have alg := (o.alg g M 𝒯 l).1
-  have hSubsetOrbit : ∀ E : Set (CoordinateFamily g), E ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) E := fun E x u => ⟨1, one_mem _, x, u, (action_one routing_lower_bound x).symm⟩
-  have om : ∀ E ⊆ domain2 𝔥, relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) E ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥) := fun E h _ ⟨s, u, x, v, e⟩ => ⟨s, u, x, h v, e⟩
-  have hDomainOrbitSubset : relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥) ⊆ siegelProof g := fun _ ⟨s, _, x, v, e⟩ => e ▸ arithmeticAction_mem_of_terms routing_lower_bound s v.1
-  obtain ⟨r1, r2, hImageEq, hRestrictionSpec, hRestrictionAux⟩ := res _ (siegelProof g) (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥)) (domain2 𝔥) (thetaForms M) _ hN hS
+  have hSubsetOrbit : ∀ E : Set (CoordinateFamily g), E ⊆ orbitSet (diagonal_equalizer_stable g M) E := fun E x u => ⟨1, one_mem _, x, u, (action_one routing_lower_bound x).symm⟩
+  have om : ∀ E ⊆ domain2 𝔥, orbitSet (diagonal_equalizer_stable g M) E ⊆ orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥) := fun E h _ ⟨s, u, x, v, e⟩ => ⟨s, u, x, h v, e⟩
+  have hDomainOrbitSubset : orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥) ⊆ siegelProof g := fun _ ⟨s, _, x, v, e⟩ => e ▸ arithmeticAction_mem_of_terms routing_lower_bound s v.1
+  obtain ⟨r1, r2, hImageEq, hRestrictionSpec, hRestrictionAux⟩ := res _ (siegelProof g) (orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥)) (domain2 𝔥) (thetaForms M) _ hN hS
     ⟨𝔥, d.ne, rfl⟩ (hSubsetOrbit _) fun Z Z' z z' u v x hx => by
       obtain ⟨s, s1, y, theta_mem_projective_cone, rfl⟩ := u hx
       exact (inv Z' z').subset ⟨s, s1, y, v ⟨(inv Z z).subset ⟨s⁻¹, inv_mem s1, _, hx, (action_inv_action routing_lower_bound s theta_mem_projective_cone.1).symm⟩, theta_mem_projective_cone⟩, rfl⟩
@@ -138,7 +138,7 @@ theorem eq_top_of_base_and_generator_mem (o : IsTrivialOn) : uniformFromCore := 
       have e' : a γ⁻¹ y = x := by
         rw [← action_inv_action routing_lower_bound δ m.1, ← (r _ m).1, act_act_inv2 d γ v, ← e, action_inv_action routing_lower_bound δ (z u)]
       exact ⟨_, ⟨e'.symm ▸ u, m⟩, act_act_inv2 d γ v⟩
-  have key : ∀ E ⊆ domain2 𝔥, hom_isSaturated a G₀ (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) E ∩ domain2 𝔥) = hom_isSaturated a G₀ E := fun E h =>
+  have key : ∀ E ⊆ domain2 𝔥, hom_isSaturated a G₀ (orbitSet (diagonal_equalizer_stable g M) E ∩ domain2 𝔥) = hom_isSaturated a G₀ E := fun E h =>
     Subset.antisymm (fun _ ⟨γ, u, _, ⟨⟨s, s1, x, v, e⟩, m⟩, e'⟩ => by
       obtain ⟨γ', theta_mem_projective_cone, y2⟩ := st.sep s s1 x (h v) (e ▸ m)
       exact ⟨γ * γ', mul_mem u theta_mem_projective_cone, x, v, by rw [act_mul4 d _ _ (h v), (y2 x (h v)).1, ← e, e']⟩)
@@ -161,7 +161,7 @@ theorem eq_top_of_base_and_generator_mem (o : IsTrivialOn) : uniformFromCore := 
       obtain ⟨s, s1, y, theta_mem_projective_cone, rfl⟩ := t2 hx
       exact ⟨_, left_combined_of_linear_input.conj_mem s s1 δ, _, a_mem_Icc d γ theta_mem_projective_cone, by
         rw [(r y theta_mem_projective_cone).1, ← action_mul routing_lower_bound _ _ theta_mem_projective_cone.1, ← action_mul routing_lower_bound _ _ theta_mem_projective_cone.1, inv_mul_cancel_right]⟩)
-    (fun S' => ⟨fun ⟨𝔨, k1_2, k2, e⟩ => ⟨_, ⟨relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔨), ⟨𝔨, k2, rfl⟩, om _ (domain_mono2 k1_2), rfl⟩,
+    (fun S' => ⟨fun ⟨𝔨, k1_2, k2, e⟩ => ⟨_, ⟨orbitSet (diagonal_equalizer_stable g M) (domain2 𝔨), ⟨𝔨, k2, rfl⟩, om _ (domain_mono2 k1_2), rfl⟩,
       e.trans (key _ (domain_mono2 k1_2)).symm⟩, by
       rintro ⟨_, ⟨T, t1, t2, rfl⟩, rfl⟩
       obtain ⟨𝔨, x, k1_2, rfl⟩ := ((o.t0 g M 𝒯 l).1 T).1 t1
@@ -180,7 +180,7 @@ theorem eq_top_of_base_and_generator_mem (o : IsTrivialOn) : uniformFromCore := 
         obtain ⟨m1, hMinimal⟩ := (o.locUnif g).2.2.2.2 y u.1
         exact domain_mono2 (le_inf (hMinimal _ ((hKPrimeDomainIff y).1 u).2.2) (hMinimal _ (scaleFilter o.l1 d (hKPrimeDomainSubset u)).2.2))
           ((((o.hBlock5 g y).2.1 _ m1).2.2.2.1 y).2 m1)
-      have hOrbitEq : relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔨 x) = relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 imageSubalg) := Subset.antisymm
+      have hOrbitEq : orbitSet (diagonal_equalizer_stable g M) (lieLocus 𝔨 x) = orbitSet (diagonal_equalizer_stable g M) (domain2 imageSubalg) := Subset.antisymm
         (fun _ ⟨t, t1, y, theta_mem_projective_cone, e⟩ => ⟨t * s, mul_mem t1 s1, _, b2.subset ⟨y, theta_mem_projective_cone, rfl⟩, by
           rw [← action_mul routing_lower_bound _ _ theta_mem_projective_cone.1, mul_inv_cancel_right, e]⟩) fun _ ⟨t, t1, y, theta_mem_projective_cone, e⟩ => by
           obtain ⟨z, hOneLeZ2, rfl⟩ := b2.superset theta_mem_projective_cone

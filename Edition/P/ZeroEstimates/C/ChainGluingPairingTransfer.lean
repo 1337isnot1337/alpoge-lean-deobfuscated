@@ -106,10 +106,10 @@ theorem largeRec_determined (G : ChainGluingData b c) (hnNonneg : 0 < G.n) (j : 
 
 theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (p₀ : Place2 L) {τ₀ τ₁ : L ≃ₐ[ℚ] L} {ϑ : ℝ}
     (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ) {G₀ e₀ ε₀ : ℝ}
-    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (stepFamily2 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.M k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (hnNonneg : 0 < G.n) (N₀ : ℕ) [NeZero N₀] {errorBound : ℝ} (gc : ℕ → RenamingGroup) (localValues2 : ℕ → SampleDomain → ResidueVector w.D N₀)
-    (hMismatchBound6 : ∀ j < G.N, prob (fun o => rename2 (gc j) (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o)) o ≠ localValues2 j o) ≤ errorBound)
+    (hMismatchBound6 : ∀ j < G.N, prob (fun o => rename2 (gc j) (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o)) o ≠ localValues2 j o) ≤ errorBound)
     (hValuesLocal : ∀ j < G.N, Loc (localValues2 j))
     {distBound epsAux2 κ : ℝ} (hκ : 0 ≤ κ)
     (hEventually17 : dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • (G.initialApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2 ⊞₂
@@ -119,13 +119,13 @@ theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L
       dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • (gc j • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)))
         ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ≤ epsAux2)
     (hpos : ∀ k, 0 < k → k < G.n → ∀ τ' : L ≃ₐ[ℚ] L,
-      -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-        ((stepFamily2 (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.hundred_le_lam k o)))
+      -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+        ((stepFamily2 (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.largeRecursionAtLevel k o)))
     (hT : (Fintype.card w.D : ℝ) * Real.log (N₀ : ℝ) + Real.log 2 ≤ sc.T)
     (hu : errorBound ≤ 1 / 2) :
     ∀ j < G.N,
-      g.β * pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-          (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) -
+      g.β * pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+          (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) -
         (g.β * (G.n * (Fintype.card w.D : ℝ) * κ) + √sc.T * (distBound + epsAux2) +
           2 * entropyScale errorBound sc.T * g.β *
             norm2 (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ≤
@@ -133,8 +133,8 @@ theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L
         ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) := by
   intro j hj
   have hβ : ((g.β.toNNReal : ℝ≥0) : ℝ) = g.β := Real.coe_toNNReal _ g.betaPos.le
-  have hloc : Loc (G.hundred_le_lam 0) := Loc.of_determined G.exists_uniform_multiplier_of_lifts.1 (G.largeRec_determined hnNonneg (G.n - 0))
-  have hV : Loc (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o)) := hloc.comp (coordReduce (w.galoisConjugateBasis 1) N₀)
+  have hloc : Loc (G.largeRecursionAtLevel 0) := Loc.of_determined G.exists_uniform_multiplier_of_lifts.1 (G.largeRec_determined hnNonneg (G.n - 0))
+  have hV : Loc (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o)) := hloc.comp (coordReduce (w.galoisConjugateBasis 1) N₀)
   have hLogTwoAddLogCardLeT : Real.log 2 + Real.log (Fintype.card (ResidueVector w.D N₀)) ≤ sc.T := by
     have hc : Fintype.card (ResidueVector w.D N₀) = N₀ ^ Fintype.card w.D := by
       simp [ResidueVector, Fintype.card_fun, ZMod.card]
@@ -148,23 +148,23 @@ theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L
     have h1 : ((Finset.range G.n \ {0}).card : ℝ) ≤ G.n := by
       exact_mod_cast (Finset.card_le_card Finset.sdiff_subset).trans (Finset.card_range _).le
     exact mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg _)
-  have hIndexJ : ((g.β.toNNReal : ℝ≥0) : ℝ) * pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-      (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) -
+  have hIndexJ : ((g.β.toNNReal : ℝ≥0) : ℝ) * pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+      (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) -
       g.β * (G.n * (Fintype.card w.D : ℝ) * κ) ≤
-      pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
+      pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
         (g.β.toNNReal • (G.initialApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2 ⊞₂
           G.tailApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2)) := by
     rw [MetricCone.inner_smul_right2, hβ]
-    have h1 := inner_box_left_of_compatible (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
+    have h1 := inner_box_left_of_compatible (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
       (G.initialApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2) (G.tailApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2)
     have h2 : ∑ indexAut2 ∈ (Finset.range G.n \ {0}) ×ˢ (Finset.univ : Finset (L ≃ₐ[ℚ] L)),
-        pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-          ((stepFamily2 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.hundred_le_lam indexAut2.1 o)) ≤
-        pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o)) (G.tailApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2) :=
+        pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+          ((stepFamily2 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.largeRecursionAtLevel indexAut2.1 o)) ≤
+        pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o)) (G.tailApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2) :=
       sum_inner_le_inner_finset_box_sum _ _ _
     have h3 := Finset.card_nsmul_le_sum ((Finset.range G.n \ {0}) ×ˢ (Finset.univ : Finset (L ≃ₐ[ℚ] L)))
-      (fun indexAut2 => pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-        ((stepFamily2 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.hundred_le_lam indexAut2.1 o))) (-κ)
+      (fun indexAut2 => pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+        ((stepFamily2 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.largeRecursionAtLevel indexAut2.1 o))) (-κ)
       (fun indexAut2 hk => by
         obtain ⟨hFstMemSdiff, -⟩ := Finset.mem_product.1 hk
         obtain ⟨hFstMemRange, hFstNotMemZero⟩ := Finset.mem_sdiff.1 hFstMemSdiff
@@ -174,13 +174,13 @@ theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L
         ((((Finset.range G.n \ {0}) ×ˢ (Finset.univ : Finset (L ≃ₐ[ℚ] L))).card : ℕ) : ℝ) * -κ := by
       nlinarith
     have htop : G.initialApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2 =
-        coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o) := rfl
+        coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o) := rfl
     rw [htop] at h1
-    have hPartitionGram : pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-        (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) -
+    have hPartitionGram : pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+        (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) -
         G.n * (Fintype.card w.D : ℝ) * κ ≤
-        pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-          ((coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) ⊞₂
+        pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+          ((coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) ⊞₂
             G.tailApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2) := by
       linarith
     rw [htop]
@@ -190,7 +190,7 @@ theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L
   have key := ZeroEstimates.Field.Quantitative2.gram_transfer_lower_bound w p₀ hV (hValuesLocal j hj) (gc j)
     (G.initialApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2 ⊞₂ G.tailApproximantSum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2)
     (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)
-    (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o))
+    (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o))
     g.β.toNNReal (hMismatchBound6 j hj) hu hLogTwoAddLogCardLeT hIndexJ hEventually17 (hshift j hj)
   rw [hβ] at key
   linarith

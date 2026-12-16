@@ -10,16 +10,16 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 
 theorem analyticAt_block_projection (j : Bool) (v : Point3 (g + g)) : AnalyticAt ℂ (blockComponent3 j) v := by
   refine analyticAt_pi_iff.2 fun p => ?_
-  simp only [blockComponent3, projective_chart_result_of_embedding, sym, submatrix_apply, of_apply]
+  simp only [blockComponent3, upperTriangularCoords, sym, submatrix_apply, of_apply]
   split_ifs <;> exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => ℂ) _).analyticAt v
 theorem isIntegralAnalytic_thetaRatio (H : AdaptedProfileScheme) (canonical_height_bound_proof : jacobianIdentity) (hM : 0 < M) (h4 : 4 ∣ M) {r : ℝ} {y : Fin n → ℂ} {β : ℂ → Point3 g} {c₀ : LayeredIndex g M}
-    (hβ : AnalyticOnNhd ℂ β upperHalf) (h : ∀ u ∈ upperHalf, sym (β u) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (β u)) c₀ ≠ 0 ∧
+    (hβ : AnalyticOnNhd ℂ β upperHalf) (h : ∀ u ∈ upperHalf, sym (β u) ∈ siegelProof g ∧ thetaConstantAtLevel M (sym (β u)) c₀ ≠ 0 ∧
       ∀ c, valueRatio M c₀ (sym (β u)) c ∈ integralClosureSubring (upperRay r y u)) {l : ℕ} (hl : 0 < l) (a : AuxVar2 g) :
     isAlgebraicAlongCurve r y fun u => modular_uniform_below_budget l c₀ (sym (β u)) a := by
   refine iff_analytic_mem_closure.2 ⟨fun u hu => ((canonical_height_bound_proof g _ _ (h u hu).1).comp (hβ u hu)).div ((canonical_height_bound_proof g _ _ (h u hu).1).comp (hβ u hu))

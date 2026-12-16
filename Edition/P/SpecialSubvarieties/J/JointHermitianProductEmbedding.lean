@@ -145,7 +145,7 @@ theorem mem_domain_of_twistedBlock (l1 : Siegel2.coefficientNorm2) (periodPoints
   exact ⟨d1, congrArg (reindexedBlockDiagonal s) ((l1 _).2.1 (hCompatible12 x x1).1.1 t ((hCompatible12 x x1).2.trans hxSpec.symm))⟩
 omit h4 hCompatible12
 
-theorem admissible_extension_exists (l1 : Siegel2.coefficientNorm2) (locUnif : Siegel2.LocalUniformization) (h4 : MixedShimura2.ComplexStructureEquivariance) (periodPoints2 : HermitianTransfer.DomainPointsHaveHermitianLifts) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) : first_height_le_second_height := by
+theorem admissible_extension_exists (l1 : Siegel2.coefficientNorm2) (locUnif : Siegel2.LocalUniformization) (h4 : MixedShimura2.ComplexStructureEquivariance) (periodPoints2 : HermitianTransfer.DomainPointsHaveHermitianLifts) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) : BoundedAdmissibleExtensionExists := by
   intro n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R s z hCompatible12 _ _ _ _
   have f := fun μ => weightedSupportSum_mem_and_eq (g' := g') (c := c) (μ := μ) e h4 hCompatible12
   have k := fun μ h => (mem_complexify_iff (g' := g') e c).2 ⟨_, _, (f μ h).2⟩

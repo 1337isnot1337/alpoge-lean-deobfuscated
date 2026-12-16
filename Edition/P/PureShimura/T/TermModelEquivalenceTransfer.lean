@@ -26,13 +26,13 @@ theorem full_model_reduction_of_tower (h : ReductionDenominatorBound) : PureShim
 theorem of_algebraic_integer_galois (c : F.hTwoLeC) : PureShimura2.isBoundedMeasurable2.LevelThreeActsFreely := fun _ _ h _ hy e => PureShimura2.scaleFactor5.ChartAssembly.linear_combination_not_torsion c h hy e
 variable {T T' : AuxiliaryBounds} {m : T.termModel} {m' : T'.termModel} {V : ValuationSubring ℂ}
 theorem derive_analytic_dimension_bound {n : ℕ} (h : n = T.n) (I : Fin (n + 1) → m.κ) (τ : T.R →ₐ[AlgNumbers] MvPowerSeries (Fin (n + 1)) ℂ) {x : T.X} (pt : m.CoordinateFamily V x)
-    (c : ∃ c ∈ m.χ, V.valuation (T.ev x (m.degree_le_of_bounded_shear c * (m.z (I 0) * m.J fun b => I (b.cast (congrArg (· + 1) h.symm))))) = 1)
+    (c : ∃ c ∈ m.χ, V.valuation (T.ev x (m.generatorMonomial c * (m.z (I 0) * m.J fun b => I (b.cast (congrArg (· + 1) h.symm))))) = 1)
     (t : ∀ f, constantCoeff (τ f) = T.ev x f) (t' : ∀ b, τ (m.z (I b)) = C (T.ev x (m.z (I b))) + X b) {f : T.R}
     (H : ∀ y I τ, IsGoodPoint4 m V y I τ → rescaleRange V (τ f)) : rescaleRange V (τ f) := by
   subst h; exact H x I τ ⟨pt, c, t, t'⟩
 variable (e : Ext m m')
-theorem degree_le_of_bounded_shear (c : m'.κ →₀ ℕ) : m'.degree_le_of_bounded_shear c = e.r (m.degree_le_of_bounded_shear (c.mapDomain e.κ)) := by
-  rw [termModel.degree_le_of_bounded_shear, termModel.degree_le_of_bounded_shear, Finsupp.prod_mapDomain_index_inj e.κ.injective, map_finsuppProd]
+theorem degree_le_of_bounded_shear (c : m'.κ →₀ ℕ) : m'.generatorMonomial c = e.r (m.generatorMonomial (c.mapDomain e.κ)) := by
+  rw [termModel.generatorMonomial, termModel.generatorMonomial, Finsupp.prod_mapDomain_index_inj e.κ.injective, map_finsuppProd]
   simp only [map_pow, e.hFinMod.1]
 theorem mapDomain_symm_mapDomain (c : m.κ →₀ ℕ) : (c.mapDomain e.κ.symm).mapDomain e.κ = c := by
   rw [← Finsupp.mapDomain_comp, e.κ.self_comp_symm, Finsupp.mapDomain_id]
@@ -50,7 +50,7 @@ theorem dropUnit {f : T'.R} (h : f ∈ m'.A V ⊤) : ∃ a ∈ m.A V ⊤, e.r a 
 def levelA (V : ValuationSubring ℂ) : m.A V ⊤ →+* m'.A V ⊤ := (e.r.toRingHom.comp (Subring.subtype _)).codRestrict _ fun a => up e a.2
 theorem rho2 (η : T'.G) (f : T.R) : T'.ρ η (e.r f) = e.r (T.ρ (e.g η) f) := eq_of_agree_on_eigenvectors fun y => by
   rw [ev_rho, (e.act _).2.2, (e.act _).2.2, ev_rho, (e.act y).2.1, map_inv]
-theorem mem_fixed_bot {T : AuxiliaryBounds} (f : T.R) : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
+theorem mem_fixed_bot {T : AuxiliaryBounds} (f : T.R) : f ∈ T.fixedPoints ⊥ := fun g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
 theorem restrictedStabilizer {η : T'.G} (h : m.EquivariantBasisChanges V m (e.g η)) {f : T'.R} (i : f ∈ m'.B V ⊥) : T'.ρ η f ∈ m'.B V ⊥ :=
   m'.mem_integral_iff.2 ⟨mem_fixed_bot _, m'.isIntegral_map (T'.ρ η : T'.R →+* T'.R) (fun a ha => by
     obtain ⟨a, b, rfl⟩ := dropUnit e ha

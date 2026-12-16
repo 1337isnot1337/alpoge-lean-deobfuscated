@@ -34,8 +34,8 @@ theorem theta_const_eq_translate (h : CellAssignment Ω) (a : V ν) (b : Layered
   exact tsum_congr fun l => by rw [characteristic_quadratic_expand h.1 (a + point2 b) fun i => l i]
 
 theorem trivialAbelianVariety_ne_zero (h : CellAssignment Ω) (hN : Even N) (N₀ : N ≠ 0) (a : V ν) : trivialAbelianVariety N Ω a ≠ 0 := by
-  have e : trivialAbelianVariety N Ω a = mul_vec_eq_of_cm_fixed_torsion N Ω ((N : ℝ)⁻¹ • a) := funext fun b => by
-    rw [theta_const_eq_translate h, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, smul_inv_smul₀ (Nat.cast_ne_zero.2 N₀)]
+  have e : trivialAbelianVariety N Ω a = scaledTranslatedThetaChar N Ω ((N : ℝ)⁻¹ • a) := funext fun b => by
+    rw [theta_const_eq_translate h, Transcendence.K.scaledTranslatedThetaChar, smul_inv_smul₀ (Nat.cast_ne_zero.2 N₀)]
   exact e ▸ h.thetaTorsion_ne_zero hN N₀ _
 
 theorem isSection_theta_const (h : CellAssignment Ω) (hN : Even N) (b : LayeredIndex ν N) : IsWeightedAutomorphic N Ω 1 fun a => trivialAbelianVariety N Ω a b := by

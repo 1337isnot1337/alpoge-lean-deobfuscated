@@ -63,8 +63,8 @@ theorem exists_local_theta_linear_combination : ThetaRatioFunctionExpansion := b
       rw [hP] at hb
       obtain ⟨d, hd⟩ := k b b (Hypotheses.CoordinateFamily.ext (by rw [hj, hb]; exact q))
       obtain ⟨κ, hKappaInj, hκ⟩ := exists_common_theta_series_factor (M := M) s ((M : ℝ) • b)
-      have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * mul_vec_eq_of_cm_fixed_torsion M Ω b c := by
-        rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
+      have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * scaledTranslatedThetaChar M Ω b c := by
+        rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
       have d₀ : d ≠ 0 := fun o => (theta_level_projective_immersion s (even_iff_two_dvd.2 (.trans (by decide) hBound)) hM.ne').2
         (remaining_condition Ω b) (funext fun c => by simpa [o] using congrFun hd c)
       simp only [Function.comp, T.symm_apply_apply, v, s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, mul_assoc,

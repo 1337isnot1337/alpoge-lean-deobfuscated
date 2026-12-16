@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 
@@ -99,7 +99,7 @@ theorem arithmeticAction_mul_apply (routing_lower_bound : GramDeterminantBounds)
   rw [(routing_lower_bound g).1, (routing_lower_bound g).1, (routing_lower_bound g).1, Submonoid.coe_mul, GaloisActionOnDomainPoints.rat_matrix_mul,
     (((routing_lower_bound g).2.2.2 _ ((routing_lower_bound g).2.1 γ).1).2 τ h).2.2 _ ((routing_lower_bound g).2.1 δ).1]
 theorem theta_transform_under_level_group (hA : BoundedThetaActionMatrices) (lv : logT g M) (hM : 0 < M) (c₀ : LayeredIndex g M) {γ : SubFamily g} (h : γ ∈ diagonal_equalizer_stable g M ∧ CongruentMod 4 γ.1 1) {l : ℕ}
-    (hl : 0 < l) : ∃ k : ℕ, ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → ∀ a,
+    (hl : 0 < l) : ∃ k : ℕ, ∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 → ∀ a,
       modular_uniform_below_budget l c₀ (act2 γ.1 τ) a = ex (1 / (8 * M ^ 2)) ^ k * modular_uniform_below_budget l c₀ τ ((γ⁻¹).1 *ᵥ a) := by
   obtain ⟨-, k, hk⟩ := hA g M lv c₀ γ h.1 h.2
   obtain ⟨e, he⟩ : ∃ e, 8 * M ^ 2 = e + 1 := Nat.exists_eq_succ_of_ne_zero (by positivity)
@@ -113,9 +113,9 @@ theorem reduction_eq_of_translation_bounds (theta_congruence_up_to_sign : thetaR
     (channelSide : IsTranslationBound ω U (modular_uniform_below_budget l c₀ τ) O b.1) : GaloisActionOnDomainPoints.rho2 l (adjointKron a) = GaloisActionOnDomainPoints.rho2 l (adjointKron b) := by
   obtain ⟨k, hZero5⟩ := hZero5
   obtain ⟨k', channelSide⟩ := channelSide
-  have hThetaEq : ∀ x, (bound_of_combined_polynomial_families M τ c₀)⁻¹ * hShiftIndep2 (2 * l) τ x = modular_uniform_below_budget l c₀ τ x := fun x => by rw [modular_uniform_below_budget, div_eq_inv_mul]
+  have hThetaEq : ∀ x, (thetaConstantAtLevel M τ c₀)⁻¹ * hShiftIndep2 (2 * l) τ x = modular_uniform_below_budget l c₀ τ x := fun x => by rw [modular_uniform_below_budget, div_eq_inv_mul]
   have h0 : ω ^ k ≠ 0 := pow_ne_zero k fun h => by simp [h] at hValOne5
-  have F := theta_congruence_up_to_sign g l hl ho τ hτ (bound_of_combined_polynomial_families M τ c₀)⁻¹ (ω ^ k' / ω ^ k) O a.1 b.1 h2
+  have F := theta_congruence_up_to_sign g l hl ho τ hτ (thetaConstantAtLevel M τ c₀)⁻¹ (ω ^ k' / ω ^ k) O a.1 b.1 h2
     (by rw [map_div₀, map_pow, map_pow, hValOne5]; simp)
     (fun c => by
       simp only [hThetaEq]
@@ -134,7 +134,7 @@ theorem reduction_eq_of_translation_bounds (theta_congruence_up_to_sign : thetaR
       rwa [hThetaEq, hThetaEq]
   exact reduction_kroneckerConj_eq_of_congr (F.imp (fun h => GaloisActionOnDomainPoints.sameValueAt.of_dvd3 h (Dvd.intro_left _ rfl))
     fun h => GaloisActionOnDomainPoints.sameValueAt.of_dvd3 h (Dvd.intro_left _ rfl))
-theorem tendsto_thetaRatio_along_imag (canonical_height_bound_proof : jacobianIdentity) {β : ℂ → Point3 g} {b : Point3 g} (h : HasTaggedMatrixLimit β b) {c₀ : LayeredIndex g M} (h0 : bound_of_combined_polynomial_families M (sym b) c₀ ≠ 0) (l : ℕ)
+theorem tendsto_thetaRatio_along_imag (canonical_height_bound_proof : jacobianIdentity) {β : ℂ → Point3 g} {b : Point3 g} (h : HasTaggedMatrixLimit β b) {c₀ : LayeredIndex g M} (h0 : thetaConstantAtLevel M (sym b) c₀ ≠ 0) (l : ℕ)
     (a : AuxVar2 g) : Tendsto (fun t : ℝ => modular_uniform_below_budget l c₀ (sym (β (t * I))) a) atTop (𝓝 (modular_uniform_below_budget l c₀ (sym b) a)) :=
   (tendsto_theta_along_imag canonical_height_bound_proof h _).div (tendsto_theta_along_imag canonical_height_bound_proof h _) h0
 
@@ -143,7 +143,7 @@ theorem main_step (routing_lower_bound : GramDeterminantBounds) (canonical_heigh
   obtain ⟨A1, A2⟩ := monoElt g M m n lv L I c₀ T ξ Y J 𝒮 Γ ρ r y β hT hξ C B
   replace A2 := A2 l hl.pos
   have ⟨hPos56, ⟨_, ⟨hM, _⟩, _⟩, _⟩ := lv
-  have pt : ∀ u ∈ upperHalf, FieldInequalityAt I c₀ (zilber_pink_main (β u)) (special_closure_of_analytic_curve (β u)) (β u).2 := fun u hu => (C.periodPoints2 _ (B.2 u hu)).1
+  have pt : ∀ u ∈ upperHalf, FieldInequalityAt I c₀ (zilber_pink_main (β u)) (symTrueBlock (β u)) (β u).2 := fun u hu => (C.periodPoints2 _ (B.2 u hu)).1
   have hBetaIs : Is I X (β u₀).2 t := by
     obtain ⟨-, φ, -, a2⟩ := C.periodPoints2 _ (B.2 _ o.1)
     exact (funext a2 : (β u₀).2 = _) ▸ isTagged_map φ hξ ty
@@ -153,12 +153,12 @@ theorem main_step (routing_lower_bound : GramDeterminantBounds) (canonical_heigh
   obtain ⟨k₂, hTrueIndex⟩ := theta_transform_under_level_group hA lv hM c₀ (C.st true γ) hl.pos
   have hFalseBound : ∀ a, isAlgebraicAlongCurve r y fun u => modular_uniform_below_budget l c₀ (act2 (ρ false γ).1 (zilber_pink_main (β u))) a := fun a =>
     isIntegralAnalytic_congr (mul36 (hPowSum k₁) (A2 _).1) fun u hu => (hFalseIndex _ (pt u hu).1 (pt u hu).2.2.1 a).symm
-  have hTrueBound : ∀ a, isAlgebraicAlongCurve r y fun u => modular_uniform_below_budget l c₀ (act2 (ρ true γ).1 (special_closure_of_analytic_curve (β u))) a := fun a =>
+  have hTrueBound : ∀ a, isAlgebraicAlongCurve r y fun u => modular_uniform_below_budget l c₀ (act2 (ρ true γ).1 (symTrueBlock (β u))) a := fun a =>
     isIntegralAnalytic_congr (mul36 (hPowSum k₂) (A2 _).2) fun u hu => (hTrueIndex _ (pt u hu).2.1 (pt u hu).2.2.2.1 a).symm
   obtain ⟨g1, k₀, hFalseSpec⟩ := hA g M lv c₀ _ (C.st false γ).1 (C.st false γ).2
   obtain ⟨g2, k₃, hTrueSpec⟩ := hA g M lv c₀ _ (C.st true γ).1 (C.st true γ).2
   obtain ⟨hEqFalse, hEqTrue⟩ := C.stab γ _ (B.2 _ o.1)
-  rw [show zilber_pink_main (actFiber γ.1 (β u₀)) = _ from hEqFalse, show special_closure_of_analytic_curve (actFiber γ.1 (β u₀)) = _ from hEqTrue, (pt _ o.1).2.2.2.2.1]
+  rw [show zilber_pink_main (actFiber γ.1 (β u₀)) = _ from hEqFalse, show symTrueBlock (actFiber γ.1 (β u₀)) = _ from hEqTrue, (pt _ o.1).2.2.2.2.1]
   obtain ⟨p1, p2, hPtA, hPtB, -, hPtC⟩ := pt _ o.1
   rcases t with ⟨T₀, c₁⟩ | ⟨Z₀, w, c₁⟩
   · obtain ⟨hKappa, hGammaLe, b, prodB, b1, b2⟩ := hκ rfl
@@ -171,7 +171,7 @@ theorem main_step (routing_lower_bound : GramDeterminantBounds) (canonical_heigh
         GaloisActionOnDomainPoints.congr_iff_limMatrix_eq.1 (congruent_inv (GaloisActionOnDomainPoints.sameValueAt.of_dvd3 g1 hDvdTwiceM))]; simp))
     have hValOne5 : O.valuation (ex (1 / (8 * M ^ 2))) = 1 := ValuationGaloisDescent.valuation_eq_one_of_root_of_unity _ (by positivity) (exp_pow_eq_one hM)
     have rel : ∀ x, O.valuation (modular_uniform_below_budget l c₀ (act2 (ρ false γ).1 (zilber_pink_main (β u₀))) x - ex (1 / (8 * M ^ 2)) ^ (k₁ + k + k₃) *
-        modular_uniform_below_budget l c₀ (act2 (ρ true γ).1 (special_closure_of_analytic_curve (β u₀))) ((ρ true γ * κ * (ρ false γ)⁻¹).1 *ᵥ x)) < 1 := fun x => by
+        modular_uniform_below_budget l c₀ (act2 (ρ true γ).1 (symTrueBlock (β u₀))) ((ρ true γ * κ * (ρ false γ)⁻¹).1 *ᵥ x)) < 1 := fun x => by
       rw [hFalseIndex _ p1 hPtA, Submonoid.coe_mul, Submonoid.coe_mul, ← mulVec_mulVec, ← mulVec_mulVec, pow_add, mul_assoc,
         ← ((hTrueSpec _ p2 hPtB).2.2 l hl.pos).1, pow_add, mul_assoc, ← mul_sub, map_mul, map_pow, hValOne5, one_pow, one_mul]
       generalize ((ρ false γ)⁻¹).1 *ᵥ x = a

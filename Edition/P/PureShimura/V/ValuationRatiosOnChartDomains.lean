@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.centralizerSet
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology
 open Transfer4 (RulePiece digitIndex)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open W (IsBoundedAlgebraic ExplicitAbc AdmissibleExtension)
 open AlgebraicIdempotentExists.Q (le_of_mem_set valuation_le_sup_pow val_le_one_of_isIntegral le_finrank_mul_of_valuation_le)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d k : ℕ} {α β : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} {x y y' : Vec2 D.n ℝ} {v v' : RulePiece p}
@@ -63,7 +63,7 @@ theorem constantLift (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (h : D
   obtain ⟨-, i, e⟩ := pos_valuation (C := C) v m
   have l : ∀ y, v.ν (f y * C.θ 3 y i ^ n) ≤ v.ν (f y) * digitIndex C v y ^ n := fun y => by
     rw [map_mul, map_pow]; exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.ν.nonneg _) (theta_val_le_max v y i) _) (v.ν.nonneg _)
-  rw [e, ← map_pow, ← map_mul, liouvilleBound hBridge3 v (f := fun y => f y * C.θ 3 y i ^ n) ((hLtMulDivSucc.K.first_height_le_second_height D).mul_mem h ((hLtMulDivSucc.K.first_height_le_second_height D).pow_mem
+  rw [e, ← map_pow, ← map_mul, liouvilleBound hBridge3 v (f := fun y => f y * C.θ 3 y i ^ n) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).mul_mem h ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem
     ((C.base 3 three_pos dvd_rfl).1.holomorphic i).1 n)) (fun y q => (l y).trans (b y q)) m m']
   exact l y'
 theorem sq_mul_le_of_two_sided_bound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {R : Vec2 D.n ℝ → ℝ} {A δ : ℝ} {e e' : ℕ} (δ0 : 0 < δ) (b : ∀ y ∈ D.X, 0 < R y ∧ R y ≤ A ∧ 1 ≤ A * R y ∧
@@ -100,10 +100,10 @@ theorem sq_mul_le_of_two_sided_bound (hBridge3 : hLtMulDivSucc.ModelChartReducti
     exact (mul_le_mul_of_nonneg_left ((c y m).1.trans k) δ0.le).trans (c y' m').2
 
 variable (C v k α y) in
-def translationRatio : ℝ := digitIndex C v (translateWitt α y) / (v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y)
+def translationRatio : ℝ := digitIndex C v (translateWitt α y) / (v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y)
 variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
 include cn
-theorem factorial_mul_prod_pos (h : IsBoundedIsogeny D D d α) (m : y ∈ D.X) : 0 < v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y :=
+theorem factorial_mul_prod_pos (h : IsBoundedIsogeny D D d α) (m : y ∈ D.X) : 0 < v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y :=
   mul_pos (pow_pos (v.ν.pos (factor_ne_zero_and_cocycle cn h m).1) k) (pos_valuation v m).1
 theorem coord_ratio_le_and_attained (h : IsBoundedIsogeny D D d α) (m : y ∈ D.X) : (∀ i, v.ν (Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) y) / digitIndex C v y ≤ translationRatio C k α y v) ∧
     ∃ i, translationRatio C k α y v = v.ν (Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) y) / digitIndex C v y := by
@@ -145,7 +145,7 @@ theorem hIgnore (fn : GaloisTransportOfHomomorphisms) {τ x' u u' B} (h : IsBoun
   have co : ∀ {τ y x u}, C.GaloisCompatibleData τ y x u → LinearGroup.IsCoherentSeq u := fun m => (C.wf _ _ _ _ m).2.2.2.1
   have hExistsRightInverse : ∀ {y x u}, C.GaloisCompatibleData τ y x u → ∃ w, LinearGroup.IsCoherentSeq w ∧ LinearGroup.smooth_hypersurfaces_result u * LinearGroup.smooth_hypersurfaces_result w = 1 := fun m => (C.inv _ _ _ _ m).imp fun w k =>
     ⟨co k.1, mul_eq_one_comm.1 ((LinearGroup.limMatrix_mul _ _).symm.trans ((LinearGroup.limMatrix_eq_of_congr k.2).trans LinearGroup.limMatrix_const_one))⟩
-  have it : ∀ {y x u y' x' u' α β B}, C.GaloisCompatibleData τ y x u → C.GaloisCompatibleData τ y' x' u' → LinearGroup.smooth_hypersurfaces_result u' * LinearGroup.mul_le_shifted_ack_pow β = LinearGroup.mul_le_shifted_ack_pow α * LinearGroup.smooth_hypersurfaces_result u → Transfer4.queryKey B = (d : ℚ) • β →
+  have it : ∀ {y x u y' x' u' α β B}, C.GaloisCompatibleData τ y x u → C.GaloisCompatibleData τ y' x' u' → LinearGroup.smooth_hypersurfaces_result u' * LinearGroup.ratMatrixToAlgebra β = LinearGroup.ratMatrixToAlgebra α * LinearGroup.smooth_hypersurfaces_result u → Transfer4.queryKey B = (d : ℚ) • β →
       ∃ A, Transfer4.queryKey A = (d : ℚ) • α := fun {_ _ _ _ _ _ _ _ B} m m' l b => by
     obtain ⟨w, hWAdmissible, periodVector3⟩ := hExistsRightInverse m
     exact (LinearGroup.exists_int_of_limMatrix_eq_rat (((co m').mul (.const B)).mul hWAdmissible) (by
@@ -158,7 +158,7 @@ theorem hIgnore (fn : GaloisTransportOfHomomorphisms) {τ x' u u' B} (h : IsBoun
   have l' := (LinearGroup.ratCongr_iff_limMatrix_intertwines (co m') (co m)).1 c2
   obtain ⟨w, -, periodVector3⟩ := hExistsRightInverse m'
   have e : α * α' = 1 := LinearGroup.injective_restrict (by
-    rw [LinearGroup.ratEmbed_mul, ← mul_one (LinearGroup.mul_le_shifted_ack_pow α'), ← periodVector3, ← mul_assoc (LinearGroup.mul_le_shifted_ack_pow α'), ← l', ← mul_assoc, ← mul_assoc, ← l, mul_assoc (LinearGroup.smooth_hypersurfaces_result u'), ← LinearGroup.ratEmbed_mul,
+    rw [LinearGroup.ratEmbed_mul, ← mul_one (LinearGroup.ratMatrixToAlgebra α'), ← periodVector3, ← mul_assoc (LinearGroup.ratMatrixToAlgebra α'), ← l', ← mul_assoc, ← mul_assoc, ← l, mul_assoc (LinearGroup.smooth_hypersurfaces_result u'), ← LinearGroup.ratEmbed_mul,
       admissible_mul_inv h, LinearGroup.ratEmbed_one, mul_one, periodVector3])
   obtain rfl := inv_eq_right_inv e
   obtain ⟨A, a⟩ := it m m' l b

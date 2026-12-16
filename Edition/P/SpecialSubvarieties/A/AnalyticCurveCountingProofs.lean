@@ -19,7 +19,7 @@ open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Metric Pur
 open PureShimuraBounds2 (A ScaleAtLeast65536 isBoundedDatum LevelFunction MonotoneWithAckermannLowerBound hxPolar)
 open PureShimuraBounds2.Setup6 (segmentProfile constantLift standardProductBasis up)
 open MixedShimura3.N (GaussianFiltrationData UniformPowerComparison degreePair comparison_iff slice_and_transcendence_of_curve)
-open MixedShimura3.J (conj_mul_eq2 b2 secondBlock_blockDiag)
+open MixedShimura3.J (blockDiagonalPair b2 secondBlock_blockDiag)
 open PureShimura2.N.HeightCounting (hyPos)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r g' r' M k e N R R' : ℕ} {B : MixedDatum g} {B' : MixedDatum g'} {F : ℕ → ℕ} {S : Scheme2} {D : Datum2}
@@ -48,7 +48,7 @@ theorem jordan_bounded_at_scale (a : OptimalSubvarietyInputs) (prod_pow_bounds :
   have p : (0 : ℝ) < Siegel2.N.reduce2 g := by unfold Siegel2.N.reduce2; positivity
   have q : (Siegel2.N.reduce2 g : ℝ) ≤ F R := Nat.cast_le.2 ((ZilberPink3.S.dimension_constant_le_E_one b (le_self_add.trans l)).trans (iterate_bound_step (m := 0) inducedMap b le_rfl))
   exact ⟨h.1, (a.G.f.hTangentLift _).2.1 _ _ _ (one_div_pos.2 (p.trans_le q)) (one_div_le_one_div_of_le p q) ((prod_pow_bounds g).2 _ h.2.1), h.2.2⟩
-theorem composed_coordinate_bound_le_ack (inducedMap : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 k) (h1 : g + r ≤ k) (h2 : B.E.n ≤ k) : ∃ m, (∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.prod_mul_pow_eq_prod_updates U T < m) ∧
+theorem composed_coordinate_bound_le_ack (inducedMap : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 k) (h1 : g + r ≤ k) (h2 : B.E.n ≤ k) : ∃ m, (∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.periodGraphPairRank U T < m) ∧
     (m + m + 2) * 3 ≤ F k ∧ Fintype.card (MixedShimura3.N.LayeredIndex B r) ≤ F k ∧ m * m * (F (F k) * k) ≤ F (F (F k)) := by
   have m1 : 4 * ((g + r) * (g + r)) + 1 ≤ A 3 k := PureShimuraBounds2.Setup6.ad b (segmentProfile b (constantLift b (by norm_num)) (segmentProfile b (j := 0) h1 h1)) (constantLift b (by norm_num))
   have rho_inv_mul_rho := segmentProfile b (PureShimuraBounds2.Setup6.ad b (j := 0) h1 h1) (PureShimuraBounds2.Setup6.ad b (j := 0) h1 h1)
@@ -61,7 +61,7 @@ theorem composed_coordinate_bound_le_ack (inducedMap : MonotoneWithAckermannLowe
     ((up (PureShimuraBounds2.Setup6.ad b (segmentProfile b rho_inv_mul_rho rho_inv_mul_rho) (segmentProfile b (standardProductBasis h2) (standardProductBasis h2)))).trans (inducedMap.le k)),
     (up (segmentProfile b2 (segmentProfile b2 (j := 0) base_ad_cube_mul_vec base_ad_cube_mul_vec) (segmentProfile b2 (j := 0) le_rfl (l1.trans routing_lower_bound)))).trans (inducedMap.le _)⟩
   · have hFinrankLe : MixedShimura2.exists_lift_embedding U T ≤ (g + r) * (g + r) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix])
-    have r1 : MixedShimura2.prod_mul_pow_eq_prod_updates U T ≤ 4 * ((g + r) * (g + r)) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
+    have r1 : MixedShimura2.periodGraphPairRank U T ≤ 4 * ((g + r) * (g + r)) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
     omega
   · simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, le_refl]
 
@@ -81,12 +81,12 @@ theorem SymplecticGrowth.arithmetic_action_preserves_curve {j : B.P r → B'.P r
 theorem id_lift : SymplecticGrowth fun x : B.P r => x := ⟨fun _ => id, fun _ _ => id, fun i => ⟨.inl i, fun _ _ => rfl⟩, fun i => ⟨i, fun _ _ => rfl⟩⟩
 variable (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs)
 include a b
-theorem diagonal_slice_embedding {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n} (q : LinearGroup.IsProductDatum e) {s : B.P r} (hs : s ∈ B.X r) : SymplecticGrowth (conj_mul_eq2 e s) := by
-  have k : ∀ i, ∀ x ∈ B.X r, lexKey (conj_mul_eq2 e s x) (.inr (e i)) = Sum.elim (B.D.co B.D.y₀ s.2) (B.D.co B.D.y₀ x.2) i := fun i x m => by
+theorem diagonal_slice_embedding {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n} (q : LinearGroup.IsProductDatum e) {s : B.P r} (hs : s ∈ B.X r) : SymplecticGrowth (blockDiagonalPair e s) := by
+  have k : ∀ i, ∀ x ∈ B.X r, lexKey (blockDiagonalPair e s x) (.inr (e i)) = Sum.elim (B.D.co B.D.y₀ s.2) (B.D.co B.D.y₀ x.2) i := fun i x m => by
     change B₂.D.co B₂.D.y₀ (hJT e s.2 x.2) (e i) = _
     rw [base_point_concat q, co_concat q b.ch hyPos hs.2 hyPos m.2, concat_apply_equiv]
-  have k' : ∀ i j, ∀ x ∈ B.X r, lexKey (conj_mul_eq2 e s x) (.inl (MixedShimura2.blockIndexEquiv g r g r i, MixedShimura2.blockIndexEquiv g r g r j)) = Matrix.fromBlocks s.1 0 0 x.1 i j :=
-    fun i j x _ => by simp [lexKey, MixedShimura2.pairEntry, conj_mul_eq2, MixedShimura2.reindexedBlockDiagonal]
+  have k' : ∀ i j, ∀ x ∈ B.X r, lexKey (blockDiagonalPair e s x) (.inl (MixedShimura2.blockIndexEquiv g r g r i, MixedShimura2.blockIndexEquiv g r g r j)) = Matrix.fromBlocks s.1 0 0 x.1 i j :=
+    fun i j x _ => by simp [lexKey, MixedShimura2.pairEntry, blockDiagonalPair, MixedShimura2.reindexedBlockDiagonal]
   refine ⟨fun x m => ⟨((a.l.orbitEquiv g r g r).1 _ _).1.2 ⟨hs.1, m.1⟩, (q.2.1 _ _).2 ⟨hs.2, m.2⟩⟩, fun x y h => Prod.ext
     ((secondBlock_blockDiag s.1 x.1).symm.trans ((congrArg (fun z => b2 z.1) h).trans (secondBlock_blockDiag _ _))) ((concat_right_part (e := e) s.2 x.2).symm.trans
       ((congrArg (fun z i => z.2 (e (.inr i))) h).trans (concat_right_part (e := e) s.2 y.2))), ?_, ?_⟩
@@ -104,8 +104,8 @@ theorem exists_curve_in_zero_locus_of_card_gt (routing_lower_bound : SpecialLoca
     (h2 : B'.E.n ≤ k) {T : Finset (B.P r)} {l : B.P r → B'.L r'} {f : β → MvPolynomial (MixedShimura2.PreservesUpper g r M × κ) ℂ} (e0 : 0 < e) (e1 : e ≤ k)
     (n1 : 1 ≤ N) (hf : ∀ i, GrowthBounds.CoordDual Set.univ (F k) (f i)) (hT : ∀ p ∈ T, ZilberPink3.JordanSl2Decomposition p.1 ∧ 𝔉 p.2 ∧ p ∈ B.X r ∧ IsAdmissibleExtension (l p) (j p) ∧
       (∀ i, eval (stateAt (MixedShimura2.co M) θ p) (f i) = 0) ∧ ∃ v, GaussianFiltrationData (l p) (k * N ^ k) v) (hc : F (F (F k)) * (N : ℝ) ^ (1 / (e : ℝ)) < T.card) :
-    ∃ p ∈ T, ∃ p' ∈ T, ∃ x : ℂ → B.P r, LocalModelGrowth x ∧ x 0 = p ∧ j p ∈ scheme_bound_of_auxiliary_inputs (l p') (j p') ∧
-      (∀ t ∈ ball (0 : ℂ) 1, ∀ i, eval (stateAt (MixedShimura2.co M) θ (x t)) (f i) = 0) ∧ ∀ 𝔨, TorsionMatrixCompatibility 𝔨 (j p) → (∀ t ∈ ball (0 : ℂ) 1, j (x t) ∈ scheme_bound_of_auxiliary_inputs 𝔨 (j p)) →
+    ∃ p ∈ T, ∃ p' ∈ T, ∃ x : ℂ → B.P r, LocalModelGrowth x ∧ x 0 = p ∧ j p ∈ pairedLocus (l p') (j p') ∧
+      (∀ t ∈ ball (0 : ℂ) 1, ∀ i, eval (stateAt (MixedShimura2.co M) θ (x t)) (f i) = 0) ∧ ∀ 𝔨, TorsionMatrixCompatibility 𝔨 (j p) → (∀ t ∈ ball (0 : ℂ) 1, j (x t) ∈ pairedLocus 𝔨 (j p)) →
         Siegel2.HasTranscendenceDegreeAtMost (1 + hFinMod (𝔨 ⊓ l p') (j p)) fun t => lexKey (x t) := by
   obtain ⟨m, hm, m1, rho_inv_mul_rho, base_ad_cube_mul_vec⟩ := composed_coordinate_bound_le_ack inducedMap scaledBoxBudget h1 h2
   obtain ⟨μ, T', s1, s2, mulVec_eq_zero_of_det_ne_zero⟩ := MixedShimura2.N.exists_subset_card_gt_of_cover (fun _ : Fin m × Fin m => ((F (F k) * k : ℕ) : ℝ)) (fun μ p => degreePair (l p) (j p) = (μ.1.1, μ.2.1))
@@ -163,7 +163,7 @@ theorem paired_curve_counting_holds (routing_lower_bound : SpecialLocalParametri
   exact exists_curve_in_zero_locus_of_card_gt a b l1 rel inducedMap routing_lower_bound (diagonal_slice_embedding a b q ⟨hGeneric.1, hSum.choose_spec.2.1⟩) (hFiniteType3.trans (by omega)) hSubstInv (by omega) (by omega) e0 (by omega) n1
     (fun k => ⟨(hf k).1.imp fun _ h => ⟨h.1.trans mulVec_eq_zero_of_det_ne_zero, h.2⟩, (hf k).2⟩) (fun p m =>
       let ⟨t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both⟩ := hT p m
-      ⟨t1, level_function_mono2 a t2 hFiniteType3 mulVec_eq_zero_of_det_ne_zero, ⟨t1.1, t2.choose_spec.2.1⟩, hEstimate13, all_statements_of_orthogonal_to_both, dt _ _ _ _ (by omega) (bounded_mono240 hQ (by omega)) N _ (conj_mul_eq2 e₂ s p) n1
+      ⟨t1, level_function_mono2 a t2 hFiniteType3 mulVec_eq_zero_of_det_ne_zero, ⟨t1.1, t2.choose_spec.2.1⟩, hEstimate13, all_statements_of_orthogonal_to_both, dt _ _ _ _ (by omega) (bounded_mono240 hQ (by omega)) N _ (blockDiagonalPair e₂ s p) n1
         (((a.l.orbitEquiv g _ g _).1 _ _).2.1 _ (jordan_bounded_at_scale a prod_pow_bounds inducedMap hFiniteType3 h1 hGeneric) (jordan_bounded_at_scale a prod_pow_bounds inducedMap hFiniteType3 h1 t1)) (gatherAt.1 _ _ _ e₂ R _ _ q hDegree15.2.1 hDegree15.2.1 hSum t2) hEstimate13 zilber_pink_of_orthogonal_to_both⟩)
     ((mul_le_mul_of_nonneg_right hIterAux5 (by positivity)).trans_lt hc)
 theorem smallPointCounting_iterate (fx : BoundedComplexityFiniteness) : SmallPointCounting (hxPolar F) S := fun g M lv i _ R hDegree15 l V T ⟨𝒢, hf, hV⟩ hT hc => by

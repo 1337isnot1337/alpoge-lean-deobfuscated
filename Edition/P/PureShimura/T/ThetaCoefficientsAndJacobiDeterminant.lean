@@ -37,9 +37,9 @@ def slotDegree (α : SquareMatrix D.n ℚ) (k : ℕ) (ϑ : κ → Vec2 D.n ℝ �
 
 theorem update_swap_eq_mul_trace (cn : ProjectiveThetaImageInvariance) (sl : SL) (c : ThetaCoordinateChange D) {α : SquareMatrix D.n ℚ} (h : D.EquivariantBasisChanges D α) {y : Vec2 D.n ℝ} (hy : y ∈ D.X)
     (e : realMatrix α *ᵥ y = y) (k : ℕ) {ϑ : κ → Vec2 D.n ℝ → ℂ} (o : ∀ i, D.IsHolomorphicAtIdentity (ϑ i)) {j : κ} (z : ϑ j y ≠ 0) (I : Fin (c.N + 1) → κ) :
-    (local_constancy_of_analytic_ring c (ϑ ∘ I) y ≠ 0 → local_constancy_of_analytic_ring c (slotDegree α k ϑ ∘ fun i => (I i, j)) y ≠ 0) ∧
-      ∑ i, local_constancy_of_analytic_ring c (slotDegree α k ϑ ∘ Function.update (fun i => (I i, j)) i (j, I i)) y =
-        local_constancy_of_analytic_ring c (slotDegree α k ϑ ∘ fun i => (I i, j)) y * (1 + (α.map (Rat.cast : ℚ → ℂ) * D.pm y).trace) := by
+    (chartJetDet c (ϑ ∘ I) y ≠ 0 → chartJetDet c (slotDegree α k ϑ ∘ fun i => (I i, j)) y ≠ 0) ∧
+      ∑ i, chartJetDet c (slotDegree α k ϑ ∘ Function.update (fun i => (I i, j)) i (j, I i)) y =
+        chartJetDet c (slotDegree α k ϑ ∘ fun i => (I i, j)) y * (1 + (α.map (Rat.cast : ℚ → ℂ) * D.pm y).trace) := by
   obtain ⟨m1, hPreimage, -⟩ := c.bij.2 y hy
   obtain ⟨hSlice, hAnalytic, tr⟩ := (sl D α h).2 c y hy
   have d := fun f (a : D.IsHolomorphicAtIdentity f) => (((holomorphic_iff_chart c).1 a).differentiableAt (c.op.1.mem_nhds m1)).hasFDerivAt
@@ -68,7 +68,7 @@ theorem update_swap_eq_mul_trace (cn : ProjectiveThetaImageInvariance) (sl : SL)
       (μ := fun w => ϑ j y * μ w + s * l j (T w)) (fun i => v0 _) fun i w => by rw [one_mulVec]; exact v1 _ w
     rw [det_one, mul_one, hl] at this
     exact fun a => this.trans_ne (mul_ne_zero (pow_ne_zero _ (mul_ne_zero z s0)) a)
-  · have := sum_det_updateRow_eq_det_mul_trace (FunctionalTranscendence.WronskianJacobian.local_constancy_of_analytic_ring (fun i => slotDegree α k ϑ (I i, j) y)
+  · have := sum_det_updateRow_eq_det_mul_trace (FunctionalTranscendence.WronskianJacobian.augmentedFunctionalMatrix (fun i => slotDegree α k ϑ (I i, j) y)
       fun i => fderiv ℂ (fun v => slotDegree α k ϑ (I i, j) (c.pt v)) (c.cd y)) (FunctionalTranscendence.WronskianJacobian.matrixBlock 1 (fun q => (s * l j (Pi.single q 1) +
         ϑ j y * μ (Pi.single q 1) - (ϑ j y * μ (T (Pi.single q 1)) + s * l j (T (T (Pi.single q 1))))) / (ϑ j y * s))
           (LinearMap.toMatrix' T.toLinearMap))

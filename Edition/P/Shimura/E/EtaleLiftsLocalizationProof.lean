@@ -17,7 +17,7 @@ open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring 
 open Siegel2.uniformHeightOrSubspace (IsHeightBounded3 complexify2 IsSpanQuotient upper_companion)
 open Siegel2.F (embed2)
 open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair IsEquivariantSheetCover SubFamily)
-open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero ht LaurentPoly isInertConjugate)
+open MixedShimura2.Special2 (coordinateRatio ht LaurentPoly isInertConjugate)
 open Classical in
 def ValuationTowerBound : Prop := ForAllLevels fun D C ζ => ∀ (m₀ n N e M X : ℕ) (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (j : K →+* ℂ)
   (Ψ : Finset K) (t : Fin n → K) (b : Option (Fin (C.r 3)) → K) c₀, ∀ p ∈ D.X, 0 < N → 0 < e → 0 < M → C.θ 3 p c₀ ≠ 0 →
@@ -91,13 +91,13 @@ theorem etale_lifts_under_localization_holds (theta_values_galois_transform : Ga
       rw [Nat.cast_mul, mul_assoc, hu, ← map_natCast i, ← map_mul,
         show intPolyEval (fun r => i (t r)) = i.comp (intPolyEval t) from RingHom.ext fun f => (map_aeval8 i t f).symm, ← Polynomial.hom_eval₂, eq, map_zero]
   generalize e * (P + Y) * (P + Y) + (P + Y) + (c1 + N * M + 1) = Y' at h4 hRSpec hRBound
-  generalize hDataZ : mem_roots_map_of_eval_eq_zero (mem_roots_map_of_eval_eq_zero Y') + 1 + ((n ^ n * Y') ^ Fintype.card (Fin (C.r 3)) * Y') ^ 2 = Z at h4
+  generalize hDataZ : scaledRootBound (scaledRootBound Y') + 1 + ((n ^ n * Y') ^ Fintype.card (Fin (C.r 3)) * Y') ^ 2 = Z at h4
   rw [← Nat.cast_pow] at hRBound
-  have S : HasLocalProductExpansion Λ I.c₀ p Ψ t N e M ((N * M) ^ mem_roots_map_of_eval_eq_zero Y') a i J T (fun o => i (b o) / M) V := ⟨hm, hz, hp, p0, tow, hT, mon, M0,
+  have S : HasLocalProductExpansion Λ I.c₀ p Ψ t N e M ((N * M) ^ scaledRootBound Y') a i J T (fun o => i (b o) / M) V := ⟨hm, hz, hp, p0, tow, hT, mon, M0,
     mul_pos e0 Nat.card_pos, fun o => ⟨ju o, (h1 o).imp (fun h => by rw [h, map_zero, zero_div]) fun h => ⟨_, h, hu o⟩⟩,
     fun z => ⟨(hV z).1, (hRBound _ (hV z).2).1⟩⟩
   have key : ∀ z : Λ.A × Λ.A, ∃ N' : ℕ, 0 < N' ∧ N' ≤ 2 ^ (Z * Z * (Z * Z) + (Z + 1) * Z) ∧ (V z.1 ≠ V z.2 →
-      ∃ (Q : Polynomial (MvPolynomial _ ℤ)) (μ : _ →₀ ℕ), Q.eval₂ (intPolyEval T) (((N * M) ^ mem_roots_map_of_eval_eq_zero Y' : ℕ) * (V z.1 - V z.2)) = 0 ∧
+      ∃ (Q : Polynomial (MvPolynomial _ ℤ)) (μ : _ →₀ ℕ), Q.eval₂ (intPolyEval T) (((N * M) ^ scaledRootBound Y' : ℕ) * (V z.1 - V z.2)) = 0 ∧
         μ.degree = (Q.coeff 0).totalDegree ∧ N' = ((∏ i, (μ i).factorial : ℕ) * (Q.coeff 0).coeff μ).natAbs) := fun z => by
     by_cases h : V z.1 = V z.2
     · exact ⟨1, one_pos, Nat.one_le_two_pow, fun a => (a h).elim⟩

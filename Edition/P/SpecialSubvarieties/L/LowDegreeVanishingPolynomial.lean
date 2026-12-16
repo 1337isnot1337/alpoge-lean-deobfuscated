@@ -27,7 +27,7 @@ theorem exists_low_degree_vanishing_poly (f : IsTrivialOn) {A κ : Type} [Fintyp
   obtain ⟨hSMem, hDefect⟩ := hS.sub S h
   have cl := ((f.hBinaryInput A κ X θ).1 S hSMem.1).2.1 _ hDefect
   have sub : S ⊆ X := by obtain ⟨T, -, e⟩ := cl; rw [e]; exact Set.sep_subset _ _
-  have hClosedS : ∀ τ ∈ S, compare_of_coordinate_dependence X θ AlgNumbers τ ⊆ S := fun τ hτ y hy => by
+  have hClosedS : ∀ τ ∈ S, pointClosureOver X θ AlgNumbers τ ⊆ S := fun τ hτ y hy => by
     obtain ⟨T, hT, e⟩ := cl
     rw [e] at hτ ⊢
     exact ⟨hy.1, fun u hu => hy.2 u (hT hu) (hτ.2 u hu)⟩

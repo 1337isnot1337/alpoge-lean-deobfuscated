@@ -103,7 +103,7 @@ theorem exists_conj_intertwining_exp_ad (s : D.Sub V) (m : Y ∈ project2 V) (h 
   rw [ratToComplex_eq_ofReal, ← complexify_mulVec2]
   simp only [e, one_smul, zero_smul, NormedSpace.exp_zero, one_mulVec] at this
   exact this
-theorem AuxiliaryBounds.move (a : D.IsAdmissibleExtension V y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs V y) (h : IsLieRepresentation D.L R (degreeBlock V)) (t : AuxiliaryBounds D.L R (degreeBlock V) x) : AuxiliaryBounds D.L R (degreeBlock V) y := fun σ => by
+theorem AuxiliaryBounds.move (a : D.IsAdmissibleExtension V y) (m : x ∈ D.subspaceSlice V y) (h : IsLieRepresentation D.L R (degreeBlock V)) (t : AuxiliaryBounds D.L R (degreeBlock V) x) : AuxiliaryBounds D.L R (degreeBlock V) y := fun σ => by
   obtain ⟨Y, o, rfl⟩ := (DomainOrbitGeometry.orbit_eq_exp_image D V y (compatible_of_admissible a) x).1 m
   obtain ⟨X, sq, e⟩ := t σ
   obtain ⟨G, G', g1, g2⟩ : ∃ G G', G' * G = 1 ∧ ∀ b ∈ degreeBlock V, G' * R (σ ∘ ((exp (ad D.L ℝ Y)).map ofReal *ᵥ b)) * G = R (σ ∘ b) := by

@@ -91,7 +91,7 @@ theorem combined_bound_at_level_seventy (overflow_le_bucket_capacity : F.Special
   have E2 : 2 ≤ E := by linarith
   have hTwoLeEPow : 2 ≤ E ^ p := E2.trans (hELePow (by omega))
   have hRPos6 := ok.1
-  have hBetaMemX : ∀ {b : SubmoduleReindexing g}, b.bounded_descent_of_flatness → ∀ t ∈ closedBall b.c (b.R / 18), b.β t ∈ g.X := fun o t h =>
+  have hBetaMemX : ∀ {b : SubmoduleReindexing g}, b.IsAnalyticDisc → ∀ t ∈ closedBall b.c (b.R / 18), b.β t ∈ g.X := fun o t h =>
     o.2.2 (closedBall_subset_ball (by linarith [o.1]) h)
   have cc : a.c ∈ closedBall a.c (a.R / 18) := mem_closedBall_self (by linarith)
   have hBallBound : ∀ (j : ℕ) b, (j + 1 : ℝ) ≤ (2 * c₂ + 2) * Y → RelChain IntegralAdjoints j a b → ∀ t ∈ closedBall b.c (b.R / 18),

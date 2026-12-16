@@ -15,7 +15,7 @@ open Matrix Complex PureShimura2 PureShimura2.H PureShimura2.H.U Siegel2.Frobeni
 open MvPolynomial (aeval eval monomial)
 open Siegel2.F (embed2)
 open Siegel2.uniformHeightOrSubspace (IsValuationCompatible bracket2)
-open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero ht LaurentPoly isInertConjugate WeightedTensor ValuationDominationCountStatement)
+open MixedShimura2.Special2 (coordinateRatio ht LaurentPoly isInertConjugate WeightedTensor ValuationDominationCountStatement)
 open scoped IntermediateField
 
 section
@@ -238,8 +238,8 @@ theorem height_gap_alternative_of_bounds : MainStepReduction2 := by
   have top : ∀ t, (P : ℝ) ^ d t ≤ A ^ (4 * (d false + d true)) := fun t => (pow_le_pow_left₀ P0.le p2 _).trans (by
     rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by cases t <;> omega))
   have t0 := pow_nonneg (show 0 ≤ A by linarith) (4 * (d false + d true))
-  have key : ∀ t : Bool, LaurentPoly k (fun O => (errorSubspace (S.C D) y O ↔ ¬ t) ∧ (t → isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y')) O ∧
-      y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y})) (2 * (ht ξ / P) + A ^ (4 * (d false + d true))) := fun t => by
+  have key : ∀ t : Bool, LaurentPoly k (fun O => (errorSubspace (S.C D) y O ↔ ¬ t) ∧ (t → isInertConjugate (coordinateRatio ((S.C D).θ 3 y)) (coordinateRatio ((S.C D).θ 3 y')) O ∧
+      y' ∉ orbitSet (D.level2 3) {y})) (2 * (ht ξ / P) + A ^ (4 * (d false + d true))) := fun t => by
     obtain ⟨ℱ, f1, f2, hFamilyProp⟩ := sp t y y' k ξ P pt hy' BinaryPolynomial2
     have hd := hd t P BinaryPolynomial2
     have hOneLePPow : 1 ≤ P ^ c t := Nat.one_le_pow _ _ (by omega)

@@ -22,17 +22,17 @@ variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {ρ κ κ' : Type} [
 
 theorem span_fromCols_eq_sup (v : Matrix ρ κ R) (v' : Matrix ρ κ' R) (U : κ → M.Sub Unit)
     (U' : κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (Matrix.fromCols v v') (Sum.elim U U') = span_bounded_elements_eq_top v U ⊔ span_bounded_elements_eq_top v' U' := by
-  simp only [span_bounded_elements_eq_top, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
+    columnImageSpan (Matrix.fromCols v v') (Sum.elim U U') = columnImageSpan v U ⊔ columnImageSpan v' U' := by
+  simp only [columnImageSpan, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
 
 theorem span_pointwise_sup (v : Matrix ρ κ R) (U U' : κ → M.Sub Unit) :
-    span_bounded_elements_eq_top v (fun i => U i ⊔ U' i) = span_bounded_elements_eq_top v U ⊔ span_bounded_elements_eq_top v U' := by
-  simp only [span_bounded_elements_eq_top, mapVector, map_sup2]
+    columnImageSpan v (fun i => U i ⊔ U' i) = columnImageSpan v U ⊔ columnImageSpan v U' := by
+  simp only [columnImageSpan, mapVector, map_sup2]
   rw [← Finset.sup_sup]
   rfl
 
-theorem span_const_eq_pow {v : Matrix ρ κ R} (h : IsRightInvertible v) (V : M.Sub Unit) : span_bounded_elements_eq_top v (fun _ => V) =
+theorem span_const_eq_pow {v : Matrix ρ κ R} (h : IsRightInvertible v) (V : M.Sub Unit) : columnImageSpan v (fun _ => V) =
     V.pow ρ := by
   have e : Sub.stack (fun _ : κ => V) = V.pow (Unit × κ) := ext2 fun x => by
     rw [mem_pi2, mem_step_iff_fixed, Prod.forall]
@@ -42,7 +42,7 @@ theorem span_const_eq_pow {v : Matrix ρ κ R} (h : IsRightInvertible v) (V : M.
   refine map_pow_of_isRightInvertible ⟨fun q j => s q.2 j, fun j j' => ?_⟩ V
   simp [← hs j j', Fintype.sum_prod_type, HMul.hMul, dotProduct]
 
-private theorem span_const_le_pow (v : Matrix ρ κ R) (V : M.Sub Unit) : span_bounded_elements_eq_top v (fun _ => V) ≤ V.pow ρ :=
+private theorem span_const_le_pow (v : Matrix ρ κ R) (V : M.Sub Unit) : columnImageSpan v (fun _ => V) ≤ V.pow ρ :=
   Finset.sup_le fun i _ => by
     have h := map_pow_le (M := M) (Matrix.of fun j (_ : Unit) => v j i) V
     rwa [pow_unit] at h
@@ -90,7 +90,7 @@ theorem pairSub_origin_zero : R.pairSub (τ.o, 0) = R.CoordPolynomial 0 := by
   simp [pairSub, CoordPolynomial, U_shift_zero]
 
 theorem rel_span_sup_level_pow {φ φ' : ℝ} (h : φ ≤ φ') (v : Matrix ρ κ ℤ) (l : κ → T) :
-    R.N.rel (span_bounded_elements_eq_top v (fun i => R.U (l i)) ⊔ (R.CoordPolynomial φ).pow ρ) ((R.CoordPolynomial φ').pow ρ) =
+    R.N.rel (columnImageSpan v (fun i => R.U (l i)) ⊔ (R.CoordPolynomial φ).pow ρ) ((R.CoordPolynomial φ').pow ρ) =
       ENNReal.ofReal (τ.r φ v l + Fintype.card ρ * (φ' - φ)) := by
   classical
   have hWitness := R.value φ' (Matrix.fromCols v (1 : Matrix ρ ρ ℤ)) (Sum.elim l fun _ => τ.sh (-φ) τ.o)
@@ -99,7 +99,7 @@ theorem rel_span_sup_level_pow {φ φ' : ℝ} (h : φ ≤ φ') (v : Matrix ρ κ
 theorem rel_level_pow {φ φ' : ℝ} (h : φ ≤ φ') :
     R.N.rel ((R.CoordPolynomial φ).pow ρ) ((R.CoordPolynomial φ').pow ρ) = ENNReal.ofReal (Fintype.card ρ * (φ' - φ)) := by
   have h' := R.rel_span_sup_level_pow h (0 : Matrix ρ Empty ℤ) Empty.elim
-  rwa [τ.rank_empty_columns, zero_add, span_bounded_elements_eq_top, Finset.univ_eq_empty, Finset.sup_empty, bot_sup_eq] at h'
+  rwa [τ.rank_empty_columns, zero_add, columnImageSpan, Finset.univ_eq_empty, Finset.sup_empty, bot_sup_eq] at h'
 
 theorem rel_level {φ φ' : ℝ} (h : φ ≤ φ') : R.N.rel (R.CoordPolynomial φ) (R.CoordPolynomial φ') = ENNReal.ofReal (φ' - φ) := by
   simpa [pow_unit] using R.rel_level_pow (ρ := Unit) h
@@ -118,7 +118,7 @@ theorem rel_U_level (φ : ℝ) (l : T) :
   rwa [span_const_eq_pow ho, pow_unit, pow_unit] at h
 
 theorem rel_span_pairSub_shift (ϑ φ : ℝ) (v : Matrix ρ κ ℤ) (a : κ → T × ℝ) :
-    R.N.rel (span_bounded_elements_eq_top v fun i => R.pairSub (τ.shiftPair ϑ (a i))) ((R.CoordPolynomial (φ - ϑ)).pow ρ) =
+    R.N.rel (columnImageSpan v fun i => R.pairSub (τ.shiftPair ϑ (a i))) ((R.CoordPolynomial (φ - ϑ)).pow ρ) =
       ENNReal.ofReal (τ.r φ (Matrix.fromCols v v)
           (Sum.elim (fun i => (a i).1) fun i => τ.sh (-(a i).2) τ.o)) := by
   have hWitness := R.value (φ - ϑ) (Matrix.fromCols v v)
@@ -215,11 +215,11 @@ theorem pairModel_level_pow (φ : ℝ) (ρ : Type) [Fintype ρ] : R.pairModel.pa
   exact congrArg _ ((R.pairSub_shiftPair_origin _).trans (by rw [neg_neg]))
 
 theorem volume_span_sup_level (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → T) :
-    R.pairModel.pairModel2.volume3 (span_bounded_elements_eq_top v (fun i => R.U (l i)) ⊔ (R.CoordPolynomial φ).pow ρ) =
+    R.pairModel.pairModel2.volume3 (columnImageSpan v (fun i => R.U (l i)) ⊔ (R.CoordPolynomial φ).pow ρ) =
         τ.r φ v l - Fintype.card ρ * φ := by
   classical
   have hO : R.pairSub (τ.sh (-φ) τ.o, φ) = R.CoordPolynomial φ := sup_idem _
-  have hA : span_bounded_elements_eq_top v (fun i => R.U (l i)) ⊔ (R.CoordPolynomial φ).pow ρ ∈ R.pairModel.pairModel2.L ρ := by
+  have hA : columnImageSpan v (fun i => R.U (l i)) ⊔ (R.CoordPolynomial φ).pow ρ ∈ R.pairModel.pairModel2.L ρ := by
     have e := span_fromCols_eq_sup (M := R.N.toSubmoduleModel) v (1 : Matrix ρ ρ ℤ) (fun i => R.U (l i) ⊔ R.CoordPolynomial φ)
         fun _ => R.CoordPolynomial φ
     rw [span_const_eq_pow one_isRightInvertible, span_pointwise_sup, sup_assoc, sup_eq_right.2 (span_const_le_pow v _)]

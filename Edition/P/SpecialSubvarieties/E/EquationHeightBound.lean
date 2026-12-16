@@ -25,9 +25,9 @@ theorem cut_out_of_bounded_relations (k1_2 : F.AdjointPairs) (k2 : F.OperatorAnt
   obtain ⟨j, hj⟩ := (a1 _).1 hWEq.le
   rw [← hWEq] at a2
   have N : Fintype.card (LayeredIndex g M) ≤ R := by simpa [two_mul] using hM
-  have mem : ∀ P, (∀ τ ∈ W, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → aeval (F.embed2 (bound_of_combined_polynomial_families M) c₀ τ) P = 0) → P ∈ F.hSegment (bound_of_combined_polynomial_families M) c₀ W :=
+  have mem : ∀ P, (∀ τ ∈ W, thetaConstantAtLevel M τ c₀ ≠ 0 → aeval (F.embed2 (thetaConstantAtLevel M) c₀ τ) P = 0) → P ∈ F.hSegment (thetaConstantAtLevel M) c₀ W :=
     fun P h => mem_vanishingIdeal_iff.2 (by rintro _ ⟨τ, a, rfl⟩; exact h τ a.1 a.2)
-  generalize F.hSegment (bound_of_combined_polynomial_families M) c₀ W = 𝔭 at pr hz hj mem
+  generalize F.hSegment (thetaConstantAtLevel M) c₀ W = 𝔭 at pr hz hj mem
   generalize complexDimension2 M W = w at j hj a2 hd
   have ev : ∀ P, aeval (fun c => Ideal.Quotient.mkₐ ℂ 𝔭 (X c)) P = 0 ↔ P ∈ 𝔭 := fun P => by
     rw [← comp_aeval_apply, aeval_X_left_apply]; exact Ideal.Quotient.eq_zero_iff_mem
@@ -45,8 +45,8 @@ theorem cut_out_of_bounded_relations (k1_2 : F.AdjointPairs) (k2 : F.OperatorAnt
       refine ⟨m, m1.trans ((Nat.cast_le.1 p1).trans hω), rename e P,
         (map_ne_zero_iff _ (rename_injective _ e.injective)).2 p2, hMSpec.rename_isHomogeneous, ?_⟩
       have := (ev _).2 (mem (rename (fun i => (e i).elim a fun o => o.elim c₀ j) P) fun τ a1 _ => by
-        have := X.aeval_smul_homogeneous4 hMSpec (bound_of_combined_polynomial_families M τ c₀)⁻¹ (bound_of_combined_polynomial_families M τ ∘ fun i => (e i).elim a fun o => o.elim c₀ j)
-        rw [show aeval (bound_of_combined_polynomial_families M τ ∘ _) P = 0 from hPRelation τ a1, mul_zero] at this
+        have := X.aeval_smul_homogeneous4 hMSpec (thetaConstantAtLevel M τ c₀)⁻¹ (thetaConstantAtLevel M τ ∘ fun i => (e i).elim a fun o => o.elim c₀ j)
+        rw [show aeval (thetaConstantAtLevel M τ ∘ _) P = 0 from hPRelation τ a1, mul_zero] at this
         rw [aeval_rename, ← this]; congr 2; ext i; exact div_eq_inv_mul _ _)
       rw [aeval_rename] at this ⊢
       exact this) (hLevelSpec.ne τ h.1) hf ((ev f).2 hF) hNotConclusion

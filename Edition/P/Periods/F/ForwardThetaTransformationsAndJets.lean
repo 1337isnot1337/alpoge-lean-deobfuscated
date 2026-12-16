@@ -68,7 +68,7 @@ theorem exists_nonzero_theta_level_two : ThetaNonvanishingModuloHalfLattice := b
   intro g Ω h q
   obtain ⟨b, hb⟩ := Function.ne_iff.1 (h.thetaTorsion_ne_zero (m := 2) even_two two_ne_zero ((2 : ℝ)⁻¹ • q))
   refine ⟨q + point2 b, ⟨(fun i => (b.1 i : ℕ), fun i => (b.2 i : ℕ)), ?_⟩, fun e => hb ?_⟩
-  · ext i <;> simp [point2, torsion_of_smooth_case, localShiftPoint, div_eq_inv_mul]
-  · simp [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, smul_smul, e]
+  · ext i <;> simp [point2, scaledShiftPoint, localShiftPoint, div_eq_inv_mul]
+  · simp [Transcendence.K.scaledTranslatedThetaChar, translateWitt, smul_smul, e]
 
 end PeriodLatticeRealization

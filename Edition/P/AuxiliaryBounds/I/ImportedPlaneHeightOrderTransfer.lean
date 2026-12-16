@@ -31,7 +31,7 @@ def pairComponent (x y : DigitFamily W n) (s : OnePoint (ZMod p)) (E : SampleDom
 
 theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
     ∃ e : ZMod (p ^ n) × ZMod (p ^ n) ≃+ ZMod (p ^ n) × ZMod (p ^ n),
-      ∀ x y : DigitFamily W n, pairComponent x y s = fun E => eq_zero_of_zsmul_eq_zero x y (e ∘ E) := by
+      ∀ x y : DigitFamily W n, pairComponent x y s = fun E => pairSum x y (e ∘ E) := by
   cases s with
   | infty => exact ⟨AddEquiv.prodComm, fun _ _ => rfl⟩
   | coe t =>

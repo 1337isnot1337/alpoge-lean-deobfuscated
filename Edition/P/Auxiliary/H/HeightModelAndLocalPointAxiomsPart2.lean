@@ -140,7 +140,7 @@ structure LocalPointData where
   fixed : ∃ H : Fin m → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ a, ∀ g ∈ H a, g • pt a = pt a
   𝔞 : ℝ
   hNeBot4 : ∀ a, (Place2.fin (u a)).depth R * dist (pt a) (W.ν _ 0) ≤ 𝔞
-noncomputable def LocalPointData.auxiliary_structure_of_components {W : HeightModel R} (τ : W.LocalPointData) (x : W.X) : ℝ :=
+noncomputable def LocalPointData.weightedBusemannSlopeSum {W : HeightModel R} (τ : W.LocalPointData) (x : W.X) : ℝ :=
   ∑ a, (Place2.fin (τ.u a)).depth R * W.busemannSlope _ x (τ.pt a)
 noncomputable def LocalPointData.bound {W : HeightModel R} (τ : W.LocalPointData) : ℝ := 5 * (τ.m : ℝ) ^ (3 / 4 : ℝ) * τ.𝔞
 end HeightModel
@@ -156,7 +156,7 @@ structure HeightEstimateModel (R : GrowthScale) (a b c : ℕ → ℕ) extends He
   good : ∀ 𝔖 : Set (ℕ → ℝ), 𝔖.Countable → ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.joinShiftedUnit i) ∧
     {p : ℕ × ℕ | p.2 ∈ 𝒢 p.1} ∈ R.primeDensityFilter ∧ ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ 𝒢 i) →
       toHeightModel.Good 𝔖 P
-  bound3 : ∀ (τ : toHeightModel.LocalPointData) x, -D x + τ.auxiliary_structure_of_components x ≤ τ.bound * norm2 x
+  bound3 : ∀ (τ : toHeightModel.LocalPointData) x, -D x + τ.weightedBusemannSlopeSum x ≤ τ.bound * norm2 x
   S : X → X → X → ℝ
   S_le_add_mul_dist : ∀ x y z x' y' z', S x y z - S x' y' z' ≤ dist x x' + dist y y' + dist z z'
   normalizedPairLimit : (ℕ → ℕ) → X → X → ℝ
@@ -173,9 +173,9 @@ structure HeightEstimateModel (R : GrowthScale) (a b c : ℕ → ℕ) extends He
   UniformBounds2 : ∀ (τ : toHeightModel.LocalPointData) (A₀ A₁ : ℝ≥0) (z₀ z₁ zLast y : X),
     (∀ k, ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (τ.u k i) (a i * b i * c i * (a i + c i))) →
     z₀ ∈ bdd A₀ → z₁ ∈ bdd A₀ → zLast ∈ bdd A₀ → y ∈ bdd A₁ →
-    -D y + τ.auxiliary_structure_of_components y + normalizedPairLimit a y z₀ + normalizedPairLimit b y z₁ + normalizedPairLimit c y zLast + logRatioPairing y z₀ ≤
+    -D y + τ.weightedBusemannSlopeSum y + normalizedPairLimit a y z₀ + normalizedPairLimit b y z₁ + normalizedPairLimit c y zLast + logRatioPairing y z₀ ≤
       (Place2.fin c).depth R * (norm2 y * (S z₀ z₁ zLast + norm2 y) + 9 * A₁ ^ 2) +
-      ((D z₀ - τ.auxiliary_structure_of_components z₀) + (D z₁ - τ.auxiliary_structure_of_components z₁) + (D zLast - τ.auxiliary_structure_of_components zLast)) + 2 * (3 * A₀ + A₁) * τ.bound
+      ((D z₀ - τ.weightedBusemannSlopeSum z₀) + (D z₁ - τ.weightedBusemannSlopeSum z₁) + (D zLast - τ.weightedBusemannSlopeSum zLast)) + 2 * (3 * A₀ + A₁) * τ.bound
   κ₁ : ℝ
   posHyp : ∀ (Z : Fin 2 → IntegerProcess) z, R.JointBoxLaw Z z → (∀ α, 0 < R.budget (z α)) →
     (∀ᶠ i in (R.U : Filter ℕ), z 1 i + 2 * Real.log (R.J i) ≤ z 0 i) →

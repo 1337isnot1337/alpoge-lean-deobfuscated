@@ -287,18 +287,18 @@ theorem compUpperOrZero_eq (E : UpperHalfPlane → ℂ) {f : OpenUnitInterval �
   simp only [hDecomp8, dif_pos (hfi s)]
 
 theorem derivation_toM_eq (D_one_pos : Derivation ℂ FrobeniusNorm FrobeniusNorm)
-    (hClosed25 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = det_eq_sum_vandermonde_div f ∧
+    (hClosed25 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = intervalDeriv f ∧
       D_one_pos (algebraMap EntrywiseAnalyticAt FrobeniusNorm f) = algebraMap EntrywiseAnalyticAt FrobeniusNorm g) {f : OpenUnitInterval → ℂ} (hf : f ∈ EntrywiseAnalyticAt) :
-    det_eq_sum_vandermonde_div f ∈ EntrywiseAnalyticAt ∧ D_one_pos (toM f) = toM (det_eq_sum_vandermonde_div f) := by
+    intervalDeriv f ∈ EntrywiseAnalyticAt ∧ D_one_pos (toM f) = toM (intervalDeriv f) := by
   obtain ⟨g, hg1, hg2⟩ := hClosed25 ⟨f, hf⟩
-  have hm : det_eq_sum_vandermonde_div f ∈ EntrywiseAnalyticAt := hg1 ▸ g.2
+  have hm : intervalDeriv f ∈ EntrywiseAnalyticAt := hg1 ▸ g.2
   refine ⟨hm, ?_⟩
   rw [toM_of_mem hf, hg2, toM_of_mem hm]
   congr 1
   exact Subtype.ext hg1
 
 theorem ramanujan_relations_toM [IsDomain EntrywiseAnalyticAt] (h4 : eisensteinAnalyticity) (D_one_pos : Derivation ℂ FrobeniusNorm FrobeniusNorm)
-    (hClosed25 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = det_eq_sum_vandermonde_div f ∧
+    (hClosed25 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = intervalDeriv f ∧
       D_one_pos (algebraMap EntrywiseAnalyticAt FrobeniusNorm f) = algebraMap EntrywiseAnalyticAt FrobeniusNorm g) {f : OpenUnitInterval → ℂ} (hf : f ∈ EntrywiseAnalyticAt)
     (hfi : ∀ s, 0 < (f s).im) :
     hTendstoF f ∈ EntrywiseAnalyticAt ∧
@@ -320,9 +320,9 @@ theorem ramanujan_relations_toM [IsDomain EntrywiseAnalyticAt] (h4 : eisensteinA
   set P0 : OpenUnitInterval → ℂ := fun s => EisensteinSeries.E2 ⟨f s, hfi s⟩ with hP0
   set e4Vals : OpenUnitInterval → ℂ := fun s => ModularForm.E₄ (⟨f s, hfi s⟩ : UpperHalfPlane) with hQNeZero7
   set e6Vals : OpenUnitInterval → ℂ := fun s => ModularForm.E₆ (⟨f s, hfi s⟩ : UpperHalfPlane) with hCoeffZero33
-  have hDerivRel : ∀ s, det_eq_sum_vandermonde_div P0 s = det_eq_sum_vandermonde_div t0 s * (P0 s ^ 2 - e4Vals s) ∧
-      det_eq_sum_vandermonde_div e4Vals s = det_eq_sum_vandermonde_div t0 s * (4 * (P0 s * e4Vals s - e6Vals s)) ∧
-      det_eq_sum_vandermonde_div e6Vals s = det_eq_sum_vandermonde_div t0 s * (6 * (P0 s * e6Vals s - e4Vals s ^ 2)) ∧ e4Vals s ^ 3 ≠ e6Vals s ^ 2 ∧
+  have hDerivRel : ∀ s, intervalDeriv P0 s = intervalDeriv t0 s * (P0 s ^ 2 - e4Vals s) ∧
+      intervalDeriv e4Vals s = intervalDeriv t0 s * (4 * (P0 s * e4Vals s - e6Vals s)) ∧
+      intervalDeriv e6Vals s = intervalDeriv t0 s * (6 * (P0 s * e6Vals s - e4Vals s ^ 2)) ∧ e4Vals s ^ 3 ≠ e6Vals s ^ 2 ∧
       1728 * e4Vals s ^ 3 / (e4Vals s ^ 3 - e6Vals s ^ 2) = ModularFiniteness.jComplex (f s) := fun s => by
     have h := hEisen s
     simp only [ModularFiniteness.jInvariantFromQR] at h
@@ -331,10 +331,10 @@ theorem ramanujan_relations_toM [IsDomain EntrywiseAnalyticAt] (h4 : eisensteinA
   obtain ⟨hdP, hPDeriv⟩ := derivation_toM_eq D_one_pos hClosed25 hP
   obtain ⟨hdQ, hQDeriv⟩ := derivation_toM_eq D_one_pos hClosed25 hQ
   obtain ⟨hdR, hRDeriv⟩ := derivation_toM_eq D_one_pos hClosed25 hR
-  have hDerivP : det_eq_sum_vandermonde_div P0 = det_eq_sum_vandermonde_div t0 * (P0 ^ 2 - e4Vals) := funext fun s => (hDerivRel s).1
-  have hDerivQ : det_eq_sum_vandermonde_div e4Vals = det_eq_sum_vandermonde_div t0 * ((fun _ => (4 : ℂ)) * (P0 * e4Vals - e6Vals)) :=
+  have hDerivP : intervalDeriv P0 = intervalDeriv t0 * (P0 ^ 2 - e4Vals) := funext fun s => (hDerivRel s).1
+  have hDerivQ : intervalDeriv e4Vals = intervalDeriv t0 * ((fun _ => (4 : ℂ)) * (P0 * e4Vals - e6Vals)) :=
     funext fun s => (hDerivRel s).2.1
-  have hDerivR : det_eq_sum_vandermonde_div e6Vals = det_eq_sum_vandermonde_div t0 * ((fun _ => (6 : ℂ)) * (P0 * e6Vals - e4Vals ^ 2)) :=
+  have hDerivR : intervalDeriv e6Vals = intervalDeriv t0 * ((fun _ => (6 : ℂ)) * (P0 * e6Vals - e4Vals ^ 2)) :=
     funext fun s => (hDerivRel s).2.2.1
   have hNonzero : e4Vals ^ 3 - e6Vals ^ 2 ≠ 0 := by
     intro h
@@ -372,7 +372,7 @@ variable {n : ℕ}
 
 def hFixZ (ζ : ℕ → Fin n → OpenUnitInterval → ℂ) (i : Fin n) : ModularFiniteness.Z.Germs FrobeniusNorm :=
   ((fun m => toM (ζ m i) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm)
-def mem_G_top_of_integral (ζ : ℕ → Fin n → OpenUnitInterval → ℂ) (i : Fin n) : ModularFiniteness.Z.Germs FrobeniusNorm :=
+def transformedArcGerm (ζ : ℕ → Fin n → OpenUnitInterval → ℂ) (i : Fin n) : ModularFiniteness.Z.Germs FrobeniusNorm :=
   ((fun m => toM (hTendstoF (ζ m i)) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm)
 def germSequence (ζ : ℕ → Fin n → OpenUnitInterval → ℂ) (i : Fin n) : ModularFiniteness.Z.Germs FrobeniusNorm :=
   ((fun m => toM (hDecomp8 EisensteinSeries.E2 (ζ m i)) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm)
@@ -494,11 +494,11 @@ theorem germ_arc_modular_dichotomy [IsDomain EntrywiseAnalyticAt] (hModularFinit
     (hg : ∀ᶠ m in hyp, ∀ i ∈ U, ζ m i ∈ EntrywiseAnalyticAt ∧ (∀ s, 0 < (ζ m i s).im) ∧
       ∃ s s', ζ m i s ≠ ζ m i s') :
     letI : Algebra (ModularFiniteness.Z.Germs ℂ) (ModularFiniteness.Z.Germs FrobeniusNorm) := (germMap (algebraMap ℂ FrobeniusNorm)).toAlgebra
-    ((U.card : ℕ∞) + 1 ≤ ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (mem_G_top_of_integral ζ '' ↑U) + ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (fixCoord ζ '' ↑U)) ∨
+    ((U.card : ℕ∞) + 1 ≤ ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (transformedArcGerm ζ '' ↑U) + ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (fixCoord ζ '' ↑U)) ∨
       ∃ i ∈ U, ∃ k ∈ U, i ≠ k ∧ ∃ N : ℕ, ∀ᶠ m in hyp, ∀ s,
         IsModularRelated N (ModularFiniteness.jComplex (ζ m i s)) (ModularFiniteness.jComplex (ζ m k s)) := by
   letI : Algebra (ModularFiniteness.Z.Germs ℂ) (ModularFiniteness.Z.Germs FrobeniusNorm) := (germMap (algebraMap ℂ FrobeniusNorm)).toAlgebra
-  have hExistsDerivation : ∃ D : Derivation ℂ FrobeniusNorm FrobeniusNorm, (∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = det_eq_sum_vandermonde_div f ∧
+  have hExistsDerivation : ∃ D : Derivation ℂ FrobeniusNorm FrobeniusNorm, (∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = intervalDeriv f ∧
       D (algebraMap EntrywiseAnalyticAt FrobeniusNorm f) = algebraMap EntrywiseAnalyticAt FrobeniusNorm g) ∧
       ∀ u : FrobeniusNorm, D u = 0 → ∃ c : ℂ, algebraMap ℂ FrobeniusNorm c = u := by
     unfold AnalyticFractionDerivation at hModularP
@@ -512,9 +512,9 @@ theorem germ_arc_modular_dichotomy [IsDomain EntrywiseAnalyticAt] (hModularFinit
     exact charZero_of_injective_algebraMap constGerm.injective
   have hκ : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
     simp [Real.pi_ne_zero, Complex.I_ne_zero]
-  have hGermNe : ∀ i : U, Filter.Germ.map D_one_pos (mem_G_top_of_integral ζ i.1) ≠ 0 := by
+  have hGermNe : ∀ i : U, Filter.Germ.map D_one_pos (transformedArcGerm ζ i.1) ≠ 0 := by
     intro i h0
-    rw [mem_G_top_of_integral, Filter.Germ.map_coe, germ_eq_zero_iff2] at h0
+    rw [transformedArcGerm, Filter.Germ.map_coe, germ_eq_zero_iff2] at h0
     obtain ⟨m, hm0, hProps7⟩ := (h0.and hg).exists
     obtain ⟨hmem, hMapAux4, s, s', hss⟩ := hProps7 i.1 i.2
     have ht := (ramanujan_relations_toM h4 D_one_pos hClosed25 hmem hMapAux4).1
@@ -540,13 +540,13 @@ theorem germ_arc_modular_dichotomy [IsDomain EntrywiseAnalyticAt] (hModularFinit
   have hSixEq : (6 : ModularFiniteness.Z.Germs FrobeniusNorm) = ((fun _ => (6 : FrobeniusNorm) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm) := rfl
   have h1728 : (1728 : ModularFiniteness.Z.Germs FrobeniusNorm) = ((fun _ => (1728 : FrobeniusNorm) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm) := rfl
   have heqs : ∀ i : U, Filter.Germ.map D_one_pos (germSequence ζ i.1) =
-        Filter.Germ.map D_one_pos (mem_G_top_of_integral ζ i.1) * (germSequence ζ i.1 ^ 2 - scaleMat ζ i.1) ∧
+        Filter.Germ.map D_one_pos (transformedArcGerm ζ i.1) * (germSequence ζ i.1 ^ 2 - scaleMat ζ i.1) ∧
       Filter.Germ.map D_one_pos (scaleMat ζ i.1) =
-        Filter.Germ.map D_one_pos (mem_G_top_of_integral ζ i.1) * (4 * (germSequence ζ i.1 * scaleMat ζ i.1 - scaleMatReal ζ i.1)) ∧
+        Filter.Germ.map D_one_pos (transformedArcGerm ζ i.1) * (4 * (germSequence ζ i.1 * scaleMat ζ i.1 - scaleMatReal ζ i.1)) ∧
       Filter.Germ.map D_one_pos (scaleMatReal ζ i.1) =
-        Filter.Germ.map D_one_pos (mem_G_top_of_integral ζ i.1) * (6 * (germSequence ζ i.1 * scaleMatReal ζ i.1 - scaleMat ζ i.1 ^ 2)) := by
+        Filter.Germ.map D_one_pos (transformedArcGerm ζ i.1) * (6 * (germSequence ζ i.1 * scaleMatReal ζ i.1 - scaleMat ζ i.1 ^ 2)) := by
     intro i
-    simp only [germSequence, mem_G_top_of_integral, scaleMat, scaleMatReal, Filter.Germ.map_coe, hFourEq, hSixEq, ← Filter.Germ.coe_pow,
+    simp only [germSequence, transformedArcGerm, scaleMat, scaleMatReal, Filter.Germ.map_coe, hFourEq, hSixEq, ← Filter.Germ.coe_pow,
       ← Filter.Germ.coe_sub, ← Filter.Germ.coe_mul, Filter.Germ.coe_eq]
     refine ⟨hg.mono fun m hm => ?_, hg.mono fun m hm => ?_, hg.mono fun m hm => ?_⟩
     · exact (ramanujan_relations_toM h4 D_one_pos hClosed25 (hm i.1 i.2).1 (hm i.1 i.2).2.1).2.1
@@ -570,10 +570,10 @@ theorem germ_arc_modular_dichotomy [IsDomain EntrywiseAnalyticAt] (hModularFinit
             rw [← Algebra.smul_def, D_one_pos.map_smul, Algebra.smul_def])
         map_one_eq_zero' := congrArg Filter.Germ.ofFun (funext fun _ => D_one_pos.map_one_eq_zero)
         leibniz' := fun a b => Filter.Germ.inductionOn₂ a b fun f g =>
-          congrArg Filter.Germ.ofFun (funext fun m => D_one_pos.leibniz (f m) (g m)) } hKerConst U (fun i => mem_G_top_of_integral ζ i.1) (fun i => germSequence ζ i.1)
+          congrArg Filter.Germ.ofFun (funext fun m => D_one_pos.leibniz (f m) (g m)) } hKerConst U (fun i => transformedArcGerm ζ i.1) (fun i => germSequence ζ i.1)
       (fun i => scaleMat ζ i.1) (fun i => scaleMatReal ζ i.1) hGermNe hQR heqs with h1 | ⟨i, k, hik, hIK2, hrX⟩
   · left
-    have e1 : Set.range (fun i : U => mem_G_top_of_integral ζ i.1) = mem_G_top_of_integral ζ '' ↑U := by
+    have e1 : Set.range (fun i : U => transformedArcGerm ζ i.1) = transformedArcGerm ζ '' ↑U := by
       ext y
       constructor
       · rintro ⟨i, rfl⟩
@@ -601,11 +601,11 @@ theorem germ_arc_modular_dichotomy [IsDomain EntrywiseAnalyticAt] (hModularFinit
       rw [map_ne_zero]
       exact div_ne_zero hκ (by norm_num)
     have hEventually : ∀ j : Fin n, (∀ᶠ m in hyp, ζ m j ∈ EntrywiseAnalyticAt) →
-        mem_G_top_of_integral ζ j = algebraMap (ModularFiniteness.Z.Germs ℂ) (ModularFiniteness.Z.Germs FrobeniusNorm) (constGerm (2 * Real.pi * Complex.I / 12)) * hFixZ ζ j := by
+        transformedArcGerm ζ j = algebraMap (ModularFiniteness.Z.Germs ℂ) (ModularFiniteness.Z.Germs FrobeniusNorm) (constGerm (2 * Real.pi * Complex.I / 12)) * hFixZ ζ j := by
       intro j hj
       have e : algebraMap (ModularFiniteness.Z.Germs ℂ) (ModularFiniteness.Z.Germs FrobeniusNorm) (constGerm (2 * Real.pi * Complex.I / 12)) =
           ((fun _ => algebraMap ℂ FrobeniusNorm (2 * Real.pi * Complex.I / 12) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm) := rfl
-      rw [e, mem_G_top_of_integral, hFixZ, ← Filter.Germ.coe_mul, Filter.Germ.coe_eq]
+      rw [e, transformedArcGerm, hFixZ, ← Filter.Germ.coe_mul, Filter.Germ.coe_eq]
       refine hj.mono fun m hm => ?_
       show toM (hTendstoF (ζ m j)) = algebraMap ℂ FrobeniusNorm (2 * Real.pi * Complex.I / 12) * toM (ζ m j)
       rw [← toM_const, ← toM_mul (const_mem2 _) hm]
@@ -700,10 +700,10 @@ theorem const_iff_const_of_mobius {f g : OpenUnitInterval → ℂ} (hfi : ∀ s,
     rw [hf s, hf s', h s s']
 
 theorem scaledArcGerm_eq_const_mul {n : ℕ} (ζ : ℕ → Fin n → OpenUnitInterval → ℂ) (j : Fin n) (hj : ∀ᶠ m in hyp, ζ m j ∈ EntrywiseAnalyticAt) :
-    mem_G_top_of_integral ζ j = germMap (algebraMap ℂ FrobeniusNorm) (constGerm (2 * Real.pi * Complex.I / 12)) * hFixZ ζ j := by
+    transformedArcGerm ζ j = germMap (algebraMap ℂ FrobeniusNorm) (constGerm (2 * Real.pi * Complex.I / 12)) * hFixZ ζ j := by
   have e : germMap (algebraMap ℂ FrobeniusNorm) (constGerm (2 * Real.pi * Complex.I / 12)) =
       ((fun _ => algebraMap ℂ FrobeniusNorm (2 * Real.pi * Complex.I / 12) : ℕ → FrobeniusNorm) : ModularFiniteness.Z.Germs FrobeniusNorm) := rfl
-  rw [e, mem_G_top_of_integral, hFixZ, ← Filter.Germ.coe_mul, Filter.Germ.coe_eq]
+  rw [e, transformedArcGerm, hFixZ, ← Filter.Germ.coe_mul, Filter.Germ.coe_eq]
   refine hj.mono fun m hm => ?_
   show toM (hTendstoF (ζ m j)) = algebraMap ℂ FrobeniusNorm (2 * Real.pi * Complex.I / 12) * toM (ζ m j)
   rw [← toM_const, ← toM_mul (const_mem2 _) hm]
@@ -1036,8 +1036,8 @@ theorem dimension_bound_holds (h2b : closureStep) (hInput44 : GermDerivationCons
       have hk := hFixMemAdjoin (b i) (hNotJMem i hiNotJ) (fun h => hEmbMem ((hMemIff6 i hiNotJ).2 h))
       exact germ_rel_of_mobius_relation ζ i (b i) ((hEventuallyMem i hiNotJ).mono fun m hm =>
         ⟨hm.1, hm.2.1, hm.2.2.2.1, hm.2.2.2.2⟩) _ hk
-  have hRankLeCard : ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (mem_G_top_of_integral ζ '' ↑U) ≤ B.card := by
-    refine (trdeg_le_encard_of_mem_adjoin (mem_G_top_of_integral ζ '' ↑U) (hFixZ ζ '' ↑B) ?_).trans
+  have hRankLeCard : ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (transformedArcGerm ζ '' ↑U) ≤ B.card := by
+    refine (trdeg_le_encard_of_mem_adjoin (transformedArcGerm ζ '' ↑U) (hFixZ ζ '' ↑B) ?_).trans
       ((Set.encard_image_le (hFixZ ζ) (↑B : Set (Fin n))).trans
         (Set.encard_coe_eq_coe_finsetCard B).le)
     rintro y ⟨i, hi, rfl⟩
@@ -1200,7 +1200,7 @@ theorem dimension_bound_holds (h2b : closureStep) (hInput44 : GermDerivationCons
   have hCardUnion : (T1 ∩ J').card + I.card ≤ (T1 ∩ (J' ∪ I)).card := by
     rw [← Finset.card_union_of_disjoint hdisj]
     exact Finset.card_le_card hsub
-  generalize ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (mem_G_top_of_integral ζ '' ↑U) = toReal2 at h1 hRankLeCard
+  generalize ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (transformedArcGerm ζ '' ↑U) = toReal2 at h1 hRankLeCard
   generalize ModularFiniteness.growthRate (ModularFiniteness.Z.Germs ℂ) (fixCoord ζ '' ↑U) = yR at h1 hAdjoinAux2 hRankU
   generalize ModularFiniteness.growthRate K0 (fixCoord ζ '' ↑J') = dimBound at hAdjoinAux2 hSmallerCase hRankJPrime
   generalize ModularFiniteness.growthRate K0 (fixCoord ζ '' Set.univ) = basisElement at hAdjoinAux2 hRankLe ⊢

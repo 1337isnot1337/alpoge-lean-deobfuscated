@@ -112,11 +112,11 @@ theorem exists_triangular_factorization2 (P : TorsionApproximation p A) (φ : A 
   have lo := lo v
   rw [neg_eq_iff_eq_neg.1 e] at t
   rw [hQFixesBounded v z] at t hInLattice3 lo
-  have s : SubFamily H (scaled_adjoint_product_nonneg μ) (ad H.L A v) := IsIrreducibleClosed.ad fun i e => show 0 ≤ _ ⬝ᵥ μ by
+  have s : SubFamily H (nonnegDotSubmonoid μ) (ad H.L A v) := IsIrreducibleClosed.ad fun i e => show 0 ≤ _ ⬝ᵥ μ by
     have := (z i e).1
     rw [dotProduct_neg] at this; omega
-  refine ⟨ex H v, _, E.neg2.exp_isLatticeAutomorphism z, isWeightTriangular_iff_subFamily.2 (((diagonal_weightSupported (scaled_adjoint_product_nonneg μ).zero_mem _).add s).add (SubFamily.smul (sq (ad H.L A v) ▸
-    s.mul s fun _ s _ t => (scaled_adjoint_product_nonneg μ).add_mem s t) _)), bounded_mul4 hInLattice3 (E.neg2.exp_isLatticeAutomorphism t.1), t.2, ?_⟩
+  refine ⟨ex H v, _, E.neg2.exp_isLatticeAutomorphism z, isWeightTriangular_iff_subFamily.2 (((diagonal_weightSupported (nonnegDotSubmonoid μ).zero_mem _).add s).add (SubFamily.smul (sq (ad H.L A v) ▸
+    s.mul s fun _ s _ t => (nonnegDotSubmonoid μ).add_mem s t) _)), bounded_mul4 hInLattice3 (E.neg2.exp_isLatticeAutomorphism t.1), t.2, ?_⟩
   rw [Intertwining2, mul_assoc, mul_assoc, E.neg2.ex_neg_mul_ex z, mul_one, E.map_ex, ← mul_assoc, ← mul_assoc, E.exp_mul_shift_of_neg_supported lo]
 theorem isWeightTriangular_neg_of_commutesWithCalc (P : TorsionApproximation p A) (a : isLatticeAutomorphism H Λ g') (b : isWeightTriangular H (-μ) g) (b' : isWeightTriangular H (-μ) g')
     (c : Intertwining2 φ (hCofWeight p H μ A * g) (hCofWeight p H μ A * g') Γ) (u : IsUnit g.det) : isWeightTriangular H (-μ) Γ := by

@@ -51,7 +51,7 @@ theorem transformedFamily_le_of_row_smul {g g' : Matrix (Fin 2) (Fin 2) K} (hg' 
   · refine (natDegree_mul_le.trans ?_).trans_lt (show e - 1 - i < e - id i by simp; omega)
     rw [← C_pow, natDegree_C, zero_add]
     exact PolynomialAction.natDegree_linear_form_pow_le g 1 _
-  · rw [LinearMap.id_apply, PolynomialAction.right_independent_of_basis_change, hl, mul_pow, id]; ring
+  · rw [LinearMap.id_apply, PolynomialAction.transformedMonomial, hl, mul_pow, id]; ring
 
 theorem dim_le_sum_eval {a : StructuralData M} {p : K × K} (hp : p ≠ 0)
     (h : ∀ e, (a (e + 1)).comap2 (shiftMatrix p.2 (-p.1) e) ≤ a e) (e : ℕ) :
@@ -90,12 +90,12 @@ theorem natDegree_slotPolynomial_le (i : ℕ) : (slotPolynomial D i).natDegree �
   simpa [slotPolynomial] using natDegree_prod_linearForm_pow_le D Finset.univ i
 
 def slotDegree (S : M.Sub Unit) (i : ℕ) : StructuralData M := fun e =>
-  (D.product_le_sections (k * i + e) ⊓ productSub fun _ => S).comap2 (multMatrix (slotPolynomial D i) e (k * i + e))
+  (D.sectionSubmodule (k * i + e) ⊓ productSub fun _ => S).comap2 (multMatrix (slotPolynomial D i) e (k * i + e))
 
 theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin e → M.W} (hS : x ∈ (productSub fun _ => S).1)
     (hx : ∀ v, x ∈ (PolynomialAction.transformedFamily (D.g v) (fun r => (D.z v).step (D.R v - (i + r : ℕ))) e).1) : x ∈ (slotDegree D S i e).1 := by
   refine Submodule.mem_inf.2 ⟨?_, arithmeticAction_mem_const_sigmaTensor _ hS⟩
-  rw [Data2.product_le_sections, ← Finset.inf_univ_eq_iInf, SubmoduleModel.Sub.val_finset_inf, Finset.inf_univ_eq_iInf,
+  rw [Data2.sectionSubmodule, ← Finset.inf_univ_eq_iInf, SubmoduleModel.Sub.val_finset_inf, Finset.inf_univ_eq_iInf,
     Submodule.mem_iInf]
   intro v
   have hle := PolynomialAction.map_transformed_family_le_of_factor (D.g v) (D.det v)
@@ -111,7 +111,7 @@ theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin 
     have := Nat.le_mul_of_pos_left i v.pos
     simp [Nat.sub_one_mul]
     omega
-  · rw [LinearMap.mulLeft_apply, slotPolynomial, ← Finset.mul_prod_erase _ _ (Finset.mem_univ v), PolynomialAction.right_independent_of_basis_change,
+  · rw [LinearMap.mulLeft_apply, slotPolynomial, ← Finset.mul_prod_erase _ _ (Finset.mem_univ v), PolynomialAction.transformedMonomial,
       pow_add]; ring
 
 private theorem multMatrix_mul_multMatrix {u v : K[X]} {e e' : ℕ} (e'' : ℕ) (h : e + u.natDegree ≤ e') :
@@ -157,7 +157,7 @@ theorem dim_slotDegree_le_sum_eval (S : M.Sub Unit) (i : ℕ) {p : K × K} (hp :
     rintro _ ⟨f, hf, rfl⟩
     rw [← inv_smul_smul₀ hP (act2 M.W (evalRow (s, 1) (r + 1)) f), ← arithmeticAction_smul_apply,
       ← eval_row_mul_mult_matrix s (by linarith [natDegree_slotPolynomial_le D i] : r + 1 + _ ≤ n), ← arithmeticAction_comp_apply]
-    exact Submodule.smul_mem _ _ ⟨_, (inf_le_inf_right _ (D.sections_le_saturatedFamily le_rfl) : D.product_le_sections n ⊓ _ ≤ _) hf, rfl⟩
+    exact Submodule.smul_mem _ _ ⟨_, (inf_le_inf_right _ (D.sections_le_saturatedFamily le_rfl) : D.sectionSubmodule n ⊓ _ ≤ _) hf, rfl⟩
   have hFiberLeStep : b.eval2 p ≤ S ⊓ (D.supportFiltration.eval2 p).step (D.degree2 - (k * i + r : ℕ)) := by
     have hidx : D.stepIndex ((D.degree2 : ℝ) - ((k * i + r : ℕ) : ℝ)) = n := by
       rw [Data2.stepIndex, Int.ceil_sub_natCast, Int.ceil_natCast]

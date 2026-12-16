@@ -63,9 +63,9 @@ theorem exists_bounded_chart_containing {r : ℕ} (l : r ≤ R) (h : productCoef
     exact (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun u _ => (abs_mul _ _).trans_le
       (mul_le_mul ((v i u).trans (Nat.cast_le.2 l)) (k j u) (abs_nonneg _) (Nat.cast_nonneg _))).trans_eq (by
         rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Nat.cast_mul, ← Nat.cast_mul]))
-  · show D.shift_invariant_of_le (∑ j, (I * t' j) • fun i => (N (e j) i : ℂ)) x y
+  · show D.IsAdjointDomainShift (∑ j, (I * t' j) • fun i => (N (e j) i : ℂ)) x y
     rw [isAutomorphism_of_congruence fun j => N (e j)]
-    refine (congrArg (fun Y => D.shift_invariant_of_le (I • permutationTags Y) x y) (z.symm.trans ((Equiv.sum_comp (Fintype.equivFin _).symm
+    refine (congrArg (fun Y => D.IsAdjointDomainShift (I • permutationTags Y) x y) (z.symm.trans ((Equiv.sum_comp (Fintype.equivFin _).symm
       fun k : Fin m × Fin D.n × Bool => (t k.1 * Q⁻¹ * γ k.1 k.2) • countable_algebraicClosure_rat (matrixCentralizer (N k))).trans ?_))).mpr c
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun j _ => ?_

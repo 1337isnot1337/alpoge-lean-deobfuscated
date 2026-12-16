@@ -87,7 +87,7 @@ theorem StructuralHypotheses.mul_transport_inv_cancel {R : Type} [CommRing R] {m
     k * intCast_mulVec_eq e Y⁻¹ * intCast_mulVec_eq e Y = k ∧ k * intCast_mulVec_eq e Y * intCast_mulVec_eq e Y⁻¹ = k := by
   have u := bounded_det2 (t.isAut_unipotent_real E.v (E.K Λ) o).1
   simp only [mul_assoc, ← map_mul, nonsing_inv_mul _ u, mul_nonsing_inv _ u, map_one, mul_one, and_self]
-theorem StructuralHypotheses.modularAction {u} (n : FormAlgebra P Q) (v : FieldInequalityAt (Q.height_properties_of_number_field_eq η) c' u k) : ∃ u' Y, FieldInequalityAt (P.height_properties_of_number_field_eq η) c' u' (k * intCast_mulVec_eq e Y) ∧ T e.toLoc (selectCoordinateBlock c') u' u Y := by
+theorem StructuralHypotheses.modularAction {u} (n : FormAlgebra P Q) (v : FieldInequalityAt (Q.rightMulA η) c' u k) : ∃ u' Y, FieldInequalityAt (P.rightMulA η) c' u' (k * intCast_mulVec_eq e Y) ∧ T e.toLoc (selectCoordinateBlock c') u' u Y := by
   obtain ⟨c, x, x', h, Y, a, a', t⟩ := formRelated_exists_witness n
   obtain ⟨M, f, m, z, φ, φ', Γ, Γ', α, o, o', rfl, rfl, q, r⟩ := E.monoElt a' v
   obtain ⟨z', Z, rfl, s, cartanForm_map_one⟩ := t.up E.v (E.K ⊤) (bounded_descent_of_flatness m) o.add7 o.ul
@@ -103,8 +103,8 @@ theorem StructuralHypotheses.height_degree_relation {x x'} (n : FormAlgebra P Q)
   obtain ⟨z, Z, a, s⟩ := E.exists_bounded_transfer n v
   obtain ⟨rfl, rfl⟩ := E.eq_of_heightBound u a (((close_reductions_iff.1 t.lowerTail).symm_trans ResiduallyEqual.refl2).symm_trans ((close_reductions_iff.1 s.lowerTail).symm_trans ResiduallyEqual.refl2))
   rw [s.model_hom_ext_of_projection E.v (E.K ⊤) (bounded_descent_of_flatness v.1) t]
-theorem StructuralHypotheses.exists_chart_after_hecke_twist {x u} (m : periodGraphMatrix P c h b G x) (i : η ∈ e.hImageMem4) (v : FieldInequalityAt (P.height_properties_of_number_field_eq η) c' u k) :
-    ∃ x' j G', u = e.ι.comp x' ∧ j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ periodGraphMatrix (P.height_properties_of_number_field_eq η) c' (h * netParams e j) b G' x' := by
+theorem StructuralHypotheses.exists_chart_after_hecke_twist {x u} (m : periodGraphMatrix P c h b G x) (i : η ∈ e.hImageMem4) (v : FieldInequalityAt (P.rightMulA η) c' u k) :
+    ∃ x' j G', u = e.ι.comp x' ∧ j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ periodGraphMatrix (P.rightMulA η) c' (h * netParams e j) b G' x' := by
   obtain ⟨m1, rho_inv_mul_rho, base_ad_cube_mul_vec, hPullData⟩ := m
   obtain ⟨k₁, k1_2, -, hk1Spec⟩ := (E.hk P c _ _ rho_inv_mul_rho η i).2 _ _ _ v
   obtain ⟨M, f, m, z, φ, φ', Γ, Γ', α, o, o', s, rfl, q, -⟩ := E.monoElt rho_inv_mul_rho v

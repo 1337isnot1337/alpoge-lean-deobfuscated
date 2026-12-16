@@ -34,7 +34,7 @@ structure IsGaloisCompatible2 (U : Uniform2 G m) {v1 : Point3 G} (C : LocalChart
   pairModel_property : ∀ i j, ShiftChainCondition U fun v => C.baseForm v i j
   projective_chart_result_of_embedding : ∀ k i j, ∃ n, ∀ v ∈ U.Ω, C.B k v i j = U.x v n
 def HasEqualityFactorization (g r : ℕ) : Set (Point3 (g + r)) := {v | sym v ∈ siegelBlockMatrices g r}
-def HeightBoundedAt (v : Point3 (g + r)) (X : ℝ) : Prop := Siegel2.AnalyticUniformization.SizeAtMost2 (projective_chart_result_of_embedding (tau2 (sym v))) X ∧ (∀ p, ‖v p‖ ≤ X) ∧
+def HeightBoundedAt (v : Point3 (g + r)) (X : ℝ) : Prop := Siegel2.AnalyticUniformization.SizeAtMost2 (upperTriangularCoords (tau2 (sym v))) X ∧ (∀ p, ‖v p‖ ≤ X) ∧
   ∀ i j, Real.exp |(hSignSq (sym v) i j).im| ≤ X
 def HasPolynomialGrowth5 (F : Point3 (g + r) → ℂ) : Prop := AnalyticOnNhd ℂ F (HasEqualityFactorization g r) ∧
   ∃ (C : ℝ) (n : ℕ), ∀ v ∈ HasEqualityFactorization g r, ∀ X : ℝ, 1 ≤ X → HeightBoundedAt v X → ‖F v‖ ≤ C * X ^ n
@@ -75,14 +75,14 @@ def ThetaRatioClosureStatement : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set
       ∀ T ∈ nonvanishingLocus X θ 𝒰, (ratioCoords2 θ c₀ 𝒰 T ∈ MvPolynomial.zeroLocus ℂ P ↔ T ∈ W))
 def CompatibilityData : Prop := ∀ g r : ℕ, IsOpen (HasEqualityFactorization g r) ∧ Convex ℝ (HasEqualityFactorization g r) ∧ ∃ 𝓗 : Subalgebra ℂ (Point3 (g + r) → ℂ),
   (∀ F, F ∈ 𝓗 ↔ HasPolynomialGrowth5 F) ∧ (∀ p, (fun v => v p) ∈ 𝓗) ∧ (∀ F ∈ 𝓗, ∀ z, (fun v => fderiv ℂ F v z) ∈ 𝓗) ∧
-    (∀ M k, (fun v => co M (sym v) k) ∈ 𝓗) ∧ ∀ F : Point3 g → ℂ, IsModerateGrowth F → (fun v => F (projective_chart_result_of_embedding (tau2 (sym v)))) ∈ 𝓗
+    (∀ M k, (fun v => co M (sym v) k) ∈ 𝓗) ∧ ∀ F : Point3 g → ℂ, IsModerateGrowth F → (fun v => F (upperTriangularCoords (tau2 (sym v)))) ∈ 𝓗
 def GrowthAlgebraImplication : Prop := hJCube → MixedShimura2.hBOne → CompatibilityData
 def ThetaChartExistence : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → (∀ c₀, ∀ v ∈ HasEqualityFactorization g r, co M (sym v) c₀ ≠ 0 → ∃ f : archimedeanSum (g + r) → PreservesUpper g r M,
     Function.Injective (fderiv ℂ (fun y p => F.embed2 (co M) c₀ (sym y) (f p)) v)) ∧
   ∀ 𝒰, CoversThetaIndices 𝒯 𝒰 → ∀ c₀ ∈ 𝒰, ∃ U : Uniform2 (g + r) (Option (PreservesUpper g r M)), IsThetaRatioChart U c₀ 𝒰 ∧ IsAdmissibleUniformization U ∧ (U.Ω.Nonempty → ∃ P, IsDefiningPrime U P)
 def ThetaChartImplication : Prop := GramDeterminantBounds → JacobiGroupLiftStatement → MixedCoordinateStatement → ComplexStructureEquivariance → MumfordTateAlgebraStatement → ActionCocycleIdentities → isBoundedMeasurable2 → uniformThetaSelfBound → NonvanishingLocusConnected → ThetaRatioClosureStatement → CompatibilityData → ThetaChartExistence
 def ThetaInverseGrowth : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∃ (C : ℝ) (n : ℕ), ∀ v ∈ heightSubmodule g, ∀ X : ℝ, 1 ≤ X → Siegel2.AnalyticUniformization.SizeAtMost2 v X →
-  ‖bound_of_combined_polynomial_families M (sym v)‖⁻¹ ≤ C * X ^ n
+  ‖thetaConstantAtLevel M (sym v)‖⁻¹ ≤ C * X ^ n
 def ThetaInverseGrowthImplication : Prop := Siegel2.SecondAuxIndex → hLambdaBounds → ActionCocycleIdentities → ThetaInverseGrowth
 def BoundedGrowthProperty : Prop := ∀ (g r : ℕ) (m : Type) [Fintype m] (U : Uniform2 (g + r) m), IsAdmissibleUniformization U → ∀ β, IsAdmissibleCurve2 U β →
   ∃ C : ℝ, 1 ≤ C ∧ ∀ u : ℂ, |u.re| ≤ 1 → 1 ≤ u.im → HeightBoundedAt (β u) (C * Real.exp (C * u.im))
@@ -101,22 +101,22 @@ def AdmissibleAlgebraImplication : Prop := MixedShimura2.hBOne → NonvanishingL
 def ThetaTransformation : Prop := ∀ g M, 0 < M → 2 ∣ M → (∀ v ∈ heightSubmodule g, ∃ y : Fin g → LayeredIndex g M,
     (of fun j a => thetaGradient (sym v) (fun i => ((y a i : ℕ) : ℂ) / M) j).det ≠ 0) ∧
   ∀ (γ : SubFamily g) (ε : ℤ), ε = 1 ∨ ε = -1 → CongruentMod (2 * M ^ 2) γ.1 (ε • 1) → ∀ v ∈ heightSubmodule g, ∀ c₀ c : LayeredIndex g M,
-    bound_of_combined_polynomial_families M (sym v) c₀ • thetaGradient (sym (act5 γ v)) (fun i => ((c i : ℕ) : ℂ) / M) =
-      (ε * bound_of_combined_polynomial_families M (sym (act5 γ v)) c₀) • (den γ.1 (sym v) *ᵥ thetaGradient (sym v) fun i => ((c i : ℕ) : ℂ) / M)
+    thetaConstantAtLevel M (sym v) c₀ • thetaGradient (sym (act5 γ v)) (fun i => ((c i : ℕ) : ℂ) / M) =
+      (ε * thetaConstantAtLevel M (sym (act5 γ v)) c₀) • (den γ.1 (sym v) *ᵥ thetaGradient (sym v) fun i => ((c i : ℕ) : ℂ) / M)
 def ThetaGradientImplication : Prop := RelativeScaledBasisBound → ThetaAnalyticProperties → periodicity → transformLaw → ThetaTransformation
 def mappedPoly {g r : ℕ} (M : ℕ) (c₀ : LayeredIndex g M) (y : Fin g → LayeredIndex g M) (c : Fin r → LayeredIndex g M) (v : Point3 (g + r)) : CoordinateFamily (g + r) :=
   of fun a => Fin.addCases
-    (fun b => Fin.addCases (fun j => thetaGradient (tau2 (sym v)) (fun i => ((y b i : ℕ) : ℂ) / M) j / bound_of_combined_polynomial_families M (tau2 (sym v)) c₀)
+    (fun b => Fin.addCases (fun j => thetaGradient (tau2 (sym v)) (fun i => ((y b i : ℕ) : ℂ) / M) j / thetaConstantAtLevel M (tau2 (sym v)) c₀)
       (fun _ => 0) a)
     fun i => fderiv ℂ (fun x => F.embed2 (co M) (none, c₀) (sym x) (some ⟨(i, i), le_rfl⟩, c i)) v
-      (projective_chart_result_of_embedding (single a (Fin.natAdd g i) 1 + single (Fin.natAdd g i) a 1))
+      (upperTriangularCoords (single a (Fin.natAdd g i) 1 + single (Fin.natAdd g i) a 1))
 def DetNonvanishing : Prop := ∀ g r M L c 𝒯, Good g L c 𝒯 → 0 < M → 2 ∣ M → M ^ 2 ∣ L → ∀ c₀ y (k : Fin r → LayeredIndex g M),
-  (∀ γ ∈ degree_closure_realization g r L, ∃ ε : ℂ, ε ^ 2 = 1 ∧ ∀ v ∈ HasEqualityFactorization g r, bound_of_combined_polynomial_families M (tau2 (sym v)) c₀ ≠ 0 →
+  (∀ γ ∈ degree_closure_realization g r L, ∃ ε : ℂ, ε ^ 2 = 1 ∧ ∀ v ∈ HasEqualityFactorization g r, thetaConstantAtLevel M (tau2 (sym v)) c₀ ≠ 0 →
     mappedPoly M c₀ y k (act5 γ v) = ε • (den γ.1 (sym v) * mappedPoly M c₀ y k v)) ∧
-  (∀ v ∈ HasEqualityFactorization g r, bound_of_combined_polynomial_families M (tau2 (sym v)) c₀ ≠ 0 → (∀ i, co M (sym v) (some ⟨(i, i), le_rfl⟩, k i) ≠ 0) →
+  (∀ v ∈ HasEqualityFactorization g r, thetaConstantAtLevel M (tau2 (sym v)) c₀ ≠ 0 → (∀ i, co M (sym v) (some ⟨(i, i), le_rfl⟩, k i) ≠ 0) →
     (of fun j a => thetaGradient (tau2 (sym v)) (fun i => ((y a i : ℕ) : ℂ) / M) j).det ≠ 0 → (mappedPoly M c₀ y k v).det ≠ 0) ∧
   ∃ n, 0 < n ∧ ∀ γ ∈ degree_closure_realization g r L, ∀ v ∈ HasEqualityFactorization g r,
-    bound_of_combined_polynomial_families M (tau2 (sym (act5 γ v))) c₀ ^ (2 * n) = (den γ.1 (sym v)).det ^ n * bound_of_combined_polynomial_families M (tau2 (sym v)) c₀ ^ (2 * n)
+    thetaConstantAtLevel M (tau2 (sym (act5 γ v))) c₀ ^ (2 * n) = (den γ.1 (sym v)).det ^ n * thetaConstantAtLevel M (tau2 (sym v)) c₀ ^ (2 * n)
 def GradientMatrixImplication : Prop := GramDeterminantBounds → JacobiGroupLiftStatement → MixedCoordinateStatement → ActionCocycleIdentities → ActionDerivativeFormula → MixedShimura2.hBOne → isBoundedMeasurable2 → CompatibilityData → ThetaTransformation → DetNonvanishing
 def InvariantDiscriminantExistence : Prop := ∀ (G : ℕ) (m : Type) [Fintype m] (U : Uniform2 G m) (f : archimedeanSum G → m) 𝓜, AdmissibleFunctionAlgebra U f 𝓜 →
   ∀ (W : Point3 G → CoordinateFamily G) (ι : Point3 G → ℂ) (n : ℕ), 0 < n → (∀ i j, (fun v => W v i j) ∈ 𝓜) → ι ∈ 𝓜 →

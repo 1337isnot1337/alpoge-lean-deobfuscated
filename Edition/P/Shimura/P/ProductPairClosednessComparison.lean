@@ -20,11 +20,11 @@ theorem closed_product_iff_closed_combined (a : OptimalSubvarietyInputs) (x : Li
     (coverData : MixedShimura2.AsympMonotone (g + g) (r + r) M (hLeMul3 𝔲)) {κ κ₂ : Type} [Fintype κ] [Fintype κ₂] {θ : Vec2 B.D.n ℝ → κ → ℂ} {Θ : Vec2 B₂.D.n ℝ → κ₂ → ℂ}
     {𝒯 pairedTheta} (b : B.D.Base M θ 𝒯) (b₂ : B₂.D.Base M Θ pairedTheta) (W) :
     Closed2 (B.X r ×ˢ B.X r) (coordForm fun p => htPos2 (MixedDatum.stateAt 𝒟.θ θ p.1) (MixedDatum.stateAt 𝒟.θ θ p.2)) W ↔
-      Closed2 (B.X r ×ˢ B.X r) (coordForm fun p => MixedDatum.stateAt coverData.θ Θ (mul_mul_eq_neg e p.1 p.2)) W := by
+      Closed2 (B.X r ×ˢ B.X r) (coordForm fun p => MixedDatum.stateAt coverData.θ Θ (pairPoint e p.1 p.2)) W := by
   obtain ⟨π₁, π₂, hπ, hProjSpec⟩ := (a.b.hB1 g r).2 g r M
   have n0 : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, 𝒟.θ T ≠ 0 := 𝒟.model.ne
-  have sp : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, NonzeroScalarProportional (𝒟.θ T) (𝒟.θ Z) := fun T t Z u => (𝒟.sep T t Z u.1).2 (MixedShimura2.mem_orbit_hull _ u)
-  have hThetaOrthogonal : ∀ T ∈ MixedShimura2.siegelBlockMatrices _ _, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget (g + g) (hLeMul3 𝔲)) T, NonzeroScalarProportional (coverData.θ T) (coverData.θ Z) := fun T t Z u =>
+  have sp : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ Z ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T, NonzeroScalarProportional (𝒟.θ T) (𝒟.θ Z) := fun T t Z u => (𝒟.sep T t Z u.1).2 (MixedShimura2.mem_orbit_hull _ u)
+  have hThetaOrthogonal : ∀ T ∈ MixedShimura2.siegelBlockMatrices _ _, ∀ Z ∈ MixedShimura2.lieLocus (modular_uniform_below_budget (g + g) (hLeMul3 𝔲)) T, NonzeroScalarProportional (coverData.θ T) (coverData.θ Z) := fun T t Z u =>
     (coverData.sep T t Z u.1).2 (MixedShimura2.mem_orbit_hull _ u)
   have n1 := fun p (h : p ∈ B.X r ×ˢ B.X r) => MixedShimura2.C.co_ne_zero blockSumEmbedding h.1.1
   have hSupp := fun p (h : p ∈ B.X r ×ˢ B.X r) => MixedShimura2.C.co_ne_zero blockSumEmbedding h.2.1
@@ -64,7 +64,7 @@ theorem closed_product_iff_closed_combined (a : OptimalSubvarietyInputs) (x : Li
       exact ⟨MvPolynomial.X i * MvPolynomial.X j, (MvPolynomial.isHomogeneous_X _ _).mul (MvPolynomial.isHomogeneous_X _ _), fun q w => by
         simp only [map_mul, MvPolynomial.eval_X, hπ _ w.1.1 _ w.2.1, hiMem, hiSpec, hjMem, hjSpec, htPos2]; ring⟩
   · have s := (closed_iff2.1 c).1
-    have st : ∀ p ∈ W, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p.1.1, ∀ Z' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p.2.1, ((Z, p.1.2), (Z', p.2.2)) ∈ W := fun p h Z u Z' u' =>
+    have st : ∀ p ∈ W, ∀ Z ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p.1.1, ∀ Z' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p.2.1, ((Z, p.1.2), (Z', p.2.2)) ∈ W := fun p h Z u Z' u' =>
       have t := (mem_slice_doubled_iff a.l 𝒟.symm (s h).1.1 (s h).2.1).2 ⟨Z, u, Z', u', rfl⟩
       have q := tensor_proportional2 (hThetaOrthogonal (reindexedBlockDiagonal p.1.1 p.2.1) (hMem p (s h)).1 _ t) (proportional_refl4 (Θ (prob e p.1.2 p.2.2)))
       mem_of_proportional c h ⟨⟨u.1, (s h).1.2⟩, u'.1, (s h).2.2⟩ q

@@ -12,7 +12,7 @@ namespace PureShimuraBounds2.M.hLtMulDivSucc
 open PureShimura2 Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius PureShimura2.Lattice3 AlgebraicHeight
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
 open PureShimura2.Lattice3.Reduction25 hiding splitData_of_large_primes valData_to_split_alias splitData_mono_imp splitData_forall splitData_and splitData_not_dvd algebraic_mem_valuationSubring_eventually splitData_valuation_eq_one splitData_pow_valid_act primeFieldClosure_eventually_of_isogeny
-open normProduct (Place2 IsBoundedIsogeny isAdaptedTripleBlock queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny isAdaptedTripleBlock queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart)
 open Filter Topology
 
 theorem right_independent_of_basis_change {n : ℕ} {W : Set (Fin n → ℂ)} (h : Submodule.span ℂ W = ⊤) : ∃ E E' : Matrix (Fin n) (Fin n) ℂ, (∀ i, E i ∈ W) ∧ E' * E = 1 := by
@@ -68,7 +68,7 @@ theorem discriminant_eval_valuation_one (z : HasBoundedModelData m R) (h : HasBo
   intro p hp t V v
   have l := (inducedMap.le_apply_self R).trans_lt t
   rw [large_primes_valuation_eq_one (h.flagWeights_ev _) n.2.1 p hp l V v, large_primes_valuation_eq_one (polynomial_model_eval_bound inducedMap z.1 h (z.2 I)) n.2.2 p hp t V v, mul_one, mul_one]
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
   exact Finset.prod_eq_one fun i q => by rw [large_primes_valuation_eq_one (h.flagWeights_ev i) ((m.map_monomial_ne_zero_iff (T.ev x : T.R →+* ℂ)).1 n.1 i q) p hp l V v, one_pow]
 theorem valuation_bound_prime_power_actions (coprime_similitude_spec_holds : CoprimeSimilitudeZpowersSpec F S) (al : GoodReductionAndHeckeBounds F S) (z : Z S r o (S.C D) M m) (hr : r.Prime) :
     ExpansionTermIndex (F r) fun _ v => ∀ Δ, (∀ η ∈ Δ, ∃ j, IsBoundedIsogeny D D (r ^ j) (o.mat η)) → PrimeFieldClosure2 m v.V Δ := by
@@ -138,7 +138,7 @@ theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUni
       (hp.dvd_factorial.1 (hp.dvd_of_dvd_pow (d.trans dA))))).1 y I τ c _
       (m'.mem_integral_iff.2 ⟨hACard _ (Finset.mem_image_of_mem _ (Finset.mem_univ (a, i))), (m'.mem_integral_iff.1 (b a _ (m.A_top_le_B bot_le (m.z_mem2 _ i)))).2⟩)
   obtain ⟨f1, f2, hFSpec⟩ := exists_dual_derivations9 _ _ m₁ m' e _ p G₁ G'
-  have ignoreExtra : ∀ y' ∈ D.scheme_bound_of_auxiliary_inputs U c, ∃ (y : T'.X) (a : _) (t : ℂˣ), m'.CoordinateFamily v.V y ∧ t.1 = L.s a y ∧ m.CoordinateFamily v.V (t • L.l y) ∧ o.pr (t • L.l y) = y' := fun y' k => by
+  have ignoreExtra : ∀ y' ∈ D.subspaceSlice U c, ∃ (y : T'.X) (a : _) (t : ℂˣ), m'.CoordinateFamily v.V y ∧ t.1 = L.s a y ∧ m.CoordinateFamily v.V (t • L.l y) ∧ o.pr (t • L.l y) = y' := fun y' k => by
     obtain ⟨y', k', rfl⟩ := l.pt.2.le k
     obtain ⟨s, h⟩ := hCompact2 (f2 cp) (e.x.symm (o₁.sec y'))
     obtain ⟨a, t, h1, h2⟩ := q _ h
@@ -148,7 +148,7 @@ theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUni
     exact (monoElt _).2 ⟨1, by rwa [one_smul]⟩
   have c₁ : IsGoodPoint4 m' v.V y I₁ τ₁ := ⟨hValFst, ⟨u, u1, hValSnd⟩, c₀.2.2⟩
   have fn : ∀ j, ∀ f ∈ m.B v.V ⊥, T.extendedDegree j f → (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f)) → (∀ a, SmallAtGaussianPlaces m' v.V (L.lam a f)) →
-      (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.scheme_bound_of_auxiliary_inputs U c → v.V.valuation (T.ev y f) < 1) ∧ ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ Set.range fun k b =>
+      (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.subspaceSlice U c → v.V.valuation (T.ev y f) < 1) ∧ ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ Set.range fun k b =>
         coeff (.single k 1) (τ₁ (L.lam a (m.z (I b)))), v.V.valuation (∑ b, coeff (.single b 1) (τ f) * ξ b) < 1 := fun j f b1 d h hValLt =>
     ⟨fun y' P k => by
       obtain ⟨y, a, t, h1, h2, h3, h4⟩ := ignoreExtra _ k

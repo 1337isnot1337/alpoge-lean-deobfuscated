@@ -141,7 +141,7 @@ theorem indicatorWeight (M : ℕ) (n : Fin a.m → ℤ) :
     simp only [hB, add_sub_cancel_left]; exact Dvd.intro _ rfl⟩, ia, e n⟩
 variable (cn : ProjectiveThetaImageInvariance)
 include cn
-theorem blockMinGram_mul_norm_sq_eq {z : Fin a.m → ℂ} (hx : x ∈ D.X) (t : D.shift_invariant_of_le (a.coordVal z) x y) :
+theorem blockMinGram_mul_norm_sq_eq {z : Fin a.m → ℂ} (hx : x ∈ D.X) (t : D.IsAdjointDomainShift (a.coordVal z) x y) :
     blockMinGram D y * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ 2 = ‖D.idx5 (tensor2 D x * D.e2 (a.coordVal (-star z + z))) x‖ := by
   have e : (D.e2 (a.coordVal z)).map star = D.e2 (a.coordVal (star z)) := by
     have e1 : (starRingEnd ℂ).mapMatrix (ad D.L ℂ (a.coordVal z)) = ad D.L ℂ (a.coordVal (star z)) := by
@@ -150,7 +150,7 @@ theorem blockMinGram_mul_norm_sq_eq {z : Fin a.m → ℂ} (hx : x ∈ D.X) (t : 
     rw [Datum2.e2, Datum2.e2, map_add, map_add, map_one, ← e1, ← map_pow]
     congr 1; ext i j; simp [map_ofNat]
   rw [((cn D).1 _ (isAutomorphism_e2_shift idealUnit a z) x hx y t).2.2, e, inv_eq_right_inv (e2_neg_mul_self idealUnit a (add_neg_cancel _)), (idealUnit D).2.1, mul_assoc]
-theorem low {z : Fin a.m → ℂ} (hz : ∀ j, 0 ≤ (z j).im) (hx : x ∈ D.X) (t : D.shift_invariant_of_le (a.coordVal z) x y) :
+theorem low {z : Fin a.m → ℂ} (hz : ∀ j, 0 ≤ (z j).im) (hx : x ∈ D.X) (t : D.IsAdjointDomainShift (a.coordVal z) x y) :
     blockMinGram D x ≤ blockMinGram D y * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ 2 := by
   obtain ⟨p, hp⟩ := doubleCoverPoly a (tensor2 D x) (fun j => (2 * (z j).im : ℝ)) x
   obtain ⟨c1, -, -, c2, C, c, finiteness_branch_of_auxiliary_results, -⟩ := cn D
@@ -177,7 +177,7 @@ theorem exists_polynomial_bound_e2 : ∃ (B : ℝ) (b : ℕ), 0 ≤ B ∧ ∀ z,
       linarith [norm_le_pi_norm (D.co D.y₀ p.2.1) j, (finiteness_branch_of_auxiliary_results _ p.2.2).2.2.2.2]⟩)) D.y₀
   exact ⟨B, b, hBNonneg, fun z x hx => by rw [matrixPointMap_eq_det_lift]; exact hB (z, ⟨x, hx⟩)⟩
 theorem tagCoordMap {f : Vec2 D.n ℝ → ℂ} (hf : f ∈ D.polynomialGrowthFunctions) (k : ℕ) (R : ℝ) : ∃ (C : ℝ) (c : ℕ), 0 ≤ C ∧ ∀ x ∈ D.X, ‖x‖ ≤ R →
-    ∀ z y, (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ‖f y / D.idx5 (D.e2 (a.coordVal z)) x ^ k‖ ≤ C * (1 + ‖z‖) ^ c := by
+    ∀ z y, (∀ j, 0 ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y → ‖f y / D.idx5 (D.e2 (a.coordVal z)) x ^ k‖ ≤ C * (1 + ‖z‖) ^ c := by
   obtain ⟨-, A, e, hA⟩ := hf
   obtain ⟨C, c, finiteness_branch_of_auxiliary_results, -⟩ := (cn D).2.2.2.2
   have C0 : 0 ≤ C := (norm_nonneg _).trans (finiteness_branch_of_auxiliary_results _ base_point_mem_domain).2.2.2.2

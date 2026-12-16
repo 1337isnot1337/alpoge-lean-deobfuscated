@@ -505,7 +505,7 @@ theorem algebraic_mem_almost_all_valuations (q : ℂ) (hq : IsAlgebraic ℚ q) :
 
 
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
-open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt)
+open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt)
 
 theorem ad_cast_eq_map2 (D : Datum2) (v : Vec2 D.n ℤ) :
     ad D.L ℚ (matrixCentralizer v) = (Int.castRingHom ℚ).mapMatrix (ad D.L ℤ v) := by

@@ -229,7 +229,7 @@ theorem heightRatio_nonneg_le_sq (hk : 1 ≤ k) (x : RuleParameters ι φ s k) (
 
 
 theorem atom_count_product_le_sections (i : Fin s) :
-    atomCount (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) = 1 + (vertexInputBound ι n s k + 1) ^ Fintype.card ι := by
+    atomCount (stageTupleConstraintJoin κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) = 1 + (vertexInputBound ι n s k + 1) ^ Fintype.card ι := by
   classical
   have key : ∀ {β : Type} (L : List β) (f : β → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))),
       (∀ b, atomCount (f b) = 1) → ((L.map f).map atomCount).sum = L.length := by
@@ -237,13 +237,13 @@ theorem atom_count_product_le_sections (i : Fin s) :
     induction L with
     | nil => simp
     | cons b L ih => simp only [List.map_cons, List.sum_cons, hf, ih, List.length_cons]; omega
-  unfold product_le_sections
+  unfold stageTupleConstraintJoin
   rw [atom_count_join_expressions5, atom_count_atom2, key _ _ (fun _ => rfl), Finset.length_toList, Finset.card_univ,
     Fintype.card_eq_nat_card, Nat.card_fun, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem stage_rule_piece_spec2 (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))))
     {f : RulePiece (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))} (hf : f ∈ (stageRule2 κ n x i P).pl) :
-    f.P = P ⊓ product_le_sections κ n i ⊓ baseConstraint κ n ∧
+    f.P = P ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n ∧
       ∃ f' : φ, f.ϖ = .inr (.inr (.inl (i, f'))) ∧ ∃ j, f.g = nonnegativeOffsetGap k s j (x.2.2.1 i f') := by
   simp only [stageRule2, List.mem_map] at hf
   obtain ⟨f', -, rfl⟩ := hf
@@ -322,10 +322,10 @@ theorem everyAtom_baseAtom_valid : (baseConstraint κ n : LatticeExpression (Con
   ⟨(within_bounds_t_iff2 _ _ _ _).2 ⟨⟨_, unit_mem_base_constraint_slots⟩, complex_equality_nonneg hk, by nlinarith [complex_equality_le_one (s := s) hk]⟩, origin_mem_small_vertices _⟩
 
 theorem everyAtom_productGrid_valid (i : Fin s) :
-    (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))).everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) := by
+    (stageTupleConstraintJoin κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))).everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) := by
   have h0 := complex_equality_nonneg (s := s) hk
   have h1 := complex_equality_le_one (s := s) hk
-  unfold product_le_sections
+  unfold stageTupleConstraintJoin
   refine everyAtom_supList (q := TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) _ ?_ _ ?_
   · exact ⟨(within_bounds_t_iff2 _ _ _ _).2 ⟨⟨_, unit_mem_cover i⟩, by linarith, by nlinarith⟩, grid_vertex_mem_small_vertices _ i _⟩
   · intro w hw

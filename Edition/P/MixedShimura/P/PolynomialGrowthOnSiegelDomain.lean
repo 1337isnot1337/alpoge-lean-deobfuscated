@@ -71,7 +71,7 @@ theorem norm_sym_le {G : ℕ} {v : Point3 G} {X : ℝ} (h : ∀ p, ‖v p‖ ≤
   by_cases e : i ≤ j
   · simp only [sym, of_apply, dif_pos e, h]
   · simp only [sym, of_apply, dif_neg e, h]
-theorem sym_extract_topBlock_eq (v : Point3 (g + r)) : sym (projective_chart_result_of_embedding (tau2 (sym v))) = tau2 (sym v) := sym_upper_triangular_coords ((sym_is_symm v).submatrix _)
+theorem sym_extract_topBlock_eq (v : Point3 (g + r)) : sym (upperTriangularCoords (tau2 (sym v))) = tau2 (sym v) := sym_upper_triangular_coords ((sym_is_symm v).submatrix _)
 
 theorem perturb_preserves_domain_and_height {v z : Point3 (g + r)} {X : ℝ} (hWitness : v ∈ HasEqualityFactorization g r) (hX : 1 ≤ X) (h : HeightBoundedAt v X)
     (hz : ‖z‖ * ((1 + 4 * g * (g + 1)) ^ 2 * X ^ 4) ≤ 1) : v + z ∈ HasEqualityFactorization g r ∧ HeightBoundedAt (v + z) (3 * X) := by
@@ -257,19 +257,19 @@ theorem analyticAt_sym_apply2 {G : ℕ} (v : Point3 G) (i j : Fin G) : AnalyticA
 
 theorem theta_tensor_power_properties : GrowthAlgebraImplication := by
   intro ambientParam b1 g r
-  have hTauCompAnalytic : ∀ v : Point3 (g + r), AnalyticAt ℂ (fun x : Point3 (g + r) => projective_chart_result_of_embedding (tau2 (sym x))) v := fun v =>
+  have hTauCompAnalytic : ∀ v : Point3 (g + r), AnalyticAt ℂ (fun x : Point3 (g + r) => upperTriangularCoords (tau2 (sym x))) v := fun v =>
     analyticAt_pi_iff.2 fun p => analyticAt_sym_apply2 v _ _
-  have hx : ∀ v : Point3 (g + r), v ∈ HasEqualityFactorization g r ↔ projective_chart_result_of_embedding (tau2 (sym v)) ∈ heightSubmodule g := fun v => by
+  have hx : ∀ v : Point3 (g + r), v ∈ HasEqualityFactorization g r ↔ upperTriangularCoords (tau2 (sym v)) ∈ heightSubmodule g := fun v => by
     change _ ↔ sym _ ∈ siegelProof g
     rw [sym_extract_topBlock_eq]
     exact ⟨fun h => h.2, fun h => ⟨sym_is_symm v, h⟩⟩
   refine ⟨?_, convex_iff_forall_pos.2 fun v hWitness w hw a b ha hb _ => ⟨sym_is_symm _, (sym_is_symm _).submatrix _, ?_⟩,
     polyGrowthAlgebra g r, fun _ => Iff.rfl, fun p => ⟨fun v _ => analyticAt_pi_iff.1 analyticAt_id p, 1, 1,
       fun _ _ X _ hs => by simpa using hs.2.1 p⟩, fun F hF z => polyGrowth_fderiv hF z, fun M k => ⟨fun v hWitness => ?_, ?_⟩,
-    fun F ⟨h1, C, n, h2⟩ => ⟨fun v hWitness => AnalyticAt.comp (f := fun x => projective_chart_result_of_embedding (tau2 (sym x))) (h1 _ ((hx v).1 hWitness)) (hTauCompAnalytic v),
+    fun F ⟨h1, C, n, h2⟩ => ⟨fun v hWitness => AnalyticAt.comp (f := fun x => upperTriangularCoords (tau2 (sym x))) (h1 _ ((hx v).1 hWitness)) (hTauCompAnalytic v),
       C, n,
       fun v hWitness X hX hs => h2 _ ((hx v).1 hWitness) X hX hs.1⟩⟩
-  · rw [show HasEqualityFactorization g r = (fun x => projective_chart_result_of_embedding (tau2 (sym x))) ⁻¹' heightSubmodule g from Set.ext hx]
+  · rw [show HasEqualityFactorization g r = (fun x => upperTriangularCoords (tau2 (sym x))) ⁻¹' heightSubmodule g from Set.ext hx]
     exact (ambientParam g).1.preimage (continuous_iff_continuousAt.2 fun v => (hTauCompAnalytic v).continuousAt)
   · convert (hWitness.2.2.smul ha).add (hw.2.2.smul hb) using 1
     ext i j
@@ -293,11 +293,11 @@ theorem theta_tensor_power_properties : GrowthAlgebraImplication := by
   refine le_trans ?_ (pow_le_pow_left₀ (Real.exp_pos _).le h4 4)
   rw [← Real.exp_nat_mul]
   refine Real.exp_le_exp.2 ?_
-  have h5 : ∀ j, mul_vec_eq_of_cm_fixed_torsion k.1 j = 0 ∨ mul_vec_eq_of_cm_fixed_torsion k.1 j = 1 := fun j => by
+  have h5 : ∀ j, pairIndicator k.1 j = 0 ∨ pairIndicator k.1 j = 1 := fun j => by
     rcases k with ⟨_ | p, c⟩
     · exact .inl rfl
     · exact (ite_eq_or_eq _ _ _).symm
-  have hImLe4 : -((fun j => (mul_vec_eq_of_cm_fixed_torsion k.1 j : ℂ)) ⬝ᵥ hSignSq (sym v) *ᵥ fun j => (mul_vec_eq_of_cm_fixed_torsion k.1 j : ℂ)).im ≤
+  have hImLe4 : -((fun j => (pairIndicator k.1 j : ℂ)) ⬝ᵥ hSignSq (sym v) *ᵥ fun j => (pairIndicator k.1 j : ℂ)).im ≤
       ∑ p : Fin r × Fin r, |(hSignSq (sym v) p.1 p.2).im| := by
     simp only [dotProduct, mulVec, Finset.mul_sum, im_sum, ← Finset.sum_neg_distrib, Fintype.sum_prod_type]
     refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_

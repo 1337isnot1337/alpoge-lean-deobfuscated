@@ -29,7 +29,7 @@ structure PreliminaryHeightHypotheses : Prop where
   diagonalEstimates : ThetaMatrixArithmetic.FirstAuxIndex → ThetaMatrixArithmetic.hFamilyBound2 → ThetaMatrixArithmetic.DiagonalAbsoluteValueEstimates
   valuativeCert : ThetaMatrixArithmetic.FirstAuxIndex → ThetaMatrixArithmetic.ValuativeCertificate
   hDZeroInput : ThetaMatrixArithmetic.FirstAuxIndex → ThetaMatrixArithmetic.hTwoLeC → ThetaMatrixArithmetic.FieldEmbeddingTransfer → ThetaMatrixArithmetic.DiagonalAbsoluteValueEstimates → ThetaMatrixArithmetic.ValuativeCertificate → ThetaMatrixArithmetic.DualPairingDenominatorBound
-  hD0 : ThetaMatrixArithmetic.FirstAuxIndex → ThetaMatrixArithmetic.D_one_pos
+  hD0 : ThetaMatrixArithmetic.FirstAuxIndex → ThetaMatrixArithmetic.ThetaScalingInvariance
   coreData : ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods
   tensorPower : ThetaMatrixArithmetic.ThetaTensorPowerProperties
   hR1 : ThetaMatrixArithmetic.hSizeBound8
@@ -45,8 +45,8 @@ structure PreliminaryHeightHypotheses : Prop where
   hF0 : ThetaMatrixArithmetic.hFirstFamily
   hInput28 : ThetaMatrixArithmetic.PointMorphisms → ThetaMatrixArithmetic.pairedRowProduct
   binaryField : ThetaMatrixArithmetic.PointMorphisms → ThetaMatrixArithmetic.BinaryField
-  hD1 : coefficientNorm2 → D_one_le_D
-  hTwoPowLe6 : coefficientNorm2 → ThetaBaseExistence → D_one_le_D → ThetaStandardAndRational
+  hD1 : coefficientNorm2 → ThetaHolomorphicAtIdentity
+  hTwoPowLe6 : coefficientNorm2 → ThetaBaseExistence → ThetaHolomorphicAtIdentity → ThetaStandardAndRational
   rootData5 : ThetaSymplecticStatement
   rhoBlocks : ThetaBaseExistence → NormalizedThetaGaloisExistence → GaloisCompositionAndLevelFourAction → ThetaStandardAndRational → ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed → hOneLe11
   galoisInverse : coefficientNorm2 → GaloisInverseAndCommutantTransport → ThetaMatrixArithmetic.hFirstFamily → HodgeDecomposition

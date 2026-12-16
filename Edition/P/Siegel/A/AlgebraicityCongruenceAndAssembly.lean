@@ -23,8 +23,8 @@ theorem isAlgebraicOver.algebraicOver_mono {E d : Type} {D D' : Set E} {a : E �
 theorem arithmetic_bound_of_inputs : AdmissibleAlgebraFromInputs := by
   intro a2 _ n0 hBase hLayerInput hAux hStep g M 𝒯 hL c₀ T hT U ⟨hΓ, hOmega, hx⟩ f
   obtain ⟨𝓗, hH, hHCond, hHSpec⟩ := hLayerInput g
-  have hMemFamily4 : ∀ c, (fun v => bound_of_combined_polynomial_families M (sym v) c) ∈ 𝓗 := fun c => (hH _).2 (hBase g _).1
-  set θ : Point3 g → ℂ := fun v => bound_of_combined_polynomial_families M (sym v) c₀ with hθ
+  have hMemFamily4 : ∀ c, (fun v => thetaConstantAtLevel M (sym v) c) ∈ 𝓗 := fun c => (hH _).2 (hBase g _).1
+  set θ : Point3 g → ℂ := fun v => thetaConstantAtLevel M (sym v) c₀ with hθ
   have hmem : ∀ v, v ∈ U.Ω ↔ v ∈ heightSubmodule g ∧ θ v ≠ 0 ∧ ratIndicator M T (sym v) ≠ 0 := fun v => by rw [hOmega]; rfl
   have hThetaPowMem : ∀ k, θ ^ k ∈ 𝓗 := fun k => 𝓗.pow_mem (hMemFamily4 c₀) k
   let 𝓜 : Subalgebra ℂ (Point3 g → ℂ) :=
@@ -106,11 +106,11 @@ theorem exists_nonzero_relation_of_inputs : ThetaFormAlgebraicityFromInputs := b
   · exact ⟨1, one_ne_zero, fun v hWitness => absurd ⟨v, hWitness.1⟩ hNonzero⟩
   obtain ⟨v0, hvZero⟩ := hNonzero
   obtain ⟨𝔩, hlProp, hws, hlCond⟩ := full g _ hvZero
-  have hMemFamily4 : ∀ c, IsBoundedThetaForm M 1 fun τ : CoordinateFamily g => bound_of_combined_polynomial_families M τ c := fun c => by
+  have hMemFamily4 : ∀ c, IsBoundedThetaForm M 1 fun τ : CoordinateFamily g => thetaConstantAtLevel M τ c := fun c => by
     simpa using (a2 g M 𝒯 hL).2.2.2.2.2.2.2 1 (MvPolynomial.X c) (MvPolynomial.isHomogeneous_X ℂ c)
   let b' : Option (Option (archimedeanSum g)) → ℕ := fun k => k.elim 1 fun k => k.elim b fun _ => 1
   let u' : Option (Option (archimedeanSum g)) → CoordinateFamily g → ℂ :=
-    fun k => k.elim (fun τ => bound_of_combined_polynomial_families M τ c₀) fun k => k.elim u fun p τ => bound_of_combined_polynomial_families M τ (f p)
+    fun k => k.elim (fun τ => thetaConstantAtLevel M τ c₀) fun k => k.elim u fun p τ => thetaConstantAtLevel M τ (f p)
   obtain ⟨e⟩ : Nonempty (Fin (hFinMod 𝔩 (sym v0) + 1 + 1) ↪ Option (Option (archimedeanSum g))) :=
     Function.Embedding.nonempty_of_card_le (by simp only [Fintype.card_fin, Fintype.card_option]; omega)
   obtain ⟨R, hR, hRSpec⟩ := (a7 g M 𝒯 hL 𝔩 _ hlProp _ b' u' (by
@@ -139,7 +139,7 @@ theorem exists_nonzero_relation_of_inputs : ThetaFormAlgebraicityFromInputs := b
     simp [polyEvalAt]
   · rw [eval_constraint_aeval]
     have h0 := hWitness.2
-    refine hRSpec _ ⟨y none / bound_of_combined_polynomial_families M (sym v) c₀, div_ne_zero ht h0, sym v, hWitness.1, ?_⟩
+    refine hRSpec _ ⟨y none / thetaConstantAtLevel M (sym v) c₀, div_ne_zero ht h0, sym v, hWitness.1, ?_⟩
     rintro (_ | _ | p) <;> simp [F, polyEvalAt, b', u', valueRatio, div_pow] <;> field_simp
 
 theorem algebraic_closure_step : FiberSurjectivityFromInputs := by

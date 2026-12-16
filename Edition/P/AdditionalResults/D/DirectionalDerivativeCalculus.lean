@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ}
 
 theorem sym_apply_comm (v : Point3 g) (i j : Fin g) : sym v j i = sym v i j := by
@@ -21,8 +21,8 @@ theorem sym_apply_comm (v : Point3 g) (i j : Fin g) : sym v j i = sym v i j := b
   · rfl
   · exact absurd (le_of_not_ge h1) h2
 theorem sym_transpose (v : Point3 g) : (sym v)ᵀ = sym v := by ext i j; exact sym_apply_comm v i j
-theorem sym_of_transpose_eq {X : CoordinateFamily g} (h : Xᵀ = X) : sym (projective_chart_result_of_embedding X) = X := by
-  ext i j; simp only [sym, projective_chart_result_of_embedding, of_apply]; split_ifs
+theorem sym_of_transpose_eq {X : CoordinateFamily g} (h : Xᵀ = X) : sym (upperTriangularCoords X) = X := by
+  ext i j; simp only [sym, upperTriangularCoords, of_apply]; split_ifs
   · rfl
   · exact congrFun (congrFun h i) j
 theorem analyticAt_sym_apply (i j : Fin g) (v : Point3 g) : AnalyticAt ℂ (fun u => sym u i j) v := by
@@ -98,16 +98,16 @@ theorem fromBlocks_derivative_identity {τ A B A' B' h E ρ ρ' β : CoordinateF
 variable {M : ℕ}
 structure GrowthControlledFamily (M : ℕ) (μ : (sameValueAt g → ℂ) → Point3 g → ℂ) : Prop where
   f : HeatEquationFunctional μ
-  hFirstCond : ∀ i, Place2 (twistedBlock M) 1 fun v => μ (hLt2 M v i) v / ten_pow_eight_le_T M v
-  hSum8 : ∀ i j, Place2 (twistedBlock M) 90 fun v => μ (periodVector3 M v i j) v / ten_pow_eight_le_T M v
-  hStep53 : ∀ i j k, Place2 (twistedBlock M) 90 fun v => μ (cube_apply_eq_zero M v i j k) v / ten_pow_eight_le_T M v
-  hFixed53 : ∀ i j k l, Place2 (twistedBlock M) 90 fun v => μ (hScaleLe4 M v i j k l) v / ten_pow_eight_le_T M v
+  hFirstCond : ∀ i, Place2 (twistedBlock M) 1 fun v => μ (hLt2 M v i) v / zeroCharTheta M v
+  hSum8 : ∀ i j, Place2 (twistedBlock M) 90 fun v => μ (periodVector3 M v i j) v / zeroCharTheta M v
+  hStep53 : ∀ i j k, Place2 (twistedBlock M) 90 fun v => μ (correctedCubicProduct M v i j k) v / zeroCharTheta M v
+  hFixed53 : ∀ i j k l, Place2 (twistedBlock M) 90 fun v => μ (hScaleLe4 M v i j k l) v / zeroCharTheta M v
 section
 variable (profileMoment : ThetaAnalyticFoundations)
 include profileMoment
 theorem expGrowth_quadratic_hermite (v : Point3 g) (i j : Fin g) : HasExpGrowthOnReals (periodVector3 M v i j) :=
   exp_growth_sub profileMoment (exp_growth_mul profileMoment (exp_growth_inverse_column_form profileMoment M v i) (exp_growth_inverse_column_form profileMoment M v j)) (exp_growth_const profileMoment _)
-theorem expGrowth_cubic_hermite (v : Point3 g) (i j k : Fin g) : HasExpGrowthOnReals (cube_apply_eq_zero M v i j k) :=
+theorem expGrowth_cubic_hermite (v : Point3 g) (i j k : Fin g) : HasExpGrowthOnReals (correctedCubicProduct M v i j k) :=
   have c := fun z i => exp_growth_mul profileMoment (exp_growth_const profileMoment z) (exp_growth_inverse_column_form profileMoment M v i)
   exp_growth_sub profileMoment (exp_growth_mul profileMoment (exp_growth_mul profileMoment (exp_growth_inverse_column_form profileMoment M v i) (exp_growth_inverse_column_form profileMoment M v j)) (exp_growth_inverse_column_form profileMoment M v k))
     (exp_growth_add profileMoment (exp_growth_add profileMoment (c _ _) (c _ _)) (c _ _))
@@ -120,8 +120,8 @@ theorem combinationSystem_of_characteristic (aevalTower_aeval_scaled : GrowthSta
     fun i j k => (aevalTower_aeval_scaled g M hM c i j k i).2.1, fun i j k l => (aevalTower_aeval_scaled g M hM c i j k l).2.2⟩
 theorem combinationSystem_of_theta_shift (thetaDecomposition_holds : ThetaDecomposition2) (aevalTower_aeval_scaled : GrowthStatement) (hM : BoxInputIndex g M) (k : Fin g → ℤ) (c : SymplecticIndex g → ℕ) : GrowthControlledFamily M (thetaChar M k c) := by
   obtain ⟨z, -, hz⟩ := thetaDecomposition_holds g M k c hM.scaled_adjoint_product_nonneg hM.abs_weighted_sum_le2
-  have t : ∀ {b} {F : Point3 g → sameValueAt g → ℂ}, (∀ v, HasExpGrowthOnReals (F v)) → (∀ d, Place2 (twistedBlock M) b fun v => InputCodeIndex M d (F v) v / ten_pow_eight_le_T M v) →
-      Place2 (twistedBlock M) b fun v => thetaChar M k c (F v) v / ten_pow_eight_le_T M v := fun h1 h2 =>
+  have t : ∀ {b} {F : Point3 g → sameValueAt g → ℂ}, (∀ v, HasExpGrowthOnReals (F v)) → (∀ d, Place2 (twistedBlock M) b fun v => InputCodeIndex M d (F v) v / zeroCharTheta M v) →
+      Place2 (twistedBlock M) b fun v => thetaChar M k c (F v) v / zeroCharTheta M v := fun h1 h2 =>
     (Place2.sum2 Finset.univ fun d => (h2 d).computable_nat_mul (z d)).congr fun v hWitness => by
       rw [hz _ (h1 v) v (mem_analytic_domain_of_mem_level_set profileMoment hWitness), Finset.sum_div]; simp only [mul_div_assoc]
   have J := combinationSystem_of_characteristic profileMoment aevalTower_aeval_scaled hM
@@ -150,8 +150,8 @@ theorem theta_quadratic_hermite_eq_zero (auxInput5 : NormalizedThetaEstimates) (
     Finset.sum_add_distrib, Finset.sum_sub_distrib]
   simp [Pi.single_apply, normalized_moment_matrix_symmetric M v i j]; ring
 theorem hasDirDeriv_normalized_theta (auxInput5 : NormalizedThetaEstimates) (hM : BoxInputIndex g M) (p : archimedeanSum g) {F : sameValueAt g → ℂ} (hF : HasExpGrowthOnReals F) :
-    HasDirectionalDeriv v (mul_apply4 M p v) (fun u => μ F u / ten_pow_eight_le_T M u) (∑ q : Fin g × Fin g, Real.pi * I * sym (Pi.single p 1) q.1 q.2 *
-      (μ (fun u => periodVector3 M v q.1 q.2 u * F u) v / ten_pow_eight_le_T M v)) := by
+    HasDirectionalDeriv v (mul_apply4 M p v) (fun u => μ F u / zeroCharTheta M u) (∑ q : Fin g × Fin g, Real.pi * I * sym (Pi.single p 1) q.1 q.2 *
+      (μ (fun u => periodVector3 M v q.1 q.2 u * F u) v / zeroCharTheta M v)) := by
   have hH := mem_analytic_domain_of_mem_level_set profileMoment hWitness
   have e : ∀ u : sameValueAt g, u ⬝ᵥ sym (mul_apply4 M p v) *ᵥ u = ∑ q : Fin g × Fin g, sym (Pi.single p 1) q.1 q.2 * periodVector3 M v q.1 q.2 u +
       ∑ q : Fin g × Fin g, sym (Pi.single p 1) q.1 q.2 * logHeight2 M v q.1 q.2 := fun u => by
@@ -167,13 +167,13 @@ theorem hasDirDeriv_normalized_theta (auxInput5 : NormalizedThetaEstimates) (hM 
       rw [f.fderivEq F hF v hH, ← f.sum2 profileMoment hH _ _ t, ← f.computable_nat_mul _ F,
         ← f.add' hH (exp_growth_sum profileMoment _ fun q => exp_growth_mul profileMoment (exp_growth_const profileMoment _) (t q)) (exp_growth_mul profileMoment (exp_growth_const profileMoment _) hF)]
       simp only [e, add_mul, Finset.sum_mul _ _ (F _), mul_assoc]⟩
-  have h0 : ten_pow_eight_le_T M v ≠ 0 := theta_char_ne_zero auxInput5 hM hWitness 0
+  have h0 : zeroCharTheta M v ≠ 0 := theta_char_ne_zero auxInput5 hM hWitness 0
   refine ((d f hF).isBetweenAt_of_affine (d (indexed_moment_properties profileMoment hM 0 0) (exp_growth_one profileMoment)) h0).eq ?_
   have z := theta_quadratic_hermite_eq_zero profileMoment hWitness auxInput5 hM
   simp only [Pi.one_apply, mul_one, z, mul_zero, Finset.sum_const_zero, zero_add, mul_assoc, ← Finset.mul_sum,
     ← mul_div_assoc, ← Finset.sum_div]
-  change _ / ten_pow_eight_le_T M v - _ * (_ * (_ * (_ * ten_pow_eight_le_T M v))) / ten_pow_eight_le_T M v = _
-  change _ - _ / ten_pow_eight_le_T M v * _ / _ = _
+  change _ / zeroCharTheta M v - _ * (_ * (_ * (_ * zeroCharTheta M v))) / zeroCharTheta M v = _
+  change _ - _ / zeroCharTheta M v * _ / _ = _
   field_simp; ring
 end
 

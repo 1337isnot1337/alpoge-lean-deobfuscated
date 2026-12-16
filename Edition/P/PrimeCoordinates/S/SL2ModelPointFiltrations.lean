@@ -27,7 +27,7 @@ theorem GradedSL2Data.exists_sl_two_representation (S : GradedSL2Data M) : ∃ S
     fun t => congrArg Units.val (hd t)⟩, rfl⟩
 
 theorem GradedSL2Data.exists_small_invariant_covering_tails (S : GradedSL2Data M) {ε : ℝ} (hε : 0 < ε) : ∃ (O : M.Sub Unit) (n : ℕ),
-    S.BoundedTensorSublattice O ∧ FiniteRankModel.size2 O ≤ ε ∧ S.toIntegerGrading.upperTail n ≤ O ∧ S.toIntegerGrading.positive_part_diff_le_log_diff (-n) ≤ O := by
+    S.BoundedTensorSublattice O ∧ FiniteRankModel.size2 O ≤ ε ∧ S.toIntegerGrading.upperTail n ≤ O ∧ S.toIntegerGrading.lowerTail (-n) ≤ O := by
   obtain ⟨N, hN⟩ := S.exists_coordinateTail_dim_le hε
   exact ⟨S.upperTailAggregate N, N, S.coordinateTail_invariant N, hN, S.upperTail_le_coordinateTail N, S.lowerTail_le_coordinateTail N⟩
 
@@ -63,10 +63,10 @@ theorem projective_filtration_one_step (a : ℝ) : (S.pointFiltration (1 : K)).s
   rw [pointFiltration, unitAction_step]; exact congrArg (SubmoduleModel.Sub.mapEnd · _) (S.rho_lower_unipotent 1)
 
 theorem unit_action_eq_projective_filtration (g : SpecialLinearGroup (Fin 2) K) :
-    unitAction (S.ρ g) S.toIntegerGrading.filtration = S.pointFiltration (ratio_const_of_sq_eq (g 0 0) (g 1 0)) := by
+    unitAction (S.ρ g) S.toIntegerGrading.filtration = S.pointFiltration (projectiveRatio (g 0 0) (g 1 0)) := by
   obtain ⟨t, β, hb⟩ := factor_of_lower_left_eq_zero _ (inv_projective_rep_mul_entry_eq_zero g)
   have hd : S.ρ (diagonalTorus t) = S.toIntegerGrading.tor (fun i => -2 * i - 1) t := Units.ext (S.rho_diagonal_torus t)
-  conv_lhs => rw [← mul_inv_cancel_left (weylOrUnipotent (ratio_const_of_sq_eq (g 0 0) (g 1 0))) g, map_mul, unitAction_mul]
+  conv_lhs => rw [← mul_inv_cancel_left (weylOrUnipotent (projectiveRatio (g 0 0) (g 1 0))) g, map_mul, unitAction_mul]
   rw [S.unitAction_filtration_of_fixes_base (by rw [hb, map_mul, mul_smul, rho_lower_eq_unit, S.lower_unit_smul_upper_flag, hd, IntegerGrading.tor_smul_upper_flag]), pointFiltration]
 
 private theorem exists_sl_map_pair_of_ne {s s' : OnePoint K} (h : s ≠ s') : ∃ g : SpecialLinearGroup (Fin 2) K,
@@ -74,7 +74,7 @@ private theorem exists_sl_map_pair_of_ne {s s' : OnePoint K} (h : s ≠ s') : �
   obtain ⟨g, hs, hs'⟩ := exists_sl2_of_distinct_column_ratios h
   refine ⟨g, by rw [unit_action_eq_projective_filtration, hs], ?_⟩
   let g' : SpecialLinearGroup (Fin 2) K := g * weylOrUnipotent OnePoint.infty
-  have e : ratio_const_of_sq_eq (g' 0 0) (g' 1 0) = s' := by
+  have e : projectiveRatio (g' 0 0) (g' 1 0) = s' := by
     rw [← hs']; congr 1 <;> simp [g', projective_rep_infty_val, Matrix.mul_apply, Fin.sum_univ_two]
   rw [← e, ← unit_action_eq_projective_filtration, map_mul, unitAction_mul]; exact congrArg _ S.projective_filtration_infty
 
@@ -88,7 +88,7 @@ theorem cell_split_of_invariant {T : M.Sub Unit} (hT : S.BoundedTensorSublattice
   rw [hs, hs']; exact is_cell_split_unit_action_of_stab (S.stab_of_invariant hT g) ((S.toIntegerGrading.isCellSplit_iff T).2 hT.1)
 
 theorem exists_bounded_quotient_grading {O : M.Sub Unit} (hO : S.BoundedTensorSublattice O) {n : ℕ} (h₁ : S.toIntegerGrading.upperTail n ≤ O)
-    (h₂ : S.toIntegerGrading.positive_part_diff_le_log_diff (-n) ≤ O) :
+    (h₂ : S.toIntegerGrading.lowerTail (-n) ≤ O) :
     ∃ S' : SL2GradedModel (exists_lattice_matrix_factorization ⊤ O le_top), S'.toIntegerGrading.boundedStepSet n ∧ (∀ s, S'.pointFiltration s = subquotientFiltration ⊤ O le_top (S.pointFiltration s)) ∧
       ∀ T, S.BoundedTensorSublattice T → S'.BoundedTensorSublattice (upper_companion ⊤ O le_top Unit T) :=
   ⟨S.differenceQuotient hO (S.stab_of_invariant hO), S.toIntegerGrading.quotient_bounded_of_tails_le hO.1 h₁ h₂, S.quotient_projective_filtration hO (S.stab_of_invariant hO),

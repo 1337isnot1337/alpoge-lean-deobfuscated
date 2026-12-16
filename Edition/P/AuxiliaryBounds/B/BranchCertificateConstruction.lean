@@ -60,10 +60,10 @@ theorem injectiveOrDefault_injective (β : L ≃ₐ[ℚ] L) (hD : 0 < Fintype.ca
   split_ifs with h
   · exact h
   · intro i j hij
-    have hs : ∑ c, w.right_independent_of_basis_change β c ≠ 0 := by
+    have hs : ∑ c, w.galoisConjugateBasis β c ≠ 0 := by
       intro h0
       obtain ⟨c⟩ : Nonempty w.D := Fintype.card_pos_iff.mp hD
-      have := Fintype.linearIndependent_iff.mp (w.right_independent_of_basis_change β).linearIndependent (fun _ => (1 : ℤ)) (by simpa using h0) c
+      have := Fintype.linearIndependent_iff.mp (w.galoisConjugateBasis β).linearIndependent (fun _ => (1 : ℤ)) (by simpa using h0) c
       exact one_ne_zero this
     have hm : (T.m₀ : 𝓞 L) ≠ 0 := by exact_mod_cast T.hMZeroPos2.ne'
     simp only [defaultIndexFamily, constIndexMap, decodeTaggedCoefficients, positiveBoxLift, BranchCertificate.branchSpace, Bool.false_eq_true, ite_false] at hij

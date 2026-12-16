@@ -11,9 +11,9 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.C
 open Siegel2 Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 open GrowthBounds (E slotDegree ScaleAtLeast65536 LevelFunction Place2 TowerZeroBound ComplexDegreeBound ComplexFunction Ext IsSmoothComplexFunction coordFunction)
-open GrowthBounds.P (sameValueAt HasExpGrowthOnReals scaleChain InputCodeIndex thetaChar ten_pow_eight_le_T firstMomentMatrix logHeight2 twistedBlock hPos13 expDot BoxInputIndex)
+open GrowthBounds.P (sameValueAt HasExpGrowthOnReals scaleChain InputCodeIndex thetaChar zeroCharTheta firstMomentMatrix logHeight2 twistedBlock hPos13 expDot BoxInputIndex)
 open MixedShimura2 (siegelBlockMatrices tau2 traceOrthogonalCenter PreservesUpper)
 open PfaffianCounting (hasGraphSizeBound Condition HasBoundedPartials)
 variable {g r : ℕ}
@@ -25,14 +25,14 @@ def IsReducedSiegelMatrix (τ : CoordinateFamily g) : Prop := τ.IsSymm ∧ (∀
 def optionalCoordinate (i : Option (Fin g)) (u : sameValueAt g) : ℂ := i.elim 1 u
 abbrev ThetaMomentIndex (g M : ℕ) := LayeredIndex g M × Option (Fin g) × Option (Fin g)
 def normExponent (M : ℕ) (a : ThetaMomentIndex g M) (p : Point3 g × sameValueAt g) : ℂ :=
-  InputCodeIndex M a.1 (fun u => optionalCoordinate a.2.1 u * optionalCoordinate a.2.2 u * expDot p.2 u) p.1 / ten_pow_eight_le_T M p.1
+  InputCodeIndex M a.1 (fun u => optionalCoordinate a.2.1 u * optionalCoordinate a.2.2 u * expDot p.2 u) p.1 / zeroCharTheta M p.1
 def hCoeffZeroNe (M : ℕ) : hPos13 g M ⊕ (Fin g × Fin g) ⊕ Fin g × Fin g → Point3 g → ℂ :=
   Sum.elim (twistedBlock M) (Sum.elim (fun p v => firstMomentMatrix M v p.1 p.2) fun p v => logHeight2 M v p.1 p.2)
 def thetaNonvanishingDomain (g M : ℕ) : Set (Point3 g × sameValueAt g) := {p | p.1 ∈ LevelFunction g ∧ thetaChar M 0 0 (expDot p.2) p.1 ≠ 0}
 def HasPolynomialRepresentation (M : ℕ) {ν : Type} (φ : ν → Point3 g × sameValueAt g → ℂ) (b : ℕ) (f : Point3 g × sameValueAt g → ℂ) : Prop :=
   ∃ P : MvPolynomial ν ℂ, P.totalDegree ≤ b ∧ ∀ p ∈ thetaNonvanishingDomain g M, f p = MvPolynomial.eval (fun a => φ a p) P
-def rho_inv_mul_rho (M : ℕ) : ThetaMomentIndex g M ⊕ ThetaMomentIndex g M → Point3 g × sameValueAt g → ℂ := Sum.elim (fun a p => normExponent M a (p.1, 0)) (normExponent M)
-def ignoreExtra (τ : Point3 g) (z : sameValueAt g) (w : ℂ) : Point3 (g + 1) := projective_chart_result_of_embedding (of fun i j =>
+def thetaMomentWithZeroSlice (M : ℕ) : ThetaMomentIndex g M ⊕ ThetaMomentIndex g M → Point3 g × sameValueAt g → ℂ := Sum.elim (fun a p => normExponent M a (p.1, 0)) (normExponent M)
+def ignoreExtra (τ : Point3 g) (z : sameValueAt g) (w : ℂ) : Point3 (g + 1) := upperTriangularCoords (of fun i j =>
   Fin.lastCases (Fin.lastCases w z j) (fun i => Fin.lastCases (z i) (sym τ i) j) i)
 def inverseSqrtGenerators (I : Type) [Fintype I] : List (hasGraphSizeBound I) := Finset.univ.toList.map fun l x => (√(1 + x l * x l))⁻¹
 def pairIndicator2 (o : Option (archimedeanSum r)) (j : Fin r) : ℂ := o.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0
@@ -41,7 +41,7 @@ def BoundedWittIndex (T : CoordinateFamily (g + r)) : Prop := T.IsSymm ∧ IsRed
   ∃ α : Matrix (Fin g) (Fin r) ℝ, (∀ i j, |α i j| ≤ 3 / 2) ∧ (traceOrthogonalCenter T).map im = (tau2 T).map im * α
 
 def QuarticThetaMomentDegreeBound : Prop := ∀ g M, BoxInputIndex g M → ∀ (c : LayeredIndex g M) i j k l,
-  Place2 (hCoeffZeroNe M) 100 fun v => InputCodeIndex M c (fun u => optionalCoordinate i u * optionalCoordinate j u * optionalCoordinate k u * optionalCoordinate l u) v / ten_pow_eight_le_T M v
+  Place2 (hCoeffZeroNe M) 100 fun v => InputCodeIndex M c (fun u => optionalCoordinate i u * optionalCoordinate j u * optionalCoordinate k u * optionalCoordinate l u) v / zeroCharTheta M v
 def ReducedSiegelParametrization : Prop := (∀ g (v : Point3 g), IsReducedSiegelMatrix (sym v) → v ∈ LevelFunction g) ∧ ∀ g M b, GrowthBounds.Good g M b →
   ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (L : List (hasGraphSizeBound Λ)) (T : (Λ → ℝ) → Point3 g),
     Fintype.card Λ = 2 * Fintype.card (archimedeanSum g) ∧ TowerZeroBound L 10 (E 3 b) ∧ (∀ f ∈ L, Condition f) ∧
@@ -63,11 +63,11 @@ def ThetaSeriesAnalyticDerivative : Prop := ∀ g Λ (a b : Fin g → ℝ) F (p 
 def arithmeticSubgroup : Prop := ∀ g M, BoxInputIndex g M → ∀ v ∈ LevelFunction g, ∀ (z : sameValueAt g) (α : Fin g → ℝ), (∀ j, |α j| ≤ 3) →
   (fun i => (z i).im) = (sym v).map im *ᵥ α → thetaChar M 0 0 (expDot ((2 * Real.pi * I) • z)) v ≠ 0
 def PeriodDomainCompatibility : Prop := ∀ g r M (T : CoordinateFamily (g + r)) (k : PreservesUpper g r M), T.IsSymm → MixedShimura2.co M T k =
-  ex (pairIndicator2 k.1 ⬝ᵥ lowerRightBlock T *ᵥ pairIndicator2 k.1 / 2) * InputCodeIndex M k.2 (expDot ((2 * Real.pi * I) • traceOrthogonalCenter T *ᵥ pairIndicator2 k.1)) (projective_chart_result_of_embedding (tau2 T))
+  ex (pairIndicator2 k.1 ⬝ᵥ lowerRightBlock T *ᵥ pairIndicator2 k.1 / 2) * InputCodeIndex M k.2 (expDot ((2 * Real.pi * I) • traceOrthogonalCenter T *ᵥ pairIndicator2 k.1)) (upperTriangularCoords (tau2 T))
 def ThetaDifferentialClosure : Prop := ∀ g M, BoxInputIndex g M → ∃ (ν : Type) (_ : Fintype ν) (den : ν → Point3 g × sameValueAt g → ℂ),
-  Fintype.card ν ≤ (g + 1) ^ 2 * M ^ (2 * g) + 2 ∧ (∀ a, HasPolynomialRepresentation M (rho_inv_mul_rho M) (g + 1) (den a) ∧ ∀ p ∈ thetaNonvanishingDomain g M, den a p ≠ 0) ∧
-  ∀ a, AnalyticOnNhd ℂ (Sum.elim (rho_inv_mul_rho M) (fun a p => (den a p)⁻¹) a) (thetaNonvanishingDomain g M) ∧ ∀ ξ,
-    HasPolynomialRepresentation M (Sum.elim (rho_inv_mul_rho M) fun a p => (den a p)⁻¹) M fun p => fderiv ℂ (Sum.elim (rho_inv_mul_rho M) (fun a p => (den a p)⁻¹) a) p ξ
+  Fintype.card ν ≤ (g + 1) ^ 2 * M ^ (2 * g) + 2 ∧ (∀ a, HasPolynomialRepresentation M (thetaMomentWithZeroSlice M) (g + 1) (den a) ∧ ∀ p ∈ thetaNonvanishingDomain g M, den a p ≠ 0) ∧
+  ∀ a, AnalyticOnNhd ℂ (Sum.elim (thetaMomentWithZeroSlice M) (fun a p => (den a p)⁻¹) a) (thetaNonvanishingDomain g M) ∧ ∀ ξ,
+    HasPolynomialRepresentation M (Sum.elim (thetaMomentWithZeroSlice M) fun a p => (den a p)⁻¹) M fun p => fderiv ℂ (Sum.elim (thetaMomentWithZeroSlice M) (fun a p => (den a p)⁻¹) a) p ξ
 def ContDiffExponentialPowerSeries : Prop := ∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] (ι : Type) (c : ι → ℂ) (ℓ : ι → V →L[ℂ] ℂ)
   (j : ι → ℕ) (v : V) (s ρ : ℝ), 0 < s → 0 < ρ → Summable (fun n => ‖c n‖ * Real.exp ((ℓ n v).re + s * ‖ℓ n‖) * ρ ^ j n) →
   ContDiffAt ℂ 1 (fun p : V × ℂ => ∑' n, c n * exp (ℓ n p.1) * p.2 ^ j n) (v, 0)

@@ -16,11 +16,11 @@ open Top (TriBits)
 open Top.RealRootApproximation
 
 variable {k E : TriBits} {σ τ : IsIntegralAutomorph} {p : ℕ} {v : RulePiece p}
-def paired_bounds_of_height_and_growth (σ : IsIntegralAutomorph) : ℂ →ₐ[ℚ] ℂ := (σ : ℂ →+* ℂ).toRatAlgHom
-theorem map_aeval_eq_aeval (σ : IsIntegralAutomorph) (a : ℂ) (f : ℚ[X]) : σ (aeval a f) = aeval (σ a) f := (aeval_algHom_apply (paired_bounds_of_height_and_growth σ) a f).symm
+def asRatAlgebraEnd (σ : IsIntegralAutomorph) : ℂ →ₐ[ℚ] ℂ := (σ : ℂ →+* ℂ).toRatAlgHom
+theorem map_aeval_eq_aeval (σ : IsIntegralAutomorph) (a : ℂ) (f : ℚ[X]) : σ (aeval a f) = aeval (σ a) f := (aeval_algHom_apply (asRatAlgebraEnd σ) a f).symm
 theorem mem_rootSet_of_galois {f : ℚ[X]} {a : ℂ} (σ : IsIntegralAutomorph) (h : a ∈ f.rootSet ℂ) : σ a ∈ f.rootSet ℂ :=
   mem_rootSet.2 ⟨(mem_rootSet.1 h).1, by rw [← map_aeval_eq_aeval, (mem_rootSet.1 h).2, map_zero]⟩
-def smul_up_eq_self (k : TriBits) : Subgroup IsIntegralAutomorph where
+def fixingSubgroup (k : TriBits) : Subgroup IsIntegralAutomorph where
   carrier := {σ | Invariant2 k σ}
   mul_mem' {σ τ} h h' a m := (congrArg σ (h' a m)).trans (h a m)
   one_mem' _ _ := rfl
@@ -36,7 +36,7 @@ theorem is_galois_of_algebraic_alg_closed (E : TriBits) [FiniteDimensional ℚ E
     (Algebra.IsAlgebraic.isNormalClosure_normalClosure (F := ℚ) (K := E) (L := ℂ) fun _ => IsAlgClosed.splits _).normal
   ⟨normalClosure ℚ E ℂ, le_normalClosure E, inferInstance, IsGalois.mk⟩
 def upper_companion (L : TriBits) [Normal ℚ L] : IsIntegralAutomorph →* Gal(L/ℚ) := (AlgEquiv.restrictNormalHom L).comp
-  ⟨⟨fun σ => AlgEquiv.ofRingEquiv (f := σ) (paired_bounds_of_height_and_growth σ).commutes, rfl⟩, fun _ _ => rfl⟩
+  ⟨⟨fun σ => AlgEquiv.ofRingEquiv (f := σ) (asRatAlgebraEnd σ).commutes, rfl⟩, fun _ _ => rfl⟩
 theorem restrictGal_apply (L : TriBits) [Normal ℚ L] (σ : IsIntegralAutomorph) (a : L) : (upper_companion L σ a : ℂ) = σ a := AlgEquiv.restrictNormal_commutes _ L a
 theorem one_apply_rank_distance {L : TriBits} [Normal ℚ L] : upper_companion L σ = 1 ↔ Invariant2 L σ :=
   ⟨fun h a m => (restrictGal_apply L σ ⟨a, m⟩).symm.trans (by rw [h]; rfl), fun h => AlgEquiv.ext fun a => Subtype.ext
@@ -96,7 +96,7 @@ theorem frobenius_criterion : PlaceExistenceImplication := fun ⟨_, ch⟩ hBase
   refine ⟨p, v, fun z => d (z.mul_right _), ⟨c, fun b hb => a ⟨⟨b, l' (l hb)⟩, (mem_fixedField_iff _ _).2 ?_⟩⟩,
     fun b hb => (e ⟨b, l' hb⟩).trans (restrictGal_apply L τ _)⟩
   rintro _ ⟨i, rfl⟩
-  exact Subtype.ext (by simp only [← map_zpow]; exact (restrictGal_apply L _ _).trans (zpow_mem (K := smul_up_eq_self k) hTauSpec i b hb))
+  exact Subtype.ext (by simp only [← map_zpow]; exact (restrictGal_apply L _ _).trans (zpow_mem (K := fixingSubgroup k) hTauSpec i b hb))
 
 theorem lagrangeInterpolant : VanishingSetReductionBound := fun f F h => by
   classical
@@ -130,8 +130,8 @@ theorem large_prime_implication : FrobeniusPowersImplication := fun hInitialSpec
   refine ⟨c * c * (T N * T (N * q N) * T (N * q N * q (N * q N))) ^ (c * c),
     mul_pos (mul_pos c0 c0) (pow_pos (mul_pos (mul_pos (hTPos _) (hTPos _)) (hTPos _)) _), fun l G E hl _ hE nm H σ hσ => ?_⟩
   obtain ⟨n, n0, hn⟩ := exists_pow_fixedByStabilizer E
-  let G' : Subgroup (smul_up_eq_self k) := ⟨G.comap (smul_up_eq_self k).subtype, fun {x} m => by
-    have := mul_mem (pow_mem (show x.1 ∈ G from m) (n - 1)) (hE _ ((smul_up_eq_self E).inv_mem (hn x.1)))
+  let G' : Subgroup (fixingSubgroup k) := ⟨G.comap (fixingSubgroup k).subtype, fun {x} m => by
+    have := mul_mem (pow_mem (show x.1 ∈ G from m) (n - 1)) (hE _ ((fixingSubgroup E).inv_mem (hn x.1)))
     rwa [← pow_sub_one_mul n0.ne', mul_inv_rev, ← mul_assoc, ((Commute.refl _).pow_left _).inv_right, mul_inv_cancel_right] at this⟩
   have : G'.Normal := ⟨fun x m y => nm _ y.2 _ m⟩
   let π := QuotientGroup.mk' G'
@@ -160,7 +160,7 @@ theorem large_prime_implication : FrobeniusPowersImplication := fun hInitialSpec
   have hSigmaZetaEqPow : ∀ {p} (v : RulePiece p), ¬ p ∣ N * l * r → v.σ ζ = ζ ^ p := fun v x =>
     frobenius_root_of_unity v (fun y => x ((v.hp.1.dvd_of_dvd_pow y).mul_left _)) z.pow_eq_one (v.fr ζ).2
   by_contra add7
-  have key : ∀ x : smul_up_eq_self k, π x = π ⟨σ, hσ⟩ → ∃ p, x.1 ζ = ζ ^ p ∧ ζ ^ p ^ c.factorial = ζ := fun x e => by
+  have key : ∀ x : fixingSubgroup k, π x = π ⟨σ, hσ⟩ → ∃ p, x.1 ζ = ζ ^ p ∧ ζ ^ p ^ c.factorial = ζ := fun x e => by
     obtain ⟨p, v, d, o, s⟩ := hInitialSpec k (k ⊔ E ⊔ ℚ⟮ζ⟯) x (N * l * r) inferInstance (le_sup_left.trans le_sup_left) x.2
       (mul_pos (mul_pos hNSpec hl.pos) hr.pos)
     have e' : π ⟨v.σ, o.perm_apply_eq_of_fixes_torsion⟩ = π x := QuotientGroup.eq.2 (hE _ fun y m =>

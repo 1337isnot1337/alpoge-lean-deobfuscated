@@ -11,11 +11,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Finset Datum2 PureShimura2.L Complex Polynomial
-open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open LatticeModel (Environment IsLiftedFrobeniusMatrix EnvironmentMatrix)
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D C p} {d d' : ℕ} {x : Vec2 D.n ℝ} {δ α β : SquareMatrix D.n ℚ} {γ : IntGL D.n}
-theorem ratCast_mul3 (α β : SquareMatrix D.n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem ratCast_mul3 (α β : SquareMatrix D.n ℚ) : ratMatrixToComplex (α * β) = ratMatrixToComplex α * ratMatrixToComplex β := Matrix.map_mul (f := Rat.castHom ℂ)
 theorem translateWitt_mul2 (α β : SquareMatrix D.n ℚ) : translateWitt (D' := D) (α * β) x = translateWitt (D' := D) α (translateWitt (D' := D) β x) :=
   (congrArg (· *ᵥ x) (ratMatrixToReal_mul α β)).trans (mulVec_mulVec x _ _).symm
 theorem translateWitt_evalPolynomial : translateWitt (D' := D) (castMap2 γ) x = act2 γ x := congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) x
@@ -35,11 +35,11 @@ theorem absProjHeight_mul (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny
 theorem absProjHeight_of_principalCongruence (lv : F.CanonicalHeights2) (h : γ ∈ D.level2 3) : IsBoundedIsogeny D D 1 (castMap2 γ) :=
   have k : ∀ γ ∈ D.level2 3, D.Hom D (castMap2 γ) := fun γ h => ((lv D 3).2 γ (((lv D 3).1 γ).1 h).1).2.2
   ⟨one_pos, k γ h, castMap2 γ⁻¹, k _ (inv_mem h), (cast_integral_matrix_inv_products γ).2, (cast_integral_matrix_inv_products γ).1, fun i j => by simp [castMap2]⟩
-theorem bounded_of_coprime_den (c : d.Coprime p) (h : ∀ i j, (d * α i j).den = 1) : PortIndex e.v (criterion_of_coordinate_denominators α) := fun i j => by
+theorem bounded_of_coprime_den (c : d.Coprime p) (h : ∀ i j, (d * α i j).den = 1) : PortIndex e.v (ratMatrixToComplex α) := fun i j => by
   have := Top.RealRootApproximation.int_le_one e.v.add7 (d * α i j).num
   rwa [← Rat.cast_intCast, Rat.coe_int_num_of_den_eq_one (h i j), Rat.cast_mul, Rat.cast_natCast, map_mul, ← Int.cast_natCast,
     Top.RealRootApproximation.scaleParameter e.v.add7 e.v.hp.1 (nu_lt_one _) (Int.natCast_dvd_natCast.not.2 (e.v.hp.1.coprime_iff_not_dvd.1 c.symm)), one_mul] at this
-theorem bounded_int_matrix (A : SquareMatrix D.n ℤ) : PortIndex e.v (criterion_of_coordinate_denominators (normProduct.queryKey A)) := bounded_of_coprime_den p.coprime_one_left fun i j => by simp
+theorem bounded_int_matrix (A : SquareMatrix D.n ℤ) : PortIndex e.v (ratMatrixToComplex (normProduct.queryKey A)) := bounded_of_coprime_den p.coprime_one_left fun i j => by simp
 theorem filtration_aeval_block {N : ℕ} {w : Fin N → Fin 3} {j : Fin 3} {κ : Type} [Fintype κ] [DecidableEq κ] (q : κ ≃ {a // w a = j})
     {k : SquareMatrix N ℂ} (h : Filtration2 w k) (f : ℂ[X]) : Filtration2 w (aeval k f) ∧ matrixBlock q (aeval k f) = aeval (matrixBlock q k) f := by
   induction f using Polynomial.induction_on with
@@ -63,11 +63,11 @@ theorem exists_filtered_lift (hModel17 : FixingEndomorphismProperties) (R : weig
   have F := (c.fr _ _ _ o).2.1
   have inducedMap := intervalGrading F (mem_domain_of_on o) (e.hH.2.1 ▸ e.hH.1.killingMatrix2)
   have sp := (hModel17 D x (mem_domain_of_on o) δ hk.2.1.1 (det_ne_zero_of_left_inverse hk.2.2.choose_spec.2.1) fx).2.1
-  have hMinpolyAeval : aeval (criterion_of_coordinate_denominators δ) ((minpoly ℚ δ).map (algebraMap ℚ ℂ)) = 0 := (aeval_map_algebraMap ℂ _ _).trans
+  have hMinpolyAeval : aeval (ratMatrixToComplex δ) ((minpoly ℚ δ).map (algebraMap ℚ ℂ)) = 0 := (aeval_map_algebraMap ℂ _ _).trans
     ((aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix δ _).trans (by rw [minpoly.aeval, map_zero]))
-  have hRootsMem : ∀ b, ((minpoly ℚ δ).map (algebraMap ℚ ℂ)).eval b = 0 → b ∈ mem_roots_map_of_eval_eq_zero δ := fun b h =>
+  have hRootsMem : ∀ b, ((minpoly ℚ δ).map (algebraMap ℚ ℂ)).eval b = 0 → b ∈ minpolyRootSet δ := fun b h =>
     mem_rootSet.2 ⟨sp.ne_zero, (eval_map_algebraMap _ b).symm.trans h⟩
-  obtain ⟨P, ev, hPMap⟩ : ∃ P : ℂ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, P.eval b = wt b) ∧ P.map (sigmaHom e) = P := by
+  obtain ⟨P, ev, hPMap⟩ : ∃ P : ℂ[X], (∀ b ∈ minpolyRootSet δ, P.eval b = wt b) ∧ P.map (sigmaHom e) = P := by
     let S := (rootSet_finite (minpoly ℚ δ) ℂ).toFinset
     have ev : ∀ b ∈ S, (Lagrange.interpolate S id fun b => (wt b : ℂ)).eval b = wt b := fun b m =>
       Lagrange.eval_interpolate_at_node (fun b => (wt b : ℂ)) (Set.injOn_id _) m
@@ -80,7 +80,7 @@ theorem exists_filtered_lift (hModel17 : FixingEndomorphismProperties) (R : weig
       rw [map_sub e.v.σ, map_ratCast, sub_sub_sub_cancel_right] at this
       exact this.false))
     exact (congrArg (Polynomial.eval · _) this.symm).trans ((eval_map_apply _ b).trans (by rw [ev b m, map_intCast]))
-  have a0 : ad D.L ℂ (I • permutationTags x) = aeval (criterion_of_coordinate_denominators δ) P := matrix_eq_of_eigenvector_agreement sp.map hMinpolyAeval fun b z h t => by rw [hw z b h, aeval_mulVec_eigenvector4 h, ev b (hRootsMem b t)]
+  have a0 : ad D.L ℂ (I • permutationTags x) = aeval (ratMatrixToComplex δ) P := matrix_eq_of_eigenvector_agreement sp.map hMinpolyAeval fun b z h t => by rw [hw z b h, aeval_mulVec_eigenvector4 h, ev b (hRootsMem b t)]
   have hP : adTwistMatrix e.s E x = aeval k P := mul_right_cancel_of_surj F ((F.2.1 _).symm.trans (a0 ▸ intertwine_aeval eq P))
   have hKRoot : aeval k ((minpoly ℚ δ).map (algebraMap ℚ ℂ)) = 0 :=
     mul_right_cancel_of_surj F ((intertwine_aeval eq _).symm.trans (by rw [hMinpolyAeval, Matrix.mul_zero, Matrix.zero_mul]))
@@ -97,7 +97,7 @@ theorem exists_filtered_lift (hModel17 : FixingEndomorphismProperties) (R : weig
       have u : matrixBlock e.s.low (adTwistMatrix e.s E x) *ᵥ y = (1 : ℂ) • y := by rw [inducedMap.matrixBlock]; simp
       have x0 : permutationTags x ≠ 0 := fun t => hyPos (by
         rw [adTwistMatrix, t, smul_zero, mulVec_zero, ad_zero, one_smul] at u; exact u.symm.trans (zero_mulVec y))
-      have hEigenOne : criterion_of_coordinate_denominators δ *ᵥ permutationTags x = (1 : ℂ) • permutationTags x := by
+      have hEigenOne : ratMatrixToComplex δ *ᵥ permutationTags x = (1 : ℂ) • permutationTags x := by
         rw [one_smul]; exact (complexify_mulVec2 (realMatrix δ) x).symm.trans (congrArg permutationTags fx)
       rw [hP, (filtration_aeval_block _ g.1 _).2, aeval_mulVec_eigenvector4 h, ev _ m, (hr _ m).2 1 (hRootsMem _ ((smul_eq_zero.1 ((aeval_mulVec_eigenvector4 hEigenOne _).symm.trans (by
         rw [hMinpolyAeval, zero_mulVec]))).resolve_right x0)) (by rwa [add_sub_cancel_right]), (smul_eq_zero.1 ((hw _ 1 hEigenOne).symm.trans (by
@@ -215,29 +215,29 @@ theorem hTransfer5 (levelSubgroupEtaleReduction_holds : LatticeModel.LevelSubgro
     choose Z hDataZ using (wf.inv p e.v.hp.1.pos).1
     obtain ⟨s, i, s1, s2⟩ := exists_scalar_mul_integral_poly e.v z0
     choose y hy hCoordBound14 using off (s • z) (fun i => (e.hMemIff14 _).2 (s2 i)) fun y h => by rw [mulVec_smul, cp y h, smul_zero]
-    replace ha : criterion_of_coordinate_denominators (β * castMap2 (γ' * γ₁⁻¹)) *ᵥ criterion_of_coordinate_denominators (castMap2 γ₁ * α) *ᵥ (s • z) = a • s • z := by
+    replace ha : ratMatrixToComplex (β * castMap2 (γ' * γ₁⁻¹)) *ᵥ ratMatrixToComplex (castMap2 γ₁ * α) *ᵥ (s • z) = a • s • z := by
       rw [mulVec_mulVec, ← ratCast_mul3, mul_assoc, ← mul_assoc _ (castMap2 γ₁), show castMap2 (γ' * γ₁⁻¹) * castMap2 γ₁ = castMap2 γ' from
         (cast_integral_matrix_mul _ _).symm.trans (congrArg castMap2 (inv_mul_cancel_right γ' γ₁)), mulVec_smul, ha, smul_comm]
     generalize s • z = z at s1 s2 hCoordBound14 ha
     have hPMulLtOne : ∀ {y : ℂ}, e.v.ν y ≤ 1 → e.v.ν (p * y) < 1 := fun h =>
       (map_mul _ _ _).trans_lt (mul_lt_one_of_nonneg_of_lt_one_left (e.v.ν.nonneg _) (nu_lt_one _) h)
-    have hDiffLtOne : ∀ i, e.v.ν ((criterion_of_coordinate_denominators (castMap2 γ₁ * α) *ᵥ z) i - (criterion_of_coordinate_denominators (normProduct.queryKey (u p)) *ᵥ z) i) < 1 := fun i => by
+    have hDiffLtOne : ∀ i, e.v.ν ((ratMatrixToComplex (castMap2 γ₁ * α) *ᵥ z) i - (ratMatrixToComplex (normProduct.queryKey (u p)) *ᵥ z) i) < 1 := fun i => by
       have := hCoordBound14 i
       simp only [pow_one] at this
       rw [← Pi.sub_apply, ← sub_mulVec, ← Matrix.map_sub _ Rat.cast_sub]
       exact (congrArg e.v.ν this).trans_lt (hPMulLtOne ((e.hMemIff14 _).1 (hy i)))
     have le : ∀ {U}, PortIndex e.v U → ∀ {z : Vec2 D.n ℂ}, (∀ i, e.v.ν (z i) ≤ 1) → ∀ i, e.v.ν ((U *ᵥ z) i) ≤ 1 := fun h _ k i =>
       le_of_forall_gt fun r l => h.modularAction (one_pos.trans l) (fun j => (k j).trans_lt l) i
-    have a1 := le (bounded_of_coprime_den cd fun i j => (hDown i j).1) (fun i => sub_add_cancel _ ((criterion_of_coordinate_denominators (normProduct.queryKey (u p)) *ᵥ z) i) ▸
+    have a1 := le (bounded_of_coprime_den cd fun i j => (hDown i j).1) (fun i => sub_add_cancel _ ((ratMatrixToComplex (normProduct.queryKey (u p)) *ᵥ z) i) ▸
       (e.v.add7 _ _).trans (max_le (hDiffLtOne i).le (le (bounded_int_matrix _) s2 i))) i
     rw [ha, Pi.smul_apply, s1, smul_eq_mul, mul_one] at a1
     refine a1.eq_of_not_lt fun l => ?_
     have a2 := (bounded_of_coprime_den cd fun i j => (hDown j i).2).modularAction one_pos (z := a • z) fun i =>
       (map_mul _ _ _).trans_lt (mul_lt_one_of_nonneg_of_lt_one_left (e.v.ν.nonneg _) l (s2 i))
     rw [← ha, mulVec_mulVec, ← ratCast_mul3, hBSpec, ratCast_one2, one_mulVec] at a2
-    have a3 := Top.RealRootApproximation.sub_lt_of_lt_of_lt e.v.add7 ((bounded_int_matrix (u' p)).modularAction one_pos (fun i => sub_sub_cancel _ ((criterion_of_coordinate_denominators (normProduct.queryKey (u p)) *ᵥ z) i) ▸
+    have a3 := Top.RealRootApproximation.sub_lt_of_lt_of_lt e.v.add7 ((bounded_int_matrix (u' p)).modularAction one_pos (fun i => sub_sub_cancel _ ((ratMatrixToComplex (normProduct.queryKey (u p)) *ᵥ z) i) ▸
       Top.RealRootApproximation.sub_lt_of_lt_of_lt e.v.add7 (a2 i) (hDiffLtOne i)) i) (hPMulLtOne (le (bounded_int_matrix (of Z)) s2 i))
-    rw [mulVec_mulVec, show criterion_of_coordinate_denominators (normProduct.queryKey (u' p)) * criterion_of_coordinate_denominators (normProduct.queryKey (u p)) = (p : ℂ) • criterion_of_coordinate_denominators (normProduct.queryKey (of Z)) + 1 from
+    rw [mulVec_mulVec, show ratMatrixToComplex (normProduct.queryKey (u' p)) * ratMatrixToComplex (normProduct.queryKey (u p)) = (p : ℂ) • ratMatrixToComplex (normProduct.queryKey (of Z)) + 1 from
       eq_add_of_sub_eq (Matrix.ext fun i k => by simpa [mul_apply, one_apply] using congrArg (Int.cast : ℤ → ℂ) (hDataZ i k)),
       add_mulVec, one_mulVec, smul_mulVec, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_sub_cancel_left, s1, map_one] at a3
     exact a3.false

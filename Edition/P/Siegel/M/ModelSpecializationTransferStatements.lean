@@ -33,7 +33,7 @@ def BoundedDefiningPolynomialsExist : Prop := ∀ n q : ℕ, ∀ R₀ : ℕ, Gro
 def DiagonalRestrictionPointExists : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ t τ τ' S X Z
   (T : Fin (n + 1) → L) ξ ev N, GaussianFiltrationData I c₀ t τ τ' S X Z T ξ ev N → X ^ c ≤ Z → ∃ J 𝒮 Γ ρ,
-    RestrictsWithDiagonal I c₀ T ξ (X ^ c) J 𝒮 Γ ρ ∧ ∃ p ∈ 𝒮, p.1 = netParams (fun i => val ev (T i)) ∧ zilber_pink_main p.2 = τ ∧ special_closure_of_analytic_curve p.2 = τ' ∧ p.2.2 = S
+    RestrictsWithDiagonal I c₀ T ξ (X ^ c) J 𝒮 Γ ρ ∧ ∃ p ∈ 𝒮, p.1 = netParams (fun i => val ev (T i)) ∧ zilber_pink_main p.2 = τ ∧ symTrueBlock p.2 = τ' ∧ p.2.2 = S
 def LiftedSourceBounds : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ S X Z (T : Fin (n + 1) → L) ξ ev N Y J 𝒮 Γ ρ,
   ImportedModel (F := ℂ) S X Z T ξ ev N → 2 ≤ X → X ≤ Y → RestrictsWithDiagonal I c₀ T ξ Y J 𝒮 Γ ρ → HasSubalgebraBound c Y 𝒮

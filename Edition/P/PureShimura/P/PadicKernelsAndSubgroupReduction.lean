@@ -72,7 +72,7 @@ theorem reduction_of_subgroup_counting (natSmulCancels_of_components : forAllLar
     (mulVec_mulVec _ _ _).symm.trans ((tg _ a.1).1.1 ⟨congrArg Units.val a.2.1, congrArg Units.val a.2.2⟩ z m)
   refine ⟨hx, fun z m => by_contra fun k => ?_, hw, fun N₁ g lv hg gt dg hG => (relfinrank_bounds_of_orbit_card (θ := toAdelicUnits p θ) (natSmulCancels_of_components p e eg (by omega)) hHomogRep hwOne bs ⟨hKProp, ?_, hCommGamma⟩
     (denominator_bound_of_rat (denominatorBound_of_heightData hException.1)) inducedLiePair (fun M l => lw M l.1 l.2.2) _ (fun s a b η c => ?_) lv hg (commute_of_fixes_offset hException.2.1
-      ⟨(Lower2.scaleParameter dg).map (paired_bounds_of_height_and_growth p).mapMatrix, isHom_intMatrixToReal (paired_bounds_of_height_and_growth p) hg.1⟩ (by rw [adelic_map_mulVec, gt])) dg hG).trans
+      ⟨(Lower2.scaleParameter dg).map (diagonalRatCastHom p).mapMatrix, isHom_intMatrixToReal (diagonalRatCastHom p) hg.1⟩ (by rw [adelic_map_mulVec, gt])) dg hG).trans
     (Nat.cast_le.2 (Nat.pow_le_pow_right (mul_pos hException.1.1 hp.out.pos) (by omega)))⟩
   · obtain ⟨φ, a, b⟩ := V.exists_dual_map_eq_bot_of_notMem k inferInstance
     have := (Submodule.span_le (p := LinearMap.ker (auxWidth p (LinearMap.toMatrix' (φ.smulRight z)) * w⁻¹.1).mulVecLin)).2 (by
@@ -88,7 +88,7 @@ theorem reduction_of_subgroup_counting (natSmulCancels_of_components : forAllLar
     rw [LinearMap.mem_ker, mulVecLin_apply, mulVec_mulVec, Units.inv_mul_cancel_right, adelic_map_mulVec, LinearMap.toMatrix'_mulVec] at this
     exact smul_ne_zero a (fun e : z = 0 => k (e ▸ V.zero_mem)) (adelic_vec_injective (this.trans (funext fun _ => funext fun _ => Rat.cast_zero.symm)))
   · obtain ⟨a1, ⟨_, -, -, -, -, _, _, ⟨-, ok, -⟩, -⟩, -⟩ := bs
-    exact (((r2 _ _).2 (r1 P ok).1).2.1 ⟨P.y, P.a * auxWidth p θ, P.E * normProduct.criterion_of_coordinate_denominators θ⁻¹.1⟩ (.inr ⟨N, cN, θ, hException.1, (theta_fixes_kernel_vector hException hInvLogMulLe).symm,
+    exact (((r2 _ _).2 (r1 P ok).1).2.1 ⟨P.y, P.a * auxWidth p θ, P.E * normProduct.ratMatrixToComplex θ⁻¹.1⟩ (.inr ⟨N, cN, θ, hException.1, (theta_fixes_kernel_vector hException hInvLogMulLe).symm,
       by rw [a1, one_mul, mul_one], by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, θ.inv_mul, rat_cast_single_one, Matrix.mul_one]⟩)).eventual_base_mem _
   obtain ⟨t₀, m, k⟩ := reduction_from_matrix_bound D 𝔱 x₀ s hx0 ⟨a, ((isUnit_iff_isUnit_det _).1 s.isUnit).ne_zero, b⟩
   refine Units.ext (commute_of_fixes_offset k ⟨Units.isUnit _, ((hHomogRep.inv2 w.mul_inv).mul (inner_frame_apply_eq_matrix_sum _ (c.elim (· ▸ hKProp) (ga ·.1))).1.2).mul hHomogRep⟩

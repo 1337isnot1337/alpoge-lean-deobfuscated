@@ -47,10 +47,10 @@ def HeightBoundedAtRoots (B : ℝ) (w : ℕ) (a : ℂ) : Prop := (∀ O : Valuat
 end
 def WronskianJacobianBound : Prop := ∀ (D : Datum2) (M w : ℕ) β (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) a (𝒰 : Set _) (N : ℕ), 0 < M → 3 ∣ M → ExpansionTermIndex D β →
   (∀ j, D.IsAutomorphicForm M w (s · j)) → D.IsAutomorphicForm M w a → IsCoveringMapOn (fun p : D.X × ℂˣ => (p.2 : ℂ) • s p.1) 𝒰 →
-  (∀ y ∈ D.X, ∀ l : ℂ, l • s y ∈ 𝒰 → local_constancy_of_analytic_ring D β s y ≠ 0) → ∃ K ≥ 0, ∀ y ∈ D.X, ∀ ψ : (Fin (domainComplexDimension D) → ℂ) → Fin (domainComplexDimension D) → ℂ, s y 0 ≠ 0 →
+  (∀ y ∈ D.X, ∀ l : ℂ, l • s y ∈ 𝒰 → directionalJetDet D β s y ≠ 0) → ∃ K ≥ 0, ∀ y ∈ D.X, ∀ ψ : (Fin (domainComplexDimension D) → ℂ) → Fin (domainComplexDimension D) → ℂ, s y 0 ≠ 0 →
     ψ 0 = extendProfiles (s y) → DifferentiableOn ℂ ψ (Metric.ball 0 1) → (∀ v ∈ Metric.ball 0 1, Fin.cons 1 (ψ v) ∈ 𝒰) →
       ‖a y‖ ^ (N * (domainComplexDimension D + 1)) * ‖s y 0 ^ (domainComplexDimension D + 1) * (fderiv ℂ ψ 0).det‖ ^ (w * (N + 1) * (domainComplexDimension D + 1) + 1) ≤
-        K * ‖local_constancy_of_analytic_ring D β s y‖ ^ (w * (N + 1) * (domainComplexDimension D + 1))
+        K * ‖directionalJetDet D β s y‖ ^ (w * (N + 1) * (domainComplexDimension D + 1))
 def WronskianBoundFromBridge : Prop := ModelChartReductionBridge → hPowDiv2.QuotientGrowthBound → ChartBallJacobianDetBound → WronskianJacobianBound
 
 end PureShimura2.hLtMulDivSucc.H

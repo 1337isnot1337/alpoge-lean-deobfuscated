@@ -13,8 +13,8 @@ namespace PureShimura2.EntrywiseAnalyticAt.Y
 open Matrix
 open PureShimura2.L (hgZero2 cast_integral_matrix_inv_products cast_integral_matrix_mul)
 theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (cn : ProjectiveThetaImageInvariance) (homogeneous4 : automorphicFormsClosure) (bp : finiteCover) (D : Datum2) (M : ℕ) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) (M0 : 0 < M)
-    (h : D.TorsionMatrixCompatibility U y) : ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ γ ∈ D.level2 M, act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y ∧
-      ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧ ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f := by
+    (h : D.TorsionMatrixCompatibility U y) : ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧ (∀ x ∈ D.subspaceSlice U y, ∃ γ ∈ D.level2 M, act2 γ '' D.subspaceSlice U y = D.subspaceSlice U y ∧
+      ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧ ∀ a ∈ 𝒞, a.K ⊆ D.subspaceSlice U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f := by
   have hLData := L.domain_automorphism_properties3
   have lv := L.canonical_heights_holds3
   have hReduce := L.lie_domain_transport_by_isomorphism2
@@ -27,14 +27,14 @@ theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap
   choose 𝒞 f1 f2 hCombined3 using fun p : IntGL D.n × D.level2 3 => bp D M p.1 c _ _ M0 c0 (hGammaAction p.2).1
   have : NeZero M := ⟨M0.ne'⟩
   obtain ⟨T, T1, hTFinite, hImageEq⟩ := Set.Finite.exists_subset_finite_image_eq
-    (s := {p : IntGL D.n × D.level2 3 | p.1 ∈ PP ∧ (act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y ∩ {x | D.IntegralChangeOfBasis p.1 c x}).Nonempty})
-    (f := fun p => (p.1, act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y, hgZero2 (ZMod M) p.2.1)) ((PP.finite_toSet.prod ((PP.finite_toSet.biUnion
+    (s := {p : IntGL D.n × D.level2 3 | p.1 ∈ PP ∧ (act2 p.2.1 '' D.subspaceSlice U y ∩ {x | D.IntegralChangeOfBasis p.1 c x}).Nonempty})
+    (f := fun p => (p.1, act2 p.2.1 '' D.subspaceSlice U y, hgZero2 (ZMod M) p.2.1)) ((PP.finite_toSet.prod ((PP.finite_toSet.biUnion
       fun P _ => periodLinearMap D P c U y c0 h).prod Set.finite_univ)).subset (Set.image_subset_iff.2 fun p m =>
         ⟨m.1, Set.mem_biUnion m.1 ⟨⟨_, ia p.2, rfl⟩, m.2⟩, trivial⟩)) subset_rfl
   refine ⟨⋃ p ∈ T, transportCuspData hLData (ib _ p.2.2) '' 𝒞 p, hTFinite.biUnion fun p _ => (f1 p).image _, fun x hx => ?_, fun a m => ?_⟩
   · obtain ⟨γ, g, P, hP, r⟩ := red x hx.1
     obtain ⟨p, hp, e⟩ := hImageEq.ge ⟨(P, ⟨γ, g⟩), ⟨hP, _, ⟨x, hx, rfl⟩, r⟩, rfl⟩
-    obtain ⟨rfl, e1, e2⟩ : p.1 = P ∧ act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y = act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ∧ hgZero2 (ZMod M) p.2.1 = hgZero2 (ZMod M) γ := by
+    obtain ⟨rfl, e1, e2⟩ : p.1 = P ∧ act2 p.2.1 '' D.subspaceSlice U y = act2 γ '' D.subspaceSlice U y ∧ hgZero2 (ZMod M) p.2.1 = hgZero2 (ZMod M) γ := by
       simpa only [Prod.mk.injEq] using e
     obtain ⟨a, ha, t, t0, x', m, tr⟩ := f2 p (act2 γ x) (by rw [← (hGammaAction p.2).2.1, q, e1]; exact ⟨x, hx, rfl⟩) r
     refine ⟨p.2.1⁻¹ * γ, ((lv D M).1 _).2 ⟨ia ⟨_, mul_mem (inv_mem p.2.2) g⟩, fun i j =>
@@ -44,7 +44,7 @@ theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap
       rw [← e2, (cast_integral_matrix_inv_products _).2, ← L.cast_integral_matrix_one] at this
       rw [Matrix.sub_apply, Int.cast_sub]; exact sub_eq_zero.2 (congrFun (congrFun this i) j)
     · rw [← arithmeticAction_mul2]
-      exact (congrArg (D.shift_invariant_of_le · _ _) (transport_shift_eq hLData (ib _ p.2.2) a _)).mpr (shift_transport_automorph hLData (ib _ p.2.2) a _ (a.hCompact2.2 m) tr).2
+      exact (congrArg (D.IsAdjointDomainShift · _ _) (transport_shift_eq hLData (ib _ p.2.2) a _)).mpr (shift_transport_automorph hLData (ib _ p.2.2) a _ (a.hCompact2.2 m) tr).2
   · obtain ⟨p, -, a, ha, rfl⟩ := Set.mem_iUnion₂.1 m
     obtain ⟨hScaledLe, hTagCapacity, k, f, hTraceLift, hf, l⟩ := hCombined3 p a ha
     refine ⟨?_, fun j => ?_, k, _, hTraceLift, ((homogeneous4 D).2.2 _ k f (ib _ (inv_mem p.2.2))).2.1 M hf,

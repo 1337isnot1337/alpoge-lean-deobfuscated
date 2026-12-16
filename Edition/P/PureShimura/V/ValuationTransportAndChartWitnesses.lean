@@ -59,7 +59,7 @@ theorem boxInput_and (h : EventuallyForUniformizers V P) (k : EventuallyForUnifo
 theorem valuation_prime_lt_one2 (G : TaggedIndex m V p) : V.valuation p < 1 := G.2.elim fun _ ⟨_, _, h⟩ => h.2.exists_poly_derivation_extends.1
 abbrev ex (Φ : T.R ≃ₐ[AlgNumbers] T.R) := T.ext Φ.toRingEquiv
 theorem ext_iota2 (f : T.R) : ex Φ (T.ι f) = T.ι (Φ f) := ext_iota _ f
-theorem ext_algebraicNumber (a : AlgNumbers) : ex Φ (dist_sq_le_of_segment T a) = dist_sq_le_of_segment T a := (ext_iota2 _).trans (congrArg _ (Φ.commutes a))
+theorem ext_algebraicNumber (a : AlgNumbers) : ex Φ (algToOmega T a) = algToOmega T a := (ext_iota2 _).trans (congrArg _ (Φ.commutes a))
 theorem mem_pullback_iff : T.ι f ∈ scaledBoxBudget Φ w ↔ T.ι (Φ f) ∈ w := ext_iota2 (Φ := Φ) f ▸ Iff.rfl
 theorem pullback_val_lt_one_iff : (scaledBoxBudget Φ w).valuation (T.ι f) < 1 ↔ w.valuation (T.ι (Φ f)) < 1 := ext_iota2 (Φ := Φ) f ▸ AsympMonotone.T.valuation_comap_lt_one_iff2 w _ _
 theorem pullback_symm_pullback : scaledBoxBudget Φ.symm (scaledBoxBudget Φ w) = w := ValuationSubring.ext _ _ fun y => iff_of_eq (congrArg (· ∈ w) (RingHom.congr_fun
@@ -74,7 +74,7 @@ theorem iota_mem_closure {K} {u : Set T.R} (h : f ∈ u) : T.ι f ∈ HasCompati
 theorem chartWitness_symm (h : encodedChartWitness s g Φ) : encodedChartWitness s⁻¹ g⁻¹ Φ.symm := fun x f => by
   rw [← Φ.apply_symm_apply f, h, Φ.symm_apply_apply, T.stabilizer_proj_eq_of_cond_indep, smul_inv_smul, smul_inv_smul]
 theorem chartWitness_refl : encodedChartWitness 1 (1 : T.G) .refl := fun x f => by simp
-theorem fixed_of_mem_invariant (h : encodedChartWitness s g Φ) {γ : T.G} (k : g * γ * g⁻¹ ∈ m'.Γ) (a : f ∈ T.perm_apply_eq_of_fixes_torsion m'.Γ) : T.ρ γ (Φ f) = Φ f := eq_of_agree_on_eigenvectors fun x => by
+theorem fixed_of_mem_invariant (h : encodedChartWitness s g Φ) {γ : T.G} (k : g * γ * g⁻¹ ∈ m'.Γ) (a : f ∈ T.fixedPoints m'.Γ) : T.ρ γ (Φ f) = Φ f := eq_of_agree_on_eigenvectors fun x => by
   rw [ev_rho, h, h, ← T.ev_smul_action (g * γ * g⁻¹), a _ k, T.stabilizer_proj_eq_of_cond_indep, ← mul_smul, ← mul_smul, inv_mul_cancel_right, mul_inv_cancel_right]
 theorem conj_comap_mem_open (g : T.G) : m'.Γ.comap (MulAut.conj g).toMonoidHom ∈ T.Op :=
   (T.up _ ((T.up _ m'.op.1).2.2 g⁻¹)).1 _ (by rintro _ ⟨a, b, rfl⟩; simpa [mul_assoc] using b)
@@ -89,18 +89,18 @@ theorem exists_valuation_eq_one {x : T.X} (h : m.CoordinateFamily V x) : ∃ i, 
   obtain ⟨c, hc, u⟩ := h.2
   obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.2 (show c ≠ 0 by
     rintro rfl; exact m.mapSub.1.ne ((map_zero _).symm.trans (m.mapSub.2 _ hc)))
-  rw [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, ← Finset.mul_prod_erase _ _ hi, map_pow] at u
+  rw [termModel.generatorMonomial, Finsupp.prod, map_prod, ← Finset.mul_prod_erase _ _ hi, map_pow] at u
   have := (valuation_eq_one_of_mul2 (pow_mem (h.1 i) _) (prod_mem fun j _ => by rw [map_pow]; exact pow_mem (h.1 j) _) u).1
   exact ⟨i, (pow_eq_one_iff_of_nonneg zero_le (Finsupp.mem_support_iff.1 hi)).1 ((map_pow _ _ _).symm.trans this)⟩
 theorem exists_unit_monomial_value (G : TaggedIndex m V p) (u : m.IsAdaptedValuation2 V w) : ∃ c ∈ m.χ, ∃ I, w.valuation (T.ι (logHeight2 m c I)) = 1 := by
   obtain ⟨_, _, _, -, g⟩ := G.2
   obtain ⟨x, h, c, hc, k⟩ := g.ratIndicator
   exact ⟨c, hc, (chart2 G (T.ι.comp (m.A V ⊤).subtype) fun a => (u a).1).1 c hc (u.eq_one_of_unit (a := ⟨_, m.monomial_mem2 V c⟩) fun n => (val_ev_lt_one_of_mem_ideal h n).ne k)⟩
-theorem counting_bound_on_lift_image (u : m.IsAdaptedValuation2 V w) {a : AlgNumbers} (h : V.valuation a.1 = 1) : w.valuation (dist_sq_le_of_segment T a) = 1 :=
+theorem counting_bound_on_lift_image (u : m.IsAdaptedValuation2 V w) {a : AlgNumbers} (h : V.valuation a.1 = 1) : w.valuation (algToOmega T a) = 1 :=
   (valuation_aeval_le_one ((u.constantLift a).2 (valuation_eq_one_iff6.1 h).2.1)).eq_of_not_lt (mt (u.valuation_const_lt_one_iff a).1 h.not_lt)
 
-theorem map_zero11 : dist_sq_le_of_segment T 0 = 0 := by simp only [dist_sq_le_of_segment, map_zero]
-theorem map_one7 : dist_sq_le_of_segment T 1 = 1 := by simp only [dist_sq_le_of_segment, map_one]
+theorem map_zero11 : algToOmega T 0 = 0 := by simp only [algToOmega, map_zero]
+theorem map_one7 : algToOmega T 1 = 1 := by simp only [algToOmega, map_one]
 theorem product_theta_system (G : TaggedIndex m V p) (u : m.IsAdaptedValuation2 V w) : w.valuation p < 1 := by simpa using (u.valuation_const_lt_one_iff p).2 (by simpa using valuation_prime_lt_one2 G)
 theorem valuation_lt_one_iff_mem3 (ge : PrimeToPTorsionGeneration) (G : TaggedIndex m V p) (ψ : m.A V ⊤ →+* T.Ω) (hψ : ∀ a, ψ a ∈ w) (I : LayeredIndex m)
     (c : ∀ a (b : AlgNumbers), V.valuation b.1 < 1 → a.1 = algebraMap AlgNumbers T.R b → w.valuation (ψ a) < 1)
@@ -114,9 +114,9 @@ theorem valuation_lt_one_iff_mem3 (ge : PrimeToPTorsionGeneration) (G : TaggedIn
 
 theorem exists_scale_eventually_adapted_and_badPrimesBound_of_eq_one (ge : PrimeToPTorsionGeneration) (ja : existsUnitJacobianMinor) (le : uniformGeneralTypeBound) (can : T.IsCanonicalAction) (G : TaggedIndex m V p) (G' : TaggedIndex m' V p) (cp : m.MonomialRadical V) (l : finiteIndex m' m g ≤ p + 1)
     (b : encodedChartWitness s g Φ) {a : AlgNumbers} (ha : a.1 = s.1) (u : m'.IsAdaptedValuation2 V w) (h1 : ∀ i, T.ι (Φ (m.z i)) ∈ w)
-    (h2 : ∃ i, w.valuation (T.ι (Φ (m.z i))) = 1) : ∃ d, w.valuation (dist_sq_le_of_segment T a * d ^ T.k) = 1 ∧ EventuallyForUniformizers V fun K π =>
+    (h2 : ∃ i, w.valuation (T.ι (Φ (m.z i))) = 1) : ∃ d, w.valuation (algToOmega T a * d ^ T.k) = 1 ∧ EventuallyForUniformizers V fun K π =>
       w.valuation (p * d) ≤ 1 ∧ (w.valuation (p * d) = 1 → m.IsAdaptedValuation2 V (scaledBoxBudget Φ w) ∧ BadPrimesBound (HasCompatibleGaloisLift T K (.range m'.z))
-        (HasCompatibleGaloisLift T K (.range m'.z ∪ traceOrthogonalCenter m Φ)) w p (dist_sq_le_of_segment T π) fun i => T.ι (Φ (m.z i))) := by
+        (HasCompatibleGaloisLift T K (.range m'.z ∪ traceOrthogonalCenter m Φ)) w p (algToOmega T π) fun i => T.ι (Φ (m.z i))) := by
   obtain ⟨c', hc', I', u'⟩ := exists_unit_monomial_value G' u
   obtain ⟨Θ, θ⟩ := exceptionRateNNReal T m' V p G' c' hc' I' fun e => by simp [e] at u'
   let ψ := (T.ι.comp (Φ : T.R →+* T.R)).comp (m.A V ⊤).subtype
@@ -154,10 +154,10 @@ theorem generatorInAdjoin (inducedMap : GoodReductionBound2) (binaryEncode : tot
   have b' := chartWitness_symm b
   have hExistsKPi : ∀ {P}, EventuallyForUniformizers V P → ∃ K π, P K π := fun h =>
     (le.1 T V p _ G.1 (valuation_prime_lt_one2 G) h 0 Fin.elim0 Fin.elim0 fun i => i.elim0).imp fun _ a => a.imp fun _ => And.left
-  have hValOneAux : ∀ {w}, m'.IsAdaptedValuation2 V w → ∀ (c : AlgNumbers) d, w.valuation (dist_sq_le_of_segment T (c * ⟨_, s1⟩)⁻¹ * d ^ T.k) = 1 →
-      w.valuation (dist_sq_le_of_segment T c) = w.valuation (p * d) ^ T.k := fun {w} u c d e => by
+  have hValOneAux : ∀ {w}, m'.IsAdaptedValuation2 V w → ∀ (c : AlgNumbers) d, w.valuation (algToOmega T (c * ⟨_, s1⟩)⁻¹ * d ^ T.k) = 1 →
+      w.valuation (algToOmega T c) = w.valuation (p * d) ^ T.k := fun {w} u c d e => by
     have := counting_bound_on_lift_image u (a := ⟨_, s1⟩ * p ^ T.k) (by simpa using s2)
-    simp only [dist_sq_le_of_segment, ← RingHom.comp_apply, map_inv₀, map_mul, map_pow, map_natCast] at e this ⊢
+    simp only [algToOmega, ← RingHom.comp_apply, map_inv₀, map_mul, map_pow, map_natCast] at e this ⊢
     have k : ∀ a b c d : w.ValueGroup, (a * b)⁻¹ * d = 1 → b * c = 1 → a = c * d := fun a b c d e f => by
       rw [← (inv_mul_eq_one₀ (a := a * b) fun z => by simp [z] at e).1 e, mul_left_comm, mul_comm c, f, mul_one]
     exact (k _ _ _ _ e this).trans (mul_pow _ _ _).symm
@@ -169,8 +169,8 @@ theorem generatorInAdjoin (inducedMap : GoodReductionBound2) (binaryEncode : tot
     · simp [map_zero11]
     have c1 : c.1 ≠ 0 := by simpa using c0
     obtain ⟨Ξ, ξ⟩ := (inducedMap T).2.2 (Units.mk0 c.1 c1 * s)⁻¹ g⁻¹ (by simpa using mul_mem (inv_mem s1) (inv_mem c.2))
-    have c2 : dist_sq_le_of_segment T c ≠ 0 := (map_ne_zero (T.ι.comp (algebraMap AlgNumbers T.R))).2 c0
-    have e : ∀ i, T.ι (Ξ (m.z i)) = T.ι (Φ.symm (m.z i)) / dist_sq_le_of_segment T c := fun i => eq_div_of_mul_eq c2 ((map_mul _ _ _).symm.trans
+    have c2 : algToOmega T c ≠ 0 := (map_ne_zero (T.ι.comp (algebraMap AlgNumbers T.R))).2 c0
+    have e : ∀ i, T.ι (Ξ (m.z i)) = T.ι (Φ.symm (m.z i)) / algToOmega T c := fun i => eq_div_of_mul_eq c2 ((map_mul _ _ _).symm.trans
       (congrArg _ (eq_of_agree_on_eigenvectors fun x => by
         rw [map_mul, ξ, b', mul_inv, mul_smul, ev_smul_coord2, AlgHom.commutes, mul_right_comm]
         exact (congrArg (· * _) (inv_mul_cancel₀ c1)).trans (one_mul _))))

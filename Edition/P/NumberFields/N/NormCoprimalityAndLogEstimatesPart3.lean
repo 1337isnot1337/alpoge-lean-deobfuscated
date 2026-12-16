@@ -210,7 +210,7 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     nlinarith
   have hCoprimeQ : IsCoprime s (Q : A.CoordPolynomial) := by simpa [hQDef] using hcop
   have hHouseLeQ : house (s : A.F) ≤ Q := by rw [hQCast]; linarith
-  have hGenerated : ∀ e, A.B.toEquivariantModel.Generated (C.E.product_le_sections e) := fun e => (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) e e).2
+  have hGenerated : ∀ e, A.B.toEquivariantModel.Generated (C.E.sectionSubmodule e) := fun e => (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) e e).2
   obtain ⟨fin, component2, mean, steps, hStepBound⟩ := hCardinalityBounds A C s Q hs hQ
   obtain ⟨𝔓, x, hPMem, hx, tor⟩ := hPeriodAux A C s Q hA hs hQ hCoprimeQ
   have hQNotMem : q ∉ 𝔓 := fun hq => by
@@ -220,12 +220,12 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     exact coprime_sub q.2 hYBound (hN v) (C.le v) hcop hAux
   have hsum := hSumAux A q n (vectorJet C s Q) (k * R) hDigitComboZero fin component2
   have hSectionsBound := hSections A C.E q n hDigitComboZero
-  have ev := fun j => hEAux A q n s Q j (C.E.product_le_sections (j + 1)) 𝔓 hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _) hQNotMem
-  have hDivAt := fun j => hDiv A q n s Q j (C.E.product_le_sections j) hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _)
+  have ev := fun j => hEAux A q n s Q j (C.E.sectionSubmodule (j + 1)) 𝔓 hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _) hQNotMem
+  have hDivAt := fun j => hDiv A q n s Q j (C.E.sectionSubmodule j) hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _)
   have step : ∀ j : ℕ, -degreeWithLocalHeight A q n ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j)) ≤
-      degreeWithLocalHeight A q n (C.E.product_le_sections j) - degreeWithLocalHeight A q n (C.E.product_le_sections (j + 1)) -
-      Real.log Q * (FiniteRankModel.size2 (C.E.product_le_sections j) - j * FiniteRankModel.size2 ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j))) -
-      ∑ ℓ ∈ 𝔓, Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal +
+      degreeWithLocalHeight A q n (C.E.sectionSubmodule j) - degreeWithLocalHeight A q n (C.E.sectionSubmodule (j + 1)) -
+      Real.log Q * (FiniteRankModel.size2 (C.E.sectionSubmodule j) - j * FiniteRankModel.size2 ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j))) -
+      ∑ ℓ ∈ 𝔓, Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.sectionSubmodule (j + 1))).toReal +
       (degreeMapError A.F (j + 2) 1 + degreeMapError A.F (2 * j + 1) j) := by
     intro j
     have e := ev j
@@ -236,19 +236,19 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     linarith
   have A1 := Finset.sum_le_sum fun j (_ : j ∈ Finset.range (2 * (k * R))) => step j
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← Finset.mul_sum] at A1
-  have hAdjustedDegreeSum : ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.product_le_sections j) -
-      ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.product_le_sections (j + 1)) =
-      degreeWithLocalHeight A q n (C.E.product_le_sections 0) - degreeWithLocalHeight A q n (C.E.product_le_sections (2 * (k * R))) := by
+  have hAdjustedDegreeSum : ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.sectionSubmodule j) -
+      ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.sectionSubmodule (j + 1)) =
+      degreeWithLocalHeight A q n (C.E.sectionSubmodule 0) - degreeWithLocalHeight A q n (C.E.sectionSubmodule (2 * (k * R))) := by
     rw [← Finset.sum_sub_distrib]; exact Finset.sum_range_sub' _ _
   simp only [Finset.sum_sub_distrib] at hStepBound
   rw [← hsum, hAdjustedDegreeSum, hStepBound] at A1
   have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
   rw [hRadiusEq, C.H_eq_map_weight] at hSectionsBound
   simp only [C.component2, Finset.sum_neg_distrib] at hSectionsBound
-  have hInitialDegreeNonpos : degreeWithLocalHeight A q n (C.E.product_le_sections 0) ≤ 0 := by
+  have hInitialDegreeNonpos : degreeWithLocalHeight A q n (C.E.sectionSubmodule 0) ≤ 0 := by
     have d0 := A.dg.nonpos _ (hGenerated 0)
-    have hInitialHeightZero : A.B.localHeight q (C.E.product_le_sections 0) n = 0 := by
-      rw [SubmoduleModel.Sub.eq_of_isEmpty (C.E.product_le_sections 0) ⊥, ArithmeticModel2.localHeight, lift_bot, Closed2.heightAt_bot n.pt.2]
+    have hInitialHeightZero : A.B.localHeight q (C.E.sectionSubmodule 0) n = 0 := by
+      rw [SubmoduleModel.Sub.eq_of_isEmpty (C.E.sectionSubmodule 0) ⊥, ArithmeticModel2.localHeight, lift_bot, Closed2.heightAt_bot n.pt.2]
     unfold degreeWithLocalHeight
     rw [hInitialHeightZero, mul_zero, add_zero]
     exact d0

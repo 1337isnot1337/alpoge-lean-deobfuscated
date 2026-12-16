@@ -56,7 +56,7 @@ theorem evalAt_tauScaled (z : EntrywiseAnalyticAt) (hz : ∀ s, 0 < ((z : OpenUn
     evalAlgHom3 s (tauScaled z hz) = twoPiIDivTwelveMul z s := rfl
 
 theorem ramanujan_derivative_identities [IsDomain EntrywiseAnalyticAt] (D_one_pos : Derivation ℂ (FractionRing EntrywiseAnalyticAt) (FractionRing EntrywiseAnalyticAt))
-    (hD0 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = ModularFiniteness.Z.det_eq_sum_vandermonde_div f ∧
+    (hD0 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = ModularFiniteness.Z.intervalDeriv f ∧
       D_one_pos (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) f) = algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) g)
     (z : EntrywiseAnalyticAt) (hz : ∀ s, 0 < ((z : OpenUnitInterval → ℂ) s).im) :
     D_one_pos (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) (eisensteinE2Comp z hz)) = D_one_pos (algebraMap EntrywiseAnalyticAt _ (tauScaled z hz)) *

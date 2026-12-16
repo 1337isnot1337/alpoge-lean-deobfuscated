@@ -112,11 +112,11 @@ theorem local_model_log_estimate (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A) (
     (hO : ∀ C : Matrix σ σ F, C.det ≠ 0 → (∀ a, ∃ ρ : F, w (u (false, integerShift.real) * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧
       ∀ l, w ((C * V) a l / x l - ρ * integerShift.e l) ≤ 1) → O ≤ -log (w C.det)) :
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 (normalizedColumnExchange ε x V A ν) W ∧
-      (∀ i, w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange ε x V A ν) i)) ≤ 1) ∧
-      log (w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l'))) + l' * O ≤
+      (∀ i, w (differenceQuotient u κ.real (κ.systemVarData (normalizedColumnExchange ε x V A ν) i)) ≤ 1) ∧
+      log (w (differenceQuotient u κ.real (κ.coordinateProductMinorRatioTuple (normalizedColumnExchange ε x V A ν) D W l'))) + l' * O ≤
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
-          (integerShift.exists_prime_valuation_of_not_integral D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
+          (integerShift.kindWeight D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
   have x0 := hBound27.ne_zero
   have hV : ∀ a b, (normalizedColumnExchange ε x V A ν).x (.inl (ε b)) * (normalizedColumnExchange ε x V A ν).V (.inl (ε b)) a = if a = b then 1 else 0 :=
     fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hBound27.dual _ _).trans (by simp))
@@ -155,11 +155,11 @@ theorem local_model_log_estimate (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A) (
   replace h₁ := (log_mul a₃.ne' a₂.ne').symm.trans (h₁.trans log_one)
   simp only [map_mul, map_zpow₀, map_one, log_one] at h₂
   rw [log_mul (by positivity) a₇.ne', log_mul (by positivity) a₄.ne', log_zpow] at h₂
-  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.exists_prime_valuation_of_not_integral D W : ℤ)) * _ ^ _)) + _ ≤ _
+  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.kindWeight D W : ℤ)) * _ ^ _)) + _ ≤ _
   rw [← hKindEval, map_mul, map_mul, map_div₀, map_mul, map_pow, map_pow, map_pow, map_zpow₀, map_zpow₀,
     log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity), log_div (by positivity) (by positivity),
     log_mul (by positivity) (by positivity), log_pow, log_pow, log_pow, log_zpow, log_zpow]
-  simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  simp only [GaussianRayAgreement.coordinateProductMinorRatioTuple]
   push_cast
   linear_combination (l' : ℝ) * h₁ - (l' : ℝ) * h₂ + mul_le_mul_of_nonneg_left h₃ (Nat.cast_nonneg (α := ℝ) l')
 

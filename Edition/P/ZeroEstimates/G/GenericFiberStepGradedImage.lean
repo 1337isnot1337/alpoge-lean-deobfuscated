@@ -16,7 +16,7 @@ open AuxiliaryTheory MetricCone CompleteCATZeroSpace
 
 theorem generic_fiber_step_eq_graded_image {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ} (D : LocalModels.Data2 M k) {q : K × K}
     (hq : q ≠ 0) (j : ℕ) :
-    (D.supportFiltration.eval2 q).step ((D.degree2 : ℝ) - j) = (D.product_le_saturatedFamily (j + 1) (j + 1)).map (LocalModels.evalRow q (j + 1)) := by
+    (D.supportFiltration.eval2 q).step ((D.degree2 : ℝ) - j) = (D.shiftPreimageFamily (j + 1) (j + 1)).map (LocalModels.evalRow q (j + 1)) := by
   have hidx : D.stepIndex ((D.degree2 : ℝ) - j) = j + 1 := by
     unfold LocalModels.Data2.stepIndex
     have hc : ⌈((D.degree2 : ℝ) - (j : ℝ))⌉ = (D.degree2 : ℤ) - j := by

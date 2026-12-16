@@ -21,11 +21,11 @@ def CoordDual {κ : Type} (K : Set ℂ) (δ : ℕ) (P : MvPolynomial κ ℂ) : P
 
 def IsCutOutByThetaEquations (K : Set ℂ) (M δ : ℕ) (V : Set (CoordinateFamily g)) : Prop :=
   ∃ 𝒢 : Set (MvPolynomial (LayeredIndex g M) ℂ), (∀ P ∈ 𝒢, CoordDual K δ P) ∧
-    V = {τ ∈ siegelProof g | ∀ P ∈ 𝒢, eval (bound_of_combined_polynomial_families M τ) P = 0}
+    V = {τ ∈ siegelProof g | ∀ P ∈ 𝒢, eval (thetaConstantAtLevel M τ) P = 0}
 
 def HasBoundedThetaRelations (K : Set ℂ) (M w : ℕ) (ω : ℝ) (W : Set (CoordinateFamily g)) : Prop :=
   ∀ c : Fin (w + 2) → LayeredIndex g M, ∃ (e : ℕ) (P : MvPolynomial (Fin (w + 2)) ℂ), (e : ℝ) ≤ ω ∧ P ≠ 0 ∧ CoordDual K e P ∧
-    ∀ τ ∈ W, eval (bound_of_combined_polynomial_families M τ ∘ c) P = 0
+    ∀ τ ∈ W, eval (thetaConstantAtLevel M τ ∘ c) P = 0
 
 def FinitelyGeneratedOfDegree2 (D : ℕ) (K : IntermediateField ℚ ℂ) : Prop :=
   ∃ (r : ℕ) (t : Fin r → ℂ) (K₀ : IntermediateField (IntermediateField.adjoin ℚ (Set.range t)) ℂ),
@@ -33,7 +33,7 @@ def FinitelyGeneratedOfDegree2 (D : ℕ) (K : IntermediateField ℚ ℂ) : Prop 
       Module.finrank (IntermediateField.adjoin ℚ (Set.range t)) K₀ ≤ D ∧ K₀.restrictScalars ℚ = K
 
 def ComplexityAtMost2 (Γ : Subgroup (SubFamily g)) (ω : ℝ) (S : Set (CoordinateFamily g)) : Prop :=
-  ∃ (γ : SubFamily g) (𝔥 : Lie g), S = relfinrank_bounds_of_orbit_card Γ (act2 γ.1 '' domain2 𝔥) ∧
+  ∃ (γ : SubFamily g) (𝔥 : Lie g), S = orbitSet Γ (act2 γ.1 '' domain2 𝔥) ∧
     ∀ A ∈ 𝔥, A ∈ Submodule.span ℚ {B | B ∈ 𝔥 ∧ ∃ Z : MatrixFamily g ℤ, B = intToRat Z ∧ ∀ i j, (|Z i j| : ℝ) ≤ ω}
 
 def FewOptimal2 (Γ : Subgroup (SubFamily g)) (K : Set ℂ) (M : ℕ) (ω ω' : ℝ) (V : Set (CoordinateFamily g)) : Prop :=

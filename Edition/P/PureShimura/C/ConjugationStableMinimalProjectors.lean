@@ -65,8 +65,8 @@ theorem lower_filtration_stable_of_fix {h : Vec2 n K} (a : harm L A) (t : A *ᵥ
     (Module.End.mem_eigenspace_iff.2 (show ad L K h *ᵥ A *ᵥ x = (j : K) • A *ᵥ x by
       conv_lhs => rw [← t, ← a.monoElt, show ad L K h *ᵥ x = (j : K) • x from Module.End.mem_eigenspace_iff.1 m, mulVec_smul]))
 theorem mem_filtrationSubgroup_of_congruence {v : Val K} {h w : Vec2 n K} {r : ℝ} (p : 0 ≤ r) (N : ∀ i, IsBoundedApproximation v r (lo L w i) (lo L h i) ∧ IsBoundedApproximation v r (lo L h i) (lo L w i))
-    {k : GL (Fin n) K} (a : k ∈ congruenceSubgroup3 L v 1) (t : k ∈ smul_up_eq_self w) : k ∈ filtrationApproxSubgroup L v h r := by
-  have H : ∀ k : GL (Fin n) K, k ∈ congruenceSubgroup3 L v 1 → k ∈ smul_up_eq_self w → RationalPeriodMap v 1 k.1 ∧ ∀ i, ∀ x ∈ lo L h i, ∀ s, 0 ≤ s → logT v s x →
+    {k : GL (Fin n) K} (a : k ∈ congruenceSubgroup3 L v 1) (t : k ∈ vecStabilizer w) : k ∈ filtrationApproxSubgroup L v h r := by
+  have H : ∀ k : GL (Fin n) K, k ∈ congruenceSubgroup3 L v 1 → k ∈ vecStabilizer w → RationalPeriodMap v 1 k.1 ∧ ∀ i, ∀ x ∈ lo L h i, ∀ s, 0 ≤ s → logT v s x →
       ∃ y ∈ lo L h i, logT v s y ∧ logT v (|r| * s) (k.1 *ᵥ x - y) := fun k a t => ⟨a.2.1.1, fun i x m s q b => by
     have c : RationalPeriodMap v 1 k.1 := a.2.1.1
     obtain ⟨y, hy, y2, hYSpec⟩ := (N i).2 x m s q b

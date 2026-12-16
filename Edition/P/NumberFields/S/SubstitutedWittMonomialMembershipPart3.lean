@@ -523,9 +523,9 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold satisfiesExpression
   refine ⟨add_mem (hSubsetSupport _ (Finset.filter_subset _ _)) (hSubsetSupport _ (Finset.filter_subset _ _)), ?_⟩
-  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (product_le_sections κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
+  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (stageTupleConstraintJoin κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hSubsetSupport _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hSubsetSupport _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
-  unfold product_le_sections
+  unfold stageTupleConstraintJoin
   refine mem_join_expressions2 p _ N y _ _ (hFilteredSum _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
   exact hFilteredSum g

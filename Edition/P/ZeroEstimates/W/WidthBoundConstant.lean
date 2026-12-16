@@ -43,16 +43,16 @@ theorem exists_widthBound : ∃ c : ℝ, ∀ supportedSet ≥ c, h.widthBound3 s
   set m : ℝ := c1 * ((E.degree2 : ℝ) + 1) * Real.log (4 * d * ((E.degree2 : ℝ) + 1)) with hm
   have hD := LocalTop.height_eq_sum_steps h E hQ hg
   have hsum : ∑ j ∈ Finset.range (2 * E.degree2), -h.normalizedDegreeScore ((E.eval2 ((Q : L), 1)).step ((E.degree2 : ℝ) - j)) ≤
-      ∑ j ∈ Finset.range (2 * E.degree2), (-(h.normalizedDegreeScore (E.product_le_sections (j + 1)) - h.normalizedDegreeScore (E.product_le_sections j)) +
+      ∑ j ∈ Finset.range (2 * E.degree2), (-(h.normalizedDegreeScore (E.sectionSubmodule (j + 1)) - h.normalizedDegreeScore (E.sectionSubmodule j)) +
         Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 + m) :=
     Finset.sum_le_sum fun j hj => by
       have := hBottom E hQ hg (Finset.mem_range.1 hj)
       rw [hm]; linarith
-  have hTelescope : ∑ j ∈ Finset.range (2 * E.degree2), (h.normalizedDegreeScore (E.product_le_sections (j + 1)) - h.normalizedDegreeScore (E.product_le_sections j)) =
-      h.normalizedDegreeScore (E.product_le_sections (2 * E.degree2)) - h.normalizedDegreeScore (E.product_le_sections 0) := Finset.sum_range_sub (fun j => h.normalizedDegreeScore (E.product_le_sections j)) _
-  have hrhs : ∑ j ∈ Finset.range (2 * E.degree2), (-(h.normalizedDegreeScore (E.product_le_sections (j + 1)) - h.normalizedDegreeScore (E.product_le_sections j)) +
+  have hTelescope : ∑ j ∈ Finset.range (2 * E.degree2), (h.normalizedDegreeScore (E.sectionSubmodule (j + 1)) - h.normalizedDegreeScore (E.sectionSubmodule j)) =
+      h.normalizedDegreeScore (E.sectionSubmodule (2 * E.degree2)) - h.normalizedDegreeScore (E.sectionSubmodule 0) := Finset.sum_range_sub (fun j => h.normalizedDegreeScore (E.sectionSubmodule j)) _
+  have hrhs : ∑ j ∈ Finset.range (2 * E.degree2), (-(h.normalizedDegreeScore (E.sectionSubmodule (j + 1)) - h.normalizedDegreeScore (E.sectionSubmodule j)) +
         Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 + m) =
-      -(h.normalizedDegreeScore (E.product_le_sections (2 * E.degree2)) - h.normalizedDegreeScore (E.product_le_sections 0)) +
+      -(h.normalizedDegreeScore (E.sectionSubmodule (2 * E.degree2)) - h.normalizedDegreeScore (E.sectionSubmodule 0)) +
         Real.log Q * ∑ j ∈ Finset.range (2 * E.degree2), (E.toData2.generatedFamily (j + 1)).degree4 +
         ((2 * E.degree2 : ℕ) : ℝ) * m := by
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_neg_distrib, hTelescope, ← Finset.mul_sum,

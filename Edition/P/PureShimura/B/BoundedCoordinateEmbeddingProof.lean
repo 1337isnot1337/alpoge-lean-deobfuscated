@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -57,7 +57,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
       (norm_le_pi_norm _ l)).trans_eq (by simp [mul_assoc])
   have one : D.IsHolomorphicAtIdentity fun _ => 1 := ((relMatrix D).one_mem).1
   refine ⟨⟨stateLabels, p, d, hWMulSuccPos, le_trans (add_le_add (Nat.mul_le_mul_right _ hWidthBound) ((H₃ M _ r _ p f₂ li).trans ?_)) he⟩, f₂,
-    fun y m y' m' ⟨u, u0, hu⟩ => ?_, fun β b y m => representativeOrZero (fun i => Fin.cons (z y i) fun p => posDef_succ_smul_sub_of_form_le D (β p) (z · i) y) fun u q => ?_,
+    fun y m y' m' ⟨u, u0, hu⟩ => ?_, fun β b y m => representativeOrZero (fun i => Fin.cons (z y i) fun p => directionalDeriv D (β p) (z · i) y) fun u q => ?_,
     fun M' k f p a => integrality_of_homogeneous_linear (s2 M' _ f p (mul_assoc w _ k ▸ a)) fun Q q => sp _ (homogeneous_coefficients_eval s1 q), fun M' k n f p a l =>
       (H₃ M' k n f p a l).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (hShiftPowLe.trans (le_trans (le_add_left
         (Nat.le_mul_of_pos_right _ (by positivity))) he)))), fun β J ε q b => norm_pow_small_off_compact cn (pr β J b).2.1 (mul_comm _ _) (Nat.succ_ne_zero _)
@@ -84,7 +84,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
     have k : ∀ g, D.IsHolomorphicAtIdentity g → g y * u 0 + ∑ p, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) (v p) * u p.succ = 0 := fun g hGAdmissible => by
       obtain ⟨f, a, -, e1, e2, -⟩ := H₂ y m g hGAdmissible
       obtain ⟨l, hl⟩ := sp f a
-      have hDirectionalDerivEqSum : ∀ p, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) (v p) = ∑ i, l i * posDef_succ_smul_sub_of_form_le D (β p) (z · i) y := fun p => by
+      have hDirectionalDerivEqSum : ∀ p, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) (v p) = ∑ i, l i * directionalDeriv D (β p) (z · i) y := fun p => by
         rw [← derivation_mulVec_eq_fderiv2 c hGAdmissible m, hWitness, ← e2 _ (b.2 p), ← hWitness, derivation_mulVec_eq_fderiv2 c a.1.1 m, ((HasFDerivAt.fun_sum (u := Finset.univ) fun i _ =>
           (((holomorphic_iff_chart c).1 (f₂ i).1.1).differentiableAt (c.op.1.mem_nhds m1)).hasFDerivAt.const_mul (l i)).congr_of_eventuallyEq
             (f₁ := fun v => f (c.pt v)) (o.mono fun x h => hl _ (c.bij.1 x h).1)).fderiv, ContinuousLinearMap.sum_apply]

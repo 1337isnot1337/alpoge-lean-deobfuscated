@@ -23,8 +23,8 @@ variable [Size2]
 abbrev RuleParameters (ι φ : Type) (s k : ℕ) : Type :=
   (ι → Fin (Size2.sz k)) × (Fin s → Fin (k * k * Size2.sz k + 1)) × (Fin s → φ → Fin (k + 1)) × (Fin s → φ → Bool)
 
-def homogeneous_vanish_of_generic (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := Size2.exists_bounded_coeffs_det_ne_zero (Fintype.card ι) n (depthScaleCeiling k s)
-def extendGridIndex2 {ι : Type} [Fintype ι] {n s k : ℕ} (g : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1)) (m : ι) : Fin (vertexInputBound ι n s k + 1) :=
+def amplifiedGridBound (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := Size2.exists_bounded_coeffs_det_ne_zero (Fintype.card ι) n (depthScaleCeiling k s)
+def extendGridIndex2 {ι : Type} [Fintype ι] {n s k : ℕ} (g : ι → Fin (amplifiedGridBound ι n s k + 1)) (m : ι) : Fin (vertexInputBound ι n s k + 1) :=
   (g m).castLE (Nat.succ_le_succ (Size2.le_right _ _ _))
 
 section ruleSystem
@@ -35,9 +35,9 @@ structure ScaleBounds3 : Prop where
   pos : 0 < errorThreshold2 k s
   count : baseSet2 k s s / Size2.sz k < (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ φ n s))
   theta : 3 ≤ errorThreshold2 k s * Size2.sz k
-  exists_bounded_coeffs_det_ne_zero : homogeneous_vanish_of_generic ι n s k < Size2.sz k
+  exists_bounded_coeffs_det_ne_zero : amplifiedGridBound ι n s k < Size2.sz k
   log : (k + 1 : ℝ) * Real.log ((hRename2 (Fintype.card ι) n k s + 2) * (k + 1)) + 2 ≤ hEvalAux7 k / k * Size2.sz k
-  cmFieldPropertiesProof : (k + 2) ^ s * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4) ≤ Size2.sz k
+  cmFieldPropertiesProof : (k + 2) ^ s * ((1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 4) ≤ Size2.sz k
 
 variable {ι κ φ s k}
 def roundedWeight (x : RuleParameters ι φ s k) (l : ι) : ℝ≥0 := ((max 2 (x.1 l : ℕ) : ℕ) : ℝ≥0) / (Size2.sz k : ℝ≥0)
@@ -49,9 +49,9 @@ def roundedThreshold (x : RuleParameters ι φ s k) (i : Fin s) : ℝ := (x.2.1 
 
 variable (κ)
 open Classical in
-def product_le_sections (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) :=
+def stageGridConstraintJoin (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) :=
   .joinExpressions (.atom (.t (.inr (.inr (i, fun _ => 0))) (stageSlots2 κ i) (2 * errorThreshold2 k s)))
-    ((Finset.univ : Finset (ι → Fin (homogeneous_vanish_of_generic ι n s k + 1))).toList.map fun g =>
+    ((Finset.univ : Finset (ι → Fin (amplifiedGridBound ι n s k + 1))).toList.map fun g =>
       .atom (.t (.inr (.inr (i, extendGridIndex2 g))) (stageSlots2 κ i) (2 * errorThreshold2 k s)))
 
 open Classical in
@@ -66,7 +66,7 @@ def stageRule2 (x : RuleParameters ι φ s k) (i : Fin s) (Pre : LatticeExpressi
   ω := stageWeight3 κ x i
   γ := adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)
   pl := ((Finset.univ : Finset φ).toList.filter fun f => x.2.2.2 i f).map fun f =>
-    { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P := Pre ⊓ product_le_sections κ n i ⊓ baseConstraint κ n }
+    { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P := Pre ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n }
 
 def stageExpression2 (x : RuleParameters ι φ s k) : ℕ → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))
   | 0 => baseConstraint κ n

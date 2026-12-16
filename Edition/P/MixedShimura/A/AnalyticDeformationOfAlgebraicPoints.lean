@@ -72,17 +72,17 @@ theorem action_one_apply {G : ℕ} (T : CoordinateFamily G) : act2 (1 : SubFamil
   simp
 
 theorem monomialEval_eq_eval_monomial {κ κ' : Type} (α : κ' → κ →₀ ℕ) (x : κ → ℂ) (i : κ') :
-    degree_le_of_bounded_shear α x i = eval x (monomial (α i) (1 : ℂ)) := by
+    monomialMap α x i = eval x (monomial (α i) (1 : ℂ)) := by
   rw [eval_monomial, one_mul]; rfl
 
 theorem monomialEval_smul {κ κ' : Type} (α : κ' → κ →₀ ℕ) (s : ℂ) (x : κ → ℂ) (i : κ') :
-    degree_le_of_bounded_shear α (s • x) i = s ^ (α i).degree * degree_le_of_bounded_shear α x i := by
+    monomialMap α (s • x) i = s ^ (α i).degree * monomialMap α x i := by
   rw [monomialEval_eq_eval_monomial, monomialEval_eq_eval_monomial, eval_smul_of_isHomogeneous2 (isHomogeneous_monomial _ rfl)]
 
 theorem thetaRatio_fderiv_vanish_unipotent (L : auxiliaryForms) (B : factorization3) {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r)
     {i₀ : Fin D.n} (h0 : D.θ T i₀ ≠ 0) (i : Fin D.n) :
     DifferentiableAt ℂ (fun T' : SquareMatrix3 (g + r) => D.θ (Matrix.of T') i / D.θ (Matrix.of T') i₀) T ∧
-    ∀ Δ : SquareMatrix3 (g + r), Matrix.of Δ ∈ eval_smul_of_homogeneous (modular_uniform_below_budget g 𝔲) T →
+    ∀ Δ : SquareMatrix3 (g + r), Matrix.of Δ ∈ lieTangentSubspace (modular_uniform_below_budget g 𝔲) T →
       fderiv ℂ (fun T' : SquareMatrix3 (g + r) => D.θ (Matrix.of T') i / D.θ (Matrix.of T') i₀) T Δ = 0 := by
   have ha : ∀ i, AnalyticAt ℂ (fun T' : SquareMatrix3 (g + r) => D.θ (Matrix.of T') i) T := fun i => by
     simp only [AsympMonotone.θ, monomialEval_eq_eval_monomial]
@@ -100,9 +100,9 @@ theorem thetaRatio_fderiv_vanish_unipotent (L : auxiliaryForms) (B : factorizati
       (0 : (Fin (hFinMod (modular_uniform_below_budget g 𝔲) T) → ℂ) →L[ℂ] ℂ) 0 := by
     refine (hasFDerivAt_const (D.θ T i / D.θ T i₀) 0).congr_of_eventuallyEq ?_
     filter_upwards [chartParam.mem_nhds hZeroMem] with w hw
-    have hw' : Φ w ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T := hChartSpec ▸ Set.mem_image_of_mem Φ hw
+    have hw' : Φ w ∈ lieLocus (modular_uniform_below_budget g 𝔲) T := hChartSpec ▸ Set.mem_image_of_mem Φ hw
     obtain ⟨s, hs, e⟩ := (D.sep T hT _ hw'.1).2 ⟨1, Subgroup.one_mem _, _, hw', (action_one_apply _).symm⟩
-    change degree_le_of_bounded_shear D.α (co M (Φ w)) i / degree_le_of_bounded_shear D.α (co M (Φ w)) i₀ = degree_le_of_bounded_shear D.α (co M T) i / degree_le_of_bounded_shear D.α (co M T) i₀
+    change monomialMap D.α (co M (Φ w)) i / monomialMap D.α (co M (Φ w)) i₀ = monomialMap D.α (co M T) i / monomialMap D.α (co M T) i₀
     rw [e, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_div_mul_left _ _ hs]
   have h3 := congrArg (fun l => l y) (h1.unique h2)
   have hy' : Δ = fderiv ℂ (fun w i j => Φ w i j) 0 y := hy
@@ -114,22 +114,22 @@ theorem analytic_family_of_deformation (hFieldAlg : HasAnalyticDeformations F.Al
   intro g r M c 𝒯 hg 𝔲 D 𝔮 _ p hp
   obtain ⟨-, hq, -⟩ := B.hBoundInput3 g r M c 𝒯 hg 𝔲 D
   obtain ⟨hsub, -, hq⟩ := hq F.AlgNumbers
-  have htd : D.total_degree_aeval_le_sq p = growthRate F.AlgNumbers (D.θ p) := (hq p hp.1).2.2.1 (algebraicClosure.isAlgClosure ℚ ℂ).isAlgClosed
+  have htd : D.algebraicCoordinateDimension p = growthRate F.AlgNumbers (D.θ p) := (hq p hp.1).2.2.1 (algebraicClosure.isAlgClosure ℚ ℂ).isAlgClosed
   have hθ : D.θ p ≠ 0 := D.model.ne p hp.1
   obtain ⟨i₀, hi₀⟩ : ∃ i, D.θ p i ≠ 0 := Function.ne_iff.1 hθ
-  obtain ⟨j, hj⟩ := ((K.hRK _ _ F.AlgNumbers _ _ hθ hθ).1 i₀ hi₀ (D.total_degree_aeval_le_sq p)).1 htd.le
+  obtain ⟨j, hj⟩ := ((K.hRK _ _ F.AlgNumbers _ _ hθ hθ).1 i₀ hi₀ (D.algebraicCoordinateDimension p)).1 htd.le
   obtain ⟨Y, a1, a2, a3, hMinimal10⟩ := exists_analytic_deformation hFieldAlg (Sum.elim (fun i => D.θ p i / D.θ p i₀) (co M p))
     (fun l => Sum.inl (j l)) hj
   have hYZeroRightEqCo : (fun k => Y 0 (.inr k)) = co M p := by rw [a2]; rfl
-  have hU : ∀ᶠ w in 𝓝 (0 : Fin (D.total_degree_aeval_le_sq p) → ℂ), degree_le_of_bounded_shear D.α (fun k => Y w (.inr k)) i₀ ≠ 0 ∧ ∀ l,
-      degree_le_of_bounded_shear D.α (fun k => Y w (.inr k)) (j l) = (D.θ p (j l) / D.θ p i₀ + w l) * degree_le_of_bounded_shear D.α (fun k => Y w (.inr k)) i₀ := by
+  have hU : ∀ᶠ w in 𝓝 (0 : Fin (D.algebraicCoordinateDimension p) → ℂ), monomialMap D.α (fun k => Y w (.inr k)) i₀ ≠ 0 ∧ ∀ l,
+      monomialMap D.α (fun k => Y w (.inr k)) (j l) = (D.θ p (j l) / D.θ p i₀ + w l) * monomialMap D.α (fun k => Y w (.inr k)) i₀ := by
     refine Eventually.and ?_ (eventually_all.2 fun l => ?_)
     · simp only [monomialEval_eq_eval_monomial]
       refine (analyticAt_eval_of_analyticAt (x := fun w k => Y w (.inr k)) (fun k => a1 _) _).continuousAt.eventually_ne ?_
       rw [← monomialEval_eq_eval_monomial, hYZeroRightEqCo]; exact hi₀
     · have ev : ∀ x : Fin D.n ⊕ PreservesUpper g r M → ℂ, eval₂ F.AlgNumbers.subtype x
           (rename Sum.inr (monomial (D.α (j l)) 1) - X (.inl (j l)) * rename Sum.inr (monomial (D.α i₀) 1)) =
-          degree_le_of_bounded_shear D.α (fun k => x (.inr k)) (j l) - x (.inl (j l)) * degree_le_of_bounded_shear D.α (fun k => x (.inr k)) i₀ := fun x => by
+          monomialMap D.α (fun k => x (.inr k)) (j l) - x (.inl (j l)) * monomialMap D.α (fun k => x (.inr k)) i₀ := fun x => by
         rw [eval₂_sub, eval₂_mul, eval₂_X, eval₂_rename, eval₂_rename, eval₂_monomial, eval₂_monomial, map_one,
           one_mul, one_mul]
         rfl
@@ -146,7 +146,7 @@ theorem analytic_family_of_deformation (hFieldAlg : HasAnalyticDeformations F.Al
       refine this.mono fun w hw => ?_
       rw [eval₂_rename, ← eval_map] at hw
       exact hw) _ hU
-  have hm : ∀ w ∈ Metric.ball (0 : Fin (D.total_degree_aeval_le_sq p) → ℂ) ρ, w₀ + w ∈ Metric.ball w₀ ρ := fun w hw => by
+  have hm : ∀ w ∈ Metric.ball (0 : Fin (D.algebraicCoordinateDimension p) → ℂ) ρ, w₀ + w ∈ Metric.ball w₀ ρ := fun w hw => by
     simpa [dist_eq_norm] using hw
   have han : ∀ i j, AnalyticOnNhd ℂ (fun w => β (w₀ + w) i j) (Metric.ball 0 ρ) := fun i j w hw =>
     AnalyticAt.comp (g := fun w => β w i j) (f := fun w => w₀ + w) (hBetaSpec i j _ (hm w hw)) (analyticAt_const.add analyticAt_id)
@@ -169,8 +169,8 @@ theorem analytic_family_of_deformation (hFieldAlg : HasAnalyticDeformations F.Al
     (analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun j => han i j w hw).differentiableAt
   have h1 := HasFDerivAt.comp (f := fun w i j => β (w₀ + w) i j) w t1.hasFDerivAt hβ.hasFDerivAt
   have h2 : HasFDerivAt ((fun T' : SquareMatrix3 (g + r) => D.θ (Matrix.of T') (j l) / D.θ (Matrix.of T') i₀) ∘
-      fun w i j => β (w₀ + w) i j) (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin (D.total_degree_aeval_le_sq p) => ℂ) l) w := by
-    refine (((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin (D.total_degree_aeval_le_sq p) => ℂ) l).hasFDerivAt (x := w)).const_add
+      fun w i j => β (w₀ + w) i j) (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin (D.algebraicCoordinateDimension p) => ℂ) l) w := by
+    refine (((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin (D.algebraicCoordinateDimension p) => ℂ) l).hasFDerivAt (x := w)).const_add
       (D.θ p (j l) / D.θ p i₀ + w₀ l)).congr_of_eventuallyEq ?_
     filter_upwards [Metric.isOpen_ball.mem_nhds hw] with w' hw'
     exact ((hq _ (hm w' hw')).2 l).trans (add_assoc _ _ _).symm

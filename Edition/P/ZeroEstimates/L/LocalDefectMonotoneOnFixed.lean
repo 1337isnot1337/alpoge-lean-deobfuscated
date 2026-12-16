@@ -16,7 +16,7 @@ open AuxiliaryTheory
 
 theorem local_defect_mono_of_invariant {A : ArithmeticModel} {ι : Type} [Fintype ι] [DecidableEq ι] (ℓ : Nat.Primes)
     {t : Matrix ι ι ℤ} (ht : (intMatrixCast ℚ t).det ≠ 0) {X Y : A.M.Sub ι} (hXY : X ≤ Y)
-    (hX : ArithmeticModel.commutant_bound_of_pow_sub t X = X) (hY : ArithmeticModel.commutant_bound_of_pow_sub t Y = Y) : A.localMapDefect ℓ t X ≤ A.localMapDefect ℓ t Y := by
+    (hX : ArithmeticModel.mapIntMatrix t X = X) (hY : ArithmeticModel.mapIntMatrix t Y = Y) : A.localMapDefect ℓ t X ≤ A.localMapDefect ℓ t Y := by
   have hu : IsUnit (intMatrixCast ℚ t).det := isUnit_iff_ne_zero.mpr ht
   have h1 : intMatrixCast ℚ t * (intMatrixCast ℚ t)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hu
   have h2 : (intMatrixCast ℚ t)⁻¹ * intMatrixCast ℚ t = 1 := Matrix.nonsing_inv_mul _ hu

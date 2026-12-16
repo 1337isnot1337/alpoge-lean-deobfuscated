@@ -175,7 +175,7 @@ theorem uniform_good_reduction_hecke_bounds {ℱ : ℕ → ℕ} {S : Scheme2} (h
     obtain ⟨A₀, l₀, -, -, k₀⟩ := lv (hkBound5 D) is ⟨V, h⟩ hRelation3 a3 dvd_rfl
     obtain rfl : A₀ = m.Γ := Subgroup.ext fun g => (l₀ g).trans (is.level2 g).symm
     obtain ⟨A, l, n, intervalProjection2, k⟩ := lv (hkBound5 D) is ⟨V, h⟩ hRelation3 (bounded_mul6 a3 al) (Dvd.intro _ rfl)
-    refine ⟨?_, fun γ a sp => ⟨?_, fun z i _ j => ⟨∑ r, normProduct.criterion_of_coordinate_denominators (queryKey γ.1 - 1) j r * z r, sum_mem fun r _ => mul_mem ?_ (i r), by
+    refine ⟨?_, fun γ a sp => ⟨?_, fun z i _ j => ⟨∑ r, normProduct.ratMatrixToComplex (queryKey γ.1 - 1) j r * z r, sum_mem fun r _ => mul_mem ?_ (i r), by
       rw [pow_zero, one_mul]; rfl⟩⟩⟩
     · obtain ⟨s, s', c⟩ := (k₀ x x').1 sp
       obtain ⟨g, a, c⟩ := (fr T m V p hRelation3 A).2 n _ _ c

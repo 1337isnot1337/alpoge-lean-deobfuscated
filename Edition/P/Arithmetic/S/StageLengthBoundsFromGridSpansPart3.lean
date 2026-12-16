@@ -186,7 +186,7 @@ theorem grid_space_le_stage_of_span (hDepthBound4 : GridInterpolationBound Size2
     (hn : 0 < n) {z : ι → ResidueClosureWittVectors p} {ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)} (pl : ℕ → ι)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) (hp : Size2.sz k < p) {N : ℝ} (hN : (Size2.sz k : ℝ) ≤ N)
     (i : Fin s) :
-    expressionSubspace p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (product_le_sections (ι := ι) (φ := Unit) (k := k) κ n i) ≤
+    expressionSubspace p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (stageGridConstraintJoin (ι := ι) (φ := Unit) (k := k) κ n i) ≤
       expressionSubspace p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (stageConstraint (ι := ι) (φ := Unit) (k := k) κ n i) := by
   have hθ := hL.pos
   have hR : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
@@ -218,7 +218,7 @@ theorem grid_space_le_stage_of_span (hDepthBound4 : GridInterpolationBound Size2
         (CoordinateFamily.iterateFrobenius2 (fun l => n - coordinateDepth ι κ Unit n s l) fun l => eval (fun a => ((ω a : ℤ) : ResidueClosureWittVectors p)) (stageCoordinatePolynomial e ρ pl i l))
         (indicatorWeight2 (stageSlots2 κ i)) (errorThreshold2 k s * N + errorThreshold2 k s * N) := by
     intro ω hω
-    let g₀ : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1) := fun m =>
+    let g₀ : ι → Fin (amplifiedGridBound ι n s k + 1) := fun m =>
       ⟨(ω (e m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
     let g : ι → Fin (vertexInputBound ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ a, ((ω a : ℤ) : ResidueClosureWittVectors p) = ((g (e.symm a) : ℕ) : ResidueClosureWittVectors p) := by
@@ -233,7 +233,7 @@ theorem grid_space_le_stage_of_span (hDepthBound4 : GridInterpolationBound Size2
       simp only [hg]
       exact eval_stage_polynomial_at_grid e z ρ pl i g l
     rw [hStageEvalOmega]
-    unfold product_le_sections at hq
+    unfold stageGridConstraintJoin at hq
     have hmem := joinExpressions_space_le_of_mem (p := p) (dep := coordinateDepth ι κ Unit n s) (N := N)
       (y := vertexWittFamily (s := s) (k := k) n z ρ pl) (List.mem_map.2 ⟨g₀, by simp, rfl⟩) hq
     change (q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s)) ∈ translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p)
@@ -317,7 +317,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
     fun i => length_eq_zero_of_submodule_le h1 (base_space_le_stage_space hloc z ρ pl N i)
   have hStagePairZero : ∀ i j : Fin s, j ≤ i → normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageConstraint κ n j) = 0 :=
     fun i j h => length_eq_zero_of_submodule_le h1 (earlier_stage_space_le_later hloc z ρ pl N h)
-  have hStageDiagZero : ∀ i : Fin s, normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (product_le_sections κ n i) = 0 :=
+  have hStageDiagZero : ∀ i : Fin s, normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageGridConstraintJoin κ n i) = 0 :=
     fun i => length_eq_zero_of_submodule_le h1 (grid_space_le_stage_of_span hDepthBound4 hL hk hn pl hρ hp hN i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i →
       normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' := by
@@ -343,7 +343,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
   have hStageRecurrence : ∀ i : Fin s, r i ≤ stageGrowthCoefficient2 k * ∑ j ∈ Finset.range i, r j + stageLengthError k s := by
     intro i
     rw [hrj i]
-    have hD : normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) ≤
+    have hD : normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n) ≤
         ∑ j ∈ Finset.range i, r j := by
       refine (length_inf_right_le_add h1 _ _ _).trans ?_
       rw [hStageBaseZero i, add_zero]
@@ -351,7 +351,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
       rw [hStageDiagZero i, add_zero]
       exact hpre i i le_rfl
     have hD0 := length_nonneg (p := p) (dep := coordinateDepth ι κ Unit n s) (N := N) (y := Y) h1 (stageConstraint κ n i)
-      (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
+      (stageExpression2 κ n x i ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n)
     have hStageComparison := length_nonneg (p := p) (dep := coordinateDepth ι κ Unit n s) (N := N) (y := Y) h1 (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     have hmem : stageRule2 κ n x i (stageExpression2 κ n x i) ∈ (ruleSystem ι κ Unit n s k x).rules :=
       List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩
@@ -364,10 +364,10 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
           dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) *
           normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
-          normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) + 1 / (Size2.sz k : ℝ) := by
+          normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n) + 1 / (Size2.sz k : ℝ) := by
       have h := weighted_rule_length_le (len := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y) (o := (.inl () : VertexInputIndex ι s (vertexInputBound ι n s k)))
         (dp := dp) (e := 1 / (Size2.sz k : ℝ))
-        (D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)) (hR _ hmem)
+        (D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n)) (hR _ hmem)
         (fun f hf => by obtain ⟨hAtZero3, -, rfl⟩ := List.mem_map.1 hf; rfl)
         (fun f hf => by
           obtain ⟨hAtZero3, -, rfl⟩ := List.mem_map.1 hf
@@ -380,7 +380,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
     have hcpos : 0 < growthScale k s (i + 1) := auxiliary_offset_pos_of_ne_zero2 hk (by omega)
     set S0 := ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)
     set X := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (leftConstraintExpr κ n x i)
-    set D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
+    set D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n)
     set prefixSum := ∑ j ∈ Finset.range i, r j
     set c := growthScale k s (i + 1)
     have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum + 1 / (Size2.sz k : ℝ) := by

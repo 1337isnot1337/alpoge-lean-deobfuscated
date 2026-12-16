@@ -29,7 +29,7 @@ structure CombinedHypotheses : Prop where
   left_independent_input_proof : SmallPointGapAndCounting
   lieTrace_divisibility_bound : TracePairingDivisibilityBound
   cut : Q.BoundedDefiningEquations
-  eqn : Q.theta_bound_of_descent
+  eqn : Q.ThetaRatioEquationsOfThetaAndDefiningEquations
 
 theorem combine_explicit_coordinate_bounds (o : CombinedHypotheses) : CombinedExplicitBoundsForm :=
   have c := P.thetaDecomposition_holds profileMoment

@@ -16,7 +16,7 @@ noncomputable section
 namespace ShimuraComponentBounds.C
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Filter Topology PureShimuraBounds2 PureShimuraBounds2.HeightSizeComparisons
 open Siegel2 (CoordinateFamily)
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding archimedeanSum sym_unsym_of_transpose_eq analyticAt_sym_apply sym_injective sym_transpose2)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords archimedeanSum sym_unsym_of_transpose_eq analyticAt_sym_apply sym_injective sym_transpose2)
 open GrowthBounds.GraphParametrization (complexDegreeBound_mono_degree complexDegreeBound_mono_list complexDegreeBound_mul smooth_and_partial_bound)
 open ZilberPink3.C.SmallPointGapAndCounting (count2 analyticAt_coord analyticAt_upper_left_block tau_coords_mem_iff)
 open PureShimura2.N.HeightCounting (exists_scale_ball holomorphic)
@@ -55,7 +55,7 @@ theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelatio
   obtain ⟨K, hK⟩ := GrowthBounds.RegularZeroBounds.scheme_class_from_zero_bound I L _ _ b1 (by decide) hLatticeSpec hLatticeBound
   obtain ⟨F, f1, f2⟩ := GrowthBounds.C.exists_finset_same_zero_locus (Set.range f)
   obtain ⟨F', hFieldSpec, hFieldBound⟩ := GrowthBounds.C.exists_finset_same_zero_locus (Set.range Q)
-  have hSymFixed : ∀ t, sym (projective_chart_result_of_embedding (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
+  have hSymFixed : ∀ t, sym (upperTriangularCoords (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
   choose k hLower8 hPowEq19 using fun n' : F => show ∃ k ≤ n, n'.1.IsHomogeneous k by
     obtain ⟨j, hj⟩ := f1 n'.2
     exact hj ▸ (hf j).1
@@ -79,7 +79,7 @@ theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelatio
   obtain ⟨_, m1, _, hRhoInvMulRho, d, ζ, g1, g2, hComp, hCompSecond, hSizeBound, hGLe, hDoubleG⟩ := count2 (N := F ⊕ F') (B := archimedeanSum (g + r) ⊕ Fin a)
     (ψ := Sum.elim (fun P p => eval (fun i => MixedShimura2.co M (sym (p.2 ∘ .inl)) i.1 * u (p.2 ∘ .inr) i.2) P.1)
       fun P p => eval (Sum.elim p.1 (lexKey ((sym (p.2 ∘ .inl), w (p.2 ∘ .inr)) : B.P r))) P.1)
-    GrowthBounds.C.weierstrass_division_holds PfaffianCounting.A.function_span_algebra hTowerData netParams K (L := L) (y := fun t => Sum.elim (projective_chart_result_of_embedding (τ t)) (z t)) (continuous_pi (by
+    GrowthBounds.C.weierstrass_division_holds PfaffianCounting.A.function_span_algebra hTowerData netParams K (L := L) (y := fun t => Sum.elim (upperTriangularCoords (τ t)) (z t)) (continuous_pi (by
       rintro (i | i)
       exacts [((smooth_and_partial_bound hTowerData (hLowerBound _ _) hFinitenessBranch.bounded_partials).1 0).continuous, (continuous_apply i).comp hFinitenessBranch.hAnalytic2.continuous]))
     (fun t t' h => slotLabels (Prod.ext ((hSymFixed t).symm.trans ((congrArg sym (funext fun i => congrFun h (.inl i))).trans (hSymFixed t')))
@@ -91,7 +91,7 @@ theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelatio
       · refine (AnalyticOnNhd.eval_mvPolynomial P.1 _ trivial).comp (analyticAt_pi_iff.2 ?_)
         rintro (i | i)
         exacts [analyticAt_pi_iff.1 analyticAt_fst i, analyticAt_pi_iff.1
-          ((a3 (Sum.elim (projective_chart_result_of_embedding (τ t)) (z t)) (hFinitenessBranch.mem_chart_domain t)).comp_of_eq analyticAt_snd rfl) i])
+          ((a3 (Sum.elim (upperTriangularCoords (τ t)) (z t)) (hFinitenessBranch.mem_chart_domain t)).comp_of_eq analyticAt_snd rfl) i])
     (Sum.elim (fun i t => s t * MixedShimura2.co M (τ t) i.1 * u (z t) i.2) fun i t => lexKey ((τ t, w (z t)) : B.P r) i)
     (Sum.elim (fun P => rename (.inr ∘ .inl) P.1) fun P => rename (Sum.map id .inr) P.1) (D := A 16 Z + A 16 Z) (by
       rintro (i | i | i)

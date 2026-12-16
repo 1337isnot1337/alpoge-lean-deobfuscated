@@ -82,7 +82,7 @@ theorem formallySmooth_of_etale_localization {P A Ω : Type} [CommRing P] [CommR
 
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {c : m.κ →₀ ℕ} {I : LayeredIndex m}
 theorem theta_translation_and_level_mono (G : TaggedIndex m V p) (hc : c ∈ m.χ) (h0 : logHeight2 m c I ≠ 0) : ∃ Θ : T.Ω →+* productCoeff T T.Ω, (∀ y, constantCoeff (Θ y) = y) ∧
-    (∀ a, Θ (dist_sq_le_of_segment T a) = C (dist_sq_le_of_segment T a)) ∧ ∀ b, Θ (T.ι (m.z (I b))) = C (T.ι (m.z (I b))) + X b := by
+    (∀ a, Θ (algToOmega T a) = C (algToOmega T a)) ∧ ∀ b, Θ (T.ι (m.z (I b))) = C (T.ι (m.z (I b))) + X b := by
   have hm := monomial_mem3 G c I
   obtain ⟨hp, K, π, s, -, g⟩ := G
   let f := MvPolynomial.eval₂Hom (Subring.inclusion (m.constantLift_le_coordRing V (K := ⊤))) fun b => (⟨_, m.z_mem2 V (I b)⟩ : m.A V ⊤)
@@ -100,13 +100,13 @@ theorem theta_translation_and_level_mono (G : TaggedIndex m V p) (hc : c ∈ m.�
     (RingHom.congr_fun (f := constantCoeff.comp _) (g := .id (MvPolynomial (Fin (T.n + 1)) (T.constantLift V ⊤)))
       (MvPolynomial.ringHom_ext (by simp) (by simp))) T.Ω
   have fa : ∀ P, algebraMap _ T.Ω P = T.ι (f P).1 := fun _ => rfl
-  have k : ∀ a : AlgNumbers, a.1 ∈ V → Θ (dist_sq_le_of_segment T a) = C (dist_sq_le_of_segment T a) := fun x h => by
+  have k : ∀ a : AlgNumbers, a.1 ∈ V → Θ (algToOmega T a) = C (algToOmega T a) := fun x h => by
     simpa [fa, f] using RingHom.congr_fun a (.C ⟨_, x, ⟨h, trivial⟩, rfl⟩)
   refine ⟨Θ, b, fun x => (V.mem_or_inv_mem x.1).elim (k x) fun h => ?_, fun i => by
     simpa [fa, f] using RingHom.congr_fun a (.X i)⟩
   obtain rfl | x0 := eq_or_ne x 0
-  · simp only [dist_sq_le_of_segment, map_zero]
-  have e : dist_sq_le_of_segment T x⁻¹ * dist_sq_le_of_segment T x = 1 := by rw [← map_mul, ← map_mul, inv_mul_cancel₀ x0, map_one, map_one]
+  · simp only [algToOmega, map_zero]
+  have e : algToOmega T x⁻¹ * algToOmega T x = 1 := by rw [← map_mul, ← map_mul, inv_mul_cancel₀ x0, map_one, map_one]
   rw [← one_mul (Θ _), ← map_one C, ← e, map_mul, ← k _ h, mul_right_comm, ← map_mul, e, map_one, one_mul]
 
 theorem exceptionRateNNReal : boundedCoordinateWitness := by

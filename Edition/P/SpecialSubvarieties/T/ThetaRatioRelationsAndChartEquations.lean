@@ -14,13 +14,13 @@ noncomputable section
 namespace ZilberPink3.K
 open MvPolynomial Finset Siegel2 Siegel2.FrobeniusProjectiveFiltration MixedShimura2 MixedShimura2.Special2.ResidueBox Matrix
 open GrowthBounds (ScaleAtLeast65536 E Le)
-open MixedShimura2.Special2 (eq_zero_of_posDef_conj)
+open MixedShimura2.Special2 (thetaCharAtLevel)
 open Siegel2.AnalyticUniformization (archimedeanSum)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 variable {g r M : ℕ}
 
-theorem exists_theta_nonvanishing (h2 : 2 ∣ M) (h : 0 < M) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (z : Fin g → ℂ) : ∃ c, eq_zero_of_posDef_conj M τ c z ≠ 0 := by
+theorem exists_theta_nonvanishing (h2 : 2 ∣ M) (h : 0 < M) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (z : Fin g → ℂ) : ∃ c, thetaCharAtLevel M τ c z ≠ 0 := by
   obtain ⟨q, rfl⟩ := h2
   obtain ⟨m, hm⟩ := MixedShimura2.IsKeyConsistent.exists_halfShift_thetaChar_ne_zero hτ ((((2 * q : ℕ) : ℂ))⁻¹ • GaloisActionOnDomainPoints.matrixCentralizer 0) z
   rw [← MixedShimura2.IsKeyConsistent.cellsFromWires (by omega)] at hm
@@ -28,7 +28,7 @@ theorem exists_theta_nonvanishing (h2 : 2 ∣ M) (h : 0 < M) {τ : CoordinateFam
   rw [MixedShimura2.IsKeyConsistent.thetaFun_eq]
   exact ⟨p, right_ne_zero_of_mul ((e τ z).symm.trans_ne hm)⟩
 
-theorem theta_ratio_algebraic_relation (h4 : 4 ∣ M) (h : 0 < M) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (h0 : ∀ c, MixedShimura2.co M T (none, c) = bound_of_combined_polynomial_families M (tau2 T) c)
+theorem theta_ratio_algebraic_relation (h4 : 4 ∣ M) (h : 0 < M) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (h0 : ∀ c, MixedShimura2.co M T (none, c) = thetaConstantAtLevel M (tau2 T) c)
     {N d : ℕ} (hPos13 : 0 < N) (hz : Special2.seq2 M ^ N = 1) (hd : N + 4 + 2 ^ (g + g) ≤ d) {s : ℂ} (s0 : s ≠ 0)
     {S : Option (PreservesUpper g r M) → ℂ} (S0 : S none = Special2.seq2 M) (S1 : ∀ k, S (some k) = s * MixedShimura2.co M T k) (p : archimedeanSum r)
     (e : p.1.1 ≠ p.1.2) : (∃ c, S (some (some p, c)) ≠ 0) ∧ ∃ t ≠ 0, ∀ c,
@@ -37,8 +37,8 @@ theorem theta_ratio_algebraic_relation (h4 : 4 ∣ M) (h : 0 < M) {T : Coordinat
   have h2 : 2 ∣ M := .trans ⟨2, rfl⟩ h4
   have d0 := le_of_add_le_left hd
   have hτ : tau2 T ∈ siegelProof g := hT.2
-  have v0 : ∀ c, S (degree_blockSum_ge p (some (0, c))) = s * bound_of_combined_polynomial_families M (tau2 T) c := fun c => (S1 _).trans (congrArg _ (h0 c))
-  have v : ∀ o c, S (some (o, c)) = s * (eq_zero_of_posDef_conj M (tau2 T) c (localLift T o) * ex (lowerBlockMinor T o)) := fun o c => by rw [S1, co_eq_theta_mul_exp hT.1]
+  have v0 : ∀ c, S (degree_blockSum_ge p (some (0, c))) = s * thetaConstantAtLevel M (tau2 T) c := fun c => (S1 _).trans (congrArg _ (h0 c))
+  have v : ∀ o c, S (some (o, c)) = s * (thetaCharAtLevel M (tau2 T) c (localLift T o) * ex (lowerBlockMinor T o)) := fun o c => by rw [S1, co_eq_theta_mul_exp hT.1]
   have v1 : ∀ c, S (degree_blockSum_ge p (some (1, c))) = _ := v (some ⟨(p.1.1, p.1.1), le_rfl⟩)
   have v2 : ∀ c, S (degree_blockSum_ge p (some (2, c))) = _ := v (some ⟨(p.1.2, p.1.2), le_rfl⟩)
   have v3 := v (some p)
@@ -47,8 +47,8 @@ theorem theta_ratio_algebraic_relation (h4 : 4 ∣ M) (h : 0 < M) {T : Coordinat
     rw [localLift, localLift, localLift, ← mulVec_add]
     refine congrArg _ (_root_.funext fun j => ?_)
     by_cases a : j = p.1.1
-    · simp [flattenMatrix, MixedShimura2.mul_vec_eq_of_cm_fixed_torsion, a, e]
-    · simp [flattenMatrix, MixedShimura2.mul_vec_eq_of_cm_fixed_torsion, a]] at v3
+    · simp [flattenMatrix, MixedShimura2.pairIndicator, a, e]
+    · simp [flattenMatrix, MixedShimura2.pairIndicator, a]] at v3
   have x := fun o => GaloisActionOnDomainPoints.ex_ne_zero (lowerBlockMinor T o)
   have x1 := x (some ⟨(p.1.1, p.1.1), le_rfl⟩)
   have hDiagSecond := x (some ⟨(p.1.2, p.1.2), le_rfl⟩)
@@ -60,7 +60,7 @@ theorem theta_ratio_algebraic_relation (h4 : 4 ∣ M) (h : 0 < M) {T : Coordinat
   obtain ⟨b, hb⟩ := exists_theta_nonvanishing h2 h hτ (z - w)
   obtain ⟨q, hq, -⟩ := MixedShimura2.IsKeyConsistent.weightLevelSet h4 h hτ 0
   refine ⟨(exists_theta_nonvanishing h2 h hτ (z + w)).imp fun c a => (v3 c).trans_ne (mul_ne_zero s0 (mul_ne_zero a hAtP)),
-    2 ^ g * eq_zero_of_posDef_conj M (tau2 T) b (z - w) * (s * l1 ^ 2 * routing_lower_bound ^ 2 / routing_index_count_le_two_pow_T), mul_ne_zero (mul_ne_zero (pow_ne_zero _ two_ne_zero) hb)
+    2 ^ g * thetaCharAtLevel M (tau2 T) b (z - w) * (s * l1 ^ 2 * routing_lower_bound ^ 2 / routing_index_count_le_two_pow_T), mul_ne_zero (mul_ne_zero (pow_ne_zero _ two_ne_zero) hb)
       (div_ne_zero (mul_ne_zero (mul_ne_zero s0 (pow_ne_zero _ x1)) (pow_ne_zero _ hDiagSecond)) hAtP), fun c => ?_⟩
   obtain ⟨u, hu, u1⟩ := MixedShimura2.IsKeyConsistent.weightLevelSet h4 h hτ (MixedShimura2.IsKeyConsistent.liftToIntegerVector c + MixedShimura2.IsKeyConsistent.liftToIntegerVector b + MixedShimura2.IsKeyConsistent.liftToIntegerVector q)
   obtain ⟨n, y, hy⟩ := MixedShimura2.IsKeyConsistent.addition_formula_statement g M h4 h c b q u fun i => by
@@ -87,8 +87,8 @@ theorem two_mul_card_pairs_eq (n : ℕ) : 2 * Fintype.card (archimedeanSum n) = 
   rw [← Fintype.card_congr (Sym2.sortEquiv (α := Fin n)), Sym2.card, Nat.choose_two_right, Fintype.card_fin,
     Nat.add_sub_cancel, mul_comm (n + 1), Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd]
 
-def genericThetaIndependence : Prop := ∀ g M b, GrowthBounds.Good g M b → ∀ c₀ : LayeredIndex g M, ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → ∃ p ∈ siegelProof g,
-  bound_of_combined_polynomial_families M p c₀ ≠ 0 ∧ ∃ j : archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (valueRatio M c₀ p ∘ j)
+def genericThetaIndependence : Prop := ∀ g M b, GrowthBounds.Good g M b → ∀ c₀ : LayeredIndex g M, ∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 → ∃ p ∈ siegelProof g,
+  thetaConstantAtLevel M p c₀ ≠ 0 ∧ ∃ j : archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (valueRatio M c₀ p ∘ j)
 
 theorem exists_block_extension_of_siegel {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (r : ℕ) : ∃ T ∈ siegelBlockMatrices g r, tau2 T = τ := by
   have e : tau2 ((fromBlocks τ 0 0 0).submatrix finSumFinEquiv.symm finSumFinEquiv.symm : CoordinateFamily (g + r)) = τ := by
@@ -116,7 +116,7 @@ theorem polynomial_cut_statement_holds (hgZero2 : UniformThetaBoundsAndRelations
   have hz : Special2.seq2 M ^ (8 * M ^ 2) = 1 := by
     rw [Special2.seq2, show (8 * M ^ 2 : ℂ) = (8 * M ^ 2 : ℕ) by simp, ex, ← Complex.exp_nat_mul, mul_left_comm,
       mul_one_div_cancel (Nat.cast_ne_zero.2 hPos13.ne'), mul_one, Complex.exp_two_pi_mul_I]
-  have nu : ∀ T ∈ siegelBlockMatrices g r, ∀ c, MixedShimura2.co M T (none, c) = bound_of_combined_polynomial_families M (tau2 T) c := fun T a c =>
+  have nu : ∀ T ∈ siegelBlockMatrices g r, ∀ c, MixedShimura2.co M T (none, c) = thetaConstantAtLevel M (tau2 T) c := fun T a c =>
     (((b1 g r).1 T a).2.2.2 M (none, c)).2
   obtain ⟨s, s0, hs⟩ := exists_scale_transfer_relations c2 (mem_algebraicClosure_iff.2 (.of_pow hPos13 (hz ▸ isAlgebraic_one)) : Special2.seq2 M ∈ F.AlgNumbers)
   have ind : ∀ {σ : Type} [Fintype σ] (k : PreservesUpper g r M) (j : σ → PreservesUpper g r M), ∀ T' ∈ siegelBlockMatrices g r, MixedShimura2.co M T' k ≠ 0 →

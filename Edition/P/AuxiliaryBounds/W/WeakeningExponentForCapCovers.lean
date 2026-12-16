@@ -110,7 +110,7 @@ theorem dropUnit (hH : BandApproximantExists L) :
   have hXNondeg : ∀ γ, Uniform2 (X γ) := (nondegenerate_family_iff.1 hX).1
   have hXY : Uniform2 (pair2 (X x) (X y)) := CoordinatePairs.nondegenerate_pair_of_ne3 X hX hxy
   have hOneLeCardD : 1 ≤ Fintype.card w.D := by
-    haveI : Nonempty w.D := (w.right_independent_of_basis_change 1).index_nonempty
+    haveI : Nonempty w.D := (w.galoisConjugateBasis 1).index_nonempty
     exact Fintype.card_pos
   have hP2 : 2 ≤ underlyingPrime p := p.1.P.2.two_le
   have hP1 : (1 : ℝ) ≤ underlyingPrime p := by exact_mod_cast (by omega : 1 ≤ underlyingPrime p)
@@ -201,7 +201,7 @@ theorem dropUnit (hH : BandApproximantExists L) :
       have := (ScaleErrorEstimates.scaled_quotient_error_bounds hKSpec hTEq hCLarge hTPowLeBeta hInvBetaLeTau (by positivity) hCardLeBound hP1 hPLeBound (Nat.cast_nonneg u) hu hBetaCardCubeLeGamma
         (Nat.cast_nonneg _) hQ).1
       simpa using this
-    have h := FrobeniusProjectiveFiltration.projection_of_avoidance ((u : ℤ) : 𝓞 L) hoff hh (w.galoisIntegerLift 1 (sh u)) ((hunif u).1.comp (lift2 (w.right_independent_of_basis_change 1))) hpr (xs u)
+    have h := FrobeniusProjectiveFiltration.projection_of_avoidance ((u : ℤ) : 𝓞 L) hoff hh (w.galoisIntegerLift 1 (sh u)) ((hunif u).1.comp (lift2 (w.galoisConjugateBasis 1))) hpr (xs u)
       (TwoCoordinateReindexing.good_combined_point_update K hK hX hDSpec Λ (sh u) (hunif u))
     have e2 : (((frame4.τ • ((u : ℤ) : 𝓞 L) : 𝓞 L)) : L) = ((u : 𝓞 L) : L) := by rw [hTauFixesInt]; simp
     rw [e2] at h
@@ -218,7 +218,7 @@ theorem dropUnit (hH : BandApproximantExists L) :
   have hZProp : InAdaptedPathRange w.toLocalExpansionData z := AdaptedRange.mixRows_mem_adapted_range w p X hX pos hpos s
   have hZNormLe : norm2 z ≤ g.β * cardBound ^ 3 := by
     have h := EntropyMixing.norm_mixRows_le (h := w.toLocalExpansionData) (fun α => residueLiftMap p (X (pos α)))
-      (fun α => (hXNondeg _).1.comp (fun v => p.1.ι (lift2 (w.right_independent_of_basis_change 1) v))) hN1 (fun α => hrange _ fun o => ⟨_, rfl⟩) s
+      (fun α => (hXNondeg _).1.comp (fun v => p.1.ι (lift2 (w.galoisConjugateBasis 1) v))) hN1 (fun α => hrange _ fun o => ⟨_, rfl⟩) s
     have hsq : Real.sqrt (Real.log ((underlyingPrime p ^ Fintype.card w.D : ℕ) : ℝ)) ≤ cardBound := by
       have h1 : Real.log ((underlyingPrime p ^ Fintype.card w.D : ℕ) : ℝ) ≤ cardBound ^ 2 := hLogPPowLe.trans (by nlinarith)
       calc Real.sqrt _ ≤ Real.sqrt (cardBound ^ 2) := Real.sqrt_le_sqrt h1
@@ -271,8 +271,8 @@ theorem dropUnit (hH : BandApproximantExists L) :
   have hU1Cast : ((u₁ : ℤ) : algClosureZMod p.1.P) = 1 := by
     rw [Int.cast_natCast, CharP.cast_eq_mod (algClosureZMod p.1.P) (underlyingPrime p) u₁, hU1Mod, Nat.cast_one]
   have hd₀ : dist z₀ z ≤ errorSum := by
-    refine EntropyMixing.dist_mixRows_le_of_mismatch (h := w.toLocalExpansionData) _ _ (fun α => ((hXNondeg _).rename2 _).1.comp (fun v => p.1.ι (lift2 (w.right_independent_of_basis_change 1) v)))
-      (fun α => (hXNondeg _).1.comp (fun v => p.1.ι (lift2 (w.right_independent_of_basis_change 1) v))) (fun α => hrange _ fun o => ⟨_, rfl⟩)
+    refine EntropyMixing.dist_mixRows_le_of_mismatch (h := w.toLocalExpansionData) _ _ (fun α => ((hXNondeg _).rename2 _).1.comp (fun v => p.1.ι (lift2 (w.galoisConjugateBasis 1) v)))
+      (fun α => (hXNondeg _).1.comp (fun v => p.1.ι (lift2 (w.galoisConjugateBasis 1) v))) (fun α => hrange _ fun o => ⟨_, rfl⟩)
       (fun α => hrange _ fun o => ⟨_, rfl⟩) hTauNonneg hTauLeOne (fun α => ?_) s
     by_cases hα : α = α₀
     · subst hα
@@ -282,7 +282,7 @@ theorem dropUnit (hH : BandApproximantExists L) :
       rw [heq, map_add, map_mul, map_intCast, hU0Cast, zero_mul, add_zero]
     · rw [(hGCube _ _ (hNonzero α hα)).1, AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_eq_zero_of_impossible (fun o h => h rfl)]; exact hTauNonneg
   have hLocDiff : Loc (fun o => residueLiftMap p (X x) o - residueLiftMap p (X y) o) :=
-    hXY.1.comp (fun v => p.1.ι (lift2 (w.right_independent_of_basis_change 1) v.1) - p.1.ι (lift2 (w.right_independent_of_basis_change 1) v.2))
+    hXY.1.comp (fun v => p.1.ι (lift2 (w.galoisConjugateBasis 1) v.1) - p.1.ι (lift2 (w.galoisConjugateBasis 1) v.2))
   have hDiffMemRange : ∀ o, residueLiftMap p (X x) o - residueLiftMap p (X y) o ∈ Set.range p.1.ι := fun o => ⟨_, map_sub p.1.ι _ _⟩
   have hZ' : ∀ α, Function.update (fun α => residueLiftMap p (X (pos α))) α₀ (fun o => residueLiftMap p (X x) o - residueLiftMap p (X y) o) α =
       if α = α₀ then (fun o => residueLiftMap p (X x) o - residueLiftMap p (X y) o) else residueLiftMap p (X (pos α)) := fun α => by
@@ -290,11 +290,11 @@ theorem dropUnit (hH : BandApproximantExists L) :
     · subst h; simp
     · simp [Function.update_of_ne h, h]
   have hd₁ : dist z₁ z₂ ≤ errorSum := by
-    refine EntropyMixing.dist_mixRows_le_of_mismatch (h := w.toLocalExpansionData) _ _ (fun α => ((hXNondeg _).rename2 _).1.comp (fun v => p.1.ι (lift2 (w.right_independent_of_basis_change 1) v)))
+    refine EntropyMixing.dist_mixRows_le_of_mismatch (h := w.toLocalExpansionData) _ _ (fun α => ((hXNondeg _).rename2 _).1.comp (fun v => p.1.ι (lift2 (w.galoisConjugateBasis 1) v)))
       (fun α => ?_) (fun α => hrange _ fun o => ⟨_, rfl⟩) (fun α => hrange _ fun o => ?_) hTauNonneg hTauLeOne (fun α => ?_) s
     · rw [hZ']; split_ifs
       · exact hLocDiff
-      · exact (hXNondeg _).1.comp (fun v => p.1.ι (lift2 (w.right_independent_of_basis_change 1) v))
+      · exact (hXNondeg _).1.comp (fun v => p.1.ι (lift2 (w.galoisConjugateBasis 1) v))
     · rw [hZ']; split_ifs
       · exact hDiffMemRange o
       · exact ⟨_, rfl⟩

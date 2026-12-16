@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3.A
 open Matrix Complex PureShimura2 PureShimura2.L Filter Topology Metric MixedDatum Module
 open Siegel2 (SymplecticIndex CoordinateFamily)
-open Siegel2.AnalyticUniformization (archimedeanSum sym projective_chart_result_of_embedding matrixAnalyticOn hNoPrimeFactor logDeriv2 GenericArcInDomain polyEvalAt isAlgIndependentGerm isLieSubalgebra matrixFderiv_comp matrixDeriv_congr_eventually matrixDeriv_const card_le_of_transcendence_bound)
+open Siegel2.AnalyticUniformization (archimedeanSum sym upperTriangularCoords matrixAnalyticOn hNoPrimeFactor logDeriv2 GenericArcInDomain polyEvalAt isAlgIndependentGerm isLieSubalgebra matrixFderiv_comp matrixDeriv_congr_eventually matrixDeriv_const card_le_of_transcendence_bound)
 open MixedShimura2.AnalyticUniformization (IsLocallyConstantAlongKernel)
 variable {g r L M : ℕ} {B : MixedDatum g} {G : UniformizingFamily B r L M}
 theorem _root_.MixedCoordinateModels.curve_transcendence_bound {level8 : ℕ} (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (j : Gate) (atlas : MixedShimura2.AnalyticUniformization.finiteThetaChartCover level8) (en : MixedShimura2.AnalyticUniformization.LieEnvelopeDimensionCondition) (l1 : SpecialSubvarietyAxioms) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) (locUnif : ProjectionDimensionBound) (product_chart_input : LocalChartFamilyExists) : MixedCoordinateModels.CurveTranscendenceBound level8 := by
@@ -22,16 +22,16 @@ theorem _root_.MixedCoordinateModels.curve_transcendence_bound {level8 : ℕ} (a
   refine fun M ⟨hM, hd⟩ h3 r B κ _ θ 𝒯 hB z c₀ ⟨⟨hHolFst, m₁⟩, hHolSnd, m₂, t₁, ht₁, ne⟩ h0 => ?_
   obtain ⟨L, -, -, 𝒞, -, hAtlasProp⟩ := atlas g M ⟨hM, hd⟩ r c₀.1
   have hz : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  have hSymLeftInv : ∀ t ∈ ball (0 : ℂ) 1, sym (projective_chart_result_of_embedding (z t).1) = (z t).1 := fun t ht => Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq (m₁ t ht).1
-  obtain ⟨Y, -, hY⟩ := hAtlasProp (projective_chart_result_of_embedding (z 0).1) ((congrArg (· ∈ MixedShimura2.siegelBlockMatrices g r) (hSymLeftInv 0 hz)).mpr (m₁ 0 hz))
+  have hSymLeftInv : ∀ t ∈ ball (0 : ℂ) 1, sym (upperTriangularCoords (z t).1) = (z t).1 := fun t ht => Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq (m₁ t ht).1
+  obtain ⟨Y, -, hY⟩ := hAtlasProp (upperTriangularCoords (z 0).1) ((congrArg (· ∈ MixedShimura2.siegelBlockMatrices g r) (hSymLeftInv 0 hz)).mpr (m₁ 0 hz))
     ((hSymLeftInv 0 hz).symm ▸ left_ne_zero_of_mul (h0 0 hz))
   obtain ⟨G, U, v₁, C, e₁, -, -, -, hU, f₂, f₁, hG⟩ := product_chart_input g r L M M B _ Y κ θ 𝒯 c₀.2 hM h3 hB _ ⟨m₁ 0 hz, m₂ 0 hz⟩ hY
     (right_ne_zero_of_mul (h0 0 hz))
   have hChartInv := fun t ht => G.c.bij.2 _ (m₂ t ht)
-  let α : ℂ → FunctionalTranscendence.Point3 G.interp := fun t => Sum.elim (projective_chart_result_of_embedding (z t).1) (G.c.cd (z t).2)
+  let α : ℂ → FunctionalTranscendence.Point3 G.interp := fun t => Sum.elim (upperTriangularCoords (z t).1) (G.c.cd (z t).2)
   have pa : ∀ t ∈ ball (0 : ℂ) 1, G.point2 (α t) = z t := fun t ht => Prod.ext (hSymLeftInv t ht) (hChartInv t ht).2.1
   obtain rfl : v₁ = α 0 := (Sum.elim_comp_inl_inr v₁).symm.trans (congrArg₂ Sum.elim
-    ((Siegel2.AnalyticUniformization.unsym_sym _).symm.trans (congrArg (projective_chart_result_of_embedding ·.1) e₁))
+    ((Siegel2.AnalyticUniformization.unsym_sym _).symm.trans (congrArg (upperTriangularCoords ·.1) e₁))
     ((G.c.bij.1 _ (U.boundary_condition_of_approx 1 (one_mem _) _ (C.sub C.mem)).2).2.symm.trans (congrArg (G.c.cd ·.2) e₁)))
   obtain ⟨A, hA⟩ := G.c.B.mulVecLin.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 G.c.op.2.2.2.1)
   have lin : ∀ p, ∃ P : MvPolynomial _ ℂ, ∀ t ∈ ball (0 : ℂ) 1, α t p = MvPolynomial.eval (lexKey (z t)) P := by
@@ -55,7 +55,7 @@ theorem _root_.MixedCoordinateModels.curve_transcendence_bound {level8 : ℕ} (a
     fun i j => (hP.analytic_entries i j).imp fun _ x => ⟨x.1, fun w h => x.2 w (hBallSubRho h)⟩⟩ (fun v h => ⟨(hU v h).1, (hU v h).2.1⟩) hG
   replace hu := ball_subset_ball (min_le_right _ _) hu
   let ev : (Unit → ℂ) →L[ℂ] ℂ := .proj ()
-  obtain ⟨_, rfl, hPullbackProp⟩ := exists_singleton_norm_lower_bound g r B Unit (ev ⁻¹' ball 0 1) (fun w => z (ev w)) {scheme_bound_of_auxiliary_inputs l (G.point2 (α u))} (isOpen_ball.preimage ev.continuous)
+  obtain ⟨_, rfl, hPullbackProp⟩ := exists_singleton_norm_lower_bound g r B Unit (ev ⁻¹' ball 0 1) (fun w => z (ev w)) {pairedLocus l (G.point2 (α u))} (isOpen_ball.preimage ev.continuous)
     (((convex_ball _ _).linear_preimage (ev.restrictScalars ℝ).toLinearMap).isConnected ⟨0, hz⟩)
     (fun w hw => (AnalyticAt.pi (hAnalyticOnBall · _ hw)).comp (ev.analyticAt w)) (Set.image_subset_iff.2 fun w hw => ⟨m₁ _ hw, m₂ _ hw⟩)
     (Set.countable_singleton _) (fun _ e => ⟨l, _, n1, e⟩) ⟨fun _ => u, hu, ((ev.continuous.tendsto fun _ => u).eventually

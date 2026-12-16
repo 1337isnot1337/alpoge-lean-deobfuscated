@@ -124,8 +124,8 @@ end
 def HasZeroEstimate (Θ : B.P r → α → ℂ) (β : Type) (δ : ℕ) (ε : ℝ) (𝔊 : Set (B.P r)) : Prop := ∃ C : ℝ, ∀ (N : ℕ) (F : Finset (B.P r))
   (l : B.P r → B.L r) (f : β → MvPolynomial α ℂ), 1 ≤ N → (∀ k, ∃ e ≤ δ, (f k).IsHomogeneous e) →
     (∀ p ∈ F, p ∈ 𝔊 ∧ IsAdmissibleExtension (l p) p ∧ SizeAtMost2 (l p) N ∧ ∀ k, eval (Θ p) (f k) = 0) → C * (N : ℝ) ^ ε < F.card →
-    ∃ p ∈ F, ∃ p' ∈ F, p ∈ scheme_bound_of_auxiliary_inputs (l p') p' ∧ ∃ x : ℂ → B.P r, LocalModelGrowth x ∧ x 0 = p ∧ (∀ t ∈ ball (0 : ℂ) 1, ∀ k, eval (Θ (x t)) (f k) = 0) ∧
-      ∀ k, TorsionMatrixCompatibility k p → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs k p) → HasTranscendenceDegreeAtMost (1 + hFinMod (k ⊓ l p') p) fun t => lexKey (x t)
+    ∃ p ∈ F, ∃ p' ∈ F, p ∈ pairedLocus (l p') p' ∧ ∃ x : ℂ → B.P r, LocalModelGrowth x ∧ x 0 = p ∧ (∀ t ∈ ball (0 : ℂ) 1, ∀ k, eval (Θ (x t)) (f k) = 0) ∧
+      ∀ k, TorsionMatrixCompatibility k p → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus k p) → HasTranscendenceDegreeAtMost (1 + hFinMod (k ⊓ l p') p) fun t => lexKey (x t)
 variable {Θ : B.P r → α → ℂ} {δ : ℕ} {ε c : ℝ}
 theorem HasZeroEstimate.embedInterval {n : Type} [Finite n] {𝔊 : n → Set (B.P r)} (h : ∀ i, HasZeroEstimate Θ β δ ε (𝔊 i)) {targetSet2 : Set (B.P r)}
     (hc : ∀ p ∈ targetSet2, ∃ i, p ∈ 𝔊 i) : HasZeroEstimate Θ β δ ε targetSet2 := by
@@ -137,7 +137,7 @@ theorem HasZeroEstimate.embedInterval {n : Type} [Finite n] {𝔊 : n → Set (B
   exact ⟨p, u m, p', u m', k⟩
 def LevelFunction (PP : Finset (IntGL B.D.n)) (c : ℝ) (p : B.P r) : Prop := MixedShimura2.IsReducedMixedPoint c p.1 ∧ ∃ P ∈ PP, B.D.IntegralChangeOfBasis P c p.2
 variable {B₂ : MixedDatum (g + g)} (e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n)
-def conj_mul_eq2 (s p : B.P r) : B₂.P (r + r) := (reindexedBlockDiagonal s.1 p.1, LinearGroup.prob e s.2 p.2)
+def blockDiagonalPair (s p : B.P r) : B₂.P (r + r) := (reindexedBlockDiagonal s.1 p.1, LinearGroup.prob e s.2 p.2)
 variable {e} [Fintype α] [Fintype β] (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (hc : 0 < c) (hε : 0 < ε)
 include hc hε
 theorem localApprox_of_level (finite_integralChange_cover : integralBaseChangeFinite) (cn : CountingGivesAnalyticCurve) {θ : Vec2 B.D.n ℝ → α → ℂ} {𝒯} (hM : 0 < M) (h3 : 3 ∣ M) (hθ : B.D.Base M θ 𝒯) (PP) :
@@ -149,7 +149,7 @@ theorem localApprox_of_level (finite_integralChange_cover : integralBaseChangeFi
 include a b l1 routing_lower_bound
 theorem localApprox_of_integral_slice {𝔊} (h : IsCovered2 Θ 𝔊) (P : IntGL B.E.n) : HasZeroEstimate Θ β δ ε {p ∈ 𝔊 | MixedShimura2.IsReducedMixedPoint c p.1 ∧ B.E.IntegralChangeOfBasis P c (B.flipFirstBlock p)} := by
   obtain ⟨C₁, e, c1, hd⟩ := exists_bounded_filtration_vector (r := r) a b P hc
-  obtain ⟨m, hm⟩ : ∃ m, ∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.prod_mul_pow_eq_prod_updates U T < m := ⟨_ + _ + 1, fun U T =>
+  obtain ⟨m, hm⟩ : ∃ m, ∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.periodGraphPairRank U T < m := ⟨_ + _ + 1, fun U T =>
     ⟨Nat.lt_succ_of_le ((Submodule.finrank_le _).trans le_self_add), Nat.lt_succ_of_le ((Submodule.finrank_le _).trans le_add_self)⟩⟩
   obtain ⟨C, hC⟩ := SubringCounting.embedInterval (fun i : Fin m × Fin m => left_independent_input_proof (β := β) (δ := δ) a b h
     hc (show 0 < ε / (e + 2 : ℕ) by positivity) (i.1, i.2)) (targetSet2 := {q | q.1 ∈ 𝔊}) fun q h => ⟨(⟨_, (hm _ _).1⟩, ⟨_, (hm _ _).2⟩), h, rfl⟩
@@ -164,7 +164,7 @@ theorem localApprox_of_integral_slice {𝔊} (h : IsCovered2 Θ 𝔊) (P : IntGL
   exact ⟨_, hp, p', hp', ((((l1 g r B).2 _ _).1 (hF p' hp').2.1).2 _).2 (((((l1 g r B).2 _ _).1 r2).2 _).1 t1), x, hImageEq, rfl,
     fun t m => (hCoordEq t m).1, t2⟩
 theorem localApprox_product_levels (finite_integralChange_cover : integralBaseChangeFinite) (product_integralChange_input : integralChangeProduct) (q : LinearGroup.IsProductDatum e) {θ : Vec2 B.D.n ℝ → α → ℂ} {𝒯} (hM : 0 < M) (h3 : 3 ∣ M) (hθ : B.D.Base M θ 𝒯) (PP) :
-    HasZeroEstimate (stateAt (productTheta (MixedShimura2.co M)) (LinearGroup.stateAt e θ θ)) β δ ε {z | ∃ s p : B.P r, LevelFunction PP c s ∧ LevelFunction PP c p ∧ z = conj_mul_eq2 e s p} := by
+    HasZeroEstimate (stateAt (productTheta (MixedShimura2.co M)) (LinearGroup.stateAt e θ θ)) β δ ε {z | ∃ s p : B.P r, LevelFunction PP c s ∧ LevelFunction PP c p ∧ z = blockDiagonalPair e s p} := by
   obtain ⟨n, _, 𝔊, g1, g2⟩ := exists_cover2 (g := g) (r := r) a.G.chart2 a.G.analyticOnNhd_of_differentiableOn hM hc
   choose n' i' targetSet2 hComp10 hComp11 using exists_finite_chart_cover_of_set b.aut b.relfinrank_bounds_of_orbit_card hM b.slice b.rowSchedule b.hSliceRank h3 hθ
   choose 𝒞 s1 s2 using fun P => b.genusBound4 B.D P c hc
@@ -182,7 +182,7 @@ theorem localApprox_product_levels (finite_integralChange_cover : integralBaseCh
   have m₂ := ((a.l.orbitEquiv g r g r).1 _ _).2.1 c m m'
   obtain ⟨y, χ, y'⟩ := complement_mul_add P P' _ _ t t'
   have c0 := lt_min hc (cartanForm_map_one P P')
-  obtain ⟨o, hOneLeI1, hThreeLePow⟩ := w P P' (conj_mul_eq2 e s p) ⟨m₂.1, (a.G.f.hTangentLift _).2.1 _ _ _ c0 (min_le_left _ _) m₂.2.1, m₂.2.2⟩
+  obtain ⟨o, hOneLeI1, hThreeLePow⟩ := w P P' (blockDiagonalPair e s p) ⟨m₂.1, (a.G.f.hTangentLift _).2.1 _ _ _ c0 (min_le_left _ _) m₂.2.1, m₂.2.2⟩
     ⟨y, χ, (a.G.f.hSubstitutionInput _ Unit _ _ χ (cartanForm_map_one P P') y').1 _ c0 (min_le_right _ _)⟩
   exact ⟨((i, i₂), ⟨(⟨P, k⟩, ⟨P', k'⟩), (⟨⟨d, hEvalIff2⟩, j⟩, ⟨⟨d', hdPrimeEq⟩, j'⟩), ⟨o, hOneLeI1⟩⟩), ⟨⟨_, u1, _, hLeMul3, rfl⟩, ⟨_, hjSpec, _, hjPrimeSpec, rfl⟩, m₂⟩, hThreeLePow.1, hThreeLePow.2.2⟩
 end MixedShimura3.J

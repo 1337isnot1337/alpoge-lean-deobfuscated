@@ -21,7 +21,7 @@ theorem tangent_statement_of_inputs (h4 : ComplexStructureEquivariance) (hDecomp
     (fun c hc => by
       obtain ⟨k, hRatWitness, hRatSpec⟩ := hC.rat c hc
       exact ⟨k, hRatWitness, hRatSpec⟩)
-    (eval_smul_of_homogeneous 𝔩 T₀ : Set (CoordinateFamily (g + r))) (fun Δ => by
+    (lieTangentSubspace 𝔩 T₀ : Set (CoordinateFamily (g + r))) (fun Δ => by
       have k := (hC.tan 0 hC.op.2.2.1).2 Δ
       rw [hC.op.2.2.2.1] at k
       exact k)

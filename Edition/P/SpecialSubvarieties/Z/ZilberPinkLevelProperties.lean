@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace MixedCoordinateModels
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum Siegel2.F
 def optimalDimFormula (k : ℕ) : Prop := ForAllBaseCoordinates k fun _ r M _ _ B _ _ θ => ∀ (l : B.L r) x, TorsionMatrixCompatibility l x →
-  Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x
+  Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) = hFinMod l x
 structure IsTrivialOn (k : ℕ) : Prop where
   (lb : OptimalSubvarietyHypotheses2 k) (mod : ProductModelAndOrbitCriterion k) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs k) (cl : ClosedPullbackFromCombinedDomain k) (level_saturated_slices_proof : LevelSaturatedSlicesClosed k) (alg : SliceSubvarietyAndDimension k) (level_locus_subvariety_and_dim : optimalDimFormula k) (lie_domain_cover_of_algebraicity : FamilyCriterionAndCountableCover k) (as : CurveTranscendenceBound k)
   (jump2 : CurveCriterionForLift k) (hLevelEight : FiberConditionOfNoLift k) (scheme_conjugation_compatibility : ∀ S, SchemeConjugationCompatibility k S) (spec : ∀ S, SchemeSpecializationData k S) (coordinate_closed_implies_growth_closed : CoordinateClosedImpliesGrowthClosed k) (hPrimeCase : FormClosedImpliesCoordinateClosed k) (bounded_family_statement_holds : CountingImpliesPositiveDimensionalLift k) (relfinrank_bounds_of_orbit_card : ProductFamilyBoundCriterion k)

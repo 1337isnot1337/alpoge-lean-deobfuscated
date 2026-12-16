@@ -822,13 +822,13 @@ theorem dyadic_theta_transfer (o : Hypotheses) : Siegel2.hErrorNonneg2.PeriodMat
   Siegel2.hErrorNonneg2.T.hDoubleG (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o)
 theorem dyadic_dependence_base_input (_o : Hypotheses) : Siegel2.hErrorNonneg2.kernelLevelFromProductAndThetaBounds :=
   Siegel2.hErrorNonneg2.kernelLevel_proof
-theorem D_one_le_D_holds (o : Hypotheses) : Siegel2.hErrorNonneg2.D_one_le_D :=
+theorem D_one_le_D_holds (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaHolomorphicAtIdentity :=
   Siegel2.hErrorNonneg2.dist2 (coeff_norm_holds o)
 theorem theta_standard_rational2 (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaStandardAndRational :=
   Siegel2.hErrorNonneg2.theta_standard_rational (coeff_norm_holds o) (atypical_branch o) (D_one_le_D_holds o)
 theorem dyadic_matrix_aux_input (_o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaSymplecticStatement :=
   Siegel2.hErrorNonneg2.two_pow_d_le_D
-theorem theta_matrix_base_input (_o : Hypotheses) : ThetaMatrixArithmetic.D_one_pos :=
+theorem theta_matrix_base_input (_o : Hypotheses) : ThetaMatrixArithmetic.ThetaScalingInvariance :=
   ThetaMatrixArithmetic.cast_finrank_pos
 theorem theta_matrix_struct_input (_o : Hypotheses) : ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods :=
   ThetaMatrixArithmetic.D.last_stage_size_bound
@@ -1372,7 +1372,7 @@ theorem bounded_model_pairs_exist (o : Hypotheses) : Siegel2.uniformHeightOrSubs
   model_pair_construction o (siegel_action_wd o) (block_diag_symplectic_embed o) (siegel_product_projections o)
 theorem key_consistency (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.galoisClosedDescent :=
   Siegel2.IsKeyConsistent.galois_fixed_locus_defined_over (height_bridge_frame_statement o)
-theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ten_pow_eight_le_T :=
+theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ThetaGaloisTransportAndAlgebraicity :=
   Siegel2.AnalyticInputs2.main_bound_of_component_statements (atypical_input_beta o) (theta_translation_level_mono o) (inertia_finiteness3 o) (height_bridge_frame_statement o)
 theorem theta_equations (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ThetaEquations :=
   Siegel2.IsKeyConsistent.theta_bound_of_descent (key_consistency o) (ten_pow_eight_le_T_holds o)
@@ -1642,7 +1642,7 @@ theorem bridge_transfer_premise (_o : Hypotheses) : PureShimura2.Lie.PeriodRepre
   PureShimura2.LT.M.period_rep_of_chart_bounds
 theorem bridge_transfer_input (_o : Hypotheses) : PureShimura2.Lie.DefiningMatrixHeightBound :=
   PureShimura2.LT.M.defining_matrix_height_bound6
-theorem bridge_transfer_aux_input (_o : Hypotheses) : PureShimura2.Lie.quotient_mul_inclusion :=
+theorem bridge_transfer_aux_input (_o : Hypotheses) : PureShimura2.Lie.NormalizedKillingSubalgebraExists :=
   PureShimura2.LT.R.nonabelian_weight_set_killing
 theorem bridge_transfer_step_input (o : Hypotheses) : PureShimura2.Lie.uniformThetaSelfBound :=
   PureShimura2.LT.valClosure (primary_structure_input o)

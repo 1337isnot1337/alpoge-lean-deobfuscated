@@ -93,9 +93,9 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold supportBelow
   refine ⟨add_mem (hMemFiltration4 _ (Finset.filter_subset _ _)) (hMemFiltration4 _ (Finset.filter_subset _ _)), ?_⟩
-  show _ ∈ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n)
+  show _ ∈ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageTupleConstraintJoin κ n i) ⊔ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hMemFiltration4 _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hMemFiltration4 _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
-  unfold product_le_sections
+  unfold stageTupleConstraintJoin
   refine mem_expression_submodule_join_expressions p _ N y' _ _ (hSumEq _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
   exact hSumEq g
@@ -252,7 +252,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
       convert this using 1
       ring
     refine ⟨hMemFiltration4, ?_⟩
-    unfold product_le_sections
+    unfold stageTupleConstraintJoin
     refine mem_expressionSubmodule_joinExpressions _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound g

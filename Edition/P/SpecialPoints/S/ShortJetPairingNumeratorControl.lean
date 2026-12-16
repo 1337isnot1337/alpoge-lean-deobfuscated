@@ -97,7 +97,7 @@ theorem coordinateTail (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTrans
   have hAlgY : firstRadius ℂ (s.affineLineGrading 33) (hCrossIntegral m ξ) (Y.map ε) := algebraic_over_coords_pi fun i => algebraic_over_coords_pi fun j => value_bound_right_inverse_entry r1 a2 (k := 31) (fun i j => by
     convert value_bound_of_polynomial_map r1 (fun q : Fin N → SquareMatrix N ℂ => (q i * q j).trace) hAlgC using 1
     exact (AddMonoidHom.map_trace φ _).trans (congrArg _ Matrix.map_mul)) ((map_mul ε.mapMatrix _ _).symm.trans ((congrArg _ hYInv).trans (map_one _))) i j
-  have hMatOne : normProduct.criterion_of_coordinate_denominators (o.mat 1) = 1 := (congrArg _ (map_one _)).trans (map_one (Rat.castHom ℂ).mapMatrix)
+  have hMatOne : normProduct.ratMatrixToComplex (o.mat 1) = 1 := (congrArg _ (map_one _)).trans (map_one (Rat.castHom ℂ).mapMatrix)
   obtain ⟨κ, t1, -, t2⟩ := hRowTransition T m _ (frobenius_norm_mono ms.1 (hBaseLe 10)) ξ ε gp D o K μ ψ n a₀ a c₀ c 1 .refl hIgnore
     (fun b => ⟨(h₀ b).1, (h b).1, fun f => ⟨(h₀ b).2 f, (h b).2 f⟩⟩) (fun x => ⟨fun y => by rw [hMatOne, one_mulVec]; rfl, fun y _ => by
       rw [map_one, PureShimura2.L.realMatrix_one, one_mulVec]; exact ⟨Iff.rfl, fun _ => rfl⟩⟩)

@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.matrixSubring2.P
 open Matrix Finset Complex Filter Topology PureShimura2.L
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators GradedPairingData)
+open normProduct (ratMatrixToComplex GradedPairingData)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (mem_periodPoints_of_mem_domain)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {n N : ℕ} {c : FiniteCoords μ n} {y : Vec2 D.n ℝ}
@@ -95,7 +95,7 @@ theorem gen (ch : PureShimura2.N.BoundedFrobeniusPrime) (idealUnit : PureShimura
     obtain ⟨l, z, g, f, li, ⟨i, hiSpec⟩, h⟩ := exists_linear_relation2 hInput hL (c.row u e ᵥ* Y) fun j =>
       ⟨(consistentBlockSum.ofReal_dotProduct hy (fun k => ⟨row_mem2 r u e k, rfl⟩) fun k => hConstMul k j).1, fun γ p π q => congrFun (un (p := π ∘ _) (by
         have fx := row_invariant_of_fixed_coords (c := c) (isUnit_det_group_matrix γ) q fun b => (hc b).1 ▸ automorphism_fixes_image hInput va p q (exists_value_frame_coord a hPointCondition b).choose_spec
-        have hMappedEMatrixEq : 𝓔.map π * (criterion_of_coordinate_denominators (o.mat γ)).map (algebraMap ℂ μ.M) = 𝓔 := hEMatrixDef ▸ Matrix.ext fun i => congrFun (fx _ _)
+        have hMappedEMatrixEq : 𝓔.map π * (ratMatrixToComplex (o.mat γ)).map (algebraMap ℂ μ.M) = 𝓔 := hEMatrixDef ▸ Matrix.ext fun i => congrFun (fx _ _)
         rw [y2]
         refine ((congrArg _ hMappedEMatrixEq.symm).trans (vecMul_vecMul _ _ _).symm).trans (Eq.trans (congrArg (· ᵥ* _) ?_) (fx u e))
         exact funext fun k => ((π : μ.M →+* μ.M).map_vecMul _ _ k).symm.trans (congrArg π (congrFun (y2 u e) k)))) j⟩

@@ -20,9 +20,9 @@ variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ}
 
 theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.WindowParameterBounds p η' l')
     (hA : joinShiftedUnit η' l' ⊆ S) (i : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' =
+    transitionWeights η l j (zeroTwoThreeMass p l') (S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' =
         transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
-      transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator rightWeight3) i μ - doubleLowerThreshold η' l' =
+      transitionWeights η l j (zeroTwoThreeMass p l') (S.indicator rightWeight3) i μ - doubleLowerThreshold η' l' =
         transitionWeights η l j (upperThreshold η' l') 0 i μ := by
   obtain ⟨hm, hp⟩ := hb.val μ hμ
   have hθ : S.indicator leftWeight2 μ - doubleLowerThreshold η' l' = energy η' l' μ := by
@@ -94,7 +94,7 @@ variable {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.WindowPa
 include h hG
 theorem saturated_of_lift_base (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (hS : MeasurableSet S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :
-    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) (S.indicator rightWeight3) (fibreInterp p (zeroTwoThreePoints p)
+    SaturatedFiltration O (zeroTwoThreeMass p l') (S.indicator leftWeight2) (S.indicator rightWeight3) (fibreInterp p (zeroTwoThreePoints p)
       (component2 x (fun E => l'.toNNReal • G.up (j + 1) E) (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)))
         (6 : ZMod p)) := by
   have hE := nondegenerate_basis_pair g zero_ne_one
@@ -105,7 +105,7 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' leftWeight2 rightWei
   refine ⟨((stabilizer_fixed_closed_projective_op _).fib _ _ _ fun v _ => fix v).mono hg.of_determined, matches_growth_of_subFamily_eq h hG hg.sp ?_, ?_, ?_,
     ?_⟩
   · convert EventuallyMatchesGrowth.eval2 h hG (zeroTwoThreePoints p) (fun v _ => (hx.matchesGrowth_and_image_eq h hG g v).1) (6 : ZMod p) using 1
-    rw [indicatorWeight_pair zero_ne_one, residue_zero_iff_exists_nsmul, Finset.sum_const, smul_add, Finsupp.smul_single,
+    rw [indicatorWeight_pair zero_ne_one, zeroTwoThreeMass, Finset.sum_const, smul_add, Finsupp.smul_single,
       Finsupp.smul_single]
     simp
   · rw [hx.map_projective_evaluation h hG, hb.saturated_of_lift_base _ _ _ _ (generator_forms_independent g zero_ne_one) S hS, hg.pencilLine_six_eq_single_zero, hg.pencilLine_two_eq_single_one,
@@ -113,8 +113,8 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' leftWeight2 rightWei
     rfl
   · have n₁ := (hx.controlledApprox_fibreInterp h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThree h)).1
     have n₂ := controlled_approx_prefix_sum_of_unit D (by linarith [h.hScaledBound8]) hE (isUnit_pencilMatrix h)
-      (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hp.indicator3 hS))
-      (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hm.indicator3 hS))
+      (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := zeroTwoThreeMass p l') (hb.hp.indicator3 hS))
+      (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := zeroTwoThreeMass p l') (hb.hm.indicator3 hS))
     have e := (digitSum_change_basis_and_expand (W := W) (nondegenerate_fin_two hE) _ (isUnit_pencilMatrix h)).1
     rw [familyPrefixPartitionSum, familyPrefixPartitionSum, finsetBoxSum_split_pair, finsetBoxSum_split_pair, hg.stepIntegral_eq_zero, hg.ratio_pencilMatrix_one] at e
     rw [pairedLift_box_endpoint_eq_branches D hb h hS _ hE, familyPrefixPartitionSum, finsetBoxSum_split_pair] at n₁
@@ -136,7 +136,7 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' leftWeight2 rightWei
     refine ⟨τ, ?_, ?_, hInputCoordFixed, ?_⟩
     · rw [hg.input_zero_eq_six_combo]; funext ω; simp only [Function.comp_apply, tX, hInvActionInvariant]; ring
     · rw [hg.input_one_eq_two_combo]; funext ω; simp only [Function.comp_apply, tX, hInvActionInvariant]; ring
-    rw [box_comm, residue_zero_iff_exists_nsmul, ← projective_op_box_indep_partition hIndepLeft i.symm _ _ fun v _ => fix v]
+    rw [box_comm, zeroTwoThreeMass, ← projective_op_box_indep_partition hIndepLeft i.symm _ _ fun v _ => fix v]
     refine (fixed_set_closed_projective_op {τ}).fib _ _ _ (fun v hFiberMem _ e => ?_) τ rfl
     obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hFiberMem
     obtain ⟨linearMap, fL, -⟩ := nondegenerate_shear hE (s : OnePoint (ZMod p))

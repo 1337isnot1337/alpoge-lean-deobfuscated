@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.RepSubgroupConjAndIndex
 open Matrix Complex Filter Topology
-open ThetaMatrixArithmetic (shift_invariant_of_le hIdem4 augmentedCoords IsHolomorphicAtIdentity rationalInvariantSubspaces normSq2)
+open ThetaMatrixArithmetic (twistedTranslate hIdem4 augmentedCoords IsHolomorphicAtIdentity rationalInvariantSubspaces normSq2)
 
 private theorem augmentedCoords_zero {ι : Type} : augmentedCoords (0 : ι → ℤ) = 0 := by
   funext i; simp [augmentedCoords]
@@ -25,11 +25,11 @@ variable {ι : Type} [Fintype ι]
 private theorem vanish_at_jordan_shift {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {f : (ι → ℝ) → ℂ}
     (hf : IsHolomorphicAtIdentity E J f) (q w : ι → ℝ) (h : ∀ t : ℝ, f (t • w + q) = 0) : f (J *ᵥ w + q) = 0 := by
   set g : ℂ → ℂ := fun t =>
-    shift_invariant_of_le E q f (ThetaMatrixArithmetic.degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with hg
+    twistedTranslate E q f (ThetaMatrixArithmetic.degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with hg
   have hd : Differentiable ℂ g := hf.partitionEntropy q w
   have hgZero : ∀ t : ℝ, g t = 0 := by
     intro t
-    simp [hg, shift_invariant_of_le, ThetaMatrixArithmetic.degreeBlock, h]
+    simp [hg, twistedTranslate, ThetaMatrixArithmetic.degreeBlock, h]
   have hFrequent : ∃ᶠ z in 𝓝[≠] (0 : ℂ), g z = 0 := by
     have ht : Tendsto (fun n : ℕ => ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝[≠] 0) := by
       refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
@@ -40,17 +40,17 @@ private theorem vanish_at_jordan_shift {E : Matrix ι ι ℤ} {J : Matrix ι ι 
   have hI : g I = 0 :=
     AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero (f := g) (fun z _ => hd.analyticAt z)
       isPreconnected_univ (Set.mem_univ 0) hFrequent (Set.mem_univ I)
-  simpa [hg, shift_invariant_of_le, ThetaMatrixArithmetic.degreeBlock, ThetaMatrixArithmetic.hIdem4, Complex.exp_ne_zero] using hI
+  simpa [hg, twistedTranslate, ThetaMatrixArithmetic.degreeBlock, ThetaMatrixArithmetic.hIdem4, Complex.exp_ne_zero] using hI
 
 private theorem vanish_on_line_of_dyadic {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {f : (ι → ℝ) → ℂ}
     (hf : IsHolomorphicAtIdentity E J f) (q w : ι → ℝ) (h : ∀ n : ℕ, f ((1 / 2 ^ n : ℝ) • w + q) = 0) (t : ℝ) :
     f (t • w + q) = 0 := by
   set g : ℂ → ℂ := fun t =>
-    shift_invariant_of_le E q f (ThetaMatrixArithmetic.degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with hg
+    twistedTranslate E q f (ThetaMatrixArithmetic.degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with hg
   have hd : Differentiable ℂ g := hf.partitionEntropy q w
   have hDyadic2 : ∀ n : ℕ, g ((1 / 2 ^ n : ℝ) : ℂ) = 0 := by
     intro n
-    simp only [hg, shift_invariant_of_le, ThetaMatrixArithmetic.degreeBlock, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero]
+    simp only [hg, twistedTranslate, ThetaMatrixArithmetic.degreeBlock, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero]
     rw [h n]
     simp
   have hFrequent : ∃ᶠ z in 𝓝[≠] (0 : ℂ), g z = 0 := by
@@ -66,7 +66,7 @@ private theorem vanish_on_line_of_dyadic {E : Matrix ι ι ℤ} {J : Matrix ι �
   have hgT : g (t : ℂ) = 0 :=
     AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero (f := g) (fun z _ => hd.analyticAt z)
       isPreconnected_univ (Set.mem_univ 0) hFrequent (Set.mem_univ _)
-  simp only [hg, shift_invariant_of_le, ThetaMatrixArithmetic.degreeBlock, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero] at hgT
+  simp only [hg, twistedTranslate, ThetaMatrixArithmetic.degreeBlock, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero] at hgT
   simpa [ThetaMatrixArithmetic.hIdem4, Complex.exp_ne_zero] using hgT
 
 variable [DecidableEq ι]

@@ -201,7 +201,7 @@ theorem hEstimate13 (h1 : coefficientNorm2) (h2 : GramDeterminantBounds) (h3 : h
       (agreeOff h1 h5 hProdNonneg24 h hOneLeZ2 hDetNe22 hZSpec hvEq)
 
 theorem kernel_level_poly_bound (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.MatrixSubspaceSizeProperties) (hGLe4 : FactorNormBound) {c : ℝ} (hc : 0 < c) :
-    ∃ κ : ℕ, ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+    ∃ κ : ℕ, ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, H⟩ := hGLe4 g c hc
   obtain ⟨b, Z⟩ := dvd_of_hat_eq_zero (SymplecticIndex g)

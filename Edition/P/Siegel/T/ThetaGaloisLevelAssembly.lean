@@ -124,19 +124,19 @@ theorem analyticUniformization_of_grading (hSum8 : hLambdaBounds) (routingDepth 
   classical
   rintro τ c₀ ⟨hTauCond, hs, t1, hTauSpec, hPowNeZero⟩ h0
   have hz : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (projective_chart_result_of_embedding (τ t)) = τ t := fun t ht => (hSum8 g).1 _ (hs t ht)
-  have hH : ∀ t ∈ ball (0 : ℂ) 1, projective_chart_result_of_embedding (τ t) ∈ heightSubmodule g := fun t ht => by
+  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (upperTriangularCoords (τ t)) = τ t := fun t ht => (hSum8 g).1 _ (hs t ht)
+  have hH : ∀ t ∈ ball (0 : ℂ) 1, upperTriangularCoords (τ t) ∈ heightSubmodule g := fun t ht => by
     show sym _ ∈ siegelProof g
     rw [hsym t ht]
     exact hs t ht
-  have hChartEq : ∀ t ∈ ball (0 : ℂ) 1, imagPartMatrix (projective_chart_result_of_embedding (τ t)) = hcLe2 (τ t) := fun t ht => by
+  have hChartEq : ∀ t ∈ ball (0 : ℂ) 1, imagPartMatrix (upperTriangularCoords (τ t)) = hcLe2 (τ t) := fun t ht => by
     unfold imagPartMatrix
     rw [hsym t ht]
     rfl
-  have han : AnalyticOnNhd ℂ (fun t => projective_chart_result_of_embedding (τ t)) (ball 0 1) := fun t ht =>
+  have han : AnalyticOnNhd ℂ (fun t => upperTriangularCoords (τ t)) (ball 0 1) := fun t ht =>
     analyticAt_pi_iff.2 fun p => (hTauCond p.1).analyticOnNhd isOpen_ball t ht
-  obtain ⟨L, U, C, f, hU, hx⟩ := conn g M 𝒯 hL c₀ (projective_chart_result_of_embedding (τ 0)) (hH 0 hz) (by rw [hsym 0 hz]; exact h0 0 hz)
-  obtain ⟨𝔫, hSymplectic5, hLieCond, hLieSpec, s, hind, hdim⟩ := analytic_arc_lie_bound g _ U (fun t => projective_chart_result_of_embedding (τ t)) C hU (han 0 hz) (fun h => by
+  obtain ⟨L, U, C, f, hU, hx⟩ := conn g M 𝒯 hL c₀ (upperTriangularCoords (τ 0)) (hH 0 hz) (by rw [hsym 0 hz]; exact h0 0 hz)
+  obtain ⟨𝔫, hSymplectic5, hLieCond, hLieSpec, s, hind, hdim⟩ := analytic_arc_lie_bound g _ U (fun t => upperTriangularCoords (τ t)) C hU (han 0 hz) (fun h => by
     have := han.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const (convex_ball _ _).isPreconnected hz h hTauSpec
     exact hPowNeZero (by rw [← hsym _ hTauSpec, ← hsym _ hz]; exact congrArg sym this))
   have h3 := hEstimate13 g _ _ _ (convex_ball _ _).isPreconnected han hH 0 hz hLieCond (routingDepth g 𝔫).1 hLieSpec
@@ -154,7 +154,7 @@ theorem analyticUniformization_of_grading (hSum8 : hLambdaBounds) (routingDepth 
       · simp at hp
       · exact ⟨f p, fun u hu => by simp only [Sum.elim_inr, hx, hsym u hu]⟩)
     have h4 := Finset.card_filter_add_card_filter_not (s := s) fun i => i.isLeft
-    have h5 : pp (imagPartMatrix (projective_chart_result_of_embedding (τ 0))) = lower_left_trace_eq_zero (τ 0) := by rw [lower_left_trace_eq_pp, imagPartMatrix, hsym 0 hz]
+    have h5 : pp (imagPartMatrix (upperTriangularCoords (τ 0))) = anticommutingSubmodule (τ 0) := by rw [lower_left_trace_eq_pp, imagPartMatrix, hsym 0 hz]
     unfold hFinMod project2
     rw [← h5]
     beta_reduce at hdim

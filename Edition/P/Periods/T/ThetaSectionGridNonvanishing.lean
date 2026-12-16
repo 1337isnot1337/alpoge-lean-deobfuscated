@@ -115,7 +115,7 @@ theorem IsWeightedAutomorphic.rescale_first_periodic_theta (hF : IsWeightedAutom
   · ext i <;> simp [localShiftPoint]
 
 theorem IsWeightedAutomorphic.exists_torsion_representation (hF : IsWeightedAutomorphic N Ω k F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) (hM : N * k ∣ M)
-    (F₀ : F ≠ 0) : ∃ l, F (torsion_of_smooth_case M l) ≠ 0 := by
+    (F₀ : F ≠ 0) : ∃ l, F (scaledShiftPoint M l) ≠ 0 := by
   obtain ⟨j, rfl⟩ := hM
   have N₀ : N ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul M₀)
   have k₀ : k ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul M₀)
@@ -138,13 +138,13 @@ theorem IsWeightedAutomorphic.exists_torsion_representation (hF : IsWeightedAuto
       simpa only [smul_inv_smul₀ N₂, inv_smul_smul₀ (mul_ne_zero k₂ N₂), Pi.zero_apply] using
         congrFun e ((N : ℝ)⁻¹ • a.1, (k * N : ℝ) • a.2)))
     fun u v => (congrArg F (by
-      ext i <;> simp only [torsion_of_smooth_case, localShiftPoint, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul] <;> push_cast <;>
+      ext i <;> simp only [scaledShiftPoint, localShiftPoint, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul] <;> push_cast <;>
         field_simp)).trans (hz ((j : ℤ) • (u, v)))
   simp only [Prod.fst_zero, Prod.snd_zero, smul_zero, Pi.pow_apply] at e
   exact pow_ne_zero k hb e
 
 theorem IsWeightedAutomorphic.exists_torsion_ne_zero (hF : IsWeightedAutomorphic N Ω k F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) {K : ℕ}
-    (hM : N * K.factorial ∣ M) (hk : k ≤ K) (F₀ : F ≠ 0) : ∃ l, F (torsion_of_smooth_case M l) ≠ 0 := by
+    (hM : N * K.factorial ∣ M) (hk : k ≤ K) (F₀ : F ≠ 0) : ∃ l, F (scaledShiftPoint M l) ≠ 0 := by
   obtain rfl | k₀ := k.eq_zero_or_pos
   · obtain ⟨b, hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h hN (left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero M₀ hM)) 0)
     have hb' := isSection_theta_const h hN b

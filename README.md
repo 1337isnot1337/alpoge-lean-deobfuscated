@@ -2,7 +2,7 @@
 
 **Work in progress.** We are making all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/) readable in Lean. The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
-**Review branch.** Rational abc passed Lean with the [revised names](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321). The six-digit identifiers in proof bodies have been replaced across the library. We are rechecking the other results and reviewing what the names mean. The counts below include only checks that still match this revision. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/01e0d5964b858cd02704927fc1410769167eddba) covers all 41 results.
+**Review branch.** Rational abc passed Lean with the [revised names](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321). The six-digit identifiers in proof bodies have been replaced across the library. We are rechecking the other results and reviewing what the names mean. The counts below include only checks that still match this revision. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/2e1f3369dfe9cd5e1b910bd501375e23d3fe12bf) covers all 41 results.
 
 [Open the theorem](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) · [Follow the argument](RATIONAL_ABC.md) · [Browse all results](Edition/STATUS.md#proofs) · [Contribute](CONTRIBUTING.md)
 
@@ -14,7 +14,7 @@
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [20,429 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (46.29%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [11,703 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (26.52%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 

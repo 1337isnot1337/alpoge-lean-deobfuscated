@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (domainComplexDimension reindexRat posDef_succ_smul_sub_of_form_le)
+open W (domainComplexDimension reindexRat directionalDeriv)
 open scaleFactor5 (isChartAnalyticAt)
 variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
   {u : Vec2 D.n ℝ → σ → ℂ} {η : Vec2 D.n ℝ → Fin r → ℂ} {P : MvPolynomial σ ℂ} {f g : Vec2 D.n ℝ → ℂ}

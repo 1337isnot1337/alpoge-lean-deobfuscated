@@ -72,7 +72,7 @@ theorem integralMatrixAction : PeriodMapAndIndexCriterion := by
   · obtain ⟨D, e, hDSpec⟩ := key r
     have al : D.HasBoundedAnnihilatingPolynomial := alg g M hLvMono r ⊥ D
     have e1 : F.coordForm (co M) = D.coordForm := e ⊤
-    have e2 : projectiveLocus M K p = D.compare_of_coordinate_dependence K p := by rw [projectiveLocus, F.compare_of_coordinate_dependence, e]; rfl
+    have e2 : projectiveLocus M K p = D.pointClosureOver K p := by rw [projectiveLocus, F.pointClosureOver, e]; rfl
     have hFinrankEq := AsympMonotone.fiber_dim_add_finrank_eq l al hp
     rw [finrank_bot, add_zero, specialHull, sup_eq_left.2 (central_lie_bot_le2 l _)] at hFinrankEq
     obtain ⟨d0, q, -⟩ := b.hBoundInput3 g r M _ _ hg ⊥ D
@@ -86,7 +86,7 @@ theorem integralMatrixAction : PeriodMapAndIndexCriterion := by
     obtain ⟨𝒬, h1, h2⟩ := (pr g M lv r 𝔮 𝔥 ambientLie uPrime T a' sl s1 w hwSpec).2
     have r1 := transcendence_degree_le_orbit_dim G l k b.hB1 blockSumEmbedding a b.hThetaSum hg sl (central_lie_bot_le2 l 𝔥) s1 w hwSpec h1 h2
     have hBasis18 := countable_ratioField F.AlgNumbers (co M a')
-    refine ⟨{h ∈ F.coordForm (co M) | ∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, h y = 0}, fun _ h => h.1, Set.Subset.antisymm ?_ fun y hy => ?_⟩
+    refine ⟨{h ∈ F.coordForm (co M) | ∀ y ∈ lieLocus 𝔥 T, h y = 0}, fun _ h => h.1, Set.Subset.antisymm ?_ fun y hy => ?_⟩
     · rintro _ ⟨γ, hγ, y, hy, rfl⟩
       exact ⟨arithmeticAction_mem_of_terms G l (fixes_low_of_mem_level_group l hγ) hy.1, fun h m => (eq_zero_iff_of_proportional m.1 (((blockSumEmbedding.mem γ).1 hγ).2 y hy.1)).2 (m.2 y hy)⟩
     · obtain ⟨z, hz, p⟩ := exists_proportional_of_vanishing G l k b.hB1 blockSumEmbedding a _ r1 _ (blockSumEmbedding.off y hy.1) fun n P h z =>
@@ -200,7 +200,7 @@ theorem low (hb : CoordinateProductAndLevelCompatibility) (fb : ProductDefectAdd
       (((k.hRK _ _ K₁ _ _ (co_ne_zero blockSumEmbedding t) (co_ne_zero blockSumEmbedding t)).1 c₀ (hp _).2 _).2 ⟨I, hAlgIndep⟩).trans
         (ratio_rank_le_of_dependence k.hRK (co_ne_zero mb' t) (co_ne_zero blockSumEmbedding t) (ratioAlgebraic_of_ratio_cover fun c₀ c => ⟨_, _, by rw [hι, hι]⟩))
     generalize p (Fin.last j) = T at t tV r1
-    let Z := fun 𝔥 : Lie (g * j + g + (r * j + r)) => relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) {T' | IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T')}
+    let Z := fun 𝔥 : Lie (g * j + g + (r * j + r)) => orbitSet (degree_closure_realization g r M) {T' | IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T')}
     have : ∀ 𝔥, ∃ u : Finset ℂ, F.Closed2 (siegelBlockMatrices g r) (F.coordForm (co M)) (Z 𝔥) →
         F.Closed2 (siegelBlockMatrices g r) (F.formsOver (co M) (Subfield.closure (u : Set ℂ))) (Z 𝔥) := fun 𝔥 => by
       by_cases h : F.Closed2 (siegelBlockMatrices g r) (F.coordForm (co M)) (Z 𝔥)

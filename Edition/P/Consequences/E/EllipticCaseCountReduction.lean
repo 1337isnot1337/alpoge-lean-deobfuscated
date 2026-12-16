@@ -81,7 +81,7 @@ omit [NumberField F] in
 theorem cubic_normalize_eq (e : Fin 3 → F) (he : e 1 - e 0 ≠ 0) (u : F) :
     rootDifferenceProduct4 ![1, (e 2 - e 0) / (e 1 - e 0)] ((u - e 0) / (e 1 - e 0)) =
       (∏ a, (u - e a)) / (e 1 - e 0) ^ 3 := by
-  simp only [rootDifferenceProduct4, ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing, Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.cons_zero, Fin.cons_succ]
+  simp only [rootDifferenceProduct4, ArithmeticCore.ReciprocalDifferenceHeights.prependZero, Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.cons_zero, Fin.cons_succ]
   simp
   field_simp
   ring
@@ -89,7 +89,7 @@ theorem cubic_normalize_eq (e : Fin 3 → F) (he : e 1 - e 0 ≠ 0) (u : F) :
 theorem admissible_one_lambda {l : F} (h0 : l ≠ 0) (h1 : l ≠ 1) : IsNormalizedRootConfiguration ![1, l] := by
   refine ⟨rfl, ?_⟩
   intro a b hab
-  fin_cases a <;> fin_cases b <;> simp [ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing] at hab ⊢ <;>
+  fin_cases a <;> fin_cases b <;> simp [ArithmeticCore.ReciprocalDifferenceHeights.prependZero] at hab ⊢ <;>
     first | exact absurd hab h0 | exact absurd hab.symm h0 | exact absurd hab h1 | exact absurd hab.symm h1
 
 theorem admissible_of_injective (e : Fin 3 → F) (he : Function.Injective e) :

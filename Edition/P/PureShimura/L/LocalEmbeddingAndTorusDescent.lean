@@ -14,7 +14,7 @@ namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel LatticeModel.K LatticeModel.A Complex
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt IsBoundedIsogeny PreservesIntegralityOnKernel)
+open normProduct (ratMatrixToComplex translateWitt IsBoundedIsogeny PreservesIntegralityOnKernel)
 variable {p : ℕ}
 
 def toComplex2 (e : Loc p) : e.W →+* ℂ := e.w.V.subtype.comp e.ι
@@ -84,7 +84,7 @@ theorem mul_apply_mem {T a b c : Type} [Fintype b] [SetLike T ℂ] [SubringClass
     (h : ∀ i j, M i j ∈ A) (h' : ∀ i j, M' i j ∈ A) (i j) : (M * M') i j ∈ A := sum_mem fun _ _ => mul_mem (h _ _) (h' _ _)
 theorem mulVec_mem_subring2 {T a b : Type} [Fintype b] [SetLike T ℂ] [SubringClass T ℂ] {A : T} {M : Matrix a b ℂ} {x : b → ℂ}
     (h : ∀ i j, M i j ∈ A) (h' : ∀ i, x i ∈ A) (i) : (M *ᵥ x) i ∈ A := sum_mem fun _ _ => mul_mem (h _ _) (h' _)
-theorem rational_period_map_of_height {d} (k : IsBoundedIsogeny D D d τ) : RationalPeriodMap D.L D.L (criterion_of_coordinate_denominators τ) := bracket_morphism_iff_ad.2 (B.isHom_intMatrixToReal (Rat.castHom ℂ) k.2.1.1)
+theorem rational_period_map_of_height {d} (k : IsBoundedIsogeny D D d τ) : RationalPeriodMap D.L D.L (ratMatrixToComplex τ) := bracket_morphism_iff_ad.2 (B.isHom_intMatrixToReal (Rat.castHom ℂ) k.2.1.1)
 variable (e) in
 structure HasLocalProductExpansion : Prop where
   w : boundedFiberWitnesses
@@ -92,14 +92,14 @@ structure HasLocalProductExpansion : Prop where
   P : ∃ P P' : SquareMatrix D.n e.W, netParams e P = e.P₀ ∧ netParams e P' = e.P₀⁻¹
 variable (e τ ν u) in
 def extendedDegree : Prop := (∀ k, e.frobeniusOnValuationRing (u k) = u k) ∧
-  criterion_of_coordinate_denominators τ * e.P₀ = e.P₀ * diagonal fun j => toComplex2 e.toLoc (selectCoordinateBlock u (e.H₀.wt j)) * (p : ℂ) ^ (-(e.H₀.wt j ⬝ᵥ ν))
+  ratMatrixToComplex τ * e.P₀ = e.P₀ * diagonal fun j => toComplex2 e.toLoc (selectCoordinateBlock u (e.H₀.wt j)) * (p : ℂ) ^ (-(e.H₀.wt j ⬝ᵥ ν))
 theorem torusElement_mem_of_fixed {u : Fin e.l → e.Wˣ} (h : ∀ k, e.frobeniusOnValuationRing (u k) = u k) : torusElement2 e.H u ∈ frobeniusFixedTorus e :=
   ⟨SecondAuxIndex.torusElement_mem_torus u, (torusMatrix_map _ _ _).trans (congrArg _ (funext fun k => Units.ext (h k)))⟩
 theorem extendedDegree.fin {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {V ν' u' N} (w : IsWeightVector e.H e.H₀ (netParams e F * e.P₀) V) (i : IsUnit e.P₀) (g : extendedDegree e τ ν u) (g' : extendedDegree e e.δ ν' u') (m : V *ᵥ ν' = e.μ)
     (b : ∀ i, |e.H.wt i ⬝ᵥ V *ᵥ ν| ≤ (N : ℕ)) :
-    ∃ t ∈ frobeniusFixedTorus e, (p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators (τ * e.δ ^ N)) = netParams e (t * diagScale p e.H e.μ N (V *ᵥ ν) e.W * F) := by
+    ∃ t ∈ frobeniusFixedTorus e, (p : ℂ) ^ (2 * N) • (netParams e F * ratMatrixToComplex (τ * e.δ ^ N)) = netParams e (t * diagScale p e.H e.μ N (V *ᵥ ν) e.W * F) := by
   refine ⟨_, torusElement_mem_of_fixed (u := fun k => selectCoordinateBlock (u * u' ^ N) (V k)) fun k => select_block_fixed (fun k => by simp [g.1, g'.1]) _, ?_⟩
-  have k : criterion_of_coordinate_denominators (e.δ ^ N) * e.P₀ = _ := (congrArg (· * _) (map_pow (Rat.castHom ℂ).mapMatrix _ _)).trans (SemiconjBy.pow_right g'.2.symm N).eq.symm
+  have k : ratMatrixToComplex (e.δ ^ N) * e.P₀ = _ := (congrArg (· * _) (map_pow (Rat.castHom ℂ).mapMatrix _ _)).trans (SemiconjBy.pow_right g'.2.symm N).eq.symm
   rw [← Matrix.mul_one (_ • _), ← Matrix.mul_one (netParams e (_ * F)), ← mul_nonsing_inv _ (isUnit_det2 i), ← Matrix.mul_assoc, ← Matrix.mul_assoc]
   congr 1
   rw [rat_cast_int_matrix_mulVec, Matrix.smul_mul, Matrix.mul_assoc, mul_assoc, k, ← mul_assoc, g.2, mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_smul, complexify_mul2,
@@ -129,15 +129,15 @@ theorem signMatrix : e.P₀.map e.v.σ = e.P₀ ∧ e.P₀⁻¹.map e.v.σ = e.P
     conv_lhs => lhs; rw [← a]
     rw [← Matrix.map_mul, s.d.r, Matrix.map_one _ (map_zero _) (map_one _)])).symm⟩
 theorem degree4 {d} (k : IsBoundedIsogeny D D d τ) (f : ∀ a ∈ e.𝔱, τ *ᵥ a = a) : ∃ ν u, extendedDegree e τ ν u := by
-  obtain ⟨v, a⟩ := s.d.tor (rational_period_map_of_height k) (ratMatrix_mul_inv_of_isogeny k) fun x m => M.degreeBlock_le2 (W := LinearMap.eqLocus (criterion_of_coordinate_denominators τ).mulVecLin LinearMap.id) (fun t b =>
+  obtain ⟨v, a⟩ := s.d.tor (rational_period_map_of_height k) (ratMatrix_mul_inv_of_isogeny k) fun x m => M.degreeBlock_le2 (W := LinearMap.eqLocus (ratMatrixToComplex τ).mulVecLin LinearMap.id) (fun t b =>
     funext fun i => ((Rat.castHom ℂ).map_mulVec τ t i).symm.trans (congrArg _ (congrFun (f t b) i))) m
-  have b : torusElement2 e.H₀ v = e.P₀⁻¹ * (criterion_of_coordinate_denominators τ * e.P₀) := by rw [a, ← mul_assoc, s.d.ignoreExtra, one_mul]
+  have b : torusElement2 e.H₀ v = e.P₀⁻¹ * (ratMatrixToComplex τ * e.P₀) := by rw [a, ← mul_assoc, s.d.ignoreExtra, one_mul]
   have c := s.partitionEntropy (A := e.K) fun w => w.1.2
   choose ν u f g using fun k => (s.d.σ.base.1 k).elim fun i o => by
     have t : (v k : ℂ) = torusElement2 e.H₀ v i i := by rw [torusElement2, diagonal_apply_eq, o, SecondAuxIndex.unitPow_single]
     exact branchSelector s.w e.toLoc (c := v k) (t ▸ b ▸ mul_apply_mem c.2 (mul_apply_mem (fun i j => SubfieldClass.ratCast_mem _ _) c.1) i i) (v k).ne_zero (by
       rw [t, ← map_apply (f := e.v.σ), b, Matrix.map_mul, Matrix.map_mul, s.signMatrix.1, s.signMatrix.2,
-        show (criterion_of_coordinate_denominators τ).map e.v.σ = criterion_of_coordinate_denominators τ from Matrix.ext fun i j => map_ratCast e.v.σ (τ i j)])
+        show (ratMatrixToComplex τ).map e.v.σ = ratMatrixToComplex τ from Matrix.ext fun i j => map_ratCast e.v.σ (τ i j)])
   refine ⟨ν, u, f, a.trans (congrArg _ (congrArg diagonal (funext fun j => ?_)))⟩
   rw [show v = (fun k => Units.map (toComplex2 e.toLoc) (u k)) * fun k => Units.mk0 _ (projection_zero_of_neg_eigenvector e.toLoc) ^ (-ν) k from
     funext fun k => Units.ext (by simpa using g k), SecondAuxIndex.selectCoordinateBlock_mul, SecondAuxIndex.selectCoordinateBlock_zpow, map_select_block]
@@ -152,14 +152,14 @@ theorem int (N : ℕ) : (∀ i j, (p : ℂ) ^ N * τ i j ∈ e.w.V) ↔ ∀ j, e
     fun j => by rw [Pi.smul_apply, smul_eq_mul, mul_left_comm, ← zpow_natCast, ← zpow_add₀ (projection_zero_of_neg_eigenvector e.toLoc), (valuation_unit_mul_pow2 _ _ _).2, ← sub_eq_add_neg, sub_nonneg]
   simp only [← v]
   generalize ((p : ℂ) ^ N • fun j => toComplex2 e.toLoc (selectCoordinateBlock u (e.H₀.wt j)) * (p : ℂ) ^ (-(e.H₀.wt j ⬝ᵥ ν))) = d at k
-  refine ⟨fun a j => ?_, fun a => show ∀ i j, ((p : ℂ) ^ N • criterion_of_coordinate_denominators τ) i j ∈ e.w.V from ?_⟩
+  refine ⟨fun a j => ?_, fun a => show ∀ i j, ((p : ℂ) ^ N • ratMatrixToComplex τ) i j ∈ e.w.V from ?_⟩
   · rw [← diagonal_apply_eq d, ← one_mul (diagonal d), ← s.d.ignoreExtra, mul_assoc, ← k]
-    exact mul_apply_mem c.2 (mul_apply_mem (M := (p : ℂ) ^ N • criterion_of_coordinate_denominators τ) a c.1) j j
+    exact mul_apply_mem c.2 (mul_apply_mem (M := (p : ℂ) ^ N • ratMatrixToComplex τ) a c.1) j j
   · rw [← mul_one (_ • _), ← s.d.r, ← mul_assoc, k]
     exact mul_apply_mem (mul_apply_mem c.1 fun i j => by rw [diagonal_apply]; split_ifs; exacts [a i, zero_mem _]) c.2
 theorem inv2 {d} (k : IsBoundedIsogeny D D d τ) : extendedDegree e τ⁻¹ (-ν) u⁻¹ := by
   refine ⟨fun j => congrArg (fun x : e.Wˣ => x⁻¹.1) (Units.ext (g.1 j) : Units.map (e.frobeniusOnValuationRing : e.W →* e.W) (u j) = u j), ?_⟩
-  rw [← one_mul (_ * diagonal _), ← ratMatrix_inv_mul_of_isogeny k, mul_assoc, ← mul_assoc (criterion_of_coordinate_denominators τ), g.2, mul_assoc, diagonal_mul_diagonal]
+  rw [← one_mul (_ * diagonal _), ← ratMatrix_inv_mul_of_isogeny k, mul_assoc, ← mul_assoc (ratMatrixToComplex τ), g.2, mul_assoc, diagonal_mul_diagonal]
   refine congrArg _ ((mul_one _).symm.trans (congrArg _ (diagonal_one.symm.trans (congrArg _ (funext fun j => ?_)))))
   rw [mul_mul_mul_comm, ← map_mul, ← Units.val_mul, ← SecondAuxIndex.selectCoordinateBlock_mul, mul_inv_cancel, ← zpow_add₀ (projection_zero_of_neg_eigenvector e.toLoc)]
   simp [selectCoordinateBlock]
@@ -186,7 +186,7 @@ theorem agreeOff (z : ∀ x, (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) → 
   have k : ∀ x, (∀ i, (e.P₀ *ᵥ x) i ∈ e.w.V) ↔ ∀ i, x i ∈ e.w.V := fun x => ⟨fun b => s.d.affineLineGrading x ▸ mulVec_mem_subring2 c.2 b, mulVec_mem_subring2 c.1⟩
   have o := congrArg (e.P₀⁻¹ *ᵥ ·) (z x a)
   simp only [← bracket_apply, s.d.rational_period_map.inv2 s.d.r _ _, mulVec_zero] at o
-  rw [← s.d.mulVec_inv_mulVec x, mulVec_mulVec _ (criterion_of_coordinate_denominators τ), g.2, ← mulVec_mulVec _ e.P₀, k, k]
+  rw [← s.d.mulVec_inv_mulVec x, mulVec_mulVec _ (ratMatrixToComplex τ), g.2, ← mulVec_mulVec _ e.P₀, k, k]
   refine forall_congr' fun j => ?_
   rw [mulVec_diagonal]
   rcases mul_eq_zero.1 ((bracket_cartan_apply (s.d.inv_mulVec_mem_zeroWeight m) _ j).symm.trans (congrFun o j)) with b | b
@@ -264,7 +264,7 @@ theorem intervalProjection2 (w : boundedFiberWitnesses) (k : LocalRingLiftAxioms
     rw [Matrix.mul_assoc] at e1
     change Commute _ (e.P₀ * S.map (toComplex2 e.toLoc) * netParams e F)
     generalize e.P₀ * S.map (toComplex2 e.toLoc) = T at *
-    have k : ∀ d β, IsBoundedIsogeny D D d β → T * netParams e F * criterion_of_coordinate_denominators β * (T * netParams e F) = T * netParams e F * criterion_of_coordinate_denominators β := fun d β hk => ext_iff_mulVec.2 fun x => by
+    have k : ∀ d β, IsBoundedIsogeny D D d β → T * netParams e F * ratMatrixToComplex β * (T * netParams e F) = T * netParams e F * ratMatrixToComplex β := fun d β hk => ext_iff_mulVec.2 fun x => by
       have := (f.ker _).2 (kernel_preserved_by_rational_action hk ((f.ker ((T * netParams e F) *ᵥ x - x)).1 (by
         rw [mulVec_sub, mulVec_mulVec, ← Matrix.mul_assoc, e1, Matrix.one_mul, sub_self])))
       rw [mulVec_sub, mulVec_sub, sub_eq_zero] at this
@@ -276,9 +276,9 @@ theorem intervalProjection2 (w : boundedFiberWitnesses) (k : LocalRingLiftAxioms
     rw [rat_cast_single_one, mul_one] at hAtOne
     generalize T * netParams e F = π at *
     have := IsCompatibleDerivation.topPath (killing_det_ne_zero D.mem) (fun y => (c.powAct (rational_period_map_of_height hk) (ratMatrix_mul_inv_of_isogeny hk) y).sub_left (c y)) (by
-      linear_combination (norm := noncomm_ring) criterion_of_coordinate_denominators α * π * ratMatrix_inv_mul_of_isogeny hk * π * criterion_of_coordinate_denominators α⁻¹ + criterion_of_coordinate_denominators α * hAtOne * criterion_of_coordinate_denominators α⁻¹ - criterion_of_coordinate_denominators α * hAtSucc - hAtK * criterion_of_coordinate_denominators α⁻¹ - π * ratMatrix_mul_inv_of_isogeny hk + hAtOne)
-    change criterion_of_coordinate_denominators α * π = π * criterion_of_coordinate_denominators α
-    linear_combination (norm := noncomm_ring) this * criterion_of_coordinate_denominators α - criterion_of_coordinate_denominators α * π * ratMatrix_inv_mul_of_isogeny hk
+      linear_combination (norm := noncomm_ring) ratMatrixToComplex α * π * ratMatrix_inv_mul_of_isogeny hk * π * ratMatrixToComplex α⁻¹ + ratMatrixToComplex α * hAtOne * ratMatrixToComplex α⁻¹ - ratMatrixToComplex α * hAtSucc - hAtK * ratMatrixToComplex α⁻¹ - π * ratMatrix_mul_inv_of_isogeny hk + hAtOne)
+    change ratMatrixToComplex α * π = π * ratMatrixToComplex α
+    linear_combination (norm := noncomm_ring) this * ratMatrixToComplex α - ratMatrixToComplex α * π * ratMatrix_inv_mul_of_isogeny hk
   · obtain ⟨g₂, hMem, rfl⟩ := e.approxData.inner_frame_apply_eq_matrix_sum _ _ a ha a' m _ _ _ _ _ _ on o
     exact ⟨_, mul_mem hMem g2, by rw [Matrix.mul_assoc, ← hE]⟩
   · obtain ⟨ν, u, dg⟩ := s.degree4 hk t.2.1

@@ -30,12 +30,12 @@ def densityProperty (Θ : B.P r → κ → ℂ) (𝔲 : MixedShimura2.Sub r) (PP
   ∀ (f : Finset (MvPolynomial κ ℂ)) (ε : ℝ), (∀ P ∈ f, ∃ e, P.IsHomogeneous e) → 0 < ε → ∃ C : ℝ, ∀ s (k N : ℕ) (F : Finset (B.P r)),
     1 ≤ N → (∀ p ∈ F, LevelFunction PP c p ∧ (∀ P ∈ f, eval (Θ p) P = 0) ∧ hFinMod (specialHull 𝔲 p) p = k ∧ Q s N p) → C * (N : ℝ) ^ ε < F.card →
     ∃ x : ℂ → B.P r, LocalModelGrowth x ∧ x 0 ∈ F ∧ (∀ t ∈ ball (0 : ℂ) 1, ∀ P ∈ f, eval (Θ (x t)) P = 0) ∧
-      ∀ l, TorsionMatrixCompatibility l (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs l (x 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (l ⊓ specialHull 𝔲 (x 0)) (x 0)) fun t => lexKey (x t)
+      ∀ l, TorsionMatrixCompatibility l (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus l (x 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (l ⊓ specialHull 𝔲 (x 0)) (x 0)) fun t => lexKey (x t)
 theorem LevelFunction.mem_hom_iff_intertwines {PP c} {p : B.P r} (h : LevelFunction PP c p) : p ∈ B.X r := ⟨h.1.1, h.2.elim fun _ u => u.2.1⟩
 variable (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (hyPolar : MixedShimura2.Special2.depth4 𝔲) {PP : Finset (IntGL B.D.n)} {c : ℝ}
 include a l1 hyPolar
 theorem curveFromCount_of_localApprox {Θ : B.P r → κ → ℂ} (h : ∀ (β : Type) [Fintype β] δ ε, 0 < ε → HasZeroEstimate Θ β δ ε {p | LevelFunction PP c p}) :
-    densityProperty Θ 𝔲 PP c fun (_ : Unit) N p => ∃ l, IsAdmissibleExtension l p ∧ SizeAtMost2 l N ∧ scheme_bound_of_auxiliary_inputs l p ⊆ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p := fun f ε hf hε => by
+    densityProperty Θ 𝔲 PP c fun (_ : Unit) N p => ∃ l, IsAdmissibleExtension l p ∧ SizeAtMost2 l N ∧ pairedLocus l p ⊆ pairedLocus (specialHull 𝔲 p) p := fun f ε hf hε => by
   choose e he using fun P : f => hf P P.2
   obtain ⟨δ, hδ⟩ := Finite.exists_le e
   refine (h f δ ε hε).imp fun C h _ k N F n1 hF hc => ?_
@@ -52,7 +52,7 @@ theorem curveFromCount_of_localApprox {Θ : B.P r → κ → ℂ} (h : ∀ (β :
 omit l1 hyPolar
 variable {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n} (q : LinearGroup.IsProductDatum e) [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯 blockFamily2}
 omit a in
-theorem pairEmbed_injective {s p s' p' : B.P r} (h : conj_mul_eq2 e s p = conj_mul_eq2 e s' p') : s = s' ∧ p = p' :=
+theorem pairEmbed_injective {s p s' p' : B.P r} (h : blockDiagonalPair e s p = blockDiagonalPair e s' p') : s = s' ∧ p = p' :=
   let ⟨u, v⟩ := pair_injective (congrArg Prod.fst h)
   let ⟨u', v'⟩ := (LinearGroup.isChartPlace.concat_inj_iff _ _ _ _).1 (congrArg Prod.snd h)
   ⟨Prod.ext u u', Prod.ext v v'⟩
@@ -60,18 +60,18 @@ include q
 theorem frameEquations {α : Type} [Fintype α] {η : Siegel2.CoordinateFamily (g + r) → α → ℂ} (n1 : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, η T ≠ 0) (s1 : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r,
     ∀ T' ∈ MixedShimura2.siegelBlockMatrices g r, NonzeroScalarProportional (η T) (η T') → ∃ γ ∈ MixedShimura2.degree_closure_realization g r M, T' = Siegel2.act2 γ.1 T) (hb : B.D.Base M θ blockFamily2) {f : Finset (MvPolynomial (α × κ) ℂ)} (hf : ∀ P ∈ f, ∃ e, P.IsHomogeneous e) :
     ∃ (β : Type) (_ : Fintype β) (δ : ℕ), ∀ s ∈ B.X r, ∃ f₂ : β → MvPolynomial _ ℂ, (∀ k, ∃ e ≤ δ, (f₂ k).IsHomogeneous e) ∧
-      (∀ p, (∀ P ∈ f, eval (stateAt η θ p) P = 0) → ∀ k, eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (conj_mul_eq2 e s p)) (f₂ k) = 0) ∧
-      ∀ z ∈ B₂.X (r + r), (∀ k, eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) z) (f₂ k) = 0) → ∃ s' ∈ B.X r, ∃ p ∈ B.X r, z = conj_mul_eq2 e s' p ∧
+      (∀ p, (∀ P ∈ f, eval (stateAt η θ p) P = 0) → ∀ k, eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (blockDiagonalPair e s p)) (f₂ k) = 0) ∧
+      ∀ z ∈ B₂.X (r + r), (∀ k, eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) z) (f₂ k) = 0) → ∃ s' ∈ B.X r, ∃ p ∈ B.X r, z = blockDiagonalPair e s' p ∧
         (∃ γ : Siegel2.SubFamily (g + r) × IntGL B.D.n, modularAction γ.1 γ.2 s = s') ∧ ∀ P ∈ f, eval (stateAt η θ p) P = 0 := by
   choose d hd using fun P : f => hf P P.2
   obtain ⟨δ, hδ⟩ := Finite.exists_le d
-  obtain ⟨ι, e1⟩ : ∃ ι : α × κ → α × κ → _, ∀ (s p : B.P r) i j, stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (conj_mul_eq2 e s p) (ι i j) =
+  obtain ⟨ι, e1⟩ : ∃ ι : α × κ → α × κ → _, ∀ (s p : B.P r) i j, stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (blockDiagonalPair e s p) (ι i j) =
       stateAt η θ s i * stateAt η θ p j := ⟨fun i j => (some (i.1, j.1), i.2, j.2), fun s p i j => by
-    simp only [stateAt, conj_mul_eq2, productTheta, firstBlock_blockDiag, secondBlock_blockDiag, LinearGroup.stateAt, paired_vector_apply_left, paired_vector_apply_right, Option.elim]
+    simp only [stateAt, blockDiagonalPair, productTheta, firstBlock_blockDiag, secondBlock_blockDiag, LinearGroup.stateAt, paired_vector_apply_left, paired_vector_apply_right, Option.elim]
     ring⟩
-  have e2 : ∀ (s p : B.P r) i (P : f), eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (conj_mul_eq2 e s p)) (rename (ι i) P.1) =
+  have e2 : ∀ (s p : B.P r) i (P : f), eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (blockDiagonalPair e s p)) (rename (ι i) P.1) =
       stateAt η θ s i ^ d P * eval (stateAt η θ p) P.1 := fun s p i P => by
-    rw [eval_rename, show stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (conj_mul_eq2 e s p) ∘ ι i = stateAt η θ s i • stateAt η θ p from funext (e1 s p i), toFiltration_smul2 (hd P)]
+    rw [eval_rename, show stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (blockDiagonalPair e s p) ∘ ι i = stateAt η θ s i • stateAt η θ p from funext (e1 s p i), toFiltration_smul2 (hd P)]
   have n0 : ∀ p ∈ B.X r, ∃ i, stateAt η θ p i ≠ 0 := fun p h =>
     let ⟨i, u⟩ := Function.ne_iff.1 (n1 _ h.1); let ⟨j, v⟩ := Function.ne_iff.1 (hb.model.ne _ h.2); ⟨(i, j), mul_ne_zero u v⟩
   refine ⟨(κ × κ) ⊕ ((α × κ) × f) ⊕ (α × κ) × (α × κ) × α × κ, inferInstance, δ + 1, fun s hs => ⟨Sum.elim (fun j => X (none, j)) (Sum.elim
@@ -81,7 +81,7 @@ theorem frameEquations {α : Type} [Fintype α] {η : Siegel2.CoordinateFamily (
     exacts [⟨1, le_add_self, isHomogeneous_X _ _⟩, ⟨_, (hδ i.2).trans le_self_add, (hd i.2).rename_isHomogeneous⟩,
       ⟨1, le_add_self, (isHomogeneous_C_mul_X _ _).sub (isHomogeneous_C_mul_X _ _)⟩]
   · rintro (j | i | i) <;> simp only [Sum.elim_inl, Sum.elim_inr, map_sub, map_mul, eval_C, eval_X, e1]
-    · simp only [stateAt, productTheta, conj_mul_eq2, firstBlock_blockDiag, secondBlock_blockDiag, Option.elim, if_true, zero_mul]
+    · simp only [stateAt, productTheta, blockDiagonalPair, firstBlock_blockDiag, secondBlock_blockDiag, Option.elim, if_true, zero_mul]
     · rw [e2, m _ i.2.2, mul_zero]
     · ring
   rintro ⟨T, y⟩ w u
@@ -94,7 +94,7 @@ theorem frameEquations {α : Type} [Fintype α] {η : Siegel2.CoordinateFamily (
     simp only [LinearGroup.stateAt, paired_vector_apply_left, paired_vector_apply_right] at this
     exact mul_ne_zero hScaleEq22 hCoordNe6 this⟩
   obtain ⟨hLeftComponent, hMemRight5⟩ := ((a.l.orbitEquiv g r g r).1 _ _).1.1 w.1
-  change ∀ k, eval (stateAt _ _ (conj_mul_eq2 e (T, y) (T', y'))) _ = 0 at u
+  change ∀ k, eval (stateAt _ _ (blockDiagonalPair e (T, y) (T', y'))) _ = 0 at u
   obtain ⟨⟨i, v1⟩, ⟨i', v6⟩, j, hJNe4⟩ := And.intro (n0 s hs) (And.intro (n0 (T, y) ⟨hLeftComponent, v2⟩) (n0 (T', y') ⟨hMemRight5, v3⟩))
   refine ⟨(T, y), ⟨hLeftComponent, v2⟩, (T', y'), ⟨hMemRight5, v3⟩, rfl, ?_, fun P m => ?_⟩
   · have hScaleEq22 : stateAt η θ (T, y) = (stateAt η θ (T, y) i / stateAt η θ s i) • stateAt η θ s := funext fun k => by
@@ -111,10 +111,10 @@ theorem frameEquations {α : Type} [Fintype α] {η : Siegel2.CoordinateFamily (
     exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ v6)
 include x₀
 omit a in
-theorem hAngle {z : ℂ → B₂.P (r + r)} (u : LocalModelGrowth z) {s p : B.P r} (u0 : z 0 = conj_mul_eq2 e s p) {Q : B.P r → Prop} (h : ∀ t ∈ ball (0 : ℂ) 1,
-    ∃ s' ∈ B.X r, ∃ p ∈ B.X r, z t = conj_mul_eq2 e s' p ∧ (∃ γ : Siegel2.SubFamily (g + r) × IntGL B.D.n, modularAction γ.1 γ.2 s = s') ∧ Q p) : ∃ x : ℂ → B.P r, LocalModelGrowth x ∧
-      p = x 0 ∧ (∀ t ∈ ball (0 : ℂ) 1, z t = conj_mul_eq2 e s (x t) ∧ Q (x t)) ∧ ∀ n, HasTranscendenceDegreeAtMost n (fun t => lexKey (z t)) → HasTranscendenceDegreeAtMost n fun t => lexKey (x t) := by
-  obtain ⟨φ, φ', k⟩ : ∃ φ φ' : _ → _, ∀ s ∈ B.X r, ∀ p ∈ B.X r, ∀ i, lexKey s i = lexKey (conj_mul_eq2 e s p) (φ i) ∧ lexKey p i = lexKey (conj_mul_eq2 e s p) (φ' i) :=
+theorem hAngle {z : ℂ → B₂.P (r + r)} (u : LocalModelGrowth z) {s p : B.P r} (u0 : z 0 = blockDiagonalPair e s p) {Q : B.P r → Prop} (h : ∀ t ∈ ball (0 : ℂ) 1,
+    ∃ s' ∈ B.X r, ∃ p ∈ B.X r, z t = blockDiagonalPair e s' p ∧ (∃ γ : Siegel2.SubFamily (g + r) × IntGL B.D.n, modularAction γ.1 γ.2 s = s') ∧ Q p) : ∃ x : ℂ → B.P r, LocalModelGrowth x ∧
+      p = x 0 ∧ (∀ t ∈ ball (0 : ℂ) 1, z t = blockDiagonalPair e s (x t) ∧ Q (x t)) ∧ ∀ n, HasTranscendenceDegreeAtMost n (fun t => lexKey (z t)) → HasTranscendenceDegreeAtMost n fun t => lexKey (x t) := by
+  obtain ⟨φ, φ', k⟩ : ∃ φ φ' : _ → _, ∀ s ∈ B.X r, ∀ p ∈ B.X r, ∀ i, lexKey s i = lexKey (blockDiagonalPair e s p) (φ i) ∧ lexKey p i = lexKey (blockDiagonalPair e s p) (φ' i) :=
     ⟨Sum.map (Prod.map (blockIndexEquiv g r g r ∘ .inl) (blockIndexEquiv g r g r ∘ .inl)) (e ∘ .inl),
       Sum.map (Prod.map (blockIndexEquiv g r g r ∘ .inr) (blockIndexEquiv g r g r ∘ .inr)) (e ∘ .inr), fun s u p v => Sum.rec
         (fun i => ⟨congrFun₂ (firstBlock_blockDiag s.1 p.1).symm i.1 i.2, congrFun₂ (secondBlock_blockDiag s.1 p.1).symm i.1 i.2⟩) fun i =>
@@ -128,7 +128,7 @@ theorem hAngle {z : ℂ → B₂.P (r + r)} (u : LocalModelGrowth z) {s p : B.P 
   have z0 := mem_ball_self (x := (0 : ℂ)) one_pos
   obtain ⟨hFirstEq, hSecondEq⟩ := pairEmbed_injective (u0.symm.trans (d1 0 z0))
   have := countable_group_pairs (B := B) (r := r)
-  have hZEqOnBall : ∀ t ∈ ball (0 : ℂ) 1, z t = conj_mul_eq2 e s (x t) := fun t m => by
+  have hZEqOnBall : ∀ t ∈ ball (0 : ℂ) 1, z t = blockDiagonalPair e s (x t) := fun t m => by
     rw [d1 t m, eq_of_coords_eq2 x₀ (hWidthBound t m) (hWidthBound 0 z0) (funext fun i =>
       (Set.countable_range fun γ : Siegel2.SubFamily (g + r) × IntGL B.D.n => lexKey (modularAction γ.1 γ.2 s) i).isTotallyDisconnected _
         (Set.image_subset_iff.2 fun t w => (d2 t w).imp fun _ e => congrArg (lexKey · i) e)
@@ -138,7 +138,7 @@ theorem hAngle {z : ℂ → B₂.P (r + r)} (u : LocalModelGrowth z) {s p : B.P 
     fun n v j => (v (φ' ∘ j)).imp fun P o => ⟨o.1, fun t m => (congrArg (eval · P) (funext fun i => (k t m (j i)).2)).trans (o.2 t m)⟩⟩
 include l1 hyPolar
 theorem curveFromCount_of_product_approx (y₀ : AuxiliaryConstructionInputs) (two : ProductCompatibility4) (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (hb : B.D.Base M θ blockFamily2) (h : ∀ (β : Type) [Fintype β] δ ε, 0 < ε →
-      HasZeroEstimate (stateAt (productTheta (MixedShimura2.co M)) (LinearGroup.stateAt e θ θ)) β δ ε {z | ∃ s p : B.P r, LevelFunction PP c s ∧ LevelFunction PP c p ∧ z = conj_mul_eq2 e s p}) :
+      HasZeroEstimate (stateAt (productTheta (MixedShimura2.co M)) (LinearGroup.stateAt e θ θ)) β δ ε {z | ∃ s p : B.P r, LevelFunction PP c s ∧ LevelFunction PP c p ∧ z = blockDiagonalPair e s p}) :
     densityProperty (stateAt (MixedShimura2.co M) θ) 𝔲 PP c fun (s : {s : B.P r // LevelFunction PP c s}) => hasBoundedPairWitness e 𝔲 s.1 := fun f ε hf hε => by
   classical
   obtain ⟨E₂, e₂, q₂⟩ := y₀.pd B.E B.E
@@ -147,9 +147,9 @@ theorem curveFromCount_of_product_approx (y₀ : AuxiliaryConstructionInputs) (t
   refine (h β δ ε hε).imp fun C h ⟨s, hs⟩ _ N F hN hF hc => ?_
   obtain ⟨f₂, f1, f2, hFSpec⟩ := k s hs.mem_hom_iff_intertwines
   choose! l b1 b2 first_index_card_le_two_pow_T using fun p m => (hF p m).2.2.2
-  have hMapInjective : Function.Injective (conj_mul_eq2 e s) := fun _ _ v => (pairEmbed_injective v).2
+  have hMapInjective : Function.Injective (blockDiagonalPair e s) := fun _ _ v => (pairEmbed_injective v).2
   obtain ⟨π, e2⟩ := hMapInjective.hasLeftInverse
-  obtain ⟨_, m₁, _, m₂, u, z, u1, u0, hLeMul3, hEvalIff2⟩ := h N (F.image (conj_mul_eq2 e s)) (l ∘ π) f₂ hN f1 (Finset.forall_mem_image.2 fun p m => by
+  obtain ⟨_, m₁, _, m₂, u, z, u1, u0, hLeMul3, hEvalIff2⟩ := h N (F.image (blockDiagonalPair e s)) (l ∘ π) f₂ hN f1 (Finset.forall_mem_image.2 fun p m => by
       rw [Function.comp_apply, e2]
       exact ⟨⟨s, p, hs, (hF p m).1, rfl⟩, b1 p m, b2 p m, f2 p (hF p m).2.1⟩) (by rwa [Finset.card_image_of_injective _ hMapInjective])
   obtain ⟨⟨p, m, rfl⟩, p', m', rfl⟩ := And.intro (Finset.mem_image.1 m₁) (Finset.mem_image.1 m₂)

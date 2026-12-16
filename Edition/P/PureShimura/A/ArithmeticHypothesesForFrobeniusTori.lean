@@ -20,7 +20,7 @@ def Invariant2 (k : TriBits) (σ : IsIntegralAutomorph) : Prop := ∀ a ∈ k, �
 def One {p : ℕ} (v : RulePiece p) (k : TriBits) : Prop := tailComplementSum v ∧ ∀ a ∈ k, ∀ ε : ℝ, 0 < ε → ∃ q : ℚ, v.ν (a - q) < ε
 def IsFrobeniusLike {p : ℕ} (v : RulePiece p) (e : ℕ) (τ : IsIntegralAutomorph) : Prop := 0 < e ∧ ∀ a, IsAlgebraic ℚ a → v.ν a ≤ 1 → v.ν (τ a - a ^ p ^ e) < 1
 def densityProperty {n : ℕ} (M : ℕ) (α β : SquareMatrix n ℚ) : Prop := ∃ (d : ℕ) (A : SquareMatrix n ℤ), d.Coprime M ∧ (d : ℚ) • (α - β) = (M : ℚ) • queryKey A
-abbrev mem_roots_map_of_eval_eq_zero {n : ℕ} (δ : SquareMatrix n ℚ) : Set ℂ := (minpoly ℚ δ).rootSet ℂ
+abbrev minpolyRootSet {n : ℕ} (δ : SquareMatrix n ℚ) : Set ℂ := (minpoly ℚ δ).rootSet ℂ
 def IsMultiplicativeOnRoots (R : Set ℂ) (P : ℚ[X]) : Prop := ∀ a ∈ R, aeval a P ≠ 0 ∧ ∀ b ∈ R, a * b ∈ R → aeval (a * b) P = aeval a P * aeval b P
 
 def PlaceExistenceHypothesis : Prop := ∀ (k E : TriBits) (τ : IsIntegralAutomorph) (r : ℕ), FiniteDimensional ℚ E → k ≤ E → Invariant2 k τ → 0 < r →
@@ -37,18 +37,18 @@ def AuxiliaryUnitConstruction : Prop := ∀ (k E : TriBits) (p e m : ℕ) (v : R
     ∀ q ∈ s, ¬ q ∣ m * p ∧ ∃ w : RulePiece q, One w k ∧ (∀ b ∈ E, w.σ b = (τ ^ i q) b) ∧ ∀ φ ≠ K.val, w.ν (φ a) = 1
 def AuxiliaryUnitFromRelations : Prop := BoundedDegreeAlgebraicRelations → AuxiliaryUnitConstruction
 def FrobeniusPolynomialInterpolation : Prop := ∀ (n N : ℕ) (δ₀ : SquareMatrix n ℚ) (wt : ℂ → ℤ) (k : TriBits) (u : IsIntegralAutomorph → ℕ → SquareMatrix n ℤ), 0 < N → (minpoly ℚ δ₀).Separable →
-  FiniteDimensional ℚ k → (∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, b ∈ k ∧ ‖b‖ = 1 ∧ |wt b| ≤ 1 ∧ wt b⁻¹ = -wt b) →
+  FiniteDimensional ℚ k → (∀ b ∈ minpolyRootSet δ₀, b ∈ k ∧ ‖b‖ = 1 ∧ |wt b| ≤ 1 ∧ wt b⁻¹ = -wt b) →
   (∀ M, 0 < M → (∀ σ σ', Invariant2 k σ → Invariant2 k σ' → sameValueAt M (u (σ * σ') M) (u σ M * u σ' M)) ∧
     (∀ σ M', Invariant2 k σ → M' ∣ M → sameValueAt M' (u σ M') (u σ M)) ∧ ∃ E : TriBits, FiniteDimensional ℚ E ∧ ∀ σ, Invariant2 E σ → sameValueAt M (u σ M) 1) →
-  (∀ q (w : RulePiece q), ¬ q ∣ N → One w k → ∃ P : ℚ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, ‖aeval b P‖ = 1 ∧ w.ν (aeval b P) = w.ν q ^ wt b) ∧
+  (∀ q (w : RulePiece q), ¬ q ∣ N → One w k → ∃ P : ℚ[X], (∀ b ∈ minpolyRootSet δ₀, ‖aeval b P‖ = 1 ∧ w.ν (aeval b P) = w.ν q ^ wt b) ∧
     ∀ M, 0 < M → M.Coprime q → Eqv q M (aeval δ₀ P) (queryKey (u w.σ M))) →
-  ∀ p e (v : RulePiece p) τ, Invariant2 k τ → IsFrobeniusLike v e τ → ∃ P : ℚ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, ‖aeval b P‖ = 1 ∧ IsIntegral ℤ (p ^ e * aeval b P)) ∧
+  ∀ p e (v : RulePiece p) τ, Invariant2 k τ → IsFrobeniusLike v e τ → ∃ P : ℚ[X], (∀ b ∈ minpolyRootSet δ₀, ‖aeval b P‖ = 1 ∧ IsIntegral ℤ (p ^ e * aeval b P)) ∧
     ∀ M, 0 < M → M.Coprime p → Eqv p M (aeval δ₀ P) (queryKey (u τ M))
 def InterpolationFromUnits : Prop := VanishingSetReductionBound → AuxiliaryUnitConstruction → FrobeniusPolynomialInterpolation
 def ExistsWronskianGaloisScalar : Prop := ∀ (L : TriBits) (a : ℂ) (e : ℕ), Complex.I ∈ L → a ∈ L → FiniteDimensional ℚ L → 0 < e →
   (∀ σ, Invariant2 L σ → ∃ b, b ^ e = a ∧ σ b = b) → ∃ b ∈ L, b ^ e = a
 def PolynomialRootExtraction : Prop := ∀ n, ∃ c, 0 < c ∧ ∀ (δ : SquareMatrix n ℚ) (e N : ℕ), 0 < e → 0 < N → (minpoly ℚ δ).Separable → δ.det ≠ 0 →
-  (∀ (l : ℕ) [Fact l.Prime], ¬ l ∣ N → ∃ g : SquareMatrix n ℚ_[l], g ^ e = δ.map Rat.cast) → ∃ P : ℚ[X], aeval δ P ^ e = δ ^ c ∧ IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P
+  (∀ (l : ℕ) [Fact l.Prime], ¬ l ∣ N → ∃ g : SquareMatrix n ℚ_[l], g ^ e = δ.map Rat.cast) → ∃ P : ℚ[X], aeval δ P ^ e = δ ^ c ∧ IsMultiplicativeOnRoots (minpolyRootSet δ) P
 def RootExtractionImplication : Prop := PlaceExistenceHypothesis → VanishingSetReductionBound → ExistsWronskianGaloisScalar → PolynomialRootExtraction
 def PadicTorsionExponentBound : Prop := ∀ (n r : ℕ) [Fact r.Prime], ∃ c, 0 < c ∧ ∀ (ζ : SquareMatrix n ℚ_[r]) (e : ℕ), 0 < e → ζ ^ e = 1 → ζ ^ c = 1
 def FrobeniusGeneratedPowers : Prop := ∀ (k : TriBits) (c N : ℕ), FiniteDimensional ℚ k → 0 < c → 0 < N → ∃ c', 0 < c' ∧

@@ -25,7 +25,7 @@ theorem exists_decomp3 (a : OptimalSubvarietyInputs) (o : jNumeratorPoly2 D ℂ 
   exact ⟨_, flatten_eq_of_block_eq e this ▸ this⟩
 theorem det_composite_eq_pow_mul {q d : ℕ} (ε : Fin r → Fin q) (M : LieBlockAlgebraStatement) {lam : CoordinateFamily (g + r) →ₗ[ℂ] G D ℂ 2} (hl : ∀ T (s : G D ℂ 2), lam (Y e T s) = s)
     {fiberTranslationCentralizer : Vec2 g ℂ →ₗ[ℂ] Fin q → Vec2 n ℂ} (hm : ∀ b, (∀ t, fiberTranslationCentralizer b t ∈ G D ℂ 1) ∧
-      intMatrix_mulVec_eq_sum e ε (fiberTranslationCentralizer b) = fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) *ᵥ b) (K : Matrix (Fin d) (Fin B.D.n) ℂ) (C₁ : Matrix (Fin n) (Fin d) ℂ)
+      blockColumnSumMap e ε (fiberTranslationCentralizer b) = fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) *ᵥ b) (K : Matrix (Fin d) (Fin B.D.n) ℂ) (C₁ : Matrix (Fin n) (Fin d) ℂ)
     (T : CoordinateFamily (g + r)) {Γ : SquareMatrix n ℂ} {δ : SquareMatrix B.D.n ℂ} {γ : MatrixFamily g ℂ} (ha : hqMem3 ℂ e.α * Γ = δ * hqMem3 ℂ e.α)
     (hr : ∀ x ∈ G D ℂ 1, ∃ S, complexRho e (Γ *ᵥ x) = toSubmodule2 0 0 (γ * flattenMatrix e x) S) (h2 : ∀ s ∈ G D ℂ 2, Γ *ᵥ s = s) :
     LinearMap.det (hNLeMul3 e ε lam (K * hqMem3 ℂ e.α) T ∘ₗ liftToGenericFiber q Γ ∘ₗ complexParameters C₁ fiberTranslationCentralizer) =

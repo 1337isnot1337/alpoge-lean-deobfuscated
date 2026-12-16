@@ -59,19 +59,19 @@ theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) (a : ℝ) :
     have hValueNonzero : eisensteinSix z ≠ 0 := norm_pos_iff.1 (by linarith)
     exact div_ne_zero hValueNonzero (pow_ne_zero 3 s0)
   have pre := frame_reduction_with_inverse h0 hd hU hUSubset2 hinj hBaseNonzero hCompNonzero
-  have hGeneratorsSubset : (modularChart U).G ⊆ ((modularChart U).adjoin_eq_ev seq2).G :=
+  have hGeneratorsSubset : (modularChart U).G ⊆ ((modularChart U).adjoinComplex seq2).G :=
     fun g hg => mem_insert_of_mem _ (mem_insert_of_mem _ hg)
-  have u : ∀ {d : ℕ} {f : ℂ → ℝ}, ArithmeticCompatibleForms (modularChart U) d f → ArithmeticCompatibleForms ((modularChart U).adjoin_eq_ev seq2) d f :=
-    fun hf => hLambdaBounds.up (C := modularChart U) (D := (modularChart U).adjoin_eq_ev seq2) subset_rfl hGeneratorsSubset hf
-  have p2' : IsPolyMap ((modularChart U).adjoin_eq_ev seq2) 1 complex_rho_grade_two_blocks := fun l => u (two_pow_mono U l)
-  have hExtendedCondition : IsPolyMap ((modularChart U).adjoin_eq_ev seq2) 1 hComp10 := fun l => u (hStep16 U l)
-  have hThetaDegreeOne : IsPolyMap ((modularChart U).adjoin_eq_ev seq2) 1 seq2 :=
+  have u : ∀ {d : ℕ} {f : ℂ → ℝ}, ArithmeticCompatibleForms (modularChart U) d f → ArithmeticCompatibleForms ((modularChart U).adjoinComplex seq2) d f :=
+    fun hf => hLambdaBounds.up (C := modularChart U) (D := (modularChart U).adjoinComplex seq2) subset_rfl hGeneratorsSubset hf
+  have p2' : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 complex_rho_grade_two_blocks := fun l => u (two_pow_mono U l)
+  have hExtendedCondition : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 hComp10 := fun l => u (hStep16 U l)
+  have hThetaDegreeOne : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 seq2 :=
     complex_right_base_supplement.2 ⟨ArithmeticCompatibleForms.gen (mem_insert _ _), ArithmeticCompatibleForms.gen (mem_insert_of_mem _ (mem_insert _ _))⟩
   obtain ⟨hRealPart, gi⟩ := complex_right_base_supplement.1 p2'
   obtain ⟨hRealComponent, hImagComponent⟩ := complex_right_base_supplement.1 hThetaDegreeOne
   obtain ⟨hr, -⟩ := complex_right_base_supplement.1 (mul8 p2' (isPolyMap_const 0 c0))
-  have hCompatForms : ArithmeticCompatibleForms ((modularChart U).adjoin_eq_ev seq2) 2 h := sub2 (hr.mono (by norm_num)) (constantLift 2 _)
-  have hNormSqForm : ArithmeticCompatibleForms ((modularChart U).adjoin_eq_ev seq2) 2 nn := (hRealPart.mul hRealPart).add (gi.mul gi)
+  have hCompatForms : ArithmeticCompatibleForms ((modularChart U).adjoinComplex seq2) 2 h := sub2 (hr.mono (by norm_num)) (constantLift 2 _)
+  have hNormSqForm : ArithmeticCompatibleForms ((modularChart U).adjoinComplex seq2) 2 nn := (hRealPart.mul hRealPart).add (gi.mul gi)
   have c := isCompact_sublevel_add_inv (O := O) (K := K) (h := h) (nn := nn) hK hOSubsetK ch cn
     (fun z hz k => strict_bounds_of_pos h0 a hz.1 hz.2 k)
     (fun R => (isBounded_closedBall (x := (a : ℂ)) (r := 1 + R)).subset fun z hz => by
@@ -82,7 +82,7 @@ theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) (a : ℝ) :
       linarith)
   have hDerivOnU : ∀ z ∈ U, HasDerivAt seq2 (twoPiI * widthBound z * (hComp10 z * seq2 z * seq2 z / 3)) z :=
     fun z hz => hasDerivAt_rhoInv h0 (hUSubset2 hz) (hBaseNonzero z hz)
-  have ex : AuxiliaryFunctionData ((modularChart U).adjoin_eq_ev seq2) := by
+  have ex : AuxiliaryFunctionData ((modularChart U).adjoinComplex seq2) := by
     refine ⟨fun z => hComp10 z * seq2 z, fun z => seq2 z * seq2 z, fun z => complex_rho_grade_two_blocks z * complex_rho_grade_two_blocks z, (a : ℂ),
       ![fun z => (complex_rho_grade_two_blocks z * (starRingEnd ℂ) (seq2 z)).re, fun z => (complex_rho_grade_two_blocks z * (starRingEnd ℂ) (seq2 z)).im,
         fun z => (seq2 z * (starRingEnd ℂ) (seq2 z)).re],

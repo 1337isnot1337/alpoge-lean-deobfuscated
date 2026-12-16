@@ -67,12 +67,12 @@ def boundedDerivationRelationStatement : Prop := ForAllDifferentialAlgebras fun 
   (∀ t, flagWeightsSatisfy R (heightIndexData.ev (G t))) → (P.IsHomogeneous j ∧ ∀ t r, (Q t r).IsHomogeneous j) → IsDerivSystem heightIndexData G b P Q →
   ∃ P' Q', (productCoeff (A 40 R) P' ∧ ∀ t r, productCoeff (A 40 R) (Q' t r)) ∧ IsDerivSystem heightIndexData G b P' Q'
 
-def extendedDegree {n : ℕ} (K : ComplexSubfield) (q : ℕ) (α g : SquareMatrix n ℚ) : Prop := ∀ v (μ : ℂ), criterion_of_coordinate_denominators α *ᵥ v = μ • v → ∃ l, centralizerSet K q l ∧ criterion_of_coordinate_denominators g *ᵥ v = l • v
+def extendedDegree {n : ℕ} (K : ComplexSubfield) (q : ℕ) (α g : SquareMatrix n ℚ) : Prop := ∀ v (μ : ℂ), ratMatrixToComplex α *ᵥ v = μ • v → ∃ l, centralizerSet K q l ∧ ratMatrixToComplex g *ᵥ v = l • v
 def specialPointWitness (D : Datum2) (y : Vec2 D.n ℝ) := rowSchedule fun h : SpecialPointExpandingStabilizer ∧ D.IsSpecialPoint y => h.1 D y h.2
 def primeReductionCondition (D : Datum2) (y : Vec2 D.n ℝ) (K : ComplexSubfield) (α : SquareMatrix D.n ℚ) (N₀ c : ℕ) : Prop := ∀ Z N : ℕ, 2 ≤ Z → 0 < N → N ≤ 2 ^ Z →
   ∃ (l q : ℕ) (O : ValuationSubring ℂ), l.Prime ∧ Z < l ∧ ¬ l ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧ O.valuation (l : ℂ) < 1 ∧
     O.valuation (N₀ : ℂ) = 1 ∧ ∀ σ : ℂ ≃+* ℂ, ∃ g, DomainSizeBound D q g ∧ (modularAction D g y = y ∧ extendedDegree K q α g) ∧ ∀ i j,
-      O.valuation ((criterion_of_coordinate_denominators g * (D.bracket2 y).map σ : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - (D.bracket2 y).map σ) * criterion_of_coordinate_denominators g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O
+      O.valuation ((ratMatrixToComplex g * (D.bracket2 y).map σ : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - (D.bracket2 y).map σ) * ratMatrixToComplex g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O
 def scaledIntegralityTransitivity : Prop := ∀ D R y N₀, isBoundedDatum D R → fiberTranslationCentralizer D R y → 0 < N₀ → N₀ ≤ R → ∃ α, (Le R 80 fun q => 0 < q ∧ DomainSizeBound D q α) ∧ ReducedFourVertexData (A 80 R) α ∧
   specialPointWitness D y α ∧ Le R 80 (primeReductionCondition D y (ValuedField R) α N₀)
 def uniformLevelBound : Prop := ∀ D R, ∀ y ∈ D.X, isBoundedDatum D R → congruenceGeneration D 3 R → hasBoundedCoords ℝ R y → Le R 60 fun N₀ => ∃ Δ,
@@ -82,7 +82,7 @@ def offsetBound {κ : Type} (D : Datum2) (θ : Vec2 D.n ℝ → κ → ℂ) (p :
 section
 variable {D : Datum2} (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) (k R : ℕ)
 def BoundedScaledWronskianPowers (z : ℂ) : Prop := z ≠ 0 ∧ ∀ I : Fin (c.N + 1) → _, ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous ((c.N + 1) * k + 1) ∧
-  (∀ ν, flagWeightsSatisfy R (Q.coeff ν)) ∧ ∀ x ∈ D.X, z * LinearGroup.local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) x ^ k = eval (C.θ 3 x) Q
+  (∀ ν, flagWeightsSatisfy R (Q.coeff ν)) ∧ ∀ x ∈ D.X, z * LinearGroup.chartJetDet c (exceptionRateNNReal C ∘ I) x ^ k = eval (C.θ 3 x) Q
 def BoundedThetaProductExpansions (y : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop := ∃ M k', 0 < M ∧ 3 ∣ M ∧ HasLocalProductExpansion.LaurentPoly D M (C.θ M) k' ∧ k' + C.r M ≤ R ∧
   (∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ coeffBound2 R (offsetBound D (C.θ M)) ∧ HasBoundedProjectiveCoords R (C.θ M y) ∧ HasBoundedProjectiveCoords R (C.θ 3 y) ∧ ∀ i,
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) k (C.θ M) (fun x j => exceptionRateNNReal C i x ^ (k' - 1) * exceptionRateNNReal C j x) ∧

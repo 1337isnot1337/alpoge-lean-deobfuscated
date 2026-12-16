@@ -25,7 +25,7 @@ def EffectiveHeightBound2 : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t
   FixedLocusEmbedding D₀ (t₀ i) H₀ φ₀ c₀ → CutOutInWeight2 H₀ y' s₀ → FixedLocusEmbedding H₀ (s₀ j) H₁ φ₁ c₁ → e₁ * e₀ i = e₁ → (∀ b ∈ Intertwining2 ρ₀ a₀ φ₀, b * hMem8 e₁ = hMem8 e₁ * b) →
   PureShimuraBounds2.LatticeExpressionJoinBound.boundedPolynomialMatrixLift R ρ₀ backMap a₀ (reindexRat φ₀ y' + c₀) (φ₀ * φ₁) e₁ → ∃ c ≤ PureShimuraBounds2.A 23 R, ∀ D ι X t m ρ ψ a z e q α l e' H φ ι' s l', D.n ≤ n →
     AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → HasLocalFactorNetwork (m := m) ρ ψ a z (reindexRat ι y₀) t e X q → shareChannel ρ ψ a z ι ρ₀ backMap a₀ z₀ e₀ e X → neatCompatibleMonoid D X α →
-    l * α = α * t i → shift_invariant_of_le ρ ψ a (realSquareMatrix α) (e i) e' → hasBoundedDenominator X e' → FixedLocusEmbedding D l H φ (reindexRat (α * ι) c₀) → hasBoundedDenominator 1 φ → φ * ι' = α * ι * φ₀ →
+    l * α = α * t i → HasIntertwiningLift ρ ψ a (realSquareMatrix α) (e i) e' → hasBoundedDenominator X e' → FixedLocusEmbedding D l H φ (reindexRat (α * ι) c₀) → hasBoundedDenominator 1 φ → φ * ι' = α * ι * φ₀ →
     AdmissibleExtension H₀ H ι' X X → ExponentVector H ι' s₀ s → HasCompatibleGaloisLift H X (s j) l' → ∃ d, 0 < d ∧ d ≤ (X + 2) ^ c ∧ ∀ (N : ℕ) (g : SquareMatrix m ℤ) A, 0 < N →
       A = (fun x => reindexRat φ x + reindexRat (α * ι) c₀) '' W.IsTrivialOn H (realSquareMatrix l') → ∀ x ∈ A, ∀ x' ∈ A, sameValueAt (d * N) g 1 → (Transfer4.queryKey g)ᵀ * ψ * Transfer4.queryKey g = ψ →
       Transfer4.queryKey g * (1 - e') = 1 - e' → realSquareMatrix (Transfer4.queryKey g) * (doubledPeriodMatrix ρ z x * realSquareMatrix e') = doubledPeriodMatrix ρ z x' * realSquareMatrix e' * realSquareMatrix (Transfer4.queryKey g) →

@@ -13,7 +13,7 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup
 
 def OrbitFrameBaseLaw : Prop := TaggedCoordinateRenaming → ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U lam m => ∀ R : OrbitLineRealization S U lam m,
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ (m + 1))) a, Uniform2 (fun ω α => E α ω) →
-    orbitFrameCombination R E 1 a = S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) E a
+    orbitFrameCombination R E 1 a = S.primePowerCombination (indicatorWeight U) (m + 1) E a
 
 def FrameCombinationCongruence : Prop := ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U lam m => ∀ R : OrbitLineRealization S U lam m,
   ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ (m + 1)))

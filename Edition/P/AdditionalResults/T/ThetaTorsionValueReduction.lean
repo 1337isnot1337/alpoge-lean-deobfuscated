@@ -72,7 +72,7 @@ theorem exists_theta_fourth_power_relation {g : ℕ} (Q : riemannQuarticRelation
     simp only [survives, cellsFromWires, Pi.add_apply]
     push_cast
     field_simp]
-  simp [shift_invariant_of_le, logDeriv2, show hIdem4 0 = 1 by simp [hIdem4]]
+  simp [twistedTranslate, logDeriv2, show hIdem4 0 = 1 by simp [hIdem4]]
   ring
 
 omit [Fintype ι] [DecidableEq ι] in

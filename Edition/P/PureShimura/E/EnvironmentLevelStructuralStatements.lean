@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds
 open Matrix LatticeModel Datum2
 open Lie (isAutomorphismMatrix)
-open normProduct (GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel)
+open normProduct (GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] (e : Environment D 𝒞 p)
 variable {e} {L L' : ℕ} (a : LevelStructure2 e L) (N : ℕ) (a' : LevelStructure2 e L) (κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (U : LocalChart4 e)
 variable {a U} {φ : a.R →+* a.R} {k : ℕ} (I : inductionData a U φ k)
@@ -27,7 +27,7 @@ def UniversalChartLiftData : Prop := forAllLargePrimesEnv (degree18 := (PureShim
   (∃ U x, levelPowerOperator a U x ∧ ∀ (A : Type) [CommRing A] j ξ, IsAdicComplete (pIdeal p A) A → pairConsistencyIndicator e a j ξ → ∃! y : U.S →+* A, y.comp x = ξ ∧ y.comp U.j = j) ∧
   ∀ U x, levelPowerOperator a U x → (∀ (A : Type) [CommRing A] (y : U.S →+* A), IsHausdorff (pIdeal p A) A → (pIdeal p A).IsPrime →
       pairConsistencyIndicator e a (y.comp U.j) (y.comp x)) ∧
-    (∀ T, T = ⊤ ∨ normProduct.isAdaptedTripleBlock D.y₀ e.𝔱 T → ∀ z ∈ U.coefficientSpace, ∀ y ∈ D.scheme_bound_of_auxiliary_inputs T D.y₀, ∀ E f, a.On2 ((e.ι.comp z).comp x) y E → IsUnit (z f) →
+    (∀ T, T = ⊤ ∨ normProduct.isAdaptedTripleBlock D.y₀ e.𝔱 T → ∀ z ∈ U.coefficientSpace, ∀ y ∈ D.subspaceSlice T D.y₀, ∀ E f, a.On2 ((e.ι.comp z).comp x) y E → IsUnit (z f) →
       ∃ α E', ∃ z' : U.S →+* e.w.V, normProduct.IsAdmissibleIsogeny D e.r 3 T α ∧ z'.comp U.j = e.ι ∧ a.On2 (z'.comp x) (translateWitt α D.y₀) E' ∧ IsUnit (z' f)) ∧
     ∀ φ k, normProduct.Lift a φ → IsUnit (weightOneMinor e.H e.μ ((e.Φ a φ).map x)) → ∃ (J : LocalChart4 e) (I : inductionData a J φ k), ∃ π, IsUniversalChartMap I π x
 def HeckeTransferCompatibility : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 6)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ForAllCoprimeLevels e fun a => ForAllCoprimeLevels e fun b => (∀ η g β U x, SubmoduleModel D p β → Over a b η g β → levelPowerOperator a U x →
@@ -49,11 +49,11 @@ def AnnihilatingPolynomialExists : Prop := forAllLargePrimesEnv (degree18 := (Pu
   IsSplitGadget e N a a' κ α y (z.comp x) (z.comp x') (Γ.map z) → (∀ i, P.eval₂ x (x' (a'.t i)) = 0) ∧ ∀ i j, P.eval₂ x (Γ i j) = 0
 def EtaleFrameExists : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∃ F, EtaleIdentityChart e F
 def FrameStabilizerApproximation : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ F, EtaleIdentityChart e F → (∀ k, ∀ t ∈ frobeniusFixedTorus e, ∃ θ, ∃ t' ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ translateWitt θ D.y₀ = D.y₀ ∧
-  netParams e F * criterion_of_coordinate_denominators θ = netParams e (t' * F) ∧ tailComplementSum p k t' t) ∧ ∃ θ l, FormalCoordinateData e θ D.y₀ (netParams e F) l ∧ ∀ i, e.frobeniusOnValuationRing (l i) = l i
-def WeightProjectorWitnesses : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ F, EtaleIdentityChart e F → ∀ i, e.H.wt i ≠ 0 → e.H.wt i ⬝ᵥ e.μ = 0 → ∃ T θ' l, ∃ π : MatrixGroup e, ∃ y ∈ D.scheme_bound_of_auxiliary_inputs T D.y₀,
+  netParams e F * ratMatrixToComplex θ = netParams e (t' * F) ∧ tailComplementSum p k t' t) ∧ ∃ θ l, FormalCoordinateData e θ D.y₀ (netParams e F) l ∧ ∀ i, e.frobeniusOnValuationRing (l i) = l i
+def WeightProjectorWitnesses : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ F, EtaleIdentityChart e F → ∀ i, e.H.wt i ≠ 0 → e.H.wt i ⬝ᵥ e.μ = 0 → ∃ T θ' l, ∃ π : MatrixGroup e, ∃ y ∈ D.subspaceSlice T D.y₀,
   ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), normProduct.isAdaptedTripleBlock D.y₀ e.𝔱 T ∧ RestIndex e.H π i ∧ FormalCoordinateData e θ' y (g * netParams e F) l ∧
     (∃ j, RestIndex e.H π j ∧ IsUnit (l j ^ (2 * (p - 1)) - 1)) ∧ ∀ ν (u : e.Wˣ), IsKernelWeight e.H π i ν → e.frobeniusOnValuationRing u = u → ∃ θ, ∃ t ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧
-      netParams e F * criterion_of_coordinate_denominators θ = netParams e (t * F) ∧ tailComplementSum p 1 t (e.H.scale2 ν u) ∧ Commute θ θ' ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs T D.y₀, translateWitt θ x = x) ∧
+      netParams e F * ratMatrixToComplex θ = netParams e (t * F) ∧ tailComplementSum p 1 t (e.H.scale2 ν u) ∧ Commute θ θ' ∧ (∀ x ∈ D.subspaceSlice T D.y₀, translateWitt θ x = x) ∧
       ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 T α → Commute α θ
 def FrameDiagonalizationData : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 6)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ _ p _} e _ => ForAllCoprimeLevels e fun a => ∀ θ y (E : EnvironmentMatrix e) l ξ, ∀ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), a.On2 ξ y E → FormalCoordinateData e θ y (g * E) l →
   ∃ x, ∃ ε : MatrixGroup e, ∃ t ∈ FiniteGrowthAlgebra.T e.H (⊤ : Subring ℂ), ξ = e.ι.comp x ∧ isFiberwiseGroupValued e.H ε ∧ isWeightTriangular e.H e.μ ε ∧ netParams e ε = t * g ∧ ∀ G, IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x G →
@@ -61,7 +61,7 @@ def FrameDiagonalizationData : Prop := forAllLargePrimesEnv (degree18 := (PureSh
 def BaseFrameExists : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 7)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∃ E₀, firstRadius e E₀
 def EqualizerClosureProperties : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 19)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ k E₀, firstRadius e E₀ → (∀ g ∈ diagonalEqualizer e k E₀, ∀ g' ∈ diagonalEqualizer e k E₀, g * g' ∈ diagonalEqualizer e k E₀) ∧
   (∀ g ∈ frobeniusFixedGroup e.H e.μ e.frobeniusOnValuationRing, tailComplementSum p k g 1 ∨ g ∈ FiniteGrowthAlgebra.T e.H ⊤ → g ∈ diagonalEqualizer e k E₀) ∧ forAllLiftStructures e k fun {_ a _ _} I => ∀ z ∈ SampleDomain I E₀, ∀ θ y E (c : MatrixGroup e),
-    ∀ g ∈ frobeniusFixedGroup e.H e.μ e.frobeniusOnValuationRing, SubmoduleModel D p θ → translateWitt θ y = y → a.On2 ((e.ι.comp z).comp I.x) y E → E * criterion_of_coordinate_denominators θ = netParams e c * E →
+    ∀ g ∈ frobeniusFixedGroup e.H e.μ e.frobeniusOnValuationRing, SubmoduleModel D p θ → translateWitt θ y = y → a.On2 ((e.ι.comp z).comp I.x) y E → E * ratMatrixToComplex θ = netParams e c * E →
       tailComplementSum p k (g * I.e.map z * c) (I.e.map z) → g ∈ diagonalEqualizer e k E₀
 def EqualizerGeneratorExists : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 20)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ _ p _} e _ => ∀ k E₀, 0 < k → firstRadius e E₀ → ∀ i, e.H.wt i ≠ 0 → e.H.wt i ⬝ᵥ e.μ = 0 → ∃ h ∈ diagonalEqualizer e k E₀, ∃ π : MatrixGroup e,
   RestIndex e.H π i ∧ (∀ ν (u : e.Wˣ), IsKernelWeight e.H π i ν → e.frobeniusOnValuationRing u = u → tailComplementSum p 1 (h * e.H.scale2 ν u) (e.H.scale2 ν u * h)) ∧ ∃ (x : e.W) (v : Vec2 e.s.N e.W),
@@ -87,7 +87,7 @@ def TaggedIndexHeightBounds : Prop := forAllLargePrimesEnv (degree18 := (PureShi
 def TaggedIndexCharacterization : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 26)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ N β, SubmoduleModel D p β → (∀ α, IsInvariantFamily e N α (translateWitt β D.y₀) → IsBoundedIsogeny D D (p ^ (2 * N)) α → normProduct.Eqv p 3 α 1 →
     TaggedIndex e N α (translateWitt β D.y₀)) ∧ ∀ α α', TaggedIndex e N α (translateWitt β D.y₀) → TaggedIndex e N α' (translateWitt β D.y₀) → ForAllCoprimeLevels e fun b => ForAllCoprimeLevels e fun b' => ∀ ξ baseHom2 (E E' : EnvironmentMatrix e)
       (g : SquareMatrix e.s.N e.w.V), b.On2 ξ (translateWitt α (translateWitt β D.y₀)) E → b'.On2 baseHom2 (translateWitt α' (translateWitt β D.y₀)) E' → IsUnit g →
-      E' * criterion_of_coordinate_denominators α' = g.map e.w.V.subtype * E * criterion_of_coordinate_denominators α → ∃ γ ∈ D.level2 3, α' = normProduct.queryKey γ.1 * α
+      E' * ratMatrixToComplex α' = g.map e.w.V.subtype * E * ratMatrixToComplex α → ∃ γ ∈ D.level2 3, α' = normProduct.queryKey γ.1 * α
 def LiftDifferenceAdjusted : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 27)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ForAllCoprimeLevels e fun {L} a => ∀ a₁ ∈ e.𝒜 L, ∀ a₂ ∈ e.𝒜 L, ∀ N, ∀ κ₁ ∈ levelCongruenceSet D p 3, ∀ κ₂ ∈ levelCongruenceSet D p 3,
   ∀ (U : LocalChart4 e) x x₁ x₂ (Γ g : SquareMatrix e.s.N U.S), IsUnit g → QuasiperiodicLift a N a₁ κ₁ U x x₁ Γ → QuasiperiodicLift a N a₂ κ₂ U x x₂ (g * Γ) →
     exponentialTransportMatrix e 0 a₁ a₂ (κ₂ * κ₁⁻¹) U.j x₁ x₂ g

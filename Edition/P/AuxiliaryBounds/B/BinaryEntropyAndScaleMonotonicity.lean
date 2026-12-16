@@ -48,7 +48,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates.Field.Quanti
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem AdmissibleScale.mono39 {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet} {c c' : ℕ} (hcc : c ≤ c') {sc : InfiniteDepthScaling}
+theorem AdmissibleScale.mono39 {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet} {c c' : ℕ} (hcc : c ≤ c') {sc : InfiniteDepthScaling}
     {g : ExtendedGridPoint} {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {G₀ e₀ ε₀ : ℝ} (h : G.AdmissibleScale w c' sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) :
     G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀ := by
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]

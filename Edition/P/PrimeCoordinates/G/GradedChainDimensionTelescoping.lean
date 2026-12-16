@@ -20,16 +20,16 @@ private theorem multiIndex_coord_le (m : WittMultiIndex n) (k : Fin 3) : m.1 k �
   have h := sum_exponents_eq_degree m
   rw [Fin.sum_univ_three] at h
   fin_cases k <;> simp <;> omega
-private theorem mem_chain_iff {i : ℕ} {x : WittMultiIndex n → M.W} : x ∈ (chain_of_normal P n i).1 ↔ x ∈ (P.E n).1 ∧
+private theorem mem_chain_iff {i : ℕ} {x : WittMultiIndex n → M.W} : x ∈ (thresholdStepSubmodule P n i).1 ↔ x ∈ (P.E n).1 ∧
     ∀ m : WittMultiIndex n, (fun _ => x m) ∈ (P.c.z.step (P.c.R - m.1 0 + if m.1 0 < i then 1 else 0)).1 := by
-  rw [chain_of_normal, SubmoduleModel.Sub.val_inf, Submodule.mem_inf, mem_sigmaTensor_iff]
+  rw [thresholdStepSubmodule, SubmoduleModel.Sub.val_inf, Submodule.mem_inf, mem_sigmaTensor_iff]
 
-theorem plane_space_le_stage_zero : P.E n ≤ chain_of_normal P n 0 := fun x hx =>
+theorem plane_space_le_stage_zero : P.E n ≤ thresholdStepSubmodule P n 0 := fun x hx =>
   (mem_chain_iff P).2 ⟨hx, fun m => by simpa using ((mem_E_iff P).1 hx).1 m⟩
-theorem terminal_stage_zero_face {x : WittMultiIndex n → M.W} (hx : x ∈ (chain_of_normal P n (n + 1)).1) {m : WittMultiIndex n} (hm : m.1 0 = 0) :
+theorem terminal_stage_zero_face {x : WittMultiIndex n → M.W} (hx : x ∈ (thresholdStepSubmodule P n (n + 1)).1) {m : WittMultiIndex n} (hm : m.1 0 = 0) :
     x m = 0 := by
   simpa [hm, P.c.int.2.2, funext_iff] using ((mem_chain_iff P).1 hx).2 m
-theorem degree_zero_terminal_eq_bot : chain_of_normal P 0 1 = ⊥ := eq_bot_iff.2 fun _ hx => (Submodule.mem_bot K).2 <| funext fun m =>
+theorem degree_zero_terminal_eq_bot : thresholdStepSubmodule P 0 1 = ⊥ := eq_bot_iff.2 fun _ hx => (Submodule.mem_bot K).2 <| funext fun m =>
     terminal_stage_zero_face P hx (Nat.le_zero.1 (multiIndex_coord_le m 0))
 theorem restrict_up_zero_mem {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) (h₁ : g 1 = Pi.single 0 1) {z : M.F}
     {R : ℕ} {x : WittMultiIndex (n + 1) → M.W} (hx : x ∈ (transformedStepSubmodule g z R (n + 1)).1) (h₀ : ∀ m, m.1 0 = 0 → x m = 0) :
@@ -43,15 +43,15 @@ theorem restrict_up_zero_mem {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) (
   refine ⟨y ∘ up 1, (mem_sigmaTensor_iff _ _).2 fun m => ?_, ?_⟩
   · simpa [up_apply] using (mem_sigmaTensor_iff _ _).1 hy (up 1 m)
   · rw [hq, arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.nonsing_inv_mul g hg.isUnit, homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
-theorem terminal_dim_le_prev_plane_dim : size2 (chain_of_normal P (n + 1) (n + 2)) ≤ size2 (P.E n) := by
-  have hChainInfComapBot : chain_of_normal P (n + 1) (n + 2) ⊓ SubmoduleModel.Sub.comap2 (selectionMatrix K (up (n := n) 0)) ⊥ = ⊥ := by
+theorem terminal_dim_le_prev_plane_dim : size2 (thresholdStepSubmodule P (n + 1) (n + 2)) ≤ size2 (P.E n) := by
+  have hChainInfComapBot : thresholdStepSubmodule P (n + 1) (n + 2) ⊓ SubmoduleModel.Sub.comap2 (selectionMatrix K (up (n := n) 0)) ⊥ = ⊥ := by
     refine eq_bot_iff.2 fun x hx => (Submodule.mem_bot K).2 (funext fun m => ?_)
     obtain ⟨hA, h0⟩ := Submodule.mem_inf.1 hx
     by_cases hm : m.1 0 = 0
     · exact terminal_stage_zero_face P hA hm
     · obtain ⟨m', rfl⟩ := exists_up_of_ne_zero hm
       exact congrFun ((arithmeticAction_selection_apply _ x).symm.trans ((Submodule.mem_bot K).1 h0)) m'
-  have hle : (chain_of_normal P (n + 1) (n + 2)).map (selectionMatrix K (up (n := n) 0)) ≤ P.E n := by
+  have hle : (thresholdStepSubmodule P (n + 1) (n + 2)).map (selectionMatrix K (up (n := n) 0)) ≤ P.E n := by
     rintro _ ⟨x, hx, rfl⟩
     rw [arithmeticAction_selection_apply]
     obtain ⟨hE, hc⟩ := (mem_chain_iff P).1 hx
@@ -83,7 +83,7 @@ theorem line_family_chart_and_value (v : Fin (primeFieldProjectivePoints p K).ca
   induction t using OnePoint.rec with
   | infty => exact ⟨-1, by rw [hg']; ext k; fin_cases k <;> simp [directionMatrix, chartMatrix, embed2], hz⟩
   | coe s => exact ⟨1, by rw [hg']; ext k; fin_cases k <;> simp [directionMatrix, chartMatrix, embed2, Algebra.algebraMap_eq_smul_one], hz⟩
-theorem projected_slice_mem_slot_degree {i : ℕ} (hi : i ≤ n) {x : WittMultiIndex n → M.W} (hx : x ∈ (chain_of_normal P n i).1) {π}
+theorem projected_slice_mem_slot_degree {i : ℕ} (hi : i ≤ n) {x : WittMultiIndex n → M.W} (hx : x ∈ (thresholdStepSubmodule P n i).1) {π}
     (hπ : IsCellProjection P.c (P.c.R - i) π) : (fun r => π (x (slice (finRotate 3) (Nat.sub_le n i) r))) ∈
       (slotDegree (joinedRays P) (gradedComponent P.c (P.c.R - i)) i (n - i + 1)).1 := by
   have hd := Nat.sub_le n i
@@ -106,12 +106,12 @@ theorem projected_slice_mem_slot_degree {i : ℕ} (hi : i ≤ n) {x : WittMultiI
   · funext k
     rw [← Function.comp_apply (f := x), hs]
     simp [arithmeticAction_apply, map_sum]
-theorem stage_dim_le_next_add_slot_dim {i : ℕ} (hi : i ≤ n) : size2 (chain_of_normal P n i) ≤ size2 (chain_of_normal P n (i + 1)) +
+theorem stage_dim_le_next_add_slot_dim {i : ℕ} (hi : i ≤ n) : size2 (thresholdStepSubmodule P n i) ≤ size2 (thresholdStepSubmodule P n (i + 1)) +
     size2 (slotDegree (joinedRays P) (gradedComponent P.c (P.c.R - i)) i (n - i + 1)) := by
   obtain ⟨π, hπ⟩ := exists_projection P.c (P.c.R - i)
   have hd := Nat.sub_le n i
-  have hChainInf : chain_of_normal P n i ⊓ (productSub fun _ : Fin (n - i + 1) =>
-      P.c.z.step ((P.c.R : ℝ) - (i : ℕ) + 1)).comap2 (selectionMatrix K (slice (finRotate 3) hd)) ≤ chain_of_normal P n (i + 1) := by
+  have hChainInf : thresholdStepSubmodule P n i ⊓ (productSub fun _ : Fin (n - i + 1) =>
+      P.c.z.step ((P.c.R : ℝ) - (i : ℕ) + 1)).comap2 (selectionMatrix K (slice (finRotate 3) hd)) ≤ thresholdStepSubmodule P n (i + 1) := by
     intro x hx
     obtain ⟨hc, hz⟩ := Submodule.mem_inf.1 hx
     rw [SubmoduleModel.Sub.mem_comap2, arithmeticAction_selection_apply, mem_sigmaTensor_iff] at hz
@@ -122,7 +122,7 @@ theorem stage_dim_le_next_add_slot_dim {i : ℕ} (hi : i ≤ n) : size2 (chain_o
       obtain ⟨r, rfl⟩ := exists_slice_of_third_eq (finRotate 3) hd (m := m) (by rw [show (finRotate 3) 2 = 0 from rfl]; omega)
       simpa [h] using hz r
     · simpa [show m.1 0 < i + 1 ↔ m.1 0 < i by omega] using hm m
-  have hle : (chain_of_normal P n i).map (selectionMatrix K (slice (finRotate 3) hd)) ≤ slotDegree (joinedRays P) (gradedComponent P.c (P.c.R - i)) i (n - i + 1) ⊔
+  have hle : (thresholdStepSubmodule P n i).map (selectionMatrix K (slice (finRotate 3) hd)) ≤ slotDegree (joinedRays P) (gradedComponent P.c (P.c.R - i)) i (n - i + 1) ⊔
         productSub fun _ : Fin (n - i + 1) => P.c.z.step ((P.c.R : ℝ) - (i : ℕ) + 1) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [arithmeticAction_selection_apply]
@@ -150,9 +150,9 @@ private theorem sum_range_antidiagonal_reindex (n : ℕ) (f : ℕ → ℕ → �
   rw [Finset.sum_range_diag_flip]
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [show n + 1 - i = n - i + 1 by simp at hi; omega]
-theorem plane_dim_le_terminal_add_sum (n : ℕ) : size2 (P.E n) ≤ size2 (chain_of_normal P n (n + 1)) +
+theorem plane_dim_le_terminal_add_sum (n : ℕ) : size2 (P.E n) ≤ size2 (thresholdStepSubmodule P n (n + 1)) +
     ∑ d ∈ Finset.range (n + 1), size2 (P.weightedBoxSum.step ((p ^ 2 + p + 1) * P.c.R - d)) := by
-  have hDimChainBound : ∀ k ≤ n + 1, size2 (P.E n) ≤ size2 (chain_of_normal P n k) +
+  have hDimChainBound : ∀ k ≤ n + 1, size2 (P.E n) ≤ size2 (thresholdStepSubmodule P n k) +
       ∑ i ∈ Finset.range k, size2 (slotDegree (joinedRays P) (gradedComponent P.c (P.c.R - i)) i (n - i + 1)) := fun k hk => by
     induction k with
     | zero => simpa using dim_strictMono.monotone (plane_space_le_stage_zero P)

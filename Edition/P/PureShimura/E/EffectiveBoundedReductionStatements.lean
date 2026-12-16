@@ -14,7 +14,7 @@ namespace PureShimura2.Lattice3.Q
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j n : ℕ} {v : Place2 p} {V : ValuationSubring ℂ}
 theorem exists_projector {ℱ : ℕ → ℕ} (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) {D : Datum2} {R₀} (s₀ : PureShimuraBounds2.isBoundedDatum D R₀) : ∃ E, KernelProjector D E ∧ PureShimuraBounds2.M.setB (ℱ R₀) fun _ v => IsEquivariantProjection v E := by
   obtain ⟨e, hElementCondition, al, cm, -⟩ := hIdempotentExists D
@@ -23,7 +23,7 @@ theorem exists_projector {ℱ : ℕ → ℕ} (hIdempotentExists : scaleFactor5.A
   have hComplexMapMulVec : ∀ y, r e *ᵥ permutationTags y = permutationTags (e *ᵥ y) := fun y => funext fun i => (Complex.ofRealHom.map_mulVec e y i).symm
   replace hSquareAux : ∀ x, r e * ad D.L ℂ x = ad D.L ℂ (r e *ᵥ x) ∧ ad D.L ℂ x * r e = ad D.L ℂ (r e *ᵥ x) := hSquareAux
   obtain ⟨k, a, Z, a1, hOneLeZ2, hZSpec⟩ := (en D R₀ e s₀ hElementCondition).2
-  replace hZSpec : r e = ∑ i, a i • criterion_of_coordinate_denominators (queryKey (Z i)) := hZSpec
+  replace hZSpec : r e = ∑ i, a i • ratMatrixToComplex (queryKey (Z i)) := hZSpec
   refine ⟨1 - r e, ⟨fun x => ?_, by rw [sub_mul, one_mul, mul_sub, mul_one, ← map_mul, sq, sub_self, sub_zero], fun d α h => ?_⟩,
     PureShimuraBounds2.M.valData_mono_imp (PureShimuraBounds2.M.valData_forall fun i => PureShimuraBounds2.M.valData_mem (a1 i)) fun p v _ h => ⟨sub_mem (one_mem _) (by
       rw [hZSpec]; exact sum_mem fun i _ => mem_integralMatrices_iff.2 fun s t => mul_mem (h i) (mem_integralMatrices_iff.1 (intCast_mem_integralMatrices _) s t)), fun C σ y y' u j N m hPos13 c => ?_⟩⟩
@@ -39,7 +39,7 @@ theorem exists_projector {ℱ : ℕ → ℕ} (hIdempotentExists : scaleFactor5.A
   · obtain ⟨β, -, -, b⟩ := exists_inverse_denomIso h
     have := congrArg r (cm (realMatrix α) ⟨⟨isUnit_det_of_right_inverse ((ratMatrixToReal_mul α β).symm.trans (by rw [b]; exact realMatrix_one)),
       hasHomogeneousRepresentation_map (Rat.castHom ℝ) h.2.1.1⟩, h.2.1.2⟩)
-    rw [map_mul, map_mul, show r (realMatrix α) = criterion_of_coordinate_denominators α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this
+    rw [map_mul, map_mul, show r (realMatrix α) = ratMatrixToComplex α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this
     rw [mul_sub, sub_mul, this, mul_one, one_mul]
   · rw [mul_sub, sub_mul, mul_one, one_mul, sub_sub_sub_cancel_left, hZSpec, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_induction _ (Db v j) (fun _ _ => Db.add) pDivisible_zero fun i _ => ((pDivisible_sub_of_congr (sameValueAt_of_dvd c (sameValueAt_symm
@@ -51,7 +51,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.P hiding affineLineGrading
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
   {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n}
 theorem galois_fixed_field_fixes_point {S R} (z₀ : PureShimuraBounds2.M.Z S R o C 3 m) (σ : ℂ ≃+* ℂ) (f : ∀ a ∈ PureShimuraBounds2.M.boundedAlgField R, σ a = a) (x' : T.X) (k : m.CoordinatesIn (PureShimuraBounds2.M.boundedAlgField R) x') : GaloisCompatibleAt C o m x' σ :=
@@ -152,7 +152,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.P hiding affineLineGrading
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
   {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n}
 open PureShimura2.normProduct (LocalAlgebraicChart IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible)
@@ -248,7 +248,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.P hiding affineLineGrading
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
   {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n}
 theorem torsion_reduction_effective {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (inj : GoodPointStatement) (framework_mem_of_intertwine : exists_adapted_valuation_of_chart) (progression2 : BoundedWeightEigenbasis) (t1 : DiagonalTorsionMultiplicative) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S)
@@ -308,7 +308,7 @@ namespace PureShimura2.Lattice3.polynomialGrowthLiftSubring
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel PureShimura2.ModPFrobenius PureShimura2.Lattice3.Q MvPowerSeries
 open PureShimura2.Lattice3.P hiding affineLineGrading
 open PureShimura2.LinearGroup (queryKey congr_refl2 sameValueAt_symm correspondenceOfDatum)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv criterion_of_coordinate_denominators translateWitt)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv ratMatrixToComplex translateWitt)
 variable {D : Datum2} {p d : ℕ} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g : T.G} {s : ℂˣ} {x : T.X}
   {Φ : IsIntegralAutomorph T} {I : LayeredIndex m} {τ : ExponentVector T} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ}
 theorem exists_bounded_dual_coordinates {ℱ : ℕ → ℕ} (isGrowth : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) {n R} {ι : Type} [Fintype ι] (e : Module.Basis ι ℂ (Vec2 n ℂ)) (a : ∀ i j, PureShimuraBounds2.flagWeightsSatisfy R (e i j))
@@ -384,14 +384,14 @@ theorem basepoint_split_reduction_effective {ℱ : ℕ → ℕ} {S : Scheme2} (i
     exact (map_mul _ _ _).trans_lt (mul_lt_one_of_lt_of_le (by rw [pow_one]; exact v.lt) ((v.V.valuation_le_one_iff _).2 (mem_integralMatrices_iff.1 t a b)))
   rw [hN (_ - _) a b, ← inv_div (σ π)]
   refine v.V.valuation.map_sum_lt one_ne_zero fun j _ => (map_mul _ _ _).trans_lt (mul_lt_one_of_lt_of_le
-    (fin ρ (g := criterion_of_coordinate_denominators (o.mat θ)) (g' := criterion_of_coordinate_denominators (o.mat θ⁻¹)) (fun i a => (hFinalCond i a).1) (hEntryValLtOne ?_) (hasHomogeneousRepresentation_map (Rat.castHom ℂ) hθ.2.1.1) (by rw [← rat_cast_int_matrix_mulVec, mat_mul_mat_inv, rat_cast_single_one])
+    (fin ρ (g := ratMatrixToComplex (o.mat θ)) (g' := ratMatrixToComplex (o.mat θ⁻¹)) (fun i a => (hFinalCond i a).1) (hEntryValLtOne ?_) (hasHomogeneousRepresentation_map (Rat.castHom ℂ) hθ.2.1.1) (by rw [← rat_cast_int_matrix_mulVec, mat_mul_mat_inv, rat_cast_single_one])
       (fun _ => mulVec_fixed_on_span hW (ρ.tor _)) e₂ (fun j => eigenvalue_close_of_matrix_close hP (eg s' θ Θ _ pb f₂ (d₂ Θ pb)) hComparison (j.cast o.can.2.symm)) ?_ (fun x t k a => ?_) j a)
     ((v.V.valuation_le_one_iff _).2 (hFinalCond j b).2))
   · have t : o.mat θ - queryKey (u (p ^ (2 * i + 1))) = (p : ℚ) • (((p ^ (2 * i) : ℕ) : ℚ) / d) • queryKey W := by
       rw [(eq_inv_smul_iff₀ (Nat.cast_ne_zero.2 hθ.1.ne')).2 q, smul_smul, smul_smul]; congr 1; push_cast; ring
     refine ((pDivisible_sub_of_congr (show sameValueAt (p ^ 1) (u p) (u (p ^ (2 * i + 1))) by
       rw [pow_one]; exact action_entry_compatible n p _ (pow_pos hp.pos _) (dvd_pow_self p (2 * i).succ_ne_zero))).add
-      (Db.neg2 ⟨_, hOrderAux (ratCast_mem2 hp k _) (hBoxOrth W), ((congrArg criterion_of_coordinate_denominators t).trans (cast_nat_smul _ _)).trans (by rw [pow_one]; rfl)⟩)).of_dist_le2 ?_
+      (Db.neg2 ⟨_, hOrderAux (ratCast_mem2 hp k _) (hBoxOrth W), ((congrArg ratMatrixToComplex t).trans (cast_nat_smul _ _)).trans (by rw [pow_one]; rfl)⟩)).of_dist_le2 ?_
     rw [ratMatrixCast_sub]; abel
   · refine (pow_eq_one_iff_of_nonneg zero_le (Nat.sub_ne_zero_of_lt hp.one_lt)).1 ?_
     rw [← map_pow, div_pow, ← map_pow, hπ, map_neg, map_natCast, div_self (neg_ne_zero.2 p0), map_one]

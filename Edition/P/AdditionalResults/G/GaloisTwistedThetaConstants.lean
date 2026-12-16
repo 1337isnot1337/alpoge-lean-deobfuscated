@@ -189,7 +189,7 @@ theorem exists_half_shift_ne_zero (s : CellAssignment Ω) (a : RatCharSpace (Fin
   refine ⟨hpq2 b, r_smul_torsion_mem two_ne_zero b, fun e => hb ?_⟩
   have : ((2 : ℕ) : ℝ) • (2 : ℝ)⁻¹ • withTensor a + point2 b = withTensor (a + hpq2 b) := by
     ext i <;> simp [withTensor, point2, hpq2]
-  simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, this, e, mul_zero, Pi.zero_apply]
+  simp only [Transcendence.K.scaledTranslatedThetaChar, translateWitt, this, e, mul_zero, Pi.zero_apply]
 
 theorem twisted_theta_nonvanishing (d : 2 ∣ r) (z : r ≠ 0) (s : CellAssignment Ω) {k t : ℤ} (h : k = 1 + (2 : ℕ) * t) :
     HoldsOnEveryCoset fun b : LayeredIndex (Fin g) r => thetaChar Ω (withTensor (scaleSecond k (hpq2 b))) ≠ 0 := fun b => by

@@ -86,7 +86,7 @@ theorem section_eq_zero_of_torsion_vanishing {r : ℕ} (h : IsWeightedAutomorphi
   have h₀ : 16 * k * r ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul M₀)
   obtain ⟨l, hl⟩ := h.exists_torsion_representation X.siegelProof (Even.mul_right (by decide) k) h₀ dvd_rfl F₀
   refine hl (z _ (map_nsmul_eq_zero_of_dvd ?_ (dvd_mul_right _ c)))
-  rw [mul_comm, mul_smul, torsion_of_smooth_case, nsmul_inv_cast_smul h₀, X.exponent]
+  rw [mul_comm, mul_smul, scaledShiftPoint, nsmul_inv_cast_smul h₀, X.exponent]
 
 theorem exists_preimage_galois_value (σ : Γ) (M₀ : M ≠ 0) {x' : V (Fin g)} (h : X.map (M • x') = 0) : ∃ x, X.map (M • x) = 0 ∧
     ∀ F F', X.IntertwinesGalois σ F F' → F' x' = σ.1 (F x) := by

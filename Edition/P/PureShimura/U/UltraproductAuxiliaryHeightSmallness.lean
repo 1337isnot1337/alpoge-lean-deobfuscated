@@ -168,7 +168,7 @@ lemma exists_polynomial_simple_root {k : Type} [Field k] [CharZero k] (ρ : K �
     (h : Q.eval₂ (aeval fun q : R => q.1.1 : _ →ₐ[ℚ] K) (z * g ^ r) = 0) :
     Q.eval₂ (aeval fun q : R => ρ q.1 : _ →ₐ[ℚ] k) (ρ z * ev (fun q : L => ρ q) g ^ r) = 0 := by
   have e : ∀ (F : Type) [Field F] [CharZero F] (y : Option L → F), aeval y (Q.eval₂ (rename fun q : R => some q.1).toRingHom
-      (X none * rename some (right_base_of_compatible_forms L g) ^ r)) = Q.eval₂ (aeval fun q : R => y q.1 : _ →ₐ[ℚ] F) (y none * ev (y ∘ some) g ^ r) :=
+      (X none * rename some (aevalPreimage L g) ^ r)) = Q.eval₂ (aeval fun q : R => y q.1 : _ →ₐ[ℚ] F) (y none * ev (y ∘ some) g ^ r) :=
     fun F _ _ y => by
     refine (Polynomial.hom_eval₂ _ _ (aeval y).toRingHom _).trans ?_
     congr 1

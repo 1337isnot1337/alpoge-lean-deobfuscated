@@ -54,7 +54,7 @@ theorem intMatrixCast_co (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (o
   rfl
 
 theorem sections_eq_iInf_branchSpace (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (one : ∀ v, (mappedLift v).det = 1) (e : ℕ) :
-    D.product_le_sections e = (lam D.z D.R).comap2 (intMatrixCast K (co mappedLift D.R e)) := by
+    D.sectionSubmodule e = (lam D.z D.R).comap2 (intMatrixCast K (co mappedLift D.R e)) := by
   have key : ∀ x : Fin e → M.W, x ∈ ((lam D.z D.R).comap2 (intMatrixCast K (co mappedLift D.R e))).1 ↔
       ∀ v, x ∈ ((jetStepSpace (D.z v) (D.R v)).comap2 (truncInvSymPow (D.g v) (2 * D.R v) e)).1 := fun x => by
     simp only [SubmoduleModel.Sub.mem_comap2, lam, jetStepSpace, LocalModels.mem_sigmaTensor_iff, Sigma.forall, act2, LinearMap.coe_mk,

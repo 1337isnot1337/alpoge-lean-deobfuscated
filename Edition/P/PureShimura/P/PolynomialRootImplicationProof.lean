@@ -23,7 +23,7 @@ theorem polynomial_root_implication_holds : polynomialRootImplication := fun hAr
   have hProdNe : δ.charpoly * (X ^ 2 - C (-1)) ≠ 0 := (δ.charpoly_monic.mul (monic_X_pow_sub_C _ two_ne_zero)).ne_zero
   have dg : (δ.charpoly * (X ^ 2 - C (-1))).natDegree ≤ n + 2 := natDegree_mul_le.trans_eq (by
     rw [charpoly_natDegree_eq_dim, Fintype.card_fin, natDegree_X_pow_sub_C])
-  have ch : ∀ a ∈ mem_roots_map_of_eval_eq_zero δ, aeval a δ.charpoly = 0 := fun a => norm_charpoly_root_le (aeval_self_charpoly δ)
+  have ch : ∀ a ∈ minpolyRootSet δ, aeval a δ.charpoly = 0 := fun a => norm_charpoly_root_le (aeval_self_charpoly δ)
   generalize hf : δ.charpoly * (X ^ 2 - C (-1)) = f at hProdNe dg
   have it : ∀ a ∈ f.rootSet ℂ, IsIntegral ℚ a := fun a m => IsAlgebraic.isIntegral ⟨f, hProdNe, (mem_rootSet.1 m).2⟩
   haveI := finiteDimensional_adjoin it
@@ -31,16 +31,16 @@ theorem polynomial_root_implication_holds : polynomialRootImplication := fun hAr
     (finrank_adjoin_le_pow2 (n + 2) (f.aroots ℂ).toFinset fun a m => ⟨it a m, (natDegree_le_of_dvd (minpoly.dvd ℚ a (mem_rootSet.1 m).2) hProdNe).trans dg⟩).trans
       (Nat.pow_le_pow_right (by omega) ((Multiset.toFinset_card_le _).trans ((card_roots' _).trans (natDegree_map_le.trans dg))))
   have st : ∀ σ : IsIntegralAutomorph, ∀ x ∈ adjoin ℚ (f.rootSet ℂ), σ x ∈ adjoin ℚ (f.rootSet ℂ) := fun σ =>
-    (adjoin_le_iff (T := (adjoin ℚ (f.rootSet ℂ)).comap (paired_bounds_of_height_and_growth σ))).2 fun a m => subset_adjoin _ _ (mem_rootSet_of_galois σ m)
+    (adjoin_le_iff (T := (adjoin ℚ (f.rootSet ℂ)).comap (asRatAlgebraEnd σ))).2 fun a m => subset_adjoin _ _ (mem_rootSet_of_galois σ m)
   have hIMem : Complex.I ∈ adjoin ℚ (f.rootSet ℂ) := subset_adjoin _ _ (mem_rootSet.2 ⟨hProdNe, by simp [← hf]⟩)
-  have hEigMem : ∀ a ∈ mem_roots_map_of_eval_eq_zero δ, a ∈ adjoin ℚ (f.rootSet ℂ) := fun a m => subset_adjoin _ _ (mem_rootSet.2 ⟨hProdNe, by
+  have hEigMem : ∀ a ∈ minpolyRootSet δ, a ∈ adjoin ℚ (f.rootSet ℂ) := fun a m => subset_adjoin _ _ (mem_rootSet.2 ⟨hProdNe, by
     rw [← hf, map_mul, ch a m, zero_mul]⟩)
   generalize adjoin ℚ (f.rootSet ℂ) = L at *
-  have sp : ∀ a ∈ mem_roots_map_of_eval_eq_zero δ, a ∈ spectrum ℂ (δ.map (algebraMap ℚ ℂ)) := fun a m => Matrix.mem_spectrum_iff_isRoot_charpoly.2 (by
+  have sp : ∀ a ∈ minpolyRootSet δ, a ∈ spectrum ℂ (δ.map (algebraMap ℚ ℂ)) := fun a m => Matrix.mem_spectrum_iff_isRoot_charpoly.2 (by
     rw [charpoly_map, IsRoot, eval_map_algebraMap, ch a m])
-  have a0 : ∀ a ∈ mem_roots_map_of_eval_eq_zero δ, a ≠ 0 := fun a m z => (spectrum.zero_mem_iff ℂ).1 (z ▸ sp a m)
+  have a0 : ∀ a ∈ minpolyRootSet δ, a ≠ 0 := fun a m z => (spectrum.zero_mem_iff ℂ).1 (z ▸ sp a m)
     (((isUnit_iff_isUnit_det δ).2 d.isUnit).map (algebraMap ℚ ℂ).mapMatrix)
-  have ex : ∀ a ∈ mem_roots_map_of_eval_eq_zero δ, ∃ b ∈ L, b ^ e = a ^ n.factorial := fun a m => hArgC L _ e hIMem (pow_mem (hEigMem a m) _) ‹_› e0 fun τ t => by
+  have ex : ∀ a ∈ minpolyRootSet δ, ∃ b ∈ L, b ^ e = a ^ n.factorial := fun a m => hArgC L _ e hIMem (pow_mem (hEigMem a m) _) ‹_› e0 fun τ t => by
     haveI : Finite {b : ℂ | b ^ e = a} := (nthRoots e a).finite_toSet.subset fun b x => (mem_nthRoots e0).2 x
     haveI := finiteDimensional_adjoin (K := ℚ) (S := {b : ℂ | b ^ e = a}) fun b x => IsIntegral.of_pow e0
       ((show b ^ e = a from x) ▸ ⟨_, δ.charpoly_monic, ch a m⟩)
@@ -67,7 +67,7 @@ theorem polynomial_root_implication_holds : polynomialRootImplication := fun hAr
         have := hom_eval₂ g.charpoly ι (v.σ : ℂ →+* ℂ) b
         rw [hSigmaFix, y, map_zero] at this
         exact this.symm) (Multiset.mem_toFinset.2 ((mem_roots z).2 (Matrix.mem_spectrum_iff_isRoot_charpoly.1 x)))
-    have r : ∀ i : ℕ, (v.σ ^ i) β ^ e = β ^ e := fun i => (map_pow _ _ _).symm.trans ((smul_up_eq_self L).pow_mem o.perm_apply_eq_of_fixes_torsion i _ (hEigMem _ m))
+    have r : ∀ i : ℕ, (v.σ ^ i) β ^ e = β ^ e := fun i => (map_pow _ _ _).symm.trans ((fixingSubgroup L).pow_mem o.perm_apply_eq_of_fixes_torsion i _ (hEigMem _ m))
     refine ⟨∏ i ∈ Finset.range n.factorial, (v.σ ^ i) β, by
       rw [← Finset.prod_pow, Finset.prod_congr rfl fun i _ => r i, Finset.prod_const, Finset.card_range], ?_⟩
     rw [← q _ (prod_mem fun i _ => le_sup_right (α := TriBits) (subset_adjoin ℚ _ (r i))), map_prod]
@@ -76,7 +76,7 @@ theorem polynomial_root_implication_holds : polynomialRootImplication := fun hAr
     simp only [hCardBound, pow_succ'] at this
     exact this
   choose! B hB eB using ex
-  have hBNe : ∀ a ∈ mem_roots_map_of_eval_eq_zero δ, B a ≠ 0 := fun a m z => pow_ne_zero _ (a0 a m) (by rw [← eB a m, z, zero_pow e0.ne'])
+  have hBNe : ∀ a ∈ minpolyRootSet δ, B a ≠ 0 := fun a m z => pow_ne_zero _ (a0 a m) (by rw [← eB a m, z, zero_pow e0.ne'])
   obtain ⟨P, hP⟩ := hArgB (minpoly ℚ δ) (fun a => B a ^ w) fun σ a m => (map_pow _ _ _).trans
     (hw L fr _ (st σ _ (hB a m)) _ (hB _ (mem_rootSet_of_galois σ m)) e e0 (hBNe _ (mem_rootSet_of_galois σ m)) (by rw [← map_pow, eB a m, eB _ (mem_rootSet_of_galois σ m), map_pow]))
   refine ⟨P, ?_, fun a m => ⟨hP a m ▸ pow_ne_zero _ (hBNe a m), fun b m' m'' => ?_⟩⟩

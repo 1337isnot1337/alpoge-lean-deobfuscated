@@ -136,23 +136,23 @@ theorem boundedModelEmbedding : rationalEmbeddingSplits := fun D D' α h i f => 
   letI := LT.hModLoc D'.L ℂ
   letI := LT.la D'.L ℂ
   have := LT.isKilling_of_period D'.L ℂ D'.mem
-  have hα : ∀ x y, criterion_of_coordinate_denominators α *ᵥ ad D.L ℂ x *ᵥ y = ⁅criterion_of_coordinate_denominators α *ᵥ x, criterion_of_coordinate_denominators α *ᵥ y⁆ := fun x y =>
+  have hα : ∀ x y, ratMatrixToComplex α *ᵥ ad D.L ℂ x *ᵥ y = ⁅ratMatrixToComplex α *ᵥ x, ratMatrixToComplex α *ᵥ y⁆ := fun x y =>
     (mulVec_mulVec _ _ _).trans ((congrArg (· *ᵥ y) (intertwine_ad_map (Rat.castHom ℂ) h x)).trans (mulVec_mulVec _ _ _).symm)
   obtain ⟨γ, e⟩ := exists_int_lift_of_reduction i
-  replace e : ∀ x, criterion_of_coordinate_denominators γ *ᵥ criterion_of_coordinate_denominators α *ᵥ x = x := fun x => by rw [mulVec_mulVec, ← ratCastMatrix_mul3, e, ratCastMatrix_one2, one_mulVec]
-  obtain ⟨J, c⟩ := exists_complement_ideal_of_span (𝔤 := Vec2 D'.n ℂ) ⟨LinearMap.range (criterion_of_coordinate_denominators α).mulVecLin, by
+  replace e : ∀ x, ratMatrixToComplex γ *ᵥ ratMatrixToComplex α *ᵥ x = x := fun x => by rw [mulVec_mulVec, ← ratCastMatrix_mul3, e, ratCastMatrix_one2, one_mulVec]
+  obtain ⟨J, c⟩ := exists_complement_ideal_of_span (𝔤 := Vec2 D'.n ℂ) ⟨LinearMap.range (ratMatrixToComplex α).mulVecLin, by
     rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨_, hα x y⟩⟩ fun v _ => Submodule.span_le.2 (by
       rintro _ ⟨x, -, rfl⟩
       refine (Submodule.span_le (p := ((Submodule.span ℂ _).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _))).2 ?_ (f.2 trivial)
       rintro _ ⟨ω, a, _, ⟨z, rfl⟩, rfl⟩
-      refine Submodule.subset_span ⟨(criterion_of_coordinate_denominators ω).mulVecLin, fun x y => (mulVec_mulVec y (criterion_of_coordinate_denominators ω) (ad D'.L ℂ x)).trans (.trans
-        (congrArg (· *ᵥ y) ?_) (mulVec_mulVec y (ad D'.L ℂ x) (criterion_of_coordinate_denominators ω)).symm), _, ⟨fun i => z i, rfl⟩, funext fun i => by
+      refine Submodule.subset_span ⟨(ratMatrixToComplex ω).mulVecLin, fun x y => (mulVec_mulVec y (ratMatrixToComplex ω) (ad D'.L ℂ x)).trans (.trans
+        (congrArg (· *ᵥ y) ?_) (mulVec_mulVec y (ad D'.L ℂ x) (ratMatrixToComplex ω)).symm), _, ⟨fun i => z i, rfl⟩, funext fun i => by
           simp [mulVec, dotProduct, -mulVec_mulVec]⟩
       refine (Commute.sum_right _ _ _ fun l _ => .smul_right (Matrix.ext fun s t => ?_) _).eq
       simpa [ad, Matrix.mul_apply, Matrix.sum_apply, Pi.single_apply] using
         congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ (a (Pi.single l 1)) s t)) ((mem_span_iff_functionals (U := ⊤)).2 fun _ => trivial)
-  obtain ⟨β, b⟩ : ∃ β : Matrix (Fin D.n) (Fin D'.n) ℂ, ∀ a, ∀ z ∈ J, β *ᵥ (criterion_of_coordinate_denominators α *ᵥ a + z) = a :=
-    ⟨LinearMap.toMatrix' (LinearMap.ofIsCompl c ((criterion_of_coordinate_denominators γ).mulVecLin ∘ₗ Submodule.subtype _) 0), fun a z m =>
+  obtain ⟨β, b⟩ : ∃ β : Matrix (Fin D.n) (Fin D'.n) ℂ, ∀ a, ∀ z ∈ J, β *ᵥ (ratMatrixToComplex α *ᵥ a + z) = a :=
+    ⟨LinearMap.toMatrix' (LinearMap.ofIsCompl c ((ratMatrixToComplex γ).mulVecLin ∘ₗ Submodule.subtype _) 0), fun a z m =>
       (LinearMap.toMatrix'_mulVec _ _).trans ((map_add _ _ _).trans ((congrArg₂ _ (LinearMap.ofIsCompl_apply_left c ⟨_, a, rfl⟩)
         (LinearMap.ofIsCompl_apply_right c ⟨z, m⟩)).trans ((add_zero _).trans (e a))))⟩
   refine ⟨β, ext_iff_mulVec.2 fun a => by simpa using b a 0 J.zero_mem, fun x => ext_iff_mulVec.2 fun y => ?_⟩

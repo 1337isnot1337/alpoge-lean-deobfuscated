@@ -125,14 +125,14 @@ theorem move_top_neg (g : RenamingGroup) (B : SignedDigitExpansion) :
     (B.move g).top W = g • B.top W ∧ (B.move g).neg2 W = g • B.neg2 W := by
   simp [SignedDigitExpansion.decomposition_eq, SignedDigitExpansion.neg2, SignedDigitExpansion.move, mul_smul]
 
-theorem neg_eq_of_agreeOff_eq {B B' : SignedDigitExpansion} (h : B.cast_val_of_dvd = B'.cast_val_of_dvd) : B.neg2 W = B'.neg2 W := by
+theorem neg_eq_of_agreeOff_eq {B B' : SignedDigitExpansion} (h : B.offBlockPartition = B'.offBlockPartition) : B.neg2 W = B'.neg2 W := by
   simp only [SignedDigitExpansion.neg2, indexElement]; repeat rw [smul_F_of_adapted _ ⟨_, PartitionPath.supported_negative_step le_top⟩]
   congr 1; funext t; simp only [PartitionPath.move, PartitionPath.negStep, top_inf_eq]
   split_ifs <;> first | exact h | rw [move_bot2, move_bot2] | rw [top_move_eq_top, top_move_eq_top]
 
-theorem isAdapted_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.cast_val_of_dvd = B'.cast_val_of_dvd) (y : W.M.F) :
+theorem isAdapted_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.offBlockPartition = B'.offBlockPartition) (y : W.M.F) :
     B.IsAdapted W y ↔ B'.IsAdapted W y := by
-  suffices ∀ {B B' : SignedDigitExpansion}, B.coord3 = B'.coord3 → B.cast_val_of_dvd = B'.cast_val_of_dvd → SignedDigitExpansion.IsAdapted W B y → SignedDigitExpansion.IsAdapted W B' y from
+  suffices ∀ {B B' : SignedDigitExpansion}, B.coord3 = B'.coord3 → B.offBlockPartition = B'.offBlockPartition → SignedDigitExpansion.IsAdapted W B y → SignedDigitExpansion.IsAdapted W B' y from
     ⟨this h h', this h.symm h'.symm⟩
   intro B B' hWitness hc hy
   have back {V U} (e : ConfigPartition.move B.g.1 V = ConfigPartition.move B'.g.1 U) : ConfigPartition.move (B'.g⁻¹ * B.g).1 V = U :=
@@ -153,7 +153,7 @@ theorem Split2.top_and_neg_decomposition {B B₁ B₂ : SignedDigitExpansion} (h
   obtain ⟨g, I₁, I₂, hd, h₁, h₁', h₂, h₂', h, h'⟩ := h
   have top {C : SignedDigitExpansion} {I : Finset CoordSlot} (hWitness : C.coord3 = ({ g := g, I := I } : SignedDigitExpansion).coord3) :
       C.top W = g • partitionValue W (restrictTo I) := by simp only [SignedDigitExpansion.top, hWitness]; exact SignedDigitExpansion.decomposition_eq _
-  have neg {C : SignedDigitExpansion} {I : Finset CoordSlot} (hc : C.cast_val_of_dvd = ({ g := g, I := I } : SignedDigitExpansion).cast_val_of_dvd) :
+  have neg {C : SignedDigitExpansion} {I : Finset CoordSlot} (hc : C.offBlockPartition = ({ g := g, I := I } : SignedDigitExpansion).offBlockPartition) :
       C.neg2 W = g • indexElement W I := SignedDigitExpansion.neg_eq_of_agreeOff_eq hc
   refine ⟨?_, ?_, ?_⟩
   · rw [top h, top h₁, top h₂, PrimeCoordinates.partitionElement_disjoint_union hd, smul_box2]

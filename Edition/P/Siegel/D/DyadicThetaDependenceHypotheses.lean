@@ -24,11 +24,11 @@ def realOrder (τ : CoordinateFamily g) (y : SymplecticIndex g → ℝ) : ℂ :=
 def Support2 (M : ℕ) (k : ComplexSubfield) (τ : CoordinateFamily g) : Prop := τ ∈ siegelProof g ∧ FiniteDimensional ℚ k ∧
   ex (1 / (8 * M ^ 2)) ∈ k ∧ ∀ c₀ c, valueRatio M c₀ τ c ∈ k
 def HasIntegralHeightBound (M : ℕ) (k : ComplexSubfield) (τ : CoordinateFamily g) (η : ℝ) : Prop := 0 ≤ η ∧ ∃ s : ℂ, s ≠ 0 ∧ ∀ i,
-  s * bound_of_combined_polynomial_families M τ i ∈ k ∧ IsIntegral ℤ (s * bound_of_combined_polynomial_families M τ i) ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ (s * bound_of_combined_polynomial_families M τ i)‖ ≤ Real.exp η
+  s * thetaConstantAtLevel M τ i ∈ k ∧ IsIntegral ℤ (s * thetaConstantAtLevel M τ i) ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ (s * thetaConstantAtLevel M τ i)‖ ≤ Real.exp η
 def Invariant2 (k : ComplexSubfield) (σ : ℂ ≃+* ℂ) : Prop := ∀ a ∈ k, σ a = a
 def IsCommutingModCentralizer (𝔥 : Lie g) (τ : CoordinateFamily g) : Prop := IsAdmissibleExtension 𝔥 τ ∧ ∀ A ∈ 𝔥, ∀ B ∈ 𝔥, A * B - B * A ∈ partner τ
 def KernelTestBounds (τ : CoordinateFamily g) (N : ℕ) : Prop := ∃ 𝔥, IsCommutingModCentralizer 𝔥 τ ∧ PrimePowerOrbitLocalSpec (intStep 𝔥) N
-def IsOptimalLieSubalgebra (𝔩 : Lie g) (τ : CoordinateFamily g) : Prop := IsMinimalLie 𝔩 τ ∧ 𝔩 ≤ partner τ ∧ scheme_bound_of_auxiliary_inputs 𝔩 τ = scheme_bound_of_auxiliary_inputs (partner τ) τ
+def IsOptimalLieSubalgebra (𝔩 : Lie g) (τ : CoordinateFamily g) : Prop := IsMinimalLie 𝔩 τ ∧ 𝔩 ≤ partner τ ∧ lieLocus 𝔩 τ = lieLocus (partner τ) τ
 def RationalSlTwoFrame (𝔫 : Lie g) (t : MatrixFamily g ℤ) (τ : CoordinateFamily g) : Prop := intToRat t ∈ 𝔫 ∧
   ∀ A ∈ 𝔫, A * intToRat t = intToRat t * A → hcLe2 τ * toR A = toR A * hcLe2 τ
 
@@ -42,7 +42,7 @@ def uniformHeightOrSubspace : Prop := ∀ g, EventuallyOnPositiveMultiples fun M
     ThetaMatrixArithmetic.isPerfect (intStep 𝔫) ∧ 𝔫 ≤ partner τ ∧ TorsionMatrixCompatibility 𝔫 τ ∧ PrimePowerOrbitLocalSpec (intStep 𝔫) X ∧
       (X : ℝ) ≤ (Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c
 
-def D_one_le_D : Prop := ∀ g, ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.IsHolomorphicAtIdentity (-J (Fin g) ℤ) (-hcLe2 τ) (realOrder τ)
+def ThetaHolomorphicAtIdentity : Prop := ∀ g, ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.IsHolomorphicAtIdentity (-J (Fin g) ℤ) (-hcLe2 τ) (realOrder τ)
 def ThetaStandardAndRational : Prop := ∀ g, ThetaMatrixArithmetic.Std (-J (Fin g) ℤ) ∧ ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.thetaChar (-J (Fin g) ℤ) (-hcLe2 τ) (realOrder τ) ∧
   ∀ y : SymplecticIndex g → ℚ, realOrder τ (fun i => (y i : ℝ)) = exceptionRateNNReal τ y
 def ThetaSymplecticStatement : Prop := ∀ g, ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.riemannQuarticRelation g (-J (Fin g) ℤ) (realOrder τ)
@@ -64,30 +64,30 @@ def PeriodMatrixStructure : Prop := ∀ g, ∀ τ ∈ siegelProof g, (∃ N, Ker
   ∀ 𝔫 : Lie g, ThetaMatrixArithmetic.isPerfect (intStep 𝔫) → 𝔫 ≤ partner τ → TorsionMatrixCompatibility 𝔫 τ → IsMinimalLie 𝔫 τ
 def TorsionLevelPolynomialBound : Prop := ∀ g (c : ℝ), 0 < c → ∃ κ : ℕ, ∀ (𝔩 : Lie g) τ (N : ℕ) (X : ℝ), IsReduced3 c τ → IsOptimalLieSubalgebra 𝔩 τ →
   PrimePowerOrbitLocalSpec (intStep 𝔩) N → N ≤ X → ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ)) X → ∃ N', KernelTestBounds τ N' ∧ (N' : ℝ) ≤ (X + 2) ^ κ
-def kernelLevelFromProductAndThetaBounds : Prop := ThetaBaseExistence → AdaptedPolynomialBasis → GramDeterminantBounds → SpecialLieStructure → MinimalLieDomainProperties → ThetaStandardAndRational → ThetaSymplecticStatement → ThetaMatrixArithmetic.D_one_pos → ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods → ThetaMatrixArithmetic.EffectiveLieBound →
+def kernelLevelFromProductAndThetaBounds : Prop := ThetaBaseExistence → AdaptedPolynomialBasis → GramDeterminantBounds → SpecialLieStructure → MinimalLieDomainProperties → ThetaStandardAndRational → ThetaSymplecticStatement → ThetaMatrixArithmetic.ThetaScalingInvariance → ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods → ThetaMatrixArithmetic.EffectiveLieBound →
   hOneLe11 → HodgeDecomposition → ValuationFieldModels → hTwoLeShift → IntegerRelationBound → PeriodMatrixStructure → TorsionLevelPolynomialBound → uniformKernelLevelBound
 
 def HeightSizeComparisons : Prop := ∀ g (𝔫 : Lie g) τ (X : ℕ) (t : MatrixFamily g ℤ), TorsionMatrixCompatibility 𝔫 τ → 0 < X → intToRat t ∈ 𝔫 →
-  (∀ Y ∈ 𝔫, (((X : ℚ) • intToRat (J (Fin g) ℤ) - intToRat t) * Y).trace = 0) → ∃ τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, RationalSlTwoFrame 𝔫 t τ₁
+  (∀ Y ∈ 𝔫, (((X : ℚ) • intToRat (J (Fin g) ℤ) - intToRat t) * Y).trace = 0) → ∃ τ₁ ∈ lieLocus 𝔫 τ, RationalSlTwoFrame 𝔫 t τ₁
 def AdjointPairs : Prop := ∀ g (u u' : ℕ → MatrixFamily g ℤ) (𝔩 liePrime : Lie g), (∀ N, 0 < N → CongruentMod N (u' N * u N) 1) →
   IsModularlyIntertwined u (intStep 𝔩) (intStep liePrime) → Module.finrank ℚ liePrime = Module.finrank ℚ 𝔩 →
   IsModularlyIntertwined u' (intStep liePrime) (intStep 𝔩) ∧ ∀ X D, PrimePowerOrbitLocalSpec (intStep 𝔩) X → PrimePowerOrbitLocalSpec (intStep liePrime) D → PrimePowerOrbitLocalSpec (intStep liePrime) X
-def hMulLe17 : Prop := ∀ g σ (τ τ₁ : CoordinateFamily g) u 𝔫 t X, GaloisCompatibleData σ τ τ u → IsMinimalLie 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ →
-  RationalSlTwoFrame 𝔫 t τ₁ → ∃ nPrime t' τ₁' u₁, IsMinimalLie nPrime τ ∧ PrimePowerOrbitLocalSpec (intStep nPrime) X ∧ τ₁' ∈ scheme_bound_of_auxiliary_inputs nPrime τ ∧ GaloisCompatibleData σ τ₁ τ₁' u₁ ∧
+def hMulLe17 : Prop := ∀ g σ (τ τ₁ : CoordinateFamily g) u 𝔫 t X, GaloisCompatibleData σ τ τ u → IsMinimalLie 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X → τ₁ ∈ lieLocus 𝔫 τ →
+  RationalSlTwoFrame 𝔫 t τ₁ → ∃ nPrime t' τ₁' u₁, IsMinimalLie nPrime τ ∧ PrimePowerOrbitLocalSpec (intStep nPrime) X ∧ τ₁' ∈ lieLocus nPrime τ ∧ GaloisCompatibleData σ τ₁ τ₁' u₁ ∧
     RationalSlTwoFrame nPrime t' τ₁' ∧ (t' * t').trace = (t * t).trace
 def CentralizerConjugationBound : Prop := ∀ g (c : ℝ), 0 < c → ∃ C : ℝ, ∀ (𝔫 𝔷 : Lie g) τ τ' (γ : SubFamily g) D v, IsReduced3 c τ → TorsionMatrixCompatibility 𝔫 τ →
-  TorsionMatrixCompatibility 𝔷 τ → (∀ A ∈ 𝔫, ∀ B ∈ 𝔷, A * B = B * A) → τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → IsReduced3 c (act2 γ.1 τ') → IsCellProjection 𝔷 D v →
+  TorsionMatrixCompatibility 𝔷 τ → (∀ A ∈ 𝔫, ∀ B ∈ 𝔷, A * B = B * A) → τ' ∈ lieLocus 𝔫 τ → IsReduced3 c (act2 γ.1 τ') → IsCellProjection 𝔷 D v →
   ∀ a b i j, |((γ.1 * map_mem2 v (single a b 1) * γ⁻¹.1) i j : ℝ)| ≤ C * D ^ 2
-def ProjectionFiberUnique : Prop := ∀ g (𝔫 : Lie g) t τ₁ τ₂, TorsionMatrixCompatibility 𝔫 τ₁ → τ₂ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ₁ → RationalSlTwoFrame 𝔫 t τ₁ → RationalSlTwoFrame 𝔫 t τ₂ → τ₂ = τ₁
+def ProjectionFiberUnique : Prop := ∀ g (𝔫 : Lie g) t τ₁ τ₂, TorsionMatrixCompatibility 𝔫 τ₁ → τ₂ ∈ lieLocus 𝔫 τ₁ → RationalSlTwoFrame 𝔫 t τ₁ → RationalSlTwoFrame 𝔫 t τ₂ → τ₂ = τ₁
 def hBetaLe5 : Prop := ∀ g (c : ℝ), 0 < c → ∃ κ : ℕ, ∀ (τ : CoordinateFamily g) (X Y : ℕ), IsReduced3 c τ → ∃ S : Finset (CoordinateFamily g),
-  S.card ≤ (X + Y + 2) ^ κ ∧ ∀ 𝔫 t τ' (γ : SubFamily g), IsMinimalLie 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X → τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → RationalSlTwoFrame 𝔫 t τ' →
+  S.card ≤ (X + Y + 2) ^ κ ∧ ∀ 𝔫 t τ' (γ : SubFamily g), IsMinimalLie 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X → τ' ∈ lieLocus 𝔫 τ → RationalSlTwoFrame 𝔫 t τ' →
     |(t * t).trace| ≤ Y → IsReduced3 c (act2 γ.1 τ') → act2 γ.1 τ' ∈ S
 def ValuationMatrixBounds : Prop := ∀ g M c 𝒯, Base g M c 𝒯 → 0 < M → ∃ C : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) (S : Finset (CoordinateFamily g)),
   FiniteDimensional ℚ k → ex (1 / (8 * M ^ 2)) ∈ k →
   (∀ σ, Invariant2 k σ → ∃ (τ' : CoordinateFamily g) (u : _) (γ : SubFamily g), GaloisCompatibleData σ τ τ' u ∧ act2 γ.1 τ' ∈ S) →
   ∃ k₁, Support2 M k₁ τ ∧ Module.finrank ℚ k₁ ≤ Module.finrank ℚ k * (C * S.card)
-def StepDescentProperty : Prop := ∀ g (𝔫 : Lie g) t τ τ₁, IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → RationalSlTwoFrame 𝔫 t τ₁ → partner τ₁ < partner τ
-def relationAxioms : Prop := ∀ g, ∃ κ : ℕ, ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+def StepDescentProperty : Prop := ∀ g (𝔫 : Lie g) t τ τ₁, IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ → τ₁ ∈ lieLocus 𝔫 τ → RationalSlTwoFrame 𝔫 t τ₁ → partner τ₁ < partner τ
+def relationAxioms : Prop := ∀ g, ∃ κ : ℕ, ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
   KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ
 def uniformDescentFromAuxiliaryBounds : Prop := ThetaBaseExistence → AdaptedPolynomialBasis → GramDeterminantBounds → LieDomainTransportByIsomorphism → QuadraticProjectionBound → hOneLe11 → hTwoLeShift → HeightSizeComparisons → hMulLe17 → hBetaLe5 → ValuationMatrixBounds → StepDescentProperty → relationAxioms → uniformDimensionDescent
 def ValuationBoundStatement : Prop := (∀ g M d (τ : CoordinateFamily g), 0 < M → τ ∈ siegelProof g → (BoundedAlgebraicDegree ⊥ M d τ → 0 < d ∧ ∃ k, Support2 M k τ ∧

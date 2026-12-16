@@ -15,7 +15,7 @@ namespace GrowthBounds
 namespace GraphParametrization
 open Siegel2 Finset Matrix PfaffianCounting.A
 open PfaffianCounting (hasGraphSizeBound W HasBoundedPartials)
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords)
 open scoped ContDiff Real
 variable {g : ℕ}
 

@@ -133,7 +133,7 @@ private lemma le_half_mul_pow_of_sq_div_le {D Y normF normN s δ : ℝ} (n : ℕ
 
 private theorem exists_radius_bound_ratIndicator {M : ℕ} {c' η : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
     (hB : Base g M c' 𝒯) (h7 : ∀ γ : SubFamily g, ∀ τ ∈ siegelProof g,
-      ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 2 = ‖(den γ.1 τ).det‖ * ‖bound_of_combined_polynomial_families M τ‖ ^ 2)
+      ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 2 = ‖(den γ.1 τ).det‖ * ‖thetaConstantAtLevel M τ‖ ^ 2)
     (hη : 0 < η) {T : Finset (LayeredIndex g M)} (hT : T ∈ 𝒯) :
     ∃ R₀ : ℝ, ∀ (γ : SubFamily g) (σ : CoordinateFamily g) (S : Matrix (Fin g) (Fin g) ℝ), R₀ ≤ imaginaryTrace σ →
       η * imaginaryTrace σ ≤ S.trace →
@@ -142,9 +142,9 @@ private theorem exists_radius_bound_ratIndicator {M : ℕ} {c' η : ℝ} {𝒯 :
       ∀ (k : ℕ) (u : CoordinateFamily g → ℂ) (s : ℝ), IsBoundedThetaForm M k u → 0 ≤ s →
       (∀ z : ℂ, -η ≤ z.im →
         ‖ratIndicator M T (act2 γ.1 (σ + z • S.map ofReal)) ^ (k + 1) * u (act2 γ.1 (σ + z • S.map ofReal))‖ ≤
-          s * ‖bound_of_combined_polynomial_families M (act2 γ.1 (σ + z • S.map ofReal))‖ ^ (4 ^ g * (k + 1) + k)) →
+          s * ‖thetaConstantAtLevel M (act2 γ.1 (σ + z • S.map ofReal))‖ ^ (4 ^ g * (k + 1) + k)) →
       ‖ratIndicator M T (act2 γ.1 σ) ^ (k + 1) * u (act2 γ.1 σ)‖ ≤
-        s / 2 * ‖bound_of_combined_polynomial_families M (act2 γ.1 σ)‖ ^ (4 ^ g * (k + 1) + k) := by
+        s / 2 * ‖thetaConstantAtLevel M (act2 γ.1 σ)‖ ^ (4 ^ g * (k + 1) + k) := by
   obtain ⟨C, δ, hδ, hDecay⟩ := hB.decay
   refine ⟨Real.log (4 * (max C δ / δ) ^ (2 * (4 ^ g + 1))) / (δ * η ^ 2), ?_⟩
   intro γ σ S hR hS hCover37 k u s hu hs hSize
@@ -162,7 +162,7 @@ private theorem exists_radius_bound_ratIndicator {M : ℕ} {c' η : ℝ} {𝒯 :
   have hDenDetNeZero : ∀ z : ℂ, -η ≤ z.im → (den γ.1 (σ + z • S.map ofReal)).det ≠ 0 :=
     fun z hz => ((hGammaSpec14 γ).2 _ (hShiftMem z hz)).1
   obtain ⟨T', hT', hTransformRelation⟩ := ThetaNormInvariance.theta_norm_transforms_under_group hB hT γ
-  have hShiftNormLeCOne : ∀ z : ℂ, -η ≤ z.im → ‖bound_of_combined_polynomial_families M (σ + z • S.map ofReal)‖ ≤ C₁ := by
+  have hShiftNormLeCOne : ∀ z : ℂ, -η ≤ z.im → ‖thetaConstantAtLevel M (σ + z • S.map ofReal)‖ ≤ C₁ := by
     intro z hz
     obtain ⟨B, hBs, hzInB⟩ := hCover37 z hz
     obtain ⟨_, _, hn'⟩ := ThetaNormInvariance.norm_invariant_of_symm_translate siegel_translation_and_compactness hB h7 hBs hT'
@@ -178,7 +178,7 @@ private theorem exists_radius_bound_ratIndicator {M : ℕ} {c' η : ℝ} {𝒯 :
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
   have h0 : σ + (0 : ℂ) • S.map ofReal = σ := by simp
   have hNegEtaLeZeroIm : -η ≤ (0 : ℂ).im := by simp; linarith
-  have hDeltaLeNorm : δ ≤ ‖bound_of_combined_polynomial_families M σ‖ := by
+  have hDeltaLeNorm : δ ≤ ‖thetaConstantAtLevel M σ‖ := by
     obtain ⟨B, hBs, hzInB⟩ := hCover37 0 hNegEtaLeZeroIm
     obtain ⟨_, _, hn'⟩ := ThetaNormInvariance.norm_invariant_of_symm_translate siegel_translation_and_compactness hB h7 hBs hT'
     rw [h0] at hzInB
@@ -213,11 +213,11 @@ private theorem exists_radius_bound_ratIndicator {M : ℕ} {c' η : ℝ} {𝒯 :
       ‖ratIndicator M T (act2 γ.1 (σ + z • S.map ofReal)) ^ (k + 1) * u (act2 γ.1 (σ + z • S.map ofReal))‖ ^ 2 /
         ‖(den γ.1 (σ + z • S.map ofReal)).det‖ ^ n ≤
       (‖ratIndicator M T' (σ + z • S.map ofReal)‖ ^ 2) ^ (k + 1) * max BoundedEquationFamily 0 ^ 2 *
-        (‖bound_of_combined_polynomial_families M (σ + z • S.map ofReal)‖ ^ 2) ^ k := by
+        (‖thetaConstantAtLevel M (σ + z • S.map ofReal)‖ ^ 2) ^ k := by
     intro z hz
     have hD : 0 < ‖(den γ.1 (σ + z • S.map ofReal)).det‖ := norm_pos_iff.2 (hDenDetNeZero z hz)
     have hU : ‖u (act2 γ.1 (σ + z • S.map ofReal))‖ ≤
-        max BoundedEquationFamily 0 * ‖bound_of_combined_polynomial_families M (act2 γ.1 (σ + z • S.map ofReal))‖ ^ k :=
+        max BoundedEquationFamily 0 * ‖thetaConstantAtLevel M (act2 γ.1 (σ + z • S.map ofReal))‖ ^ k :=
       (hUniformBound _ (hact _ (hShiftMem z hz))).trans
         (mul_le_mul_of_nonneg_right (le_max_left BoundedEquationFamily 0) (pow_nonneg (norm_nonneg _) _))
     have := pow_mul_sq_div_le (X := ‖ratIndicator M T' (σ + z • S.map ofReal)‖) (4 ^ g) k hD (norm_nonneg _)
@@ -236,14 +236,14 @@ private theorem exists_radius_bound_ratIndicator {M : ℕ} {c' η : ℝ} {𝒯 :
       congr 1; rw [hLamBound]; push_cast; ring
     rw [hnorm]
     calc _ ≤ (‖ratIndicator M T' (σ + z • S.map ofReal)‖ ^ 2) ^ (k + 1) * max BoundedEquationFamily 0 ^ 2 *
-          (‖bound_of_combined_polynomial_families M (σ + z • S.map ofReal)‖ ^ 2) ^ k * Real.exp (2 * lam * z.im) :=
+          (‖thetaConstantAtLevel M (σ + z • S.map ofReal)‖ ^ 2) ^ k * Real.exp (2 * lam * z.im) :=
           mul_le_mul_of_nonneg_right (hsplit z hz') (Real.exp_pos _).le
       _ ≤ ((C₁ * Real.exp (-(δ * (imaginaryTrace σ + z.im * S.trace)))) ^ 2) ^ (k + 1) * max BoundedEquationFamily 0 ^ 2 *
           (C₁ ^ 2) ^ k * Real.exp (2 * lam * z.im) := by
           have hX : (‖ratIndicator M T' (σ + z • S.map ofReal)‖ ^ 2) ^ (k + 1) ≤
               ((C₁ * Real.exp (-(δ * (imaginaryTrace σ + z.im * S.trace)))) ^ 2) ^ (k + 1) :=
             pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (norm_nonneg _) (hTransformNormLe z hz') 2) _
-          have hY : (‖bound_of_combined_polynomial_families M (σ + z • S.map ofReal)‖ ^ 2) ^ k ≤ (C₁ ^ 2) ^ k :=
+          have hY : (‖thetaConstantAtLevel M (σ + z • S.map ofReal)‖ ^ 2) ^ k ≤ (C₁ ^ 2) ^ k :=
             pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (norm_nonneg _) (hShiftNormLeCOne z hz') 2) _
           refine mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_right hX (sq_nonneg _))
             hY (pow_nonneg (sq_nonneg _) _) (mul_nonneg (pow_nonneg (sq_nonneg _) _) (sq_nonneg _)))
@@ -282,10 +282,10 @@ theorem derivation_descent_proof : hFamilyBound2 := by
   obtain ⟨-, -, c, c', η, hc', hcc, hη, hLFirstBound, hLSecondBound, hB⟩ := id hL
   have hc : 0 < c := hc'.trans_le hcc
   obtain ⟨-, -, hfin, -, -, -, h7, -⟩ := theta_level_group_properties g M 𝒯 hL
-  set W := scheme_bound_of_auxiliary_inputs 𝔩 τ₀ with hW
+  set W := lieLocus 𝔩 τ₀ with hW
   have hWs : W ⊆ siegelProof g := fun τ hτ => hτ.1
   have hSupportFinite : (translatesMeeting W {τ | IsReduced3 c τ}).Finite := finite_translates_meeting_reduced_set2 g c 𝔩 τ₀ hc hN
-  have hDataZ : ∀ Z ∈ translatesMeeting W {τ | IsReduced3 c τ}, ∃ (liePrime : Lie g) (τ' : CoordinateFamily g), TorsionMatrixCompatibility liePrime τ' ∧ Z = scheme_bound_of_auxiliary_inputs liePrime τ' := by
+  have hDataZ : ∀ Z ∈ translatesMeeting W {τ | IsReduced3 c τ}, ∃ (liePrime : Lie g) (τ' : CoordinateFamily g), TorsionMatrixCompatibility liePrime τ' ∧ Z = lieLocus liePrime τ' := by
     rintro Z ⟨⟨γ, rfl⟩, -⟩
     obtain ⟨hLogALe, hGammaSpec14, -, -⟩ := gram_bounds g
     obtain ⟨hExistsConjugateLie, -, hLieTransfer⟩ := lie_domain_transport g (intToRat γ.1) (hGammaSpec14 γ).1
@@ -334,7 +334,7 @@ theorem derivation_descent_proof : hFamilyBound2 := by
   by_cases hR : R ≤ imaginaryTrace (act2 γ.1 τ)
   · right
     set Z := act2 γ.1 '' W
-    have hActionMem : act2 γ.1 τ ∈ scheme_bound_of_auxiliary_inputs (auxSet2 Z) (auxIndex3 Z) := hSetEq12 Z hActionImageMem ▸ ⟨τ, hτ, rfl⟩
+    have hActionMem : act2 γ.1 τ ∈ lieLocus (auxSet2 Z) (auxIndex3 Z) := hSetEq12 Z hActionImageMem ▸ ⟨τ, hτ, rfl⟩
     obtain ⟨S, hSU, hSProp, hCover37⟩ := hCoverSpec9 Z (act2 γ.1 τ) hγ hActionMem.2
       ((hR₁ ⟨Z, hActionImageMem, rfl⟩).trans ((le_max_right _ _).trans hR))
     have hActionPointProp := (locus_structure_properties g _ _ (hZSpec21 Z hActionImageMem)).2.1 _ hActionMem

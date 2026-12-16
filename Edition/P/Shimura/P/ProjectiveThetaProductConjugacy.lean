@@ -51,14 +51,14 @@ theorem proportional_factors_of_product (n : y ≠ 0) (n' : y' ≠ 0) (h : Nonze
     s * x c / y c, div_ne_zero (mul_ne_zero s0 (left_ne_zero_of_mul n0)) hc, funext fun j => ?_⟩
   · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hc', e]; ring
   · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hc, mul_comm, e]; ring
-theorem monomial_coordinate_eq_eval (α : ι → κ →₀ ℕ) (x : κ → ℂ) (i : ι) : MixedShimura2.degree_le_of_bounded_shear α x i = eval x (monomial (α i) 1) := by
+theorem monomial_coordinate_eq_eval (α : ι → κ →₀ ℕ) (x : κ → ℂ) (i : ι) : MixedShimura2.monomialMap α x i = eval x (monomial (α i) 1) := by
   rw [eval_monomial, one_mul]; rfl
-theorem proportional_homogeneous_monomials (h : ∀ i, (α i).degree = N) (p : NonzeroScalarProportional x y) : NonzeroScalarProportional (MixedShimura2.degree_le_of_bounded_shear α x) (MixedShimura2.degree_le_of_bounded_shear α y) := by
+theorem proportional_homogeneous_monomials (h : ∀ i, (α i).degree = N) (p : NonzeroScalarProportional x y) : NonzeroScalarProportional (MixedShimura2.monomialMap α x) (MixedShimura2.monomialMap α y) := by
   obtain ⟨s, s0, rfl⟩ := p
   exact ⟨s ^ N, pow_ne_zero _ s0, funext fun i => by
     rw [Pi.smul_apply, monomial_coordinate_eq_eval, monomial_coordinate_eq_eval, MixedShimura2.toFiltration_smul2 (isHomogeneous_monomial _ (h i))]; rfl⟩
 theorem homogeneous_monomial_ratio_mem (h : ∀ i, (α i).degree = N) {K : Subfield ℂ} (x0 : x ≠ 0) (m : ∀ c₀ c, x c / x c₀ ∈ K) (i₀ i : ι) :
-    MixedShimura2.degree_le_of_bounded_shear α x i / MixedShimura2.degree_le_of_bounded_shear α x i₀ ∈ K := by
+    MixedShimura2.monomialMap α x i / MixedShimura2.monomialMap α x i₀ ∈ K := by
   obtain ⟨c, hc⟩ := Function.ne_iff.1 x0
   rw [ratio_eq_of_proportional (proportional_homogeneous_monomials h (proportional_div_coord hc))]
   exact div_mem (prod_mem fun k _ => pow_mem (m c k) _) (prod_mem fun k _ => pow_mem (m c k) _)
@@ -96,8 +96,8 @@ theorem product_theta_conjugacy (D : MixedShimura2.AsympMonotone g r M 𝔲) {κ
     (h : GaloisRelated (MixedShimura2.siegelBlockMatrices g r) (MixedShimura2.co M) σ p.1 p'.1) (h' : GaloisRelated B.D.X θ σ p.2 p'.2) : GaloisRelated (B.X r) (stateAt D.θ θ) σ p p' := by
   obtain ⟨N, hN⟩ := exists_common_monomial_degree D
   refine ⟨⟨h.1, h'.1⟩, ⟨h.2.1, h'.2.1⟩, ?_⟩
-  rw [show (fun i => σ (stateAt D.θ θ p i)) = commutatorPreimage_eq (MixedShimura2.degree_le_of_bounded_shear D.α fun i => σ (MixedShimura2.co M p.1 i)) fun i => σ (θ p.2 i) from
-    funext fun i => by simp only [stateAt, commutatorPreimage_eq, MixedShimura2.AsympMonotone.θ, MixedShimura2.degree_le_of_bounded_shear, map_mul, map_finsuppProd, map_pow]]
+  rw [show (fun i => σ (stateAt D.θ θ p i)) = commutatorPreimage_eq (MixedShimura2.monomialMap D.α fun i => σ (MixedShimura2.co M p.1 i)) fun i => σ (θ p.2 i) from
+    funext fun i => by simp only [stateAt, commutatorPreimage_eq, MixedShimura2.AsympMonotone.θ, MixedShimura2.monomialMap, map_mul, map_finsuppProd, map_pow]]
   exact proportional_product (proportional_homogeneous_monomials hN h.2.2) h'.2.2
 theorem paired_point_mem_domain {p : B.P r} (h : p ∈ B.X r) : B.flipFirstBlock p ∈ B.E.X := (B.levelPowerOperator_prod.2.1 _ _).2 ⟨B.sum_single_mul_eq.2.2.2.2.1.1 h.1.2, h.2⟩
 

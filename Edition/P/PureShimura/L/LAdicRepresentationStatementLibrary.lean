@@ -14,7 +14,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix NumberField Module
 open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 open hPowDiv2 (hMem8 hasBoundedRepresentationData)
@@ -49,12 +49,12 @@ structure CompatibleLAdicSystem {D : Datum2} (C : D.ThetaFamilyData) (k : Comple
   ϱ : ∀ (l : ℕ) [Fact l.Prime], hgLe2 k →* SquareMatrix D.n ℚ_[l]
   ex : ∀ σ : hgLe2 k, ∃ u, C.GaloisCompatibleData σ.1 y y u
   lim : ∀ (σ : hgLe2 k) u, C.GaloisCompatibleData σ.1 y y u → ∀ (l : ℕ) [Fact l.Prime], hHeightAux4 D.L (ϱ l σ) ∧ ∀ N : ℕ, 0 < N →
-    EntriesBounded2 ‖(N : ℚ_[l])‖ (ϱ l σ - proj_mul_centralizer_eq_mul_proj (queryKey (u N)))
+    EntriesBounded2 ‖(N : ℚ_[l])‖ (ϱ l σ - toPadicSquareMatrix (queryKey (u N)))
   exists_finite_valuation_conditions : ∀ N : ℕ, 0 < N → ∃ k' : ComplexSubfield, FiniteDimensional ℚ k' ∧ ∀ σ ∈ hgLe2 k', ∃ u, C.GaloisCompatibleData σ y y u ∧ sameValueAt N (u N) 1
 def CompatibleSystemsExist : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k y, C.Support2 k y → Nonempty (CompatibleLAdicSystem C k y)
 def binaryEncode {n l : ℕ} [Fact l.Prime] (i : ℚ_[l] →+* ℂ) (ε : SquareMatrix n ℂ) (g : SquareMatrix n ℚ_[l]) : ℕ := spectrumCard (ε * g.map i + (1 - ε))
 def curve_valuation_ratio_cases (D : Datum2) (s : SquareMatrix D.n ℂ) : Subalgebra ℂ (SquareMatrix D.n ℂ) := Algebra.adjoin ℂ (insert s (hMem8 '' W.boundedIntegralGeneratorData D))
-def ModularFunctionAlgebra (D : Datum2) (V : RationalSubspace D.n) (a : Vec2 D.n ℂ) : Prop := a ∈ left_combined_of_linear_input D.L (degreeBlock V) ∧ (minpoly ℂ (ad D.L ℂ a)).Separable ∧
+def ModularFunctionAlgebra (D : Datum2) (V : RationalSubspace D.n) (a : Vec2 D.n ℂ) : Prop := a ∈ lieNormalizer D.L (degreeBlock V) ∧ (minpoly ℂ (ad D.L ℂ a)).Separable ∧
   ∀ b ∈ degreeBlock V, ad D.L ℂ a *ᵥ b = 0 → ad D.L ℂ b ∈ curve_valuation_ratio_cases D (ad D.L ℂ a)
 def IdempotentsBoundedDenominator {n : ℕ} (v : Val ℂ) (d : ℕ) (𝒜 : Subalgebra ℂ (SquareMatrix n ℂ)) : Prop := ∀ π ∈ 𝒜, π * π = π → RationalPeriodMap v 1 ((d : ℂ) • π)
 section
@@ -69,10 +69,10 @@ def BoundedSplitPrimeForPairs : Prop := ∀ D D', IsVariableOrZero D → IsVaria
   R.natSmulCancels 9 s 1 → R'.natSmulCancels 9 s 1 → ∃ (p : ℕ) (v : RulePiece p) (σ : hgLe2 k), PadicFrobeniusLift.tailComplementSum v ∧ v.σ = σ ∧ ¬ p ∣ r ∧ R.Top i σ ∧ R'.Top i σ ∧
     R.natSmulCancels N σ s ∧ R'.natSmulCancels N σ s ∧ (p : ℝ) ≤ (finrank ℚ k + η + N + Real.log r + 2) ^ c
 
-def HasBoundedProjectiveCoords {n l : ℕ} [Fact l.Prime] (p : ℕ) (w : ℕ → IntGL n) (W : SquareMatrix n ℚ_[l]) : Prop := ∀ M, logT p M → EntriesBounded2 ‖(M : ℚ_[l])‖ (W - proj_mul_centralizer_eq_mul_proj (queryKey (w M).1))
+def HasBoundedProjectiveCoords {n l : ℕ} [Fact l.Prime] (p : ℕ) (w : ℕ → IntGL n) (W : SquareMatrix n ℚ_[l]) : Prop := ∀ M, logT p M → EntriesBounded2 ‖(M : ℚ_[l])‖ (W - toPadicSquareMatrix (queryKey (w M).1))
 def LocalAlignmentMatrices : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k y (R : CompatibleLAdicSystem C k y) (σ : hgLe2 k) p (v : RulePiece p) r₀ γ c E e x w 𝔱 δ₀ δ, 3 < p →
   C.GaloisCompatibleData σ.1 y y γ → SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ → ∀ (l : ℕ) [Fact l.Prime], l ≠ p → ∃ W, HasBoundedProjectiveCoords p w W ∧ hHeightAux4 D.L W ∧ CommutesWithGenerators D W ∧
-    W * proj_mul_centralizer_eq_mul_proj δ ^ e = R.ϱ l σ ^ (c * e) * W ∧ ∀ a ∈ 𝔱, R.ϱ l σ *ᵥ W *ᵥ indexMap2 a = W *ᵥ indexMap2 a
+    W * toPadicSquareMatrix δ ^ e = R.ϱ l σ ^ (c * e) * W ∧ ∀ a ∈ 𝔱, R.ϱ l σ *ᵥ W *ᵥ indexMap2 a = W *ᵥ indexMap2 a
 def CentralizerSeparabilityBound : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ x ∈ D.X, ∀ (η : SquareMatrix D.n ℚ) (N N' q : ℕ), harm D.L η → realMatrix η * ad D.L ℝ x = ad D.L ℝ x * realMatrix η →
   (∀ ω ∈ W.boundedIntegralGeneratorData D, η * ω = ω * η) → Lower2 (N * q) η → 0 < N' → IsIntegral ℤ ((N' : ℚ) • η) → (minpoly ℚ η).Separable ∧ ∃ d, 0 < d ∧ d ≤ (N + N' + 2) ^ c ∧
     ∀ v : Val ℂ, v.ν q = 1 → IdempotentsBoundedDenominator v d (curve_valuation_ratio_cases D (hMem8 η))
@@ -80,11 +80,11 @@ def CentralIdempotentDecomposition : Prop := ∀ D : Datum2, (∀ 𝔱 δ, D.lie
   ∃ s : Finset (SquareMatrix D.n ℂ), (∀ ε, ε ∈ s ↔ HasExactLevel D ε) ∧ ∑ ε ∈ s, ε = 1 ∧ Submodule.span ℂ s = Submodule.span ℂ (hMem8 '' W.boundedIntegralGeneratorData D) ∧
     ∀ ε ∈ s, (∀ i j, IsAlgebraic ℚ (ε i j)) ∧ ∀ ε' ∈ s, ε ≠ ε' → ε * ε' = 0
 def ComponentProjectionExists : Prop := ∀ n (L : LieLattice2 n) (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (T : centralizerSet n K), (periodPoints2 L).Nonempty →
-  (∀ s ∈ T, ∀ s' ∈ T, ad L K s *ᵥ s' = 0) → left_combined_of_linear_input L T ≤ T → Nonempty (RootDecomposition L T)
-def GenericElementIsStrip : Prop := ∀ (D : Datum2) U y a, D.IsMinimalLie (toFamily2 D U) y → a ∈ left_combined_of_linear_input D.L (degreeBlock (toFamily2 D U)) → (minpoly ℂ (ad D.L ℂ a)).Separable →
+  (∀ s ∈ T, ∀ s' ∈ T, ad L K s *ᵥ s' = 0) → lieNormalizer L T ≤ T → Nonempty (RootDecomposition L T)
+def GenericElementIsStrip : Prop := ∀ (D : Datum2) U y a, D.IsMinimalLie (toFamily2 D U) y → a ∈ lieNormalizer D.L (degreeBlock (toFamily2 D U)) → (minpoly ℂ (ad D.L ℂ a)).Separable →
   (∀ ε, HasExactLevel D ε → ∀ b ∈ degreeBlock (toFamily2 D U), spectrumCard (ε * ad D.L ℂ (a + b)) ≤ spectrumCard (ε * ad D.L ℂ a)) → ModularFunctionAlgebra D (toFamily2 D U) a
 def BoundedDiagonalTorsion : Prop := ∀ (D : Datum2) U y, D.IsMinimalLie U y → D.IsMinimalLie (toFamily2 D U) y ∧ D.lieCenter (toFamily2 D U) = D.lieCenter U ∧ ∀ e, IsEquivariantEmbedding D U e → Condition D.L e ∧
-  (∀ i j, IsAlgebraic ℚ (e i j)) ∧ (∀ a ∈ left_combined_of_linear_input D.L (degreeBlock (toFamily2 D U)), ad D.L ℂ a * e = e * ad D.L ℂ a) ∧
+  (∀ i j, IsAlgebraic ℚ (e i j)) ∧ (∀ a ∈ lieNormalizer D.L (degreeBlock (toFamily2 D U)), ad D.L ℂ a * e = e * ad D.L ℂ a) ∧
   (∀ ω ∈ W.boundedIntegralGeneratorData D, ∃ z : ℂ, e * hMem8 ω = z • e) ∧ (degreeBlock U).map e.mulVecLin = LinearMap.range e.mulVecLin ∧
   ∀ γ ∈ D.level2 3, (∀ a ∈ toFamily2 D U, queryKey γ.1 *ᵥ a ∈ toFamily2 D U) → hMem8 (queryKey γ.1) * e = e * hMem8 (queryKey γ.1)
 def TopElementMaximizesSpectrum : Prop := ∀ D U₀, boundedSubspaceWithPrime D U₀ → ∀ y ∈ project2 U₀, ∀ k η (R : CompatibleLAdicSystem (S.C D) k y) i σ, (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → R.Top i σ →
@@ -98,12 +98,12 @@ def StripCentralizerStructure : Prop := ∀ (D : Datum2) U y a, D.IsMinimalLie (
 def BoundedInvariantProjector : Prop := ∀ D : Datum2, ∃ c : ℕ, 0 < c ∧ ∀ U y a (v : Val ℂ) (d N : ℕ) P, D.IsMinimalLie (toFamily2 D U) y → IsConjugateAtLevel D (toFamily2 D U) → ModularFunctionAlgebra D (toFamily2 D U) a →
   IdempotentsBoundedDenominator v d (curve_valuation_ratio_cases D (ad D.L ℂ a)) → D.IsCellProjection (toFamily2 D U) N P → RationalPeriodMap v (v.ν N) (((c * d ^ 2 : ℕ) : ℂ) • P.map (Int.cast : ℤ → ℂ))
 
-def FixedVectorCommutation : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] (g : SquareMatrix D.n ℚ_[l]) γ (t : Vec2 D.n ℤ), (∀ j : ℕ, EntriesBounded2 (‖(l : ℚ_[l])‖ ^ j) (g - proj_mul_centralizer_eq_mul_proj (queryKey (γ (l ^ j))))) →
+def FixedVectorCommutation : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] (g : SquareMatrix D.n ℚ_[l]) γ (t : Vec2 D.n ℤ), (∀ j : ℕ, EntriesBounded2 (‖(l : ℚ_[l])‖ ^ j) (g - toPadicSquareMatrix (queryKey (γ (l ^ j))))) →
   (∀ a b, g *ᵥ a = a → g *ᵥ b = b → ad D.L ℚ_[l] (indexMap2 (matrixCentralizer t)) *ᵥ a = 0 → ad D.L ℚ_[l] (indexMap2 (matrixCentralizer t)) *ᵥ b = 0 → ad D.L ℚ_[l] a *ᵥ b = 0) →
   SourceHypotheses.weightedSimplex l γ t
 def PrimeToPTorsionGeneration : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y U t B, FrameworkConditions D y U t B → IsConjugateAtLevel D (toFamily2 D U) → LatticeModel.GeneralPosition2 D (toFamily2 D U ⊔ hScaledBound D U t) t y ∧
   (∃ N ≤ (B + 2) ^ c, D.PrimePowerOrbitLocalSpec (toFamily2 D U ⊔ hScaledBound D U t) N) ∧ D.shiftDerivation (toFamily2 D U ⊔ hScaledBound D U t) = toFamily2 D U ∧
-  ∀ x, D.IsAdmissibleExtension (toFamily2 D U ⊔ hScaledBound D U t) x → x ∈ D.scheme_bound_of_auxiliary_inputs (toFamily2 D U) y
+  ∀ x, D.IsAdmissibleExtension (toFamily2 D U ⊔ hScaledBound D U t) x → x ∈ D.subspaceSlice (toFamily2 D U) y
 def HasPrimeLocalData {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
     (𝔱 : RationalSubspace D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
   Transfer4.Sub p E (toFamily2 D U ⊔ hScaledBound D U t) t y x γ w 𝔱
@@ -133,7 +133,7 @@ def WellFormed : Prop := uniformly fun c _ L e 𝔰 => (∃ s : Finset _, s.card
   (∀ ν ∈ 𝔰, ν ≠ 0 → 𝔰 ≤ Submodule.span ℂ ((· *ᵥ ν) '' goodSet4 L e 𝔰)) ∧ 𝔰 ≤ Submodule.span ℂ (exists_lattice_matrix_factorization L e 𝔰)
 def GaloisTwistNormalization : Prop := uniformly fun _ _ L e 𝔰 => ∀ eligibleC K a a', boundFn L e a → boundFn L e a' →
   (∀ ω ∈ goodSet4 L e 𝔰, ∃ τ ∈ hgLe2 K, ∃ g ∈ neatCompatibleMonoid L e, isTwistedConj L e 𝔰 eligibleC τ ω (a' * g * a)) → GaloisCompatibility L e eligibleC K
-def TorusRealizesGoodSet : Prop := uniformly fun _ _ L e 𝔰 => ∀ ω ∈ goodSet4 L e 𝔰, ∃ (m : ℕ) (ζ : ℂ) (h : _), 0 < m ∧ ζ ^ m = 1 ∧ e *ᵥ h = h ∧ (∀ b, e *ᵥ b ∈ smul_up_eq_self L h) ∧
+def TorusRealizesGoodSet : Prop := uniformly fun _ _ L e 𝔰 => ∀ ω ∈ goodSet4 L e 𝔰, ∃ (m : ℕ) (ζ : ℂ) (h : _), 0 < m ∧ ζ ^ m = 1 ∧ e *ᵥ h = h ∧ (∀ b, e *ᵥ b ∈ integerAdjointEigenspaceSum L h) ∧
   ∀ g : SquareMatrix _ ℂ, (∀ k, ∀ b ∈ wt L h k, e *ᵥ b = b → g *ᵥ b = ζ ^ k • b) → ∀ b ∈ 𝔰, g *ᵥ b = ω *ᵥ b
 def LocalGaloisTwistExistence : Prop := uniformly fun _ n L e 𝔰 => ∀ ω ∈ goodSet4 L e 𝔰, ∀ (K : ComplexSubfield) (r : ℕ), FiniteDimensional ℚ K → 0 < r → (∀ i j, e i j ∈ K) →
   (∀ ν ∈ exists_lattice_matrix_factorization L e 𝔰, ∀ i, ν i ∈ K) → ∃ (l : ℕ) (_ : Fact l.Prime) (v : Place2 l) (τ : IsIntegralAutomorph) (a : Vec2 n ℚ_[l]) (eligibleC : _), ¬ l ∣ r ∧
@@ -161,13 +161,13 @@ def CentralizerConjugacyUnderPerturbation : Prop := ForallWithPeriodPoints fun L
 def LocalIntegrality2 : Prop := ForallWithPeriodPoints fun L l _ => ∀ (G : Type) [Group G] (ϱ : G →* SquareMatrix _ ℚ_[l]) (G₀ : Subgroup G), (∀ g, hHeightAux4 L (ϱ g)) → G₀.index ≠ 0 →
   ∀ x ∈ Submodule.span ℚ_[l] {a | ∃ g, BoxInputIndex L (ϱ g) a}, ∀ ε > 0, ∃ g₀ ∈ G₀, ∃ δ > 0, ∀ g, hHeightAux4 L g → EntriesBounded2 δ (g - ϱ g₀) →
     ∃ (a : _) (c : ℚ_[l]), BoxInputIndex L g (c • a) ∧ c ≠ 0 ∧ ‖a - x‖ < ε
-def CentralizerConjugationToTorus : Prop := ForallWithPeriodPoints fun L l _ => ∀ (a : Vec2 _ ℚ_[l]) π V T' g g' (c : ℕ), truncWittVars L a → HasIntegralGrading L π V → a ∈ left_combined_of_linear_input L V → UniformPowerComparison c V (tensor2 L a) g →
+def CentralizerConjugationToTorus : Prop := ForallWithPeriodPoints fun L l _ => ∀ (a : Vec2 _ ℚ_[l]) π V T' g g' (c : ℕ), truncWittVars L a → HasIntegralGrading L π V → a ∈ lieNormalizer L V → UniformPowerComparison c V (tensor2 L a) g →
   EntriesBounded2 (‖(l : ℚ_[l])‖ ^ (c + 3)) (g - g') → T' ≤ V → (∀ x ∈ T', g' *ᵥ x = x ∧ T' ≤ tensor2 L x) →
   finrank ℚ_[l] ↥(V ⊓ tensor2 L a) ≤ finrank ℚ_[l] T' → ∃ v, IsCongruenceAdjointElement L V v ∧ (V ⊓ tensor2 L a).map v.mulVecLin = T'
 def NilpotentBracketExists : Prop := ForallWithPeriodPoints fun {n} L l _ => n < l → ‖(killingMatrix2 L ℚ_[l]).det‖ = 1 → ∀ π (V : centralizerSet _ ℚ_[l]), HasIntegralGrading L π V → (∃ x ∈ V, ¬ V ≤ tensor2 L x) →
   ∃ x ∈ V, ∃ z ∈ V, ad L ℚ_[l] x *ᵥ z ≠ 0 ∧ IsNilpotent (ad L ℚ_[l] (ad L ℚ_[l] x *ᵥ z))
 def UnipotentConjugationSeparation : Prop := ForallWithPeriodPoints fun {n} L l _ => 2 * n < l → ‖(killingMatrix2 L ℚ_[l]).det‖ = 1 → ∀ (a : Vec2 _ ℚ_[l]) π V g s, truncWittVars L a → HasIntegralGrading L π V →
-  a ∈ left_combined_of_linear_input L V → hHeightAux4 L g → hHeightAux4 L s → (∀ x ∈ tensor2 L a, g *ᵥ x = x ∧ s *ᵥ x = x) → UniformPowerComparison 0 ⊤ (tensor2 L a) s → ¬ UniformPowerComparison (2 * n) V (tensor2 L a) g →
+  a ∈ lieNormalizer L V → hHeightAux4 L g → hHeightAux4 L s → (∀ x ∈ tensor2 L a, g *ᵥ x = x ∧ s *ᵥ x = x) → UniformPowerComparison 0 ⊤ (tensor2 L a) s → ¬ UniformPowerComparison (2 * n) V (tensor2 L a) g →
   ∃ Z ∈ V, IsNilpotent (ad L ℚ_[l] Z) ∧ let u := IsNilpotent.exp (ad L ℚ_[l] Z)
     EntriesBounded2 (l ^ n) u ∧ EntriesBounded2 (l ^ n) u⁻¹ ∧ EntriesBounded2 1 (u⁻¹ * g * u) ∧ ¬ EntriesBounded2 1 (u⁻¹ * s * u)
 
@@ -184,7 +184,7 @@ def BoundedSymplecticDiagonalization : Prop := ∀ (D : Datum2) U y e 𝔱 B a f
     let F := IntermediateField.adjoin ℚ (f.rootSet ℂ); (∀ i j, e i j ∈ F) ∧ ∀ ν ∈ exists_lattice_matrix_factorization D.L e (intervalProjection2 e 𝔱), ∀ i, ν i ∈ F
 def heightsStatementFromUniform : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ 𝔱 x B a f d, D.IsAdmissibleExtension 𝔱 x → SemisimpleElementData D 𝔱 B a f d → ∃ d', 0 < d' ∧ d' ≤ (B + 2) ^ c ∧
   ∀ (l : ℕ) [Fact l.Prime] (N : ℕ), ¬ l ∣ d' → 0 < N → N.Coprime l → ∃ (s : SquareMatrix D.n ℚ) (q : ℕ) (A : SquareMatrix D.n ℤ), D.Hom D s ∧
-    (∀ b ∈ 𝔱, s *ᵥ b = b) ∧ q.Coprime (l * N) ∧ Lower2 q s ∧ (q : ℚ) • (s - 1) = (N : ℚ) • queryKey A ∧ UniformPowerComparison 0 ⊤ (hsCompat l 𝔱) (proj_mul_centralizer_eq_mul_proj s)
+    (∀ b ∈ 𝔱, s *ᵥ b = b) ∧ q.Coprime (l * N) ∧ Lower2 q s ∧ (q : ℚ) • (s - 1) = (N : ℚ) • queryKey A ∧ UniformPowerComparison 0 ⊤ (hsCompat l 𝔱) (toPadicSquareMatrix s)
 def ForAllMinimalIdeals (Q : ℕ → ∀ {D : Datum2} {C : D.ThetaFamilyData} {k y}, CompatibleLAdicSystem C k y → RationalSubspace D.n → Vec2 D.n ℤ → ℕ → Prop) : Prop := ∀ D : Datum2, ∃ c : ℕ,
   ∀ k y (R : CompatibleLAdicSystem (S.C D) k y) U t B, (S.C D).Support2 k y → FrameworkConditions D y U t B → Q c R U t B
 def AdaptedValuationEstimates : Prop := ForAllMinimalIdeals S fun c D C k y R U t B => ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀, v.σ = σ → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ →
@@ -199,7 +199,7 @@ def FieldEnlargementBound : Prop := ∀ f : ℕ, ForAllMinimalIdeals S fun c D C
   ∃ N, SchemeClass R U t e K N σ ∧ (N : ℝ) ≤ (B + Real.log (p + E) + Real.log |(discr K : ℝ)| + 2) ^ c
 def uniformPrimeIndexedPeriodBound : Prop := ∀ D' : Datum2, ForAllMinimalIdeals S fun c D C k y R U t _ => ∀ y' (R' : CompatibleLAdicSystem (S.C D') k y') U' β e e' ψ (K : ComplexSubfield) p (v : RulePiece p) (σ : hgLe2 k)
   (E d m : ℕ) x w 𝔱 δ₀, IsMinimalFlat D' U' y' → ExplicitAbc ψ U U' β e e' → v.σ = σ → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K → R'.AdmissibleFrame σ p d →
-  0 < m → (∀ (l : ℕ) [Fact l.Prime] (j : ℕ), ∀ a ∈ U, R'.ϱ l σ ^ (m * j) *ᵥ indexMap2 (β *ᵥ a) = mul_le_shifted_ack_pow β *ᵥ R.ϱ l σ ^ (m * j) *ᵥ indexMap2 a) →
+  0 < m → (∀ (l : ℕ) [Fact l.Prime] (j : ℕ), ∀ a ∈ U, R'.ϱ l σ ^ (m * j) *ᵥ indexMap2 (β *ᵥ a) = toPadicMatrix β *ᵥ R.ϱ l σ ^ (m * j) *ᵥ indexMap2 a) →
   ∀ M, logT p M → ∃ x' tPrime δ, minpoly ℚ δ = minpoly ℚ δ₀ ∧ DiagonalTorsion D y U t ((E + d) ^ c) x' tPrime δ ∧ respectsWeights ψ p ((E + d) ^ c) δ ∧ IsAnalyticallyIrreducible D K e tPrime ∧
     ForwardStep C v ((E + d) ^ c) M x' y ∧ ForwardStep C v ((E + d) ^ c) M y x'
 

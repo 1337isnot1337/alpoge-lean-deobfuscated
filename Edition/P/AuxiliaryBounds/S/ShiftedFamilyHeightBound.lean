@@ -31,8 +31,8 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 
 namespace GeneratedFamilyHeight
 
-theorem generated_sections_of_finite_basic {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.product_le_sections e) := by
-  unfold LocalModels.Data2.product_le_sections
+theorem generated_sections_of_finite_basic {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.sectionSubmodule e) := by
+  unfold LocalModels.Data2.sectionSubmodule
   exact LocalModels.Determinant2.generated_iInf fun v =>
     SubmoduleModel.Generated.map _ (LocalModels.FiltrationTheory2.generated_sigma_tensor2 fun _ => (E.fin v).2 _)
 
@@ -60,19 +60,19 @@ theorem shift_matrix_rep_bounded (i e e' : ℕ) :
   · simp
 
 theorem generated_and_score_bound_map_monomial {k : ℕ} (E : h.ExpansionData k) (e e' i : ℕ) :
-    h.W.Generated ((E.product_le_sections e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ i) e e')) ∧
-      -h.normalizedDegreeScore ((E.product_le_sections e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ i) e e')) ≤
-        -h.normalizedDegreeScore (E.product_le_sections e) + (2 * sizeLogCost (e + e') + 2 * ((e : ℝ) + e') * Real.log (Fintype.card h.D)) := by
+    h.W.Generated ((E.sectionSubmodule e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ i) e e')) ∧
+      -h.normalizedDegreeScore ((E.sectionSubmodule e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ i) e e')) ≤
+        -h.normalizedDegreeScore (E.sectionSubmodule e) + (2 * sizeLogCost (e + e') + 2 * ((e : ℝ) + e') * Real.log (Fintype.card h.D)) := by
   have hG := generated_sections_of_finite_basic h E e
   refine ⟨SubmoduleModel.Generated.map _ hG, ?_⟩
-  have hExtApplied := h.toExt.score_kernel_image_bound (E.product_le_sections e) hG (LocalModels.multMatrix ((Polynomial.X : Polynomial (𝓞 L)) ^ i) e e') one_pos
+  have hExtApplied := h.toExt.score_kernel_image_bound (E.sectionSubmodule e) hG (LocalModels.multMatrix ((Polynomial.X : Polynomial (𝓞 L)) ^ i) e e') one_pos
     (shift_matrix_rep_bounded h i e e')
   rw [toF_multMatrix_X_pow] at hExtApplied
   have hk := h.toExt.frobeniusFamilyScore_nonpos
-    (E.product_le_sections e ⊓ (⊥ : h.W.M.Sub (Fin e')).comap2 (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ i) e e'))
+    (E.sectionSubmodule e ⊓ (⊥ : h.W.M.Sub (Fin e')).comap2 (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ i) e e'))
     (SubmoduleModel.Generated.inf hG (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot _)))
   have ht : 0 ≤ h.A.tau2 (reg2 h.ω (LocalModels.multMatrix ((Polynomial.X : Polynomial (𝓞 L)) ^ i) e e'))
-      (h.e (Fin e) (E.product_le_sections e)) / Fintype.card h.D :=
+      (h.e (Fin e) (E.sectionSubmodule e)) / Fintype.card h.D :=
     div_nonneg (tau_nonneg h _ _) (Nat.cast_nonneg _)
   simp only [Real.log_one, mul_zero, zero_add, Fintype.card_fin] at hExtApplied
   linarith
@@ -136,14 +136,14 @@ end GeneratedFamilyHeight
 
 open GeneratedFamilyHeight in
 theorem exists_generated_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (e : ℕ), 1 ≤ e → e ≤ 2 * E.degree2 →
-    -h.normalizedDegreeScore (E.product_le_shiftSpan e (e + 2 * E.degree2)) ≤ (2 * (E.degree2 : ℝ) + 1) * -h.normalizedDegreeScore (E.product_le_sections e) + scaledExpansionCost h c E 1 := by
+    -h.normalizedDegreeScore (E.shiftSpan e (e + 2 * E.degree2)) ≤ (2 * (E.degree2 : ℝ) + 1) * -h.normalizedDegreeScore (E.sectionSubmodule e) + scaledExpansionCost h c E 1 := by
   have hLdNonneg2 : 0 ≤ Real.log (Fintype.card h.D) := Real.log_natCast_nonneg _
   refine ⟨640 + 48 * Real.log (Fintype.card h.D), by positivity, fun {k} E e he1 heLeTwiceRadius => ?_⟩
-  have hSupEq : E.product_le_shiftSpan e (e + 2 * E.degree2) = Finset.univ.sup (fun i : Fin (e + 2 * E.degree2 - e + 1) =>
-      (E.product_le_sections e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ (i : ℕ)) e (e + 2 * E.degree2))) := by
+  have hSupEq : E.shiftSpan e (e + 2 * E.degree2) = Finset.univ.sup (fun i : Fin (e + 2 * E.degree2 - e + 1) =>
+      (E.sectionSubmodule e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ (i : ℕ)) e (e + 2 * E.degree2))) := by
     rw [Finset.sup_univ_eq_iSup]; rfl
   have key := (sup_left h (fun i : Fin (e + 2 * E.degree2 - e + 1) =>
-      (E.product_le_sections e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ (i : ℕ)) e (e + 2 * E.degree2)))
+      (E.sectionSubmodule e).map (LocalModels.multMatrix ((Polynomial.X : Polynomial L) ^ (i : ℕ)) e (e + 2 * E.degree2)))
     (fun i => (generated_and_score_bound_map_monomial h E e _ i).1) (fun i => (generated_and_score_bound_map_monomial h E e _ i).2) Finset.univ).2
   rw [← hSupEq] at key
   have hc : e + 2 * E.degree2 - e + 1 = 2 * E.degree2 + 1 := by omega

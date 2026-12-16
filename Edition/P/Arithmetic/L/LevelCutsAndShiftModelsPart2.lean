@@ -22,8 +22,8 @@ structure CutParameters (p n : ℕ) (l θ R : ℝ≥0) (t J : ℝ) : Prop where
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {j : ℕ}
 
 def pre (c : ℝ≥0) (x : LevelFunction W j) : LevelFunction W (j + 1) := fun L => c • partitionValue W (slotCompression p 0 ∘ L) ⊞₂ x (down3 p j ∘ L)
-def model_integral_le_pow {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) : ℕ → ∀ j, LevelFunction W j
-  | i + 1, j + 1 => prependDigit (model_integral_le_pow L i j)
+def prependedLevelFunction {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) : ℕ → ∀ j, LevelFunction W j
+  | i + 1, j + 1 => prependDigit (prependedLevelFunction L i j)
   | _, j => L.G j
 structure ThreePointSplit (l θ R : ℝ≥0) (t : ℝ) (x : LevelFunction W (j + 1)) (x' : LevelFunction W j) (q : LevelFunction W (j + 1)) : Prop where
   symmetric2 : EquivariantPolarFamily x ∧ EquivariantPolarFamily x' ∧ EquivariantPolarFamily q

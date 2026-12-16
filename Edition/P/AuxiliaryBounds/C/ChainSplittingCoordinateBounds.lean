@@ -25,9 +25,9 @@ variable {L : Type} [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableE
 namespace BlockProjections
 
 abbrev FullSpace3 : Type :=
-  ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus × (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀)
+  ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus × (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀)
 
-def proj (k : ℕ) (hk : k < G.n) : FullSpace3 G →+ ResidueVector D (G.modulus_eq_step_mul_succ2 k) × PrefixSpace G k × TailSpace G k where
+def proj (k : ℕ) (hk : k < G.n) : FullSpace3 G →+ ResidueVector D (G.stepModulus k) × PrefixSpace G k × TailSpace G k where
   toFun t := (t.1 ⟨k, hk⟩, fun a => t.1 a.1, (fun a => t.1 a.1, t.2.1, t.2.2.1))
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -47,10 +47,10 @@ theorem surjective_proj3 (k : ℕ) (hk : k < G.n) : Function.Surjective (proj G 
     simp [Function.update_of_ne hNonzero, h2, a.2]
 
 theorem nondegenerate_coord6 {a : ℕ} (ha : a < G.n) : Uniform2 (G.X a) := by
-  let f : FullSpace3 G →+ ResidueVector D (G.modulus_eq_step_mul_succ2 a) :=
+  let f : FullSpace3 G →+ ResidueVector D (G.stepModulus a) :=
     { toFun := fun t => t.1 ⟨a, ha⟩, map_zero' := rfl, map_add' := fun _ _ => rfl }
   refine G.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_surjective_add_hom f fun x =>
-    ⟨(Function.update (0 : (k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) ⟨a, ha⟩ x, 0), ?_⟩)
+    ⟨(Function.update (0 : (k : Fin G.n) → ResidueVector D (G.stepModulus k)) ⟨a, ha⟩ x, 0), ?_⟩)
   simp [f]
 
 theorem nondegenerate_R2 : Uniform2 G.R := by
@@ -61,7 +61,7 @@ theorem nondegenerate_R2 : Uniform2 G.R := by
 theorem largeCoords_eq_lift_of_lt {k j : ℕ} (h : j < k) : G.digitPrefix k j = fun ω => lift2 b (G.X j ω) := by
   rw [ChainGluingData.digitPrefix, if_pos h]
 
-theorem largeCoords_eq_large_of_not_lt {k j : ℕ} (h : ¬ j < k) : G.digitPrefix k j = G.hundred_le_lam j := by
+theorem largeCoords_eq_large_of_not_lt {k j : ℕ} (h : ¬ j < k) : G.digitPrefix k j = G.largeRecursionAtLevel j := by
   rw [ChainGluingData.digitPrefix, if_neg h]
 
 theorem smallCoords_eq_lift_of_lt (c₀ : ℤ) {k j : ℕ} (h : j < k) : G.smallWithTop c₀ k j = fun ω => lift2 b (G.X j ω) := by
@@ -76,13 +76,13 @@ theorem smallWithTop_top_eq_R (c₀ : ℤ) {k : ℕ} (h : ¬ G.n < k) : G.smallW
 
 theorem splitValues_inl_eq_coord {k : ℕ} (a : Fin k) : encodedDigit G k (.inl a) = G.X a := by
   funext ω
-  show coordReduce b (G.modulus_eq_step_mul_succ2 a) (G.digitPrefix k a ω) = G.X a ω
+  show coordReduce b (G.stepModulus a) (G.digitPrefix k a ω) = G.X a ω
   rw [largeCoords_eq_lift_of_lt G a.2]
   exact coordReduce_integerLift b _
 
 theorem cutValues_inl_eq_coord (c₀ : ℤ) {k : ℕ} (a : Fin k) : encodedSmall G c₀ k (.inl a) = G.X a := by
   funext ω
-  show coordReduce b (G.modulus_eq_step_mul_succ2 a) (G.smallWithTop c₀ k a ω) = G.X a ω
+  show coordReduce b (G.stepModulus a) (G.smallWithTop c₀ k a ω) = G.X a ω
   rw [smallCoords_eq_lift_of_lt G c₀ a.2]
   exact coordReduce_integerLift b _
 
@@ -126,7 +126,7 @@ theorem common_modulus_bound_pos : 0 < G.S * G.u * G.B₀ * G.topModulus :=
   Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (pow_pos G.q₀.2.pos _) (pow_pos G.q₀.2.pos _)) G.b0_pos)
     (Nat.pos_of_ne_zero (NeZero.ne _))
 
-theorem iteratedBound_le_common_bound (i : ℕ) : G.modulus_eq_step_mul_succ2 i ≤ G.S * G.u * G.B₀ * G.topModulus := by
+theorem iteratedBound_le_common_bound (i : ℕ) : G.stepModulus i ≤ G.S * G.u * G.B₀ * G.topModulus := by
   have h1 : (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - i - 1)) ≤ (G.q₀ : ℕ) ^ (2 * G.e * G.n) * (G.q₀ : ℕ) ^ G.e := by
     rw [← pow_add]
     apply Nat.pow_le_pow_right G.q₀.2.pos
@@ -143,10 +143,10 @@ theorem base_mul_remainder_le_common_bound : G.B₀ * G.topModulus ≤ G.S * G.u
     _ ≤ _ := Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h1 h2) le_rfl) le_rfl
 
 theorem card_coord_subfamily_le (p : Fin G.n → Prop) [DecidablePred p] :
-    Fintype.card ((a : {i : Fin G.n // p i}) → ResidueVector D (G.modulus_eq_step_mul_succ2 a.1)) ≤
+    Fintype.card ((a : {i : Fin G.n // p i}) → ResidueVector D (G.stepModulus a.1)) ≤
       (G.S * G.u * G.B₀ * G.topModulus) ^ (Fintype.card D * Fintype.card {i : Fin G.n // p i}) := by
   rw [Fintype.card_pi]
-  calc ∏ a : {i : Fin G.n // p i}, Fintype.card (ResidueVector D (G.modulus_eq_step_mul_succ2 a.1))
+  calc ∏ a : {i : Fin G.n // p i}, Fintype.card (ResidueVector D (G.stepModulus a.1))
       ≤ ∏ _a : {i : Fin G.n // p i}, (G.S * G.u * G.B₀ * G.topModulus) ^ Fintype.card D :=
         Finset.prod_le_prod' fun a _ => by
           rw [Fintype.card_fun, ZMod.card]
@@ -202,8 +202,8 @@ theorem nondegenerate_cutValues {c₀ : ℤ} (hc : c₀ = 0 ∨ c₀ = 1) {k : �
   · have hj := j.2
     unfold encodedSmall
     by_cases ht : k + 1 + (j : ℕ) < G.n
-    · refine BlockProjections.nondegenerate_coordReduce_congr (q := G.modulus_eq_step_mul_succ2 (k + 1 + j)) (by simp [familyModulusWithTop, stepIndex, ht]) ?_
-      show Uniform2 (fun ω => coordReduce b (G.modulus_eq_step_mul_succ2 (k + 1 + j)) (G.smallWithTop c₀ k (k + 1 + j) ω))
+    · refine BlockProjections.nondegenerate_coordReduce_congr (q := G.stepModulus (k + 1 + j)) (by simp [familyModulusWithTop, stepIndex, ht]) ?_
+      show Uniform2 (fun ω => coordReduce b (G.stepModulus (k + 1 + j)) (G.smallWithTop c₀ k (k + 1 + j) ω))
       rw [BlockProjections.smallWithTop_eq_small G c₀ (by omega) (by omega)]
       exact G.nondegenerate_coordReduce_small hc ht
     · have hn : k + 1 + (j : ℕ) = G.n := by omega
@@ -217,7 +217,7 @@ theorem integerLift_encodedDigit_eq {k : ℕ} (hk : k < G.n) (γ : Fin k ⊕ Fin
     (fun ω => lift2 b (encodedDigit G k γ ω)) = G.digitPrefix k (stepIndex G k γ) := by
   rcases γ with a | j
   · funext ω
-    show lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 a) (G.digitPrefix k a ω)) = G.digitPrefix k a ω
+    show lift2 b (coordReduce b (G.stepModulus a) (G.digitPrefix k a ω)) = G.digitPrefix k a ω
     rw [BlockProjections.largeCoords_eq_lift_of_lt G a.2]
     exact congrArg (lift2 b) (coordReduce_integerLift b _)
   · have hj := j.2
@@ -229,14 +229,14 @@ theorem integerLift_encodedSmall_eq {c₀ : ℤ} (hc : c₀ = 0 ∨ c₀ = 1) {k
     (fun ω => lift2 b (encodedSmall G c₀ k γ ω)) = G.smallWithTop c₀ k (stepIndex G k γ) := by
   rcases γ with a | j
   · funext ω
-    show lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 a) (G.smallWithTop c₀ k a ω)) = G.smallWithTop c₀ k a ω
+    show lift2 b (coordReduce b (G.stepModulus a) (G.smallWithTop c₀ k a ω)) = G.smallWithTop c₀ k a ω
     rw [BlockProjections.smallCoords_eq_lift_of_lt G c₀ a.2]
     exact congrArg (lift2 b) (coordReduce_integerLift b _)
   · have hj := j.2
     funext ω
     show lift2 b (coordReduce b (familyModulusWithTop G k (.inr j)) (G.smallWithTop c₀ k (k + 1 + j) ω)) = G.smallWithTop c₀ k (k + 1 + j) ω
     by_cases ht : k + 1 + (j : ℕ) < G.n
-    · rw [BlockProjections.integerLift_coordReduce_congr (q' := G.modulus_eq_step_mul_succ2 (k + 1 + j)) (by simp [familyModulusWithTop, ht]),
+    · rw [BlockProjections.integerLift_coordReduce_congr (q' := G.stepModulus (k + 1 + j)) (by simp [familyModulusWithTop, ht]),
         BlockProjections.smallWithTop_eq_small G c₀ (by omega) (by omega)]
       exact congrFun (G.integerLift_coordReduce_small hc ht) ω
     · have hn : k + 1 + (j : ℕ) = G.n := by omega

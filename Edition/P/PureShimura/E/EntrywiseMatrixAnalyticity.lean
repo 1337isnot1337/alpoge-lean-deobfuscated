@@ -58,11 +58,11 @@ lemma differentiableAt_complex_of_commute_I {E F : Type} [NormedAddCommGroup E] 
     simp only [add_smul, mul_smul, Complex.coe_smul, map_add, map_smul, h]
   exact (differentiableAt_iff_restrictScalars ℝ d).2 ⟨{ fderiv ℝ φ v with map_smul' := k }, rfl⟩
 
-lemma zero_mem_ball {n : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) : 0 ∈ Lie.forall_mem_countable L J :=
+lemma zero_mem_ball {n : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) : 0 ∈ Lie.boundedDomain L J :=
   ⟨zero_mem _, by rw [ad_eq_ad_linear, map_zero, zero_pow two_ne_zero, sub_zero, mul_one]; exact hIndexJ.2⟩
 
-lemma eventually_mem_of_mem_pp {n : ℕ} {L : LieLattice2 n} {J b₀ : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) (h : b₀ ∈ Lie.forall_mem_countable L J) :
-    ∀ᶠ b in 𝓝 b₀, b ∈ Lie.pp L J → b ∈ Lie.forall_mem_countable L J := by
+lemma eventually_mem_of_mem_pp {n : ℕ} {L : LieLattice2 n} {J b₀ : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) (h : b₀ ∈ Lie.boundedDomain L J) :
+    ∀ᶠ b in 𝓝 b₀, b ∈ Lie.pp L J → b ∈ Lie.boundedDomain L J := by
   have cS : Continuous fun b => Lie.extendModuli L J * (1 - ad L ℝ b ^ 2) := continuous_matrix fun i j =>
     continuous_iff_continuousAt.2 fun v =>
       ((AnalyticMatrixAt.const _).mul ((AnalyticMatrixAt.const 1).sub2 (AnalyticMatrixAt.ad (𝕜 := ℝ) L analyticAt_id).exists_lattice_matrix_factorization) i j).continuousAt
@@ -156,25 +156,25 @@ theorem ex (analyticity_and_normal_sums : AnalyticityAndNormalSums) (D : Datum2)
   let R := realPartLm D.n ∘ₗ T.restrictScalars ℝ
   let pt := fun v => Lie.constrainedValue D.L D.y₀ (R v)
   let cd := fun y => F (D.co D.y₀ y)
-  have p1 : ∀ v ∈ R ⁻¹' Lie.forall_mem_countable D.L D.y₀, pt v ∈ D.X ∧ D.co D.y₀ (pt v) = T v := fun v h =>
+  have p1 : ∀ v ∈ R ⁻¹' Lie.boundedDomain D.L D.y₀, pt v ∈ D.X ∧ D.co D.y₀ (pt v) = T v := fun v h =>
     ⟨bij.mapsTo h, ((ce D _ basePoint_mem).2.2 _ h).1.trans (re_mem_pp_of_eigen (hEigenI v)).2⟩
-  have p2 : ∀ y ∈ D.X, cd y ∈ R ⁻¹' Lie.forall_mem_countable D.L D.y₀ ∧ pt (cd y) = y := fun y h => by
+  have p2 : ∀ y ∈ D.X, cd y ∈ R ⁻¹' Lie.boundedDomain D.L D.y₀ ∧ pt (cd y) = y := fun y h => by
     obtain ⟨a, ha, e1, e2⟩ := admissible_of_choice hc ce basePoint_mem h
     have : R (cd y) = a := by
       change realPartLm _ (T (F _)) = a
       rw [traceForm3 _ (rel hc ce basePoint_mem h).1, e2, Lie.residue_partition_sum_mem, re_ofReal_add_I]
     exact ⟨show R (cd y) ∈ _ from this ▸ ha, (congrArg _ this).trans e1.symm⟩
-  have hInverse : ∀ v ∈ R ⁻¹' Lie.forall_mem_countable D.L D.y₀, cd (pt v) = v := fun v h => (congrArg F (p1 v h).2).trans (hFT v)
+  have hInverse : ∀ v ∈ R ⁻¹' Lie.boundedDomain D.L D.y₀, cd (pt v) = v := fun v h => (congrArg F (p1 v h).2).trans (hFT v)
   have hAdDeriv : ∀ v, AnalyticMatrixAt ℝ (fun v => ad D.L ℝ (R v)) v := fun v => .ad D.L (ratio_scalar_descends R v)
-  have op : IsOpen (R ⁻¹' Lie.forall_mem_countable D.L D.y₀) := isOpen_iff_mem_nhds.2 fun v h =>
+  have op : IsOpen (R ⁻¹' Lie.boundedDomain D.L D.y₀) := isOpen_iff_mem_nhds.2 fun v h =>
     ((ratio_scalar_descends R v).continuousAt.eventually (eventually_mem_of_mem_pp D.mem h)).mono fun x hx => hx (re_mem_pp_of_eigen (hEigenI x)).1
-  have a1 : AnalyticOnNhd ℝ pt (R ⁻¹' Lie.forall_mem_countable D.L D.y₀) := fun v h =>
+  have a1 : AnalyticOnNhd ℝ pt (R ⁻¹' Lie.boundedDomain D.L D.y₀) := fun v h =>
     ((((AnalyticMatrixAt.const 1).sub2 (hAdDeriv v)).inv2 (scaleParameter h)).mul ((AnalyticMatrixAt.const 1).add (hAdDeriv v))).modularAction analyticAt_const
   have a2 : ∀ y ∈ D.X, AnalyticAt ℝ cd y := fun y h => (ratio_scalar_descends (F.restrictScalars ℝ) _).comp (analyticAt_coord hc ce basePoint_mem h)
-  have c : ∀ v ∈ R ⁻¹' Lie.forall_mem_countable D.L D.y₀, ∀ w, fderiv ℝ pt v (I • w) = -(ad D.L ℝ (pt v) *ᵥ fderiv ℝ pt v w) := fun v h =>
+  have c : ∀ v ∈ R ⁻¹' Lie.boundedDomain D.L D.y₀, ∀ w, fderiv ℝ pt v (I • w) = -(ad D.L ℝ (pt v) *ᵥ fderiv ℝ pt v w) := fun v h =>
     realPeriodCoords hc ce (LinearMap.toMatrix' T) (a1 v h).differentiableAt
       (mem_of_superset (op.mem_nhds h) fun x hx => ⟨(p1 x hx).1, (p1 x hx).2.trans (hToMatrix x).symm⟩)
-  refine ⟨⟨_, LinearMap.toMatrix' T, R ⁻¹' Lie.forall_mem_countable D.L D.y₀, pt, cd, ⟨op, hSpec.linear_preimage R, ?_,
+  refine ⟨⟨_, LinearMap.toMatrix' T, R ⁻¹' Lie.boundedDomain D.L D.y₀, pt, cd, ⟨op, hSpec.linear_preimage R, ?_,
     fun v w e => inj (by rwa [hToMatrix, hToMatrix] at e), ext_iff_mulVec.2 fun v => by rw [← mulVec_mulVec, hToMatrix, holoProj_eq_self_of_eigen (hEigenI v)]⟩,
     ⟨fun v h => ⟨(p1 v h).1, hInverse v h⟩, fun y h => ⟨(p2 y h).1, (p2 y h).2, (hToMatrix _).trans (traceForm3 _ (rel hc ce basePoint_mem h).1)⟩⟩,
     ⟨a1, fun y h => (a2 y h).continuousAt.continuousWithinAt⟩, c, fun γ hγ => ?_⟩⟩
@@ -183,7 +183,7 @@ theorem ex (analyticity_and_normal_sums : AnalyticityAndNormalSums) (D : Datum2)
       exact congrArg _ e))
     exact hK.isBounded_preimage hSchedule
   let g := LinearMap.toContinuousLinearMap (hgZero2 ℝ γ).mulVecLin
-  have d : DifferentiableOn ℂ (fun v => cd (act2 γ (pt v))) (R ⁻¹' Lie.forall_mem_countable D.L D.y₀) := fun v h => by
+  have d : DifferentiableOn ℂ (fun v => cd (act2 γ (pt v))) (R ⁻¹' Lie.boundedDomain D.L D.y₀) := fun v h => by
     have m := arithmeticAction_mem_of_terms hγ (p1 v h).1
     obtain ⟨m1, hm2⟩ := p2 _ m
     have d1 := g.hasFDerivAt.comp v (a1 v h).differentiableAt.hasFDerivAt

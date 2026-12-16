@@ -86,7 +86,7 @@ theorem eventually_constant_along_deformation (hPullCompat : MumfordTateAlgebraS
 
 theorem eventually_vanishing_along_flow (flow : SolutionCurveVanishing) [Fintype ι] [Fintype κ] {𝒰 : Ultrafilter ℕ} {F : Subfield (Germ (𝒰 : Filter ℕ) ℂ)}
     (δ : Derivation F (Germ (𝒰 : Filter ℕ) ℂ) (Germ (𝒰 : Filter ℕ) ℂ)) (hK : ∀ a ∈ (⊥ : Subfield ℂ), δ (germRingHom2 𝒰 fun _ => a) = 0)
-    {a : ℕ → ι → ℂ} (ha : ∀ i, δ (germRingHom2 𝒰 (a · i)) = 0) {x : ℕ → ℂ → κ → ℂ} (tr : ∀ j, (fun s m => x m s j) ∈ shift_invariant_of_le δ)
+    {a : ℕ → ι → ℂ} (ha : ∀ i, δ (germRingHom2 𝒰 (a · i)) = 0) {x : ℕ → ℂ → κ → ℂ} (tr : ∀ j, (fun s m => x m s j) ∈ derivationLiftSubring δ)
     {𝒟 : κ → MvPolynomial κ ℚ} (hFlowDeriv : ∀ m, ∀ᶠ s in 𝓝 (0 : ℂ), ∀ j, HasDerivAt (x m · j) (aeval (x m s) (𝒟 j)) s) :
     ∀ᶠ m in (𝒰 : Filter ℕ), ∀ f : MvPolynomial (ι ⊕ κ) ℤ, (∀ m, aeval (Sum.elim (a m) (x m 0)) f = 0) →
       ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim (a m) (x m s)) f = 0 := by
@@ -94,7 +94,7 @@ theorem eventually_vanishing_along_flow (flow : SolutionCurveVanishing) [Fintype
       (Sum.elim (fun _ => 0) (fun j => rename .inr (MvPolynomial.map (algebraMap ℚ (⊥ : Subfield ℂ)) (𝒟 j))) j)) s := fun m =>
     (hFlowDeriv m).mono fun s hs => hasDerivAt_pi.2 (Sum.rec (fun i => (hasDerivAt_const s (a m i)).congr_deriv (map_zero _).symm) fun j =>
       (hs j).congr_deriv (by simp only [Sum.elim_inr, aeval_rename, Sum.elim_comp_inr, MvPolynomial.aeval_map_algebraMap]))
-  replace tr : ∀ j, (fun s m => Sum.elim (a m) (x m s) j) ∈ shift_invariant_of_le δ := Sum.rec (fun i => const_mem_liftRing (ha i)) tr
+  replace tr : ∀ j, (fun s m => Sum.elim (a m) (x m s) j) ∈ derivationLiftSubring δ := Sum.rec (fun i => const_mem_liftRing (ha i)) tr
   refine (flow 𝒰 ⊥ _ (fun m => Sum.elim (a m) (x m 0)) _ (δ.restrictScalars ℤ) {f | ∀ m, aeval (Sum.elim (a m) (x m 0)) f = 0} hK
     (fun j => derivation_eq_of_mem_liftRing (tr j) (.of_forall fun m => hasDerivAt_pi.1 (hFlowDeriv m).self_of_nhds j)) fun _ h => h).mono fun m hm f hf => ?_
   simpa only [MvPolynomial.aeval_map_algebraMap] using hm _ (analyticAt_iff_eventually_differentiableAt.2 ((hFlowDeriv m).mono
@@ -117,7 +117,7 @@ theorem false_of_eventual_deformation_invariance {Y : Type} [Fintype Y] [Fintype
   have e : ∀ m s (f : MvPolynomial (ι ⊕ (PreservesUpper g r M ⊕ Y)) ℤ), aeval (Sum.elim (a m) (intCast_mulVec_eq D.c₀ D.e (T m) (Δ m) (Z m) s))
       (rename (Sum.map id flowCoordinateIndex) f) = aeval (Sum.elim (a m) (hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) (Δ m) (Z m) s))) f := fun m s f => by
     rw [aeval_rename, Sum.elim_comp_map, ci, Function.comp_id]
-  have hFunMem : (fun s m => hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) (Δ m) (Z m) s) j) ∈ shift_invariant_of_le δ := by
+  have hFunMem : (fun s m => hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) (Δ m) (Z m) s) j) ∈ derivationLiftSubring δ := by
     simp only [← ci]
     exact tr (flowCoordinateIndex j)
   have := derivation_eq_of_mem_liftRing (d := 0) hFunMem (ev.mono fun m hm => (hasDerivAt_const _ _).congr_of_eventuallyEq (h m _ _ (G.1 m).1 (G.1 m).2 (hZMem m)
@@ -184,8 +184,8 @@ theorem hDistSwap (𝔞 : OptimalSubvarietyInputs) (sz : ThetaHeightBound4) (u1 
   have hzNoneMem : ∀ c, weightGapBound S (z (.inl (none, c))) ∈ k₀ := fun c => by
     refine u1.ge (toGerm_mem_small_iff_height.2 (hAuxApply (fun m => boundedNormalizedHeight (z (.inl (none, c)) m)) |hSize| (fun m => normHeight_nonneg _) fun m => ?_))
     obtain ⟨y, hy⟩ : ∃ y : Siegel2.LayeredIndex g M × Siegel2.LayeredIndex g M → (p m).k,
-        ∀ c, (y c : ℂ) = bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2 :=
-      ⟨fun c => ⟨bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2, by
+        ∀ c, (y c : ℂ) = thetaConstantAtLevel M (tau2 (p m).T) c.1 / thetaConstantAtLevel M (tau2 (p m).T) c.2 :=
+      ⟨fun c => ⟨thetaConstantAtLevel M (tau2 (p m).T) c.1 / thetaConstantAtLevel M (tau2 (p m).T) c.2, by
         have := hFamilyBound m (fun _ => c.2) (.inl (none, c.1))
         rwa [hNormSmul, Sum.elim_inl, cn, cn] at this⟩, fun _ => rfl⟩
     rw [show z (.inl (none, c)) m = y (c, c₀ none) from Subtype.ext (by rw [hzNoneEq, hy, valueRatio])]
@@ -193,7 +193,7 @@ theorem hDistSwap (𝔞 : OptimalSubvarietyInputs) (sz : ThetaHeightBound4) (u1 
       (by linarith [(hWeightBound m).2.1, hLogHeightNonneg2 m]) (add_nonneg (hWeightBound m).1 (hWeightBound m).2.2.le) (abs_nonneg _)))
   have hConstMem : ∀ a (h : ∀ m, a ∈ (p m).k), weightGapBound S (fun m => ⟨a, h m⟩) ∈ k₀ := fun a h => u4 _
     (isAlgebraic_image_numberField k₀ (((germRingHom2 S.𝒰).comp (Pi.constRingHom ℕ ℂ)).comp (algebraMap (p 0).k ℂ)) ⟨a, h 0⟩)
-  have hCoNeZero : ∀ m o, eq_zero_of_posDef_conj M (tau2 (p m).T) (c₀ o) (localLift (p m).T o) ≠ 0 := fun m o =>
+  have hCoNeZero : ∀ m o, thetaCharAtLevel M (tau2 (p m).T) (c₀ o) (localLift (p m).T o) ≠ 0 := fun m o =>
     left_ne_zero_of_mul (co_eq_theta_mul_exp (M := M) (hT m).1 o _ ▸ (p m).ne o)
   obtain ⟨n, hn⟩ := exists_bounded_coefficient_matrix g M h4 hM
   choose v v1 v2 using fun m => triv (p m).k

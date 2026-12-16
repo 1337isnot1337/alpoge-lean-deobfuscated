@@ -41,7 +41,7 @@ theorem modularAction (m : T.GaloisCompatibleData σ y y' u) {γ : IntGL D.n} (g
   rw [mul_one, ← mul_assoc] at this
   exact sameValueAt_symm this
 theorem mem_orbit_of_conj_at_level (p : 0 < N) (d : 3 ∣ N) (e : sameValueAt N (u N * u' N) 1) (h : T.IsConjugateAtLevel σ u N x x') (h' : T.IsConjugateAtLevel σ u N z z')
-    (o : z ∈ relfinrank_bounds_of_orbit_card (D.level2 N) {x}) : z' ∈ relfinrank_bounds_of_orbit_card (D.level2 N) {x'} := by
+    (o : z ∈ orbitSet (D.level2 N) {x}) : z' ∈ orbitSet (D.level2 N) {x'} := by
   obtain ⟨γ, g, _, rfl, rfl⟩ := o
   obtain ⟨v, m, c⟩ := h
   obtain ⟨w, m', c'⟩ := h'

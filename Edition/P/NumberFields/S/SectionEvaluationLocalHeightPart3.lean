@@ -154,16 +154,16 @@ omit hu mono top hIdealNeZero
 
 variable {k : ℕ} (E : A.B.IntegralSupportData k)
 
-theorem generated_sections_of_finite_basic (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
+theorem generated_sections_of_finite_basic (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSubmodule e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
-theorem trunc_sections_le_jets (e n : ℕ) : (E.product_le_sections e).map (intMatrixCast A.F (trunc ℤ n e)) ≤ (E.generatedFamily e).jets 1 n := by
+theorem trunc_sections_le_jets (e n : ℕ) : (E.sectionSubmodule e).map (intMatrixCast A.F (trunc ℤ n e)) ≤ (E.generatedFamily e).jets 1 n := by
   refine le_iSup_of_le e ?_
   rw [symPowMatrix_one, comap_one, cast_trunc]
   exact map_mono2 _ (E.sections_le_saturatedFamily le_rfl)
 
 theorem dim_eval_eq_dimensionIncrement {u : ℤ} (h : E.IsAdapted ((u : A.F), 1)) (e : ℕ) :
-    FiniteRankModel.size2 ((E.product_le_sections e).map (intMatrixCast A.F (ev u e))) = E.rho2 e := by
+    FiniteRankModel.size2 ((E.sectionSubmodule e).map (intMatrixCast A.F (ev u e))) = E.rho2 e := by
   rw [cast_ev]
   exact E.dim_eval_eq_dimensionIncrement h e
 
@@ -178,7 +178,7 @@ theorem section_eval_local_height_lower_bound : SectionEvalLocalHeightLowerBound
     (by rw [← hz.2.1]; congr 1; push_cast; ring)
     (𝔫 := (A.bracket2 ℓ).T.scale2 (R * (padicValInt ℓ u : ℝ≥0)) ((A.bracket2 ℓ).lubMap ((padicValInt ℓ u : ℝ≥0) • z)).pt.1)
     (fun i => by rw [A.B.embeddingEq]; exact scaled_step_lift_le_scaled_point (A.bracket2 ℓ) fin.1 (padicValInt ℓ u) R i)
-    (Γ := E.product_le_sections e) (by rw [SectionEvalLocalHeightLowerBound.dim_eval_eq_dimensionIncrement E hoff, SectionEvalLocalHeightLowerBound.dim_eval_eq_dimensionIncrement E (by exact_mod_cast h₀)])
+    (Γ := E.sectionSubmodule e) (by rw [SectionEvalLocalHeightLowerBound.dim_eval_eq_dimensionIncrement E hoff, SectionEvalLocalHeightLowerBound.dim_eval_eq_dimensionIncrement E (by exact_mod_cast h₀)])
     (SectionEvalLocalHeightLowerBound.trunc_sections_le_jets E e _)
     (by rw [SectionEvalLocalHeightLowerBound.cast_shift]; exact (E.generatedFamily e).map_poly_jets_le det _ _)
   have hSummableAux := SectionEvalLocalHeightLowerBound.extendedLocalDefect_ne_top A ℓ (A.dg.summable (ev 0 e) _ (SectionEvalLocalHeightLowerBound.generated_sections_of_finite_basic E e))
@@ -191,7 +191,7 @@ theorem section_eval_local_height_lower_bound : SectionEvalLocalHeightLowerBound
     ENNReal.toReal_add (ENNReal.add_ne_top.1 hSumNeTop).1 ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (pos _),
     ENNReal.toReal_ofReal (pos _), ENNReal.toReal_mul, ENNReal.toReal_natCast, SaturatedFamily.val_jet _ det,
     E.growthRate_generatedFamily] at hToRealLe
-  have low := first_moment_rel_le_height (A.bracket2 ℓ) (A.B.pure2 ℓ ((E.product_le_sections e).map (intMatrixCast A.F (ev u e)))).1 z (padicValInt ℓ u) R
+  have low := first_moment_rel_le_height (A.bracket2 ℓ) (A.B.pure2 ℓ ((E.sectionSubmodule e).map (intMatrixCast A.F (ev u e)))).1 z (padicValInt ℓ u) R
   rw [(A.B.pure2 ℓ _).2, SectionEvalLocalHeightLowerBound.dim_eval_eq_dimensionIncrement E hoff] at low
   rw [SaturatedFamily.truncatedLocalPairing, jetStepSpace, E.growthRate_generatedFamily, ArithmeticModel2.localHeight]
   push_cast at hToRealLe low

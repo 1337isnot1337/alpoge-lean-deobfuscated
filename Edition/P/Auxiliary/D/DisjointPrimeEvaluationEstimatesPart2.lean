@@ -26,12 +26,12 @@ def _root_.AuxiliaryTheory.primeLogWeight (s : Finset Nat.Primes) (u : ℤ) : �
 def DisjointPrimeEvaluationBound : Prop :=
   ∀ {k} (E : IntegralSupportData A k) (p : ℤ × ℤ) (ν : LocalPointData A) (𝔓 : Fin k → Finset Nat.Primes), IsCoprime p.1 p.2 →
     E.IsAdapted (intPairToRat p) → (Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w)) → (∀ v, Disjoint (𝔓 v) ν.supp) →
-    (d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) + ht p * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
+    (d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) + ht p * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
         (E.degree2 + (E.eval2 (intPairToRat p)).mean2) * ∑ v, (E.R v - (E.z v).mean2) * primeLogWeight (𝔓 v) (E.u v p) -
         C * E.degree2 ^ 2 * Real.log (2 * E.degree2) ≤
       ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) - d.adjustedD ν (E.eval2 (intPairToRat p))) ∧
     ∀ v₀, E.mappedLift v₀ = 1 → p.1.natAbs < p.2.natAbs →
-      d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) + ht p * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
+      d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) + ht p * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
         (E.degree2 + (E.eval2 (intPairToRat p)).mean2) * (∑ v, (E.R v - (E.z v).mean2) * primeLogWeight (𝔓 v) (E.u v p) +
           (E.R v₀ - (E.z v₀).mean2) * Real.log |((p.2 / p.1 : ℚ) : ℝ)|) - C * E.degree2 ^ 2 * Real.log (2 * E.degree2) ≤
       ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
@@ -120,7 +120,7 @@ end Branching
 variable {d C} in
 private theorem AdjustedSectionDegreeBound.neg_sum_le (h : d.AdjustedSectionDegreeBound C) {k : ℕ} (E : IntegralSupportData A k) (ν : LocalPointData A) :
     -∑ v, d.adjustedD ν (E.z v) - 4 * C * (E.degree2 ^ 2 * Real.log (2 * E.H) + E.degree2 ^ 2 * Real.log (2 * E.degree2)) ≤
-      d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) := by
+      d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) := by
   refine le_trans (le_of_eq ?_) (h E ν (2 * E.degree2) le_rfl)
   rw [Finset.sum_neg_distrib]; push_cast
   rcases totalRadius_zero_or_lower_bounds E with h0 | ⟨hR, hH⟩
@@ -159,7 +159,7 @@ private theorem exists_disjoint_eval_primes_with_log_bounds {k : ℕ} (E : Integ
       (∀ ℓ ∈ 𝔓 v, ((ℓ : ℕ) : ℤ) ∣ E.u v p) ∧
       Real.log |(E.u v p : ℝ)| - k * (2 * Real.log (2 * E.H)) ≤ primeLogWeight (𝔓 v) (E.u v p) ∧
       ∀ y z, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) y z ≤
-        A.auxiliary_structure_of_components (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
+        A.valuationPairingSum (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
   have hu := IntegralEvaluation.u_ne_zero_of_adapted E hp
   obtain ⟨𝔓, 𝔔, hd, h⟩ :=
     IntegralEvaluation.exists_disjoint_prime_factor_split hu (mul_nonneg zero_le_two (log_two_mul_nat_nonneg E.H)) (pairwise_common_divisor_bound E hc)
@@ -245,9 +245,9 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
   have hDisjointSupp (v) : Disjoint (𝔓 v) ν.supp :=
     Finset.disjoint_left.2 fun {ℓ} hℓ hs => hν ℓ hs v ((hPrimeSetSpec v).1 ℓ hℓ)
   have hg : ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
+      ∑ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
         2 * (k : ℝ) ^ 3 * R ^ 2 * Real.log (2 * E.H) := by
-    calc _ ≤ ∑ v, (A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
+    calc _ ≤ ∑ v, (A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
             k * (2 * Real.log (2 * E.H)) * (R * (k * R))) :=
           Finset.sum_le_sum fun v _ => ((hPrimeSetSpec v).2.2 _ _).trans
             (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hCenteredNormProductLe v)

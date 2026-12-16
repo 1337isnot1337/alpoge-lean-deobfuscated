@@ -23,8 +23,8 @@ def Wiring2 : Prop := ∀ n l (H : Transfer4.WeightedLieData n l), FiniteGrowthA
   ∀ k ∈ FiniteGrowthAlgebra.G H ⊤ (⊤ : Subring ℂ), g * k * g⁻¹ ∈ FiniteGrowthAlgebra.G H ⊤ ⊤) ∧
   ∃ cl : SquareMatrix n ℂ → Fin N, ∀ g g', isAutomorphismMatrix H.L g → isAutomorphismMatrix H.L g' → cl g = cl g' → g * g'⁻¹ ∈ FiniteGrowthAlgebra.G H ⊤ ⊤
 def NthRootJordanDecomposition : Prop := ∀ n (L : LieLattice2 n) (α : SquareMatrix n ℚ) (N : ℕ), (killingMatrix2 L ℚ).det ≠ 0 → isAutomorphismMatrix L α → 0 < N →
-  (∀ i j, ((α - 1) i j / 3).den.Coprime 3) → ∃ s u : SquareMatrix n ℂ, isAutomorphismMatrix L s ∧ isAutomorphismMatrix L u ∧ normProduct.criterion_of_coordinate_denominators α = s ^ N * u ^ N ∧
-    ∀ W : Submodule ℂ (Vec2 n ℂ), (∀ x, ∀ y ∈ W, ad L ℂ x *ᵥ y ∈ W) → (∀ y ∈ W, normProduct.criterion_of_coordinate_denominators α *ᵥ y ∈ W) → ∀ y ∈ W, s *ᵥ y ∈ W ∧ u *ᵥ y ∈ W
+  (∀ i j, ((α - 1) i j / 3).den.Coprime 3) → ∃ s u : SquareMatrix n ℂ, isAutomorphismMatrix L s ∧ isAutomorphismMatrix L u ∧ normProduct.ratMatrixToComplex α = s ^ N * u ^ N ∧
+    ∀ W : Submodule ℂ (Vec2 n ℂ), (∀ x, ∀ y ∈ W, ad L ℂ x *ᵥ y ∈ W) → (∀ y ∈ W, normProduct.ratMatrixToComplex α *ᵥ y ∈ W) → ∀ y ∈ W, s *ᵥ y ∈ W ∧ u *ᵥ y ∈ W
 def UnipotentGeneratedTorusAction : Prop := ∀ n (L : LieLattice2 n), (killingMatrix2 L ℚ).det ≠ 0 → ∃ c : ℕ, 0 < c ∧ ∀ (K : Type) [Field K] [CharZero K] (h : Vec2 n K) (z : K),
   z ≠ 0 → (∃ s : Finset ℤ, Polynomial.aeval (ad L K h) (∏ i ∈ s, (Polynomial.X - Polynomial.C i : Polynomial ℤ)) = 0) →
   ∃ τ ∈ Submonoid.closure {u | ∃ x, IsNilpotent (ad L K x) ∧ u = IsNilpotent.exp (ad L K x)},

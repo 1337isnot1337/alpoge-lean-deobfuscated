@@ -12,7 +12,7 @@ namespace PureShimura2.hCoordBounds.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 IsLocalRing
 open Ideal (mem_span_singleton)
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W}
   {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {E E₀ : EnvironmentMatrix e} {g g' s ε : MatrixGroup e} {𝔥 : PointCountHypotheses}
 def ExplicitAbc (J : LocalLiftData e k) (z : J.U.S →+* e.W) (ε : MatrixGroup e) : Prop := isAutomorphismMatrix e.H.L ε ∧ isWeightTriangular e.H e.μ ε ∧ ∃ G,
@@ -33,16 +33,16 @@ theorem activeTorusProduct (J : LocalLiftData e k) : ∃ (V : LocalChart4 e) (I 
     rw [t.hm.2.1]; exact J.nb.2 (v.comp π) ((t.hm.1.comp_j_eq v).trans j)⟩
 variable (r : firstRadius e E₀)
 include r
-theorem mem_roots_map_of_eval_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) : ∃ ε, netParams e ε * E * criterion_of_coordinate_denominators β = E₀ ∧ ExplicitAbc J z ε := by
+theorem mem_roots_map_of_eval_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) : ∃ ε, netParams e ε * E * ratMatrixToComplex β = E₀ ∧ ExplicitAbc J z ε := by
   obtain ⟨x, ε, e1, e2, hPairingBound, hProjection, hCentralizerBounds⟩ := r.2 _ J.hCoprime20 _ J.ha β _ E b on
   obtain rfl : z.comp J.I.x = x := RingHom.ext fun f => iota_injective2 e.toLoc (DFunLike.congr_fun e1 f)
   obtain ⟨G, f⟩ := (κ.ex κ.hasThetaTransport.2.1 κ.ignoreExtra (κ.bounded_descent_of_flatness J) (z.comp J.I.x)).1
   have c := hCentralizerBounds G ⟨_, J.ignoreExtra, f⟩
   exact ⟨ε, hProjection, e2, hPairingBound, G, f, c, κ.stabilizer_proj_eq_of_cond_indep κ.hasThetaTransport.2.1 κ.ignoreExtra f e2.1 hPairingBound contraction_weightScaling c⟩
-theorem eq_zero_of_zsmul_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) (u : netParams e ε * E * criterion_of_coordinate_denominators β = E₀) : ExplicitAbc J z ε := by
+theorem eq_zero_of_zsmul_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) (u : netParams e ε * E * ratMatrixToComplex β = E₀) : ExplicitAbc J z ε := by
   obtain ⟨ε', v, t⟩ := κ.mem_roots_map_of_eval_eq_zero r b on
   obtain ⟨d, -, b⟩ := b
-  have := congrArg (fun x : EnvironmentMatrix e => x * criterion_of_coordinate_denominators β⁻¹) (v.trans u.symm)
+  have := congrArg (fun x : EnvironmentMatrix e => x * ratMatrixToComplex β⁻¹) (v.trans u.symm)
   simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny b, Matrix.mul_one] at this
   exact eq_of_map_eq3 (left_cancel_of_onChart on this) ▸ t
 theorem transfer_mul_right (o : z ∈ matchingSectionSet J.I E₀ g) (o' : z' ∈ matchingSectionSet J'.I E₀ g') : SameWeightHeightLe J.U (matchingSectionSet J.I E₀ (g * s)) z → SameWeightHeightLe J'.U (matchingSectionSet J'.I E₀ (g' * s)) z' := by
@@ -116,7 +116,7 @@ theorem conclusion_of_hypotheses (output : boundedFiberWitnesses) (auxInput5 : T
     have cm : netParams e (diagonal t') * diagonal t = diagonal t * netParams e (diagonal t') := by
       rw [show netParams e (diagonal t') = _ from diagonal_map (map_zero (e.w.V.subtype.comp e.ι))]
       exact commute_diagonal _ _
-    rw [complexify_mul2, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ E, Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators β), u, ← Matrix.mul_assoc, cm,
+    rw [complexify_mul2, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ E, Matrix.mul_assoc _ _ (ratMatrixToComplex β), u, ← Matrix.mul_assoc, cm,
       Matrix.mul_assoc _ _ (netParams e F), ← complexify_mul2, ← w]
     simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hb, Matrix.mul_one]
   let J : LocalLiftData e k := ⟨M, hCoprime20, a, ha, U, φ, I, ignoreExtra, n⟩

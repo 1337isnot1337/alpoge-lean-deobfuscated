@@ -61,7 +61,7 @@ section
 variable {ι : Type} {r : ι → Vec2 D.n ℝ} {s t u : ι} (e : r u = r s + r t)
   (hr : ∀ s t u, ad D.L ℝ (r s) *ᵥ r t = 0 ∧ ad D.L ℝ (r s) * ad D.L ℝ (r t) * ad D.L ℝ (r u) = 0)
 include hr e
-theorem flow_comp_of_combined_direction {w : ℂ} (hx : x ∈ D.X) (p : D.shift_invariant_of_le (w • permutationTags (r t)) x x') (q : D.shift_invariant_of_le (w • permutationTags (r s)) x' y) : D.shift_invariant_of_le (w • permutationTags (r u)) x y := by
+theorem flow_comp_of_combined_direction {w : ℂ} (hx : x ∈ D.X) (p : D.IsAdjointDomainShift (w • permutationTags (r t)) x x') (q : D.IsAdjointDomainShift (w • permutationTags (r s)) x' y) : D.IsAdjointDomainShift (w • permutationTags (r u)) x y := by
   obtain ⟨A1, -, hAdEstimate⟩ := domain_automorphism_properties3 D
   have m : ∀ a, ad D.L ℂ (w • permutationTags a) = w • ofRealHom.mapMatrix (ad D.L ℝ a) := fun a => by rw [ad_smul, ad_complexify]; rfl
   have z : ∀ s t u, ad D.L ℂ (w • permutationTags (r s)) * ad D.L ℂ (w • permutationTags (r t)) * ad D.L ℂ (w • permutationTags (r u)) = 0 := fun s t u => by

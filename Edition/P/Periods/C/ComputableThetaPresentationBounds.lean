@@ -22,7 +22,7 @@ theorem exists_class_table_of_cover (frames : AdelicRepresentationExists) (linea
     (hD : degreeHeightBound2 b n k B + n * B * (2 * presentationTorsionLevel b k ^ 2) + B = D) (hH : 3 ^ (D * D) = H) :
     ∃ m, ∃ C : ThetaCertificate g k m, C.IsValidCertificate2 K n ∧ C.Small2 ((H * H) ^ H * 2 ^ H * H ^ H + H + (k + D + D)) ∧
       C.PresentsVariety A ∧ (∀ a, X.map (localShiftPoint (hBetaLe5.up a)) = 0 → a ∈ C.classes) ∧
-        ∀ l a, trivialAbelianVariety (16 * k) X.Ω (torsion_of_smooth_case (certificateDenominator g k) (hBetaLe5.up l)) a = c⁻¹ * e (C.table l a) := by
+        ∀ l a, trivialAbelianVariety (16 * k) X.Ω (scaledShiftPoint (certificateDenominator g k) (hBetaLe5.up l)) a = c⁻¹ * e (C.table l a) := by
   have k₀ := X.ne_zero
   have M₀ : presentationTorsionLevel g k ≠ 0 := by
     unfold presentationTorsionLevel relationDegree2
@@ -38,8 +38,8 @@ theorem exists_class_table_of_cover (frames : AdelicRepresentationExists) (linea
     hm.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by omega)))
   have hr := theta_dimension_bound_mono (N := 16 * k) (by omega) hg
   have T₀ : certificateDenominator g k ≠ 0 := left_ne_zero_of_mul M₀
-  have tor (l) : X.map (presentationTorsionLevel g k • torsion_of_smooth_case (certificateDenominator g k) l) = 0 := by
-    rw [torsion_of_smooth_case, show presentationTorsionLevel g k = k * certificateDenominator g k from mul_comm _ _, mul_smul,
+  have tor (l) : X.map (presentationTorsionLevel g k • scaledShiftPoint (certificateDenominator g k) l) = 0 := by
+    rw [scaledShiftPoint, show presentationTorsionLevel g k = k * certificateDenominator g k from mul_comm _ _, mul_smul,
       ← Nat.cast_smul_eq_nsmul ℝ (certificateDenominator g k), smul_inv_smul₀ (Nat.cast_ne_zero.2 T₀), X.exponent]
   obtain ⟨L₀, _, -, hLowBound, mem⟩ := exists_numberField_containing_fixed e h.low.isAlgebraic2 h.orbit
   obtain ⟨L, _, le, deg, table⟩ := X.exists_extension_containing_torsion_values (B := B) (c := c) T₀ (dvd_mul_right _ _) L₀ fun a x hx =>
@@ -49,7 +49,7 @@ theorem exists_class_table_of_cover (frames : AdelicRepresentationExists) (linea
   choose v v₁ v₂ using fun i l => mem _ ((hψ i).low _ (tor l)).isAlgebraic2 fun σ q =>
     ((s.galois_one σ i).eval_eq_of_fixed_torsion M₀ (h.fixed σ q) (tor l)).symm
   obtain ⟨S, len, rat, ker⟩ := s.exists_bounded_witnesses M₀ dvd_rfl h hψ
-  have t0 : torsion_of_smooth_case (ν := Fin g) (certificateDenominator g k) 0 = 0 := by ext <;> simp [torsion_of_smooth_case, localShiftPoint]
+  have t0 : scaledShiftPoint (ν := Fin g) (certificateDenominator g k) 0 = 0 := by ext <;> simp [scaledShiftPoint, localShiftPoint]
   have hEvalEq (a : LayeredIndex (Fin g) 8) (a') (q : hBetaLe5.up a' = (2 * k) • hBetaLe5.up a) : e (w 0 a') = c * thetaNullValue 8 X.Ω a := by
     have : point2 a' = point2 a := by
       rw [hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.torsionPoint_eq_inv_smul, q, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, smul_smul]
@@ -61,7 +61,7 @@ theorem exists_class_table_of_cover (frames : AdelicRepresentationExists) (linea
   have lt (a : Fin 8) : 2 * k * a < 16 * k := by nlinarith [a.2, k₀.bot_lt]
   choose y hy using fun a : LayeredIndex (Fin g) 8 => (⟨_, hEvalEq a (fun i => ⟨_, lt (a.1 i)⟩, fun i => ⟨_, lt (a.2 i)⟩)
     (by ext <;> simp [hBetaLe5.up])⟩ : ∃ y, e y = c * thetaNullValue 8 X.Ω a)
-  let R := LinearMap.funLeft ℂ ℂ fun l : LayeredIndex (Fin g) (16 * k * certificateDenominator g k) => torsion_of_smooth_case (certificateDenominator g k) (hBetaLe5.up l)
+  let R := LinearMap.funLeft ℂ ℂ fun l : LayeredIndex (Fin g) (16 * k * certificateDenominator g k) => scaledShiftPoint (certificateDenominator g k) (hBetaLe5.up l)
   have col (a) (d : IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 a)) : (e ∘ fun l => w (hBetaLe5.up l) a) = c • R (X.val_translate a) :=
     funext fun l => (w₂ _ _).trans (by rw [theta_const_eq_translate X.siegelProof, ThetaCoverData.val_translate, ite_eq_left d]; rfl)
   have val (i) : (e ∘ fun l => v i (hBetaLe5.up l)) = R (ψ i) := funext fun l => v₂ _ _
@@ -77,7 +77,7 @@ theorem exists_class_table_of_cover (frames : AdelicRepresentationExists) (linea
       rw [hBetaLe5.latticePoint_add, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul, map_add, X.exponent,
         add_zero]
       exact ha) ((v₂ i (hBetaLe5.up l)).trans (congrArg _ (by
-        rw [q, torsion_of_smooth_case, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, smul_smul, ← Nat.cast_smul_eq_nsmul ℝ 4]
+        rw [q, scaledShiftPoint, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, smul_smul, ← Nat.cast_smul_eq_nsmul ℝ 4]
         congr 1
         push_cast
         field_simp))) γ p

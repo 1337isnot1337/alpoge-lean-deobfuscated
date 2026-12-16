@@ -56,7 +56,7 @@ theorem exists_reduction_close (w : Setup2 L) {β : L ≃ₐ[ℚ] L} {q : σ →
     simp only [Set.mem_setOf_eq] at ho ⊢
     intro heq
     apply ho
-    show E α o = w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (X α o))
+    show E α o = w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (X α o))
     rw [heq, hDecAux]
 
 theorem Setup2.dist_sq_conePoint_eq_sum (w : Setup2 L) {P : Nat.Primes} (hP : 7 ≤ (P : ℕ)) {n : ℕ}

@@ -179,7 +179,7 @@ theorem trace (cn : ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : automo
 theorem frobeniusData_and {P Q : ℕ → Prop} (a : Siegel2.EventuallyOnPositiveMultiples P) (b : Siegel2.EventuallyOnPositiveMultiples Q) : Siegel2.EventuallyOnPositiveMultiples fun M => P M ∧ Q M := by
   obtain ⟨⟨m, m0, a⟩, m', m1, b⟩ := And.intro a b
   exact ⟨_, Nat.mul_pos m0 m1, fun M M0 d => ⟨a M M0 (dvd_of_mul_right_dvd d), b M M0 (dvd_of_mul_left_dvd d)⟩⟩
-theorem exists_index_lift_mul_level {g M N : ℕ} (n0 : 0 < N) : ∃ ι : Siegel2.LayeredIndex g M → Siegel2.LayeredIndex g (M * N), ∀ τ i, Siegel2.bound_of_combined_polynomial_families (M * N) τ (ι i) = Siegel2.bound_of_combined_polynomial_families M τ i := by
+theorem exists_index_lift_mul_level {g M N : ℕ} (n0 : 0 < N) : ∃ ι : Siegel2.LayeredIndex g M → Siegel2.LayeredIndex g (M * N), ∀ τ i, Siegel2.thetaConstantAtLevel (M * N) τ (ι i) = Siegel2.thetaConstantAtLevel M τ i := by
   refine ⟨fun i a => ⟨i a * N, Nat.mul_lt_mul_of_pos_right (i a).2 n0⟩, fun τ i => congrArg (Siegel2.exceptionRateNNReal τ) (funext fun a => ?_)⟩
   push_cast
   exact mul_div_mul_right _ _ (Nat.cast_ne_zero.2 n0.ne')
@@ -261,9 +261,9 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
   obtain ⟨C, C0, hCSpec⟩ := t.norm2
   have eq := t.eqv
   rw [J.trivialOn_one_eq] at sg hCSpec eq
-  have h : depth4 D (Γ ⊓ Γ₁) p (2 * b) 𝒥 fun y => Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y) := ⟨by omega, fun y m e =>
+  have h : depth4 D (Γ ⊓ Γ₁) p (2 * b) 𝒥 fun y => Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y) := ⟨by omega, fun y m e =>
       (mul_pos C0 (pow_pos (sg y m).1.2.det_pos b)).ne (by rw [← hCSpec y m, e]; simp), fun y m => (saturation_eq_orbitSet y m).elim fun _ a => a.2.2.1,
-    (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+    (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.subspaceSlice ⊤ D.y₀ = D.X) ▸
       (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1,
     (hBoundedPoly D r τ B q p b 𝒥 s hIntCastMulVec t).1 _ d0, fun γ a y m => by
       obtain ⟨δ, d1, d2⟩ := u γ a.2
@@ -274,7 +274,7 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
       rw [hPrimeData δ σ _ (sg y m).1 (mu δ (cg _ (27 * d ^ 2) (by ring))) (funext fun i => by
         rw [← hj, e, Pi.smul_apply, hj, Pi.smul_apply])]
       exact eq γ (L.1 a.1) δ (cg _ (2 * (M * (3 * d)) ^ 2) (by ring)) (by simp) d2 y m⟩
-  have hz : ∀ T y, SubFamily D T y → totalVariationDistance D τ M b 𝒥 y ≠ 0 ∧ HasBoundedRepresentative ((((B + T + 2) ^ c₁ + 3 * d + 2) ^ height_bound_of_offdiag : ℕ)) (Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y)) :=
+  have hz : ∀ T y, SubFamily D T y → totalVariationDistance D τ M b 𝒥 y ≠ 0 ∧ HasBoundedRepresentative ((((B + T + 2) ^ c₁ + 3 * d + 2) ^ height_bound_of_offdiag : ℕ)) (Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y)) :=
     fun T y x => by
     obtain ⟨n0, w, w0, hWidthBound⟩ := fr 1 (one_mem _) T y x
     rw [EntrywiseAnalyticAt.P.arithmeticAction_one_apply] at n0 hWidthBound
@@ -285,13 +285,13 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
       fun z => mul_ne_zero w0 (h.hJCastNonneg y x.1.1) (by rw [← hVPow, z, zero_pow h.n0.ne']), fun i => isBoundedAlgebraic_of_pow2 (β := (B + T + 2) ^ c₁)
         (by rw [mul_pow, hVPow, mul_assoc]; exact hWidthBound (.inl i)) h.n0 (by positivity)⟩).1
     exact_mod_cast this
-  have hWeightEq : ∀ y i, totalVariationDistance D τ M b 𝒥 y i = 𝒥 y * Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y) (j i) ^ (2 * b) := fun y i => by rw [hj, totalVariationDistance]
+  have hWeightEq : ∀ y i, totalVariationDistance D τ M b 𝒥 y i = 𝒥 y * Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y) (j i) ^ (2 * b) := fun y i => by rw [hj, totalVariationDistance]
   have hCardLayer : Fintype.card (Siegel2.LayeredIndex g (M * (3 * d))) = (M * (3 * d)) ^ Fintype.card (Siegel2.SymplecticIndex g) := by rw [Fintype.card_fun, Fintype.card_fin]
   unfold TransformationBound at fr
   unfold IntegralBasisChange
   rw [J.trivialOn_one_eq]
   generalize totalVariationDistance D τ M b 𝒥 = θ at hz hWeightEq fr ⊢
-  obtain ⟨z, e⟩ : ∃ z : Vec2 D.n ℝ → _, ∀ y, Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y) = z y := ⟨_, fun _ => rfl⟩
+  obtain ⟨z, e⟩ : ∃ z : Vec2 D.n ℝ → _, ∀ y, Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y) = z y := ⟨_, fun _ => rfl⟩
   simp only [e] at h hz hWeightEq saturation_eq_orbitSet so'
   obtain ⟨W, hW⟩ : ∃ W, W = B + k + 2 := ⟨_, rfl⟩
   obtain ⟨p1, p2, hStep16, hPowFour2, hPowFive2, hPowSix, hPowSeven4, hPowEight4, hPowNine5, hPbBound, p11⟩ := pb W (by omega)

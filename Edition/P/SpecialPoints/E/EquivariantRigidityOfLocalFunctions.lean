@@ -121,9 +121,9 @@ theorem exists_linearizing_data (K : LocalAlgebraicChart D) {α} (hx : x ∈ D.X
   obtain ⟨l1, routing_lower_bound⟩ := rigidity_of_contracting H.li (K.A * β.map ofReal * K.B) p0 p1 fun w _ => by
     have := (s.trans (iSup₂_le fun l u v o => (Submodule.mem_comap (f := (K.A * g⁻¹.map ofReal).mulVecLin)).2 (Submodule.subset_span
       (s := {v | ∃ l, O.valuation l = O.valuation π ∧ (K.A * β.map ofReal * K.B) *ᵥ v = l • v}) ⟨l, u, by
-        rw [mulVecLin_apply, ← mulVec_smul, ← show criterion_of_coordinate_denominators D α *ᵥ v = _ from Module.End.mem_eigenspace_iff.1 o, mulVec_mulVec, mulVec_mulVec,
+        rw [mulVecLin_apply, ← mulVec_smul, ← show ratMatrixToComplex D α *ᵥ v = _ from Module.End.mem_eigenspace_iff.1 o, mulVec_mulVec, mulVec_mulVec,
           Matrix.mul_assoc _ K.B, ← Matrix.mul_assoc K.B, K.exists_fourth_roots.2, Matrix.mul_assoc, ← mul_assoc, (ModPFrobenius.CayleyParametrization.equivariant_conj_projectors (isAutomorphism_map_ofReal b.1).2 hEq).1, ← K.exists_fourth_roots.2,
-          mul_assoc, ← genericFiberMap, hMulCancel, genericFiberMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc, K.exists_fourth_roots.1, Matrix.one_mul, criterion_of_coordinate_denominators]⟩)))
+          mul_assoc, ← genericFiberMap, hMulCancel, genericFiberMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc, K.exists_fourth_roots.1, Matrix.one_mul, ratMatrixToComplex]⟩)))
       ⟨g.map ofReal *ᵥ K.B *ᵥ w, rfl⟩
     rwa [Submodule.mem_comap, mulVecLin_apply, mulVecLin_apply, mulVec_mulVec _ (D.pm _), ← (ModPFrobenius.CayleyParametrization.equivariant_conj_projectors (isAutomorphism_map_ofReal a.1).2 (L.complexify_mulVec2 g _).symm).1,
       ← mulVec_mulVec _ _ (D.pm _), proj_basepoint_B_mulVec, mulVec_mulVec, Matrix.mul_assoc _ _ (g.map ofReal), mul_eq_one_comm.1 (map_mul_map_inv_eq_one a), Matrix.mul_one, mulVec_mulVec, K.exists_fourth_roots.1,

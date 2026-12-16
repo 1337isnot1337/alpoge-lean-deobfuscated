@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.ModPFrobenius
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
-open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt)
+open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt)
 
 def levelPowerOperator {G : Type} [Group G] (Γ : Subgroup G) (𝓗 : Set G) (p : ℕ) : Prop := (∀ β ∈ 𝓗, β⁻¹ ∈ 𝓗 ∧ (∀ γ ∈ Γ, γ * β ∈ 𝓗) ∧
   ∃ γ ∈ Γ, β⁻¹ * γ * β ∉ Γ) ∧ ∃ S : Finset G, S.card ≤ p + 1 ∧ ∀ β ∈ 𝓗, ∃ t ∈ S, t⁻¹ * β ∈ Γ
@@ -38,7 +38,7 @@ def One (D : Datum2) (𝔱 : RationalSubspace D.n) : Prop := IsAdaptedSelfCentra
 def ExistsBoundedBaseRep : Prop := ∀ D 𝔱, One D 𝔱 → Nonempty (firstRadius D 𝔱)
 def AdjointBasisCongruenceSpan : Prop := ∀ (D : Datum2) M, 0 < M → 3 ∣ M → D.IsMinimalLie ⊤ D.y₀ → ∀ x, ad D.L ℚ x ∈ Submodule.span ℚ (castMap2 '' (D.level2 M : Set (IntGL D.n)))
 def firstRadius.H {D : Datum2} {𝔱 : RationalSubspace D.n} (ρ : firstRadius D 𝔱) (V : ValuationSubring ℂ) (p M : ℕ) (σ : Fin ρ.r) : Set (SquareMatrix D.n ℚ) :=
-  {β | IsBoundedIsogeny D D p β ∧ Eqv p M β 1 ∧ Commute β (queryKey ρ.ω) ∧ (∀ i j, ((ρ.ω.map Int.cast - ρ.a σ • 1) * criterion_of_coordinate_denominators β : SquareMatrix D.n ℂ) i j ∈ V) ∧ ∃ i j, criterion_of_coordinate_denominators β i j ∉ V}
+  {β | IsBoundedIsogeny D D p β ∧ Eqv p M β 1 ∧ Commute β (queryKey ρ.ω) ∧ (∀ i j, ((ρ.ω.map Int.cast - ρ.a σ • 1) * ratMatrixToComplex β : SquareMatrix D.n ℂ) i j ∈ V) ∧ ∃ i j, ratMatrixToComplex β i j ∉ V}
 def RepSubgroupConjAndIndex : Prop := ∀ D 𝔱 (ρ : firstRadius D 𝔱) M, 0 < M → 3 ∣ M → D.IsMinimalLie ⊤ D.y₀ → ForAlmostAllPrimes fun p V => ∀ σ, (∀ (G : Type) [Group G]
     (μ : G →* SquareMatrix D.n ℚ) (Γ : Subgroup G), (∀ g, g ∈ Γ ↔ ∃ γ ∈ D.level2 M, μ g = queryKey γ.1) → (∀ γ ∈ D.level2 M, queryKey γ.1 ∈ Set.range μ) →
       levelPowerOperator Γ (μ ⁻¹' ρ.H V p M σ) p) ∧ ∀ (h : V.valuation p < 1) (d : ℕ) η η' δ, d.Coprime p → IsBoundedIsogeny D D d η → η * η' = 1 → Commute η (queryKey ρ.ω) →
@@ -49,7 +49,7 @@ def LimitStructureStatement : Prop := forAllPeriodPoints fun _ _ _ _ _ _ m => Fo
 def CentralizerOrbitVanishing : Prop := forAllPeriodPoints fun D _ ρ _ T o m => ∃ x, o.pr x = D.y₀ ∧ m.CoordinatesIn AlgNumbers x ∧ ∀ d f, T.extendedDegree d f →
   (∀ g, Commute (o.mat g) (queryKey ρ.ω) → T.ev (g • x) f = 0) → f = 0
 def torus_fixed_point_tangent_eigenvalues : Prop := forAllPeriodPoints fun D 𝔱 ρ _ T o m => ∀ x, o.pr x = D.y₀ → ∃ v, IsTangentDerivationFamily m x v ∧ ∀ δ, (∀ a ∈ 𝔱, o.mat δ *ᵥ a = a) →
-  ∃ (s : ℂˣ) (l : Fin ρ.r → ℂ), (∀ σ, criterion_of_coordinate_denominators (o.mat δ) *ᵥ ρ.e (σ, 0) = l σ • ρ.e (σ, 0)) ∧ s.1 * (∏ j, l (ρ.J j)) ^ T.k = 1 ∧
+  ∃ (s : ℂˣ) (l : Fin ρ.r → ℂ), (∀ σ, ratMatrixToComplex (o.mat δ) *ᵥ ρ.e (σ, 0) = l σ • ρ.e (σ, 0)) ∧ s.1 * (∏ j, l (ρ.J j)) ^ T.k = 1 ∧
     s • δ • x = x ∧ (∀ Φ, encodedChartWitness s δ Φ → ∀ i f, v i (Φ f) = l (ρ.J (i.cast o.can.2)) * v i f) ∧
       ∀ δ', (∀ a ∈ 𝔱, o.mat δ' *ᵥ a = a) → Commute δ δ'
 def DiagonalAbsoluteValueEstimates : Prop := forAllPeriodPoints fun D 𝔱 ρ M T o m => ∃ (K : IntermediateField ℚ ℂ) (d : ℕ) (x : T.X), FiniteDimensional ℚ K ∧ 0 < d ∧

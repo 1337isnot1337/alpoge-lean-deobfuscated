@@ -53,7 +53,7 @@ theorem reindexRat_fixed_of_span {α : SquareMatrix D.n ℚ} (h : ∀ v ∈ U, �
 theorem mem_reduce_fixedSpace_iff : y ∈ project2 (fixedSubspace (matrixPair δ)) ↔ IsTrivialOn δ y :=
   ⟨fun h => ⟨reindexRat_fixed_of_span (fun _ a => mem_fixedSpace_iff.1 a 0) h, reindexRat_fixed_of_span (fun _ a => mem_fixedSpace_iff.1 a 1) h⟩, fun h => L.mem_real_span_iff_rho_add_central.2 fun φ => mem_fixedSpace_iff.2
     (Fin.forall_fin_two.2 ⟨(L.functional_comp_realMatrix_mulVec φ _ y).symm.trans (congrArg (φ ∘ ·) h.1), (L.functional_comp_realMatrix_mulVec φ _ y).symm.trans (congrArg (φ ∘ ·) h.2)⟩)⟩
-theorem mem_scheme_fixedSpace_iff (h : IsTrivialOn δ x) : y ∈ D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x ↔ y ∈ D.X ∧ IsTrivialOn δ y :=
+theorem mem_scheme_fixedSpace_iff (h : IsTrivialOn δ x) : y ∈ D.subspaceSlice (fixedSubspace (matrixPair δ)) x ↔ y ∈ D.X ∧ IsTrivialOn δ y :=
   and_congr_right fun _ => (Submodule.sub_mem_iff_left _ (mem_reduce_fixedSpace_iff.2 h)).trans mem_reduce_fixedSpace_iff
 theorem torsionCompat_top (h : x ∈ D.X) : D.TorsionMatrixCompatibility ⊤ x := ⟨h, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
 theorem realSpan_top_inf : project2 ⊤ ⊓ D.pp x = D.pp x := inf_eq_right.2 fun _ _ => L.mem_realSpan_top
@@ -101,7 +101,7 @@ theorem period_dim_lt_complexDimension (s : isIrreducibleDatum D) (h : a ∈ Fin
 theorem cover_empty : absoluteConstsBounded D Γ ∅ 0 := ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, le_rfl, fun i => i.elim0, fun _ m => m.elim⟩
 theorem covering_mono (h : absoluteConstsBounded D Γ Ξ d) (s : subXi ⊆ Ξ) (l : d ≤ d') : absoluteConstsBounded D Γ subXi d' :=
   let ⟨m, U, x, e, a, b, c⟩ := h; ⟨m, U, x, e, a.trans l, b, fun y n => c y (s n)⟩
-theorem covering_of_forward_step (h : holdsAfterForwardStep D Γ U x d) : absoluteConstsBounded D Γ (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U x)) d :=
+theorem covering_of_forward_step (h : holdsAfterForwardStep D Γ U x d) : absoluteConstsBounded D Γ (orbitSet Γ (D.subspaceSlice U x)) d :=
   ⟨1, fun _ => U, fun _ => x, fun _ => d, by simp, fun _ => h, fun _ m => ⟨0, m⟩⟩
 theorem cover_union (h : absoluteConstsBounded D Γ Ξ d) (h' : absoluteConstsBounded D Γ subXi d') : absoluteConstsBounded D Γ (Ξ ∪ subXi) (d + d') := by
   obtain ⟨m, U, x, e, a, b, c⟩ := h
@@ -168,8 +168,8 @@ include up coordForm E lv
 section
 variable (n : D.TorsionMatrixCompatibility U x) (pr : D.hFinMod U x < complexDimension2 D.L D.y₀) (dg : leftKer D (D.level2 3) U x d)
 include n pr dg
-theorem cover_translate_orbit (h : g ∈ FinitenessEstimates D) (s : Finset (IntGL D.n)) (c : ∀ γ ∈ HasLocalProductExpansion D (D.scheme_bound_of_auxiliary_inputs U x), ∃ a ∈ s, a ∈ D.level2 3 ∧ g * std_properties (γ * a⁻¹) * g⁻¹ ∈ Γ.map std_properties) :
-    absoluteConstsBounded D Γ (relfinrank_bounds_of_orbit_card Γ (reindexRat g.1 '' D.scheme_bound_of_auxiliary_inputs U x)) (s.card * ((Δ + D.n) ^ (2 * D.n) * d)) := by
+theorem cover_translate_orbit (h : g ∈ FinitenessEstimates D) (s : Finset (IntGL D.n)) (c : ∀ γ ∈ HasLocalProductExpansion D (D.subspaceSlice U x), ∃ a ∈ s, a ∈ D.level2 3 ∧ g * std_properties (γ * a⁻¹) * g⁻¹ ∈ Γ.map std_properties) :
+    absoluteConstsBounded D Γ (orbitSet Γ (reindexRat g.1 '' D.subspaceSlice U x)) (s.card * ((Δ + D.n) ^ (2 * D.n) * d)) := by
   obtain ⟨Γ', h'⟩ : ∃ Γ' : Subgroup (IntGL D.n), ∀ γ, γ ∈ Γ' ↔ γ ∈ D.level2 3 ∧ g * std_properties γ * g⁻¹ ∈ Γ.map std_properties :=
     ⟨D.level2 3 ⊓ ((Γ.map std_properties).comap (MulAut.conj g).toMonoidHom).comap std_properties, fun _ => Iff.rfl⟩
   obtain ⟨q, q0, hq⟩ := scaleFactor5.K.conj cn canonical_heights_holds3 (first_joint_of_inputs h)
@@ -180,8 +180,8 @@ theorem cover_translate_orbit (h : g ∈ FinitenessEstimates D) (s : Finset (Int
   have u := up D w r z Δ Γ' _ U x d s E l' n dg fun γ a b =>
     (c γ ⟨a, b⟩).imp fun t k => ⟨k.1, (h' _).2 ⟨mul_mem a (inv_mem k.2.1), k.2.2⟩⟩
   obtain ⟨n', e1, e2, -⟩ := L.lie_domain_transport_by_isomorphism2 D D _ U x (first_joint_of_inputs h) n
-  rw [show reindexRat g.1 '' D.scheme_bound_of_auxiliary_inputs U x = _ from e1, mul_left_comm, ← mul_assoc]
-  refine covering_of_forward_step ⟨n', e2 ▸ pr, show extendedDegree (modularFormSet D Γ) (D.scheme_bound_of_auxiliary_inputs _ _) (D.hFinMod _ _) _ from ?_⟩
+  rw [show reindexRat g.1 '' D.subspaceSlice U x = _ from e1, mul_left_comm, ← mul_assoc]
+  refine covering_of_forward_step ⟨n', e2 ▸ pr, show extendedDegree (modularFormSet D Γ) (D.subspaceSlice _ _) (D.hFinMod _ _) _ from ?_⟩
   rw [e2, ← e1]
   intro k f hf
   obtain ⟨t, t0, e⟩ := u k _ fun i => (coordForm D).2.2 _ Γ Γ' k _ (first_joint_of_inputs h) (lv.2.2.2.trans (principalCongruenceSubgroup_anti (one_dvd 3)))
@@ -192,13 +192,13 @@ theorem cover_translate_orbit (h : g ∈ FinitenessEstimates D) (s : Finset (Int
   refine (div_eq_zero_iff.1 this).resolve_right (pow_ne_zero _ ?_)
   rw [show hPowDiv2.hMem8 g.1 = (realMatrix g.1).map Complex.ofReal from Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm]
   exact (scaleFactor5.K.spliceComm cn (scaleFactor5.K.isGood_realMatrix_of_rational (first_joint_of_inputs h)) m.1).1
-theorem covering_of_coset_finset (Ω : Finset (FiniteGrowthAlgebra D.n ⧸ Γ.map std_properties)) : ∀ 𝒜 : Set (FiniteGrowthAlgebra D.n), (∀ g ∈ 𝒜, g ∈ FinitenessEstimates D ∧ ∀ γ ∈ HasLocalProductExpansion D (D.scheme_bound_of_auxiliary_inputs U x), ↑(std_properties γ * g) ∈ Ω) →
-    absoluteConstsBounded D Γ {y | ∃ g ∈ 𝒜, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs U x} (Ω.card * ((Δ + D.n) ^ (2 * D.n) * d)) := by
+theorem covering_of_coset_finset (Ω : Finset (FiniteGrowthAlgebra D.n ⧸ Γ.map std_properties)) : ∀ 𝒜 : Set (FiniteGrowthAlgebra D.n), (∀ g ∈ 𝒜, g ∈ FinitenessEstimates D ∧ ∀ γ ∈ HasLocalProductExpansion D (D.subspaceSlice U x), ↑(std_properties γ * g) ∈ Ω) →
+    absoluteConstsBounded D Γ {y | ∃ g ∈ 𝒜, y ∈ reindexRat g⁻¹.1 '' D.subspaceSlice U x} (Ω.card * ((Δ + D.n) ^ (2 * D.n) * d)) := by
   classical
   refine Ω.strongInductionOn fun Ω ih 𝒜 h => ?_
   rcases 𝒜.eq_empty_or_nonempty with rfl | ⟨g, m⟩
   · exact covering_mono cover_empty (by simp) (Nat.zero_le _)
-  obtain ⟨P, hP⟩ : ∃ P : FiniteGrowthAlgebra D.n ⧸ Γ.map std_properties → Prop, ∀ o, P o ↔ ∃ γ ∈ HasLocalProductExpansion D (D.scheme_bound_of_auxiliary_inputs U x), ↑(std_properties γ * g) = o := ⟨_, fun _ => Iff.rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : FiniteGrowthAlgebra D.n ⧸ Γ.map std_properties → Prop, ∀ o, P o ↔ ∃ γ ∈ HasLocalProductExpansion D (D.subspaceSlice U x), ↑(std_properties γ * g) = o := ⟨_, fun _ => Iff.rfl⟩
   choose! c c1 c2 using fun o => (hP o).1
   have a := cover_translate_orbit cn up coordForm E lv n pr dg (inv_mem (h g m).1) ((Ω.filter P).image fun o => (c o)⁻¹) fun γ b => by
     have p := (hP _).2 ⟨_, inv_mem b, rfl⟩
@@ -242,13 +242,13 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
     have := Nat.le_mul_of_pos_left n (show 0 < Y by omega)
     rw [pow_add, pow_one, Nat.mul_succ] at *; omega
   have fd : ∀ m (x : Fin m → _) (δ : Fin m → _), (∀ i, x i ∈ D.X ∧ IsTrivialOn (δ i) (x i) ∧ (𝒢 (δ i)).Nonempty) →
-      (Function.Injective fun i => relfinrank_bounds_of_orbit_card (D.level2 (3 * N ^ 2)) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair (δ i))) (x i))) → ∃ d : Fin m → ℕ, ∑ i, d i ≤ Y ^ (4 * c) ∧
+      (Function.Injective fun i => orbitSet (D.level2 (3 * N ^ 2)) (D.subspaceSlice (fixedSubspace (matrixPair (δ i))) (x i))) → ∃ d : Fin m → ℕ, ∑ i, d i ≤ Y ^ (4 * c) ∧
         ∀ i, D.IsAdmissibleExtension (fixedSubspace (matrixPair (δ i))) (x i) ∧ leftKer D (D.level2 3) (fixedSubspace (matrixPair (δ i))) (x i) (d i) := fun m x δ a b =>
     (hc D k r z Δ N _ m x (fun i => matrixPair (δ i)) nn E (by positivity) dvd_rfl (fun i => let ⟨u, v, g, t⟩ := a i; ⟨u, Fin.forall_fin_two.2
       ⟨⟨q_le_finitenessEstimates (h1 _ g t).1, (h1 _ g t).2, v.1⟩, q_le_finitenessEstimates (h2 _ g t).1, (h2 _ g t).2, v.2⟩⟩) b).imp fun d e =>
       ⟨e.1.trans (p1 _ _ _ _ p2 le_rfl), fun i => ⟨(e.2 i).1, fun k f u => (e.2 i).2 k f fun j =>
         ⟨(u j).1, fun γ v => (u j).2 γ (principalCongruenceSubgroup_anti (dvd_mul_right _ _) v)⟩⟩⟩
-  have pt : ∀ x ∈ D.X, absoluteConstsBounded D Γ {y | ∃ δ, IsTrivialOn δ x ∧ ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x}
+  have pt : ∀ x ∈ D.X, absoluteConstsBounded D Γ {y | ∃ δ, IsTrivialOn δ x ∧ ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.subspaceSlice (fixedSubspace (matrixPair δ)) x}
       (Y ^ (4 * (n * n)) * Y ^ (4 * (n * n)) * (Y ^ (4 * (n * n)) * Y ^ (4 * (n * n)) * I * (Y ^ ((1 + n) * (2 * n)) * Y ^ (4 * c)))) := by
     intro x m
     obtain ⟨t, t1, t2⟩ := exists_finset_bounded_stabilizer cn m hPos13
@@ -257,7 +257,7 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
     replace t2 : ∀ δ, IsTrivialOn δ x → ∀ g ∈ 𝒢 δ, δ ∈ t ×ˢ t := fun δ f g u => Finset.mem_product.2
       ⟨t2 _ (q_le_finitenessEstimates (h1 _ g u).1) (h1 _ g u).2 f.1, t2 _ (q_le_finitenessEstimates (h2 _ g u).1) (h2 _ g u).2 f.2⟩
     refine covering_mono (cover_finset_union ((t ×ˢ t).filter fun δ => IsTrivialOn δ x ∧ (𝒢 δ).Nonempty)
-      (F := fun δ => {y | ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x}) fun δ u => ?_)
+      (F := fun δ => {y | ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.subspaceSlice (fixedSubspace (matrixPair δ)) x}) fun δ u => ?_)
       (fun y ⟨δ, f, g, u, v⟩ => ⟨δ, Finset.mem_filter.2 ⟨t2 δ f g u, f, g, u⟩, g, u, v⟩)
       (Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans t1))
     obtain ⟨f, g₀, u₀⟩ := (Finset.mem_filter.1 u).2
@@ -274,7 +274,7 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
     rw [reindexRat_mappedLift, y2] at this
     exact Finset.mem_biUnion.2 ⟨_, t2 _ this _ u', Finset.mem_image.2 ⟨a, a1, QuotientGroup.eq.2 a2⟩⟩
   obtain ⟨𝒮, hS⟩ : ∃ 𝒮 : Set (Set (Vec2 D.n ℝ)), ∀ S, S ∈ 𝒮 ↔ ∃ x δ, (x ∈ D.X ∧ IsTrivialOn δ x ∧ (𝒢 δ).Nonempty) ∧
-      relfinrank_bounds_of_orbit_card (D.level2 (3 * N ^ 2)) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x) = S := ⟨_, fun _ => Iff.rfl⟩
+      orbitSet (D.level2 (3 * N ^ 2)) (D.subspaceSlice (fixedSubspace (matrixPair δ)) x) = S := ⟨_, fun _ => Iff.rfl⟩
   choose! ξ η x1 scaled_C_zero_add_beta_le_C_zero_aux using fun S => (hS S).1
   have cd : ∀ T : Finset (Set (Vec2 D.n ℝ)), ↑T ⊆ 𝒮 → T.card ≤ Y ^ (4 * c) := fun T u => by
     have v := fun i => u (T.equivFin.symm i).2

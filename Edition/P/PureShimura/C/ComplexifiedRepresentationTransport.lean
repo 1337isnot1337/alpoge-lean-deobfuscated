@@ -133,7 +133,7 @@ theorem mem_adjoin_of_rep_mem_adjoin (h : UniformResiduesBelowDepth y U ρ τ i)
 theorem mem_eigenspace_iff3 (h : y ∈ D.X) {x : Vec2 D.n ℂ} : D.bracket2 y *ᵥ x = x ∨ D.pm y *ᵥ x = x ↔
     ad D.L ℂ (I • permutationTags y) *ᵥ x = x ∨ ad D.L ℂ (I • permutationTags y) *ᵥ x = -x := by
   have c := tripotent_of_mem_period (mem_periodPoints2 h)
-  rw [upperProj_eq, pm_eq_lowerProj, ad_smul, ← scaling_zero_iff_components, or_comm]
+  rw [upperProj_eq, pm_eq_lowerProj, ad_smul, ← iSmulAd, or_comm]
   refine ⟨Or.imp (fun e => by conv_lhs => rw [← e, mulVec_mulVec, mul_posProj c, e]) (Upper.wt c), Or.imp (fun e => ?_) fun e => ?_⟩
   · rw [posProj, smul_mulVec, add_mulVec, ← mulVec_mulVec, e, e]; module
   · rw [negProj, smul_mulVec, sub_mulVec, ← mulVec_mulVec, e, mulVec_neg, e]; module
@@ -152,12 +152,12 @@ theorem hyPolar (t : IsIntegralAutomorph) (x : Vec2 n ℂ) : t ∘ t.symm ∘ x 
 theorem ResidueVector (hy : y ∈ D.X) (t : IsIntegralAutomorph) (z : Vec2 D.n ℂ) : monoElt D.L ℂ (t ∘ (I • permutationTags y)) (monoElt D.L ℂ (t ∘ (I • permutationTags y))
     (monoElt D.L ℂ (t ∘ (I • permutationTags y)) z)) = monoElt D.L ℂ (t ∘ (I • permutationTags y)) z := by
   have := congrArg (fun A => t ∘ (A *ᵥ (t.symm ∘ z))) (tripotent_of_mem_period (mem_periodPoints2 hy))
-  simp only [scaling_zero_iff_components, ← ad_smul, ← mulVec_mulVec] at this
+  simp only [iSmulAd, ← ad_smul, ← mulVec_mulVec] at this
   change t ∘ monoElt _ _ _ (monoElt _ _ _ (monoElt _ _ _ _)) = t ∘ monoElt _ _ _ _ at this
   simpa only [galois_bracket, hyPolar] using this
 theorem decomposition_invariant {Z E H V W : Condition D.n ℂ} (hStage8 : IsNondegenerateSubalgebra D.L V) (s : HasLocalProductExpansion (𝔤 := G D.L ℂ) Z E H (hbStep hStage8.1)) (hBlockEq6 : degreeBlock U = Z ⊔ (E ⊔ V)) (t : IsIntegralAutomorph)
     {l : List (SquareMatrix D.n ℂ)} (l1 : ∀ A ∈ l, ∃ Z ∈ degreeBlock U, ad D.L ℂ Z ^ 3 = 0 ∧ A = D.e2 Z)
-    (routing_lower_bound : ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * scaling_zero_iff_components D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W) : ∃ α α' : Module.End ℂ (G D.L ℂ),
+    (routing_lower_bound : ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * iSmulAd D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W) : ∃ α α' : Module.End ℂ (G D.L ℂ),
     neatCompatibleMonoid (𝔤 := G D.L ℂ) (Z ⊔ (E ⊔ V) : Condition D.n ℂ) (hbStep hStage8.1) α ∧
     neatCompatibleMonoid (𝔤 := G D.L ℂ) (Z ⊔ (E ⊔ V) : Condition D.n ℂ) (hbStep hStage8.1) α' ∧ α * α' = 1 ∧ α' * α = 1 ∧
       ∀ w ∈ W, monoElt D.L ℂ (α (t ∘ (I • permutationTags y))) w ∈ W := by
@@ -187,7 +187,7 @@ theorem decomposition_invariant {Z E H V W : Condition D.n ℂ} (hStage8 : IsNon
       exact ⟨_, truncExp_mul_truncExp_neg q, isAut_exp_of_ad_cube_zero q, k Z p q, ad_neg (L := D.L) Z ▸ k _ (neg_mem p) (by rw [ad_neg, neg_pow, q, mul_zero])⟩
   refine ⟨_, _, hOneLeITwo, hAlphaLe, by rw [← map_mul, e, map_one], by rw [← map_mul, mul_eq_one_comm.1 e, map_one], fun z p => ?_⟩
   have := routing_lower_bound _ ((hyPolar t z).symm ▸ p)
-  rw [inv_eq_right_inv e, scaling_zero_iff_components, ← ad_smul, ← o.ad_mulVec_eq_conj e, ← monoElt, galois_bracket, hyPolar] at this
+  rw [inv_eq_right_inv e, iSmulAd, ← ad_smul, ← o.ad_mulVec_eq_conj e, ← monoElt, galois_bracket, hyPolar] at this
   exact Set.mem_of_eq_of_mem (congrArg (monoElt D.L ℂ · z) (comp_mulVec_map (t : ℂ →+* ℂ) _ _).symm) this
 set_option maxHeartbeats 800000 in
 theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : ∀ c : ℂ, (∀ σ : IsIntegralAutomorph, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) {𝔢 : RationalSubspace D.n} (d : isAdmissible y U 𝔢)
@@ -196,7 +196,7 @@ theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : �
     (rk : ∀ x ∈ 𝔢, permutationTags (countable_algebraicClosure_rat x) ∈ Submodule.span ℂ {b | ∃ ω ∈ PureShimura2.W.boundedIntegralGeneratorData D, ∃ a ∈ H, b = ω.map (Rat.castHom ℂ) *ᵥ a})
     (ht : ∀ W ≤ degreeBlock (D.shiftDerivation (D.partner y)), (∀ a ∈ H, ∀ w ∈ W, ad D.L ℂ a *ᵥ w ∈ W) → ∀ t : IsIntegralAutomorph, ∃ l : List (SquareMatrix D.n ℂ),
       (∀ A ∈ l, ∃ Z ∈ degreeBlock (D.partner y), ad D.L ℂ Z ^ 3 = 0 ∧ A = D.e2 Z) ∧
-        ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * scaling_zero_iff_components D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W)
+        ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * iSmulAd D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W)
     (ar : ∀ (N : Submodule ℂ (MatrixFamily g ℂ)) (B : Subalgebra ℂ (MatrixFamily g ℂ)), 1 ∈ N → (∀ a ∈ N, ∀ b ∈ N, a * b - b * a ∈ N) →
       (∀ t : IsIntegralAutomorph, ∀ a ∈ N, a.map t ∈ N) → (hcLe2 τ).map ofReal ∈ N → (∀ Λ ∈ N, ∀ x ∈ H,
         (∀ z ∈ degreeBlock U, Λ * guardedPhi ρ ℂ z - guardedPhi ρ ℂ z * Λ = guardedPhi ρ ℂ (ad D.L ℂ x *ᵥ z)) → Λ ∈ B) → ∀ x ∈ degreeBlock U, guardedPhi ρ ℂ x ∈ B) :

@@ -116,10 +116,10 @@ lemma fiber_sum_bound_iff_offset (hl : ∀ r j, component2 r = some j → i₀ �
   · exact h i
 
 lemma count_growth_failures_le {σ₁ N : ℕ} (hl : ∀ r j, component2 r = some j → i₀ ≤ j.1 ∧ j.1 < i₀ + k) (h : 2 * k * σ ≤ σ₁ * N)
-    {κ : J → R → F} (hκ : ∀ j, ∑ q, left_independent_input_proof component2 (κ q) j ≤ σ) : dist_sq_le_of_segment (fun q => ¬ Good σ₁ component2 (κ q)) ≤ N := by
-  have h1 : (σ₁ + 1) * dist_sq_le_of_segment (fun q => ¬ Good σ₁ component2 (κ q)) ≤
+    {κ : J → R → F} (hκ : ∀ j, ∑ q, left_independent_input_proof component2 (κ q) j ≤ σ) : predCount (fun q => ¬ Good σ₁ component2 (κ q)) ≤ N := by
+  have h1 : (σ₁ + 1) * predCount (fun q => ¬ Good σ₁ component2 (κ q)) ≤
       ∑ q, ∑ i : Fin k × Bool, left_independent_input_proof component2 (κ q) (offsetFiberIndex i₀ i) := by
-    unfold dist_sq_le_of_segment
+    unfold predCount
     rw [mul_comm, ← smul_eq_mul]
     refine le_trans (Finset.card_nsmul_le_sum _ (fun q => ∑ i : Fin k × Bool, left_independent_input_proof component2 (κ q) (offsetFiberIndex i₀ i)) _
       fun q hq => ?_) (Finset.sum_le_sum_of_subset (Finset.subset_univ _))
@@ -232,7 +232,7 @@ lemma auxiliary_binary_code_relation [Nonempty ι] [Fintype CodeBit] (e : CodeBi
           (ci := fun _ => 0) (co := fun (y : ι ⊕ Fin (card J + 1) × Fin w → F) => c' (fun i => y (.inl i)) j' (.inl true)) (fun _ => Comp.DependsOnOneCoord.const _)
           (fun _ => Comp.DependsOnOneCoord.coord3 _) (Comp.DependsOnOneCoord.const 0) ((hc' j' _).reindex2 _)))
   have H := circuit_substitute_encoded (G := Fin (card J + 1)) (w := w)
-    (v := fun x g => height_bound_of_offdiag (fun j => c x j (.inl true) = 1) g)
+    (v := fun x g => prefixCount (fun j => c x j (.inl true) = 1) g)
     (fun x g => lt_of_le_of_lt (Finset.card_le_univ _) hIndexJ)
     (p := fun x n => (∀ j, c x j (.inl false) = 0 ∧
         ∀ t, c x j (.inr t) = binaryDecode w (n (Fin.castSucc (Fintype.equivFin J j))) (e t)) ∧
@@ -241,9 +241,9 @@ lemma auxiliary_binary_code_relation [Nonempty ι] [Fintype CodeBit] (e : CodeBi
     Hc (congr_fun2 (indicator_and (indicator_forall Hn) (indicator_forall hJBound)) fun y => bool_indicator_congr ?_)
   · refine of_size_le (congr_fun2 H fun x => bool_indicator_congr ?_) ?_
     · have hrk : ∀ j, growthRate (fun j => c x j (.inl true) = 1) j =
-          height_bound_of_offdiag (fun j => c x j (.inl true) = 1) (Fintype.equivFin J j) := fun j => rfl
-      have hCountEq : height_bound_of_offdiag (fun j => c x j (.inl true) = 1) (card J) = dist_sq_le_of_segment fun j => c x j (.inl true) = 1 := by
-        rw [prefixCount_card]; unfold dist_sq_le_of_segment; convert rfl
+          prefixCount (fun j => c x j (.inl true) = 1) (Fintype.equivFin J j) := fun j => rfl
+      have hCountEq : prefixCount (fun j => c x j (.inl true) = 1) (card J) = predCount fun j => c x j (.inl true) = 1 := by
+        rw [prefixCount_card]; unfold predCount; convert rfl
       simp only [IsIntervalEncoding, sourceRankCode, targetRankCode, funext_iff, Sum.forall, Bool.forall_bool, Sum.elim_inl, Sum.elim_inr,
         Bool.cond_true, Bool.cond_false, centeredMatrixOfCode, indicator_eq_one_self, Fin.val_castSucc, Fin.val_last, hCountEq, eq_indicator_iff_one_iff, hrk,
         forall_and, and_true]

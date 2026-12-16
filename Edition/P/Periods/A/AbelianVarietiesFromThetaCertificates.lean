@@ -76,7 +76,7 @@ theorem ThetaCertificate.IsValidCertificate2.exists_embedded_cover_of_isStandard
   obtain ⟨Ω, κ, hPeriod, hPeriodMod, table⟩ := hCertificate2.table.exists_period_matrix_of_lattice M₀ ⟨2 * k, by ring⟩ (dvd_mul_right _ _) he
   have := NeZero.mk (show 16 * k * certificateDenominator g k ≠ 0 by positivity)
   obtain ⟨origin, null⟩ := v.zero 0 rfl
-  have t₀ : torsion_of_smooth_case (certificateDenominator g k) (up (0 : LayeredIndex (Fin g) (16 * k * certificateDenominator g k))) = 0 :=
+  have t₀ : scaledShiftPoint (certificateDenominator g k) (up (0 : LayeredIndex (Fin g) (16 * k * certificateDenominator g k))) = 0 :=
     (congrArg _ latticePoint_zero).trans (smul_zero _)
   have hy (b) : PeriodLatticeRealization.thetaNullValue 8 Ω b = κ * e (c.thetaNullValue b) := by
     obtain ⟨b', q⟩ := exists_rescaled_characteristic (s := 2 * k) (t := 16 * k) (by positivity) (by ring) b

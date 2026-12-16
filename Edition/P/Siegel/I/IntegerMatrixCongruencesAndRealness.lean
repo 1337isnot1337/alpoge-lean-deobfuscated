@@ -50,7 +50,7 @@ theorem GaloisThetaSystem3.lift (S : GaloisThetaSystem3 Ω σ Θ thetaTwo2 u κ)
       B L₀ = 0 ∧ C L₀ = 0 ∧ (∀ N N', 0 < N' → N ∣ N' → MatrixModEq N (B N) (B N') ∧ MatrixModEq N (C N) (C N')) ∧
       (∀ N, 0 < N → C N - (C N)ᵀ = -((B N)ᵀ * Ω * B N)) ∧ AffineTransportCondition Ω σ Θ thetaTwo2 u κ v v' s s' B C := by
   obtain ⟨χ', J', D'⟩ := S.D'
-  have : ∀ K j, ∃ w, IsRealValued w ∧ ∀ hK : 0 < K, (v.col j, w) ∈ S.group_compatibility_of_lifts hK := fun K j => by
+  have : ∀ K j, ∃ w, IsRealValued w ∧ ∀ hK : 0 < K, (v.col j, w) ∈ S.galoisTransportAddSubgroup hK := fun K j => by
     rcases K.eq_zero_or_pos with rfl | hK
     · exact ⟨0, fun _ => rfl, by simp⟩
     obtain ⟨w, c, a, b⟩ := S.exists_correspondence2 hK (y := v.col j) fun i => hWitness i j
@@ -81,8 +81,8 @@ theorem GaloisThetaSystem3.lift (S : GaloisThetaSystem3 Ω σ Θ thetaTwo2 u κ)
   have hExistsQ : ∀ N K : ℕ, 0 < N → 0 < K → N * N ∣ K → ∀ m, (N : ℂ) • m ∈ integerLattice4 ρ → ∃ e, Q N K m e := by
     rintro N K hN hK hd m ⟨n, hn⟩
     have h0 : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
-    have h1 : (v *ᵥ matrixCentralizer n, W K *ᵥ matrixCentralizer n) ∈ S.group_compatibility_of_lifts hK := by
-      convert (S.group_compatibility_of_lifts hK).sum_mem fun j (_ : j ∈ Finset.univ) => (S.group_compatibility_of_lifts hK).zsmul_mem (hw K j hK) (n j) using 1
+    have h1 : (v *ᵥ matrixCentralizer n, W K *ᵥ matrixCentralizer n) ∈ S.galoisTransportAddSubgroup hK := by
+      convert (S.galoisTransportAddSubgroup hK).sum_mem fun j (_ : j ∈ Finset.univ) => (S.galoisTransportAddSubgroup hK).zsmul_mem (hw K j hK) (n j) using 1
       ext i <;> simp [Prod.fst_sum, Prod.snd_sum, mulVec, dotProduct, intVecToComplex_apply, W, mul_comm]
     obtain ⟨-, -, c, p⟩ := S.inv_smul_mem_of_dvd hN hK hd h1
     simp only [hn, mulVec_smul, inv_smul_smul₀ h0] at p

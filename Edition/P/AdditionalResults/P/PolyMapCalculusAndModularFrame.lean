@@ -177,8 +177,8 @@ theorem frame_reduction_of_injective_coord (h0 : hJ8) (hd : ChartClosureRules) {
           (isPolyMap_mono (by norm_num) (mul8 x1 x1))) (isPolyMap_const 3 _))
         fun z hz => ⟨by linear_combination hCubicIdentityOnU z hz, ((3 : ℕ) : ℂ) * complex_rho_grade_two_blocks z ^ (3 - 1),
           by simpa using hn z hz, ((hasDerivAt_pow 3 (complex_rho_grade_two_blocks z)).sub_const (hComp10 z * hComp10 z)).sub_const 1728⟩
-      have : modularChart U = (⟨U, {fun z => (hComp10 z).re, fun z => (hComp10 z).im}⟩ : LocalAlgebraicChart ℂ).adjoin_eq_ev complex_rho_grade_two_blocks := by
-        simp only [modularChart, LocalAlgebraicChart.adjoin_eq_ev]
+      have : modularChart U = (⟨U, {fun z => (hComp10 z).re, fun z => (hComp10 z).im}⟩ : LocalAlgebraicChart ℂ).adjoinComplex complex_rho_grade_two_blocks := by
+        simp only [modularChart, LocalAlgebraicChart.adjoinComplex]
         congr 1
         ext g
         simp only [mem_insert_iff, mem_singleton_iff]

@@ -35,7 +35,7 @@ theorem thetaProducts_sqLeCube {𝒯} (b : a.IsFreeSeparatingTheta Γ w θ 𝒯)
     have z : θ (I 0) ≠ 0 := fun z => n.1 (by rw [z, map_zero])
     choose t ht using S.embed2 b.toExpansionTermIndex z
     refine ⟨fun i => Fin.cons (I i) fun _ => I 0, by simp [cn, n.1, -map_prod], ?_⟩
-    rw [show a.local_constancy_of_analytic_ring _ = (θ (I 0) ^ e) ^ (a.n + 1) * a.local_constancy_of_analytic_ring (θ ∘ I) from S.inj (by
+    rw [show a.firstJetDet _ = (θ (I 0) ^ e) ^ (a.n + 1) * a.firstJetDet (θ ∘ I) from S.inj (by
       rw [S.wronskian_eq_pow_mul (u := fun i => t (I i)) (by simp [cn, z]) fun i => by simp only [Function.comp_apply, cn, map_mul, ← ht (I i), mul_assoc],
         map_mul, S.wronskian_eq_pow_mul (f := θ ∘ I) z fun i => ht (I i)]
       simp only [Function.comp_apply, cn, map_mul, map_pow]
@@ -77,10 +77,10 @@ theorem thetaProducts_sqLeCube {𝒯} (b : a.IsFreeSeparatingTheta Γ w θ 𝒯)
   rw [← r2, Finset.prod_congr rfl fun i _ => congrFun t (J i), pow_one, mul_assoc]
   exact Eq.trans (by simp [Finset.prod_mul_distrib, mul_comm]) (congrArg _ (div_mul_cancel₀ _ x0).symm)
 
-def shift_invariant_of_le (σ : ℂ ≃+* ℂ) (ℛ : a.Y → a.Y → Prop) (f g f' g' : a.H) : Prop :=
+def HasProportionalTwistedEval (σ : ℂ ≃+* ℂ) (ℛ : a.Y → a.Y → Prop) (f g f' g' : a.H) : Prop :=
   ∀ y y', ℛ y y' → ∃ c, c ≠ 0 ∧ a.ev y' f' = c * σ (a.ev y f) ∧ a.ev y' g' = c * σ (a.ev y g)
 def UniformPowerComparison (σ : ℂ ≃+* ℂ) (ℛ : ℕ → a.Y → a.Y → Prop) (x x' : S.F) : Prop := ∃ N, 0 < N ∧ ∃ f g f' g', g ≠ 0 ∧ g' ≠ 0 ∧
-  S.ψ x * S.ι g = S.ι f ∧ S.ψ x' * S.ι g' = S.ι f' ∧ shift_invariant_of_le σ (ℛ N) f g f' g'
+  S.ψ x * S.ι g = S.ι f ∧ S.ψ x' * S.ι g' = S.ι f' ∧ HasProportionalTwistedEval σ (ℛ N) f g f' g'
 theorem eq_symm_mul_of_eq {c s t : ℂ} (n : c ≠ 0) (h : s = c * σ t) : t = σ.symm c⁻¹ * σ.symm s := by
   rw [← map_mul, h, inv_mul_cancel_left₀ n, σ.symm_apply_apply]
 theorem UniformPowerComparison.symm (h : UniformPowerComparison σ ℛ x x') : UniformPowerComparison σ.symm (fun N => flip (ℛ N)) x' x :=
@@ -102,7 +102,7 @@ theorem symm_relation_data : a.CombinedMaskIndex σ.symm Λ fun N => flip (ℛ N
     have := congrFun (congrArg (B⁻¹ *ᵥ ·) t) i
     simp only [mulVec_mulVec, nonsing_inv_mul _ d.isUnit, one_mulVec, mulVec_smul] at this
     simpa [mulVec, dotProduct] using this⟩
-theorem compatible_second_relation (h : UniformPowerComparison σ ℛ x x') (n : 0 < N) (p : S.ψ x * S.ι g = S.ι f) (t : shift_invariant_of_le σ (ℛ N) f g f' g') :
+theorem compatible_second_relation (h : UniformPowerComparison σ ℛ x x') (n : 0 < N) (p : S.ψ x * S.ι g = S.ι f) (t : HasProportionalTwistedEval σ (ℛ N) f g f' g') :
     S.ψ x' * S.ι g' = S.ι f' := by
   obtain ⟨L, l, f₁, g₁, f₂, g₂, -, q, r, s, t'⟩ := h
   have e : f₁ * g = f * g₁ := S.inj (by rw [map_mul, map_mul, ← p, ← r]; ring)
@@ -133,7 +133,7 @@ theorem compatible_add_mul (h : UniformPowerComparison σ ℛ x x') (h' : Unifor
     | simp only [map_mul, map_add, ← r, ← s, ← r', ← s']
       ring
 theorem exists_supported_translate_relation (n : 0 < N) (u : a.HasAutomorphyWeight (Λ N) w f) (u' : a.HasAutomorphyWeight (Λ N) w g) : ∃ l w' f' g', Λ N ∈ a.Op ∧ a.HasAutomorphyWeight (Λ N) w' f' ∧
-    a.HasAutomorphyWeight (Λ N) w' g' ∧ shift_invariant_of_le σ (ℛ N) (f * g ^ l) (g * g ^ l) f' g' := by
+    a.HasAutomorphyWeight (Λ N) w' g' ∧ HasProportionalTwistedEval σ (ℛ N) (f * g ^ l) (g * g ^ l) f' g' := by
   obtain ⟨l, r, θ, B, b, -, p⟩ := m.lin N n
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_one.2 b.op.2
   have q : ∀ f, a.HasAutomorphyWeight (Λ N) w f → ∃ f', a.HasAutomorphyWeight (Λ N) ((l + 1) * w) f' ∧ ∀ y y' (c : ℂ), (B *ᵥ fun i => a.ev y' (θ i)) =
@@ -169,12 +169,12 @@ theorem exists_compatible_ringHom : ∃ π : S.F →+* S.F, ∀ x, UniformPowerC
 variable {χ : Finset (κ →₀ ℕ)} (b : hSqLeCube θ v Γ e χ) (p : ∀ x, UniformPowerComparison σ ℛ x (π x)) (fx : ∀ i, π (v i) * S.base_scale_input π ^ k = v i)
 include b p fx
 omit m p in
-theorem twisted_map_fixes_generator (i : κ) : slotDegree π (b.re i).degree_le_of_bounded_shear.1 = (b.re i).degree_le_of_bounded_shear.1 := (twistMap_monomial _ _ _ 1).trans (congrArg _ (by rw [pow_one, fx]))
+theorem twisted_map_fixes_generator (i : κ) : slotDegree π (b.re i).toMonomial.1 = (b.re i).toMonomial.1 := (twistMap_monomial _ _ _ 1).trans (congrArg _ (by rw [pow_one, fx]))
 theorem diagonal_equalizer_stable : ∀ P ∈ S.R, slotDegree π P ∈ S.R := fun P u => by
   let ψ : S.T.R →+* Polynomial S.F := (slotDegree π).comp S.R.val.toRingHom
   exact mem_of_isIntegral5 ((b.hFinMod.isIntegral_over_A_top ⟨P, u⟩).map_of_comp_eq ((ψ.comp (b.hFinMod.A ⊤ ⊤).subtype).codRestrict S.R fun y => b.hFinMod.aLeM
     (S := S.R.toSubring.comap ψ) (fun c _ => (congrArg (· ∈ S.R) ((slotDegree_algebraMap c).trans (congrArg _
-      (comparison_unique2 m (p _) (algebraic_constants_compatible c))))).mpr (S.R.algebraMap_mem _)) (fun i => (congrArg (· ∈ S.R) (twisted_map_fixes_generator b fx i)).mpr (b.re i).degree_le_of_bounded_shear.2)
+      (comparison_unique2 m (p _) (algebraic_constants_compatible c))))).mpr (S.R.algebraMap_mem _)) (fun i => (congrArg (· ∈ S.R) (twisted_map_fixes_generator b fx i)).mpr (b.re i).toMonomial.2)
       y.2) ψ rfl)
 theorem modularAction {Φ : S.R ≃+* S.R} (h : ∀ P, (Φ P).1 = slotDegree π P.1) (n : 0 < N) (l : Λ N ≤ Γ) {y y' : S.X} (r : ℛ N y.2 y'.2) {c : ℂ}
     (q : ∀ i, a.ev y'.2 (θ i) = c * σ (a.ev y.2 (θ i))) (s : c * y'.1.1 = σ y.1.1) (f : S.R) (u : ∀ γ ∈ Λ N, S.liftedEquations2 γ f = f) :
@@ -187,11 +187,11 @@ theorem modularAction {Φ : S.R ≃+* S.R} (h : ∀ P, (Φ P).1 = slotDegree π 
   obtain ⟨l, -, f', g', -, -, -, t⟩ := exists_supported_translate_relation m n (coefficient_modular_of_invariant u j) (homogeneousCoefficients_pow (mul_one k ▸ homogeneousCoefficients_of_le (b.coordForm (I 0)) l :) j)
   have e1 := compatible_second_relation m (p (f.1.coeff j / v (I 0) ^ j)) n (by
     rw [map_mul, map_mul, ← mul_assoc, (weighted_coeff f j).isBetweenAt_of_affine r1 (pow_ne_zero _ z0)]) t
-  have e2 := (h (weighted_coeff f j).degree_le_of_bounded_shear).trans (twistMap_monomial _ _ _ j)
-  have r2 := weighted_coeff (Φ (weighted_coeff f j).degree_le_of_bounded_shear) j
+  have e2 := (h (weighted_coeff f j).toMonomial).trans (twistMap_monomial _ _ _ j)
+  have r2 := weighted_coeff (Φ (weighted_coeff f j).toMonomial) j
   rw [e2, Polynomial.coeff_monomial_same] at r2
   obtain ⟨d, d0, d1, d2⟩ := t _ _ r
-  have hEvalCoeffEq := congrArg (a.ev y'.2) (S.inj (show S.ι ((S.r (Φ (weighted_coeff f j).degree_le_of_bounded_shear)).coeff j * g') = S.ι (f' * θ (I 0) ^ j) by
+  have hEvalCoeffEq := congrArg (a.ev y'.2) (S.inj (show S.ι ((S.r (Φ (weighted_coeff f j).toMonomial)).coeff j * g') = S.ι (f' * θ (I 0) ^ j) by
     have hMappedCoeffMulPow : π (f.1.coeff j) * (S.base_scale_input π ^ k) ^ j = π (f.1.coeff j / v (I 0) ^ j) * v (I 0) ^ j := by
       rw [map_div₀, div_mul_eq_mul_div, eq_div_iff ((map_ne_zero π).2 (mt r1.z.2 (pow_ne_zero _ z0))), map_pow, mul_assoc,
         ← mul_pow, mul_comm (S.base_scale_input π ^ k), fx]
@@ -212,7 +212,7 @@ theorem bigraded_power_criterion : ExistsFieldConstruction := fun a k c => by
     fun b => ⟨(S.r b).eval 1, fun y => (Polynomial.eval₂_at_one (a.ev y).toRingHom).symm⟩, fun A o i f m => ?_,
     fun Γ w κ _ θ 𝒯 e b hk => ?_⟩⟩⟩
   · obtain ⟨l, c, x, h, q, rfl⟩ := S.exists_invariant_basis_decomposition o m
-    exact ⟨l, c, fun t => (q t).1.degree_le_of_bounded_shear, fun t => ⟨WeightedMaximum.degree4.2 ⟨_, _, (q t).1, rfl⟩, fun γ g => Subtype.ext ((S.action_monomial γ rfl).trans
+    exact ⟨l, c, fun t => (q t).1.toMonomial, fun t => ⟨WeightedMaximum.degree4.2 ⟨_, _, (q t).1, rfl⟩, fun γ g => Subtype.ext ((S.action_monomial γ rfl).trans
       (congrArg _ ((q t).2 γ g)))⟩, fun y => (map_sum _ _ _).trans (Finset.sum_congr rfl fun t _ => (map_smul _ _ _).trans
         (congrArg _ ((WeightedMaximum.ev_monomial3 (q t).1 rfl (1, y)).trans ((congrArg _ (one_pow i)).trans (mul_one _))).symm))⟩
   replace hk : k = w * (e + 1) := hk

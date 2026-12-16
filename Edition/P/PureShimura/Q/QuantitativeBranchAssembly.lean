@@ -16,7 +16,7 @@ open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds Pu
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
 open PureShimura2.LinearGroup (queryKey congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum)
 open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt)
-open SquareMatrix3 (first_height_le_second_height IsAdmissibleData2)
+open SquareMatrix3 (coprimeIntertwinedIsogenySet IsAdmissibleData2)
 variable {D : Datum2} {p M : ℕ} {γ : IntGL D.n} {δ β : SquareMatrix D.n ℚ}
 theorem model_hecke_bound_of_count_bound {ℱ : ℕ → ℕ} (S : Scheme2) (cn : PureShimuraBounds2.M.HeckeCosetCountBound ℱ) : PureShimuraBounds2.M.ModelHeckeCosetBound ℱ S := by
   classical
@@ -136,7 +136,7 @@ end PureShimura2.hwLe
 namespace PureShimura2.hwLe
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius.P PureShimura2.Lattice3 PureShimura2.Lattice3.Q PureShimura2.normProduct.RealRootApproximation
 open PureShimura2.LinearGroup hiding k
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt ratMatrixToComplex)
 open LT.A (ofReal_injective2 ofReal_ad_mulVec bracket_apply)
 variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ}
 theorem frobenius_fixes_bounded_algebraic {ℱ : ℕ → ℕ} (isGrowth : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) {R} (B : PureShimuraBounds2.ScaleAtLeast65536 R) {a : ℂ} (h₀ : PureShimuraBounds2.flagWeightsSatisfy R a) : PureShimuraBounds2.M.setB (ℱ R) fun p v => a ∈ v.V ∧ ∀ σ : ℂ ≃+* ℂ,
@@ -186,14 +186,14 @@ theorem bounded_projector_realization_quant {ℱ : ℕ → ℕ} {S : Scheme2} (i
   rw [ratCongr_iff_limMatrix_intertwines (action_entry_compatible n) (action_entry_compatible n'')] at li
   simp only [limMatrix_mul, preservesLie_complexify] at e₁ e₂
   refine ⟨γ₁, g₁, γ₂, g₂, injective_restrict ?_⟩
-  rw [← mul_one (mul_le_shifted_ack_pow β), ← w'.i, ← mul_assoc, ← li, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ← mul_assoc (smooth_hypersurfaces_result u''), e₂, mul_assoc, mul_assoc,
-    mul_assoc, ← mul_assoc (smooth_hypersurfaces_result r), l, e₁, mul_assoc, mul_assoc, mul_assoc, ← mul_assoc (mul_le_shifted_ack_pow (queryKey γ⁻¹.1)), ← ratEmbed_mul, (castMatrix_inv_mul_and_mul_inv γ).1, ratEmbed_one,
+  rw [← mul_one (ratMatrixToAlgebra β), ← w'.i, ← mul_assoc, ← li, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ← mul_assoc (smooth_hypersurfaces_result u''), e₂, mul_assoc, mul_assoc,
+    mul_assoc, ← mul_assoc (smooth_hypersurfaces_result r), l, e₁, mul_assoc, mul_assoc, mul_assoc, ← mul_assoc (ratMatrixToAlgebra (queryKey γ⁻¹.1)), ← ratEmbed_mul, (castMatrix_inv_mul_and_mul_inv γ).1, ratEmbed_one,
     one_mul, w'.i, mul_one]
 end PureShimura2.hwLe
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
-open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result mul_le_shifted_ack_pow limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt DiagonalTorsion)
+open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result ratMatrixToAlgebra limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
 theorem adapted_valuation_estimates_quant {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (fn : GaloisTransportOfHomomorphisms) (ex : SquareMatrix3.ExistsComplexFrobLift) (progression2 : BoundedWeightEigenbasis) (cn : PureShimuraBounds2.M.HeckeCosetCountBound ℱ) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S) (nm : PureShimuraBounds2.M.BoundedDomainPlaneNorm ℱ S) :
     PureShimuraBounds2.M.AdaptedValuationEstimates (PureShimuraBounds2.hxPolar ℱ) S := fun D C M T o m R z₀ c 𝔱 hSetup18 r => by
   obtain ⟨M0, hCubeMul, is, _, -⟩ := z₀.to_combined_input

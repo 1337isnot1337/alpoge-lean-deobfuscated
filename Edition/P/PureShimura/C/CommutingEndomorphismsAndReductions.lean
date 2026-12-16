@@ -82,12 +82,12 @@ theorem exists_root_of_pow_eq (sp : BoundedSymplecticDiagonalization) : Transcen
       exacts [k A fun a i => ⟨(h a i).1, (h a i).2.2.1⟩, k B fun a i => ⟨(h a i).2.1, (h a i).2.2.2⟩]) _ (.inl rfl) _ (.inr rfl)
   exact Matrix.map_injective κ.injective (toLin'.injective (by simp only [Matrix.map_mul, toLin'_mul]; exact this))
 
-theorem map_functional_mul_rat {n : ℕ} (φ : firstCoordsSubmodule →ₗ[ℚ] ℚ) (A : SquareMatrix n ℚ) (g : SquareMatrix n firstCoordsSubmodule) : (mul_le_shifted_ack_pow A * g).map φ = A * g.map φ ∧ (g * mul_le_shifted_ack_pow A).map φ = g.map φ * A := by
-  constructor <;> ext i j <;> simp [mul_apply, mul_le_shifted_ack_pow, mul_comm (g _ _), ← Algebra.smul_def, mul_comm (φ _)]
+theorem map_functional_mul_rat {n : ℕ} (φ : firstCoordsSubmodule →ₗ[ℚ] ℚ) (A : SquareMatrix n ℚ) (g : SquareMatrix n firstCoordsSubmodule) : (ratMatrixToAlgebra A * g).map φ = A * g.map φ ∧ (g * ratMatrixToAlgebra A).map φ = g.map φ * A := by
+  constructor <;> ext i j <;> simp [mul_apply, ratMatrixToAlgebra, mul_comm (g _ _), ← Algebra.smul_def, mul_comm (φ _)]
 theorem commute_of_functional_maps_commute {n : ℕ} {g g' : SquareMatrix n firstCoordsSubmodule} (h : ∀ φ ψ : firstCoordsSubmodule →ₗ[ℚ] ℚ, Commute (g.map φ) (g'.map ψ)) : Commute g g' := by
   classical
   let b := Module.Basis.ofVectorSpace ℚ firstCoordsSubmodule
-  have e : ∀ g : SquareMatrix n firstCoordsSubmodule, ∃ s : Finset _, g = ∑ i ∈ s, b i • mul_le_shifted_ack_pow (g.map (b.coord i)) := fun g =>
+  have e : ∀ g : SquareMatrix n firstCoordsSubmodule, ∃ s : Finset _, g = ∑ i ∈ s, b i • ratMatrixToAlgebra (g.map (b.coord i)) := fun g =>
     ⟨Finset.univ.biUnion fun a : Fin n × Fin n => (b.repr (g a.1 a.2)).support, Matrix.ext fun i j => by
       rw [← b.linearCombination_repr (g i j), Finsupp.linearCombination_apply, Matrix.sum_apply]
       exact (Finsupp.sum_of_support_subset _ (Finset.subset_biUnion_of_mem (fun a : Fin n × Fin n => (b.repr (g a.1 a.2)).support)

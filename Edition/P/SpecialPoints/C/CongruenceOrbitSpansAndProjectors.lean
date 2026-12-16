@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.M.CongruenceOrbitProjectors
 open Matrix PureShimura2 PureShimura2.L PureShimura2.Lattice3 PureShimura2.hwLe.natSmulCancels MvPolynomial AlgebraicHeight Pointwise
-open normProduct (Place2 IsBoundedIsogeny queryKey criterion_of_coordinate_denominators translateWitt)
+open normProduct (Place2 IsBoundedIsogeny queryKey ratMatrixToComplex translateWitt)
 variable {D : Datum2} {F : ℕ → ℕ} {b d : ℕ} {g a : SquareMatrix D.n ℚ} {x : Vec2 D.n ℝ}
 
 open PureShimura2.FunctionalTranscendence PureShimura2.H PureShimura2.H.SubvarietyAssembly in
@@ -31,7 +31,7 @@ theorem vanish_of_level_three_orbit (bs : ThetaBaseExistence) (energyBounds : Pu
       (fun k => (h2 x m k).imp fun _ k => ⟨k.1, k.2.imp fun _ k => ⟨sub k.1, k.2⟩⟩)
       fun k => ⟨hW.1.elim fun _ e => (e.2.le m).1, fun f e => e ▸ k⟩).resolve_right fun k => n1 ((k m1).2 h rfl)
   obtain ⟨γ, hγ, hGammaSpec⟩ := (fieldInput2 D U y t.1).2 3 _ _ n0 fun x m => h5 ⟨1, one_mem _, x, m, (a1 x).symm⟩
-  have h7 : D.X ⊆ D.scheme_bound_of_auxiliary_inputs U y := by
+  have h7 : D.X ⊆ D.subspaceSlice U y := by
     have := Set.image_mono (f := act2 γ⁻¹) (show D.X ⊆ _ from fun x m => hGammaSpec ⟨m, mem_realSpan_top⟩)
     rwa [(HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (inv_mem hγ)).2, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply] at this
   obtain ⟨z₁, one_le_I_two, e1⟩ := exists_exp_ad_eq energyBounds t.1 (h7 hx)
@@ -54,13 +54,13 @@ theorem congruence_word_bound (j : ℕ) : ∀ γ ∈ {γ ∈ D.level2 3 | CellAs
       rw [pow_succ', ← mul_assoc]; exact Nat.mul_le_mul_right _ (Nat.le_succ _)
     refine ⟨mul_mem u.1 (ih β v).1, fun i l => ⟨(abs_mul_entry_le3 (fun i l => (u.2 i l).1) (fun i l => ((ih β v).2 i l).1) i l).trans (Nat.cast_le.2 e), ?_⟩⟩
     exact (abs_mul_entry_le3 (fun i l => ((ih β v).2 i l).2) (fun i l => (u.2 i l).2) i l).trans (Nat.cast_le.2 (mul_comm b _ ▸ e))
-theorem complexify_arithmetic_action (γ : IntGL D.n) (y) : permutationTags (act2 γ y) = criterion_of_coordinate_denominators (queryKey γ.1) *ᵥ permutationTags y := by rw [← translateWitt_eq_arithmeticAction, complexify_action_mulVec]
+theorem complexify_arithmetic_action (γ : IntGL D.n) (y) : permutationTags (act2 γ y) = ratMatrixToComplex (queryKey γ.1) *ᵥ permutationTags y := by rw [← translateWitt_eq_arithmeticAction, complexify_action_mulVec]
 theorem exists_bounded_orbit_span (pd : ∀ f : Vec2 D.n ℝ → ℂ, (∀ 𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ), N.ComplexStructureProjections.HasPolynomialCoordinates 𝓡 permutationTags → f ∈ 𝓡) → (∀ γ ∈ D.level2 3, f (act2 γ x) = 0) →
     ∀ y' ∈ D.X, f y' = 0) (h : congruenceGeneration D 3 b) (o : 1 ≤ b) (k : ℕ) : ∃ (J : Type) (_ : Fintype J) (γ : J → IntGL D.n),
     Fintype.card J ≤ (D.n + 1) ^ k ∧ (∀ j, γ j ∈ D.level2 3 ∧ CellAssignment ((D.n * b + 1) ^ ((D.n + 1) ^ k + 1)) (γ j)) ∧
       ∀ y ∈ D.X, ∃ t : J → ℂ, ∑ j, t j • ν k (permutationTags (act2 (γ j) x)) = ν k (permutationTags y) := by
   classical
-  have ch := chain_of_normal (fun γ : IntGL D.n => ν k (permutationTags (act2 γ x))) (fun γ => (exists_linear_tensor_action (criterion_of_coordinate_denominators (queryKey γ.1))).imp fun ρ e β => by
+  have ch := chain_of_normal (fun γ : IntGL D.n => ν k (permutationTags (act2 γ x))) (fun γ => (exists_linear_tensor_action (ratMatrixToComplex (queryKey γ.1))).imp fun ρ e β => by
     rw [← e, ← complexify_arithmetic_action, Q.arithmeticAction_mul_apply]) (S := {γ ∈ D.level2 3 | CellAssignment b γ}) ⟨one_mem _, matrix_bound_one o⟩ fun γ u => ⟨inv_mem u.1, fun i j => (u.2 i j).symm⟩
   have fr : Module.finrank ℂ ((Fin k → Option (Fin D.n)) → ℂ) = (D.n + 1) ^ k := by simp
   rw [fr] at ch
@@ -96,15 +96,15 @@ theorem exists_projector_pair_polynomial (P : SquareMatrix D.n ℂ) : ∃ Q ∈ 
   simp only [RingHom.mapMatrix_apply, hwLe.natSmulCancels.ad_map_ringHom, show (P.map C).map (eval (permutationTags y)) = P from Matrix.ext fun _ _ => eval_C _,
     show eval (permutationTags y) ∘ X = permutationTags y from funext eval_X]
   rfl
-theorem projector_intertwining (h : IsBoundedIsogeny D D d g) (y) : criterion_of_coordinate_denominators g * D.pm y = D.pm (translateWitt g y) * criterion_of_coordinate_denominators g := by
+theorem projector_intertwining (h : IsBoundedIsogeny D D d g) (y) : ratMatrixToComplex g * D.pm y = D.pm (translateWitt g y) * ratMatrixToComplex g := by
   have := homogeneous_rep_of_height h (permutationTags y)
   rw [Datum2.pm, Datum2.pm, Datum2.complexAdjoint, Datum2.complexAdjoint, complexify_action_mulVec, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, pow_two, pow_two,
     ← mul_assoc, this, mul_assoc, this, mul_assoc]
-theorem projector_pair_det_transform (h : IsBoundedIsogeny D D d g) (k : IsBoundedIsogeny D D b a) (y) : (criterion_of_coordinate_denominators g).det * (D.pm y * criterion_of_coordinate_denominators g⁻¹ * criterion_of_coordinate_denominators a * D.pm y +
-    (1 - D.pm y) * criterion_of_coordinate_denominators g⁻¹ * criterion_of_coordinate_denominators a * (1 - D.pm y)).det = leftKer (D.pm (translateWitt g y)) (D.pm (translateWitt a y)) * (criterion_of_coordinate_denominators a).det := by
+theorem projector_pair_det_transform (h : IsBoundedIsogeny D D d g) (k : IsBoundedIsogeny D D b a) (y) : (ratMatrixToComplex g).det * (D.pm y * ratMatrixToComplex g⁻¹ * ratMatrixToComplex a * D.pm y +
+    (1 - D.pm y) * ratMatrixToComplex g⁻¹ * ratMatrixToComplex a * (1 - D.pm y)).det = leftKer (D.pm (translateWitt g y)) (D.pm (translateWitt a y)) * (ratMatrixToComplex a).det := by
   rw [leftKer, ← det_mul, ← det_mul]
   congr 1
-  have u : criterion_of_coordinate_denominators g * D.pm y * criterion_of_coordinate_denominators g⁻¹ = D.pm (translateWitt g y) := by rw [projector_intertwining h, mul_assoc, ratMatrix_mul_inv_of_isogeny h, mul_one]
+  have u : ratMatrixToComplex g * D.pm y * ratMatrixToComplex g⁻¹ = D.pm (translateWitt g y) := by rw [projector_intertwining h, mul_assoc, ratMatrix_mul_inv_of_isogeny h, mul_one]
   simp only [mul_add, add_mul, mul_sub, sub_mul, mul_one, one_mul, ← mul_assoc, u, ratMatrix_mul_inv_of_isogeny h, projector_intertwining k]
   simp only [mul_assoc, projector_intertwining k]
 theorem projector_entries_mem_subring {S : Subring ℂ} (t : 2⁻¹ ∈ S) (i : Complex.I ∈ S) (h : relationArity S (permutationTags x)) : MultiIndex2 S (D.pm x) :=
@@ -125,7 +125,7 @@ theorem leadingCoefficientSpace (bs : ThetaBaseExistence) (energyBounds : PureSh
   have st : ∀ j {z : ℂ}, flagWeightsSatisfy (scale2^[4] (A j (F R))) z → flagWeightsSatisfy (A (1 + j) (F R)) z := fun j z t => alg_bound_mono t ((iterate_le_A_one_of_large (Setup6.hundred_le_lam B)).trans Setup6.A_comp_eq_add.le)
   have hTagBound : ∀ j i, flagWeightsSatisfy (A 6 (F R)) (permutationTags (act2 (γ j) c) i) := fun j i => by
     rw [complexify_arithmetic_action]
-    exact st 5 (bounded_sum4 (s := Finset.univ) (f := fun l => criterion_of_coordinate_denominators (queryKey (γ j).1) i l * permutationTags c l) (by simpa using Setup6.standardProductBasis n) fun l _ =>
+    exact st 5 (bounded_sum4 (s := Finset.univ) (f := fun l => ratMatrixToComplex (queryKey (γ j).1) i l * permutationTags c l) (by simpa using Setup6.standardProductBasis n) fun l _ =>
     st 4 (bounded_mul6 (rat_cast_complex (q j i l)) (alg_bound_mono (complex_coordinate_bound h.2.2.1 l) (Setup6.standardProductBasis (inducedMap.le_apply_self R))) (Setup6.constantLift B (by decide))))
   have := fl Empty _ J (A 7 (F R)) (of fun f j => C (ν (2 * D.n) (permutationTags (act2 (γ j) c)) f)) (Setup6.hundred_le_lam B) (by simp) (Setup6.up (cd.trans hPowLeAckTwo))
     fun f j => boundedPoly_C (st 6 (bounded_prod3 (by simpa using Setup6.up hTwiceNLeAckOne) fun i _ => by

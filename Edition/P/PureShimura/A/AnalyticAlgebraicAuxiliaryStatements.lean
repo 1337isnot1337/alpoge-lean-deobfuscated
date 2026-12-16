@@ -26,7 +26,7 @@ def saturation5 (A : smallCols s → Fin s → smallCols s) : List (Fin s) → (
 def DerivBounded (A : smallCols s → Fin s → smallCols s) (i : ℕ) (f : smallCols s → ℂ) (p : smallCols s) (x : ℝ) : Prop := ∀ l : List (Fin s), l.length ≤ i → ‖saturation5 A l f p‖ ≤ x
 abbrev MultiIndex2 (s i : ℕ) := {ν : Fin s → Fin (i + 1) // ∑ a, (ν a : ℕ) ≤ i}
 def generated_app {i : ℕ} (ν : MultiIndex2 s i) : List (Fin s) := (List.finRange s).flatMap fun a => List.replicate (ν.1 a) a
-def local_constancy_of_analytic_ring {i : ℕ} (A : smallCols s → Fin s → smallCols s) (f : MultiIndex2 s i → smallCols s → ℂ) (p : smallCols s) : ℂ := (of fun ν μ => saturation5 A (generated_app ν) (f μ) p).det
+def generalizedWronskian {i : ℕ} (A : smallCols s → Fin s → smallCols s) (f : MultiIndex2 s i → smallCols s → ℂ) (p : smallCols s) : ℂ := (of fun ν μ => saturation5 A (generated_app ν) (f μ) p).det
 def standard_statement (s : ℕ) : smallCols s → Fin s → smallCols s := fun _ a => Pi.single a 1
 abbrev combinedVector (η : κ → ℂ) : Set (κ → ℂ) := zeroLocus ℂ (definingIdealOver AlgNumbers η)
 def IntegralBasisChange (η : κ → ℂ) (I : Fin s → κ) : Prop :=
@@ -43,7 +43,7 @@ def HasBoundedAuxiliaryFunction {ι : Type} (η : κ → ℂ) (I : Fin s → κ)
 
 def WronskianDeterminant : Prop := ∀ s i, ∃ m : ℕ, ∀ (A : smallCols s → Fin s → smallCols s) (h : smallCols s → ℂ) (f : MultiIndex2 s i → smallCols s → ℂ) p, AnalyticAt ℂ A p →
   AnalyticAt ℂ h p → (∀ μ, AnalyticAt ℂ (f μ) p) →
-    local_constancy_of_analytic_ring A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * local_constancy_of_analytic_ring (standard_statement s) f p
+    generalizedWronskian A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * generalizedWronskian (standard_statement s) f p
 def DerivativeBoundComposition : Prop := ∀ i N, ∃ c : ℕ, ∀ s (A : smallCols s → Fin s → smallCols s) p (z : smallCols s → smallCols N) (r B x : ℝ), AnalyticAt ℂ A p →
   AnalyticAt ℂ z p → 0 < r → r ≤ 1 → 1 ≤ B → 1 ≤ x →
   (∀ F : smallCols N → ℂ, AnalyticOnNhd ℂ F (ball (z p) r) → (∀ v ∈ ball (z p) r, ‖F v‖ ≤ B) →
@@ -53,7 +53,7 @@ def DerivativeBoundComposition : Prop := ∀ i N, ∃ c : ℕ, ∀ s (A : smallC
 def WronskianNonvanishing : Prop := ∀ s N ρ (e : Fin ρ → smallCols s → ℂ) (z : smallCols s → smallCols N) p, (∀ a, AnalyticAt ℂ (e a) p) → AnalyticAt ℂ z p →
   Function.Injective (fderiv ℂ z p) → (∀ c : Fin ρ → ℂ, (∀ᶠ w in 𝓝 p, ∑ a, c a * e a w = 0) → c = 0) →
   ∃ (i ρ' : ℕ) (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') (P : Fin ρ' → MvPolynomial (Fin N) ℂ),
-    local_constancy_of_analytic_ring (standard_statement s) (fun μ => Sum.elim e (fun b w => eval (z w) (P b)) (σ μ)) p ≠ 0
+    generalizedWronskian (standard_statement s) (fun μ => Sum.elim e (fun b w => eval (z w) (P b)) (σ μ)) p ≠ 0
 def AnalyticCurveStatement : Prop := ∀ s (κ : Type) [Fintype κ] (η : κ → ℂ) (I : Fin s → κ), IntegralBasisChange η I → ∃ h, eval η h ≠ 0 ∧
   ∀ y ∈ combinedVector η, eval y h ≠ 0 → ∃ β, coefficientSpace η I β (y ∘ I) ∧ (∀ᶠ y' in 𝓝 y, y' ∈ combinedVector η → y' = β (y' ∘ I)) ∧
     ∀ P, (∀ᶠ w in 𝓝 (y ∘ I), eval (β w) P = 0) → P ∈ definingIdealOver AlgNumbers η

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Finset Datum2 PureShimura2.L Complex
-open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open LatticeModel (Environment IsLiftedFrobeniusMatrix EnvironmentMatrix)
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] (e : Environment D C p) {R : Type} [CommRing R] {M M' M'' d : ℕ} {y : Vec2 D.n ℝ}
@@ -46,7 +46,7 @@ theorem on_translate_one (o : a.On2 x y E) : a.On2 x (translateWitt (D' := D) 1 
 theorem absProjHeight_one (h : 0 < d) : IsBoundedIsogeny D D d 1 :=
   have o : D.Hom D 1 := ⟨fun x => by rw [one_mul, one_mulVec, mul_one], fun y h => (congrArg (· ∈ D.X) translateWitt_one).mpr h⟩
   ⟨h, o, 1, o, mul_one _, mul_one _, fun i j => by constructor <;> simp only [one_apply] <;> split_ifs <;> simp⟩
-theorem ratCast_one2 : criterion_of_coordinate_denominators (1 : SquareMatrix D.n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
+theorem ratCast_one2 : ratMatrixToComplex (1 : SquareMatrix D.n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
 theorem isUnit_det_of_relation {f : Fin e.s.m → a.R} {z : b.R →+* e.w.V} {B : SquareMatrix e.s.m ℂ} (h : derivationMatrix2 e a x f * profileFamily e b z = profileFamily e a x * Bᵀ)
     (l : 1 ≤ e.v.ν B.det) : IsUnit (x (of fun i j => a.d i (f j)).det) := by
   have := congrArg (fun A => e.v.ν A.det) h
@@ -59,18 +59,18 @@ theorem period_matrices_of_integral_pairing (m : a ∈ e.𝒜 M) (ξ : a.R →+*
   let ⟨φ, f⟩ := (H.ok M a m).1; let ⟨G, u⟩ := H.fb M a m φ f ξ; ⟨G, φ, f, u⟩
 theorem huSpec3 (m : 3 ∣ M) (o : a.On2 x y E) (o' : a.On2 x y E') : E' = E := by
   obtain ⟨γ, g, s, t⟩ := ((a.fr x y E o).2.2 y E').1 o'
-  have w : D.scheme_bound_of_auxiliary_inputs ⊥ y = {y} := Set.ext fun z => ⟨fun h => sub_eq_zero.1 ((realSpan_le_iff (W := ⊥)).2 (fun _ h =>
-    (congrArg countable_algebraicClosure_rat h).trans (funext fun _ => Rat.cast_zero)) h.2), fun h => (congrArg (· ∈ D.scheme_bound_of_auxiliary_inputs ⊥ y) h).mpr (PrimeFiltrationFamily.mem_own_lie_domain (mem_domain_of_on o))⟩
+  have w : D.subspaceSlice ⊥ y = {y} := Set.ext fun z => ⟨fun h => sub_eq_zero.1 ((realSpan_le_iff (W := ⊥)).2 (fun _ h =>
+    (congrArg countable_algebraicClosure_rat h).trans (funext fun _ => Rat.cast_zero)) h.2), fun h => (congrArg (· ∈ D.subspaceSlice ⊥ y) h).mpr (PrimeFiltrationFamily.mem_own_lie_domain (mem_domain_of_on o))⟩
   have := (H.c2 D ⊥ y γ ((Subgroup.closure_mono fun _ h => And.intro h.1 fun i j =>
     (Int.natCast_dvd_natCast.2 m).trans (h.2 i j) : D.level2 M ≤ D.level2 3) g)
     ⟨PrimeFiltrationFamily.bot_compatible (mem_domain_of_on o), fun _ _ _ => bot_le⟩ (by rw [w, Set.image_singleton, ← s])).2
   have k : castMap2 γ = 1 := ext_of_mulVec_single fun i => (this _ (mem_centralizer_iff2.2 fun x h => by
     rw [show x = 0 from h, ad_zero, zero_mulVec])).trans (one_mulVec _).symm
-  rw [← t, show γ.1.map (Int.cast : ℤ → ℂ) = criterion_of_coordinate_denominators (castMap2 γ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, k, ratCast_one2,
+  rw [← t, show γ.1.map (Int.cast : ℤ → ℂ) = ratMatrixToComplex (castMap2 γ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, k, ratCast_one2,
     Matrix.mul_one]
 theorem exists_intertwiner_of_hecke (haMem18 : a ∈ e.𝒜 M) (hbMem10 : b ∈ e.𝒜 M') (m : 3 ∣ M) (m' : 3 ∣ M') (cd : d.Coprime p) (hk : IsBoundedIsogeny D D d α)
     {g : GL (Fin e.s.N) a.R} (h : Over a b η g α) (o : a.On2 x y E) (o' : b.On2 (x.comp η) (translateWitt α y) E') :
-    ∃ k, IsCompatibleIntertwiner e a b x η k ∧ E' * criterion_of_coordinate_denominators α = k * E := by
+    ∃ k, IsCompatibleIntertwiner e a b x η k ∧ E' * ratMatrixToComplex α = k * E := by
   have fl : Filtration2 e.s.w g.1 := h.2.1
   refine ⟨g.1.map (hcLe2 e x), ⟨isIntegralFiltrationUnit_map x g.isUnit (fl.map (map_zero _)), Matrix.ext fun i j => ?_, ?_⟩, ?_⟩
   · have u : ad e.s.L a.R (g.1 *ᵥ a.A i - ∑ j, a.d i (η (b.t j)) • fun c => η (b.A j c)) = g.1.map (-a.d i) * g⁻¹.1 := by
@@ -111,7 +111,7 @@ theorem IsCompatibleIntertwiner.comp (hbMem10 : b ∈ e.𝒜 M') {θ : c.R →+*
     rw [← mul_assoc, h'.fr _ G₁ G' (s ▸ rfl) u₁ u', mul_assoc, h.fr ξ G G₁ s u u₁, Matrix.map_mul, mul_assoc]
 theorem eq_zero_of_zsmul_eq_zero {b b' : GaussianRayAgreement e.w C e.s 3} (hbMem10 : b ∈ e.𝒜 3) (mb' : b' ∈ e.𝒜 3) (cd : d.Coprime p) (hk : IsBoundedIsogeny D D d α)
     {x : b.R →+* e.w.V} {x' : b'.R →+* e.w.V} (o : b.On2 x y E) (o' : b'.On2 x' (translateWitt α y) E') : ∃ M, ∃ a ∈ e.𝒜 M, ∃ z η η' k k',
-      RingHom.comp z η = x ∧ RingHom.comp z η' = x' ∧ IsCompatibleIntertwiner e a b z η k ∧ IsCompatibleIntertwiner e a b' z η' (k' * k) ∧ IsIntegralFiltrationUnit e k' ∧ E' * criterion_of_coordinate_denominators α = k' * E := by
+      RingHom.comp z η = x ∧ RingHom.comp z η' = x' ∧ IsCompatibleIntertwiner e a b z η k ∧ IsCompatibleIntertwiner e a b' z η' (k' * k) ∧ IsIntegralFiltrationUnit e k' ∧ E' * ratMatrixToComplex α = k' * E := by
   have h1 : IsBoundedIsogeny D D d 1 := absProjHeight_one hk.1
   have m : 3 ∣ 3 * 1 * d ^ 2 := dvd_mul_right 3 _
   obtain ⟨a₀, m₀, x₀, hXSpec, g₀, ⟨E₀, hESpec⟩, rfl, v₀⟩ := e.approxData.exists_lift_over 1 d 1 y b hbMem10 x E p.coprime_one_left cd h1 (mem_domain_of_on o) (on_translate_one o)

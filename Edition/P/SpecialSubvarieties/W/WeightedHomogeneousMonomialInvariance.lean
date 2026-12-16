@@ -12,7 +12,7 @@ namespace ZilberPink3.H
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval eval X)
 open GrowthBounds (ScaleAtLeast65536 E slotDegree)
-open MixedShimura2.Special2 (analyticCurvesStayInSpecial weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (analyticCurvesStayInSpecial weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.Special2.ResidueBox
 
 theorem aeval_weightedHomogeneous_smul {μ κ : Type} [Fintype μ] [Fintype κ] (a : μ → ℂ) (x : κ → ℂ) (s : ℂ) {F : MvPolynomial (μ ⊕ κ) ℤ} {k : ℕ}

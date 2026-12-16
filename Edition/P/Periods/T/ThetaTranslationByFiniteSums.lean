@@ -19,15 +19,15 @@ theorem twistedThetaSum_smul (ζ c : R) (y : LayeredIndex (Fin g) M → R) : twi
   simp only [twistedThetaSum, mul_sum, Pi.smul_apply, smul_eq_mul, mul_left_comm]
 
 theorem theta_sum_eq_translate_at_torsion (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) :
-    twistedThetaSum (ex (1 / M ^ 2)) (thetaNullValue M Ω) l u = translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) (torsion_of_smooth_case M l) := by
+    twistedThetaSum (ex (1 / M ^ 2)) (thetaNullValue M Ω) l u = translateWitt 1 (scaledShiftPoint M u) (thetaChar Ω) (scaledShiftPoint M l) := by
   have := NeZero.mk hM
   have M₁ : (M : ℂ) ≠ 0 := NeZero.ne _
   have M₂ : (M : ℤ) ≠ 0 := NeZero.ne _
   obtain ⟨r, hr⟩ := hBetaLe5.reduce2 (m := M) (l + u)
   obtain ⟨q, hq⟩ := hr 0
   rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) M) = 0 from rfl, zero_add, zero_add] at hq
-  have e : torsion_of_smooth_case M l + torsion_of_smooth_case M u = point2 r + localShiftPoint q := by
-    rw [torsion_of_smooth_case, torsion_of_smooth_case, ← smul_add, ← hBetaLe5.latticePoint_add, hq, hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, smul_add, Int.cast_natCast,
+  have e : scaledShiftPoint M l + scaledShiftPoint M u = point2 r + localShiftPoint q := by
+    rw [scaledShiftPoint, scaledShiftPoint, ← smul_add, ← hBetaLe5.latticePoint_add, hq, hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, smul_add, Int.cast_natCast,
       inv_smul_smul₀ (NeZero.ne _), ← hBetaLe5.torsionPoint_eq_inv_smul]
   have one {a b : Fin M} {x : ℤ} (d : (M : ℤ) ∣ (a : ℕ) + M * x - (b : ℕ)) : b = a := by
     have := (Int.modEq_iff_dvd.2 d).trans (Int.modEq_add_fac_self (a := (a : ℕ)) (t := x))
@@ -53,7 +53,7 @@ theorem theta_sum_eq_translate_at_torsion (hM : M ≠ 0) {Ω : Matrix (Fin g) (F
   simp only [q₁, q₂, power]
   rw [translateWitt, e, theta_lattice_shift h, ← hBetaLe5.ex_intCast, ← hBetaLe5.ex_add, ← mul_assoc, ← hBetaLe5.ex_add, thetaNullValue]
   congr 2
-  rw [hBetaLe5.torsionPoint_eq_inv_smul r, torsion_of_smooth_case, torsion_of_smooth_case, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint, hBetaLe5.sym_latticePoint,
+  rw [hBetaLe5.torsionPoint_eq_inv_smul r, scaledShiftPoint, scaledShiftPoint, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint, hBetaLe5.sym_latticePoint,
     dotProduct_comm q.1 (hBetaLe5.up r).2, dotProduct_comm q.2 (hBetaLe5.up r).1]
   push_cast
   field_simp

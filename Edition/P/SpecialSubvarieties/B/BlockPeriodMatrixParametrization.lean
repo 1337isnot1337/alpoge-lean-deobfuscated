@@ -14,7 +14,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace ZilberPink3.C.BoundedFrobeniusPrime
 open Siegel2 GrowthBounds GrowthBounds.GraphParametrization Matrix Complex Finset
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords)
 open MixedShimura2 (siegelBlockMatrices tau2 traceOrthogonalCenter lowerUnit hSignSq)
 open BoundedResidueBasisDegree (sym_coords_of_is_symm)
 variable {g r : ℕ}
@@ -174,8 +174,8 @@ theorem exists_param_of_controlled_approx {b : ℕ} (hb : slotDegree 3 (g + 8) �
     refine le_of_mul_le_mul_left ?_ hConstPos
     nlinarith [mul_le_mul_of_nonneg_right cN (hImEq6 i).le, mul_le_mul_of_nonneg_right (show 2 ≤ (levelBoundConstant g : ℝ) ^ 2 by nlinarith) hSqMulEpsPos.le]
   have η := mul_le_mul_of_nonneg_right hParameterBound e0.le
-  have sp : sym (projective_chart_result_of_embedding (tau2 T)) = tau2 T := sym_coords_of_is_symm t2.1
-  obtain ⟨x1, c1, hxAux⟩ := exists_reparam_of_gram_approx (Y := coordFunction (projective_chart_result_of_embedding (tau2 T))) (fun q => (projective_chart_result_of_embedding (tau2 T) q).re)
+  have sp : sym (upperTriangularCoords (tau2 T)) = tau2 T := sym_coords_of_is_symm t2.1
+  obtain ⟨x1, c1, hxAux⟩ := exists_reparam_of_gram_approx (Y := coordFunction (upperTriangularCoords (tau2 T))) (fun q => (upperTriangularCoords (tau2 T) q).re)
     (fun q => (hr _ _).trans_lt (by linarith [show |(S (Fin.castAdd r q.1.1) (Fin.castAdd r q.1.2)).re| ≤ 1 / 2 from s2 _ _]))
     a1 a3 hImEq6 hSymm12 hDataAux dl fun i j h => (abs_pivot_sub_le_of_approx u dl (by positivity) e0.le (fun i j _ => by
       rw [coordFunction, sp, ← transpose_diag_mul_apply_eq_gramForm, ← a7]; exact hi _ _) (η.trans (by linarith [mul_pos hConstPos e0])) i j h).trans η
@@ -202,7 +202,7 @@ theorem exists_param_of_controlled_approx {b : ℕ} (hb : slotDegree 3 (g + 8) �
   have hActionMatrixEq : upperRightBlockParam x = traceOrthogonalCenter T := Matrix.ext fun i j => Complex.ext (h2 (i, j)) (by
     change ((sym (upperLeftBlockCoords x)).map im * scaledRealBlock x) i j = _
     rw [f1, f2, m1]; rfl)
-  have hCoordinateEq : lowerRightBlockCoords x = projective_chart_result_of_embedding (lowerRightBlock T) := funext fun p => Complex.ext (h4 p) rfl
+  have hCoordinateEq : lowerRightBlockCoords x = upperTriangularCoords (lowerRightBlock T) := funext fun p => Complex.ext (h4 p) rfl
   exact ⟨x, by rw [paramToPeriodMatrix, f1, hActionMatrixEq, hCoordinateEq, sym_coords_of_is_symm (p := lowerRightBlock T) (t1.submatrix _), from_blocks_eq_of_is_symm t1]⟩
 
 theorem selectCoordinateBlock : BoundedFrobeniusPrime := fun g r => by

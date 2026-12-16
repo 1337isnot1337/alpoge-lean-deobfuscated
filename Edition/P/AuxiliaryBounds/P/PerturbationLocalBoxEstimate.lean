@@ -30,7 +30,7 @@ open AuxiliaryTheory MetricCone AuxiliaryTheory.PrimeCoordinates ZeroEstimates.F
 private theorem shift_neg_mul_lift_eq_sub {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (w : Setup2 L)
     (component2 : L ≃ₐ[ℚ] L) {q q' : ℕ} (U : SampleDomain → ResidueVector w.D q) (Y : SampleDomain → ResidueVector w.D q') (π : 𝓞 L) :
     w.shiftByIntegralVector component2 U (fun o => -(π * w.galoisIntegerLift component2 Y o)) =
-      fun ω => U ω - coordReduce (w.right_independent_of_basis_change component2) q (π * lift2 (w.right_independent_of_basis_change component2) (Y ω)) := by
+      fun ω => U ω - coordReduce (w.galoisConjugateBasis component2) q (π * lift2 (w.galoisConjugateBasis component2) (Y ω)) := by
   funext ω j
   simp [shiftByElement, coordReduce, sub_eq_add_neg]
 
@@ -257,12 +257,12 @@ theorem local_box_estimate_of_perturbation (L : Type) [Field L] [NumberField L] 
       dist ((w.stageFactor p).nu2 (w.weightedVanishingSum ST.frameData5 (fun α => (s α).toNNReal) U ⊞₂
           w.weightedVanishingSum ST.excluded (fun α => (s α).toNNReal) values4))
         ((w.stageFactor p).nu2 (w.weightedVanishingSum ST.frameData5 (fun α => (s α).toNNReal)
-            (fun α ω => U α ω - coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 α ω))) ⊞₂
+            (fun α ω => U α ω - coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 α ω))) ⊞₂
           w.weightedVanishingSum ST.excluded (fun α => (s α).toNNReal) values4)) ≤ Fintype.card σ * g.β / sc.T ^ 3 := by
     intro U values4 hUY
     have h := hCS w sc g component2 S hi q J p s ST hVSub hf hP hcard hs π hPiCondition hPiNeZero hPiProperty hPiAux U values4 hUY
     have e : (fun α => w.shiftByIntegralVector component2 (U α) fun o => -(π * w.galoisIntegerLift component2 (values4 α) o)) =
-        fun α ω => U α ω - coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 α ω)) :=
+        fun α ω => U α ω - coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 α ω)) :=
       funext fun α => shift_neg_mul_lift_eq_sub w component2 (U α) (values4 α) π
     rw [e] at h
     exact h

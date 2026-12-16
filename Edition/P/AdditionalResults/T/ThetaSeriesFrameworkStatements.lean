@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule thetaGradient thetaTerm7)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule thetaGradient thetaTerm7)
 variable {g : ℕ}
 
 abbrev sameValueAt (g : ℕ) := Fin g → ℂ
@@ -32,9 +32,9 @@ structure HeatEquationFunctional (μ : (sameValueAt g → ℂ) → Point3 g → 
     (μ (fun u => (u ⬝ᵥ w) ^ (k + 1) * exp (u ⬝ᵥ x • w)) v) x
 def hIdem4 (i : Option (Fin g)) : Fin g → ℤ := i.elim 0 fun i => Pi.single i 1
 variable (M : ℕ)
-def ten_pow_eight_le_T (v : Point3 g) : ℂ := thetaChar M 0 0 1 v
+def zeroCharTheta (v : Point3 g) : ℂ := thetaChar M 0 0 1 v
 def firstMomentMatrix (v : Point3 g) : CoordinateFamily g := of fun i j => thetaChar M (hIdem4 (some i)) 0 (fun u => u j) v / thetaChar M (hIdem4 (some i)) 0 1 v
-def mul_supported (v : Point3 g) : CoordinateFamily g := of fun i j => thetaChar M 0 0 (fun u => u i * u j) v / ten_pow_eight_le_T M v
+def mul_supported (v : Point3 g) : CoordinateFamily g := of fun i j => thetaChar M 0 0 (fun u => u i * u j) v / zeroCharTheta M v
 def logHeight2 (v : Point3 g) : CoordinateFamily g := (firstMomentMatrix M v)⁻¹ᵀ * mul_supported M v * (firstMomentMatrix M v)⁻¹
 def size2 (k : Fin g → ℤ) (v : Point3 g) : ℂ :=
   log (thetaChar M k 0 1 v / ex ((fun j => (k j : ℂ)) ⬝ᵥ sym v *ᵥ (fun j => (k j : ℂ)) / 2)) / (2 * Real.pi * I)
@@ -43,16 +43,16 @@ def energy (v : Point3 g) : Point3 g := fun p => size2 M (hIdem4 (some p.1.1) + 
 def periodDeterminant (v : Point3 g) : MatrixFamily g ℂ := (fromBlocks 1 (sym v) 0 1 : MatrixFamily g ℂ) *
   (fromBlocks 1 0 ((2 * Real.pi * I : ℂ) • mul_supported M v) 1 : MatrixFamily g ℂ) *
   fromBlocks (firstMomentMatrix M v)⁻¹ 0 0 (firstMomentMatrix M v)ᵀ
-def mul_apply4 (p : archimedeanSum g) (v : Point3 g) : Point3 g := projective_chart_result_of_embedding ((firstMomentMatrix M v)⁻¹ * sym (Pi.single p 1) * (firstMomentMatrix M v)⁻¹ᵀ)
+def mul_apply4 (p : archimedeanSum g) (v : Point3 g) : Point3 g := upperTriangularCoords ((firstMomentMatrix M v)⁻¹ * sym (Pi.single p 1) * (firstMomentMatrix M v)⁻¹ᵀ)
 def perturbedDerivativeMatrix (v : Point3 g) : Matrix (archimedeanSum g) (archimedeanSum g) ℂ := of fun p k => (mul_apply4 M p v + fderiv ℂ (energy M) v (mul_apply4 M p v)) k
 def hLt2 (v : Point3 g) (i : Fin g) (u : sameValueAt g) : ℂ := (u ᵥ* (firstMomentMatrix M v)⁻¹) i
 abbrev hPos13 (g M : ℕ) := LayeredIndex g M ⊕ LayeredIndex g M × Fin g ⊕ (Option (Fin g) × Option (Fin g)) × LayeredIndex g M
 def twistedBlock : hPos13 g M → Point3 g → ℂ
-  | .inl c => fun v => InputCodeIndex M c 1 v / ten_pow_eight_le_T M v
-  | .inr (.inl (c, i)) => fun v => InputCodeIndex M c (hLt2 M v i) v / ten_pow_eight_le_T M v
-  | .inr (.inr (k, c)) => fun v => ten_pow_eight_le_T M v / thetaChar M (hIdem4 k.1 + hIdem4 k.2) (fun i => c i) 1 v
+  | .inl c => fun v => InputCodeIndex M c 1 v / zeroCharTheta M v
+  | .inr (.inl (c, i)) => fun v => InputCodeIndex M c (hLt2 M v i) v / zeroCharTheta M v
+  | .inr (.inr (k, c)) => fun v => zeroCharTheta M v / thetaChar M (hIdem4 k.1 + hIdem4 k.2) (fun i => c i) 1 v
 def periodVector3 (v : Point3 g) (i j : Fin g) (u : sameValueAt g) : ℂ := hLt2 M v i u * hLt2 M v j u - logHeight2 M v i j
-def cube_apply_eq_zero (v : Point3 g) (i j k : Fin g) (u : sameValueAt g) : ℂ := hLt2 M v i u * hLt2 M v j u * hLt2 M v k u -
+def correctedCubicProduct (v : Point3 g) (i j k : Fin g) (u : sameValueAt g) : ℂ := hLt2 M v i u * hLt2 M v j u * hLt2 M v k u -
   (logHeight2 M v i j * hLt2 M v k u + logHeight2 M v i k * hLt2 M v j u + logHeight2 M v j k * hLt2 M v i u)
 def hScaleLe4 (v : Point3 g) (i j k l : Fin g) (u : sameValueAt g) : ℂ := periodVector3 M v i j u * periodVector3 M v k l u -
   (logHeight2 M v i k * periodVector3 M v j l u + logHeight2 M v i l * periodVector3 M v j k u + logHeight2 M v j k * periodVector3 M v i l u + logHeight2 M v j l * periodVector3 M v i k u) -
@@ -62,7 +62,7 @@ def BoxInputIndex (g M : ℕ) : Prop := slotDegree 3 (g + 8) ≤ M ∧ 4 ∣ M
 def ThetaAnalyticFoundations : Prop := ∀ g, (∀ z : ℂ, HasExpGrowthOnReals fun _ : sameValueAt g => z) ∧ (∀ w : sameValueAt g, HasExpGrowthOnReals (fun u => u ⬝ᵥ w) ∧ HasExpGrowthOnReals fun u => exp (u ⬝ᵥ w)) ∧
   (∀ F F' : sameValueAt g → ℂ, HasExpGrowthOnReals F → HasExpGrowthOnReals F' → HasExpGrowthOnReals (F + F') ∧ HasExpGrowthOnReals (F * F')) ∧ LevelFunction g ⊆ heightSubmodule g ∧ IsOpen (LevelFunction g) ∧ Convex ℝ (LevelFunction g) ∧
   (∀ Λ (a b : Fin g → ℝ), 0 < Λ → HeatEquationFunctional (scaleChain Λ a b)) ∧ ∀ M (c : LayeredIndex g M) (v : Point3 g), HeatEquationFunctional (InputCodeIndex M c) ∧
-    InputCodeIndex M c 1 v = bound_of_combined_polynomial_families M (sym v) c ∧ ∀ j, InputCodeIndex M c (fun u => u j) v = thetaGradient (sym v) (fun i => ((c i : ℕ) : ℂ) / M) j
+    InputCodeIndex M c 1 v = thetaConstantAtLevel M (sym v) c ∧ ∀ j, InputCodeIndex M c (fun u => u j) v = thetaGradient (sym v) (fun i => ((c i : ℕ) : ℂ) / M) j
 def ThetaDecomposition2 : Prop := ∀ g M (k : Fin g → ℤ) (c : SymplecticIndex g → ℕ), 0 < M → 2 ∣ M → ∃ z : LayeredIndex g M → ℂ,
   (∀ d, z d ≠ 0 → ∀ i, (d i : ℕ) % 2 = c i % 2) ∧ ∀ F, HasExpGrowthOnReals F → ∀ v ∈ heightSubmodule g, thetaChar M k c F v = ∑ d, z d * InputCodeIndex M d F v
 def expDot (z u : sameValueAt g) : ℂ := exp (u ⬝ᵥ z)
@@ -82,11 +82,11 @@ def ThetaTruncationEstimates : Prop := ∀ g Λ (a b : Fin g → ℝ) (l : List 
 def NormalizedThetaEstimates : Prop := ∀ g M, BoxInputIndex g M → (∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v : Point3 g => energy M v p) ∧
   (∀ i j, AdmissibleSubspaceSequence (fun _ => 4) fun v : Point3 g => (periodDeterminant M v * (fromBlocks 1 (-sym (v + energy M v)) 0 1 : MatrixFamily g ℂ)) i j) ∧ ∀ v ∈ LevelFunction g,
     (∀ i j c, thetaChar M (hIdem4 i + hIdem4 j) c 1 v ≠ 0) ∧ (firstMomentMatrix M v).det ≠ 0 ∧ (perturbedDerivativeMatrix M v).det ≠ 0 ∧
-    (∀ p, ex (v p + energy M v p) = thetaChar M (hIdem4 (some p.1.1) + hIdem4 (some p.1.2)) 0 1 v * ten_pow_eight_le_T M v /
+    (∀ p, ex (v p + energy M v p) = thetaChar M (hIdem4 (some p.1.1) + hIdem4 (some p.1.2)) 0 1 v * zeroCharTheta M v /
       (thetaChar M (hIdem4 (some p.1.1)) 0 1 v * thetaChar M (hIdem4 (some p.1.2)) 0 1 v))
 def NormalizedEstimatesFromInputs : Prop := ThetaAnalyticFoundations → TM → ThetaTruncationEstimates → NormalizedThetaEstimates
-def GrowthStatement : Prop := ∀ g M, BoxInputIndex g M → ∀ (c : LayeredIndex g M) i j k l, Place2 (twistedBlock M) 90 (fun v => InputCodeIndex M c (periodVector3 M v i j) v / ten_pow_eight_le_T M v) ∧
-  Place2 (twistedBlock M) 90 (fun v => InputCodeIndex M c (cube_apply_eq_zero M v i j k) v / ten_pow_eight_le_T M v) ∧ Place2 (twistedBlock M) 90 fun v => InputCodeIndex M c (hScaleLe4 M v i j k l) v / ten_pow_eight_le_T M v
+def GrowthStatement : Prop := ∀ g M, BoxInputIndex g M → ∀ (c : LayeredIndex g M) i j k l, Place2 (twistedBlock M) 90 (fun v => InputCodeIndex M c (periodVector3 M v i j) v / zeroCharTheta M v) ∧
+  Place2 (twistedBlock M) 90 (fun v => InputCodeIndex M c (correctedCubicProduct M v i j k) v / zeroCharTheta M v) ∧ Place2 (twistedBlock M) 90 fun v => InputCodeIndex M c (hScaleLe4 M v i j k l) v / zeroCharTheta M v
 def GrowthStatementFromInputs : Prop := ThetaAnalyticFoundations → ThetaDecomposition2 → ThetaQuarticAdditionFormula → NormalizedThetaEstimates → GrowthStatement
 def existsWeightZeroQuotient : Prop := ∀ g M, BoxInputIndex g M → (∀ a, AnalyticOnNhd ℂ (twistedBlock M a) (LevelFunction g)) ∧ ∀ p : archimedeanSum g,
   (∀ a, Place2 (twistedBlock M) 200 fun v => fderiv ℂ (twistedBlock M a) v (mul_apply4 M p v)) ∧ (∀ k, Place2 (twistedBlock M) 200 fun v => perturbedDerivativeMatrix M v p k) ∧

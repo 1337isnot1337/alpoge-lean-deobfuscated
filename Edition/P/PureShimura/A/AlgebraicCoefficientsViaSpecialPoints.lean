@@ -135,11 +135,11 @@ theorem xs2 (a2 : Siegel2.F.GaloisTransitivity) (inertia_of_inputs : F.InertiaFi
   have coordForm : ∀ i, D.IsAutomorphicForm M (k + 1) fun y => C.θ M y i := fun i =>
     mul_one (k + 1) ▸ (wt.2 1 _).2 ⟨X i, isHomogeneous_X ℂ i, fun y _ => (eval_X i).symm⟩
   refine ⟨hDPos, fun f => mem_span_iff sp, w * (1 + k * (c.N + 1)), exists_algebraic_projective_polynomials hInput41 c b E (fun y hy n => ?_) isFormula_set_eq hA wt al
-    (G := fun (J : Fin (c.N + 1) → _) y => LinearGroup.local_constancy_of_analytic_ring c (fun i x => C.θ M x (J i)) y ^ (k * w))
+    (G := fun (J : Fin (c.N + 1) → _) y => LinearGroup.chartJetDet c (fun i x => C.θ M x (J i)) y ^ (k * w))
     (fun J => homogeneous_pow3 (wo D c M _ (fun i x => C.θ M x (J i)) fun i => coordForm _) _) (fun y hy => ?_) (fun x h I J => ?_) (by ring)⟩
   · obtain ⟨J, hJSpec⟩ := E.theta_tangent_eq_zero_of_proportional β hβ y hy
     exact hJSpec (det_eq_zero_of_column_eq_zero 0 fun j => congrFun n (J j))
-  · have : ∃ J : Fin (c.N + 1) → _, LinearGroup.local_constancy_of_analytic_ring c (fun i x => C.θ M x (J i)) y ≠ 0 := by
+  · have : ∃ J : Fin (c.N + 1) → _, LinearGroup.chartJetDet c (fun i x => C.θ M x (J i)) y ≠ 0 := by
       first | exact (wz D M _ _ _ p d bs c y hy).2 | exact (wz D M _ _ _ bs c y hy).2 | exact (wz D M _ _ _ p bs c y hy).2
     exact this.imp fun J n => pow_ne_zero _ n
   obtain ⟨i, n, t⟩ := al x h

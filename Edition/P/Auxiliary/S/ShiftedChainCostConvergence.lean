@@ -86,15 +86,15 @@ theorem tendsto_shiftedChainCost : Tendsto (shiftedChainCost D v S) atTop
     (mapVector_mem _ base_pow_mem_closed))).congr fun φ => rel_joinShiftedUnit_left_eq φ _ _
 include hx h in
 theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
-    D.R.T.rel ((span_bounded_elements_eq_top (rankStructure x b v (Real.exp t) ϑ).v fun i =>
+    D.R.T.rel ((columnImageSpan (rankStructure x b v (Real.exp t) ϑ).v fun i =>
         D.R.T.scale2 (-(rankStructure x b v (Real.exp t) ϑ).β i)
         (D.R.U ((rankStructure x b v (Real.exp t) ϑ).x i))) ⊓ D.R.T.o.pow ρ)
       (low (D.placeEmbedding.placeImage (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ) ≤
         localApproxError D x b (ϑ * (n + 1)) t := by
   have ho : D.R.T.o ∈ D.R.T.C Unit := base_pow_mem_closed
-  set A₁ := span_bounded_elements_eq_top (1 : Matrix ρ ρ ℤ) fun j =>
+  set A₁ := columnImageSpan (1 : Matrix ρ ρ ℤ) fun j =>
     D.R.T.scale2 (Real.exp t * b j) (D.R.U ((x j).rescaleTime (Real.exp t))) with hA₁
-  set A₂ := span_bounded_elements_eq_top v fun i : Fin n => D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) D.R.T.o with hA₂
+  set A₂ := columnImageSpan v fun i : Fin n => D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) D.R.T.o with hA₂
   set L := low (D.placeEmbedding.placeImage (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ
   have hALePow : A₂ ≤ D.R.T.o.pow ρ := le_of_component_bounds fun i => (mapVector_le_pow _ _).trans
     ((Closed2.shift_pow _ ho).symm.le.trans (D.R.T.pow_le_pow_of_le _ (by positivity) _ Closed2.base_pow_mem_closed))
@@ -109,7 +109,7 @@ theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
         (D.R.T.toMeasuredSystem.rel_mono_left (le_of_eq (by
           rw [sup_comm A₁ A₂, sup_inf_assoc_of_le A₁ hALePow, sup_comm])) _).trans
           (rel_sup_le_add2 _ _ _ _)
-    _ = D.R.T.rel (span_bounded_elements_eq_top 1 fun j => D.R.truncatedScaledSub (x j) (b j) t) L := by
+    _ = D.R.T.rel (columnImageSpan 1 fun j => D.R.truncatedScaledSub (x j) (b j) t) L := by
         rw [D.R.T.rel_eq_zero_of_le hALeL, add_zero, hA₁, columnSpan_one_inf_pow]
         rfl
     _ ≤ _ := (rel_columnSpan_le_sum _ _ _ _).trans (Finset.sum_le_sum fun j _ => by

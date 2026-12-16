@@ -102,7 +102,7 @@ theorem chart_dependence_of_dimension_bound (h : F.IndependentFormCountBound) : 
   choose Q hQ hQEq12 using fun α : Fin (m + 1) → Fin (d + 1) => exists_homogenization4 (∏ i, q i ^ (α i : ℕ)) c₀ (e := (m + 1) * (d * e))
     ((totalDegree_finsetProd _ _).trans ((Finset.sum_le_card_nsmul _ _ (d * e) fun i _ =>
       (totalDegree_pow _ _).trans (Nat.mul_le_mul (Nat.lt_succ_iff.1 (α i).2) (he i))).trans (by simp)))
-  have dep : ¬LinearIndependent ℂ fun α (x : D.scheme_bound_of_auxiliary_inputs U y) => eval (θ x) (Q α) := fun li => by
+  have dep : ¬LinearIndependent ℂ fun α (x : D.subspaceSlice U y) => eval (θ x) (Q α) := fun li => by
     have := hC _ _ (fun α x => eval (θ x) (Q α)) (fun α => (hFull _ _).2 ⟨Q α, hQ α, fun _ _ => rfl⟩) li
     have a : k * ((m + 1) * (d * e)) + 1 ≤ (k * ((m + 1) * e) + 1) * (d + 1) := by nlinarith [Nat.zero_le (k * ((m + 1) * e))]
     have c := this.trans (Nat.mul_le_mul_left C (Nat.pow_le_pow_left a m))

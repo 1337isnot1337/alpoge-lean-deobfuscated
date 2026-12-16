@@ -14,11 +14,11 @@ variable {g N M R : ℕ} {Ω Ω' : Matrix (Fin g) (Fin g) ℂ} {F : Set (Matrix 
   {χ : LayeredIndex (Fin g) 2 → LayeredIndex (Fin g) M} {γ : ThetaCharTransformation (Fin g)}
 
 private theorem torsion_add2 (n : ℕ) (l l' : (Fin g → ℤ) × (Fin g → ℤ)) :
-    torsion_of_smooth_case n (l + l') = torsion_of_smooth_case n l + torsion_of_smooth_case n l' := by
-  rw [torsion_of_smooth_case, latticePoint_add, smul_add, torsion_of_smooth_case, torsion_of_smooth_case]
+    scaledShiftPoint n (l + l') = scaledShiftPoint n l + scaledShiftPoint n l' := by
+  rw [scaledShiftPoint, latticePoint_add, smul_add, scaledShiftPoint, scaledShiftPoint]
 
-private theorem fractional_lattice_point_neg (n : ℕ) (l : (Fin g → ℤ) × (Fin g → ℤ)) : torsion_of_smooth_case n (-l) = -torsion_of_smooth_case n l := by
-  ext <;> simp [torsion_of_smooth_case, localShiftPoint]
+private theorem fractional_lattice_point_neg (n : ℕ) (l : (Fin g → ℤ) × (Fin g → ℤ)) : scaledShiftPoint n (-l) = -scaledShiftPoint n l := by
+  ext <;> simp [scaledShiftPoint, localShiftPoint]
 
 private theorem exists_residue_plus_multiple (hN : N ≠ 0) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     ∃ (b : LayeredIndex (Fin g) N) (l' : (Fin g → ℤ) × (Fin g → ℤ)), l = up b + (N : ℤ) • l' := by
@@ -36,19 +36,19 @@ theorem CongruentModLattice.of_dvd3 (hM : M ≠ 0) (hN : N ∣ M) (h : Congruent
   obtain ⟨k, rfl⟩ := hN
   have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul hM)
   refine ⟨(k : ℤ) • l, ?_⟩
-  rw [hl, torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_zsmul, smul_smul, Nat.cast_mul, mul_inv, Int.cast_natCast, inv_mul_cancel_right₀ hk]
+  rw [hl, scaledShiftPoint, scaledShiftPoint, latticePoint_zsmul, smul_smul, Nat.cast_mul, mul_inv, Int.cast_natCast, inv_mul_cancel_right₀ hk]
 
 theorem add_torsion_point_reduces_to (a : V (Fin g)) (b : LayeredIndex (Fin g) N) : CongruentModLattice N (a + point2 b) a := by
-  exact ⟨up b, by rw [add_sub_cancel_left, torsionPoint_eq_inv_smul, torsion_of_smooth_case]⟩
+  exact ⟨up b, by rw [add_sub_cancel_left, torsionPoint_eq_inv_smul, scaledShiftPoint]⟩
 
-theorem reduces_to_zero_iff : CongruentModLattice N a 0 ↔ ∃ l, a = torsion_of_smooth_case N l := by
+theorem reduces_to_zero_iff : CongruentModLattice N a 0 ↔ ∃ l, a = scaledShiftPoint N l := by
   simp only [CongruentModLattice, sub_zero]
 
 theorem CongruentModLattice.exists_point_of_nested_bound (hN : N ≠ 0) (h : CongruentModLattice N a' a) : ∃ b : LayeredIndex (Fin g) N, CongruentModLattice 1 a' (a + point2 b) := by
   obtain ⟨l, hl⟩ := h
   obtain ⟨b, l', rfl⟩ := exists_residue_plus_multiple hN l
   refine ⟨b, l', ?_⟩
-  rw [← sub_sub, hl, torsionPoint_eq_inv_smul, torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_zsmul, smul_add, add_sub_cancel_left, Int.cast_natCast,
+  rw [← sub_sub, hl, torsionPoint_eq_inv_smul, scaledShiftPoint, scaledShiftPoint, latticePoint_add, latticePoint_zsmul, smul_add, add_sub_cancel_left, Int.cast_natCast,
     inv_smul_smul₀ (Nat.cast_ne_zero.2 hN), Nat.cast_one, inv_one, one_smul]
 
 theorem ThetaCharTransformation.exists_point_of_nested_bound (γ : ThetaCharTransformation (Fin g)) (a : V (Fin g)) (hN : N ≠ 0) (b : LayeredIndex (Fin g) N) :
@@ -70,7 +70,7 @@ theorem ThetaCharTransformation.exists_torsion_preimage_mod_lattice (γ : ThetaC
 theorem CongruentModLattice.exists_unit_phase_mul_jets (hP : ThetaJetTranslationLaws) (h : CongruentModLattice 1 a' a) : ∃ η : ℂ, ‖η‖ = 1 ∧
     (∀ M, CongruentModLattice M a 0 → η ^ (2 * M) = 1) ∧ ∀ Ω, CellAssignment Ω → ∀ j, jets Ω a' j = η * jets Ω a j := by
   obtain ⟨m, hm⟩ := h
-  rw [torsion_of_smooth_case, Nat.cast_one, inv_one, one_smul, sub_eq_iff_eq_add'] at hm
+  rw [scaledShiftPoint, Nat.cast_one, inv_one, one_smul, sub_eq_iff_eq_add'] at hm
   refine ⟨_, ?_, fun M hM => ?_, fun Ω hPos22 j => hm ▸ (hP g Ω hPos22 a).2 m j⟩
   · rw [← Complex.ofReal_intCast, ← Complex.ofReal_add, ex, mul_right_comm, ← Complex.ofReal_mul,
       Complex.norm_exp_ofReal_mul_I]
@@ -79,7 +79,7 @@ theorem CongruentModLattice.exists_unit_phase_mul_jets (hP : ThetaJetTranslation
     · simp
     have hMNe : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h0
     rw [ex, ← Complex.exp_nat_mul, ← Complex.exp_int_mul_two_pi_mul_I
-      (l.1 ⬝ᵥ m.2 - l.2 ⬝ᵥ m.1 + M * (m.1 ⬝ᵥ m.2)), torsion_of_smooth_case, sym_smul_left, sym_latticePoint]
+      (l.1 ⬝ᵥ m.2 - l.2 ⬝ᵥ m.1 + M * (m.1 ⬝ᵥ m.2)), scaledShiftPoint, sym_smul_left, sym_latticePoint]
     congr 1
     push_cast
     field_simp
@@ -123,8 +123,8 @@ theorem ThetaReductionDomain.theta_nonvanishing_of_reduction (hP : ThetaJetTrans
 
 theorem exists_nonvanishing_quarter_cover (hP : ThetaJetTranslationLaws) (hC : ThetaNonvanishingModuloHalfLattice) (hM : M ≠ 0) (h₄ : 4 ∣ M) (hPos22 : CellAssignment Ω) :
     ∃ χ : LayeredIndex (Fin g) 2 → LayeredIndex (Fin g) M, IsCharacteristicCover2 χ ∧ ∀ c, thetaChar Ω (point2 (χ c)) ≠ 0 := by
-  have key (c : LayeredIndex (Fin g) 2) : ∃ b : LayeredIndex (Fin g) M, CongruentModLattice 2 (point2 b) (torsion_of_smooth_case 4 (up c)) ∧ thetaChar Ω (point2 b) ≠ 0 := by
-    obtain ⟨a, ha, h0⟩ := hC g Ω hPos22 (torsion_of_smooth_case 4 (up c))
+  have key (c : LayeredIndex (Fin g) 2) : ∃ b : LayeredIndex (Fin g) M, CongruentModLattice 2 (point2 b) (scaledShiftPoint 4 (up c)) ∧ thetaChar Ω (point2 b) ≠ 0 := by
+    obtain ⟨a, ha, h0⟩ := hC g Ω hPos22 (scaledShiftPoint 4 (up c))
     obtain ⟨b, hb⟩ := ((ha.of_dvd3 hM (Dvd.dvd.trans (by norm_num) h₄)).trans
       ((reduces_to_zero_iff.2 ⟨_, rfl⟩).of_dvd3 hM h₄)).exists_point_of_nested_bound hM
     rw [zero_add] at hb
@@ -136,7 +136,7 @@ theorem exists_nonvanishing_quarter_cover (hP : ThetaJetTranslationLaws) (hC : T
   obtain ⟨l, rfl⟩ := reduces_to_zero_iff.1 hq
   obtain ⟨c, l', rfl⟩ := exists_residue_plus_multiple two_ne_zero l
   refine ⟨c, (h1 c).trans (CongruentModLattice.symm ⟨l', ?_⟩)⟩
-  rw [torsion_add2, add_sub_cancel_left, torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_zsmul, smul_smul]
+  rw [torsion_add2, add_sub_cancel_left, scaledShiftPoint, scaledShiftPoint, latticePoint_zsmul, smul_smul]
   norm_num
 
 end PeriodLatticeRealization

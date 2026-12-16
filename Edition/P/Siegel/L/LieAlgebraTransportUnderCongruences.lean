@@ -25,7 +25,7 @@ theorem toR_mem_realSpan {𝔩 : Lie g} {A : MatrixFamily g ℚ} (h : A ∈ 𝔩
 theorem trace_toR (A : MatrixFamily g ℚ) : (toR A).trace = (A.trace : ℚ) := by simp [toR, Matrix.trace]
 theorem trace_intCast3 (A : MatrixFamily g ℤ) : (intToRat A).trace = (A.trace : ℤ) := by simp [intToRat, Matrix.trace]
 theorem trace_gather_eq (N : ℕ) (A : MatrixFamily g ℤ) : (gatherAt N A).trace = (A.trace : ℤ) := by simp [gatherAt, Matrix.trace]
-theorem mem_lowerLeftTraceZero_iff {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} : Y ∈ lower_left_trace_eq_zero τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := Iff.rfl
+theorem mem_lowerLeftTraceZero_iff {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} : Y ∈ anticommutingSubmodule τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := Iff.rfl
 
 theorem commutes_with_complex_structure (l1 : coefficientNorm2) (overflow_le_bucket_capacity : SpecialLieStructure) (energyBounds : SubvarietyBasicProperties) (localUniformization3 : LocalUniformization) (hBlock5 : BlockLieProducts) {𝔥 𝔩 : Lie g} {τ : CoordinateFamily g}
     (a : IsCommutingModCentralizer 𝔥 τ) (hl : IsOptimalLieSubalgebra 𝔩 τ) {C : MatrixFamily g ℚ} (hC : C ∈ 𝔥) (o : ∀ Y ∈ 𝔩, (C * Y).trace = 0) :

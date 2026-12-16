@@ -25,14 +25,14 @@ section Helpers
 variable {K : Type} [Field K]
 
 theorem exists_smul_pointToModel_ratio {x y : K} (h : (x, y) ≠ 0) :
-    ∃ c : K, c ≠ 0 ∧ ((y, x) : K × K) = c • point2 (ratio_const_of_sq_eq x y) := by
+    ∃ c : K, c ≠ 0 ∧ ((y, x) : K × K) = c • point2 (projectiveRatio x y) := by
   by_cases hx : x = 0
   · subst hx
     have hy : y ≠ 0 := fun hy => h (by simp [hy])
     refine ⟨y, hy, ?_⟩
-    simp [ratio_const_of_sq_eq, point2]
+    simp [projectiveRatio, point2]
   · refine ⟨x, hx, ?_⟩
-    simp only [ratio_const_of_sq_eq, hx, ite_false, point2, OnePoint.elim_some, Prod.smul_mk, smul_eq_mul, mul_one]
+    simp only [projectiveRatio, hx, ite_false, point2, OnePoint.elim_some, Prod.smul_mk, smul_eq_mul, mul_one]
     rw [mul_div_cancel₀ _ hx]
 
 theorem evalRow_mul_sigmaMatrices {ι : Type} [Fintype ι] (f : ι → K[X]) {e : ℕ} (hf : ∀ j, (f j).natDegree < e)
@@ -143,7 +143,7 @@ theorem evalRow_pullback_eq_smul (hFG : IsCoprime F G) (hδ : 1 ≤ pairDegree F
     obtain ⟨w, hw, hWitnessEq⟩ := exists_smul_pointToModel_ratio (leading_coeff_pair_ne_zero hδ)
     refine ⟨u.coeff (e - (pairDegree F G * (n - 1) + 1)) * w ^ (n - 1),
       fun h => mul_ne_zero (by simpa using h) (pow_ne_zero _ hw), ?_⟩
-    have hlv : projectivePairEval F G OnePoint.infty = ratio_const_of_sq_eq (F.coeff (pairDegree F G)) (G.coeff (pairDegree F G)) := rfl
+    have hlv : projectivePairEval F G OnePoint.infty = projectiveRatio (F.coeff (pairDegree F G)) (G.coeff (pairDegree F G)) := rfl
     rw [hlv]
     ext ⟨⟩ i
     have hEvalRowEq := congrArg (fun p => evalRow p n () i) hWitnessEq
@@ -161,20 +161,20 @@ theorem evalRow_pullback_eq_smul (hFG : IsCoprime F G) (hδ : 1 ≤ pairDegree F
       coeff_mul_add_eq_of_natDegree_le (natDegree_pow_le_of_le _ hGDegLe) (natDegree_pow_le_of_le _ hFDegLe),
       coeff_pow_of_natDegree_le hGDegLe, coeff_pow_of_natDegree_le hFDegLe]
     have hOffDiag2 : G.coeff (pairDegree F G) ^ (i : ℕ) * F.coeff (pairDegree F G) ^ (n - 1 - (i : ℕ)) =
-        w ^ (n - 1) * evalRow (point2 (ratio_const_of_sq_eq (F.coeff (pairDegree F G)) (G.coeff (pairDegree F G)))) n () i := hEvalRowEq
+        w ^ (n - 1) * evalRow (point2 (projectiveRatio (F.coeff (pairDegree F G)) (G.coeff (pairDegree F G)))) n () i := hEvalRowEq
     rw [hOffDiag2]
     ring
   | coe a =>
     obtain ⟨w, hw, hWitnessEq⟩ := exists_smul_pointToModel_ratio (eval_pair_ne_zero hFG a)
     refine ⟨u.eval a * w ^ (n - 1), fun h => mul_ne_zero (by simpa using h) (pow_ne_zero _ hw), ?_⟩
-    have hlv : projectivePairEval F G (a : OnePoint K) = ratio_const_of_sq_eq (F.eval a) (G.eval a) := rfl
+    have hlv : projectivePairEval F G (a : OnePoint K) = projectiveRatio (F.eval a) (G.eval a) := rfl
     rw [hlv]
     ext ⟨⟩ i
     have hEvalRowEq := congrArg (fun p => evalRow p n () i) hWitnessEq
     simp only [evalRow_smul, Matrix.smul_apply, smul_eq_mul] at hEvalRowEq
     rw [evalRow_mul_sigmaMatrices _ hIndexWeightEq, OnePoint.elim_some, Matrix.smul_apply, smul_eq_mul]
     have hOffDiag2 : G.eval a ^ (i : ℕ) * F.eval a ^ (n - 1 - (i : ℕ)) =
-        w ^ (n - 1) * evalRow (point2 (ratio_const_of_sq_eq (F.eval a) (G.eval a))) n () i := hEvalRowEq
+        w ^ (n - 1) * evalRow (point2 (projectiveRatio (F.eval a) (G.eval a))) n () i := hEvalRowEq
     rw [eval_mul, eval_mul, eval_pow, eval_pow, hOffDiag2]
     ring
 

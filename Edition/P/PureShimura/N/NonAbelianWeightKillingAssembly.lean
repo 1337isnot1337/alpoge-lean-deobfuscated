@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LT.R
 open Matrix PureShimura2.Lie LieAlgebra Finset
 
-theorem nonabelian_weight_set_killing : quotient_mul_inclusion := fun 𝔤 _ _ _ _ H r b 𝔥 red ne ⟨μ, m, m0⟩ hHyp => by
+theorem nonabelian_weight_set_killing : NormalizedKillingSubalgebraExists := fun 𝔤 _ _ _ _ H r b 𝔥 red ne ⟨μ, m, m0⟩ hHyp => by
   obtain ⟨κ, _, B, w, W⟩ := exists_weightBasis b
   obtain ⟨R, rfl, va⟩ := exists_root_realization_of_basis b B W.norm_charpoly_root_le W.tor W.inj (fun i => W.ex (isRoot_single i)) (exists_cartan_with_root_values b) fun _ => W.model_hom_ext_of_projection
   have hB := eligible_cartanMatrix b

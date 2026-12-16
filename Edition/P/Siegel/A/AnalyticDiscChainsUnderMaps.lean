@@ -10,12 +10,12 @@ set_option linter.deprecated false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g g' : ℕ}
 
-theorem valid_map_of_analytic {a : SubmoduleReindexing g} (ha : a.bounded_descent_of_flatness) {f : Point3 g → Point3 g'} (hf : AnalyticOnNhd ℂ f (heightSubmodule g))
-    (hm : Set.MapsTo f (heightSubmodule g) (heightSubmodule g')) : (a.map f).bounded_descent_of_flatness :=
+theorem valid_map_of_analytic {a : SubmoduleReindexing g} (ha : a.IsAnalyticDisc) {f : Point3 g → Point3 g'} (hf : AnalyticOnNhd ℂ f (heightSubmodule g))
+    (hm : Set.MapsTo f (heightSubmodule g) (heightSubmodule g')) : (a.map f).IsAnalyticDisc :=
   ⟨ha.1, hf.comp ha.2.1 ha.2.2, hm.comp ha.2.2⟩
 
 theorem chain_map_of_analytic {k : ℕ} {a b : SubmoduleReindexing g} (h : RelChain IntegralAdjoints k a b) {f : Point3 g → Point3 g'} (hf : AnalyticOnNhd ℂ f (heightSubmodule g))
@@ -25,7 +25,7 @@ theorem chain_map_of_analytic {k : ℕ} {a b : SubmoduleReindexing g} (h : RelCh
   obtain ⟨h1, h2, h3, h4, h5⟩ := hx i hi
   exact ⟨valid_map_of_analytic h1 hf hm, valid_map_of_analytic h2 hf hm, h3, h4, fun t ht => congrArg f (h5 ht)⟩
 
-theorem related_of_eqOn_same_center {a b : SubmoduleReindexing g} (ha : a.bounded_descent_of_flatness) (hc : b.c = a.c) (hR : b.R = a.R) (h : Set.EqOn a.β b.β (ball a.c a.R)) :
+theorem related_of_eqOn_same_center {a b : SubmoduleReindexing g} (ha : a.IsAnalyticDisc) (hc : b.c = a.c) (hR : b.R = a.R) (h : Set.EqOn a.β b.β (ball a.c a.R)) :
     IntegralAdjoints a b := by
   have := ha.1
   refine ⟨ha, ⟨hR ▸ ha.1, ?_, ?_⟩, ?_, ?_, h.mono Set.inter_subset_left⟩
@@ -40,7 +40,7 @@ theorem related_of_eqOn_same_center {a b : SubmoduleReindexing g} (ha : a.bounde
 theorem selectCoordinateBlock : boundedPrimeChain := by
   intro hSum hCubic hExponentBound hAAux hExistsC g k a ha
   obtain ⟨C, -, hE⟩ := hExistsC g
-  have hs : ∀ b : SubmoduleReindexing g, b.bounded_descent_of_flatness → sym (b.β b.c) ∈ siegelProof g := fun b hb => hb.2.2 (mem_ball_self hb.1)
+  have hs : ∀ b : SubmoduleReindexing g, b.IsAnalyticDisc → sym (b.β b.c) ∈ siegelProof g := fun b hb => hb.2.2 (mem_ball_self hb.1)
   have two : ∀ b b' : SubmoduleReindexing g, IntegralAdjoints b b' → Eqv 2 (sym (b.β b.c)) (sym (b'.β b'.c)) := by
     rintro b b' ⟨h1, h2, h3, -, h5⟩
     have hR := h1.1
@@ -59,7 +59,7 @@ theorem selectCoordinateBlock : boundedPrimeChain := by
     · rw [div_le_iff₀ (by linarith)]
       linarith
   refine ⟨fun b hb => ?_, fun b => related_of_eqOn_same_center ha, fun G _ ρ A m γ hA ⟨L, hL, hLCond, hγ⟩ => ?_⟩
-  · have key : b.bounded_descent_of_flatness ∧ Eqv (2 ^ k) (sym (a.β a.c)) (sym (b.β b.c)) := by
+  · have key : b.IsAnalyticDisc ∧ Eqv (2 ^ k) (sym (a.β a.c)) (sym (b.β b.c)) := by
       obtain ⟨x, rfl, rfl, hx⟩ := hb
       induction k with
       | zero => exact ⟨ha, by simpa using (hE _ (hs _ ha)).2.2.1⟩

@@ -52,7 +52,7 @@ theorem etale_finite_of_localization_at_unit {a : A} (i : IsUnit (p a)) (h : (Lo
 omit c ex un
 theorem inclusion_etale_finite_of_presentation {F : Type} [Field F] {Z Y S S' : Subring F} {h : F} (p : A →+* Z) (q : B →+* Y) (sp : Function.Surjective p)
     (sq : Function.Surjective q) (hZLeB : Z ≤ Y) (c : ∀ a, (q (f a)).1 = p a) (ker : ∀ (X : Type) [CommRing X] (w : B →+* X),
-      (∀ a, p a = 1 → w (f a) = 1) → RingHom.ker q ≤ RingHom.ker w) (hz : h ∈ Z) (n : h ≠ 0) (e : S = mulVec_w_eq_zero Z h hz) (e' : S' = mulVec_w_eq_zero Y h (hZLeB hz))
+      (∀ a, p a = 1 → w (f a) = 1) → RingHom.ker q ≤ RingHom.ker w) (hz : h ∈ Z) (n : h ≠ 0) (e : S = awaySubring Z h hz) (e' : S' = awaySubring Y h (hZLeB hz))
     (l : S ≤ S') (xs2 : Z ≤ S) (hu : IsUnit (inclusion xs2 ⟨h, hz⟩)) {a : A} (i : IsUnit (((inclusion xs2).comp p) a))
     (E : (Localization.awayMap f a).Etale ∧ (Localization.awayMap f a).Finite) : (inclusion l).Etale ∧ (inclusion l).Finite := by
   have hYLe : Y ≤ S' := e' ▸ le_awaySubring _
@@ -72,8 +72,8 @@ theorem inclusion_etale_finite_of_presentation {F : Type} [Field F] {Z Y S S' : 
     RingHom.ext fun b => (RingHom.congr_fun r' (q b)).trans (e₀ b)⟩
 theorem inclusion_etale_finite_of_subring_image {F : Type} [Field F] {Z Y S S' : Subring F} {h : F} {P Q : Subring A} (e : A →+* F) (le : P ≤ Q)
     (p : ∀ a, a ∈ Z ↔ ∃ b ∈ P, e b = a) (q : ∀ a, a ∈ Y ↔ ∃ b ∈ Q, e b = a) (hZLeB : Z ≤ Y) (ker : ∀ (X : Type) [CommRing X] (w : Q →+* X),
-      (∀ a k, e a = 1 → w ⟨a, le k⟩ = 1) → ∀ b : Q, e b = 0 → w b = 0) (hz : h ∈ Z) (n : h ≠ 0) (r : S = mulVec_w_eq_zero Z h hz)
-    (r' : S' = mulVec_w_eq_zero Y h (hZLeB hz)) (l : S ≤ S') (u : P →+* S) (v : ∀ a, (u a).1 = e a) {a : P} (i : IsUnit (u a))
+      (∀ a k, e a = 1 → w ⟨a, le k⟩ = 1) → ∀ b : Q, e b = 0 → w b = 0) (hz : h ∈ Z) (n : h ≠ 0) (r : S = awaySubring Z h hz)
+    (r' : S' = awaySubring Y h (hZLeB hz)) (l : S ≤ S') (u : P →+* S) (v : ∀ a, (u a).1 = e a) {a : P} (i : IsUnit (u a))
     (E : (Localization.awayMap (inclusion le) a).Etale ∧ (Localization.awayMap (inclusion le) a).Finite) :
     (inclusion l).Etale ∧ (inclusion l).Finite :=
   inclusion_etale_finite_of_presentation (e.restrict P Z fun a k => (p _).2 ⟨a, k, rfl⟩) (e.restrict Q Y fun a k => (q _).2 ⟨a, k, rfl⟩)
@@ -89,7 +89,7 @@ theorem integer_mem_constantLift2 (h : ∀ (a : 𝓞 K) (c : AlgNumbers), c.1 = 
   exact algebraMap_mem5 ((congrArg (· ∈ V) r).mp w.2)
 theorem commute_inv {N : ℕ} (n : V.valuation N = 1) : (N : W.F)⁻¹ ∈ constantLift W.F V.toSubring :=
   ⟨(N : AlgNumbers)⁻¹, (V.valuation_le_one_iff _).1 (by simp [n]), by simp⟩
-theorem prod_pow_eq (c : m.κ →₀ ℕ) : (∏ l ∈ c.support, (⟨_, m.z_mem2 V l⟩ : m.A V ⊤) ^ c l).1 = m.degree_le_of_bounded_shear c := by simp; rfl
+theorem prod_pow_eq (c : m.κ →₀ ℕ) : (∏ l ∈ c.support, (⟨_, m.z_mem2 V l⟩ : m.A V ⊤) ^ c l).1 = m.generatorMonomial c := by simp; rfl
 theorem map_eq_zero_of_dehomogenization_zero (h : normalized ψ (m.z (ε.symm i)) e) {X : Type} [CommRing X] (w : m.B V A →+* X) (k) (r : w ⟨m.z (ε.symm i), k⟩ = 1)
     (b : m.B V A) (u : e b = 0) : w b = 0 := by
   obtain ⟨N, b', d, r'⟩ := exists_homogeneous_rep (fun _ => MatrixGroup.AuxiliaryBounds.termModel.coeff_torusConjugate_mem_B) ⟨_, k⟩ (m.hOneLeZ2 _) b
@@ -114,7 +114,7 @@ theorem intervalProjection2 (t : Compat o m ε W ψ) {l N : ℕ} {H : Transfer4.
   have hz : W.h i j 1 ∈ W.Z V.toSubring i := eval_mem_of_coeffs_mem hKappaMem ratio_mem_chartSubring _
   have hZLeB : W.Z V.toSubring i ≤ W.B V.toSubring M i := fun a u => let ⟨_, f, p, _, r⟩ := exists_homogeneous_preimage_Z t h u; r ▸ dehomog_mem_B t h v L f (le p)
   have xs2 : W.Z V.toSubring i ≤ W.S j ⊔ constantLift W.F V.toSubring := chartSubring_le le_sup_right fun l => le_sup_left (a := W.S j) (s0.1.2 l)
-  have hSLe : W.S j ≤ mulVec_w_eq_zero _ _ hz := sl.2 ⟨⟨fun a => le_awaySubring _ (hKappaMem a), fun l => le_awaySubring _ (ratio_mem_chartSubring l)⟩,
+  have hSLe : W.S j ≤ awaySubring _ _ hz := sl.2 ⟨⟨fun a => le_awaySubring _ (hKappaMem a), fun l => le_awaySubring _ (ratio_mem_chartSubring l)⟩,
     le_awaySubring _ (hLiftLe (commute_inv n)), inv_mem_awaySubring _⟩
   have e1 := le_antisymm (sup_le hSLe (hLiftLe.trans (le_awaySubring hz))) (awaySubring_le _ g2 xs2 (le_sup_left (a := W.S j) s0.2.2))
   have e2 := le_antisymm (sup_le (fun _ k => (hSLe k).imp fun _ => @hZLeB _) (le_awaySubring (hZLeB hz)))

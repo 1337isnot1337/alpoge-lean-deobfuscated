@@ -91,7 +91,7 @@ theorem packed_stages_mul_left_right (h : IsCongruentUpToUnit l b x y) (A B : Ma
   exact packed_stages_iff.2 ⟨s, a1, a2, by simp only [map_mul, a3, mul_smul_comm, smul_mul_assoc]⟩
 end
 theorem height_comparison_of_packed {L : ℕ} {𝔲 : Sub r} {T T' : CoordinateFamily (g + r)} {t : CaseIndex g r M} (a b : MatrixFamily (g + r) ℤ) (h : IsCongruentUpToUnit L t.isLeft a b)
-    (p : first_height_le_second_height L 𝔲 T T' t b) : first_height_le_second_height L 𝔲 T T' t a := by
+    (p : CaseMatrixCondition L 𝔲 T T' t b) : CaseMatrixCondition L 𝔲 T T' t a := by
   obtain ⟨s, -, a2, a3⟩ := packed_stages_iff.1 h
   rcases t with t | t <;> intro A hA <;> obtain ⟨B, b1, b2⟩ := p A hA <;> replace b2 := GaloisActionOnDomainPoints.congr_iff_limMatrix_eq.1 b2
   · rw [a2 rfl, Int.cast_one, one_smul] at a3

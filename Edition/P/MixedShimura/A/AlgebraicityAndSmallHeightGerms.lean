@@ -73,8 +73,8 @@ theorem hSizeEq2 (good : unipotentGrowth) (hRouting5 : isBoundedMeasurable2) (pa
   have hzNoneMem : ∀ c, weightGapBound S (z (.inl (none, c))) ∈ k₀ := fun c => by
     refine u1.ge (toGerm_mem_small_iff_height.2 (hAuxApply (fun m => boundedNormalizedHeight (z (.inl (none, c)) m)) |hBase| (fun m => normHeight_nonneg _) fun m => ?_))
     obtain ⟨y, hy⟩ : ∃ y : LayeredIndex g M × LayeredIndex g M → (p m).k,
-        ∀ c, (y c : ℂ) = bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2 :=
-      ⟨fun c => ⟨bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2, by
+        ∀ c, (y c : ℂ) = thetaConstantAtLevel M (tau2 (p m).T) c.1 / thetaConstantAtLevel M (tau2 (p m).T) c.2 :=
+      ⟨fun c => ⟨thetaConstantAtLevel M (tau2 (p m).T) c.1 / thetaConstantAtLevel M (tau2 (p m).T) c.2, by
         have := hFamilyBound m (fun _ => c.2) (.inl (none, c.1))
         rwa [hNormSmul, Sum.elim_inl, cn, cn] at this⟩, fun _ => rfl⟩
     rw [show z (.inl (none, c)) m = y (c, c₀ none) from Subtype.ext (by rw [hzNoneEq, hy, valueRatio])]
@@ -82,7 +82,7 @@ theorem hSizeEq2 (good : unipotentGrowth) (hRouting5 : isBoundedMeasurable2) (pa
       (by linarith [(hWtBound m).2.1]) (add_nonneg (hWtBound m).1 (hWtBound m).2.2.le) (abs_nonneg _)))
   have hConstMem : ∀ a (h : ∀ m, a ∈ (p m).k), weightGapBound S (fun m => ⟨a, h m⟩) ∈ k₀ := fun a h => u4 _
     (isAlgebraic_image_numberField k₀ (((germRingHom2 S.𝒰).comp (Pi.constRingHom ℕ ℂ)).comp (algebraMap (p 0).k ℂ)) ⟨a, h 0⟩)
-  have hCoNeZero : ∀ m o, eq_zero_of_posDef_conj M (tau2 (p m).T) (c₀ o) (localLift (p m).T o) ≠ 0 := fun m o =>
+  have hCoNeZero : ∀ m o, thetaCharAtLevel M (tau2 (p m).T) (c₀ o) (localLift (p m).T o) ≠ 0 := fun m o =>
     left_ne_zero_of_mul (co_eq_theta_mul_exp (M := M) (hT m).1 o _ ▸ (p m).ne o)
   obtain ⟨n, hn⟩ := exists_bounded_coefficient_matrix g M h4 hM
   choose v v1 v2 using fun m => triv (p m).k

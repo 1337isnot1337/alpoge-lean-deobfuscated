@@ -28,7 +28,7 @@ private theorem base_le_budget_succ (s : Sc) (n C₀ k : ℕ) : s.base_proof n C
   (Nat.le_self_pow k.succ_ne_zero _).trans (Nat.le_add_right _ _)
 private theorem sqrt_lam_sq_div_rho {s : Sc} {n C₀ p : ℕ} (h : ArithmeticCore.Scales.ParameterSet s n C₀ p) (a : ℕ) :
     √(s.lam ^ 2 / (ArithmeticCore.Scales.rho2 s) (2 * a)) = (ArithmeticCore.Scales.invLogPow s) a * s.lam := by
-  have ht : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s) := by linarith [h.t_lower_bound]
+  have ht : 0 < (ArithmeticCore.Scales.constT s) := by linarith [h.t_lower_bound]
   have := h.eventually_lam_pos
   rw [(h.rho_one_le_and_coe _).2, Real.sqrt_eq_iff_mul_self_eq (by positivity) (by unfold ArithmeticCore.Scales.invLogPow; positivity), ArithmeticCore.Scales.invLogPow, inv_pow]
   field_simp
@@ -76,18 +76,18 @@ theorem _root_.ArithmeticCore.Scales.exists_scales_for_nondegenerate_pair (a' : 
   clear hAlBound2
   have h := num p
   have hl := h.eventually_lam_pos
-  have ht : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s) := by linarith [h.t_lower_bound]
+  have ht : 0 < (ArithmeticCore.Scales.constT s) := by linarith [h.t_lower_bound]
   obtain ⟨E₀, hEZeroSpec, hEZeroBound⟩ := (eventually_sizeParams_of_large_radius _ X' (base_le_budget_succ s n C₀ _) (nondegenerate_pair_iff.1 hu).2.1).2 p
   obtain ⟨ρ₁, ρ₂⟩ := h.rho_one_le_and_coe r
   have e₁ : 10 * ((ArithmeticCore.Scales.rho2 s) r * ((ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam)) ≤ (ArithmeticCore.Scales.invLogPow s) (a' + 1) * s.lam := by
     have := anti (show a' + 1 + r + 1 ≤ r + (2 * r + 1) + 1 by omega)
-    calc _ = 10 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * (ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam := by rw [ρ₂]; ring
-      _ ≤ 10 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * (ArithmeticCore.Scales.invLogPow s) (a' + 1 + r + 1) * s.lam := by gcongr
+    calc _ = 10 * (ArithmeticCore.Scales.constT s) ^ r * (ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam := by rw [ρ₂]; ring
+      _ ≤ 10 * (ArithmeticCore.Scales.constT s) ^ r * (ArithmeticCore.Scales.invLogPow s) (a' + 1 + r + 1) * s.lam := by gcongr
       _ ≤ _ := by gcongr
-  have e₂ : √(2 * (3 * (ArithmeticCore.Scales.rho2 s) r * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) * (5 * ((ArithmeticCore.Scales.rho2 s) r * ((ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam)))) ≤
+  have e₂ : √(2 * (3 * (ArithmeticCore.Scales.rho2 s) r * s.lam * (ArithmeticCore.Scales.constT s)) * (5 * ((ArithmeticCore.Scales.rho2 s) r * ((ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam)))) ≤
       (ArithmeticCore.Scales.invLogPow s) (a' + 1) * s.lam := by
     refine Real.sqrt_le_iff.2 ⟨(mul_pos (pos _) hl).le, ?_⟩
-    calc _ = 30 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * r + 1) * (ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam ^ 2 := by rw [ρ₂]; ring
+    calc _ = 30 * (ArithmeticCore.Scales.constT s) ^ (2 * r + 1) * (ArithmeticCore.Scales.invLogPow s) (r + (2 * r + 1) + 1) * s.lam ^ 2 := by rw [ρ₂]; ring
       _ ≤ (ArithmeticCore.Scales.invLogPow s) r * s.lam ^ 2 := by gcongr
       _ = _ := by rw [hr, ArithmeticCore.Scales.invLogPow, ArithmeticCore.Scales.invLogPow]; ring
   obtain ⟨yh, hM, hd⟩ := ArithmeticCore.Scales.exists_sandwich_of_slot_and_shift_bounds h hj (h.log_card_budget_le_J (exponent_succ_le n j)) (h.prime_pow_div_budget_le_inv_fifth _) (h.twice_prime_pow_le_budget_succ _) ρ₁ one e₁ e₂

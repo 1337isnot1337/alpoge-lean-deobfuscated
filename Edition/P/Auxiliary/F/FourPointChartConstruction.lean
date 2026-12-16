@@ -99,7 +99,7 @@ theorem exists_four_point_auxiliary {A : ArithmeticModel} {d : DegreeTheory A} {
     (fin : ∀ v, A.isFiniteBasic (![z₀, z₁, zLast, y] v)) (int : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, y] v) (![ρ₀, ρ₀, ρ₀, ρ₁] v))
     (ν : ArithmeticModel.LocalPointData A) : ∃ h' : A.M.F, A.isFiniteBasic h' ∧ LocalModels.IsIntegerStep h' (3 * ρ₀ + ρ₁) ∧
       MetricCone.norm2 h'.center2 ≤ (3 * ρ₀ + ρ₁ : ℕ) ∧ ((∀ ℓ ∈ ν.supp, ¬ (ℓ : ℕ) ∣ a * b * c * (a + c)) →
-      -d.adjustedD ν y + A.auxiliary_structure_of_components a y z₀ + A.auxiliary_structure_of_components b y z₁ + A.auxiliary_structure_of_components c y zLast + d.laurentVolumeCorrection y z₀ ρ₁ ρ₀ (c / a) ≤
+      -d.adjustedD ν y + A.valuationPairingSum a y z₀ + A.valuationPairingSum b y z₁ + A.valuationPairingSum c y zLast + d.laurentVolumeCorrection y z₀ ρ₁ ρ₀ (c / a) ≤
         Real.log c * (MetricCone.norm2 y.center2 * (MetricCone.norm2 (genericFiberOrZero A.mass (zeroOneInfinity ℚ) ![z₀, z₁, zLast] (0, 1)) + MetricCone.norm2 y) +
           9 * ρ₁ ^ 2) + (d.adjustedD ν z₀ + d.adjustedD ν z₁ + d.adjustedD ν zLast) - d.adjustedD ν h' +
           C * (3 * ρ₀ + ρ₁ : ℕ) ^ 3 * Real.log (2 * (3 * ρ₀ + ρ₁ : ℕ))) := by
@@ -120,7 +120,7 @@ theorem exists_four_point_auxiliary {A : ArithmeticModel} {d : DegreeTheory A} {
     fourPoint_genericFiber_norm_le ha hac A.mass _ int
   have center_le_of_valuation_below : MetricCone.norm2 h'.center2 ≤ MetricCone.norm2 h' := Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass _
   refine ⟨h', ArithmeticModel.finite_basic_data_fiber E fin _, hProp, center_le_of_valuation_below.trans (norm_le_radius_of_integerStep A.mass hProp), fun hν => ?_⟩
-  have key : -d.adjustedD ν y + A.auxiliary_structure_of_components a y z₀ + A.auxiliary_structure_of_components b y z₁ + A.auxiliary_structure_of_components c y zLast + d.laurentVolumeCorrection y z₀ ρ₁ ρ₀ (c / a) ≤
+  have key : -d.adjustedD ν y + A.valuationPairingSum a y z₀ + A.valuationPairingSum b y z₁ + A.valuationPairingSum c y zLast + d.laurentVolumeCorrection y z₀ ρ₁ ρ₀ (c / a) ≤
       Real.log c * MetricCone.norm2 y.center2 * MetricCone.norm2 h'.center2 + 9 * ρ₁ ^ 2 * Real.log c +
         (d.adjustedD ν z₀ + d.adjustedD ν z₁ + d.adjustedD ν zLast) - d.adjustedD ν h' + C * E.degree2 ^ 3 * Real.log (2 * E.degree2) :=
     hFourPoint a b c E ρ₀ ρ₁ ν ha hab hsum hcop hRhoZeroPos hRhoOnePos fin rfl (fourPointData_first_rows ha hac _ _ _) hν

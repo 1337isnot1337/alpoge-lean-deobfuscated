@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators ThetaRatioCoordinates)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex ThetaRatioCoordinates)
 open MvPolynomial (X)
 open Ideal (mem_span_singleton)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {M L L' : ℕ} {α : SquareMatrix D.n ℚ} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
@@ -31,7 +31,7 @@ theorem norm_le_max (h3 : 3 < p) (l : 3 ∣ L) {a b : LevelStructure2 e L} {ξ b
   exists_congruence_of_height t.1 (Nat.coprime_one_left p) three_pos (finiteness_branch_of_auxiliary_results h3) (padic_mem_levelSet_of_pPower t.1 (eqv_of_congr three_pos (sameValueAt_trans (congr_of_dvd4 l t.2.1) (by
     rw [adelic_map_one]; exact k.2.1))))
 theorem mem_level_and_eq_of_residuallyEqual (h3 : 3 < p) (c : M.Coprime p) {a : LevelStructure2 e (3 * M)} {ξ baseHom2 E E'} (g : γ ∈ D.level2 3) (u : a.On2 ξ y E)
-    (u' : a.On2 baseHom2 (act2 γ y) E') (n : ResiduallyEqual ξ baseHom2) : γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
+    (u' : a.On2 baseHom2 (act2 γ y) E') (n : ResiduallyEqual ξ baseHom2) : γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * ratMatrixToComplex (castMap2 γ) = E := by
   have g' := (((e.exists_iterated_contraction.expTower M 0 c).1 y y (chartClose_refl (inChart_of_onChart u))).2 γ g (chartClose_symm (subFamily_of_residue_eq u u' n))).1
   have v := chart_of_action g' u'
   obtain rfl := ((a.additional_joint_input_proof ξ y E u y).1 (chartClose_refl (inChart_of_onChart u))).unique ⟨⟨E, u⟩, ResiduallyEqual.refl2⟩ ⟨⟨_, v⟩, n⟩
@@ -70,7 +70,7 @@ theorem dvd_sum_or_congruent {R T : Type} [CommRing R] [CommRing T] [IsLocalRing
   ring
 theorem exists_partition_dichotomy (hEtaleIdempotent : EtaleDiagonalIdempotent) (h3 : 3 < p) (c : M.Coprime p) {a : LevelStructure2 e (3 * M)} (m : a ∈ e.𝒜 _) : ∃ (n : ℕ) (u u' : Fin n → a.R),
     (p : a.R) ∣ ∑ l, u l * u' l - 1 ∧ ∀ γ ∈ D.level2 3, ∀ ξ baseHom2 y E E', a.On2 ξ y E → a.On2 baseHom2 (act2 γ y) E' →
-      (p : e.w.V) ∣ ∑ l, ξ (u l) * baseHom2 (u' l) ∨ γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
+      (p : e.w.V) ∣ ∑ l, ξ (u l) * baseHom2 (u' l) ∨ γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * ratMatrixToComplex (castMap2 γ) = E := by
   obtain ⟨i, f, o, -⟩ := e.approxData.fn _ a m
   obtain ⟨n, u, u', h, k⟩ := exists_partition_of_unity_etale hEtaleIdempotent m o
   refine ⟨n, u, u', h, fun γ g ξ baseHom2 y E E' v v' => (dvd_sum_or_congruent h (k _ ξ baseHom2 fun j => ?_)).imp_right fun w => mem_level_and_eq_of_residuallyEqual h3 c g v v' (congruent_mod_p_reduction w)⟩

@@ -122,7 +122,7 @@ lemma involution_anticommutes_ad {J b : Vec2 n ℝ} (hIndexJ : J ∈ periodPoint
 lemma sym {J b : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) (h : b ∈ Lie.pp L J) : (ad L ℝ b)ᵀ * Lie.extendModuli L J = Lie.extendModuli L J * ad L ℝ b := by
   rw [Lie.extendModuli, mul_neg, neg_mul, mul_assoc, involution_anticommutes_ad hIndexJ h, ← mul_assoc, eq_neg_of_add_eq_zero_left (ad_skew_killing b), neg_mul, mul_neg,
     mul_assoc]
-lemma scaleParameter {J b : Vec2 n ℝ} (h : b ∈ Lie.forall_mem_countable L J) : (1 - ad L ℝ b).det ≠ 0 := by
+lemma scaleParameter {J b : Vec2 n ℝ} (h : b ∈ Lie.boundedDomain L J) : (1 - ad L ℝ b).det ≠ 0 := by
   have := h.2.det_pos.ne'
   rw [show 1 - ad L ℝ b ^ 2 = (1 + ad L ℝ b) * (1 - ad L ℝ b) by noncomm_ring, det_mul, det_mul] at this
   exact right_ne_zero_of_mul (right_ne_zero_of_mul this)
@@ -132,7 +132,7 @@ variable {D : Datum2}
 lemma mem_periodPoints_of_mem_domain {y : Vec2 D.n ℝ} (h : y ∈ D.X) : y ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ h
 lemma basePoint_mem : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
 lemma isAut_of_mem_congruence {M : ℕ} {γ : IntGL D.n} (h : γ ∈ D.level2 M) : IsAut2 D.L D.y₀ γ :=
-  (Subgroup.closure_le (HermitianTransfer.ExponentVector.exists_ev_expansion_of_invariant D.L D.y₀)).2 (fun _ h => h.1) h
+  (Subgroup.closure_le (HermitianTransfer.ExponentVector.automorphismSubgroup D.L D.y₀)).2 (fun _ h => h.1) h
 lemma arithmeticAction_mem_of_terms {γ : IntGL D.n} (h : IsAut2 D.L D.y₀ γ) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : act2 γ y ∈ D.X := h.2.le ⟨y, hy, rfl⟩
 lemma holoProj_mulVec_eq (y : Vec2 D.n ℝ) (x : Vec2 D.n ℂ) : D.pm y *ᵥ x = (2 : ℂ)⁻¹ • (I • D.complexAdjoint y *ᵥ x - D.complexAdjoint y *ᵥ D.complexAdjoint y *ᵥ x) := by
   rw [Datum2.pm, smul_mulVec, sub_mulVec, smul_mulVec, pow_two, mulVec_mulVec]
@@ -166,7 +166,7 @@ lemma e2_neg_mul_self (h : y ∈ periodPoints2 D.L) {ξ : Vec2 D.n ℂ} (e : D.c
 section
 variable (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
 include hc ce
-lemma admissible_of_choice (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) : ∃ b ∈ Lie.forall_mem_countable D.L y₁, y = Lie.constrainedValue D.L y₁ b ∧ D.co y₁ y = Lie.residue_partition_sum_mem D.L y₁ b := by
+lemma admissible_of_choice (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) : ∃ b ∈ Lie.boundedDomain D.L y₁, y = Lie.constrainedValue D.L y₁ b ∧ D.co y₁ y = Lie.residue_partition_sum_mem D.L y₁ b := by
   obtain ⟨b, hb, rfl⟩ := (hc _ D.L y₁ (mem_periodPoints_of_mem_domain h₁)).1.surjOn ((ce D y₁ h₁).1.ge h)
   exact ⟨b, hb, rfl, ((ce D y₁ h₁).2.2 b hb).1⟩
 lemma rel (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) : D.complexAdjoint y₁ *ᵥ D.co y₁ y = -I • D.co y₁ y ∧

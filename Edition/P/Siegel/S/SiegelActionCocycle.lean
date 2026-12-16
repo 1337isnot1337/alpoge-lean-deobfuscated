@@ -18,17 +18,17 @@ variable {g : ℕ}
 private def actionNumerator (γ : MatrixFamily g ℤ) (τ : CoordinateFamily g) : CoordinateFamily g :=
   (γ.map (Int.cast : ℤ → ℂ)).toBlocks₁₁ * τ + (γ.map (Int.cast : ℤ → ℂ)).toBlocks₁₂
 
-private lemma sym_projectiveChart (τ : CoordinateFamily g) (hτ : τ.IsSymm) : sym (projective_chart_result_of_embedding τ) = τ := by
+private lemma sym_projectiveChart (τ : CoordinateFamily g) (hτ : τ.IsSymm) : sym (upperTriangularCoords τ) = τ := by
   ext i j
   by_cases h : i ≤ j
-  · simp [sym, projective_chart_result_of_embedding, h]
-  · simp only [sym, projective_chart_result_of_embedding, of_apply]
+  · simp [sym, upperTriangularCoords, h]
+  · simp only [sym, upperTriangularCoords, of_apply]
     rw [dite_eq_right_of_eq_false (eq_false h)]
     exact (hτ.apply j i).symm
 
-private lemma projectiveChart_sym (v : Point3 g) : projective_chart_result_of_embedding (sym v) = v := by
+private lemma projectiveChart_sym (v : Point3 g) : upperTriangularCoords (sym v) = v := by
   funext p
-  simp [sym, projective_chart_result_of_embedding, p.2]
+  simp [sym, upperTriangularCoords, p.2]
 
 private lemma sym_isSymm2 (v : Point3 g) : (sym v).IsSymm := by
   ext i j
@@ -142,7 +142,7 @@ theorem action_cocycle_from_calculus : ActionCocycleFromCalculus := by
     rw [cast_mul_fromRows] at e
     obtain ⟨e1, e2⟩ := fromRows_inj e
     refine ⟨by rw [hsym]; exact e2, ?_⟩
-    show projective_chart_result_of_embedding _ = projective_chart_result_of_embedding (act2 γ'.1 (sym (act5 γ v)))
+    show upperTriangularCoords _ = upperTriangularCoords (act2 γ'.1 (sym (act5 γ v)))
     rw [hsym]
     congr 1
     change actionNumerator (γ' * γ).1 (sym v) * (den (γ' * γ).1 (sym v))⁻¹ =

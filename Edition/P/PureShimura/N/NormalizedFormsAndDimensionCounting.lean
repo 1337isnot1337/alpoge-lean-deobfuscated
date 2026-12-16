@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -193,14 +193,14 @@ theorem norm_eq_kernel_mul_sqrt (cn : ProjectiveThetaImageInvariance) (hDimFormu
   rw [mul_pow, Real.sqrt_mul' _ (by positivity)] at this
   rw [W.norm2, intCast_mulVec_eq, norm_div, norm_mul, norm_pow, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), div_mul_eq_mul_div, mul_assoc, rho2,
     ← this, ← mul_assoc, mul_div_cancel_right₀ _ (by positivity)]
-theorem compare_of_coordinate_dependence (cn : ProjectiveThetaImageInvariance) (hDimFormula2 : ModelDimensionFormula) {c c' m : ℕ} (nu : ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + derivation_div_self_sub D y x / c) ≤ 1 ∧
-    1 ≤ rho2 D x y * (1 + derivation_div_self_sub D y x) ^ c) {β χ} (h : LocalAlgebraicChart c' D 1 y (d := domainComplexDimension D) β χ) (o : f ∈ D.polynomialGrowthFunctions) (b : ∀ x ∈ D.X, norm2 D k f x ≤ 1)
+theorem compare_of_coordinate_dependence (cn : ProjectiveThetaImageInvariance) (hDimFormula2 : ModelDimensionFormula) {c c' m : ℕ} (nu : ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c) ≤ 1 ∧
+    1 ≤ rho2 D x y * (1 + domainSeparation D y x) ^ c) {β χ} (h : LocalAlgebraicChart c' D 1 y (d := domainComplexDimension D) β χ) (o : f ∈ D.polynomialGrowthFunctions) (b : ∀ x ∈ D.X, norm2 D k f x ≤ 1)
     (g : ∀ s : ℝ, DifferentiableOn ℂ (fun a => intCast_mulVec_eq D k f y (χ a)) (ball 0 1) → (∀ a ∈ ball 0 1, ‖intCast_mulVec_eq D k f y (χ a)‖ ≤ s) →
-      ∀ a, ‖a‖ ≤ 1 / 4 → ‖intCast_mulVec_eq D k f y (χ a)‖ ≤ s * (1 / 2) ^ m) (hx : x ∈ D.X) (q : c' * derivation_div_self_sub D x y ≤ 1 / 16) :
+      ∀ a, ‖a‖ ≤ 1 / 4 → ‖intCast_mulVec_eq D k f y (χ a)‖ ≤ s * (1 / 2) ^ m) (hx : x ∈ D.X) (q : c' * domainSeparation D x y ≤ 1 / 16) :
     norm2 D k f x ≤ (2 ^ c) ^ k * (1 / 2) ^ m := by
   have z := mem_ball_self (x := (0 : Fin (domainComplexDimension D) → ℂ)) one_pos
   have hy : y ∈ D.X := h.jet_block_map_eq_top.1 ▸ (h.pt 0 z).1.1
-  have d0 : ∀ x, 0 ≤ derivation_div_self_sub D y x := fun x => (PrimeFiltrationFamily.twisted_killing_posDef hy).posSemidef.dotProduct_mulVec_nonneg _
+  have d0 : ∀ x, 0 ≤ domainSeparation D y x := fun x => (PrimeFiltrationFamily.twisted_killing_posDef hy).posSemidef.dotProduct_mulVec_nonneg _
   have r1 : ∀ x ∈ D.X, rho2 D x y ^ k ≤ 1 := fun x m => pow_le_one₀ (nu x m y hy).1.le ((le_mul_of_one_le_right (nu x m y hy).1.le
     (le_add_of_nonneg_right (div_nonneg (d0 x) c.cast_nonneg))).trans (nu x m y hy).2.1)
   obtain ⟨a, ha, rfl⟩ := h.jet_block_map_eq_top.2 x ⟨hx, one_mulVec x⟩ (by rw [((hDimFormula2 D y hy).2.2.1 x hx).2.2.1]; linarith)

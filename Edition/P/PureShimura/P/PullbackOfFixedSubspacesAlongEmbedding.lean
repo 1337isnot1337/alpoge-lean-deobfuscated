@@ -17,15 +17,15 @@ open PureShimura2.H (modularAction)
 open W (reindexRat)
 open Siegel2.F (coordForm)
 variable {D D₁ : Datum2} {ι : SymplecticGrowth D D₁} {s M : ℕ} {τ : Fin s → SquareMatrix D₁.n ℚ} {x y : Vec2 D.n ℝ}
-def exists_eval_le_pow (ι : SymplecticGrowth D D₁) (τ : Fin s → SquareMatrix D₁.n ℚ) : RationalSubspace D.n := (fixedSubspace τ).comap ι.mulVecLin
-theorem mem_realSpan_pullbackFixed_iff : y ∈ project2 (exists_eval_le_pow ι τ) ↔ ∀ j, modularAction D₁ (τ j) (reindexRat ι y) = reindexRat ι y := by
+def pullbackFixedSubspace (ι : SymplecticGrowth D D₁) (τ : Fin s → SquareMatrix D₁.n ℚ) : RationalSubspace D.n := (fixedSubspace τ).comap ι.mulVecLin
+theorem mem_realSpan_pullbackFixed_iff : y ∈ project2 (pullbackFixedSubspace ι τ) ↔ ∀ j, modularAction D₁ (τ j) (reindexRat ι y) = reindexRat ι y := by
   rw [← mem_realSpan_fixedSpace_iff, L.mem_real_span_iff_rho_add_central, L.mem_real_span_iff_rho_add_central]
   refine forall_congr' fun φ => ?_
   rw [show φ ∘ reindexRat ι y = ι *ᵥ (φ ∘ y) from funext fun i => by simp [reindexRat, mulVec, dotProduct, ← Rat.smul_def]]
   rfl
 theorem ignoreExtra (b : ∀ a, ι * ad D.L ℚ a = ad D₁.L ℚ (ι *ᵥ a) * ι) (i : ∀ j, D₁.EquivariantBasisChanges D₁ (τ j)) (m : x ∈ D.X) (m₁ : reindexRat ι x ∈ D₁.X)
     (h : ∀ j, modularAction D₁ (τ j) (reindexRat ι x) = reindexRat ι x) :
-    D.IsAdmissibleExtension (exists_eval_le_pow ι τ) x ∧ D.scheme_bound_of_auxiliary_inputs (exists_eval_le_pow ι τ) x = {y ∈ D.X | ∀ j, modularAction D₁ (τ j) (reindexRat ι y) = reindexRat ι y} :=
+    D.IsAdmissibleExtension (pullbackFixedSubspace ι τ) x ∧ D.subspaceSlice (pullbackFixedSubspace ι τ) x = {y ∈ D.X | ∀ j, modularAction D₁ (τ j) (reindexRat ι y) = reindexRat ι y} :=
   ⟨⟨m, fun v a v' a' => show ι *ᵥ ad D.L ℚ v *ᵥ v' ∈ fixedSubspace τ by
     rw [mulVec_mulVec, b, ← mulVec_mulVec]; exact (isAdmissible_fixedSpace_of_fixed i m₁ h).2.1 _ a _ a', mem_realSpan_pullbackFixed_iff.2 h⟩,
     Set.ext fun _ => and_congr_right fun _ => (Submodule.sub_mem_iff_left _ (mem_realSpan_pullbackFixed_iff.2 h)).trans mem_realSpan_pullbackFixed_iff⟩
@@ -40,7 +40,7 @@ theorem uniform_bound_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageIn
   generalize ((killingMatrix2 D.L ℤ).det.natAbs + 3 + 2) ^ c₂ = Δ at E₀
   refine ⟨Δ + (3 + c₁ * 2) * D.n ^ 2 + (2 * n * w₀ + (c₁ + 3) * c₂) * W.domainComplexDimension D ^ 2, fun y U B M₀ a d hEntrywise m0 hBound2 => ?_⟩
   obtain ⟨D₁, ι, X, N, s, τ, s₁, n₁, hs1Spec, sz, hSize, ht, hU, ex⟩ := ta y U B a d hEntrywise
-  obtain rfl : U = exists_eval_le_pow ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
+  obtain rfl : U = pullbackFixedSubspace ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
   obtain ⟨w, E, -⟩ := (exceptionRateNNReal D₁ ι (X + 3) 3 s₁ (by omega) ⟨hs1Spec.1.imp fun _ p => ⟨p.1, by omega, p.2.2⟩, hs1Spec.2.1, hs1Spec.2.2.1, hs1Spec.2.2.2.1,
     hs1Spec.2.2.2.2.1.trans (by push_cast; omega), hs1Spec.2.2.2.2.2⟩ three_pos dvd_rfl (by omega)).1
   obtain ⟨e, j, e0, en, hjSpec, re⟩ := re D D₁ ι X X hCutProp s₁ hs1Spec
@@ -76,7 +76,7 @@ theorem uniform_bound_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageIn
       exact ⟨fun p => ⟨im x m, fun f q => (mul_eq_zero.1 (p q)).resolve_left (pow_ne_zero _ (hjSpec x m))⟩,
         fun p f q => mul_eq_zero_of_right _ (p.2 f q)⟩
   obtain ⟨t1, t2⟩ := A ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
-  rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+  rw [show orbitSet (D.level2 M) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
   replace t2 : Siegel2.F.dim D.X (coordForm θ) D.X = W.domainComplexDimension D := by rw [t2, Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   obtain ⟨-, -, -, hPosAux, wd⟩ := E.pos
@@ -97,7 +97,7 @@ theorem uniform_bound_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageIn
   · haveI : Countable (SquareMatrix D₁.n ℤ) := inferInstanceAs (Countable (Fin D₁.n → Fin D₁.n → ℤ))
     haveI : Countable (IntGL D₁.n) := Units.val_injective.countable
     obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := exists_mem_superset_of_countable_closed_cover hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D₁.n | (∀ j, γ j ∈ D₁.level2 3) ∧
-        ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => relfinrank_bounds_of_orbit_card (D.level2 M)
+        ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => orbitSet (D.level2 M)
           {y ∈ D.X | ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}) (by
       rintro _ ⟨γ, ⟨g, y, n, e⟩, rfl⟩
       obtain ⟨p, q⟩ := ignoreExtra hs1Spec.2.2.1 (fun j => basisChange_mul (basisChange_of_mem_congruence (g j)) (I j)) n (im y n) e

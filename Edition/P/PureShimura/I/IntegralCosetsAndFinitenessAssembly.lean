@@ -36,7 +36,7 @@ theorem hYBox (k : consistentBlockSum KeyAssumptions) (psi : RetractionForLocalC
   have hHRelationSymm : ∀ {h h'}, e.sameIntegralCoset h h' → e.sameIntegralCoset h' h := fun ⟨_, m, q⟩ => ⟨_, (J.gamma3 m).1, by rw [q, mul_assoc, (J.inv_mem4 (mem_G_top_of_integral m)).1, mul_one]⟩
   refine ⟨ComposedTransition r, fun N P h b h' m x z => ?_, ?_, ?_, ?_, ?_, ?_, fun N P h b h' Q Λ Δ Δ' m y x x' => ?_⟩
   · obtain ⟨k, mk, G', w'⟩ := (arithmetic_action_preserves_curve r ⊤ b).1 h' x
-    have f : Frame2 P h b := ⟨1, one_mem _, isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (scaled_adjoint_product_nonneg e.μ).zero_mem _), (mul_one h).symm ▸ m⟩
+    have f : Frame2 P h b := ⟨1, one_mem _, isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (nonnegDotSubmonoid e.μ).zero_mem _), (mul_one h).symm ▸ m⟩
     obtain ⟨G, w⟩ := J.exists_twisted_relation f
     obtain ⟨k', rfl, -⟩ := (J.gamma3 mk).2
     obtain ⟨U, U', V, hUV, -⟩ := (arithmetic_action_preserves_curve r ⊤ b).2.2 N h _ G G' ((arithmetic_action_preserves_curve r ⊤ b).2.1 h G w (J.mem_group_of_frameMatrix formRelation_main_properties f)) w w' fun i j => by

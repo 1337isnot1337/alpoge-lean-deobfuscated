@@ -47,7 +47,7 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
   obtain ⟨o, m⟩ : ∃ o, o ∈ B.X r := ⟨(_, B.D.y₀), ((a.l.hSymmetricInput g r).2.1 τ hτ 0 0 isSymm_zero).1, mem_connectedComponentIn B.D.mem⟩
   have i0 : ∀ p : B.P r, (B.up h').flipFirstBlock (p.1, B.flipFirstBlock p) ∈ project2 U := fun p => (hDiffZero _ _ _).2 rfl
   have hFlipMem : ∀ p ∈ B.X r, (B.up h').flipFirstBlock (p.1, B.flipFirstBlock p) ∈ E'.X := fun p u => paired_point_mem_domain (B := B.up h') (p := (p.1, B.flipFirstBlock p)) ⟨u.1, paired_point_mem_domain u⟩
-  have W : ∀ z, z ∈ scheme_bound_of_auxiliary_inputs (B := B.up h') (𝔭, U) (o.1, B.flipFirstBlock o) ↔ ∃ p ∈ B.X r, z = (p.1, B.flipFirstBlock p) := by
+  have W : ∀ z, z ∈ pairedLocus (B := B.up h') (𝔭, U) (o.1, B.flipFirstBlock o) ↔ ∃ p ∈ B.X r, z = (p.1, B.flipFirstBlock p) := by
     refine fun ⟨T, z⟩ => ⟨fun ⟨hAdjointPair, hKAddTwo, hLower⟩ => ?_, ?_⟩
     · obtain ⟨c, d, rfl⟩ := LinearGroup.SubmoduleModel.exists_paired_vector (e := B.e) z
       obtain rfl : B.π (MixedShimura2.tau2 T) = c := (hDiffZero _ _ d).1 ((Submodule.sub_mem_iff_left _ (i0 o)).1 hLower)
@@ -85,7 +85,7 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
     rw [LinearGroup.SubmoduleModel.arithmeticAction_baseChangePointMap hFactorEq, a3] at e1
     rw [realMatrix_one_mulVec] at e2
     refine ⟨p, n, ?_, projectively_equivalent_trans (orthogonal_arithmeticAction x _ three_pos dvd_rfl (paired_point_mem_domain n) (LinearGroup.roundedWeight_le_scaled base_ad_cube_mul_vec d2)) ⟨t', t1, e2⟩⟩
-    rw [show z.1 = commutatorPreimage_eq (MixedShimura2.degree_le_of_bounded_shear 𝒟.α u) w from funext e]
+    rw [show z.1 = commutatorPreimage_eq (MixedShimura2.monomialMap 𝒟.α u) w from funext e]
     exact proportional_product (proportional_homogeneous_monomials hN (projectively_equivalent_symm p1)) (projectively_equivalent_trans (orthogonal_arithmeticAction x _ m0 base_ad_cube_mul_vec n.2 d3) ⟨s', s1, e1⟩)
   · rintro ⟨p, n, ⟨s, s0, e1⟩, t, t0, e2⟩
     refine ⟨MixedShimura2.co M p.1, (S.C B.E).θ M (B.flipFirstBlock p), s • (S.C B.D).θ M p.2, ⟨_, ThetaConjugacy.mem_orbit_hull ((W _).2 ⟨p, n, rfl⟩), 1, one_ne_zero, (one_smul _ _).symm⟩,

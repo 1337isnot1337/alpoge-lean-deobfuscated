@@ -91,7 +91,7 @@ theorem homogeneous_of_dvd_level (h : D.IsAutomorphicForm M k f) (d : M ∣ M') 
   exact ⟨a, fun i j => (Int.natCast_dvd_natCast.2 d).trans (b i j)⟩
 
 variable (D) in
-def first_height_le_second_height : Subalgebra ℂ (Vec2 D.n ℝ → ℂ) where
+def holomorphicAtIdentitySubalgebra : Subalgebra ℂ (Vec2 D.n ℝ → ℂ) where
   carrier := {f | D.IsHolomorphicAtIdentity f}
   mul_mem' := fun ⟨φ, a, b⟩ ⟨φ', a', b'⟩ => ⟨φ * φ', a.mul a', fun y hy => congrArg₂ (· * ·) (b y hy) (b' y hy)⟩
   add_mem' := fun ⟨φ, a, b⟩ ⟨φ', a', b'⟩ => ⟨φ + φ', a.add a', fun y hy => congrArg₂ (· + ·) (b y hy) (b' y hy)⟩
@@ -99,9 +99,9 @@ def first_height_le_second_height : Subalgebra ℂ (Vec2 D.n ℝ → ℂ) where
 theorem analytic_eval {σ K : Type} [CommRing K] (φ : K →+* ℂ) {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (P : MvPolynomial σ K) :
     D.IsHolomorphicAtIdentity fun y => eval₂ φ (u y) P := by
   induction P using MvPolynomial.induction_on with
-  | C r => simpa using (show D.IsHolomorphicAtIdentity fun _ => φ r from (first_height_le_second_height D).algebraMap_mem _)
-  | add p q hp hq => simp only [eval₂_add]; exact (first_height_le_second_height D).add_mem hp hq
-  | mul_X p o hp => simp only [eval₂_mul, eval₂_X]; exact (first_height_le_second_height D).mul_mem hp (h o)
+  | C r => simpa using (show D.IsHolomorphicAtIdentity fun _ => φ r from (holomorphicAtIdentitySubalgebra D).algebraMap_mem _)
+  | add p q hp hq => simp only [eval₂_add]; exact (holomorphicAtIdentitySubalgebra D).add_mem hp hq
+  | mul_X p o hp => simp only [eval₂_mul, eval₂_X]; exact (holomorphicAtIdentitySubalgebra D).mul_mem hp (h o)
 
 variable (D) in
 structure complementDigitSum (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ) : Prop where
@@ -140,19 +140,19 @@ theorem complementDigitSum.hAnalytic2 (h : D.IsHolomorphicAtIdentity f) : Analyt
 theorem complementDigitSum.continuous_level_four_map (h : D.IsHolomorphicAtIdentity f) : ContinuousOn f D.X := by
   exact ((c.holomorphic.1 h).continuousOn.comp c.cc fun y hy => (c.inv y hy).1).congr fun y hy => congrArg f (c.inv y hy).2.symm
 theorem complementDigitSum.derivation_eq_deriv_line (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) (f : Vec2 D.n ℝ → ℂ) :
-    posDef_succ_smul_sub_of_form_le D (β i) f y = deriv (fun s : ℂ => f (point2 D β (cd y + s • Pi.single i 1))) 0 := by
-  simp [posDef_succ_smul_sub_of_form_le, point2, add_smul, Finset.sum_add_distrib, c.co y hy, Pi.single_apply, ite_smul]
+    directionalDeriv D (β i) f y = deriv (fun s : ℂ => f (point2 D β (cd y + s • Pi.single i 1))) 0 := by
+  simp [directionalDeriv, point2, add_smul, Finset.sum_add_distrib, c.co y hy, Pi.single_apply, ite_smul]
 theorem complementDigitSum.hasDerivAt_coord (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) (h : DifferentiableAt ℂ (fun v => f (point2 D β v)) (cd y)) :
     HasDerivAt (fun s : ℂ => f (point2 D β (cd y + s • Pi.single i 1)))
       (fderiv ℂ (fun v => f (point2 D β v)) (cd y) (Pi.single i 1)) 0 := by
   exact h.hasFDerivAt.hasLineDerivAt (Pi.single i 1)
 theorem complementDigitSum.coordinateTransformDerivatives (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) :
-    posDef_succ_smul_sub_of_form_le D (β i) f y = fderiv ℂ (fun v => f (point2 D β v)) (cd y) (Pi.single i 1) := by
+    directionalDeriv D (β i) f y = fderiv ℂ (fun v => f (point2 D β v)) (cd y) (Pi.single i 1) := by
   rw [c.derivation_eq_deriv_line hy, (c.hasDerivAt_coord hy i (c.hAnalytic2 h _ (c.inv y hy).1).differentiableAt).deriv]
 theorem complementDigitSum.hasDerivAt_coordinate_shift (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) :
-    HasDerivAt (fun s : ℂ => f (point2 D β (cd y + s • Pi.single i 1))) (posDef_succ_smul_sub_of_form_le D (β i) f y) 0 := by
+    HasDerivAt (fun s : ℂ => f (point2 D β (cd y + s • Pi.single i 1))) (directionalDeriv D (β i) f y) 0 := by
   exact c.coordinateTransformDerivatives h hy i ▸ c.hasDerivAt_coord hy i (c.hAnalytic2 h _ (c.inv y hy).1).differentiableAt
-theorem complementDigitSum.derivation_congr (e : ∀ y ∈ D.X, f y = g y) (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) : posDef_succ_smul_sub_of_form_le D (β i) f y = posDef_succ_smul_sub_of_form_le D (β i) g y := by
+theorem complementDigitSum.derivation_congr (e : ∀ y ∈ D.X, f y = g y) (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) : directionalDeriv D (β i) f y = directionalDeriv D (β i) g y := by
   rw [c.derivation_eq_deriv_line hy, c.derivation_eq_deriv_line hy]
   refine EventuallyEq.deriv_eq ?_
   have : Tendsto (fun s : ℂ => cd y + s • (Pi.single i 1 : Fin (domainComplexDimension D) → ℂ)) (𝓝 0) (𝓝 (cd y)) :=
@@ -160,28 +160,28 @@ theorem complementDigitSum.derivation_congr (e : ∀ y ∈ D.X, f y = g y) (hy :
   filter_upwards [this.eventually (c.op.mem_nhds (c.inv y hy).1)] with s hs
   exact e _ (c.mem _ hs).1
 theorem complementDigitSum.derivation_eval_poly {σ : Type} [Fintype σ] {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (P : MvPolynomial σ ℂ) (hy : y ∈ D.X)
-    (i : Fin (domainComplexDimension D)) : posDef_succ_smul_sub_of_form_le D (β i) (fun x => eval (u x) P) y = ∑ o, eval (u y) (pderiv o P) * posDef_succ_smul_sub_of_form_le D (β i) (u · o) y := by
+    (i : Fin (domainComplexDimension D)) : directionalDeriv D (β i) (fun x => eval (u x) P) y = ∑ o, eval (u y) (pderiv o P) * directionalDeriv D (β i) (u · o) y := by
   rw [c.derivation_eq_deriv_line hy, (hasDerivAt_mvPolynomial_eval (z := fun s => u (point2 D β (cd y + s • Pi.single i 1))) (fun o => c.hasDerivAt_coordinate_shift (h o) hy i) P).deriv,
     zero_smul, add_zero, (c.inv y hy).2]
 theorem complementDigitSum.posDef_map_mul (h : D.IsHolomorphicAtIdentity f) (h' : D.IsHolomorphicAtIdentity g) (hy : y ∈ D.X) (i : Fin (domainComplexDimension D)) :
-    posDef_succ_smul_sub_of_form_le D (β i) (fun x => f x * g x) y = f y * posDef_succ_smul_sub_of_form_le D (β i) g y + g y * posDef_succ_smul_sub_of_form_le D (β i) f y := by
+    directionalDeriv D (β i) (fun x => f x * g x) y = f y * directionalDeriv D (β i) g y + g y * directionalDeriv D (β i) f y := by
   rw [c.derivation_eq_deriv_line hy, ((c.hasDerivAt_coordinate_shift h hy i).fun_mul (c.hasDerivAt_coordinate_shift h' hy i)).deriv, zero_smul, add_zero, (c.inv y hy).2]
   ring
 theorem complementDigitSum.derivation_linear_combination {σ : Type} [Fintype σ] {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (a : σ → ℂ) (hy : y ∈ D.X)
-    (i : Fin (domainComplexDimension D)) : posDef_succ_smul_sub_of_form_le D (β i) (fun x => ∑ o, a o * u x o) y = ∑ o, a o * posDef_succ_smul_sub_of_form_le D (β i) (u · o) y := by
+    (i : Fin (domainComplexDimension D)) : directionalDeriv D (β i) (fun x => ∑ o, a o * u x o) y = ∑ o, a o * directionalDeriv D (β i) (u · o) y := by
   rw [c.derivation_eq_deriv_line hy, (HasDerivAt.fun_sum fun o _ => (c.hasDerivAt_coordinate_shift (h o) hy i).const_mul (a o)).deriv]
-theorem complementDigitSum.holomorphic_derivation (h : D.IsHolomorphicAtIdentity f) (i : Fin (domainComplexDimension D)) : D.IsHolomorphicAtIdentity (posDef_succ_smul_sub_of_form_le D (β i) f) := by
+theorem complementDigitSum.holomorphic_derivation (h : D.IsHolomorphicAtIdentity f) (i : Fin (domainComplexDimension D)) : D.IsHolomorphicAtIdentity (directionalDeriv D (β i) f) := by
   refine c.holomorphic.2 ((((c.hAnalytic2 h).fderiv.differentiableOn).clm_apply (differentiableOn_const (Pi.single i 1))).congr fun v hWitness => ?_)
   rw [c.coordinateTransformDerivatives h (c.mem v hWitness).1, (c.mem v hWitness).2]
 theorem complementDigitSum.wronskian_linear_combination {κ : Type} [Fintype κ] {z : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsHolomorphicAtIdentity (z · i)) (A : Fin (domainComplexDimension D + 1) → κ → ℂ)
-    (hy : y ∈ D.X) : local_constancy_of_analytic_ring D β (fun x j => ∑ i, A j i * z x i) y =
-      ∑ J : Fin (domainComplexDimension D + 1) → κ, (∏ j, A j (J j)) * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y := by
-  refine Eq.trans ?_ (det_cons_linear_combination A (z y) fun i a => posDef_succ_smul_sub_of_form_le D (β a) (z · i) y)
-  simp only [local_constancy_of_analytic_ring, dyadicScale, c.derivation_linear_combination h _ hy]
+    (hy : y ∈ D.X) : directionalJetDet D β (fun x j => ∑ i, A j i * z x i) y =
+      ∑ J : Fin (domainComplexDimension D + 1) → κ, (∏ j, A j (J j)) * directionalJetDet D β (fun x => z x ∘ J) y := by
+  refine Eq.trans ?_ (det_cons_linear_combination A (z y) fun i a => directionalDeriv D (β a) (z · i) y)
+  simp only [directionalJetDet, dyadicScale, c.derivation_linear_combination h _ hy]
 theorem complementDigitSum.wronskian_mul {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hg : D.IsHolomorphicAtIdentity g) (hy : y ∈ D.X) :
-    local_constancy_of_analytic_ring D β (fun x j => g x * s x j) y = g y ^ (domainComplexDimension D + 1) * local_constancy_of_analytic_ring D β s y := by
-  refine Eq.trans ?_ (det_cons_scale_shear (g y) (fun a => posDef_succ_smul_sub_of_form_le D (β a) g y) (s y) fun j a => posDef_succ_smul_sub_of_form_le D (β a) (s · j) y)
-  simp only [local_constancy_of_analytic_ring, dyadicScale, c.posDef_map_mul hg (h _) hy]
+    directionalJetDet D β (fun x j => g x * s x j) y = g y ^ (domainComplexDimension D + 1) * directionalJetDet D β s y := by
+  refine Eq.trans ?_ (det_cons_scale_shear (g y) (fun a => directionalDeriv D (β a) g y) (s y) fun j a => directionalDeriv D (β a) (s · j) y)
+  simp only [directionalJetDet, dyadicScale, c.posDef_map_mul hg (h _) hy]
 theorem complementDigitSum.modelPoint {ι : Type} [Countable ι] (F : ι → Vec2 D.n ℝ → ℂ) (h : ∀ i, D.IsHolomorphicAtIdentity (F i)) :
     ∃ y ∈ D.X, ∀ i, F i y = 0 → ∀ x ∈ D.X, F i x = 0 := by
   have := c.op.locallyCompactSpace

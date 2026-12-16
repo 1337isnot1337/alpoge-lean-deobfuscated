@@ -72,13 +72,13 @@ theorem abs2 (hSmallPoints : MultiplicityEstimate) (hHomogeneous12 : gradedModul
   have t1 : (1 : ℝ) ≤ k + j + 1 := le_add_of_nonneg_left (by positivity)
   have hOneLeY8 : 1 ≤ Y ^ 2 := by nlinarith
   have one : ∀ i, ∃ (ρ : ℕ) (Λ : ModularFunctionAlgebra D M w →ₗ[ℂ] Fin ρ → ℂ), (ρ : ℝ) ≤ d' i * ((k + j + 1) * Y ^ 2) ^ domainComplexDimension D ∧ ∀ r ∈ Point3 M w Γ k,
-      Λ r = 0 → ∀ y ∈ D.scheme_bound_of_auxiliary_inputs (U i) (x₀ i), evalAtOne3 (aeval x 𝔇) y ≠ 0 → Transfer4.IsAdaptedPoint D (evalAtOne3 r) y j := fun i => by
-    by_cases e : ∃ y ∈ D.scheme_bound_of_auxiliary_inputs (U i) (x₀ i), evalAtOne3 (aeval x 𝔇) y ≠ 0
+      Λ r = 0 → ∀ y ∈ D.subspaceSlice (U i) (x₀ i), evalAtOne3 (aeval x 𝔇) y ≠ 0 → Transfer4.IsAdaptedPoint D (evalAtOne3 r) y j := fun i => by
+    by_cases e : ∃ y ∈ D.subspaceSlice (U i) (x₀ i), evalAtOne3 (aeval x 𝔇) y ≠ 0
     swap
     · exact ⟨0, 0, by rw [Nat.cast_zero]; positivity, fun _ _ _ y a b => absurd ⟨y, a, b⟩ e⟩
     obtain ⟨J, hFirstCond, hSum8⟩ := tan D Γ M w Ξ Y s 𝔇 β h x δ down2 c dl hBreakpoints _ _ (hWitnessRelation i).1 e
-    obtain ⟨𝔭, hp⟩ : ∃ 𝔭 : Ideal (ModularFunctionAlgebra D M w), ∀ r, r ∈ 𝔭 ↔ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs (U i) (x₀ i), evalAtOne3 r y = 0 :=
-      ⟨⨅ y : D.scheme_bound_of_auxiliary_inputs (U i) (x₀ i), RingHom.ker (evalAlgHom4 ⟨y.1, y.2.1⟩ 1), fun r => Ideal.mem_iInf.trans
+    obtain ⟨𝔭, hp⟩ : ∃ 𝔭 : Ideal (ModularFunctionAlgebra D M w), ∀ r, r ∈ 𝔭 ↔ ∀ y ∈ D.subspaceSlice (U i) (x₀ i), evalAtOne3 r y = 0 :=
+      ⟨⨅ y : D.subspaceSlice (U i) (x₀ i), RingHom.ker (evalAlgHom4 ⟨y.1, y.2.1⟩ 1), fun r => Ideal.mem_iInf.trans
         ⟨fun a y b => (subst_computed_eq_eval_one b.1 r).trans (a ⟨y, b⟩), fun a y => (subst_computed_eq_eval_one y.2.1 r).symm.trans (a y y.2)⟩⟩
     obtain ⟨Λ, hΛ⟩ := hSmallPoints _ _ x δ 𝔇 _ hBreakpoints 𝔭 J (fun k => d' i * (w * k + 1) ^ D.hFinMod (U i) (x₀ i)) (fun a b l => by dsimp only; gcongr)
       (fun k g a b c l => (hp _).2 (hSum8 k g a (fun y u => ⟨(hp _).1 b y u, fun l v => (hp _).1 (c l v) y u⟩) l))

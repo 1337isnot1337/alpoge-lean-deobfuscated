@@ -14,7 +14,7 @@ namespace PureShimura2.LatticeModel.K
 open Matrix Datum2 Filter
 open L (cast_integral_matrix_mul cast_integral_matrix_inv_products cast_integral_matrix_one)
 open Transfer4 (logT Eqv queryKey Lower2)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {p d d' M n : ℕ} {α β : SquareMatrix D.n ℚ} {a b k : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {q : PrimesAwayFromP p}
 theorem mem_all_valuation_iff_integral {α : SquareMatrix n ℚ} : (∀ i j, (d * α i j).den = 1) ↔ ∃ A, queryKey A = (d : ℚ) • α :=
   ⟨fun h => ⟨of fun i j => (d * α i j).num, Matrix.ext fun i j => Rat.coe_int_num_of_den_eq_one (h i j)⟩,
@@ -44,9 +44,9 @@ theorem castGL_mul (γ δ : IntGL n) : castMap2 (γ * δ) = castMap2 γ * castMa
 theorem castGL_inv (γ : IntGL n) : (castMap2 γ)⁻¹ = castMap2 γ⁻¹ := inv_eq_right_inv (cast_integral_matrix_inv_products γ).1
 theorem mulVec_castInt_eq (γ : IntGL D.n) (y : Vec2 D.n ℝ) : translateWitt (castMap2 γ) y = act2 γ y :=
   congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
-theorem complexCast_castInt (γ : IntGL n) : criterion_of_coordinate_denominators (castMap2 γ) = γ.1.map (Int.cast : ℤ → ℂ) := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem rat_cast_int_matrix_mulVec (α β : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
-theorem rat_cast_single_one : criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
+theorem complexCast_castInt (γ : IntGL n) : ratMatrixToComplex (castMap2 γ) = γ.1.map (Int.cast : ℤ → ℂ) := Matrix.ext fun _ _ => Rat.cast_intCast _
+theorem rat_cast_int_matrix_mulVec (α β : SquareMatrix n ℚ) : ratMatrixToComplex (α * β) = ratMatrixToComplex α * ratMatrixToComplex β := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem rat_cast_single_one : ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
 theorem height_of_mem_congruence {γ : IntGL D.n} (h : γ ∈ D.level2 M) : IsBoundedIsogeny D D 1 (castMap2 γ) := by
   have k : ∀ γ ∈ D.level2 M, D.Hom D (castMap2 γ) := fun γ h => ((L.canonical_heights_holds3 D M).2 γ (mem_principalCongruence_iff.1 h).1).2.2
   rw [absoluteHeight_iff, castGL_inv, Nat.cast_one, one_smul, one_smul]

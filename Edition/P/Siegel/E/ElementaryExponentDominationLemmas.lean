@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 
@@ -132,7 +132,7 @@ theorem zilber_pink2 : TaggedIndexAssembly := by
   have hsa : ∀ v ∈ heightSubmodule g, ∀ δ : SubFamily g, act2 δ.1 (sym v) ∈ siegelProof g := fun v hWitness δ => by
     rw [← sym_action_eq hSum δ v hWitness]
     exact ((hSum g).2.2.2 δ v hWitness).2.1
-  have hMapValid : (a₀.map (blockComponent3 false)).bounded_descent_of_flatness :=
+  have hMapValid : (a₀.map (blockComponent3 false)).IsAnalyticDisc :=
     (((ch _ 0 a₀ hValid).1 a₀ ⟨fun _ => a₀, rfl, rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩).2.2 g _ (han false _)
       (hpr false)).1
   refine ⟨r, y, T₀.card, β, remaining_condition, fun i => ⟨T i, hT i⟩, _, a₀.map (blockComponent3 false), fun j => sym (blockComponent3 j (a₀.β 0)),

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.L Filter Topology
 open Transfer4 (CoordDual digitIndex logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}
 
@@ -168,7 +168,7 @@ theorem ord2 (alg : ThetaAlgebraicityFromTorsion) (algRoot : CharacterizationSta
   obtain ⟨x, x1, ω, β₀, hOmegaProp, hBetaProp, hConstructionAux, hLevelWitness⟩ := hConstruction D p U t P.y (2 * N) Z.y _ k h3 G fun M l => by
     have cl := fun U y o => (algRoot D M _ _ _ l.1 l.2.1 (C.base M l.1 l.2.1).1 _).1
       (alg D M _ _ _ l.1 l.2.1 (C.base M l.1 l.2.1).1 U y o).1.1
-    have hSubsetOrbit : ∀ S : Set (Vec2 D.n ℝ), S ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) S := fun S z a => ⟨1, one_mem _, z, a, (EntrywiseAnalyticAt.P.arithmeticAction_one_apply z).symm⟩
+    have hSubsetOrbit : ∀ S : Set (Vec2 D.n ℝ), S ⊆ orbitSet (D.level2 M) S := fun S z a => ⟨1, one_mem _, z, a, (EntrywiseAnalyticAt.P.arithmeticAction_one_apply z).symm⟩
     obtain ⟨x, F, a₂⟩ := (p1 M _ P _ _ l (a₁ M)).2.1 V hVAux.1 hVAux.2.2.2.2.2.2.1
     obtain ⟨x', F', a₃⟩ := (p1 M _ Z _ _ l (a₄ M)).2.1 V' (((red _ _).2 ((red _ _).2 u₄.1).1).2.1 _ (.inl u₃.1))
       u₃.2.2.2.2.2.2.1
@@ -190,7 +190,7 @@ theorem ord2 (alg : ThetaAlgebraicityFromTorsion) (algRoot : CharacterizationSta
     obtain ⟨z, hzMem, rfl⟩ := hTransport.ge hzMem2
     exact ⟨z, hzMem, _, mul_mem_diagonalEqualizer_of_congruence fact_prime hAlphaProp hEpsProp hDeltaProp, by rw [hzEq, mul_assoc, rational_action_mul, mulVec_castInt_eq]; rfl⟩
   have hkAux := gen_inv_mul h3 k.1
-  refine ⟨x, x1, ω, _, Z.E * criterion_of_coordinate_denominators β₀, levelSet_mul_mem (levelSet_inv_mem h3 k) (padic_mem_levelSet_of_pPower hOmegaProp.1 (eqv_of_congr three_pos (congruentMod_iff_entry_bounds.2 fun q => by
+  refine ⟨x, x1, ω, _, Z.E * ratMatrixToComplex β₀, levelSet_mul_mem (levelSet_inv_mem h3 k) (padic_mem_levelSet_of_pPower hOmegaProp.1 (eqv_of_congr three_pos (congruentMod_iff_entry_bounds.2 fun q => by
     rw [adelic_map_one]; exact (congruentMod_iff_entry_bounds.1 hOmegaProp.2 q).trans (congruentMod_iff_entry_bounds.1 k.2.1 q)))), hConstructionAux, ⟨β₀, hOmegaProp.1, hBetaProp, by
       rw [inv_eq_right_inv (B := auxWidth p β₀⁻¹ * Z.a) (by rw [mul_assoc, ← mul_assoc (auxWidth p β₀), padic_mul_inv_of_admissible hOmegaProp.1, one_mul, hkAux]),
         ← mul_assoc, padic_mul_inv_of_admissible hOmegaProp.1, one_mul], rfl⟩, fun M l => ⟨(hLevelWitness M l).1, fun E hE => ?_⟩⟩

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 
@@ -30,8 +30,8 @@ theorem scheme_shift_by_four {F : Type} [CommRing F] {l : ℤ} {ζ : ℤ → F} 
     ∃ j, u (l • (b + (4 : ℤ) • k)) = ζ j * u (l • b) :=
   ⟨_, by rw [← S.remaining_condition (l • b) k]; congr 1; module⟩
 theorem theta_scaled_eq_char (hM : 0 < M) {l : ℕ} (hl : 0 < l) {c : LayeredIndex g M} {b : AuxVar2 g} (h : ∀ i, 4 * ((c i : ℕ) : ℤ) = M * b i)
-    (τ : CoordinateFamily g) : hShiftIndep2 (2 * l) τ ((l : ℤ) • b) = bound_of_combined_polynomial_families M τ c := by
-  rw [hShiftIndep2, bound_of_combined_polynomial_families]; congr 1; ext i
+    (τ : CoordinateFamily g) : hShiftIndep2 (2 * l) τ ((l : ℤ) • b) = thetaConstantAtLevel M τ c := by
+  rw [hShiftIndep2, thetaConstantAtLevel]; congr 1; ext i
   have : (4 : ℚ) * (c i : ℕ) = M * b i := by exact_mod_cast h i
   simp only [Pi.smul_apply, smul_eq_mul]
   push_cast; field_simp; linear_combination -this
@@ -41,7 +41,7 @@ theorem theta_scheme_of_siegel (H : AdaptedProfileScheme) {l : ℕ} (hl : 0 < l)
     Scheme2 (2 * (l : ℤ)) (intToComplex (2 * l)) (hShiftIndep2 (2 * l) τ) ∧ arithmeticSubgroup (2 * (l : ℤ)) (hShiftIndep2 (2 * l) τ) := H g (2 * l) (by omega) τ hτ
 theorem thetaRatio_scheme (H : AdaptedProfileScheme) {l : ℕ} (hl : 0 < l) (c₀ : LayeredIndex g M) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) :
     Scheme2 (2 * (l : ℤ)) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ) := by
-  have : modular_uniform_below_budget l c₀ τ = fun a => (bound_of_combined_polynomial_families M τ c₀)⁻¹ * hShiftIndep2 (2 * l) τ a := by ext a; rw [modular_uniform_below_budget, div_eq_inv_mul]
+  have : modular_uniform_below_budget l c₀ τ = fun a => (thetaConstantAtLevel M τ c₀)⁻¹ * hShiftIndep2 (2 * l) τ a := by ext a; rw [modular_uniform_below_budget, div_eq_inv_mul]
   rw [this]; exact ValuationGaloisDescent.scheme_const_mul (theta_scheme_of_siegel H hl hτ).1 _
 theorem roots_integral_of_char_values {F : Type} [Field F] (hM : 0 < M) (h4 : 4 ∣ M) {l : ℤ} (hl : l ≠ 0) {ζ : ℤ → F} {u : AuxVar2 g → F}
     (S : Scheme2 (2 * l) ζ u) (s : Set F)
@@ -137,10 +137,10 @@ theorem exists_limit_along_imag_axis (pu : AlgebraicFunctionHasExpOrder) (h : is
   · refine ⟨0, tendsto_const_nhds.congr' ((tendsto_mul_I.eventually eventually_mem_upperHalfPlane_comap_im).mono fun t ht => ?_)⟩
     by_contra e; exact h0 ⟨_, ht, Ne.symm e⟩
 end
-theorem sym_of_isSymm {τ : CoordinateFamily g} (h : τ.IsSymm) : sym (projective_chart_result_of_embedding τ) = τ := by
-  ext i j; simp only [sym, projective_chart_result_of_embedding, of_apply]; split_ifs
+theorem sym_of_isSymm {τ : CoordinateFamily g} (h : τ.IsSymm) : sym (upperTriangularCoords τ) = τ := by
+  ext i j; simp only [sym, upperTriangularCoords, of_apply]; split_ifs
   exacts [rfl, h.apply i j]
-theorem chart_sym (v : Point3 g) : projective_chart_result_of_embedding (sym v) = v := by ext p; simp [sym, projective_chart_result_of_embedding, p.2]
+theorem chart_sym (v : Point3 g) : upperTriangularCoords (sym v) = v := by ext p; simp [sym, upperTriangularCoords, p.2]
 theorem tendsto_theta_along_imag (canonical_height_bound_proof : jacobianIdentity) {β : ℂ → Point3 g} {b : Point3 g} (h : HasTaggedMatrixLimit β b) (x : SymplecticIndex g → ℚ) :
     Tendsto (fun t : ℝ => exceptionRateNNReal (sym (β (t * I))) x) atTop (𝓝 (exceptionRateNNReal (sym b) x)) :=
   (canonical_height_bound_proof g x b h.1).continuousAt.tendsto.comp h.2

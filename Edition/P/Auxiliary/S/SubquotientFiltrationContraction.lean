@@ -43,18 +43,18 @@ private theorem ContractiveSupHom.app_product_le (π : ContractiveSupHom M N) {J
     ((π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ (h j)))
 private theorem ContractiveSupHom.app_data_component_le (π : ContractiveSupHom M N) {k : ℕ} {D : Data2 M k} {D' : Data2 N k} (hg : D'.g = D.g)
     (hR : D'.R = D.R) (hz : ∀ v a, π.app Unit ((D.z v).step a) ≤ (D'.z v).step a) (e e' : ℕ) :
-    π.app _ (D.product_le_saturatedFamily e e') ≤ D'.product_le_saturatedFamily e e' := by
+    π.app _ (D.shiftPreimageFamily e e') ≤ D'.shiftPreimageFamily e e' := by
   have hl : D'.productPolynomial_mul = D.productPolynomial_mul := by simp only [Data2.productPolynomial_mul, hg, hR]
   have hTotalRadiusEq : D'.degree2 = D.degree2 := by simp only [Data2.degree2, hR]
-  unfold Data2.product_le_saturatedFamily
+  unfold Data2.shiftPreimageFamily
   rw [hl, hTotalRadiusEq]
   refine (π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ ?_)
-  unfold Data2.product_le_shiftSpan
+  unfold Data2.shiftSpan
   rw [π.app_iSup]
   refine iSup_mono fun i => ?_
   rw [π.mapComm]
   refine SubmoduleModel.Sub.map_mono2 _ ?_
-  unfold Data2.product_le_sections
+  unfold Data2.sectionSubmodule
   refine le_iInf fun v => ((π.app _).mono (iInf_le _ v)).trans ?_
   rw [π.mapComm, hg, hR]
   exact SubmoduleModel.Sub.map_mono2 _ (π.app_product_le fun j => hz v _)

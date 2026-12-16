@@ -27,14 +27,14 @@ theorem rel_inv (hx : x ∈ D.X) (a : N.isAutomorphismMatrix D u) (t : N.movesTo
   (rational_action_mul idealUnit hx a (inv_mem2 a) t).2 (by rw [nonsing_inv_mul _ a.1]; exact rel_one_refl hx)
 include cn hcLe2 K
 theorem slash_slash_eq_slash_mul_of_moves (hx : x ∈ D.X) (a : N.isAutomorphismMatrix D u) (b : N.isAutomorphismMatrix D m) (t : N.movesTo D u x y) (t' : N.movesTo D m y z) :
-    effective_etale_lifting_of_growth D u w (effective_etale_lifting_of_growth D m w f) x = effective_etale_lifting_of_growth D (m * u) w f x := by
-  rw [effective_etale_lifting_of_growth, effective_etale_lifting_of_growth, effective_etale_lifting_of_growth, (hcLe2 D K u a x hx y t).1, (hcLe2 D K m b y t.1 z t').1,
+    weightedPullback D u w (weightedPullback D m w f) x = weightedPullback D (m * u) w f x := by
+  rw [weightedPullback, weightedPullback, weightedPullback, (hcLe2 D K u a x hx y t).1, (hcLe2 D K m b y t.1 z t').1,
     (hcLe2 D K _ (mul_mem6 b a) x hx z ((rational_action_mul idealUnit hx a b t).1 t')).1, ((cn D).1 u a x hx y t).2.1 m, mul_pow, div_div]
 end
 section
 include cn hcLe2 K
-theorem complexSlash_eq_realSlash (a : hasFamilySizeWithAdvice D g) (hx : x ∈ D.X) : effective_etale_lifting_of_growth D (g.map ofReal) w f x = certificateBoxes D g w f x := by
-  rw [effective_etale_lifting_of_growth, (hcLe2 D K _ (isAutomorphism_ofReal_of_good a) x hx _ (((cn D).2.1 g a).2 x hx)).1, certificateBoxes]
+theorem complexSlash_eq_realSlash (a : hasFamilySizeWithAdvice D g) (hx : x ∈ D.X) : weightedPullback D (g.map ofReal) w f x = certificateBoxes D g w f x := by
+  rw [weightedPullback, (hcLe2 D K _ (isAutomorphism_ofReal_of_good a) x hx _ (((cn D).2.1 g a).2 x hx)).1, certificateBoxes]
 theorem eventually_movesTo_mem_open (a : hasFamilySizeWithAdvice D g) {T W} (t : IsCompact T) (hTSubset2 : T ⊆ D.X) (o : PolynomialAction D W) (h : ∀ x ∈ T, g *ᵥ x ∈ W) :
     ∀ᶠ m in 𝓝 (g.map ofReal), N.isAutomorphismMatrix D m → ∀ x ∈ T, N.movesTo D m x (modularAction D m x) ∧ modularAction D m x ∈ W :=
   (t.eventually_forall_of_forall_eventually (P := fun m x => x ∈ D.X → N.isAutomorphismMatrix D m → N.movesTo D m x (modularAction D m x) ∧ modularAction D m x ∈ W)
@@ -51,11 +51,11 @@ include hBlockEnd
 theorem huSpec3 (h : K.J d k f f') : K.J d k f φ ↔ f' =ᶠ[𝓝[D.X] d.y'] φ := ((hBlockEnd D K d).2.2.2.1 k f f' h).2.2.2.1 φ
 theorem holomorphic (h : K.J d k f f') : isChartAnalyticAt D f' d.y' := ((hBlockEnd D K d).2.2.2.1 k f f' h).2.1
 theorem one2 (d : HasBoundedDuplicationModel D) (a : N.isAutomorphismMatrix D u) (hx : x ∈ D.X) (t : N.movesTo D u x y) : ∃ e : HasBoundedDuplicationModel D, e.σ = .refl ℂ ∧ e.y = x ∧ e.y' = y ∧ e.h = u ∧
-    K.lam e = 1 ∧ ∀ w f, isChartAnalyticAt D f y → ∀ φ, φ =ᶠ[𝓝[D.X] x] effective_etale_lifting_of_growth D u w f → K.J e w φ f := by
+    K.lam e = 1 ∧ ∀ w f, isChartAnalyticAt D f y → ∀ φ, φ =ᶠ[𝓝[D.X] x] weightedPullback D u w f → K.J e w φ f := by
   obtain ⟨e, e1, rfl, rfl, rfl, hCompat41⟩ := (hBlockEnd D K d).2.2.2.2.2.2.2.2.2 u a x hx y t
   exact ⟨e, e1, rfl, rfl, rfl, hCompat41, fun w f h φ k => (((hBlockEnd D K e).2.2.2.2.2.2.2.2.1 e1).2 w φ f).2 ⟨h, by rwa [hCompat41, one_pow, one_smul]⟩⟩
 theorem post (d : HasBoundedDuplicationModel D) (a : N.isAutomorphismMatrix D u) (hx : x ∈ D.X) (t : N.movesTo D u x d.y') : ∃ e : HasBoundedDuplicationModel D, e.σ = d.σ ∧ e.y = d.y ∧ e.y' = x ∧
-    ∀ w f f', K.J d w f f' → K.J e w f (effective_etale_lifting_of_growth D u w f') := by
+    ∀ w f f', K.J d w f f' → K.J e w f (weightedPullback D u w f') := by
   obtain ⟨b, b1, b2, first_index_card_le_two_pow_T, -, -, hBlockProp⟩ := one2 (K := K) hBlockEnd d a hx t
   obtain ⟨c, c1, c2, finiteness_branch_of_auxiliary_results, -, -, slotLabels⟩ := (hBlockEnd D K b).2.2.2.2.2.2.1
   obtain ⟨e, e1, e2, e3, -, -, -, hSpec43⟩ := (hBlockEnd D K d).2.2.2.2.2.2.2.1 c (c2.trans first_index_card_le_two_pow_T)
@@ -63,16 +63,16 @@ theorem post (d : HasBoundedDuplicationModel D) (a : N.isAutomorphismMatrix D u)
     hSpec43 w _ _ _ h ((slotLabels w _ _).1 (hBlockProp w f' (holomorphic hBlockEnd h) _ .rfl))⟩
 include cn hcLe2
 theorem pre (d : HasBoundedDuplicationModel D) {a : SquareMatrix D.n ℚ} (r : hasFamilySizeWithAdvice D (realMatrix a)) (hx : x ∈ D.X) (t : d.y = realMatrix a *ᵥ x) : ∃ e : HasBoundedDuplicationModel D, e.σ = d.σ ∧ e.y = x ∧
-    e.y' = d.y' ∧ e.h = d.h * criterion_of_coordinate_denominators D a ∧ K.lam e = K.lam d ∧ ∀ w f f', K.J d w f f' → K.J e w (certificateBoxes D (realMatrix a) w f) f' := by
+    e.y' = d.y' ∧ e.h = d.h * ratMatrixToComplex D a ∧ K.lam e = K.lam d ∧ ∀ w f f', K.J d w f f' → K.J e w (certificateBoxes D (realMatrix a) w f) f' := by
   obtain ⟨b, b1, b2, first_index_card_le_two_pow_T, hBlockProp, hTagBound2, hBlockSpec⟩ := one2 (K := K) hBlockEnd d (isAutomorphism_ofReal_of_good r) hx (((cn D).2.1 _ r).2 x hx)
   obtain ⟨e, e1, e2, e3, hSpec43, -, hCompat41, hEStep3⟩ := (hBlockEnd D K b).2.2.2.2.2.2.2.1 d (t.trans first_index_card_le_two_pow_T.symm)
   refine ⟨e, by rw [e1, b1]; rfl, e2.trans b2, e3, ?_, by rw [hCompat41, hTagBound2, map_one, one_mul], fun w f f' h => hEStep3 w _ _ _
     (hBlockSpec w f (t ▸ ((hBlockEnd D K d).2.2.2.1 w f f' h).1) _ (eventually_nhdsWithin_of_forall fun y hy => (complexSlash_eq_realSlash (K := K) cn hcLe2 r hy).symm)) h⟩
   rw [hSpec43, hBlockProp]
   exact congrArg _ (Matrix.ext fun i j => (congrArg d.σ (ofReal_ratCast _)).trans ((map_ratCast _ _).trans (ofReal_ratCast _).symm))
-theorem degree_blockSum_ge {a : SquareMatrix D.n ℚ} (r : hasFamilySizeWithAdvice D (realMatrix a)) (s : d.σ = c.σ) (t : d.y = realMatrix a *ᵥ c.y) : N.isAutomorphismMatrix D (d.h * criterion_of_coordinate_denominators D a * c.h⁻¹) ∧
-    N.movesTo D (d.h * criterion_of_coordinate_denominators D a * c.h⁻¹) c.y' d.y' ∧ ∀ w f f' φ, K.lam d ^ w = K.lam c ^ w → K.J d w f f' →
-      K.J c w (certificateBoxes D (realMatrix a) w f) φ → φ =ᶠ[𝓝[D.X] c.y'] effective_etale_lifting_of_growth D (d.h * criterion_of_coordinate_denominators D a * c.h⁻¹) w f' := by
+theorem degree_blockSum_ge {a : SquareMatrix D.n ℚ} (r : hasFamilySizeWithAdvice D (realMatrix a)) (s : d.σ = c.σ) (t : d.y = realMatrix a *ᵥ c.y) : N.isAutomorphismMatrix D (d.h * ratMatrixToComplex D a * c.h⁻¹) ∧
+    N.movesTo D (d.h * ratMatrixToComplex D a * c.h⁻¹) c.y' d.y' ∧ ∀ w f f' φ, K.lam d ^ w = K.lam c ^ w → K.J d w f f' →
+      K.J c w (certificateBoxes D (realMatrix a) w f) φ → φ =ᶠ[𝓝[D.X] c.y'] weightedPullback D (d.h * ratMatrixToComplex D a * c.h⁻¹) w f' := by
   obtain ⟨b, b1, b2, first_index_card_le_two_pow_T, hBlockProp, hTagBound2, hBlockSpec⟩ := pre (K := K) cn hcLe2 hBlockEnd d r c.ok.1 t
   obtain ⟨i, hiProp, hiCond, hiSpec, hiEq, hiAux, hiExtra⟩ := (hBlockEnd D K c).2.2.2.2.2.2.1
   obtain ⟨e, e1, e2, e3, hSpec43, -, hCompat41, hEStep3⟩ := (hBlockEnd D K i).2.2.2.2.2.2.2.1 b (b2.trans hiSpec.symm)
@@ -109,21 +109,21 @@ theorem preserves_pairing_of_additivity (hIdempotentExists : AlgebraicIdempotent
     exact (T.all Unit (fun _ => j) (fun _ => f) fun _ => h).mono fun σ a x hx => (a x hx).elim fun c b => b.1.2.1 ▸ holomorphic hBlockEnd (b.2 ())
   have ty : ∀ q ∈ shiftedVertexProduct D p ρ', Tendsto (fun σ => (d q σ).y') hProd5 (𝓝[D.X] q) := fun q m =>
     tendsto_nhdsWithin_iff.2 ⟨(T.binaryEquiv q (hcTrans m)).2.1, .of_forall fun σ => (d q σ).ok.2.1⟩
-  obtain ⟨μ, hμ⟩ : ∃ μ : SquareMatrix D.n ℚ → Vec2 D.n ℝ → (ℂ ≃+* ℂ) → SquareMatrix D.n ℂ, ∀ g q σ, (d (realMatrix g *ᵥ q) σ).h * criterion_of_coordinate_denominators D g * (d q σ).h⁻¹ = μ g q σ :=
+  obtain ⟨μ, hμ⟩ : ∃ μ : SquareMatrix D.n ℚ → Vec2 D.n ℝ → (ℂ ≃+* ℂ) → SquareMatrix D.n ℂ, ∀ g q σ, (d (realMatrix g *ᵥ q) σ).h * ratMatrixToComplex D g * (d q σ).h⁻¹ = μ g q σ :=
     ⟨_, fun _ _ _ => rfl⟩
-  have t0 : ∀ g, padicGL D g → ∀ q ∈ shiftedVertexProduct D p ρ', realMatrix g *ᵥ q ∈ shiftedVertexProduct D p ρ' → Tendsto (μ g q) hProd5 (𝓝 (criterion_of_coordinate_denominators D g)) ∧
+  have t0 : ∀ g, padicGL D g → ∀ q ∈ shiftedVertexProduct D p ρ', realMatrix g *ᵥ q ∈ shiftedVertexProduct D p ρ' → Tendsto (μ g q) hProd5 (𝓝 (ratMatrixToComplex D g)) ∧
       (∀ᶠ σ in hProd5, N.isAutomorphismMatrix D (μ g q σ) ∧ N.movesTo D (μ g q σ) (d q σ).y' (d (realMatrix g *ᵥ q) σ).y') ∧ ∀ w f, k ∣ w → TaggedMatrixRank D w f → ∀ᶠ σ in hProd5,
-        S σ w (certificateBoxes D (realMatrix g) w f) =ᶠ[𝓝[D.X] (d q σ).y'] effective_etale_lifting_of_growth D (μ g q σ) w (S σ w f) := fun g a q m m₁ => by
+        S σ w (certificateBoxes D (realMatrix g) w f) =ᶠ[𝓝[D.X] (d q σ).y'] weightedPullback D (μ g q σ) w (S σ w f) := fun g a q m m₁ => by
     have A := ((T.binaryEquiv q (hcTrans m)).1.and (T.binaryEquiv _ (hcTrans m₁)).1).mono fun σ b => And.intro (b.2.2.2.trans b.1.2.2.symm)
       (degree_blockSum_ge (K := K) cn hcLe2 hBlockEnd (hMatProp a) (b.2.1.trans b.1.1.symm) (b.2.2.1.trans (congrArg _ b.1.2.1.symm)))
-    have := ((T.binaryEquiv _ (hcTrans m₁)).2.2.1.mul_const (criterion_of_coordinate_denominators D g)).mul (ProjectionLimits.tendsto_inv_one (T.binaryEquiv q (hcTrans m)).2.2.1)
+    have := ((T.binaryEquiv _ (hcTrans m₁)).2.2.1.mul_const (ratMatrixToComplex D g)).mul (ProjectionLimits.tendsto_inv_one (T.binaryEquiv q (hcTrans m)).2.2.1)
     simp only [hμ, one_mul, mul_one] at A this
     exact ⟨this, A.mono fun σ b => ⟨b.2.1, b.2.2.1⟩, fun w f k1_2 k2 => (A.and (((T.binaryEquiv _ (hcTrans m₁)).2.2.2.1 w f k1_2 k2).and
       ((T.binaryEquiv q (hcTrans m)).2.2.2.1 w _ k1_2 (hActionPreserves k1_2 k2 a)))).mono fun σ b => b.1.2.2.2 w f _ _ (by
         obtain ⟨j, rfl⟩ := k1_2; rw [pow_mul, pow_mul, b.1.1]) b.2.1 b.2.2⟩
   have t1 : ∀ g, padicGL D g → realMatrix g *ᵥ p ∈ shiftedVertexProduct D p ρ' → ∀ O ∈ 𝓝[D.X] (realMatrix g *ᵥ p), ∀ q ∈ shiftedVertexProduct D p ρ', realMatrix g *ᵥ q ∈ shiftedVertexProduct D p ρ' → ∀ᶠ σ in hProd5,
       ∀ᶠ x in 𝓝[D.X] p, (N.movesTo D (μ g q σ) x (modularAction D (μ g q σ) x) ∧ modularAction D (μ g q σ) x ∈ O) ∧
-        ∀ i, S σ k (certificateBoxes D (realMatrix g) k (θ · i)) x = effective_etale_lifting_of_growth D (μ g q σ) k (S σ k (θ · i)) x := fun g a mp O hO q m m₁ => by
+        ∀ i, S σ k (certificateBoxes D (realMatrix g) k (θ · i)) x = weightedPullback D (μ g q σ) k (S σ k (θ · i)) x := fun g a mp O hO q m m₁ => by
     have hMatSpec := ((cn D).2.1 _ (hMatProp a)).1
     have hInvMulVecSelf : ∀ x, (realMatrix g)⁻¹ *ᵥ realMatrix g *ᵥ x = x := fun x => by rw [mulVec_mulVec, nonsing_inv_mul _ (hMatProp a).1.1, one_mulVec]
     have hAtRhoPrime := (b2 D _ (hMatSpec.2 p cm.1) ρ').1
@@ -153,7 +153,7 @@ theorem preserves_pairing_of_additivity (hIdempotentExists : AlgebraicIdempotent
       have hPowNeZeroRight := pow_ne_zero k ((cn D).1 _ hLocalBound27.1 x hx _ periodVector3.1.1).1
       refine (rational_action_mul idealUnit hx hPointwise23.1 (inv_mem2 hLocalBound27.1) hWidthBound.1.1).1 ?_
       rw [v1 _ hWidthBound.1.2 _ periodVector3.1.2 ⟨_, div_ne_zero hPowNeZeroRight hPowNeZeroLeft, funext fun i => ((div_eq_iff hPowNeZeroRight).1 ((periodVector3.2 i).symm.trans (hWidthBound.2 i))).trans (by
-        rw [effective_etale_lifting_of_growth, Pi.smul_apply, smul_eq_mul]; ring)⟩]
+        rw [weightedPullback, Pi.smul_apply, smul_eq_mul]; ring)⟩]
       exact rel_inv idealUnit hx hLocalBound27.1 periodVector3.1.1)
     rw [← mul_nonsing_inv_cancel_left (μ g p σ) (_ * _) hLocalBound27.1.1, ← mul_assoc (_⁻¹), this]
   obtain ⟨u, u1, hLeMul3, hDvdEventually⟩ := ar D e _ hProd5 (fun q σ => (d q σ).h) p he cm _ (o' p hmPrimeLeft).2 (fun _ b => b.1) (fun q m =>
@@ -190,8 +190,8 @@ theorem preserves_pairing_of_additivity (hIdempotentExists : AlgebraicIdempotent
     rw [Matrix.map_one _ ofReal_zero ofReal_one] at this
     exact ((u1.eventually this).and hLeMul3).mono fun σ b x hx => b.1 b.2.1 x (c2 hx)
   have zilber_pink_of_orthogonal_to_both : ∀ g, padicGL D g → realMatrix g *ᵥ p ∈ shiftedVertexProduct D p ρ' → ∀ w f, k ∣ w → TaggedMatrixRank D w f → ∀ᶠ σ in hProd5, ∀ c : HasBoundedDuplicationModel D, c.y' = p →
-      (∀ w f f', K.J (d p σ) w f f' → K.J c w f (effective_etale_lifting_of_growth D (u σ) w f')) →
-      K.J c w (certificateBoxes D (realMatrix g) w f) (certificateBoxes D (realMatrix g) w (effective_etale_lifting_of_growth D (u σ) w (S σ w f))) := fun g a m w f k1_2 k2 => by
+      (∀ w f f', K.J (d p σ) w f f' → K.J c w f (weightedPullback D (u σ) w f')) →
+      K.J c w (certificateBoxes D (realMatrix g) w f) (certificateBoxes D (realMatrix g) w (weightedPullback D (u σ) w (S σ w f))) := fun g a m w f k1_2 k2 => by
     filter_upwards [hLeMul3, hDvdEventually g a (o' _ m).2, hEventuallyAll, hEventuallyAtQ p hmPrimeLeft cm, (t0 g a p hmPrimeLeft m).2.1, (t0 g a p hmPrimeLeft m).2.2 w f k1_2 k2,
       (T.binaryEquiv p (hcTrans hmPrimeLeft)).2.2.2.1 w _ k1_2 (hActionPreserves k1_2 k2 a)] with σ v1 v2 v3 hPointwise23 hLocalBound27 v6 hEventually32 c c1 c2
     rw [huSpec3 hBlockEnd (c2 _ _ _ hEventually32), c1]
@@ -199,8 +199,8 @@ theorem preserves_pairing_of_additivity (hIdempotentExists : AlgebraicIdempotent
       ((continuous_const.matrix_mulVec continuous_id).continuousWithinAt.tendsto_nhdsWithin (hMatProp a).2).eventually (o' _ m).2,
       self_mem_nhdsWithin] with x hWidthBound periodVector3 hx
     have := ((flip_conjugate_holds D e he).2.2.2 x hx).1 _ _ v2
-    rw [← complexSlash_eq_realSlash (K := K) cn hcLe2 (hMatProp a) hx, slash_slash_eq_slash_mul_of_moves (K := K) cn idealUnit hcLe2 hx (isAutomorphism_ofReal_of_good (hMatProp a)) v1.1 (((cn D).2.1 _ (hMatProp a)).2 x hx) (v3 _ periodVector3).1, effective_etale_lifting_of_growth,
-      hWidthBound.2.1, ← effective_etale_lifting_of_growth, slash_slash_eq_slash_mul_of_moves (K := K) cn idealUnit hcLe2 hx v1.1 hLocalBound27.1 hWidthBound.1 hWidthBound.2.2.1, effective_etale_lifting_of_growth, effective_etale_lifting_of_growth, this.1, this.2]
+    rw [← complexSlash_eq_realSlash (K := K) cn hcLe2 (hMatProp a) hx, slash_slash_eq_slash_mul_of_moves (K := K) cn idealUnit hcLe2 hx (isAutomorphism_ofReal_of_good (hMatProp a)) v1.1 (((cn D).2.1 _ (hMatProp a)).2 x hx) (v3 _ periodVector3).1, weightedPullback,
+      hWidthBound.2.1, ← weightedPullback, slash_slash_eq_slash_mul_of_moves (K := K) cn idealUnit hcLe2 hx v1.1 hLocalBound27.1 hWidthBound.1 hWidthBound.2.2.1, weightedPullback, weightedPullback, this.1, this.2]
     rfl
   refine ⟨_, (o' p hmPrimeLeft).2, fun ι _ j f 𝒢 hf fg hg Q hQProp hQSpec hq => ?_⟩
   have iq : ∀ q ∈ insert p Q, q ∈ shiftedVertexProduct D p ρ' ∧ D.IsSpecialPoint q := Set.forall_mem_insert.2 ⟨⟨hmPrimeLeft, cm⟩, fun q b => ⟨hQProp b, hq q b⟩⟩
@@ -209,7 +209,7 @@ theorem preserves_pairing_of_additivity (hIdempotentExists : AlgebraicIdempotent
         (eventually_all.2 fun i => (T.binaryEquiv q (hcTrans (iq q b).1)).2.2.2.1 _ _ (dvd_mul_right k _) (hf i))),
     (eventually_all_finite fg).2 fun g b => (eventually_all.2 fun i => zilber_pink_of_orthogonal_to_both g (hg g b).1 (hg g b).2 k _ dvd_rfl (hThetaProp i)).and
       (eventually_all.2 fun i => zilber_pink_of_orthogonal_to_both g (hg g b).1 (hg g b).2 _ _ (dvd_mul_right k _) (hf i))] with σ v1 v2 v3 hPointwise23 hLocalBound27
-  refine ⟨fun y i => effective_etale_lifting_of_growth D (u σ) k (S σ k (θ · i)) y, fun i => effective_etale_lifting_of_growth D (u σ) (k * j i) (S σ (k * j i) (f i)), fun x hx => ?_⟩
+  refine ⟨fun y i => weightedPullback D (u σ) k (S σ k (θ · i)) y, fun i => weightedPullback D (u σ) (k * j i) (S σ (k * j i) (f i)), fun x hx => ?_⟩
   by_cases b : x ∈ insert p Q
   · obtain ⟨⟨hWidthBound, periodVector3, cube_apply_eq_zero, -⟩, hScaleLe4, hFirstBound18⟩ := hPointwise23 x b
     obtain ⟨c, k1_2, k2, hcProp, hcSpec⟩ := post (K := K) hBlockEnd (d x σ) v1.1 hx.1 hWidthBound

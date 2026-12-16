@@ -24,7 +24,7 @@ private def centralizerFixedLocus (t : MatrixFamily g ℚ) : Set (CoordinateFami
   {τ | τ ∈ siegelProof g ∧ ∀ A : MatrixFamily g ℚ, IsInfinitesimallySymplectic A → A * t = t * A → hcLe2 τ * toR A = toR A * hcLe2 τ}
 
 private lemma exists_lie_of_infinitesimally_symplectic (t : MatrixFamily g ℚ) (ht : IsInfinitesimallySymplectic t) : ∃ 𝔠 : Lie g, ∀ τ ∈ centralizerFixedLocus t,
-    TorsionMatrixCompatibility 𝔠 τ ∧ hcLe2 τ ∈ project2 𝔠 ∧ project2 𝔠 ⊓ lower_left_trace_eq_zero τ = ⊥ := by
+    TorsionMatrixCompatibility 𝔠 τ ∧ hcLe2 τ ∈ project2 𝔠 ∧ project2 𝔠 ⊓ anticommutingSubmodule τ = ⊥ := by
   obtain ⟨hinf, ⟨𝔰, hLieCriterion, hSubalgSpec⟩, -, hz, -⟩ := local_uniformization g
   obtain ⟨tAlg, hTAlgMem, hTCentral⟩ := hz {t}
   obtain ⟨centAlg, -, hCentralizer⟩ := hz {B | IsInfinitesimallySymplectic B ∧ B * t = t * B}
@@ -69,7 +69,7 @@ private lemma exists_lie_of_infinitesimally_symplectic (t : MatrixFamily g ℚ) 
   · refine eq_bot_iff.mpr fun Y hY => ?_
     obtain ⟨hYLeft, hYRight⟩ := Submodule.mem_inf.mp hY
     have hsum : hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
-      simpa only [lower_left_trace_eq_zero, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
+      simpa only [anticommutingSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
         LinearMap.mulRight_apply] using hYRight
     rw [← hcomm Y hYLeft, ← two_smul ℝ] at hsum
     have h0 : hcLe2 τ * Y = 0 := (smul_eq_zero.mp hsum).resolve_left two_ne_zero
@@ -94,8 +94,8 @@ theorem special_points_countable_and_degenerate : SpecialPointsCountableRigid :=
     obtain ⟨hTauMem, hcx, hbot⟩ := hCenter3 τ hτ
     obtain ⟨hCompatibility, hTauAux, -⟩ := (block_lie_products_holds g τ).2.2.2 hτ.1
     obtain ⟨-, -, -, h4, -⟩ := locus_structure_properties g 𝔠 τ hTauMem
-    have hSubsetBot : scheme_bound_of_auxiliary_inputs 𝔠 τ ⊆ scheme_bound_of_auxiliary_inputs ⊥ τ := (h4 ⊥ hCompatibility).1.mpr (by rw [hbot]; exact bot_le)
-    have hmem : τ' ∈ scheme_bound_of_auxiliary_inputs 𝔠 τ := ⟨hτ'.1, Submodule.sub_mem _ (hCenter3 τ' hτ').2.1 hcx⟩
+    have hSubsetBot : lieLocus 𝔠 τ ⊆ lieLocus ⊥ τ := (h4 ⊥ hCompatibility).1.mpr (by rw [hbot]; exact bot_le)
+    have hmem : τ' ∈ lieLocus 𝔠 τ := ⟨hτ'.1, Submodule.sub_mem _ (hCenter3 τ' hτ').2.1 hcx⟩
     have := hSubsetBot hmem
     rw [hTauAux, Set.mem_singleton_iff] at this
     exact this.symm
@@ -105,7 +105,7 @@ theorem special_points_countable_and_degenerate : SpecialPointsCountableRigid :=
     have hmt : partner τ ≤ 𝔠 := ((local_uniformization g).2.2.2.2 τ hs).2 𝔠 hcx
     have hrs : project2 (partner τ) ≤ project2 𝔠 :=
       Submodule.span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr hmt))
-    have heq : project2 (partner τ) ⊓ lower_left_trace_eq_zero τ = ⊥ := eq_bot_iff.mpr (hbot ▸ inf_le_inf_right _ hrs)
+    have heq : project2 (partner τ) ⊓ anticommutingSubmodule τ = ⊥ := eq_bot_iff.mpr (hbot ▸ inf_le_inf_right _ hrs)
     unfold sd hFinMod
     rw [Submodule.finrank_eq_zero.mpr heq, Nat.zero_div]
 

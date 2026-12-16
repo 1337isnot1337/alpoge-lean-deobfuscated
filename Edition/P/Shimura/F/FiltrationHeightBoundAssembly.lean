@@ -37,7 +37,7 @@ theorem main_counting_statement (a : OptimalSubvarietyInputs) (b : LieAndAnalyti
   obtain ⟨C₁, e, c1, hd⟩ := exists_bounded_filtration_vector (r := r) a b P hc
   obtain ⟨n, _, 𝔊, g1, g2⟩ := exists_cover2 (g := g) (r := r) a.G.chart2 a.G.analyticOnNhd_of_differentiableOn hM hc
   obtain ⟨n', _, targetSet2, hStepCond, hFinalProp⟩ := exists_finite_chart_cover_of_set b.aut b.relfinrank_bounds_of_orbit_card hM b.slice b.rowSchedule b.hSliceRank h3 hθ 𝔠
-  obtain ⟨m, hm⟩ : ∃ m, ∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.prod_mul_pow_eq_prod_updates U T < m := ⟨_ + _ + 1, fun U T =>
+  obtain ⟨m, hm⟩ : ∃ m, ∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.periodGraphPairRank U T < m := ⟨_ + _ + 1, fun U T =>
     ⟨Nat.lt_succ_of_le ((Submodule.finrank_le _).trans le_self_add), Nat.lt_succ_of_le ((Submodule.finrank_le _).trans le_add_self)⟩⟩
   obtain ⟨C, hC⟩ := SubringCounting.embedInterval (fun i : (n × n') × Fin m × Fin m => left_independent_input_proof (β := β) (δ := δ) a b (covered b.aut b.relfinrank_bounds_of_orbit_card (g1 i.1.1) (hStepCond i.1.2) hc)
     hc (show 0 < ε / (e + 2 : ℕ) by positivity) (i.2.1, i.2.2)) (targetSet2 := {q | IntegralChangeOfBasis P 𝔠 c q.1}) fun q h =>

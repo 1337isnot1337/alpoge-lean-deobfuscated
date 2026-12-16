@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex PureShimura2.L
-open hPowDiv2 (hPolar derivation_div_self_sub ModelDimensionFormula RankStatement LocalChartExistence)
+open hPowDiv2 (hPolar domainSeparation ModelDimensionFormula RankStatement LocalChartExistence)
 section
 variable {n : ℕ} {L : LieLattice2 n} {y b b' : Vec2 n ℝ} {N : Seminorm ℝ (Vec2 n ℝ)} {t : SquareMatrix n ℝ}
 end
@@ -69,11 +69,11 @@ theorem theta_uniform_bound_holds (hkLe3 : ModelDimensionFormula) : LocalChartEx
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (show _ ≤ (2 : ℝ) by linarith) 4) (sq_nonneg _))))
     rw [← map_sub] at u v
     rw [← m'.sq] at u
-    rw [c0, norm_sub_rev, show derivation_div_self_sub D _ _ = _ from (m'.sq _).symm]
+    rw [c0, norm_sub_rev, show domainSeparation D _ _ = _ from (m'.sq _).symm]
     exact ⟨by nlinarith [mul_le_mul_of_nonneg_left v (sq_nonneg K)],
       by nlinarith [pow_le_pow_left₀ (by positivity) hScaledNRDiffLe 2]⟩
   · obtain ⟨b, k, rfl⟩ := exists_shift_eq hx.1 hy
-    rw [c0, show derivation_div_self_sub D _ _ = _ from (m.sq _).symm] at l
+    rw [c0, show domainSeparation D _ _ = _ from (m.sq _).symm] at l
     have d0 := apply_nonneg N (twistedBlock D.L y b - y)
     have d1 : N (twistedBlock D.L y b - y) ≤ 1 := le_of_sq_le_sq_nonneg4 (by nlinarith [mul_le_mul_of_nonneg_right (show 1 ≤ K ^ 2 by nlinarith) (sq_nonneg
       (N (twistedBlock D.L y b - y)))])

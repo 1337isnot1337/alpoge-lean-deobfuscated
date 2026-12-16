@@ -77,7 +77,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   have height_mul2 : z (embed2 (C.θ 3) c₁ p₁ ∘ I) ∈ c.Ω := monoElt.2.1 ▸ v1
   obtain ⟨U, hUOpen, hLocalSpec6, hUSpec⟩ := local_relation_propagation D 3 _ _ _ three_pos dvd_rfl (first_index_card_le_two_pow_T C) c s _ I z c₁ p₁ hp₁ hGraphData monoElt.1 monoElt.2.1 n₁ monoElt.2.2
   obtain ⟨ρ, hρ, g, ind, tb⟩ := tb D c U p₁ hUOpen
-  have good : ∀ᶠ w in 𝓝 (embed2 (C.θ 3) c₁ p₁ ∘ I), AnalyticAt ℂ z w ∧ z w ∈ c.Ω ∧ (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U p₁) ∧
+  have good : ∀ᶠ w in 𝓝 (embed2 (C.θ 3) c₁ p₁ ∘ I), AnalyticAt ℂ z w ∧ z w ∈ c.Ω ∧ (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.subspaceSlice U p₁) ∧
       coefficientSpace (embed2 (C.θ 3) c₁ p₁) I (fun w => embed2 (C.θ 3) c₁ (c.pt (z w))) w ∧ C.θ 3 (c.pt (z w)) c₁ ≠ 0 ∧ ‖c.pt (z w)‖ ≤ X + 1 :=
     monoElt.1.eventually_analyticAt.and ((monoElt.1.continuousAt.eventually (c.op.1.mem_nhds height_mul2)).and (hLocalSpec6.eventually_nhds.and (monoElt.2.2.ev.and
       (((analyticAt_comp_pt hFinMod ((first_index_card_le_two_pow_T C).holomorphic c₁) monoElt.1 height_mul2).continuousAt.eventually_ne (by simpa only [monoElt.2.1, v2] using n₁)).and
@@ -99,7 +99,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   obtain ⟨y2, bas⟩ := gen hGraphData hScLeft hwDense
   have re := eq_of_mutual_frame_membership hScLeft y2
   have monoElt : hBound6 c (C.θ 3) c₁ p I z := ⟨hwAnalytic, hBijSymm, by rw [coefficientSpace, combinedVector, re]; exact sc⟩
-  have hSchemeEq : D.scheme_bound_of_auxiliary_inputs U p₁ = D.scheme_bound_of_auxiliary_inputs U p := Set.ext fun y => and_congr_right fun _ =>
+  have hSchemeEq : D.subspaceSlice U p₁ = D.subspaceSlice U p := Set.ext fun y => and_congr_right fun _ =>
     ⟨fun h => sub_sub_sub_cancel_right y p p₁ ▸ sub_mem h hLocalAt.2, fun h => sub_add_sub_cancel y p p₁ ▸ add_mem h hLocalAt.2⟩
   obtain ⟨C₁, e₁, h1, tb⟩ := tb p hLocalAt s ρ ρ' σ P
   rw [hSchemeEq] at tb hLocalSpec6
@@ -117,7 +117,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   obtain ⟨L, hANonneg11⟩ := hAFin.lv
   obtain ⟨c₀, p0, β, z', h, l, b⟩ := ex hp p1 bas L hANonneg11
   have f1 := wronskianProduct_congr (θ := C.θ 3) (g := g) (P := P) (σ := σ) (T := T) (c₁ := c₁) n
-  have hSumWeight := fun z' (b : hBound6 c (C.θ 3) c₁ p I z') γ => cutoff_congr (W := D.scheme_bound_of_auxiliary_inputs U p) f1
+  have hSumWeight := fun z' (b : hBound6 c (C.θ 3) c₁ p I z') γ => cutoff_congr (W := D.subspaceSlice U p) f1
     ((chart_lift_unique PureShimura2.Z.A.filteredWindow exists_int_lift_of_reduction (first_index_card_le_two_pow_T C) hp p1 bas monoElt b).fun_comp fun v => c.cd (act2 γ (c.pt v)))
   have hPtEq : ∀ z', hBound6 c (C.θ 3) c₁ p I z' → c.pt (z' (embed2 (C.θ 3) c₁ p ∘ I)) = p := fun z' b => b.2.1 ▸ (c.bij.2 p hp).2.1
   obtain ⟨_, _, gp, -⟩ := (cn D).2.2.2.2
@@ -129,7 +129,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   have s1 := (hu0Spec.comp_injective inj).hasSum.mul_left ((1 + ‖p‖) ^ e)
   have s2 := Summable.of_nonneg_of_le (fun γ => (hPowPos γ).le) (fun γ => hu p hp ⟨γ, roundedWeight_le_scaled (residue_zero_iff_exists_nsmul L) γ.2⟩) s1.summable
   obtain ⟨x, x1, hxSpec⟩ := eventually_deriv_bounded h ρ
-  obtain ⟨δ, j, hj, nz⟩ := local_rules pow (a := fun γ : D.level2 M => indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) (firstStageValue (C.θ 3) g P σ T c₁ n) (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I))
+  obtain ⟨δ, j, hj, nz⟩ := local_rules pow (a := fun γ : D.level2 M => indicatorOnRegion c (D.subspaceSlice U p) (firstStageValue (C.θ 3) g P σ T c₁ n) (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I))
     (μ := fun δ γ => (D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D δ⁻¹.1) (act2 γ.1 p))⁻¹ ^ (2 * e)) (B := x ^ e' * (C₀ * thetaGrowthWeight (C.θ 3) (C.𝒯 3) k (1 + 2 * T.card) p))
     (S := 2 * R * ((X + 2) * (R * (X + 2) ^ R)) ^ R) hPowPos (fun γ => by
       have := norm_cutoff_mul_le K J.1 L hANonneg11 hFinSpec l (A := standard_statement s) analyticAt_const x1 (fun j _ => hxSpec.self_of_nhds j) c₁ γ.2

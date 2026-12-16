@@ -11,7 +11,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
 open Matrix Filter Topology PureShimura2.L PureShimura2.E.TorsionApproximation PureShimura2.Z.logT
-open PureShimura2.E (UniformResiduesBelowDepth FormAlgebra proj_mul_centralizer_eq_mul_proj)
+open PureShimura2.E (UniformResiduesBelowDepth FormAlgebra toPadicSquareMatrix)
 open PureShimura2.Transfer4 (queryKey Lower2)
 open PureShimura2.H (modularAction)
 open PureShimura2.W (isIrreducibleDatum)
@@ -47,26 +47,26 @@ theorem eq_zero_of_trace_orthogonal_span (S : Submonoid (SquareMatrix D.n ℚ)) 
           (((isUnit_iff_isUnit_det a).2 (isUnit_det_of_basisChange (i a p))).mul_left_cancel (congrArg Subtype.val z))) 1
       rw [left_inv_eq_right_inv u (congrArg Subtype.val hb)]
       exact b.2
-  obtain ⟨A', a1, a2⟩ : ∃ A' : Subalgebra ℝ (SquareMatrix D.n ℝ), (∀ a ∈ A, criterion_of_coordinate_denominators ℝ a ∈ A') ∧ ∀ b ∈ A', (criterion_of_coordinate_denominators ℝ α * b).trace = 0 := by
-    refine ⟨Algebra.adjoin ℝ (A.toSubmonoid.map (criterion_of_coordinate_denominators ℝ)), fun a p => Algebra.subset_adjoin ⟨a, p, rfl⟩, fun b p => ?_⟩
+  obtain ⟨A', a1, a2⟩ : ∃ A' : Subalgebra ℝ (SquareMatrix D.n ℝ), (∀ a ∈ A, ratMatrixCastHom ℝ a ∈ A') ∧ ∀ b ∈ A', (ratMatrixCastHom ℝ α * b).trace = 0 := by
+    refine ⟨Algebra.adjoin ℝ (A.toSubmonoid.map (ratMatrixCastHom ℝ)), fun a p => Algebra.subset_adjoin ⟨a, p, rfl⟩, fun b p => ?_⟩
     rw [← Subalgebra.mem_toSubmodule, Algebra.adjoin_eq_span, Submonoid.closure_eq] at p
-    refine (Submodule.span_le (p := LinearMap.ker (traceLinearMap _ ℝ ℝ ∘ₗ LinearMap.mulLeft ℝ (criterion_of_coordinate_denominators ℝ α)))).2 ?_ p
+    refine (Submodule.span_le (p := LinearMap.ker (traceLinearMap _ ℝ ℝ ∘ₗ LinearMap.mulLeft ℝ (ratMatrixCastHom ℝ α)))).2 ?_ p
     rintro _ ⟨a, q, rfl⟩
     have : (α * a).trace = 0 := (Submodule.span_le (p := LinearMap.ker (traceLinearMap _ ℚ ℚ ∘ₗ LinearMap.mulLeft ℚ α))).2
       e ((hA a).1 q)
-    exact (congrArg Matrix.trace (map_mul (criterion_of_coordinate_denominators ℝ) α a)).symm.trans ((map_sum (Rat.castHom ℝ) _ _).symm.trans
+    exact (congrArg Matrix.trace (map_mul (ratMatrixCastHom ℝ) α a)).symm.trans ((map_sum (Rat.castHom ℝ) _ _).symm.trans
       ((congrArg _ this).trans (map_zero _)))
   have t : twistMatrix D.L D.y₀ ∈ A' := add_mem (one_mem _) (A'.smul_mem (pow_mem (show ad D.L ℝ D.y₀ ∈ A' by
     rw [ad_eq_ad_linear]
     exact (realSpan_le_iff (U := ⊤) (W := A'.toSubmodule.comap (adLinear D.L ℝ))).2 (fun x _ => show adLinear D.L ℝ (countable_algebraicClosure_rat x) ∈ A' by
       rw [← ad_eq_ad_linear, ad_rat_cast_real]; exact a1 _ ((hA _).2 (s x))) mem_realSpan_top) 2) 2)
   have e1 := a2 _ (mul_mem (mul_mem t (a1 _ m')) t)
-  have hCriterion := congrArg (criterion_of_coordinate_denominators ℝ) (mul_eq_one_comm.1 k)
+  have hCriterion := congrArg (ratMatrixCastHom ℝ) (mul_eq_one_comm.1 k)
   rw [map_mul, map_mul, killingMatrix_mapMatrix] at e1
   rw [map_mul, map_one, killingMatrix_mapMatrix] at hCriterion
   refine Matrix.map_injective (f := Rat.castHom ℝ) Rat.cast_injective ((eq_zero_of_trace_mul_adjoint_eq_zero (H := -(killingMatrix2 D.L ℝ * twistMatrix D.L D.y₀))
-    (H' := -(twistMatrix D.L D.y₀ * criterion_of_coordinate_denominators ℝ (killingMatrix2 D.L ℚ)⁻¹)) (a := criterion_of_coordinate_denominators ℝ α) D.mem.2 (by
-      rw [neg_mul_neg, mul_assoc, ← mul_assoc (twistMatrix D.L D.y₀), involution_mul_self D.mem.1, one_mul, hCriterion]) ?_).trans (map_zero (criterion_of_coordinate_denominators ℝ)).symm)
+    (H' := -(twistMatrix D.L D.y₀ * ratMatrixCastHom ℝ (killingMatrix2 D.L ℚ)⁻¹)) (a := ratMatrixCastHom ℝ α) D.mem.2 (by
+      rw [neg_mul_neg, mul_assoc, ← mul_assoc (twistMatrix D.L D.y₀), involution_mul_self D.mem.1, one_mul, hCriterion]) ?_).trans (map_zero (ratMatrixCastHom ℝ)).symm)
   rw [neg_mul, neg_mul_neg, ← e1]
   simp only [mul_assoc]
   rfl
@@ -75,7 +75,7 @@ variable [Fact l.Prime]
 theorem equivariant_of_mem_uniform (h : α ∈ UniformResiduesBelowDepth D l M) : D.EquivariantBasisChanges D α := basisChange_of_unit_det h.2.1.choose_spec.2.1.isUnit h.1.1 h.1.2
 theorem mul_mem_uniform2 (h : α ∈ UniformResiduesBelowDepth D l M) (h' : β ∈ UniformResiduesBelowDepth D l M) : α * β ∈ UniformResiduesBelowDepth D l M := by
   obtain ⟨γ, m, e⟩ := (modular_uniform_below_budget l D M).mul_mem ⟨α, h, rfl⟩ ⟨β, h', rfl⟩
-  rwa [show α * β = γ from Matrix.map_injective (f := Rat.castHom ℚ_[l]) Rat.cast_injective ((map_mul (criterion_of_coordinate_denominators ℚ_[l]) α β).trans e)]
+  rwa [show α * β = γ from Matrix.map_injective (f := Rat.castHom ℚ_[l]) Rat.cast_injective ((map_mul (ratMatrixCastHom ℚ_[l]) α β).trans e)]
 theorem supportedOn_lowPair_of_mem (h : α ∈ UniformResiduesBelowDepth D l M) : Support2 (integersAwayFrom l) α := let ⟨_, _, _, _, a, _⟩ := (mem_congruence_iff2 (Fact.out : l.Prime).pos).1 h; a
 theorem inv_mem_uniform2 (h : α ∈ UniformResiduesBelowDepth D l M) : α⁻¹ ∈ UniformResiduesBelowDepth D l M := by
   obtain ⟨-, α', B, i, a, a', b, e⟩ := (mem_congruence_iff2 (Fact.out : l.Prime).pos).1 h
@@ -85,12 +85,12 @@ theorem inv_mem_uniform2 (h : α ∈ UniformResiduesBelowDepth D l M) : α⁻¹ 
   generalize α⁻¹ = α' at i
   rw [e, add_mul, one_mul, smul_mul_assoc] at i
   rw [smul_neg, ← i, add_neg_cancel_right]
-theorem exists_int_matrix_of_norm_le {A : SquareMatrix n ℚ} (h : Support2 (integersAwayFrom l) A) {c : ℚ} (m : c ∈ integersAwayFrom l) (d : ‖(c : ℚ_[l])‖ * ‖criterion_of_coordinate_denominators ℚ_[l] A‖ ≤ 1) : ∃ B, queryKey B = c • A := by
+theorem exists_int_matrix_of_norm_le {A : SquareMatrix n ℚ} (h : Support2 (integersAwayFrom l) A) {c : ℚ} (m : c ∈ integersAwayFrom l) (d : ‖(c : ℚ_[l])‖ * ‖ratMatrixCastHom ℚ_[l] A‖ ≤ 1) : ∃ B, queryKey B = c • A := by
   choose B hB using fun i j => exists_int_of_norm_le_one (mul_mem m (h i j)) (by
     rw [Rat.cast_mul, norm_mul]
     exact (mul_le_mul_of_nonneg_left ((matrix_norm_le_iff (norm_nonneg _)).1 le_rfl i j) (norm_nonneg _)).trans d)
   exact ⟨of B, Matrix.ext fun i j => (hB i j).symm⟩
-theorem exists_principal_of_norm_sub_one_le (c : M.Coprime l) (h : α ∈ UniformResiduesBelowDepth D l M) {j : ℕ} (d : ‖criterion_of_coordinate_denominators ℚ_[l] α - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ j) :
+theorem exists_principal_of_norm_sub_one_le (c : M.Coprime l) (h : α ∈ UniformResiduesBelowDepth D l M) {j : ℕ} (d : ‖ratMatrixCastHom ℚ_[l] α - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ j) :
     ∃ γ ∈ D.level2 (M * l ^ j), castMap2 γ = α := by
   obtain ⟨-, -, B, -, -, -, b, e⟩ := (mem_congruence_iff2 (Fact.out : l.Prime).pos).1 h
   have q0 : (l : ℚ) ^ j ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero)
@@ -100,12 +100,12 @@ theorem exists_principal_of_norm_sub_one_le (c : M.Coprime l) (h : α ∈ Unifor
     rw [Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast, norm_inv, norm_pow]; exact (inv_mul_le_one₀ (pow_pos hrZeroCond j)).2 d)
   exact exists_mem_congruence_eq_one_add_smul (equivariant_of_mem_uniform h) ⟨S, hS⟩ (by
     rw [← Nat.cast_smul_eq_nsmul ℚ, Nat.cast_mul, Nat.cast_pow, mul_smul, smul_inv_smul₀ q0]; exact e)
-theorem boundedStepSet_of_norm_bound {A : Set (SquareMatrix D.n ℚ)} {R : ℝ} (h : ∀ α ∈ A, α ∈ UniformResiduesBelowDepth D l M ∧ ‖criterion_of_coordinate_denominators ℚ_[l] α‖ ≤ R) : HasBoundedDenominators (l := l) A := by
-  obtain ⟨j, a, b⟩ := ((eventually_norm_pow_mul_lt (l := l) R one_pos).and (eventually_norm_pow_mul_lt (l := l) (‖criterion_of_coordinate_denominators ℚ_[l] (killingMatrix2 D.L ℚ)⁻¹‖ * R * ‖criterion_of_coordinate_denominators ℚ_[l] (killingMatrix2 D.L ℚ)‖)
+theorem boundedStepSet_of_norm_bound {A : Set (SquareMatrix D.n ℚ)} {R : ℝ} (h : ∀ α ∈ A, α ∈ UniformResiduesBelowDepth D l M ∧ ‖ratMatrixCastHom ℚ_[l] α‖ ≤ R) : HasBoundedDenominators (l := l) A := by
+  obtain ⟨j, a, b⟩ := ((eventually_norm_pow_mul_lt (l := l) R one_pos).and (eventually_norm_pow_mul_lt (l := l) (‖ratMatrixCastHom ℚ_[l] (killingMatrix2 D.L ℚ)⁻¹‖ * R * ‖ratMatrixCastHom ℚ_[l] (killingMatrix2 D.L ℚ)‖)
     one_pos)).exists
   refine ⟨j, fun α m => ?_⟩
   obtain ⟨u, r⟩ := h α m
-  have k : ∀ {A : SquareMatrix D.n ℚ} {R : ℝ}, Support2 (integersAwayFrom l) A → ‖criterion_of_coordinate_denominators ℚ_[l] A‖ ≤ R → ‖(l : ℚ_[l])‖ ^ j * R < 1 →
+  have k : ∀ {A : SquareMatrix D.n ℚ} {R : ℝ}, Support2 (integersAwayFrom l) A → ‖ratMatrixCastHom ℚ_[l] A‖ ≤ R → ‖(l : ℚ_[l])‖ ^ j * R < 1 →
       ∃ B, queryKey B = ((l ^ j : ℕ) : ℚ) • A := fun p q s => exists_int_matrix_of_norm_le p (natCast_mem _ _) (by
     rw [Rat.cast_natCast, Nat.cast_pow, norm_pow]; exact (mul_le_mul_of_nonneg_left q (by positivity)).trans s.le)
   obtain ⟨B, hB⟩ := k (supportedOn_lowPair_of_mem u) r a
@@ -128,7 +128,7 @@ theorem boundedStepSet_of_proper_closed (rowSchedule : scaleFactor5.RationalProj
     ⟨⟨⟨{α ∈ UniformResiduesBelowDepth D l M | modularAction D α '' 𝒲 ⊆ 𝒲}, fun a b => ⟨mul_mem_uniform2 a.1 b.1, Set.image_subset_iff.2 fun y m =>
       a.2 ⟨_, b.2 ⟨y, m, rfl⟩, (action_mul4 _ _ y).symm⟩⟩⟩, Set.mem_of_eq_of_mem cast_integral_matrix_one.symm (lv 1 (one_mem _))⟩, fun _ => Iff.rfl⟩
   have sp := ad_mem_span_congruence_sub_one rowSchedule (sourceSlot_of_hyp s) hMlPos hCubeMul
-  obtain ⟨R, hR⟩ := bu ℚ_[l] D.n (S.map (criterion_of_coordinate_denominators ℚ_[l])) (fun a m e => Matrix.ext fun p q =>
+  obtain ⟨R, hR⟩ := bu ℚ_[l] D.n (S.map (ratMatrixCastHom ℚ_[l])) (fun a m e => Matrix.ext fun p q =>
       (Module.forall_dual_apply_eq_zero_iff ℚ _).1 fun φ => congrFun₂ (eq_zero_of_trace_orthogonal_span S (fun α m => equivariant_of_mem_uniform ((hS α).1 m).1) (fun x =>
         Submodule.span_le.2 (by
           rintro _ ⟨γ, g, rfl⟩
@@ -147,8 +147,8 @@ theorem boundedStepSet_of_proper_closed (rowSchedule : scaleFactor5.RationalProj
         exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => (mul_comm _ _).trans ((map_smul φ _ _).symm.trans
           (congrArg φ ((Rat.smul_def _ _).trans (mul_comm _ _))))) p q) (by
     rintro _ ⟨α, m, rfl⟩
-    obtain ⟨C, hC, C0⟩ : ∃ C : Submonoid (SquareMatrix D.n ℚ_[l]), (∀ g, g ∈ C ↔ ∀ ε > 0, ∃ α ∈ S, ‖criterion_of_coordinate_denominators ℚ_[l] α - g‖ < ε) ∧
-        criterion_of_coordinate_denominators ℚ_[l] α ∈ C := ⟨(S.map (criterion_of_coordinate_denominators ℚ_[l])).topologicalClosure, fun g => Metric.mem_closure_iff.trans (forall₂_congr fun ε e =>
+    obtain ⟨C, hC, C0⟩ : ∃ C : Submonoid (SquareMatrix D.n ℚ_[l]), (∀ g, g ∈ C ↔ ∀ ε > 0, ∃ α ∈ S, ‖ratMatrixCastHom ℚ_[l] α - g‖ < ε) ∧
+        ratMatrixCastHom ℚ_[l] α ∈ C := ⟨(S.map (ratMatrixCastHom ℚ_[l])).topologicalClosure, fun g => Metric.mem_closure_iff.trans (forall₂_congr fun ε e =>
       ⟨fun ⟨_, ⟨α, m, e1⟩, d⟩ => ⟨α, m, by rwa [dist_comm, dist_eq_norm, ← e1] at d⟩,
         fun ⟨α, m, d⟩ => ⟨_, ⟨α, m, rfl⟩, by rwa [dist_comm, dist_eq_norm]⟩⟩), subset_closure ⟨α, m, rfl⟩⟩
     obtain ⟨ε, e, e1, hNearOne⟩ : ∃ ε > 0, ε ≤ 1 ∧ ∀ g, harm D.L g → ‖g - 1‖ < ε → g ∈ C := by
@@ -164,7 +164,7 @@ theorem boundedStepSet_of_proper_closed (rowSchedule : scaleFactor5.RationalProj
       rw [norm_sub_rev, show 1 - g' = (g - 1) * g' by rw [sub_mul, i, one_mul]]
       exact (hProd5 n' _).trans_lt d
     have hAlphaMem := equivariant_of_mem_uniform ((hS α).1 m).1
-    obtain ⟨E, h, σ, k, k', R, standardEnv, t, hCompat, fx, hSixteenMulLe, hBounded, cm, eq, hR⟩ := exists_scaled_trace_projection D.mem (g := criterion_of_coordinate_denominators ℚ_[l] α) (g' := criterion_of_coordinate_denominators ℚ_[l] α⁻¹)
+    obtain ⟨E, h, σ, k, k', R, standardEnv, t, hCompat, fx, hSixteenMulLe, hBounded, cm, eq, hR⟩ := exists_scaled_trace_projection D.mem (g := ratMatrixCastHom ℚ_[l] α) (g' := ratMatrixCastHom ℚ_[l] α⁻¹)
       (isAut_map_ringHom _ hAlphaMem.2.2.1) (by rw [← map_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange hAlphaMem), map_one])
     obtain ⟨ν, hNu, hCover12⟩ := exists_pow_tendsto_one_of_compact (isCompact_closedBall (0 : SquareMatrix D.n ℚ_[l]) R) hBounded fun m =>
       ⟨mem_closedBall_zero_iff.2 (hR m).1, mem_closedBall_zero_iff.2 (hR m).2⟩
@@ -184,13 +184,13 @@ theorem boundedStepSet_of_proper_closed (rowSchedule : scaleFactor5.RationalProj
         | succ ν ih => rw [pow_succ, ← mulVec_mulVec, fx b (mem_eigen_zero_of_pow_mulVec_zero t r hr), ih], (ha b hb).2⟩) ε e
     obtain ⟨hModOne, v', hMove, integerLift, -⟩ := hNearInv v mollify coordWeight
     obtain ⟨expo, w', -, hwInt, hwRest⟩ := hNearInv w hwMem hIntDeriv
-    have hTauEq : criterion_of_coordinate_denominators ℚ_[l] τ = v * ((σ ^ ν) ^ J * w) * v' := by rw [← mul_assoc v, ← e2, mul_assoc, integerLift, mul_one]; rfl
-    have q0 : 0 < ‖criterion_of_coordinate_denominators ℚ_[l] τ⁻¹‖ + 1 := by positivity
-    obtain ⟨β, hBeta, d⟩ := (hC _).1 (hTauEq ▸ C.mul_mem (C.mul_mem hModOne (C.mul_mem (C.pow_mem m1 J) expo)) hMove : criterion_of_coordinate_denominators ℚ_[l] τ ∈ C) _
+    have hTauEq : ratMatrixCastHom ℚ_[l] τ = v * ((σ ^ ν) ^ J * w) * v' := by rw [← mul_assoc v, ← e2, mul_assoc, integerLift, mul_one]; rfl
+    have q0 : 0 < ‖ratMatrixCastHom ℚ_[l] τ⁻¹‖ + 1 := by positivity
+    obtain ⟨β, hBeta, d⟩ := (hC _).1 (hTauEq ▸ C.mul_mem (C.mul_mem hModOne (C.mul_mem (C.pow_mem m1 J) expo)) hMove : ratMatrixCastHom ℚ_[l] τ ∈ C) _
       (div_pos (pow_pos (hrZeroCond (l := l)) j) q0)
     have hTauProp := isUnit_det_of_basisChange (equivariant_of_mem_uniform hTauMem)
     obtain ⟨γ, g, hGamma⟩ := exists_principal_of_norm_sub_one_le c (mul_mem_uniform2 ((hS β).1 hBeta).1 (inv_mem_uniform2 hTauMem)) (j := j) (by
-      rw [show criterion_of_coordinate_denominators ℚ_[l] (β * τ⁻¹) - 1 = (criterion_of_coordinate_denominators ℚ_[l] β - criterion_of_coordinate_denominators ℚ_[l] τ) * criterion_of_coordinate_denominators ℚ_[l] τ⁻¹ by
+      rw [show ratMatrixCastHom ℚ_[l] (β * τ⁻¹) - 1 = (ratMatrixCastHom ℚ_[l] β - ratMatrixCastHom ℚ_[l] τ) * ratMatrixCastHom ℚ_[l] τ⁻¹ by
         rw [sub_mul, ← map_mul, ← map_mul, mul_nonsing_inv _ hTauProp, map_one]]
       exact (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one) (norm_nonneg _)).trans
         ((le_div_iff₀ q0).1 d.le)))
@@ -198,7 +198,7 @@ theorem boundedStepSet_of_proper_closed (rowSchedule : scaleFactor5.RationalProj
       (Set.image_subset_iff.2 fun y u => cl.2.le ⟨γ⁻¹, inv_mem g, _, ((hS β).1 hBeta).2 ⟨y, u, rfl⟩, by
         rw [← nonsing_inv_mul_cancel_right τ β hTauProp, ← hGamma, action_mul4, actOn_intCast_eq_arithmeticAction, LinearGroup.arithmetic_action_inv_apply2]; rfl⟩)))
     have hPowEq : ((σ ^ ν) ^ J) ^ r = w' ^ r := by
-      have := congrArg (fun x => v' * criterion_of_coordinate_denominators ℚ_[l] x * v) hr
+      have := congrArg (fun x => v' * ratMatrixCastHom ℚ_[l] x * v) hr
       simp only [map_pow, map_one, hTauEq, conj_pow3 integerLift (mul_eq_one_comm.1 integerLift), (Commute.pow_left hMulLeCeil J).mul_pow] at this
       rw [mul_one, mul_assoc, mul_assoc _ v', mul_eq_one_comm.1 integerLift, mul_one, ← mul_assoc, mul_eq_one_comm.1 integerLift, one_mul] at this
       exact left_inv_eq_right_inv this (pow_mul_pow_eq_one r hwInt)

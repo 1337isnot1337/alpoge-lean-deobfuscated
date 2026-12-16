@@ -47,11 +47,11 @@ lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (mul
 
 variable {M a i q m e e' : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ} {c₀ : Fin (C.r M)} {c₁ : Fin (C.r 3)} {I : Fin s → Fin (C.r 3)}
   {β : smallCols s → Fin (C.r M) ⊕ Fin (a + 1) × Fin (C.r 3) × Fin (C.r 3) → ℂ} {F : (smallCols s → smallCols c.N) → smallCols s → ℂ} {Ψ : Vec2 D.n ℝ → ℝ}
-  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n} {z : smallCols s → smallCols c.N} (K : boundedAlgField (C.θ 3) i c₁ (D.scheme_bound_of_auxiliary_inputs U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
+  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n} {z : smallCols s → smallCols c.N} (K : boundedAlgField (C.θ 3) i c₁ (D.subspaceSlice U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
   (L : GradingRep M 𝒜) (hANonneg11 : 𝒜 0 = 1) (cast_val_of_dvd : ∀ α, HasBoundedDenominator D q α → ∃ i, ∃ δ ∈ D.level2 3, α = castMap2 δ * 𝒜 i) (p1 : C.θ 3 p c₁ ≠ 0)
 include K J L hANonneg11 cast_val_of_dvd p1
 lemma galois_descent2 (h : coefficientSpace (etaOfScale C M 𝒜 c₀ p) (fun b => .inr (0, c₁, I b)) β w) (l : HasCompatibleGaloisLift c z 𝒜 c₀ β w) :
-    ∃ v : D.level2 M → ℝ, Summable v ∧ ∀ᶠ w' in 𝓝 w, ∀ γ : D.level2 M, ‖indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ z) w'‖ ≤ v γ := by
+    ∃ v : D.level2 M → ℝ, Summable v ∧ ∀ᶠ w' in 𝓝 w, ∀ γ : D.level2 M, ‖indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ z) w'‖ ≤ v γ := by
   obtain ⟨x, x1, indexEmbed⟩ := eventually_deriv_bounded h.1 i
   obtain ⟨a1, a2, -⟩ := l.self_of_nhds
   have hSummable13 : Summable fun γ : D.level2 M => u ⟨γ, roundedWeight_le_scaled (residue_zero_iff_exists_nsmul L) γ.2⟩ := J.2.1.comp_injective
@@ -70,12 +70,12 @@ lemma galois_descent2 (h : coefficientSpace (etaOfScale C M 𝒜 c₀ p) (fun b 
     (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) r e) (J.2.2.1 _))) (by positivity))
 lemma wronskian_nonzero (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (level2 : uniformGeneralTypeBound) (hp : p ∈ D.X) (p0 : C.θ M p c₀ ≠ 0) (f1 : ∀ z z' w, z =ᶠ[𝓝 w] z' → F z w = F z' w)
     (f2 : ∀ z w, AnalyticAt ℂ z w → z w ∈ c.Ω → AnalyticAt ℂ (F z) w) (nz : ∀ z, hBound6 c (C.θ 3) c₁ p I z →
-      ∑' γ : D.level2 M, indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I) ≠ 0) :
+      ∑' γ : D.level2 M, indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I) ≠ 0) :
     HasBoundedAuxiliaryFunction (etaOfScale C M 𝒜 c₀ p) (fun b => .inr (0, c₁, I b)) fun j => .inr (0, c₁, j) := by
   classical
   obtain ⟨T, hT, t0⟩ := (base_of_canonical L C).model.ratIndicator p hp
-  obtain ⟨Ξ, hXiSum⟩ : ∃ Ξ : (smallCols s → _) → smallCols s → ℂ, ∀ β w z, HasCompatibleGaloisLift c z 𝒜 c₀ β w → Ξ β w = ∑' γ : D.level2 M, indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ z) w :=
-    ⟨fun β w => ∑' γ : D.level2 M, indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ (Classical.epsilon fun z => HasCompatibleGaloisLift c z 𝒜 c₀ β w)) w, fun β w z l =>
+  obtain ⟨Ξ, hXiSum⟩ : ∃ Ξ : (smallCols s → _) → smallCols s → ℂ, ∀ β w z, HasCompatibleGaloisLift c z 𝒜 c₀ β w → Ξ β w = ∑' γ : D.level2 M, indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ z) w :=
+    ⟨fun β w => ∑' γ : D.level2 M, indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ (Classical.epsilon fun z => HasCompatibleGaloisLift c z 𝒜 c₀ β w)) w, fun β w z l =>
       (l.eventuallyEq_nhds_of_unique_germ L exists_int_lift_of_reduction (Classical.epsilon_spec (p := fun z => HasCompatibleGaloisLift c z 𝒜 c₀ β w) ⟨z, l⟩)).elim fun γ g =>
         tsum_cutoff_reindex f1 g.1 (l.mono fun _ k => k.2.1) g.2⟩
   refine ⟨∏ j ∈ T, X (.inl j), Ξ, m, i, e', ∑' γ, u γ, ?_, fun β w h n => ?_, fun β h e => ?_⟩
@@ -137,9 +137,9 @@ theorem analytic_side_assembly : AnalyticSideAssembly := by
   obtain ⟨u, J⟩ := hj (1 + 2 * T.card) C₀ C0
   obtain ⟨a, M₀, 𝒜, m0, hANonneg11, L, cast_val_of_dvd⟩ := boundedMeasurable_holds D q q0
   have f1 := wronskianProduct_congr (θ := C.θ 3) (g := g) (P := P) (σ := σ) (T := T) (c₁ := c₁) n
-  have hSumWeight := fun z' (b : hBound6 c (C.θ 3) c₁ p I z') γ => cutoff_congr (W := D.scheme_bound_of_auxiliary_inputs U p) f1
+  have hSumWeight := fun z' (b : hBound6 c (C.θ 3) c₁ p I z') γ => cutoff_congr (W := D.subspaceSlice U p) f1
     ((chart_lift_unique sec exists_int_lift_of_reduction (first_index_card_le_two_pow_T C) hp p1 bas hZSpec b).fun_comp fun v => c.cd (act2 γ (c.pt v)))
-  obtain ⟨M, M0, d, nz⟩ := exists_level_tsum_ne_zero (a := fun γ => indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) (firstStageValue (C.θ 3) g P σ T c₁ n) (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I)) m0 (by
+  obtain ⟨M, M0, d, nz⟩ := exists_level_tsum_ne_zero (a := fun γ => indicatorOnRegion c (D.subspaceSlice U p) (firstStageValue (C.θ 3) g P σ T c₁ n) (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I)) m0 (by
     obtain ⟨c₀, -, -, β, z', h, l, b⟩ := ex (L _ m0 dvd_rfl) hANonneg11
     obtain ⟨v, hVMem7, hWitness⟩ := galois_descent2 K J (L _ m0 dvd_rfl) hANonneg11 cast_val_of_dvd p1 h l
     exact hVMem7.of_norm_bounded fun γ => (congrArg norm (hSumWeight z' b γ).symm).trans_le (hWitness.self_of_nhds γ)) (by

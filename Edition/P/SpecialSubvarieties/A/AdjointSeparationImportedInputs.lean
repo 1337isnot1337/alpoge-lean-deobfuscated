@@ -14,7 +14,7 @@ namespace ShimuraComponentBounds.Bridge
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.RelationInput
 open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated coordForm IsOptimalAt)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open ZilberPink3 (RelationInput RankPresentation StepFiber)
 open ZilberPink3.P (logHeight2 degree_height_of_input input_of_height_bound ratio_heights_le_two_mul logHeight_eq_number_field)
 open GrowthBounds (E Le le_E_one_of_Le)
@@ -31,28 +31,28 @@ structure BoundedData (U c c1 level15 : ℕ) {μ : ℕ} (α : Fin μ → ℂ) (�
   ne : ∀ p ∈ V, p ∈ B.X r ∧ (stateAt 𝒟.θ (C.θ M)) p ≠ 0
   cf : ∀ σ : ℂ ≃+* ℂ, σ ρ = ρ → (∀ i, σ (α i) = α i) → ∀ q q', GaloisRelated (B.X r) (stateAt 𝒟.θ (C.θ M)) σ q q' → q ∈ V → ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V q →
     q' ∈ V ∧ Siegel2.F.dim (B.X r) (coordForm (stateAt 𝒟.θ (C.θ M))) (toFamily2 M 𝔲 q') = Siegel2.F.dim (B.X r) (coordForm (stateAt 𝒟.θ (C.θ M))) (toFamily2 M 𝔲 q) ∧ ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V q'
-  li : ∀ p ∈ MixedShimura2.siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) p, MixedShimura2.Special2.IsPlaneNorm M 𝔲 T ∧ ∀ (k : ComplexSubfield) [NumberField k], seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (𝒟.θ T) i ∈ k) →
-    (∀ i, IsAlgebraic ℚ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))).ncard ≤ U
+  li : ∀ p ∈ MixedShimura2.siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) p, MixedShimura2.Special2.IsPlaneNorm M 𝔲 T ∧ ∀ (k : ComplexSubfield) [NumberField k], seq2 M ∈ k → (∀ i, coordinateRatio (𝒟.θ T) i ∈ k) →
+    (∀ i, IsAlgebraic ℚ (coordinateRatio (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (coordinateRatio (MixedShimura2.co M T))).ncard ≤ U
   radius2 : ∀ A : ℝ, 2 ≤ A → ∀ R' : ℕ, U ≤ R' → A ≤ R' → ∀ (T T' : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y y', specializationData4 M T k y → specializationData4 M T' k y' →
-    (LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))) (ht y / A + A ^ c1) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c1) T T') ∧
-    (LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧
-      (T' ∉ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ c1) ∨ hasSmallSubSpecial 𝔲 (E 170 R') T')
+    (LaurentPoly k (isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T'))) (ht y / A + A ^ c1) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c1) T T') ∧
+    (LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧
+      (T' ∉ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ c1) ∨ hasSmallSubSpecial 𝔲 (E 170 R') T')
   reduction_input_holds : ∀ A : ℝ, 2 ≤ A → ∀ y y' (k : ComplexSubfield) [NumberField k] ξ, ThetaCoordinatesOver C y k ξ → C.Support2 k y' → PureShimura2.H.Small2 B.D y (A ^ c) ∨
-    LaurentPoly k (fun O => PureShimura2.H.errorSubspace C y O ∨ (isInertConjugate (mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (mem_roots_map_of_eval_eq_zero (C.θ 3 y')) O ∧ y' ∉ PureShimura2.relfinrank_bounds_of_orbit_card (B.D.level2 3) {y})) (ht ξ / A + A ^ c)
+    LaurentPoly k (fun O => PureShimura2.H.errorSubspace C y O ∨ (isInertConjugate (coordinateRatio (C.θ 3 y)) (coordinateRatio (C.θ 3 y')) O ∧ y' ∉ PureShimura2.orbitSet (B.D.level2 3) {y})) (ht ξ / A + A ^ c)
   height_step_of_bundles : ∀ A : ℝ, 2 ≤ A → ∀ y y' (k₀ k : ComplexSubfield) [NumberField k₀] [NumberField k], C'.Support2 k₀ y → k₀ ≤ k → C'.Support2 k y' →
-    levelPowerOperator B.E (A ^ c) y y' ∨ LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero (C'.θ 3 y)) (mem_roots_map_of_eval_eq_zero (C'.θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c)
+    levelPowerOperator B.E (A ^ c) y y' ∨ LaurentPoly k (isInertConjugate (coordinateRatio (C'.θ 3 y)) (coordinateRatio (C'.θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c)
   discriminant_estimate_of_inputs : ∀ y (k : ComplexSubfield) [NumberField k] ξ (t : ℝ), ThetaCoordinatesOver C y k ξ → LaurentPoly k (PureShimura2.H.errorSubspace C y) t → ht ξ ≤ c * (logRootDiscriminant2 k + t + (finrank ℚ k : ℝ) ^ 2)
   assemble_theta_level_estimates : ∀ y ∈ B.D.X, ∀ (k : ComplexSubfield) [NumberField k] (η : Fin (C.r M) × Fin (C.r M) → k), C.ζ 3 ∈ k → C.ζ M ∈ k →
-    (∀ i, (η i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ M y) i) → (∃ ξ, ThetaCoordinatesOver C y k ξ ∧ ht η ≤ c * (ht ξ + 1)) ∧ ∀ y' ∈ B.D.X, ∀ O : ValuationSubring ℂ,
-      O.valuation (level15 : ℂ) = 1 → isInertConjugate (mem_roots_map_of_eval_eq_zero (C.θ M y)) (mem_roots_map_of_eval_eq_zero (C.θ M y')) O → isInertConjugate (mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (mem_roots_map_of_eval_eq_zero (C.θ 3 y')) O ∧
-        (¬ PureShimura2.H.errorSubspace C y O → y' ∈ PureShimura2.relfinrank_bounds_of_orbit_card (B.D.level2 3) {y} → y' ∈ PureShimura2.relfinrank_bounds_of_orbit_card (B.D.level2 M) {y})
+    (∀ i, (η i : ℂ) = coordinateRatio (C.θ M y) i) → (∃ ξ, ThetaCoordinatesOver C y k ξ ∧ ht η ≤ c * (ht ξ + 1)) ∧ ∀ y' ∈ B.D.X, ∀ O : ValuationSubring ℂ,
+      O.valuation (level15 : ℂ) = 1 → isInertConjugate (coordinateRatio (C.θ M y)) (coordinateRatio (C.θ M y')) O → isInertConjugate (coordinateRatio (C.θ 3 y)) (coordinateRatio (C.θ 3 y')) O ∧
+        (¬ PureShimura2.H.errorSubspace C y O → y' ∈ PureShimura2.orbitSet (B.D.level2 3) {y} → y' ∈ PureShimura2.orbitSet (B.D.level2 M) {y})
   bounded_family_statement_holds : ∀ s ∈ B.X r, ∀ (k : ℕ) (N : ℝ) (T : Finset (B.P r)), 1 ≤ N →
     (∀ p ∈ T, p ∈ V ∧ Siegel2.F.dim (B.X r) (coordForm (stateAt 𝒟.θ (C.θ M))) (toFamily2 M 𝔲 p) = k ∧ smallAdmissibleCorrespondence 𝔲 N s.1 p.1 ∧ levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s)) →
     (∀ p ∈ T, ∀ q ∈ T, NonzeroScalarProportional ((stateAt 𝒟.θ (C.θ M)) p) ((stateAt 𝒟.θ (C.θ M)) q) → p = q) → U * N ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < T.card →
       ∃ p ∈ T, IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V p
   hb : ∀ x ∈ V, ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V x → ∀ (k k₁ : ComplexSubfield) [NumberField k] [NumberField k₁] (α' : Fin μ → k)
-    (ω : Fin (C.r M) × Fin (C.r M) → k), (∀ i, (α' i : ℂ) = α i) → (∀ i, (ω i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ M x.2) i) → ∀ y (t : ℝ), 0 ≤ t → seq2 M ∈ k →
-      (∀ i, mem_roots_map_of_eval_eq_zero (𝒟.θ x.1) i ∈ k) → specializationData4 M x.1 k₁ y → MixedShimura2.Special2.IsPlaneNorm M 𝔲 x.1 → LaurentPoly k (DiagonalTorsion M 𝔲 x.1) t →
+    (ω : Fin (C.r M) × Fin (C.r M) → k), (∀ i, (α' i : ℂ) = α i) → (∀ i, (ω i : ℂ) = coordinateRatio (C.θ M x.2) i) → ∀ y (t : ℝ), 0 ≤ t → seq2 M ∈ k →
+      (∀ i, coordinateRatio (𝒟.θ x.1) i ∈ k) → specializationData4 M x.1 k₁ y → MixedShimura2.Special2.IsPlaneNorm M 𝔲 x.1 → LaurentPoly k (DiagonalTorsion M 𝔲 x.1) t →
         ht y ≤ U * (logRootDiscriminant2 k + t + finrank ℚ k + (ht α' + ht ω))
 
 theorem level2 {U c β : ℕ} (hContains4 : GrowthBounds.ScaleAtLeast65536 U) (h1 : c ≤ U) (hβ : β = 14 * (1 + U + U ^ 3 * (1 + 4 * U)) ^ 4) : β ^ 2 ≤ E 1 U ∧
@@ -74,8 +74,8 @@ variable {𝒟 C C'}
 set_option maxHeartbeats 800000 in
 attribute [local irreducible] GrowthBounds.E in
 theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvarietyInputs) {U c c1 level15 μ d : ℕ} {α : Fin μ → ℂ} {ρ : ℂ} {V : Set (B.P r)} (J : BoundedData 𝒟 C C' U c c1 level15 α ρ V) {H t : ℝ} {p : B.P r}
-    (hp : p ∈ V) (A1 : RelationInput α d H) (A2 : RelationInput (Sum.elim α (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) p))) d t) (hNotRegular : ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V p) :
-    RelationInput (Sum.elim α (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) p))) d ((d + H + 2) ^ E 1 (E 1 U)) ∨ ∃ (σ : ℂ ≃+* ℂ) (p' : B.P r), (∀ i, σ (α i) = α i) ∧
+    (hp : p ∈ V) (A1 : RelationInput α d H) (A2 : RelationInput (Sum.elim α (coordinateRatio ((stateAt 𝒟.θ (C.θ M)) p))) d t) (hNotRegular : ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V p) :
+    RelationInput (Sum.elim α (coordinateRatio ((stateAt 𝒟.θ (C.θ M)) p))) d ((d + H + 2) ^ E 1 (E 1 U)) ∨ ∃ (σ : ℂ ≃+* ℂ) (p' : B.P r), (∀ i, σ (α i) = α i) ∧
       GaloisRelated (B.X r) (stateAt 𝒟.θ (C.θ M)) σ p p' ∧ (hasSmallSubSpecial 𝔲 (E 170 (E 1 U)) p'.1 ∨ PureShimura2.H.Small2 B.D p'.2 (E 1 U : ℕ)) := by
   classical
   obtain ⟨hContains4, ⟨l1, cLift, hSubLe, hNonneg, hMem, hDefinable⟩, ⟨K, label, boundedForms, F⟩, hRhoSpec, ne, cf, li, radius2, reduction_input_holds, height_step_of_bundles, discriminant_estimate_of_inputs, assemble_theta_level_estimates, bounded_family_statement_holds, hb⟩ := J
@@ -108,7 +108,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
   have hConjugateSpec : ∀ (σ : ℂ ≃+* ℂ) x', (∀ o, σ (a' o) = a' o) → GaloisRelated (B.X r) (stateAt 𝒟.θ (C.θ M)) σ x x' →
       ¬ hasSmallSubSpecial 𝔲 (E 170 Q) x'.1 ∧ ¬ PureShimura2.H.Small2 B.D x'.2 (((β * 2 ^ 0) ^ 2) ^ c) := fun σ x' s powAct => not_or.1 fun u =>
     hNotRight ⟨σ, x', fun i => s (some i), ⟨pm, powAct.2.1, proportional_of_coordinate_ratios_eq (fun z => p0 (funext fun i => by simpa using congrFun z i))
-      (by rw [ratios_eq_of_galois_translate powAct, ratios_eq_of_proportional hThetaRelation]; ext i; simp [mem_roots_map_of_eval_eq_zero])⟩, u.imp_right fun ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hPeriod3⟩ => ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hPeriod3.trans hBetaSq3⟩⟩
+      (by rw [ratios_eq_of_galois_translate powAct, ratios_eq_of_proportional hThetaRelation]; ext i; simp [coordinateRatio])⟩, u.imp_right fun ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hPeriod3⟩ => ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hPeriod3.trans hBetaSq3⟩⟩
   obtain ⟨hIdentitySpec, hIdentityExclusion⟩ := hConjugateSpec (RingEquiv.refl ℂ) x (fun _ => rfl) ⟨hXMem, hXMem, hRefl _⟩
   clear hNotRight
   obtain ⟨dg, -, -⟩ := degree_height_of_input h0 A2
@@ -118,7 +118,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
   have hHeightAUpper : ∀ o, logHeight2 (a' o) ≤ H + U := by
     rintro (_ | i)
     exacts [(hRhoAux15 ()).trans (le_add_of_nonneg_left H0), (Ha i).trans (le_add_of_nonneg_right (Nat.cast_nonneg _))]
-  let ξ := Sum.elim a' (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) x))
+  let ξ := Sum.elim a' (coordinateRatio ((stateAt 𝒟.θ (C.θ M)) x))
   have nb : NumberField (⊥ : ComplexSubfield) := NumberField.of_module_finite ℚ _
   obtain ⟨k, _, hk, hFinrankKLe⟩ : ∃ (k : ComplexSubfield) (_ : NumberField k), k = ⊥ ⊔ IntermediateField.adjoin ℚ (Set.range ξ) ∧ finrank ℚ k ≤ U * d := by
     obtain ⟨k₀, _, d0, m0⟩ := hRhoAux.elim dg
@@ -147,7 +147,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
       (MixedShimura2.Special2.orbit_finite_and_card_le_finrank k _ fun i => mem_sup_adjoin_range k (combinedThetaRatios 𝒟 C C' x) (Sum.inl i)).1).trans hCardLe68
     exact ⟨_, this, le_sup_left, mem_sup_adjoin_range k _, u, MixedShimura2.Special2.finrank_sup_adjoin_le_of_orbit_bound A k hCoordsAlgebraic u⟩
   obtain ⟨y, periodPoints2⟩ : ∃ y, specializationData4 M x.1 k₁ y := ⟨_, (F.periodPoints2 hXMem (label.trans hKLeExtension) hCoordsMemExtension).1⟩
-  obtain ⟨ω, hω⟩ : ∃ ω : _ → k, ∀ i, (ω i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ M x.2) i := ⟨fun i => ⟨_, hMAux (.inr (.inl i))⟩, fun _ => rfl⟩
+  obtain ⟨ω, hω⟩ : ∃ ω : _ → k, ∀ i, (ω i : ℂ) = coordinateRatio (C.θ M x.2) i := ⟨fun i => ⟨_, hMAux (.inr (.inl i))⟩, fun _ => rfl⟩
   obtain ⟨⟨z, hZMem, hZEq⟩, lv⟩ := assemble_theta_level_estimates _ hXMem.2 k ω (label F.hDetNe22) (label F.hZetaMem11) hω
   obtain ⟨hOrbitFinite, hOrbitCardLe⟩ := MixedShimura2.Special2.orbit_finite_and_card_le_finrank ⊥ k mk
   obtain ⟨𝒮, hCoeSDiff, cS⟩ : ∃ 𝒮 : Finset _, ↑𝒮 = HasBoundedDuplicationModel ⊥ ξ \ {ξ} ∧ 𝒮.card ≤ finrank ℚ k := ⟨hOrbitFinite.diff.toFinset, Set.Finite.coe_toFinset _, by
@@ -157,7 +157,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
     by exact_mod_cast (Nat.lt_pow_succ_log_self one_lt_two _).le,
     by rw [pow_succ']; exact_mod_cast Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 (by omega))⟩
   obtain ⟨j, hj, sj⟩ := MixedShimura2.Special2.exists_dyadic_scale_sum_le 𝒮 (fun i baseHom2 => ∃ x', (∃ σ : ℂ ≃+* ℂ, (∀ o, σ (a' o) = a' o) ∧ GaloisRelated (B.X r) (stateAt 𝒟.θ (C.θ M)) σ x x') ∧
-      Sum.elim a' (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) x')) = baseHom2 ∧
+      Sum.elim a' (coordinateRatio ((stateAt 𝒟.θ (C.θ M)) x')) = baseHom2 ∧
       smallAdmissibleCorrespondence 𝔲 (((β * 2 ^ i) ^ 2) ^ c) x.1 x'.1 ∧ levelPowerOperator B.E (((β * 2 ^ i) ^ 2) ^ c) (B.flipFirstBlock x') (B.flipFirstBlock x)) |(U : ℝ)| β I (by linarith)
     (abs_nonneg _) (fun i s _ hS => by
       have hTwoLe19 : 2 ≤ β * 2 ^ i := hTwoLeBeta.trans (le_mul_of_one_le_right (by linarith) (one_le_pow₀ one_le_two))
@@ -201,7 +201,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
       have hSigmaFixA : ∀ o, σ (a' o) = a' o := fun o => (s2 (.inl o)).trans (fx o)
       have s1 := boundedForms σ (hSigmaFixA none)
       obtain ⟨x', powAct, e⟩ := F.powAct a s1 hXMem
-      have e' : Sum.elim a' (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) x')) = fun i => σ₀ (ξ i) :=
+      have e' : Sum.elim a' (coordinateRatio ((stateAt 𝒟.θ (C.θ M)) x')) = fun i => σ₀ (ξ i) :=
         funext (Sum.rec (fun o => (fx o).symm) fun i => (congrFun (ratios_eq_of_galois_translate powAct) i).trans (s2 (.inr i)))
       obtain ⟨p1, r1⟩ := F.periodPoints2 hXMem (label.trans hFieldSpec) hFieldBound2
       obtain ⟨p2, r2⟩ := F.periodPoints2 powAct.2.1 (label.trans hFieldSpec) (e ▸ hMul)
@@ -210,7 +210,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
       have A2 := (dyadic_scale_power_bounds hTwoLeBeta hPowLeTwiceFinrank hIndexLower l1).2.1.trans' hTwoLeBeta
       rw [← e]
       rcases hIndexUpper with rfl | hPolar
-      · by_cases o : x'.1 ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1)
+      · by_cases o : x'.1 ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1)
         · refine MixedShimura2.Special2.LaurentPoly.mono (valuation_bound_add_log a.wt hNonneg ((reduction_input_holds _ hTwoLeBetaSq _ _ k₃ _ r1 r2.1).resolve_left hIdentityExclusion) ?_) (fun _ u => u) ?_
           · exact fun O v m => or_iff_not_imp_left.2 fun nb => ⟨inertConj_comp m (.inr ∘ .inr ∘ .inr ∘ .inl), fun u =>
               F.snd_not_mem_orbit_of_theta_ratios_ne hXMem powAct.2.1 (fun w => ne (e'.symm.trans (congrArg (Sum.elim a') w))) o

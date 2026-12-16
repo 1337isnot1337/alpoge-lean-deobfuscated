@@ -140,7 +140,7 @@ theorem pairing_nonpos_of_indep (hI : AdaptedPathDistanceIdentity h) (p : Place2
     simpa [SignedDigitExpansion.refinesBlock, SignedDigitExpansion.coord3, SignedDigitExpansion.copySupport, ConfigPartition.DependsOnlyOn, ConfigPartition.move_one] using hon
   obtain ⟨J, hDependsOnJ⟩ := hoff.1
   have hAgreeOffLeKer : agreeOff B.I ≤ Setoid.ker (rename2 B.g⁻¹ Z') := by
-    simpa [SignedDigitExpansion.isLocalOffBlock, SignedDigitExpansion.cast_val_of_dvd, SignedDigitExpansion.copySupport, ConfigPartition.move_one] using hoff.2
+    simpa [SignedDigitExpansion.isLocalOffBlock, SignedDigitExpansion.offBlockPartition, SignedDigitExpansion.copySupport, ConfigPartition.move_one] using hoff.2
   have hRenameDependsOnDiff : DependsOn (rename2 B.g⁻¹ Z') ((J \ B.I : Finset CoordSlot) : Set CoordSlot) := by
     intro ω ω' hω
     let patchedConfig : SampleDomain := fun n => if n ∈ B.I then ω' n else ω n

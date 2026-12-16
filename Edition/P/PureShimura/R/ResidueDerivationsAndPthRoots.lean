@@ -14,7 +14,7 @@ open PureShimura2.MatrixGroup MvPowerSeries Matrix
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
 
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {κ : Type} [Field κ] {r : m.A V ⊤ →+* κ}
-theorem coeff_deriv_eq_pderiv {σ R : Type} [CommRing R] (i : σ) (F : MvPowerSeries σ R) : posDef_succ_smul_sub_of_form_le i F = pderiv i F :=
+theorem coeff_deriv_eq_pderiv {σ R : Type} [CommRing R] (i : σ) (F : MvPowerSeries σ R) : partialDeriv i F = pderiv i F :=
   MvPowerSeries.ext fun μ => (mul_comm _ _).trans (coeff_pderiv F μ).symm
 theorem charP_residue (G : TaggedIndex m V p) (R : LevelFunction r) : CharP κ p := (CharP.charP_iff_prime_eq_zero G.1).2 ((map_natCast r p).symm.trans
   ((R.1 _).2 (termModel.mem_ideal_of_const_valuation_lt_one (c := p) (by simpa using valuation_prime_lt_one2 G) _ (by simp))))
@@ -90,7 +90,7 @@ theorem derivations_of_jacobian_and_pbasis (ja : existsUnitJacobianMinor) (pb : 
     ((k i _ _ (a * H ^ N i a * g i b + b * H ^ N i b * g i a) (by
       simp only [map_add, map_mul, pow_add, ← hg, Derivation.leibniz, smul_eq_mul]; ring)).trans (by
       simp only [map_add, map_mul, map_pow, pow_add, AddMonoidHom.mk'_apply]; field_simp))) fun a ⟨b, _, q⟩ => by
-    simpa using k i a 1 0 (by simp [show ι a = dist_sq_le_of_segment T b from congrArg T.ι q.symm, coordDerivation_apply2, θ.cs, coeff_C])
+    simpa using k i a 1 0 (by simp [show ι a = algToOmega T b from congrArg T.ι q.symm, coordDerivation_apply2, θ.cs, coeff_C])
   replace k : ∀ i a h' g', ι h' * coordDerivation Θ θ.c0 i (ι a) = ι g' → r h' * D i (r a) = r g' := fun i a => hD i a ▸ k i a
   have hIdentityMat : (of fun i b => coordDerivation Θ θ.c0 i (T.ι (m.z (I b)))) = 1 := Matrix.ext fun i j => by
     simp [coordDerivation_apply2, θ.co, coeff_C, coeff_X, one_apply, Finsupp.single_left_inj]
@@ -124,7 +124,7 @@ theorem derivations_of_jacobian_and_pbasis (ja : existsUnitJacobianMinor) (pb : 
     have hBEq : ∀ i b, ι (H ^ M) * coordDerivation Θ θ.c0 i (ι (intCastMatrixHom m V (I' b))) = ι (B i b) := fun i b => by
       rw [show B i b = _ * _ from rfl, map_mul, ← hg, ← mul_assoc, ← map_mul, pow_sub_mul_pow _ (hM ⟨(i, b), rfl⟩)]
     have j := ja T m m 1 1 .refl 1 1 .refl 1 1 can chartWitness_refl chartWitness_refl rfl rfl I I' _ hIdentityMat
-    rw [dist_sq_le_of_segment, map_one, map_one, one_mul, one_mul, ← a, ← b] at j
+    rw [algToOmega, map_one, map_one, one_mul, one_mul, ← a, ← b] at j
     have := congrArg r (ii (a₁ := J' * ((H ^ M) ^ (T.n + 1)) ^ T.k) (a₂ := J * B.det ^ T.k) (by
       rw [map_mul, map_mul, map_pow, map_pow, map_pow ι B.det, ι.map_det, show ι.mapMatrix B = ι (H ^ M) • of fun i b =>
         coordDerivation Θ θ.c0 i (ι (intCastMatrixHom m V (I' b))) from Matrix.ext fun i b => (hBEq i b).symm, det_smul, Fintype.card_fin, mul_pow,

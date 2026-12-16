@@ -63,9 +63,9 @@ theorem det_unit_and_eq_inv_mul_vec {I : Ideal A} (j : I ≤ Ideal.jacobson ⊥)
   have := Ideal.mem_jacobson_bot.1 (j (Ideal.Quotient.eq.1 (show Ideal.Quotient.mk I (a * b) = Ideal.Quotient.mk I 1 from e))) 1
   exact isUnit_of_mul_isUnit_left (y := b) (by simpa using this)
 variable (p H μ) in
-def mul_mem_zeroBlock_of_symm (f : SquareMatrix n A) : SquareMatrix n A := of fun i j => (p : A) ^ (H.wt i ⬝ᵥ μ - H.wt j ⬝ᵥ μ).toNat * f i j
-theorem shift_map3 (τ : A →+* B) : (mul_mem_zeroBlock_of_symm p H μ f).map τ = mul_mem_zeroBlock_of_symm p H μ (f.map τ) := Matrix.ext fun _ _ => by simp [mul_mem_zeroBlock_of_symm]
-theorem shift_preserves_subfamily {S} (a : SubFamily H S f) : SubFamily H S (mul_mem_zeroBlock_of_symm p H μ f) := fun i j e => a i j (right_ne_zero_of_mul e)
+def scaleByWeightDiffPower (f : SquareMatrix n A) : SquareMatrix n A := of fun i j => (p : A) ^ (H.wt i ⬝ᵥ μ - H.wt j ⬝ᵥ μ).toNat * f i j
+theorem shift_map3 (τ : A →+* B) : (scaleByWeightDiffPower p H μ f).map τ = scaleByWeightDiffPower p H μ (f.map τ) := Matrix.ext fun _ _ => by simp [scaleByWeightDiffPower]
+theorem shift_preserves_subfamily {S} (a : SubFamily H S f) : SubFamily H S (scaleByWeightDiffPower p H μ f) := fun i j e => a i j (right_ne_zero_of_mul e)
 theorem weightOneDet_shift_mul_eq_lift_det : weightOneMinor H μ (hCofWeight p H μ A * g) = (liftToGenericFiber H (-μ) g).det := by
   rw [twoBlockTriangular_det _ (fun i => H.wt i ⬝ᵥ μ = 1) fun i a j b => by
     simp [liftToGenericFiber, adjointProjector, a, one_apply_ne (ne_of_apply_ne (H.wt · ⬝ᵥ μ) (b ▸ a)), diagonal_apply_ne _ (ne_of_apply_ne (H.wt · ⬝ᵥ μ) (b ▸ a))],
@@ -210,8 +210,8 @@ theorem exp_mul_shift_of_neg_supported (z : ActiveKeysBounded H (-μ) Λ Z) : ex
   rw [pow_zero, one_smul, pow_one, ← mul_smul_comm, ← L.ad_smul] at this
   simp only [ex, sq, mul_add, add_mul, mul_one, one_mul, mul_smul_comm, smul_mul_assoc, ← mul_assoc, this]
   rw [mul_assoc _ (hCofWeight p H μ A), this, mul_assoc]
-theorem mul_index_eq_index_mul_shift (a : isWeightTriangular H μ f) : f * hCofWeight p H μ A = hCofWeight p H μ A * mul_mem_zeroBlock_of_symm p H μ f := Matrix.ext fun i j => by
-  rw [hCofWeight, mul_diagonal, diagonal_mul, mul_mem_zeroBlock_of_symm, of_apply]
+theorem mul_index_eq_index_mul_shift (a : isWeightTriangular H μ f) : f * hCofWeight p H μ A = hCofWeight p H μ A * scaleByWeightDiffPower p H μ f := Matrix.ext fun i j => by
+  rw [hCofWeight, mul_diagonal, diagonal_mul, scaleByWeightDiffPower, of_apply]
   by_cases c : H.wt i ⬝ᵥ μ < H.wt j ⬝ᵥ μ
   · simp [a i j c]
   have := abs_le.1 (G.w i); have := abs_le.1 (G.w j)

@@ -41,7 +41,7 @@ def ForAllGaloisExtensions (P : ∀ (D : Datum2) (M : ℕ) (g : ActionDatum), (P
   ∀ (D : Datum2) (c : ThetaCoordinateChange D) (M : ℕ) a ρ WeightControlled AdmissibleSubspaceSequence h₁ h₂, IsCompatibleChartData c M a ρ WeightControlled AdmissibleSubspaceSequence →
     P D M ⟨Fin c.N, Fin D.n, D.level2 M, c.Ω, a, ρ, WeightControlled, AdmissibleSubspaceSequence, D.bracket2 D.y₀, c.op.1, h₁, h₂⟩ c.pt id id
 structure WittMultiIndex (D : Datum2) (B : Set (Vec2 D.n ℝ)) (Γ : Set (IntGL D.n)) (U : RationalSubspace D.n) : Prop where
-  hConv2 : ∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y
+  hConv2 : ∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.subspaceSlice U y
   span : ∀ x ∈ U, ∃ (m : ℕ) (c : Fin m → ℚ) (γ : Fin m → IntGL D.n), (∀ i, γ i ∈ Γ) ∧ ∀ b : SquareMatrix D.n ℚ,
     ad D.L ℚ x * b - b * ad D.L ℚ x = ∑ i, c i • ((γ i).1.map Int.cast * b * (γ i)⁻¹.1.map Int.cast - b)
 
@@ -66,12 +66,12 @@ def AdmissibleSpanFromInputs : Prop := mainStatement → CommutatorSpanStatement
 def uniformFromCore : Prop := ForAllGaloisExtensions fun D _ g pt π ι => ∀ B (Γ : Subgroup (SubFamily g)) U 𝔥 (E : Submodule ℂ (MatrixFamily g ℂ)), ∀ v ∈ g.X, pt v ∈ B →
   WittMultiIndex D B ((fun γ => (π γ).1) '' Γ) U → isLieSubalgebra 𝔥 → (∀ γ ∈ Γ, isInertConjugate 𝔥 (conjAction3 ℂ γ)) → (∀ b ∈ 𝔥, ev v b ∈ E) → ι 1 = 1 →
     D.hFinMod U (pt v) ≤ Module.finrank ℂ E
-def AdmissibilityAlongDisc : Prop := ∀ (D : Datum2) U y t₀, D.LocalModelGrowth y → t₀ ∈ ball (0 : ℂ) 1 → D.TorsionMatrixCompatibility U (y t₀) → (∀ᶠ t in 𝓝 t₀, y t ∈ D.scheme_bound_of_auxiliary_inputs U (y t₀)) →
-  D.TorsionMatrixCompatibility U (y 0) ∧ D.hFinMod U (y 0) = D.hFinMod U (y t₀) ∧ ∀ t ∈ ball (0 : ℂ) 1, y t ∈ D.scheme_bound_of_auxiliary_inputs U (y 0)
+def AdmissibilityAlongDisc : Prop := ∀ (D : Datum2) U y t₀, D.LocalModelGrowth y → t₀ ∈ ball (0 : ℂ) 1 → D.TorsionMatrixCompatibility U (y t₀) → (∀ᶠ t in 𝓝 t₀, y t ∈ D.subspaceSlice U (y t₀)) →
+  D.TorsionMatrixCompatibility U (y 0) ∧ D.hFinMod U (y 0) = D.hFinMod U (y t₀) ∧ ∀ t ∈ ball (0 : ℂ) 1, y t ∈ D.subspaceSlice U (y 0)
 def DefiningMatrixHeightBound : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D), ∃ 𝓗 : Subalgebra ℂ ((Fin c.N → ℂ) → ℂ),
   (∀ F, F ∈ 𝓗 ↔ (fun y => F (c.cd y)) ∈ D.polynomialGrowthFunctions) ∧ (∀ F ∈ 𝓗, ∀ z, (fun v => fderiv ℂ F v z) ∈ 𝓗) ∧ (∀ p, (fun v => v p) ∈ 𝓗) ∧
     ∀ f, D.IsHolomorphicAtIdentity f ↔ AnalyticOnNhd ℂ (fun v => f (c.pt v)) c.Ω
-def consequence_of_second_aux_index : Prop := AnalyticityAndNormalSums → Lie.Comparison2 → EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → DefiningMatrixHeightBound
+def DifferentialSubalgebraFromInputs : Prop := AnalyticityAndNormalSums → Lie.Comparison2 → EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → DefiningMatrixHeightBound
 def BoundedWronskianPowerExpansion : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) (M k : ℕ) (f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm M k (f i)) →
   D.IsAutomorphicForm M ((c.N + 1) * k + 1) fun y => (Matrix.of fun i => Fin.cons (f i y) fun p =>
     fderiv ℂ (fun v => f i (c.pt v)) (c.cd y) (Pi.single p 1) : Matrix (Fin (c.N + 1)) (Fin (c.N + 1)) ℂ).det

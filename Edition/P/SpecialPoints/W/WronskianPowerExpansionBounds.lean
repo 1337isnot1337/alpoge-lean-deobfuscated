@@ -97,7 +97,7 @@ theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt 
   obtain ⟨t, Q, t0, e⟩ := wr D R q hs _ (b.trans hBLe) M w r η β (level_bound_mono2 lv hBLe) l u (v.mono le_rfl hBLe) hβ
   obtain ⟨n, n1, ι, s, θ, s0, bs, hθ⟩ := exists_normalized_monomial_reindex channelSide lv.1 lv.2.1 u.2 (Nat.succ_pos _) (Q := Q) (fun I => ⟨(e I).1, fun s =>
     linear_approach_const_mul_pow (pr D M w r η β I lv.1 lv.2.1 (homogeneous_coefficients_coord u.2) hβ).2.1 (s * t⁻¹) fun y p => by
-      rw [show W.local_constancy_of_analytic_ring D β _ y ^ w = _ from (e I).2.2 y p, mul_assoc, inv_mul_cancel_left₀ t0]⟩) fun y p =>
+      rw [show W.directionalJetDet D β _ y ^ w = _ from (e I).2.2 y p, mul_assoc, inv_mul_cancel_left₀ t0]⟩) fun y p =>
     (theta_tangent_eq_zero_of_proportional c hDistLe6 lv.1 lv.2.1 u.2 p).imp fun I x => right_ne_zero_of_mul (((e I).2.2 y p).symm.trans_ne (pow_ne_zero w x))
   have z : ScaleAtLeast65536 (F B) := le_trans (le_trans q.sd.1 b) hBLe
   have e1 : domainComplexDimension D ≤ F B := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans (isBoundedDatum_mono3 q.sd (b.trans hBLe)).2.1.1

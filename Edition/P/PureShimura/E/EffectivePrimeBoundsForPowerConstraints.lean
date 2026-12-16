@@ -11,7 +11,7 @@ namespace PureShimura2.hCoordBounds.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits coordDiff
 open Transfer4 (WeightedLieData)
 open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 open LT.A (IsIntegralAutomorph)
 open PureShimuraBounds2.FiniteGrowthAlgebra (powerOfTwo_bounds exists_cartan_unit_bound exists_factorial_unit_bound exists_common_denominator_bound det_inverse_integral_bound exists_separating_weight_vector exists_prime_separating_character transfer_lower_bound inverse_lower_bound projector_lower_bound)
 theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.auxiliary_bound_of_function_estimate (w : boundedFiberWitnesses) : PureShimuraBounds2.FiniteGrowthAlgebra.EffectivePrimeBound (PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints · 31) LocalIntegrality2 rfl := fun D C g _ R₀ hTData => by
@@ -42,7 +42,7 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.auxiliary_bound_of_functio
     rw [diagonal_map (map_zero _)]
     exact mul_diagonal_comm_iff.2 fun i j h => by simp [hKCondition σ i j h, apply_ite σ])
   refine ⟨θ *ᵥ fun i => z i, fun i => if i ∈ J then (P⁻¹ *ᵥ fun i => z i) i else 0, ?_, fun i => ?_⟩
-  · rw [show permutationTags (countable_algebraicClosure_rat (θ *ᵥ fun i => z i)) = criterion_of_coordinate_denominators θ *ᵥ fun i => z i from funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct], hθ,
+  · rw [show permutationTags (countable_algebraicClosure_rat (θ *ᵥ fun i => z i)) = ratMatrixToComplex θ *ᵥ fun i => z i from funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct], hθ,
       ← mulVec_mulVec, ← mulVec_mulVec, ← hP']
     refine congrArg _ (funext fun i => ?_)
     rw [mulVec_diagonal, show (fun i => (z i : ℂ)) = embedding6 e.toLoc ∘ fun i => z i from funext fun i => (map_intCast _ _).symm, map_mulVec_comp3]
@@ -157,11 +157,11 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_inde
       exact Set.mem_of_eq_of_mem (funext fun i => (Complex.ofReal_ratCast (a i)).symm : _ = permutationTags (countable_algebraicClosure_rat a)) (hF.fr.2.2 a b)⟩
   obtain ⟨V, exists_shift⟩ := q.exists_shift
   have one : ∀ k ν (z : e.Wˣ), e.frobeniusOnValuationRing z = z → ∃ θ v, (∀ k, e.frobeniusOnValuationRing (v k).1 = v k) ∧ SubmoduleModel D p θ ∧ translateWitt θ D.y₀ = D.y₀ ∧
-      netParams e F * criterion_of_coordinate_denominators θ = netParams e (torusElement2 e.H v * F) ∧ ∀ i, (p : e.W) ^ k ∣ (selectCoordinateBlock v (e.H.wt i)).1 - (z ^ (e.H.wt i ⬝ᵥ ν)).1 := fun k ν z f => by
+      netParams e F * ratMatrixToComplex θ = netParams e (torusElement2 e.H v * F) ∧ ∀ i, (p : e.W) ^ k ∣ (selectCoordinateBlock v (e.H.wt i)).1 - (z ^ (e.H.wt i ⬝ᵥ ν)).1 := fun k ν z f => by
     obtain ⟨ν, rfl, -⟩ := q.lift exists_shift ν
     obtain ⟨θ, v, a1, a2, a3, hMulLeftLe, ack_iterate_bound⟩ := hProd5 ν z k f
     refine ⟨θ, fun k => selectCoordinateBlock v (V k), fun k => frobenius_fixes_monomial hMulLeftLe _, a1, a2, ?_, fun i => by rw [select_block_comp, dotProduct_mulVec]; exact (ack_iterate_bound _).1⟩
-    rw [← mul_nonsing_inv_cancel_right _ (criterion_of_coordinate_denominators θ) u, a3, ← Matrix.mul_assoc, ← Matrix.mul_assoc, cm]
+    rw [← mul_nonsing_inv_cancel_right _ (ratMatrixToComplex θ) u, a3, ← Matrix.mul_assoc, ← Matrix.mul_assoc, cm]
     rw [show netParams e (torusElement2 e.H₀ v) = _ from torusMatrix_map (embedding6 e.toLoc) v, show netParams e (torusElement2 e.H fun k => selectCoordinateBlock v (V k)) = _ from torusMatrix_map (embedding6 e.toLoc) _,
       exists_shift.torusElement2, Matrix.mul_assoc, mul_nonsing_inv_cancel_right _ _ u]
     simp only [selectCoordinateBlock, map_prod, map_zpow]
@@ -170,7 +170,7 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_inde
   refine ⟨fun k t ⟨a, b⟩ => ?_, ?_⟩
   · obtain ⟨v, -, rfl⟩ := FiniteGrowthAlgebra.SecondAuxIndex.mem_torus_iff.1 a
     rw [← Finset.univ_prod_mulSingle v]
-    refine Finset.prod_induction _ (fun v => ∃ θ, ∃ t' ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ translateWitt θ D.y₀ = D.y₀ ∧ netParams e F * criterion_of_coordinate_denominators θ = netParams e (t' * F) ∧
+    refine Finset.prod_induction _ (fun v => ∃ θ, ∃ t' ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ translateWitt θ D.y₀ = D.y₀ ∧ netParams e F * ratMatrixToComplex θ = netParams e (t' * F) ∧
       tailComplementSum p k t' (torusElement2 e.H v)) (fun v v' ⟨θ, t, a1, ⟨d, a2, a3⟩, hMulLeftLe, ack_iterate_bound, hIterAckFourLe⟩ ⟨θ', t', hScaledLe, ⟨d', hTagCapacity, hFirstIndexCard⟩, hCostLeSize, hFirstSizeLe, hFirstBound⟩ =>
         ⟨θ * θ', t * t', ⟨mul_mem a1.1 hScaledLe.1, by rw [Matrix.map_mul, a1.2, hScaledLe.2]⟩, ⟨_, a2.mul_left hTagCapacity, K.isogeny_trans a3 hFirstIndexCard⟩,
           by rw [rational_action_mul, hCostLeSize, hMulLeftLe], by rw [K.rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, ack_iterate_bound, cm, Matrix.mul_assoc, hFirstSizeLe, ← cm, Matrix.mul_assoc],

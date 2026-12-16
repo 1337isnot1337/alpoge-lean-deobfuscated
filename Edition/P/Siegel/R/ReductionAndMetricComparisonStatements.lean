@@ -14,7 +14,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g : ℕ}
 
 def growthProp : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∃ c C : ℝ, 0 < c ∧ ∀ τ ∈ siegelProof g, ∀ T ∈ 𝒯, ∀ Y : ℝ, 0 ≤ Y →
-  Real.exp (-Y) * ‖bound_of_combined_polynomial_families M τ‖ ^ 4 ^ g ≤ ‖ratIndicator M T τ‖ → ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ) ∧
+  Real.exp (-Y) * ‖thetaConstantAtLevel M τ‖ ^ 4 ^ g ≤ ‖ratIndicator M T τ‖ → ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ) ∧
     imaginaryTrace (act2 γ.1 τ) ≤ C * (1 + Y) ∧ ∀ i j, |hcLe2 (act2 γ.1 τ) i j| ≤ C * (1 + Y)
 def HodgeMetricDiscComparison : Prop := ∀ g (τ : ℂ → CoordinateFamily g), IsHolomorphicAtIdentity (partitionEntropy τ) → (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ siegelProof g) →
   ∀ t : ℂ, ‖t‖ ≤ 1 / 2 → ((3 : ℝ) • extendModuli (τ 0) - extendModuli (τ t)).PosSemidef ∧ ((3 : ℝ) • extendModuli (τ t) - extendModuli (τ 0)).PosSemidef

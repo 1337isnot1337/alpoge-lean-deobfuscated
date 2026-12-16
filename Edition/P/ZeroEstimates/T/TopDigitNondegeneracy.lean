@@ -45,7 +45,7 @@ theorem nondegenerate_top {j : ℕ} (hj : j < G.N) : Uniform2 (top G j) := by
   have hLamInvariant : ∀ ω, lam G (g.1.symm ω) = lam G ω := fun ω =>
     Finset.sum_congr rfl fun k hk => by rw [hXInvariant ω k (Finset.mem_range.mp hk)]
   have hB := G.reduce_level_nondegenerate (Nat.zero_le _)
-  have hB' : (fun ω => coordReduce b (G.M 0) (G.hundred_le_lam 0 ω)) =
+  have hB' : (fun ω => coordReduce b (G.M 0) (G.largeRecursionAtLevel 0 ω)) =
       fun ω => coordReduce b (G.M 0) (lam G ω + (G.S : 𝓞 L) * lift2 b (G.Z ω)) :=
     funext fun ω => by rw [initial_eq_lift_reduce_lam_add G ω, coordReduce_integerLift]
   rw [hB'] at hB

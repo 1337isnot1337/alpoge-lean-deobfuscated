@@ -128,8 +128,8 @@ theorem invariant_integrality_holds : invariantIntegralityAtPrimes := by
           rw [this, fa d.1.1⁻¹ (A.inv_mem d.2), ev_smul_of_invariant2 (g := d.1.1⁻¹) (m.mem_integral_iff.1 (y i).2).1 (A.inv_mem d.2)]))
     fun z q t v => sum_mem fun w _ => mul_mem (ev_mem (q.smul (g w)).1 (y i).2) (hFxSpec _ (q.smul (g w))
       (fun j => Set.mem_of_eq_of_mem (ev_smul_of_invariant2 (m.z_mem_invariants j) (g w) z) (t j)) ((congrArg _ (ev_smul_of_invariant2 (m.mem_invariants_of_mem_A hu) (g w) z)).trans v))
-  have key : ∀ z, T.ev z (m.degree_le_of_bounded_shear c) ^ (n + n + 1) * F z = ∑ i, ∑ u ∈ (b i).support, b i u * T.ev z (m.degree_le_of_bounded_shear c * x i * u) := fun z => by
-    by_cases z0 : T.ev z (m.degree_le_of_bounded_shear c) = 0
+  have key : ∀ z, T.ev z (m.generatorMonomial c) ^ (n + n + 1) * F z = ∑ i, ∑ u ∈ (b i).support, b i u * T.ev z (m.generatorMonomial c * x i * u) := fun z => by
+    by_cases z0 : T.ev z (m.generatorMonomial c) = 0
     · simp [z0]
     have hMemAux := fun q => ev_smul_of_invariant2 (m.mem_invariants_of_mem_A (m.monomial_mem2 (K := ⊤) V c)) (g q) z
     replace e := fun q => e ((T.ev z : T.R →+* ℂ).comp (m.B V A).subtype) ((T.ev (γ q • z) : T.R →+* ℂ).comp (m.B V A).subtype) z0
@@ -147,7 +147,7 @@ theorem invariant_integrality_holds : invariantIntegralityAtPrimes := by
     simpa [hp.ne_zero, eq_comm] using RingHom.congr_fun w ⟨_, s⟩
   let ε := (Fintype.equivFin (Σ i, (b i).support)).symm
   refine ⟨_, _, fun j => ⟨_, (b1 _ _ (ε j).2.2).1⟩, fun j => ⟨_, mul_mem (mul_mem (l (m.monomial_mem2 V c)) (x (ε j).1).2) (l (b1 _ _ (ε j).2.2).2)⟩,
-    fun z => (key z).trans (Eq.trans ?_ (ε.sum_comp fun j => b j.1 j.2 * T.ev z (m.degree_le_of_bounded_shear c * x j.1 * j.2)).symm)⟩
+    fun z => (key z).trans (Eq.trans ?_ (ε.sum_comp fun j => b j.1 j.2 * T.ev z (m.generatorMonomial c * x j.1 * j.2)).symm)⟩
   rw [Fintype.sum_sigma]
   exact Finset.sum_congr rfl fun i _ => (Finset.sum_coe_sort _ _).symm
 

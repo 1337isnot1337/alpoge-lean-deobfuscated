@@ -26,7 +26,7 @@ def chartData2 (𝔥 : Lie g) (B : Submodule ℚ (SymplecticIndex g → ℚ)) (v
 def SpecialSetClassification : Prop := ∀ g n M c 𝒯, Good g M c 𝒯 → ∀ D : AsympMonotone g (n + 1) M (hENondegenerate2 n),
   (∀ S', (S' ⊆ up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (univ2 g n) ∧ D.SpecialSet2 S') ↔ ∃ 𝔥 B v₀ L w₀, (domain2 𝔥).Nonempty ∧
     (∀ a ∈ 𝔥, ∀ b ∈ B, a *ᵥ b ∈ B) ∧ S' = up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (chartData2 𝔥 B v₀ L w₀)) ∧
-  ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ modular_uniform_below_budget g (hENondegenerate2 n) ≤ 𝔥 ∧ up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (univ2 g n) = relfinrank_bounds_of_orbit_card (degree_closure_realization g (n + 1) M) (scheme_bound_of_auxiliary_inputs 𝔥 T) ∧
+  ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ modular_uniform_below_budget g (hENondegenerate2 n) ≤ 𝔥 ∧ up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (univ2 g n) = orbitSet (degree_closure_realization g (n + 1) M) (lieLocus 𝔥 T) ∧
     hFinMod 𝔥 T = g * (g + 1) / 2 + g + n + 1
 def jacobiPhase (τ : CoordinateFamily g) (v : SymplecticIndex g → ℝ) : ℂ := (fun j => (v (.inr j) : ℂ)) ⬝ᵥ remaining_condition τ v
 def twistedJacobiFunction (m : ℕ) (f : CoordinateFamily g → (Fin g → ℂ) → ℂ) (τ : CoordinateFamily g) (v : SymplecticIndex g → ℝ) : ℂ := f τ (remaining_condition τ v) * hIdem4 (-(m * jacobiPhase τ v))

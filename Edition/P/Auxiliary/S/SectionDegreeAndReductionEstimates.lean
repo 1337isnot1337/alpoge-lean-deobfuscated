@@ -17,7 +17,7 @@ namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
 namespace ArithmeticModel
 variable {A : ArithmeticModel} {k : ℕ}
-theorem generated_sections_of_finite_basic (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) (e : ℕ) : A.Generated (E.product_le_sections e) := by
+theorem generated_sections_of_finite_basic (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) (e : ℕ) : A.Generated (E.sectionSubmodule e) := by
   exact (E.word_saturatedFamily_and_sections (fun v => (h v).2) 0 e).2
 theorem finite_basic_h_fiber_of_ne_zero (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) {p : ℚ × ℚ} (hp : p ≠ 0) :
     A.isFiniteBasic ((E.h A.mass).eval2 p) := by
@@ -44,7 +44,7 @@ theorem IntegralSupportData.exists_reduction_of_distinct_rows_mod (E : IntegralS
     simpa [sub_eq_zero] using heq
 theorem red_sections_le (E : IntegralSupportData A k) (P : Nat.Primes) (E' : LocalModels.Data2 (A.res P).M k) (h : E.IsReduction P E')
     (e : ℕ) :
-    A.red P (E.product_le_sections e) ≤ E'.product_le_sections e := by
+    A.red P (E.sectionSubmodule e) ≤ E'.sectionSubmodule e := by
   exact SupportReduction.red_sections_le E h e
 end ArithmeticModel
 
@@ -53,13 +53,13 @@ open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) (C : ℝ)
 
 def AdjustedSectionDegreeBound : Prop := ∀ {k} (E : IntegralSupportData A k) (ν : LocalPointData A) (e : ℕ), 2 * E.degree2 ≤ e →
-  ∑ v, -d.adjustedD ν (E.z v) - C * e ^ 2 * Real.log (2 * E.H * e) ≤ d.adjustedDegree2 ν (E.product_le_sections e)
+  ∑ v, -d.adjustedD ν (E.z v) - C * e ^ 2 * Real.log (2 * E.H * e) ≤ d.adjustedDegree2 ν (E.sectionSubmodule e)
 def SectionDegreeAndDefectBound : Prop := ∀ {k} (E : IntegralSupportData A k) (e : ℕ), e ≤ 2 * E.degree2 + 1 → 1 ≤ E.degree2 →
-  ∑ v, -d.D (E.z v) - C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.product_le_sections e) ∧
+  ∑ v, -d.D (E.z v) - C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.sectionSubmodule e) ∧
   ∃ δ : Nat.Primes → ℝ, (∀ P, 0 ≤ δ P) ∧
     (∀ s : Finset Nat.Primes, ∑ P ∈ s, δ P * Real.log P ≤
       ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) ∧
-    ∀ P (E' : LocalModels.Data2 (A.res P).M k), E.IsReduction P E' → FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤ δ P
+    ∀ P (E' : LocalModels.Data2 (A.res P).M k), E.IsReduction P E' → FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) ≤ δ P
 
 private theorem quadratic_log_cost_mono {C C' : ℝ} (h : C ≤ C') (H m : ℕ) :
     C * m ^ 2 * Real.log (2 * H * m) ≤ C' * m ^ 2 * Real.log (2 * H * m) := by

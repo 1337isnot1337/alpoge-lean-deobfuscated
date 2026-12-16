@@ -33,15 +33,15 @@ def CutOutInWeight2 (N : ℕ) (T : CoordinateFamily (g + r)) : Prop := ∃ (e : 
   0 < N ∧ e * e = N • e ∧ eᵀ * J (Fin g) ℤ = J (Fin g) ℤ * e ∧ Control (N ^ 2) e ∧ Control (N ^ 2) v₀ ∧ IsSymplecticLieSubalgebra 𝔨 ∧
   SpannedByBounded 𝔨.toSubmodule N ∧ SpannedByBounded B N ∧ (∀ A ∈ 𝔨, intToRat e * A = N • A ∧ ∀ b ∈ B, A * b ∈ B) ∧
   (∀ b ∈ B, intToRat e * b = N • b ∧ toSubmodule2 0 0 b 0 ∈ specialHull (symmetricSpan r) T) ∧ toR (intToRat e) * hcLe2 (tau2 T) ∈ project2 𝔨 ∧
-  toR (intToRat e) * lowerUnit T - v₀.map Int.cast ∈ baseChangeSubmodule ℝ B ∧ Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T) ⊆ Siegel2.scheme_bound_of_auxiliary_inputs (Siegel2.partner (tau2 T)) (tau2 T) ∧
-  ∃ τ' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T), τ' ≠ tau2 T
+  toR (intToRat e) * lowerUnit T - v₀.map Int.cast ∈ baseChangeSubmodule ℝ B ∧ Siegel2.lieLocus 𝔨 (tau2 T) ⊆ Siegel2.lieLocus (Siegel2.partner (tau2 T)) (tau2 T) ∧
+  ∃ τ' ∈ Siegel2.lieLocus 𝔨 (tau2 T), τ' ≠ tau2 T
 def isSpecialUpTo (X : ℝ) (T : CoordinateFamily (g + r)) : Prop := ∃ (γ : SubFamily (g + r)) (N : ℕ), FixesLowVectors γ ∧ (N : ℝ) ≤ X ∧ CutOutInWeight2 N (act2 γ.1 T)
 def SpecialOrSmallPlaces : Prop := ∀ g M, Lw g M → ∀ r, ∃ c : ℕ, ∀ A : ℝ, 2 ≤ A → ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y,
   specializationData4 M T k y → LaurentPoly k (fun O => ¬ maximalThetaAtPlace M T O) (ht y / A + A ^ c) ∨ isSpecialUpTo (A ^ c) T
 
 def hom_isSaturated_mono (L : ℕ) (c₀ : LayeredIndex g M) (T : CoordinateFamily (g + r)) (y : AuxVar2 (g + r)) : ℂ :=
   rankStructure T (fun i => (y i : ℚ) / (4 * L)) / MixedShimura2.co M T (none, c₀)
-def HasLinearLift (L : ℕ) (y : AuxVar2 (g + r)) : Prop := ∃ (o : UpperIndex r) (μ : ℤ), |μ| ≤ L ∧ ∀ j, (y (.inr (Fin.natAdd g j)) : ℚ) = μ * mul_vec_eq_of_cm_fixed_torsion o j
+def HasLinearLift (L : ℕ) (y : AuxVar2 (g + r)) : Prop := ∃ (o : UpperIndex r) (μ : ℤ), |μ| ≤ L ∧ ∀ j, (y (.inr (Fin.natAdd g j)) : ℚ) = μ * pairIndicator o j
 def BoundedWittIndex (L : ℕ) (y : AuxVar2 (g + r)) : Prop := ∃ a, HasLinearLift L a ∧ ∀ j, y (.inr (Fin.natAdd g j)) = 4 * a (.inr (Fin.natAdd g j))
 def toGeometricPoint3 (η : AuxVar2 g) : AuxVar2 (g + r) := Sum.elim η 0 ∘ (e3 g r).symm
 structure RefinementWitness (g r M m : ℕ) where
@@ -56,7 +56,7 @@ def Is {F : Type} [CommRing F] (I : RefinementWitness g r M m) (C X : ℕ) (ξ :
       (∀ c, ξ (I.u' c) = ξ (I.u c)) ∧ (∀ c ∈ Z, ξ (I.u c) = 0) ∧
       (∀ c ∉ Z, ξ (I.u c) ^ a (none, c₁) = ξ I.z ^ a c * ξ (I.ρ c) ∧ ξ (I.ρ c) * ξ (I.ρ' c) = 1) ∧
       (∃ U, isCoveringSet U ∧ Disjoint U Z) ∧ (∃ b : AuxVar2 g, ∀ c, Siegel2.uniformHeightOrSubspace.SchemeClass b c → (none, c) ∈ Z ∨ 0 < a (none, c)) ∧
-      ∃ N₀ : ℕ, ∀ c ∉ Z, C * |(a c : ℚ) - N₀ * a (none, c₁) * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1)| ≤ N₀
+      ∃ N₀ : ℕ, ∀ c ∉ Z, C * |(a c : ℚ) - N₀ * a (none, c₁) * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1)| ≤ N₀
 def FieldInequalityAt (I : RefinementWitness g r M m) (c₀ : LayeredIndex g M) (T T' : CoordinateFamily (g + r)) (ξ : Fin m → ℂ) : Prop :=
   T ∈ siegelBlockMatrices g r ∧ T' ∈ siegelBlockMatrices g r ∧ MixedShimura2.co M T (none, c₀) ≠ 0 ∧ MixedShimura2.co M T' (none, c₀) ≠ 0 ∧ ξ I.ζ = Special2.seq2 M ∧
     ∀ c, ξ (I.u c) = F.embed2 (MixedShimura2.co M) (none, c₀) T c ∧ ξ (I.u' c) = F.embed2 (MixedShimura2.co M) (none, c₀) T' c
@@ -78,19 +78,19 @@ def relMatrix : CaseIndex g r M → Prop
   | .inl _ => ∀ γ, HasLocalProductExpansion M γ → IsTranslationBound L ω U U' O γ.1 → 𝓗 γ.1
   | .inr _ => ∃ N, ∃ s : ℤ, IsCoprime s L ∧ eventuallyDivisible L N ∧ 𝓗 N ∧ ∀ a η D k, HasLinearLift L a → valuationPowerRelation L z U' O a η D k → IsLevelCongruent L N s a D k
 end
-def first_height_le_second_height (L : ℕ) (𝔲 : Sub r) (T T' : CoordinateFamily (g + r)) : CaseIndex g r M → MatrixFamily (g + r) ℤ → Prop
+def CaseMatrixCondition (L : ℕ) (𝔲 : Sub r) (T T' : CoordinateFamily (g + r)) : CaseIndex g r M → MatrixFamily (g + r) ℤ → Prop
   | .inl _ => eligible L (beta2 𝔲 T) (beta2 𝔲 T')
   | .inr _ => BoundedCoefficients L (beta2 (symmetricSpan r) T')
 def SegmentOutputs (𝔲 : Sub r) (Y : ℝ) (B : ℕ) (T T' : CoordinateFamily (g + r)) : CaseIndex g r M → Prop
   | .inl _ => smallAdmissibleCorrespondence 𝔲 Y T T' ∧ ∃ 𝔫, MixedShimura2.TorsionMatrixCompatibility 𝔫 T' ∧ (∀ A ∈ 𝔫, ∀ j, A *ᵥ low ℚ g j = 0) ∧ SizeAtMost2 𝔫 B ∧
-      MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T') T' ∧ T ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T')
+      MixedShimura2.lieLocus 𝔫 T' ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T') T' ∧ T ∈ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔫 T')
   | .inr _ => isSpecialUpTo Y T'
 def LocalIsogenyEstimate : Prop := ∀ g r M m, Lw g M → ∃ C c : ℕ, ∀ P : ℕ, 2 ≤ P → ∃ B : ℕ, ∀ (I : RefinementWitness g r M m) (c₀ : LayeredIndex g M) t
   (T T' : CoordinateFamily (g + r)) (𝔲 : Sub r) (k : ComplexSubfield) [NumberField k] (y : Fin m → k), FieldInequalityAt I c₀ T T' (fun i => y i) → Is I C P y t →
   y I.z ≠ 0 → depth4 𝔲 → Module.finrank ℚ (beta2 𝔲 T) = Module.finrank ℚ (beta2 𝔲 T') → SegmentOutputs 𝔲 (P ^ c) B T T' t ∨
     LaurentPoly k (fun O => (∀ i, (y i : ℂ) ∈ O) ∧ O.valuation (y I.z : ℂ) < 1 ∧ ∀ O' : ValuationSubring ℂ,
       O'.comap (algebraMap k ℂ) = O.comap (algebraMap k ℂ) → ∀ l n : ℕ, l.Prime → P + M + 2 * (g + r) < l → 0 < n →
-        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (first_height_le_second_height (l ^ n) 𝔲 T T' t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T)
+        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (CaseMatrixCondition (l ^ n) 𝔲 T T' t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T)
           (hom_isSaturated_mono (l ^ n) c₀ T') O' t) (ht y / P + P ^ c)
 
 abbrev augmentedCoordinates (g r : ℕ) := (g + g) + (r + r)
@@ -141,5 +141,5 @@ def ApproximationLevelStatement : Prop := ∀ (g r M c₀ : ℕ) (d : Type) [Fin
       Module.finrank ℚ (beta2 𝔲 (principalSymmetricBlock false p.2.1)) = Module.finrank ℚ (beta2 𝔲 (principalSymmetricBlock true p.2.1)) →
       SegmentOutputs 𝔲 (X ^ c) B (principalSymmetricBlock false p.2.1) (principalSymmetricBlock true p.2.1) t ∨ ∀ l : ℕ, l.Prime → ¬ l ∣ levelPowerOperator → ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ i,
         hBound6 ρ (fun u => (β i u).1) (κ i) (T i) t → IsSpanQuotient K c fun γ : Γ => ∃ γ', IsCongruentUpToUnit l t.isLeft (transformedAction ρ (κ i) (T i) γ t)
-          (transformedAction ρ (κ i) (T i) γ' t) ∧ first_height_le_second_height (l ^ n₀) 𝔲 (principalSymmetricBlock false p.2.1) (principalSymmetricBlock true p.2.1) t (transformedAction ρ (κ i) (T i) γ' t)
+          (transformedAction ρ (κ i) (T i) γ' t) ∧ CaseMatrixCondition (l ^ n₀) 𝔲 (principalSymmetricBlock false p.2.1) (principalSymmetricBlock true p.2.1) t (transformedAction ρ (κ i) (T i) γ' t)
 end MixedShimura2.Special2

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -147,7 +147,7 @@ theorem split_data_transport_reduction_proof : SplitDataTransportReduction := by
   obtain ⟨n₁, -, v1, hNOneSpec⟩ := group_action_mem_and_coordinates E (one_mem _) p hs mm.tgt
   have hTgt := (hShiftCompat g r _ (group_condition_of_symplectic_and_symm E (one_mem _) p hs)).2.2.1 ⊥ T' mm.tgt
   rw [show toR (1 : MatrixFamily g ℚ) = 1 from Special2.G.cast_one6, Matrix.one_mul] at v1 hNOneSpec
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 p s) T' = T₁ at hw n₁ v1 hNOneSpec hTgt
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 p s) T' = T₁ at hw n₁ v1 hNOneSpec hTgt
   have a₁ := ((hShiftAux g r).2.2 T₁ n₁).1
   obtain ⟨t₁, le₁, e₁, -⟩ := (hShiftSpec g r T₁ n₁).2.2.1 _ a₁.2.1 (LieSubalgebra.le_normalizer _ hw)
   obtain ⟨-, hMem, hss⟩ := ((hShiftSpec g r T₁ n₁).2.1 _ _ _ t₁).1.1 (by rw [← e₁ hw]; exact a₁)

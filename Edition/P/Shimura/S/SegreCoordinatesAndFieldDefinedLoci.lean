@@ -154,7 +154,7 @@ theorem den {v : ι → ℂ} {a : ℂ} (a0 : a ≠ 0) {P : MvPolynomial κ ℂ} 
   rw [← mul_eq_zero_iff_left (b := eval u P) (Finset.prod_ne_zero_iff.2 fun n (_ : n ∈ P.support) => exists_injective_family_of_distinct_fibers n), eval_eq_sum_coeff_mul_monomial u, Finset.mul_sum, map_sum,
     Finset.sum_congr rfl fun m h => ?_]
   rw [map_mul, eval_rename, eval_rename, eval_monomial_eq_mul, one_mul, ← mul_assoc, ← hq m h]; rfl
-theorem vanishing_on_fixed_second_fiber {p q : A} (h : q ∈ Siegel2.F.compare_of_coordinate_dependence X (fun p => htPos2 (φ p) (ψ p)) K p) (e : ψ q = ψ p) (z : htPos2 (φ q) (ψ q) ≠ 0)
+theorem vanishing_on_fixed_second_fiber {p q : A} (h : q ∈ Siegel2.F.pointClosureOver X (fun p => htPos2 (φ p) (ψ p)) K p) (e : ψ q = ψ p) (z : htPos2 (φ q) (ψ q) ≠ 0)
     {P : MvPolynomial κ ℂ} {n : ℕ} (hP : P.IsHomogeneous n) (o : Over (kerFixedField K (ψ p)) P) (w : eval (φ p) P = 0) : eval (φ q) P = 0 := by
   obtain ⟨⟨i, j⟩, c⟩ := Function.ne_iff.1 z
   have c' := (MixedShimura2.C.compare_vanishing_transfer h c).1

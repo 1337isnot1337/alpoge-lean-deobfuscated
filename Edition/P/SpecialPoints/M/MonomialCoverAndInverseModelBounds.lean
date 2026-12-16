@@ -16,7 +16,7 @@ theorem hCompact2 (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniten
   classical
   have l : R ≤ F R := A_le g 0 R
   have b1 : 65536 ≤ F R := le_trans h.1 l
-  have hAevalMonomial : ∀ c, aeval m.z (monomial c (1 : AlgNumbers)) = m.degree_le_of_bounded_shear c := fun c => by rw [aeval_monomial, map_one, one_mul]; rfl
+  have hAevalMonomial : ∀ c, aeval m.z (monomial c (1 : AlgNumbers)) = m.generatorMonomial c := fun c => by rw [aeval_monomial, map_one, one_mul]; rfl
   obtain ⟨G, g1, g2⟩ : ∃ G : Finset (MvPolynomial m.κ AlgNumbers), G.card ≤ F (F R) ∧
       ∀ P, P ∈ G ↔ productCoeff (F R) P ∧ (aeval m.z P = 0 ∨ ∃ c ∈ m.χ, monomial c 1 = P) := by
     obtain ⟨f, n⟩ := FieldClosureComparison.finite_and_ncard_bounded_polynomials (σ := m.κ) (FieldClosureComparison.finite_bounded_algebraic (K := AlgNumbers) (F R)) (F R)
@@ -41,7 +41,7 @@ theorem hCompact2 (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniten
   obtain ⟨y, hYMem, y2⟩ := fl m.κ Unit G _ (of fun _ j => j.1) (b1.trans (A_le g 0 _)) (h.2.1.trans (l.trans (A_le g 0 _)))
     ((Fintype.card_coe G).trans_le g1) (fun _ j => permutation_expansion_mono ((g2 _).1 j.2).1 (A_le g 0 _)) p a b V c ⊤ le_top x fun j d => ⟨by
       rw [hx, X_pow_eq_monomial, coeff_monomial]; split_ifs; exacts [one_mem _, zero_mem _], trivial⟩
-  have : m.z i ^ N ∈ Submodule.span (m.A V ⊤) (m.degree_le_of_bounded_shear '' m.χ) := by
+  have : m.z i ^ N ∈ Submodule.span (m.A V ⊤) (m.generatorMonomial '' m.χ) := by
     rw [← aeval_X (R := AlgNumbers) m.z i, ← map_pow, ← hx (), ← hYMem, mulVec, dotProduct, map_sum]
     refine sum_mem fun j _ => ?_
     rw [map_mul, mul_comm]

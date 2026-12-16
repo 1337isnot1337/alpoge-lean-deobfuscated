@@ -32,14 +32,14 @@ theorem dot_smul_twisted_eq (D : Datum2) (y v : Vec2 D.n ℝ) (l : ℝ) : v ⬝�
   rw [e, dotProduct_smul, smul_eq_mul, hPolar]
 
 theorem card_separated_in_ball_le (hPremise5 : latticePointPackingBound) (D : Datum2) {x : Vec2 D.n ℝ} (hx : x ∈ D.X) (c₀ : ℕ)
-    (hcomp : ∀ y ∈ D.X, ∀ v, hPolar D y v ≤ (1 + √(derivation_div_self_sub D x y)) ^ c₀ * hPolar D x v)
+    (hcomp : ∀ y ∈ D.X, ∀ v, hPolar D y v ≤ (1 + √(domainSeparation D x y)) ^ c₀ * hPolar D x v)
     {δ r A : ℝ} (hδ : 0 < δ) (hr : 0 ≤ r) (hA : 1 ≤ A) (hRatioBound15 : (1 + √r) ^ c₀ * r / δ ≤ A)
-    (s : Finset (Vec2 D.n ℝ)) (hs : ∀ y ∈ s, y ∈ D.X ∧ ∀ y' ∈ s, y ≠ y' → δ ≤ derivation_div_self_sub D y y') :
-    ((s.filter (fun y => derivation_div_self_sub D x y ≤ r)).card : ℝ) ≤ (3 * A) ^ D.n := by
+    (s : Finset (Vec2 D.n ℝ)) (hs : ∀ y ∈ s, y ∈ D.X ∧ ∀ y' ∈ s, y ≠ y' → δ ≤ domainSeparation D y y') :
+    ((s.filter (fun y => domainSeparation D x y ≤ r)).card : ℝ) ≤ (3 * A) ^ D.n := by
   set l : ℝ := (1 + √r) ^ c₀ / δ with hl
   have hlPos : 0 < l := by rw [hl]; positivity
-  set s' := (s.filter (fun y => derivation_div_self_sub D x y ≤ r)).image (fun y => y - x) with hs'
-  have hcard : s'.card = (s.filter (fun y => derivation_div_self_sub D x y ≤ r)).card :=
+  set s' := (s.filter (fun y => domainSeparation D x y ≤ r)).image (fun y => y - x) with hs'
+  have hcard : s'.card = (s.filter (fun y => domainSeparation D x y ≤ r)).card :=
     Finset.card_image_of_injective _ sub_left_injective
   have hP : (s'.card : ℝ) ≤ (2 * √(l * r) + 1) ^ D.n := by
     apply hPremise5 D.n (l • D.twistedKillingForm x) (√(l * r)) s' ((twistedForm_posDef2 D hx).smul hlPos) (Real.sqrt_nonneg _)
@@ -53,19 +53,19 @@ theorem card_separated_in_ball_le (hPremise5 : latticePointPackingBound) (D : Da
       simp only [hs', Finset.mem_image, Finset.mem_filter] at hw
       obtain ⟨y', ⟨hy', hDistLe⟩, rfl⟩ := hw
       have hyNe : y ≠ y' := fun h => hvw (by rw [h])
-      have hsep : δ ≤ derivation_div_self_sub D y y' := (hs y hy).2 y' hy' hyNe
+      have hsep : δ ≤ domainSeparation D y y' := (hs y hy).2 y' hy' hyNe
       have hyMem24 := (hs y hy).1
       have hc := hcomp y hyMem24 (y' - y)
       have hsub : y - x - (y' - x) = -(y' - y) := by abel
       rw [hsub, dot_smul_twisted_eq, domainPair_neg]
-      have hmono : (1 + √(derivation_div_self_sub D x y)) ^ c₀ ≤ (1 + √r) ^ c₀ := by
+      have hmono : (1 + √(domainSeparation D x y)) ^ c₀ ≤ (1 + √r) ^ c₀ := by
         apply pow_le_pow_left₀ (by positivity)
         have := Real.sqrt_le_sqrt hyr
         linarith
       have hDist := domainPair_nonneg2 D hx (y' - y)
       rw [hl, div_mul_eq_mul_div, le_div_iff₀ hδ, one_mul]
       calc δ ≤ hPolar D y (y' - y) := hsep
-        _ ≤ (1 + √(derivation_div_self_sub D x y)) ^ c₀ * hPolar D x (y' - y) := hc
+        _ ≤ (1 + √(domainSeparation D x y)) ^ c₀ * hPolar D x (y' - y) := hc
         _ ≤ (1 + √r) ^ c₀ * hPolar D x (y' - y) := mul_le_mul_of_nonneg_right hmono hDist
   rw [← hcard]
   refine hP.trans ?_
@@ -175,13 +175,13 @@ theorem sum_inv_sq_succ_le_two (S : Finset ℕ) : ∑ j ∈ S, 1 / ((j : ℝ) + 
 def decayWeight (k c₀ m j : ℕ) : ℝ := 1 / (1 + (j : ℝ) / ((k : ℝ) * c₀)) ^ m
 
 theorem sum_kernel_separated_le (hDimFormula : ModelDimensionFormula) (hPremise5 : latticePointPackingBound) (n c₀ c : ℕ) (hc₀ : 0 < c₀)
-    (hN : ∀ D : Datum2, D.n ≤ n → ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + derivation_div_self_sub D y x / c₀) ≤ 1 ∧
-      (∀ v, hPolar D x v ≤ (1 + √(derivation_div_self_sub D y x)) ^ c₀ * hPolar D y v))
+    (hN : ∀ D : Datum2, D.n ≤ n → ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c₀) ≤ 1 ∧
+      (∀ v, hPolar D x v ≤ (1 + √(domainSeparation D y x)) ^ c₀ * hPolar D y v))
     (hc1 : c₀ ≤ c) (hcLowerBound : 8 * ((c₀ + 1) * n + 2) ≤ c) (hc3 : n ≤ c) (hEightLe7 : 8 ≤ c)
     (hcBig : 2 * (2 ^ ((c₀ + 1) * n + 2 + 1) * (8 * (c₀ : ℝ)) ^ ((c₀ + 1) * n + 2) *
       ((((c₀ + 1) * n + 2).factorial : ℕ) : ℝ)) * ((3 : ℝ) * 3 ^ c₀) ^ n ≤ c) :
     ∀ D : Datum2, D.n ≤ n → ∀ (δ R : ℝ) (k : ℕ) (s : Finset (Vec2 D.n ℝ)), ∀ x ∈ D.X, 0 < δ → δ ≤ 1 → 0 ≤ R → c ≤ k →
-      (∀ y ∈ s, y ∈ D.X ∧ R ≤ derivation_div_self_sub D x y ∧ ∀ y' ∈ s, y ≠ y' → δ ≤ derivation_div_self_sub D y y') →
+      (∀ y ∈ s, y ∈ D.X ∧ R ≤ domainSeparation D x y ∧ ∀ y' ∈ s, y ≠ y' → δ ≤ domainSeparation D y y') →
         ∑ y ∈ s, √(rho2 D x y ^ k) ≤ c * (1 + 1 / (k * δ)) ^ c / (1 + R / c) ^ (k / 4) := by
   intro D hSumBound δ R k s x hx hδ hδ1 hR hParam hs
   set q := (c₀ + 1) * n + 2 with hq
@@ -204,19 +204,19 @@ theorem sum_kernel_separated_le (hDimFormula : ModelDimensionFormula) (hPremise5
     have : 0 ≤ R / (c : ℝ) := by positivity
     rw [hb]; linarith
   have hbPos : 0 < b := by linarith
-  have hSqrtBound : ∀ y ∈ s, √(rho2 D x y ^ k) ≤ 1 / b ^ m * (1 / (1 + derivation_div_self_sub D x y / c₀) ^ m) := by
+  have hSqrtBound : ∀ y ∈ s, √(rho2 D x y ^ k) ≤ 1 / b ^ m * (1 / (1 + domainSeparation D x y / c₀) ^ m) := by
     intro y hy
     obtain ⟨hyMem24, hSep, -⟩ := hs y hy
     obtain ⟨hNLow, hNUp, -⟩ := hN D hSumBound x hx y hyMem24
-    have hsym : derivation_div_self_sub D y x = derivation_div_self_sub D x y := ((hDimFormula D y hyMem24).2.2.1 x hx).2.2.1
+    have hsym : domainSeparation D y x = domainSeparation D x y := ((hDimFormula D y hyMem24).2.2.1 x hx).2.2.1
     rw [hsym] at hNUp
-    have hDiffNonneg2 : 0 ≤ derivation_div_self_sub D x y := domainPair_nonneg2 D hx _
-    set a : ℝ := 1 + derivation_div_self_sub D x y / c₀ with ha
+    have hDiffNonneg2 : 0 ≤ domainSeparation D x y := domainPair_nonneg2 D hx _
+    set a : ℝ := 1 + domainSeparation D x y / c₀ with ha
     have hba : b ≤ a := by
       rw [hb, ha]
-      have : R / (c : ℝ) ≤ derivation_div_self_sub D x y / c₀ := by
+      have : R / (c : ℝ) ≤ domainSeparation D x y / c₀ := by
         calc R / (c : ℝ) ≤ R / c₀ := by gcongr
-          _ ≤ derivation_div_self_sub D x y / c₀ := by gcongr
+          _ ≤ domainSeparation D x y / c₀ := by gcongr
       linarith
     have hOneLeA : 1 ≤ a := le_trans hb1 hba
     have ha0 : 0 < a := by linarith
@@ -234,22 +234,22 @@ theorem sum_kernel_separated_le (hDimFormula : ModelDimensionFormula) (hPremise5
           rw [_root_.one_div_pow]; exact Real.sqrt_le_sqrt hrk
       _ = 1 / (b ^ m * a ^ m) := Real.sqrt_sq (by positivity)
       _ = 1 / b ^ m * (1 / a ^ m) := by rw [one_div_mul_one_div]
-  have hDecay : ∀ y ∈ s, 1 / (1 + derivation_div_self_sub D x y / c₀) ^ m ≤ decayWeight k c₀ m (⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊) := by
+  have hDecay : ∀ y ∈ s, 1 / (1 + domainSeparation D x y / c₀) ^ m ≤ decayWeight k c₀ m (⌊(k : ℝ) * domainSeparation D x y⌋₊) := by
     intro y hy
-    have hDiffNonneg2 : 0 ≤ derivation_div_self_sub D x y := domainPair_nonneg2 D hx _
+    have hDiffNonneg2 : 0 ≤ domainSeparation D x y := domainPair_nonneg2 D hx _
     have hfl := Nat.floor_le (mul_nonneg hkPos.le hDiffNonneg2)
     unfold decayWeight
     apply one_div_le_one_div_of_le (by positivity)
     apply pow_le_pow_left₀ (by positivity)
-    have : (⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ : ℝ) / (k * c₀) ≤ derivation_div_self_sub D x y / c₀ := by
+    have : (⌊(k : ℝ) * domainSeparation D x y⌋₊ : ℝ) / (k * c₀) ≤ domainSeparation D x y / c₀ := by
       rw [div_le_div_iff₀ (by positivity) hc0Pos]
       nlinarith
     linarith
-  have hcomp : ∀ y ∈ D.X, ∀ v, hPolar D y v ≤ (1 + √(derivation_div_self_sub D x y)) ^ c₀ * hPolar D x v :=
+  have hcomp : ∀ y ∈ D.X, ∀ v, hPolar D y v ≤ (1 + √(domainSeparation D x y)) ^ c₀ * hPolar D x v :=
     fun y hy v => (hN D hSumBound y hy x hx).2.2 v
-  have hs' : ∀ y ∈ s, y ∈ D.X ∧ ∀ y' ∈ s, y ≠ y' → δ ≤ derivation_div_self_sub D y y' :=
+  have hs' : ∀ y ∈ s, y ∈ D.X ∧ ∀ y' ∈ s, y ≠ y' → δ ≤ domainSeparation D y y' :=
     fun y hy => ⟨(hs y hy).1, (hs y hy).2.2⟩
-  have hper : ∀ j : ℕ, ((s.filter (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ = j)).card : ℝ) * decayWeight k c₀ m j ≤
+  have hper : ∀ j : ℕ, ((s.filter (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊ = j)).card : ℝ) * decayWeight k c₀ m j ≤
       baseConst ^ n * T ^ n * K * (1 / ((j : ℝ) + 1) ^ 2) := by
     intro j
     have hw1 : (1 : ℝ) ≤ (j : ℝ) + 1 := by
@@ -281,19 +281,19 @@ theorem sum_kernel_separated_le (hDimFormula : ModelDimensionFormula) (hPremise5
             mul_le_mul h2 h3 (by positivity) (by positivity)
         _ = 3 ^ c₀ * ((j : ℝ) + 1) ^ (c₀ + 1) * T := by ring
     have hCount := card_separated_in_ball_le hPremise5 D hx c₀ hcomp hδ hr0 hA1 hRatioBound15 s hs'
-    have hsub : s.filter (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ = j) ⊆
-        s.filter (fun y => derivation_div_self_sub D x y ≤ ((j : ℝ) + 1) / k) := by
+    have hsub : s.filter (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊ = j) ⊆
+        s.filter (fun y => domainSeparation D x y ≤ ((j : ℝ) + 1) / k) := by
       intro y hy
       rw [Finset.mem_filter] at hy ⊢
       refine ⟨hy.1, ?_⟩
-      have hlt := Nat.lt_floor_add_one ((k : ℝ) * derivation_div_self_sub D x y)
+      have hlt := Nat.lt_floor_add_one ((k : ℝ) * domainSeparation D x y)
       rw [hy.2] at hlt
       rw [le_div_iff₀ hkPos, mul_comm]
       exact hlt.le
-    have hCardLe : ((s.filter (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ = j)).card : ℝ) ≤
+    have hCardLe : ((s.filter (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊ = j)).card : ℝ) ≤
         (baseConst * ((j : ℝ) + 1) ^ (c₀ + 1) * T) ^ n := by
-      calc ((s.filter (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ = j)).card : ℝ)
-          ≤ ((s.filter (fun y => derivation_div_self_sub D x y ≤ ((j : ℝ) + 1) / k)).card : ℝ) := by
+      calc ((s.filter (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊ = j)).card : ℝ)
+          ≤ ((s.filter (fun y => domainSeparation D x y ≤ ((j : ℝ) + 1) / k)).card : ℝ) := by
             exact_mod_cast Finset.card_le_card hsub
         _ ≤ (3 * (3 ^ c₀ * ((j : ℝ) + 1) ^ (c₀ + 1) * T)) ^ D.n := hCount
         _ ≤ (3 * (3 ^ c₀ * ((j : ℝ) + 1) ^ (c₀ + 1) * T)) ^ n := pow_le_pow_right₀ (by linarith) hSumBound
@@ -306,7 +306,7 @@ theorem sum_kernel_separated_le (hDimFormula : ModelDimensionFormula) (hPremise5
       rw [div_le_div_iff₀ hX (by positivity), ← pow_add]
       exact hAux3
     unfold decayWeight
-    calc ((s.filter (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ = j)).card : ℝ) *
+    calc ((s.filter (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊ = j)).card : ℝ) *
           (1 / (1 + (j : ℝ) / ((k : ℝ) * c₀)) ^ m)
         ≤ (baseConst * ((j : ℝ) + 1) ^ (c₀ + 1) * T) ^ n * (1 / (1 + (j : ℝ) / ((k : ℝ) * c₀)) ^ m) :=
           mul_le_mul_of_nonneg_right hCardLe (by positivity)
@@ -317,24 +317,24 @@ theorem sum_kernel_separated_le (hDimFormula : ModelDimensionFormula) (hPremise5
   have hsum : ∑ y ∈ s, √(rho2 D x y ^ k) ≤ 1 / b ^ m * (baseConst ^ n * T ^ n * K * 2) := by
     have hNonneg : ∀ j, 0 ≤ decayWeight k c₀ m j := fun j => by unfold decayWeight; positivity
     calc ∑ y ∈ s, √(rho2 D x y ^ k)
-        ≤ ∑ y ∈ s, 1 / b ^ m * decayWeight k c₀ m (⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊) :=
+        ≤ ∑ y ∈ s, 1 / b ^ m * decayWeight k c₀ m (⌊(k : ℝ) * domainSeparation D x y⌋₊) :=
           Finset.sum_le_sum (fun y hy => (hSqrtBound y hy).trans
             (mul_le_mul_of_nonneg_left (hDecay y hy) (by positivity)))
-      _ = 1 / b ^ m * ∑ y ∈ s, decayWeight k c₀ m (⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊) := by rw [Finset.mul_sum]
-      _ = 1 / b ^ m * ∑ j ∈ s.image (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊),
-            ((s.filter (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊ = j)).card : ℝ) * decayWeight k c₀ m j := by
-          rw [Finset.sum_comp (decayWeight k c₀ m) (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊)]
+      _ = 1 / b ^ m * ∑ y ∈ s, decayWeight k c₀ m (⌊(k : ℝ) * domainSeparation D x y⌋₊) := by rw [Finset.mul_sum]
+      _ = 1 / b ^ m * ∑ j ∈ s.image (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊),
+            ((s.filter (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊ = j)).card : ℝ) * decayWeight k c₀ m j := by
+          rw [Finset.sum_comp (decayWeight k c₀ m) (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊)]
           simp only [nsmul_eq_mul]
-      _ ≤ 1 / b ^ m * ∑ j ∈ s.image (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊),
+      _ ≤ 1 / b ^ m * ∑ j ∈ s.image (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊),
             baseConst ^ n * T ^ n * K * (1 / ((j : ℝ) + 1) ^ 2) := by
           apply mul_le_mul_of_nonneg_left _ (by positivity)
           exact Finset.sum_le_sum (fun j _ => hper j)
       _ = 1 / b ^ m * (baseConst ^ n * T ^ n * K *
-            ∑ j ∈ s.image (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊), 1 / ((j : ℝ) + 1) ^ 2) := by
+            ∑ j ∈ s.image (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊), 1 / ((j : ℝ) + 1) ^ 2) := by
           simp only [Finset.mul_sum]
       _ ≤ 1 / b ^ m * (baseConst ^ n * T ^ n * K * 2) := by
           have h0 : 0 ≤ baseConst ^ n * T ^ n * K := by positivity
-          have h1 := sum_inv_sq_succ_le_two (s.image (fun y => ⌊(k : ℝ) * derivation_div_self_sub D x y⌋₊))
+          have h1 := sum_inv_sq_succ_le_two (s.image (fun y => ⌊(k : ℝ) * domainSeparation D x y⌋₊))
           gcongr
   calc ∑ y ∈ s, √(rho2 D x y ^ k) ≤ 1 / b ^ m * (baseConst ^ n * T ^ n * K * 2) := hsum
     _ = (2 * K * baseConst ^ n) * T ^ n / b ^ m := by ring

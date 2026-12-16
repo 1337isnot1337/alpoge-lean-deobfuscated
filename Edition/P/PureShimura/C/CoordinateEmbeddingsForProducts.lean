@@ -105,11 +105,11 @@ theorem localShiftPoint (hk : ProjectiveHeightLaws) (pc : hasSizeBound) (hProd5 
     have hDetUnit : ∀ {α : SquareMatrix D.n ℚ}, D.EquivariantBasisChanges ⟨_, L', J, j⟩ α → IsUnit α.det := fun i => isUnit_det_of_rank_eq i.1
     rw [ratCongr_iff_limMatrix_intertwines hUWeight hWWeight] at hBetaBound
     have cc := (((IsCoherentSeq.const A).mul hUWeight).mul (.const A')).mul hInvWWeight
-    have q : smooth_hypersurfaces_result (fun N => A * u N * A' * w' N) = mul_le_shifted_ack_pow (((d ^ 2 : ℕ) : ℚ) • (α * β⁻¹)) := by
-      have : smooth_hypersurfaces_result u = mul_le_shifted_ack_pow β⁻¹ * (smooth_hypersurfaces_result w * mul_le_shifted_ack_pow α) := by rw [hBetaBound, ← mul_assoc, ← ratEmbed_mul, nonsing_inv_mul _ (hDetUnit hBetaCondition), ratEmbed_one, one_mul]
+    have q : smooth_hypersurfaces_result (fun N => A * u N * A' * w' N) = ratMatrixToAlgebra (((d ^ 2 : ℕ) : ℚ) • (α * β⁻¹)) := by
+      have : smooth_hypersurfaces_result u = ratMatrixToAlgebra β⁻¹ * (smooth_hypersurfaces_result w * ratMatrixToAlgebra α) := by rw [hBetaBound, ← mul_assoc, ← ratEmbed_mul, nonsing_inv_mul _ (hDetUnit hBetaCondition), ratEmbed_one, one_mul]
       rw [limMatrix_mul, limMatrix_mul, limMatrix_mul, preservesLie_complexify, preservesLie_complexify, queryKey, queryKey, a, a', this]
       simp only [map_smul, smul_mul_assoc, mul_smul_comm, smul_smul, mul_assoc]
-      rw [← mul_assoc (mul_le_shifted_ack_pow α) (mul_le_shifted_ack_pow α⁻¹), ← ratEmbed_mul, mul_nonsing_inv _ (hDetUnit i), ratEmbed_one, one_mul, ← limMatrix_mul,
+      rw [← mul_assoc (ratMatrixToAlgebra α) (ratMatrixToAlgebra α⁻¹), ← ratEmbed_mul, mul_nonsing_inv _ (hDetUnit i), ratEmbed_one, one_mul, ← limMatrix_mul,
         limMatrix_eq_of_congr fun N p => congr_one_mul_comm (hInvRelation N p), limMatrix_const_one, mul_one, ratEmbed_mul, Nat.cast_pow, sq]
     obtain ⟨Z, hZEq⟩ := exists_int_of_limMatrix_eq_rat cc q
     choose G dvd_of_hat_eq_zero using sameValueAt_trans (sameValueAt_symm ((congr_iff_limMatrix_eq cc (.const Z)).2 (q.trans (hZEq ▸ (preservesLie_complexify Z).symm)) _ (pow_pos d0 2))) (sameValueAt_mul2 hUProperty congr_refl2)

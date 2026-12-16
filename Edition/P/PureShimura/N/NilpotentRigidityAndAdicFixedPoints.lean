@@ -89,7 +89,7 @@ theorem existsUnique_structuralData_lift_of_isAdicComplete (o : a.withinBounds p
     congr 3
     ext c
     simp [(hz τ h).2, (hz τ' h').2]
-  obtain ⟨K, hK⟩ : ∃ K : (Fin m → B) → SquareMatrix n B → SquareMatrix n B, ∀ τ k, K τ k = g⁻¹ * mul_mem_zeroBlock_of_symm p H μ (k.map φ) * g₁ (z τ) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨K, hK⟩ : ∃ K : (Fin m → B) → SquareMatrix n B → SquareMatrix n B, ∀ τ k, K τ k = g⁻¹ * scaleByWeightDiffPower p H μ (k.map φ) * g₁ (z τ) := ⟨_, fun _ _ => rfl⟩
   have hRegularMapSpec : ∀ (T : Type) [CommRing T] (q : B →+* T) τ k, IsRegular (p : T) → isWeightTriangular H μ ((k.map φ).map q) →
       ((hCofWeight p H μ B * g * k).map q = (k.map φ * G₁ (z τ)).map q ↔ (K τ k).map q = k.map q) := fun T _ q τ k r f => by
     simp only [hK, e₁, Matrix.map_mul, pScaling_map, shift_map3, inv_map (bounded_det2 g1), ← mul_assoc, (E.map q).mul_index_eq_index_mul_shift f]
@@ -177,7 +177,7 @@ theorem existsUnique_structuralData_lift_of_isAdicComplete (o : a.withinBounds p
   have lim : ∀ b, (∀ r, mk (J ^ (r + 1)) b = 0) → b = 0 := fun b h => PureShimura2.IsPrimrecBoundedIndex.eq_zero_of_mem_all_pow (I := J) fun r =>
     Ideal.pow_le_pow_right r.le_succ (eq_zero_iff_mem.1 (h r))
   have hMapEqModJ : k.map (mk (J ^ (0 + 1))) = k₀.map (mk _) := Matrix.ext fun i j => Ideal.Quotient.eq.2 (by simpa using c0 i j)
-  have hMapRecurrence : ∀ r, k.map (mk (J ^ (r + 2))) = g⁻¹.map (mk _) * mul_mem_zeroBlock_of_symm p H μ ((k.map (mk _)).map (ψ r)) * (g₁ (z τ)).map (mk _) := fun r => by
+  have hMapRecurrence : ∀ r, k.map (mk (J ^ (r + 2))) = g⁻¹.map (mk _) * scaleByWeightDiffPower p H μ ((k.map (mk _)).map (ψ r)) * (g₁ (z τ)).map (mk _) := fun r => by
     rw [show (k.map (mk _)).map (ψ r) = (k.map φ).map (mk _) from Matrix.ext fun i j => hψ r _, ← shift_map3, ← Matrix.map_mul,
       ← Matrix.map_mul, ← hK, t2]
   have sp : ∀ r, SubFamily H Λ (k.map (mk (J ^ (r + 1)))) := fun r => by

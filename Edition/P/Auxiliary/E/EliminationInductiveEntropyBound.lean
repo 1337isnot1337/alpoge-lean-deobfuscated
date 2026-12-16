@@ -31,10 +31,10 @@ inductive Elimination2 : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → (ι → �
       (a : ι → ℝ)
       (c : ι → ℕ) (X : ℝ≥0∞) (y : ℝ) :
       (∀ j, v j ≠ 0 → Real.log |(v j : ℝ)| ≤ a (e none) - a (e (some j))) →
-      Elimination2 ι' (commutant_bound_of_pow_sub (eliminationMatrix e v) S) (fun j => a (e (some j)))
+      Elimination2 ι' (mapIntMatrix (eliminationMatrix e v) S) (fun j => a (e (some j)))
         (fun j => c (e (some j)) + if v j = 0 then 0 else 1) X y →
       Elimination2 ι S a c (A.globalMapDefect (eliminationMatrix e v) S + X)
-        (y + a (e none) * (FiniteRankModel.size2 S - FiniteRankModel.size2 (commutant_bound_of_pow_sub (eliminationMatrix e v) S)) - Real.log (1 + c (e none)))
+        (y + a (e none) * (FiniteRankModel.size2 S - FiniteRankModel.size2 (mapIntMatrix (eliminationMatrix e v) S)) - Real.log (1 + c (e none)))
 
 def weightedEntropyBound {μ : Type} [Fintype μ] (U : μ → A.M.Sub Unit) (a : μ → ℝ) : ℝ :=
   ∑ j, (a j * FiniteRankModel.size2 (U j) + Real.binEntropy (FiniteRankModel.size2 (U j)))
@@ -86,8 +86,8 @@ theorem Elimination2.perm_matrix (h : A.Elimination2 ι S a c X y) (e : ι ≃ �
   cases h with
   | nil => haveI := e.symm.isEmpty; exact Elimination2.nil κ _ _ _
   | step p v S a c X y hWitness hX =>
-    have h₁ : commutant_bound_of_pow_sub (eliminationMatrix (p.trans e) v) (perm_matrix e S) = commutant_bound_of_pow_sub (eliminationMatrix p v) S := by
-      simp only [commutant_bound_of_pow_sub, perm_matrix, SubmoduleModel.Sub.map_map2]
+    have h₁ : mapIntMatrix (eliminationMatrix (p.trans e) v) (perm_matrix e S) = mapIntMatrix (eliminationMatrix p v) S := by
+      simp only [mapIntMatrix, perm_matrix, SubmoduleModel.Sub.map_map2]
       congr 1
       rw [mul_permMatrix_eq_submatrix]
       ext j k

@@ -129,9 +129,9 @@ def BoundedDenominatorStatement : Prop := ∀ D : Datum2, isIrreducibleDatum D �
 structure ProjectorTorusData (D : Datum2) (U 𝔱 : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e ε : SquareMatrix D.n ℂ) (μ : Vec2 D.n ℂ) (w : GL (Fin D.n) ℂ) (q : ℕ) : Prop where
   fa : ε * ε = ε ∧ ε * e = e ∧ ε ∈ lieCenter D.L ℂ ∧ ∀ ω ∈ lieCenter D.L ℂ, ∃ z : ℂ, ε * ω = z • ε
   mu : μ ∈ degreeBlock 𝔱 ∧ ε *ᵥ μ = μ ∧ residualTerm2 D.L 1 μ ∧ e *ᵥ μ ≠ 0 ∧ μ - e *ᵥ μ ∈ degreeBlock (hScaledBound D U t) ∧ hScaledBound D U t ≤ 𝔱
-  ww : w ∈ G D.L ℂ ∧ w.1 * e = e ∧ (∀ a ∈ degreeBlock 𝔱, w ∈ smul_up_eq_self a) ∧ 0 < q ∧ IsIntegralWithDenom q w.1 ∧ IsIntegralWithDenom q w⁻¹.1 ∧
-    (∀ σ : ℂ ≃+* ℂ, e.map σ = e → w.1.map σ = w.1) ∧ ∀ k ∈ G D.L ℂ, (k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ smul_up_eq_self a) → k ∈ genericFiberMap {w.1}) ∧
-      ∀ a, a ≠ 0 → e *ᵥ a = a → k ∈ genericFiberMap {w.1} ⊓ smul_up_eq_self a → k ∈ genericFiberMap {e}
+  ww : w ∈ G D.L ℂ ∧ w.1 * e = e ∧ (∀ a ∈ degreeBlock 𝔱, w ∈ vecStabilizer a) ∧ 0 < q ∧ IsIntegralWithDenom q w.1 ∧ IsIntegralWithDenom q w⁻¹.1 ∧
+    (∀ σ : ℂ ≃+* ℂ, e.map σ = e → w.1.map σ = w.1) ∧ ∀ k ∈ G D.L ℂ, (k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ vecStabilizer a) → k ∈ genericFiberMap {w.1}) ∧
+      ∀ a, a ≠ 0 → e *ᵥ a = a → k ∈ genericFiberMap {w.1} ⊓ vecStabilizer a → k ∈ genericFiberMap {e}
 def centralIdempotentDataStatement : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y U t (B E q : ℕ) e x 𝔱 δ (R : RootDecomposition D.L (degreeBlock 𝔱)) F, FrameworkConditions D y U t B → IsEquivariantEmbedding D U e →
   DiagonalTorsion D y U t E x 𝔱 δ → firstRadius x δ R F q → R.BoxRow e ∧ entriesInField F e ∧ e.map star = e ∧ ∃ ε μ w q', q' ≤ (B + q + 2) ^ c ∧ ProjectorTorusData D U 𝔱 t e ε μ w q'
 def RetractionForLocalCharts : Prop := ∀ D D' : Datum2, ∃ (c : ℕ) (F₀ : ComplexSubfield), FiniteDimensional ℚ F₀ ∧ (∀ z ∈ F₀, ∀ σ : ℂ ≃+* ℂ, σ z ∈ F₀ ∧ star z = z) ∧

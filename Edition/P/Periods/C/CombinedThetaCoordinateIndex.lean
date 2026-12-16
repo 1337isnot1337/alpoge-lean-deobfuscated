@@ -15,6 +15,6 @@ variable {K : ComplexSubfield} {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ
   {u : (Fin g → ℂ) →+ CoordinateFamily A (e.comp (algebraMap K AlgNumbers))}
 
 noncomputable def combinedThetaCoords (Z : ThetaCoordinateUniformization c u k) (a : V (Fin g)) : CombinedThetaIndex g m → ℂ :=
-  Sum.elim (fun p => Z.fourFormProduct p.1 a * Z.fourFormProduct p.2 a ^ 63) (mul_vec_eq_of_cm_fixed_torsion 4 Z.Ω (4 • a))
+  Sum.elim (fun p => Z.fourFormProduct p.1 a * Z.fourFormProduct p.2 a ^ 63) (scaledTranslatedThetaChar 4 Z.Ω (4 • a))
 
 end PeriodLatticeRealization.ConcreteEstimates.LawExists

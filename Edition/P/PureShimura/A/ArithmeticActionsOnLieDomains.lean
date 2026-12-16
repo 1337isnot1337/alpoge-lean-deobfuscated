@@ -25,7 +25,7 @@ theorem arithmeticAction_one_apply (v : Vec2 n ℝ) : act2 1 v = v := by
 theorem realMatrix_evalPolynomial_eq_cast (γ : IntGL n) : (realMatrix (castMap2 γ)).mulVec = act2 γ := by
   have : realMatrix (castMap2 γ) = hgZero2 ℝ γ := by ext i j; simp [realMatrix, castMap2]
   rw [this]; rfl
-theorem subset_arithmetic_saturation (Γ : Subgroup (IntGL n)) (S : Set (Vec2 n ℝ)) : S ⊆ relfinrank_bounds_of_orbit_card Γ S := fun v h => ⟨1, Γ.one_mem, v, h, (arithmeticAction_one_apply v).symm⟩
+theorem subset_arithmetic_saturation (Γ : Subgroup (IntGL n)) (S : Set (Vec2 n ℝ)) : S ⊆ orbitSet Γ S := fun v h => ⟨1, Γ.one_mem, v, h, (arithmeticAction_one_apply v).symm⟩
 theorem arithmetic_action_mem_domain (h : IsAut2 D.L D.y₀ γ) (hx : x ∈ D.X) : act2 γ x ∈ D.X := h.2.subset ⟨x, hx, rfl⟩
 theorem mem_period_points_of_mem_domain (hx : x ∈ D.X) : x ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ hx
 theorem rat_cast_mulVec_real {m : ℕ} (A : Matrix (Fin m) (Fin n) ℚ) (a : Vec2 n ℚ) : countable_algebraicClosure_rat (A *ᵥ a) = realMatrix A *ᵥ countable_algebraicClosure_rat a := by
@@ -53,10 +53,10 @@ theorem compatible_of_admissible (h : D.IsAdmissibleExtension U y) : D.TorsionMa
 theorem bot_compatible (h : y ∈ D.X) : D.TorsionMatrixCompatibility ⊥ y :=
   ⟨h, fun _ _ b hb => by rw [(Submodule.mem_bot ℚ).1 hb, mulVec_zero]; exact zero_mem _, fun a ha => by
     rw [(Submodule.mem_bot ℚ).1 ha, show countable_algebraicClosure_rat (0 : Vec2 D.n ℚ) = 0 by funext i; simp [countable_algebraicClosure_rat], mulVec_zero]; exact zero_mem _⟩
-theorem mem_own_lie_domain (h : y ∈ D.X) : y ∈ D.scheme_bound_of_auxiliary_inputs U y := ⟨h, by rw [sub_self]; exact zero_mem _⟩
-theorem lie_domain_eq_of_admissible (h : x - y ∈ project2 U) : D.scheme_bound_of_auxiliary_inputs U x = D.scheme_bound_of_auxiliary_inputs U y := Set.ext fun v => and_congr_right fun _ =>
+theorem mem_own_lie_domain (h : y ∈ D.X) : y ∈ D.subspaceSlice U y := ⟨h, by rw [sub_self]; exact zero_mem _⟩
+theorem lie_domain_eq_of_admissible (h : x - y ∈ project2 U) : D.subspaceSlice U x = D.subspaceSlice U y := Set.ext fun v => and_congr_right fun _ =>
   ⟨fun a => by simpa using add_mem a h, fun a => by simpa using sub_mem a h⟩
-theorem isClosed_lie_domain (h : IsClosed D.X) : IsClosed (D.scheme_bound_of_auxiliary_inputs U y) :=
+theorem isClosed_lie_domain (h : IsClosed D.X) : IsClosed (D.subspaceSlice U y) :=
   h.inter ((project2 U).closed_of_finiteDimensional.preimage (continuous_id.sub continuous_const))
 theorem twisted_killing_pairing_eq (u v : Vec2 D.n ℝ) : u ⬝ᵥ D.twistedKillingForm y *ᵥ v = -(u ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ twistMatrix D.L y *ᵥ v) := by
   rw [Datum2.twistedKillingForm, neg_mulVec, dotProduct_neg, mulVec_mulVec]; rfl
@@ -80,7 +80,7 @@ theorem projection_level_map_aut (h : IsAut2 D.L D.y₀ γ) {N : ℕ} (d : D.Pri
   change _ ⬝ᵥ _ *ᵥ _ *ᵥ hgZero2 ℚ γ *ᵥ v = _
   rw [mulVec_mulVec, mulVec_mulVec, cast_matrix_preserves_killing h]
 theorem translateWitt (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (h : IsAut2 D.L D.y₀ γ) (o : D.TorsionMatrixCompatibility U y) :
-    D.TorsionMatrixCompatibility (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧
+    D.TorsionMatrixCompatibility (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ act2 γ '' D.subspaceSlice U y = D.subspaceSlice (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧
       D.hFinMod (U.map (castMap2 γ).mulVecLin) (act2 γ y) = D.hFinMod U y := by
   obtain ⟨a, b, c, -⟩ := map_arithmeticAction2 D D _ U y ((lv D 1).2 γ h) o
   rw [realMatrix_evalPolynomial_eq_cast] at a b c
@@ -91,16 +91,16 @@ theorem arithmetic_action_mem_mapped_span {v : Vec2 D.n ℝ} (hWitness : v ∈ p
 
 theorem special_set_spec_of_lie_geometry (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (alg : ThetaAlgebraicityFromTorsion) : F.LevelThreeSpecialSetDescription := by
   rintro D _ κ _ θ 𝒯 m0 hBound b rfl
-  have hDomainEq : ∀ U y, D.IsAdmissibleExtension U y → domain2 D.L D.y₀ U = D.scheme_bound_of_auxiliary_inputs U y := fun U y a => Set.ext fun v => and_congr_right fun _ =>
+  have hDomainEq : ∀ U y, D.IsAdmissibleExtension U y → domain2 D.L D.y₀ U = D.subspaceSlice U y := fun U y a => Set.ext fun v => and_congr_right fun _ =>
     ⟨fun h => sub_mem h a.2.2, fun h => by have := add_mem h a.2.2; rwa [sub_add_cancel] at this⟩
-  have sp : ∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y) := fun S =>
+  have sp : ∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = orbitSet (D.level2 3) (D.subspaceSlice U y) := fun S =>
     ⟨fun ⟨U, s, ⟨y, hy⟩, e⟩ => ⟨U, y, ⟨hy.1, s, hy.2⟩, by rw [← hDomainEq U y ⟨hy.1, s, hy.2⟩]; exact e⟩,
       fun ⟨U, y, a, e⟩ => ⟨U, a.2.1, ⟨y, a.1, a.2.2⟩, by rw [hDomainEq U y a]; exact e⟩⟩
   refine ⟨sp, fun p hp => ?_⟩
   have am := (overflow_le_bucket_capacity D ⊥ p (bot_compatible hp)).2.2.2.2.1
-  have le : ∀ U, D.IsAdmissibleExtension U p → D.scheme_bound_of_auxiliary_inputs (D.partner p) p ⊆ D.scheme_bound_of_auxiliary_inputs U p := fun U a v h => ⟨h.1, lie_image_span_mono (V := D.partner p) (sInf_le a.2) h.2⟩
-  have mv : ∀ U y, D.IsAdmissibleExtension U y → p ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y) → ∃ γ ∈ D.level2 3, D.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) p ∧
-      act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs (U.map (castMap2 γ).mulVecLin) p ∧ D.hFinMod (U.map (castMap2 γ).mulVecLin) p = D.hFinMod U y := by
+  have le : ∀ U, D.IsAdmissibleExtension U p → D.subspaceSlice (D.partner p) p ⊆ D.subspaceSlice U p := fun U a v h => ⟨h.1, lie_image_span_mono (V := D.partner p) (sInf_le a.2) h.2⟩
+  have mv : ∀ U y, D.IsAdmissibleExtension U y → p ∈ orbitSet (D.level2 3) (D.subspaceSlice U y) → ∃ γ ∈ D.level2 3, D.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) p ∧
+      act2 γ '' D.subspaceSlice U y = D.subspaceSlice (U.map (castMap2 γ).mulVecLin) p ∧ D.hFinMod (U.map (castMap2 γ).mulVecLin) p = D.hFinMod U y := by
     rintro U y a ⟨γ, hγ, v, hWitness, rfl⟩
     obtain ⟨o, e⟩ := (energyBounds D U y (compatible_of_admissible a)).1 v hWitness
     obtain ⟨c, d, f⟩ := translateWitt lv map_arithmeticAction2 (((lv D 3).1 γ).1 hγ).1 o
@@ -118,7 +118,7 @@ theorem special_set_spec_of_lie_geometry (lv : F.CanonicalHeights2) (overflow_le
     exact ⟨_, c, f.trans ((hAlgExtension U y a).symm.trans ((congrArg _ e.symm).trans (hAlgExtension _ _ am))),
       projection_level_map_aut (((lv D 3).1 γ).1 hγ).1 d⟩
   · rintro ⟨U, a, e, d⟩
-    exact ⟨U, p, a, d, congrArg (relfinrank_bounds_of_orbit_card (D.level2 3)) (((energyBounds D _ p (compatible_of_admissible am)).2.1 U (compatible_of_admissible a) (le U a)).2 e.le)⟩
+    exact ⟨U, p, a, d, congrArg (orbitSet (D.level2 3)) (((energyBounds D _ p (compatible_of_admissible am)).2.1 U (compatible_of_admissible a) (le U a)).2 e.le)⟩
 end PrimeFiltrationFamily
 
 end PureShimura2

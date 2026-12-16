@@ -184,17 +184,17 @@ theorem exists_preimage {T : AuxiliaryBounds} (o : TorsionExponents T D) {d : �
 theorem projection_smul {T : AuxiliaryBounds} (o : TorsionExponents T D) (t : ℂˣ) (x : T.X) : o.pr (t • x) = o.pr x := ((o.im.2 _ _).2 ⟨t, rfl⟩).symm
 end
 
-abbrev D_one_pos : Datum2 := ⟨0, ⟨0, (·.elim0), (·.elim0)⟩, 0, Subsingleton.elim _ _, (congrArg PosDef (Matrix.ext (·.elim0))).mp PosDef.one⟩
-theorem zero_domain_bound (b : ScaleAtLeast65536 R) : isBoundedDatum D_one_pos R := ⟨b, ⟨Nat.zero_le _, (·.elim0)⟩, (·.1.elim0)⟩
+abbrev zeroDatum : Datum2 := ⟨0, ⟨0, (·.elim0), (·.elim0)⟩, 0, Subsingleton.elim _ _, (congrArg PosDef (Matrix.ext (·.elim0))).mp PosDef.one⟩
+theorem zero_domain_bound (b : ScaleAtLeast65536 R) : isBoundedDatum zeroDatum R := ⟨b, ⟨Nat.zero_le _, (·.elim0)⟩, (·.1.elim0)⟩
 
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem point2 (N : ExplicitInequalities2 F S) {D : Datum2} {M : ℕ} {y : Vec2 D.n ℝ} (s : isBoundedDatum D R) (l : logT M R) (c : D.IsSpecialPoint y) (a : hasBoundedCoords ℝ R y) :
-    ∃ G : (Fin ((S.C D_one_pos).r M) → ℂ) × (Fin ((S.C D).r M) → ℂ) → Prop, coeffBound2 (F R) G ∧ (∃ p, G (p, (S.C D).θ M y)) ∧
+    ∃ G : (Fin ((S.C zeroDatum).r M) → ℂ) × (Fin ((S.C D).r M) → ℂ) → Prop, coeffBound2 (F R) G ∧ (∃ p, G (p, (S.C D).θ M y)) ∧
       ∀ p, G p → ∃ s : ℂ, s ≠ 0 ∧ p.2 = s • (S.C D).θ M y := by
-  have e : ∀ u : Vec2 D_one_pos.n ℝ, realMatrix (0 : Matrix (Fin D.n) (Fin D_one_pos.n) ℚ) *ᵥ u + y = y := fun u => by simp [realMatrix]
-  refine ⟨_, N.inducedMap D_one_pos D 0 y M M R (zero_domain_bound s.1) s l l (fun _ j => j.elim0) a ⟨fun _ => Matrix.ext fun _ j => j.elim0,
+  have e : ∀ u : Vec2 zeroDatum.n ℝ, realMatrix (0 : Matrix (Fin D.n) (Fin zeroDatum.n) ℚ) *ᵥ u + y = y := fun u => by simp [realMatrix]
+  refine ⟨_, N.inducedMap zeroDatum D 0 y M M R (zero_domain_bound s.1) s l l (fun _ j => j.elim0) a ⟨fun _ => Matrix.ext fun _ j => j.elim0,
     ⟨Matrix.ext fun _ j => j.elim0, c.2⟩, fun u _ => Set.mem_of_eq_of_mem (e u) c.1⟩,
-    ⟨_, _, mem_connectedComponentIn D_one_pos.mem, 1, 1, one_ne_zero, one_ne_zero, by simp only [e, one_smul]; rfl⟩, ?_⟩
+    ⟨_, _, mem_connectedComponentIn zeroDatum.mem, 1, 1, one_ne_zero, one_ne_zero, by simp only [e, one_smul]; rfl⟩, ?_⟩
   rintro _ ⟨u, -, -, s, -, s0, rfl⟩
   exact ⟨s, s0, by simp only [e]⟩
 
@@ -204,7 +204,7 @@ theorem theta_ratio_bounds (g : MonotoneWithAckermannLowerBound F) (N : Explicit
   · rw [z, div_zero]; exact bounded_zero3 ((eq_zero_of_zsmul_eq_zero b).trans (smul_up_eq_self g 1))
   obtain ⟨G, g1, g2, hComp10⟩ := point2 N s l c a
   have n := (Fintype.card_fin _).trans_le (N.nm D M R s l).r
-  refine alg_bound_mono (bound_of_unique_normalized_point b n ((Fintype.card_fin _).trans_le (N.nm D_one_pos M R (zero_domain_bound s.1) l).r) n g1 (Y := fun _ => True) (fun _ _ _ _ _ => id)
+  refine alg_bound_mono (bound_of_unique_normalized_point b n ((Fintype.card_fin _).trans_le (N.nm zeroDatum M R (zero_domain_bound s.1) l).r) n g1 (Y := fun _ => True) (fun _ _ _ _ _ => id)
     (ι' := fun (_ : Unit) k => k) (l := j) (w' := fun i => (S.C D).θ M y i / (S.C D).θ M y j) g2 hComp10
     ⟨trivial, div_self z, fun _ k l => by ring⟩ (fun w t t0 _ hWidthBound r => funext fun k => ?_) (i, ())) ((A_le2 g 4 _).trans (smul_up_eq_self g 2))
   have := r () k j
@@ -258,7 +258,7 @@ theorem hEqOn (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2
     obtain ⟨I, i0, -⟩ := endoRange m x
     obtain ⟨G, g1, g2, hComp10⟩ := point2 N s' lv c al
     refine ⟨(Units.mk0 _ i0)⁻¹ • x, by rw [projection_smul], fun j => alg_bound_mono (bound_of_unique_normalized_point b (ms.1.2.1.trans l1)
-      ((Fintype.card_fin _).trans_le (N.nm D_one_pos M R (zero_domain_bound s'.1) lv).r) n g1 (frobeniusNorm_mono3 ms.1 l1).2.2.2.2.2 (ι' := ι) (l := I 0) g2 hComp10
+      ((Fintype.card_fin _).trans_le (N.nm zeroDatum M R (zero_domain_bound s'.1) lv).r) n g1 (frobeniusNorm_mono3 ms.1 l1).2.2.2.2.2 (ι' := ι) (l := I 0) g2 hComp10
       ⟨⟨_, rfl⟩, (congrFun (norm2 i0) _).trans (div_self i0), by simpa only [projection_smul] using v1 ((Units.mk0 _ i0)⁻¹ • x)⟩ ?_ j)
       ((A_le2 g 4 _).trans (smul_up_eq_self g 2))⟩
     rintro _ s s0 ⟨x', rfl⟩ x1 k

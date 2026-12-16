@@ -22,7 +22,7 @@ variable {w : Setup2 L} {sc : InfiniteDepthScaling} {depth6 : ℕ} {B : ℝ}
 def mixedGatherSum (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) (moduli2 : ℕ → ℕ) [∀ j, NeZero (moduli2 j)]
     (v : ℕ → SampleDomain → 𝓞 L) (h : ℕ) : w.W.M.F :=
   coneSum (Finset.range G.n) fun j =>
-    if j < h then ℛ.evalOrZero (a (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (G.X j) else ℛ.evalOrZero (a (G.n - j)) (moduli2 j) fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o)
+    if j < h then ℛ.evalOrZero (a (G.n - j)) (G.stepModulus j) (G.X j) else ℛ.evalOrZero (a (G.n - j)) (moduli2 j) fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o)
 
 def intMulGaloisIntegerLift (w : Setup2 L) (c' : ℤ) {q : ℕ} (residueVector : SampleDomain → ResidueVector w.D q) : SampleDomain → 𝓞 L := fun o => (c' : 𝓞 L) * w.galoisIntegerLift 1 residueVector o
 
@@ -41,7 +41,7 @@ theorem mixed_gather_zero_eq_reduced_sum (ℛ : RealizationSystem w sc depth6 B)
   simp only [mixedGatherSum, Nat.not_lt_zero, if_false]
 
 theorem mixed_gather_zero_eq_lift_sum (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) :
-    mixedGatherSum ℛ G a G.M G.hundred_le_lam 0 = gatheredMinorSum ℛ G a := by
+    mixedGatherSum ℛ G a G.M G.largeRecursionAtLevel 0 = gatheredMinorSum ℛ G a := by
   rw [mixed_gather_zero_eq_reduced_sum]
   rfl
 

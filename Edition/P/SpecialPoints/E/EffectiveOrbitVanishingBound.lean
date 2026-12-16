@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.M
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds MvPolynomial Set PureShimuraBounds2.K
 open scoped Classical
 def OrbitVanishingBound (F : ℕ → ℕ) : Prop := ForAllBoundedModels fun T m R => ∀ (E : Set T.G) x, m.CoordinatesIn AlgNumbers x → 1 ∈ E → (∀ g ∈ E, g⁻¹ ∈ E ∧ generators6 m R m g) →
-  m.Γ ≤ .closure (E ∩ m.Γ) → ∀ j ≤ R, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f →
+  m.Γ ≤ .closure (E ∩ m.Γ) → ∀ j ≤ R, ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree j f →
     (∀ w : List T.G, w.length ≤ F R → (∀ g ∈ w, g ∈ E) → T.ev (w.prod • x) f = 0) → ∀ g ∈ Subgroup.closure E, T.ev (g • x) f = 0
 theorem OrbitVanishingBound.mono : J.MonotoneInScale OrbitVanishingBound := fun _ _ l h T m R a E x b c d e j u f v t z =>
   h T m R a E x b c d e j u f v t fun w s => z w (s.trans (l R))
@@ -38,8 +38,8 @@ theorem exists_short_word {G α : Type} [Group G] {E : Set G} (hyPolar : ∀ g �
   | mul_inv_cancel a m s n p => exact k a m _ (hyPolar s n) p
 variable {T : AuxiliaryBounds} (m : T.termModel) {E : Set T.G} {g : T.G} {R : ℕ}
 theorem aeval_evalCoords_eq_ev (x : T.X) (P : MvPolynomial m.κ AlgNumbers) : aeval (hCrossIntegral m x) P = T.ev x (aeval m.z P) := (comp_aeval_apply _ _ P).symm
-theorem aeval_coords_mem_inv (P : MvPolynomial m.κ AlgNumbers) : aeval m.z P ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full _).2 ((Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).ge ⟨P, rfl⟩)
-theorem exists_poly_of_mem_inv {f} (h : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f :=
+theorem aeval_coords_mem_inv (P : MvPolynomial m.κ AlgNumbers) : aeval m.z P ∈ T.fixedPoints m.Γ := (m.full _).2 ((Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).ge ⟨P, rfl⟩)
+theorem exists_poly_of_mem_inv {f} (h : f ∈ T.fixedPoints m.Γ) : ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f :=
   (Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).le ((m.full f).1 h)
 theorem evalCoords_smul_of_mem_gamma (h : g ∈ m.Γ) (x : T.X) : hCrossIntegral m (g • x) = hCrossIntegral m x := funext fun i =>
   (congrArg (T.ev (g • x)) (m.z_mem_invariants i g h)).symm.trans (T.ev_smul_action g _ x)

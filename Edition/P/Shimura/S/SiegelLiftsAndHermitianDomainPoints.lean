@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3.FinalAssembly
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S Set
 open Siegel2 (MatrixFamily IsInfinitesimallySymplectic siegelProof hcLe2 coefficientNorm2 CoordinateFamily)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget group_compatibility_of_lifts castBlock local_rules siegelBlockMatrices tau2 lowerUnit hSignSq LieBlockAlgebraStatement JacobiGroupLiftStatement MixedCoordinateStatement ComplexStructureEquivariance IsPowerProductForm ReducedFourVertexData)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget jacobiBlockMatrix castBlock local_rules siegelBlockMatrices tau2 lowerUnit hSignSq LieBlockAlgebraStatement JacobiGroupLiftStatement MixedCoordinateStatement ComplexStructureEquivariance IsPowerProductForm ReducedFourVertexData)
 open NormedSpace (exp)
 variable {n g r : ℕ} {𝔲 : MixedShimura2.Sub r} {D : ActionCompatibilityData n} {ρ : Vec2 n ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ} {τ τ₀ : CoordinateFamily g} {x y y₀ v t : Vec2 n ℝ} {s μ μ₀ : Vec2 n ℂ}
   {T T₀ : CoordinateFamily (g + r)} {γ γ' : MatrixFamily g ℝ} {p p' : MatrixFamily (g + r) ℝ} {a a' : SquareMatrix n ℝ} {b : IsPowerProductForm g r ℝ} {c : ReducedFourVertexData r ℝ}

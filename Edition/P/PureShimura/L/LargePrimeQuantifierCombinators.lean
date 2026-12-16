@@ -17,7 +17,7 @@ namespace PureShimura2.hCoordBounds
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
 open Ideal (mem_span_singleton)
 section
 variable {P : ∀ {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime], Environment D C p → ℕ → Prop}

@@ -14,7 +14,7 @@ theorem neg_quarter_eq_quarter_add_int (x : Fin 4) : ∃ (y : Fin 4) (z : ℤ), 
   fin_cases x
   exacts [⟨0, 0, by norm_num⟩, ⟨3, -1, by norm_num⟩, ⟨2, -1, by norm_num⟩, ⟨1, -1, by norm_num⟩]
 theorem neg2 {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} (s : CellAssignment W) (b : LayeredIndex (Fin h) 4) :
-    ∃ (b' : LayeredIndex (Fin h) 4) (t : ℚ), ∀ a, mul_vec_eq_of_cm_fixed_torsion 4 W (-a) b = ex t * mul_vec_eq_of_cm_fixed_torsion 4 W a b' := by
+    ∃ (b' : LayeredIndex (Fin h) 4) (t : ℚ), ∀ a, scaledTranslatedThetaChar 4 W (-a) b = ex t * scaledTranslatedThetaChar 4 W a b' := by
   choose y z c using neg_quarter_eq_quarter_add_int
   let b' : LayeredIndex (Fin h) 4 := (y ∘ b.1, y ∘ b.2)
   let l : (Fin h → ℤ) × (Fin h → ℤ) := (z ∘ b.1, z ∘ b.2)
@@ -24,24 +24,24 @@ theorem neg2 {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} (s : CellAssignment W) (
   refine ⟨b', (l.1 ⬝ᵥ l.2 : ℤ) - t, fun a => ?_⟩
   have k := congrFun (translate_translate2 1 (point2 b') (localShiftPoint l) (Transcendence.K.thetaChar W)) (((4 : ℕ) : ℝ) • a)
   rw [s.translate_lattice_thetaChar, ← q, ht] at k
-  have e1 : mul_vec_eq_of_cm_fixed_torsion 4 W (-a) b = translateWitt 1 (-point2 b) (Transcendence.K.thetaChar W) (((4 : ℕ) : ℝ) • a) := by
+  have e1 : scaledTranslatedThetaChar 4 W (-a) b = translateWitt 1 (-point2 b) (Transcendence.K.thetaChar W) (((4 : ℕ) : ℝ) • a) := by
     have : sym (point2 b) (-(((4 : ℕ) : ℝ) • a)) = sym (-point2 b) (((4 : ℕ) : ℝ) • a) := by simp [sym]
-    unfold mul_vec_eq_of_cm_fixed_torsion translateWitt
+    unfold scaledTranslatedThetaChar translateWitt
     rw [smul_neg, this, ← thetaChar_neg, neg_add, neg_neg]
   refine mul_left_cancel₀ (ex_ne_zero2 ((1 : ℝ) * ((t : ℝ) : ℂ))) ?_
   rw [e1, ← mul_assoc, ← ex_add2, show ((1 : ℝ) * ((t : ℝ) : ℂ) + (((l.1 ⬝ᵥ l.2 : ℤ) - t : ℚ) : ℂ)) = ((l.1 ⬝ᵥ l.2 : ℤ) : ℂ) by
     rw [Rat.cast_sub, Rat.cast_intCast, Complex.ofReal_ratCast, Complex.ofReal_one]; ring, ex_intCast2]
   refine k.symm.trans ?_
-  simp only [mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul]
+  simp only [scaledTranslatedThetaChar, translateWitt, Pi.smul_apply, smul_eq_mul]
   ring
 theorem forAllThetaCoordinateModels_exists_negation_matrix : ForAllThetaCoordinateModels fun x _ _ => ∃ J : Matrix _ _ Q, (∀ a, NonzeroScalarProportional (x (-a)) (J *ᵥ x a)) ∧ ∀ a, 2 • a = 0 → J *ᵥ x a = x a := by
   intro h e W c ε θ hPeriodModel T _ x τ ρ P
   choose σ t ht using ThetaNegationSymmetry.neg2 hPeriodModel.sg
   let J : Matrix (LayeredIndex (Fin h) 4) (LayeredIndex (Fin h) 4) Q := of fun b j => if j = σ b then ε (t b) else 0
   have hMulVecEq : ∀ y b, (J *ᵥ y) b = ε (t b) * y (σ b) := fun y b => by simp [J, mulVec, dotProduct]
-  have ne : ∀ {v} {s : ℂ} {y}, mul_vec_eq_of_cm_fixed_torsion 4 W v = s • y → s ≠ 0 := fun {v s y} k z =>
+  have ne : ∀ {v} {s : ℂ} {y}, scaledTranslatedThetaChar 4 W v = s • y → s ≠ 0 := fun {v s y} k z =>
     hPeriodModel.sg.thetaTorsion_ne_zero (m := 4) (by decide) (by norm_num) v (by rw [k, z, zero_smul])
-  have key : ∀ a v (s : ℂ), mul_vec_eq_of_cm_fixed_torsion 4 W v = s • (e ∘ x a) → ∀ b, mul_vec_eq_of_cm_fixed_torsion 4 W (-v) b = s * e ((J *ᵥ x a) b) := fun a v s k b => by
+  have key : ∀ a v (s : ℂ), scaledTranslatedThetaChar 4 W v = s • (e ∘ x a) → ∀ b, scaledTranslatedThetaChar 4 W (-v) b = s * e ((J *ᵥ x a) b) := fun a v s k b => by
     rw [ht, k, hMulVecEq, map_mul, hPeriodModel.ex]
     simp only [Pi.smul_apply, Function.comp, smul_eq_mul]
     ring

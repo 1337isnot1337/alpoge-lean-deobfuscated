@@ -80,10 +80,10 @@ private theorem LatticeModel.eval_mem_tight_of_generic_fiber_dist_bound {z} (hz 
   have := W.val_mem_tight ⟨z, s, t, β⟩ hz hp
   rwa [W.val_inv z s t β hz hst] at this
 private theorem LatticeModel.val_nonempty_constraint_mem_tight (hn : 0 < R.n) {z} (hz : IsAdmissibleExtension R τ z) {T : Finset (Fin 7)} (hT : T.Nonempty) (θ : ℝ) :
-    W.val (s.controlled_approx_of_same_point R.n z T θ) ∈ W.Tight z := by
+    W.val (s.slotSubsetStageDatum R.n z T θ) ∈ W.Tight z := by
   obtain ⟨l, hl⟩ := hT
   obtain ⟨β, hβ⟩ := exists_signed_digit_with_slot hn l
-  exact W.val_mem_tight (s.controlled_approx_of_same_point R.n z T θ) hz (.inl fun h => by simpa [InfiniteDepthScaling.controlled_approx_of_same_point, hβ, hl] using congrFun h β)
+  exact W.val_mem_tight (s.slotSubsetStageDatum R.n z T θ) hz (.inl fun h => by simpa [InfiniteDepthScaling.slotSubsetStageDatum, hβ, hl] using congrFun h β)
 private theorem is_admissible_extension_zero (hτ : ∀ l, 0 < τ l) : IsAdmissibleExtension R τ 0 := by
   convert admissible_of_int_coords R hτ 0 using 1
 
@@ -128,17 +128,17 @@ theorem LatticeModel.finite_index_last_slot_nonpos {u g z} (θ : ℝ) (hu : (Pla
     W.finiteIndex u (g * s.N) (W.ev s (.atom (.t z {6} θ))) (W.ev s (up _ (EstimateParameters.o (g + θ)))) ≤ 0 := by
   have h0 : IsAdmissibleExtension R τ 0 := is_admissible_extension_zero hτ
   have hg' : 0 ≤ g * s.N := mul_nonneg hg s.N_pos.le
-  have hEvalEq : (s.controlled_approx_of_same_point R.n (0 : CoordinateFamily IntegerSequence) {6} (g + θ)) =
-      ⟨0, (s.controlled_approx_of_same_point R.n z {6} θ).s, 0, (s.controlled_approx_of_same_point R.n z {6} θ).β - g * s.N⟩ := by
-    simp only [InfiniteDepthScaling.controlled_approx_of_same_point, StageDatum.mk.injEq, true_and]; ring
-  have hcon := W.con u (g * s.N) z (s.controlled_approx_of_same_point R.n z {6} θ).s (s.controlled_approx_of_same_point R.n z {6} θ).β hu hd h2 hg' hz e
-    (fun b => by simp [InfiniteDepthScaling.controlled_approx_of_same_point])
+  have hEvalEq : (s.slotSubsetStageDatum R.n (0 : CoordinateFamily IntegerSequence) {6} (g + θ)) =
+      ⟨0, (s.slotSubsetStageDatum R.n z {6} θ).s, 0, (s.slotSubsetStageDatum R.n z {6} θ).β - g * s.N⟩ := by
+    simp only [InfiniteDepthScaling.slotSubsetStageDatum, StageDatum.mk.injEq, true_and]; ring
+  have hcon := W.con u (g * s.N) z (s.slotSubsetStageDatum R.n z {6} θ).s (s.slotSubsetStageDatum R.n z {6} θ).β hu hd h2 hg' hz e
+    (fun b => by simp [InfiniteDepthScaling.slotSubsetStageDatum])
   rw [← hEvalEq] at hcon
   rw [up_o, W.ev_atom, W.ev_atom]; simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom]
   set M := (s.M R.n).eval W.val
   set O := (s.CoordPolynomial R.n).eval W.val
-  set A := W.val (s.controlled_approx_of_same_point R.n z {6} θ)
-  set B := W.val (s.controlled_approx_of_same_point R.n (0 : CoordinateFamily IntegerSequence) {6} (g + θ))
+  set A := W.val (s.slotSubsetStageDatum R.n z {6} θ)
+  set B := W.val (s.slotSubsetStageDatum R.n (0 : CoordinateFamily IntegerSequence) {6} (g + θ))
   have hMTight : ∀ z, IsAdmissibleExtension R τ z → M ∈ W.Tight z := fun z hz => W.eval_mem_tight_of_generic_fiber_dist_bound hz (every_atom_generic_bound_M s _)
   have hATight : A ∈ W.Tight z := W.val_nonempty_constraint_mem_tight s hn hz (Finset.singleton_nonempty 6) θ
   have hBTight : B ∈ W.Tight 0 := W.val_nonempty_constraint_mem_tight s hn h0 (Finset.singleton_nonempty 6) _

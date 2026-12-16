@@ -84,7 +84,7 @@ theorem derivation_kernel_of_local_constancy (instCharPResidue : hasTranslationI
   have mul : ∀ σ τ, Invariant2 k σ → Invariant2 k τ → ρ (σ * τ) = ρ σ * ρ τ := fun σ τ a b => eq_of_reduce_eq_all fun m => by
     obtain ⟨u, c⟩ := (zilber_pink_of_orthogonal_to_both D C k y hk).2.1 σ a
     obtain ⟨v, d⟩ := (zilber_pink_of_orthogonal_to_both D C k y hk).2.1 τ b
-    rw [map_mul, h σ a u c, h τ b v d, h _ ((hasTranslationInvariantSize.smul_up_eq_self k).mul_mem a b) _ (C.mul _ _ _ _ _ _ _ d c), map_mul]
+    rw [map_mul, h σ a u c, h τ b v d, h _ ((hasTranslationInvariantSize.fixingSubgroup k).mul_mem a b) _ (C.mul _ _ _ _ _ _ _ d c), map_mul]
   refine ⟨ρ, fun σ f => ?_, fun k' r m σ _ le hSpec f => ?_⟩
   · obtain ⟨u, c⟩ := (zilber_pink_of_orthogonal_to_both D C k y hk).2.1 σ f
     obtain ⟨v, -, e⟩ := C.inv _ _ _ _ c
@@ -94,7 +94,7 @@ theorem derivation_kernel_of_local_constancy (instCharPResidue : hasTranslationI
     induction i with
     | zero => exact eq_of_reduce_eq_all fun m => (h 1 (fun _ _ => rfl) _ ((C.one y hk.1 _ _).2 ⟨1, one_mem _,
         ((congrArg (· *ᵥ y) (cast_integral_matrix_one (R := ℝ))).trans (one_mulVec y)).symm, fun _ _ => congr_refl2⟩) m).trans ((map_one _).trans (map_one _).symm)
-    | succ i e => rw [pow_succ, mul _ _ ((hasTranslationInvariantSize.smul_up_eq_self k).pow_mem f i) f, e, pow_succ]
+    | succ i e => rw [pow_succ, mul _ _ ((hasTranslationInvariantSize.fixingSubgroup k).pow_mem f i) f, e, pow_succ]
   obtain ⟨-, E, _, e⟩ := fin D C k y hk _ (p0 m)
   obtain ⟨q, v, a, b, c⟩ := instCharPResidue k' (k' ⊔ E) σ r inferInstance le_sup_left f hSpec
   have g : Invariant2 (k' ⊔ E) (σ⁻¹ * v.σ) := fun z h => σ.symm_apply_eq.2 (c z h)
@@ -168,7 +168,7 @@ theorem period_matrices_of_integral_pairing : integralPolarizationAssembly := fu
       show hControl5 (l ^ i) (u _) = hControl5 _ (γ (3 * l ^ i)) from LinearGroup.congr_iff_reduce_eq2.1 (sameValueAt_trans ((fin D _ k y hk _ (pow_pos fl.1.pos i)).1 _ _ _ m' m)
         (((S.C D).wf _ _ _ _ m).2.2.2.1 _ _ (L i).1 (dvd_mul_left _ 3)))]
   replace k := congrArg (padicMatrixToComplex j) k
-  rw [map_mul, map_nsmul, map_mul, map_pow, hMapCast, show B.map Int.cast = (d : ℂ) • criterion_of_coordinate_denominators δ ^ e from .trans (Matrix.ext fun s t => by
+  rw [map_mul, map_nsmul, map_mul, map_pow, hMapCast, show B.map Int.cast = (d : ℂ) • ratMatrixToComplex δ ^ e from .trans (Matrix.ext fun s t => by
     simpa [Transfer4.queryKey] using congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ hB s t)) (congrArg _ (map_pow (Rat.castHom ℂ).mapMatrix δ e)),
     mul_smul_comm, ← Nat.cast_smul_eq_nsmul ℂ] at k
   exact smul_right_injective _ (Nat.cast_ne_zero.2 (hPowEq20 ▸ pow_ne_zero _ v.hp.1.ne_zero)) k

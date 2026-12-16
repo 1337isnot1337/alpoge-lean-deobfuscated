@@ -47,13 +47,13 @@ theorem doubleCoverPoly (C k : ℕ) {x : ℝ} (h : 2 ≤ x) : C * x ^ k ≤ x ^ 
 
 def everyAtom (s : ℂ) (B : ℝ) (τ : CoordinateFamily g) : Prop := ∀ y : SymplecticIndex g → ℚ, IsBoundedAlgebraic B (s * exceptionRateNNReal τ y)
 
-theorem all (d : hErrorNonneg2.ThetaStandardAndRational) (hτ : τ ∈ siegelProof g) {M : ℕ} (hM : 0 < M) (s0 : s ≠ 0) (h : ∀ i, IsBoundedAlgebraic B (s * bound_of_combined_polynomial_families (2 * M) τ i)) :
+theorem all (d : hErrorNonneg2.ThetaStandardAndRational) (hτ : τ ∈ siegelProof g) {M : ℕ} (hM : 0 < M) (s0 : s ≠ 0) (h : ∀ i, IsBoundedAlgebraic B (s * thetaConstantAtLevel (2 * M) τ i)) :
     everyAtom (2 ^ g * s) (6 * g + B) τ := fun y => by
   obtain ⟨t1, t2⟩ := (d g).2 τ hτ
   obtain ⟨d1, d2, -⟩ := ThetaMatrixArithmetic.cast_finrank_pos _ (-J (Fin g) ℤ) (-hcLe2 τ) (hErrorNonneg2.realOrder τ) s s0
   have hh : ∀ c, IsBoundedAlgebraic B ((s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c)) := fun c => by
     have := h fun i => ⟨c i * M, by have := (c i).2; nlinarith⟩
-    rw [bound_of_combined_polynomial_families, ← t2] at this
+    rw [thetaConstantAtLevel, ← t2] at this
     change IsBoundedAlgebraic B (s * hErrorNonneg2.realOrder τ (ThetaMatrixArithmetic.cellsFromWires c))
     convert this using 3
     ext i
@@ -163,7 +163,7 @@ theorem split {N : ℕ} (hN : 0 < N) {G : (Fin g → ℤ) → ℂ} (hG : Summabl
 theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {N M : ℕ} (hN : 0 < N) (hM : 0 < M) (X D S : Matrix (Fin g) (Fin g) ℤ)
     (hX : X * D = ((N : ℤ) ^ 2) • 1) {τ' : CoordinateFamily g} (h' : τ' ∈ siegelProof g)
     (e : τ' = ((N : ℂ) ^ 2)⁻¹ • ((GaloisActionOnDomainPoints.hMem8 X)ᵀ * τ * GaloisActionOnDomainPoints.hMem8 X + GaloisActionOnDomainPoints.hMem8 S)) (c : LayeredIndex g M) :
-    IsBoundedAlgebraic (g * N + (2 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + B)) ((2 * N ^ 4 * M ^ 2 : ℕ) ^ g * s * bound_of_combined_polynomial_families M τ' c) := by
+    IsBoundedAlgebraic (g * N + (2 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + B)) ((2 * N ^ 4 * M ^ 2 : ℕ) ^ g * s * thetaConstantAtLevel M τ' c) := by
   have n0 : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   have m0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   have inj : Function.Injective X.mulVec := fun a b hab => by
@@ -171,7 +171,7 @@ theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {
     have := congrArg det hX
     rw [det_mul, h0, zero_mul, det_smul, det_one, mul_one] at this
     exact absurd this.symm (by positivity)
-  rw [bound_of_combined_polynomial_families, epsilon_eq_first_offset_mul_ratio, complexEquality, split hN (summable_norm_term2 h' _).of_norm, Finset.mul_sum]
+  rw [thetaConstantAtLevel, epsilon_eq_first_offset_mul_ratio, complexEquality, split hN (summable_norm_term2 h' _).of_norm, Finset.mul_sum]
   refine isBoundedAlgebraic_sum2 _ (fun r => ?_) (by simpa using pow_le_exp_mul2 N g)
   let u : (Fin g → ℤ) → Fin g → ℤ := fun m => (M : ℤ) • (finite_coord_valuations_below_one r + (N : ℤ) • m) - finite_coord_valuations_below_one (c ∘ .inr)
   let φ : (Fin g → ℤ) → ℂ := fun m => ex ((((u m ⬝ᵥ S *ᵥ u m + 2 * N ^ 2 * (u m ⬝ᵥ finite_coord_valuations_below_one (c ∘ .inl)) +

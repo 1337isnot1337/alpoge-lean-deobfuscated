@@ -84,19 +84,19 @@ theorem sym (hA : AnalyticAt ℂ A p) (l : List (Fin s)) : ∀ h, AnalyticAt ℂ
         Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
       exact congrArg (fun x => S f p (_ + x)) (Finset.sum_congr rfl fun b _ => by
         rw [← C_mul_X_eq_monomial, map_mul, of_apply]; ring)
-def coe_coeff_ne_zero (i : ℕ) (M : Matrix (Fin s) (Fin s) ℂ) : Matrix (MultiIndex2 s i) (MultiIndex2 s i) ℂ :=
+def monomialSubstMatrix (i : ℕ) (M : Matrix (Fin s) (Fin s) ℂ) : Matrix (MultiIndex2 s i) (MultiIndex2 s i) ℂ :=
   of fun μ ν => (bind₁ M.toMvPolynomial (monomial (multiIndexToFinsupp ν) 1)).coeff (multiIndexToFinsupp μ)
 theorem bind_monomial_eq_prod (g : Fin s → Poly2 s) (ν : Fin s →₀ ℕ) : bind₁ g (monomial ν 1) = ((dyadicScale ν).map g).prod := by
   rw [prod_wd]
   exact (aeval_monomial g ν 1).trans (by rw [map_one, one_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _])
-theorem symPowDet_mul (M M' : Matrix (Fin s) (Fin s) ℂ) : (coe_coeff_ne_zero i (M * M')).det = (coe_coeff_ne_zero i M).det * (coe_coeff_ne_zero i M').det := by
+theorem symPowDet_mul (M M' : Matrix (Fin s) (Fin s) ℂ) : (monomialSubstMatrix i (M * M')).det = (monomialSubstMatrix i M).det * (monomialSubstMatrix i M').det := by
   rw [mul_comm, ← det_mul]
   refine congrArg det (Matrix.ext fun μ ν => ?_)
-  rw [coe_coeff_ne_zero, of_apply, funext (toMvPolynomial_mul M M'), ← bind₁_bind₁]
+  rw [monomialSubstMatrix, of_apply, funext (toMvPolynomial_mul M M'), ← bind₁_bind₁]
   exact (linearMap_eq_sum_coeff_monomial (i := i) (fun α e => by
     rw [bind_monomial_eq_prod]; exact (prod_map_isHomogeneous M _).coeff_eq_zero (((length_wordOf _).trans_le (degree_toFinsupp_le ν)).trans_lt e).ne')
     (lcoeff ℂ (multiIndexToFinsupp μ) ∘ₗ (bind₁ M'.toMvPolynomial).toLinearMap)).trans (Finset.sum_congr rfl fun _ _ => mul_comm _ _)
-theorem ratIndicator (s i : ℕ) : ∃ m, ∀ M : Matrix (Fin s) (Fin s) ℂ, (coe_coeff_ne_zero i M).det = M.det ^ m := by
+theorem ratIndicator (s i : ℕ) : ∃ m, ∀ M : Matrix (Fin s) (Fin s) ℂ, (monomialSubstMatrix i M).det = M.det ^ m := by
   obtain ⟨m, hm⟩ : ∃ m, ∀ a, ∑ ν : MultiIndex2 s i, multiIndexToFinsupp ν a = m := by
     rcases isEmpty_or_nonempty (Fin s) with _ | ⟨⟨b⟩⟩
     · exact ⟨0, isEmptyElim⟩
@@ -104,18 +104,18 @@ theorem ratIndicator (s i : ℕ) : ∃ m, ∀ M : Matrix (Fin s) (Fin s) ℂ, (c
       (Equiv.sum_comp (Equiv.swap a b) fun c => (ν.1 c : ℕ)).trans_le ν.2⟩ : MultiIndex2 s i)) (Function.Involutive.bijective fun ν =>
         Subtype.ext (funext fun c => congrArg ν.1 (Equiv.swap_apply_self a b c))) _ _ fun ν => ?_⟩
     simp [multiIndexToFinsupp]
-  have d : ∀ D : Fin s → ℂ, (coe_coeff_ne_zero i (diagonal D)).det = (diagonal D).det ^ m := fun D => by
-    have : coe_coeff_ne_zero i (diagonal D) = diagonal fun ν => ∏ a, D a ^ multiIndexToFinsupp ν a := Matrix.ext fun μ ν => by
+  have d : ∀ D : Fin s → ℂ, (monomialSubstMatrix i (diagonal D)).det = (diagonal D).det ^ m := fun D => by
+    have : monomialSubstMatrix i (diagonal D) = diagonal fun ν => ∏ a, D a ^ multiIndexToFinsupp ν a := Matrix.ext fun μ ν => by
       have e : ∀ a, (diagonal D).toMvPolynomial a = C (D a) * X a := fun a => (Finset.sum_eq_single a
         (fun b _ n => by rw [diagonal_apply_ne' _ n, map_zero]) (by simp)).trans (by rw [diagonal_apply_eq, C_mul_X_eq_monomial])
-      rw [coe_coeff_ne_zero, of_apply, bind_monomial_eq_prod, prod_wd]
+      rw [monomialSubstMatrix, of_apply, bind_monomial_eq_prod, prod_wd]
       simp only [e, mul_pow, Finset.prod_mul_distrib, ← map_pow, ← map_prod]
       rw [← prod_wd X, ← bind_monomial_eq_prod, bind₁_X_left, AlgHom.id_apply, coeff_C_mul, coeff_monomial]
       rcases eq_or_ne ν μ with rfl | n
       exacts [by simp, by rw [if_neg (toFinsupp_injective3.ne n), mul_zero, diagonal_apply_ne' _ n]]
     rw [this, det_diagonal, det_diagonal, Finset.prod_comm, ← Finset.prod_pow]
     exact Finset.prod_congr rfl fun a _ => by rw [Finset.prod_pow_eq_pow_sum, hm]
-  refine ⟨m, fun M => diagonal_transvection_induction (fun M => (coe_coeff_ne_zero i M).det = M.det ^ m) M (fun D _ => d D)
+  refine ⟨m, fun M => diagonal_transvection_induction (fun M => (monomialSubstMatrix i M).det = M.det ^ m) M (fun D _ => d D)
     (fun ⟨a, b, n, c⟩ => ?_) fun M M' h h' => by rw [symPowDet_mul, h, h', det_mul, mul_pow]⟩
   have e1 := symPowDet_mul (i := i) (transvection a b c) (transvection a b (-c))
   have e2 := symPowDet_mul (i := i) (transvection a b c * transvection a b c) (diagonal (Pi.mulSingle a 2))
@@ -139,11 +139,11 @@ theorem wronskian_frame_change : WronskianDeterminant := fun s i => (ratIndicato
   simp only [length_wordOf, ← bind_monomial_eq_prod] at r1 r2
   have z : ∀ (ν : MultiIndex2 s i) α, (multiIndexToFinsupp ν).degree < α.degree → (bind₁ (of (A p)).toMvPolynomial (monomial (multiIndexToFinsupp ν) 1)).coeff α = 0 :=
     fun ν α e => by rw [bind_monomial_eq_prod]; exact (prod_map_isHomogeneous _ _).coeff_eq_zero ((length_wordOf _).trans_lt e).ne'
-  have t : (h p • coe_coeff_ne_zero i (of (A p))).BlockTriangular fun ν => (multiIndexToFinsupp ν).degree := fun μ ν e => mul_eq_zero_of_right _ (z ν _ e)
+  have t : (h p • monomialSubstMatrix i (of (A p))).BlockTriangular fun ν => (multiIndexToFinsupp ν).degree := fun μ ν e => mul_eq_zero_of_right _ (z ν _ e)
   have t' := t.add (N := of fun μ ν => (R ν).coeff (multiIndexToFinsupp μ)) fun μ ν e => r1 ν _ e.le
   have e := t.det.trans (.trans (Finset.prod_congr rfl fun k _ => congrArg det (Matrix.ext fun μ ν =>
     (add_eq_left.2 (r1 ν _ (ν.2.trans μ.2.symm).le)).symm)) t'.det.symm)
-  rw [← hm, mul_comm _ (_ ^ _), ← det_smul, e, ← det_transpose, local_constancy_of_analytic_ring, local_constancy_of_analytic_ring, ← det_mul]
+  rw [← hm, mul_comm _ (_ ^ _), ← det_smul, e, ← det_transpose, generalizedWronskian, generalizedWronskian, ← det_mul]
   refine congrArg det (Matrix.ext fun ν μ => (r2 ν _ (hf μ)).trans ((linearMap_eq_sum_coeff_monomial (i := i) (fun α e => ?_) _).trans
     (Finset.sum_congr rfl fun l _ => by rw [taylor_monomial2, MvPolynomial.coeff_add, coeff_C_mul]; rfl)))
   rw [MvPolynomial.coeff_add, coeff_C_mul, z ν α ((degree_toFinsupp_le ν).trans_lt e), r1 ν α ((degree_toFinsupp_le ν).trans (Nat.le_of_succ_le e)), mul_zero, add_zero]

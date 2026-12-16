@@ -65,7 +65,7 @@ variable {A : ArithmeticModel} {𝔽 n : Type} [Field 𝔽] [Algebra ℚ 𝔽] [
 include st
 
 theorem e_map_int_matrix_cast (t : Matrix κ ι ℤ) (S : N.Sub ι) :
-    st.e κ (S.map (intMatrixCast 𝔽 t)) = ArithmeticModel.commutant_bound_of_pow_sub (matrixTensorIdentity n t) (st.e ι S) := by
+    st.e κ (S.map (intMatrixCast 𝔽 t)) = ArithmeticModel.mapIntMatrix (matrixTensorIdentity n t) (st.e ι S) := by
   rw [st.map, restrict_scalars_int_matrix_cast2]
 
 theorem embed_map_permMatrix (e : ι ≃ κ) (S : N.Sub ι) :
@@ -314,7 +314,7 @@ theorem finrank_rat_cast_pos9 : (0 : ℝ) < finrank ℚ 𝔽 := by exact_mod_cas
 
 include hBAdmissible2 in
 theorem embed_map_integral {ι : Type} [Fintype ι] (g : Matrix ι ι (𝓞 𝔽)) (S : B.M.Sub ι) :
-    hBAdmissible2.st.e ι (S.map (toFieldMatrix g)) = ArithmeticModel.commutant_bound_of_pow_sub (expandIntegralMatrix ω g) (hBAdmissible2.st.e ι S) := by
+    hBAdmissible2.st.e ι (S.map (toFieldMatrix g)) = ArithmeticModel.mapIntMatrix (expandIntegralMatrix ω g) (hBAdmissible2.st.e ι S) := by
   rw [hBAdmissible2.st.map, restrict_scalars_integral_matrix ω hBAdmissible2.b_eq]
 
 include d good hBAdmissible2 in

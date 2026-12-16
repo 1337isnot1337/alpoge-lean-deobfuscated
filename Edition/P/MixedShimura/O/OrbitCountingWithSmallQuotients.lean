@@ -159,7 +159,7 @@ theorem statement_of_auxiliary_inputs (hUniformization8 : AnalyticUniformization
   have hValLtOne := fun i γ => hValLtCase i γ 1
   simp only [pow_one] at hValLtOne
   let 𝓗 : Fin k → MatrixFamily (g + r) ℤ → Prop := fun i a => place.valuation ((β i u₀).2 I.z) < 1 ∧ ∃ γ', IsCongruentUpToUnit l t.isLeft a
-    (transformedAction ρ (κ i) (R i) γ' t) ∧ first_height_le_second_height (l ^ n₀) 𝔲 (principalSymmetricBlock false s.2.1) (principalSymmetricBlock true s.2.1) t (transformedAction ρ (κ i) (R i) γ' t)
+    (transformedAction ρ (κ i) (R i) γ' t) ∧ CaseMatrixCondition (l ^ n₀) 𝔲 (principalSymmetricBlock false s.2.1) (principalSymmetricBlock true s.2.1) t (transformedAction ρ (κ i) (R i) γ' t)
   have hMono : ∀ i a b, IsCongruentUpToUnit l t.isLeft a b → 𝓗 i b → 𝓗 i a := fun i a b h ⟨h1, γ', h2, h3⟩ => ⟨h1, γ', packed_stages_trans h h2, h3⟩
   choose 𝓑 hIff6 using fun i => Siegel2.uniformHeightOrSubspace.exists_finset_iff fun ι : G.K l T ξ →ₐ[baseKernel T] 𝕃 => ∃ s' : 𝕃 ≃ₐ[baseKernel T] 𝕃,
     (∀ a : G.K l T ξ, s' a ∈ place.comap G.j ↔ ι a ∈ place.comap G.j) ∧ (place.comap G.j).valuation (s' (ξ I.z)) < 1 ∧

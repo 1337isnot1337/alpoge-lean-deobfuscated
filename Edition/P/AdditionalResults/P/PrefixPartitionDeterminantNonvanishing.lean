@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g M : ℕ} {w w' : Point3 g → ℝ} {f f' : Point3 g → ℂ} {n n' a b c : ℤ} {F F' : Point3 g → CoordinateFamily g} {v : Point3 g}
 
 namespace EuclideanPlane
@@ -38,12 +38,12 @@ theorem det_prefix_partition_sum_ne_zero (hWitness : v ∈ LevelFunction g) (hB 
     one_div_mul_eq_div, ← mul_div_assoc, le_div_iff₀' (by positivity)] at s
   have s1 : ∑ p, ‖Δ p‖ = 0 := le_antisymm (not_lt.1 fun l => by
     nlinarith [le_of_mul_le_mul_right s l, g.cast_nonneg (α := ℝ)]) s0
-  have t : Δ = projective_chart_result_of_embedding ((firstMomentMatrix M v)⁻¹ * sym x * (firstMomentMatrix M v)⁻¹ᵀ) := by
+  have t : Δ = upperTriangularCoords ((firstMomentMatrix M v)⁻¹ * sym x * (firstMomentMatrix M v)⁻¹ᵀ) := by
     have : sym x = ∑ p, x p • sym (Pi.single p 1) :=
       (congrArg symLinearMap (pi_eq_sum_univ' x)).trans (by simp only [map_sum, _root_.map_smul]; rfl)
     rw [hΔ, this, Matrix.mul_sum, Matrix.sum_mul]
     ext p
-    simp [mul_apply4, projective_chart_result_of_embedding, Matrix.sum_apply]
+    simp [mul_apply4, upperTriangularCoords, Matrix.sum_apply]
   have u : (firstMomentMatrix M v)⁻¹ * sym x * (firstMomentMatrix M v)⁻¹ᵀ = 0 := by
     have y : ((firstMomentMatrix M v)⁻¹ * sym x * (firstMomentMatrix M v)⁻¹ᵀ)ᵀ = (firstMomentMatrix M v)⁻¹ * sym x * (firstMomentMatrix M v)⁻¹ᵀ := by
       rw [transpose_mul, transpose_mul, transpose_transpose, show (sym x)ᵀ = sym x from Matrix.ext (sym_apply_comm2 x),

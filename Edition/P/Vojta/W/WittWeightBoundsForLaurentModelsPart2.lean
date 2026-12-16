@@ -257,7 +257,7 @@ private theorem split_homogeneous_factor_eq_of_units {W : Type} [CommRing W] (b 
     (f : ψ × Φ) :
     splitHomogeneousFactor 𝒞 b D (Sum.elim v (Sum.elim (fun j => (u j : W)) fun j => ((u j)⁻¹ : Wˣ))) f =
       𝒞.frameScale b D v u f := by
-  simp only [splitHomogeneousFactor, evalSplitLaurentMonomial, eval_split_laurent_powers_eq_prod_zpow, Sum.elim_inl, MonomialChartData.frameScale, MonomialChartData.auxiliary_structure_of_components,
+  simp only [splitHomogeneousFactor, evalSplitLaurentMonomial, eval_split_laurent_powers_eq_prod_zpow, Sum.elim_inl, MonomialChartData.frameScale, MonomialChartData.evalBeta,
     evalLaurentMonomial]
 
 private theorem split_extended_coordinates_eq_of_units {W : Type} [CommRing W] (inv : Φ → Φ) (v : Φ → W) (u : η → Wˣ)
@@ -269,7 +269,7 @@ private theorem split_extended_coordinates_eq_of_units {W : Type} [CommRing W] (
     funext fun μ => by simp only [evalSplitLaurentMonomial, eval_split_laurent_powers_eq_prod_zpow, Sum.elim_inl, evalLaurentMonomial]
   funext i
   rcases i with i | o
-  · simp only [splitExtendedCoordinates, MonomialChartData.normalizedFrameCoords, MonomialChartData.int_matrix_ext_of_mod_mul_vec, Sum.elim_inl, hm]
+  · simp only [splitExtendedCoordinates, MonomialChartData.normalizedFrameCoords, MonomialChartData.evalLaurentEntry, Sum.elim_inl, hm]
   · simp only [splitExtendedCoordinates, MonomialChartData.normalizedFrameCoords, Sum.elim_inr, Sum.elim_inl]
 
 end Components

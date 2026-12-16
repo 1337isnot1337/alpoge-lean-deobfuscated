@@ -17,7 +17,7 @@ namespace EffectiveModularRelations
 
 open ModularUnlikelyIntersections ModularFiniteness EffectiveZilberPink MvPolynomial Filter Topology
 open ModularFiniteness.Z (hasModularRankAtMost GradedPairingData baseChangeGenerators)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 noncomputable section
 
@@ -108,7 +108,7 @@ def boundedThetaComparisonData : Prop :=
   ∀ (n δ : ℕ) (K k : IntermediateField ℚ ℂ) (x : Fin n → ℂ) (J T1 I : Finset (Fin n)), K ≤ k → SlotIndex k x J T1 I → 2 ≤ δ →
     ∃ ξ : Fin n → ℂ, BoundedRelationSpecialization K (δ ^ ex n) δ ξ x ∧ (∀ i a N, i ∉ J → IsModularRelated N (ξ i) (ξ a) → N ≤ δ ^ ex n) ∧
       ∀ S : Finset (Fin n), Disjoint S J → (∀ i ∈ S, ∀ a ∈ S, i ≠ a → ∀ N, ¬ IsModularRelated N (ξ i) (ξ a)) →
-        S.card + total_degree_aeval_le_sq K (fun i : J => ξ i) + I.card ≤ T1.card + total_degree_aeval_le_sq K ξ
+        S.card + rangeTrDeg K (fun i : J => ξ i) + I.card ≤ T1.card + rangeTrDeg K ξ
 
 def FinitelyGeneratedOfDegree2 (D : ℕ) (K : IntermediateField ℚ ℂ) : Prop :=
   ∃ (r : ℕ) (t : Fin r → ℂ) (K₀ : IntermediateField (ModularUnlikelyIntersections.C.DescentData t) ℂ), AlgebraicIndependent ℚ t ∧
@@ -194,7 +194,7 @@ def OperatorAnticommutators : Prop :=
 
 def Core (al : Prop) : Prop :=
   ∀ (A B : ℕ) (ν : ℕ → ℕ) (n δ D r v : ℕ) (K : IntermediateField ℚ ℂ) (x : Fin n → ℂ), Assumptions A B ν n → FinitelyGeneratedOfDegree2 D K → 2 ≤ δ →
-    (al → ∀ i, IsAlgebraic K (x i)) → HasLocalProductExpansion K δ v x → hasModularRankAtMost x r → r + v < n + total_degree_aeval_le_sq K x → IsEquivariantLift (modularRelationBound ν A B D n δ) x
+    (al → ∀ i, IsAlgebraic K (x i)) → HasLocalProductExpansion K δ v x → hasModularRankAtMost x r → r + v < n + rangeTrDeg K x → IsEquivariantLift (modularRelationBound ν A B D n δ) x
 
 def ModularRelationFromDefectDrop : Prop :=
   ∀ (A B : ℕ) (ν : ℕ → ℕ) (n δ D : ℕ) (K : IntermediateField ℚ ℂ) (p q : Ideal (MvPolynomial (Fin n) ℂ)), Assumptions A B ν n →

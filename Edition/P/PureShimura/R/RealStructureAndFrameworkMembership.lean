@@ -18,7 +18,7 @@ namespace PureShimura2.WellFormed
 open Matrix Complex PureShimura2.L
 open NormedSpace (exp)
 open W (FrameworkConditions realSquareMatrix)
-open hPowDiv2 (QuadraticFieldExtensionBound derivation_div_self_sub hPolar)
+open hPowDiv2 (QuadraticFieldExtensionBound domainSeparation hPolar)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open scoped ComplexOrder
 
@@ -171,10 +171,10 @@ theorem norm2 {P : Set (SquareMatrix D.n ℝ)} (cl : IsClosed P) (powAct : ∀ c
   let l : SquareMatrix D.n ℝ →ₗ[ℝ] ℝ := ⟨⟨fun M => -(D.y₀ ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ M *ᵥ D.y₀), fun A B => by
     rw [add_mulVec, mulVec_add, dotProduct_add, neg_add]⟩, fun r A => by
       simp only [smul_mulVec, mulVec_smul, dotProduct_smul, smul_neg, RingHom.id_apply]⟩
-  have hContinuousQuadratic : Continuous (derivation_div_self_sub D D.y₀) := (continuous_sub_right _).dotProduct (continuous_const.matrix_mulVec (continuous_sub_right _))
+  have hContinuousQuadratic : Continuous (domainSeparation D D.y₀) := (continuous_sub_right _).dotProduct (continuous_const.matrix_mulVec (continuous_sub_right _))
   obtain ⟨R, hR⟩ := (hCompact2 (hodgeMetric_posDef2 D.mem) (l g) (S := {u | hPolar D D.y₀ u ≤ l g}) (isClosed_le (continuous_id.dotProduct
     (continuous_const.matrix_mulVec continuous_id)) continuous_const) fun _ => id).bddAbove_image hContinuousQuadratic.continuousOn
-  obtain ⟨R', hR'⟩ := (hComp11 R).bddAbove_image (f := fun u => derivation_div_self_sub D D.y₀ (u *ᵥ u *ᵥ D.y₀))
+  obtain ⟨R', hR'⟩ := (hComp11 R).bddAbove_image (f := fun u => domainSeparation D D.y₀ (u *ᵥ u *ᵥ D.y₀))
     (hContinuousQuadratic.comp (continuous_id.matrix_mulVec (continuous_id.matrix_mulVec continuous_const))).continuousOn
   have hContinuousLMulK : Continuous fun s => l (s * k) := l.continuous_of_finiteDimensional.comp (continuous_mul_const k)
   obtain ⟨s, ⟨s1, s2, hLenLe3⟩, hMin6⟩ := ((hComp11 R').of_isClosed_subset (t := {s | s ∈ FrameworkConditions D ∧ s * k ∈ P ∧ l (s * k) ≤ l g})

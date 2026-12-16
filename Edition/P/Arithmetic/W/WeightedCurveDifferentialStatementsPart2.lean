@@ -14,7 +14,7 @@ section
 variable {K : Type} [Field K]
 def LaurentPoly (a : ℕ) (n : ℤ) (u : K[X][X]) : Prop := ∀ i, u.coeff i ≠ 0 → ((u.coeff i).natDegree + a * i : ℤ) ≤ n
 def coeffwiseDerivative2 (u : K[X][X]) : K[X][X] := u.sum fun i c => monomial i (derivative c)
-def cast_finrank_pos (G u : K[X][X]) : K[X][X] := derivative G * coeffwiseDerivative2 u - coeffwiseDerivative2 G * derivative u
+def polyJacobian (G u : K[X][X]) : K[X][X] := derivative G * coeffwiseDerivative2 u - coeffwiseDerivative2 G * derivative u
 abbrev htPos2 (p : ℕ) : K[X][X] := C (X ^ (p - 1))
 
 structure CurveDifferentialHypotheses (p a N : ℕ) (G b c : K[X][X]) (Δ : K[X]) : Prop where
@@ -57,8 +57,8 @@ def WeightedMulStatement : Prop := ∀ (K : Type) [Field K] (a : ℕ),
 def pairedCongruenceClosure : Prop := ∀ (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ) (G b c : K[X][X]) (Δ : K[X]),
   CurveDifferentialHypotheses p a N G b c Δ →
   (∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' →
-    DegreeCompatible p G b c Δ (cast_finrank_pos G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (cast_finrank_pos G qs) (cast_finrank_pos G qDouble)
-      (cast_finrank_pos G R - derivative G * htPos2 p * R') (cast_finrank_pos G R')) ∧
+    DegreeCompatible p G b c Δ (polyJacobian G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (polyJacobian G qs) (polyJacobian G qDouble)
+      (polyJacobian G R - derivative G * htPos2 p * R') (polyJacobian G R')) ∧
   (∀ w q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ (w * q) (w * qs) (w * qDouble) (w * R) (w * R')) ∧
   (∀ q qs qDouble R R' q₂ qsTwo hRTwo R₂ R₂' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ q₂ qsTwo hRTwo R₂ R₂' →
     DegreeCompatible p G b c Δ (q + q₂) (qs + qsTwo) (qDouble + hRTwo) (R + R₂) (R' + R₂')) ∧
@@ -66,7 +66,7 @@ def pairedCongruenceClosure : Prop := ∀ (K : Type) [Field K] (p : ℕ) [Fact p
 
 def differentialNondivisibility : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 12 * a * N ^ 2 < p →
-  ∀ R R' : K[X][X], ¬ G ∣ R' → ¬ G ∣ R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2
+  ∀ R R' : K[X][X], ¬ G ∣ R' → ¬ G ∣ R' * polyJacobian G R - R * polyJacobian G R' - derivative G * htPos2 p * R' ^ 2
 
 def FactorizationDegreeBound : Prop := ∀ (K : Type) [Field K] (a N : ℕ) (G G₁ G₂ : K[X][X]), G = G₁ * G₂ → G₁.Monic → G₂.Monic →
   G.natDegree = N → LaurentPoly a (a * N : ℕ) G → LaurentPoly a (a * G₁.natDegree : ℕ) G₁ ∧ LaurentPoly a (a * G₂.natDegree : ℕ) G₂

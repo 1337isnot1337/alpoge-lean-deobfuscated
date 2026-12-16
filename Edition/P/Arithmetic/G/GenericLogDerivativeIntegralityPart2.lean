@@ -147,9 +147,9 @@ theorem log_deriv_quotient_integral_of_ext (hLog : LogJacobianBounds.SeparatingL
     intro l'; rw [eval_coeff_poly_eq_aeval_subst]
     exact (Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hP')) l' (Finset.mem_univ _)
   have hWZero : evalCoeffPoly (algebraMap k K ∘ coeffs11) t ϑ 𝒮.W = 0 := by rw [eval_coeff_poly_eq_aeval_subst]; exact hW
-  have hTransform : ∀ J, 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ J * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s =
+  have hTransform : ∀ J, 𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ J * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s =
       aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 J) := fun J => minor_mul_denom_pow_eq_aeval 𝒮 coeffs11 t ϑ hP J
-  have hNonzero : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I ≠ 0 := by
+  have hNonzero : 𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ I ≠ 0 := by
     intro h; apply hμ; rw [← hTransform I, h, zero_mul]
   have hz : algebraMap k K ∘ (Sum.elim (fun g => D (coeffs11 g)) 0 : γ ⊕ Fin s → k) =
       Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0 := by
@@ -160,22 +160,22 @@ theorem log_deriv_quotient_integral_of_ext (hLog : LogJacobianBounds.SeparatingL
   have hV : aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) /
       aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) =
       (𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) l *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I -
+          𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ I -
         ∑ i, 𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) (I i) *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l)) / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I := by
+          𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l)) / 𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ I := by
     have hnum : aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) =
         aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ (s + 1) *
         (𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) l *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I -
+          𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ I -
         ∑ i, 𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) (I i) *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l)) := by
+          𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l)) := by
       simp only [eliminatedLogDerivNumerator, map_sub, map_mul, map_sum, ← hDeriv, ← hTransform]
       rw [mul_sub, Finset.mul_sum]
       congr 1
       · ring
       · exact Finset.sum_congr rfl fun i _ => by ring
     have hden : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) =
-        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ (s + 1) * 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I := by
+        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ (s + 1) * 𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ I := by
       rw [map_mul, ← hTransform]; ring
     rw [hnum, hden, mul_div_mul_left _ _ (pow_ne_zero _ hP)]
   by_contra hnot
@@ -211,7 +211,7 @@ theorem log_deriv_quotient_integral_of_ext (hLog : LogJacobianBounds.SeparatingL
   · rw [mul_div_assoc, div_self hNonzero, mul_one]; exact hw l
   · rw [mul_div_assoc]
     refine mul_mem (hw _) ?_
-    have : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l) / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I =
+    have : 𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l) / 𝒮.logDerivMinor (algebraMap k K ∘ coeffs11) t ϑ I =
         aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 (Function.update I i l)) / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) := by
       rw [← hTransform, ← hTransform, mul_div_mul_right _ _ (pow_ne_zero _ hP)]
     rw [this]

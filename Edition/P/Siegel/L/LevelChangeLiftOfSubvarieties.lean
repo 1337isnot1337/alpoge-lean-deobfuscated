@@ -51,7 +51,7 @@ private theorem action_neg4 (hL2 : GramDeterminantBounds) (γ : SubFamily g) {τ
 
 private theorem saturation_saturation_sub (hL2 : GramDeterminantBounds) {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hl : GradingRep g M 𝒯)
     {Γ : Subgroup (SubFamily g)} (hΓ : diagonal_equalizer_stable g M ≤ Γ) {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) :
-    relfinrank_bounds_of_orbit_card Γ (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) D) = relfinrank_bounds_of_orbit_card Γ D := by
+    orbitSet Γ (orbitSet (diagonal_equalizer_stable g M) D) = orbitSet Γ D := by
   ext
   constructor
   · rintro ⟨γ, hγ, _, ⟨δ, hδ, τ, hτ, rfl⟩, rfl⟩
@@ -60,7 +60,7 @@ private theorem saturation_saturation_sub (hL2 : GramDeterminantBounds) {M : ℕ
     exact ⟨γ, hγ, τ, ⟨1, one_mem _, τ, hτ, (action_one5 hL2 τ).symm⟩, rfl⟩
 
 private theorem finite_orbit_images (hL2 : GramDeterminantBounds) {M : ℕ} (hst : (diagonal_equalizer_stable g M).FiniteIndex)
-    (hinv : ∀ W, Closed2 (thetaForms M) W → relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W = W) (Γ : Subgroup (SubFamily g))
+    (hinv : ∀ W, Closed2 (thetaForms M) W → orbitSet (diagonal_equalizer_stable g M) W = W) (Γ : Subgroup (SubFamily g))
     {W : Set (CoordinateFamily g)} (hW : Closed2 (thetaForms M) W) :
     {Y | ∃ γ ∈ Γ, Y = (fun τ => act2 γ.1 τ) '' W}.Finite := by
   have hWs : W ⊆ siegelProof g := by
@@ -92,14 +92,14 @@ private theorem heightLeftTail_iff_exists_saturation (hL2 : GramDeterminantBound
   have hdom : ∀ 𝔥 : Lie g, domain2 𝔥 ⊆ siegelProof g := fun _ _ h => h.1
   constructor
   · rintro ⟨𝔥, hNonzero, rfl⟩
-    exact ⟨relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥), ⟨𝔥, hNonzero, rfl⟩, (saturation_saturation_sub hL2 hl hΓ (hdom 𝔥)).symm⟩
+    exact ⟨orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥), ⟨𝔥, hNonzero, rfl⟩, (saturation_saturation_sub hL2 hl hΓ (hdom 𝔥)).symm⟩
   · rintro ⟨_, ⟨𝔥, hNonzero, rfl⟩, rfl⟩
     exact ⟨𝔥, hNonzero, saturation_saturation_sub hL2 hl hΓ (hdom 𝔥)⟩
 
 open GrowthBounds GrowthBounds.U in
 theorem exists_lift_to_finer_level (x : GrowthBounds.IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (exceptionRateNNReal : ThetaBoundAboveImaginaryFloor) (hZeroLocusClosed : BoundedThetaFormZeroLocusClosed) (nm : integralFractionGeneratorBounds) (int : AlgebraicRelationProperty) {M M' : ℕ} (l : logT g M)
     (l' : logT g M') (d : M ∣ M') {W V' : Set (CoordinateFamily g)} (hW : Sub M W) (hV : Closed2 (thetaForms M') V' ∨ V' = W)
-    (h : W ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V') : ∃ W', Sub M' W' ∧ W' ⊆ V' ∧ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W' = W ∧ complexDimension2 M' W' = complexDimension2 M W ∧
+    (h : W ⊆ orbitSet (diagonal_equalizer_stable g M) V') : ∃ W', Sub M' W' ∧ W' ⊆ V' ∧ orbitSet (diagonal_equalizer_stable g M) W' = W ∧ complexDimension2 M' W' = complexDimension2 M W ∧
       logDetDefect M' W' = logDetDefect M W := by
   obtain ⟨a1, -, -, -, -, a2, -⟩ := x.hSecondAux2 g M _ l.1
   obtain ⟨hScaledNOneLe, -, hMulNOneLeTagCapacity, -, hFirstIndexCardLe, hFirstCostLeSize, -⟩ := x.hSecondAux2 g M' _ l'.1

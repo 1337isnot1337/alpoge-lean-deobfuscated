@@ -16,8 +16,8 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r M : ℕ} (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (f : factorization3) {𝒯 : Finset (Finset (LayeredIndex g M))} (b : ThetaFamilyStructure g r M 𝒯) {𝔩 : Lie (g + r)} {T : CoordinateFamily (g + r)}
 include l f in
 theorem _root_.MixedCoordinateModels.cast_val_of_dvd {level8 : ℕ} (lb : MixedCoordinateModels.OptimalSubvarietyHypotheses2 level8) (g : ℕ) : ZilberPink3.holdsAtLevel level8 g fun M => ∀ r (𝔩 : Lie (g + r)) T, TorsionMatrixCompatibility 𝔩 T → ∃ s, ∀ z ∈ siegelBlockMatrices g r,
-    (∀ f ∈ coordForm (co M), (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, f y = 0) → f z = 0) → ∃ δ : SubFamily (g + r), (TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T) ∧
-      ∃ γ ∈ degree_closure_realization g r M, act2 γ.1 z ∈ scheme_bound_of_auxiliary_inputs 𝔩 (act2 δ.1 s) := ZilberPink3.holdsAtLevel.mono (lb.pair g) fun M _ pr r 𝔩 T n => by
+    (∀ f ∈ coordForm (co M), (∀ y ∈ lieLocus 𝔩 T, f y = 0) → f z = 0) → ∃ δ : SubFamily (g + r), (TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T) ∧
+      ∃ γ ∈ degree_closure_realization g r M, act2 γ.1 z ∈ lieLocus 𝔩 (act2 δ.1 s) := ZilberPink3.holdsAtLevel.mono (lb.pair g) fun M _ pr r 𝔩 T n => by
   obtain ⟨𝔭, p, q⟩ := (l.hMatrixInput g r).2.1
   have m := (q T n.1).1.admissible_inf_normalizer l n
   have le : 𝔩 ≤ 𝔭 ⊓ 𝔩.normalizer := le_inf (fun A u => (p A).2 (n.2.1 A u)) 𝔩.le_normalizer
@@ -49,10 +49,10 @@ theorem _root_.MixedCoordinateModels.level_saturated_slices_proof {level8 : ℕ}
   have b := a.b.hMLeB2 g r M c 𝒯 hg
   obtain ⟨⟨hModelCond, hModel⟩, -⟩ := a.b.hDefMatrix g r M c 𝒯 hg
   obtain ⟨s, intCast_mulVec_eq⟩ := intCast_mulVec_eq r 𝔩 T n
-  have hW : scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ siegelBlockMatrices g r := fun _ h => h.1
+  have hW : lieLocus 𝔩 T ⊆ siegelBlockMatrices g r := fun _ h => h.1
   have : Countable (SubFamily (g + r)) := have : Countable (MatrixFamily (g + r) ℤ) := inferInstanceAs (Countable (_ → _ → ℤ)); Subtype.countable
   obtain ⟨K, hK, r1⟩ := exists_countable_subfield_rank_le a.G a.k hModel hW (m := hFinMod 𝔩 T) (fun δ : {δ : SubFamily (g + r) // TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T} =>
-    scheme_bound_of_auxiliary_inputs 𝔩 (act2 δ.1.1 s)) (fun δ => let ⟨D, Φ, _, h⟩ := a.l.dataExists g r 𝔩 _ δ.2.1; ⟨_, δ.2.2.le, D, Φ, h.op.2.2.2.2.ge, analyticOnNhd_of_differentiableOn a.b h⟩)
+    lieLocus 𝔩 (act2 δ.1.1 s)) (fun δ => let ⟨D, Φ, _, h⟩ := a.l.dataExists g r 𝔩 _ δ.2.1; ⟨_, δ.2.2.le, D, Φ, h.op.2.2.2.2.ge, analyticOnNhd_of_differentiableOn a.b h⟩)
       fun z h => let ⟨δ, d, γ, u, e⟩ := intCast_mulVec_eq z h.1 h.2; ⟨⟨δ, d⟩, _, e, projectively_equivalent_symm (((b.mem γ).1 u).2 z h.1)⟩
   obtain ⟨D, Φ, _, h⟩ := a.l.dataExists g r 𝔩 T n
   obtain ⟨v, f, -⟩ := subvariety_and_dimension_of_analytic_image a.G a.k hModel hW h.op.1 h.op.2.1 h.op.2.2.1 h.op.2.2.2.2 (analyticOnNhd_of_differentiableOn a.b h) (theta_tangent_eq_zero_of_proportional a.b b h) (fun x m c h0 cl => by

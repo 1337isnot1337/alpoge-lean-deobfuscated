@@ -10,7 +10,7 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
-open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
+open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof thetaConstantAtLevel GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
 open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
@@ -32,7 +32,7 @@ theorem toPaired (a : OptimalSubvarietyInputs) (go : ZilberPink3.UniformThetaBou
   refine ⟨_, le_E_one_of_Le hR (le_factorial_bound g1 m).mono, ⟨by positivity, fun β h => ?_⟩, ?_, fun T₁ t₁ => ?_, fun T₁ t₁ => ?_⟩
   · obtain ⟨witness, p⟩ := (hGood.mem β).1 h
     obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection witness
-    have k : ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, co M (Siegel2.act2 β.1 T) = s • co M T → bound_of_combined_polynomial_families M (Siegel2.act2 γ₀.1 (tau2 T)) = s • bound_of_combined_polynomial_families M (tau2 T) :=
+    have k : ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, co M (Siegel2.act2 β.1 T) = s • co M T → thetaConstantAtLevel M (Siegel2.act2 γ₀.1 (tau2 T)) = s • thetaConstantAtLevel M (tau2 T) :=
       fun T t s hs => funext fun x => by rw [← H.tau_arithmetic_action d t, ← c0 _ (H.arithmetic_action_mem witness t), hs, Pi.smul_apply, c0 T t]; rfl
     refine ⟨witness, fun T t => (p T t).imp fun s u => ⟨u.2, ?_⟩⟩
     rw [(H.base_ad_cube_mul_vec g r).2.2.1 β witness, H.base_block_eq_of_lift d]
@@ -94,7 +94,7 @@ theorem toPaired (a : OptimalSubvarietyInputs) (go : ZilberPink3.UniformThetaBou
       have := fun x (_ : x ∈ Finset.univ) => mul_nonneg (C0 x) (Real.exp_pos (2 * Real.pi * (∑ i, ∑ j, |(MixedShimura2.ProjectiveTransfer.segmentProfile x.1 i j : ℝ)|) * A)).le
       ⟨_, Finset.sum_nonneg this, fun x => Finset.single_le_sum this (Finset.mem_univ x)⟩
     refine ⟨(K' ^ k) ^ 4 * K, fun T t b => le_trans ?_ (mul_le_mul_of_nonneg_left (hK _ t.2) (by positivity))⟩
-    have : ‖co M T‖ ≤ K' * ‖bound_of_combined_polynomial_families M (tau2 T)‖ := (pi_norm_le_iff_of_nonneg (by positivity)).2 fun x => (hC x T t).trans (by
+    have : ‖co M T‖ ≤ K' * ‖thetaConstantAtLevel M (tau2 T)‖ := (pi_norm_le_iff_of_nonneg (by positivity)).2 fun x => (hC x T t).trans (by
       rw [pow_one, mul_right_comm]
       exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left (MixedShimura2.ProjectiveTransfer.norm_tailWitt_le _ _ b) (C0 x)).trans (hKBound x)) (norm_nonneg _))
     rw [← mul_assoc, ← mul_pow, mul_left_comm, ← mul_pow, cd]

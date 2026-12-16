@@ -18,7 +18,7 @@ namespace PureShimura2.hPowDiv2
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 thetaConstantAtLevel periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
 open MvPolynomial
 section
 variable {g : ℕ}
@@ -63,7 +63,7 @@ theorem periodMapEquivariance.to_combined_input : periodMapEquivariance  → Con
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance periodMapEquivariance.coe : Coe (periodMapEquivariance ) (CongruenceLiftOfLevel ) := ⟨periodMapEquivariance.to_combined_input⟩
 def automorphicFormGrowthBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 48) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ (D : Datum2) r τ B q p b 𝒥, isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 →
-  (∀ N : ℕ, 0 < N → ∀ P : MvPolynomial _ ℂ, P.IsHomogeneous (2 * b) → (fun y => 𝒥 y * eval (bound_of_combined_polynomial_families (M * N) (τ y)) P) ∈ D.polynomialGrowthFunctions) ∧
+  (∀ N : ℕ, 0 < N → ∀ P : MvPolynomial _ ℂ, P.IsHomogeneous (2 * b) → (fun y => 𝒥 y * eval (thetaConstantAtLevel (M * N) (τ y)) P) ∈ D.polynomialGrowthFunctions) ∧
     ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k
 theorem automorphicFormGrowthBound.to_combined_input : automorphicFormGrowthBound  → BoundedPolynomialForIntegrality  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_

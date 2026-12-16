@@ -91,8 +91,8 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
   have hUpMono : ∀ {W W'}, W ⊆ W' → up (B.X r) θ e.σ W ⊆ up (B.X r) θ e.σ W' :=
     fun s T ⟨t, x, u, q⟩ => ⟨t, x, s u, q⟩
   have hUpEq : ∀ U, IsLieStableSubspace D U → ∀ μ ∈ domain2 D μ₀ U,
-      up (B.X r) θ e.σ (domain2 D μ₀ U) = relfinrank_bounds_of_orbit_card (3 * M)
-        (scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ)) := fun U u μ v => by
+      up (B.X r) θ e.σ (domain2 D μ₀ U) = levelOrbit (3 * M)
+        (pairedLocus (e.hLabelCoord U) (e.σ μ)) := fun U u μ v => by
     obtain ⟨hAdmissible, hContainsRequiredSubspace, hLocusImage⟩ := d3 U u.1 μ v
     have c := (schemeSpec.sub _ ⟨_, _, hAdmissible, hContainsRequiredSubspace u.2, rfl⟩).1.1
     refine Subset.antisymm (ul (fun _ x => x.1) c
@@ -127,7 +127,7 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
     (Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator
       (SpecialSet2 := SpecialSet2 (3 * M) 𝔲) (fun V v 𝒵 => gen V 𝒵 v)
       ((countable_range fun l : B.L r =>
-        relfinrank_bounds_of_orbit_card (3 * M) {z | IsAdmissibleExtension l z}).mono (by
+        levelOrbit (3 * M) {z | IsAdmissibleExtension l z}).mono (by
       rintro _ ⟨l, x, h, -, rfl⟩; exact ⟨l, congrArg _ (Set.ext ((hLocusProperties l x).1 h).2).symm⟩))
       (fun S h => (schemeSpec.sub S h).1) fun x u => ⟨_, schemeSpec.least x u⟩)
     ⟨⊤, hTop.1, le_top, ⟨_, m0⟩, by rw [hTopLocusEqDomain, hl _ (hDomainClosed _)]⟩

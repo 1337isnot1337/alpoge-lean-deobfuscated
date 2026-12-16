@@ -74,7 +74,7 @@ theorem generic2 (h0 : GlobalSections2) {m : ℕ} {F : Type} [Field F] [CharZero
     rw [range_algebraMap_eq]
     exact adjoin_subset_of_subfield (E := (baseKernel T).toSubfield) (fun a => a.2) (Set.range_subset_iff.2 (var_mem_adjoin T)) hx
 
-theorem polyGrowth_combinedBound {f : ℕ → ℕ} (h : encodedChartWitness f) : encodedChartWitness fun X => mem_roots_map_of_eval_eq_zero (f X) :=
+theorem polyGrowth_combinedBound {f : ℕ → ℕ} (h : encodedChartWitness f) : encodedChartWitness fun X => scaledRootBound (f X) :=
   ((((((encodedChartWitness.const 2).mul h).mul h).add h).add (encodedChartWitness.const 1)).add (h.mul ((h.mul h).add h))).add h
 
 theorem pow_mul_le_two_pow {ν n Y : ℕ} (h : ν ≤ 2 ^ Y) (h' : n ≤ 2 ^ Y) : ν ^ Y * n ≤ 2 ^ (Y * Y + Y) := by
@@ -93,7 +93,7 @@ theorem exists_exponent_lift_importedModel (h1 : hMulBound6) (hS : ShearToMonicL
   refine ⟨e, fun m F _ _ _ S f Y hAtZero3 hf hS0 => ?_⟩
   obtain ⟨c, N₁, Q, hPos13, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := exists_bounded_shear_poly h1 hS hAtZero3 hf
   refine ⟨fun j => c 0 * S j.succ - c j.succ * S 0, fun σ L _ _ _ _ T baseHom2 ev N X Z hXProp hZProp M => ?_⟩
-  have he : mem_roots_map_of_eval_eq_zero (X + X) + (X + X) * (X + X) + 8 * X ≤ X ^ e := he X hXProp
+  have he : scaledRootBound (X + X) + (X + X) * (X + X) + 8 * X ≤ X ^ e := he X hXProp
   refine ⟨by omega, ?_⟩
   have hCoeffLe : ∀ i, c i ≤ 2 ^ X := fun i => le_two_pow_of_le_of_exponent_le (hc i).2 (by omega)
   have c0 : (c 0 : L) ≠ 0 := Nat.cast_ne_zero.2 (hc 0).1.ne'
@@ -133,7 +133,7 @@ theorem exists_exponent_lift_importedModel (h1 : hMulBound6) (hS : ShearToMonicL
   · have e1 : ((N * c 0 * A : ℕ) : L) * (w i + c i * t) =
         A * ((N * c 0 : ℕ) * w i) + (N * c 0 * c i : ℕ) * (A * t) := by push_cast; ring
     rw [e1]
-    exact boundedAlgebraic_mono (isBoundedAlgebraic_add2 (Y := mem_roots_map_of_eval_eq_zero (X + X) + (X + X) * (X + X) + 4 * X) (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (natCast_boundedAlgebraic hA) (hw i)) (by omega))
+    exact boundedAlgebraic_mono (isBoundedAlgebraic_add2 (Y := scaledRootBound (X + X) + (X + X) * (X + X) + 4 * X) (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (natCast_boundedAlgebraic hA) (hw i)) (by omega))
       (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (natCast_boundedAlgebraic (mul_le_of_factor_bounds2 hν (hCoeffLe i))) hr) (by omega))) (by omega)
   · rw [val_add20 ev (hWMem i) (mul_mem (natCast_mem _ _) htFirst), val_mul52 ev (natCast_mem _ _) htFirst, val_natCast2, htLast, hValW]
   · obtain ⟨G, hG, hGPoly⟩ := M.poly j

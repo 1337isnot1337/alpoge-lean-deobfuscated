@@ -37,7 +37,7 @@ theorem bound_mul_le_step_pow (A : ℝ) (hA : 0 ≤ A) (B m d : ℕ) (hd : 1 ≤
 
 def ackermannBound2 (B : ℕ) : ℕ := (B + 4) * (CyclicIsogenyBounds.k1_2 + 2) * 360
 
-def coeff_succ_two_mul_X_mul_derivative (A : ℝ) (B : ℕ) : ℝ := 6 * CyclicIsogenyBounds.isogenyHeightConstant ^ 2 * (360 * levelStepCount A B 6 ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ 360
+def boundConstantCoeff (A : ℝ) (B : ℕ) : ℝ := 6 * CyclicIsogenyBounds.isogenyHeightConstant ^ 2 * (360 * levelStepCount A B 6 ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ 360
 
 def finiteness_statement_holds (A : ℝ) (B : ℕ) (C : ℝ) : ℝ := (576 * levelStepCount A B 72 ^ CyclicIsogenyBounds.k1_2 + C) ^ 4
 
@@ -66,8 +66,8 @@ theorem orderBound_scale_le (A : ℝ) (hA : 0 ≤ A) (B d : ℕ) (hd : 1 ≤ d) 
     _ = _ := (mul_assoc _ _ _).symm
 
 theorem orderBound_le_poly (A : ℝ) (hA : 0 ≤ A) (B d : ℕ) (hd : 1 ≤ d) :
-    boundConstant A B d ≤ coeff_succ_two_mul_X_mul_derivative A B * (d : ℝ) ^ ackermannBound2 B := by
-  unfold boundConstant coeff_succ_two_mul_X_mul_derivative ackermannBound2
+    boundConstant A B d ≤ boundConstantCoeff A B * (d : ℝ) ^ ackermannBound2 B := by
+  unfold boundConstant boundConstantCoeff ackermannBound2
   have e : (2 * CyclicIsogenyBounds.isogenyHeightExponent) = ((360 : ℕ) : ℝ) := by norm_num [CyclicIsogenyBounds.isogenyHeightExponent]
   rw [e, Real.rpow_natCast]
   have e2 : ((360 : ℕ) : ℝ) = 360 := by norm_num
@@ -118,8 +118,8 @@ theorem selfBound_le_poly (A : ℝ) (hA : 0 ≤ A) (B d : ℕ) (hd : 1 ≤ d) (C
   unfold hTwoLeX2 finiteness_statement_holds ackermannBound2
   exact selfBound_scale_le A hA B d hd C hC CyclicIsogenyBounds.k1_2
 
-theorem orderConstant_nonneg (A : ℝ) (hA : 0 ≤ A) (B : ℕ) : 0 ≤ coeff_succ_two_mul_X_mul_derivative A B := by
-  unfold coeff_succ_two_mul_X_mul_derivative
+theorem orderConstant_nonneg (A : ℝ) (hA : 0 ≤ A) (B : ℕ) : 0 ≤ boundConstantCoeff A B := by
+  unfold boundConstantCoeff
   have := stepConstant_nonneg A hA B 6
   have : 0 ≤ 360 * levelStepCount A B 6 ^ (CyclicIsogenyBounds.k1_2 + 2) := by positivity
   positivity
@@ -139,7 +139,7 @@ theorem main_of_isogeny_bounds : ModularUnlikelyIntersections.G.UniformBoundAsse
   have hANonneg : 0 ≤ A := by linarith
   have h1 := orderConstant_nonneg A hANonneg B
   have h2 := selfConstant_nonneg A B C
-  refine ⟨1 + coeff_succ_two_mul_X_mul_derivative A B + finiteness_statement_holds A B C, by linarith, fun F hF => ?_⟩
+  refine ⟨1 + boundConstantCoeff A B + finiteness_statement_holds A B C, by linarith, fun F hF => ?_⟩
   have hd : 1 ≤ Module.finrank ℚ F := Module.finrank_pos
   have hRankPowNonneg : (0 : ℝ) ≤ (Module.finrank ℚ F : ℝ) ^ ackermannBound2 B := by positivity
   rw [Real.rpow_natCast]

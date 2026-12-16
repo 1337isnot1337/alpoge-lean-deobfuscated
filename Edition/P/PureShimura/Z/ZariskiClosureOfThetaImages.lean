@@ -36,7 +36,7 @@ theorem eval_aeval13 {ι κ : Type} (q : ι → MvPolynomial κ ℂ) (z : κ →
     eval z (aeval q R) = eval (fun i => eval z (q i)) R :=
   show aeval z (aeval q R) = aeval (fun i => aeval z (q i)) R by rw [comp_aeval_apply]
 theorem top_normal_of_mem {y} (h : y ∈ D.X) : D.TorsionMatrixCompatibility ⊤ y := ⟨h, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
-theorem orbit_top_eq_domain (y) : D.scheme_bound_of_auxiliary_inputs ⊤ y = D.X := sep_eq_self_iff_mem_true.2 fun _ _ => L.mem_realSpan_top
+theorem orbit_top_eq_domain (y) : D.subspaceSlice ⊤ y = D.X := sep_eq_self_iff_mem_true.2 fun _ _ => L.mem_realSpan_top
 theorem hNE {M k : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (B : ThetaBaseData D M Λ k θ) {y} (h : y ∈ D.X) :
     θ y ≠ 0 := fun z => by
   obtain ⟨j, P, hJCastNonneg, p, a, -⟩ := B.boundedCoannihilator y h
@@ -63,7 +63,7 @@ theorem tagged_rank_of_integral {κ κ' : Type} {S : Set (κ ⊕ κ' → ℂ)} {
     simpa using this⟩
 theorem theta_image_tagged_rank (hDistLe6 : ThetaBaseExistence) (hrZeroCond : WeakSpecialTranscendenceBound) (it : AlgebraicRelationProperty) (ir : D.IsAnalyticallyIrreducible D.X) {M k : ℕ} (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (f : IntegralOverCoordinates D M Λ)
     (hK6 : 0 < k) {κ : Type} {b : κ → ℕ} {u : Vec2 D.n ℝ → κ → ℂ}
-    (h : ∀ i, (fun y => u y i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Λ (k * b i) fun y => u y i) : TaggedMatrixRank (dist_sq_le_of_segment b u D.X) (D.hFinMod ⊤ D.y₀ + 1) := by
+    (h : ∀ i, (fun y => u y i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Λ (k * b i) fun y => u y i) : TaggedMatrixRank (weightedScalingOrbit b u D.X) (D.hFinMod ⊤ D.y₀ + 1) := by
   obtain ⟨r, Θ, 𝒯, B⟩ := hDistLe6 D M m0 base_ad_cube_mul_vec
   obtain ⟨w, hW, hWSpec⟩ := B.full
   have p := vanishingIdeal_isPrime2 b (fun i => (h i).1.1) ir ⟨_, base_proof D⟩
@@ -71,7 +71,7 @@ theorem theta_image_tagged_rank (hDistLe6 : ThetaBaseExistence) (hrZeroCond : We
   have a := hrZeroCond D M _ Θ 𝒯 m0 base_ad_cube_mul_vec B ⊤ _ (top_normal_of_mem (base_proof D))
   rw [orbit_top_eq_domain] at a
   generalize D.hFinMod ⊤ D.y₀ + 1 = m at a ⊢
-  replace a : TaggedMatrixRank (dist_sq_le_of_segment (Sum.elim (fun _ => 1) fun i => k * b i) (fun y => Sum.elim (Θ y) fun i => u y i ^ w) D.X) m :=
+  replace a : TaggedMatrixRank (weightedScalingOrbit (Sum.elim (fun _ => 1) fun i => k * b i) (fun y => Sum.elim (Θ y) fun i => u y i ^ w) D.X) m :=
     tagged_rank_of_integral (vanishingIdeal_isPrime2 _ (Sum.rec (fun i => (B.holomorphic i).1) fun i => (hU11 i).1) ir ⟨_, base_proof D⟩) (fun i =>
       (it D M _ Θ 𝒯 m0 base_ad_cube_mul_vec B w (k * b i) Λ _ (hU11 i) ⟨hW, hWSpec⟩ f (pow_automorphy (h i).2 w)).imp fun P c => ⟨c.1,
         fun z ⟨s, _, q, v, e⟩ => by
@@ -94,8 +94,8 @@ theorem theta_image_tagged_rank (hDistLe6 : ThetaBaseExistence) (hrZeroCond : We
 theorem fillSegmentVertices (fl : Siegel2.AlgebraicLocusFromLocalCharts) (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (fr : LocalStructureStatement) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) (ho : HolomorphicFunctionAxioms)
     (hDistLe6 : ThetaBaseExistence) (hrZeroCond : WeakSpecialTranscendenceBound) (it : AlgebraicRelationProperty) {M k b j : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (B : ThetaBaseData D M Λ k θ) {u}
     (hU11 : u ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Λ (k * b) u) {h : MvPolynomial κ ℂ} (hJCastNonneg : 0 < j) (h1 : h.IsHomogeneous j) (h2 : ∀ ε : ℝ, 0 < ε →
-      ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖θ y‖ ^ j ≤ ‖eval (θ y) h‖ → θ y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card Λ K)
-    {A} (hA : A = dist_sq_le_of_segment (Sum.elim (fun _ => 1) fun _ : Unit => b) (fun x => Sum.elim (θ x) fun _ => u x) D.X) :
+      ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖θ y‖ ^ j ≤ ‖eval (θ y) h‖ → θ y ≠ 0 → y ∈ orbitSet Λ K)
+    {A} (hA : A = weightedScalingOrbit (Sum.elim (fun _ => 1) fun _ : Unit => b) (fun x => Sum.elim (θ x) fun _ => u x) D.X) :
     ∀ x ∈ zeroLocus ℂ (vanishingIdeal ℂ A), eval (x ∘ Sum.inl) h ≠ 0 → x ∈ A := by
   subst hA
   obtain ⟨hK6, m0, base_ad_cube_mul_vec, mm, coordForm⟩ := B.coordForm

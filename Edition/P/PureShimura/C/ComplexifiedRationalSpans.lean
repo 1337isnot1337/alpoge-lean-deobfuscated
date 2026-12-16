@@ -57,7 +57,7 @@ theorem idempotent_bound_holds : BoundedIndexPreimageSubgroup := fun D D' => ⟨
   obtain ⟨-, -, -, hRelZero, -, -, N, -, mkLabeled⟩ := τ.pl l hl
   intro Γ₁
   have hFix : ∀ g, (∀ a ∈ degreeBlock (hScaledBound D i.U i.t), (padicGLToComplex (τ.v l) (ϱ g)).1 *ᵥ a = a) →
-      padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), smul_up_eq_self a := fun g f =>
+      padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), vecStabilizer a := fun g f =>
     Subgroup.mem_iInf.2 fun a => Subgroup.mem_iInf.2 fun m => mem_stabilizer_iff3.2 (f a m)
   have tor : ∀ (𝔱 : RationalSubspace D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
       IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L w j) (lo D.L τ.h j) ∧ IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L τ.h j) (lo D.L w j)) →

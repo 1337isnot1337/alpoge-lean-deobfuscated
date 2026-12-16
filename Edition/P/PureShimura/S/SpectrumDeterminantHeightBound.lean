@@ -107,7 +107,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
     split_ifs
     exacts [(map_nsmul _ _ _).symm, (map_zero _).symm])
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 n0
-  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, bound_of_combined_polynomial_families M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = bound_of_combined_polynomial_families M σ i ^ r := fun σ h i => by
+  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, thetaConstantAtLevel M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = thetaConstantAtLevel M σ i ^ r := fun σ h i => by
     rw [theta_const_kronecker_prod ε h, ← Fin.prod_const]
     exact Finset.prod_congr rfl fun k _ => congrArg _ (funext fun j => by simp [valClosure])
   obtain ⟨-, t, t0, ht⟩ := (exceptionRateNNReal _ (tensor_embed_mem_siegel ε hτ).1 (r * B) _ (by positivity) (Nat.mul_pos hq (Int.natAbs_pos.2 d0))

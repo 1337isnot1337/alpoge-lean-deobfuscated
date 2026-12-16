@@ -69,7 +69,7 @@ theorem exists_product_lowFixing : ∀ j (γ : Fin j → Siegel2.SubFamily (g + 
 variable (m0 : 0 < M) (rho_inv_mul_rho : 2 ∣ M)
 include m0 rho_inv_mul_rho
 theorem exists_coord_ne_zero5 {T : CoordinateFamily (g + r)} (m : T ∈ siegelBlockMatrices g r) : ∃ c, co M T (none, c) ≠ 0 := by
-  obtain ⟨c, u⟩ := ne_iff.1 ((a.b.hScaledBasis g M m0 rho_inv_mul_rho (MixedShimura2.tau2 T) m.2).1 ((MixedShimura2.lowerUnit T).mulVec fun j => MixedShimura2.mul_vec_eq_of_cm_fixed_torsion none j))
+  obtain ⟨c, u⟩ := ne_iff.1 ((a.b.hScaledBasis g M m0 rho_inv_mul_rho (MixedShimura2.tau2 T) m.2).1 ((MixedShimura2.lowerUnit T).mulVec fun j => MixedShimura2.pairIndicator none j))
   refine ⟨c, ?_⟩
   rw [(((a.b.hB1 g r).1 T m).2.2.2 M (none, c)).1, Siegel2.ex]
   exact mul_ne_zero u (Complex.exp_ne_zero _)

@@ -47,8 +47,8 @@ structure CoordinateTransferData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq 
     ∀ i, ∃ p, q (nm p) = (𝒩.chart2 f).leadingMinor (normalizedColumnExchange 𝒩.ε x V A ν) i
   classes : ∀ f, (𝒩.classes.β f).1 ∈ Set.range nm ∧ ∀ i μ, 𝒩.classes.z f i = some μ → μ.1 ∈ Set.range nm
   chartRelations : ∀ f, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components (normalizedColumnExchange 𝒩.ε x V A ν) D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange 𝒩.ε x V A ν) i)
+      ((𝒩.chart2 f).coordinateProductMinorRatioTuple (normalizedColumnExchange 𝒩.ε x V A ν) D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).systemVarData (normalizedColumnExchange 𝒩.ε x V A ν) i)
 
 def EquationsAndJacobianTransfer : Prop := PolynomialBoundProperties → ∀ (σ Φ ψ Ξ S : Type) [Fintype σ] [DecidableEq σ] [CommRing S]
   (s r r' δ g W D l' : ℕ) (𝓛 : RationalPolynomialData σ r)
@@ -85,8 +85,8 @@ def ChartClassValueTransfer : Prop := PolynomialBoundProperties → CertificateM
   CoordinateTransferData 𝓛 c₀ 𝒩 δ g W D l' x V A ν q nm →
   BoundedVanishingTransfer (transferPolynomialSizeBound (card σ + r) g W D l') (Sum.elim c₀ (q ∘ nm)) (Sum.elim c (v ∘ nm)) → (∀ φ, IsUnit (v φ)) →
   let z := 𝒩.name.map fun o => o.elim 0 v
-  ∀ f, (𝒩.chart2 f).Regular2 z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f)) ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec z i)
+  ∀ f, (𝒩.chart2 f).Regular2 z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f)) ((𝒩.chart2 f).coordinateProductMinorRatioTuple z D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).systemVarData z i)
 
 def requiredCoordinateValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] (c₀ : 𝓛.γ → F) (ε : Fin s ≃ σ) (W D l' : ℕ)
@@ -98,7 +98,7 @@ def requiredCoordinateValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' :
       else evaluationHom2 c₀ (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det ∨
     y = (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (span j)).det ∨
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧ (y = κ.base_proof z ∨ (∃ i, y = κ.leadingMinor z i) ∨
-      y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨ ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))}
+      y = (κ.coordinateProductMinorRatioTuple z D W l').1 / (κ.coordinateProductMinorRatioTuple z D W l').2.1 ∨ ∃ i, y = (κ.systemVarData z i).1 / (κ.systemVarData z i).2.1))}
 
 def RequiredCoordinateBounds : Prop := PolynomialBoundProperties → ∀ (σ γ' : Type) [Fintype σ] [DecidableEq σ] [Fintype γ'] (s r r' g D W l' : ℕ)
   (𝓛 : RationalPolynomialData σ r)

@@ -23,8 +23,8 @@ theorem upper_ray_saturated_and_growth {x : PartitionPath CoordSlot} (hx : x.IsF
   (R.upper_ray_saturated_and_growth chainClosure_reachable (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff hp hx β).1
 
 theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsFinitelyAdapted) (b : κ → ℝ) :
-    SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.upperRay (x i) (b i)) ∈ R.T.C ρ ∧
-      SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.upperRay (x i) (b i)) ≤ R.T.o.pow ρ := by
+    SubmoduleModel.Sub.columnImageSpan v (fun i => R.upperRay (x i) (b i)) ∈ R.T.C ρ ∧
+      SubmoduleModel.Sub.columnImageSpan v (fun i => R.upperRay (x i) (b i)) ≤ R.T.o.pow ρ := by
   have hr := fun i => upper_ray_saturated_and_growth Z hℓ R hp (hx i) (b i)
   refine ⟨?_, matrix_span_le_pow v fun i => by simpa only [SubmoduleModel.Sub.pow_unit] using (hr i).2.1⟩
   exact Finset.sup_induction (R.T.bot_mem' ρ) (fun _ h _ h' => (R.T.C ρ).supClosed h h')
@@ -58,11 +58,11 @@ variable (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i
 
 omit hℓ hp in
 variable (x) in
-def upperRayGrowthProfile (t : ℝ) : ℝ := R.T.growthRate (R.T.hom_isSaturated (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x i) (t + b i)))
+def upperRayGrowthProfile (t : ℝ) : ℝ := R.T.growthRate (R.T.hom_isSaturated (SubmoduleModel.Sub.columnImageSpan v fun i => R.upperRay (x i) (t + b i)))
 
 omit hℓ hp in
 variable (x) in
-def columnSpanProfile (t : ℝ) : ℝ := FiniteRankModel.size2 (M := Z.M) (SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast ℚ v) fun i => (Z.F (x i)).step (t + b i))
+def columnSpanProfile (t : ℝ) : ℝ := FiniteRankModel.size2 (M := Z.M) (SubmoduleModel.Sub.columnImageSpan (intMatrixCast ℚ v) fun i => (Z.F (x i)).step (t + b i))
 
 include hx
 theorem upperRayGrowthProfile_antitone : Antitone (upperRayGrowthProfile Z R v x b) := fun t t' h => by

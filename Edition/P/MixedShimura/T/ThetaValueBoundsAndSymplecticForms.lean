@@ -13,8 +13,8 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ValuationGaloisDescent
 open Matrix Siegel2 MixedShimura2.MixedArithmeticBounds MixedShimura2.MixedArithmeticBounds.I
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
-open ThetaMatrixArithmetic (survives augmentedCoords shift_invariant_of_le)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
+open ThetaMatrixArithmetic (survives augmentedCoords twistedTranslate)
 variable {g r : ℕ}
 
 def withinBounds {κ : Type} [Fintype κ] (k : ComplexSubfield) (Z : κ → ℂ) (a b : ℕ) (x : ℂ) : Prop := x ∈ k ∧
@@ -59,7 +59,7 @@ lemma isAlgebraic_height_le_of_bounded (h1 : HeightAxioms) (hDataZ : HasBoundedA
   have := ((h1.2.1 κ' _ a1).1 s⁻¹ (inv_ne_zero s0)).2
   rw [inv_smul_smul₀ s0] at this
   rw [this, ← hNormLe24]; exact a2
-lemma bounded_annihilators_of_field_coordinates (h0 : GlobalSections2) [FiniteDimensional ℚ k] {v : κ → ℂ} (v0 : v ≠ 0) (h : firstRadius k v) : HasBoundedAnnihilatingPolynomial v ∧ HasBoundedAnnihilatingPolynomial (mem_roots_map_of_eval_eq_zero v) := by
+lemma bounded_annihilators_of_field_coordinates (h0 : GlobalSections2) [FiniteDimensional ℚ k] {v : κ → ℂ} (v0 : v ≠ 0) (h : firstRadius k v) : HasBoundedAnnihilatingPolynomial v ∧ HasBoundedAnnihilatingPolynomial (coordinateRatio v) := by
   refine ⟨(h0.1 κ v).2.1.2 ⟨v0, fun i j => PointedDifferentialAlgebra.curve_valuation_ratio_cases k (h i j)⟩, (h0.1 _ _).2.1.2 ⟨?_, fun i j =>
     PointedDifferentialAlgebra.curve_valuation_ratio_cases k (div_mem (h i.1 i.2) (h j.1 j.2))⟩⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 v0
@@ -68,15 +68,15 @@ lemma height_nonneg_of_annihilated (h0 : GlobalSections2) {v : κ → ℂ} (h : 
   obtain ⟨t, ht⟩ := h
   obtain ⟨a, b⟩ := (h0.1 κ v).1 t ht
   exact a ▸ b
-lemma height_roots_le_card_mul (h0 : GlobalSections2) (h1 : HeightAxioms) {v : κ → ℂ} (h : HasBoundedAnnihilatingPolynomial v) (h' : HasBoundedAnnihilatingPolynomial (mem_roots_map_of_eval_eq_zero v)) : projectiveHeight (mem_roots_map_of_eval_eq_zero v) ≤ Fintype.card κ * projectiveHeight v := by
+lemma height_roots_le_card_mul (h0 : GlobalSections2) (h1 : HeightAxioms) {v : κ → ℂ} (h : HasBoundedAnnihilatingPolynomial v) (h' : HasBoundedAnnihilatingPolynomial (coordinateRatio v)) : projectiveHeight (coordinateRatio v) ≤ Fintype.card κ * projectiveHeight v := by
   classical
   let s := Finset.univ.filter fun i => v i ≠ 0
   have := (isAlgebraic_height_le_of_bounded (k := ⊤) (a := 0) (b := s.card) h1 h (s := ∏ i ∈ s, v i)
     (Finset.prod_ne_zero_iff.2 fun i hi => (Finset.mem_filter.1 hi).2) (ne_zero_and_algebraic_multiple h').1 fun p => ⟨trivial, fun Γ _ ν t _ => by
       by_cases c : v p.2 = 0
-      · simp [mem_roots_map_of_eval_eq_zero, c]
+      · simp [coordinateRatio, c]
       have m : p.2 ∈ s := Finset.mem_filter.2 ⟨Finset.mem_univ _, c⟩
-      rw [mem_roots_map_of_eval_eq_zero, ← Finset.prod_erase_mul s v m, mul_assoc, mul_div_cancel₀ _ c, pow_zero, one_mul,
+      rw [coordinateRatio, ← Finset.prod_erase_mul s v m, mul_assoc, mul_div_cancel₀ _ c, pow_zero, one_mul,
         ← Finset.card_erase_add_one m, pow_succ, map_mul, map_prod]
       exact mul_le_mul' (Finset.prod_le_pow_card _ _ _ fun i _ => le_digitIndex ν v i) (le_digitIndex ν v _)⟩).2
   rw [Nat.cast_zero, add_zero] at this
@@ -94,8 +94,8 @@ lemma neg_J_pairing_eq_neg_symplectic_pairing (x y : SymplecticIndex g → ℝ) 
   rw [ThetaMatrixArithmetic.logDeriv2, symplecticPairing2, Matrix.map_neg _ Int.cast_neg, J_int_cast_real, neg_mulVec, dotProduct_neg]
 lemma lower_tail_eq_ex_mul (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : lowerTail τ x y = ex ((-symplecticPairing2 x y / 2 : ℝ) : ℂ) * hErrorNonneg2.realOrder τ (x + y) := by
   rw [lowerTail]; push_cast; rfl
-lemma thetaTranslate_eq_lowerTail (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : shift_invariant_of_le (-J (Fin g) ℤ) x (hErrorNonneg2.realOrder τ) y = lowerTail τ x y := by
-  rw [lower_tail_eq_ex_mul, shift_invariant_of_le, neg_J_pairing_eq_neg_symplectic_pairing, add_comm]; rfl
+lemma thetaTranslate_eq_lowerTail (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : twistedTranslate (-J (Fin g) ℤ) x (hErrorNonneg2.realOrder τ) y = lowerTail τ x y := by
+  rw [lower_tail_eq_ex_mul, twistedTranslate, neg_J_pairing_eq_neg_symplectic_pairing, add_comm]; rfl
 lemma zpow_pow_eq_one {x : ℂ} {N : ℕ} (a : ℤ) (e : x ^ N = 1) : (x ^ a) ^ N = 1 := by
   rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, e, _root_.one_zpow]
 lemma exp_halfForm_pow_eq_one {N : ℕ} (hPos13 : N ≠ 0) (a b : SymplecticIndex g → ℤ) : ex ((-symplecticPairing2 (survives N a) (survives N b) / 2 : ℝ) : ℂ) ^ (2 * N ^ 2) = 1 := by
@@ -132,7 +132,7 @@ def ThetaCoefficientHeightBounds (g M : ℕ) : Prop := 0 < M ∧ ∀ r, (∀ T �
   ∀ (N n : ℕ) (𝓜 : Finset (Fin r → ℤ)), 0 < N → (∀ m ∈ 𝓜, ∑ j, |m j| ≤ n) →
     ∃ (k' : ComplexSubfield) (κ : Type) (_ : Fintype κ) (Z : κ → ℂ) (ϑ : ℂ), ϑ ≠ 0 ∧ FiniteDimensional ℚ k' ∧ k ≤ k' ∧
       Module.finrank ℚ k' ≤ Module.finrank ℚ k * (N + 2) ^ c ∧ ex (1 / (2 * N ^ 2 : ℕ)) ∈ k' ∧ HasBoundedAnnihilatingPolynomial Z ∧
-      projectiveHeight Z ≤ C + projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) ∧ ∀ x, ∀ m ∈ 𝓜, withinBounds k' Z (c * (n ^ 2 + 1)) (c * (n ^ 2 + 1)) (thetaFourierTerm T (survives N x) m / ϑ)
+      projectiveHeight Z ≤ C + projectiveHeight (coordinateRatio (co M T)) ∧ ∀ x, ∀ m ∈ 𝓜, withinBounds k' Z (c * (n ^ 2 + 1)) (c * (n ^ 2 + 1)) (thetaFourierTerm T (survives N x) m / ϑ)
 lemma extensionCandidates (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) (hPeriod3 : NormalizedEvaluationBound) (scaleChain : PointedDifferentialAlgebra.LevelFieldTorsionCompatibility) (dg : EvaluationFieldDegreeBound) (g : ℕ) : EventuallyOnPositiveMultiples (ThetaCoefficientHeightBounds g) := by
   refine PointedDifferentialAlgebra.frobenius_data_mono (PointedDifferentialAlgebra.eventually_divisible_and (E.b.2.2.2.1 g) (scaleChain g)) fun M M0 ⟨⟨c₁, 𝒯, G⟩, scaleChain⟩ => ⟨M0, fun r => ?_⟩
   have off := (E.b.2.2.2.2.1 g r M c₁ 𝒯 G).off
@@ -144,7 +144,7 @@ lemma extensionCandidates (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) (
   have := hK.2.1
   have := PointedDifferentialAlgebra.binaryEquiv k
   obtain ⟨c₀, n0⟩ := (off T hK.1).2 none
-  have one : mem_roots_map_of_eval_eq_zero (co M T) ((none, c₀), (none, c₀)) = 1 := div_self n0
+  have one : coordinateRatio (co M T) ((none, c₀), (none, c₀)) = 1 := div_self n0
   rw [(((E.b.2.1 g r).1 T hK.1).2.2.2 M (none, c₀)).2] at n0
   obtain ⟨k', fd, le, hKSpec, z, hZ⟩ := hc T k N 𝓜 hPos13 fun σ f => scaleChain r T k σ hK f
   have a2 : HasBoundedAnnihilatingPolynomial ![(1 : ℂ), 1 / 2] := (bounded_annihilators_of_field_coordinates (k := k) h0 (Function.ne_iff.2 ⟨0, by simp⟩) fun i j =>

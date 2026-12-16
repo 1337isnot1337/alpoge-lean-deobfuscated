@@ -15,7 +15,7 @@ open SquareMatrix3 (IsoData)
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p j N : ℕ} {f : T.R} {w w' : ValuationSubring T.Ω} {A : Subgroup T.G} {g γ β : T.G}
   {s s' : ℂˣ} {Φ Φ' : IsIntegralAutomorph T} {x : T.X} {I : LayeredIndex m} {τ : ExponentVector T} {𝓗 : Set T.G}
 
-theorem exists_nontrivial_twisted_relation (G : TaggedIndex m V p) {ι : Type} [Fintype ι] (y : ι → T.R) (a : ∀ i, y i ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ) ∧ T.extendedDegree j (y i))
+theorem exists_nontrivial_twisted_relation (G : TaggedIndex m V p) {ι : Type} [Fintype ι] (y : ι → T.R) (a : ∀ i, y i ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ) ∧ T.extendedDegree j (y i))
     (n : finiteIndex m m g⁻¹ < Fintype.card ι) : ∃ (k : ℕ) (c : ι → m.A V ⊤), (∀ i, T.extendedDegree k (c i).1) ∧ (∃ i, c i ∉ m.toFamily2 V ⊤) ∧
       ∀ s Φ, encodedChartWitness s g Φ → ∑ i, Φ (c i).1 * y i = 0 := by
   obtain ⟨k, c, d, u, e⟩ := rel G (inf_conj_mem_open g⁻¹) (fun i => T.ρ g (y i)) (fun i => ⟨fun γ l => by
@@ -31,8 +31,8 @@ theorem IsResidueIndependent.le (G : TaggedIndex m V p) (b : encodedChartWitness
   obtain ⟨k, c, e, ⟨i, u⟩, r⟩ := exists_nontrivial_twisted_relation G μ (fun i => ⟨mem_invariants_of_le2 inf_le_left (m.mem_invariants_of_mem_A (a i).1), (a i).2⟩) (by simpa using n)
   exact u (h k c e (by simp [r s Φ b]) i)
 theorem mul_sum_eq_neg_of_tagged (G : TaggedIndex m V p) (n : finiteIndex m m g⁻¹ < 2 * p ^ T.n) {d d' e e' : ℕ} {μ μ' : (Fin T.n → Fin p) → T.R} {u u' : T.R}
-    (a : ∀ i, μ i ∈ m.A V ⊤ ∧ T.extendedDegree d (μ i)) (a' : ∀ i, μ' i ∈ m.A V ⊤ ∧ T.extendedDegree d' (μ' i)) (b : u ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ))
-    (b' : u' ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ)) (l : T.extendedDegree e u) (l' : T.extendedDegree e' u') (q : d' + e' = d + e) : ∃ (k : ℕ) (c c' : _ → m.A V ⊤),
+    (a : ∀ i, μ i ∈ m.A V ⊤ ∧ T.extendedDegree d (μ i)) (a' : ∀ i, μ' i ∈ m.A V ⊤ ∧ T.extendedDegree d' (μ' i)) (b : u ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ))
+    (b' : u' ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ)) (l : T.extendedDegree e u) (l' : T.extendedDegree e' u') (q : d' + e' = d + e) : ∃ (k : ℕ) (c c' : _ → m.A V ⊤),
       (∀ i, T.extendedDegree k (c i).1) ∧ (∀ i, T.extendedDegree k (c' i).1) ∧ ((∀ i, c i ∈ m.toFamily2 V ⊤) → ¬ ∀ i, c' i ∈ m.toFamily2 V ⊤) ∧ ∀ s Φ, encodedChartWitness s g Φ →
         T.ι u * T.ι (∑ i, Φ (c i).1 * μ i) = -(T.ι u' * T.ι (∑ i, Φ (c' i).1 * μ' i)) := by
   obtain ⟨k, c, h, ⟨i, v⟩, r⟩ := exists_nontrivial_twisted_relation G (j := d + e) (Sum.elim (μ · * u) (μ' · * u')) (by
@@ -48,7 +48,7 @@ theorem sum_mem_and_valuation_lt_one (u : m.IsAdaptedValuation2 V w) (v : m.IsAd
   exact ⟨sum_mem fun i _ => mul_mem (mem_scaledBoxBudget_iff.1 (v _).1) (u ⟨_, a i⟩).1, fun h => w.valuation.map_sum_lt one_ne_zero fun i _ =>
     small (valuation_scaled_lt_one_iff.1 ((v _).2.2 (h i))) (u ⟨_, a i⟩).1⟩
 theorem eq_zero_of_zsmul_eq_zero (G : TaggedIndex m V p) (n : finiteIndex m m g⁻¹ < 2 * p ^ T.n) (b : encodedChartWitness s g Φ) (b' : encodedChartWitness s' g Φ') (h : IsResidueIndependent m V p Φ w) (h' : IsResidueIndependent m V p Φ' w')
-    (a : f ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ)) (l : T.extendedDegree j f) (o : T.ι f ∈ w) (k : w'.valuation (T.ι f) < 1) : w.valuation (T.ι f) < 1 := by
+    (a : f ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ)) (l : T.extendedDegree j f) (o : T.ι f ∈ w) (k : w'.valuation (T.ι f) < 1) : w.valuation (T.ι f) < 1 := by
   obtain ⟨u, v, d, μ, r, h⟩ := h
   obtain ⟨u', v', d', μ', r', h'⟩ := h'
   obtain ⟨i, z⟩ := exists_coordinate_valuation_eq_one G u
@@ -85,7 +85,7 @@ theorem IsResidueIndependent.modularAction (h : IsResidueIndependent m V p Φ w)
   · simpa only [mem_scaledBoxBudget_iff, valuation_scaled_lt_one_iff, e _ b.2] using v b
   · simpa only [map_sum (T.ρ γ), map_mul (T.ρ γ), e _ (c _).2, m.mem_invariants_of_mem_A (r _).1 γ a] using valuation_scaled_lt_one_iff.1 y
 theorem model_hom_ext_of_projection (G : TaggedIndex m V p) (B : IsoData m.Γ 𝓗 (2 * p ^ T.n)) (a : g ∈ 𝓗) (a' : β ∈ 𝓗) (b : encodedChartWitness s g Φ) (b' : encodedChartWitness s' β Φ') (h : IsResidueIndependent m V p Φ w)
-    (h' : IsResidueIndependent m V p Φ' w') : ∃ γ ∈ m.Γ, β * γ * g⁻¹ ∈ m.Γ ∧ ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ), T.extendedDegree j f → T.ι f ∈ w →
+    (h' : IsResidueIndependent m V p Φ' w') : ∃ γ ∈ m.Γ, β * γ * g⁻¹ ∈ m.Γ ∧ ∀ j, ∀ f ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ), T.extendedDegree j f → T.ι f ∈ w →
       w'.valuation (T.ι (T.ρ γ f)) < 1 → w.valuation (T.ι f) < 1 := by
   obtain ⟨γ, k, l⟩ := (finiteIndex_inv_lt_and_mem B a).2 β a' (two_mul (p ^ T.n) ▸ add_le_add (h.le G b) (h'.le G b'))
   refine ⟨γ, k, l, fun j f c d o y => eq_zero_of_zsmul_eq_zero G (finiteIndex_inv_lt_and_mem B a).1 b (encoded_witness_trans_rho b' g) h (h'.modularAction k fun f r => ?_) c d o (valuation_scaled_lt_one_iff.2 y)⟩
@@ -107,7 +107,7 @@ theorem IsFrobeniusLiftAt.exists_scaled_trace_projection (G : TaggedIndex m V p)
   have z' := F.num2 z
   let E := T.ext (T.ρ γ).toRingEquiv
   have eι : ∀ f, E (T.ι f) = T.ι (T.ρ γ f) := ext_iota _
-  have hGradedImage : ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ), T.extendedDegree j f → T.ι f ∈ w →
+  have hGradedImage : ∀ j, ∀ f ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ), T.extendedDegree j f → T.ι f ∈ w →
       E (T.ι f) ∈ w ∧ (w.valuation (T.ι f) = 1 → w.valuation (E (T.ι f)) = 1) := fun j f c l o => by
     obtain ⟨t, e, e1, e2, hENe, hESpec⟩ := exists_homogeneous_unit_multiplier G inf_le_left u c o l
     have hExcludedValue := modular_uniform_below_budget (mem_of_integral3 u (rho_mem_B_bot a e1)) fun y => (k t e e1 e2 y).ne hENe
@@ -145,7 +145,7 @@ theorem IsFrobeniusLiftAt.exists_scaled_trace_projection (G : TaggedIndex m V p)
     (fun c q => by rw [Subring.mem_comap, slotEval_of_homogeneous _ _ (homogeneous_algebraMap c)]; simpa using hIotaMemS _ (m.algebraMap_mem5 q)) fun l => by
       rw [Subring.mem_comap, slotEval_of_homogeneous _ _ (m.hOneLeZ2 l), pow_one]
       exact ⟨mul_mem (F.mem l) hInvMem, map_mul E _ _ ▸ mul_mem (hForEachIndex l).1 hMappedInvMem, hValuationMax l⟩
-  have key : ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ), T.extendedDegree j f → T.ι f ∈ w → T.ι f ∈ S := fun j f c t o => by
+  have key : ∀ j, ∀ f ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ), T.extendedDegree j f → T.ι f ∈ w → T.ι f ∈ S := fun j f c t o => by
     obtain ⟨e, c, c', d1, d2, q, y⟩ := mul_sum_eq_neg_of_tagged G n r r c ((IsTrivialOn _).pow_mem (mem_invariants_of_le2 inf_le_left (m.z_mem_invariants i)) j) t (isHomogeneous_coord_pow i j) rfl
     replace y := y s Φ b
     have hNormalizedSumMem : ∀ c : _ → m.A V ⊤, (∀ a, T.extendedDegree e (c a).1) → T.ι (∑ a, Φ (c a).1 * μ a) * (T.ι (Φ (m.z i)))⁻¹ ^ e ∈ S := fun c d => by

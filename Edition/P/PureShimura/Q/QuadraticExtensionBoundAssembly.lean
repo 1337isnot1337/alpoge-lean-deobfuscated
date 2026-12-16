@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.keyEstimate.X
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 PureShimura2.L PureShimura2.hwLe.natSmulCancels
-open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion queryKey criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion queryKey ratMatrixToComplex)
 
 theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) (nb : RepSubgroupConjAndIndex) (tor : ConditionalRationalTorsionBound) : QuadraticFieldExtensionBound := fun D 𝔱 ρ C M T o m one M0 hCubeMul is => by
   classical
@@ -25,14 +25,14 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
     (S := AlgNumbers.toSubalgebra.toSubring)).det)) (show HasBoundedProjectiveCoords fun p v => ∀ σ δ, DiagonalTorsion v 𝔱 M (ρ.e (σ, 1)) δ → δ ∈ ρ.H v.V p M σ from
       (nb D 𝔱 ρ M M0 hCubeMul hOneComponent).imp fun N a => ⟨a.1, fun p c d V l l' σ δ h => by
         simpa using (a.2 p c d V l σ).2 l' 1 1 1 δ (Nat.coprime_one_left p) (admissible_one2 one_pos) (mul_one 1) (.one_left _) (by simpa using h)⟩))
-  obtain ⟨ν, nu⟩ : ∃ ν : T.G →* SquareMatrix D.n ℂ, ∀ g, ν g = criterion_of_coordinate_denominators (o.mat g) := ⟨(Rat.castHom ℂ).mapMatrix.toMonoidHom.comp o.mat, fun _ => rfl⟩
+  obtain ⟨ν, nu⟩ : ∃ ν : T.G →* SquareMatrix D.n ℂ, ∀ g, ν g = ratMatrixToComplex (o.mat g) := ⟨(Rat.castHom ℂ).mapMatrix.toMonoidHom.comp o.mat, fun _ => rfl⟩
   choose d₀ hk using fun g => (o.inj.2 _).1 ⟨g, rfl⟩
   have hMatInv : ∀ g, o.mat g⁻¹ = (o.mat g)⁻¹ := fun g => (inv_eq_right_inv (by rw [← map_mul, mul_inv_cancel, map_one])).symm
   have lv : ∀ g, g ∈ m.Γ ↔ ∃ γ ∈ D.level2 M, o.mat g = queryKey γ.1 := fun g => by simpa using is.level2 g
-  have ex : ∀ s ∈ castMap2 '' (D.level2 M : Set (IntGL D.n)), ∃ g ∈ m.Γ, ν g = criterion_of_coordinate_denominators s := by
+  have ex : ∀ s ∈ castMap2 '' (D.level2 M : Set (IntGL D.n)), ∃ g ∈ m.Γ, ν g = ratMatrixToComplex s := by
     rintro _ ⟨γ, h, rfl⟩
     obtain ⟨g, e⟩ := (o.inj.2 _).2 ⟨1, congruence_mem_degree_one h⟩
-    exact ⟨g, (lv g).2 ⟨γ, h, e⟩, (nu g).trans (congrArg criterion_of_coordinate_denominators e)⟩
+    exact ⟨g, (lv g).2 ⟨γ, h, e⟩, (nu g).trans (congrArg ratMatrixToComplex e)⟩
   have ΓK : ∀ S, m.Γ ≤ K ν S := fun S =>
     have : ∀ g ∈ m.Γ, MultiIndex2 S (ν g) := fun g h => by obtain ⟨γ, -, e⟩ := (lv g).1 h; rw [nu, e]; exact integral_castMatrix _
     fun g h => ⟨this g h, this _ (inv_mem h)⟩
@@ -46,13 +46,13 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
     simpa [one_apply] using congrArg (Int.cast : ℤ → ℂ) (z x y)⟩
   have hIntersectionNormal : ∀ S c, c ∈ S → ((m.Γ ⊓ J ν S c).subgroupOf m.Γ).Normal := fun S c h =>
     ⟨fun a b g => ⟨(g * a * g⁻¹).2, conj_mem_congruence_of_mem_K h (ΓK S g.2) b.2⟩⟩
-  have hMemKOfIntegral : ∀ {p} {v : Place2 p} {g}, (killingMatrix2 D.L ℂ).det⁻¹ ∈ v.V → MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators (o.mat g)) → g ∈ K ν v.V.toSubring :=
+  have hMemKOfIntegral : ∀ {p} {v : Place2 p} {g}, (killingMatrix2 D.L ℂ).det⁻¹ ∈ v.V → MultiIndex2 v.V.toSubring (ratMatrixToComplex (o.mat g)) → g ∈ K ν v.V.toSubring :=
     fun k h => ⟨nu _ ▸ h, by rw [nu, hMatInv]; exact inv4 k (hk _) h⟩
   let Z : Subgroup T.G := ⟨⟨⟨{g | Commute (o.mat g) (queryKey ρ.ω)}, fun a b => by simpa using Commute.mul_left a b⟩, by simp⟩,
     fun {g} a => show Commute _ _ from hMatInv g ▸ commute_inv_of_commute (hk g) a⟩
   let Y : Subgroup T.G := ⟨⟨⟨{g | ∀ a ∈ 𝔱, o.mat g *ᵥ a = a}, fun a b x h => by rw [map_mul, ← mulVec_mulVec, b x h, a x h]⟩, by simp⟩,
     fun {g} a x h => by conv_lhs => rw [← a x h, mulVec_mulVec, ← map_mul, inv_mul_cancel, map_one, one_mulVec]⟩
-  have hEigenvectorsPow : ∀ {g} {l : _ → ℂ}, (∀ j, criterion_of_coordinate_denominators (o.mat g) *ᵥ ρ.e j = l j • ρ.e j) → ∀ N j, criterion_of_coordinate_denominators (o.mat (g ^ N)) *ᵥ ρ.e j = l j ^ N • ρ.e j :=
+  have hEigenvectorsPow : ∀ {g} {l : _ → ℂ}, (∀ j, ratMatrixToComplex (o.mat g) *ᵥ ρ.e j = l j • ρ.e j) → ∀ N j, ratMatrixToComplex (o.mat (g ^ N)) *ᵥ ρ.e j = l j ^ N • ρ.e j :=
     fun e N j => by rw [← nu, map_pow, nu]; exact pow_mulVec_eigenvector (e j) N
   refine splitData_mono_imp (splitData_and (tor D _ 𝔱 M one.1 M0) (valData_to_split_alias fr)) fun r w hr ⟨tr, ⟨hSplitInput, b, b'⟩, hSplitBound, hSplitMembership⟩ => ?_
   have c0 := m.op.2 _ (op w.V.toSubring r hr.pos)
@@ -176,7 +176,7 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
         exact ⟨congrArg ν (by group), congrArg ν (by group)⟩⟩
     have q' := (homogeneous_rep_of_height (hk (g⁻¹ * δ s ^ N * g))).ad_mulVec_eq_conj (ratMatrix_mul_inv_of_isogeny (hk _)) (ρ.e (σ, 1))
     rw [dg _ (fun j => ((if σ = j.1 then 1 - (j.2.1 : ℤ) else 0 : ℤ) : ℂ)) fun j => (ρ.wt σ j).trans (by split_ifs <;> simp), ← nu] at q'
-    have q' := ad_injective D.mem (q'.trans ((congrArg (· * criterion_of_coordinate_denominators (o.mat (g⁻¹ * δ s ^ N * g))⁻¹) q.eq).symm.trans (by
+    have q' := ad_injective D.mem (q'.trans ((congrArg (· * ratMatrixToComplex (o.mat (g⁻¹ * δ s ^ N * g))⁻¹) q.eq).symm.trans (by
       rw [mul_assoc, nu, ratMatrix_mul_inv_of_isogeny (hk _), mul_one]
       exact (dg _ (fun j => ((if σ = j.1 then 1 - (j.2.1 : ℤ) else 0 : ℤ) : ℂ)) fun j => (ρ.wt σ j).trans (by split_ifs <;> simp)).symm)))
     rw [← e]

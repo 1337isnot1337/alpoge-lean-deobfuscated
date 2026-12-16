@@ -54,7 +54,7 @@ open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureSh
 open Top (CoordDual boundedSubspaceWithPrime)
 theorem exists_bounded_special_vector {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (t1 : HeightSizeComparisons) {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D level16) (p0 : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D level16) {P : IntGL D.n} {c : ℝ}
     {C : ℕ} (_ : C ≤ level16) (smul_of_isIntegral : PureShimuraBounds2.EffectiveStabilizerBounds.positiveParameterWitness D P c C) : ∃ k ≤ PureShimuraBounds2.A 40 level16, ∀ y U W (B : ℕ), 2 ≤ B → D.IntegralChangeOfBasis P c y → y ∈ project2 W → CoordDual D W → U ≤ W → IsMinimalFlat D U y → (∃ N ≤ B, D.PrimePowerOrbitLocalSpec (toFamily2 D U) N) →
-      (∃ N ≤ B, D.PrimePowerOrbitLocalSpec W N) → ∃ t x, x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y ∧ x ∈ project2 W ∧ FrameworkConditions D x U t (B ^ k) ∧ |LinearGroup.bounded_generated_field_properties D t t| ≤ (B ^ k : ℕ) := by
+      (∃ N ≤ B, D.PrimePowerOrbitLocalSpec W N) → ∃ t x, x ∈ D.subspaceSlice (D.lieCenter U) y ∧ x ∈ project2 W ∧ FrameworkConditions D x U t (B ^ k) ∧ |LinearGroup.bounded_generated_field_properties D t t| ≤ (B ^ k : ℕ) := by
   have hC := EffectiveHeightBounds4.cell_projection_bound_of_effective smul_of_isIntegral
   obtain ⟨a, _, scaleChain⟩ := hDist7.scaleChain
   obtain ⟨t₀, t0, p0⟩ := p0
@@ -89,7 +89,7 @@ theorem exists_bounded_special_vector {level16 : ℕ} (exists_model_with_given_p
   have h1 : ∀ a ∈ D.lieCenter (.span ℚ {matrixCentralizer (v *ᵥ t₀)}) ⊓ (D.lieCenter U ⊓ W), IsKilledByAd D x a := fun a u => scaled_C_zero_add_beta_le_C_zero_aux.2 a u.2 (CoordinateAgreement.mem_centralizer_span_singleton_iff.1 u.1)
   obtain ⟨t, g1, g2, hComp10⟩ := exists_regular_integral_element x1.1 (s2 hSpanBound (HeightBoundedSubspaces.mono hDimBound (le_add_self.trans (b2 B b)))) h1
   replace g1 : ∀ i, |t i| ≤ (B ^ c₃ : ℕ) := fun i => (g1 i).trans (Int.ofNat_le.2 (first_index_card_le_two_pow_T B b))
-  have cubic_constant_bound_le_n : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y := ⟨x1.1, (realSpan_inf.le x1.2).1⟩
+  have cubic_constant_bound_le_n : x ∈ D.subspaceSlice (D.lieCenter U) y := ⟨x1.1, (realSpan_inf.le x1.2).1⟩
   have hxMem10 : x ∈ project2 W := sub_add_cancel x y ▸ add_mem (realSpan_inf.le x1.2).2 m
   have hCentral := DomainOrbitGeometry.mem_real_kernel_of_operator (h1 _ g2)
   have al : ∀ {a b : Vec2 D.n ℚ}, ad D.L ℚ a *ᵥ b = 0 → ad D.L ℚ b *ᵥ a = 0 := fun h => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 h)

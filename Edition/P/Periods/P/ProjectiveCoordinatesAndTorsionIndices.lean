@@ -95,7 +95,7 @@ theorem action_eq_iff_proportional {σ : Γ} {a b : V (Fin g)} : Y.action σ (Y.
     rw [mul_assoc, eq_inv_mul_iff_mul_eq₀ t₀]
     exact (ht i).symm.trans (hc i)⟩)
 
-noncomputable def certificatePoint (l : CertificatePoint g k) : V (Fin g) := (16 : ℝ)⁻¹ • torsion_of_smooth_case (certificateDenominator g k) (hBetaLe5.up l)
+noncomputable def certificatePoint (l : CertificatePoint g k) : V (Fin g) := (16 : ℝ)⁻¹ • scaledShiftPoint (certificateDenominator g k) (hBetaLe5.up l)
 
 theorem RealizesCertificateValues.coord10 {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} {c : ThetaCertificate g k m} (h : Y.RealizesCertificateValues e c) (l i) :
     Y.coord10 (certificatePoint l) i = e (c.value i l) :=
@@ -107,7 +107,7 @@ theorem cover_certificate_point_of_congr (k₀ : k ≠ 0) (hq : q ∣ k) {l : Ce
   obtain ⟨r, rfl⟩ := hq
   have M₀ : (certificateDenominator g (q * r) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (certificate_denominator_ne_zero k₀)
   have e : certificatePoint l = ((16 * certificateDenominator g (q * r) : ℕ) : ℝ)⁻¹ • localShiftPoint x + r • q • localShiftPoint t := by
-    rw [certificatePoint, torsion_of_smooth_case, h, hBetaLe5.latticePoint_add, show localShiftPoint (_ • t) = _ • localShiftPoint t from map_nsmul (latticeHom g) _ _]
+    rw [certificatePoint, scaledShiftPoint, h, hBetaLe5.latticePoint_add, show localShiftPoint (_ • t) = _ • localShiftPoint t from map_nsmul (latticeHom g) _ _]
     push_cast
     match_scalars <;> field_simp
   rw [e, map_add, map_nsmul, Y.cover.exponent, smul_zero, add_zero]

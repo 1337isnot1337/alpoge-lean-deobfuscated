@@ -23,7 +23,7 @@ variable {M : ℕ}
 theorem central_lie_bot_le (l : auxiliaryForms) (𝔥 : Lie (g + r)) : modular_uniform_below_budget g ⊥ ≤ 𝔥 := LieSubalgebra.lieSpan_le.2 (by
   rintro _ ⟨S, h, rfl⟩
   rw [(Submodule.mem_bot ℚ).1 h]; simp)
-theorem defect_add_dim_le_orbit_dim (l : auxiliaryForms) (L : RationalPeriodMap g M) {𝔥 : Lie (g + r)} {T} (a : IsAdmissibleExtension 𝔥 T) {W} (h : W ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) :
+theorem defect_add_dim_le_orbit_dim (l : auxiliaryForms) (L : RationalPeriodMap g M) {𝔥 : Lie (g + r)} {T} (a : IsAdmissibleExtension 𝔥 T) {W} (h : W ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)) :
     logDetDefect M W + complexDimension2 M W ≤ hFinMod 𝔥 T := by
   have := Nat.sInf_le (s := {n | ∃ S, SpecialPointSystem M S ∧ W ⊆ S ∧ complexDimension2 M S = n}) ⟨_, ⟨𝔥, T, a, central_lie_bot_le l 𝔥, rfl⟩, h, (L.auxInput4 r 𝔥 T a).2.1⟩
   simp only [F.sectionMassDefect, sub_add_cancel]
@@ -40,8 +40,8 @@ theorem sd_le_defect_add_dim (G : GeometricAndArithmeticHypotheses) (l : auxilia
   rw [t2, a.mixed_dim_eq_kernel_add_projected l (a.mem_lie_domain_iff_admissible.1 hy), ← (L.auxInput4 r 𝔥 T a).2.1, e] at m
   simp only [F.sectionMassDefect, sub_add_cancel]
   exact_mod_cast m
-theorem defect_add_dim_add_inf_dim_le (l : auxiliaryForms) (L : RationalPeriodMap g M) {𝔩 : Lie (g + r)} {τ₀ q} (n : TorsionMatrixCompatibility 𝔩 τ₀) {V} (h : V ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀))
-    (hq : q ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀) : logDetDefect M V + complexDimension2 M V + hFinMod (𝔩 ⊓ partner q) q ≤ hFinMod 𝔩 τ₀ + sd q := by
+theorem defect_add_dim_add_inf_dim_le (l : auxiliaryForms) (L : RationalPeriodMap g M) {𝔩 : Lie (g + r)} {τ₀ q} (n : TorsionMatrixCompatibility 𝔩 τ₀) {V} (h : V ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 τ₀))
+    (hq : q ∈ lieLocus 𝔩 τ₀) : logDetDefect M V + complexDimension2 M V + hFinMod (𝔩 ⊓ partner q) q ≤ hFinMod 𝔩 τ₀ + sd q := by
   obtain ⟨x1, hPointSpec, hPointBound⟩ := (l.hPartitionInput g r 𝔩 τ₀ n).2.1 q hq
   have a := ((l.hMatrixInput g r).2.2 q hq.1).1
   obtain ⟨s1, s2⟩ := ((l.hPartitionInput g r 𝔩 q x1).2.2.2.1 _ (a.left_combined_of_linear_input l)).2.2.2.2 ((((l.hMatrixInput g r).2.2 q hq.1).2.2.2.1 𝔩 x1.2.1).1 x1)

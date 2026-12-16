@@ -30,7 +30,7 @@ structure GluedChainSetup (E : ZeroDensityData2 L) (m r : ℕ) (F : ℕ → Zero
   weightEq : ∀ i ≤ G.n, C.weight3 i = E.weightLevelSet (F i)
   admissibleScale_weightTarget : GluingChainConditions E.w G c (InfiniteDepthScaling.depth E.sc m) E.g E.p component2
   pairModel_property : ∀ i ≤ G.n, ShiftChainCondition E.w E.sc E.depth6 E.B m (C.weight3 i)
-  adm : ∀ k < G.n, IsAdmissibleExtension E.w E.sc m (G.modulus_eq_step_mul_succ2 k) ∧ IsAdmissibleExtension E.w E.sc m (G.M k)
+  adm : ∀ k < G.n, IsAdmissibleExtension E.w E.sc m (G.stepModulus k) ∧ IsAdmissibleExtension E.w E.sc m (G.M k)
   g : Fin 2 → RenamingGroup
   mv : ∀ j : Fin 2, ∀ k < G.n,
     rename2 (g j) (G.X k) = E.w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * E.w.galoisIntegerLift 1 (G.modulus5 j.1) o
@@ -38,7 +38,7 @@ structure GluedChainSetup (E : ZeroDensityData2 L) (m r : ℕ) (F : ℕ → Zero
   H : Fin 2 → SampleDomain → ResidueVector E.w.D (E.complementModulus r)
   exists_uniform_multiplier_of_lifts : Uniform2 fun ω => (Ê ω, H 0 ω, H 1 ω, fun k : {k : Fin G.n // 1 ≤ k.1} => G.X k.1 ω)
   agree : ∀ j : Fin 2, prob (fun ω =>
-    E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
+    E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 ω)) ω ≠
       E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (H j) ω) ≤ E.sc.τ / 4
 
 end ZetaTheory.GluedChainBounds

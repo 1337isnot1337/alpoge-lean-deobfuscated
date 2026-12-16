@@ -46,8 +46,8 @@ theorem map_stack_eq_iSup_map {ι κ J : Type} [Fintype ι] [Fintype κ] [Fintyp
 variable (D : Data2 M k) {mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ}
 
 theorem shiftSpan_eq_map_stack (e e' : ℕ) :
-    D.product_le_shiftSpan e e' = (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) => D.product_le_sections e).map (intMatrixCast K (stackedShiftMatrix e e')) := by
-  rw [Data2.product_le_shiftSpan, ← map_stack_eq_iSup_map]
+    D.shiftSpan e e' = (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) => D.sectionSubmodule e).map (intMatrixCast K (stackedShiftMatrix e e')) := by
+  rw [Data2.shiftSpan, ← map_stack_eq_iSup_map]
   congr 1
   ext
   simp [stackedShiftMatrix, multMatrix, ← pow_add, coeff_X_pow, apply_ite]
@@ -62,14 +62,14 @@ theorem supportFiltration_step_eq_matrix_image [Infinite K] (hg : ∀ v, D.g v =
     (hp : ((p.1 : K), (p.2 : K)) ≠ 0)
     {j : ℕ} (hj : j < 2 * D.degree2) :
     (D.supportFiltration.eval2 (p.1, p.2)).step (D.degree2 - j) =
-      (((SubmoduleModel.Sub.stack fun _ => D.product_le_sections (j + 1)).map (intMatrixCast K (stackedShiftMatrix (j + 1) (j + 1 + 2 * D.degree2)))).comap2
+      (((SubmoduleModel.Sub.stack fun _ => D.sectionSubmodule (j + 1)).map (intMatrixCast K (stackedShiftMatrix (j + 1) (j + 1 + 2 * D.degree2)))).comap2
         (intMatrixCast K (multMatrix (integralProductPolynomial mappedLift D.R) (j + 1) (j + 1 + 2 * D.degree2)))).map
           (intMatrixCast K (evalRow p (j + 1))) := by
   have he : evalRow ((p.1 : K), (p.2 : K)) (j + 1) = intMatrixCast K (evalRow p (j + 1)) := by
     ext; simp [evalRow]
   have hi : D.stepIndex (D.degree2 - j) = j + 1 := by
     rw [Data2.stepIndex, Int.ceil_sub_natCast, Int.ceil_natCast]; omega
-  rw [D.supportFiltration_eval_step, hi, D.eval_generatedFamily_eq_diagonal _ hp, Data2.product_le_saturatedFamily,
+  rw [D.supportFiltration_eval_step, hi, D.eval_generatedFamily_eq_diagonal _ hp, Data2.shiftPreimageFamily,
     min_eq_left (by omega), shiftSpan_eq_map_stack, intMatrixCast_product_multMatrix D hg, he]
 end Field
 

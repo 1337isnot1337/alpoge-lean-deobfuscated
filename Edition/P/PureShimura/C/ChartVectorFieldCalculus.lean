@@ -275,16 +275,16 @@ theorem hcLe2 (hbMem : N.AdaptedValuationEstimates) : torsionLevelFromThreeBound
   have n := automorphyFactor_ne_zero2 ch idealUnit hy a t
   have n' := (automorphyFactor_eq_at_basepoint G y).symm.trans_ne n
   have u := h.1.comp_of_eq p1 e
-  have R : DegreeCompatible (fun ξ => φ (ψ ξ) / D.idx5 (G * D.e2 ξ) D.y₀ ^ k) (effective_etale_lifting_of_growth D G k f) y := ⟨u.div (j.pow k) (pow_ne_zero k n'), by
+  have R : DegreeCompatible (fun ξ => φ (ψ ξ) / D.idx5 (G * D.e2 ξ) D.y₀ ^ k) (weightedPullback D G k f) y := ⟨u.div (j.pow k) (pow_ne_zero k n'), by
     filter_upwards [p2 _ h.2, self_mem_nhdsWithin] with x ⟨z, hOneLeZ2, hzMem10, hzEq4⟩ hx
-    rw [effective_etale_lifting_of_growth, basePointMap_eq_of_rel idealUnit hx a hzMem10, ← hzEq4, ← automorphyFactor_eq_at_basepoint]
+    rw [weightedPullback, basePointMap_eq_of_rel idealUnit hx a hzMem10, ← hzEq4, ← automorphyFactor_eq_at_basepoint]
     exact congrArg (· / _) hOneLeZ2⟩
   refine ⟨⟨_, R⟩, fun Z => ?_⟩
   have d : fderiv ℂ (fun ξ => φ (ψ ξ)) (D.co D.y₀ y) (V D Z (D.co D.y₀ y)) =
       fderiv ℂ φ (D.co D.y₀ y') (V D (G *ᵥ Z) (D.co D.y₀ y')) := by
     rw [← (hPsiSpec Z).1, ← e]
     exact DFunLike.congr_fun (fderiv_comp _ ((congrArg (DifferentiableAt ℂ φ) e).mpr h.1.differentiableAt) p1.differentiableAt) _
-  rw [chainDim_of_degreeCompatible K idealUnit ch hy R, effective_etale_lifting_of_growth, basePointMap_eq_of_rel idealUnit hy a t, chainDim_of_degreeCompatible K idealUnit ch t.1 h, T, T, fderiv_div_pow (u := fun ξ => φ (ψ ξ))
+  rw [chainDim_of_degreeCompatible K idealUnit ch hy R, weightedPullback, basePointMap_eq_of_rel idealUnit hy a t, chainDim_of_degreeCompatible K idealUnit ch t.1 h, T, T, fderiv_div_pow (u := fun ξ => φ (ψ ξ))
     (j := fun ξ => D.idx5 (G * D.e2 ξ) D.y₀) u.differentiableAt j.differentiableAt n', d, (hPsiSpec Z).2, ← automorphyFactor_eq_at_basepoint, e,
     mul_div_cancel_right₀ _ n]
   ring

@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds.N
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.A
 open Datum2 hiding mk
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open MvPolynomial (eval₂Hom)
 open Ideal.Quotient (mk)
 

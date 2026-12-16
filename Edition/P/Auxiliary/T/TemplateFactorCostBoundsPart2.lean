@@ -75,7 +75,7 @@ lemma slot_compression_cost {c : (ι → F) → StepIndex → TriBits ⊕ IsPlan
 
 include hd in
 lemma root_factor_cost (e : LayeredLayout κ H StepIndex IsPlaneNorm L P) {Θ : (ι → F) → P → F} (hΘ : ∀ p, DependsOnOneCoord (Θ · p)) :
-    hasSizeBound (card P + 200403 * scaleParameter (card StepIndex) R σ) fun x => T.exists_root_of_pow_eq e (Θ x) :=
+    hasSizeBound (card P + 200403 * scaleParameter (card StepIndex) R σ) fun x => T.embeddedSlotCompression e (Θ x) :=
   of_size_le ((indicator_forall fun p : P => atom_relation (hΘ p) (hΘ p) (hΘ p) fun a _ _ => (¬ ∃ a, e a = p) → a = 0).mul
     ((admissible_flags_cost hF (fun _ _ => hΘ _) none).mul (slot_compression_cost hd hF (fun _ _ => hΘ _) fun _ _ => hΘ _))) (by omega)
 

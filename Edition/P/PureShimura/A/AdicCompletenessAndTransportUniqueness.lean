@@ -59,7 +59,7 @@ theorem transport_normal_form_unique (m₁ : AsympMonotone (Ideal.span {π}) x x
   have a₂ := bounded_det2 (((W.ch _ _ a o).1 A I π x _ d m₂).2 _ t₂).1
   exact Prod.ext_iff.1 ((W.exists_unique_weight_triangular_pair o d x a₁ fun i j h => by
     simpa [one_apply_ne (ne_of_apply_ne (H.wt · ⬝ᵥ μ) h.ne), Ideal.mem_span_singleton] using c i j).unique (y₁ := (x₁, Y₁))
-      (y₂ := (x₂, Y₂)) ⟨m₁, t₁, (mul_nonsing_inv _ (bounded_det2 a₁)).symm ▸ isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (scaled_adjoint_product_nonneg μ).zero_mem _)⟩ ⟨m₂, t₂,
+      (y₂ := (x₂, Y₂)) ⟨m₁, t₁, (mul_nonsing_inv _ (bounded_det2 a₁)).symm ▸ isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (nonnegDotSubmonoid μ).zero_mem _)⟩ ⟨m₂, t₂,
         weightLowerTriangular_of_mul_right f₂ (det_mul Y₂ Γ ▸ a₂.isRegular.mul u) (by rwa [mul_assoc, nonsing_inv_mul_cancel_left _ _ a₂])⟩)
 omit u in
 theorem exists_transport_of_exp_normal_form (x : R →+* A) {Z : Vec2 n A} (z : ActiveKeysBounded H μ Λ Z) (f : isWeightTriangular H μ (ex H (π • Z) * Γ)) :

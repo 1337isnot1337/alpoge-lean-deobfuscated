@@ -50,13 +50,13 @@ theorem jet_norm_le_of_reduced : JetValueBound := by
     exact mul_le_mul (by linarith) (pow_le_pow_left₀ (by positivity)
       (by nlinarith [Real.exp_one_lt_three, Real.exp_pos 1]) g) (by positivity) (by positivity)
 
-theorem IsSiegelReduced3.theta_norm_le_of_quarter_class (h : IsSiegelReduced3 Ω) {a : V (Fin g)} (ha : CongruentModLattice 2 a (torsion_of_smooth_case 4 (1, 0))) :
+theorem IsSiegelReduced3.theta_norm_le_of_quarter_class (h : IsSiegelReduced3 Ω) {a : V (Fin g)} (ha : CongruentModLattice 2 a (scaledShiftPoint 4 (1, 0))) :
     ‖thetaChar Ω a‖ ≤ 12 ^ (2 * (g + 1).factorial * g) *
       Real.exp (-(Real.pi / (32 * (g + 1).factorial) * imaginaryTrace2 Ω)) := by
   obtain ⟨k, hk⟩ := ha
   have := h.four_point_height_bound.monomial_growth_bound (exp_bound_option_coord none) a fun l => h.trace_div_le_quadratic fun i => by
     have e := congrFun (congrArg Prod.fst hk) i
-    simp only [torsion_of_smooth_case, localShiftPoint, Prod.fst_sub, Prod.smul_fst, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply,
+    simp only [scaledShiftPoint, localShiftPoint, Prod.fst_sub, Prod.smul_fst, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply,
       Int.cast_one, Nat.cast_ofNat] at e
     rcases le_or_gt 0 (k.1 i + 2 * l i) with c | c
     · have : (0 : ℝ) ≤ k.1 i + 2 * l i := by exact_mod_cast c

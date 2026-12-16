@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.U.IterationCountBound
 open Siegel2 MvPolynomial Finset ModularZilberPink.ValuationLowerBound2
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 variable {A κ L : Type} [Fintype κ] {Y : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)} [Field L] [Algebra ℂ L] {n : ℕ}
 
@@ -73,7 +73,7 @@ theorem prod_X_isHomogeneous (T : Finset κ) : (∏ i ∈ T, X i : MvPolynomial 
 theorem chart2 (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) {y : κ → L} {c₀ : κ} {T : Finset κ} (h0 : y c₀ ≠ 0) (hT : T ∈ 𝒯)
     (h1 : aeval y (∏ i ∈ T, X i : MvPolynomial κ ℂ) ≠ 0) {𝓔 : Set (MvPolynomial κ ℂ)}
     (h2 : ∀ x : κ → ℂ, (∀ f ∈ 𝓔, aeval x f = 0) → ∏ i ∈ T, x i ≠ 0 → ∃ τ ∈ Y, θ τ c₀ ≠ 0 ∧ F.embed2 θ c₀ τ = x)
-    (h3 : ∀ f ∈ 𝓔, aeval y (smooth_hypersurfaces_result c₀ f) = 0) : ∃ V, F.Subvariety2 Y (F.coordForm θ) V ∧ total_degree_aeval_le_sq ℂ y ≤ F.dim Y (F.coordForm θ) V + 1 ∧
+    (h3 : ∀ f ∈ 𝓔, aeval y (smooth_hypersurfaces_result c₀ f) = 0) : ∃ V, F.Subvariety2 Y (F.coordForm θ) V ∧ rangeTrDeg ℂ y ≤ F.dim Y (F.coordForm θ) V + 1 ∧
       ∀ (Q : MvPolynomial κ ℂ) k, Q.IsHomogeneous k → (aeval y Q = 0 ↔ ∀ τ ∈ V, eval (θ τ) Q = 0) := by
   obtain ⟨P, hP, p0⟩ : ∃ P : Ideal (MvPolynomial κ ℂ), (∀ G, G ∈ P ↔ aeval (fun c => y c / y c₀) G = 0) ∧ P.IsPrime :=
     ⟨RingHom.ker (aeval fun c => y c / y c₀), fun _ => Iff.rfl, RingHom.ker_isPrime _⟩
@@ -100,7 +100,7 @@ theorem chart2 (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) {y : κ → L
     (subset_relAlgClosure _ ⟨none, rfl⟩)
 
 theorem ring_krull_dim_le_of_trdeg_le {q : Ideal (MvPolynomial (Fin n) ℂ)} {x : Fin n → L} (h : q.IsPrime) (hq : ∀ G, aeval x G = 0 ↔ G ∈ q) :
-    ModularFiniteness.quotientTranscendenceDegree q ≤ total_degree_aeval_le_sq ℂ x := by
+    ModularFiniteness.quotientTranscendenceDegree q ≤ rangeTrDeg ℂ x := by
   obtain ⟨S, _, g, g1, g2⟩ := ModularFiniteness.Z.GenericPoints.exists_trdeg_independent_coords q
   have := Fintype.ofFinite S
   rw [← g1, Nat.card_eq_fintype_card]
@@ -189,7 +189,7 @@ theorem le_of_bounds {e : κ ≃ Fin n} {p q : Ideal (MvPolynomial (Fin n) ℂ)}
   rw [rename_rename, e.self_comp_symm, rename_id_apply] at b
   exact b.2 (h G g k)
 
-theorem frameEquations {g M b : ℕ} (hq : ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (h : BoundedThetaRatioEquations g M b) : DefiningMatrices (siegelProof g) (bound_of_combined_polynomial_families M) (admissibleFamilies g M) b := by
+theorem frameEquations {g M b : ℕ} (hq : ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (h : BoundedThetaRatioEquations g M b) : DefiningMatrices (siegelProof g) (thetaConstantAtLevel M) (admissibleFamilies g M) b := by
   intro c₀
   obtain ⟨𝓔, h1, h2, h3⟩ := h c₀
   generalize ex (1 / (8 * M ^ 2)) = ζ at h2 h3
@@ -269,7 +269,7 @@ theorem derive_level_vanishing_bound (hq : ∀ g M, 0 < M → ∀ T, T ∈ admis
         obtain ⟨⟨k, k1_2, k2⟩, -⟩ := g1 P a
         exact one _ c ((totalDegree_rename_le _ _).trans (k2.totalDegree_le.trans (le_trans (by omega) (f2 d))))
           (by omega) fun W h _ => (theta_structure_properties W h P k k2).2 fun σ s => (hV.le (h.2.1 s)).2 P a
-  have eq : ∀ {W W' r}, Sub M W → Sub M W' → Has2 (bound_of_combined_polynomial_families M) e r W → Has2 (bound_of_combined_polynomial_families M) e r W' → W = W' := fun a b c d =>
+  have eq : ∀ {W W' r}, Sub M W → Sub M W' → Has2 (thetaConstantAtLevel M) e r W → Has2 (thetaConstantAtLevel M) e r W' → W = W' := fun a b c d =>
     (subset_of_ideal_le b.1 a.1 fun Q k h z => (c Q k h).1 ((d Q k h).2 z)).antisymm
       (subset_of_ideal_le a.1 b.1 fun Q k h z => (d Q k h).1 ((c Q k h).2 z))
   have inj : Set.InjOn q {W | OptimalWithin2 M V W} := fun W h W' h' z => eq h.1 h'.1 (theta_structure_properties W h) (z ▸ theta_structure_properties W' h')

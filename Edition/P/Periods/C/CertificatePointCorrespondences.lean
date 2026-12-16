@@ -24,7 +24,7 @@ theorem ThetaCertificate.IsCertificateCorrespondence.symm {S} (h : c.IsCertifica
 
 private theorem certificate_point_eq_scaled_shift (l : CertificatePoint g k) :
     certificatePoint l = ((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint (hBetaLe5.up l) := by
-  rw [certificatePoint, torsion_of_smooth_case, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
+  rw [certificatePoint, scaledShiftPoint, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
 
 private theorem certificatePoint_eq_zero {l : CertificatePoint g k} (h : hBetaLe5.up l = 0) : certificatePoint l = 0 := by
   rw [certificate_point_eq_scaled_shift, h, hBetaLe5.latticePoint_zero, smul_zero]
@@ -75,7 +75,7 @@ private theorem isDense_of_divisible_points {R : ℕ} (k₀ : k ≠ 0) (dvd : q 
   congr 2
   funext i
   rw [coord10, show localShiftPoint (q • l) = q • localShiftPoint l from map_nsmul (latticeHom g) q l, ← Nat.cast_smul_eq_nsmul ℝ,
-    ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul, torsion_of_smooth_case, hM]
+    ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul, scaledShiftPoint, hM]
   congr 2
   push_cast
   field_simp

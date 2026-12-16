@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound
 open Matrix PureShimura2.L Module
-open PureShimura2.GeometricPointStabilizers (centralizerSet left_combined_of_linear_input SupportingConsequences HasExactLevel)
+open PureShimura2.GeometricPointStabilizers (centralizerSet lieNormalizer SupportingConsequences HasExactLevel)
 
 section
 variable {n : ℕ}
@@ -278,12 +278,12 @@ def idealSubspace (I : LieIdeal ℂ 𝕍) : centralizerSet D.n ℂ := (I : Submo
 
 theorem mem_idealSubspace {I : LieIdeal ℂ 𝕍} {x : Vec2 D.n ℂ} : x ∈ idealSubspace I ↔ 𝕛 x ∈ I := Iff.rfl
 
-theorem adStable_eq_top_iff (W : centralizerSet D.n ℂ) : left_combined_of_linear_input D.L W = ⊤ ↔ ∀ b ∈ W, ∀ x, ad D.L ℂ b *ᵥ x ∈ W := by
+theorem adStable_eq_top_iff (W : centralizerSet D.n ℂ) : lieNormalizer D.L W = ⊤ ↔ ∀ b ∈ W, ∀ x, ad D.L ℂ b *ᵥ x ∈ W := by
   rw [Submodule.eq_top_iff']
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply]
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply]
   exact ⟨fun h b hb x => h x b hb, fun h x b hb => h b hb x⟩
 
-theorem adStable_idealSubspace (I : LieIdeal ℂ 𝕍) : left_combined_of_linear_input D.L (idealSubspace I) = ⊤ := by
+theorem adStable_idealSubspace (I : LieIdeal ℂ 𝕍) : lieNormalizer D.L (idealSubspace I) = ⊤ := by
   rw [adStable_eq_top_iff]
   intro b hb x
   rw [mem_idealSubspace]
@@ -291,7 +291,7 @@ theorem adStable_idealSubspace (I : LieIdeal ℂ 𝕍) : left_combined_of_linear
   rw [← lie_skew]
   exact I.neg_mem (I.lie_mem hb)
 
-def idealOfSubspace (W : centralizerSet D.n ℂ) (hW : left_combined_of_linear_input D.L W = ⊤) : LieIdeal ℂ 𝕍 :=
+def idealOfSubspace (W : centralizerSet D.n ℂ) (hW : lieNormalizer D.L W = ⊤) : LieIdeal ℂ 𝕍 :=
   { (W.map (𝕛).toLinearMap) with
     lie_mem := fun {x m} hm => by
       obtain ⟨w, hw, rfl⟩ := hm
@@ -299,14 +299,14 @@ def idealOfSubspace (W : centralizerSet D.n ℂ) (hW : left_combined_of_linear_i
       rw [ad_mul_vec_antisymm]
       exact W.neg_mem ((adStable_eq_top_iff W).1 hW w hw _) }
 
-theorem mem_idealOfSubspace {W : centralizerSet D.n ℂ} {hW : left_combined_of_linear_input D.L W = ⊤} {v : 𝕍} : v ∈ idealOfSubspace W hW ↔ (𝕛).symm v ∈ W := by
+theorem mem_idealOfSubspace {W : centralizerSet D.n ℂ} {hW : lieNormalizer D.L W = ⊤} {v : 𝕍} : v ∈ idealOfSubspace W hW ↔ (𝕛).symm v ∈ W := by
   constructor
   · rintro ⟨w, hw, rfl⟩
     simpa using hw
   · intro h
     exact ⟨_, h, (𝕛).apply_symm_apply v⟩
 
-theorem idealSubspace_idealOfSubspace (W : centralizerSet D.n ℂ) (hW : left_combined_of_linear_input D.L W = ⊤) : idealSubspace (idealOfSubspace W hW) = W := by
+theorem idealSubspace_idealOfSubspace (W : centralizerSet D.n ℂ) (hW : lieNormalizer D.L W = ⊤) : idealSubspace (idealOfSubspace W hW) = W := by
   ext x
   rw [mem_idealSubspace, mem_idealOfSubspace, LinearEquiv.symm_apply_apply]
 
@@ -330,7 +330,7 @@ theorem idealSubspace_le_iff {I J : LieIdeal ℂ 𝕍} : idealSubspace I ≤ ide
   · intro h x hx
     exact h hx
 
-theorem isAtom_iff_minimal_subspace (I : LieIdeal ℂ 𝕍) : IsAtom I ↔ Minimal (fun W => W ≠ ⊥ ∧ left_combined_of_linear_input D.L W = ⊤) (idealSubspace I) := by
+theorem isAtom_iff_minimal_subspace (I : LieIdeal ℂ 𝕍) : IsAtom I ↔ Minimal (fun W => W ≠ ⊥ ∧ lieNormalizer D.L W = ⊤) (idealSubspace I) := by
   constructor
   · intro hI
     refine ⟨⟨fun h => hI.1 (idealSubspace_eq_bot.1 h), adStable_idealSubspace I⟩, fun W hW hle => ?_⟩
@@ -371,8 +371,8 @@ local notation "𝕛" => carrierEquiv D.L
 
 theorem exists_atom_of_isPrimitive {ε : SquareMatrix D.n ℂ} (h : HasExactLevel D ε) : ∃ I ∈ atomIdeals D, ε = projectionMatrix2 I := by
   obtain ⟨hEpsilonCondition, hc, hm⟩ := h
-  have hm' : Minimal (fun V => V ≠ ⊥ ∧ left_combined_of_linear_input D.L V = ⊤) (LinearMap.range ε.mulVecLin) := hm
-  have hW : left_combined_of_linear_input D.L (LinearMap.range ε.mulVecLin) = ⊤ := hm'.1.2
+  have hm' : Minimal (fun V => V ≠ ⊥ ∧ lieNormalizer D.L V = ⊤) (LinearMap.range ε.mulVecLin) := hm
+  have hW : lieNormalizer D.L (LinearMap.range ε.mulVecLin) = ⊤ := hm'.1.2
   have hI : idealOfSubspace _ hW ∈ atomIdeals D := (isAtom_iff_minimal_subspace _).2 (by rw [idealSubspace_idealOfSubspace]; exact hm')
   refine ⟨_, hI, ?_⟩
   let f : 𝕍 →ₗ[ℂ] 𝕍 := (𝕛).toLinearMap ∘ₗ Matrix.toLin' ε ∘ₗ (𝕛).symm.toLinearMap

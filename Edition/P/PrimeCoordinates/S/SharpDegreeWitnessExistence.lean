@@ -57,7 +57,7 @@ theorem pairing_le_scaled_cross_pairing (hR : R.IsExtremal) (hP : P.IsExtremal) 
     (p - 1) * pairing4 R G / 2 ≤ crossPairing ((2 : ℝ≥0) • P) (((p : ℝ≥0) + 1) • R) G := by
   obtain ⟨η, hη⟩ := exists_witness_of_norm_ge hR hG
   set Q := (2 / ((p : ℝ≥0) + 1)) • P
-  have hip := (abs_le.mp (abs_inner_le_norm_mul_norm η (saturated_of_lift_base Q))).2
+  have hip := (abs_le.mp (abs_inner_le_norm_mul_norm η (projectiveLimitFiltration Q))).2
   rw [norm_from_zero_lift_formula, hP.S_rescaled_eq_zero hM, mul_zero] at hip
   have hQ : (2 : ℝ≥0) • P = ((p : ℝ≥0) + 1) • Q := by
     rw [EquivariantFiltrationPair.smul_smul2, mul_div_cancel₀ _ (by positivity)]
@@ -70,7 +70,7 @@ theorem norm_sq_le_of_extremal (hR : R.IsExtremal) (h : Compatible3 X R) :
     X.S ^ 2 ≤ R.S ^ 2 - 2 * (p + 1) * (p - 1) * crossPairing X R R +
       2 * ((p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty)) ^ 2 := by
   obtain ⟨w, hw, hwProp⟩ := exists_self_pairing_filtration hR
-  have hd : ∀ Z : EquivariantFiltrationPair a, AbcCriteria.indexWeight Z (saturated_of_lift_base R) = ((p : ℝ) - 1) * AbcCriteria.indexWeight Z w := fun Z => by
+  have hd : ∀ Z : EquivariantFiltrationPair a, AbcCriteria.indexWeight Z (projectiveLimitFiltration R) = ((p : ℝ) - 1) * AbcCriteria.indexWeight Z w := fun Z => by
     rw [← hwProp, show AbcCriteria.indexWeight Z (((p : ℝ≥0) - 1) • w) = _ from ProjectiveFiltration.filtrationScore_smul _ _ _ _]
     simp [NNReal.coe_sub (Nat.one_le_cast.2 (Fact.out : p.Prime).pos), AbcCriteria.indexWeight]
   have h0 : crossPairing R R R = 0 := by simpa [EquivariantFiltrationPair.one_smul3] using cross_pairing_same_ray R.compatible_refl 1 1
@@ -134,7 +134,7 @@ theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G 
     linear_combination -hTPrimeProp / 2 - iL
   have hf : pairing2 (ξ.eval2 (embed2 p s)) (witness.eval2 (embed2 p s)) = 0 := by
     rw [hξ.fib, hWitness.fib, gram_same_coordinate hc, h0, zero_div]
-  have hS : norm2 (saturated_of_lift_base G) ^ 2 ≤ scaledInftyDist G L ^ 2 := by
+  have hS : norm2 (projectiveLimitFiltration G) ^ 2 ≤ scaledInftyDist G L ^ 2 := by
     rw [norm_from_zero_lift_formula]; exact pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM G hL) 2
   have hg := scaled_coordinate_dist_sq hRealizCompat
   rw [← pairing_self, ← pairing_self] at hg
@@ -145,8 +145,8 @@ theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G 
   have hD : AbcCriteria.indexWeight G ξ + AbcCriteria.indexWeight G witness ≤ AbcCriteria.indexWeight G (ξ ⊞₂ witness) :=
     ProjectiveFiltration.finiteDegree_box_and_score_le _ _ hξ.fin hWitness.fin
   have hi := ProjectiveFiltration.gram_le_gram_genericFiber ξ witness (embed2 p s)
-  have heq : ξ ⊞₂ witness = saturated_of_lift_base G := (model_satisfies_limit_condition G).eq_of_bound (hξ.fin.box hWitness.fin) (by
-    change norm2 (saturated_of_lift_base G) ^ 2 ≤ 2 * AbcCriteria.indexWeight G (ξ ⊞₂ witness) - norm2 (ξ ⊞₂ witness) ^ 2
+  have heq : ξ ⊞₂ witness = projectiveLimitFiltration G := (model_satisfies_limit_condition G).eq_of_bound (hξ.fin.box hWitness.fin) (by
+    change norm2 (projectiveLimitFiltration G) ^ 2 ≤ 2 * AbcCriteria.indexWeight G (ξ ⊞₂ witness) - norm2 (ξ ⊞₂ witness) ^ 2
     linarith)
   have hd := index_weight_model_eq_sq G
   rw [← norm_from_zero_lift_formula, ← heq] at hd

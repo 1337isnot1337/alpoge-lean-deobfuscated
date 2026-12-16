@@ -53,7 +53,7 @@ theorem fin {W F T x r y κ g m : ℝ} {n ρ : ℕ} (hWNonneg19 : 0 ≤ W) (h : 
 set_option maxHeartbeats 400000 in
 theorem vertexProduct (cn : ProjectiveThetaImageInvariance) (mid : ExistsCommutingIdempotentInverse) (holomorphic : ChartTranslationJacobian) : ZeroEstimate2 := fun D c U y₁ hU => by
   obtain ⟨d, Q, hQ⟩ := exists_poly_chart_representation c
-  obtain ⟨ρ, g, g1, g2⟩ := exists_independent_spanning_family4 c (W := D.scheme_bound_of_auxiliary_inputs U y₁) fun _ => And.left
+  obtain ⟨ρ, g, g1, g2⟩ := exists_independent_spanning_family4 c (W := D.subspaceSlice U y₁) fun _ => And.left
   refine ⟨ρ, g, g1, fun s i ρ' σ P => ?_⟩
   obtain ⟨c1, -, -, -, _, _, c2, -⟩ := cn D
   obtain ⟨n, hNSpec⟩ := inverse_coords_deriv_bound i c.N

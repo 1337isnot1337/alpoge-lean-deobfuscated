@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.centralizerSet
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology IntermediateField
 open Transfer4 (RulePiece digitIndex)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open W (IsBoundedAlgebraic ExplicitAbc AdmissibleExtension IntegralBoundedRelation)
 open AlgebraicIdempotentExists.Q (le_of_mem_set valuation_le_sup_pow le_finrank_mul_of_valuation_le)
 open PureShimuraBounds2 (flagWeightsSatisfy)
@@ -98,8 +98,8 @@ theorem heights_bounded_of_inputs (aut : Siegel2.F.domainAutomorphismProperties)
     exact le_antisymm (ciSup_le fun i => mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v'.ν.nonneg _) (theta_val_le_max v' y i) _) (v'.ν.nonneg _))
       (r ▸ le_ciSup (f := fun i => v'.ν s * v'.ν (C.θ 3 y i) ^ e₀) (Set.finite_range _).bddAbove i)
   have o : v'.ν d ^ 2 * translationRatio C k α x v' ^ (e₀ * w) ≤ translationRatio C k α x' v' ^ (e₀ * w) := sq_mul_le_of_two_sided_bound (C := C) (v := v') hBridge3
-    (f := fun y => J y ^ w * D.idx5 (criterion_of_coordinate_denominators α) y ^ (k * (e₀ * w))) ((hLtMulDivSucc.K.first_height_le_second_height D).mul_mem
-      ((hLtMulDivSucc.K.first_height_le_second_height D).pow_mem hJ _) ((hLtMulDivSucc.K.first_height_le_second_height D).pow_mem (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn _).1 _)) (R := fun y => translationRatio C k α y v' ^ (e₀ * w)) (A := A ^ (e₀ * w))
+    (f := fun y => J y ^ w * D.idx5 (ratMatrixToComplex α) y ^ (k * (e₀ * w))) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).mul_mem
+      ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem hJ _) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn _).1 _)) (R := fun y => translationRatio C k α y v' ^ (e₀ * w)) (A := A ^ (e₀ * w))
     (e := e₀ * w) (e' := w') (v'.ν.pos d1) (fun y m => by
       have r := coord_ratio_pos (C := C) (k := k) (v := v') cn a m
       have hFirstEst := valuation_sup_pow_le_of_relation v' t1 baseIndicator hWidthBound m
@@ -107,7 +107,7 @@ theorem heights_bounded_of_inputs (aut : Siegel2.F.domainAutomorphismProperties)
       rw [hSupMul _ (W.reindexRat α y) (a.2.1.2 y m)] at hFirstEst hSecondEst
       have hMPos := v'.ν.pos (factor_ne_zero_and_cocycle cn a m).1
       have hNuMem := (pos_valuation (C := C) v' m).1
-      have e1 : v'.ν (J y ^ w * D.idx5 (criterion_of_coordinate_denominators α) y ^ (k * (e₀ * w))) * translationRatio C k α y v' ^ (e₀ * w) * digitIndex C v' y ^ (e₀ * w) =
+      have e1 : v'.ν (J y ^ w * D.idx5 (ratMatrixToComplex α) y ^ (k * (e₀ * w))) * translationRatio C k α y v' ^ (e₀ * w) * digitIndex C v' y ^ (e₀ * w) =
           (v'.ν (J y) * digitIndex C v' (translateWitt α y) ^ e₀) ^ w := by
         rw [translationRatio, div_pow]
         simp only [map_mul, map_pow, mul_pow, ← pow_mul]

@@ -50,40 +50,40 @@ theorem is_reduction_unique {k : ℕ} (E : h.ExpansionData k) (p : Place2 L) {E�
   rfl
 
 theorem dim_reduction_sub_nonneg {k : ℕ} (E : h.ExpansionData k) (q : Place2 L) (E' : LocalModels.Data2 (h.A.res q.1.P).M k) (hE : E.IsReduction q E')
-    (e : ℕ) : 0 ≤ FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
+    (e : ℕ) : 0 ≤ FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) := by
   have h1 := FiniteRankModel.dim_strictMono.monotone (h.red_sections_le E q E' hE e)
   rw [(h.res q).dim_red] at h1
   linarith
 
 theorem red_map_evalRow_le {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (q : Place2 L) (e : ℕ) :
-    ((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e) ≤
-      (h.res q).red ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) := by
+    ((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e) ≤
+      (h.res q).red ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) := by
   have hToFEvalRow : toF (LocalModels.evalRow p e) = LocalModels.evalRow ((p.1 : L), (p.2 : L)) e := evalRow_map _ p e
   have hMapEvalRow : (LocalModels.evalRow p e).map q.1.ι = LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e := evalRow_map _ p e
   rw [← hToFEvalRow, ← hMapEvalRow]
   exact (h.res q).red_shift_bounds _ _
 
 theorem dim_map_evalRow_sub_nonneg {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (q : Place2 L) (e : ℕ) :
-    0 ≤ FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
-      FiniteRankModel.size2 (M := (h.A.res q.1.P).M) (((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e)) := by
+    0 ≤ FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
+      FiniteRankModel.size2 (M := (h.A.res q.1.P).M) (((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e)) := by
   have h1 := FiniteRankModel.dim_strictMono.monotone (red_map_evalRow_le h E p q e)
   rw [(h.res q).dim_red] at h1
   linarith
 
 theorem dist_map_le {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (hp : p ≠ 0) (q : Place2 L)
     (E' : LocalModels.Data2 (h.A.res q.1.P).M k) (hE : E.IsReduction q E') (hq : (q.1.ι p.1, q.1.ι p.2) ≠ 0) (e : ℕ) :
-    ValuedLattice.dist2 ((h.res q).red ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)))
-        ((E'.product_le_saturatedFamily e e).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e)) ≤
-      2 * ((FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
-        FiniteRankModel.size2 (M := (h.A.res q.1.P).M) (((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))) +
-        ValuedLattice.rel ((h.res q).red (E.product_le_saturatedFamily e e)) (E'.product_le_saturatedFamily e e)) +
-      (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) := by
+    ValuedLattice.dist2 ((h.res q).red ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)))
+        ((E'.shiftPreimageFamily e e).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e)) ≤
+      2 * ((FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
+        FiniteRankModel.size2 (M := (h.A.res q.1.P).M) (((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))) +
+        ValuedLattice.rel ((h.res q).red (E.shiftPreimageFamily e e)) (E'.shiftPreimageFamily e e)) +
+      (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) := by
   have hxa := red_map_evalRow_le h E p q e
-  set a := (h.res q).red ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) with ha
-  set b := (E'.product_le_saturatedFamily e e).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e) with hb
-  set x := ((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e) with hx
+  set a := (h.res q).red ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) with ha
+  set b := (E'.shiftPreimageFamily e e).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e) with hb
+  set x := ((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e) with hx
   have hla : FiniteRankModel.size2 (M := (h.A.res q.1.P).M) a =
-      FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) := (h.res q).dim_red _
+      FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) := (h.res q).dim_red _
   have hp' : ((p.1 : L), (p.2 : L)) ≠ 0 := by
     intro h0
     apply hp
@@ -92,14 +92,14 @@ theorem dist_map_le {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (hp
     have hFstZero : p.1 = 0 := by exact_mod_cast h1
     have h2' : p.2 = 0 := by exact_mod_cast h2
     exact Prod.ext hFstZero h2'
-  have hMappedDimEqRho : FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) = E.rho2 e := by
+  have hMappedDimEqRho : FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) = E.rho2 e := by
     rw [← E.eval_generatedFamily_eq_diagonal e hp', LocalModels.SaturatedFamily.dim_eval_eq_growthRate _ hp', E.growthRate_generatedFamily]
   have hDimBEqRhoPrime : FiniteRankModel.size2 b = E'.rho2 e := by
     rw [hb, ← E'.eval_generatedFamily_eq_diagonal e hq, LocalModels.SaturatedFamily.dim_eval_eq_growthRate _ hq, E'.growthRate_generatedFamily]
   have hRelTriangle : ValuedLattice.rel a b ≤ ValuedLattice.rel a x + ValuedLattice.rel x b := ValuedLattice.rel_triangle _ _ _
   have hax : ValuedLattice.rel a x = FiniteRankModel.size2 a - FiniteRankModel.size2 x := by
     rw [ValuedLattice.rel_eq_val_sup_sub, sup_eq_left.2 hxa, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim]
-  have hxb : ValuedLattice.rel x b ≤ ValuedLattice.rel ((h.res q).red (E.product_le_saturatedFamily e e)) (E'.product_le_saturatedFamily e e) :=
+  have hxb : ValuedLattice.rel x b ≤ ValuedLattice.rel ((h.res q).red (E.shiftPreimageFamily e e)) (E'.shiftPreimageFamily e e) :=
     rel_map_le3 _ _ _
   have hd : ValuedLattice.dist2 a b = 2 * ValuedLattice.rel a b + (FiniteRankModel.size2 b - FiniteRankModel.size2 a) := by
     have hRelDimSpec := ValuedLattice.val_sub_eq_rel_sub a b
@@ -107,7 +107,7 @@ theorem dist_map_le {k : ℕ} (E : h.ExpansionData k) (p : 𝓞 L × 𝓞 L) (hp
     rw [ValuedLattice.valDist_eq_rel_add_rel]
     linarith
   have hg1 := dim_reduction_sub_nonneg h E q E' hE (e - 1)
-  have hRhoDiffLeDimDiff : E'.rho2 e - E.rho2 e ≤ FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
+  have hRhoDiffLeDimDiff : E'.rho2 e - E.rho2 e ≤ FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) := by
     unfold LocalModels.Data2.rho2
     linarith
   rw [hd]
@@ -182,8 +182,8 @@ theorem graded_piece_map_le : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.Expa
     ∃ ε : ℕ → Place2 L → ℝ, ∀ e : ℕ, 1 ≤ e → e ≤ 2 * E.degree2 → (∀ q, 0 ≤ ε e q) ∧
       (∀ s : Finset (Place2 L), ∑ q ∈ s, ε e q * h.logPrimeWeight q ≤ scaledExpansionCost h c E Hp) ∧
       ∀ (q : Place2 L) (E' : LocalModels.Data2 (h.A.res q.1.P).M k), E.IsReduction q E' → (q.1.ι p.1, q.1.ι p.2) ≠ 0 →
-        ValuedLattice.dist2 ((h.res q).red ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)))
-          ((E'.product_le_saturatedFamily e e).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e)) ≤ ε e q := by
+        ValuedLattice.dist2 ((h.res q).red ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)))
+          ((E'.shiftPreimageFamily e e).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e)) ≤ ε e q := by
   classical
   obtain ⟨c1, hc1, H1⟩ := exists_sum_eval_dim_defect_bound h
   obtain ⟨c2, hCTwoSpec, H2⟩ := exists_reduction_defect_bound h
@@ -192,13 +192,13 @@ theorem graded_piece_map_le : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.Expa
   refine ⟨2 * c1 + 2 * c2 + (2 + 2 * max localEvalConstant 0), by positivity, ?_⟩
   intro k E p Hp hp hHp hp1 hp2
   let ev : ℕ → Place2 L → ℝ := fun e q =>
-    FiniteRankModel.size2 ((E.product_le_saturatedFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
-      FiniteRankModel.size2 (M := (h.A.res q.1.P).M) (((h.res q).red (E.product_le_saturatedFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))
+    FiniteRankModel.size2 ((E.shiftPreimageFamily e e).map (LocalModels.evalRow ((p.1 : L), (p.2 : L)) e)) -
+      FiniteRankModel.size2 (M := (h.A.res q.1.P).M) (((h.res q).red (E.shiftPreimageFamily e e)).map (LocalModels.evalRow (q.1.ι p.1, q.1.ι p.2) e))
   let G : ℕ → Place2 L → ℝ := fun e =>
     if he : 1 ≤ e ∧ e ≤ 2 * E.degree2 then Classical.choose (H2 E e he.1 he.2) else fun _ => 0
   let X : Place2 L → ℝ := fun q =>
     if hx : ∃ E' : LocalModels.Data2 (h.A.res q.1.P).M k, E.IsReduction q E' then
-      ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (hx.choose.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) else 0
+      ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (hx.choose.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) else 0
   have hXNonneg : ∀ q, 0 ≤ X q := fun q => by
     simp only [X]
     split_ifs with hx
@@ -246,11 +246,11 @@ theorem graded_piece_map_le : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.Expa
     linarith
   · have hd := dist_map_le h E p hp q E' hE hq e
     have hrel := hGLocalBound q E' hE
-    have hDimDiffLeX : FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤ X q := by
+    have hDimDiffLeX : FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) ≤ X q := by
       have hx : ∃ E'' : LocalModels.Data2 (h.A.res q.1.P).M k, E.IsReduction q E'' := ⟨E', hE⟩
       have hu : hx.choose = E' := is_reduction_unique h E q hx.choose_spec hE
       simp only [X, dif_pos hx, hu]
-      exact Finset.single_le_sum (f := fun e => FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e))
+      exact Finset.single_le_sum (f := fun e => FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e))
         (fun e _ => dim_reduction_sub_nonneg h E q E' hE e) (Finset.mem_Icc.2 ⟨he1, heLeTwiceRadius⟩)
     simp only [ev]
     linarith

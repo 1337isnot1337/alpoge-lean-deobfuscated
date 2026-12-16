@@ -64,59 +64,59 @@ theorem tv_unit_pi {Z : SampleDomain → ℤ} (l : Loc Z) (p : Measure ℤ) [IsP
     exact h
 
 theorem level_iff {Z : IntegerProcess} {z} : R.BoxLaw Z z ↔
-    (∀ i, Loc (Z i)) ∧ R.AdmissibleLogWidth z ∧ R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
+    (∀ i, Loc (Z i)) ∧ R.AdmissibleLogWidth z ∧ R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) := by
   refine ⟨fun ⟨l, hz, h⟩ => ⟨l (), hz (), ?_⟩, fun ⟨l, hz, h⟩ => ⟨fun _ => l, fun _ => hz, ?_⟩⟩
   · simpa only [tv_unit_pi (l () _)] using h
   · simpa only [tv_unit_pi (l _)] using h
 
 def JointlyUniformIndependent (R : GrowthScale) (Z : IntegerProcess) (z : ℕ → ℝ) (V : τ → IntegerProcess) : Prop :=
-  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((box_estimate_of_components (z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
+  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((uniformExpIntervalMeasure (z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
 
 theorem nearUniformIndep_of_level {Z : IntegerProcess} {z} {V : τ → IntegerProcess} (h : R.BoxLaw Z z) (hi : R.ApproxIndependent Z V) : JointlyUniformIndependent R Z z V := by
   have hs := (level_iff.1 h).2.2
   apply isBigO_of_le2 (hi.add hs) (fun _ => total_variation_nonneg _ _) (Eventually.of_forall fun i => ?_)
   set marginalLaw := pairConsistencyIndicator.map fun ω β => V β i ω
   have step := total_variation_triangle (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((pairConsistencyIndicator.map (Z i)).prod marginalLaw)
-    ((box_estimate_of_components (z i)).prod marginalLaw)
-  have hProdTVLe : totalVariationDistance ((pairConsistencyIndicator.map (Z i)).prod marginalLaw) ((box_estimate_of_components (z i)).prod marginalLaw) ≤ totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
-    simpa using total_variation_prod_le (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) marginalLaw marginalLaw
+    ((uniformExpIntervalMeasure (z i)).prod marginalLaw)
+  have hProdTVLe : totalVariationDistance ((pairConsistencyIndicator.map (Z i)).prod marginalLaw) ((uniformExpIntervalMeasure (z i)).prod marginalLaw) ≤ totalVariationDistance (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) := by
+    simpa using total_variation_prod_le (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) marginalLaw marginalLaw
   exact step.trans (add_le_add le_rfl hProdTVLe)
 
 theorem JointlyUniformIndependent.level_and_indep_of_nearUniform {Z : IntegerProcess} {z} {V : τ → IntegerProcess} (h : JointlyUniformIndependent R Z z V) (l : ∀ i, Loc (Z i))
     (l' : ∀ β i, Loc (V β i)) (hz : R.AdmissibleLogWidth z) : R.BoxLaw Z z ∧ R.ApproxIndependent Z V := by
-  have hTVCondition : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
+  have hTVCondition : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) := by
     apply isBigO_of_le2 h (fun _ => total_variation_nonneg _ _) (Eventually.of_forall fun i => ?_)
     have hf := tv_map_le ((l i).pair2 (PrimeCoordinates.Loc.stack fun β => l' β i)) Prod.fst
-      ((box_estimate_of_components (z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
+      ((uniformExpIntervalMeasure (z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
     rw [Measure.map_fst_prod, measure_univ, one_smul] at hf
     exact hf
   refine ⟨level_iff.2 ⟨l, hz, hTVCondition⟩, ?_⟩
   apply isBigO_of_le2 (h.add hTVCondition) (fun _ => total_variation_nonneg _ _) (Eventually.of_forall fun i => ?_)
   set marginalLaw := pairConsistencyIndicator.map fun ω β => V β i ω
-  have step := total_variation_triangle (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((box_estimate_of_components (z i)).prod marginalLaw)
+  have step := total_variation_triangle (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((uniformExpIntervalMeasure (z i)).prod marginalLaw)
     ((pairConsistencyIndicator.map (Z i)).prod marginalLaw)
-  have hProdTVLe : totalVariationDistance ((box_estimate_of_components (z i)).prod marginalLaw) ((pairConsistencyIndicator.map (Z i)).prod marginalLaw) ≤ totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
+  have hProdTVLe : totalVariationDistance ((uniformExpIntervalMeasure (z i)).prod marginalLaw) ((pairConsistencyIndicator.map (Z i)).prod marginalLaw) ≤ totalVariationDistance (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) := by
     rw [total_variation_symm (pairConsistencyIndicator.map (Z i))]
-    simpa using total_variation_prod_le (box_estimate_of_components (z i)) (pairConsistencyIndicator.map (Z i)) marginalLaw marginalLaw
+    simpa using total_variation_prod_le (uniformExpIntervalMeasure (z i)) (pairConsistencyIndicator.map (Z i)) marginalLaw marginalLaw
   exact step.trans (add_le_add le_rfl hProdTVLe)
 
 section Index
 variable {β : Type} [MeasurableSpace β] [DiscreteMeasurableSpace β] [Countable β]
 
 theorem tv_add_shift_le {Z : SampleDomain → ℤ} {V : SampleDomain → β} (l : Loc Z) (l' : Loc V) (z : ℝ) (f : β → ℤ) (N : ℝ) :
-    totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z ω + f (V ω), V ω)) ((box_estimate_of_components z).prod (pairConsistencyIndicator.map V)) ≤
-      totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z ω, V ω)) ((box_estimate_of_components z).prod (pairConsistencyIndicator.map V)) +
+    totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z ω + f (V ω), V ω)) ((uniformExpIntervalMeasure z).prod (pairConsistencyIndicator.map V)) ≤
+      totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z ω, V ω)) ((uniformExpIntervalMeasure z).prod (pairConsistencyIndicator.map V)) +
         (2 * |N| / Real.exp z + pairConsistencyIndicator.real {ω | N < |(f (V ω) : ℝ)|}) := by
   set g : ℤ × β → ℤ × β := fun c => (c.1 + f c.2, c.2)
-  have hTVMapLe := tv_map_le (l.pair2 l') g ((box_estimate_of_components z).prod (pairConsistencyIndicator.map V))
-  have hMappedProdTVLe : totalVariationDistance (((box_estimate_of_components z).prod (pairConsistencyIndicator.map V)).map g) ((box_estimate_of_components z).prod (pairConsistencyIndicator.map V)) ≤
+  have hTVMapLe := tv_map_le (l.pair2 l') g ((uniformExpIntervalMeasure z).prod (pairConsistencyIndicator.map V))
+  have hMappedProdTVLe : totalVariationDistance (((uniformExpIntervalMeasure z).prod (pairConsistencyIndicator.map V)).map g) ((uniformExpIntervalMeasure z).prod (pairConsistencyIndicator.map V)) ≤
       2 * |N| / Real.exp z + pairConsistencyIndicator.real {ω | N < |(f (V ω) : ℝ)|} := by
-    have hShiftTVBound : ∀ v ∉ {v | N < |(f v : ℝ)|}, totalVariationDistance ((box_estimate_of_components z).map fun x => x + f v) (box_estimate_of_components z) ≤ 2 * |N| / Real.exp z := by
+    have hShiftTVBound : ∀ v ∉ {v | N < |(f v : ℝ)|}, totalVariationDistance ((uniformExpIntervalMeasure z).map fun x => x + f v) (uniformExpIntervalMeasure z) ≤ 2 * |N| / Real.exp z := by
       intro v hNotLarge
       have hN : |(f v : ℝ)| ≤ |N| := le_trans (not_lt.1 hNotLarge) (le_abs_self N)
       calc _ ≤ _ := tvDist_box_translate_le z (f v)
         _ ≤ _ := by gcongr
-    refine (tvDist_skew_prod_le (box_estimate_of_components z) (box_estimate_of_components z) (pairConsistencyIndicator.map V) (fun v x => x + f v) {v | N < |(f v : ℝ)|}
+    refine (tvDist_skew_prod_le (uniformExpIntervalMeasure z) (uniformExpIntervalMeasure z) (pairConsistencyIndicator.map V) (fun v x => x + f v) {v | N < |(f v : ℝ)|}
       (ε := 2 * |N| / Real.exp z) (by positivity) hShiftTVBound).trans (le_of_eq ?_)
     rw [map_measureReal_apply (measurable_of_local l') MeasurableSet.of_discrete]
     rfl
@@ -136,15 +136,15 @@ theorem tv_map_fst_le {α γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpa
 theorem tv_div_mod_le {W X : SampleDomain → ℤ} {V : SampleDomain → β} (hLocW : Loc W) (l : Loc X) (l' : Loc V) (x : ℝ) {Q : ℕ}
     (hQ : 1 ≤ Q) (hi : IndepFun W (fun ω => (X ω, V ω)) pairConsistencyIndicator) :
     totalVariationDistance (pairConsistencyIndicator.map fun ω => ((W ω / (Q : ℤ), X ω % (Q : ℤ)), V ω)) ((quotRemModel x Q).prod (pairConsistencyIndicator.map V)) ≤
-      (totalVariationDistance (pairConsistencyIndicator.map W) (box_estimate_of_components x) + 2 * Q / Real.exp x) +
-        (totalVariationDistance (pairConsistencyIndicator.map fun ω => (X ω, V ω)) ((box_estimate_of_components x).prod (pairConsistencyIndicator.map V)) + 2 * Q / Real.exp x) := by
+      (totalVariationDistance (pairConsistencyIndicator.map W) (uniformExpIntervalMeasure x) + 2 * Q / Real.exp x) +
+        (totalVariationDistance (pairConsistencyIndicator.map fun ω => (X ω, V ω)) ((uniformExpIntervalMeasure x).prod (pairConsistencyIndicator.map V)) + 2 * Q / Real.exp x) := by
   have := isProbabilityMeasure_uniformMod (u := Q) (by exact_mod_cast hQ)
   have lq : Loc fun ω => W ω / (Q : ℤ) := hLocW.comp (· / (Q : ℤ))
   have hLocModPair : Loc fun ω => (X ω % (Q : ℤ), V ω) := (l.comp (· % (Q : ℤ))).pair2 l'
   have hind : IndepFun (fun ω => W ω / (Q : ℤ)) (fun ω => (X ω % (Q : ℤ), V ω)) pairConsistencyIndicator :=
     hi.comp (φ := (· / (Q : ℤ))) (ψ := Prod.map (· % (Q : ℤ)) id) Measurable.of_discrete Measurable.of_discrete
   have hProdAssocAux := tv_map_le (lq.pair2 hLocModPair) MeasurableEquiv.prodAssoc.symm
-    ((box_estimate_of_components (x - Real.log Q)).prod ((uniformMod Q).prod (pairConsistencyIndicator.map V)))
+    ((uniformExpIntervalMeasure (x - Real.log Q)).prod ((uniformMod Q).prod (pairConsistencyIndicator.map V)))
   rw [← Measure.prodAssoc_prod, MeasurableEquiv.map_symm_map, Measure.prodAssoc_prod] at hProdAssocAux
   apply hProdAssocAux.trans
   rw [show pairConsistencyIndicator.map (PrimeCoordinates.pair2 _ _) = _ from hind.map_prod_eq_prod_map_map (measurable_of_local lq).aemeasurable

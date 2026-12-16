@@ -19,10 +19,10 @@ open Siegel2 (NonzeroScalarProportional)
 open ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul proportional_theta_at_correspondence slash_eq_of_congruence)
 variable {D : Datum2} (K : LocalAlgebraicChart D) (Y : PureShimuraBounds2.hBetaLe5.depth4 D)
 def shiftedBasisValues2 (N : ℕ) (γ : IntGL D.n) (x : Vec2 D.n ℝ) (i : Fin (Y.r N)) : ℂ := EntrywiseAnalyticAt.certificateBoxes D γ (Y.w N) (Y.η N · i) x
-def shift_invariant_of_le (c : HasBoundedDuplicationModel D) (N : ℕ) (B : SquareMatrix (Y.r N) ℂ) (γ : IntGL D.n) (A : SquareMatrix (Y.r N) ℂ) (β : IntGL D.n) : Prop :=
+def ShiftedBasisRel (c : HasBoundedDuplicationModel D) (N : ℕ) (B : SquareMatrix (Y.r N) ℂ) (γ : IntGL D.n) (A : SquareMatrix (Y.r N) ℂ) (β : IntGL D.n) : Prop :=
   ∀ i, K.J c (Y.w N) (fun x => (B *ᵥ shiftedBasisValues2 Y N γ x) i) fun x => (A *ᵥ shiftedBasisValues2 Y N β x) i
 def UniformPowerComparison (c : HasBoundedDuplicationModel D) (N : ℕ) (u : SquareMatrix D.n ℤ) (A : SquareMatrix (Y.r N) ℂ) (γ β : IntGL D.n) : Prop :=
-  queryKey (ZMod N) u * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) u ∧ shift_invariant_of_le K Y c N 1 γ A β
+  queryKey (ZMod N) u * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) u ∧ ShiftedBasisRel K Y c N 1 γ A β
 structure CombinedMaskIndex (ζ : ℂ) (c : HasBoundedDuplicationModel D) (u : ℕ → SquareMatrix D.n ℤ) : Prop where
   fix : c.σ ζ = ζ
   eta_compat : K.IsComponentwiseRelated c (Y.w 3) (Y.η 3) (Y.η 3)
@@ -38,7 +38,7 @@ include it in
 theorem eqOn_of_eventuallyEq2 (a : f ∈ D.polynomialGrowthFunctions) (b : g ∈ D.polynomialGrowthFunctions) (hy : y ∈ D.X) (e : f =ᶠ[𝓝[D.X] y] g) : ∀ x ∈ D.X, f x = g x :=
   (it D f).2.2 g _ ModularDescentOfCorrespondences.nhdsWithin_self isPreconnected_connectedComponentIn (fun y m => ⟨(it D f).1.1 a.1 y m, (it D g).1.1 b.1 y m⟩) y hy e
 include hBlockEnd in
-theorem shift_invariant_of_le.mul (h : shift_invariant_of_le K Y c N B γ A β) (C : SquareMatrix (Y.r N) ℂ) : shift_invariant_of_le K Y c N (C * B) γ (C.map c.σ * A) β := fun i => by
+theorem ShiftedBasisRel.mul (h : ShiftedBasisRel K Y c N B γ A β) (C : SquareMatrix (Y.r N) ℂ) : ShiftedBasisRel K Y c N (C * B) γ (C.map c.σ * A) β := fun i => by
   have : ∀ s : Finset (Fin (Y.r N)), K.J c (Y.w N) (∑ j ∈ s, C i j • fun x => (B *ᵥ shiftedBasisValues2 Y N γ x) j)
       (∑ j ∈ s, c.σ (C i j) • fun x => (A *ᵥ shiftedBasisValues2 Y N β x) j) := fun s => by
     induction s using Finset.induction_on with
@@ -93,14 +93,14 @@ theorem sector_and_auxiliary_inputs (h : γ ∈ D.level2 3) (h' : β ∈ D.level
     rw [arithmeticAction_mul_apply, arithmeticAction_mul_apply, ← d2, Ab.arithmeticAction_inv_apply])), Units.val_mul, map_mul, congr_one_of_mem_congruence d1, one_mul]
 include hBlockEnd it haStep
 omit cn in
-theorem shift_invariant_of_le.mulVec_eq_of_shifts2 (h : γ ∈ D.level2 3) (h' : γ' ∈ D.level2 3) (a : shift_invariant_of_le K Y c N B γ A β) (b : shift_invariant_of_le K Y c N B' γ' A β) :
+theorem ShiftedBasisRel.mulVec_eq_of_shifts2 (h : γ ∈ D.level2 3) (h' : γ' ∈ D.level2 3) (a : ShiftedBasisRel K Y c N B γ A β) (b : ShiftedBasisRel K Y c N B' γ' A β) :
     ∀ x ∈ D.X, B *ᵥ shiftedBasisValues2 Y N γ x = B' *ᵥ shiftedBasisValues2 Y N γ' x := fun x m => funext fun i =>
   eqOn_of_eventuallyEq2 it (coordForm haStep hPos13 ModularTransformationAxioms h B i).1 (coordForm haStep hPos13 ModularTransformationAxioms h' B' i).1 c.ok.1 ((Ab.j_left_iff_eventuallyEq K hBlockEnd (a i)).1 (b i)) x m
 omit cn in
-theorem shift_invariant_of_le.r (h : β ∈ D.level2 3) (h' : β' ∈ D.level2 3) (a : shift_invariant_of_le K Y c N B γ A β) (b : shift_invariant_of_le K Y c N B γ A' β') :
+theorem ShiftedBasisRel.r (h : β ∈ D.level2 3) (h' : β' ∈ D.level2 3) (a : ShiftedBasisRel K Y c N B γ A β) (b : ShiftedBasisRel K Y c N B γ A' β') :
     ∀ x ∈ D.X, A *ᵥ shiftedBasisValues2 Y N β x = A' *ᵥ shiftedBasisValues2 Y N β' x := fun x m => funext fun i =>
   eqOn_of_eventuallyEq2 it (coordForm haStep hPos13 ModularTransformationAxioms h A i).1 (coordForm haStep hPos13 ModularTransformationAxioms h' A' i).1 c.ok.2.1 ((Transport4.huSpec3 hBlockEnd (a i)).1 (b i)) x m
-theorem shift_invariant_of_le.det (h : γ ∈ D.level2 3) (a : shift_invariant_of_le K Y c N 1 γ A β) : IsUnit A := (isUnit_iff_isUnit_det _).2 (Ne.isUnit fun z => by
+theorem ShiftedBasisRel.det (h : γ ∈ D.level2 3) (a : ShiftedBasisRel K Y c N 1 γ A β) : IsUnit A := (isUnit_iff_isUnit_det _).2 (Ne.isUnit fun z => by
   obtain ⟨v, v0, e⟩ := exists_vecMul_eq_zero_iff.2 z
   have b := a.mul hBlockEnd (of fun _ j => c.σ.symm (v j))
   have b' := a.mul hBlockEnd 0
@@ -108,12 +108,12 @@ theorem shift_invariant_of_le.det (h : γ ∈ D.level2 3) (a : shift_invariant_o
     simpa [mul_apply, vecMul, dotProduct] using congrFun e j] at b
   have := indicator2 cn hPos13 ModularTransformationAxioms h (b.mulVec_eq_of_shifts2 hBlockEnd it haStep hPos13 ModularTransformationAxioms h h b')
   exact v0 (funext fun j => by simpa using congrFun₂ this j j))
-theorem shift_invariant_of_le.isUnit_and_invert (h : β ∈ D.level2 3) (a : shift_invariant_of_le K Y c N A γ 1 β) : IsUnit A ∧ ∀ γ β, shift_invariant_of_le K Y c N A γ 1 β → shift_invariant_of_le K Y c N 1 γ (A⁻¹.map c.σ) β := by
+theorem ShiftedBasisRel.isUnit_and_invert (h : β ∈ D.level2 3) (a : ShiftedBasisRel K Y c N A γ 1 β) : IsUnit A ∧ ∀ γ β, ShiftedBasisRel K Y c N A γ 1 β → ShiftedBasisRel K Y c N 1 γ (A⁻¹.map c.σ) β := by
   obtain ⟨d, -, -, -, -, -, i⟩ := (hBlockEnd D K c).2.2.2.2.2.2.1
-  have := shift_invariant_of_le.det (c := d) cn hBlockEnd it haStep hPos13 ModularTransformationAxioms h fun j => (i _ _ _).1 (a j)
+  have := ShiftedBasisRel.det (c := d) cn hBlockEnd it haStep hPos13 ModularTransformationAxioms h fun j => (i _ _ _).1 (a j)
   exact ⟨this, fun γ β b => by simpa only [nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 this), mul_one] using b.mul hBlockEnd A⁻¹⟩
 omit it haStep in
-theorem UniformPowerComparison.one2 {u} (w : IsUnit (queryKey (ZMod N) u)) (h : β ∈ D.level2 3) (a : UniformPowerComparison K Y c N u A 1 β) : shift_invariant_of_le K Y c N 1 1 A 1 := fun i =>
+theorem UniformPowerComparison.one2 {u} (w : IsUnit (queryKey (ZMod N) u)) (h : β ∈ D.level2 3) (a : UniformPowerComparison K Y c N u A 1 β) : ShiftedBasisRel K Y c N 1 1 A 1 := fun i =>
   jetCorrespondence_congr hBlockEnd (a.2 i) (fun _ _ => rfl) fun x m => by
     rw [shifted_eq_of_reduce_eq cn hPos13 ModularTransformationAxioms h (one_mem _) (w.mul_right_cancel (by rw [← a.1, Units.val_one, map_one, mul_one, one_mul])) m]
 omit hPos13 ModularTransformationAxioms
@@ -131,7 +131,7 @@ theorem CombinedMaskIndex.inv2 (h : CombinedMaskIndex K Y ζ c u) : ∃ d v, d.�
         (map_one _)))), fun N a => hReduceVInv N ▸ (h.wr N a).inv2, fun N a b => ?_⟩, e⟩
   obtain ⟨A, l1, routing_lower_bound⟩ := h.hIgnore N a b
   have k : ∀ γ ∈ D.level2 3, ∀ β, UniformPowerComparison K Y c N (u N) A γ β → UniformPowerComparison K Y d N (v N) (A⁻¹.map d.σ) β γ := fun γ m β r =>
-    have t : shift_invariant_of_le K Y d N A β 1 γ := fun j => (i _ _ _).1 (r.2 j)
+    have t : ShiftedBasisRel K Y d N A β 1 γ := fun j => (i _ _ _).1 (r.2 j)
     ⟨(isUnit_of_isAutomorphism (h.wr N a).1).mul_right_cancel (by rw [mul_assoc, ← r.1, ← mul_assoc, mul_assoc _ (queryKey (ZMod N) (v N)), e N a, one_mul, mul_one]),
       (t.isUnit_and_invert cn hBlockEnd it haStep a b m).2 _ _ t⟩
   exact ⟨_, fun β m => (routing_lower_bound β m).imp fun γ r => ⟨r.1, k γ r.1 β r.2⟩, fun γ m => (l1 γ m).imp fun β r => ⟨r.1, k γ m β r.2⟩⟩
@@ -157,7 +157,7 @@ theorem mk_one (el : SpecialPointStructure2) (c : HasBoundedDuplicationModel D) 
   obtain ⟨d, d1, d2, d3, -, -, hDSpec⟩ := Transport4.one2 (K := K) hBlockEnd c (integral_automorph_props (isAut_of_mem_congruence h)).1 hy ((integral_automorph_props (isAut_of_mem_congruence h)).2.2 y hy)
   have j : ∀ w, ∀ f ∈ D.polynomialGrowthFunctions, ∀ g, (∀ x ∈ D.X, g x = EntrywiseAnalyticAt.certificateBoxes D δ w f x) → K.J d w g f := fun w f m g k =>
     hDSpec w f ((it D f).1.1 m.1 _ (arithmeticAction_mem_of_terms (isAut_of_mem_congruence h) hy)) g (eventually_nhdsWithin_of_forall fun x hx => by
-      rw [k x hx, effective_etale_lifting_of_growth, Ab.lifted_action_eq K hcLe2 h hx, EntrywiseAnalyticAt.certificateBoxes])
+      rw [k x hx, weightedPullback, Ab.lifted_action_eq K hcLe2 h hx, EntrywiseAnalyticAt.certificateBoxes])
   have b := (Y.bs 3 three_pos dvd_rfl).2.2.2.1
   refine ⟨d, d1, d2, d3, d1 ▸ rfl, fun i => j _ _ (b i).1 _ fun x m => (slash_eq_of_congruence cn (b i) h m).symm,
     sameValueAt_iff_reduce_eq.2 ((sameValueAt_iff_reduce_eq.1 (e 3 three_pos)).trans ((congr_one_of_mem_congruence h).trans (map_one _).symm)), fun N N' a b => sameValueAt_iff_reduce_eq.2

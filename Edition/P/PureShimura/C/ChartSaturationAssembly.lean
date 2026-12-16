@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 
 theorem chart_saturation_assembled (output : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (hPt : ChartSectionDensityFacts) (el : liftingProperty) (eps : EtaleDiagonalIdempotent) (frobeniusLift_package_of_inputs : frobeniusLiftsExist) (chart_frobenius_lift_theorem : FrobeniusStructureExistence) (nb : RepSubgroupConjAndIndex) (span : ModPSpanWitness) (inc : GroupMembershipDescent)
     (estimates_of_frobenius_lift : SubmonoidGenerationCriterion) (conclusion_of_hypotheses : AdmissibleSetClosure) (graded_forms_assembly : AdmissibleEigenvectorWitness) (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : UnipotentGeneratedTorusAction) (hkLe3 : Wiring2) : MatchingSectionsDense :=

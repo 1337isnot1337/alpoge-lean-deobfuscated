@@ -76,7 +76,7 @@ theorem assemble_relation_input_bundle (hDoubleG : PeriodMatrixStructure) (dyadi
   rw [← mul_pow]
   exact Nat.pow_le_pow_left (by nlinarith) b
 
-theorem explicit_bound_level_fifteen (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (minLie : MinimalLieDomainProperties) (theta_standard_rational : ThetaStandardAndRational) (d2 : ThetaSymplecticStatement) (d0 : ThetaMatrixArithmetic.D_one_pos) (d3 : ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods) (hRelBound : ThetaMatrixArithmetic.EffectiveLieCentralizerBounds)
+theorem explicit_bound_level_fifteen (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (minLie : MinimalLieDomainProperties) (theta_standard_rational : ThetaStandardAndRational) (d2 : ThetaSymplecticStatement) (d0 : ThetaMatrixArithmetic.ThetaScalingInvariance) (d3 : ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods) (hRelBound : ThetaMatrixArithmetic.EffectiveLieCentralizerBounds)
     (hMulLeftLe : GaloisCompositionAndLevelFourAction) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (g2 : HodgeDecomposition) (hComp10 : ValuationFieldModels) (hComp11 : hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize) (hDoubleG : PeriodMatrixStructure) (hDoubleBound : KernelTestSizeBound) {g M R₀ : ℕ}
     (G : GrowthBounds.Good g M R₀) : ∃ e, e ≤ GrowthBounds.E 15 R₀ ∧ GrowthBounds.kernelLevelBound g M e := by
   obtain ⟨hR, hκ⟩ := GrowthBounds.large_base_and_genus_le_of_growth G
@@ -113,10 +113,10 @@ theorem explicit_bound_level_fifteen (routing_lower_bound : GramDeterminantBound
   have m0 : 0 < m := by omega
   have hI : I ∈ k := ex_pow_eq_ex_mul m0 ▸ pow_mem hk.2.2.1 _
   have D := d3 _ _ _ _ g k η ((d0 _ _ _ _ s s0).1 T) ((d0 _ _ (-hcLe2 τ) _ s s0).2.1 g (d2 g τ hk.1)) hI hInitialCondition (fun c => by
-    have : (s • realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * bound_of_combined_polynomial_families (4 * m) τ fun i => ⟨c i * (2 * m), by
+    have : (s • realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
         have := (c i).2
         nlinarith⟩ := by
-      rw [bound_of_combined_polynomial_families, ← val, Pi.smul_apply, smul_eq_mul]
+      rw [thetaConstantAtLevel, ← val, Pi.smul_apply, smul_eq_mul]
       congr 2
       ext i
       have : (m : ℝ) ≠ 0 := by exact_mod_cast m0.ne'

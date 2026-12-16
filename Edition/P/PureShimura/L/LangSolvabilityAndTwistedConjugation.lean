@@ -128,7 +128,7 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
       (∀ i a, |H.wt a ⬝ᵥ m i| ≤ 1) ∧ (∃ s ∈ G H Λ E.W.toSubring, ∃ w, WittMultiIndex H w s ∧ ∀ v, w v ⬝ᵥ m 0 = v ⬝ᵥ μ) ∧
       ∃ g ∈ G H Λ (⊤ : Subring K), ∃ ν, (∀ i, |H.wt i ⬝ᵥ ν| ≤ ε) ∧ (∃ k ∈ G H (hPrimeCase Λ (∑ i ∈ Finset.range ε, m i)) E.O.toSubring,
         ϱ = g.map E.ι * (H.scale2 ν E.v * k)) ∧ ∃ y : SquareMatrix n K, g⁻¹ * (y * g).map E.σ ∈ G H Λ E.W.toSubring ∧
-        rhoInv * y.map E.ι * ϱ ∈ T H E.O.toSubring ∧ rhoInv * y.map E.ι * ϱ * torusElement2 H (encoding_of_combined_input E m) = rhoInv * b.map E.ι * ϱ := by
+        rhoInv * y.map E.ι * ϱ ∈ T H E.O.toSubring ∧ rhoInv * y.map E.ι * ϱ * torusElement2 H (unitPowProd E m) = rhoInv * b.map E.ι * ϱ := by
   have σ := γ.d.standard_statement
   have hTagged2 := (degreeFactor_restrict E γ).d.toTaggedIndex
   have hRightData := (degreeFactor_extension E γ).d.toTaggedIndex
@@ -186,7 +186,7 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
   have hCodeBitZero : IwasawaForm H (hPrimeCase Λ χ) E.W.toSubring E.ϖ (g⁻¹ * b * g * t⁻¹) 0 := add_neg_cancel (m 0) ▸ t1.mul (IwasawaForm.inv2 hTagged2 (by
     have := ((IwasawaForm.G hFrame).mul20 (.scale2 (ϖ := E.ϖ) (m 0))).mul_tag_zero_right (.G (inv_mem_and_mul_inv_eq_one hTagged2 hKZeroSpec).1)
     rwa [mul_assoc _ (H.scale2 (-m 0) _), tensorPow_neg_mul, mul_one, mul_assoc, (inv_mem_and_mul_inv_eq_one hTagged2 hKZeroSpec).2.1, mul_one] at this) hSplitMid)
-  have f1 : θ⁻¹ * (g⁻¹ * b * g * t⁻¹).map E.ι * θ * torusElement2 H (encoding_of_combined_input E m) = θ⁻¹ * g⁻¹.map E.ι * b.map E.ι * ϱ := by
+  have f1 : θ⁻¹ * (g⁻¹ * b * g * t⁻¹).map E.ι * θ * torusElement2 H (unitPowProd E m) = θ⁻¹ * g⁻¹.map E.ι * b.map E.ι * ϱ := by
     rw [hConjMap, mul_assoc _ θ, ← mul_one (θ * _), ← hBoundTwo, ← mul_assoc (θ * _), ← s2, ← mul_assoc, mul_assoc θ⁻¹, ← Matrix.map_mul,
       mul_assoc _ t⁻¹, hSplitRight, mul_one]
   generalize g⁻¹ * b * g * t⁻¹ = y at hCodeBitZero f1
@@ -197,10 +197,10 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
     refine ⟨_, mul_mem u1 (mem_torus_iff.2 ⟨fun s => (∏ i ∈ Finset.range ε, (-E.ζ ^ i) ^ m i s)⁻¹, fun s => inv_mem (prod_mem fun i _ =>
       zpow_mem (show -E.ζ ^ i ∈ E.O.toSubring.toSubmonoid.units from ⟨E.O.toSubring.neg_mem (pow_mem (zeta_mem_units E) i).1,
         E.O.toSubring.neg_mem (pow_mem (zeta_mem_units E) i).2⟩) _), rfl⟩),
-      (IsUnit.of_mul_eq_one _ (torusElement_mul_inv (H := H) (encoding_of_combined_input E m))).mul_right_cancel ?_⟩
+      (IsUnit.of_mul_eq_one _ (torusElement_mul_inv (H := H) (unitPowProd E m))).mul_right_cancel ?_⟩
     rw [f1, hEtaSpec, tensorPow_eq_torusElt, tensorPow_eq_torusElt, mul_assoc, mul_assoc, torusElement_mul, torusElement_mul]
     refine congrArg (u * torusElement2 H ·) (funext fun s => ?_)
-    simp only [Pi.mul_apply, encoding_of_combined_input, traceOrthogonalCenter, ← neg_mul, mul_zpow, Finset.prod_mul_distrib, Pi.sub_apply, Finset.sum_apply]
+    simp only [Pi.mul_apply, unitPowProd, traceOrthogonalCenter, ← neg_mul, mul_zpow, Finset.prod_mul_distrib, Pi.sub_apply, Finset.sum_apply]
     rw [mul_left_comm (E.v ^ _), inv_mul_cancel_left, show ∏ i ∈ Finset.range ε, E.v ^ m i s = E.v ^ ∑ i ∈ Finset.range ε, m i s by
       induction Finset.range ε using Finset.cons_induction <;> simp [*, _root_.zpow_add], ← _root_.zpow_add, sub_add_cancel]
   obtain rfl : η = ∑ i ∈ Finset.range ε, m i := sub_eq_zero.1 (coroot_span_eq_zero_of_orthogonal (Λ := hPrimeCase Λ χ) σ (sub_zero (η - _) ▸ coweight_diff_mem_coroot_span φ hGammaInput

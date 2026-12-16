@@ -263,9 +263,9 @@ theorem Setup2.Has2.drop {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg :
     funext o γ
     cases γ <;> rfl
   have hCoordApp := h jointFamily hU
-  set V : σ → SampleDomain → 𝓞 L := fun α o => lift2 (w.right_independent_of_basis_change β) (X α o) with hV
-  set V' : σ' → SampleDomain → 𝓞 L := fun α o => lift2 (w.right_independent_of_basis_change β) (Y o α) with hV'
-  have hLiftEqElim : (fun γ o => lift2 (w.right_independent_of_basis_change β) (jointFamily γ o)) = Sum.elim V V' := by
+  set V : σ → SampleDomain → 𝓞 L := fun α o => lift2 (w.galoisConjugateBasis β) (X α o) with hV
+  set V' : σ' → SampleDomain → 𝓞 L := fun α o => lift2 (w.galoisConjugateBasis β) (Y o α) with hV'
+  have hLiftEqElim : (fun γ o => lift2 (w.galoisConjugateBasis β) (jointFamily γ o)) = Sum.elim V V' := by
     funext γ
     cases γ <;> rfl
   have hMapEqElim : (fun γ => w.galoisIntegerLift β (jointFamily γ)) = Sum.elim V V' := hLiftEqElim
@@ -312,17 +312,17 @@ theorem Setup2.Has2.drop {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg :
   · rintro (α | α)
     · refine le_trans (FiniteProbability.prob_mono (B := fun o => X α o ≠ dec α (E α o, Q α o)) fun o ho heq => ho ?_)
         ((hMainEstimate α).trans (div_le_tau_of_mul_pow_le hS (hQLower (Sum.inl α))))
-      show E α o = w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (X α o))
+      show E α o = w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (X α o))
       rw [heq, hDecomp]
     · refine le_trans (FiniteProbability.prob_mono (B := fun o => Y o α ≠ decPrime α (E' α o, Q' α o)) fun o ho heq => ho ?_)
         ((hPrimeEstimate α).trans (div_le_tau_of_mul_pow_le hS (hQLower (Sum.inr α))))
-      show E' α o = w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (Y o α))
+      show E' α o = w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (Y o α))
       rw [heq, hResidueMap]
   · refine hFamilyIndep.mono hDeterminedBy fun o o' h => ?_
     simp only [Prod.mk.injEq] at h ⊢
     refine ⟨?_, h.2⟩
     funext α
-    show lift2 (w.right_independent_of_basis_change β) (X α o) = lift2 (w.right_independent_of_basis_change β) (X α o')
+    show lift2 (w.galoisConjugateBasis β) (X α o) = lift2 (w.galoisConjugateBasis β) (X α o')
     rw [congrFun h.1 α]
 
 end ZeroEstimates.Field.Quantitative2

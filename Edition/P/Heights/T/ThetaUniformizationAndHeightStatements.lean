@@ -54,8 +54,8 @@ structure PointsOverEmbedding {h : ℕ} {T : Type} [AddCommGroup T] (e : Q →+*
     (τ : RatCharSpace (Fin h) →+ T) (ρ : T →+ V (Fin h) ⧸ standardLattice2 h) : Prop where
   inj : Function.Injective ρ
   tor : ∀ a, ρ (τ a) = withTensor a
-  val : ∀ t (v : V (Fin h)), ρ t = v → ∃ c : ℂ, mul_vec_eq_of_cm_fixed_torsion 4 W v = c • (e ∘ x t)
-  all : ∀ (v : V (Fin h)) (c : ℂ) η, mul_vec_eq_of_cm_fixed_torsion 4 W v = c • (e ∘ η) → ∃ t, ρ t = v
+  val : ∀ t (v : V (Fin h)), ρ t = v → ∃ c : ℂ, scaledTranslatedThetaChar 4 W v = c • (e ∘ x t)
+  all : ∀ (v : V (Fin h)) (c : ℂ) η, scaledTranslatedThetaChar 4 W v = c • (e ∘ η) → ∃ t, ρ t = v
 def ForAllThetaData (P : ∀ {h : ℕ}, (Q →+* ℂ) → Matrix (Fin h) (Fin h) ℂ → (ℚ → Q) → (RatCharSpace (Fin h) → Q) → Prop) : Prop :=
   ∀ h e (W : Matrix (Fin h) (Fin h) ℂ) c ε θ, ArithmeticThetaValues e W c ε θ → P e W ε θ
 def ForAllThetaCoordinateModels (P : ∀ {h : ℕ} {T : Type} [AddCommGroup T], (T → LayeredIndex (Fin h) 4 → Q) → (RatCharSpace (Fin h) → LayeredIndex (Fin h) 4 → Q) →
@@ -84,7 +84,7 @@ def ArithmeticPeriodModelExists : Prop := ∀ (K : GroundField) [NumberField K] 
   ∃ (M : ComplexSubfield) (_ : NumberField M) (X : Ab M e ε (Fin g)) (π : _), X.Ω = Ω ∧ TorsionUniformization A X π ∧ ∀ a, Hypotheses.CoordinateFamily.map A e rfl (π a) = j (withTensor a)
 def LevelFourThetaPullback : Prop := ∀ g h (Λ : AddSubgroup (Fin g → ℂ)) (W : Matrix (Fin h) (Fin h) ℂ) (N : Matrix (Fin h) (Fin g) ℂ), CellAssignment W →
   (∀ l ∈ Λ, ∃ b ∈ standardLattice2 h, remaining_condition W b = N *ᵥ l) → ∃ H ϑ, AuxIndex2 Λ H ϑ ∧ (∀ z w b b', remaining_condition W b = N *ᵥ z → remaining_condition W b' = N *ᵥ w →
-    (hermitianForm H z w).im = 16 * sym b b') ∧ ∀ z b, remaining_condition W b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • mul_vec_eq_of_cm_fixed_torsion 4 W b
+    (hermitianForm H z w).im = 16 * sym b b') ∧ ∀ z b, remaining_condition W b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • scaledTranslatedThetaChar 4 W b
 def ThetaAlgebraicityFromTorsion : Prop := ForAllLatticeBases fun {_ G} _ e Λ u => ∀ (I I' : Type) [Fintype I] [Fintype I'] H H' (ϑ : _ → I → ℂ) (thetaPrime4 : _ → I' → ℂ) (y : G → I → Q),
   AuxIndex2 Λ H ϑ → AuxIndex2 Λ H' thetaPrime4 → (∀ z, ϑ z ≠ 0 ∧ thetaPrime4 z ≠ 0) → (∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ y a)) →
   (∀ z w (c : ℂ), ϑ z = c • ϑ w → z - w ∈ Λ) → (∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (η : _), thetaPrime4 z = c • (e ∘ η)) →

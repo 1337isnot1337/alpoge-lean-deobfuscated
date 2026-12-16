@@ -106,13 +106,13 @@ theorem holomorphic_sum {κ κ' : Type} {s : _ → κ → ℂ} {s' : _ → κ' �
   cases o
   exacts [h _, h' _]
 theorem option_elim_wronskian_holomorphic {cd} (lam : ℂ) (A) (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ) (o : Option (Fin r)) :
-    D.IsHolomorphicAtIdentity fun x => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x) :=
-  option_elim_holomorphic ((first_height_le_second_height D).mul_mem ((first_height_le_second_height D).algebraMap_mem lam) ((first_height_le_second_height D).pow_mem (c.wronskian_holomorphic fun j => (combination_homogeneous E A j).1.1) w)) (fun i => (E.coordForm i).1.1) o
-theorem wronskian_det_eq_derivation {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} {y} {ξ : Fin (domainComplexDimension D) → Derivation ℚ ℂ ℂ} (h : ∀ a j, ξ a (s y j) = posDef_succ_smul_sub_of_form_le D (β a) (s · j) y) :
-    dyadicScale (s y) (fun j a => ξ a (s y j)) = local_constancy_of_analytic_ring D β s y := congrArg (dyadicScale _) (funext₂ fun j a => h a j)
+    D.IsHolomorphicAtIdentity fun x => o.elim (lam * directionalJetDet D β (linearCoordinates z A) x ^ w) (z x) :=
+  option_elim_holomorphic ((holomorphicAtIdentitySubalgebra D).mul_mem ((holomorphicAtIdentitySubalgebra D).algebraMap_mem lam) ((holomorphicAtIdentitySubalgebra D).pow_mem (c.wronskian_holomorphic fun j => (combination_homogeneous E A j).1.1) w)) (fun i => (E.coordForm i).1.1) o
+theorem wronskian_det_eq_derivation {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} {y} {ξ : Fin (domainComplexDimension D) → Derivation ℚ ℂ ℂ} (h : ∀ a j, ξ a (s y j) = directionalDeriv D (β a) (s · j) y) :
+    dyadicScale (s y) (fun j a => ξ a (s y j)) = directionalJetDet D β s y := congrArg (dyadicScale _) (funext₂ fun j a => h a j)
 theorem spanProductsNonzero_transfer {cd digitSum2 A A' q q' π J} (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (c' : complementDigitSum D' β' digitSum2) (E : CoordinateRankEmbedding D M w z Δ) (E' : CoordinateRankEmbedding D' M' w' z' Δ)
-    (pt : PeriodTranscendenceBound (domainComplexDimension D) c₃) (cl : SchemeClass (domainComplexDimension D) c₄) (rk : TaggedMatrixRank extraCoeff) (l : AuxiliaryChartPackage D w z (fun y => lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w) Q B A q d)
-    (l' : AuxiliaryChartPackage D' w' z' (fun y => scaleFactor19 * local_constancy_of_analytic_ring D' β' (linearCoordinates z' A') y ^ w') Q' B A' q' d') (coordWeight : M * L ∣ M'') (hQTwoPos4 : 0 < Q₂)
+    (pt : PeriodTranscendenceBound (domainComplexDimension D) c₃) (cl : SchemeClass (domainComplexDimension D) c₄) (rk : TaggedMatrixRank extraCoeff) (l : AuxiliaryChartPackage D w z (fun y => lam * directionalJetDet D β (linearCoordinates z A) y ^ w) Q B A q d)
+    (l' : AuxiliaryChartPackage D' w' z' (fun y => scaleFactor19 * directionalJetDet D' β' (linearCoordinates z' A') y ^ w') Q' B A' q' d') (coordWeight : M * L ∣ M'') (hQTwoPos4 : 0 < Q₂)
     (exists_root2 : ∀ a y, D'.IsAutomorphicForm M'' (w' * w) a → zeroLocus4 D'.X (fun x (o : Option _) => o.elim (a x) (linearCoordinates z' A' x)) y → ∀ f, f = a y / linearCoordinates z' A' y 0 ^ w →
       IsIntegral (codeBit_closed (extendProfiles (linearCoordinates z' A' y))) f → firstRadius Q₂ (extendProfiles (linearCoordinates z' A' y)) f ∧ PortIndex w f (extendProfiles (linearCoordinates z' A' y)))
     (hμ : μ = (ν * (Q + Q').factorial ^ (r' + 1)) ^ (domainComplexDimension D * w)) (x1 : LogBound2 a₁ μ) (hExpBound27 : LogBound2 a₂ ((Q + Q' + (Q₂ + 2) ^ extraCoeff + 2) ^ (c₃ * w)))
@@ -136,7 +136,7 @@ theorem spanProductsNonzero_transfer {cd digitSum2 A A' q q' π J} (hxBound3 : d
   have f1 := fun j => homogeneous_of_dvd_level (homogeneous_const_mul (scaleFactor19 ^ w / lam ^ (k + 1)) (homogeneous_mul (homogeneous_pow3 (T.coordForm _ _ _ (fs 0)) k) (T.coordForm _ _ _ (fs j)))) coordWeight
   rw [← add_one_mul] at f1
   have hp : ∀ p : Fin r × Fin r', D'.IsHolomorphicAtIdentity fun x => z (π x) p.1 * z' x p.2 := fun p =>
-    (first_height_le_second_height D').mul_mem (T.holomorphic.2.2 _ (E.coordForm _).1.1) (E'.coordForm _).1.1
+    (holomorphicAtIdentitySubalgebra D').mul_mem (T.holomorphic.2.2 _ (E.coordForm _).1.1) (E'.coordForm _).1.1
   obtain ⟨y, ⟨v1, v2⟩, ⟨v3, hInitialBound⟩, hPointCondition, v6⟩ := (((dominatesIterates_subalgebra fun o => T.holomorphic.2.2 _ (hG o)).conj2 (dominatesIterates_subalgebra hG')).conj2
     (((dominatesIterates_subalgebra (option_elim_holomorphic hScaledPower.1.1 hs')).conj2 (dominatesIterates_forall fun j => option_elim_holomorphic (f1 j).1.1 hs')).conj2 ((dominatesIterates_subalgebra hs).conj2 (dominatesIterates_subalgebra hp)))).ex c'
   have m := v2.1

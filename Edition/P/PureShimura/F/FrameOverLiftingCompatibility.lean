@@ -12,10 +12,10 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A MvPowerSeries IsLocalRing
 open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10 inv_map pScaling_map)
 open Witness hiding lattice_automorphism_top
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p N M L : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {P Q U U' : CoordinateFamily e} {h : SquareMatrix e.s.N e.K} {r : IsRegularCoweight e.toLoc}
   {G k k' : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)} {c c' : GaussianRayAgreement e.w 𝒞 e.s 3} {y : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {F F' : EnvironmentMatrix e}
-theorem eq_of_frame_mul_eq (hSourceSlot : E.SourceSlot D) (f : normProduct.Frame e.s y F) (q : F * criterion_of_coordinate_denominators α = F * criterion_of_coordinate_denominators β) : α = β := Matrix.ext fun i j =>
+theorem eq_of_frame_mul_eq (hSourceSlot : E.SourceSlot D) (f : normProduct.Frame e.s y F) (q : F * ratMatrixToComplex α = F * ratMatrixToComplex β) : α = β := Matrix.ext fun i j =>
   sub_eq_zero.1 (congrFun (hSourceSlot (fun i => α i j - β i j) fun y' m => funext fun l => Complex.ofReal_eq_zero.1 (congrFun (by
     rw [L.complexify_mulVec2, ← L.ad_complexify]
     refine (f.2.2.1 _).1 (funext fun a => ?_) y' m
@@ -31,7 +31,7 @@ theorem lift (m : c ∈ e.𝒜 3) (q : M.Coprime p) {x} (o : c.On2 x y F) :
     (admissible_one2 (Nat.pos_of_ne_zero fun z => (fact_prime (p := p)).ne_one (by simpa [z] using q))) (mem_domain_of_inChart (inChart_of_onChart o)) ((rational_action_one y).symm ▸ o)
 theorem gatherAt (h3 : 3 < p) (q : M.Coprime p) {a : GaussianRayAgreement e.w 𝒞 e.s (3 * M)} {x₀ x z F₀ F₁} (u : IntegralChangeOfBasis P U) (hPLevel : P.a ∈ levelCongruenceSet D p 3)
     (localDataAux : U.a ∈ levelCongruenceSet D p 3) (hOnStart : a.On2 x₀ P.y F₀) (o : a.On2 x y F₁) (n : ResiduallyEqual x₀ x) (s : c.On2 z y F) (s' : c.On2 z U.y F') :
-    ∃ γ ∈ D.level2 3, U.y = translateWitt (castMap2 γ) y ∧ F' * criterion_of_coordinate_denominators (castMap2 γ) = F ∧ congruentModAwayFromP (3 * M) (auxWidth p (castMap2 γ) * P.a) U.a := by
+    ∃ γ ∈ D.level2 3, U.y = translateWitt (castMap2 γ) y ∧ F' * ratMatrixToComplex (castMap2 γ) = F ∧ congruentModAwayFromP (3 * M) (auxWidth p (castMap2 γ) * P.a) U.a := by
   obtain ⟨γ, g, v, w⟩ := ((c.fr _ _ _ s).2.2 _ _).1 s'
   obtain ⟨γ', g', v', w'⟩ := coherent_of_rel h3 u HeckeRelated.refl2 HeckeRelated.refl2 hPLevel localDataAux M
     (Nat.pos_of_ne_zero fun z => (fact_prime (p := p)).ne_one (by simpa [z] using q)) q
@@ -74,7 +74,7 @@ theorem lift_step {rcDatum : forwardStepIntegrality} (rc : baseCase rcDatum e) {
     (n : AsympMonotone (Ideal.span {s}) (e.ι.comp constantCoeff) (ev.comp i)) (n' : ev π ∈ Ideal.span {s}) (hPU : IntegralChangeOfBasis P U) (rulesUPrime : IntegralChangeOfBasis Q U')
     (localDataAux : U.a ∈ levelCongruenceSet D p 3) (hSecondInput3 : U'.a ∈ levelCongruenceSet D p 3) (o : c.On2 (ev.comp (i.comp f)) U.y F) (o' : c'.On2 (ev.comp x) U'.y F') :
     ∃ α, IsBoundedIsogeny D D (p ^ (2 * N)) α ∧ U'.y = translateWitt α U.y ∧ congruentModAwayFromP (3 * M ^ 2) (auxWidth p α * U.a) U'.a ∧
-      (p : ℂ) ^ (2 * N) • (F' * criterion_of_coordinate_denominators α) = intCast_mulVec_eq e ((Y * (k'⁻¹ * frobTwist r.φ₁ 𝔟.G 𝔟.Γ N * k).map i).map ev) * F := by
+      (p : ℂ) ^ (2 * N) • (F' * ratMatrixToComplex α) = intCast_mulVec_eq e ((Y * (k'⁻¹ * frobTwist r.φ₁ 𝔟.G 𝔟.Γ N * k).map i).map ev) * F := by
   have h3 := E.monic_relation_bound
   have hCoprimeSq := q.pow_left 2
   have un : ∀ {P : CoordinateFamily e} {h b}, Frame2 P h b → IsUnit h.det := fun {_ h _} ⟨k, _, _, w⟩ => isUnit_of_mul_isUnit_left (det_mul h k ▸ hEq10 w.1)

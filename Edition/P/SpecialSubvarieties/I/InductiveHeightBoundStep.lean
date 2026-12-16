@@ -13,7 +13,7 @@ noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
 open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] GrowthBounds.E
 variable {g r M R : ℕ}
@@ -28,7 +28,7 @@ structure PointCountHypotheses : Prop where
   good : UniformThetaBoundsAndRelations
   alg : ∀ g M, logT 9 g M → ∀ r 𝔲 (D : AsympMonotone g r M 𝔲), D.HasBoundedAnnihilatingPolynomial
   pair : ∀ g M, logT 9 g M → ∀ r (𝔮 𝔟 ambientLie : Lie (g + r)) uPrime2 (a a' : CoordinateFamily (g + r)), AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 → MixedShimura2.IsAdmissibleExtension 𝔮 a →
-    a' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔟 a → MixedShimura2.IsAdmissibleExtension ambientLie a' → ∀ 𝔲 (D : AsympMonotone g r M 𝔲) (D₁ : AsympMonotone g r M uPrime2), modular_uniform_below_budget g 𝔲 ≤ 𝔟 → IsRatioAlgebraic F.AlgNumbers (D.θ a) (D₁.θ a')
+    a' ∈ MixedShimura2.lieLocus 𝔟 a → MixedShimura2.IsAdmissibleExtension ambientLie a' → ∀ 𝔲 (D : AsympMonotone g r M 𝔲) (D₁ : AsympMonotone g r M uPrime2), modular_uniform_below_budget g 𝔲 ≤ 𝔟 → IsRatioAlgebraic F.AlgNumbers (D.θ a) (D₁.θ a')
 
 theorem level_bound_mono {R' : ℕ} (h : layeredSizeAtMost g r M R) (l : R ≤ R') : layeredSizeAtMost g r M R' := ⟨h.1.trans l, h.2.trans l⟩
 theorem size_params_mono {𝔲 : Sub r} {D : AsympMonotone g r M 𝔲} {R' : ℕ} (h : HasBoundedPresentation D R) (l : R ≤ R') : HasBoundedPresentation D R' :=
@@ -48,7 +48,7 @@ theorem galois_conj_preserves_fiber (G : GeometricAndArithmeticHypotheses) {𝔲
     {𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ)} (h : RankPresentation R 𝒢) {a : Fin μ → ℂ} {σ : ℂ ≃+* ℂ} (s1 : ∀ i, σ (a i) = a i)
     (s2 : σ (seq2 M) = seq2 M) {p p' : CoordinateFamily (g + r)} (c : F.GaloisRelated (siegelBlockMatrices g r) D.θ σ p p') (m : p ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a)
     (mapProp : ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p) : D.complexDimension2 (D.toFamily2 p') = D.complexDimension2 (D.toFamily2 p) ∧ p' ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a ∧
-      ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p' ∧ mem_roots_map_of_eval_eq_zero (D.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (D.θ p) i) := by
+      ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p' ∧ coordinateRatio (D.θ p') = fun i => σ (coordinateRatio (D.θ p) i) := by
   obtain ⟨hFirstCond, hSum8⟩ := ((G.f.hDyadicTheta _ _ _ D.θ D.𝒯 _ _ _ _ D.model al.1).2.2 σ s2).2 p p' c
   obtain ⟨hStep53, hFixedFieldConclusion⟩ := (hSum8 ((σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) fun y h => h).2 _
     ((fiber_defined_by _ _ h le_rfl (K := (σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) s1).closure_subset2 subset_rfl)
@@ -65,8 +65,8 @@ theorem le_pow_of_le_scaled {U : ℕ} (hU : ScaleAtLeast65536 U) {X x : ℝ} (hX
 
 def heightBoundAtDim (g r M s : ℕ) : Prop := ∀ 𝔲 (D : AsympMonotone g r M 𝔲) R, HasBoundedPresentation D R → ∀ μ ≤ R,
   ∀ 𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ), RankPresentation R 𝒢 → ∀ a (d : ℕ) (t : ℝ), ∀ p ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a, 0 ≤ t →
-    heightsBoundedBy a t → extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p))) d → ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p → D.complexDimension2 (D.toFamily2 p) < s →
-    heightsBoundedBy (mem_roots_map_of_eval_eq_zero (D.θ p)) ((d + t + 2) ^ E (600 * s) R)
+    heightsBoundedBy a t → extendedDegree (Sum.elim a (coordinateRatio (D.θ p))) d → ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p → D.complexDimension2 (D.toFamily2 p) < s →
+    heightsBoundedBy (coordinateRatio (D.θ p)) ((d + t + 2) ^ E (600 * s) R)
 
 theorem heightBoundAtDim_succ (H : PointCountHypotheses) (hRelation3 : BoundedRelationPrimeExtension) (iso : LinearDescentOfTrivialTorsionFiber) (polynomial_cut_statement_holds : BoundedThetaChartEquations) (admissible_of_index : LiftedSourceBounds) (hTransfer59 : BoundedLieDecomposition) (hPairExists : BoundedLieCorrespondenceEquations) (lv : logT 9 g M) {s : ℕ}
     (ih : heightBoundAtDim g r M s) : heightBoundAtDim g r M (s + 1) := by
@@ -98,7 +98,7 @@ theorem heightBoundAtDim_succ (H : PointCountHypotheses) (hRelation3 : BoundedRe
     exact (scale2 hDegreeBoundU hTwoLeSum (by positivity) (by nlinarith) (hTowerLeB.trans hBLeU)).trans
       (le_mul_of_one_le_left (by positivity) (by linarith))
   obtain ⟨hFirstCond, hSum8, hStep53, hAuxSpec⟩ := galois_conj_preserves_fiber H.G (al 𝔲 D) h𝒢 s1 s2 powAct hp mapProp
-  have hDegreeAtPPrime : extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p'))) d := (dg.map σ).of_dist_le2 le_rfl fun k h => by
+  have hDegreeAtPPrime : extendedDegree (Sum.elim a (coordinateRatio (D.θ p'))) d := (dg.map σ).of_dist_le2 le_rfl fun k h => by
     rintro (i | i)
     · have : σ (a i) ∈ k := h (.inl i)
       rwa [s1] at this
@@ -196,7 +196,7 @@ theorem heightBoundAtDim_succ (H : PointCountHypotheses) (hRelation3 : BoundedRe
     (Sum.elim a' S.y') (Sum.elim (Sum.elim S.x S.x') S.y) Sum.inr _ _
     (input_of_height_bound H.h0 D2 hHeightMerged (by positivity) (hLeUOfLeTower (GrowthBounds.up c2))) fun I hI constantLift j => S.coordinate_y_mem_ideal hI constantLift j)
   have hHeightY := ratio_heights_le_two_mul H.h0 (x := S.y) (hDegreeSum.of_dist_le2 le_rfl fun k h j => h (.inr j)) fun j => hHeightSum (.inr j)
-  rw [show mem_roots_map_of_eval_eq_zero S.y = _ from (ratios_eq_of_proportional (proportional_normalized hi)).trans hAuxSpec, hTowerCompEq] at hHeightY
+  rw [show coordinateRatio S.y = _ from (ratios_eq_of_proportional (proportional_normalized hi)).trans hAuxSpec, hTowerCompEq] at hHeightY
   have hCastTowerLeU : ((E 5 b : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeUOfLeTower (GrowthBounds.up le_rfl))
   exact fun j => ((logHeight_galois_invariant H.h0 σ _).ge.trans (discriminant_estimates_le_bound hDegreeBoundU hTwoLeSum ((hHeightY j).trans (by gcongr)))).trans fin
 

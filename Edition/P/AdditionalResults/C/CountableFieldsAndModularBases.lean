@@ -21,7 +21,7 @@ set_option maxSynthPendingDepth 3
 namespace EffectiveModularRelations.C
 
 open ModularUnlikelyIntersections ModularFiniteness EffectiveZilberPink MvPolynomial
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 noncomputable section
 
@@ -92,7 +92,7 @@ theorem vars_map_algebraMap {n : ℕ} {hK6 : IntermediateField ℚ ℂ} (G : MvP
   MvPolynomial.vars_map_of_injective (p := G) (RingHom.injective (algebraMap hK6 ℂ))
 
 theorem card_le_trdeg_of_indep2 {n : ℕ} {hK6 : IntermediateField ℚ ℂ} {ξ : Fin n → ℂ} {S : Finset (Fin n)}
-    (h : AlgebraicIndependent hK6 (fun i : S => ξ i)) : S.card ≤ total_degree_aeval_le_sq hK6 ξ := by
+    (h : AlgebraicIndependent hK6 (fun i : S => ξ i)) : S.card ≤ rangeTrDeg hK6 ξ := by
   have h1 : ((S.card : ℕ) : ℕ∞) ≤ ModularFiniteness.growthRate hK6 (Set.range ξ) := by
     unfold ModularFiniteness.growthRate
     calc ((S.card : ℕ) : ℕ∞) = ENat.card S := by simp
@@ -124,7 +124,7 @@ theorem isAlgebraic_adjoin_trans2 {hK6 : IntermediateField ℚ ℂ} {A B : Set �
     (ModularFiniteness.S.AlgebraicMatroidTrdeg.mem_closure_iff_isAlgebraic2 B b).2 (hA b hb)
   exact (AlgebraicIndependent.matroid hK6 ℂ).closure_subset_closure_of_subset_closure h1 ha
 
-theorem isAlgebraic_of_trdeg_zero2 {n : ℕ} {hK6 : IntermediateField ℚ ℂ} {x : Fin n → ℂ} (h : total_degree_aeval_le_sq hK6 x = 0) (i : Fin n) :
+theorem isAlgebraic_of_trdeg_zero2 {n : ℕ} {hK6 : IntermediateField ℚ ℂ} {x : Fin n → ℂ} (h : rangeTrDeg hK6 x = 0) (i : Fin n) :
     IsAlgebraic hK6 (x i) := by
   by_contra hi
   have h1 : AlgebraicIndependent hK6 (fun j : ({i} : Finset (Fin n)) => x j) := by
@@ -159,7 +159,7 @@ theorem isAlgebraic_of_modular_related {n : ℕ} {hK6 : IntermediateField ℚ �
 theorem exists_transcendence_basis_subset3 {n : ℕ} (hK6 : IntermediateField ℚ ℂ) (x : Fin n → ℂ) (T1 : Finset (Fin n))
     (h : ∀ i, IsAlgebraic (IntermediateField.adjoin hK6 (x '' (T1 : Set (Fin n)))) (x i)) :
     ∃ I : Finset (Fin n), I ⊆ T1 ∧ AlgebraicIndependent hK6 (fun i : I => x i) ∧
-      (∀ i, IsAlgebraic (IntermediateField.adjoin hK6 (x '' (I : Set (Fin n)))) (x i)) ∧ I.card = total_degree_aeval_le_sq hK6 x := by
+      (∀ i, IsAlgebraic (IntermediateField.adjoin hK6 (x '' (I : Set (Fin n)))) (x i)) ∧ I.card = rangeTrDeg hK6 x := by
   classical
   obtain ⟨I', hIPrimeSpec2, hIPrimeAux, hIPrimeSpec⟩ := TorusUnlikelyIntersections.hErrorNonneg2.exists_trBasis_subset hK6 ℂ T1 (fun t : T1 => x t)
   let I : Finset (Fin n) := I'.map (Function.Embedding.subtype _)
@@ -285,7 +285,7 @@ theorem optimalLociStatement_of_inputs (hB : KernelExtensionPrimeTrdeg) (hTraceL
       rw [RingHom.mem_ker]
       have h1 := hxq _ (hgs ▸ Ideal.subset_span hg)
       rwa [MvPolynomial.aeval_map_algebraMap] at h1
-  have hDimEq : quotientTranscendenceDegree q = total_degree_aeval_le_sq hK6 x := by
+  have hDimEq : quotientTranscendenceDegree q = rangeTrDeg hK6 x := by
     have h := (hB n hK6 hFieldSpec3 x).2
     rwa [hIdealMap] at h
   let J : Finset (Fin n) := Finset.univ.filter fun i => IsAlgebraic hK6 (x i)
@@ -415,7 +415,7 @@ theorem optimalLociStatement_of_inputs (hB : KernelExtensionPrimeTrdeg) (hTraceL
     by_contra hNonzero
     have h1 := hPairAux Q hQp hpQ (lt_of_le_of_ne hQq hNonzero)
     exact absurd (lt_of_lt_of_le h1 hgd) (lt_irrefl _)
-  have hDimEqXi : quotientTranscendenceDegree q = total_degree_aeval_le_sq hK6 ξ := hQEq ▸ hQDimEq
+  have hDimEqXi : quotientTranscendenceDegree q = rangeTrDeg hK6 ξ := hQEq ▸ hQDimEq
   refine ⟨?_, ?_⟩
   · intro S' hS'
     rcases hD.2.2 S' with hFirstCase | ⟨G, hGNeZero2, hGDeg, hGIrred, hGSpec19⟩

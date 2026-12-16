@@ -38,8 +38,8 @@ theorem exists_shift_invariant_of_basis_change (jac : existsUnitJacobianMinor) {
     ∃ J, shift_invariant_of_le D D' β β' (reindexRat α) J (N ^ 2 * (killingMatrix2 D'.L ℤ).det.natAbs) := by
   obtain ⟨s, e, J, hFirstCond, hSum, hCubic, hEstimate⟩ := jac D D' α N β β' h d hPos13 b b'
   refine ⟨fun y => (J y).det, ⟨h.2.2.2, s⟩, ⟨hFirstCond, hSum, fun f u => (hCubic f u).1⟩, ⟨e, fun s u y m => ?_⟩, fun M k f u => mul_assoc M _ _ ▸ hEstimate M k f u⟩
-  refine .trans ?_ (det_cons_linear_map_cast e (s (reindexRat α y)) (fun j i => posDef_succ_smul_sub_of_form_le D (β i) (s · j) (reindexRat α y)) (J y))
-  simp only [local_constancy_of_analytic_ring, fun j => (hCubic _ (u j)).2 y m]
+  refine .trans ?_ (det_cons_linear_map_cast e (s (reindexRat α y)) (fun j i => directionalDeriv D (β i) (s · j) (reindexRat α y)) (J y))
+  simp only [directionalJetDet, fun j => (hCubic _ (u j)).2 y m]
 
 theorem jacobian_mul_inverse_eq_one {D D' : Datum2} {β β' π π' J J' L L' r M w Δ} {z' : _ → Fin r → ℂ} (t : shift_invariant_of_le D D' β β' π J L) (t' : shift_invariant_of_le D' D β' β π' J' L')
     (i : ∀ y, π' (π y) = y) (e' : CoordinateRankEmbedding D' M w z' Δ) (b : ExpansionTermIndex D' β') : ∀ y ∈ D'.X, J y * J' (π y) = 1 := fun y u => by

@@ -38,7 +38,7 @@ private theorem exists_residue_decomposition {s : ℕ} (hs : s ≠ 0) (x : (Fin 
 
 private theorem certificate_point_eq_scaled_shift (l : CertificatePoint g k) :
     certificatePoint l = ((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint (hBetaLe5.up l) := by
-  rw [certificatePoint, torsion_of_smooth_case, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
+  rw [certificatePoint, scaledShiftPoint, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
 
 private theorem exists_double_certificate_index (k₀ : k ≠ 0) (l : CertificatePoint g k) : ∃ l' : CertificatePoint g k,
     (∃ t, hBetaLe5.up l' = 2 • (hBetaLe5.up l + (8 * k * certificateDenominator g k) • t)) ∧ ∀ {m C} [AddCommGroup C] {Γ}

@@ -125,7 +125,7 @@ theorem dim_flat_tensor_of_split_image (h : s * t = 1) (A : M.Sub ι) {T : (M.to
 theorem dim_map_top_of_left_inverse (h : s * t = 1) : size2 (M := M) (Sub.map t ⊤) = Fintype.card ρ * M.mass2 := by
   rw [dim_map_of_injective t (eq_zero_of_left_inverse_matrix h) ⊤, dim_top]
 
-def doubledModel (M : FiniteRankModel.{0} K) : FiniteRankModel.{0} K := (M.power2 (Fin 2)).of_le_params (1 / 2) (by norm_num)
+def doubledModel (M : FiniteRankModel.{0} K) : FiniteRankModel.{0} K := (M.power2 (Fin 2)).rescale (1 / 2) (by norm_num)
 
 theorem dim_doubled_eq_half_flat (A : (M.toSubmoduleModel.power2 (Fin 2)).Sub ι) : size2 (M := doubledModel M) A = size2 (M := M) (flat A) / 2 :=
   (dimension_rescale (M.power2 (Fin 2)) (1 / 2) _ A).trans (by rw [dimension_power_eq_flat]; push_cast; ring)

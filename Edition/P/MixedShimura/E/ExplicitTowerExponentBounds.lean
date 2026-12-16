@@ -202,7 +202,7 @@ theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : Unipo
   obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.unipotent_lift_conj_and_siegel_action ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
   have tr := fun T (h : MixedShimura2.IsAdmissibleExtension 𝔮 T) => (((F.auxInput6 g r _ (F.auxInput6 g r _ p).1).2.2.2 _ _ (conj_relation_inv d hTransport10)).2.2 T h.1).2.1 h
   obtain ⟨hGen17, le, eq, -⟩ := (hAdmissible42 g r a ad.1).2.2.1 𝔩 (tr a ad).2.1 hWidthBound
-  have mem : ∀ A ∈ projection_zero_of_neg_eigenvector 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hDen5 A v 0 (hGen17.1 A hA) ▸
+  have mem : ∀ A ∈ baseBlockLieSubalgebra 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hDen5 A v 0 (hGen17.1 A hA) ▸
     (hTransport10 _).1 (le ((((F.m1 g r).2.2.2 false _ _ _ hGen17).1 _).2 ⟨0, fun _ => rfl, A, hA, v, hWitness, 0, zero_mem _, rfl⟩))
   refine ⟨q, v₀, _, _, hqPos4, hSpec42, int_matrix_bound_iff.2 (by exact_mod_cast v1), hQBound, p1', hGen17.2.2.1,
     fun A hA => ⟨_, mem A hA 0 (zero_mem _), F.projection_frame _ _ _ _⟩, fun b hb => ?_, fun T h => ?_⟩

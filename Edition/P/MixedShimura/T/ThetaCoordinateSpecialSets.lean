@@ -27,7 +27,7 @@ def IsParabolicInfinitesimal (A : MatrixFamily (g + r) ℚ) : Prop := IsInfinite
 def TorsionMatrixCompatibility (𝔩 : Lie (g + r)) (T : CoordinateFamily (g + r)) : Prop :=
   T ∈ siegelBlockMatrices g r ∧ (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) ∧ ∀ A ∈ 𝔩, inducedMap T * toC A - toC A * inducedMap T ∈ degreeBlock 𝔩
 def IsAdmissibleExtension (𝔥 : Lie (g + r)) (T : CoordinateFamily (g + r)) : Prop := T ∈ siegelBlockMatrices g r ∧ (∀ A ∈ 𝔥, IsParabolicInfinitesimal A) ∧ inducedMap T ∈ degreeBlock 𝔥
-def scheme_bound_of_auxiliary_inputs (𝔩 : Lie (g + r)) (T₀ : CoordinateFamily (g + r)) : Set (CoordinateFamily (g + r)) := {T ∈ siegelBlockMatrices g r | inducedMap T - inducedMap T₀ ∈ degreeBlock 𝔩}
+def lieLocus (𝔩 : Lie (g + r)) (T₀ : CoordinateFamily (g + r)) : Set (CoordinateFamily (g + r)) := {T ∈ siegelBlockMatrices g r | inducedMap T - inducedMap T₀ ∈ degreeBlock 𝔩}
 def hFinMod {G : ℕ} (𝔩 : Lie G) (T : CoordinateFamily G) : ℕ :=
   Module.finrank ℂ (Submodule.span ℂ ((fun A => periodGraphQuotient T * toC A * periodGraphInclusion T) '' (𝔩 : Set (MatrixFamily G ℚ))))
 def partner (T : CoordinateFamily (g + r)) : Lie (g + r) := sInf {𝔥 | inducedMap T ∈ degreeBlock 𝔥}
@@ -51,19 +51,19 @@ def co (M : ℕ) (T : CoordinateFamily (g + r)) (k : PreservesUpper g r M) : ℂ
     k.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then -1 else 0))
 def degree_closure_realization (g r M : ℕ) : Subgroup (SubFamily (g + r)) :=
   Subgroup.closure {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M (act2 γ.1 T))}
-def degree_le_of_bounded_shear {κ κ' : Type} (α : κ' → κ →₀ ℕ) (x : κ → ℂ) (i : κ') : ℂ := (α i).prod fun k e => x k ^ e
-def mul_vec_eq_of_cm_fixed_torsion (o : Option {p : Fin r × Fin r // p.1 ≤ p.2}) (j : Fin r) : ℚ :=
+def monomialMap {κ κ' : Type} (α : κ' → κ →₀ ℕ) (x : κ → ℂ) (i : κ') : ℂ := (α i).prod fun k e => x k ^ e
+def pairIndicator (o : Option {p : Fin r × Fin r // p.1 ≤ p.2}) (j : Fin r) : ℚ :=
   o.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0
 def IsWeightCompatible {M : ℕ} (𝔲 : Sub r) (β β' : PreservesUpper g r M →₀ ℕ) : Prop := β.degree = β'.degree ∧ ∀ S ∈ 𝔲,
-  (β.sum fun k e => (e : ℚ) * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)) = β'.sum fun k e => (e : ℚ) * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)
+  (β.sum fun k e => (e : ℚ) * (pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1)) = β'.sum fun k e => (e : ℚ) * (pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1)
 structure AsympMonotone (g r M : ℕ) (𝔲 : Sub r) where
   n : ℕ
   α : Fin n → PreservesUpper g r M →₀ ℕ
   𝒯 : Finset (Finset (Fin n))
   symm : ∀ S ∈ 𝔲, S.IsSymm
-  model : F.ImportedModel (siegelBlockMatrices g r) (fun T => degree_le_of_bounded_shear α (co M T)) 𝒯
+  model : F.ImportedModel (siegelBlockMatrices g r) (fun T => monomialMap α (co M T)) 𝒯
   sep : ∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r,
-    NonzeroScalarProportional (degree_le_of_bounded_shear α (co M T)) (degree_le_of_bounded_shear α (co M T')) ↔ T' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T)
+    NonzeroScalarProportional (monomialMap α (co M T)) (monomialMap α (co M T')) ↔ T' ∈ orbitSet (degree_closure_realization g r M) (lieLocus (modular_uniform_below_budget g 𝔲) T)
   perm : ∀ π : LayeredIndex g M ≃ LayeredIndex g M, ∀ i, ∃ i', α i' = (α i).mapDomain (Prod.map id π)
   hom : ∀ i i', IsWeightCompatible 𝔲 (α i) (α i')
   gen : ∀ T ∈ siegelBlockMatrices g r, ∀ s : Finset (PreservesUpper g r M →₀ ℕ), (∀ β ∈ s, ∀ β' ∈ s, IsWeightCompatible 𝔲 β β') →
@@ -71,15 +71,15 @@ structure AsympMonotone (g r M : ℕ) (𝔲 : Sub r) where
       ∀ β ∈ s, ∃ j : Fin e → Fin n, β + γ = ∑ l, α (j l)
 namespace AsympMonotone
 variable {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲)
-def θ (T : CoordinateFamily (g + r)) : Fin D.n → ℂ := degree_le_of_bounded_shear D.α (co M T)
+def θ (T : CoordinateFamily (g + r)) : Fin D.n → ℂ := monomialMap D.α (co M T)
 abbrev coordForm := F.coordForm D.θ
 def SpecialSet2 (_ : AsympMonotone g r M 𝔲) (S : Set (CoordinateFamily (g + r))) : Prop :=
-  ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ modular_uniform_below_budget g 𝔲 ≤ 𝔥 ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)
-def toFamily2 (_ : AsympMonotone g r M 𝔲) (T : CoordinateFamily (g + r)) : Set (CoordinateFamily (g + r)) := relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T)
+  ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ modular_uniform_below_budget g 𝔲 ≤ 𝔥 ∧ S = orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)
+def toFamily2 (_ : AsympMonotone g r M 𝔲) (T : CoordinateFamily (g + r)) : Set (CoordinateFamily (g + r)) := orbitSet (degree_closure_realization g r M) (lieLocus (specialHull 𝔲 T) T)
 def KernelTestBounds (_ : AsympMonotone g r M 𝔲) (S : Set (CoordinateFamily (g + r))) (N : ℕ) : Prop :=
-  ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ SizeAtMost2 𝔥 N ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)
-def compare_of_coordinate_dependence (K : Subfield ℂ) (T : CoordinateFamily (g + r)) := F.compare_of_coordinate_dependence (siegelBlockMatrices g r) D.θ K T
-def total_degree_aeval_le_sq (T : CoordinateFamily (g + r)) : ℕ := F.dim (siegelBlockMatrices g r) D.coordForm (D.compare_of_coordinate_dependence F.AlgNumbers T)
+  ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ SizeAtMost2 𝔥 N ∧ S = orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)
+def pointClosureOver (K : Subfield ℂ) (T : CoordinateFamily (g + r)) := F.pointClosureOver (siegelBlockMatrices g r) D.θ K T
+def algebraicCoordinateDimension (T : CoordinateFamily (g + r)) : ℕ := F.dim (siegelBlockMatrices g r) D.coordForm (D.pointClosureOver F.AlgNumbers T)
 def specialDefect (W : Set (CoordinateFamily (g + r))) : ℤ := F.sectionMassDefect (siegelBlockMatrices g r) D.coordForm D.SpecialSet2 W
 def IsOptimalAt (V : Set (CoordinateFamily (g + r))) (T : CoordinateFamily (g + r)) : Prop := F.IsOptimalAt (siegelBlockMatrices g r) D.θ D.toFamily2 V T
 def HasTaggedMatrixLimit (K : Subfield ℂ) (𝒰 : Ultrafilter ℕ) (p : ℕ → CoordinateFamily (g + r)) (q : CoordinateFamily (g + r)) : Prop :=
@@ -97,7 +97,7 @@ structure GaloisThetaTransport2 (σ : ℂ ≃+* ℂ) (T T' : CoordinateFamily (g
     σ (rankStructure T fun i => (y i : ℚ) / N) = κ * rankStructure T' fun i => ((u N' *ᵥ y) i : ℚ) / N
 structure AdmissibleLieDecomposition (𝔮 𝔟 ambientLie : Lie (g + r)) (𝔲 : Sub r) : Prop where
   le : 𝔟 ≤ 𝔮 ∧ 𝔮 ≤ 𝔟.normalizer ∧ ambientLie ≤ 𝔮 ∧ modular_uniform_below_budget g 𝔲 ≤ ambientLie ⊓ 𝔟
-  ex : ∀ T, IsAdmissibleExtension 𝔮 T → ∃ T' ∈ scheme_bound_of_auxiliary_inputs 𝔟 T, IsAdmissibleExtension ambientLie T' ∧ hFinMod (ambientLie ⊓ 𝔟) T' = Module.finrank ℚ 𝔲
+  ex : ∀ T, IsAdmissibleExtension 𝔮 T → ∃ T' ∈ lieLocus 𝔟 T, IsAdmissibleExtension ambientLie T' ∧ hFinMod (ambientLie ⊓ 𝔟) T' = Module.finrank ℚ 𝔲
 def blockIndexEquiv (g₁ r₁ g r : ℕ) : Fin (g₁ + r₁) ⊕ Fin (g + r) ≃ Fin ((g₁ + g) + (r₁ + r)) :=
   ((finSumFinEquiv.symm.sumCongr finSumFinEquiv.symm).trans (Equiv.sumSumSumComm _ _ _ _)).trans
     ((finSumFinEquiv.sumCongr finSumFinEquiv).trans finSumFinEquiv)
@@ -106,7 +106,7 @@ def reindexedBlockDiagonal {g₁ r₁ : ℕ} (s : CoordinateFamily (g₁ + r₁)
 def IsAdmissibleDisc2 (T : ℂ → CoordinateFamily (g + r)) : Prop := IsHolomorphicAtIdentity (partitionEntropy T) ∧ ∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ siegelBlockMatrices g r
 def IsDiagonalUnipotentClass (g r M : ℕ) (𝔲 : Sub r) (V : Set (CoordinateFamily (g + r))) : Prop := ∃ j₀ : Fin r,
   𝔲 = Submodule.span ℚ {single j₀ j₀ 1} ∧
-    V ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) {T ∈ siegelBlockMatrices g r | ∀ j ≠ j₀, ∀ a ≠ Fin.natAdd g j, T a (Fin.natAdd g j) = 0}
+    V ⊆ orbitSet (degree_closure_realization g r M) {T ∈ siegelBlockMatrices g r | ∀ j ≠ j₀, ∀ a ≠ Fin.natAdd g j, T a (Fin.natAdd g j) = 0}
 abbrev SchemeClass := ∀ g r _M : ℕ, Sub r → Set (CoordinateFamily (g + r)) → Prop
 def everyAtom : SchemeClass := fun _ _ _ _ _ => True
 def consistentBlockSum (P : ∀ (g r M : ℕ) (𝔲 : Sub r), AsympMonotone g r M 𝔲 → Prop) : Prop :=
@@ -120,18 +120,18 @@ def TransportPreservesDimension : Prop := ∀ g r σ (T T' : CoordinateFamily (g
   hFinMod (specialHull 𝔲 T') T' = hFinMod (specialHull 𝔲 T) T ∧ IsModularlyIntertwined u (castBlockCommutatorPreimage (specialHull 𝔲 T)) (castBlockCommutatorPreimage (specialHull 𝔲 T'))
 def ThetaModelSpecStatement : Prop := consistentBlockSum fun g r M 𝔲 D => F.Spec (siegelBlockMatrices g r) D.θ D.SpecialSet2 D.toFamily2 D.KernelTestBounds (ex (1 / (2 * M ^ 2))) ∧
   ∀ 𝔥 T, IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
-    F.dim (siegelBlockMatrices g r) D.coordForm (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T
+    F.dim (siegelBlockMatrices g r) D.coordForm (orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T
 def DiscTranscendenceStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (T : ℂ → CoordinateFamily (g + r)) (c₀ : PreservesUpper g r M), IsAdmissibleDisc2 T →
   (∃ t ∈ Metric.ball (0 : ℂ) 1, T t ≠ T 0) → (∀ t ∈ Metric.ball (0 : ℂ) 1, co M (T t) c₀ ≠ 0) →
-  ∃ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (T 0)) ∧
+  ∃ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ lieLocus 𝔩 (T 0)) ∧
     ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy T) → HasTranscendenceDegreeAtMost b (fun t => F.embed2 (co M) c₀ (T t)) → hFinMod 𝔩 (T 0) + 1 ≤ a + b
 def CurveInvarianceStatement : Prop := consistentBlockSum fun g r _ 𝔲 D => ∀ V (T : ℂ → CoordinateFamily (g + r)), F.Closed2 (siegelBlockMatrices g r) D.coordForm V → IsAdmissibleDisc2 T →
   (∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ V) → HasTranscendenceDegreeAtMost 1 (partitionEntropy T) →
-  (∃ t ∈ Metric.ball (0 : ℂ) 1, T t ∉ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (T 0)) → D.IsOptimalAt V (T 0)
+  (∃ t ∈ Metric.ball (0 : ℂ) 1, T t ∉ lieLocus (modular_uniform_below_budget g 𝔲) (T 0)) → D.IsOptimalAt V (T 0)
 def ExceptionalLocusStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (W : Set (CoordinateFamily (g + r))), F.Subvariety2 (siegelBlockMatrices g r) (F.coordForm (co M)) W →
   ∃ (B : Set (CoordinateFamily (g + r))) (h : CoordinateFamily (g + r) → ℂ) (𝔩 : Lie (g + r)), B ⊆ W ∧ h ∈ F.coordForm (co M) ∧ (∃ T ∈ W, h T ≠ 0) ∧
-    (∀ T ∈ W, h T ≠ 0 → T ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) B) ∧
-    (∀ T ∈ B, TorsionMatrixCompatibility 𝔩 T ∧ B ⊆ scheme_bound_of_auxiliary_inputs 𝔩 T ∧ ∀ liePrime, B ⊆ scheme_bound_of_auxiliary_inputs liePrime T → 𝔩 ≤ liePrime) ∧
+    (∀ T ∈ W, h T ≠ 0 → T ∈ orbitSet (degree_closure_realization g r M) B) ∧
+    (∀ T ∈ B, TorsionMatrixCompatibility 𝔩 T ∧ B ⊆ lieLocus 𝔩 T ∧ ∀ liePrime, B ⊆ lieLocus liePrime T → 𝔩 ≤ liePrime) ∧
     ∀ A ∈ 𝔩, ∃ (n : ℕ) (c : Fin n → ℚ) (γ : Fin n → SubFamily (g + r)),
       (∀ i, γ i ∈ degree_closure_realization g r M ∧ ∀ T ∈ B, act2 (γ i).1 T ∈ B) ∧ ∀ Y, IsParabolicInfinitesimal Y →
         A * Y - Y * A = ∑ i, c i • (intToRat (γ i).1 * Y * intToRat (γ i)⁻¹.1 - Y)
@@ -145,15 +145,15 @@ def SL : Prop := ∀ g r (𝔮 𝔟 : Lie (g + r)) (𝔲 : Sub r) T, IsAdmissibl
   ∃ ambientLie uPrime2, 𝔲 ≤ uPrime2 ∧ AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 ∧ ((∀ A ∈ 𝔮, ∀ B ∈ 𝔮, IsNilpotent A → IsNilpotent B → castBlock A = 0 →
     castBlock B = 0 → A * B - B * A ∈ modular_uniform_below_budget g 𝔲) → uPrime2 = 𝔲)
 def boundedThetaComparisonData : Prop := consistentBlockSum fun g r M 𝔲 D => ∀ (𝔮 : Lie (g + r)) (𝒰 : Ultrafilter ℕ) (p : ℕ → CoordinateFamily (g + r)) (z : ℕ),
-  modular_uniform_below_budget g 𝔲 ≤ 𝔮 → 0 < z → (∀ m, IsAdmissibleExtension 𝔮 (p m) ∧ D.total_degree_aeval_le_sq (p m) = z) → ∃ 𝔟 q, modular_uniform_below_budget g 𝔲 ≤ 𝔟 ∧ 𝔟 ≤ 𝔮 ∧
+  modular_uniform_below_budget g 𝔲 ≤ 𝔮 → 0 < z → (∀ m, IsAdmissibleExtension 𝔮 (p m) ∧ D.algebraicCoordinateDimension (p m) = z) → ∃ 𝔟 q, modular_uniform_below_budget g 𝔲 ≤ 𝔟 ∧ 𝔟 ≤ 𝔮 ∧
     IsAdmissibleExtension (𝔮 ⊓ 𝔟.normalizer) q ∧ D.HasTaggedMatrixLimit F.AlgNumbers 𝒰 p q ∧ Module.finrank ℚ 𝔲 < hFinMod 𝔟 q ∧
-    ∀ ambientLie uPrime2 (D₁ : AsympMonotone g r M uPrime2), AdmissibleLieDecomposition (𝔮 ⊓ 𝔟.normalizer) 𝔟 ambientLie uPrime2 → ∃ (a a' : ℕ → CoordinateFamily (g + r)), ∃ q' ∈ scheme_bound_of_auxiliary_inputs 𝔟 q,
-      IsAdmissibleExtension ambientLie q' ∧ D₁.HasTaggedMatrixLimit F.AlgNumbers 𝒰 a' q' ∧ ∀ᶠ m in (𝒰 : Filter ℕ), D.compare_of_coordinate_dependence F.AlgNumbers (a m) = D.compare_of_coordinate_dependence F.AlgNumbers (p m) ∧
-        a' m ∈ scheme_bound_of_auxiliary_inputs 𝔟 (a m) ∧ TorsionMatrixCompatibility 𝔟 (a m) ∧ IsAdmissibleExtension ambientLie (a' m) ∧ D₁.total_degree_aeval_le_sq (a' m) = 0 ∧
-        hFinMod 𝔟 q + D₁.total_degree_aeval_le_sq q' + z ≤ hFinMod (𝔟 ⊓ specialHull 𝔲 (a m)) (a m) + D.total_degree_aeval_le_sq q
+    ∀ ambientLie uPrime2 (D₁ : AsympMonotone g r M uPrime2), AdmissibleLieDecomposition (𝔮 ⊓ 𝔟.normalizer) 𝔟 ambientLie uPrime2 → ∃ (a a' : ℕ → CoordinateFamily (g + r)), ∃ q' ∈ lieLocus 𝔟 q,
+      IsAdmissibleExtension ambientLie q' ∧ D₁.HasTaggedMatrixLimit F.AlgNumbers 𝒰 a' q' ∧ ∀ᶠ m in (𝒰 : Filter ℕ), D.pointClosureOver F.AlgNumbers (a m) = D.pointClosureOver F.AlgNumbers (p m) ∧
+        a' m ∈ lieLocus 𝔟 (a m) ∧ TorsionMatrixCompatibility 𝔟 (a m) ∧ IsAdmissibleExtension ambientLie (a' m) ∧ D₁.algebraicCoordinateDimension (a' m) = 0 ∧
+        hFinMod 𝔟 q + D₁.algebraicCoordinateDimension q' + z ≤ hFinMod (𝔟 ⊓ specialHull 𝔲 (a m)) (a m) + D.algebraicCoordinateDimension q
 def uniformLevelBound (cls : SchemeClass) : Prop := consistentBlockSum fun g r M 𝔲 D => ∀ (𝒰 : Ultrafilter ℕ) (p : ℕ → CoordinateFamily (g + r)) q,
-  (∀ m, p m ∈ siegelBlockMatrices g r) → D.HasTaggedMatrixLimit F.AlgNumbers 𝒰 p q → cls g r M 𝔲 (D.compare_of_coordinate_dependence F.AlgNumbers q) →
-    ∀ᶠ m in (𝒰 : Filter ℕ), D.specialDefect (D.compare_of_coordinate_dependence F.AlgNumbers q) ≤ D.specialDefect (D.compare_of_coordinate_dependence F.AlgNumbers (p m))
+  (∀ m, p m ∈ siegelBlockMatrices g r) → D.HasTaggedMatrixLimit F.AlgNumbers 𝒰 p q → cls g r M 𝔲 (D.pointClosureOver F.AlgNumbers q) →
+    ∀ᶠ m in (𝒰 : Filter ℕ), D.specialDefect (D.pointClosureOver F.AlgNumbers q) ≤ D.specialDefect (D.pointClosureOver F.AlgNumbers (p m))
 def ThetaWellDefinednessAndFiniteness (cls : SchemeClass) : Prop := consistentBlockSum fun g r M 𝔲 D => ∀ V, F.Subvariety2 (siegelBlockMatrices g r) D.coordForm V → cls g r M 𝔲 V →
   {W | F.Optimal2 (siegelBlockMatrices g r) D.coordForm D.SpecialSet2 V W}.Finite
 
@@ -161,7 +161,7 @@ def LargeGaloisOrbitStatement (cls : SchemeClass) : Prop := consistentBlockSum f
   ex (1 / (2 * M ^ 2)) ∈ E → F.Closed2 (siegelBlockMatrices g r) (F.formsOver D.θ E) V → cls g r M 𝔲 V → ∃ c k : ℕ,
     ∀ d, ∀ p ∈ V, F.BoundedAlgebraicDegree E d (D.θ p) → ¬ D.IsOptimalAt V p → D.KernelTestBounds (D.toFamily2 p) (c * d ^ k) ∨
       ∃ (σ : ℂ ≃+* ℂ) (p' : CoordinateFamily (g + r)) (𝔫 : Lie (g + r)), (∀ y ∈ E, σ y = y) ∧ F.GaloisRelated (siegelBlockMatrices g r) D.θ σ p p' ∧
-        TorsionMatrixCompatibility 𝔫 p' ∧ modular_uniform_below_budget g 𝔲 ≤ 𝔫 ∧ scheme_bound_of_auxiliary_inputs 𝔫 p' ⊆ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p') p' ∧ Module.finrank ℚ 𝔲 < hFinMod 𝔫 p' ∧ SizeAtMost2 𝔫 c
+        TorsionMatrixCompatibility 𝔫 p' ∧ modular_uniform_below_budget g 𝔲 ≤ 𝔫 ∧ lieLocus 𝔫 p' ⊆ lieLocus (specialHull 𝔲 p') p' ∧ Module.finrank ℚ 𝔲 < hFinMod 𝔫 p' ∧ SizeAtMost2 𝔫 c
 def frameExistence2 : Prop := (LargeGaloisOrbitStatement IsDiagonalUnipotentClass → JacobiOptimalityStatement) ∧ (LargeGaloisOrbitStatement everyAtom → MixedOptimalityStatement ∧ JacobiOptimalityStatement)
 
 theorem closed_siegel_eq {A : Type} : @MixedShimura2.Closed2 A = @F.Closed2 A := rfl

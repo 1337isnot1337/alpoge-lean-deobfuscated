@@ -22,15 +22,15 @@ structure AdmissibleMixedFamily (h : MvPolynomial d ℂ) (S : Set (ParameterFibe
   mem : ∀ p ∈ S, sym p.2.1 ∈ siegelBlockMatrices g r
   tagCoordMap : ∀ β, Lift h S β → ∃ C : ℝ, ∀ u ∈ upperHalf, ∀ i j, |(hSignSq (sym (β u).2.1) i j).im| ≤ C * (1 + u.im)
 def IsCoordinateModel {h : MvPolynomial d ℂ} {S : Set (ParameterFiberPair (g + r) d e)} {Γ : Subgroup (SubFamily (g + r))} (X : MixedPeriodModel h S Γ g r) : Prop :=
-  (∀ x, X.pr x = projective_chart_result_of_embedding (tau2 (sym x)) ∧ X.v x = lowerUnit (sym x) ∧ X.s₁ x = (hSignSq (sym x)).map re ∧ X.s₂ x = (hSignSq (sym x)).map im) ∧
-  ∀ γ : Γ, (X.π γ).1 = castBlock γ.1.1 ∧ intToRat γ.1.1 = group_compatibility_of_lifts (repMatrix ℚ (X.π γ)) (X.b γ) (X.c γ)
+  (∀ x, X.pr x = upperTriangularCoords (tau2 (sym x)) ∧ X.v x = lowerUnit (sym x) ∧ X.s₁ x = (hSignSq (sym x)).map re ∧ X.s₂ x = (hSignSq (sym x)).map im) ∧
+  ∀ γ : Γ, (X.π γ).1 = castBlock γ.1.1 ∧ intToRat γ.1.1 = jacobiBlockMatrix (repMatrix ℚ (X.π γ)) (X.b γ) (X.c γ)
 def SequenceQuotientData (Γ : Subgroup (SubFamily (g + r))) (A : MatrixFamily (g + r) ℚ) : Prop := ∃ (n : ℕ) (c : Fin n → ℚ) (γ : Fin n → SubFamily (g + r)),
   (∀ i, γ i ∈ Γ) ∧ ∀ Y, IsParabolicInfinitesimal Y → A * Y - Y * A = ∑ i, c i • (intToRat (γ i).1 * Y * intToRat (γ i)⁻¹.1 - Y)
 structure MinimalLieData (B : Set (CoordinateFamily (g + r))) (Γ : Subgroup (SubFamily (g + r))) (𝔩 : Lie (g + r)) (𝔫 : Lie g) : Prop where
-  left_combined_of_linear_input : ∀ T ∈ B, MixedShimura2.TorsionMatrixCompatibility 𝔩 T ∧ B ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ∧ IsMinimalLie 𝔫 (tau2 T) ∧ ∀ T' ∈ B, tau2 T' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔫 (tau2 T)
+  left_combined_of_linear_input : ∀ T ∈ B, MixedShimura2.TorsionMatrixCompatibility 𝔩 T ∧ B ⊆ MixedShimura2.lieLocus 𝔩 T ∧ IsMinimalLie 𝔫 (tau2 T) ∧ ∀ T' ∈ B, tau2 T' ∈ Siegel2.lieLocus 𝔫 (tau2 T)
   span : ∀ A ∈ 𝔩, SequenceQuotientData Γ A
   shape : ∃ (v₀ : IsPowerProductForm g r ℚ) (s₀ : ReducedFourVertexData r ℚ) (B₁ : Submodule ℚ (IsPowerProductForm g r ℚ)) (L : Sub r), s₀.IsSymm ∧ IsSplitGadget 𝔫 B₁ L ∧
-    HasBoundedDuplicationModel (group_compatibility_of_lifts 1 v₀ s₀) (mk false 𝔫 B₁ L) 𝔩
+    HasBoundedDuplicationModel (jacobiBlockMatrix 1 v₀ s₀) (mk false 𝔫 B₁ L) 𝔩
   exists_pth_power_decomp : ∀ a ∈ 𝔫, a ∈ minimalBreakpoints (𝔫 : Set (MatrixFamily g ℚ))
   exists_stabilize_of_monotone : ∀ γ ∈ Γ, FixesLowVectors γ ∧ (∀ T ∈ B, act2 γ.1 T ∈ B) ∧ HasBoundedDuplicationModel (intToRat (castBlock γ.1)) 𝔫 𝔫
   least : ∀ 𝔪 : Lie g, (∀ T ∈ B, ∀ T' ∈ B, hcLe2 (tau2 T') - hcLe2 (tau2 T) ∈ project2 𝔪) → 𝔫 ≤ 𝔪
@@ -49,7 +49,7 @@ def Upper (𝔫 : Lie g) (A : MatrixFamily (g + r) ℂ) : Prop := ∃ a v S, IsI
   (∀ z : MatrixFamily g ℚ, (∀ b ∈ 𝔫, z * b = b * z) → a * MixedShimura2.toC z = MixedShimura2.toC z * a) ∧ ∀ b ∈ MixedShimura2.degreeBlock 𝔫, a * b - b * a ∈ MixedShimura2.degreeBlock 𝔫
 end
 
-def GrowthDataFromUniform : Prop := ∀ (g r : ℕ) (x : Point3 (g + r)), sym x ∈ siegelBlockMatrices g r → AnalyticAt ℂ (fun y => projective_chart_result_of_embedding (tau2 (sym y))) x ∧
+def GrowthDataFromUniform : Prop := ∀ (g r : ℕ) (x : Point3 (g + r)), sym x ∈ siegelBlockMatrices g r → AnalyticAt ℂ (fun y => upperTriangularCoords (tau2 (sym y))) x ∧
   matrixAnalyticOn ℝ (fun y => lowerUnit (sym y)) {x} ∧ matrixAnalyticOn ℝ (fun y => (hSignSq (sym y)).map re) {x} ∧ matrixAnalyticOn ℝ (fun y => (hSignSq (sym y)).map im) {x} ∧
   ∀ z, hNoPrimeFactor ℝ (fun y => lowerUnit (sym y)) x (I • z) = -(hcLe2 (tau2 (sym x)) * hNoPrimeFactor ℝ (fun y => lowerUnit (sym y)) x z) ∧
     hNoPrimeFactor ℝ (fun y => (hSignSq (sym y)).map im) x (I • z) = hNoPrimeFactor ℝ (fun y => (hSignSq (sym y)).map re) x z -
@@ -64,17 +64,17 @@ def MinimalLieDataExists : Prop := ∀ (g r : ℕ) (d e : Type) [Fintype d] [Fin
   AdmissibleMixedFamily h S Γ → ∃ 𝔩 𝔫, MinimalLieData ((fun p => sym p.2.1) '' S) Γ 𝔩 𝔫
 def MinimalLieDataFromInputs : Prop := GramDeterminantBounds → LieDomainTransportByIsomorphism → LieBlockAlgebraStatement → JacobiGroupLiftStatement → MixedCoordinateStatement → ComplexStructureEquivariance → ConjugationTransportStatement → UnipotentDecompositionStatement → ActionCocycleIdentities → CanonicalHeightBoundForInducedHom → MinimalLieSubalgebraCriterion → ApproximationRationality → MonodromyNormalizesLieAlgebra → CoordinateModelExists → hWLe3 → hPowDiv2 →
   ModPSpanWitness → MinimalLieDataExists
-def MinimalLieAlgebraLeast : Prop := ∀ (g r : ℕ) (B : Set (CoordinateFamily (g + r))) Γ 𝔩 𝔫, MinimalLieData B Γ 𝔩 𝔫 → ∀ T ∈ B, ∀ liePrime, B ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs liePrime T → 𝔩 ≤ liePrime
+def MinimalLieAlgebraLeast : Prop := ∀ (g r : ℕ) (B : Set (CoordinateFamily (g + r))) Γ 𝔩 𝔫, MinimalLieData B Γ 𝔩 𝔫 → ∀ T ∈ B, ∀ liePrime, B ⊆ MixedShimura2.lieLocus liePrime T → 𝔩 ≤ liePrime
 def MinimalityFromInputs2 : Prop := GramDeterminantBounds → hCoordBounds → LieDomainTransportByIsomorphism → LieBlockAlgebraStatement → JacobiGroupLiftStatement → ComplexStructureEquivariance → ConjugationTransportStatement → UnipotentDecompositionStatement → MinimalLieAlgebraLeast
 def GermExistenceStatement : Prop := ∀ (g r : ℕ) (𝔩 : Lie (g + r)) (T : CoordinateFamily (g + r)),
   (∀ (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ) (S : Set (ParameterFiberPair (g + r) d e)) Γ, AdmissibleMixedFamily h S Γ →
-    (∃ w0 σ, ContinuousAt σ w0 ∧ ∀ᶠ w in 𝓝 w0, (w, σ w) ∈ S ∧ sym (σ w).1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T) →
-      ∀ q ∈ S, sym q.2.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T) ∧
+    (∃ w0 σ, ContinuousAt σ w0 ∧ ∀ᶠ w in 𝓝 w0, (w, σ w) ∈ S ∧ sym (σ w).1 ∈ MixedShimura2.lieLocus 𝔩 T) →
+      ∀ q ∈ S, sym q.2.1 ∈ MixedShimura2.lieLocus 𝔩 T) ∧
   ∀ (α : ℂ → Point3 (g + r)) (Δ : Set ℂ), IsPreconnected Δ → AnalyticOnNhd ℂ α Δ → (∀ u ∈ Δ, sym (α u) ∈ siegelBlockMatrices g r) →
-    ∀ u ∈ Δ, (∀ᶠ t in 𝓝 u, sym (α t) ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T) → ∀ t ∈ Δ, sym (α t) ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T
+    ∀ u ∈ Δ, (∀ᶠ t in 𝓝 u, sym (α t) ∈ MixedShimura2.lieLocus 𝔩 T) → ∀ t ∈ Δ, sym (α t) ∈ MixedShimura2.lieLocus 𝔩 T
 def GermPropagationFromInputs : Prop := hJCube → IdentityPrincipleOnCover → ComplexStructureEquivariance → GrowthDataFromUniform → GermExistenceStatement
 def GaloisEquivarianceOfCharpoly : Prop := ∀ (g r : ℕ) (𝔩 : Lie (g + r)) (α : ℂ → Point3 (g + r)), AnalyticAt ℂ α 0 →
-  (∀ᶠ t in 𝓝 0, sym (α t) ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 (sym (α 0))) → sym (deriv α 0) ∈ eval_smul_of_homogeneous 𝔩 (sym (α 0))
+  (∀ᶠ t in 𝓝 0, sym (α t) ∈ MixedShimura2.lieLocus 𝔩 (sym (α 0))) → sym (deriv α 0) ∈ lieTangentSubspace 𝔩 (sym (α 0))
 def TangentInLieFromInputs : Prop := hJCube → ComplexStructureEquivariance → GrowthDataFromUniform → GaloisEquivarianceOfCharpoly
 def CommutationCriterion : Prop := ∀ (g r : ℕ) (B : Set (CoordinateFamily (g + r))) Γ 𝔩 𝔫, MinimalLieData B Γ 𝔩 𝔫 → B.Nonempty → ∀ γ ∈ Γ,
   CongruentMod 4 (castBlock γ.1) 1 ∨ CongruentMod 4 (castBlock γ.1) (-1) → IsTrivialOn (castBlock (repMatrix ℂ γ)) 𝔫

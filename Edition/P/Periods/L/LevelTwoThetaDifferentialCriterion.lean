@@ -28,7 +28,7 @@ private theorem differentiable_thetaLevel_two (h : CellAssignment Ω) : Differen
 
 theorem theta_level_two_lattice_property (h : CellAssignment Ω) : IsProjectiveLatticeEmbedding (thetaLevel 2 Ω) (periodLattice3 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  have e : ∀ a, thetaLevel 2 Ω (P a) = ex (-((2 : ℕ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))) • mul_vec_eq_of_cm_fixed_torsion 2 Ω a := fun a => by
+  have e : ∀ a, thetaLevel 2 Ω (P a) = ex (-((2 : ℕ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))) • scaledTranslatedThetaChar 2 Ω a := fun a => by
     rw [h.shifted_eq_exp_smul, smul_smul, ← ex_add2, neg_add_cancel, ex_zero2, one_smul, hP]
   refine ⟨differentiable_thetaLevel_two h, fun z => ?_, fun _ _ _ => h.eq_zero_of_fderiv_levelTwo_proportional, fun z w => ?_,
     P '' Metric.closedBall 0 1, (isCompact_closedBall 0 1).image P.continuous, fun z => ?_⟩
@@ -62,7 +62,7 @@ theorem theta_level_two_lattice_property (h : CellAssignment Ω) : IsProjectiveL
 theorem exists_scale_theta_level_two (h : CellAssignment Ω) (a : V (Fin g)) :
     ∃ c : ℂ, c ≠ 0 ∧ trivialAbelianVariety 2 Ω ((2 : ℝ) • a) = c • thetaLevel 2 Ω (remaining_condition Ω a) := by
   refine ⟨_, ex_ne_zero2 _, Eq.trans (funext fun b => ?_) (h.shifted_eq_exp_smul 2 a)⟩
-  rw [theta_const_eq_translate h, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat]
+  rw [theta_const_eq_translate h, Transcendence.K.scaledTranslatedThetaChar, Nat.cast_ofNat]
 
 private theorem exists_kernel_of_maximal_minors_zero {α β : Type} [Fintype α] [Fintype β] [DecidableEq β] {A : Matrix α β ℂ}
     (h : ∀ I : β → α, (A.submatrix I id).det = 0) : ∃ v ≠ 0, A *ᵥ v = 0 := by
@@ -117,7 +117,7 @@ theorem level_two_tangent_criterion (g : ℕ) : TangentDeterminantNonzero g 2 :=
   have hENeZero : E ≠ 0 := ex_ne_zero2 _
   have hn : ∀ b, jetMatrix 2 Ω a b none = E * thetaLevel 2 Ω z b := fun b => by
     have e := congrFun (h.shifted_eq_exp_smul 2 ((2 : ℝ)⁻¹ • a)) b
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero, ← theta_const_eq_translate h, periodMap_smul, Prod.smul_fst,
+    rw [Transcendence.K.scaledTranslatedThetaChar, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero, ← theta_const_eq_translate h, periodMap_smul, Prod.smul_fst,
       complexify_smul] at e
     rw [hz, hE]
     refine e.trans ?_

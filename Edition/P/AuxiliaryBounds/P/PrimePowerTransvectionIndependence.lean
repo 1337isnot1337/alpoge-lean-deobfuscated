@@ -68,7 +68,7 @@ theorem transvection_nondegenerate_and_indep {c cF : ℕ} {w : Setup2 L} {sc : I
     Uniform2 (fun o α => coordFamily2 α o) ∧
       Indep (residueLiftMap p (coordFamily2 α₀)) (fun o => (X o, fun α : {α // α ≠ α₀} => coordFamily2 α o)) := by
   set W : SampleDomain → ((α : {α // α ≠ α₀}) → ResidueVector w.D (N α)) := fun o α => coordFamily2 α o
-  set b := w.right_independent_of_basis_change 1
+  set b := w.galoisConjugateBasis 1
   have hW := (nondegenerate_pair_iff.1 hU).1
   have hXWYNondeg : Uniform2 (pair2 X (pair2 W Y)) := by
     have := Locality.nondegenerate_comp_equiv hU

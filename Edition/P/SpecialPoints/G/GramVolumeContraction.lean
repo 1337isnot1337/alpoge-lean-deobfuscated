@@ -88,7 +88,7 @@ theorem center2 : contractionFromAdmissibility := fun _ castMap2 D t P R c d β 
     rw [← f, coord_cayley_eq_residue h k] at t
     obtain rfl : ρ a = b := (congrArg (fun v i => re (v i)) t.symm).trans (residue_re_eq _ b)
     obtain ⟨u, w⟩ := (ch.pt 0 (mem_ball_self one_pos)).2.2 a o
-    rw [ch.jet_block_map_eq_top.1, derivation_div_self_sub, e, zero_sub, norm_neg] at u w
+    rw [ch.jet_block_map_eq_top.1, domainSeparation, e, zero_sub, norm_neg] at u w
     have w' := le_of_sq_le_sq_nonneg4 w
     refine ⟨k, f.symm, w', le_of_sq_le_sq_nonneg4 (u.trans ?_)⟩
     have a1 := map_add_le_add N ((2 : ℝ) • ad D.L ℝ (ρ a) *ᵥ D.y₀) (ad D.L ℝ (ρ a) *ᵥ (twistedBlock D.L D.y₀ (ρ a) - D.y₀))

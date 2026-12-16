@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.ModPFrobenius.hSqLeCube
 open Matrix Complex Filter Topology PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius.IsIntegralAutomorph
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 variable {D : Datum2} {𝔱 : RationalSubspace D.n} (ρ : firstRadius D 𝔱) {g : SquareMatrix D.n ℂ} {T : AuxiliaryBounds}
 
 theorem det_eq_prod_eigen {ι : Type} [Fintype ι] {n : ℕ} (e : Module.Basis ι ℂ (Vec2 n ℂ)) {A : SquareMatrix n ℂ} {d : ι → ℂ}
@@ -127,7 +127,7 @@ theorem theta_tangent_eq_zero_of_proportional {M : ℕ} {κ : Type} [Fintype κ]
   exact n1 this
 end
 theorem degree4 (o : TorsionExponents T D) (y : D.y₀ ∈ project2 𝔱) {δ} (fx : ∀ a ∈ 𝔱, o.mat δ *ᵥ a = a) : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D ((o.mat δ).map Rat.cast) ∧
-    harm D.L (criterion_of_coordinate_denominators (o.mat δ)) ∧ translateWitt (o.mat δ) D.y₀ = D.y₀ ∧ ∀ i, ∃ l : ℂ, criterion_of_coordinate_denominators (o.mat δ) *ᵥ ρ.e i = l • ρ.e i := by
+    harm D.L (ratMatrixToComplex (o.mat δ)) ∧ translateWitt (o.mat δ) D.y₀ = D.y₀ ∧ ∀ i, ∃ l : ℂ, ratMatrixToComplex (o.mat δ) *ᵥ ρ.e i = l • ρ.e i := by
   obtain ⟨_, -, a, -⟩ := (o.inj.2 _).1 ⟨δ, rfl⟩
   have r := heightSubmodule.P.hZero5 ⟨(rank_of_isUnit _ ((Group.isUnit δ).map o.mat)).trans (Fintype.card_fin _), rfl, a⟩
   have s := (LinearGroup.Ab.automorphism_map_of_real r.1).2
@@ -174,7 +174,7 @@ theorem torsion_statement_of_inputs (ch : N.BoundedFrobeniusPrime) (idealUnit : 
       rfl
     rw [hPsiZeroEq, neg_mul, eq_neg_iff_add_eq_zero, add_comm, ← h (e.symm (Fin.cons b μ)), congrArg (d _) (pi_eq_sum_univ' c), map_sum]
     simp only [map_smul, v1, smul_eq_mul]
-  have hMatMapMul : ∀ a b, criterion_of_coordinate_denominators (o.mat (a * b)) = criterion_of_coordinate_denominators (o.mat a) * criterion_of_coordinate_denominators (o.mat b) := fun a b => by
+  have hMatMapMul : ∀ a b, ratMatrixToComplex (o.mat (a * b)) = ratMatrixToComplex (o.mat a) * ratMatrixToComplex (o.mat b) := fun a b => by
     rw [map_mul]; exact Matrix.map_mul (f := Rat.castHom ℂ)
   obtain ⟨r, a, haSpec, h⟩ := degree4 ρ o one.1.1.2.2 fx
   choose l hl using h
@@ -190,7 +190,7 @@ theorem torsion_statement_of_inputs (ch : N.BoundedFrobeniusPrime) (idealUnit : 
     have k : ∀ᶠ u in 𝓝 0, T.ev (t • o.sec (ψ u)) (Φ f) = T.ev (t • o.sec (ψ (A u))) f :=
       (hψ.and ((A.continuous.tendsto' 0 0 (map_zero A)).eventually hψ)).mono fun u b => by
         have := heightSubmodule.Q.coord_mulVec r.1 D.y₀ (ψ u)
-        rw [show _ *ᵥ D.y₀ = _ from haSpec, show ((o.mat δ).map Rat.cast).map ofReal = criterion_of_coordinate_denominators (o.mat δ) from heightSubmodule.P.realMatrix_map_ofReal2 (o.mat δ), b.1.2, hΛ, mulVec_sum,
+        rw [show _ *ᵥ D.y₀ = _ from haSpec, show ((o.mat δ).map Rat.cast).map ofReal = ratMatrixToComplex (o.mat δ) from heightSubmodule.P.realMatrix_map_ofReal2 (o.mat δ), b.1.2, hΛ, mulVec_sum,
           Finset.sum_congr rfl fun i _ => by rw [mulVec_smul, hl, smul_smul, mul_comm, ← hA], ← hΛ, ← b.2.2] at this
         rw [p, mv _ b.1.1, ← inj ch idealUnit (r.2 _ b.1.1) b.2.1 this, translateWitt]
     have h := hd f

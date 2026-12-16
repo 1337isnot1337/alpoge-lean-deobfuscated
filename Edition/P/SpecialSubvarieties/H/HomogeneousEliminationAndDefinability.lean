@@ -117,11 +117,11 @@ theorem htSpec (fx : GrowthBounds.IsTrivialOn) (f : hErrorNonneg2.Frame) (G : Ge
     simp only [Fintype.card_prod, Fintype.card_fin]
     have := A.le.2
     repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound
-  obtain ⟨e, e1, cut⟩ : ∃ e ≤ GrowthBounds.E 33 R, GrowthBounds.IsCutOutByHomogeneousEquations (siegelBlockMatrices g r) (MixedShimura2.co M) Set.univ e (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T)) := by
+  obtain ⟨e, e1, cut⟩ : ∃ e ≤ GrowthBounds.E 33 R, GrowthBounds.IsCutOutByHomogeneousEquations (siegelBlockMatrices g r) (MixedShimura2.co M) Set.univ e (orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔥 T)) := by
     obtain ⟨_, hFbProp⟩ := (fb.hDefMatrix g r M _ _ hGo.good).1
     obtain ⟨D, ε, d1, d2⟩ := ProjectiveTransfer.exists_linear_coordinate_family l.hMatrixInput hFbGood hFbProp
     have n1 : D.n ≤ GrowthBounds.E 1 R := (Fintype.card_fin _).ge.trans ((Fintype.card_congr ε).trans_le hCardLeE)
-    have sp : D.SpecialSet2 (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T)) := ⟨𝔥, T, h, LieSubalgebra.lieSpan_le.2 (by
+    have sp : D.SpecialSet2 (orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔥 T)) := ⟨𝔥, T, h, LieSubalgebra.lieSpan_le.2 (by
       rintro _ ⟨S, rfl, rfl⟩; simp), rfl⟩
     obtain ⟨𝒢, g1, g2⟩ := ZilberPink3.A.hShiftPartition fx D.model ((al g M hLvSix r ⊥ D).1.sub _ sp).1 (ω := GrowthBounds.E 32 R)
       (GrowthBounds.le_E_succ_of_Le (k := 31) hR (by rw [Fintype.card_fin]; have := GrowthBounds.up (k := 31) n1; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)) fun c => ((dg g M (lo 7 (by norm_num)) r ⊥ D _
@@ -139,7 +139,7 @@ theorem htSpec (fx : GrowthBounds.IsTrivialOn) (f : hErrorNonneg2.Frame) (G : Ge
   have hMonoN : ∀ {m n : Type} {U : Submodule ℚ (Matrix m n ℚ)} {N N' : ℕ}, SpannedByBounded U N → N ≤ N' → SpannedByBounded U N' := fun h e =>
     h.trans (Submodule.span_mono fun A ⟨x, B, y, z⟩ => ⟨x, B, fun i j => (y i j).trans (Nat.cast_le.2 e), z⟩)
   have mv : ∀ (𝔨 : Lie (g + r)) T, MixedShimura2.IsAdmissibleExtension 𝔨 T → SizeAtMost2 𝔨 R → ∃ γ 𝔩, FixesLowVectors γ ∧ IsReducedMixedPoint c (act2 γ.1 T) ∧ SizeAtMost2 𝔩 R ∧
-      MixedShimura2.IsAdmissibleExtension 𝔩 (act2 γ.1 T) ∧ act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T = MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 (act2 γ.1 T) := fun 𝔨 T h sz => by
+      MixedShimura2.IsAdmissibleExtension 𝔩 (act2 γ.1 T) ∧ act2 γ.1 '' MixedShimura2.lieLocus 𝔨 T = MixedShimura2.lieLocus 𝔩 (act2 γ.1 T) := fun 𝔨 T h sz => by
     obtain ⟨γ, i, m⟩ := (l.hSymmetricInput g r).2.2.2.2.2.2 c red T h.1
     obtain ⟨𝔩, powAct⟩ := exists_conjugate_lie2 G γ 𝔨
     obtain ⟨t1, -, t2⟩ := eq_zero_of_posDef_adjoint_trace G l i powAct

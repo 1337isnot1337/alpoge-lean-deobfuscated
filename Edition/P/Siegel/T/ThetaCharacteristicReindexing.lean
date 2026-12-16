@@ -82,9 +82,9 @@ theorem fin_neg_zero_or_add_eq (a : Fin M) : ((a : ℕ) = 0 ∧ ((-a : Fin M) : 
   · left; rw [h, h0]; simp
   · right; rw [h, Nat.mod_eq_of_lt (by omega)]; omega
 
-theorem theta_eq_phase_mul_constant (τ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families M τ c = logDeriv2 c * thetaConstant M τ (selectCoordinateBlock c) := by
+theorem theta_eq_phase_mul_constant (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaConstantAtLevel M τ c = logDeriv2 c * thetaConstant M τ (selectCoordinateBlock c) := by
   have hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne M)
-  rw [bound_of_combined_polynomial_families, characteristic_theta_eq_ex_mul_thetaConstant τ _ (selectCoordinateBlock c) (fun j => if (c (.inr j) : ℕ) = 0 then 0 else -1) 0]
+  rw [thetaConstantAtLevel, characteristic_theta_eq_ex_mul_thetaConstant τ _ (selectCoordinateBlock c) (fun j => if (c (.inr j) : ℕ) = 0 then 0 else -1) 0]
   · congr 2
     push_cast
     rw [Finset.sum_div]
@@ -179,7 +179,7 @@ def toScaledCoord : (LayeredIndex g M → ℂ) →ₗ[ℂ] ThetaCharacteristic g
 theorem phase_mul_rescale_apply (x : LayeredIndex g M → ℂ) (i : LayeredIndex g M) : logDeriv2 i * toScaledCoord x (selectCoordinateBlock i) = x i := by
   simp [toScaledCoord, blockVector_ne_zero]
 
-theorem rescale_theta_eq_constant (τ : CoordinateFamily g) : toScaledCoord (bound_of_combined_polynomial_families M τ) = thetaConstant M τ := by
+theorem rescale_theta_eq_constant (τ : CoordinateFamily g) : toScaledCoord (thetaConstantAtLevel M τ) = thetaConstant M τ := by
   ext c
   obtain ⟨i, rfl⟩ := selectCoordinateBlock.surjective c
   exact mul_left_cancel₀ (blockVector_ne_zero i) (by rw [phase_mul_rescale_apply, theta_eq_phase_mul_constant])
@@ -192,7 +192,7 @@ theorem prod_eq (x : LayeredIndex g M → ℂ) (T : Finset (LayeredIndex g M)) :
   rw [characteristicMonomial, map_prod, Finset.prod_map, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ => by rw [eval_X]; exact (phase_mul_rescale_apply x i).symm
 
-theorem orthogonal_iff_proportional_thetaConstant (τ τ' : CoordinateFamily g) : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ') ↔
+theorem orthogonal_iff_proportional_thetaConstant (τ τ' : CoordinateFamily g) : NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M τ') ↔
     ∃ κ : ℂ, κ ≠ 0 ∧ thetaConstant M τ' = κ • thetaConstant M τ := by
   refine exists_congr fun s => and_congr_right fun _ => ?_
   rw [← rescale_theta_eq_constant, ← rescale_theta_eq_constant, ← map_smul, rescale_injective.eq_iff]

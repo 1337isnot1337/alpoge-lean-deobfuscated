@@ -137,7 +137,7 @@ include ch cn lv base_ad_cube_mul_vec
 theorem inv2 (hHomogRep : ∀ m f, D.IsAutomorphicForm M (k * m) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous m ∧ ∀ y ∈ D.X, f y = eval (θ y) P) (j : ℕ) :
     ∀ (E : Datum2) (e : Fin j × Fin D.n ≃ Fin E.n), PowerOfTwoConstraints e → (∀ i, ∀ g ∈ D.polynomialGrowthFunctions, (fun z : Vec2 E.n ℝ => g fun a => z (e (i, a))) ∈ E.polynomialGrowthFunctions) ∧
       (∀ m f, E.IsAutomorphicForm M (k * m) f → ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous m ∧ ∀ z ∈ E.X, f z = eval (signMatrix e θ z) P) ∧
-      ∀ p q, shiftedVertexProduct e q ∈ relfinrank_bounds_of_orbit_card (E.level2 M) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {p i} := by
+      ∀ p q, shiftedVertexProduct e q ∈ orbitSet (E.level2 M) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ orbitSet (D.level2 M) {p i} := by
   induction j with
   | zero =>
     intro E e _
@@ -205,7 +205,7 @@ theorem approx_closure_iff_closed (base : ThetaBaseExistence) (hPrimeCase : Char
 theorem combine_domain_arithmetic_inputs (base : ThetaBaseExistence) (hPrimeCase : CharacterizationStatement) (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) (m0 : 0 < M) (C : D.ThetaFamilyData) {e : Fin j × Fin D.n ≃ Fin E.n} (h : PowerOfTwoConstraints e) :
     (∃ 𝒯, Siegel2.F.ImportedModel E.X (signMatrix e (C.θ M)) 𝒯) ∧ Siegel2.F.idealDefinedOver (signMatrix e (C.θ M)) Siegel2.F.AlgNumbers E.X ∧
     (∀ W, LinearGroup.approxClosure E M W ↔ Siegel2.F.Closed2 E.X (coordForm (signMatrix e (C.θ M))) W) ∧
-    ∀ p q, shiftedVertexProduct e q ∈ relfinrank_bounds_of_orbit_card (E.level2 M) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {p i} := by
+    ∀ p q, shiftedVertexProduct e q ∈ orbitSet (E.level2 M) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ orbitSet (D.level2 M) {p i} := by
   obtain ⟨B, z⟩ := C.base M m0 base_ad_cube_mul_vec
   obtain ⟨k, -, hHomogRep⟩ := B.full
   refine ⟨exists_imported_model_tensor_power B.model (π := fun (z : Vec2 E.n ℝ) i a => z (e (i, a))) (fun z o => ?_) fun p o => ⟨_, (h.2.1 p).2 o, by simp only [shifted_vertex_product_apply]⟩,

@@ -43,7 +43,7 @@ def absoluteGaloisGroup2 (M : ℕ) : Subgroup (IntGL n) where
   inv_mem' := fun ⟨β, p, δ, q, h⟩ => ⟨_, inv_mem p, _, inv_mem q, h.inv2 (rational_symplectic_mul_inv β).2 (rational_matrix_mul_inv δ).2 (rational_matrix_mul_inv _).1⟩
 variable (a : OptimalSubvarietyInputs) (h₀ : μ₀ ∈ periodPoints2 D)
 include a
-theorem mem_fiber_iff_span_translation (m : μ ∈ hermitianDomain2 D μ₀) {z} : z ∈ MixedDatum.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) (e.σ μ) ↔
+theorem mem_fiber_iff_span_translation (m : μ ∈ hermitianDomain2 D μ₀) {z} : z ∈ MixedDatum.pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) (e.σ μ) ↔
     ∃ s ∈ MixedShimura2.spanOver2 ℂ (D.u : Set (Vec2 n ℚ)), μ + s ∈ hermitianDomain2 D μ₀ ∧ z = e.σ (μ + s) := by
   obtain ⟨x, u, v⟩ := sigma_coordinates e m
   have k : ∀ s ∈ MixedShimura2.spanOver2 ℂ (D.u : Set (Vec2 n ℚ)), hqMem3 ℂ e.α *ᵥ (I • (μ + s)) = permutationTags (e.σ μ).2 := fun s o => by
@@ -58,7 +58,7 @@ theorem mem_fiber_iff_span_translation (m : μ ∈ hermitianDomain2 D μ₀) {z}
     exact ⟨_, o, (sigma_eq_iff_coordinates e).2 ⟨⟨hFirstMem, hSndEq ▸ x.2⟩, by rw [k _ o, hSndEq], by rw [smul_add, smul_inv_smul₀ (by simp), map_add, hs, ← v, add_sub_cancel]⟩⟩
   · rintro ⟨s, o, m', rfl⟩
     obtain ⟨x', u', v'⟩ := sigma_coordinates e m'
-    have w : (e.σ (μ + s)).1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) (e.σ μ).1 :=
+    have w : (e.σ (μ + s)).1 ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) (e.σ μ).1 :=
       ⟨x'.1, (degree_block_eq_mapped_span e).ge ⟨_, Submodule.smul_mem _ (2 * I) o, by rw [v, v', smul_add, map_add, add_sub_cancel_left]⟩⟩
     obtain ⟨S, -, hS⟩ := (((a.l.hMatrixInput g r).2.2 _ x.1).2.2.2.2.2 𝔲 e.hyPolar.1).2.2.2.subset w
     refine ⟨w, (B.levelPowerOperator_prod.2.1 _ _).2 ⟨B.sum_single_mul_eq.2.2.2.2.1.mapsTo x'.1.2, x'.2⟩, ?_⟩
@@ -78,7 +78,7 @@ theorem group_compatibility_of_lifts (x : LieAndAnalyticInputs) : compatibleLeve
       obtain ⟨F, hF, -⟩ := exists_column_splitting e a
       obtain rfl := h.1
       simpa using congrFun (congrFun hF i) i) (b.hLiftCongr β s).2 ((lv M δ).1 t).2
-  have c1 : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, e.σ μ' ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {e.σ μ} ↔ ∃ γ ∈ absoluteGaloisGroup2 e M, μ' = hqMem3 ℂ (castMap2 γ) *ᵥ μ := fun μ m μ' m' => by
+  have c1 : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, e.σ μ' ∈ MixedDatum.levelOrbit M {e.σ μ} ↔ ∃ γ ∈ absoluteGaloisGroup2 e M, μ' = hqMem3 ℂ (castMap2 γ) *ᵥ μ := fun μ m μ' m' => by
     constructor
     · rintro ⟨β, s, δ, t, _, rfl, w⟩
       obtain ⟨u, i, R⟩ := d μ m μ' m' β s δ t w

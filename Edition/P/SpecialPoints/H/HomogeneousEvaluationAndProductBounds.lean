@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2.HomogeneousEvaluationBounds
 open PureShimura2 Matrix PureShimura2.L MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.Setup6 PureShimuraBounds2.Ackermann2 PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
-open Siegel2 (MatrixFamily SymplecticIndex LayeredIndex NonzeroScalarProportional intToRat toR intMatrixToReal2 bound_of_combined_polynomial_families siegelProof)
+open Siegel2 (MatrixFamily SymplecticIndex LayeredIndex NonzeroScalarProportional intToRat toR intMatrixToReal2 thetaConstantAtLevel siegelProof)
 open hBetaLe5 (HasBoundedProjectiveCoords fiberTranslationCentralizer complex_invariant_mono)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] PureShimuraBounds2.A
@@ -96,14 +96,14 @@ theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBounds
   have hF4 : F (F R) ≤ F^[4] R := (u _).trans (u _)
   have u0 : R ≤ F (F R) := (u _).trans (u _)
   have exists_model_with_given_periods : ScaleAtLeast65536 (F^[4] R) := sd.1.trans (u0.trans hF4)
-  have n0 : ∀ y ∈ D.X, (fun I : Fin m → LayeredIndex g M => H y * ∏ l, bound_of_combined_polynomial_families M (t y) (I l)) ≠ 0 := fun y o z => by
+  have n0 : ∀ y ∈ D.X, (fun I : Fin m → LayeredIndex g M => H y * ∏ l, thetaConstantAtLevel M (t y) (I l)) ≠ 0 := fun y o z => by
     obtain ⟨j, P, hPPos, p, n, -⟩ := hBounds.boundedCoannihilator y o
     exact n (by simpa [z, hPPos.ne'] using MixedShimura2.toFiltration_smul2 p 0 0)
-  have f1 : ∀ i : _ × (Fin m → LayeredIndex g M), (fun y => θ y i.1 * (H y * ∏ l, bound_of_combined_polynomial_families M (t y) (i.2 l))) ∈ invariantFormsSubmodule Λ (w + k) := fun i =>
+  have f1 : ∀ i : _ × (Fin m → LayeredIndex g M), (fun y => θ y i.1 * (H y * ∏ l, thetaConstantAtLevel M (t y) (i.2 l))) ∈ invariantFormsSubmodule Λ (w + k) := fun i =>
     ⟨mul_mem (s := HasLocalProductExpansion.hFinMod D) (hRr2 _).1 (hBounds.coordForm.2.2.2.2 _).1, fun γ o y v => (congrArg₂ (· * ·) ((hRr2 _).2 γ (hBounds.coordForm.2.2.2.1.1 o) y v)
       ((hBounds.coordForm.2.2.2.2 _).2 γ o y v)).trans ((mul_mul_mul_comm _ _ _ _).trans (congrArg (· * _) (pow_add _ _ _).symm))⟩
   refine ⟨_, complex_invariant_mono (complexity_of_coordinate_product_map (hundred_le_lam (hundred_le_lam exists_model_with_given_periods)) (standardProductBasis (standardProductBasis (c2.trans hF4))) (standardProductBasis (standardProductBasis (m1.trans ((u _).trans hF4)))) (standardProductBasis (standardProductBasis (hFinite.trans hF4)))
-    (cl _ _ {y | fiberTranslationCentralizer D (F (F (F R))) y} (fun y i => θ y i.1 * (H y * ∏ l, bound_of_combined_polynomial_families M (t y) (i.2 l))) d (A 37 (F^[4] R)) (hundred_le_lam exists_model_with_given_periods) (standardProductBasis (hFinite.trans hF4))
+    (cl _ _ {y | fiberTranslationCentralizer D (F (F (F R))) y} (fun y i => θ y i.1 * (H y * ∏ l, thetaConstantAtLevel M (t y) (i.2 l))) d (A 37 (F^[4] R)) (hundred_le_lam exists_model_with_given_periods) (standardProductBasis (hFinite.trans hF4))
       (standardProductBasis (hD1.trans hF4)) fun y c => ?_)) (outputMatrix hGrowth38 (i := 4) (j := 41) (by rw [A_comp_eq_add, A_comp_eq_add, A_comp_eq_add, A_comp_eq_add])), ?_⟩
   · refine A_comp_eq_add (j := 1) (k := 36) ▸ bounded_proj_coords_product (hundred_le_lam exists_model_with_given_periods) ((val _ (u0.trans (u _)) y c).mono (standardProductBasis le_rfl)) ⟨n0 y c.1.1, ?_⟩
     obtain ⟨τ, o, rfl⟩ := s.2.2.2.2.1.2.2 c.1.1
@@ -117,7 +117,7 @@ theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBounds
   rintro τ o y p _ _ ⟨a, a0, rfl⟩ ⟨c, c0, rfl⟩
   have x := s.2.2.2.2.1.1 o
   have a1 := div_ne_zero (pow_ne_zero m a0) (H0 _ x)
-  have v : ∀ I : Fin m → LayeredIndex g M, ∏ l, (a • bound_of_combined_polynomial_families M τ) (I l) = a ^ m / H (π τ) * (H (π τ) * ∏ l, bound_of_combined_polynomial_families M (t (π τ)) (I l)) := fun I => by
+  have v : ∀ I : Fin m → LayeredIndex g M, ∏ l, (a • thetaConstantAtLevel M τ) (I l) = a ^ m / H (π τ) * (H (π τ) * ∏ l, thetaConstantAtLevel M (t (π τ)) (I l)) := fun I => by
     rw [← mul_assoc, div_mul_cancel₀ _ (H0 _ x), ht τ o, ← Fin.prod_const, ← Finset.prod_mul_distrib]; rfl
   simp only [v]
   refine ⟨fun h => ?_, fun ⟨γ, i, _, q, e⟩ j l P hP z => ?_⟩

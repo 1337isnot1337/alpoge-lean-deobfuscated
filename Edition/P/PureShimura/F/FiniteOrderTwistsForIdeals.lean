@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex NumberField PureShimura2.GeometricPointStabilizers
 open Transfer4 (RulePiece queryKey)
-open E (ComplexSubfield UniformResiduesBelowDepth proj_mul_centralizer_eq_mul_proj)
+open E (ComplexSubfield UniformResiduesBelowDepth toPadicSquareMatrix)
 open PureShimura2.Lie (isAutomorphismMatrix monoElt)
 open Polynomial
 
@@ -279,8 +279,8 @@ theorem ideals_have_finite_order_twist : IdealsHaveFiniteOrderTwist := by
     rw [hfq]; exact (hsA.aeval q).iSup_eigenspace_eq_top
   have hIf : ∀ w ∈ I, f w ∈ I := by
     intro w hw
-    have hw' : w ∈ left_combined_of_linear_input L I := by rw [hI.1.2]; exact Submodule.mem_top
-    simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap] at hw'
+    have hw' : w ∈ lieNormalizer L I := by rw [hI.1.2]; exact Submodule.mem_top
+    simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap] at hw'
     exact hw' x hxI
   obtain ⟨w, hwI, hNotMemSup⟩ := SetLike.not_le_iff_exists.mp hnot
   have hNotEigen : w ∉ ⨆ i : ℤ, f.eigenspace (i : K) := hNotMemSup
@@ -428,13 +428,13 @@ theorem ideals_have_finite_order_twist : IdealsHaveFiniteOrderTwist := by
       rcases hsplit μ z hz with h | ⟨u, rfl⟩
       · exact hfix z h c' hc'
       · exact hJLieSub c' hc' _ (hSubMemJ u)
-    have hInfTop : left_combined_of_linear_input L (J ⊓ I) = ⊤ := by
+    have hInfTop : lieNormalizer L (J ⊓ I) = ⊤ := by
       refine eq_top_iff.mpr fun z _ => ?_
-      simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply]
+      simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply]
       intro c' hc'
       refine ⟨hJIdeal z c' hc'.1, ?_⟩
-      have hz : z ∈ left_combined_of_linear_input L I := by rw [hI.1.2]; exact Submodule.mem_top
-      simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hz
+      have hz : z ∈ lieNormalizer L I := by rw [hI.1.2]; exact Submodule.mem_top
+      simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hz
       exact hz c' hc'.2
     have hInfNeBot : J ⊓ I ≠ ⊥ := by
       rw [Submodule.ne_bot_iff]

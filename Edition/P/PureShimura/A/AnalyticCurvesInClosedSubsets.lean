@@ -120,7 +120,7 @@ theorem dim_pos_of_disk_in_subvariety (ch : N.BoundedFrobeniusPrime) (idealUnit 
     · rw [(Submodule.mem_bot ℚ).1 e, mulVec_zero]; exact zero_mem _
     · rw [eq_zero_of_mem_reduce_bot (cast_mem_realSpan e), mulVec_zero]; exact zero_mem _
   obtain ⟨o, -⟩ := al D 3 κ θ 𝒯 three_pos dvd_rfl B ⊥ (y 0) nb
-  have hOrbitRep : ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs ⊥ (y 0)), ∃ γ ∈ D.level2 3, x = act2 γ (y 0) := by
+  have hOrbitRep : ∀ x ∈ orbitSet (D.level2 3) (D.subspaceSlice ⊥ (y 0)), ∃ γ ∈ D.level2 3, x = act2 γ (y 0) := by
     rintro x ⟨γ, a, z, b, c⟩
     exact ⟨γ, a, c.trans (congrArg (act2 γ) (sub_eq_zero.1 (eq_zero_of_mem_reduce_bot b.2)))⟩
   refine Nat.zero_lt_of_lt (((n1 _ _ _ no).2.2.2.2 _ o).2 W hWLe3

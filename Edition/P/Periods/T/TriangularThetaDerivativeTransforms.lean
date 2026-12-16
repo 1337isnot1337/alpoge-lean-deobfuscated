@@ -72,7 +72,7 @@ theorem exists_triangular_translation_matrix (h : CellAssignment Ω) (z : Fin g 
 
 theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_triangular_theta_jet_matrix {W : Matrix (Fin g) (Fin g) ℂ} {T : ShiftCompatibleCorrespondence (Fin g)} {κ : ℂ}
     (h : T.IsThetaTransformation Ω W κ) (hPos22 : CellAssignment Ω) (hW : CellAssignment W) : ∃ B, HasBlockDeterminantShape κ B ∧ ∀ e c, weightedThetaSeries4 e Ω 0 c =
-      (κ * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c))) • weightedThetaSeries4 e W 0 (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) ᵥ* B := by
+      (κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c))) • weightedThetaSeries4 e W 0 (T.map c + scaledShiftPoint 2 T.cellsFromWires) ᵥ* B := by
   obtain ⟨A, hA, hper⟩ := h.2.1
   obtain ⟨Z, hDataZ, hq⟩ := exists_quadratic_monomial_transform A
   choose δ hδ using h.exists_second_derivative_transformation hPos22 hW hper
@@ -88,9 +88,9 @@ theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_triangular_th
   · cases e
     · simp [vecMul, dotProduct, weightedThetaSeries4, thetaJetWeight]
     · simpa [vecMul, dotProduct, weightedThetaSeries4, thetaJetWeight, ex_zero2, jet_eq_truncatedFamily_split] using h.first_theta_jet_transform hPos22 hW hper c j
-  · have s₁ := (summable_monomial_mul_term hW.2 (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) []).of_norm.mul_left (δ p.1.1 p.1.2)
+  · have s₁ := (summable_monomial_mul_term hW.2 (T.map c + scaledShiftPoint 2 T.cellsFromWires) []).of_norm.mul_left (δ p.1.1 p.1.2)
     have s₂ := summable_sum (s := Finset.univ) fun (q : SymmetricIndex g) _ =>
-      (summable_monomial_mul_term hW.2 (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) [q.1.1, q.1.2]).of_norm.mul_left (Z q p)
+      (summable_monomial_mul_term hW.2 (T.map c + scaledShiftPoint 2 T.cellsFromWires) [q.1.1, q.1.2]).of_norm.mul_left (Z q p)
     have e₁ := hδ p.1.1 p.1.2 c _ rfl
     rw [← null hW, mul_comm _ (δ _ _), ← tsum_mul_left, ← Summable.tsum_add (by simpa using s₁)
       (s₂.congr fun l => by

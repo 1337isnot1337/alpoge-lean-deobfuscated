@@ -28,8 +28,8 @@ theorem of_leastWitness_le {P : ℕ → Prop} (m : ∀ a b, a ≤ b → P a → 
 
 variable (F : ℕ → ℕ)
 def forAllGenerators (P : ∀ D : Datum2, D.ThetaFamilyData → ℕ → ℕ → Prop) : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M R, isBoundedDatum D R → SourceSlot C → logT M R → P D C M R
-def ArithmeticFormBounds : Prop := forAllGenerators fun D C M R => PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) (F R) (local_constancy_of_analytic_ring D.n (F R))
-def eventualGaussianFiltration : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0 < M → 3 ∣ M → ∃ b₀, ∀ b ≥ b₀, PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) b (local_constancy_of_analytic_ring D.n b)
+def ArithmeticFormBounds : Prop := forAllGenerators fun D C M R => PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) (F R) (countingSlotDegree D.n (F R))
+def eventualGaussianFiltration : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0 < M → 3 ∣ M → ∃ b₀, ∀ b ≥ b₀, PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) b (countingSlotDegree D.n b)
 def sourceThreeBounds : Prop := forAllGenerators fun _ C _ R => kernelLevelBound C (F R) ∧ heightOrSubspaceAlt C (F R) ∧ dimensionDescentStep C (F R)
 def sourceTorsionLevel : Prop := forAllGenerators fun D C M R => PureShimuraBounds2.F.polyTorsionLevelBound D M (C.θ M) (F R)
 def torsionLevelOfIterate : Prop := ∀ F, StrongGrowth F → sourceThreeBounds F → sourceTorsionLevel (hxPolar F)

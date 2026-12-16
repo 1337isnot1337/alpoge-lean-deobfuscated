@@ -20,29 +20,29 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 theorem _root_.ArithmeticCore.Scales.eventually_level_tolerance_bounds (hn : 0 < n) (κ : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] (hAlBound2 : κ + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ 1 / 16 ∧
-    12 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ κ ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s))) ∧ (ArithmeticCore.Scales.etaOfScale s) ≤ 1 / √(ArithmeticCore.Scales.encoding_of_combined_input s) := by
+    [ArithmeticCore.Scales.Control (n : ℝ)] (hAlBound2 : κ + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s)) ≤ 1 / 16 ∧
+    12 * (ArithmeticCore.Scales.constT s) ^ κ ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s))) ∧ (ArithmeticCore.Scales.etaOfScale s) ≤ 1 / √(ArithmeticCore.Scales.constT s) := by
   filter_upwards [ArithmeticCore.Scales.eventually_unitIntervalModel,
     ArithmeticCore.Scales.eventually_sqrt_variance_bounds,
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (768 * √n) (κ + 2) (ArithmeticCore.Scales.mul_sqrt_le_T n) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos] with s hw ⟨w₁, w₂⟩ hl ⟨ht, hLe3, _⟩
   clear hAlBound2
   have hn' : 1 ≤ √n := Real.one_le_sqrt.2 (by exact_mod_cast hn)
-  have ht' : 1 ≤ √(ArithmeticCore.Scales.encoding_of_combined_input s) := Real.one_le_sqrt.2 (by linarith)
-  have ht₀ : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s) := by linarith
-  have hst : √(ArithmeticCore.Scales.encoding_of_combined_input s) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) := Real.sqrt_le_iff.2 ⟨ht₀.le, by nlinarith⟩
-  have hinv : (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+  have ht' : 1 ≤ √(ArithmeticCore.Scales.constT s) := Real.one_le_sqrt.2 (by linarith)
+  have ht₀ : 0 < (ArithmeticCore.Scales.constT s) := by linarith
+  have hst : √(ArithmeticCore.Scales.constT s) ≤ (ArithmeticCore.Scales.constT s) := Real.sqrt_le_iff.2 ⟨ht₀.le, by nlinarith⟩
+  have hinv : (ArithmeticCore.Scales.constT s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
   refine ⟨?_, ?_, ?_⟩
   · rw [div_le_iff₀ (by positivity)]
     nlinarith
-  · calc 12 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ κ = 768 * √n * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (κ + 2) / 2 * ((ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ / 2 / (16 * √n * (ArithmeticCore.Scales.encoding_of_combined_input s))) := by field_simp; ring
-      _ ≤ s.lam / 2 * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s))) := by
+  · calc 12 * (ArithmeticCore.Scales.constT s) ^ κ = 768 * √n * (ArithmeticCore.Scales.constT s) ^ (κ + 2) / 2 * ((ArithmeticCore.Scales.constT s)⁻¹ / 2 / (16 * √n * (ArithmeticCore.Scales.constT s))) := by field_simp; ring
+      _ ≤ s.lam / 2 * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s))) := by
           have : 0 ≤ s.lam := by linarith
           gcongr
       _ ≤ _ := by gcongr; exact hw.lamLower
-  · calc (ArithmeticCore.Scales.etaOfScale s) = (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ * (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ := sq _
-      _ ≤ 1 * (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ := by gcongr
-      _ ≤ 1 / √(ArithmeticCore.Scales.encoding_of_combined_input s) := by rw [one_mul, one_div]; gcongr
+  · calc (ArithmeticCore.Scales.etaOfScale s) = (ArithmeticCore.Scales.constT s)⁻¹ * (ArithmeticCore.Scales.constT s)⁻¹ := sq _
+      _ ≤ 1 * (ArithmeticCore.Scales.constT s)⁻¹ := by gcongr
+      _ ≤ 1 / √(ArithmeticCore.Scales.constT s) := by rw [one_mul, one_div]; gcongr
 structure _root_.ArithmeticCore.Scales.FinitePlace2 (d : DegreeTheory A) {s : Sc} (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j k : ℕ) (α ε₁ ε₂ D₁ D₂ : ℝ) where
   X : SampleDomain → ℤ
   Y : SampleDomain → ℤ
@@ -50,8 +50,8 @@ structure _root_.ArithmeticCore.Scales.FinitePlace2 (d : DegreeTheory A) {s : Sc
   hLoc18 : Loc Y
   y₁ : A.M.F
   y₂ : A.M.F
-  hRatOne : IsRat d y₁ ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D₁
-  hRatTwo : IsRat d y₂ ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D₂
+  hRatOne : IsRat d y₁ ((ArithmeticCore.Scales.constT s) + 1) D₁
+  hRatTwo : IsRat d y₂ ((ArithmeticCore.Scales.constT s) + 1) D₂
   hApproxFirst : ArithmeticCore.Scales.GoodApprox 𝒮 ε₁ ε₁ y₁ (fun p => (𝒮 p).T.interpolated j α) X
   lift₂ : ArithmeticCore.Scales.GoodApprox 𝒮 ε₂ ε₂ y₂ (fun p => (𝒮 p).T.G j) Y
   g : Fin k → RenamingGroup
@@ -144,8 +144,8 @@ theorem _root_.ArithmeticCore.Scales.exists_analytic_tangent_curve (C₁ : ℝ)
   · linarith [(dist_reduce_centered_le p.1 _ _).trans (add_le_add hBoundMean (h₂ (U.x p))), sum_fin_le_mul h₁]
 theorem _root_.ArithmeticCore.Scales.exists_rat_split_level_approx (C₁ : ℝ) (κ : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : κ + 3 ≤ ArithmeticCore.Scales.logT.al) : ∃ C' : ℕ, C' = 21 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j k Q : ℕ)
-    (α ε₁ ε₂ D₁ D₂ : ℝ) (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j k α ε₁ ε₂ D₁ D₂), j < n → 5 ≤ k → k ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ κ → 1 ≤ Q →
-    Real.log Q ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 → k * (ε₁ + ε₂) ≤ √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s)) →
+    (α ε₁ ε₂ D₁ D₂ : ℝ) (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j k α ε₁ ε₂ D₁ D₂), j < n → 5 ≤ k → k ≤ 2 * (ArithmeticCore.Scales.constT s) ^ κ → 1 ≤ Q →
+    Real.log Q ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 → k * (ε₁ + ε₂) ≤ √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s)) →
     D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
     ∃ w, IsRat d w (s.lam ^ 4) (D₁ + D₂ + (ArithmeticCore.Scales.residueRatio s) * Real.log Q + s.lam ^ C') ∧
       ForMostGoodPrimes (ε₁ + ε₂ + 3 * s.invLambdaPow 1) fun p => dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement
@@ -184,10 +184,10 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_split_level_approx (C₁ : ℝ) 
       have h₂ := le_mul_of_one_le_left (add_nonneg (error_nonneg U.hApproxFirst hLogPowLe) (error_nonneg U.lift₂ hLogPowLe)) hk'
       linarith
     obtain ⟨p, ha, hb⟩ := good.exists_of_lt_one small hLogPowLe
-    have hβ : k * (lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (ε₁ + ε₂) + 6) ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (8 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s)) :=
+    have hβ : k * (lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (ε₁ + ε₂) + 6) ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (8 * √n * √(ArithmeticCore.Scales.constT s)) :=
       calc _ = lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (k * (ε₁ + ε₂)) + 6 * k := by ring
-        _ ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s))) +
-            lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s))) :=
+        _ ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s))) +
+            lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s))) :=
             add_le_add (mul_le_mul_of_nonneg_left hε (by linarith)) (by linarith)
         _ = _ := by ring
     have count := shiftedStep_norm_defect_le hw (by linarith) hj hk (hkp p) hα hα' (U.exists_uniform_multiplier_of_lifts p) Q (𝒮 p).T (by linarith) b₃ hβ ha

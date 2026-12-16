@@ -38,16 +38,16 @@ def ValuationCenterCountBound : Prop := ∀ D, Top.IsVariableOrZero D → ∀ (r
 def LinearDescentOfTrivialTorsionFiber : Prop := ∀ D, hasBoundedRepresentationData D → ∃ c : ℕ, ∀ x δ N, D.Hom D δ → Lower2 N δ → x ∈ D.X → (∀ y ∈ D.X, reindexRat δ y = y ↔ y = x) →
   ∃ k, (S.C D).Support2 k x ∧ Module.finrank ℚ k ≤ (N + 2) ^ c ∧ (S.C D).HasIntegralHeightBound k x ((N + 2) ^ c)
 def combinedStabilizerBound : Prop := ∀ D, hasBoundedRepresentationData D → ∃ c : ℕ, ∀ y k η U t x (B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → D.IsMinimalLie U y →
-  D.PrimePowerOrbitLocalSpec U B → IsConjugateAtLevel D U → x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y → RationalSlTwoFrame D (D.lieCenter U) t x → |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B →
+  D.PrimePowerOrbitLocalSpec U B → IsConjugateAtLevel D U → x ∈ D.subspaceSlice (D.lieCenter U) y → RationalSlTwoFrame D (D.lieCenter U) t x → |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B →
   let X : ℝ := (Module.finrank ℚ k + η + B + 2) ^ c
   ∃ k', k ≤ k' ∧ (Module.finrank ℚ k' : ℝ) ≤ X ∧ (S.C D).Support2 k' x ∧ (S.C D).HasIntegralHeightBound k' x X ∧ ∀ σ u u', (∀ a ∈ k', σ a = a) →
     (S.C D).GaloisCompatibleData σ y y u → (S.C D).GaloisCompatibleData σ x x u' → ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∀ i, (N : ℤ) ∣ ((u N - u' N) *ᵥ a) i
 
 def UnipotentApproximationInput : Prop := ∀ (D : Datum2) U y (l : ℕ) [Fact l.Prime] (M : ℕ) (Z : Vec2 D.n ℚ_[l]), D.IsMinimalLie U y → 0 < M → M.Coprime l →
   Z ∈ Submodule.span ℚ_[l] ((fun (x : Vec2 D.n ℚ) i => (x i : ℚ_[l])) '' (U : Set _)) → IsNilpotent (ad D.L ℚ_[l] Z) → ∀ ε > 0,
-    ∃ α ∈ UniformResiduesBelowDepth D l M, (∀ a ∈ D.lieCenter U, α *ᵥ a = a) ∧ U.map α.mulVecLin = U ∧ FormAlgebra ε (proj_mul_centralizer_eq_mul_proj α) (IsNilpotent.exp (ad D.L ℚ_[l] Z))
+    ∃ α ∈ UniformResiduesBelowDepth D l M, (∀ a ∈ D.lieCenter U, α *ᵥ a = a) ∧ U.map α.mulVecLin = U ∧ FormAlgebra ε (toPadicSquareMatrix α) (IsNilpotent.exp (ad D.L ℚ_[l] Z))
 structure Ext : Prop where
-  lie : Lie.boundedFullFrameExists ∧ Lie.PeriodRepresentationOfChartBounds ∧ Lie.DefiningMatrixHeightBound ∧ Lie.quotient_mul_inclusion ∧ Lie.uniformThetaSelfBound ∧ ClassificationStatement ∧ ColumnTransferFromRankEmbeddings
+  lie : Lie.boundedFullFrameExists ∧ Lie.PeriodRepresentationOfChartBounds ∧ Lie.DefiningMatrixHeightBound ∧ Lie.NormalizedKillingSubalgebraExists ∧ Lie.uniformThetaSelfBound ∧ ClassificationStatement ∧ ColumnTransferFromRankEmbeddings
   selectionMatrix : boundedAffineSubspaceLift ∧ FieldOfDefinitionTransfer S ∧ MinimalStratumDescent S ∧ Top.boundedQuotientFamily
   hIgnore : SourceHypotheses.uniformPrimeForSubspacePoints ∧ PadicFrobeniusLift.uniformAuxiliaryPrimeGenerators S ∧ LatticeModel.BoundedSplitDataTransport S ∧ SourceHypotheses.UnipotentClosureVanishing S ∧ SourceHypotheses.GaloisPreservesIntegerSteps S ∧ EffectiveConductorInertiaBound S
   w : hPowDiv2.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.boundedSectionSpan ∧ hPowDiv2.heightSubmodule ∧ hPowDiv2.boundedIntegralityClosure
@@ -59,11 +59,11 @@ def HasTaggedMatrixLimit {n : ℕ} (u : ℕ → SquareMatrix n ℤ) (g : SquareM
 def BoxInputIndex {n : ℕ} (L : LieLattice2 n) (g : SquareMatrix n ℚ_[l]) (a : Vec2 n ℚ_[l]) : Prop := ∃ m : ℕ, 0 < m ∧
   Tendsto (fun j : ℕ => ((l : ℚ_[l]) ^ j)⁻¹ • (g ^ (m * l ^ j) - 1)) atTop (𝓝 (ad L ℚ_[l] a))
 variable (l) in
-def uniform_points_of_bounds (C : D.ThetaFamilyData) (k : ComplexSubfield) (y : Vec2 D.n ℝ) : Submodule ℚ_[l] (Vec2 D.n ℚ_[l]) := Submodule.span ℚ_[l]
-  {b | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ u g a, absoluteGaloisGroup C k y u ∧ HasTaggedMatrixLimit u g ∧ BoxInputIndex D.L g a ∧ b = proj_mul_centralizer_eq_mul_proj ω *ᵥ a}
+def lAdicLieSpan (C : D.ThetaFamilyData) (k : ComplexSubfield) (y : Vec2 D.n ℝ) : Submodule ℚ_[l] (Vec2 D.n ℚ_[l]) := Submodule.span ℚ_[l]
+  {b | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ u g a, absoluteGaloisGroup C k y u ∧ HasTaggedMatrixLimit u g ∧ BoxInputIndex D.L g a ∧ b = toPadicSquareMatrix ω *ᵥ a}
 end
 def LAdicLieSpanContains : Prop := ∀ (D : Datum2) y k U, (S.C D).Support2 k y → IsMinimalFlat D U y → ∀ (l : ℕ) [Fact l.Prime], ∀ x ∈ U,
-  (fun i => (x i : ℚ_[l])) ∈ uniform_points_of_bounds l (S.C D) k y
+  (fun i => (x i : ℚ_[l])) ∈ lAdicLieSpan l (S.C D) k y
 
 section
 variable (D : Datum2) (Γ : Subgroup (IntGL D.n))
@@ -74,9 +74,9 @@ def IsSeparatedSet (Z : ℕ) (Ξ : Finset (Vec2 D.n ℝ)) : Prop := ∀ y ∈ Ξ
   Z * ((act2 γ y' - y) ⬝ᵥ D.twistedKillingForm y *ᵥ (act2 γ y' - y)) < 1 → γ = 1 ∧ y' = y
 def holdsAfterForwardStep (U : RationalSubspace D.n) (x : Vec2 D.n ℝ) (δ : ℕ) : Prop := D.TorsionMatrixCompatibility U x ∧ D.hFinMod U x < complexDimension2 D.L D.y₀ ∧
   ∀ (k : ℕ) (f : Fin (δ * (k + 1) ^ D.hFinMod U x + 1) → Vec2 D.n ℝ → ℂ), (∀ i, isAutomorphicOfWeight D Γ k (f i)) →
-    ∃ a : _ → ℂ, a ≠ 0 ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U x, ∑ i, a i * f i y = 0
+    ∃ a : _ → ℂ, a ≠ 0 ∧ ∀ y ∈ D.subspaceSlice U x, ∑ i, a i * f i y = 0
 def absoluteConstsBounded (Ξ : Set (Vec2 D.n ℝ)) (δ : ℕ) : Prop := ∃ (m : ℕ) (U : Fin m → RationalSubspace D.n) (x : Fin m → Vec2 D.n ℝ) (d : Fin m → ℕ),
-  ∑ i, d i ≤ δ ∧ (∀ i, holdsAfterForwardStep D Γ (U i) (x i) (d i)) ∧ ∀ y ∈ Ξ, ∃ i, y ∈ relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs (U i) (x i))
+  ∑ i, d i ≤ δ ∧ (∀ i, holdsAfterForwardStep D Γ (U i) (x i) (d i)) ∧ ∀ y ∈ Ξ, ∃ i, y ∈ orbitSet Γ (D.subspaceSlice (U i) (x i))
 end
 
 abbrev SymplecticGrowth (D₀ D : Datum2) := Matrix (Fin D.n) (Fin D₀.n) ℚ
@@ -113,7 +113,7 @@ def IsEquivariantEmbedding (U : RationalSubspace D.n) (e : SquareMatrix D.n ℂ)
 structure DiagonalTorsion (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (E : ℕ) (x : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop where
   tor : D.IsAdmissibleExtension 𝔱 x ∧ D.lieCenter 𝔱 = 𝔱 ∧ ∀ a, a ∈ 𝔱 ↔ δ *ᵥ a = a
   reg : D.Hom D δ ∧ (∃ N ≤ E, Lower2 N δ) ∧ (minpoly ℚ δ).Separable ∧ D.n ≤ (minpoly ℚ δ).natDegree - 1 + Module.finrank ℚ 𝔱
-  sub : x ∈ D.scheme_bound_of_auxiliary_inputs (toFamily2 D U) y ∧ 𝔱 ≤ toFamily2 D U ⊔ hScaledBound D U t
+  sub : x ∈ D.subspaceSlice (toFamily2 D U) y ∧ 𝔱 ≤ toFamily2 D U ⊔ hScaledBound D U t
 def IsAnalyticallyIrreducible (K : ComplexSubfield) (e : SquareMatrix D.n ℂ) (𝔱 : RationalSubspace D.n) : Prop := ∀ ν ∈ degreeBlock 𝔱, e *ᵥ ν = ν → ν ≠ 0 →
   (∀ z ∈ spectrum ℂ (ad D.L ℂ ν), ∃ q : ℚ, z = q) → ∀ a ∈ degreeBlock 𝔱,
     e *ᵥ a ∈ Submodule.span ℂ {b | ∃ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) ∧ b = σ ∘ ν}
@@ -156,7 +156,7 @@ def uniformLevelBound : Prop := ∀ D D' : Datum2, hasBoundedRepresentationData 
 def hSizeBound8 : Prop := ∀ D U₀, boundedSubspaceWithPrime D U₀ → ∃ c : ℕ, ∀ y ∈ project2 U₀, ∀ k η U, (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsMinimalFlat D U y →
   ∃ N, D.PrimePowerOrbitLocalSpec (toFamily2 D U) N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def TorusDecompositionFacts : Prop := ∀ (D : Datum2) U y, IsMinimalFlat D U y → IsConjugateAtLevel D (toFamily2 D U) ∧ ∀ e V x 𝔱, IsEquivariantEmbedding D U e → D.IsAdmissibleExtension V y → (∀ a ∈ V, ∀ b ∈ toFamily2 D U, ad D.L ℚ a *ᵥ b ∈ toFamily2 D U) →
-  x ∈ D.scheme_bound_of_auxiliary_inputs V y → D.IsAdmissibleExtension 𝔱 x → D.lieCenter 𝔱 = 𝔱 → 𝔱 ≤ V → let H := LinearMap.range e.mulVecLin
+  x ∈ D.subspaceSlice V y → D.IsAdmissibleExtension 𝔱 x → D.lieCenter 𝔱 = 𝔱 → 𝔱 ≤ V → let H := LinearMap.range e.mulVecLin
   let C := ⨅ a ∈ H, LinearMap.ker (ad D.L ℂ a).mulVecLin
   let w := fun a (z : ℂ) => Module.End.eigenspace (ad D.L ℂ a).mulVecLin z
   4 ≤ Module.finrank ℂ ↥(H ⊓ degreeBlock 𝔱) ∧ ∃ (ε : SquareMatrix D.n ℂ) (σ : ℂ ≃+* ℂ) (μ ν : _), ε * ε = ε ∧ ε * e = e ∧

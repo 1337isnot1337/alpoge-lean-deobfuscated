@@ -56,7 +56,7 @@ theorem atypical_framework_holds : ProductIdentitiesReduction := by
       rw [((hBound2 _ r).1 _ h₁).1] at hGammaBound
       obtain ⟨c1, c2, hCoeffBound40, slotLabels, -⟩ := (hBound2 _ r).2.1 _ c0 (toR γ * lowerUnit T₁ + realMatrix b) _ ((hBlockSecond h₁).add (((hc.map (Rat.cast : ℚ → ℝ)).add
         ((hCoordBounds.pairing_is_symm2 (m1 := m1) (v := realMatrix b) (v' := toR γ * lowerUnit T₁)).smul (2 : ℝ)⁻¹)).map ofReal))
-      refine ⟨group_compatibility_of_lifts (extendByIdentity2 g₀ γ) (coordinateInclusionMatrix ℚ (Fin.natAdd g₀ : Fin g₁ → _) * b) c,
+      refine ⟨jacobiBlockMatrix (extendByIdentity2 g₀ γ) (coordinateInclusionMatrix ℚ (Fin.natAdd g₀ : Fin g₁ → _) * b) c,
         (((hRhoInvMulRho _ r).1 ℚ).1 _).2 ⟨_, s1, _, c, hc, rfl⟩, ?_, ?_⟩
       · obtain ⟨hDOnePos, X, x1, hBetaLe⟩ := denominator_iff_bounded_entries.1 hD
         obtain ⟨hOneLeY, y2, hCubeAux, hDeltaFourth⟩ := (boundedEntries_matrixBlock_iff x1).1 hBetaLe

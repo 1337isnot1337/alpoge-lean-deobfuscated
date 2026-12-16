@@ -76,7 +76,7 @@ theorem inj (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperti
   obtain ⟨-, a1, -, a2⟩ := (idealUnit D).2.2 y hy
   have hPmCongr := congrArg (D.pm y *ᵥ ·) e
   simp only [mulVec_add, (c2 _ hx').1, (c2 x hx).1, mulVec_mulVec, two_pow_mono hy, zero_mulVec, add_zero] at hPmCongr
-  have t : D.shift_invariant_of_le (D.co y x') y x := by rw [hPmCongr]; exact (c2 x hx).2.1
+  have t : D.IsAdjointDomainShift (D.co y x') y x := by rw [hPmCongr]; exact (c2 x hx).2.1
   exact (a2 _ _ ((idealUnit D).1 _ (a1 _ (c2 _ hx').1)) (c2 _ hx').2.1).1 x t
 theorem sigma_equivariant (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (Z : Vec2 D.n ℝ) {ξ : Vec2 D.n ℂ} (h : isAutomorphismMatrix D ((exp (ad D.L ℝ Z)).map ofReal) →
     ∃ y' ∈ Set.univ, movesTo D ((exp (ad D.L ℝ Z)).map ofReal) y y' ∧ D.co y y' = ξ) : D.co y (exp (ad D.L ℝ Z) *ᵥ y) = ξ := by

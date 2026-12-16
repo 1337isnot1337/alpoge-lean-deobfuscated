@@ -145,7 +145,7 @@ theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
       convert this using 1
       ring
     refine ⟨hSumFilter, ?_⟩
-    unfold product_le_sections
+    unfold stageTupleConstraintJoin
     refine WittDifferenceMonomialEstimate.mem_join_expressions2 _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound g

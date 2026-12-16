@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S
 open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock group_compatibility_of_lifts e3 IsPowerProductForm ReducedFourVertexData)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock jacobiBlockMatrix e3 IsPowerProductForm ReducedFourVertexData)
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
 def submatrixLinearMap {a b c d : Type} (f : c → a) (f' : d → b) : Matrix a b ℚ →ₗ[ℚ] Matrix c d ℚ :=
@@ -33,11 +33,11 @@ theorem block_matrix_last_diagonal (t : R) (j : Fin r) : toSubmodule2 t a v S (e
 theorem pairing_zero_left_right_and_self : scaledBoxBudget 0 v = 0 ∧ scaledBoxBudget v 0 = 0 ∧ scaledBoxBudget v v = 0 := by simp [scaledBoxBudget]
 end
 theorem block_transform_sub_one_supported {q : ℚ} {γ : MatrixFamily g ℚ} {b : IsPowerProductForm g r ℚ} {c : ReducedFourVertexData r ℚ} (h : Support2 q (γ - 1)) (h' : Support2 q b) (k : Support2 q (bᵀ * J (Fin g) ℚ * γ))
-    (k' : Support2 q (c - (2 : ℚ)⁻¹ • (bᵀ * J (Fin g) ℚ * b))) : Support2 q (group_compatibility_of_lifts γ b c - 1) := fun i j => by
+    (k' : Support2 q (c - (2 : ℚ)⁻¹ • (bᵀ * J (Fin g) ℚ * b))) : Support2 q (jacobiBlockMatrix γ b c - 1) := fun i j => by
   obtain ⟨i, rfl⟩ := (e3 g r).surjective i
   obtain ⟨j, rfl⟩ := (e3 g r).surjective j
   rcases i with i | i | i <;> rcases j with j | j | j <;>
-    simp only [group_compatibility_of_lifts, matrixBlock, Matrix.sub_apply, reindex_apply, submatrix_apply, Equiv.symm_apply_apply, one_apply, EmbeddingLike.apply_eq_iff_eq]
+    simp only [jacobiBlockMatrix, matrixBlock, Matrix.sub_apply, reindex_apply, submatrix_apply, Equiv.symm_apply_apply, one_apply, EmbeddingLike.apply_eq_iff_eq]
   exacts [by simpa [one_apply] using h i j, by simp, by simpa using h' i j, by simpa using k i j, by simp [one_apply],
     by simpa using k' i j, by simp, by simp, by simp [one_apply]]
 theorem symplectic_form_supported_one : Support2 1 (J (Fin g) ℚ) := .matrixBlock supportedOn_zero one_supported_on_one.neg2 one_supported_on_one supportedOn_zero

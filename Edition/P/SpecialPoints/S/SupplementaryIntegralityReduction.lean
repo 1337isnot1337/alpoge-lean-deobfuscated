@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.M.IntegralityBoundReduction
 open PureShimura2 Matrix
-open normProduct (queryKey criterion_of_coordinate_denominators)
+open normProduct (queryKey ratMatrixToComplex)
 theorem algebraicIdempotentExists_of_groundRelation {F : ℕ → ℕ} (e2 : scaleFactor5.CompactProjectionLaws) (g : MonotoneWithAckermannLowerBound F) (lin : LatticeExpressionJoinBound.BoundedLinearSystemSolutions F) : AlgebraicIdempotentExists (hxPolar F) := fun D R e s hHyp => by
   classical
   have := g.selectCoordinateBlock s.1

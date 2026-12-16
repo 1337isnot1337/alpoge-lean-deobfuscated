@@ -49,7 +49,7 @@ namespace ArithmeticModel
 variable {A : ArithmeticModel} {ι κ : Type} [Fintype ι] [Fintype κ] (ℓ : Nat.Primes)
 
 theorem kernel_eq_bot_of_left_inverse [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι) :
-    nsmul_eq_zero_of_mem_kernel t S = ⊥ := by
+    infKer t S = ⊥ := by
   refine eq_bot_iff.2 fun x hx => (Submodule.mem_bot ℚ).2 ?_
   simpa [← arithmeticAction_mul_apply, intMatrixCast_mul_eq_one ℚ h, arithmeticAction_one_apply] using
     congrArg (act2 A.M.W (intMatrixCast ℚ s)) ((Submodule.mem_bot ℚ).1 hx.2)
@@ -65,7 +65,7 @@ theorem localHeight_directSum (S : A.M.Sub ι) (S' : A.M.Sub κ) (n : A.X ℓ) :
   rw [localHeight, localHeight, localHeight, blockSum2, A.blockSum3]; exact Closed2.heightAt_blockSum (A.pure2 ℓ S).1 (A.pure2 ℓ S').1 n.pt.2
 
 theorem localHeight_map_of_left_inverse [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι)
-    (n : A.X ℓ) : A.localHeight ℓ (commutant_bound_of_pow_sub t S) n = A.localHeight ℓ S n := by
+    (n : A.X ℓ) : A.localHeight ℓ (mapIntMatrix t S) n = A.localHeight ℓ S n := by
   rw [localHeight, localHeight, lift_map_of_left_inverse ℓ h]; exact Closed2.heightAt_map_invertible h (A.pure2 ℓ S).1 n.pt.2
 
 theorem localHeight_reindex (e : ι ≃ κ) (S : A.M.Sub ι) (n : A.X ℓ) : A.localHeight ℓ (perm_matrix e S) n = A.localHeight ℓ S n := by

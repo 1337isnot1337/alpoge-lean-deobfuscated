@@ -64,7 +64,7 @@ end PureShimuraBounds2
 
 namespace PureShimuraBounds2.M
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 Matrix AlgebraicHeight
-open normProduct (Place2 IsBoundedIsogeny queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart)
 variable {F : ℕ → ℕ} {S : Scheme2} {a b R R' N : ℕ} {c : ℂ}
 theorem rat_cast_complex {q : ℚ} (h : flagWeightsSatisfy R q) : flagWeightsSatisfy R (q : ℂ) := PureShimuraBounds2.K.P.height_bound_map (Rat.castHom ℂ) h
 theorem int_cast {K : Type} [CommRing K] {q : ℤ} (h : flagWeightsSatisfy R q) : flagWeightsSatisfy R (q : K) := PureShimuraBounds2.K.P.height_bound_map (Int.castRingHom K) h
@@ -193,7 +193,7 @@ theorem HasBoundedAlgCoords.hFirstCoord2 (h : HasBoundedAlgCoords m R x) (l : R 
 theorem HasBoundedAlgCoords.point2 (h : HasBoundedAlgCoords m R x) : Ab R fun _ V => m.CoordinateFamily V x := by
   obtain ⟨c, hc, n⟩ := ((m.periodPoints2 _).1 ⟨x, rfl⟩).1
   refine fun p hp t V v => ⟨fun i => large_primes_mem_valuation (h.flagWeights_ev i) p hp t V v, c, hc, ?_⟩
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
   exact Finset.prod_eq_one fun i q => by rw [large_primes_valuation_eq_one (h.flagWeights_ev i) (n i q) p hp t V v, one_pow]
 theorem ExistsThetaCoordModel.slotDegree (hDim10 : ExistsThetaCoordModel F S) (e : C = S.C D) (s : isBoundedDatum D R) (l : logT M R) : ∃ (T : AuxiliaryBounds) (o : TorsionExponents T D) (m : T.termModel), Z S (F R) o C M m :=
   let ⟨T, o, m, z, _⟩ := hDim10 D M R s l; ⟨T, o, m, e ▸ z⟩

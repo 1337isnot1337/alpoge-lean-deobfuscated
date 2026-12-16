@@ -79,7 +79,7 @@ theorem invariant_poly_coeff_bounds (b : ScaleAtLeast65536 R) {Ψ : MvPolynomial
   exact le_trans (b := (((R ^ 5) ^ S.card : ℕ) : ℤ)) (by exact_mod_cast this) (Nat.cast_le.2 ((twice_pow_le (((twice_pow_le (a := R) (b := 5) le_self_add (by omega)).trans (tensorPow_le 1)).trans
     le_self_add) (c.trans le_self_add)).trans (tensorPow_powerOfTwo 2).le))
 theorem exists_finite_coset_reps3 (h : 99 ≤ R) : ∃ S : Finset (SquareMatrix n ℚ), (∀ δ ∈ S, ∀ i j, flagWeightsSatisfy (PowerOfTwoConstraints R 6) (δ i j)) ∧
-    ∀ g, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ G H ⊤ ⊤, g = k * normProduct.criterion_of_coordinate_denominators δ := by
+    ∀ g, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ G H ⊤ ⊤, g = k * normProduct.ratMatrixToComplex δ := by
   classical
   choose D δ a1 a2 a3 using den σ s s h
   have r : 2 ≤ PowerOfTwoConstraints R 2 := le_trans (by omega) (ground_le_iterated_scale 2 R)
@@ -96,8 +96,8 @@ theorem exists_finite_coset_reps3 (h : 99 ≤ R) : ∃ S : Finset (SquareMatrix 
     rw [hr, w.symm_apply_apply])
   obtain ⟨x, x1, hXEq⟩ := SecondAuxIndex.G_le_units γ.toTaggedIndex m
   refine ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ r), x, x1, ?_⟩
-  rw [show normProduct.criterion_of_coordinate_denominators (of fun i j => (D r : ℚ)⁻¹ * δ r i j) = t' from Matrix.ext fun i j => by
-    simp [normProduct.criterion_of_coordinate_denominators, show (δ r i j : ℂ) = D r * t' i j from congrFun₂ c2 i j, c1], ← mul_one (x * t'), ← mul_eq_one_comm.1 e, ← mul_assoc,
+  rw [show normProduct.ratMatrixToComplex (of fun i j => (D r : ℚ)⁻¹ * δ r i j) = t' from Matrix.ext fun i j => by
+    simp [normProduct.ratMatrixToComplex, show (δ r i j : ℂ) = D r * t' i j from congrFun₂ c2 i j, c1], ← mul_one (x * t'), ← mul_eq_one_comm.1 e, ← mul_assoc,
     mul_assoc x, mul_eq_one_comm.1 hXEq, one_mul]
 
 end PureShimuraBounds2.FiniteGrowthAlgebra

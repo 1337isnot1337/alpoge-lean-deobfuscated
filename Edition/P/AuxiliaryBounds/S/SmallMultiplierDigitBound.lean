@@ -26,7 +26,7 @@ variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {com
 
 theorem exists_numerator_bound (ST : FactorizationScaleData w sc g component2 S hi q J p s cS) {π : 𝓞 L}
     (hHousePiLeT : NumberField.house (π : L) ≤ sc.T) (hW : w.supportedSet ^ 10 ≤ sc.T) (α : σ) :
-    ∃ B : ℕ, (∀ x : ResidueVector w.D (ST.D α * ST.h ^ 2), maxCoordAbs (w.right_independent_of_basis_change component2) (π * lift2 (w.right_independent_of_basis_change component2) x) ≤ B) ∧
+    ∃ B : ℕ, (∀ x : ResidueVector w.D (ST.D α * ST.h ^ 2), maxCoordAbs (w.galoisConjugateBasis component2) (π * lift2 (w.galoisConjugateBasis component2) x) ≤ B) ∧
       (Fintype.card w.D : ℝ) * (2 * (B : ℝ) / ST.hU2 α + (ST.hU2 α : ℝ) / q α) ≤ 4 * (sc.T ^ 40)⁻¹ := by
   set Q : ℝ := ((ST.D α * ST.h ^ 2 : ℕ) : ℝ) with hQ
   set d : ℝ := (Fintype.card w.D : ℝ) with hd
@@ -62,18 +62,18 @@ theorem exists_numerator_bound (ST : FactorizationScaleData w sc g component2 S 
   refine ⟨⌈X⌉₊, fun x => ?_, ?_⟩
   ·
     have hShiftedStepBound := w.house_integerLift_le component2 x
-    have hHousePiLiftLe : NumberField.house (((π * lift2 (w.right_independent_of_basis_change component2) x : 𝓞 L)) : L) ≤ T * (c * d * Q) := by
-      have hm : (((π * lift2 (w.right_independent_of_basis_change component2) x : 𝓞 L)) : L) = (π : L) * ((lift2 (w.right_independent_of_basis_change component2) x : 𝓞 L) : L) := rfl
+    have hHousePiLiftLe : NumberField.house (((π * lift2 (w.galoisConjugateBasis component2) x : 𝓞 L)) : L) ≤ T * (c * d * Q) := by
+      have hm : (((π * lift2 (w.galoisConjugateBasis component2) x : 𝓞 L)) : L) = (π : L) * ((lift2 (w.galoisConjugateBasis component2) x : 𝓞 L) : L) := rfl
       rw [hm]
       refine (NumberField.house_mul_le _ _).trans ?_
       exact mul_le_mul hHousePiLeT hShiftedStepBound (NumberField.house_nonneg _) hTPos.le
     unfold maxCoordAbs
     refine Finset.sup_le fun j _ => ?_
-    have hj := (w.reduction8.house component2 (π * lift2 (w.right_independent_of_basis_change component2) x)).1 j
-    have hle : ((((w.right_independent_of_basis_change component2).repr (π * lift2 (w.right_independent_of_basis_change component2) x) j).natAbs : ℕ) : ℝ) ≤ X := by
+    have hj := (w.reduction8.house component2 (π * lift2 (w.galoisConjugateBasis component2) x)).1 j
+    have hle : ((((w.galoisConjugateBasis component2).repr (π * lift2 (w.galoisConjugateBasis component2) x) j).natAbs : ℕ) : ℝ) ≤ X := by
       rw [Nat.cast_natAbs, Int.cast_abs]
-      calc (|(((w.right_independent_of_basis_change component2).repr (π * lift2 (w.right_independent_of_basis_change component2) x) j : ℤ) : ℝ)|)
-          ≤ c * NumberField.house (((π * lift2 (w.right_independent_of_basis_change component2) x : 𝓞 L)) : L) := by exact_mod_cast hj
+      calc (|(((w.galoisConjugateBasis component2).repr (π * lift2 (w.galoisConjugateBasis component2) x) j : ℤ) : ℝ)|)
+          ≤ c * NumberField.house (((π * lift2 (w.galoisConjugateBasis component2) x : 𝓞 L)) : L) := by exact_mod_cast hj
         _ ≤ c * (T * (c * d * Q)) := mul_le_mul_of_nonneg_left hHousePiLiftLe hc0
         _ = X := by rw [hX]; ring
     exact_mod_cast (hle.trans (Nat.le_ceil X))

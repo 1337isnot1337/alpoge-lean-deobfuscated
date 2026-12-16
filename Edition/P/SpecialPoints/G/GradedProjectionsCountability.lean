@@ -60,7 +60,7 @@ theorem exists_bounded_rational_solution {σ τ : Type} [Fintype σ] (B : ScaleA
 open Complex Filter Topology
 variable {m : ℕ} {y : Vec2 D.n ℝ}
 def HasStableConeRepresentation (G : Fin m → SquareMatrix D.n ℤ) (p : ℝ × Vec2 D.n ℝ) : Prop := ∃ (x : Vec2 D.n ℝ) (s : Fin m → Vec2 D.n ℝ) (t : Fin m → ℝ),
-  (x ∈ D.X ∧ ‖x‖ ≤ p.1) ∧ (∀ j, 0 ≤ t j ∧ ∀ i, |s j i| ≤ p.1) ∧ D.shift_invariant_of_le (I • permutationTags (∑ j, t j • intMatrixToReal2 (G j) *ᵥ s j)) x p.2 ∧
+  (x ∈ D.X ∧ ‖x‖ ≤ p.1) ∧ (∀ j, 0 ≤ t j ∧ ∀ i, |s j i| ≤ p.1) ∧ D.IsAdjointDomainShift (I • permutationTags (∑ j, t j • intMatrixToReal2 (G j) *ᵥ s j)) x p.2 ∧
     ∀ (τ : Fin m × Fin D.n × Bool → ℝ) (v : Fin m × Fin D.n × Bool → Vec2 D.n ℝ), (∀ k, 0 ≤ τ k ∧ ∀ i, |p.1 * (v k i - s k.1 i)| ≤ 1) →
       TaggedIndex D p.1 (∑ k, τ k • intMatrixToReal2 (G k.1) *ᵥ v k)
 def LayeredIndex (R : ℕ) (G : Fin m → SquareMatrix D.n ℤ) : Prop := m ≤ D.n ∧ ∃ w, WeightControlled D w ∧ (∃ G₀, SubFamily R G₀ (N.A.ev w 2)) ∧ ∀ j, ∃ U ≤ N.A.ev w 2, SubFamily R (G j) U

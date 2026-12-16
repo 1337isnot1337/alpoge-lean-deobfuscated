@@ -18,15 +18,15 @@ noncomputable section
 
 variable {K : Type*} [Field K]
 
-def degree_le_of_bounded_shear (a b : ℕ) (c : K) : MvPolynomial (Fin 2) K :=
+def binaryMonomial (a b : ℕ) (c : K) : MvPolynomial (Fin 2) K :=
   monomial (Finsupp.single 0 a + Finsupp.single 1 b) c
 
-theorem binary_monomial_homogeneous (a b : ℕ) (c : K) : (degree_le_of_bounded_shear a b c).IsHomogeneous (a + b) :=
+theorem binary_monomial_homogeneous (a b : ℕ) (c : K) : (binaryMonomial a b c).IsHomogeneous (a + b) :=
   isHomogeneous_monomial c (by simp)
 
 theorem eval_binary_monomial (a b : ℕ) (c : K) (x : Fin 2 → K) :
-    eval x (degree_le_of_bounded_shear a b c) = c * x 0 ^ a * x 1 ^ b := by
-  rw [degree_le_of_bounded_shear, eval_monomial, Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _)]
+    eval x (binaryMonomial a b c) = c * x 0 ^ a * x 1 ^ b := by
+  rw [binaryMonomial, eval_monomial, Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _)]
   simp [mul_assoc]
 
 theorem sum_coeff_abs_eq (v : AbsoluteValue K ℝ) (p : MvPolynomial (Fin 2) K) :
@@ -49,27 +49,27 @@ theorem coeff_abs_sum_add_le5 (v : AbsoluteValue K ℝ) (p q : MvPolynomial (Fin
   exact Finset.sum_le_sum fun s _ => by rw [MvPolynomial.coeff_add]; exact v.add_le _ _
 
 theorem binary_monomial_coeff_sum_le (v : AbsoluteValue K ℝ) (a b : ℕ) (c : K) :
-    ∑ s ∈ (degree_le_of_bounded_shear a b c).support, v ((degree_le_of_bounded_shear a b c).coeff s) ≤ v c := by
+    ∑ s ∈ (binaryMonomial a b c).support, v ((binaryMonomial a b c).coeff s) ≤ v c := by
   classical
-  calc ∑ s ∈ (degree_le_of_bounded_shear a b c).support, v ((degree_le_of_bounded_shear a b c).coeff s)
-      ≤ ∑ s ∈ {Finsupp.single 0 a + Finsupp.single 1 b}, v ((degree_le_of_bounded_shear a b c).coeff s) :=
+  calc ∑ s ∈ (binaryMonomial a b c).support, v ((binaryMonomial a b c).coeff s)
+      ≤ ∑ s ∈ {Finsupp.single 0 a + Finsupp.single 1 b}, v ((binaryMonomial a b c).coeff s) :=
         Finset.sum_le_sum_of_subset_of_nonneg (support_monomial_subset) (fun _ _ _ => v.nonneg _)
-    _ = v c := by rw [Finset.sum_singleton, degree_le_of_bounded_shear, coeff_monomial, if_pos rfl]
+    _ = v c := by rw [Finset.sum_singleton, binaryMonomial, coeff_monomial, if_pos rfl]
 
 theorem binary_monomial_coeff_abs_le (v : AbsoluteValue K ℝ) (a b : ℕ) (c : K) (s : Fin 2 →₀ ℕ) :
-    v ((degree_le_of_bounded_shear a b c).coeff s) ≤ v c := by
+    v ((binaryMonomial a b c).coeff s) ≤ v c := by
   classical
-  rw [degree_le_of_bounded_shear, coeff_monomial]
+  rw [binaryMonomial, coeff_monomial]
   split_ifs
   · exact le_rfl
   · rw [map_zero]; exact v.nonneg _
 
 def jNumeratorPoly2 : MvPolynomial (Fin 2) K :=
-  degree_le_of_bounded_shear 6 0 (256 : K) + degree_le_of_bounded_shear 5 1 (-768) + degree_le_of_bounded_shear 4 2 1536 + degree_le_of_bounded_shear 3 3 (-1792) + degree_le_of_bounded_shear 2 4 1536 +
-    degree_le_of_bounded_shear 1 5 (-768) + degree_le_of_bounded_shear 0 6 256
+  binaryMonomial 6 0 (256 : K) + binaryMonomial 5 1 (-768) + binaryMonomial 4 2 1536 + binaryMonomial 3 3 (-1792) + binaryMonomial 2 4 1536 +
+    binaryMonomial 1 5 (-768) + binaryMonomial 0 6 256
 
 def hMulBound6 : MvPolynomial (Fin 2) K :=
-  degree_le_of_bounded_shear 4 2 (1 : K) + degree_le_of_bounded_shear 3 3 (-2) + degree_le_of_bounded_shear 2 4 1
+  binaryMonomial 4 2 (1 : K) + binaryMonomial 3 3 (-2) + binaryMonomial 2 4 1
 
 def pp : Fin 2 → MvPolynomial (Fin 2) K := ![jNumeratorPoly2, hMulBound6]
 
@@ -88,21 +88,21 @@ theorem coeffAbsSum_add_le7 (v : AbsoluteValue K ℝ) {p q : MvPolynomial (Fin 2
   (coeff_abs_sum_add_le5 v p q).trans (add_le_add hp hq)
 
 theorem nat_monomial_coeff_sum_le (v : AbsoluteValue K ℝ) (a b n : ℕ) :
-    ∑ s ∈ (degree_le_of_bounded_shear a b (n : K)).support, v ((degree_le_of_bounded_shear a b (n : K)).coeff s) ≤ n :=
+    ∑ s ∈ (binaryMonomial a b (n : K)).support, v ((binaryMonomial a b (n : K)).coeff s) ≤ n :=
   (binary_monomial_coeff_sum_le v a b _).trans (v.apply_nat_le_self n)
 
 theorem neg_nat_monomial_coeff_sum_le (v : AbsoluteValue K ℝ) (a b n : ℕ) :
-    ∑ s ∈ (degree_le_of_bounded_shear a b (-(n : K))).support, v ((degree_le_of_bounded_shear a b (-(n : K))).coeff s) ≤ n :=
+    ∑ s ∈ (binaryMonomial a b (-(n : K))).support, v ((binaryMonomial a b (-(n : K))).coeff s) ≤ n :=
   (binary_monomial_coeff_sum_le v a b _).trans (by rw [map_neg_eq_map]; exact v.apply_nat_le_self n)
 
 theorem j_numerator_nat_cast_expansion : (jNumeratorPoly2 : MvPolynomial (Fin 2) K) =
-    degree_le_of_bounded_shear 6 0 ((256 : ℕ) : K) + degree_le_of_bounded_shear 5 1 (-((768 : ℕ) : K)) + degree_le_of_bounded_shear 4 2 ((1536 : ℕ) : K) +
-      degree_le_of_bounded_shear 3 3 (-((1792 : ℕ) : K)) + degree_le_of_bounded_shear 2 4 ((1536 : ℕ) : K) + degree_le_of_bounded_shear 1 5 (-((768 : ℕ) : K)) +
-      degree_le_of_bounded_shear 0 6 ((256 : ℕ) : K) := by
+    binaryMonomial 6 0 ((256 : ℕ) : K) + binaryMonomial 5 1 (-((768 : ℕ) : K)) + binaryMonomial 4 2 ((1536 : ℕ) : K) +
+      binaryMonomial 3 3 (-((1792 : ℕ) : K)) + binaryMonomial 2 4 ((1536 : ℕ) : K) + binaryMonomial 1 5 (-((768 : ℕ) : K)) +
+      binaryMonomial 0 6 ((256 : ℕ) : K) := by
   simp only [jNumeratorPoly2, Nat.cast_ofNat]
 
 theorem j_denominator_nat_cast_expansion : (hMulBound6 : MvPolynomial (Fin 2) K) =
-    degree_le_of_bounded_shear 4 2 ((1 : ℕ) : K) + degree_le_of_bounded_shear 3 3 (-((2 : ℕ) : K)) + degree_le_of_bounded_shear 2 4 ((1 : ℕ) : K) := by
+    binaryMonomial 4 2 ((1 : ℕ) : K) + binaryMonomial 3 3 (-((2 : ℕ) : K)) + binaryMonomial 2 4 ((1 : ℕ) : K) := by
   simp only [hMulBound6, Nat.cast_ofNat, Nat.cast_one]
 
 theorem j_forms_coeff_sum_le_6912 (v : AbsoluteValue K ℝ) (j : Fin 2) :
@@ -129,11 +129,11 @@ theorem nonarch_coeff_add_le_one {v : AbsoluteValue K ℝ} (hWitness : IsNonarch
   fun s => by rw [MvPolynomial.coeff_add]; exact (hWitness _ _).trans (max_le (hp s) (hq s))
 
 theorem nonarch_nat_monomial_coeff_le_one {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v) (a b n : ℕ) :
-    ∀ s, v ((degree_le_of_bounded_shear a b (n : K)).coeff s) ≤ 1 :=
+    ∀ s, v ((binaryMonomial a b (n : K)).coeff s) ≤ 1 :=
   fun s => (binary_monomial_coeff_abs_le v a b _ s).trans (hWitness.apply_natCast_le_one (by simp) (by simp))
 
 theorem nonarch_neg_nat_monomial_coeff_le_one {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v) (a b n : ℕ) :
-    ∀ s, v ((degree_le_of_bounded_shear a b (-(n : K))).coeff s) ≤ 1 :=
+    ∀ s, v ((binaryMonomial a b (-(n : K))).coeff s) ≤ 1 :=
   fun s => (binary_monomial_coeff_abs_le v a b _ s).trans (by rw [map_neg_eq_map]; exact hWitness.apply_natCast_le_one (by simp) (by simp))
 
 theorem nonarch_j_forms_coeff_le_one {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v) (j : Fin 2) :

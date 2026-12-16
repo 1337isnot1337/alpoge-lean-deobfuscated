@@ -10,7 +10,7 @@ import P.SpecialSubvarieties.P.ProductsOfDefinableSubvarieties
 set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.B
-open PureShimura2 hiding relfinrank_bounds_of_orbit_card
+open PureShimura2 hiding orbitSet
 open MixedShimura3 MixedShimura3.MixedDatum ShimuraComponentBounds.BoxCombinatorics Function
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -31,26 +31,26 @@ theorem product_reduction_assembly : ProductTransferReduction := fun t l1 scaled
   have d0 : ∀ {W p}, shiftedVertexProduct e p ∈ B'.X _ → shiftedVertexProduct e p ∈ W → p ∈ down2 (r := r) e M W := fun m h => ⟨_, fun i => ⟨(aMulNOneLe _).1 m i, mem_orbit_hull rfl⟩, h⟩
   have d1 : ∀ {W W'}, W ⊆ W' → down2 (r := r) e M W ⊆ down2 e M W' := fun s _ ⟨p, u, v⟩ => ⟨p, u, s v⟩
   have hImageSubset : shiftedVertexProduct e '' piPower j (B.X r) ⊆ B'.X _ := by rintro _ ⟨p, h, rfl⟩; exact (aMulNOneLe p).2 fun i => h i trivial
-  have d2 : ∀ {W}, W ⊆ shiftedVertexProduct e '' piPower j (B.X r) → down2 e M (relfinrank_bounds_of_orbit_card M' W) = down2 e M W := fun s => Set.Subset.antisymm (by
+  have d2 : ∀ {W}, W ⊆ shiftedVertexProduct e '' piPower j (B.X r) → down2 e M (levelOrbit M' W) = down2 e M W := fun s => Set.Subset.antisymm (by
     rintro q ⟨p, u, v⟩
     obtain ⟨_, w, -, v⟩ := exists_mutual_orbit_mem a (s.trans hImageSubset) v
     obtain ⟨p₀, m, rfl⟩ := s w
     obtain ⟨c1, c2⟩ := orbit_subvariety_dim_zero a l1 L' (hImageSubset ⟨_, m, rfl⟩)
     obtain ⟨finiteness_branch_of_auxiliary_results, slotLabels⟩ := hT1Spec _ (orbit_hull_mono (Set.singleton_subset_iff.2 ⟨_, m, rfl⟩)) c1
-    have : down2 e M (relfinrank_bounds_of_orbit_card M' {shiftedVertexProduct e p₀}) ⊆ Set.univ.pi fun i => relfinrank_bounds_of_orbit_card M {p₀ i} := by_contra fun h => Nat.not_lt_zero _
+    have : down2 e M (levelOrbit M' {shiftedVertexProduct e p₀}) ⊆ Set.univ.pi fun i => levelOrbit M {p₀ i} := by_contra fun h => Nat.not_lt_zero _
       (((boundAux.2.2.2.2 _ (pi_subvariety hTMod fun i => (orbit_subvariety_dim_zero a l1 L (m i trivial)).1)).2 _ finiteness_branch_of_auxiliary_results
         ⟨fun q h => ⟨p₀, fun i => ⟨m i trivial, h i trivial⟩, mem_orbit_hull rfl⟩, h⟩).trans_eq (slotLabels.trans c2))
     exact ⟨p₀, fun i => ⟨m i trivial, this ⟨p, u, v⟩ i trivial⟩, w⟩) (d1 fun _ => mem_orbit_hull)
-  have hSubsetImage2 : ∀ {l p}, IsAdmissibleExtension l (shiftedVertexProduct e p) → scheme_bound_of_auxiliary_inputs l (shiftedVertexProduct e p) ⊆ Set.range (shiftedVertexProduct e) → scheme_bound_of_auxiliary_inputs l (shiftedVertexProduct e p) ⊆ shiftedVertexProduct e '' piPower j (B.X r) := fun o s z u => by
+  have hSubsetImage2 : ∀ {l p}, IsAdmissibleExtension l (shiftedVertexProduct e p) → pairedLocus l (shiftedVertexProduct e p) ⊆ Set.range (shiftedVertexProduct e) → pairedLocus l (shiftedVertexProduct e p) ⊆ shiftedVertexProduct e '' piPower j (B.X r) := fun o s z u => by
     obtain ⟨q, rfl⟩ := s u
     exact ⟨q, fun i _ => (aMulNOneLe q).1 ((admissible_slice_properties l1 o).2.2.1 u) i, rfl⟩
-  have hSubsetImage : ∀ {l p}, IsAdmissibleExtension l (shiftedVertexProduct e p) → scheme_bound_of_auxiliary_inputs l (shiftedVertexProduct e p) ⊆ Set.range (shiftedVertexProduct e) →
-      Siegel2.F.Subvariety2 (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) (down2 e M (scheme_bound_of_auxiliary_inputs l (shiftedVertexProduct e p))) ∧
-      Siegel2.F.dim (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) (down2 e M (scheme_bound_of_auxiliary_inputs l (shiftedVertexProduct e p))) = hFinMod l (shiftedVertexProduct e p) := fun o s => by
+  have hSubsetImage : ∀ {l p}, IsAdmissibleExtension l (shiftedVertexProduct e p) → pairedLocus l (shiftedVertexProduct e p) ⊆ Set.range (shiftedVertexProduct e) →
+      Siegel2.F.Subvariety2 (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) (down2 e M (pairedLocus l (shiftedVertexProduct e p))) ∧
+      Siegel2.F.dim (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) (down2 e M (pairedLocus l (shiftedVertexProduct e p))) = hFinMod l (shiftedVertexProduct e p) := fun o s => by
     obtain ⟨c1, c2⟩ := L'.alg _ _ (admissible_slice_properties l1 o).1
     rw [← c2, ← d2 (hSubsetImage2 o s)]
     exact hT1Spec _ (orbit_hull_mono (hSubsetImage2 o s)) c1
-  have wr : ∀ {p}, shiftedVertexProduct e p ∈ B'.X _ → scheme_bound_of_auxiliary_inputs (specialHull ⊥ (shiftedVertexProduct e p)) (shiftedVertexProduct e p) ⊆ Set.range (shiftedVertexProduct (r := r) e) := fun m z u =>
+  have wr : ∀ {p}, shiftedVertexProduct e p ∈ B'.X _ → pairedLocus (specialHull ⊥ (shiftedVertexProduct e p)) (shiftedVertexProduct e p) ⊆ Set.range (shiftedVertexProduct (r := r) e) := fun m z u =>
     have o := (firstIndexCard _).2 ⟨m, _, rfl⟩
     ((firstIndexCard z).1 ((admissible_slice_properties l1 o).2.2.2.le (bot_slice_subset_slice a l1 o u))).2
   have hIsLeast : ∀ {p}, shiftedVertexProduct e p ∈ B'.X _ → IsLeast {Z | isProductSpecial (r := r) e M Z ∧ p ∈ Z} (productSpecialClosure e M p) := fun {p} m => by
@@ -71,13 +71,13 @@ theorem product_reduction_assembly : ProductTransferReduction := fun t l1 scaled
     obtain ⟨x, hx, rfl⟩ := hSubsetImage2 o s cube_apply_eq_zero
     obtain rfl := scaledNOneLe ((c x fun i => hx i trivial).symm.trans periodVector3)
     exact ⟨x, fun i => ⟨hx i trivial, orbit_mem_trans a (Set.singleton_subset_iff.2 (hx i trivial)) ⟨_, g1 i, _, g2 i, _, rfl, rfl⟩ (u' i).2⟩, cube_apply_eq_zero⟩
-  have d3 : ∀ {Z}, Siegel2.F.Closed2 (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) Z → down2 e M (relfinrank_bounds_of_orbit_card M' (shiftedVertexProduct e '' Z)) ⊆ Z := fun c => by
+  have d3 : ∀ {Z}, Siegel2.F.Closed2 (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) Z → down2 e M (levelOrbit M' (shiftedVertexProduct e '' Z)) ⊆ Z := fun c => by
     rw [d2 (Set.image_mono (MixedShimura2.ProjectiveTransfer.closed_subset_ambient c))]
     rintro q ⟨_, u, p, v, w⟩
     obtain rfl := scaledNOneLe w
     have m := fun i => mem_X_of_mem_contraction a l1 L (u i).1 (u i).2
     exact mem_closed_of_proj_equiv c (fun i _ => m i) v fun i => (L.sep _ (m i) _ (u i).1).2 (orbit_mem_symm a (u i).1 (u i).2)
-  have hSubvarietyMem : ∀ {W}, W ⊆ relfinrank_bounds_of_orbit_card M' (shiftedVertexProduct e '' piPower j (B.X r)) → Siegel2.F.Subvariety2 (B'.X _) (coordForm (stateAt (MixedShimura2.co M') θ')) W →
+  have hSubvarietyMem : ∀ {W}, W ⊆ levelOrbit M' (shiftedVertexProduct e '' piPower j (B.X r)) → Siegel2.F.Subvariety2 (B'.X _) (coordForm (stateAt (MixedShimura2.co M') θ')) W →
       Siegel2.F.sectionMassDefect (piPower j (B.X r)) (coordForm (scale2 (stateAt (MixedShimura2.co M) θ))) (isProductSpecial e M) (down2 e M W) =
         Siegel2.F.sectionMassDefect (B'.X _) (coordForm (stateAt (MixedShimura2.co M') θ')) (SpecialSet2 M' ⊥) W := fun {W} s c => by
     obtain ⟨_, ⟨⟨p, m, rfl⟩, u⟩, v⟩ := exists_point_slice_containing a l1 L' (P := shiftedVertexProduct e '' piPower j (B.X r) ∩ W) c (Set.inter_subset_left.trans hImageSubset) fun w h => by
@@ -125,23 +125,23 @@ theorem product_reduction_assembly : ProductTransferReduction := fun t l1 scaled
       | empty => exact fun q _ u => s fun i _ => u i (Finset.notMem_empty i)
       | insert i τ _ ih =>
         intro q u v
-        let F := fun x : Fin j → B.P r => {z | shiftedVertexProduct e (update x i z) ∈ scheme_bound_of_auxiliary_inputs (specialHull ⊥ (shiftedVertexProduct e p)) (shiftedVertexProduct e p)}
-        have hBotRel : ∀ x, (F x).Nonempty → uniformAuxiliaryCoordinateData M ⊥ (relfinrank_bounds_of_orbit_card M (F x)) := fun x ⟨z, m⟩ => by
+        let F := fun x : Fin j → B.P r => {z | shiftedVertexProduct e (update x i z) ∈ pairedLocus (specialHull ⊥ (shiftedVertexProduct e p)) (shiftedVertexProduct e p)}
+        have hBotRel : ∀ x, (F x).Nonempty → uniformAuxiliaryCoordinateData M ⊥ (levelOrbit M (F x)) := fun x ⟨z, m⟩ => by
           obtain ⟨n', e1, -⟩ := (((l1 _ _ B').2 _ _).2 n).2.2.1 _ m
           obtain ⟨k, hkSpec, hkEq⟩ := hRouting _ _ i n'
           refine ⟨k, _, hkSpec, bot_le_lie _, congrArg _ ?_⟩
           simp only [hkEq, e1, update_idem, F]
         obtain ⟨_, ⟨x, ⟨x1, scaled_C_zero_add_beta_le_C_zero_aux⟩, rfl⟩, c'⟩ := PrimeFiltrationFamily.subset_member_of_countable_cover a.G.f.binaryTag hTMod c (((Set.countable_univ_pi fun k => orbit_singleton_countable2 (M := M) (q k)).mono
-          (Set.inter_subset_left (t := {x | (F x).Nonempty}))).image fun x => relfinrank_bounds_of_orbit_card M (F x))
+          (Set.inter_subset_left (t := {x | (F x).Nonempty}))).image fun x => levelOrbit M (F x))
           (by rintro _ ⟨x, h, rfl⟩; exact (hSubvarietyOfBot _ (hBotRel x h.2)).1) fun z m => by
             obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := ih (update q i z) ((forall_update_iff q fun _ z => z ∈ Y).2 ⟨lt.1.2 m, fun k _ => u k⟩)
               ((forall_update_iff q fun k z => k ∉ τ → z ∈ V).2 ⟨fun _ => m, fun k h h' => v k (by simp [h, h'])⟩)
             have hxMemF : x i ∈ F (update x i (q i)) := by simpa only [F, Set.mem_setOf_eq, update_idem, update_eq_self] using scaled_C_zero_add_beta_le_C_zero_aux
-            refine ⟨_, ⟨update x i (q i), ⟨fun k _ => (forall_update_iff x fun k z => z ∈ relfinrank_bounds_of_orbit_card M {q k}).2 ⟨mem_orbit_hull rfl, fun k h => ?_⟩ k,
+            refine ⟨_, ⟨update x i (q i), ⟨fun k _ => (forall_update_iff x fun k z => z ∈ levelOrbit M {q k}).2 ⟨mem_orbit_hull rfl, fun k h => ?_⟩ k,
               _, hxMemF⟩, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 hxMemF) (update_self i z q ▸ (x1 i).2)⟩
             exact orbit_mem_symm a (x1 k).1 (update_of_ne h z q ▸ (x1 k).2)
         obtain ⟨γ, g1, δ, g2, z, m, e1⟩ := lt.2 ⟨hBotRel x scaled_C_zero_add_beta_le_C_zero_aux, c'⟩ (u i)
-        exact ⟨update x i z, fun k => ⟨(aMulNOneLe _).1 (hPred2 m) k, (forall_update_iff x fun k z => q k ∈ relfinrank_bounds_of_orbit_card M {z}).2
+        exact ⟨update x i z, fun k => ⟨(aMulNOneLe _).1 (hPred2 m) k, (forall_update_iff x fun k z => q k ∈ levelOrbit M {z}).2
           ⟨⟨γ, g1, δ, g2, z, rfl, e1⟩, fun k _ => orbit_mem_symm a (hMono (u k)) (x1 k trivial)⟩ k⟩, m⟩
     exact (dim_pi_ge_sum hTMod fx _ (fun _ => Y) (fun _ => hSubvarietyOfBot Y lt.1.1) (by simp)).trans (boundAux.2.2.2.1 _ _ fun q u =>
       key Finset.univ q (fun i => u i trivial) fun i v => absurd (Finset.mem_univ i) v)

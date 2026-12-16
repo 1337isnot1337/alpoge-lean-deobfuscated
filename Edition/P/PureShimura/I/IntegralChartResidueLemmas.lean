@@ -15,8 +15,8 @@ open Matrix MvPolynomial normProduct IsLocalRing
 attribute [local instance 10000] Ring.toIntAlgebra
 variable {p : ℕ} {D : Datum2} (C : D.ThetaFamilyData) (w : Place2 p)
 
-abbrev mem_roots_map_of_eval_eq_zero (y : Vec2 D.n ℝ) (i j : Fin (C.r 3)) : ℂ := C.θ 3 y j / C.θ 3 y i
-def U (h : MvPolynomial (Fin (C.r 3)) ℤ) (y : Vec2 D.n ℝ) : Prop := ∃ i, LocalAlgebraicChart w C i y ∧ w.V.valuation (aeval (mem_roots_map_of_eval_eq_zero C y i) h) = 1
+abbrev thetaRatio (y : Vec2 D.n ℝ) (i j : Fin (C.r 3)) : ℂ := C.θ 3 y j / C.θ 3 y i
+def U (h : MvPolynomial (Fin (C.r 3)) ℤ) (y : Vec2 D.n ℝ) : Prop := ∃ i, LocalAlgebraicChart w C i y ∧ w.V.valuation (aeval (thetaRatio C y i) h) = 1
 def CoordinateFamily (y : Vec2 D.n ℝ) (v : Fin (C.r 3) → ℂ) : Prop := y ∈ D.X ∧ Siegel2.NonzeroScalarProportional v (C.θ 3 y)
 variable {C w}
 theorem valuation_eq_one_iff_residue_ne_zero2 (z : w.V) : w.V.valuation z = 1 ↔ residue w.V z ≠ 0 :=
@@ -25,25 +25,25 @@ theorem residue_eq_zero_iff10 (z : w.V) : w.V.valuation z < 1 ↔ residue w.V z 
   (w.V.valuation_lt_one_iff z).symm.trans (residue_eq_zero_iff z).symm
 theorem residue_prime_eq_zero : residue w.V p = 0 := (residue_eq_zero_iff10 _).1 w.lt
 theorem unit_residue_iff_of_chart {y : Vec2 D.n ℝ} {i : Fin (C.r 3)} (c : LocalAlgebraicChart w C i y) {k : ℕ} {h : MvPolynomial (Fin (C.r 3)) ℤ} (hh : h.IsHomogeneous k) :
-    U C w h y ↔ w.V.valuation (aeval (mem_roots_map_of_eval_eq_zero C y i) h) = 1 := by
+    U C w h y ↔ w.V.valuation (aeval (thetaRatio C y i) h) = 1 := by
   refine ⟨fun ⟨i', c', e⟩ => ?_, fun e => ⟨i, c, e⟩⟩
-  have a : mem_roots_map_of_eval_eq_zero C y i = fun j => mem_roots_map_of_eval_eq_zero C y i i' * mem_roots_map_of_eval_eq_zero C y i' j := funext fun j => by
+  have a : thetaRatio C y i = fun j => thetaRatio C y i i' * thetaRatio C y i' j := funext fun j => by
     have := c'.2.1
-    simp only [mem_roots_map_of_eval_eq_zero]; field_simp
-  have b : w.V.valuation (mem_roots_map_of_eval_eq_zero C y i i') = 1 := (w.V.valuation_eq_one_iff ⟨_, c.2.2.1 i'⟩).1
+    simp only [thetaRatio]; field_simp
+  have b : w.V.valuation (thetaRatio C y i i') = 1 := (w.V.valuation_eq_one_iff ⟨_, c.2.2.1 i'⟩).1
     (IsUnit.of_mul_eq_one ⟨_, c'.2.2.1 i⟩ (Subtype.ext ((congrFun a i).symm.trans (div_self c.2.1))))
   rw [a, aeval_smul_of_isHomogeneous16 hh, map_mul, map_pow, b, e, one_pow, one_mul]
 theorem of_U {y : Vec2 D.n ℝ} {i : Fin (C.r 3)} (u : U C w (X i) y) : LocalAlgebraicChart w C i y := by
   obtain ⟨i', ⟨hy, n, m, T, hT, t⟩, e⟩ := u
   rw [aeval_X] at e
-  have a : ∀ j, w.V.valuation (mem_roots_map_of_eval_eq_zero C y i j) = w.V.valuation (mem_roots_map_of_eval_eq_zero C y i' j) := fun j => by
-    rw [← div_one (w.V.valuation (mem_roots_map_of_eval_eq_zero C y i' j)), ← e, ← map_div₀, div_div_div_cancel_right₀ n]
+  have a : ∀ j, w.V.valuation (thetaRatio C y i j) = w.V.valuation (thetaRatio C y i' j) := fun j => by
+    rw [← div_one (w.V.valuation (thetaRatio C y i' j)), ← e, ← map_div₀, div_div_div_cancel_right₀ n]
   refine ⟨hy, fun z => ?_, fun j => ?_, T, hT, fun j hj => (a j).trans (t j hj)⟩
-  · simp [mem_roots_map_of_eval_eq_zero, z] at e
+  · simp [thetaRatio, z] at e
   · rw [← w.V.valuation_le_one_iff, a, w.V.valuation_le_one_iff]; exact m j
-theorem hSndNondegenerate {y : Vec2 D.n ℝ} {i : Fin (C.r 3)} (c : LocalAlgebraicChart w C i y) : U C w (X i) y := ⟨i, c, by simp [mem_roots_map_of_eval_eq_zero, c.2.1]⟩
+theorem hSndNondegenerate {y : Vec2 D.n ℝ} {i : Fin (C.r 3)} (c : LocalAlgebraicChart w C i y) : U C w (X i) y := ⟨i, c, by simp [thetaRatio, c.2.1]⟩
 theorem subFamily_refl {y : Vec2 D.n ℝ} (c : inSomeLocalChart w C y) : SubFamily w C 3 0 y y := c.imp fun _ c => ⟨c, c, fun _ _ _ => by simp⟩
-theorem CoordinateFamily.of_dist_le2 {y : Vec2 D.n ℝ} {i : Fin (C.r 3)} (h : y ∈ D.X) (n : C.θ 3 y i ≠ 0) : CoordinateFamily C y (mem_roots_map_of_eval_eq_zero C y i) :=
+theorem CoordinateFamily.of_dist_le2 {y : Vec2 D.n ℝ} {i : Fin (C.r 3)} (h : y ∈ D.X) (n : C.θ 3 y i ≠ 0) : CoordinateFamily C y (thetaRatio C y i) :=
   ⟨h, _, n, funext fun _ => (mul_div_cancel₀ _ n).symm⟩
 theorem CoordinateFamily.scaleChain {y : Vec2 D.n ℝ} {v v'} {c : ℂ} (h : CoordinateFamily C y v) (e : ∀ j, v j = c * v' j) : CoordinateFamily C y v' := by
   obtain ⟨h, t, n, q⟩ := h
@@ -66,12 +66,12 @@ theorem CoordinateFamily.exists_matching_of_wittFamily {y y' : Vec2 D.n ℝ} {v 
   obtain ⟨h, t, n, q⟩ := h
   obtain ⟨γ, g, rfl⟩ := (CoordinateFamily.scaleChain (C := C) (c := τ t) ⟨h₁, t₁⟩ fun j => by simp [q, e]).level2 h'
   exact ⟨_, C.mul _ _ _ _ _ _ _ m ((C.one y₁ h₁ _ fun _ => γ.1).2 ⟨γ, g, rfl, fun _ _ _ _ => by simp⟩)⟩
-theorem CoordinateFamily.isBetweenAt_of_affine {y : Vec2 D.n ℝ} {v} (h : CoordinateFamily C y v) (i j) : mem_roots_map_of_eval_eq_zero C y i j = v j / v i := by
+theorem CoordinateFamily.isBetweenAt_of_affine {y : Vec2 D.n ℝ} {v} (h : CoordinateFamily C y v) (i j) : thetaRatio C y i j = v j / v i := by
   obtain ⟨-, t, n, q⟩ := h
-  simp [mem_roots_map_of_eval_eq_zero, q, mul_div_mul_left _ _ n]
+  simp [thetaRatio, q, mul_div_mul_left _ _ n]
 variable {s : GradedPairingData} {K : IntermediateField ℚ ℂ} {N : ℕ}
 theorem chart_point_properties {g : GlobalChartModel C s K N} {x : g.R →+* ℂ} {y : Vec2 D.n ℝ} {E} (o : g.On2 x y E) :
-    y ∈ D.X ∧ C.θ 3 y g.i ≠ 0 ∧ ∀ j, x (g.f j) = mem_roots_map_of_eval_eq_zero C y g.i j := by
+    y ∈ D.X ∧ C.θ 3 y g.i ≠ 0 ∧ ∀ j, x (g.f j) = thetaRatio C y g.i j := by
   obtain ⟨hy, -, e, -⟩ := g.fr x y E o
   have n : C.θ 3 y g.i ≠ 0 := fun z => (C.base 3 three_pos dvd_rfl).1.model.ne y hy (funext fun j => by
     rw [← e, z, mul_zero]; rfl)
@@ -91,7 +91,7 @@ theorem modP_eq_zero_iff {R : Type} [CommRing R] {r : R} : modP p R r = 0 ↔ (p
 def modPMap (p : ℕ) {R S : Type} [CommRing R] [CommRing S] (x : R →+* S) : R ⧸ Ideal.span {(p : R)} →+* S ⧸ Ideal.span {(p : S)} :=
   Ideal.Quotient.lift _ ((modP p S).comp x) fun r hr => modP_eq_zero_iff.2 (by simpa using map_dvd x (Ideal.mem_span_singleton.1 hr))
 theorem val {a : GaussianRayAgreement w C s 3} {i f} (c : ThetaRatioCoordinates a i f) {x y E} (o : a.On2 x y E) (h : MvPolynomial (Fin (C.r 3)) ℤ) :
-    (x (aeval f h) : ℂ) = aeval (mem_roots_map_of_eval_eq_zero C y i) h :=
+    (x (aeval f h) : ℂ) = aeval (thetaRatio C y i) h :=
   (map_aeval_intPolynomial (w.V.subtype.comp x) f h).trans (congrArg (aeval · h) (funext (c x y E o).2))
 def PullsBackSolutions (c a : GaussianRayAgreement w C s 3) (η : a.R →+* c.R) : Prop := ∀ x y E, c.On2 x y E → ∃ E', a.On2 (x.comp η) y E'
 def LiftsSolutions (a : GaussianRayAgreement w C s 3) (g : GlobalChartModel C s K N) (j : g.R →+* a.R) : Prop :=
@@ -112,7 +112,7 @@ structure HasBoundedFrameCover (𝒢 : Set (GlobalChartModel C s K N)) (𝔱 : R
   fin : ∃ 𝓕 ⊆ 𝒜, 𝓕.Finite ∧ ∀ y, inSomeLocalChart w C y → ∃ a ∈ 𝓕, ∃ x E, a.On2 x y E
   hGlb : ∀ y, inSomeLocalChart w C y → ∃ a ∈ 𝒜, ∃ g ∈ 𝒢, ∃ j x E, LiftsSolutions a g j ∧ a.On2 x y E
   paired_common_condition_proof : ∀ k h h', h.IsHomogeneous k → h'.IsHomogeneous k → (∃ y, U C w h y) → (∃ y, U C w h' y) → ∃ y, U C w (h * h') y
-  red : ∀ y y' i, LocalAlgebraicChart w C i y → LocalAlgebraicChart w C i y' → (∀ j, w.V.valuation (mem_roots_map_of_eval_eq_zero C y i j - mem_roots_map_of_eval_eq_zero C y' i j) < 1) → SubFamily w C 3 0 y y'
+  red : ∀ y y' i, LocalAlgebraicChart w C i y → LocalAlgebraicChart w C i y' → (∀ j, w.V.valuation (thetaRatio C y i j - thetaRatio C y' i j) < 1) → SubFamily w C 3 0 y y'
   meet : ∀ a ∈ 𝒜, ∀ b ∈ 𝒜, ∀ x x' y E E', a.On2 x y E → b.On2 x' y E' → ∃ c ∈ 𝒜, ∃ η η', PullsBackSolutions c a η ∧ PullsBackSolutions c b η'
   ord : ∃ a ∈ 𝒜, ∃ g ∈ 𝒢, ∃ ι φ δ j, LiftsSolutions a g ι ∧ Lift a φ ∧ IsBoundedIsogeny D D (p ^ j) δ ∧ (∀ t ∈ 𝔱, δ *ᵥ t = t) ∧
     ∀ x y E, a.On2 x y E → ∃ γ ∈ D.level2 3, ∃ E', a.On2 (x.comp φ) (translateWitt δ (act2 γ y)) E'
@@ -162,8 +162,8 @@ theorem HasBoundedFrameCover.defectIdeal {k : ℕ} {h : MvPolynomial (Fin (C.r 3
       obtain ⟨k₂, h₂, a₂, b₂, y₂, i₂, c₂, hCTwo⟩ := (key b (hSympForm (Set.mem_insert _ _))).elim (fun j => ⟨k, h, hh, j, y₀, u₀⟩) id
       have t₁ := a₁.mul (isHomogeneous_X_pow (R := ℤ) i₁ k₂)
       have t₂ := (isHomogeneous_X_pow (R := ℤ) i₂ k₁).mul a₂
-      refine ⟨_, _, t₁.mul t₂, fun b' hb' => ?_, A.paired_common_condition_proof _ _ _ t₁ t₂ ⟨y₁, i₁, c₁, by simp [mem_roots_map_of_eval_eq_zero, c₁.2.1, u₁]⟩
-        ⟨y₂, i₂, c₂, by simp [mem_roots_map_of_eval_eq_zero, c₂.2.1, hCTwo]⟩⟩
+      refine ⟨_, _, t₁.mul t₂, fun b' hb' => ?_, A.paired_common_condition_proof _ _ _ t₁ t₂ ⟨y₁, i₁, c₁, by simp [thetaRatio, c₁.2.1, u₁]⟩
+        ⟨y₂, i₂, c₂, by simp [thetaRatio, c₂.2.1, hCTwo]⟩⟩
       rcases hb' with rfl | hb'
       · obtain ⟨i, f, c, d⟩ := b₂
         exact ⟨i, f, c, by simp only [map_mul]; exact (d.mul_left _).mul_left _⟩
@@ -281,7 +281,7 @@ theorem uniform_flag_bound_of_step (levelSubgroupEtaleReduction_holds : LatticeM
     let ⟨_, E', _, o', _⟩ := h.2.2.2 x y E o; ⟨E', translate_one3 y ▸ o'⟩
   have un : ∀ {h y}, UniformResiduesBelowDepth e.w C (map (algebraMap ℤ _) h) y ↔ U C e.w h y := fun {h y} =>
     exists_congr fun i => and_congr_right fun _ => by rw [aeval_map_algebraMap]
-  have ws : ∀ {h}, (∃ y, U C e.w h y) → ∃ y ∈ D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀, UniformResiduesBelowDepth e.w C (map (algebraMap ℤ _) h) y := fun ⟨y, u⟩ =>
+  have ws : ∀ {h}, (∃ y, U C e.w h y) → ∃ y ∈ D.subspaceSlice ⊤ D.y₀, UniformResiduesBelowDepth e.w C (map (algebraMap ℤ _) h) y := fun ⟨y, u⟩ =>
     ⟨y, ⟨u.elim fun _ c => c.1.1, (Pi.basisFun ℝ _).sum_repr (y - D.y₀) ▸ sum_mem fun i _ => Submodule.smul_mem _ _
       (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by simp [countable_algebraicClosure_rat, Pi.single_apply, apply_ite]⟩)⟩, un.2 u⟩
   have hCover : ∀ y, inSomeLocalChart e.w C y → ∃ a ∈ e.𝒜 3, ∃ g ∈ e.𝒢, ∃ j x E, LiftsSolutions a g j ∧ a.On2 x y E := fun y h => by

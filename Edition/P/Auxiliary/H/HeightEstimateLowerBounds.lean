@@ -50,7 +50,7 @@ variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b 
 set_option linter.unusedVariables false in
 theorem exists_local_approx (hn : 0 < R.n) (d : Datum3 R) : ∃ C : ℝ, ∀ (N : ℕ → ℕ), R.ExpBounded (constantLift N) → (∀ i, 0 < N i) → ∀ ε > 0,
     ∃ τ : W.toHeightModel.LocalPointData, (∀ k, ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (τ.u k i) (N i)) ∧ τ.bound ≤ ε ∧
-      τ.m * τ.𝔞 ≤ C ∧ ∀ x, W.heightFunctional d x - ε * norm2 x ≤ τ.auxiliary_structure_of_components x := by
+      τ.m * τ.𝔞 ≤ C ∧ ∀ x, W.heightFunctional d x - ε * norm2 x ≤ τ.weightedBusemannSlopeSum x := by
   set S := ∑ k, norm2 (ExpBounds.logDeriv2 W d k)
   set T := ∑ k, d.t k
   set q := √W.toHeightModel.topGram

@@ -292,7 +292,7 @@ theorem columnTransfer_holds : KernelExtensionPrimeTrdeg := by
   haveI hP : (RingHom.ker (aeval ξ : MvPolynomial (Fin n) hK6 →ₐ[hK6] ℂ)).IsPrime :=
     RingHom.ker_isPrime _
   refine ⟨Transcendence4.map_isPrime_of_isPrime _ (Module.Basis.ofVectorSpace hK6 ℂ), ?_⟩
-  unfold ModularFiniteness.quotientTranscendenceDegree TorusUnlikelyIntersections.total_degree_aeval_le_sq ModularFiniteness.growthRate
+  unfold ModularFiniteness.quotientTranscendenceDegree TorusUnlikelyIntersections.rangeTrDeg ModularFiniteness.growthRate
   exact Transcendence4.trdeg_quotient_map_ker_eq_rank _ (Module.Basis.ofVectorSpace hK6 ℂ) ξ rfl
 
 end

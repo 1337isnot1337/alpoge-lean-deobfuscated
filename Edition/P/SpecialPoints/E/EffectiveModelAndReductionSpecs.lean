@@ -44,8 +44,8 @@ def PrimeAvoidanceFiniteness : Prop := ForAllBoundedModels fun T m R => (RingHom
     AlgebraicIndependent AlgNumbers x ∧ ∀ i, IsIntegral (Algebra.adjoin AlgNumbers (Set.range x)) (m.z i) ∧ ∃ D ∈ Algebra.adjoin AlgNumbers (Set.range x), D ≠ 0 ∧
       D * m.z i ∈ Algebra.adjoin AlgNumbers (insert (∑ i, s i • m.z i) (Set.range x))
 def BoundedIntegralProps : Prop := ForAllBoundedModels fun T m R => ∀ f, (∀ ξ, GeneralPosition2 ξ → firstRadius ℂ R (hCrossIntegral m ξ) (T.ev ξ f) → IsBoundedIntegral m (F R) f) ∧ (IsBoundedIntegral m R f →
-  (∀ x, firstRadius ℂ (F R) (hCrossIntegral m x) (T.ev x f)) ∧ (Ab R fun _ V => f ∈ m.B V ⊥) ∧ (∀ j ≤ R, T.extendedDegree j f → f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ → SubFamily m (F R) f) ∧
-    ∃ A, Lattice3.logT m A ∧ f ∈ T.perm_apply_eq_of_fixes_torsion A ∧ A.relIndex m.Γ ∣ R.factorial)
+  (∀ x, firstRadius ℂ (F R) (hCrossIntegral m x) (T.ev x f)) ∧ (Ab R fun _ V => f ∈ m.B V ⊥) ∧ (∀ j ≤ R, T.extendedDegree j f → f ∈ T.fixedPoints m.Γ → SubFamily m (F R) f) ∧
+    ∃ A, Lattice3.logT m A ∧ f ∈ T.fixedPoints A ∧ A.relIndex m.Γ ∣ R.factorial)
 def IntegralEvaluationRangeCoefficientBound : Prop := ForAllBoundedModels fun T m R => ∀ (ι : Type) [Fintype ι] (u : ι → T.R), Fintype.card ι ≤ R → (∀ i, IsBoundedIntegral m R (u i)) →
   coeffBound2 (F R) (· ∈ Set.range fun x => (hCrossIntegral m x, fun i => T.ev x (u i)))
 def InFundamentalDomain {T : AuxiliaryBounds} (m : T.termModel) {ι : Type} (a : ι → T.R) (f : T.R) : Prop :=
@@ -68,7 +68,7 @@ def ModelTransitionBounds : Prop := ForAllBoundedModels fun T m R => (∀ m' g, 
 def BoundedPolynomialForIntegrality : Prop := ForAllBoundedModels fun T m R => ∀ (ι : Type) [Fintype ι] (f : T.R) (u : ι → T.R), Fintype.card ι ≤ R → IsBoundedIntegral m R f → (∀ i, IsBoundedIntegral m R (u i)) →
   ∀ P : ℕ → ValuationSubring ℂ → Prop, (P = fun _ V => ∀ x, ∃ i, V.valuation (T.ev x f) ≤ V.valuation (T.ev x (u i))) → ForAlmostAllPrimes P → Ab (F R) P
 def VanishingSetReductionBound : Prop := ForAllBoundedModels fun T m R => ∀ d ≤ R, ∀ X : Set T.X, (∀ x ∈ X, HasBoundedAlgCoords m R x) →
-  (∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree d f → (∀ x ∈ X, T.ev x f = 0) → f = 0) → Ab (F R) fun _ V => detectsGradedKernel m V d X
+  (∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree d f → (∀ x ∈ X, T.ev x f = 0) → f = 0) → Ab (F R) fun _ V => detectsGradedKernel m V d X
 def InertiaAutoFixesIntegral : Prop := ForAllBoundedModels fun T m R => Ab (F R) fun _ V => ∀ x (k : TriBits) (σ : ℂ ≃+* ℂ), m.CoordinateFamily V x → m.CoordinatesIn k x →
   (∀ a ∈ V, IsAlgebraic k a → V.valuation (σ a - a) < 1) → (∀ a ∈ boundedAlgField (F R), σ a = a) → σ ∘ hCrossIntegral m x = hCrossIntegral m x →
     ∀ f, IsBoundedIntegral m R f → σ (T.ev x f) = T.ev x f
@@ -76,7 +76,7 @@ def BoundedSymplecticDiagonalization : Prop := ForAllBoundedModels fun T₁ m₁
   (∀ a, ∀ f ∈ m.B V ⊥, L.lam a f ∈ m₁.B V ⊥) ∧ ∀ y, m₁.CoordinateFamily V y → ∃ a, ∃ t : ℂˣ, t.1 = L.s a y ∧ m.CoordinateFamily V (t • L.l y)
 def EffectiveOrbitVanishing : Prop := ForAllBoundedModels fun T m R => ∀ (E : Set T.G) x, (∀ g ∈ E, g⁻¹ ∈ E) → m.Γ ≤ .closure (E ∩ m.Γ) →
   (∀ w : List T.G, (∀ g ∈ w, g ∈ E) → generators6 m (F (R + w.length)) m w.prod) →
-  (∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f → (∀ g ∈ Subgroup.closure E, T.ev (g • x) f = 0) → f = 0) → ∀ j ≤ R, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f →
+  (∀ j, ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree j f → (∀ g ∈ Subgroup.closure E, T.ev (g • x) f = 0) → f = 0) → ∀ j ≤ R, ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree j f →
     (∀ w : List T.G, w.length ≤ integerLogHeight (hxPolar F) R → (∀ g ∈ w, g ∈ E) → T.ev (w.prod • x) f = 0) → f = 0
 
 structure Support2 (R : ℕ) {T : AuxiliaryBounds} {D D' : Datum2} (o : TorsionExponents T D) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (C : D'.ThetaFamilyData) (M : ℕ) (m : T.termModel) : Prop where
@@ -99,11 +99,11 @@ def AffineSubdomainModelPullback : Prop := ForAllEmbeddedDomainCoordinates S fun
 def HolomorphicOrbitIdentity : Prop := ∀ D 𝔱 (ρ : ModPFrobenius.firstRadius D 𝔱) M r (w : Place2 r) (δ : Fin ρ.r → SquareMatrix D.n ℚ) f, One D 𝔱 → 0 < M → 3 ∣ M → r.Prime →
   (∀ σ, DiagonalTorsion w 𝔱 M (ρ.e (σ, 1)) (δ σ)) → D.IsHolomorphicAtIdentity f →
   (∀ t ∈ Submonoid.closure (Set.range δ), ∀ γ ∈ D.level2 M, f (translateWitt t (act2 γ D.y₀)) = 0) → ∀ y ∈ D.X, f y = 0
-def CentralizerOrbitVanishing : Prop := ForAllEmbeddedDomainCoordinates S fun D _ T o m R => ∀ 𝔱 (ρ : ModPFrobenius.firstRadius D 𝔱), upperThreshold ρ R → ∃ x, o.pr x = D.y₀ ∧ HasBoundedAlgCoords m (F R) x ∧ ∀ d ≤ R, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ,
+def CentralizerOrbitVanishing : Prop := ForAllEmbeddedDomainCoordinates S fun D _ T o m R => ∀ 𝔱 (ρ : ModPFrobenius.firstRadius D 𝔱), upperThreshold ρ R → ∃ x, o.pr x = D.y₀ ∧ HasBoundedAlgCoords m (F R) x ∧ ∀ d ≤ R, ∀ f ∈ T.fixedPoints m.Γ,
   T.extendedDegree d f → (∀ g, ReducedFourVertexData (F R) (o.mat g) → Commute (o.mat g) (queryKey ρ.ω) → T.ev (g • x) f = 0) → f = 0
 def UnitDetCoveringMatrices : Prop := ∀ D c 𝔱 R, AdmissibleData3 D c 𝔱 R → ∃ s : Finset (SquareMatrix D.n ℚ), s.card ≤ F R ∧ (∀ a ∈ s, ReducedFourVertexData (F R) a ∧ ∃ d, IsBoundedIsogeny D D d a) ∧
-  setB (F R) fun p v => ∀ (d : ℕ) g, d.Coprime p → IsBoundedIsogeny D D d g → ∃ a ∈ s, v.V.valuation (D.pm c * normProduct.criterion_of_coordinate_denominators g⁻¹ * normProduct.criterion_of_coordinate_denominators a * D.pm c +
-    (1 - D.pm c) * normProduct.criterion_of_coordinate_denominators g⁻¹ * normProduct.criterion_of_coordinate_denominators a * (1 - D.pm c)).det = 1
+  setB (F R) fun p v => ∀ (d : ℕ) g, d.Coprime p → IsBoundedIsogeny D D d g → ∃ a ∈ s, v.V.valuation (D.pm c * normProduct.ratMatrixToComplex g⁻¹ * normProduct.ratMatrixToComplex a * D.pm c +
+    (1 - D.pm c) * normProduct.ratMatrixToComplex g⁻¹ * normProduct.ratMatrixToComplex a * (1 - D.pm c)).det = 1
 def PrimeSimilitudeHeightBound : Prop := ∀ D c 𝔱 R r (w : Place2 r) m h δ, AdmissibleData3 D c 𝔱 R → r.Prime → r ≤ R → IsBoundedIsogeny D D r δ → DiagonalTorsion w 𝔱 m h δ → ReducedFourVertexData (F R) δ
 def AdjointBasisCongruenceSpan : Prop := ∀ (D : Datum2) M R, isBoundedDatum D R → logT M R → D.IsMinimalLie ⊤ D.y₀ → ∀ i, ∃ (s : Finset (IntGL D.n)) (c : IntGL D.n → ℚ),
   (∀ γ ∈ s, γ ∈ D.level2 M ∧ flagWeightsSatisfy (F R) (c γ)) ∧ ad D.L ℚ (Pi.single i 1) = ∑ γ ∈ s, c γ • castMap2 γ

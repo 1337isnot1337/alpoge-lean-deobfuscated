@@ -14,8 +14,8 @@ open Lie (monoElt)
 open scoped ComplexOrder
 variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem ratCast_mulVec_cast {a b : Type} [Fintype b] (K : Type) [Field K] [CharZero K] (p : Matrix a b ℚ) (x : b → ℚ) :
-    mul_le_shifted_ack_pow K p *ᵥ (fun i => (x i : K)) = fun i => ((p *ᵥ x) i : K) := funext fun i => ((Rat.castHom K).map_mulVec p x i).symm
-theorem killingMatrix_eq_cast (K : Type) [Field K] [CharZero K] : killingMatrix2 D.L K = mul_le_shifted_ack_pow K (killingMatrix2 D.L ℚ) := by ext; simp [killingMatrix2]
+    castRatMatrix K p *ᵥ (fun i => (x i : K)) = fun i => ((p *ᵥ x) i : K) := funext fun i => ((Rat.castHom K).map_mulVec p x i).symm
+theorem killingMatrix_eq_cast (K : Type) [Field K] [CharZero K] : killingMatrix2 D.L K = castRatMatrix K (killingMatrix2 D.L ℚ) := by ext; simp [killingMatrix2]
 theorem dualPair_of_real_killing_dual {κ : Type} [Fintype κ] {x x' : κ → Vec2 D.n ℝ} (m : ∀ j, x j ∈ project2 U ∧ x' j ∈ project2 U) (e : ∀ a ∈ U,
     ∑ j, (countable_algebraicClosure_rat a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x' j) • x j = countable_algebraicClosure_rat a ∧ ∑ j, (countable_algebraicClosure_rat a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x j) • x' j = countable_algebraicClosure_rat a) :
     IsKillingDualPair U (fun j => permutationTags (x j)) fun j => permutationTags (x' j) := by
@@ -73,9 +73,9 @@ theorem bracket_compat_span {ι : Type} [Fintype ι] {R : Vec2 D.n ℂ →ₗ[�
   | smul c _ _ p =>
     rw [monoElt] at p ⊢; rw [ad_smul, smul_mulVec, map_smul, map_smul, p, smul_sub, Matrix.smul_mul, Matrix.mul_smul]
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {X : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ}
-theorem matrixCast_injective (K : Type) [Field K] [CharZero K] {a b : Type} : Function.Injective (mul_le_shifted_ack_pow (a := a) (b := b) K) :=
+theorem matrixCast_injective (K : Type) [Field K] [CharZero K] {a b : Type} : Function.Injective (castRatMatrix (a := a) (b := b) K) :=
   Matrix.map_injective Rat.cast_injective
-theorem complexExtension_ratVec (x : Vec2 D.n ℚ) : guardedPhi X ℂ (permutationTags (countable_algebraicClosure_rat x)) = mul_le_shifted_ack_pow ℂ (X x) := by rw [complexify_ratCast2, linearExtension_ratCast]
+theorem complexExtension_ratVec (x : Vec2 D.n ℚ) : guardedPhi X ℂ (permutationTags (countable_algebraicClosure_rat x)) = castRatMatrix ℂ (X x) := by rw [complexify_ratCast2, linearExtension_ratCast]
 theorem complex_rep_bracket (r : ∀ x ∈ U, ∀ z ∈ U, X (ad D.L ℚ x *ᵥ z) = X x * X z - X z * X x) :
     ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock U, guardedPhi X ℂ (monoElt D.L ℂ x z) = guardedPhi X ℂ x * guardedPhi X ℂ z - guardedPhi X ℂ z * guardedPhi X ℂ x := bracket_compat_span (by
   rintro _ ⟨x, a, rfl⟩ _ ⟨z, b, rfl⟩
@@ -92,7 +92,7 @@ theorem exists_integral_projection_onto_kernel (fx : ∀ c : ℂ, (∀ σ : ℂ 
   have f := dualPair_of_rational_grading h
   have rc := complex_rep_bracket r
   have hTSpec := complexBlock_isLieSub t.1.2.1
-  have c1 : mul_le_shifted_ack_pow ℂ C = ∑ j, guardedPhi X ℂ (permutationTags (countable_algebraicClosure_rat (p *ᵥ Pi.single j 1))) * guardedPhi X ℂ (permutationTags (countable_algebraicClosure_rat (p *ᵥ k *ᵥ Pi.single j 1))) := by
+  have c1 : castRatMatrix ℂ C = ∑ j, guardedPhi X ℂ (permutationTags (countable_algebraicClosure_rat (p *ᵥ Pi.single j 1))) * guardedPhi X ℂ (permutationTags (countable_algebraicClosure_rat (p *ᵥ k *ᵥ Pi.single j 1))) := by
     simp only [hC, complexExtension_ratVec, ← ratEmbed_mul]; exact map_sum (Rat.castHom ℂ).mapMatrix _ _
   have hX := complexExtension_ratVec (X := X)
   replace hH : ∀ x ∈ project2 U, (guardedPhi X ℂ (permutationTags x))ᴴ * complexifyMatrixHom H = complexifyMatrixHom H * guardedPhi X ℂ (permutationTags (-(twistMatrix D.L y *ᵥ x))) := fun x b => by
@@ -101,11 +101,11 @@ theorem exists_integral_projection_onto_kernel (fx : ∀ c : ℂ, (∀ σ : ℂ 
   replace hp := posDef_complexify hp
   generalize guardedPhi X ℂ = R, complexifyMatrixHom H = G at rc c1 hX hH hp
   obtain ⟨l, b, hBSpec, g⟩ := exists_complex_dual_basis2 t.1
-  have c2 : G * mul_le_shifted_ack_pow ℂ C = ∑ j, (R (permutationTags (b j)))ᴴ * G * R (permutationTags (b j)) := by
+  have c2 : G * castRatMatrix ℂ C = ∑ j, (R (permutationTags (b j)))ᴴ * G * R (permutationTags (b j)) := by
     rw [c1.trans (f.swapLabel g ((LinearMap.mul ℂ _).compl₁₂ R R) (A := id) (B := id) (fun _ a => ⟨a, a⟩) killing_symm),
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by rw [hH _ (hBSpec j), mul_assoc]; rfl
-  have hKerSub : ∀ v, mul_le_shifted_ack_pow ℂ C *ᵥ v = 0 → ∀ x ∈ degreeBlock U, R x *ᵥ v = 0 := fun v z x e => by
+  have hKerSub : ∀ v, castRatMatrix ℂ C *ᵥ v = 0 → ∀ x ∈ degreeBlock U, R x *ᵥ v = 0 := fun v z x e => by
     have : ∑ j, star (R (permutationTags (b j)) *ᵥ v) ⬝ᵥ G *ᵥ R (permutationTags (b j)) *ᵥ v = 0 := by
       simp only [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, ← mul_assoc, ← dotProduct_sum, ← sum_mulVec, ← c2]
       rw [← mulVec_mulVec, z, mulVec_zero, dotProduct_zero]
@@ -113,21 +113,21 @@ theorem exists_integral_projection_onto_kernel (fx : ∀ c : ℂ, (∀ σ : ℂ 
       ((Finset.sum_eq_zero_iff_of_nonneg fun j _ => hp.posSemidef.dotProduct_mulVec_nonneg _).1 this j (Finset.mem_univ _))
     rw [← (g.e x e).2]
     simp only [map_sum, map_smul, sum_mulVec, smul_mulVec, o, smul_zero, Finset.sum_const_zero]
-  have hAdjComm : (mul_le_shifted_ack_pow ℂ C)ᴴ * G = G * mul_le_shifted_ack_pow ℂ C := by
+  have hAdjComm : (castRatMatrix ℂ C)ᴴ * G = G * castRatMatrix ℂ C := by
     rw [← hp.1.eq, ← conjTranspose_mul, hp.1.eq, c2]
     simp only [conjTranspose_sum, conjTranspose_mul, conjTranspose_conjTranspose, hp.1.eq, mul_assoc]
-  have hRComm : ∀ z ∈ degreeBlock U, R z * mul_le_shifted_ack_pow ℂ C = mul_le_shifted_ack_pow ℂ C * R z := fun z e => by
+  have hRComm : ∀ z ∈ degreeBlock U, R z * castRatMatrix ℂ C = castRatMatrix ℂ C * R z := fun z e => by
     have := f.swapLabel f ((LinearMap.mul ℂ _).compl₁₂ R R) (A := monoElt D.L ℂ z) (B := fun x => -monoElt D.L ℂ z x)
       (fun x a => ⟨hTSpec z e x a, neg_mem (hTSpec z e x a)⟩) fun a b => by rw [monoElt, monoElt, killing_ad_mulVec_left, neg_dotProduct, killing_symm]
     simp only [LinearMap.compl₁₂_apply, LinearMap.mul_apply', map_neg, rc z e _ (f.m _).1, rc z e _ (f.m _).2, neg_sub, sub_mul,
       mul_sub, mul_assoc, Finset.sum_sub_distrib, sub_left_inj] at this
     simpa only [c1, Finset.mul_sum, Finset.sum_mul, mul_assoc] using this
-  have q0 : mul_le_shifted_ack_pow ℂ (0 : Matrix ι ι ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
-  have col : ∀ {A B w : Matrix ι ι ℚ}, (∀ v, mul_le_shifted_ack_pow ℂ A *ᵥ v = 0 → mul_le_shifted_ack_pow ℂ B *ᵥ v = 0) → A * w = 0 → B * w = 0 := fun {A B w} s z =>
+  have q0 : castRatMatrix ℂ (0 : Matrix ι ι ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
+  have col : ∀ {A B w : Matrix ι ι ℚ}, (∀ v, castRatMatrix ℂ A *ᵥ v = 0 → castRatMatrix ℂ B *ᵥ v = 0) → A * w = 0 → B * w = 0 := fun {A B w} s z =>
     matrixCast_injective ℂ (ext_of_mulVec_single fun i => by
       rw [ratEmbed_mul, ← mulVec_mulVec, s _ (by rw [mulVec_mulVec, ← ratEmbed_mul, z, q0, zero_mulVec]), q0, zero_mulVec])
   obtain ⟨w, hWidth, hGeo, hWSpec⟩ := exists_inverse_on_image (x := C) (fun l v v0 e => by
-      obtain ⟨P, p1, p2⟩ := consequence_of_common_and_shared (Module.End.eigenspace (mul_le_shifted_ack_pow ℂ C).toLin' l)
+      obtain ⟨P, p1, p2⟩ := consequence_of_common_and_shared (Module.End.eigenspace (castRatMatrix ℂ C).toLin' l)
       have q := trace_mul_neg p1 p2
       simp only [Module.End.mem_eigenspace_iff, toLin'_apply] at p1 p2
       have st : ∀ x, ∀ z ∈ degreeBlock U, R x * P * (R z * P) = R x * R z * P := fun x z e => ext_of_mulVec_single fun i => by
@@ -136,9 +136,9 @@ theorem exists_integral_projection_onto_kernel (fx : ∀ c : ℂ, (∀ σ : ℂ 
       have := algebraic_of_fiber_relation fx t d a1 a2 f (R := LinearMap.mulRight ℂ P ∘ₗ R) fun x a z b => by
         simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, st _ _ a, st _ _ b, rc x a z b, sub_mul]
       simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, st _ _ (f.m _).2, ← Finset.sum_mul, ← c1] at this
-      rw [show mul_le_shifted_ack_pow ℂ C * P = l • P from ext_of_mulVec_single fun i => by rw [← mulVec_mulVec, p1, smul_mulVec], trace_smul, q] at this
+      rw [show castRatMatrix ℂ C * P = l • P from ext_of_mulVec_single fun i => by rw [← mulVec_mulVec, p1, smul_mulVec], trace_smul, q] at this
       exact boundedDenom_factorial_scale this (Nat.pos_of_ne_zero (mt Submodule.finrank_eq_zero.1 ((Submodule.ne_bot_iff _).2
-        ⟨v, Module.End.mem_eigenspace_iff.2 e, v0⟩))) (by simpa using Submodule.finrank_le (Module.End.eigenspace (mul_le_shifted_ack_pow ℂ C).toLin' l)))
+        ⟨v, Module.End.mem_eigenspace_iff.2 e, v0⟩))) (by simpa using Submodule.finrank_le (Module.End.eigenspace (castRatMatrix ℂ C).toLin' l)))
     (by positivity) (fun w z => col (A := C * C) (fun v e => by_contra fun n => (hp.dotProduct_mulVec_pos n).ne' (by
       rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hAdjComm, ← mulVec_mulVec, mulVec_mulVec v, ← ratEmbed_mul, e]; simp))
       (by rw [mul_assoc, z])) Γ (hC ▸ sum_mem fun j _ => mul_mem (m j).1 (m j).2) u

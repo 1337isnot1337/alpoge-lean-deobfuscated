@@ -48,19 +48,19 @@ theorem proj_arithmeticAction_eq_conj (cn : ProjectiveThetaImageInvariance) {γ 
     rw [mul_assoc _ (domainActionMatrix D γ), a, mul_assoc]
   rw [b, mul_assoc, show domainActionMatrix D γ * domainActionMatrix D γ⁻¹ = 1 from (L.cast_integral_matrix_inv_products γ).1, mul_one]
 theorem valuation_conj_lt_one {γ : IntGL D.n} {g : SquareMatrix D.n ℚ} {w s : SquareMatrix D.n ℤ} {P : SquareMatrix D.n ℂ} (u : IsUnit g.det) (e : g * castMap2 γ⁻¹ * countable4 w = countable4 s * (g * castMap2 γ⁻¹))
-    (h : ∀ i j, O.valuation ((criterion_of_coordinate_denominators g * P : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - P) * criterion_of_coordinate_denominators g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O) (i j) :
+    (h : ∀ i j, O.valuation ((ratMatrixToComplex g * P : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - P) * ratMatrixToComplex g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O) (i j) :
     O.valuation (((1 - domainActionMatrix D γ * P * domainActionMatrix D γ⁻¹) * w.map (Int.cast : ℤ → ℂ) * (domainActionMatrix D γ * P * domainActionMatrix D γ⁻¹) : SquareMatrix D.n ℂ) i j) < 1 := by
   have z : ∀ a : SquareMatrix D.n ℤ, (Rat.castHom ℂ).mapMatrix (countable4 a) = a.map Int.cast := fun a => Matrix.ext fun _ _ => Rat.cast_intCast _
-  have e' : criterion_of_coordinate_denominators g * domainActionMatrix D γ⁻¹ * w.map Int.cast = s.map Int.cast * (criterion_of_coordinate_denominators g * domainActionMatrix D γ⁻¹) := by
+  have e' : ratMatrixToComplex g * domainActionMatrix D γ⁻¹ * w.map Int.cast = s.map Int.cast * (ratMatrixToComplex g * domainActionMatrix D γ⁻¹) := by
     have := congrArg (Rat.castHom ℂ).mapMatrix e
     rwa [map_mul, map_mul, map_mul, map_mul, z, z, show castMap2 γ⁻¹ = countable4 (γ⁻¹).1 from rfl, z] at this
-  have g1 : criterion_of_coordinate_denominators g⁻¹ * criterion_of_coordinate_denominators g = 1 := (map_mul (Rat.castHom ℂ).mapMatrix _ _).symm.trans (by rw [nonsing_inv_mul g u, map_one])
+  have g1 : ratMatrixToComplex g⁻¹ * ratMatrixToComplex g = 1 := (map_mul (Rat.castHom ℂ).mapMatrix _ _).symm.trans (by rw [nonsing_inv_mul g u, map_one])
   have g2 : domainActionMatrix D γ * domainActionMatrix D γ⁻¹ = 1 := (L.cast_integral_matrix_inv_products γ).1
   have hComp10 : domainActionMatrix D γ⁻¹ * domainActionMatrix D γ = 1 := (L.cast_integral_matrix_inv_products γ).2
   have : (1 - domainActionMatrix D γ * P * domainActionMatrix D γ⁻¹) * w.map (Int.cast : ℤ → ℂ) * (domainActionMatrix D γ * P * domainActionMatrix D γ⁻¹) =
-      domainActionMatrix D γ * ((1 - P) * criterion_of_coordinate_denominators g⁻¹ * (s.map Int.cast * (criterion_of_coordinate_denominators g * P * domainActionMatrix D γ⁻¹))) := by
-    have k : domainActionMatrix D γ⁻¹ * w.map (Int.cast : ℤ → ℂ) * domainActionMatrix D γ = criterion_of_coordinate_denominators g⁻¹ * s.map Int.cast * criterion_of_coordinate_denominators g := by
-      rw [← one_mul (domainActionMatrix D γ⁻¹), ← g1, mul_assoc (criterion_of_coordinate_denominators g⁻¹), mul_assoc (criterion_of_coordinate_denominators g⁻¹), e', mul_assoc, mul_assoc, mul_assoc, hComp10, mul_one, mul_assoc]
+      domainActionMatrix D γ * ((1 - P) * ratMatrixToComplex g⁻¹ * (s.map Int.cast * (ratMatrixToComplex g * P * domainActionMatrix D γ⁻¹))) := by
+    have k : domainActionMatrix D γ⁻¹ * w.map (Int.cast : ℤ → ℂ) * domainActionMatrix D γ = ratMatrixToComplex g⁻¹ * s.map Int.cast * ratMatrixToComplex g := by
+      rw [← one_mul (domainActionMatrix D γ⁻¹), ← g1, mul_assoc (ratMatrixToComplex g⁻¹), mul_assoc (ratMatrixToComplex g⁻¹), e', mul_assoc, mul_assoc, mul_assoc, hComp10, mul_one, mul_assoc]
     calc _ = domainActionMatrix D γ * (1 - P) * (domainActionMatrix D γ⁻¹ * w.map (Int.cast : ℤ → ℂ) * domainActionMatrix D γ) * (P * domainActionMatrix D γ⁻¹) := by
           nth_rewrite 1 [← g2]; noncomm_ring
       _ = _ := by rw [k]; simp only [mul_assoc]

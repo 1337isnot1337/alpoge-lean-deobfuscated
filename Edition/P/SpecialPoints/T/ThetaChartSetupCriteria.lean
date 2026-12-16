@@ -15,7 +15,7 @@ open Matrix MvPolynomial PureShimura2 PureShimura2.Datum2 HeightSizeComparisons 
 def DeterminedByBoundedVanishing {s r : ℕ} (ζ : V s) (b : ℕ) (S : Set (V r)) : Prop :=
   ∀ p ∈ S, ∀ p', (∀ Q, isDefinable ζ b Q → (eval p Q = 0 ↔ eval p' Q = 0)) → p' ∈ S
 def thetaWronskianPower {D : Datum2} (c : FunctionalTranscendence.ThetaCoordinateChange D) {r : ℕ} (θ : Vec2 D.n ℝ → V r) (k : ℕ) (y : Vec2 D.n ℝ) (J : Fin (c.N + 1) → Fin r) : ℂ :=
-  LinearGroup.local_constancy_of_analytic_ring c (fun i x => θ x (J i)) y ^ k
+  LinearGroup.chartJetDet c (fun i x => θ x (J i)) y ^ k
 def IsAdaptedProjection (D : Datum2) (e Ψ : SquareMatrix D.n ℂ) : Prop := e * e = e ∧ (∀ x, e * ad D.L ℂ x = ad D.L ℂ x * e) ∧ e * D.complexAdjoint D.y₀ = 0 ∧
   Ψ * ((killingMatrix2 D.L ℂ)⁻¹ * (Matrix.of fun i j => (D.pm D.y₀ * ad D.L ℂ (Pi.single i 1) * D.pm D.y₀ * ad D.L ℂ (Pi.single j 1)).trace) +
     e - (2 : ℂ)⁻¹ • (D.pm D.y₀ + D.bracket2 D.y₀)) = 1

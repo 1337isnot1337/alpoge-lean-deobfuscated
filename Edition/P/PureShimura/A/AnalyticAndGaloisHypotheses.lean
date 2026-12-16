@@ -32,7 +32,7 @@ def SpecialPointStructure2 : Prop := ∀ D : Datum2, (∀ y, D.IsSpecialPoint y 
     ∀ t : ℝ, NormedSpace.exp (ad D.L ℝ (t • y)) ∈ closure (realMatrix '' {α | ∃ x ∈ D.partner y, EuclideanPlane D α y x})) ∧
   (∀ g, padicGL D g → padicGL D g⁻¹ ∧ EntrywiseAnalyticAt.hasFamilySizeWithAdvice D (realMatrix g) ∧ (∀ g', padicGL D g' → padicGL D (g * g')) ∧
     ∀ α y x, SubmoduleReindexing D α y x → SubmoduleReindexing D (g * α * g⁻¹) (realMatrix g *ᵥ y) (g *ᵥ x)) ∧ (∀ γ ∈ D.level2 3, padicGL D (castMap2 γ)) ∧
-  (∀ c ∈ D.X, ∀ Z ∈ D.pp c, NormedSpace.exp (ad D.L ℝ Z) ∈ closure (realMatrix '' {g | padicGL D g})) ∧ ∀ U, D.IsMinimalLie U D.y₀ → D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X →
+  (∀ c ∈ D.X, ∀ Z ∈ D.pp c, NormedSpace.exp (ad D.L ℝ Z) ∈ closure (realMatrix '' {g | padicGL D g})) ∧ ∀ U, D.IsMinimalLie U D.y₀ → D.subspaceSlice U D.y₀ = D.X →
     ∀ c ∈ D.X, D.partner c ≤ U ∧ ∀ S ∈ 𝓝[D.X] c, ∀ V, D.Sub V → (∀ y ∈ S, D.IsSpecialPoint y → D.partner y ≤ V) → U ≤ V
 def TraceAlgebraExtension : Prop := ∀ (F K ι Λ : Type) [Field F] [CommRing K] [Algebra F K] (n : ℕ) (a : ι → SquareMatrix n F) (a' : ι → SquareMatrix n K)
   (l : Λ → SquareMatrix n F) (l' : Λ → SquareMatrix n K), let B := Submodule.span F (Set.range a)
@@ -42,7 +42,7 @@ def TraceAlgebraExtension : Prop := ∀ (F K ι Λ : Type) [Field F] [CommRing K
     (l' m * (a' i * a' j)).trace = algebraMap F K (l m * (a i * a j)).trace) → ∃ ψ : SquareMatrix n K ≃ₗ[K] SquareMatrix n K,
     (∀ i, ψ ((a i).map (algebraMap F K)) = a' i) ∧ ∀ b ∈ spanK, ∀ b' ∈ spanK, ψ (b * b') = ψ b * ψ b'
 def LiftingStatement3 : Prop := ∀ (D : Datum2) U (F K : Type) [Field F] [CommRing K] [Algebra ℚ F] [Algebra F K] [Algebra ℚ K] (π : SquareMatrix D.n F),
-  D.IsMinimalLie U D.y₀ → D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X → π * π = π → (∀ x, π * ad D.L F x = ad D.L F (π *ᵥ x) ∧ ad D.L F x * π = ad D.L F (π *ᵥ x) ∧
+  D.IsMinimalLie U D.y₀ → D.subspaceSlice U D.y₀ = D.X → π * π = π → (∀ x, π * ad D.L F x = ad D.L F (π *ᵥ x) ∧ ad D.L F x * π = ad D.L F (π *ᵥ x) ∧
     π *ᵥ x ∈ Submodule.span F ((algebraMap ℚ F ∘ ·) '' (U : Set (Vec2 D.n ℚ)))) →
   ∀ c ∈ D.X, ∀ S ∈ 𝓝[D.X] c, ∀ O ∈ 𝓝 (1 : SquareMatrix D.n ℝ), let p := π.map (algebraMap F K)
   let 𝒜 := {α | (∃ y ∈ S, ∃ x, SubmoduleReindexing D α y x) ∧ realMatrix α ∈ O}
@@ -58,9 +58,9 @@ def LiftingStatement3 : Prop := ∀ (D : Datum2) U (F K : Type) [Field F] [CommR
 def CocycleCorrection : Prop := ∀ (D : Datum2) e (ι : Type) (𝓕 : Filter ι) (h : Vec2 D.n ℝ → ι → SquareMatrix D.n ℂ) c, IsCompactFactorProjection D e → D.IsSpecialPoint c → ∀ U ∈ 𝓝[D.X] c, U ⊆ D.X →
   (∀ q ∈ U, Tendsto (h q) 𝓕 (𝓝 1) ∧ ∀ᶠ i in 𝓕, N.isAutomorphismMatrix D (h q i) ∧ h q i * e.map ofReal = e.map ofReal * h q i) →
   (∀ g, padicGL D g → ∀ q ∈ U, realMatrix g *ᵥ q ∈ U → realMatrix g *ᵥ c ∈ U → ∀ᶠ i in 𝓕,
-    h (realMatrix g *ᵥ q) i * criterion_of_coordinate_denominators D g * (h q i)⁻¹ * e.map ofReal = h (realMatrix g *ᵥ c) i * criterion_of_coordinate_denominators D g * (h c i)⁻¹ * e.map ofReal) →
+    h (realMatrix g *ᵥ q) i * ratMatrixToComplex D g * (h q i)⁻¹ * e.map ofReal = h (realMatrix g *ᵥ c) i * ratMatrixToComplex D g * (h c i)⁻¹ * e.map ofReal) →
   ∃ u : ι → SquareMatrix D.n ℂ, Tendsto u 𝓕 (𝓝 1) ∧ (∀ᶠ i in 𝓕, N.isAutomorphismMatrix D (u i) ∧ u i * e.map ofReal = e.map ofReal * u i) ∧ ∀ g, padicGL D g →
-    U ∈ 𝓝[D.X] (realMatrix g *ᵥ c) → ∀ᶠ i in 𝓕, h (realMatrix g *ᵥ c) i * criterion_of_coordinate_denominators D g * (h c i)⁻¹ * u i * e.map ofReal = u i * criterion_of_coordinate_denominators D g * e.map ofReal
+    U ∈ 𝓝[D.X] (realMatrix g *ᵥ c) → ∀ᶠ i in 𝓕, h (realMatrix g *ᵥ c) i * ratMatrixToComplex D g * (h c i)⁻¹ * u i * e.map ofReal = u i * ratMatrixToComplex D g * e.map ofReal
 section
 variable {D : Datum2} (K : LocalAlgebraicChart D) (k : ℕ) {r : ℕ} (θ : Vec2 D.n ℝ → Fin r → ℂ)
 structure WeightControlled (p : Vec2 D.n ℝ) (U : Set (Vec2 D.n ℝ)) (S : (ℂ ≃+* ℂ) → ℕ → ComplexFunction2 D → ComplexFunction2 D) (d : Vec2 D.n ℝ → (ℂ ≃+* ℂ) → HasBoundedDuplicationModel D) : Prop where
@@ -112,7 +112,7 @@ def AlgebraicFieldOfDefinition : Prop := ∀ (D : Datum2) (K : LocalAlgebraicCha
 def discLiftingCriterion : Prop := ForAllExpansions fun {D} K k {_} θ => ∀ e (c : HasBoundedDuplicationModel D), IsCompactFactorProjection D e → (∀ i j, c.σ (e i j) = e i j) → K.IsComponentwiseRelated c k θ θ →
   ParameterFiberPair c.σ (K.IsComponentwiseRelated · k θ θ) → (∀ j f, TaggedMatrixRank D (k * j) f → (∃ f', TaggedMatrixRank D (k * j) f' ∧ K.J c (k * j) f f') ∧ ∃ f', TaggedMatrixRank D (k * j) f' ∧ K.J c (k * j) f' f) ∧
   ∀ g (d : HasBoundedDuplicationModel D), padicGL D g → d.σ = c.σ → d.y = realMatrix g *ᵥ c.y → K.IsComponentwiseRelated d k θ θ → ∃ a, padicGL D a ∧ realMatrix a *ᵥ c.y' = d.y' ∧
-    criterion_of_coordinate_denominators D a * c.h * e.map ofReal = d.h * criterion_of_coordinate_denominators D g * e.map ofReal ∧
+    ratMatrixToComplex D a * c.h * e.map ofReal = d.h * ratMatrixToComplex D g * e.map ofReal ∧
     ∀ j f f', K.J d (k * j) f f' → K.J c (k * j) (certificateBoxes D (realMatrix g) (k * j) f) (certificateBoxes D (realMatrix a) (k * j) f')
 def LevelTransport : Prop := ForAllExpansions fun {D} K k {_} θ => ∀ e (c : HasBoundedDuplicationModel D), IsCompactFactorProjection D e → (∀ i j, c.σ (e i j) = e i j) → K.IsComponentwiseRelated c k θ θ →
   ParameterFiberPair c.σ (K.IsComponentwiseRelated · k θ θ) → ∃ ν, AuxiliaryBounds D e ν ∧ ∀ N j f f' g, 0 < N → 3 ∣ N → padicGL D g → TaggedMatrixRank D (k * j) f → D.IsAutomorphicForm N (k * j) f' →

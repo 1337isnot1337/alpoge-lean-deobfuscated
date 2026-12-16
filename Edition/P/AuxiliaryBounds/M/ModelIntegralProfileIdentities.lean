@@ -54,10 +54,10 @@ def shiftedProfile (p : ℕ) [Fact p.Prime] (t lam e : ℝ) (om : ℕ → ℝ �
 variable {p : ℕ} [Fact p.Prime] {t lam e S : ℝ} {k i₀ n : ℕ} {om : ℕ → ℝ → ℝ≥0}
 
 omit [Fact p.Prime] in
-private lemma identity_cut_bounded_growth (hw : StandardWindowConventions) : integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p identityProfile μ : ℝ)) := bounded_measurable_cut_id hw
+private lemma identity_cut_bounded_growth (hw : StandardWindowConventions) : IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p identityProfile μ : ℝ)) := bounded_measurable_cut_id hw
 
 omit [Fact p.Prime] in
-private lemma rho_cut_bounded_growth (t : ℝ) : integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (rho2 t) μ : ℝ)) := (isBoundedMeasurable2.rho2 t).bounded_of_isBounded
+private lemma rho_cut_bounded_growth (t : ℝ) : IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (rho2 t) μ : ℝ)) := (isBoundedMeasurable2.rho2 t).bounded_of_isBounded
 
 private lemma coe_rho_of_pos (h : ProfileHypotheses t lam e S k i₀ n om) {μ : ℝ} (hμ : 0 < μ) : (rho2 t μ : ℝ) = min μ t :=
   Real.coe_toNNReal _ (le_min hμ.le h.t_pos.le)
@@ -157,7 +157,7 @@ theorem model_integral_pos (hw : StandardWindowConventions) (h : ProfileHypothes
   have hStepBx := fun i => (isBoundedMeasurable2.toBoundedStep hbx i).bounded_of_isBounded (p := p)
   have hStepBy := fun i => (isBoundedMeasurable2.toBoundedStep hby i).bounded_of_isBounded (p := p)
   have hGrowthAC := fun i => ((isBoundedMeasurable2.toBoundedStep hA i).add (isBoundedMeasurable2.toBoundedStep hC i)).bounded_of_isBounded (p := p)
-  have hSumProp : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (fun μ => blockMinGram_split_bound t om i μ + rho2 t μ) μ : ℝ)) :=
+  have hSumProp : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (fun μ => blockMinGram_split_bound t om i μ + rho2 t μ) μ : ℝ)) :=
     fun i => ((isBoundedMeasurable2.toBoundedStep hC i).add (isBoundedMeasurable2.rho2 t)).bounded_of_isBounded
   have hStepBxBy := fun i => ((isBoundedMeasurable2.toBoundedStep hbx i).sub2 (isBoundedMeasurable2.toBoundedStep hby i)).bounded_of_isBounded (p := p)
   unfold blockMinGram
@@ -201,7 +201,7 @@ theorem upperRay (hw : StandardWindowConventions) (h : ProfileHypotheses t lam e
   obtain ⟨hp, hq, -, -⟩ := ProfileSteps.first_profiles_decreasing h
   obtain ⟨-, -, hc, -⟩ := ProfileSteps.second_profiles_decreasing h
   obtain ⟨-, -, hO, hA⟩ := profiles_isDecreasing h
-  have hT : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (tauProfile t lam e om n i) μ : ℝ)) := fun i =>
+  have hT : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (tauProfile t lam e om n i) μ : ℝ)) := fun i =>
     (isBoundedMeasurable2.sub2 (isBoundedMeasurable2.toBoundedStep hp i) (isBoundedMeasurable2.toBoundedStep hq i)).bounded_of_isBounded
   have bP := fun i => (isBoundedMeasurable2.toBoundedStep hp i).bounded_of_isBounded (p := p)
   have bQ := fun i => (isBoundedMeasurable2.toBoundedStep hq i).bounded_of_isBounded (p := p)
@@ -256,7 +256,7 @@ theorem logInner_rho_tau_eq_identity (hw : StandardWindowConventions) (h : Profi
     ∑ i ∈ Finset.range n, weightInner p (ZeroEstimates.cut2 p (rho2 t)) (ZeroEstimates.cut2 p (tauProfile t lam e om n i)) =
       ∑ i ∈ Finset.range n, weightInner p (ZeroEstimates.cut2 p (tauProfile t lam e om n i)) (ZeroEstimates.cut2 p identityProfile) := by
   obtain ⟨hp, hq, -, -⟩ := ProfileSteps.first_profiles_decreasing h
-  have hT : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (tauProfile t lam e om n i) μ : ℝ)) := fun i =>
+  have hT : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (tauProfile t lam e om n i) μ : ℝ)) := fun i =>
     (isBoundedMeasurable2.sub2 (isBoundedMeasurable2.toBoundedStep hp i) (isBoundedMeasurable2.toBoundedStep hq i)).bounded_of_isBounded
   rw [sum_log_inner_eq_integral (fun _ => rho_cut_bounded_growth t) hT, sum_log_inner_eq_integral hT (fun _ => identity_cut_bounded_growth hw)]
   refine integral_congr_ae (ae_of_all _ fun μ => Finset.sum_congr rfl fun i _ => ?_)
@@ -282,7 +282,7 @@ theorem scaled_model_integral_eq (hw : StandardWindowConventions) (h : ProfileHy
       blockMinGram p n (fun i μ => qStep t lam e om n i μ + sideLengthProfile e om i μ) (qStep t lam e om n)) := by
   obtain ⟨hp, hq, hx, hy⟩ := ProfileSteps.first_profiles_decreasing h
   obtain ⟨hbx, hby⟩ : IsDecreasingProfile n (boundedXProfile t lam e om) ∧ IsDecreasingProfile n (sideLengthProfile e om) := ProfileSteps.aux_profiles_decreasing h
-  have hT : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (tauProfile t lam e om n i) μ : ℝ)) := fun i =>
+  have hT : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (tauProfile t lam e om n i) μ : ℝ)) := fun i =>
     (isBoundedMeasurable2.sub2 (isBoundedMeasurable2.toBoundedStep hp i) (isBoundedMeasurable2.toBoundedStep hq i)).bounded_of_isBounded
   have bP := fun i => (isBoundedMeasurable2.toBoundedStep hp i).bounded_of_isBounded (p := p)
   have bQ := fun i => (isBoundedMeasurable2.toBoundedStep hq i).bounded_of_isBounded (p := p)
@@ -333,9 +333,9 @@ theorem mul_integral_logMeasure (hw : StandardWindowConventions) (h : ProfileHyp
       blockMinGram p n (fun i μ => qStep t lam e om n i μ + sideLengthProfile e om i μ) (fun i μ => qStep t lam e om n i μ + sideLengthProfile e om i μ)) := by
   obtain ⟨hp, hq, hx, hy⟩ := ProfileSteps.first_profiles_decreasing h
   obtain ⟨hbx, hby⟩ : IsDecreasingProfile n (boundedXProfile t lam e om) ∧ IsDecreasingProfile n (sideLengthProfile e om) := ProfileSteps.aux_profiles_decreasing h
-  have bG : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (lamScaledTauSum t lam e om n i) μ : ℝ)) := fun i =>
+  have bG : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (lamScaledTauSum t lam e om n i) μ : ℝ)) := fun i =>
     (((isBoundedMeasurable2.sub2 (isBoundedMeasurable2.toBoundedStep hp i) (isBoundedMeasurable2.toBoundedStep hq i)).add (isBoundedMeasurable2.toBoundedStep hbx i)).sub2 (isBoundedMeasurable2.toBoundedStep hby i)).const_mul2 _ |>.bounded_of_isBounded
-  have bL : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p
+  have bL : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p
       (fun μ => lam.toNNReal * (rStep t lam e om n i μ + sStep t lam e om n i μ)) μ : ℝ)) :=
     fun i => (((isBoundedMeasurable2.toBoundedStep hx i).add (isBoundedMeasurable2.toBoundedStep hy i)).const_mul2 _).bounded_of_isBounded
   have hGrowthPB := fun i => ((isBoundedMeasurable2.toBoundedStep hp i).add (isBoundedMeasurable2.toBoundedStep hbx i)).bounded_of_isBounded (p := p)

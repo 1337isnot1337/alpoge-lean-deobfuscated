@@ -85,16 +85,16 @@ def flat : WordFamily g k j ≃ (SlotIndex g k j → Fin 3) where
   toFun ω p := ω p.1 p.2.1 p.2.2
   invFun w i s l := w (i, s, l)
 
-def discriminant_estimates_le_bound (ω : WordFamily g k j) (c : Fin 3) : ℕ := #{p | flat ω p = c}
+def letterCount (ω : WordFamily g k j) (c : Fin 3) : ℕ := #{p | flat ω p = c}
 
-theorem letterCount_eq_sum (ω : WordFamily g k j) (c : Fin 3) : discriminant_estimates_le_bound ω c = ∑ i, ∑ s, #{l | ω i s l = c} := by
-  simp only [discriminant_estimates_le_bound, card_filter, Fintype.sum_prod_type]; rfl
+theorem letterCount_eq_sum (ω : WordFamily g k j) (c : Fin 3) : letterCount ω c = ∑ i, ∑ s, #{l | ω i s l = c} := by
+  simp only [letterCount, card_filter, Fintype.sum_prod_type]; rfl
 
 def closing_condition (ω : WordFamily g k j) (i : Fin j) : CountingAndHeightBounds g k := fun s c =>
   ⟨#{l | ω i s l = c}, Nat.lt_succ_of_le ((card_le_univ _).trans_eq (Fintype.card_fin k))⟩
 
 theorem slotProfile_mem_iff (ω : WordFamily g k j) (A A' : ℕ) :
-    closing_condition ω ∈ admissibleMultiplicityFamilies g k j A A' ↔ discriminant_estimates_le_bound ω 2 < A ∧ discriminant_estimates_le_bound ω 1 < A' := by
+    closing_condition ω ∈ admissibleMultiplicityFamilies g k j A A' ↔ letterCount ω 2 < A ∧ letterCount ω 1 < A' := by
   have h : ∀ i s, ∑ c, #{l | ω i s l = c} = k := fun i s =>
     (card_eq_sum_card_fiberwise (f := ω i s) (s := univ) (t := univ)
       fun _ _ => mem_univ _).symm.trans (by simp)
@@ -129,7 +129,7 @@ theorem profile_product_eq_sum_words (τ : Fin j → CountingAndHeightBounds g k
 
 theorem sum_profiles_eq_sum_words (A A' : ℕ) (x : Compatibility g → Fin j → Fin k → Q) :
     ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', bigTensor (X := fun _ _ => Fin k → Q) (fun i => glue2 L (τ i)) x =
-      ∑ ω : WordFamily g k j, if discriminant_estimates_le_bound ω 2 < A ∧ discriminant_estimates_le_bound ω 1 < A' then value2 L ω x else 0 := by
+      ∑ ω : WordFamily g k j, if letterCount ω 2 < A ∧ letterCount ω 1 < A' then value2 L ω x else 0 := by
   simp only [profile_product_eq_sum_words]
   rw [sum_comm]
   simp only [sum_ite_eq, slotProfile_mem_iff]
@@ -146,8 +146,8 @@ theorem wordTerm_eq_sum_extensions (ω : WordFamily g k j) (x : Compatibility g 
 variable {L} {e b : ℝ}
 
 theorem many_twos_sum_divisible (h : Split2 L e b) (A : ℕ) (x : Compatibility g → Fin j → Fin k → Q) :
-    ∃ n : ℤ, ∑ ω : WordFamily g k j, (if A ≤ discriminant_estimates_le_bound ω 2 then value2 L ω x else 0) = 2 ^ A * n := by
-  have key : ∑ ω : WordFamily g k j, (if A ≤ discriminant_estimates_le_bound ω 2 then value2 L ω x else 0) ∈
+    ∃ n : ℤ, ∑ ω : WordFamily g k j, (if A ≤ letterCount ω 2 then value2 L ω x else 0) = 2 ^ A * n := by
+  have key : ∑ ω : WordFamily g k j, (if A ≤ letterCount ω 2 then value2 L ω x else 0) ∈
       AddSubgroup.zmultiples (2 ^ A : ℚ) := by
     simp only [← sum_filter, wordTerm_eq_sum_extensions]
     rw [sum_comm]
@@ -167,7 +167,7 @@ theorem many_twos_sum_divisible (h : Split2 L e b) (A : ℕ) (x : Compatibility 
 theorem Split2.nonneg2 (h : Split2 L e b) : 0 ≤ e := by
   exact (sum_nonneg fun _ _ => abs_nonneg _).trans h.small
 
-theorem abs_wordTerm_le (h : Split2 L e b) {A' : ℕ} {ω : WordFamily g k j} (hω : A' ≤ discriminant_estimates_le_bound ω 1)
+theorem abs_wordTerm_le (h : Split2 L e b) {A' : ℕ} {ω : WordFamily g k j} (hω : A' ≤ letterCount ω 1)
     (x : Compatibility g → Fin j → Fin k → Q) : |(value2 L ω x : ℝ)| ≤ e ^ A' * b ^ (j * k * g ^ 2 - A') := by
   obtain ⟨S, hS, hcard⟩ := exists_subset_card_eq (s := {p | flat ω p = 1}) hω
   rcases h with ⟨-, -, h1, h2, h3, h4, h5⟩
@@ -187,7 +187,7 @@ theorem abs_wordTerm_le (h : Split2 L e b) {A' : ℕ} {ω : WordFamily g k j} (h
     left; ring_nf
 
 theorem abs_few_twos_sum_le (h : Split2 L e b) (A A' : ℕ) (x : Compatibility g → Fin j → Fin k → Q) :
-    |((∑ ω : WordFamily g k j, if discriminant_estimates_le_bound ω 2 < A ∧ A' ≤ discriminant_estimates_le_bound ω 1 then value2 L ω x else 0 : ℚ) : ℝ)| ≤
+    |((∑ ω : WordFamily g k j, if letterCount ω 2 < A ∧ A' ≤ letterCount ω 1 then value2 L ω x else 0 : ℚ) : ℝ)| ≤
       3 ^ (j * k * g ^ 2) * e ^ A' * b ^ (j * k * g ^ 2 - A') := by
   have hB : 0 ≤ e ^ A' * b ^ (j * k * g ^ 2 - A') :=
     mul_nonneg (pow_nonneg (Split2.nonneg2 h) _) (pow_nonneg (zero_le_one.trans h.one_le) _)
@@ -215,8 +215,8 @@ theorem exists_tensor_power_approximation (h : Split2 L e b) (g k j A A' : ℕ) 
   refine ⟨t / 2 ^ A, fun x => m * ι x + t * n x, fun x => ?_⟩
   have hP := (power_eq_sum_words L h.sum x).trans (sum_congr rfl fun ω _ =>
     (by split_ifs <;> first | (simp; done) | (exfalso; omega) : value2 L ω x =
-      (if A ≤ discriminant_estimates_le_bound ω 2 then value2 L ω x else 0) + (if discriminant_estimates_le_bound ω 2 < A ∧ discriminant_estimates_le_bound ω 1 < A' then value2 L ω x
-        else 0) + if discriminant_estimates_le_bound ω 2 < A ∧ A' ≤ discriminant_estimates_le_bound ω 1 then value2 L ω x else 0))
+      (if A ≤ letterCount ω 2 then value2 L ω x else 0) + (if letterCount ω 2 < A ∧ letterCount ω 1 < A' then value2 L ω x
+        else 0) + if letterCount ω 2 < A ∧ A' ≤ letterCount ω 1 then value2 L ω x else 0))
   rw [sum_add_distrib, sum_add_distrib, hn] at hP
   have hP' := congrArg (Rat.cast : ℚ → ℝ) hP
   have hD := abs_few_twos_sum_le h A A' x

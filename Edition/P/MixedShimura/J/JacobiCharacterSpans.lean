@@ -37,7 +37,7 @@ theorem norm_tailWitt_le (μ : ReducedFourVertexData r ℚ) (S : CoordinateFamil
 structure IsBoundedFourierJacobiFunction (M k : ℕ) (μ : ReducedFourVertexData r ℚ) (f : CoordinateFamily (g + r) → ℂ) : Prop where
   holomorphic : isHolomorphicOnMixed f
   idx : ∀ T ∈ siegelBlockMatrices g r, ∀ S : CoordinateFamily r, S.IsSymm → f (T + idempotent_combination_mul g S) = traceCharacter μ S * f T
-  rowSchedule : ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖bound_of_combined_polynomial_families M (tau2 T)‖ ^ k * ‖traceCharacter μ (hSignSq T)‖
+  rowSchedule : ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖thetaConstantAtLevel M (tau2 T)‖ ^ k * ‖traceCharacter μ (hSignSq T)‖
 variable {M k k' : ℕ} {μ μ' : ReducedFourVertexData r ℚ} {f f' : CoordinateFamily (g + r) → ℂ} {Q Q' Q'' : Set (ReducedFourVertexData r ℚ)}
 theorem IsBoundedFourierJacobiFunction.add (h : IsBoundedFourierJacobiFunction M k μ f) (h' : IsBoundedFourierJacobiFunction M k μ f') : IsBoundedFourierJacobiFunction M k μ (f + f') := by
   obtain ⟨C, p, b⟩ := h.rowSchedule

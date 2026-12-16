@@ -123,9 +123,9 @@ theorem torsion_bound_of_profile_perturbation (L : Type) [Field L] [NumberField 
     intro A
     let e : (∀ α, ResidueVector w.D (ST.hU2 α) × ResidueVector w.D (ST.D α * ST.h ^ 2)) ≃
         (∀ α, ResidueVector w.D (ST.hU2 α) × ResidueVector w.D (ST.D α * ST.h ^ 2)) :=
-      { toFun := fun t α => (if α ∈ A then shiftByElement (w.right_independent_of_basis_change component2) (t α).1 (-(π * lift2 (w.right_independent_of_basis_change component2) (t α).2))
+      { toFun := fun t α => (if α ∈ A then shiftByElement (w.galoisConjugateBasis component2) (t α).1 (-(π * lift2 (w.galoisConjugateBasis component2) (t α).2))
             else (t α).1, (t α).2)
-        invFun := fun t α => (if α ∈ A then (t α).1 - coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (-(π * lift2 (w.right_independent_of_basis_change component2) (t α).2))
+        invFun := fun t α => (if α ∈ A then (t α).1 - coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (-(π * lift2 (w.galoisConjugateBasis component2) (t α).2))
             else (t α).1, (t α).2)
         left_inv := fun t => by
           funext α

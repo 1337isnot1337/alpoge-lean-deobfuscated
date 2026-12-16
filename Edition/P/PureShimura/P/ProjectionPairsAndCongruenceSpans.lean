@@ -83,15 +83,15 @@ theorem IsTranslationBound.ad_proj_mul_proj_eq_zero (u : (killingMatrix2 L K).de
     exact eq_zero_of_killing_nondegenerate u fun z => by rw [← r.bounded_generated_field_properties, ← neg_eq_zero, ← killing_ad_mulVec_left, k, zero_dotProduct]⟩
 end
 
-theorem dual_comp_cast_mulVec (φ : K →ₗ[ℚ] ℚ) (A : SquareMatrix n ℚ) (y : Vec2 n K) : φ ∘ (criterion_of_coordinate_denominators K A *ᵥ y) = A *ᵥ (φ ∘ y) := funext fun i => by
+theorem dual_comp_cast_mulVec (φ : K →ₗ[ℚ] ℚ) (A : SquareMatrix n ℚ) (y : Vec2 n K) : φ ∘ (ratMatrixCastHom K A *ᵥ y) = A *ᵥ (φ ∘ y) := funext fun i => by
   simp [mulVec, dotProduct, ← Rat.smul_def]
-theorem cast_ad_eq (x : Vec2 n ℚ) : criterion_of_coordinate_denominators K (ad L ℚ x) = ad L K fun i => (x i : K) := ad_map_ringHom _ x
-theorem cast_mulVec_cast (A : SquareMatrix n ℚ) (x : Vec2 n ℚ) : (criterion_of_coordinate_denominators K A *ᵥ fun i => (x i : K)) = fun i => ((A *ᵥ x) i : K) := mapMatrix_mulVec _ A x
-theorem IsTranslationBound.map {π π' : SquareMatrix n ℚ} (r : IsTranslationBound L π π') (K : Type) [Field K] [CharZero K] : IsTranslationBound L (criterion_of_coordinate_denominators K π) (criterion_of_coordinate_denominators K π') := by
-  have k : ∀ x, ad L K (criterion_of_coordinate_denominators K π *ᵥ x) ∈ hNLeMul3 (criterion_of_coordinate_denominators K π) (criterion_of_coordinate_denominators K π') := fun x =>
-    (Submodule.span_le (p := (hNLeMul3 (criterion_of_coordinate_denominators K π) (criterion_of_coordinate_denominators K π')).toSubmodule.comap (adLinear L K ∘ₗ (criterion_of_coordinate_denominators K π).mulVecLin))).2 (by
+theorem cast_ad_eq (x : Vec2 n ℚ) : ratMatrixCastHom K (ad L ℚ x) = ad L K fun i => (x i : K) := ad_map_ringHom _ x
+theorem cast_mulVec_cast (A : SquareMatrix n ℚ) (x : Vec2 n ℚ) : (ratMatrixCastHom K A *ᵥ fun i => (x i : K)) = fun i => ((A *ᵥ x) i : K) := mapMatrix_mulVec _ A x
+theorem IsTranslationBound.map {π π' : SquareMatrix n ℚ} (r : IsTranslationBound L π π') (K : Type) [Field K] [CharZero K] : IsTranslationBound L (ratMatrixCastHom K π) (ratMatrixCastHom K π') := by
+  have k : ∀ x, ad L K (ratMatrixCastHom K π *ᵥ x) ∈ hNLeMul3 (ratMatrixCastHom K π) (ratMatrixCastHom K π') := fun x =>
+    (Submodule.span_le (p := (hNLeMul3 (ratMatrixCastHom K π) (ratMatrixCastHom K π')).toSubmodule.comap (adLinear L K ∘ₗ (ratMatrixCastHom K π).mulVecLin))).2 (by
       rintro _ ⟨x, -, rfl⟩
-      show ad L K (criterion_of_coordinate_denominators K π *ᵥ _) ∈ hNLeMul3 _ _
+      show ad L K (ratMatrixCastHom K π *ᵥ _) ∈ hNLeMul3 _ _
       rw [cast_mulVec_cast, ← cast_ad_eq]
       exact ⟨by rw [← map_mul, r.sub, map_mul], by rw [← map_mul, r.lieCenter, map_zero]⟩) ((mem_span_iff_functionals (U := ⊤)).2 fun _ => trivial)
   refine ⟨by rw [← map_mul, r.id], by rw [← killingMatrix_mapMatrix (Rat.castHom K), ← ratCast_transpose2, ← map_mul, r.haStep, map_mul], fun x => (k x).1,
@@ -101,7 +101,7 @@ theorem IsTranslationBound.map {π π' : SquareMatrix n ℚ} (r : IsTranslationB
   refine congrFun ((dual_comp_cast_mulVec φ π' c).trans (r.hCenter _ (ext_iff_mulVec.2 fun x => ?_))) i
   rw [← mulVec_mulVec, ad_mul_vec_antisymm, ← dual_comp_cast_mulVec, cast_ad_eq, ← cast_mulVec_cast, ad_mul_vec_antisymm, mulVec_mulVec, h, zero_mulVec, zero_mulVec, neg_zero, neg_eq_zero]
   exact funext fun _ => φ.map_zero
-theorem MixedShimura2.map {π π' g : SquareMatrix n ℚ} (a : MixedShimura2 L π π' g) (K : Type) [Field K] [CharZero K] : MixedShimura2 L (criterion_of_coordinate_denominators K π) (criterion_of_coordinate_denominators K π') (criterion_of_coordinate_denominators K g) :=
+theorem MixedShimura2.map {π π' g : SquareMatrix n ℚ} (a : MixedShimura2 L π π' g) (K : Type) [Field K] [CharZero K] : MixedShimura2 L (ratMatrixCastHom K π) (ratMatrixCastHom K π') (ratMatrixCastHom K g) :=
   ⟨isAut_map_ringHom _ a.1, by rw [← map_mul, a.2.1, map_mul], by rw [← map_mul, a.2.2]⟩
 
 theorem exists_projection_pair (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) {D : Datum2} {U y} (t : D.IsMinimalLie U y) : ∃ π π', IsTranslationBound D.L π π' ∧ (∀ x, x ∈ U ↔ π *ᵥ x = x) ∧
@@ -191,7 +191,7 @@ theorem ad_in_congruence_span_holds (S : Scheme2) (base : ThetaBaseExistence) (h
   have hAlg := (alg U y ht.1).1
   obtain ⟨B, h, U', hB, hh, ⟨w, hw, baseIndicator⟩, hCastVal, hTorsionEval, invLambdaPow, mono⟩ := hInput30 D 3 _ θ 𝒯 three_pos dvd_rfl b _ hAlg
   obtain ⟨⟨T, s1, s2⟩, hTSpec⟩ := (hPrimeCase D 3 _ θ 𝒯 three_pos dvd_rfl b _).1 (zero_set_closed hh)
-  obtain ⟨f, f1, z, hzMem2, hfzNe⟩ : ∃ f ∈ T, ∃ z ∈ D.scheme_bound_of_auxiliary_inputs U y, f z ≠ 0 := by
+  obtain ⟨f, f1, z, hzMem2, hfzNe⟩ : ∃ f ∈ T, ∃ z ∈ D.subspaceSlice U y, f z ≠ 0 := by
     by_contra! k
     exact baseIndicator (hTSpec.subset (orbit_hull_mono (fun z a => s2.symm.subset ⟨a.1, fun f l => k f l z a⟩) hw)).2
   obtain ⟨O, hOOpen, hPreimage⟩ := continuousOn_iff'.1 ((hx D).2.1 f (s1 f1).1).1 {0}ᶜ isOpen_compl_singleton

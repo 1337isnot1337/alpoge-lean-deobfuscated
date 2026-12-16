@@ -85,7 +85,7 @@ theorem powAct (l : IsPositiveMultipleOfThree M) (h : a ∈ W.logT M) : W.HasBou
       (by rwa [translate_one, translate_one, o.eqv, hG, mulVec_castInt_eq]) hJetSpec
   have k : ∀ f, (∀ h ∈ A₁ ⊓ A₂, T.ρ h f = f) → T.ev (t • X') (Φ (T.ρ G f)) = σ (T.ev X f) := fun f hf => (ht _ fun h q => by
     conv_rhs => rw [← hf (G⁻¹ * h * G⁻¹⁻¹) q, ← rho_mul_apply, inv_inv, mul_assoc, mul_inv_cancel_left, rho_mul_apply]).trans (by rw [T.ev_smul_action])
-  have bot : ∀ f, f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun f g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
+  have bot : ∀ f, f ∈ T.fixedPoints ⊥ := fun f g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
   rw [(o.im.2 X' (t • X')).2 ⟨t, rfl⟩]
   refine (hTLeL.ev _ _ _).2 ⟨j, Φ (T.ρ G f), bot _, Φ (T.ρ G g), bot _, hd _ _ (homogeneous_rho hFMem11), hd _ _ (homogeneous_rho dg), ?_, ?_, ?_⟩
   · rw [k g fun h q => a2 h q.2]
@@ -126,13 +126,13 @@ theorem fixes_of_compatible (exceptionRateNNReal : FrobeniusNorm.ModularFormStat
   have e2 : T.φ (ψ a) * T.ι (g₀ * h₁ * (g₀ * h₁) ^ w) = T.ι (f₀ * h₁ * (g₀ * h₁) ^ w) := by
     rw [e, mul_assoc g₀, mul_assoc f₀, map_mul, map_mul _ f₀, ← mul_assoc, div_mul_cancel₀ _ ((map_ne_zero_iff _ iota_injective).2 hGNe7)]
   have g2 : g₀ * h₁ * (g₀ * h₁) ^ w ≠ 0 := mul_ne_zero (mul_ne_zero hGNe7 h0) (pow_ne_zero _ (mul_ne_zero hGNe7 h0))
-  have fg : g₀ * h₁ * (g₀ * h₁) ^ w ∈ T.perm_apply_eq_of_fixes_torsion A := fun g ⟨γ, p, q⟩ => by
+  have fg : g₀ * h₁ * (g₀ * h₁) ^ w ∈ T.fixedPoints A := fun g ⟨γ, p, q⟩ => by
     rw [map_mul, map_pow, n0 g ((hTLeL.is.1.level2 g).2 ⟨γ, roundedWeight_le_scaled l.2 p, q⟩)]
   have d1 := hStepPow f₀ hFMem11
   have d2 := hStepPow g₀ dg
   generalize g₀ * h₁ * (g₀ * h₁) ^ w = g at e2 g2 fg d2
   generalize f₀ * h₁ * (g₀ * h₁) ^ w = f at e2 d1
-  have hFMem : f ∈ T.perm_apply_eq_of_fixes_torsion A := fun t ⟨γ, p, q⟩ => iota_injective (by
+  have hFMem : f ∈ T.fixedPoints A := fun t ⟨γ, p, q⟩ => iota_injective (by
     have := congrArg (T.ext (T.ρ t).toRingEquiv) e2
     rw [map_mul, ext_fixes_invariant hTLeL h p ((one_mul _).symm.trans (q.trans (mul_one _))), ext_iota, ext_iota] at this
     exact this.symm.trans ((congrArg (fun r => T.φ (ψ a) * T.ι r) (fg t ⟨γ, p, q⟩)).trans e2))

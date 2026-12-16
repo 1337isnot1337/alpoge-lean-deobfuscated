@@ -22,7 +22,7 @@ noncomputable section
 namespace MixedShimura3.EmbeddingCompatibility
 open Matrix Complex PureShimura2
 open Siegel2 (SymplecticIndex MatrixFamily CoordinateFamily IsInfinitesimallySymplectic siegelProof hcLe2 coefficientNorm2 periodGraphQuotient periodGraphInclusion)
-open Siegel2.AnalyticUniformization (projective_chart_result_of_embedding sym)
+open Siegel2.AnalyticUniformization (upperTriangularCoords sym)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget LieBlockAlgebraStatement MixedCoordinateStatement ComplexStructureEquivariance local_rules tau2 lowerUnit hSignSq siegelBlockMatrices IsPowerProductForm ReducedFourVertexData e3)
 section
 variable {g r : ℕ} {R R' : Type} [Field R] [Field R'] (f : R →+* R')

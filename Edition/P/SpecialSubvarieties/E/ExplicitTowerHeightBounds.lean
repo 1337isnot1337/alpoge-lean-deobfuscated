@@ -10,7 +10,7 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
-open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
+open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof thetaConstantAtLevel GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
 open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B

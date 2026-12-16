@@ -68,7 +68,7 @@ def iterateFrobenius2 (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] 
 variable (Λ : FrobeniusData K)
 def Q (f : ℕ) : ℝ≥0 := (Λ.q ^ f : ℕ)
 def up (f : ℕ) : OnePoint K → OnePoint K := OnePoint.map Λ.φ^[f]
-def exists_root_of_pow_eq (f : ℕ) : OnePoint K → OnePoint K := OnePoint.map Λ.φ.symm^[f]
+def onePointInverseIterate (f : ℕ) : OnePoint K → OnePoint K := OnePoint.map Λ.φ.symm^[f]
 theorem qpow_pos (f : ℕ) : 0 < Λ.Q f :=
   Nat.cast_pos.2 (pow_pos Λ.q_pos f)
 @[simp] theorem one_qpow (f : ℕ) : (one2 K).Q f = 1 := by

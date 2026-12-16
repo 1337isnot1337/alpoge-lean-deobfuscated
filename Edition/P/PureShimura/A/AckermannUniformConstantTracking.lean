@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
 open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
@@ -62,7 +62,7 @@ end PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
 open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)

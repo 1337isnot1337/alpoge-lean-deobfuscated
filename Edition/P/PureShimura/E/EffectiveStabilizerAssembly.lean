@@ -152,7 +152,7 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
     have := (PureShimuraBounds2.EffectiveStabilizerBounds.B.half_period_rank_le_dimension D).trans this
     exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevel25 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevel25 | apply PureShimuraBounds2.Setup6.segmentProfile hLevel25 | apply PureShimuraBounds2.Setup6.scale2 hLevel25 | apply PureShimuraBounds2.Setup6.toPoint2 hLevel25, fun y U B M₀ a d hMax2 m0 hMem => ?_⟩
   obtain ⟨D₁, ι, X, N, s, τ, s₁, n₁, quarterMin, sz, hSize, ht, hU, ex⟩ := ta y U B a d hMax2
-  obtain rfl : U = exists_eval_le_pow ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
+  obtain rfl : U = pullbackFixedSubspace ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
   obtain ⟨w, E, -⟩ := (hZSpec D₁ ι (X + 3) 3 s₁ (by omega) ⟨quarterMin.1.imp fun _ p => ⟨p.1, by omega, p.2.2⟩, quarterMin.2.1, quarterMin.2.2.1, quarterMin.2.2.2.1,
     quarterMin.2.2.2.2.1.trans (by push_cast; omega), quarterMin.2.2.2.2.2⟩ three_pos dvd_rfl (by omega)).1
   obtain ⟨e, j, e0, en, hjSpec, re⟩ := re D D₁ ι X X hCutProp s₁ quarterMin
@@ -188,7 +188,7 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
       exact ⟨fun p => ⟨im x m, fun f q => (mul_eq_zero.1 (p q)).resolve_left (pow_ne_zero _ (hjSpec x m))⟩,
         fun p f q => mul_eq_zero_of_right _ (p.2 f q)⟩
   obtain ⟨t1, t2⟩ := A ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
-  rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+  rw [show orbitSet (D.level2 M) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
   replace t2 : Siegel2.F.dim D.X (coordForm θ) D.X = W.domainComplexDimension D := by rw [t2, Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   obtain ⟨-, -, -, hPosAux, wd⟩ := E.pos
@@ -209,7 +209,7 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
   · haveI : Countable (SquareMatrix D₁.n ℤ) := inferInstanceAs (Countable (Fin D₁.n → Fin D₁.n → ℤ))
     haveI : Countable (IntGL D₁.n) := Units.val_injective.countable
     obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := exists_mem_superset_of_countable_closed_cover hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D₁.n | (∀ j, γ j ∈ D₁.level2 3) ∧
-        ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => relfinrank_bounds_of_orbit_card (D.level2 M)
+        ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => orbitSet (D.level2 M)
           {y ∈ D.X | ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}) (by
       rintro _ ⟨γ, ⟨g, y, n, e⟩, rfl⟩
       obtain ⟨p, q⟩ := ignoreExtra quarterMin.2.2.1 (fun j => basisChange_mul (basisChange_of_mem_congruence (g j)) (I j)) n (im y n) e

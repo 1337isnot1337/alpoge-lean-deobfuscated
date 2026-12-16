@@ -367,7 +367,7 @@ end PureShimura2.EffectiveLieBound
 namespace PureShimura2.EffectiveLieBound
 open Matrix LieModule LieAlgebra PureShimura2.L
 open hEAux7 (Condition RootDecomposition)
-open GeometricPointStabilizers (centralizerSet left_combined_of_linear_input)
+open GeometricPointStabilizers (centralizerSet lieNormalizer)
 open LieAlgebra.IsKilling
 theorem exists_wellformed_constant_pow (n : ℕ) : ∃ c ≤ n ^ n, PureShimuraBounds2.Setup6.dimensionConst2 n c := by
   exact ⟨n ^ n, le_rfl, fun L e 𝔰 _ hs hc => ⟨WellFormed.fin hs hc, WellFormed.le_span_mulVec_image hs hc, WellFormed.span_bounded_elements_eq_top hs hc⟩⟩

@@ -13,7 +13,7 @@ namespace PureShimura2.hCoordBounds.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open ChartSaturation (congr_iff_map_mk_eq congrMod_of_eq congrMod_symm congrMod_trans congrMod_mul_left congrMod_mul_right contraction_weightScaling contraction_map intMatrixCast3)
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 open Ideal (mem_span_singleton mem_span_singleton_self)
 
@@ -30,7 +30,7 @@ theorem torus_commutes_diagonal {t} (h : t ∈ T e.H ⊤) (d) : t * netParams e 
 theorem complexify_map_mul {R : Type} [CommRing R] {x : R →+* e.W} {g : SquareMatrix e.s.N R} {E E' : EnvironmentMatrix e} (h : E' = (g.map (e.ι.comp x)).map e.w.V.subtype * E) :
     E' = netParams e (g.map x) * E := h.trans (congrArg (· * E) (Matrix.ext fun _ _ => rfl))
 theorem FactorialHypotheses.inner_frame_apply_eq_matrix_sum (κ : FactorialHypotheses e) (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : UnipotentGeneratedTorusAction) (hkLe3 : Wiring2) {F t S α L} {a : LevelStructure2 e L} {ξ y E} {ε : MatrixGroup e} (f : EtaleIdentityChart e F) (ht : t ∈ T e.H ⊤)
-    (al : normProduct.IsAdmissibleIsogeny D e.r 3 S α) (ha : a ∈ e.𝒜 L) (o : a.On2 ξ y E) (b : isAutomorphismMatrix e.H.L ε) (u : netParams e ε * E * criterion_of_coordinate_denominators α = t * netParams e F) : isFiberwiseGroupValued e.H ε := by
+    (al : normProduct.IsAdmissibleIsogeny D e.r 3 S α) (ha : a ∈ e.𝒜 L) (o : a.On2 ξ y E) (b : isAutomorphismMatrix e.H.L ε) (u : netParams e ε * E * ratMatrixToComplex α = t * netParams e F) : isFiberwiseGroupValued e.H ε := by
   obtain ⟨⟨j, h⟩, q, -⟩ := al
   obtain ⟨g₁, m₁, e₁⟩ := B.automorphism_acts_on_chart hkLe3 e (B.mem_localPreimage_iff.1 (B.mem_preimage_of_close κ.monic_relation_bound hAlgebra2 coordStepRel_spec (mem_gen_of_admissible h) (q := ⟨⟨3, Nat.prime_three⟩, κ.monic_relation_bound.ne⟩) (j := 1)
     one_lt_two fun i j => by
@@ -48,14 +48,14 @@ def FieldInequalityAt {X : Prop} {S : EnvironmentProperty} (_ : X = consistentBl
 variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : RationalSubspace D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
   {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e} {P : MatrixGroup e}
 def truncatedSpace (I : inductionData a J φ k) (S : RationalSubspace D.n) (E₀ : EnvironmentMatrix e) : Set (J.S →+* e.W) := {z | z ∈ J.coefficientSpace ∧ ∃ α E ε, normProduct.IsAdmissibleIsogeny D e.r 3 S α ∧
-  a.On2 ((e.ι.comp z).comp I.x) (translateWitt α D.y₀) E ∧ netParams e ε * E * criterion_of_coordinate_denominators α = E₀ ∧ tailComplementSum p k (I.e.map z) ε}
+  a.On2 ((e.ι.comp z).comp I.x) (translateWitt α D.y₀) E ∧ netParams e ε * E * ratMatrixToComplex α = E₀ ∧ tailComplementSum p k (I.e.map z) ε}
 namespace FactorialHypotheses
 variable (κ : FactorialHypotheses e)
 include κ
 theorem two_pow_mono : p ≠ 2 := by have := κ.monic_relation_bound; omega
 theorem exists_decomposition3 (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : UnipotentGeneratedTorusAction) (hkLe3 : Wiring2) (el : liftingProperty) (eps : EtaleDiagonalIdempotent) (auxInput5 : ThetaTruncationEstimates) (e3 : ChartDerivationBasis) (nb : FieldInequalityAt (rfl : RepSubgroupConjAndIndex = consistentBlockSum _) e) (f : EtaleIdentityChart e F)
     (ht₀ : t₀ ∈ T e.H ⊤) (r : firstRadius e (t₀ * netParams e F)) (hCoprime18 : M.Coprime p) (ha : a ∈ e.𝒜 _) (ignoreExtra : normProduct.Lift a φ) (rk : normProduct.isAdaptedTripleBlock D.y₀ e.𝔱 S)
-    (hy : y ∈ D.scheme_bound_of_auxiliary_inputs S D.y₀) {x₀} (o : a.On2 (e.ι.comp x₀) y E) (hP : IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x₀ P) (hPBound14 : isWeightTriangular e.H e.μ P) (k : ℕ) :
+    (hy : y ∈ D.subspaceSlice S D.y₀) {x₀} (o : a.On2 (e.ι.comp x₀) y E) (hP : IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x₀ P) (hPBound14 : isWeightTriangular e.H e.μ P) (k : ℕ) :
     ∃ (U J : LocalChart4 e) (I : inductionData a J φ k) (ϖ : U.S →+* J.S), ∃ x, ∃ z ∈ J.coefficientSpace, IsUniversalChartMap I ϖ x ∧ levelPowerOperator a J I.x ∧ z.comp I.x = x₀ ∧
       ∀ b, (∀ z ∈ truncatedSpace I S (t₀ * netParams e F), (p : e.W) ∣ z b) → (p : e.W) ∣ z b := by
   have w := exists_rat_point_near κ.output e.toLoc
@@ -96,9 +96,9 @@ theorem diagonal_equalizer_stable {ϖ : U.S →+* J.S} {x} (exists_theta_special
   rw [show z.comp J.j = _ from sz] at c₃
   exact ⟨h, hMapEq49, congrMod_trans (congrMod_mul_right _ (congrMod_trans (congrMod_symm c₃) c₂)) (congrMod_of_eq (nonsing_inv_mul_cancel_right _ _ u))⟩
 theorem ultralimitFiltration (hK6 : 0 < k) (ht₀ : t₀ ∈ T e.H ⊤) (cl : ∀ b, (∀ z ∈ truncatedSpace I S (t₀ * netParams e F), (p : e.W) ∣ z b) → (p : e.W) ∣ z b) {t θ} (ht : t ∈ frobeniusFixedTorus e)
-    (b2 : netParams e F * criterion_of_coordinate_denominators θ = netParams e (t * F)) (hFixes2 : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs S D.y₀, translateWitt θ x = x) (hCommute18 : ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 S α → Commute α θ)
-    (hy : y ∈ D.scheme_bound_of_auxiliary_inputs S D.y₀) (o : a.On2 (e.ι.comp (z.comp I.x)) y E) (q : HasLevelCompatibleMatrix a (e.ι.comp (z.comp I.x)) θ) :
-    ∃ c, E * criterion_of_coordinate_denominators θ = netParams e c * E ∧ tailComplementSum p 1 (I.e.map z * c) (t * I.e.map z) := by
+    (b2 : netParams e F * ratMatrixToComplex θ = netParams e (t * F)) (hFixes2 : ∀ x ∈ D.subspaceSlice S D.y₀, translateWitt θ x = x) (hCommute18 : ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 S α → Commute α θ)
+    (hy : y ∈ D.subspaceSlice S D.y₀) (o : a.On2 (e.ι.comp (z.comp I.x)) y E) (q : HasLevelCompatibleMatrix a (e.ι.comp (z.comp I.x)) θ) :
+    ∃ c, E * ratMatrixToComplex θ = netParams e c * E ∧ tailComplementSum p 1 (I.e.map z * c) (t * I.e.map z) := by
   obtain ⟨ω, Γ, hOmegaSpec, -, q⟩ := q
   have w := exists_rat_point_near κ.output e.toLoc
   have ev : ∀ z ∈ J.coefficientSpace, (I.e * Γ.map I.x - t.map J.j * I.e).map z = I.e.map z * Γ.map (z.comp I.x) - t * I.e.map z := fun z s => by
@@ -116,8 +116,8 @@ theorem ultralimitFiltration (hK6 : 0 < k) (ht₀ : t₀ ∈ T e.H ⊤) (cl : �
       ((isUnit_of_not_p_dvd w.2.1 w.2.2.1 d).map e.ι))
     have h₄ : ε' * Γ.map (z'.comp I.x) = t * ε' := eq_of_map_eq4 (mul_right_cancel3 o' (mul_right_cancel_of_hom al.1.choose_spec (by
       obtain ⟨_, rfl⟩ := FiniteGrowthAlgebra.exists_diagonal_of_mem_T ht.1
-      rw [complexify_mul2, complexify_mul2, Matrix.mul_assoc _ _ E', ← h₃, ← Matrix.mul_assoc, Matrix.mul_assoc _ (criterion_of_coordinate_denominators _), ← rat_cast_int_matrix_mulVec, ← (hCommute18 α al).eq, rat_cast_int_matrix_mulVec,
-        ← Matrix.mul_assoc, u, Matrix.mul_assoc _ _ E', Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators α), u, Matrix.mul_assoc, b2, complexify_mul2, ← Matrix.mul_assoc,
+      rw [complexify_mul2, complexify_mul2, Matrix.mul_assoc _ _ E', ← h₃, ← Matrix.mul_assoc, Matrix.mul_assoc _ (ratMatrixToComplex _), ← rat_cast_int_matrix_mulVec, ← (hCommute18 α al).eq, rat_cast_int_matrix_mulVec,
+        ← Matrix.mul_assoc, u, Matrix.mul_assoc _ _ E', Matrix.mul_assoc _ _ (ratMatrixToComplex α), u, Matrix.mul_assoc, b2, complexify_mul2, ← Matrix.mul_assoc,
         ← Matrix.mul_assoc, torus_commutes_diagonal ht₀])))
     have := congruence_one_of_pos hK6 (congrMod_trans (congrMod_mul_right _ c) (congrMod_trans (congrMod_of_eq h₄) (congrMod_mul_left t (congrMod_symm c)))) i j
     rw [pow_one, ← ev z' s] at this
@@ -149,8 +149,8 @@ theorem graded_forms_assembly (k : consistentBlockSum KeyAssumptions) (aut : Fin
   obtain ⟨S, θ', l, π, y, hy, g, hg, rk, hRkSpec, sr, ⟨j, fj, hUnitPow4⟩, hθ⟩ := torusElement2 F f i wi hwi2
   have w := exists_rat_point_near κ.output e.toLoc
   have : NeZero (p ^ 1) := ⟨pow_ne_zero _ w.1.ne_zero⟩
-  let R : SquareMatrix e.s.N (ZMod (p ^ 1)) → SquareMatrix D.n ℚ → Prop := fun x θ => ∃ t ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ netParams e F * criterion_of_coordinate_denominators θ = netParams e (t * F) ∧ tailComplementSum p 1 t (intMatrixCast3 _ x) ∧
-    Commute θ θ' ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs S D.y₀, translateWitt θ x = x) ∧ ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 S α → Commute α θ
+  let R : SquareMatrix e.s.N (ZMod (p ^ 1)) → SquareMatrix D.n ℚ → Prop := fun x θ => ∃ t ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ netParams e F * ratMatrixToComplex θ = netParams e (t * F) ∧ tailComplementSum p 1 t (intMatrixCast3 _ x) ∧
+    Commute θ θ' ∧ (∀ x ∈ D.subspaceSlice S D.y₀, translateWitt θ x = x) ∧ ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 S α → Commute α θ
   choose! ϑ hStepData4 using fun x (h : ∃ θ, R x θ) => h
   obtain ⟨M, hCoprime18, a, ha, ξ, E, o, q⟩ := κ.deep eps ((e.exists_iterated_contraction.dense.2 S rk).2 y hy) (((Set.toFinite {x | ∃ θ, R x θ}).image ϑ).insert θ')
     (Set.forall_mem_insert.2 ⟨⟨sr.1, sr.2.1⟩, Set.forall_mem_image.2 fun x h => let ⟨_, _, a, _, _, _, b, _⟩ := hStepData4 x h; ⟨a, b y hy⟩⟩)

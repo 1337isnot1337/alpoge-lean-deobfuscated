@@ -19,20 +19,20 @@ variable {F : Type} [Field F] [NumberField F] {D₀ D : Datum2} {l : ℕ} [Fact 
   {P : weights5 D₀.n D.n F} {i : F →+* isPrimrecApproximation l} {ε T : SquareMatrix D.n ℚ_[l]} {T₀ : SquareMatrix D₀.n (isPrimrecApproximation l)} {𝔩 : centralizerSet D₀.n ℚ_[l]} (h : pairConsistencyIndicator ι ω e P) (t : FieldInequalityAt P i ε)
 include h t
 theorem pairConsistencyIndicator.cast_val_of_dvd (u : IsUnit T) (u' : T ∈ linearCombo D.L ℚ_[l]) (q : ∀ b, selectByKeyOrder P i (T *ᵥ b) = T₀ *ᵥ selectByKeyOrder P i b)
-    (k : ∀ v ∈ ackermann_bound_add_one_le_of_lt (e.map i) 𝔩, T₀ *ᵥ v ∈ ackermann_bound_add_one_le_of_lt (e.map i) 𝔩) (n : ¬ ∀ v, (T₀ - 1) *ᵥ e.map i *ᵥ v ∈ left_combined_of_linear_input D₀.L (ackermann_bound_add_one_le_of_lt (e.map i) 𝔩)) {𝔥}
-    (d : 𝔥 = Submodule.span ℚ_[l] {b | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ a ∈ 𝔩, b = ε *ᵥ proj_mul_centralizer_eq_mul_proj ω *ᵥ mul_le_shifted_ack_pow ι *ᵥ a}) :
-    𝔥.map T.mulVecLin = 𝔥 ∧ ∃ a, T *ᵥ a - a ∉ left_combined_of_linear_input D.L 𝔥 := by
+    (k : ∀ v ∈ matrixImageSpan (e.map i) 𝔩, T₀ *ᵥ v ∈ matrixImageSpan (e.map i) 𝔩) (n : ¬ ∀ v, (T₀ - 1) *ᵥ e.map i *ᵥ v ∈ lieNormalizer D₀.L (matrixImageSpan (e.map i) 𝔩)) {𝔥}
+    (d : 𝔥 = Submodule.span ℚ_[l] {b | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ a ∈ 𝔩, b = ε *ᵥ toPadicSquareMatrix ω *ᵥ toPadicMatrix ι *ᵥ a}) :
+    𝔥.map T.mulVecLin = 𝔥 ∧ ∃ a, T *ᵥ a - a ∉ lieNormalizer D.L 𝔥 := by
   have ind : ∀ V : centralizerSet D.n ℚ_[l], (∀ f, ∀ a ∈ 𝔩, ε *ᵥ hqMem3 _ (ω f) *ᵥ hqMem3 _ ι *ᵥ a ∈ V) → 𝔥 ≤ V := fun V p => d.trans_le
     (Submodule.span_le.2 fun _ ⟨X, c, a, m, r⟩ => (h.lieCenter.ge c).elim fun f s => by rw [r, ← s]; exact p f a m)
   have mem : ∀ f, ∀ a ∈ 𝔩, ε *ᵥ hqMem3 _ (ω f) *ᵥ hqMem3 _ ι *ᵥ a ∈ 𝔥 := fun f a m =>
     d.ge (Submodule.subset_span ⟨_, mem_centralizer_iff3.1 (h.mem_centralizer f), a, m, rfl⟩)
-  have sp : Submodule.span (isPrimrecApproximation l) (selectByKeyOrder P i '' (𝔥 : Set _)) = ackermann_bound_add_one_le_of_lt (e.map i) 𝔩 := le_antisymm (Submodule.span_le.2 (Set.image_subset_iff.2
-    (ind (((ackermann_bound_add_one_le_of_lt (e.map i) 𝔩).restrictScalars ℚ_[l]).comap (selectByKeyOrder P i)) fun f a m => by
+  have sp : Submodule.span (isPrimrecApproximation l) (selectByKeyOrder P i '' (𝔥 : Set _)) = matrixImageSpan (e.map i) 𝔩 := le_antisymm (Submodule.span_le.2 (Set.image_subset_iff.2
+    (ind (((matrixImageSpan (e.map i) 𝔩).restrictScalars ℚ_[l]).comap (selectByKeyOrder P i)) fun f a m => by
       rw [Submodule.mem_comap, t.perm_apply_eq_of_fixes_torsion, h.select_mulVec_eq_smul, h.stack]
-      exact (ackermann_bound_add_one_le_of_lt (e.map i) 𝔩).smul_mem _ (mem_scalarSpan_of_mem m)))) (scalarSpan_le_of_mem fun a m => Submodule.subset_span ⟨_, mem 1 a m, by
+      exact (matrixImageSpan (e.map i) 𝔩).smul_mem _ (mem_scalarSpan_of_mem m)))) (scalarSpan_le_of_mem fun a m => Submodule.subset_span ⟨_, mem 1 a m, by
         rw [t.perm_apply_eq_of_fixes_torsion, h.select_mulVec_eq_smul, h.stack, map_one, one_smul]⟩)
   refine ⟨Submodule.eq_of_le_of_finrank_eq ?_ (Submodule.equivMapOfInjective _ (mulVec_injective_iff_isUnit.2 u) 𝔥).finrank_eq.symm,
-    not_forall.1 fun z => n (h.top (N := (left_combined_of_linear_input D₀.L (ackermann_bound_add_one_le_of_lt (e.map i) 𝔩)).comap (T₀ - 1).mulVecLin) fun b => ?_)⟩
+    not_forall.1 fun z => n (h.top (N := (lieNormalizer D₀.L (matrixImageSpan (e.map i) 𝔩)).comap (T₀ - 1).mulVecLin) fun b => ?_)⟩
   · rintro _ ⟨b, m, rfl⟩
     have := h.change_support_weight_bound (V := 𝔥) (b := T *ᵥ b) t (fun f => ind (𝔥.comap (hqMem3 _ (ω f)).mulVecLin) fun f' a m => by
       rw [Submodule.mem_comap, mulVecLin_apply, mulVec_mulVec, adCentralizer_mul_comm D.mem (ratCastMatrix_mem_adCentralizer (h.mem_centralizer f)) t.c, ← mulVec_mulVec,
@@ -43,7 +43,7 @@ theorem pairConsistencyIndicator.cast_val_of_dvd (u : IsUnit T) (u' : T ∈ line
     rw [Submodule.mem_comap, mulVecLin_apply, sub_mulVec, one_mulVec]
     rwa [sp, map_sub, q] at this
 theorem pairConsistencyIndicator.exists_scaled_trace_projection {a b : Vec2 D.n ℚ_[l]} {hPrime7 hBasePointSpec} (u : ε *ᵥ b = b) (m : selectByKeyOrder P i b ∈ hPrime7 ⊔ ⨆ j > 0, wt D₀.L (selectByKeyOrder P i a) j)
-    (p : hPrime7 ≤ wt D₀.L (selectByKeyOrder P i a) 0) (q : hPrime7 ≤ left_combined_of_linear_input D₀.L hBasePointSpec) : b ∈ wt D.L a 0 ⊓ left_combined_of_linear_input D.L (LinearMap.range ε.mulVecLin ⊓
+    (p : hPrime7 ≤ wt D₀.L (selectByKeyOrder P i a) 0) (q : hPrime7 ≤ lieNormalizer D₀.L hBasePointSpec) : b ∈ wt D.L a 0 ⊓ lieNormalizer D.L (LinearMap.range ε.mulVecLin ⊓
       (hBasePointSpec.restrictScalars ℚ_[l]).comap (selectByKeyOrder P i)) ⊔ ⨆ j > 0, wt D.L a j := by
   obtain ⟨c, c1, n, n1, r⟩ := Submodule.mem_sup.1 m
   obtain ⟨c', c2, n', hnMem, r'⟩ := Submodule.mem_sup.1 (weightSum_le_of_eigen (wt D.L a 0 ⊔ FrameworkConditions D.L a (· > 0)) (fun j hjLe v z => hjLe.eq_or_lt.elim
@@ -123,10 +123,10 @@ theorem local_log_approximation_and_separation (ul : CongruenceElementsCommuteWi
         (map_one j'.mapMatrix).symm)⟩) hHorizontal fun b m => j'.injective.comp_left (show j' ∘ _ = j' ∘ _ by rw [mapMatrix_mulVec, t1, map_ratVec, hConjFix b m])
   have hGuarded := hWitness.ex_integral_automorphism lw kw
   obtain ⟨hOneLe, -, hConjugationSpec⟩ := isAutomorphismMatrix_inv hGuarded.1
-  have hConjMem2 : hWitness.ex _ W * proj_mul_centralizer_eq_mul_proj t * (hWitness.ex _ W)⁻¹ ∈ linearCombo D.L ℚ_[l] := mul_mem (mul_mem (hWitness.ex_mem_centralizer lw) (ratCast_mem_centralizer hFinOrder)) (inv_mem_centralizer (hWitness.ex_mem_centralizer lw) hOneLe)
-  have hSelectConj : ∀ i : F →+* isPrimrecApproximation l, descMat.map i = leftFactor * T * rightFactor → ∀ b, selectByKeyOrder P i ((hWitness.ex _ W * proj_mul_centralizer_eq_mul_proj t * (hWitness.ex _ W)⁻¹) *ᵥ b) = T *ᵥ selectByKeyOrder P i b :=
+  have hConjMem2 : hWitness.ex _ W * toPadicSquareMatrix t * (hWitness.ex _ W)⁻¹ ∈ linearCombo D.L ℚ_[l] := mul_mem (mul_mem (hWitness.ex_mem_centralizer lw) (ratCast_mem_centralizer hFinOrder)) (inv_mem_centralizer (hWitness.ex_mem_centralizer lw) hOneLe)
+  have hSelectConj : ∀ i : F →+* isPrimrecApproximation l, descMat.map i = leftFactor * T * rightFactor → ∀ b, selectByKeyOrder P i ((hWitness.ex _ W * toPadicSquareMatrix t * (hWitness.ex _ W)⁻¹) *ᵥ b) = T *ᵥ selectByKeyOrder P i b :=
     fun i r b => by
-      rw [← mulVec_mulVec, ← mulVec_mulVec, h.select_ex_mulVec hWitness lw, show proj_mul_centralizer_eq_mul_proj t = hqMem3 _ t from rfl, h.pm, q, Matrix.map_mul, ← mulVec_mulVec, ← coordMap_apply2, r,
+      rw [← mulVec_mulVec, ← mulVec_mulVec, h.select_ex_mulVec hWitness lw, show toPadicSquareMatrix t = hqMem3 _ t from rfl, h.pm, q, Matrix.map_mul, ← mulVec_mulVec, ← coordMap_apply2, r,
         ← mulVec_mulVec, ← hW, ← h.select_ex_mulVec hWitness lw, hW, mulVec_mulVec b, hOneLe, one_mulVec, mulVec_mulVec, ← mul_assoc, hOneLeITwo, one_mul]
   have ignoreExtra : ∀ w ∈ insert h₀ (insert Z₀ (insert h₁ s)), w ∈ I → ∃ b, ε *ᵥ b = b ∧ selectByKeyOrder P j' b = w := fun w m u =>
     h.lift hEps (fun k => sp _ (Finset.mem_image₂_of_mem m (Finset.mem_univ k))) ((mem_range_idempotent_iff pr.1).1 u)
@@ -138,19 +138,19 @@ theorem local_log_approximation_and_separation (ul : CongruenceElementsCommuteWi
       fun b m => ?_⟩, ?_, fun M m m' α u => ?_⟩
   · rw [adCentralizer_mul_comm D.mem hEps.c hEpsPrime.c]
     exact ext_iff_mulVec.2 fun b => (mulVec_mulVec _ _ _).symm.trans (((hEpsPrime.ker _).1 (h.trace_zero_on_real_span hEps hDown b)).trans (zero_mulVec b).symm)
-  · refine h.cast_val_of_dvd hEpsPrime ((hGuarded.1.1.mul (hHom.isUnit.map (TorsionApproximation.criterion_of_coordinate_denominators ℚ_[l]))).mul hConjugationSpec.1) hConjMem2 (hSelectConj _ t2) ?_ ?_ rfl <;> rw [e2]
+  · refine h.cast_val_of_dvd hEpsPrime ((hGuarded.1.1.mul (hHom.isUnit.map (TorsionApproximation.ratMatrixCastHom ℚ_[l]))).mul hConjugationSpec.1) hConjMem2 (hSelectConj _ t2) ?_ ?_ rfl <;> rw [e2]
     · exact LT.A.K.diagonal_equalizer_stable (mem_adjoin_trans xa T1) (compat_iff.1 (n0 a0))
     · refine fun z => ne (eq_range_of_le c pr.1 pr.2.2 nz (scalarSpan_le_of_mem fun _ _ => ⟨_, rfl⟩) fun v => T5 _ idealizer_isLieSubalgebra (fun v => ?_) ⟨v, rfl⟩)
       have := hTFixKer (v - e.map j' *ᵥ v) (by rw [mulVec_sub, ← ad_endo_mulVec_comm c, (mem_range_idempotent_iff pr.1).1 hPowMem, sub_self])
       rw [mulVec_sub, sub_eq_sub_iff_sub_eq_sub] at this
       simpa only [this, sub_mulVec, one_mulVec] using z v
-  · have f : ∀ b, ε *ᵥ b = b → T *ᵥ selectByKeyOrder P j' b = selectByKeyOrder P j' b → (hWitness.ex _ W * proj_mul_centralizer_eq_mul_proj t * (hWitness.ex _ W)⁻¹) *ᵥ b = b := fun b u r =>
+  · have f : ∀ b, ε *ᵥ b = b → T *ᵥ selectByKeyOrder P j' b = selectByKeyOrder P j' b → (hWitness.ex _ W * toPadicSquareMatrix t * (hWitness.ex _ W)⁻¹) *ᵥ b = b := fun b u r =>
       hEps.inj (by rw [mulVec_mulVec, ← mem_filtration_iff2.1 hConjMem2 _ hEps.c, ← mulVec_mulVec, u]) u ((hSelectConj _ t1 b).trans r)
     rintro b (rfl | m)
     · exact ⟨h1, f _ h1 (hTFixKer _ (LT.A.K.ad_swap_eq_zero (mem_weightSpace_zero_iff.1 (hl.inducedMap.2.2.1 ((hl.tor.2.1 x₀).1 ⟨hPowMem, xa⟩).1).2)))⟩
     · exact ⟨(mem_range_idempotent_iff hEps.id).1 m.1, f _ ((mem_range_idempotent_iff hEps.id).1 m.1) (hTFix _ (s1 m.2).2)⟩
   · refine h.exists_scaled_trace_projection hEps (by rw [mulVec_mulVec, hEps.id]) ?_ (hl.inducedMap.2.2.1.trans inf_le_right) s2
-    rw [hEps.perm_apply_eq_of_fixes_torsion, show mul_le_shifted_ack_pow ι = hqMem3 _ ι from rfl, h.stack]
+    rw [hEps.perm_apply_eq_of_fixes_torsion, show toPadicMatrix ι = hqMem3 _ ι from rfl, h.stack]
     exact hl.le.1 (relativeMass (mem_scalarSpan_of_mem m))
   · exact h.exists_iterated_contraction hEps g2 (fun w m => ignoreExtra w (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert.2 m)))
       (m.elim (· ▸ g1) fun m => (hComp w m).1)) (fun a m => (hComp a m).2) hCompAux

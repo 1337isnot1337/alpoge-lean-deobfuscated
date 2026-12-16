@@ -57,7 +57,7 @@ theorem exists_sub {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.Laye
 theorem exists_polynomial_relations (a : OptimalSubvarietyInputs) (y₀ : AuxiliaryConstructionInputs) (rel : ProductCorrespondenceClosedOverField) : ForAllBaseCoordinates fun g r M _ _ B κ _ θ => ∀ c₀ (l : B.L r),
     ∃ 𝓡 : Finset (MvPolynomial ((MixedShimura2.PreservesUpper g r M × κ) ⊕ MixedShimura2.PreservesUpper g r M × κ) ℂ), ∀ p ∈ B.X r, ∀ q ∈ B.X r, stateAt (MixedShimura2.co M) θ p c₀ ≠ 0 →
       stateAt (MixedShimura2.co M) θ q c₀ ≠ 0 → ((∀ f ∈ 𝓡, eval (Sum.elim (embed2 (stateAt (MixedShimura2.co M) θ) c₀ p) (embed2 (stateAt (MixedShimura2.co M) θ) c₀ q)) f = 0) ↔
-        ∃ y, TorsionMatrixCompatibility l y ∧ p ∈ relfinrank_bounds_of_orbit_card M {y} ∧ q ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l y)) := fun g =>
+        ∃ y, TorsionMatrixCompatibility l y ∧ p ∈ levelOrbit M {y} ∧ q ∈ levelOrbit M (pairedLocus l y)) := fun g =>
   MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (rel g) (a.b.stabilizer2 g)) fun M _ ⟨rel, mu⟩ r _ _ h3 B κ _ θ 𝒯 b c₀ l => by
   by_cases ex : ∃ y, TorsionMatrixCompatibility l y
   swap
@@ -75,7 +75,7 @@ theorem exists_polynomial_relations (a : OptimalSubvarietyInputs) (y₀ : Auxili
       refine ⟨T, T', e, fun Z z Z' z' => (hSubalgSpec _).2 ⟨Z, Z', rfl, a1.mem_lie_domain_iff_admissible.1 (MixedShimura2.locus_mono (bottom_generated_lie_le a _) _ z),
         a2.mem_lie_domain_iff_admissible.1 (MixedShimura2.locus_mono (bottom_generated_lie_le a _) _ z'), z'.1, ?_⟩⟩
       simpa using sub_mem (add_mem (MixedShimura2.complex_lie_span_mono (bottom_generated_lie_le a _) z'.2) a3.2) (MixedShimura2.complex_lie_span_mono (bottom_generated_lie_le a _) z.2)
-  have hRelIff : ∀ z z', ExplicitAbc B B e₂ 𝔥 G z z' ↔ TorsionMatrixCompatibility l z ∧ z' ∈ scheme_bound_of_auxiliary_inputs l z := fun z z' => by
+  have hRelIff : ∀ z z', ExplicitAbc B B e₂ 𝔥 G z z' ↔ TorsionMatrixCompatibility l z ∧ z' ∈ pairedLocus l z := fun z z' => by
     have hG2Apply := g2 (LinearGroup.prob e₂ (B.flipFirstBlock z) (B.flipFirstBlock z'))
     rw [paired_vector_comp_left, paired_vector_comp_right] at hG2Apply
     refine ⟨fun ⟨c1, c2, _, finiteness_branch_of_auxiliary_results⟩ => ?_, fun w => ⟨(hSubalgSpec _).2 ⟨_, _, rfl, (mem_adjoin _).1 w.1.1,

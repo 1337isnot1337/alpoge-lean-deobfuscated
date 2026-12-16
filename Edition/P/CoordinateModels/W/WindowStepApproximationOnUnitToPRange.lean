@@ -14,7 +14,7 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.ProjectionDecomposition
-open PrimeCoordinates hiding ratio_const_of_sq_eq
+open PrimeCoordinates hiding projectiveRatio
 open GrowthScaleModels.ScaleAssembly
 
 variable {p : ℕ} {U : Set ℝ} {η l μ : ℝ} {g : ℝ → ℝ≥0}

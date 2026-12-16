@@ -26,14 +26,14 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : Setup2 L} {�
 
 
 theorem repr_basis_sum (β : L ≃ₐ[ℚ] L) {H' : ℕ} (j : w.D → Fin H') (c : w.D) :
-    (w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j) c = (((j c : ℕ) + 1 : ℕ) : ℤ) := by
+    (w.galoisConjugateBasis β).repr (w.positiveBoxLift β j) c = (((j c : ℕ) + 1 : ℕ) : ℤ) := by
   rw [Setup2.positiveBoxLift, Module.Basis.repr_sum_self]
 
 theorem house_basis_sum_le (β : L ≃ₐ[ℚ] L) {H' : ℕ} (j : w.D → Fin H') (hc : 0 ≤ w.supportedSet) :
     NumberField.house ((w.positiveBoxLift β j : 𝓞 L) : L) ≤ w.supportedSet * (Fintype.card w.D * H') := by
   refine (w.reduction8.house β (w.positiveBoxLift β j)).2.trans ?_
   gcongr
-  calc ∑ c, (|((w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j) c : ℝ)|) ≤ ∑ _c : w.D, (H' : ℝ) := by
+  calc ∑ c, (|((w.galoisConjugateBasis β).repr (w.positiveBoxLift β j) c : ℝ)|) ≤ ∑ _c : w.D, (H' : ℝ) := by
         refine Finset.sum_le_sum fun c _ => ?_
         rw [repr_basis_sum]
         have hj : (j c : ℕ) + 1 ≤ H' := (j c).isLt
@@ -89,7 +89,7 @@ theorem branch_value_ne_zero (β : L ≃ₐ[ℚ] L) {S : ℝ} (hc1 : 100 ≤ w.s
     T.branchSpace (w.decodeTaggedCoefficients β b) ≠ 0 := by
   have hc0 : 0 ≤ w.supportedSet := by linarith
   obtain ⟨b1, b2⟩ := b
-  obtain ⟨c0⟩ := (w.right_independent_of_basis_change β).index_nonempty
+  obtain ⟨c0⟩ := (w.galoisConjugateBasis β).index_nonempty
   have hn : 1 ≤ w.branchBoxWidth Y S := by
     have := (b2 c0).isLt
     omega

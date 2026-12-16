@@ -16,7 +16,7 @@ open MvPolynomial
 
 namespace N
 theorem exists_bounded_lie_for_corner_translates (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S ∈ 𝔲, S.IsSymm) : ∃ N₀, ∀ (𝔥 : Lie (g + r)) T₀ N, IsAdmissibleExtension 𝔥 T₀ → SizeAtMost2 𝔥 N →
-    ∃ hPrime7, SizeAtMost2 hPrime7 (N + N₀) ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension hPrime7 T ↔ ∃ T' ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 T' := by
+    ∃ hPrime7, SizeAtMost2 hPrime7 (N + N₀) ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension hPrime7 T ↔ ∃ T' ∈ lieLocus (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 T' := by
   obtain ⟨a1, -, a3, -⟩ := l.hML2 g r
   obtain ⟨N₀, γ₀, hBaseLevel, g1⟩ := (l.closureProp g r).1 (modular_uniform_below_budget g 𝔲)
   have ce : ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∀ A ∈ modular_uniform_below_budget g 𝔲, intToRat γ.1 * A * intToRat γ⁻¹.1 = A := fun γ h A hA => by
@@ -83,7 +83,7 @@ theorem blockSum_add_smul {g₁ r₁ : ℕ} (s : CoordinateFamily (g₁ + r₁))
     simp [reindexedBlockDiagonal]
 theorem exists_bounded_lie_for_blockSum_translates (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S ∈ 𝔲, S.IsSymm) (g₁ r₁ : ℕ) : ∃ N₀,
     ∀ (𝔥 : Lie ((g₁ + g) + (r₁ + r))) X N, IsAdmissibleExtension 𝔥 X → SizeAtMost2 𝔥 N → ∃ hPrime7, SizeAtMost2 hPrime7 (N + N₀) ∧ ∀ s ∈ siegelBlockMatrices g₁ r₁, ∀ T ∈ siegelBlockMatrices g r,
-      IsAdmissibleExtension hPrime7 (reindexedBlockDiagonal s T) ↔ ∃ T' ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T') := by
+      IsAdmissibleExtension hPrime7 (reindexedBlockDiagonal s T) ↔ ∃ T' ∈ lieLocus (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T') := by
   have hu' : ∀ S ∈ 𝔲.map (lowerRightBlockLinearMap ℚ r₁ r), S.IsSymm := by
     rintro _ ⟨S, h, rfl⟩
     exact (IsSymm.fromBlocks isSymm_zero transpose_zero (hu S h)).submatrix _

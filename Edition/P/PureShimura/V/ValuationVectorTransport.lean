@@ -70,7 +70,7 @@ lemma main_theorem8 (fn : GaloisTransportOfHomomorphisms) {σ : IsIntegralAutomo
   have e1 := limMatrix_eq_of_congr l
   rw [limMatrix_mul w' fun _ => A₀, limMatrix_mul (fun _ => B₀) w, preservesLie_complexify, preservesLie_complexify, queryKey, queryKey, h1, h2, map_smul, map_smul, mul_smul_comm, smul_mul_assoc,
     evaluation_eq_and_mem_of_height_bounds d0] at e1
-  have e2 : smooth_hypersurfaces_result (fun N => w' N * A) = mul_le_shifted_ack_pow (q • β) * smooth_hypersurfaces_result w := by
+  have e2 : smooth_hypersurfaces_result (fun N => w' N * A) = ratMatrixToAlgebra (q • β) * smooth_hypersurfaces_result w := by
     rw [limMatrix_mul w' fun _ => A, preservesLie_complexify, hA, map_smul, map_smul, mul_smul_comm, smul_mul_assoc, e1]
   obtain ⟨B, hB⟩ := exists_int_of_limMatrix_eq_rat ((c'.mul (.const A)).mul (C.wf _ _ _ _ k₁).2.2.2.1) (β := q • β) (by
     rw [limMatrix_mul (fun N => w' N * A) v, e2, mul_assoc, ← limMatrix_mul, limMatrix_eq_of_congr (v := fun _ => 1) fun N p => congr_one_mul_comm (o N p), limMatrix_const_one, mul_one])

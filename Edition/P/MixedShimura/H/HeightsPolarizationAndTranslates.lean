@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -87,11 +87,11 @@ theorem polarizationMatrix_quadForm {R : Type} [CommRing R] (f : weights5 r → 
   simp only [e, mulVec_add, add_dotProduct, single_dotProduct, mulVec_single_one, col_apply, Pi.add_apply]
   simp [polarizationMatrix, ij, ij.symm, min_eq_left h, max_eq_right h, min_eq_right h, max_eq_left h]
   ring
-def indexedQuadraticForm (S : CoordinateFamily r) (o : UpperIndex r) : ℂ := (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ S *ᵥ fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)
+def indexedQuadraticForm (S : CoordinateFamily r) (o : UpperIndex r) : ℂ := (fun j => (pairIndicator o j : ℂ)) ⬝ᵥ S *ᵥ fun j => (pairIndicator o j : ℂ)
 theorem quadraticFactor_smul (c : ℂ) (S : CoordinateFamily r) (o : UpperIndex r) : indexedQuadraticForm (c • S) o = c * indexedQuadraticForm S o := by simp [indexedQuadraticForm, smul_mulVec]
-theorem quadraticFactor_none (S : CoordinateFamily r) : indexedQuadraticForm S none = 0 := by simp [indexedQuadraticForm, mul_vec_eq_of_cm_fixed_torsion, dotProduct]
+theorem quadraticFactor_none (S : CoordinateFamily r) : indexedQuadraticForm S none = 0 := by simp [indexedQuadraticForm, pairIndicator, dotProduct]
 theorem quadraticFactor_polarization (f : weights5 r → ℂ) (m : weights5 r) : indexedQuadraticForm (polarizationMatrix f) (some m) = 2 * f m := by
-  rw [← polarizationMatrix_quadForm]; simp only [indexedQuadraticForm, mul_vec_eq_of_cm_fixed_torsion, Option.elim, apply_ite (Rat.cast : ℚ → ℂ), Rat.cast_one, Rat.cast_zero]
+  rw [← polarizationMatrix_quadForm]; simp only [indexedQuadraticForm, pairIndicator, Option.elim, apply_ite (Rat.cast : ℚ → ℂ), Rat.cast_one, Rat.cast_zero]
 
 section
 variable (E : Ext)
@@ -113,7 +113,7 @@ theorem nilpotent_family_of_symmetric {𝔳 : Sub r} (h : depth4 𝔳) : IsCompl
   rw [e]
   exact ⟨disjoint_property_liftLie E t i fun _ b => b.elim0, fun N s => bounded_gens_liftLie (ih_injective i) (finite_index_of_mk E ⟨t, bot_le, bot_le, s⟩)⟩
 theorem lie_sup_le_of_mem_orbit {𝔲 𝔳 : Sub r} (hu : depth4 𝔲) {T T₁ : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (le : modular_uniform_below_budget g 𝔳 ≤ specialHull 𝔲 T)
-    (h : T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔳) T) : specialHull (𝔲 ⊔ 𝔳) T₁ ≤ specialHull 𝔲 T := by
+    (h : T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔳) T) : specialHull (𝔲 ⊔ 𝔳) T₁ ≤ specialHull 𝔲 T := by
   refine sup_le (((E.zero_add_shift_eq_mixed_add_zero.2.2.2.2.1 g r).2.2 T₁ h.1).2.1 _ ?_) fun x y => ?_
   · simpa using add_mem (mem_complexification_of_le le h.2) (((E.zero_add_shift_eq_mixed_add_zero.2.2.2.2.1 g r).2.2 T hT).2.2.2.2.2 𝔲 hu).1.2.2
   · obtain ⟨_, s0, rfl⟩ := (mem_central_lie_iff E).1 y
@@ -126,8 +126,8 @@ theorem exists_point_of_complexSpan_diff {𝔳 : Sub r} (h : depth4 𝔳) {T : C
   obtain ⟨X, a, b⟩ := exists_complex_structure_add_central_block E hT (is_symm_of_mem_scalar_extension h s)
   exact ⟨X, a, by rw [b, ← e]; abel⟩
 theorem correspondence_of_translates (hRegular18 : ProductCompatibilityStatement) {𝔲 𝔳 : Sub r} (hu : depth4 𝔲) (hWitness : depth4 𝔳) {N : ℕ} (s : SpannedByBounded 𝔳 N) {T T' T₁ T₁' : CoordinateFamily (g + r)}
-    (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) (le : modular_uniform_below_budget g 𝔳 ≤ specialHull 𝔲 T') (h : T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔳) T)
-    (h' : T₁' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔳) T') {Y : ℝ} (nb : smallAdmissibleCorrespondence (𝔲 ⊔ 𝔳) Y T₁ T₁') : smallAdmissibleCorrespondence 𝔲 (N + Y) T T' := by
+    (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) (le : modular_uniform_below_budget g 𝔳 ≤ specialHull 𝔲 T') (h : T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔳) T)
+    (h' : T₁' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔳) T') {Y : ℝ} (nb : smallAdmissibleCorrespondence (𝔲 ⊔ 𝔳) Y T₁ T₁') : smallAdmissibleCorrespondence 𝔲 (N + Y) T T' := by
   obtain ⟨𝔞, N₀, hN, ad, sz, fib⟩ := nb
   obtain ⟨nil, sp⟩ := nilpotent_family_of_symmetric E (g := g) hWitness
   have gb : ∀ {X X' : CoordinateFamily (g + r)}, X ∈ siegelBlockMatrices g r → X' ∈ siegelBlockMatrices g r →
@@ -148,7 +148,7 @@ theorem correspondence_of_translates (hRegular18 : ProductCompatibilityStatement
   convert add_mem (mem_complexification_of_le (lie_sup_le_of_mem_orbit E hu hT' le h') this) (mem_complexification_of_le le (add_mem n h'.2)) using 1
   abel
 theorem smallSubSpecial_of_translate {𝔲 𝔳 : Sub r} (hu : depth4 𝔲) (le : 𝔳 ≤ 𝔲) {N B : ℕ} (s : SpannedByBounded 𝔳 N) {T T₁ : CoordinateFamily (g + r)}
-    (hT : T ∈ siegelBlockMatrices g r) (h : T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔳) T) (i : hasSmallSubSpecial 𝔲 B T₁) : hasSmallSubSpecial 𝔲 (N + B) T := by
+    (hT : T ∈ siegelBlockMatrices g r) (h : T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔳) T) (i : hasSmallSubSpecial 𝔲 B T₁) : hasSmallSubSpecial 𝔲 (N + B) T := by
   obtain ⟨𝔫, hN2, sub, hSub, sz⟩ := i
   have hWitness : depth4 𝔳 := fun S x => hu S (le x)
   obtain ⟨nil, sp⟩ := nilpotent_family_of_symmetric E (g := g) hWitness
@@ -173,11 +173,11 @@ theorem smallSubSpecial_of_translate {𝔲 𝔳 : Sub r} (hu : depth4 𝔲) (le 
   · have := (x ⟨y.1, (countable_algebraicClosure_rat _).2 ⟨_, y.2, by simpa using h.2⟩⟩).2
     simpa using sub_mem this (mem_complexification_of_le (lie_span_mono E le) h.2)
 theorem mem_orbit_of_translates {𝔲 : Sub r} {Γ : Subgroup (SubFamily (g + r))} (hΓ : ∀ γ ∈ Γ, FixesLowVectors γ) {T T' T₁ T₁' : CoordinateFamily (g + r)}
-    (hT' : T' ∈ siegelBlockMatrices g r) (h : T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) (h' : T₁' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T')
-    (o : T₁' ∈ relfinrank_bounds_of_orbit_card Γ (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T₁)) : T' ∈ relfinrank_bounds_of_orbit_card Γ (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) := by
+    (hT' : T' ∈ siegelBlockMatrices g r) (h : T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) (h' : T₁' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T')
+    (o : T₁' ∈ orbitSet Γ (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T₁)) : T' ∈ orbitSet Γ (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) := by
   obtain ⟨γ, hγ, X, x, rfl⟩ := o
   obtain ⟨-, a, -, b⟩ := E.zero_add_shift_eq_mixed_add_zero.2.2.2.2.2.1 g r _ ((E.zero_add_shift_eq_mixed_add_zero.2.1 g r).2.2.1 γ (hΓ γ hγ)).1
-  have : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (act2 γ.1 X) := ⟨hT', by simpa using neg_mem h'.2⟩
+  have : T' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) (act2 γ.1 X) := ⟨hT', by simpa using neg_mem h'.2⟩
   rw [(E.fr.hL2 _).1, ← ((b _ _ (a 𝔲)).2.2 X x.1).2.2.1] at this
   obtain ⟨X', x', rfl⟩ := this
   exact ⟨γ, hγ, X', ⟨x'.1, by simpa using add_mem (add_mem x'.2 x.2) h.2⟩, ((E.fr.hL2 _).1 _ _).symm⟩

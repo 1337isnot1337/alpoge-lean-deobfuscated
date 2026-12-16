@@ -22,8 +22,8 @@ namespace SectionShift
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
 theorem sections_succ_inf_comap_eq_map_shift {k : ℕ} (E : h.ExpansionData k) {x : L} (hp : E.IsAdapted (x, 1)) (j : ℕ) :
-    E.product_le_sections (j + 1) ⊓ (⊥ : h.W.M.Sub Unit).comap2 (LocalModels.evalRow (x, (1 : L)) (j + 1)) =
-      (E.product_le_sections j).map (LocalModels.shiftMatrix (1 : L) (-x) j) := by
+    E.sectionSubmodule (j + 1) ⊓ (⊥ : h.W.M.Sub Unit).comap2 (LocalModels.evalRow (x, (1 : L)) (j + 1)) =
+      (E.sectionSubmodule j).map (LocalModels.shiftMatrix (1 : L) (-x) j) := by
   have hp0 : ((x, (1 : L)) : L × L) ≠ 0 := by
     intro h0
     exact one_ne_zero (congrArg Prod.snd h0)
@@ -37,8 +37,8 @@ theorem sections_succ_inf_comap_eq_map_shift {k : ℕ} (E : h.ExpansionData k) {
   have hAdaptedApply := E.toData2.sections_comap_linear (α := (1 : L)) (β := -x) (by simpa using hAdapted) j
   rw [hGradedAux, ← hAdaptedApply]
   apply Subtype.ext
-  change (E.product_le_sections (j + 1)).1 ⊓ Submodule.map _ ⊤ =
-    Submodule.map _ (Submodule.comap _ (E.product_le_sections (j + 1)).1)
+  change (E.sectionSubmodule (j + 1)).1 ⊓ Submodule.map _ ⊤ =
+    Submodule.map _ (Submodule.comap _ (E.sectionSubmodule (j + 1)).1)
   rw [Submodule.map_comap_eq, Submodule.map_top, inf_comm]
 
 end SectionShift

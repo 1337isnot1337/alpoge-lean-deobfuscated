@@ -42,8 +42,8 @@ theorem gridCorner_blockSum (P Q : CoordinateFamily r) : idempotent_combination_
 section
 variable (l : MixedShimura2.auxiliaryForms) (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) {T T' : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r)
 include l hyPolar h
-theorem mem_slice_doubled_iff (h' : T' ∈ siegelBlockMatrices g r) {Y} : Y ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget (g + g) (hLeMul3 𝔲)) (reindexedBlockDiagonal T T') ↔
-    ∃ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, ∃ Z' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T', Y = reindexedBlockDiagonal Z Z' := by
+theorem mem_slice_doubled_iff (h' : T' ∈ siegelBlockMatrices g r) {Y} : Y ∈ MixedShimura2.lieLocus (modular_uniform_below_budget (g + g) (hLeMul3 𝔲)) (reindexedBlockDiagonal T T') ↔
+    ∃ Z ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T, ∃ Z' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T', Y = reindexedBlockDiagonal Z Z' := by
   rw [MixedShimura2.C.generated_lie_orbit_eq_grid_translates l (doubled_sub_symm hyPolar) ((siegelBlockSum_mem_mixed_iff _ _).2 ⟨h, h'⟩), MixedShimura2.C.generated_lie_orbit_eq_grid_translates l hyPolar h, MixedShimura2.C.generated_lie_orbit_eq_grid_translates l hyPolar h']
   constructor
   · rintro ⟨S, s, rfl⟩
@@ -51,7 +51,7 @@ theorem mem_slice_doubled_iff (h' : T' ∈ siegelBlockMatrices g r) {Y} : Y ∈ 
     exact ⟨_, ⟨P, u, rfl⟩, _, ⟨Q, v, rfl⟩, by rw [gridCorner_blockSum, siegelBlockSum_add]⟩
   · rintro ⟨_, ⟨P, u, rfl⟩, _, ⟨Q, v, rfl⟩, rfl⟩
     exact ⟨_, mem_span_doubled_iff.2 ⟨P, u, Q, v, rfl⟩, by rw [gridCorner_blockSum, siegelBlockSum_add]⟩
-theorem le_of_slice_subset {𝔨 : Siegel2.Lie (g + r)} (s : MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T) : modular_uniform_below_budget g 𝔲 ≤ 𝔨 := fun A a => by
+theorem le_of_slice_subset {𝔨 : Siegel2.Lie (g + r)} (s : MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T ⊆ MixedShimura2.lieLocus 𝔨 T) : modular_uniform_below_budget g 𝔲 ≤ 𝔨 := fun A a => by
   obtain ⟨S, u, rfl⟩ := ((l.hML2 g r).2.2.1 𝔲 A).1 a
   obtain ⟨m, w⟩ := s ((MixedShimura2.C.generated_lie_orbit_eq_grid_translates l hyPolar h).ge ⟨_, Submodule.subset_span ⟨S, u, rfl⟩, rfl⟩)
   obtain ⟨-, b, -, c⟩ := (l.hSymmetricInput g r).1 T h
@@ -69,13 +69,13 @@ theorem le_of_slice_subset {𝔨 : Siegel2.Lie (g + r)} (s : MixedShimura2.schem
 end
 
 variable {B : MixedDatum g} {B₂ : MixedDatum (g + g)} (e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n)
-abbrev mul_mul_eq_neg (p z : B.P r) : B₂.P (r + r) := (reindexedBlockDiagonal p.1 z.1, prob e p.2 z.2)
+abbrev pairPoint (p z : B.P r) : B₂.P (r + r) := (reindexedBlockDiagonal p.1 z.1, prob e p.2 z.2)
 variable {e} (a : OptimalSubvarietyInputs) (y : AuxiliaryConstructionInputs) (hCompatEquiv : IsProductDatum e) {p z : B.P r} {l : B₂.L (r + r)}
 include hCompatEquiv
-theorem mem_pair_iff2 : mul_mul_eq_neg e p z ∈ B₂.X (r + r) ↔ p ∈ B.X r ∧ z ∈ B.X r := (and_congr (siegelBlockSum_mem_mixed_iff _ _) (hCompatEquiv.2.1 _ _)).trans and_and_and_comm
-theorem mem_of_admissible_pairIndex (h : IsAdmissibleExtension l (mul_mul_eq_neg e p z)) : p ∈ B.X r ∧ z ∈ B.X r := (mem_pair_iff2 hCompatEquiv).1 ⟨h.1.1, (paired_point_mem_domain B₂ h.1.1).1 h.2.1⟩
+theorem mem_pair_iff2 : pairPoint e p z ∈ B₂.X (r + r) ↔ p ∈ B.X r ∧ z ∈ B.X r := (and_congr (siegelBlockSum_mem_mixed_iff _ _) (hCompatEquiv.2.1 _ _)).trans and_and_and_comm
+theorem mem_of_admissible_pairIndex (h : IsAdmissibleExtension l (pairPoint e p z)) : p ∈ B.X r ∧ z ∈ B.X r := (mem_pair_iff2 hCompatEquiv).1 ⟨h.1.1, (paired_point_mem_domain B₂ h.1.1).1 h.2.1⟩
 include a
-theorem hTwo {E₂ : Datum2} {e₂} (p₂ : IsProductDatum (E := E₂) e₂) (s : B₂.E.Sub l.2) : ∃ G, ∀ p z, IsAdmissibleExtension l (mul_mul_eq_neg e p z) ↔ ExplicitAbc B B e₂ l.1 G p z := by
+theorem hTwo {E₂ : Datum2} {e₂} (p₂ : IsProductDatum (E := E₂) e₂) (s : B₂.E.Sub l.2) : ∃ G, ∀ p z, IsAdmissibleExtension l (pairPoint e p z) ↔ ExplicitAbc B B e₂ l.1 G p z := by
   obtain ⟨b, -, m⟩ := ResidueSubspaceFamily.exists_basis_of_siegelModel B.sum_single_mul_eq
   obtain ⟨b₂, -, m₂⟩ := ResidueSubspaceFamily.exists_basis_of_siegelModel B₂.sum_single_mul_eq
   obtain ⟨Λ, h⟩ := exists_product_lattice_map hCompatEquiv p₂ m m m₂
@@ -86,7 +86,7 @@ theorem hTwo {E₂ : Datum2} {e₂} (p₂ : IsProductDatum (E := E₂) e₂) (s 
   rw [h.flipFirstBlock a.l m1 rho_inv_mul_rho, ← ratCast_intMatrix_eq]
   exact mem_realSpan_comap_iff.symm
 theorem pairIndex_equivariant (lv : F.CanonicalHeights2) (m : p ∈ B.X r) {γ} (u : MixedShimura2.FixesLowVectors γ) {δ} (v : δ ∈ B.D.level2 3) :
-    ∃ γ', MixedShimura2.FixesLowVectors γ' ∧ ∃ δ' ∈ B₂.D.level2 3, ∀ w ∈ B.X r, mul_mul_eq_neg e p (modularAction γ δ w) = modularAction γ' δ' (mul_mul_eq_neg e p w) := by
+    ∃ γ', MixedShimura2.FixesLowVectors γ' ∧ ∃ δ' ∈ B₂.D.level2 3, ∀ w ∈ B.X r, pairPoint e p (modularAction γ δ w) = modularAction γ' δ' (pairPoint e p w) := by
   obtain ⟨γ', i, -, j⟩ := (a.l.orbitEquiv g r g r).2.1 1 γ (fun _ => one_mulVec _) u
   refine ⟨γ', i, _, (mem_congruence_product_iff hCompatEquiv lv dvd_rfl _).2 ⟨1, one_mem _, δ, v, rfl⟩, fun w k => Prod.ext ?_ ?_⟩
   · exact ((j _ m.1 _ k.1).trans (congrArg (reindexedBlockDiagonal · _) (MixedShimura2.arithmeticAction_one_apply _))).symm
@@ -95,9 +95,9 @@ variable (hyPolar : ∀ S ∈ 𝔲, S.IsSymm)
 include y hyPolar
 omit hCompatEquiv y in
 theorem admissible_of_pair_slices {𝔥} (u : modular_uniform_below_budget (g + g) (hLeMul3 𝔲) ≤ 𝔥) (T T' : CoordinateFamily (g + r)) (h : MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal T T')) :
-    ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, ∀ Z' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T', MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal Z Z') := fun Z c Z' d => h.mem_lie_domain_iff_admissible.1 (MixedShimura2.locus_mono u _
+    ∀ Z ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T, ∀ Z' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T', MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal Z Z') := fun Z c Z' d => h.mem_lie_domain_iff_admissible.1 (MixedShimura2.locus_mono u _
   ((mem_slice_doubled_iff a.l hyPolar ((siegelBlockSum_mem_mixed_iff _ _).1 h.1).1 ((siegelBlockSum_mem_mixed_iff _ _).1 h.1).2).2 ⟨Z, c, Z', d, rfl⟩))
-theorem eval2 (h : IsAdmissibleExtension l (mul_mul_eq_neg e p z)) (u : modular_uniform_below_budget (g + g) (hLeMul3 𝔲) ≤ l.1) : ∃ k, TorsionMatrixCompatibility k z ∧ modular_uniform_below_budget g 𝔲 ≤ k.1 ∧ scheme_bound_of_auxiliary_inputs k z = {w | IsAdmissibleExtension l (mul_mul_eq_neg e p w)} := by
+theorem eval2 (h : IsAdmissibleExtension l (pairPoint e p z)) (u : modular_uniform_below_budget (g + g) (hLeMul3 𝔲) ≤ l.1) : ∃ k, TorsionMatrixCompatibility k z ∧ modular_uniform_below_budget g 𝔲 ≤ k.1 ∧ pairedLocus k z = {w | IsAdmissibleExtension l (pairPoint e p w)} := by
   obtain ⟨E₂, e₂, p₂⟩ := y.pd B.E B.E
   obtain ⟨G, q⟩ := hTwo a hCompatEquiv p₂ h.2.2.1
   obtain ⟨𝔨, hAdjointPairs, hkAddTwo, -⟩ := (a.l.orbitEquiv g r g r).2.2.1 _ _ _ h.1
@@ -116,7 +116,7 @@ theorem eval2 (h : IsAdmissibleExtension l (mul_mul_eq_neg e p z)) (u : modular_
     rwa [ad_concat_mulVec p₂, mulVec_zero] at this
   · rw [show hJT e₂ 0 (B.flipFirstBlock w - B.flipFirstBlock z) = hJT e₂ (B.flipFirstBlock p) (B.flipFirstBlock w) - hJT e₂ (B.flipFirstBlock p) (B.flipFirstBlock z) by rw [concat_sub, sub_self]]
     exact (project2 G).sub_mem_iff_left hT
-theorem sliceSet_iff_admissible_pair (slotDegree : ProductCompatibility4) {S} : IsOptimalOrbit M 𝔲 p S ↔ ∃ l z, IsAdmissibleExtension l (mul_mul_eq_neg e p z) ∧ modular_uniform_below_budget (g + g) (hLeMul3 𝔲) ≤ l.1 ∧ S = relfinrank_bounds_of_orbit_card M {w | IsAdmissibleExtension l (mul_mul_eq_neg e p w)} := by
+theorem sliceSet_iff_admissible_pair (slotDegree : ProductCompatibility4) {S} : IsOptimalOrbit M 𝔲 p S ↔ ∃ l z, IsAdmissibleExtension l (pairPoint e p z) ∧ modular_uniform_below_budget (g + g) (hLeMul3 𝔲) ≤ l.1 ∧ S = levelOrbit M {w | IsAdmissibleExtension l (pairPoint e p w)} := by
   constructor
   · rintro ⟨E₂, e₂, 𝔥, G, p₂, n, s, rfl⟩
     obtain ⟨_, _, -, _, -, z, t, -⟩ := n

@@ -86,7 +86,7 @@ theorem towerGrowthStatement_proof (l1 : coefficientNorm2) (routing_lower_bound 
     (p1 : FrobeniusProjectiveFiltration.hMulBound6) : TowerGrowthStatement := fun _ _ h => towerGrowth_of_logT_four l1 routing_lower_bound hSum8 routingDepth hEstimate13 conn analytic_arc_lie_bound p1 (h.mono (by norm_num) le_rfl)
 
 theorem thetaCoord_eq_shifted {g M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) (z : Fin g → ℂ) :
-    MixedShimura2.Special2.eq_zero_of_posDef_conj M τ c z = MixedShimura2.B.shiftedTeich τ (fun i => ((c i : ℕ) : ℝ) / M) z := by
+    MixedShimura2.Special2.thetaCharAtLevel M τ c z = MixedShimura2.B.shiftedTeich τ (fun i => ((c i : ℕ) : ℝ) / M) z := by
   refine tsum_congr fun n => ?_
   have ha : (fun j => -((((c (.inr j) : ℕ) : ℚ) / M : ℚ) : ℂ)) = -MixedShimura2.B.finiteness_statement_holds fun i => ((c i : ℕ) : ℝ) / M := by
     funext j; simp [MixedShimura2.B.finiteness_statement_holds]
@@ -103,7 +103,7 @@ open Siegel2.Relations2 ArithmeticCore.AbelianHeights2 MvPolynomial in
 theorem exists_theta_polynomial_relation2 {g M : ℕ} (hM : 0 < M) (hd : relationLevel g ∣ M) (f : Option (AnalyticUniformization.archimedeanSum g) → LayeredIndex g M) (c : Fin (g + 2) → LayeredIndex g M) :
     ∃ P : MvPolynomial (Option (AnalyticUniformization.archimedeanSum g) ⊕ Fin (g + 2)) ℤ, P ≠ 0 ∧ FrobeniusProjectiveFiltration.HasPermutationExpansion P (rel g M) (2 ^ rel g M) ∧
       ∀ τ ∈ siegelProof g, ∀ (z : Fin g → ℂ) (s s' : ℂ),
-        aeval (Sum.elim (fun i => s * bound_of_combined_polynomial_families M τ (f i)) fun j => s' * MixedShimura2.Special2.eq_zero_of_posDef_conj M τ (c j) z) P = 0 := by
+        aeval (Sum.elim (fun i => s * thetaConstantAtLevel M τ (f i)) fun j => s' * MixedShimura2.Special2.thetaCharAtLevel M τ (c j) z) P = 0 := by
   haveI : NeZero M := ⟨hM.ne'⟩
   obtain ⟨P, p0, pb, evaluate2⟩ := (BoundedDifferenceChartEquations.allThetaRelationsBounded_of_uniform level_bound2 hM hd).2.2.2 (fun i => selectCoordinateBlock (f i))
     fun j => selectCoordinateBlock (c j)

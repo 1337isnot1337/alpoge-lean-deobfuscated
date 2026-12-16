@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers
 open MvPolynomial Matrix
-open Siegel2.F (Closed2 Subvariety2 dim coordForm ImportedModel compare_of_coordinate_dependence idealDefinedOver formsOver transcendenceRank2)
+open Siegel2.F (Closed2 Subvariety2 dim coordForm ImportedModel pointClosureOver idealDefinedOver formsOver transcendenceRank2)
 
 section
 variable {A : Type}
@@ -56,10 +56,10 @@ def BoundedDegreeAlgebraicRelations : Prop := ∀ (A ι : Type) [Fintype ι] (�
       ∃ P : Polynomial (MvPolynomial ι ℂ), P.Monic ∧ ∀ y ∈ Z, ∀ t : ℂ, h y ≠ 0 → P.eval₂ (eval (t • z y)) (t ^ k * g i y / h y) = 0) →
       ∃ a : _ → ℂ, a ≠ 0 ∧ ∀ y ∈ Z, ∑ i, a i * g i y = 0
 def OrbitInterpolationBound : Prop := ForAllDataOf fun {_ κ} X θ 𝓕 k₀ => ∀ (K : Subfield ℂ) ξ (e d N : ℕ) (s : Fin (e + 1) → MvPolynomial κ ℂ) (p : Fin N → _),
-  (∀ i, (s i).IsHomogeneous d ∧ ∀ μ, (s i).coeff μ ∈ K) → idealDefinedOver θ K (compare_of_coordinate_dependence X θ K ξ) → eval (θ ξ) (s 0) ≠ 0 →
-  AlgebraicIndependent K (fun i : Fin e => eval (θ ξ) (s i.succ) / eval (θ ξ) (s 0)) → (∀ i, p i ∈ compare_of_coordinate_dependence X θ K ξ ∧
+  (∀ i, (s i).IsHomogeneous d ∧ ∀ μ, (s i).coeff μ ∈ K) → idealDefinedOver θ K (pointClosureOver X θ K ξ) → eval (θ ξ) (s 0) ≠ 0 →
+  AlgebraicIndependent K (fun i : Fin e => eval (θ ξ) (s i.succ) / eval (θ ξ) (s 0)) → (∀ i, p i ∈ pointClosureOver X θ K ξ ∧
     ∃ t : ℂ, t ≠ 0 ∧ ∀ j, eval (θ (p i)) (s j) = t * eval (θ ξ) (s j)) → (∀ i j, Siegel2.NonzeroScalarProportional (θ (p i)) (θ (p j)) → i = j) →
-  ∃ C, ∀ k, hControl4 (𝓕 (k₀ * (d * k + C))) (compare_of_coordinate_dependence X θ K ξ) (N * (k + e).choose e)
+  ∃ C, ∀ k, hControl4 (𝓕 (k₀ * (d * k + C))) (pointClosureOver X θ K ξ) (N * (k + e).choose e)
 def HomogeneousEliminationBound : Prop := ∀ e, ∃ c : ℕ, ∀ (A : Type) (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (π : A → Fin (e + 1) → ℂ) f (w κ δ : ℕ), IsGradedFunctionAlgebra 𝓕 →
   IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e δ → 0 < w → (∀ i, (π · i) ∈ 𝓕 w) → IsHomogeneouslyDense Z π → f ∈ 𝓕 κ → (∃ y ∈ Z, f y ≠ 0) →
   ∃ (j : ℕ) (Φ : MvPolynomial (Fin (e + 1)) ℂ), j ≤ (w + κ + δ + 2) ^ c ∧ Φ ≠ 0 ∧ Φ.IsHomogeneous j ∧

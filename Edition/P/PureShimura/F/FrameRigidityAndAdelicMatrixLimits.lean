@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Transfer4 (queryKey)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d : ℕ} {α β : SquareMatrix D.n ℚ} {σ : ℂ ≃+* ℂ} {y y' : Vec2 D.n ℝ} {u : ℕ → SquareMatrix D.n ℤ}
 
@@ -53,10 +53,10 @@ theorem congruence_invariant_frame_rigidity : congruenceInvariantFrameRigidity :
     by_contra n
     rw [← sub_eq_zero] at n
     set w := α *ᵥ x - β *ᵥ x with hw
-    have m : ∀ α : SquareMatrix D.n ℚ, Rat.castHom ℂ ∘ (α *ᵥ x) = criterion_of_coordinate_denominators α *ᵥ (Rat.castHom ℂ ∘ x) := fun α => (map_mulVec_comp3 _ α x).symm
+    have m : ∀ α : SquareMatrix D.n ℚ, Rat.castHom ℂ ∘ (α *ᵥ x) = ratMatrixToComplex α *ᵥ (Rat.castHom ℂ ∘ x) := fun α => (map_mulVec_comp3 _ α x).symm
     have z : ∀ y ∈ D.X, LinearGroup.IsKilledByAd D y w := fun y c => funext fun i => Complex.ofReal_injective (by
       have := congrFun ((f.2.2.1 (Rat.castHom ℂ ∘ (α *ᵥ x) - Rat.castHom ℂ ∘ (β *ᵥ x))).1 (by
-        rw [m, m, mulVec_sub, mulVec_mulVec, mulVec_mulVec, show E * criterion_of_coordinate_denominators α = E * criterion_of_coordinate_denominators β from q, sub_self]) y c) i
+        rw [m, m, mulVec_sub, mulVec_mulVec, mulVec_mulVec, show E * ratMatrixToComplex α = E * ratMatrixToComplex β from q, sub_self]) y c) i
       simpa [Datum2.complexAdjoint, ad, mulVec, dotProduct, Matrix.sum_apply, permutationTags, countable_algebraicClosure_rat, w] using this)
     have k : ∀ {d α}, IsBoundedIsogeny D D d α → FixesInvariantVectors D α → (α *ᵥ x) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ w = x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ w := fun {_ α} h t => by
       conv_lhs => rw [← t w z, ← vecMul_transpose α x, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, L.harm.killingMatrix2 h.2.1.1 (admissible_mul_inv h)]
@@ -73,7 +73,7 @@ theorem frame_relation_congruence_invariance : frameRelationCongruenceInvariance
   refine ⟨γ₁, g₁, ((rational_action_mul α _ y).trans (congrArg _ (mulVec_castInt_eq γ y))).symm ▸ a, ⟨k, A * γ.1, (congrArg _ (e _)).trans ?_⟩, fun z i t => ?_⟩
   · exact (smul_mul_assoc _ _ _).symm.trans ((congrArg (· * _) b).trans ((smul_mul_assoc _ _ _).trans (congrArg _ (castIntMatrix_mul _ _).symm)))
   · rw [show normProduct.queryKey γ₁.1 * (α * normProduct.queryKey γ.1) - normProduct.queryKey (u _) = _ from e _, rat_cast_int_matrix_mulVec, ← mulVec_mulVec]
-    refine o _ (fun i' => show ∑ l, criterion_of_coordinate_denominators (queryKey γ.1) i' l * z l ∈ v.V from sum_mem fun l _ => mul_mem (by simp [queryKey]) (i l)) fun y X => ?_
+    refine o _ (fun i' => show ∑ l, ratMatrixToComplex (queryKey γ.1) i' l * z l ∈ v.V from sum_mem fun l _ => mul_mem (by simp [queryKey]) (i l)) fun y X => ?_
     have := congrArg (· *ᵥ z) (B.isHom_intMatrixToReal (Rat.castHom ℂ) (height_of_mem_congruence g).2.1.1 (permutationTags (act2 γ⁻¹ y)))
     simp only [← mulVec_mulVec, show ad D.L ℂ _ *ᵥ z = 0 from t _ (x _ (inv_mem g) y X), mulVec_zero] at this
     rw [← inv_action_action2 γ⁻¹ y, inv_inv, Datum2.complexAdjoint]

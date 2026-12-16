@@ -127,23 +127,23 @@ theorem jet_block_map_eq_top {T} (h : MixedShimura2.IsAdmissibleExtension (block
   refine ⟨μ, z.1, ?_⟩
   rw [signMatrix, ← z.2]
   exact congrArg (reindexedBlockDiagonal (g := g') (r := 0) s) ((a.G.f.hCoefficientNorm g').2.1 (hCompatLift x hx).1.1 hPairCondition.2 ((hCompatLift x hx).2.trans o.2.symm))
-theorem commutant_bound_of_pow_sub (h : μ ∈ domain2 D μ₀ U) : MixedShimura2.IsAdmissibleExtension (blockLieAlgebra e c u) (signMatrix e τ μ) ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs (blockLieAlgebra e c u) (signMatrix e τ μ) = signMatrix e τ '' domain2 D μ₀ U := by
+theorem commutant_bound_of_pow_sub (h : μ ∈ domain2 D μ₀ U) : MixedShimura2.IsAdmissibleExtension (blockLieAlgebra e c u) (signMatrix e τ μ) ∧ MixedShimura2.lieLocus (blockLieAlgebra e c u) (signMatrix e τ μ) = signMatrix e τ '' domain2 D μ₀ U := by
   have k := (scaleFilter e u a hCompatLift h.1).2 h.2
   refine ⟨k, Set.ext fun T => k.mem_lie_domain_iff_admissible.trans ⟨fun t => ?_, ?_⟩⟩
   · obtain ⟨ν, p, rfl⟩ := jet_block_map_eq_top e u a hCompatLift pt t
     exact ⟨ν, ⟨p, (scaleFilter e u a hCompatLift p).1 t⟩, rfl⟩
   · rintro ⟨ν, p, rfl⟩
     exact (scaleFilter e u a hCompatLift p.1).2 p.2
-theorem top (h : μ ∈ hermitianDomain2 D μ₀) : MixedShimura2.IsAdmissibleExtension (blockLieAlgebra e c lieClosed_top) (signMatrix e τ μ) ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs (blockLieAlgebra e c lieClosed_top) (signMatrix e τ μ) = signMatrix e τ '' hermitianDomain2 D μ₀ := by
+theorem top (h : μ ∈ hermitianDomain2 D μ₀) : MixedShimura2.IsAdmissibleExtension (blockLieAlgebra e c lieClosed_top) (signMatrix e τ μ) ∧ MixedShimura2.lieLocus (blockLieAlgebra e c lieClosed_top) (signMatrix e τ μ) = signMatrix e τ '' hermitianDomain2 D μ₀ := by
   have k : domain2 D μ₀ ⊤ = hermitianDomain2 D μ₀ := Set.ext fun _ => and_iff_left (FieldEmbeddingTransfer.mem_spanOver_iff.2 fun _ => trivial)
   exact k ▸ commutant_bound_of_pow_sub e lieClosed_top a hCompatLift pt (k.ge h)
-theorem eq_of_comp_equiv_symm_eq {𝔩 T} (h : MixedShimura2.IsAdmissibleExtension 𝔩 T) (s : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ signMatrix e τ '' hermitianDomain2 D μ₀) :
-    ∃ U, IsLieClosed3 D U ∧ (domain2 D μ₀ U).Nonempty ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T = signMatrix e τ '' domain2 D μ₀ U := by
+theorem eq_of_comp_equiv_symm_eq {𝔩 T} (h : MixedShimura2.IsAdmissibleExtension 𝔩 T) (s : MixedShimura2.lieLocus 𝔩 T ⊆ signMatrix e τ '' hermitianDomain2 D μ₀) :
+    ∃ U, IsLieClosed3 D U ∧ (domain2 D μ₀ U).Nonempty ∧ MixedShimura2.lieLocus 𝔩 T = signMatrix e τ '' domain2 D μ₀ U := by
   obtain ⟨U, hU'⟩ : ∃ U : RationalSubspace n, ∀ x, x ∈ U ↔ ∃ w, blockEmbedding2 e c ℚ (x, w) ∈ 𝔩 := ⟨(𝔩.toSubmodule.comap (blockEmbedding2 e c ℚ)).map (LinearMap.fst _ _ _),
     fun x => ⟨by rintro ⟨p, k, rfl⟩; exact ⟨p.2, k⟩, fun ⟨w, k⟩ => ⟨(x, w), k, rfl⟩⟩⟩
   have u : IsLieClosed3 D U := fun x p y q => let ⟨w, p⟩ := (hU' x).1 p; let ⟨v, q⟩ := (hU' y).1 q
     (hU' _).2 ⟨0, blockEmbedding_lie e c x w y v ▸ 𝔩.lie_mem p q⟩
-  have s' : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ signMatrix e τ '' domain2 D μ₀ U := fun T' t => by
+  have s' : MixedShimura2.lieLocus 𝔩 T ⊆ signMatrix e τ '' domain2 D μ₀ U := fun T' t => by
     obtain ⟨ν, p, rfl⟩ := s t
     have := (h.mem_lie_domain_iff_admissible.1 t).2.2
     rw [(embedded_point_mem_and_graph_eq e a hCompatLift p).2, MixedShimura2.BlockLieProducts.mem_rationalSpan_iff_forall_functional] at this

@@ -115,7 +115,7 @@ theorem height_bound4 : FinalTheoremReduction := by
   obtain ⟨𝒯, ⟨-, -, _, _, _, -, -, -, -, -, hb⟩, -⟩ := hQ
   obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hN.1
   obtain ⟨c₀, hc₀⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hb.card T hT]; positivity)
-  have n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := Finset.prod_ne_zero_iff.1 hχ c₀ hc₀
+  have n0 : thetaConstantAtLevel M τ c₀ ≠ 0 := Finset.prod_ne_zero_iff.1 hχ c₀ hc₀
   set k₀ : ComplexSubfield := IntermediateField.adjoin ℚ ({ex (1 / (8 * M ^ 2))} ∪ Set.range (valueRatio M c₀ τ)) with hk₀
   have le : k₀ ≤ k := IntermediateField.adjoin_le_iff.2 (by
     rintro x (rfl | ⟨i, rfl⟩)
@@ -220,8 +220,8 @@ theorem height_bound4 : FinalTheoremReduction := by
       have := congrArg (fun f : LayeredIndex g M → k₀ => (f c₀ : ℂ)) e
       simp [hy, valueRatio, n0] at this
     obtain ⟨s, s0, hs⟩ := hF k₀ _ y hyNeZero
-    refine ⟨by positivity, s / bound_of_combined_polynomial_families M τ c₀, div_ne_zero (by exact_mod_cast s0) n0, fun i => ?_⟩
-    have e : (s : ℂ) / bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ i = ((s * y i : k₀) : ℂ) := by
+    refine ⟨by positivity, s / thetaConstantAtLevel M τ c₀, div_ne_zero (by exact_mod_cast s0) n0, fun i => ?_⟩
+    have e : (s : ℂ) / thetaConstantAtLevel M τ c₀ * thetaConstantAtLevel M τ i = ((s * y i : k₀) : ℂ) := by
       simp only [hy, valueRatio, MulMemClass.coe_mul]; field_simp
     rw [e]
     refine ⟨le (s * y i).2, (hs i).1.map (IsScalarTower.toAlgHom ℤ k₀ ℂ), fun σ => ?_⟩

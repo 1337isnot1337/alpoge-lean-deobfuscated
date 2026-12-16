@@ -76,7 +76,7 @@ variable (M ι) [Nonempty ι]
 
 theorem inv_card_ne_zero : (Fintype.card ι : ℝ≥0)⁻¹ ≠ 0 := by simp
 
-abbrev RescaledSubmodule : Type := (M.of_le_params _ (inv_card_ne_zero ι)).Sub ι
+abbrev RescaledSubmodule : Type := (M.rescale _ (inv_card_ne_zero ι)).Sub ι
 
 variable {M ι}
 

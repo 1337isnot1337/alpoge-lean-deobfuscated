@@ -13,8 +13,8 @@ open Matrix Datum2 K Polynomial IsLocalRing
 open L (harm)
 open Lie (isAutomorphismMatrix)
 open Transfer4 (queryKey WeightedLieData)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open E (proj_mul_centralizer_eq_mul_proj)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
+open E (toPadicSquareMatrix)
 
 theorem exists_padic_embedding {p : ℕ} [i : Fact p.Prime] (e : Loc p) : ∃ ι : ℚ_[p] →+* ℂ, ∀ x, e.v.ν (ι x) = ‖x‖ := by
   obtain ⟨i', J, h⟩ := e.cp
@@ -151,7 +151,7 @@ theorem isogeny_coprime_degree_of_integral {d : ℕ} {α : SquareMatrix D.n ℚ}
     ring
 
 theorem exists_isogeny_approx_integral (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (hModelBound7 : E.SourceSlot D) (h3 : 3 < p) {v : SquareMatrix D.n ℚ_[p]} (h : v ∈ U D.L ℚ_[p]) (A B : SquareMatrix D.n ℚ_[p])
-    (k : ∀ i j, ‖(A * v * B) i j‖ ≤ 1) : ∃ γ ∈ pPowerSubmonoid p D, ∀ i j, ‖(A * proj_mul_centralizer_eq_mul_proj γ * B : SquareMatrix D.n ℚ_[p]) i j‖ ≤ 1 := by
+    (k : ∀ i j, ‖(A * v * B) i j‖ ≤ 1) : ∃ γ ∈ pPowerSubmonoid p D, ∀ i j, ‖(A * toPadicSquareMatrix γ * B : SquareMatrix D.n ℚ_[p]) i j‖ ≤ 1 := by
   have o : IsOpen (⋂ i, ⋂ j, (fun x : SquareMatrix D.n ℚ_[p] => (A * x * B) i j) ⁻¹' Metric.closedBall 0 1) :=
     isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => (IsUltrametricDist.isOpen_closedBall 0 one_ne_zero).preimage
       (((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const).matrix_elem i j)
@@ -167,18 +167,18 @@ theorem diagonal_mem_matrix_ring {V : ValuationSubring ℂ} {d : Vec2 n ℂ} (h 
   split_ifs
   exacts [h i, zero_mem V]
 theorem ratMatrix_fixes_span {𝔱 : RationalSubspace n} {β : SquareMatrix n ℚ} (h : ∀ a ∈ 𝔱, β *ᵥ a = a) {x : Vec2 n ℂ} (m : x ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 n ℝ)))) :
-    criterion_of_coordinate_denominators β *ᵥ x = x := by
-  refine LinearMap.mem_eqLocus.1 ((Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators β).mulVecLin .id)).2 ?_ m)
+    ratMatrixToComplex β *ᵥ x = x := by
+  refine LinearMap.mem_eqLocus.1 ((Submodule.span_le (p := LinearMap.eqLocus (ratMatrixToComplex β).mulVecLin .id)).2 ?_ m)
   rintro _ ⟨y, m, rfl⟩
   have : realMatrix β *ᵥ y = y := LinearMap.mem_eqLocus.1 ((L.realSpan_le_iff (W := LinearMap.eqLocus (realMatrix β).mulVecLin .id)).2
     (fun a m => (L.realMatrix_mulVec_cast β a).trans (congrArg countable_algebraicClosure_rat (h a m))) m)
-  have e : criterion_of_coordinate_denominators β = (realMatrix β).map Complex.ofReal := Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm
-  show criterion_of_coordinate_denominators β *ᵥ permutationTags y = permutationTags y
+  have e : ratMatrixToComplex β = (realMatrix β).map Complex.ofReal := Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm
+  show ratMatrixToComplex β *ᵥ permutationTags y = permutationTags y
   rw [e, ← L.complexify_mulVec2, this]
 theorem exists_isogeny_diagonal_scaling {C : D.ThetaFamilyData} (e : Environment D C p) {H : WeightedLieData D.n l} (σ : FiniteGrowthAlgebra.Std H) {P Q : SquareMatrix D.n ℂ} (i₀ : P * Q = 1)
     (e₀ : ∀ x, P * ad H.L ℂ x = ad D.L ℂ (P *ᵥ x) * P)
     (hSpanMem14 : ∀ x, FiniteGrowthAlgebra.IsZeroWeightSupported H x → P *ᵥ x ∈ Submodule.span ℂ (permutationTags '' (project2 e.𝔱 : Set (Vec2 D.n ℝ)))) (ν : Fin l → ℤ) :
-    ∃ β ∈ pPowerSubmonoid p D, ∃ w, criterion_of_coordinate_denominators β * P = P * diagonal w ∧ ∀ i, w i / (p : ℂ) ^ (H.wt i ⬝ᵥ ν) ∈ e.w.V := by
+    ∃ β ∈ pPowerSubmonoid p D, ∃ w, ratMatrixToComplex β * P = P * diagonal w ∧ ∀ i, w i / (p : ℂ) ^ (H.wt i ⬝ᵥ ν) ∈ e.w.V := by
   obtain ⟨h₀, h1, h2⟩ := exists_cartan_with_weights σ ν
   have eg : ad D.L ℂ (P *ᵥ h₀) * P = P * diagonal fun i => ((H.wt i ⬝ᵥ ν : ℤ) : ℂ) := by rw [← e₀, h2]
   have hMulVecInj := mulVec_injective_of_isUnit (IsUnit.of_mul_eq_one _ i₀)
@@ -189,8 +189,8 @@ theorem exists_isogeny_diagonal_scaling {C : D.ThetaFamilyData} (e : Environment
     obtain ⟨i, c'⟩ := Function.ne_iff.1 (show x ≠ 0 from fun z => x0 (by rw [z, mulVec_zero]))
     rw [mulVec_mulVec, eg, ← mulVec_mulVec, ← mulVec_smul] at c
     exact ⟨_, mul_right_cancel₀ c' ((congrFun (hMulVecInj c) i).symm.trans (mulVec_diagonal _ _ i))⟩
-  have dg : criterion_of_coordinate_denominators β * P = P * diagonal (Q * criterion_of_coordinate_denominators β * P).diag := by
-    rw [diagonal_of_fixes_cartan σ (homogeneous_conj_transfer (g := criterion_of_coordinate_denominators β) i₀ e₀ (isHom_intMatrixToReal (Rat.castHom ℂ) hBetaEq9.2.1.1)) fun x m => by
+  have dg : ratMatrixToComplex β * P = P * diagonal (Q * ratMatrixToComplex β * P).diag := by
+    rw [diagonal_of_fixes_cartan σ (homogeneous_conj_transfer (g := ratMatrixToComplex β) i₀ e₀ (isHom_intMatrixToReal (Rat.castHom ℂ) hBetaEq9.2.1.1)) fun x m => by
       rw [← mulVec_mulVec, ← mulVec_mulVec, ratMatrix_fixes_span hBetaSpec12 (hSpanMem14 x m), mulVec_mulVec, mul_eq_one_comm.1 i₀, one_mulVec], ← mul_assoc,
       ← mul_assoc, i₀, one_mul]
   refine ⟨β, ⟨⟨j, hBetaEq9⟩, padic_mem_levelSet_of_pPower hBetaEq9 hBetaSpec⟩, _, dg, fun i => (e.w.V.valuation_le_one_iff _).1 ?_⟩
@@ -231,7 +231,7 @@ theorem torus_scaling_assembly (rel : FiniteGrowthAlgebra.BoundedSeminormKernelG
     rw [map_mul, map_mul, ι.mapMatrix_apply (ad _ _ _), ι.mapMatrix_apply (ad _ _ _), ad_map_ringHom, ad_map_ringHom, e₀]
     exact congrArg (ad D.L ℂ · * _) (funext (ι.map_mulVec P x)).symm)
   let φ := (Rat.castHom ℚ_[p]).mapMatrix (m := Fin D.n)
-  have hMapPhi : ∀ β, ι.mapMatrix (φ β) = criterion_of_coordinate_denominators β := fun β => Matrix.ext fun _ _ => map_ratCast ι _
+  have hMapPhi : ∀ β, ι.mapMatrix (φ β) = ratMatrixToComplex β := fun β => Matrix.ext fun _ _ => map_ratCast ι _
   have ok : ∀ c, c < p → FiniteGrowthAlgebra.withinBounds c (e.w.V.comap ι).toSubring := fun c l => ⟨_, (e.hMemIff14 _).2 ((hι _).trans_le (by
     rw [norm_inv, Padic.norm_natCast_eq_one_iff.2 (fact_prime.coprime_iff_not_dvd.2 (mt fact_prime.dvd_factorial.1 l.not_ge)), inv_one])),
     inv_mul_cancel₀ (Nat.cast_ne_zero.2 c.factorial_ne_zero)⟩

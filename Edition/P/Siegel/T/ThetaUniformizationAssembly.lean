@@ -24,9 +24,9 @@ def SizeAtMost2 (v : Point3 g) (X : ℝ) : Prop :=
 def IsModerateGrowth (F : Point3 g → ℂ) : Prop := AnalyticOnNhd ℂ F (heightSubmodule g) ∧
   ∃ (C : ℝ) (n : ℕ), ∀ v ∈ heightSubmodule g, ∀ X : ℝ, 1 ≤ X → SizeAtMost2 v X → ‖F v‖ ≤ C * X ^ n
 def SampleDomain (M : ℕ) (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) : Set (Point3 g) :=
-  {v ∈ heightSubmodule g | bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 ∧ ratIndicator M T (sym v) ≠ 0}
+  {v ∈ heightSubmodule g | thetaConstantAtLevel M (sym v) c₀ ≠ 0 ∧ ratIndicator M T (sym v) ≠ 0}
 def thetaCoordinates3 (M : ℕ) (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) (v : Point3 g) (j : Option (LayeredIndex g M)) : ℂ :=
-  j.elim (bound_of_combined_polynomial_families M (sym v) c₀ ^ 4 ^ g / ratIndicator M T (sym v)) (valueRatio M c₀ (sym v))
+  j.elim (thetaConstantAtLevel M (sym v) c₀ ^ 4 ^ g / ratIndicator M T (sym v)) (valueRatio M c₀ (sym v))
 def IsStandardUniformization {M : ℕ} (U : Uniform2 g (Option (LayeredIndex g M))) (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) : Prop :=
   U.Γ = diagonal_equalizer_stable g M ∧ U.Ω = SampleDomain M c₀ T ∧ U.x = thetaCoordinates3 M c₀ T
 variable {m : Type} [Fintype m]
@@ -68,7 +68,7 @@ def ModerateGrowthSubalgebra : Prop := ∀ g : ℕ, ∃ 𝓗 : Subalgebra ℂ (P
   ∀ F ∈ 𝓗, ∀ z, (fun v => fderiv ℂ F v z) ∈ 𝓗
 def GrowthSubalgebraFromAction : Prop := hJCube → ModerateGrowthSubalgebra
 def SizeBoundsUnderAction : Prop := ∀ g : ℕ, (∀ γ : SubFamily g, ∃ C : ℝ, ∀ v ∈ heightSubmodule g, ∀ X : ℝ, 1 ≤ X → SizeAtMost2 v X → SizeAtMost2 (act5 γ v) (C * X ^ 6)) ∧
-  ∀ c : ℝ, 0 < c → ∃ C : ℝ, ∀ τ : CoordinateFamily g, IsReduced3 c τ → SizeAtMost2 (projective_chart_result_of_embedding τ) (C * (1 + imaginaryTrace τ))
+  ∀ c : ℝ, 0 < c → ∃ C : ℝ, ∀ τ : CoordinateFamily g, IsReduced3 c τ → SizeAtMost2 (upperTriangularCoords τ) (C * (1 + imaginaryTrace τ))
 def SizeBoundsFromInputs : Prop := hLambdaBounds → hJCube → SizeBoundsUnderAction
 def periodicity : Prop := ∀ (g L : ℕ) (τ : CoordinateFamily g) (y k : hNLeMul3 g → ℤ), 0 < L →
   complexEquality τ (fun i => (y i : ℂ) / L + 2 * L * k i) = complexEquality τ (fun i => (y i : ℂ) / L) ∧
@@ -86,25 +86,25 @@ def detRelation : Prop := ∀ (g : ℕ) (y₀ : hNLeMul3 g → ℚ), ∀ v1 ∈ 
       exceptionRateNNReal (sym v) y₀ • W (act5 γ v) = (ε * exceptionRateNNReal (sym (act5 γ v)) y₀) • (den γ.1 (sym v) * W v)
 def AutomorphicMatrixFromInputs : Prop := ThetaAnalyticProperties → ThetaModerateGrowth → periodicity → transformLaw → nondegeneracy2 → detRelation
 def ThetaConstantModularity : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∃ n : ℕ, 0 < n ∧ ∀ γ ∈ diagonal_equalizer_stable g M, ∀ τ ∈ siegelProof g, ∀ c,
-  bound_of_combined_polynomial_families M (act2 γ.1 τ) c ^ (2 * n) = (den γ.1 τ).det ^ n * bound_of_combined_polynomial_families M τ c ^ (2 * n)
+  thetaConstantAtLevel M (act2 γ.1 τ) c ^ (2 * n) = (den γ.1 τ).det ^ n * thetaConstantAtLevel M τ c ^ (2 * n)
 def ThetaModularityFromAux : Prop := Siegel2.SecondAuxIndex → ThetaConstantModularity
-def hCubeMul : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ v ∈ heightSubmodule g, bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 → ∃ f : archimedeanSum g → LayeredIndex g M,
+def hCubeMul : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ v ∈ heightSubmodule g, thetaConstantAtLevel M (sym v) c₀ ≠ 0 → ∃ f : archimedeanSum g → LayeredIndex g M,
   Function.Injective (fderiv ℂ (fun y p => valueRatio M c₀ (sym y) (f p)) v)
 def RatioImmersionFromInputs : Prop := hLambdaBounds → ThetaModerateGrowth → hCubeMul
 def ExistsLocalChart : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ T ∈ 𝒯, ∃ U : Uniform2 g (Option (LayeredIndex g M)), IsStandardUniformization U c₀ T
 def conjugationReduction : Prop := Siegel2.SecondAuxIndex → LocalLogApproximationAndSeparation → hLambdaBounds → ActionCocycleIdentities → hJCube → ThetaModerateGrowth → hCubeMul → ExistsLocalChart
-def PeriodLieAlgebraExistence : Prop := ∀ g, ∀ τ ∈ siegelProof g, ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 τ ∧ scheme_bound_of_auxiliary_inputs 𝔩 τ = siegelProof g ∧ hFinMod 𝔩 τ ≤ Fintype.card (archimedeanSum g)
+def PeriodLieAlgebraExistence : Prop := ∀ g, ∀ τ ∈ siegelProof g, ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 τ ∧ lieLocus 𝔩 τ = siegelProof g ∧ hFinMod 𝔩 τ ≤ Fintype.card (archimedeanSum g)
 def PeriodLieAlgebraFromInputs : Prop := hOneLeJ → hLambdaBounds → RealSpanRationalCriterion → MultiplicityBound → FinrankComplexImageBound → PeriodLieAlgebraExistence
 def hwLe : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ (b : ℕ) (u : CoordinateFamily g → ℂ) (c₀ : LayeredIndex g M) (f : archimedeanSum g → LayeredIndex g M), IsBoundedThetaForm M b u →
-  isAlgebraicOver {v ∈ heightSubmodule g | bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0} (fun v p => valueRatio M c₀ (sym v) (f p)) fun v => u (sym v) / bound_of_combined_polynomial_families M (sym v) c₀ ^ b
+  isAlgebraicOver {v ∈ heightSubmodule g | thetaConstantAtLevel M (sym v) c₀ ≠ 0} (fun v p => valueRatio M c₀ (sym v) (f p)) fun v => u (sym v) / thetaConstantAtLevel M (sym v) c₀ ^ b
 def ThetaFormAlgebraicityFromInputs : Prop := Siegel2.SecondAuxIndex → ConeVanishingIdealPrimeDependence → PeriodLieAlgebraExistence → hwLe
 def keyEstimate : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ T ∈ 𝒯, ∀ (k : ℕ) (F : Point3 g → ℂ), IsModerateGrowth F →
-  (∀ γ ∈ diagonal_equalizer_stable g M, ∀ v ∈ heightSubmodule g, ∀ s : ℂ, bound_of_combined_polynomial_families M (sym (act5 γ v)) = s • bound_of_combined_polynomial_families M (sym v) → ratIndicator M T (sym v) ≠ 0 →
-    F (act5 γ v) = s ^ k * F v) → IsBoundedThetaForm M (k + 4 ^ g) fun τ => ratIndicator M T τ * F (projective_chart_result_of_embedding τ)
+  (∀ γ ∈ diagonal_equalizer_stable g M, ∀ v ∈ heightSubmodule g, ∀ s : ℂ, thetaConstantAtLevel M (sym (act5 γ v)) = s • thetaConstantAtLevel M (sym v) → ratIndicator M T (sym v) ≠ 0 →
+    F (act5 γ v) = s ^ k * F v) → IsBoundedThetaForm M (k + 4 ^ g) fun τ => ratIndicator M T τ * F (upperTriangularCoords τ)
 def ThetaFormConstructionFromInputs : Prop := Siegel2.SecondAuxIndex → hLambdaBounds → ActionCocycleIdentities → SizeBoundsUnderAction → keyEstimate
 def ThetaConjugacy : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ T ∈ 𝒯, ∀ U : Uniform2 g (Option (LayeredIndex g M)), IsStandardUniformization U c₀ T →
   ∀ f : archimedeanSum g → LayeredIndex g M, ∃ 𝓜, AdmissibleFunctionAlgebra U (fun p => some (f p)) 𝓜 ∧ (∀ F, IsModerateGrowth F → F ∈ 𝓜) ∧
-    (fun v => (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹) ∈ 𝓜
+    (fun v => (thetaConstantAtLevel M (sym v) c₀)⁻¹) ∈ 𝓜
 def AdmissibleAlgebraFromInputs : Prop := Siegel2.SecondAuxIndex → hLambdaBounds → hPos13 → ThetaModerateGrowth → ModerateGrowthSubalgebra → hwLe → keyEstimate → ThetaConjugacy
 def ActionDerivativeFormula : Prop := ∀ (g : ℕ) (γ : SubFamily g) (v z : Point3 g), (den γ.1 (sym v)).det ≠ 0 →
   (den γ.1 (sym v))ᵀ * sym (fderiv ℂ (act5 γ) v z) * den γ.1 (sym v) = sym z
@@ -119,7 +119,7 @@ def CanonicalFormFromFrame : Prop := ∀ (g : ℕ) (m : Type) [Fintype m] (U : U
   Function.Injective (fderiv ℂ (fun y p => U.x y (f p)) v1) → ∀ X G, ComplexSubfield U 𝓜 v1 X G →
     ∃ C : LocalChartModel U v1, C.f = f ∧ C.baseForm = G ∧ C.μ = 1
 def CanonicalFormFromInputs : Prop := hNeg → ActionCocycleIdentities → hPos13 → CanonicalFormFromFrame
-def FrameChartExistence : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ v1 ∈ heightSubmodule g, bound_of_combined_polynomial_families M (sym v1) c₀ ≠ 0 →
+def FrameChartExistence : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ v1 ∈ heightSubmodule g, thetaConstantAtLevel M (sym v1) c₀ ≠ 0 →
   ∃ (L : ℕ) (U : Uniform2 g (Option (LayeredIndex g L))) (C : LocalChartModel U v1) (f : archimedeanSum g → LayeredIndex g M), U.Ω ⊆ heightSubmodule g ∧
     ∀ v p, U.x v (C.f p) = valueRatio M c₀ (sym v) (f p)
 def FrameChartFromInputs : Prop := FrobeniusGradingExists → hLambdaBounds → ActionCocycleIdentities → detRelation → ThetaConstantModularity → ExistsLocalChart → hCubeMul → ThetaConjugacy → VectorFrameExistence → CanonicalFormFromFrame → FrameChartExistence

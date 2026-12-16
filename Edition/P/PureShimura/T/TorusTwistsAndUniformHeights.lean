@@ -12,7 +12,7 @@ namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel LatticeModel.K LatticeModel.A Complex IsLocalRing Filter
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt IsBoundedIsogeny)
+open normProduct (ratMatrixToComplex translateWitt IsBoundedIsogeny)
 variable {n l p : ℕ}
 
 def weightDifference (H : WeightedLieData n l) (ν : Fin n → Fin l → ℤ) (t : Fin n × Fin n × Finset (Fin n) × (Fin n → ℤˣ)) : Fin l → ℤ :=
@@ -85,7 +85,7 @@ variable {D : Datum2} {𝒞 : D.ThetaFamilyData} [Fact p.Prime] {e : Environment
 theorem complexify_torusMatrix {n l} (H : WeightedLieData n l) (u : Fin l → e.Wˣ) : netParams e (torusElement2 H u) = torusElement2 H fun k => Units.map (toComplex2 e.toLoc : e.W →* ℂ) (u k) := torusMatrix_map H (toComplex2 e.toLoc) u
 variable (e) in
 def IntertwiningCompatibility : Prop := ∀ ν (z : e.Wˣ) (k : ℕ), e.frobeniusOnValuationRing z = z → ∃ (θ : SquareMatrix D.n ℚ) (u : Fin e.l₀ → e.Wˣ), SubmoduleModel D p θ ∧
-  translateWitt θ D.y₀ = D.y₀ ∧ criterion_of_coordinate_denominators θ * e.P₀ = e.P₀ * netParams e (torusElement2 e.H₀ u) ∧ (∀ k, e.frobeniusOnValuationRing (u k) = u k) ∧ ∀ w, (p : e.W) ^ k ∣ (selectCoordinateBlock u w).1 - (z ^ (w ⬝ᵥ ν)).1 ∧
+  translateWitt θ D.y₀ = D.y₀ ∧ ratMatrixToComplex θ * e.P₀ = e.P₀ * netParams e (torusElement2 e.H₀ u) ∧ (∀ k, e.frobeniusOnValuationRing (u k) = u k) ∧ ∀ w, (p : e.W) ^ k ∣ (selectCoordinateBlock u w).1 - (z ^ (w ⬝ᵥ ν)).1 ∧
     ((∀ (σ : IsIntegralAutomorph) V, IsWeightVector e.H₀ e.H₀ (e.P₀⁻¹ * e.P₀.map σ) V → (w ᵥ* V) ⬝ᵥ ν = 0) → selectCoordinateBlock u w = 1)
 variable {s op m ν h k T} (t : HasLocalProductExpansion e) (r : CommutingSl2Family e.H₀ s op m ν h) (hbMem : ∀ a, (∃ o ∈ s, a = o ∨ a = op o) ↔ ∃ σ, UniformPowerComparison e.P₀ σ a k) (hsCompat : k ∈ s)
   (hT : degreeBlock T = Submodule.span ℂ {v | ∃ o ∈ s, v = e.P₀ *ᵥ h o ∨ v = e.P₀ *ᵥ basisVec3 o ∨ v = e.P₀ *ᵥ basisVec3 (op o)})
@@ -192,9 +192,9 @@ theorem HasLocalProductExpansion.galois_permutes_roots_up_to_sign (exists_rat_po
   · exact ⟨-1, by simp [q, inv_neg, sub_eq_add_neg]⟩
 include hT
 theorem HasLocalProductExpansion.exceptionRateNNReal (hProd5 : IntertwiningCompatibility e) {weight17} (z : ∀ a σ, UniformPowerComparison e.P₀ σ a k → e.H₀.wt a ⬝ᵥ weight17 = 0) {b : e.Wˣ} (c : e.frobeniusOnValuationRing b = b) : ∃ (θ : SquareMatrix D.n ℚ) (u : Fin e.l₀ → e.Wˣ),
-    SubmoduleModel D p θ ∧ criterion_of_coordinate_denominators θ * e.P₀ = e.P₀ * netParams e (torusElement2 e.H₀ u) ∧ (∀ k, e.frobeniusOnValuationRing (u k) = u k) ∧ (∀ w, (p : e.W) ∣ (selectCoordinateBlock u w).1 - (b ^ (w ⬝ᵥ weight17)).1) ∧
+    SubmoduleModel D p θ ∧ ratMatrixToComplex θ * e.P₀ = e.P₀ * netParams e (torusElement2 e.H₀ u) ∧ (∀ k, e.frobeniusOnValuationRing (u k) = u k) ∧ (∀ w, (p : e.W) ∣ (selectCoordinateBlock u w).1 - (b ^ (w ⬝ᵥ weight17)).1) ∧
       selectCoordinateBlock u (e.H₀.wt k) = 1 ∧ (∀ g ∈ U e.H₀ e.w.V.toSubring {v | ∃ a σ, UniformPowerComparison e.P₀ σ a k ∧ e.H₀.wt a = v}, Commute (netParams e (torusElement2 e.H₀ u)) g) ∧
-      (∀ x ∈ D.scheme_bound_of_auxiliary_inputs T D.y₀, normProduct.translateWitt θ x = x) ∧ ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 T α → Commute α θ := by
+      (∀ x ∈ D.subspaceSlice T D.y₀, normProduct.translateWitt θ x = x) ∧ ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 T α → Commute α θ := by
   obtain ⟨θ, u, a1, -, a2, a3, hSpec2⟩ := hProd5 weight17 b 1 c
   obtain ⟨b1, b2, first_index_card_le_two_pow_T, hWeightBound25⟩ := t.d.exceptionRateNNReal r hbMem (r.mem_roots_map_of_eval_eq_zero k hsCompat) hT (a2.trans (congrArg _ (complexify_torusMatrix _ _))) z fun w q =>
     Units.ext ((map_select_block _ _ _).symm.trans (by rw [(hSpec2 w).2 q]; exact map_one _))
@@ -288,8 +288,8 @@ theorem heights_from_uniform_assembly (w : boundedFiberWitnesses) (exists_rat_po
     rw [complexify_torusMatrix, torusElement2]; simp only [map_prod, map_zpow, select_block_prod_pow]] at hZero5
   have ra' : ∀ σ : IsIntegralAutomorph, (e.P₀ * g * netParams e (torusElement2 e.H₀ (u₁ * fun j => ∏ o ∈ s, ζ o ^ ν o j)) * (g' * e.P₀⁻¹)).map σ =
       e.P₀ * g * netParams e (torusElement2 e.H₀ (u₁ * fun j => ∏ o ∈ s, ζ o ^ ν o j)) * (g' * e.P₀⁻¹) := fun σ => by
-    rw [← SecondAuxIndex.torusElement_mul, complexify_mul2, ← mul_assoc (_ * g), mul_assoc _ g, ← (hSpec3 g g1).eq, ← mul_assoc e.P₀, ← b1, mul_assoc (criterion_of_coordinate_denominators θ₁), mul_assoc (criterion_of_coordinate_denominators θ₁),
-      mul_assoc (criterion_of_coordinate_denominators θ₁), Matrix.map_mul, hZero5, show (criterion_of_coordinate_denominators θ₁).map σ = criterion_of_coordinate_denominators θ₁ from Matrix.ext fun i j => map_ratCast σ (θ₁ i j)]
+    rw [← SecondAuxIndex.torusElement_mul, complexify_mul2, ← mul_assoc (_ * g), mul_assoc _ g, ← (hSpec3 g g1).eq, ← mul_assoc e.P₀, ← b1, mul_assoc (ratMatrixToComplex θ₁), mul_assoc (ratMatrixToComplex θ₁),
+      mul_assoc (ratMatrixToComplex θ₁), Matrix.map_mul, hZero5, show (ratMatrixToComplex θ₁).map σ = ratMatrixToComplex θ₁ from Matrix.ext fun i j => map_ratCast σ (θ₁ i j)]
   generalize (u₁ * fun j => ∏ o ∈ s, ζ o ^ ν o j) = u at *
   have c := t.partitionEntropy (A := e.w.V.toSubring) (embed_mem_valuation_ring e.toLoc)
   have hTwoUnit : IsUnit (2 : e.w.V.toSubring) := map_ofNat e.ι 2 ▸ (hTwoVal ▸ two.isUnit).map e.ι
@@ -339,12 +339,12 @@ theorem heights_from_uniform_assembly (w : boundedFiberWitnesses) (exists_rat_po
       exact (smul_eq_zero.1 this.symm).resolve_left (mul_ne_zero u o)
     · exact x1 a (funext fun j => by simpa using o j)) hB
   refine ⟨θ, _, torusElement_mem_of_fixed (u := fun k => selectCoordinateBlock v (V k)) fun k => select_block_fixed v3 _, v1, ?_, fun a a' => ?_, ratCast_matrix_injective ?_, v6, hTheta⟩
-  · rw [← Matrix.mul_one (_ * criterion_of_coordinate_denominators θ), ← d.r, ← Matrix.mul_assoc, Matrix.mul_assoc _ (criterion_of_coordinate_denominators θ), v2, ← Matrix.mul_assoc, hIntertwine, complexify_mul2, Matrix.mul_assoc,
+  · rw [← Matrix.mul_one (_ * ratMatrixToComplex θ), ← d.r, ← Matrix.mul_assoc, Matrix.mul_assoc _ (ratMatrixToComplex θ), v2, ← Matrix.mul_assoc, hIntertwine, complexify_mul2, Matrix.mul_assoc,
       Matrix.mul_assoc, d.r, Matrix.mul_one]
   · rw [torusElement2, WeightedLieData.scale2, diagonal_sub, diagonal_apply, pow_one, Ideal.mem_span_singleton]
     split_ifs
     exacts [by rw [select_block_comp, dotProduct_mulVec]; exact hSpec _, dvd_zero _]
-  · have scaled_C_zero_add_beta_le_C_zero_aux : criterion_of_coordinate_denominators θ = e.P₀ * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹ := by rw [← v2, mul_assoc, d.r, mul_one]
+  · have scaled_C_zero_add_beta_le_C_zero_aux : ratMatrixToComplex θ = e.P₀ * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹ := by rw [← v2, mul_assoc, d.r, mul_one]
     have cubic_constant_bound_le_n : Commute (netParams e (torusElement2 e.H₀ v)) (netParams e (torusElement2 e.H₀ u)) := by
       change _ * _ = _ * _
       rw [← complexify_mul2, ← complexify_mul2, SecondAuxIndex.torusElement_mul, SecondAuxIndex.torusElement_mul, mul_comm]

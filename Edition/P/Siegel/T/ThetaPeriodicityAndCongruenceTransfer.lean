@@ -165,9 +165,9 @@ theorem theta_translation_and_level_mono : ThetaTranslationAndLevelMonotonicity 
   · subst hk
     have hkPos : 0 < k := Nat.pos_of_mul_pos_left hM'
     let e : LayeredIndex g M → LayeredIndex g (M * k) := fun c i => ⟨c i * k, Nat.mul_lt_mul_of_pos_right (c i).2 hkPos⟩
-    have he : ∀ τ : CoordinateFamily g, bound_of_combined_polynomial_families (M * k) τ ∘ e = bound_of_combined_polynomial_families M τ := fun τ => by
+    have he : ∀ τ : CoordinateFamily g, thetaConstantAtLevel (M * k) τ ∘ e = thetaConstantAtLevel M τ := fun τ => by
       funext c
-      simp only [Function.comp, bound_of_combined_polynomial_families, e]
+      simp only [Function.comp, thetaConstantAtLevel, e]
       congr 1; funext i; push_cast
       exact mul_div_mul_right _ _ (Nat.cast_ne_zero.2 hkPos.ne')
     constructor
@@ -207,7 +207,7 @@ theorem pre_finiteness_statement_holds (t0 : ThetaTranslationAndLevelMonotonicit
       ∀ x x', IsConjugateAtLevel σ u N x x' → (f x = 0 ↔ f' x' = 0) := by
     rintro g σ u M N hN d _ ⟨k, P, hP, -, rfl⟩
     have hM : 0 < M := Nat.pos_of_ne_zero fun h => by simp [h] at d; omega
-    have red : ∀ w : SymplecticIndex g → ℤ, ∃ (c : LayeredIndex g M) (ζ : ℂ), ∀ τ : CoordinateFamily g, (exceptionRateNNReal τ fun i => (w i : ℚ) / M) = ζ * bound_of_combined_polynomial_families M τ c := by
+    have red : ∀ w : SymplecticIndex g → ℤ, ∃ (c : LayeredIndex g M) (ζ : ℂ), ∀ τ : CoordinateFamily g, (exceptionRateNNReal τ fun i => (w i : ℚ) / M) = ζ * thetaConstantAtLevel M τ c := by
       intro w
       have a : ∀ i, 0 ≤ w i % M := fun i => Int.emod_nonneg _ (by omega)
       have b : ∀ i, w i % M < M := fun i => Int.emod_lt_of_pos _ (by omega)
@@ -224,7 +224,7 @@ theorem pre_finiteness_statement_holds (t0 : ThetaTranslationAndLevelMonotonicit
       hP.eval₂ _ _ (fun r => isHomogeneous_C _ _) fun c => isHomogeneous_C_mul_X _ _, fun _ => trivial, rfl⟩, ?_⟩
     rintro x x' ⟨v, mv, hvEq⟩
     obtain ⟨κ, hκ, val⟩ := mv.val
-    have e : (σ : ℂ →+* ℂ) ∘ bound_of_combined_polynomial_families M x = fun c => κ * (ζ c * bound_of_combined_polynomial_families M x' (π c)) := by
+    have e : (σ : ℂ →+* ℂ) ∘ thetaConstantAtLevel M x = fun c => κ * (ζ c * thetaConstantAtLevel M x' (π c)) := by
       funext c
       have := val M N hN d fun i => ((c i : ℕ) : ℤ)
       simp only [Int.cast_natCast] at this
@@ -233,11 +233,11 @@ theorem pre_finiteness_statement_holds (t0 : ThetaTranslationAndLevelMonotonicit
       · rw [← Pi.sub_apply, ← Matrix.sub_mulVec]
         simp only [Matrix.mulVec, dotProduct]
         exact Finset.dvd_sum fun j _ => (matrix_congr_of_dvd d hvEq i j).mul_right _
-    have e1 : σ (eval (bound_of_combined_polynomial_families M x) P) = κ ^ k * eval₂ (σ : ℂ →+* ℂ) (fun c => ζ c * bound_of_combined_polynomial_families M x' (π c)) P := by
+    have e1 : σ (eval (thetaConstantAtLevel M x) P) = κ ^ k * eval₂ (σ : ℂ →+* ℂ) (fun c => ζ c * thetaConstantAtLevel M x' (π c)) P := by
       rw [← evalTwo_smul_of_isHomogeneous hP, ← e]
-      exact eval₂_comp_left (σ : ℂ →+* ℂ) (RingHom.id ℂ) (bound_of_combined_polynomial_families M x) P
-    have e2 : eval (bound_of_combined_polynomial_families M x') (eval₂ (C.comp (σ : ℂ →+* ℂ)) (fun c => C (ζ c) * X (π c)) P) =
-        eval₂ (σ : ℂ →+* ℂ) (fun c => ζ c * bound_of_combined_polynomial_families M x' (π c)) P := by
+      exact eval₂_comp_left (σ : ℂ →+* ℂ) (RingHom.id ℂ) (thetaConstantAtLevel M x) P
+    have e2 : eval (thetaConstantAtLevel M x') (eval₂ (C.comp (σ : ℂ →+* ℂ)) (fun c => C (ζ c) * X (π c)) P) =
+        eval₂ (σ : ℂ →+* ℂ) (fun c => ζ c * thetaConstantAtLevel M x' (π c)) P := by
       rw [eval₂_comp_left]
       congr 1
       · ext r; simp

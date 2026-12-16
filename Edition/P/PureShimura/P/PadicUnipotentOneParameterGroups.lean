@@ -24,7 +24,7 @@ theorem compatLocus_commutator {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra �
       rw [← g2 i, add_mul, one_mul, sub_add_cancel_left, norm_neg]; exact hProd5 (b _ (g1 i)).1 _)
     (by simpa using (((tendsto_pow_prime_zero (l := r)).comp (tendsto_atTop_mono k1_2 tendsto_id)).smul ta).norm))
   refine IsTangentAtOne.isClosed3.mem_of_tendsto (mul_one (X * Y - Y * X) ▸ ((ta.mul_const Y).sub (ta.const_mul Y)).mul tg) (.of_forall fun i => ?_)
-  have := (TorsionApproximation.jacobian_det_ne_zero_of_relations r G).smul_mem ((r : ℚ_[r]) ^ k i)⁻¹ ((TorsionApproximation.jacobian_det_ne_zero_of_relations r G).sub_mem (h'.conj b (a1 i) (g1 i) (g2 i)) h')
+  have := (TorsionApproximation.tangentSubmodule r G).smul_mem ((r : ℚ_[r]) ^ k i)⁻¹ ((TorsionApproximation.tangentSubmodule r G).sub_mem (h'.conj b (a1 i) (g1 i) (g2 i)) h')
   rwa [show (1 + (r : ℚ_[r]) ^ k i • a i) * Y * g i - Y = (r : ℚ_[r]) ^ k i • ((a i * Y - Y * a i) * g i) by
     rw [← smul_mul_assoc, smul_sub, ← smul_mul_assoc, ← mul_smul_comm]
     linear_combination (norm := noncomm_ring) Y * g2 i, inv_smul_smul₀ (pow_ne_zero _ relativeMass)] at this
@@ -54,7 +54,7 @@ theorem exists_finite_valuation_conditions : boundedRationalInteriorBall := by
       mul_mem' := fun {g k} ⟨a, b, g', c, d⟩ ⟨a', b', k', c', d'⟩ => ⟨a.mul a', ⟨mul_mem b.1 b'.1, (norm_mul_le_of_norm_le_one b.2 _).trans b'.2⟩, k' * g',
         ⟨mul_mem c'.1 c.1, (norm_mul_le_of_norm_le_one c'.2 _).trans c.2⟩, by rw [mul_assoc, ← mul_assoc k, d', one_mul, d]⟩ }
   have hGroupProperty : Control G := fun g ⟨a, b, g', c, d⟩ => ⟨b.2, g', ⟨a.inv2 d, c, g, b, mul_eq_one_comm.1 d⟩, d, mul_eq_one_comm.1 d⟩
-  have al := hS ((TorsionApproximation.jacobian_det_ne_zero_of_relations r G).comap (adLinear D.L ℚ_[r])) (fun x a y b => show IsTangentAtOne r G (ad D.L _ (ad D.L _ x *ᵥ y)) from
+  have al := hS ((TorsionApproximation.tangentSubmodule r G).comap (adLinear D.L ℚ_[r])) (fun x a y b => show IsTangentAtOne r G (ad D.L _ (ad D.L _ x *ᵥ y)) from
     ad_bracket_eq_commutator x y ▸ compatLocus_commutator hGroupProperty a b) fun Z m ε e => by
       obtain ⟨n, s⟩ := hN Z m
       obtain ⟨a, c, a0, hCCondition⟩ := adExp_smul_eq_one_add_smul n

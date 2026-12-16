@@ -20,11 +20,11 @@ variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p :
 
 theorem affineLineGrading (h : logT m A) : m.logT A := ⟨h.1, h.2.1, h.2.2⟩
 theorem of_model (h : m.logT A) : logT m A := ⟨h.op, h.le, h.norm2⟩
-theorem mem_invariants_of_le {B : Subgroup T.G} (h : A ≤ B) {f : T.R} (a : f ∈ T.perm_apply_eq_of_fixes_torsion B) : f ∈ T.perm_apply_eq_of_fixes_torsion A := fun g k => a g (h k)
+theorem mem_invariants_of_le {B : Subgroup T.G} (h : A ≤ B) {f : T.R} (a : f ∈ T.fixedPoints B) : f ∈ T.fixedPoints A := fun g k => a g (h k)
 theorem mem_of_le4 {B : Subgroup T.G} (h : A ≤ B) {f : T.R} (a : f ∈ m.B V B) : f ∈ m.B V A := m.mem_integral_iff.2 ((m.mem_integral_iff.1 a).imp_left (mem_invariants_of_le h))
 theorem exists_conjugate_of_agree_on_invariants (l : m.logT A) {B : Subgroup T.G} (le : B ≤ m.Γ) {k : Type} [CommRing k] [IsDomain k] (φ ψ : m.B V A →+* k)
-    (h : ∀ b : m.B V A, b.1 ∈ T.perm_apply_eq_of_fixes_torsion B → ψ b = φ b) : ∃ g, ∃ a : g ∈ B, ∀ b, ψ b = φ ⟨_, l.diagonal_equalizer_stable V (le a) b.2⟩ := by
-  letI := l.group_compatibility_of_lifts; letI := l.act2 V; haveI := m.levelQuotient_finite l.op; haveI := l.norm2
+    (h : ∀ b : m.B V A, b.1 ∈ T.fixedPoints B → ψ b = φ b) : ∃ g, ∃ a : g ∈ B, ∀ b, ψ b = φ ⟨_, l.diagonal_equalizer_stable V (le a) b.2⟩ := by
+  letI := l.instGroup; letI := l.act2 V; haveI := m.levelQuotient_finite l.op; haveI := l.norm2
   obtain ⟨⟨_, g, a, rfl⟩, e⟩ := AsympMonotone.T.conj (G := (B.subgroupOf m.Γ).map (QuotientGroup.mk' (A.subgroupOf m.Γ))) (.id _) φ ψ
     (by rintro _ rfl; simp) fun b k => ⟨b, rfl, h b fun g a => congrArg Subtype.val (k ⟨_, ⟨g, le a⟩, a, rfl⟩)⟩
   exact ⟨g, a, e⟩
@@ -39,7 +39,7 @@ theorem reduction_holds : LinearLeafMapIntoTarget := fun T m A o => ⟨fun L _ _
 theorem exists_ev_ne_zero2 (h : IsGoodPoint4 m V x I τ) : ∃ c ∈ m.χ, T.ev x (logHeight2 m c I) ≠ 0 := h.2.1.imp fun _ a => ⟨a.1, fun z => by simpa [z] using a.2⟩
 theorem jet_eq_of_coordinates_agree (G : TaggedIndex m V p) {c} (hc : c ∈ m.χ) (h : T.ev x (logHeight2 m c I) ≠ 0) (o : A ∈ T.Op) (le : A ≤ m.Γ) {σ : Type}
     (τ τ' : T.R →ₐ[AlgNumbers] MvPowerSeries σ ℂ) (a : ∀ f, constantCoeff (τ f) = T.ev x f)
-    (a' : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, constantCoeff (τ' f) = T.ev x f) (e : ∀ b, τ' (m.z (I b)) = τ (m.z (I b))) : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, τ' f = τ f := by
+    (a' : ∀ f ∈ T.fixedPoints A, constantCoeff (τ' f) = T.ev x f) (e : ∀ b, τ' (m.z (I b)) = τ (m.z (I b))) : ∀ f ∈ T.fixedPoints A, τ' f = τ f := by
   let := Module.compHom ℂ ((T.ev x : T.R →+* ℂ).comp (m.A V ⊤).subtype)
   have b' : ∀ f : m.A V ⊤, constantCoeff (τ' f) = T.ev x f := fun f => a' _ (mem_invariants_of_le le (m.mem_invariants_of_mem_A f.2))
   have k : ∀ μ (f : m.A V ⊤), coeff μ (τ f - τ' f) = 0 := fun μ => by
@@ -75,7 +75,7 @@ theorem algebraic_image_of_ringEquiv {σ : ℂ ≃+* ℂ} {Ψ : T.R ≃+* T.R} (
 theorem algebraMap_eq_C6 {σ : Type} (a : AlgNumbers) : algebraMap AlgNumbers (MvPowerSeries σ ℂ) a = C a.1 := rfl
 theorem slotDegree (G : TaggedIndex m V p) (c : IsGoodPoint4 m V x I τ) (o : A ∈ T.Op) (le : A ≤ m.Γ) {σ : ℂ ≃+* ℂ} {Ψ : T.R ≃+* T.R}
     (h : ∀ (a : AlgNumbers) x, T.ev x (Ψ (algebraMap AlgNumbers _ a)) = σ a) (z : ∀ i, Ψ (m.z i) = m.z i) (v : T.SingleStepContraction σ Ψ A x x) :
-    ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, τ (Ψ f) = map (σ : ℂ →+* ℂ) (τ f) := fun f r => by
+    ∀ f ∈ T.fixedPoints A, τ (Ψ f) = map (σ : ℂ →+* ℂ) (τ f) := fun f r => by
   have := jet_reconstruction_holds T m V p G A x I τ o le c ⟨(map (σ.symm : ℂ →+* ℂ)).comp ((τ).toRingHom.comp Ψ.toRingHom), fun a => by
       obtain ⟨b, e, e'⟩ := algebraic_image_of_ringEquiv h a
       change map (σ.symm : ℂ →+* ℂ) (τ (Ψ (algebraMap AlgNumbers _ a))) = _

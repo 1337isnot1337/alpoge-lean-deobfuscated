@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Db
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.Witness PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K Filter Topology
 open PureShimura2.LatticeModel.A hiding coe_add_le_add2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Transfer4 (queryKey)
 open MvPolynomial (eval aeval vanishingIdeal)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d N : ℕ} {β : SquareMatrix D.n ℚ} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
@@ -45,14 +45,14 @@ theorem den [Fact p.Prime] (h3 : 3 < p) {v} (h : D.IsCellProjection U N v) (u : 
     exact this.symm.trans hTransposeFixesKillingPi
   have hPiFixesU : ∀ x ∈ U, π *ᵥ x = x := fun x m => mulVec_injective_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 hDetIsUnit) (by
     rw [mulVec_mulVec, ← hTransComm, ← mulVec_mulVec, p2 x m])
-  have hKillingBaseChange : killingMatrix2 D.L (HasBoundedProjectiveCoords p) = auxWidth p (killingMatrix2 D.L ℚ) := Matrix.ext fun _ _ => (map_intCast (paired_bounds_of_height_and_growth p) _).symm
+  have hKillingBaseChange : killingMatrix2 D.L (HasBoundedProjectiveCoords p) = auxWidth p (killingMatrix2 D.L ℚ) := Matrix.ext fun _ _ => (map_intCast (diagonalRatCastHom p) _).symm
   have r := gen_mul_inv h3 g
-  have q := consequence_of_common_and_shared (K := auxWidth p (killingMatrix2 D.L ℚ)) (v := auxWidth p π) ((paired_bounds_of_height_and_growth p).map_det (killingMatrix2 D.L ℚ) ▸ hDetIsUnit.map (paired_bounds_of_height_and_growth p) :) ((adelic_map_mul πᵀ _).symm.trans (by rw [hTransComm, adelic_map_mul]))
+  have q := consequence_of_common_and_shared (K := auxWidth p (killingMatrix2 D.L ℚ)) (v := auxWidth p π) ((diagonalRatCastHom p).map_det (killingMatrix2 D.L ℚ) ▸ hDetIsUnit.map (diagonalRatCastHom p) :) ((adelic_map_mul πᵀ _).symm.trans (by rw [hTransComm, adelic_map_mul]))
     (by rw [← hKillingBaseChange]; nth_rw 2 [← L.harm.killingMatrix2 (B.isAutomorphism_of_mem_generators h3 g).2 r]; rw [mul_assoc _ η, r, mul_one]) (gen_inv_mul h3 g)
     ((adelic_map_mul _ _).symm.trans (congrArg _ (mulVec_injective (funext fun a => (mulVec_mulVec _ _ _).symm.trans (hPiFixesU _ (p1 a))))))
     (Matrix.ext_of_mulVec_single fun j => by
       rw [show (Pi.single j 1 : Vec2 D.n (HasBoundedProjectiveCoords p)) = alpha_coroot p (Pi.single j 1) from funext fun i =>
-        (Pi.apply_single (fun _ => paired_bounds_of_height_and_growth p) (fun _ => map_zero _) j 1 i).trans (by rw [map_one]) |>.symm]
+        (Pi.apply_single (fun _ => diagonalRatCastHom p) (fun _ => map_zero _) j 1 i).trans (by rw [map_one]) |>.symm]
       simp only [← mulVec_mulVec, adelic_map_mulVec]
       exact Submodule.span_le (p := LinearMap.eqLocus (auxWidth p π).mulVecLin .id).2 (Set.forall_mem_image.2 fun x m =>
         (adelic_map_mulVec π x).trans (congrArg _ (hPiFixesU x m))) (s _ (p1 _)))
@@ -77,10 +77,10 @@ theorem den [Fact p.Prime] (h3 : 3 < p) {v} (h : D.IsCellProjection U N v) (u : 
   rw [← i, ← mulVec_mulVec, ← mulVec_smul, ← mulVec_sub, ← vecMul_transpose, ← dotProduct_mulVec, mulVecLin_apply, mulVec_mulVec x,
     mulVec_mulVec x, ← mul_assoc, L.harm.killingMatrix2 hm.1 i, ← smul_sub, smul_dotProduct, sub_dotProduct, ← vecMul_transpose π, ← dotProduct_mulVec,
     p2 x m, sub_self, smul_zero]
-theorem schemeBound_eq_zero_of_admissible (h : D.IsAdmissibleExtension U y) : D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U 0 := Set.ext fun x => and_congr_right fun _ => by
+theorem schemeBound_eq_zero_of_admissible (h : D.IsAdmissibleExtension U y) : D.subspaceSlice U y = D.subspaceSlice U 0 := Set.ext fun x => and_congr_right fun _ => by
   rw [sub_zero]; exact (project2 U).sub_mem_iff_left h.2.2
 variable (C U) in
-def VanishesOnConeClosure (v : Fin (C.r 3) → ℂ) : Prop := ∀ F ∈ vanishingIdeal ℂ (HasLocalProductExpansion.dist_sq_le_of_segment (fun _ => 1) (C.θ 3) (D.scheme_bound_of_auxiliary_inputs U 0)), ∀ s : ℂ, s ≠ 0 → eval (s • v) F = 0
+def VanishesOnConeClosure (v : Fin (C.r 3) → ℂ) : Prop := ∀ F ∈ vanishingIdeal ℂ (HasLocalProductExpansion.weightedScalingOrbit (fun _ => 1) (C.θ 3) (D.subspaceSlice U 0)), ∀ s : ℂ, s ≠ 0 → eval (s • v) F = 0
 theorem eval_aeval12 {σ τ : Type} (x : τ → ℂ) (g : σ → MvPolynomial τ ℂ) (P) : eval x (aeval g P) = eval (fun k => eval x (g k)) P :=
   DFunLike.congr_fun (MvPolynomial.ringHom_ext (f := (eval x).comp (aeval g : _ →ₐ[ℂ] _).toRingHom) (by simp) (by simp)) P
 theorem exists_nonzero_poly_vanishing_ratios {ι κ : Type} {n : ℕ} (ε : Option (Option ι) ≃ Fin (n + 1)) {S : Set (κ → ℂ)} (h : HasLocalProductExpansion.TaggedMatrixRank S n) (i) (I : Option ι → κ) :

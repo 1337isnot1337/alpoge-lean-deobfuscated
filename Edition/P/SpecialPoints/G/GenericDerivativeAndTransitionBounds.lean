@@ -16,7 +16,7 @@ variable {F : ℕ → ℕ} {T : AuxiliaryBounds} {ξ x : T.X}
 theorem val_of_cleared_denominator {f c c'} (v : Val ⊥ ξ f c') {g h : T.R} (e : T.φ f * T.ι g = T.ι h) (n : T.ev x g ≠ 0) (k : c * T.ev x g = T.ev x h) :
     Val ⊥ x f c := by
   obtain ⟨j, A, -, B, -, a, b, hab, e1, -⟩ := v
-  have fx : ∀ f, f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun f γ q => by rw [Subgroup.mem_bot.1 q, map_one]; rfl
+  have fx : ∀ f, f ∈ T.fixedPoints ⊥ := fun f γ q => by rw [Subgroup.mem_bot.1 q, map_one]; rfl
   have e2 : ∀ d, T.φ f * T.ι ((T.indicatorWeight g).coeff d) = T.ι ((T.indicatorWeight h).coeff d) := fun d => by
     have := congrArg (fun r => T.ι ((T.indicatorWeight r).coeff (d + j))) (show g * A = h * B from iota_injective (by rw [map_mul, map_mul, ← e, ← e1]; ring))
     simp only [map_mul, AuxiliaryBounds.torusCoaction_homogeneous a, AuxiliaryBounds.torusCoaction_homogeneous b, Polynomial.coeff_mul_monomial, ← e1] at this

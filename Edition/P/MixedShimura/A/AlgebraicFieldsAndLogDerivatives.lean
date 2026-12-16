@@ -69,12 +69,12 @@ theorem toFiltration_smul2 {σ : Type} [Fintype σ] {P : MvPolynomial σ ℂ} {k
   ring
 
 theorem deriv_line_eq {G : ℕ} {ψ : Point3 G → ℂ} {v : Point3 G} (h : DifferentiableAt ℂ ψ v) (Δ : CoordinateFamily G) :
-    deriv (fun t : ℂ => ψ (projective_chart_result_of_embedding (sym v + t • Δ))) 0 = fderiv ℂ ψ v (projective_chart_result_of_embedding Δ) := by
-  have h1 : ∀ t : ℂ, projective_chart_result_of_embedding (sym v + t • Δ) = v + t • projective_chart_result_of_embedding Δ := fun t => by
+    deriv (fun t : ℂ => ψ (upperTriangularCoords (sym v + t • Δ))) 0 = fderiv ℂ ψ v (upperTriangularCoords Δ) := by
+  have h1 : ∀ t : ℂ, upperTriangularCoords (sym v + t • Δ) = v + t • upperTriangularCoords Δ := fun t => by
     conv_rhs => rw [← unsym_sym v]
     rfl
-  have h2 : HasDerivAt (fun t : ℂ => v + t • projective_chart_result_of_embedding Δ) (projective_chart_result_of_embedding Δ) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const (projective_chart_result_of_embedding Δ)).const_add v
+  have h2 : HasDerivAt (fun t : ℂ => v + t • upperTriangularCoords Δ) (upperTriangularCoords Δ) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const (upperTriangularCoords Δ)).const_add v
   simp only [h1]
   exact (h.hasFDerivAt.comp_hasDerivAt_of_eq 0 h2 (by simp)).deriv
 
@@ -129,19 +129,19 @@ theorem exists_translate_in_admissible (routing_lower_bound : GramDeterminantBou
     (hn : MinimalLieData ((fun p => sym p.2.1) '' S) Γ 𝔩 𝔫) (hΛ : ∀ γ ∈ Λ, FixesLowVectors γ) {D : Set (d → ℂ)} {a : d → ℂ}
     {σ : (d → ℂ) → StepFiber (g + r) e} (hD : IsOpen D) (hc : Convex ℝ D) (ha : a ∈ D) (hσ : AnalyticOnNhd ℂ σ D)
     (hS : ∀ w ∈ D, (w, σ w) ∈ S) {T₁ : CoordinateFamily (g + r)} (hq : MixedShimura2.IsAdmissibleExtension 𝔮 T₁)
-    (hBounds2 : ∀ w ∈ D, sym (σ w).1 ∈ relfinrank_bounds_of_orbit_card Λ (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔮 T₁)) :
+    (hBounds2 : ∀ w ∈ D, sym (σ w).1 ∈ orbitSet Λ (MixedShimura2.lieLocus 𝔮 T₁)) :
     ∃ γ ∈ Λ, ∃ nPrime, HasBoundedDuplicationModel (intToRat γ.1) 𝔩 nPrime ∧ nPrime ≤ 𝔮 ∧ MixedShimura2.IsAdmissibleExtension 𝔮 (act2 γ.1 (sym (σ a).1)) := by
   have hpq : ∀ γ ∈ Λ, IsLowFixingSymplectic (intToRat γ.1) := fun γ hγ => ((jacobi_lift_statement_holds g r).2.2.1 γ (hΛ γ hγ)).1
   have hact : ∀ γ : SubFamily (g + r), act2 γ.1 = rationalSymplecticAction (intToRat γ.1) := fun γ => funext ((routing_lower_bound _).1 γ.1)
   have hLiftSpec : ∀ γ ∈ Λ, ∃ ambientLie, HasBoundedDuplicationModel (intToRat γ.1) 𝔮 ambientLie ∧ MixedShimura2.TorsionMatrixCompatibility ambientLie (act2 γ.1 T₁) ∧ MixedShimura2.IsAdmissibleExtension ambientLie (act2 γ.1 T₁) ∧
-      act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔮 T₁ = MixedShimura2.scheme_bound_of_auxiliary_inputs ambientLie (act2 γ.1 T₁) := fun γ hγ => by
+      act2 γ.1 '' MixedShimura2.lieLocus 𝔮 T₁ = MixedShimura2.lieLocus ambientLie (act2 γ.1 T₁) := fun γ hγ => by
     obtain ⟨ambientLie, hC⟩ := (map_arithmeticAction2 _ _ (hpq γ hγ).1).1 𝔮
     obtain ⟨k1_2, k2, hLower8, -⟩ := ((hAuxInput4 g r _ (hpq γ hγ)).2.2.2 _ _ hC).2.2 _ hq.1
     rw [hact]
     exact ⟨ambientLie, hC, k1_2 (((hCoreInput g r).2.2 _ hq.1).2.2.1 _ hq).1, k2 hq, hLower8⟩
   have : Countable (MatrixFamily (g + r) ℤ) := inferInstanceAs (Countable (_ → _ → ℤ))
   obtain ⟨_, ⟨γ, hγ, rfl⟩, hX⟩ := hGermInput g r d D (fun w => sym (σ w).1)
-    ((fun γ : SubFamily (g + r) => act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔮 T₁) '' Λ) hD ⟨⟨a, ha⟩, hc.isPreconnected⟩
+    ((fun γ : SubFamily (g + r) => act2 γ.1 '' MixedShimura2.lieLocus 𝔮 T₁) '' Λ) hD ⟨⟨a, ha⟩, hc.isPreconnected⟩
     (fun i j w hw => analyticAt_sym_apply (analyticAt_fst.comp (hσ w hw)) i j) ((Set.to_countable _).image _) (by
       rintro _ ⟨γ, hγ, rfl⟩
       obtain ⟨ambientLie, -, k1_2, -, hLower8⟩ := hLiftSpec γ hγ

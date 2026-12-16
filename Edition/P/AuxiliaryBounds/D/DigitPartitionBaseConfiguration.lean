@@ -217,7 +217,7 @@ variable {O}
 theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) {S : Set ℝ} (hS : MeasurableSet S)
     {x : DigitFamily W (j + 1)}
     (hx : O.Lift l.toNNReal (S.indicator fun _ => l.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :
-    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2) (S.indicator upperWeight) (fibreInterp p (zeroTwoThreePoints p)
+    SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator lowerWeight2) (S.indicator upperWeight) (fibreInterp p (zeroTwoThreePoints p)
       (component2 x (fun E => l.toNNReal • G.up (j + 1) E) (evenForm (basisImage g 0)) (evenForm (basisImage g 1))) (6 : ZMod p)) := by
   have hE := nondegenerate_pair_evenLinearForm g zero_ne_one
   have hy := O.lift_smul_up h hG l.toNNReal
@@ -234,7 +234,7 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
       (fun v _ => (hx.shifted_step_matches_growth_and_map h hG g v).1) (6 : ZMod p)
     refine eventually_matches_growth_of_subfamily_eq h hG hg.sp ?_
     convert fib using 1
-    rw [constant_weight_pair zero_ne_one, Finset.sum_const, residue_zero_iff_exists_nsmul, card_zeroTwoThree h]
+    rw [constant_weight_pair zero_ne_one, Finset.sum_const, zeroTwoThreeWeight, card_zeroTwoThree h]
     ext i
     simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, NNReal.coe_mul,
       NNReal.coe_natCast, nsmul_eq_mul]
@@ -249,8 +249,8 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
     have n₁ := (hx.fibre_interp_shifted_step_approx_and_polar2 h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThreePoints h)).1
     rw [hb.smul_pairedWindowLift_box_endpoint D h hS _ hE, familyResidueSum, finsetBoxSum_split_pair] at n₁
     have n₂ := controlledApprox_unit_matrix D (le_trans (by norm_num) h.hSevenLeP4) hE (is_unit_base_matrix (j := j) h)
-      (γ := degreeWeight η l j (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2))
-      (γ' := degreeWeight η l j (residue_zero_iff_exists_nsmul p l) (S.indicator upperWeight))
+      (γ := degreeWeight η l j (zeroTwoThreeWeight p l) (S.indicator lowerWeight2))
+      (γ' := degreeWeight η l j (zeroTwoThreeWeight p l) (S.indicator upperWeight))
       (fun i => is_admissible_weight_degree_weight (hb.hp.indicator3 hS) i)
       (fun i => is_admissible_weight_degree_weight (hb.hm.indicator3 hS) i)
     rw [hg.stepIntegral_eq_zero, hg.base_matrix_second_row_eq_input_coord_one] at n₂
@@ -286,7 +286,7 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
     have t₂ : rename2 τ (evenBasisForm p j 2) = evenBasisForm p j 2 := by rw [act]; funext; simp
     refine ⟨τ, by rw [act]; funext; simp, by rw [act]; funext; simp, t₂, ?_⟩
     have K : fibreInterp p (zeroTwoThreePoints p) (fun _ => l.toNNReal • partitionValue W (evenBasisForm p j 2)) (6 : ZMod p) =
-        residue_zero_iff_exists_nsmul p l • partitionValue W (evenBasisForm p j 2) := by
+        zeroTwoThreeWeight p l • partitionValue W (evenBasisForm p j 2) := by
       let B := coordinateExpansion evenEmbedding (1 : LinearGroup p j) 2
       have top : B.top W = partitionValue W (evenBasisForm p j 2) := (coordinate_expansion_is_even_linear_form 1 2).top
       have := support_fiber_add_smul p ((zeroTwoThreePoints p).map (embed2 p)) (fun _ => (0 : W.M.F))
@@ -298,7 +298,7 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
     have box := hx.fibre_interp_shifted_step_box_of_indep h hG hE (zeroTwoThreePoints p) ind (fun _ => l.toNNReal • partitionValue W (evenBasisForm p j 2))
       (fun _ _ => (stabilizer_fixed_closed_subcone _).1.smul _ _ (partitionElement_fixedByStabilizer hTwoNondeg.1)) (6 : ZMod p)
     rw [K] at box
-    rw [box_comm (residue_zero_iff_exists_nsmul p l • _), ← box, smul_fibre_interp]
+    rw [box_comm (zeroTwoThreeWeight p l • _), ← box, smul_fibre_interp]
     exact congrArg (fibreInterp p (zeroTwoThreePoints p) · _) (funext (smul_shifted_step_box_partition_eq_self hx.symmetric2 hy.symmetric2 hx.le hy.le
       (nondegenerate_pair_iff.2 ⟨hE, hTwoNondeg, ind⟩) (by rw [act, S0]; funext; simp)
       (by rw [act, S1]; funext; simp) t₂))

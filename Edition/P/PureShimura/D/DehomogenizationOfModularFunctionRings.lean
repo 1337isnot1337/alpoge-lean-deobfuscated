@@ -31,7 +31,7 @@ theorem extendedDegree_of_mul (n : f' ≠ 0) (h' : T.extendedDegree j' f') (h : 
   rwa [e, Polynomial.coeff_monomial_same] at this
 theorem iota_ne_zero (n : f ≠ 0) : T.ι f ≠ 0 := (map_ne_zero_iff _ iota_injective).2 n
 theorem ne_zero_of_ev_ne_zero (n : T.ev x f ≠ 0) : f ≠ 0 := fun e => n (by rw [e, map_zero])
-theorem mem_fixed_bot2 (f : T.R) : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun g m => by rw [Subgroup.mem_bot.1 m, map_one]; rfl
+theorem mem_fixed_bot2 (f : T.R) : f ∈ T.fixedPoints ⊥ := fun g m => by rw [Subgroup.mem_bot.1 m, map_one]; rfl
 theorem rescaleUnit (a : T.F) : ∃ j p q, T.extendedDegree j p ∧ T.extendedDegree j q ∧ q ≠ 0 ∧ T.φ a * T.ι q = T.ι p := by
   obtain ⟨j, p, q, u, v, w⟩ := (T.mem_const_range_iff _).1 ⟨a, rfl⟩
   by_cases c : q = 0

@@ -121,7 +121,7 @@ theorem assemble_secondary_height_bound (hUniformization8 : AnalyticUniformizati
   have hValLtOne := fun i γ => hValLtCase i γ 1
   simp only [pow_one] at hValLtOne
   let 𝓗 : Fin k → MatrixFamily (g + r) ℤ → Prop := fun i a => place.valuation ((β i u₀).2 I.z) < 1 ∧ ∃ γ', IsCongruentUpToUnit l t.isLeft a
-    (transformedAction ρ (κ i) (R i) γ' t) ∧ first_height_le_second_height (l ^ n₀) 𝔲 (principalSymmetricBlock false s.2.1) (principalSymmetricBlock true s.2.1) t (transformedAction ρ (κ i) (R i) γ' t)
+    (transformedAction ρ (κ i) (R i) γ' t) ∧ CaseMatrixCondition (l ^ n₀) 𝔲 (principalSymmetricBlock false s.2.1) (principalSymmetricBlock true s.2.1) t (transformedAction ρ (κ i) (R i) γ' t)
   have hMono : ∀ i a b, IsCongruentUpToUnit l t.isLeft a b → 𝓗 i b → 𝓗 i a := fun i a b h ⟨h1, γ', h2, h3⟩ => ⟨h1, γ', packed_stages_trans h h2, h3⟩
   choose 𝓑 hIff6 using fun i => Siegel2.uniformHeightOrSubspace.exists_finset_iff fun ι : G.K l T ξ →ₐ[baseKernel T] 𝕃 => ∃ s' : 𝕃 ≃ₐ[baseKernel T] 𝕃,
     (∀ a : G.K l T ξ, s' a ∈ place.comap G.j ↔ ι a ∈ place.comap G.j) ∧ (place.comap G.j).valuation (s' (ξ I.z)) < 1 ∧
@@ -274,7 +274,7 @@ theorem relation_valuation_bound (hPrimary : FrobeniusProjectiveFiltration.Expli
     X ^ c ≤ Z → M ≤ X → depth4 𝔲 → Module.finrank ℚ (beta2 𝔲 T₁) = Module.finrank ℚ (beta2 𝔲 T₂) → SegmentOutputs 𝔲 (X ^ c) B T₁ T₂ t ∨
     LaurentPoly k (fun O => (∀ i, (y i : ℂ) ∈ O) ∧ O.valuation (y I.z : ℂ) < 1 ∧ ∀ O' : ValuationSubring ℂ,
       O'.comap (algebraMap k ℂ) = O.comap (algebraMap k ℂ) → ∀ l n : ℕ, l.Prime → X < l → 0 < n →
-        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (first_height_le_second_height (l ^ n) 𝔲 T₁ T₂ t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T₁)
+        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (CaseMatrixCondition (l ^ n) 𝔲 T₁ T₂ t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T₁)
           (hom_isSaturated_mono (l ^ n) c₀ T₂) O' t) (ht y / X + X ^ c) := by
   classical
   obtain ⟨C, c2, hCLeE, hCLower, hCanonical⟩ := hCanonical g r M m n lv R₀ hB₀ hg₀ hr₀ hMLe19 hm₀ hn₀ hParams20

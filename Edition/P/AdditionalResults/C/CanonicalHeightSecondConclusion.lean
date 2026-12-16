@@ -53,15 +53,15 @@ theorem CanonicalHeights2.P.snd (period_matrices_of_integral_pairing : Canonical
   refine ⟨X, fun a => Y (hasCompatibleGaloisLift a), fun a => (congrArg s.j (hXYInverse _)).trans (hl a), fun v => ⟨Y v, hXYInverse v⟩, fun σ fx => ?_⟩
   obtain ⟨γ, hγ⟩ := upper_companion s.k s.e fx
   have k : ∀ z ∈ K, σ (s.e z) = s.e z := fun z o => fx ⟨z, s.le o⟩
-  have v1 : ∀ b b', IsConjugateProportional σ (Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W b) (Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W b') ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
+  have v1 : ∀ b b', IsConjugateProportional σ (Transcendence.K.scaledTranslatedThetaChar 4 s.W b) (Transcendence.K.scaledTranslatedThetaChar 4 s.W b') ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
     rw [hPeriodSg.shifted_eq_exp_smul, hPeriodSg.shifted_eq_exp_smul]
     exact conjProportional_smul_iff (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
-  have lv : levelFourTheta s.W = Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W := funext fun b => funext fun i => PeriodLatticeRealization.trivialAbelianVariety_eq_translate hPeriodSg.1 4 _ i
+  have lv : levelFourTheta s.W = Transcendence.K.scaledTranslatedThetaChar 4 s.W := funext fun b => funext fun i => PeriodLatticeRealization.trivialAbelianVariety_eq_translate hPeriodSg.1 4 _ i
   have v2 : ∀ b b', ValuesConjugate (levelFourTheta s.W) σ b b' ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
     rw [lv]
     exact v1 b b'
   have v3 : ∀ b b', NonzeroScalarProportional (levelThetaCoord 4 s.ε s.θ b') (γ ∘ levelThetaCoord 4 s.ε s.θ b) → IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor b'))) := fun b b' o => by
-    have e : ∀ b, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W (withTensor b) = s.κ • (s.e ∘ levelThetaCoord 4 s.ε s.θ b) := fun b => funext (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value s.hFinMod b)
+    have e : ∀ b, Transcendence.K.scaledTranslatedThetaChar 4 s.W (withTensor b) = s.κ • (s.e ∘ levelThetaCoord 4 s.ε s.θ b) := fun b => funext (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value s.hFinMod b)
     have hKappaNeZero : s.κ ≠ 0 := left_ne_zero_of_smul ((e b).symm.trans_ne ((level_four_addition_law hPeriodSg).ne _))
     rw [← v1, e, e, conjProportional_smul_iff hKappaNeZero hKappaNeZero]
     exact curve_valuation_ratio_cases hγ o

@@ -199,7 +199,7 @@ theorem lambda_bounds_hold (_o : Hypotheses) : Siegel2.AnalyticUniformization.hL
   Siegel2.AnalyticUniformization.siegel_action_properties
 theorem analytic_uniformization_step (_o : Hypotheses) : Siegel2.AnalyticUniformization.RealSpanLieClosure :=
   Siegel2.AnalyticUniformization.span_closed_bracket_and_symplectic
-theorem torsion_values_input (_o : Hypotheses) : Siegel2.AnalyticUniformization.torsion_values_of_inputs2 :=
+theorem torsion_values_input (_o : Hypotheses) : Siegel2.AnalyticUniformization.CommutatorStabilityPropagationFromInputs :=
   Siegel2.AnalyticUniformization.lie_condition_propagates_along_arc
 theorem one_le_j (_o : Hypotheses) : Siegel2.AnalyticUniformization.hOneLeJ :=
   Siegel2.AnalyticUniformization.complex_structure_of_siegel_point
@@ -385,7 +385,7 @@ theorem analytic_uniformization_convergence (_o : Hypotheses) : Siegel2.Analytic
   Siegel2.AnalyticUniformization.local_matrix_bound_holds
 theorem analytic_uniformization_estimate_step (_o : Hypotheses) : Siegel2.AnalyticUniformization.normSliceDecomposition :=
   Siegel2.AnalyticUniformization.evaluation_rank_bound_proof
-theorem uniformization_discreteness_fact (_o : Hypotheses) : Siegel2.AnalyticUniformization.modular_relation_of_countable_zeros :=
+theorem uniformization_discreteness_fact (_o : Hypotheses) : Siegel2.AnalyticUniformization.CoverInertConjugateImplication :=
   Siegel2.AnalyticUniformization.local_core_holds
 theorem algebraic_size_bounds_input (_o : Hypotheses) : Siegel2.AnalyticUniformization.hMulLe17 :=
   Siegel2.AnalyticUniformization.algebraic_size_bounds_holds2
@@ -631,7 +631,7 @@ theorem height_bridge_frame_statement (o : Hypotheses) : Siegel2.F.GaloisTransit
   Siegel2.F.complex_automorphism_toolkit (base_frame_input o)
 theorem key_consistency (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.galoisClosedDescent :=
   Siegel2.IsKeyConsistent.galois_fixed_locus_defined_over (height_bridge_frame_statement o)
-theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ten_pow_eight_le_T :=
+theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ThetaGaloisTransportAndAlgebraicity :=
   Siegel2.AnalyticInputs2.main_bound_of_component_statements (assembly_closing_statement o) (theta_translation_level_monotone2 o) (inertia_finiteness3 o) (height_bridge_frame_statement o)
 theorem uniform_height_key_assembly (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ThetaEquations :=
   Siegel2.IsKeyConsistent.theta_bound_of_descent (key_consistency o) (ten_pow_eight_le_T_holds o)
@@ -725,7 +725,7 @@ theorem isometry_congruent_identity_mod_four (_o : Hypotheses) : ThetaMatrixArit
   ThetaMatrixArithmetic.hAtZero3
 theorem dyadic_theta_distance (o : Hypotheses) : Siegel2.hErrorNonneg2.HodgeDecomposition :=
   Siegel2.hErrorNonneg2.complex_rho_grade_two_blocks (coeff_norm_holds o) (galois_inverse_commutant o) (isometry_congruent_identity_mod_four o)
-theorem d_one_le_d (o : Hypotheses) : Siegel2.hErrorNonneg2.D_one_le_D :=
+theorem d_one_le_d (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaHolomorphicAtIdentity :=
   Siegel2.hErrorNonneg2.dist2 (coeff_norm_holds o)
 theorem theta_standard_rational2 (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaStandardAndRational :=
   Siegel2.hErrorNonneg2.theta_standard_rational (coeff_norm_holds o) (atypical_branch o) (d_one_le_d o)

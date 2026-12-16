@@ -12,14 +12,14 @@ namespace PureShimura2.normProduct
 open Matrix
 
 variable {p : ℕ} [Fact p.Prime] (v : Place2 p) {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {M : ℕ}
-def PreservesIntegralityOnKernel (D : Datum2) (α : SquareMatrix D.n ℚ) : Prop := ∀ x : Vec2 D.n ℂ, (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) → ((∀ i, x i ∈ v.V) ↔ ∀ i, (criterion_of_coordinate_denominators α *ᵥ x) i ∈ v.V)
+def PreservesIntegralityOnKernel (D : Datum2) (α : SquareMatrix D.n ℚ) : Prop := ∀ x : Vec2 D.n ℂ, (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) → ((∀ i, x i ∈ v.V) ↔ ∀ i, (ratMatrixToComplex α *ᵥ x) i ∈ v.V)
 def SchemeClass (D : Datum2) (M j : ℕ) (o : Prop) (α₀ : SquareMatrix D.n ℚ) : Set (SquareMatrix D.n ℚ) := {α | IsBoundedIsogeny D D (p ^ j) α ∧ Eqv p M α α₀ ∧ (o → PreservesIntegralityOnKernel v D α)}
 variable {v} (a a' : GaussianRayAgreement v C s M)
 structure BoxTagIndex (𝓗 : Set (SquareMatrix D.n ℚ)) (B : Type) [CommRing B] (ι : a.R →+* B) (ι' : a'.R →+* B) (ω : B) (ζ : v.V) (e : ℕ)
     (c : SquareMatrix s.N B) : Prop where
   fin : (ι.range ⊔ ι'.range).subtype.Finite ∧ ∃ q : ℕ, q.Coprime p ∧ ω ^ q = 1 ∧ ζ ^ q = 1
   periodPoints2 : ∀ x x' (Γ : SquareMatrix s.N ℂ), (∃ z : B →+* v.V, z ω = ζ ∧ z.comp ι = x ∧ z.comp ι' = x' ∧ Γ = c.map fun b => (z b : ℂ)) ↔
-    ∃ α ∈ 𝓗, ∃ y E E', a.On2 x y E ∧ a'.On2 x' (translateWitt α y) E' ∧ (p : ℂ) ^ e • (E' * criterion_of_coordinate_denominators α) = Γ * E
+    ∃ α ∈ 𝓗, ∃ y E E', a.On2 x y E ∧ a'.On2 x' (translateWitt α y) E' ∧ (p : ℂ) ^ e • (E' * ratMatrixToComplex α) = Γ * E
   lie : isWeightTriangular c ∧ isScaledLieCompatible s ((p : B) ^ e) c
   shiftDerivation : ∀ i, ∃ (k : ℕ) (d : Derivation ℤ B B), (∀ f, d (ι f) = p ^ k * ι (a.d i f)) ∧
     (∀ f, d (ι' f) = ∑ j, ι' (a'.d j f) * d (ι' (a'.t j))) ∧ c.map d + c * ad s.L B ((p : B) ^ k • fun r => ι (a.A i r)) =

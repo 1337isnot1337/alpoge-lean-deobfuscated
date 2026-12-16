@@ -180,7 +180,7 @@ theorem exists_height_bound_reduction (sp : ComplexStructureAlgebraicBound) (n :
       (up t (Nat.cast_nonneg _) T1 1))) c.cast_nonneg).trans ((doubleCoverPoly _ _ t).trans (pow_le_pow_of_le6 t (by omega))))
 theorem height_bound_of_coordinate_selection (gatherAt : Siegel2.AdaptedPolynomialBasis) (nu : NumericalBounds) (hRate3 : boundedBasisAndDisplacement) (periodInput2 : boundedIntegralKernelStatement) (sp : ComplexStructureAlgebraicBound) : UniformInLevel fun c q D _ l r τ B => ∃ m V R, residualTerm2 l r m V R ∧
     ∀ (Z : ℕ) (T : ℝ), (B + Z + 2) ^ c ≤ T → (2 ≤ T ∧ m ≤ T ∧ B + q ≤ T) ∧ ∀ y ∈ IsTrivialOn D (realSquareMatrix l), SubFamily D Z y → ∃ P δ, ReducedPositionData D τ y T P δ ∧
-      Condition T P.1 P⁻¹.1 (scaling_zero_iff_components D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
+      Condition T P.1 P⁻¹.1 (iSmulAd D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
   obtain ⟨c, reduction_statement⟩ := reduction_statement gatherAt hRate3 n g q
   obtain ⟨c', tr⟩ := tor nu periodInput2 n
   obtain ⟨c₁, sp⟩ := exists_height_bound_reduction sp (n + (g + g))
@@ -204,7 +204,7 @@ theorem height_bound_of_coordinate_selection (gatherAt : Siegel2.AdaptedPolynomi
   have cs := (nu D n1 y hy.1 y hy.1).2.2.2.2.2.2.2
   refine ⟨P, δ, reduction_statement.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.hErrorNonneg2.T.inv_mul2 δ) hTauWitnessSpec
     (by rw [pow_three, tauWitness, mul_neg_one]) u1 fun A a => ⟨fun i j => ?_, (hLeMul3 A a).2.2.2, ?_⟩)⟩
-  · rw [scaling_zero_iff_components, ad_complexify]
+  · rw [iSmulAd, ad_complexify]
     refine hMatrixBound (sp _ _ _ (ad D.L ℤ '' U) _ _ _ (by simp; omega) t' P.mul_inv (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
       (Submodule.mem_comap (f := adLinear D.L ℝ).1 (Submodule.span_le.2 ?_ u.1)) ?_)
     · rintro _ ⟨a, m, rfl⟩
@@ -296,17 +296,17 @@ theorem admissibility_along_disc {e : ℕ} (t : 2 ≤ T) (c : Fintype.card ι �
     rw [map_mul, map_mul, ← Matrix.mul_assoc, Siegel2.GaloisActionOnDomainPoints.intToComplex_transpose, ← conjTranspose_intToComplex, ← conjTranspose_mul, intToComplex_mul_cancel p, Matrix.mul_assoc]))
 end
 theorem exists_kernel_basis (h : ApproximableFamily D l r τ B q) {m V R} (z : residualTerm2 l r m V R) (hx : x ∈ IsTrivialOn D (realSquareMatrix l)) {P δ} (k : ReducedPositionData D τ x T P δ)
-    (s : Condition T P.1 P⁻¹.1 (scaling_zero_iff_components D.L (permutationTags x))) (t : 2 ≤ T) (t1 : D.n ≤ T) (t2 : m ≤ T) (hEstimate13 : B + q ≤ T) : ∃ Ξ : SquareMatrix D.n ℂ,
+    (s : Condition T P.1 P⁻¹.1 (iSmulAd D.L (permutationTags x))) (t : 2 ≤ T) (t1 : D.n ≤ T) (t2 : m ≤ T) (hEstimate13 : B + q ≤ T) : ∃ Ξ : SquareMatrix D.n ℂ,
       (∀ ξ, (padded_tensor_map_iff l *ᵥ ξ = ξ ∧ D.pm x *ᵥ ξ = ξ) ↔ ∃ a, Ξ *ᵥ a = ξ) ∧ (∀ a : Vec2 D.n ℕ, IsSeparatelyHolomorphic algebraicIntegers (D.e2 (Ξ *ᵥ fun i => a i))) ∧
       ∀ i, matrixTracedHeight T 8 (intToComplex δ.1 * coordinateLinearMap r (Ξᵀ i) * intToComplex δ⁻¹.1) := by
   obtain ⟨d, d0, a⟩ := consequence_of_common_and_shared s P.mul_inv
   replace a := (a T le_rfl t (by simpa using t1)).2
-  have e : intToComplex V * (intToComplex P.1 * ((2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (scaling_zero_iff_components D.L (permutationTags x)) * intToComplex P.1))) =
+  have e : intToComplex V * (intToComplex P.1 * ((2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (iSmulAd D.L (permutationTags x)) * intToComplex P.1))) =
       (2 * d ^ 2 * m : ℂ) • ((1 + padded_tensor_map_iff l) * D.pm x * intToComplex P.1) := by
     rw [mul_smul_comm, mul_assoc, intToComplex_mul_cancel P.mul_inv, ← pm_eq_lowerProj, ← Siegel2.GaloisActionOnDomainPoints.ofReal_realMatrix V, show Siegel2.GaloisActionOnDomainPoints.realSquareMatrix V = _ from z.hV, Nat.cast_smul_eq_nsmul,
       map_nsmul, map_add, map_one, ← Nat.cast_smul_eq_nsmul ℂ, smul_mul_smul_comm, mul_comm (m : ℂ), mul_assoc (1 + padded_tensor_map_iff l)]
     rfl
-  generalize (2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (scaling_zero_iff_components D.L (permutationTags x)) * intToComplex P.1) = Y at a e
+  generalize (2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (iSmulAd D.L (permutationTags x)) * intToComplex P.1) = Y at a e
   have c := (isIntertwiner h).pm (m := D.mem) (m' := D.mem) x
   have routing_lower_bound := (isIntertwiner h).map_ofReal_mul_inv_eq_one
   have alpha_add_three_le_two_pow_I_two := lowerProj_idempotent (mem_periods_of_mem_domain hx.1)

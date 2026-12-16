@@ -127,7 +127,7 @@ theorem weight_cut_withinBounds (h : satisfiesStageHypotheses T s m) {ω : T.ι 
 
 theorem threshold_datum_withinBounds (h : satisfiesStageHypotheses T s m) {y : CoordinateFamily T} {U : Finset T.ι} {θ : ℝ} (hU : U.Nonempty) (hThetaNonneg21 : 0 ≤ θ)
     (hθ : θ ≤ T.k) (hy : y.2 = false → y.1 ∈ T.small) :
-    FieldInequalityAt.withinBounds T m (G.InfiniteDepthScaling.controlled_approx_of_same_point (V := CoordinateFamily T) T.dep s y U θ) := by
+    FieldInequalityAt.withinBounds T m (G.InfiniteDepthScaling.slotSubsetStageDatum (V := CoordinateFamily T) T.dep s y U θ) := by
   unfold FieldInequalityAt.withinBounds
   obtain ⟨l, hl⟩ := hU
   obtain ⟨β, hβ⟩ := exists_representative_of_blocks h.wf l

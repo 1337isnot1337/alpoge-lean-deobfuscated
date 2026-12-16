@@ -20,7 +20,7 @@ variable (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] (N : Finset (One
 
 theorem interp_inv_pow_smul_eq_frobenius [DecidableEq (OnePoint K)] {M : FiniteRankModel.{0} K} (w : OnePoint K → TriBits M) (e : ℕ) :
     supportFiberLimit p N (fun v => ((p : ℝ≥0) ^ e)⁻¹ • w v) s =
-      ((p : ℝ≥0) ^ e)⁻¹ • supportFiberLimit p (N.image (exists_root_of_pow_eq p e)) (fun v => w ((FrobeniusData.iterateFrobenius2 K p).up e v)) (exists_root_of_pow_eq p e s) := by
+      ((p : ℝ≥0) ^ e)⁻¹ • supportFiberLimit p (N.image (invFrobeniusPow p e)) (fun v => w ((FrobeniusData.iterateFrobenius2 K p).up e v)) (invFrobeniusPow p e s) := by
   have hq : ((p : ℝ≥0) ^ e) ≠ 0 := pow_ne_zero _ (NeZero.ne _)
   have h := supportFiberLimit_frobenius p N (fun v => ((p : ℝ≥0) ^ e)⁻¹ • w v) s e
   simp only [smul_smul, mul_inv_cancel₀ hq, one_smul] at h

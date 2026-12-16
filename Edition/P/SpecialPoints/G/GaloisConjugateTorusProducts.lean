@@ -24,7 +24,7 @@ variable {D : Datum2} {y : Vec2 D.n ℝ} {a : ℂ} {M M' N : SquareMatrix D.n �
 theorem map_matrix_smul2 (σ : ℂ ≃+* ℂ) (a : ℂ) (M : SquareMatrix D.n ℂ) : σ.mapMatrix (a • M) = σ a • σ.mapMatrix M := Matrix.ext fun _ _ => map_mul σ _ _
 variable (D y) in
 def J (σ : ℂ ≃+* ℂ) : SquareMatrix D.n ℂ := ad D.L ℂ (σ ∘ permutationTags y)
-theorem mapMatrix_ad_eq_smul_J (σ : ℂ ≃+* ℂ) : σ.mapMatrix (scaling_zero_iff_components D.L (permutationTags y)) = σ I • J D y σ :=
+theorem mapMatrix_ad_eq_smul_J (σ : ℂ ≃+* ℂ) : σ.mapMatrix (iSmulAd D.L (permutationTags y)) = σ I • J D y σ :=
   (map_matrix_smul2 σ _ _).trans (congrArg (σ I • ·) (ad_map_ringHom σ.toRingHom (permutationTags y)))
 theorem IsLowFixingSymplectic (σ : ℂ ≃+* ℂ) : σ.mapMatrix (D.bracket2 y) = (2 : ℂ)⁻¹ • (σ I • J D y σ * σ I • J D y σ - σ I • J D y σ) ∧
     σ.mapMatrix (D.pm y) = (2 : ℂ)⁻¹ • (σ I • J D y σ + σ I • J D y σ * σ I • J D y σ) := by
@@ -142,7 +142,7 @@ theorem hProd5 (idealUnit : Siegel2.F.domainAutomorphismProperties) (gp : hPowDi
       (map_mul σ.mapMatrix _ _).symm.trans ((congrArg _ (scaledProfile_isAut_inverse c.1 a0).2).trans (map_one _))]
     exact (Matrix.map_one _ Rat.cast_zero Rat.cast_one).symm))
   have hProdOne : g' * g' * (g * g) = 1 := by rw [mul_assoc, ← mul_assoc g' g, u, one_mul, u]
-  have q : scaleFactor5.criterion_of_coordinate_denominators D (g * g) = g.map Rat.cast * g.map Rat.cast := (Matrix.ext fun _ _ => ofReal_ratCast _).trans (mm g g)
+  have q : scaleFactor5.ratMatrixToComplex D (g * g) = g.map Rat.cast * g.map Rat.cast := (Matrix.ext fun _ _ => ofReal_ratCast _).trans (mm g g)
   have fx : ∀ x : Vec2 D.n ℝ, (∀ σ, J D y σ *ᵥ permutationTags x = 0) → W.reindexRat (g * g) x = x := fun x h => funext fun i => ofReal_injective
     (congrFun (show permutationTags (W.reindexRat (g * g) x) = permutationTags x from (complexify_mulVec2 _ x).trans ((congrArg (· *ᵥ permutationTags x) q).trans
       (by rw [← mulVec_mulVec, e, perm_apply_eq_of_fixes_torsion h, perm_apply_eq_of_fixes_torsion h]))) i)
@@ -199,7 +199,7 @@ theorem size (s : isBoundedDatum D R) (h : hasBoundedCoords ℝ R y) (k : flagWe
   have h0 : EntrywiseScaledBound2 R.factorial (1 + 1 + 1) (ad D.L ℂ (permutationTags y)) := fun i j => by
     simp only [ad, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_apply]
     exact .sum2 ((Fintype.card_fin _).trans_le n') fun k => (factorial_bound_of_height_bound b (coord_bounded_of_bounded_real h k)).mul (factorial_bound_of_height_bound b (of_int_cast_abs_le (s.2.1.2 k i j) (by omega)))
-  have h1 : EntrywiseScaledBound2 R.factorial 4 (scaling_zero_iff_components D.L (permutationTags y)) := (EntrywiseScaledBound2.smul (factorial_bound_of_height_bound b (height_bound_imaginary_unit b)) h0 :)
+  have h1 : EntrywiseScaledBound2 R.factorial 4 (iSmulAd D.L (permutationTags y)) := (EntrywiseScaledBound2.smul (factorial_bound_of_height_bound b (height_bound_imaginary_unit b)) h0 :)
   have h2 := factorial_bound_of_height_bound b (algebraic_height_properties R _ (of_int_cast_abs_le (c := 2) (by rw [abs_two]; omega) (by omega))).2.2.1
   rw [Int.cast_ofNat] at h2
   have p : EntrywiseScaledBound2 R.factorial 15 (D.bracket2 y) := by rw [upperProj_eq]; exact (EntrywiseScaledBound2.smul h2 ((h1.mul n' h1).sub2 o h1) :)

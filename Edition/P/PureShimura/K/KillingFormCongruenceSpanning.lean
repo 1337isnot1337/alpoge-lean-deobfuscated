@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.KillingCongruence
 open Matrix PureShimura2.L PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators affineLineGrading)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex affineLineGrading)
 
 section
 variable {n : ℕ} {L : LieLattice2 n} {R R' : Type} [CommRing R] [CommRing R']
@@ -249,7 +249,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
     rw [← sub_eq_zero, ← sub_mul, ← map_sub, hMulZeroIff]
     intro r r'
     have := o (fun k => P k r') (fun k => (P k r').2) (fun y hy => funext fun k => congrFun₂ (hScalarsFormula y hy) k r') r
-    rwa [← map_sub, show criterion_of_coordinate_denominators (intCastMatrix3 ℚ (A - B)) = intCastMatrix3 ℂ (A - B) from map_intCast_matrix (Rat.castHom ℂ) _] at this
+    rwa [← map_sub, show ratMatrixToComplex (intCastMatrix3 ℚ (A - B)) = intCastMatrix3 ℂ (A - B) from map_intCast_matrix (Rat.castHom ℂ) _] at this
   have up : ∀ B, intCastMatrix3 ℂ B * v.V.subtype.mapMatrix P = v.V.subtype.mapMatrix P * intCastMatrix3 ℂ B → intCastMatrix3 _ B * P = P * intCastMatrix3 _ B := fun B h =>
     Matrix.map_injective v.V.subtype_injective (show v.V.subtype.mapMatrix _ = v.V.subtype.mapMatrix _ by rwa [map_mul, map_mul, map_intCast_matrix])
   have hCommute : ∀ B, intCastMatrix3 ℂ B * v.V.subtype.mapMatrix P = v.V.subtype.mapMatrix P * intCastMatrix3 ℂ B → intCastMatrix3 _ B * q.mapMatrix P = q.mapMatrix P * intCastMatrix3 _ B :=
@@ -283,7 +283,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
   rw [map_sub, sub_mulVec, Pi.sub_apply] at y'
   refine ⟨_, sub_mem (neg_mem (mul_mem hSSpec (sum_mem (t := Finset.univ) fun r _ => mul_mem (hMemV7 r) (xV r))))
     (sum_mem (t := Finset.univ) fun r _ => mul_mem (intCast_mem _ (B r)) (xV r)), ?_⟩
-  rw [show criterion_of_coordinate_denominators (δ - queryKey (u (p ^ j))) = (Rat.castHom ℂ).mapMatrix δ - intCastMatrix3 ℂ (u (p ^ j)) from (map_sub (Rat.castHom ℂ).mapMatrix _ _).trans
+  rw [show ratMatrixToComplex (δ - queryKey (u (p ^ j))) = (Rat.castHom ℂ).mapMatrix δ - intCastMatrix3 ℂ (u (p ^ j)) from (map_sub (Rat.castHom ℂ).mapMatrix _ _).trans
     (congrArg _ (map_intCast_matrix (Rat.castHom ℂ) _)), sub_mulVec, Pi.sub_apply]
   have C0 := Int.cast_ne_zero (α := ℂ).2 C0
   generalize ((c * (p ^ i : ℕ) * (p ^ i : ℕ) * (killingMatrix2 D.L ℤ).det * (p ^ i : ℕ) * m : ℤ) : ℂ) = C at y C0

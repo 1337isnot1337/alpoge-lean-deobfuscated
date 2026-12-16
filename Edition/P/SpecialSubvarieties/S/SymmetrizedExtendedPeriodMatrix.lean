@@ -11,10 +11,10 @@ set_option linter.deprecated false
 noncomputable section
 namespace ZilberPink3.C.BoundedResidueBasisDegree
 open Siegel2 GrowthBounds GrowthBounds.GraphParametrization Matrix Complex Finset
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords)
 variable {g : ℕ}
 
-theorem sym_coords_of_is_symm {p : CoordinateFamily g} (h : p.IsSymm) : sym (projective_chart_result_of_embedding p) = p := Matrix.ext fun i j =>
+theorem sym_coords_of_is_symm {p : CoordinateFamily g} (h : p.IsSymm) : sym (upperTriangularCoords p) = p := Matrix.ext fun i j =>
   (le_total i j).elim (fun l => sym_norm_le _ l) fun l => (sym_symm _ i j).trans ((sym_norm_le _ l).trans (h.apply i j))
 
 theorem sym_extend_eq_blocks (τ : Point3 g) (z : Fin g → ℂ) (w : ℂ) : sym (ignoreExtra τ z w) = of fun i j =>

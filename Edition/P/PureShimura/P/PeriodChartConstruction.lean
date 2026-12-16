@@ -30,7 +30,7 @@ theorem survives (h : e = domainComplexDimension D) {b : Fin e → Vec2 D.n ℂ}
     i.fintypeLinearCombination_injective (((hMulVecComb v).symm.trans (congrArg _ q)).trans (hMulVecComb v'))) (by
       rw [Module.finrank_fin_fun, Module.finrank_fin_fun, h, ModelChartBridge.chart_dim_eq_coordinate_count cayley_param_bijection lie_domain_chart_structure c])).toContinuousLinearEquiv, hMulVecComb⟩
 theorem derivation_eq_fderiv_chart {f : Vec2 D.n ℝ → ℂ} {y : Vec2 D.n ℝ} (m : y ∈ D.X) {F : (Fin c.N → ℂ) →L[ℂ] ℂ}
-    (d : HasFDerivAt (fun v => f (c.pt v)) F (c.cd y)) (w : Fin c.N → ℂ) : posDef_succ_smul_sub_of_form_le D (c.B *ᵥ w) f y = F w := by
+    (d : HasFDerivAt (fun v => f (c.pt v)) F (c.cd y)) (w : Fin c.N → ℂ) : directionalDeriv D (c.B *ᵥ w) f y = F w := by
   have inj : Set.InjOn (D.co D.y₀) D.X := fun x hx y hy e => by
     rw [← (c.bij.2 x hx).2.1, ← (c.bij.2 y hy).2.1,
       c.op.2.2.2.1 ((c.bij.2 x hx).2.2.trans (e.trans (c.bij.2 y hy).2.2.symm))]

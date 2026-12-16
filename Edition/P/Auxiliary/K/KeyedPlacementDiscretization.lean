@@ -31,24 +31,24 @@ lemma ActiveKeysBounded.leftOutputKeys {G P : Type} [Fintype O] {c : O → Optio
   rw [output_eq_of_injective_placement hΨ c e] at ho ⊢
   exact h o' ho
 
-lemma pred_count_equiv (σ : J ≃ J) (p : J → Prop) : dist_sq_le_of_segment (fun s => p (σ s)) = dist_sq_le_of_segment p := by
-  unfold dist_sq_le_of_segment
+lemma pred_count_equiv (σ : J ≃ J) (p : J → Prop) : predCount (fun s => p (σ s)) = predCount p := by
+  unfold predCount
   exact Finset.card_equiv σ (by simp)
 
-lemma sum_pred_count_eq_prod_count {G : Type} [Fintype G] (p : G × J → Prop) : ∑ g, dist_sq_le_of_segment (fun a => p (g, a)) = dist_sq_le_of_segment p := by
-  simp only [dist_sq_le_of_segment, Finset.card_filter, Fintype.sum_prod_type]
+lemma sum_pred_count_eq_prod_count {G : Type} [Fintype G] (p : G × J → Prop) : ∑ g, predCount (fun a => p (g, a)) = predCount p := by
+  simp only [predCount, Finset.card_filter, Fintype.sum_prod_type]
 
 def replicatedKey {π : ℕ} (b : ℕ) (s : Fin B × Fin π) : Option (Fin b) → F := act2 (binaryDecode b s.1)
 
 lemma replicated_key_count_ge {π : ℕ} {γ : Fin b → F} (h : binaryEncode γ < B) :
-    π ≤ dist_sq_le_of_segment fun s : Fin B × Fin π => replicatedKey b s = act2 γ := by
+    π ≤ predCount fun s : Fin B × Fin π => replicatedKey b s = act2 γ := by
   have := Finset.card_le_card_of_injOn (s := (univ : Finset (Fin π)))
     (t := {s : Fin B × Fin π | replicatedKey b s = act2 γ}) (fun p => ((⟨binaryEncode γ, h⟩ : Fin B), p))
     (by
       intro p _
       rw [Finset.mem_coe, Finset.mem_filter]
       exact ⟨Finset.mem_univ _, congrArg act2 (eq_binaryDecode_of_encode_eq rfl).symm⟩) (by intro p _ p' _ e; simpa using e)
-  simpa [dist_sq_le_of_segment] using this
+  simpa [predCount] using this
 
 lemma active_key_injective {γ γ' : Fin b → F} (h : act2 γ = act2 γ') : γ = γ' := by
   funext t
@@ -74,8 +74,8 @@ lemma shifted_sorted_placement_bounds (h1 : ∀ k c, KeyMultiplicityBounds B q k
     {c : BinaryVector T × J → Option (Fin b) → F} (hc : ActiveKeysBounded B c) :
     (∀ g, Good (fun s => c (g, σ (fun a => c (g, a)) s)) fun a => c (g, a)) ∧ IsPartialInjection (liftedRouting φ σ (shift e m ι) c) ∧
     (∀ o, c o none = 1 → liftedRouting φ σ (shift e m ι) c o ≠ none) ∧
-    ∀ γ g, m * dist_sq_le_of_segment (fun s => leftOutputKeys (liftedRouting φ σ (shift e m ι) c) c (g, s) = act2 γ) ≤
-      ∑ j ∈ range m, dist_sq_le_of_segment (fun a => c (g - ι j, a) = act2 γ) + m * m := by
+    ∀ γ g, m * predCount (fun s => leftOutputKeys (liftedRouting φ σ (shift e m ι) c) c (g, s) = act2 γ) ≤
+      ∑ j ∈ range m, predCount (fun a => c (g - ι j, a) = act2 γ) + m * m := by
   have hg : ∀ g, Good (fun s => c (g, σ (fun a => c (g, a)) s)) fun a => c (g, a) := fun g =>
     h1 _ _ ⟨fun a => hc (g, a), fun γ _ => by dsimp only; rw [pred_count_equiv (σ fun a => c (g, a)) (fun a => c (g, a) = act2 γ)]; omega⟩
   have hEmbed := fun g => h2 _ _ (hg g)
@@ -134,14 +134,14 @@ theorem residue_zero_iff_exists_nsmul {c₁ : ℕ} (hM : HasApproximateKeyMatchi
     have hRowProp : ∀ g, Good (replicatedKey b) fun a => c2 (g, a) := by
       intro g
       refine h1 _ _ ⟨fun a => hL2 (g, a), fun γ hγ => ?_⟩
-      have hsum : ∑ g, dist_sq_le_of_segment (fun a => c0 (g, a) = act2 γ) ≤ (π + 1) * (2 ^ (T / 2) * 2 ^ (T - T / 2)) := by
+      have hsum : ∑ g, predCount (fun a => c0 (g, a) = act2 γ) ≤ (π + 1) * (2 ^ (T / 2) * 2 ^ (T - T / 2)) := by
         rw [sum_pred_count_eq_prod_count (fun o => c0 o = act2 γ), ← pow_add, show T / 2 + (T - T / 2) = T by omega]
         refine le_trans (Finset.card_le_card ?_) (hkProp ⟨binaryEncode γ, hγ⟩)
         intro o
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
         exact fun h => congrArg binaryEncode (active_key_injective h)
-      have hSplitCount := two_shift_count_le (by positivity) (by positivity) ι₁ ι₂ hι (fun g => dist_sq_le_of_segment fun a => c0 (g, a) = act2 γ)
-        (fun g => dist_sq_le_of_segment fun a => c1 (g, a) = act2 γ) (fun g => dist_sq_le_of_segment fun a => c2 (g, a) = act2 γ) hsum (fun g => n1 γ g)
+      have hSplitCount := two_shift_count_le (by positivity) (by positivity) ι₁ ι₂ hι (fun g => predCount fun a => c0 (g, a) = act2 γ)
+        (fun g => predCount fun a => c1 (g, a) = act2 γ) (fun g => predCount fun a => c2 (g, a) = act2 γ) hsum (fun g => n1 γ g)
         (fun g => hSecondBounds γ g) g
       have hP := replicated_key_count_ge (π := π) hγ
       simp only [Fintype.card_prod, Fintype.card_fin]

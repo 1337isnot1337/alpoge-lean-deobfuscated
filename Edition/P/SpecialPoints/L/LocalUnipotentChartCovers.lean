@@ -15,7 +15,7 @@ variable {D : Datum2} (idealUnit : N.domainAutomorphismProperties) {x₀ : Vec2 
   (hξ : ∀ i, D.pm x₀ *ᵥ ξ i = ξ i) (relfinrank_bounds_of_orbit_card : N.AdaptedValuationEstimates) (hM : 0 < M) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {η : ℝ}
   (hEtaPos : 0 < η) {Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ}
   (hAnalytic2 : AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ ball (D.co D.y₀ x₀) η))
-  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
+  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
     Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
 
 include hM in

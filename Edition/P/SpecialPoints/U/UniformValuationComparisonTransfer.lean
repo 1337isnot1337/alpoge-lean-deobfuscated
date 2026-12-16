@@ -64,7 +64,7 @@ theorem isBoundedIntegral_mono (h : IsBoundedIntegral m R f) (l : R ≤ R') : Is
 theorem model_condition_iff_unit_support : m.CoordinateFamily V x ↔ unitMonomialSupport m.χ V (hCrossIntegral m x) := by
   simp only [unitMonomialSupport, map_one, termModel.CoordinateFamily, ← V.valuation_le_one_iff]
   refine and_congr_right fun h => exists_congr fun c => and_congr_right' ?_
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
   exact (Finset.prod_eq_one_iff_of_le_one' fun i _ => pow_le_one₀ zero_le' (h i)).trans (forall₂_congr fun i a =>
     (pow_eq_one_iff_of_nonneg zero_le' (Finsupp.mem_support_iff.1 a)).trans (h i).ge_iff_eq.symm)
 theorem map_mem_integral_ring {m₁ : T₁.termModel} (φ : T.R →ₐ[AlgNumbers] T₁.R) (a : ∀ i, φ (m.z i) ∈ m₁.B V ⊥) (h : f ∈ m.B V ⊥) : φ f ∈ m₁.B V ⊥ :=

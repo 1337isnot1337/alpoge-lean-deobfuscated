@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius NumberField
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex)
 theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
   intro D M R sd lm hRel
   have ch := g.selectCoordinateBlock sd.1
@@ -103,7 +103,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
   obtain ⟨h2, h3, h4⟩ := h2 _ (m v.V.subtype).2
   have z0 : ((p ^ J : ℕ) : _ ⧸ Ideal.span {(p : v.V) ^ J}) = 0 := by
     rw [← map_natCast f, Nat.cast_pow]; exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self _)
-  have cm : ∀ B, Commute (v.V.subtype.mapMatrix π) (criterion_of_coordinate_denominators (intCastMatrixHom ℚ B)) → Commute (f.mapMatrix π) (intCastMatrixHom _ B) := fun B c => (m f).1 B ▸ Commute.map
+  have cm : ∀ B, Commute (v.V.subtype.mapMatrix π) (ratMatrixToComplex (intCastMatrixHom ℚ B)) → Commute (f.mapMatrix π) (intCastMatrixHom _ B) := fun B c => (m f).1 B ▸ Commute.map
     (map_injective Subtype.val_injective (show v.V.subtype.mapMatrix _ = v.V.subtype.mapMatrix _ by
       rw [map_mul, map_mul, (m _).1]; convert c.eq <;> (ext; simp))) _
   have off : ∀ α β B, IsAdapted v D J α β → intCastMatrixHom ℚ B = α - β → intCastMatrixHom _ B * f.mapMatrix π = 0 := fun α β B o e => Matrix.ext fun a b => by
@@ -114,7 +114,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
   have := k _ _ (f.mapMatrix π) (pow_pos hp.pos J) z0 (fun x => (m f).2 ▸ .sum_left _ _ _ fun k _ => (commute_intCast_ad_of_commute (h1 k).2 x).smul_left _)
     ((m f).2 ▸ .sum_left _ _ _ fun k _ => Commute.smul_left (show _ = _ by
       rw [← map_mul, ← map_mul, cast_eq_of_congr_of_char z0 (hwProp _ (h1 k).2 _ (pow_pos hp.pos J))]) _)
-    (cm _ (by rw [d2, show criterion_of_coordinate_denominators (p ^ i • β) = p ^ i • criterion_of_coordinate_denominators β from map_nsmul (Rat.castHom ℂ).mapMatrix _ β]; exact (h2 _ _ b hβ).smul_right _)) fun γ a =>
+    (cm _ (by rw [d2, show ratMatrixToComplex (p ^ i • β) = p ^ i • ratMatrixToComplex β from map_nsmul (Rat.castHom ℂ).mapMatrix _ β]; exact (h2 _ _ b hβ).smul_right _)) fun γ a =>
       ⟨cm _ (h2 _ _ (cast_integral_matrix_inv_products γ).1 ((canonical_heights_holds3 D M).2 γ ((lv _ _).1 a).1).2.2), by
         obtain ⟨d, d', e1, e2, -, e3⟩ := h J γ a
         rw [one_mul] at e3

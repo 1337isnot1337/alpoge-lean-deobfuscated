@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds
 open Siegel2 Matrix Complex MvPolynomial
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding thetaGradient)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords thetaGradient)
 open Siegel2.N (isSiegelReduced reduce2)
 open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound intStep)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -34,16 +34,16 @@ structure Good (g M b : ℕ) : Prop where
   as : AnalyticUniformizationAtLevel g M
   red : (∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, isSiegelReduced (act2 γ.1 τ)) ∧ (∀ τ : CoordinateFamily g, isSiegelReduced τ → IsReduced3 (1 / reduce2 g) τ) ∧ reduce2 g ≤ b
   base : Base g M (1 / N.reduce2 g) (admissibleFamilies g M)
-  decay : ∀ τ : CoordinateFamily g, IsReduced3 (1 / N.reduce2 g) τ → (∃ i, 1 / (b : ℝ) ≤ ‖bound_of_combined_polynomial_families M τ i‖) ∧ (∀ i, ‖bound_of_combined_polynomial_families M τ i‖ ≤ b) ∧
-    ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ b * Real.exp (-(1 / (b : ℝ) * ∑ i, (τ i i).im))
-  sz : ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
+  decay : ∀ τ : CoordinateFamily g, IsReduced3 (1 / N.reduce2 g) τ → (∃ i, 1 / (b : ℝ) ≤ ‖thetaConstantAtLevel M τ i‖) ∧ (∀ i, ‖thetaConstantAtLevel M τ i‖ ≤ b) ∧
+    ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, thetaConstantAtLevel M τ i‖ ≤ b * Real.exp (-(1 / (b : ℝ) * ∑ i, (τ i i).im))
+  sz : ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k), Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 →
     (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ b * (Module.finrank ℚ k : ℝ) ^ b * (1 + Real.log |(NumberField.discr k : ℝ)|)
   vanishing_polynomial_linear_combination : ∀ c : Option (Option (archimedeanSum g)) → LayeredIndex g M, ∃ P : MvPolynomial (Option (Option (archimedeanSum g))) ℤ, P ≠ 0 ∧ FrobeniusProjectiveFiltration.HasPermutationExpansion P b (2 ^ b) ∧
-    ∀ τ ∈ siegelProof g, ∀ s : ℂ, aeval (fun i => s * bound_of_combined_polynomial_families M τ (c i)) P = 0
+    ∀ τ ∈ siegelProof g, ∀ s : ℂ, aeval (fun i => s * thetaConstantAtLevel M τ (c i)) P = 0
   identity_intertwines : ∀ (e : Fin g → LayeredIndex g M) (c : Option (archimedeanSum g) → LayeredIndex g M), ∃ P : MvPolynomial (Option (Option (archimedeanSum g))) ℂ,
     P ≠ 0 ∧ P.totalDegree ≤ b ∧ ∀ τ ∈ siegelProof g, ∀ s : ℂ,
-      eval (fun o => o.elim (s ^ (g + 2) * hRelation3 M e τ) fun i => s * bound_of_combined_polynomial_families M τ (c i)) P = 0
+      eval (fun o => o.elim (s ^ (g + 2) * hRelation3 M e τ) fun i => s * thetaConstantAtLevel M τ (c i)) P = 0
 def unipotentGrowth : Prop := ∀ g M, 0 < M → level2 g ∣ M → Good g M (E 20 M)
 
 def projectionEntryBound (g : ℕ) (c C : ℝ) : Prop := ∀ (𝔩 : Lie g) τ N, IsReduced3 c τ → TorsionMatrixCompatibility 𝔩 τ →
@@ -86,14 +86,14 @@ structure BoundedThetaDifferentialSystem (M b : ℕ) {ν : Type} [Fintype ν] (�
   rowSchedule : ∀ i j, AdmissibleSubspaceSequence (fun _ => b) fun v => (G v * (fromBlocks 1 (-sym (v + ψ v)) 0 1 : MatrixFamily g ℂ)) i j
   alg : ∀ a, ∃ P : MvPolynomial (Option (archimedeanSum g)) ℂ, P ≠ 0 ∧ P.totalDegree ≤ b ∧
     ∀ v ∈ LevelFunction g, eval (fun o => o.elim (φ a v) fun p => ex (v p + ψ v p)) P = 0
-  bound_of_combined_polynomial_families : ∀ c, ∃ a, ∀ v ∈ LevelFunction g, s v ≠ 0 ∧ φ a v = s v * bound_of_combined_polynomial_families M (sym v) c
+  bound_of_combined_polynomial_families : ∀ c, ∃ a, ∀ v ∈ LevelFunction g, s v ≠ 0 ∧ φ a v = s v * thetaConstantAtLevel M (sym v) c
 def HasBoundedThetaDifferentialSystem (g M b : ℕ) : Prop := ∃ (ν : Type) (_ : Fintype ν) (φ : ν → Point3 g → ℂ), ∃ ψ δ G s, BoundedThetaDifferentialSystem M b φ ψ δ G s
 def ThetaSystemFromGrowthBounds : Prop := ∀ g M b, Good g M b → HasBoundedThetaDifferentialSystem g M (E 2 b)
 def HasBoundedGraphParametrization (g M b : ℕ) : Prop := ∃ (I : Type) (_ : Fintype I) (_ : DecidableEq I) (L : List (PfaffianCounting.hasGraphSizeBound I)) (K : PfaffianCounting.SchemeClass 14)
   (τ : (I → ℝ) → CoordinateFamily g) (s : ComplexFunction I), Fintype.card I ≤ b ∧
   (∀ (κ : Type) [Fintype κ] [DecidableEq κ] (e : I ↪ κ) (S : ℕ), b ≤ S → Fintype.card κ ≤ S →
     K.ok S (L.map (PfaffianCounting.pull e))) ∧ Continuous τ ∧ Function.Injective τ ∧ (∀ t, τ t ∈ siegelProof g ∧ s t ≠ 0) ∧
-  (∀ p, isSiegelReduced p → p ∈ Set.range τ) ∧ (∀ i j, ComplexDegreeBound L b fun t => τ t i j) ∧ ∀ c, ComplexDegreeBound L b fun t => s t * bound_of_combined_polynomial_families M (τ t) c
+  (∀ p, isSiegelReduced p → p ∈ Set.range τ) ∧ (∀ i j, ComplexDegreeBound L b fun t => τ t i j) ∧ ∀ c, ComplexDegreeBound L b fun t => s t * thetaConstantAtLevel M (τ t) c
 def ThreeCirclesBound : Prop := ∀ g M b, slotDegree 3 (g + 8) ≤ b → HasBoundedThetaDifferentialSystem g M b → HasBoundedGraphParametrization g M (E 1 b)
 def AnalyticCurveSelection : Prop := ∀ (κ ι : Type) [Fintype κ] (f : ι → (κ → ℂ) → ℂ) (h : (κ → ℂ) → ℂ), (∀ i, AnalyticAt ℂ (f i) 0) →
   AnalyticAt ℂ h 0 → (∃ᶠ x in nhds 0, h x ≠ 0 ∧ ∀ i, f i x = 0) → ∃ γ : ℂ → κ → ℂ, AnalyticAt ℂ γ 0 ∧ γ 0 = 0 ∧
@@ -108,10 +108,10 @@ def TracePairingDivisibilityBound : Prop := ∀ (ι : Type) [Fintype ι] [Decida
   ∀ x, ThetaMatrixArithmetic.queryKey x ∈ 𝔫 → (∀ y, ThetaMatrixArithmetic.queryKey y ∈ 𝔫 → (q : ℤ) ∣ (x * y).trace) →
     ∀ i j, (q : ℤ) ∣ ((c.factorial * δ) ^ c : ℕ) * x i j
 def BoundedThetaRatioEquations (g M b : ℕ) : Prop := ∀ c₀ : LayeredIndex g M, ∃ 𝓔 : Finset (MvPolynomial (Option (LayeredIndex g M)) ℤ),
-  (∀ f ∈ 𝓔, FrobeniusProjectiveFiltration.HasPermutationExpansion f b (2 ^ b)) ∧ (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → ∀ f ∈ 𝓔,
+  (∀ f ∈ 𝓔, FrobeniusProjectiveFiltration.HasPermutationExpansion f b (2 ^ b)) ∧ (∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 → ∀ f ∈ 𝓔,
     aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) (valueRatio M c₀ τ)) f = 0) ∧
   ∀ x : LayeredIndex g M → ℂ, (∀ f ∈ 𝓔, aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) x) f = 0) →
-    (∃ T, uniformHeightOrSubspace.IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ valueRatio M c₀ τ = x
+    (∃ T, uniformHeightOrSubspace.IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 ∧ valueRatio M c₀ τ = x
 def kernelLevelBound (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
   ∃ N, hErrorNonneg2.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def dimensionDescentStep (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k 𝔫 X, Support2 M k τ → IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ →

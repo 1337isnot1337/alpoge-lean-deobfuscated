@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' M d : ℕ} {a : GaussianRayAgreement e.w 𝒞 e.s L}
   {a' : GaussianRayAgreement e.w 𝒞 e.s L'} {η : a'.R →+* a.R} {g : GL (Fin e.s.N) a.R} {α : SquareMatrix D.n ℚ} {P P' Q : CoordinateFamily e} {b h h' : SquareMatrix e.s.N e.K}
@@ -34,7 +34,7 @@ theorem frame_base_mem_group (f : Frame2 P h b) : b ∈ FiniteGrowthAlgebra.G e.
   have := mul_mem (mul_mem m.1 (t ▸ mul_mem (mem_G_top_of_integral u) (FiniteGrowthAlgebra.T_le_G (FiniteGrowthAlgebra.torusElt_mem_T _ trivial trivial)))) (κ.inv_mem4 (frobenius_map_mem_group m.1)).2.2
   rwa [mul_assoc, mul_assoc _ _ _⁻¹, (κ.inv_mem4 (frobenius_map_mem_group m.1)).1, mul_one, ← mul_assoc, (κ.inv_mem4 m.1).1, one_mul] at this
 include red
-theorem frame_translate (f : Frame2 P h b) {θ} (m : θ ∈ e.hImageMem4) : Frame2 (P.height_properties_of_number_field_eq θ) h b := by
+theorem frame_translate (f : Frame2 P h b) {θ} (m : θ ∈ e.hImageMem4) : Frame2 (P.rightMulA θ) h b := by
   obtain ⟨k, mk, hkSpec, w⟩ := f
   obtain ⟨_, w', k', mk', rfl⟩ := (formRelation_main_properties.2 P _ b w).2.2.1 θ m
   obtain ⟨hLevel20, c, x, t, -⟩ := w

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P.M
 open Siegel2 Matrix Complex Filter Topology Siegel2.AnalyticUniformization.ThetaSummability Siegel2.AnalyticUniformization.SymCoords
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule thetaGradient thetaTerm7 ExpSeriesAnalyticity)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule thetaGradient thetaTerm7 ExpSeriesAnalyticity)
 variable {g : ℕ}
 
 abbrev ofRealVec (u : Fin g → ℝ) : sameValueAt g := fun i => u i
@@ -222,7 +222,7 @@ theorem exp_growth_properties_hold (h0 : ExpSeriesAnalyticity) : ThetaAnalyticFo
     · have := k (hDeltaBound p) (hTripleLeQuadruple p)
       simp only [Pi.add_apply, Pi.smul_apply, add_re, smul_re, smul_eq_mul]
       linarith [t (x p).re (y p).re]
-  · rw [shifted_theta_sum_eq, bound_of_combined_polynomial_families, exceptionRateNNReal]
+  · rw [shifted_theta_sum_eq, thetaConstantAtLevel, exceptionRateNNReal]
     refine tsum_congr fun n => ?_
     simp only [thetaTerm7, Pi.one_apply, one_mul, sub_eq_add_neg]
     congr 1

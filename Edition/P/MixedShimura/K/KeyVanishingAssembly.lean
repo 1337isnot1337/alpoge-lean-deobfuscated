@@ -36,7 +36,7 @@ theorem keyVanishing (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms)
     ext o; cases o <;> rfl, fun i => y₀ c (some i), by convert f2 c using 2; ext o; cases o <;> rfl⟩
   obtain ⟨T₀, t₀⟩ := sV.2.1
   have sub := MixedShimura2.ProjectiveTransfer.closed_subset_ambient sV.1
-  have ex : ∃ n, ∃ 𝔩 τ, TorsionMatrixCompatibility 𝔩 τ ∧ V ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 τ) ∧ hFinMod 𝔩 τ = n := by
+  have ex : ∃ n, ∃ 𝔩 τ, TorsionMatrixCompatibility 𝔩 τ ∧ V ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 τ) ∧ hFinMod 𝔩 τ = n := by
     obtain ⟨𝔭, -, hp⟩ := (l.hMatrixInput g r).2.1
     exact ⟨_, 𝔭, T₀, (hp _ (sub t₀)).1.left_combined_of_linear_input l, fun y hy => mem_orbit_hull _ ((hp _ (sub t₀)).2.1.ge (sub hy)), rfl⟩
   obtain ⟨𝔩, τ₀, n1, hFindSpec, sampleDegrees⟩ := Nat.find_spec ex

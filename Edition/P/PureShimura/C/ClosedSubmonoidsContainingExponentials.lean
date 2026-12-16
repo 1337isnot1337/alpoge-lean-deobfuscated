@@ -150,7 +150,7 @@ theorem locally_constant_of_kernel_vanish (gp : QuadraticFieldExtensionBound) (i
       sub_sub_cancel_left] at p2
     exact ⟨p1, p2⟩
   have hPowFixesOrthogonal : ∀ b ∈ o c, realMatrix (τ ^ (j k + 1)) *ᵥ b = b := fun b m => ad_injective D.mem (by
-    rw [show realMatrix (τ ^ (j k + 1)) = exp (ad D.L ℝ (v k)) from (map_pow (E.TorsionApproximation.criterion_of_coordinate_denominators ℝ) τ _).trans (v2 k).symm, (exp_ad_intertwines_ad _).ad_mulVec_eq_conj (exp_mul_exp_neg _),
+    rw [show realMatrix (τ ^ (j k + 1)) = exp (ad D.L ℝ (v k)) from (map_pow (E.TorsionApproximation.ratMatrixCastHom ℝ) τ _).trans (v2 k).symm, (exp_ad_intertwines_ad _).ad_mulVec_eq_conj (exp_mul_exp_neg _),
       (cm _ (by simpa [z] using (hP (v k)).2) b m).exp_left.eq, mul_assoc, exp_mul_exp_neg, mul_one])
   obtain h | h := sp.2 (Submodule.span ℚ {y | ∃ b ∈ o c, ∃ φ : ℝ →ₗ[ℚ] ℚ, y = φ ∘ b}) fun y w m => by
     refine (Submodule.span_le (p := Submodule.comap (ad D.L ℚ y).mulVecLin
@@ -167,7 +167,7 @@ theorem derivation_kernel_of_local_constancy : DerivationKernelReduction := by
   intro gp isBounded_iff2 D M τ sp M0 iso ⟨_, hx, fx⟩ hInfOrder
   have m := Submonoid.subset_closure (s := insert τ (queryKey '' D.level2 M))
   generalize Submonoid.closure (insert τ (queryKey '' D.level2 M)) = S at m ⊢
-  have e : ((S.map (E.TorsionApproximation.criterion_of_coordinate_denominators ℝ)).topologicalClosure : Set (SquareMatrix D.n ℝ)) = closure (realSquareMatrix '' S) := congrArg closure (Submonoid.coe_map _ _)
+  have e : ((S.map (E.TorsionApproximation.ratMatrixCastHom ℝ)).topologicalClosure : Set (SquareMatrix D.n ℝ)) = closure (realSquareMatrix '' S) := congrArg closure (Submonoid.coe_map _ _)
   rw [← e]
   exact locally_constant_of_kernel_vanish gp isBounded_iff2 sp M0 iso hx fx hInfOrder (Submonoid.isClosed_topologicalClosure _) (e.ge (subset_closure ⟨_, m (Set.mem_insert _ _), rfl⟩))
     fun γ g => e.ge (subset_closure ⟨_, m (Set.mem_insert_of_mem _ ⟨γ, g, rfl⟩), E.LevelThreeApproximation.ratCast_intCast_eq_cast γ⟩)

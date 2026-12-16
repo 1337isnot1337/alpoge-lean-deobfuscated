@@ -28,7 +28,7 @@ theorem isSymm_of_mem_span2 {U : Sub r} (h : ∀ S ∈ U, S.IsSymm) {S : Coordin
   | add x y _ _ a b => exact a.add b
   | smul c x _ a => exact a.smul c
 theorem exists_representation_and_projection : IsInfinitesimallySymplectic (0 : MatrixFamily g ℚ) := by simp [IsInfinitesimallySymplectic]
-def selectCoordinateBlock (S : CoordinateFamily r) (o : UpperIndex r) : ℂ := (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ S *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) / 2
+def selectCoordinateBlock (S : CoordinateFamily r) (o : UpperIndex r) : ℂ := (fun j => (pairIndicator o j : ℂ)) ⬝ᵥ S *ᵥ (fun j => (pairIndicator o j : ℂ)) / 2
 theorem co_ne_zero {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) :
     co M T ≠ 0 := fun e => let ⟨c, hc⟩ := (blockSumEmbedding.off T h).2 none; hc (congrFun e _)
 theorem analytic_at_co_comp (b1 : hBOne) {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {Φ : E → CoordinateFamily (g + r)} {w : E}
@@ -37,7 +37,7 @@ theorem analytic_at_co_comp (b1 : hBOne) {E : Type} [NormedAddCommGroup E] [Norm
   AnalyticAt.comp (g := fun T' : Fin (g + r) → Fin (g + r) → ℂ => co M (Matrix.of T') k) (f := fun w i j => Φ w i j)
     (((b1 g r).1 _ m).2.2.1 _) (analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun j => h i j)
 theorem co_none_eq_theta_constant (b1 : hBOne) {M : ℕ} {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) (c : LayeredIndex g M) :
-    co M T (none, c) = bound_of_combined_polynomial_families M (tau2 T) c := (((b1 g r).1 T h).2.2.2 M (none, c)).2
+    co M T (none, c) = thetaConstantAtLevel M (tau2 T) c := (((b1 g r).1 T h).2.2.2 M (none, c)).2
 
 variable (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms)
 include l
@@ -53,7 +53,7 @@ theorem corner_shift_mem_and_coord (b1 : hBOne) {T : CoordinateFamily (g + r)} (
 theorem block_condition_iff_decomposition {A : MatrixFamily (g + r) ℚ} : IsParabolicInfinitesimal A ↔ ∃ c a v S, IsInfinitesimallySymplectic a ∧ S.IsSymm ∧ A = toSubmodule2 c a v S :=
   ⟨fun ⟨a, c, h⟩ => ⟨-c, ((l.hML2 g r).2.1 ℚ A (-c)).1 ⟨a, by rwa [neg_neg]⟩⟩,
     fun ⟨c, h⟩ => let ⟨a, b⟩ := ((l.hML2 g r).2.1 ℚ A c).2 h; ⟨a, _, b⟩⟩
-theorem lift_isLowFixing (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (h : c.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) :=
+theorem lift_isLowFixing (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (h : c.IsSymm) : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) :=
   (((l.hOptimalInput g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, h, rfl⟩
 theorem tangentRank_invariant_under_lift {α : MatrixFamily (g + r) ℚ} (h : IsLowFixingSymplectic α) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     hFinMod (partner (rationalSymplecticAction α T)) (rationalSymplecticAction α T) = hFinMod (partner T) T ∧ ∀ T', IsAdmissibleExtension (partner T) T' → IsAdmissibleExtension (partner (rationalSymplecticAction α T)) (rationalSymplecticAction α T') := by
@@ -62,10 +62,10 @@ theorem tangentRank_invariant_under_lift {α : MatrixFamily (g + r) ℚ} (h : Is
   exact ⟨(this T hT).2.2.2, fun T' a => (this T' a.1).2.1 a⟩
 include G
 theorem lift_action_on_model (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (h : c.IsSymm) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : IsPowerProductForm g r ℝ) {s : CoordinateFamily r}
-    (hs : s.IsSymm) : rationalSymplecticAction (group_compatibility_of_lifts 1 b c) (point2 τ v s) = point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v)) := by
+    (hs : s.IsSymm) : rationalSymplecticAction (jacobiBlockMatrix 1 b c) (point2 τ v s) = point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v)) := by
   rw [((l.hSymmetricInput g r).2.1 τ hτ v s hs).2.2.2.2 1 (one_mem _) b c h, ((G.f.hLTwo g).2.2.1 τ).1,
     show toR (1 : MatrixFamily g ℚ) = 1 from Matrix.map_one _ Rat.cast_zero Rat.cast_one, Matrix.one_mul]
-theorem radius2 : ∃ 𝔯 : Lie (g + r), ∀ T ∈ siegelBlockMatrices g r, TorsionMatrixCompatibility 𝔯 T ∧ (∀ T' ∈ siegelBlockMatrices g r, tau2 T' = tau2 T → T' ∈ scheme_bound_of_auxiliary_inputs 𝔯 T) ∧
+theorem radius2 : ∃ 𝔯 : Lie (g + r), ∀ T ∈ siegelBlockMatrices g r, TorsionMatrixCompatibility 𝔯 T ∧ (∀ T' ∈ siegelBlockMatrices g r, tau2 T' = tau2 T → T' ∈ lieLocus 𝔯 T) ∧
     hFinMod (𝔯 ⊓ partner T) T + sd (tau2 T) ≤ hFinMod (partner T) T := by
   obtain ⟨𝔭, hp, hPrimeSpec⟩ := (l.hMatrixInput g r).2.1
   refine ⟨mk true ⊥ (weight_polynomial_matrix_bound 𝔭) (two_pow_mono 𝔭), fun T hT => ?_⟩
@@ -117,8 +117,8 @@ theorem taylor_domination_of_inputs (k : Inputs2) (b1 : hBOne) (blockSumEmbeddin
   obtain ⟨𝔯, hPrimeIdeal⟩ := radius2 G l (g := g) (r := r)
   have x0 := co_ne_zero (blockSumEmbedding g r M c 𝒯 hg) hT
   obtain ⟨c₀, hc⟩ := Function.ne_iff.1 x0
-  have hFieldAux := countable_ratioField F.AlgNumbers (bound_of_combined_polynomial_families M (tau2 T))
-  obtain ⟨j, hj⟩ := ((k.hRK _ _ (kerFixedField F.AlgNumbers (bound_of_combined_polynomial_families M (tau2 T))) _ _ x0 x0).1 c₀ hc _).1 le_rfl
+  have hFieldAux := countable_ratioField F.AlgNumbers (thetaConstantAtLevel M (tau2 T))
+  obtain ⟨j, hj⟩ := ((k.hRK _ _ (kerFixedField F.AlgNumbers (thetaConstantAtLevel M (tau2 T))) _ _ x0 x0).1 c₀ hc _).1 le_rfl
   have le := (hPrimeIdeal T hT).2.2
   let Y : Lie (g + r) × SubFamily g → Set (CoordinateFamily (g + r)) := fun p =>
     {x | IsAdmissibleExtension p.1 x ∧ tau2 x = act2 p.2.1 (tau2 T) ∧ co M x c₀ ≠ 0}
@@ -157,9 +157,9 @@ theorem coordinate_result_of_analytic_hypotheses (k : Inputs2) (b1 : hBOne) (blo
   obtain ⟨m₁, -, mul⟩ := (l.hMFourth g r T a.1).2.2.2 _ (lift_isLowFixing l v₀ hyPolar)
   have pβ := lift_isLowFixing l (-v₀) hyPolar.neg
   have e := mul _ pβ
-  rw [(((l.hOptimalInput g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, show group_compatibility_of_lifts (1 * 1) _ _ = group_compatibility_of_lifts 1 (0 : IsPowerProductForm g r ℚ) 0 by simp [scaledBoxBudget],
+  rw [(((l.hOptimalInput g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, show jacobiBlockMatrix (1 * 1) _ _ = jacobiBlockMatrix 1 (0 : IsPowerProductForm g r ℚ) 0 by simp [scaledBoxBudget],
     ((l.hOptimalInput g r).1 ℚ).2.1, ((G.f.hLTwo _).2.2.1 T).1] at e
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) T = T₁ at m₁ hw e
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) T = T₁ at m₁ hw e
   have am := ((l.hMatrixInput g r).2.2 T₁ m₁).1
   obtain ⟨hLieMem, -, eq, -⟩ := (l.subvarSpec g r T₁ m₁).2.2.1 _ am.2.1 (LieSubalgebra.le_normalizer _ hw)
   obtain ⟨a0, a1, a2⟩ := ((l.subvarSpec g r T₁ m₁).2.1 _ _ _ hLieMem).1.1 (eq hw ▸ am)
@@ -169,8 +169,8 @@ theorem coordinate_result_of_analytic_hypotheses (k : Inputs2) (b1 : hBOne) (blo
   rw [← e1, lift_action_on_model G l _ hyPolar.neg (τ := tau2 T₁) m₁.2 _ hSymmetricInput2] at e
   have := map_mem_closure (f := fun p : CoordinateFamily g × IsPowerProductForm g r ℝ × CoordinateFamily r =>
       point2 p.1 (p.2.1 + realMatrix (-v₀)) (p.2.2 + local_rules (realMatrix (-s₀) + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix (-v₀)) p.2.1)))
-    (t := {T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T | ∀ c₀ k, co M T' k / co M T' c₀ ∈ F.AlgNumbers}) (x := (tau2 T₁, lowerUnit T₁, hSignSq T₁))
-    (s := {x ∈ domain2 (projection_zero_of_neg_eigenvector (partner T₁)) | IsSpecialPoint x} ×ˢ (realMatrix '' weight_polynomial_matrix_bound (partner T₁)) ×ˢ {s ∈ baseChangeSubmodule ℂ (two_pow_mono (partner T₁)) | ∀ i j, s i j ∈ algebraicExPreimage})
+    (t := {T' ∈ lieLocus 𝔥 T | ∀ c₀ k, co M T' k / co M T' c₀ ∈ F.AlgNumbers}) (x := (tau2 T₁, lowerUnit T₁, hSignSq T₁))
+    (s := {x ∈ domain2 (baseBlockLieSubalgebra (partner T₁)) | IsSpecialPoint x} ×ˢ (realMatrix '' weight_polynomial_matrix_bound (partner T₁)) ×ˢ {s ∈ baseChangeSubmodule ℂ (two_pow_mono (partner T₁)) | ∀ i j, s i j ∈ algebraicExPreimage})
     ((l.hSymmetricInput g r).2.2.2.2.2.1.comp (f := fun p : CoordinateFamily g × IsPowerProductForm g r ℝ × CoordinateFamily r => (_, _, _))
       (continuous_fst.prodMk (Continuous.prodMk (by fun_prop)
         (continuous_snd.snd.add (Continuous.matrix_map (by unfold scaledBoxBudget; fun_prop) continuous_ofReal))))) ?_ ?_
@@ -211,10 +211,10 @@ theorem coordinate_result_of_analytic_hypotheses (k : Inputs2) (b1 : hBOne) (blo
   have hBetaEq := ((l.hMFourth g r _ m₄).2.2.2 _ pβ).1
   rw [lift_action_on_model G l _ hyPolar.neg cm.1 _ isSymm_zero, zero_add] at d3 hBetaEq
   have hFieldResult := total_degree_aeval_le_sq g r M c 𝒯 hg _ hBetaEq
-  rw [tau_point_to_model, show kerFixedField F.AlgNumbers (bound_of_combined_polynomial_families M τ) = F.AlgNumbers from sup_eq_left.2 (Subfield.closure_le.2 (by
+  rw [tau_point_to_model, show kerFixedField F.AlgNumbers (thetaConstantAtLevel M τ) = F.AlgNumbers from sup_eq_left.2 (Subfield.closure_le.2 (by
     rintro _ ⟨c₀, c, rfl⟩; exact (G.f.hTNonneg6 g M hg.grading_rep.1 hg.is_galois_of_algebraic_alg_closed).2 τ cm c₀ c))] at hFieldResult
   have hc : ∀ o, ex (selectCoordinateBlock s o) ∈ F.AlgNumbers := fun o => by
-    have := rat_mul_mem_algExpSet 2⁻¹ (sum_mem_algExpSet .univ fun i => rat_mul_mem_algExpSet (mul_vec_eq_of_cm_fixed_torsion o i) (sum_mem_algExpSet .univ fun j => rat_mul_mem_algExpSet (mul_vec_eq_of_cm_fixed_torsion o j) (hTripleCond i j)))
+    have := rat_mul_mem_algExpSet 2⁻¹ (sum_mem_algExpSet .univ fun i => rat_mul_mem_algExpSet (pairIndicator o i) (sum_mem_algExpSet .univ fun j => rat_mul_mem_algExpSet (pairIndicator o j) (hTripleCond i j)))
     convert this using 1
     simp only [algebraicExPreimage, Set.mem_setOf_eq, selectCoordinateBlock, dotProduct, mulVec, div_eq_inv_mul, mul_comm (s _ _)]
     simp

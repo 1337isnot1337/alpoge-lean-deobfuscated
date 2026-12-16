@@ -40,8 +40,8 @@ theorem one_le_target_order_of_fixed_zero (hFG : IsCoprime F G) (hδ : 1 ≤ pai
     omega
   have hEvalZero : G.eval 0 = 0 := by
     have h := hψ
-    change ratio_const_of_sq_eq (F.eval 0) (G.eval 0) = ((0 : K) : OnePoint K) at h
-    unfold ratio_const_of_sq_eq at h
+    change projectiveRatio (F.eval 0) (G.eval 0) = ((0 : K) : OnePoint K) at h
+    unfold projectiveRatio at h
     split_ifs at h with h0
     · exact absurd h (OnePoint.infty_ne_coe 0)
     · rcases div_eq_zero_iff.1 (OnePoint.coe_injective h) with h1 | h1

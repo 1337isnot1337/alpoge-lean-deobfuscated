@@ -18,7 +18,7 @@ namespace AuxiliaryTheory.GrowthScaleModels
 export AuxiliaryTheory.PrimeCoordinates (SampleDomain pairConsistencyIndicator Loc prob Uniform2 Indep rename2)
 abbrev finiteRenamingGroup := AuxiliaryTheory.finiteRenamingGroup CoordSlot
 noncomputable def totalVariationDistance {α : Type*} [MeasurableSpace α] (p q : Measure α) : ℝ := ⨆ A : Set α, |p.real A - q.real A|
-noncomputable def box_estimate_of_components (z : ℝ) : Measure ℤ := ProbabilityTheory.uniformOn (Set.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋)
+noncomputable def uniformExpIntervalMeasure (z : ℝ) : Measure ℤ := ProbabilityTheory.uniformOn (Set.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋)
 
 structure GrowthScale where
   U : Ultrafilter ℕ
@@ -56,7 +56,7 @@ def AdmissibleLogWidth (z : ℕ → ℝ) : Prop :=
   (∀ᶠ i in (R.U : Filter ℕ), R.logSquaredScale i ≤ z i) ∧ ∃ c < 2, ∀ᶠ i in (R.U : Filter ℕ), z i ≤ c * R.J i
 def JointBoxLaw {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (z : σ → ℕ → ℝ) : Prop :=
   (∀ α i, Loc (Z α i)) ∧ (∀ α, R.AdmissibleLogWidth (z α)) ∧
-    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α => box_estimate_of_components (z α i))
+    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α => uniformExpIntervalMeasure (z α i))
 def BoxLaw (Z : IntegerProcess) (z : ℕ → ℝ) : Prop := R.JointBoxLaw (fun _ : Unit => Z) fun _ => z
 def UniformResidues {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (Q : σ → ℕ → ℕ) : Prop :=
   R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω % Q α i)

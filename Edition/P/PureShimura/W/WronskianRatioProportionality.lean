@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
 open Matrix PureShimura2.hLtMulDivSucc.K
-open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension local_constancy_of_analytic_ring)
+open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension directionalJetDet)
 
 theorem ne_zero_and_exists_smul_of_proportional {κ : Type} {a b : κ → ℂ} {i : κ} (n : a i ≠ 0) (h : ∀ l, b l * a i = b i * a l) : a ≠ 0 ∧ ∃ s : ℂ, b = s • a :=
   ⟨fun z => n (congrFun z i), b i / a i, funext fun l => by rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff n, h]⟩
@@ -96,7 +96,7 @@ theorem lam : LambdaPowerConstancyStage := fun base pr li n => by
       rw [← mul_pow]
       exact W.CramerKernelSpan.mono (W.CramerKernelSpan.pow (ht y m i) _) ((mul_le_mul hCastLeVSq hAuxB hConstZero (by positivity)).trans (le_add_of_nonneg_left p1))⟩, hPowSpan i⟩)
     (fun y hy => (hExistsNonzero y hy).imp fun i o => ⟨pow_ne_zero _ o, fun l => mul_comm _ _⟩) ⟨x, hx, (hExistsNonzero x hx).imp fun i o => pow_ne_zero _ o⟩
-  obtain ⟨l₂, n₂, h₂⟩ := L (Fin (domainComplexDimension D + 1) → Fin r) (fun y J => local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w) (fun y J => G J y ^ w) (w * d) (by
+  obtain ⟨l₂, n₂, h₂⟩ := L (Fin (domainComplexDimension D + 1) → Fin r) (fun y J => directionalJetDet D β (fun x => z x ∘ J) y ^ w) (fun y J => G J y ^ w) (w * d) (by
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow]
       exact (pow_le_pow_left₀ (by positivity) (hCastLeV rZ) _).trans (pow_le_pow_right₀ hOneLeV (by omega))) (by omega)
     (fun J => ⟨((g1 J).pow w).mono ((mul_le_mul_of_nonneg_right (hCastLeV hWLeZ) (by unfold b1; positivity)).trans

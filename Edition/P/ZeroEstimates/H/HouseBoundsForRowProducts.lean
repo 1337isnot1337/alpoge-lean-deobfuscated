@@ -118,13 +118,13 @@ namespace Scaling3
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
-theorem generated_sections6 {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.product_le_sections e) := by
-  unfold LocalModels.Data2.product_le_sections
+theorem generated_sections6 {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.sectionSubmodule e) := by
+  unfold LocalModels.Data2.sectionSubmodule
   exact LocalModels.Determinant2.generated_iInf fun v =>
     SubmoduleModel.Generated.map _ (LocalModels.FiltrationTheory2.generated_sigma_tensor2 fun _ => (E.fin v).2 _)
 
-theorem generated_shift_span {k : ℕ} (E : h.ExpansionData k) (e e' : ℕ) : h.W.Generated (E.product_le_shiftSpan e e') := by
-  unfold LocalModels.Data2.product_le_shiftSpan
+theorem generated_shift_span {k : ℕ} (E : h.ExpansionData k) (e e' : ℕ) : h.W.Generated (E.shiftSpan e e') := by
+  unfold LocalModels.Data2.shiftSpan
   rw [← Finset.sup_univ_eq_iSup]
   refine Finset.sup_induction (SubmoduleModel.Generated.bot _) (fun _ h1 _ h2 => SubmoduleModel.Generated.sup h1 h2) ?_
   intro i _
@@ -146,16 +146,16 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 
 open Scaling3 in
 theorem exists_score_bound_by_shift_span : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (e : ℕ), 1 ≤ e → e ≤ 2 * E.degree2 →
-    -h.normalizedDegreeScore (E.product_le_saturatedFamily e e) ≤ -h.normalizedDegreeScore (E.product_le_shiftSpan e (e + 2 * E.degree2)) + scaledExpansionCost h c E 1 := by
+    -h.normalizedDegreeScore (E.shiftPreimageFamily e e) ≤ -h.normalizedDegreeScore (E.shiftSpan e (e + 2 * E.degree2)) + scaledExpansionCost h c E 1 := by
   obtain ⟨regConstant, hOneLeRegConstant, hreg⟩ := ExpansionBounds2.exists_coord_matrix_entry_bound h
   have hLogConstNonneg : 0 ≤ Real.log regConstant := Real.log_nonneg hOneLeRegConstant
   have hLogCardNonneg : 0 ≤ Real.log (Fintype.card h.D) := Real.log_natCast_nonneg _
   refine ⟨4 * Real.log regConstant + 158 + 30 * Real.log (Fintype.card h.D), by positivity, ?_⟩
   intro k E e he1 hEUpper
-  have hF : E.product_le_saturatedFamily e e =
-      (E.product_le_shiftSpan e (e + 2 * E.degree2)).comap2 (toF (LocalModels.multMatrix (integralRowProduct E.mappedLift E.R) e (e + 2 * E.degree2))) := by
+  have hF : E.shiftPreimageFamily e e =
+      (E.shiftSpan e (e + 2 * E.degree2)).comap2 (toF (LocalModels.multMatrix (integralRowProduct E.mappedLift E.R) e (e + 2 * E.degree2))) := by
     rw [← mult_matrix_eq_to_f_mult_matrix h E]
-    simp only [LocalModels.Data2.product_le_saturatedFamily, min_eq_left (by omega : e ≤ 2 * E.degree2 + 1)]
+    simp only [LocalModels.Data2.shiftPreimageFamily, min_eq_left (by omega : e ≤ 2 * E.degree2 + 1)]
   have hOneLeH : (1 : ℝ) ≤ E.H := by exact_mod_cast E.one_le
   have hTotalRadiusEq : E.degree2 = ∑ v, E.R v := rfl
   have hEntryHouseBound : ∀ i j, NumberField.house
@@ -165,7 +165,7 @@ theorem exists_score_bound_by_shift_span : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ
     rwa [← hTotalRadiusEq] at this
   have hOneLeHouseBound : (1 : ℝ) ≤ (2 * (E.H : ℝ)) ^ (2 * E.degree2) := one_le_pow₀ (by linarith)
   have hN : 1 ≤ regConstant * (2 * (E.H : ℝ)) ^ (2 * E.degree2) := by nlinarith
-  have key := h.toExt.score_comap_lower_bound (E.product_le_shiftSpan e (e + 2 * E.degree2)) (generated_shift_span h E e _)
+  have key := h.toExt.score_comap_lower_bound (E.shiftSpan e (e + 2 * E.degree2)) (generated_shift_span h E e _)
     (LocalModels.multMatrix (integralRowProduct E.mappedLift E.R) e (e + 2 * E.degree2)) hN (hreg _ _ hEntryHouseBound)
   rw [← hF] at key
   simp only [Fintype.card_fin] at key

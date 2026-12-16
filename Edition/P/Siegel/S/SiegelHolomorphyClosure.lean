@@ -65,7 +65,7 @@ theorem differentiableAt_comp_action_line (hL2 : GramDeterminantBounds) (γ : Su
 theorem base_property {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hB : Base g M c 𝒯)
     (T : Finset (LayeredIndex g M)) : IsHolomorphicOnSiegel (ratIndicator M T) := by
   intro τ hτ
-  show DifferentiableWithinAt ℂ (fun τ => ∏ i ∈ T, bound_of_combined_polynomial_families M (Matrix.of τ) i) _ τ
+  show DifferentiableWithinAt ℂ (fun τ => ∏ i ∈ T, thetaConstantAtLevel M (Matrix.of τ) i) _ τ
   induction T using Finset.induction_on with
   | empty => simp only [Finset.prod_empty]; exact differentiableWithinAt_const _
   | insert a T ha ih =>

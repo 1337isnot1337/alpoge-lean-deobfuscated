@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LevelStructure4
 open Siegel2 MixedShimura2 MixedShimura2.C Filter Topology MvPolynomial
-open Siegel2.F (coordForm formsOver ImportedModel compare_of_coordinate_dependence embed2)
+open Siegel2.F (coordForm formsOver ImportedModel pointClosureOver embed2)
 variable {A κ : Type} {X W : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)}
 
 def domainActionMatrix (X : Set A) (θ : A → κ → ℂ) (W : Set A) : Set A := {τ ∈ X | ∀ f ∈ coordForm θ, (∀ y ∈ W, f y = 0) → f τ = 0}
@@ -98,7 +98,7 @@ theorem exists_countable_subfield_rank_le (hW : W ⊆ X) {m : ℕ} {ι : Type} [
   exact ⟨_, ⟨i, rfl⟩, w, ⟨hw, ne_zero_of_proportional_right p' (ne_zero_of_proportional_right p c0)⟩, funext fun a =>
     (ratio_eq_of_proportional p' _ _).symm.trans ((ratio_eq_of_proportional p _ _).symm.trans ((map_div₀ σ _ _).symm.trans (s2 a)))⟩
 theorem dim_eq_growth_rate_generic (o : F.Subvariety2 X (coordForm θ) W) : ∃ s : Set ℂ, s.Countable ∧
-    ∀ K : Subfield ℂ, s ⊆ K → ∀ p ∈ W, W ⊆ compare_of_coordinate_dependence X θ K p → F.dim X (coordForm θ) W = growthRate K (θ p) := by
+    ∀ K : Subfield ℂ, s ⊆ K → ∀ p ∈ W, W ⊆ pointClosureOver X θ K p → F.dim X (coordForm θ) W = growthRate K (θ p) := by
   have : ∀ q : Σ n : ℕ, κ × (Fin n → κ), ∃ R : MvPolynomial (Fin q.1) ℂ,
       ¬ F.indepModIdeal (F.hSegment θ q.2.1 W) q.2.2 → rename q.2.2 R ∈ F.hSegment θ q.2.1 W ∧ R ≠ 0 := fun q => by
     by_cases h : F.indepModIdeal (F.hSegment θ q.2.1 W) q.2.2
@@ -122,7 +122,7 @@ theorem subvariety_and_dimension_of_analytic_image (hW : W ⊆ X) {m : ℕ} {Ω 
     (inj : ∀ w ∈ Ω, ∀ c, θ (Φ w) c ≠ 0 → Function.Injective (fderiv ℂ (fun w => embed2 θ c (Φ w)) w))
     (cl : ∀ x ∈ X, ∀ c, θ x c ≠ 0 → embed2 θ c x ∈ closure (embed2 θ c '' {y ∈ W | θ y c ≠ 0}) → ∃ y ∈ W, NonzeroScalarProportional (θ y) (θ x))
     (K : Subfield ℂ) (hCountable5 : Countable K) (r1 : ∀ x ∈ W, growthRate K (θ x) ≤ m) : F.Subvariety2 X (coordForm θ) (domainActionMatrix X θ W) ∧
-      (∀ x ∈ domainActionMatrix X θ W, ∃ y ∈ W, NonzeroScalarProportional (θ y) (θ x)) ∧ ∃ p ∈ W, W ⊆ compare_of_coordinate_dependence X θ K p ∧ growthRate K (θ p) = m := by
+      (∀ x ∈ domainActionMatrix X θ W, ∃ y ∈ W, NonzeroScalarProportional (θ y) (θ x)) ∧ ∃ p ∈ W, W ⊆ pointClosureOver X θ K p ∧ growthRate K (θ p) = m := by
   classical
   have hLocalParam : ∀ y ∈ W, ∀ c, θ y c ≠ 0 → ∃ (Ψ : (Fin m → ℂ) → κ → ℂ) (ρ : ℝ), 0 < ρ ∧ Ψ 0 = embed2 θ c y ∧
       DifferentiableOn ℂ Ψ (Metric.ball 0 ρ) ∧ Function.Injective (fderiv ℂ Ψ 0) ∧
@@ -148,7 +148,7 @@ theorem subvariety_and_dimension_of_analytic_image (hW : W ⊆ X) {m : ℕ} {Ω 
   obtain ⟨w₀, hw₀, gen⟩ := k.genericPoint3 _ Ω (Set.range fun Q w => eval (θ (Φ w)) (map K.subtype Q)) op
     (intCast_mulVec_eq.isConnected ⟨0, z⟩) (Set.countable_range _) (by rintro _ ⟨Q, rfl⟩; exact ae _)
   have m₀ : Φ w₀ ∈ W := im.le ⟨_, hw₀, rfl⟩
-  have sub : W ⊆ compare_of_coordinate_dependence X θ K (Φ w₀) := fun x hx => ⟨hW hx, by
+  have sub : W ⊆ pointClosureOver X θ K (Φ w₀) := fun x hx => ⟨hW hx, by
     rintro _ ⟨n, P, -, o, rfl⟩ e
     obtain ⟨Q, rfl⟩ := over_iff_exists_map.1 o
     obtain ⟨w, hw, rfl⟩ := im.ge hx

@@ -90,7 +90,7 @@ theorem compatible_symplectic_from_inputs_proof : CompatibleSymplecticFromInputs
     obtain ⟨-, γ₀, b, c, hDecompProp, hDecompSpec⟩ := (hDecompHyp g r).2.2.1 γ (hΓ γ hγ).1
     refine ⟨fun j y => ?_, ?_⟩
     · rw [← toC_intMatrix_eq_cast, hDecompSpec]
-      simp [MixedShimura2.toC, group_compatibility_of_lifts, matrixBlock]
+      simp [MixedShimura2.toC, jacobiBlockMatrix, matrixBlock]
     · rw [show castBlock (repMatrix ℂ γ) = repMatrix ℂ γ₀ by rw [repMatrix, repMatrix, hDecompProp]; rfl, symplecticAdjoint, Matrix.mul_assoc, Matrix.mul_assoc,
         ← Matrix.mul_assoc (repMatrix ℂ γ₀)ᵀ, SymplecticGroup.mem_iff'.1 (arithmetic_matrix_mem_symplectic_group ℂ γ₀), Matrix.neg_mul, J_squared, neg_neg]
   have sq := fun j i => invariant_homog_scaling C 1 ((hom_entry i (.inl (Fin.natAdd g j))).mul (hom_entry i (.inl (Fin.natAdd g j))))

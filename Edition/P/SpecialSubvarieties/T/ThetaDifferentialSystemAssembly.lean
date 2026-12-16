@@ -14,7 +14,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ}
 
 theorem exists_bounded_theta_differential_system (profileMoment : ThetaAnalyticFoundations) (auxInput5 : NormalizedThetaEstimates) (shiftDerivation : existsWeightZeroQuotient) (alg : AnalyticAlgebraicDependence) {M b : ℕ} (hRelation3 : Good g M b) :
@@ -50,7 +50,7 @@ theorem exists_bounded_theta_differential_system (profileMoment : ThetaAnalyticF
     simp only [δ, map_sum, map_smul, smul_eq_mul]
   have ad := (analytic_rank_distance_deriv (X := 0) (b' := 0) op shiftData (fun a => (Place2.const 0).congr fun _ _ => by simp) pd).1
   choose Ω hMapAux10 hPos22 using fun p => (d p).2.2
-  refine ⟨φ, δ, fun v => (ten_pow_eight_le_T M v)⁻¹, fun _ => rfl, ?_, ?_, e1, fun k v hWitness => ?_,
+  refine ⟨φ, δ, fun v => (zeroCharTheta M v)⁻¹, fun _ => rfl, ?_, ?_, e1, fun k v hWitness => ?_,
     fun a k => ?_, fun k => ⟨fun v => ∑ p, (perturbedDerivativeMatrix M v)⁻¹ k p • Ω p v, fun i j => ?_, fun v hWitness i j => ?_⟩, fun v hWitness => ?_,
     fun i j v hWitness => ?_, ?_, fun c => ⟨some (.inl c), fun v hWitness => ⟨inv_ne_zero (theta_char_ne_zero auxInput5 hM hWitness 0), ?_⟩⟩⟩
   · have hm : M ^ (g + g) ≤ b := by rw [← two_mul]; exact hRelation3.le.2

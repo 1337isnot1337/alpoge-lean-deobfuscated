@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Filter Topology Siegel2 MixedShimura2
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords)
 open MvPolynomial (X aeval rename)
 open GrowthBounds (ScaleAtLeast65536 E)
 open MixedShimura2.Special2 (sym_is_symm2 tau_add_corner add_corner_mem_mixed)
@@ -53,13 +53,13 @@ theorem tangent_input_proof (routing_lower_bound : GramDeterminantBounds) (hSum8
   have cn : ∀ c, y 0 (none, c) = valueRatio M (c₀ none) (tau2 T₀) c := fun c => by
     rw [hYSpec, valueRatio, ← co_none_eq_theta_constant2 hT₀.1, ← co_none_eq_theta_constant2 hT₀.1]
   rw [← hYSpec] at hYAux
-  have hSymEqT : sym (projective_chart_result_of_embedding T) = T := IsKeyConsistent.sym_of_isSymm hT.1
-  have v0 : projective_chart_result_of_embedding T ∈ {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} := show sym _ ∈ siegelBlockMatrices g r by rwa [hSymEqT]
+  have hSymEqT : sym (upperTriangularCoords T) = T := IsKeyConsistent.sym_of_isSymm hT.1
+  have v0 : upperTriangularCoords T ∈ {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} := show sym _ ∈ siegelBlockMatrices g r by rwa [hSymEqT]
   have xa := analyticAt_pi_iff.1 hY
-  have on : UniformizationLift.IsChartPreimage {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} (fun v => MixedShimura2.co M (sym v)) (none, c₀ none) (projective_chart_result_of_embedding T) (y 0) :=
+  have on : UniformizationLift.IsChartPreimage {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} (fun v => MixedShimura2.co M (sym v)) (none, c₀ none) (upperTriangularCoords T) (y 0) :=
     ⟨v0, by simpa only [hSymEqT] using n0, funext fun k => by simp only [F.embed2, hSymEqT, ye]⟩
   obtain ⟨ψ, hFirstThetaCoord, hSecondThetaCoord, hThetaPairCoords⟩ := U.lift ci hAuxInput12 on
-  have hPsiYZero : ψ (y 0) = projective_chart_result_of_embedding T := on.2.2 ▸ hSecondThetaCoord.self_of_nhds
+  have hPsiYZero : ψ (y 0) = upperTriangularCoords T := on.2.2 ▸ hSecondThetaCoord.self_of_nhds
   have ne : ∀ k, MixedShimura2.co M T k ≠ 0 → ∀ᶠ s in 𝓝 0, y s k ≠ 0 := fun k hk =>
     (xa _).continuousAt.eventually_ne ((ye k).trans_ne (div_ne_zero hk n0))
   have off : ∀ᶠ s in 𝓝 0, IsAdapted (admissibleFamilies g M) (y s) := by
@@ -81,12 +81,12 @@ theorem tangent_input_proof (routing_lower_bound : GramDeterminantBounds) (hSum8
     filter_upwards [off, hEventuallyEquationsZero, hY.continuousAt.eventually hThetaPairCoords] with s s1 s2 hFrame6
     obtain ⟨τ, t1, t2, hTauSpec⟩ := E2 (y s) s2 s1
     have := IsKeyConsistent.sym_of_isSymm t1.1
-    exact hFrame6 ⟨projective_chart_result_of_embedding τ, show sym _ ∈ siegelBlockMatrices g r by rwa [this], by simpa only [this] using t2,
+    exact hFrame6 ⟨upperTriangularCoords τ, show sym _ ∈ siegelBlockMatrices g r by rwa [this], by simpa only [this] using t2,
       funext fun k => by simpa only [F.embed2, this] using congrFun hTauSpec k⟩
   obtain ⟨w, hw⟩ : ∃ w, HasDerivAt (fun s => ψ (y s)) w 0 := ⟨_, (hFirstThetaCoord.comp hY).differentiableAt.hasDerivAt⟩
-  have ln : HasDerivAt (fun s : ℂ => projective_chart_result_of_embedding T + s • w) w 0 := by
-    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const w).const_add (projective_chart_result_of_embedding T)
-  have sl : ∀ s : ℂ, sym (projective_chart_result_of_embedding T + s • w) = T + s • sym w := fun s =>
+  have ln : HasDerivAt (fun s : ℂ => upperTriangularCoords T + s • w) w 0 := by
+    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const w).const_add (upperTriangularCoords T)
+  have sl : ∀ s : ℂ, sym (upperTriangularCoords T + s • w) = T + s • sym w := fun s =>
     ((IsKeyConsistent.symmetrizeMap _).map_add _ _).trans (congrArg₂ (· + ·) hSymEqT ((IsKeyConsistent.symmetrizeMap _).map_smul _ _))
   have hAnalyticCoords := analyticAt_pi_iff.1 (U.hAnalytic2 _ v0)
   have main : ∀ p : PreservesUpper g r M, HasDerivAt
@@ -99,7 +99,7 @@ theorem tangent_input_proof (routing_lower_bound : GramDeterminantBounds) (hSum8
     exact a3
   have d0 := (hAnalyticCoords (none, c₀ none)).differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 ln (by simp)
   simp only [Function.comp_def, sl] at d0
-  generalize fderiv ℂ (fun v => MixedShimura2.co M (sym v) (none, c₀ none)) (projective_chart_result_of_embedding T) w = D at d0
+  generalize fderiv ℂ (fun v => MixedShimura2.co M (sym v) (none, c₀ none)) (upperTriangularCoords T) w = D at d0
   have d1 := d0.continuousAt.eventually_ne (y := 0) (by simpa using n0)
   have t0 : tau2 (sym w : CoordinateFamily (g + r)) = 0 := by
     refine hGood.base.theta_tangent_eq_zero_of_proportional (tau2 T) hT.2 _ (D / MixedShimura2.co M T (none, c₀ none)) ((sym_is_symm2 w).submatrix _) fun i => ?_

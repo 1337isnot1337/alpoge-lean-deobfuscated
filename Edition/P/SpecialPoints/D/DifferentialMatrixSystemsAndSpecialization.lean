@@ -249,7 +249,7 @@ theorem exists_normalized_monomial_spanning (hx : a.Support2 x) (R : ℕ) {p : (
   have hPowNeZero : ∀ e, T.ι ((m.z (a.I 0) * m.J a.I) ^ e) ≠ 0 := fun e => by rw [map_pow]; exact pow_ne_zero _ (iota_ne_zero_of_ev_ne_zero hx)
   refine ⟨φ, fun x h μ => ?_, ?_⟩
   · have e : T.ev x ((m.z (a.I 0) * m.J a.I) ^ μ.1.1.1) ≠ 0 := by rw [map_pow]; exact pow_ne_zero _ h
-    refine ⟨_, _, Finset.prod_induction _ (· ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (fun _ _ => invariant_mul2) invariant_one fun j _ => invariant_pow (P.z_mem_invariants j) _, _,
+    refine ⟨_, _, Finset.prod_induction _ (· ∈ T.fixedPoints m.Γ) (fun _ _ => invariant_mul2) invariant_one fun j _ => invariant_pow (P.z_mem_invariants j) _, _,
       invariant_pow (invariant_mul2 (P.z_mem_invariants _) (m.hJMem5 _)) _, dg μ, homogeneous_pow5 (coord_mul_jacobian_degree_bound a) _, e, by rw [hφ, div_mul_cancel₀ _ (hPowNeZero _)],
       (eq_div_iff e).1 ?_⟩
     simp only [modularAction, map_prod, map_pow, map_mul, hp, hCrossIntegral]

@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.EmbeddingCompatibility
 open Matrix Complex PureShimura2
 open Siegel2 (SymplecticIndex MatrixFamily CoordinateFamily IsInfinitesimallySymplectic siegelProof hcLe2 coefficientNorm2 periodGraphQuotient periodGraphInclusion)
-open Siegel2.AnalyticUniformization (projective_chart_result_of_embedding sym)
+open Siegel2.AnalyticUniformization (upperTriangularCoords sym)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget LieBlockAlgebraStatement MixedCoordinateStatement ComplexStructureEquivariance local_rules tau2 lowerUnit hSignSq siegelBlockMatrices IsPowerProductForm ReducedFourVertexData e3)
 variable {ι a b c d : Type} {z : ι → ℝ} {R : Subalgebra ℂ (ι → ℂ)} {g r : ℕ}
 theorem up {C X : ℝ} {N N' : ℕ} (h : N ≤ N') : C * (1 + |X|) ^ N ≤ |C| * (1 + |X|) ^ N' :=
@@ -69,9 +69,9 @@ theorem dot_self_le_mul_quadratic_form2 {Y : SquareMatrix g ℝ} (h : Y.PosDef) 
   simp only [star_trivial, mulVec_sub, mulVec_smul, e, sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, s, smul_eq_mul] at a
   have n : 0 ≤ m ⬝ᵥ m := Finset.sum_nonneg fun k _ => mul_self_nonneg (m k)
   exact le_of_mul_le_mul_left (by nlinarith [mul_le_mul_of_nonneg_right b n]) p
-theorem sym_of_is_symm {G : ℕ} {τ : CoordinateFamily G} (h : τ.IsSymm) : sym (projective_chart_result_of_embedding τ) = τ := by
+theorem sym_of_is_symm {G : ℕ} {τ : CoordinateFamily G} (h : τ.IsSymm) : sym (upperTriangularCoords τ) = τ := by
   ext i j
-  simp only [sym, projective_chart_result_of_embedding, of_apply]
+  simp only [sym, upperTriangularCoords, of_apply]
   split_ifs
   exacts [rfl, h.apply i j]
 theorem isMatrix_growth_of_entries {τ : ι → CoordinateFamily g} (m : ∀ t, τ t ∈ siegelProof g) (h : ∀ i j, HasPolynomialGrowth z fun t => hcLe2 (τ t) i j) : weights5 (polynomialGrowthSubalgebra z) τ := by
@@ -89,7 +89,7 @@ theorem isMatrix_growth_of_entries {τ : ι → CoordinateFamily g} (m : ∀ t, 
   rw [← of_real_matrix_mul2, nonsing_inv_mul_cancel_right _ _ (m t).2.det_pos.ne'.isUnit]
   simp [local_rules, mul_comm I]
 theorem tagCoordMap (M : LieBlockAlgebraStatement) (hCubeMul : MixedCoordinateStatement) (hwLe : ComplexStructureEquivariance) {T : ι → CoordinateFamily (g + r)} (m : ∀ t, T t ∈ siegelBlockMatrices g r) (h : weights5 (polynomialGrowthSubalgebra z) fun t => MixedShimura2.inducedMap (T t))
-    {S : ReducedFourVertexData r ℝ} (s : ∀ t, (hSignSq (T t)).map im = S) {F} (hF : MixedShimura2.AnalyticUniformization.HasPolynomialGrowth5 F) : (fun t => F (projective_chart_result_of_embedding (T t))) ∈ polynomialGrowthSubalgebra z := by
+    {S : ReducedFourVertexData r ℝ} (s : ∀ t, (hSignSq (T t)).map im = S) {F} (hF : MixedShimura2.AnalyticUniformization.HasPolynomialGrowth5 F) : (fun t => F (upperTriangularCoords (T t))) ∈ polynomialGrowthSubalgebra z := by
   have k := h.re_and_im_entries
   simp only [fun t => (graph_re_im_decomposition M hwLe (m t)).1, fun t => (graph_re_im_decomposition M hwLe (m t)).2] at k
   have c : ∀ i j, HasPolynomialGrowth z fun t => hcLe2 (tau2 (T t)) i j := fun i j => by simpa only [block_apply_inl_inl] using (k (e3 g r (.inl i)) (e3 g r (.inl j))).1

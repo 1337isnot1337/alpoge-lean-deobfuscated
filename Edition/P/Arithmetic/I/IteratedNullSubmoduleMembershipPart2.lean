@@ -91,7 +91,7 @@ end
 theorem iterated_null_membership : iteratedNullMembership := by
   intro p _ d r m k levelStepCount τ γ g F hd hk h0 hs hIndexWeightEq
   exact mem_null_of_iterated_decompositions (rr := copiedWittRelations p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m) (τ := fun x => τ x.1) (γ := γ)
-    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r j, i))) ^ g j)
+    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (energyAtZeroOrC r j, i))) ^ g j)
     F hd hk h0 (fun j hj _ => hs j hj) hIndexWeightEq
 
 end ArithmeticCore.A

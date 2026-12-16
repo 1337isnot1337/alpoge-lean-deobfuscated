@@ -156,7 +156,7 @@ theorem localPairing_root_lower (v : C) (t : ℝ≥0) (ht : (t : ℝ) ≤ D.lo) 
     rw [show 2 * sc.T = sc.T + sc.T by ring, Real.exp_add]
     exact mul_le_mul hNPowLeExp D.frame4.firstBound (by positivity) (Real.exp_pos _).le
   have hLogBound28 := log_one_add_le_sq hT (NumberField.house_nonneg _) (D.houseBound3 v)
-  have hκ : prob (fun o => (fun z : ResidueVector w.D N × Nodes => lift2 (w.right_independent_of_basis_change 1) z.1) (D.shiftedX v o, D.frame4.T₀ o) ≠
+  have hκ : prob (fun o => (fun z : ResidueVector w.D N × Nodes => lift2 (w.galoisConjugateBasis 1) z.1) (D.shiftedX v o, D.frame4.T₀ o) ≠
       D.frame4.V none o + D.ul v * D.frame4.V (some (.inr D.frame4.j)) o) ≤ (sc.T ^ 901)⁻¹ := LiftCoordinateBounds.foldToWindow D v
   have hfA : ∀ γ ∈ Finset.univ.map (Function.Embedding.inl : σ₀ ↪ σ₀ ⊕ Unit),
       determinedBy (D.frame4.U γ) fun o => (D.shiftedX v o, D.frame4.T₀ o) := by
@@ -166,7 +166,7 @@ theorem localPairing_root_lower (v : C) (t : ℝ≥0) (ht : (t : ℝ) ≤ D.lo) 
     intro o o' h
     exact D.frame4.baseCondition2 a' o o' (congrArg Prod.snd h)
   obtain ⟨y, hyI, hYDist, hyc⟩ := D.cur.hUniformEstimate4 (D.ul v) (D.off v) hLogBound28 D.lo hOneLeLo hLoLeBetaTSq (ResidueVector w.D N × Nodes) hcard
-    _ hNondegPair (fun z => lift2 (w.right_independent_of_basis_change 1) z.1) hκ (Finset.univ.map Function.Embedding.inl) (by simp) hfA
+    _ hNondegPair (fun z => lift2 (w.galoisConjugateBasis 1) z.1) hκ (Finset.univ.map Function.Embedding.inl) (by simp) hfA
   rw [ScaledProfileMoments.weighted_sum_inl_eq_scaled_moment D] at hyc
   have hg₀ : (upperShear2 (D.frame4.τ • D.ul v)).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]
   have hgx : (upperShear2 (D.frame4.τ • D.ul v)).map p.1.ι = chartMatrix (D.point2 v) := by
@@ -193,12 +193,12 @@ theorem extension_zero (t : ℝ≥0) (ht : (t : ℝ) ≤ D.lo) :
       exact Real.exp_le_exp.2 D.frame4.scale_bounds2.2
     exact hNPowLeExp.trans (Real.exp_le_exp.2 (by linarith))
   have hLogBound28 := log_one_add_le_sq hT (NumberField.house_nonneg _) (D.houseBound3 D.c₀)
-  have hκ : prob (fun o => (fun z : ResidueVector w.D N => lift2 (w.right_independent_of_basis_change 1) z) (D.frame4.X o) ≠
+  have hκ : prob (fun o => (fun z : ResidueVector w.D N => lift2 (w.galoisConjugateBasis 1) z) (D.frame4.X o) ≠
       D.frame4.V none o + D.ul D.c₀ * D.frame4.V (some (.inr D.frame4.j)) o) ≤ (sc.T ^ 901)⁻¹ := by
     rw [FiniteProbability.prob_eq_zero_of_impossible (fun o h => h (by simp [D.ul_base_zero, ProfilePerturbationData.V, Setup2.galoisIntegerLift]))]
     positivity
   obtain ⟨y, hyI, hYDist, hyc⟩ := D.cur.hUniformEstimate4 (D.ul D.c₀) (D.off D.c₀) hLogBound28 D.lo hOneLeLo hLoLeBetaTSq (ResidueVector w.D N) hcard
-    D.frame4.X hX (fun z => lift2 (w.right_independent_of_basis_change 1) z) hκ ∅ (by simp) (by simp)
+    D.frame4.X hX (fun z => lift2 (w.galoisConjugateBasis 1) z) hκ ∅ (by simp) (by simp)
   rw [ScaledProfileMoments.weighted_sum_empty_eq_base_moment D] at hyc
   have hPointZero : D.point2 D.c₀ = ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) := by simp [Data2.point2, D.ul_base_zero]
   have hg₀ : (upperShear2 (D.frame4.τ • D.ul D.c₀)).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]

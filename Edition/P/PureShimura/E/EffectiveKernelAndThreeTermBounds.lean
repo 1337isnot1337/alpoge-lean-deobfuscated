@@ -96,10 +96,10 @@ theorem effective_three_term_bound (nu : NumericalDomainBounds) (n ν c : ℕ) :
     (le_refl (T ^ b (hIdem4 n))) (by positivity)) (natCast_le_pow2 (Nat.factorial_le hRoutingCountLe) t) (by positivity)) (sq_nonneg (σ * ℓ))
   replace k2 := (k1_2.trans_eq (by ring)).trans k2
   obtain ⟨hNu, r1, -, r2, -⟩ := nu D l _ (hShiftedRoot.2 y m) x s.1
-  have q0 : 0 ≤ derivation_div_self_sub D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
+  have q0 : 0 ≤ domainSeparation D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
   have a1 : 1 ≤ T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) := one_le_pow₀ (by linarith)
   rw [pow_succ T]
-  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, derivation_div_self_sub D x (p *ᵥ y) = δ at *
+  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, domainSeparation D x (p *ᵥ y) = δ at *
   obtain ⟨u, hu⟩ : ∃ u, u = A * T * ℓ ^ 2 / G * j ^ 2 := ⟨_, rfl⟩
   try have hHeightEq5 := PureShimuraBounds2.WeightedTensor.FieldInequalityAt.eq hu
   have hURhoEq : u * ρ = T * ((σ * ℓ) ^ 2 * A) := by rw [hu, mul_assoc, hDualPairing]; field_simp

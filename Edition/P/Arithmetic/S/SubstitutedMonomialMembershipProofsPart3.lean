@@ -73,9 +73,9 @@ theorem copied_relation_monomial_estimate [Size2] : CopiedRelationMonomialEstima
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold satisfiesExpression
   refine ⟨add_mem (hPartialSumMem _ (Finset.filter_subset _ _)) (hPartialSumMem _ (Finset.filter_subset _ _)), ?_⟩
-  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (product_le_sections κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
+  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (stageGridConstraintJoin κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hPartialSumMem _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hPartialSumMem _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
-  unfold product_le_sections
+  unfold stageGridConstraintJoin
   refine mem_join_expressions2 p _ N y _ _ (hFilteredSum _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
   exact hFilteredSum _
@@ -158,7 +158,7 @@ theorem witt_difference_monomial_estimate [Size2] : WittDifferenceMonomialEstima
       convert this using 1
       ring
     refine ⟨hPartialSumMem, ?_⟩
-    unfold product_le_sections
+    unfold stageGridConstraintJoin
     refine PrimeSelectionBound.WittDifferenceMonomialEstimate.mem_join_expressions2 _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound _

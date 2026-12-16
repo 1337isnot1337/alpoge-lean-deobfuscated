@@ -62,7 +62,7 @@ theorem framework_extension_properties (overflow_le_bucket_capacity : F.SpecialL
       (∀ a ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t, (∀ a' ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t, ad D.L ℚ a *ᵥ a' = 0) →
         ∀ b, ad D.L ℚ (matrixCentralizer t) *ᵥ b = 0 → ad D.L ℚ a *ᵥ b = 0)) ∧
     D.shiftDerivation (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) = PureShimura2.GeometricPointStabilizers.toFamily2 D U ∧
-    ∀ x, D.IsAdmissibleExtension (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) x → x ∈ D.scheme_bound_of_auxiliary_inputs (PureShimura2.GeometricPointStabilizers.toFamily2 D U) y := by
+    ∀ x, D.IsAdmissibleExtension (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) x → x ∈ D.subspaceSlice (PureShimura2.GeometricPointStabilizers.toFamily2 D U) y := by
   have hT : D.IsMinimalLie U y := h.map9.1.1
   have hN : D.TorsionMatrixCompatibility U y := hT.1
   have hFamilyY : D.TorsionMatrixCompatibility (PureShimura2.GeometricPointStabilizers.toFamily2 D U) y := (PureShimura2.GeometricPointStabilizers.R.commutantSpan_preserves_flat hT).1
@@ -129,7 +129,7 @@ theorem framework_extension_properties (overflow_le_bucket_capacity : F.SpecialL
       exact realSpan_le_realSpan_iff.2 le_sup_left (hFamilyY.2.2 s hs)⟩
     have hCapX := (overflow_le_bucket_capacity D _ y hSupY).2.2.2.2.2.1
     have hCapY := (overflow_le_bucket_capacity D _ y hFamilyY).2.2.2.2.2.1
-    have hxV : x ∈ D.scheme_bound_of_auxiliary_inputs (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) y := ⟨hx.1, sub_mem hx.2.2 hyV⟩
+    have hxV : x ∈ D.subspaceSlice (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) y := ⟨hx.1, sub_mem hx.2.2 hyV⟩
     have hac : ∀ a, D.complexAdjoint y *ᵥ hLowBound3 D.n a = permutationTags (ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a) := fun a => by
       rw [Datum2.complexAdjoint, ratToComplex_eq_ofReal, ad_complexify, ← complexify_mulVec2]
     have hSliceLe : D.slice (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) y ≤ D.slice (PureShimura2.GeometricPointStabilizers.toFamily2 D U) y := by

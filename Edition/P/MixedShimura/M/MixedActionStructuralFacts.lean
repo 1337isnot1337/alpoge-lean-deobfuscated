@@ -25,10 +25,10 @@ theorem arithmetic_action_of_mem {G : ℕ} (γ : MatrixFamily G ℤ) (T : Coordi
   have : (intToRat γ).map (Rat.cast : ℚ → ℂ) = γ.map (Int.cast : ℤ → ℂ) := by ext i j; simp [intToRat]
   rw [rationalSymplecticAction, this]; rfl
 theorem block_lift_translation_entry {R : Type} [Field R] (γ : MatrixFamily g R) (b : IsPowerProductForm g r R) (c : ReducedFourVertexData r R) (i : SymplecticIndex g) (j : Fin r) :
-    group_compatibility_of_lifts γ b c (e3 g r (.inl i)) (e3 g r (.inr (.inr j))) = b i j := by simp [group_compatibility_of_lifts, matrixBlock]
+    jacobiBlockMatrix γ b c (e3 g r (.inl i)) (e3 g r (.inr (.inr j))) = b i j := by simp [jacobiBlockMatrix, matrixBlock]
 theorem block_lift_central_entry {R : Type} [Field R] (γ : MatrixFamily g R) (b : IsPowerProductForm g r R) (c : ReducedFourVertexData r R) (i j : Fin r) :
-    group_compatibility_of_lifts γ b c (e3 g r (.inr (.inl i))) (e3 g r (.inr (.inr j))) = (c - (2 : R)⁻¹ • (bᵀ * J (Fin g) R * b)) i j := by
-  simp [group_compatibility_of_lifts, matrixBlock]
+    jacobiBlockMatrix γ b c (e3 g r (.inr (.inl i))) (e3 g r (.inr (.inr j))) = (c - (2 : R)⁻¹ • (bᵀ * J (Fin g) R * b)) i j := by
+  simp [jacobiBlockMatrix, matrixBlock]
 theorem FixesLowVectors.mul {γ δ : SubFamily (g + r)} (a : FixesLowVectors γ) (b : FixesLowVectors δ) : FixesLowVectors (γ * δ) := fun j => by
   rw [show (γ * δ).1 = γ.1 * δ.1 from rfl, ← Matrix.mulVec_mulVec, b j, a j]
 theorem FixesLowVectors.inv2 {γ : SubFamily (g + r)} (a : FixesLowVectors γ) : FixesLowVectors γ⁻¹ := fun j => by
@@ -38,7 +38,7 @@ def hBoxCompat {m n : Type} (A : Matrix m n ℤ) : Matrix m n ℚ := A.map Int.c
 structure IsBlockLift (γ : SubFamily (g + r)) (γ₀ : SubFamily g) (b : IsPowerProductForm g r ℤ) (c : ReducedFourVertexData r ℚ) : Prop where
   gammaValid : FixesLowVectors γ
   hyPolar : c.IsSymm
-  eq : intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) (hBoxCompat b) c
+  eq : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) (hBoxCompat b) c
 def shift2 (γ₀ : MatrixFamily g ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (v : IsPowerProductForm g r ℝ) : ReducedFourVertexData r ℝ := realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (toR γ₀ * v)
 theorem complexify_isSymm {S : ReducedFourVertexData r ℝ} (h : S.IsSymm) : (local_rules S).IsSymm := h.map _
 theorem complexify_im {m n : Type} (S : Matrix m n ℝ) : (local_rules S).map im = 0 := by ext i j; simp [local_rules]
@@ -128,7 +128,7 @@ theorem den_det_mul (h : FixesLowVectors γ) (h' : FixesLowVectors δ) (hT : T �
     H.tau_arithmetic_action d hT, ← Matrix.det_mul]
   exact congrArg _ ((((H.routing_lower_bound g).2.1 γ₀).2 _ hT.2).2 δ₀)
 theorem theta_norm_transform {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (l : GradingRep g M 𝒯) (h : FixesLowVectors γ) (hT : T ∈ siegelBlockMatrices g r) (k : ℕ) :
-    ‖bound_of_combined_polynomial_families M (tau2 (act2 γ.1 T))‖ ^ (2 * k) = ‖(den γ.1 T).det‖ ^ k * ‖bound_of_combined_polynomial_families M (tau2 T)‖ ^ (2 * k) := by
+    ‖thetaConstantAtLevel M (tau2 (act2 γ.1 T))‖ ^ (2 * k) = ‖(den γ.1 T).det‖ ^ k * ‖thetaConstantAtLevel M (tau2 T)‖ ^ (2 * k) := by
   obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection h
   rw [H.tau_arithmetic_action d hT, H.det_den_eq_det_den_base d, pow_mul, pow_mul, (H.a2 g M 𝒯 l).2.2.2.2.2.2.1 γ₀ (tau2 T) hT.2, mul_pow]
 theorem im_fiber_arithmetic_action (h : FixesLowVectors γ) (hT : T ∈ siegelBlockMatrices g r) : (hSignSq (act2 γ.1 T)).map im = (hSignSq T).map im := by

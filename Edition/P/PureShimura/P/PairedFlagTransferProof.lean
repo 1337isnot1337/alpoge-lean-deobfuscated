@@ -104,9 +104,9 @@ theorem condition_top : HasPairedFlagTransfer.specialPointQuotientExists := fun 
   have := a.to_subtype
   obtain ⟨R, c⟩ := R₀.exists_block_replicate (Fintype.equivFinOfCardEq (α := s × Fin 3) (n := s.card * 3 - 1 + 1) (by simp; omega)).symm
   obtain ⟨D', α, hScaledNOneLe, -, hTagCapacity, P', hPProp, R', -, k, -, e⟩ := R.unitaryLieAlgebra cm (by omega) z
-  have q : ∀ b, ad D'.L ℂ b * HasPairedFlagTransfer.criterion_of_coordinate_denominators α = 0 ↔ ∀ x, ad D'.L ℂ b *ᵥ hqMem3 ℂ α *ᵥ x = 0 := fun b => ext_iff_mulVec.trans
+  have q : ∀ b, ad D'.L ℂ b * HasPairedFlagTransfer.ratMatrixToComplex α = 0 ↔ ∀ x, ad D'.L ℂ b *ᵥ hqMem3 ℂ α *ᵥ x = 0 := fun b => ext_iff_mulVec.trans
     (forall_congr' fun x => by rw [zero_mulVec, ← mulVec_mulVec]; rfl)
-  have q' : ∀ (σ : ℂ ≃+* ℂ) b, ad D'.L ℂ b * HasPairedFlagTransfer.criterion_of_coordinate_denominators α = 0 → ad D'.L ℂ (σ ∘ b) * HasPairedFlagTransfer.criterion_of_coordinate_denominators α = 0 := fun σ b u => (q _).2 fun x => by
+  have q' : ∀ (σ : ℂ ≃+* ℂ) b, ad D'.L ℂ b * HasPairedFlagTransfer.ratMatrixToComplex α = 0 → ad D'.L ℂ (σ ∘ b) * HasPairedFlagTransfer.ratMatrixToComplex α = 0 := fun σ b u => (q _).2 fun x => by
     rw [← comp_symm_comp σ x, ← signMatrix, ← comp_ad_mulVec, (q b).1 u, comp_zero2]
   refine ⟨D', α, hScaledNOneLe, hTagCapacity, ⟨⟨1, fun _ => _, fun _ => _, fun _ => ⊤, fun _ => P', cm, ⟨iSup_const, fun i j d =>
     (d (Subsingleton.elim i j)).elim⟩, fun _ => ⟨hPProp.1, hAPos2.1, by omega, hPProp.2⟩⟩⟩, hasFiniteDegreeSteps_of_frame P' D'.mem, fun σ =>
@@ -114,7 +114,7 @@ theorem condition_top : HasPairedFlagTransfer.specialPointQuotientExists := fun 
     fun x => ?_⟩, fun x u v => R'.inj x fun σ => eq_zero_of_trace_commute _ (fun x => (c x).1) exists_scalar_of_commute (fun y => sub_eq_zero.1 ?_) (fun B t w => ?_) (R'.tr _)⟩
   · have y : ∀ w, monoElt D.L ℂ (σ.symm ∘ x) w = 0 ↔ monoElt D.L ℂ x (σ ∘ w) = 0 := fun w => ⟨fun u => by
       rw [monoElt, ← comp_symm_comp σ x, ← comp_ad_mulVec, show _ *ᵥ w = 0 from u, comp_zero2], fun u => by rw [monoElt, ← symm_comp_comp σ w, ← comp_ad_mulVec, show _ *ᵥ σ ∘ w = 0 from u, comp_zero2]⟩
-    rw [LinearMap.mem_ker, digitCombo_eq, show σ.symm ∘ (HasPairedFlagTransfer.criterion_of_coordinate_denominators α *ᵥ x) = _ from signMatrix σ.symm x, k]
+    rw [LinearMap.mem_ker, digitCombo_eq, show σ.symm ∘ (HasPairedFlagTransfer.ratMatrixToComplex α *ᵥ x) = _ from signMatrix σ.symm x, k]
     exact (σ.mapMatrix.map_eq_zero_iff.trans ((c _).2.trans (hRZero _))).trans (forall_congr' fun i => and_congr (y _) (y _))
   · rw [← k, ← R'.lie, (q _).1 (q' σ x u), map_zero]
   · obtain ⟨b, m, rfl⟩ := exists_preimage_of_trace_zero R' e t

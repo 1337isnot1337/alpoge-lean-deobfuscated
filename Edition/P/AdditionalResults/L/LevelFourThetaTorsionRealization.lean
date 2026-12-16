@@ -25,7 +25,7 @@ noncomputable def periodLattice (Ω : Matrix (Fin g) (Fin g) ℂ) : AddSubgroup 
   (AddMonoidHom.mk' (fun l => remaining_condition Ω (localShiftPoint l)) fun l l' => by rw [hBetaLe5.latticePoint_add, periodMap_add]).range
 
 theorem level_four_coord_eq_embedded_value (h : ArithmeticThetaValues e Ω c ε θ) (a : RatCharSpace (Fin g)) (b : LayeredIndex (Fin g) 4) :
-    Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 ε θ a b) := by
+    Transcendence.K.scaledTranslatedThetaChar 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 ε θ a b) := by
   rw [← ThetaArithmetic.T.LevelFourTheta.rational_theta_coords_eq_complex, levelThetaCoord, levelThetaCoord, map_mul, h.ex, h.exceptionRateNNReal, mul_left_comm]
 
 theorem level_four_eq_smul_embedded_values (h : ArithmeticThetaValues e Ω c ε θ) (a : RatCharSpace (Fin g)) : ∃ t : ℂ, t ≠ 0 ∧

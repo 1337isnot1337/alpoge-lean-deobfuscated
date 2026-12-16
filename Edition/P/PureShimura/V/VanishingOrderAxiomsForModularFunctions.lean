@@ -120,14 +120,14 @@ theorem clm_eq_sum_coords {N : ℕ} (L : (Fin N → ℂ) →L[ℂ] ℂ) (x : Fin
 
 theorem vanishing_order_recursion (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ}
     (hβ : W.ExpansionTermIndex D β) {f : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
-    Transfer4.IsAdaptedPoint D f y 0 ∧ ∀ j, Transfer4.IsAdaptedPoint D f y (j + 1) ↔ f y = 0 ∧ ∀ a, Transfer4.IsAdaptedPoint D (W.posDef_succ_smul_sub_of_form_le D (β a) f) y j := by
+    Transfer4.IsAdaptedPoint D f y 0 ∧ ∀ j, Transfer4.IsAdaptedPoint D f y (j + 1) ↔ f y = 0 ∧ ∀ a, Transfer4.IsAdaptedPoint D (W.directionalDeriv D (β a) f) y j := by
   obtain ⟨ω, hω⟩ := exists_chart_preimages ch hc ce hβ
   have hWitness := (ch.bij.2 y hy).1
   have hCoordSpec := (ch.bij.2 y hy).2.1
   have hHolo3 := (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums f).1 hf
   have ord : ∀ (g : Vec2 D.n ℝ → ℂ) m, Transfer4.IsAdaptedPoint D g y m ↔ vanishesToOrder (fun w => g (ch.pt w)) (ch.cd y) m := fun g m => by
     rw [← vanishingOrder_iff_chart ch hc ce hWitness (f := g) (m := m), hCoordSpec]
-  have hEventuallyEq4 : ∀ a, (fun w => W.posDef_succ_smul_sub_of_form_le D (β a) f (ch.pt w)) =ᶠ[𝓝 (ch.cd y)]
+  have hEventuallyEq4 : ∀ a, (fun w => W.directionalDeriv D (β a) f (ch.pt w)) =ᶠ[𝓝 (ch.cd y)]
       fun w => fderiv ℂ (fun w => f (ch.pt w)) w (ω a) := fun a => by
     filter_upwards [ch.op.1.mem_nhds hWitness] with w hw
     have hw' := ch.bij.1 w hw

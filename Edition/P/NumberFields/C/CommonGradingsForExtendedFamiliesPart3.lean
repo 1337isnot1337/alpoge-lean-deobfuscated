@@ -137,7 +137,7 @@ theorem common_extension_column_gradings : CommonCompatibleColumnExtension := by
     exact (congrFun (carry Y hY hc α) ω).symm
   have level : ∀ (Y : A → PrimeCoordinates.SampleDomain → ZMod (p ^ (m + 1))) (hY : PrimeCoordinates.Uniform2 (fun ω α => Y α ω))
       (hc : ∀ b, PrimeCoordinates.rename2 (chooseBasisRenaming m Y) (V b) = V b) (b : B),
-      ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Y V) (.inr b)
+      ColumnTorusCompatibility (S.primePowerCombination (indicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Y V) (.inr b)
         (transportedCoordGrading R (chooseBasisRenaming m Y * π) 1 (c (.inr b))) := fun Y hY hc b =>
     ⟨postEquiv p W D S U lam m hU hUI ok R (Sum.elim Y V) (chooseBasisRenaming m Y * π) 1 (.inr b) (hNondegTranspose Y hY hc) rfl (actOn_one _)
              (carry Y hY hc),

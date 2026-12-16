@@ -257,7 +257,7 @@ theorem finite_compatible_subspaces_at_level (o : Hypotheses) : Siegel2.FiniteCo
   Siegel2.finite_special_subalgebras_bounded_level
 theorem galois_transport_lie_domains (o : Hypotheses) : Siegel2.GaloisTransportOfLieDomains :=
   FinitenessBranchBridge.galois_transport_lie_domains (zero_free_region_and_frobenius_prime_inputs o)
-theorem galois_action_and_algebraicity_of_special_theta_ratios (o : Hypotheses) : Siegel2.ten_pow_eight_le_T :=
+theorem galois_action_and_algebraicity_of_special_theta_ratios (o : Hypotheses) : Siegel2.ThetaGaloisTransportAndAlgebraicity :=
   FinitenessBranchBridge.ten_pow_eight_le_T_holds (zero_free_region_and_frobenius_prime_inputs o)
 theorem siegel2_theta_special_set_specification (o : Hypotheses) : Siegel2.ThetaSpecialSetSpecification :=
   Siegel2.AnalyticInputs2.theta_special_set_specification (siegel_complex_structure_map_properties o) (symplectic_action_and_cocycle_properties o) (energy_valuation_bounds2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (special_points_dense_in_lie_domain o) (finite_compatible_subspaces_at_level o) (theta_stabilizer_and_bounded_form_properties o) (lie_domain_algebraicity_and_irreducibility o) (frame_product_expansion_norm_bounds o) (galois_transport_lie_domains o) (galois_action_and_algebraicity_of_special_theta_ratios o) (special_set_description_at_level o)

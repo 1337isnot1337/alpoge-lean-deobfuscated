@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.Auxiliary56
 open MvPolynomial Classical
 open GeometricPointStabilizers (isAutomorphicOfWeight GradingRep)
-open W (GaussianRayAgreement ExpansionTermIndex local_constancy_of_analytic_ring posDef_succ_smul_sub_of_form_le domainComplexDimension IntegralBoundedRelation CoordinateRankEmbedding IsBoundedAlgebraic scaledOrbitSet HasBoundedRepresentative)
+open W (GaussianRayAgreement ExpansionTermIndex directionalJetDet directionalDeriv domainComplexDimension IntegralBoundedRelation CoordinateRankEmbedding IsBoundedAlgebraic scaledOrbitSet HasBoundedRepresentative)
 
 section Heights3
 variable {D : Datum2}
@@ -40,43 +40,43 @@ theorem eval_smul_of_isHomogeneous34 {ι : Type} [Fintype ι] {P : MvPolynomial 
   ring
 
 def wronskianMatrix (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ) : Matrix (heightFactor D) (heightFactor D) ℂ :=
-  Matrix.of fun j => (Fin.cons (s y j) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · j) y : heightFactor D → ℂ)
+  Matrix.of fun j => (Fin.cons (s y j) fun a => directionalDeriv D (β a) (s · j) y : heightFactor D → ℂ)
 
 theorem wronskian_elt_eq_updateRow_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (i : heightFactor D) (k : ℕ) (f : Vec2 D.n ℝ → ℂ)
-    (y : Vec2 D.n ℝ) : monoElt β s i k f y = ((wronskianMatrix s β y).updateRow i (Fin.cons (k * f y) fun a => posDef_succ_smul_sub_of_form_le D (β a) f y)).det :=
+    (y : Vec2 D.n ℝ) : monoElt β s i k f y = ((wronskianMatrix s β y).updateRow i (Fin.cons (k * f y) fun a => directionalDeriv D (β a) f y)).det :=
   rfl
 
 theorem wronskian_elt_self_eq_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (i : heightFactor D) (y : Vec2 D.n ℝ) :
-    monoElt β s i 1 (s · i) y = local_constancy_of_analytic_ring D β s y := by
+    monoElt β s i 1 (s · i) y = directionalJetDet D β s y := by
   rw [wronskian_elt_eq_updateRow_det]
-  have : (Fin.cons (((1 : ℕ) : ℂ) * s y i) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · i) y : heightFactor D → ℂ) = wronskianMatrix s β y i := by
+  have : (Fin.cons (((1 : ℕ) : ℂ) * s y i) fun a => directionalDeriv D (β a) (s · i) y : heightFactor D → ℂ) = wronskianMatrix s β y i := by
     simp only [Nat.cast_one, one_mul]; rfl
   rw [this, Matrix.updateRow_eq_self]; rfl
 
 theorem wronskian_elt_other_eq_zero (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) {i l : heightFactor D} (hl : l ≠ i)
     (y : Vec2 D.n ℝ) : monoElt β s i 1 (s · l) y = 0 := by
   rw [wronskian_elt_eq_updateRow_det]
-  have : (Fin.cons (((1 : ℕ) : ℂ) * s y l) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · l) y : heightFactor D → ℂ) = wronskianMatrix s β y l := by
+  have : (Fin.cons (((1 : ℕ) : ℂ) * s y l) fun a => directionalDeriv D (β a) (s · l) y : heightFactor D → ℂ) = wronskianMatrix s β y l := by
     simp only [Nat.cast_one, one_mul]; rfl
   rw [this]; exact Matrix.det_updateRow_eq_zero hl
 
 def liftedDerivRow (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (F : D.X × ℂ → ℂ) (p : D.X × ℂ) : heightFactor D → ℂ :=
-  Fin.cons (p.2 * deriv (fun u => F (p.1, u)) p.2) fun a => posDef_succ_smul_sub_of_form_le D (β a) (sliceAt F p.2) p.1
+  Fin.cons (p.2 * deriv (fun u => F (p.1, u)) p.2) fun a => directionalDeriv D (β a) (sliceAt F p.2) p.1
 
 def liftedDerivOp (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) (d : ℕ) (i : heightFactor D)
     (F : D.X × ℂ → ℂ) : D.X × ℂ → ℂ :=
   fun p => p.2 ^ d * h p.1 * ((wronskianMatrix s β p.1).updateRow i (liftedDerivRow β F p)).det
 
 def IsLeibnizFamily (D : Datum2) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) : Prop := ∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → ∀ y ∈ D.X,
-  posDef_succ_smul_sub_of_form_le D (β a) (f * g) y = f y * posDef_succ_smul_sub_of_form_le D (β a) g y + g y * posDef_succ_smul_sub_of_form_le D (β a) f y ∧
-    ∀ u, Set.EqOn u (c • f + g) D.X → posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y
+  directionalDeriv D (β a) (f * g) y = f y * directionalDeriv D (β a) g y + g y * directionalDeriv D (β a) f y ∧
+    ∀ u, Set.EqOn u (c • f + g) D.X → directionalDeriv D (β a) u y = c * directionalDeriv D (β a) f y + directionalDeriv D (β a) g y
 
 theorem leibniz_family_linear {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (hc : IsLeibnizFamily D β) {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f)
     (hg : D.IsHolomorphicAtIdentity g) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (a : Fin (domainComplexDimension D)) (c : ℂ) (u : Vec2 D.n ℝ → ℂ)
-    (hu : Set.EqOn u (c • f + g) D.X) : posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y :=
+    (hu : Set.EqOn u (c • f + g) D.X) : directionalDeriv D (β a) u y = c * directionalDeriv D (β a) f y + directionalDeriv D (β a) g y :=
   (hc a f g c hf hg y hy).2 u hu
 
-theorem directional_deriv_const_eq_zero (v : Vec2 D.n ℂ) (c : ℂ) (y : Vec2 D.n ℝ) : posDef_succ_smul_sub_of_form_le D v (fun _ => c) y = 0 := by simp [posDef_succ_smul_sub_of_form_le]
+theorem directional_deriv_const_eq_zero (v : Vec2 D.n ℂ) (c : ℂ) (y : Vec2 D.n ℝ) : directionalDeriv D v (fun _ => c) y = 0 := by simp [directionalDeriv]
 
 theorem slice_add2 (F G : D.X × ℂ → ℂ) (t : ℂ) : sliceAt (F + G) t = sliceAt F t + sliceAt G t := by
   funext y; by_cases hy : y ∈ D.X <;> simp [sliceAt, hy]
@@ -179,7 +179,7 @@ theorem liftedDerivOp_const (hc : IsLeibnizFamily D β) (c : ℂ) (i : heightFac
 theorem liftedDerivOp_hat (hc : IsLeibnizFamily D β) {k : ℕ} {g : Vec2 D.n ℝ → ℂ} (hg : D.IsHolomorphicAtIdentity g) (i : heightFactor D) :
     liftedDerivOp s β h d i (hat D k g) = hat D (k + d) (fun y => h y * monoElt β s i k g y) := by
   funext ⟨y, t⟩
-  have hWitness : liftedDerivRow β (hat D k g) (y, t) = t ^ k • (Fin.cons (k * g y) fun a => posDef_succ_smul_sub_of_form_le D (β a) g y : heightFactor D → ℂ) := by
+  have hWitness : liftedDerivRow β (hat D k g) (y, t) = t ^ k • (Fin.cons (k * g y) fun a => directionalDeriv D (β a) g y : heightFactor D → ℂ) := by
     funext j
     refine Fin.cases ?_ (fun a => ?_) j
     · simp only [liftedDerivRow, Fin.cons_zero, Pi.smul_apply, smul_eq_mul, hat]

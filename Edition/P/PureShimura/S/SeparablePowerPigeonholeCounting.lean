@@ -57,7 +57,7 @@ theorem small_point_gap_and_counting3 : PureShimuraBounds2.PadicQuantitativeRedu
   have hGroupCond := conj_denominator_one_of_bounded hp.out hg.2.1 (integral_of_mem_level_three bs.2.2.2.1) hg.2.2.1
   have hGammaRelation : scaledOrbitSet e γ θ γ := ⟨mem_good_of_mem_levelSet bs.2.2.2.1, .refl _, exceptionRateNNReal.2.2⟩
   let S : Submonoid (U D.n p) :=
-    { carrier := {η | scaledOrbitSet e γ θ η ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η.1) ∧ ∃ t ∈ T, LevelBounded 1 (g⁻¹ * (t * η) * g)}
+    { carrier := {η | scaledOrbitSet e γ θ η ∧ IntegralChangeOfBasis P (P.rightMulA η.1) ∧ ∃ t ∈ T, LevelBounded 1 (g⁻¹ * (t * η) * g)}
       mul_mem' := fun ⟨a, b, t, c, d⟩ ⟨a', b', t', c', d'⟩ => ⟨⟨(gi _ a.1).2.2 _ a'.1, a.2.1.mul_left a'.2.1, a.2.2.mul_left a'.2.2⟩,
         (r2 _ _ b').2.1 _ (.inl (mulRight_mulRight (P := P) _ _ ▸ (r2 _ _ b).2.2 _ (ga a'.1))), _, T.mul_mem c c',
         (d.mul d').of_dist_le2 (conj_mul_of_commute ((hT _ c').2 _ (.inr a)) _ _ _)⟩
@@ -165,7 +165,7 @@ theorem exists_close_pair_of_separable_powers (d : CommutingPairData e P γ θ g
     fun i j a b r u v => entry_eq_of_ev_eq (show ev q (g⁻¹ * (w * ((t i)⁻¹ * t j) * w⁻¹) * g) =
       ev q (g⁻¹ * (w * toAdelicUnits p ((x i ^ mul_supported D.n)⁻¹ * x j ^ mul_supported D.n) * w⁻¹) * g) by simp only [map_mul, map_inv, a, b]) u v ▸ (denominator_one_iff_local_bounds.1 r q).1 u v
   exact ⟨this i j a1 a2 (r.of_dist_le2 (by group)), this j i a2 a1 (r.inv2.of_dist_le2 (by group))⟩
-theorem card_lattice_classes_le_power {b u} {W : ℕ → IntGL D.n} (bs : ExpansionTermIndex P b γ.1) (exceptionRateNNReal : θ.1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq θ.1) ∧ Commute γ θ) (hPairs3 : LevelBounded N θ) (hTagLimit : HasTaggedMatrixLimit u γ.1)
+theorem card_lattice_classes_le_power {b u} {W : ℕ → IntGL D.n} (bs : ExpansionTermIndex P b γ.1) (exceptionRateNNReal : θ.1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.rightMulA θ.1) ∧ Commute γ θ) (hPairs3 : LevelBounded N θ) (hTagLimit : HasTaggedMatrixLimit u γ.1)
     (lw : ∀ M, logT p M → congruentModAwayFromP M (auxWidth p (queryKey (W M).1)) w.1) (Q : SquareMatrix D.n ℚ → Prop) (hQ : ∀ s : (SquareMatrix D.n ℚ)ˣ, D.Hom D s.1 → Q s.1 →
       ((minpoly ℚ s.1).Separable ∧ ∀ s' : (SquareMatrix D.n ℚ)ˣ, D.Hom D s'.1 → Q s'.1 → Commute (toAdelicUnits p s') (toAdelicUnits p s)) ∧ ∀ η, η = θ ∨ scaledOrbitSet e γ θ η → Commute (w⁻¹ * η * w) (toAdelicUnits p s)) {g : SquareMatrix D.n ℚ} (lv : logT p N₁) (hg : D.Hom D g)
     (cg : auxWidth p g * θ.1 = θ.1 * auxWidth p g) (dg : Lower2 N₁ g) (hCommute25 : ∃ A, queryKey (u (N₁ ^ 2)) * g = g * queryKey A) :
@@ -240,8 +240,8 @@ theorem reduction_from_subgroup_counting (approximate_nilpotent_ad_exp : E.Arith
     fun N₁ g lv hg gt dg hCommute25 => (card_lattice_classes_le_power approximate_nilpotent_ad_exp hModelBound7 h3 (θ := toAdelicUnits p θ) left_independent_input_proof hWMem hPairs2 bs ⟨hKProp, ?_, hCommGamma⟩
     (denominator_bound_of_rat (denominatorBound_of_heightData exceptionRateNNReal.1)) hTagLimit (fun M l => lw M l.1 l.2.2) _ (fun s a b => ⟨⟨(aut D x₀ hBase60.1.1 _ a.1 (dt s) (translate_eq_self_of_fixes_span hBase60.1.2.2 b)).2.1,
       fun s' a' b' => let ⟨_, m, k⟩ := reduction_from_matrix_bound D 𝔱 x₀ s hBase60 ⟨a, dt s, b⟩
-        Units.ext (commute_of_fixes_offset k ⟨(toAdelicUnits p s').isUnit, isHom_intMatrixToReal (paired_bounds_of_height_and_growth p) a'.1⟩ ((adelic_map_mulVec _ _).trans (congrArg _ (b' _ m))))⟩, fun η c => ?_⟩) lv hg (commute_of_fixes_offset exceptionRateNNReal.2.1
-      ⟨(Lower2.scaleParameter dg).map (paired_bounds_of_height_and_growth p).mapMatrix, isHom_intMatrixToReal (paired_bounds_of_height_and_growth p) hg.1⟩ (by rw [adelic_map_mulVec, gt])) dg hCommute25).trans
+        Units.ext (commute_of_fixes_offset k ⟨(toAdelicUnits p s').isUnit, isHom_intMatrixToReal (diagonalRatCastHom p) a'.1⟩ ((adelic_map_mulVec _ _).trans (congrArg _ (b' _ m))))⟩, fun η c => ?_⟩) lv hg (commute_of_fixes_offset exceptionRateNNReal.2.1
+      ⟨(Lower2.scaleParameter dg).map (diagonalRatCastHom p).mapMatrix, isHom_intMatrixToReal (diagonalRatCastHom p) hg.1⟩ (by rw [adelic_map_mulVec, gt])) dg hCommute25).trans
     (Nat.cast_le.2 (Nat.pow_le_pow_right (mul_pos exceptionRateNNReal.1.1 hp.out.pos) hc))⟩
   · obtain ⟨φ, a, b⟩ := V.exists_dual_map_eq_bot_of_notMem k inferInstance
     have := (Submodule.span_le (p := LinearMap.ker (auxWidth p (LinearMap.toMatrix' (φ.smulRight z)) * w⁻¹.1).mulVecLin)).2 (by
@@ -257,7 +257,7 @@ theorem reduction_from_subgroup_counting (approximate_nilpotent_ad_exp : E.Arith
     rw [LinearMap.mem_ker, mulVecLin_apply, mulVec_mulVec, Units.inv_mul_cancel_right, adelic_map_mulVec, LinearMap.toMatrix'_mulVec] at this
     exact smul_ne_zero a (fun e : z = 0 => k (e ▸ V.zero_mem)) (adelic_vec_injective (this.trans (funext fun _ => funext fun _ => Rat.cast_zero.symm)))
   · obtain ⟨a1, ⟨_, -, -, -, -, _, _, ⟨-, ok, -⟩, -⟩, -⟩ := bs
-    exact (((r2 _ _).2 (r1 P ok).1).2.1 ⟨P.y, P.a * auxWidth p θ, P.E * normProduct.criterion_of_coordinate_denominators θ⁻¹.1⟩ (.inr ⟨N, cN, θ, exceptionRateNNReal.1, (theta_fixes_kernel_vector exceptionRateNNReal hTorsion17).symm,
+    exact (((r2 _ _).2 (r1 P ok).1).2.1 ⟨P.y, P.a * auxWidth p θ, P.E * normProduct.ratMatrixToComplex θ⁻¹.1⟩ (.inr ⟨N, cN, θ, exceptionRateNNReal.1, (theta_fixes_kernel_vector exceptionRateNNReal hTorsion17).symm,
       by rw [a1, one_mul, mul_one], by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, θ.inv_mul, rat_cast_single_one, Matrix.mul_one]⟩)).eventual_base_mem _
   obtain ⟨t₀, m, k⟩ := reduction_from_matrix_bound D 𝔱 x₀ s hBase60 ⟨a, ((isUnit_iff_isUnit_det _).1 s.isUnit).ne_zero, b⟩
   refine Units.ext (commute_of_fixes_offset k ⟨Units.isUnit _, ((hHomogRep.inv2 w.mul_inv).mul (inner_frame_apply_eq_matrix_sum _ (c.elim (· ▸ hKProp) (ga ·.1))).1.2).mul hHomogRep⟩

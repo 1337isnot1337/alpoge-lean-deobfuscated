@@ -18,7 +18,7 @@ open IsNilpotent (exp exp_eq_sum exp_add_of_commute exp_zero)
 open L (harm)
 open Lie (isAutomorphismMatrix)
 open Transfer4 (logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3)
 variable {D : Datum2} {p d M N : ℕ} {α : SquareMatrix D.n ℚ} {a b k τ τ' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {q q' : PrimesAwayFromP p} {r : ℝ}
 
@@ -55,7 +55,7 @@ theorem hTransfer5 (e : Loc p) : e.w.IsThetaFrobCongruent e.v.σ := fun x m => (
 def ψ (q : PrimesAwayFromP p) : HasBoundedProjectiveCoords p →+* PadicAlgCl q.1.1 := (algebraMap _ _).comp (Pi.evalRingHom _ q)
 variable (D) in
 def localPreimage (q : PrimesAwayFromP p) : Submonoid (SquareMatrix D.n (HasBoundedProjectiveCoords p)) := (U D.L _).comap (ψ q).mapMatrix
-theorem mem_localPreimage_iff : auxWidth p α ∈ localPreimage D q ↔ criterion_of_coordinate_denominators α ∈ U D.L ℂ := by
+theorem mem_localPreimage_iff : auxWidth p α ∈ localPreimage D q ↔ ratMatrixToComplex α ∈ U D.L ℂ := by
   obtain ⟨ι⟩ := E.CompletionExtension.nonempty_ringEquiv_complex q.1.1
   have e : (ψ q).mapMatrix (auxWidth p α) = α.map Rat.cast := Matrix.ext fun _ _ => map_ratCast (algebraMap ℚ_[q.1.1] _) _
   rw [localPreimage, Submonoid.mem_comap, e]
@@ -104,8 +104,8 @@ theorem pow_mem7 (h : a ∈ LinearGroup D p) (j : ℕ) : a ^ j ∈ LinearGroup D
   induction j with
   | zero => rw [pow_zero]; exact mem_gen_of_mem_closure one_mem6
   | succ j ih => rw [pow_succ]; exact gen_mul_mem ih h
-theorem automorphism_acts_on_chart (hkLe3 : Wiring2) {C : D.ThetaFamilyData} (e : Environment D C p) (h : criterion_of_coordinate_denominators α ∈ U D.L ℂ) {c : normProduct.GaussianRayAgreement e.w C e.s M} {x y E} (on : c.On2 x y E) :
-    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * criterion_of_coordinate_denominators α = g * E := by
+theorem automorphism_acts_on_chart (hkLe3 : Wiring2) {C : D.ThetaFamilyData} (e : Environment D C p) (h : ratMatrixToComplex α ∈ U D.L ℂ) {c : normProduct.GaussianRayAgreement e.w C e.s M} {x y E} (on : c.On2 x y E) :
+    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * ratMatrixToComplex α = g * E := by
   have g2 : U e.s.L ℂ ≤ FiniteGrowthAlgebra.G e.H ⊤ ⊤ := e.hH.2.1 ▸ U_le_G2 hkLe3 e.hH.1
   obtain ⟨f1, f2, -⟩ := (c.fr x y E on).2.1
   obtain ⟨S, s1, -⟩ := exists_rightInverse_intertwining (L.killing_det_ne_zero D.mem) (e.hH.2.1 ▸ e.hH.1.killingMatrix2) f1 f2
@@ -120,12 +120,12 @@ include h3
 theorem isAutomorphism_of_mem_generators (h : a ∈ LinearGroup D p) : isAutomorphismMatrix D.L a := by
   refine ⟨⟨⟨a, _, gen_mul_inv h3 h, gen_inv_mul h3 h⟩, rfl⟩, ?_⟩
   obtain ⟨d, α, k, h1, rfl, h2⟩ := h
-  refine harm.mul (isHom_intMatrixToReal (paired_bounds_of_height_and_growth p) h1.2.1.1) (homogeneous_trans fun i => eq_of_congruent_all_levels fact_prime h3 fun M l => congruentMod_iff_entry_bounds.2 fun q => ?_)
+  refine harm.mul (isHom_intMatrixToReal (diagonalRatCastHom p) h1.2.1.1) (homogeneous_trans fun i => eq_of_congruent_all_levels fact_prime h3 fun M l => congruentMod_iff_entry_bounds.2 fun q => ?_)
   obtain ⟨γ, g, e⟩ := h2 M l.1 l.2.2
   replace e := congruentMod_iff_entry_bounds.1 e q
   have a1 := e.symm.computable_nat_mul (entry_bound_sub_self (norm_nonneg _)) (norm_nonneg _) (entry_bound_one_of_mem_closure h2) (density_ad_single one_entries_norm_le_one one_pos.le i)
   have a2 := density_ad_single e (norm_nonneg _) i
-  rw [one_mulVec, show auxWidth p (castMap2 γ) * _ = _ from isHom_intMatrixToReal (paired_bounds_of_height_and_growth p) (height_of_mem_congruence g).2.1.1 _] at a1
+  rw [one_mulVec, show auxWidth p (castMap2 γ) * _ = _ from isHom_intMatrixToReal (diagonalRatCastHom p) (height_of_mem_congruence g).2.1.1 _] at a1
   rw [sub_mulVec, L.ad_sub] at a2
   exact a1.trans (a2.computable_nat_mul e (norm_nonneg _) (density_ad_single (entry_bound_one_castInt γ) one_pos.le i) (entry_bound_one_of_mem_closure h2))
 theorem mem_generators_of_approx (i : τ * τ' = 1) (h : ∀ M, 0 < M → ∃ d α, Nat.Coprime d p ∧ IsBoundedIsogeny D D d α ∧ congruentModAwayFromP M (τ' * auxWidth p α) 1 ∧
@@ -259,7 +259,7 @@ theorem mem_rational_iff_generators_preimage (hkLe3 : Wiring2) (hModelBound7 : E
 omit h3
 
 theorem rational_acts_on_charts (hkLe3 : Wiring2) : forAllLargePrimeData fun {D _ p _} e _ => ∀ d α, IsBoundedIsogeny D D d α → auxWidth p α ∈ levelCongruenceSet D p 3 → ∀ c ∈ e.𝒜 3, ∀ x y E, c.On2 x y E →
-    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * criterion_of_coordinate_denominators α = g * E := fun _ _ _ _ =>
+    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * ratMatrixToComplex α = g * E := fun _ _ _ _ =>
   ⟨3, three_pos, fun _ _ e _ h3 _ _ _ m _ _ _ _ _ => automorphism_acts_on_chart hkLe3 e (mem_localPreimage_iff.1 (mem_local_of_mem_levelSet h3 hAlgebra2 coordStepRel_spec m))⟩
 
 theorem inner_frame_apply_eq_matrix_sum (hkLe3 : Wiring2) (model_bound_of_growth_and_coordinates : PeriodCoordinatesSatisfyDomain) : BoundedThetaSetupExists := fun D _ g s => by

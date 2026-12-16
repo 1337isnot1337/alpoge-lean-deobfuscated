@@ -77,7 +77,7 @@ theorem arithmeticAction_mem_of_terms (lv : F.CanonicalHeights2) {M : ℕ} {γ :
   (isAut_unipotent_real lv h).2.le ⟨y, u, rfl⟩
 theorem mem_level_one_of_isAut (lv : F.CanonicalHeights2) {γ : IntGL D.n} (h : IsAut2 D.L D.y₀ γ) : γ ∈ D.level2 1 :=
   ((lv D 1).1 γ).2 ⟨h, fun _ _ => one_dvd _⟩
-theorem orbit_eq_saturation {n : ℕ} {Γ : Subgroup (IntGL n)} {W : Set (Vec2 n ℝ)} : relfinrank_bounds_of_orbit_card Γ W = W ↔ ∀ γ ∈ Γ, ∀ x ∈ W, act2 γ x ∈ W :=
+theorem orbit_eq_saturation {n : ℕ} {Γ : Subgroup (IntGL n)} {W : Set (Vec2 n ℝ)} : orbitSet Γ W = W ↔ ∀ γ ∈ Γ, ∀ x ∈ W, act2 γ x ∈ W :=
   ⟨fun e γ u x v => e.le ⟨γ, u, x, v, rfl⟩, fun h => Subset.antisymm (fun _ ⟨γ, u, x, v, e⟩ => e ▸ h γ u x v)
     fun x v => ⟨1, one_mem _, x, v, (arithmeticAction_one_apply x).symm⟩⟩
 theorem comp_aut_mem_holomorphic_growth (ho : HolomorphicFunctionAxioms) {γ : IntGL D.n} (a : IsAut2 D.L D.y₀ γ) (h : f ∈ hFinMod D) : (fun y => f (act2 γ y)) ∈ hFinMod D := by

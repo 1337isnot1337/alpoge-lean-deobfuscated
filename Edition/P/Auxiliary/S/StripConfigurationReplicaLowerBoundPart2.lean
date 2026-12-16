@@ -59,13 +59,13 @@ private theorem stage_factor_left_endpoint : sumPosition ξ L k ϖ (.inl false, 
   simp [sumPosition, hat, trapezoidPositions]
 
 private theorem stage_quotient_value_upper_bound (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) (hk : StripConfiguration k q ϖ) :
-    quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) (scaledGermValuation (coordinateSetoid T) {.inl true}ᶜ (coordinateSetoid T (.inl false))) ≤
+    quotientValue G (supportRestriction T) (sumPosition ξ L k ϖ) (scaledGermValuation (coordinateSetoid T) {.inl true}ᶜ (coordinateSetoid T (.inl false))) ≤
       G.val (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) +
         (ϖ / 2 - lowerHalfSupportIntegral k) * logFiberCard T (.inl false) := by
   haveI : Nonempty A := ⟨q⟩
   haveI := support_nonempty2 h.ne
   letI := supportMulAction h
-  have hs := extension_value_le G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (hat k ϖ) (B := {.inl true}ᶜ)
+  have hs := extension_value_le G (supportRestriction T) (trapezoidPositions ξ L) (hat k ϖ) (B := {.inl true}ᶜ)
     (coordinate_setoid_invariant h) (fun v _ => coordinate_quotient_transitive h v) (Sum.elim (fun _ => -1) ξ) (by
       rintro (b | e) hWitness (b' | e') hv' hle
       · obtain rfl : b = false := by simpa using hWitness
@@ -145,7 +145,7 @@ private theorem stage_quotient_value_lower_bound (h : ChainedSymmetricConfig T �
     (hL : 0 < L) :
     G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) + ϖ / 2 * logFiberCard T (.inl false) +
         (upperHalfSupportIntegral k - k q 1 - halfSupportIntegral k * (Y / L) ^ 2 - halfSupportIntegral k * (ϖ / L)) * logFiberCard T (.inl true) ≤
-      quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) (scaledGermValuation (coordinateSetoid T) {.inl true}ᶜ (coordinateSetoid T (.inl false))) := by
+      quotientValue G (supportRestriction T) (sumPosition ξ L k ϖ) (scaledGermValuation (coordinateSetoid T) {.inl true}ᶜ (coordinateSetoid T (.inl false))) := by
   haveI := support_nonempty2 h.ne
   letI := supportMulAction h
   obtain ⟨κ, hκ⟩ : ∃ κ : (Bool ⊕ E) × (A ⊕ Fin 2) → Setoid (PartitionPathRenaming T), κ = fun p =>
@@ -161,7 +161,7 @@ private theorem stage_quotient_value_lower_bound (h : ChainedSymmetricConfig T �
     · rw [hKappaOffImage p hp]; exact invariant_top
   have hsep : ∀ x x', (∀ p, κ p x x') → x = x' := fun x x' hx => eq_of_all_coordinate_relations fun v => by
     have := hx (distinguishedSection q v); rwa [hKappaTensor] at this
-  have s0 : G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) ≤ quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) κ := by
+  have s0 : G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) ≤ quotientValue G (supportRestriction T) (sumPosition ξ L k ϖ) κ := by
     rw [val_eq_support_quotient_value]
     exact quotient_value_le_of_factorization G _ fun v => Or.inr ⟨distinguishedSection q v, stage_factor_selected_point hk v, (hKappaTensor v).le⟩
   have s1 := le_refine_value G (sumPosition ξ L k ϖ) (support_weight_smul h) (support_weight_ne_zero h.ne) hinv hsep

@@ -32,7 +32,7 @@ private lemma selected_coords_deriv_along_arc {g : ℕ} (hIndexJ : matrixAnalyti
   refine Finset.analyticAt_fun_sum _ fun j _ => ?_
   exact (hEntryAnalyticAt i j).mul analyticAt_const
 
-theorem lie_condition_propagates_along_arc : torsion_values_of_inputs2 := by
+theorem lie_condition_propagates_along_arc : CommutatorStabilityPropagationFromInputs := by
   intro hFirstCond hCubic hDerivationInput g α Δ L hΔ hα hmaps basePoint hu2 hN hL hEval
   have hIndexJ : matrixAnalyticOn ℝ (imagPartMatrix (g := g)) (heightSubmodule g) := (hCubic g).2.1
   have hdiff : ∀ u ∈ Δ, imagPartMatrix (α u) - imagPartMatrix (α basePoint) ∈ L := by

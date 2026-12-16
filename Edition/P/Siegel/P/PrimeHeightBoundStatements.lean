@@ -38,7 +38,7 @@ def BoundedTorsionLevels : Prop := ∀ g M m, logT g M → ∀ R₀ : ℕ, Growt
   Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ Height.logHeight (fun o : Option (Fin m) => o.elim 1 y) / P + P ^ c
 def HeightGapAlternative : Prop := ∀ g M, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 34 R₀ ∧
   ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k)
-  (𝔥 : Lie g) (N A P : ℕ) (𝒬 : Finset ℕ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
+  (𝔥 : Lie g) (N A P : ℕ) (𝒬 : Finset ℕ), Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
   IsSubalgebraAdmissible 𝔥 τ → PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N → 2 ≤ P → 0 < A → A ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
   (∀ p ∈ 𝒬, p.Prime ∧ ¬ p ∣ M ∧ ∃ O σ, O.valuation (p : ℂ) < 1 ∧ IsInertiaOnAlgebraic O σ ∧ ∃ c, σ (y c) ≠ y c) →
   Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ Height.logHeight y / A + P ^ c

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement.N
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness PureShimura2.MatrixGroup
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey ThetaRatioCoordinates)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey ThetaRatioCoordinates)
 open ModPFrobenius (rescaleRange Condition IsGoodPoint4)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : HasLocalProductExpansion C p} {d : ℕ} {a : GaussianRayAgreement e.v C e.s 3} {α : SquareMatrix D.n ℚ}
   {x : a.R →+* e.v.V} {y y' : Vec2 D.n ℝ} {E E' : Matrix (Fin e.s.N) (Fin D.n) ℂ} {u : ℕ → SquareMatrix D.n ℤ}
@@ -22,9 +22,9 @@ theorem exists_frame_after_step (m : a ∈ e.𝒜 3) (o : a.On2 x y E) (h : C.Ga
   obtain ⟨⟨-, n, -⟩, t⟩ := co _ _ _ o
   exact exists_on_of_theta_proportional co m X (s := s * e.σ (C.θ 3 y i)) fun l => by
     rw [q, RingHom.comp_apply, e.hTransfer5.2, t, mul_assoc, ← map_mul, mul_div_cancel₀ _ n]; rfl
-theorem exists_regular_frobenius_factorization {δ₀} (c : d.Coprime p) (h : IsBoundedIsogeny D D d δ₀) (fx : translateWitt δ₀ e.c = e.c) (hd : IsBoundedIsogeny D D p e.δ) (localShiftPoint : ∀ k, e.E₀ * criterion_of_coordinate_denominators δ₀ = matrixToComplex e k * e.E₀ →
-    ∃ g, (p : ℂ) • (e.E₀ * criterion_of_coordinate_denominators e.δ) = matrixToComplex e (hCofWeight p e.H e.μ _ * g) * e.E₀) : ∃ E' G, e.a₀.On2 (e.σ'.comp e.x₀) e.c E' ∧
-      (p : ℂ) • (E' * criterion_of_coordinate_denominators e.δ) = matrixToComplex e G * e.E₀ ∧ IsRegular G.det ∧ ∃ g, G = hCofWeight p e.H e.μ _ * g := by
+theorem exists_regular_frobenius_factorization {δ₀} (c : d.Coprime p) (h : IsBoundedIsogeny D D d δ₀) (fx : translateWitt δ₀ e.c = e.c) (hd : IsBoundedIsogeny D D p e.δ) (localShiftPoint : ∀ k, e.E₀ * ratMatrixToComplex δ₀ = matrixToComplex e k * e.E₀ →
+    ∃ g, (p : ℂ) • (e.E₀ * ratMatrixToComplex e.δ) = matrixToComplex e (hCofWeight p e.H e.μ _ * g) * e.E₀) : ∃ E' G, e.a₀.On2 (e.σ'.comp e.x₀) e.c E' ∧
+      (p : ℂ) • (E' * ratMatrixToComplex e.δ) = matrixToComplex e G * e.E₀ ∧ IsRegular G.det ∧ ∃ g, G = hCofWeight p e.H e.μ _ * g := by
   obtain ⟨m, o⟩ := e.initialMem
   obtain ⟨u, mk⟩ := (e.exists_iterated_contraction.fix _ (.inl e.hTransfer5.1)).2
   obtain ⟨E', o'⟩ := exists_frame_after_step m o mk
@@ -35,17 +35,17 @@ theorem exists_regular_frobenius_factorization {δ₀} (c : d.Coprime p) (h : Is
   obtain ⟨E₂, o₂, q₂⟩ := t
   rw [rational_action_one] at o₂
   rw [rat_cast_single_one, Matrix.mul_one] at q₂
-  have z : (p : ℂ) • (E₂ * criterion_of_coordinate_denominators e.δ) = matrixToComplex e (k' * (hCofWeight p e.H e.μ _ * g)) * e.E₀ := by
+  have z : (p : ℂ) • (E₂ * ratMatrixToComplex e.δ) = matrixToComplex e (k' * (hCofWeight p e.H e.μ _ * g)) * e.E₀ := by
     rw [q₂, Matrix.mul_assoc, ← Matrix.mul_smul, q, ← Matrix.mul_assoc, ← map_mul]
   refine ⟨E₂, _, o₂, z, .of_ne_zero fun n => ?_, _, by
     rw [← mul_assoc, (e.K.hRelation3 _ _ e.pad.2 (Ideal.mem_span_singleton_self _)).mul_index_eq_index_mul_shift f, mul_assoc]⟩
   obtain ⟨w, hwNeZero, hVecMulZero⟩ := exists_vecMul_eq_zero_iff.2 ((e.v.V.subtype.map_det _).symm.trans ((congrArg _ n).trans (map_zero _)))
-  have := congrArg (of (fun _ : Fin e.s.N => w) * · * criterion_of_coordinate_denominators e.δ⁻¹) z
+  have := congrArg (of (fun _ : Fin e.s.N => w) * · * ratMatrixToComplex e.δ⁻¹) z
   simp only [← Matrix.mul_assoc _ _ e.E₀, show of (fun _ => w) * matrixToComplex e _ = 0 from Matrix.ext fun _ => congrFun hVecMulZero, Matrix.zero_mul,
     Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hd, Matrix.mul_one, smul_eq_zero, Nat.cast_eq_zero, hd.1.ne', false_or] at this
   exact hwNeZero (funext fun i => congrFun₂ (left_cancel_of_onChart o₂ (this.trans (Matrix.zero_mul _).symm)) i i)
 theorem step_and_coprime_lift_of_fixed (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (hd : IsBoundedIsogeny D D p e.δ) (fx : translateWitt e.δ e.c = e.c) (hOn6 : e.a₀.On2 (e.σ'.comp e.x₀) e.c E')
-    (q₀ : (p : ℂ) • (E' * criterion_of_coordinate_denominators e.δ) = matrixToComplex e e.G₀ * e.E₀) : FixesInvariantVectors D e.δ ∧ ∀ a ∈ e.𝒜 3, ∀ x d α k, Nat.Coprime d p → IsBoundedIsogeny D D d α → TranslatedFrameRelation a x α k →
+    (q₀ : (p : ℂ) • (E' * ratMatrixToComplex e.δ) = matrixToComplex e e.G₀ * e.E₀) : FixesInvariantVectors D e.δ ∧ ∀ a ∈ e.𝒜 3, ∀ x d α k, Nat.Coprime d p → IsBoundedIsogeny D D d α → TranslatedFrameRelation a x α k →
       ∃ α' β, IsBoundedIsogeny D D d α' ∧ β * α = α' * e.δ ∧ FixesInvariantVectors D β ∧ natSmulCancels a β x k (translateWitt α e.c) := by
   obtain ⟨u, mk⟩ := (e.exists_iterated_contraction.fix _ (.inl e.hTransfer5.1)).2
   refine (relfinrank_bounds_of_orbit_card D C p _ _ _ _ _ _ _ u Fact.out e.K.hp.2 e.exists_iterated_contraction hd e.hTransfer5.1 fx mk).imp_right fun t a m x d α k c h w => ?_
@@ -55,7 +55,7 @@ theorem step_and_coprime_lift_of_fixed (relfinrank_bounds_of_orbit_card : Adapte
   obtain ⟨F, o'⟩ := exists_frame_after_step m o a2
   have s := e.F.sg _ _ (.inl e.hTransfer5.1) e.hTransfer5.2 _ e.initialMem.1 a m d α α' _ _ _ _ _ _ _ _ _ _ _ h e.initialMem.2 o mk a2 a3 hOn6 o' q
   refine ⟨α', β, a1, hIterAckFour, hTail, hIterAckFive, E, F, o, by rwa [← rational_action_mul, hIterAckFour, rational_action_mul, fx], ?_⟩
-  rw [← Matrix.mul_one E, ← mul_one (criterion_of_coordinate_denominators β), ← ratMatrix_mul_inv_of_isogeny h, ← Matrix.mul_assoc E, q, ← Matrix.mul_assoc (matrixToComplex e _), ← Matrix.mul_assoc (matrixToComplex e _),
+  rw [← Matrix.mul_one E, ← mul_one (ratMatrixToComplex β), ← ratMatrix_mul_inv_of_isogeny h, ← Matrix.mul_assoc E, q, ← Matrix.mul_assoc (matrixToComplex e _), ← Matrix.mul_assoc (matrixToComplex e _),
     ← map_mul, nonsing_inv_mul_cancel_right _ _ r, map_mul, Matrix.mul_assoc _ _ e.E₀, ← q₀, ← mul_assoc, ← rat_cast_int_matrix_mulVec, hIterAckFour, rat_cast_int_matrix_mulVec,
     ← Matrix.mul_assoc, ← Matrix.mul_assoc, s, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc _ E',
     show matrixToComplex e (k.map e.σ') = (matrixToComplex e k).map e.σ from Matrix.ext fun _ _ => e.hTransfer5.2 _]
@@ -88,7 +88,7 @@ theorem boundedGraphInput_of_height_bound (frame_relation_congruence_invariance 
   have hFixZ : ∀ j, T.ρ g'⁻¹ (m.z j) = m.z j := fun j => (m.full _).2 (Algebra.subset_adjoin ⟨j, rfl⟩) _ hInvMem
   have ev : ∀ (g : T.G) y f, T.ev (g • y) f = T.ev y (T.ρ g⁻¹ f) := fun g y f => by
     rw [← T.ev_smul_action g (T.ρ g⁻¹ f), ← AlgEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, AlgEquiv.one_apply]
-  have hFixDegree : ∀ c, T.ρ g'⁻¹ (m.degree_le_of_bounded_shear c) = m.degree_le_of_bounded_shear c := fun c => by simp only [AuxiliaryBounds.termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow, hFixZ]
+  have hFixDegree : ∀ c, T.ρ g'⁻¹ (m.generatorMonomial c) = m.generatorMonomial c := fun c => by simp only [AuxiliaryBounds.termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow, hFixZ]
   have hPtSmul : m.CoordinateFamily e.v.V (g' • y) := by simpa only [AuxiliaryBounds.termModel.CoordinateFamily, ev, hFixZ, hFixDegree] using pt
   have f1 : f i = 1 := (den relation_of_limit).eq e.pad.1 hNormLeR prime_condition_of_descent fun x ⟨_, _, _, _, _, _, u, _⟩ => Subtype.ext (((co _ _ _ u).2 i).trans
     ((div_self (co _ _ _ u).1.2.1).trans (by simp)))

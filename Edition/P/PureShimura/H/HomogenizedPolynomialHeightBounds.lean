@@ -18,24 +18,24 @@ open W (reindexRat IsBoundedAlgebraic HasBoundedRepresentative)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
 variable {κ A : Type} {T : ℕ} {q : MvPolynomial κ ℤ}
 
-def finiteness_of_uniform_weight_bounds (T : ℕ) (q : MvPolynomial κ ℤ) (s : ℂ) (z : κ → ℂ) : ℂ :=
+def homogenizedEval (T : ℕ) (q : MvPolynomial κ ℤ) (s : ℂ) (z : κ → ℂ) : ℂ :=
   ∑ m ∈ q.support, q.coeff m * (s ^ (T - ∑ i ∈ m.support, m i) * ∏ i ∈ m.support, z i ^ m i)
 section
 variable (d : q.totalDegree ≤ T)
 include d
 theorem degree4 {m : κ →₀ ℕ} (h : m ∈ q.support) : T - ∑ i ∈ m.support, m i + ∑ i ∈ m.support, m i = T := by
   exact Nat.sub_add_cancel ((le_totalDegree h).trans d)
-theorem homogenized_eval_eq_pow_mul_aeval (s : ℂ) {z u : κ → ℂ} (e : ∀ i, z i = s * u i) : finiteness_of_uniform_weight_bounds T q s z = s ^ T * aeval u q := by
+theorem homogenized_eval_eq_pow_mul_aeval (s : ℂ) {z u : κ → ℂ} (e : ∀ i, z i = s * u i) : homogenizedEval T q s z = s ^ T * aeval u q := by
   rw [aeval_def, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m h => ?_
   simp only [e, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, eq_intCast]
   rw [← mul_assoc (s ^ _), ← pow_add, degree4 d h, mul_left_comm]
 theorem homogenized_mem_weight {𝓕 : ℕ → Set (A → ℂ)} (G : IsGradedFunctionAlgebra 𝓕) {w : ℕ} {s : A → ℂ} {z : A → κ → ℂ} (a : s ∈ 𝓕 w) (b : ∀ i, (z · i) ∈ 𝓕 w) :
-    (fun y => finiteness_of_uniform_weight_bounds T q (s y) (z y)) ∈ 𝓕 (w * T) := by
+    (fun y => homogenizedEval T q (s y) (z y)) ∈ 𝓕 (w * T) := by
   exact hFamilyBound2.trivial_of_quartic_vanish G _ _ fun m h => hFamilyBound2.mul G (hFamilyBound2.scale2 G a _) (hFamilyBound2.abelianProd G _ fun i _ => hFamilyBound2.scale2 G (b i) (m i)) (by
     rw [← Finset.mul_sum, ← mul_add, degree4 d h])
 theorem homogenized_bounded_algebraic [Fintype κ] (c : ∀ m, |q.coeff m| ≤ T) {b : ℝ} {s : ℂ} {z : κ → ℂ} (a : IsBoundedAlgebraic b s) (a' : ∀ i, IsBoundedAlgebraic b (z i)) :
-    IsBoundedAlgebraic (((T + 1) ^ Fintype.card κ * T : ℕ) + T * b) (finiteness_of_uniform_weight_bounds T q s z) := by
+    IsBoundedAlgebraic (((T + 1) ^ Fintype.card κ * T : ℕ) + T * b) (homogenizedEval T q s z) := by
   classical
   refine W.CramerKernelSpan.ratio_scalar_descends _ _ _ (fun m h => W.CramerKernelSpan.mono (W.CramerKernelSpan.mul (W.CramerKernelSpan.pow a _) (W.CramerKernelSpan.abelianProd _ _ _ fun i _ => W.CramerKernelSpan.pow (a' i) (m i)))
     (by rw [← Finset.sum_mul, ← Nat.cast_sum, ← add_mul, ← Nat.cast_add, degree4 d h])) (le_trans ?_
@@ -83,7 +83,7 @@ theorem exists_vanishing_mvPolynomial_bounded_deg_coeffs (hTLeL : HomogeneousEli
   have h1 := hc T
   have h2 := le_add_self.trans (hc (T + b))
   generalize K T = k at hk km h1
-  let R := fun (μ : Fin (e + 1) → Fin (k + 1)) (s : ℂ) (z : κ → ℂ) => ∏ i, finiteness_of_uniform_weight_bounds T (q i) s z ^ (μ i : ℕ) * (s ^ T) ^ (k - μ i)
+  let R := fun (μ : Fin (e + 1) → Fin (k + 1)) (s : ℂ) (z : κ → ℂ) => ∏ i, homogenizedEval T (q i) s z ^ (μ i : ℕ) * (s ^ T) ^ (k - μ i)
   have r1 : ∀ (v : _ → ℂ) s (z u : κ → ℂ), s ≠ 0 → (∀ i, z i = s * u i) →
       (∑ μ, v μ * R μ s z = 0 ↔ ∑ μ, v μ * ∏ i, aeval u (q i) ^ (μ i : ℕ) = 0) := fun v s z u s0 a => by
     have : ∀ μ, R μ s z = (∏ _ : Fin (e + 1), (s ^ T) ^ k) * ∏ i, aeval u (q i) ^ (μ i : ℕ) := fun μ => by
@@ -154,7 +154,7 @@ theorem homogenized_relation_assembly (cn : EntrywiseAnalyticAt.ProjectiveThetaI
     ⟨(hWBound i).1, fun γ a => (hWBound i).2 γ (lo (dvd_mul_right _ _) a)⟩
   have g2 := fun i => hG δ _ _ w _ iso (lo (one_dvd _)) (lo (one_dvd _)) (fun γ => exists_integral_conjugate cn lv iso hDeg) (hWBound i)
   generalize (S.C D).θ 3 = θ at unipotentCriterion_holds hk g1 g2 ⊢
-  obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.scheme_bound_of_auxiliary_inputs V y) {x ∈ D.scheme_bound_of_auxiliary_inputs V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
+  obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.subspaceSlice V y) {x ∈ D.subspaceSlice V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
       Real.log N' ≤ ((T + (T + 2) ^ C + 2) ^ c2 : ℕ) ∧ x = reindexRat α y} (fun x => θ x ∘ I) _
     (fun x => Sum.elim (fun i => θ x i * (θ (reindexRat δ x) i₁ / D.idx5 (hPowDiv2.hMem8 δ) x ^ w)) fun i => θ x i₀ * (θ (reindexRat δ x) i / D.idx5 (hPowDiv2.hMem8 δ) x ^ w))
     (fun x => Sum.elim (Siegel2.F.embed2 θ i₀ x) (Siegel2.F.embed2 θ i₁ (reindexRat δ x))) q T (2 * (T + (T + (T + (T + 2) ^ C + 2) ^ c2) + 2) ^ finiteness_branch_of_auxiliary_results) rfl (G _)
@@ -260,7 +260,7 @@ theorem local_expansion_assembly2 (lv : F.CanonicalHeights2) (overflow_le_bucket
   rw [e, lie_domain_eq_of_admissible m] at this
   obtain ⟨I, hI⟩ := this
   have hThetaTendsto : ∀ i, Tendsto ((S.C D).θ 3 · i) (𝓝[D.X] x) _ := fun i => ((ho D).2.1 _ (b.holomorphic i).1).1 x m.1
-  have le : 𝓝[D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y] x ≤ 𝓝[D.X] x := nhdsWithin_mono _ (Set.sep_subset _ _)
+  have le : 𝓝[D.subspaceSlice (D.lieCenter U) y] x ≤ 𝓝[D.X] x := nhdsWithin_mono _ (Set.sep_subset _ _)
   have hReindexTendsto : Tendsto (reindexRat δ) (𝓝[D.X] x) (𝓝[D.X] (reindexRat δ x)) :=
     (continuous_const.matrix_mulVec continuous_id).continuousWithinAt.tendsto_nhdsWithin neg_one_zpow_mul_self3.2
   rw [fx] at hReindexTendsto

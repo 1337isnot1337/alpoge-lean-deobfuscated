@@ -79,7 +79,7 @@ theorem commute_centralizer_of_int [CharZero K] {A : SquareMatrix n K} (h : ∀ 
     ∀ z ∈ lieCenter L K, z * A = A * z := centralizer_le_of_int (P := (LinearMap.mulRight K A).eqLocus (LinearMap.mulLeft K A)) h
 theorem mem_centralizer_iff9 {S : Set (SquareMatrix n K)} : g ∈ genericFiberMap S ↔ ∀ z ∈ S, z * g.1 = g.1 * z :=
   ⟨fun h => h.1, fun h => ⟨h, fun z m => Commute.units_inv_right (h z m)⟩⟩
-theorem mem_stabilizer_iff3 {x : Vec2 n K} : g ∈ smul_up_eq_self x ↔ g.1 *ᵥ x = x :=
+theorem mem_stabilizer_iff3 {x : Vec2 n K} : g ∈ vecStabilizer x ↔ g.1 *ᵥ x = x :=
   ⟨fun h => h.1, fun h => ⟨h, show g⁻¹.1 *ᵥ x = x by conv_lhs => rw [← h, mulVec_mulVec, Units.inv_mul, one_mulVec]⟩⟩
 theorem mem_G_iff : g ∈ G L K ↔ harm L g.1 ∧ ∀ z ∈ lieCenter L K, z * g.1 = g.1 * z :=
   ⟨fun h => ⟨h.1.1, h.2.1⟩, fun h => ⟨⟨h.1, h.1.inv2 g.mul_inv⟩, mem_centralizer_iff9.2 h.2⟩⟩

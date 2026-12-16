@@ -34,7 +34,7 @@ def FrobeniusGradingExists : Prop := ∀ (D : Datum2) M s r θ' ζ b₀ b C C' �
 def projectiveModelCountingStatement : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ] r θ θ' Θ k l a b S, ThetaCoordinateChange D (κ := κ) (r := r) θ θ' Θ k l a → ScaleAtLeast65536 b → Fintype.card κ ≤ b →
   r ≤ b → l ≤ b → (∀ m, productCoeff b (a m)) → coeffBound2 b (· ∈ natSmulCancels D.X θ) → Q.IntSquareMatrix b D.X θ S → CutOutOverIntegers2 D.L D.y₀ θ' (A 60 b) S
 def HolomorphicCoordinateHeightComparison : Prop := ∀ (D : Datum2) M Γ, 0 < M → IsArithmeticSubgroup D.L D.y₀ Γ → ∀ S V W, Optimal2 D.L D.y₀ Γ V W →
-  IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ W ⊆ S} S → Comp2 D.L D.y₀ Γ W (V ∩ relfinrank_bounds_of_orbit_card (D.level2 M) S)
+  IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ W ⊆ S} S → Comp2 D.L D.y₀ Γ W (V ∩ orbitSet (D.level2 M) S)
 def transferAcrossDomain : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ J' ∈ hermitianDomain2 L J, ∀ M R r (θ : Fin r → Frame2 L J → ℂ) ζ, ImportedModel L J θ M R ζ →
   ∃ θ' : Fin r → Frame2 L J' → ℂ, ImportedModel L J' θ' M R ζ ∧ ∀ C k c, uniformCountingBound L J' θ' M R ζ C k ∧ orbitClosureBounds L J' θ' M c →
     uniformCountingBound L J θ M R ζ C k ∧ orbitClosureBounds L J θ M c

@@ -108,7 +108,7 @@ theorem mem_scaledBoxBudget_iff : T.ι f ∈ scaledBoxBudget Φ w ↔ T.ι (Φ f
 theorem valuation_scaled_lt_one_iff : (scaledBoxBudget Φ w).valuation (T.ι f) < 1 ↔ w.valuation (T.ι (Φ f)) < 1 :=
   (AsympMonotone.T.valuation_comap_lt_one_iff2 _ _ _).trans (iff_of_eq (congrArg (w.valuation · < 1) (ext_iota _ f)))
 theorem adapted_rho_transport (u : m.IsAdaptedValuation2 V w) (a : γ ∈ m.Γ) : m.IsAdaptedValuation2 V (scaledBoxBudget (T.ρ γ) w) := u.comap2 a
-theorem frob_difference_degree_and_invariant (b : encodedChartWitness s g Φ) (i l : m.κ) : T.extendedDegree (1 + p) (frobeniusCrossTerm p Φ i l) ∧ frobeniusCrossTerm p Φ i l ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ) :=
+theorem frob_difference_degree_and_invariant (b : encodedChartWitness s g Φ) (i l : m.κ) : T.extendedDegree (1 + p) (frobeniusCrossTerm p Φ i l) ∧ frobeniusCrossTerm p Φ i l ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ) :=
   have z := fun i => mem_invariants_of_le2 (H := m.Γ) (A := m.Γ ⊓ powAct g m.Γ) inf_le_left (m.z_mem_invariants i)
   ⟨isHomogeneous_sub2 (degree_mul4 ((isHomogeneous_map_iff b).2 (m.hOneLeZ2 i)) (isHomogeneous_coord_pow l p)) (degree_mul4 ((isHomogeneous_map_iff b).2 (m.hOneLeZ2 l)) (isHomogeneous_coord_pow i p)), (IsTrivialOn _).sub_mem
     ((IsTrivialOn _).mul_mem (map_mem_invariants_inf_conj b (m.z_mem_invariants i)) ((IsTrivialOn _).pow_mem (z l) p)) ((IsTrivialOn _).mul_mem (map_mem_invariants_inf_conj b (m.z_mem_invariants l)) ((IsTrivialOn _).pow_mem (z i) p))⟩

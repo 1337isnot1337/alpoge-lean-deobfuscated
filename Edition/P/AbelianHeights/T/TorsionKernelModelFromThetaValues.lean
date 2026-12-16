@@ -34,7 +34,7 @@ theorem theta_scaled_eq_const_mul_level (s : CellAssignment Ω) (z : Fin g → �
   obtain ⟨d, d₀, hd⟩ := exists_common_theta_series_factor (M := 4) s ((4 : ℝ) • a)
   refine ⟨d * ex (4 ^ 2 * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)), mul_ne_zero d₀ (hBetaLe5.ex_ne_zero _), fun b => ?_⟩
   have v := congrFun (s.shifted_eq_exp_smul 4 a) b
-  simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Pi.smul_apply, smul_eq_mul, Nat.cast_ofNat] at v
+  simp only [Transcendence.K.scaledTranslatedThetaChar, Pi.smul_apply, smul_eq_mul, Nat.cast_ofNat] at v
   rw [hP, show (4 : ℂ) = ((4 : ℝ) : ℂ) by norm_num, ← periodMap_smul, hd, theta_const_eq_translate s, v]
   push_cast
   ring
@@ -42,7 +42,7 @@ theorem theta_scaled_eq_const_mul_level (s : CellAssignment Ω) (z : Fin g → �
 theorem period_point_aut_conjugate_self {e : AlgNumbers →+* ℂ} {c : ℂ} {E : ℚ → AlgNumbers} {θ : RatCharSpace (Fin g) → AlgNumbers} (hFinMod : ArithmeticThetaValues e Ω c E θ) {σ : RingAut ℂ}
     (h : ∀ x, σ (e x) = e x) (a : RatCharSpace (Fin g)) : IsAutConjugate (thetaLevel 4 Ω) σ (Transcendence.K.remaining_condition Ω (withTensor a)) (Transcendence.K.remaining_condition Ω (withTensor a)) := by
   have c₀ : c ≠ 0 := (exists_nonzero_half_translate hFinMod 0).elim fun _ => left_ne_zero_of_mul
-  have val (b) : mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 E θ a b) := by
+  have val (b) : scaledTranslatedThetaChar 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 E θ a b) := by
     rw [← LevelFourTheta.rational_theta_coords_eq_complex, Torsion5.levelThetaCoord, Torsion5.levelThetaCoord, map_mul, hFinMod.ex, hFinMod.exceptionRateNNReal, mul_left_comm]
   refine aut_conjugate_of_scaled_theta hFinMod.sg (d := σ c / c) fun b => ?_
   rw [val, map_mul, h]

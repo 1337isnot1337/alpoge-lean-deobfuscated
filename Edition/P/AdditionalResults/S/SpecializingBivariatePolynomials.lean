@@ -53,12 +53,12 @@ theorem coeff_natDegree_le_totalDeg (G : Polynomial (Polynomial ℂ)) (j : ℕ) 
   · rw [coeff_eq_zero_of_natDegree_lt (not_le.mp hj)]
     simp
 
-def scaling_zero_iff_components (p : Polynomial ℂ) (D : ℕ) (a b : ℂ) : ℂ :=
+def homogenizeEval (p : Polynomial ℂ) (D : ℕ) (a b : ℂ) : ℂ :=
   ∑ l ∈ Finset.range (D + 1), p.coeff l * a ^ l * b ^ (D - l)
 
 theorem scaling_eq_pow_mul_eval (p : Polynomial ℂ) (D : ℕ) (hp : p.natDegree ≤ D) (a b : ℂ) (hb : b ≠ 0) :
-    scaling_zero_iff_components p D a b = b ^ D * p.eval (a / b) := by
-  rw [scaling_zero_iff_components, eval_eq_sum_range' (Nat.lt_succ_of_le hp), Finset.mul_sum]
+    homogenizeEval p D a b = b ^ D * p.eval (a / b) := by
+  rw [homogenizeEval, eval_eq_sum_range' (Nat.lt_succ_of_le hp), Finset.mul_sum]
   refine Finset.sum_congr rfl fun l hl => ?_
   have hl' : l ≤ D := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
   rw [← pow_sub_mul_pow b hl', div_pow]
@@ -68,7 +68,7 @@ def hMonoEq (p : Polynomial ℂ) (D : ℕ) (A B : analyticGerms) : analyticGerms
   ∑ l ∈ Finset.range (D + 1), analyticGerms.const (p.coeff l) * A ^ l * B ^ (D - l)
 
 theorem rep_germHomogenize (p : Polynomial ℂ) (D : ℕ) (A B : analyticGerms) :
-    germRepresentative (hMonoEq p D A B) =ᶠ[𝓝 0] fun t => scaling_zero_iff_components p D (germRepresentative A t) (germRepresentative B t) := by
+    germRepresentative (hMonoEq p D A B) =ᶠ[𝓝 0] fun t => homogenizeEval p D (germRepresentative A t) (germRepresentative B t) := by
   have hEventuallyTermEq : ∀ l ∈ Finset.range (D + 1),
       ∀ᶠ t in 𝓝 (0 : ℂ), germRepresentative (analyticGerms.const (p.coeff l) * A ^ l * B ^ (D - l)) t =
         p.coeff l * germRepresentative A t ^ l * germRepresentative B t ^ (D - l) := by
@@ -81,7 +81,7 @@ theorem rep_germHomogenize (p : Polynomial ℂ) (D : ℕ) (A B : analyticGerms) 
   filter_upwards [rep_sum (Finset.range (D + 1))
       (fun l => analyticGerms.const (p.coeff l) * A ^ l * B ^ (D - l)),
     (Filter.eventually_all_finset _).2 hEventuallyTermEq] with t h1 h2
-  rw [hMonoEq, h1, Finset.sum_apply, scaling_zero_iff_components]
+  rw [hMonoEq, h1, Finset.sum_apply, homogenizeEval]
   exact Finset.sum_congr rfl h2
 
 def homogenizeCoefficients (G : Polynomial (Polynomial ℂ)) (A B : analyticGerms) : Polynomial analyticGerms :=
@@ -123,7 +123,7 @@ theorem specializePoly_root_of_eval (G : Polynomial (Polynomial ℂ)) (A B : ana
     ∀ᶠ t in 𝓝 (0 : ℂ), ∀ x y : ℂ, germRepresentative B t ≠ 0 → x = germRepresentative A t / germRepresentative B t → evalEval x y G = 0 →
       (specializeCoefficients (homogenizeCoefficients G A B) t).IsRoot y := by
   have hj : ∀ j ∈ Finset.range (G.natDegree + 1), ∀ᶠ t in 𝓝 (0 : ℂ),
-      germRepresentative ((homogenizeCoefficients G A B).coeff j) t = scaling_zero_iff_components (G.coeff j) (hdeg G) (germRepresentative A t) (germRepresentative B t) := by
+      germRepresentative ((homogenizeCoefficients G A B).coeff j) t = homogenizeEval (G.coeff j) (hdeg G) (germRepresentative A t) (germRepresentative B t) := by
     intro j hj
     rw [specializePoly_coeff, if_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
     exact rep_germHomogenize _ _ _ _
@@ -145,7 +145,7 @@ theorem specializePoly_root_of_eval (G : Polynomial (Polynomial ℂ)) (A B : ana
   show (specializeCoefficients (homogenizeCoefficients G A B) t).eval y = 0
   rw [e1, Finset.sum_congr rfl (fun j hj => by rw [h1 j hj])]
   have hSumEqScaledEval : ∑ j ∈ Finset.range (G.natDegree + 1),
-      scaling_zero_iff_components (G.coeff j) (hdeg G) (germRepresentative A t) (germRepresentative B t) * y ^ j = germRepresentative B t ^ hdeg G * evalEval x y G := by
+      homogenizeEval (G.coeff j) (hdeg G) (germRepresentative A t) (germRepresentative B t) * y ^ j = germRepresentative B t ^ hdeg G * evalEval x y G := by
     rw [e2, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [scaling_eq_pow_mul_eval _ _ (coeff_natDegree_le_totalDeg G j) _ _ hb, hx]

@@ -97,7 +97,7 @@ theorem hComp11 (routing_lower_bound : GramDeterminantBounds) (map_arithmeticAct
     fun η ⟨hBaseCase7, t, t0, ht⟩ => ⟨hBaseCase7, t / s, div_ne_zero t0 s0, π.surjective.forall.2 fun i => ?_⟩⟩
   · rw [valueRatio, h, h, mul_div_mul_comm, mul_div_mul_left _ _ s0]
     exact mul_mem (div_mem (hTraceBound j) (hTraceBound i)) (hk.2.2.2 i j)
-  · rw [h, show t / s * (s * ζ i * bound_of_combined_polynomial_families M τ i) = ζ i * (t * bound_of_combined_polynomial_families M τ i) by field_simp]
+  · rw [h, show t / s * (s * ζ i * thetaConstantAtLevel M τ i) = ζ i * (t * thetaConstantAtLevel M τ i) by field_simp]
     refine ⟨mul_mem (hTraceBound i) (ht i).1, (IsIntegral.of_pow (by positivity) (hOneLeZ2 i ▸ isIntegral_one)).mul (ht i).2.1,
       fun σ => ?_⟩
     rw [map_mul, norm_mul, norm_eq_one_of_pow_eq_one (n := 8 * M ^ 2) (by rw [← map_pow, hOneLeZ2, map_one])
@@ -114,13 +114,13 @@ theorem hSizeBound9 (exists_lower_bound_of_four_places : placesFour) (f2 : Theta
   obtain ⟨T, hT, hTSpec⟩ := B.ratIndicator τ hk.1
   have := hk.2.1
   have x0 : (0 : ℝ) ≤ (Module.finrank ℚ k + 1) * η := by positivity
-  have h1 : ∀ i ∈ T, δ * Real.exp (-((Module.finrank ℚ k + 1) * η)) ≤ ‖bound_of_combined_polynomial_families M τ i‖ := fun i hi => by
+  have h1 : ∀ i ∈ T, δ * Real.exp (-((Module.finrank ℚ k + 1) * η)) ≤ ‖thetaConstantAtLevel M τ i‖ := fun i hi => by
     have a := f2 k _ η (hs i).1 (mul_ne_zero s0 (Finset.prod_ne_zero_iff.1 hTSpec i hi)) hBaseCase7 (hs i).2.1 (hs i).2.2
-    have b : ‖s * bound_of_combined_polynomial_families M τ l‖ ≤ _ := (hs l).2.2 (RingEquiv.refl ℂ)
+    have b : ‖s * thetaConstantAtLevel M τ l‖ ≤ _ := (hs l).2.2 (RingEquiv.refl ℂ)
     rw [norm_mul] at a b
     rw [add_one_mul, neg_add', Real.exp_sub, ← mul_div_assoc, div_le_iff₀ (Real.exp_pos η)]
-    calc _ ≤ ‖bound_of_combined_polynomial_families M τ l‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M τ i‖) := mul_le_mul hl a (Real.exp_pos _).le (norm_nonneg _)
-      _ = ‖bound_of_combined_polynomial_families M τ i‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M τ l‖) := by ring
+    calc _ ≤ ‖thetaConstantAtLevel M τ l‖ * (‖s‖ * ‖thetaConstantAtLevel M τ i‖) := mul_le_mul hl a (Real.exp_pos _).le (norm_nonneg _)
+      _ = ‖thetaConstantAtLevel M τ i‖ * (‖s‖ * ‖thetaConstantAtLevel M τ l‖) := by ring
       _ ≤ _ := by gcongr
   generalize (Module.finrank ℚ k + 1) * η = x at x0 h1 ⊢
   have h2 := (Finset.prod_le_prod₀ (fun _ _ => by positivity) h1).trans ((norm_prod _ _).symm.trans_le (de T hT))

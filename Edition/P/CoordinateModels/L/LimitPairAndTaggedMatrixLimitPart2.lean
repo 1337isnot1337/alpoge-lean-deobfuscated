@@ -42,9 +42,9 @@ theorem norm_targetDegree_sq : norm2 (targetDegree D η l j η' l') ^ 2 =
   ring
 variable {O} (h' : PrimeCoordinates.WindowParameterBounds p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
 include h'
-theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l')) u) (i : ℕ) :
+theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (zeroTwoThreeMass p l')) u) (i : ℕ) :
     EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η' l')) (shiftedPairModel j (doubleLowerThreshold η' l') u i) := by
-  have e : indicatorWeight3 {0, 1} (upperThreshold η' l') = indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l') +
+  have e : indicatorWeight3 {0, 1} (upperThreshold η' l') = indicatorWeight3 {0, 1} (zeroTwoThreeMass p l') +
       (doubleLowerThreshold η' l' : ℝ) • (Finsupp.single 0 (-1) + Finsupp.single 1 (-1)) := by
     rw [indicatorWeight_pair zero_ne_one, indicatorWeight_pair zero_ne_one, residue_eq_upper_add_lower h', smul_add, add_add_add_comm]
     simp
@@ -52,7 +52,7 @@ theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeig
   rw [e]
   exact (matches_growth_of_subFamily_eq h hG (subFamily_shear_eq_one i).symm hu).box h hG ((matches_growth_shear h hG i).smul h hG (doubleLowerThreshold η' l'))
 theorem model_integral_pos (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (hS : MeasurableSet S) (hA : joinShiftedUnit η' l' ⊆ S)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) (S.indicator rightWeight3) u) (i : ℕ) :
+    (hu : SaturatedFiltration O (zeroTwoThreeMass p l') (S.indicator leftWeight2) (S.indicator rightWeight3) u) (i : ℕ) :
     norm2 (limitPair O η' l' (basisVector 0) (basisVector 1)) ^ 2 ≤
       pairing2 (O.inducedMap (shiftedPairModel j (doubleLowerThreshold η' l') u i)) (limitPair O η' l' (basisVector 0) (basisVector 1)) := by
   have hψ := energy_admissible (p := p) η' l'
@@ -86,7 +86,7 @@ theorem model_integral_pos (hb : BranchWeights p η' l' leftWeight2 rightWeight3
     refine le_trans (le_of_eq ?_) (inner_box_left_of_compatible _ _ _)
     rw [inner_comm, inner_comm ψ, m₀, m₁]
     simp
-  have hScaledLe : residue_zero_iff_exists_nsmul p l' * (2 * (j * dyadicScale η)) ≤ pairing2 V (O.inducedMap u) := by
+  have hScaledLe : zeroTwoThreeMass p l' * (2 * (j * dyadicScale η)) ≤ pairing2 V (O.inducedMap u) := by
     rw [hu.inducedMap]
     refine le_trans ?_ ((add_le_add le_rfl (inner_box_left_of_compatible _ _ _)).trans (inner_box_left_of_compatible _ _ _))
     rw [inner_smul_right2, inner_self, norm_generator_pair_sq O h hG, (hBasisPair.weight3 (hb.hp.indicator3 hS)).1 _ (by simp),
@@ -132,9 +132,9 @@ structure HasTaggedMatrixLimit (O : GrowthActionCompatibility D η l G) (η' l' 
   cut : Invariant2 (digitCoordPair p j 0 1) Φ → cut2 W (doubleLowerThreshold η' l') u = Φ
 
 theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (hS : MeasurableSet S) (hA : joinShiftedUnit η' l' ⊆ S)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) (S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O η' l' u Φ := by
+    (hu : SaturatedFiltration O (zeroTwoThreeMass p l') (S.indicator leftWeight2) (S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O η' l' u Φ := by
   have weight3 := fun {a} (ha : isAdmissibleWeight p a) =>
-    transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') ha
+    transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := zeroTwoThreeMass p l') ha
   obtain ⟨C, up⟩ := model_integral_le_pow D (by linarith [h.hScaledBound8]) (weight3 (hb.hp.indicator3 hS))
     (weight3 (hb.hm.indicator3 hS)) (doubleLowerThreshold η' l') hu.fix hu.controlled_approx_of_same_point
     (ξ := TaggedMatrixLimits2.targetDegree D η l j η' l') (by

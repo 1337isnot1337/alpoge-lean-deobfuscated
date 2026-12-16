@@ -536,13 +536,13 @@ theorem padic_rep_satisfies_lie_condition (l : ℕ) [Fact l.Prime] (σ : hgLe2 k
   · rw [Matrix.inv_eq_right_inv h1, padic_rep_apply, ← PadicInt.norm_def]; exact PadicInt.norm_le_one _
 
 theorem padic_rep_close_to_family (l : ℕ) [Fact l.Prime] (σ : hgLe2 k) (u : ℕ → SquareMatrix D.n ℤ) (hu : C.GaloisCompatibleData σ.1 y y u) (N : ℕ) (hN : 0 < N) :
-    EntriesBounded2 ‖(N : ℚ_[l])‖ (padicRepresentation C k y hk l σ - E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (u N))) := by
+    EntriesBounded2 ‖(N : ℚ_[l])‖ (padicRepresentation C k y hk l σ - E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (u N))) := by
   obtain ⟨e, -, hle, hnorm⟩ := exists_prime_pow_exponent_norm_le (l := l) N hN
   intro a b
-  have hEntryEq : (padicRepresentation C k y hk l σ - E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (u N)) : SquareMatrix D.n ℚ_[l]) a b =
+  have hEntryEq : (padicRepresentation C k y hk l σ - E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (u N)) : SquareMatrix D.n ℚ_[l]) a b =
       ((padicIntLimit C k y hk l σ a b - ((u N a b : ℤ) : ℤ_[l]) : ℤ_[l]) : ℚ_[l]) := by
     rw [Matrix.sub_apply, padic_rep_apply]
-    simp [E.proj_mul_centralizer_eq_mul_proj, Transfer4.queryKey, Matrix.map_apply]
+    simp [E.toPadicSquareMatrix, Transfer4.queryKey, Matrix.map_apply]
   rw [hEntryEq]
   apply hnorm
   have h1 : ‖padicIntLimit C k y hk l σ a b - ((u (l ^ e) a b : ℤ) : ℤ_[l])‖ ≤ (l : ℝ) ^ (-(e : ℤ)) := by

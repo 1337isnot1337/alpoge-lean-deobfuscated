@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.ThetaProductConstruction
 open Matrix Complex Set MvPolynomial PureShimura2.HasLocalProductExpansion
 open Siegel2 (NonzeroScalarProportional)
-open Siegel2.F (commutant_bound_of_pow_sub)
+open Siegel2.F (relImage)
 open Siegel4.FiniteIndexZilberPink (closed_iff2)
 variable {D E : Datum2} {κ : Type} [Fintype κ] {M j : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ}
 
@@ -37,11 +37,11 @@ theorem coordStepRel_spec (lv : F.CanonicalHeights2) (m0 : FrobeniusNorm) {P : G
       ∀ a a', R a a' → (f a = 0 ↔ f' a' = 0)) : LocalPowers P := fun M σ z z' w m1 base_ad_cube_mul_vec mk W cl => by
   obtain ⟨R, hRSpec, h⟩ := h M σ z z' w m1 base_ad_cube_mul_vec mk
   obtain ⟨-, -, -, a⟩ := m0 E P σ z z' w mk
-  have key : ∀ x x', P.IsConjugateAtLevel σ w M x x' → x' ∈ relfinrank_bounds_of_orbit_card (E.level2 M) (commutant_bound_of_pow_sub (P.IsConjugateAtLevel σ w M) W) → x ∈ W :=
+  have key : ∀ x x', P.IsConjugateAtLevel σ w M x x' → x' ∈ orbitSet (E.level2 M) (relImage (P.IsConjugateAtLevel σ w M) W) → x ∈ W :=
     fun x x' b ⟨γ, g, y', ⟨y, hyMem, y2⟩, e⟩ => by
       obtain ⟨δ, d, _, rfl, rfl⟩ := ((a M y y' m1 base_ad_cube_mul_vec y2).2 x x' b).2 ⟨γ, g, y', rfl, e⟩
       exact orbit_eq_saturation.1 cl.2 δ d _ hyMem
-  have sub : commutant_bound_of_pow_sub (P.IsConjugateAtLevel σ w M) W ⊆ E.X := fun x' ⟨_, _, _, b, _⟩ => (P.wf _ _ _ _ b).2.1
+  have sub : relImage (P.IsConjugateAtLevel σ w M) W ⊆ E.X := fun x' ⟨_, _, _, b, _⟩ => (P.wf _ _ _ _ b).2.1
   refine ⟨closed_iff2.2 ⟨sub, fun x' u n => ?_⟩, orbit_eq_saturation.2 fun γ g x' u => ?_⟩
   · obtain ⟨x, b, b'⟩ := hRSpec x' u
     obtain ⟨f, f', f1, f2, hCombined3, hFBound⟩ := h W cl x (b'.elim fun _ c => (P.wf _ _ _ _ c.1).1) fun v => n ⟨x, v, b'⟩

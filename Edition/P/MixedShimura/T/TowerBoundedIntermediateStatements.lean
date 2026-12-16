@@ -21,9 +21,9 @@ def PlaceBoundOrSmallSpecial (j b : ℕ) (g r M : ℕ) (P : CoordinateFamily (g 
   ∃ c : ℕ, c ≤ b ∧ ∀ A : ℝ, 2 ≤ A → ∃ B : ℕ, B ≤ E j (b + ⌈A⌉₊) ∧
   ∀ (𝔲 : Sub r) (T T' : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y y', depth4 𝔲 →
     specializationData4 M T k y → specializationData4 M T' k y' →
-    (LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ P T T' O) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T') ∧
-    (LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ P T T' O ∧
-      (T' ∉ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ c) ∨ hasSmallSubSpecial 𝔲 B T')
+    (LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ P T T' O) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T') ∧
+    (LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ P T T' O ∧
+      (T' ∉ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ c) ∨ hasSmallSubSpecial 𝔲 B T')
 def LambdaSystemBound (g r M b : ℕ) : Prop := ∀ m n, ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → b ≤ R₀ → m ≤ R₀ → n ≤ R₀ → ∃ C c : ℕ, C ≤ E 10 R₀ ∧ c ≤ E 10 R₀ ∧
   ∀ (𝕃 : Type) [Field 𝕃] [CharZero 𝕃] [IsAlgClosed 𝕃] (I : RefinementWitness g r M m) c₀ t T₁ T₂ S X Z (T : Fin (n + 1) → 𝕃) ξ ev N,
   Datum2 I C t S X Z T ξ ev N → FieldInequalityAt I c₀ T₁ T₂ S → X ^ c ≤ Z → ∃ J 𝒮 Γ ρ, countingCurveCriterion I c₀ T ξ c (X ^ c) J 𝒮 Γ ρ ∧
@@ -66,7 +66,7 @@ def CongruenceOrbitStatement : Prop := ∀ (g r M c₀ : ℕ) (d : Type) [Fintyp
       Module.finrank ℚ (beta2 𝔲 (principalSymmetricBlock false p.2.1)) = Module.finrank ℚ (beta2 𝔲 (principalSymmetricBlock true p.2.1)) →
       SegmentOutputs 𝔲 (X ^ c) B (principalSymmetricBlock false p.2.1) (principalSymmetricBlock true p.2.1) t ∨ ∀ l : ℕ, l.Prime → ¬ l ∣ levelPowerOperator → ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ i,
         hBound6 ρ (fun u => (β i u).1) (κ i) (T i) t → IsSpanQuotient K c fun γ : Γ => ∃ γ', IsCongruentUpToUnit l t.isLeft (transformedAction ρ (κ i) (T i) γ t)
-          (transformedAction ρ (κ i) (T i) γ' t) ∧ first_height_le_second_height (l ^ n₀) 𝔲 (principalSymmetricBlock false p.2.1) (principalSymmetricBlock true p.2.1) t (transformedAction ρ (κ i) (T i) γ' t)
+          (transformedAction ρ (κ i) (T i) γ' t) ∧ CaseMatrixCondition (l ^ n₀) 𝔲 (principalSymmetricBlock false p.2.1) (principalSymmetricBlock true p.2.1) t (transformedAction ρ (κ i) (T i) γ' t)
 def FieldGenerationStatement : Prop := ∀ g r M m n, Lw g M → ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → M ≤ R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ E 3 R₀ ∧
   ∀ (𝕃 : Type) [Field 𝕃] [CharZero 𝕃] [IsAlgClosed 𝕃] (I : RefinementWitness g r M m) c₀ C t S X Z (T : Fin (n + 1) → 𝕃) ξ ev N
   (G : PairedEvaluationData g r 𝕃) (L : ℕ), Datum2 I C t S X Z T ξ ev N → Odd L → G.withinBounds I c₀ ξ → (∀ k, G.ζ L k ∈ integralHull T) ∧
@@ -88,7 +88,7 @@ def GaloisFrobeniusStatement : Prop := ∀ g r M m n, Lw g M → ∀ R₀ : ℕ,
       SeparatedByPoints T (G.K l T ξ) (T 0 * MvPolynomial.aeval T J) ∧ FrobeniusProjectiveFiltration.Over (intPolyEval T) (MvPolynomial.X 0) O ∧
       𝓑.card * K ≤ X ^ c * Module.finrank (baseKernel T) (G.K l T ξ) ∧ IsSaturated2 O 𝓑 ∧ ∀ σ : 𝕃 ≃ₐ[baseKernel T] 𝕃, O.valuation (σ (ξ I.z)) < 1 →
         (t.isLeft → liftExists4 (l ^ n₀) (ξ I.ζ) (G.U (l ^ n₀)) (G.U' (l ^ n₀)) (Siegel2.uniformHeightOrSubspace.bracket2 O σ) M) ∧
-        (SubmoduleModel (l ^ n₀) (first_height_le_second_height (l ^ n₀) 𝔲 T₁ T₂ t) (ξ I.ζ) (ξ I.z) (G.U (l ^ n₀)) (G.U' (l ^ n₀)) (Siegel2.uniformHeightOrSubspace.bracket2 O σ) t → upper_companion (G.K l T ξ) σ ∈ 𝓑)
+        (SubmoduleModel (l ^ n₀) (CaseMatrixCondition (l ^ n₀) 𝔲 T₁ T₂ t) (ξ I.ζ) (ξ I.z) (G.U (l ^ n₀)) (G.U' (l ^ n₀)) (Siegel2.uniformHeightOrSubspace.bracket2 O σ) t → upper_companion (G.K l T ξ) σ ∈ 𝓑)
 def NumberFieldPlaceStatement : Prop := ∀ g r M m, Lw g M → ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → M ≤ R₀ → m ≤ R₀ → LambdaSystemBound g r M R₀ →
   ∃ C c : ℕ, C ≤ E 11 R₀ ∧ c ≤ E 66 R₀ ∧ ∀ P : ℕ, 2 ≤ P → ∃ B : ℕ, B ≤ E 25 (E 66 R₀ + P) ∧
   ∀ (I : RefinementWitness g r M m) (c₀ : LayeredIndex g M) t
@@ -96,7 +96,7 @@ def NumberFieldPlaceStatement : Prop := ∀ g r M m, Lw g M → ∀ R₀ : ℕ, 
   y I.z ≠ 0 → depth4 𝔲 → Module.finrank ℚ (beta2 𝔲 T) = Module.finrank ℚ (beta2 𝔲 T') → SegmentOutputs 𝔲 (P ^ c) B T T' t ∨
     LaurentPoly k (fun O => (∀ i, (y i : ℂ) ∈ O) ∧ O.valuation (y I.z : ℂ) < 1 ∧ ∀ O' : ValuationSubring ℂ,
       O'.comap (algebraMap k ℂ) = O.comap (algebraMap k ℂ) → ∀ l n : ℕ, l.Prime → P + M + 2 * (g + r) < l → 0 < n →
-        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (first_height_le_second_height (l ^ n) 𝔲 T T' t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T)
+        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (CaseMatrixCondition (l ^ n) 𝔲 T T' t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T)
           (hom_isSaturated_mono (l ^ n) c₀ T') O' t) (ht y / P + P ^ c)
 def MaximalThetaPlaceStatement : Prop := ∀ g M, Lw g M → ∀ r, ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → M ≤ R₀ → LambdaSystemBound g r M R₀ → ∃ c : ℕ, c ≤ E 70 R₀ ∧
   ∀ A : ℝ, 2 ≤ A → ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y,

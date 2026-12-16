@@ -117,7 +117,7 @@ theorem exists_projection_killing_isotropic (e : ∀ x, ρ (hMem8 t *ᵥ x) = to
   obtain ⟨P, p1, p2⟩ := exists_galois_selector_projection R a2 σ
   refine ⟨P, p1, fun z => (exists_rat_vector_rep_ne_zero R).elim fun v a => a ?_, ext_iff_mulVec.2 fun v => ofReal_injective2 (eq_of_galois_images_eq R fun τ => ?_), fun W w => ?_⟩
   · have := p2 σ.symm (countable_algebraicClosure_rat v)
-    rw [if_pos (show Place2 E (σ.trans σ.symm) (.refl ℂ) from fun u _ _ => σ.symm_apply_apply u), z, zero_mulVec, show permutationTags (countable_algebraicClosure_rat v) = criterion_of_coordinate_denominators v from rfl, galois_fixes_rat_cast,
+    rw [if_pos (show Place2 E (σ.trans σ.symm) (.refl ℂ) from fun u _ _ => σ.symm_apply_apply u), z, zero_mulVec, show permutationTags (countable_algebraicClosure_rat v) = ratVecToComplex v from rfl, galois_fixes_rat_cast,
       show permutationTags 0 = (0 : Vec2 D.n ℂ) from rfl, map_zero, map_zero] at this
     exact this.symm
   · rw [← mulVec_mulVec, p2, p2]
@@ -163,7 +163,7 @@ theorem exists_involution_realizing_reflection : ∃ t, (∀ x, ρ (hMem8 t *ᵥ
     reindexRat t J = J := by
   have R' := augmented_cone_bounded_root R l.hBaseRep
   obtain ⟨t, e⟩ := exists_rat_matrix_realizing R a2 (LinearMap.mulLeft ℂ (totalVariationDistance U) ∘ₗ LinearMap.mulRight ℂ (totalVariationDistance U)) fun v =>
-    ⟨R'.ran (criterion_of_coordinate_denominators v), rep_entries_mem_of_supported R' (ratCast_supportedOn v), by have := rep_conjTranspose_skew R' (criterion_of_coordinate_denominators v); rwa [galois_fixes_rat_cast] at this⟩
+    ⟨R'.ran (ratVecToComplex v), rep_entries_mem_of_supported R' (ratCast_supportedOn v), by have := rep_conjTranspose_skew R' (ratVecToComplex v); rwa [galois_fixes_rat_cast] at this⟩
   replace e : ∀ x, ρ (hMem8 t *ᵥ x) = LieFrameReduction.powAct ρ (totalVariationDistance U) (totalVariationDistance U) x := e
   have e' := fun x => (e x).trans (twisted_apply_eq_conj x)
   have hb : ∀ x y, hMem8 t *ᵥ B D.L x y = B D.L (hMem8 t *ᵥ x) (hMem8 t *ᵥ y) := fun x y => eq_of_galois_images_eq R fun σ => by

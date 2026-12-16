@@ -52,20 +52,20 @@ theorem extendedDegree_constantLift : (constantLift Λ z).extendedDegree = 0 :=
 end ProjectiveFiltration
 namespace SaturatedFiltration
 variable (c c' : SaturatedFiltration M) (f : ℕ)
-theorem genericFiber_generatedFiltration (s : OnePoint K) : (c.generatedFiltration Λ f).eval2 s = c.eval2 (point2 (Λ.exists_root_of_pow_eq f s)) :=
+theorem genericFiber_generatedFiltration (s : OnePoint K) : (c.generatedFiltration Λ f).eval2 s = c.eval2 (point2 (Λ.onePointInverseIterate f s)) :=
   Filtration2.ext (funext fun a => (Filtration2.step_map _ _ _ _ a).trans rfl)
 theorem gram_generatedFiltration : pairing2 (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) = c.genericInner c' := by
   have inj : Function.Injective fun s : K => Λ.up f s := fun a b e => by
-    simpa [FrobeniusData.down_up2] using congrArg (Λ.exists_root_of_pow_eq f) e
+    simpa [FrobeniusData.down_up2] using congrArg (Λ.onePointInverseIterate f) e
   have lim := (ProjectiveFiltration.tendsto_gram_genericFiber (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f)).comp inj.tendsto_cofinite
   rw [SaturatedFiltration.genericInner]
   refine (lim.congr fun s => ?_).limUnder_eq.symm
   simp [genericFiber_generatedFiltration, FrobeniusData.down_up2]
   rfl
 theorem localPairing_generatedFiltration (s : OnePoint K) (z : M.F) :
-    ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) = c.localPairing (chartMatrix (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) / Λ.Q f := by
+    ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) = c.localPairing (chartMatrix (Λ.onePointInverseIterate f s)) (Λ.Q f • z) / Λ.Q f := by
   have hQ : (Λ.Q f : ℝ) ≠ 0 := by simp [FrobeniusData.Q, Λ.q_pos.ne']
-  set g := chartMatrix (Λ.exists_root_of_pow_eq f s)
+  set g := chartMatrix (Λ.onePointInverseIterate f s)
   have e : ∀ a, (c.step a).localPairing g (Λ.Q f • z) = ApproximableFamily.localPairing s z ((c.generatedFiltration Λ f).step
       a) * Λ.Q f := fun a => by
     simp [g, SaturatedFiltration.generatedFiltration, ApproximableFamily.extension_gen, SaturatedFamily.normalizedEvalAt, hQ]

@@ -108,7 +108,7 @@ def TowerPeriodRepresentationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [
       let x : Fin s ⊕ Bool → F := Sum.elim t fun j => u j
       evaluationHom2 c x 𝒜.D ≠ 0 ∧ evalCoeffPoly c x ϑ 𝒜.W = 0 ∧
         (∀ f i, evalCoeffPoly c x ϑ (𝒜.z f i) / evaluationHom2 c x 𝒜.D = (κ f).expTower 𝓜 v u i) ∧
-        ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D = (κ f).auxiliary_structure_of_components 𝓜 l D v u
+        ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D = (κ f).evalFrameMonomial 𝓜 l D v u
 
 def BoundedLabelCount : Prop := ∀ (Φ B : Type) [Fintype Φ] [Fintype B] (s g : ℕ), s + card Φ + card B ≤ g →
   {κ : FrameExponentData Φ B s | labelBoundedBy g κ}.Finite ∧ {κ : FrameExponentData Φ B s | labelBoundedBy g κ}.ncard ≤ G g
@@ -130,7 +130,7 @@ def SmallAuxPolynomialOfAuxiliaryTower : Prop :=
           (∀ f, ht (v f) ≤ C * J) → (∀ j, ht (u j : F) ≤ C' * J) → evaluationHom2 c t 𝓜.dl ≠ 0 → evalCoeffPoly c t ϑ 𝓜.W = 0 →
           (∀ f, evaluationHom2 c t 𝓜.dl * v f = evalCoeffPoly c t ϑ (𝓜.el f)) →
           (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) → (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
-          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
+          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
 
 def henselRootWeightStep : Prop := ∀ G G', IteratedLift 1 G G' → WittRootWeightedSpanBound G'
 def powerSumMembershipStep : Prop := ∀ G G', Lift G G' → WittRootWeightedSpanBound G → LossWeightPowerSumFiltrationBound G'

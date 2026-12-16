@@ -19,7 +19,7 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
 open hEAux7 (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
@@ -42,7 +42,7 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
 open hEAux7 (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
@@ -77,7 +77,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
 open Matrix NumberField Module L hEAux7.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
 open hPowDiv2 (hMem8)
@@ -302,7 +302,7 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
 open hEAux7 (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
@@ -330,7 +330,7 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
 open hEAux7 (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)

@@ -45,9 +45,9 @@ structure FiniteIntegralCover (𝒢 : Set (GlobalChartModel C s K N)) : Prop whe
   cast_val_of_dvd : ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ (v : Place2 p) y, inSomeLocalChart v C y → ∃ g ∈ 𝒢, ∃ x E, g.On2 x y E ∧ ∀ r, x r ∈ v.V
   is_galois_of_algebraic_alg_closed : ∀ g ∈ 𝒢, ∀ g' ∈ 𝒢, ∀ (σ : ℂ ≃+* ℂ) d α β x x' y y' E E' F F' u u' (c : SquareMatrix s.N ℂ), (∀ a ∈ K, σ a = a) → IsBoundedIsogeny D D d α →
     C.GaloisCompatibleData σ y y' u → C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u' → IsRationallyIntertwined u u' α β → g.On2 x y E → g'.On2 x' (translateWitt α y) E' →
-    g.On2 (σ.toRingHom.comp x) y' F → g'.On2 (σ.toRingHom.comp x') (translateWitt β y') F' → E' * criterion_of_coordinate_denominators α = c * E → F' * criterion_of_coordinate_denominators β = c.map σ * F
+    g.On2 (σ.toRingHom.comp x) y' F → g'.On2 (σ.toRingHom.comp x') (translateWitt β y') F' → E' * ratMatrixToComplex α = c * E → F' * ratMatrixToComplex β = c.map σ * F
   int : ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ (v : Place2 p), ∀ d ∈ coprimeLevelSet D.n p, ∀ g ∈ 𝒢, ∀ g' ∈ 𝒢, ∀ α x x' y E E' (c : SquareMatrix s.N ℂ),
-    IsBoundedIsogeny D D d α → g.On2 x y E → g'.On2 x' (translateWitt α y) E' → (∀ r, x r ∈ v.V) → (∀ r, x' r ∈ v.V) → E' * criterion_of_coordinate_denominators α = c * E → ∀ i j, c i j ∈ v.V
+    IsBoundedIsogeny D D d α → g.On2 x y E → g'.On2 x' (translateWitt α y) E' → (∀ r, x r ∈ v.V) → (∀ r, x' r ∈ v.V) → E' * ratMatrixToComplex α = c * E → ∀ i j, c i j ∈ v.V
 variable {p : ℕ} [Fact p.Prime] (v : Place2 p) {l : ℕ} (H : Transfer4.WeightedLieData s.N l)
 structure AdicReductionOfGlobalCharts (𝒢 : Set (GlobalChartModel C s K N)) (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M))
     (Φ : ∀ {M} (a : GaussianRayAgreement v C s M), (a.R →+* a.R) → SquareMatrix s.N a.R) : Prop extends ChartMeetExtensionData v C s H δ 𝒜 Φ where

@@ -14,8 +14,8 @@ namespace ShimuraComponentBounds.SubvarietyBasicProperties
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
 theorem integralMatrixAction (a : OptimalSubvarietyInputs) {g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯} (b : B.D.Base M θ 𝒯) (M0 : 0 < M)
     (h3 : 3 ∣ M) (go : ∃ c 𝒯, MixedShimura2.Good g M c 𝒯) (normExponent : ∃ 𝒯, Siegel2.F.ImportedModel (B.X r) (stateAt (MixedShimura2.co M) θ) 𝒯)
-    (al : ∀ (l : B.L r) x, TorsionMatrixCompatibility l x → Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧
-      Siegel2.F.dim (B.X r) (Siegel2.F.coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x) : RationalPeriodMap B r M θ := by
+    (al : ∀ (l : B.L r) x, TorsionMatrixCompatibility l x → Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) ∧
+      Siegel2.F.dim (B.X r) (Siegel2.F.coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) = hFinMod l x) : RationalPeriodMap B r M θ := by
   refine ⟨⟨M0, h3, go, _, b⟩, normExponent, fun x u z v => ?_, al⟩
   obtain ⟨c, 𝒮, go⟩ := go
   obtain ⟨_, normExponent⟩ := normExponent

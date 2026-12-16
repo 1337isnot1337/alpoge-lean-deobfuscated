@@ -34,7 +34,7 @@ theorem AlgebraicThetaPoint.exists_level_eight_log_height_le (z : AlgebraicTheta
     ring)
   refine ⟨fun c => η ^ (∑ i, (c.1 i * c.2 i : ℕ)) * x c, κ, funext fun c => ?_,
     (log_height_eq_of_abs_eq fun v c => ?_).trans_le hx⟩
-  · have t : torsion_of_smooth_case (ν := Fin g) (8 * j) 0 = 0 := by ext <;> simp [torsion_of_smooth_case, localShiftPoint]
+  · have t : scaledShiftPoint (ν := Fin g) (8 * j) 0 = 0 := by ext <;> simp [scaledShiftPoint, localShiftPoint]
     rw [Pi.smul_apply, Function.comp_apply, map_mul, map_pow, e, smul_eq_mul, mul_left_comm,
       show κ * z.i (x c) = _ from (congrFun hκ c).symm, t, ← Complex.exp_nat_mul]
     simp only [trivialAbelianVariety, jetMatrix, of_apply, jets, sym, zero_add, Prod.fst_zero, Prod.snd_zero, dotProduct_zero, sub_zero,

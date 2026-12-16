@@ -233,7 +233,7 @@ theorem finite_orbit_representatives_proof (h1 : coefficientNorm2) (h2 : GramDet
 
 theorem kernel_test_transfer_reduced (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c)
     {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
-    ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+    ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, hKappaLe16, H⟩ := hGLe4 g c hc R₀ hR hκ hcR
   obtain ⟨b, hBoundLe7, Z⟩ := dvd_of_hat_eq_zero (SymplecticIndex g) _ (hR.E 1) (GrowthBounds.hMeetEstimate hR hκ)
@@ -294,7 +294,7 @@ theorem kernel_test_transfer_reduced (h4 : LocalUniformization) (hIntBound3 : Su
 theorem kernel_test_transfer_bound (h2 : GramDeterminantBounds) (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (h12 : LieDomainTransportByIsomorphism) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hComp11 : hTwoLeShift)
     (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (R : ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ))
     {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) : ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧
-    ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+    ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, β, H⟩ := kernel_test_transfer_reduced (g := g) h4 hIntBound3 blockLie dvd_of_hat_eq_zero hGLe4 hc hR hκ hcR
   refine ⟨κ, β, fun 𝔫 τ τ₁ X N₁ n hm hw d x => ?_⟩
@@ -391,7 +391,7 @@ theorem field_degree_orbit_bound_proof (h2 : GramDeterminantBounds) (d1 : ThetaS
   refine ⟨F.card, hCardBound19.trans (GrowthBounds.le_E_one_of_Le hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)), fun τ k S hk hζ H => ?_⟩
   obtain ⟨_, _, -, m, -⟩ := H (RingEquiv.refl ℂ) fun _ _ => rfl
   obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => valueRatio M p.1 τ p.2) ((F ×ˢ S).image
-    fun w p => w.1.2 p.2 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.2) / (w.1.2 p.1 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.1))) fun σ hσ => by
+    fun w p => w.1.2 p.2 * thetaConstantAtLevel M w.2 (w.1.1 p.2) / (w.1.2 p.1 * thetaConstantAtLevel M w.2 (w.1.1 p.1))) fun σ hσ => by
       obtain ⟨τ', u, γ, m, hS⟩ := H σ hσ
       obtain ⟨κ, hKappa, v⟩ := m.val
       obtain ⟨π, ζ, hOneLeZ2, -, dvd_of_hat_eq_zero⟩ := b.mono γ
@@ -399,11 +399,11 @@ theorem field_degree_orbit_bound_proof (h2 : GramDeterminantBounds) (d1 : ThetaS
       have s0 : s ≠ 0 := fun h => (((h2 g).2.1 γ).2 τ' m.tgt).1 (pow_eq_zero_iff hMPos.ne' |>.1 (by
         rw [← s1, h, zero_pow (by positivity)]))
       choose f ξ x1 scaled_C_zero_add_beta_le_C_zero_aux using fun c : LayeredIndex g M => shift d1 hM m.tgt (u (2 * M ^ 2) *ᵥ fun i => (c i : ℕ))
-      have k : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ / s * (ξ c / ζ (f c) * bound_of_combined_polynomial_families M (act2 γ.1 τ') (π (f c))) := fun c => by
+      have k : ∀ c, σ (thetaConstantAtLevel M τ c) = κ / s * (ξ c / ζ (f c) * thetaConstantAtLevel M (act2 γ.1 τ') (π (f c))) := fun c => by
         have := v M _ (by positivity) dvd_rfl fun i => (c i : ℕ)
         have z0 : ζ (f c) ≠ 0 := fun h => by simpa [h, hM.ne'] using hOneLeZ2 (f c)
         rw [scaled_C_zero_add_beta_le_C_zero_aux] at this
-        rw [s2, show σ (bound_of_combined_polynomial_families M τ c) = _ from this]
+        rw [s2, show σ (thetaConstantAtLevel M τ c) = _ from this]
         field_simp
       refine Finset.mem_image.2 ⟨((fun c => π (f c), fun c => ξ c / ζ (f c)), act2 γ.1 τ'),
         Finset.mem_product.2 ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Fintype.mem_piFinset.2 fun c =>

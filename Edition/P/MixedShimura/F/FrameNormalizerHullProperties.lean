@@ -162,7 +162,7 @@ theorem mem_normalizer_hull_of_commutator (h : T ∈ siegelBlockMatrices g r) (u
   exact mem_beta_iff.2 ⟨fun b hb => (this hb).2, hA⟩
 theorem mem_of_mem_normalizer (h : T ∈ siegelBlockMatrices g r) (u : depth4 𝔲) {A : MatrixFamily (g + r) ℚ} (hA : IsParabolicInfinitesimal A) (k : A ∈ (beta2 𝔲 T).normalizer) :
     A ∈ beta2 𝔲 T := F.mem_normalizer_hull_of_commutator h u hA (commutator_mem_complexification2 (fun _ hA => mem_normalizer_iff3.1 hA) _ (rat_cast_mem_complexification k) _ (F.normalizer_hull_admissible h u).2.2)
-theorem weaklySpecial_subset_hull (h : T ∈ siegelBlockMatrices g r) (u : depth4 𝔲) : MixedShimura2.scheme_bound_of_auxiliary_inputs (beta2 𝔲 T) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T := by
+theorem weaklySpecial_subset_hull (h : T ∈ siegelBlockMatrices g r) (u : depth4 𝔲) : MixedShimura2.lieLocus (beta2 𝔲 T) T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T := by
   refine ((F.extInput g r _ T (F.compatible_of_admissible2 (F.normalizer_hull_admissible h u))).2.2.2.1 _ (F.compatible_of_admissible2 (F.generated_lie_admissible h u))).2.2.2.1.2 ?_
   rw [inf_eq_right.2 (F.lie_le_beta h u)]
   refine Submodule.finrank_mono (Submodule.span_le.2 ?_)
@@ -175,8 +175,8 @@ theorem weaklySpecial_subset_hull (h : T ∈ siegelBlockMatrices g r) (u : depth
       ← transpose_mul, r1, transpose_smul, Matrix.smul_mul]
   let f : MatrixFamily (g + r) ℂ →ₗ[ℂ] CoordinateFamily (g + r) :=
     ⟨⟨fun Y => periodGraphQuotient T * Y * periodGraphInclusion T, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
-  have k : periodGraphQuotient T * (cast2 ℂ A * inducedMap T - inducedMap T * cast2 ℂ A) * periodGraphInclusion T ∈ eval_smul_of_homogeneous (specialHull 𝔲 T) T :=
-    span_induction_cast (U := (specialHull 𝔲 T).toSubmodule) f (eval_smul_of_homogeneous (specialHull 𝔲 T) T) (fun B hB => Submodule.subset_span ⟨B, hB, rfl⟩) _ (F.commutator_complexStructure_mem h u (rat_cast_mem_complexification hA))
+  have k : periodGraphQuotient T * (cast2 ℂ A * inducedMap T - inducedMap T * cast2 ℂ A) * periodGraphInclusion T ∈ lieTangentSubspace (specialHull 𝔲 T) T :=
+    span_induction_cast (U := (specialHull 𝔲 T).toSubmodule) f (lieTangentSubspace (specialHull 𝔲 T) T) (fun B hB => Submodule.subset_span ⟨B, hB, rfl⟩) _ (F.commutator_complexStructure_mem h u (rat_cast_mem_complexification hA))
   rw [Matrix.mul_sub, Matrix.sub_mul, ← Matrix.mul_assoc _ (inducedMap T), r2, ← Matrix.mul_assoc, Matrix.mul_assoc _ (inducedMap T), r1,
     Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul, sub_neg_eq_add, ← add_smul] at k
   exact (Submodule.smul_mem_iff _ (by simp [← two_mul])).1 k

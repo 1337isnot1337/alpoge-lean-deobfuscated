@@ -48,8 +48,8 @@ private lemma cast_rep_mul_inv {g : ActionDatum} (γ : SubFamily g) : repMatrix 
   rw [show (Int.cast : ℤ → ℂ) = ⇑(Int.castRingHom ℂ) from rfl, ← Matrix.map_mul, h1,
     Matrix.map_one _ (map_zero _) (map_one _)]
 
-theorem invariant_subalgebra_criterion_proof : modular_relation_of_countable_zeros := by
-  unfold modular_relation_of_countable_zeros HeightSizeComparisons isInertConjugate
+theorem invariant_subalgebra_criterion_proof : CoverInertConjugateImplication := by
+  unfold CoverInertConjugateImplication HeightSizeComparisons isInertConjugate
   intro hAnalyticLemma hImplicitLemma g m d _ _ U v1 C h S Γ 𝔥 s matrixMap basePoint hcov hpre hΓ hPosAt hs hgm h0 hEventually γ hγ V b hV hb
   rw [← Submodule.Quotient.mk_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℂ]
   intro φ

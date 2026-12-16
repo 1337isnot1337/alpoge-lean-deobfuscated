@@ -33,11 +33,11 @@ variable {D : Datum2} (K : LocalAlgebraicChart D) (H : PointCountHypotheses) {k 
   {β γ : IntGL D.n} {e : SquareMatrix D.n ℝ} {θ η : Vec2 D.n ℝ → Fin r → ℂ} {h h' : SquareMatrix D.n ℂ}
 
 theorem map_mul6 (σ : ℂ ≃+* ℂ) (A B : SquareMatrix D.n ℂ) : (A * B).map σ = A.map σ * B.map σ := Matrix.map_mul
-theorem map_ratComplexMatrix_eq (σ : ℂ ≃+* ℂ) : (criterion_of_coordinate_denominators D a).map σ = criterion_of_coordinate_denominators D a := Matrix.ext fun i j => by simp [criterion_of_coordinate_denominators, realMatrix]
-theorem map_mul9 (a b : SquareMatrix D.n ℚ) : criterion_of_coordinate_denominators D (a * b) = criterion_of_coordinate_denominators D a * criterion_of_coordinate_denominators D b :=
+theorem map_ratComplexMatrix_eq (σ : ℂ ≃+* ℂ) : (ratMatrixToComplex D a).map σ = ratMatrixToComplex D a := Matrix.ext fun i j => by simp [ratMatrixToComplex, realMatrix]
+theorem map_mul9 (a b : SquareMatrix D.n ℚ) : ratMatrixToComplex D (a * b) = ratMatrixToComplex D a * ratMatrixToComplex D b :=
   (congrArg (·.map ofReal) (L.ratMatrixToReal_mul a b)).trans (Matrix.map_mul (f := ofRealHom))
 theorem realMatrix_intMatrix_eq_cast (γ : IntGL D.n) : realMatrix (castMap2 γ) = L.hgZero2 ℝ γ := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem complexMatrix_intMatrix_eq (γ : IntGL D.n) : criterion_of_coordinate_denominators D (castMap2 γ) = domainActionMatrix D γ := Matrix.ext fun i j => by simp [criterion_of_coordinate_denominators, realMatrix, castMap2, domainActionMatrix]
+theorem complexMatrix_intMatrix_eq (γ : IntGL D.n) : ratMatrixToComplex D (castMap2 γ) = domainActionMatrix D γ := Matrix.ext fun i j => by simp [ratMatrixToComplex, realMatrix, castMap2, domainActionMatrix]
 theorem action_realMatrix_cast : certificateBoxes D (realMatrix (castMap2 γ)) k f = EntrywiseAnalyticAt.certificateBoxes D γ k f := by rw [realMatrix_intMatrix_eq_cast, scaleFactor5.K.intSlash_eq_realSlash_cast]
 theorem nhdsWithin_self2 : PolynomialAction D D.X := fun _ h => ⟨h, self_mem_nhdsWithin⟩
 theorem slash_congr_on_domain (e : ∀ x ∈ D.X, f x = g x) (m : γ ∈ D.level2 3) (hx : x ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f x = EntrywiseAnalyticAt.certificateBoxes D γ k g x :=
@@ -97,15 +97,15 @@ theorem comp (c d : HasBoundedDuplicationModel D) (h : d.y = c.y') : ∃ u : Has
       rw [hVAux, b1, map_mul, RingEquiv.apply_symm_apply, hScaleEq23, mul_assoc, mul_comm (K.lam d), hBlockAux, mul_one]))
   exact ⟨u, u1, hLeMul3, hMemCover2, u4, hScaleEq23, fun k f f' f'' j => ⟨fun i => ev ▸ v6 _ _ _ _ i ((hStepSpec10 _ _ _).1 j), fun i => hComposeEq _ _ _ _ i j⟩⟩
 theorem mk (c : HasBoundedDuplicationModel D) (a : N.isAutomorphismMatrix D h) (hy : y ∈ D.X) (t : N.movesTo D h y y') {l : ℂ} (hlNeZero : l ≠ 0) : ∃ d : HasBoundedDuplicationModel D, d.σ = .refl ℂ ∧
-    d.y = y ∧ d.y' = y' ∧ d.h = h ∧ K.lam d = l ∧ ∀ k f f', isChartAnalyticAt D f' y' → f =ᶠ[𝓝[D.X] y] l ^ k • effective_etale_lifting_of_growth D h k f' → K.J d k f f' := by
+    d.y = y ∧ d.y' = y' ∧ d.h = h ∧ K.lam d = l ∧ ∀ k f f', isChartAnalyticAt D f' y' → f =ᶠ[𝓝[D.X] y] l ^ k • weightedPullback D h k f' → K.J d k f f' := by
   obtain ⟨d, d1, rfl, rfl, rfl, hBlockWitnessSpec⟩ := (H.hBlockEnd D K c).2.2.2.2.2.2.2.2.2 h a y hy y' t
   let d' : HasBoundedDuplicationModel D := ⟨d.σ, d.y, d.y', d.h, d.s * l, d.ok.1, d.ok.2.1, a, mul_ne_zero d.ok.2.2.2.1 hlNeZero, d.ok.2.2.2.2⟩
   have e : K.lam d' = l := (mul_right_comm _ _ _).trans ((congrArg (· * l) hBlockWitnessSpec).trans (one_mul l))
   exact ⟨d', d1, rfl, rfl, rfl, e, fun k f f' p q => (((H.hBlockEnd D K d').2.2.2.2.2.2.2.2.1 d1).2 k f f').2 ⟨p, e.symm ▸ q⟩⟩
 include K in
-theorem slash_eq_of_admissible (q : padicGL D a) (hx : x ∈ D.X) : effective_etale_lifting_of_growth D (criterion_of_coordinate_denominators D a) k f x = certificateBoxes D (realMatrix a) k f x :=
+theorem slash_eq_of_admissible (q : padicGL D a) (hx : x ∈ D.X) : weightedPullback D (ratMatrixToComplex D a) k f x = certificateBoxes D (realMatrix a) k f x :=
   congrArg (f · / _) (H.hcLe2 D K _ (ChartVectorFieldCalculus.isAutomorphism_map_ofReal (hZero5 H q).1) x hx _ (ChartVectorFieldCalculus.movesTo_map_ofReal2 ((hZero5 H q).2 x hx))).1
-theorem sigma_equivariant (c : HasBoundedDuplicationModel D) (q : padicGL D a) (hy : y ∈ D.X) : ∃ m : HasBoundedDuplicationModel D, m.σ = .refl ℂ ∧ m.y = y ∧ m.y' = realMatrix a *ᵥ y ∧ m.h = criterion_of_coordinate_denominators D a ∧
+theorem sigma_equivariant (c : HasBoundedDuplicationModel D) (q : padicGL D a) (hy : y ∈ D.X) : ∃ m : HasBoundedDuplicationModel D, m.σ = .refl ℂ ∧ m.y = y ∧ m.y' = realMatrix a *ᵥ y ∧ m.h = ratMatrixToComplex D a ∧
     K.lam m = 1 ∧ ∀ k f, isChartAnalyticAt D f (realMatrix a *ᵥ y) → K.J m k (certificateBoxes D (realMatrix a) k f) f :=
   let ⟨m, a, b, c, d, e, p⟩ := mk K H c (ChartVectorFieldCalculus.isAutomorphism_map_ofReal (hZero5 H q).1) hy (ChartVectorFieldCalculus.movesTo_map_ofReal2 ((hZero5 H q).2 y hy)) one_ne_zero
   ⟨m, a, b, c, d, e, fun k f h => p k _ f h (eventually_mem_nhdsWithin.mono fun x hx => by
@@ -114,23 +114,23 @@ omit K in
 theorem commute_ofReal_of_refl (hEmbedding6 : IsCompactFactorProjection D e) (s : c.σ = .refl ℂ) : c.h * e.map ofReal = e.map ofReal * c.h :=
   (H.compact_projection_laws D e hEmbedding6).2.2.1 c fun _ _ => by rw [s]; rfl
 include K in
-theorem expMap (c : HasBoundedDuplicationModel D) (hEmbedding6 : IsCompactFactorProjection D e) (q : padicGL D a) : criterion_of_coordinate_denominators D a * e.map ofReal = e.map ofReal * criterion_of_coordinate_denominators D a :=
+theorem expMap (c : HasBoundedDuplicationModel D) (hEmbedding6 : IsCompactFactorProjection D e) (q : padicGL D a) : ratMatrixToComplex D a * e.map ofReal = e.map ofReal * ratMatrixToComplex D a :=
   let ⟨_, a, _, _, d, _⟩ := sigma_equivariant K H c q c.ok.1
   d ▸ commute_ofReal_of_refl H hEmbedding6 a
 theorem pre (q : padicGL D a) (hy : y ∈ D.X) (e : d.y = realMatrix a *ᵥ y) : ∃ u : HasBoundedDuplicationModel D, u.σ = d.σ ∧ u.y = y ∧ u.y' = d.y' ∧
-    u.h = d.h * criterion_of_coordinate_denominators D a ∧ K.lam u = K.lam d ∧ ∀ k f f', K.J d k f f' → K.J u k (certificateBoxes D (realMatrix a) k f) f' := by
+    u.h = d.h * ratMatrixToComplex D a ∧ K.lam u = K.lam d ∧ ∀ k f f', K.J d k f f' → K.J u k (certificateBoxes D (realMatrix a) k f) f' := by
   obtain ⟨m, m1, rho_inv_mul_rho, base_ad_cube_mul_vec, hPullData, hMAux, hEquivariant11⟩ := sigma_equivariant K H d q hy
   obtain ⟨u, u1, hLeMul3, hMemCover2, u4, hScaleEq23, hComposeEq⟩ := comp K H m d (e.trans base_ad_cube_mul_vec.symm)
   exact ⟨u, by rw [u1, m1]; rfl, hLeMul3.trans rho_inv_mul_rho, hMemCover2, by rw [u4, hPullData, map_ratComplexMatrix_eq], by rw [hScaleEq23, hMAux, map_one, one_mul],
     fun k f f' j => (hComposeEq _ _ _ _ j).2 (hEquivariant11 k f (e ▸ (properties_and_iff H j).1))⟩
-theorem post (c : HasBoundedDuplicationModel D) (q : padicGL D a) : ∃ u : HasBoundedDuplicationModel D, u.σ = c.σ ∧ u.y = c.y ∧ u.y' = realMatrix a *ᵥ c.y' ∧ u.h = criterion_of_coordinate_denominators D a * c.h ∧
+theorem post (c : HasBoundedDuplicationModel D) (q : padicGL D a) : ∃ u : HasBoundedDuplicationModel D, u.σ = c.σ ∧ u.y = c.y ∧ u.y' = realMatrix a *ᵥ c.y' ∧ u.h = ratMatrixToComplex D a * c.h ∧
     ∀ k f, ∀ f' ∈ D.polynomialGrowthFunctions, K.J u k f f' ↔ K.J c k f (certificateBoxes D (realMatrix a) k f') := by
   obtain ⟨m, m1, rho_inv_mul_rho, base_ad_cube_mul_vec, hPullData, -, hEquivariant11⟩ := sigma_equivariant K H c q c.ok.2.1
   obtain ⟨u, u1, hLeMul3, hMemCover2, u4, -, hComposeEq⟩ := comp K H c m rho_inv_mul_rho
   exact ⟨u, by rw [u1, m1]; rfl, hLeMul3, hMemCover2.trans base_ad_cube_mul_vec, by rw [u4, hPullData, m1]; rfl,
     fun k f f' p => hComposeEq _ _ _ _ (hEquivariant11 k f' (holomorphic H p (base_ad_cube_mul_vec ▸ m.ok.2.1)))⟩
 theorem exists_transition_between_pairs (q : padicGL D a) (s : d.σ = c.σ) (e : d.y = realMatrix a *ᵥ c.y) : ∃ T : HasBoundedDuplicationModel D, T.σ = .refl ℂ ∧ T.y = c.y' ∧ T.y' = d.y' ∧
-    T.h * c.h = d.h * criterion_of_coordinate_denominators D a ∧ K.lam T * K.lam c = K.lam d ∧
+    T.h * c.h = d.h * ratMatrixToComplex D a ∧ K.lam T * K.lam c = K.lam d ∧
     ∀ k f f' f'', K.J d k f f' → (K.J T k f'' f' ↔ K.J c k (certificateBoxes D (realMatrix a) k f) f'') := by
   obtain ⟨u, u1, hLeMul3, hMemCover2, u4, hScaleEq23, hComposeEq⟩ := pre K H q c.ok.1 e
   obtain ⟨c', a1, a2, a3, hSigmaEq13, hBlockCondition, hMatrixBound6⟩ := (H.hBlockEnd D K c).2.2.2.2.2.2.1

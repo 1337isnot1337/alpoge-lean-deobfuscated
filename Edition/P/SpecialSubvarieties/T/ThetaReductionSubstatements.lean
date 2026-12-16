@@ -11,15 +11,15 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel4
 open Matrix Complex Siegel4.Uniformity2
-open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie LayeredIndex act2 den isComplexStructureAt domain2 siegelProof hcLe2 toR bound_of_combined_polynomial_families ratIndicator thetaForms diagonal_equalizer_stable GradingRep TorsionMatrixCompatibility IsAdmissibleExtension scheme_bound_of_auxiliary_inputs CongruentMod)
+open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie LayeredIndex act2 den isComplexStructureAt domain2 siegelProof hcLe2 toR thetaConstantAtLevel ratIndicator thetaForms diagonal_equalizer_stable GradingRep TorsionMatrixCompatibility IsAdmissibleExtension lieLocus CongruentMod)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
 def graphPoint (δ : SubFamily g) : MatrixFamily g ℝ := δ.1.map (Int.cast : ℤ → ℝ)
 structure IsHomogeneousThetaQuotient (X : Set (CoordinateFamily g)) (M b : ℕ) (u : CoordinateFamily g → ℂ) : Prop where
   holomorphic : IsHolomorphicAtIdentity X u
-  inv : ∀ τ ∈ X, ∀ τ' ∈ X, ∀ s : ℂ, bound_of_combined_polynomial_families M τ' = s • bound_of_combined_polynomial_families M τ → u τ' = s ^ b * u τ
-  bdd : ∃ C : ℝ, ∀ τ ∈ X, ‖u τ‖ ≤ C * ‖bound_of_combined_polynomial_families M τ‖ ^ b
+  inv : ∀ τ ∈ X, ∀ τ' ∈ X, ∀ s : ℂ, thetaConstantAtLevel M τ' = s • thetaConstantAtLevel M τ → u τ' = s ^ b * u τ
+  bdd : ∃ C : ℝ, ∀ τ ∈ X, ‖u τ‖ ≤ C * ‖thetaConstantAtLevel M τ‖ ^ b
 structure HasLocalProductExpansion (𝔥 : Lie g) {G : Type} [Group G] (a : G → CoordinateFamily g → CoordinateFamily g) (j : G → CoordinateFamily g → ℂ) (w : ℕ) (G₀ : Subgroup G)
     (M : ℕ) (𝒯 : Finset (Finset (LayeredIndex g M))) : Prop where
   chartData2 : ActionCompatibilityData 𝔥 a j w
@@ -41,8 +41,8 @@ def LevelCongruenceNormalizes : Prop := ∀ g (𝔥 : Lie g) τ₀, IsAdmissible
 def ConjugateCongruenceIntegrality : Prop := ∀ g (𝔥 : Lie g) τ₀, IsAdmissibleExtension 𝔥 τ₀ → ∀ u ∈ symplecticGroup (Fin g) ℝ, IsPlaneNorm 𝔥 u → ∃ N : ℕ, 0 < N ∧
   ∀ δ : SubFamily g, CongruentMod N δ.1 1 → IsPlaneNorm 𝔥 (graphPoint δ) → ∃ δ' : SubFamily g, u * graphPoint δ = graphPoint δ' * u
 def ArithmeticDatumReduction : Prop := BoundedThetaActionMatrices → ConjugateCongruenceIntegrality → ArithmeticSubgroupGivesDatum
-def commonModelFieldGenerator : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ (𝔩 : Lie g) τ₀, TorsionMatrixCompatibility 𝔩 τ₀ → ∀ b u, IsHomogeneousThetaQuotient (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) M b u →
-  Closed2 (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) (thetaForms M) {τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ | u τ = 0}
+def commonModelFieldGenerator : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ (𝔩 : Lie g) τ₀, TorsionMatrixCompatibility 𝔩 τ₀ → ∀ b u, IsHomogeneousThetaQuotient (lieLocus 𝔩 τ₀) M b u →
+  Closed2 (lieLocus 𝔩 τ₀) (thetaForms M) {τ ∈ lieLocus 𝔩 τ₀ | u τ = 0}
 def ThetaModularProducts : Prop := ∀ g (𝔥 : Lie g) (G : Type) [Group G] (a : G → CoordinateFamily g → CoordinateFamily g) j w G₀ M 𝒯, HasLocalProductExpansion 𝔥 a j w G₀ M 𝒯 →
   ∀ f ∈ forms2 𝔥 a j w G₀, ∀ T ∈ 𝒯, ∃ e b : ℕ, 0 < e ∧ IsHomogeneousThetaQuotient (domain2 𝔥) M b fun τ => ratIndicator M T τ * f τ ^ e
 def ThetaZerosAsModularZeros : Prop := ∀ g (𝔥 : Lie g) (G : Type) [Group G] (a : G → CoordinateFamily g → CoordinateFamily g) j w G₀ M 𝒯, HasLocalProductExpansion 𝔥 a j w G₀ M 𝒯 →

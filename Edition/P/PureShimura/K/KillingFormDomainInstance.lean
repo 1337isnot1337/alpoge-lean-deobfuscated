@@ -30,7 +30,7 @@ def killingBilin : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ →ₗ[ℝ] ℝ := Line
   (fun _ _ _ => by simp only [mulVec_add, dotProduct_add]) fun _ _ _ => by simp only [mulVec_smul, dotProduct_smul]
 def twistTerm (y : Vec2 D.n ℝ) : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ := (twistMatrix D.L y).mulVecLin
 def expAdLinear (Z : Vec2 D.n ℝ) : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ := (exp (ad D.L ℝ Z)).mulVecLin
-abbrev auxHeight2 : Prop := A.IsLimitData (killingBilin D) (twistTerm D) (expAdLinear D) D.X (fun y _ e => CommutingSlTwoFamily D y e) fun Y => D.shift_invariant_of_le (I • permutationTags Y)
+abbrev auxHeight2 : Prop := A.IsLimitData (killingBilin D) (twistTerm D) (expAdLinear D) D.X (fun y _ e => CommutingSlTwoFamily D y e) fun Y => D.IsAdjointDomainShift (I • permutationTags Y)
 def rho2 (φ : ℝ →ₗ[ℚ] ℚ) : Vec2 D.n ℝ →+ Vec2 D.n ℝ := .mk' (fun x => countable_algebraicClosure_rat (φ ∘ x)) fun x y => funext fun i => by simp [countable_algebraicClosure_rat]
 variable {D}
 def hbStep (S : Submodule ℝ (Vec2 D.n ℝ)) : RationalSubspace D.n := (S.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft _)
@@ -76,7 +76,7 @@ theorem cartanDecompositionPoint (sp : LevelThreeSpecialSetSpec) {y : Vec2 D.n �
   · exact (smul_smul _ _ _).trans (congrArg (· • e i) (by norm_num))
   · exact (congrArg (· • monoElt D ℝ (e i) (exceptionRateNNReal D y *ᵥ e i)) (by ring)).trans (smul_smul (l i / 2) (-4 : ℝ) _).symm
 
-theorem sigma_equivariant (Z Y x y : Vec2 D.n ℝ) (h : D.shift_invariant_of_le (I • permutationTags Y) x y) : D.shift_invariant_of_le (I • permutationTags (expAdLinear D Z Y)) (expAdLinear D Z x) (expAdLinear D Z y) := by
+theorem sigma_equivariant (Z Y x y : Vec2 D.n ℝ) (h : D.IsAdjointDomainShift (I • permutationTags Y) x y) : D.IsAdjointDomainShift (I • permutationTags (expAdLinear D Z Y)) (expAdLinear D Z x) (expAdLinear D Z y) := by
   have s : SemiconjBy ((exp (ad D.L ℝ Z)).map ofReal) (ad D.L ℂ (I • permutationTags Y)) (ad D.L ℂ (I • permutationTags (expAdLinear D Z Y))) := by
     rw [ad_smul, ad_smul]
     exact (exp_semiconj Z Y).smul_right I

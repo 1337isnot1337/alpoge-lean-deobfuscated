@@ -50,14 +50,14 @@ theorem productPolynomial_degree_add_lt (D : Data2 M k) (n : ℕ) : D.productPol
   omega
 
 theorem saturatedFamily_eq_comap_mul (D : Data2 M k) {d n m N : ℕ} (hm : m = min d (2 * D.degree2)) (hN : N = n + 2 * D.degree2) :
-    D.product_le_saturatedFamily (d + 1) (n + 1) = (D.product_le_shiftSpan (m + 1) (N + 1)).comap2 (multMatrix D.productPolynomial_mul (n + 1) (N + 1)) := by
+    D.shiftPreimageFamily (d + 1) (n + 1) = (D.shiftSpan (m + 1) (N + 1)).comap2 (multMatrix D.productPolynomial_mul (n + 1) (N + 1)) := by
   subst hm hN
-  simp only [Data2.product_le_saturatedFamily]
+  simp only [Data2.shiftPreimageFamily]
   rw [show min (d + 1) (2 * D.degree2 + 1) = min d (2 * D.degree2) + 1 by omega,
     show n + 1 + 2 * D.degree2 = n + 2 * D.degree2 + 1 by omega]
 
 private theorem product_le_map_sym_pow_matrix (D : Data2 M k) (v : Fin k) (e : ℕ) :
-    D.product_le_sections e ≤ (productSub fun j : Fin e => (D.z v).step (D.R v - j)).map (symPowMatrix (D.g v) e) :=
+    D.sectionSubmodule e ≤ (productSub fun j : Fin e => (D.z v).step (D.R v - j)).map (symPowMatrix (D.g v) e) :=
   iInf_le (fun w => (productSub fun j : Fin e => (D.z w).step (D.R w - j)).map (symPowMatrix (D.g w) e)) v
 
 private theorem le_totalRadius_sub_of_stepIndex_succ (D : Data2 M k) {a : ℝ} {d : ℕ} (h : D.stepIndex a = d + 1) : a ≤ D.degree2 - d := by
@@ -86,8 +86,8 @@ theorem degree2 : D''.degree2 = D.degree2 + D'.degree2 := by simp only [Data2.de
 theorem productPolynomial_mul : D''.productPolynomial_mul = D.productPolynomial_mul * D'.productPolynomial_mul := by
   simp only [Data2.productPolynomial_mul, h.g', h.g'', h.R, mul_add, pow_add, Finset.prod_mul_distrib]
 
-theorem product_le_sections (d d' : ℕ) : ((D.product_le_sections (d + 1)).vectorTimesRow (D'.product_le_sections (d' + 1))).map (convolveMatrix K (d + 1) (d' + 1) (d + d' + 1)) ≤
-    D''.product_le_sections (d + d' + 1) := by
+theorem product_le_sections (d d' : ℕ) : ((D.sectionSubmodule (d + 1)).vectorTimesRow (D'.sectionSubmodule (d' + 1))).map (convolveMatrix K (d + 1) (d' + 1) (d + d' + 1)) ≤
+    D''.sectionSubmodule (d + d' + 1) := by
   refine le_iInf fun v => ?_
   have hU : ∀ i j : ℕ, (D.z v).step ((D.R v : ℝ) - i) ⊓ (D'.z v).step ((D'.R v : ℝ) - j) ≤
       (D''.z v).step ((D''.R v : ℝ) - ((i + j : ℕ) : ℝ)) := fun i j => by
@@ -102,11 +102,11 @@ theorem product_le_sections (d d' : ℕ) : ((D.product_le_sections (d + 1)).vect
 variable [Infinite K]
 
 theorem product_le_shiftSpan {d d' n n' : ℕ} (hn : d ≤ n) (hn' : d' ≤ n') :
-    ((D.product_le_shiftSpan (d + 1) (n + 1)).vectorTimesRow (D'.product_le_shiftSpan (d' + 1) (n' + 1))).map (convolveMatrix K (n + 1) (n' + 1) (n + n' + 1)) ≤
-      D''.product_le_shiftSpan (d + d' + 1) (n + n' + 1) := by
+    ((D.shiftSpan (d + 1) (n + 1)).vectorTimesRow (D'.shiftSpan (d' + 1) (n' + 1))).map (convolveMatrix K (n + 1) (n' + 1) (n + n' + 1)) ≤
+      D''.shiftSpan (d + d' + 1) (n + n' + 1) := by
   have hW := (D.word_saturatedFamily_and_sections h.word 0 (d + 1)).2
   have hW' := (D'.word_saturatedFamily_and_sections h.stepGenerated 0 (d' + 1)).2
-  simp only [Data2.product_le_shiftSpan]
+  simp only [Data2.shiftSpan]
   rw [map_le_iff_le_comap2]
   refine h.prod.iSup_tensor_iSup_le (fun i => SubmoduleModel.Generated.map _ hW) (fun i => SubmoduleModel.Generated.map _ hW') fun i i' => ?_
   rw [← map_le_iff_le_comap2, ← h.prod.map_kronecker hW hW', map_map2,
@@ -114,8 +114,8 @@ theorem product_le_shiftSpan {d d' n n' : ℕ} (hn : d ≤ n) (hn' : d' ≤ n') 
   exact (map_mono2 _ (h.product_le_sections d d')).trans (le_iSup_of_le (⟨i + i', by omega⟩ : Fin _) le_rfl)
 
 theorem product_le_saturatedFamily (d d' n n' : ℕ) :
-    ((D.product_le_saturatedFamily (d + 1) (n + 1)).vectorTimesRow (D'.product_le_saturatedFamily (d' + 1) (n' + 1))).map (convolveMatrix K (n + 1) (n' + 1) (n + n' + 1)) ≤
-      D''.product_le_saturatedFamily (d + d' + 1) (n + n' + 1) := by
+    ((D.shiftPreimageFamily (d + 1) (n + 1)).vectorTimesRow (D'.shiftPreimageFamily (d' + 1) (n' + 1))).map (convolveMatrix K (n + 1) (n' + 1) (n + n' + 1)) ≤
+      D''.shiftPreimageFamily (d + d' + 1) (n + n' + 1) := by
   have hR := h.degree2
   refine le_trans ?_ (D''.saturatedFamily_monotone
     (show min d (2 * D.degree2) + min d' (2 * D'.degree2) + 1 ≤ d + d' + 1 by omega) (n + n' + 1))

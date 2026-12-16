@@ -99,7 +99,7 @@ theorem shift (α : ℝ) {a' : ι → ℝ} (hb : ∀ i, a' i = a i + α) :
 
 theorem binomialRowFactor {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec)
     (hab : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ a i - b k) :
-    A.canTransfer (blockSum2 (commutant_bound_of_pow_sub g S) V) (Sum.elim b c) (blockSum2 (blockSum2 S ⊥) V) (Sum.elim (Sum.elim a b) c)
+    A.canTransfer (blockSum2 (mapIntMatrix g S) V) (Sum.elim b c) (blockSum2 (blockSum2 S ⊥) V) (Sum.elim (Sum.elim a b) c)
       (-logRowSupport g) := by
   intro X y hc
   obtain ⟨X', y', h1, h2, h3⟩ := Elimination2.binomialRowFactor hg hab hc

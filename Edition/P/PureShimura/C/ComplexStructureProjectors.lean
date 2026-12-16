@@ -15,38 +15,38 @@ open Matrix Complex Finset
 variable {n : ℕ} {L : LieLattice2 n} {c c' : Fin n → ℂ} {g g' : Matrix (Fin n) (Fin n) ℂ}
 
 variable (L) in
-def scaling_zero_iff_components (c : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ := I • ad L ℂ c
+def iSmulAd (c : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ := I • ad L ℂ c
 variable (L) in
-def IsNilpotentCube (c : Fin n → ℂ) : Prop := scaling_zero_iff_components L c * scaling_zero_iff_components L c * scaling_zero_iff_components L c = scaling_zero_iff_components L c
+def IsNilpotentCube (c : Fin n → ℂ) : Prop := iSmulAd L c * iSmulAd L c * iSmulAd L c = iSmulAd L c
 variable (L) in
-def Upper (c v : Fin n → ℂ) : Prop := negProj (scaling_zero_iff_components L c) *ᵥ v = v
+def Upper (c v : Fin n → ℂ) : Prop := negProj (iSmulAd L c) *ᵥ v = v
 
 theorem tripotent_of_mem_period {y : Fin n → ℝ} (h : y ∈ periodPoints2 L) : IsNilpotentCube L (permutationTags y) := by
-  rw [IsNilpotentCube, ← pow_three', scaling_zero_iff_components, smul_pow, ad_complex_cube h, I_pow_three, neg_smul_neg]
-theorem iad_sq_eq_neg_ad_sq (c : Fin n → ℂ) : scaling_zero_iff_components L c * scaling_zero_iff_components L c = -ad L ℂ c ^ 2 := by
-  rw [scaling_zero_iff_components, smul_mul_smul_comm, I_mul_I, neg_one_smul, pow_two]
-theorem pm_eq_lowerProj (D : Datum2) (y : Vec2 D.n ℝ) : D.pm y = posProj (scaling_zero_iff_components D.L (permutationTags y)) := by
+  rw [IsNilpotentCube, ← pow_three', iSmulAd, smul_pow, ad_complex_cube h, I_pow_three, neg_smul_neg]
+theorem iad_sq_eq_neg_ad_sq (c : Fin n → ℂ) : iSmulAd L c * iSmulAd L c = -ad L ℂ c ^ 2 := by
+  rw [iSmulAd, smul_mul_smul_comm, I_mul_I, neg_one_smul, pow_two]
+theorem pm_eq_lowerProj (D : Datum2) (y : Vec2 D.n ℝ) : D.pm y = posProj (iSmulAd D.L (permutationTags y)) := by
   rw [posProj, iad_sq_eq_neg_ad_sq, ← sub_eq_add_neg]; rfl
-theorem upperProj_eq (D : Datum2) (y : Vec2 D.n ℝ) : D.bracket2 y = negProj (scaling_zero_iff_components D.L (permutationTags y)) := by
+theorem upperProj_eq (D : Datum2) (y : Vec2 D.n ℝ) : D.bracket2 y = negProj (iSmulAd D.L (permutationTags y)) := by
   rw [negProj, iad_sq_eq_neg_ad_sq, ← neg_add', smul_neg, add_comm]; rfl
-theorem cancelsOnSteps_iff (D : Datum2) (v : SquareMatrix D.n ℂ) (y : Vec2 D.n ℝ) : D.PreservesPeriodFlag v y ↔ PrimeFieldClosure2 (scaling_zero_iff_components D.L (permutationTags y)) v := by
+theorem cancelsOnSteps_iff (D : Datum2) (v : SquareMatrix D.n ℂ) (y : Vec2 D.n ℝ) : D.PreservesPeriodFlag v y ↔ PrimeFieldClosure2 (iSmulAd D.L (permutationTags y)) v := by
   rw [Datum2.PreservesPeriodFlag, pm_eq_lowerProj, upperProj_eq]; rfl
-theorem ad_iad_mulVec_commutator (c w : Fin n → ℂ) : ad L ℂ (scaling_zero_iff_components L c *ᵥ w) = scaling_zero_iff_components L c * ad L ℂ w - ad L ℂ w * scaling_zero_iff_components L c := by
-  rw [scaling_zero_iff_components, smul_mulVec, ad_smul, ad_bracket_eq_commutator, smul_sub, smul_mul_assoc, mul_smul_comm]
-theorem Upper.wt (h : IsNilpotentCube L c) {v : Fin n → ℂ} (u : Upper L c v) : scaling_zero_iff_components L c *ᵥ v = -v := by
+theorem ad_iad_mulVec_commutator (c w : Fin n → ℂ) : ad L ℂ (iSmulAd L c *ᵥ w) = iSmulAd L c * ad L ℂ w - ad L ℂ w * iSmulAd L c := by
+  rw [iSmulAd, smul_mulVec, ad_smul, ad_bracket_eq_commutator, smul_sub, smul_mul_assoc, mul_smul_comm]
+theorem Upper.wt (h : IsNilpotentCube L c) {v : Fin n → ℂ} (u : Upper L c v) : iSmulAd L c *ᵥ v = -v := by
   conv_lhs => rw [← u, mulVec_mulVec, mul_negProj h, neg_mulVec, u]
 theorem Upper.add {v w : Fin n → ℂ} (u : Upper L c v) (u' : Upper L c w) : Upper L c (v + w) := by rw [Upper, mulVec_add, u, u']
 theorem Upper.sub2 {v w : Fin n → ℂ} (u : Upper L c v) (u' : Upper L c w) : Upper L c (v - w) := by rw [Upper, mulVec_sub, u, u']
-theorem Upper.rel (h : IsNilpotentCube L c) (u : Upper L c (c - c')) : scaling_zero_iff_components L c * scaling_zero_iff_components L c' - scaling_zero_iff_components L c' * scaling_zero_iff_components L c = scaling_zero_iff_components L c - scaling_zero_iff_components L c' := by
+theorem Upper.rel (h : IsNilpotentCube L c) (u : Upper L c (c - c')) : iSmulAd L c * iSmulAd L c' - iSmulAd L c' * iSmulAd L c = iSmulAd L c - iSmulAd L c' := by
   have e := ad_iad_mulVec_commutator (L := L) c (c - c')
   rw [u.wt h, ad_neg, ad_sub] at e
-  simp only [scaling_zero_iff_components] at e ⊢
+  simp only [iSmulAd] at e ⊢
   linear_combination (norm := (simp only [posProj, negProj, mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]; module)) I • e
 theorem Upper.target_matches (h : IsNilpotentCube L c) (h' : IsNilpotentCube L c') (u : Upper L c (c - c')) (v : Fin n → ℂ) : Upper L c v ↔ Upper L c' v :=
   ⟨fun k => by rw [Upper, ← k, mulVec_mulVec, (projection_relation h (u.rel h)).2],
     fun k => by rw [Upper, ← k, mulVec_mulVec, (projection_relation h' (swapLabel (u.rel h))).2]⟩
-theorem harm.scaling_zero_iff_components (a : harm L g) (e : g * g' = 1) (c : Fin n → ℂ) : scaling_zero_iff_components L (g *ᵥ c) = g * scaling_zero_iff_components L c * g' := by
-  rw [PureShimura2.L.scaling_zero_iff_components, a.ad_mulVec_eq_conj e, PureShimura2.L.scaling_zero_iff_components, mul_smul_comm, smul_mul_assoc]
+theorem harm.scaling_zero_iff_components (a : harm L g) (e : g * g' = 1) (c : Fin n → ℂ) : iSmulAd L (g *ᵥ c) = g * iSmulAd L c * g' := by
+  rw [PureShimura2.L.iSmulAd, a.ad_mulVec_eq_conj e, PureShimura2.L.iSmulAd, mul_smul_comm, smul_mul_assoc]
 theorem harm.finalCost (a : harm L g) (e : g * g' = 1) (h : IsNilpotentCube L c) : IsNilpotentCube L (g *ᵥ c) := by
   rw [IsNilpotentCube, a.scaling_zero_iff_components e]; exact conj_tripotent (mul_eq_one_comm.1 e) h
 theorem harm.up (a : harm L g) (e : g * g' = 1) {v : Fin n → ℂ} (u : Upper L c v) : Upper L (g *ᵥ c) (g *ᵥ v) := by
@@ -56,8 +56,8 @@ theorem isAut_exp_of_ad_cube_zero {Z : Fin n → ℂ} (h : ad L ℂ Z ^ 3 = 0) :
   simp only [pow_three, ← mulVec_mulVec, zero_mulVec, ad_zero, ad_bracket_eq_commutator] at a
   rw [truncExp_mul_conj h a]
   simp only [quadraticExp, add_mulVec, one_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, ad_add, ad_smul, ad_bracket_eq_commutator]
-theorem eq_zero_of_real_neg_eigen {y d : Fin n → ℝ} (h : scaling_zero_iff_components L (permutationTags y) *ᵥ permutationTags d = -permutationTags d) : d = 0 := funext fun i => by
-  rw [scaling_zero_iff_components, smul_mulVec, ad_complexify, ← complexify_mulVec2] at h
+theorem eq_zero_of_real_neg_eigen {y d : Fin n → ℝ} (h : iSmulAd L (permutationTags y) *ᵥ permutationTags d = -permutationTags d) : d = 0 := funext fun i => by
+  rw [iSmulAd, smul_mulVec, ad_complexify, ← complexify_mulVec2] at h
   simpa [permutationTags] using congrArg re (congrFun h i)
 theorem commute_of_real_projector {A v : Matrix (Fin n) (Fin n) ℝ} (k : PrimeFieldClosure2 (I • A.map ofReal) (v.map ofReal)) : v * A = A * v := by
   let σ : Matrix (Fin n) (Fin n) ℂ →+* Matrix (Fin n) (Fin n) ℂ := (starRingEnd ℂ).mapMatrix
@@ -101,11 +101,11 @@ theorem domain_automorphism_properties3 : N.domainAutomorphismProperties := fun 
   refine ⟨fun Z h => ⟨isUnit_det_of_right_inverse (truncExp_mul_truncExp_neg h), isAut_exp_of_ad_cube_zero h⟩, exp_nilpotent_add D, fun x hx => ?_⟩
   have hAdCube : ad D.L ℝ x ^ 3 = -ad D.L ℝ x := (connectedComponentIn_subset _ _ hx).1
   refine ⟨⟨isUnit_det_of_right_inverse (involution_mul_self hAdCube), isAut_involution hAdCube⟩, fun ξ h => ?_,
-    fun v k => commute_of_real_projector (by rwa [cancelsOnSteps_iff, scaling_zero_iff_components, ad_complexify] at k), fun g y a t => ?_⟩
+    fun v k => commute_of_real_projector (by rwa [cancelsOnSteps_iff, iSmulAd, ad_complexify] at k), fun g y a t => ?_⟩
   · have e := ad_iad_mulVec_commutator (L := D.L) (permutationTags x) ξ
-    rw [show scaling_zero_iff_components D.L (permutationTags x) *ᵥ ξ = ξ by conv_lhs => rw [← h, mulVec_mulVec, pm_eq_lowerProj, mul_posProj (finalCost hx), ← pm_eq_lowerProj, h]] at e
+    rw [show iSmulAd D.L (permutationTags x) *ᵥ ξ = ξ by conv_lhs => rw [← h, mulVec_mulVec, pm_eq_lowerProj, mul_posProj (finalCost hx), ← pm_eq_lowerProj, h]] at e
     have c : _ * _ * _ = _ := finalCost hx
-    exact (weight_relations (H := -scaling_zero_iff_components D.L (permutationTags x)) (by linear_combination (norm := noncomm_ring) -c)
+    exact (weight_relations (H := -iSmulAd D.L (permutationTags x)) (by linear_combination (norm := noncomm_ring) -c)
       (by linear_combination (norm := noncomm_ring) e)).2.2
   simp only [tr] at t ⊢
   have e := mul_nonsing_inv g a.1

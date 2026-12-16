@@ -139,11 +139,11 @@ theorem frame_equivariant_under_gamma (hcLe2 : scaleFactor5.torsionLevelFromThre
     rw [frame_transpose_killing_eq K idealUnit, frame_transpose_killing_eq K idealUnit]
     refine Matrix.ext_iff_mulVec.2 fun x => funext fun b => ?_
     have c := ((hcLe2 D K _ witness _ hy _ (hProp _ hy)).2.2.2 0 (τ b) ((scaleFactor5.ChartVectorFieldCalculus.chartAnalytic_iff_analyticAt K hy').2 (a' b))).2 x
-    have q : (fun w => scaleFactor5.effective_etale_lifting_of_growth D (EntrywiseAnalyticAt.domainActionMatrix D γ) 0 (τ b) (K.pt w)) =ᶠ[𝓝 v] fun w => τ b (K.pt w) := by
+    have q : (fun w => scaleFactor5.weightedPullback D (EntrywiseAnalyticAt.domainActionMatrix D γ) 0 (τ b) (K.pt w)) =ᶠ[𝓝 v] fun w => τ b (K.pt w) := by
       filter_upwards [K.op.1.mem_nhds hWitness] with w hw
       have hx := (K.bij.1 w hw).1
-      rw [scaleFactor5.effective_etale_lifting_of_growth, (hcLe2 D K _ witness _ hx _ (hProp _ hx)).1, i b _ hx, pow_zero, div_one]
-    rw [scaleFactor5.ChartVectorFieldCalculus.chainDim_formula K hy (by rw [ev]; exact ((a b).congr q.symm).differentiableAt), ev, q.fderiv_eq, Nat.cast_zero, zero_mul, zero_mul, sub_zero, scaleFactor5.effective_etale_lifting_of_growth,
+      rw [scaleFactor5.weightedPullback, (hcLe2 D K _ witness _ hx _ (hProp _ hx)).1, i b _ hx, pow_zero, div_one]
+    rw [scaleFactor5.ChartVectorFieldCalculus.chainDim_formula K hy (by rw [ev]; exact ((a b).congr q.symm).differentiableAt), ev, q.fderiv_eq, Nat.cast_zero, zero_mul, zero_mul, sub_zero, scaleFactor5.weightedPullback,
       (hcLe2 D K _ witness _ hy _ (hProp _ hy)).1, scaleFactor5.ChartVectorFieldCalculus.chainDim_formula K hy' (a' b).differentiableAt] at c
     simp only [← mulVec_mulVec, ← fderiv_eq_jacobian_mulVec]
     simp only [Nat.cast_zero, zero_mul, sub_zero, pow_zero, div_one] at c

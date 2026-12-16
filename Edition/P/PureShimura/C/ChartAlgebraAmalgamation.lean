@@ -33,7 +33,7 @@ theorem family_of_sup_compatible (l : W.S j ≤ S) (e : S' = S ⊔ W.S j') {ε :
   have n := A.generator_action_ne_zero (j' := j') absoluteHeight_self (A.exists_ev_ne_zero j)
   obtain rfl := e.trans (A.sup_baseChart_eq_away l j')
   obtain ⟨k, u⟩ := a.2
-  let h : mulVec_w_eq_zero S _ m := ⟨_, le_awaySubring m m⟩
+  let h : awaySubring S _ m := ⟨_, le_awaySubring m m⟩
   have z := pow_ne_zero k ((IsUnit.of_mul_eq_one (a := h) ⟨_, inv_mem_awaySubring m⟩ (Subtype.ext (mul_inv_cancel₀ n))).map ε).ne_zero
   have := A.isBetweenAt_of_affine (t (h ^ k * a) u) ((t h m).pow k) z
   rwa [map_mul, map_pow, mul_div_cancel_left₀ _ z, show (h ^ k * a).1 / h.1 ^ k = a from mul_div_cancel_left₀ _ (pow_ne_zero k n)] at this

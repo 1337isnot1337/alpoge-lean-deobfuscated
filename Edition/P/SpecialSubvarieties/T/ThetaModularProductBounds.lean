@@ -139,9 +139,9 @@ theorem petersson_bound_on_translate (H : PointCountHypotheses) (S : HasLocalPro
   nlinarith [mul_le_mul_of_nonneg_right kl (sq_nonneg (B * (1 + imaginaryTrace (act2 γ.1 τ))))]
 
 theorem intermediate_bounds_of_final_bound (H : PointCountHypotheses) (S : HasLocalProductExpansion 𝔥 a j w G₀ M 𝒯) (hf : IsForm2 𝔥 a j w G₀ k f) : ∃ (C δ : ℝ) (n : ℕ), 0 ≤ C ∧ 0 < δ ∧
-    ∀ τ ∈ domain2 𝔥, ∃ t : ℝ, 0 ≤ t ∧ ‖f τ‖ ^ 2 ≤ C * (1 + t) ^ n * ‖bound_of_combined_polynomial_families M τ‖ ^ (4 * (w * k)) ∧
-      (∀ T ∈ 𝒯, ‖ratIndicator M T τ‖ ≤ C * Real.exp (-(δ * t)) * ‖bound_of_combined_polynomial_families M τ‖ ^ 4 ^ g) ∧
-      ‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det ≤ C * (1 + t) ^ g := by
+    ∀ τ ∈ domain2 𝔥, ∃ t : ℝ, 0 ≤ t ∧ ‖f τ‖ ^ 2 ≤ C * (1 + t) ^ n * ‖thetaConstantAtLevel M τ‖ ^ (4 * (w * k)) ∧
+      (∀ T ∈ 𝒯, ‖ratIndicator M T τ‖ ≤ C * Real.exp (-(δ * t)) * ‖thetaConstantAtLevel M τ‖ ^ 4 ^ g) ∧
+      ‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det ≤ C * (1 + t) ^ g := by
   obtain ⟨M0, -, c₁, c, η, hc, cc, -, red, -, bs⟩ := id S.grading_rep
   obtain ⟨C, n, C0, hC⟩ := petersson_bound_on_translate H S hf hc
   obtain ⟨B, hBPos, hB⟩ := siegel_domain_bounds (g := g) H.metricBounds hc
@@ -156,11 +156,11 @@ theorem intermediate_bounds_of_final_bound (H : PointCountHypotheses) (S : HasLo
   obtain ⟨⟨i, d1⟩, d2, d3⟩ := hD _ r
   have d0 : 0 < (τ.map im).det := t.1.2.det_pos
   have hDetPos : 0 < ((act2 γ.1 τ).map im).det := r.1.2.det_pos
-  have e : ‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det = ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 4 * ((act2 γ.1 τ).map im).det := by
-    rw [← (action_mem_and_transforms H.ac γ t.1).2.2, pow_mul ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ 2 2, (H.a2 g M 𝒯 S.grading_rep).2.2.2.2.2.2.1 γ τ t.1]
+  have e : ‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det = ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 4 * ((act2 γ.1 τ).map im).det := by
+    rw [← (action_mem_and_transforms H.ac γ t.1).2.2, pow_mul ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ 2 2, (H.a2 g M 𝒯 S.grading_rep).2.2.2.2.2.2.1 γ τ t.1]
     ring
   refine ⟨_, t0, ?_, fun T hT => ?_, ?_⟩
-  · have l1 : 1 ≤ B / δ ^ 4 * (‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det) := by
+  · have l1 : 1 ≤ B / δ ^ 4 * (‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det) := by
       rw [e, div_mul_eq_mul_div, one_le_div (by positivity), mul_left_comm]
       exact (pow_le_pow_left₀ δ0.le (d1.trans (norm_le_pi_norm _ i)) 4).trans
         (le_mul_of_one_le_right (by positivity) b1)
@@ -171,12 +171,12 @@ theorem intermediate_bounds_of_final_bound (H : PointCountHypotheses) (S : HasLo
     ring
   · obtain ⟨π, ζ, z, tt, hMono⟩ := bs.mono γ
     obtain ⟨s, -, hs⟩ := hMono τ t.1
-    have hNormScale : ∀ i, ‖bound_of_combined_polynomial_families M (act2 γ.1 τ) (π i)‖ = ‖s‖ * ‖bound_of_combined_polynomial_families M τ i‖ := fun i => by
+    have hNormScale : ∀ i, ‖thetaConstantAtLevel M (act2 γ.1 τ) (π i)‖ = ‖s‖ * ‖thetaConstantAtLevel M τ i‖ := fun i => by
       rw [hs, norm_mul, norm_mul, norm_eq_one_of_pow_eq_one (z i) (by positivity), mul_one]
     have hProdBound := d3 _ (tt T hT)
     simp only [Finset.prod_map, Equiv.coe_toEmbedding, norm_prod, hNormScale, Finset.prod_mul_distrib, Finset.prod_const,
       bs.card T hT] at hProdBound
-    have hDeltaLe : δ ≤ ‖s‖ * ‖bound_of_combined_polynomial_families M τ‖ := by
+    have hDeltaLe : δ ≤ ‖s‖ * ‖thetaConstantAtLevel M τ‖ := by
       obtain ⟨i, rfl⟩ := π.surjective i
       exact (d1.trans_eq (hNormScale i)).trans (mul_le_mul_of_nonneg_left (norm_le_pi_norm _ i) (norm_nonneg s))
     refine le_trans ?_ (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right

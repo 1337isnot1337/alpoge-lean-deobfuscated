@@ -31,7 +31,7 @@ theorem basis_self_weighted_system (E : CoordinateRankEmbedding D M w z Δ) : de
 theorem combination_homogeneous (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) (j : Fin (domainComplexDimension D + 1)) : D.IsAutomorphicForm M w (linearCoordinates z A · j) := by
   exact homogeneous_sum2 _ fun i _ => homogeneous_const_mul _ (E.coordForm i)
 theorem wronskian_combination_homogeneous (pr : hPowDiv2.QuotientGrowthBound) (E : CoordinateRankEmbedding D M w z Δ) (hβ : ExpansionTermIndex D β) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) :
-    D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β (linearCoordinates z A)) := by
+    D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (directionalJetDet D β (linearCoordinates z A)) := by
   exact (pr D M w _ (linearCoordinates z A) β id E.pos.2.1 E.pos.2.2.1 (combination_homogeneous E A) hβ).1
 theorem subalgebra_eq_top_of_generators2 {M' : ℕ} (E : CoordinateRankEmbedding D M w z Δ) (M0 : 0 < M') (S : depth4 M' w z wt u ι) (h : IntegralOverCoordinates z A) (T : Subalgebra ℂ (CoordinateRing5 D.X wt u))
     (hT : approxClosure T) (hs : ∀ j, toCoordinateRing4 D.X wt u (linearForm12 ι (A j)) ∈ T) : ∀ x, x ∈ T := by
@@ -126,7 +126,7 @@ theorem complementDigitSum.exists_integral_completion_of_dot_one (hy : y ∈ D.X
   exact fun j => mem_of_smul_mem2 T (c := x 0) (left_ne_zero_of_mul hp) (by simpa using T.add_mem (h4 j) (T.smul_mem h5 (x j)))
 set_option maxHeartbeats 800000 in
 theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (hy : y ∈ D.X) : ∃ A, IntegralOverCoordinates z A ∧ linearCoordinates z A y = Fin.cons 1 0 ∧ IsSmallAtCusp M z 1 (linearCoordinates z A · 0) ∧
-    ∀ x ∈ D.X, (∀ j : Fin (domainComplexDimension D), linearCoordinates z A x j.succ = 0) → linearCoordinates z A x 0 ≠ 0 → local_constancy_of_analytic_ring D β (linearCoordinates z A) x ≠ 0 := by
+    ∀ x ∈ D.X, (∀ j : Fin (domainComplexDimension D), linearCoordinates z A x j.succ = 0) → linearCoordinates z A x 0 ≠ 0 → directionalJetDet D β (linearCoordinates z A) x ≠ 0 := by
   obtain ⟨a, ha, hd⟩ : ∃ a : Fin r → ℂ, a ⬝ᵥ z y = 1 ∧ IsSmallAtCusp M z 1 fun x => a ⬝ᵥ z x := by
     obtain ⟨a, h1, h2⟩ := E.exists_uniform_bound8 y hy
     refine ⟨(a ⬝ᵥ z y)⁻¹ • a, by rw [smul_dotProduct, smul_eq_mul, inv_mul_cancel₀ h1], fun ε ε0 => ?_⟩
@@ -141,10 +141,10 @@ theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2
   have e1 : ∀ l x (j : Fin (domainComplexDimension D)), linearCoordinates z (B l) x j.succ = ∑ i, l j i * ζ x i := fun l x j => by
     show (l j - (l j ⬝ᵥ z y) • a) ⬝ᵥ z x = l j ⬝ᵥ (z x - (a ⬝ᵥ z x) • z y)
     rw [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, mul_comm]
-  have hZetaMem : ∀ i, D.IsHolomorphicAtIdentity (ζ · i) := fun i => (first_height_le_second_height D).sub_mem (hSpec i) ((first_height_le_second_height D).mul_mem (combination_homogeneous E (B 0) 0).1.1 ((first_height_le_second_height D).algebraMap_mem _))
+  have hZetaMem : ∀ i, D.IsHolomorphicAtIdentity (ζ · i) := fun i => (holomorphicAtIdentitySubalgebra D).sub_mem (hSpec i) ((holomorphicAtIdentitySubalgebra D).mul_mem (combination_homogeneous E (B 0) 0).1.1 ((holomorphicAtIdentitySubalgebra D).algebraMap_mem _))
   have hZetaZero3 : ζ y = 0 := by simp [ζ, ha]
   have hNonvanish : ∀ l, ∀ x ∈ D.X, (∀ j : Fin (domainComplexDimension D), linearCoordinates z (B l) x j.succ = 0) → linearCoordinates z (B l) x 0 ≠ 0 →
-      (∀ ξ, of l *ᵥ fderiv ℂ (fun v => ζ (point2 D β v)) (cd x) ξ = 0 → ξ = 0) → local_constancy_of_analytic_ring D β (linearCoordinates z (B l)) x ≠ 0 := fun l x hx h1 h2 h3 => by
+      (∀ ξ, of l *ᵥ fderiv ℂ (fun v => ζ (point2 D β v)) (cd x) ξ = 0 → ξ = 0) → directionalJetDet D β (linearCoordinates z (B l)) x ≠ 0 := fun l x hx h1 h2 h3 => by
     refine (det_ne_zero_iff_trivial_kernel _ _).2 fun t ξ h => ?_
     have h4 := h3 ξ (funext fun j => by
       have := h j.succ
@@ -156,12 +156,12 @@ theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2
     cases j using Fin.cases <;> simp only [B, Fin.cons_zero, Fin.cons_succ, dotProduct] <;> fun_prop
   obtain ⟨l₀, h0⟩ := c.exists_integral_completion_of_dot_one E hy a ha
   obtain ⟨q, hQLe19, -, complement_mul_add⟩ := c.exists_generic_polynomial_for_integral E le_rfl h0
-  obtain ⟨l₁, h1⟩ : ∃ l, local_constancy_of_analytic_ring D β (linearCoordinates z (B l)) y ≠ 0 := by
+  obtain ⟨l₁, h1⟩ : ∃ l, directionalJetDet D β (linearCoordinates z (B l)) y ≠ 0 := by
     obtain ⟨J, hIndexJ⟩ := E.theta_tangent_eq_zero_of_proportional β c.bs y hy
     obtain ⟨g, hg⟩ := (fderiv ℂ (fun v => ζ (point2 D β v)) (cd y)).toLinearMap.exists_leftInverse_of_injective
-      (LinearMap.ker_eq_bot'.2 fun ξ h => ((det_ne_zero_iff_trivial_kernel _ _).1 hIndexJ (-∑ i, posDef_succ_smul_sub_of_form_le D (β i) (linearCoordinates z (B 0) · 0) y * ξ i) ξ fun j => by
+      (LinearMap.ker_eq_bot'.2 fun ξ h => ((det_ne_zero_iff_trivial_kernel _ _).1 hIndexJ (-∑ i, directionalDeriv D (β i) (linearCoordinates z (B 0) · 0) y * ξ i) ξ fun j => by
         have h2 := (c.fderiv_chart_eq_sum_derivations hZetaMem hy ξ (J j)).symm.trans (congrFun h (J j))
-        have h3 : ∀ i, posDef_succ_smul_sub_of_form_le D (β i) (ζ · (J j)) y = posDef_succ_smul_sub_of_form_le D (β i) (z · (J j)) y - posDef_succ_smul_sub_of_form_le D (β i) (linearCoordinates z (B 0) · 0) y * z y (J j) := fun i =>
+        have h3 : ∀ i, directionalDeriv D (β i) (ζ · (J j)) y = directionalDeriv D (β i) (z · (J j)) y - directionalDeriv D (β i) (linearCoordinates z (B 0) · 0) y * z y (J j) := fun i =>
           (c.hasDerivAt_coordinate_shift (hZetaMem _) hy i).unique ((c.hasDerivAt_coordinate_shift (hSpec _) hy i).sub ((c.hasDerivAt_coordinate_shift (combination_homogeneous E (B 0) 0).1.1 hy i).mul_const _))
         simp only [h3, sub_mul, Finset.sum_sub_distrib, mul_right_comm _ (z y (J j)), ← Finset.sum_mul] at h2
         exact Eq.trans (by simp only [Function.comp]; ring) h2).2)
@@ -170,7 +170,7 @@ theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2
   have d1 : Differentiable ℂ fun l => eval (B l).uncurry q := by
     simp only [eval_eq', Function.uncurry]
     fun_prop
-  have d2 : Differentiable ℂ fun l => local_constancy_of_analytic_ring D β (linearCoordinates z (B l)) y := by
+  have d2 : Differentiable ℂ fun l => directionalJetDet D β (linearCoordinates z (B l)) y := by
     simp only [c.wronskian_linear_combination hSpec _ hy]
     fun_prop
   obtain ⟨l, l1, hlMem, hlOpen⟩ := (sd _ _ _ (fun v => ζ (point2 D β v)) c.op (differentiableOn_pi.2 fun i => c.holomorphic.1 (hZetaMem i))).exists_mem_open

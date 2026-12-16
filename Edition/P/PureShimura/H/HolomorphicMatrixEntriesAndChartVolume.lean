@@ -170,11 +170,11 @@ theorem chartVolumeAssembly_holds : chartVolumeAssembly := by
       _ = r := one_mul r
   have hInv : IsAdmissible14 D t y := ⟨hRA, hTArg, hy.2, hyX⟩
   obtain ⟨d, -, -, β, χ, hch⟩ := hC D hDSpec t y hInv
-  have hDistLe : derivation_div_self_sub D y x ≤ r ^ 2 := hClose.2
-  have hDistNonneg2 : 0 ≤ derivation_div_self_sub D y x := domainPair_nonneg D hyX _
-  have hsym : derivation_div_self_sub D y x = derivation_div_self_sub D x y := ((hCastEq D y hyX).2.2.1 x hxX).2.2.1
-  have hc1DistLt : (c₁ : ℝ) * derivation_div_self_sub D y x < 1 := by
-    have e1 : (c₁ : ℝ) * derivation_div_self_sub D y x ≤ c₁ * r ^ 2 := mul_le_mul_of_nonneg_left hDistLe (by positivity)
+  have hDistLe : domainSeparation D y x ≤ r ^ 2 := hClose.2
+  have hDistNonneg2 : 0 ≤ domainSeparation D y x := domainPair_nonneg D hyX _
+  have hsym : domainSeparation D y x = domainSeparation D x y := ((hCastEq D y hyX).2.2.1 x hxX).2.2.1
+  have hc1DistLt : (c₁ : ℝ) * domainSeparation D y x < 1 := by
+    have e1 : (c₁ : ℝ) * domainSeparation D y x ≤ c₁ * r ^ 2 := mul_le_mul_of_nonneg_left hDistLe (by positivity)
     have e2 := mul_le_mul_of_nonneg_left hSqLe (by positivity : (0 : ℝ) ≤ c₁)
     linarith
   obtain ⟨a₀, ha₀, hxa⟩ := hch.jet_block_map_eq_top.2 x hx hc1DistLt
@@ -182,13 +182,13 @@ theorem chartVolumeAssembly_holds : chartVolumeAssembly := by
   have hZeroMem : (0 : Fin d → ℂ) ∈ ball (0 : Fin d → ℂ) 1 := mem_ball_self one_pos
   have hPtZero := hch.pt 0 hZeroMem
   have hPtA0 := hch.pt a₀ ha₀
-  have hA0SqLe : ‖a₀‖ ^ 2 ≤ c₁ * derivation_div_self_sub D x y := by
+  have hA0SqLe : ‖a₀‖ ^ 2 ≤ c₁ * domainSeparation D x y := by
     have := ((hPtA0.2.2) 0 hZeroMem).1
     rwa [sub_zero, hxa, hChiZero] at this
   have hA0Le : ‖a₀‖ ≤ c₁ * r := by
     have h2 : ‖a₀‖ ^ 2 ≤ ((c₁ : ℝ) * r) ^ 2 := by
       rw [← hsym] at hA0SqLe
-      calc ‖a₀‖ ^ 2 ≤ c₁ * derivation_div_self_sub D y x := hA0SqLe
+      calc ‖a₀‖ ^ 2 ≤ c₁ * domainSeparation D y x := hA0SqLe
         _ ≤ c₁ * r ^ 2 := mul_le_mul_of_nonneg_left hDistLe (by positivity)
         _ = 1 * (c₁ * r ^ 2) := (one_mul _).symm
         _ ≤ c₁ * (c₁ * r ^ 2) := mul_le_mul_of_nonneg_right hc1One (by positivity)
@@ -232,20 +232,20 @@ theorem chartVolumeAssembly_holds : chartVolumeAssembly := by
     have hChiMem3 : χ b ∈ D.X := hpb.1.1
     have hnb : norm2 D k f (χ b) ≤ 1 := hBounded _ hpb.1
     have hNormLtInvK : ‖b‖ < 1 / k := by rwa [mem_ball, dist_zero_right] at hb
-    have hDistLeInvK : derivation_div_self_sub D y (χ b) ≤ 1 / k := by
+    have hDistLeInvK : domainSeparation D y (χ b) ≤ 1 / k := by
       have h := (hPtZero.2.2 b hb1).2
       rw [hChiZero, zero_sub, norm_neg] at h
       have hNormLeOne : ‖b‖ ≤ 1 := le_trans hNormLtInvK.le hInvKLeOne
-      calc derivation_div_self_sub D y (χ b) ≤ ‖b‖ ^ 2 := h
+      calc domainSeparation D y (χ b) ≤ ‖b‖ ^ 2 := h
         _ = ‖b‖ * ‖b‖ := sq _
         _ ≤ ‖b‖ * 1 := mul_le_mul_of_nonneg_left hNormLeOne (norm_nonneg _)
         _ = ‖b‖ := mul_one _
         _ ≤ 1 / k := hNormLtInvK.le
-    have hDistNonneg : 0 ≤ derivation_div_self_sub D y (χ b) := domainPair_nonneg D hyX _
+    have hDistNonneg : 0 ≤ domainSeparation D y (χ b) := domainPair_nonneg D hyX _
     obtain ⟨hRhoPos, -, hRhoSpec12, -⟩ := hN D hDSpec (χ b) hChiMem3 y hyX
     have hk' : 1 ≤ rho2 D (χ b) y ^ k * (1 + 1 / (k : ℝ)) ^ (c₀ * k) := by
-      calc (1 : ℝ) ≤ (rho2 D (χ b) y * (1 + derivation_div_self_sub D y (χ b)) ^ c₀) ^ k := one_le_pow₀ hRhoSpec12
-        _ = rho2 D (χ b) y ^ k * (1 + derivation_div_self_sub D y (χ b)) ^ (c₀ * k) := by rw [mul_pow, ← pow_mul]
+      calc (1 : ℝ) ≤ (rho2 D (χ b) y * (1 + domainSeparation D y (χ b)) ^ c₀) ^ k := one_le_pow₀ hRhoSpec12
+        _ = rho2 D (χ b) y ^ k * (1 + domainSeparation D y (χ b)) ^ (c₀ * k) := by rw [mul_pow, ← pow_mul]
         _ ≤ rho2 D (χ b) y ^ k * (1 + 1 / (k : ℝ)) ^ (c₀ * k) := by gcongr
     have hE := one_add_inv_pow_le_three_pow c₀ k hk
     rw [hFormulaOnBall b hb1] at hnb
@@ -285,9 +285,9 @@ theorem chartVolumeAssembly_holds : chartVolumeAssembly := by
     rw [← hChiZero, hFormulaOnBall 0 hZeroMem, hChiZero, hRhoSelf, one_pow, Real.sqrt_one, mul_one]
   obtain ⟨hRhoPos, hRhoBound, hRhoSpec12, -⟩ := hN D hDSpec x hxX y hyX
   have hRhoLeOne : rho2 D x y ≤ 1 := by
-    have : 0 ≤ derivation_div_self_sub D y x / c₀ := div_nonneg hDistNonneg2 (Nat.cast_nonneg _)
+    have : 0 ≤ domainSeparation D y x / c₀ := div_nonneg hDistNonneg2 (Nat.cast_nonneg _)
     calc rho2 D x y = rho2 D x y * 1 := (mul_one _).symm
-      _ ≤ rho2 D x y * (1 + derivation_div_self_sub D y x / c₀) := mul_le_mul_of_nonneg_left (by linarith) hRhoPos.le
+      _ ≤ rho2 D x y * (1 + domainSeparation D y x / c₀) := mul_le_mul_of_nonneg_left (by linarith) hRhoPos.le
       _ ≤ 1 := hRhoBound
   set P := √(rho2 D x y ^ k) with hP
   have hu0 : 0 ≤ rho2 D x y ^ k := pow_nonneg hRhoPos.le k
@@ -300,17 +300,17 @@ theorem chartVolumeAssembly_holds : chartVolumeAssembly := by
     calc rho2 D x y ^ k = P * P := this.symm
       _ ≤ P * 1 := mul_le_mul_of_nonneg_left hP1 hP0
       _ = P := mul_one P
-  have hRhoPowLower : 1 / (1 + derivation_div_self_sub D y x) ^ (c₀ * k) ≤ rho2 D x y ^ k := by
-    have h1 : (1 : ℝ) ≤ rho2 D x y ^ k * (1 + derivation_div_self_sub D y x) ^ (c₀ * k) := by
-      calc (1 : ℝ) ≤ (rho2 D x y * (1 + derivation_div_self_sub D y x) ^ c₀) ^ k := one_le_pow₀ hRhoSpec12
-        _ = rho2 D x y ^ k * (1 + derivation_div_self_sub D y x) ^ (c₀ * k) := by rw [mul_pow, ← pow_mul]
+  have hRhoPowLower : 1 / (1 + domainSeparation D y x) ^ (c₀ * k) ≤ rho2 D x y ^ k := by
+    have h1 : (1 : ℝ) ≤ rho2 D x y ^ k * (1 + domainSeparation D y x) ^ (c₀ * k) := by
+      calc (1 : ℝ) ≤ (rho2 D x y * (1 + domainSeparation D y x) ^ c₀) ^ k := one_le_pow₀ hRhoSpec12
+        _ = rho2 D x y ^ k * (1 + domainSeparation D y x) ^ (c₀ * k) := by rw [mul_pow, ← pow_mul]
     rw [div_le_iff₀ (by positivity)]
     exact h1
   have hPowIneq := one_sub_mul_le_inv_pow (c₀ * k) hDistNonneg2
   push_cast at hPowIneq
   have h1P : 1 - P ≤ c₀ * k * r := by
-    have : (c₀ : ℝ) * k * derivation_div_self_sub D y x ≤ c₀ * k * r := by
-      have : derivation_div_self_sub D y x ≤ r := le_trans hDistLe hrr1
+    have : (c₀ : ℝ) * k * domainSeparation D y x ≤ c₀ * k * r := by
+      have : domainSeparation D y x ≤ r := le_trans hDistLe hrr1
       exact mul_le_mul_of_nonneg_left this (by positivity)
     linarith
   have hF0 : ‖F 0‖ ≤ 1 := by rw [← hyv]; exact hny

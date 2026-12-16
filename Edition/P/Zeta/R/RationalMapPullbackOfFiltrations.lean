@@ -53,22 +53,22 @@ theorem pairDegree_liftPoly (f g : (ZMod p)[X]) : pairDegree (liftPoly12 f) (lif
 variable (Λ : FrobeniusData (PrimeFieldClosure p)) (f g : (ZMod p)[X])
 
 theorem iterate_rationalMap_comm (n : ℕ) (s : OnePoint (PrimeFieldClosure p)) :
-    Λ.exists_root_of_pow_eq n (projectiveMapOverClosure f g s) = projectivePairEval (liftPoly12 f) (liftPoly12 g) (Λ.exists_root_of_pow_eq n s) := by
+    Λ.onePointInverseIterate n (projectiveMapOverClosure f g s) = projectivePairEval (liftPoly12 f) (liftPoly12 g) (Λ.onePointInverseIterate n s) := by
   obtain ⟨τ, hτ⟩ := exists_ringHom_eq_iterate Λ.φ.symm n
   have h := FunctionEstimates.projective_pair_eval_map τ (liftPoly12 f) (liftPoly12 g) s
   rw [liftPoly_map_eq, liftPoly_map_eq] at h
   show OnePoint.map _ (projectivePairEval (liftPoly12 f) (liftPoly12 g) s) = _
-  rw [FrobeniusData.exists_root_of_pow_eq, ← hτ, h]
+  rw [FrobeniusData.onePointInverseIterate, ← hτ, h]
 
-theorem ramificationOrder_iterate (n : ℕ) (s : OnePoint (PrimeFieldClosure p)) : ramificationOrder f g (Λ.exists_root_of_pow_eq n s) = ramificationOrder f g s := by
+theorem ramificationOrder_iterate (n : ℕ) (s : OnePoint (PrimeFieldClosure p)) : ramificationOrder f g (Λ.onePointInverseIterate n s) = ramificationOrder f g s := by
   obtain ⟨τ, hτ⟩ := exists_ringHom_eq_iterate Λ.φ.symm n
   have h := FunctionEstimates.targetPolynomial_map τ (projectiveMapOverClosure f g s) (liftPoly12 f) (liftPoly12 g)
   rw [liftPoly_map_eq, liftPoly_map_eq] at h
   have hr := iterate_rationalMap_comm Λ f g n s
   unfold ramificationOrder
-  change projectiveVanishingOrder (Λ.exists_root_of_pow_eq n s) (pairDegree f g) (targetPolynomial (projectivePairEval (liftPoly12 f) (liftPoly12 g) (Λ.exists_root_of_pow_eq n s)) (liftPoly12 f) (liftPoly12 g)) = _
+  change projectiveVanishingOrder (Λ.onePointInverseIterate n s) (pairDegree f g) (targetPolynomial (projectivePairEval (liftPoly12 f) (liftPoly12 g) (Λ.onePointInverseIterate n s)) (liftPoly12 f) (liftPoly12 g)) = _
   rw [← hr]
-  rw [FrobeniusData.exists_root_of_pow_eq, ← hτ, h, FunctionEstimates.projectiveVanishingOrder_map]
+  rw [FrobeniusData.onePointInverseIterate, ← hτ, h, FunctionEstimates.projectiveVanishingOrder_map]
 
 theorem projectiveVanishingOrder_eq_ramificationOrder (t : OnePoint (PrimeFieldClosure p)) :
     projectiveVanishingOrder t (pairDegree (liftPoly12 f) (liftPoly12 g)) (targetPolynomial (projectivePairEval (liftPoly12 f) (liftPoly12 g) t) (liftPoly12 f) (liftPoly12 g)) =
@@ -156,7 +156,7 @@ theorem localPairing_pullbackApprox (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegre
   · intro n 𝔟 h
     rw [pullbackApprox_gen f g hfg hδ n h, ApproximableFamily.extension_gen, ApproximableFamily.extension_gen]
     simp only [SaturatedFamily.normalizedEvalAt]
-    have hc := localPairing_pullbackSaturated_ge (RationalPullback.isCoprime_liftPoly hfg) hOneLePairDegree h ((FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p).exists_root_of_pow_eq n s)
+    have hc := localPairing_pullbackSaturated_ge (RationalPullback.isCoprime_liftPoly hfg) hOneLePairDegree h ((FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p).onePointInverseIterate n s)
       ((FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p).Q n • z)
     rw [RationalPullback.projectiveVanishingOrder_eq_ramificationOrder, RationalPullback.ramificationOrder_iterate] at hc
     have hs : (ramificationOrder f g s : ℝ≥0) • ((FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p).Q n • z) =

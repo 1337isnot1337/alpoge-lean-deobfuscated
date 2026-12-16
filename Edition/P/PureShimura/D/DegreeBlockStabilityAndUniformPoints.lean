@@ -76,7 +76,7 @@ theorem exists_fixed_nonzero (ty : TorusDecompositionFacts) (main_statement_of_c
 set_option maxHeartbeats 800000 in
 theorem coord_mem_uniform_points (minLie : F.MinimalLieDomainProperties) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (hGaloisTransport2 : GaloisTransportOfHomomorphisms) (t1 : StabilizerFixesCentralizerModLevel) (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (X : GeometricPointStabilizers.Ext S) (ty : TorusDecompositionFacts) (size2 : LogarithmExistence)
     (hModLoc : PrimitiveProjectionPairStatement) (shifted_power_root_bound : LieSpanFullOrReducible S) (hSupported13 : (S.C D).Support2 k y) (ex : IsMinimalFlat D U y) (minorDet3 : IsMinimalFlat2 D y U) (l : ℕ) [Fact l.Prime] :
-    ∀ x ∈ U, padicVal ℚ_[l] x ∈ uniform_points_of_bounds l (S.C D) k y := by
+    ∀ x ∈ U, padicVal ℚ_[l] x ∈ lAdicLieSpan l (S.C D) k y := by
   obtain ⟨D₁, φ, hHeight, hWBound, H⟩ := exists_lift_embedding (l := l) on hGaloisTransport2 zilber_pink_of_orthogonal_to_both hModLoc shifted_power_root_bound X size2 ex minorDet3 hSupported13
   obtain ⟨σ₀⟩ := CompletionExtension.nonempty_ringEquiv_complex l
   obtain ⟨𝔏, hInterpCriterion⟩ := pull σ₀.toRingHom (hIgnore l k y (S.C D))
@@ -93,7 +93,7 @@ theorem coord_mem_uniform_points (minLie : F.MinimalLieDomainProperties) (on : H
   rw [← complexEmbed_eq_ratVec, ← hTBound _ (R.mem_degreeBlock2 (le_commutantSpan u))]
   refine sum_mem fun e m => ?_
   have h := (T1 e).1 m
-  have hMapMem : ∀ b, e *ᵥ b ∈ (𝔏 ⊓ degreeBlock (commutatorPreimage D (D.partner y) (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y))) ⊓ left_combined_of_linear_input D.L (degreeBlock (toFamily2 D U))).map e.mulVecLin :=
+  have hMapMem : ∀ b, e *ᵥ b ∈ (𝔏 ⊓ degreeBlock (commutatorPreimage D (D.partner y) (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y))) ⊓ lieNormalizer D.L (degreeBlock (toFamily2 D U))).map e.mulVecLin :=
     jet_block_map_eq_top s h hHeight hWBound κ (P := fun a₁ => ∃ g ∈ hImageMem4 l (S.C D) k y, ∃ a, BoxInputIndex D.L g a ∧ ad D.L ℚ_[l] a * hqMem3 ℚ_[l] φ = hqMem3 ℚ_[l] φ * ad D₁.L ℚ_[l] a₁)
       (fun V p => H V fun ω w g m a a₁ q r => p ω w a₁ ⟨g, m, a, q, r⟩) fun a₁ ⟨g, m, a, q, r⟩ => by
         have r' := congrArg (·.map κ) r
@@ -147,9 +147,9 @@ theorem main_aux (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBo
   intro x u
   by_cases z : U = ⊥
   · rw [(Submodule.mem_bot ℚ).1 (z.le u)]
-    exact Set.mem_of_eq_of_mem (funext fun _ => Rat.cast_zero) (uniform_points_of_bounds l (S.C D) k y).zero_mem
+    exact Set.mem_of_eq_of_mem (funext fun _ => Rat.cast_zero) (lAdicLieSpan l (S.C D) k y).zero_mem
   obtain ⟨V, V', minorDet3, t, -, e, lt⟩ := split overflow_le_bucket_capacity energyBounds minLie ex.1 ex.2.1 z
   obtain ⟨a, p, b, q, rfl⟩ := Submodule.mem_sup.1 (e.le u)
-  exact Set.mem_of_eq_of_mem (funext fun _ => Rat.cast_add _ _) ((uniform_points_of_bounds l (S.C D) k y).add_mem (coord_mem_uniform_points minLie on hGaloisTransport2 t1 eq_zero_of_posDef_conj zilber_pink_of_orthogonal_to_both main_statement_of_component_inputs X ty size2 hModLoc shifted_power_root_bound hSupported13
+  exact Set.mem_of_eq_of_mem (funext fun _ => Rat.cast_add _ _) ((lAdicLieSpan l (S.C D) k y).add_mem (coord_mem_uniform_points minLie on hGaloisTransport2 t1 eq_zero_of_posDef_conj zilber_pink_of_orthogonal_to_both main_statement_of_component_inputs X ty size2 hModLoc shifted_power_root_bound hSupported13
     (diagonalIntertwinerBounds_of_le ex minorDet3.1.1 (le_sup_left.trans e.ge)) minorDet3 l a p) (ih V' lt (diagonalIntertwinerBounds_of_le ex t lt.le) b q))
 end PureShimura2.E7

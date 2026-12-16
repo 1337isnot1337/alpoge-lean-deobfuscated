@@ -164,13 +164,13 @@ theorem main_statement_of_inputs3 (A : OptimalSubvarietyInputs) (lv : F.Canonica
   have hUpMono : ∀ {W W'}, W ⊆ W' → up (B.X r) θ e.σ W ⊆ up (B.X r) θ e.σ W' := fun s T ⟨t, x, u, q⟩ => ⟨t, x, s u, q⟩
   obtain ⟨E₂, e₂, pr⟩ := pd B.E B.E
   obtain ⟨outSlot, zp⟩ := zp _ (m a₁ ha)
-  have uo : ∀ W ⊆ hermitianDomain2 D μ₀, Siegel2.F.Closed2 (B.X r) (coordForm θ) (relfinrank_bounds_of_orbit_card (3 * M) (e.σ '' W)) → up (B.X r) θ e.σ W = relfinrank_bounds_of_orbit_card (3 * M) (e.σ '' W) := fun W s c =>
+  have uo : ∀ W ⊆ hermitianDomain2 D μ₀, Siegel2.F.Closed2 (B.X r) (coordForm θ) (levelOrbit (3 * M) (e.σ '' W)) → up (B.X r) θ e.σ W = levelOrbit (3 * M) (e.σ '' W) := fun W s c =>
     Subset.antisymm (ul s c fun x t => mem_orbit_hull ⟨x, t, rfl⟩) fun T t => by
       obtain ⟨γ, b, δ, b', _, ⟨x, y, rfl⟩, q⟩ := id t
       exact ⟨closed_subset_ambient c t, x, y, (par _ (m x (s y)) _ (closed_subset_ambient c t)).2 ⟨γ, b, δ, b', _, ((hLocalAux _ _).2 (l1 _ (m x (s y))).2.1).1, q⟩⟩
   have sU : ∀ U, IsLieClosed2 D U → (eval2 D μ₀ a₁ U).Nonempty → IsOptimalOrbit (3 * M) 𝔲 (e.σ a₁) (up (B.X r) θ e.σ (eval2 D μ₀ a₁ U)) := fun U u v => by
     obtain ⟨𝔥, G, k1_2, k2⟩ := (hDegreeBound n D μ₀ p g r B 𝔲 e a₁ ha E₂ e₂ pr).1 U u v
-    have : IsOptimalOrbit (3 * M) 𝔲 (e.σ a₁) (relfinrank_bounds_of_orbit_card (3 * M) (e.σ '' eval2 D μ₀ a₁ U)) :=
+    have : IsOptimalOrbit (3 * M) 𝔲 (e.σ a₁) (levelOrbit (3 * M) (e.σ '' eval2 D μ₀ a₁ U)) :=
       ⟨E₂, e₂, 𝔥, G, pr, (v.image _).mono fun _ => mem_orbit_hull, k1_2, by rw [k2]⟩
     rwa [uo _ (fun _ x => x.1) (outSlot.1 _ this).1]
   have hExistsFiberInZ : ∀ Z, IsOptimalOrbit (3 * M) 𝔲 (e.σ a₁) Z → ∀ x ∈ hermitianDomain2 D μ₀, e.σ x ∈ Z → ∃ U, IsLieClosed2 D U ∧ x ∈ eval2 D μ₀ a₁ U ∧ ∀ y ∈ eval2 D μ₀ a₁ U, e.σ y ∈ Z := by

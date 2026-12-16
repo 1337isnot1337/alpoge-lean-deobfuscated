@@ -15,7 +15,7 @@ namespace PureShimura2.hCoordBounds
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
 open Ideal (mem_span_singleton)
 
 section
@@ -201,10 +201,10 @@ theorem translate_basepoint_eq (h : ∀ x ∈ e.𝔱, α *ᵥ x = x) : translate
     (α.map (Rat.cast : ℚ → ℝ)).mulVecLin LinearMap.id)).2 (by
   rintro _ ⟨x, u, rfl⟩
   exact funext fun i => ((Rat.castHom ℝ).map_mulVec α x i).symm.trans (congrArg _ (congrFun (h x u) i))) e.hundred_le_lam.1.2.2
-theorem kernel_preserved_by_rational_action (h : IsBoundedIsogeny D D d α) {x : Vec2 D.n ℂ} (c : ∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) : ∀ y ∈ D.X, D.complexAdjoint y *ᵥ criterion_of_coordinate_denominators α *ᵥ x = 0 := fun y u => by
+theorem kernel_preserved_by_rational_action (h : IsBoundedIsogeny D D d α) {x : Vec2 D.n ℂ} (c : ∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) : ∀ y ∈ D.X, D.complexAdjoint y *ᵥ ratMatrixToComplex α *ᵥ x = 0 := fun y u => by
   have i := c _ ((admissible_inv h).2.1.2 y u)
-  have k : ∀ z, criterion_of_coordinate_denominators α * ad D.L ℂ z = ad D.L ℂ (criterion_of_coordinate_denominators α *ᵥ z) * criterion_of_coordinate_denominators α := B.isHom_intMatrixToReal (Rat.castHom ℂ) h.2.1.1
-  have t : criterion_of_coordinate_denominators α⁻¹ *ᵥ permutationTags y = permutationTags (translateWitt α⁻¹ y) := funext fun i => by simp [criterion_of_coordinate_denominators, translateWitt, permutationTags, mulVec, dotProduct]
+  have k : ∀ z, ratMatrixToComplex α * ad D.L ℂ z = ad D.L ℂ (ratMatrixToComplex α *ᵥ z) * ratMatrixToComplex α := B.isHom_intMatrixToReal (Rat.castHom ℂ) h.2.1.1
+  have t : ratMatrixToComplex α⁻¹ *ᵥ permutationTags y = permutationTags (translateWitt α⁻¹ y) := funext fun i => by simp [ratMatrixToComplex, translateWitt, permutationTags, mulVec, dotProduct]
   rw [Datum2.complexAdjoint, ← one_mulVec (permutationTags y), ← ratMatrix_mul_inv_of_isogeny h, ← mulVec_mulVec, mulVec_mulVec x, ← k, ← mulVec_mulVec, t]
   exact (congrArg _ i).trans (mulVec_zero _)
 theorem renamingAway_mul (h : IsBoundedIsogeny D D d β) (u : PreservesIntegralityOnKernel e.w D α) (v : PreservesIntegralityOnKernel e.w D β) : PreservesIntegralityOnKernel e.w D (α * β) := fun x c => by
@@ -212,15 +212,15 @@ theorem renamingAway_mul (h : IsBoundedIsogeny D D d β) (u : PreservesIntegrali
   exact (v x c).trans (u _ (kernel_preserved_by_rational_action h c))
 theorem renamingAway_of_primeToP (h : SubmoduleModel D p β) : PreservesIntegralityOnKernel e.w D β := by
   obtain ⟨d, c, h⟩ := h
-  have k : ∀ β, IsBoundedIsogeny D D d β → ∀ x : Vec2 D.n ℂ, (∀ i, x i ∈ e.w.V) → ∀ i, (criterion_of_coordinate_denominators β *ᵥ x) i ∈ e.w.V := fun β h x u i =>
-    show ∑ j, criterion_of_coordinate_denominators β i j * x j ∈ e.w.V from sum_mem fun j _ => mul_mem (by
+  have k : ∀ β, IsBoundedIsogeny D D d β → ∀ x : Vec2 D.n ℂ, (∀ i, x i ∈ e.w.V) → ∀ i, (ratMatrixToComplex β *ᵥ x) i ∈ e.w.V := fun β h x u i =>
+    show ∑ j, ratMatrixToComplex β i j * x j ∈ e.w.V from sum_mem fun j _ => mul_mem (by
       obtain ⟨Z, z⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1
       obtain ⟨r, s, t⟩ := (Nat.isCoprime_iff_coprime.2 c).map (Int.castRingHom e.w.V)
       obtain ⟨w, q⟩ := (isUnit_of_mul_isUnit_right ((IsLocalRing.isUnit_or_isUnit_of_add_one t).resolve_right fun q =>
         e.w.lt.ne (by simpa using (e.w.V.valuation_eq_one_iff _).1 (isUnit_of_mul_isUnit_right q)))).exists_left_inv
       have q' : (w : ℂ) * d = 1 := by simpa using congrArg e.w.V.subtype q
       have z' : (Z i j : ℂ) = d * β i j := by exact_mod_cast (congrFun₂ z i j : (Z i j : ℚ) = d * β i j)
-      rw [show criterion_of_coordinate_denominators β i j = w * Z i j by rw [z', ← mul_assoc, q', one_mul]; rfl]
+      rw [show ratMatrixToComplex β i j = w * Z i j by rw [z', ← mul_assoc, q', one_mul]; rfl]
       exact mul_mem w.2 (intCast_mem _ _)) (u j)
   exact fun x _ => ⟨k β h x, fun u => by simpa only [mulVec_mulVec, ratMatrix_inv_mul_of_isogeny h, one_mulVec] using k _ (admissible_inv h) _ u⟩
 theorem pow_height_and_renaming (h : IsBoundedIsogeny D D d α) (u : PreservesIntegralityOnKernel e.w D α) (N : ℕ) : IsBoundedIsogeny D D (d ^ N) (α ^ N) ∧ PreservesIntegralityOnKernel e.w D (α ^ N) := by
@@ -262,7 +262,7 @@ theorem properties_of_split_gadget {E₀ M} {a a' : LevelStructure2 e (3 * M)} {
     ← Matrix.mul_smul, v, complexify_mul2 _ F, ← Matrix.mul_assoc _ _ (netParams e F), cm, Matrix.mul_assoc _ _ (netParams e F), ← hEpsBound, complexify_mul2 ε'⁻¹, complexify_mul2 _ ε]
   simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hb, Matrix.mul_one]
 theorem exists_frame_over_translation (h3 : 3 < p) (l : 3 ∣ L) {η g ξ E} (o : Over a b η g α) (h : a.On2 ξ y E) :
-    ∃ E', b.On2 (ξ.comp η) (translateWitt α y) E' ∧ E' * criterion_of_coordinate_denominators α = (g.1.map ξ).map e.w.V.subtype * E := by
+    ∃ E', b.On2 (ξ.comp η) (translateWitt α y) E' ∧ E' * ratMatrixToComplex α = (g.1.map ξ).map e.w.V.subtype * E := by
   obtain ⟨F, F', u, u', w⟩ := o.2.2.2 ξ y E h
   rw [onChart_matrix_unique h3 l u h, Nat.cast_one, one_smul] at w
   exact ⟨F', u', w⟩

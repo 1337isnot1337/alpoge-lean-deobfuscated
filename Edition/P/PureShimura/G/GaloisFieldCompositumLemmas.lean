@@ -45,7 +45,7 @@ theorem agreesOn_of_imaginary_fixed (c : Lie.IsSpecialPoint L) (r : ∀ z ∈ L,
   rw [map_add] at h1
   show σ z = z
   linear_combination (h1 + h2) / 2
-theorem real_mem_of_mem_sup (c : Lie.IsSpecialPoint L) (t : shift_invariant_of_le F) (r : ∀ z ∈ L, star z = z → z ∈ F) (m : z ∈ L ⊔ F) (e : star z = z) : z ∈ F := by
+theorem real_mem_of_mem_sup (c : Lie.IsSpecialPoint L) (t : IsTotallyRealGaloisNumberField F) (r : ∀ z ∈ L, star z = z → z ∈ F) (m : z ∈ L ⊔ F) (e : star z = z) : z ∈ F := by
   have := t.1
   obtain ⟨a, ha, a0⟩ := c.2.1
   have m' := sub_mem ha (c.2.2 starRingAut a ha).1
@@ -60,7 +60,7 @@ theorem real_mem_of_mem_sup (c : Lie.IsSpecialPoint L) (t : shift_invariant_of_l
   have hConjCompat : IsRelated2 F (σ.trans starRingAut) (.refl ℂ) := fun x hx => (congrArg star (hAgree10 x hx)).trans (t.2 x hx σ).2
   have : star (σ z) = z := charactersAgreeOn_sup (agreesOn_of_imaginary_fixed c r m' hThetaNe4 st hConjCompat ((congrArg star k).trans (by rw [star_neg, st, neg_neg]))) hConjCompat z m
   exact (star_star _).symm.trans ((congrArg star this).trans e)
-theorem specialPoint_sup (c : Lie.IsSpecialPoint L) (t : shift_invariant_of_le F) : Lie.IsSpecialPoint (L ⊔ F) :=
+theorem specialPoint_sup (c : Lie.IsSpecialPoint L) (t : IsTotallyRealGaloisNumberField F) : Lie.IsSpecialPoint (L ⊔ F) :=
   have := c.1
   have := t.1
   ⟨inferInstance, let ⟨a, m, h⟩ := c.2.1; ⟨a, (le_sup_left : L ≤ _) m, h⟩, fun σ z m =>

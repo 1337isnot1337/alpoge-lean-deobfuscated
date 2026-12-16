@@ -73,10 +73,10 @@ lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (
     rw [hσ] at h'
     exact ih (μ (σ z)) (by rw [h', hμ])
 
-def homogeneous_vanish_of_generic (μ σ : X → X) (z : X) : F := indicator2 (cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0)
+def cycleColor (μ σ : X → X) (z : X) : F := indicator2 (cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0)
 
 lemma color_flips_under_both_involutions {μ σ : X → X} (hμ : μ.Involutive) (hMuNoFixed : ∀ z, μ z ≠ z) (hσ : σ.Involutive) (hSigmaNoFixed : ∀ z, σ z ≠ z)
-    (z : X) : homogeneous_vanish_of_generic μ σ (μ z) = homogeneous_vanish_of_generic μ σ z + 1 ∧ homogeneous_vanish_of_generic μ σ (σ z) = homogeneous_vanish_of_generic μ σ z + 1 := by
+    (z : X) : cycleColor μ σ (μ z) = cycleColor μ σ z + 1 ∧ cycleColor μ σ (σ z) = cycleColor μ σ z + 1 := by
   let ρ : Equiv.Perm X := (hσ.toPerm σ).trans (hμ.toPerm μ)
   obtain ⟨-, hiff, hCycleSpec⟩ := cycleLabels_spec ρ
   have hL := (hiff (cycleLabels ρ)).2 rfl
@@ -88,7 +88,7 @@ lemma color_flips_under_both_involutions {μ σ : X → X} (hμ : μ.Involutive)
     exact iterate_comp_ne_first_involution hμ hMuNoFixed hSigmaNoFixed hσ k z hk
   have e1 : cycleLabels (μ ∘ σ) (σ z) 0 = cycleLabels (μ ∘ σ) (μ z) 0 := by rw [← inv (σ z), hσ]
   have e2 := inv z
-  simp only [homogeneous_vanish_of_generic, hμ z, e1, e2]
+  simp only [cycleColor, hμ z, e1, e2]
   rcases lt_or_gt_of_ne hCycleLabelsNe with h | h
   · rw [bool_indicator_of_true h, bool_indicator_of_false (lt_asymm h)]; exact ⟨by decide, by decide⟩
   · rw [bool_indicator_of_false (lt_asymm h), bool_indicator_of_true h]; exact ⟨by decide, by decide⟩
@@ -148,7 +148,7 @@ private lemma witness_constraints_iff_cycle_coloring {w : ℕ} (hX : card X < 2 
         (o j = 1 ↔ (binaryEncode fun t => b (0, j, 0, t)) < (binaryEncode fun t => b (1, j, 0, t)) ∨
           (binaryEncode fun t => b (0, j, 0, t)) = (binaryEncode fun t => b (1, j, 0, t)) ∧ (0 : F) = 1)) ↔
       (b = fun q => binaryDecode w (cycleLabels (μ ∘ σ) (![q.2.1, μ q.2.1, μ (σ q.2.1)] q.1) q.2.2.1) q.2.2.2) ∧
-        ∀ z, o z = homogeneous_vanish_of_generic μ σ z := by
+        ∀ z, o z = cycleColor μ σ z := by
   obtain ⟨hlt, hiff, -⟩ := cycleLabels_spec ((hσ.toPerm σ).trans (hμ.toPerm μ))
   change ∀ y i, cycleLabels (μ ∘ σ) y i < card X at hlt
   change ∀ c : X → Fin 3 → ℕ, (∀ y, CycleLabelStep (finiteIndex y) (c (μ (σ y))) (c y)) ↔ c = cycleLabels (μ ∘ σ) at hiff
@@ -156,9 +156,9 @@ private lemma witness_constraints_iff_cycle_coloring {w : ℕ} (hX : card X < 2 
   have hne' : ¬ (1 : F) = 0 := by decide
   have hEncodeDecodeLabel : ∀ y i, (binaryEncode fun t => binaryDecode w (cycleLabels (μ ∘ σ) y i) t) = cycleLabels (μ ∘ σ) y i :=
     fun y i => binaryEncode_binaryDecode ((hlt y i).trans hX)
-  have ho : ∀ z, (o z = 1 ↔ cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0) ↔ o z = homogeneous_vanish_of_generic μ σ z := by
+  have ho : ∀ z, (o z = 1 ↔ cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0) ↔ o z = cycleColor μ σ z := by
     intro z
-    unfold homogeneous_vanish_of_generic
+    unfold cycleColor
     rcases zmod2_eq_zero_or_one (o z) with h | h <;> by_cases c : cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0 <;> simp [h, c, indicator2, hNonzero, hne']
   constructor
   · rintro ⟨⟨f1, f2⟩, main_statement_of_inputs3⟩
@@ -192,9 +192,9 @@ lemma color_verification_size_bound [Fintype CodeBit] [Fintype AuxIndex5] {w : �
     {S : (ι → F) → X → AuxIndex5 → F} {r r' o : (ι → F) → X → F} (hT : ∀ z k, DependsOnOneCoord (T · z k)) (hS : ∀ z k, DependsOnOneCoord (S · z k))
     (hr : ∀ z, DependsOnOneCoord (r · z)) (hr' : ∀ z, DependsOnOneCoord (r' · z)) (ho : ∀ z, DependsOnOneCoord (o · z)) (μ σ : (ι → F) → X → X) :
     SubmoduleModel (fun x => SquareMatrix (T x) (r x) (μ x) ∧ SquareMatrix (S x) (r' x) (σ x))
-      (20000 * card X * (card CodeBit + card AuxIndex5 + w + 1) * (w + 2) ^ 2) fun x => ∀ z, o x z = homogeneous_vanish_of_generic (μ x) (σ x) z := by
+      (20000 * card X * (card CodeBit + card AuxIndex5 + w + 1) * (w + 2) ^ 2) fun x => ∀ z, o x z = cycleColor (μ x) (σ x) z := by
   rcases isEmpty_or_nonempty X with hXe | hXBound2
-  · exact SubmoduleModel.mono (SubmoduleModel.of_dist_le2 (indicator_forall (s := 0) (p := fun z x => o x z = homogeneous_vanish_of_generic (μ x) (σ x) z) fun z => isEmptyElim z)
+  · exact SubmoduleModel.mono (SubmoduleModel.of_dist_le2 (indicator_forall (s := 0) (p := fun z x => o x z = cycleColor (μ x) (σ x) z) fun z => isEmptyElim z)
       fun _ _ => Iff.rfl) (by simp) (fun _ _ => trivial) fun _ _ => Iff.rfl
   have hw : 0 < w := by
     rcases Nat.eq_zero_or_pos w with rfl | h

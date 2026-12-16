@@ -90,7 +90,7 @@ theorem exists_lift_first_column {γ₀ : SubFamily g} (h : γ₀ ∈ Γ) (l : S
   obtain ⟨x, rfl⟩ := (e3 g _).surjective x
   rw [mulVec_single_one]
   refine (congrFun (congrFun d.eq _) _).trans ?_
-  rw [group_compatibility_of_lifts, firstCol_isotropic]
+  rw [jacobiBlockMatrix, firstCol_isotropic]
   rcases x with i | i | i <;> simp [matrixBlock, hBoxCompat, firstColumnMatrix, Pi.single_apply, one_apply]
 
 include H
@@ -127,11 +127,11 @@ theorem coord_diagSlot_eq_mul (b1 : hBOne) {τ : CoordinateFamily g} (hτ : τ �
       co M (point2 τ (firstColumnMatrix n v) (size2 y + t • single 0 0 1)) (none, x) * y j := by
   have m := H.mem_hom_iff_intertwines hτ (firstColumnMatrix n v) (logDiag_add_corner_isSymm y t)
   rw [co_eq_theta_mul_trace_character b1 m, co_eq_theta_mul_trace_character b1 m, H.lowerUnit_pointToModel hτ _ (logDiag_add_corner_isSymm y t), H.subspaceBlock_pointToModel hτ _ (logDiag_add_corner_isSymm y t),
-    character_logDiag_add_corner (α := Pi.single j 1) (fun i => by simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion, Pi.single_apply]) hy,
-    character_logDiag_add_corner (α := 0) (fun i => by simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion]) hy,
-    show (firstColumnMatrix n v *ᵥ fun i => (mul_vec_eq_of_cm_fixed_torsion (some ⟨(j.succ, j.succ), le_rfl⟩) i : ℝ)) = firstColumnMatrix n v *ᵥ fun i => (mul_vec_eq_of_cm_fixed_torsion none i : ℝ) by
-      funext i; simp [mulVec, dotProduct, firstColumnMatrix, mul_vec_eq_of_cm_fixed_torsion, Fin.sum_univ_succ, (Fin.succ_ne_zero j).symm]]
-  simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion, hIdem4, (Fin.succ_ne_zero j).symm, Pi.single_apply, pow_ite]
+    character_logDiag_add_corner (α := Pi.single j 1) (fun i => by simp [segmentProfile, pairIndicator, Pi.single_apply]) hy,
+    character_logDiag_add_corner (α := 0) (fun i => by simp [segmentProfile, pairIndicator]) hy,
+    show (firstColumnMatrix n v *ᵥ fun i => (pairIndicator (some ⟨(j.succ, j.succ), le_rfl⟩) i : ℝ)) = firstColumnMatrix n v *ᵥ fun i => (pairIndicator none i : ℝ) by
+      funext i; simp [mulVec, dotProduct, firstColumnMatrix, pairIndicator, Fin.sum_univ_succ, (Fin.succ_ne_zero j).symm]]
+  simp [segmentProfile, pairIndicator, hIdem4, (Fin.succ_ne_zero j).symm, Pi.single_apply, pow_ite]
 
 theorem theta_rel_iff_exists_group_slot (hGridInvariance : MumfordTateAlgebraStatement) (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) (h : T ∈ siegelBlockMatrices g (n + 1)) {T'} (h' : T' ∈ siegelBlockMatrices g (n + 1)) :
     NonzeroScalarProportional (D.θ T) (D.θ T') ↔ ∃ δ ∈ degree_closure_realization g (n + 1) M, ∃ t, T' = act2 δ.1 (T + firstDiagonalShift g n t) := by

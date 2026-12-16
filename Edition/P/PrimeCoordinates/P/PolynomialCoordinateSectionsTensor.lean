@@ -19,22 +19,22 @@ variable {K : Type} [Field K]
 section Module
 variable {W : Type} [AddCommGroup W] [Module K W]
 
-private theorem scalar_smul_algebraMap_poly (c : K) (p : K[X]) : c • right_base_of_compatible_forms p = right_base_of_compatible_forms (c • p) :=
+private theorem scalar_smul_algebraMap_poly (c : K) (p : K[X]) : c • polyToRatFunc p = polyToRatFunc (c • p) :=
   (map_smul (IsScalarTower.toAlgHom K K[X] (RatFunc K)) c p).symm
 private theorem sum_coeff_smul_monomial_eq2 {f : K[X]} {e : ℕ} (hf : f.degree < e) :
-    ∑ r : Fin e, f.coeff r • right_base_of_compatible_forms (X ^ (r : ℕ)) = right_base_of_compatible_forms f := by
-  rw [sum_fin (fun i a => a • right_base_of_compatible_forms (X ^ i)) (by simp) hf, Polynomial.sum]
+    ∑ r : Fin e, f.coeff r • polyToRatFunc (X ^ (r : ℕ)) = polyToRatFunc f := by
+  rw [sum_fin (fun i a => a • polyToRatFunc (X ^ i)) (by simp) hf, Polynomial.sum]
   simp only [scalar_smul_algebraMap_poly, smul_X_eq_monomial, ← map_sum]
-  exact congrArg right_base_of_compatible_forms (sum_monomial_eq f)
+  exact congrArg polyToRatFunc (sum_monomial_eq f)
 variable (K) in
 def copyIndex (e : ℕ) : (Fin e → W) →ₗ[K] RatFunc K ⊗[K] W :=
-  ∑ i : Fin e, TensorProduct.mk K (RatFunc K) W (right_base_of_compatible_forms (X ^ (i : ℕ))) ∘ₗ LinearMap.proj i
-theorem polyTensor_apply (e : ℕ) (x : Fin e → W) : copyIndex K e x = ∑ i : Fin e, right_base_of_compatible_forms (X ^ (i : ℕ) : K[X]) ⊗ₜ x i := by
+  ∑ i : Fin e, TensorProduct.mk K (RatFunc K) W (polyToRatFunc (X ^ (i : ℕ))) ∘ₗ LinearMap.proj i
+theorem polyTensor_apply (e : ℕ) (x : Fin e → W) : copyIndex K e x = ∑ i : Fin e, polyToRatFunc (X ^ (i : ℕ) : K[X]) ⊗ₜ x i := by
   simp [copyIndex]
 
 theorem polyTensor_arithmeticAction {J : Type} [Fintype J] {e : ℕ} (f : J → K[X]) (t : Matrix (Fin e) J K)
     (ht : ∀ r j, t r j = (f j).coeff r) (x : J → W) (h : ∀ j, (f j).degree < e ∨ x j = 0) :
-    copyIndex K e (act2 W t x) = ∑ j, right_base_of_compatible_forms (f j) ⊗ₜ x j := by
+    copyIndex K e (act2 W t x) = ∑ j, polyToRatFunc (f j) ⊗ₜ x j := by
   simp only [polyTensor_apply, arithmeticAction_apply, tmul_sum, tmul_smul, ht]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -43,13 +43,13 @@ theorem polyTensor_arithmeticAction {J : Type} [Fintype J] {e : ℕ} (f : J → 
   · simp [h0]
 
 theorem polyTensor_multMatrix {q : K[X]} {e e' : ℕ} (h : e + q.natDegree ≤ e') (x : Fin e → W) :
-    copyIndex K e' (act2 W (multMatrix q e e') x) = right_base_of_compatible_forms q • copyIndex K e x := by
+    copyIndex K e' (act2 W (multMatrix q e e') x) = polyToRatFunc q • copyIndex K e x := by
   rw [polyTensor_arithmeticAction (fun j : Fin e => q * X ^ (j : ℕ)) (multMatrix q e e') (fun _ _ => rfl) x
     fun j => Or.inl (PolynomialAction.degree_mul_lt_of_natDegree_le le_rfl (PolynomialAction.degree_X_pow_lt j.2) h), polyTensor_apply, Finset.smul_sum]
   simp only [map_mul, smul_tmul', smul_eq_mul]
 
 theorem polyTensor_chartMatrix_symPow (c : K) (e : ℕ) (u : Fin e → W) :
-    copyIndex K e (act2 W (symPowMatrix (chartMatrix (c : OnePoint K)) e) u) = ∑ j : Fin e, right_base_of_compatible_forms ((X - C c) ^ (j : ℕ)) ⊗ₜ u j :=
+    copyIndex K e (act2 W (symPowMatrix (chartMatrix (c : OnePoint K)) e) u) = ∑ j : Fin e, polyToRatFunc ((X - C c) ^ (j : ℕ)) ⊗ₜ u j :=
   polyTensor_arithmeticAction _ _ (fun r j => by simp [symPowMatrix, chartMatrix, linearForm, sub_eq_add_neg]) u
     fun j => Or.inl (PolynomialAction.degree_lt_of_natDegree_lt (by simp))
 
@@ -59,7 +59,7 @@ theorem specializesTo_polyTensor_evalRow (c : K) (e : ℕ) (x : Fin e → W) : S
 
 theorem exists_polyTensor_degree_bound {e' : ℕ} (y : Fin e' → W) {q : K[X]} (hq : q ≠ 0) {c : ℤ} {e : ℕ}
     (he : (q.natDegree : ℤ) < c + e)
-    (h : (RatFunc.X ^ c * (right_base_of_compatible_forms q)⁻¹) • copyIndex K e' y ∈ regularTensorSubmodule OnePoint.infty (⊤ : Submodule K W)) :
+    (h : (RatFunc.X ^ c * (polyToRatFunc q)⁻¹) • copyIndex K e' y ∈ regularTensorSubmodule OnePoint.infty (⊤ : Submodule K W)) :
     ∃ x : Fin e → W, copyIndex K e x = copyIndex K e' y := by
   have hy : ∀ i : Fin e', e ≤ (i : ℕ) → y i = 0 := fun i hi => by
     refine (Module.forall_dual_apply_eq_zero_iff K (y i)).1 fun φ => ?_
@@ -81,7 +81,7 @@ variable {M : FiniteRankModel.{0} K} {a : StructuralData M}
 def InGradedFamily (a : StructuralData M) (w : RatFunc K ⊗[K] M.W) : Prop := ∃ e, ∃ y ∈ (a e).1, w = copyIndex K e y
 
 theorem InGradedFamily.poly_smul_add (h : a.IsShiftStable) {w w'} (hw : InGradedFamily a w) (hw' : InGradedFamily a w') (q q' : K[X]) :
-    InGradedFamily a (right_base_of_compatible_forms q • w + right_base_of_compatible_forms q' • w') := by
+    InGradedFamily a (polyToRatFunc q • w + polyToRatFunc q' • w') := by
   obtain ⟨e, y, hy, rfl⟩ := hw
   obtain ⟨e', y', hy', rfl⟩ := hw'
   have h1 : e + q.natDegree ≤ e + q.natDegree + (e' + q'.natDegree) := by omega
@@ -116,7 +116,7 @@ theorem InGradedFamily.of_xSubC_smul (h : a.IsSaturated2) {c : K} {w} (hw : w �
         algebraMap_X_sub_C]
 
 theorem InGradedFamily.of_scalar [IsAlgClosed K] (h : a.IsSaturated2) {q : K[X]} (hq : q ≠ 0) {w}
-    (hw : ∀ c, q.eval c = 0 → w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) (h' : InGradedFamily a (right_base_of_compatible_forms q • w)) :
+    (hw : ∀ c, q.eval c = 0 → w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) (h' : InGradedFamily a (polyToRatFunc q • w)) :
     InGradedFamily a w := by
   induction hn : q.natDegree generalizing q with
   | zero =>
@@ -136,7 +136,7 @@ theorem InGradedFamily.of_scalar [IsAlgClosed K] (h : a.IsSaturated2) {q : K[X]}
     · rw [natDegree_mul (X_sub_C_ne_zero c) hq', natDegree_X_sub_C] at hn; omega
 
 private theorem InGradedFamily.inGraded_of_xSubC_pow_mul (h : a.IsSaturated2) {c : K} {w} (hw : w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W))
-    (q : K[X]) (k : ℕ) (h' : InGradedFamily a (right_base_of_compatible_forms ((X - C c) ^ k * q) • w)) : InGradedFamily a (right_base_of_compatible_forms q • w) := by
+    (q : K[X]) (k : ℕ) (h' : InGradedFamily a (polyToRatFunc ((X - C c) ^ k * q) • w)) : InGradedFamily a (polyToRatFunc q • w) := by
   induction k with
   | zero => simpa using h'
   | succ k ih =>
@@ -144,7 +144,7 @@ private theorem InGradedFamily.inGraded_of_xSubC_pow_mul (h : a.IsSaturated2) {c
     rwa [smul_smul, ← algebraMap_X_sub_C, ← map_mul, ← mul_assoc, ← pow_succ']
 
 def clear (h : a.IsShiftStable) : Submodule (RatFunc K) (RatFunc K ⊗[K] M.W) where
-  carrier := {w | ∃ q : K[X], q ≠ 0 ∧ InGradedFamily a (right_base_of_compatible_forms q • w)}
+  carrier := {w | ∃ q : K[X], q ≠ 0 ∧ InGradedFamily a (polyToRatFunc q • w)}
   zero_mem' := ⟨1, one_ne_zero, 0, 0, zero_mem _, by simp [polyTensor_apply]⟩
   add_mem' := by
     rintro w w' ⟨q, hq, hw⟩ ⟨q', hq', hw'⟩

@@ -29,7 +29,7 @@ theorem widthFactor (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLi
     obtain ⟨_, c, δ, h, e⟩ := mono a k
     rw [w.h.ad_mulVec_eq_conj w.i, adjoint_ratEmbed, e, map_sum, Matrix.mul_sum, Matrix.sum_mul, sum_mulVec]
     refine sum_mem fun i _ => ?_
-    have : ∀ N, ∃ β ∈ D.level2 3, act2 β x ∈ D.scheme_bound_of_auxiliary_inputs U x ∧ (0 < N → sameValueAt N (u N * (δ i).1) (β.1 * u N)) := fun N => by
+    have : ∀ N, ∃ β ∈ D.level2 3, act2 β x ∈ D.subspaceSlice U x ∧ (0 < N → sameValueAt N (u N * (δ i).1) (β.1 * u N)) := fun N => by
       rcases N.eq_zero_or_pos with rfl | p
       · exact ⟨1, one_mem _, (PrimeFiltrationFamily.arithmeticAction_one_apply x).symm ▸ hg.1, fun p => absurd p (lt_irrefl 0)⟩
       obtain ⟨_, a, v, m₁, r⟩ := hUSpec N p _ ((h i).2 x' hx')

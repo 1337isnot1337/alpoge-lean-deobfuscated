@@ -62,18 +62,18 @@ theorem SubFamily.of_mul_of_regular_det (M : AddSubmonoid (Fin l → ℤ)) (a : 
 theorem SubFamily.inv2 (M : AddSubmonoid (Fin l → ℤ)) (a : SubFamily H M g) (u : IsUnit g.det) : SubFamily H M g⁻¹ :=
   a.of_mul_of_regular_det M u.isRegular (by rw [nonsing_inv_mul _ u]; exact diagonal_weightSupported M.zero_mem _) fun _ s _ t => M.add_mem s t
 variable (μ) in
-def scaled_adjoint_product_nonneg : AddSubmonoid (Fin l → ℤ) where
+def nonnegDotSubmonoid : AddSubmonoid (Fin l → ℤ) where
   carrier := {s | 0 ≤ s ⬝ᵥ μ}
   zero_mem' := (zero_dotProduct μ).ge
   add_mem' {a b} s t := (add_nonneg (show 0 ≤ a ⬝ᵥ μ from s) (show 0 ≤ b ⬝ᵥ μ from t)).trans_eq (add_dotProduct _ _ _).symm
-theorem isWeightTriangular_iff_subFamily : isWeightTriangular H μ g ↔ SubFamily H (scaled_adjoint_product_nonneg μ) g := forall₂_congr fun i j => by
+theorem isWeightTriangular_iff_subFamily : isWeightTriangular H μ g ↔ SubFamily H (nonnegDotSubmonoid μ) g := forall₂_congr fun i j => by
   show _ ↔ (_ → 0 ≤ _ ⬝ᵥ μ)
   rw [sub_dotProduct, sub_nonneg, ← not_lt, not_imp_not]
 theorem isWeightTriangular_mul (a : isWeightTriangular H μ g) (b : isWeightTriangular H μ g') : isWeightTriangular H μ (g * g') :=
-  isWeightTriangular_iff_subFamily.2 ((isWeightTriangular_iff_subFamily.1 a).mul (isWeightTriangular_iff_subFamily.1 b) fun _ s _ t => (scaled_adjoint_product_nonneg μ).add_mem s t)
+  isWeightTriangular_iff_subFamily.2 ((isWeightTriangular_iff_subFamily.1 a).mul (isWeightTriangular_iff_subFamily.1 b) fun _ s _ t => (nonnegDotSubmonoid μ).add_mem s t)
 theorem inv10 (a : isWeightTriangular H μ g) (u : IsUnit g.det) : isWeightTriangular H μ g⁻¹ := isWeightTriangular_iff_subFamily.2 ((isWeightTriangular_iff_subFamily.1 a).inv2 _ u)
 theorem weightLowerTriangular_of_mul_right (a : isWeightTriangular H μ g) (r : IsRegular g.det) (b : isWeightTriangular H μ (k * g)) : isWeightTriangular H μ k :=
-  isWeightTriangular_iff_subFamily.2 ((isWeightTriangular_iff_subFamily.1 a).of_mul_of_regular_det _ r (isWeightTriangular_iff_subFamily.1 b) fun _ s _ t => (scaled_adjoint_product_nonneg μ).add_mem s t)
+  isWeightTriangular_iff_subFamily.2 ((isWeightTriangular_iff_subFamily.1 a).of_mul_of_regular_det _ r (isWeightTriangular_iff_subFamily.1 b) fun _ s _ t => (nonnegDotSubmonoid μ).add_mem s t)
 theorem isWeightTriangular_map (a : isWeightTriangular H μ g) (τ : A →+* B) : isWeightTriangular H μ (g.map τ) := fun i j h => (congrArg τ (a i j h)).trans (map_zero τ)
 theorem ad_map_ringHom (τ : A →+* B) (v : Vec2 n A) : ad H.L B (τ ∘ v) = (ad H.L A v).map τ := by
   ext i j; simp [ad_apply_eq_sum]

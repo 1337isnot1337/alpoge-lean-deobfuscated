@@ -35,7 +35,7 @@ theorem bound_pow_natAbs_max (p : ℤ × ℤ) (j : ℕ) :
   rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 i.2)]
 
 theorem adjusted_degree_shift_matrix_le (ν : LocalPointData A) (h : IsCoprime p.1 p.2) {e : ℕ} {S : A.M.Sub (Fin e)} (hS : A.Generated S) :
-    d.adjustedDegree2 ν (commutant_bound_of_pow_sub (shiftMatrix p.2 (-p.1) e) S) ≤ d.adjustedDegree2 ν S - FiniteRankModel.size2 S * ht p + 2 * sizeLogCost (2 * e + 1) := by
+    d.adjustedDegree2 ν (mapIntMatrix (shiftMatrix p.2 (-p.1) e) S) ≤ d.adjustedDegree2 ν S - FiniteRankModel.size2 S * ht p + 2 * sizeLogCost (2 * e + 1) := by
   obtain ⟨s, hs⟩ := exists_left_inverse_shiftMatrix h.symm.neg_right e
   have split := d.volume_eq_add_of_split ν hs hS
   have low := d.eventually_div_le_add hS h
@@ -43,7 +43,7 @@ theorem adjusted_degree_shift_matrix_le (ν : LocalPointData A) (h : IsCoprime p
   linarith
 
 theorem volume_eval_row_le_height (h : IsCoprime p.1 p.2) {j : ℕ} {S : A.M.Sub (Fin (j + 1))} (hS : A.Generated S) :
-    d.volume3 S (evalRow p (j + 1)) ≤ j * ht p * FiniteRankModel.size2 (commutant_bound_of_pow_sub (evalRow p (j + 1)) S) + 2 * sizeLogCost (j + 2) := by
+    d.volume3 S (evalRow p (j + 1)) ≤ j * ht p * FiniteRankModel.size2 (mapIntMatrix (evalRow p (j + 1)) S) + 2 * sizeLogCost (j + 2) := by
   have pos : (0 : ℝ) < ((max p.1.natAbs p.2.natAbs : ℕ) : ℝ) ^ j := pow_pos (by exact_mod_cast one_le_max_abs_of_coprime h) _
   have up := d.rationalVolume_le_of_entriesBoundedBy hS pos (bound_pow_natAbs_max p j)
   rw [← cast_evalRow_rat, d.rationalVolume_intMatrixCast hS, Real.log_pow, Fintype.card_fin, Fintype.card_unit] at up
@@ -105,8 +105,8 @@ theorem volume_eval_row_le_laurent_bound (h₀ : p.1 ≠ 0) (h : p.1.natAbs < p.
     (hz : IsIntegerStep z R) {j : ℕ} {S : A.M.Sub (Fin (j + 1))} (hS : A.Generated S)
     (le : S ≤ productSub fun i : Fin (j + 1) => z.step (R - i)) :
     d.volume3 S (evalRow p (j + 1)) ≤
-      (j * ht p - R * Real.log |((p.2 / p.1 : ℚ) : ℝ)|) * FiniteRankModel.size2 (commutant_bound_of_pow_sub (evalRow p (j + 1)) S) +
-      d.restrictedVolume (stepTensor z R) (laurentEvaluation (p.2 / p.1) R) (commutant_bound_of_pow_sub (evalRow p (j + 1)) S) + 3 * sizeLogCost (2 * R + 1 + (j + 1)) := by
+      (j * ht p - R * Real.log |((p.2 / p.1 : ℚ) : ℝ)|) * FiniteRankModel.size2 (mapIntMatrix (evalRow p (j + 1)) S) +
+      d.restrictedVolume (stepTensor z R) (laurentEvaluation (p.2 / p.1) R) (mapIntMatrix (evalRow p (j + 1)) S) + 3 * sizeLogCost (2 * R + 1 + (j + 1)) := by
   have h₂ : p.2 ≠ 0 := fun e => by rw [e] at h; simp at h
   have a0 : (p.1 : ℚ) ≠ 0 := Int.cast_ne_zero.2 h₀
   have hDenRatNeZero : (p.2 : ℚ) ≠ 0 := Int.cast_ne_zero.2 h₂
@@ -132,7 +132,7 @@ theorem volume_eval_row_le_laurent_bound (h₀ : p.1 ≠ 0) (h : p.1.natAbs < p.
   linarith
 
 theorem sections_le_step_sum_of_identity {k : ℕ} (E : IntegralSupportData A k) {v : Fin k} (h : E.mappedLift v = 1) (e : ℕ) :
-    E.product_le_sections e ≤ productSub fun j : Fin e => (E.z v).step (E.R v - j) := by
+    E.sectionSubmodule e ≤ productSub fun j : Fin e => (E.z v).step (E.R v - j) := by
   have hg : E.g v = 1 := by rw [E.cast v, h, intMatrixCast, Matrix.map_one Int.cast Int.cast_zero Int.cast_one]
   refine (iInf_le _ v).trans ?_
   rw [hg, symPowMatrix_one, SubmoduleModel.Sub.map_one2]

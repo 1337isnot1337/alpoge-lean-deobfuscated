@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -187,12 +187,12 @@ theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaIm
       ring
   haveI : Nonempty D.X := ⟨⟨_, base_point_mem_domain⟩⟩
   choose! x u v0 hWitness γ g1 g2 using key
-  have hOrbitEq : ∀ y y', relfinrank_bounds_of_orbit_card (D.level2 3) {y'} = relfinrank_bounds_of_orbit_card (D.level2 3) {y} → ∃ γ ∈ D.level2 3, y' = act2 γ y := fun y y' q =>
+  have hOrbitEq : ∀ y y', orbitSet (D.level2 3) {y'} = orbitSet (D.level2 3) {y} → ∃ γ ∈ D.level2 3, y' = act2 γ y := fun y y' q =>
     let ⟨γ, i, _, r, q⟩ := q.le (PrimeFiltrationFamily.subset_arithmetic_saturation _ _ rfl); ⟨γ, i, r ▸ q⟩
-  obtain ⟨T', t1, t2, hImageEq⟩ := Finset.exists_subset_injOn_image_eq_of_surjOn (f := fun a => relfinrank_bounds_of_orbit_card (D.level2 3) {(x a).1}) (S : Set ℂ)
-    (S.image fun a => relfinrank_bounds_of_orbit_card (D.level2 3) {(x a).1}) (by simp [Set.SurjOn])
+  obtain ⟨T', t1, t2, hImageEq⟩ := Finset.exists_subset_injOn_image_eq_of_surjOn (f := fun a => orbitSet (D.level2 3) {(x a).1}) (S : Set ℂ)
+    (S.image fun a => orbitSet (D.level2 3) {(x a).1}) (by simp [Set.SurjOn])
   rw [← s1]
-  refine (Finset.card_le_mul_card_image (f := fun a => relfinrank_bounds_of_orbit_card (D.level2 3) {(x a).1}) S Y (Finset.forall_mem_image.2 fun a₀ m₀ =>
+  refine (Finset.card_le_mul_card_image (f := fun a => orbitSet (D.level2 3) {(x a).1}) S Y (Finset.forall_mem_image.2 fun a₀ m₀ =>
     (Finset.card_le_card (t := Δ.image fun β => u a₀ ^ k * EntrywiseAnalyticAt.certificateBoxes D β (w * k) f (x a₀)) fun a₁ q => ?_).trans
       (Finset.card_image_le.trans (d1.trans l.2.2)))).trans (Nat.mul_le_mul_left _ (hImageEq ▸ Finset.card_image_le.trans
         (fb v T' x u fun a m => ⟨fun z => v0 a (t1 m) (by rw [hWitness a (t1 m), z, zero_smul]; rfl), hWitness a (t1 m), fun b m' β i q =>

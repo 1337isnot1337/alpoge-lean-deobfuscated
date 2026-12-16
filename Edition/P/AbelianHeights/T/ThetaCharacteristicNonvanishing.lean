@@ -239,9 +239,9 @@ theorem eval_smul_of_is_homogeneous15 {ι : Type} {G : MvPolynomial ι ℂ} {k :
   ring
 
 theorem remainingCondition_torsion (Ω : Matrix (Fin g) (Fin g) ℂ) (M : ℕ) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    remaining_condition Ω (torsion_of_smooth_case M l) = scaledPeriodVector Ω M l.1 l.2 := by
+    remaining_condition Ω (scaledShiftPoint M l) = scaledPeriodVector Ω M l.1 l.2 := by
   funext i
-  simp [remaining_condition, torsion_of_smooth_case, localShiftPoint, hcLe2, scaledPeriodVector, periodVector2, mulVec, dotProduct, Finset.mul_sum, mul_add]
+  simp [remaining_condition, scaledShiftPoint, localShiftPoint, hcLe2, scaledPeriodVector, periodVector2, mulVec, dotProduct, Finset.mul_sum, mul_add]
   exact Finset.sum_congr rfl fun x _ => by ring
 
 theorem homogeneous_vanishing_on_torsion : EvenLevelThetaTorsionSampling := by
@@ -294,7 +294,7 @@ theorem homogeneous_vanishing_on_torsion : EvenLevelThetaTorsionSampling := by
       exact mul_ne_zero (pow_ne_zero _ (ex_ne_zero2 _)) hz)
   have hEvalH := hl H (Finset.mem_singleton_self _)
   rw [hHDef, eval_rename] at hEvalH
-  change eval (trivialAbelianVariety N τ (torsion_of_smooth_case (N * k.factorial) (l 0))) G' ≠ 0 at hEvalH
+  change eval (trivialAbelianVariety N τ (scaledShiftPoint (N * k.factorial) (l 0))) G' ≠ 0 at hEvalH
   rw [ev, remainingCondition_torsion, hGBound, mul_zero] at hEvalH
   exact hEvalH rfl
 

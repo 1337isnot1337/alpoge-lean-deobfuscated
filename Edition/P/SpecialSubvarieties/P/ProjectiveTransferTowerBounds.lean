@@ -115,7 +115,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 
 theorem rational_hull_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {g r M ω : ℕ} (hM : 0 < M) (Γ : Subgroup (SubFamily (g + r))) {𝔥 : Lie (g + r)}
     {T : CoordinateFamily (g + r)} (a : IsAdmissibleExtension 𝔥 T) (z : SizeAtMost2 𝔥 ω) {x : ℝ} (hx : ((M ^ 2 * ω : ℕ) : ℝ) ≤ x) :
-    ComplexityAtMost2 Γ x (hull2 (mixedOrbitRel Γ) (blockDilation (M : ℚ) '' scheme_bound_of_auxiliary_inputs 𝔥 T)) := by
+    ComplexityAtMost2 Γ x (hull2 (mixedOrbitRel Γ) (blockDilation (M : ℚ) '' lieLocus 𝔥 T)) := by
   have H : FiniteCoords := ⟨G.f.hLTwo, G.f.hSecondAux2, l.hML2, l.hOptimalInput, l.hSymmetricInput, l.hMFourth⟩
   have n : (M : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
   obtain ⟨δ, p, z⟩ := z

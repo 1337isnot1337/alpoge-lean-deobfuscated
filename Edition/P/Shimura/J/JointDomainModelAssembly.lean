@@ -64,7 +64,7 @@ theorem exists_domain_model_of_inputs (a : OptimalSubvarietyInputs) (chartData2 
   have hEpsInjOn : InjOn ε (siegelBlockMatrices g r) := fun T h T' h' e => hUniqueT (hε T h) (e ▸ hε T' h')
   have hEpsImage : ∀ S ⊆ siegelBlockMatrices g r, ε '' S = {μ | ∃ T ∈ S, IsSiegelLift ρ T μ} := fun S s => Set.ext fun μ =>
     ⟨fun ⟨T, t, e⟩ => ⟨T, t, e ▸ hε T (s t)⟩, fun ⟨T, t, e⟩ => ⟨T, t, u1 e⟩⟩
-  have om : ∀ 𝔥 T, Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T) ⊆ siegelBlockMatrices g r := by
+  have om : ∀ 𝔥 T, Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔥 T) ⊆ siegelBlockMatrices g r := by
     rintro 𝔥 T _ ⟨γ, b, T', t, rfl⟩
     exact MixedShimura2.arithmeticAction_mem_of_terms a.G a.l ((hGoodData.mem γ).1 b).1 t.1
   refine ⟨n, D, μ₀, Γ, ε, p0, ar, ⟨hEpsMem, hEpsInjOn, fun μ m => ((p1 μ).1 m).imp fun T t => ⟨t.1, u1 t⟩⟩, (fr n g r 𝔲 D ρ _ _ p h₀).1,

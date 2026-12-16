@@ -53,17 +53,17 @@ theorem eq_one_of_root_of_unity_near_one2 (v : RulePiece 3) (m : ℕ) : ∀ x : 
 
 variable {δ : SquareMatrix n ℚ} {wt : ℂ → ℤ} {k : TriBits} {u : IsIntegralAutomorph → ℕ → SquareMatrix n ℤ} {b : ℂ}
 theorem nu_natCast_eq_one_of_not_dvd {q : ℕ} (w : RulePiece q) {t : ℕ} (h : ¬ q ∣ t) : w.ν t = 1 := (natCast_le_one9 w.add7 t).eq_of_not_lt ((nu_natCast_lt_one_iff w).not.2 h)
-theorem nu_aeval_unit_at_other_prime (hr : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, b ∈ k ∧ ‖b‖ = 1 ∧ wt b⁻¹ = -wt b) (h3 : ∀ σ, Invariant2 k σ → sameValueAt 3 (u σ 3) 1) {q : ℕ} (w : RulePiece q) {P : ℚ[X]}
-    (hNotDvdThree : ¬ q ∣ 3) (f : Invariant2 k w.σ) (h1 : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b P‖ = 1) (h2 : ∀ M, 0 < M → M.Coprime q →
-      Eqv q M (aeval δ P) (queryKey (u w.σ M))) (r : ℕ) (y : RulePiece r) (ne : r ≠ q) : y.ν q = 1 ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (aeval b P) = 1 ∧
+theorem nu_aeval_unit_at_other_prime (hr : ∀ b ∈ minpolyRootSet δ, b ∈ k ∧ ‖b‖ = 1 ∧ wt b⁻¹ = -wt b) (h3 : ∀ σ, Invariant2 k σ → sameValueAt 3 (u σ 3) 1) {q : ℕ} (w : RulePiece q) {P : ℚ[X]}
+    (hNotDvdThree : ¬ q ∣ 3) (f : Invariant2 k w.σ) (h1 : ∀ b ∈ minpolyRootSet δ, ‖aeval b P‖ = 1) (h2 : ∀ M, 0 < M → M.Coprime q →
+      Eqv q M (aeval δ P) (queryKey (u w.σ M))) (r : ℕ) (y : RulePiece r) (ne : r ≠ q) : y.ν q = 1 ∧ ∀ b ∈ minpolyRootSet δ, y.ν (aeval b P) = 1 ∧
         y.ν (aeval b P - 1) ≤ y.ν 3 := by
   have hOtherPrimeValOne := nu_natCast_eq_one_of_not_dvd y fun l => ne ((Nat.prime_dvd_prime_iff_eq y.hp.1 w.hp.1).1 l)
   obtain ⟨c, B, x⟩ := mono38 dvd_rfl (reduceMod_eq_iff.1 (reduceMod_eq_iff.2 (h3 _ f)).symm) (h2 3 three_pos (w.hp.1.coprime_iff_not_dvd.2 hNotDvdThree).symm)
-  have l : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (aeval b P - 1) ≤ y.ν 3 := fun b m => by
+  have l : ∀ b ∈ minpolyRootSet δ, y.ν (aeval b P - 1) ≤ y.ν 3 := fun b m => by
     simpa [hOtherPrimeValOne, Rat.smul_def, inv_mul_le_one₀ (y.ν.pos three_ne_zero)] using nu_le_one_of_isIntegral3 y (isIntegral_aeval_root (P := (3 : ℚ)⁻¹ • (q : ℚ) ^ c • (P - 1)) m (by
       rw [map_smul, map_smul, map_sub, map_one, ← map_one (Int.castRingHom ℚ).mapMatrix, ← cast_int_matrix_eq_map, x]
       exact (inv_smul_smul₀ (three_ne_zero' ℚ) (queryKey B)).symm ▸ isIntegral_int_matrix_cast B))
-  have l1 : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (aeval b P) ≤ 1 := fun b m => sub_add_cancel (aeval b P) 1 ▸
+  have l1 : ∀ b ∈ minpolyRootSet δ, y.ν (aeval b P) ≤ 1 := fun b m => sub_add_cancel (aeval b P) 1 ▸
     (y.add7 _ _).trans (max_le ((l b m).trans (natCast_le_one9 y.add7 3)) y.ν.map_one.le)
   refine ⟨hOtherPrimeValOne, fun b m => ⟨(l1 b m).antisymm ((inv_le_one₀ (y.ν.pos (norm_ne_zero_iff.1 ((h1 b m).trans_ne one_ne_zero)))).1 ?_), l b m⟩⟩
   rw [← map_inv₀, Complex.inv_eq_conj (h1 b m)]
@@ -124,22 +124,22 @@ theorem nu_mulVec_sub_smul_le {J : ℕ} {V : SquareMatrix n ℤ} {X : ℚ[X]} {l
   ring
 
 theorem frobenius_action_congr_mod_prime_pow {N : ℕ} (hPos13 : 0 < N) [FiniteDimensional ℚ k]
-    (hr : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, b ∈ k ∧ ‖b‖ = 1 ∧ wt b⁻¹ = -wt b) (h3 : ∀ σ, Invariant2 k σ → sameValueAt 3 (u σ 3) 1)
+    (hr : ∀ b ∈ minpolyRootSet δ, b ∈ k ∧ ‖b‖ = 1 ∧ wt b⁻¹ = -wt b) (h3 : ∀ σ, Invariant2 k σ → sameValueAt 3 (u σ 3) 1)
     (hu : ∀ M, 0 < M → (∀ σ σ', Invariant2 k σ → Invariant2 k σ' → sameValueAt M (u (σ * σ') M) (u σ M * u σ' M)) ∧
       ∃ E : TriBits, FiniteDimensional ℚ E ∧ ∀ σ, Invariant2 k σ → Invariant2 E σ → sameValueAt M (u σ M) 1)
-    (H : ∀ q (w : RulePiece q), ¬ q ∣ N → One w k → ∃ P : ℚ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b P‖ = 1 ∧ w.ν (aeval b P) = w.ν q ^ wt b) ∧
+    (H : ∀ q (w : RulePiece q), ¬ q ∣ N → One w k → ∃ P : ℚ[X], (∀ b ∈ minpolyRootSet δ, ‖aeval b P‖ = 1 ∧ w.ν (aeval b P) = w.ν q ^ wt b) ∧
       ∀ M, 0 < M → M.Coprime q → Eqv q M (aeval δ P) (queryKey (u w.σ M))) : ∃ N', 0 < N' ∧ ∀ p (v : RulePiece p), ¬ p ∣ N' → One v k →
-    ∃ l : ℂ → ℂ, ∀ τ (J c : ℕ), Invariant2 k τ → IsFrobeniusLike v 1 τ → (∀ ζ : ℂ, ζ ^ p ^ (J + 1) = 1 → τ ζ = ζ ^ c) → ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, v.ν (l b) = 1 ∧
+    ∃ l : ℂ → ℂ, ∀ τ (J c : ℕ), Invariant2 k τ → IsFrobeniusLike v 1 τ → (∀ ζ : ℂ, ζ ^ p ^ (J + 1) = 1 → τ ζ = ζ ^ c) → ∀ b ∈ minpolyRootSet δ, v.ν (l b) = 1 ∧
       ∀ z, δ.map Rat.cast *ᵥ z = b • z → (∀ i, v.ν (z i) ≤ 1) → ∀ i,
         v.ν (((u τ (p ^ (J + 1))).map Int.cast *ᵥ z - (l b * c ^ wt b) • z) i) ≤ v.ν p ^ (J + 1) := by
   classical
   have := (roots_finite2 δ).fintype
-  have al : ∀ b : mem_roots_map_of_eval_eq_zero δ, IsAlgebraic ℚ b.1 := fun b => ⟨_, mem_rootSet.1 b.2⟩
+  have al : ∀ b : minpolyRootSet δ, IsAlgebraic ℚ b.1 := fun b => ⟨_, mem_rootSet.1 b.2⟩
   choose d d0 hd using fun b => exists_natMul_isIntegral (al b)
-  choose d' d1 hd' using fun b : mem_roots_map_of_eval_eq_zero δ × mem_roots_map_of_eval_eq_zero δ => exists_natMul_isIntegral ((al b.1).sub (al b.2)).inv
-  refine ⟨3 * N * ∏ b : mem_roots_map_of_eval_eq_zero δ × mem_roots_map_of_eval_eq_zero δ, d b.1 * d' b, mul_pos (by omega) (prod_pos fun b _ => mul_pos (d0 _) (d1 _)), fun p v nd o => ?_⟩
+  choose d' d1 hd' using fun b : minpolyRootSet δ × minpolyRootSet δ => exists_natMul_isIntegral ((al b.1).sub (al b.2)).inv
+  refine ⟨3 * N * ∏ b : minpolyRootSet δ × minpolyRootSet δ, d b.1 * d' b, mul_pos (by omega) (prod_pos fun b _ => mul_pos (d0 _) (d1 _)), fun p v nd o => ?_⟩
   have hp := v.hp.1
-  have nb := fun b x => nd ((dvd_trans x (dvd_prod_of_mem (fun b : mem_roots_map_of_eval_eq_zero δ × mem_roots_map_of_eval_eq_zero δ => d b.1 * d' b) (mem_univ b))).mul_left _)
+  have nb := fun b x => nd ((dvd_trans x (dvd_prod_of_mem (fun b : minpolyRootSet δ × minpolyRootSet δ => d b.1 * d' b) (mem_univ b))).mul_left _)
   obtain ⟨P, hP, hP'⟩ := H p v (fun x => nd ((x.mul_left 3).mul_right _)) o
   have p0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
   refine ⟨fun b => aeval b P / p ^ wt b, fun τ J c hTauSpec hJSpec hc b m => ⟨by
@@ -165,13 +165,13 @@ theorem frobenius_action_congr_mod_prime_pow {N : ℕ} (hPos13 : 0 < N) [FiniteD
   have hIntegralDivThree : ∀ φ : K →ₐ[ℚ] ℂ, IsIntegral ℤ ((φ a - 1) / 3) := fun φ => by
     have := (map_isIntegral_int φ ia).mul (isIntegral_natCast6 N)
     rwa [map_div₀, map_sub, map_one, map_natCast, Nat.cast_mul, ← div_div, div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hPos13.ne')] at this
-  have hFixOrValBound : ∀ φ, (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ω φ b = b) ∨ v.ν (φ a - 1) ≤ v.ν p ^ (J + 1) := fun φ => (pp φ).imp_left fun h b m => by
+  have hFixOrValBound : ∀ φ, (∀ b ∈ minpolyRootSet δ, ω φ b = b) ∨ v.ν (φ a - 1) ≤ v.ν p ^ (J + 1) := fun φ => (pp φ).imp_left fun h b m => by
     have m' := mem_rootSet_of_galois (ω φ) m
     have e : φ ⟨_, kK (hr _ m').1⟩ = b := (ω φ).injective (hω φ _)
     generalize ω φ b = c at m' e
     exact (eq_embedding_of_padic_close h (nb (⟨c, m'⟩, ⟨b, m⟩)) (hd ⟨c, m'⟩) (e.symm ▸ hd' (⟨c, m'⟩, ⟨b, m⟩))
       (o.2 _ (mul_mem (k.natCast_mem _) (hr c m').1) 1 one_pos)).trans e
-  have vA : ∀ {q} (y : RulePiece q), (∀ φ, (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ω φ b = b) ∨ y.ν (φ a) = 1) → ∀ b ∈ mem_roots_map_of_eval_eq_zero δ,
+  have vA : ∀ {q} (y : RulePiece q), (∀ φ, (∀ b ∈ minpolyRootSet δ, ω φ b = b) ∨ y.ν (φ a) = 1) → ∀ b ∈ minpolyRootSet δ,
       y.ν (aeval b A) = y.ν (p * ∏ q : s, q.1 ^ j q : ℕ) ^ wt b := fun y h b m => by
     rw [hA b m, ← ht, map_prod, map_prod, ← prod_zpow]
     exact prod_congr rfl fun φ _ => (map_zpow₀ _ _ _).trans ((h φ).elim (fun x => by rw [x b m]) fun x => by
@@ -179,18 +179,18 @@ theorem frobenius_action_congr_mod_prime_pow {N : ℕ} (hPos13 : 0 < N) [FiniteD
   have hValEstimate := nu_aeval_unit_at_other_prime hr h3 v (fun x => nd ((x.mul_right _).mul_right _)) o.perm_apply_eq_of_fixes_torsion (fun b m => (hP b m).1) hP'
   have hValEstimateAtQ := fun q : s => nu_aeval_unit_at_other_prime hr h3 (w q) (fun x => hPrimeCondition q ((x.mul_right _).mul_right _)) (hPeriodSpec q).perm_apply_eq_of_fixes_torsion (fun b m => (h1 q b m).1) (h2 q)
   have qp : ∀ q : s, q.1 ≠ p := fun q x => hPrimeCondition q (x.dvd.mul_left _)
-  have x1 : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b (P * ∏ q, ψ q ^ j q)‖ = 1 := fun b m => by simp [map_prod, fun q => (h1 q b m).1, (hP b m).1]
+  have x1 : ∀ b ∈ minpolyRootSet δ, ‖aeval b (P * ∏ q, ψ q ^ j q)‖ = 1 := fun b m => by simp [map_prod, fun q => (h1 q b m).1, (hP b m).1]
   have ex : aeval b A / aeval b (P * ∏ q, ψ q ^ j q) = 1 := by
     obtain ⟨y, -⟩ := exists_padic_place Nat.prime_three
     obtain ⟨t, t0, e⟩ := exists_pow_eq_one_of_unit_ratio (A := A) (B := P * ∏ q, ψ q ^ j q) (hr b m).1 (fun q hq => by
-          suffices ∃ y : RulePiece q, (∀ φ, (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ω φ b = b) ∨ y.ν (φ a) = 1) ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (aeval b P) = y.ν p ^ wt b ∧
+          suffices ∃ y : RulePiece q, (∀ φ, (∀ b ∈ minpolyRootSet δ, ω φ b = b) ∨ y.ν (φ a) = 1) ∧ ∀ b ∈ minpolyRootSet δ, y.ν (aeval b P) = y.ν p ^ wt b ∧
               ∀ q : s, y.ν (aeval b (ψ q)) = y.ν q ^ wt b from this.imp fun y h σ => by
             refine ((vA y h.1 _ (mem_rootSet_of_galois σ m)).trans ?_).le
             simp only [Nat.cast_mul, Nat.cast_prod, Nat.cast_pow, map_mul, map_prod, map_pow, h.2 _ (mem_rootSet_of_galois σ m), mul_zpow, ← prod_zpow]
             simp only [← zpow_natCast, ← _root_.zpow_mul, mul_comm]
-          have t1 : ∀ (y : RulePiece q) b, b ∈ mem_roots_map_of_eval_eq_zero δ → q ≠ p → y.ν (aeval b P) = y.ν p ^ wt b := fun y b m ne => by
+          have t1 : ∀ (y : RulePiece q) b, b ∈ minpolyRootSet δ → q ≠ p → y.ν (aeval b P) = y.ν p ^ wt b := fun y b m ne => by
             rw [(hValEstimate q y ne).1, ((hValEstimate q y ne).2 b m).1, _root_.one_zpow]
-          have t2 : ∀ (y : RulePiece q) b, b ∈ mem_roots_map_of_eval_eq_zero δ → ∀ r : s, q ≠ r → y.ν (aeval b (ψ r)) = y.ν r ^ wt b := fun y b m r ne => by
+          have t2 : ∀ (y : RulePiece q) b, b ∈ minpolyRootSet δ → ∀ r : s, q ≠ r → y.ν (aeval b (ψ r)) = y.ν r ^ wt b := fun y b m r ne => by
             rw [(hValEstimateAtQ r q y ne).1, ((hValEstimateAtQ r q y ne).2 b m).1, _root_.one_zpow]
           by_cases hs : q ∈ s
           · obtain ⟨q, rfl⟩ : ∃ r : s, r.1 = q := ⟨⟨q, hs⟩, rfl⟩
@@ -245,11 +245,11 @@ theorem frobenius_action_congr_mod_prime_pow {N : ℕ} (hPos13 : 0 < N) [FiniteD
     have := zpow_ne_zero (wt b) (right_ne_zero_of_mul t0)
     rw [Nat.cast_mul, mul_zpow, mul_zpow, map_mul]
     field_simp
-  let χ : smul_up_eq_self k →* SquareMatrix n (ZMod (p ^ (J + 1))) := ⟨⟨fun σ => reduceModHom _ (u σ _), (reduceMod_eq_iff.2 (hE 1 (fun _ _ => rfl) fun _ _ => rfl)).trans (map_one _)⟩,
+  let χ : fixingSubgroup k →* SquareMatrix n (ZMod (p ^ (J + 1))) := ⟨⟨fun σ => reduceModHom _ (u σ _), (reduceMod_eq_iff.2 (hE 1 (fun _ _ => rfl) fun _ _ => rfl)).trans (map_one _)⟩,
     fun σ σ' => (reduceMod_eq_iff.2 (mu _ _ σ.2 σ'.2)).trans (map_mul _ _ _)⟩
-  have hChiEqOneOnFixing : ∀ σ : smul_up_eq_self k, Invariant2 (k ⊔ E ⊔ ℚ⟮ζ⟯) σ → χ σ = 1 := fun σ h =>
+  have hChiEqOneOnFixing : ∀ σ : fixingSubgroup k, Invariant2 (k ⊔ E ⊔ ℚ⟮ζ⟯) σ → χ σ = 1 := fun σ h =>
     (reduceMod_eq_iff.2 (hE _ σ.2 fun b m => h b (le_sup_left (a := k ⊔ E) (le_sup_right (a := k) m)))).trans (map_one _)
-  let T : smul_up_eq_self k := ⟨τ, hTauSpec⟩
+  let T : fixingSubgroup k := ⟨τ, hTauSpec⟩
   have hProdLevel : ∀ S : Finset s, RationalCongruence (aeval δ (∏ q ∈ S, ψ q ^ j q)) (χ T ^ ∑ q ∈ S, i q * j q) := fun S => by
     induction S using Finset.induction_on with
     | empty => simpa using RationalCongruence.one2

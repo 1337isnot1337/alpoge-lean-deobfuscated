@@ -17,12 +17,12 @@ variable {n m : ℕ} {R R' : Type} [Field R] [CharZero R] [Field R'] [CharZero R
 theorem ext_of_rational_functionals {a b : Vec2 n R} (h : ∀ φ : R →ₗ[ℚ] ℚ, φ ∘ a = φ ∘ b) : a = b :=
   sub_eq_zero.1 (eq_zero_of_dual fun φ => _root_.funext fun i => (map_sub φ _ _).trans (sub_eq_zero.2 (congrFun (h φ) i)))
 theorem comp_zero_vec (φ : R →ₗ[ℚ] ℚ) : φ ∘ (0 : Vec2 n R) = 0 := _root_.funext fun _ => map_zero φ
-theorem ad_intertwine_map2 (τ : R →+* R') {α : Matrix (Fin m) (Fin n) ℚ} {t t'} (h : ad L' R t' * mul_le_shifted_ack_pow R α = mul_le_shifted_ack_pow R α * ad L R t) :
-    ad L' R' (τ ∘ t') * mul_le_shifted_ack_pow R' α = mul_le_shifted_ack_pow R' α * ad L R' (τ ∘ t) := by
-  rw [← map_ad, ← map_ad, ← show (mul_le_shifted_ack_pow R α).map τ = mul_le_shifted_ack_pow R' α from Matrix.ext fun _ _ => map_ratCast τ _, ← Matrix.map_mul, h, Matrix.map_mul]
+theorem ad_intertwine_map2 (τ : R →+* R') {α : Matrix (Fin m) (Fin n) ℚ} {t t'} (h : ad L' R t' * ratCastMatrix R α = ratCastMatrix R α * ad L R t) :
+    ad L' R' (τ ∘ t') * ratCastMatrix R' α = ratCastMatrix R' α * ad L R' (τ ∘ t) := by
+  rw [← map_ad, ← map_ad, ← show (ratCastMatrix R α).map τ = ratCastMatrix R' α from Matrix.ext fun _ _ => map_ratCast τ _, ← Matrix.map_mul, h, Matrix.map_mul]
 end
 def BoundedLocalDataPrimes : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData) σ U α y y' (l : ℕ) [Fact l.Prime] (g : SquareMatrix D.n ℚ_[l]) (g' : SquareMatrix D'.n ℚ_[l]),
-  UniformPowerComparison D D' U α y y' → HasTaggedLimit C y σ g → HasTaggedLimit C' y' σ g' → ∀ a ∈ toFamily2 l U, g *ᵥ a ∈ toFamily2 l U ∧ g' *ᵥ mul_le_shifted_ack_pow _ α *ᵥ a = mul_le_shifted_ack_pow _ α *ᵥ g *ᵥ a
+  UniformPowerComparison D D' U α y y' → HasTaggedLimit C y σ g → HasTaggedLimit C' y' σ g' → ∀ a ∈ toFamily2 l U, g *ᵥ a ∈ toFamily2 l U ∧ g' *ᵥ ratCastMatrix _ α *ᵥ a = ratCastMatrix _ α *ᵥ g *ᵥ a
 theorem main_theorem8 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : LinearGroup.FrobeniusNorm) (k : LinearGroup.K) (height_bound_of_offdiag : LinearGroup.MinimalLieDomainGaloisTransport) (productCompatibility_holds : LinearGroup.ProductCompatibility3) (pc : LinearGroup.hasSizeBound) : BoundedLocalDataPrimes := by
   rintro D D' C C' σ U α y y' l _ g g' hgRel ⟨u, m, t⟩ ⟨u', m', t'⟩ a h
   obtain ⟨E, e, P, hNormalized, hGram, co⟩ := pc D D' C C'
@@ -39,8 +39,8 @@ theorem main_theorem8 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (ove
     obtain ⟨i | i, rfl⟩ := e.surjective i <;> simp [prob]
   have bp : ∀ a a', shiftedVertexProduct e g g' *ᵥ prob e a a' = prob e (g *ᵥ a) (g' *ᵥ a') := fun a a' => _root_.funext fun i => by
     obtain ⟨i | i, rfl⟩ := e.surjective i <;> simp [shiftedVertexProduct, prob, mulVec, dotProduct, ← e.sum_comp]
-  have q : ∀ φ : ℚ_[l] →ₗ[ℚ] ℚ, φ ∘ (g *ᵥ a) ∈ U ∧ φ ∘ (g' *ᵥ mul_le_shifted_ack_pow _ α *ᵥ a) = α *ᵥ (φ ∘ (g *ᵥ a)) := fun φ => by
-    obtain ⟨x, hx, z⟩ := (hGSpec _).1 (mem_span_iff_functionals.1 (T.isActiveSlot c (prob e a (mul_le_shifted_ack_pow _ α *ᵥ a)) (mem_span_iff_functionals.2 fun φ =>
+  have q : ∀ φ : ℚ_[l] →ₗ[ℚ] ℚ, φ ∘ (g *ᵥ a) ∈ U ∧ φ ∘ (g' *ᵥ ratCastMatrix _ α *ᵥ a) = α *ᵥ (φ ∘ (g *ᵥ a)) := fun φ => by
+    obtain ⟨x, hx, z⟩ := (hGSpec _).1 (mem_span_iff_functionals.1 (T.isActiveSlot c (prob e a (ratCastMatrix _ α *ᵥ a)) (mem_span_iff_functionals.2 fun φ =>
       (hGSpec _).2 ⟨_, mem_span_iff_functionals.1 h φ, by rw [pp, dual_comp_mulVec]⟩)) φ)
     rw [bp, pp] at z
     obtain ⟨rfl, z⟩ := Sum.elim_eq_iff.1 (e.symm.surjective.injective_comp_right z)
@@ -55,8 +55,8 @@ theorem specialPoint_conclusion (size2 : LogarithmExistence) (t1 : StabilizerFix
   obtain ⟨⟨U, hIsCompl, hMemIff, hU⟩, s1⟩ := exists_iterated_contraction D
   have X := c.1
   have X' := hU0Spec.mem x X
-  have e0 : ad D'.L ℝ (realMatrix α *ᵥ x + z) * mul_le_shifted_ack_pow ℝ α = mul_le_shifted_ack_pow ℝ α * ad D.L ℝ x := by
-    rw [ad_add, Matrix.add_mul, show ad D'.L ℝ z * mul_le_shifted_ack_pow ℝ α = 0 from hU0Spec.lieCenter.1, add_zero, intertwine_ad_cast hU0Spec.lie]; rfl
+  have e0 : ad D'.L ℝ (realMatrix α *ᵥ x + z) * ratCastMatrix ℝ α = ratCastMatrix ℝ α * ad D.L ℝ x := by
+    rw [ad_add, Matrix.add_mul, show ad D'.L ℝ z * ratCastMatrix ℝ α = 0 from hU0Spec.lieCenter.1, add_zero, intertwine_ad_cast hU0Spec.lie]; rfl
   have lie : ∀ a b, α *ᵥ ad D.L ℚ a *ᵥ b = ad D'.L ℚ (α *ᵥ a) *ᵥ α *ᵥ b := fun a b => by
     rw [mulVec_mulVec, hU0Spec.lie, ← mulVec_mulVec]
   obtain ⟨𝔱, mt, -⟩ := exists_torus_containing X (admissible_minimal_subspace X).2.2 (le_lieCenter_of_derivation_bot c.2)
@@ -76,9 +76,9 @@ theorem specialPoint_conclusion (size2 : LogarithmExistence) (t1 : StabilizerFix
   obtain ⟨H1, H2⟩ := weightCondition_of_special (isSpecialPoint_of_minimal mt') (rc D' _ k' l P h' ⟨E, p, pa⟩ (isSpecialPoint_of_minimal mt'))
   have cm : D.lieCenter U ≤ D.lieCenter (D.partner x) := fun a p => ((s1 x X).1 a).2 ((hMemIff a).1 p x X)
   have hDecomp : ∀ a, ∃ u ∈ U, ∃ c ∈ D.lieCenter U, u + c = a := fun a => Submodule.mem_sup.1 (hIsCompl.sup_eq_top.ge trivial)
-  have hAdConj : ∀ σ : IsIntegralAutomorph, ad D'.L ℂ (σ ∘ (I • permutationTags x')) * mul_le_shifted_ack_pow ℂ α = mul_le_shifted_ack_pow ℂ α * ad D.L ℂ (σ ∘ (I • permutationTags x)) := fun σ => ad_intertwine_map2 (σ : ℂ →+* ℂ) (by
+  have hAdConj : ∀ σ : IsIntegralAutomorph, ad D'.L ℂ (σ ∘ (I • permutationTags x')) * ratCastMatrix ℂ α = ratCastMatrix ℂ α * ad D.L ℂ (σ ∘ (I • permutationTags x)) := fun σ => ad_intertwine_map2 (σ : ℂ →+* ℂ) (by
     rw [ad_smul, ad_smul, Matrix.smul_mul, Matrix.mul_smul]; exact congrArg _ (ad_intertwine_map2 ofRealHom e0))
-  have up : ∀ t' ∈ degreeBlock (D'.partner x'), ∃ t ∈ degreeBlock (D.partner x), ad D'.L ℂ t' * mul_le_shifted_ack_pow ℂ α = mul_le_shifted_ack_pow ℂ α * ad D.L ℂ t := fun t' q => by
+  have up : ∀ t' ∈ degreeBlock (D'.partner x'), ∃ t ∈ degreeBlock (D.partner x), ad D'.L ℂ t' * ratCastMatrix ℂ α = ratCastMatrix ℂ α * ad D.L ℂ t := fun t' q => by
     rw [relation_consequence_of_bounds mt'] at q
     induction q using Submodule.span_induction with
     | mem _ h => obtain ⟨σ, rfl⟩ := h; exact ⟨_, relation_consequence_of_bounds mt ▸ Submodule.subset_span ⟨σ, rfl⟩, hAdConj σ⟩
@@ -90,8 +90,8 @@ theorem specialPoint_conclusion (size2 : LogarithmExistence) (t1 : StabilizerFix
     | smul r _ _ p =>
       obtain ⟨a, a1, a2⟩ := p
       exact ⟨r • a, Submodule.smul_mem _ r a1, by rw [ad_smul, ad_smul, Matrix.smul_mul, Matrix.mul_smul, a2]⟩
-  have hKerSub : ∀ w, mul_le_shifted_ack_pow ℂ α *ᵥ w = 0 → w ∈ degreeBlock (D.lieCenter U) := fun w q => mem_rationalSpan_iff_forall_functional.2 fun φ => (hMemIff _).2 (hU0Spec.ker _ (by rw [← dual_comp_mulVec, q, comp_zero_vec]))
-  have r1 : ∀ {σ g Y g' Y'}, BoundedRepresentation (S.C D) x σ g Y → BoundedRepresentation (S.C D') x' σ g' Y' → ad D'.L ℂ (P.j ∘ Y') * mul_le_shifted_ack_pow ℂ α = mul_le_shifted_ack_pow ℂ α * ad D.L ℂ (P.j ∘ Y) ∧
+  have hKerSub : ∀ w, ratCastMatrix ℂ α *ᵥ w = 0 → w ∈ degreeBlock (D.lieCenter U) := fun w q => mem_rationalSpan_iff_forall_functional.2 fun φ => (hMemIff _).2 (hU0Spec.ker _ (by rw [← dual_comp_mulVec, q, comp_zero_vec]))
+  have r1 : ∀ {σ g Y g' Y'}, BoundedRepresentation (S.C D) x σ g Y → BoundedRepresentation (S.C D') x' σ g' Y' → ad D'.L ℂ (P.j ∘ Y') * ratCastMatrix ℂ α = ratCastMatrix ℂ α * ad D.L ℂ (P.j ∘ Y) ∧
       P.j ∘ Y ∈ degreeBlock (D.lieCenter (D.lieCenter U)) := fun {σ g Y g' Y'} r r' => by
     have hAdKills : ∀ a ∈ D.lieCenter U, ad D.L _ Y *ᵥ ratCastVec _ a = 0 := fun a p => (degree4 size2 P r.2).mulVec_eq_zero_of_fixed (r.1.perm_apply_eq_of_fixes_torsion t1 a (cm p))
     refine ⟨ad_intertwine_map2 P.j (matrix_ext_of_mulVec fun a => ?_), comp_mem_complexSpan _ (mem_span_iff_functionals.2 fun φ => mem_centralizer_iff2.2 fun a p => by
@@ -115,12 +115,12 @@ theorem specialPoint_conclusion (size2 : LogarithmExistence) (t1 : StabilizerFix
     rw [← e, ad_add, add_mulVec, ad_mul_vec_antisymm c', mem_centralizer_iff2.1 q' u p, neg_zero, add_zero]
     exact (hU x X).1.1.2.1 _ p' _ p
   refine ⟨hLeSpan, fun ι _ m w ω a b => ?_⟩
-  choose ω' hω using fun i => exists_eigenvalue_functional (L := D'.L) (mul_le_shifted_ack_pow ℂ α *ᵥ w i)
-  have v1 : ∀ i, m i ≠ 0 → ∀ t ∈ degreeBlock (D.partner x), ∀ t', ad D'.L ℂ t' * mul_le_shifted_ack_pow ℂ α = mul_le_shifted_ack_pow ℂ α * ad D.L ℂ t →
-      ad D'.L ℂ t' *ᵥ mul_le_shifted_ack_pow ℂ α *ᵥ w i = ω i t • mul_le_shifted_ack_pow ℂ α *ᵥ w i := fun i n t p t' e => by
+  choose ω' hω using fun i => exists_eigenvalue_functional (L := D'.L) (ratCastMatrix ℂ α *ᵥ w i)
+  have v1 : ∀ i, m i ≠ 0 → ∀ t ∈ degreeBlock (D.partner x), ∀ t', ad D'.L ℂ t' * ratCastMatrix ℂ α = ratCastMatrix ℂ α * ad D.L ℂ t →
+      ad D'.L ℂ t' *ᵥ ratCastMatrix ℂ α *ᵥ w i = ω i t • ratCastMatrix ℂ α *ᵥ w i := fun i n t p t' e => by
     rw [mulVec_mulVec, e, ← mulVec_mulVec, (a i n).2 t p, mulVec_smul]
-  have key : ∀ t ∈ degreeBlock (D.partner x), ∀ t', ad D'.L ℂ t' * mul_le_shifted_ack_pow ℂ α = mul_le_shifted_ack_pow ℂ α * ad D.L ℂ t →
-      (∑ i, ((if mul_le_shifted_ack_pow ℂ α *ᵥ w i = 0 then 0 else m i : ℚ) : ℂ) • ω' i) t' = (∑ i, (m i : ℂ) • ω i) t := fun t p t' e => by
+  have key : ∀ t ∈ degreeBlock (D.partner x), ∀ t', ad D'.L ℂ t' * ratCastMatrix ℂ α = ratCastMatrix ℂ α * ad D.L ℂ t →
+      (∑ i, ((if ratCastMatrix ℂ α *ᵥ w i = 0 then 0 else m i : ℚ) : ℂ) • ω' i) t' = (∑ i, (m i : ℂ) • ω i) t := fun t p t' e => by
     rw [LinearMap.sum_apply, LinearMap.sum_apply]
     refine sum_congr rfl fun i _ => ?_
     by_cases n : m i = 0

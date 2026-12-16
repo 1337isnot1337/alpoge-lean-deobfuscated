@@ -70,12 +70,12 @@ theorem analytic_functions_isDomain (hC : AnalyticUniformization.IdentityPrincip
 
 theorem analyticAt_projection {g : ℕ} (b : Bool) (v : Point3 (g + g)) : AnalyticAt ℂ (blockComponent3 b) v := by
   refine AnalyticAt.pi fun q => ?_
-  simp only [blockComponent3, AnalyticUniformization.projective_chart_result_of_embedding, sym, Matrix.submatrix_apply, Matrix.of_apply]
+  simp only [blockComponent3, AnalyticUniformization.upperTriangularCoords, sym, Matrix.submatrix_apply, Matrix.of_apply]
   split_ifs
   all_goals exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : AnalyticUniformization.archimedeanSum (g + g) => ℂ) _).analyticAt v
 
 theorem thetaQuotient_analyticAt (hA : jacobianIdentity) {g M m : ℕ} (l : ℕ) (c₀ : LayeredIndex g M) (b : Bool) (a : AuxVar2 g) (q : StepFiber (g + g) (Fin m))
-    (h : sym (blockComponent3 b q.1) ∈ siegelProof g) (h0 : bound_of_combined_polynomial_families M (sym (blockComponent3 b q.1)) c₀ ≠ 0) :
+    (h : sym (blockComponent3 b q.1) ∈ siegelProof g) (h0 : thetaConstantAtLevel M (sym (blockComponent3 b q.1)) c₀ ≠ 0) :
     AnalyticAt ℂ (fun q : StepFiber (g + g) (Fin m) => modular_uniform_below_budget l c₀ (sym (blockComponent3 b q.1)) a) q := by
   have h1 : ∀ y, AnalyticAt ℂ (fun q : StepFiber (g + g) (Fin m) => exceptionRateNNReal (sym (blockComponent3 b q.1)) y) q := fun y =>
     AnalyticAt.comp (g := fun v : Point3 g => exceptionRateNNReal (sym v) y) (f := fun q : StepFiber (g + g) (Fin m) => blockComponent3 b q.1) (hA g y _ h)
@@ -136,7 +136,7 @@ theorem homogeneousHeight_holds (hC : AnalyticUniformization.IdentityPrincipleOn
     obtain ⟨-, φ, e1, e2⟩ := cast_val_of_dvd.periodPoints2 p p.2
     rw [Polynomial.hom_eval₂, hComp, map_zero, ← funext (eq_optionEquiv_iff.1 e1), show evalRingHom4 p (xiFun i) = val φ (ξ i) from e2 i]
     exact eval_specialization_eq_zero φ (hξ i) e
-  have hτ : ∀ (b : Bool), ∀ p ∈ 𝒮, sym (blockComponent3 b p.2.1) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (blockComponent3 b p.2.1)) c₀ ≠ 0 ∧
+  have hτ : ∀ (b : Bool), ∀ p ∈ 𝒮, sym (blockComponent3 b p.2.1) ∈ siegelProof g ∧ thetaConstantAtLevel M (sym (blockComponent3 b p.2.1)) c₀ ≠ 0 ∧
       ∀ c, p.2.2 (cond b (I.u' c) (I.u c)) = valueRatio M c₀ (sym (blockComponent3 b p.2.1)) c := by
     intro b p hp
     obtain ⟨a1, a2, a3, hPeriod, -, hRest⟩ := (cast_val_of_dvd.periodPoints2 p hp).1
@@ -145,7 +145,7 @@ theorem homogeneousHeight_holds (hC : AnalyticUniformization.IdentityPrincipleOn
   let U : Bool → AuxVar2 g → EntrywiseAnalyticAt 𝒮 := fun b a => analyticElement (fun p => modular_uniform_below_budget l c₀ (sym (blockComponent3 b p.2.1)) a) fun p hp =>
     AnalyticAt.comp (g := fun q : StepFiber (g + g) (Fin m) => modular_uniform_below_budget l c₀ (sym (blockComponent3 b q.1)) a)
       (thetaQuotient_analyticAt hA l c₀ b a _ (hτ b p hp).1 (hτ b p hp).2.1) analyticAt_snd
-  have hUEval : ∀ b a (p : 𝒮), evalRingHom4 p (U b a) = hShiftIndep2 (2 * l) (sym (blockComponent3 b p.1.2.1)) a / bound_of_combined_polynomial_families M (sym (blockComponent3 b p.1.2.1)) c₀ :=
+  have hUEval : ∀ b a (p : 𝒮), evalRingHom4 p (U b a) = hShiftIndep2 (2 * l) (sym (blockComponent3 b p.1.2.1)) a / thetaConstantAtLevel M (sym (blockComponent3 b p.1.2.1)) c₀ :=
     fun _ _ _ => rfl
   have iU : ∀ b a, evalHom.IsIntegralElem (U b a) := by
     intro b
@@ -172,7 +172,7 @@ theorem homogeneousHeight_holds (hC : AnalyticUniformization.IdentityPrincipleOn
         constantLift 𝒮 (intToComplex (2 * l) (4 * ((2 * l : ℕ) : ℤ) ^ 2 * (s μ : ℕ) + 2 * ((2 * l : ℕ) : ℤ) * toFamily2 (-a) (basisThreePointLimit μ)) / 2 ^ g) *
           U b (((2 * l : ℕ) : ℤ) • basisThreePointLimit μ) ^ 3
       have h0 : ∏ s, (U b a ^ 4 - ∑ μ, c s μ * U b (-a + -a + ((2 * l : ℕ) : ℤ) • basisThreePointLimit μ)) = 0 := ext_of_eval_eq fun p => by
-        obtain ⟨s, hs⟩ := fourth_power_expansion (sys p) (bound_of_combined_polynomial_families M (sym (blockComponent3 b p.1.2.1)) c₀) a
+        obtain ⟨s, hs⟩ := fourth_power_expansion (sys p) (thetaConstantAtLevel M (sym (blockComponent3 b p.1.2.1)) c₀) a
         rw [map_prod, map_zero]
         refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
         simp only [map_sub, map_pow, map_sum, map_mul, c, hUEval]
@@ -191,7 +191,7 @@ theorem homogeneousHeight_holds (hC : AnalyticUniformization.IdentityPrincipleOn
     rw [hComp]; exact ringHom_ext2 fun i => by rw [polyEval_X, RingHom.comp_apply, polyEval_X, hjT])
   choose Z hOneLeZ2 hMem86 using fun k => h1 _ (iC _ (isAlgebraic_root_value hTwoLPos k))
   choose V v1 v2 using fun b a => h1 _ (iU b a)
-  let G : GeneralPosition2 g L := ⟨Z, V false, V true, j, zilber_pink_main p₀.2, special_closure_of_analytic_curve p₀.2⟩
+  let G : GeneralPosition2 g L := ⟨Z, V false, V true, j, zilber_pink_main p₀.2, symTrueBlock p₀.2⟩
   have h3 : ∀ p ∈ 𝒮, ∃ φ : integralClosureSubring T →+* ℂ, IsSpecialization4 G c₀ l T ξ (val φ) p ∧ ∀ a, IsAlgebraic ℚ a → val φ a = G.j a := by
     intro p hp
     obtain ⟨ψ, hψ⟩ := h2 (evalRingHom4 ⟨p, hp⟩)

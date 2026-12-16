@@ -46,7 +46,7 @@ theorem exists_curve_counting_constant (g M : ℕ) (hM : 0 < M) {c : ℝ} (hc : 
   rw [ha, Set.forall_mem_image]
   refine forall₂_congr fun P hP => ?_
   obtain ⟨⟨k, hk, hk'⟩, -⟩ := h1 P hP
-  rw [Finset.sum_coe_sort _ fun m => P.coeff m * eval (bound_of_combined_polynomial_families M τ) (monomial m 1), ← Finset.sum_subset (s₁ := P.support)
+  rw [Finset.sum_coe_sort _ fun m => P.coeff m * eval (thetaConstantAtLevel M τ) (monomial m 1), ← Finset.sum_subset (s₁ := P.support)
     (fun m hm => by simpa using! (le_totalDegree hm).trans (hk'.totalDegree_le.trans hk))
     fun m _ hm => by rw [notMem_support_iff.1 hm, zero_mul], eval_eq]
   simp only [eval_monomial, one_mul, Finsupp.prod]

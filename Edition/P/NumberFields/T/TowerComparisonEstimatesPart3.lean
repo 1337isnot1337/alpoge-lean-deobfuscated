@@ -15,8 +15,8 @@ namespace TowerComparison
 variable {A : LocalExpansionData} {k : ℕ}
 
 theorem local_map_defect_ev_ne_top (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) (e : ℕ) :
-    A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.product_le_sections e) ≠ ⊤ := by
-  have sum := A.dg.summable (EvaluationDefects.ev 0 e) (E.product_le_sections e) (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
+    A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.sectionSubmodule e) ≠ ⊤ := by
+  have sum := A.dg.summable (EvaluationDefects.ev 0 e) (E.sectionSubmodule e) (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
   have hℓ : ENNReal.ofReal (Real.log ℓ) ≠ 0 :=
     (ENNReal.ofReal_pos.2 (Real.log_pos (by exact_mod_cast ℓ.2.one_lt))).ne'
   intro htop
@@ -60,7 +60,7 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : Inputs3.ShiftedFib
       simp only [hf, ArithmeticModel2.frobeniusRelativeValue, e0]
       rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le (((A.B.placeImage ℓ).mono bot_le).trans le_sup_left), ENNReal.toReal_zero]
   have hFBound : ∀ j ∈ Finset.range (2 * E.degree2),
-      f ((E.degree2 : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))).toReal := by
+      f ((E.degree2 : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1))).toReal := by
     intro j _
     have hStepBound := rescaledSupportFiber A E ℓ s u j G hk hs hu h0 h1
     simp only [hf, ArithmeticModel2.frobeniusRelativeValue]
@@ -73,7 +73,7 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : Inputs3.ShiftedFib
         Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun a _ _ => ENNReal.toReal_nonneg
     _ = ∑ j ∈ Finset.range (2 * E.degree2), f ((E.degree2 : ℤ) - j) :=
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
-    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))).toReal :=
+    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1))).toReal :=
         Finset.sum_le_sum hFBound
     _ = Inputs3.totalZeroEvalDefect A E ℓ := rfl
 

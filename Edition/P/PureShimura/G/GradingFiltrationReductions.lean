@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT.A.K
 open Matrix PureShimura2.L Module Polynomial
-open PureShimura2.GeometricPointStabilizers (centralizerSet wt smul_up_eq_self left_combined_of_linear_input SupportingConsequences center2 IsOptimalLieSubalgebra ReductionDataExists CharpolyMatchesInCentralizer)
+open PureShimura2.GeometricPointStabilizers (centralizerSet wt integerAdjointEigenspaceSum lieNormalizer SupportingConsequences center2 IsOptimalLieSubalgebra ReductionDataExists CharpolyMatchesInCentralizer)
 open Algebra (adjoin)
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K] {A M N : SquareMatrix n K} {V W I subalg : centralizerSet n K} {a b c s h u v w x y z : Vec2 n K}
   {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L)
@@ -45,7 +45,7 @@ theorem exists_projector_zero_weight : ∃ π ∈ adjoin K {ad L K h}, (∀ x �
   rw [← sub_add_cancel x y, mulVec_add, show π *ᵥ (x - y) = 0 from weightSum_le_of_eigen ⊥ (fun i t => by omega) (p2 _ _ m).1, zero_add]
   exact (sub_eq_zero.1 (weightSum_le_of_eigen ⊥ (fun i t => by omega) (p2 (· = 0) y (mem_of_ad_kernel rfl e)).2)).symm
 include hIndexJ
-theorem exists_grading_element_in_ideal (i : IsAdStable L I) (d : extendedDegree (ad L K a)) (haMem14 : a ∈ I) (f : smul_up_eq_self L h = ⊤) (m : a ∈ FrameworkConditions L h (0 ≤ ·)) : ∃ h' ∈ I, smul_up_eq_self L h' = ⊤ ∧
+theorem exists_grading_element_in_ideal (i : IsAdStable L I) (d : extendedDegree (ad L K a)) (haMem14 : a ∈ I) (f : integerAdjointEigenspaceSum L h = ⊤) (m : a ∈ FrameworkConditions L h (0 ≤ ·)) : ∃ h' ∈ I, integerAdjointEigenspaceSum L h' = ⊤ ∧
     ad L K h' *ᵥ a = 0 ∧ ∀ k, FrameworkConditions L h (k ≤ ·) ⊓ I ≤ FrameworkConditions L h' (k ≤ ·) := by
   obtain ⟨M, m1, rho_inv_mul_rho⟩ := d.exists_iterated_contraction
   have u : M *ᵥ ad L K a *ᵥ h ∈ FrameworkConditions L h (1 ≤ ·) := diagonal_equalizer_stable m1 (fun v => bracket_mem_weightSum_add (fun i j s t => by omega) m) _ (by

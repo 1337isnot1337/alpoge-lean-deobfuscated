@@ -72,7 +72,7 @@ theorem exists_rank_polynomials (ι κ : Type) [Fintype ι] [Fintype κ] (μ : �
 
 theorem exists_rank_equations_with_tangent (n μ μ' : ℕ) (K : Type) [Fintype K] : ∃ (L : Type)
     (R : L → MvPolynomial ((K × SymplecticIndex n × SymplecticIndex n) ⊕ EuclideanPlane n) ℂ), (∀ l, (R l).totalDegree ≤ (μ + μ' + 1) * 3) ∧ ∀ d T,
-    ((∀ l, eval (Sum.elim d (pairEntry T)) (R l) = 0) ↔ exists_lift_embedding (chartData2 d) T ≤ μ ∧ prod_mul_pow_eq_prod_updates (chartData2 d) T ≤ μ') ∧ (exists_lift_embedding (chartData2 d) T = μ → ∀ Δ,
+    ((∀ l, eval (Sum.elim d (pairEntry T)) (R l) = 0) ↔ exists_lift_embedding (chartData2 d) T ≤ μ ∧ periodGraphPairRank (chartData2 d) T ≤ μ') ∧ (exists_lift_embedding (chartData2 d) T = μ → ∀ Δ,
       (∀ l, deriv (fun e : ℂ => eval (Sum.elim d (pairEntry (T + e • Δ))) (R l)) 0 = 0) → ∀ Y ∈ chartData2 d, periodGraphQuotient T * Y * periodGraphInclusion T = 0 →
         (periodGraphQuotient Δ - periodGraphQuotient 0) * Y * periodGraphInclusion T + periodGraphQuotient T * Y * (periodGraphInclusion Δ - periodGraphInclusion 0) ∈
           Submodule.span ℂ ((fun A : MatrixFamily n ℂ => periodGraphQuotient T * A * periodGraphInclusion T) '' chartData2 d)) := by
@@ -109,7 +109,7 @@ theorem exists_rank_equations_with_tangent (n μ μ' : ℕ) (K : Type) [Fintype 
   obtain ⟨-, hPsiComm⟩ := span_image_and_finrank_of_injective (f := fun A : MatrixFamily n ℂ => (periodGraphQuotient T * A, A * periodGraphInclusion T)) ⟨by simp [Matrix.mul_add, Matrix.add_mul], by simp⟩ ψ₁
     (fun _ _ h => Prod.ext (Matrix.ext fun i j => congrFun h (.inl (i, j))) (Matrix.ext fun i j => congrFun h (.inr (i, j))))
     fun k => Matrix.of fun i j => d (k, i, j)
-  rw [exists_lift_embedding, prod_mul_pow_eq_prod_updates, chartData2, r2, hPsiComm, ← (h₀ _).1, ← (h₁ _).1, Sum.forall]
+  rw [exists_lift_embedding, periodGraphPairRank, chartData2, r2, hPsiComm, ← (h₀ _).1, ← (h₁ _).1, Sum.forall]
   refine ⟨and_congr (forall_congr' fun l => Eq.congr_left (e0 d T l)) (forall_congr' fun l => Eq.congr_left ?_),
     fun h Δ h' Y hY h0 => ?_⟩
   · rw [Sum.elim_inr, eval_bind]

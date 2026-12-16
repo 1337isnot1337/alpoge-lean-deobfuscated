@@ -38,11 +38,11 @@ private theorem eq_zero_of_dyadic_zeros {g : ℝ → ℂ} (hg : Continuous g)
 private theorem vanish_complex_direction_of_real_line {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {f : (ι → ℝ) → ℂ}
     (hf : IsHolomorphicAtIdentity E J f) (q w : ι → ℝ) (h : ∀ t : ℝ, f (t • w + q) = 0) : f (J *ᵥ w + q) = 0 := by
   set g : ℂ → ℂ := fun t =>
-    shift_invariant_of_le E q f (degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with hg
+    twistedTranslate E q f (degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with hg
   have hd : Differentiable ℂ g := hf.partitionEntropy q w
   have hgZero : ∀ t : ℝ, g t = 0 := by
     intro t
-    simp [hg, shift_invariant_of_le, degreeBlock, h]
+    simp [hg, twistedTranslate, degreeBlock, h]
   have hFreqZero : ∃ᶠ z in 𝓝[≠] (0 : ℂ), g z = 0 := by
     have ht : Tendsto (fun n : ℕ => ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝[≠] 0) := by
       refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
@@ -53,7 +53,7 @@ private theorem vanish_complex_direction_of_real_line {E : Matrix ι ι ℤ} {J 
   have hI : g I = 0 :=
     AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero (f := g) (fun z _ => hd.analyticAt z)
       isPreconnected_univ (Set.mem_univ 0) hFreqZero (Set.mem_univ I)
-  simpa [hg, shift_invariant_of_le, degreeBlock, hIdem4, Complex.exp_ne_zero] using hI
+  simpa [hg, twistedTranslate, degreeBlock, hIdem4, Complex.exp_ne_zero] using hI
 
 theorem vanishing_descent_of_density : hFamily7 → hFamilyBound2 := by
   intro numVars ι _ _ E J f L N ω hN hL hf hz

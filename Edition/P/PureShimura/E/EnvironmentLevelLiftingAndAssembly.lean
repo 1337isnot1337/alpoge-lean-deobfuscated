@@ -18,7 +18,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p}
 theorem lift_from_index_family {degreeBound24 : ℕ} {kernelBounds : PureShimuraBounds2.Y.KernelTestBounds} {Q : ∀ {n l : ℕ}, Transfer4.WeightedLieData n l → ℕ → FiniteGrowthAlgebra.AuxVar2 l → Prop} (h : FiniteGrowthAlgebra.boundedConstantStatement (degree18 := degreeBound24) (Sₜ := kernelBounds) Q) : LevelledUniform (degree18 := (Nat.mul 30 (Nat.add (PureShimuraBounds2.Y.affineLineGrading 1) degreeBound24))) (Sₜ := kernelBounds) fun {_ _ p _} e => ∃ c, c < p ∧ Q e.H c ⊤ :=
   fun _ _ g _ => let (.intro (b := _) c ⟨h0, u⟩) := h _ _ g.H g.hH.1; ⟨c, h0, fun _ _ _ t l => by subst t; exact ⟨c, l, u ⊤⟩⟩

@@ -85,8 +85,8 @@ theorem global_assembly_holds (inner_frame_apply_eq_matrix_sum : BoundedThetaSet
   have rk : ∀ i, (e i).rank = 2 * g := Fin.forall_fin_two.2 ⟨by omega, by rw [← p.cross.1]; omega⟩
   have hRankLe := rank_le_width (e 0)
   choose α hα using fun i => exists_conjugation_section inner_frame_apply_eq_matrix_sum s B (t i)
-  have key : ∀ i l, HasCompatibleGaloisLift D B (t i) l → ∃ e' S S', shift_invariant_of_le ρ ψ a (realSquareMatrix (α i l)) (e i) e' ∧ hasBoundedDenominator (u (u (X + B))) e' ∧ (∀ γ ∈ D.level2 3,
-      queryKey γ * α i l * t i * (α i l)⁻¹ = α i l * t i * (α i l)⁻¹ * queryKey γ → shift_invariant_of_le ρ ψ a (realSquareMatrix (queryKey γ * α i l)) (e i) e') ∧
+  have key : ∀ i l, HasCompatibleGaloisLift D B (t i) l → ∃ e' S S', HasIntertwiningLift ρ ψ a (realSquareMatrix (α i l)) (e i) e' ∧ hasBoundedDenominator (u (u (X + B))) e' ∧ (∀ γ ∈ D.level2 3,
+      queryKey γ * α i l * t i * (α i l)⁻¹ = α i l * t i * (α i l)⁻¹ * queryKey γ → HasIntertwiningLift ρ ψ a (realSquareMatrix (queryKey γ * α i l)) (e i) e') ∧
       logT ρ ψ a e' z e (reindexRat ι y₀) q i l ∧ IsLiftCompatible (g := g + g') (g' := g') ψ e' S S' ∧ Db (u (u (u (X + B)))) S ∧ Db (u (u (u (X + B)))) S' :=
     fun i l h => by
     obtain ⟨e', b1, b2, first_index_card_le_two_pow_T⟩ := hLowerSpec B _ i (hα i l h).1

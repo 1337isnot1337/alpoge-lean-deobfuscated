@@ -27,7 +27,7 @@ def DegreeCompatible (K : LocalAlgebraicChart D) (k : ℕ) (c : HasBoundedDuplic
   ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.IsAutomorphicForm N w f' → K.J c w f f' → K.J c w (certificateBoxes D (realMatrix g) w f) (certificateBoxes D (realMatrix a) w f')
 theorem DegreeCompatible.le (v : M ∣ N) (h : DegreeCompatible K k c N g a) : DegreeCompatible K k c M g a := ⟨h.1, fun w f f' p q m => h.2 w f f' p q (homogeneous_mono_level v m)⟩
 
-theorem inj (hEmbedding6 : IsCompactFactorProjection D e) (q : padicGL D a) (q' : padicGL D a') (h : e.map ofReal * criterion_of_coordinate_denominators D a = e.map ofReal * criterion_of_coordinate_denominators D a') : a = a' := by
+theorem inj (hEmbedding6 : IsCompactFactorProjection D e) (q : padicGL D a) (q' : padicGL D a') (h : e.map ofReal * ratMatrixToComplex D a = e.map ofReal * ratMatrixToComplex D a') : a = a' := by
   replace h : e * realMatrix a = e * realMatrix a' := Matrix.map_injective ofReal_injective
     ((Matrix.map_mul (f := ofRealHom)).trans (h.trans (Matrix.map_mul (f := ofRealHom)).symm))
   refine Matrix.map_injective (Rat.cast_injective (α := ℝ)) (Matrix.ext fun i j => ?_)
@@ -179,8 +179,8 @@ theorem hkReal (hRowConsistency : discLiftingCriterion) : LevelTransport := by
   obtain ⟨δ', q', -, p1, p2⟩ := (hRowConsistency D K k r θ B e d hEmbedding6 hSigmaFixesEntries d3 (d1 ▸ t)).2 δ d q rfl z.symm d3
   have ch := (H.compact_projection_laws D e hEmbedding6).2.2.1 d hSigmaFixesEntries
   refine ⟨δ', d.h, q', d.ok.2.2.1, ch, ?_, fun N hPos13 v => ?_⟩
-  · rw [show (e * realMatrix δ').map ofReal = e.map ofReal * criterion_of_coordinate_denominators D δ' from Matrix.map_mul (f := ofRealHom),
-      show (e * realMatrix δ).map ofReal = e.map ofReal * criterion_of_coordinate_denominators D δ from Matrix.map_mul (f := ofRealHom), ← expMap K H c hEmbedding6 q, ← expMap K H c hEmbedding6 q',
+  · rw [show (e * realMatrix δ').map ofReal = e.map ofReal * ratMatrixToComplex D δ' from Matrix.map_mul (f := ofRealHom),
+      show (e * realMatrix δ).map ofReal = e.map ofReal * ratMatrixToComplex D δ from Matrix.map_mul (f := ofRealHom), ← expMap K H c hEmbedding6 q, ← expMap K H c hEmbedding6 q',
       mul_assoc, ← ch, ← mul_assoc, p1, mul_assoc]
   have p := (hν N δ q).2 hPos13 v
   obtain ⟨n, n0, h⟩ := exists_level_homogeneous_action (K := K) H lv finiteIndex B p.1 hPos13

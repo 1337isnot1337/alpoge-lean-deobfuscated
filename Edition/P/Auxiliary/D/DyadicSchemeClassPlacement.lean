@@ -22,7 +22,7 @@ attribute [local instance] Val.empty2
 
 variable {R X PortIndex V : Type} [Fintype X] [Fintype PortIndex] [Fintype V] {J γ : ℕ}
 
-lemma mem_iff_exists_select_by_rank {S : PortIndex → Prop} {n : ℕ} (h : dist_sq_le_of_segment S ≤ n) (j : PortIndex) :
+lemma mem_iff_exists_select_by_rank {S : PortIndex → Prop} {n : ℕ} (h : predCount S ≤ n) (j : PortIndex) :
     S j ↔ ∃ s : Fin n, selectByRank S s = some j := by
   exact ⟨fun hj => ⟨⟨_, (rank_lt_card hj).trans_le h⟩, select_by_rank_eq_some_iff.2 ⟨hj, rfl⟩⟩, fun ⟨_, e⟩ => (select_by_rank_eq_some_iff.1 e).1⟩
 
@@ -30,7 +30,7 @@ lemma select_by_rank_unique_index {S : PortIndex → Prop} {i i' : ℕ} {j : Por
     (h' : selectByRank S i' = some j) : i = i' := by
   exact (select_by_rank_eq_some_iff.1 h).2.symm.trans (select_by_rank_eq_some_iff.1 h').2
 
-def SizeParams (γ : ℕ) (ac : Bool → PortIndex → Prop) (j : ℕ) : Prop := ∀ b, dist_sq_le_of_segment (ac b) ≤ 2 ^ j * cond b 1 γ
+def SizeParams (γ : ℕ) (ac : Bool → PortIndex → Prop) (j : ℕ) : Prop := ∀ b, predCount (ac b) ≤ 2 ^ j * cond b 1 γ
 def IsFirstAdmissibleIndex (γ : ℕ) (ac : X → Bool → PortIndex → Prop) (j : ℕ) (v : X) : Prop :=
   SizeParams γ (ac v) j ∧ (j = 0 ∨ ¬ SizeParams γ (ac v) (j - 1))
 def vertexAtPlace (γ : ℕ) (ac : X → Bool → PortIndex → Prop) (Pl : Fin (J + 1) → Type) [∀ j, Fintype (Pl j)]
@@ -56,7 +56,7 @@ lemma exists_scheme_class (hγ : 1 ≤ γ) (h1 : card PortIndex ≤ 2 ^ J) (v : 
   exacts [.inl h, .inr (Nat.find_min _ (Nat.sub_lt h one_pos))]
 
 lemma IsFirstAdmissibleIndex.width_params_exist {j : ℕ} {v : X} (h : IsFirstAdmissibleIndex γ ac j v) :
-    2 ^ j * γ ≤ 2 * (γ * (1 + dist_sq_le_of_segment (ac v true)) + dist_sq_le_of_segment (ac v false)) := by
+    2 ^ j * γ ≤ 2 * (γ * (1 + predCount (ac v true)) + predCount (ac v false)) := by
   obtain ⟨h1, h | h⟩ := h
   · subst h; simp; nlinarith
   cases j with
@@ -66,19 +66,19 @@ lemma IsFirstAdmissibleIndex.width_params_exist {j : ℕ} {v : X} (h : IsFirstAd
     obtain ⟨_ | _, h⟩ := h <;> simp [pow_succ] at h ⊢ <;> nlinarith
 
 lemma scheme_class_card_mul_le (j : ℕ) :
-    dist_sq_le_of_segment (IsFirstAdmissibleIndex γ ac j) * (2 ^ j * γ) ≤ 2 * ∑ v, (γ * (1 + dist_sq_le_of_segment (ac v true)) + dist_sq_le_of_segment (ac v false)) := by
-  unfold dist_sq_le_of_segment
+    predCount (IsFirstAdmissibleIndex γ ac j) * (2 ^ j * γ) ≤ 2 * ∑ v, (γ * (1 + predCount (ac v true)) + predCount (ac v false)) := by
+  unfold predCount
   rw [card_eq_sum_ones, sum_mul, mul_sum]
   simp only [one_mul]
   exact (sum_le_sum fun v hWitness => IsFirstAdmissibleIndex.width_params_exist (by simpa using hWitness)).trans
     (sum_le_sum_of_subset (filter_subset _ _))
 
 lemma active_count_le_of_vertex_at_place {p : Σ j, Pl j} {v : X} (h : vertexAtPlace γ ac Pl p = some v) (b : Bool) :
-    dist_sq_le_of_segment (ac v b) ≤ 2 ^ p.1.1 * cond b 1 γ := by
+    predCount (ac v b) ≤ 2 ^ p.1.1 * cond b 1 γ := by
   exact (select_by_rank_eq_some_iff.1 h).1.1 b
 
 lemma exists_unique_vertex_place (hγ : 1 ≤ γ) (h1 : card PortIndex ≤ 2 ^ J)
-    (h3 : ∀ j, 2 * ∑ v, (γ * (1 + dist_sq_le_of_segment (ac v true)) + dist_sq_le_of_segment (ac v false)) ≤ card (Pl j) * (2 ^ j.1 * γ))
+    (h3 : ∀ j, 2 * ∑ v, (γ * (1 + predCount (ac v true)) + predCount (ac v false)) ≤ card (Pl j) * (2 ^ j.1 * γ))
     (v : X) :
     ∃! p, vertexAtPlace γ ac Pl p = some v := by
   obtain ⟨j, hj⟩ := exists_scheme_class (ac := ac) hγ h1 v

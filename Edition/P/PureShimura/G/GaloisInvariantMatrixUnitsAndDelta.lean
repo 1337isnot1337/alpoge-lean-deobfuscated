@@ -15,7 +15,7 @@ namespace PureShimura2.LatticeModel.Reduction16
 open Matrix Polynomial
 open L (harm)
 open Transfer4 (logT queryKey Lower2)
-open hasTranslationInvariantSize (mem_roots_map_of_eval_eq_zero roots_finite2)
+open hasTranslationInvariantSize (minpolyRootSet roots_finite2)
 variable {p n : ℕ} {δ : SquareMatrix n ℚ}
 theorem rat_integral_is_int {a : ℚ} (h : IsIntegral ℤ (a : ℂ)) : ∃ k : ℤ, (k : ℚ) = a :=
   IsIntegrallyClosed.isIntegral_iff.1 ((isIntegral_algebraMap_iff (B := ℂ)).1 h)
@@ -23,10 +23,10 @@ theorem smul_up_eq_self (a : ℂ) (h : ∀ σ : ℂ ≃+* ℂ, σ a = a) (i : Is
   obtain ⟨a, rfl⟩ := IntermediateField.mem_bot.1 (hasTranslationInvariantSize.mem_of_fixed_by_stabilizer ⊥ fun σ _ => h σ)
   obtain ⟨k, rfl⟩ := rat_integral_is_int i
   exact ⟨k, map_intCast _ _⟩
-theorem aeval_map_cast (P : ℚ[X]) : aeval (normProduct.criterion_of_coordinate_denominators δ) (P.map (algebraMap ℚ ℂ)) = normProduct.criterion_of_coordinate_denominators (aeval δ P) :=
+theorem aeval_map_cast (P : ℚ[X]) : aeval (normProduct.ratMatrixToComplex δ) (P.map (algebraMap ℚ ℂ)) = normProduct.ratMatrixToComplex (aeval δ P) :=
   (aeval_map_algebraMap _ _ _).trans (aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix δ P)
 abbrev firstRadius (δ : SquareMatrix n ℚ) := (roots_finite2 δ).toFinset
-theorem rightMulAction2 {b : ℂ} : b ∈ firstRadius δ ↔ b ∈ mem_roots_map_of_eval_eq_zero δ := Set.Finite.mem_toFinset _
+theorem rightMulAction2 {b : ℂ} : b ∈ firstRadius δ ↔ b ∈ minpolyRootSet δ := Set.Finite.mem_toFinset _
 theorem exists_interpolating_polynomial {x : firstRadius δ → ℂ} (h : PureShimura2.Reduction16.Eqv x) : ∃ P : ℚ[X], ∀ b : firstRadius δ, aeval b.1 P = x b := by
   classical
   obtain ⟨P, k⟩ := hasTranslationInvariantSize.lagrangeInterpolant (minpoly ℚ δ) (fun a => if m : a ∈ firstRadius δ then x ⟨a, m⟩ else 0) fun σ a m => by
@@ -48,7 +48,7 @@ theorem smul_aeval_mem_of_integral {P : ℚ[X]} {F : ℕ} (h : ∀ b : firstRadi
     rw [Submonoid.mem_comap, map_smul, Rat.smul_def, Rat.cast_natCast]; exact h b, map_smul _ _ _⟩
 variable (s : (minpoly ℚ δ).Separable)
 include s
-theorem aeval_eq_zero_of_eval_roots (P : ℂ[X]) (h : ∀ b ∈ firstRadius δ, P.eval b = 0) : aeval (normProduct.criterion_of_coordinate_denominators δ) P = 0 :=
+theorem aeval_eq_zero_of_eval_roots (P : ℂ[X]) (h : ∀ b ∈ firstRadius δ, P.eval b = 0) : aeval (normProduct.ratMatrixToComplex δ) P = 0 :=
   aeval_eq_zero_of_dvd_aeval_eq_zero (hasTranslationInvariantSize.TorsionExponents.map_dvd_of_roots_vanish s fun b m => h b (rightMulAction2.2 m)) (by
     rw [aeval_map_cast, minpoly.aeval]; exact Matrix.map_zero _ Rat.cast_zero)
 theorem scaleParameter {x : firstRadius δ → ℂ} (h : PureShimura2.Reduction16.Eqv x) (z : ∀ b, x b ≠ 0) {P : ℚ[X]} (k : ∀ b : firstRadius δ, aeval b.1 P = x b) :
@@ -62,7 +62,7 @@ theorem scaleParameter {x : firstRadius δ → ℂ} (h : PureShimura2.Reduction1
 omit s
 theorem small (n : ℕ) : ∃ c : ℕ, ∀ (p m B Q : ℕ) (δ : SquareMatrix n ℚ), (minpoly ℚ δ).Separable → hasTranslationInvariantSize.densityProperty 3 δ 1 → 0 < m → 0 < B → 2 ≤ Q →
     (∀ b ∈ firstRadius δ, ‖b‖ = 1 ∧ IsIntegral ℤ (m * b)) → (∀ (s : Finset ℕ) (x : ℕ → (SquareMatrix n ℚ)ˣ) (F : ℕ → ℕ),
-      (∀ i ∈ s, (∃ P, hasTranslationInvariantSize.IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P ∧ (x i).1 = aeval δ P) ∧ (F i : ℚ) • (x i).1 ∈ integralMatrixMonoid δ ∧ (F i : ℚ) • (x i)⁻¹.1 ∈ integralMatrixMonoid δ) → B < s.card →
+      (∀ i ∈ s, (∃ P, hasTranslationInvariantSize.IsMultiplicativeOnRoots (minpolyRootSet δ) P ∧ (x i).1 = aeval δ P) ∧ (F i : ℚ) • (x i).1 ∈ integralMatrixMonoid δ ∧ (F i : ℚ) • (x i)⁻¹.1 ∈ integralMatrixMonoid δ) → B < s.card →
       ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ∀ q : PrimesAwayFromP p, ¬ q.1.1 ∣ F i * F j → densityProperty q 1 (toAdelicUnits p ((x i)⁻¹ * x j)).1) →
     ∃ F Δ : ℕ, 0 < F ∧ F.Coprime Q ∧ F ≤ (Q * B * m) ^ c ∧ 0 < Δ ∧ Δ ≤ (Q * B * m) ^ c ∧
       ∀ q : PrimesAwayFromP p, ¬ q.1.1 ∣ F → ∀ o ∈ integralMatrixMonoid δ, densityProperty q 1 ((Δ : HasBoundedProjectiveCoords p) • auxWidth p o) := by
@@ -125,11 +125,11 @@ theorem small (n : ℕ) : ∃ c : ℕ, ∀ (p m B Q : ℕ) (δ : SquareMatrix n 
   have := d2 d (y.map (algebraMap ℚ ℂ)) (fun u v => by
     have := congrArg (fun z : ℚ => (z : ℂ)) (congrFun₂ b u v)
     simp only [Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, Rat.cast_natCast, queryKey, Matrix.map_apply, Rat.cast_intCast] at this
-    rw [aeval_map_cast, map_smul, normProduct.criterion_of_coordinate_denominators, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, mul_left_comm, this, Rat.cast_natCast]
+    rw [aeval_map_cast, map_smul, normProduct.ratMatrixToComplex, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, mul_left_comm, this, Rat.cast_natCast]
     exact (isIntegral_natCast _).mul (isIntegral_intCast _)) fun b m => eval_map_algebraMap y b ▸ Submonoid.mem_iInf.1 hy ⟨b, m⟩
   choose Z hDataZ using fun u v => rat_integral_is_int (a := Δ * ((d ^ (firstRadius δ).card : ℕ) * aeval δ y u v)) (by
     convert this u v using 1
-    rw [aeval_map_cast, normProduct.criterion_of_coordinate_denominators, Matrix.map_apply]; push_cast; ring)
+    rw [aeval_map_cast, normProduct.ratMatrixToComplex, Matrix.map_apply]; push_cast; ring)
   exact scaled_bound_of_integral_multiple (fun k => a q rfl (q.1.2.dvd_of_dvd_pow k)) ⟨.of Z, Matrix.ext hDataZ⟩
 theorem hExpFactor {η : SquareMatrix n (HasBoundedProjectiveCoords p)} {f : ℕ} (s : (minpoly ℚ δ).Separable) (finiteness_branch_of_auxiliary_results : hasTranslationInvariantSize.densityProperty 3 δ 1) (hAtZero3 : 0 < f) (h : Commute η (auxWidth p δ ^ f))
     {x : SquareMatrix n ℚ} (m : x ∈ Algebra.adjoin ℚ {δ}) : Commute η (auxWidth p x) := by
@@ -141,7 +141,7 @@ theorem hExpFactor {η : SquareMatrix n (HasBoundedProjectiveCoords p)} {f : ℕ
       rw [adelic_map_pow, pow_mul, (h.pow_right j).eq])) 1)
   induction m using Algebra.adjoin_induction with
   | mem x m => exact m ▸ k
-  | algebraMap r => exact (show auxWidth p (algebraMap _ _ r) = algebraMap _ _ (paired_bounds_of_height_and_growth p r) from diagonal_map (map_zero (paired_bounds_of_height_and_growth p))) ▸
+  | algebraMap r => exact (show auxWidth p (algebraMap _ _ r) = algebraMap _ _ (diagonalRatCastHom p r) from diagonal_map (map_zero (diagonalRatCastHom p))) ▸
       (Algebra.commutes _ _).symm
   | add x y _ _ a b => rw [adelic_map_eq_mapMatrix, map_add]; exact a.add_right b
   | mul x y _ _ a b => exact adelic_map_mul x y ▸ a.mul_right b
@@ -198,7 +198,7 @@ theorem deltaBound_of_inputs (natSmulCancels_of_components : forAllLargePrimeDat
     Units.ext (hExpFactor s finiteness_branch_of_auxiliary_results hAtZero3 (by
       rw [← w.inv_mul_cancel_left (_ ^ f), fr, ← mul_assoc]
       exact Commute.units_val (((c.elim (· ▸ .one_left _) (·.2.1)).pow_right (c₁ * f)).map (MulAut.conj w⁻¹))) m)
-  have hOneMem : (1 : U D.n p).1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq (1 : U D.n p).1) ∧ Commute γ 1 := by
+  have hOneMem : (1 : U D.n p).1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.rightMulA (1 : U D.n p).1) ∧ Commute γ 1 := by
     obtain ⟨-, ⟨_, -, -, -, -, _, _, ⟨-, ok, -⟩, -⟩, -⟩ := bs
     exact ⟨K.mem_gen_of_mem_closure K.one_mem6, (mulRight_one (P := P)).symm ▸ ((red p e eg (by omega)).1 P ok).1, .one_right _⟩
   have hPowMono : ∀ {i j}, i ≤ j → p ^ i ≤ p ^ j := Nat.pow_le_pow_right hp.out.pos

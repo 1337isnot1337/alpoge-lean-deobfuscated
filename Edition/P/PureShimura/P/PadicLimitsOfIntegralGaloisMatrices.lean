@@ -13,7 +13,7 @@ namespace PureShimura2.E7
 open Matrix PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E.Estimates31 PureShimura2.Top.U Module Filter Topology PureShimura2.LinearGroup
 open PureShimura2.E.TorsionApproximation hiding ad_map_ringHom mapMatrix_mulVec
 open scoped PureShimura2.E.TorsionApproximation
-open E (ComplexSubfield absoluteGaloisGroup FormAlgebra proj_mul_centralizer_eq_mul_proj)
+open E (ComplexSubfield absoluteGaloisGroup FormAlgebra toPadicSquareMatrix)
 variable {l : ℕ} [Fact l.Prime] {n m r : ℕ} {L : LieLattice2 n}
 abbrev intMatrixCastLinearMap (l : ℕ) [Fact l.Prime] (A : weights5 m n ℤ) : weights5 m n ℚ_[l] := A.map Int.cast
 def HasAdicLimit (x : ℕ → weights5 m n ℤ) (a : weights5 m n ℚ_[l]) : Prop := Tendsto (fun j => intMatrixCastLinearMap l (x j)) atTop (𝓝 a)
@@ -82,7 +82,7 @@ theorem limit_mulVec_mem_of_scaled_diff {K : Type} [NormedField K] {V : Submodul
 
 section
 variable {g s s' : SquareMatrix n ℚ_[l]} {a v : Vec2 n ℚ_[l]} {V : centralizerSet n ℚ_[l]}
-theorem logLimit_mem_idealizer (h : BoxInputIndex L g a) (k : ∀ v ∈ V, g *ᵥ v ∈ V) : a ∈ left_combined_of_linear_input L V := compat_iff.2 fun v u => h.elim fun _ h => limit_mulVec_mem_of_scaled_diff h.2 fun j =>
+theorem logLimit_mem_idealizer (h : BoxInputIndex L g a) (k : ∀ v ∈ V, g *ᵥ v ∈ V) : a ∈ lieNormalizer L V := compat_iff.2 fun v u => h.elim fun _ h => limit_mulVec_mem_of_scaled_diff h.2 fun j =>
   sub_mem (mulVec_mem_of_mem_adjoin (S := {g}) (fun _ e => e ▸ k) (pow_mem (Algebra.self_mem_adjoin_singleton _ g) _) v u) u
 theorem ad_mulVec_eq_zero_of_fixed3 (h : BoxInputIndex L g a) (k : g *ᵥ v = v) : ad L ℚ_[l] a *ᵥ v = 0 :=
   h.elim fun _ h => limit_mulVec_mem_of_scaled_diff (V := ⊥) h.2 fun j => sub_eq_zero.2 (pow_mulVec_eq_of_fixed k _)
@@ -190,27 +190,27 @@ theorem padicGaloisImage_fixes_subspace (t1 : StabilizerFixesCentralizerModLevel
   obtain ⟨u, ⟨σ, -, b⟩, c⟩ := h
   have := HasAdicLimit.on c (.const 1) (fun A q j i => by rw [one_mulVec]; exact t1 D C σ y u b A (e _ q) _ i (integerLogHeight j)) m
   rwa [castLinearMap_one, one_mulVec] at this
-theorem galoisLieAlgebra_le_of_generators {V : centralizerSet D.n ℚ_[l]} (h : ∀ ω ∈ W.boundedIntegralGeneratorData D, ∀ g ∈ hImageMem4 l C k y, ∀ a, BoxInputIndex D.L g a → proj_mul_centralizer_eq_mul_proj ω *ᵥ a ∈ V) : uniform_points_of_bounds l C k y ≤ V :=
+theorem galoisLieAlgebra_le_of_generators {V : centralizerSet D.n ℚ_[l]} (h : ∀ ω ∈ W.boundedIntegralGeneratorData D, ∀ g ∈ hImageMem4 l C k y, ∀ a, BoxInputIndex D.L g a → toPadicSquareMatrix ω *ᵥ a ∈ V) : lAdicLieSpan l C k y ≤ V :=
   Submodule.span_le.2 fun _ ⟨ω, w, u, g, a, p, q, s, e⟩ => e ▸ h ω w g ⟨u, p, q⟩ a s
-theorem mulVec_mem_points {ω a} (w : ω ∈ W.boundedIntegralGeneratorData D) (h : g ∈ hImageMem4 l C k y) (s : BoxInputIndex D.L g a) : proj_mul_centralizer_eq_mul_proj ω *ᵥ a ∈ uniform_points_of_bounds l C k y :=
+theorem mulVec_mem_points {ω a} (w : ω ∈ W.boundedIntegralGeneratorData D) (h : g ∈ hImageMem4 l C k y) (s : BoxInputIndex D.L g a) : toPadicSquareMatrix ω *ᵥ a ∈ lAdicLieSpan l C k y :=
   let ⟨u, p, q⟩ := h
   Submodule.subset_span ⟨ω, w, u, g, a, p, q, s, rfl⟩
-theorem lie_mem' {a} (h : g ∈ hImageMem4 l C k y) (s : BoxInputIndex D.L g a) : a ∈ uniform_points_of_bounds l C k y := by
+theorem lie_mem' {a} (h : g ∈ hImageMem4 l C k y) (s : BoxInputIndex D.L g a) : a ∈ lAdicLieSpan l C k y := by
   have := mulVec_mem_points (mem_centralizer_iff3.1 (one_mem (adCentralizer D.L ℚ))) h s
-  rwa [show proj_mul_centralizer_eq_mul_proj 1 = 1 from castMatrix_one4, one_mulVec] at this
-theorem galoisLieAlgebra_endo_stable {ω} (w : ω ∈ W.boundedIntegralGeneratorData D) : ∀ a ∈ uniform_points_of_bounds l C k y, proj_mul_centralizer_eq_mul_proj ω *ᵥ a ∈ uniform_points_of_bounds l C k y :=
-  galoisLieAlgebra_le_of_generators (V := (uniform_points_of_bounds l C k y).comap (proj_mul_centralizer_eq_mul_proj ω).mulVecLin) fun ω' w' g h a s => by
+  rwa [show toPadicSquareMatrix 1 = 1 from castMatrix_one4, one_mulVec] at this
+theorem galoisLieAlgebra_endo_stable {ω} (w : ω ∈ W.boundedIntegralGeneratorData D) : ∀ a ∈ lAdicLieSpan l C k y, toPadicSquareMatrix ω *ᵥ a ∈ lAdicLieSpan l C k y :=
+  galoisLieAlgebra_le_of_generators (V := (lAdicLieSpan l C k y).comap (toPadicSquareMatrix ω).mulVecLin) fun ω' w' g h a s => by
     have := mulVec_mem_points (mem_centralizer_iff3.1 (mul_mem (mem_centralizer_iff3.2 w) (mem_centralizer_iff3.2 w'))) h s
-    rwa [show proj_mul_centralizer_eq_mul_proj _ = _ from castMatrix_mul6 _ _, ← mulVec_mulVec] at this
-theorem galoisLieAlgebra_image_stable (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (h : g ∈ hImageMem4 l C k y) : ∀ a ∈ uniform_points_of_bounds l C k y, g *ᵥ a ∈ uniform_points_of_bounds l C k y :=
-  galoisLieAlgebra_le_of_generators (V := (uniform_points_of_bounds l C k y).comap g.mulVecLin) fun ω w g₁ h₁ a s => by
+    rwa [show toPadicSquareMatrix _ = _ from castMatrix_mul6 _ _, ← mulVec_mulVec] at this
+theorem galoisLieAlgebra_image_stable (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (h : g ∈ hImageMem4 l C k y) : ∀ a ∈ lAdicLieSpan l C k y, g *ᵥ a ∈ lAdicLieSpan l C k y :=
+  galoisLieAlgebra_le_of_generators (V := (lAdicLieSpan l C k y).comap g.mulVecLin) fun ω w g₁ h₁ a s => by
     obtain ⟨g', m, i⟩ := exists_inv_mem_padicGaloisImage h
     have := mulVec_mem_points w (mul_mem_padicGaloisImage (mul_mem_padicGaloisImage h h₁) m) (logLimit_conj s (padicGaloisImage_preserves_bracket h) (mul_eq_one_comm.1 i))
     rwa [mulVec_mulVec, ← padicGaloisImage_commutes_centralizer eq_zero_of_posDef_conj h ω w, ← mulVec_mulVec] at this
-theorem galoisLieAlgebra_le_idealizer (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) : uniform_points_of_bounds l C k y ≤ left_combined_of_linear_input D.L (uniform_points_of_bounds l C k y) := galoisLieAlgebra_le_of_generators fun ω w g h a s => compat_iff.2 fun b m => by
-  rw [show ad D.L _ (proj_mul_centralizer_eq_mul_proj ω *ᵥ a) *ᵥ b = _ from ad_endo_mulVec_comm (ratCastMatrix_mem_adCentralizer (mem_centralizer_iff3.2 w)) a b]
+theorem galoisLieAlgebra_le_idealizer (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) : lAdicLieSpan l C k y ≤ lieNormalizer D.L (lAdicLieSpan l C k y) := galoisLieAlgebra_le_of_generators fun ω w g h a s => compat_iff.2 fun b m => by
+  rw [show ad D.L _ (toPadicSquareMatrix ω *ᵥ a) *ᵥ b = _ from ad_endo_mulVec_comm (ratCastMatrix_mem_adCentralizer (mem_centralizer_iff3.2 w)) a b]
   exact compat_iff.1 (logLimit_mem_idealizer s (galoisLieAlgebra_image_stable eq_zero_of_posDef_conj h)) _ (galoisLieAlgebra_endo_stable w b m)
-theorem galoisLieAlgebra_mono_of_finite_ext (size2 : LogarithmExistence) (f : FiniteDimensional ℚ k') : uniform_points_of_bounds l C k y ≤ uniform_points_of_bounds l C k' y := galoisLieAlgebra_le_of_generators fun ω w g h a s => by
+theorem galoisLieAlgebra_mono_of_finite_ext (size2 : LogarithmExistence) (f : FiniteDimensional ℚ k') : lAdicLieSpan l C k y ≤ lAdicLieSpan l C k' y := galoisLieAlgebra_le_of_generators fun ω w g h a s => by
   obtain ⟨m, z, h'⟩ := exists_pow_mem_image_of_finite_ext f h
   obtain ⟨a', s'⟩ := (size2 _ D.L l _ ⟨_, D.mem⟩ (padicGaloisImage_integral_automorphism h')).1
   obtain ⟨q, -, rfl⟩ := ((size2 _ D.L l _ ⟨_, D.mem⟩ (padicGaloisImage_integral_automorphism h)).2 a' (of_pow3 z s')).2.1 a s

@@ -88,7 +88,7 @@ theorem le_mul_one (S : LabeledGradedFamily P B) : S.Le (S * 1) :=
 theorem one_mul_le (S : LabeledGradedFamily P B) : (1 * S).Le S := (mul_comm_le 1 S).trans (mul_one_le S)
 theorem le_one_mul (S : LabeledGradedFamily P B) : S.Le (1 * S) := (le_mul_one S).trans (mul_comm_le S 1)
 
-theorem single_entry_le_one [Nonempty P] (S : LabeledGradedFamily P B) (i c) : (S.withTensor (int_matrix_ext_of_mod_mul_vec i c)).Le 1 :=
+theorem single_entry_le_one [Nonempty P] (S : LabeledGradedFamily P B) (i c) : (S.withTensor (singleEntry i c)).Le 1 :=
   (single_entry_restricts_scalar i c S.y Empty.elim).trans (scalar_restricts_of_ne_zero c one_ne_zero _)
 
 theorem one_le_height [Nonempty P] (h : S.T ≠ 0) : Le 1 S := by
@@ -110,13 +110,13 @@ theorem IsMonotoneSubadditive.le_size_add_one_mul [Nonempty P] {f : LabeledGrade
     f S ≤ (S.size + 1) * f 1 := by
   classical
   have key : ∀ s : Finset ((B → S.Z) × (B → S.W) × ∀ v, S.X v),
-      f (S.withTensor (∑ i ∈ s, int_matrix_ext_of_mod_mul_vec i (S.T i.1 i.2.1 i.2.2))) ≤ (s.card + 1) * f 1 := by
+      f (S.withTensor (∑ i ∈ s, singleEntry i (S.T i.1 i.2.1 i.2.2))) ≤ (s.card + 1) * f 1 := by
     intro s
     induction s using Finset.induction_on with
     | empty => simpa using h.mono (S.withTensor 0) 1 LocallyRestricts.topPath
     | insert a s ha ih =>
       rw [sum_insert ha, card_insert_of_notMem ha]
-      have := h.add S (int_matrix_ext_of_mod_mul_vec a (S.T a.1 a.2.1 a.2.2)) (∑ i ∈ s, int_matrix_ext_of_mod_mul_vec i (S.T i.1 i.2.1 i.2.2))
+      have := h.add S (singleEntry a (S.T a.1 a.2.1 a.2.2)) (∑ i ∈ s, singleEntry i (S.T i.1 i.2.1 i.2.2))
       have := h.mono _ _ (LabeledGradedFamily.single_entry_le_one S a (S.T a.1 a.2.1 a.2.2))
       push_cast
       linarith

@@ -44,7 +44,7 @@ theorem power2 {m : ℕ} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] 
     ⟨none, c.pow_and_list_sum_zero.2, c.pow_and_list_sum_zero.1⟩ (fun o => by
       rw [← (c.finite_support_pow_and_list_sum (hy o)).2.norm_eq_zero_iff2, ← (c.finite_support_pow_and_list_sum (hy o)).1.norm_eq_zero_iff2, c.norm_pow_eq_norm_list_sum (hy o)])
     (fun v' o β hIndex => Z.hPowMem2 c v' (fun i => y (o i)) β hIndex fun i j => hy _ _) v some a
-  simp only [SubmoduleModel.Sub.span_bounded_elements_eq_top, Finset.sup_univ_eq_iSup] at key
+  simp only [SubmoduleModel.Sub.columnImageSpan, Finset.sup_univ_eq_iSup] at key
   exact key
 
 def toEquivariantModel2 : EquivariantModel ℚ where

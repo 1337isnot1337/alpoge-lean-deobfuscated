@@ -106,7 +106,7 @@ theorem exists_compatible_system : ∃ Y, X.IsLaw2 Y := by
       have := congrFun z (((16 : ℕ) : ℝ)⁻¹ • point2 b)
       rw [nsmul_inv_cast_smul (by norm_num), val_translate, e, if_pos (show IsDualLatticeVector _ _ from fun l _ => ⟨0, by simp [sym]⟩),
         hBetaLe5.translate_zero2] at this
-      exact hb (by simp [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, this])
+      exact hb (by simp [Transcendence.K.scaledTranslatedThetaChar, translateWitt, this])
     obtain ⟨N, N₀, ha, -⟩ := order a a
     refine ⟨N, N₀, fun a' h => ?_⟩
     simpa only [mul_smul, nsmul_inv_cast_smul N₀] using c N _ _ N₀ (by rwa [sq, mul_smul, nsmul_inv_cast_smul N₀]) (hActionMap h)

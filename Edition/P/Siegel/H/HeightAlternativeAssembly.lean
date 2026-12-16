@@ -71,7 +71,7 @@ theorem main_proof2 : EffectiveDomainAndChartBounds → DiagonalRestrictionPoint
     (hSourceThree L I c₀ S X Z T ξ ev N _ chartData 𝒮 Γ ρ hD.mod hTwoLeX2 hXLePow hC)
   have hL := hOptimalInput g M m n lv L I c₀ t τ τ' S X Z T ξ ev N _ chartData 𝒮 Γ ρ r y k β remaining_condition R hD hC hP
   have hκ : ∀ i, ∃ κ : SubFamily g, (∃ s, 0 < s ∧ hasExpAsymptotic (fun u => (β i u).2 I.z) s) → t.isLeft → κ ∈ diagonal_equalizer_stable g M ∧ CongruentMod 32 κ.1 1 ∧
-      ∃ b, bound_of_combined_polynomial_families M (sym b) c₀ ≠ 0 ∧ HasTaggedMatrixLimit (fun u => blockComponent3 false (β i u).1) b ∧
+      ∃ b, thetaConstantAtLevel M (sym b) c₀ ≠ 0 ∧ HasTaggedMatrixLimit (fun u => blockComponent3 false (β i u).1) b ∧
         HasTaggedMatrixLimit (fun u => blockComponent3 true (β i u).1) (act5 κ b) := fun i => by
     by_cases h : (∃ s, 0 < s ∧ hasExpAsymptotic (fun u => (β i u).2 I.z) s) ∧ t.isLeft
     · obtain ⟨κ, h1, h2⟩ := (hL i h.1).1 h.2
@@ -112,7 +112,7 @@ theorem main_proof2 : EffectiveDomainAndChartBounds → DiagonalRestrictionPoint
       refine (hl l lp hLBound14 i).1 ⟨b, hLower⟩ (fun e => S0 ?_) v'
       have hFalseMem : blockComponent3 false s.2.1 ∈ AnalyticUniformization.heightSubmodule g := (hC.periodPoints2 s hs).1.1
       have e2 : τ' = act2 (κ i).1 τ := by
-        rw [← mulVec_eq_zero_of_det_ne_zero, ← s2', special_closure_of_analytic_curve, e]
+        rw [← mulVec_eq_zero_of_det_ne_zero, ← s2', symTrueBlock, e]
         exact ((hLeAux g _).2 _ ((hJ2 g).2.2.2 _ _ hFalseMem).1).2.1
       obtain ⟨-, _, hk⟩ := hOneLeAPow g M lv c₀ (κ i) adjointPairs fun a b => dvd_trans (by norm_num) (hkAddTwo a b)
       rw [← hD.mod.ev_eq_matrix_expression, hD.ty.2.2.2.1, FrobeniusProjectiveFiltration.val_sub19 ev (hXiMem _) (hXiMem _), hD.mod.ev_eq_matrix_expression, hD.mod.ev_eq_matrix_expression,
@@ -572,10 +572,10 @@ namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
 open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
-theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h1 : InertiaRelationAtAlgebraicPoint) (hIndexJ : CartanConjugacy) (hTenPowLe3 : ten_pow_eight_le_T) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
+theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h1 : InertiaRelationAtAlgebraicPoint) (hIndexJ : CartanConjugacy) (hTenPowLe3 : ThetaGaloisTransportAndAlgebraicity) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (T : Finset (LayeredIndex g M))
-    (φ : k →+* ℂ) (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
+    (φ : k →+* ℂ) (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 →
     (∀ c, (u c : ℂ) = valueRatio M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
     0 ≤ H → (∀ c, Height.logHeight₁ (u c) ≤ H) → 𝒬.Nonempty → (∀ p ∈ 𝒬, hSizeBound8 k u T φ c₁ p) →
     Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ H / P + P ^ c := by
@@ -610,7 +610,7 @@ theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtens
   have hPrimeDvd := galois_fixes_unit_roots in₁ (valuation_natCast_eq_one6 O₁ hSigmaSpec hTSpec fun h => ((Nat.Prime.dvd_mul hTSpec).1 h).elim
     (fun h => hNotDvd (h.trans (Dvd.dvd.trans (by norm_num) lv.1))) fun h => hNotDvd (hTSpec.dvd_of_dvd_pow h)) hOneLeZ2
   obtain ⟨τ', -, -, -, hτ', s, s0, hs⟩ := (hTenPowLe3 g M M0 lv.2.2.1).1 σ₁ (by rw [← hM0Spec, map_pow, hPrimeDvd]) τ hBounds2.1
-  have hs' : ∀ c, bound_of_combined_polynomial_families M τ' c = s * σ₁ (bound_of_combined_polynomial_families M τ c) := fun c => congrFun hs c
+  have hs' : ∀ c, thetaConstantAtLevel M τ' c = s * σ₁ (thetaConstantAtLevel M τ c) := fun c => congrFun hs c
   have hu' : ∀ c, φ (u c) = valueRatio M c₀ τ' c := fun c => by
     rw [← hφ₁, hu, valueRatio, valueRatio, hs', hs', map_div₀, mul_div_mul_left _ _ s0]
   obtain ⟨k', _, ι, ι', hk', hι, hι'⟩ := exists_compositum_two_embeddings k φ
@@ -697,7 +697,7 @@ theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtens
 theorem ramified_small_lie_or_prime_sum (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h2 : RamifiedDigitRelation) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (a : LayeredIndex g M → ℕ)
-    (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
+    (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 →
     (∀ c, (u c : ℂ) = valueRatio M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
     0 ≤ H → (∀ c, Height.logHeight₁ (u c) ≤ H) → (∃ T, IsCharacteristicCover T ∧ ∀ c ∈ T, u c ≠ 0) → (∀ c, a c ≤ P) → 𝒬.Nonempty →
     (∀ p ∈ 𝒬, hVolumeBound k u a c₁ p) → Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ H / P + P ^ c := by
@@ -798,7 +798,7 @@ namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
 open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
-theorem combine_classification_and_both_cases : BoundedTorsionLevels → InertiaRelationAtAlgebraicPoint → RamifiedDigitRelation → CartanConjugacy → boundedCommonFieldExtension → boundedFieldExtensionStatement → ten_pow_eight_le_T → SpecialLieStructure → AdaptedProfileScheme → HeightGapAlternative := by
+theorem combine_classification_and_both_cases : BoundedTorsionLevels → InertiaRelationAtAlgebraicPoint → RamifiedDigitRelation → CartanConjugacy → boundedCommonFieldExtension → boundedFieldExtensionStatement → ThetaGaloisTransportAndAlgebraicity → SpecialLieStructure → AdaptedProfileScheme → HeightGapAlternative := by
   intro hC h1 h2 hIndexJ hB hH hT h5 _ g M lv R₀ hR hHeightAlt
   classical
   obtain ⟨c1, b₁, hc1Spec⟩ := prime_log_sum_bound hC hH h1 hIndexJ hT lv R₀ hR hHeightAlt
@@ -848,7 +848,7 @@ theorem combine_classification_and_both_cases : BoundedTorsionLevels → Inertia
     linarith
   have t1 : (totalBound3 q P : ℝ) ^ c1 ≤ (totalBound3 q P : ℝ) ^ (c1 + c2) := pow_le_pow_right₀ hOneLeQ10 (Nat.le_add_right _ _)
   have t2 : (totalBound3 q P : ℝ) ^ c2 ≤ (totalBound3 q P : ℝ) ^ (c1 + c2) := pow_le_pow_right₀ hOneLeQ10 (Nat.le_add_left _ _)
-  have hYNeIff : ∀ c, y c ≠ 0 ↔ bound_of_combined_polynomial_families M τ c ≠ 0 := fun c => by
+  have hYNeIff : ∀ c, y c ≠ 0 ↔ thetaConstantAtLevel M τ c ≠ 0 := fun c => by
     rw [← (map_ne_zero (algebraMap k ℂ))]
     change (y c : ℂ) ≠ 0 ↔ _
     rw [hy, valueRatio, div_ne_zero_iff]
@@ -914,7 +914,7 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
   have hLvFirst := lv.1
   have hQ := lv.2.1
   obtain ⟨hAPos6, B, hALe, hBLe, hS⟩ : ∃ A B : ℕ, A ≤ R₀ ∧ B ≤ R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M)
-      (y : LayeredIndex g M → k), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
+      (y : LayeredIndex g M → k), Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
       Height.logHeight y ≤ A * (Module.finrank ℚ k : ℝ) ^ B * (1 + Real.log |(NumberField.discr k : ℝ)|) :=
     ⟨_, _, le_rfl, le_rfl, hHeightAlt.1.sz⟩
   obtain ⟨cBound, b₁, hD⟩ := hD R₀ hR
@@ -953,7 +953,7 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
   obtain ⟨𝒯, ⟨-, -, _, _, _, -, -, -, -, -, hb⟩, -⟩ := hQ
   obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hBounds2.1
   obtain ⟨c₀, hc₀⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hb.card T hT]; positivity)
-  have n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := Finset.prod_ne_zero_iff.1 hχ c₀ hc₀
+  have n0 : thetaConstantAtLevel M τ c₀ ≠ 0 := Finset.prod_ne_zero_iff.1 hχ c₀ hc₀
   set k₀ : ComplexSubfield := IntermediateField.adjoin ℚ ({ex (1 / (8 * M ^ 2))} ∪ Set.range (valueRatio M c₀ τ)) with hk₀
   have le : k₀ ≤ k := IntermediateField.adjoin_le_iff.2 (by
     rintro x (rfl | ⟨i, rfl⟩)
@@ -1058,8 +1058,8 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
       have := congrArg (fun f : LayeredIndex g M → k₀ => (f c₀ : ℂ)) e
       simp [hy, valueRatio, n0] at this
     obtain ⟨s, s0, hs⟩ := hF k₀ _ y hyPos
-    refine ⟨by positivity, s / bound_of_combined_polynomial_families M τ c₀, div_ne_zero (by exact_mod_cast s0) n0, fun i => ?_⟩
-    have e : (s : ℂ) / bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ i = ((s * y i : k₀) : ℂ) := by
+    refine ⟨by positivity, s / thetaConstantAtLevel M τ c₀, div_ne_zero (by exact_mod_cast s0) n0, fun i => ?_⟩
+    have e : (s : ℂ) / thetaConstantAtLevel M τ c₀ * thetaConstantAtLevel M τ i = ((s * y i : k₀) : ℂ) := by
       simp only [hy, valueRatio, MulMemClass.coe_mul]; field_simp
     rw [e]
     refine ⟨le (s * y i).2, (hs i).1.map (IsScalarTower.toAlgHom ℤ k₀ ℂ), fun σ => ?_⟩

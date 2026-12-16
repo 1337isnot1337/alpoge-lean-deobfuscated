@@ -95,10 +95,10 @@ omit hY
 variable [IsAlgClosed K] (hM : M.mass2 = 1) (hN : N.mass2 = 1)
 include hM in
 theorem lower_bound_projectiveStarNorm_hat_sq : (p ^ 2 + p + 1) * (Y.doubleLowerThreshold - p * norm2 (Y.f 0) ^ 2) ≤
-    projectiveStarNorm (shifted_orbit_sum_le_eventually (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) ^ 2 := by
+    projectiveStarNorm (transportTranslate (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) ^ 2 := by
   refine (Φ.projectiveStarNormBound.trans_eq (add_zero _)).trans (pow_le_pow_left₀ (normOf_nonneg _)
     ((projectiveStarNorm_le_map hM d.toDimensionPreservingMap _).trans_eq (congrArg projectiveStarNorm (funext fun s => ?_))) 2)
-  rw [shifted_orbit_sum_le_eventually, GroupAction2.induced_comp, ← EquivariantDimensionMap.toFiltration_equivariant, reindex_projective_hat]; rfl
+  rw [transportTranslate, GroupAction2.induced_comp, ← EquivariantDimensionMap.toFiltration_equivariant, reindex_projective_hat]; rfl
 
 variable {X : EquivariantFiltrationPair a} {X' : EquivariantFiltrationPair b} (hX : d.AffineCompatible X X') (B : ProfileRealization X')
   (hK : sectionMassDefect (X.f 2) (X.h 2) Φ.H₀ ≤ 0)
@@ -118,7 +118,7 @@ theorem gram_H_zero_companion_weight_one (δ) : pairing2 (d.toFiltration3 Φ.H�
 
 include hM in
 theorem classIndex_hat_le (d : EquivariantDimensionMap a b) (B₁ : ProfileRealization (X'.upper_companion succEmbedding)) (c) :
-    profileDefect B₁ (shifted_orbit_sum_le_eventually (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) c ≤
+    profileDefect B₁ (transportTranslate (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) c ≤
       p * ((p + 1) ^ 2 * norm2 (Y.f 0) ^ 2 / 4 + Y.S ^ 2 / 2 - (p + 1) * Φ.g -
         norm2 ((B₁.weight3 c).f 0) ^ 2) := by
   rw [mix_bound_symmetric, show norm2 (d.toFiltration3 (hat Φ)) = norm2 (hat Φ) from norm_toFiltration d.toDimensionPreservingMap _]

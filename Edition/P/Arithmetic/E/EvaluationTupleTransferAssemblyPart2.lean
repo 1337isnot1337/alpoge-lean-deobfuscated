@@ -31,7 +31,7 @@ def requiredCoordinateValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' :
       else evaluationHom2 𝓛.c (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det ∨
     y = (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (span j)).det ∨
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧ (y = κ.base_proof z ∨ (∃ i, y = κ.leadingMinor z i) ∨
-      y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨ ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))}
+      y = (κ.coordinateProductMinorRatioTuple z D W l').1 / (κ.coordinateProductMinorRatioTuple z D W l').2.1 ∨ ∃ i, y = (κ.systemVarData z i).1 / (κ.systemVarData z i).2.1))}
 
 def combinedRelations {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) (γ' : Type) :
     σ ⊕ Fin r → MvPolynomial ((𝓛.γ ⊕ γ') ⊕ (σ ⊕ Fin r)) ℤ

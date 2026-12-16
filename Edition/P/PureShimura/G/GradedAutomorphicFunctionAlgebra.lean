@@ -74,7 +74,7 @@ theorem normFromZero_action_eq (cn : ProjectiveThetaImageInvariance) (h : γ ∈
   rw [norm2, norm2, e, ← (finite_coord_valuations_below_one cn (isAut_unipotent_real h) m).2.2, mul_pow, pow_right_comm, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq (by positivity),
     norm_mul, norm_pow]
   ring
-theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.subspaceSlice ⊤ D.y₀ = D.X) ▸
   (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1
 theorem exists_domainDim_eq_succ (s : isIrreducibleDatum D) : ∃ e, domainComplexDimension D = e + 1 := Nat.exists_eq_succ_of_ne_zero fun z => s.1 (eq_zero_of_ad_eq_zero D.mem (by
   have := finrank_inf_pp_eq_two_mul (D := D) (U := ⊤) ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩

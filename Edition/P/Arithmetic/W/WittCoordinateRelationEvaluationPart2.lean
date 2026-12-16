@@ -18,8 +18,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 theorem eval_cleared_mul_inv_pow {A S σ' : Type} [CommRing A] [CommRing S] (g : A →+* S) (Δ : A) (u : S)
     (hu : u * g Δ = 1) (e : ℕ) (P : MvPolynomial σ' A) (hP : P.totalDegree ≤ e) (Y : σ' → S) :
-    u ^ e * eval₂ g Y (of_le_const_level Δ e P) = eval₂ g (fun l => u * Y l) P := by
-  unfold of_le_const_level
+    u ^ e * eval₂ g Y (scaleByComplementaryDegree Δ e P) = eval₂ g (fun l => u * Y l) P := by
+  unfold scaleByComplementaryDegree
   conv_rhs => rw [P.as_sum]
   rw [eval₂_sum, eval₂_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
@@ -43,7 +43,7 @@ theorem eval_of_cleared_coordinate_relation {A S ι : Type} [CommRing A] [CommRi
     (ρ' : Fin d → MvPolynomial (ι × Fin d) ℤ) (P : MvPolynomial ι A)
     (g : A →+* S) (U : ι × Fin d → S) (u : S) (hu : u * (Δ : S) = 1) (hP : P.totalDegree ≤ k)
     (hrel : ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom A) (ρ' b) =
-        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : A) (k + 1) P)) :
+        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (scaleByComplementaryDegree (Δ : A) (k + 1) P)) :
     eval₂ g (fun l => u * ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) P =
       u ^ (k + 1) * ∑ b : Fin d, g (θ ^ (b : ℕ)) * aeval U (ρ' b) := by
   have hu' : u * g (Δ : A) = 1 := by rw [map_intCast]; exact hu
@@ -55,15 +55,15 @@ theorem eval_of_cleared_coordinate_relation {A S ι : Type} [CommRing A] [CommRi
     rw [map_mul, eval₂Hom_C, coe_eval₂Hom, eval₂_map, aeval_def]
     congr 2
     exact Subsingleton.elim _ _
-  have hR : eval₂Hom g U (aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : A) (k + 1) P)) =
-      eval₂ g (fun l => ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) (of_le_const_level (Δ : A) (k + 1) P) := by
+  have hR : eval₂Hom g U (aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (scaleByComplementaryDegree (Δ : A) (k + 1) P)) =
+      eval₂ g (fun l => ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) (scaleByComplementaryDegree (Δ : A) (k + 1) P) := by
     rw [aeval_def, hom_eval₂, MvPolynomial.algebraMap_eq, eval₂Hom_comp_C]
     congr 1
     funext l
     simp only [map_sum, map_mul, eval₂Hom_C, eval₂Hom_X']
   rw [hL, hR] at h
   calc eval₂ g (fun l => u * ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) P
-      = u ^ (k + 1) * eval₂ g (fun l => ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) (of_le_const_level (Δ : A) (k + 1) P) :=
+      = u ^ (k + 1) * eval₂ g (fun l => ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) (scaleByComplementaryDegree (Δ : A) (k + 1) P) :=
         (eval_cleared_mul_inv_pow g (Δ : A) u hu' (k + 1) P (hP.trans (Nat.le_succ k)) _).symm
     _ = u ^ (k + 1) * ∑ b : Fin d, g (θ ^ (b : ℕ)) * aeval U (ρ' b) := by rw [h]
 

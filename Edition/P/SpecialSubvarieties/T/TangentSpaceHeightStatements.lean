@@ -14,7 +14,7 @@ namespace ZilberPink3.H
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval pderiv X rename)
 open GrowthBounds (ScaleAtLeast65536 E slotDegree)
-open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly mem_roots_map_of_eval_eq_zero specializationData4 IsPlaneNorm analyticCurvesStayInSpecial DiagonalTorsion eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
+open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly coordinateRatio specializationData4 IsPlaneNorm analyticCurvesStayInSpecial DiagonalTorsion thetaCharAtLevel thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv)
 open MixedShimura2.Special2.ResidueBox
 open MixedShimura2.Special2.K (IsImplicitTangentFrame adjustedPlaceLogSum base_scale_input hFixed7)
 
@@ -129,19 +129,19 @@ def KernelVectorOrRightInverse : Prop := ∀ (F : Type) [Field F] (S : Set F) (�
 
 def ThetaNullRelationsExist : Prop := ∀ g M R, 4 ∣ M → 0 < M → ScaleAtLeast65536 R → g ≤ R → M ≤ R → ∀ (Z : Set (LayeredIndex g M)) (c₀ : LayeredIndex g M),
   ∃ (𝒟 : LayeredIndex g M → LayeredIndex g M → LayeredIndex g M → frameCoordinateAndSubspaceBounds g M) (W : LayeredIndex g M → frameCoordinateAndSubspaceBounds g M), (∀ c, BoundedDyadicPoly (slotDegree 5 R) (W c) ∧ ∀ a b, BoundedDyadicPoly (slotDegree 5 R) (𝒟 c a b)) ∧
-    ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} = Z → c₀ ∉ Z → ThetaDerivativePolynomialIdentities τ c₀ 𝒟 W
+    ∀ τ ∈ siegelProof g, {c | thetaConstantAtLevel M τ c = 0} = Z → c₀ ∉ Z → ThetaDerivativePolynomialIdentities τ c₀ 𝒟 W
 def DerivativeCoefficientExpansion : Prop := ∀ g M R, 4 ∣ M → 0 < M → ScaleAtLeast65536 R → g ≤ R → M ≤ R → ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) (c₀ c₁ : LayeredIndex g M)
-  (z : Fin g → ℂ) (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (E : ℝ), Special2.seq2 M ∈ k → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eq_zero_of_posDef_conj M τ c₁ z ≠ 0 →
-  QuasiUltrametricBound v E → v 2⁻¹ ≤ E → (∀ c, (u c : ℂ) = valueRatio M c₀ τ c ∧ (x c : ℂ) = eq_zero_of_posDef_conj M τ c z / eq_zero_of_posDef_conj M τ c₁ z ∧ v (x c) ≤ 1 ∧
+  (z : Fin g → ℂ) (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (E : ℝ), Special2.seq2 M ∈ k → thetaConstantAtLevel M τ c₀ ≠ 0 → thetaCharAtLevel M τ c₁ z ≠ 0 →
+  QuasiUltrametricBound v E → v 2⁻¹ ≤ E → (∀ c, (u c : ℂ) = valueRatio M c₀ τ c ∧ (x c : ℂ) = thetaCharAtLevel M τ c z / thetaCharAtLevel M τ c₁ z ∧ v (x c) ≤ 1 ∧
     v (u c) ≤ E ∧ v (u c)⁻¹ ≤ E) → ∃ A : LayeredIndex g M → LayeredIndex g M → k, (∀ b c, v (A b c) ≤ E ^ slotDegree 5 R) ∧
-      ∀ w b, derivation_div_self_sub M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * derivation_div_self_sub M τ c₁ z w c
+      ∀ w b, thetaRatioDirectionalDeriv M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * thetaRatioDirectionalDeriv M τ c₁ z w c
 def TangentDeformationExists : Prop := ∀ g M, logT 7 g M → ∀ r R, layeredSizeAtMost g r M R → ∀ T ∈ siegelBlockMatrices g r, ∀ (c₀ : UpperIndex r → LayeredIndex g M) (k : ComplexSubfield)
   (x v : Option (PreservesUpper g r M) → k) (c : Finset (Option (PreservesUpper g r M))), (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → (x none : ℂ) = Special2.seq2 M →
   (∀ p, (x (some p) : ℂ) = MixedShimura2.co M T p / MixedShimura2.co M T (p.1, c₀ p.1)) → none ∈ c → (∀ a, some (none, a) ∈ c) →
   HasAnalyticArc2 (E 10 R) x c v → ∃ Δ : CoordinateFamily (g + r), Δ.IsSymm ∧ tau2 Δ = 0 ∧
-    ∀ p, (v (some p) : ℂ) = derivation_div_self_sub M (tau2 T) (c₀ p.1) (localLift T p.1) (localLift Δ p.1) p.2
+    ∀ p, (v (some p) : ℂ) = thetaRatioDirectionalDeriv M (tau2 T) (c₀ p.1) (localLift T p.1) (localLift Δ p.1) p.2
 def WeightLatticeBasis : Prop := ∀ r R (𝔲 : MixedShimura2.Sub r) (s : Finset (Special2.weights5 r)), ScaleAtLeast65536 R → r ≤ R → SpannedByBounded 𝔲 R →
-  Function.Bijective (fun (S : 𝔲) (m : s) => Special2.mul_le_shifted_ack_pow S.1 m.1) → ∃ (n : ℤ) (e : Special2.weights5 r → UpperIndex r → ℤ), n ≠ 0 ∧ n.natAbs ≤ slotDegree 5 R ∧
+  Function.Bijective (fun (S : 𝔲) (m : s) => Special2.pairIndicatorQuadraticValue S.1 m.1) → ∃ (n : ℤ) (e : Special2.weights5 r → UpperIndex r → ℤ), n ≠ 0 ∧ n.natAbs ≤ slotDegree 5 R ∧
     (∀ μ, IsBalancedRelation 𝔲 (e μ) ∧ (∀ o, (e μ o).natAbs ≤ slotDegree 5 R) ∧ ∀ μ' ∉ s, e μ (some μ') = if μ' = μ then n else 0) ∧
     ∀ χ, IsBalancedRelation 𝔲 χ → (∀ μ ∉ s, χ (some μ) = 0) → χ = 0
 def MonomialInvarianceUnderFlow : Prop := ∀ g r M (𝔲 : MixedShimura2.Sub r) (D : AsympMonotone g r M 𝔲) R, ScaleAtLeast65536 R → HasBoundedPresentation D R → ∀ μ (𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ))
@@ -151,8 +151,8 @@ def MonomialInvarianceUnderFlow : Prop := ∀ g r M (𝔲 : MixedShimura2.Sub r)
       (∀ f ∈ boundedVanishingPolynomials (slotDegree 2 R) (Sum.elim a (hNormSmul c₀ e T)), ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim a (hNormSmul c₀ e (arithmetic_action_preserves_curve T Δ S s))) f = 0) →
       ∀ (X : Type) (e' : X → UpperIndex r → ℤ), (∀ χ, IsBalancedRelation 𝔲 (e' χ)) → ∀ j, ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul c₀ e' (arithmetic_action_preserves_curve T Δ S s) j = hNormSmul c₀ e' T j
 def ThetaNullHeightBound2 : Prop := ∀ g M, logT 7 g M → ∀ R, layeredSizeAtMost g 0 M R → ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) [NumberField k] (y : LayeredIndex g M × LayeredIndex g M → k),
-  Special2.seq2 M ∈ k → (∀ c, (y c : ℂ) = mem_roots_map_of_eval_eq_zero (bound_of_combined_polynomial_families M τ) c) → ht y ≤ E 20 R * (logRootDiscriminant2 k + Module.finrank ℚ k)
+  Special2.seq2 M ∈ k → (∀ c, (y c : ℂ) = coordinateRatio (thetaConstantAtLevel M τ) c) → ht y ≤ E 20 R * (logRootDiscriminant2 k + Module.finrank ℚ k)
 def InvariantCoordinateProductMemField : Prop := ForAllBoundedModels2 7 fun g r M 𝔲 D _ => ∀ T ∈ siegelBlockMatrices g r, ∀ (k : ComplexSubfield) (e : PreservesUpper g r M → ℤ), Special2.seq2 M ∈ k →
-  (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) → ∑ j, e j = 0 → (∀ S ∈ 𝔲, ∑ j, (e j : ℚ) * j.1.elim 0 (Special2.mul_le_shifted_ack_pow S) = 0) → ∏ j, MixedShimura2.co M T j ^ e j ∈ k
+  (∀ i, coordinateRatio (D.θ T) i ∈ k) → ∑ j, e j = 0 → (∀ S ∈ 𝔲, ∑ j, (e j : ℚ) * j.1.elim 0 (Special2.pairIndicatorQuadraticValue S) = 0) → ∏ j, MixedShimura2.co M T j ^ e j ∈ k
 
 end ZilberPink3.H

@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.TriBits
 open Matrix Set PureShimura2.FiniteGrowthAlgebra.evalSup Filter Topology
 open IsNilpotent (exp)
-open E (UniformResiduesBelowDepth FormAlgebra proj_mul_centralizer_eq_mul_proj)
+open E (UniformResiduesBelowDepth FormAlgebra toPadicSquareMatrix)
 variable {n : ℕ}
 section
 variable {K : Type} [Field K] [CharZero K] {A A' : LinearAdMaps n K} {B B' g ω ε T : SquareMatrix n K} {h s y : Vec2 n K}
@@ -212,9 +212,9 @@ theorem padic_conjugation_assembly (ex : hPowDiv2.sl2TripleExpIdentities) (fx : 
       refine ⟨_, mem_centralizer_iff3.2 fun x => ?_, s, ⟨s1, s2⟩, rfl⟩
       rw [eq_sum_single_smul, Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [smul_mul_assoc, mul_smul_comm, show L.adLinear D.L ℚ_[p] (Pi.single i 1) = E.TorsionApproximation.criterion_of_coordinate_denominators _ (ad D.L ℚ (Pi.single i 1)) by
+      rw [smul_mul_assoc, mul_smul_comm, show L.adLinear D.L ℚ_[p] (Pi.single i 1) = E.TorsionApproximation.ratMatrixCastHom _ (ad D.L ℚ (Pi.single i 1)) by
         rw [← L.ad_eq_ad_linear, ad_single_eq_structure_constant, ad_single_eq_structure_constant]; ext; simp]
-      exact congrArg _ ((map_mul (E.TorsionApproximation.criterion_of_coordinate_denominators _) _ ω).symm.trans ((congrArg _ (w _).symm).trans (map_mul (E.TorsionApproximation.criterion_of_coordinate_denominators _) ω _)))) (sp b x y))
+      exact congrArg _ ((map_mul (E.TorsionApproximation.ratMatrixCastHom _) _ ω).symm.trans ((congrArg _ (w _).symm).trans (map_mul (E.TorsionApproximation.ratMatrixCastHom _) ω _)))) (sp b x y))
     G (fun _ a => a.1) (fun g a => ⟨⟨l.segmentProfile a.1, fun ω => centralizer_commute_unipotentMonoid a.1⟩, a.2.symm ▸ hComplCoeff, (hFixedOfInv a.2 g.mul_inv).symm ▸ hComplCoeff⟩) fun _ a => a.2.1
   refine ⟨D.n * (D.n * (1 * C) * 1), fun 𝒞 R a => ?_⟩
   obtain ⟨x, x1, x', scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n⟩ := hC 𝒞 (fun g q => ⟨⟨(a g q).1.2, fun ω => commute_of_rational_centralizer (a g q).2.1⟩, (a g q).2.2, (a _ (inv_mem q)).2.2⟩) R
@@ -228,8 +228,8 @@ theorem padic_conjugation_assembly (ex : hPowDiv2.sl2TripleExpIdentities) (fx : 
   obtain ⟨_, ⟨β, s, rfl⟩, r1, r2, hNearSpec, hNearAux⟩ := ((mem_closure_iff_frequently.1 cl).and_eventually ((eventually_coeff_val_le_one_sub continuousAt_id).and ((eventually_coeff_val_le_one_sub ci).and
     ((eventually_coeff_val_le_one_sub (F := (· * x')) (continuousAt_id.mul continuousAt_const)).and (eventually_coeff_val_le_one_sub (F := fun g => x * g⁻¹) (continuousAt_const.mul ci)))))).exists
   obtain ⟨-, β', -, i, -⟩ := (E.TorsionApproximation.mem_congruence_iff2 (Fact.out : p.Prime).pos).1 s
-  have iq : (E.TorsionApproximation.criterion_of_coordinate_denominators ℚ_[p] β)⁻¹ = proj_mul_centralizer_eq_mul_proj β⁻¹ := by
-    rw [inv_eq_right_inv i]; exact inv_eq_right_inv ((map_mul (E.TorsionApproximation.criterion_of_coordinate_denominators _) β β').symm.trans (by rw [i, map_one]))
+  have iq : (E.TorsionApproximation.ratMatrixCastHom ℚ_[p] β)⁻¹ = toPadicSquareMatrix β⁻¹ := by
+    rw [inv_eq_right_inv i]; exact inv_eq_right_inv ((map_mul (E.TorsionApproximation.ratMatrixCastHom _) β β').symm.trans (by rw [i, map_one]))
   simp only [iq, inv_eq_right_inv scaled_C_zero_add_beta_le_C_zero_aux, scaled_C_zero_add_beta_le_C_zero_aux, id] at r1 r2 hNearSpec hNearAux
   have hShiftCoeff : ∀ {a b : SquareMatrix D.n ℚ_[p]}, (1 - ε) * b = 1 - ε → EntriesBounded2 1 (a - b) → EntriesBounded2 1 (ε + (1 - ε) * a) := fun q r => by
     convert coeff_val_le_one_add coeff_val_le_one_one (coeff_val_le_one_mul hComplCoeff r) using 1; rw [mul_sub, q]; abel

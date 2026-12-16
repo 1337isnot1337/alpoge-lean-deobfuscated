@@ -48,7 +48,7 @@ variable (h : D.IsAdmissibleExtension 𝔱 c) (a : ∀ a, a ∈ 𝔱 ↔ ∀ b �
 include a
 theorem bilinear_eq_zero_of_mem {y} (u : x ∈ degreeBlock 𝔱) (w : y ∈ degreeBlock 𝔱) : B D.L x y = 0 := bracket_mem_of_complexSpan (V := ⊥) (fun u d w e => by
   rw [← rat_cast_ad_mulVec, (a u).1 d w e]; exact funext fun _ => Rat.cast_zero) u w
-theorem mem_of_bilinear_eq_zero (k : ∀ t ∈ 𝔱, B D.L (A.criterion_of_coordinate_denominators t) x = 0) : x ∈ degreeBlock 𝔱 := mem_rationalSpan_iff_forall_functional.2 fun φ => (a _).2 fun t u => by
+theorem mem_of_bilinear_eq_zero (k : ∀ t ∈ 𝔱, B D.L (A.ratVecToComplex t) x = 0) : x ∈ degreeBlock 𝔱 := mem_rationalSpan_iff_forall_functional.2 fun φ => (a _).2 fun t u => by
   rw [ad_mul_vec_antisymm, ← linearMap_comp_mulVec_map, ← ad_ratToComplex, show ad D.L ℂ (hLowBound3 _ t) *ᵥ x = 0 from k t u, neg_eq_zero]; exact funext fun _ => φ.map_zero
 include h
 open LieAlgebra in
@@ -99,11 +99,11 @@ theorem progression2 : BoundedWeightEigenbasis := fun D c 𝔱 ⟨h, a, _⟩ => 
     obtain ⟨r, rfl⟩ := l y fun t => by
       have := degreeBlock_le_iff2 (V := LinearMap.eqLocus ((B D.L).flip y) ((β.coord j ∘ₗ (B D.L).flip (β j)).smulRight y)).2 (fun u d => by
         have o := e ⟨_, cast_mem_complexSpan_iff.2 d⟩ j
-        have := y2 (ad D.L ℂ (A.criterion_of_coordinate_denominators u) - χ ⟨_, cast_mem_complexSpan_iff.2 d⟩ j • 1) (fun i k => sub_mem (ad_entry_mem_field (fun _ => SubfieldClass.ratCast_mem _ _) i k)
+        have := y2 (ad D.L ℂ (A.ratVecToComplex u) - χ ⟨_, cast_mem_complexSpan_iff.2 d⟩ j • 1) (fun i k => sub_mem (ad_entry_mem_field (fun _ => SubfieldClass.ratCast_mem _ _) i k)
           (mul_mem (mem_algebraicClosure_iff.2 ⟨_, (charpoly_monic _).ne_zero, (ev u).2 ⟨_, β.ne_zero j, o⟩⟩) (by
             by_cases q : i = k <;> simp [one_apply, q]))) (by rw [sub_mulVec, smul_mulVec, one_mulVec]; exact sub_eq_zero.2 o)
         rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero, ← bracket_apply] at this
-        simpa [show B D.L (A.criterion_of_coordinate_denominators u) (β j) = _ from o] using this) t.2
+        simpa [show B D.L (A.ratVecToComplex u) (β j) = _ from o] using this) t.2
       simpa [e] using this
     refine (smul_mem_iff _ (left_ne_zero_of_smul hyPos)).1 (subset_span (hG.le ⟨fun k => mem_algebraicClosure_iff.1 (hyGen k), fun t b =>
       ⟨_, by rw [mulVec_smul, ← bracket_apply, e ⟨t, b⟩, smul_comm]⟩, fun g g1 g2 => (l (g *ᵥ β j) fun t => ?_).imp fun q o => by
@@ -141,9 +141,9 @@ theorem eqv_one_mul (h : Eqv p m α 1) (h' : Eqv p m β 1) : Eqv p m (α * β) 1
     smul_mul_smul_comm, smul_smul, smul_smul, mul_comm (_ ^ k'), ← pow_add, ← smul_add, ← smul_add]
   congr 1; noncomm_ring
 theorem small (a2 : Siegel2.F.GaloisTransitivity) (v : Place2 p) (pp : p.Prime) {k : ℕ} {A : SquareMatrix D.n ℤ} (e : normProduct.queryKey A = (p : ℚ) ^ k • α)
-    (h : ∀ b, ZilberPinkStatement2.consistentBlockSum (normProduct.criterion_of_coordinate_denominators α) b → b ∈ v.V ∧ ‖b‖ < 1) {b} (o : ZilberPinkStatement2.consistentBlockSum (normProduct.criterion_of_coordinate_denominators α) b) : b = 0 := by_contra fun z => by
+    (h : ∀ b, ZilberPinkStatement2.consistentBlockSum (normProduct.ratMatrixToComplex α) b → b ∈ v.V ∧ ‖b‖ < 1) {b} (o : ZilberPinkStatement2.consistentBlockSum (normProduct.ratMatrixToComplex α) b) : b = 0 := by_contra fun z => by
   classical
-  obtain ⟨T, hT⟩ : ∃ T : Finset ℂ, ∀ a, a ∈ T ↔ a ≠ 0 ∧ ZilberPinkStatement2.consistentBlockSum (normProduct.criterion_of_coordinate_denominators α) a :=
+  obtain ⟨T, hT⟩ : ∃ T : Finset ℂ, ∀ a, a ∈ T ↔ a ≠ 0 ∧ ZilberPinkStatement2.consistentBlockSum (normProduct.ratMatrixToComplex α) a :=
     ⟨((minpoly ℚ α).rootSet_finite ℂ).toFinset.erase 0, fun _ => by simp [ZilberPinkStatement2.mem_minpoly_rootSet_iff_eigenvalue]⟩
   have w : ∀ σ : LT.A.IsIntegralAutomorph, ∀ a ∈ T, σ a ∈ T := fun σ a m => let ⟨a0, y, hyPos, u⟩ := (hT a).1 m
     (hT _).2 ⟨(map_ne_zero σ).2 a0, S σ y, galoisMap_ne_zero hyPos, (Top.U.signMatrix σ y).symm.trans ((congrArg (S σ) u).trans (galoisMap_smul _ _ _))⟩
@@ -164,10 +164,10 @@ theorem small (a2 : Siegel2.F.GaloisTransitivity) (v : Place2 p) (pp : p.Prime) 
   rw [← hq, norm_intCast] at this
   exact Finset.prod_ne_zero_iff.2 (fun a m => ((hT a).1 m).1)
     (hq.symm.trans (Int.cast_eq_zero.2 (Int.abs_lt_one_iff.1 (by exact_mod_cast this))))
-theorem eq_one_of_unit (h : c ∈ D.X) (g : harm D.L α) (i : α * β = 1) {l s : ℂ} (x0 : x ≠ 0) (e : normProduct.criterion_of_coordinate_denominators α *ᵥ x = l • x)
+theorem eq_one_of_unit (h : c ∈ D.X) (g : harm D.L α) (i : α * β = 1) {l s : ℂ} (x0 : x ≠ 0) (e : normProduct.ratMatrixToComplex α *ᵥ x = l • x)
     (f : B D.L (permutationTags c) x = s • x) : ‖l‖ = 1 := by_contra fun z => by
-  have k : ∀ (y : Vec2 D.n ℂ) (l' : ℂ), normProduct.criterion_of_coordinate_denominators α *ᵥ y = l' • y → ‖l'‖ = ‖l‖ → x ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ y = 0 := fun y l' e' q => by_contra fun d => by
-    have := congrArg (fun M => x ⬝ᵥ M *ᵥ y) (harm.killingMatrix2 (g := normProduct.criterion_of_coordinate_denominators α) (g' := normProduct.criterion_of_coordinate_denominators β) (Top.U.IsAdjointIntertwiner.splitting_map ℂ g)
+  have k : ∀ (y : Vec2 D.n ℂ) (l' : ℂ), normProduct.ratMatrixToComplex α *ᵥ y = l' • y → ‖l'‖ = ‖l‖ → x ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ y = 0 := fun y l' e' q => by_contra fun d => by
+    have := congrArg (fun M => x ⬝ᵥ M *ᵥ y) (harm.killingMatrix2 (g := normProduct.ratMatrixToComplex α) (g' := normProduct.ratMatrixToComplex β) (Top.U.IsAdjointIntertwiner.splitting_map ℂ g)
       ((Top.U.castMatrix_mul6 _ _).symm.trans (i ▸ Top.U.castMatrix_one4)))
     simp only [← mulVec_mulVec] at this
     rw [dotProduct_mulVec x, vecMul_transpose, e, e', mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul, smul_eq_mul,
@@ -192,11 +192,11 @@ theorem diagonal_torsion_from_weights (a2 : Siegel2.F.GaloisTransitivity) : Diag
     obtain ⟨k, -, u⟩ := norm_charpoly_root_le (connectedComponentIn_subset _ _ b.1.1) x0 q
     exact ⟨-k, by rw [inv_mul_eq_iff_eq_mul₀ I_ne_zero, ← mul_assoc, I_mul_I] at u; simp [u]⟩
   have k : ∀ {h δ}, GateVarIndex 𝔱 h → DiagonalTorsion v 𝔱 m h δ → ∃ (κ : _ → ℤ) (l : _ → ℂ), (∀ i, ad D.L ℂ h *ᵥ e i = (κ i : ℂ) • e i) ∧
-      (∀ i, normProduct.criterion_of_coordinate_denominators δ *ᵥ e i = l i • e i) ∧ ∀ i, v.V.valuation (l i) = v.V.valuation p ^ κ i := fun {h δ} c1 t => by
+      (∀ i, normProduct.ratMatrixToComplex δ *ᵥ e i = l i • e i) ∧ ∀ i, v.V.valuation (l i) = v.V.valuation p ^ κ i := fun {h δ} c1 t => by
     choose s hs using fun i => (he i).1 h (le c1.1)
     choose κ hκ using fun i => c1.2 _ _ (e.ne_zero i) (hs i)
-    choose l hl using fun i => (he i).2 (normProduct.criterion_of_coordinate_denominators δ) (Top.U.IsAdjointIntertwiner.splitting_map ℂ t.1.choose_spec.2.1.1) fun w u =>
-      degreeBlock_le_iff2 (V := LinearMap.eqLocus (normProduct.criterion_of_coordinate_denominators δ).mulVecLin .id).2 (fun a o => (Top.U.ratCastMatrix_mulVec δ a).trans (congrArg _ (t.2.1 a o))) u
+    choose l hl using fun i => (he i).2 (normProduct.ratMatrixToComplex δ) (Top.U.IsAdjointIntertwiner.splitting_map ℂ t.1.choose_spec.2.1.1) fun w u =>
+      degreeBlock_le_iff2 (V := LinearMap.eqLocus (normProduct.ratMatrixToComplex δ).mulVecLin .id).2 (fun a o => (Top.U.ratCastMatrix_mulVec δ a).trans (congrArg _ (t.2.1 a o))) u
     exact ⟨κ, l, fun i => hκ i ▸ hs i, hl, fun i => t.2.2.2 _ _ _ (e.ne_zero i) (hκ i ▸ hs i) (hl i)⟩
   obtain ⟨⟨κ, l, hAdjointPairs, hkAddTwo, hLower⟩, κ', l', k1', hSizeLower, hRemainder⟩ := And.intro (k c1 t) (k c2 t')
   have p0 : v.V.valuation p ≠ 0 := (map_ne_zero _).2 (Nat.cast_ne_zero.2 pp.ne_zero)
@@ -207,8 +207,8 @@ theorem diagonal_torsion_from_weights (a2 : Siegel2.F.GaloisTransitivity) : Diag
   · obtain ⟨i, d⟩ := ex x x0
     have a1 := eigenvalue_eq_of_repr_ne_zero e (f := (ad D.L ℂ (h + h')).mulVecLin) (χ := fun i => (κ i + κ' i : ℤ)) (fun i => by
       rw [mulVecLin_apply, ad_add, add_mulVec, hAdjointPairs, k1', Int.cast_add, add_smul]) q d
-    have a2 := eigenvalue_eq_of_repr_ne_zero e (f := (normProduct.criterion_of_coordinate_denominators (δ * δ')).mulVecLin) (χ := fun i => l' i * l i) (fun i => by
-      rw [mulVecLin_apply, show normProduct.criterion_of_coordinate_denominators (δ * δ') = normProduct.criterion_of_coordinate_denominators δ * normProduct.criterion_of_coordinate_denominators δ' from Top.U.castMatrix_mul6 _ _, ← mulVec_mulVec, hSizeLower, mulVec_smul, hkAddTwo,
+    have a2 := eigenvalue_eq_of_repr_ne_zero e (f := (normProduct.ratMatrixToComplex (δ * δ')).mulVecLin) (χ := fun i => l' i * l i) (fun i => by
+      rw [mulVecLin_apply, show normProduct.ratMatrixToComplex (δ * δ') = normProduct.ratMatrixToComplex δ * normProduct.ratMatrixToComplex δ' from Top.U.castMatrix_mul6 _ _, ← mulVec_mulVec, hSizeLower, mulVec_smul, hkAddTwo,
         smul_smul]) q' d
     rw [← a2, ← Int.cast_injective a1, map_mul, hLower, hRemainder, zpow_add₀ p0, mul_comm]
   rintro ⟨m, rfl⟩ rfl
@@ -218,10 +218,10 @@ theorem diagonal_torsion_from_weights (a2 : Siegel2.F.GaloisTransitivity) : Diag
   have u := fun i => eq_one_of_unit b.1.1 g.1 hAlphaLe (e.ne_zero i) (hkAddTwo i) (hs i)
   have u' := fun i => eq_one_of_unit b.1.1 g'.1 hIntegrable (e.ne_zero i) (hSizeLower i) (hs i)
   have hlNe : ∀ i, l i ≠ 0 := fun i => norm_ne_zero_iff.1 ((u i).trans_ne one_ne_zero)
-  have q : ∀ i, normProduct.criterion_of_coordinate_denominators ((3 : ℚ)⁻¹ • (β * (δ' - δ))) *ᵥ e i = ((3 : ℂ)⁻¹ * (l' i / l i - 1)) • e i := fun i => by
+  have q : ∀ i, normProduct.ratMatrixToComplex ((3 : ℚ)⁻¹ • (β * (δ' - δ))) *ᵥ e i = ((3 : ℂ)⁻¹ * (l' i / l i - 1)) • e i := fun i => by
     have := congrArg (Top.U.hqMem3 ℂ β *ᵥ ·) (show Top.U.hqMem3 ℂ δ *ᵥ _ = _ from hkAddTwo i)
     simp only [mulVec_mulVec, ← Top.U.castMatrix_mul6, hOneLeI, Top.U.castMatrix_one4, one_mulVec, mulVec_smul] at this
-    rw [show normProduct.criterion_of_coordinate_denominators ((3 : ℚ)⁻¹ • (β * (δ' - δ))) = (3 : ℂ)⁻¹ • (Top.U.hqMem3 ℂ β * (normProduct.criterion_of_coordinate_denominators δ' - normProduct.criterion_of_coordinate_denominators δ)) from Matrix.ext fun i j => by
+    rw [show normProduct.ratMatrixToComplex ((3 : ℚ)⁻¹ • (β * (δ' - δ))) = (3 : ℂ)⁻¹ • (Top.U.hqMem3 ℂ β * (normProduct.ratMatrixToComplex δ' - normProduct.ratMatrixToComplex δ)) from Matrix.ext fun i j => by
       simp [mul_apply, Top.U.hqMem3], smul_mulVec, ← mulVec_mulVec, sub_mulVec, hkAddTwo, hSizeLower, ← sub_smul, mulVec_smul,
       (eq_inv_smul_iff₀ (hlNe i)).2 this.symm, smul_smul, smul_smul, mul_assoc, ← div_eq_mul_inv, sub_div, div_self (hlNe i)]
   obtain ⟨⟨r, A, eA⟩, ⟨r', A', hAEq⟩, C, hCSpec⟩ := And.intro hEstimate13 (And.intro hComp27 (den_eq_one_iff_exists_int2.1 fun i j => (hOneLeSecond j i).2))
@@ -243,7 +243,7 @@ theorem diagonal_torsion_from_weights (a2 : Siegel2.F.GaloisTransitivity) : Diag
       · have := norm_sub_le (l' i / l i) 1
         rw [norm_div, u, u', norm_one] at this
         rw [norm_mul, norm_inv, Complex.norm_ofNat]; linarith) ⟨_, e.ne_zero i, q i⟩
-  have : (normProduct.criterion_of_coordinate_denominators δ).mulVecLin = (normProduct.criterion_of_coordinate_denominators δ').mulVecLin := e.ext fun i => by
+  have : (normProduct.ratMatrixToComplex δ).mulVecLin = (normProduct.ratMatrixToComplex δ').mulVecLin := e.ext fun i => by
     rw [mulVecLin_apply, mulVecLin_apply, hkAddTwo, hSizeLower, (div_eq_one_iff_eq (a := l' i) (hlNe i)).1 (by simpa [sub_eq_zero] using z i)]
   exact map_injective Rat.cast_injective (ext_iff_mulVec.2 (LinearMap.congr_fun this))
 end PureShimura2.Lattice3.TorusWeightDecomposition

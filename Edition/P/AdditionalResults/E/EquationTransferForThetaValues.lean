@@ -35,14 +35,14 @@ theorem exists_dehomogenization (p1 : FrobeniusProjectiveFiltration.hMulBound6) 
 
 theorem gen (hBlockLie2 : BlockLieProducts) (a2' : SecondAuxIndex) (p2 : F.BinaryPolynomial2) (hMatrixHeight2 : DefiningMatrixHeightBound) (al : LieDomainAlgebraicityAndIrreducibility) (exists_theta_specialSet : ThetaSpecialSetSpecification) {g M : ℕ}
     {𝒯 : Finset (Finset (LayeredIndex g M))} (lv : GradingRep g M 𝒯) (g1 : NormalizedThetaGaloisAtLevel g M) {c₀ : LayeredIndex g M}
-    {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) : ∃ p ∈ siegelProof g, bound_of_combined_polynomial_families M p c₀ ≠ 0 ∧
+    {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (h0 : thetaConstantAtLevel M τ c₀ ≠ 0) : ∃ p ∈ siegelProof g, thetaConstantAtLevel M p c₀ ≠ 0 ∧
       (∃ j : AnalyticUniformization.archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (valueRatio M c₀ p ∘ j)) ∧ ∀ Q : MvPolynomial (LayeredIndex g M) F.AlgNumbers,
-        aeval (valueRatio M c₀ p) Q = 0 → ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → aeval (valueRatio M c₀ τ) Q = 0 := by
+        aeval (valueRatio M c₀ p) Q = 0 → ∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 → aeval (valueRatio M c₀ τ) Q = 0 := by
   classical
   obtain ⟨s1, s2⟩ := (exists_theta_specialSet g M _ lv g1).sub _ (exists_theta_specialSet g M _ lv g1).top
   obtain ⟨hFirstSpec, hSecondSpec⟩ := p2 _ _ _ _ _ (hMatrixHeight2 g M _ lv)
   obtain ⟨p, hp, ge⟩ := hFirstSpec _ F.AlgNumbers s1 ((Algebraic.countable ℚ ℂ).mono fun _ h => mem_algebraicClosure_iff.1 h)
-  have p0 : bound_of_combined_polynomial_families M p c₀ ≠ 0 := fun h => h0 ((ge hτ).2 (bound_of_combined_polynomial_families M · c₀) ⟨1, X c₀, isHomogeneous_X _ _, fun m => by
+  have p0 : thetaConstantAtLevel M p c₀ ≠ 0 := fun h => h0 ((ge hτ).2 (thetaConstantAtLevel M · c₀) ⟨1, X c₀, isHomogeneous_X _ _, fun m => by
     rw [← map_X F.AlgNumbers.subtype, coeff_map]; exact Subtype.prop _, funext fun _ => (eval_X _).symm⟩ h)
   obtain ⟨hCZeroSpec, hCZeroBound⟩ := (hSecondSpec s2 F.AlgNumbers (algebraicClosure.isAlgClosure ℚ ℂ).isAlgClosed p hp).2 c₀ p0
   rw [← ge.antisymm (Set.sep_subset _ _)] at hCZeroSpec hCZeroBound
@@ -60,9 +60,9 @@ theorem gen (hBlockLie2 : BlockLieProducts) (a2' : SecondAuxIndex) (p2 : F.Binar
   rw [coeff_map]
   exact Subtype.prop _
 
-theorem equation_transfer_proof (hBlockLie2 : BlockLieProducts) (a2' : SecondAuxIndex) (p2 : F.BinaryPolynomial2) (hMatrixHeight2 : DefiningMatrixHeightBound) (al : LieDomainAlgebraicityAndIrreducibility) (exists_theta_specialSet : ThetaSpecialSetSpecification) (p1 : FrobeniusProjectiveFiltration.hMulBound6) : theta_bound_of_descent :=
+theorem equation_transfer_proof (hBlockLie2 : BlockLieProducts) (a2' : SecondAuxIndex) (p2 : F.BinaryPolynomial2) (hMatrixHeight2 : DefiningMatrixHeightBound) (al : LieDomainAlgebraicityAndIrreducibility) (exists_theta_specialSet : ThetaSpecialSetSpecification) (p1 : FrobeniusProjectiveFiltration.hMulBound6) : ThetaRatioEquationsOfThetaAndDefiningEquations :=
     fun eq cut g M b G lv c₀ => by
-  by_cases h0 : ∃ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0
+  by_cases h0 : ∃ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0
   swap
   · exact ⟨{1}, fun _ h => Finset.mem_singleton.1 h ▸ HasPermutationExpansion.one2.mono (Nat.zero_le _) (one_le_pow₀ one_le_two),
       fun τ a b => absurd ⟨τ, a, b⟩ h0, fun x h => absurd (h 1 (Finset.mem_singleton_self _)) (by simp)⟩
@@ -93,7 +93,7 @@ theorem equation_transfer_proof (hBlockLie2 : BlockLieProducts) (a2' : SecondAux
     obtain ⟨P, d1, d2, d3⟩ := G.vanishing_polynomial_linear_combination fun o => o.elim c₀ fun o => o.elim c j
     obtain ⟨n, Q, e1, e2, hEvalEq⟩ := exists_dehomogenization p1 d1 d2
     refine ⟨Q, e1, e2.mono (by omega) (by exact_mod_cast hSecondEstimate), (hEvalEq _).trans (Eq.trans (congrArg (aeval · P)
-      (funext fun o => ?_)) (d3 p a1 (n / bound_of_combined_polynomial_families M p c₀)))⟩
+      (funext fun o => ?_)) (d3 p a1 (n / thetaConstantAtLevel M p c₀)))⟩
     rcases o with _ | _ | i <;> simp [valueRatio, a2, div_mul_eq_mul_div, mul_div_assoc])
   obtain ⟨z, hMapZEqZeta⟩ : ∃ z : F.AlgNumbers, algebraMap _ ℂ z = ζ :=
     ⟨⟨ζ, mem_algebraicClosure_iff.2 (.of_pow (Nat.pos_of_ne_zero M0) (hz ▸ isAlgebraic_one))⟩, rfl⟩

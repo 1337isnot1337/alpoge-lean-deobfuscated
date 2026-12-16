@@ -23,7 +23,7 @@ variable (lv : F.CanonicalHeights2) (coordForm : HasLocalProductExpansion.Analyt
 include lv coordForm
 theorem valClosure (h : Index2 D.L D.y₀ Γ i) : Closed2 D.L D.y₀ Γ = Siegel2.F.Closed2 D.X (HasLocalProductExpansion.adjugateTracePairing D Γ) :=
   funext fun W => propext (coordForm D Γ (fun γ g => HasLocalProductExpansion.mem_level_one_of_isAut lv (h.1 γ g)) W)
-theorem inv2 (h : Index2 D.L D.y₀ Γ i) {V} (c : Closed2 D.L D.y₀ Γ V) : relfinrank_bounds_of_orbit_card Γ V ⊆ V := by
+theorem inv2 (h : Index2 D.L D.y₀ Γ i) {V} (c : Closed2 D.L D.y₀ Γ V) : orbitSet Γ V ⊆ V := by
   rw [valClosure lv coordForm h] at c
   obtain ⟨T, t, rfl⟩ := c
   rintro _ ⟨γ, g, y, ⟨a, b⟩, rfl⟩

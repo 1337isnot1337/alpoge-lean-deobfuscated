@@ -53,10 +53,10 @@ def reduce2 (P : Nat.Primes) (y : w.W.M.F) : (w.A.res P).M.F :=
 
 def primePoint (P : Nat.Primes) (hP : P ∈ w.SubFamily) : Place2 L := ⟨⟨P, w.ι P hP⟩, w.hPrimeCondition4 P hP⟩
 
-abbrev galoisIntegerLift (β : L ≃ₐ[ℚ] L) {q : ℕ} (X : SampleDomain → ResidueVector w.D q) : SampleDomain → 𝓞 L := fun o => lift2 (w.right_independent_of_basis_change β) (X o)
+abbrev galoisIntegerLift (β : L ≃ₐ[ℚ] L) {q : ℕ} (X : SampleDomain → ResidueVector w.D q) : SampleDomain → 𝓞 L := fun o => lift2 (w.galoisConjugateBasis β) (X o)
 
 abbrev shiftByIntegralVector (β : L ≃ₐ[ℚ] L) {q : ℕ} (X : SampleDomain → ResidueVector w.D q) (t : SampleDomain → 𝓞 L) : SampleDomain → ResidueVector w.D q :=
-  fun o => shiftByElement (w.right_independent_of_basis_change β) (X o) (t o)
+  fun o => shiftByElement (w.galoisConjugateBasis β) (X o) (t o)
 
 
 
@@ -68,7 +68,7 @@ def nearResidues (P : Nat.Primes) (n : ℕ) [NeZero ((P : ℕ) ^ n)] (τ : ℝ) 
 
 def EncodesPermutation (ω : PrimeWeights2) (n : ℕ) (a : ℕ → ℝ → ℝ≥0) (β : L ≃ₐ[ℚ] L) {q : ℕ}
     (X : SampleDomain → ResidueVector w.D q) (x : w.W.M.F) (e τ ε : ℝ) : Prop :=
-  ω.ForMostGoodPrimes ε fun P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) →
+  ω.ForMostGoodPrimes ε fun P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.galoisConjugateBasis β) (X o)) →
     dist (w.reduce2 P x) (w.toBase5.cone2 P n a E) ≤ e
 
 structure RationalApproximantFamily (ω : PrimeWeights2) (β : L ≃ₐ[ℚ] L) (q : ℕ) [NeZero q] (n : ℕ)

@@ -30,8 +30,8 @@ namespace MixedShimura2.B.ThetaTransformationHypotheses
 open Matrix Complex Siegel2 Filter Topology
 variable {g r M : ℕ} {c₀ : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (X : ThetaTransformationHypotheses)
 include X
-theorem im_le_log_of_theta_estimates {C₁ δ C₂ K₁ K₂ K₃ : ℝ} (hδ : 0 < δ) (hd : ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ → (∃ i, δ ≤ ‖bound_of_combined_polynomial_families M τ i‖) ∧
-    (∀ i, ‖bound_of_combined_polynomial_families M τ i‖ ≤ C₁) ∧ ∀ T ∈ 𝒯, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ C₁ * Real.exp (-(δ * ∑ i, (τ i i).im))) (hC₂ : 0 < C₂)
+theorem im_le_log_of_theta_estimates {C₁ δ C₂ K₁ K₂ K₃ : ℝ} (hδ : 0 < δ) (hd : ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ → (∃ i, δ ≤ ‖thetaConstantAtLevel M τ i‖) ∧
+    (∀ i, ‖thetaConstantAtLevel M τ i‖ ≤ C₁) ∧ ∀ T ∈ 𝒯, ‖∏ i ∈ T, thetaConstantAtLevel M τ i‖ ≤ C₁ * Real.exp (-(δ * ∑ i, (τ i i).im))) (hC₂ : 0 < C₂)
     (hl : ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ → ∀ y, Real.exp (-(C₂ * (1 + imaginaryTrace τ))) ≤ ‖eval2 M τ y‖ ∧ ‖eval2 M τ y‖ ≤ C₂)
     (e₁ : K₁ = (1 + 2 * |Real.log C₁ - Real.log (δ ^ 4 ^ g)|) / δ) (e₂ : K₂ = 1 + 2 * |Real.log C₂ - Real.log δ|)
     (e₃ : K₃ = 1 + 2 * |Real.log C₁ - Real.log 1|) : ∀ T ∈ siegelBlockMatrices g r, IsReduced3 c₀ (tau2 T) → ∀ Y, 2 ≤ Y → HasCoordinateNormBounds 𝒯 Y (co M T) →
@@ -53,16 +53,16 @@ theorem im_le_log_of_theta_estimates {C₁ δ C₂ K₁ K₂ K₃ : ℝ} (hδ : 
   have p2 : 0 ≤ K₂ * Real.log Y := mul_nonneg (by rw [e₂]; positivity) (by linarith)
   have hK3LogNonneg : 0 ≤ K₃ * Real.log Y := mul_nonneg (by rw [e₃]; positivity) (by linarith)
   have hC2Nonneg : 0 ≤ C₂ * (2 * Real.log Y + K₁ * Real.log Y) := mul_nonneg hC₂.le (by linarith)
-  have hI : ∀ o, |(quadratic_limit_of_bounded_defect (hSignSq T) o).im| ≤ (K₂ + K₃ + C₂ * (2 + K₁)) * Real.log Y := fun o => by
+  have hI : ∀ o, |(quadraticFormValue (hSignSq T) o).im| ≤ (K₂ + K₃ + C₂ * (2 + K₁)) * Real.log Y := fun o => by
     have hb : ‖fun c => co M T (o, c)‖ =
-        Real.exp (-(Real.pi * (quadratic_limit_of_bounded_defect (hSignSq T) o).im)) * ‖eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)‖ :=
+        Real.exp (-(Real.pi * (quadraticFormValue (hSignSq T) o).im)) * ‖eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)‖ :=
       norm_eq_of_perm_scaled (Equiv.refl _) (Real.exp_pos _).le fun c => by
         rw [Equiv.refl_apply, coord_eq_levelTheta_mul_exp hT, norm_mul, norm_ex2, mul_comm, div_ofNat_im]
         congr 3; ring
     have hb' : ‖fun c => co M T (o, c)‖ ≤ ‖co M T‖ :=
       (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun c => norm_le_pi_norm _ _
     obtain ⟨l1, routing_lower_bound⟩ := hl _ hr (lowerUnit T *ᵥ normExponent o)
-    generalize (quadratic_limit_of_bounded_defect (hSignSq T) o).im = w at hb ⊢
+    generalize (quadraticFormValue (hSignSq T) o).im = w at hb ⊢
     have u1 := le_log_bound_of_exp_decay (t := Real.pi * w) hδ hC₂ hY (n1.trans ((k2 o).trans (mul_le_mul_of_nonneg_left (by
       rw [hb, mul_comm]; exact mul_le_mul_of_nonneg_right routing_lower_bound (Real.exp_pos _).le) hYNonneg)))
     have hLeMul3 := le_log_bound_of_exp_decay (t := -(Real.pi * w) + -(C₂ * (1 + imaginaryTrace (tau2 T)))) one_pos hC₁ hY (by
@@ -105,7 +105,7 @@ end MixedShimura2.B.ThetaTransformationHypotheses
 
 namespace MixedShimura2.UniformizationLift
 open Filter Topology Matrix Complex Siegel2 MixedShimura2.Special2 NumberField Siegel2.uniformHeightOrSubspace.I
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding act5 heightSubmodule DefiningMatrices)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords act5 heightSubmodule DefiningMatrices)
 open Siegel2.FrobeniusProjectiveFiltration (integralClosureSubring baseKernel val intPolyEval ImportedModel HasPermutationExpansion)
 open Siegel2.uniformHeightOrSubspace (IsCharacteristicCover Control IsSmallRationalPoint netParams shiftedRenamedPoly complexify2 IsHeightBounded3)
 open Siegel2.uniformHeightOrSubspace.R (sym_of_isSymm)
@@ -132,11 +132,11 @@ theorem posDef_of_dominant_bound (base_ad_cube_mul_vec : MixedCoordinateStatemen
   obtain ⟨a1, a2, a3, hMulLeftLe, -⟩ := (base_ad_cube_mul_vec g r).2.1 (tau2 T) h.2 (lowerUnit T) _ hSymAdd
   generalize point2 _ _ _ = T' at a1 a2 a3 hMulLeftLe
   have n : ∀ c, ‖MixedShimura2.co M T' c‖ = ‖MixedShimura2.co M T c₀‖ * (‖s (cond j I.u' I.u c)‖ *
-      Real.exp (μ * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ))) := fun c => by
+      Real.exp (μ * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ))) := fun c => by
     rw [← mul_assoc, ← norm_mul, ← show _ = s (cond j I.u' I.u c) from congrFun e c, F.embed2, mul_div_cancel₀ _ h0,
       (((b1 g r).1 T h).2.2.2 M c).1, (((b1 g r).1 T' a1).2.2.2 M c).1, a2, a3, hMulLeftLe, add_mulVec, dotProduct_add,
       add_div, GaloisActionOnDomainPoints.ex_add, ← mul_assoc, norm_mul, GaloisActionOnDomainPoints.norm_ex2, smul_mulVec, one_mulVec, dotProduct_smul,
-      show (fun j => (mul_vec_eq_of_cm_fixed_torsion c.1 j : ℂ)) ⬝ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion c.1 j : ℂ)) = (((mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ) : ℝ) : ℂ) by
+      show (fun j => (pairIndicator c.1 j : ℂ)) ⬝ᵥ (fun j => (pairIndicator c.1 j : ℂ)) = (((pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ) : ℝ) : ℂ) by
         simp [dotProduct]]
     congr 2
     simp only [smul_eq_mul, neg_mul, mul_assoc, ← ofReal_mul, div_ofNat_im, neg_im, I_mul_im, ofReal_re]
@@ -235,7 +235,7 @@ theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDete
       h.2.2.2.2.1 ▸ (hs _).1, fun i => by
         have : ∀ c, MixedShimura2.co M (reindexedBlockDiagonal T T') c = _ * _ * (a c : ℂ) := fun c => (hπ T h.1 T' h.2.1 c).trans
           ((congrArg₂ _ (hCoordFactorization false _) (hCoordFactorization true _)).trans (mul_mul_mul_comm _ _ _ _))
-        rw [mem_roots_map_of_eval_eq_zero, this, this, mul_div_mul_left _ _ (mul_ne_zero (n0 false) (n0 true))]
+        rw [coordinateRatio, this, this, mul_div_mul_left _ _ (mul_ne_zero (n0 false) (n0 true))]
         rfl⟩
     have t0 : 0 ≤ ht fun i : _ × _ => a i.1 / a i.2 :=
       div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) d0.le
@@ -250,7 +250,7 @@ theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDete
     replace hCoordFactorization := hCoordFactorization j
     replace n0 := n0 j
     generalize cond j T' T = T₀, cond j I.u' I.u = u at t1 t2 hCoordFactorization n0
-    have nu : ∀ c, bound_of_combined_polynomial_families M (tau2 T₀) c = _ := fun c => (((b1 g r).1 T₀ t1).2.2.2 M (none, c)).2.symm.trans (hCoordFactorization _)
+    have nu : ∀ c, thetaConstantAtLevel M (tau2 T₀) c = _ := fun c => (((b1 g r).1 T₀ t1).2.2.2 M (none, c)).2.symm.trans (hCoordFactorization _)
     obtain ⟨α, a1, a2⟩ := (base_ad_cube_mul_vec g r).2.2.2.2.2.2 c hRelation3.red.2 T₀ t1
     obtain ⟨-, -, ⟨γ, a3⟩, hMulLeftLe⟩ := arithmetic_action_domain_and_fiber routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec a1 t1
     obtain ⟨hCompLeft, hCompRight⟩ := (hComp11 g γ (tau2 T₀)).2 M c 𝒯 k hRelation3.base hRelation3.grading_rep.1 ⟨t1.2, ‹_›,

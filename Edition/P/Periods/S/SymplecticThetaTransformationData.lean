@@ -20,6 +20,6 @@ structure ShiftCompatibleCorrespondence (ν : Type) [Fintype ν] where
 
 def ShiftCompatibleCorrespondence.IsThetaTransformation (T : ShiftCompatibleCorrespondence ν) (Ω W : Matrix ν ν ℂ) (κ : ℂ) : Prop :=
   κ ≠ 0 ∧ (∃ A : Matrix ν ν ℂ, A.det ^ 4 = κ ^ 8 ∧ ∀ a, remaining_condition W (T.map a) = A *ᵥ remaining_condition Ω a) ∧
-    ∀ a, thetaChar Ω a = κ * translateWitt 1 (torsion_of_smooth_case 2 T.cellsFromWires) (thetaChar W) (T.map a)
+    ∀ a, thetaChar Ω a = κ * translateWitt 1 (scaledShiftPoint 2 T.cellsFromWires) (thetaChar W) (T.map a)
 
 end PeriodLatticeRealization

@@ -43,7 +43,7 @@ theorem exp_mulVec_sub_mem (e : ExponentVector L y g) (W : Submodule K (Vec2 n K
   | succ i q => rw [pow_succ' _ i, ← mulVec_mulVec]; exact s _ q
 theorem exp_mulVec_of_ad_sq_zero (e : ExponentVector L y g) (p : ad L K y *ᵥ ad L K y *ᵥ z = 0) : g.1 *ᵥ z = z + ad L K y *ᵥ z :=
   sub_eq_zero.1 (exp_mulVec_sub_mem e ⊥ (fun w m => by rw [m]; exact mulVec_zero _) p)
-theorem exp_fixes_of_ad_zero (e : ExponentVector L y g) (p : ad L K y *ᵥ z = 0) : g ∈ smul_up_eq_self z := mem_stabilizer_iff3.2 (by rw [exp_mulVec_of_ad_sq_zero e (by rw [p, mulVec_zero]), p, add_zero])
+theorem exp_fixes_of_ad_zero (e : ExponentVector L y g) (p : ad L K y *ᵥ z = 0) : g ∈ vecStabilizer z := mem_stabilizer_iff3.2 (by rw [exp_mulVec_of_ad_sq_zero e (by rw [p, mulVec_zero]), p, add_zero])
 theorem exponent_unique (e : ExponentVector L y g) (e' : ExponentVector L y g') : g = g' := Units.ext (e.2.trans e'.2.symm)
 theorem exponentVector_add (e : ExponentVector L y g) (e' : ExponentVector L y' g') (p : ad L K y *ᵥ y' = 0) : ExponentVector L (y + y') (g * g') := by
   have : Commute (ad L K y) (ad L K y') := sub_eq_zero.1 (by rw [← ad_bracket_eq_commutator, p, ad_zero])
@@ -59,9 +59,9 @@ theorem exists_exp_oneParameter (p : IsNilpotent (ad L K y)) : ∃ X : K → GL 
   have := exponentVector_add (hX s') (hX (s - s')) (by rw [ad_smul, smul_mulVec, mulVec_smul, ad_mulVec_self, smul_zero, smul_zero])
   rwa [← add_smul, add_sub_cancel] at this
 omit [CharZero K]
-theorem commute_ad_of_fixes (a : g ∈ G L K) (f : g ∈ smul_up_eq_self h) : g.1 * ad L K h = ad L K h * g.1 := by rw [(mem_G_iff.1 a).1, mem_stabilizer_iff3.1 f]
-theorem mem_filtered_of_congruence_fixed (p : 0 ≤ r) (a : g ∈ congruenceSubgroup3 L v r) (f : g ∈ smul_up_eq_self h) : g ∈ filtrationApproxSubgroup L v h r' := by
-  have k : ∀ g ∈ congruenceSubgroup3 L v r, g ∈ smul_up_eq_self h → RationalPeriodMap v 1 g.1 ∧ ∀ i, ∀ x ∈ lo L h i, ∀ s, 0 ≤ s → logT v s x → ∃ y ∈ lo L h i, logT v s y ∧
+theorem commute_ad_of_fixes (a : g ∈ G L K) (f : g ∈ vecStabilizer h) : g.1 * ad L K h = ad L K h * g.1 := by rw [(mem_G_iff.1 a).1, mem_stabilizer_iff3.1 f]
+theorem mem_filtered_of_congruence_fixed (p : 0 ≤ r) (a : g ∈ congruenceSubgroup3 L v r) (f : g ∈ vecStabilizer h) : g ∈ filtrationApproxSubgroup L v h r' := by
+  have k : ∀ g ∈ congruenceSubgroup3 L v r, g ∈ vecStabilizer h → RationalPeriodMap v 1 g.1 ∧ ∀ i, ∀ x ∈ lo L h i, ∀ s, 0 ≤ s → logT v s x → ∃ y ∈ lo L h i, logT v s y ∧
       logT v (|r'| * s) (g.1 *ᵥ x - y) := fun g a f => have := ((mem_width_iff p).1 a).2.1.1
     ⟨this, fun i x m s q u => ⟨_, mulVec_mem_lowerFilt_of_intertwine (commute_ad_of_fixes a.1 f) m, one_mul s ▸ this.mul_vec_eq_of_cm_fixed_torsion u one_pos.le q, fun j => by simp; positivity⟩⟩
   exact ⟨k g a f, k _ (inv_mem a) (inv_mem f)⟩
@@ -108,8 +108,8 @@ theorem inv_pow_le_norm_of_dvd_factorial {k : ℕ} (h : k ≤ 3) (j : ℕ) (m : 
     (mul_le_of_le_one_right ((padicVal l).ν.nonneg _) (val_natCast_le_one3 _ i)) (by positivity)))
 include d in
 theorem hLower8 {k : ℕ} (h : β ≤ k) : congruenceSubgroup3 L (padicVal l) (l ^ k)⁻¹ ≤ ProductExpansionNormBounds L l := width_mono2 (by positivity) ((prime_pow_inv_anti h).trans (inv_pow_le_norm_of_dvd_factorial d le_rfl 3 ⟨2, rfl⟩))
-theorem exponent_mem_centralizers (e : ExponentVector L y g) (m : d.e *ᵥ y = y) : g ∈ genericFiberMap {d.e, w.1} ∧ g ∈ smul_up_eq_self (d.x - d.e *ᵥ d.x) ∧ g ∈ smul_up_eq_self d.h' ∧
-    (y ∈ wt L d.h 0 → g ∈ smul_up_eq_self d.h ∧ g ∈ genericFiberMap {δ.1, w.1}) := by
+theorem exponent_mem_centralizers (e : ExponentVector L y g) (m : d.e *ᵥ y = y) : g ∈ genericFiberMap {d.e, w.1} ∧ g ∈ vecStabilizer (d.x - d.e *ᵥ d.x) ∧ g ∈ vecStabilizer d.h' ∧
+    (y ∈ wt L d.h 0 → g ∈ vecStabilizer d.h ∧ g ∈ genericFiberMap {δ.1, w.1}) := by
   have k : ad L _ y * (1 - d.e₁) = 0 := by
     rw [mul_sub, ← d.cut.1, ← ad_mulVec_center_eq_mul d.cut.1, ← m, mulVec_mulVec, d.cut.2.2.1, mul_one, sub_self]
   have hWCommutesG : w.1 * g.1 = g.1 * w.1 := e.2 ▸ commute_exp_of_commute e.1 (commute_ad_of_fixes d.ww.1 (mem_stabilizer_iff3.2 (by rw [← m, mulVec_mulVec, d.ww.2.1])))
@@ -122,7 +122,7 @@ theorem exponent_mem_centralizers (e : ExponentVector L y g) (m : d.e *ᵥ y = y
     rintro _ (rfl | rfl)
     exacts [mem_centralizer_singleton_iff2.1 ((d.ww.2.2 g (mem_lieGroup_of_exponent e)).1 (ext_of_mulVec2 fun z => (mulVec_mulVec _ _ _).symm.trans
       (mem_stabilizer_iff3.1 (exp_fixes_of_ad_zero e (by rw [mulVec_mulVec, k, zero_mulVec])))) f), hWCommutesG])⟩
-theorem mem_stabilizers_of_centralizer (a : g ∈ G L ℚ_[l]) (m : g ∈ genericFiberMap {δ.1, w.1}) : g ∈ smul_up_eq_self d.h ⊓ smul_up_eq_self d.h' :=
+theorem mem_stabilizers_of_centralizer (a : g ∈ G L ℚ_[l]) (m : g ∈ genericFiberMap {δ.1, w.1}) : g ∈ vecStabilizer d.h ⊓ vecStabilizer d.h' :=
   (d.ww.2.2 g a).2.1 (mem_centralizer_singleton_iff2.2 (mem_centralizer_iff7.1 m _ (Or.inl rfl)))
 theorem inv_torus_mulVec_weight {i : ℤ} (m : y ∈ wt L d.x i) : d.t₀⁻¹.1 *ᵥ y = (l : ℚ_[l]) ^ (-(a * i)) • y := by
   rw [_root_.zpow_neg, eq_inv_smul_iff₀ (zpow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero)), ← mulVec_smul,

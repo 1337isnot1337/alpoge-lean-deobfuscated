@@ -351,7 +351,7 @@ theorem separable_relation_exists : separableRelationStatement := by
   let r : ((Fin G → ℤ) × (Fin G → ℤ)) ⊕ {m // k < noneCount m} → (Fin δ → Option (Option (Fin G))) → L :=
     Sum.elim (fun l m => ∏ j, x l (e (m j))) fun m' m => if m = m'.1 then 1 else 0
   have scale : ∀ l, ∃ c : ℂ, c ≠ 0 ∧ ∀ m : Fin δ → Option (Option (Fin G)),
-      ∏ j, q (torsion_of_smooth_case M l) (m j) = c ^ δ * z.i (∏ j, x l (e (m j))) := fun l => by
+      ∏ j, q (scaledShiftPoint M l) (m j) = c ^ δ * z.i (∏ j, x l (e (m j))) := fun l => by
     obtain ⟨c, c0, hc⟩ := hx l
     refine ⟨c, c0, fun m => ?_⟩
     simp only [q, Function.comp_apply, hc, Pi.smul_apply, smul_eq_mul, map_prod,
@@ -375,7 +375,7 @@ theorem separable_relation_exists : separableRelationStatement := by
     (by
       rintro (l | ⟨m', hm'⟩)
       · obtain ⟨c, c0, hc⟩ := scale l
-        have h := hQChart (torsion_of_smooth_case M l)
+        have h := hQChart (scaledShiftPoint M l)
         rw [hRhoSpec] at h
         simp only [map_sum, map_mul, eval_C, map_prod, eval_X] at h
         simp_rw [hc] at h
@@ -408,8 +408,8 @@ theorem separable_relation_exists : separableRelationStatement := by
         have h := congrArg z.i (v1 (Sum.inl l))
         simp only [r, Sum.elim_inl, map_sum, map_mul, map_zero] at h
         have hc' : ∀ m : Fin δ → Option (Option (Fin G)),
-            ∏ j, trivialAbelianVariety 4 z.Ω (torsion_of_smooth_case M l) (e (m j)) = c ^ δ * z.i (∏ j, x l (e (m j))) := hc
-        change ∑ m, z.i (v m) * ∏ j, trivialAbelianVariety 4 z.Ω (torsion_of_smooth_case M l) (e (m j)) = 0
+            ∏ j, trivialAbelianVariety 4 z.Ω (scaledShiftPoint M l) (e (m j)) = c ^ δ * z.i (∏ j, x l (e (m j))) := hc
+        change ∑ m, z.i (v m) * ∏ j, trivialAbelianVariety 4 z.Ω (scaledShiftPoint M l) (e (m j)) = 0
         simp_rw [hc', mul_left_comm _ (c ^ δ), ← Finset.mul_sum, h, mul_zero]) a
     simpa [formPoly, q] using this
   let algPoly : MvPolynomial (Option (Fin G)) AlgNumbers :=

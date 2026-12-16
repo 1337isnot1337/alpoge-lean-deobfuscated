@@ -79,8 +79,8 @@ structure GaloisTransferData (D D₁ : Datum2) (F : ComplexSubfield) (ε : Squar
     ∀ a, ad D₁.L ℂ (J *ᵥ a) = J * ad D.L ℂ a * J'
   rat : entriesInField F J ∧ entriesInField F J' ∧ IsIntegralWithDenom q J ∧ IsIntegralWithDenom q J' ∧ (∀ σ : ℂ ≃+* ℂ, (¬ IsRelated2 F σ (.refl ℂ) → J' * J.map σ = 0) ∧ ∃! τ, τ ∈ s ∧ IsRelated2 F σ τ) ∧
     ∑ σ ∈ s, (J * J').map σ = 1
-def shift_invariant_of_le (F : ComplexSubfield) : Prop := FiniteDimensional ℚ F ∧ ∀ z ∈ F, ∀ σ : ℂ ≃+* ℂ, σ z ∈ F ∧ star z = z
-def reductionExistsStatement : Prop := ∀ D, isIrreducibleDatum D → ∀ f, ∃ c : ℕ, ∀ (F : ComplexSubfield) [NumberField F] (ε : SquareMatrix D.n ℂ), shift_invariant_of_le F → Module.finrank ℚ F ≤ f → entriesInField F ε →
+def IsTotallyRealGaloisNumberField (F : ComplexSubfield) : Prop := FiniteDimensional ℚ F ∧ ∀ z ∈ F, ∀ σ : ℂ ≃+* ℂ, σ z ∈ F ∧ star z = z
+def reductionExistsStatement : Prop := ∀ D, isIrreducibleDatum D → ∀ f, ∃ c : ℕ, ∀ (F : ComplexSubfield) [NumberField F] (ε : SquareMatrix D.n ℂ), IsTotallyRealGaloisNumberField F → Module.finrank ℚ F ≤ f → entriesInField F ε →
   ε * ε = ε → ε ≠ 0 → ε ∈ lieCenter D.L ℂ → (∀ ω ∈ lieCenter D.L ℂ, ∃ z : ℂ, ε * ω = z • ε) → ∃ (D₁ : Datum2) (q : ℕ), D₁.n ≤ c ∧
     q ≤ ((discr F).natAbs + 2) ^ c ∧ Nonempty (GaloisTransferData D D₁ F ε q)
 section
@@ -128,7 +128,7 @@ structure BoundedReductionData {D D' : Datum2} (i : Support2 D D') (c q : ℕ) w
   mem_roots_map_of_eval_eq_zero : firstRadius i.x δ R L q ∧ firstRadius i.x' δ' R' L' q ∧ Module.finrank ℚ ↥(L ⊔ L') ≤ c
   proj2 : ProjectorTorusData D i.U i.𝔱 i.t i.e ε μ w q ∧ hScaledBound D i.U i.t ≤ i.tPrime ∧ productCoeff D.L D'.L i.e i.e' i.ψ ∧ R.BoxRow i.e ∧ R'.BoxRow i.e ∧ IsIntegralWithDenom q i.e
   pd : ∀ v : Val ℂ, v.ν (i.p * i.p') = 1 → isChartPlace D'.L R v R' c (v.ν q)⁻¹ i.e i.e' i.ψ
-  fl : shift_invariant_of_le i.F ∧ (∀ z ∈ L, star z = z → z ∈ i.F) ∧ entriesInField (L ⊓ i.F) i.e ∧ entriesInField (L ⊓ i.F) ε ∧ entriesInField (L ⊓ i.F) i.ψ ∧
+  fl : IsTotallyRealGaloisNumberField i.F ∧ (∀ z ∈ L, star z = z → z ∈ i.F) ∧ entriesInField (L ⊓ i.F) i.e ∧ entriesInField (L ⊓ i.F) ε ∧ entriesInField (L ⊓ i.F) i.ψ ∧
     (∀ (l : pairConsistencyIndicator) (v : Place2 l), ∃ s : Finset (ℂ ≃+* ℂ), s.card ≤ c ∧ ∀ σ, v.IsProductDecomp σ → ∃ τ ∈ s, IsRelated2 i.F σ τ) ∧
     ∃ (_ : NumberField i.F) (_ : NumberField ↥(L ⊔ i.F)), (discr i.F).natAbs + (discr ↥(L ⊔ i.F)).natAbs ≤ q
   un : u ∈ L ∧ u * star u = 1 ∧ IsIntegral ℤ (q * u) ∧ ∀ k, 0 < k → k ≤ 2 * c → u ^ k ≠ 1

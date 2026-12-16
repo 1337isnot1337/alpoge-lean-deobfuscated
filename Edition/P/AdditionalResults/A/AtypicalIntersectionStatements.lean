@@ -17,8 +17,8 @@ def FiniteOptimalCover : Prop := ∃ 𝒬 : Finset (Set (CoordinateFamily g)), (
     ∀ S, IsSpecialSet Γ S → S ⊆ V → ∃ Q ∈ 𝒬, S ⊆ Q
 
 def AuxiliaryPolynomialExists3 : Prop := Subvariety2 (forms2 Γ) V → ∀ S, IsLeast {S | IsSpecialSet Γ S ∧ V ⊆ S} S →
-  ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), (k : ℝ) ≤ ω ^ 2 ∧ CoordDual K k P ∧ (∃ τ ∈ V, eval (bound_of_combined_polynomial_families M τ) P ≠ 0) ∧
-    ∀ T, IsSpecialSet Γ T → T ⊆ S → dim (forms2 Γ) V + dim (forms2 Γ) T < dim (forms2 Γ) S → ∀ τ ∈ V ∩ T, eval (bound_of_combined_polynomial_families M τ) P = 0
+  ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), (k : ℝ) ≤ ω ^ 2 ∧ CoordDual K k P ∧ (∃ τ ∈ V, eval (thetaConstantAtLevel M τ) P ≠ 0) ∧
+    ∀ T, IsSpecialSet Γ T → T ⊆ S → dim (forms2 Γ) V + dim (forms2 Γ) T < dim (forms2 Γ) S → ∀ τ ∈ V ∩ T, eval (thetaConstantAtLevel M τ) P = 0
 
 def CurveOrbitFiniteness : Prop := Subvariety2 (forms2 Γ) V → dim (forms2 Γ) V = 1 → ∀ S, IsLeast {S | IsSpecialSet Γ S ∧ V ⊆ S} S →
   ∃ F : Finset (CoordinateFamily g), (F.card : ℝ) ≤ ω ∧ ↑F ⊆ V ∧ ∀ T, IsSpecialSet Γ T → T ⊆ S → dim (forms2 Γ) T + 2 ≤ dim (forms2 Γ) S →

@@ -195,7 +195,7 @@ theorem adicSpan_isLieSub : Lie.Sub D.L (projective_height_properties C k y P) :
   obtain ⟨g', h', e⟩ := h.1.inv2
   have st : ∀ b ∈ projective_height_properties C k y P, g.map P.j *ᵥ b ∈ projective_height_properties C k y P :=
     (le_iff2 (W := (projective_height_properties C k y P).comap (g.map P.j).mulVecLin)).2 fun τ c z f' w => (map_comp_mulVec3 P.j g z ▸ le_iff2.1 le_rfl _ _ _
-      ((smul_up_eq_self k).mul_mem ((smul_up_eq_self k).mul_mem f f') ((smul_up_eq_self k).inv_mem f)) ⟨(h.1.mul w.1).mul h', h.1.smooth_hypersurfaces_result.ad_mulVec_eq_conj e z ▸
+      ((fixingSubgroup k).mul_mem ((fixingSubgroup k).mul_mem f f') ((fixingSubgroup k).inv_mem f)) ⟨(h.1.mul w.1).mul h', h.1.smooth_hypersurfaces_result.ad_mulVec_eq_conj e z ▸
         conj5 w.2 e h.1.choose_spec.2.int h'.choose_spec.2.int⟩ : g.map P.j *ᵥ _ ∈ _)
   have := ((size2 l _ P.j).2.1 _ _ h.2).1.ge (Algebra.self_mem_adjoin_singleton _ _)
   generalize ad D.L _ x = X at this

@@ -17,7 +17,7 @@ open ScalarDescent (tensor2 mem_kernelImage_iff rank_eq_rank_mul_add_finrank_mee
 
 section
 variable {m m₀ : ℕ} {𝔅 : Subalgebra ℚ (SquareMatrix m₀ ℚ)} (κ : 𝔅 →ₐ[ℚ] SquareMatrix m ℚ) (a P : SquareMatrix m ℝ) {x : SquareMatrix m₀ ℝ} {y : SquareMatrix m ℝ}
-theorem eq_zero_of_forall_linearForm_map_eq_zero {n : ℕ} {y : SquareMatrix n ℝ} (h : ∀ φ : ℝ →ₗ[ℚ] ℚ, y.map φ = 0) : y = 0 := ScalarDescent.matrix_mem_of_rat_functionals ⊥ fun φ => by rw [h φ]; exact map_zero (ScalarDescent.paired_bounds_of_height_and_growth ℝ)
+theorem eq_zero_of_forall_linearForm_map_eq_zero {n : ℕ} {y : SquareMatrix n ℝ} (h : ∀ φ : ℝ →ₗ[ℚ] ℚ, y.map φ = 0) : y = 0 := ScalarDescent.matrix_mem_of_rat_functionals ⊥ fun φ => by rw [h φ]; exact map_zero (ScalarDescent.ratMatrixAlgHom ℝ)
 theorem curve_valuation_ratio_cases {π : Matrix (Fin m) (Fin m₀) ℝ} {s : Matrix (Fin m₀) (Fin m) ℝ} {ε t g g' : SquareMatrix m ℝ} {t₀ g₀ g₀' : SquareMatrix m₀ ℝ} (hOrderAux : π * s = ε)
     (isFormula_set_eq : s * ε = s) (c₁ : t * ε = ε * t) (c : t * π = π * t₀) (c₀ : t₀ * (s * π) = s * π * t₀) (a1 : s * g = g₀ * s)
     (a2 : g₀ * (1 - s * π) = 1 - s * π) (i : g * g' = 1) (i₀ : g₀' * g₀ = 1) : g₀ * t₀ * g₀' - t₀ = s * (g * t * g' - t) * π := by

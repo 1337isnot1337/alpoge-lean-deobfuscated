@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
@@ -22,10 +22,10 @@ structure SubmoduleReindexing (g : ℕ) where
   c : ℂ
   R : ℝ
   β : ℂ → Point3 g
-def SubmoduleReindexing.bounded_descent_of_flatness (a : SubmoduleReindexing g) : Prop :=
+def SubmoduleReindexing.IsAnalyticDisc (a : SubmoduleReindexing g) : Prop :=
   0 < a.R ∧ AnalyticOnNhd ℂ a.β (ball a.c a.R) ∧ Set.MapsTo a.β (ball a.c a.R) (heightSubmodule g)
 def SubmoduleReindexing.map {g' : ℕ} (f : Point3 g → Point3 g') (a : SubmoduleReindexing g) : SubmoduleReindexing g' := ⟨a.c, a.R, f ∘ a.β⟩
-def IntegralAdjoints (a b : SubmoduleReindexing g) : Prop := a.bounded_descent_of_flatness ∧ b.bounded_descent_of_flatness ∧ ‖a.c - b.c‖ ≤ min a.R b.R / 10 ∧ |a.R - b.R| ≤ ‖a.c - b.c‖ ∧
+def IntegralAdjoints (a b : SubmoduleReindexing g) : Prop := a.IsAnalyticDisc ∧ b.IsAnalyticDisc ∧ ‖a.c - b.c‖ ≤ min a.R b.R / 10 ∧ |a.R - b.R| ≤ ‖a.c - b.c‖ ∧
   Set.EqOn a.β b.β (ball a.c a.R ∩ ball b.c b.R)
 def RelChain {X : Type} (r : X → X → Prop) (k : ℕ) (a b : X) : Prop :=
   ∃ x : ℕ → X, x 0 = a ∧ x k = b ∧ ∀ i < k, r (x i) (x (i + 1))
@@ -63,9 +63,9 @@ def e2 (g : ℕ) : hNLeMul3 (g + g) ≃ hNLeMul3 g ⊕ hNLeMul3 g :=
 def blockDiagPair {R : Type} [Zero R] (a : Bool → MatrixFamily g R) : MatrixFamily (g + g) R :=
   (fromBlocks (a false) 0 0 (a true)).submatrix (e2 g) (e2 g)
 def blockDiagPoint (v : Bool → Point3 g) : Point3 (g + g) :=
-  projective_chart_result_of_embedding ((fromBlocks (sym (v false)) 0 0 (sym (v true))).submatrix finSumFinEquiv.symm finSumFinEquiv.symm)
+  upperTriangularCoords ((fromBlocks (sym (v false)) 0 0 (sym (v true))).submatrix finSumFinEquiv.symm finSumFinEquiv.symm)
 def copyIndex (j : Bool) (i : Fin g) : Fin (g + g) := finSumFinEquiv (cond j (Sum.inr i) (Sum.inl i))
-def blockComponent3 (j : Bool) (v : Point3 (g + g)) : Point3 g := projective_chart_result_of_embedding ((sym v).submatrix (copyIndex j) (copyIndex j))
+def blockComponent3 (j : Bool) (v : Point3 (g + g)) : Point3 g := upperTriangularCoords ((sym v).submatrix (copyIndex j) (copyIndex j))
 def IsBlockDiagonalFamily {d e : Type} (S : Set (ParameterFiberPair (g + g) d e)) (Γ : Subgroup (SubFamily (g + g))) (ρ : Bool → Γ →* SubFamily g) : Prop :=
   (∀ p ∈ S, ∃ v, p.2.1 = blockDiagPoint v) ∧ ∀ γ : Γ, γ.1.1 = blockDiagPair fun j => (ρ j γ).1
 

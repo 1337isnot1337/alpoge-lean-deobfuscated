@@ -20,8 +20,8 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 
 theorem exists_larger_bounded_span (x : LieAndAnalyticInputs) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c N' : ℕ} (hN : ∀ (U V : RationalSubspace D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
     (∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ c, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n) {U : RationalSubspace D.n} {y y' t} (h : D.TorsionMatrixCompatibility U y)
-    (s : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y) (w : y' ∈ D.scheme_bound_of_auxiliary_inputs U y) (p : LinearGroup.RationalSlTwoFrame D U t y') (down2 : ∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) (scaleChain : H.Small2 D y' c) :
-    ∃ V, D.TorsionMatrixCompatibility V y ∧ D.scheme_bound_of_auxiliary_inputs V y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
+    (s : D.subspaceSlice U y ⊆ D.subspaceSlice (D.partner y) y) (w : y' ∈ D.subspaceSlice U y) (p : LinearGroup.RationalSlTwoFrame D U t y') (down2 : ∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) (scaleChain : H.Small2 D y' c) :
+    ∃ V, D.TorsionMatrixCompatibility V y ∧ D.subspaceSlice V y ⊆ D.subspaceSlice (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
   obtain ⟨V, m, v0, v1, v2, v3, hVAux⟩ := scaleChain
   have h' := compatible_of_mem_slice h w
   have nm := compatible_of_admissible (admissible_minimal_subspace h.1)
@@ -115,7 +115,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
   have ad := fun (b : LayeredIndex g M) x hx => ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x hx).1
   have hSdAddFinrank : ∀ (b : LayeredIndex g M) (φ : QuasiperiodicLift S b), ∀ x ∈ b.B.X b.r, φ.toFamily2.sd x + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := fun b _ x hx =>
     (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _).1 _ x (((l1 g b.r b.B).2 _ x).1 (ad b x hx)).1 le_sup_right).2
-  have inv : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, x ∈ b.B.X b.r ∧ hFinMod (specialHull b.𝔲 x) x = hFinMod (specialHull b.𝔲 p) p ∧
+  have inv : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, x ∈ b.B.X b.r ∧ hFinMod (specialHull b.𝔲 x) x = hFinMod (specialHull b.𝔲 p) p ∧
       MixedShimura2.hFinMod (MixedShimura2.specialHull b.𝔲 x.1) x.1 = MixedShimura2.hFinMod (MixedShimura2.specialHull b.𝔲 p.1) p.1 ∧ b.B.E.sd (b.B.flipFirstBlock x) = b.B.E.sd (b.B.flipFirstBlock p) ∧
       b.B.D.sd x.2 = b.B.D.sd p.2 ∧ ∀ c, b.IsSpecial c p → b.IsSpecial c x := by
     rintro b p hp _ ⟨γ, u, δ, v, p₀, e, rfl⟩
@@ -141,8 +141,8 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
       rw [y2, hDimSplit, mul_smul, inv_smul_smul₀ s0]⟩
     exact ⟨e3.symm.trans ((congrArg (· + _) e1).trans e2), by rw [e, sd_arithmetic_action x₀ (((x₀.lv _ M).1 δ).1 d).1 theta_mem_projective_cone, (hConj S _ σ _ _ _ m1).1]⟩
   let G := fun (j : RefinementWitness b h e₂ R) (p : b.B.P b.r) (p' : (b.B.up h).P b.r) => p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧
-    ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension j.𝔮 x.1 ∧ BoxRow j.l j.ambientLie j.t x x' ∧ TaggedIndex b.𝔲 j.n j.l x
-  have lift_rel_of_analytic_coordinate_fn : ∀ c n l, R ≤ c → SizeAtMost2 l c → ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, TaggedIndex b.𝔲 n l x → ∃ j p', j.n = n ∧ j.c = Φ c ∧ G j p p' := by
+    ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension j.𝔮 x.1 ∧ BoxRow j.l j.ambientLie j.t x x' ∧ TaggedIndex b.𝔲 j.n j.l x
+  have lift_rel_of_analytic_coordinate_fn : ∀ c n l, R ≤ c → SizeAtMost2 l c → ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, TaggedIndex b.𝔲 n l x → ∃ j p', j.n = n ∧ j.c = Φ c ∧ G j p p' := by
     rintro c n l lc sz p hp x u ⟨g1, g2, hComp10, hComp11, hDecomp25⟩
     obtain ⟨𝔟, 𝔮, ambientLie, uPrime2, hAsymp, t, hBoundedPreds, hScalars, hDeltaLe, fourCoordinateTensor, hJacobianCertificate⟩ := iterated_bound_holds2 g M (lv.mono (by norm_num) le_rfl) b fb c (level_bound_mono hLevelBound lc) E' E₂ e' h e₂ h₂
       (isBoundedDatum_mono5 hPeriodData lc) (isBoundedDatum_mono5 heTwo lc) l x g1 g2 sz
@@ -168,7 +168,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
     rw [one_smul, one_smul]
     exact (congrArg₂ (fun v v' => eval (Sum.elim v v') P) e e').trans
       ((r2 p ((UniformPowerComparison j).mem _ _ r).1 p' ((UniformPowerComparison j).mem _ _ r).2.1 s s' s0 hsNeZero2).2 r P u)
-  have hThetaProportional : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, NonzeroScalarProportional (b.θ S p) (b.θ S x) := fun b p hp x u =>
+  have hThetaProportional : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, NonzeroScalarProportional (b.θ S p) (b.θ S x) := fun b p hp x u =>
     ((normExponent b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _).1).2 p hp x (inv b p hp x u).1).2 (orbit_hull_mono (Set.singleton_subset_iff.2
       (((l1 g b.r b.B).2 _ p).2 ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm p hp).2.1).1) u)
   have ptr : ∀ {κ : Type} {x y z : κ → ℂ}, NonzeroScalarProportional x y → NonzeroScalarProportional x z → NonzeroScalarProportional y z := by

@@ -69,7 +69,7 @@ theorem projection_trace_nonneg_proof : ProjectionTraceNonneg := by
   have hDetGUnit : IsUnit G.det := (isUnit_iff_isUnit_det G).mp hG.isUnit
   have hGSymm : Gᵀ = G := by rw [hGDef, transpose_mul, transpose_mul, hHSymm, transpose_transpose, Matrix.mul_assoc]
   have hInvSymm : (G⁻¹)ᵀ = G⁻¹ := by rw [transpose_nonsing_inv, hGSymm]
-  obtain ⟨P, hPDef⟩ : ∃ P, P = consequence_of_common_and_shared H B := ⟨_, rfl⟩
+  obtain ⟨P, hPDef⟩ : ∃ P, P = projectionMatrix H B := ⟨_, rfl⟩
   have hP : P = B * G⁻¹ * Bᵀ * H := by rw [hPDef, hGDef]; rfl
   rw [← hPDef]
   have hPIdempotent : P * P = P := by

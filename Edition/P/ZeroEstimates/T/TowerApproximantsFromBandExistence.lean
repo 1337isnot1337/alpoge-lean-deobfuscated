@@ -27,14 +27,14 @@ theorem exists_tower_approximation_chain (hH : BandApproximantExists) (c₁ : �
     Real.exp (Lp * g.η) ≤ ((q₀ : ℕ) : ℝ) * (1 - 1 / sc.T) → ∀ k : ℕ,
     sc.Y ^ sc.n * (g.β * sc.T) ^ (c * (sc.n + 1)) ≤ ((q₀ : ℕ) : ℝ) ^ k → ((q₀ : ℕ) : ℝ) ^ k ≤ Real.exp sc.T →
     ∃ (sc' : InfiniteDepthScaling) (L : LevelData) (G₀ e₀ ε₀ κ : ℝ)
-      (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.modulus_eq_step_mul_succ2 k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
+      (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.stepModulus k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
       (stepFamily2 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.M k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀),
       L.AdmissibleScale c₁ sc' g t G₀ e₀ ε₀ ∧ L.q₀ = q₀ ∧ L.n = t.n ∧ 2 * L.b * L.n + L.b₀ = k ∧
       sc'.T = sc.T ^ 20 ∧ sc.T ^ 8 ≤ (L.N : ℝ) ∧ (L.N : ℝ) ≤ 2 * sc.T ^ 8 ∧ sc.T ^ 20 ≤ g.β ∧
       sc'.e ≤ (sc'.T ^ 2)⁻¹ ∧ 0 ≤ κ ∧ 16 * (L.n : ℝ) * κ * sc.T ≤ 1 ∧ 40 * sc'.e * √sc'.T ≤ 1 / (2 * sc.T) ∧
       sc'.ω = sc.ω ∧ sc'.n = sc.n ∧ sc'.lo = sc.lo ∧ sc'.Y = sc.Y ∧ sc.T ≤ sc'.T ∧ sc.e ≤ sc'.e ∧ sc.G ≤ sc'.G ∧
       sc'.τ ≤ sc.τ ∧ 10 * sc'.Y ^ sc'.n ≤ sc'.τ * (L.M 0 : ℝ) ∧
-      (∀ r k (X : SampleDomain → ZMod (L.modulus_eq_step_mul_succ2 k)), Uniform2 X → norm2 ((shiftedFamily4 r k).Y X) ≤ 2 * √sc.T) ∧
+      (∀ r k (X : SampleDomain → ZMod (L.stepModulus k)), Uniform2 X → norm2 ((shiftedFamily4 r k).Y X) ≤ 2 * √sc.T) ∧
       (∀ (Γ : Type) (Z : SampleDomain → Γ), Loc Z → H Z ≤ sc.T → ∀ r k (X : SampleDomain → ZMod (L.M k)), Uniform2 X →
         -κ ≤ pairing2 (partitionValue w.A.toEquivariantModel Z) ((stepFamily2 r k).Y X)) ∧
       ∃ J' : w.VanishingWeights sc' (L.M 0) (t.trunc L.n).toBoundedStep, J'.Y = (stepFamily2 L.n 0).Y := by
@@ -111,10 +111,10 @@ theorem exists_tower_approximation_chain (hH : BandApproximantExists) (c₁ : �
       _ ≤ ((q₀ : ℕ) : ℝ) ^ m := hqm _ _ hm
   have hQPowLeExpT : ∀ m, m ≤ k → ((q₀ : ℕ) : ℝ) ^ m ≤ Real.exp sc.T := fun m hm => (hqm _ _ hm).trans hQPowLeExp
   have hbOneLeBZero : b₁ ≤ b₀ := by omega
-  have hLModBounds : ∀ j, sc.Y ^ sc.n * (g.β * sc.T ^ a) ^ cH ≤ ((L.modulus_eq_step_mul_succ2 j : ℕ) : ℝ) ∧
-      ((L.modulus_eq_step_mul_succ2 j : ℕ) : ℝ) ≤ Real.exp sc.T := by
+  have hLModBounds : ∀ j, sc.Y ^ sc.n * (g.β * sc.T ^ a) ^ cH ≤ ((L.stepModulus j : ℕ) : ℝ) ∧
+      ((L.stepModulus j : ℕ) : ℝ) ≤ Real.exp sc.T := by
     intro j
-    simp only [LevelData.modulus_eq_step_mul_succ2, Nat.cast_pow, hLLower, hLUpper, hLBound, hLogN]
+    simp only [LevelData.stepModulus, Nat.cast_pow, hLLower, hLUpper, hLBound, hLogN]
     refine ⟨hBoundLeQPow _ (by omega), hQPowLeExpT _ ?_⟩
     rw [← hk]
     have h1 : 2 * b * (t.n - j - 1) ≤ 2 * b * (t.n - 1) := Nat.mul_le_mul_left _ (by omega)
@@ -227,9 +227,9 @@ theorem exists_tower_approximation_chain (hH : BandApproximantExists) (c₁ : �
     have h3 := t.anti (Nat.zero_le i)
     have h4 : t.hConstants2 0 = t.n := rfl
     omega
-  let shiftedFamily4 : ∀ r j, w.RationalApproximantFamily sc'.ω (L.modulus_eq_step_mul_succ2 j) sc'.n (t.trunc r).toBoundedStep ((g.β * sc.T ^ a) ^ (cH + 1))
+  let shiftedFamily4 : ∀ r j, w.RationalApproximantFamily sc'.ω (L.stepModulus j) sc'.n (t.trunc r).toBoundedStep ((g.β * sc.T ^ a) ^ (cH + 1))
       ((g.β * sc.T ^ a) ^ (cH + 1)) (sc.T ^ a)⁻¹ sc'.τ (sc.T ^ a)⁻¹ :=
-    fun r j => (Classical.choice (hModBound (L.modulus_eq_step_mul_succ2 j) r (hLModBounds j).1 (hLModBounds j).2)).toRationalApproximantFamily
+    fun r j => (Classical.choice (hModBound (L.stepModulus j) r (hLModBounds j).1 (hLModBounds j).2)).toRationalApproximantFamily
   let stepFamily2 : ∀ r j, w.RationalApproximantFamily sc'.ω (L.M j) sc'.n (t.trunc r).toBoundedStep ((g.β * sc.T ^ a) ^ (cH + 1))
       ((g.β * sc.T ^ a) ^ (cH + 1)) (sc.T ^ a)⁻¹ sc'.τ (sc.T ^ a)⁻¹ :=
     fun r j => (Classical.choice (hModBound (L.M j) r (hM j).1 (hM j).2)).toRationalApproximantFamily

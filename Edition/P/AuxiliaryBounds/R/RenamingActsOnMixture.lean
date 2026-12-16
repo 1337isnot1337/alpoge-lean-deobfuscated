@@ -34,7 +34,7 @@ theorem rename_smul_mixture_eq {w : Setup2 L} {c cF : ℕ} {sc : InfiniteDepthSc
   funext α
   have hloc : Loc (residueLiftMap p (X (pos α))) := by
     obtain ⟨I, hI⟩ := hG.hNondegenerate.1
-    exact ⟨I, fun a b h => congrArg (fun z => p.1.ι (lift2 (w.right_independent_of_basis_change 1) z)) (congrFun (hI h) (pos α))⟩
+    exact ⟨I, fun a b h => congrArg (fun z => p.1.ι (lift2 (w.galoisConjugateBasis 1) z)) (congrFun (hI h) (pos α))⟩
   rw [smul_comm, smul_partitionElement k hloc]
   beta_reduce
   rw [← hk (pos α)]

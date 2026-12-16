@@ -120,8 +120,8 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
     have hCardLogM : (Fintype.card w.D : ℝ) * Real.log (G.M 0 : ℝ) ≤ sc.T :=
       le_trans (mul_le_mul_of_nonneg_left (Real.log_le_log hMZeroPos (by exact_mod_cast hMBound)) (by positivity)) hLogLt
     have hGZero := G.integerLift_reduce_level (Nat.zero_le G.n)
-    have hNondeg : Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o) := G.reduce_level_nondegenerate (Nat.zero_le G.n)
-    have hLocN0 : Loc fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o) := by
+    have hNondeg : Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o) := G.reduce_level_nondegenerate (Nat.zero_le G.n)
+    have hLocN0 : Loc fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o) := by
       obtain ⟨I, hI⟩ := hNondeg.1
       refine ⟨I, fun x y h => ?_⟩
       have e := congrArg (lift2 (w.galoisConjugateBasis 1)) (hI h)
@@ -129,12 +129,12 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
       have hy := congrFun hGZero y
       beta_reduce at hx hy e
       rw [hx, hy] at e
-      show coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 x) = coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 y)
+      show coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 x) = coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 y)
       rw [e]
-    have hHeightLe : H (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o)) ≤ sc.T := (ZeroEstimates.entropy_le_log_card hLocN0).trans hcard
+    have hHeightLe : H (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o)) ≤ sc.T := (ZeroEstimates.entropy_le_log_card hLocN0).trans hcard
     have hStep : ∀ k, 0 < k → k < G.n → ∀ τ' : L ≃ₐ[ℚ] L,
-        -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
-          ((hEval (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.hundred_le_lam k o)) :=
+        -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+          ((hEval (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.largeRecursionAtLevel k o)) :=
       fun k _ hk τ' => hUniformBound12 _ _ hLocN0 hHeightLe _ _ _ _ (G.reduce_level_nondegenerate hk.le)
     have hMain := hAL w sc sc' g p₀ τ₀ τ₁ G C' G₀ e₀ ε₀ hAdmissible hT' hN1 hN2 hβ heBound (hGLen ▸ hStepBound11) hCardLogM hGProp hEval hnorm
       N₀ hCoprime hCardLogLe hA κ hKappaPos hκ hStep
@@ -154,16 +154,16 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
     have hTransfer := gram_le_of_close_lifts w J₁ J' hc hMBound hX hX' hρ le_rfl (fun t => coordReduce (w.galoisConjugateBasis 1) N₀ t)
       (hcard.trans hScaleRelation)
     have hLift := WeightEstimates2.gram_galois_sum_partition_eq w J' hX' hNondeg (fun x => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) x))
-    have hF0 : partitionValue w.W ((fun x => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) x)) ∘ fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) =
-        partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o) := by
+    have hF0 : partitionValue w.W ((fun x => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) x)) ∘ fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) =
+        partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o) := by
       congr 1
       funext o
       have hx := congrFun hGZero o
       beta_reduce at hx
-      show coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o))) = _
+      show coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o))) = _
       rw [hx]
-    have hCoeffEq : w.sumVanishingWeights J' (fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) =
-        coneSum Finset.univ fun τ' => (hEval G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o) := by
+    have hCoeffEq : w.sumVanishingWeights J' (fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) =
+        coneSum Finset.univ fun τ' => (hEval G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o) := by
       unfold Setup2.sumVanishingWeights
       simp only [hJ']
     have hm1 : w.sumVanishingWeights J₁ X = w.sumVanishingWeights J X := by

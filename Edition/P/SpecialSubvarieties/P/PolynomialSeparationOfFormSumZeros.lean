@@ -49,7 +49,7 @@ variable {n g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 
   (h : LocalUniformizationData M (e.σ '' hermitianDomain2 D μ₀) G Φ π)
 include idealUnit fx im h₀ a y down2 gp hRelation3 b h in
 theorem eventually_separate_form_sum_zeros (he : ∀ R, ∃ h, PureShimuraBounds2.K.SupportingConsequences.SyzygyDegreeBound ℂ R h) (anchor : AnalyticUniformizationInputs) (M0 : 0 < M) {𝒯} (hFinMod : Siegel2.F.ImportedModel (B.X r) (stateAt (co M) θ) 𝒯)
-    (evalMatrix2 : Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt (co M) θ)) (relfinrank_bounds_of_orbit_card M (e.σ '' hermitianDomain2 D μ₀))) : ∀ᶠ d in atTop, ∀ f : Vec2 n ℚ → Frame2 D μ₀ → ℂ,
+    (evalMatrix2 : Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt (co M) θ)) (levelOrbit M (e.σ '' hermitianDomain2 D μ₀))) : ∀ᶠ d in atTop, ∀ f : Vec2 n ℚ → Frame2 D μ₀ → ℂ,
       (∀ χ ∈ s, IsForm2 D μ₀ Γ k χ (f χ)) → ∀ p F, IsAdaptedFrame2 D μ₀ p F → ∑ χ ∈ s, f χ F ≠ 0 → ∃ P, CoordDual Set.univ d P ∧
         eval (stateAt (co M) θ (e.σ p)) P ≠ 0 ∧ ∀ μ F, IsAdaptedFrame2 D μ₀ μ F → ∑ χ ∈ s, f χ F = 0 → eval (stateAt (co M) θ (e.σ μ)) P = 0 := by
   have X := fun μ m => h.im.2 ⟨μ, m, rfl⟩

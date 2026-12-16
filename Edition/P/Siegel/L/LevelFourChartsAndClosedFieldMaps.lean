@@ -35,20 +35,20 @@ theorem exists_conj_of_coords_eq (routing_lower_bound : GramDeterminantBounds) (
     obtain ⟨a, b, c, d⟩ := routing_lower_bound g
     rw [a, a, show intToRat (-γ.1) = -1 * intToRat γ.1 by ext; simp [intToRat], ((d _ (b γ).1).2 τ hτ).2.2 _
       (SymplecticGroup.neg_mem (one_mem _)), (c _).2]
-  replace e := (((hSum8 g).2.1 v').1.symm.trans (congrArg projective_chart_result_of_embedding e))
+  replace e := (((hSum8 g).2.1 v').1.symm.trans (congrArg upperTriangularCoords e))
   obtain c | c := b.hLiftCongr γ hγ
   · exact ⟨γ, mem_levelFourSubgroup_iff.2 ⟨hγ, fun i j => d.trans (c i j)⟩, e⟩
   · refine ⟨⟨-γ.1, SymplecticGroup.neg_mem γ.2⟩, mem_levelFourSubgroup_iff.2 ⟨(st _).2 fun τ hτ => (k τ hτ).symm ▸
-      (st γ).1 hγ τ hτ, fun i j => ?_⟩, e.trans (congrArg projective_chart_result_of_embedding (k _ h.1).symm)⟩
+      (st γ).1 hγ τ hτ, fun i j => ?_⟩, e.trans (congrArg upperTriangularCoords (k _ h.1).symm)⟩
     have := (d.trans (c i j)).neg_right
     rwa [← Matrix.neg_apply, sub_neg_eq_add, neg_add'] at this
 
 theorem chart_mem_and_coords (hSum8 : AnalyticUniformization.hLambdaBounds) {c₀ : LayeredIndex g M} {T : Finset (LayeredIndex g M)} (hT : T.card = 4 ^ g) {τ} (h : τ ∈ siegelProof g)
-    (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) {x} (e : valueRatio M c₀ τ = x) (hx : ∀ c ∈ T, x c ≠ 0) :
-    projective_chart_result_of_embedding τ ∈ SampleDomain M c₀ T ∧ thetaCoordinates3 M c₀ T (projective_chart_result_of_embedding τ) = fun o => o.elim (∏ c ∈ T, x c)⁻¹ x := by
+    (h0 : thetaConstantAtLevel M τ c₀ ≠ 0) {x} (e : valueRatio M c₀ τ = x) (hx : ∀ c ∈ T, x c ≠ 0) :
+    upperTriangularCoords τ ∈ SampleDomain M c₀ T ∧ thetaCoordinates3 M c₀ T (upperTriangularCoords τ) = fun o => o.elim (∏ c ∈ T, x c)⁻¹ x := by
   have s := (hSum8 g).1 τ h
   subst e
-  refine ⟨⟨show sym (projective_chart_result_of_embedding τ) ∈ siegelProof g from s.symm ▸ h, s.symm ▸ h0, s.symm ▸ Finset.prod_ne_zero_iff.2 fun c hc =>
+  refine ⟨⟨show sym (upperTriangularCoords τ) ∈ siegelProof g from s.symm ▸ h, s.symm ▸ h0, s.symm ▸ Finset.prod_ne_zero_iff.2 fun c hc =>
     (div_ne_zero_iff.1 (hx c hc)).1⟩, funext fun o => ?_⟩
   simp only [thetaCoordinates3, s, valueRatio, ratIndicator, Finset.prod_div_distrib, Finset.prod_const, hT, inv_div]
 
@@ -210,7 +210,7 @@ theorem exists_pow_eval_lower_bound (routing_lower_bound : GramDeterminantBounds
     exact e ▸ ((hLast11 v).2 fun j => (h j).2.2.1.1).1
   · obtain ⟨v, e, h⟩ := sub p hp
     have := fun j => ((hAuxInput12 g (v j)).2 _ (((intCast_mulVec_eq j).mem _ (h j)).2 _ (hImageEq j (Subgroup.inclusion g1 γ)))).2.1
-    simp only [zilber_pink_main, special_closure_of_analytic_curve, actFiber, e, ((hLast11 v).2 fun j => (h j).2.2.1.1).2.2.1 γ.1 _ (r2 (Subgroup.inclusion g1 γ)),
+    simp only [zilber_pink_main, symTrueBlock, actFiber, e, ((hLast11 v).2 fun j => (h j).2.2.1.1).2.2.1 γ.1 _ (r2 (Subgroup.inclusion g1 γ)),
       (hLast11 _).1]
     exact ⟨this false, this true⟩
   · obtain ⟨f1, f2, -⟩ := d1 g
@@ -239,7 +239,7 @@ theorem exists_pow_eval_lower_bound (routing_lower_bound : GramDeterminantBounds
       ⟨f2 (h1 (h true).1) _ (b.root _ (h true).2.1), q.1, hq⟩, this⟩⟩
   · obtain ⟨v, e, h⟩ := sub p hp
     refine ⟨?_, (hD _ (h true).2.1).2⟩
-    simp only [zilber_pink_main, special_closure_of_analytic_curve, e, (hLast11 _).1]
+    simp only [zilber_pink_main, symTrueBlock, e, (hLast11 _).1]
     exact ⟨(h _).2.2.1.1, (h _).2.2.1.1, (h _).2.2.1.2.1, (h _).2.2.1.2.1, (hD _ (h true).2.1).1, fun c =>
       ⟨(congrFun (h false).2.2.2 (some c)).symm, (congrFun (h true).2.2.2 (some c)).symm⟩⟩
 
@@ -259,7 +259,7 @@ theorem cast_val_of_dvd (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
     Nat.pow_le_pow_right (by omega)
   have a1 := coord_mem_integralClosure D.mod
   have hEightMSqPos : 0 < 8 * M ^ 2 := by have := lv.1; positivity
-  have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (cond j τ' τ) c₀ ≠ 0 ∧
+  have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ thetaConstantAtLevel M (cond j τ' τ) c₀ ≠ 0 ∧
       valueRatio M c₀ (cond j τ' τ) = fun c => S (cond j I.u' I.u c) := fun j => j.rec
     ⟨D.loc.1, D.loc.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).1.symm⟩
     ⟨D.loc.2.1, D.loc.2.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).2.symm⟩
@@ -319,9 +319,9 @@ theorem cast_val_of_dvd (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
       rw [Fintype.card_option, Fintype.card_fin, pow_add _ (n + 2)]
       exact Nat.mul_le_mul_right _ (Nat.lt_pow_self hDTwo).le) (hPowMono (Nat.le_add_right _ _))))
     ((p1 _ J _ _ hScalarsFormula).1.trans (hPowMono (by omega))) theta_structure_properties hDegLe27 (hPowMono (by rw [Fintype.card_fin]; omega)) hGaloisDiff b
-    (fun p hp => ⟨hp.1.trans hLocCondition, hp.2⟩) intCast_mulVec_eq (v₀ := fun j => projective_chart_result_of_embedding (cond j τ' τ)) (s₀ := S) fun j =>
+    (fun p hp => ⟨hp.1.trans hLocCondition, hp.2⟩) intCast_mulVec_eq (v₀ := fun j => upperTriangularCoords (cond j τ' τ)) (s₀ := S) fun j =>
       ⟨p1', ⟨rfl, p0⟩, chart_mem_and_coords hSum8 hTZeroMem.1 (hCondTauProperties j).1 (hCondTauProperties j).2.1 (hCondTauProperties j).2.2 (n0 _ p0 p1' j)⟩
-  have hLast11 := ((d2 g).2.2.2 fun j => projective_chart_result_of_embedding (cond j τ' τ)).1
+  have hLast11 := ((d2 g).2.2.2 fun j => upperTriangularCoords (cond j τ' τ)).1
   exact ⟨J, 𝒮, Γ, ρ, h1, _, h2, rfl, (congrArg sym (hLast11 false)).trans ((hSum8 g).1 τ D.loc.1),
     (congrArg sym (hLast11 true)).trans ((hSum8 g).1 τ' D.loc.2.1), rfl⟩
 

@@ -128,7 +128,7 @@ theorem GaloisThetaTransport.galois_exp_pairing (h : GaloisThetaTransport Ω σ 
   linear_combination -k * h1 + hn'
 
 def IsTranslationBound (Ω : Matrix ι ι ℤ) (J' : Matrix ι ι ℝ) (σ : ℂ ≃+* ℂ) (u : ℕ → Matrix ι ι ℤ) (f : (ι → ℂ) → ℂ) : Prop :=
-  ∃ f' ∈ first_height_le_second_height Ω J', ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N N' : ℕ, N₀ ∣ N → 0 < N' → 2 * N ^ 2 ∣ N' → ∀ y, (N : ℂ) • y ∈ integerLattice4 ι →
+  ∃ f' ∈ polarizedHolomorphicSubmodule Ω J', ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N N' : ℕ, N₀ ∣ N → 0 < N' → 2 * N ^ 2 ∣ N' → ∀ y, (N : ℂ) • y ∈ integerLattice4 ι →
     σ (f y) = f' (hMem8 (u N') *ᵥ y) ∧ ∀ v ∈ integerLattice4 ι, f' (y + (2 * N : ℂ) • v) = f' y
 theorem GaloisThetaTransport.isTranslationBound_translate (h : GaloisThetaTransport Ω σ Θ thetaTwo2 u) (D : ActionCompatibilityData Ω χ' J' thetaTwo2) {x : ι → ℂ} (hx : IsTorsionPoint x) :
     IsTranslationBound Ω J' σ u (L Ω x Θ) := by

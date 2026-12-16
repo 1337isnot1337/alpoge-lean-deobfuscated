@@ -50,11 +50,11 @@ private theorem growth_le_scaled_growth {G : ℝ} (hOneLeCardD3 : (1 : ℝ) ≤ 
 theorem Setup2.VanishingWeights.dist_transvection_box_partition_le {q : ℕ} [NeZero q] {a : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc β q a)
     (hc : w.supportedSet ≤ sc.T) {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) {Δ : Type} [Fintype Δ] {Z : SampleDomain → Δ} (hDataZ : Loc Z)
     (hXZ : Indep X Z) (hH : H Z ≤ sc.G) (integerShift : Δ → 𝓞 L)
-    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change β) (integerShift c) ≤ sc.τ * q / 4) :
+    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis β) (integerShift c) ≤ sc.τ * q / 4) :
     dist (J.Y (w.shiftByIntegralVector β X (integerShift ∘ Z)) ⊞₂ partitionValue w.W Z) (J.Y X ⊞₂ partitionValue w.W Z) ≤ 50 * sc.e := by
   have hω : w.Support2 sc.ω := J.supported4
   have hX' : Uniform2 (w.shiftByIntegralVector β X (integerShift ∘ Z)) :=
-    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) q (integerShift c))).1
+    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) q (integerShift c))).1
   have hτ : 0 < sc.τ := sc.eps_pos
   have hQNonneg2 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   have hOneLeCardD3 : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
@@ -77,9 +77,9 @@ theorem Setup2.VanishingWeights.dist_transvection_box_partition_le {q : ℕ} [Ne
       have hYPowLeCardMul : sc.Y ^ sc.n ≤ (Fintype.card w.D : ℝ) * sc.Y ^ sc.n :=
         le_mul_of_one_le_left (le_trans (by positivity) hPPowLeYPow) hOneLeCardD3
       linarith only [hPPowLeYPow, J.hat, hYPowLeCardMul]
-    have hEApprox : w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) := ⟨hECondition2, by linarith⟩
+    have hEApprox : w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis β) (X o)) := ⟨hECondition2, by linarith⟩
     have hSumApprox : w.nearResidues P sc.n sc.τ (fun o => E o + w.primePowerReduction P sc.n (integerShift (Z o)))
-        (fun o => lift2 (w.right_independent_of_basis_change β) (w.shiftByIntegralVector β X (integerShift ∘ Z) o)) := by
+        (fun o => lift2 (w.galoisConjugateBasis β) (w.shiftByIntegralVector β X (integerShift ∘ Z) o)) := by
       refine ⟨(Indep.shearMatrix hECondition2 hIndepPairZ fun c => Equiv.addRight (w.primePowerReduction P sc.n (integerShift c))).1, ?_⟩
       have h4 : sc.τ * q / 4 / q = sc.τ / 4 := by field_simp
       linarith
@@ -128,7 +128,7 @@ theorem Setup2.VanishingWeights.dist_transvection_box_weights_le {q q' : ℕ} [N
   have hω : w.Support2 sc.ω := J.supported4
   obtain ⟨hX, hY, hIndepXY⟩ := nondegenerate_pair_iff.1 hXY
   have hX' : Uniform2 (w.shiftByIntegralVector β X (w.galoisIntegerLift β Y')) :=
-    (Indep.shearMatrix hX hIndepXY fun c => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) q (lift2 (w.right_independent_of_basis_change β) c))).1
+    (Indep.shearMatrix hX hIndepXY fun c => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) q (lift2 (w.galoisConjugateBasis β) c))).1
   have hτ : 0 < sc.τ := sc.eps_pos
   have hQNonneg2 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   have hqPrimePos : (0 : ℝ) < q' := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q')
@@ -191,12 +191,12 @@ theorem Setup2.VanishingWeights.dist_transvection_box_weights_le {q q' : ℕ} [N
 theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ} [NeZero q] {a : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc β q a)
     (hc : w.supportedSet ≤ sc.T) {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) {Δ : Type} [Fintype Δ] {Z : SampleDomain → Δ} (hDataZ : Loc Z)
     (hXZ : Indep X Z) (hH : H Z ≤ sc.G) (integerShift : Δ → 𝓞 L) {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4)
-    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change β) (integerShift c) ≤ τ₀ * q) :
+    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis β) (integerShift c) ≤ τ₀ * q) :
     dist (J.Y (w.shiftByIntegralVector β X (integerShift ∘ Z)) ⊞₂ partitionValue w.W Z) (J.Y X ⊞₂ partitionValue w.W Z) ≤
       50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   have hω : w.Support2 sc.ω := J.supported4
   have hX' : Uniform2 (w.shiftByIntegralVector β X (integerShift ∘ Z)) :=
-    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) q (integerShift c))).1
+    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) q (integerShift c))).1
   have hτ : 0 < sc.τ := sc.eps_pos
   have hQNonneg2 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   have hOneLeCardD3 : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index

@@ -84,7 +84,7 @@ theorem sub2 (φ : A → κ → ℂ) {φ' : A → κ' → ℂ} {ψ : A → ι �
 theorem eval_eq_sum_coeff_mul_monomial (y : κ → ℂ) (P : MvPolynomial κ ℂ) : eval y P = ∑ d ∈ P.support, P.coeff d * normExponent y d := eval_eq _ _
 
 theorem closed_theta_of_closed_coordinates (l : MixedShimura2.auxiliaryForms) (b1 : MixedShimura2.hBOne) {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} (D : MixedShimura2.AsympMonotone g r M 𝔲) (t : A → CoordinateFamily (g + r)) {ψ : A → ι → ℂ}
-    (ht : ∀ p ∈ X, t p ∈ MixedShimura2.siegelBlockMatrices g r ∧ ψ p ≠ 0) (st : ∀ p ∈ W, ∀ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) (t p), ∃ q ∈ W, t q = T ∧ ψ q = ψ p)
+    (ht : ∀ p ∈ X, t p ∈ MixedShimura2.siegelBlockMatrices g r ∧ ψ p ≠ 0) (st : ∀ p ∈ W, ∀ T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) (t p), ∃ q ∈ W, t q = T ∧ ψ q = ψ p)
     (c : Closed2 X (coordForm fun p => htPos2 (MixedShimura2.co M (t p)) (ψ p)) W) : Closed2 X (coordForm fun p => htPos2 (D.θ (t p)) (ψ p)) W := by
   classical
   obtain ⟨s, c⟩ := closed_iff2.1 c

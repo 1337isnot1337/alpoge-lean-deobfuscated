@@ -140,7 +140,7 @@ theorem level_three_domain_irreducible (al : PureShimura2.ThetaAlgebraicityFromT
     Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm (C.θ 3)) D.X := by
   obtain ⟨B, -⟩ := C.base 3 (by norm_num) (by norm_num)
   have x0 : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have e : relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X := by
+  have e : orbitSet (D.level2 3) (D.subspaceSlice ⊤ D.y₀) = D.X := by
     refine Set.Subset.antisymm ?_ fun x h => PureShimura2.PrimeFiltrationFamily.subset_arithmetic_saturation _ _ ⟨h, PureShimura2.L.mem_realSpan_top⟩
     rintro _ ⟨γ, a, x, b, rfl⟩
     exact PureShimura2.PrimeFiltrationFamily.arithmetic_action_mem_domain (((lv D 3).1 γ).1 a).1 b.1

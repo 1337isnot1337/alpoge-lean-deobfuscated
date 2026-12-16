@@ -162,7 +162,7 @@ theorem coord_eq_iff {q : ℕ} (hq : 2 ≤ q) (l : ℕ) (x y : SampleDomain) :
 
 theorem pair_expansion_agree_off_of_base_images {g : LinearGroup p j} {m m' : ℕ} (hm : 2 ≤ m ∧ 2 ≤ m') (h₀ : basisImage g m = basisVector 0)
     (h₁ : basisImage g m' = basisVector 1) (h : ∀ l, l ≠ 0 → l ≠ 1 → l ≠ m → l ≠ m' → basisImage g l = basisVector l) :
-    (pairExpansion g 0 1).cast_val_of_dvd = agreeOff (pairDigitIndices p j m m') := by
+    (pairExpansion g 0 1).offBlockPartition = agreeOff (pairDigitIndices p j m m') := by
   obtain ⟨d, hd⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
   set σ := (rho2 _ evenEmbedding g).1.symm
   have hSigmaFixesOutside : ∀ n, (∀ l, evenDigitIndex p j l ≠ n) → ∀ z, σ z n = z n := fun n hn z =>

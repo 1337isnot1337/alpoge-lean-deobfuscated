@@ -15,7 +15,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.P hiding affineLineGrading
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
   {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n}
 
@@ -58,8 +58,8 @@ theorem exists_number_field_fixing (is : Is o 1 C 3 m) (r : m.CoordinatesIn AlgN
   simpa only [GroupAction2, rational_action_one, Matrix.one_mul, Matrix.mul_one] using
     h σ y y' u (f _ (IntermediateField.subset_adjoin _ _ ⟨none, rfl⟩)) n (C.wf _ _ _ _ n).2.2.1
 def CombinedMaskIndex (C : D.ThetaFamilyData) (o : TorsionExponents T D) (m : T.termModel) (v : Place2 p) : Prop := ∀ σ y y' u Ψ (N : ℕ) j A, C.GaloisCompatibleData σ y y' u → sameValueAt 3 (u 3) 1 →
-  GroupAction2 C o m 3 σ u Ψ → N.Coprime p → Enumerates2 v o (3 * N) j A → (∀ f, Ψ f ∈ T.perm_apply_eq_of_fixes_torsion A ↔ f ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ ∀ d ∈ m.Γ, ∀ d' ∈ m.Γ,
-    (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, Ψ (T.ρ d f) = T.ρ d' (Ψ f)) → IsRelated2 v N j (queryKey (u (N * p ^ j)) * o.mat d) (o.mat d' * queryKey (u (N * p ^ j)))
+  GroupAction2 C o m 3 σ u Ψ → N.Coprime p → Enumerates2 v o (3 * N) j A → (∀ f, Ψ f ∈ T.fixedPoints A ↔ f ∈ T.fixedPoints A) ∧ ∀ d ∈ m.Γ, ∀ d' ∈ m.Γ,
+    (∀ f ∈ T.fixedPoints A, Ψ (T.ρ d f) = T.ρ d' (Ψ f)) → IsRelated2 v N j (queryKey (u (N * p ^ j)) * o.mat d) (o.mat d' * queryKey (u (N * p ^ j)))
 section
 variable (P : KernelProjector D E) (i : IsEquivariantProjection v E)
 include P i

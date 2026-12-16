@@ -41,15 +41,15 @@ theorem lie_domain_cover_of_algebraicity (p2 : BinaryPolynomial2) (lv : F.Canoni
   refine ⟨⟨by rintro _ ⟨U, y, o, rfl⟩; exact hAlgCondition U y o, fun W w => ?_⟩, fun W 𝒞 w => subset_member_of_countable_cover p2 b.model w⟩
   have hWSubset5 : W ⊆ D.X := by obtain ⟨⟨T, -, rfl⟩, -⟩ := w; exact fun _ h => h.1
   obtain ⟨y₁, h₁⟩ := w.2.1
-  have ex : ∃ m, ∃ U y, D.TorsionMatrixCompatibility U y ∧ W ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) ∧ D.hFinMod U y = m :=
+  have ex : ∃ m, ∃ U y, D.TorsionMatrixCompatibility U y ∧ W ⊆ orbitSet (D.level2 M) (D.subspaceSlice U y) ∧ D.hFinMod U y = m :=
     ⟨_, ⊤, y₁, ⟨hWSubset5 h₁, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩, fun v h => subset_arithmetic_saturation _ _ ⟨hWSubset5 h, L.mem_realSpan_top⟩, rfl⟩
   obtain ⟨U, y, o, s, e⟩ := Nat.find_spec ex
   refine ⟨_, ⟨⟨U, y, o, rfl⟩, s⟩, ?_⟩
   rintro _ ⟨⟨U', y', o', rfl⟩, s'⟩
   have : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))
   have : Countable (IntGL D.n) := Units.val_injective.countable
-  have k : ∀ γ ∈ D.level2 M, ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y', ∃ V ≤ U, D.TorsionMatrixCompatibility V x ∧
-      D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y' = D.scheme_bound_of_auxiliary_inputs V x := fun γ h x hx => by
+  have k : ∀ γ ∈ D.level2 M, ∀ x ∈ D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y', ∃ V ≤ U, D.TorsionMatrixCompatibility V x ∧
+      D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y' = D.subspaceSlice V x := fun γ h x hx => by
     obtain ⟨t1, t2, -⟩ := translateWitt lv map_arithmeticAction2 (((lv D M).1 γ).1 h).1 o'
     rw [t2] at hx ⊢
     refine ⟨_, inf_le_left, L.compatible_inf ((energyBounds D U y o).1 x hx.1).1 ((energyBounds D _ _ t1).1 x hx.2).1, ?_⟩
@@ -57,14 +57,14 @@ theorem lie_domain_cover_of_algebraicity (p2 : BinaryPolynomial2) (lv : F.Canoni
     exact Set.ext fun v => ⟨fun a => ⟨a.1.1, L.realSpan_inf.ge ⟨a.1.2, a.2.2⟩⟩,
       fun a => ⟨⟨a.1, (L.realSpan_inf.le a.2).1⟩, a.1, (L.realSpan_inf.le a.2).2⟩⟩
   obtain ⟨_, ⟨γ, ⟨h, x, hx⟩, rfl⟩, c⟩ := subset_member_of_countable_cover p2 b.model w ((Set.to_countable
-    {γ ∈ D.level2 M | (D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y').Nonempty}).image
-      fun γ => relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y')) (by
+    {γ ∈ D.level2 M | (D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y').Nonempty}).image
+      fun γ => orbitSet (D.level2 M) (D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y')) (by
     rintro _ ⟨γ, ⟨h, x, hx⟩, rfl⟩
     obtain ⟨V, -, a, d⟩ := k γ h x hx
     simp only [d]; exact (hAlgCondition V x a).1) fun v hWitness => by
     obtain ⟨δ, a, x, hx, rfl⟩ := s hWitness
     obtain ⟨δ', a', x', hx', f⟩ := s' hWitness
-    have m : x ∈ D.scheme_bound_of_auxiliary_inputs U y ∩ act2 (δ⁻¹ * δ') '' D.scheme_bound_of_auxiliary_inputs U' y' :=
+    have m : x ∈ D.subspaceSlice U y ∩ act2 (δ⁻¹ * δ') '' D.subspaceSlice U' y' :=
       ⟨hx, x', hx', by rw [arithmeticAction_mul_apply, ← f, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply]⟩
     exact ⟨_, ⟨δ⁻¹ * δ', ⟨mul_mem (inv_mem a) a', x, m⟩, rfl⟩, δ, a, x, m, rfl⟩
   obtain ⟨V, le, a, d⟩ := k γ h x hx

@@ -20,17 +20,17 @@ open AuxiliaryTheory AuxiliaryTheory.LocalModels
 
 theorem exists_weights_padicVal_le_defect {A : ArithmeticModel} {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2)
     (hoff : E.IsAdapted (intPairToRat p)) {e : ℕ} (he₁ : 1 ≤ e) (he : e ≤ 2 * E.degree2) :
-    ∃ c : Fin k → ℝ, (∀ v, 0 ≤ c v) ∧ ∑ v, c v = FiniteRankModel.size2 (E.product_le_saturatedFamily e e) - FiniteRankModel.size2 (E.product_le_sections e) ∧
+    ∃ c : Fin k → ℝ, (∀ v, 0 ≤ c v) ∧ ∑ v, c v = FiniteRankModel.size2 (E.shiftPreimageFamily e e) - FiniteRankModel.size2 (E.sectionSubmodule e) ∧
       ∀ ℓ : Nat.Primes, ENNReal.ofReal (∑ v, (padicValInt ℓ (E.u v p) : ℝ) * c v) ≤
-        A.localMapDefect ℓ (evalRow p e) (E.product_le_sections e) := by
+        A.localMapDefect ℓ (evalRow p e) (E.sectionSubmodule e) := by
   classical
   obtain ⟨d, rfl⟩ : ∃ d, e = d + 1 := ⟨e - 1, by omega⟩
   have key : ∀ m : Multiset (Fin k), ∃ c : Fin k → ℝ, (∀ v, 0 ≤ c v) ∧
-      ∑ v, c v = FiniteRankModel.size2 (formSpan2 E.toData2 (d + 1) m (d + 1)) - FiniteRankModel.size2 (E.product_le_sections (d + 1)) ∧
-      E.product_le_sections (d + 1) ≤ formSpan2 E.toData2 (d + 1) m (d + 1) ∧
+      ∑ v, c v = FiniteRankModel.size2 (formSpan2 E.toData2 (d + 1) m (d + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (d + 1)) ∧
+      E.sectionSubmodule (d + 1) ≤ formSpan2 E.toData2 (d + 1) m (d + 1) ∧
       ∀ ℓ : Nat.Primes, ENNReal.ofReal (∑ v, (padicValInt ℓ (E.u v p) : ℝ) * c v) ≤
         (A.pl ℓ).T.rel ((A.placeImage ℓ (formSpan2 E.toData2 (d + 1) m (d + 1))).map (evalRow p (d + 1)))
-          ((A.placeImage ℓ (E.product_le_sections (d + 1))).map (evalRow p (d + 1))) := by
+          ((A.placeImage ℓ (E.sectionSubmodule (d + 1))).map (evalRow p (d + 1))) := by
     intro m
     induction m using Multiset.induction_on with
     | empty =>
@@ -72,9 +72,9 @@ theorem exists_weights_padicVal_le_defect {A : ArithmeticModel} {k : ℕ} (E : A
   refine ⟨c, hc0, hcs, fun ℓ => (hrel ℓ).trans ?_⟩
   unfold ArithmeticModel.localMapDefect
   apply MeasuredSystem.rel_mono_left (A.pl ℓ).T.toMeasuredSystem
-  calc (A.placeImage ℓ (E.product_le_saturatedFamily (d + 1) (d + 1))).map (evalRow p (d + 1))
-      ≤ A.placeImage ℓ ((E.product_le_saturatedFamily (d + 1) (d + 1)).map (intMatrixCast ℚ (evalRow p (d + 1)))) := A.map_frobenius_lift2 ℓ _ _
-    _ = A.placeImage ℓ ((E.product_le_sections (d + 1)).map (intMatrixCast ℚ (evalRow p (d + 1)))) := by
+  calc (A.placeImage ℓ (E.shiftPreimageFamily (d + 1) (d + 1))).map (evalRow p (d + 1))
+      ≤ A.placeImage ℓ ((E.shiftPreimageFamily (d + 1) (d + 1)).map (intMatrixCast ℚ (evalRow p (d + 1)))) := A.map_frobenius_lift2 ℓ _ _
+    _ = A.placeImage ℓ ((E.sectionSubmodule (d + 1)).map (intMatrixCast ℚ (evalRow p (d + 1)))) := by
       rw [IntegralEvaluation.cast_evalRow_rat, ← E.eval_generatedFamily_eq_diagonal (d + 1) hoff.1, E.eval_generatedFamily_off_support (d + 1) hoff]
 
 end ZeroEstimates

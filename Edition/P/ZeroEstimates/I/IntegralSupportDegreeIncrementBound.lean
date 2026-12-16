@@ -130,17 +130,17 @@ theorem support_degree_increment_lower_bound (d : DegreeTheory A) (hk : 1 ≤ k)
   rw [hSpec] at hrel
   have hcard : Fintype.card (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) = 2 * ∑ v, s v + 1 + ∑ v, s v := by
     simp [Fintype.card_sum, Fintype.card_sigma]
-  have hDimCommutant : FiniteRankModel.size2 (ArithmeticModel.commutant_bound_of_pow_sub embed (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2)))) =
+  have hDimCommutant : FiniteRankModel.size2 (ArithmeticModel.mapIntMatrix embed (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2)))) =
       FiniteRankModel.size2 (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2))) := by
     obtain ⟨s', q, hq, hs'⟩ := exists_left_inverse_mul_scalar hinj
     have hq' : (q : ℚ) ≠ 0 := by exact_mod_cast hq
     refine ColumnSpan.dim_map_eq_of_left_inv (s := ((q : ℚ)⁻¹) • intMatrixCast ℚ s') ?_ _
     rw [Matrix.smul_mul, ← SubmodulePresentations.castMatrix_mul, hs', intMatrixCast_zsmul_one, smul_smul, inv_mul_cancel₀ hq', one_smul]
-  have hSubPowEq : ArithmeticModel.commutant_bound_of_pow_sub embed (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2))) =
+  have hSubPowEq : ArithmeticModel.mapIntMatrix embed (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2))) =
       SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1 + ∑ v, s v)) (W (n + 2)) := by
     refine FiniteRankModel.eq_of_le_of_dim_le (SubmoduleModel.Sub.map_pow_le _ _) ?_
     rw [hDimCommutant, FiniteRankModel.dim_pow, FiniteRankModel.dim_pow, hcard, Fintype.card_fin]
-  have hDegSubPow : d.deg (ArithmeticModel.commutant_bound_of_pow_sub embed (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2)))) =
+  have hDegSubPow : d.deg (ArithmeticModel.mapIntMatrix embed (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2)))) =
       d.deg (SubmoduleModel.Sub.pow (Fin (2 * ∑ v, s v + 1) ⊕ (Σ v, Fin (s v))) (W (n + 2))) := by
     rw [hSubPowEq, ← LocalModels.LinearProducts.productSub_const, ← LocalModels.LinearProducts.productSub_const,
       d.deg_sigmaTensor fun _ => hW.word _, d.deg_sigmaTensor fun _ => hW.word _]

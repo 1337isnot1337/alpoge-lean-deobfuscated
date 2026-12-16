@@ -38,14 +38,14 @@ def SectionDegreeWithDefectsLowerBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) (s : Finset Nat.Primes), 1 ≤ E.degree2 → e ≤ 2 * E.degree2 + 1 →
     ∑ v, -A.D (E.z v) + ∑ P ∈ s, Real.log P * (A.B.localMapDefect P (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))
       ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).toReal -
-      90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ A.dg.deg (E.product_le_sections e)
+      90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ A.dg.deg (E.sectionSubmodule e)
 
 def EmptyCoordinateDegreeZero : Prop := ∀ (A : LocalExpansionData) (S : A.M.Sub (Fin 0)), A.dg.deg S = 0
 
 def TranslatedEvaluationDegreeBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (s : A.CoordPolynomial), E.IsAdapted ((s : A.F), 1) → ∀ e : ℕ,
     A.dg.deg (shearedSections E s (e + 1)) ≤ A.dg.deg (shearedSections E s e) +
-      A.indexWeight ((E.product_le_sections (e + 1)).map (evalRow ((s : A.F), 1) (e + 1))) + (e + 1) * Real.log 2
+      A.indexWeight ((E.sectionSubmodule (e + 1)).map (evalRow ((s : A.F), 1) (e + 1))) + (e + 1) * Real.log 2
 
 def SymPowTranslationDegreeBound : Prop :=
   ∀ (A : LocalExpansionData) (s : A.CoordPolynomial) (e : ℕ) (S : A.M.Sub (Fin e)), A.B.toEquivariantModel.Generated S →

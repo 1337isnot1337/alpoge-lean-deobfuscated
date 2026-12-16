@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.AdmissibleData3
 open Polynomial PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.FrobeniusNorm PureShimura2.EntrywiseAnalyticAt.P
-open normProduct (translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (translateWitt ratMatrixToComplex queryKey)
 open G (restrictedFunctionAlgebra mk guardedPhi mem_span_image2 extend_apply_of_mem)
 
 variable {T : AuxiliaryBounds} {D : Datum2} (o : TorsionExponents T D) (m : T.termModel) {F F' : T.X → ℂ} {j : ℕ} {y : Vec2 D.n ℝ}
@@ -43,13 +43,13 @@ theorem homogeneous_comp_smul (a : harm j F) (g : T.G) : harm j fun x => F (g �
 theorem hom_mat (g : T.G) : D.Hom D (o.mat g) :=
   ((o.inj.2 _).1 ⟨g, rfl⟩).elim fun _ h => h.2.1
 
-theorem extendedGroupLaw (a : harm j F) (g : T.G) (h : y ∈ D.X) : D.idx5 (criterion_of_coordinate_denominators (o.mat g)) y ^ (T.k * j) ≠ 0 ∧
-    F (o.sec (translateWitt (o.mat g) y)) = D.idx5 (criterion_of_coordinate_denominators (o.mat g)) y ^ (T.k * j) * F (g • o.sec y) := by
+theorem extendedGroupLaw (a : harm j F) (g : T.G) (h : y ∈ D.X) : D.idx5 (ratMatrixToComplex (o.mat g)) y ^ (T.k * j) ≠ 0 ∧
+    F (o.sec (translateWitt (o.mat g) y)) = D.idx5 (ratMatrixToComplex (o.mat g)) y ^ (T.k * j) * F (g • o.sec y) := by
   obtain ⟨s, e, k⟩ := (o.sc y h).2 g
   rw [e, a, pow_mul, ← k]
   exact ⟨pow_ne_zero _ s.ne_zero, rfl⟩
 
-theorem complex_and_translate_of_mat_eq {γ : IntGL D.n} {g : T.G} (e : o.mat g = queryKey γ.1) : criterion_of_coordinate_denominators (o.mat g) = EntrywiseAnalyticAt.domainActionMatrix D γ ∧ ∀ y, translateWitt (o.mat g) y = act2 γ y :=
+theorem complex_and_translate_of_mat_eq {γ : IntGL D.n} {g : T.G} (e : o.mat g = queryKey γ.1) : ratMatrixToComplex (o.mat g) = EntrywiseAnalyticAt.domainActionMatrix D γ ∧ ∀ y, translateWitt (o.mat g) y = act2 γ y :=
   e ▸ ⟨Matrix.ext fun _ _ => Rat.cast_intCast _, congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ)⟩
 
 def hEq9 (x : T.X) : (restrictedFunctionAlgebra D)[X] →ₐ[ℂ] ℂ := aevalTower (G.ev ⟨_, pr_mem_domain o x⟩) (exists_scaled_trace_projection o x).choose.1
@@ -102,7 +102,7 @@ theorem sigma_equivariant (g : T.G) (P : (restrictedFunctionAlgebra D)[X]) : ∃
   | add _ _ a b => exact ⟨a.choose + b.choose, fun x => by rw [map_add, map_add, a.choose_spec, b.choose_spec]⟩
   | monomial j a =>
     refine mono o m (homogeneous_comp_smul (homogeneous_monomial_eval o m a).1 g⁻¹) (mem_polynomialGrowth_of_eqOn (G.growth_comp_hom c c Y.hc Y.ce (hom_mat o g⁻¹) (mul_mem (S := Subalgebra ℂ _)
-      (s := relMatrix D) (pow_mem (matrixPointMap_mem_polyGrowth Y.cn (criterion_of_coordinate_denominators (o.mat g))) (T.k * j)) (sectionPolyEval_growth o m (monomial j a)))) fun y h => ?_)
+      (s := relMatrix D) (pow_mem (matrixPointMap_mem_polyGrowth Y.cn (ratMatrixToComplex (o.mat g))) (T.k * j)) (sectionPolyEval_growth o m (monomial j a)))) fun y h => ?_)
     have := (extendedGroupLaw o (homogeneous_comp_smul (homogeneous_monomial_eval o m (j := j) a).1 g⁻¹) g (y := translateWitt (o.mat g⁻¹) y) ((hom_mat o g⁻¹).2 y h)).2
     rw [← G.translateWitt_mul, ← map_mul, mul_inv_cancel, map_one, G.rational_action_one] at this
     simp only [inv_smul_smul] at this
@@ -150,7 +150,7 @@ theorem hOrderAux {A : Subgroup T.G} (l : A ≤ m.Γ) (x : T.X) {g : T.G} (u : g
   rw [e2 (translateWitt (o.mat a) y) ((hom_mat o a).2 y t), e2 y t, (complex_and_translate_of_mat_eq o e).1, (complex_and_translate_of_mat_eq o e).2, r γ ((hΛ γ).2 ⟨c, a, h, e⟩) y t]
   ring
 
-def exp_mul_exp_heisenberg (integralInput2 : analyticDivisionProperty) : HasEqualityFactorization m where
+def polyEqualityFactorization (integralInput2 : analyticDivisionProperty) : HasEqualityFactorization m where
   H := (restrictedFunctionAlgebra D)[X]
   dom := have := G.hermitianDomain2 Y (D := D); inferInstance
   norm2 := have := G.hermitianDomain2 Y (D := D); have := G.norm2 (Y.height_bound_of_offdiag D).choose Y integralInput2; inferInstance
@@ -166,7 +166,7 @@ omit o m p i in
 theorem equality_factorization_exists (Y : G.PointCountHypotheses) (integralInput2 : analyticDivisionProperty) : ExistsExtensionHolomorphicIntegral := fun D C M T o m p _ i => by
   obtain ⟨h, e1, e2⟩ : ∃ h : HasEqualityFactorization m, (∀ P, (fun y => h.ev (o.sec y) P) ∈ D.polynomialGrowthFunctions) ∧
       ∀ j F, harm j F → (fun y => F (o.sec y)) ∈ D.polynomialGrowthFunctions → ∃ P, ∀ x, h.ev x P = F x :=
-    ⟨exp_mul_exp_heisenberg o m Y p i integralInput2, sectionPolyEval_growth o m, fun _ _ => mono o m⟩
+    ⟨polyEqualityFactorization o m Y p i integralInput2, sectionPolyEval_growth o m, fun _ _ => mono o m⟩
   refine ⟨h.slotDegree, h.hFinMod, h.ext, h.evaluation_eq_and_mem_of_height_bounds o.can.1, fun j F a => ⟨fun ⟨f, e⟩ => ⟨(mem_polynomialGrowth_of_eqOn (e1 f.1) fun y _ => (e _).symm).1,
     _, monic_X_sub_C f, fun y => by simp [e]⟩, fun ⟨b, P, p1, p2⟩ => ?_⟩⟩
   obtain ⟨c, k, g⟩ := tagCoordMap (fun l => e1 (P.coeff l).1) (Finset.range P.natDegree)

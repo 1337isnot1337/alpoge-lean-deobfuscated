@@ -91,7 +91,7 @@ theorem ring_krull_dim_le_of_trdeg_le {W : Set A} (hW : Subvariety2 X (coordForm
   exact (f.hAdjointPairs κ _ (((f.hAnticommutators A κ X θ 𝒯 hM).2 c).1 W hW ⟨τ, hτ, hc⟩).1).2.1
 
 include hS hK hV
-theorem exists_point_of_optimal {W : Set A} (hW : Optimal2 X (coordForm θ) SpecialSet2 V W) : ∃ p ∈ X, compare_of_coordinate_dependence X θ (PrimeFieldClosure K) p = W := by
+theorem exists_point_of_optimal {W : Set A} (hW : Optimal2 X (coordForm θ) SpecialSet2 V W) : ∃ p ∈ X, pointClosureOver X θ (PrimeFieldClosure K) p = W := by
   have := hK.countable3
   have hac := is_alg_closed_algebraic_closure_subfield K
   have hN := f.hNSucc A X (coordForm θ) (f.hFieldInput A κ X θ 𝒯 hM).1
@@ -100,7 +100,7 @@ theorem exists_point_of_optimal {W : Set A} (hW : Optimal2 X (coordForm θ) Spec
   have hsub := ((f.binaryTag A κ X θ 𝒯 hM).2 (hS.sub X hS.top).2 (PrimeFieldClosure K) hac p hpX).1
   have hFieldSpec11 := ((f.hDyadicTheta A κ X θ 𝒯 SpecialSet2 sp KernelTestBounds ζ hM hS).2.1 (PrimeFieldClosure K) hac p hpX).2
   refine ⟨p, hpX, by_contra fun hClosureNe => ?_⟩
-  have hlt : W ⊂ compare_of_coordinate_dependence X θ (PrimeFieldClosure K) p := lt_of_le_of_ne hPointGeneric (Ne.symm hClosureNe)
+  have hlt : W ⊂ pointClosureOver X θ (PrimeFieldClosure K) p := lt_of_le_of_ne hPointGeneric (Ne.symm hClosureNe)
   have h1 := hW.2.2 _ hsub hlt fun τ hτ => by
     obtain ⟨T, hT, hClosureSubset⟩ := hV.closure_subset2 subset_algebraic_closure
     have hp := hW.2.1 hpW
@@ -114,7 +114,7 @@ variable {b n C d₀ : ℕ} (hb : 0 < b) (hX : ∀ d, ∀ p ∈ X, BoundedAlgebr
   (hO : HasExceptionalPointCountBound X θ sp KernelTestBounds (δ + 1) n C) (hd : ∀ d, d ^ n ≤ C ^ n * (b * (D * z * d) ^ b) → d ≤ d₀)
 include hz hζ hb hX hO hd
 
-theorem exists_bounded_specialization_on_fiber {p : A} (hp : p ∈ X) (hW : Optimal2 X (coordForm θ) SpecialSet2 V (compare_of_coordinate_dependence X θ (PrimeFieldClosure K) p)) (hw : dim X (coordForm θ) (compare_of_coordinate_dependence X θ (PrimeFieldClosure K) p) = w)
+theorem exists_bounded_specialization_on_fiber {p : A} (hp : p ∈ X) (hW : Optimal2 X (coordForm θ) SpecialSet2 V (pointClosureOver X θ (PrimeFieldClosure K) p)) (hw : dim X (coordForm θ) (pointClosureOver X θ (PrimeFieldClosure K) p) = w)
     {c₀ : κ} (hc : θ p c₀ ≠ 0) {j : Fin w → κ} {s : Fin w → ℂ} (hj : embed2 θ c₀ p ∘ j = s) (hs : AlgebraicIndependent K s) :
     p ∈ {τ ∈ V | ∀ i, θ τ (j i) = s i * θ τ c₀} ∧ ¬ IsOptimalAt X θ sp {τ ∈ V | ∀ i, θ τ (j i) = s i * θ τ c₀} p ∧
       BoundedAlgebraicDegree (adjoinPointAndCoordinates K ζ s) d₀ (θ p) ∧ ∃ N ≤ b * (D * z * d₀) ^ b, KernelTestBounds (sp p) N := by
@@ -211,7 +211,7 @@ theorem optimal_family_card_le {n₀ : ℕ} (h₀ : 0 < d₀) (hn : ∀ a, a ^ n
   have hFieldSpec11 := (f.hDyadicTheta A κ X θ 𝒯 SpecialSet2 sp KernelTestBounds ζ hM hS).2.2
   choose tt hTTSpec using (f.fieldTag _ hKc).2
   have key : ∀ W : 𝒮, ∃ (v : Fin (Fintype.card κ + 1) × κ × Σ w : Fin (Fintype.card κ + 1), Fin w → κ) (p : A), p ∈ X ∧
-      compare_of_coordinate_dependence X θ (PrimeFieldClosure K) p = W ∧ dim X (coordForm θ) (sp p) = v.1 ∧ p ∈ {τ ∈ V | ∀ i, θ τ (v.2.2.2 i) = tt v.2.2.1 i * θ τ v.2.1} ∧
+      pointClosureOver X θ (PrimeFieldClosure K) p = W ∧ dim X (coordForm θ) (sp p) = v.1 ∧ p ∈ {τ ∈ V | ∀ i, θ τ (v.2.2.2 i) = tt v.2.2.1 i * θ τ v.2.1} ∧
       ¬ IsOptimalAt X θ sp {τ ∈ V | ∀ i, θ τ (v.2.2.2 i) = tt v.2.2.1 i * θ τ v.2.1} p ∧
       ∃ N ≤ b * (D * z * d₀) ^ b, KernelTestBounds (sp p) N := fun ⟨W, hW⟩ => by
     have hW := hSpecialAll W hW

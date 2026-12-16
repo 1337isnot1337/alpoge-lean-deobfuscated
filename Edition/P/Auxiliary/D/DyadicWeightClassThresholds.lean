@@ -86,8 +86,8 @@ lemma auxSpace_threshold_indicator {act : (ι → F) → J → F} {o : (ι → F
   classical
   let B := Fin (card J + 1) × Fin (w + 1)
   have : Nonempty (ι ⊕ B) := ⟨.inr (0, 0)⟩
-  have hct : ∀ (x : ι → F) (t : ℕ), height_bound_of_offdiag (act x · = 1) t < 2 ^ (w + 1) := fun x t => by
-    have : height_bound_of_offdiag (act x · = 1) t ≤ card J := by unfold height_bound_of_offdiag; exact Finset.card_le_univ _
+  have hct : ∀ (x : ι → F) (t : ℕ), prefixCount (act x · = 1) t < 2 ^ (w + 1) := fun x t => by
+    have : prefixCount (act x · = 1) t ≤ card J := by unfold prefixCount; exact Finset.card_le_univ _
     omega
   have hActOneCardLt : ∀ x : ι → F, #{j | act x j = 1} < 2 ^ (w + 1) := fun x =>
     (Finset.card_le_univ _).trans_lt hIndexJ
@@ -101,13 +101,13 @@ lemma auxSpace_threshold_indicator {act : (ι → F) → J → F} {o : (ι → F
     (fun k => ⟨.inr (0, 0), fun _ => binaryDecode (w + 1) n k, fun _ => rfl⟩)
     ⟨.inr (0, 0), fun _ => 0, fun _ => rfl⟩
     (by obtain ⟨i, φ, e⟩ := ho; exact ⟨.inl i, φ, fun y => e _⟩)
-  refine of_size_le (elim_unique_witness (indicator_and h1 h2) (fun x p => binaryDecode (w + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2) fun x b => ?_) ?_
-  · have hBinaryEncodeInverse : ∀ t : ℕ, binaryEncode (binaryDecode (w + 1) (height_bound_of_offdiag (act x · = 1) t)) = height_bound_of_offdiag (act x · = 1) t :=
+  refine of_size_le (elim_unique_witness (indicator_and h1 h2) (fun x p => binaryDecode (w + 1) (prefixCount (act x · = 1) p.1) p.2) fun x b => ?_) ?_
+  · have hBinaryEncodeInverse : ∀ t : ℕ, binaryEncode (binaryDecode (w + 1) (prefixCount (act x · = 1) t)) = prefixCount (act x · = 1) t :=
       fun t => binaryEncode_binaryDecode (hct x t)
     simp only [Sum.elim_inl, Sum.elim_inr]
     constructor
     · rintro ⟨hb, ho'⟩
-      have hb' : b = fun p => binaryDecode (w + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2 := by
+      have hb' : b = fun p => binaryDecode (w + 1) (prefixCount (act x · = 1) p.1) p.2 := by
         funext ⟨t, k⟩
         exact congrFun (eq_binaryDecode_of_encode_eq (hb t)) k
       refine ⟨hb', ?_⟩

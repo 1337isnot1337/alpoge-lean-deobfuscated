@@ -37,15 +37,15 @@ theorem exists_rat_of_linearApproach_const {a b : Type} {X : Matrix a b ℂ} (h 
   obtain ⟨Z, e⟩ := h 0
   exact ⟨(D : ℚ)⁻¹ • Z.map Int.cast, by
     rw [ratCast_smul3, ratCast_intCast_eq, ← e, Rat.cast_inv, Rat.cast_natCast, inv_smul_smul₀ (by exact_mod_cast hD.ne')]⟩
-theorem blockRestrict_ratCast_lift (γ : MatrixFamily g ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) : reindexedSubmatrix (ratMatrixToComplex (group_compatibility_of_lifts γ b c)) = ValuationFieldModels (J (Fin g) ℤ) (ratMatrixToComplex γ) (ratMatrixToComplex b) (ratMatrixToComplex c) := by
-  have : reindexedSubmatrix (group_compatibility_of_lifts γ b c) = hInitialBound3 γ b (-(bᵀ * J (Fin g) ℚ * γ)) 1 (c - (2 : ℚ)⁻¹ • (bᵀ * J (Fin g) ℚ * b)) := by
-    rw [group_compatibility_of_lifts, matrixBlock, blockRestrict_reindex, hInitialBound3, one_smul]
+theorem blockRestrict_ratCast_lift (γ : MatrixFamily g ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) : reindexedSubmatrix (ratMatrixToComplex (jacobiBlockMatrix γ b c)) = ValuationFieldModels (J (Fin g) ℤ) (ratMatrixToComplex γ) (ratMatrixToComplex b) (ratMatrixToComplex c) := by
+  have : reindexedSubmatrix (jacobiBlockMatrix γ b c) = hInitialBound3 γ b (-(bᵀ * J (Fin g) ℚ * γ)) 1 (c - (2 : ℚ)⁻¹ • (bᵀ * J (Fin g) ℚ * b)) := by
+    rw [jacobiBlockMatrix, matrixBlock, blockRestrict_reindex, hInitialBound3, one_smul]
   refine (congrArg ratMatrixToComplex this).trans ((GaloisActionOnDomainPoints.blockMatrix_map _ _ _ _ _ _).trans ?_)
   rw [ValuationFieldModels, map_one, ← ratCast_J_eq]
   congr 1 <;> (ext; simp [ratMatrixToComplex, mul_apply])
 theorem symplectic_block_action_coordinates (routing_lower_bound : GramDeterminantBounds) (hHeightBound41 : MixedCoordinateStatement) (hT : T ∈ siegelBlockMatrices g r) {γ : MatrixFamily g ℚ} (hγ : γ ∈ symplecticGroup (Fin g) ℚ) (b : IsPowerProductForm g r ℚ)
-    {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : rationalSymplecticAction (group_compatibility_of_lifts γ b c) T ∈ siegelBlockMatrices g r ∧ tau2 (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = rationalSymplecticAction γ (tau2 T) ∧
-      local_rules (lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T)) = ratMatrixToComplex γ * local_rules (lowerUnit T) + ratMatrixToComplex b ∧ hSignSq (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = hSignSq T + (ratMatrixToComplex c + (2 : ℂ)⁻¹ •
+    {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : rationalSymplecticAction (jacobiBlockMatrix γ b c) T ∈ siegelBlockMatrices g r ∧ tau2 (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = rationalSymplecticAction γ (tau2 T) ∧
+      local_rules (lowerUnit (rationalSymplecticAction (jacobiBlockMatrix γ b c) T)) = ratMatrixToComplex γ * local_rules (lowerUnit T) + ratMatrixToComplex b ∧ hSignSq (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = hSignSq T + (ratMatrixToComplex c + (2 : ℂ)⁻¹ •
         ((ratMatrixToComplex γ * local_rules (lowerUnit T))ᵀ * hMem8 (J (Fin g) ℤ) * ratMatrixToComplex b - (ratMatrixToComplex b)ᵀ * hMem8 (J (Fin g) ℤ) * (ratMatrixToComplex γ * local_rules (lowerUnit T)))) := by
   obtain ⟨a1, a2, -⟩ := (hHeightBound41 g r).1 T hT
   have e := ((hHeightBound41 g r).2.1 (tau2 T) hT.2 (lowerUnit T) _ a2).2.2.2.2 γ hγ b c hc

@@ -105,7 +105,7 @@ theorem commutes_index_pair_of_weight (h : isLatticeAutomorphism H (FiniteGrowth
     have := mt ((level2.1 h).2.2 i j) e
     rw [dotProduct_neg, dotProduct_neg] at this
     rw [show H.wt j ⬝ᵥ μ = H.wt i ⬝ᵥ μ by omega]
-theorem diagonal_isTriangular (d : Fin n → A) : isWeightTriangular H μ (diagonal d) := isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (scaled_adjoint_product_nonneg μ).zero_mem d)
+theorem diagonal_isTriangular (d : Fin n → A) : isWeightTriangular H μ (diagonal d) := isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (nonnegDotSubmonoid μ).zero_mem d)
 theorem mul_exp_eq_exp_mul_of_intertwine (h : g * ad H.L A Z = ad H.L A Z' * g) : g * ex H Z = ex H Z' * g := by
   rw [ex, ex, mul_add, mul_add, add_mul, add_mul, mul_one, one_mul, mul_smul_comm, smul_mul_assoc, sq, sq, ← mul_assoc, h,
     mul_assoc, h, mul_assoc]

@@ -118,8 +118,8 @@ theorem even_level_theta_tangent_nonzero (N₀ : N ≠ 0) (hN : Even N) : Tangen
 theorem eq_add_shift_of_proportional_theta (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN : Even N) {a a' : V (Fin g)} {c : ℂ}
     (e : trivialAbelianVariety N Ω a = c • trivialAbelianVariety N Ω a') : ∃ l, a = a' + localShiftPoint l := by
   obtain ⟨f, hf⟩ := exists_level_two_index_lift (g := g) N₀ hN
-  have key (x : V (Fin g)) (b) : Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ)⁻¹ • x) b = trivialAbelianVariety N Ω x (f b) := by
-    rw [theta_const_eq_translate h, hf, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero]
+  have key (x : V (Fin g)) (b) : Transcendence.K.scaledTranslatedThetaChar 2 Ω ((2 : ℝ)⁻¹ • x) b = trivialAbelianVariety N Ω x (f b) := by
+    rw [theta_const_eq_translate h, hf, Transcendence.K.scaledTranslatedThetaChar, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero]
   obtain ⟨l, hl⟩ := h.exists_lattice_of_levelTwo_proportional (a := (2 : ℝ)⁻¹ • a) (a' := (2 : ℝ)⁻¹ • a') (c := c) (funext fun b => by
     rw [Pi.smul_apply, key, key, e, Pi.smul_apply])
   refine ⟨(2 : ℤ) • l, ?_⟩

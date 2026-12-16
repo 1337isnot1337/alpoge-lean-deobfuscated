@@ -14,7 +14,7 @@ open Matrix Polynomial Top.RealRootApproximation
 open Transfer4 (RulePiece queryKey)
 variable {n : ℕ} {δ : SquareMatrix n ℚ}
 
-theorem spec (s : (minpoly ℚ δ).Separable) : ∃ (S : Finset ℂ) (E : ℂ → SquareMatrix n ℂ), (∀ a ∈ S, a ∈ mem_roots_map_of_eval_eq_zero δ) ∧
+theorem spec (s : (minpoly ℚ δ).Separable) : ∃ (S : Finset ℂ) (E : ℂ → SquareMatrix n ℂ), (∀ a ∈ S, a ∈ minpolyRootSet δ) ∧
     ∀ (j : ℕ) i k, ((δ ^ j) i k : ℂ) = ∑ a ∈ S, E a i k * a ^ j := by
   classical
   let S := ((minpoly ℚ δ).rootSet_finite ℂ).toFinset
@@ -70,7 +70,7 @@ theorem change_support_weight_bound {m : ℕ} (m0 : m ≠ 0) {g : ℕ → ℂ} (
   rw [linearIndependent_iff.1 li c (funext fun j => Eq.trans ?_ (z j.toAdd)), Finsupp.sum_zero_index]
   simp only [Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_apply, Pi.smul_apply, Function.comp_apply, powersHom_apply, χ,
     pow_mul]
-theorem valuation_sub_one_le_val_three (o : PadicFrobeniusLift.tailComplementSum v) (h : densityProperty 3 δ 1) {a : ℂ} (x : a ∈ mem_roots_map_of_eval_eq_zero δ) : v.ν (a - 1) ≤ v.ν 3 := by
+theorem valuation_sub_one_le_val_three (o : PadicFrobeniusLift.tailComplementSum v) (h : densityProperty 3 δ 1) {a : ℂ} (x : a ∈ minpolyRootSet δ) : v.ν (a - 1) ≤ v.ν 3 := by
   obtain ⟨d, A, cp, e⟩ := h
   obtain ⟨_, J, hJSpec⟩ := o
   have t : aeval δ (((d : ℚ) / 3) • (X - 1) : ℚ[X]) = A.map (Int.castRingHom ℚ) := by

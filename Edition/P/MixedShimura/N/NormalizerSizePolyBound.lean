@@ -30,10 +30,10 @@ theorem logHeight_le_of_projective (h0 : GlobalSections2) {k : ComplexSubfield} 
   have hw : ∀ q, ((vecOne q : k) : ℂ) = v2 q := fun q => by fin_cases q <;> simp [vecOne, v2]
   let y : Fin 2 × Fin 2 → k := fun p => vecOne p.1 / vecOne p.2
   have hv2Ne : v2 ≠ 0 := fun h => by simpa [v2] using congrFun h 0
-  have hy : ∀ p, ((y p : k) : ℂ) = mem_roots_map_of_eval_eq_zero v2 p := fun p => by
+  have hy : ∀ p, ((y p : k) : ℂ) = coordinateRatio v2 p := fun p => by
     have := map_div₀ k.val (vecOne p.1) (vecOne p.2)
     simp only [IntermediateField.coe_val] at this
-    simp only [y, mem_roots_map_of_eval_eq_zero, this, hw]
+    simp only [y, coordinateRatio, this, hw]
   have h2 := ((h0.1 (Fin 2) v2).2.2.2 k y hv2Ne hy).2
   have hd : (0 : ℝ) < Module.finrank ℚ k := Nat.cast_pos.2 Module.finrank_pos
   have hs : Height.logHeight₁ b ≤ ∑ p, Height.logHeight₁ (y p) := by

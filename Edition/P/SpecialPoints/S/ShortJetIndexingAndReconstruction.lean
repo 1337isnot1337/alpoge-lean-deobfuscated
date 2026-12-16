@@ -11,7 +11,7 @@ namespace PureShimuraBounds2.C.J
 open Matrix PureShimura2 PureShimura2.matrixSubring2
 open K (levelPowerOperator hcLe3 scaleOfGrowthBound le_affineLineGrading_of_le)
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 open M (hCrossIntegral FrobeniusNorm GeneralPosition2 SubFamily IsBoundedIntegral)
 variable {F : ℕ → ℕ} (H : GenericDerivativeAndHeightInputs F) {T : AuxiliaryBounds} {D : Datum2} {o : TorsionExponents T D} {m : T.termModel} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ : T.F →+* μ.M} (hIgnore : hasSplitHeight μ o m ψ)
   {n N R : ℕ} {a : complementDigitSum m n} {c : matrixSubring2.FiniteCoords μ n} (hc : ∀ b, ψ (a.t b) = c.t b ∧ ∀ f, ψ (a.d b f) = c.δ b (ψ f)) {x ξ : T.X} {ε : T.F →+* ℂ}
@@ -37,14 +37,14 @@ theorem exists_aux_bound_of_ack_estimates {Γ e} : EncodedDifferentialSystem I (
 include hc pl hLocalInput in
 theorem exists_jet_system_of_row_transition (wi : IsWordIndexing w b I) {V : Matrix (Fin N) (Fin D.n) μ.M} {W : Matrix (Fin D.n) (Fin N) μ.M}
     (monomialProduct : j.map ψ * V = of fun u => c.row (dyadicScale u) u.2) (hMemIff14 : V * W = 1) (hκ : ∀ u, (π' ∘ c.row (dyadicScale u) u.2) ᵥ*
-      (criterion_of_coordinate_denominators (o.mat g)).map (algebraMap ℂ μ.M) = ∑ v, ψ (κ u v) • c.row (dyadicScale v) v.2) :
+      (ratMatrixToComplex (o.mat g)).map (algebraMap ℂ μ.M) = ∑ v, ψ (κ u v) • c.row (dyadicScale v) v.2) :
     ∃ Γ e, EncodedDifferentialSystem I (fun o => (j.map (applyOperator π a.d o)).map ψ) (ψ ∘ differentialCoefficients a.d κ (π ∘ a.t)) Γ e := by
-  have k : ∀ u, (π' ∘ c.row (dyadicScale u) u.2) ᵥ* (criterion_of_coordinate_denominators (o.mat g)).map (algebraMap ℂ μ.M) =
+  have k : ∀ u, (π' ∘ c.row (dyadicScale u) u.2) ᵥ* (ratMatrixToComplex (o.mat g)).map (algebraMap ℂ μ.M) =
       ((of κ).map ψ * of fun u : LatticeExpression n => c.row (dyadicScale u) u.2) u := fun u =>
     (hκ u).trans (vecMul_eq_sum ((of κ).map ψ u) (of fun u : LatticeExpression n => c.row (dyadicScale u) u.2)).symm
   have hEqSymm := fun u => (k u).symm.trans (P.pull_row_eq c (P.isUnit_det_group_matrix g) pl (dyadicScale u) u.2).symm
   simp only [exists_aux_bound_of_ack_estimates hc hLocalInput]
-  refine exists_solution_of_split_factorization (g := (criterion_of_coordinate_denominators (o.mat g)).map (algebraMap ℂ μ.M)) monomialProduct hMemIff14 (fun i u u' h => ?_) (funext k) (fun p => ?_) fun i r => ?_
+  refine exists_solution_of_split_factorization (g := (ratMatrixToComplex (o.mat g)).map (algebraMap ℂ μ.M)) monomialProduct hMemIff14 (fun i u u' h => ?_) (funext k) (fun p => ?_) fun i r => ?_
   · rw [wi.1] at h
     change c.δ i ∘ c.row (dyadicScale u) u.2 = c.row (dyadicScale u') u'.2
     rw [h.1, h.2]
@@ -117,7 +117,7 @@ theorem small (jet_row_reconstruction_of_inputs : jetRowReconstruction) (h0 : Fr
       Y.map (ψ.comp (regularSubring T m.Γ x).subtype) = 1)
     (hj : ∀ u k, ψ (j u k) = blockMinGram c (dyadicScale u) u.2 (w k) (b k) ∧ Corresponds R m a (fun _ => True) (j u k))
     (hKappaAlg : firstRadius ℂ R (hCrossIntegral m ξ) fun u v => ε (κ u v)) (hKappaVal : ∀ u v, ∃ z, Val ⊥ x (κ u v) z) (hκ : ∀ u, (π' ∘ c.row (dyadicScale u) u.2) ᵥ*
-      (criterion_of_coordinate_denominators (o.mat g)).map (algebraMap ℂ μ.M) = ∑ v, ψ (κ u v) • c.row (dyadicScale v) v.2) :
+      (ratMatrixToComplex (o.mat g)).map (algebraMap ℂ μ.M) = ∑ v, ψ (κ u v) • c.row (dyadicScale v) v.2) :
     firstRadius ℂ ((scaleOfGrowthBound H.g h0.1).affineLineGrading 28) (hCrossIntegral m ξ) (of fun (u : LatticeExpression n) k => ε (Q.jets (dyadicScale u) u.2 k)) := by
   obtain ⟨I, wi⟩ := exists_short_jet_indexing (fun i => (hw i).1) b
   have u0 := fun i => (scaleOfGrowthBound H.g h0.1).up (Nat.zero_le i)

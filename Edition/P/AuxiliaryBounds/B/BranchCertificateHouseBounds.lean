@@ -47,10 +47,10 @@ theorem house_inv_H_le_and_ne_zero (T : w.BranchCertificate ω Y ζ) [NeZero Y] 
 theorem house_U_diff_le (T : w.BranchCertificate ω Y ζ) (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZero N'] (o : SampleDomain) :
     house (((T.U' β N' o - T.U β N' o : 𝓞 L)) : L) ≤ w.supportedSet ^ 2 * ((Y : ℝ) * N') := by
   have hb := w.reduction8.conjugate_basis_bound β
-  have hj : ∀ j, (|(w.right_independent_of_basis_change β).repr (T.U' β N' o - T.U β N' o) j| : ℝ) ≤ (Y : ℝ) * N' := by
+  have hj : ∀ j, (|(w.galoisConjugateBasis β).repr (T.U' β N' o - T.U β N' o) j| : ℝ) ≤ (Y : ℝ) * N' := by
     intro j
-    have e1 : (w.right_independent_of_basis_change β).repr (T.U' β N' o) j = ((T.secondBranchVector β N' o j).val : ℤ) := repr_integerLift _ _ _
-    have e2 : (w.right_independent_of_basis_change β).repr (T.U β N' o) j = ((T.firstBranchVector β N' o j).val : ℤ) := repr_integerLift _ _ _
+    have e1 : (w.galoisConjugateBasis β).repr (T.U' β N' o) j = ((T.secondBranchVector β N' o j).val : ℤ) := repr_integerLift _ _ _
+    have e2 : (w.galoisConjugateBasis β).repr (T.U β N' o) j = ((T.firstBranchVector β N' o j).val : ℤ) := repr_integerLift _ _ _
     have h1 : ((T.secondBranchVector β N' o j).val : ℝ) < (Y : ℝ) * N' := by
       exact_mod_cast ZMod.val_lt (T.secondBranchVector β N' o j)
     have h2 : ((T.firstBranchVector β N' o j).val : ℝ) < (Y : ℝ) * N' := by
@@ -62,7 +62,7 @@ theorem house_U_diff_le (T : w.BranchCertificate ω Y ζ) (β : L ≃ₐ[ℚ] L)
     rw [abs_le]
     constructor <;> linarith
   refine (hb.houseBound3 _).trans ?_
-  calc w.supportedSet * ∑ j, (|(w.right_independent_of_basis_change β).repr (T.U' β N' o - T.U β N' o) j| : ℝ)
+  calc w.supportedSet * ∑ j, (|(w.galoisConjugateBasis β).repr (T.U' β N' o - T.U β N' o) j| : ℝ)
       ≤ w.supportedSet * ∑ _j : w.D, ((Y : ℝ) * N') :=
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => hj j) (by linarith [hb.one_le])
     _ = w.supportedSet * ((Fintype.card w.D : ℝ) * ((Y : ℝ) * N')) := by simp
@@ -110,8 +110,8 @@ theorem house_frameVariable_le (T : w.BranchCertificate ω Y ζ) (β : L ≃ₐ[
 theorem repr_frame_product_small (T : w.BranchCertificate ω Y ζ) (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZero N'] {S : ℝ}
     {P : Nat.Primes} (hP : P ∈ ω.S) (hY : 2 ≤ Y) (hN : 2 ≤ N') (hS : 100 ≤ S) (hζ : ζ ≤ S⁻¹ ^ 300) {u : 𝓞 L}
     (hu : NumberField.house (u : L) ≤ 3 * w.supportedSet ^ 2 * w.branchBoxWidth Y S) (o : SampleDomain) (j : w.D) :
-    (|(w.right_independent_of_basis_change β).repr (u * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ 4 * w.supportedSet ^ 7 * S⁻¹ ^ 200 * ((Y : ℝ) * N') ∧
-      (|(w.right_independent_of_basis_change β).repr ((u + T.u P) * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ 4 * w.supportedSet ^ 7 * S⁻¹ ^ 200 * ((Y : ℝ) * N') := by
+    (|(w.galoisConjugateBasis β).repr (u * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ 4 * w.supportedSet ^ 7 * S⁻¹ ^ 200 * ((Y : ℝ) * N') ∧
+      (|(w.galoisConjugateBasis β).repr ((u + T.u P) * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ 4 * w.supportedSet ^ 7 * S⁻¹ ^ 200 * ((Y : ℝ) * N') := by
   have hb := w.reduction8.conjugate_basis_bound β
   have hc1 : 1 ≤ w.supportedSet := hb.one_le
   have hc : 0 < w.supportedSet := lt_of_lt_of_le one_pos hc1
@@ -126,7 +126,7 @@ theorem repr_frame_product_small (T : w.BranchCertificate ω Y ζ) (β : L ≃�
     exact Nat.floor_le (mul_nonneg hr.le hs0)
   have hHouseEstimate := house_frameVariable_le T β (N' := N') o
   have key : ∀ (x : 𝓞 L) (K : ℝ), 0 ≤ K → house (x : L) ≤ K * w.rootScale Y →
-      (|(w.right_independent_of_basis_change β).repr (x * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ w.supportedSet ^ 5 * K * ((Y : ℝ) * N') := by
+      (|(w.galoisConjugateBasis β).repr (x * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ w.supportedSet ^ 5 * K * ((Y : ℝ) * N') := by
     intro x K hK hx
     refine (hb.hCoordBound9 _ j).trans ?_
     have hm : ((x * T.scaledDifferenceQuotient β N' o : 𝓞 L) : L) = (x : L) * ((T.scaledDifferenceQuotient β N' o : 𝓞 L) : L) := rfl

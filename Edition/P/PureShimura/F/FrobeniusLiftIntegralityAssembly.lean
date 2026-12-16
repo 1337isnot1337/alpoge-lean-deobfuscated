@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey Over RestrictsAlong ThetaRatioCoordinates)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey Over RestrictsAlong ThetaRatioCoordinates)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : HasLocalProductExpansion C p} {d M : ℕ} {a b : GaussianRayAgreement e.v C e.s 3} {α β : SquareMatrix D.n ℚ}
   {x : a.R →+* e.v.V} {k : SquareMatrix e.s.N e.v.V} {y y' : Vec2 D.n ℝ} {E E' : Matrix (Fin e.s.N) (Fin D.n) ℂ} {φ : a.R →+* a.R}
   {G : SquareMatrix e.s.N a.R}
@@ -150,7 +150,7 @@ theorem exists_scaled_group_element (ind : InducedHomFamilyExists) (inc : ∀ (R
   obtain ⟨g₁, i₁, rfl⟩ := e.F.inner_frame_apply_eq_matrix_sum _ _ a m a m _ _ _ _ _ _ o₁ o₂
   obtain ⟨g₂, i₂, q₂⟩ := ind D _ _ e.H p 1 β _ E e.hH.2.1.symm e.hH.1 Fact.out e.K.hp.2 ((pow_one p).symm ▸ hCard20.1) hCard20.2.1
     (a.fr _ _ _ o₁).2.1
-  rw [Matrix.mul_assoc, show E * criterion_of_coordinate_denominators β = g₂ * E from q₂, ← Matrix.mul_assoc, ← Matrix.smul_mul] at q
+  rw [Matrix.mul_assoc, show E * ratMatrixToComplex β = g₂ * E from q₂, ← Matrix.mul_assoc, ← Matrix.smul_mul] at q
   refine ⟨_, mul_mem y (mul_mem i₁ i₂), ?_⟩
   rw [← mul_smul_comm, left_cancel_of_onChart o₁ q, ← mul_nonsing_inv_cancel_right k ((constrainedValue a φ).map x') r, s, mul_assoc Y, map_mul]
   rfl

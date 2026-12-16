@@ -23,7 +23,7 @@ theorem ThetaCoverData.IsAdapted5.exists_theta_translate_coefficients [Fintype �
     rw [← Nat.cast_smul_eq_nsmul ℝ, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right] at hn
     exact ⟨-n, by rw [hBetaLe5.sym_smul_right, hBetaLe5.sym_antisymm]; push_cast; linarith⟩
   obtain ⟨b, l', e⟩ := (reduces_to_zero_iff.2 ⟨l, (eq_inv_smul_iff₀ (Nat.cast_ne_zero.2 k₀)).2 hl⟩).exists_point_of_nested_bound k₀
-  obtain rfl : t = point2 b + localShiftPoint l' := by simpa [torsion_of_smooth_case, sub_eq_iff_eq_add'] using e
+  obtain rfl : t = point2 b + localShiftPoint l' := by simpa [scaledShiftPoint, sub_eq_iff_eq_add'] using e
   have hb : IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 b) := fun y hy => by
     obtain ⟨n, hn⟩ := ht y hy
     obtain ⟨m, rfl⟩ := X.integral y hy
@@ -58,7 +58,7 @@ theorem ThetaCoverData.IsAdapted5.exists_importedModel [Fintype ι] (h : X.IsAda
     rw [h₂, periodMap_smul, ← inv_smul_eq_iff₀ (hBetaLe5.ex_ne_zero _), Complex.ofReal_ofNat] at h₁
     rw [value', ContinuousLinearMap.map_smul, hP, ← h₁]
     refine congrArg _ (funext fun b => ?_)
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, hL, smul_smul, ← e]
+    rw [Transcendence.K.scaledTranslatedThetaChar, hL, smul_smul, ← e]
     norm_num [mulVec, dotProduct]
   have mem (a) : P a ∈ X.map.ker.map (P : _ →+ _) ↔ X.map a = 0 := AddSubgroup.mem_map_iff_mem P.injective
   refine ⟨f, X.map.ker.map (P : _ →+ _), ⟨diff, fun z o => ?_, fun z t c o => ?_, fun z w => ?_,

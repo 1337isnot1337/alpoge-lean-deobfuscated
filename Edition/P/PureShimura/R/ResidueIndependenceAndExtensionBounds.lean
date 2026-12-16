@@ -56,7 +56,7 @@ theorem kerFixedField (R : LevelFunction r) {L : Type} [Field L] (χ : m.A V ⊤
       simp only [map_add, map_mul, div_add_div _ _ (n (z x)) (n (z y))])
 theorem mem_of_ratio (u' : m.IsAdaptedValuation2 V w') {y : T.Ω} (h : ∃ a b : m.A V ⊤, b ∉ m.toFamily2 V ⊤ ∧ y * T.ι b.1 = T.ι a.1) : y ∈ w' :=
   h.elim fun a ⟨_, q⟩ => mem_of_mul_mem_of_valuation_eq_one2 (u'.eq_one_of_unit q.1) (by rw [mul_comm, q.2]; exact (u' a).1)
-theorem algebraicNumber_mem_boxField (t : AlgNumbers) : EventuallyForUniformizers V fun K _ => ∀ u, dist_sq_le_of_segment T t ∈ HasCompatibleGaloisLift T K u := ⟨.adjoin ℚ {t.1}, IntermediateField.adjoin.finiteDimensional
+theorem algebraicNumber_mem_boxField (t : AlgNumbers) : EventuallyForUniformizers V fun K _ => ∀ u, algToOmega T t ∈ HasCompatibleGaloisLift T K u := ⟨.adjoin ℚ {t.1}, IntermediateField.adjoin.finiteDimensional
   (mem_algebraicClosure_iff.1 t.2).isIntegral, fun _ l _ _ _ _ _ _ _ => Subfield.subset_closure
     ⟨_, .inl ⟨t, ⟨trivial, l (IntermediateField.mem_adjoin_simple_self _ _)⟩, rfl⟩, rfl⟩⟩
 theorem conj_mem_closure_of_generators (Φ : T.R ≃ₐ[AlgNumbers] T.R) {u : Set T.R} (h : ∀ i, Φ (m.z i) ∈ u) (a : m.A V ⊤) : T.ι (Φ a.1) ∈ HasCompatibleGaloisLift T ⊤ u :=
@@ -92,9 +92,9 @@ theorem exists_integral_relation (G : TaggedIndex m V p) {y : T.R} (h : T.extend
 
 theorem valuation_extension_compat (le : uniformGeneralTypeBound) (ins : correspondence_integrality_and_places) {s g Φ s' Φ' x'} (c : CoordStepRel m m' V p s g Φ) (c' : CoordStepRel m' m V p s' g⁻¹ Φ')
     (h' : BoxRow m' m V s' g⁻¹ x') (u' : m'.IsAdaptedValuation2 V (scaledBoxBudget Φ w)) (z : ∃ i, w.valuation (T.ι (m.z i)) = 1) :
-    (EventuallyForUniformizers V fun K π => ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z ∪ traceOrthogonalCenter m' Φ), y ∈ w → ∃ a ∈ HasCompatibleGaloisLift T K (.range m.z), w.valuation (y - a) ≤ w.valuation (dist_sq_le_of_segment T π)) ∧
+    (EventuallyForUniformizers V fun K π => ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z ∪ traceOrthogonalCenter m' Φ), y ∈ w → ∃ a ∈ HasCompatibleGaloisLift T K (.range m.z), w.valuation (y - a) ≤ w.valuation (algToOmega T π)) ∧
     (EventuallyForUniformizers V fun K π => HasSpanningSetOfCard (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ)) (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ ∪ .range m.z)) (p + 1) ∧ ∀ w, m'.IsAdaptedValuation2 V (scaledBoxBudget Φ w) →
-      isUniformizerFor (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ)) w (dist_sq_le_of_segment T π) ∧ ∀ y ∈ HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ), y ∈ w → ∃ a b : m'.A V ⊤, b ∉ m'.toFamily2 V ⊤ ∧ y * T.ι (Φ b.1) = T.ι (Φ a.1)) ∧
+      isUniformizerFor (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ)) w (algToOmega T π) ∧ ∀ y ∈ HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ), y ∈ w → ∃ a b : m'.A V ⊤, b ∉ m'.toFamily2 V ⊤ ∧ y * T.ι (Φ b.1) = T.ι (Φ a.1)) ∧
     ∀ w', m'.IsAdaptedValuation2 V (scaledBoxBudget Φ w') → (∃ i, w'.valuation (T.ι (m.z i)) = 1) → ∀ y ∈ HasCompatibleGaloisLift T ⊤ (.range m.z ∪ traceOrthogonalCenter m' Φ), y ∈ w → y ∈ w' := by
   obtain ⟨-, G, G', -⟩ := c.hRelation3
   have p1 := G.1.one_lt
@@ -103,11 +103,11 @@ theorem valuation_extension_compat (le : uniformGeneralTypeBound) (ins : corresp
     rintro _ ⟨i, rfl⟩ γ q; exact fixed_of_mem_invariant (chartWitness_symm c.pb.1) q (m.z_mem_invariants i)) (Set.finite_range _)) fun K π ⟨d, q⟩ => ⟨?_, fun w u => ⟨?_, fun y a b => ?_⟩⟩)⟩
   · obtain ⟨w₂, v, z₂⟩ := (ins T m' m V p s' g⁻¹ Φ' c').2.2 x' h'
     let t : AlgNumbers := ⟨_, inv_mem (mul_mem c'.pb.2.1 c.pb.2.1)⟩
-    have e : ∀ j, T.ι (Φ'.symm (m'.z j)) = dist_sq_le_of_segment T t * T.ι (Φ (m'.z j)) := fun j => (congrArg _ (eq_of_agree_on_eigenvectors fun x => by
+    have e : ∀ j, T.ι (Φ'.symm (m'.z j)) = algToOmega T t * T.ι (Φ (m'.z j)) := fun j => (congrArg _ (eq_of_agree_on_eigenvectors fun x => by
       rw [map_mul, chartWitness_symm c'.pb.1, c.pb.1, inv_inv, ev_smul_coord2, ev_smul_coord2, AlgHom.commutes, show algebraMap AlgNumbers ℂ t = (s'.1 * s.1)⁻¹ from rfl,
         Units.val_inv_eq_inv_val]
       field_simp)).trans (map_mul _ _ _)
-    have t1 : w.valuation (dist_sq_le_of_segment T t) < 1 := (u.valuation_const_lt_one_iff t).2 (by
+    have t1 : w.valuation (algToOmega T t) < 1 := (u.valuation_const_lt_one_iff t).2 (by
       have a := c.pb.2.2
       have b := c'.pb.2.2
       rw [map_mul, map_pow] at a b
@@ -252,7 +252,7 @@ theorem orbitPoint (binaryEncode : totalVGram) (le : uniformGeneralTypeBound) (i
   obtain rfl | t0 := eq_or_ne t 0
   · obtain rfl : F = 0 := by simpa [map_zero11] using ht
     exact fun μ => by simp
-  have e2 : T.ι (algebraMap AlgNumbers T.R t⁻¹ * F) = T.ι F / dist_sq_le_of_segment T t := by rw [map_mul, ← RingHom.comp_apply, map_inv₀, div_eq_inv_mul]; rfl
+  have e2 : T.ι (algebraMap AlgNumbers T.R t⁻¹ * F) = T.ι F / algToOmega T t := by rw [map_mul, ← RingHom.comp_apply, map_inv₀, div_eq_inv_mul]; rfl
   have := key _ (by
     rw [map_mul]; exact mul_mem (Subfield.subset_closure ⟨_, .inl ⟨_, ⟨trivial, trivial⟩, rfl⟩, rfl⟩) L1) (e2 ▸ coordWeight ht.le)
   rw [← Algebra.smul_def, map_smul, map_smul] at this

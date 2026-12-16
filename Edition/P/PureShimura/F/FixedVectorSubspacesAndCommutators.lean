@@ -13,27 +13,27 @@ variable {H G : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complete
   [SMulCommClass G ℝ H]
 
 variable (H) in
-def smul_up_eq_self (g : G) : Submodule ℝ H where
+def fixedSubspace (g : G) : Submodule ℝ H where
   carrier := {v | g • v = v}
   add_mem' {a b} ha hb := (smul_add g a b).trans (congrArg₂ (· + ·) ha hb)
   zero_mem' := smul_zero g
   smul_mem' c v hWitness := (smul_comm g c v).trans (congrArg (c • ·) hWitness)
 omit [CompleteSpace H] in
-theorem mem_fixedSubspace_pow {g : G} {v : H} (h : v ∈ smul_up_eq_self H g) (n : ℕ) : v ∈ smul_up_eq_self H (g ^ n) :=
+theorem mem_fixedSubspace_pow {g : G} {v : H} (h : v ∈ fixedSubspace H g) (n : ℕ) : v ∈ fixedSubspace H (g ^ n) :=
   (MulAction.stabilizer G v).pow_mem (MulAction.mem_stabilizer_iff.2 h) n
 omit [CompleteSpace H] in
-theorem smul_mem_fixedSubspace_of_commute {g k : G} (c : Commute g k) {v : H} (h : v ∈ smul_up_eq_self H g) : k • v ∈ smul_up_eq_self H g := by
+theorem smul_mem_fixedSubspace_of_commute {g k : G} (c : Commute g k) {v : H} (h : v ∈ fixedSubspace H g) : k • v ∈ fixedSubspace H g := by
   change g • k • v = k • v
   rw [← mul_smul, c.eq, mul_smul, show g • v = v from h]
 variable (hG : ∀ (g : G) (u v : H), ⟪g • u, g • v⟫ = ⟪u, v⟫)
 include hG
 omit [CompleteSpace H] in
-theorem isClosed_fixedSubspace (g : G) : IsClosed (smul_up_eq_self H g : Set H) :=
+theorem isClosed_fixedSubspace (g : G) : IsClosed (fixedSubspace H g : Set H) :=
   isClosed_eq (AddMonoidHomClass.isometry_of_norm (DistribSMul.toAddMonoidHom H g) fun v => by
     rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner v]; exact congrArg _ (hG g v v)).continuous continuous_id
 omit [CompleteSpace H] in
 theorem orthProj_mem_fixedSubspace {U : Submodule ℝ H} {g : G} (h1 : ∀ u ∈ U, g • u ∈ U) (h2 : ∀ u ∈ U, g⁻¹ • u ∈ U) {v p : H}
-    (hWitness : v ∈ smul_up_eq_self H g) (hp : p ∈ U ∧ v - p ∈ Uᗮ) : p ∈ smul_up_eq_self H g := by
+    (hWitness : v ∈ fixedSubspace H g) (hp : p ∈ U ∧ v - p ∈ Uᗮ) : p ∈ fixedSubspace H g := by
   have a : v - g • p ∈ Uᗮ := fun u hu => by
     rw [← show g • v = v from hWitness, ← smul_sub, ← smul_inv_smul g u, hG]; exact hp.2 _ (h2 u hu)
   have b := sub_mem hp.2 a _ (U.sub_mem (h1 p hp.1) hp.1)
@@ -41,10 +41,10 @@ theorem orthProj_mem_fixedSubspace {U : Submodule ℝ H} {g : G} (h1 : ∀ u ∈
   exact sub_eq_zero.1 (inner_self_eq_zero.1 b)
 
 theorem almostOrthogonal_fixed_of_central_commutator {x y z : G} {r : ℕ} (hr : r.Prime) (e : x * y = y * x * z) (hcLe2 : Commute z x) (hCommY2 : Commute z y)
-    (hd : Dense {v : H | ∃ m, v ∈ smul_up_eq_self H (z ^ r ^ m)}) {ε : ℝ} (e0 : 0 < ε) (e1 : 1 ≤ ε ^ 2 * r) :
-    almostOrthogonal (smul_up_eq_self H x) (smul_up_eq_self H y) ε := by
+    (hd : Dense {v : H | ∃ m, v ∈ fixedSubspace H (z ^ r ^ m)}) {ε : ℝ} (e0 : 0 < ε) (e1 : 1 ≤ ε ^ 2 * r) :
+    almostOrthogonal (fixedSubspace H x) (fixedSubspace H y) ε := by
   have hCastRPos : (0 : ℝ) < r := Nat.cast_pos.2 hr.pos
-  have hInterFixedByZ : ∀ v ∈ smul_up_eq_self H x ⊓ smul_up_eq_self H y, v ∈ smul_up_eq_self H z := fun v hWitness => MulAction.injective (y * x) (by
+  have hInterFixedByZ : ∀ v ∈ fixedSubspace H x ⊓ fixedSubspace H y, v ∈ fixedSubspace H z := fun v hWitness => MulAction.injective (y * x) (by
     change (y * x) • z • v = (y * x) • v
     rw [← mul_smul, ← e, mul_smul, mul_smul, show y • v = v from hWitness.2, show x • v = v from hWitness.1, show y • v = v from hWitness.2])
   have hMulYPow : ∀ c : ℕ, x * y ^ c = y ^ c * z ^ c * x := fun c => by
@@ -52,9 +52,9 @@ theorem almostOrthogonal_fixed_of_central_commutator {x y z : G} {r : ℕ} (hr :
     | zero => simp
     | succ c ih => rw [pow_succ, ← mul_assoc, ih, mul_assoc, e, mul_assoc y, ← hcLe2.eq, pow_succ z, mul_assoc (y ^ c),
         ← mul_assoc (z ^ c), (hCommY2.pow_left c).eq]; simp only [mul_assoc]
-  have dec : ∀ (m : ℕ) (p q : H), p ∈ smul_up_eq_self H x → q ∈ smul_up_eq_self H y → p ∈ (smul_up_eq_self H x ⊓ smul_up_eq_self H y)ᗮ → ∃ p₀ q₀, (p₀ ∈ smul_up_eq_self H x ∧ q₀ ∈ smul_up_eq_self H y ∧
-      p₀ ∈ (smul_up_eq_self H x ⊓ smul_up_eq_self H y)ᗮ) ∧ (p₀ ∈ smul_up_eq_self H (z ^ r ^ m) ∧ q₀ ∈ smul_up_eq_self H (z ^ r ^ m)) ∧
-      (p - p₀ ∈ (smul_up_eq_self H (z ^ r ^ m))ᗮ ∧ q - q₀ ∈ (smul_up_eq_self H (z ^ r ^ m))ᗮ) ∧ ⟪p, q⟫ = ⟪p₀, q₀⟫ + ⟪p - p₀, q - q₀⟫ ∧
+  have dec : ∀ (m : ℕ) (p q : H), p ∈ fixedSubspace H x → q ∈ fixedSubspace H y → p ∈ (fixedSubspace H x ⊓ fixedSubspace H y)ᗮ → ∃ p₀ q₀, (p₀ ∈ fixedSubspace H x ∧ q₀ ∈ fixedSubspace H y ∧
+      p₀ ∈ (fixedSubspace H x ⊓ fixedSubspace H y)ᗮ) ∧ (p₀ ∈ fixedSubspace H (z ^ r ^ m) ∧ q₀ ∈ fixedSubspace H (z ^ r ^ m)) ∧
+      (p - p₀ ∈ (fixedSubspace H (z ^ r ^ m))ᗮ ∧ q - q₀ ∈ (fixedSubspace H (z ^ r ^ m))ᗮ) ∧ ⟪p, q⟫ = ⟪p₀, q₀⟫ + ⟪p - p₀, q - q₀⟫ ∧
       ‖p‖ ^ 2 = ‖p₀‖ ^ 2 + ‖p - p₀‖ ^ 2 ∧ ‖q‖ ^ 2 = ‖q₀‖ ^ 2 + ‖q - q₀‖ ^ 2 := fun m p q hp hq ho => by
     obtain ⟨P, hP⟩ := split _ (isClosed_fixedSubspace hG (z ^ r ^ m))
     have i : ∀ a b, ⟪a, b⟫ = ⟪P a, P b⟫ + ⟪a - P a, b - P b⟫ := fun a b => by
@@ -69,10 +69,10 @@ theorem almostOrthogonal_fixed_of_central_commutator {x y z : G} {r : ℕ} (hr :
       by simpa only [real_inner_self_eq_norm_sq] using i q q⟩
     rw [← sub_sub_cancel p (P p)]
     exact sub_mem ho fun u hu => (hP p).2 u (mem_fixedSubspace_pow (hInterFixedByZ u hu) _)
-  have top : ∀ (m : ℕ) (p q : H), p ∈ smul_up_eq_self H x → q ∈ smul_up_eq_self H y → p ∈ smul_up_eq_self H (z ^ r ^ (m + 1)) → p ∈ (smul_up_eq_self H (z ^ r ^ m))ᗮ →
+  have top : ∀ (m : ℕ) (p q : H), p ∈ fixedSubspace H x → q ∈ fixedSubspace H y → p ∈ fixedSubspace H (z ^ r ^ (m + 1)) → p ∈ (fixedSubspace H (z ^ r ^ m))ᗮ →
       2 * ⟪p, q⟫ ≤ ε * (‖p‖ ^ 2 + ‖q‖ ^ 2) := fun m p q hp hq h1 h2 => by
     have o : ∀ b, 0 < b → b < r → ⟪p, (y ^ r ^ m) ^ b • p⟫ = 0 := fun b hBPos hBLtR => by
-      have f1 : (y ^ r ^ m) ^ b • p ∈ smul_up_eq_self H ((z ^ r ^ m) ^ r) := by
+      have f1 : (y ^ r ^ m) ^ b • p ∈ fixedSubspace H ((z ^ r ^ m) ^ r) := by
         rw [← pow_mul z, ← pow_succ, ← pow_mul]; exact smul_mem_fixedSubspace_of_commute (hCommY2.pow_pow _ _) h1
       have f2 : x • (y ^ r ^ m) ^ b • p = (z ^ r ^ m) ^ b • (y ^ r ^ m) ^ b • p := by
         rw [← pow_mul, ← pow_mul, ← mul_smul, hMulYPow, mul_smul, show x • p = p from hp, ← (hCommY2.pow_pow _ _).eq, mul_smul]
@@ -89,7 +89,7 @@ theorem almostOrthogonal_fixed_of_central_commutator {x y z : G} {r : ℕ} (hr :
         rw [pow_zero, one_smul, pow_right_comm g b r, show (g ^ r) ^ b • v = v from mem_fixedSubspace_pow f1 b, add_left_inj] at this
         rw [Finset.smul_sum]
         exact Eq.trans (Finset.sum_congr rfl fun a _ => by rw [← mul_smul, pow_succ']) this
-      have hOrbitSumMem : ∑ a ∈ Finset.range r, (g ^ b) ^ a • v ∈ smul_up_eq_self H (g ^ r) :=
+      have hOrbitSumMem : ∑ a ∈ Finset.range r, (g ^ b) ^ a • v ∈ fixedSubspace H (g ^ r) :=
         sum_mem fun a _ => smul_mem_fixedSubspace_of_commute (((Commute.refl g).pow_pow r b).pow_right a) f1
       have hPeriodDvdGcd := Nat.dvd_gcd (MulAction.pow_smul_eq_iff_period_dvd.1 hOrbitSumMem) (MulAction.pow_smul_eq_iff_period_dvd.1 hOrbitSumFixed)
       rw [Nat.coprime_of_lt_prime hBPos.ne' hBLtR hr, ← MulAction.pow_smul_eq_iff_period_dvd, pow_one] at hPeriodDvdGcd
@@ -119,14 +119,14 @@ theorem almostOrthogonal_fixed_of_central_commutator {x y z : G} {r : ℕ} (hr :
     rw [norm_sub_sq_real, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, real_inner_smul_left, s1 r le_rfl, s2] at hNormSqNonneg
     refine le_of_mul_le_mul_left ?_ (mul_pos e0 hCastRPos)
     nlinarith [mul_le_mul_of_nonneg_right e1 (sq_nonneg ‖q‖)]
-  have hFixedInnerBound : ∀ (m : ℕ) (p q : H), p ∈ smul_up_eq_self H x → q ∈ smul_up_eq_self H y → p ∈ (smul_up_eq_self H x ⊓ smul_up_eq_self H y)ᗮ → p ∈ smul_up_eq_self H (z ^ r ^ m) →
+  have hFixedInnerBound : ∀ (m : ℕ) (p q : H), p ∈ fixedSubspace H x → q ∈ fixedSubspace H y → p ∈ (fixedSubspace H x ⊓ fixedSubspace H y)ᗮ → p ∈ fixedSubspace H (z ^ r ^ m) →
       2 * ⟪p, q⟫ ≤ ε * (‖p‖ ^ 2 + ‖q‖ ^ 2) := fun m => by
     induction m with
     | zero =>
       intro p q hp hq ho hz
       rw [pow_zero, pow_one] at hz
-      obtain ⟨P, hP⟩ := split (smul_up_eq_self H x ⊓ smul_up_eq_self H z) ((isClosed_fixedSubspace hG x).inter (isClosed_fixedSubspace hG z))
-      have a := orthProj_mem_fixedSubspace hG (U := smul_up_eq_self H x ⊓ smul_up_eq_self H z) (g := y) (fun u hu => ⟨?_, smul_mem_fixedSubspace_of_commute hCommY2 hu.2⟩)
+      obtain ⟨P, hP⟩ := split (fixedSubspace H x ⊓ fixedSubspace H z) ((isClosed_fixedSubspace hG x).inter (isClosed_fixedSubspace hG z))
+      have a := orthProj_mem_fixedSubspace hG (U := fixedSubspace H x ⊓ fixedSubspace H z) (g := y) (fun u hu => ⟨?_, smul_mem_fixedSubspace_of_commute hCommY2 hu.2⟩)
         (fun u hu => ⟨?_, smul_mem_fixedSubspace_of_commute hCommY2.inv_right hu.2⟩) hq (hP q)
       · have b := (hP q).2 p ⟨hp, hz⟩
         rw [inner_sub_right, real_inner_comm (P q), ho _ ⟨(hP q).1.1, a⟩, sub_zero] at b

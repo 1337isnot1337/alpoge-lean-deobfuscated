@@ -78,13 +78,13 @@ def combinedParameterBound (M n : ℕ) : ℕ := parameterProductMaximum M n + 10
 def combinedGrowthBound (M n : ℕ) : ℕ := combinedParameterBound M n ^ 2 + 10 ^ 6 * (hWMeasurable M n + 1) ^ 3 + parameterProductMaximum M n + 11 * n + 20 + 10 ^ 30
 def LatticeExpr (M n : ℕ) : ℕ := 3 ^ combinedGrowthBound M n
 
-def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J → ten_pow_eight_le_T ≤ Real.log J ∧
+def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J → tThreshold ≤ Real.log J ∧
   10 ^ 6 * ((hWMeasurable M n : ℝ) + 1) ^ 3 ≤ Real.log J ∧ Real.log J ^ (exponentialParameterOffset M n * hEq7 n) ≤ J ∧
   ∀ c₀ : ℝ, c₀ ≤ M → LargeParameterBounds n (exponentialParameterOffset M n) (parameterProductMaximum M n) c₀ J (Real.log J)
 
 def plainLimitDataAboveThreshold : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (M : ℕ), d.DegreeEstimates c₀ → c₀ ≤ M →
   ∀ (n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J →
-    ∃ W : Setup2 d n, W.J = J ∧ W.c₀ = c₀ ∧ W.b = exponentialParameterOffset M n ∧ W.C = parameterProductMaximum M n ∧ W ∈ {W : Setup2 d n | ten_pow_eight_le_T ≤ W.t}
+    ∃ W : Setup2 d n, W.J = J ∧ W.c₀ = c₀ ∧ W.b = exponentialParameterOffset M n ∧ W.C = parameterProductMaximum M n ∧ W ∈ {W : Setup2 d n | tThreshold ≤ W.t}
 
 def CenteredCoordApproxCertificateExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (j : Fin n) (z : ℝ),
   W.t ^ 2 ≤ z → z ≤ 2 * W.J → ∃ (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ),

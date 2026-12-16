@@ -73,7 +73,7 @@ theorem extensionCandidates_bddAbove (U : LabeledGradedFamily (P₀ ⊕ J) B) : 
       have h := hR' i
       rw [unit_grading_eq_trivialGrading (R' i)] at h
       exact hWeights6.bound w hw _ hi
-        ((show (copyIndex B J (mkLabeled _ R.y)).Le (U.withTensor (int_matrix_ext_of_mod_mul_vec i _) * w.1) from h).trans
+        ((show (copyIndex B J (mkLabeled _ R.y)).Le (U.withTensor (singleEntry i _) * w.1) from h).trans
         (((U.single_entry_le_one i _).mul_right2 _).trans (LabeledGradedFamily.one_mul_le _)))) (hs ▸ h0)
   rw [← hs] at key
   have hl := mul_le_mul_of_nonneg_right (hG _ R.y) (Real.log_natCast_nonneg U.size)

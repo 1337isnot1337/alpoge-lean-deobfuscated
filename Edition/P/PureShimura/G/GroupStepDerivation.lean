@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 section
 variable {n l m : ℕ} {H : Transfer4.WeightedLieData n l} {R A B : Type} [CommRing R] [CommRing A] [CommRing B]
 end

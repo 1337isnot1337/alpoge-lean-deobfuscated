@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
 open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
@@ -141,10 +141,10 @@ theorem trace_duality_and_real_span (consequence_of_common_and_shared : BoundedI
 end
 open hEAux7.HasTaggedMatrixLimit (matchesActivity matchesActivity_const span_cast_le_of_int) in
 theorem intertwine_of_matches_activity {n n' l : ℕ} [Fact l.Prime] {g : SquareMatrix n ℚ_[l]} {g' : SquareMatrix n' ℚ_[l]} {u u' U β} (h : matchesActivity g u) (h' : matchesActivity g' u')
-    (k : LinearGroup.congruentIntertwinerOn u u' U β β) : ∀ a ∈ U, g' *ᵥ indexMap2 (β *ᵥ a) = mul_le_shifted_ack_pow β *ᵥ g *ᵥ indexMap2 a := fun a m => by
+    (k : LinearGroup.congruentIntertwinerOn u u' U β β) : ∀ a ∈ U, g' *ᵥ indexMap2 (β *ᵥ a) = toPadicMatrix β *ᵥ g *ᵥ indexMap2 a := fun a m => by
   obtain ⟨d, A, B, d0, a1, a2, e⟩ := k
-  have q : ∀ {A : Matrix _ _ ℤ}, A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β → hEAux7.height_mul2 ℚ_[l] A = (d : ℚ_[l]) • mul_le_shifted_ack_pow β := fun e =>
-    Matrix.ext fun i j => by simpa [hEAux7.height_mul2, mul_le_shifted_ack_pow] using congrArg (Rat.cast : ℚ → ℚ_[l]) (congrFun₂ e i j)
+  have q : ∀ {A : Matrix _ _ ℤ}, A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β → hEAux7.height_mul2 ℚ_[l] A = (d : ℚ_[l]) • toPadicMatrix β := fun e =>
+    Matrix.ext fun i j => by simpa [hEAux7.height_mul2, toPadicMatrix] using congrArg (Rat.cast : ℚ → ℚ_[l]) (congrFun₂ e i j)
   have : (g' * hEAux7.height_mul2 ℚ_[l] A) *ᵥ indexMap2 a = (hEAux7.height_mul2 ℚ_[l] B * g) *ᵥ indexMap2 a := span_cast_le_of_int (P := (mulVecLin _).eqLocus (mulVecLin _)) (fun a m => funext fun i =>
     ((h'.mul (matchesActivity_const A)).mul_vec_eq_of_cm_fixed_torsion a i).eq (((matchesActivity_const B).mul h).mul_vec_eq_of_cm_fixed_torsion a i) fun N p => by simpa [sub_mulVec] using e N p a m i)
       (Submodule.subset_span ⟨a, m, rfl⟩)

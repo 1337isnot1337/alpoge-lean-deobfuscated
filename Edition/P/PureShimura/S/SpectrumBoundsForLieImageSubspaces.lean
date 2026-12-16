@@ -14,7 +14,7 @@ namespace PureShimura2.E7
 open Matrix Complex PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E.Estimates31 PureShimura2.Top.U Module Filter Topology PureShimura2.LinearGroup MvPolynomial
 open PureShimura2.E.TorsionApproximation hiding ad_map_ringHom mapMatrix_mulVec
 open scoped PureShimura2.E.TorsionApproximation
-open E (ComplexSubfield absoluteGaloisGroup FormAlgebra proj_mul_centralizer_eq_mul_proj UniformResiduesBelowDepth)
+open E (ComplexSubfield absoluteGaloisGroup FormAlgebra toPadicSquareMatrix UniformResiduesBelowDepth)
 open scoped IntermediateField
 variable {l : ℕ} [Fact l.Prime] {D : Datum2} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {S : Scheme2} {C : D.ThetaFamilyData} {U 𝔱 : RationalSubspace D.n} {ε : SquareMatrix D.n (isPrimrecApproximation l)}
   {g : SquareMatrix D.n ℚ_[l]}
@@ -32,8 +32,8 @@ theorem fixed_point_iff_eq_of_admissible (energyBounds : F.SubvarietyBasicProper
 theorem uniformization_commutes_centralizer (h : CommutesWithGenerators D g) {X} (c : X ∈ adCentralizer D.L (isPrimrecApproximation l)) : g.map (padicAlgebraMap l) * X = X * g.map (padicAlgebraMap l) := commute_of_commute_rational (fun ω w => by
   rw [← map_ratCastMatrix (padicAlgebraMap l), ← Matrix.map_mul, ← Matrix.map_mul]
   exact congrArg (·.map (padicAlgebraMap l)) (h ω (mem_centralizer_iff3.1 w))) c
-theorem extended_mem_span_of_mem_span {V : Set (Vec2 D.n ℚ_[l])} {a} (h : a ∈ Submodule.span ℚ_[l] V) : ε *ᵥ (padicAlgebraMap l ∘ a) ∈ ackermann_bound_add_one_le_of_lt ε V :=
-  (Submodule.span_le (p := ((ackermann_bound_add_one_le_of_lt ε V).restrictScalars ℚ_[l]).comap (ε.mulVecLin.restrictScalars ℚ_[l] ∘ₗ
+theorem extended_mem_span_of_mem_span {V : Set (Vec2 D.n ℚ_[l])} {a} (h : a ∈ Submodule.span ℚ_[l] V) : ε *ᵥ (padicAlgebraMap l ∘ a) ∈ matrixImageSpan ε V :=
+  (Submodule.span_le (p := ((matrixImageSpan ε V).restrictScalars ℚ_[l]).comap (ε.mulVecLin.restrictScalars ℚ_[l] ∘ₗ
     (Algebra.linearMap ℚ_[l] (isPrimrecApproximation l)).compLeft _))).2 (fun _ => mem_scalarSpan_of_mem) h
 omit [Fact l.Prime] in
 theorem eq_zero_of_galois_conjugates_killed (a2 : Siegel2.F.GaloisTransitivity) (s : W.isIrreducibleDatum D) {K : Type} [Field K] [CharZero K] {ε : SquareMatrix D.n K} (c : ε ∈ adCentralizer D.L K) (z : ε ≠ 0)
@@ -54,7 +54,7 @@ variable (ε C k y) in
 def CellAssignment : Set (SquareMatrix D.n (isPrimrecApproximation l)) := {s | ∃ g ∈ hImageMem4 l C k y, s = cornerExtend ε (g.map (padicAlgebraMap l))}
 theorem hull2 (zariski_closure_is_submonoid : DefiningPrimeExistence) (spectrumCard_bound_of_tangent_limit : SpectrumCardTangentBound) (binaryEncode : SpectrumCardAlgebraic) (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (ht : SourceHypotheses.UnipotentClosureVanishing S) (h : (S.C D).Support2 k y) (pr : HasExactLevel D ε)
     (coordForm : Top.CoordDual D (D.shiftDerivation (D.partner y))) {m : ℕ} (hm : ∀ s ∈ CellAssignment y k (S.C D) ε, (spectrum (isPrimrecApproximation l) s).ncard ≤ m) :
-    ∃ subalg, ackermann_bound_add_one_le_of_lt ε (uniform_points_of_bounds l (S.C D) k y) ≤ subalg ∧ subalg ≤ LinearMap.range ε.mulVecLin ⊓ left_combined_of_linear_input D.L (ackermann_bound_add_one_le_of_lt ε (uniform_points_of_bounds l (S.C D) k y)) ∧ Lie.Sub D.L subalg ∧
+    ∃ subalg, matrixImageSpan ε (lAdicLieSpan l (S.C D) k y) ≤ subalg ∧ subalg ≤ LinearMap.range ε.mulVecLin ⊓ lieNormalizer D.L (matrixImageSpan ε (lAdicLieSpan l (S.C D) k y)) ∧ Lie.Sub D.L subalg ∧
       (∀ σ : ℂ ≃+* isPrimrecApproximation l, ∃ (s : ℕ) (Z : Fin s → Vec2 D.n ℂ) (b : _), (∀ i, ad D.L ℂ (Z i) ^ 3 = 0) ∧
         b = ε *ᵥ (σ ∘ ((List.ofFn fun i => D.e2 (Z i)).prod *ᵥ (-I • permutationTags y))) ∧ b ∈ subalg ∧ ad D.L _ b ^ 3 = ad D.L _ b) ∧
       ∀ b ∈ subalg, (spectrum (isPrimrecApproximation l) (ad D.L _ b)).ncard ≤ m := by
@@ -71,7 +71,7 @@ theorem hull2 (zariski_closure_is_submonoid : DefiningPrimeExistence) (spectrumC
       by rw [mul_assoc, ← mul_assoc b, hbMulInv, one_mul, hMulEqOne5]⟩⟩, (autSubmonoid D.L).one_mem.2, Commute.one_left ε, one_mem _, 1, one_mem _, mul_one 1⟩
   let T : Set (Vec2 D.n (isPrimrecApproximation l)) := {b | ε *ᵥ b = b ∧ ∃ g : ℕ → _, (∀ j, g j ∈ 𝒢) ∧
     Tendsto (fun j => (padicAlgebraMap l (l ^ (j + 1)))⁻¹ • (g j - 1)) atTop (𝓝 (ad D.L _ b))}
-  have hSpanLe : ∀ V : centralizerSet D.n (isPrimrecApproximation l), (∀ s ∈ 𝒢, ∀ v ∈ V, s *ᵥ v ∈ V) → Submodule.span _ T ≤ left_combined_of_linear_input D.L V := fun V e =>
+  have hSpanLe : ∀ V : centralizerSet D.n (isPrimrecApproximation l), (∀ s ∈ 𝒢, ∀ v ∈ V, s *ᵥ v ∈ V) → Submodule.span _ T ≤ lieNormalizer D.L V := fun V e =>
     Submodule.span_le.2 fun b ⟨_, g, u, t⟩ => compat_iff.2 fun v w => limit_mulVec_mem_of_scaled_diff t fun j => sub_mem (e _ (u j) v w) w
   have g1 : ∀ g ∈ hImageMem4 l (S.C D) k y, cornerExtend ε (g.map (padicAlgebraMap l)) ∈ 𝒢 := fun g u => by
     obtain ⟨g', u', e⟩ := exists_inv_mem_padicGaloisImage u
@@ -83,7 +83,7 @@ theorem hull2 (zariski_closure_is_submonoid : DefiningPrimeExistence) (spectrumC
     le_inf (Submodule.span_le.2 fun b u => ⟨b, u.1⟩) (hSpanLe _ fun s u => ?_), fun a u => compat_iff.1 (hSpanLe _ (fun s u => ?_) u),
     fun σ => ?_, fun b u => ?_⟩
   · obtain ⟨z, q⟩ := idempotent_endo_scalar D.mem c i pr.2.2 (ratCastMatrix_mem_adCentralizer (mem_centralizer_iff3.2 w))
-    rw [mapMatrix_mulVec, mulVec_mulVec, show (proj_mul_centralizer_eq_mul_proj ω).map _ = _ from map_ratCastMatrix _ ω, q, smul_mulVec]
+    rw [mapMatrix_mulVec, mulVec_mulVec, show (toPadicSquareMatrix ω).map _ = _ from map_ratCastMatrix _ ω, q, smul_mulVec]
     refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨by rw [mulVec_mulVec, i], fun j => cornerExtend ε ((g ^ (e * l ^ (j + 1))).map (padicAlgebraMap l)),
       fun j => g1 _ (pow_mem (S := (⟨⟨hImageMem4 l (S.C D) k y, mul_mem_padicGaloisImage⟩, one_mem_padicGaloisImage h.1⟩ : Submonoid _)) u _), ?_⟩)
     rw [ad_mulVec_of_mem c, ← ad_map_ringHom]
@@ -216,7 +216,7 @@ theorem main_of_components4 (a2 : Siegel2.F.GaloisTransitivity) (energyBounds : 
   obtain ⟨k₃, hk3Spec, -⟩ := (iso D cr).choose_spec x δ₀ N L.reg.1 hRegN L.tor.1.1 (fixed_point_iff_eq_of_admissible energyBounds L.tor.1 hTorusFixed L.tor.2.2)
   have := hk1Spec.2.1
   have := hk3Spec.2.1
-  have le : ∀ k' : ComplexSubfield, FiniteDimensional ℚ k' → uniform_points_of_bounds l (S.C D) k' y = uniform_points_of_bounds l (S.C D) k y := fun k' f =>
+  have le : ∀ k' : ComplexSubfield, FiniteDimensional ℚ k' → lAdicLieSpan l (S.C D) k' y = lAdicLieSpan l (S.C D) k y := fun k' f =>
     (galoisLieAlgebra_mono_of_finite_ext size2 hGenSpec.2.1).antisymm (galoisLieAlgebra_mono_of_finite_ext size2 f)
   rw [le k₁ hk1Spec.2.1] at h1 h2
   obtain ⟨⟨a, la⟩, lq⟩ := size2 _ D.L l g ⟨_, D.mem⟩ (padicGaloisImage_integral_automorphism gg)

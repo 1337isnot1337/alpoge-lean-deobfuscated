@@ -213,7 +213,7 @@ theorem exists_move_disjoint_copies [Fintype Γ] {I J : Finset CoordSlot} (hd : 
 
 theorem exists_move_matching_blocks [Fintype Γ] {B B' : SignedDigitExpansion} {X Y : SampleDomain → Γ} (hX : B.Is X)
     (hY : B'.Is Y) (hNondegX : Uniform2 X)
-    (hNondegY : Uniform2 Y) : ∃ g : RenamingGroup, rename2 g Y = X ∧ (B'.move g).cast_val_of_dvd = B.cast_val_of_dvd := by
+    (hNondegY : Uniform2 Y) : ∃ g : RenamingGroup, rename2 g Y = X ∧ (B'.move g).offBlockPartition = B.offBlockPartition := by
   have := Locality.nonempty_codomain_of_point_map X
   obtain ⟨E, K, hK, hEUniform, hE⟩ := exists_disjoint_uniform_copy Γ (B.I ∪ B'.I)
   obtain ⟨g₁, e₁, c₁⟩ := exists_move_disjoint_copies (Finset.disjoint_union_left.1 hK).2.symm
@@ -312,7 +312,7 @@ theorem SignedDigitExpansion.exists_rename_coords_of_expansion {q : ℕ} [NeZero
     {σ : Type} [Fintype σ] [DecidableEq σ] {B : SignedDigitExpansion}
     {E : σ → SampleDomain → ZMod q} (hB : B.Is fun ω α => E α ω) (hE : Uniform2 fun ω α => E α ω) (i : σ ↪ ℕ) :
     ∃ g : RenamingGroup, (∀ α, rename2 g (coord2 q (i α)) = E α) ∧
-      (SignedDigitExpansion.mk g (Finset.univ.image fun α => digitIndex q (i α))).cast_val_of_dvd = B.cast_val_of_dvd := by
+      (SignedDigitExpansion.mk g (Finset.univ.image fun α => digitIndex q (i α))).offBlockPartition = B.offBlockPartition := by
   obtain ⟨g, hg, hcov⟩ := Locality.exists_move_matching_blocks hB (copy_support_is_coord_stack hq i) hE
       (nondegenerate_coord_family hq i)
   exact ⟨g, fun α => funext fun ω => congrFun (congrFun hg ω) α, by

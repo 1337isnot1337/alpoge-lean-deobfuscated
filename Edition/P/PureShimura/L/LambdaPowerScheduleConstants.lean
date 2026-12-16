@@ -39,7 +39,7 @@ theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureS
 end PureShimura2.hLtMulDivSucc.RationalPeriodMap
 namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
 open Matrix PureShimura2.hLtMulDivSucc.K
-open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension local_constancy_of_analytic_ring)
+open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension directionalJetDet)
 set_option maxSynthPendingDepth 3 in
 theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (monoElt : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) {n : ℕ} (h0 : n ≤ level10) (li : ∃ c ≤ level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c) :
     ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c := by
@@ -125,7 +125,7 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
       rw [← mul_pow]
       exact W.CramerKernelSpan.mono (W.CramerKernelSpan.pow (ht y m i) _) ((mul_le_mul hCastLeVSq hAuxB importedConstantZero (by positivity)).trans (le_add_of_nonneg_left p1))⟩, hPowSpan i⟩)
     (fun y hy => (hExistsNonzero y hy).imp fun i o => ⟨pow_ne_zero _ o, fun l => mul_comm _ _⟩) ⟨x, hx, (hExistsNonzero x hx).imp fun i o => pow_ne_zero _ o⟩
-  obtain ⟨l₂, n₂, h₂⟩ := L (Fin (domainComplexDimension D + 1) → Fin r) (fun y J => local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w) (fun y J => G J y ^ w) (w * d) (by
+  obtain ⟨l₂, n₂, h₂⟩ := L (Fin (domainComplexDimension D + 1) → Fin r) (fun y J => directionalJetDet D β (fun x => z x ∘ J) y ^ w) (fun y J => G J y ^ w) (w * d) (by
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow]
       exact (pow_le_pow_left₀ (by positivity) (hCastLeV rZ) _).trans (pow_le_pow_right₀ hOneLeV (by omega))) (by omega)
     (fun J => ⟨((g1 J).pow w).mono ((mul_le_mul_of_nonneg_right (hCastLeV hWLeZ) (by unfold b1; positivity)).trans

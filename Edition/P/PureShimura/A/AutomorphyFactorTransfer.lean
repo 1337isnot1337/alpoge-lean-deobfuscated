@@ -53,7 +53,7 @@ theorem e2_line_derivative (a : D.NilpotentConeData) (z : Fin a.m → ℂ) : pla
 abbrev pushforwardImage (φ : Matrix (Fin D.n) (Fin H.n) ℚ) : RationalSubspace D.n := (⊤ : RationalSubspace H.n).map φ.mulVecLin
 variable (s' : isIrreducibleDatum H) (s : isIrreducibleDatum D) (b : AdmissibleExtension H D φ N X)
 include s' s b
-theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) ∧ D.scheme_bound_of_auxiliary_inputs (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) = (realMatrix φ).mulVec '' H.X := by
+theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) ∧ D.subspaceSlice (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) = (realMatrix φ).mulVec '' H.X := by
   obtain ⟨h, e, -⟩ := basis_change_eval_wronskian s' s b
   refine ⟨compatible_of_admissible ⟨b.2.2.2.1 _ base_point_mem_domain, by rintro _ ⟨u, -, rfl⟩ _ ⟨v, -, rfl⟩; exact ⟨_, trivial, (intertwines_mulVec (b.2.2.1 u).symm v).symm⟩,
     map_real_span_mem φ ▸ ⟨_, mem_realSpan_top, rfl⟩⟩, Set.ext fun x => ⟨fun ⟨m, k⟩ => ?_, ?_⟩⟩
@@ -62,9 +62,9 @@ theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardI
     exact ⟨_, h.eq_of_comp_equiv_symm_eq (by positivity) (by rwa [add_zero]), rfl⟩
   · rintro ⟨y, m, rfl⟩
     exact ⟨b.2.2.2.1 y m, map_real_span_mem φ ▸ ⟨y - H.y₀, mem_realSpan_top, map_sub _ _ _⟩⟩
-theorem trace_transfer {Z : Vec2 H.n ℂ} {x y : Vec2 H.n ℝ} (m : y ∈ H.X) : D.shift_invariant_of_le ((realMatrix φ).map ofReal *ᵥ Z) (realMatrix φ *ᵥ x) (realMatrix φ *ᵥ y) ↔ H.shift_invariant_of_le Z x y := by
+theorem trace_transfer {Z : Vec2 H.n ℂ} {x y : Vec2 H.n ℝ} (m : y ∈ H.X) : D.IsAdjointDomainShift ((realMatrix φ).map ofReal *ᵥ Z) (realMatrix φ *ᵥ x) (realMatrix φ *ᵥ y) ↔ H.IsAdjointDomainShift Z x y := by
   have h := (basis_change_eval_wronskian s' s b).1
-  simpa only [add_zero, movesTo, Datum2.shift_invariant_of_le] using h.translateWitt (x := x) (h.e2 Z) (by rw [complexify_eq_linear, map_zero, mulVec_zero]) m
+  simpa only [add_zero, movesTo, Datum2.IsAdjointDomainShift] using h.translateWitt (x := x) (h.e2 Z) (by rw [complexify_eq_linear, map_zero, mulVec_zero]) m
 theorem pull (sl : EntrywiseAnalyticAt.localSliceParametrization) (a : D.NilpotentConeData) (n : ∀ j, matrixCentralizer (a.N j) ∈ pushforwardImage φ) : ∃ (a' : H.NilpotentConeData) (ζ : (Fin a.m → ℂ) → Fin a'.m → ℂ),
     ∀ z, (realMatrix φ).map ofReal *ᵥ a'.coordVal (ζ z) = a.coordVal z ∧ ((∀ j, 0 ≤ (z j).im) → ∀ j, 0 ≤ (ζ z j).im) := by
   choose v _ hWitness using n
@@ -109,7 +109,7 @@ theorem pull (sl : EntrywiseAnalyticAt.localSliceParametrization) (a : D.Nilpote
 theorem exists_intertwining_automorphy_factor (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) : ∃ u ∈ H.polynomialGrowthFunctions, (fun y => (u y)⁻¹) ∈ H.polynomialGrowthFunctions ∧ ∀ x ∈ H.X, u x ≠ 0 ∧
     (∀ γ ∈ D.level2 3, ∀ γ', IsAut2 H.L H.y₀ γ' → queryKey γ * φ = φ * queryKey γ' → act2 γ (realMatrix φ *ᵥ x) = realMatrix φ *ᵥ act2 γ' x ∧
       u (act2 γ' x) * D.idx5 (domainActionMatrix D γ) (realMatrix φ *ᵥ x) = H.idx5 (domainActionMatrix H γ') x ^ (D.n / H.n) * u x) ∧ ∀ (a : D.NilpotentConeData) (a' : H.NilpotentConeData) z z' y,
-      (realMatrix φ).map ofReal *ᵥ a'.coordVal z' = a.coordVal z → (∀ j, 0 ≤ (z' j).im) → H.shift_invariant_of_le (a'.coordVal z') x y →
+      (realMatrix φ).map ofReal *ᵥ a'.coordVal z' = a.coordVal z → (∀ j, 0 ≤ (z' j).im) → H.IsAdjointDomainShift (a'.coordVal z') x y →
         u y * D.idx5 (D.e2 (a.coordVal z)) (realMatrix φ *ᵥ x) = H.idx5 (H.e2 (a'.coordVal z')) x ^ (D.n / H.n) * u x := by
   obtain ⟨h, -, un⟩ := basis_change_eval_wronskian s' s b
   obtain ⟨u, u1, hLeMul3, hMemCover2⟩ := exists_automorphy_factor3 h cn k
@@ -126,7 +126,7 @@ theorem exists_intertwining_automorphy_factor (cn : ProjectiveThetaImageInvarian
     have c := (hMemCover2 x m).2.2 _ (act2 γ' x) (map_ofReal l'.hZero5.1.1) (mulVec_affine_eq ⟨i, mulVec_zero _⟩ x ▸ movesTo_map_ofReal l'.hZero5.1 (h.mem x m))
     rw [domainActionMatrix_eq_map, domainActionMatrix_eq_map, ← add_zero (realMatrix φ *ᵥ x), c, add_zero]
     exact ⟨intertwines_mulVec i x, congrArg (· * _) ((pow_one _).symm.trans (add_zero (realMatrix φ *ᵥ x) ▸ l.j x m :))⟩
-  · have r : ∀ (t : ℂ) y, H.shift_invariant_of_le (a'.coordVal (t • z')) x y → movesTo D (D.e2 (a.coordVal (t • z))) (realMatrix φ *ᵥ x + 0) (realMatrix φ *ᵥ y + 0) := fun t y k => by
+  · have r : ∀ (t : ℂ) y, H.IsAdjointDomainShift (a'.coordVal (t • z')) x y → movesTo D (D.e2 (a.coordVal (t • z))) (realMatrix φ *ᵥ x + 0) (realMatrix φ *ᵥ y + 0) := fun t y k => by
       rw [add_zero, add_zero, nilpotentSum_smul, ← e, ← mulVec_smul, ← nilpotentSum_smul]; exact (trace_transfer s' s b k.1).2 k
     have := h.channelSide.automorphy_factor_pow_eq cn rfl hOneMul (G := fun t => D.e2 (a.coordVal ((t : ℂ) • z))) (e ▸ e2_line_derivative a z :) (e2_line_derivative a' z') m fun t t0 =>
       ⟨EntrywiseAnalyticAt.Y.isAutomorphism_e2_shift (D := D) domain_automorphism_properties3 a _, EntrywiseAnalyticAt.Y.isAutomorphism_e2_shift domain_automorphism_properties3 a' _, (a'.pos ((t : ℂ) • z') (fun j => by

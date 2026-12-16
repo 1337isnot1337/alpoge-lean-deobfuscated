@@ -16,7 +16,7 @@ open Siegel2.F (AlgNumbers)
 variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
   {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {A : Fin (domainComplexDimension D + 1) → Fin r → ℂ} {lam d₁ d₂ : ℂ} {i : Fin r}
 theorem core_sides_of_base_property (a : ∀ j i, A j i ∈ AlgNumbers) (h₁ : d₁ ∈ AlgNumbers) (h₂ : d₂ ∈ AlgNumbers)
-    (h : zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) y) (h0 : linearCoordinates z A y 0 ≠ 0) :
+    (h : zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * directionalJetDet D β (linearCoordinates z A) x ^ w) (z x)) y) (h0 : linearCoordinates z A y 0 ≠ 0) :
     zeroLocus4 {x ∈ D.X | linearCoordinates z A x 0 ≠ 0} (chartCoordinates5 w z β A lam d₁ d₂ i) y := by
   let l : Fin (domainComplexDimension D + 1) → MvPolynomial (Option (Fin r)) AlgNumbers := fun j => ∑ k, C ⟨A j k, a j k⟩ * X (some k)
   have e : ∀ (G : ℂ) x j, aeval (fun o : Option _ => o.elim G (z x)) (l j) = linearCoordinates z A x j := fun G x j => by
@@ -35,7 +35,7 @@ theorem exists_poly_of_integralRootBound {τ : Type} [Fintype τ] {x : τ → �
 
 theorem analyticOnNhd_of_differentiableOn (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (hAnalytic2 : WronskianJacobianBound) (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ) (bounds_pull : IntegralOverCoordinates z A)
     {𝒰 : Set (Fin (domainComplexDimension D + 1) → ℂ)} (cast_val_of_dvd : IsCoveringMapOn (fun p : D.X × ℂˣ => (p.2 : ℂ) • linearCoordinates z A p.1) 𝒰)
-    (w0 : ∀ y ∈ D.X, ∀ l : ℂ, l • linearCoordinates z A y ∈ 𝒰 → local_constancy_of_analytic_ring D β (linearCoordinates z A) y ≠ 0) {q : Fin (domainComplexDimension D) → MvPolynomial (Fin (domainComplexDimension D)) AlgebraicIntegers} {C : ℝ}
+    (w0 : ∀ y ∈ D.X, ∀ l : ℂ, l • linearCoordinates z A y ∈ 𝒰 → directionalJetDet D β (linearCoordinates z A) y ≠ 0) {q : Fin (domainComplexDimension D) → MvPolynomial (Fin (domainComplexDimension D)) AlgebraicIntegers} {C : ℝ}
     (slotDegree : ∀ x, (∀ j, evalAlgebraic x (q j) ≠ 0) → ∃ f, ∃ ψ : (Fin (domainComplexDimension D) → ℂ) → Fin (domainComplexDimension D) → ℂ, IsRootTuple q x f ∧ ψ 0 = x ∧
       DifferentiableOn ℂ ψ (Metric.ball 0 1) ∧ (∀ v ∈ Metric.ball 0 1, Fin.cons 1 (ψ v) ∈ 𝒰) ∧
         ‖∏ j, f j‖ ≤ C * ‖(fderiv ℂ ψ 0).det‖)
@@ -55,7 +55,7 @@ theorem analyticOnNhd_of_differentiableOn (bs : ThetaBaseExistence) (down2 : Pri
     (fun F k => eq_zero_of_vanishes_on_affine_chart id F fun x a b => k x ⟨a, b⟩) (fun o => exists_poly_of_integralRootBound (al o)) P fun x a => k x a.1 a.2) v m) v0
   obtain ⟨f, ψ, r1, r2, hImageEq, hEval, hRAux⟩ := slotDegree _ q0
   have b := k x a ψ s0 r2 hImageEq hEval
-  replace v0 : d₂ * lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w ≠ 0 := (mul_assoc d₂ lam _).trans_ne (div_ne_zero_iff.1 v0).1
+  replace v0 : d₂ * lam * directionalJetDet D β (linearCoordinates z A) x ^ w ≠ 0 := (mul_assoc d₂ lam _).trans_ne (div_ne_zero_iff.1 v0).1
   rw [norm_mul, norm_pow] at b
   refine ⟨f, r1, ?_⟩
   have := scaled_pow_mul_le_of_le_mul (norm_nonneg _) (norm_pos_iff.2 s0) (norm_pos_iff.2 ((pow_ne_zero_iff E.pos.2.2.2.1.ne').1 (right_ne_zero_of_mul v0)))

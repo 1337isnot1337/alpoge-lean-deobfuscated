@@ -41,7 +41,7 @@ theorem mixRows_of_not_mem {A : Set ℝ} (hA : MeasurableSet A) (γ δ : GaloisW
 
 theorem smul_apply3 (t : ℝ≥0) (γ : GaloisWeightFamily (p := p)) (μ) : (γ.smul t).1 μ = t * γ.1 μ := rfl
 
-theorem sub_apply2 (γ δ : GaloisWeightFamily (p := p)) (μ) : (γ.fourth_supplement_of_torsion_coords δ).1 μ = γ.1 μ - δ.1 μ := rfl
+theorem sub_apply2 (γ δ : GaloisWeightFamily (p := p)) (μ) : (γ.weightTruncatedSub δ).1 μ = γ.1 μ - δ.1 μ := rfl
 
 theorem finite_bddAbove (γ : GaloisWeightFamily (p := p)) : ∃ R : ℝ≥0, ∀ μ ∈ Ico (1 : ℝ) p, γ.1 μ ≤ R :=
   ⟨_, fun μ hμ => Set.Nonempty.some_mem γ.2.2 ⟨μ, hμ, rfl⟩⟩
@@ -164,7 +164,7 @@ theorem exists_uniform_bound_scaled : ∃ D : ℝ, ∀ (n : ℕ) (ψ : GaloisWei
       · have hULePsi : u.1 μ ≤ ψ.1 μ := by rw [← NNReal.coe_le_coe, hu]; nlinarith
         refine ⟨hULePsi, ?_, ?_⟩ <;> rw [← NNReal.coe_le_coe, NNReal.coe_sub hULePsi] <;> push_cast <;>
           rw [hu] <;> nlinarith
-    have hB := (uniform_bound_mixRows hM hz hc hA).add (ih (ψ.fourth_supplement_of_torsion_coords u) fun μ hμ => (key μ hμ).2)
+    have hB := (uniform_bound_mixRows hM hz hc hA).add (ih (ψ.weightTruncatedSub u) fun μ hμ => (key μ hμ).2)
       (sum_certificate_of_pointwise_add B fun μ hμ => (add_tsub_cancel_of_le (key μ hμ).1).symm)
     exact fun σ => (hB σ).trans (le_of_eq (by push_cast; ring))
 

@@ -21,8 +21,8 @@ open Matrix Datum2 K Polynomial IsLocalRing
 open L (harm)
 open Lie (isAutomorphismMatrix)
 open Transfer4 (queryKey WeightedLieData)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open E (proj_mul_centralizer_eq_mul_proj)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
+open E (toPadicSquareMatrix)
 variable {p n l : ℕ} [Fact p.Prime]
 theorem algebraic_in_padic_valuation_ring {a : ℂ} (h : IsAlgebraic ℚ a) : PureShimuraBounds2.Y.ExponentVector (PureShimuraBounds2.Y.Condition a) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (c : ℕ) => ∀ (p : ℕ) [Fact p.Prime] (e : Loc p) (ι : ℚ_[p] →+* ℂ), c < p →
     (∀ x, e.v.ν (ι x) = ‖x‖) → e.v.σ a = a → ∃ x, ι x = a ∧ a ∈ e.w.V :=
@@ -63,7 +63,7 @@ theorem coprime_power_factorization_holds (rel : FiniteGrowthAlgebra.chevalleyRe
     rw [map_mul, map_mul, ι.mapMatrix_apply (ad _ _ _), ι.mapMatrix_apply (ad _ _ _), ad_map_ringHom, ad_map_ringHom, e₀]
     exact congrArg (ad D.L ℂ · * _) (funext (ι.map_mulVec P x)).symm)
   let φ := (Rat.castHom ℚ_[p]).mapMatrix (m := Fin D.n)
-  have hMapPhi : ∀ β, ι.mapMatrix (φ β) = criterion_of_coordinate_denominators β := fun β => Matrix.ext fun _ _ => map_ratCast ι _
+  have hMapPhi : ∀ β, ι.mapMatrix (φ β) = ratMatrixToComplex β := fun β => Matrix.ext fun _ _ => map_ratCast ι _
   have ok : ∀ c, c < p → FiniteGrowthAlgebra.withinBounds c (e.w.V.comap ι).toSubring := fun c l => ⟨_, (e.hMemIff14 _).2 ((hι _).trans_le (by
     rw [norm_inv, Padic.norm_natCast_eq_one_iff.2 (fact_prime.coprime_iff_not_dvd.2 (mt fact_prime.dvd_factorial.1 l.not_ge)), inv_one])),
     inv_mul_cancel₀ (Nat.cast_ne_zero.2 c.factorial_ne_zero)⟩

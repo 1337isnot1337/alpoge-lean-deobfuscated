@@ -261,7 +261,7 @@ theorem pair_smul_independence_error {σ : Type} [Fintype σ] {Z : σ → Intege
   refine (hn.const_mul2 3).mono (fun i => total_variation_nonneg _ _) fun i => ?_
   have hg : Measurable fun ω α => Z α i ω := measurable_local_family fun α => hl α i
   set P := pairConsistencyIndicator.map fun ω α => Z α i ω
-  set Q := Measure.pi fun α => box_estimate_of_components (z α i)
+  set Q := Measure.pi fun α => uniformExpIntervalMeasure (z α i)
   let f : (σ → ℤ) → ℤ × ℤ := fun v => (v α, u i * v γ)
   let fa : (σ → ℤ) → ℤ := fun v => v α
   let scaledCoord : (σ → ℤ) → ℤ := fun v => u i * v γ

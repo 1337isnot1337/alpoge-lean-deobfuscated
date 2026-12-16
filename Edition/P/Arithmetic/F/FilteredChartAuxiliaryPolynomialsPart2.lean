@@ -28,7 +28,7 @@ def evalConstantCoeff2 {R σ : Type} [CommRing R] [Algebra K R] (x : σ → R) (
   eval₂ ((algebraMap K R).comp (WittVector.constantCoeff (p := p) (R := K))) x P
 def evalWittPolynomial2 {A σ : Type} [CommRing A] [Algebra K A] (x : σ → WittVector p A) (P : MvPolynomial σ (WittVector p K)) : WittVector p A :=
   eval₂ (WittAuxiliary.constantLift p K A) x P
-def mul_vec_eq_of_cm_fixed_torsion {A : Type} [CommRing A] {m : ℕ} (x₀ : A) (y : Fin m → A) : WittVector p A :=
+def zeroPaddedWittVector {A : Type} [CommRing A] {m : ℕ} (x₀ : A) (y : Fin m → A) : WittVector p A :=
   WittVector.mk p fun j => match j with | 0 => x₀ | j + 1 => if h : j < m then y ⟨j, h⟩ else 0
 structure ImplicitChartRelation {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} (Φ : filtrationScore K R s H) (g : ℕ) (y : R) (ξ : Fin s → R) where
   i₀ : Fin s
@@ -64,8 +64,8 @@ structure FilteredChartTree.CoordinateFamily {R : Type} [CommRing R] [Algebra K 
   target_matches : ∀ β ≠ 𝒯.root, ∀ i ≠ 𝒯.pos β, ∀ j ≤ m, (x (𝒯.par β) i).coeff j = (x β i).coeff j
   rel : ∀ β h, ∀ j ≤ m, (evalWittPolynomial2 p K (fun o : Option (Fin s) => o.elim (x (𝒯.par β) (𝒯.pos β)) (x β)) (𝒯.E β h).P).coeff j = 0
 def wittPowerSubstitution (R : Type) [CommRing R] {s : ℕ} (m : ℕ) (e : Fin s → ℤ) (i₀ : Fin s) : ChartPolynomial R s m →ₐ[R] ChartPolynomial R s m :=
-  aeval fun v => ((mul_vec_eq_of_cm_fixed_torsion p (A := ChartPolynomial R s m) 1 (fun j => X (i₀, j)) ^ (e v.1 % (p : ℤ) ^ m).toNat *
-    (if v.1 = i₀ then 1 else mul_vec_eq_of_cm_fixed_torsion p (A := ChartPolynomial R s m) 1 fun j => X (v.1, j)) : WittVector p (ChartPolynomial R s m))).coeff (v.2 + 1)
+  aeval fun v => ((zeroPaddedWittVector p (A := ChartPolynomial R s m) 1 (fun j => X (i₀, j)) ^ (e v.1 % (p : ℤ) ^ m).toNat *
+    (if v.1 = i₀ then 1 else zeroPaddedWittVector p (A := ChartPolynomial R s m) 1 fun j => X (v.1, j)) : WittVector p (ChartPolynomial R s m))).coeff (v.2 + 1)
 
 def AuxiliaryPolynomials : Prop := ∀ (s g H l c' : ℕ) (B R : Type) [Fintype B] [CommRing R] [Algebra K R]
   (Φ : filtrationScore K R s H) (𝒯 : FilteredChartTree p K Φ g B), 0 < s → 0 < g → 0 < H → 2 * 2 ^ l ≤ p →

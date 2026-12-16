@@ -291,7 +291,7 @@ def commonKernel (m : T.termModel) (d : ℕ) (F : Finset T.X) : Submodule AlgNum
   ⨅ y : F, LinearMap.ker (evalAtPoint4 m d y.1)
 
 theorem exists_finite_kernel_trivial (m : T.termModel) (d : ℕ) (S : Set T.X)
-    (hinj : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree d f → (∀ x ∈ S, T.ev x f = 0) → f = 0) :
+    (hinj : ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree d f → (∀ x ∈ S, T.ev x f = 0) → f = 0) :
     ∃ F : Finset T.X, (↑F : Set T.X) ⊆ S ∧ commonKernel m d F = ⊥ := by
   classical
   obtain ⟨K0, ⟨F, hSubset41, rfl⟩, hMinimal⟩ := IsArtinian.set_has_minimal
@@ -311,7 +311,7 @@ theorem exists_finite_kernel_trivial (m : T.termModel) (d : ℕ) (S : Set T.X)
   have hMemData := mem_adjoin_and_homogeneous_of_mem_degreeSpan m d u.1 u.2
   exact (Submodule.coe_eq_zero).1 (hinj u.1 ((m.full u.1).2 hMemData.1) hMemData.2 hEvZero)
 
-theorem monomial_mem_adjoin2 (m : T.termModel) (c : m.κ →₀ ℕ) : m.degree_le_of_bounded_shear c ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := by
+theorem monomial_mem_adjoin2 (m : T.termModel) (c : m.κ →₀ ℕ) : m.generatorMonomial c ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := by
   show (∏ i ∈ c.support, m.z i ^ c i) ∈ _
   exact prod_mem fun i _ => pow_mem (Algebra.subset_adjoin (Set.mem_range_self i)) _
 
@@ -330,16 +330,16 @@ theorem vanishing_set_reduction_bound : VanishingSetReductionBound := by
   have hNonvanishing : ∀ x : F, ∃ c ∈ m.χ, ∀ i ∈ c.support, T.ev x.1 (m.z i) ≠ 0 := fun x =>
     ((m.periodPoints2 fun i => T.ev x.1 (m.z i)).1 ⟨x.1, rfl⟩).1
   choose hcLe2 hBranchAux hNeZero47 using hNonvanishing
-  have hNonzero : ∀ x : F, T.ev x.1 (m.degree_le_of_bounded_shear (hcLe2 x)) ≠ 0 := by
+  have hNonzero : ∀ x : F, T.ev x.1 (m.generatorMonomial (hcLe2 x)) ≠ 0 := by
     intro x
     show T.ev x.1 (∏ i ∈ (hcLe2 x).support, m.z i ^ (hcLe2 x) i) ≠ 0
     rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun i hi => by rw [map_pow]; exact pow_ne_zero _ (hNeZero47 x i hi)
-  have hQ : ∀ x : F, T.ev x.1 (m.degree_le_of_bounded_shear (hcLe2 x)) ∈ AlgNumbers := fun x =>
+  have hQ : ∀ x : F, T.ev x.1 (m.generatorMonomial (hcLe2 x)) ∈ AlgNumbers := fun x =>
     ev_mem_algebraicNumbers m x.1 (hS x.1 (hSubset41 x.2)) _ (monomial_mem_adjoin2 m (hcLe2 x))
   obtain ⟨commonDenom, hN1, h1⟩ := algebraic_family_mem_valuationSubring (fun q : F × m.κ => T.ev q.1.1 (m.z q.2)) (fun q => hS q.1.1 (hSubset41 q.1.2) q.2)
-  obtain ⟨N2, hN2, h2⟩ := algebraic_family_mem_valuationSubring (fun x : F => T.ev x.1 (m.degree_le_of_bounded_shear (hcLe2 x))) hQ
-  obtain ⟨invDenom, hInvDenom, h3⟩ := algebraic_family_mem_valuationSubring (fun x : F => (T.ev x.1 (m.degree_le_of_bounded_shear (hcLe2 x)))⁻¹) (fun x => inv_mem (hQ x))
+  obtain ⟨N2, hN2, h2⟩ := algebraic_family_mem_valuationSubring (fun x : F => T.ev x.1 (m.generatorMonomial (hcLe2 x))) hQ
+  obtain ⟨invDenom, hInvDenom, h3⟩ := algebraic_family_mem_valuationSubring (fun x : F => (T.ev x.1 (m.generatorMonomial (hcLe2 x)))⁻¹) (fun x => inv_mem (hQ x))
   obtain ⟨coeffDenom, hCoeffDenom, h4⟩ := algebraic_family_mem_valuationSubring (fun q : F × monomialsOfDegree2 m d => ((cf q.1 q.2.1 : AlgNumbers) : ℂ)) (fun q => (cf q.1 q.2.1).2)
   refine ⟨↑F, hSubset41, F.finite_toSet, commonDenom * N2 * invDenom * coeffDenom, by positivity, fun p hp hNotDvd V hV => ?_⟩
   have d1 : ¬ p ∣ commonDenom := fun h => hNotDvd (((h.mul_right N2).mul_right invDenom).mul_right coeffDenom)

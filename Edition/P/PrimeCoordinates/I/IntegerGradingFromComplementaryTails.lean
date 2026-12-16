@@ -21,14 +21,14 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K}
 
 omit [Infinite K] in
 theorem exists_grading_extension_of_complements (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (anti : Antitone P)
-    (c₁ : ∀ i, IsCompl (P i) (G.positive_part_diff_le_log_diff i))
+    (c₁ : ∀ i, IsCompl (P i) (G.lowerTail i))
     (c₂ : ∀ i, IsCompl (P i) (G.upperTail (-i)))
     (k₁ : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n))
     (k₂ : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K 1 1 n)) ≤ P (j - n)) :
     ∃ S : GradedSL2Data M, S.toIntegerGrading = G ∧ (∀ i, (G.upperTail i).mapEnd (S.u 1) = P i) ∧
-      ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.positive_part_diff_le_log_diff i) T) →
+      ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.lowerTail i) T) →
         (∀ i, IsSplitAlong (P i) (G.upperTail (-i)) T) → S.BoundedTensorSublattice T := by
-  have hl : ∀ i, G.reverseShift.positive_part_diff_le_log_diff i = G.upperTail (-i) := GradedSystem.reverse_lowerTail G
+  have hl : ∀ i, G.reverseShift.lowerTail i = G.upperTail (-i) := GradedSystem.reverse_lowerTail G
   obtain ⟨U, u, hu⟩ := GradedSystem.exists_rounded_family G anti c₁ k₁
   obtain ⟨V, v, hVSpec⟩ := GradedSystem.exists_rounded_family G.reverseShift anti (fun i => hl i ▸ c₂ i) fun n j => by
     rw [GradedSystem.reverse_diagonal]; convert k₂ n j using 4; simp only [binomialSequence]; ring_nf

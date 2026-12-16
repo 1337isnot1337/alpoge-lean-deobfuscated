@@ -11,38 +11,38 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.A
 open Matrix Filter Topology IsUltrametricDist PureShimura2.L PureShimura2.E.TorsionApproximation Module
 open NormedSpace (exp)
-open E (proj_mul_centralizer_eq_mul_proj UniformResiduesBelowDepth FormAlgebra)
+open E (toPadicSquareMatrix UniformResiduesBelowDepth FormAlgebra)
 open GeometricPointStabilizers (centralizerSet UnipotentApproximationInput)
 open E.LevelThreeApproximation (fourPermutations)
 variable {l : ℕ} [Fact l.Prime] {D : Datum2} {π π' : SquareMatrix D.n ℚ}
 
 theorem exists_rational_approx_conj_pow (r : IsTranslationBound D.L π π') (mk : extendLie D.n) {M : ℕ} (M0 : 0 < M) (c : M.Coprime l) {y : Vec2 D.n ℝ} (hy : y ∈ D.X)
-    (ny : ad D.L ℝ y * criterion_of_coordinate_denominators ℝ π = criterion_of_coordinate_denominators ℝ π * ad D.L ℝ y) {s s' : SquareMatrix D.n ℚ_[l]} (i : s * s' = 1)
-    (as : MixedShimura2 D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') s) {a : Vec2 D.n ℚ_[l]} (haMem16 : a ∈ LinearMap.range (criterion_of_coordinate_denominators ℚ_[l] π).mulVecLin) (add7 : ‖a‖ ≤ 1)
-    (h : ∀ b ∈ LinearMap.range (criterion_of_coordinate_denominators ℚ_[l] π).mulVecLin, (ad D.L ℚ_[l] a *ᵥ ad D.L ℚ_[l] a *ᵥ b = 0 → ad D.L ℚ_[l] a *ᵥ b = 0) ∧
-      (ad D.L ℚ_[l] a *ᵥ b = 0 → s *ᵥ b = b ∧ ∀ b' ∈ LinearMap.range (criterion_of_coordinate_denominators ℚ_[l] π).mulVecLin, ad D.L ℚ_[l] a *ᵥ b' = 0 →
+    (ny : ad D.L ℝ y * ratMatrixCastHom ℝ π = ratMatrixCastHom ℝ π * ad D.L ℝ y) {s s' : SquareMatrix D.n ℚ_[l]} (i : s * s' = 1)
+    (as : MixedShimura2 D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') s) {a : Vec2 D.n ℚ_[l]} (haMem16 : a ∈ LinearMap.range (ratMatrixCastHom ℚ_[l] π).mulVecLin) (add7 : ‖a‖ ≤ 1)
+    (h : ∀ b ∈ LinearMap.range (ratMatrixCastHom ℚ_[l] π).mulVecLin, (ad D.L ℚ_[l] a *ᵥ ad D.L ℚ_[l] a *ᵥ b = 0 → ad D.L ℚ_[l] a *ᵥ b = 0) ∧
+      (ad D.L ℚ_[l] a *ᵥ b = 0 → s *ᵥ b = b ∧ ∀ b' ∈ LinearMap.range (ratMatrixCastHom ℚ_[l] π).mulVecLin, ad D.L ℚ_[l] a *ᵥ b' = 0 →
         ad D.L ℚ_[l] b *ᵥ b' = 0)) {ε : ℝ} (e : 0 < ε) :
-    ∃ τ ∈ UniformResiduesBelowDepth D l M, ∃ (j : ℕ) (v v' w : SquareMatrix D.n ℚ_[l]), 0 < j ∧ v * v' = 1 ∧ MixedShimura2 D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') v ∧ ‖v - 1‖ < ε ∧
-      MixedShimura2 D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') w ∧ ‖w - 1‖ < ε ∧ criterion_of_coordinate_denominators ℚ_[l] τ = v * s ^ j * v' * w := by
+    ∃ τ ∈ UniformResiduesBelowDepth D l M, ∃ (j : ℕ) (v v' w : SquareMatrix D.n ℚ_[l]), 0 < j ∧ v * v' = 1 ∧ MixedShimura2 D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') v ∧ ‖v - 1‖ < ε ∧
+      MixedShimura2 D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') w ∧ ‖w - 1‖ < ε ∧ ratMatrixCastHom ℚ_[l] τ = v * s ^ j * v' * w := by
   have progression2 := r.map ℚ_[l]
   obtain ⟨b, b1, dec⟩ := exists_splitting_bound (progression2.uniform_points_of_bounds a haMem16) fun x m => (h x m).1
   have hProjectionProperty : ∀ (K : Type) [Field K] (P P' : SquareMatrix D.n K), IsTranslationBound D.L P P' → (killingMatrix2 D.L K).det ≠ 0 → ∀ x,
       ad D.L K ((P + P' * (1 - P)) *ᵥ x) * P = P * ad D.L K ((P + P' * (1 - P)) *ᵥ x) := fun K _ P P' r u x => by
     rw [add_mulVec, ← mulVec_mulVec, ad_add, add_mul, mul_add, r.sub, (r.ad_proj_mul_proj_eq_zero u _).1, (r.ad_proj_mul_proj_eq_zero u _).2]
-  let V : Submodule ℝ (Vec2 D.n ℝ) := (hNLeMul3 (criterion_of_coordinate_denominators ℝ π) 0).toSubmodule.comap (adLinear D.L ℝ)
+  let V : Submodule ℝ (Vec2 D.n ℝ) := (hNLeMul3 (ratMatrixCastHom ℝ π) 0).toSubmodule.comap (adLinear D.L ℝ)
   obtain ⟨Θ, hΘ⟩ : ∃ Θ, Θ = π + π' * (1 - π) := ⟨_, rfl⟩
-  have hThetaMapEq : criterion_of_coordinate_denominators ℝ Θ = criterion_of_coordinate_denominators ℝ π + criterion_of_coordinate_denominators ℝ π' * (1 - criterion_of_coordinate_denominators ℝ π) := by rw [hΘ, map_add, map_mul, map_sub, map_one]
-  have ty : criterion_of_coordinate_denominators ℝ Θ *ᵥ y = y := by
+  have hThetaMapEq : ratMatrixCastHom ℝ Θ = ratMatrixCastHom ℝ π + ratMatrixCastHom ℝ π' * (1 - ratMatrixCastHom ℝ π) := by rw [hΘ, map_add, map_mul, map_sub, map_one]
+  have ty : ratMatrixCastHom ℝ Θ *ᵥ y = y := by
     rw [hThetaMapEq, add_mulVec, ← mulVec_mulVec, sub_mulVec, one_mulVec, (r.map ℝ).hCenter _ ((r.map ℝ).act2 ny), add_sub_cancel]
-  have hThetaContinuous : Continuous fun t : Vec2 D.n ℝ => criterion_of_coordinate_denominators ℝ Θ *ᵥ t := continuous_const.matrix_mulVec continuous_id
+  have hThetaContinuous : Continuous fun t : Vec2 D.n ℝ => ratMatrixCastHom ℝ Θ *ᵥ t := continuous_const.matrix_mulVec continuous_id
   have hSubtypeTendsto := (hThetaContinuous.subtype_mk (p := (· ∈ V)) fun t => ⟨hThetaMapEq ▸ hProjectionProperty ℝ _ _ (r.map ℝ) (killing_det_ne_zero D.mem) t, mul_zero _⟩).tendsto' y
     ⟨y, ny, mul_zero _⟩ (Subtype.ext ty)
-  have hProjectedDistTendsto : Tendsto (fun t => ‖criterion_of_coordinate_denominators ℚ_[l] π *ᵥ t - a‖) (𝓝 a) (𝓝 0) :=
+  have hProjectedDistTendsto : Tendsto (fun t => ‖ratMatrixCastHom ℚ_[l] π *ᵥ t - a‖) (𝓝 a) (𝓝 0) :=
     ((continuous_const.matrix_mulVec continuous_id).sub continuous_const).norm.tendsto' a 0
       (norm_eq_zero.2 (sub_eq_zero.2 (progression2.mem_hom_iff_intertwines.1 haMem16)))
   obtain ⟨t, ⟨⟨x, -, hx, hXCondition, hXProperty⟩, pd⟩, d1, d2⟩ := exists_rat_point_near ((hSubtypeTendsto.eventually (eventually_exists_annihilated_point (V := V) hy (fun x a z b => by
       show ad D.L ℝ (ad D.L ℝ x *ᵥ z) ∈ hNLeMul3 _ _
-      rw [ad_bracket_eq_commutator]; exact sub_mem ((hNLeMul3 (criterion_of_coordinate_denominators ℝ π) 0).mul_mem' a b) ((hNLeMul3 (criterion_of_coordinate_denominators ℝ π) 0).mul_mem' b a)) _ univ_mem)).and
+      rw [ad_bracket_eq_commutator]; exact sub_mem ((hNLeMul3 (ratMatrixCastHom ℝ π) 0).mul_mem' a b) ((hNLeMul3 (ratMatrixCastHom ℝ π) 0).mul_mem' b a)) _ univ_mem)).and
       ((hThetaContinuous.tendsto' y y ty).eventually (eventually_posDef_near_period (connectedComponentIn_subset _ _ hy))))
     (((hProjectedDistTendsto.const_mul (b ^ 4)).eventually (gt_mem_nhds ((mul_zero _).trans_lt (pow_pos (hrZeroCond (l := l)) 3)))).and
       ((hProjectedDistTendsto.const_mul b).eventually (gt_mem_nhds ((mul_zero _).trans_lt e))))
@@ -52,8 +52,8 @@ theorem exists_rational_approx_conj_pow (r : IsTranslationBound D.L π π') (mk 
   have hLift35 := stabilizer_of_exp_subspace hVCondition fun x m => progression2.ad_mem_of_fixed (progression2.mem_hom_iff_intertwines.1 m)
   have hReverseMulOne := mul_eq_one_comm.1 hMulInv12
   have hThetaAtT := hΘ ▸ hProjectionProperty ℚ _ _ r (killing_det_ne_zero D.mem) t
-  have hFixedKernelProperty : ∀ z, criterion_of_coordinate_denominators ℚ_[l] π *ᵥ z = z → (ad D.L ℚ_[l] fun i => ((Θ *ᵥ t) i : ℚ_[l])) *ᵥ z = 0 →
-      ∃ u ∈ LinearMap.range (criterion_of_coordinate_denominators ℚ_[l] π).mulVecLin ⊓ tensor2 D.L a, v *ᵥ u = z := fun z m hz => ev.ge ⟨progression2.mem_hom_iff_intertwines.2 m, by
+  have hFixedKernelProperty : ∀ z, ratMatrixCastHom ℚ_[l] π *ᵥ z = z → (ad D.L ℚ_[l] fun i => ((Θ *ᵥ t) i : ℚ_[l])) *ᵥ z = 0 →
+      ∃ u ∈ LinearMap.range (ratMatrixCastHom ℚ_[l] π).mulVecLin ⊓ tensor2 D.L a, v *ᵥ u = z := fun z m hz => ev.ge ⟨progression2.mem_hom_iff_intertwines.2 m, by
     rwa [← progression2.act' (by rw [← cast_ad_eq, ← map_mul, hThetaAtT, map_mul]) m, cast_mulVec_cast, mulVec_mulVec, hΘ, mul_add, ← mul_assoc, r.o, zero_mul, add_zero,
       r.id, ← cast_mulVec_cast] at hz⟩
   obtain ⟨τ, hTauMem, j, w, hTau15, hHomog12, hLtBound2, hTauProperty⟩ := exists_rational_approx_pow_stabilizer r mk M0 c hx hThetaAtT hXCondition.1 hXProperty pd (s := v * s * v') (s' := v * s' * v')
@@ -67,8 +67,8 @@ theorem exists_rational_approx_conj_pow (r : IsTranslationBound D.L π π') (mk 
 
 omit [Fact l.Prime] in
 theorem mem_baseChange_fixed_iff_mulVec_eq {K : Type} [Field K] [CharZero K] {U : RationalSubspace D.n} (h : ∀ x, x ∈ U ↔ π *ᵥ x = x) {z : Vec2 D.n K} :
-    z ∈ Submodule.span K ((fun (x : Vec2 D.n ℚ) i => (x i : K)) '' (U : Set _)) ↔ criterion_of_coordinate_denominators K π *ᵥ z = z :=
-  ⟨fun m => (Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators K π).mulVecLin LinearMap.id)).2 (by
+    z ∈ Submodule.span K ((fun (x : Vec2 D.n ℚ) i => (x i : K)) '' (U : Set _)) ↔ ratMatrixCastHom K π *ᵥ z = z :=
+  ⟨fun m => (Submodule.span_le (p := LinearMap.eqLocus (ratMatrixCastHom K π).mulVecLin LinearMap.id)).2 (by
     rintro _ ⟨x, m, rfl⟩; exact (cast_mulVec_cast π x).trans (by rw [(h x).1 m]; rfl)) m,
     fun e => mem_span_iff_functionals.2 fun φ => (h _).2 (by rw [← dual_comp_cast_mulVec, e])⟩
 
@@ -80,31 +80,31 @@ theorem unipotent_approximation_input (overflow_le_bucket_capacity : F.SpecialLi
   have progression2 := r.map ℚ_[l]
   have ny := (r.map ℝ).left_combined_of_linear_input (killing_det_ne_zero D.mem) (y := y) fun x => (mem_baseChange_fixed_iff_mulVec_eq mU).1 (ad_mulVec_mem_of_generators ht.1.2.2 _ ((mem_baseChange_fixed_iff_mulVec_eq mU).2 ((r.map ℝ).pp x)))
   obtain ⟨C, hC⟩ : ∃ C : Submonoid (SquareMatrix D.n ℚ_[l]), ∀ g, g ∈ C ↔
-      g ∈ closure (correctedSubmonoid D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') (modular_uniform_below_budget l D M) : Set (SquareMatrix D.n ℚ_[l])) :=
+      g ∈ closure (correctedSubmonoid D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') (modular_uniform_below_budget l D M) : Set (SquareMatrix D.n ℚ_[l])) :=
     ⟨(correctedSubmonoid D.L _ _ (modular_uniform_below_budget l D M)).topologicalClosure, fun _ => Iff.rfl⟩
-  obtain ⟨ε, e, e1, hNearOneMemC⟩ : ∃ ε > 0, ε ≤ 1 ∧ ∀ g, MixedShimura2 D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') g → ‖g - 1‖ < ε → g ∈ C := by
+  obtain ⟨ε, e, e1, hNearOneMemC⟩ : ∃ ε > 0, ε ≤ 1 ∧ ∀ g, MixedShimura2 D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') g → ‖g - 1‖ < ε → g ∈ C := by
     obtain ⟨ε, e, H⟩ := exists_nbhd_approx_by_congruence (l := l) r M0 fun x m => rowSchedule D U y π π' ht r mU hProjectionCondition x ((mU x).2 m)
     refine ⟨min ε 1, lt_min e one_pos, min_le_right _ _, fun g a d => (hC g).2 (Metric.mem_closure_iff.2 fun ε' e' => ?_)⟩
     obtain ⟨g', ⟨_, ⟨γ, m, rfl⟩, k⟩, d'⟩ := H g a (d.le.trans (min_le_left _ _)) ε' e'
     exact ⟨g', ⟨_, ⟨_, intCast_mem_residues_of_congruence p0 m, (E.LevelThreeApproximation.ratCast_intCast_eq_cast γ).symm⟩, k⟩, by rwa [dist_comm, dist_eq_norm]⟩
-  have hInverseMemC : ∀ g g', MixedShimura2 D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') g → ‖g - 1‖ < ε → g * g' = 1 → g' ∈ C := fun g g' a d i => by
+  have hInverseMemC : ∀ g g', MixedShimura2 D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') g → ‖g - 1‖ < ε → g * g' = 1 → g' ∈ C := fun g g' a d i => by
     obtain ⟨_, i', -, n'⟩ := exists_inverse_norm_le_one (d.trans_le e1)
     rw [← left_inv_eq_right_inv (mul_eq_one_comm.1 i) i'] at n'
     refine hNearOneMemC g' (a.inv2 i) ?_
     rw [norm_sub_rev, show 1 - g' = (g - 1) * g' by rw [sub_mul, i, one_mul]]
     exact (hProd5 n' _).trans_lt d
-  have main : ∀ Z, criterion_of_coordinate_denominators ℚ_[l] π *ᵥ Z = Z → IsNilpotent (ad D.L ℚ_[l] Z) → IsNilpotent.exp (ad D.L ℚ_[l] Z) ∈ C := fun Z mZ nil => by
+  have main : ∀ Z, ratMatrixCastHom ℚ_[l] π *ᵥ Z = Z → IsNilpotent (ad D.L ℚ_[l] Z) → IsNilpotent.exp (ad D.L ℚ_[l] Z) ∈ C := fun Z mZ nil => by
     obtain ⟨h, li, t, hTProperty⟩ := exists_grading_element_of_nilpotent D.mem progression2 mZ nil
     obtain ⟨a, haMem16, ha⟩ := exists_regular_element_of_nondegenerate progression2.uniform_points_of_bounds (fun y m k => eq_zero_of_killing_nondegenerate (killing_det_ne_zero D.mem) fun x => by
-      rw [← progression2.mem_hom_iff_intertwines.1 m, ← progression2.bounded_generated_field_properties, killing_symm]; exact k _ ⟨_, rfl⟩) (h := criterion_of_coordinate_denominators ℚ_[l] π *ᵥ h) ⟨_, rfl⟩
+      rw [← progression2.mem_hom_iff_intertwines.1 m, ← progression2.bounded_generated_field_properties, killing_symm]; exact k _ ⟨_, rfl⟩) (h := ratMatrixCastHom ℚ_[l] π *ᵥ h) ⟨_, rfl⟩
     obtain ⟨k, hk⟩ := (eventually_norm_pow_mul_lt (l := l) ‖a‖ one_pos).exists
     have t0 : (l : ℚ_[l]) ^ k ≠ 0 := pow_ne_zero k relativeMass
-    have hAdPowEqOnFixed : ∀ (j : ℕ) b, criterion_of_coordinate_denominators ℚ_[l] π *ᵥ b = b → ad D.L ℚ_[l] (criterion_of_coordinate_denominators ℚ_[l] π *ᵥ h) ^ j *ᵥ b = ad D.L ℚ_[l] h ^ j *ᵥ b := fun j => by
+    have hAdPowEqOnFixed : ∀ (j : ℕ) b, ratMatrixCastHom ℚ_[l] π *ᵥ b = b → ad D.L ℚ_[l] (ratMatrixCastHom ℚ_[l] π *ᵥ h) ^ j *ᵥ b = ad D.L ℚ_[l] h ^ j *ᵥ b := fun j => by
       induction j with
       | zero => simp
       | succ j ih => intro b m; rw [pow_succ, pow_succ, ← mulVec_mulVec, ← mulVec_mulVec, progression2.act' li.1 m, ih _ (progression2.monoElt li.1 m)]
     have hWeightAction : ∀ (s : SquareMatrix D.n ℚ_[l]) (u : ℚ_[l]), harm D.L s → (∀ k, ∀ w ∈ LaurentPoly (ad D.L ℚ_[l] h) k, s *ᵥ w = u ^ k • w) →
-        MixedShimura2 D.L (criterion_of_coordinate_denominators ℚ_[l] π) (criterion_of_coordinate_denominators ℚ_[l] π') s := fun s u as hs => ⟨as, matrix_ext_of_eigenspaces_top t fun k w m => by
+        MixedShimura2 D.L (ratMatrixCastHom ℚ_[l] π) (ratMatrixCastHom ℚ_[l] π') s := fun s u as hs => ⟨as, matrix_ext_of_eigenspaces_top t fun k w m => by
       rw [← mulVec_mulVec, ← mulVec_mulVec, hs k w m, mulVec_smul]
       exact hs k _ (mem_eigenspace_iff3.2 (by rw [mulVec_mulVec, li.1, ← mulVec_mulVec, mem_eigenspace_iff3.1 m, mulVec_smul])), ext_iff_mulVec.2 fun x => by
       rw [← mulVec_mulVec, hs 0 _ (mem_eigenspace_iff3.2 (by rw [mulVec_mulVec, li.2]; simp)), zpow_zero, one_smul]⟩
@@ -164,7 +164,7 @@ theorem unipotent_approximation_input (overflow_le_bucket_capacity : F.SpecialLi
   obtain ⟨-, ζ', z', i⟩ := z.inv2
   obtain ⟨β, hBetaMem, eβ⟩ := (modular_uniform_below_budget l D M).pow_mem ⟨α, m, rfl⟩ (l ^ N)
   have hBetaPowProperty := eβ ▸ a.pow (l ^ N)
-  have inj : Function.Injective (criterion_of_coordinate_denominators (n := D.n) ℚ_[l]) := Matrix.map_injective Rat.cast_injective
+  have inj : Function.Injective (ratMatrixCastHom (n := D.n) ℚ_[l]) := Matrix.map_injective Rat.cast_injective
   have b1 : β * π = π * β := inj (by rw [map_mul, map_mul, hBetaPowProperty.2.1])
   have hBetaMulPiEq : β * π' = π' := inj (by rw [map_mul, hBetaPowProperty.2.2])
   obtain ⟨-, β', -, hBetaInverse, -⟩ := (mem_congruence_iff2 p0).1 hBetaMem
@@ -174,9 +174,9 @@ theorem unipotent_approximation_input (overflow_le_bucket_capacity : F.SpecialLi
       rw [← one_mulVec x, ← mul_eq_one_comm.1 hBetaInverse, ← mulVec_mulVec, k, mulVec_zero]), (norm_lt_iff_entries e₀).1 ?_⟩
   rw [Set.mem_setOf_eq, dist_eq_norm, Commute.mul_pow (z.2.2 _ a), eβ] at d
   generalize IsNilpotent.exp (ad D.L ℚ_[l] Z) ^ l ^ N = G at d hN
-  rw [show proj_mul_centralizer_eq_mul_proj β - G = (criterion_of_coordinate_denominators ℚ_[l] β * ζ ^ l ^ N - G) * ζ' ^ l ^ N + G * (ζ' ^ l ^ N - 1) by
+  rw [show toPadicSquareMatrix β - G = (ratMatrixCastHom ℚ_[l] β * ζ ^ l ^ N - G) * ζ' ^ l ^ N + G * (ζ' ^ l ^ N - 1) by
     rw [sub_mul, mul_assoc, pow_mul_pow_eq_one _ i, mul_one, mul_sub, mul_one, sub_add_sub_cancel]; rfl]
-  refine (norm_add_le_max _ _).trans_lt (max_lt ((hProd5 (pow_mem (S := forall_mem_countable D.n l) z'.inv2.1 _) _).trans_lt d)
+  refine (norm_add_le_max _ _).trans_lt (max_lt ((hProd5 (pow_mem (S := unitBallSubring D.n l) z'.inv2.1 _) _).trans_lt d)
     ((norm_mul_le _ _).trans_lt (lt_of_le_of_lt ?_ hN)))
   rw [mul_comm]
   exact mul_le_mul_of_nonneg_right ((norm_pow_prime_pow_sub_one_le2 z'.2.1 N).trans (pow_le_pow_of_le_one hrZeroCond.le trace_duality_and_real_span.le N.le_succ)) (norm_nonneg _)

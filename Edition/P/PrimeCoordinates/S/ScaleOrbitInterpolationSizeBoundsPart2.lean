@@ -15,7 +15,7 @@ open scoped NNReal
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ForwardStep
 variable [ArithmeticCore.Scales.logT]
-theorem _root_.ArithmeticCore.Scales.upperScaleNN_le_two_mul {s : Sc} (h : 0 ≤ s.lam) (ht : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)) : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) ≤ 2 * s.lam := by
+theorem _root_.ArithmeticCore.Scales.upperScaleNN_le_two_mul {s : Sc} (h : 0 ≤ s.lam) (ht : 1 ≤ (ArithmeticCore.Scales.constT s)) : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) ≤ 2 * s.lam := by
   have η₁ : (ArithmeticCore.Scales.etaOfScale s) ≤ 1 := pow_le_one₀ (inv_nonneg.2 (zero_le_one.trans ht)) (inv_le_one_of_one_le₀ ht)
   rw [upperScaleNN, Real.coe_toNNReal', max_le_iff, upperWindow]
   exact ⟨by nlinarith, by positivity⟩

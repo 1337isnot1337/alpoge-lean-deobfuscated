@@ -13,12 +13,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT
 open Matrix PureShimura2.Lie LieAlgebra LieModule LieSubalgebra Finset
-open PureShimura2.E (commute_intCast_ad_of_commute extensionCandidates)
+open PureShimura2.E (lieCentralizer extensionCandidates)
 variable {𝔤 𝔰 : Type} [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing 𝔰] [LieAlgebra ℂ 𝔰] {H : LieSubalgebra ℂ 𝔤} {H' : LieSubalgebra ℂ 𝔰}
   {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {b : Basis ι H} {b' : Basis κ H'} {f : 𝔰 →ₗ⁅ℂ⁆ 𝔤}
   {x y : 𝔤} {c : ℂ}
 
-theorem mem_centralizer_iff2 : y ∈ commute_intCast_ad_of_commute f ↔ ∀ z, ⁅y, f z⁆ = 0 :=
+theorem mem_centralizer_iff2 : y ∈ lieCentralizer f ↔ ∀ z, ⁅y, f z⁆ = 0 :=
   (Submodule.mem_iInf _).trans (forall_congr' fun z => by rw [LinearMap.mem_ker, ad_apply, ← lie_skew, neg_eq_zero])
 theorem ResidueVector (h : LieAlgebra.ad ℂ 𝔤 x ^ 3 = LieAlgebra.ad ℂ 𝔤 x) (n : y ≠ 0) (e : ⁅x, y⁆ = c • y) : ∃ m : ℤ, |m| ≤ 1 ∧ c = m := by
   have := LinearMap.congr_fun h y
@@ -174,7 +174,7 @@ theorem hFlatRep {j : I} {z : κ → ℤ} (e : w j = z ᵥ* F) (n : w j ≠ 0) :
     (e ▸ W.mem_roots_map_of_eval_eq_zero j n) (E.va z) ((f.map_lie _ y).symm.trans ((congrArg f (k _)).trans ((map_smul f _ y).trans (congrArg (· • f y)
       (((rootValues_sum_smul_coroot z).sum2 z).trans (by rw [r]; rfl)))))) m).symm) n ▸ Submodule.mem_span_singleton_self _)
   exact (Submodule.smul_mem_iff _ (left_ne_zero_of_smul (l ▸ (map_ne_zero_iff f bounds_pull).2 hYProperty))).1 (l ▸ f.mem_range_self y)
-theorem hProd5 (a : ∀ i, ⁅f (b'.h i), y⁆ = 0) : y ∈ f.range.normalizer ∧ y ∈ f.range.toSubmodule ⊔ commute_intCast_ad_of_commute f := by
+theorem hProd5 (a : ∀ i, ⁅f (b'.h i), y⁆ = 0) : y ∈ f.range.normalizer ∧ y ∈ f.range.toSubmodule ⊔ lieCentralizer f := by
   have k : ∀ z, LocalChartData3 b'.A z → ∀ e, ⁅(∑ j, z j • b'.h' j).1, e⁆ = (2 : ℂ) • e → ⁅y, f e⁆ ∈ f.range.toSubmodule := fun z r e l =>
     mem_of_basis_support_mem B fun j m => by
       have s := (vecMul_gram_eq E.inducedMap z z).trans (h'.norm_eq_two_of_isRoot r)
@@ -193,7 +193,7 @@ theorem exists_point_coord (i : κ) : ∃ x : H, x.1 = f (b'.h i) ∧ ∀ v : ι
     rw [h.dot_mulVec_comm, ← dotProduct_mulVec, single_dotProduct, one_mul])⟩
 variable [FiniteDimensional ℂ 𝔤] [IsSimple ℂ 𝔤]
 theorem scaledBound3 {x : H} {p y} (u : HasBaseSupport b x p) (n : N p p = 1) (z : F *ᵥ p ≠ 0) (e : (2 : ℤ) • p = b.A *ᵥ (y ᵥ* F)) : x.1 ∈ f.range ∧
-    ∃ ν ∈ H, perm_apply_eq_of_fixes_torsion ν = ⊤ ∧ perm_apply_eq_of_fixes_torsion ((2 : ℂ)⁻¹ • ν) = f.range.toSubmodule ⊔ commute_intCast_ad_of_commute f := by
+    ∃ ν ∈ H, adIntEigenspaceSum ν = ⊤ ∧ adIntEigenspaceSum ((2 : ℂ)⁻¹ • ν) = f.range.toSubmodule ⊔ lieCentralizer f := by
   have k : ∀ (x : H) p y, HasBaseSupport b x p → (2 : ℤ) • p = b.A *ᵥ (y ᵥ* F) → ∃ z : H', x.1 = f z := fun x p y u e =>
     ⟨(2 : ℂ)⁻¹ • ∑ j, y j • b'.h' j, (congrArg Subtype.val (sub_eq_zero.1 (W.model_hom_ext_of_projection (x := x - (2 : ℂ)⁻¹ • ⟨_, hMaps3 _
       (∑ j, y j • b'.h' j).2⟩) fun i => by rw [map_sub, map_smul, E.va, ← e, u]; simp))).trans (map_smul f _ _).symm⟩
@@ -206,7 +206,7 @@ theorem scaledBound3 {x : H} {p y} (u : HasBaseSupport b x p) (n : N p p = 1) (z
       Submodule.mem_iSup_of_mem 0 (Module.End.mem_eigenspace_iff.2 (by
         rw [ad_apply, smul_lie, v', ← lie_skew, mem_centralizer_iff2.1 m]; simp)))⟩
   · obtain ⟨c, l⟩ := W.perm_apply_eq_of_fixes_torsion (x := (2 : ℂ)⁻¹ • t) m n
-    have o : F *ᵥ b.A *ᵥ w j = 0 → B j ∈ f.range.toSubmodule ⊔ commute_intCast_ad_of_commute f := fun o => (hProd5 bounds_pull h h' W E fun i => by
+    have o : F *ᵥ b.A *ᵥ w j = 0 → B j ∈ f.range.toSubmodule ⊔ lieCentralizer f := fun o => (hProd5 bounds_pull h h' W E fun i => by
       obtain ⟨x, s, s'⟩ := exists_point_coord h W E i
       rw [← s, W.norm_charpoly_root_le, s', o]; simp).2
     by_cases q : w j = 0
@@ -219,8 +219,8 @@ theorem scaledBound3 {x : H} {p y} (u : HasBaseSupport b x p) (n : N p p = 1) (z
       l, map_smul, smul_smul]
     simp
 theorem scaleVar (T : IsPrimrecBoundedIndex b'.A) (l : Fintype.card ι ≤ 7) (minorDet3 : ∀ q, N q q ≤ 1 → q = 0) (rk : (b.A.map (Int.cast : ℤ → ZMod 2)).rank ≤ 6)
-    {x : H} {p} (u : HasBaseSupport b x p) : Module.finrank ℂ ↥(commute_intCast_ad_of_commute f ⊓ Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 x) 1) < 6 ∧
-      ∃ ν ∈ H, perm_apply_eq_of_fixes_torsion ν = ⊤ ∧ LinearMap.ker (LieAlgebra.ad ℂ 𝔤 ν) = f.range.toSubmodule ⊔ H.toSubmodule := by
+    {x : H} {p} (u : HasBaseSupport b x p) : Module.finrank ℂ ↥(lieCentralizer f ⊓ Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 x) 1) < 6 ∧
+      ∃ ν ∈ H, adIntEigenspaceSum ν = ⊤ ∧ LinearMap.ker (LieAlgebra.ad ℂ 𝔤 ν) = f.range.toSubmodule ⊔ H.toSubmodule := by
   classical
   have := b.isLieAbelian_cartan
   have hBracketZero : ∀ x ∈ H, ∀ y ∈ H, ⁅x, y⁆ = 0 := fun x u y v => congrArg Subtype.val (trivial_lie_zero H H ⟨x, u⟩ ⟨y, v⟩)

@@ -17,7 +17,7 @@ open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair StepFi
 open PureShimura2.N (isAutomorphismMatrix)
 open PureShimura2.L (hgZero2)
 variable {s : Sc} {D : Datum2}
-theorem eqv_on_half_ball {c : ℕ} (h : domainShapeConst D c) : ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (a : SubmoduleReindexing g), a.bounded_descent_of_flatness → ∀ t ∈ closedBall a.c (a.R / 2), ∀ j,
+theorem eqv_on_half_ball {c : ℕ} (h : domainShapeConst D c) : ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (a : SubmoduleReindexing g), a.IsAnalyticDisc → ∀ t ∈ closedBall a.c (a.R / 2), ∀ j,
     Eqv D (2 ^ c) (R.pt j (a.β a.c)) (R.pt j (a.β t)) := fun g R a ha t ht j => by
   have r := ha.1
   have m : Set.MapsTo (fun t => R.pt j (a.β t)) (ball a.c a.R) D.X := fun t ht => (R.mem j _ (ha.2.2 ht)).1

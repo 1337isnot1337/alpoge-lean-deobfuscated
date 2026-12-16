@@ -69,7 +69,7 @@ theorem pow_le_slot_degree_two {x y n m a : ℕ} (hDimSplit : 3 ≤ y) (h : x �
   have := Nat.one_le_pow n y (by omega)
   rw [pow_mul]
   exact (Nat.pow_le_pow_left (by rw [pow_succ]; nlinarith) m).trans (Nat.pow_le_pow_right (Nat.pow_pos (by omega)) l)
-theorem orbit_defined_by_linear_equations {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (lv : F.CanonicalHeights2) (B : D.Base M θ 𝒯) {p} (u : p ∈ D.X) : IsCutOutByHomogeneousEquations D.X θ univ 1 (relfinrank_bounds_of_orbit_card (D.level2 M) {p}) := by
+theorem orbit_defined_by_linear_equations {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (lv : F.CanonicalHeights2) (B : D.Base M θ 𝒯) {p} (u : p ∈ D.X) : IsCutOutByHomogeneousEquations D.X θ univ 1 (orbitSet (D.level2 M) {p}) := by
   obtain ⟨c, a⟩ := Function.ne_iff.1 (B.model.ne p u)
   refine ⟨_, forall_mem_range.2 fun i => coordinate_relation_degree_one (S := ⊤) (a := θ p i / θ p c) trivial i c, Set.ext fun y => ⟨?_, fun w =>
     ((B.sep p u y w.1).1 ((orthogonal_iff_forall_eval a (B.model.ne y w.1)).2 (forall_mem_range.1 w.2))).imp fun _ k => ⟨k.1, p, rfl, k.2⟩⟩⟩
@@ -77,7 +77,7 @@ theorem orbit_defined_by_linear_equations {θ : Vec2 D.n ℝ → κ → ℂ} {�
   have w := arithmeticAction_mem_of_terms lv g u
   exact ⟨w, forall_mem_range.2 ((orthogonal_iff_forall_eval a (B.model.ne _ w)).1 ((B.sep _ u _ w).2 ⟨γ, g, rfl⟩))⟩
 theorem model_orbit_defined_over_field (lv : F.CanonicalHeights2) (fr : LocalStructureStatement) (ho : HolomorphicFunctionAxioms) {r : ℕ} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} {ζ} (m : ImportedModel D.L D.y₀ θ M R ζ) {p}
-    (h : Over D.L D.y₀ θ K p) : CutOutOverField2 D.L D.y₀ θ K (1 : ℕ) (relfinrank_bounds_of_orbit_card (D.level2 M) {p}) := by
+    (h : Over D.L D.y₀ θ K p) : CutOutOverField2 D.L D.y₀ θ K (1 : ℕ) (orbitSet (D.level2 M) {p}) := by
   obtain ⟨e, e0, e1, e2, -⟩ := termModel.hAuxHeight (Γ := D.level2 M) lv fr ho fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)
   obtain ⟨k, -, -, f, -⟩ := m.form
   choose φ f1 f2 using fun i => e2 _ k (f i)
@@ -102,12 +102,12 @@ theorem model_orbit_defined_over_field (lv : F.CanonicalHeights2) (fr : LocalStr
       (q y w.1 x).symm))).imp fun _ t => ⟨t.1, p, rfl, t.2⟩
 theorem exists_orbit_rep_with_bounded_span (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.ModelDimensionFormula) (lv : F.CanonicalHeights2) (algRoot : CharacterizationStatement) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (al : ThetaAlgebraicityFromTorsion) (ms : MinimalSubspaceSpanBound) {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯}
     (l : logT M R) (sd : isBoundedDatum D R) (B : D.Base M θ 𝒯) {ζ c k} (h : PureShimuraBounds2.F.optimalFinitenessBound D M θ ζ c k) (f : FinitelyGeneratedOfDegree2 d K) (z : ζ ∈ K) {p}
-    (v : IsCutOutByHomogeneousEquations D.X θ K δ (relfinrank_bounds_of_orbit_card (D.level2 M) {p})) : ∃ γ ∈ D.level2 M, SpannedByBounded (D.partner (act2 γ p)) (((c δ 1 * d) ^ k + 2) ^ A 9 R) := by
+    (v : IsCutOutByHomogeneousEquations D.X θ K δ (orbitSet (D.level2 M) {p})) : ∃ γ ∈ D.level2 M, SpannedByBounded (D.partner (act2 γ p)) (((c δ 1 * d) ^ k + 2) ^ A 9 R) := by
   have g : D.level2 M ≤ D.level2 1 := fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)
   have cl := fun W => (fr D _ g W).trans ((hOrderAux D _ g).2.1 W)
   have w := (cl _).2 ((algRoot D M _ θ 𝒯 l.1 l.2.1 B _).1 (closed_and_defined_over_univ v).1)
-  have o : p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {p} := subset_arithmetic_saturation _ _ rfl
-  have i : ∀ Y, relfinrank_bounds_of_orbit_card (D.level2 M) Y = Y → p ∈ Y → relfinrank_bounds_of_orbit_card (D.level2 M) {p} ⊆ Y := fun Y a b _ ⟨γ, u, _, s, t⟩ => t ▸ orbit_eq_saturation.1 a γ u _ (s ▸ b)
+  have o : p ∈ orbitSet (D.level2 M) {p} := subset_arithmetic_saturation _ _ rfl
+  have i : ∀ Y, orbitSet (D.level2 M) Y = Y → p ∈ Y → orbitSet (D.level2 M) {p} ⊆ Y := fun Y a b _ ⟨γ, u, _, s, t⟩ => t ▸ orbit_eq_saturation.1 a γ u _ (s ▸ b)
   obtain ⟨-, _, -, -, h⟩ := (h _ le_rfl g _ w).2 δ d 1 K one_pos f z v
   obtain ⟨-, _, s, T, t1, t2, rfl⟩ := h _ ⟨⟨w, ⟨p, o⟩, fun Y Z a b u => (u o).imp (i Y ((cl Y).1 a).2) (i Z ((cl Z).1 b).2)⟩,
     subset_rfl, fun _ _ a b => (a.2 b).elim⟩

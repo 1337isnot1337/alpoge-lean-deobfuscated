@@ -65,7 +65,7 @@ theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : CellA
     rw [smul_smul]
     norm_num
   obtain ⟨l, hl⟩ := h.exists_lattice_of_levelTwo_proportional (a := (8 : ℝ) • a) (a' := (8 : ℝ) • a') (c := c)
-    (funext fun b => by simpa only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, e, Pi.smul_apply, smul_eq_mul] using k _ (sixteen_smul_half_point_mem_dual hΛ b))
+    (funext fun b => by simpa only [Transcendence.K.scaledTranslatedThetaChar, e, Pi.smul_apply, smul_eq_mul] using k _ (sixteen_smul_half_point_mem_dual hΛ b))
   have e' : (16 : ℝ) • a = (16 : ℝ) • a' + localShiftPoint ((2 : ℤ) • l) := by
     rw [← e, hl, smul_add, e, hBetaLe5.latticePoint_zsmul]
     norm_num
@@ -74,7 +74,7 @@ theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : CellA
     obtain ⟨b, hb⟩ := Function.ne_iff.1 (h.thetaTorsion_ne_zero even_two two_ne_zero ((2 : ℝ)⁻¹ • ((16 : ℝ) • a' + t)))
     have h₁ := k (t + point2 b) (smul_add (16 : ℝ) t _ ▸ ht.add (sixteen_smul_half_point_mem_dual hΛ b))
     have h₂ : translateWitt 1 (t + point2 b) (thetaChar Ω) ((16 : ℝ) • a') ≠ 0 := mul_ne_zero (hBetaLe5.ex_ne_zero _) fun z => hb (by
-      simp [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, smul_smul, add_assoc, z])
+      simp [Transcendence.K.scaledTranslatedThetaChar, translateWitt, smul_smul, add_assoc, z])
     rw [e', translateTheta_add_lattice h, mul_left_inj' h₂] at h₁
     rw [← h₁, hBetaLe5.sym_add_left, hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.sym_smul_left _ _ (_⁻¹), hBetaLe5.latticePoint_zsmul, hBetaLe5.sym_smul_right (localShiftPoint _), hBetaLe5.sym_latticePoint]
     generalize (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 = n

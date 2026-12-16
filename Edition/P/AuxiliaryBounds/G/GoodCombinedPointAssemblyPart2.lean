@@ -85,10 +85,10 @@ theorem goodCombinedPoint_single {sc : InfiniteDepthScaling} {β : L ≃ₐ[ℚ]
   have hu : Uniform2 (E ((), β)) :=
     @nondegenerate_apply_of_nondegenerate2 _ _ (@instDecidableEqProd _ _ (fun a b => Classical.propDecidable (a = b))
       (fun a b => Classical.propDecidable (a = b))) _ _ _ hE.1 ((), β)
-  have hIntegerLiftCondition : w.nearResidues P sc.n sc.τ (E ((), β)) (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) := by
+  have hIntegerLiftCondition : w.nearResidues P sc.n sc.τ (E ((), β)) (fun o => lift2 (w.galoisConjugateBasis β) (X o)) := by
     refine ⟨hu, ?_⟩
     have h2 := hE.2 () β
-    have e : ∀ o, β • w.galoisIntegerLift 1 X o = lift2 (w.right_independent_of_basis_change β) (X o) := fun o => (w.galoisIntegerLift_eq_smul β X o).symm
+    have e : ∀ o, β • w.galoisIntegerLift 1 X o = lift2 (w.galoisConjugateBasis β) (X o) := fun o => (w.galoisIntegerLift_eq_smul β X o).symm
     simpa only [e] using h2
   have hEstimateAtBeta := w.cone_singleConjugate_eq_boxSum β P sc.n (b := fun _ : Unit => a) (fun _ => J.toBoundedStep) E hE.1
   change dist _ (w.toBase5.coneSum2 P sc.n _ E) ≤ _
@@ -170,7 +170,7 @@ theorem Setup2.dist_lowResidue_glue_le (sc : InfiniteDepthScaling) (hc : w.suppo
   have hx := GoodPointAssembly.goodCombinedPoint_single w hVanishingWeights affine_height_le_projection_add_const
   have hx' := GoodPointAssembly.goodCombinedPoint_single w JB hX
   refine w.dist_shift_good_points_le JB.supported4 hc (ν := Unit) (a := singleConjugateProfile β fun _ => b) ?_ ?_ hx hx' htop.1 htop ?_
-    (fun _ c => (targetModulus : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) c) (m := 1) one_pos (by exact_mod_cast hlo) ?_ ?_
+    (fun _ c => (targetModulus : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) c) (m := 1) one_pos (by exact_mod_cast hlo) ?_ ?_
   · intro i
     unfold singleConjugateProfile
     split_ifs
@@ -195,12 +195,12 @@ theorem Setup2.dist_lowResidue_glue_le (sc : InfiniteDepthScaling) (hc : w.suppo
     linarith
   · intro _
     have h0 : ∀ t, ¬ (w.galoisIntegerLift 1 X t ≠ ((1 : ℕ) : 𝓞 L) * w.galoisIntegerLift 1 (fun o => reduceCoords targetModulus (X o)) t +
-        (targetModulus : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (highResidues targetModulus v' (X t))) := fun t => by
+        (targetModulus : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (highResidues targetModulus v' (X t))) := fun t => by
       simp only [ne_eq, not_not, Nat.cast_one, one_mul]
-      exact GoodPointAssembly.integerLift_eq_low_add_mul_high hq (w.right_independent_of_basis_change 1) (X t)
+      exact GoodPointAssembly.integerLift_eq_low_add_mul_high hq (w.galoisConjugateBasis 1) (X t)
     have hτ := sc.eps_pos
     have hp : prob (fun t => w.galoisIntegerLift 1 X t ≠ ((1 : ℕ) : 𝓞 L) * w.galoisIntegerLift 1 (fun o => reduceCoords targetModulus (X o)) t +
-        (targetModulus : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (highResidues targetModulus v' (X t))) = 0 := by
+        (targetModulus : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (highResidues targetModulus v' (X t))) = 0 := by
       simp only [prob, h0, Set.setOf_false, measureReal_empty]
     rw [hp]
     linarith
@@ -261,7 +261,7 @@ theorem Setup2.dist_tower_residue_le (sc sc₁ sc' : InfiniteDepthScaling) (g : 
   have hBaseLeT : w.supportedSet ≤ sc'.T := hc.trans hTLe22
   refine w.dist_shift_good_points_le hOmegaSupported hBaseLeT (ν := Unit)
     (a := fun i => (twoConjugateRectangles σ (g.intervalRect iA tA) (hConstants2.towerRect iA) i.2).toBoundedStep) ?_
-    (fun i k μ => (J i.2).le_one k μ) hx hx' hTop.1 hTop ?_ (fun _ c => liftResiduePair (w.right_independent_of_basis_change 1) m0 M c) (m := m0)
+    (fun i k μ => (J i.2).le_one k μ) hx hx' hTop.1 hTop ?_ (fun _ c => liftResiduePair (w.galoisConjugateBasis 1) m0 M c) (m := m0)
     (Nat.pos_of_ne_zero (NeZero.ne m0)) (by rw [hLoEq4]; linarith) ?_ ?_
   · intro i
     rw [hn']
@@ -283,11 +283,11 @@ theorem Setup2.dist_tower_residue_le (sc sc₁ sc' : InfiniteDepthScaling) (g : 
     nlinarith
   · intro _
     have h0 : ∀ t, ¬ (w.galoisIntegerLift 1 (fun o => reduceCoords targetModulus (X o)) t ≠ (m0 : 𝓞 L) * w.galoisIntegerLift 1 (fun o => midResidues m0 M (X o)) t +
-        liftResiduePair (w.right_independent_of_basis_change 1) m0 M (lowOuterResidues m0 M v₁ targetModulus (X t))) := fun t => by
+        liftResiduePair (w.galoisConjugateBasis 1) m0 M (lowOuterResidues m0 M v₁ targetModulus (X t))) := fun t => by
       simp only [ne_eq, not_not]
-      exact integerLift_low_eq_mid_add_lowOuter hA hq (w.right_independent_of_basis_change 1) (X t)
+      exact integerLift_low_eq_mid_add_lowOuter hA hq (w.galoisConjugateBasis 1) (X t)
     have hp : prob (fun t => w.galoisIntegerLift 1 (fun o => reduceCoords targetModulus (X o)) t ≠ (m0 : 𝓞 L) *
-        w.galoisIntegerLift 1 (fun o => midResidues m0 M (X o)) t + liftResiduePair (w.right_independent_of_basis_change 1) m0 M (lowOuterResidues m0 M v₁ targetModulus (X t))) = 0 := by
+        w.galoisIntegerLift 1 (fun o => midResidues m0 M (X o)) t + liftResiduePair (w.galoisConjugateBasis 1) m0 M (lowOuterResidues m0 M v₁ targetModulus (X t))) = 0 := by
       simp only [prob, h0, Set.setOf_false, measureReal_empty]
     rw [hp]
     linarith

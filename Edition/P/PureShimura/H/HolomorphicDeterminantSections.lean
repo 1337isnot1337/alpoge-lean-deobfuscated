@@ -78,7 +78,7 @@ theorem transfer_statement (k : ModelDimensionFormula) (sp : ComplexStructureAlg
     exact ⟨fx _, hAdYZero k, (hT ⟨k, rfl⟩).trans (by simp), Set.forall_mem_range.2 (hAdPairZero k)⟩⟩ (by simp) (by simp) (by simp)
   obtain ⟨tauWitness, -, hTauWitnessSpec, -⟩ := (complex_structure_properties g).1 _ (signMatrix h hy)
   refine automorphy_factor_transform h hB P hy ?_ (integral_of_cubic_skew sp hTauWitnessSpec (by rw [pow_three, tauWitness, mul_neg_one]) hUSpec fun A a => ⟨(hUBound A a).2.2.2, ?_⟩) ⟨(γ, δ), m, c1, c2, hDeltaSpec⟩ hx
-  · rw [scaling_zero_iff_components, ad_complexify]
+  · rw [iSmulAd, ad_complexify]
     refine integral_of_cubic_skew sp (U := ad D.L ℤ '' Set.range A) (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
       (Submodule.mem_comap (f := adLinear D.L ℝ).1 (Submodule.span_le.2 ?_ hYMemSpan)) ?_
     · rintro _ ⟨a, m, rfl⟩

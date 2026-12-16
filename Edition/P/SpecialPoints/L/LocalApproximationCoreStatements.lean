@@ -17,10 +17,10 @@ open EntrywiseAnalyticAt (blockMinGram)
 open hDivMulLe (Lift)
 
 def X (k : ℕ) (R : ℝ) : ℝ := Real.exp^[k] R
-def hDivMul2 (c : ℕ) (D : Datum2) : Prop := ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + derivation_div_self_sub D y x / c) ≤ 1 ∧
-  1 ≤ rho2 D x y * (1 + derivation_div_self_sub D y x) ^ c ∧ (∀ v, hPolar D x v ≤ (1 + √(derivation_div_self_sub D y x)) ^ c * hPolar D y v) ∧
-  (∀ T : ℝ, (∀ v, hPolar D x v ≤ T * hPolar D y v) → 0 ≤ T → derivation_div_self_sub D y x ≤ c * (1 + T)) ∧
-  ‖star (D.co y x) ⬝ᵥ (D.twistedKillingForm y).map ofReal *ᵥ D.co y x‖ ≤ c * min 1 (derivation_div_self_sub D y x) ∧ hPolar D y y ≤ c ∧
+def hDivMul2 (c : ℕ) (D : Datum2) : Prop := ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c) ≤ 1 ∧
+  1 ≤ rho2 D x y * (1 + domainSeparation D y x) ^ c ∧ (∀ v, hPolar D x v ≤ (1 + √(domainSeparation D y x)) ^ c * hPolar D y v) ∧
+  (∀ T : ℝ, (∀ v, hPolar D x v ≤ T * hPolar D y v) → 0 ≤ T → domainSeparation D y x ≤ c * (1 + T)) ∧
+  ‖star (D.co y x) ⬝ᵥ (D.twistedKillingForm y).map ofReal *ᵥ D.co y x‖ ≤ c * min 1 (domainSeparation D y x) ∧ hPolar D y y ≤ c ∧
   ∀ v w, hPolar D y (ad D.L ℝ v *ᵥ w) ≤ hPolar D y v * hPolar D y w ∧ (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ w) ^ 2 ≤ hPolar D y v * hPolar D y w
 def LocalStatement (c : ℕ) (D : Datum2) : Prop := ∀ t y, IsAdmissible14 D t y → ∃ d ≤ domainComplexDimension D, (t = 1 → d = domainComplexDimension D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
 theorem specialization_eq : NumericalBounds = forAllBoundedDimensions hDivMul2 := rfl
@@ -36,7 +36,7 @@ def EffectiveBoundStatement : Prop := ∀ n (Q : SquareMatrix n ℝ) (K : Set (S
 def TwistedTorsionFiberOfHeightBounds : Prop := ∀ (D : Datum2) ν (R : ℕ), isInvariantGroupMeasure D ν → SourceSlot R D.n → ∀ k : ℕ, X 2 R ≤ k →
   let w := fun g : hasGraphSizeBound D.n => blockMinGram D (of g *ᵥ D.y₀) ^ k
   Integrable (fun g => √(w g)) ν ∧ 0 < ∫ g, w g ∂ν ∧ ∫ g, √(w g) ∂ν ≤ X 2 R * ∫ g, w g ∂ν ∧ ∀ ρ : ℝ, 1 ≤ ρ →
-    ∫ g in {g | ρ ≤ k * derivation_div_self_sub D D.y₀ (of g *ᵥ D.y₀)}, √(w g) ∂ν ≤ X 2 R / ρ * ∫ g, w g ∂ν
+    ∫ g in {g | ρ ≤ k * domainSeparation D D.y₀ (of g *ᵥ D.y₀)}, √(w g) ∂ν ≤ X 2 R / ρ * ∫ g, w g ∂ν
 def HasBoundedAnnihilator {n : ℕ} {K : Type} [CommRing K] (R : ℕ) (T : SquareMatrix n K) : Prop :=
   ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ R ∧ (∀ i, |P.coeff i| ≤ R) ∧ Polynomial.aeval T P = 0
 def ZeroEstimates : Prop := ∀ (D : Datum2) y (t : Fin 2 → SquareMatrix D.n ℝ) (η : ℝ) (R c : ℕ), SourceSlot R D.n → (∀ i, IsAdmissible14 D (t i) y) →

@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
-open normProduct (IsBoundedIsogeny Eqv queryKey criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny Eqv queryKey ratMatrixToComplex)
 open PairingBoxLowerBound (pIntegralClosure map8)
 variable {n m r : ℕ} {L : LieLattice2 n} {O : Subring ℂ}
 
@@ -77,7 +77,7 @@ theorem mem_powerLocalization_iff_valuations (z : r ≠ 0) {x : ℂ} : x ∈ pIn
       rw [map_mul, map_one, eq_intCast, map_intCast, Int.cast_natCast] at this
       exact eq_inv_of_mul_eq_one_right this ▸ i _))
   exact ⟨k, by simpa [Submonoid.smul_def] using q⟩
-theorem entry_mem_of_power_denominator {D : Datum2} {j α} (h : IsBoundedIsogeny D D (r ^ j) α) (i k) : criterion_of_coordinate_denominators α i k ∈ pIntegralClosure ℂ r := let ⟨_, _, _, _, q⟩ := h.2.2; ⟨j, by
+theorem entry_mem_of_power_denominator {D : Datum2} {j α} (h : IsBoundedIsogeny D D (r ^ j) α) (i k) : ratMatrixToComplex α i k ∈ pIntegralClosure ℂ r := let ⟨_, _, _, _, q⟩ := h.2.2; ⟨j, by
   convert isIntegral_intCast (B := ℂ) (((r ^ j : ℕ) * α i k).num) using 1
   rw [← Rat.cast_intCast, Rat.coe_int_num_of_den_eq_one (q i k).1]; simp⟩
 theorem sl2_entries_of_symSquare_bounds (V : ValuationSubring ℂ) {N : ℕ} {a b c d : ℂ} (e : a * d - b * c = 1) (h : ∀ i j, N ^ 2 * matchesActivity a b c d i j ∈ V) :
@@ -101,7 +101,7 @@ structure WeightControlled where
   alg : ∀ σ i j, P σ i j ∈ AlgNumbers ∧ Q σ j i ∈ AlgNumbers
   sumMulEqOne : ∑ σ, P σ * Q σ = 1
   qp : ∀ σ τ, Q σ * P τ = if σ = τ then 1 else 0
-  monoElt : ∀ σ τ x, ad D.L ℂ (P σ *ᵥ x) * P τ = if σ = τ then P τ * ack_three_le_iterated_bound x else 0
+  monoElt : ∀ σ τ x, ad D.L ℂ (P σ *ᵥ x) * P τ = if σ = τ then P τ * sl2AdjointMatrix x else 0
   om : ∀ σ, omegaComplex ρ * P σ = ρ.a σ • P σ
   tor : ∀ σ, (P σ).col 1 ∈ degreeBlock 𝔱
 theorem nonempty_weightControlled : Nonempty (WeightControlled ρ) := by
@@ -191,17 +191,17 @@ theorem lieCenter (h : ∀ x, Commute z (ad D.L ℂ x)) (σ) : ∃ l : ℂ, z * 
   have c : Commute (omegaComplex ρ) z := scaleFactor5.SpanProjection.IsAdCompatible.mul_eq_smul_one_of_reverse (fun x => (commute_intCast_ad_of_commute ρ.lieCenter.2.1 x).symm) fun x => (h x).symm
   have b := t.matrixBlock c σ
   generalize t.Q σ * z * t.P σ = M at b
-  have q := fun k => pairEntry (show M * ack_three_le_iterated_bound (Pi.single k 1) = ack_three_le_iterated_bound (Pi.single k 1) * M from t.inj (σ := σ) (by
+  have q := fun k => pairEntry (show M * sl2AdjointMatrix (Pi.single k 1) = sl2AdjointMatrix (Pi.single k 1) * M from t.inj (σ := σ) (by
     simp only [← Matrix.mul_assoc, ← b, ← (t.monoElt σ σ _).trans (if_pos rfl)]
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← b, ← (t.monoElt σ σ _).trans (if_pos rfl), ← Matrix.mul_assoc, (h _).eq, Matrix.mul_assoc]))
   have a := And.intro (q 1) (q 0)
-  simp [ack_three_le_iterated_bound, mul_apply, Fin.sum_univ_three, Fin.forall_fin_succ, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff] at a
+  simp [sl2AdjointMatrix, mul_apply, Fin.sum_univ_three, Fin.forall_fin_succ, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff] at a
   refine ⟨M 0 0, b.trans ((congrArg _ (?_ : M = M 0 0 • 1)).trans (by simp))⟩
   ext i j; fin_cases i <;> fin_cases j <;> simp <;> grind
 include t in
-theorem stabilizer_proj_eq_of_cond_indep (p : r.Prime) (q : r ≠ 3) {d α} (h : IsBoundedIsogeny D D d α) (e : Eqv r 3 α 1) : Commute (omegaComplex ρ) (criterion_of_coordinate_denominators α) := by
+theorem stabilizer_proj_eq_of_cond_indep (p : r.Prime) (q : r ≠ 3) {d α} (h : IsBoundedIsogeny D D d α) (e : Eqv r 3 α 1) : Commute (omegaComplex ρ) (ratMatrixToComplex α) := by
   obtain ⟨-, a, β, -, b, b', -⟩ := h
-  obtain ⟨u, hu⟩ : ∃ u : (SquareMatrix D.n ℂ)ˣ, u = criterion_of_coordinate_denominators α := ⟨Units.map (Rat.castHom ℂ).mapMatrix.toMonoidHom ⟨α, β, b', b⟩, rfl⟩
+  obtain ⟨u, hu⟩ : ∃ u : (SquareMatrix D.n ℂ)ˣ, u = ratMatrixToComplex α := ⟨Units.map (Rat.castHom ℂ).mapMatrix.toMonoidHom ⟨α, β, b', b⟩, rfl⟩
   have a : ∀ k : ℕ, harm D.L (u ^ k).1 := fun k => Nat.rec (fun x => by simp) (fun k i => pow_succ u k ▸ i.mul (hu ▸ map8 (Rat.castHom ℂ) a.1)) k
   obtain ⟨i, j, l, c⟩ := Set.Finite.exists_lt_map_eq_of_forall_mem (f := fun k : ℕ => (u ^ k).1 * omegaComplex ρ * (u ^ k)⁻¹.1) (fun k => by
     intro σ
@@ -227,7 +227,7 @@ theorem stabilizer_proj_eq_of_cond_indep (p : r.Prime) (q : r ≠ 3) {d α} (h :
     have := mt (Nat.prime_dvd_prime_iff_eq Nat.prime_three p).1 q.symm
     obtain ⟨s, w | w⟩ : ∃ s : ℤ, r = 3 * s + 1 ∨ r = 3 * s + 2 := ⟨r / 3, by omega⟩
     exacts [⟨3 * s ^ 2 + 2 * s, by rw [w]; ring⟩, ⟨3 * s ^ 2 + 4 * s + 1, by rw [w]; ring⟩]) (sub_dvd_pow_sub_pow _ 1 k)
-  have : 1 + 3 * (Int.castRingHom ℂ).mapMatrix (s • 1 + r ^ k • A) = ((r : ℂ) ^ 2) ^ k • criterion_of_coordinate_denominators α := Matrix.ext fun i j => by
+  have : 1 + 3 * (Int.castRingHom ℂ).mapMatrix (s • 1 + r ^ k • A) = ((r : ℂ) ^ 2) ^ k • ratMatrixToComplex α := Matrix.ext fun i j => by
     have e := congrArg (Rat.cast : ℚ → ℂ) (pairEntry e i j)
     have w := congrArg (Int.cast : ℤ → ℂ) w
     rw [show ∀ B : SquareMatrix D.n ℂ, 3 * B = (3 : ℕ) • B from fun B => by simp]
@@ -268,7 +268,7 @@ theorem pieceRange : degreeBlock U = LinearMap.range (φ.map (Int.cast : ℤ →
   · rintro _ ⟨i, rfl⟩
     exact Submodule.subset_span ⟨_, (f.ignoreExtra.2.2 _).2 ⟨Pi.single i 1, rfl⟩, funext fun j => by simp [permutationTags, countable_algebraicClosure_rat, matrixCentralizer]⟩
 theorem exists_integral_lift_of_level_one (hBaseRep2 : ExistsBoundedBaseRep) (isFormula_set_eq : UnitSquareRootsGenerateFiniteField) (p : r.Prime) (q : r ≠ 3) : ∃ (K : TriBits) (d : ℕ), FiniteDimensional ℚ K ∧ 0 < d ∧ ∀ α, PrimePowerDegreeLevelOne D₁ r 3 α →
-    ∃ g ∈ nilpotentExpClosure D.L (degreeBlock U), g * φ.map (Int.cast : ℤ → ℂ) = φ.map (Int.cast : ℤ → ℂ) * criterion_of_coordinate_denominators α ∧ Control K.toSubring 1 g ∧ Control (pIntegralClosure ℂ r) d g := by
+    ∃ g ∈ nilpotentExpClosure D.L (degreeBlock U), g * φ.map (Int.cast : ℤ → ℂ) = φ.map (Int.cast : ℤ → ℂ) * ratMatrixToComplex α ∧ Control K.toSubring 1 g ∧ Control (pIntegralClosure ℂ r) d g := by
   obtain ⟨ρ⟩ := hBaseRep2 _ _ f.one.1
   obtain ⟨t⟩ := nonempty_weightControlled ρ
   obtain ⟨K, N, fd, hDenSpec, k⟩ := den (x := fun i : Bool × _ × _ × _ => cond i.1 (t.P i.2.1 i.2.2.1 i.2.2.2) (t.Q i.2.1 i.2.2.2 i.2.2.1))
@@ -281,7 +281,7 @@ theorem exists_integral_lift_of_level_one (hBaseRep2 : ExistsBoundedBaseRep) (is
   obtain ⟨g, g1, g2, hComp10⟩ := exists_product_realizing_sl2_blocks (L := D.L) (W := degreeBlock U) (P := fun σ => φ.map (Int.cast : ℤ → ℂ) * t.P σ) (fun σ τ x => by
     rw [← mulVec_mulVec, ← Matrix.mul_assoc, ← map_mul_ad_eq_ad_mulVec_mul f, Matrix.mul_assoc, t.monoElt]; split_ifs <;> simp [Matrix.mul_assoc])
     (fun σ x => pieceRange f ▸ ⟨_, mulVec_mulVec x _ (t.P σ)⟩) e .univ
-  have x : ∀ (O : Subring ℂ) (N : ℕ), (∀ σ i j, N * t.P σ i j ∈ O ∧ N * t.Q σ j i ∈ O) → (∀ i j, criterion_of_coordinate_denominators α i j ∈ O) → ∀ σ,
+  have x : ∀ (O : Subring ℂ) (N : ℕ), (∀ σ i j, N * t.P σ i j ∈ O ∧ N * t.Q σ j i ∈ O) → (∀ i j, ratMatrixToComplex α i j ∈ O) → ∀ σ,
       (∀ i, (N : ℂ) • ad D.L ℂ ((φ.map (Int.cast : ℤ → ℂ) * t.P σ).col i) ∈ O.matrix) ∧ ∀ i j, N ^ 2 * matchesActivity (a σ) (b σ) (c σ) (d σ) i j ∈ O :=
     fun O N u v σ => ⟨fun i => ad_smul (N : ℂ) _ ▸ ad_mem_matrix_of_coords_mem fun j => by
       simpa using mul_mem9 (A := φ.map Int.cast) (B := (N : ℂ) • t.P σ) (fun _ _ => intCast_mem _ _) (fun i j => (u σ i j).1) j i, fun i j => by

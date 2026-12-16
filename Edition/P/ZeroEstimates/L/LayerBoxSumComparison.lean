@@ -42,7 +42,7 @@ theorem split_lift_family_digit_index (v : ℕ → SampleDomain → ℤ) {r : �
 
 theorem approximant_sum_replacement_bound (w : Setup2) {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {Lp : ℕ} (t : TowerConstants2 g Lp) {c : ℕ} {G₀ e₀ ε₀ : ℝ}
     (hF : L.AdmissibleScale c sc g t G₀ e₀ ε₀) (v : ℕ → SampleDomain → ℤ) (modulus12 : ℕ → ℕ) [∀ j, NeZero (modulus12 j)]
-    (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (stepFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (modulus12 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (hu : ∀ j < L.n, Uniform2 (project2 (modulus12 j) (v j))) (hiv : ∀ j < L.n, lift2 (project2 (modulus12 j) (v j)) = v j)
     (hStepDist : ∀ k < L.n, ∀ x x' : w.A.M.F, w.IsGoodCombinedPoint sc (L.levelProfiles t k) (L.splitLiftFamily v k (lift2 (L.X k))) x →
@@ -57,7 +57,7 @@ theorem approximant_sum_replacement_bound (w : Setup2) {sc : InfiniteDepthScalin
     linarith
   rcases Nat.eq_zero_or_pos L.n with hnZero | hnpos
   · simp [exists_renaming_shift_digit, hnZero, coneSum]
-  let q : ℕ ⊕ ℕ → ℕ := Sum.elim L.modulus_eq_step_mul_succ2 modulus12
+  let q : ℕ ⊕ ℕ → ℕ := Sum.elim L.stepModulus modulus12
   haveI : ∀ i, NeZero (q i) := fun i => by cases i <;> simp only [q, Sum.elim_inl, Sum.elim_inr] <;> infer_instance
   let truncData : ∀ i, w.RationalApproximantFamily sc.ω (q i) sc.n (t.trunc (L.n - Sum.elim id id i)).toBoundedStep G₀ G₀ e₀ sc.τ ε₀ := fun i =>
     match i with
@@ -95,7 +95,7 @@ theorem approximant_sum_replacement_bound (w : Setup2) {sc : InfiniteDepthScalin
       (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) := by
     have hr : L.n - 1 < L.n := by omega
     exact L.covered_finsetBoxSum_of_cover w t hr hF.scaled_linear_term_le_fourth_pow (Finset.range L.n) id (fun i hi => Finset.mem_range.1 hi)
-      (fun i _ j _ h => h) (fun j hj => ⟨j, Finset.mem_range.2 hj, rfl⟩) L.modulus_eq_step_mul_succ2 (fun j => shiftedFamily4 (L.n - j) j) L.X
+      (fun i _ j _ h => h) (fun j hj => ⟨j, Finset.mem_range.2 hj, rfl⟩) L.stepModulus (fun j => shiftedFamily4 (L.n - j) j) L.X
       (fun j hj => L.nondegenerate_X3 (Finset.mem_range.1 hj)) (L.splitLiftFamily v (L.n - 1) (L.replacePrefixByLifts v L.n (L.n - 1)))
       (fun j hj => by
         rw [show id j = j from rfl, L.split_lift_family_digit_index v hr (by omega) (by omega) (Finset.mem_range.1 hj).le]

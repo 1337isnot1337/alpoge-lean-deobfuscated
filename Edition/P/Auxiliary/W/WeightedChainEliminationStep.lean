@@ -73,7 +73,7 @@ variable [DecidableEq ι] [DecidableEq κ] {s : Matrix κ ι ℤ} {r : Matrix ι
 include h
 
 theorem Split2.index_comap_map_eq_localTerm (ℓ : Nat.Primes) (S : A.M.Sub ι) :
-    index ℓ ((commutant_bound_of_pow_sub s S).comap2 (intMatrixCast ℚ s)) S c = A.localMapDefect ℓ s S := by
+    index ℓ ((mapIntMatrix s S).comap2 (intMatrixCast ℚ s)) S c = A.localMapDefect ℓ s S := by
   rw [index, frobeniusLift_comap, ← h.comap_map_eq2 _ (lift_step_zero_le ℓ S)]
   exact h.rel_pow_inf_comap _ _ (lift_step_zero_le ℓ _) _
 
@@ -83,7 +83,7 @@ theorem Split2.index_comap_mulVec (ℓ : Nat.Primes) (T' T : A.M.Sub κ) (u : κ
   exact h.rel_pow_inf_comap _ _ (lift_step_zero_le ℓ _) _
 
 theorem Split2.comap_map_eq_sup_mapVector (S : A.M.Sub ι) :
-    (commutant_bound_of_pow_sub s S).comap2 (intMatrixCast ℚ s) = S ⊔ SubmoduleModel.Sub.mapVector (fun k => (c k : ℚ)) ⊤ := by
+    (mapIntMatrix s S).comap2 (intMatrixCast ℚ s) = S ⊔ SubmoduleModel.Sub.mapVector (fun k => (c k : ℚ)) ⊤ := by
   have := (h.map5 (Int.castRingHom ℚ)).comap_map_eq2 (M := A.M.toSubmoduleModel) ⊤ (Z := S) (by rw [top_pow2]; exact le_top)
   rwa [top_pow2, top_inf_eq] at this
 
@@ -124,9 +124,9 @@ theorem WeightedChain.prepend [DecidableEq ι] [DecidableEq κ] (e : Option κ �
     (hs : Split2 s (someInclusionMatrix e) (extendVectorByOne e u) (noneProjectionMatrix e)) {S : A.M.Sub ι} {a : ι → ℝ} {c : ι → ℕ}
     {X : ℝ≥0∞} {y : ℝ} (hu : ∀ j, u j ≠ 0 → Real.log |(u j : ℝ)| ≤ a (e none) - a (e (some j)))
     {n : ℕ} {v : Matrix κ (Fin n) ℤ} {T : ℕ → A.M.Sub κ} {lam : Fin n → ℝ}
-    (h : WeightedChain (commutant_bound_of_pow_sub s S) (fun j => a (e (some j))) (fun j => c (e (some j)) + if u j = 0 then 0 else 1)
+    (h : WeightedChain (mapIntMatrix s S) (fun j => a (e (some j))) (fun j => c (e (some j)) + if u j = 0 then 0 else 1)
       X y v T lam) :
-    WeightedChain S a c (A.globalMapDefect s S + X) (y + a (e none) * (FiniteRankModel.size2 S - FiniteRankModel.size2 (commutant_bound_of_pow_sub s S)) - Real.log (1 + c (e none)))
+    WeightedChain S a c (A.globalMapDefect s S + X) (y + a (e none) * (FiniteRankModel.size2 S - FiniteRankModel.size2 (mapIntMatrix s S)) - Real.log (1 + c (e none)))
       (prependExtendedColumn e u v) (fun i => i.rec S fun i _ => (T i).comap2 (intMatrixCast ℚ s)) (Fin.cons (a (e none)) lam) := by
   have hc : Fintype.card ι = Fintype.card κ + 1 := by rw [← Fintype.card_option, Fintype.card_congr e]
   have hDimSucc (k : ℕ) : FiniteRankModel.size2 (M := A.M) ((T k).comap2 (intMatrixCast ℚ s)) = FiniteRankModel.size2 (T k) + 1 := hs.dim_comap_eq_add_one hc _

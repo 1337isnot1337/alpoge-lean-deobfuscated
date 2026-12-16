@@ -10,7 +10,7 @@ noncomputable section
 namespace ShimuraComponentBounds.Proof3
 open ZilberPink3 ZilberPink3.C Siegel2 GrowthBounds GrowthBounds.P GrowthBounds.GraphParametrization Matrix Complex Filter Topology Finset
 open ZilberPink3.C.EffectiveThetaRepresentationBound hiding isReducedSiegelMatrix_rescale composed_coordinate_bound_le_ack
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 open PfaffianCounting (hasGraphSizeBound Condition HasBoundedPartials)
 variable {g : ℕ}
 
@@ -18,9 +18,9 @@ def Box (τ : CoordinateFamily g) (z : sameValueAt g) (w : ℂ) : Prop := ∃ α
   (fun i => (z i).im) = τ.map im *ᵥ α ∧ (∀ i, |(z i).re| ≤ 2 * (g + 2) ^ 2) ∧ |w.re| ≤ 2 * (2 * (g + 2) ^ 2)
 
 theorem isReducedSiegelMatrix_rescale (exists_int_lift_of_reduction : BoundedResidueBasisDegree) {τ : CoordinateFamily g} (h : IsReducedSiegelMatrix τ) {z : sameValueAt g} {w : ℂ} (hBox7 : Box τ z w) {K l : ℝ} (hK : K = 6 * (g + 2) ^ 2)
-    (hl : 2 * ∑ i, ∑ j, |(τ i j).im| + 1 - w.im / K ^ 2 ≤ l) : IsReducedSiegelMatrix (sym (ignoreExtra (projective_chart_result_of_embedding τ) ((K : ℂ)⁻¹ • z) (w / K ^ 2 + l * I))) := by
+    (hl : 2 * ∑ i, ∑ j, |(τ i j).im| + 1 - w.im / K ^ 2 ≤ l) : IsReducedSiegelMatrix (sym (ignoreExtra (upperTriangularCoords τ) ((K : ℂ)⁻¹ • z) (w / K ^ 2 + l * I))) := by
   obtain ⟨α, a1, a2, a3, hASpec⟩ := hBox7
-  have hSymEq : sym (projective_chart_result_of_embedding τ) = τ := sym_of_transpose_eq h.1
+  have hSymEq : sym (upperTriangularCoords τ) = τ := sym_of_transpose_eq h.1
   have hGNonneg : (0 : ℝ) ≤ g := g.cast_nonneg
   have K0 : 0 < K := by rw [hK]; positivity
   refine (exists_int_lift_of_reduction g _ _ _ (K⁻¹ • α)).2 (hSymEq.symm ▸ h) (fun i => ?_) ?_ (fun i => ?_) (funext fun i => ?_) ?_
@@ -61,8 +61,8 @@ theorem gen (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds
     {Z : N × Bool → (I → ℝ) → sameValueAt g} {U : N × Bool → ComplexFunction I} (hTauDeg : ∀ i j, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => τ x i j)
     (hZDeg2 : ∀ k i, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => Z k x i) (cube_apply_eq_zero : ∀ k, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => U k x) (hReduced20 : ∀ x, IsReducedSiegelMatrix (τ x))
     (hBox7 : ∀ k x, Box (τ x) (Z k x) (U k x)) (z0 : ∀ o x, Z (o, false) x = 0) (hGridMem : ∀ o x, U (o, true) x = 0) (p0 : N)
-    (u0 : ∀ x, U (p0, false) x = 0) : ∃ L₂, (∀ u ∈ inverseSqrtGenerators I, u ∈ L₂) ∧ HasBoundedPartials (E 4 R) L₂ ∧ TowerZeroBound L₂ 14 (E 4 R) ∧ (∀ x, projective_chart_result_of_embedding (τ x) ∈ LevelFunction g) ∧
-      (∀ o a, ComplexDegreeBound L₂ 1 fun x => normExponent M a (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z (o, true) x)) ∧
+    (u0 : ∀ x, U (p0, false) x = 0) : ∃ L₂, (∀ u ∈ inverseSqrtGenerators I, u ∈ L₂) ∧ HasBoundedPartials (E 4 R) L₂ ∧ TowerZeroBound L₂ 14 (E 4 R) ∧ (∀ x, upperTriangularCoords (τ x) ∈ LevelFunction g) ∧
+      (∀ o a, ComplexDegreeBound L₂ 1 fun x => normExponent M a (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z (o, true) x)) ∧
         ∀ o, ComplexDegreeBound L₂ 1 fun x => ex (U (o, false) x / 2) := by
   classical
   have hM1 : BoxInputIndex (g + 1) M := ⟨hRelation3.low, dvd_trans ⟨16, rfl⟩ hRelation3.dvd⟩
@@ -84,11 +84,11 @@ theorem gen (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds
   have K1 : ((6 * (g + 2) ^ 2 : ℕ) : ℝ) = K := by rw [hK]; push_cast; rfl
   have K0 : (K : ℂ) ≠ 0 := ofReal_ne_zero.2 (by rw [hK]; positivity)
   rw [← ofReal_natCast, K1] at hΦ
-  have hSymEq : ∀ x, sym (projective_chart_result_of_embedding (τ x)) = τ x := fun x => sym_of_transpose_eq (hReduced20 x).1
-  have hChartMem : ∀ x, projective_chart_result_of_embedding (τ x) ∈ LevelFunction g := fun x => reduced_siegel_parametrization.1 _ _ ((hSymEq x).symm ▸ hReduced20 x)
-  have hPairMem : ∀ k x, (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z k x) ∈ thetaNonvanishingDomain g M := fun k x =>
+  have hSymEq : ∀ x, sym (upperTriangularCoords (τ x)) = τ x := fun x => sym_of_transpose_eq (hReduced20 x).1
+  have hChartMem : ∀ x, upperTriangularCoords (τ x) ∈ LevelFunction g := fun x => reduced_siegel_parametrization.1 _ _ ((hSymEq x).symm ▸ hReduced20 x)
+  have hPairMem : ∀ k x, (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z k x) ∈ thetaNonvanishingDomain g M := fun k x =>
     let ⟨α, a1, a2, _⟩ := hBox7 k x; ⟨hChartMem x, nz g M hM _ (hChartMem x) _ α a1 ((hSymEq x).symm ▸ a2)⟩
-  have hChartDegree : ∀ p, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => projective_chart_result_of_embedding (τ x) p := fun p => hTauDeg _ _
+  have hChartDegree : ∀ p, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => upperTriangularCoords (τ x) p := fun p => hTauDeg _ _
   have hScaledDegree : ∀ (z : ℂ) k i, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => (z • Z k x) i := fun z k i => complexDegreeBound_const_mul z (hZDeg2 k i)
   have hUDegree : ∀ k, ComplexDegreeBound (inverseSqrtGenerators I) (3 * g + 9) fun x => U k x / K ^ 2 := fun k => by
     simpa only [div_eq_inv_mul] using complexDegreeBound_const_mul ((K : ℂ) ^ 2)⁻¹ (cube_apply_eq_zero k)
@@ -97,14 +97,14 @@ theorem gen (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds
   have hSupplementSpec := fun k => smooth_partial_ex_half (smooth_and_partial_bound degreeHyp (cube_apply_eq_zero k) y2).1
   have hs := fun x k l h => mem_analytic_domain_of_mem_level_set profileMoment (reduced_siegel_parametrization.1 _ _ (isReducedSiegelMatrix_rescale exists_int_lift_of_reduction (hReduced20 x) (hBox7 k x) (l := l) hK h))
   obtain ⟨L₁, a1, a2, a3, -⟩ := (degreeHyp I (inverseSqrtGenerators I) 0 0 0 0).2.2.2.2 _ fun (a : (N × Bool) × ThetaMomentIndex g M) x =>
-    ex (U a.1 x / 2) * normExponent M a.2 (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z a.1 x)
+    ex (U a.1 x / 2) * normExponent M a.2 (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z a.1 x)
   have s1 : ∀ a : (N × Bool) × ThetaMomentIndex g M, IsSmoothComplexFunction fun x =>
-      ex (U a.1 x / 2) * normExponent M a.2 (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z a.1 x) :=
+      ex (U a.1 x / 2) * normExponent M a.2 (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z a.1 x) :=
     fun a k => ((hSupplementSpec a.1).1 k).mul ((pc a.1 (.inl (.inr a.2))).1 k)
   have hLimit := lim I Λ _ _ _ L L₁ 10 B T
-    (fun q k x => ignoreExtra (projective_chart_result_of_embedding (τ x)) ((K : ℂ)⁻¹ • Z k x) (U k x / K ^ 2 + (-Real.log q / Real.pi : ℝ) * Complex.I))
+    (fun q k x => ignoreExtra (upperTriangularCoords (τ x)) ((K : ℂ)⁻¹ • Z k x) (U k x / K ^ 2 + (-Real.log q / Real.pi : ℝ) * Complex.I))
     (fun q a v => Real.exp (Real.pi * (-Real.log q / Real.pi) * K ^ 2) * ∑ d, cf a d * normExponent M d (v, 0)) _
-    (fun a p => Φ a.2 (ignoreExtra (projective_chart_result_of_embedding (τ p.1)) ((K : ℂ)⁻¹ • Z a.1 p.1) (U a.1 p.1 / K ^ 2), p.2))
+    (fun a p => Φ a.2 (ignoreExtra (upperTriangularCoords (τ p.1)) ((K : ℂ)⁻¹ • Z a.1 p.1) (U a.1 p.1 / K ^ 2), p.2))
     (by omega) (tower_zero_bound_mono t2 hE3LeE4) hAdSumZero (by omega) (by
       simp only [Fintype.card_prod, Fintype.card_bool]; omega)
     (by have := (cs (g + 1)).trans (Nat.mul_le_mul hGSuccLeR hGSuccLeR); omega) t1 (fun p => complexDegreeBound_mono_degree (hBothFinite p) hE3LeE4) (fun t => (hZilberPink t).2)
@@ -131,14 +131,14 @@ theorem gen (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds
       refine ⟨hAllStatements _ (isReducedSiegelMatrix_rescale exists_int_lift_of_reduction (hReduced20 _) (hBox7 k _) hK hl), fun a => Eq.trans ?_ ((hΦ a _ _ _).2 _ (hs _ k _ hl))⟩
       rw [mul_div_cancel₀ _ Real.pi_ne_zero, neg_neg, Real.exp_log p0]) a1
   obtain ⟨L₂, c1, c2, hFiniteness, slotLabels⟩ := (degreeHyp I (inverseSqrtGenerators I) B 0 0 0).2.2.2.2 (N × ((ThetaMomentIndex g M ⊕ ThetaMomentIndex g M) ⊕ ν) ⊕ N)
-    (Sum.elim (fun a x => Sum.elim (rho_inv_mul_rho M) (fun a p => (den a p)⁻¹) a.2
-      (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z (a.1, true) x)) fun o x => ex (U (o, false) x / 2))
+    (Sum.elim (fun a x => Sum.elim (thetaMomentWithZeroSlice M) (fun a p => (den a p)⁻¹) a.2
+      (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z (a.1, true) x)) fun o x => ex (U (o, false) x / 2))
   have x0 : ex (0 / 2) = 1 := by simp [ex]
-  have m1 : ∀ o a, ComplexDegreeBound L₁ 1 fun x => rho_inv_mul_rho M a (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z (o, true) x) := by
+  have m1 : ∀ o a, ComplexDegreeBound L₁ 1 fun x => thetaMomentWithZeroSlice M a (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z (o, true) x) := by
     rintro o (a | a)
-    · simpa only [z0, u0, smul_zero, x0, one_mul, rho_inv_mul_rho,
+    · simpa only [z0, u0, smul_zero, x0, one_mul, thetaMomentWithZeroSlice,
         Sum.elim_inl] using a3 ((p0, false), a)
-    · simpa only [hGridMem, x0, one_mul, rho_inv_mul_rho, Sum.elim_inr] using a3 ((o, true), a)
+    · simpa only [hGridMem, x0, one_mul, thetaMomentWithZeroSlice, Sum.elim_inr] using a3 ((o, true), a)
   have hAdjacent := tower_zero_bound_of_quotients adj (by omega) hLimit (fun f hf k => by
       rcases a1 f hf with u | ⟨a, rfl | rfl⟩
       exacts [(y2 f u).1 k, reCLM.contDiff.comp (s1 a k), imCLM.contDiff.comp (s1 a k)])
@@ -158,13 +158,13 @@ theorem gen (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds
         have e : (fun u : sameValueAt g => optionalCoordinate none u * optionalCoordinate none u * expDot 0 u) = 1 := funext fun u => by simp [optionalCoordinate, expDot]
         simp only [z0, smul_zero, normExponent, e, mul_left_comm (z _), ← mul_sum, ← mul_div_assoc (z _), ← sum_div,
           ← hz 1 (exp_growth_one profileMoment) _ (mem_analytic_domain_of_mem_level_set profileMoment (hChartMem x)), Sum.elim_inr]
-        rw [mul_comm, P.ten_pow_eight_le_T, div_self (theta_char_ne_zero auxInput5 hM (hChartMem x) 0)])
+        rw [mul_comm, P.zeroCharTheta, div_self (theta_char_ne_zero auxInput5 hM (hChartMem x) 0)])
     fun f hf => (c1 f hf).imp_left (a2 f)
   exact ⟨L₂, c2, (slotLabels (hasBoundedPartials_mono y2 (by omega)) (by
     rintro (a | o)
     · refine ⟨(pc _ _).1, fun j => ?_⟩
-      have d := fun ξ => show ComplexDegreeBound L₂ (M * 1) fun x => fderiv ℂ (Sum.elim (rho_inv_mul_rho M) (fun a p => (den a p)⁻¹) a.2)
-          (projective_chart_result_of_embedding (τ x), (2 * Real.pi * Complex.I) • Z (a.1, true) x) ξ by
+      have d := fun ξ => show ComplexDegreeBound L₂ (M * 1) fun x => fderiv ℂ (Sum.elim (thetaMomentWithZeroSlice M) (fun a p => (den a p)⁻¹) a.2)
+          (upperTriangularCoords (τ x), (2 * Real.pi * Complex.I) • Z (a.1, true) x) ξ by
         obtain ⟨P, p1, p2⟩ := (hDenSpec a.2).2 ξ
         rw [funext fun x => p2 _ (hPairMem (a.1, true) x)]
         exact (degreeHyp I L₂ 1 M 0 0).2.2.2.1 _ _ P (fun b => hFiniteness (.inl (a.1, b))) p1

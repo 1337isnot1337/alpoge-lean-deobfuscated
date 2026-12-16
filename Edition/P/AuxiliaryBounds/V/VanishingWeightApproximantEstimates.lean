@@ -73,7 +73,7 @@ theorem Setup2.combined_approximant_dist_le {a : σ → ℕ → ℝ → ℝ≥0}
     (X X' : ∀ α, SampleDomain → ResidueVector w.D (q α)) {Δ : σ → Type} [∀ α, Fintype (Δ α)] (W : ∀ α, SampleDomain → Δ α)
     (hΔ : ∀ α, Real.log (Fintype.card (Δ α)) ≤ sc.T) (hU : Uniform2 fun o α => (X α o, W α o))
     (hX' : ∀ α, Uniform2 (X' α)) (κ : ∀ α, Δ α → 𝓞 L) {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4)
-    (hκ : ∀ α d, (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change β) (κ α d) ≤ τ₀ * q α)
+    (hκ : ∀ α d, (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis β) (κ α d) ≤ τ₀ * q α)
     (hpr : ∀ α, prob (fun o => X' α o ≠ w.shiftByIntegralVector β (X α) (fun o => κ α (W α o)) o) ≤ τ₀) :
     dist (w.combinedApproximant J X' ⊞₂ partitionValue w.W (fun o α => W α o)) (w.combinedApproximant J X ⊞₂ partitionValue w.W (fun o α => W α o)) ≤
       Fintype.card σ * (70 * sc.e + 40 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) := by
@@ -82,7 +82,7 @@ theorem Setup2.combined_approximant_dist_le {a : σ → ℕ → ℝ → ℝ≥0}
   have hWNondeg : ∀ α, Uniform2 (W α) := fun α => (nondegenerate_pair_iff.1 (hV1 α)).2.1
   have hIndepXW : ∀ α, Indep (X α) (W α) := fun α => (nondegenerate_pair_iff.1 (hV1 α)).2.2
   have hTransvNondeg : ∀ α, Uniform2 (w.shiftByIntegralVector β (X α) (fun o => κ α (W α o))) := fun α =>
-    (Indep.shearMatrix (hXNondeg7 α) (hIndepXW α) fun d => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) (q α) (κ α d))).1
+    (Indep.shearMatrix (hXNondeg7 α) (hIndepXW α) fun d => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) (q α) (κ α d))).1
   have hΦ : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by unfold entropyScale; positivity
   have hWProp : mutuallyIndep W := mutuallyIndep_comp hIndep fun α => Prod.snd
   have hPartSum : partitionValue w.W (fun o α => W α o) = coneSum Finset.univ fun α => partitionValue w.W (W α) := by

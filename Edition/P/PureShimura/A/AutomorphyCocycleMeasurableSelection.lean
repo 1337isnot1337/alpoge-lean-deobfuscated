@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.hKDLeW
 open Matrix Complex Metric Filter Topology
 open W (FrameworkConditions norm2 approxClosure IsTrivialOn FormAlgebra IsCoveringData UniformApproximationBound2)
-open hPowDiv2 (hPolar derivation_div_self_sub realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement LocalIntegrality2 FiberDegreeConstancy hasGraphSizeBound)
+open hPowDiv2 (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement LocalIntegrality2 FiberDegreeConstancy hasGraphSizeBound)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2}
 
@@ -35,12 +35,12 @@ theorem SubFamily.FiniteCoords.norm2 (g : G) (v : ℂ) (k : ℕ) : ‖v‖ * √
     Real.sqrt_sq (by positivity), norm_div, norm_pow, div_eq_mul_inv]
 end
 
-theorem squareInterp {gp : QuadraticFieldExtensionBound} {e : ℕ} {d : Fin 2 → ℕ} {S : SubFamily (integralSubmonoid gp D) D.X e d} (hy : S.y = hyPos D) (hq : ∀ x z, S.q x z = √(derivation_div_self_sub D x z))
+theorem squareInterp {gp : QuadraticFieldExtensionBound} {e : ℕ} {d : Fin 2 → ℕ} {S : SubFamily (integralSubmonoid gp D) D.X e d} (hy : S.y = hyPos D) (hq : ∀ x z, S.q x z = √(domainSeparation D x z))
     (J : S.FiniteCoords (fun g x => realScaledPeriod D g x) fun x => blockMinGram D x) {ι : Type} (l : ι → SquareMatrix D.n ℝ) (f : ι → Vec2 D.n ℝ → ℂ) (k : ℕ) (r : ℝ)
     (B : ℂ) : ∃ Φ : hasGraphSizeBound D.n → ℂ, Measurable Φ ∧ (∀ g, ‖Φ g‖ ≤ 1) ∧ ∀ g : integralSubmonoid gp D, Φ g.1 = selectionMatrix {b | ∃ (a : ι) (x : D.X),
       (g • x).1 ∈ IsTrivialOn D (l a) ∧ S.q S.y x < r ∧ f a (g • x).1 / realScaledPeriod D g x ^ k / B = b} := by
   let orbitSet : hasGraphSizeBound D.n → Set ℂ := fun g => {b | ∃ p : {p : ι × D.X // p.2.1 ∈ IsTrivialOn D (l p.1)},
-    g ∈ {g : hasGraphSizeBound D.n | √(derivation_div_self_sub D D.y₀ (of g *ᵥ p.1.2.1)) < r} ∧ f p.1.1 p.1.2 * realScaledPeriod D (of g) p.1.2 ^ k / B = b}
+    g ∈ {g : hasGraphSizeBound D.n | √(domainSeparation D D.y₀ (of g *ᵥ p.1.2.1)) < r} ∧ f p.1.1 p.1.2 * realScaledPeriod D (of g) p.1.2 ^ k / B = b}
   have co : Continuous (of : hasGraphSizeBound D.n → SquareMatrix D.n ℝ) := continuous_id
   refine ⟨fun g => selectionMatrix (orbitSet fun i j => (of g)⁻¹ i j), (measurable_complexClampedSup (fun p => by
       have := (co.matrix_mulVec (continuous_const (y := p.1.2.1))).sub (continuous_const (y := D.y₀))
@@ -50,8 +50,8 @@ theorem squareInterp {gp : QuadraticFieldExtensionBound} {e : ℕ} {d : Fin 2 �
     fun _ => norm_complexClampedSup_le_one _, fun g => ?_⟩
   have hInvEntries : (fun i j => (of g.1)⁻¹ i j : hasGraphSizeBound D.n) = (g⁻¹).1 := rfl
   refine (congrArg (fun m => selectionMatrix (orbitSet m)) hInvEntries).trans (congrArg selectionMatrix (Set.ext fun b => ?_))
-  have e1 : ∀ x : D.X, √(derivation_div_self_sub D D.y₀ (of (g⁻¹).1 *ᵥ (g • x).1)) = S.q S.y x := fun x => by
-    rw [hq, hy]; exact congrArg (fun z : D.X => √(derivation_div_self_sub D D.y₀ z)) (inv_smul_smul g x)
+  have e1 : ∀ x : D.X, √(domainSeparation D D.y₀ (of (g⁻¹).1 *ᵥ (g • x).1)) = S.q S.y x := fun x => by
+    rw [hq, hy]; exact congrArg (fun z : D.X => √(domainSeparation D D.y₀ z)) (inv_smul_smul g x)
   have e2 : ∀ a (x : D.X), f a (g • x).1 * realScaledPeriod D (of (g⁻¹).1) (g • x).1 ^ k = f a (g • x).1 / realScaledPeriod D g x ^ k := fun a x => by
     rw [div_eq_mul_inv, ← inv_pow]; exact congrArg (_ * · ^ k) (J.inv2 g x)
   refine ⟨fun ⟨⟨⟨a, x⟩, hx⟩, p, q⟩ => ?_, fun ⟨a, x, hx, p, q⟩ =>
@@ -117,9 +117,9 @@ theorem uniform_approximation_bound (cn : ProjectiveThetaImageInvariance) (tr : 
   · obtain ⟨g, e⟩ := S.tr ⟨y, m.1⟩
     obtain rfl : (g • S.y).1 = y := congrArg Subtype.val e
     obtain ⟨φ, p1, p2⟩ := H g fun x hx => hYCondition x ⟨x.2, (Real.sqrt_le_iff.1 (hq _ _ ▸ hx)).2⟩
-    have lt : ∀ x : D.X, k * derivation_div_self_sub D D.y₀ x < R → S.q S.y x < (|R| + 1) * τ := fun x h => by
+    have lt : ∀ x : D.X, k * domainSeparation D D.y₀ x < R → S.q S.y x < (|R| + 1) * τ := fun x h => by
       rw [hq, hy]
-      refine (Real.sqrt_lt' (by positivity)).2 (show derivation_div_self_sub D D.y₀ x < _ from ?_)
+      refine (Real.sqrt_lt' (by positivity)).2 (show domainSeparation D D.y₀ x < _ from ?_)
       have a1 := mul_lt_mul_of_pos_right h (pow_pos t0 2)
       rw [mul_right_comm, hTauProp, one_mul] at a1
       rw [mul_pow]

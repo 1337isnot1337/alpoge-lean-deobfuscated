@@ -14,12 +14,12 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 namespace ZilberPink3
 open Siegel2 MixedShimura2 NumberField
 open GrowthBounds (ScaleAtLeast65536 E le_E)
-open MixedShimura2.Special2 (ComplexSubfield IsPlaneNorm mem_roots_map_of_eval_eq_zero)
+open MixedShimura2.Special2 (ComplexSubfield IsPlaneNorm coordinateRatio)
 def boundedModelExistence : Prop := ∀ g M c 𝒯, MixedShimura2.Good g M c 𝒯 → ∀ (r : ℕ) (𝔲 : MixedShimura2.Sub r) R, ScaleAtLeast65536 R → g ≤ R → r ≤ R → M ≤ R →
   (∀ S ∈ 𝔲, S.IsSymm) → SpannedByBounded 𝔲 R → ∃ D : AsympMonotone g r M 𝔲, D.n ≤ E 4 R ∧ ∀ i, (D.α i).degree ≤ E 4 R
-def conjugateCountBound : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
-  ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) →
-    (∀ i, IsAlgebraic ℚ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ (Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))).ncard ≤ E 9 R
+def conjugateCountBound : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
+  ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, coordinateRatio (D.θ T) i ∈ k) →
+    (∀ i, IsAlgebraic ℚ (coordinateRatio (MixedShimura2.co M T) i)) ∧ (Special2.HasBoundedDuplicationModel k (coordinateRatio (MixedShimura2.co M T))).ncard ≤ E 9 R
 def sizeBoundSupClosure : Prop := ∀ (g r : ℕ) (𝔲 : MixedShimura2.Sub r) R, SpannedByBounded 𝔲 R → ∀ (𝔩 : Lie (g + r)) N, (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → SizeAtMost2 𝔩 N →
   SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) (N + R)
 theorem layeredSizeAtMost.hundred_le_lam {k g r M R : ℕ} (l : logT k g M) (h : layeredSizeAtMost g r M R) : ScaleAtLeast65536 R ∧ g ≤ R ∧ r ≤ R ∧ M ≤ R :=
@@ -67,17 +67,17 @@ theorem mem_subgroup_of_small_generators {m n : Type} [Fintype m] [Fintype n] [D
     exact add_mem (ih z hOneLeZ2 fun i j => (k i j).1)
       (ih _ (Set.mem_of_eq_of_mem ((intCastLinear ℚ).map_sub a z) (U.sub_mem ha hOneLeZ2)) fun i j => (k i j).2)
 def pairQuadraticForm (o : UpperIndex r) : ReducedFourVertexData r ℚ →ₗ[ℚ] ℚ where
-  toFun S := mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion o
+  toFun S := pairIndicator o ⬝ᵥ S *ᵥ pairIndicator o
   map_add' a b := by simp [add_mulVec]
   map_smul' c a := by simp [smul_mulVec]
 theorem pair_form_property_one (o : UpperIndex r) : HasBoundedIntegerCoefficients 1 (pairQuadraticForm o) := boundedInt_iff_entries.2 fun i j => by
-  have e : pairQuadraticForm o (single i j 1) = mul_vec_eq_of_cm_fixed_torsion o i * mul_vec_eq_of_cm_fixed_torsion o j := by
-    change mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ single i j 1 *ᵥ mul_vec_eq_of_cm_fixed_torsion o = _
+  have e : pairQuadraticForm o (single i j 1) = pairIndicator o i * pairIndicator o j := by
+    change pairIndicator o ⬝ᵥ single i j 1 *ᵥ pairIndicator o = _
     rw [single_mulVec, one_mul]; exact dotProduct_single _ _ _
-  have v : ∀ j, mul_vec_eq_of_cm_fixed_torsion o j = 0 ∨ mul_vec_eq_of_cm_fixed_torsion o j = 1 := fun j => by
+  have v : ∀ j, pairIndicator o j = 0 ∨ pairIndicator o j = 1 := fun j => by
     rcases o with _ | p
     · exact .inl rfl
-    · simp only [mul_vec_eq_of_cm_fixed_torsion, Option.elim_some]; split_ifs <;> simp
+    · simp only [pairIndicator, Option.elim_some]; split_ifs <;> simp
   rw [of_apply, e]
   rcases v i with a | a <;> rcases v j with b | b <;> rw [a, b]
   exacts [⟨0, by simp, by simp⟩, ⟨0, by simp, by simp⟩, ⟨0, by simp, by simp⟩, ⟨1, by simp, by simp⟩]
@@ -127,8 +127,8 @@ theorem exists_bounded_relation_generators {𝔲 : Sub r} {R : ℕ} (hB : ScaleA
         rw [← hK, ← Int.natCast_natAbs] at this
         exact Nat.cast_le.1 this⟩) (of fun _ => a) ((hU _).2 ha)
 theorem den_pair_eval_le {𝔲 : Sub r} {R : ℕ} (hB : ScaleAtLeast65536 R) (hr : r ≤ R) (h : SpannedByBounded 𝔲 R) {s : Finset (Special2.weights5 r)}
-    (hs : Function.Injective fun (S : 𝔲) (m : s) => Special2.mul_le_shifted_ack_pow S.1 m.1) (e : 𝔲) (m : s) (h1 : Special2.mul_le_shifted_ack_pow e.1 m.1 = 1)
-    (h0 : ∀ m' : s, m' ≠ m → Special2.mul_le_shifted_ack_pow e.1 m'.1 = 0) (m' : Special2.weights5 r) : (Special2.mul_le_shifted_ack_pow e.1 m').den ≤ E 2 R := by
+    (hs : Function.Injective fun (S : 𝔲) (m : s) => Special2.pairIndicatorQuadraticValue S.1 m.1) (e : 𝔲) (m : s) (h1 : Special2.pairIndicatorQuadraticValue e.1 m.1 = 1)
+    (h0 : ∀ m' : s, m' ≠ m → Special2.pairIndicatorQuadraticValue e.1 m'.1 = 0) (m' : Special2.weights5 r) : (Special2.pairIndicatorQuadraticValue e.1 m').den ≤ E 2 R := by
   let W : Sub r := ⨅ a : {a : s // a ≠ m}, LinearMap.ker (pairQuadraticForm (some a.1.1))
   have q : DefiningMatrices W 1 := ⟨Set.range fun a : {a : s // a ≠ m} => pairQuadraticForm (some a.1.1), by rintro _ ⟨a, rfl⟩; exact pair_form_property_one _,
     fun x => by simp only [W, Submodule.mem_iInf, LinearMap.mem_ker, Set.forall_mem_range]⟩
@@ -148,7 +148,7 @@ theorem den_pair_eval_le {𝔲 : Sub r} {R : ℕ} (hB : ScaleAtLeast65536 R) (hr
     · rw [c, ← dvd_of_hat_eq_zero, show pairQuadraticForm (some m.1) e.1 = 1 from h1, mul_one]
     · rw [show pairQuadraticForm (some a.1) e.1 = 0 from h0 a c, mul_zero]; exact (Submodule.mem_iInf _).1 x1.2 ⟨a, c⟩)
   rw [← dvd_of_hat_eq_zero] at hCoordNeZero
-  have e2 : Special2.mul_le_shifted_ack_pow e.1 m' = Rat.divInt w z := by
+  have e2 : Special2.pairIndicatorQuadraticValue e.1 m' = Rat.divInt w z := by
     rw [Rat.divInt_eq_div, eq_div_iff hCoordNeZero, hwSpec, show x = (z : ℚ) • e.1 from congrArg Subtype.val ex, map_smul, mul_comm]
     rfl
   have h2 := (dimension_bounds_of_tower hB (Nat.zero_le R) hr le_rfl).2.2.2.1
@@ -338,7 +338,7 @@ theorem bounded_model_existence_holds (G : GeometricAndArithmeticHypotheses) (l 
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Function.comp, Rat.cast_natCast, mul_comm (τ _)]
   · have cr : ∀ β β', IsWeightCompatible 𝔲 β β' → normExponent (co M T') β * normExponent (co M T) β' = normExponent (co M T') β' * normExponent (co M T) β := fun β β' h => by
       obtain ⟨γ, e, j, j', n0, k⟩ := pairSet (gen T' hT') h
-      have s : ∀ j : Fin e → Fin n, ∏ i, degree_le_of_bounded_shear α (co M T') (j i) = ρ ^ e * ∏ i, degree_le_of_bounded_shear α (co M T) (j i) := fun j => by
+      have s : ∀ j : Fin e → Fin n, ∏ i, monomialMap α (co M T') (j i) = ρ ^ e * ∏ i, monomialMap α (co M T) (j i) := fun j => by
         simp [hρ, Finset.prod_mul_distrib]
       refine mul_right_cancel₀ n0 ?_
       rw [mul_right_comm, (k _).1, mul_right_comm _ (normExponent (co M T) β), (k _).2, s, s, ← (k _).1, ← (k _).2]
@@ -404,22 +404,22 @@ theorem size_bound_sup_closure_holds (l : auxiliaryForms) : ZilberPink3.sizeBoun
     exact ⟨le_sup_right (a := modular_uniform_below_budget g 𝔲) a, B, fun i j => (b i j).trans (by push_cast; omega), e⟩
 theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hg : Good g M c 𝒯)
     {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {R : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 R) (hr : r ≤ R) (sp : SpannedByBounded 𝔲 R) :
-    ∃ n : ℕ, n ≤ GrowthBounds.E 3 R ∧ ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
-      ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) →
-        (∀ i, IsAlgebraic ℚ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))).ncard ≤ n := by
+    ∃ n : ℕ, n ≤ GrowthBounds.E 3 R ∧ ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
+      ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, coordinateRatio (D.θ T) i ∈ k) →
+        (∀ i, IsAlgebraic ℚ (coordinateRatio (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (coordinateRatio (MixedShimura2.co M T))).ncard ≤ n := by
   classical
   have hu : depth4 𝔲 := D.symm
   have blockSumEmbedding := b.hMLeB2 g r M c 𝒯 hg
   obtain ⟨s, hs⟩ := exists_bijective_quadratic_eval hu
   choose e he using fun m : s => hs.2 (Pi.single m 1)
-  have exp : ∀ S ∈ baseChangeSubmodule ℂ 𝔲, ∀ m', indexedQuadraticForm2 S (some m') = ∑ m : s, indexedQuadraticForm2 S (some m.1) * mul_le_shifted_ack_pow (e m).1 m' := fun S hS m' => by
+  have exp : ∀ S ∈ baseChangeSubmodule ℂ 𝔲, ∀ m', indexedQuadraticForm2 S (some m') = ∑ m : s, indexedQuadraticForm2 S (some m.1) * pairIndicatorQuadraticValue (e m).1 m' := fun S hS m' => by
     induction hS using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨A, hA, rfl⟩ := hx
-      have lin : ∀ m', mul_le_shifted_ack_pow (∑ m : s, mul_le_shifted_ack_pow A m.1 • e m).1 m' = ∑ m : s, mul_le_shifted_ack_pow A m.1 * mul_le_shifted_ack_pow (e m).1 m' := fun m' => by
-        simp [mul_le_shifted_ack_pow, sum_mulVec, dotProduct_sum, smul_mulVec]
-      have : (⟨A, hA⟩ : 𝔲) = ∑ m : s, mul_le_shifted_ack_pow A m.1 • e m := hs.1 (funext fun m => by
-        simp only [lin, show ∀ a : s, mul_le_shifted_ack_pow (e a).1 m.1 = (Pi.single a 1 : s → ℚ) m from fun a => congrFun (he a) m]
+      have lin : ∀ m', pairIndicatorQuadraticValue (∑ m : s, pairIndicatorQuadraticValue A m.1 • e m).1 m' = ∑ m : s, pairIndicatorQuadraticValue A m.1 * pairIndicatorQuadraticValue (e m).1 m' := fun m' => by
+        simp [pairIndicatorQuadraticValue, sum_mulVec, dotProduct_sum, smul_mulVec]
+      have : (⟨A, hA⟩ : 𝔲) = ∑ m : s, pairIndicatorQuadraticValue A m.1 • e m := hs.1 (funext fun m => by
+        simp only [lin, show ∀ a : s, pairIndicatorQuadraticValue (e a).1 m.1 = (Pi.single a 1 : s → ℚ) m from fun a => congrFun (he a) m]
         simp [Pi.single_apply])
       simp only [quadraticFactor_some_eq]
       rw [← this] at lin
@@ -427,7 +427,7 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
     | zero => simp [indexedQuadraticForm2]
     | add x y _ _ a b => simp only [quadraticFactor_add, add_mul, Finset.sum_add_distrib, ← a, ← b]
     | smul c x _ a => simp only [indexed_quadratic_form_smul, mul_assoc, ← Finset.mul_sum, ← a]
-  let q : ℕ := ∏ x : s × weights5 r, (mul_le_shifted_ack_pow (e x.1).1 x.2).den
+  let q : ℕ := ∏ x : s × weights5 r, (pairIndicatorQuadraticValue (e x.1).1 x.2).den
   have q0 : 0 < q := Finset.prod_pos fun _ _ => Rat.den_pos _
   let Ω := Fintype.piFinset fun _ : UpperIndex r => Polynomial.nthRootsFinset q (1 : ℂ)
   have r2 : Le 1 (GrowthBounds.E 2 R) (r * r) := (Le.pairSub (GrowthBounds.le_E_of_le 2 hr)).mul (Le.pairSub (GrowthBounds.le_E_of_le 2 hr))
@@ -444,8 +444,8 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
   let t : s → ℂ := fun m => Complex.log (MixedShimura2.co M p (none, cc none) / MixedShimura2.co M p (some m.1, cc (some m.1))) / (Real.pi * I)
   let S : CoordinateFamily r := ∑ m : s, t m • (e m).1.map (Rat.cast : ℚ → ℂ)
   have hS : S ∈ baseChangeSubmodule ℂ 𝔲 := Submodule.sum_mem _ fun m _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, (e m).2, rfl⟩)
-  have W : ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T = _ := fun T h => (((l.hMatrixInput g r).2.2 T h).2.2.2.2.2 𝔲 hu).2.2.2
-  have hTranslateMem : p + idempotent_combination_mul g S ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p := W p hp ▸ ⟨S, hS, rfl⟩
+  have W : ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T = _ := fun T h => (((l.hMatrixInput g r).2.2 T h).2.2.2.2.2 𝔲 hu).2.2.2
+  have hTranslateMem : p + idempotent_combination_mul g S ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p := W p hp ▸ ⟨S, hS, rfl⟩
   have x0 : ex (0 / 2) = 1 := by simp [ex]
   have hPiINeZero : (Real.pi : ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast Real.pi_ne_zero) I_ne_zero
   have n0 : MixedShimura2.co M (p + idempotent_combination_mul g S) (none, cc none) ≠ 0 := by
@@ -454,7 +454,7 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
     have : indexedQuadraticForm2 S (some m) = t ⟨m, hm⟩ := by
       have : indexedQuadraticForm2 S (some m) = ∑ a : s, t a * indexedQuadraticForm2 ((e a).1.map (Rat.cast : ℚ → ℂ)) (some m) := by
         simp [S, indexedQuadraticForm2, sum_mulVec, dotProduct_sum, smul_mulVec]
-      simp only [this, quadraticFactor_some_eq, show ∀ a : s, mul_le_shifted_ack_pow (e a).1 m = (Pi.single a 1 : s → ℚ) ⟨m, hm⟩ from fun a => congrFun (he a) ⟨m, hm⟩]
+      simp only [this, quadraticFactor_some_eq, show ∀ a : s, pairIndicatorQuadraticValue (e a).1 m = (Pi.single a 1 : s → ℚ) ⟨m, hm⟩ from fun a => congrFun (he a) ⟨m, hm⟩]
       simp [Pi.single_apply, apply_ite]
     rw [co_add_grid_corner l b.hB1 M hu hp hS, co_add_grid_corner l b.hB1 M hu hp hS, indexed_quadratic_form_none, x0, mul_one, this, ex,
       show 2 * Real.pi * I * (t ⟨m, hm⟩ / 2) = t ⟨m, hm⟩ * (Real.pi * I) by ring, div_mul_cancel₀ _ hPiINeZero,
@@ -462,7 +462,7 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
   refine ⟨_, hTranslateMem, ⟨s, cc, hs, n0, n1⟩, fun k _ hz hk => ?_⟩
   have hT := hTranslateMem.1
   generalize p + idempotent_combination_mul g S = T at n0 n1 hk hT ⊢
-  have sub : HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) ⊆ (fun ω : UpperIndex r → ℂ => mem_roots_map_of_eval_eq_zero fun i : PreservesUpper g r M => MixedShimura2.co M T i * ω i.1) '' Ω := by
+  have sub : HasBoundedDuplicationModel k (coordinateRatio (MixedShimura2.co M T)) ⊆ (fun ω : UpperIndex r → ℂ => coordinateRatio fun i : PreservesUpper g r M => MixedShimura2.co M T i * ω i.1) '' Ω := by
     rintro _ ⟨σ, hσ, rfl⟩
     obtain ⟨T', -, -, hTTransform⟩ := b.hThetaSum g r M hg.grading_rep.1 hg.is_galois_of_algebraic_alg_closed σ (hσ _ (by rw [Siegel2.seq2, ex_eq_thetaRoot_pow_four hg.grading_rep.1]; exact zpow_mem hz _)) T hT
     obtain ⟨γ, hγ, T₁, h1, e1⟩ := (D.sep T hT T' hTTransform.2.1).1 (proportional_of_coordinate_ratios_eq (D.discriminant_ne_zero_of_adjoint hT)
@@ -475,16 +475,16 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
     rw [Polynomial.mem_nthRootsFinset q0]
     rcases o with _ | m'
     · rw [indexed_quadratic_form_none, x0, one_pow]
-    have : ∀ m : s, ∃ z : ℤ, q * (indexedQuadraticForm2 S' (some m.1) * mul_le_shifted_ack_pow (e m).1 m') = 2 * z := fun m => by
+    have : ∀ m : s, ∃ z : ℤ, q * (indexedQuadraticForm2 S' (some m.1) * pairIndicatorQuadraticValue (e m).1 m') = 2 * z := fun m => by
       have h := congrFun e2 ((some m.1, cc (some m.1)), (none, cc none))
-      simp only [mem_roots_map_of_eval_eq_zero, n1 _ m.2, indexed_quadratic_form_none, x0, mul_one, div_self n0, map_one, mul_div_cancel_left₀ _ n0] at h
+      simp only [coordinateRatio, n1 _ m.2, indexed_quadratic_form_none, x0, mul_one, div_self n0, map_one, mul_div_cancel_left₀ _ n0] at h
       obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.1 h
-      obtain ⟨w, hw⟩ : (mul_le_shifted_ack_pow (e m).1 m').den ∣ q := Finset.dvd_prod_of_mem (fun x : s × weights5 r => (mul_le_shifted_ack_pow (e x.1).1 x.2).den)
+      obtain ⟨w, hw⟩ : (pairIndicatorQuadraticValue (e m).1 m').den ∣ q := Finset.dvd_prod_of_mem (fun x : s × weights5 r => (pairIndicatorQuadraticValue (e x.1).1 x.2).den)
         (Finset.mem_univ (m, m'))
       have a : indexedQuadraticForm2 S' (some m.1) = 2 * n := mul_left_cancel₀ hPiINeZero (by linear_combination hn)
-      have d : ((mul_le_shifted_ack_pow (e m).1 m' : ℚ) : ℂ) * (mul_le_shifted_ack_pow (e m).1 m').den = (mul_le_shifted_ack_pow (e m).1 m').num := by
-        exact_mod_cast Rat.mul_den_eq_num (mul_le_shifted_ack_pow (e m).1 m')
-      exact ⟨n * w * (mul_le_shifted_ack_pow (e m).1 m').num, by rw [a, hw]; push_cast; linear_combination 2 * n * w * d⟩
+      have d : ((pairIndicatorQuadraticValue (e m).1 m' : ℚ) : ℂ) * (pairIndicatorQuadraticValue (e m).1 m').den = (pairIndicatorQuadraticValue (e m).1 m').num := by
+        exact_mod_cast Rat.mul_den_eq_num (pairIndicatorQuadraticValue (e m).1 m')
+      exact ⟨n * w * (pairIndicatorQuadraticValue (e m).1 m').num, by rw [a, hw]; push_cast; linear_combination 2 * n * w * d⟩
     choose z hz using this
     rw [ex, ← Complex.exp_nat_mul, Complex.exp_eq_one_iff]
     refine ⟨∑ m, z m, ?_⟩
@@ -495,7 +495,7 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
   have fin := (Ω.finite_toSet.image _).subset sub
   refine ⟨fun i => ?_, (Set.ncard_le_ncard sub (Ω.finite_toSet.image _)).trans
     ((Set.ncard_image_le Ω.finite_toSet).trans_eq (Set.ncard_coe_finset _))⟩
-  have : IsAlgebraic k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i) := (G.f.hFieldTower k.toSubfield (Siegel2.ValuationGaloisDescent.countable_of_algebraic2 _ fun a h => Siegel2.ValuationGaloisDescent.isAlgebraic_of_mem_base k h)).2.1 _
+  have : IsAlgebraic k (coordinateRatio (MixedShimura2.co M T) i) := (G.f.hFieldTower k.toSubfield (Siegel2.ValuationGaloisDescent.countable_of_algebraic2 _ fun a h => Siegel2.ValuationGaloisDescent.isAlgebraic_of_mem_base k h)).2.1 _
     ((fin.image fun x => x i).countable.mono (by rintro _ ⟨σ, h, rfl⟩; exact ⟨_, ⟨σ, h, rfl⟩, rfl⟩))
   exact this.restrictScalars ℚ
 theorem conjugate_count_bound_holds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) (hgZero2 : ZilberPink3.UniformThetaBoundsAndRelations) : ZilberPink3.conjugateCountBound := fun g M lv r 𝔲 D R hRInput p hp => by

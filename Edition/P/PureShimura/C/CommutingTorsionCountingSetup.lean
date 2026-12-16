@@ -28,7 +28,7 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [hp : Fact p.Prime] (e :
 def scaledOrbitSet (γ θ η : U D.n p) : Prop := η.1 ∈ e.hImageMem4 ∧ Commute η γ ∧ Commute η θ
 structure CommutingPairData (P : CoordinateFamily e) (γ θ g : U D.n p) (N N₁ : ℕ) : Prop where
   bs : ∃ b, ExpansionTermIndex P b γ.1
-  exceptionRateNNReal : θ.1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq θ.1) ∧ Commute γ θ
+  exceptionRateNNReal : θ.1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.rightMulA θ.1) ∧ Commute γ θ
   hg : harm D.L g.1 ∧ LevelBounded N₁ g ∧ (∀ q, densityProperty q 1 (g⁻¹ * γ * g).1) ∧ LevelBounded N (g⁻¹ * θ * g)
 def natSmulCancels (c : ℕ) : Prop := ∀ P γ θ g N N₁ (T : Subgroup (U D.n p)), CommutingPairData e P γ θ g N N₁ →
   (∀ t ∈ T, harm D.L t.1 ∧ LevelBounded N₁ t ∧ ∀ η, η = θ ∨ scaledOrbitSet e γ θ η → Commute η t) → ∀ (ι : Type) (s : Finset ι) (t : ι → U D.n p),
@@ -52,7 +52,7 @@ theorem natSmulCancels_of_components (grp : compatibleLevelsExist) (red : Adapte
   have hGroupCond := conj_denominator_one_of_bounded hp.out hg.2.1 (integral_of_mem_level_three bs.2.2.2.1) hg.2.2.1
   have hGammaRelation : scaledOrbitSet e γ θ γ := ⟨mem_good_of_mem_levelSet bs.2.2.2.1, .refl _, exceptionRateNNReal.2.2⟩
   let S : Submonoid (U D.n p) :=
-    { carrier := {η | scaledOrbitSet e γ θ η ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η.1) ∧ ∃ t ∈ T, LevelBounded 1 (g⁻¹ * (t * η) * g)}
+    { carrier := {η | scaledOrbitSet e γ θ η ∧ IntegralChangeOfBasis P (P.rightMulA η.1) ∧ ∃ t ∈ T, LevelBounded 1 (g⁻¹ * (t * η) * g)}
       mul_mem' := fun ⟨a, b, t, c, d⟩ ⟨a', b', t', c', d'⟩ => ⟨⟨(gi _ a.1).2.2 _ a'.1, a.2.1.mul_left a'.2.1, a.2.2.mul_left a'.2.2⟩,
         (r2 _ _ b').2.1 _ (.inl (mulRight_mulRight (P := P) _ _ ▸ (r2 _ _ b).2.2 _ (ga a'.1))), _, T.mul_mem c c',
         (d.mul d').of_dist_le2 (conj_mul_of_commute ((hT _ c').2.2 _ (.inr a)) _ _ _)⟩
@@ -162,7 +162,7 @@ theorem conj_congruence_of_pair (d : CommutingPairData e P γ θ g N N₁) (𝒪
     entry_eq_of_ev_eq (show ev q (g⁻¹ * ((t i)⁻¹ * t j) * g) = ev q (g⁻¹ * φ ((x i)⁻¹ * x j) * g) by simp only [map_mul, map_inv, a, b]) u v ▸
       (denominator_one_iff_local_bounds.1 r q).1 u v
   exact ⟨this i j a1 a2 r, this j i a2 a1 (r.inv2.of_dist_le2 (by group))⟩
-theorem relfinrank_bounds_of_orbit_card {b u} {W : ℕ → IntGL D.n} (bs : ExpansionTermIndex P b γ.1) (exceptionRateNNReal : θ.1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq θ.1) ∧ Commute γ θ) (hPairs3 : LevelBounded N θ) (hTagLimit : HasTaggedMatrixLimit u γ.1)
+theorem relfinrank_bounds_of_orbit_card {b u} {W : ℕ → IntGL D.n} (bs : ExpansionTermIndex P b γ.1) (exceptionRateNNReal : θ.1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.rightMulA θ.1) ∧ Commute γ θ) (hPairs3 : LevelBounded N θ) (hTagLimit : HasTaggedMatrixLimit u γ.1)
     (lw : ∀ M, logT p M → congruentModAwayFromP M (auxWidth p (queryKey (W M).1)) w.1) (Q : SquareMatrix D.n ℚ → Prop) (hQ : ∀ s : (SquareMatrix D.n ℚ)ˣ, D.Hom D s.1 → Q s.1 →
       ∀ η, η = θ ∨ scaledOrbitSet e γ θ η → Commute (w⁻¹ * η * w) (toAdelicUnits p s)) {g : SquareMatrix D.n ℚ} (lv : logT p N₁) (hg : D.Hom D g)
     (cg : auxWidth p g * θ.1 = θ.1 * auxWidth p g) (dg : Lower2 N₁ g) (hCommute25 : ∃ A, queryKey (u (N₁ ^ 2)) * g = g * queryKey A) :

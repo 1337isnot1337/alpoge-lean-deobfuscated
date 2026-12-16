@@ -79,8 +79,8 @@ def DerivationKernelReduction : Prop := QuadraticFieldExtensionBound → FiniteG
 def closedUnipotentSubgroupFull : Prop := ∀ (D : Datum2) (r : ℕ) [Fact r.Prime] Z a (S : Subgroup (GL (Fin D.n) ℚ_[r])), isIrreducibleDatum D → 3 < r → ReducedBoundProperties D Z a →
   IsClosed (S : Set (GL (Fin D.n) ℚ_[r])) → (∀ i j (t : ℚ_[r]) g, i ≠ j → g.1 = adExp D (t • Z i j) → g ∈ S) →
   (∀ s ∈ S, ∀ Y g, IsNilpotent (ad D.L _ Y) → g.1 = adExp D Y → Tendsto (fun m : ℕ => s ^ m * g * (s ^ m)⁻¹) atTop (𝓝 1) → g ∈ S) →
-    (∃ j, ∀ γ ∈ D.level2 (3 * r ^ j), ∃ g ∈ S, g.1 = E.proj_mul_centralizer_eq_mul_proj (queryKey γ)) ∧
-      FrameworkConditions D ⊆ closure (realSquareMatrix '' {α ∈ E.UniformResiduesBelowDepth D r 3 | ∃ g ∈ S, g.1 = E.proj_mul_centralizer_eq_mul_proj α})
+    (∃ j, ∀ γ ∈ D.level2 (3 * r ^ j), ∃ g ∈ S, g.1 = E.toPadicSquareMatrix (queryKey γ)) ∧
+      FrameworkConditions D ⊆ closure (realSquareMatrix '' {α ∈ E.UniformResiduesBelowDepth D r 3 | ∃ g ∈ S, g.1 = E.toPadicSquareMatrix α})
 def unipotentClosureOfInputs : Prop := sl2TripleExpIdentities → boundedRationalInteriorBall → E.SemisimpleTorsionApproximation → DerivationKernelCondition → closedUnipotentSubgroupFull
 def OrbitCountingBound : Prop := forAllPeriodPoints fun c D X => ∃ (p : ℕ → Vec2 D.n ℝ) (m : ℕ → ℕ), (∀ y ∈ D.X, ∃ γ ∈ D.level2 3, ∃ i, 0 < m i ∧ approxClosure D 1 (act2 γ y) (p i)) ∧
   (∀ i, p i ∈ D.X ∧ ∀ y, approxClosure D 1 y (p i) → m i ≤ {γ ∈ D.level2 3 | approxClosure D c (act2 γ y) (p i)}.encard) ∧

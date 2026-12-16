@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.matrixSubring2.P
 open Matrix Finset Complex Filter Topology PureShimura2.L
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators GradedPairingData)
+open normProduct (ratMatrixToComplex GradedPairingData)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents)
 open PureShimuraBounds2.C.LocalCoordinateBounds (ArithmeticBoundSystem)
 section
@@ -118,8 +118,8 @@ theorem exists_frame_reduction (el : LinearGroup.SpecialPointFixingAutomorphism)
     rw [e] at t
     beta_reduce
     generalize 𝓔.map (μ.val (o.pr x)) = V at t lm hY
-    have hIntertwine : ∀ Q : Polynomial ℚ, V * criterion_of_coordinate_denominators (Polynomial.aeval (o.mat γ) Q) = Polynomial.aeval e₀ Q * V := fun Q => by
-      rw [show criterion_of_coordinate_denominators _ = _ from (Polynomial.aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix (o.mat γ) Q).symm]
+    have hIntertwine : ∀ Q : Polynomial ℚ, V * ratMatrixToComplex (Polynomial.aeval (o.mat γ) Q) = Polynomial.aeval e₀ Q * V := fun Q => by
+      rw [show ratMatrixToComplex _ = _ from (Polynomial.aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix (o.mat γ) Q).symm]
       induction Q using Polynomial.induction_on with
       | C r => simp [Algebra.algebraMap_eq_smul_one]
       | add p q a b => rw [map_add, map_add, Matrix.mul_add, Matrix.add_mul, a, b]

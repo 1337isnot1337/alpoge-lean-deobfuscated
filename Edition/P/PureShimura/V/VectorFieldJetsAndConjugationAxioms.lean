@@ -42,9 +42,9 @@ def LocalAlgebraicChart.IsComponentwiseRelated (c : HasBoundedDuplicationModel D
 def LocalAlgebraicChart.lam (c : HasBoundedDuplicationModel D) : ℂ := c.s * (K.A.map star * c.h * (D.e2 (D.co D.y₀ c.y) * K.B.map star).map c.σ).det
 variable (D)
 def modularAction (h : SquareMatrix D.n ℂ) (y : Vec2 D.n ℝ) : Vec2 D.n ℝ := Classical.epsilon (N.movesTo D h y)
-def effective_etale_lifting_of_growth (h : SquareMatrix D.n ℂ) (k : ℕ) (f : ComplexFunction2 D) : ComplexFunction2 D := fun y => f (modularAction D h y) / D.idx5 h y ^ k
+def weightedPullback (h : SquareMatrix D.n ℂ) (k : ℕ) (f : ComplexFunction2 D) : ComplexFunction2 D := fun y => f (modularAction D h y) / D.idx5 h y ^ k
 def translateFamily {κ : Type} (g : SquareMatrix D.n ℚ) (k : ℕ) (f : Vec2 D.n ℝ → κ → ℂ) (y : Vec2 D.n ℝ) (i : κ) : ℂ := certificateBoxes D (realMatrix g) k (f · i) y
-def criterion_of_coordinate_denominators (g : SquareMatrix D.n ℚ) : SquareMatrix D.n ℂ := (realMatrix g).map ofReal
+def ratMatrixToComplex (g : SquareMatrix D.n ℚ) : SquareMatrix D.n ℂ := (realMatrix g).map ofReal
 def IsEquivariantMatrixForm (k : ℕ) (G : Vec2 D.n ℝ → SquareMatrix D.n ℂ) : Prop := (∀ i j, (G · i j) ∈ D.polynomialGrowthFunctions) ∧ ∀ y ∈ D.X,
   (1 - D.bracket2 y) * G y * D.bracket2 D.y₀ = 0 ∧ ∀ γ ∈ D.level2 3, G (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k • (domainActionMatrix D γ * G y)
 def PolynomialAction (S : Set (Vec2 D.n ℝ)) : Prop := ∀ x ∈ S, x ∈ D.X ∧ S ∈ 𝓝[D.X] x
@@ -74,7 +74,7 @@ def valuationModelCriterion : Prop := ∀ (D : Datum2) (K : LocalAlgebraicChart 
 def torsionLevelFromThreeBounds : Prop := ∀ (D : Datum2) (K : LocalAlgebraicChart D) h, N.isAutomorphismMatrix D h → ∀ y ∈ D.X, ∀ y', N.movesTo D h y y' → modularAction D h y = y' ∧
   (∀ O ∈ 𝓝[D.X] y', ∀ᶠ a in 𝓝 h ×ˢ 𝓝[D.X] y, N.isAutomorphismMatrix D a.1 → N.movesTo D a.1 a.2 (modularAction D a.1 a.2) ∧ modularAction D a.1 a.2 ∈ O) ∧
   Tendsto (fun a : SquareMatrix D.n ℂ × Vec2 D.n ℝ => D.idx5 a.1 a.2) (𝓝 h ×ˢ 𝓝[D.X] y) (𝓝 (D.idx5 h y)) ∧
-  ∀ k f, isChartAnalyticAt D f y' → isChartAnalyticAt D (effective_etale_lifting_of_growth D h k f) y ∧ ∀ x, K.directionalDerivative11 k x (effective_etale_lifting_of_growth D h k f) y = effective_etale_lifting_of_growth D h k (K.directionalDerivative11 k (h *ᵥ x) f) y
+  ∀ k f, isChartAnalyticAt D f y' → isChartAnalyticAt D (weightedPullback D h k f) y ∧ ∀ x, K.directionalDerivative11 k x (weightedPullback D h k f) y = weightedPullback D h k (K.directionalDerivative11 k (h *ᵥ x) f) y
 def ConjugationDataLaws : Prop := ∀ (D : Datum2) (K : LocalAlgebraicChart D) (c : HasBoundedDuplicationModel D), K.lam c ≠ 0 ∧ Function.Bijective c.τ ∧
   (∀ x, (D.pm c.y *ᵥ x = 0 ↔ D.pm c.y' *ᵥ (c.τ (0, x)).2 = 0) ∧ (D.pm c.y *ᵥ x = 0 →
     c.σ (D.bracket2 c.y * ad D.L ℂ x).trace = (D.bracket2 c.y' * ad D.L ℂ (c.τ (0, x)).2).trace)) ∧
@@ -89,7 +89,7 @@ def ConjugationDataLaws : Prop := ∀ (D : Datum2) (K : LocalAlgebraicChart D) (
   (∀ d : HasBoundedDuplicationModel D, d.y = c.y' → ∃ e : HasBoundedDuplicationModel D, e.σ = c.σ.trans d.σ ∧ e.y = c.y ∧ e.y' = d.y' ∧ e.h = d.h * c.h.map d.σ ∧
     e.s = d.σ c.s * d.s ∧ K.lam e = d.σ (K.lam c) * K.lam d ∧ ∀ k f f' f'', K.J c k f f' → K.J d k f' f'' → K.J e k f f'') ∧
   (c.σ = .refl ℂ → N.movesTo D c.h c.y c.y' ∧ ∀ k f f', K.J c k f f' ↔
-    isChartAnalyticAt D f' c.y' ∧ f =ᶠ[𝓝[D.X] c.y] K.lam c ^ k • effective_etale_lifting_of_growth D c.h k f') ∧
+    isChartAnalyticAt D f' c.y' ∧ f =ᶠ[𝓝[D.X] c.y] K.lam c ^ k • weightedPullback D c.h k f') ∧
   ∀ h, N.isAutomorphismMatrix D h → ∀ y ∈ D.X, ∀ y', N.movesTo D h y y' → ∃ d : HasBoundedDuplicationModel D, d.σ = .refl ℂ ∧ d.y = y ∧ d.y' = y' ∧ d.h = h ∧ K.lam d = 1
 def CompactProjectionLaws : Prop := ∀ (D : Datum2) e, IsCompactFactorProjection D e → e * e = e ∧ (∀ x, e.map ofReal * ad D.L ℂ x = ad D.L ℂ (e.map ofReal *ᵥ x) ∧
     ad D.L ℂ x * e.map ofReal = ad D.L ℂ (e.map ofReal *ᵥ x)) ∧

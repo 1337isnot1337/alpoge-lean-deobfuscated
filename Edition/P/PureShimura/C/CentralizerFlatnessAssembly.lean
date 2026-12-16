@@ -20,7 +20,7 @@ theorem auxNode (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : D.Tor
   refine ⟨_, k, mem_centralizer_iff2.2 fun u p => PrimeFiltrationFamily.trace_form_nondegenerate h (mulVec_sub _ e _ ▸ sub_mem (n u p) (h.2.1 u p _ k)) fun u' p' => ?_⟩
   rw [killing_ad_mulVec_left, ← inv_smul_smul₀ (a := (N * d : ℚ)) (by positivity) e, ← smul_sub, mul_smul, ← q, smul_dotProduct, o _ (h.2.1 u p u' p'),
     smul_zero, neg_zero]
-theorem exists_special_point_flat (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (Y : y ∈ D.X) : ∃ U x, D.IsMinimalLie U y ∧ x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ D.IsSpecialPoint x ∧
+theorem exists_special_point_flat (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (Y : y ∈ D.X) : ∃ U x, D.IsMinimalLie U y ∧ x ∈ D.subspaceSlice U y ∧ D.IsSpecialPoint x ∧
     D.partner x ≤ D.partner y ∧ U ≤ D.partner y ∧ D.partner y ≤ U ⊔ D.partner x ∧ D.partner y ≤ traceOrthogonalCenter y ⊔ U ∧ ∀ e, (∀ u ∈ U, ad D.L ℚ u *ᵥ e ∈ U) →
       e ∈ D.lieCenter (D.lieCenter (D.partner y)) → (∀ s ∈ D.lieCenter (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y)), e ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ s = 0) → e ∈ U := by
   have A := admissible_minimal_subspace Y
@@ -66,7 +66,7 @@ theorem hNormSmul (r : BoundedRepresentation (S.C D) y σ g X) (t : D.IsMinimalL
   exact ⟨fun a p => e a ▸ neg_mem (mem_span_iff_functionals.1 (d.int d (B := 1) (fun a p => ⟨s.isActiveSlot (hAuxInput13 D _ σ y u U m t) a p, by simp⟩)
     (Submodule.subset_span ⟨a, p, rfl⟩)).1 _), mem_centralizer_iff2.2 fun a p => by rw [e, d.mulVec_eq_zero_of_fixed (r.1.perm_apply_eq_of_fixes_torsion t1 a p), comp_zero_vec, neg_zero]⟩
 theorem trace_height_bound (pl : CoordinateDenominatorBound) (powAct : GaloisTransportOfLieDomains) (lv : F.CanonicalHeights2) (c2 : F.hTwoLeC) (finiteness_branch_of_auxiliary_results : F.FieldEmbeddingTransfer) (m0 : LinearGroup.FrobeniusNorm) (r : BoundedRepresentation (S.C D) y σ g X) (r' : BoundedRepresentation (S.C D) x σ g' X')
-    (t : D.IsMinimalLie U y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs U y) {s} (s1 : s ∈ D.lieCenter U) (s2 : s ∈ D.lieCenter (D.partner y)) (mulVec_eq_zero_of_det_ne_zero : s ∈ D.lieCenter (D.partner x)) {π} (p : IsSelfAdjointProjection π)
+    (t : D.IsMinimalLie U y) (m : x ∈ D.subspaceSlice U y) {s} (s1 : s ∈ D.lieCenter U) (s2 : s ∈ D.lieCenter (D.partner y)) (mulVec_eq_zero_of_det_ne_zero : s ∈ D.lieCenter (D.partner x)) {π} (p : IsSelfAdjointProjection π)
     (c : ∀ Z, Commute Z (ad D.L ℂ (ratCastVec ℂ s)) → Commute π Z) : (ad D.L ℂ (P.j ∘ X) * π).trace = (ad D.L ℂ (P.j ∘ X') * π).trace := by
   obtain ⟨v, hWitness⟩ := (pl l).2 P (.refl ℂ)
   obtain ⟨F, _, e, he⟩ : ∃ (F : Type) (_ : NormedField F) (e : ℂ →+* F), ∀ a, ‖e a‖ = v.ν a :=
@@ -123,7 +123,7 @@ theorem trace_height_bound (pl : CoordinateDenominatorBound) (powAct : GaloisTra
   rw [AddMonoidHom.map_trace, AddMonoidHom.map_trace, ← map_ad, ← map_ad, Matrix.map_mul, Matrix.map_mul]
   exact tendsto_nhds_unique L (logLimit_det_cutOut n1 ((degree4 size2 P r'.2).map hCont) i a')
 theorem biquadratic_eval_difference_bounds (pl : CoordinateDenominatorBound) (powAct : GaloisTransportOfLieDomains) (lv : F.CanonicalHeights2) (minLie : F.MinimalLieDomainProperties) (c2 : F.hTwoLeC) (finiteness_branch_of_auxiliary_results : F.FieldEmbeddingTransfer) (m0 : LinearGroup.FrobeniusNorm) (sep : TorsionReductionRigidity) (idealUnit : FixingEndomorphismProperties)
-    (a : BoundedRepresentation (S.C D) y σ g X) (a' : BoundedRepresentation (S.C D) x σ g' X') (t : D.IsMinimalLie U y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs U y) (lx : D.partner x ≤ D.partner y) (le : U ≤ D.partner y)
+    (a : BoundedRepresentation (S.C D) y σ g X) (a' : BoundedRepresentation (S.C D) x σ g' X') (t : D.IsMinimalLie U y) (m : x ∈ D.subspaceSlice U y) (lx : D.partner x ≤ D.partner y) (le : U ≤ D.partner y)
     (hTorus : LatticeModel.isAdmissibleTorusPoint D V x) (lt : D.lieCenter (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y)) ≤ V) (hStable10 : ∀ e, (∀ u ∈ U, ad D.L ℚ u *ᵥ e ∈ U) →
       e ∈ D.lieCenter (D.lieCenter (D.partner y)) → (∀ s ∈ D.lieCenter (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y)), e ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ s = 0) → e ∈ U) :
     P.j ∘ X - P.j ∘ X' ∈ degreeBlock U := mem_rationalSpan_iff_forall_functional.2 fun φ => by
@@ -142,7 +142,7 @@ theorem biquadratic_eval_difference_bounds (pl : CoordinateDenominatorBound) (po
       mul_smul_comm, trace_smul, ad_sub, sub_mul, trace_sub, trace_height_bound size2 P t1 hAuxInput13 pl powAct lv c2 finiteness_branch_of_auxiliary_results m0 a a' t m (centralizer_antitone le p.1) p.1
         (centralizer_antitone lx p.1) hCardLe fun Z n => hSpec Z fun b u c w o => ⟨_, q, fun e => o (mem_filter.2 ⟨w, e ▸ (mem_filter.1 u).2⟩), n⟩,
       sub_self, smul_zero]
-  rw [show killingMatrix2 D.L ℂ = mul_le_shifted_ack_pow ℂ (killingMatrix2 D.L ℚ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, cast_mulVec_cast3, dotProduct_comm] at z
+  rw [show killingMatrix2 D.L ℂ = ratCastMatrix ℂ (killingMatrix2 D.L ℚ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, cast_mulVec_cast3, dotProduct_comm] at z
   rw [← map_zero φ, ← z, dotProduct_comm]
   simp [dotProduct, ← Rat.smul_def]
 omit t1 hAuxInput13 size2
@@ -183,7 +183,7 @@ theorem conditional_inputs_of_linear_hyp (pl : CoordinateDenominatorBound) (lv :
       ((Algebra.linearMap ℚ ℂ).compLeft _)).2 (by
     rintro _ ⟨a, -, b, q, rfl⟩
     refine (ev (ratCastVec ℂ _)).trans (sum_eq_zero fun i _ => ?_)
-    rw [← cast_mulVec_cast3, mul_le_shifted_ack_pow, map_ad, ad_bracket_eq_commutator, sub_mul, trace_sub, mul_assoc _ (ad D.L ℂ (ratCastVec ℂ b)), ← ((hCombined3 _ fun _ u => (hTMem.1 u).1).2 _ fun c u c' u' o => ?_).eq,
+    rw [← cast_mulVec_cast3, ratCastMatrix, map_ad, ad_bracket_eq_commutator, sub_mul, trace_sub, mul_assoc _ (ad D.L ℂ (ratCastVec ℂ b)), ← ((hCombined3 _ fun _ u => (hTMem.1 u).1).2 _ fun c u c' u' o => ?_).eq,
       ← mul_assoc, trace_mul_comm, ← mul_assoc, sub_self, mul_zero]
     obtain ⟨z, v, e⟩ : ∃ z ∈ degreeBlock (traceOrthogonalCenter y), ω c' z ≠ η i z := by_contra fun e => o (hTMem.2 ⟨u', fun z v => by_contra fun n => e ⟨z, v, n⟩⟩)
     exact ⟨z, hBlockMono v, fun e' => e (e' ▸ (hTMem.1 u).2 z v), commute_ad_of_ad_mulVec_eq_zero (ad_mulVec_eq_zero_of_le_centralizer inf_le_right (cast_mem_complexSpan q) v)⟩) (hULe p)

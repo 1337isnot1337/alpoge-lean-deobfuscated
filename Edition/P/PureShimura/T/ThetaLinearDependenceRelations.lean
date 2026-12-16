@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.heightSubmodule.P
 open Matrix Complex MvPolynomial HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H PureShimura2.N.PowerSeriesHeightBounds Siegel2.FrobeniusProjectiveFiltration
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring SL WronskianGaloisEquivariance WronskianNonvanishing)
+open PureShimura2.LinearGroup (chartJetDet SL WronskianGaloisEquivariance WronskianNonvanishing)
 open PureShimura2.LinearGroup.FunctionalRelations (eval_mvPolynomial_mem)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock det_matrixBlock)
@@ -25,7 +25,7 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {c : ThetaCoordinateChange D} {k :
   (X : ExponentVector c y R τ e B G ν)
   (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn : ProjectiveThetaImageInvariance) (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (inertia_of_inputs : PureShimura2.F.InertiaFiniteness)
   (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (wz : WronskianNonvanishing) (disjoint_center : WronskianGaloisEquivariance) (sl : SL) (pc : LinearGroup.hasSizeBound) (hk : LinearGroup.ProjectiveHeightLaws) (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (g : ConjugationCompatible C c k ζ z) (h : D.IsSpecialPoint y)
-  {i₀ : Fin (C.r 3)} {I : Fin (c.N + 1) → Fin (C.r 3)} (h0 : exceptionRateNNReal C i₀ y ≠ 0) (hI : local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) y ≠ 0)
+  {i₀ : Fin (C.r 3)} {I : Fin (c.N + 1) → Fin (C.r 3)} (h0 : exceptionRateNNReal C i₀ y ≠ 0) (hI : chartJetDet c (automorphyFactor4 C 3 ∘ I) y ≠ 0)
   (he : e' = (R.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ • e ^ k)
 include X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he
 theorem local_linear_dependence_exists (a : D.EquivariantBasisChanges D α) {M k' : ℕ} (p : 0 < M) (d : 3 ∣ M) (f₁ : ∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) (w' : HasLocalProductExpansion.LaurentPoly D M (C.θ M) k')
@@ -51,7 +51,7 @@ theorem local_linear_dependence_exists (a : D.EquivariantBasisChanges D α) {M k
     (X.wr (k' + k) (fun i => m (J i).1 * η (J i).2) _ rfl).symm
   generalize hb : (fun r => (t₀, Sum.inl (I r))) = b at hProductNeZero al
   generalize (c.N + 1) * (k' + k) + 1 = j at hCompBound hD ⊢
-  choose Q cartanForm_map_one complement_mul_add using fun J => (w'.2 j fun x => local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x * local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x ^ (k' - 1)).1
+  choose Q cartanForm_map_one complement_mul_add using fun J => (w'.2 j fun x => chartJetDet c (twistedBlock C k M α ∘ J) x * chartJetDet c (twistedBlock C k M α ∘ b) x ^ (k' - 1)).1
     (by rw [mul_eq_add_pred_mul w'.1]; exact homogeneous_mul (hCompBound J) (automorphic_pow (hCompBound b) _))
   have hs : ∀ x, automorphyFactor4 C M t₀ x ≠ 0 → ∀ Q : MvPolynomial _ ℂ, Q.IsHomogeneous j →
       eval (C.θ M x) Q = automorphyFactor4 C M t₀ x ^ j * eval (embed2 (C.θ M) t₀ x) Q := fun x n Q q =>
@@ -62,12 +62,12 @@ theorem local_linear_dependence_exists (a : D.EquivariantBasisChanges D α) {M k
   have vecMul2 : ∀ Q x, (aeval m Q).1 x = eval (C.θ M x) Q := fun Q x => map_aeval14 ((Pi.evalAlgHom ℂ _ x).comp (relMatrix D).val) m Q
   have rel : ∀ J, τ (aeval m (map AlgNumbers.subtype (Λ (Q b))) * ⟨_, (hCompBound J).1⟩ - aeval m (map AlgNumbers.subtype (Λ (Q J))) * ⟨_, (hCompBound b).1⟩) = 0 :=
     fun J => (X.ev _).2.2 (den c overflow_le_bucket_capacity frameworkInput (Subtype.prop _) (mul_mem (m t₀).2 (hCompBound b).1) h.1 (mul_ne_zero n0 hProductNeZero) fun x o n => by
-      obtain ⟨n1, hFactorNe⟩ : automorphyFactor4 C M t₀ x ≠ 0 ∧ local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x ≠ 0 := mul_ne_zero_iff.1 n
+      obtain ⟨n1, hFactorNe⟩ : automorphyFactor4 C M t₀ x ≠ 0 ∧ chartJetDet c (twistedBlock C k M α ∘ b) x ≠ 0 := mul_ne_zero_iff.1 n
       have e : eval (embed2 (C.θ M) t₀ x) (Q J) = eval (embed2 (C.θ M) t₀ x) (Q b) *
-          (local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x / local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x) := mul_left_cancel₀ (pow_ne_zero j n1) (by
+          (chartJetDet c (twistedBlock C k M α ∘ J) x / chartJetDet c (twistedBlock C k M α ∘ b) x) := mul_left_cancel₀ (pow_ne_zero j n1) (by
         rw [← mul_assoc, ← hs x n1 _ (cartanForm_map_one J), ← hs x n1 _ (cartanForm_map_one b), ← complement_mul_add J x o.1, ← complement_mul_add b x o.1]
         field_simp)
-      change (aeval m _).1 x * local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x - (aeval m _).1 x * local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x = 0
+      change (aeval m _).1 x * chartJetDet c (twistedBlock C k M α ∘ J) x - (aeval m _).1 x * chartJetDet c (twistedBlock C k M α ∘ b) x = 0
       rw [vecMul2, vecMul2, hs x n1 _ (hEvalAux b), hs x n1 _ (hEvalAux J), (hProjSpec _).2 _ (ar x o), (hProjSpec _).2 _ (ar x o), e, routing_lower_bound _ _ (al x o J)]
       field_simp
       ring)
@@ -140,8 +140,8 @@ theorem uniform_linear_dependence_bounded : ∃ (ι : Type) (_ : Fintype ι) (Γ
   obtain ⟨Γ, P, Q, p0, p1, ⟨ω, p2⟩, hGammaSpec, hPSpec, hQSpec⟩ := local_linear_dependence_exists X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he a p d f₁ w' n0
   obtain ⟨l, l1, routing_lower_bound⟩ : ∃ l, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 4 heightIndexData) l ∧ ∀ i, exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) y = l * exceptionRateNNReal C i y := by
     obtain ⟨ψ, s1, s2⟩ := X.sub α a b
-    refine ⟨(G * criterion_of_coordinate_denominators α * B).det ^ k, IsPadicLimit hSize ?_ (standardProductBasis hKLeSections), fun i => mul_left_cancel₀ (pow_ne_zero k X.ne.1) ?_⟩
-    · rw [show G * criterion_of_coordinate_denominators α * B = 1 + G * ((criterion_of_coordinate_denominators α - 1) * B) by
+    refine ⟨(G * ratMatrixToComplex α * B).det ^ k, IsPadicLimit hSize ?_ (standardProductBasis hKLeSections), fun i => mul_left_cancel₀ (pow_ne_zero k X.ne.1) ?_⟩
+    · rw [show G * ratMatrixToComplex α * B = 1 + G * ((ratMatrixToComplex α - 1) * B) by
         rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, X.gb.1, Matrix.mul_assoc, add_sub_cancel], det_one_add_mul_comm,
         Matrix.mul_assoc, X.gb.2]
       exact PureShimuraBounds2.heightSubmodule.bounded_det_one_add sd cm.2 sα

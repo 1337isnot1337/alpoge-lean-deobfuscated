@@ -27,7 +27,7 @@ def sig {A : Type} [CommRing A] (v : Fin 3) (e : ℕ) (z : Fin 3 → A) : Coordi
   ![![z 1 ^ e * z 2, z 0, z 1 ^ e * z 2 - z 0] v, ![z 0, z 1 ^ e * z 2, z 0] v, 0, 0, z 1, z 2, z 1]
 def pairSignature {A : Type} [CommRing A] (v : Fin 3) (z : Fin 2 → A) : CoordinateFamily A :=
   ![z 0, z 1, z 0, z 1, 0, 0, ![z 0, z 1, z 0 + z 1] v]
-def exists_bounded_coeffs_det_ne_zero (d B : ℕ) : List (Fin d → ℤ) :=
+def boundedNonnegIntVectors (d B : ℕ) : List (Fin d → ℤ) :=
   (Finset.univ : Finset (Fin d → Fin (B + 1))).toList.map fun z i => ((z i : ℕ) : ℤ)
 def up (A : Type) [IntCast A] (x : LatticeExpression (Constraint (CoordinateFamily ℤ))) : LatticeExpression (Constraint (CoordinateFamily A)) :=
   x.map (Constraint.map fun z l => (z l : A))
@@ -53,10 +53,10 @@ def w₂ : Fin 7 → ℝ≥0 := ![c.alpha, c.exponent9, c.alpha, c.exponent9, 0,
 def h {V : Type} : LatticeExpression (Constraint V) := .atom (.c tailWeights c.θ)
 def o (γ : ℝ) : LatticeExpression (Constraint (CoordinateFamily ℤ)) := .atom (.t 0 {6} γ)
 def a (v : Fin 3) (e : ℕ) : LatticeExpression (Constraint (CoordinateFamily ℤ)) :=
-  .joinExpressions (.atom (.t (sig v e 0) one2 (5 * c.θ))) ((exists_bounded_coeffs_det_ne_zero 3 c.B).map fun z => .atom (.t (sig v e z) one2 (5 * c.θ)))
+  .joinExpressions (.atom (.t (sig v e 0) one2 (5 * c.θ))) ((boundedNonnegIntVectors 3 c.B).map fun z => .atom (.t (sig v e z) one2 (5 * c.θ)))
 def d (v : Fin 3) : LatticeExpression (Constraint (CoordinateFamily ℤ)) :=
   .joinExpressions (.atom (.t (pairSignature v 0) Finset.univ (3 * c.θ)))
-    ((exists_bounded_coeffs_det_ne_zero 2 c.B).map fun z => .atom (.t (pairSignature v z) Finset.univ (3 * c.θ)))
+    ((boundedNonnegIntVectors 2 c.B).map fun z => .atom (.t (pairSignature v z) Finset.univ (3 * c.θ)))
 open Classical in
 def types : Finset (Fin 3 × ℕ) := (Finset.univ ×ˢ Finset.Icc 1 (c.r₀ ^ 2)).filter fun q => 0 < c.g q.2
 def k₁ : LatticeExpression (Constraint (CoordinateFamily ℤ)) :=

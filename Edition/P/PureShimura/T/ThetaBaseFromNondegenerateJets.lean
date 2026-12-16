@@ -29,14 +29,14 @@ theorem nondegenerate_iff_of_eventuallyEq [Fintype κ] {Y : Type} {φ : (Fin N �
   exact ⟨fun H a v e => have := H (Fin.cons a v) e; ⟨congrFun this 0, funext fun i => congrFun this i.succ⟩,
     fun H w e => funext (Fin.cases (H _ _ e).1 (congrFun (H _ _ e).2))⟩
 
-abbrev local_constancy_of_analytic_ring (F : Fin (N + 1) → (Fin N → ℂ) → ℂ) (p : Fin N → ℂ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
+abbrev jetMatrix (F : Fin (N + 1) → (Fin N → ℂ) → ℂ) (p : Fin N → ℂ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   of fun i => Fin.cons (F i p) fun q => fderiv ℂ (F i) p (Pi.single q 1)
 
-theorem det_ne_zero_iff_isJetNondegenerate {F : Fin (N + 1) → (Fin N → ℂ) → ℂ} {p} : (local_constancy_of_analytic_ring F p).det ≠ 0 ↔ IsJetNondegenerate F p := by
-  have : ∀ w i, (local_constancy_of_analytic_ring F p *ᵥ w) i = w 0 * F i p + fderiv ℂ (F i) p (Fin.tail w) := fun w i => by
+theorem det_ne_zero_iff_isJetNondegenerate {F : Fin (N + 1) → (Fin N → ℂ) → ℂ} {p} : (jetMatrix F p).det ≠ 0 ↔ IsJetNondegenerate F p := by
+  have : ∀ w i, (jetMatrix F p *ᵥ w) i = w 0 * F i p + fderiv ℂ (F i) p (Fin.tail w) := fun w i => by
     conv_rhs => rw [pi_eq_sum_univ' (Fin.tail w), map_sum]
     simp [mulVec, dotProduct, Fin.sum_univ_succ, mul_comm, Fin.tail]
-  simp only [Ne, ← exists_mulVec_eq_zero_iff, not_exists, not_and, not_imp_not, funext_iff (f := local_constancy_of_analytic_ring F p *ᵥ _), this]
+  simp only [Ne, ← exists_mulVec_eq_zero_iff, not_exists, not_and, not_imp_not, funext_iff (f := jetMatrix F p *ᵥ _), this]
   exact ⟨fun H a v e => have := H (Fin.cons a v) e; ⟨congrFun this 0, funext fun i => congrFun this i.succ⟩,
     fun H w e => funext (Fin.cases (H _ _ e).1 (congrFun (H _ _ e).2))⟩
 
@@ -150,7 +150,7 @@ theorem towerCombinationSystem (normExponent : FunctionalTranscendence.DefiningM
   have j := (h3 _).1 ((s D).2.1 g).1
   have t : ∀ i, TendstoUniformlyOn (fun k v => E i k (c.pt v) * D.idx5 g (c.pt v) ^ k) (G i) atTop U := fun i =>
     (((e2 i).comp c.pt).mono fun v a => (u1 a).2).congr_right fun v a => congrArg (G i) (c.bij.1 v (u1 a).1).2
-  have : Tendsto (fun k => local_constancy_of_analytic_ring (fun i v => E i k (c.pt v) * D.idx5 g (c.pt v) ^ k) (c.cd x)) atTop (𝓝 (local_constancy_of_analytic_ring G (c.cd x))) :=
+  have : Tendsto (fun k => jetMatrix (fun i v => E i k (c.pt v) * D.idx5 g (c.pt v) ^ k) (c.cd x)) atTop (𝓝 (jetMatrix G (c.cd x))) :=
     tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 (Fin.cases ((t i).tendsto_at hxMem) fun q => tendsto_fderiv_of_tendstoUniformlyOn hLeMul3 hxMem ((e1 i).mono
       fun k a => (((h3 _).1 a.1.1.1).mul (j.pow k)).mono fun v a => (u1 a).1) (t i)
         (i.cases (differentiableAt_const _) fun p => differentiableAt_apply p _) _)
@@ -173,7 +173,7 @@ theorem uniform_flag_bound_of_step (ch : PureShimura2.N.BoundedFrobeniusPrime) (
   classical
   have := a0 D M ⊤ _ M0 hCubeMul left_combined_of_linear_input
   have ir := (overflow_le_bucket_capacity D _ _ left_combined_of_linear_input).2.2.2.2.2.2.2.1
-  rw [show D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (mem_realSpan_top.ge trivial)] at this ir
+  rw [show D.subspaceSlice ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (mem_realSpan_top.ge trivial)] at this ir
   rw [periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c] at this
   obtain ⟨k, A, hK6, H⟩ := this
   obtain ⟨φ, ev⟩ : ∃ φ : D.X → (Fin c.N → ℂ) → D.X, ∀ x, ∀ᶠ v in 𝓝 0, (φ x v).1 = c.pt (c.cd x + v) :=
@@ -211,7 +211,7 @@ theorem uniform_flag_bound_of_step (ch : PureShimura2.N.BoundedFrobeniusPrime) (
     obtain rfl := funext b
     refine ⟨_, _, (H _ _).1.2 ⟨_, homogeneous_pow3 s (wo D c M _ f a) k, rfl⟩, fun x => ?_⟩
     rw [im x a, ← det_ne_zero_iff_isJetNondegenerate, Pi.pow_apply, pow_ne_zero_iff hK6.ne']
-    simp only [local_constancy_of_analytic_ring, (c.bij.2 x x.2).2.1]
+    simp only [jetMatrix, (c.bij.2 x x.2).2.1]
 
 def ThetaBaseWithDivisibleWeight : Prop := ∀ (D : Datum2) (M m : ℕ), 0 < M → 3 ∣ M → 0 < m → ∃ (r : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ), ∃ 𝒯,
   ((∀ T ∈ 𝒯, T.card = 1) ∧ (LinearIndependent ℂ fun i (y : D.X) => θ y i) ∧ ∃ w, m ∣ w ∧ 0 < w ∧ ∀ j f, D.IsAutomorphicForm M (w * j) f ↔
@@ -239,7 +239,7 @@ theorem theta_base_of_structural_inputs (ch : PureShimura2.N.BoundedFrobeniusPri
   have hs : ∀ {P : MvPolynomial (Fin r) ℂ} {j} (t : ℂ) v, P.IsHomogeneous j → eval (t • v) P = eval v P * t ^ j :=
     fun {P _} t v h => (congrArg (eval · P) (funext fun i => mul_comm _ _)).trans (aeval_mul_const_of_isHomogeneous v t h)
   have hExtExists : ∀ a : D.NilpotentConeData, ∃ Θ, a.Ext M (fun y i => u i y) 𝒯 Θ ∧ ∀ x ∈ a.K, ∀ z, (∀ j, 0 ≤ (z j).im) → ∃ y,
-      D.shift_invariant_of_le (a.coordVal z) x y ∧ ∀ i, Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x) i * D.idx5 (D.e2 (a.coordVal z)) x ^ (k * e) = u i y :=
+      D.IsAdjointDomainShift (a.coordVal z) x y ∧ ∀ i, Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x) i * D.idx5 (D.e2 (a.coordVal z)) x ^ (k * e) = u i y :=
     fun a => by
       obtain ⟨η, hBaseCase7, O, hOneLeIOne, hThreeLeTwoPowI, hOneLeCo, T⟩ := guardedPhi D M a _ M0 a.hCompact2.1 a.hCompact2.2
       choose Θ t1 t2 hEstimate13 using fun i => T _ _ (u1 i)

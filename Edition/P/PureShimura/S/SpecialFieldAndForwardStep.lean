@@ -67,7 +67,7 @@ theorem forwardStep_of_injective_hom (overflow_le_bucket_capacity : F.SpecialLie
   have hRange := realCast_intToRat φ
   rw [← hRange] at z hr
   suffices k : ∀ α : Matrix _ _ ℚ, α = φ.map Int.cast → ModPFrobenius.One D₁ (𝔱.comap α.mulVecLin) ∧ Top.HasCompatibleGaloisLift D₁ D α (c - realMatrix α *ᵥ D₁.y₀) ∧
-      D.scheme_bound_of_auxiliary_inputs U c = (realMatrix α *ᵥ · + (c - realMatrix α *ᵥ D₁.y₀)) '' D₁.X ∧ (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 from
+      D.subspaceSlice U c = (realMatrix α *ᵥ · + (c - realMatrix α *ᵥ D₁.y₀)) '' D₁.X ∧ (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 from
     let ⟨k1_2, k2, hLower8, hPowEq19⟩ := k _ rfl
     ⟨⟨k1_2, b, r⟩, ⟨hRange ▸ k2, inj, la⟩, ⟨(add_sub_cancel _ _).symm, hRange ▸ hLower8⟩, hPowEq19⟩
   intro α eα

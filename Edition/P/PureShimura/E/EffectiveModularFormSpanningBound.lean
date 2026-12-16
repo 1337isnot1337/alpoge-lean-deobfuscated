@@ -31,7 +31,7 @@ open W (domainComplexDimension)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix tensor2 blockMinGram ProjectiveThetaImageInvariance)
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms matrixPointMap_mem_polyGrowth base_point_mem_domain continuousOn_of_holomorphic2)
 open Z.Lower (isAut_unipotent_real)
-attribute [local irreducible] rho2 derivation_div_self_sub EntrywiseAnalyticAt.blockMinGram Datum2.idx5
+attribute [local irreducible] rho2 domainSeparation EntrywiseAnalyticAt.blockMinGram Datum2.idx5
 theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimuraBounds2.ScaleAtLeast65536 rank7) (cn : ProjectiveThetaImageInvariance) (modelDim2 : ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) {n c₀ c₁ c₂ : ℕ} (_ : c₀ ≤ rank7) (_ : c₁ ≤ rank7) (_ : c₂ ≤ rank7)
     (nu : PureShimuraBounds2.EffectiveStabilizerBounds.C.numericalBound n c₀) (localCharts_of_scaled_bounds : PureShimuraBounds2.EffectiveStabilizerBounds.C.scaledLocalChartBound n c₁) (ta : PureShimuraBounds2.EffectiveStabilizerBounds.C.uniformAuxiliaryChartBound n c₂) : ∃ c ≤ PureShimuraBounds2.A 12 rank7, PureShimuraBounds2.EffectiveStabilizerBounds.C.eventuallyPeriodicConst n c := by
   classical
@@ -73,7 +73,7 @@ theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimu
     exact mul_le_mul_of_nonneg_left (hg _).1 ε0.le)
   have a2 := fun I => mem_ball_zero_iff.2 ((a1 I).trans_lt (show ε < 1 by linarith))
   have hChiPoint := fun y I => ((ch y).pt _ (a2 I)).1.1
-  have dl : ∀ y I, derivation_div_self_sub D y.1 (χ y (a I)) ≤ ε ^ 2 := fun y I => le_trans (by simpa only [(ch y).jet_block_map_eq_top.1, zero_sub, norm_neg] using
+  have dl : ∀ y I, domainSeparation D y.1 (χ y (a I)) ≤ ε ^ 2 := fun y I => le_trans (by simpa only [(ch y).jet_block_map_eq_top.1, zero_sub, norm_neg] using
     (((ch y).pt 0 (mem_ball_self one_pos)).2.2 _ (a2 I)).2) (pow_le_pow_left₀ (norm_nonneg _) (a1 I) 2)
   have d1 : (ε / (2 * m)) ^ 2 / c₁ ≤ ε ^ 2 := (div_le_self (by positivity) c1).trans
     (pow_le_pow_left₀ (by positivity) (div_le_self ε0.le (by linarith)) 2)

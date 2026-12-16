@@ -37,7 +37,7 @@ theorem log_le_log_mul_height {H m : ℝ} (hH : 1 ≤ H) (hm : 1 ≤ m) : Real.l
 
 theorem product_section_adjusted_degree_ge {k : ℕ} (E : IntegralSupportData A k) (ν : LocalPointData A) :
     ∑ v, -d.adjustedD ν (E.z v) - 360 * E.degree2 ^ 2 * (2 * Real.log (2 * E.H * E.degree2)) ≤
-      d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) := by
+      d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) := by
   have h := SupportReduction.adjustedDegree_sections_large_degree E d ν (le_refl (2 * E.degree2))
   rcases Nat.eq_zero_or_pos E.degree2 with h0 | hR
   · simp only [h0, Nat.cast_zero, mul_zero] at h ⊢

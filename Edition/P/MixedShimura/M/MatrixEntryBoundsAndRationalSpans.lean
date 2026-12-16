@@ -72,8 +72,8 @@ theorem rational_span_pairing_mem {B : Submodule ℚ (IsPowerProductForm g r ℚ
 
 theorem exists_poly_bound_lie_components (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (hIterAux5 : placesFour) (hSubstInv : TraceBoundedConjugatesInSet) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (hAdmissible42 : UnipotentDecompositionStatement)
     (g r : ℕ) {c : ℝ} (hc : 0 < c) : ∃ f, Poly f ∧ ∀ (𝔨 𝔪 : Lie (g + r)) T (γ : SubFamily g) b s N, s.IsSymm →
-      HasBoundedDuplicationModel (group_compatibility_of_lifts (intToRat γ.1) b s) 𝔨 𝔪 → SpannedByBounded 𝔪.toSubmodule N → TorsionMatrixCompatibility 𝔨 T → IsReduced3 c (tau2 T) → lowerRightBlock2 g r ∈ 𝔨.normalizer →
-      SpannedByBounded (projection_zero_of_neg_eigenvector 𝔨).toSubmodule (f N) ∧ SpannedByBounded (weight_polynomial_matrix_bound 𝔨) (f N) ∧ SpannedByBounded (two_pow_mono 𝔨) (f N) := by
+      HasBoundedDuplicationModel (jacobiBlockMatrix (intToRat γ.1) b s) 𝔨 𝔪 → SpannedByBounded 𝔪.toSubmodule N → TorsionMatrixCompatibility 𝔨 T → IsReduced3 c (tau2 T) → lowerRightBlock2 g r ∈ 𝔨.normalizer →
+      SpannedByBounded (baseBlockLieSubalgebra 𝔨).toSubmodule (f N) ∧ SpannedByBounded (weight_polynomial_matrix_bound 𝔨) (f N) ∧ SpannedByBounded (two_pow_mono 𝔨) (f N) := by
   obtain ⟨c1, hc1, h4⟩ := hIterAux5 g c hc
   obtain ⟨c2, hc2Pos, h1⟩ := s1 (SymplecticIndex g) c1 hc1
   have hc3 : 0 < min (min c1 c2) 1 := by positivity
@@ -105,7 +105,7 @@ theorem exists_poly_bound_lie_components (l1 : coefficientNorm2) (routing_lower_
   have hGammaSymp := SymplecticGroup.mem_iff'.1 γ.2
   have hInvSymp := SymplecticGroup.mem_iff.1 γ⁻¹.2
   have hz : intMatrixCast2 ℚ γ⁻¹.1 = (intToRat γ.1)⁻¹ := (rat_matrix_inv γ).symm
-  refine ⟨generator_bound_mono (hr0 _ _ _ _ (J _ ℤ) (J _ ℤ) _ {z | intMatrixCast2 ℚ z ∈ projection_zero_of_neg_eigenvector 𝔨 ∧ ∀ i j, |(γ.1 * z * γ⁻¹.1) i j| ≤ baseMap (quadratic_schedule_bound (SymplecticIndex (g + r) × SymplecticIndex (g + r)) N)} _
+  refine ⟨generator_bound_mono (hr0 _ _ _ _ (J _ ℤ) (J _ ℤ) _ {z | intMatrixCast2 ℚ z ∈ baseBlockLieSubalgebra 𝔨 ∧ ∀ i j, |(γ.1 * z * γ⁻¹.1) i j| ≤ baseMap (quadratic_schedule_bound (SymplecticIndex (g + r) × SymplecticIndex (g + r)) N)} _
       hScaleC1 hScaleC2 (fun _ h => h.1) (fun x hx => ?_) (fun x hx y hy => ?_) fun x hx => ?_)
       ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)),
     generator_bound_mono (hr1 _ _ _ _ (J _ ℤ) 1 _ {z | intMatrixCast2 ℚ z ∈ weight_polynomial_matrix_bound 𝔨 ∧ ∀ i j, |(γ.1 * z) i j| ≤ f1 (quadratic_schedule_bound (SymplecticIndex (g + r) × SymplecticIndex (g + r)) N)} _

@@ -220,11 +220,11 @@ theorem comparisonBound_scale : AnalyticDiscDistortionBound := fun D => by
     rwa [Nat.cast_succ, Nat.cast_succ, add_one_mul, add_one_mul, ← add_assoc, ← sub_sub]
 
 variable {g : ActionDatum}
-theorem analytic_disc_action {a : SubmoduleReindexing g} (ha : a.bounded_descent_of_flatness) (γ : SubFamily g) : (a.modularAction γ).bounded_descent_of_flatness :=
+theorem analytic_disc_action {a : SubmoduleReindexing g} (ha : a.IsAnalyticDisc) (γ : SubFamily g) : (a.modularAction γ).IsAnalyticDisc :=
   ⟨ha.1, (action_analyticOnNhd γ).comp ha.2.1 ha.2.2, fun _ h => action_mem_domain4 γ (ha.2.2 h)⟩
 theorem chain_action {k : ℕ} {a b : SubmoduleReindexing g} (h : RelChain IntegralAdjoints k a b) (γ : SubFamily g) : RelChain IntegralAdjoints k (a.modularAction γ) (b.modularAction γ) :=
   h.map (SubmoduleReindexing.modularAction γ) fun _ _ ⟨h1, h2, h3, h4, h5⟩ => ⟨analytic_disc_action h1 γ, analytic_disc_action h2 γ, h3, h4, fun _ ht => congrArg (act5 γ) (h5 ht)⟩
-theorem integralAdjoints_of_eqOn {a b : SubmoduleReindexing g} (ha : a.bounded_descent_of_flatness) (hc : b.c = a.c) (hR : b.R = a.R) (h : Set.EqOn a.β b.β (ball a.c a.R)) :
+theorem integralAdjoints_of_eqOn {a b : SubmoduleReindexing g} (ha : a.IsAnalyticDisc) (hc : b.c = a.c) (hR : b.R = a.R) (h : Set.EqOn a.β b.β (ball a.c a.R)) :
     IntegralAdjoints a b := by
   have := ha.1
   refine ⟨ha, ⟨hR ▸ ha.1, ?_, ?_⟩, ?_, ?_, h.mono Set.inter_subset_left⟩
@@ -236,7 +236,7 @@ theorem integralAdjoints_of_eqOn {a b : SubmoduleReindexing g} (ha : a.bounded_d
     positivity
   · rw [hc, hR, sub_self, sub_self, abs_zero, norm_zero]
 
-theorem cellsFromWires (u : AnalyticDiscDistortionBound) (D : Datum2) : ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (a : SubmoduleReindexing g), a.bounded_descent_of_flatness → ∀ t ∈ closedBall a.c (a.R / 2), ∀ j,
+theorem cellsFromWires (u : AnalyticDiscDistortionBound) (D : Datum2) : ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (a : SubmoduleReindexing g), a.IsAnalyticDisc → ∀ t ∈ closedBall a.c (a.R / 2), ∀ j,
     Eqv D (2 ^ c) (R.pt j (a.β a.c)) (R.pt j (a.β t)) := (u D).imp fun c h g R a ha t ht j => by
   have r := ha.1
   have m : Set.MapsTo (fun t => R.pt j (a.β t)) (ball a.c a.R) D.X := fun t ht => (R.mem j _ (ha.2.2 ht)).1

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.C.EffectiveBounds2
 open Matrix MvPolynomial PureShimura2 PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight PureShimuraBounds2.K.P
 open MatrixGroup (AuxiliaryBounds TorsionExponents AlgNumbers)
-open normProduct (GradedPairingData criterion_of_coordinate_denominators)
+open normProduct (GradedPairingData ratMatrixToComplex)
 open M (hCrossIntegral FrobeniusNorm AlgRelTransitivity SubFamily GeneralPosition2 PrimeAvoidanceFiniteness BoundedIntegralProps)
 variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTransitivity F) {T : AuxiliaryBounds} {m : T.termModel} {R n : ℕ} {ξ : T.X} {ε : T.F →+* ℂ}
 include g in

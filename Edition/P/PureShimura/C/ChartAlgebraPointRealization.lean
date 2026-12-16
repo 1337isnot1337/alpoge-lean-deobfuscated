@@ -133,17 +133,17 @@ theorem isHomogeneous_of_mul_cancel2 {j l : ℕ} {a g : T.R} (hg0 : g ≠ 0) (hg
   · rw [ha, Finset.sum_eq_zero (fun i hi => hZero23 i hi (fun h => hl (h ▸ hi)))]
     exact isHomogeneous_zero3 l
 
-theorem invariant_mul3 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (hg : g ∈ T.perm_apply_eq_of_fixes_torsion A) : f * g ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_mul3 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.fixedPoints A) (hg : g ∈ T.fixedPoints A) : f * g ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_mul, hf γ hγ, hg γ hγ]
-theorem invariant_add {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (hg : g ∈ T.perm_apply_eq_of_fixes_torsion A) : f + g ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_add {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.fixedPoints A) (hg : g ∈ T.fixedPoints A) : f + g ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_add, hf γ hγ, hg γ hγ]
-theorem invariant_neg {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) : -f ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_neg {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.fixedPoints A) : -f ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_neg, hf γ hγ]
-theorem invariant_one2 {A : Subgroup T.G} : (1 : T.R) ∈ T.perm_apply_eq_of_fixes_torsion A := fun γ _ => map_one _
-theorem invariant_zero {A : Subgroup T.G} : (0 : T.R) ∈ T.perm_apply_eq_of_fixes_torsion A := fun γ _ => map_zero _
-theorem invariant_pow2 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (n : ℕ) : f ^ n ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_one2 {A : Subgroup T.G} : (1 : T.R) ∈ T.fixedPoints A := fun γ _ => map_one _
+theorem invariant_zero {A : Subgroup T.G} : (0 : T.R) ∈ T.fixedPoints A := fun γ _ => map_zero _
+theorem invariant_pow2 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.fixedPoints A) (n : ℕ) : f ^ n ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_pow, hf γ hγ]
-theorem mem_invariant_bot2 (f : T.R) : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun γ hγ => by
+theorem mem_invariant_bot2 (f : T.R) : f ∈ T.fixedPoints ⊥ := fun γ hγ => by
   rw [Subgroup.mem_bot.1 hγ, map_one, AlgEquiv.one_apply]
 
 variable {A : Subgroup T.G} {x : T.X}
@@ -425,7 +425,7 @@ theorem fieldAction_derivation_invariant (m : T.termModel) (I : Fin (T.n + 1) �
 theorem exists_invariant_numerator_derivation2 (m : T.termModel) (I : Fin (T.n + 1) → m.κ) (t : Fin T.n → T.F) (d : Fin T.n → Derivation ℤ T.F T.F)
     (ht : ∀ b, T.φ (t b) = T.ι (m.z (I b.succ)) / T.ι (m.z (I 0)))
     (hdt : ∀ i b, d i (t b) = if i = b then 1 else 0) (x : T.X) (hx : T.ev x (m.z (I 0) * m.J I) ≠ 0)
-    (i : Fin T.n) (l : m.κ) : ∃ r, r ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ T.extendedDegree (T.k * (T.n + 1) + 1) r ∧
+    (i : Fin T.n) (l : m.κ) : ∃ r, r ∈ T.fixedPoints m.Γ ∧ T.extendedDegree (T.k * (T.n + 1) + 1) r ∧
       T.φ (d i (coordRatio2 m (I 0) l)) * T.ι (m.J I) = T.ι r := by
   set u := coordRatio2 m (I 0) l with hu
   have hIndexJ : T.ev x (m.J I) ≠ 0 := right_ne_zero_of_mul (by rwa [map_mul] at hx)
@@ -459,7 +459,7 @@ theorem exists_invariant_numerator_derivation2 (m : T.termModel) (I : Fin (T.n +
           rw [Nat.sub_add_cancel T.kpos]
       _ = _ := by ring
   obtain ⟨integralPreimage, hr0⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
-  have hInvariantMem : integralPreimage ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+  have hInvariantMem : integralPreimage ∈ T.fixedPoints m.Γ := by
     intro γ hγ
     apply IsFractionRing.injective T.R T.Ω
     rw [← fractionAction_iota, hr0, map_mul, fractionAction_iota, m.hJMem5 I γ hγ, ← phi_fieldAction,
@@ -531,9 +531,9 @@ end InvariantFractions
 section PolynomialEvaluation
 variable {T : AuxiliaryBounds}
 
-theorem exists_power_in_span_of_units (m : T.termModel) (u : T.X → T.R) (hu : ∀ x, u x ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ T.ev x (u x) ≠ 0) :
-    ∃ (r : ℕ) (x : Fin r → T.X), ∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) ∧
-      m.degree_le_of_bounded_shear c ^ k = ∑ j, b j * u (x j) := by
+theorem exists_power_in_span_of_units (m : T.termModel) (u : T.X → T.R) (hu : ∀ x, u x ∈ T.fixedPoints m.Γ ∧ T.ev x (u x) ≠ 0) :
+    ∃ (r : ℕ) (x : Fin r → T.X), ∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.fixedPoints m.Γ) ∧
+      m.generatorMonomial c ^ k = ∑ j, b j * u (x j) := by
   classical
   have hrep : ∀ x, ∃ P : MvPolynomial m.κ AlgNumbers, MvPolynomial.aeval m.z P = u x := fun x => by
     have h1 : u x ∈ (MvPolynomial.aeval (R := AlgNumbers) m.z).range := by
@@ -580,7 +580,7 @@ theorem exists_power_in_span_of_units (m : T.termModel) (u : T.X → T.R) (hu : 
   · have h1 := congrArg (MvPolynomial.aeval (R := AlgNumbers) m.z) (hRoots5 c hc)
     rw [map_add, RingHom.mem_ker.1 (hpc c hc), zero_add, ← hf, map_pow, MvPolynomial.aeval_monomial, map_one,
       one_mul, map_sum] at h1
-    unfold AuxiliaryBounds.termModel.degree_le_of_bounded_shear
+    unfold AuxiliaryBounds.termModel.generatorMonomial
     rw [← h1, ← Finset.sum_coe_sort spanGenerators, ← (spanGenerators.equivFin.symm).sum_comp]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [smul_eq_mul, map_mul]
@@ -588,7 +588,7 @@ theorem exists_power_in_span_of_units (m : T.termModel) (u : T.X → T.R) (hu : 
     show MvPolynomial.aeval m.z (spanGenerators.equivFin.symm j).1 = u (guardedPhi (spanGenerators.equivFin.symm j))
     rw [← hPx, hxt]
 
-theorem chartUnit_invariant2 (m : T.termModel) {n : ℕ} (a : SubringExtensionData m n) : a.u ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+theorem chartUnit_invariant2 (m : T.termModel) {n : ℕ} (a : SubringExtensionData m n) : a.u ∈ T.fixedPoints m.Γ := by
   obtain ⟨-, c, -, u', hu, hsub⟩ := a.hu
   have hClosureLe3 : Subring.closure (algebraMap AlgNumbers T.R '' (a.cs : Set AlgNumbers) ∪ Set.range m.z) ≤
       (Algebra.adjoin AlgNumbers (Set.range m.z)).toSubring :=
@@ -599,8 +599,8 @@ theorem chartUnit_invariant2 (m : T.termModel) {n : ℕ} (a : SubringExtensionDa
   have hu' : u' ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := hClosureLe3 (hsub (Set.mem_insert _ _))
   have hIndexJ : m.J a.I ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := hClosureLe3 (hsub (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
   have hz : ∀ i, m.z i ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := fun i => Algebra.subset_adjoin ⟨i, rfl⟩
-  have hMemAdjoin6 : m.degree_le_of_bounded_shear c ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := by
-    unfold AuxiliaryBounds.termModel.degree_le_of_bounded_shear; rw [Finsupp.prod]
+  have hMemAdjoin6 : m.generatorMonomial c ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := by
+    unfold AuxiliaryBounds.termModel.generatorMonomial; rw [Finsupp.prod]
     exact Subalgebra.prod_mem _ fun i _ => Subalgebra.pow_mem _ (hz i) _
   rw [hu]
   exact (m.full _).2 (Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (hz _) hIndexJ) hMemAdjoin6) hu')
@@ -608,7 +608,7 @@ theorem chartUnit_invariant2 (m : T.termModel) {n : ℕ} (a : SubringExtensionDa
 theorem chartAlgebra_le_regularAt (m : T.termModel) {n : ℕ} (a : SubringExtensionData m n) (x : T.X) (hx : T.ev x a.u ≠ 0)
     (hEvalNe22 : T.ev x (m.z (a.I 0)) ≠ 0) : a.A ≤ regularAtSubring T m.Γ x := by
   have hDataZ := iota_ne_zero_of_ev_ne_zero3 hEvalNe22
-  have hfz : ∀ i, m.z i ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := fun i γ hγ => rho_coord_of_mem_level m hγ i
+  have hfz : ∀ i, m.z i ∈ T.fixedPoints m.Γ := fun i γ hγ => rho_coord_of_mem_level m hγ i
   have hDegPow : T.extendedDegree a.e (m.z (a.I 0) ^ a.e) := by have h := isHomogeneous_pow3 (m.hOneLeZ2 (a.I 0)) a.e; rwa [one_mul] at h
   have hSubset34 : (insert (T.ι (m.z (a.I 0)) ^ a.e / T.ι a.u) ((fun q => T.ι (algebraMap AlgNumbers T.R q)) '' (a.cs : Set AlgNumbers) ∪
       Set.range fun i => T.ι (m.z i) / T.ι (m.z (a.I 0)))) ⊆ ((regularAtSubring T m.Γ x).map T.φ : Set T.Ω) := by
@@ -718,7 +718,7 @@ theorem exists_complex_auto_fixing_algebraic (τ : AlgNumbers →+* ℂ) : ∃ �
   rw [h2]; rfl
 
 
-theorem exists_homogeneous_poly_of_invariant2 (m : T.termModel) {j : ℕ} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (hDegF2 : T.extendedDegree j f) :
+theorem exists_homogeneous_poly_of_invariant2 (m : T.termModel) {j : ℕ} {f : T.R} (hf : f ∈ T.fixedPoints m.Γ) (hDegF2 : T.extendedDegree j f) :
     ∃ P : MvPolynomial m.κ AlgNumbers, P.IsHomogeneous j ∧ MvPolynomial.aeval m.z P = f := by
   obtain ⟨P, hP⟩ : ∃ P : MvPolynomial m.κ AlgNumbers, MvPolynomial.aeval m.z P = f := by
     have h1 : f ∈ (MvPolynomial.aeval (R := AlgNumbers) m.z).range := by
@@ -952,7 +952,7 @@ theorem exists_point_of_conjugated_hom (m : T.termModel) {n : ℕ} (a : SubringE
   have hx0 : T.ev x (m.z (a.I 0)) = 1 := by rw [← hWx, hWBaseEqOne]
   have hEvalNe22 : T.ev x (m.z (a.I 0)) ≠ 0 := by rw [hx0]; exact one_ne_zero
   have hClosureSub3 := chartAlgebra_le_regularAt m a x hxu hEvalNe22
-  have hfz : ∀ i, m.z i ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := fun i γ hγ => rho_coord_of_mem_level m hγ i
+  have hfz : ∀ i, m.z i ∈ T.fixedPoints m.Γ := fun i γ hγ => rho_coord_of_mem_level m hγ i
   have key : ∀ b : a.A, Val m.Γ x b.1 (σ (ε b)) →
       ((evalAtHom T m.Γ x).comp (Subring.inclusion hClosureSub3)) b = (σ.toRingHom.comp ε) b :=
     fun b hb => val_unique2 (val_evalAtHom (Subring.inclusion hClosureSub3 b)) hb

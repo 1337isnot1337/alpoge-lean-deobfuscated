@@ -10,7 +10,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.ImportedChain MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input)
+open ArithmeticCore.Scales (logT constT)
 
 namespace RationalApproximation
 
@@ -37,16 +37,16 @@ theorem rational_approximation (hPrimeParameterBounds : PrimeParameterBounds) (h
   have hUpEqv : ∀ p, Eqv ((Y p).up n) := fun p g E hE => (hY p).1 g _ (hE.comp (balanced_reduce hj))
   have hJ2 : s.J ≤ s.J ^ 2 := le_self_pow₀ (hL.one_le_height.trans hL.J) two_ne_zero
   have hLamPowLeJ : s.lam ^ 138 ≤ s.J := (hL.twice_pow_le (by have := K.be_lower_bound; omega)).trans ok.2.2.1
-  have h3 : R + s.lam * encoding_of_combined_input s ^ 2 + 2 ≤ s.lam ^ 3 := by
+  have h3 : R + s.lam * constT s ^ 2 + 2 ≤ s.lam ^ 3 := by
     linarith [hL.hundred_mul_lam_mul_t_sq_le_lam_sq, hL.hundred_mul_lam_pow_le_of_lt (show 2 < 3 by omega), hL.one_le_lam_pow 2]
   have hti : s.invLambdaPow 3 ≤ s.invLambdaPow 1 := hL.exceptionRate_antitone (by omega)
   have hScaleAux := hL.exceptionRate_le_one 3
   have key : ∀ V, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
-      ∃ u, IsRat d u (R + s.lam * encoding_of_combined_input s ^ 2 + 2) (B + s.lam ^ 138) ∧
+      ∃ u, IsRat d u (R + s.lam * constT s ^ 2 + 2) (B + s.lam ^ 138) ∧
         ArithmeticCore.Scales.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) u (fun p => (Y p).up n) V := by
     intro V hConstantCase2 hV
     rcases isEmpty_or_nonempty (PowerOfTwoConstraints 10 s.J) with hP | ⟨⟨p₀⟩⟩
-    · exact ⟨v, hV2.mono (by nlinarith [mul_nonneg hL.eventually_lam_pos.le (sq_nonneg (encoding_of_combined_input s))]) (by linarith [hL.one_le_lam_pow 138]),
+    · exact ⟨v, hV2.mono (by nlinarith [mul_nonneg hL.eventually_lam_pos.le (sq_nonneg (constT s))]) (by linarith [hL.one_le_lam_pow 138]),
         ForMostGoodPrimes.mono hper (by linarith [hL.exceptionRate_pos 1]) fun p => isEmptyElim p⟩
     have hSrcLoc := (hsrc p₀).loc
     obtain ⟨g, -, hind⟩ := hIndependentExtension (T := fun _ : SampleDomain => ()) (FiniteProbability.indep_const_unit hSrcLoc).symm hConstantCase2.1

@@ -39,20 +39,20 @@ private theorem psi_finset_inf {J : Type} (s : Finset J) (A : J → M.Sub ι) :
     P.ψ (s.inf A) = s.inf fun j => P.ψ (A j) :=
   map_finset_inf (⟨⟨P.ψ, P.map_inf2⟩, P.psi_top⟩ : InfTopHom (M.Sub ι) _) s A
 
-def nsmul_eq_zero_of_mem_kernel : Submodule R F := (P.ψ (⊥ : M.Sub Unit)).comap (LinearMap.pi fun _ => LinearMap.id)
+def botImageSubmodule : Submodule R F := (P.ψ (⊥ : M.Sub Unit)).comap (LinearMap.pi fun _ => LinearMap.id)
 
-theorem mem_psi_bot_iff {v : ι → F} : v ∈ P.ψ (⊥ : M.Sub ι) ↔ ∀ i, v i ∈ P.nsmul_eq_zero_of_mem_kernel := by
+theorem mem_psi_bot_iff {v : ι → F} : v ∈ P.ψ (⊥ : M.Sub ι) ↔ ∀ i, v i ∈ P.botImageSubmodule := by
   rw [← Sub.pow_bot (ι := ι), Sub.pow_eq_finset_inf_comap, psi_finset_inf]
   simp only [Finset.inf_eq_iInf, Submodule.mem_iInf, Finset.mem_univ, forall_const, map_comap2,
     Submodule.mem_comap, arithmeticAction_selection_apply]
   rfl
 
-abbrev W : Type u := F ⧸ P.nsmul_eq_zero_of_mem_kernel
+abbrev W : Type u := F ⧸ P.botImageSubmodule
 
-def q (α : Type) : (α → F) →ₗ[R] (α → P.W) := P.nsmul_eq_zero_of_mem_kernel.mkQ.compLeft α
+def q (α : Type) : (α → F) →ₗ[R] (α → P.W) := P.botImageSubmodule.mkQ.compLeft α
 
 theorem q_surjective (α : Type) : Surjective (P.q α) :=
-  (Submodule.mkQ_surjective P.nsmul_eq_zero_of_mem_kernel).comp_left
+  (Submodule.mkQ_surjective P.botImageSubmodule).comp_left
 
 theorem ker_q : LinearMap.ker (P.q ι) = P.ψ (⊥ : M.Sub ι) := by
   ext v

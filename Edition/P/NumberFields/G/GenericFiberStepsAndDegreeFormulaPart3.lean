@@ -16,6 +16,6 @@ def GenericFiberFiniteIntegerStep : Prop :=
 
 def GenericFiberDegreeSum : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (p : A.F × A.F), E.IsAdapted p →
-    A.D (E.eval2 p) = -∑ j ∈ Finset.range (2 * E.degree2), A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow p (j + 1)))
+    A.D (E.eval2 p) = -∑ j ∈ Finset.range (2 * E.degree2), A.indexWeight ((E.sectionSubmodule (j + 1)).map (evalRow p (j + 1)))
 
 end ArithmeticCore.NumberFields.BoxEstimates.Lengths

@@ -101,7 +101,7 @@ theorem relationRankStepFromTools_holds : ModularFiniteness.GL.relationRankStepF
       rw [hI, hI, D.hIdem9 i]
     · rw [Finset.disjoint_left]
       intro i hIMem hIAux
-      have hAMem : D.a i ∈ ten_pow_eight_le_T D := hTi ((hI i).mp hIMem)
+      have hAMem : D.a i ∈ nonCentralizerFixedIndices D := hTi ((hI i).mp hIMem)
       obtain ⟨m, hm, ⟨x, hx⟩⟩ := (hSqBound.and (eventually_nonempty_of_large hT hBLower2)).exists
       have hz := (hm x hx).1.2.2.2 i
       have hai : D.a i = i := (hz.2.2.2.2.2 hIAux).1

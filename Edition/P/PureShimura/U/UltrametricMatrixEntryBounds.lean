@@ -203,7 +203,7 @@ theorem frobenius_twist_separable_of_inputs (para : infiniteCosetsOfNonSemisimpl
   have hγ := mem_good_of_mem_levelSet (e := e) hBaseSpec8
   have hRelationSymm : ∀ {P Q : CoordinateFamily e}, FormAlgebra P Q → FormAlgebra Q P := fun a => (n1 _ _ a).1
   have tr : ∀ {P Q T : CoordinateFamily e}, FormAlgebra P Q → FormAlgebra Q T → FormAlgebra P T := fun a b => (n1 _ _ a).2.1 _ (.inl b)
-  have hk : ∀ {P Q : CoordinateFamily e} {η}, η ∈ e.hImageMem4 → FormAlgebra P Q → FormAlgebra (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η) := fun m a => (n1 _ _ a).2.2.1 _ m
+  have hk : ∀ {P Q : CoordinateFamily e} {η}, η ∈ e.hImageMem4 → FormAlgebra P Q → FormAlgebra (P.rightMulA η) (Q.rightMulA η) := fun m a => (n1 _ _ a).2.2.1 _ m
   have fr : ∀ {P Q : CoordinateFamily e} g, FormAlgebra P Q → FormAlgebra (P.survives g) (Q.survives g) := fun g a => (n1 _ _ a).2.2.2.1 g
   suffices ∀ η j, HasLocalProductExpansion P η j → η * γ = γ * η → ∀ x, x = b ∨ x = j → tripleNormLimit x from
     ⟨this 1 1 ⟨gi.1, one_mem _, by rw [mulRight_one, mulLeft_one2]; exact (hRelationAux _ _ _ m0).1⟩ (by simp) b (.inl rfl),
@@ -219,9 +219,9 @@ theorem frobenius_twist_separable_of_inputs (para : infiniteCosetsOfNonSemisimpl
   choose Q y using fun i => hBaseFact.ex (N i) P h₀ b (h i) m0 (hh i).2.1 (hN i)
   choose h' hqMem3 s1 using fun i => hBaseFact.mk' _ _ _ _ _ _ m0 (y i)
   choose Q' countable_algebraicClosure_rat using fun i => (hqMem3 i).2.elim fun _ a => a.elim fun _ a => (galoisConjugation_of_inputs (Q i)).1 _ _ _ a.1
-  have fx : ∀ i, FormAlgebra (Q' i) ((Q i).height_properties_of_number_field_eq γ) := fun i => hBaseFact.uniq _ _ _ _ _ _ _ (hBaseFact.powAct _ _ _ _ _ _ (y i) powAct (countable_algebraicClosure_rat i))
+  have fx : ∀ i, FormAlgebra (Q' i) ((Q i).rightMulA γ) := fun i => hBaseFact.uniq _ _ _ _ _ _ _ (hBaseFact.powAct _ _ _ _ _ _ (y i) powAct (countable_algebraicClosure_rat i))
     (hBaseFact.hk _ _ _ _ γ hγ (y i)) (hk hγ (hRelationAux _ _ _ m0).1) ⟨1, one_mem _, by rw [(hh i).1, Matrix.mul_one]⟩
-  have st : ∀ i, FormAlgebra ((Q i).height_properties_of_number_field_eq η) ((Q i).survives j) := fun i => hBaseFact.uniq _ _ _ _ _ _ _ (hBaseFact.hk _ _ _ _ η s.1 (y i))
+  have st : ∀ i, FormAlgebra ((Q i).rightMulA η) ((Q i).survives j) := fun i => hBaseFact.uniq _ _ _ _ _ _ _ (hBaseFact.hk _ _ _ _ η s.1 (y i))
     (hBaseFact.fr _ _ _ _ j s.2.1 (y i)) s.2.2 (hh i).2.2.1
   have hQGamma : ∀ i, slashAction2 (Q i) γ := fun i => by
     obtain ⟨_, _, _, _, -, -, -, y', u, u', E, m, l, q⟩ := countable_algebraicClosure_rat i
@@ -232,7 +232,7 @@ theorem frobenius_twist_separable_of_inputs (para : infiniteCosetsOfNonSemisimpl
       sub gi.1, by rw [inv_one, Matrix.one_mul, Matrix.mul_one]; exact bounded_of_mem_levelSet_three hStep16 hBaseSpec8,
       by rwa [inv_one, Matrix.one_mul, Matrix.mul_one]⟩
   generalize 1 * κ * (1 : SquareMatrix D.n (HasBoundedProjectiveCoords p))⁻¹ = κ at hKappaMem5 hKappaLeft2 hKappaRight hProductBound
-  have ex : ∀ a ∈ e.hImageMem4, IntegralChangeOfBasis ((Q i).height_properties_of_number_field_eq a) (Q i') → ∃! g, g ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra ((Q i).height_properties_of_number_field_eq a) ((Q i').survives g) := fun a m r =>
+  have ex : ∀ a ∈ e.hImageMem4, IntegralChangeOfBasis ((Q i).rightMulA a) (Q i') → ∃! g, g ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra ((Q i).rightMulA a) ((Q i').survives g) := fun a m r =>
     let ⟨_, m', _⟩ := (hRelationAux _ _ _ (hqMem3 i)).2.2.1 a m
     ((hRelationAux _ _ _ m').2.2.2.2.1 _ _ _ (hqMem3 i')).2 r
   obtain ⟨g, ⟨g1, g2⟩, hGRelation⟩ := ex κ hKappaMem5 hProductBound
@@ -242,7 +242,7 @@ theorem frobenius_twist_separable_of_inputs (para : infiniteCosetsOfNonSemisimpl
     have a := (((galoisConjugation_of_inputs _).2 _ (((galoisConjugation_of_inputs _).2 _ (countable_algebraicClosure_rat i)).2.1 κ hKappaMem5)).1 _ _ (((galoisConjugation_of_inputs _).2 _ (countable_algebraicClosure_rat i')).2.2.1 g)).2.2 g2
     have a' := hk (gi.2 _ hγ).2.1 (tr (tr (hRelationSymm (hk hKappaMem5 (fx i))) a) (fr _ (fx i')))
     rw [mulRight_mulRight, mulRight_mulRight, ← Matrix.mul_assoc, ← hKappaLeft2, Matrix.mul_assoc, K.gen_mul_inv hStep16 hBaseSpec8.1, Matrix.mul_one,
-      show (((Q i').height_properties_of_number_field_eq γ).survives _).height_properties_of_number_field_eq γ⁻¹ = (((Q i').height_properties_of_number_field_eq γ).height_properties_of_number_field_eq γ⁻¹).survives _ from rfl, mulRight_mulRight, K.gen_mul_inv hStep16 hBaseSpec8.1, mulRight_one] at a'
+      show (((Q i').rightMulA γ).survives _).rightMulA γ⁻¹ = (((Q i').rightMulA γ).rightMulA γ⁻¹).survives _ from rfl, mulRight_mulRight, K.gen_mul_inv hStep16 hBaseSpec8.1, mulRight_one] at a'
     exact hGRelation _ ⟨map_mem_group2 two_ne_zero.isUnit e.σ.toRingHom (fun _ _ => Subring.mem_top _) g1, a'⟩
   have gj : Commute g j := by
     have a := tr (hk s.1 g2) (fr g (st i'))

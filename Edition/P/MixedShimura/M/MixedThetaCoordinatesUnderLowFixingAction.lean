@@ -34,11 +34,11 @@ theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : Nonz
 theorem ex_pow_eq_ex_mul (a : ℂ) (n : ℕ) : ex a ^ n = ex (n * a) := by rw [ex, ex, ← exp_nat_mul]; congr 1; ring
 
 def normExponent (o : UpperIndex r) : Fin r → ℝ := intVecToReal (pairSupportIndicator o)
-def quadratic_limit_of_bounded_defect (S : CoordinateFamily r) (o : UpperIndex r) : ℂ := realPeriodCoords (normExponent o) ⬝ᵥ S *ᵥ realPeriodCoords (normExponent o)
+def quadraticFormValue (S : CoordinateFamily r) (o : UpperIndex r) : ℂ := realPeriodCoords (normExponent o) ⬝ᵥ S *ᵥ realPeriodCoords (normExponent o)
 def degree4 (j : Fin r) : UpperIndex r := some ⟨(j, j), le_rfl⟩
 
 theorem coord_eq_levelTheta_mul_exp {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (o : UpperIndex r) (c : LayeredIndex g M) :
-    co M T (o, c) = eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o) c * ex (quadratic_limit_of_bounded_defect (hSignSq T) o / 2) := by
+    co M T (o, c) = eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o) c * ex (quadraticFormValue (hSignSq T) o / 2) := by
   rw [coeff_eq_theta hT, castQ_pairVector_eq_castZ]; rfl
 
 theorem pairVector_diag_eq_single (j : Fin r) : normExponent (degree4 j) = Pi.single j 1 := by
@@ -47,16 +47,16 @@ theorem pairVector_diag_eq_single (j : Fin r) : normExponent (degree4 j) = Pi.si
 theorem complexPairVector_diag_eq_single (j : Fin r) : realPeriodCoords (normExponent (degree4 j)) = Pi.single j 1 := by
   funext k; simp [realPeriodCoords, pairVector_diag_eq_single, Pi.single_apply, apply_ite]
 
-theorem quadValue_add (S S' : CoordinateFamily r) (o : UpperIndex r) : quadratic_limit_of_bounded_defect (S + S') o = quadratic_limit_of_bounded_defect S o + quadratic_limit_of_bounded_defect S' o := by
-  rw [quadratic_limit_of_bounded_defect, add_mulVec, dotProduct_add]; rfl
+theorem quadValue_add (S S' : CoordinateFamily r) (o : UpperIndex r) : quadraticFormValue (S + S') o = quadraticFormValue S o + quadraticFormValue S' o := by
+  rw [quadraticFormValue, add_mulVec, dotProduct_add]; rfl
 
-theorem quadValue_real (A : ReducedFourVertexData r ℝ) (o : UpperIndex r) : quadratic_limit_of_bounded_defect (local_rules A) o = ((normExponent o ⬝ᵥ A *ᵥ normExponent o : ℝ) : ℂ) := by
+theorem quadValue_real (A : ReducedFourVertexData r ℝ) (o : UpperIndex r) : quadraticFormValue (local_rules A) o = ((normExponent o ⬝ᵥ A *ᵥ normExponent o : ℝ) : ℂ) := by
   rw [of_real_dot_product, realToComplex_mulVec]; rfl
 
 theorem entry_eq_or_twice_entry_eq_polarization {D : CoordinateFamily r} (hD : D.IsSymm) (i j : Fin r) :
-    D i j = quadratic_limit_of_bounded_defect D (degree4 i) ∨ ∃ o, 2 * D i j = quadratic_limit_of_bounded_defect D o - quadratic_limit_of_bounded_defect D (degree4 i) - quadratic_limit_of_bounded_defect D (degree4 j) := by
-  have h0 : ∀ i, quadratic_limit_of_bounded_defect D (degree4 i) = D i i := fun i => by simp [quadratic_limit_of_bounded_defect, complexPairVector_diag_eq_single]
-  have h1 : ∀ i j (h : i < j), quadratic_limit_of_bounded_defect D (some ⟨(i, j), h.le⟩) = D i i + D i j + (D j i + D j j) := fun i j h => by
+    D i j = quadraticFormValue D (degree4 i) ∨ ∃ o, 2 * D i j = quadraticFormValue D o - quadraticFormValue D (degree4 i) - quadraticFormValue D (degree4 j) := by
+  have h0 : ∀ i, quadraticFormValue D (degree4 i) = D i i := fun i => by simp [quadraticFormValue, complexPairVector_diag_eq_single]
+  have h1 : ∀ i j (h : i < j), quadraticFormValue D (some ⟨(i, j), h.le⟩) = D i i + D i j + (D j i + D j j) := fun i j h => by
     have : realPeriodCoords (normExponent (some ⟨(i, j), h.le⟩)) = Pi.single i 1 + Pi.single j 1 := by
       funext k
       by_cases a : k = i
@@ -64,7 +64,7 @@ theorem entry_eq_or_twice_entry_eq_polarization {D : CoordinateFamily r} (hD : D
       · by_cases b : k = j
         · simp [realPeriodCoords, normExponent, intVecToReal, pairSupportIndicator, b, h.ne']
         · simp [realPeriodCoords, normExponent, intVecToReal, pairSupportIndicator, a, b]
-    simp [quadratic_limit_of_bounded_defect, this, mulVec_add, add_dotProduct]
+    simp [quadraticFormValue, this, mulVec_add, add_dotProduct]
     ring
   rcases lt_trichotomy i j with h | rfl | h
   · exact .inr ⟨_, by rw [h1 i j h, h0, h0, hD.apply i j]; ring⟩
@@ -72,11 +72,11 @@ theorem entry_eq_or_twice_entry_eq_polarization {D : CoordinateFamily r} (hD : D
   · exact .inr ⟨_, by rw [h1 j i h, h0, h0, hD.apply i j]; ring⟩
 
 theorem liftMatrix_top_right_apply (γ : MatrixFamily g ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (i : SymplecticIndex g) (j : Fin r) :
-    group_compatibility_of_lifts γ b c (e3 g r (.inl i)) (e3 g r (.inr (.inr j))) = b i j := by simp [group_compatibility_of_lifts, matrixBlock]
+    jacobiBlockMatrix γ b c (e3 g r (.inl i)) (e3 g r (.inr (.inr j))) = b i j := by simp [jacobiBlockMatrix, matrixBlock]
 
 theorem liftMatrix_middle_right_apply (γ : MatrixFamily g ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (i j : Fin r) :
-    group_compatibility_of_lifts γ b c (e3 g r (.inr (.inl i))) (e3 g r (.inr (.inr j))) = c i j - 2⁻¹ * (bᵀ * J (Fin g) ℚ * b) i j := by
-  simp [group_compatibility_of_lifts, matrixBlock]
+    jacobiBlockMatrix γ b c (e3 g r (.inr (.inl i))) (e3 g r (.inr (.inr j))) = c i j - 2⁻¹ * (bᵀ * J (Fin g) ℚ * b) i j := by
+  simp [jacobiBlockMatrix, matrixBlock]
 
 namespace ThetaTransformationHypotheses
 variable (X : ThetaTransformationHypotheses) {γ δ : SubFamily (g + r)} {γ₀ : SubFamily g} {b : IsPowerProductForm g r ℤ} {c : ReducedFourVertexData r ℚ} {T : CoordinateFamily (g + r)}
@@ -102,7 +102,7 @@ theorem arithmeticAction_one_apply (T : CoordinateFamily (g + r)) : act2 (1 : Su
 theorem action_mem_siegel3 (γ₀ : SubFamily g) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) : act2 γ₀.1 τ ∈ siegelProof g := by
   rw [(X.routing_lower_bound _).1]; exact (((X.routing_lower_bound g).2.2.2 _ ((X.routing_lower_bound g).2.1 γ₀).1).2 τ hτ).1
 
-theorem isSymm_of_fixesLow_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) (b.map Int.cast) c) : c.IsSymm := by
+theorem isSymm_of_fixesLow_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) (b.map Int.cast) c) : c.IsSymm := by
   obtain ⟨γ', -, b', c', hc, e'⟩ := (((X.rho_inv_mul_rho g r).1 ℚ).1 _).1 ((X.rho_inv_mul_rho g r).2.2.1 γ h).1
   rw [e] at e'
   obtain rfl : b.map Int.cast = b' := Matrix.ext fun i j =>
@@ -111,14 +111,14 @@ theorem isSymm_of_fixesLow_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = 
     ((liftMatrix_middle_right_apply (intToRat γ₀.1) (b.map Int.cast) c i j).symm.trans (by rw [e', liftMatrix_middle_right_apply]))
   exact hc
 
-theorem arithmetic_action_eq_model_coordinates (h : FixesLowVectors γ) (e : intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) (b.map Int.cast) c) (hT : T ∈ siegelBlockMatrices g r) :
+theorem arithmetic_action_eq_model_coordinates (h : FixesLowVectors γ) (e : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) (b.map Int.cast) c) (hT : T ∈ siegelBlockMatrices g r) :
     act2 γ.1 T = point2 (act2 γ₀.1 (tau2 T)) (toR (intToRat γ₀.1) * lowerUnit T + realMatrix (b.map Int.cast))
       (hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix (b.map Int.cast)) (toR (intToRat γ₀.1) * lowerUnit T))) := by
   obtain ⟨a1, a2, -⟩ := (X.base_ad_cube_mul_vec g r).1 T hT
   have := ((X.base_ad_cube_mul_vec g r).2.1 (tau2 T) hT.2 (lowerUnit T) _ a2).2.2.2.2 _ ((X.routing_lower_bound g).2.1 γ₀).1 (b.map Int.cast) c (X.isSymm_of_fixesLow_decomp h e)
   rwa [a1, ← e, ← (X.routing_lower_bound _).1, ← (X.routing_lower_bound _).1] at this
 
-theorem action_components_of_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) (b.map Int.cast) c) (hT : T ∈ siegelBlockMatrices g r) :
+theorem action_components_of_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) (b.map Int.cast) c) (hT : T ∈ siegelBlockMatrices g r) :
     tau2 (act2 γ.1 T) = act2 γ₀.1 (tau2 T) ∧ lowerUnit (act2 γ.1 T) = toR (intToRat γ₀.1) * lowerUnit T + realMatrix (b.map Int.cast) ∧
       hSignSq (act2 γ.1 T) = hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix (b.map Int.cast)) (toR (intToRat γ₀.1) * lowerUnit T)) := by
   obtain ⟨-, hNOneLeCapacity, hSecondBound, hThirdBound, -⟩ := (X.base_ad_cube_mul_vec g r).2.1 _ (X.action_mem_siegel3 γ₀ (τ := tau2 T) hT.2)
@@ -129,10 +129,10 @@ theorem action_components_of_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 
   rw [X.arithmetic_action_eq_model_coordinates h e hT]
   exact ⟨hNOneLeCapacity, hSecondBound, hThirdBound⟩
 
-theorem coord_action_of_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) (b.map Int.cast) c) (hT : T ∈ siegelBlockMatrices g r) (o : UpperIndex r)
+theorem coord_action_of_decomp (h : FixesLowVectors γ) (e : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) (b.map Int.cast) c) (hT : T ∈ siegelBlockMatrices g r) (o : UpperIndex r)
     (k : LayeredIndex g M) : co M (act2 γ.1 T) (o, k) =
-      ex (leftRightDotProduct (b *ᵥ pairSupportIndicator o) / 2 + (symplecticPairing (b *ᵥ pairSupportIndicator o) (finiteIndex k) : ℂ) / M + quadratic_limit_of_bounded_defect (local_rules (realMatrix c)) o / 2) *
-        eval2 M (act2 γ₀.1 (tau2 T)) (toR (intToRat γ₀.1) *ᵥ lowerUnit T *ᵥ normExponent o) k * ex (quadratic_limit_of_bounded_defect (hSignSq T) o / 2) := by
+      ex (leftRightDotProduct (b *ᵥ pairSupportIndicator o) / 2 + (symplecticPairing (b *ᵥ pairSupportIndicator o) (finiteIndex k) : ℂ) / M + quadraticFormValue (local_rules (realMatrix c)) o / 2) *
+        eval2 M (act2 γ₀.1 (tau2 T)) (toR (intToRat γ₀.1) *ᵥ lowerUnit T *ᵥ normExponent o) k * ex (quadraticFormValue (hSignSq T) o / 2) := by
   obtain ⟨p1, p2, hPEq⟩ := X.action_components_of_decomp h e hT
   have e1 : realMatrix (b.map Int.cast) *ᵥ normExponent o = intVecToReal (b *ᵥ pairSupportIndicator o) := (intCast_mulVec5 _ _).symm
   rw [coord_eq_levelTheta_mul_exp (X.arithmeticAction_mem_of_terms h hT), p1, p2, hPEq, add_mulVec, e1, ← mulVec_mulVec, levelTheta_add_integer_shift, quadValue_add, quadValue_real, quadValue_real, add_mulVec,
@@ -150,8 +150,8 @@ theorem exists_coord_permutation_of_fixesLow (hM : 0 < M) (h2 : 2 ∣ M) (h : Fi
     M * (pairSupportIndicator k.1 ⬝ᵥ c *ᵥ pairSupportIndicator k.1), fun T hT => ?_⟩
   obtain ⟨s, hs, H⟩ := H (tau2 T) hT.2
   refine ⟨s, hs, fun ⟨o, k⟩ => ?_⟩
-  have e1 : quadratic_limit_of_bounded_defect (local_rules (realMatrix ((2 : ℚ)⁻¹ • c.map Int.cast))) o = 2⁻¹ * ((pairSupportIndicator o ⬝ᵥ c *ᵥ pairSupportIndicator o : ℤ) : ℂ) := by
-    simp only [quadratic_limit_of_bounded_defect, realPeriodCoords, normExponent, intVecToReal, local_rules, realMatrix, dotProduct, mulVec, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
+  have e1 : quadraticFormValue (local_rules (realMatrix ((2 : ℚ)⁻¹ • c.map Int.cast))) o = 2⁻¹ * ((pairSupportIndicator o ⬝ᵥ c *ᵥ pairSupportIndicator o : ℤ) : ℂ) := by
+    simp only [quadraticFormValue, realPeriodCoords, normExponent, intVecToReal, local_rules, realMatrix, dotProduct, mulVec, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
     push_cast
     simp only [Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
@@ -239,15 +239,15 @@ theorem mono {c₀ : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hG : Good
   obtain ⟨π', ζ', hPiSpec, -, H'⟩ := hG.base.mono γ₀
   obtain ⟨s', hs', es'⟩ := H' (tau2 T) hT.2
   let ρ : Equiv.Perm (LayeredIndex g M) := π.trans π'.symm
-  have h1 : ∀ i, s' ^ (8 * M ^ 2) * bound_of_combined_polynomial_families M (tau2 T) (ρ i) ^ (8 * M ^ 2) =
-      s ^ (8 * M ^ 2) * bound_of_combined_polynomial_families M (tau2 T) i ^ (8 * M ^ 2) := fun i => by
+  have h1 : ∀ i, s' ^ (8 * M ^ 2) * thetaConstantAtLevel M (tau2 T) (ρ i) ^ (8 * M ^ 2) =
+      s ^ (8 * M ^ 2) * thetaConstantAtLevel M (tau2 T) i ^ (8 * M ^ 2) := fun i => by
     have := hSpec59 (none, i)
     rw [coord_none_eq_thetaNull (X.arithmeticAction_mem_of_terms h hT).1, coord_none_eq_thetaNull hT.1, (X.action_components_of_decomp h e hT).1, ← π'.apply_symm_apply (π i), es'] at this
     have := congrArg (· ^ (8 * M ^ 2)) this
     simp only [mul_pow, hPiSpec, hζ, mul_one] at this
     exact this
-  have h2 : ∀ (j : ℕ) i, (s' ^ (8 * M ^ 2)) ^ j * bound_of_combined_polynomial_families M (tau2 T) ((ρ ^ j) i) ^ (8 * M ^ 2) =
-      (s ^ (8 * M ^ 2)) ^ j * bound_of_combined_polynomial_families M (tau2 T) i ^ (8 * M ^ 2) := fun j i => by
+  have h2 : ∀ (j : ℕ) i, (s' ^ (8 * M ^ 2)) ^ j * thetaConstantAtLevel M (tau2 T) ((ρ ^ j) i) ^ (8 * M ^ 2) =
+      (s ^ (8 * M ^ 2)) ^ j * thetaConstantAtLevel M (tau2 T) i ^ (8 * M ^ 2) := fun j i => by
     induction j with
     | zero => simp
     | succ j ih => rw [pow_succ' ρ, Equiv.Perm.mul_apply, pow_succ _ j, mul_assoc, h1, mul_left_comm, ih, pow_succ' _ j,

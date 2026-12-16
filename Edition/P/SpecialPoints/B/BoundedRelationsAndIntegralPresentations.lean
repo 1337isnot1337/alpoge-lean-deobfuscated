@@ -25,7 +25,7 @@ theorem bounded_integrality_mono (h : IsBoundedIntegral m n f) (l : n ≤ R) : I
 theorem model_bound_mono3 (h : FrobeniusNorm m n) (l : n ≤ R) : FrobeniusNorm m R :=
   ⟨h.1.trans l, h.2.1.trans l, h.2.2.1.trans l, h.2.2.2.1.trans l, h.2.2.2.2.1.trans l, predicate_bound_mono h.2.2.2.2.2 l⟩
 theorem model_bound_at_A (h : FrobeniusNorm m R) (j : ℕ) : FrobeniusNorm m (A j R) := model_bound_mono3 h (le_A_of_le j le_rfl)
-theorem mem_iff_exists_aeval : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ↔ ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f := by rw [m.full, Algebra.adjoin_range_eq_range_aeval]; rfl
+theorem mem_iff_exists_aeval : f ∈ T.fixedPoints m.Γ ↔ ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f := by rw [m.full, Algebra.adjoin_range_eq_range_aeval]; rfl
 theorem ignoreExtra {Q : Polynomial T.R} {p : MvPolynomial m.κ AlgNumbers → Prop} (h : ∀ i, ∃ P, p P ∧ Q.coeff i = aeval m.z P) (z : p 0) :
     ∃ q : Polynomial (MvPolynomial m.κ AlgNumbers), q.natDegree ≤ Q.natDegree ∧ (∀ i, p (q.coeff i)) ∧ q.map (aeval m.z : _ →ₐ[AlgNumbers] T.R).toRingHom = Q := by
   choose P a e using h
@@ -90,7 +90,7 @@ theorem exists_finite_fiber_values (h : HasLocalFactorNetwork n m.z f) : ∃ s :
   rw [show (T.ρ g).toAlgHom ∘ m.z = m.z from funext fun i => m.z_mem_invariants i g y] at this
   rw [u, u]
   exact (Eq.congr_left this).trans (map_eq_zero_iff _ (T.ρ g).injective)
-theorem grading_rep (h : HasLocalFactorNetwork n m.z f) : ∃ A, Lattice3.logT m A ∧ f ∈ T.perm_apply_eq_of_fixes_torsion A ∧ A.relIndex m.Γ ∣ n.factorial := by
+theorem grading_rep (h : HasLocalFactorNetwork n m.z f) : ∃ A, Lattice3.logT m A ∧ f ∈ T.fixedPoints A ∧ A.relIndex m.Γ ∣ n.factorial := by
   classical
   obtain ⟨s, a, d, -, e⟩ := exists_finite_fiber_values h
   let φ : m.Γ →* Equiv.Perm s := MonoidHom.toHomPerm ⟨⟨fun g r => ⟨T.ρ g r, (e g g.2 r).2 r.2⟩, funext fun r => Subtype.ext (by simp; rfl)⟩,
@@ -142,7 +142,7 @@ theorem bounded_joint_coordinate_range : coeffBound2 (A 25 R) (· ∈ Set.range 
       (fun k => aeval_X _ _) (by simpa using ((m.periodPoints2 _).1 ⟨x, y.symm⟩).1)
   exact ⟨x', Prod.ext (funext fun i => by simpa [hCrossIntegral] using (e (X (.inl i))).symm) (funext fun i => by simpa using (e (X (.inr i))).symm)⟩
 end
-theorem exists_bounded_invariant_polynomial (r : HasLocalFactorNetwork R m.z f) (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) :
+theorem exists_bounded_invariant_polynomial (r : HasLocalFactorNetwork R m.z f) (a : f ∈ T.fixedPoints m.Γ) :
     ∃ P : MvPolynomial m.κ AlgNumbers, productCoeff (A 46 R) P ∧ f = aeval m.z P ∧ ∀ j, T.extendedDegree j f → P.IsHomogeneous j := by
   have b := h.1
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨h.2.1⟩

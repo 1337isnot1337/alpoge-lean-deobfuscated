@@ -134,7 +134,7 @@ theorem exists_homogeneous_common_denominator {π : Matrix (Fin (T.n + 1)) m.κ 
   exact ⟨D', a, a', fun j b u v => (c b v).elim (exists_homogeneous_numerator2 m V r hr _ D' (a ▸ hD) j b u)⟩
 
 theorem exists_common_fixing_subgroup (R : ℕ) (E : Finset T.R) (h : ∀ f ∈ E, IsBoundedIntegral m R f) :
-    ∃ A, Lattice3.logT m A ∧ (∀ f ∈ E, f ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ A.relIndex m.Γ ∣ R.factorial ^ E.card := by
+    ∃ A, Lattice3.logT m A ∧ (∀ f ∈ E, f ∈ T.fixedPoints A) ∧ A.relIndex m.Γ ∣ R.factorial ^ E.card := by
   classical
   choose Q cartanForm_map_one complement_mul_add theta_structure_properties hMinpoly4 using fun f : E => h f f.2
   have r : ∀ f a, a ∈ (Q f).roots.toFinset ↔ (Q f).eval a = 0 := fun f a =>
@@ -150,7 +150,7 @@ theorem exists_common_fixing_subgroup (R : ℕ) (E : Finset T.R) (h : ∀ f ∈ 
       mul_smul g g' a := Subtype.ext (rho_mul_apply g.1 g'.1 a.1) }
   let φ := Pi.monoidHom fun f => MulAction.toPermHom m.Γ (Q f).roots.toFinset
   have k : (φ.ker.map m.Γ.subtype).subgroupOf m.Γ = φ.ker := Subgroup.comap_map_eq_self_of_injective Subtype.val_injective _
-  obtain ⟨C, c1, c2, finiteness_branch_of_auxiliary_results⟩ : ∃ C ∈ T.Op, C ≤ m.Γ ∧ ∀ a ∈ Finset.univ.biUnion fun f => (Q f).roots.toFinset, a ∈ T.perm_apply_eq_of_fixes_torsion C := by
+  obtain ⟨C, c1, c2, finiteness_branch_of_auxiliary_results⟩ : ∃ C ∈ T.Op, C ≤ m.Γ ∧ ∀ a ∈ Finset.univ.biUnion fun f => (Q f).roots.toFinset, a ∈ T.fixedPoints C := by
     generalize (Finset.univ.biUnion fun f => (Q f).roots.toFinset) = s
     induction s using Finset.induction_on with
     | empty => exact ⟨_, m.op.1, le_rfl, by simp⟩

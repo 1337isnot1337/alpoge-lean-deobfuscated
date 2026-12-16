@@ -58,9 +58,9 @@ theorem exists_subgroup_reduction (G : GeometricAndArithmeticHypotheses) (l : au
     ∃ γ : SubFamily (g + r), FixesLowVectors γ ∧ JordanSl2Decomposition (act2 γ.1 T) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 γ.1 T) :=
   (MixedShimura2.hCoordBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds hT).imp fun _ a => ⟨a.1, a.2, a.2.1, integralChange_mono_const (inv_E_pos hR)
     (one_div_le_one_div_of_le (by unfold Siegel2.N.reduce2; positivity) (Nat.cast_le.2 (dimension_constant_le_E_one hR h))) ((prod_pow_bounds g).2 _ a.2.2.1), a.2.2.2⟩
-theorem counts_lt {n : ℕ} (U : Set (MatrixFamily n ℂ)) (T : CoordinateFamily n) : exists_lift_embedding U T < 4 * (n * n) + 1 ∧ prod_mul_pow_eq_prod_updates U T < 4 * (n * n) + 1 := by
+theorem counts_lt {n : ℕ} (U : Set (MatrixFamily n ℂ)) (T : CoordinateFamily n) : exists_lift_embedding U T < 4 * (n * n) + 1 ∧ periodGraphPairRank U T < 4 * (n * n) + 1 := by
   have hFinrankLeNSq : exists_lift_embedding U T ≤ n * n := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix])
-  have r1 : prod_mul_pow_eq_prod_updates U T ≤ 4 * (n * n) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
+  have r1 : periodGraphPairRank U T ≤ 4 * (n * n) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
   omega
 theorem add_le_mul2 {R N : ℕ} (h : 1 ≤ N) : N + R ≤ (1 + R) * N := by nlinarith
 theorem pow_bound (R m : ℕ) {N : ℕ} (h : 1 ≤ N) : ((1 + R) * N + 2) ^ m ≤ ((R + 3) * N) ^ (m + 1) :=
@@ -126,7 +126,7 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
     obtain ⟨H, _, d1, d2, -⟩ := a2 𝔥 T N a b c
     exact ⟨H, fun k i j => (d1 k i j).1, d2⟩
   obtain ⟨B, eB⟩ : ∃ B, B = 4 * ((g₁ + g + (r₁ + r)) * (g₁ + g + (r₁ + r))) + 1 := ⟨_, rfl⟩
-  have hB : ∀ U (T : CoordinateFamily (g₁ + g + (r₁ + r))), exists_lift_embedding U T < B ∧ prod_mul_pow_eq_prod_updates U T < B := eB ▸ counts_lt
+  have hB : ∀ U (T : CoordinateFamily (g₁ + g + (r₁ + r))), exists_lift_embedding U T < B ∧ periodGraphPairRank U T < B := eB ▸ counts_lt
   have hFixesLowVectors : ∀ γ : Γ.filter FixesLowVectors, FixesLowVectors γ.1 := fun γ => (Finset.mem_filter.1 γ.2).2
   choose Z hZSpec18 hDataZ using fun (γ : Γ.filter FixesLowVectors) (o : UpperIndex r → LayeredIndex g M) => exists_transformed_degree_four_mul G l X lv.1 hd hGoodSpec (Z₀ o) (hFixesLowVectors γ)
   obtain ⟨γ₁, r1, -, r2⟩ := exists_subgroup_reduction G l prod_pow_bounds hR (gg.trans hgLeR) hs'
@@ -149,14 +149,14 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
   obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover (β := (Γ.filter FixesLowVectors × (UpperIndex r → LayeredIndex g M)) × Fin B × Fin B) (fun _ => (K : ℝ)) (fun x p => ∃ q ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
       (JordanSl2Decomposition (act2 x.1.1.1.1 q) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 x.1.1.1.1 q)) ∧ act2 x.1.1.1.1 q ∈ act2 x.1.1.1.1 '' V ∩ (Z x.1.1 x.1.2).Z ∧
       D.complexDimension2 (D.toFamily2 (act2 x.1.1.1.1 q)) = n ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) ∧ SizeAtMost2 𝔥 ((1 + R) * N) ∧
-        exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.1 ∧ prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.2 ∧
+        exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.1 ∧ periodGraphPairRank (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.2 ∧
         ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal (act2 γ₁.1 s) T) → T ∈ D.toFamily2 (act2 x.1.1.1.1 q)) (fun p hp => by
     obtain ⟨a1, a2, 𝔥, a3, hPointConstraint, hPointSpec⟩ := h1 p hp
     have m := subset_of_closed6 hV a1
     choose o ho using (hGoodSpec.off p m).2
     obtain ⟨hMemImp, -, -, _, -, hGramSpec⟩ := s2 _ p (dvd_of_hat_eq_zero o p m ho)
     obtain ⟨-, n1, -, neg_one_zpow_mul_self3⟩ := ((l.hMatrixInput g r).2.2 p m).2.2.2.2.2 𝔲 D.symm
-    obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, q ∈ (Z₀ o).Z :=
+    obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ lieLocus (modular_uniform_below_budget g 𝔲) p, q ∈ (Z₀ o).Z :=
       ⟨_, neg_one_zpow_mul_self3.ge ⟨_, (hGramSpec.self_of_nhdsWithin m).1, rfl⟩, (hGramSpec.self_of_nhdsWithin m).2⟩
     obtain ⟨γ, g1, g2⟩ := exists_subgroup_reduction G l prod_pow_bounds hR hgLeR hqMemFiber.1
     obtain ⟨γ', hGammaMem, hGammaFixes, hSizeBound⟩ := hΓ γ g1

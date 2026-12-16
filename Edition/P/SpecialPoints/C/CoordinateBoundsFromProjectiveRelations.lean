@@ -49,7 +49,7 @@ theorem norm2 (lv : PureShimura2.F.CanonicalHeights2) : ∀ γ ∈ D.level2 1, �
   refine Finset.dvd_sum fun _ _ => Dvd.dvd.mul_right ?_ _
   rw [mul_apply]; exact Finset.dvd_sum fun _ _ => (c _ _).mul_left _
 theorem cast_val_of_dvd (lv : PureShimura2.F.CanonicalHeights2) (finiteIndex : ComponentBoundsTransfer) (ho : HolomorphicFunctionAxioms) (hOrderAux : AutomorphicClosedSetCriterion) (M0 : 0 < M) {𝓕} (n : Siegel2.F.NoetherianClosedSystem D.X 𝓕)
-    (cl : ∀ W, Siegel2.F.Closed2 D.X 𝓕 W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card (D.level2 M) W = W) (l : D.level2 M ≤ Γ) (a : Γ ≤ D.level2 1) :
+    (cl : ∀ W, Siegel2.F.Closed2 D.X 𝓕 W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ orbitSet (D.level2 M) W = W) (l : D.level2 M ≤ Γ) (a : Γ ≤ D.level2 1) :
     PeriodRepresentation (fun γ : Γ => act2 γ.1) ((D.level2 M).subgroupOf Γ) D.X 𝓕 (adjugateTracePairing D Γ) :=
   ⟨fun x u => ⟨PrimeFiltrationFamily.arithmeticAction_one_apply x, fun γ _ => ⟨arithmeticAction_mem_of_terms lv (a γ.2) u, fun _ _ => PrimeFiltrationFamily.arithmeticAction_mul_apply _ _ x⟩⟩,
     ⟨fun z => ((finiteIndex D).1 M M0).2.index_ne_zero (Subgroup.relIndex_eq_zero_of_le_right a z)⟩, n.empty, n.union, fun W h γ => by
@@ -63,7 +63,7 @@ theorem cast_val_of_dvd (lv : PureShimura2.F.CanonicalHeights2) (finiteIndex : C
       rw [saturation_eq_orbitSet]
       exact and_congr_left fun e => ((cl W).trans (and_iff_left (orbit_eq_saturation.2 fun γ u => orbit_eq_saturation.1 e γ (l u)))).symm)⟩
 theorem orbit_bound_of_canonical_heights (lv : PureShimura2.F.CanonicalHeights2) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (l : D.level2 M ≤ Γ) {PP c} {b ω : ℝ} (re : fundamentalDomainReach D M PP c) (hReps2 : ∀ P ∈ PP, projectionEntryBound D P c b)
-    {S N} (h : hasComplexity D M S N) (o : b * N ^ 2 ≤ ω) : ComplexityAtMost2 D.L D.y₀ Γ ω (relfinrank_bounds_of_orbit_card Γ S) := by
+    {S N} (h : hasComplexity D M S N) (o : b * N ^ 2 ≤ ω) : ComplexityAtMost2 D.L D.y₀ Γ ω (orbitSet Γ S) := by
   obtain ⟨U, y, a, d, rfl⟩ := h
   obtain ⟨γ, g, P, hP, r⟩ := re y a.1
   obtain ⟨n, e, -⟩ := PrimeFiltrationFamily.translateWitt lv map_arithmeticAction2 (isAut_unipotent_real lv g) (PrimeFiltrationFamily.compatible_of_admissible a)
@@ -82,7 +82,7 @@ theorem orbit_bound_of_canonical_heights (lv : PureShimura2.F.CanonicalHeights2)
       simp only [s, smul_comm (x _), ← Finset.smul_sum, ← pi_eq_sum_univ'], ← Finset.sum_sub_distrib, sum_dotProduct]
     exact Finset.sum_eq_zero fun j _ => by rw [← smul_sub, smul_dotProduct, (v2 _).2 z u, smul_zero]
   subst this
-  refine ⟨_, ?_, n.2.1, (orbit_is_invariant_family l _).trans (.trans (Set.Subset.antisymm ?_ ?_) (congrArg (relfinrank_bounds_of_orbit_card Γ) e))⟩
+  refine ⟨_, ?_, n.2.1, (orbit_is_invariant_family l _).trans (.trans (Set.Subset.antisymm ?_ ?_) (congrArg (orbitSet Γ) e))⟩
   · rintro _ ⟨j, rfl⟩ i
     simpa using (v1 i j).trans o
   · rintro _ ⟨δ, h, x, b, rfl⟩

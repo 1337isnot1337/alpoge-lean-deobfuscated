@@ -139,7 +139,7 @@ lemma cut_out_coordinate_fiber_sum (h0 : TrueBranchIndependent A) (h1 : HasSpars
     (ν : IsPlaneNorm J CodeBit x → F)
     (h : Bool) : CutOutInWeight2 (Sum.elim (fun _ => false) fun q : Bool × J × BlockCoordinate x w => q.1 == h)
       (card J * (x * w) + 3 * card J * w + (x + 2) * γ +
-        ∑ κ, auxiliary_structure_of_components x w fun j => ν (.inr (.inl ((h, κ), j))))
+        ∑ κ, transferWeightOffset x w fun j => ν (.inr (.inl ((h, κ), j))))
       fun z : BaseInputIndex J CodeBit x w → F => ∑ a₁, ∑ a₂,
         indicator2 ((fun q => Sum.elim (Sum.elim z a₁) a₂ (selectedCoordinate q)) = ν) *
         (combinedStageValue A paddedTensor (Sum.elim (Sum.elim z a₁) a₂) *

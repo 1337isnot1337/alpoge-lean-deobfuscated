@@ -116,7 +116,7 @@ theorem contract2 : SplitDataTransportReduction := by
     obtain ⟨-, -, β, -, e1, -⟩ := id hTheta.1
     induction i with
     | zero => rwa [pow_zero, Matrix.mul_one]
-    | succ i ih => exact (((red.2.1 _ _).2 ih).2.1 ⟨y, _, E * normProduct.criterion_of_coordinate_denominators β⟩ (.inr ⟨N, hNCoprimeP, θ, hTheta.1, θy.symm, by simp [pow_succ'],
+    | succ i ih => exact (((red.2.1 _ _).2 ih).2.1 ⟨y, _, E * normProduct.ratMatrixToComplex β⟩ (.inr ⟨N, hNCoprimeP, θ, hTheta.1, θy.symm, by simp [pow_succ'],
         by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, e1, rat_cast_single_one, Matrix.mul_one]⟩)).eventual_base_mem E
   obtain ⟨thetaLift, hEqOn⟩ := hRatAux _ (inner_frame_apply_eq_matrix_sum _ hThetaMem).2 (hThetaPowersRelated cFrame)
   obtain ⟨-, -, -, thetaExponent, hThetaAux, -, hPoint⟩ := (rat _ _ hEqOn).2 (Commute.pow_left hGammaAux.symm cFrame)

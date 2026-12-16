@@ -15,7 +15,7 @@ namespace PureShimura2.hDivMulLe.GradedRelations
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
-open HasLocalProductExpansion (dist_sq_le_of_segment IntegralOverCoordinates AutomorphyHypothesis)
+open HasLocalProductExpansion (weightedScalingOrbit IntegralOverCoordinates AutomorphyHypothesis)
 variable {D : Datum2} {κ : Type}
 
 theorem co (z : κ → ℂ) (P : MvPolynomial κ ℂ) (d : ℕ) :
@@ -117,7 +117,7 @@ theorem exists_algebraic_dependence (hDistLe6 : ThetaBaseExistence) (con : HasLo
   obtain ⟨T, t1, t2⟩ := B.model.ratIndicator _ base_point_mem_domain
   obtain ⟨j₀, hNe⟩ := Function.ne_iff.1 (B.model.ne _ base_point_mem_domain)
   have N : D.TorsionMatrixCompatibility ⊤ D.y₀ := ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
-  let S := dist_sq_le_of_segment (Sum.elim (Sum.elim (fun _ => a) fun _ : Unit => w * k) fun _ => w)
+  let S := weightedScalingOrbit (Sum.elim (Sum.elim (fun _ => a) fun _ : Unit => w * k) fun _ => w)
     (fun y => Sum.elim (Sum.elim (θ y) fun _ => f y) (z y)) D.X
   let ι : Fin r → (Fin r ⊕ Unit) ⊕ κ := fun j => .inl (.inl j)
   have p : (vanishingIdeal ℂ S).IsPrime := HasLocalProductExpansion.vanishingIdeal_isPrime2 _ (by

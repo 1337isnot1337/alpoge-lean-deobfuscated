@@ -16,6 +16,6 @@ namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 def GaloisTorusConsequence : Prop := boundedFiberWitnesses → TermModelForAllData → GaloisEquivThetaRatios → FrameStabilizerApproximation
 end PureShimura2.hCoordBounds.coordDiff

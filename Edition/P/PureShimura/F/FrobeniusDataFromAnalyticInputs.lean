@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.Witness
 open Matrix TriBits K A
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' M'' : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q : CoordinateFamily e} {α : SquareMatrix D.n ℚ} {η : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
   {a : GaussianRayAgreement e.w C e.s M} {b : GaussianRayAgreement e.w C e.s M'} {c c' : GaussianRayAgreement e.w C e.s 3} {h h' : SquareMatrix e.s.N ℂ} {φ : b.R →+* a.R} {Γ : SquareMatrix e.s.N a.R}
 theorem frobeniusData_of_inputs (ty : ParallelTransportUnique) (nat : TransportCompatibleWithPullback) (hgZero2 : GaugeNormalFormUnique) (fb : FrobeniusStructureUnique) (idealUnit : FiniteGrowthAlgebra.automorphismDecompStatement) (output : boundedFiberWitnesses) (red : IsogenyRelationAxioms) : forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 12)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => StructuralHypotheses e := fun D C g s => by

@@ -51,7 +51,7 @@ theorem exists_disjoint_support_swaps {N₀ : ℕ} [NeZero N₀] (hN₀ : Nat.Co
       (∀ j < G.N, (∀ k < G.n, rename2 (g j) (G.X k) = fun ω => shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.modulus5 j ω))) ∧
         rename2 (g j) G.Z = G.baseCondition3 j) ∧
       Uniform2 (fun ω (j : Fin G.N) => Y j ω) ∧
-      ∀ j < G.N, prob (fun ω => rename2 (g j) (fun ω => coordReduce b N₀ (G.hundred_le_lam 0 ω)) ω ≠ Y j ω) ≤
+      ∀ j < G.N, prob (fun ω => rename2 (g j) (fun ω => coordReduce b N₀ (G.largeRecursionAtLevel 0 ω)) ω ≠ Y j ω) ≤
         (G.n : ℝ) / G.u + G.N * c ^ 2 * A * N₀ / G.M 0 := by
   have hg : ∀ j : ℕ, ∃ g : RenamingGroup, j < G.N →
       (∀ k < G.n, rename2 g (G.X k) = fun ω => shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.modulus5 j ω))) ∧
@@ -133,7 +133,7 @@ theorem exists_disjoint_support_swaps {N₀ : ℕ} [NeZero N₀] (hN₀ : Nat.Co
     funext ω j
     simp only [dif_pos j.2]
   · intro j hj
-    have hbound : prob (fun ω => rename2 (g j) (fun ω => coordReduce b N₀ (G.hundred_le_lam 0 ω)) ω ≠
+    have hbound : prob (fun ω => rename2 (g j) (fun ω => coordReduce b N₀ (G.largeRecursionAtLevel 0 ω)) ω ≠
         (if h : j < G.N then E ω ⟨j, h⟩ else 0)) ≤
         prob (fun ω => ∃ k ∈ Finset.range G.n, lift2 b (shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.modulus5 j ω))) ≠
           lift2 b (G.X k ω) + G.piSuffixProd k * lift2 b (G.modulus5 j ω)) + prob (fun ω => E ω ≠ κ (T ω)) := by
@@ -155,7 +155,7 @@ theorem exists_disjoint_support_swaps {N₀ : ℕ} [NeZero N₀] (hN₀ : Nat.Co
         unfold ChainGluingData.totalLift
         rw [Finset.sum_mul]
       rw [not_ne_iff]
-      show coordReduce b N₀ (G.hundred_le_lam 0 ((g j).1.symm ω)) = coordReduce b N₀ (lift2 b (DisjointSwapHelpers.top G j ω))
+      show coordReduce b N₀ (G.largeRecursionAtLevel 0 ((g j).1.symm ω)) = coordReduce b N₀ (lift2 b (DisjointSwapHelpers.top G j ω))
       rw [DisjointSwapHelpers.initial_eq_lift_reduce_lam_add G, hsum]
       rfl
     refine hbound.trans (add_le_add ?_ ?_)

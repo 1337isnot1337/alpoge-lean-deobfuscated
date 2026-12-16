@@ -98,7 +98,7 @@ private theorem exists_disjoint_eval_primes_with_log_bounds (hc : IsCoprime p.1 
       (∀ ℓ ∈ 𝔓 v, ((ℓ : ℕ) : ℤ) ∣ E.u v p) ∧
       Real.log |(E.u v p : ℝ)| - k * (2 * Real.log (2 * E.H)) ≤ primeLogWeight (𝔓 v) (E.u v p) ∧
       ∀ y z, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) y z ≤
-        A.auxiliary_structure_of_components (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
+        A.valuationPairingSum (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
   classical
   obtain ⟨𝔓, 𝔔, hd, h⟩ := IntegralEvaluation.exists_disjoint_prime_factor_split (IntegralEvaluation.u_ne_zero_of_adapted E hp)
     (mul_nonneg zero_le_two (log_two_mul_nat_nonneg E.H)) (pairwise_common_divisor_bound E hc)
@@ -117,7 +117,7 @@ private theorem exists_disjoint_eval_primes_with_log_bounds (hc : IsCoprime p.1 
 variable {d C} in
 private theorem AdjustedSectionDegreeBound.adjustedDegree_lower_at_twice_radius (h : d.AdjustedSectionDegreeBound C) (ν : LocalPointData A) :
     -∑ v, d.adjustedD ν (E.z v) - 4 * C * (E.degree2 ^ 2 * Real.log (2 * E.H) + E.degree2 ^ 2 * Real.log (2 * E.degree2)) ≤
-      d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) := by
+      d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) := by
   refine le_of_eq_of_le ?_ (h E ν _ le_rfl)
   rw [Finset.sum_neg_distrib, Nat.cast_mul, Nat.cast_two]
   rcases totalRadius_zero_or_lower_bounds E with h₀ | ⟨hR, hH⟩
@@ -198,7 +198,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.local_bounds_of_section_and_prim
     rw [hR, degree2, Nat.cast_mul] at this
     linarith
   have hSumLe : ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) := by
+      ∑ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) := by
     refine (Finset.sum_le_sum fun v _ => ((share v).2.2 _ _).trans (add_le_add_right
       (mul_le_mul_of_nonneg_left (hProdLe v) (by positivity)) _)).trans_eq ?_
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

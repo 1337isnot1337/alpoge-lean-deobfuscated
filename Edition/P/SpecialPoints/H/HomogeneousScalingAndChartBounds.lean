@@ -64,9 +64,9 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
     refine ⟨(hActionCondition y hy).1, scaleFactor5.ChartVectorFieldCalculus.automorphyFactor_ne_zero2 ch idealUnit hy hOneLeZ2 (hActionCondition y hy), ?_⟩
     rw [basisThreePointLimit, basisThreePointLimit, wf.2 γ g y hy, show θ (act2 γ y) (J 0) = _ from (hCoordForm (J 0)).2 γ g y hy, EntrywiseAnalyticAt.domainActionMatrix]; ring
   have mv : ∀ γ ∈ D.level2 M, ∃ z, (∀ v ∈ s.U, K.cd (act2 γ (K.pt v)) ∈ s.U ∧ ((EntrywiseAnalyticAt.domainActionMatrix D γ - 1) ^ 3 = 0 → z = EntrywiseAnalyticAt.domainActionMatrix D γ) ∧
-      zetaD K (encoding_of_combined_input K θ J) e (K.cd (act2 γ (K.pt v))) = z * zetaD K (encoding_of_combined_input K θ J) e v ∧
-      secondDerivData K (encoding_of_combined_input K θ J) e Ψ (K.cd (act2 γ (K.pt v))) * z = secondDerivData K (encoding_of_combined_input K θ J) e Ψ v ∧ zᵀ * killingMatrix2 D.L ℂ * z = killingMatrix2 D.L ℂ) ∧
-      ∀ v ∈ s.U, ∀ q, SampleDomain K (encoding_of_combined_input K θ J) e Ψ (K.cd (act2 γ (K.pt v))) q = SampleDomain K (encoding_of_combined_input K θ J) e Ψ v q := fun γ g => by
+      zetaD K (chartComponentQuotient K θ J) e (K.cd (act2 γ (K.pt v))) = z * zetaD K (chartComponentQuotient K θ J) e v ∧
+      secondDerivData K (chartComponentQuotient K θ J) e Ψ (K.cd (act2 γ (K.pt v))) * z = secondDerivData K (chartComponentQuotient K θ J) e Ψ v ∧ zᵀ * killingMatrix2 D.L ℂ * z = killingMatrix2 D.L ℂ) ∧
+      ∀ v ∈ s.U, ∀ q, SampleDomain K (chartComponentQuotient K θ J) e Ψ (K.cd (act2 γ (K.pt v))) q = SampleDomain K (chartComponentQuotient K θ J) e Ψ v q := fun γ g => by
     have a := FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence g
     have hOneLeZ2 := (EntrywiseAnalyticAt.P.integral_automorph_props a).1
     have u := mul_nonsing_inv _ hOneLeZ2.1
@@ -76,12 +76,12 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
     have hThetaRatioInvariant : ∀ q : Fin K.N, ∀ x ∈ D.X, θ (act2 γ x) (J q.succ) / θ (act2 γ x) (J 0) = θ x (J q.succ) / θ x (J 0) := fun q x hx => by
       rw [show θ (act2 γ x) (J 0) = _ from (hCoordForm _).2 γ g x hx, show θ (act2 γ x) (J q.succ) = _ from (hCoordForm _).2 γ g x hx]
       exact mul_div_mul_left _ _ (pow_ne_zero _ (hLimitTransform γ g x hx).2.1)
-    have δ := fun v (hWitness : v ∈ s.U) => @normalized_derivative_equivariant D K (encoding_of_combined_input K θ J) v _ (K.holomorphic γ a v ((U v).1 hWitness).1).differentiableAt
+    have δ := fun v (hWitness : v ∈ s.U) => @normalized_derivative_equivariant D K (chartComponentQuotient K θ J) v _ (K.holomorphic γ a v ((U v).1 hWitness).1).differentiableAt
       (fun q => ((ht q).hAnalytic2 _ (hActionMemU v hWitness)).differentiableAt) (by
         filter_upwards [K.op.1.mem_nhds ((U v).1 hWitness).1] with w hw q
         have hx := (K.bij.1 w hw).1
-        rw [encoding_of_combined_input, (K.bij.2 _ (hLimitTransform γ g _ hx).1).2.1, hThetaRatioInvariant q _ hx, encoding_of_combined_input]) (nz v hWitness) (nz _ (hActionMemU v hWitness))
-    have hMatrixEquivariant : ∀ v ∈ s.U, transformedJacobianFrame K (encoding_of_combined_input K θ J) (K.cd (act2 γ (K.pt v))) = EntrywiseAnalyticAt.domainActionMatrix D γ * transformedJacobianFrame K (encoding_of_combined_input K θ J) v := fun v hWitness =>
+        rw [chartComponentQuotient, (K.bij.2 _ (hLimitTransform γ g _ hx).1).2.1, hThetaRatioInvariant q _ hx, chartComponentQuotient]) (nz v hWitness) (nz _ (hActionMemU v hWitness))
+    have hMatrixEquivariant : ∀ v ∈ s.U, transformedJacobianFrame K (chartComponentQuotient K θ J) (K.cd (act2 γ (K.pt v))) = EntrywiseAnalyticAt.domainActionMatrix D γ * transformedJacobianFrame K (chartComponentQuotient K θ J) v := fun v hWitness =>
       frame_equivariant_under_gamma K idealUnit hcLe2 (τ := fun q y => θ y (J q.succ) / θ y (J 0)) a hThetaRatioInvariant ((U v).1 hWitness).1 (fun q => (ht q).hAnalytic2 v hWitness) fun q => (ht q).hAnalytic2 _ (hActionMemU v hWitness)
     have hActionRelation := fun v (hWitness : v ∈ s.U) => rel K m (P v hWitness) (P _ (hActionMemU v hWitness)) hOneLeZ2.2 u (by
       rw [mul_mul_of_mul_eq (transport_mul_proj_eq K).1, mul_mul_of_mul_eq (transport_mul_proj_eq K).1, Matrix.mul_assoc, Matrix.mul_assoc]; exact hMatrixEquivariant v hWitness) (by
@@ -142,10 +142,10 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
     rw [mul_assoc] at c
     simp only [a, transpose_mul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (killingMatrix2 D.L ℂ), mul_mul_of_mul_eq c] :
-      (zetaD K (encoding_of_combined_input K θ J) e (K.cd (act2 γ (K.pt v))))ᵀ * killingMatrix2 D.L ℂ * zetaD K (encoding_of_combined_input K θ J) e (K.cd (act2 γ (K.pt v))) =
-        (zetaD K (encoding_of_combined_input K θ J) e v)ᵀ * killingMatrix2 D.L ℂ * zetaD K (encoding_of_combined_input K θ J) e v) i) j
+      (zetaD K (chartComponentQuotient K θ J) e (K.cd (act2 γ (K.pt v))))ᵀ * killingMatrix2 D.L ℂ * zetaD K (chartComponentQuotient K θ J) e (K.cd (act2 γ (K.pt v))) =
+        (zetaD K (chartComponentQuotient K θ J) e v)ᵀ * killingMatrix2 D.L ℂ * zetaD K (chartComponentQuotient K θ J) e v) i) j
   let σ := (Fintype.equivFin (smallCols K.N ⊕ Fin D.n)).symm
-  refine ⟨_, fun y => (zetaD K (encoding_of_combined_input K θ J) e (K.cd y)).submatrix id σ, fun y => (secondDerivData K (encoding_of_combined_input K θ J) e Ψ (K.cd y)).submatrix σ id,
+  refine ⟨_, fun y => (zetaD K (chartComponentQuotient K θ J) e (K.cd y)).submatrix id σ, fun y => (secondDerivData K (chartComponentQuotient K θ J) e Ψ (K.cd y)).submatrix σ id,
     (LogarithmicSupports K).submatrix σ σ, (WeightedSlTwoNormEstimate K).submatrix σ id, ⟨?_, fun y h i j => ⟨(hCoordPullback _ (cG i (σ j)) y h).1, (hCoordPullback _ (hMapCondition (σ j) i) y h).1⟩⟩,
     fun γ g u y h => ?_, fun y h => ⟨?_, congrArg (·.submatrix σ id) (weighted_rows_mul_conj_proj K), fun v => ?_, fun v => ?_⟩,
     ⟨fun l => of fun i j => ∑ q with (J q.succ).succ = l, Ω q (σ i) (σ j), fun l i j => totalDegree_finsetSum_le
@@ -170,17 +170,17 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
     have hWitness := hThetaWNeZeroMemU _ h
     have hHasDerivAt := (exists_tangent_curve K (e1.mono fun _ => And.left) e2).hasDerivAt
     generalize deriv (fun u => K.cd (β u)) 0 = d at hHasDerivAt
-    have dt : ∀ q : Fin K.N, deriv (fun u => hOrderAux K (k + 1) θ J (β u) (J q.succ).succ) 0 = (base_scale_input (encoding_of_combined_input K θ J) (K.cd (β 0)) *ᵥ d) q :=
+    have dt : ∀ q : Fin K.N, deriv (fun u => hOrderAux K (k + 1) θ J (β u) (J q.succ).succ) 0 = (base_scale_input (chartComponentQuotient K θ J) (K.cd (β 0)) *ᵥ d) q :=
       fun q => by
         rw [← fderiv_eq_jacobian_mulVec, ← (((ht q).hAnalytic2 _ hWitness).differentiableAt.hasFDerivAt.comp_hasDerivAt 0 hHasDerivAt).deriv]
         refine EventuallyEq.deriv_eq (e1.mono fun u hu => ?_)
-        show _ = encoding_of_combined_input K θ J q (K.cd (β u))
-        rw [encoding_of_combined_input, (K.bij.2 _ hu.1).2.1]; rfl
+        show _ = chartComponentQuotient K θ J q (K.cd (β u))
+        rw [chartComponentQuotient, (K.bij.2 _ hu.1).2.1]; rfl
     have scaleChain : (∑ l, deriv (fun u => hOrderAux K (k + 1) θ J (β u) l) 0 • (of fun i j => ∑ q with (J q.succ).succ = l,
         Ω q (σ i) (σ j)).map (eval (hOrderAux K (k + 1) θ J (β 0)))) =
-        (secondDerivData K (encoding_of_combined_input K θ J) e Ψ (K.cd (β 0)) * hNoPrimeFactor (zetaD K (encoding_of_combined_input K θ J) e) (K.cd (β 0)) d).submatrix σ σ := by
-      have hDerivativeSum : hNoPrimeFactor (zetaD K (encoding_of_combined_input K θ J) e) (K.cd (β 0)) d = ∑ q, (base_scale_input (encoding_of_combined_input K θ J) (K.cd (β 0)) *ᵥ d) q •
-          hNoPrimeFactor (zetaD K (encoding_of_combined_input K θ J) e) (K.cd (β 0)) ((base_scale_input (encoding_of_combined_input K θ J) (K.cd (β 0)))⁻¹ᵀ q) := by
+        (secondDerivData K (chartComponentQuotient K θ J) e Ψ (K.cd (β 0)) * hNoPrimeFactor (zetaD K (chartComponentQuotient K θ J) e) (K.cd (β 0)) d).submatrix σ σ := by
+      have hDerivativeSum : hNoPrimeFactor (zetaD K (chartComponentQuotient K θ J) e) (K.cd (β 0)) d = ∑ q, (base_scale_input (chartComponentQuotient K θ J) (K.cd (β 0)) *ᵥ d) q •
+          hNoPrimeFactor (zetaD K (chartComponentQuotient K θ J) e) (K.cd (β 0)) ((base_scale_input (chartComponentQuotient K θ J) (K.cd (β 0)))⁻¹ᵀ q) := by
         ext i j
         conv_lhs => rw [← one_mulVec d, ← nonsing_inv_mul _ (nz _ hWitness).isUnit, ← mulVec_mulVec, mulVec_eq_sum]
         simp only [hNoPrimeFactor, of_apply, map_sum, Matrix.sum_apply, op_smul_eq_smul, map_smul, Matrix.smul_apply]
@@ -192,7 +192,7 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
       refine Finset.sum_congr rfl fun q hq => ?_
       rw [← (Finset.mem_filter.1 hq).2, dt, ← hOmegaEq4 q _ _ _ h, Matrix.mul_smul]; rfl
     refine ((cG.complexDimension2 hWitness i (σ j)).hasFDerivAt.comp_hasDerivAt 0 hHasDerivAt).deriv.trans (Eq.symm ?_)
-    refine (congrArg (fun X : weights5 _ => ((zetaD K (encoding_of_combined_input K θ J) e (K.cd (β 0))).submatrix id σ * X : scaleFactor7 _ _) i j) scaleChain).trans ?_
+    refine (congrArg (fun X : weights5 _ => ((zetaD K (chartComponentQuotient K θ J) e (K.cd (β 0))).submatrix id σ * X : scaleFactor7 _ _) i j) scaleChain).trans ?_
     beta_reduce
     rw [submatrix_mul_equiv, mul_mul_of_mul_eq (show zetaD K _ e _ * secondDerivData K _ e Ψ _ = 1 from one2 K m (P _ hWitness)), Matrix.one_mul]; rfl
 

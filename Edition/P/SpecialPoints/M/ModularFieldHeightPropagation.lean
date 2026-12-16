@@ -11,11 +11,11 @@ noncomputable section
 namespace PureShimuraBounds2.M
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3
 variable (F : ℕ → ℕ)
-def DiscreteValueAndLogHeightBounds : Prop := ForAllBoundedModels fun T m R => ∀ (ξ x : T.X) (g h : T.R), GeneralPosition2 ξ → h ∈ T.perm_apply_eq_of_fixes_torsion m.Γ → T.ev x h ≠ 0 →
+def DiscreteValueAndLogHeightBounds : Prop := ForAllBoundedModels fun T m R => ∀ (ξ x : T.X) (g h : T.R), GeneralPosition2 ξ → h ∈ T.fixedPoints m.Γ → T.ev x h ≠ 0 →
   firstRadius ℂ R (hCrossIntegral m ξ) (T.ev ξ g / T.ev ξ h) → firstRadius ℂ (F R) (hCrossIntegral m x) (T.ev x g / T.ev x h)
 def AnalyticRelationPropagation : Prop := ForAllBoundedModels fun T m R => ∀ x I τ f b, HasBoundedAlgCoords m R x → T.ev x (m.z (I 0) * m.J I) ≠ 0 → InputCodeIndex m x I τ → IsBoundedIntegral m R f →
   flagWeightsSatisfy (F R) (MvPowerSeries.coeff (.single b 1) (τ f))
 def IntegralFamilyStabilizerIndexBound : Prop := ∀ (T : AuxiliaryBounds) (m : T.termModel) R (E : Finset T.R), (∀ f ∈ E, IsBoundedIntegral m R f) →
-  ∃ A, Lattice3.logT m A ∧ (∀ f ∈ E, f ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ A.relIndex m.Γ ∣ R.factorial ^ E.card
+  ∃ A, Lattice3.logT m A ∧ (∀ f ∈ E, f ∈ T.fixedPoints A) ∧ A.relIndex m.Γ ∣ R.factorial ^ E.card
 
 end PureShimuraBounds2.M

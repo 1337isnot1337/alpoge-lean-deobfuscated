@@ -64,12 +64,12 @@ def ProjectionPreCommutation : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {
   l ≤ ρ * R → EquivariantPolarFamily q → ∀ E, Uniform2 E → meet2 W l (fun E => ρ • pre R q E) E = pre l (meet2 W l fun E => ρ • q E) E
 
 def DiagonalPartitionIdentity : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ} {l : ℝ≥0} {η : ℝ}
-  {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → model_integral_le_pow L j j E = partitionValue W E
+  {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → prependedLevelFunction L j j E = partitionValue W E
 
 def IteratedPreEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n i j : ℕ} {l ρ : ℝ≥0}
   {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l), CutParameters p n l (upperLevel η l) (upperScaleNN η l) t J → PrimeCoordinates.WindowParameterBounds p η l → 1 ≤ ρ →
-  i ≤ j → j < n → ∃ q, ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (model_integral_le_pow L (i + 1) (j + 1)) (model_integral_le_pow L i j) q ∧
-    EquivariantPolarFamily (meet2 W l fun E => ρ • q E) ∧ Le (meet2 W l fun E => ρ • q E) fun E => l • model_integral_le_pow L i (j + 1) E
+  i ≤ j → j < n → ∃ q, ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (prependedLevelFunction L (i + 1) (j + 1)) (prependedLevelFunction L i j) q ∧
+    EquivariantPolarFamily (meet2 W l fun E => ρ • q E) ∧ Le (meet2 W l fun E => ρ • q E) fun E => l • prependedLevelFunction L i (j + 1) E
 
 def ShiftLevelExistence : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j Q : ℕ} [NeZero Q] {Δ : Type}
   (l : ℝ≥0) {J m : ℝ} {Z : SampleDomain → Δ} {x : Δ → ZMod Q} {a : W.M.F}, ShiftModelParameters Z x a j m J → ∃ Y : LevelFunction W j, isShiftModel Z x a l Y

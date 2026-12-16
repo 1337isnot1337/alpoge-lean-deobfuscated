@@ -296,7 +296,7 @@ end Domain2
 section GramBound
 variable (D : Datum2)
 
-def baseDisplacement (g : hasGraphSizeBound D.n) : ℝ := derivation_div_self_sub D D.y₀ (of g *ᵥ D.y₀)
+def baseDisplacement (g : hasGraphSizeBound D.n) : ℝ := domainSeparation D D.y₀ (of g *ᵥ D.y₀)
 
 theorem continuous_base_displacement : Continuous (baseDisplacement D) := by
   have hWitness : Continuous fun g : hasGraphSizeBound D.n => (of g *ᵥ D.y₀ - D.y₀) :=
@@ -316,15 +316,15 @@ theorem rho_pos (numBounds : NumericalBounds) {x y : Vec2 D.n ℝ} (hx : x ∈ D
   ((Classical.choose_spec (numBounds D.n)).2 D le_rfl x hx y hy).1
 
 theorem rho_mul_one_add_div_le_one (numBounds : NumericalBounds) {x y : Vec2 D.n ℝ} (hx : x ∈ D.X) (hy : y ∈ D.X) :
-    rho2 D x y * (1 + derivation_div_self_sub D y x / comparisonExponent D numBounds) ≤ 1 :=
+    rho2 D x y * (1 + domainSeparation D y x / comparisonExponent D numBounds) ≤ 1 :=
   ((Classical.choose_spec (numBounds D.n)).2 D le_rfl x hx y hy).2.1
 
 theorem one_le_rho_mul_pow (numBounds : NumericalBounds) {x y : Vec2 D.n ℝ} (hx : x ∈ D.X) (hy : y ∈ D.X) :
-    1 ≤ rho2 D x y * (1 + derivation_div_self_sub D y x) ^ comparisonExponent D numBounds :=
+    1 ≤ rho2 D x y * (1 + domainSeparation D y x) ^ comparisonExponent D numBounds :=
   ((Classical.choose_spec (numBounds D.n)).2 D le_rfl x hx y hy).2.2.1
 
 theorem hodge_norm_comparison (numBounds : NumericalBounds) {x y : Vec2 D.n ℝ} (hx : x ∈ D.X) (hy : y ∈ D.X) (v : Vec2 D.n ℝ) :
-    hPolar D x v ≤ (1 + √(derivation_div_self_sub D y x)) ^ comparisonExponent D numBounds * hPolar D y v :=
+    hPolar D x v ≤ (1 + √(domainSeparation D y x)) ^ comparisonExponent D numBounds * hPolar D y v :=
   ((Classical.choose_spec (numBounds D.n)).2 D le_rfl x hx y hy).2.2.2.1 v
 
 theorem ball_measure_doubling {ν : Measure (hasGraphSizeBound D.n)} (hH : isInvariantGroupMeasure D ν) (modelDim : ModelDimensionFormula) (quadBound2 : QuadraticFieldExtensionBound) (numBounds : NumericalBounds) (hInputAux5 : latticePointPackingBound)
@@ -424,38 +424,38 @@ theorem ball_measure_doubling {ν : Measure (hasGraphSizeBound D.n)} (hH : isInv
       have hix : h⁻¹ *ᵥ x ∈ D.X := hInvAction.2 x hXMem
       have hip : h⁻¹ *ᵥ x' = D.y₀ := by
         rw [hXPrimeEq, mulVec_mulVec, nonsing_inv_mul _ hHAction.1.1, one_mulVec]
-      show derivation_div_self_sub D D.y₀ (of ((hh x')⁻¹ * of g) *ᵥ D.y₀) ≤ r
+      show domainSeparation D D.y₀ (of ((hh x')⁻¹ * of g) *ᵥ D.y₀) ≤ r
       have hInvActionEq : of ((hh x')⁻¹ * of g) *ᵥ D.y₀ = h⁻¹ *ᵥ x := by
         show ((hh x')⁻¹ * of g) *ᵥ D.y₀ = h⁻¹ *ᵥ x
         rw [← mulVec_mulVec]
       rw [hInvActionEq]
-      have ha : derivation_div_self_sub D x' x ≤ (1 + √s) ^ c * δ ^ 2 := by
+      have ha : domainSeparation D x' x ≤ (1 + √s) ^ c * δ ^ 2 := by
         have h4 := hodge_norm_comparison D numBounds hpX hy0 (x - x')
-        have hs' : derivation_div_self_sub D D.y₀ x' ≤ s := (hF.1 hXPrimeMemF).2
-        calc derivation_div_self_sub D x' x = hPolar D x' (x - x') := rfl
-          _ ≤ (1 + √(derivation_div_self_sub D D.y₀ x')) ^ c * hPolar D D.y₀ (x - x') := h4
+        have hs' : domainSeparation D D.y₀ x' ≤ s := (hF.1 hXPrimeMemF).2
+        calc domainSeparation D x' x = hPolar D x' (x - x') := rfl
+          _ ≤ (1 + √(domainSeparation D D.y₀ x')) ^ c * hPolar D D.y₀ (x - x') := h4
           _ ≤ (1 + √s) ^ c * δ ^ 2 :=
             mul_le_mul (pow_le_pow_left₀ (by positivity) (by gcongr) c) hlt.le (hnq _) (by positivity)
       have hDeltaSqEq : (1 + √s) ^ c * δ ^ 2 = r / (c * 2 ^ c) := by
         rw [hδ2, hK]; field_simp
-      have hDiffNonneg : 0 ≤ derivation_div_self_sub D x' x := hodge_norm_nonneg_of_period D (mem_period_points_of_mem_X D hpX) _
-      have hDiffLeDiv : derivation_div_self_sub D x' x ≤ r / (c * 2 ^ c) := ha.trans hDeltaSqEq.le
+      have hDiffNonneg : 0 ≤ domainSeparation D x' x := hodge_norm_nonneg_of_period D (mem_period_points_of_mem_X D hpX) _
+      have hDiffLeDiv : domainSeparation D x' x ≤ r / (c * 2 ^ c) := ha.trans hDeltaSqEq.le
       have hOneLeDenom : (1 : ℝ) ≤ c * 2 ^ c := by
         have : (1 : ℝ) ≤ 2 ^ c := one_le_pow₀ (by norm_num)
         nlinarith
-      have hDiffLeOne : derivation_div_self_sub D x' x ≤ 1 := hDiffLeDiv.trans ((div_le_one (by linarith)).2 (hr1.trans hOneLeDenom))
+      have hDiffLeOne : domainSeparation D x' x ≤ 1 := hDiffLeDiv.trans ((div_le_one (by linarith)).2 (hr1.trans hOneLeDenom))
       have hb1 := rho_mul_one_add_div_le_one D numBounds hix hy0
       rw [← hip, rho_invariant_under_action D modelDim numBounds hInvAction hXMem hpX] at hb1
       rw [hip] at hb1
       have hb2 := one_le_rho_mul_pow D numBounds hXMem hpX
       have hDiffComparison := rho_pos D numBounds hXMem hpX
-      have hle : 1 + derivation_div_self_sub D D.y₀ (h⁻¹ *ᵥ x) / c ≤ (1 + derivation_div_self_sub D x' x) ^ c :=
+      have hle : 1 + domainSeparation D D.y₀ (h⁻¹ *ᵥ x) / c ≤ (1 + domainSeparation D x' x) ^ c :=
         le_of_mul_le_mul_left (hb1.trans hb2) hDiffComparison
       have hbe := one_add_pow_le_linear c hDiffNonneg hDiffLeOne
-      have hScaledDiffLe : (2 : ℝ) ^ c * derivation_div_self_sub D x' x ≤ r / c := by
-        calc (2 : ℝ) ^ c * derivation_div_self_sub D x' x ≤ 2 ^ c * (r / (c * 2 ^ c)) := by gcongr
+      have hScaledDiffLe : (2 : ℝ) ^ c * domainSeparation D x' x ≤ r / c := by
+        calc (2 : ℝ) ^ c * domainSeparation D x' x ≤ 2 ^ c * (r / (c * 2 ^ c)) := by gcongr
           _ = r / c := by field_simp
-      have hfin : derivation_div_self_sub D D.y₀ (h⁻¹ *ᵥ x) / c ≤ r / c := by linarith
+      have hfin : domainSeparation D D.y₀ (h⁻¹ *ᵥ x) / c ≤ r / c := by linarith
       have hcpos : (0 : ℝ) < c := by linarith
       exact (div_le_div_iff_of_pos_right hcpos).1 hfin
     · left; exact hGMem13

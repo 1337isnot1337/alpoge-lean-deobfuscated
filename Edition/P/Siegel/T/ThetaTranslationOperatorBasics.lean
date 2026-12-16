@@ -198,19 +198,19 @@ theorem translate_ne_zero {Ω : Matrix ι ι ℤ} (x : ι → ℂ) {f : (ι → 
   have := congrFun h (y - x)
   simpa [translate_apply, ex_ne_zero] using this
 def Invariant2 (Ω : Matrix ι ι ℤ) (f : (ι → ℂ) → ℂ) (v : ι → ℂ) : Prop := ∀ y, f (y + v) = ex (-logDeriv2 Ω v y / 2) * f y
-def first_height_le_second_height (Ω : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) : Submodule ℂ ((ι → ℂ) → ℂ) where
+def polarizedHolomorphicSubmodule (Ω : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) : Submodule ℂ ((ι → ℂ) → ℂ) where
   carrier := {f | IsSeparatelyHolomorphic f ∧ ∀ v, local_rules J *ᵥ v = I • v → Invariant2 Ω f v}
   zero_mem' := ⟨isEntire_const 0, fun _ _ _ => by simp⟩
   add_mem' h h' := ⟨h.1.add h'.1, fun v hWitness y => by simp [h.2 v hWitness y, h'.2 v hWitness y, mul_add]⟩
   smul_mem' c f h := ⟨(isEntire_const c).mul h.1, fun v hWitness y => by simp [h.2 v hWitness y, mul_left_comm]⟩
-theorem translate_mem_thetaSpace {Ω : Matrix ι ι ℤ} (h : CoordDual Ω) {J : Matrix ι ι ℝ} {f : (ι → ℂ) → ℂ} (hf : f ∈ first_height_le_second_height Ω J) (x : ι → ℂ) :
-    L Ω x f ∈ first_height_le_second_height Ω J := by
+theorem translate_mem_thetaSpace {Ω : Matrix ι ι ℤ} (h : CoordDual Ω) {J : Matrix ι ι ℝ} {f : (ι → ℂ) → ℂ} (hf : f ∈ polarizedHolomorphicSubmodule Ω J) (x : ι → ℂ) :
+    L Ω x f ∈ polarizedHolomorphicSubmodule Ω J := by
   refine ⟨(isEntire_ex_form Ω x).mul (hf.1.comp LinearMap.id x), fun v hWitness y => ?_⟩
   rw [translate_apply, translate_apply, add_right_comm, hf.2 v hWitness]
   simp only [← mul_assoc, ← ex_add, form_add_right]
   congr 2; linear_combination (-1 / 2) * h.mul_eq_smul_one_of_reverse x v
 theorem comp_mem_thetaSpace {Ω : Matrix ι ι ℤ} {J J' : Matrix ι ι ℝ} {a : Matrix ι ι ℂ} (ha : aᵀ * hMem8 Ω * a = hMem8 Ω)
-    (hIndexJ : a * local_rules J = local_rules J' * a) {f : (ι → ℂ) → ℂ} (hf : f ∈ first_height_le_second_height Ω J') : (fun y => f (a *ᵥ y)) ∈ first_height_le_second_height Ω J := by
+    (hIndexJ : a * local_rules J = local_rules J' * a) {f : (ι → ℂ) → ℂ} (hf : f ∈ polarizedHolomorphicSubmodule Ω J') : (fun y => f (a *ᵥ y)) ∈ polarizedHolomorphicSubmodule Ω J := by
   refine ⟨by simpa using hf.1.comp a.mulVecLin 0, fun v hWitness y => ?_⟩
   have := hf.2 (a *ᵥ v) (by rw [mulVec_mulVec, ← hIndexJ, ← mulVec_mulVec, hWitness, mulVec_smul]) (a *ᵥ y)
   rw [form_mulVec_mulVec, ha] at this

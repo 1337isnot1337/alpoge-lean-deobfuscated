@@ -32,9 +32,9 @@ def matrixCentralizer (S : Set 𝔤) : LieSubalgebra ℂ 𝔤 where
   zero_mem' s _ := lie_zero s
   smul_mem' c _ u s a := by rw [lie_smul, u s a, smul_zero]
   lie_mem' u v s a := by rw [leibniz_lie, u s a, v s a, zero_lie, lie_zero, add_zero]
-def smul_up_eq_self (x : 𝔤) : Submodule ℂ 𝔤 := ⨆ k : ℤ, End.eigenspace (ad ℂ 𝔤 x) k
+def integerAdjointEigenspaceSum (x : 𝔤) : Submodule ℂ 𝔤 := ⨆ k : ℤ, End.eigenspace (ad ℂ 𝔤 x) k
 def HasSemisimpleEigenWitness (H 𝔥 : LieSubalgebra ℂ 𝔤) : Prop :=
-  ∃ x ∈ 𝔥 ⊓ H, smul_up_eq_self x ≠ ⊤ ∧ ∃ 𝔰 : LieSubalgebra ℂ 𝔤, 𝔰 ≠ ⊥ ∧ IsKilling ℂ 𝔰 ∧ 𝔥 ≤ 𝔰.normalizer ∧ 𝔰.toSubmodule ≤ smul_up_eq_self x
+  ∃ x ∈ 𝔥 ⊓ H, integerAdjointEigenspaceSum x ≠ ⊤ ∧ ∃ 𝔰 : LieSubalgebra ℂ 𝔤, 𝔰 ≠ ⊥ ∧ IsKilling ℂ 𝔰 ∧ 𝔥 ≤ 𝔰.normalizer ∧ 𝔰.toSubmodule ≤ integerAdjointEigenspaceSum x
 def IsInvariantUnder (𝔥 : LieSubalgebra ℂ 𝔤) (N : Submodule ℂ 𝔤) : Prop := ∀ x ∈ 𝔥, ∀ z ∈ N, ⁅x, z⁆ ∈ N
 def IsAdIrreducible (𝔥 : LieSubalgebra ℂ 𝔤) : Prop := ∀ I ≤ 𝔥.toSubmodule, IsInvariantUnder 𝔥 I → I = ⊥ ∨ 𝔥.toSubmodule ≤ I
 theorem degree_closure_realization : IsInvariantUnder 𝔥 𝔥.toSubmodule := fun _ a _ b => 𝔥.lie_mem a b
@@ -150,10 +150,10 @@ theorem IsRootSl2Triple.reflection2 (t : R.IsRootSl2Triple 𝔥 v y e f) {N : Su
   obtain rfl : u ⬝ᵥ y = n := by rw [weight_intEmbed_eq_dot] at p; exact_mod_cast p
   exact ⟨z', q.1, r, by convert q.2 using 1; module⟩
 theorem use (m : x ∈ 𝔥 ⊓ H) (n : ∀ j : ℤ, R.w (R.ω k) x ≠ j) {𝔯 : LieSubalgebra ℂ 𝔤} (d : KillingNondegenerateOn 𝔯) (a : e ∈ 𝔯) (b : f ∈ 𝔯)
-    (c : ⁅e, f⁆ ≠ 0) (l : IsInvariantUnder 𝔥 𝔯.toSubmodule) (q : 𝔯.toSubmodule ≤ smul_up_eq_self x) : HasSemisimpleEigenWitness H 𝔥 := by
+    (c : ⁅e, f⁆ ≠ 0) (l : IsInvariantUnder 𝔥 𝔯.toSubmodule) (q : 𝔯.toSubmodule ≤ integerAdjointEigenspaceSum x) : HasSemisimpleEigenWitness H 𝔥 := by
   obtain ⟨𝔰, s1, s2, hSubalgebraCondition, hFrame⟩ := killingMatrix2 d a b c
   refine ⟨x, m, fun z => ?_, 𝔰, s1, s2, fun y a => hSubalgebraCondition ((𝔯.mem_normalizer_iff y).2 (l y a)), fun _ a => q (hFrame a)⟩
-  refine absurd ((iSup_le fun j y a => ?_ : smul_up_eq_self x ≤ LinearMap.ker (R.B.coord k)) (z.ge (Submodule.mem_top (x := R.B k)))) (by simp)
+  refine absurd ((iSup_le fun j y a => ?_ : integerAdjointEigenspaceSum x ≤ LinearMap.ker (R.B.coord k)) (z.ge (Submodule.mem_top (x := R.B k)))) (by simp)
   have := R.co m.2 y k
   rw [show ⁅x, y⁆ = _ from End.mem_eigenspace_iff.1 a] at this
   simpa [(n j).symm] using this

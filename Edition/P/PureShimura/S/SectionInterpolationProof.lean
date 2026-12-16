@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -76,7 +76,7 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
     field_simp
   · obtain ⟨u, rfl⟩ : ∃ u, c.B *ᵥ u = v := e ▸ FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c hc ce v
     have hGammaAct := fun γ : D.level2 M => fun f m => ((automorphic_forms_closure_holds cn height_bound_of_offdiag lv D).2.2 γ k f (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence γ.2)).1 m
-    have fd : ∀ f, D.IsHolomorphicAtIdentity f → posDef_succ_smul_sub_of_form_le D (c.B *ᵥ u) f y = fderiv ℂ (ignoreExtra y c f) 0 u := fun f o => by rw [derivation_mulVec_eq_fderiv2 c o hy, finite_dim]
+    have fd : ∀ f, D.IsHolomorphicAtIdentity f → directionalDeriv D (c.B *ᵥ u) f y = fderiv ℂ (ignoreExtra y c f) 0 u := fun f o => by rw [derivation_mulVec_eq_fderiv2 c o hy, finite_dim]
     have hFDeriv := fun f (o : D.IsHolomorphicAtIdentity f) => (analyticAt_of_differentiableOn c normExponent hy (differentiableOn_pullback c o)).differentiableAt.hasFDerivAt
     refine ((hFSpec y hy _ e).unique (hasSum_single 1 fun γ q => ?_)).trans ?_
     · rw [fd _ (hGammaAct γ _ hPowMem).1, (((hFDeriv _ (polyGrowth_comp_arithmeticAction c (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence γ.2) mG).1).pow 2).fun_mul (hFDeriv _ (hGammaAct γ _ hMemD).1)

@@ -115,7 +115,7 @@ theorem exists_regular_rounding_step_fiber {l : ℝ≥0} (hl : IsRegularRounding
 private theorem eventually_exists_sum_and_diff_certificates {l : ℝ≥0} (hl : 0 < l) {G γ} (h : σ.Has2 G γ) {C : ℝ≥0}
     (hG : Le G (C • σ.X)) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ≥0), ∃ Y₁ Y₂, IsCompatibleSum (l • σ.X) (ε • G) Y₁ ∧ IsCompatibleSum (ε • G) Y₂ (l • σ.X) ∧
-      σ.Has2 Y₁ ((GaloisWeightFamily.const l).add (γ.smul ε)) ∧ σ.Has2 Y₂ ((GaloisWeightFamily.const l).fourth_supplement_of_torsion_coords (γ.smul ε)) := by
+      σ.Has2 Y₁ ((GaloisWeightFamily.const l).add (γ.smul ε)) ∧ σ.Has2 Y₂ ((GaloisWeightFamily.const l).weightTruncatedSub (γ.smul ε)) := by
   obtain ⟨R, hR⟩ := PrimeWeights.finite_bddAbove γ
   filter_upwards [nhdsWithin_le_nhds
     (((show Continuous fun ε : ℝ≥0 => ε * (C + R) by fun_prop).tendsto' 0 0 (zero_mul _)).eventually

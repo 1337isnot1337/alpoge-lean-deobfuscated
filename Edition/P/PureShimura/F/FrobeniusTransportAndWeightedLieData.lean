@@ -43,7 +43,7 @@ structure shareChannel (y : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (c
   step : ∀ M, logT p M → ForwardStep C v E M y (act2 (w M) x) ∧ ForwardStep C v E M (act2 (w M) x) y
   fix : ∀ M, logT p M → ∀ a, matrixCentralizer a ∈ 𝔱 → ∀ i, (M : ℤ) ∣ (γ M *ᵥ (w M).1 *ᵥ a - (w M).1 *ᵥ a) i
 def Sub (p E : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
-  x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ 𝔱 ≤ U ∧ (∀ M, logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
+  x ∈ D.subspaceSlice U y ∧ 𝔱 ≤ U ∧ (∀ M, logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
   ∀ (N : ℕ) (g : SquareMatrix D.n ℚ), logT p N → D.Hom D g → g *ᵥ matrixCentralizer t = matrixCentralizer t → Lower2 N g → (∃ A, queryKey (γ (N ^ 2)) * g = g * queryKey A) →
     Set.encard {Λ : Set (SquareMatrix D.n ℚ) | ∃ (s : SquareMatrix D.n ℚ) (d : ℕ), D.Hom D s ∧ (∀ a ∈ 𝔱, s *ᵥ a = a) ∧ d.Coprime N ∧ Lower2 d s ∧
       Λ = {B | ∃ (d' : ℕ) (A : SquareMatrix D.n ℤ), d'.Coprime N ∧ (d' : ℚ) • B = s * queryKey (w (N ^ 2))⁻¹.1 * g * queryKey A}} ≤ E

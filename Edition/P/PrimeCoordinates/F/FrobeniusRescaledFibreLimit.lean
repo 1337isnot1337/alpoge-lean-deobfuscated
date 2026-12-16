@@ -25,13 +25,13 @@ theorem frobeniusScale_add (f e : ℕ) : Λ.Q (f + e) = Λ.Q e * Λ.Q f := by
 theorem scale_smul_inv_smul (f : ℕ) (x : TriBits M) : Λ.Q f • (Λ.Q f)⁻¹ • x = x := smul_inv_smul₀ (frobeniusScale_ne_zero Λ f) x
 theorem inv_Q_smul_Q_smul (f : ℕ) (x : TriBits M) : (Λ.Q f)⁻¹ • Λ.Q f • x = x := inv_smul_smul₀ (frobeniusScale_ne_zero Λ f) x
 
-theorem frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq (f + e) s = Λ.exists_root_of_pow_eq f (Λ.exists_root_of_pow_eq e s) := by
-  simp [FrobeniusData.exists_root_of_pow_eq, Function.iterate_add, OnePoint.map_comp]
+theorem frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.onePointInverseIterate (f + e) s = Λ.onePointInverseIterate f (Λ.onePointInverseIterate e s) := by
+  simp [FrobeniusData.onePointInverseIterate, Function.iterate_add, OnePoint.map_comp]
 
-theorem up_frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.up e (Λ.exists_root_of_pow_eq (f + e) s) = Λ.exists_root_of_pow_eq f s := by
+theorem up_frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.up e (Λ.onePointInverseIterate (f + e) s) = Λ.onePointInverseIterate f s := by
   rw [add_comm, frobIter_add, FrobeniusData.up_down2]
 
-def frobIterEmbedding (f : ℕ) : OnePoint K ↪ OnePoint K := ⟨Λ.exists_root_of_pow_eq f, Function.LeftInverse.injective (Λ.up_down2
+def frobIterEmbedding (f : ℕ) : OnePoint K ↪ OnePoint K := ⟨Λ.onePointInverseIterate f, Function.LeftInverse.injective (Λ.up_down2
     f)⟩
 
 def component2 (f : ℕ) (x : TriBits M) : TriBits M := (Λ.Q f)⁻¹ • normalizeTrunc (f * Λ.q ^ f) (Λ.Q f • x)
@@ -63,7 +63,7 @@ theorem dist_shiftedStep_le (f : ℕ) (x : TriBits M) : dist x (component2 Λ f 
 variable [Infinite K]
 
 def binaryEquiv (f : ℕ) (nd : Fin k ↪ OnePoint K) (w : Fin k → TriBits M) (R : ℕ) (s : OnePoint K) : TriBits M :=
-  (Λ.Q f)⁻¹ • chartInterp (nd.trans (frobIterEmbedding Λ f)) (fun v => Λ.Q f • w v) R (Λ.exists_root_of_pow_eq f s)
+  (Λ.Q f)⁻¹ • chartInterp (nd.trans (frobIterEmbedding Λ f)) (fun v => Λ.Q f • w v) R (Λ.onePointInverseIterate f s)
 
 def approxFibre (nd : Fin k ↪ OnePoint K) (y : Fin k → TriBits M) (s : OnePoint K) (f : ℕ) : TriBits M :=
   binaryEquiv Λ f nd y (f * Λ.q ^ f) s

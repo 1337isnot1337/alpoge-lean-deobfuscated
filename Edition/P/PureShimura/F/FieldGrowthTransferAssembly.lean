@@ -28,11 +28,11 @@ theorem evalGraphClosure (fib : RelativeScaledBasisBound) (frameworkInput : F.Sp
   obtain ⟨⟨⟨T, t1, t2⟩, -⟩, hTSpec⟩ := ignoreExtra D D' E e hESpec C C' 3 U α G y₁ _ three_pos dvd_rfl hLieSpec hGSpec
   replace hTSpec := hTSpec cm hLie
   have f1 := countable_fiber (z := z) e lp hESpec hThetaProp y₁
-  have f2 : ∀ y ∈ D.X, prob e y (realMatrix α *ᵥ y + z) ∈ relfinrank_bounds_of_orbit_card (E.level2 3) (E.scheme_bound_of_auxiliary_inputs G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) := fun y hy => by
+  have f2 : ∀ y ∈ D.X, prob e y (realMatrix α *ᵥ y + z) ∈ orbitSet (E.level2 3) (E.subspaceSlice G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) := fun y hy => by
     refine PrimeFiltrationFamily.subset_arithmetic_saturation _ _ ⟨(hESpec.2.1 _ _).2 ⟨hy, mem y hy⟩, ?_⟩
     rw [baseChangePointMap_sub, hThetaProp, add_sub_add_right_eq_sub, mulVec_sub]
     exact ⟨sub_mem (hU y hy).2.1 (hU _ cm.1).2.1, rfl⟩
-  generalize relfinrank_bounds_of_orbit_card (E.level2 3) (E.scheme_bound_of_auxiliary_inputs G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) = W at t2 hTSpec f1 f2
+  generalize orbitSet (E.level2 3) (E.subspaceSlice G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) = W at t2 hTSpec f1 f2
   replace t2 : ∀ τ, τ ∈ W ↔ τ ∈ E.X ∧ ∀ f ∈ T, f τ = 0 := fun τ => by rw [t2]; rfl
   obtain ⟨π, π', p1, p2, hProj⟩ : ∃ (π : Vec2 E.n ℝ → Vec2 D.n ℝ) (π' : Vec2 E.n ℝ → Vec2 D'.n ℝ), (∀ x x', π (prob e x x') = x ∧
       π' (prob e x x') = x') ∧ (∀ w, prob e (π w) (π' w) = w) ∧

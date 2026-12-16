@@ -35,7 +35,7 @@ theorem isOfFinOrder_exp_int_sym_rat {a b : V (Fin g)} (ha : IsRat a) (hb : IsRa
   field_simp
 
 theorem exists_theta_translate_coefficients (h : CellAssignment Ω) (M₀ : M ≠ 0) (hM : 2 ∣ M) (l : (Fin g → ℤ) × (Fin g → ℤ)) (b : LayeredIndex (Fin g) 2) :
-    ∃ (u : ℂ) (r : LayeredIndex (Fin g) M), IsOfFinOrder u ∧ translateWitt 1 (point2 b) (thetaChar Ω) (torsion_of_smooth_case M l) = u * thetaNullValue M Ω r := by
+    ∃ (u : ℂ) (r : LayeredIndex (Fin g) M), IsOfFinOrder u ∧ translateWitt 1 (point2 b) (thetaChar Ω) (scaledShiftPoint M l) = u * thetaNullValue M Ω r := by
   obtain ⟨n, r, e⟩ := theta_division_eq_phase_mul_value h M₀ hM l b
   refine ⟨_, r, ?_, (theta_const_eq_translate h _ b).symm.trans e⟩
   rw [← ex_int_mul]
@@ -67,10 +67,10 @@ theorem exists_quartic_theta_relation (h : CellAssignment Ω) (M₀ : M ≠ 0) (
     rw [← two_smul ℚ, Nat.cast_ofNat, inv_smul_smul₀ two_ne_zero]
   have even : thetaChar Ω (withTensor (-hpq2 r)) = thetaChar Ω (withTensor (hpq2 r)) := (complex_theta_system h two_ne_zero).even _
   have real {m : ℕ} (b : LayeredIndex (Fin g) m) : withTensor (hpq2 b) = point2 b := by ext <;> simp [withTensor, hpq2, point2]
-  have sum (b : LayeredIndex (Fin g) 2) : withTensor (hpq2 r + hpq2 r + hpq2 b) = torsion_of_smooth_case M (up r + up r) + point2 b := by
-    rw [torsion_of_smooth_case, latticePoint_add, smul_add, ← torsionPoint_eq_inv_smul]
+  have sum (b : LayeredIndex (Fin g) 2) : withTensor (hpq2 r + hpq2 r + hpq2 b) = scaledShiftPoint M (up r + up r) + point2 b := by
+    rw [scaledShiftPoint, latticePoint_add, smul_add, ← torsionPoint_eq_inv_smul]
     ext <;> simp [withTensor, hpq2, point2]
-  have zero : torsion_of_smooth_case (ν := Fin g) 8 0 = 0 := by rw [torsion_of_smooth_case, latticePoint_zero, smul_zero]
+  have zero : scaledShiftPoint (ν := Fin g) 8 0 = 0 := by rw [scaledShiftPoint, latticePoint_zero, smul_zero]
   choose u s hu k using exists_theta_translate_coefficients h M₀ hM (up r + up r)
   choose u' t hu' k' using exists_theta_translate_coefficients h (M := 8) (by decide) (by decide) 0
   simp only [zero, translateWitt, sym_zero_right, zero_add, Complex.ofReal_zero, mul_zero, ex_zero, one_mul,
@@ -78,12 +78,12 @@ theorem exists_quartic_theta_relation (h : CellAssignment Ω) (M₀ : M ≠ 0) (
   simp only [Fin.sum_univ_four, Fin.prod_univ_four, cons_val, add_zero, hHalfSum, add_sub_cancel_right, zero_sub, even,
     zero_add, real, sum, k', Fintype.card_fin] at e
   refine ⟨_, s, t, fun d => ((isOfFinOrder_ex_rat (c d + hyPolar (hpq2 d) (hpq2 r + hpq2 r))).mul ((isOfFinOrder_exp_int_sym_rat (isRat_torsionPoint d)
-    (b := torsion_of_smooth_case M (up r + up r)) ⟨M, _, M₀, smul_inv_smul₀ (Nat.cast_ne_zero.2 M₀) _⟩ (-1)).mul (hu d))).mul
+    (b := scaledShiftPoint M (up r + up r)) ⟨M, _, M₀, smul_inv_smul₀ (Nat.cast_ne_zero.2 M₀) _⟩ (-1)).mul (hu d))).mul
       (((hu' d).mul (isOfFinOrder_ex_rat (-(∑ i, ((t d).1 i * (t d).2 i : ℕ)) / 64))).pow (n := 3)), ?_⟩
   rw [thetaNullValue, Nat.cast_pow]
   refine (Eq.trans (by ring) e).trans (Finset.sum_congr rfl fun d _ => ?_)
-  have : thetaChar Ω (torsion_of_smooth_case M (up r + up r) + point2 d) =
-      ex ((-1 : ℤ) * sym (point2 d) (torsion_of_smooth_case M (up r + up r))) * (u d * thetaNullValue M Ω (s d)) := by
+  have : thetaChar Ω (scaledShiftPoint M (up r + up r) + point2 d) =
+      ex ((-1 : ℤ) * sym (point2 d) (scaledShiftPoint M (up r + up r))) * (u d * thetaNullValue M Ω (s d)) := by
     rw [← k, translateWitt, ← mul_assoc, ← ex_add]
     simp [ex_zero]
   rw [this]

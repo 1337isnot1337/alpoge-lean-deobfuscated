@@ -36,7 +36,7 @@ theorem congruence_invariant_ideal_of_inputs (base : ThetaBaseExistence) (alg : 
   obtain ⟨γ, g1, g2⟩ := (localFiniteness D U z t1.1).2 (3 * M) ⊤ _ t0.1 fun x hx => sub ⟨1, one_mem _, x, hx, by
     rw [show act2 1 x = hgZero2 ℝ 1 *ᵥ x from rfl, cast_integral_matrix_one, one_mulVec]⟩
   have top := ((minimalLie D ⊤ _).2 t0).2.2 U z t1.1 fun x hx => by
-    obtain ⟨x', p, q⟩ := g2 (show act2 γ x ∈ D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ from ⟨(((lv D _).1 γ).1 g1).1.2.le ⟨x, hx.1, rfl⟩, mem_realSpan_top⟩)
+    obtain ⟨x', p, q⟩ := g2 (show act2 γ x ∈ D.subspaceSlice ⊤ D.y₀ from ⟨(((lv D _).1 γ).1 g1).1.2.le ⟨x, hx.1, rfl⟩, mem_realSpan_top⟩)
     have q : hgZero2 ℝ γ⁻¹ *ᵥ hgZero2 ℝ γ *ᵥ x' = hgZero2 ℝ γ⁻¹ *ᵥ hgZero2 ℝ γ *ᵥ x := congrArg (hgZero2 ℝ γ⁻¹ *ᵥ ·) q
     rw [mulVec_mulVec, mulVec_mulVec, (cast_integral_matrix_inv_products γ).2, one_mulVec, one_mulVec] at q
     rwa [← q]

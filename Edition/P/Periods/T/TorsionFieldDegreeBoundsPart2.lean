@@ -113,7 +113,7 @@ theorem level_structure_field_bound : levelStructureFieldBound := by
       Subtype.val_injective⟩, fun γ k q => ((fix ⟨γ.toRingEquiv, fun z m => k ⟨z, m⟩⟩).1 fun z m => q ⟨z, m⟩).2,
     fun w hw hf p _ hpOver => Ideal.ramificationIdx_eq_one_iff.1 ?_⟩
   · have v := congrFun (s.shifted_eq_exp_smul M 0) c
-    simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Transcendence.K.translateWitt, smul_zero, zero_add, sym, Prod.fst_zero, Prod.snd_zero, dotProduct_zero,
+    simp only [Transcendence.K.scaledTranslatedThetaChar, Transcendence.K.translateWitt, smul_zero, zero_add, sym, Prod.fst_zero, Prod.snd_zero, dotProduct_zero,
       show hcLe2 (0 : Fin A.dim → ℝ) = 0 from rfl] at v
     rw [Pi.smul_apply, Function.comp_apply, hy, smul_eq_mul, mul_left_comm, mul_div_cancel₀ _ n₀,
       theta_constant_eq_phase_mul_char s.1]

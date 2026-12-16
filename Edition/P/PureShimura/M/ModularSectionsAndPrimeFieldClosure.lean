@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.Lattice3.Reduction25
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
+open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
 open Filter Topology
 variable {D : Datum2} {C : D.ThetaFamilyData} {T T' : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {m' : T'.termModel} {M r p : ℕ} {Δ : Subgroup T.G} {x : T.X} {y : T'.X} {t : ℂˣ}
   {V : ValuationSubring ℂ}
@@ -131,7 +131,7 @@ theorem reduction_of_canonical_inputs (ch : N.BoundedFrobeniusPrime) (idealUnit 
     (etale_integrality_holds T' m' _ p G' A hAMem.op hAMem.le (tm T' m' _ p G' A ⟨hAMem.op, hAMem.le, hAMem.norm2⟩ n)).1 y I τ c _
       (m'.mem_integral_iff.2 ⟨hASpec (a, i), (m'.mem_integral_iff.1 (b a _ (m.A_top_le_B bot_le (m.z_mem2 _ i)))).2⟩)
   obtain ⟨f1, f2, hFSpec⟩ := exists_dual_derivations9 _ _ m₁ m' e _ p G₁ G'
-  have ignoreExtra : ∀ y' ∈ D.scheme_bound_of_auxiliary_inputs U c, ∃ (y : T'.X) (a : _) (t : ℂˣ), m'.CoordinateFamily v.V y ∧ t.1 = L.s a y ∧ m.CoordinateFamily v.V (t • L.l y) ∧ o.pr (t • L.l y) = y' := fun y' k => by
+  have ignoreExtra : ∀ y' ∈ D.subspaceSlice U c, ∃ (y : T'.X) (a : _) (t : ℂˣ), m'.CoordinateFamily v.V y ∧ t.1 = L.s a y ∧ m.CoordinateFamily v.V (t • L.l y) ∧ o.pr (t • L.l y) = y' := fun y' k => by
     obtain ⟨y', k', rfl⟩ := l.pt.2.le k
     obtain ⟨s, h⟩ := hCompact2 (f2 cp) (e.x.symm (o₁.sec y'))
     obtain ⟨a, t, h1, h2⟩ := q _ h
@@ -141,7 +141,7 @@ theorem reduction_of_canonical_inputs (ch : N.BoundedFrobeniusPrime) (idealUnit 
     exact (hGMem _).2 ⟨1, by rwa [one_smul]⟩
   have c₁ : IsGoodPoint4 m' v.V y I₁ τ₁ := ⟨hDiffFirst, ⟨u, u1, hMonodromyZero⟩, c₀.2.2⟩
   have fn : ∀ j, ∀ f ∈ m.B v.V ⊥, T.extendedDegree j f → (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f)) → (∀ a, SmallAtGaussianPlaces m' v.V (L.lam a f)) →
-      (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.scheme_bound_of_auxiliary_inputs U c → v.V.valuation (T.ev y f) < 1) ∧ ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ Set.range fun k b =>
+      (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.subspaceSlice U c → v.V.valuation (T.ev y f) < 1) ∧ ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ Set.range fun k b =>
         coeff (.single k 1) (τ₁ (L.lam a (m.z (I b)))), v.V.valuation (∑ b, coeff (.single b 1) (τ f) * ξ b) < 1 := fun j f b1 d h hValLt =>
     ⟨fun y' P k => by
       obtain ⟨y, a, t, h1, h2, h3, h4⟩ := ignoreExtra _ k

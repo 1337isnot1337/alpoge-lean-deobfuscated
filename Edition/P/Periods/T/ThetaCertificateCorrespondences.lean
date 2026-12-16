@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization
 open Transcendence.K Matrix AbelianVarietyGalois NumberField MvPolynomial
 
 def IsThetaValueTable2 (ζ : AlgNumbers) {g N M s : ℕ} (w : LayeredIndex (Fin g) s → LayeredIndex (Fin g) N → AlgNumbers) : Prop := ∃ (e : AlgNumbers →+* ℂ) (Ω : _) (κ : ℂ),
-  e ζ = ex (1 / M ^ 2) ∧ CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (torsion_of_smooth_case M (hBetaLe5.up l)) b = κ * e (w l b)
+  e ζ = ex (1 / M ^ 2) ∧ CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (scaledShiftPoint M (hBetaLe5.up l)) b = κ * e (w l b)
 
 abbrev CertificatePoint (g k : ℕ) : Type := LayeredIndex (Fin g) (16 * k * certificateDenominator g k)
 
@@ -85,7 +85,7 @@ variable {g q k m m' : ℕ} {C C' : Type} [AddCommGroup C] [AddCommGroup C'] {Γ
 def coord10 (a : V (Fin g)) (i : Fin m) : ℂ := Y.ψ i (16 • a)
 
 def RealizesCertificateValues (e : AlgNumbers →+* ℂ) (c : ThetaCertificate g k m) : Prop :=
-  ∀ i l, Y.ψ i (torsion_of_smooth_case (certificateDenominator g k) (hBetaLe5.up l)) = e (c.value i l)
+  ∀ i l, Y.ψ i (scaledShiftPoint (certificateDenominator g k) (hBetaLe5.up l)) = e (c.value i l)
 
 structure IsCompatibleLift2 (U : V (Fin g) →ₗ[ℝ] V (Fin g)) : Prop where
   linear : ∃ T : Matrix (Fin g) (Fin g) ℂ, ∀ a, remaining_condition Y'.cover.Ω (U a) = T *ᵥ remaining_condition Y.cover.Ω a

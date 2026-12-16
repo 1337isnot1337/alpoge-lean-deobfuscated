@@ -17,13 +17,13 @@ variable {g r : ℕ}
 theorem embedded_domain_eq : siegelCompressionDomain (firstColumnsEmbedding g r) = siegelBlockMatrices g r := Set.ext fun T => and_congr_right' (by rw [inclusion_sandwich_eq_topLeft])
 theorem frame_eq_chart_frame (T : CoordinateFamily (g + r)) : periodBasisMatrix T = chartFrame (firstColumnsEmbedding g r * (firstColumnsEmbedding g r)ᵀ) T :=
   from_cols_eq_chart_frame T _ (fun _ i => by simp) fun _ j => by simp [low]
-theorem graph_difference_set_eq_orbit (𝔨 : Lie (g + r)) (T : CoordinateFamily (g + r)) : {T' ∈ siegelCompressionDomain (firstColumnsEmbedding g r) | -I • inducedMap T' - -I • inducedMap T ∈ toFamily2 𝔨} = MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T := by
+theorem graph_difference_set_eq_orbit (𝔨 : Lie (g + r)) (T : CoordinateFamily (g + r)) : {T' ∈ siegelCompressionDomain (firstColumnsEmbedding g r) | -I • inducedMap T' - -I • inducedMap T ∈ toFamily2 𝔨} = MixedShimura2.lieLocus 𝔨 T := by
   rw [embedded_domain_eq]
   exact Set.ext fun T' => and_congr_right' (by rw [← smul_sub, Submodule.smul_mem_iff _ (neg_ne_zero.2 I_ne_zero)]; rfl)
 
 theorem tangent_space_assembly (hStabFinite2 : SiegelCoordinateChart) (hSchemeBound2 : ComplexStructureEquivariance) (hPairBound16 : MumfordTateAlgebraStatement) : WeaklySpecialChartStatement := by
   intro g r 𝔩 T h
-  have e : ∀ (𝔨 : Lie (g + r)) T, eval_smul_of_homogeneous 𝔨 T = (toFamily2 𝔨).map (ev T) := span_action_eq_map_eval
+  have e : ∀ (𝔨 : Lie (g + r)) T, lieTangentSubspace 𝔨 T = (toFamily2 𝔨).map (ev T) := span_action_eq_map_eval
   have m : ∀ 𝔨 : Lie (g + r), MixedShimura2.hFinMod 𝔨 T = Module.finrank ℂ ((toFamily2 𝔨).map (ev T)) := fun 𝔨 =>
     congrArg (fun U : Submodule ℂ (CoordinateFamily (g + r)) => Module.finrank ℂ U) (span_action_eq_map_eval 𝔨 T)
   obtain ⟨D, Φ, Ξ, a, b, c, d, f, s⟩ := chart2 hStabFinite2 inclusion_transpose_mul_self inclusion_conj_eq AnalyticUniformization.place_extension AnalyticUniformization.matrix_inv_det_deriv_holds (H := fun T => -I • inducedMap T)

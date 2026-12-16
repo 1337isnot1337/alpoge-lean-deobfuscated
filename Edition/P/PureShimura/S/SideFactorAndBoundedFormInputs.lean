@@ -26,10 +26,10 @@ theorem guardedPhi (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismP
     (HasPolynomialCoordinates.e2 ((BoundedEntries.const _).modularAction (vector_mem_analyticAt_iff.2 analyticAt_snd)))
   have ad : ∀ z z' ξ, G (z + z', ξ) = D.e2 (a.coordVal z) * G (z', ξ) := fun z z' ξ => by
     simp only [hG, (idealUnit D).2.1, mul_assoc]
-  have hIffEquiv : ∀ x ∈ D.X, ∀ ξ, D.co D.y₀ x = D.pm D.y₀ *ᵥ ξ → ∀ z y, D.shift_invariant_of_le (a.coordVal z) x y ↔ movesTo D (G (z, ξ)) D.y₀ y :=
+  have hIffEquiv : ∀ x ∈ D.X, ∀ ξ, D.co D.y₀ x = D.pm D.y₀ *ᵥ ξ → ∀ z y, D.IsAdjointDomainShift (a.coordVal z) x y ↔ movesTo D (G (z, ξ)) D.y₀ y :=
     fun x hx ξ e z y => hG ▸ rational_action_mul idealUnit base_point_mem_domain (a0 ξ) (e ▸ (c2 x hx).2.1) (isAutomorphism_e2_shift idealUnit a z)
   have sp : ∀ z' ξ, (∃ y, movesTo D (G (z', ξ)) D.y₀ y) → ∀ z y,
-      D.shift_invariant_of_le (a.coordVal z) (chosenPoint D.y₀ (G (z', ξ))) y ↔ movesTo D (G (z + z', ξ)) D.y₀ y := fun z' ξ h z y =>
+      D.IsAdjointDomainShift (a.coordVal z) (chosenPoint D.y₀ (G (z', ξ))) y ↔ movesTo D (G (z + z', ξ)) D.y₀ y := fun z' ξ h z y =>
     ad z z' ξ ▸ rational_action_mul idealUnit base_point_mem_domain (ga _) (movesTo_movedPoint h) (isAutomorphism_e2_shift idealUnit a z)
   have hOpenSet : IsOpen {p | ∃ y, movesTo D (G p) D.y₀ y} := isOpen_iff_mem_nhds.2 fun p ⟨y, t⟩ =>
     (sigma_equivariant idealUnit hbMem base_point_mem_domain (hAnalytic p) ga t).1.mono fun q h => ⟨_, h⟩

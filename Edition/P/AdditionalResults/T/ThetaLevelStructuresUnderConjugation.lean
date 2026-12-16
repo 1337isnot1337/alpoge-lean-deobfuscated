@@ -26,11 +26,11 @@ structure ConjugateThetaData (Ω : Matrix (Fin g) (Fin g) ℂ) (σ : RingAut ℂ
   fst : ∀ z, (z, 0) ∈ G ↔ z ∈ Λ
   snd : ∀ a, (0, a) ∈ G ↔ a ∈ K
   holomorphic : ∀ x, ∃ q : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧
-    ∀ a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • q z
+    ∀ a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • q z
 
 def degreeClosure2 (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ A) (σ : RingAut ℂ) (φ : A → A) : Prop :=
   ∀ x, ∃ q : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧
-    ∀ a a', φ (j a) = j a' → remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • q z
+    ∀ a a', φ (j a) = j a' → remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • q z
 
 structure GaloisUniformization (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ A)
     (φ : AbelianVarietyArithmetic.Invariant2 (e '' M) →* Module.End ℤ A) : Prop where

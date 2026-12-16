@@ -213,7 +213,7 @@ theorem polynomialAction_of_between (n : V.valuation N = 1) (l : IsPositiveMulti
   refine ⟨l, h'.trans (sup_le (A.baseChart_le_invariantSubring l.2) inf_le_left), _, A.baseChart_le_invariantSubring l.2 (A.generator_mem_baseChart j), (A.gen j).2.1,
     le_intClosure (le_sup_left (a := S) (h (A.S_le_iff.1 le_rfl).2.2)), fun a m => ?_⟩
   obtain ⟨n, u⟩ := (sup_le ((le_sup_left.trans (A.baseChart_sup_eq_away V n).le).trans fun _ ⟨n, u⟩ => ⟨n, le_intClosure u⟩) (inf_le_right.trans (le_awaySubring _)) :
-    W.S j ⊔ W.B V.toSubring M (W.i j) ≤ mulVec_w_eq_zero _ _ (le_intClosure (A.generator_mem_chartSubring V))) (h' m)
+    W.S j ⊔ W.B V.toSubring M (W.i j) ≤ awaySubring _ _ (le_intClosure (A.generator_mem_chartSubring V))) (h' m)
   exact ⟨n, by rw [pow_succ', mul_assoc]; exact mul_mem (le_intClosure (A.generator_mem_chartSubring V)) u⟩
 theorem exists_unit_generators (j : Fin W.n) : ∃ T ∈ C.𝒯 3, ∀ l ∈ T, IsUnit (⟨_, A.ratio_mem_baseChart l⟩ : W.S j) := by
   obtain ⟨T, m, q⟩ := A.exists_monomial_divisor j

@@ -207,7 +207,7 @@ theorem slice (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePow
     by_cases h : (P c).coeff m = 0
     · rw [h]; exact zero_mem _
     · exact le _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨c, Finset.mem_univ _, coeff_mem_coeffs m h⟩))
-  have sub : ∀ p ∈ W, F.compare_of_coordinate_dependence Y θ K p ⊆ W := fun p hp τ hτ => s2.ge ⟨hτ.1, fun f hf => hτ.2 f
+  have sub : ∀ p ∈ W, F.pointClosureOver Y θ K p ⊆ W := fun p hp τ hτ => s2.ge ⟨hτ.1, fun f hf => hτ.2 f
     (by obtain ⟨n, Q, b1, b2, hProp⟩ := s1 hf; exact ⟨n, Q, b1, fun m => a1 (b2 m), hProp⟩) ((s2.le hp).2 f hf)⟩
   obtain ⟨q, hq, hg⟩ := (fx.binaryTag _ _ _ _ _ normExponent).1 W K hW hCountable
   have hDegOk := (hg hq).1

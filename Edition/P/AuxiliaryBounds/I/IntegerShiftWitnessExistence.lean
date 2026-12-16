@@ -135,15 +135,15 @@ theorem exists_integerShiftWitness (hH : BandApproximantExists L) :
     hUniformEstimate4 := by
       intro u hu hUAux t hOneLe41 ht Θ _ _ hΘ Z hDataZ κ hκ A₀ hjNotMem3 hA
       obtain ⟨y, hy1, hy2, hYFinal⟩ := interp_lower_bound_of_unit_shift hI h3 u hu hUAux hOneLe41 ht Z hDataZ hΘ κ (hκ.trans hInvTPowLeThird) A₀ hjNotMem3
-        (fun γ hγ o o' h => congrArg (lift2 (w.right_independent_of_basis_change 1)) (hA γ hγ o o' h))
-      have hG : frame4.product_le_sections t A₀ = transferCost2 sc.n frame4.b frame4.j frame4.τ A₀ t := rfl
+        (fun γ hγ o o' h => congrArg (lift2 (w.galoisConjugateBasis 1)) (hA γ hγ o o' h))
+      have hG : frame4.profileTransferCost t A₀ = transferCost2 sc.n frame4.b frame4.j frame4.τ A₀ t := rfl
       exact ⟨y, hy1, hy2, by
         rw [hG, show betaScaleIndex sc g = shearGridSize (g.β * sc.T ^ 2) sc.T from rfl]; linarith [hSumLe]⟩
     hUniformEstimate3 := by
       intro t hOneLe41 ht Θ _ _ hΘ Z hDataZ κ hκ A₀ hjNotMem3 hA
       obtain ⟨y, hy1, hy2, hYFinal⟩ := exists_step_point_pairing_bound hI h3 hOneLe41 ht Z hDataZ hΘ κ (hκ.trans hInvTPowLeThird) A₀ hjNotMem3
-        (fun γ hγ o o' h => congrArg (lift2 (w.right_independent_of_basis_change 1)) (hA γ hγ o o' h))
-      have hG : frame4.product_le_sections t A₀ = transferCost2 sc.n frame4.b frame4.j frame4.τ A₀ t := rfl
+        (fun γ hγ o o' h => congrArg (lift2 (w.galoisConjugateBasis 1)) (hA γ hγ o o' h))
+      have hG : frame4.profileTransferCost t A₀ = transferCost2 sc.n frame4.b frame4.j frame4.τ A₀ t := rfl
       exact ⟨y, hy1, hy2, by
         rw [hG, show betaScaleIndex sc g = shearGridSize (g.β * sc.T ^ 2) sc.T from rfl]; linarith [hSumLe]⟩
     projection_of_avoidance := hfp

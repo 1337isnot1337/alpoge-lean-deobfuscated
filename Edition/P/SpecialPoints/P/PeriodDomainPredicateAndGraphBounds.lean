@@ -51,7 +51,7 @@ variable {x y : α → Vec2 D.n ℝ} [u : BoundedGraphInput realOrder s x k] [v 
 instance IsBoundedDefinable.complexMatrixPointRelation {g : α → SquareMatrix D.n ℂ} [BoundedGraphInput realOrder s g i] : IsBoundedDefinable realOrder s (fun _ a => N.movesTo D (g a) (x a) (y a)) (max (max i j) (max k l) + 55) :=
   (IsBoundedDefinable.comp_two_graphs (S := fun _ g (p : Vec2 D.n ℝ × Vec2 D.n ℝ) => p.2 ∈ D.X ∧ D.bracket2 p.2 *ᵥ (permutationTags p.2 - g *ᵥ permutationTags p.1) = permutationTags p.2 - g *ᵥ permutationTags p.1)
     inferInstance α g (fun a => (x a, y a)) i _ (v := ⟨u.p.mk' v.p⟩)).up'
-instance IsBoundedDefinable.translateWitt {g : α → Vec2 D.n ℂ} [BoundedGraphInput realOrder s g i] : IsBoundedDefinable realOrder s (fun _ a => D.shift_invariant_of_le (g a) (x a) (y a)) (max (max i j) (max k l) + 80) :=
+instance IsBoundedDefinable.translateWitt {g : α → Vec2 D.n ℂ} [BoundedGraphInput realOrder s g i] : IsBoundedDefinable realOrder s (fun _ a => D.IsAdjointDomainShift (g a) (x a) (y a)) (max (max i j) (max k l) + 80) :=
   (IsBoundedDefinable.complexMatrixPointRelation (g := fun a => D.e2 (g a))).up'
 end
 instance IsBoundedDefinableMap.idx5 : IsBoundedDefinableMap realOrder s (fun p : SquareMatrix D.n ℂ × Vec2 D.n ℝ => D.idx5 p.1 p.2) (j + 70) :=

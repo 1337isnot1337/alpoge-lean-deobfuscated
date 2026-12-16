@@ -39,11 +39,11 @@ def act2 (γ : Fin b → F) (t : Option (Fin b)) : F := t.elim 1 γ
 lemma eq_active_key_iff {r : Option (Fin b) → F} {γ : Fin b → F} : r = act2 γ ↔ r none = 1 ∧ ∀ t, r (some t) = γ t := by
   simp [funext_iff, Option.forall, act2]
 
-def dist_sq_le_of_segment (p : J → Prop) : ℕ := #{a | p a}
-lemma card_filter_eq_pred_count (p : J → Prop) [DecidablePred p] : #{a | p a} = dist_sq_le_of_segment p := by unfold dist_sq_le_of_segment; congr
+def predCount (p : J → Prop) : ℕ := #{a | p a}
+lemma card_filter_eq_pred_count (p : J → Prop) [DecidablePred p] : #{a | p a} = predCount p := by unfold predCount; congr
 
 lemma unmatched_key_count_le {R : Type} (c k : J → R) (μ : J → Option J) (hμ : ∀ a s, μ a = some s → c a = k s) (r : R) :
-    dist_sq_le_of_segment (fun a => c a = r ∧ μ a = none) + dist_sq_le_of_segment (k · = r) ≤ dist_sq_le_of_segment (c · = r) + dist_sq_le_of_segment fun s => k s = r ∧ ∀ a, μ a ≠ some s := by
+    predCount (fun a => c a = r ∧ μ a = none) + predCount (k · = r) ≤ predCount (c · = r) + predCount fun s => k s = r ∧ ∀ a, μ a ≠ some s := by
   have h1 := card_filter_add_card_filter_not (s := ({a | c a = r} : Finset J)) fun a => μ a = none
   have h2 := card_filter_add_card_filter_not (s := ({s | k s = r} : Finset J)) fun s => ∀ a, μ a ≠ some s
   have h3 : #{s | k s = r ∧ ¬ ∀ a, μ a ≠ some s} ≤ #{a | c a = r ∧ ¬ μ a = none} := by
@@ -56,8 +56,8 @@ lemma unmatched_key_count_le {R : Type} (c k : J → R) (μ : J → Option J) (h
   omega
 
 lemma count_le_of_binary_fiber_bounds {B q m : ℕ} (S : J → Prop) (key : J → Fin b → F) (h1 : ∀ a, S a → binaryEncode (key a) < B)
-    (h2 : ∀ γ, binaryEncode γ < B → q * dist_sq_le_of_segment (fun a => S a ∧ key a = γ) ≤ m) : q * dist_sq_le_of_segment S ≤ B * m := by
-  rw [dist_sq_le_of_segment, card_eq_sum_card_fiberwise (f := key) (t := {γ | binaryEncode γ < B}) fun a ha => by
+    (h2 : ∀ γ, binaryEncode γ < B → q * predCount (fun a => S a ∧ key a = γ) ≤ m) : q * predCount S ≤ B * m := by
+  rw [predCount, card_eq_sum_card_fiberwise (f := key) (t := {γ | binaryEncode γ < B}) fun a ha => by
     simpa using h1 a (by simpa using ha), mul_sum]
   simp only [filter_filter, card_filter_eq_pred_count]
   refine (sum_le_card_nsmul _ _ m fun γ hγ => h2 γ (mem_filter.1 hγ).2).trans (Nat.mul_le_mul_right _ ?_)
@@ -82,7 +82,7 @@ structure IsKeyedRouting {J' : Type} (k c : J → Option (Fin b) → F) (φ : J 
   key : ∀ a s, φ a = some (.inl s) → c a = k s ∧ c a none = 1
 
 def KeyMultiplicityBounds (B q : ℕ) (k c : J → Option (Fin b) → F) : Prop := (∀ a, c a none = 1 → binaryEncode (fun t => c a (some t)) < B) ∧
-  ∀ γ, binaryEncode γ < B → q * dist_sq_le_of_segment (c · = act2 γ) ≤ q * dist_sq_le_of_segment (k · = act2 γ) + card J
+  ∀ γ, binaryEncode γ < B → q * predCount (c · = act2 γ) ≤ q * predCount (k · = act2 γ) + card J
 
 def HasKeyedPlacementSize {J' : Type} (Kv : Type) (s : ℕ) (Good : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → Prop)
     (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J')) : Prop :=

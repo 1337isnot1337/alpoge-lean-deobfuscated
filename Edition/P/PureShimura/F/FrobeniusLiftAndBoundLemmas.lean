@@ -14,7 +14,7 @@ open Matrix Datum2
 open Transfer4 (RulePiece logT Eqv queryKey Lower2 coordWeight)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [hp : Fact p.Prime] {e : Environment D C p}
 theorem mem_good_of_mem_levelSet {k : SquareMatrix D.n (HasBoundedProjectiveCoords p)} (h : k ∈ levelCongruenceSet D p 3) : k ∈ e.hImageMem4 := ⟨1, 1, k, h, absoluteHeight_self, by rw [adelic_map_one, Matrix.one_mul],
-  fun _ _ _ _ E _ => ⟨1, one_mem _, by rw [normProduct.criterion_of_coordinate_denominators, Matrix.map_one _ Rat.cast_zero Rat.cast_one, Matrix.mul_one, Matrix.one_mul]⟩⟩
+  fun _ _ _ _ E _ => ⟨1, one_mem _, by rw [normProduct.ratMatrixToComplex, Matrix.map_one _ Rat.cast_zero Rat.cast_one, Matrix.mul_one, Matrix.one_mul]⟩⟩
 omit hp in
 theorem entry_bound_one_of_mem_levelSet {k : SquareMatrix D.n (HasBoundedProjectiveCoords p)} (h : k ∈ levelCongruenceSet D p 3) (q : PrimesAwayFromP p) : densityProperty q 1 k ∧ densityProperty q 1 k⁻¹ :=
   ⟨(congruentMod_iff_entry_bounds.1 h.2.1 q).entry_bound_one_of_close (norm_natCast_le_one5 q 3) one_entries_norm_le_one, by simpa using congruentMod_iff_entry_bounds.1 h.2.2 q⟩
@@ -134,9 +134,9 @@ theorem FieldInequalityAt.surjective_mulVec {c x h} (a : FieldInequalityAt P c x
   obtain ⟨z', hz⟩ : h⁻¹ *ᵥ z ∈ LinearMap.range E₀.mulVecLin := by
     rw [Submodule.eq_top_of_finrank_eq ((c.fr _ _ _ on).2.1.1.trans (Module.finrank_fin_fun ℂ).symm)]
     trivial
-  refine ⟨normProduct.criterion_of_coordinate_denominators β *ᵥ z', ?_⟩
-  rw [← e3, hInvMulEqOne, mulVec_mulVec, Matrix.mul_assoc, show normProduct.criterion_of_coordinate_denominators α * normProduct.criterion_of_coordinate_denominators β = normProduct.criterion_of_coordinate_denominators (α * β) from
-    (Matrix.map_mul (f := Rat.castHom ℂ)).symm, e2, normProduct.criterion_of_coordinate_denominators, Matrix.map_one _ Rat.cast_zero Rat.cast_one, Matrix.mul_one,
+  refine ⟨normProduct.ratMatrixToComplex β *ᵥ z', ?_⟩
+  rw [← e3, hInvMulEqOne, mulVec_mulVec, Matrix.mul_assoc, show normProduct.ratMatrixToComplex α * normProduct.ratMatrixToComplex β = normProduct.ratMatrixToComplex (α * β) from
+    (Matrix.map_mul (f := Rat.castHom ℂ)).symm, e2, normProduct.ratMatrixToComplex, Matrix.map_one _ Rat.cast_zero Rat.cast_one, Matrix.mul_one,
     ← mulVec_mulVec, show E₀ *ᵥ z' = _ from hz, mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 u), one_mulVec]
 theorem generalPosition_of_expansion (h : ExpansionTermIndex P b γ) : GeneralPosition2 D ⊤ 0 P.y ∧ genericFiberImageIsWeightSpace ⊤ 0 ⊤ P := by
   obtain ⟨-, ⟨h, -, u, -, -, c, x, a, -⟩, -⟩ := h

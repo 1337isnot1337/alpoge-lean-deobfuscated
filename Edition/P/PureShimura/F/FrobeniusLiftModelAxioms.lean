@@ -19,7 +19,7 @@ def InvarianceCondition : Prop := ∀ M, ∀ a ∈ 𝒜 M, ∀ φ (x : a.R →+*
 def CellAssignment : Prop := ∀ (σ : ℂ ≃+* ℂ) (σ' : v.V →+* v.V), v.IsThetaFrobCongruent σ ∨ v.IsInertiaOnAlgebraic σ → (∀ x, (σ' x : ℂ) = σ x) → ∀ a ∈ 𝒜 3, ∀ b ∈ 𝒜 3,
   ∀ d α β x x₁ y y' u u₁ E E₁ E' E₁' (k : SquareMatrix s.N ℂ), IsBoundedIsogeny D D d α → a.On2 x y E → b.On2 x₁ (translateWitt α y) E₁ → C.GaloisCompatibleData σ y y' u →
     C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u₁ → IsRationallyIntertwined u u₁ α β → a.On2 (σ'.comp x) y' E' → b.On2 (σ'.comp x₁) (translateWitt β y') E₁' →
-    E₁ * criterion_of_coordinate_denominators α = k * E → E₁' * criterion_of_coordinate_denominators β = k.map σ * E'
+    E₁ * ratMatrixToComplex α = k * E → E₁' * ratMatrixToComplex β = k.map σ * E'
 def galoisTransitionCompatible : Prop := ∀ (σ : ℂ ≃+* ℂ) (σ' : v.V →+* v.V) M, v.IsThetaFrobCongruent σ → (∀ x, (σ' x : ℂ) = σ x) →
   ∀ a ∈ 𝒜 M, ∀ a' ∈ 𝒜 M, ∀ b ∈ 𝒜 M, ∀ b' ∈ 𝒜 M, ∀ (ι : b.R ≃+* a.R) (ι' : b'.R ≃+* a'.R),
   (∀ i, ι (b.t i) = a.t i ∧ ∀ c, ι (b.A i c) = a.A i c) → (∀ i, ι' (b'.t i) = a'.t i ∧ ∀ c, ι' (b'.A i c) = a'.A i c) →
@@ -28,7 +28,7 @@ def galoisTransitionCompatible : Prop := ∀ (σ : ℂ ≃+* ℂ) (σ' : v.V →
   ∀ d α β x y E x' E' y₁ u u' E₁ E₁' (Γ : SquareMatrix s.N ℂ), IsBoundedIsogeny D D d α → a.On2 x y E → a'.On2 x' (translateWitt α y) E' → C.GaloisCompatibleData σ y y₁ u →
     C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y₁) u' → IsRationallyIntertwined u u' α β → sameValueAt M (u M) u₀ → sameValueAt M (u' M) uPrimeZero →
     b.On2 ((σ'.comp x).comp ι.toRingHom) y₁ E₁ → b'.On2 ((σ'.comp x').comp ι'.toRingHom) (translateWitt β y₁) E₁' →
-    E' * criterion_of_coordinate_denominators α = Γ * E → E₁' * criterion_of_coordinate_denominators β = Γ.map σ * E₁
+    E' * ratMatrixToComplex α = Γ * E → E₁' * ratMatrixToComplex β = Γ.map σ * E₁
 structure FrobeniusLiftData {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (c : Vec2 D.n ℝ) (δ : SquareMatrix D.n ℚ) : Prop
     extends AdicReductionOfGlobalCharts C s v H 𝒢 δ 𝒜 Φ where
   hs : ∀ M, ∀ a ∈ 𝒜 M, ∀ φ d α x E, Lift a φ → Nat.Coprime d p → IsBoundedIsogeny D D d α → a.On2 x (translateWitt α c) E →

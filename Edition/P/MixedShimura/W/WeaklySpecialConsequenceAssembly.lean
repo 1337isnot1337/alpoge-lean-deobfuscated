@@ -29,7 +29,7 @@ theorem consequence_of_chart_and_lattice_inputs (h4 : ComplexStructureEquivarian
   obtain ⟨𝔩, T, hN, rfl⟩ := hX X hXm
   refine AnalyticPropagation.mapsTo_of_open_and_closed hD hClosed.isPreconnected hVo hVn hVSub hVProp ?_ u hu
   intro w' hw' hacc
-  have hbw : β w' ∈ scheme_bound_of_auxiliary_inputs 𝔩 T := by
+  have hbw : β w' ∈ lieLocus 𝔩 T := by
     refine hClosedIn _ hXm (β w') (hm w' hw') ?_
     have k := mem_closure_image (hBetaCont w' hw') hacc
     refine closure_mono ?_ k
@@ -38,7 +38,7 @@ theorem consequence_of_chart_and_lattice_inputs (h4 : ComplexStructureEquivarian
   obtain ⟨-, hBetaSpec6, -⟩ := hBetaInput2 g r 𝔩 T hN
   obtain ⟨hN', hws, -⟩ := hBetaSpec6 (β w') hbw
   obtain ⟨D', Φ, Ξ, hC⟩ := hChartDecomp g r 𝔩 (β w') hN'
-  have hImage : scheme_bound_of_auxiliary_inputs 𝔩 T = Φ '' D' := by rw [← hws, hC.op.2.2.2.2]
+  have hImage : lieLocus 𝔩 T = Φ '' D' := by rw [← hws, hC.op.2.2.2.2]
   rw [hImage] at hacc ⊢
   have hDetNe : (periodBasisMatrix (β w')).det ≠ 0 := (h4 g r (β w') (hm w' hw')).1
   exact AnalyticPropagation.eventually_mem_image_of_closure hD hβ (periodBasisMatrix (β w')) hDetNe hC.op.1 hC.op.2.2.1 Φ Ξ hC.ind

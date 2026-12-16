@@ -16,14 +16,14 @@ namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum ShimuraComponentBounds ShimuraComponentBounds.Morphism3
 open PureShimuraBounds2 (ScaleAtLeast65536 A coeffBound2 scaledThetaPairs)
 open Siegel2 (NonzeroScalarProportional)
-open MixedShimura2 (reindexedBlockDiagonal co degree_le_of_bounded_shear)
+open MixedShimura2 (reindexedBlockDiagonal co monomialMap)
 open MixedShimura2.C (projectively_equivalent_symm projectively_equivalent_trans)
 variable {g r M : ℕ}
 
-theorem proportional_shear_product {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {c c'} (h : NonzeroScalarProportional c c') : NonzeroScalarProportional (degree_le_of_bounded_shear 𝒟.α c) fun i => ∏ k, c' k ^ 𝒟.α i k := by
+theorem proportional_shear_product {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {c c'} (h : NonzeroScalarProportional c c') : NonzeroScalarProportional (monomialMap 𝒟.α c) fun i => ∏ k, c' k ^ 𝒟.α i k := by
   obtain ⟨N, n⟩ : ∃ N, ∀ i, (𝒟.α i).degree = N :=
     (isEmpty_or_nonempty _).elim (fun _ => ⟨0, isEmptyElim⟩) fun ⟨j⟩ => ⟨_, fun i => (𝒟.hom i j).1⟩
-  exact (funext fun i => Finsupp.prod_fintype _ _ fun _ => pow_zero _ : degree_le_of_bounded_shear 𝒟.α c' = _) ▸ MixedShimura2.C.proportional_homogeneous_monomials n h
+  exact (funext fun i => Finsupp.prod_fintype _ _ fun _ => pow_zero _ : monomialMap 𝒟.α c' = _) ▸ MixedShimura2.C.proportional_homogeneous_monomials n h
 theorem exists_scalar_of_proportional_product {κ ι : Type} {a a' : κ → ℂ} {b : ι → ℂ} {w} (h : NonzeroScalarProportional a a') (p : NonzeroScalarProportional (htPos2 a b) w) :
     ∃ s : ℂ, s ≠ 0 ∧ ∀ i, w i = a' i.1 * (s • b) i.2 :=
   let ⟨s, u, v⟩ := projectively_equivalent_trans (tensor_proportional2 (projectively_equivalent_symm h) ⟨1, one_ne_zero, (one_smul _ _).symm⟩) p
@@ -42,7 +42,7 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
     (w : ∀ z, z ∈ W ↔ IsAdmissibleExtension (B := B₂) (𝔥, U) z) (hAdmissibleForm : ∀ X, MixedShimura2.IsAdmissibleExtension 𝔥 X → ∃ T T', X = reindexedBlockDiagonal T T')
     (v : (Fin 𝒟.n × Fin n → ℂ) × (Fin otherMono.n × Fin n' → ℂ)) :
     (∃ z z', ExplicitAbc B B' e₂ 𝔥 G z z' ∧ NonzeroScalarProportional (stateAt 𝒟.θ θ z) v.1 ∧ NonzeroScalarProportional (stateAt otherMono.θ θ' z') v.2) ↔ ∃ (c c' : _ → ℂ) (η : _ → ℂ) (t : _ → ℂ) (t' : _ → ℂ),
-      (∃ p ∈ relfinrank_bounds_of_orbit_card M W, NonzeroScalarProportional (stateAt (co M) Θ p) fun i => c (π₁ i.1) * c' (π₂ i.1) * η i.2) ∧
+      (∃ p ∈ levelOrbit M W, NonzeroScalarProportional (stateAt (co M) Θ p) fun i => c (π₁ i.1) * c' (π₂ i.1) * η i.2) ∧
       scaledThetaPairs B₂.D.X Θ (fun y => θ fun i => y (e (.inl i))) (η, t) ∧ scaledThetaPairs B₂.D.X Θ (fun y => θ' fun i => y (e (.inr i))) (η, t') ∧
       (∀ i, v.1 i = (∏ k, c k ^ 𝒟.α i.1 k) * t i.2) ∧ ∀ i, v.2 i = (∏ k, c' k ^ otherMono.α i.1 k) * t' i.2 := by
   have mm : ∀ (z : B.P r) (z' : B'.P r), ExplicitAbc B B' e₂ 𝔥 G z z' → (z.1 ∈ MixedShimura2.siegelBlockMatrices g r ∧ z'.1 ∈ MixedShimura2.siegelBlockMatrices g r) ∧ hJT e z.2 z'.2 ∈ B₂.D.X :=

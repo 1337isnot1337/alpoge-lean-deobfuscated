@@ -111,7 +111,7 @@ theorem projectiveStarNorm_smul_p (z : OnePoint (ZMod p) → M.F) : projectiveSt
     (C := Finset.univ) (e := 1)
   simp only [pow_one] at h
   simp only [projectiveStarNorm, projectiveStar]
-  rw [norm_supportFiberLimit_indep p _ _ OnePoint.infty (exists_root_of_pow_eq p 1 OnePoint.infty), h, normOf_smul, NNReal.coe_natCast]
+  rw [norm_supportFiberLimit_indep p _ _ OnePoint.infty (invFrobeniusPow p 1 OnePoint.infty), h, normOf_smul, NNReal.coe_natCast]
 
 theorem EquivariantFiltrationPair.S_eq_projectiveStarNorm (X : EquivariantFiltrationPair a) : X.S = projectiveStarNorm X.coordinateSetoid := by simp only [S, star, projectiveStarNorm, _root_.one_smul]
 

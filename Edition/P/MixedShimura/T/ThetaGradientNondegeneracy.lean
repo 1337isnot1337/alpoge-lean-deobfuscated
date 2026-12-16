@@ -257,8 +257,8 @@ theorem theta_gradient_statement_holds : ThetaGradientImplication := by
   intro hScaledBasis hStepOne hStepTwo hStepThree g M hM hTwoDvd2
   refine ⟨fun v hWitness => ThetaGradientNondegeneracy.hDimLoss hScaledBasis hStepOne hM hTwoDvd2 v hWitness, ?_⟩
   intro γ ε hε hγ v hWitness c₀ c
-  have hThetaEq : ∀ τ : CoordinateFamily g, bound_of_combined_polynomial_families M τ c₀ = complexEquality τ (fun i => ((c₀ i : ℕ) : ℂ) / M) := by
-    intro τ; unfold bound_of_combined_polynomial_families; rw [(hStepOne g).1]; congr 1; funext i; push_cast; rfl
+  have hThetaEq : ∀ τ : CoordinateFamily g, thetaConstantAtLevel M τ c₀ = complexEquality τ (fun i => ((c₀ i : ℕ) : ℂ) / M) := by
+    intro τ; unfold thetaConstantAtLevel; rw [(hStepOne g).1]; congr 1; funext i; push_cast; rfl
   rcases hε with rfl | rfl
   · have hγ' : CongruentMod (2 * M ^ 2) γ.1 1 := by simpa using hγ
     obtain ⟨κ, -, h⟩ := theta_transform_proportional hStepOne hStepTwo hStepThree hM hTwoDvd2 γ hγ' v hWitness
@@ -272,7 +272,7 @@ theorem theta_gradient_statement_holds : ThetaGradientImplication := by
       rw [e]; exact (dvd_neg).2 h0
     obtain ⟨κ, -, h⟩ := theta_transform_proportional hStepOne hStepTwo hStepThree hM hTwoDvd2 (ThetaGradientNondegeneracy.negElement γ) hγ' v hWitness
     have hact : act5 (ThetaGradientNondegeneracy.negElement γ) v = act5 γ v := by
-      unfold act5; show projective_chart_result_of_embedding (act2 (-γ.1) (sym v)) = projective_chart_result_of_embedding (act2 γ.1 (sym v)); rw [ThetaGradientNondegeneracy.arithmeticAction_neg2]
+      unfold act5; show upperTriangularCoords (act2 (-γ.1) (sym v)) = upperTriangularCoords (act2 γ.1 (sym v)); rw [ThetaGradientNondegeneracy.arithmeticAction_neg2]
     have hden : den (ThetaGradientNondegeneracy.negElement γ).1 (sym v) = -den γ.1 (sym v) := ThetaGradientNondegeneracy.den_neg γ.1 (sym v)
     rw [hact, hden] at h
     have h2 := (h c).2

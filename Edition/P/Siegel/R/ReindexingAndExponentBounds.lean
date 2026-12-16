@@ -33,7 +33,7 @@ theorem RestrictsWithDiagonal.mono {I : BoundedIndexData g M m} {c₀ : LayeredI
     bound7 := fun w => let ⟨A, a, b⟩ := h.bound7 w; ⟨A, a.trans hR, b⟩ }
 
 def change_support_weight_bound (l : ℕ) (c₀ : LayeredIndex g M) (q : StepFiber (g + g) (Fin m)) : (Fin m → ℂ) × (AuxVar2 g → ℂ) × (AuxVar2 g → ℂ) :=
-  (q.2, modular_uniform_below_budget l c₀ (zilber_pink_main q), modular_uniform_below_budget l c₀ (special_closure_of_analytic_curve q))
+  (q.2, modular_uniform_below_budget l c₀ (zilber_pink_main q), modular_uniform_below_budget l c₀ (symTrueBlock q))
 
 variable (G : GeneralPosition2 g L) (T : Fin (n + 1) → L) (ξ : Fin m → L)
 def GeneralPosition2.x (i : Fin m) : G.K T ξ := ⟨ξ i, IntermediateField.subset_adjoin _ _ (Or.inl (Or.inl (Or.inl ⟨i, rfl⟩)))⟩
@@ -61,7 +61,7 @@ theorem upper_companion_eq_iff {c₀ : LayeredIndex g M} {l : ℕ} {σ σ' : L �
 end
 
 theorem translate_mem_special_of_mem (hA : BoundedThetaActionMatrices) {g M : ℕ} (lv : logT g M) {c₀ : LayeredIndex g M} {γ : SubFamily g} (hγ : γ ∈ diagonal_equalizer_stable g M ∧ CongruentMod 4 γ.1 1) {l : ℕ}
-    (hl : 0 < l) {τ τ' : CoordinateFamily g} (h : τ ∈ siegelProof g) (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) (h' : τ' ∈ siegelProof g) (hCoeffNe14 : bound_of_combined_polynomial_families M τ' c₀ ≠ 0)
+    (hl : 0 < l) {τ τ' : CoordinateFamily g} (h : τ ∈ siegelProof g) (h0 : thetaConstantAtLevel M τ c₀ ≠ 0) (h' : τ' ∈ siegelProof g) (hCoeffNe14 : thetaConstantAtLevel M τ' c₀ ≠ 0)
     (e : modular_uniform_below_budget l c₀ τ = modular_uniform_below_budget l c₀ τ') : modular_uniform_below_budget l c₀ (act2 γ.1 τ) = modular_uniform_below_budget l c₀ (act2 γ.1 τ') := by
   obtain ⟨-, k, hk⟩ := hA g M lv c₀ γ hγ.1 hγ.2
   funext b

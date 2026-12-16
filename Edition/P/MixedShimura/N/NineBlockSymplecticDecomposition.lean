@@ -97,7 +97,7 @@ theorem symplectic_fixing_low_iff (α : MatrixFamily (g + r) R) : (α ∈ symple
 theorem twisted_form_antisymm : (vᵀ * J (Fin g) R * v)ᵀ = -(vᵀ * J (Fin g) R * v) := by
   simp only [transpose_mul, transpose_transpose, J_transpose, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
 end
-theorem unipotent_eq_nineBlock {R : Type} [Field R] (γ : MatrixFamily g R) (b : IsPowerProductForm g r R) (c : ReducedFourVertexData r R) : group_compatibility_of_lifts γ b c =
+theorem unipotent_eq_nineBlock {R : Type} [Field R] (γ : MatrixFamily g R) (b : IsPowerProductForm g r R) (c : ReducedFourVertexData r R) : jacobiBlockMatrix γ b c =
   hCw γ 0 b (-(bᵀ * J (Fin g) R * γ)) 1 (c - (2 : R)⁻¹ • (bᵀ * J (Fin g) R * b)) 0 0 1 := rfl
 theorem lie_block_eq_from_blocks {R : Type} [Field R] (t : R) (a : MatrixFamily g R) (v : IsPowerProductForm g r R) (S : ReducedFourVertexData r R) : toSubmodule2 t a v S =
   hCw a 0 v (-(vᵀ * J (Fin g) R)) (-t • 1) S 0 0 (t • 1) := rfl
@@ -109,7 +109,7 @@ theorem int_cast_form_product {k : Type} (v : IsPowerProductForm g r ℤ) (X : M
   exact (Matrix.map_mul (f := Int.castRingHom ℚ)).trans
     (congrArg (· * X.map (Int.castRingHom ℚ)) (Matrix.map_mul (f := Int.castRingHom ℚ)))
 theorem int_unipotent_cast (a : MatrixFamily g ℤ) (v : IsPowerProductForm g r ℤ) (S : ReducedFourVertexData r ℤ) : intToRat (hCw a 0 v (-(vᵀ * J (Fin g) ℤ * a)) 1 S 0 0 1) =
-    group_compatibility_of_lifts (intToRat a) (v.map Int.cast) ((2 : ℚ)⁻¹ • (S + S + vᵀ * J (Fin g) ℤ * v).map Int.cast) := by
+    jacobiBlockMatrix (intToRat a) (v.map Int.cast) ((2 : ℚ)⁻¹ • (S + S + vᵀ * J (Fin g) ℤ * v).map Int.cast) := by
   rw [intToRat, nineBlock_map, unipotent_eq_nineBlock, Matrix.map_neg _ Int.cast_neg, int_cast_form_product, Matrix.map_add _ Int.cast_add,
     Matrix.map_add _ Int.cast_add, int_cast_form_product]
   simp only [Matrix.map_zero _ Int.cast_zero, Matrix.map_one _ Int.cast_zero Int.cast_one]
@@ -120,7 +120,7 @@ theorem jacobi_lift_statement_holds : JacobiGroupLiftStatement := by
   intro g r
   have h1 : ∀ (R : Type) [Field R] [CharZero R] (α : MatrixFamily (g + r) R),
       (α ∈ symplecticGroup (Fin (g + r)) R ∧ ∀ j, α *ᵥ low R g j = low R g j) ↔
-      ∃ γ ∈ symplecticGroup (Fin g) R, ∃ b c, c.IsSymm ∧ α = group_compatibility_of_lifts γ b c := fun R _ _ α => by
+      ∃ γ ∈ symplecticGroup (Fin g) R, ∃ b c, c.IsSymm ∧ α = jacobiBlockMatrix γ b c := fun R _ _ α => by
     rw [symplectic_fixing_low_iff]
     refine exists_congr fun γ => and_congr_right' (exists_congr fun b => ⟨?_, ?_⟩)
     · rintro ⟨S, h, rfl⟩

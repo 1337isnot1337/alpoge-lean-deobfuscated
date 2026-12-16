@@ -18,7 +18,7 @@ open Transfer4 (RulePiece queryKey Eqv coordWeight)
 open PadicFrobeniusLift (tailComplementSum)
 open Top (TriBits)
 def polynomialRootOfLocalRoots : Prop := ∀ n, PureShimuraBounds2.Y.ExponentVector (PureShimuraBounds2.Y.Condition n) (PureShimuraBounds2.Y.affineLineGrading 3) PureShimuraBounds2.Y.Condition fun c => 0 < c ∧ ∀ (δ : SquareMatrix n ℚ) (e N : ℕ), 0 < e → 0 < N → (minpoly ℚ δ).Separable → δ.det ≠ 0 →
-  (∀ (l : ℕ) [Fact l.Prime], ¬ l ∣ N → ∃ g : SquareMatrix n ℚ_[l], g ^ e = δ.map Rat.cast) → ∃ P : ℚ[X], aeval δ P ^ e = δ ^ c ∧ IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P
+  (∀ (l : ℕ) [Fact l.Prime], ¬ l ∣ N → ∃ g : SquareMatrix n ℚ_[l], g ^ e = δ.map Rat.cast) → ∃ P : ℚ[X], aeval δ P ^ e = δ ^ c ∧ IsMultiplicativeOnRoots (minpolyRootSet δ) P
 def polynomialRootImplication : Prop := PlaceExistenceHypothesis → VanishingSetReductionBound → ExistsWronskianGaloisScalar → polynomialRootOfLocalRoots
 def padicMatrixTorsionExponent : Prop := ∀ (n r : ℕ) [Fact r.Prime], PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition n).conj2 (PureShimuraBounds2.Y.Condition r)) (PureShimuraBounds2.Y.affineLineGrading 2) PureShimuraBounds2.Y.Condition fun c => 0 < c ∧ ∀ (ζ : SquareMatrix n ℚ_[r]) (e : ℕ), 0 < e → ζ ^ e = 1 → ζ ^ c = 1
 end PureShimura2.hasTranslationInvariantSize

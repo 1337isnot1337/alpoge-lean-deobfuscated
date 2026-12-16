@@ -22,10 +22,10 @@ private theorem partition_eq_first_digit_box_tail {j : ℕ} {L : SampleDomain �
   exact partitionElement_eq_of_refines (fun _ _ e => (digit_zero_down_bijective j).1 e) fun _ _ e => by simp only [pair2, Function.comp, e]
 
 private theorem iterated_prepend_diagonal {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) :
-    ∀ j (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → model_integral_le_pow L j j E = partitionValue W E
+    ∀ j (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → prependedLevelFunction L j j E = partitionValue W E
   | 0, E, _ => by
     have : Subsingleton (ZMod (p ^ 0)) := ZMod.subsingleton_iff.2 (pow_zero p)
-    rw [show model_integral_le_pow L 0 0 = L.G 0 from rfl, L.zero]
+    rw [show prependedLevelFunction L 0 0 = L.G 0 from rfl, L.zero]
     exact ((partitionElement_eq_of_refines (fun _ _ _ => Subsingleton.elim _ _) fun _ _ _ => rfl).trans (partitionElement_const ())).symm
   | j + 1, E, hE => by
     rw [partition_eq_first_digit_box_tail hE, ← iterated_prepend_diagonal L j _ (slot_compression_down_nondegenerate_indep hE).2.1]

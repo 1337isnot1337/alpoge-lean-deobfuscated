@@ -34,7 +34,7 @@ structure RationalProjectionPair (e : SquareMatrix D.n ℝ) (π : SquareMatrix D
   mul_realMatrix_eq : e * realMatrix π = e
   z : ∀ v, (∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat v = 0) → π *ᵥ v = 0
   inj : ∀ B B', e.map (algebraMap ℝ ℂ) * ratMatrixMap ℂ B = e.map (algebraMap ℝ ℂ) * ratMatrixMap ℂ B' → π * B = π * B'
-theorem blockProjectionMatrix (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : RationalSubspace D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
+theorem blockProjectionMatrix (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : RationalSubspace D.n} (t : D.IsMinimalLie U D.y₀) (s : D.subspaceSlice U D.y₀ = D.X) :
     ∃ π, RationalProjectionPair e π ∧ ∀ v, π *ᵥ v ∈ U := by
   obtain ⟨π, p1, p2, hPiCommon, hPiShared, hPiResult⟩ := RationalProjection2.consequence_of_common_and_shared overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds h t s
   exact ⟨π, ⟨h, ⟨(hPiShared π 1 (by rw [p2, map_one, mul_one])).trans (mul_one π), fun v => (hPiResult v).2.symm, fun v => ((hPiResult v).2.trans (hPiResult v).1).symm⟩,

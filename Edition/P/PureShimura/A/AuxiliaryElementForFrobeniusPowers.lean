@@ -37,7 +37,7 @@ theorem exists_aux_element_for_frobenius_power (k E : TriBits) (e m T : ℕ) (v 
   have hZetaMem := le (le_sup_right (a := E) (mem_adjoin_simple_self ℚ ζ))
   have hTauZeta : τ ζ = ζ ^ Q := frobenius_root_of_unity v pm z.pow_eq_one (fr _ hZetaIntegral.isAlgebraic)
   obtain ⟨K, _, hMemFixedField⟩ : ∃ K : TriBits, FiniteDimensional ℚ K ∧ ∀ b, b ∈ K ↔ b ∈ M ∧ τ b = b :=
-    ⟨M ⊓ (AlgHom.equalizer (paired_bounds_of_height_and_growth τ) (AlgHom.id ℚ ℂ)).toIntermediateField fun b h => (map_inv₀ τ b).trans (congrArg _ h),
+    ⟨M ⊓ (AlgHom.equalizer (asRatAlgebraEnd τ) (AlgHom.id ℚ ℂ)).toIntermediateField fun b h => (map_inv₀ τ b).trans (congrArg _ h),
       .of_injective (inclusion inf_le_left).toLinearMap (inclusion_injective inf_le_left), fun _ => Iff.rfl⟩
   have kK : k ≤ K := fun b h => (hMemFixedField b).2 ⟨le (le_sup_left (a := E) (hKLeE h)), hFixed56 b h⟩
   have cyc : ∀ σ, Invariant2 K σ → ∃ i : ℕ, ∀ b ∈ M, σ b = (τ ^ i) b := fun σ h => by

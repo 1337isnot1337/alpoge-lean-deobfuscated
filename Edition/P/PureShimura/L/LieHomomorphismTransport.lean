@@ -72,10 +72,10 @@ theorem exists_transported_adjoint_intertwiner (m0 : FrobeniusNorm) (pair_matchi
   obtain ⟨rk, hRank⟩ := (pair_matching_compatibility D D' u u' v v' α w w').1 β₁ li
   have b' : ∀ x ∈ project2 U', realMatrix β *ᵥ x = realMatrix β₁ *ᵥ x := (realSpan_le_iff (W := LinearMap.eqLocus (realMatrix β).mulVecLin (realMatrix β₁).mulVecLin)).2
     fun x p => show realMatrix β *ᵥ countable_algebraicClosure_rat x = realMatrix β₁ *ᵥ countable_algebraicClosure_rat x by rw [realMatrix_mulVec_cast, realMatrix_mulVec_cast, b x p]
-  have ws : ∀ x ∈ D.X, ∀ z ∈ D.X, x ∈ D.scheme_bound_of_auxiliary_inputs U' z := fun x p z p' => ⟨p, sub_mem (t x p).2.1 (t z p').2.1⟩
+  have ws : ∀ x ∈ D.X, ∀ z ∈ D.X, x ∈ D.subspaceSlice U' z := fun x p z p' => ⟨p, sub_mem (t x p).2.1 (t z p').2.1⟩
   refine ⟨β₁, hRank h.1, rk, li, k, fun x p => ?_, fun e => ?_⟩
   · rw [IsKilledByAd, ad_sub, sub_mulVec, hom_ad_real_rational (hRank h.1), b x p, (r.2.2 x p).2, b' _ (r.1.1.2.2 x p), sub_self]
-  · have e' : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U' y', y'' + realMatrix β *ᵥ (x - y') = realMatrix β₁ *ᵥ x := fun x p => by
+  · have e' : ∀ x ∈ D.subspaceSlice U' y', y'' + realMatrix β *ᵥ (x - y') = realMatrix β₁ *ᵥ x := fun x p => by
       rw [b' _ p.2, e, mulVec_sub, add_sub_cancel]
     refine ⟨⟨hRank h.1, fun x p => ?_⟩, fun N p x b => ?_⟩
     · have := hx D D' U' β y' y'' r x (ws x p _ a')

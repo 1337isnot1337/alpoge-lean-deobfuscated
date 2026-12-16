@@ -131,15 +131,15 @@ theorem product_equation_proof (fx : IsTrivialOn) : ProductBoundFromInputs := by
       split_ifs
       exacts [h m', zero_mem _]
   have hHomogCoeff : ∀ i k (Q : MvPolynomial (Fin (v + 1)) ℂ), Q.IsHomogeneous k → (∀ m, Q.coeff m ∈ K) →
-      eval (bound_of_combined_polynomial_families M (p i) ∘ J) Q = 0 → Q = 0 := fun i k Q h2 h3 h4 => hJSpec k Q h2 fun τ hτ => by
-    have ev : ∀ τ, eval (bound_of_combined_polynomial_families M' τ) (rename (ι ∘ J) Q) = eval (bound_of_combined_polynomial_families M τ ∘ J) Q := fun τ => by
+      eval (thetaConstantAtLevel M (p i) ∘ J) Q = 0 → Q = 0 := fun i k Q h2 h3 h4 => hJSpec k Q h2 fun τ hτ => by
+    have ev : ∀ τ, eval (thetaConstantAtLevel M' τ) (rename (ι ∘ J) Q) = eval (thetaConstantAtLevel M τ ∘ J) Q := fun τ => by
       rw [eval_rename]; exact congrArg (fun x => eval x Q) (funext fun l => (h1 _ τ).symm)
-    obtain ⟨γ, hγ, τ', hτ', rfl⟩ : τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V' := hVAux ▸ hτ
+    obtain ⟨γ, hγ, τ', hτ', rfl⟩ : τ ∈ orbitSet (diagonal_equalizer_stable g M) V' := hVAux ▸ hτ
     obtain ⟨s, hs, e⟩ := ((fx.hSecondAux2 g M _ lv.1).1 γ).1 hγ τ' (sg _ hτ')
     have := ((hBoundedDefinable i).2 hτ').2 _ ⟨k, _, h2.rename_isHomogeneous, hRenameCoeff (ι ∘ J) Q h3, rfl⟩ ((ev _).trans h4)
     rw [← homogeneous_eval_div_eq_zero_iff h2 hs, ← (ev τ').symm.trans this, e]
     exact congrArg (fun x => eval x Q) (funext fun l => mul_div_cancel_left₀ _ hs)
-  have t0 : ∀ i, bound_of_combined_polynomial_families M (p i) (J 0) ≠ 0 := fun i h => X_ne_zero (0 : Fin (v + 1)) (hHomogCoeff i 1 _ (isHomogeneous_X ℂ 0)
+  have t0 : ∀ i, thetaConstantAtLevel M (p i) (J 0) ≠ 0 := fun i h => X_ne_zero (0 : Fin (v + 1)) (hHomogCoeff i 1 _ (isHomogeneous_X ℂ 0)
     (fun m => by rw [X, coeff_monomial]; split_ifs; exacts [one_mem _, zero_mem _]) (by simpa using h))
   have inj : Function.Injective J := fun a b h => X_injective (sub_eq_zero.1 (hJSpec 1 _
     ((isHomogeneous_X ℂ a).sub (isHomogeneous_X ℂ b)) fun τ _ => by simp [h]))
@@ -155,7 +155,7 @@ theorem product_equation_proof (fx : IsTrivialOn) : ProductBoundFromInputs := by
     field_simp
   obtain ⟨t₁, a1, t₃, a3, Q, hQSpec, hPowLe, hQBound⟩ := exists_homogeneous_relation ℚ (e := e) (g := g) (ε := 2 * R ^ 2 + 3) (μ := segmentProfile g M e) J P
     (fun c => (k2 c).totalDegree_le.trans ((k1_2 c).trans (by exact_mod_cast p1 c)))
-    (fun i c => bound_of_combined_polynomial_families M (p i) c / bound_of_combined_polynomial_families M (p i) (J 0)) (fun i x => bound_of_combined_polynomial_families M' (p i) x / bound_of_combined_polynomial_families M (p i) (J 0)) hζ (by positivity)
+    (fun i c => thetaConstantAtLevel M (p i) c / thetaConstantAtLevel M (p i) (J 0)) (fun i x => thetaConstantAtLevel M' (p i) x / thetaConstantAtLevel M (p i) (J 0)) hζ (by positivity)
     (fun i => div_self (t0 i))
     (fun i c => by
       rw [← (homogeneous_eval_div_eq_zero_iff (k2 c) (t0 i) _).2 (hSucc c _ (sub _ (hBoundedDefinable i).1))]

@@ -23,8 +23,8 @@ def WeightedTensor (S : Scheme2) : Prop := ∀ D : Datum2, ∃ (k : ℕ) (B₀ :
 def PowerGrowthBound : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) 𝒯, D.Base 3 θ 𝒯 → ∀ m : ℕ,
   ∃ (q : ℕ) (c : ℝ), 0 < q ∧ 0 < c ∧ ∀ y ∈ D.X, ∃ α, HasBoundedDenominator D q α ∧ c * thetaMonomialSum D θ 𝒯 y ≤ thetaMonomialSum D θ 𝒯 (modularAction D α y) ^ m
 def LocalZariskiDensityOfBlocks : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W → ∃ U y, ∃ B ⊆ W, y ∈ B ∧ D.IsMinimalLie U y ∧
-  B ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ f ∈ Siegel2.F.coordForm θ, (∀ x ∈ B, f x = 0) → ∀ x ∈ W, f x = 0) ∧ ∀ P : MvPolynomial (Fin D.n) ℂ,
-    (∀ x ∈ B, eval (D.co D.y₀ x) P = 0) → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, eval (D.co D.y₀ x) P = 0
+  B ⊆ D.subspaceSlice U y ∧ (∀ f ∈ Siegel2.F.coordForm θ, (∀ x ∈ B, f x = 0) → ∀ x ∈ W, f x = 0) ∧ ∀ P : MvPolynomial (Fin D.n) ℂ,
+    (∀ x ∈ B, eval (D.co D.y₀ x) P = 0) → ∀ x ∈ D.subspaceSlice U y, eval (D.co D.y₀ x) P = 0
 
 def LargePrimeDividesPolyValue : Prop := ∀ f : Polynomial ℤ, f.Monic → 0 < f.natDegree → (f.map (Int.castRingHom ℚ)).Separable → ∃ c : ℕ,
   ∀ (Z : ℕ) (N : ℤ), 2 ≤ Z → N ≠ 0 → |N| ≤ 2 ^ Z → ∃ (l : ℕ) (a : ℤ), l.Prime ∧ Z ≤ l ∧ ¬ (l : ℤ) ∣ N ∧

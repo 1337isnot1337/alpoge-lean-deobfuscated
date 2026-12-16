@@ -83,7 +83,7 @@ theorem parabolic_mem_span_small_integer {A : MatrixFamily (g + r) ℚ} (h : IsP
     simp [intToRat, single_apply, apply_ite (Int.cast : ℤ → ℚ)]
 open MixedShimura2.Special2.G in
 theorem exists_lie_algebra_admissible_diagonal (l : auxiliaryForms) (g r : ℕ) : ∃ 𝔥 : Lie ((g + g) + (r + r)), SizeAtMost2 𝔥 2 ∧ (∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal T T)) ∧
-    ∀ S ∈ siegelBlockMatrices g r, ∀ S' ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal S S') → S' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs ⊥ S := by
+    ∀ S ∈ siegelBlockMatrices g r, ∀ S' ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal S S') → S' ∈ MixedShimura2.lieLocus ⊥ S := by
   obtain ⟨𝔭, p1, p2⟩ := (l.hMatrixInput g r).2.1
   let d : MatrixFamily (g + r) ℚ →ₗ[ℚ] MatrixFamily ((g + g) + (r + r)) ℚ :=
     ⟨⟨fun a => pairedConstruction fun _ => a, fun a b => ext_of_blocks fun s t => by simp only [block_add, block_diag]; split_ifs <;> simp⟩,

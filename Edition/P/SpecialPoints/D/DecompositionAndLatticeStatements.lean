@@ -26,5 +26,5 @@ def ExistsBoundedBaseRep : Prop := ∀ D 𝔱 R, isBoundedDatum D R → hasBound
 def ExistsBoundedSubdomainData : Prop := ∀ D c 𝔱 U R, boundedPointAndTorus R D c 𝔱 → normProduct.isAdaptedTripleBlock c 𝔱 U → ∃ D₁ baseIndex10 φ z, Lattice3.holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z ∧ isBoundedDatum D₁ (F R) ∧ hasBoundedSpanningSet (F R) baseIndex10 ∧
   Condition (F R) φ ∧ IsIrreducibleClosed (F R) z
 def BoundedTorusPolynomialGenerator : Prop := ∀ (D : Datum2) 𝔱 x R, BoxRow R D.L → hasBoundedSpanningSet R 𝔱 → LatticeModel.isAdmissibleTorusPoint D 𝔱 x → ∃ δ₀, hasTranslationInvariantSize.SeparatedByPoints D 𝔱 δ₀ ∧ ReducedFourVertexData (F R) δ₀ ∧
-  (∀ δ, LatticeModel.isFixedTorusConjugate D 𝔱 δ → ∃ P : Polynomial ℚ, δ = Polynomial.aeval δ₀ P) ∧ ∃ P : Polynomial ℂ, D.complexAdjoint x = Polynomial.aeval (normProduct.criterion_of_coordinate_denominators δ₀) P
+  (∀ δ, LatticeModel.isFixedTorusConjugate D 𝔱 δ → ∃ P : Polynomial ℚ, δ = Polynomial.aeval δ₀ P) ∧ ∃ P : Polynomial ℂ, D.complexAdjoint x = Polynomial.aeval (normProduct.ratMatrixToComplex δ₀) P
 end PureShimuraBounds2.LatticeExpressionJoinBound

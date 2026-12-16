@@ -118,7 +118,7 @@ theorem exists_polyQbar_of_conjugate (j : K.IsComponentwiseRelated d k θ θ') (
   filter_upwards [l.controlled_approx_of_same_point H, T.eventually l₂.e, T.eventually (p i), eventually_all.2 fun i => ((q _ _ _).1 (j₃ i)).2,
     ((q _ _ _).1 (jet_relation_mapped H (j₃ i))).2, T (l₂.tendsto_nhdsWithin2 H weight_one), l.tendsto_nhdsWithin2 H (tendsto_matrix_action_within hKSpec l.mem_hom_iff_intertwines (e ▸ weight_one :))] with y theta_mem_projective_cone y2 hDimSplit hNonvanish12 hFinal28 hEventually37 hEventuallyNext
   have c : θ' y = (K.lam v ^ k * J₂ (modularAction D v.h y) ^ k / D.idx5 v.h y ^ k) • θ (ψ₂ (modularAction D v.h y)) := funext fun i => (hNonvanish12 i).trans (by
-    simp only [effective_etale_lifting_of_growth, Pi.smul_apply, smul_eq_mul, y2.2]; ring)
+    simp only [weightedPullback, Pi.smul_apply, smul_eq_mul, y2.2]; ring)
   have n := b.model.ne _ theta_mem_projective_cone.mem_hom_iff_intertwines
   have h := (theta_mem_projective_cone.e.self_of_nhdsWithin theta_mem_projective_cone.m).2
   have r : ψ₂ (modularAction D v.h y) = act2 γ (ψ y) :=
@@ -128,7 +128,7 @@ theorem exists_polyQbar_of_conjugate (j : K.IsComponentwiseRelated d k θ θ') (
     (ModularDescentOfCorrespondences.slash_eq_of_congruence H.cn (B.2.2.1 i) m m'))).self_of_nhdsWithin theta_mem_projective_cone.mem_hom_iff_intertwines).symm.trans (mapped_derivative_action_comm H hKSpec theta_mem_projective_cone.mem_hom_iff_intertwines (theta_coord_holomorphic H B (hKSpec.2 _ theta_mem_projective_cone.mem_hom_iff_intertwines) i))
   rw [← domainActionMatrix_eq_map_real, ← scaleFactor5.K.intSlash_eq_realSlash_cast] at w
   rw [hFinal28, slashAction, smul_left_injective ℂ n c, w]
-  simp only [effective_etale_lifting_of_growth, Pi.smul_apply, smul_eq_mul, hDimSplit, slashAction, r, EntrywiseAnalyticAt.certificateBoxes]
+  simp only [weightedPullback, Pi.smul_apply, smul_eq_mul, hDimSplit, slashAction, r, EntrywiseAnalyticAt.certificateBoxes]
   rw [mul_assoc, mul_div_cancel₀ _ (fγ _ theta_mem_projective_cone.mem_hom_iff_intertwines).1]
   ring
 theorem SubmoduleModel.exists_polyQbar (p : SubmoduleModel K k θ (ψ d.y') ξ d.σ) (j : K.IsComponentwiseRelated d k θ θ') (l : paddedTensor K k θ θ' ψ J d.y') : ∃ z, polyQbar K k θ θ' ψ J d.y' z ξ :=

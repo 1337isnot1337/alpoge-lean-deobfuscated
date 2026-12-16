@@ -38,7 +38,7 @@ theorem theta_quotient_algebraic (idealUnit : Siegel2.F.GaloisTransitivity) (fra
   obtain ⟨z, a⟩ := a
   exact a ▸ z.2
 theorem special_points_dense_in_orbit (energyBounds : F.SubvarietyBasicProperties) (hBlock5 : F.BlockLieProducts) (frameworkInput : F.SpecialPointCountabilityAndDensity) {U : RationalSubspace D.n} (o : D.TorsionMatrixCompatibility U y) (c : D.IsSpecialPoint y) :
-    D.scheme_bound_of_auxiliary_inputs U y ⊆ closure {x ∈ D.scheme_bound_of_auxiliary_inputs U y | D.IsSpecialPoint x} := by
+    D.subspaceSlice U y ⊆ closure {x ∈ D.subspaceSlice U y | D.IsSpecialPoint x} := by
   obtain ⟨a, b⟩ := (hBlock5 D U y).2 o
   rw [((frameworkInput D).2.1 y c.1).1 c] at b
   rw [((energyBounds D U y o).2.1 _ (compatible_of_admissible a) fun x s => ⟨s.1, PrimeFiltrationFamily.lie_image_span_mono le_sup_left s.2⟩).2 (by omega)]
@@ -55,7 +55,7 @@ theorem leftLeaf (idealUnit : Siegel2.F.GaloisTransitivity) (hLower8 : Siegel2.F
   have z := fun W => (hPrimeCase E M _ θ 𝒯 p d b W).trans (k W)
   obtain ⟨⟨a1, a2, a3⟩, -⟩ := alg E M _ θ 𝒯 p d b G _ t.1
   refine ⟨⟨(z _).1 a1, a2, fun Y Z i j => a3 Y Z ((z _).2 i) ((z _).2 j)⟩, fun c c' => (hLower8 _ _ E.X _).2 _ _
-    {x ∈ E.scheme_bound_of_auxiliary_inputs G (prob e y y₁) | E.IsSpecialPoint x} (fun x a => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ a.1) (fun x a => ?_) fun f hf hfMem => ?_⟩
+    {x ∈ E.subspaceSlice G (prob e y y₁) | E.IsSpecialPoint x} (fun x a => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ a.1) (fun x a => ?_) fun f hf hfMem => ?_⟩
   · obtain ⟨x, x', rfl⟩ := exists_paired_vector e x
     obtain ⟨m, m'⟩ := (special_point_paired_iff h).1 a.2
     obtain ⟨i, hi⟩ := Function.ne_iff.1 ((C.base M p d).1.model.ne x m.1)

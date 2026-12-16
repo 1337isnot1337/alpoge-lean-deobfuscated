@@ -23,7 +23,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 theorem finite_basic_data_fiber {k : ℕ} (E : h.ExpansionData k) {p : L × L} (hp : E.IsAdapted p) : h.isFiniteBasic (E.eval2 p) := by
   refine ⟨?_, fun a => ?_⟩
   · refine Set.Finite.subset (((Set.finite_Iic (2 * E.degree2)).image
-      (fun e => (E.product_le_sections e).map (LocalModels.evalRow p e))).union (Set.finite_singleton ⊤)) ?_
+      (fun e => (E.sectionSubmodule e).map (LocalModels.evalRow p e))).union (Set.finite_singleton ⊤)) ?_
     rintro _ ⟨a, rfl⟩
     rw [LocalModels.Data2.eval_step_eq_map E.toData2 hp]
     by_cases he : E.stepIndex a ≤ 2 * E.degree2

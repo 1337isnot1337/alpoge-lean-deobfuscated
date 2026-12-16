@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d : ℕ} {r : IsRegularCoweight e.toLoc} {𝔞 : firstCoordsSubmodule r N} {P P' Q Q' : CoordinateFamily e}
 namespace GatheringStructure
@@ -62,7 +62,7 @@ theorem frame_of_forwardStep (formRelation_main_properties : holdsAt (rfl : Form
   have wf := canRoute_lift b wf.2.2 N
   exact ⟨_, hSubringProp, isWeightTriangular_map B₀ _, mul_mem wf.1 (mem_G_top_of_integral hSubringProp), a', _, ⟨ha', ⟨W'.elim fun _ h => hgIntegrable h.1, m'.1⟩, Q, eq_refl, m', W'⟩, φ, G₁, hPhi, fb,
     twisted_relation_mul wf.2.2 (constantCoeff_map_frobenius_pow r _ N ▸ cm)⟩
-theorem bound_translate_of_mem_levelSet (h : 𝔞.FieldInequalityAt M P Q) {k} (m : k ∈ levelCongruenceSet D p (3 * M ^ 2)) : 𝔞.FieldInequalityAt M P (Q.height_properties_of_number_field_eq k) :=
+theorem bound_translate_of_mem_levelSet (h : 𝔞.FieldInequalityAt M P Q) {k} (m : k ∈ levelCongruenceSet D p (3 * M ^ 2)) : 𝔞.FieldInequalityAt M P (Q.rightMulA k) :=
   let ⟨_, _, a, a', x, x', s, t, w⟩ := h; ⟨_, _, a, a', x, x', s, act6 t k, κ.forward_step_scale_level_three w m⟩
 variable (exs : holdsAt (rfl : PairWitnessExists = LevelledUniform (degree18 := _) (Sₜ := _) _) e) (f : Frame2 P 𝔞.h 𝔞.b) (m : P.a ∈ levelCongruenceSet D p 3) (c : M.Coprime p)
 include exs f m c
@@ -74,8 +74,8 @@ theorem exists_bound10 : ∃ Q : CoordinateFamily e, Q.a ∈ levelCongruenceSet 
 variable (m' : Q.a ∈ levelCongruenceSet D p 3)
 include m'
 theorem dropUnit (c' : d.Coprime p) (h : 𝔞.FieldInequalityAt (M * d) P Q) {α α' θ} (k : IsBoundedIsogeny D D d α) (k' : IsBoundedIsogeny D D d α') (n : P'.a ∈ levelCongruenceSet D p 3)
-    (n' : Q'.a ∈ levelCongruenceSet D p 3) (u : P'.y = translateWitt α P.y ∧ P'.a = auxWidth p α * P.a * θ ∧ P'.E * criterion_of_coordinate_denominators α = P.E)
-    (v : Q'.y = translateWitt α' Q.y ∧ Q'.a = auxWidth p α' * Q.a * θ ∧ Q'.E * criterion_of_coordinate_denominators α' = Q.E) : 𝔞.FieldInequalityAt M P' Q' := by
+    (n' : Q'.a ∈ levelCongruenceSet D p 3) (u : P'.y = translateWitt α P.y ∧ P'.a = auxWidth p α * P.a * θ ∧ P'.E * ratMatrixToComplex α = P.E)
+    (v : Q'.y = translateWitt α' Q.y ∧ Q'.a = auxWidth p α' * Q.a * θ ∧ Q'.E * ratMatrixToComplex α' = Q.E) : 𝔞.FieldInequalityAt M P' Q' := by
   have cp := c.pow_left 2
   obtain ⟨b, hb, z, E, o⟩ := e.approxData.cover _ _ cp (e.rowSchedule _ _ _ k (bounds_of_frameMatrix f).1)
   obtain ⟨b', hb', z', E', o'⟩ := e.approxData.cover _ _ cp (e.rowSchedule _ _ _ k' (bounds_of_pairRelation h).1)
@@ -103,10 +103,10 @@ theorem congruent_of_congruence_subgroup (h : 𝔞.FieldInequalityAt M P Q) (n :
   have := linear_combination_not_torsion κ.monic_relation_bound (bounds_of_pairRelation h).1 (mul_mem (inv_mem u) v) (by
     rw [castGL_mul, rational_action_mul, ← y', ← castGL_inv]; exact (translate_inv_translate (height_of_mem_congruence u)).symm.trans (congrArg _ y.symm))
   rw [castGL_mul, ← castGL_inv] at this
-  rw [congr_iff_mem_levelSet κ.monic_relation_bound (levelSet_mul_mem (congruence_image_mem_levelSet u) m') n, right_inv_eq_right_inv (admissible_inv_mul (height_of_mem_congruence u)) this, ← w, CoordinateFamily.height_properties_of_number_field_eq, ← mul_assoc, gen_inv_mul κ.monic_relation_bound n.1, one_mul]
+  rw [congr_iff_mem_levelSet κ.monic_relation_bound (levelSet_mul_mem (congruence_image_mem_levelSet u) m') n, right_inv_eq_right_inv (admissible_inv_mul (height_of_mem_congruence u)) this, ← w, CoordinateFamily.rightMulA, ← mul_assoc, gen_inv_mul κ.monic_relation_bound n.1, one_mul]
   exact mono41 mk ((dvd_pow_self M two_ne_zero).mul_left 3)
 omit c
-theorem exists_levelSet_eq (h : 𝔞.FieldInequalityAt 1 P Q) (n : Q'.a ∈ levelCongruenceSet D p 3) (h' : 𝔞.FieldInequalityAt 1 P Q') : ∃ k ∈ levelCongruenceSet D p 3, Eq Q (Q'.height_properties_of_number_field_eq k) := by
+theorem exists_levelSet_eq (h : 𝔞.FieldInequalityAt 1 P Q) (n : Q'.a ∈ levelCongruenceSet D p 3) (h' : 𝔞.FieldInequalityAt 1 P Q') : ∃ k ∈ levelCongruenceSet D p 3, Eq Q (Q'.rightMulA k) := by
   have c := Nat.coprime_one_left p
   obtain ⟨a, a', x, x', s⟩ := κ.exists_forward_step_of_bound exs f m c m' h
   obtain ⟨_, o⟩ := (frames_of_forward_step s).1
@@ -140,7 +140,7 @@ theorem exists_bound_all_coprime : ∃ Q : CoordinateFamily e, Q.a ∈ levelCong
   have c' := (finiteness_branch_of_auxiliary_results κ.monic_relation_bound).mul_left (c.pow_left 2)
   have := κ.bound_translate_of_mem_levelSet (κ.bound_of_dvd_level exs f m c' (mu _ c') ((dvd_pow_self M two_ne_zero).mul_left 3) (hu _ c'))
     ((congr_iff_mem_levelSet κ.monic_relation_bound n (mu _ c')).1 (congruentMod_iff_entry_bounds.2 fun q => (congruentMod_iff_entry_bounds.1 (ha _ (pos_of_coprime c') c') q).symm))
-  rwa [CoordinateFamily.height_properties_of_number_field_eq, ← mul_assoc, gen_mul_inv κ.monic_relation_bound (mu _ c').1, one_mul] at this
+  rwa [CoordinateFamily.rightMulA, ← mul_assoc, gen_mul_inv κ.monic_relation_bound (mu _ c').1, one_mul] at this
 omit m
 theorem tow (formRelation_main_properties : holdsAt (rfl : FormalNeighborRelationAxioms = LevelledUniform (degree18 := _) (Sₜ := _) _) e) (congruent_to_one_in_group : CongruentToOneInGroup e) (otherFactor : IntegralDescent e) (secondFactor : conjugationProp e) :
     (∃ Q, 𝔞.HasLocalProductExpansion P Q) ∧ ∀ Q Q', 𝔞.HasLocalProductExpansion P Q → 𝔞.HasLocalProductExpansion P Q' → Eq Q Q' := by
@@ -160,7 +160,7 @@ theorem tow (formRelation_main_properties : holdsAt (rfl : FormalNeighborRelatio
 omit f
 theorem local_product_translate (red : holdsAt (rfl : IsogenyRelationAxioms = LevelledUniform (degree18 := _) (Sₜ := _) _) e) (formRelation_main_properties : holdsAt (rfl : FormalNeighborRelationAxioms = LevelledUniform (degree18 := _) (Sₜ := _) _) e) (gi : e.hImageMem4 ⊆ LinearGroup D p)
     (binaryEquiv : ∀ a ∈ LinearGroup D p, ∃ d α, Nat.Coprime d p ∧ IsBoundedIsogeny D D d α ∧ (auxWidth p α)⁻¹ * a ∈ levelCongruenceSet D p 3) (s : 𝔞.HasLocalProductExpansion P Q) {θ} (u : θ ∈ e.hImageMem4) :
-    𝔞.HasLocalProductExpansion (P.height_properties_of_number_field_eq θ) (Q.height_properties_of_number_field_eq θ) := ⟨κ.frame_translate red formRelation_main_properties s.1 u, κ.frame_translate red formRelation_main_properties s.2.1 u, fun M c => by
+    𝔞.HasLocalProductExpansion (P.rightMulA θ) (Q.rightMulA θ) := ⟨κ.frame_translate red formRelation_main_properties s.1 u, κ.frame_translate red formRelation_main_properties s.2.1 u, fun M c => by
   obtain ⟨P', t, m⟩ := exists_equiv_level_three s.1
   obtain ⟨Q', t', m'⟩ := exists_equiv_level_three s.2.1
   obtain ⟨d, α, c₁, k, n⟩ := binaryEquiv _ (gen_mul_mem m.1 (gi u))
@@ -170,7 +170,7 @@ theorem local_product_translate (red : holdsAt (rfl : IsogenyRelationAxioms = Le
   have c₃ := c₁.mul_left c₂
   have l := hom_degree_mul (admissible_inv k) k'.1
   have l' := mul_comm d' d ▸ hom_degree_mul (admissible_inv k') k.1
-  exact pairRelation_congr (κ.dropUnit (P' := modularAction _ (P'.height_properties_of_number_field_eq θ)) (Q' := modularAction _ (Q'.height_properties_of_number_field_eq θ)) exs (of_eq6 t s.1) m c m' c₃ (pairRelation_congr (s.2.2 _ (c.mul_left c₃)) t t')
+  exact pairRelation_congr (κ.dropUnit (P' := modularAction _ (P'.rightMulA θ)) (Q' := modularAction _ (Q'.rightMulA θ)) exs (of_eq6 t s.1) m c m' c₃ (pairRelation_congr (s.2.2 _ (c.mul_left c₃)) t t')
     l l' n n' ⟨rfl, (mul_assoc _ _ _).symm, action_frame_mul l⟩ ⟨rfl, (mul_assoc _ _ _).symm, action_frame_mul l'⟩)
     (symm12 (trans8 (act6 t θ) (eq_modularAction2 l c₃))) (symm12 (trans8 (act6 t' θ) (eq_modularAction2 l' c₃)))⟩
 end GatheringStructure

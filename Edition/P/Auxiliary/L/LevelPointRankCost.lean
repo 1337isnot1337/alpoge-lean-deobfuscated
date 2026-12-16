@@ -30,13 +30,13 @@ def shift2 (ϑ : ℝ) (l : LevelPoint Q) : LevelPoint Q := ⟨l.x, l.mem, l.β +
 def rankStructure (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) : PathScheme N ρ κ := ⟨v, fun i => (l i).x, fun i => (l i).β⟩
 
 open Classical in
-def exists_basis_rank_le_card_sq (f : Functional N) (φ : ℝ) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) : ℝ :=
+def shiftedUnitCost (f : Functional N) (φ : ℝ) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) : ℝ :=
   f ((rankStructure v l).joinShiftedUnit φ) + Fintype.card ρ * φ
 
 variable [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ']
 theorem cost_eq [DecidableEq ρ] (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) :
-    exists_basis_rank_le_card_sq f φ v l = f ((rankStructure v l).joinShiftedUnit φ) + Fintype.card ρ * φ := by
-  unfold exists_basis_rank_le_card_sq; congr!
+    shiftedUnitCost f φ v l = f ((rankStructure v l).joinShiftedUnit φ) + Fintype.card ρ * φ := by
+  unfold shiftedUnitCost; congr!
 
 variable (hz : Q PartitionPath.zeroPath) (h : IsAdmissibleFunctional Q f)
 include hz
@@ -49,7 +49,7 @@ theorem value_neg_diagonal [DecidableEq ρ] (φ : ℝ) :
     f (PathScheme.diagonal (fun _ : ρ => PartitionPath.zeroPath) fun _ => -φ) = -(Fintype.card ρ * φ) := by
   rw [h.diag _ _ fun _ => hz]; simp
 
-theorem rank_empty_columns (φ : ℝ) [IsEmpty κ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) : exists_basis_rank_le_card_sq f φ v l = 0 := by
+theorem rank_empty_columns (φ : ℝ) [IsEmpty κ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) : shiftedUnitCost f φ v l = 0 := by
   classical
   rw [cost_eq, ← h.height_eq_of_reindex (admissible_append_identity hz φ v l) (PathScheme.isStandard_diagonal (fun _ => hz) fun _ : ρ => -φ)
     (Equiv.refl ρ) (Equiv.emptySum κ ρ).symm (fun _ _ => rfl) (fun _ => rfl) (fun _ => rfl),
@@ -57,8 +57,8 @@ theorem rank_empty_columns (φ : ℝ) [IsEmpty κ] (v : Matrix ρ κ ℤ) (l : �
   ring
 
 theorem rank_append_shifted_identity {φ φ' : ℝ} (hφ : φ ≤ φ') [DecidableEq ρ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) :
-    exists_basis_rank_le_card_sq f φ' (fromCols v (1 : Matrix ρ ρ ℤ)) (Sum.elim l fun _ => shift2 (-φ) ⟨PartitionPath.zeroPath, hz, 0⟩) =
-      exists_basis_rank_le_card_sq f φ v l + Fintype.card ρ * (φ' - φ) := by
+    shiftedUnitCost f φ' (fromCols v (1 : Matrix ρ ρ ℤ)) (Sum.elim l fun _ => shift2 (-φ) ⟨PartitionPath.zeroPath, hz, 0⟩) =
+      shiftedUnitCost f φ v l + Fintype.card ρ * (φ' - φ) := by
   have hs := admissible_append_identity hz φ v l
   have hs' := admissible_append_identity hz φ' (fromCols v (1 : Matrix ρ ρ ℤ))
     (Sum.elim l fun _ => shift2 (-φ) ⟨PartitionPath.zeroPath, hz, 0⟩)
@@ -72,7 +72,7 @@ theorem rank_append_shifted_identity {φ φ' : ℝ} (hφ : φ ≤ φ') [Decidabl
   rw [cost_eq, cost_eq, le_antisymm h₂ h₁]; ring
 
 theorem rank_sub_shift (φ ϑ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) :
-    exists_basis_rank_le_card_sq f (φ - ϑ) v (fun i => shift2 ϑ (l i)) = exists_basis_rank_le_card_sq f φ v l := by
+    shiftedUnitCost f (φ - ϑ) v (fun i => shift2 ϑ (l i)) = shiftedUnitCost f φ v l := by
   classical
   have e : (rankStructure v fun i => shift2 ϑ (l i)).joinShiftedUnit (φ - ϑ) =
       ((rankStructure v l).joinShiftedUnit φ).withShifts fun i => ((rankStructure v l).joinShiftedUnit φ).β i + ϑ := by
@@ -97,7 +97,7 @@ theorem admissible_and_value_fromBlocks [DecidableEq ρ] [DecidableEq ρ'] (φ :
   · rintro ((i | i) | i | i) <;> rfl
 
 theorem rank_blockDiagonal (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) (v' : Matrix ρ' κ' ℤ) (l' : κ' → LevelPoint Q) :
-    exists_basis_rank_le_card_sq f φ (fromBlocks v 0 0 v') (Sum.elim l l') = exists_basis_rank_le_card_sq f φ v l + exists_basis_rank_le_card_sq f φ v' l' := by
+    shiftedUnitCost f φ (fromBlocks v 0 0 v') (Sum.elim l l') = shiftedUnitCost f φ v l + shiftedUnitCost f φ v' l' := by
   classical
   have ha := h.add _ _ (admissible_append_identity hz φ v l) (admissible_append_identity hz φ v' l')
   rw [PathScheme.directSum, ← fromCols_zero] at ha
@@ -106,7 +106,7 @@ theorem rank_blockDiagonal (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPo
   ring
 
 theorem add_rank_le_blockTriangular (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) (w : Matrix ρ κ' ℤ) (v' : Matrix ρ' κ' ℤ)
-    (l' : κ' → LevelPoint Q) : exists_basis_rank_le_card_sq f φ v l + exists_basis_rank_le_card_sq f φ v' l' ≤ exists_basis_rank_le_card_sq f φ (fromBlocks v w 0 v') (Sum.elim l l') := by
+    (l' : κ' → LevelPoint Q) : shiftedUnitCost f φ v l + shiftedUnitCost f φ v' l' ≤ shiftedUnitCost f φ (fromBlocks v w 0 v') (Sum.elim l l') := by
   classical
   obtain ⟨hb, hw⟩ := admissible_and_value_fromBlocks hz h φ v l w v' l'
   have ht := (h.add _ _ (admissible_append_identity hz φ v l) (admissible_append_identity hz φ v' l')).symm.trans_le
@@ -116,7 +116,7 @@ theorem add_rank_le_blockTriangular (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ �
   linarith
 
 theorem rank_mul_right_le (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) (q : Matrix κ κ' ℤ) (l' : κ' → LevelPoint Q)
-    (hq : ∀ i i', q i i' ≠ 0 → l' i' ≤ l i) : exists_basis_rank_le_card_sq f φ (v * q) l' ≤ exists_basis_rank_le_card_sq f φ v l := by
+    (hq : ∀ i i', q i i' ≠ 0 → l' i' ≤ l i) : shiftedUnitCost f φ (v * q) l' ≤ shiftedUnitCost f φ v l := by
   classical
   have := h.mono ((rankStructure v l).joinShiftedUnit φ) ((rankStructure (v * q) l').joinShiftedUnit φ) 1 1 (fromBlocks q 0 0 1)
     (admissible_append_identity hz φ v l) (admissible_append_identity hz φ _ _) (one_mul 1) (one_mul 1)
@@ -129,7 +129,7 @@ theorem rank_mul_right_le (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoi
   · exact ⟨rfl, le_rfl⟩
 
 theorem rank_mul_left_le (φ : ℝ) (p : Matrix ρ' ρ ℤ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) :
-    exists_basis_rank_le_card_sq f φ (p * v) l ≤ exists_basis_rank_le_card_sq f φ v l := by
+    shiftedUnitCost f φ (p * v) l ≤ shiftedUnitCost f φ v l := by
   classical
   have hd := PathScheme.isStandard_diagonal (Q := Q) (fun _ : ρ' => hz) fun _ => -φ
   have hd₀ := PathScheme.isStandard_diagonal (Q := Q) (fun _ : ρ => hz) fun _ => -φ
@@ -155,7 +155,7 @@ theorem rank_mul_left_le (φ : ℝ) (p : Matrix ρ' ρ ℤ) (v : Matrix ρ κ �
     · simp [one_apply_ne hk] at hNonzero
 
 theorem cost_single_eq (φ : ℝ) (l : LevelPoint Q) :
-    exists_basis_rank_le_card_sq f φ (of fun _ _ : Unit => 1) (fun _ => l) = f (PathScheme.pairOfPaths l.x PartitionPath.zeroPath (-φ - l.β)) - (-φ - l.β) := by
+    shiftedUnitCost f φ (of fun _ _ : Unit => 1) (fun _ => l) = f (PathScheme.pairOfPaths l.x PartitionPath.zeroPath (-φ - l.β)) - (-φ - l.β) := by
   have e := h.height_eq_of_reindex (PathScheme.admissible_weighted_pair l.mem hz l.β (-φ))
     (admissible_append_identity hz φ (of fun _ _ : Unit => 1) fun _ => l) (Equiv.refl Unit)
     Equiv.boolEquivPUnitSumPUnit.symm (fun _ i => by rcases i with ⟨⟩ | ⟨⟩ <;> rfl)
@@ -176,7 +176,7 @@ theorem IsAdmissibleFunctional.le_value_tower (h : IsAdmissibleFunctional Q f) {
 
 variable [DecidableEq N]
 theorem NestedPowerBound.tendsto_unit_rank_atBot (hQ : ChainClosure Q) (h : IsPartitionModel Q J Δ) (hf : NestedPowerBound Q J f) (l : LevelPoint Q) :
-    Tendsto (fun φ => LevelPoint.exists_basis_rank_le_card_sq f φ (fun _ _ : Unit => 1) fun _ => l) atBot (𝓝 0) := by
+    Tendsto (fun φ => LevelPoint.shiftedUnitCost f φ (fun _ _ : Unit => 1) fun _ => l) atBot (𝓝 0) := by
   have hg : Tendsto (fun φ : ℝ => -φ - l.β) atBot atTop := by
     simpa [sub_eq_add_neg] using tendsto_atTop_add_const_right _ (-l.β) tendsto_neg_atBot_atTop
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -195,7 +195,7 @@ def NestedPowerBound.toLevelChain (hQ : ChainClosure Q) (h : IsPartitionModel Q 
   shift_shift_equiv_shift_add _ _ _ := ⟨And.intro rfl (add_assoc _ _ _).le, And.intro rfl (add_assoc _ _ _).ge⟩
   shift_zero_le _ := And.intro rfl (add_zero _).le
   le_shift_of_nonneg _ h _ := And.intro rfl (le_add_of_nonneg_right h)
-  r := LevelPoint.exists_basis_rank_le_card_sq f
+  r := LevelPoint.shiftedUnitCost f
   rank_empty_columns φ := LevelPoint.rank_empty_columns hQ.zero hf.additionLawsExistIff φ
   rank_append_shifted_identity _ _ hφ := LevelPoint.rank_append_shifted_identity hQ.zero hf.additionLawsExistIff hφ
   rank_sub_shift φ ϑ := LevelPoint.rank_sub_shift hQ.zero hf.additionLawsExistIff φ ϑ

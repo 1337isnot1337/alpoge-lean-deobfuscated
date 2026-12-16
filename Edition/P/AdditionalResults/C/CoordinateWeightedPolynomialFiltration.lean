@@ -15,26 +15,26 @@ open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMe
 
 noncomputable section
 
-def degree_le_of_bounded_shear (a b : Fin 4 → ℕ) : ArithmeticCompatibleForms := ∏ i, periodVariable i ^ a i * conicParam i ^ b i
+def periodConicMonomial (a b : Fin 4 → ℕ) : ArithmeticCompatibleForms := ∏ i, periodVariable i ^ a i * conicParam i ^ b i
 
 def exponentsWithinWeightBound (J : Finset (Fin 4)) (K : ℕ) (a b : Fin 4 → ℕ) : Prop :=
   (∀ i, i ∉ J → a i = 0 ∧ b i = 0) ∧ ∀ i, 2 * a i + 3 * b i ≤ K
 
 def SampleDomain (J : Finset (Fin 4)) (K : ℕ) : Submodule ℂ ArithmeticCompatibleForms :=
-  Submodule.span ℂ {q | ∃ a b, exponentsWithinWeightBound J K a b ∧ q = degree_le_of_bounded_shear a b}
+  Submodule.span ℂ {q | ∃ a b, exponentsWithinWeightBound J K a b ∧ q = periodConicMonomial a b}
 
-theorem shear_add2 (a b a' b' : Fin 4 → ℕ) : degree_le_of_bounded_shear (a + a') (b + b') = degree_le_of_bounded_shear a b * degree_le_of_bounded_shear a' b' := by
-  rw [degree_le_of_bounded_shear, degree_le_of_bounded_shear, degree_le_of_bounded_shear, ← Finset.prod_mul_distrib]
+theorem shear_add2 (a b a' b' : Fin 4 → ℕ) : periodConicMonomial (a + a') (b + b') = periodConicMonomial a b * periodConicMonomial a' b' := by
+  rw [periodConicMonomial, periodConicMonomial, periodConicMonomial, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   simp only [Pi.add_apply, pow_add]
   ring
 
-theorem shear_zero4 : degree_le_of_bounded_shear 0 0 = 1 := by
-  simp [degree_le_of_bounded_shear]
+theorem shear_zero4 : periodConicMonomial 0 0 = 1 := by
+  simp [periodConicMonomial]
 
 theorem coordinate_monomial_single (i : Fin 4) (a b : ℕ) :
-    degree_le_of_bounded_shear (Pi.single i a) (Pi.single i b) = periodVariable i ^ a * conicParam i ^ b := by
-  rw [degree_le_of_bounded_shear, Finset.prod_eq_single i]
+    periodConicMonomial (Pi.single i a) (Pi.single i b) = periodVariable i ^ a * conicParam i ^ b := by
+  rw [periodConicMonomial, Finset.prod_eq_single i]
   · simp
   · intro j _ hj
     simp [hj]
@@ -42,7 +42,7 @@ theorem coordinate_monomial_single (i : Fin 4) (a b : ℕ) :
     exact absurd (Finset.mem_univ i) h
 
 theorem monomial_mem2 {J : Finset (Fin 4)} {K : ℕ} {a b : Fin 4 → ℕ} (h : exponentsWithinWeightBound J K a b) :
-    degree_le_of_bounded_shear a b ∈ SampleDomain J K :=
+    periodConicMonomial a b ∈ SampleDomain J K :=
   Submodule.subset_span ⟨a, b, h, rfl⟩
 
 theorem weighted_span_mono (J : Finset (Fin 4)) : Monotone (SampleDomain J) := by
@@ -137,10 +137,10 @@ theorem mem_of_natAdd_mem (J : Finset (Fin 4)) (i : Fin 4) (h : Fin.natAdd 4 i �
 
 theorem monomial_eq_coordinate_monomial (v : Fin 8 →₀ ℕ) :
     MvPolynomial.monomial v (1 : ℂ) =
-      degree_le_of_bounded_shear (fun i => v (Fin.castAdd 4 i)) (fun i => v (Fin.natAdd 4 i)) := by
+      periodConicMonomial (fun i => v (Fin.castAdd 4 i)) (fun i => v (Fin.natAdd 4 i)) := by
   rw [MvPolynomial.monomial_eq, map_one, one_mul, Finsupp.prod_fintype _ _ (by simp)]
   show ∏ i : Fin (4 + 4), MvPolynomial.X i ^ v i = _
-  rw [Fin.prod_univ_add, degree_le_of_bounded_shear, Finset.prod_mul_distrib]
+  rw [Fin.prod_univ_add, periodConicMonomial, Finset.prod_mul_distrib]
   rfl
 
 theorem mem_weighted_span_of_total_degree (J : Finset (Fin 4)) (d : ℕ) (b : ArithmeticCompatibleForms)

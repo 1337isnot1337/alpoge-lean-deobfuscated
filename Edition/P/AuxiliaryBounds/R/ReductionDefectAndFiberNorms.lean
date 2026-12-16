@@ -67,15 +67,15 @@ theorem sum_Icc_one_eq_sum_range_succ (n : ℕ) (f : ℕ → ℝ) : ∑ e ∈ Fi
   | succ n ih => rw [Finset.sum_range_succ, ← ih, Finset.sum_Icc_succ_top (by omega)]
 
 def dimensionDefect2 {k : ℕ} {K : Type} [Field K] {M' : FiniteRankModel.{0} K} (E : h.ExpansionData k) (E' : LocalModels.Data2 M' k) : ℝ :=
-  ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e))
+  ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e))
 
 variable {k : ℕ} (E : h.ExpansionData k) (p : Place2 L) (E' : LocalModels.Data2 (h.A.res p.1.P).M k)
 
-theorem red_sections_le (hE : E.IsReduction p E') (e : ℕ) : (h.res p).red (E.product_le_sections e) ≤ E'.product_le_sections e := by
+theorem red_sections_le (hE : E.IsReduction p E') (e : ℕ) : (h.res p).red (E.sectionSubmodule e) ≤ E'.sectionSubmodule e := by
   obtain ⟨hg, hz, hR⟩ := hE
-  have h1 : E.product_le_sections e = (SupportReduction.lam E.z E.R).comap2 ((jetSymPowMatrix E.mappedLift E.R e).map (algebraMap (𝓞 L) L)) :=
+  have h1 : E.sectionSubmodule e = (SupportReduction.lam E.z E.R).comap2 ((jetSymPowMatrix E.mappedLift E.R e).map (algebraMap (𝓞 L) L)) :=
     product_le_sections_eq_comap (algebraMap (𝓞 L) L) E.toData2 E.mappedLift E.cast E.one e
-  have h2 : E'.product_le_sections e = (SupportReduction.lam E'.z E'.R).comap2 ((jetSymPowMatrix E.mappedLift E'.R e).map p.1.ι) :=
+  have h2 : E'.sectionSubmodule e = (SupportReduction.lam E'.z E'.R).comap2 ((jetSymPowMatrix E.mappedLift E'.R e).map p.1.ι) :=
     product_le_sections_eq_comap p.1.ι E' E.mappedLift hg E.one e
   rw [hR] at h2
   rw [h1, h2, h.res_red_eq_reduceSub]

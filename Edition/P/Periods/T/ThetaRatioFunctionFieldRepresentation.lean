@@ -114,8 +114,8 @@ theorem fixes_point_of_theta_ratio_fixed {K : ComplexSubfield} [NumberField K] {
   obtain ⟨b', hb'⟩ := tr.jet_block_map_eq_top (conjugateMap B (fun z _ => h₁ z) (j b))
   obtain ⟨d, hd⟩ := k b b' hb'.symm
   obtain ⟨κ, hKappaInj, hκ⟩ := exists_common_theta_series_factor (M := M) s ((M : ℝ) • b)
-  have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * mul_vec_eq_of_cm_fixed_torsion M Ω b c := by
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
+  have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * scaledTranslatedThetaChar M Ω b c := by
+    rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
   simp only [v, s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, mul_assoc, mul_div_mul_left _ _ hKappaInj,
     mul_left_comm (thetaCharacteristicPhase _) (ex _), mul_div_mul_left _ _ (hBetaLe5.ex_ne_zero _), map_div₀, map_mul, phase, congrFun hd,
     mul_ne_zero_iff] at h₂ n₀

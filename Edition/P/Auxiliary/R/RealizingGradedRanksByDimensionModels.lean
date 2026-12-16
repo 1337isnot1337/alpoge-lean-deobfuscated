@@ -22,7 +22,7 @@ private theorem mem_lineSub_iff {v : ρ → R} {U : M.Sub Unit} {x : ρ → M.W}
     x ∈ (mapVector v U).1 ↔ ∃ y ∈ U.1, (fun k => v k • y ()) = x := by
   simp [mapVector, Sub.map, funext_iff, arithmeticAction_apply]
 
-theorem span_one_eq_pow [DecidableEq ρ] (V : M.Sub Unit) : span_bounded_elements_eq_top (1 : Matrix ρ ρ R) (fun _ => V) = V.pow ρ := by
+theorem span_one_eq_pow [DecidableEq ρ] (V : M.Sub Unit) : columnImageSpan (1 : Matrix ρ ρ R) (fun _ => V) = V.pow ρ := by
   have hMemPowIff : ∀ x : ρ → M.W, x ∈ (V.pow ρ).1 ↔ ∀ k, (fun _ : Unit => x k) ∈ V.1 := fun x => by
     simp only [Sub.pow, Submodule.mem_iInf, Submodule.mem_comap]
     rfl
@@ -39,20 +39,20 @@ theorem span_one_eq_pow [DecidableEq ρ] (V : M.Sub Unit) : span_bounded_element
       (mem_lineSub_iff.2 ⟨_, (hMemPowIff x).1 hx k, rfl⟩)
 
 theorem span_from_cols_one_eq_sup_pow [DecidableEq ρ] (v : Matrix ρ κ R) (U : κ → M.Sub Unit) (V : M.Sub Unit) :
-    span_bounded_elements_eq_top (Matrix.fromCols v (1 : Matrix ρ ρ R)) (Sum.elim U fun _ => V) = span_bounded_elements_eq_top v U ⊔ V.pow ρ := by
+    columnImageSpan (Matrix.fromCols v (1 : Matrix ρ ρ R)) (Sum.elim U fun _ => V) = columnImageSpan v U ⊔ V.pow ρ := by
   rw [← span_one_eq_pow]
-  simp only [span_bounded_elements_eq_top, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
+  simp only [columnImageSpan, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
 
 theorem app_span {N : SubmoduleModel.{u} R} (ψ : M.Hom N) (v : Matrix ρ κ R) (U : κ → M.Sub Unit) :
-    ψ.app ρ (span_bounded_elements_eq_top v U) = span_bounded_elements_eq_top v fun i => ψ.app Unit (U i) := by
-  simp only [span_bounded_elements_eq_top, Hom.app_finset_sup, Hom.app_vectorImage]
+    ψ.app ρ (columnImageSpan v U) = columnImageSpan v fun i => ψ.app Unit (U i) := by
+  simp only [columnImageSpan, Hom.app_finset_sup, Hom.app_vectorImage]
 
 variable {I : Type} {N : I → SubmoduleModel.{u} R}
 
 theorem span_pi_sub (v : Matrix ρ κ R) (U : ∀ p, κ → (N p).Sub Unit) :
-    span_bounded_elements_eq_top v (fun i => piSub fun p => U p i) = piSub fun p => span_bounded_elements_eq_top v (U p) := by
-  simp only [span_bounded_elements_eq_top, mapVector, ← piSub_map]
+    columnImageSpan v (fun i => piSub fun p => U p i) = piSub fun p => columnImageSpan v (U p) := by
+  simp only [columnImageSpan, mapVector, ← piSub_map]
   exact (map_finset_sup (⟨⟨piSub, piSub_sup⟩, piSub_bot⟩ : SupBotHom (∀ p, (N p).Sub ρ) _) _ _).symm.trans
     (congrArg piSub (funext fun p => Finset.sup_apply _ _ p))
 
@@ -66,24 +66,24 @@ variable {T : Type} [Preorder T] (τ : ShiftData T)
 
 theorem exists_model_at_tower_stage (𝓛 : Finset T) (n : ℝ) : ∃ (M : FiniteRankModel.{0} ℤ) (U : T → M.Sub Unit), Monotone U ∧
     ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T), 𝓛.Nonempty → (∀ i, ImportedBelow 𝓛 (l i)) →
-      FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top v fun i => U (l i)) = τ.r n v l := by
+      FiniteRankModel.size2 (M := M) (columnImageSpan v fun i => U (l i)) = τ.r n v l := by
   obtain ⟨M, U, hU, -, hlg⟩ := (extendedGradedRank τ 𝓛 n).exists_surjective_strict_of_complete
   refine ⟨M, fun l => U l, hU.comp WithTop.coe_mono, fun v l hV hl => ?_⟩
   have h := hlg (fun i => (l i : WithTop T)) v
   rw [← Finset.sup_univ_eq_iSup] at h
-  rw [span_bounded_elements_eq_top, h, ← rank_eq_original_of_below τ 𝓛 n hV hl v]
+  rw [columnImageSpan, h, ← rank_eq_original_of_below τ 𝓛 n hV hl v]
   rfl
 
 theorem exists_model_realizing_rank (𝓛 : Finset T) (n : ℝ) : ∃ (M : FiniteRankModel.{0} ℤ) (U : T → M.Sub Unit), Monotone U ∧
     ∀ φ ≤ n, ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T), τ.sh (-φ) τ.o ∈ 𝓛 →
       (∀ i, l i ∈ 𝓛) →
-      M.rel (span_bounded_elements_eq_top v fun i => U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l) := by
+      M.rel (columnImageSpan v fun i => U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l) := by
   obtain ⟨M, U, hU, hlg⟩ := exists_model_at_tower_stage τ 𝓛 n
   refine ⟨M, U, hU, fun φ hφ ρ κ _ _ v l hw hl => ?_⟩
   classical
   set w := τ.sh (-φ) τ.o
   have key : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] [DecidableEq ρ] (v : Matrix ρ κ ℤ) (l : κ → T),
-      (∀ i, l i ∈ 𝓛) → FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top v (fun i => U (l i)) ⊔ (U w).pow ρ) =
+      (∀ i, l i ∈ 𝓛) → FiniteRankModel.size2 (M := M) (columnImageSpan v (fun i => U (l i)) ⊔ (U w).pow ρ) =
         τ.r φ v l + Fintype.card ρ * (n - φ) := by
     intro ρ κ _ _ _ v l hl
     rw [← span_from_cols_one_eq_sup_pow, ← τ.rank_append_shifted_identity φ n hφ v l, ← hlg _ _ ⟨w, hw⟩]
@@ -95,7 +95,7 @@ theorem exists_model_realizing_rank (𝓛 : Finset T) (n : ℝ) : ∃ (M : Finit
   have hw1 : FiniteRankModel.size2 (M := M) (U w) = n - φ := by
     have h := key (ρ := Unit) (κ := Empty) (fun _ e => e.elim) (fun e => e.elim) (fun e => e.elim)
     have hr := τ.rank_empty_columns φ (fun (_ : Unit) (e : Empty) => (e.elim : ℤ)) fun e => (e.elim : T)
-    simpa [span_bounded_elements_eq_top, hr, FiniteRankModel.dim_pow] using h
+    simpa [columnImageSpan, hr, FiniteRankModel.dim_pow] using h
   rw [FiniteRankModel.rel_eq_ofReal, ValuedLattice.rel_eq_val_sup_sub, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim, key v l hl, FiniteRankModel.dim_pow, hw1,
     add_sub_cancel_right]
 

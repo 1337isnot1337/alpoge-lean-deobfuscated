@@ -31,7 +31,7 @@ theorem agreeOff {A : LocalExpansionData} {k R H : ℕ} {N : Fin k → ℤ} {z :
 
 theorem neg_sum_index_weight_le_deg (step : Lengths.TranslatedEvaluationDegreeBound) (zero : Lengths.EmptyCoordinateDegreeZero) {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
     (s : A.CoordPolynomial) (hp : E.IsAdapted ((s : A.F), 1)) (n : ℕ) :
-    -∑ j ∈ Finset.range n, A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow ((s : A.F), 1) (j + 1))) ≤
+    -∑ j ∈ Finset.range n, A.indexWeight ((E.sectionSubmodule (j + 1)).map (evalRow ((s : A.F), 1) (j + 1))) ≤
       -A.dg.deg (Lengths.shearedSections E s n) + (n : ℝ) ^ 2 * Real.log 2 := by
   induction n with
   | zero => simp [zero A]
@@ -65,9 +65,9 @@ theorem box_estimates_of_component_bounds : Lengths.GenericFiberFiniteIntegerSte
     simp only [h0, mul_zero, Finset.range_zero, Finset.sum_empty, neg_zero, boxErrorTerm, hk]
     simpa using hD
   · have hStepEstimate := neg_sum_index_weight_le_deg step zero C.E s hp (2 * C.E.degree2)
-    have hw : A.B.toEquivariantModel.Generated (C.E.product_le_sections (2 * C.E.degree2)) :=
+    have hw : A.B.toEquivariantModel.Generated (C.E.sectionSubmodule (2 * C.E.degree2)) :=
       (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) (2 * C.E.degree2) (2 * C.E.degree2)).2
-    have hTaylorEstimate := taylor A s (2 * C.E.degree2) (C.E.product_le_sections (2 * C.E.degree2)) hw
+    have hTaylorEstimate := taylor A s (2 * C.E.degree2) (C.E.sectionSubmodule (2 * C.E.degree2)) hw
     have hEmptySetEstimate := hAuxEstimate A C.E (2 * C.E.degree2) ∅ h1 (by omega)
     simp only [C.component2, C.H_eq_map_weight, Finset.sum_empty, add_zero, Finset.sum_neg_distrib] at hEmptySetEstimate
     unfold Lengths.shearedSections at hStepEstimate

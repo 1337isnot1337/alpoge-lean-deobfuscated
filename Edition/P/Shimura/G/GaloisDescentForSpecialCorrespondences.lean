@@ -62,8 +62,8 @@ theorem orthogonal_of_tensor {κ κ' : Type} {u u' : κ → ℂ} {v v' : κ' →
       rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hi, mul_comm, e]; ring⟩⟩
 
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
-def TaggedIndex (𝔲 : MixedShimura2.Sub r) (n : ℕ) (l : B.L r) (x : B.P r) : Prop := TorsionMatrixCompatibility l x ∧ MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.specialHull 𝔲 x.1) x.1 ∧
-  B.E.scheme_bound_of_auxiliary_inputs l.2 (B.flipFirstBlock x) ⊆ B.E.scheme_bound_of_auxiliary_inputs (B.E.partner (B.flipFirstBlock x)) (B.flipFirstBlock x) ∧ MixedShimura2.hFinMod l.1 x.1 + B.E.hFinMod l.2 (B.flipFirstBlock x) = n
+def TaggedIndex (𝔲 : MixedShimura2.Sub r) (n : ℕ) (l : B.L r) (x : B.P r) : Prop := TorsionMatrixCompatibility l x ∧ MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 ∧ MixedShimura2.lieLocus l.1 x.1 ⊆ MixedShimura2.lieLocus (MixedShimura2.specialHull 𝔲 x.1) x.1 ∧
+  B.E.subspaceSlice l.2 (B.flipFirstBlock x) ⊆ B.E.subspaceSlice (B.E.partner (B.flipFirstBlock x)) (B.flipFirstBlock x) ∧ MixedShimura2.hFinMod l.1 x.1 + B.E.hFinMod l.2 (B.flipFirstBlock x) = n
 variable (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange)
 include a x₀ trace_mul_neg
 theorem action_preserves {γ : Siegel2.SubFamily (g + r)} (i : MixedShimura2.FixesLowVectors γ) {δ : IntGL B.D.n} (d : δ ∈ B.D.level2 3) :
@@ -82,7 +82,7 @@ theorem action_preserves {γ : Siegel2.SubFamily (g + r)} (i : MixedShimura2.Fix
   · rw [(t1 x h).2, c2, v3, ← v1, ← hBasePointCondition]; exact Set.image_mono hComp11
   · rw [(t1 x h).2, c2, v2, ← hDecomp25]; exact congrArg (· + _) u4
 theorem lift_condition_of_analytic_inputs (gatherAt : FundamentalSetCover) (hFinite39 : BoundedComplexityFiniteness) {𝒯} (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (M0 : 0 < M) (N : ℕ) : ∃ 𝒩 : Set (B.L r), 𝒩.Finite ∧
-    ∀ n l, ∀ x ∈ B.X r, TaggedIndex 𝔲 n l x → SizeAtMost2 l N → ∃ l' ∈ 𝒩, ∃ z ∈ relfinrank_bounds_of_orbit_card M {x}, TaggedIndex 𝔲 n l' z := by
+    ∀ n l, ∀ x ∈ B.X r, TaggedIndex 𝔲 n l x → SizeAtMost2 l N → ∃ l' ∈ 𝒩, ∃ z ∈ levelOrbit M {x}, TaggedIndex 𝔲 n l' z := by
   obtain ⟨c, F, c0, f, hr⟩ := gatherAt g r B
   choose 𝒩 n1 neg_one_zpow_mul_self3 using fun p : IntGL B.E.n × B.D.NilpotentConeData => (hFinite39 g r B).2 p.1 p.2 c N c0
   obtain ⟨G, hG⟩ := blockSumEmbedding.fin
@@ -113,7 +113,7 @@ theorem input_of_height_bound (exists_iterated_contraction : LinearGroup.Bounded
   have ad := fun (b : LayeredIndex g M) x hx => ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x hx).1
   have hSdAddFinrank : ∀ (b : LayeredIndex g M), ∀ x ∈ b.B.X b.r, (f b).toFamily2.sd x + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := fun b x hx =>
     (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _).1 _ x (((l1 g b.r b.B).2 _ x).1 (ad b x hx)).1 le_sup_right).2
-  have inv : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, x ∈ b.B.X b.r ∧ hFinMod (specialHull b.𝔲 x) x = hFinMod (specialHull b.𝔲 p) p ∧
+  have inv : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, x ∈ b.B.X b.r ∧ hFinMod (specialHull b.𝔲 x) x = hFinMod (specialHull b.𝔲 p) p ∧
       MixedShimura2.hFinMod (MixedShimura2.specialHull b.𝔲 x.1) x.1 = MixedShimura2.hFinMod (MixedShimura2.specialHull b.𝔲 p.1) p.1 ∧ b.B.E.sd (b.B.flipFirstBlock x) = b.B.E.sd (b.B.flipFirstBlock p) ∧
       b.B.D.sd x.2 = b.B.D.sd p.2 ∧ ∀ c, b.IsSpecial c p → b.IsSpecial c x := by
     rintro b p hp _ ⟨γ, u, δ, v, p₀, e, rfl⟩
@@ -142,8 +142,8 @@ theorem input_of_height_bound (exists_iterated_contraction : LinearGroup.Bounded
   choose x₁ hx₁ using fun j : J => j.2
   choose 𝔮 ambientLie uPrime2 hAsymp t E' e' h s1 s2 R mulVec_eq_zero_of_det_ne_zero hIterAux5 using fun j : J => sl h3 f b _ _ (hx₁ j).1 (hx₁ j).2.1
   let G := fun (j : J) (p : b.B.P b.r) (p' : (b.B.up (h j)).P b.r) => p ∈ b.B.X b.r ∧ p' ∈ (b.B.up (h j)).X b.r ∧
-    ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up (h j)) M {p'}, BoxRow j.1.1 (ambientLie j) (t j) x x' ∧ TaggedIndex b.𝔲 j.1.2 j.1.1 x
-  have exists_simple_killing_factor : ∀ (j : J), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, TaggedIndex b.𝔲 j.1.2 j.1.1 x → ∃ p', G j p p' := fun j p hp x u v =>
+    ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up (h j)) M {p'}, BoxRow j.1.1 (ambientLie j) (t j) x x' ∧ TaggedIndex b.𝔲 j.1.2 j.1.1 x
+  have exists_simple_killing_factor : ∀ (j : J), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, TaggedIndex b.𝔲 j.1.2 j.1.1 x → ∃ p', G j p p' := fun j p hp x u v =>
     let ⟨x', w⟩ := (s2 j x v.1).2.2
     ⟨x', hp, ⟨w.2.1.1, w.2.2.2.1.1⟩, x, u, x', mem_orbit_hull rfl, w, v⟩
   have hTaggedIndex : ∀ p ∈ b.B.X b.r, TaggedIndex b.𝔲 (finrank ℚ b.𝔲) (MixedShimura2.modular_uniform_below_budget g b.𝔲, ⊥) p := fun p hp => by

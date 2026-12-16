@@ -15,7 +15,7 @@ open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints
 variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {Ω : Matrix ι ι ℤ}
   {χ χ' : (ι → ℤ) → ℂ} {J J' : Matrix ι ι ℝ} {Θ thetaTwo2 : (ι → ℂ) → ℂ}
 
-theorem proj (D : ActionCompatibilityData Ω χ J Θ) {f : (ι → ℂ) → ℂ} (hf : f ∈ first_height_le_second_height Ω J) (h0 : f ≠ 0) {E : ℕ} (hE : 0 < E)
+theorem proj (D : ActionCompatibilityData Ω χ J Θ) {f : (ι → ℂ) → ℂ} (hf : f ∈ polarizedHolomorphicSubmodule Ω J) (h0 : f ≠ 0) {E : ℕ} (hE : 0 < E)
     (hp : ∀ m : ι → ℤ, L Ω (matrixCentralizer (((2 * E : ℕ) : ℤ) • m)) f = f) :
     ∃ (c : ℂ) (n : (ι → Fin (2 * E)) → ℤ) (y : (ι → Fin (2 * E)) → ι → ℤ), c ≠ 0 ∧
       c • Θ = ∑ μ, ex (n μ / (2 * (2 * E : ℕ))) • L Ω (((2 * E : ℕ) : ℂ)⁻¹ • matrixCentralizer (y μ)) f := by
@@ -76,7 +76,7 @@ theorem proj (D : ActionCompatibilityData Ω χ J Θ) {f : (ι → ℂ) → ℂ}
     simp only [dotProduct, intVecToComplex_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul, mul_div_assoc,
       Finset.sum_div]
     congr 2; ext i; field_simp
-  have hGH : G k ∈ first_height_le_second_height Ω J := Submodule.sum_mem _ fun μ _ =>
+  have hGH : G k ∈ polarizedHolomorphicSubmodule Ω J := Submodule.sum_mem _ fun μ _ =>
     Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (translate_mem_thetaSpace D.form hf _))
   obtain ⟨c, hc⟩ := D.uniq _ (translate_mem_thetaSpace D.form hGH x) fun m => by
     conv_rhs => rw [← hTwistedMFixG m]
@@ -239,9 +239,9 @@ theorem pow (D : ActionCompatibilityData Ω χ J Θ) : ActionCompatibilityData (
     simpa using h2 Finset.univ z⟩
 
 theorem chosenPoint_eq {g : ℕ} (τ : CoordinateFamily g) (N : ℕ) (a : SymplecticIndex g → ℤ) (y : SymplecticIndex g → ℝ) :
-    ThetaMatrixArithmetic.shift_invariant_of_le (-Matrix.J (Fin g) ℤ) (ThetaMatrixArithmetic.survives N a) (hErrorNonneg2.realOrder τ) y =
+    ThetaMatrixArithmetic.twistedTranslate (-Matrix.J (Fin g) ℤ) (ThetaMatrixArithmetic.survives N a) (hErrorNonneg2.realOrder τ) y =
       L (Matrix.J (Fin g) ℤ) ((N : ℂ)⁻¹ • matrixCentralizer a) (complexEquality τ) (realPeriodCoords y) := by
-  rw [ThetaMatrixArithmetic.shift_invariant_of_le, GaloisActionOnDomainPoints.translate_apply, hErrorNonneg2.thetaFunction_eq, show (N : ℂ)⁻¹ • matrixCentralizer a = realPeriodCoords (ThetaMatrixArithmetic.survives N a) from funext fun i => by
+  rw [ThetaMatrixArithmetic.twistedTranslate, GaloisActionOnDomainPoints.translate_apply, hErrorNonneg2.thetaFunction_eq, show (N : ℂ)⁻¹ • matrixCentralizer a = realPeriodCoords (ThetaMatrixArithmetic.survives N a) from funext fun i => by
     simp [realPeriodCoords, ThetaMatrixArithmetic.survives, intVecToComplex_apply, div_eq_inv_mul], show realPeriodCoords (y + ThetaMatrixArithmetic.survives N a) = realPeriodCoords y + realPeriodCoords (ThetaMatrixArithmetic.survives N a) from
       funext fun i => ofReal_add _ _, ThetaMatrixArithmetic.hIdem4, ex]
   generalize Matrix.J (Fin g) ℤ = E

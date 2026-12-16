@@ -28,7 +28,7 @@ theorem chain_endpoint_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (c
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B),
     1 ≤ m → m ≤ sc.n → RectanglePerturbationBound c₀ w S → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 →
     (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →
-    (∀ k < G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 k) ∧ IsAdmissibleExtension w sc m (G.M k)) →
+    (∀ k < G.n, IsAdmissibleExtension w sc m (G.stepModulus k) ∧ IsAdmissibleExtension w sc m (G.M k)) →
       dist (S.nu2 (g.β.toNNReal • gatheredMinorSum ℛ G C.weight3)) (S.nu2 (g.β.toNNReal • gatheredChainSum ℛ G C.weight3)) ≤
         G.n * g.β / sc.T := by
   obtain ⟨c, hc⟩ := RenamingApprox.exists_uniform_residue_step_bound (L := L) c₀
@@ -41,7 +41,7 @@ theorem chain_action_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (cp 
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B),
     1 ≤ m → m ≤ sc.n → RectanglePerturbationBound c₀ w S → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 →
     (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →
-    (∀ k < G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 k) ∧ IsAdmissibleExtension w sc m (G.M k)) →
+    (∀ k < G.n, IsAdmissibleExtension w sc m (G.stepModulus k) ∧ IsAdmissibleExtension w sc m (G.M k)) →
     ∀ residueVector : SampleDomain → ResidueVector w.D (((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R' : ℕ)), (residueVector = G.R ∨ ∃ j < G.N, residueVector = G.modulus5 j) →
     ∀ γ : RenamingGroup, (∀ k < G.n, rename2 γ (G.X k) = w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 residueVector o) →
       dist (S.nu2 (g.β.toNNReal • (γ • gatheredChainSum ℛ G C.weight3))) (S.nu2 (g.β.toNNReal • gatheredChainSum ℛ G C.weight3)) ≤
@@ -65,16 +65,16 @@ theorem chain_action_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (cp 
     rw [EquivariantModel.smul_eq_actOn, ← EquivariantModel.actOn_smul]
     exact ZetaTheory.ImportedHeightTransferSite.nu_action S h (g.β.toNNReal • y)
   let x₀ := gatheredChainSum ℛ G C.weight3
-  let S₀ := RenamingApprox.mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (RenamingApprox.intMulGaloisIntegerLift w 0 residueVector)) 0
-  let S₁ := RenamingApprox.mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (RenamingApprox.intMulGaloisIntegerLift w 1 residueVector)) 0
-  let P₁ := coneSum (Finset.range G.n) fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (rename2 γ₀ (rename2 γ (G.X j)))
+  let S₀ := RenamingApprox.mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (RenamingApprox.intMulGaloisIntegerLift w 0 residueVector)) 0
+  let S₁ := RenamingApprox.mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (RenamingApprox.intMulGaloisIntegerLift w 1 residueVector)) 0
+  let P₁ := coneSum (Finset.range G.n) fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) (rename2 γ₀ (rename2 γ (G.X j)))
   have hSmallZero : G.small (RenamingApprox.intMulGaloisIntegerLift w 0 residueVector) = G.small (fun _ => 0) := by
     congr 1
     funext o
     simp [RenamingApprox.intMulGaloisIntegerLift]
   have hShiftChain : ∀ j < G.n, ShiftChainCondition w sc depth6 B m (C.weight3 (G.n - j)) := fun j _ => hT _ (Nat.sub_le _ _)
   have hSmulXZeroEq : γ₀ • x₀ = S₀ := by
-    show γ₀ • coneSum _ _ = RenamingApprox.mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (RenamingApprox.intMulGaloisIntegerLift w 0 residueVector)) 0
+    show γ₀ • coneSum _ _ = RenamingApprox.mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (RenamingApprox.intMulGaloisIntegerLift w 0 residueVector)) 0
     rw [smul_finset_box_sum, RenamingApprox.mixed_gather_zero_eq_reduced_sum]
     refine hBoxSumCongr fun j hj => ?_
     have hj' := Finset.mem_range.mp hj
@@ -90,7 +90,7 @@ theorem chain_action_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (cp 
     rw [← hP₁, ← hSmulXZeroEq, hNuSmul γ₀ (γ • x₀), hNuSmul γ₀ x₀]
     exact ((S.localAction.isometry_actOnChains γ₀).dist_eq _ _).symm
   have hDistZeroOne : ∀ c' : ℤ, (c' = 0 ∨ c' = 1) →
-      dist (ν (RenamingApprox.mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (RenamingApprox.intMulGaloisIntegerLift w c' residueVector)) 0)) (ν x₀) ≤
+      dist (ν (RenamingApprox.mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (RenamingApprox.intMulGaloisIntegerLift w c' residueVector)) 0)) (ν x₀) ≤
         G.n * g.β / sc.T := by
     intro c' hc'
     exact (RenamingApprox.small_residue_chain_dist_le c w cp p₀ S sc g component2 G m C depth6 B ℛ hm1 hmn hF hT hA).2 residueVector hScaleFactor c' hc'

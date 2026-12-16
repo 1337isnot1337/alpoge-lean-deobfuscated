@@ -15,7 +15,7 @@ noncomputable section
 namespace MixedShimura3.A
 open Matrix Complex PureShimura2 Filter Topology Metric MvPolynomial MixedDatum
 open Siegel2 (CoordinateFamily SymplecticIndex)
-open Siegel2.AnalyticUniformization (archimedeanSum sym projective_chart_result_of_embedding matrixAnalyticOn hNoPrimeFactor)
+open Siegel2.AnalyticUniformization (archimedeanSum sym upperTriangularCoords matrixAnalyticOn hNoPrimeFactor)
 open MixedShimura2.AnalyticUniformization (HasEqualityFactorization)
 open PureShimura2.FunctionalTranscendence (ActionDatum IsCompatibleChartData)
 
@@ -61,7 +61,7 @@ theorem exists_hom_compatible (a : OptimalSubvarietyInputs) (j : Gate) (g r L : 
   have hLeftAux := a.l.hSymmetricInput g r
   have hMapProp := a.G.f.hLTwo
   have ex : ∀ γ : MixedShimura2.degree_closure_realization g r L, ∃ (γ₀ : Siegel2.SubFamily g) (b : MixedShimura2.IsPowerProductForm g r ℚ) (c : MixedShimura2.ReducedFourVertexData r ℚ), γ₀.1 = MixedShimura2.castBlock γ.1.1 ∧ c.IsSymm ∧
-      Siegel2.intToRat γ.1.1 = MixedShimura2.group_compatibility_of_lifts (Siegel2.intToRat γ₀.1) b c := fun γ => by
+      Siegel2.intToRat γ.1.1 = MixedShimura2.jacobiBlockMatrix (Siegel2.intToRat γ₀.1) b c := fun γ => by
     obtain ⟨h1, γ₀, -, -, h2, -⟩ := hLeftProp.2.2.1 γ.1 (MixedShimura2.fixes_low_of_mem_level_group a.l γ.2)
     obtain ⟨α, h3, b, c, h4, h5⟩ := ((hLeftProp.1 ℚ).1 _).1 h1
     refine ⟨γ₀, b, c, h2, h4, h5.trans ?_⟩

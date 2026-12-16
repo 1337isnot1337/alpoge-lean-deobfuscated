@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.PeriodDomainPowers
 open PureShimura2 PureShimura2.L PureShimura2.normProduct.RealRootApproximation Matrix Submodule Set
-open PureShimura2.LT.A (criterion_of_coordinate_denominators)
+open PureShimura2.LT.A (ratVecToComplex)
 variable {n m d : ℕ} {U : RationalSubspace n} {x : Vec2 n ℚ}
 
 theorem trace_zero_on_real_span {K : Type} [Field K] {S : Set (Vec2 n K)} {l x : Vec2 n K} (h : ∀ s ∈ S, s ⬝ᵥ l = 0) (k : x ∈ span K S) : x ⬝ᵥ l = 0 :=
@@ -21,7 +21,7 @@ theorem mem_of_forall_dotProduct_eq_zero (h : ∀ l, (∀ u ∈ U, u ⬝ᵥ l = 
   obtain ⟨f, f1, f2⟩ := exists_dual_map_eq_bot_of_notMem q inferInstance
   have e : ∀ y, y ⬝ᵥ (fun i => f fun j => if i = j then 1 else 0) = f y := fun y => (f.pi_apply_eq_sum_univ y).symm
   exact f1 ((e x).symm.trans (h _ fun y q => (e y).trans (f2.le (mem_map_of_mem q))))
-theorem dot_product_rat_cast (a b : Vec2 n ℚ) : criterion_of_coordinate_denominators a ⬝ᵥ criterion_of_coordinate_denominators b = (a ⬝ᵥ b : ℚ) := ((Rat.castHom ℂ).map_dotProduct a b).symm
+theorem dot_product_rat_cast (a b : Vec2 n ℚ) : ratVecToComplex a ⬝ᵥ ratVecToComplex b = (a ⬝ᵥ b : ℚ) := ((Rat.castHom ℂ).map_dotProduct a b).symm
 theorem exists_common_denominator9 {ι : Type} [Finite ι] (q : ι → ℚ) : ∃ d : ℕ, 0 < d ∧ ∀ i, ∃ a : ℤ, d * q i = a := by
   have := Fintype.ofFinite ι
   refine ⟨∏ i, (q i).den, Finset.prod_pos fun i _ => (q i).pos, fun i => ?_⟩
@@ -32,17 +32,17 @@ theorem le_span_of_integral_closure {S : Set (Vec2 n ℚ)} (h : ∀ x ∈ U, (�
   exact (smul_mem_iff _ (Nat.cast_ne_zero.2 o.ne' : (d : ℚ) ≠ 0)).1 ((AddSubgroup.closure_le (span ℚ S).toAddSubgroup).2 subset_span
     (h _ (U.smul_mem _ k) fun i => (e i).elim fun a r => (congrArg Rat.den r).trans (Rat.den_intCast a)))
 theorem mem_iff_forall_dotProduct_eq_zero {S T : Set (Vec2 n ℂ)} (s : S ⊆ degreeBlock U) (h : degreeBlock U ≤ span ℂ S) (t : ∀ l ∈ T, ∀ s ∈ S, s ⬝ᵥ l = 0)
-    (k : ∀ l, (∀ s ∈ S, s ⬝ᵥ l = 0) → l ∈ span ℂ T) (x) : x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ criterion_of_coordinate_denominators x = 0 :=
+    (k : ∀ l, (∀ s ∈ S, s ⬝ᵥ l = 0) → l ∈ span ℂ T) (x) : x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ ratVecToComplex x = 0 :=
   ⟨fun a l b => (dotProduct_comm ..).trans (trace_zero_on_real_span (t l b) (h (cast_mem_complexSpan_iff.2 a))), fun a => mem_of_forall_dotProduct_eq_zero fun l b => Rat.cast_eq_zero (α := ℂ).1 (by
     rw [← dot_product_rat_cast, dotProduct_comm]
     exact trace_zero_on_real_span a (k _ fun y c => trace_zero_on_real_span (by rintro _ ⟨u, p, rfl⟩; exact (dot_product_rat_cast u l).trans (Rat.cast_eq_zero.2 (b u p))) (s c)))⟩
-theorem complexify_le_span {S : Set (Vec2 n ℚ)} (h : U ≤ span ℚ S) : degreeBlock U ≤ span ℂ (criterion_of_coordinate_denominators '' S) := degreeBlock_le_iff2.2 fun u a => by
+theorem complexify_le_span {S : Set (Vec2 n ℚ)} (h : U ≤ span ℚ S) : degreeBlock U ≤ span ℂ (ratVecToComplex '' S) := degreeBlock_le_iff2.2 fun u a => by
   replace a := h a
   induction a using span_induction with
   | mem x a => exact subset_span ⟨x, a, rfl⟩
-  | zero => exact (show 0 = criterion_of_coordinate_denominators 0 from funext fun _ => Rat.cast_zero.symm) ▸ zero_mem _
-  | add x y _ _ a b => exact (show criterion_of_coordinate_denominators x + criterion_of_coordinate_denominators y = criterion_of_coordinate_denominators (x + y) from funext fun _ => (Rat.cast_add ..).symm) ▸ add_mem a b
-  | smul c x _ a => exact (show (c : ℂ) • criterion_of_coordinate_denominators x = criterion_of_coordinate_denominators (c • x) from funext fun _ => (Rat.cast_mul ..).symm) ▸ smul_mem _ _ a
+  | zero => exact (show 0 = ratVecToComplex 0 from funext fun _ => Rat.cast_zero.symm) ▸ zero_mem _
+  | add x y _ _ a b => exact (show ratVecToComplex x + ratVecToComplex y = ratVecToComplex (x + y) from funext fun _ => (Rat.cast_add ..).symm) ▸ add_mem a b
+  | smul c x _ a => exact (show (c : ℂ) • ratVecToComplex x = ratVecToComplex (c • x) from funext fun _ => (Rat.cast_mul ..).symm) ▸ smul_mem _ _ a
 theorem sub_mul_poly_eq_zero_of_cube_eq_neg {A : Type} [Ring A] {a b : A} (p : a ^ 3 = -a) (q : b ^ 3 = -b) (c : Commute a b) :
     (a - b) * (((a - b) ^ 2 + 1) * ((a - b) ^ 2 + (1 + 1) ^ 2)) = 0 := by
   let := Subring.closureCommRingOfComm (s := {a, b}) (by rintro _ (rfl | rfl) _ (rfl | rfl) - ; exacts [.refl _, c, c.symm, .refl _])
@@ -117,8 +117,8 @@ theorem weightedColumnBlocks {σ : Type} [Fintype σ] {S : Set (σ → ℂ)} {Z 
   refine ⟨_, ?_, u, a, c, fun x p => (mem_span_range_iff_exists_fun ℚ).1 (b.ge (subset_span p))⟩
   simpa [ncard_eq_toFinset_card Z f] using Finset.card_le_card_of_injOn (s := Finset.univ) (t := Fintype.piFinset fun _ : σ => f.toFinset) u
     (fun k _ => Fintype.mem_piFinset.2 fun i => f.mem_toFinset.2 (h _ (a k) i)) c.injective.injOn
-theorem modularAction {σ : Type} (u : Fin m → σ → ℂ) (q : Fin m → ℚ) : (of u)ᵀ *ᵥ criterion_of_coordinate_denominators q = ∑ k, q k • u k :=
-  funext fun i => by simp [mulVec, dotProduct, criterion_of_coordinate_denominators, Rat.smul_def, mul_comm]
+theorem modularAction {σ : Type} (u : Fin m → σ → ℂ) (q : Fin m → ℚ) : (of u)ᵀ *ᵥ ratVecToComplex q = ∑ k, q k • u k :=
+  funext fun i => by simp [mulVec, dotProduct, ratVecToComplex, Rat.smul_def, mul_comm]
 theorem factorial_mul_rat_int {q : ℚ} (h : q.den ≤ d ∧ |q.num| ≤ d) : ∃ a : ℤ, d.factorial * q = a ∧ |a| ≤ (d.factorial * d : ℕ) := by
   obtain ⟨c, e⟩ := Nat.dvd_factorial q.pos h.1
   refine ⟨c * q.num, by rw [e]; push_cast; rw [mul_right_comm, Rat.den_mul_eq_num, mul_comm], ?_⟩
@@ -176,7 +176,7 @@ theorem derived_le_of_brackets {W : RationalSubspace D.n} (h : U ≤ span ℚ S)
   rintro _ ⟨u, a, w, b, rfl⟩
   refine span_le (p := W.comap (ad D.L ℚ u).mulVecLin).2 (fun z p => ?_) (h b)
   exact (congrArg (· ∈ W) (ad_mul_vec_antisymm u z)).mpr (neg_mem (span_le (p := W.comap (ad D.L ℚ z).mulVecLin).2 (k z p) (h a))))
-theorem partner_cut_out_by_forms (h : D.IsSpecialPoint y) : ∃ W : RationalSubspace D.n, (∀ l, l ∈ W ↔ permutationTags y ⬝ᵥ criterion_of_coordinate_denominators l = 0) ∧ ∀ x, x ∈ D.partner y ↔ ∀ l ∈ W, l ⬝ᵥ x = 0 := by
+theorem partner_cut_out_by_forms (h : D.IsSpecialPoint y) : ∃ W : RationalSubspace D.n, (∀ l, l ∈ W ↔ permutationTags y ⬝ᵥ ratVecToComplex l = 0) ∧ ∀ x, x ∈ D.partner y ↔ ∀ l ∈ W, l ⬝ᵥ x = 0 := by
   have a : span ℚ (range fun φ : ℝ →ₗ[ℚ] ℚ => φ ∘ y) ≤ D.partner y := span_le.2 (forall_mem_range.2 (mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace h.1).2.2))
   have b : D.partner y ≤ _ := sInf_le ⟨fun u p w q => (congrArg (· ∈ _) (span_eq_bot.1 h.2 _ ⟨u, a p, w, a q, rfl⟩)).mpr (zero_mem _),
     mem_real_span_iff_rho_add_central.2 fun φ => subset_span ⟨φ, rfl⟩⟩
@@ -184,7 +184,7 @@ theorem partner_cut_out_by_forms (h : D.IsSpecialPoint y) : ∃ W : RationalSubs
     ⟨⨅ φ : ℝ →ₗ[ℚ] ℚ, LinearMap.ker (dotProductBilin ℚ ℚ (φ ∘ y)), fun l => mem_iInf _⟩
   refine ⟨W, fun l => ?_, fun x => ⟨fun p l q => (dotProduct_comm ..).trans (trace_zero_on_real_span (forall_mem_range.2 ((e l).1 q)) (b p)),
     fun p => a (mem_of_forall_dotProduct_eq_zero fun l q => (dotProduct_comm ..).trans (p l ((e l).2 fun φ => q _ (subset_span ⟨φ, rfl⟩))))⟩⟩
-  rw [e, show permutationTags y ⬝ᵥ criterion_of_coordinate_denominators l = (∑ i, l i • y i : ℝ) by simp [permutationTags, criterion_of_coordinate_denominators, dotProduct, mul_comm, Rat.smul_def], Complex.ofReal_eq_zero,
+  rw [e, show permutationTags y ⬝ᵥ ratVecToComplex l = (∑ i, l i • y i : ℝ) by simp [permutationTags, ratVecToComplex, dotProduct, mul_comm, Rat.smul_def], Complex.ofReal_eq_zero,
     ← Module.forall_dual_apply_eq_zero_iff ℚ]
   simp only [map_sum, map_smul, dotProduct, Function.comp_apply, smul_eq_mul, mul_comm]
 theorem ResidueVector (h : y ∈ D.X) : ad D.L ℂ (permutationTags y) ^ 3 = -ad D.L ℂ (permutationTags y) := by
@@ -220,7 +220,7 @@ theorem defectIdeal (h : ∀ x, ∀ z ∈ U, ad D.L ℚ x *ᵥ z ∈ U) : ∃ a 
     rw [← sub_sub_sub_cancel_left _ _ (ad D.L ℚ x *ᵥ z), sub_dotProduct, (k _).2 u m, ← mulVec_sub, killing_ad_mulVec_left, (k z).2 _ (h _ u m), neg_zero, sub_zero]
   rw [map_mul] at i
   refine ⟨Complex.I • (Rat.castHom ℂ).mapMatrix (of b)ᵀ, ⟨by rw [smul_pow, Complex.I_pow_three, pow_three, i, i, neg_smul], fun x => ?_⟩,
-    fun j => smul_mem _ _ (cast_mem_complexSpan_iff.2 (b1 j)), (range_mulVecLin _).subst (motive := (degreeBlock U ≤ ·)) (degreeBlock_le_iff2.2 fun u m => ⟨Complex.I⁻¹ • criterion_of_coordinate_denominators u, ?_⟩)⟩
+    fun j => smul_mem _ _ (cast_mem_complexSpan_iff.2 (b1 j)), (range_mulVecLin _).subst (motive := (degreeBlock U ≤ ·)) (degreeBlock_le_iff2.2 fun u m => ⟨Complex.I⁻¹ • ratVecToComplex u, ?_⟩)⟩
   · rw [pi_eq_sum_univ' x, ad_sum]
     refine Commute.smul_left (Commute.sum_right _ _ _ fun j _ => ?_) _
     rw [ad_smul]
@@ -229,12 +229,12 @@ theorem defectIdeal (h : ∀ x, ∀ z ∈ U, ad D.L ℚ x *ᵥ z ∈ U) : ∃ a 
     ext
     simp [ad, Pi.single_apply]
   · rw [mulVecLin_apply, smul_mulVec, mulVec_smul, smul_inv_smul₀ Complex.I_ne_zero]
-    exact (funext fun j => ((Rat.castHom ℂ).map_mulVec _ u j).symm).trans (congrArg criterion_of_coordinate_denominators (f u m))
-theorem rankStructure {T : Set (Vec2 D.n ℂ)} (t : ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ criterion_of_coordinate_denominators x = 0) (s : S ⊆ U) (h : U ≤ span ℚ S) (i z) :
-    of (Sum.elim (fun l : T => l.1) fun x : S => criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ *ᵥ x)) *ᵥ criterion_of_coordinate_denominators z = Sum.elim (fun _ => 0) (fun x : S => criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ *ᵥ x) i) ↔
+    exact (funext fun j => ((Rat.castHom ℂ).map_mulVec _ u j).symm).trans (congrArg ratVecToComplex (f u m))
+theorem rankStructure {T : Set (Vec2 D.n ℂ)} (t : ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ ratVecToComplex x = 0) (s : S ⊆ U) (h : U ≤ span ℚ S) (i z) :
+    of (Sum.elim (fun l : T => l.1) fun x : S => ratVecToComplex (killingMatrix2 D.L ℚ *ᵥ x)) *ᵥ ratVecToComplex z = Sum.elim (fun _ => 0) (fun x : S => ratVecToComplex (killingMatrix2 D.L ℚ *ᵥ x) i) ↔
       z ∈ U ∧ ∀ x ∈ U, (Pi.single i 1 - z) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 := by
   rw [funext_iff, Sum.forall, t, Subtype.forall, Subtype.forall]
-  have e : ∀ x, criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ *ᵥ x) ⬝ᵥ criterion_of_coordinate_denominators z = criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ *ᵥ x) i ↔ (Pi.single i 1 - z) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 := fun x => by
+  have e : ∀ x, ratVecToComplex (killingMatrix2 D.L ℚ *ᵥ x) ⬝ᵥ ratVecToComplex z = ratVecToComplex (killingMatrix2 D.L ℚ *ᵥ x) i ↔ (Pi.single i 1 - z) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 := fun x => by
     rw [dot_product_rat_cast, sub_dotProduct, single_one_dotProduct, sub_eq_zero, dotProduct_comm, eq_comm]; exact Rat.cast_inj
   exact and_congr_right fun _ => ⟨fun a x p => (killing_symm ..).trans (trace_zero_on_real_span (fun x p => (killing_symm ..).trans ((e x).1 (a x p))) (h p)),
     fun a x p => (e x).2 (a x (s p))⟩

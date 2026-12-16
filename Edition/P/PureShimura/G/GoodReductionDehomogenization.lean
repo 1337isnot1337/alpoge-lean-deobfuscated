@@ -55,8 +55,8 @@ theorem derivation_mem_of_etale_away {F Ω S S' : Type} [Field F] [Field Ω] [Co
 
 namespace termModel
 theorem valuation_monomial_eq_one_iff {L : Type} [Field L] (ψ : T.R →+* L) (W : ValuationSubring L) (h : ∀ i, ψ (m.z i) ∈ W) (c : m.κ →₀ ℕ) :
-    W.valuation (ψ (m.degree_le_of_bounded_shear c)) = 1 ↔ ∀ i ∈ c.support, W.valuation (ψ (m.z i)) = 1 := by
-  simp only [degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+    W.valuation (ψ (m.generatorMonomial c)) = 1 ↔ ∀ i ∈ c.support, W.valuation (ψ (m.z i)) = 1 := by
+  simp only [generatorMonomial, Finsupp.prod, map_prod, map_pow]
   rw [Finset.prod_eq_one_iff_of_le_one fun i _ => pow_le_one₀ zero_le ((W.valuation_le_one_iff _).2 (h i))]
   exact forall₂_congr fun i a => pow_eq_one_iff_of_nonneg zero_le (Finsupp.mem_support_iff.1 a)
 theorem membership_iff : m.CoordinateFamily V x ↔ (∀ i, T.ev x (m.z i) ∈ V) ∧ ∃ c ∈ m.χ, ∀ i ∈ c.support, V.valuation (T.ev x (m.z i)) = 1 :=
@@ -112,7 +112,7 @@ theorem dehomog_J_eq (e : IsNormalizedHom z ε) (I : Fin (T.n + 1) → m.κ) : T
 namespace Good
 variable (h : m.Good V K π s p)
 include h
-theorem exists_monomial_valuation_one (u : m.IsAdaptedValuation2 V w) : ∃ c ∈ m.χ, w.valuation (T.ι (m.degree_le_of_bounded_shear c)) = 1 :=
+theorem exists_monomial_valuation_one (u : m.IsAdaptedValuation2 V w) : ∃ c ∈ m.χ, w.valuation (T.ι (m.generatorMonomial c)) = 1 :=
   let ⟨_, a, c, k, b⟩ := h.ratIndicator; ⟨c, k, u.eq_one_of_unit (a := ⟨_, m.monomial_mem2 V c⟩) fun z => (exists_coordinate_polynomial a z).ne b⟩
 theorem chart2 (hc : ∀ c : AlgNumbers, (c : ℂ) ∈ V → T.ι (algebraMap AlgNumbers T.R c) ∈ w) {c : m.κ →₀ ℕ} (k : c ∈ m.χ)
     (hMax2 : ∀ i ∈ c.support, ∀ j, w.valuation (T.ι (m.z j)) ≤ w.valuation (T.ι (m.z i))) : ∃ (I : Fin (T.n + 1) → m.κ) (t : Fin T.n → T.F),
@@ -144,7 +144,7 @@ theorem chart2 (hc : ∀ c : AlgNumbers, (c : ℂ) ∈ V → T.ι (algebraMap Al
 theorem shiftDerivation (le : A ≤ m.Γ) (intervalProjection2 : m.EtaleIdentityChart V A) (u : m.IsAdaptedValuation2 V w) {I : Fin (T.n + 1) → m.κ} {t : Fin T.n → T.F}
     (ht : ∀ b, T.φ (t b) = T.ι (m.z (I b.succ)) / T.ι (m.z (I 0))) (hOneLeZ2 : w.valuation (T.ι (m.z (I 0))) = 1)
     (v1 : w.valuation (T.detPowerForm t) = 1) (d : Derivation ℤ T.F T.F) (dt : ∀ b, T.φ (d (t b)) ∈ w) {y : T.F} {a b : T.R}
-    (ha : a ∈ T.perm_apply_eq_of_fixes_torsion A) (hb : b ∈ T.perm_apply_eq_of_fixes_torsion A) (exists_injective_family_of_distinct_fibers : b ≠ 0) {j : ℕ} (a1 : T.extendedDegree j a) (b1 : T.extendedDegree j b) (e : T.φ y = T.ι a / T.ι b)
+    (ha : a ∈ T.fixedPoints A) (hb : b ∈ T.fixedPoints A) (exists_injective_family_of_distinct_fibers : b ≠ 0) {j : ℕ} (a1 : T.extendedDegree j a) (b1 : T.extendedDegree j b) (e : T.φ y = T.ι a / T.ι b)
     (hMem79 : T.φ y ∈ w) : T.φ (d y) ∈ w := by
   obtain ⟨c, k, c1⟩ := h.exists_monomial_valuation_one u
   obtain ⟨l, intervalProjection2⟩ := intervalProjection2
@@ -208,7 +208,7 @@ theorem hkBound5 (can : T.IsCanonicalAction) (h' : m'.Good V K' π' s' p) (le : 
   simp only [Siegel2.ValuationGaloisDescent.comap_valuation_le_iff14, Siegel2.ValuationGaloisDescent.comap_valuation_eq_iff2, hEOnIota] at hChart13 v'
   choose y hy using fun b : Fin T.n => exists_phi_eq_div (homogeneous_rho (g := g⁻¹) (m'.hOneLeZ2 (I' b.succ))) (homogeneous_rho (g := g⁻¹) (m'.hOneLeZ2 (I' 0)))
   have e1 : T.detPowerForm y = E (T.detPowerForm t') := (can g⁻¹).2.2 t' y fun b => (hy b).trans (by rw [← hEOnIota, ← hEOnIota, ← map_div₀, ← ht']; rfl)
-  have fx : ∀ i, T.ρ g⁻¹ (m'.z i) ∈ T.perm_apply_eq_of_fixes_torsion A := fun i a r => by
+  have fx : ∀ i, T.ρ g⁻¹ (m'.z i) ∈ T.fixedPoints A := fun i a r => by
     rw [← rho_mul_apply, show a * g⁻¹ = g⁻¹ * (g * a * g⁻¹) by group, rho_mul_apply, m'.z_mem_invariants i _ (powAct a r)]
   have d0 : IsUnit (of fun a b => T.d a (t b)).det := Ne.isUnit fun z => by simp [detPowerForm, z, T.kpos.ne', hOneLeZ2] at v
   have ap : ∀ a b (y : Fin T.n → T.F), (∑ c, (of fun a b => T.d a (t b))⁻¹ a c • T.d c) (y b) =
@@ -230,7 +230,7 @@ theorem hkBound5 (can : T.IsCanonicalAction) (h' : m'.Good V K' π' s' p) (le : 
   exact pow_mem hDetMem _
 theorem lieCenter (hp : p.Prime) (k : ∀ x, m.CoordinatesIn AlgNumbers x → m.CoordinateFamily V x → ∃ t : ℂˣ, m'.CoordinateFamily V (t • g • x)) {L : Type} [Field L] (ψ : T.R →+* L)
     (W : ValuationSubring L) (hc : ∀ c : AlgNumbers, ψ (algebraMap AlgNumbers T.R c) ∈ W ↔ (c : ℂ) ∈ V) (hz : ∀ i, ψ (m.z i) ∈ W)
-    (u : ∃ c ∈ m.χ, W.valuation (ψ (m.degree_le_of_bounded_shear c)) = 1) : ∃ c ∈ m'.χ, ∀ i ∈ c.support, ∀ j,
+    (u : ∃ c ∈ m.χ, W.valuation (ψ (m.generatorMonomial c)) = 1) : ∃ c ∈ m'.χ, ∀ i ∈ c.support, ∀ j,
       W.valuation (ψ (T.ρ g⁻¹ (m'.z j))) ≤ W.valuation (ψ (T.ρ g⁻¹ (m'.z i))) := by
   letI := (ψ.comp (algebraMap AlgNumbers T.R)).toAlgebra
   replace hc : ∀ c : AlgNumbers, algebraMap AlgNumbers L c ∈ W ↔ (c : ℂ) ∈ V := hc

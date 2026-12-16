@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
 open Matrix Complex Metric MeasureTheory PureShimura2 PureShimura2.hKDLeW Filter
 open W (FrameworkConditions IsTrivialOn approxClosure norm2)
-open hPowDiv2 (hPolar derivation_div_self_sub realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2 liftStatement hasGraphSizeBound isInvariantGroupMeasure)
+open hPowDiv2 (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2 liftStatement hasGraphSizeBound isInvariantGroupMeasure)
 open EntrywiseAnalyticAt (blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice domainActionMatrix)
 open EntrywiseAnalyticAt.P (channelSide rebased_domain_eq)
 open hDivMulLe.Std (domainPairMatrix_automorphism_invariant StdModularFamily archimedeanSum isHolomorphic_mul_pow)
@@ -132,7 +132,7 @@ theorem patchGluing_of_basepoint (cn : ProjectiveThetaImageInvariance) (tr : Has
   · simp only [Pi.sub_apply, sub_mul, ← hCancelJPow a x m.1]
 
 variable {e : ℕ} {d : Fin 2 → ℕ} {S : SubFamily (integralSubmonoid gp D) D.X e d} {μ : Vec2 D.n ℂ →L[ℂ] (Fin e → ℂ)} {τ : ℝ} (hy : S.y = hyPos D)
-  (hq : ∀ x z, S.q x z = √(derivation_div_self_sub D x z)) (t2 : k * τ ^ 2 = 1)
+  (hq : ∀ x z, S.q x z = √(domainSeparation D x z)) (t2 : k * τ ^ 2 = 1)
 include hy hq t2
 theorem transfer_to_seminorm_framework {ν : Seminorm ℝ (Vec2 D.n ℝ)} (hν : ∀ v, ν v ^ 2 = hPolar D D.y₀ v) (h : step2 D t)
     (hN : ∀ r u, u ∈ S.N r ↔ ∀ v, ν ((u.1 - 1) *ᵥ v) ≤ r * ν v) (hΛ : ∀ i x, x ∈ S.Λ i ↔ x.1 ∈ IsTrivialOn D (t i))
@@ -203,7 +203,7 @@ theorem consequence_of_common_and_shared (cn : ProjectiveThetaImageInvariance) (
   generalize Function.extend Subtype.val u 0 = U at ex
   refine ⟨U, (EntrywiseAnalyticAt.P.holomorphic_iff_chart ch).2 fun v hWitness => ?_, by simp only [ex]; exact hLeMul3⟩
   obtain ⟨r, hrNonneg2, r1, K, K1, K2, hKProperty⟩ := EntrywiseAnalyticAt.P.controlled_approx_of_same_point ch hWitness
-  obtain ⟨T, hT⟩ := K2.bddAbove_image (f := fun x => √(derivation_div_self_sub D S.y x)) ((continuous_sub_right _).dotProduct
+  obtain ⟨T, hT⟩ := K2.bddAbove_image (f := fun x => √(domainSeparation D S.y x)) ((continuous_sub_right _).dotProduct
     (continuous_const.matrix_mulVec (continuous_sub_right _))).sqrt.continuousOn
   have : ∀ a, ∃ x : D.X, a ∈ ball v r → x.1 = ch.pt a := fun a => by
     by_cases ha : a ∈ ball v r

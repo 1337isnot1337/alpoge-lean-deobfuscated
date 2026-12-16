@@ -106,7 +106,7 @@ theorem HasPolarizedPeriodMaps.exists_proportional_theta_vectors (s : HasPolariz
       translateWitt 1 (point2 β) (thetaChar W) (T i (point2 b - point2 e + localShiftPoint (up d))) = u * thetaNullValue (2 * M * k * k) W s := by
     obtain ⟨l, q⟩ := exists_realPeriodMap_lattice (Φ i) ((2 * k : ℤ) • up b + (-M : ℤ) • up e + (2 * M * k : ℤ) • up d)
     convert exists_theta_translate_coefficients hW (M := 2 * M * k * k) (by positivity) ⟨M * k * k, by ring⟩ l β
-    rw [torsion_of_smooth_case, ← q, LinearMap.smul_apply, ← map_smul, ← map_smul, latticePoint_add, latticePoint_add, latticePoint_zsmul, latticePoint_zsmul, latticePoint_zsmul,
+    rw [scaledShiftPoint, ← q, LinearMap.smul_apply, ← map_smul, ← map_smul, latticePoint_add, latticePoint_add, latticePoint_zsmul, latticePoint_zsmul, latticePoint_zsmul,
       torsionPoint_eq_inv_smul, torsionPoint_eq_inv_smul]
     congr 1
     push_cast

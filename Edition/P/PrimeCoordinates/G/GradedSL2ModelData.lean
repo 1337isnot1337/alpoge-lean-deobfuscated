@@ -34,7 +34,7 @@ structure GradedSL2Data (M : FiniteRankModel.{0} K) extends IntegerGrading M whe
   v_block_zero_of_lt : ∀ β i j, i < j → π i * v β * π j = 0
   u_add : ∀ α β, u (α + β) = u α * u β
   v_add : ∀ α β, v (α + β) = v α * v β
-  join : ∀ i, (toIntegerGrading.upperTail i).mapEnd (u 1) = (toIntegerGrading.positive_part_diff_le_log_diff (-i)).mapEnd (v 1)
+  join : ∀ i, (toIntegerGrading.upperTail i).mapEnd (u 1) = (toIntegerGrading.lowerTail (-i)).mapEnd (v 1)
 
 def GradedSL2Data.BoundedTensorSublattice (S : GradedSL2Data M) (T : M.Sub Unit) : Prop :=
   (∀ i, Stab (S.π i) T) ∧ ∀ l, Stab (S.U l) T ∧ Stab (S.V l) T

@@ -32,7 +32,7 @@ theorem exists_local_chart_injective (hc : Lie.Comparison2) (co : Lie.PeriodDoma
     {θ : Vec2 D.n ℝ → κ → ℂ} (holomorphic : ∀ i, D.IsHolomorphicAtIdentity fun y => θ y i) (theta_tangent_eq_zero_of_proportional : ∀ y, D.LocalModelGrowth y → ∀ s : ℂ,
       (∀ i, deriv (fun t => θ (y t) i) 0 = s * θ (y 0) i) → ∀ i, deriv (fun t => D.co D.y₀ (y t) i) 0 = 0)
     (ne : ∀ y ∈ D.X, θ y ≠ 0) (U y) (N : D.TorsionMatrixCompatibility U y) : ∃ (r : ℝ) (Φ : (Fin (D.hFinMod U y) → ℂ) → Vec2 D.n ℝ), 0 < r ∧
-      Φ 0 = y ∧ (∀ w ∈ Metric.ball 0 r, Φ w ∈ D.scheme_bound_of_auxiliary_inputs U y) ∧
+      Φ 0 = y ∧ (∀ w ∈ Metric.ball 0 r, Φ w ∈ D.subspaceSlice U y) ∧
       (∀ f, D.IsHolomorphicAtIdentity f → DifferentiableOn ℂ (fun w => f (Φ w)) (Metric.ball 0 r)) ∧ ∀ s : ℂ, s ≠ 0 →
         Function.Injective (fderiv ℂ (fun w : Fin (D.hFinMod U y + 1) → ℂ => (s + w 0) • θ (Φ (Fin.tail w))) 0) := by
   have hy := N.1

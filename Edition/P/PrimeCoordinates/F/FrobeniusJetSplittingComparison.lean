@@ -44,7 +44,7 @@ def frobeniusPowerData (i : ℕ) : FrobeniusData K :=
     rw [sub_pow_char_pow, ← Polynomial.C_pow]; rfl⟩
 variable {K}
 theorem frobenius_power_up_root_add (f i : ℕ) (s : OnePoint K) :
-    (frobeniusPowerData K p i).up 1 ((FrobeniusData.iterateFrobenius2 K p).exists_root_of_pow_eq (f + i) s) = (FrobeniusData.iterateFrobenius2 K p).exists_root_of_pow_eq f s := by
+    (frobeniusPowerData K p i).up 1 ((FrobeniusData.iterateFrobenius2 K p).onePointInverseIterate (f + i) s) = (FrobeniusData.iterateFrobenius2 K p).onePointInverseIterate f s := by
   cases s with
   | infty => rfl
   | coe a =>
@@ -52,7 +52,7 @@ theorem frobenius_power_up_root_add (f i : ℕ) (s : OnePoint K) :
       (frobeniusEquiv K p).symm^[f] a by
         rw [add_comm f i, Function.iterate_add_apply, iterateFrobeniusEquiv_def,
           iterate_frobeniusEquiv_symm_pow_p_pow])
-theorem frobenius_root_zero (f : ℕ) : (FrobeniusData.iterateFrobenius2 K p).exists_root_of_pow_eq f (0 : K) = (0 : K) :=
+theorem frobenius_root_zero (f : ℕ) : (FrobeniusData.iterateFrobenius2 K p).onePointInverseIterate f (0 : K) = (0 : K) :=
   congrArg _ (show (frobeniusEquiv K p).symm^[f] 0 = 0 from Function.iterate_fixed (map_zero _) f)
 theorem frobenius_power_up_zero (i : ℕ) : (frobeniusPowerData K p i).up 1 (0 : K) = (0 : K) :=
   by simpa only [frobenius_root_zero] using frobenius_power_up_root_add p 0 i ((0 : K) : OnePoint K)

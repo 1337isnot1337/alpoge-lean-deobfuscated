@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.E
 open Siegel2 Matrix Complex Filter Topology GrowthBounds.P
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ} {v : Point3 g} {w w' : ℝ} {f f' : Point3 g → ℂ}
 
 def WeightControlled (v : Point3 g) (w : ℝ) (f : Point3 g → ℂ) : Prop := AnalyticAt ℂ f v ∧ ‖f v‖ ≤ w ∧ ∀ Δ, ‖fderiv ℂ f v Δ‖ ≤ w * normalizedDeviationSum v Δ

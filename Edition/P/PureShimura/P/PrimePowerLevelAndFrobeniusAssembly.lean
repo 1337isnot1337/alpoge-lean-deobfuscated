@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
 
 abbrev TriBits := IntermediateField ℚ ℂ
 def IteratedContraction (K : TriBits) (V : ValuationSubring ℂ) (p : ℕ) : Prop := ∀ a ∈ K, a ∈ V → V.valuation (a ^ p - a) < 1
@@ -21,7 +21,7 @@ variable {p : ℕ} (v : Place2 p) {D : Datum2} (C : D.ThetaFamilyData) (c : Vec2
 def IsRelated2 (M j : ℕ) (α β : SquareMatrix D.n ℚ) : Prop := Eqv p M α β ∧ IsAdapted v D j α β
 def SameCoset (q : ℕ) (δ : SquareMatrix D.n ℚ) (M j : ℕ) : Prop := ∀ σ u, BoundedGraphInput v.V q σ → C.GaloisCompatibleData σ c c u → IsRelated2 v M j δ (queryKey (u (M * p ^ j)))
 def polynomialGrowthLiftSubring : Prop := ∀ σ u (π : ℂ), BoundedGraphInput v.V 1 σ → C.GaloisCompatibleData σ c c u → π ^ (p - 1) = -p → ∀ i j, v.V.valuation
-  ((criterion_of_coordinate_denominators (queryKey (u p)) - (1 + (σ π / π - 1) • D.pm c + (π / σ π - 1) • D.bracket2 c)) i j) < 1
+  ((ratMatrixToComplex (queryKey (u p)) - (1 + (σ π / π - 1) • D.pm c + (π / σ π - 1) • D.bracket2 c)) i j) < 1
 abbrev IsPrimrecBoundedIndex (δ : SquareMatrix D.n ℚ) : Prop := DiagonalTorsion v 𝔱 3 (Complex.I • permutationTags c) δ
 def FrobAndInertiaTorsionSpec : Prop := (HasBoundedProjectiveCoords fun p v => ∀ M ∈ coprimeLevelSet D.n p, SameCoset v C c 1 1 M 0) ∧
   FunctionalTranscendence fun p v => ∀ M j : ℕ, M.Coprime p → SameCoset v C c 1 1 M j ∧ ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → SameCoset v C c p δ M j
@@ -33,7 +33,7 @@ def PreservesSubspaceFixingCenter (r M : ℕ) (U : RationalSubspace D.n) (α : S
 structure holdsAfterForwardStep (U : RationalSubspace D.n) (D₁ : Datum2) (baseIndex10 : RationalSubspace D₁.n) (φ : Matrix (Fin D.n) (Fin D₁.n) ℤ) (z : Vec2 D.n ℝ) : Prop where
   one : One D₁ baseIndex10 ∧ IsAdaptedSelfCentralizingSubspace D c 𝔱 ∧ isAdaptedTripleBlock c 𝔱 U
   ignoreExtra : Top.HasCompatibleGaloisLift D₁ D (φ.map Int.cast) z ∧ Function.Injective φ.mulVec ∧ ∀ x, matrixCentralizer x ∈ U ↔ ∃ x₁, x = φ *ᵥ x₁
-  pt : c = φ.map Int.cast *ᵥ D₁.y₀ + z ∧ D.scheme_bound_of_auxiliary_inputs U c = (φ.map Int.cast *ᵥ · + z) '' D₁.X
+  pt : c = φ.map Int.cast *ᵥ D₁.y₀ + z ∧ D.subspaceSlice U c = (φ.map Int.cast *ᵥ · + z) '' D₁.X
   tor : baseIndex10.map (φ.map Int.cast).mulVecLin = U ⊓ 𝔱
 variable {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel)
 def Enumerates2 (M j : ℕ) (A : Subgroup T.G) : Prop := ∀ g, g ∈ A ↔ ∃ γ ∈ affineLineGrading v D M j, o.mat g = queryKey γ.1
@@ -43,7 +43,7 @@ def GroupAction2 (M : ℕ) (σ : ℂ ≃+* ℂ) (u : ℕ → SquareMatrix D.n �
 def ValuationSeparates (A : Subgroup T.G) (O : Set (Vec2 D.n ℝ)) : Prop := ∀ x, m.CoordinateFamily v.V x → o.pr x ∈ O → ∃ j, ∃ f ∈ m.B v.V A, T.extendedDegree j f ∧
   v.V.valuation (T.ev x f) = 1 ∧ ∀ x', m.CoordinateFamily v.V x' → m.CoordinatesIn AlgNumbers x' → v.V.valuation (T.ev x' f) = 1 → o.pr x' ∈ O
 def LatticeExpression (I : LayeredIndex m) (U : RationalSubspace D.n) : Set (Fin (T.n + 1) → ℂ) := insert (fun b => T.ev (o.sec c) (m.z (I b)))
-  {ξ | ∃ w, D.LocalModelGrowth w ∧ w 0 = c ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, w t ∈ D.scheme_bound_of_auxiliary_inputs U c) ∧ ξ = fun b => deriv (fun t => T.ev (o.sec (w t)) (m.z (I b))) 0}
+  {ξ | ∃ w, D.LocalModelGrowth w ∧ w 0 = c ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, w t ∈ D.subspaceSlice U c) ∧ ξ = fun b => deriv (fun t => T.ev (o.sec (w t)) (m.z (I b))) 0}
 def ForAllEmbeddedDomainCoordinates (P : ∀ (D : Datum2) (_ : D.ThetaFamilyData) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → Prop) : Prop :=
   ∀ D C M T o m, 0 < M → 3 ∣ M → Is o 1 C M m → P D C M T o m
 def IsMatrixPreimageSubgroup (P : SquareMatrix D.n ℚ → Prop) (Δ : Subgroup T.G) : Prop := ∀ g, g ∈ Δ ↔ P (o.mat g)
@@ -81,10 +81,10 @@ def CongruenceSubgroupLevelData : Prop := ForAllEmbeddedDomainCoordinates fun D 
     N.Coprime p → ∃ A, Enumerates2 v o (M * N) j A ∧ logT m A ∧ (j = 0 → N ∈ coprimeLevelSet D.n p → ¬ p ∣ A.relIndex m.Γ) ∧
       ∀ (d : ℕ) η A', d.Coprime p → IsBoundedIsogeny D D d (o.mat η) → Enumerates2 v o (M * N * d ^ 2) j A' → A' ≤ powAct η A) ∧
   ∀ c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → HasBoundedProjectiveCoords fun p v => ∀ (N : ℕ) j A δ, N.Coprime p → Enumerates2 v o (M * N) j A → IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
-    ∀ γ ∈ m.Γ, (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ (δ * γ * δ⁻¹) f = f) → γ ∈ A
+    ∀ γ ∈ m.Γ, (∀ f ∈ T.fixedPoints A, T.ρ (δ * γ * δ⁻¹) f = f) → γ ∈ A
 def GaloisActionLevelCongruence : Prop := ForAllEmbeddedDomainCoordinates fun _ C M T o m => HasBoundedProjectiveCoords fun p v => ∀ σ y y' u Ψ (N : ℕ) j A, C.GaloisCompatibleData σ y y' u → sameValueAt M (u M) 1 → GroupAction2 C o m M σ u Ψ →
-  N.Coprime p → Enumerates2 v o (M * N) j A → (∀ f, Ψ f ∈ T.perm_apply_eq_of_fixes_torsion A ↔ f ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ ∀ d ∈ m.Γ, ∀ d' ∈ m.Γ,
-    (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, Ψ (T.ρ d f) = T.ρ d' (Ψ f)) → IsRelated2 v N j (queryKey (u (N * p ^ j)) * o.mat d) (o.mat d' * queryKey (u (N * p ^ j)))
+  N.Coprime p → Enumerates2 v o (M * N) j A → (∀ f, Ψ f ∈ T.fixedPoints A ↔ f ∈ T.fixedPoints A) ∧ ∀ d ∈ m.Γ, ∀ d' ∈ m.Γ,
+    (∀ f ∈ T.fixedPoints A, Ψ (T.ρ d f) = T.ρ d' (Ψ f)) → IsRelated2 v N j (queryKey (u (N * p ^ j)) * o.mat d) (o.mat d' * queryKey (u (N * p ^ j)))
 def HasBoundedDuplicationModel (M e N j : ℕ) (δ : SquareMatrix D.n ℚ) (u : ℕ → SquareMatrix D.n ℤ) : Prop := ∀ γ ∈ D.level2 M, ∃ d d' : IntGL D.n, d⁻¹ * γ ^ e ∈ affineLineGrading v D N j ∧
   castMap2 d' * δ = δ * castMap2 d ∧ IsRelated2 v N j (queryKey (u (N * p ^ j)) * castMap2 d) (castMap2 d' * queryKey (u (N * p ^ j)))
 def CentralizerSimilitudeCongr : Prop := ∀ (D : Datum2) M e, 0 < M → 3 ∣ M → 0 < e → D.IsMinimalLie ⊤ D.y₀ → ∃ N₀, 0 < N₀ ∧ ∀ p (v : Place2 p) a N₁ i δ u u', p.Prime →
@@ -98,7 +98,7 @@ def UnitSquareRootsGenerateFiniteField : Prop := ∀ (K : TriBits) (N : ℕ), Fi
   (∀ O : ValuationSubring ℂ, O.valuation N = 1 → ∃ a ∈ K, O.valuation b = O.valuation a) → b ∈ L
 def IntegralConjugatorStatement : Prop := ∀ D c 𝔱 U D₁ baseIndex10 φ z r, holdsAfterForwardStep (D := D) c 𝔱 U D₁ baseIndex10 φ z → r.Prime → r ≠ 3 → ∃ (L : TriBits) (d : ℕ), FiniteDimensional ℚ L ∧
   0 < d ∧ ∀ α₁, PrimePowerDegreeLevelOne D₁ r 3 α₁ → ∃ g ∈ Algebra.adjoin ℂ (ad D.L ℂ '' degreeBlock U), (∀ x, g * ad D.L ℂ x = ad D.L ℂ (g *ᵥ x) * g) ∧ g.det ≠ 0 ∧
-    (∀ a ∈ degreeBlock (D.lieCenter U), g *ᵥ a = a) ∧ g * φ.map (Int.cast : ℤ → ℂ) = φ.map (Int.cast : ℤ → ℂ) * criterion_of_coordinate_denominators α₁ ∧
+    (∀ a ∈ degreeBlock (D.lieCenter U), g *ᵥ a = a) ∧ g * φ.map (Int.cast : ℤ → ℂ) = φ.map (Int.cast : ℤ → ℂ) * ratMatrixToComplex α₁ ∧
     ∀ i j, g i j ∈ L ∧ ∃ k : ℕ, IsIntegral ℤ (r ^ k * d * g i j) ∧ IsIntegral ℤ (r ^ k * d * g⁻¹ i j)
 def ResiduePowerLifting : Prop := ∀ D c 𝔱 U D₁ baseIndex10 φ z r M, holdsAfterForwardStep (D := D) c 𝔱 U D₁ baseIndex10 φ z → r.Prime → r ≠ 3 → 0 < M → ∃ S : Set (SquareMatrix D₁.n ℚ), S.Finite ∧
   ∀ α₁, PrimePowerDegreeLevelOne D₁ r 3 α₁ → ∃ t ∈ S, PrimePowerDegreeLevelOne D₁ r 3 t ∧ ∃ α, PreservesSubspaceFixingCenter r M U α ∧ α * φ.map (Int.cast : ℤ → ℚ) * t = φ.map (Int.cast : ℤ → ℚ) * α₁
@@ -122,10 +122,10 @@ def TangentExpressionsSpanAll : Prop := ForAllEmbeddedDomainCoordinates fun D _ 
 def CoprimeSimilitudeZpowersSpec : Prop := ForAllEmbeddedDomainCoordinates fun D C M _ o m => HasBoundedProjectiveCoords fun p v => (∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v C y → inSomeLocalChart v C (translateWitt α y)) → ∀ d : ℕ, d.Coprime p →
   (d ∈ coprimeLevelSet D.n p ∨ ∀ (N : ℕ) A, N.Coprime p → Enumerates2 v o (M * N) 0 A → m.EtaleIdentityChart v.V A) → ∀ η, IsBoundedIsogeny D D d (o.mat η) → PrimeFieldClosure2 m v.V (.zpowers η)
 def SubspaceVanishingFactorSpec (M r : ℕ) (U : RationalSubspace D.n) : Prop := ∀ x, o.pr x = c → m.CoordinatesIn AlgNumbers x → ∀ I, ∃ W : Set (Fin (T.n + 1) → ℂ), W.Finite ∧
-  (∀ ξ ∈ W, ∀ b, ξ b ∈ AlgNumbers) ∧ LatticeExpression c o m I U ⊆ Submodule.span ℂ W ∧ FunctionalTranscendence fun _ v => (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v C y) ∧
+  (∀ ξ ∈ W, ∀ b, ξ b ∈ AlgNumbers) ∧ LatticeExpression c o m I U ⊆ Submodule.span ℂ W ∧ FunctionalTranscendence fun _ v => (∀ y ∈ D.subspaceSlice U c, inSomeLocalChart v C y) ∧
     ∀ Δ j j', IsMatrixPreimageSubgroup o (PreservesSubspaceFixingCenter r M U) Δ → ∀ f ∈ m.B v.V ⊥, ∀ f' ∈ m.B v.V ⊥, T.extendedDegree j f → T.extendedDegree j' f' →
       (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f) ∧ rescaleRange v.V (τ f')) → VanishesAtPoint v.V Δ x (f * f') → ∃ g ∈ ({f, f'} : Set T.R),
-        (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.scheme_bound_of_auxiliary_inputs U c → v.V.valuation (T.ev y g) < 1) ∧
+        (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.subspaceSlice U c → v.V.valuation (T.ev y g) < 1) ∧
           ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ W, v.V.valuation (∑ b, coeff (.single b 1) (τ g) * ξ b) < 1
 def ForAllPeriodSetups (P : ∀ (D : Datum2) (_ : D.ThetaFamilyData) (_ : Vec2 D.n ℝ) (_ : RationalSubspace D.n) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → Prop) : Prop :=
   ∀ S : Scheme2, normProduct.GoodReductionAndHeckeBounds S → ∀ D c 𝔱 M T o m, IsAdaptedSelfCentralizingSubspace D c 𝔱 → 0 < M → 3 ∣ M → Is o 1 (S.C D) M m → P D (S.C D) c 𝔱 M T o m
@@ -139,7 +139,7 @@ def LevelSubgroupEtaleAssembly : Prop := isBoundedMeasurable2.ModelTransitionBou
 
 def ForAllSpecialTorusSetups (P : ∀ (D : Datum2), D.ThetaFamilyData → Vec2 D.n ℝ → RationalSubspace D.n → Prop) : Prop := ∀ S : Scheme2, normProduct.GoodReductionAndHeckeBounds S → ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → P D (S.C D) c 𝔱
 def DerivationKernelCondition : Prop := ForAllSpecialTorusSetups fun D C c 𝔱 => ∀ m, 0 < m → FunctionalTranscendence fun r _ => FunctionalTranscendence fun p v => (ResidueProductClosure v C r (3 * m) c ⊤ ∧ ∀ U, isAdaptedTripleBlock c 𝔱 U →
-  ResidueProductClosure v C r (3 * m) c U ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v C y) ∧ ∀ M : ℕ, M.Coprime p → ∀ U, U = ⊤ ∨ isAdaptedTripleBlock c 𝔱 U → commonUnitTranslate v C r (3 * m) (3 * M) c U
+  ResidueProductClosure v C r (3 * m) c U ∧ ∀ y ∈ D.subspaceSlice U c, inSomeLocalChart v C y) ∧ ∀ M : ℕ, M.Coprime p → ∀ U, U = ⊤ ∨ isAdaptedTripleBlock c 𝔱 U → commonUnitTranslate v C r (3 * m) (3 * M) c U
 def DerivationKernelReduction : Prop := ExistsJointDomainModels → isBoundedMeasurable2.ModelTransitionBounds → integral_expansion_and_rigid_ring_maps → integral_closure_graded_description → nilpotent_family_prime_criterion → ModelChartReductionBridge → BoundedWeightEigenbasis → CongruenceSubgroupLevelData → CoprimeSimilitudeZpowersSpec → AllSubspacesVanishingSpec → GeneralPrimePowerOrbit → LevelSubgroupEtaleReduction → DerivationKernelCondition
 def SplitPrimeAllLevelHeckeSpec : Prop := ForAllSpecialTorusSetups fun D C _ _ => (HasBoundedProjectiveCoords fun p v => ∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v C M 0) ∧ FunctionalTranscendence fun p v => ∀ M j : ℕ, M.Coprime p →
   ShiftChainCondition v C (3 * M) j ∧ IsFixedByInertia v C M j ∧ ∀ d : ℕ, d.Coprime p → SubFamilyIsogenyCompatible v C C (3 * M) j d

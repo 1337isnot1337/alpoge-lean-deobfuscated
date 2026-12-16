@@ -28,8 +28,8 @@ theorem pow_le_slot_degree_two (h : 4 ≤ t) (l : k ≤ t) : t ^ k ≤ slotDegre
   | base => decide
   | succ t u v => rw [pow_succ]; nlinarith
 theorem mul_pow_le_sampleDomain (n δ e : ℕ) (h : 16 ≤ b) (l : 8 * b ≤ κ) (l' : a < κ) :
-    (a + 1) * (slotDegree 3 b * (local_constancy_of_analytic_ring n b (a * δ + 1) (16 * b * e) + 1)) ^ 8 ≤ SampleDomain n κ δ e := by
-  unfold local_constancy_of_analytic_ring SampleDomain
+    (a + 1) * (slotDegree 3 b * (countingSlotDegree n b (a * δ + 1) (16 * b * e) + 1)) ^ 8 ≤ SampleDomain n κ δ e := by
+  unfold countingSlotDegree SampleDomain
   have u : a * δ + 1 + 16 * b * e + b ≤ (δ + e + κ) ^ 3 := by
     have := Nat.mul_le_mul_right δ l'.le
     have := Nat.mul_le_mul_right e l
@@ -58,7 +58,7 @@ theorem uniform_coordinate_bounds_mono {C} (h : UniformCoordinateBounds L J θ M
       · exact pow_le_pow_right₀ (Nat.one_le_cast.2 y) l), q.2⟩⟩⟩⟩⟩
 theorem fin (sp : SpecialStructureSpec) (fr : OptimalFinitenessFromThetaBounds) {S : Scheme2} {D : Datum2} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} (M0 : 0 < M) (hCubeMul : 3 ∣ M)
     (z : (S.C D).ζ M ∈ IntermediateField.adjoin ℚ {ζ}) (normExponent : ImportedModel D.L D.y₀ θ M t ζ) (w : AuxiliaryBounds D ((S.C D).θ M) θ ζ a)
-    (d : GaussianFiltrationData D M ((S.C D).θ M) b (local_constancy_of_analytic_ring D.n b)) (c : polyTorsionLevelBound D M ((S.C D).θ M) b) (h : 16 ≤ b) (q : (S.C D).r M ≤ b) (l : 8 * b ≤ κ)
+    (d : GaussianFiltrationData D M ((S.C D).θ M) b (countingSlotDegree D.n b)) (c : polyTorsionLevelBound D M ((S.C D).θ M) b) (h : 16 ≤ b) (q : (S.C D).r M ≤ b) (l : 8 * b ≤ κ)
     (l' : a < κ) : UniformCoordinateBounds D.L D.y₀ θ M ζ (SampleDomain D.n κ) κ := by
   refine uniform_coordinate_bounds_mono (uniform_bounds_of_coordinate_transfer w (fr D M _ _ _ M0 hCubeMul ((S.C D).base M M0 hCubeMul).1 ζ b _ ?_ (sp S D M M0 hCubeMul ζ z) d c h
     ((Fintype.card_fin _).trans_le q)) fun δ e => mul_pow_le_sampleDomain _ δ e h l l') (by omega) l

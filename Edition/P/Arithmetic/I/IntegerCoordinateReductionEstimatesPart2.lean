@@ -108,8 +108,8 @@ theorem eval_aeval_eq_eval_comp {σ τ R : Type} [CommRing R] (g : τ → R) (h 
   induction P using MvPolynomial.induction_on <;> simp_all
 
 theorem eval_scaled_polynomial_at_scaled_point {σ R : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) (x : σ → R)
-    (hP : P.totalDegree ≤ e) : eval (fun l => Δ * x l) (of_le_const_level Δ e P) = Δ ^ e * eval x P := by
-  unfold of_le_const_level
+    (hP : P.totalDegree ≤ e) : eval (fun l => Δ * x l) (scaleByComplementaryDegree Δ e P) = Δ ^ e * eval x P := by
+  unfold scaleByComplementaryDegree
   rw [map_sum, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [eval_monomial]

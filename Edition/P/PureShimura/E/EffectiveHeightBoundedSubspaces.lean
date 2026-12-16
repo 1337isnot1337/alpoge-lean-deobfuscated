@@ -116,7 +116,7 @@ theorem effective_height_bounded_subspaces : PureShimuraBounds2.heightSubmodule.
   have c1 : (finiteIndex r j D).card ≤ m W := by
     rw [hm]; exact card_finiteIndex_le.trans (Nat.mul_le_mul d1 (Nat.pow_le_pow_left (Nat.succ_le_succ d2) r))
   obtain ⟨Δ, X, x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n, hJetRel⟩ := hConstantSpec _ (ι × {w : List (Fin N) // w.length ≤ M}) (finiteIndex r j D)
-    (fun a i => R.jets a.2 (degree_le_of_bounded_shear t i.2 * f a.1 ^ i.1)) (fun a => R.jets a.2 (f a.1 ^ D)) _ _ _ _ (fun i => (P.coeff i.1).coeff i.2)
+    (fun a i => R.jets a.2 (evalMonomial t i.2 * f a.1 ^ i.1)) (fun a => R.jets a.2 (f a.1 ^ D)) _ _ _ _ (fun i => (P.coeff i.1).coeff i.2)
     (pow_pos p0 (2 * (n * W) + 2 * (W * (n * W)))) ((Nat.pow_le_pow_left e1 _).trans_eq (pow_mul _ _ _).symm) c1 rfl
     (fun a => ⟨by simpa using (hScaledValues a.1 D 0 _ a.2.2).le p0 (by rw [map_zero]; omega), fun i k => (hScaledValues a.1 _ _ _ a.2.2).le p0 (by
       have := (mem_weighted_index_iff.1 k).2.trans_le (Nat.mul_le_mul_left _ (Nat.sub_le _ _))
@@ -134,7 +134,7 @@ theorem effective_height_bounded_subspaces : PureShimuraBounds2.heightSubmodule.
       (one_le_pow₀ one_le_two) (by omega))) (cubic_constant_bound_le_n i l) (abs_nonneg _) (by positivity)
   have s : ∀ (g : A) e, R.jets w (g * ((Δ : A) * f a) ^ e) = Δ ^ e * R.jets w (g * f a ^ e) := fun g e => by
     rw [← map_natCast (algebraMap ℂ A), ← Algebra.smul_def, smul_pow, mul_smul_comm, jets_eq_iteratedEval, _root_.map_smul, ← jets_eq_iteratedEval, smul_eq_mul]
-  have hJetSumZero : Δ * R.jets w (f a ^ D) + ∑ i ∈ finiteIndex r j D, X i * R.jets w (degree_le_of_bounded_shear t i.2 * f a ^ i.1) = 0 := hJetRel (a, ⟨w, l⟩)
+  have hJetSumZero : Δ * R.jets w (f a ^ D) + ∑ i ∈ finiteIndex r j D, X i * R.jets w (evalMonomial t i.2 * f a ^ i.1) = 0 := hJetRel (a, ⟨w, l⟩)
   rw [RingHom.ext_int (Int.castRingHom A) ((algebraMap ℂ A).comp (Int.castRingHom ℂ)), jets_eval_X_pow_add_lo, mul_zero, ← mul_zero ((Δ : ℂ) ^ D),
     ← hJetSumZero, ← one_mul ((_ * f a) ^ D), s, one_mul, mul_add, mul_add, Finset.mul_sum, Finset.mul_sum, mul_left_comm]
   refine congrArg _ (Finset.sum_congr rfl fun i k => ?_)

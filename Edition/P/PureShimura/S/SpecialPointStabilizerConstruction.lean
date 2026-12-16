@@ -77,7 +77,7 @@ theorem isSemisimple_map_scaling_matrix (h : y ∈ D.X) (a : ℂ) (σ : ℂ ≃+
     Matrix.ext fun i j => map_mul σ _ _
   change Module.End.IsSemisimple (toLinAlgEquiv' (σ.mapMatrix _))
   simp only [segmentProfile, upperProj_eq, pm_eq_lowerProj, negProj, posProj, map_add, map_sub, map_mul, map_one, scaleChain, map_smul] at c ⊢
-  generalize toLinAlgEquiv' (σ.mapMatrix (scaling_zero_iff_components D.L (permutationTags y))) = T at c ⊢
+  generalize toLinAlgEquiv' (σ.mapMatrix (iSmulAd D.L (permutationTags y))) = T at c ⊢
   have t := Algebra.self_mem_adjoin_singleton ℂ T
   have p := fun b : ℂ => Subalgebra.smul_mem _ (sub_mem (mul_mem t t) t) b
   have q := fun b : ℂ => Subalgebra.smul_mem _ (add_mem t (mul_mem t t)) b
@@ -93,8 +93,8 @@ set_option maxHeartbeats 600000 in
 theorem exists_good_prime_reduction (tor : ConditionalRationalTorsionBound) (paired_common_condition_proof : LargePrimeDividesPolyValue) (c : D.IsSpecialPoint y) : (∀ i j, flagWeightsSatisfy (D.bracket2 y i j)) ∧ ∀ N₀ : ℕ, 0 < N₀ → ∃ c : ℕ, ∀ Z N : ℕ, 2 ≤ Z →
     0 < N → N ≤ 2 ^ Z → ∃ (l q : ℕ) (O : ValuationSubring ℂ), l.Prime ∧ Z < l ∧ ¬ l ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧
       O.valuation (l : ℂ) < 1 ∧ O.valuation (N₀ : ℂ) = 1 ∧ ∀ σ : ℂ ≃+* ℂ, ∃ g, DomainSizeBound D q g ∧ modularAction D g y = y ∧
-        Module.End.IsSemisimple (toLinAlgEquiv' (criterion_of_coordinate_denominators g)) ∧ ∃ π, ∃ H ∈ matrixSubring _ O.toSubring, ∃ H' ∈ matrixSubring _ O.toSubring, π ≠ 0 ∧
-          O.valuation (σ π) < 1 ∧ H * H' = 1 ∧ criterion_of_coordinate_denominators g = H * (segmentProfile D y π).map σ ∧ criterion_of_coordinate_denominators g⁻¹ = (segmentProfile D y π⁻¹).map σ * H' ∧
+        Module.End.IsSemisimple (toLinAlgEquiv' (ratMatrixToComplex g)) ∧ ∃ π, ∃ H ∈ matrixSubring _ O.toSubring, ∃ H' ∈ matrixSubring _ O.toSubring, π ≠ 0 ∧
+          O.valuation (σ π) < 1 ∧ H * H' = 1 ∧ ratMatrixToComplex g = H * (segmentProfile D y π).map σ ∧ ratMatrixToComplex g⁻¹ = (segmentProfile D y π⁻¹).map σ * H' ∧
           (D.bracket2 y).map σ ∈ matrixSubring _ O.toSubring ∧ (D.pm y).map σ ∈ matrixSubring _ O.toSubring := by
   obtain ⟨K, s, _, _, k1_2, k2, cm, hTor⟩ := tor D y c
   have al : ∀ a ∈ K, IsAlgebraic ℚ a := fun a h =>
@@ -182,8 +182,8 @@ theorem exists_good_prime_reduction (tor : ConditionalRationalTorsionBound) (pai
       ((cm (σ.trans σ'.symm) a b).map σ'.mapMatrix)
   have hMatUnit := finite_generic_specializations (cc' π π⁻¹) fun σ => (map_mul σ.mapMatrix _ _).symm.trans (by rw [(scaledProfile_isAut_inverse c.1 hPiNeZero3).2, map_one])
   have hExistsG : ∀ b, b = π ∨ b = π⁻¹ → ∃ g, HasBoundedDenominator D ((N₁ * (f.eval a).natAbs) ^ s.length) g ∧ modularAction D g y = y ∧
-      criterion_of_coordinate_denominators g = (s.map fun σ : ℂ ≃+* ℂ => (segmentProfile D y b).map σ).prod ∧ ∀ H, H = ((s.eraseIdx i₀).map fun σ : ℂ ≃+* ℂ =>
-        (segmentProfile D y b).map σ).prod → H ∈ matrixSubring _ O.toSubring ∧ criterion_of_coordinate_denominators g = (segmentProfile D y b).map σ * H := fun b hb => by
+      ratMatrixToComplex g = (s.map fun σ : ℂ ≃+* ℂ => (segmentProfile D y b).map σ).prod ∧ ∀ H, H = ((s.eraseIdx i₀).map fun σ : ℂ ≃+* ℂ =>
+        (segmentProfile D y b).map σ).prod → H ∈ matrixSubring _ O.toSubring ∧ ratMatrixToComplex g = (segmentProfile D y b).map σ * H := fun b hb => by
     have hPropBoth : ∀ P : ℂ → Prop, P π → P π⁻¹ → P b ∧ P b⁻¹ := fun P p q => by
       obtain rfl | rfl := hb
       exacts [⟨p, q⟩, ⟨q, (inv_inv π).symm ▸ p⟩]
@@ -225,7 +225,7 @@ theorem exists_good_prime_reduction (tor : ConditionalRationalTorsionBound) (pai
       have w := hPropBoth (· ∈ O.toSubring.comap s[i].toRingHom) ((O.valuation_le_one_iff _).1 u.le)
         ((O.valuation_le_one_iff _).1 ((congrArg _ (map_inv₀ s[i] π)).trans_le (by rw [map_inv₀, u, inv_one])))
       exact mem_matrix_subring_iff.2 fun i j => (mem_matrix_subring_iff.1 (scaling_matrix_mem_subring w.1 w.2 (hMemSubring _).1 (hMemSubring _).2) i j :)
-    · rw [criterion_of_coordinate_denominators, hComp10, e, ← (((List.getElem_cons_eraseIdx_perm i₀.2).map _).prod_eq' (List.pairwise_map.2
+    · rw [ratMatrixToComplex, hComp10, e, ← (((List.getElem_cons_eraseIdx_perm i₀.2).map _).prod_eq' (List.pairwise_map.2
         (List.pairwise_of_forall (cc' b b)))), List.map_cons, List.prod_cons]
       exact congrArg (· * _) (Matrix.ext fun i j => (hIndexMem ⟨_, mem_matrix_subring_iff.1 (scaling_matrix_mem_subring (S := K.toSubring) hMemBoth.1 hMemBoth.2
         (mem_matrix_subring_iff.2 fun i j => (k1_2 i j).1) (mem_matrix_subring_iff.2 fun i j => (k1_2 i j).2)) i j⟩).trans (hτ _).symm)
@@ -234,13 +234,13 @@ theorem exists_good_prime_reduction (tor : ConditionalRationalTorsionBound) (pai
   obtain rfl : g⁻¹ = g' := inv_eq_right_inv (map_injective (Rat.cast_injective (α := ℂ)) (((map_mul
     (Rat.castHom ℂ).mapMatrix g g').trans ((congrArg₂ _ hComp10 hCompInv).trans (hMatUnit s))).trans (map_one (Rat.castHom ℂ).mapMatrix).symm))
   refine ⟨g, ⟨g1, f1, fun t h => funext fun i => Rat.cast_injective (α := ℂ) (((Rat.castHom ℂ).map_mulVec g t i).trans
-    (congrFun (?_ : criterion_of_coordinate_denominators g *ᵥ _ = Rat.castHom ℂ ∘ t) i))⟩, g2, ?_, π, _, (hGSpec _ rfl).1, _, (hGInvSpec _ rfl).1, hPiNeZero3, by
+    (congrFun (?_ : ratMatrixToComplex g *ᵥ _ = Rat.castHom ℂ ∘ t) i))⟩, g2, ?_, π, _, (hGSpec _ rfl).1, _, (hGInvSpec _ rfl).1, hPiNeZero3, by
       rwa [hSigmaPi σ τ hτ, mul_inv_cancel_left], hMatUnit _, (hGSpec _ rfl).2.trans (Commute.list_prod_right _ _
         (List.forall_mem_map.2 fun σ' _ => cc' π π σ σ')).eq, (hGInvSpec _ rfl).2, mem_matrix_subring_iff.2 fun i j => (mem_matrix_subring_iff.1 (hMemSubring σ).1 i j :),
           mem_matrix_subring_iff.2 fun i j => (mem_matrix_subring_iff.1 (hMemSubring σ).2 i j :)⟩
   · have z : segmentProfile D y π *ᵥ (Rat.castHom ℂ ∘ t) = Rat.castHom ℂ ∘ t := by
       rw [scaledProfile_eigenvector π (s := 0) (by
-        rw [scaling_zero_iff_components, smul_mulVec, show Rat.castHom ℂ ∘ t = permutationTags (countable_algebraicClosure_rat t) from funext fun i => (ofReal_ratCast _).symm, ad_complexify,
+        rw [iSmulAd, smul_mulVec, show Rat.castHom ℂ ∘ t = permutationTags (countable_algebraicClosure_rat t) from funext fun i => (ofReal_ratCast _).symm, ad_complexify,
           ← complexify_mulVec2, h y c.1, zero_smul]
         exact funext fun _ => mul_zero _)]
       simp [selectCoordinateBlock]

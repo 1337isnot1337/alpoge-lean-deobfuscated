@@ -35,15 +35,15 @@ private lemma continuous_expTwoPiI : Continuous hIdem4 := by
   fun_prop
 
 private lemma shift_shift2 {ι : Type} [Fintype ι] (E : Matrix ι ι ℤ) (y z : ι → ℝ)
-    (f : (ι → ℝ) → ℂ) : shift_invariant_of_le E y (shift_invariant_of_le E z f) = hIdem4 (logDeriv2 E z y / 2) • shift_invariant_of_le E (y + z) f := by
+    (f : (ι → ℝ) → ℂ) : twistedTranslate E y (twistedTranslate E z f) = hIdem4 (logDeriv2 E z y / 2) • twistedTranslate E (y + z) f := by
   funext p
-  simp only [shift_invariant_of_le, Pi.smul_apply, smul_eq_mul, blockVector_add_right3, blockVector_add_left3]
+  simp only [twistedTranslate, Pi.smul_apply, smul_eq_mul, blockVector_add_right3, blockVector_add_left3]
   rw [show p + y + z = p + (y + z) by abel, ← mul_assoc, ← mul_assoc, ← expTwoPiI_add, ← expTwoPiI_add]
   congr 2
   ring
 
 private lemma holomorphicAt_shift {ι : Type} [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ)
-    (J : Matrix ι ι ℝ) (y : ι → ℝ) (f : (ι → ℝ) → ℂ) (hf : IsHolomorphicAtIdentity E J f) : IsHolomorphicAtIdentity E J (shift_invariant_of_le E y f) where
+    (J : Matrix ι ι ℝ) (y : ι → ℝ) (f : (ι → ℝ) → ℂ) (hf : IsHolomorphicAtIdentity E J f) : IsHolomorphicAtIdentity E J (twistedTranslate E y f) where
   cont := by
     have h1 := (continuous_expTwoPiI.comp ((continuous_pairing_right E y).div_const 2))
     have h2 := hf.cont.comp (continuous_id.add continuous_const : Continuous fun p : ι → ℝ => p + y)
@@ -58,11 +58,11 @@ private lemma isHolomorphic_linear_combination {ι : Type} [Fintype ι] [Decidab
     (hf : ∀ i, IsHolomorphicAtIdentity E J (f i)) : IsHolomorphicAtIdentity E J fun p => ∑ i, ξ i * f i p where
   cont := continuous_finsetSum _ fun i _ => continuous_const.mul (hf i).cont
   partitionEntropy q w := by
-    have h : (fun t : ℂ => shift_invariant_of_le E q (fun p => ∑ i, ξ i * f i p) (degreeBlock J t w) *
+    have h : (fun t : ℂ => twistedTranslate E q (fun p => ∑ i, ξ i * f i p) (degreeBlock J t w) *
         exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ)) = fun t : ℂ => ∑ i, ξ i *
-          (shift_invariant_of_le E q (f i) (degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ)) := by
+          (twistedTranslate E q (f i) (degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ)) := by
       funext t
-      simp only [shift_invariant_of_le, Finset.mul_sum, Finset.sum_mul]
+      simp only [twistedTranslate, Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun i _ => ?_
       ring
     rw [h]

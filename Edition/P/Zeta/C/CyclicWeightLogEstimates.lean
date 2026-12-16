@@ -50,7 +50,7 @@ theorem weighted_log_weight_le (d : DegreeTheory A) {a : ℕ} (ha : 1 ≤ a) (hu
           Real.log |((F.node (F.cyclicNodeIndex c n) - F.node (F.cyclicNodeIndex c m) : ℤ) : ℝ)| -
         ∑ v, Real.log |((F.u a (F.cyclicNodeIndex c n) v : ℤ) : ℝ)| * F.nodeContribution v n ≤
       F.E.rho2 (k * (2 * F.radius8) - n) * Real.log (F.pivotScale a c n) +
-        A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.product_le_sections (k * (2 * F.radius8) - n)) := by
+        A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) := by
   have he1 : 1 ≤ k * (2 * F.radius8) - (n : ℕ) := by have := n.2; omega
   have hIndexLe : k * (2 * F.radius8) - (n : ℕ) ≤ 2 * F.E.degree2 :=
     calc k * (2 * F.radius8) - (n : ℕ) ≤ k * (2 * F.radius8) := Nat.sub_le _ _
@@ -70,7 +70,7 @@ theorem weighted_log_weight_le (d : DegreeTheory A) {a : ℕ} (ha : 1 ≤ a) (hu
     linarith
   have hsum : ∑ v, Real.log |((F.u a (F.cyclicNodeIndex c n) v : ℤ) : ℝ)| *
       (((2 * F.radius8 : ℕ) : ℝ) * F.E.rho2 (k * (2 * F.radius8) - n) - F.nodeContribution v n) ≤
-      A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.product_le_sections (k * (2 * F.radius8) - n)) := by
+      A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) := by
     refine le_trans (Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hCcLower v) (hlu v)) ?_
     simpa only [model_u_pointToModel_eq] using hc3
   have hsplit : ∑ v, Real.log |((F.u a (F.cyclicNodeIndex c n) v : ℤ) : ℝ)| *
@@ -93,7 +93,7 @@ theorem cyclicLowerTerm_le (d : DegreeTheory A) {a : ℕ} (ha : 1 ≤ a) (hu : �
     (n : Fin (k * (2 * F.radius8))) :
     cyclicLowerTerm F a n (F.cyclicNodeIndex c n) ≤
       F.E.rho2 (k * (2 * F.radius8) - n) * Real.log (F.pivotScale a c n) +
-        A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.product_le_sections (k * (2 * F.radius8) - n)) := by
+        A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) := by
   have hFProp := weighted_log_weight_le F d ha hu c n
   set w := F.cyclicNodeIndex c n with hw
   have hRhoNonneg : 0 ≤ F.E.rho2 (k * (2 * F.radius8) - n) := rho_nonneg F (isAdapted_scaled_node F ha hu w) _

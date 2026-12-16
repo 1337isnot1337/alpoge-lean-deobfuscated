@@ -103,10 +103,10 @@ section GridBounded
 variable {y : OnePoint (ZMod p) → M.F} {R : ℕ} (hy : ∀ t, IsIntegerStep (y t) R) (e : ℕ)
 include hy
 theorem scaled_fiber_eq_truncated_fiber (s : OnePoint K) : supportFiberLimit p (primeFieldProjectivePoints p K) (extendProjectiveFamily p fun t => ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • y t) s =
-    ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R (exists_root_of_pow_eq p e s) := by
+    ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R (invFrobeniusPow p e s) := by
   have hQ : (FrobeniusData.iterateFrobenius2 K p).Q e ≠ 0 := (FrobeniusData.qpow_pos _ e).ne'
   have h1 : supportFiberLimit p (primeFieldProjectivePoints p K) (fun v => (p : ℝ≥0) ^ e • extendProjectiveFamily p (fun t => ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • y t) v)
-      (exists_root_of_pow_eq p e s) = (p : ℝ≥0) ^ e • supportFiberLimit p (primeFieldProjectivePoints p K) (extendProjectiveFamily p fun t => ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • y t) s :=
+      (invFrobeniusPow p e s) = (p : ℝ≥0) ^ e • supportFiberLimit p (primeFieldProjectivePoints p K) (extendProjectiveFamily p fun t => ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • y t) s :=
     supportFiberLimit_prime_smul p _ s Finset.univ e
   have h2 : (fun v => (p : ℝ≥0) ^ e • extendProjectiveFamily p (fun t => ((FrobeniusData.iterateFrobenius2 K p).Q e)⁻¹ • y t) v) = extendProjectiveFamily p y := by
     funext v; simp only [extendProjectiveFamily, smul_smul, ← frobenius_Q_eq_pow (K := K) e, mul_inv_cancel₀ hQ, one_smul]

@@ -24,7 +24,7 @@ namespace ExpansionScoreBound
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
 theorem score_expansion_lower_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k),
-    -∑ v, h.negativeDegreeIntegral (E.z v) - c * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * (E.degree2 + 1)) ≤ h.normalizedDegreeScore (E.product_le_sections (2 * E.degree2)) := by
+    -∑ v, h.negativeDegreeIntegral (E.z v) - c * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * (E.degree2 + 1)) ≤ h.normalizedDegreeScore (E.sectionSubmodule (2 * E.degree2)) := by
   obtain ⟨normConstant, hNormConstantLarge, hnorm⟩ := TraceBounds2.exists_coord_matrix_entry_bound h
   set K0 : ℝ := 2 * Real.log normConstant + 18 * Real.log 12 + 18 * Real.log (Fintype.card h.D) with hK0
   have hLogConstNonneg : 0 ≤ Real.log normConstant := Real.log_nonneg hNormConstantLarge
@@ -41,7 +41,7 @@ theorem score_expansion_lower_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E 
   have hX2 : Real.log 2 ≤ X := Real.log_le_log (by norm_num) (by nlinarith)
   have hXNonneg : 0 ≤ X := le_trans hLogTwoPos.le hX2
   obtain ⟨hSupportLeft, hSupportRight⟩ := SupportReductionHeight.generated_and_neg_le_sum_heights h E
-  have hProductEqComap : E.product_le_sections (2 * E.degree2) = (SupportReduction.lam E.z E.R).comap2 (toF (jetSymPowMatrix E.mappedLift E.R (2 * E.degree2))) :=
+  have hProductEqComap : E.sectionSubmodule (2 * E.degree2) = (SupportReduction.lam E.z E.R).comap2 (toF (jetSymPowMatrix E.mappedLift E.R (2 * E.degree2))) :=
     product_le_sections_eq_comap (algebraMap (𝓞 L) L) E.toData2 E.mappedLift (fun v => E.cast v) E.one (2 * E.degree2)
   have hEntryHouseLe : ∀ i j, NumberField.house ((jetSymPowMatrix E.mappedLift E.R (2 * E.degree2) i j : 𝓞 L) : L) ≤
       (2 * (E.H : ℝ)) ^ (2 * E.degree2 - 1) :=

@@ -46,11 +46,11 @@ theorem exists_form_zero_iff_translate_zero (le : Λ ≤ D.level2 1) (nm : ∀ �
     simp only [Pi.mul_apply, Pi.pow_apply, Pi.inv_apply, e, div_pow, mul_pow, inv_pow]
     field_simp
 theorem orbit_cut_out_of_form_separated (hProd5 : GaloisEquivThetaRatios) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (B : D.Base 3 θ 𝒯) (f : IntegralOverCoordinates D 3 Λ) (w : ℕ) :
-    ∃ N, ∀ V, IsFormSeparated D Λ w V → CutOutInWeight2 D.X θ N (relfinrank_bounds_of_orbit_card (D.level2 3) V) := by
+    ∃ N, ∀ V, IsFormSeparated D Λ w V → CutOutInWeight2 D.X θ N (orbitSet (D.level2 3) V) := by
   classical
   obtain ⟨N, h⟩ := hProd5 D 3 κ θ 𝒯 three_pos dvd_rfl B Λ w f
   obtain ⟨T, t, r⟩ := exists_finite_coset_representatives2 f.2
-  refine ⟨N, fun V ⟨a, b⟩ => ⟨{P | P.IsHomogeneous N ∧ ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 3) V, eval (θ x) P = 0}, fun _ => And.left,
+  refine ⟨N, fun V ⟨a, b⟩ => ⟨{P | P.IsHomogeneous N ∧ ∀ x ∈ orbitSet (D.level2 3) V, eval (θ x) P = 0}, fun _ => And.left,
     Subset.antisymm (fun x m => ⟨m.elim fun _ ⟨g, _, i, e⟩ => e ▸ arithmeticAction_mem_of_terms v.lv g (a i), fun _ p => p.2 x m⟩)
       fun y m => by_contra fun n => ?_⟩⟩
   choose u u1 hLeMul3 hVanish40 u4 using fun s : T => b _ (arithmeticAction_mem_of_terms v.lv (t s s.2) m.1) fun z => n ⟨_, inv_mem (t s s.2), _, z, (arithmetic_action_inv_apply2 _ y).symm⟩

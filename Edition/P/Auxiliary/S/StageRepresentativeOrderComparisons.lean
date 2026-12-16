@@ -172,7 +172,7 @@ theorem tendsto_height_sup_finset (φ : ℝ) (l : κ → StageRepresentative A �
     Tendsto (fun J => d.rationalVolume (blockSum2 (S J) ⊤)
       (Matrix.fromCols (t J) (rationalExp (σ.u J) (-φ) • (1 : Matrix Unit Unit ℚ))) /
       σ.u J) σ.𝒰 (𝓝 (R.C.toMeasuredLattice.volume3 (R.C.joinShiftedUnit φ (Finset.univ.sup fun i => R.U (l i))))) := by
-  have span : SubmoduleModel.Sub.span_bounded_elements_eq_top (fun _ _ => (1 : ℤ) : Matrix Unit κ ℤ) (fun i => R.U (l i)) =
+  have span : SubmoduleModel.Sub.columnImageSpan (fun _ _ => (1 : ℤ) : Matrix Unit κ ℤ) (fun i => R.U (l i)) =
       Finset.univ.sup fun i => R.U (l i) := Finset.sup_congr rfl fun i _ => SubmoduleModel.Sub.map_one2 _
   rw [← span, R.value φ (fun _ _ => (1 : ℤ) : Matrix Unit κ ℤ) l]
   refine (tendsto_augmented_value_div d φ _ l).congr fun J => congrArg (· / σ.u J) (height_reindex_eq d

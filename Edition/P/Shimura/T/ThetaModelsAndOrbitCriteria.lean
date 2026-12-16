@@ -21,7 +21,7 @@ open MixedShimura2.C (over_rename2 over_monomial_one normExponent eval_monomial_
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
 theorem mem_unipotent_slice_iff (a : OptimalSubvarietyInputs) (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) {x z : B.P r} (h : x ∈ B.X r) :
-    z ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ↔ z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
+    z ∈ pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ↔ z.1 ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
   obtain ⟨S, -, e⟩ := (MixedShimura2.C.generated_lie_orbit_eq_grid_translates a.l hyPolar h.1).le w
   have hTauEq : MixedShimura2.tau2 z.1 = MixedShimura2.tau2 x.1 := by rw [e]; ext i j; simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul]
   refine ⟨fun u => funext fun i => ?_, fun e => ?_⟩
@@ -37,7 +37,7 @@ theorem product_model_criterion (a : OptimalSubvarietyInputs) : ProductModelAndO
       ⟨δ, d, (congrArg Prod.snd e).trans (congrArg (act2 δ) ((mem_unipotent_slice_iff a D.symm u).1 t).2)⟩)⟩⟩⟩
 
 theorem closed_theta_of_closed_coordinates {A ι : Type} {X W : Set A} {K : Subfield ℂ} (a : OptimalSubvarietyInputs) (D : MixedShimura2.AsympMonotone g r M 𝔲) (t : A → CoordinateFamily (g + r)) {ψ : A → ι → ℂ}
-    (ht : ∀ p ∈ X, t p ∈ MixedShimura2.siegelBlockMatrices g r ∧ ψ p ≠ 0) (st : ∀ p ∈ W, ∀ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) (t p), ∃ q ∈ W, t q = T ∧ ψ q = ψ p)
+    (ht : ∀ p ∈ X, t p ∈ MixedShimura2.siegelBlockMatrices g r ∧ ψ p ≠ 0) (st : ∀ p ∈ W, ∀ T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) (t p), ∃ q ∈ W, t q = T ∧ ψ q = ψ p)
     (c : Closed2 X (formsOver (fun p => htPos2 (co M (t p)) (ψ p)) K) W) :
     Closed2 X (formsOver (fun p => htPos2 (D.θ (t p)) (ψ p)) K) W := by
   classical

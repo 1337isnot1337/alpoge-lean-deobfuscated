@@ -181,8 +181,8 @@ variable [NeZero p] {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) 
 
 theorem quartic_vanish_reduce_level (hγ : isWindowWeight p (indicatorWeight U)) {m o : ℕ} (ho : o < m + 1) {L : SampleDomain → ZMod (p ^ (m + 1))}
     (hL : Uniform2 fun ω (_ : Unit) => L ω) :
-    S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1) (fun _ : Unit => fun ω => PrimeCoordinates.reduce2 p (o + 1) (L ω)) (Pi.single ((), Fin.last o) 1) =
-      S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (fun _ : Unit => L) (Pi.single ((), ⟨o, ho⟩) 1) := by
+    S.primePowerCombination (indicatorWeight U) (o + 1) (fun _ : Unit => fun ω => PrimeCoordinates.reduce2 p (o + 1) (L ω)) (Pi.single ((), Fin.last o) 1) =
+      S.primePowerCombination (indicatorWeight U) (m + 1) (fun _ : Unit => L) (Pi.single ((), ⟨o, ho⟩) 1) := by
   have hL' : Uniform2 fun ω (_ : Unit) => PrimeCoordinates.reduce2 p (o + 1) (L ω) :=
     nondegenerate_coord_reduction hL (k := fun _ => o + 1) fun _ => by omega
   rw [S.weightedGeneratorSum_single hγ hL', S.weightedGeneratorSum_single hγ hL, Fin.val_last]

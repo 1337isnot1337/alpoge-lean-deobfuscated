@@ -15,6 +15,6 @@ open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.Numb
 def shearMatrix4 {R : Type} [CommRing R] (s : R) : Matrix (Fin 2) (Fin 2) R := !![1, s; 0, 1]
 
 def shearedSections {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k) (s : A.CoordPolynomial) (e : ℕ) : A.M.Sub (Fin e) :=
-  (E.product_le_sections e).map (toFieldMatrix (symPowMatrix (shearMatrix4 s) e))
+  (E.sectionSubmodule e).map (toFieldMatrix (symPowMatrix (shearMatrix4 s) e))
 
 end ArithmeticCore.NumberFields.BoxEstimates.Lengths

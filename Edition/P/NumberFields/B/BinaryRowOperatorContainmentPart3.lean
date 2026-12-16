@@ -92,11 +92,11 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
   set Z : ℕ → A.M.Sub Unit := fun i => (z v).step ((R : ℝ) - i) with hDataZ
   set g : Matrix (Fin 2) (Fin 2) A.CoordPolynomial := !![1, (N v : A.CoordPolynomial); 0, 1] with hg
   set coeffRow : Fin e → Matrix Unit (Fin e) A.CoordPolynomial := fun i => LocalModels.coord2 A.CoordPolynomial e i * LocalModels.symPowMatrix g e with hCf
-  have hG : C.E.product_le_sections e ≤ (LocalModels.productSub fun j : Fin e => Z j).map (LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e) := by
-    have h0 : C.E.product_le_sections e ≤ (LocalModels.productSub fun j : Fin e => (C.E.z v).step (C.E.R v - j)).map (LocalModels.symPowMatrix (C.E.g v) e) :=
+  have hG : C.E.sectionSubmodule e ≤ (LocalModels.productSub fun j : Fin e => Z j).map (LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e) := by
+    have h0 : C.E.sectionSubmodule e ≤ (LocalModels.productSub fun j : Fin e => (C.E.z v).step (C.E.R v - j)).map (LocalModels.symPowMatrix (C.E.g v) e) :=
       iInf_le (fun w => (LocalModels.productSub fun j : Fin e => (C.E.z w).step (C.E.R w - j)).map (LocalModels.symPowMatrix (C.E.g w) e)) v
     rwa [C.E.cast v, C.mappedLift v, C.component2 v, C.range v] at h0
-  have coef : ∀ i, A.B.op ℓ (coeffRow i) (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ A.B.placeImage ℓ (Z i) := by
+  have coef : ∀ i, A.B.op ℓ (coeffRow i) (A.B.placeImage ℓ (C.E.sectionSubmodule e)) ≤ A.B.placeImage ℓ (Z i) := by
     intro i
     refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hG).trans ?_))
     have hgn : intMatrixCast A.F (ClassWordReduction.branchSpace (N v)) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
@@ -133,7 +133,7 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
     intro i
     rw [Nat.cast_pow, ← mul_assoc, ← mul_pow, hb, mul_pow, mul_assoc]
   rw [hExpand]
-  refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ _)
+  refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (C.E.sectionSubmodule e)) ≤ _)
     (fun t t' ht ht' => (A.B.op_add ℓ t t' _).trans (sup_le ht ht')) ?_ fun i _ => ?_
   · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => a ^ (2 * R) : Matrix Unit Unit A.CoordPolynomial)) (o := Fin e),
       A.B.op_mul]

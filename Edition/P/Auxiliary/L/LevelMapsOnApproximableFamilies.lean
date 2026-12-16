@@ -25,7 +25,7 @@ theorem smul_smul_zPrime (c : CellDecomposition M) (a b : ℕ) : ((c.smul a).smu
   rw [smul_snd_filtration, smul_snd_filtration, smul_snd_filtration, smul_smul, Nat.cast_mul]
 
 def levelSub (Λ : FrobeniusData K) (f : ℕ) (s : OnePoint K) (c : CellDecomposition M) (𝔟 : SaturatedFamily M) : M.Sub Unit :=
-  𝔟.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq f s)) c
+  𝔟.gradedJetSpace (chartMatrix (Λ.onePointInverseIterate f s)) c
 
 theorem levelSub_congr {f : ℕ} {s : OnePoint K} {c c' : CellDecomposition M} (𝔟 : SaturatedFamily M) (hz : c'.z = c.z) (hz' : c'.z' = c.z') :
     levelSub Λ f s c' 𝔟 = levelSub Λ f s c 𝔟 := gradedJetSpace_congr2 (det_ne_zero2 _) 𝔟 hz hz'

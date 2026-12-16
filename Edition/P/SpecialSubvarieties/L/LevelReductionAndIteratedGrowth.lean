@@ -42,7 +42,7 @@ theorem tensor_product_construction (adjugateTracePairing : complexEquivalenceEx
   have := fun i => (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) (g i)).comp
   exact predicate_bound_at_level (hcLe3 b) 45
 def IntegralBasisChangeBound : Prop := ∀ M, 0 < M → 3 ∣ M → ∀ (D E : Datum2) j (e : Fin j × Fin D.n ≃ Fin E.n), PureShimuraBounds2.U.PowerOfTwoConstraints e → ∀ p q,
-  PureShimuraBounds2.U.shiftedVertexProduct e q ∈ PureShimura2.relfinrank_bounds_of_orbit_card (E.level2 M) {PureShimuraBounds2.U.shiftedVertexProduct e p} → ∀ i, q i ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 M) {p i}
+  PureShimuraBounds2.U.shiftedVertexProduct e q ∈ PureShimura2.orbitSet (E.level2 M) {PureShimuraBounds2.U.shiftedVertexProduct e p} → ∀ i, q i ∈ PureShimura2.orbitSet (D.level2 M) {p i}
 theorem card_le_E_one {g r M R : ℕ} (b : ScaleAtLeast65536 R) (l : g + r ≤ R) (m : M ≤ R) : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 R := le_E_one_of_Le b (by
   have r' : ∀ {j}, Le j R r := Le.pairSub (by omega)
   have g' : ∀ {j}, Le j R g := Le.pairSub (by omega)

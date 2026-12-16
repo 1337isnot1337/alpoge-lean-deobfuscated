@@ -20,10 +20,10 @@ open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRe
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
 open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open hDivMulLe (QuasiperiodicLift IsNonvanishingForm2)
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 thetaConstantAtLevel periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
 def thetaRatioConjugateFiniteness : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ τ ∈ siegelProof g, ∀ N : ℕ, 0 < N → ∃ T : Finset ℂ, T.card ≤ 8 * (M * N) ^ (4 * g + 2) ∧
-  ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * (M * N) ^ 2) = 1 → σ z = z) → Siegel2.NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
-    σ (bound_of_combined_polynomial_families (M * N) τ i / bound_of_combined_polynomial_families (M * N) τ j) ∈ T
+  ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * (M * N) ^ 2) = 1 → σ z = z) → Siegel2.NonzeroScalarProportional (thetaConstantAtLevel M τ) (σ ∘ thetaConstantAtLevel M τ) → ∀ i j,
+    σ (thetaConstantAtLevel (M * N) τ i / thetaConstantAtLevel (M * N) τ j) ∈ T
 theorem thetaRatioConjugateFiniteness.to_combined_input : thetaRatioConjugateFiniteness  → ThetaQuotientGaloisBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance thetaRatioConjugateFiniteness.coe : Coe (thetaRatioConjugateFiniteness ) (ThetaQuotientGaloisBound ) := ⟨thetaRatioConjugateFiniteness.to_combined_input⟩
@@ -37,23 +37,23 @@ def kernelGeneratorScalingBound : Prop := ∀ e, PureShimuraBounds2.WeightedTens
 theorem kernelGeneratorScalingBound.to_combined_input : kernelGeneratorScalingBound  → BoundedSeminormKernelGenerators  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance kernelGeneratorScalingBound.coe : Coe (kernelGeneratorScalingBound ) (BoundedSeminormKernelGenerators ) := ⟨kernelGeneratorScalingBound.to_combined_input⟩
-def thetaHeightLevelChangeBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 12) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 (PureShimuraBounds2.WeightedTensor.Condition M)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 12) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ τ ∈ Siegel2.siegelProof g, ∀ (B : ℝ) (N : ℕ), 0 ≤ B → 0 < N → HasBoundedRepresentative B (Siegel2.bound_of_combined_polynomial_families M τ) →
-  HasBoundedRepresentative ((B + N + 2) ^ c) (Siegel2.bound_of_combined_polynomial_families (M * N) τ) ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, (∀ i j, (α i j).den ∣ N) →
-    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => Siegel2.bound_of_combined_polynomial_families M (Siegel2.rationalSymplecticAction α τ) i ^ 2)
-      fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * Siegel2.bound_of_combined_polynomial_families M τ i ^ 2)
+def thetaHeightLevelChangeBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 12) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 (PureShimuraBounds2.WeightedTensor.Condition M)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 12) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ τ ∈ Siegel2.siegelProof g, ∀ (B : ℝ) (N : ℕ), 0 ≤ B → 0 < N → HasBoundedRepresentative B (Siegel2.thetaConstantAtLevel M τ) →
+  HasBoundedRepresentative ((B + N + 2) ^ c) (Siegel2.thetaConstantAtLevel (M * N) τ) ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, (∀ i j, (α i j).den ∣ N) →
+    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => Siegel2.thetaConstantAtLevel M (Siegel2.rationalSymplecticAction α τ) i ^ 2)
+      fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * Siegel2.thetaConstantAtLevel M τ i ^ 2)
 theorem thetaHeightLevelChangeBound.to_combined_input : thetaHeightLevelChangeBound  → boundedCoordinateWitness  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance thetaHeightLevelChangeBound.coe : Coe (thetaHeightLevelChangeBound ) (boundedCoordinateWitness ) := ⟨thetaHeightLevelChangeBound.to_combined_input⟩
 def commutingEndoThetaHeightBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 16) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 (PureShimuraBounds2.WeightedTensor.Condition M)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 16) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ τ ∈ Siegel2.siegelProof g, ∀ (N : ℕ) (U : Set (Siegel2.MatrixFamily g ℤ)),
   (∀ A ∈ U, (∀ A' ∈ U, A * A' = A' * A) ∧ Siegel2.hcLe2 τ * A.map Int.cast = A.map Int.cast * Siegel2.hcLe2 τ ∧
     -(J (Fin g) ℤ * Aᵀ * J (Fin g) ℤ * A).trace ≤ N) →
-  Siegel2.hcLe2 τ ∈ Submodule.span ℝ ((fun A => A.map Int.cast) '' U) → HasBoundedRepresentative ((N + 2) ^ c) (Siegel2.bound_of_combined_polynomial_families M τ)
+  Siegel2.hcLe2 τ ∈ Submodule.span ℝ ((fun A => A.map Int.cast) '' U) → HasBoundedRepresentative ((N + 2) ^ c) (Siegel2.thetaConstantAtLevel M τ)
 theorem commutingEndoThetaHeightBound.to_combined_input : commutingEndoThetaHeightBound  → thetaHeightFromCommutingMatrices  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance commutingEndoThetaHeightBound.coe : Coe (commutingEndoThetaHeightBound ) (thetaHeightFromCommutingMatrices ) := ⟨commutingEndoThetaHeightBound.to_combined_input⟩
 def isogenyThetaSquareHeightBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 20) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 (PureShimuraBounds2.WeightedTensor.Condition M)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 20) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, ∀ φ (N : ℕ) (B : ℝ) (Λ : CoordinateFamily g), 0 ≤ B → IsBoundedIsogeny2 N τ τ' φ →
-  periodGraphQuotient τ' * hMem8 φ = Λ * periodGraphQuotient τ → HasBoundedRepresentative B (bound_of_combined_polynomial_families M τ) →
-    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => bound_of_combined_polynomial_families M τ i ^ 2) fun i => Λ.det * bound_of_combined_polynomial_families M τ' i ^ 2)
+  periodGraphQuotient τ' * hMem8 φ = Λ * periodGraphQuotient τ → HasBoundedRepresentative B (thetaConstantAtLevel M τ) →
+    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => thetaConstantAtLevel M τ i ^ 2) fun i => Λ.det * thetaConstantAtLevel M τ' i ^ 2)
 theorem isogenyThetaSquareHeightBound.to_combined_input : isogenyThetaSquareHeightBound  → LinearDescentOfTrivialTorsionFiber  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance isogenyThetaSquareHeightBound.coe : Coe (isogenyThetaSquareHeightBound ) (LinearDescentOfTrivialTorsionFiber ) := ⟨isogenyThetaSquareHeightBound.to_combined_input⟩

@@ -118,7 +118,7 @@ def auxiliaryFunction (ℓ : ℕ) (F : MvPolynomial (Fin 4) ℤ) (t s : ℂ) : �
     ∏ i, sineProduct Λ ℓ i (seq2 Λ ℓ i t s) ^ (2 * (leftKer ℓ - m i)) * xLeft Λ ℓ i (seq2 Λ ℓ i t s) ^ (m i)
 
 def indicatorWeight (F : MvPolynomial (Fin 4) ℤ) (a k : ℕ) : ℂ :=
-  MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector ((⇑(Λ.coordWeight (Λ.hWidthBound + (a : ℂ) • Λ.periodVector3)))^[k]
+  MvPolynomial.aeval Λ.halfPeriodWeierstrassValues ((⇑(Λ.coordWeight (Λ.hWidthBound + (a : ℂ) • Λ.periodVector3)))^[k]
     (embedXVariables (MvPolynomial.map (Int.castRingHom ℂ) F)))
 
 end Defs
@@ -214,8 +214,8 @@ def SmallDirectionalDerivativeVanishes : Prop :=
 def DirectionalToMixedVanishing : Prop :=
   ∀ (l : ℂ) (Λ : PeriodData l) (T : ℕ) (P : ArithmeticCompatibleForms),
     (∀ a : ℕ, a ≤ T → ∀ k : ℕ, k < T →
-      MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector ((⇑(Λ.coordWeight (Λ.hWidthBound + (a : ℂ) • Λ.periodVector3)))^[k] P) = 0) →
-      ∀ κ : Fin 2 → ℕ, κ 0 + κ 1 < T → MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector (Λ.iteratedDerivation4 κ P) = 0
+      MvPolynomial.aeval Λ.halfPeriodWeierstrassValues ((⇑(Λ.coordWeight (Λ.hWidthBound + (a : ℂ) • Λ.periodVector3)))^[k] P) = 0) →
+      ∀ κ : Fin 2 → ℕ, κ 0 + κ 1 < T → MvPolynomial.aeval Λ.halfPeriodWeierstrassValues (Λ.iteratedDerivation4 κ P) = 0
 
 theorem analytic_bound_of_auxiliary_estimates (hOddSample : OddSampleCountExists) (h4 : SineBoundStatement) (hGridBidisc : GridToBidiscBound) (hBidiscDir : BidiscToDirectionalDerivativeBound) (hSmallVanish : SmallDirectionalDerivativeVanishes) (hMixedVanish : DirectionalToMixedVanishing) : analyticDimensionBound := by
   intro l Λ ℓ K1 _ _ ι l1 r hl hg hh hd hEllLarge

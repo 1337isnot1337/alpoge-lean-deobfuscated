@@ -61,18 +61,18 @@ theorem levi_mul_stackRows (c : R) (a : MatrixFamily g R) (v : IsPowerProductFor
   simp only [Matrix.smul_mul, Matrix.one_mul, Matrix.neg_mul, neg_smul, sub_eq_add_neg, add_assoc]
 
 theorem heisenberg_mul_stackRows (γ : MatrixFamily g R) (b : IsPowerProductForm g r R) (c : MixedShimura2.ReducedFourVertexData r R) (p : Matrix (SymplecticIndex g) n R) (q t : Matrix (Fin r) n R) :
-    group_compatibility_of_lifts γ b c * stackRows p q t = stackRows (γ * p + b * t)
+    jacobiBlockMatrix γ b c * stackRows p q t = stackRows (γ * p + b * t)
       (-(bᵀ * J (Fin g) R * γ * p) + (q + (c - (2 : R)⁻¹ • (bᵀ * J (Fin g) R * b)) * t)) t := by
-  rw [group_compatibility_of_lifts, parabolic_mul_stackRows]
+  rw [jacobiBlockMatrix, parabolic_mul_stackRows]
   simp only [Matrix.one_mul, Matrix.neg_mul]
 
 theorem pairing_zero_right2 (p : IsPowerProductForm g r R) : scaledBoxBudget p 0 = 0 := map_zero (altBilinear g r R p)
 theorem scaledBoxBudget_zero_left (p : IsPowerProductForm g r R) : scaledBoxBudget 0 p = 0 := by simp [scaledBoxBudget]
 
 theorem heisenberg_map {S : Type} [Field S] (f : R →+* S) (γ : MatrixFamily g R) (b : IsPowerProductForm g r R) (c : MixedShimura2.ReducedFourVertexData r R) :
-    (group_compatibility_of_lifts γ b c).map f = group_compatibility_of_lifts (γ.map f) (b.map f) (c.map f) := by
+    (jacobiBlockMatrix γ b c).map f = jacobiBlockMatrix (γ.map f) (b.map f) (c.map f) := by
   refine ext_via_reindex fun x y => ?_
-  simp only [group_compatibility_of_lifts, matrixBlock, Matrix.map_apply, reindex_apply, submatrix_apply, Equiv.symm_apply_apply]
+  simp only [jacobiBlockMatrix, matrixBlock, Matrix.map_apply, reindex_apply, submatrix_apply, Equiv.symm_apply_apply]
   rw [← J_map2 f, ← transpose_map, ← Matrix.map_mul, ← Matrix.map_mul, ← Matrix.map_mul]
   generalize bᵀ * J (Fin g) R * γ = w
   generalize bᵀ * J (Fin g) R * b = w'
@@ -134,7 +134,7 @@ theorem periodRelation {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatr
   rw [traceOrthogonalCenter_eq h, realCast_split_rows (lowerUnit T), periodGraphInclusion, htLeJ, transpose_sub, transpose_mul, (show (tau2 T).IsSymm from h.2.1).eq,
     Matrix.mul_one, neg_sub]
 
-def U (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := group_compatibility_of_lifts 1 (local_rules (lowerUnit T)) (hSignSq T)
+def U (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := jacobiBlockMatrix 1 (local_rules (lowerUnit T)) (hSignSq T)
 def periodMatrix2 (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := toSubmodule2 I (local_rules (hcLe2 (tau2 T))) (I • local_rules (lowerUnit T) - local_rules (hcLe2 (tau2 T) * lowerUnit T))
   ((2 * I) • hSignSq T - (2 : ℂ)⁻¹ • local_rules (scaledBoxBudget (lowerUnit T) (hcLe2 (tau2 T) * lowerUnit T)))
 
@@ -290,22 +290,22 @@ theorem complex_structure_equivariance2 (l1 : coefficientNorm2) (routing_lower_b
       abel
     obtain ⟨u1, hTauTransform, hTransformAux, u4, -⟩ := (base_ad_cube_mul_vec g r).2.1 _ s1 (toR γ * lowerUnit T + realMatrix b) _
       (t2.add (((hc.map (Rat.cast : ℚ → ℝ)).add (bs.smul (2 : ℝ)⁻¹)).map ofReal))
-    have hLiftActionMem : rationalSymplecticAction (group_compatibility_of_lifts γ b c) T ∈ siegelBlockMatrices g r := hLiftActionEq ▸ u1
-    have hTauLiftAction : tau2 (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = rationalSymplecticAction γ (tau2 T) := hLiftActionEq ▸ hTauTransform
-    have hLowerEq : lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = toR γ * lowerUnit T + realMatrix b := hLiftActionEq ▸ hTransformAux
-    have hBudgetEq : hSignSq (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (toR γ * lowerUnit T)) := hLiftActionEq ▸ u4
+    have hLiftActionMem : rationalSymplecticAction (jacobiBlockMatrix γ b c) T ∈ siegelBlockMatrices g r := hLiftActionEq ▸ u1
+    have hTauLiftAction : tau2 (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = rationalSymplecticAction γ (tau2 T) := hLiftActionEq ▸ hTauTransform
+    have hLowerEq : lowerUnit (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = toR γ * lowerUnit T + realMatrix b := hLiftActionEq ▸ hTransformAux
+    have hBudgetEq : hSignSq (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (toR γ * lowerUnit T)) := hLiftActionEq ▸ u4
     have hd := SymplecticGroup.symplectic_det (symplectic_map (Rat.castHom ℂ) hα.1)
     have hγ' : local_rules (toR γ) ∈ symplecticGroup (Fin g) ℂ := symplectic_map (Rat.castHom ℂ) hγ
-    have eα : MixedShimura2.toC (group_compatibility_of_lifts γ b c) = group_compatibility_of_lifts (local_rules (toR γ)) (local_rules (realMatrix b)) (local_rules (realMatrix c)) := heisenberg_map (Rat.castHom ℂ) γ b c
-    generalize rationalSymplecticAction (group_compatibility_of_lifts γ b c) T = T' at *
+    have eα : MixedShimura2.toC (jacobiBlockMatrix γ b c) = jacobiBlockMatrix (local_rules (toR γ)) (local_rules (realMatrix b)) (local_rules (realMatrix c)) := heisenberg_map (Rat.castHom ℂ) γ b c
+    generalize rationalSymplecticAction (jacobiBlockMatrix γ b c) T = T' at *
     obtain ⟨hSymplecticIff, -, hLiftSpec⟩ := (rho_inv_mul_rho g r).1 ℂ
-    have k1_2 : MixedShimura2.toC (group_compatibility_of_lifts γ b c) * U T = U T' * group_compatibility_of_lifts (local_rules (toR γ)) (0 : IsPowerProductForm g r ℂ) 0 := by
+    have k1_2 : MixedShimura2.toC (jacobiBlockMatrix γ b c) * U T = U T' * jacobiBlockMatrix (local_rules (toR γ)) (0 : IsPowerProductForm g r ℂ) 0 := by
       rw [eα, U, U, (hLiftSpec _ hγ' _ _).2.1, (hLiftSpec 1 (one_mem _) _ _).2.1, hLowerEq, hBudgetEq, ← local_rules_mul, ← map_alt_real_complex]
       simp only [Matrix.mul_one, Matrix.one_mul, pairing_zero_right2, smul_zero, add_zero]
       generalize scaledBoxBudget (realMatrix b) (toR γ * lowerUnit T) = β
       generalize toR γ * lowerUnit T = w
       congr 1 <;> ext <;> simp [local_rules] <;> ring
-    have k2 : group_compatibility_of_lifts (local_rules (toR γ)) (0 : IsPowerProductForm g r ℂ) 0 * baseComplexStructureLift T = baseComplexStructureLift T' * group_compatibility_of_lifts (local_rules (toR γ)) (0 : IsPowerProductForm g r ℂ) 0 := by
+    have k2 : jacobiBlockMatrix (local_rules (toR γ)) (0 : IsPowerProductForm g r ℂ) 0 * baseComplexStructureLift T = baseComplexStructureLift T' * jacobiBlockMatrix (local_rules (toR γ)) (0 : IsPowerProductForm g r ℂ) 0 := by
       rw [baseComplexStructureLift, baseComplexStructureLift, (hLiftSpec _ hγ' _ _).2.2 I (local_rules (hcLe2 (tau2 T))) 0 0 (map_preserves ofRealHom ((l1 g).1 (tau2 T) h.2).2.1), hTauLiftAction, s2, local_rules_mul,
         local_rules_mul, inv_eq_right_inv (B := local_rules (toR γ)⁻¹) (by
           rw [← local_rules_mul, mul_nonsing_inv _ (show IsUnit (toR γ).det from
@@ -313,7 +313,7 @@ theorem complex_structure_equivariance2 (l1 : coefficientNorm2) (routing_lower_b
           exact Matrix.map_one _ ofReal_zero ofReal_one)]
       simp [pairing_zero_right2]
     have hDetUUnit : IsUnit (U T).det := SymplecticGroup.symplectic_det ((hSymplecticIff _).2 ⟨1, one_mem _, _, _, t2, rfl⟩).1
-    have hIntertwineMulU : periodMatrix2 T' * MixedShimura2.toC (group_compatibility_of_lifts γ b c) * U T = MixedShimura2.toC (group_compatibility_of_lifts γ b c) * periodMatrix2 T * U T := by
+    have hIntertwineMulU : periodMatrix2 T' * MixedShimura2.toC (jacobiBlockMatrix γ b c) * U T = MixedShimura2.toC (jacobiBlockMatrix γ b c) * periodMatrix2 T * U T := by
       rw [mul_assoc, k1_2, ← mul_assoc, ← unipotent_conjugates_structure l1 rho_inv_mul_rho hLiftActionMem, mul_assoc, ← k2, ← mul_assoc, ← k1_2, mul_assoc, unipotent_conjugates_structure l1 rho_inv_mul_rho h,
         mul_assoc]
     have hIntertwine := congrArg (· * (U T)⁻¹) hIntertwineMulU

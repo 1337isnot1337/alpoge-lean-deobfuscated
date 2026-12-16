@@ -31,11 +31,11 @@ theorem pre_smul_eq_smul_prependDigit {j : ℕ} (c : ℝ≥0) (x : LevelFunction
   funext fun L => by simp only [pre, prependDigit, MetricCone.smul_box]
 
 theorem iterated_prepend_succ_succ {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) (i j : ℕ) :
-    model_integral_le_pow L (i + 1) (j + 1) = prependDigit (model_integral_le_pow L i j) := by
-  simp only [model_integral_le_pow]
+    prependedLevelFunction L (i + 1) (j + 1) = prependDigit (prependedLevelFunction L i j) := by
+  simp only [prependedLevelFunction]
 
 theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreBounds : PreTransformBounds) {D : WeightedSupportSystem W} {η l : ℝ} (growthLabelVertex : PrimeCoordinates.WindowParameterBounds p η l)
-    (L : OrderedLevels D η l) : ∀ i j, EquivariantPolarFamily (model_integral_le_pow L i j) ∧ Le (model_integral_le_pow L i j) (partitionValue W)
+    (L : OrderedLevels D η l) : ∀ i j, EquivariantPolarFamily (prependedLevelFunction L i j) ∧ Le (prependedLevelFunction L i j) (partitionValue W)
   | 0, j => ⟨(L.good j).symmetric2, (L.good j).le_partition growthLabelVertex⟩
   | i + 1, 0 => ⟨(L.good 0).symmetric2, (L.good 0).le_partition growthLabelVertex⟩
   | i + 1, j + 1 => by

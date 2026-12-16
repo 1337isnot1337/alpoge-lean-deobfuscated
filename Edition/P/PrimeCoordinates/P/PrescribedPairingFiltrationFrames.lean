@@ -61,20 +61,20 @@ theorem eq_of_pair_bounds_and_sum {x : OnePoint (ZMod p) → ℝ} {n D : ℝ} (h
   rw [Finset.sum_congr rfl fun s _ => imported_bound_spec s, sum_projective_points] at h
   exact ⟨imported_bound_spec, by linarith [hD s t hst, imported_bound_spec s, imported_bound_spec t]⟩
 theorem exists_self_pairing_filtration (hL : L.IsExtremal) :
-    ∃ w : FrobeniusProjectiveFiltration p M, PrescribedPairingFiltration L L w ∧ ((p : ℝ≥0) - 1) • w = saturated_of_lift_base L := by
+    ∃ w : FrobeniusProjectiveFiltration p M, PrescribedPairingFiltration L L w ∧ ((p : ℝ≥0) - 1) • w = projectiveLimitFiltration L := by
   have hc : (((p : ℝ≥0) - 1 : ℝ≥0) : ℝ) = p - 1 := by
     rw [NNReal.coe_sub (by exact_mod_cast (Fact.out : p.Prime).one_le), NNReal.coe_natCast,
       NNReal.coe_one]
   have hc0 : (p : ℝ≥0) - 1 ≠ 0 := by
     rw [← NNReal.coe_ne_zero, hc]
     exact ne_of_gt (by linarith [two_le_prime_real (p := p)])
-  set w := ((p : ℝ≥0) - 1)⁻¹ • saturated_of_lift_base L
+  set w := ((p : ℝ≥0) - 1)⁻¹ • projectiveLimitFiltration L
   have hU := (extremal_iff_S_eq L).1 hL
   have hfin : w.HasFiniteDegree2 := (model_satisfies_limit_condition L).fin.smul _
   have hNormSqEq : norm2 w ^ 2 = pairing4 L L / 2 := by
     rw [normOf_smul, norm_from_zero_lift_formula, hU, ← mul_assoc, NNReal.coe_inv, hc,
       inv_mul_cancel₀ (by linarith [two_le_prime_real (p := p)]), one_mul, norm_coordinate_sq_eq_half]
-  have hd : w.degree4 = (((p : ℝ≥0) - 1)⁻¹ : ℝ≥0) * (saturated_of_lift_base L).degree4 := by
+  have hd : w.degree4 = (((p : ℝ≥0) - 1)⁻¹ : ℝ≥0) * (projectiveLimitFiltration L).degree4 := by
     simp only [w, ProjectiveFiltration.degree4, ProjectiveFiltration.extended_degree_smul, ENNReal.toReal_mul, ENNReal.coe_toReal]
   have hPairing := index_weight_model_eq_sq L
   rw [compatible_pairing_sum_formula, hU, mul_pow, norm_coordinate_sq_eq_half] at hPairing

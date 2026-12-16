@@ -48,20 +48,20 @@ theorem exists_sevenSlotCoord_equiv (n : ℕ) :
   have h := toSevenSlotCoord_val ((Equiv.ofBijective _ (bijective_toSevenSlotCoord n)).symm β)
   rw [Equiv.ofBijective_apply_symm_apply _ (bijective_toSevenSlotCoord n)] at h
   exact ⟨(congrArg Prod.fst h).symm, (congrArg Prod.snd h).symm⟩
-def torsion_eq_iff_mod_eq (n : ℕ) : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n) ≃ SignedDigitExpansion n :=
+def sevenSlotEquiv (n : ℕ) : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n) ≃ SignedDigitExpansion n :=
   (exists_sevenSlotCoord_equiv n).choose
 theorem sevenSlotEquiv_slot (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) :
-    (torsion_eq_iff_mod_eq n β).slot = β.1.1 :=
+    (sevenSlotEquiv n β).slot = β.1.1 :=
   ((exists_sevenSlotCoord_equiv n).choose_spec β).1
 theorem sevenSlotEquiv_level (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) :
-    (torsion_eq_iff_mod_eq n β).depth3 = β.1.2 :=
+    (sevenSlotEquiv n β).depth3 = β.1.2 :=
   ((exists_sevenSlotCoord_equiv n).choose_spec β).2
 def reindexSevenSlotFrame (E : IsPlaneNorm n → SampleDomain → ZMod (p ^ n)) :
     CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n) × Bool → SampleDomain → ZMod (p ^ n) :=
-  fun q => E (torsion_eq_iff_mod_eq n q.1, q.2)
+  fun q => E (sevenSlotEquiv n q.1, q.2)
 private def pairedSevenSlotEquiv (n : ℕ) :
     CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n) × Bool ≃ IsPlaneNorm n :=
-  (torsion_eq_iff_mod_eq n).prodCongr (Equiv.refl Bool)
+  (sevenSlotEquiv n).prodCongr (Equiv.refl Bool)
 omit [Fact p.Prime] in
 private theorem nondegenerate_reindex {σ τ : Type} [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ]
     (i : τ ≃ σ) {E : σ → SampleDomain → ZMod (p ^ n)} (h : Uniform2 fun ω α => E α ω) :
@@ -90,9 +90,9 @@ theorem sevenSlot_coords_nonempty (hn : 0 < n) {T : Finset (Fin 7)} (h : T.Nonem
 private theorem slot_count_eq_card (T : Finset (Fin 7)) :
     sevenSlotCoordinateCount n T = (coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card := by
   unfold sevenSlotCoordinateCount coordinatesOverSlots
-  refine Finset.card_equiv (torsion_eq_iff_mod_eq n).symm fun β => ?_
+  refine Finset.card_equiv (sevenSlotEquiv n).symm fun β => ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  rw [← sevenSlotEquiv_slot ((torsion_eq_iff_mod_eq n).symm β), Equiv.apply_symm_apply]
+  rw [← sevenSlotEquiv_slot ((sevenSlotEquiv n).symm β), Equiv.apply_symm_apply]
 section Finite
 variable {Ω L B : Type} [MeasurableSpace Ω] [CompleteValuedLattice L] (C : MeasureLattice Ω L) {F : B → Set Ω}
 
@@ -113,9 +113,9 @@ variable (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.Wit
   (ω : logT (CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)))
 
 private theorem single_comp_sevenSlotEquiv :
-    (Pi.single (torsion_eq_iff_mod_eq n β) 1 : SignedDigitExpansion n → ℝ≥0) ∘ torsion_eq_iff_mod_eq n = Pi.single β 1 := by
+    (Pi.single (sevenSlotEquiv n β) 1 : SignedDigitExpansion n → ℝ≥0) ∘ sevenSlotEquiv n = Pi.single β 1 := by
   funext γ
-  simp [Pi.single_apply, (torsion_eq_iff_mod_eq n).injective.eq_iff]
+  simp [Pi.single_apply, (sevenSlotEquiv n).injective.eq_iff]
 private theorem weighted_sum_single_both : ratio_scalar_descends (Pi.single β 1) (Pi.single β 1) ω = lowerUnit ω β := by
   rw [ratio_scalar_descends, Finset.sum_eq_single β (fun b _ hb => by simp [hb]) (by simp)]
   simp [lowerUnit]
@@ -135,7 +135,7 @@ private theorem reindex_shift_eq_shearFrame (y : CoordinateFamily (ZMod (p ^ n))
   cases b <;> simp [survives, shearFrame, reindexSevenSlotFrame, pairedSevenSlotEquiv, sevenSlotEquiv_slot]
 include d in
 theorem frame_step_eq_geometric_step (x : StageDatum (CoordinateFamily (ZMod (p ^ n))) n) : stageSubspace ζ E σ x =
-    d.interp.Y (fun β => ((x.y β.1.1).val : ℤ)) (x.s ∘ torsion_eq_iff_mod_eq n) (x.t ∘ torsion_eq_iff_mod_eq n) (x.β * σ) := by
+    d.interp.Y (fun β => ((x.y β.1.1).val : ℤ)) (x.s ∘ sevenSlotEquiv n) (x.t ∘ sevenSlotEquiv n) (x.β * σ) := by
   obtain ⟨_, _, zeta⟩ := d.ex.zeta
   refine congrArg (fun y : W.M.F => y.step (x.β * σ)) (Eq.trans ?_ (zeta.sub _
     (pairedSevenSlotEquiv n).symm.toEmbedding _ (d.nondegenerate_shearFrame _) fun q hq => (hq ⟨pairedSevenSlotEquiv n q.1, by simp⟩).elim).symm)
@@ -145,18 +145,18 @@ theorem frame_step_eq_geometric_step (x : StageDatum (CoordinateFamily (ZMod (p 
   · funext ⟨⟨β, b⟩, k⟩
     simp [wt, pairedLevelWeights, pairedSevenSlotEquiv, coordLevel, ← sevenSlotEquiv_level]
 private theorem zero_shift_step_eq_cell (s t : SignedDigitExpansion n → ℝ≥0) (c : ℝ) :
-    stageSubspace ζ E σ ⟨0, s, t, c⟩ = d.interp.C.cell {ω | c * σ ≤ ratio_scalar_descends (s ∘ torsion_eq_iff_mod_eq n) (t ∘ torsion_eq_iff_mod_eq n) ω} := by
+    stageSubspace ζ E σ ⟨0, s, t, c⟩ = d.interp.C.cell {ω | c * σ ≤ ratio_scalar_descends (s ∘ sevenSlotEquiv n) (t ∘ sevenSlotEquiv n) ω} := by
   rw [frame_step_eq_geometric_step d, ← d.interp.zero_eq_cell]
   congr 1
   funext β
   simp
 private theorem volume_step_eq_coord_sum_cell (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n))
     (α : ℝ) :
-    stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (torsion_eq_iff_mod_eq n β) α) = d.interp.C.cell {ω | α * σ ≤ lowerUnit ω β} := by
+    stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (sevenSlotEquiv n β) α) = d.interp.C.cell {ω | α * σ ≤ lowerUnit ω β} := by
   rw [InfiniteDepthScaling.volume3, zero_shift_step_eq_cell d, single_comp_sevenSlotEquiv]
   simp only [weighted_sum_single_both]
 private theorem right_single_step_eq_nonneg_cell (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) :
-    stageSubspace ζ E σ ⟨0, 0, Pi.single (torsion_eq_iff_mod_eq n β) 1, 0⟩ = d.interp.C.cell {ω | 0 ≤ (ω β).2} := by
+    stageSubspace ζ E σ ⟨0, 0, Pi.single (sevenSlotEquiv n β) 1, 0⟩ = d.interp.C.cell {ω | 0 ≤ (ω β).2} := by
   rw [zero_shift_step_eq_cell d, single_comp_sevenSlotEquiv]
   simp only [Pi.zero_comp, zero_mul, weighted_sum_single_right]
 private theorem measurableSet_coord_sum_ge (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n))
@@ -170,28 +170,28 @@ variable {σ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters} (hA :
   (hΔ : P.Δ = s.ε * P.N)
 include hA in
 theorem eval_M_eq_geometric_M : (s.M n).eval (stageSubspace ζ E σ) = d.interp.M P := by
-  have key : ∀ β, stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (torsion_eq_iff_mod_eq n β) s.A) ⊓ stageSubspace ζ E σ
-      ⟨0, 0, Pi.single (torsion_eq_iff_mod_eq n β) 1, 0⟩ =
+  have key : ∀ β, stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (sevenSlotEquiv n β) s.A) ⊓ stageSubspace ζ E σ
+      ⟨0, 0, Pi.single (sevenSlotEquiv n β) 1, 0⟩ =
       d.interp.C.cell {ω | P.A ≤ lowerUnit ω β ∧ 0 ≤ (ω β).2} := fun β => by
     rw [volume_step_eq_coord_sum_cell d, right_single_step_eq_nonneg_cell d, ← d.interp.C.cellInter _ _ (measurableSet_coord_sum_ge β _) (measurableSet_second_nonneg β), hA]
     rfl
-  have := (torsion_eq_iff_mod_eq n).nonempty
+  have := (sevenSlotEquiv n).nonempty
   refine eq_of_forall_le_iff fun S => ?_
   unfold GeometricPoint2.M AuxiliaryEstimateParameters.admissibleRegion
   rw [le_cell_forall_iff2 _ ?_]
   · simp only [InfiniteDepthScaling.M, LatticeExpression.le_infList_eval_iff, List.forall_mem_map, Finset.mem_toList, Finset.mem_univ,
       true_implies, LatticeExpression.eval_inf, LatticeExpression.eval_atom, ← key]
     refine ⟨fun h β => h.2 _, fun h => ⟨?_, fun b => ?_⟩⟩
-    · simpa only [Equiv.apply_symm_apply] using (le_inf_iff.1 (h ((torsion_eq_iff_mod_eq n).symm none))).1
-    · simpa only [Equiv.apply_symm_apply] using h ((torsion_eq_iff_mod_eq n).symm b)
+    · simpa only [Equiv.apply_symm_apply] using (le_inf_iff.1 (h ((sevenSlotEquiv n).symm none))).1
+    · simpa only [Equiv.apply_symm_apply] using h ((sevenSlotEquiv n).symm b)
   exact fun β => (measurableSet_coord_sum_ge β _).inter (measurableSet_second_nonneg β)
 include hA hN hΔ
 theorem eval_lower_eq_geometric_lower : (s.CoordPolynomial n).eval (stageSubspace ζ E σ) = d.interp.CoordPolynomial P := by
-  have := (torsion_eq_iff_mod_eq n).nonempty
+  have := (sevenSlotEquiv n).nonempty
   have hCellEq : stageSubspace ζ E σ (s.cut2 n 1 1) = d.interp.C.cell {ω | P.N ≤ ∑ β, (ω β).2} := by
     rw [InfiniteDepthScaling.cut2, zero_shift_step_eq_cell d, hN, one_mul]
     congr 1; ext ω; simp [ratio_scalar_descends]
-  have hvol : ∀ β, stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (torsion_eq_iff_mod_eq n β) (s.A + s.ε * s.N)) =
+  have hvol : ∀ β, stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (sevenSlotEquiv n β) (s.A + s.ε * s.N)) =
       d.interp.C.cell {ω | P.A + P.Δ ≤ lowerUnit ω β} := fun β => by
     rw [volume_step_eq_coord_sum_cell d, hΔ, hA, hN, show (s.A + s.ε * s.N) * σ = s.A * σ + s.ε * (s.N * σ) by ring]
   rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hA, GeometricPoint2.CoordPolynomial, AuxiliaryEstimateParameters.exceptionalRegion,
@@ -201,7 +201,7 @@ theorem eval_lower_eq_geometric_lower : (s.CoordPolynomial n).eval (stageSubspac
     simp only [LatticeExpression.eval_atom, List.forall_mem_map, Finset.mem_toList, Finset.mem_univ, true_implies,
       hCellEq, ← hvol]
     refine and_comm.trans (and_congr_left' ⟨fun h β => h _, fun h b => ?_⟩)
-    simpa only [Equiv.apply_symm_apply] using h ((torsion_eq_iff_mod_eq n).symm b)
+    simpa only [Equiv.apply_symm_apply] using h ((sevenSlotEquiv n).symm b)
   all_goals first
     | exact measurableSet_le measurable_const (by fun_prop)
     | (rw [Set.ofPred_exists]; exact .iUnion fun β => measurableSet_coord_sum_ge β _)
@@ -210,7 +210,7 @@ theorem eval_shift_constraint (z : CoordinateFamily (ZMod (p ^ n))) (T : Finset 
     d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (coordinatesOverSlots _ T)) 0
       ((coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P := by
   rw [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hA, eval_lower_eq_geometric_lower d hA hN hΔ,
-    InfiniteDepthScaling.controlled_approx_of_same_point, frame_step_eq_geometric_step d]
+    InfiniteDepthScaling.slotSubsetStageDatum, frame_step_eq_geometric_step d]
   refine congrArg (d.interp.M P ⊓ · ⊔ d.interp.CoordPolynomial P) ?_
   congr 1 <;> first
     | rfl

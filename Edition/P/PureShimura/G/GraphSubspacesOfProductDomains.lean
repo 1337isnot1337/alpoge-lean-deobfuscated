@@ -15,8 +15,8 @@ open Matrix Module PureShimura2.L PureShimura2.Datum2
 variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {α : weights5 D'.n D.n ℚ} {U : RationalSubspace D.n}
 
 theorem mem_graph_extend_iff {G : RationalSubspace E.n} (g : IsMatrixGraph e U α G) {x : Vec2 D.n firstCoordsSubmodule} {x' : Vec2 D'.n firstCoordsSubmodule} :
-    prob e x x' ∈ hStab2 G ↔ x ∈ hStab2 U ∧ x' = mul_le_shifted_ack_pow α *ᵥ x := by
-  have k : ∀ φ : firstCoordsSubmodule →ₗ[ℚ] ℚ, φ ∘ prob e x x' ∈ G ↔ φ ∘ x ∈ U ∧ φ ∘ x' = φ ∘ (mul_le_shifted_ack_pow α *ᵥ x) := fun φ => by
+    prob e x x' ∈ hStab2 G ↔ x ∈ hStab2 U ∧ x' = ratMatrixToAlgebra α *ᵥ x := by
+  have k : ∀ φ : firstCoordsSubmodule →ₗ[ℚ] ℚ, φ ∘ prob e x x' ∈ G ↔ φ ∘ x ∈ U ∧ φ ∘ x' = φ ∘ (ratMatrixToAlgebra α *ᵥ x) := fun φ => by
     rw [comp_baseChangePointMap, g, dual_comp_ratEmbed_mulVec]
     exact ⟨fun ⟨_, a, b⟩ => by rw [(baseChangePointMap_inj.1 b).1, (baseChangePointMap_inj.1 b).2]; exact ⟨a, rfl⟩, fun ⟨a, b⟩ => ⟨_, a, by rw [b]⟩⟩
   exact ⟨fun h => ⟨fun φ => ((k φ).1 (h φ)).1, sector_and_auxiliary_inputs fun φ => ((k φ).1 (h φ)).2⟩, fun h φ => (k φ).2 ⟨h.1 φ, by rw [h.2]⟩⟩
@@ -36,7 +36,7 @@ theorem evalGraphClosure (m0 : FrobeniusNorm) (height_bound_of_offdiag : Minimal
     rw [show auxWidth (prob e 0 x) = prob e (auxWidth 0) (auxWidth x) from comp_baseChangePointMap (algebraMap ℚ firstCoordsSubmodule), block_diagonal_mulVec_pair, map_zero, mulVec_zero, mem_graph_extend_iff g,
       mulVec_zero] at this
     exact ratVecEmbed_injective (by rw [← w'.nonsing_inv_mul_eq_one (auxWidth x), this.2, mulVec_zero, map_zero])
-  have s : ∀ z ∈ hStab2 U, smooth_hypersurfaces_result u *ᵥ z ∈ hStab2 U' ∧ smooth_hypersurfaces_result v *ᵥ mul_le_shifted_ack_pow α *ᵥ z = mul_le_shifted_ack_pow β *ᵥ smooth_hypersurfaces_result u *ᵥ z := fun z a => by
+  have s : ∀ z ∈ hStab2 U, smooth_hypersurfaces_result u *ᵥ z ∈ hStab2 U' ∧ smooth_hypersurfaces_result v *ᵥ ratMatrixToAlgebra α *ᵥ z = ratMatrixToAlgebra β *ᵥ smooth_hypersurfaces_result u *ᵥ z := fun z a => by
     rw [← mem_graph_extend_iff g', ← block_diagonal_mulVec_pair]; exact c _ ((mem_graph_extend_iff g).2 ⟨a, rfl⟩)
   refine ⟨U', β, ((hGSpec U' β G' g').2.2 _ _).1 t, (mapsSubspace_iff_baseChange w.c).2 fun z a => (s z a).1,
     (hGSpec U' β G' g').1.symm.trans (f.trans (hGSpec U α G g).1), (intertwinerOn_iff_baseChange w.c w'.c).2 fun z a => (s z a).2, fun N p x a => ?_⟩

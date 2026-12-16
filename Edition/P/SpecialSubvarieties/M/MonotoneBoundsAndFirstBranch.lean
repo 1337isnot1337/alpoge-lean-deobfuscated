@@ -41,10 +41,10 @@ theorem first_branch_reduction_holds (b1 : MixedShimura2.hBOne) (hOptimal8 : Mix
   obtain ⟨π₁, π₂, π, -⟩ := (b1 g' 0).2 g r M
   have hMemMap : ∀ μ ∈ hermitianDomain2 D μ₀, (show Siegel2.CoordinateFamily (g' + 0) from τ (e.σ μ).2) ∈ MixedShimura2.siegelBlockMatrices g' 0 := fun μ m =>
     ⟨(ms _ (point2 e m).2.1).1, ms _ (point2 e m).2.1⟩
-  have ev : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ P, eval (stateAt (co M) (fun y => Siegel2.bound_of_combined_polynomial_families M (τ y)) (e.σ μ)) (rename (fun k => (π₁ k, (π₂ k).2)) P) =
+  have ev : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ P, eval (stateAt (co M) (fun y => Siegel2.thetaConstantAtLevel M (τ y)) (e.σ μ)) (rename (fun k => (π₁ k, (π₂ k).2)) P) =
       eval (co M (signMatrix e τ μ)) P := fun μ m P => by
     rw [eval_rename]
-    have : ∀ k : PreservesUpper g' 0 M, co M (show Siegel2.CoordinateFamily (g' + 0) from τ (e.σ μ).2) k = Siegel2.bound_of_combined_polynomial_families M (τ (e.σ μ).2) k.2 := by
+    have : ∀ k : PreservesUpper g' 0 M, co M (show Siegel2.CoordinateFamily (g' + 0) from τ (e.σ μ).2) k = Siegel2.thetaConstantAtLevel M (τ (e.σ μ).2) k.2 := by
       rintro ⟨_ | o, c⟩
       exacts [(((b1 g' 0).1 _ (hMemMap μ m)).2.2.2 M (none, c)).2, o.1.1.elim0]
     exact congrArg (eval · P) (funext fun k => ((π _ (point2 e m).1 _ (hMemMap μ m) k).trans (congrArg (_ * ·) (this _))).symm)

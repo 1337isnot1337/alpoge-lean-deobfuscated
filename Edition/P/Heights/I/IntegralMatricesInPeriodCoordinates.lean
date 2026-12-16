@@ -21,7 +21,7 @@ variable {h : ℕ} {W : Siegel2.CoordinateFamily h}
 
 theorem hvInj {e : AlgNumbers →+* ℂ} {ε θ c} (hFinMod : ArithmeticThetaValues e W c ε θ) {a b : RatCharSpace (Fin h)} (q : levelThetaCoord 4 ε θ a = levelThetaCoord 4 ε θ b) :
     a - b ∈ intLattice (Fin h) := by
-  have v : ∀ a, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 W (withTensor a) = c • (e ∘ levelThetaCoord 4 ε θ a) := fun a => by
+  have v : ∀ a, Transcendence.K.scaledTranslatedThetaChar 4 W (withTensor a) = c • (e ∘ levelThetaCoord 4 ε θ a) := fun a => by
     rw [← ThetaArithmetic.T.LevelFourTheta.rational_theta_coords_eq_complex]
     funext i
     simp only [levelThetaCoord, hFinMod.exceptionRateNNReal, ← hFinMod.ex, map_mul, Pi.smul_apply, Function.comp, smul_eq_mul]

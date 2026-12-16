@@ -18,7 +18,7 @@ open scoped ContDiff
 section
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {L : List (hasGraphSizeBound ι)} {α D : ℕ}
 
-theorem prepend_map {κ : Type} (hL : IsPfaffianChain α L) {F : κ → hasGraphSizeBound ι} (hF : ∀ a, Condition (F a) ∧ ∀ j, posDef_succ_smul_sub_of_form_le j (F a) ∈ W (F a :: L) ^ α)
+theorem prepend_map {κ : Type} (hL : IsPfaffianChain α L) {F : κ → hasGraphSizeBound ι} (hF : ∀ a, Condition (F a) ∧ ∀ j, partialDeriv j (F a) ∈ W (F a :: L) ^ α)
     (l : List κ) : IsPfaffianChain α (l.map F ++ L) := by
   induction l with
   | nil => exact hL

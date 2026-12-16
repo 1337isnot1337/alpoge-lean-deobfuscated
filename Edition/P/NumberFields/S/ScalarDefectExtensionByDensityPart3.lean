@@ -111,12 +111,12 @@ private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q 
       _ = ⊥ := by
         rw [htSpec, cast_int_scalar_matrix, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit, SubmoduleModel.Sub.comap_one]
   have h := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ s t S
-  have hFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub t S = S := ht
+  have hFix : AuxiliaryTheory.ArithmeticModel.mapIntMatrix t S = S := ht
   have hDefectZero : A.localMapDefect ℓ (1 : Matrix κ κ ℤ) S = 0 := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ (Matrix.mul_one 1) S
-  have hOneFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix κ κ ℤ) S = S := by
+  have hOneFix : AuxiliaryTheory.ArithmeticModel.mapIntMatrix (1 : Matrix κ κ ℤ) S = S := by
     show S.map (intMatrixCast ℚ 1) = S
     rw [intMatrixCast, Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2]
-  have hk : AuxiliaryTheory.ArithmeticModel.nsmul_eq_zero_of_mem_kernel s S = ⊥ := by
+  have hk : AuxiliaryTheory.ArithmeticModel.infKer s S = ⊥ := by
     show S ⊓ _ = ⊥
     rw [hComapBot, inf_bot_eq]
   rw [hFix, hk, AuxiliaryTheory.ArithmeticModel.lift_bot, (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, hst,

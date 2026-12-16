@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.C.EffectiveBounds2
 open Matrix MvPolynomial PureShimura2 PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight PureShimuraBounds2.K.P
 open MatrixGroup (AuxiliaryBounds TorsionExponents AlgNumbers)
-open normProduct (GradedPairingData criterion_of_coordinate_denominators)
+open normProduct (GradedPairingData ratMatrixToComplex)
 open M (hCrossIntegral FrobeniusNorm AlgRelTransitivity SubFamily GeneralPosition2 PrimeAvoidanceFiniteness BoundedIntegralProps)
 variable {T : AuxiliaryBounds} {m : T.termModel} {R R' : ℕ} {ξ : T.X} {ε : T.F →+* ℂ}
 theorem model_bound_mono2 (h : FrobeniusNorm m R) (l : R ≤ R') : FrobeniusNorm m R' :=

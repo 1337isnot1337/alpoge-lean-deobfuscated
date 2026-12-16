@@ -47,7 +47,7 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
       (Fintype.card w.D : ℝ) * Real.log ((N₀ * u : ℕ) : ℝ) ≤ sc.T →
     ∀ [NeZero (N₀ * u)] (J : w.VanishingWeightsFamily sc (N₀ * u) fun τ' => (C.S R τ').toBoundedStep) (X : SampleDomain → ResidueVector w.D (N₀ * u)),
       Uniform2 X →
-      pairing2 (w.sumVanishingWeights J X) (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 X o)) ≤ 1 / sc.T := by
+      pairing2 (w.sumVanishingWeights J X) (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 X o)) ≤ 1 / sc.T := by
   obtain ⟨hBase, hAL⟩ := ZeroEstimates.Field.ChainGluingData.exists_level_data_digit_bound hR
   obtain ⟨cS, hS⟩ := exists_uniform_chain_realization hH hBase
   refine ⟨max cS 8, ?_⟩
@@ -70,13 +70,13 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
     exact (Real.exp_one_lt_d9.le.trans (by norm_num)).trans hThreeLeProd
   have hCardEq : (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) = (Fintype.card w.D : ℝ) := by
     rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank ℚ L, ← NumberField.RingOfIntegers.rank L,
-      Module.finrank_eq_card_basis (w.right_independent_of_basis_change 1)]
+      Module.finrank_eq_card_basis (w.galoisConjugateBasis 1)]
   have hd : (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) ≤ sc.T := by
     rw [hCardEq]
     exact le_trans (le_mul_of_one_le_right (by positivity) hOneLeLog) hLogLt
-  have hLoc : Loc fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 X o) := by
+  have hLoc : Loc fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 X o) := by
     obtain ⟨I, hI⟩ := hX.1
-    exact ⟨I, fun x y h => congrArg (fun t => coordReduce (w.right_independent_of_basis_change 1) N₀ (lift2 (w.right_independent_of_basis_change 1) t)) (hI h)⟩
+    exact ⟨I, fun x y h => congrArg (fun t => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) t)) (hI h)⟩
   haveI : NeZero N₀ := ⟨by omega⟩
   have hCardLogLe : (Fintype.card w.D : ℝ) * Real.log (N₀ : ℝ) ≤ sc.T := by
     refine le_trans (mul_le_mul_of_nonneg_left (Real.log_le_log (by linarith) ?_) (by positivity)) hLogLt
@@ -125,21 +125,21 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
     have hCardLogM : (Fintype.card w.D : ℝ) * Real.log (G.M 0 : ℝ) ≤ sc.T :=
       le_trans (mul_le_mul_of_nonneg_left (Real.log_le_log hMZeroPos (by exact_mod_cast hMBound)) (by positivity)) hLogLt
     have hGZero := G.integerLift_reduce_level (Nat.zero_le G.n)
-    have hNondeg : Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o) := G.reduce_level_nondegenerate (Nat.zero_le G.n)
-    have hLocN0 : Loc fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o) := by
+    have hNondeg : Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o) := G.reduce_level_nondegenerate (Nat.zero_le G.n)
+    have hLocN0 : Loc fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o) := by
       obtain ⟨I, hI⟩ := hNondeg.1
       refine ⟨I, fun x y h => ?_⟩
-      have e := congrArg (lift2 (w.right_independent_of_basis_change 1)) (hI h)
+      have e := congrArg (lift2 (w.galoisConjugateBasis 1)) (hI h)
       have hx := congrFun hGZero x
       have hy := congrFun hGZero y
       beta_reduce at hx hy e
       rw [hx, hy] at e
-      show coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 x) = coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 y)
+      show coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 x) = coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 y)
       rw [e]
-    have hHeightLe : H (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o)) ≤ sc.T := (ZeroEstimates.entropy_le_log_card hLocN0).trans hcard
+    have hHeightLe : H (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o)) ≤ sc.T := (ZeroEstimates.entropy_le_log_card hLocN0).trans hcard
     have hStep : ∀ k, 0 < k → k < G.n → ∀ τ' : L ≃ₐ[ℚ] L,
-        -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o))
-          ((hEval (G.n - k) k τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M k) (G.hundred_le_lam k o)) :=
+        -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+          ((hEval (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.largeRecursionAtLevel k o)) :=
       fun k _ hk τ' => hUniformBound12 _ _ hLocN0 hHeightLe _ _ _ _ (G.reduce_level_nondegenerate hk.le)
     have hMain := hAL w sc sc' g p₀ τ₀ τ₁ G C' G₀ e₀ ε₀ hAdmissible hT' hN1 hN2 hβ heBound (hGLen ▸ hStepBound11) hCardLogM hGProp hEval hnorm
       N₀ hCoprime hCardLogLe hA κ hKappaPos hκ hStep
@@ -147,7 +147,7 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
     have hCardYLe : 10 * (Fintype.card w.D : ℝ) * sc'.Y ^ sc'.n ≤ sc'.τ * ((N₀ * u : ℕ) : ℝ) :=
       hMeasurable2.trans (mul_le_mul_of_nonneg_left (by exact_mod_cast hMBound) hTauNonneg)
     choose J₁ hJ₁ using fun τ' => Setup2.VanishingWeights.of_le_params w (J τ') hω hn hlo hY hScaleRelation hee hRescaleCondition hRescaleBound hCardYLe
-    obtain ⟨X', hX', hpr⟩ := exists_box_shrink_coupling (w.right_independent_of_basis_change 1) hMBound X hX
+    obtain ⟨X', hX', hpr⟩ := exists_box_shrink_coupling (w.galoisConjugateBasis 1) hMBound X hX
     have hρ : prob (fun o => w.galoisIntegerLift 1 X o ≠ w.galoisIntegerLift 1 X' o) ≤ sc'.τ / 4 :=
       hpr.trans ((div_le_iff₀ hProdPos).2 hMSpec)
     have hc : w.supportedSet ≤ sc'.T := by
@@ -156,27 +156,27 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
       · linarith
       · have : w.supportedSet ≤ w.supportedSet ^ 10 := le_self_pow₀ h.le (by norm_num)
         linarith
-    have hTransfer := gram_le_of_close_lifts w J₁ J' hc hMBound hX hX' hρ le_rfl (fun t => coordReduce (w.right_independent_of_basis_change 1) N₀ t)
+    have hTransfer := gram_le_of_close_lifts w J₁ J' hc hMBound hX hX' hρ le_rfl (fun t => coordReduce (w.galoisConjugateBasis 1) N₀ t)
       (hcard.trans hScaleRelation)
-    have hLift := GaloisApproximantBounds.gram_galois_sum_partition_eq w J' hX' hNondeg (fun x => coordReduce (w.right_independent_of_basis_change 1) N₀ (lift2 (w.right_independent_of_basis_change 1) x))
-    have hF0 : partitionValue w.W ((fun x => coordReduce (w.right_independent_of_basis_change 1) N₀ (lift2 (w.right_independent_of_basis_change 1) x)) ∘ fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) =
-        partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o) := by
+    have hLift := GaloisApproximantBounds.gram_galois_sum_partition_eq w J' hX' hNondeg (fun x => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) x))
+    have hF0 : partitionValue w.W ((fun x => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) x)) ∘ fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) =
+        partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o) := by
       congr 1
       funext o
       have hx := congrFun hGZero o
       beta_reduce at hx
-      show coordReduce (w.right_independent_of_basis_change 1) N₀ (lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o))) = _
+      show coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o))) = _
       rw [hx]
-    have hCoeffEq : w.sumVanishingWeights J' (fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) =
-        coneSum Finset.univ fun τ' => (hEval G.n 0 τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o) := by
+    have hCoeffEq : w.sumVanishingWeights J' (fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) =
+        coneSum Finset.univ fun τ' => (hEval G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o) := by
       unfold Setup2.sumVanishingWeights
       simp only [hJ']
     have hm1 : w.sumVanishingWeights J₁ X = w.sumVanishingWeights J X := by
       unfold Setup2.sumVanishingWeights
       simp only [hJ₁]
-    have h1 : pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.right_independent_of_basis_change 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) ≤ 1 / (2 * sc.T) := by
-      have e1 : pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.right_independent_of_basis_change 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) =
-          pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun x => coordReduce (w.right_independent_of_basis_change 1) N₀ (lift2 (w.right_independent_of_basis_change 1) x)) ∘ X')) := rfl
+    have h1 : pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.galoisConjugateBasis 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) ≤ 1 / (2 * sc.T) := by
+      have e1 : pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.galoisConjugateBasis 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) =
+          pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun x => coordReduce (w.galoisConjugateBasis 1) N₀ (lift2 (w.galoisConjugateBasis 1) x)) ∘ X')) := rfl
       rw [e1, hLift, hF0, hCoeffEq, inner_comm]
       exact hMain
     have hOneLeCard : (1 : ℝ) ≤ (Fintype.card w.D : ℝ) := by
@@ -233,8 +233,8 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
       exact hErrMulLe.trans hArithLe
     have hsum : 1 / (2 * sc.T) + 1 / (4 * sc.T) + 1 / (4 * sc.T) = 1 / sc.T := by field_simp; ring
     rw [← hm1]
-    have hGramLe : pairing2 (w.sumVanishingWeights J₁ X) (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 X o)) ≤
-        pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.right_independent_of_basis_change 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) +
+    have hGramLe : pairing2 (w.sumVanishingWeights J₁ X) (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 X o)) ≤
+        pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.galoisConjugateBasis 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) +
           40 * (Fintype.card w.D : ℝ) * sc'.e * √sc'.T +
           2 * ZeroEstimates.entropyScale (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) := hTransfer
     linarith

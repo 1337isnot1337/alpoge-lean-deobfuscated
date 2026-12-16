@@ -13,7 +13,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A
 open TriBits (map_ringHom2 bounded_det2 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10)
 open Witness hiding lattice_automorphism_top
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 theorem fiber_statement_of_base_inputs (ty : UniqueFrobeniusLift) (nat : TransportNaturalUnderChartMaps) (hgZero2 : HasInvariantPlacementSize) (fb : factorization3) (idealUnit : FiniteGrowthAlgebra.domainAutomorphismProperties) (output : boundedFiberWitnesses) (red : AdaptedPolynomialBasis) : FrobeniusStepPreservesCongruence := fun D 𝒞 g hInput => by
   obtain ⟨c1, -, E⟩ := holds_of_components ty nat hgZero2 fb idealUnit output red D 𝒞 g hInput
   obtain ⟨c2, -, hC2Spec⟩ := formRelation_main_properties ty nat hgZero2 fb idealUnit output red D 𝒞 g hInput

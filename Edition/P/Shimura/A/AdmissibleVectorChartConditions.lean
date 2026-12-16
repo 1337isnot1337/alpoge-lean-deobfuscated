@@ -23,9 +23,9 @@ variable {g r : ℕ} {B : MixedDatum g} {α β : Type}
 abbrev LayeredIndex (B : MixedDatum g) (r : ℕ) := ((SymplecticIndex (g + r) × SymplecticIndex (g + r)) × SymplecticIndex (g + r) × SymplecticIndex (g + r)) ⊕ Fin B.E.n × Fin B.E.n
 def lowerBlock {R : Type} (d : LayeredIndex B r → R) : SquareMatrix B.E.n R := of fun i j => d (.inr (i, j))
 def TaggedMatrixRank (μ : ℕ × ℕ) (d : LayeredIndex B r → ℂ) (T : CoordinateFamily (g + r)) : Prop :=
-  MixedShimura2.exists_lift_embedding (chartData2 fun e => d (.inl e)) T ≤ μ.1 ∧ MixedShimura2.prod_mul_pow_eq_prod_updates (chartData2 fun e => d (.inl e)) T ≤ μ.2
+  MixedShimura2.exists_lift_embedding (chartData2 fun e => d (.inl e)) T ≤ μ.1 ∧ MixedShimura2.periodGraphPairRank (chartData2 fun e => d (.inl e)) T ≤ μ.2
 def UniformPowerComparison (μ : ℕ × ℕ) (d : LayeredIndex B r → ℂ) (x : B.P r) : Prop := TaggedMatrixRank μ d x.1 ∧ B.E.PreservesPeriodFlag (lowerBlock d) (B.flipFirstBlock x)
-def degreePair (l : B.L r) (x : B.P r) : ℕ × ℕ := (MixedShimura2.exists_lift_embedding (MixedShimura2.degreeBlock l.1) x.1, MixedShimura2.prod_mul_pow_eq_prod_updates (MixedShimura2.degreeBlock l.1) x.1)
+def degreePair (l : B.L r) (x : B.P r) : ℕ × ℕ := (MixedShimura2.exists_lift_embedding (MixedShimura2.degreeBlock l.1) x.1, MixedShimura2.periodGraphPairRank (MixedShimura2.degreeBlock l.1) x.1)
 structure GaussianFiltrationData (l : B.L r) (Y : ℝ) (v : LayeredIndex B r → ℤ) : Prop where
   rowSchedule : ∀ e, |(v e : ℝ)| ≤ Y
   sp : (chartData2 fun e => (v (.inl e) : ℂ)) = MixedShimura2.degreeBlock l.1

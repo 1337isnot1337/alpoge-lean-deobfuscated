@@ -175,7 +175,7 @@ theorem bordered_smul {R : Type} [CommRing R] {m : ℕ} (x : R) (M : Matrix (Fin
   ext (i | i) (j | j) <;> simp [BorderedMatrixIdentities.borderedMatrix]
 
 theorem evalCoeffPoly_unitMatrix_det (I : Fin s → σ ⊕ Fin r) (h : evalCoeffPoly p t θ (liftedRegularityGuard (ι := ι) 𝒮) ≠ 0) :
-    evalCoeffPoly p t θ (unitDirectionMatrix (ι := ι) 𝒮 I).det = evalCoeffPoly p t θ (liftedRegularityGuard (ι := ι) 𝒮) ^ s * 𝒮.exists_eval_det_ne_zero_of_indep (p ∘ Sum.inl) t θ I := by
+    evalCoeffPoly p t θ (unitDirectionMatrix (ι := ι) 𝒮 I).det = evalCoeffPoly p t θ (liftedRegularityGuard (ι := ι) 𝒮) ^ s * 𝒮.logDerivMinor (p ∘ Sum.inl) t θ I := by
   rw [evalCoeffPoly_eq_eval2, RingHom.map_det]
   have hM : (Polynomial.eval₂RingHom (evaluationHom2 p t) θ).mapMatrix (unitDirectionMatrix (ι := ι) 𝒮 I) =
       evalCoeffPoly p t θ (liftedRegularityGuard (ι := ι) 𝒮) •
@@ -291,19 +291,19 @@ variable {n : ℕ} {S S' : Type} [Field S] [Field S'] [Algebra S S'] (c : γ →
 
 theorem evalCoeffPoly_integralEquation (b : Fin (card σ)) (I : Fin s → σ ⊕ Fin r) (l : σ ⊕ Fin r)
     (hΔ : evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ (liftedRegularityGuard (ι := IntegralVars γ σ s r n) 𝒮) ≠ 0)
-    (hBelowFind : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I ≠ 0) (y : Fin s → S')
+    (hBelowFind : 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I ≠ 0) (y : Fin s → S')
     (hy : ∀ j, 𝒮.logDeriv4 (algebraMap S S' ∘ c) t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) y) (I j) = 0) :
     evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ (integralEquationPoly 𝒮 n b I l) =
       evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ (denomScale 𝒮 n I) ^ n *
         evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ (unitDirectionMatrix (ι := IntegralVars γ σ s r n) 𝒮 I).det ^ n *
       (𝒮.logDeriv4 (algebraMap S S' ∘ c) t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) y) l ^ n +
-        ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I)
+        ∑ k, aeval (fun I' => 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I' / 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I)
           (coeffPolys u b I l k) * 𝒮.logDeriv4 (algebraMap S S' ∘ c) t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) y) l ^ (k : ℕ)) := by
   set p := algebraMap S S' ∘ Sum.elim c u with hp
   have hpc : p ∘ Sum.inl = algebraMap S S' ∘ c := rfl
   set Δ := evalCoeffPoly p t ϑ (liftedRegularityGuard (ι := IntegralVars γ σ s r n) 𝒮) with hDeltaDef2
   have hmm : ∀ I', evalCoeffPoly p t ϑ (unitDirectionMatrix (ι := IntegralVars γ σ s r n) 𝒮 I').det =
-      Δ ^ s * 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I' := fun I' => evalCoeffPoly_unitMatrix_det 𝒮 p t ϑ I' hΔ
+      Δ ^ s * 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I' := fun I' => evalCoeffPoly_unitMatrix_det 𝒮 p t ϑ I' hΔ
   set detEval := evalCoeffPoly p t ϑ (unitDirectionMatrix (ι := IntegralVars γ σ s r n) 𝒮 I).det with hFactorEq7
   have hFactorNeZero6 : detEval ≠ 0 := by rw [hFactorEq7, hmm]; exact mul_ne_zero (pow_ne_zero _ hΔ) hBelowFind
   have hdir : (fun k => evaluationHom2 p t (freeDirection (s := s) (r := r) n b k)) = Sum.elim (algebraMap S S' ∘ directionVectors u b) 0 := by
@@ -326,14 +326,14 @@ theorem evalCoeffPoly_integralEquation (b : Fin (card σ)) (I : Fin s → σ ⊕
     have hm' : (Matrix.of fun j i =>
         𝒮.logDeriv4 (algebraMap S S' ∘ c) t ϑ (Sum.elim 0 (Pi.single j 1)) (I i)).det ≠ 0 := hBelowFind
     field_simp
-    simp only [ScaledEmbedding.exists_eval_det_ne_zero_of_indep, ← hDeltaDef2]
+    simp only [ScaledEmbedding.logDerivMinor, ← hDeltaDef2]
     ring
   have hD : evalCoeffPoly p t ϑ (denomScale 𝒮 n I) = Δ * detEval := Polynomial.eval₂_mul _ _
   have hH : ∀ k : Fin n, evalCoeffPoly p t ϑ (coefficientTerm 𝒮 b I l k) =
-      detEval ^ n * aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I)
+      detEval ^ n * aeval (fun I' => 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I' / 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I)
         (coeffPolys u b I l k) := by
     intro k
-    have hRatioFunEq : (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I) =
+    have hRatioFunEq : (fun I' => 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I' / 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I) =
         fun I' => evalCoeffPoly p t ϑ (unitDirectionMatrix (ι := IntegralVars γ σ s r n) 𝒮 I').det / detEval := by
       funext I'
       rw [hFactorEq7, hmm, hmm, mul_div_mul_left _ _ (pow_ne_zero _ hΔ)]
@@ -522,7 +522,7 @@ theorem integral_equation_definable : integralEquationDefinable := by
     have hΔ := left_ne_zero_of_mul hD
     have hFactorNeZero6 := right_ne_zero_of_mul hD
     rw [evalCoeffPoly_unitMatrix_det 𝒮 _ t ϑ I hΔ] at hFactorNeZero6
-    have hBelowFind : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap S S' ∘ c) t ϑ I ≠ 0 := right_ne_zero_of_mul hFactorNeZero6
+    have hBelowFind : 𝒮.logDerivMinor (algebraMap S S' ∘ c) t ϑ I ≠ 0 := right_ne_zero_of_mul hFactorNeZero6
     have hreg := (hVanishIff hDetNe27).mpr hΔ
     obtain ⟨y, hy⟩ := BorderedMatrixIdentities.exists_jacobian_solution (Matrix.of fun j i =>
       𝒮.logDeriv4 (algebraMap S S' ∘ c) t ϑ (Sum.elim 0 (Pi.single j 1)) (I i)) hBelowFind

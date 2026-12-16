@@ -94,7 +94,7 @@ theorem exists_polynomial_expansion_bound : PureShimuraBounds2.heightSubmodule.D
   have m1 : M₀ ≤ M₀ + 2 ∧ 2 ≤ M₀ + 2 := by omega
   generalize M₀ + 2 = M at m1
   have n1 : ∀ D, D₀ ∣ D → 2 ≤ D → ∀ ν ∈ boxFinset N M, ∀ r s, isBoundedDatum k (D ^ (M + 2))
-      (((l * degree_le_of_bounded_shear Λ ν) • (1 : SquareMatrix n ℂ) - of fun r s => J (b' r) s) r s) := fun D a1 a2 ν hν r s => by
+      (((l * evalMonomial Λ ν) • (1 : SquareMatrix n ℂ) - of fun r s => J (b' r) s) r s) := fun D a1 a2 ν hν r s => by
     rw [Matrix.sub_apply, sub_eq_add_neg, Matrix.smul_apply, Matrix.one_apply]
     refine isBoundedDatum.add (D := D ^ (M + 1)) ?_ ((s2 _ _).neg2.up (a1.trans (dvd_pow_self D M.succ_ne_zero)) (by positivity)) a2
     split_ifs
@@ -113,7 +113,7 @@ theorem exists_polynomial_expansion_bound : PureShimuraBounds2.heightSubmodule.D
     (n1 _ hSample.1 (le_add_self.trans hSample.2.2.1) ν hν)) card_boxFinset_le
   obtain ⟨g1, hComp, hCompNext, hG1Rest⟩ := hForallDvd D e1 e2
   have hBoxDataBound : ∀ ν ∈ boxFinset N M, ∀ r s, isBoundedDatum k (D ^ ((M + 2 + 1) * n + 1 + 1))
-      (((l * degree_le_of_bounded_shear Λ ν) • (1 : SquareMatrix n ℂ) - of fun r s => J (b' r) s)⁻¹ r s) := fun ν hν r s => by
+      (((l * evalMonomial Λ ν) • (1 : SquareMatrix n ℂ) - of fun r s => J (b' r) s)⁻¹ r s) := fun ν hν r s => by
     rw [Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul, mul_comm (_⁻¹ : ℂ), adjugate_apply]
     refine (isBoundedDatum_det hG1Rest fun i j => ?_).mul (hDRest ν hν)
     rw [updateRow_apply, Pi.single_apply]

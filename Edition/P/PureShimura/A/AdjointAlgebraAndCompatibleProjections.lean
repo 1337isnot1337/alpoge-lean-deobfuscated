@@ -134,7 +134,7 @@ theorem isAut_unipotent_real [Algebra ℚ R] (h : IsAdCompatible p) (ψ : Square
       show ψ _ * _ = _ * _
       rw [h2 c a d b, mul_assoc, f, ← mul_assoc, e, mul_assoc]
 
-theorem gen (el : SpecialPointStructure2) [Algebra ℚ R] {U c S O} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) (hc : c ∈ D.X) (hS : S ∈ 𝓝[D.X] c)
+theorem gen (el : SpecialPointStructure2) [Algebra ℚ R] {U c S O} (t : D.IsMinimalLie U D.y₀) (s : D.subspaceSlice U D.y₀ = D.X) (hc : c ∈ D.X) (hS : S ∈ 𝓝[D.X] c)
     (hO : O ∈ 𝓝 (1 : SquareMatrix D.n ℝ)) (W : Submodule R (Vec2 D.n R)) (b : ∀ x ∈ W, ∀ y ∈ W, ad D.L R x *ᵥ y ∈ W)
     (h : ∀ α, ∀ y ∈ S, ∀ x, SubmoduleReindexing D α y x → realMatrix α ∈ O → algebraMap ℚ R ∘ x ∈ W) : ∀ x ∈ U, algebraMap ℚ R ∘ x ∈ W :=
   ((el D).2.2.2.2 U t s c hc).2 S hS ((W.restrictScalars ℚ).comap ((Algebra.linearMap ℚ R).compLeft _))

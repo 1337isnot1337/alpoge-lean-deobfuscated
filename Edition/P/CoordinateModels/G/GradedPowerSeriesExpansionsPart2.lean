@@ -180,7 +180,7 @@ theorem one_block_eq_zero_pow_smul {u : M.toSubmoduleModel.endomorphismAlgebra} 
   · rw [G.idem, sub_self, Int.toNat_zero, pow_zero, one_smul, diag]
   · rw [G.trace_zero_on_real_span _ _ h.ne, zero_pow (by omega), zero_smul]
 
-variable {G' : IntegerGrading M} (h : ∀ i, G'.positive_part_diff_le_log_diff i = G.positive_part_diff_le_log_diff i) (φ : ℤ → K)
+variable {G' : IntegerGrading M} (h : ∀ i, G'.lowerTail i = G.lowerTail i) (φ : ℤ → K)
 include h
 
 private theorem projection_product_eq_zero_of_outside {a b e : ℤ} (he : e < a ∨ b < e) :

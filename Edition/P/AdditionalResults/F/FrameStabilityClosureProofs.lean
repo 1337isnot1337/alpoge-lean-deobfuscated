@@ -21,10 +21,10 @@ theorem is_compact_sublevel_inter {K : Set X} (hK : IsCompact K) {f : X → ℝ}
   hK.of_isClosed_subset (hK.isClosed.isClosed_le hf continuousOn_const) fun _ hx => hx.1
 
 theorem mass_normalized_level_invert {C : LocalAlgebraicChart X} {α e : ℕ} {ξ : X → X →L[ℝ] X} (h : AdmissibleFrame C α ξ) {g : X → ℝ}
-    (hg : ArithmeticCompatibleForms C e g) : AdmissibleFrame (C.compare_of_coordinate_dependence g) (α + e + 2) ξ := by
+    (hg : ArithmeticCompatibleForms C e g) : AdmissibleFrame (C.localize g) (α + e + 2) ξ := by
   have hS := h.smooth
   obtain ⟨ρ, h1, h2, h3⟩ := h.boundedCoannihilator
-  have hi : ArithmeticCompatibleForms (C.compare_of_coordinate_dependence g) 1 (fun x => (g x)⁻¹) := .gen (Or.inl rfl)
+  have hi : ArithmeticCompatibleForms (C.localize g) 1 (fun x => (g x)⁻¹) := .gen (Or.inl rfl)
   refine ⟨smooth_invert hS (cont_diff_on_of_chart_fn hS hg), fun x hx => h.bij x hx.1, ?_,
     ⟨fun x => ρ x + (g x)⁻¹ * (g x)⁻¹, .add (.mono (by omega) (chart_fn_of_invert g h1))
       (.mono (by omega) (.mul hi hi)), fun x hx => add_nonneg (h2 x hx.1) (mul_self_nonneg _),
@@ -62,7 +62,7 @@ theorem mass_normalized_level_invert {C : LocalAlgebraicChart X} {α e : ℕ} {�
     exact ⟨f, Or.inr hf, hf'⟩
 
 theorem argument_control_invert {C : LocalAlgebraicChart X} {α α' K : ℕ} {ξ : X → X →L[ℝ] X} {c : X → ℂ} (h : FiniteIndexZilberPink C α ξ K c) (g : X → ℝ)
-    (hα : α ≤ α') : FiniteIndexZilberPink (C.compare_of_coordinate_dependence g) α' ξ K c := by
+    (hα : α ≤ α') : FiniteIndexZilberPink (C.localize g) α' ξ K c := by
   obtain ⟨μ, A, k, f, h1, h2, h3, h4, h5, h6⟩ := (argument_control_mono h hα).ex
   exact ⟨h.diff.mono fun _ hx => hx.1, μ, A, k, f, h1, h2.mono fun _ hx => hx.1, fun x hx => h3 x hx.1,
     fun e l => chart_fn_of_invert g (h4 e l), fun i => ⟨chart_fn_of_invert g (h5 i).1, fun x hx => (h5 i).2 x hx.1⟩,
@@ -168,12 +168,12 @@ theorem mass_normalized_level_linear_chart [FiniteDimensional ℝ Y] {α : ℕ} 
     exact ⟨_, ⟨co B j, rfl⟩, by rw [(co B j).fderiv]; exact hj⟩
 
 theorem mass_normalized_level_adjoin {C : LocalAlgebraicChart X} {α : ℕ} {ξ : X → X →L[ℝ] X} (r : X → ℂ) (h : AdmissibleFrame C α ξ)
-    (hr : ContDiffOn ℝ 1 r C.U) (hf : ∀ e, IsPolyMap (C.adjoin_eq_ev r) α (fun x => fderiv ℝ r x (ξ x e))) :
-    AdmissibleFrame (C.adjoin_eq_ev r) α ξ := by
-  have up : ∀ {d f}, ArithmeticCompatibleForms C d f → ArithmeticCompatibleForms (C.adjoin_eq_ev r) d f := fun hp =>
-    mono18 (C := C) (C' := C.adjoin_eq_ev r) (fun _ hx => hx) (fun _ hg => Or.inr (Or.inr hg)) hp
+    (hr : ContDiffOn ℝ 1 r C.U) (hf : ∀ e, IsPolyMap (C.adjoinComplex r) α (fun x => fderiv ℝ r x (ξ x e))) :
+    AdmissibleFrame (C.adjoinComplex r) α ξ := by
+  have up : ∀ {d f}, ArithmeticCompatibleForms C d f → ArithmeticCompatibleForms (C.adjoinComplex r) d f := fun hp =>
+    mono18 (C := C) (C' := C.adjoinComplex r) (fun _ hx => hx) (fun _ hg => Or.inr (Or.inr hg)) hp
   obtain ⟨ρ, h1, h2⟩ := h.boundedCoannihilator
-  have hl : ∀ (l : ℂ →L[ℝ] ℝ) v, ArithmeticCompatibleForms (C.adjoin_eq_ev r) α fun x => fderiv ℝ (fun x => l (r x)) x (ξ x v) :=
+  have hl : ∀ (l : ℂ →L[ℝ] ℝ) v, ArithmeticCompatibleForms (C.adjoinComplex r) α fun x => fderiv ℝ (fun x => l (r x)) x (ξ x v) :=
     fun l v => .congr (fun x hx => DFunLike.congr_fun (l.hasFDerivAt.comp x
       ((hr.differentiableOn one_ne_zero).differentiableAt
         (h.smooth.1.mem_nhds hx)).hasFDerivAt).fderiv _) (hf v l)
@@ -190,10 +190,10 @@ theorem mass_normalized_level_adjoin {C : LocalAlgebraicChart X} {α : ℕ} {ξ 
     exact ⟨f, Or.inr (Or.inr hf), hf'⟩
 
 theorem mass_normalized_level_positive_part {C : LocalAlgebraicChart X} {α e : ℕ} {ξ : X → X →L[ℝ] X} {g : X → ℝ} (hC : IsCOneChart C) (hg : ArithmeticCompatibleForms C e g)
-    (h : AdmissibleFrame (C.compare_of_coordinate_dependence g) α ξ) : AdmissibleFrame ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.compare_of_coordinate_dependence g).G⟩ α ξ := by
-  have sub : {x | x ∈ C.U ∧ 0 < g x} ⊆ (C.compare_of_coordinate_dependence g).U := fun x hx => ⟨hx.1, hx.2.ne'⟩
-  have hRestrictToPositive : ∀ {d f}, ArithmeticCompatibleForms (C.compare_of_coordinate_dependence g) d f → ArithmeticCompatibleForms ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.compare_of_coordinate_dependence g).G⟩ d f := fun hp =>
-    mono18 (C := C.compare_of_coordinate_dependence g) (C' := ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.compare_of_coordinate_dependence g).G⟩) sub (fun _ hf => hf) hp
+    (h : AdmissibleFrame (C.localize g) α ξ) : AdmissibleFrame ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.localize g).G⟩ α ξ := by
+  have sub : {x | x ∈ C.U ∧ 0 < g x} ⊆ (C.localize g).U := fun x hx => ⟨hx.1, hx.2.ne'⟩
+  have hRestrictToPositive : ∀ {d f}, ArithmeticCompatibleForms (C.localize g) d f → ArithmeticCompatibleForms ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.localize g).G⟩ d f := fun hp =>
+    mono18 (C := C.localize g) (C' := ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.localize g).G⟩) sub (fun _ hf => hf) hp
   obtain ⟨ρ, h1, h2, h3⟩ := h.boundedCoannihilator
   refine ⟨⟨(cont_diff_on_of_chart_fn hC hg).continuousOn.isOpen_inter_preimage hC.1 (isOpen_Ioi (a := (0 : ℝ))),
     fun f hf => (h.smooth.2 f hf).mono sub⟩, fun x hx => h.bij x (sub hx),
@@ -249,7 +249,7 @@ theorem chart_closure_rules_proof : ChartClosureRules := by
         obtain ⟨h1, w, hw, h2⟩ := hpr _ hq.2
         exact ⟨h1, bijective_real_fderiv_of_deriv_ne_zero h2 hw⟩) (hB X C b hC hb h)
     refine zero_count_bound_mono (b := fun M => b (M + e + 2 + n)) (fun M => hb (by omega))
-      (zero_count_bound_of_fewer_generators (C := (C.abelianProd D).adjoin_eq_ev fun q => r q.2) (D := C.abelianProd (D.adjoin_eq_ev r)) rfl ?_ this)
+      (zero_count_bound_of_fewer_generators (C := (C.abelianProd D).adjoinComplex fun q => r q.2) (D := C.abelianProd (D.adjoinComplex r)) rfl ?_ this)
     rintro _ (⟨g, hg, rfl⟩ | ⟨_, (rfl | rfl | hg), rfl⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨g, hg, rfl⟩))
     · exact Or.inl rfl

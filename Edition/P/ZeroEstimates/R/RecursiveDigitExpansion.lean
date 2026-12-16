@@ -69,7 +69,7 @@ theorem coordReduce_largeRec_eq_sum (ω : SampleDomain) {m : ℕ} (hm : m ≤ G.
     rw [← mul_assoc (G.s : 𝓞 L), ← pow_succ' (G.s : 𝓞 L), show k - (G.n - (m + 1)) = k - (G.n - m) + 1 by omega]
 
 theorem initial_eq_lift_reduce_lam_add (ω : SampleDomain) :
-    G.hundred_le_lam 0 ω = lift2 b (coordReduce b (G.M 0) (lam G ω + (G.S : 𝓞 L) * lift2 b (G.Z ω))) := by
+    G.largeRecursionAtLevel 0 ω = lift2 b (coordReduce b (G.M 0) (lam G ω + (G.S : 𝓞 L) * lift2 b (G.Z ω))) := by
   have hM : ∀ {k₁ k₂ : ℕ}, k₁ = k₂ → ∀ t : 𝓞 L,
       lift2 b (coordReduce b (G.M k₁) t) = lift2 b (coordReduce b (G.M k₂) t) := by
     rintro k₁ k₂ rfl t

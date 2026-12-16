@@ -237,7 +237,7 @@ theorem stepIndex (w : boundedBasisAndDisplacement) (h : nearbyBoundedFixedPoint
     rw [← mul_inv_cancel_left (γ δ') (γ δ), cast_integral_matrix_mul, ← mulVec_mulVec, ← mulVec_sub, hodge_form_aut_invariant (congruence_has_family_property (v.1 (g1 δ'))).1, ← cast_intMatrix,
       show realSquareMatrix _ *ᵥ (_ + c) = _ from (mulVec_add _ _ _).trans (congrArg₂ _ (cast_mulVec_intertwine e2 _) (I.galois_level_statement_of_inputs (v.1 m) e1)), add_sub_add_right_eq_sub,
       ← mulVec_sub, I.L.form_pullback_eq, I.L.trace_duality_and_real_span, Nat.cast_pow, one_div, inv_pow, le_mul_inv_iff₀ (by positivity)] at k2
-    rw [derivation_div_self_sub, domainPairMatrix_eq_quadForm, arithmetic_action_of_mem, mulVec_mulVec, ← ratMatrixToReal_mul, show queryKey _ * queryKey δ'.1⁻¹ = queryKey γ' * queryKey δ.1⁻¹ from (cast_integral_matrix_mul _ _).symm.trans
+    rw [domainSeparation, domainPairMatrix_eq_quadForm, arithmetic_action_of_mem, mulVec_mulVec, ← ratMatrixToReal_mul, show queryKey _ * queryKey δ'.1⁻¹ = queryKey γ' * queryKey δ.1⁻¹ from (cast_integral_matrix_mul _ _).symm.trans
       ((congrArg _ (by simp [mul_assoc])).trans (cast_integral_matrix_mul _ _)), ratMatrixToReal_mul, ← mulVec_mulVec] at k
     have z0 := (height_bound_of_offdiag (t1 δ').1).nonneg8 (realMatrix (queryKey γ') *ᵥ realMatrix (queryKey δ.1⁻¹) *ᵥ y - realMatrix (queryKey δ'.1⁻¹) *ᵥ y)
     generalize 𝐐[H, _] _ _ = A at k k2 z0

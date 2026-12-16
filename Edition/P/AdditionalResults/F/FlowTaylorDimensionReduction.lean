@@ -118,7 +118,7 @@ noncomputable def signedDifferentialTestFamily {μ : Type} (v : ι → hasGraphS
 theorem taylor_remainder_along_curve_le (hA : ThetaAlgebraicityFromTorsion) (hL : InteriorTaylorBounds) {μ : Type} {G : μ → hasGraphSizeBound ι} {ε : μ → Bool} {R ρ η a b : ℝ} {κ : ℕ} {j : μ}
     (hs : s = coordWeight v (G j)) (scaleChain : Condition s) (hN : ∀ l i, Condition (iteratedDerivNumer v s (G l) i)) (r2 : ρ ≤ 1 / 2) {Λ : Finset ℝ}
     (hΛ : ∀ l ≤ 1, ∃ hRNonneg9 ∈ Λ, hRNonneg9 = 0 ∧ l ≤ ρ ^ (κ + 1) ∨ (0 < hRNonneg9 ∧ l ≤ hRNonneg9 * (1 + ρ)) ∧ hRNonneg9 ≤ l) {γ : ℝ → ι → ℝ}
-    (ha : a < 0) (hb : 0 < b) (tr : shift_invariant_of_le v s γ a b) (hη : 0 < η)
+    (ha : a < 0) (hb : 0 < b) (tr : IsIntegralCurve v s γ a b) (hη : 0 < η)
     (h1 : ∀ t ∈ Ioo a b, ∀ k, η < signedDifferentialTestFamily v s G ε R (κ + 2) k (γ t)) :
     ∃ σ ∈ ({1, -1} : Finset ℝ), ∃ hRNonneg9 ∈ Λ, ∃ (u t θ : ℝ), (u = a ∨ u = b) ∧ 0 ≤ hRNonneg9 ∧ |θ| ≤ 1 ∧ s (γ t) ≠ 0 ∧
       G j (γ t) - G j (γ u) + σ * hRNonneg9 = 0 ∧ (∀ g, Condition g → coordWeight v g = 0 → g (γ u) = g (γ 0) ∧ g (γ t) = g (γ 0)) ∧

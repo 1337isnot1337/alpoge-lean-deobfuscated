@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.ModPFrobenius.P
 open PureShimura2.MatrixGroup Matrix
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion queryKey criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion queryKey ratMatrixToComplex)
 variable {Fs : ℕ → ℕ} {depth4 : Scheme2}
 
 theorem spans_theta_sections_of_level {D : Datum2} {𝔱 : RationalSubspace D.n} {C : D.ThetaFamilyData} {M : ℕ} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} (hOne7 : One D 𝔱) (hM : 0 < M)

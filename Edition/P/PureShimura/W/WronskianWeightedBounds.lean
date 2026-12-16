@@ -35,7 +35,7 @@ lemma interval_power_estimate {a t x g E V C C' X X' : ℝ} {τ k e₀ e e' : �
     _ = _ := by ring
 variable (θ g P σ T c₁) in
 def firstStageValue (n : ℕ) (z : smallCols s → smallCols c.N) (w : smallCols s) : ℂ :=
-  θ (c.pt (z w)) c₁ * (∏ j ∈ T, θ (c.pt (z w)) j) ^ 2 * local_constancy_of_analytic_ring (standard_statement s) (combinedEvalFamily c g P σ z) w ^ n
+  θ (c.pt (z w)) c₁ * (∏ j ∈ T, θ (c.pt (z w)) j) ^ 2 * generalizedWronskian (standard_statement s) (combinedEvalFamily c g P σ z) w ^ n
 variable (θ 𝒯 k) in
 def thetaGrowthWeight (n : ℕ) (y : Vec2 D.n ℝ) : ℝ := thetaMonomialSum D θ 𝒯 y * (1 + ‖θ y‖ ^ 2 * blockMinGram D y ^ k) ^ n
 lemma weightFactor_nonneg (n : ℕ) : 0 ≤ thetaGrowthWeight θ 𝒯 k n y := mul_nonneg Lower.normalizedSize_nonneg (by unfold EntrywiseAnalyticAt.blockMinGram; positivity)
@@ -65,7 +65,7 @@ def boundedAlgField (F : (smallCols s → smallCols c.N) → smallCols s → ℂ
 lemma firstStage_bounded (wronskian_frame_change : WronskianDeterminant) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (cn : ProjectiveThetaImageInvariance) (chart_translation_jacobian : ChartTranslationJacobian) (aevalTower_aeval_scaled : GrowthStatement) (b : D.Base 3 θ 𝒯) (coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => θ y i)
     (hp : p ∈ D.X) (hT : T ∈ 𝒯) {C : ℝ} {e : ℕ} (tb : ∀ y ∈ W, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ p = y ∧ ∀ z w A (x : ℝ),
       AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ W) → 1 ≤ x →
-      (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)
+      (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖generalizedWronskian A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)
     (e₀ : ℕ) : ∃ (n q m e' : ℕ) (C₀ : ℝ), 0 < q ∧ 0 ≤ C₀ ∧
       boundedAlgField θ i c₁ W (firstStageValue θ g P σ T c₁ n) q m e' fun y => C₀ * thetaGrowthWeight θ 𝒯 k (1 + 2 * T.card) y * blockMinGram D y ^ e₀ := by
   obtain ⟨m, hm⟩ := wronskian_frame_change s i
@@ -94,7 +94,7 @@ lemma firstStage_bounded (wronskian_frame_change : WronskianDeterminant) (hFinMo
     (hCnSpec _ (pt_mem_of_mem_domain h)).1.le (hCnSpec _ (pt_mem_of_mem_domain h)).2.1 Lower.normalizedSize_nonneg (zero_le_one.trans x1) (zero_le_one.trans hxMem)
     (tb z w A x' a hAnalytic41 (c.bij.1 _ h).2.symm v hxMem hxEq) rowSchedule
   refine (Eq.trans_le ?_ this).trans_eq (by unfold thetaGrowthWeight; change _ * (thetaMonomialSum D θ 𝒯 _ * _) * _ = _; ring)
-  rw [← norm_pow, ← norm_pow, ← norm_mul, ← norm_mul, show local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w = _ from e1, firstStageValue, mul_pow, ← pow_mul]
+  rw [← norm_pow, ← norm_pow, ← norm_mul, ← norm_mul, show generalizedWronskian A (combinedEvalFamily c g P σ z) w = _ from e1, firstStageValue, mul_pow, ← pow_mul]
   congr 1; ring
 
 variable {C : D.ThetaFamilyData} {M a : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ} {c₀ : Fin (C.r M)}

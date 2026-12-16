@@ -85,7 +85,7 @@ theorem connection_action_at_index {W : Type*} [AddCommGroup W] [Module ℚ W] (
 theorem cell_closure_pull_eq_map {A : ArithmeticModel} (E : IntegralSupportData A k) (node : Fin k → ℤ) (hg : ∀ v, E.mappedLift v = shear6 (node v))
     {R : ℕ} (hR : ∀ v, E.R v = R) {n : ℕ} (hn : n < 2 * R * k) :
     ZeroEstimates.cellClosure n (ArithmeticModel.perm_matrix (reversedIndexEquiv R) (pull node R (stackedShiftedSteps E.z R))) =
-      (E.product_le_sections (2 * R * k - 1 - n + 1)).map (evalRow ((1 : ℚ), 0) (2 * R * k - 1 - n + 1)) := by
+      (E.sectionSubmodule (2 * R * k - 1 - n + 1)).map (evalRow ((1 : ℚ), 0) (2 * R * k - 1 - n + 1)) := by
   obtain ⟨d, hd⟩ : ∃ d, 2 * R * k - 1 - n = d := ⟨_, rfl⟩
   rw [hd]
   have hDLtTwoRK : d < 2 * R * k := by omega
@@ -118,7 +118,7 @@ theorem cell_closure_pull_eq_map {A : ArithmeticModel} (E : IntegralSupportData 
       funext m
       have hm : (m : ℕ) ≤ d := Nat.lt_succ_iff.1 m.isLt
       simp [y, hm]
-    have hy : y ∈ (E.product_le_sections (2 * R * k)).1 := (mem_jetFiltration_iff_truncated E node hg hR hDLtTwoRK y hyv).2 (hRestrictEq ▸ hy')
+    have hy : y ∈ (E.sectionSubmodule (2 * R * k)).1 := (mem_jetFiltration_iff_truncated E node hg hR hDLtTwoRK y hyv).2 (hRestrictEq ▸ hy')
     obtain ⟨x, hxB, hxv⟩ := exists_preimage_connection node y d hyv
     refine ⟨act2 A.M.W (equivMatrix ℚ (reversedIndexEquiv R)) x,
       SubmoduleModel.Sub.mem_map2.2 ⟨x, by rw [hP, SubmoduleModel.Sub.mem_comap2, hxB]; exact hy, rfl⟩, fun j hj => ?_, ?_⟩

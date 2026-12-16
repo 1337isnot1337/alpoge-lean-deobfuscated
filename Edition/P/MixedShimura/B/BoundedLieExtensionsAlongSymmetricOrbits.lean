@@ -40,7 +40,7 @@ theorem translation_lie_size_le (l : auxiliaryForms) (g : ℕ) {𝔲 : Sub r} {N
     exact c
 
 theorem exists_bounded_lie_for_orbit (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S ∈ 𝔲, S.IsSymm) {N₀ : ℕ} (hs : SpannedByBounded 𝔲 N₀) : ∀ (𝔥 : Lie (g + r)) T₀ N, IsAdmissibleExtension 𝔥 T₀ → SizeAtMost2 𝔥 N →
-    ∃ hPrime7, SizeAtMost2 hPrime7 (N + N₀) ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension hPrime7 T ↔ ∃ T' ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 T' := by
+    ∃ hPrime7, SizeAtMost2 hPrime7 (N + N₀) ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension hPrime7 T ↔ ∃ T' ∈ lieLocus (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 T' := by
   obtain ⟨a1, -, a3, -⟩ := l.hML2 g r
   obtain ⟨γ₀, hGammaZero, g1⟩ := translation_lie_size_le l g hs
   have ce : ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∀ A ∈ modular_uniform_below_budget g 𝔲, intToRat γ.1 * A * intToRat γ⁻¹.1 = A := fun γ h A hA => by
@@ -103,7 +103,7 @@ theorem exists_bounded_lie_for_orbit (G : GeometricAndArithmeticHypotheses) (l :
 
 theorem exists_bounded_lie_for_product_orbit (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S ∈ 𝔲, S.IsSymm) {N₀ : ℕ} (hn : SpannedByBounded 𝔲 N₀) (g₁ r₁ : ℕ) :
     ∀ (𝔥 : Lie ((g₁ + g) + (r₁ + r))) X N, IsAdmissibleExtension 𝔥 X → SizeAtMost2 𝔥 N → ∃ hPrime7, SizeAtMost2 hPrime7 (N + N₀) ∧ ∀ s ∈ siegelBlockMatrices g₁ r₁, ∀ T ∈ siegelBlockMatrices g r,
-      IsAdmissibleExtension hPrime7 (reindexedBlockDiagonal s T) ↔ ∃ T' ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T') := by
+      IsAdmissibleExtension hPrime7 (reindexedBlockDiagonal s T) ↔ ∃ T' ∈ lieLocus (modular_uniform_below_budget g 𝔲) T, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T') := by
   have hu' : ∀ S ∈ 𝔲.map (lowerRightBlockLinearMap ℚ r₁ r), S.IsSymm := by
     rintro _ ⟨S, h, rfl⟩
     exact (IsSymm.fromBlocks isSymm_zero transpose_zero (hu S h)).submatrix _
@@ -143,8 +143,8 @@ theorem exists_transformed_degree_four_mul (G : GeometricAndArithmeticHypotheses
   generalize 4 * M = e at h1 e0 ⊢
   have t := MixedShimura2.N.slotDegree (fun _ : UpperIndex r => π) e
   refine ⟨⟨_, _, fun i => (t _).1.trans ((congrArg _ (Z.deg i)).trans (t _).1.symm), fun S hS a => Z.ind S hS fun i =>
-    ⟨Z.deg i, fun S' b => mul_left_cancel₀ (Nat.cast_ne_zero.2 e0.ne') (((t _).2.1 fun o => mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S' *ᵥ mul_vec_eq_of_cm_fixed_torsion o).symm.trans
-      (((a i).2 S' b).trans ((t _).2.1 fun o => mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S' *ᵥ mul_vec_eq_of_cm_fixed_torsion o)))⟩⟩, fun i => (t _).1, fun δ hδ T ⟨⟨a, b⟩, c⟩ => ?_⟩
+    ⟨Z.deg i, fun S' b => mul_left_cancel₀ (Nat.cast_ne_zero.2 e0.ne') (((t _).2.1 fun o => pairIndicator o ⬝ᵥ S' *ᵥ pairIndicator o).symm.trans
+      (((a i).2 S' b).trans ((t _).2.1 fun o => pairIndicator o ⬝ᵥ S' *ᵥ pairIndicator o)))⟩⟩, fun i => (t _).1, fun δ hδ T ⟨⟨a, b⟩, c⟩ => ?_⟩
   obtain ⟨d1, d2⟩ := (blockSumEmbedding.mem δ).1 hδ
   obtain ⟨u, -, d3⟩ := d2 T a
   obtain ⟨s, -, hsEq⟩ := h2 _ (arithmeticAction_mem_of_terms G l d1 a)

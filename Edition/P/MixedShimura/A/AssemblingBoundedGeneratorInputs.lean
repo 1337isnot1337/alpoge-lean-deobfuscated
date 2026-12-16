@@ -11,7 +11,7 @@ noncomputable section
 section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -60,7 +60,7 @@ theorem bounded_generators_of_ext : Ext → SymmetricOrthogonalProjectorBounds �
   obtain ⟨n₁, -, v1, hNOneSpec⟩ := group_action_mem_and_coordinates E (one_mem _) p hs mm.tgt
   have hTransport10 := (hShiftCompat g r _ (group_condition_of_symplectic_and_symm E (one_mem _) p hs)).2.2.1 ⊥ T' mm.tgt
   rw [show toR (1 : MatrixFamily g ℚ) = 1 from Special2.G.cast_one6, Matrix.one_mul] at v1 hNOneSpec
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 p s) T' = T₁ at hw n₁ v1 hNOneSpec hTransport10
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 p s) T' = T₁ at hw n₁ v1 hNOneSpec hTransport10
   have a₁ := ((hShiftAux g r).2.2 T₁ n₁).1
   obtain ⟨t₁, le₁, e₁, -⟩ := (hShiftSpec g r T₁ n₁).2.2.1 _ a₁.2.1 (LieSubalgebra.le_normalizer _ hw)
   obtain ⟨-, hWitness, hss⟩ := ((hShiftSpec g r T₁ n₁).2.1 _ _ _ t₁).1.1 (by rw [← e₁ hw]; exact a₁)
@@ -150,7 +150,7 @@ end
 section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast cast_mul5 cast_smul3 cast_sub2 cast_J lieOfPredicate commutator_mem scaledPairSpan HasBoundedIntegralEntries IsStrictHullCandidate Frame2 leftMulLinearMap rightMulLinearMap bounded_integral_entries_symplectic_form)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -178,7 +178,7 @@ theorem bounded_product_decomposition_of_criterion (extInput : WeaklySpecialLatt
     (HasBoundedIntegralEntries.up (show HasBoundedIntegralEntries ((N ^ 2 + 2) ^ cS) _ from ⟨A, hASpec, eA⟩) (by rw [pow_one]; omega)) (by omega) (by omega)
     (by rw [pow_one]; omega)
   have p := group_condition_of_symplectic_and_symm E s (0 : MixedShimura2.IsPowerProductForm _ r ℚ) isSymm_zero
-  refine ⟨k, g₁, P ^ 9 + 2 * P * P * (2 * N * N), rfl, Nat.pos_of_ne_zero fun z => e0 ?_, ?_, group_compatibility_of_lifts α 0 0 * β * intToRat γ.1,
+  refine ⟨k, g₁, P ^ 9 + 2 * P * P * (2 * N * N), rfl, Nat.pos_of_ne_zero fun z => e0 ?_, ?_, jacobiBlockMatrix α 0 0 * β * intToRat γ.1,
     _, T₀, m₀, T₁, m₁, kOne, B₁, _, matrix_condition_mul (matrix_condition_mul p pβ) (F.matrix_condition_of_fixes_low_vectors hγ),
     ((denom_unipotent_lift ⟨hDSpec, A, eA⟩ (denom_zero2 hDSpec) (denom_zero2 hDSpec)).mul hBetaSpec).mul (Lower2.int γ.1), ?_, ?_, isBoundedSplitData_mono t (Nat.le_add_right _ _), r1⟩
   · subst z
@@ -203,7 +203,7 @@ end
 section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra

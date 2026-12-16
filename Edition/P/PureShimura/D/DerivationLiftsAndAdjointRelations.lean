@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.hInitialBound3
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 
 theorem change_support_weight_bound {n l m : ℕ} {H : Transfer4.WeightedLieData n l} {μ} {A : Type} [CommRing A] (G : LatticeModel.TriBits.TaggedIndex H μ A) {Γ c Γ' c' X : SquareMatrix n A} {q r t : A} {u v : Fin m → A}
     {Y : Fin m → Vec2 n A} (lw : Fin m → Fin n) (hl : ∀ j, H.wt (lw j) ⬝ᵥ μ < 0) (hsCompat : IsUnit (of fun i j => Y i (lw j)).det)

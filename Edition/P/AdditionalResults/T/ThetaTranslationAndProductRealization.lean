@@ -93,8 +93,8 @@ omit [Fintype n] [DecidableEq n] in
 theorem withTensor_ratTorsionRep2 {m : ℕ} (b : LayeredIndex n m) : withTensor (hpq2 b) = point2 b := by ext <;> simp [withTensor, hpq2, point2]
 
 theorem level_two_eval_eq_theta_translate (k : ArithmeticThetaValues e Ω c E θ) (a : RatCharSpace n) (b : LayeredIndex n 2) :
-    Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 2 Ω (withTensor ((2 : ℚ)⁻¹ • a)) b = c * e (algebraicThetaTranslate E θ (hpq2 b) a) := by
-  rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← withTensor_nsmul, ← withTensor_ratTorsionRep2, theta_translate_eq_algebraic k, two_nsmul, ← add_smul]
+    Transcendence.K.scaledTranslatedThetaChar 2 Ω (withTensor ((2 : ℚ)⁻¹ • a)) b = c * e (algebraicThetaTranslate E θ (hpq2 b) a) := by
+  rw [Transcendence.K.scaledTranslatedThetaChar, ← withTensor_nsmul, ← withTensor_ratTorsionRep2, theta_translate_eq_algebraic k, two_nsmul, ← add_smul]
   norm_num
 
 theorem exists_nonzero_half_translate (k : ArithmeticThetaValues e Ω c E θ) (a : RatCharSpace n) : ∃ b : LayeredIndex n 2, c * e (algebraicThetaTranslate E θ (hpq2 b) a) ≠ 0 :=

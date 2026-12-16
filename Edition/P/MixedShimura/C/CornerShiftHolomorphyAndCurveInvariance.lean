@@ -25,7 +25,7 @@ theorem holomorphic_of_corner_shift {T U : ℂ → CoordinateFamily (g + r)} (hT
   exact fun t h => (analyticAt_pi_iff.1 (analyticAt_pi_iff.1 ((h1 t h).comp_of_eq (analyticOn_of_admissible_disc hT t h) rfl) i)
     j).differentiableAt.differentiableWithinAt
 theorem corner_span_le_tangentImage (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S ∈ 𝔲, S.IsSymm) {p : CoordinateFamily (g + r)} (hp : p ∈ siegelBlockMatrices g r) :
-    (baseChangeSubmodule ℂ 𝔲).map (lowerRightBlockLinearMap ℂ g r) ≤ eval_smul_of_homogeneous (modular_uniform_below_budget g 𝔲) p := by
+    (baseChangeSubmodule ℂ 𝔲).map (lowerRightBlockLinearMap ℂ g r) ≤ lieTangentSubspace (modular_uniform_below_budget g 𝔲) p := by
   rintro _ ⟨S, d1, rfl⟩
   obtain ⟨-, m1, -, hUSpec⟩ := ((l.hMatrixInput g r).2.2 p hp).2.2.2.2.2 𝔲 hu
   obtain ⟨𝒬, hDefinable, hCover⟩ := l.projector g r _ _ m1
@@ -55,14 +55,14 @@ theorem curve_invariance_of_inputs (G : GeometricAndArithmeticHypotheses) (l : a
   rw [e0] at hp hIterates t2 ⊢
   have m := fun T h => ((l.hMatrixInput g r).2.2 T h).2.2.2.2.2 𝔲 D.symm
   obtain ⟨U, hUDef6⟩ : ∃ U : ℂ → CoordinateFamily (g + r), ∀ t, U t = T t + idempotent_combination_mul g (Matrix.of (S (T t))) := ⟨_, fun _ => rfl⟩
-  have a1 : ∀ t ∈ ball (0 : ℂ) 1, U t ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (T t) := fun t h => (m _ (hT.2 t h)).2.2.2.ge ⟨_, (r1 t h).2.2.1, hUDef6 t⟩
+  have a1 : ∀ t ∈ ball (0 : ℂ) 1, U t ∈ lieLocus (modular_uniform_below_budget g 𝔲) (T t) := fun t h => (m _ (hT.2 t h)).2.2.2.ge ⟨_, (r1 t h).2.2.1, hUDef6 t⟩
   have a3 := holomorphic_of_corner_shift hT (fun t h => (r1 t h).2.1) hUDef6
   have hAOneZero := a1 0 z0
   have w := fun T T' h h' => ((l.hPartitionInput g r _ T (m T h).2.1).2.1 T' h').2.1
   have hV' := ((((b.hBoundInput3 g r M c 𝒯 hg 𝔲 D).2.1 ⊤).2.1 V).1 hV).2
   refine ((aevalTower_aeval_scaled r 𝔲 D V hV _ hp).1 _ hAOneZero.1 ((D.sep _ hp _ hAOneZero.1).2 (mem_orbit_hull _ hAOneZero))).2 (ju r 𝔲 D V Z U hV
     ⟨a3, fun t h => (a1 t h).1⟩ (hIterates hAOneZero) (fun t h => ⟨hV' _ (r1 t h).1 (a1 t h), by rw [hUDef6]; exact (r1 t h).2.2.2⟩) ?_
-      fun 𝔩 hScaledLe hCapacityLe => transcendence_bound_add_finrank G hT.1 a3 (r2 _ h2) (U := eval_smul_of_homogeneous (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0)) fun Δ h => ?_)
+      fun 𝔩 hScaledLe hCapacityLe => transcendence_bound_add_finrank G hT.1 a3 (r2 _ h2) (U := lieTangentSubspace (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0)) fun Δ h => ?_)
   · by_contra! h
     refine t2 (hTSpec _ _ (m _ hp).2.1 (fun t ht => ?_) t₀ t1)
     rw [← w _ _ hp hAOneZero, ← h t ht, w _ _ (hT.2 t ht) (a1 t ht)]

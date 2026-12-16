@@ -32,8 +32,8 @@ theorem invFunOn_chart_line (ch : FunctionalTranscendence.ThetaCoordinateChange 
   rw [← (ch.bij.2 x hx.1).2.1, h2]
 
 theorem directional_deriv_eq_chart_line (ch : FunctionalTranscendence.ThetaCoordinateChange D) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (w : Fin ch.N → ℂ) (f : Vec2 D.n ℝ → ℂ) :
-    W.posDef_succ_smul_sub_of_form_le D (ch.B *ᵥ w) f y = deriv (fun s : ℂ => f (ch.pt (ch.cd y + s • w))) 0 := by
-  unfold W.posDef_succ_smul_sub_of_form_le
+    W.directionalDeriv D (ch.B *ᵥ w) f y = deriv (fun s : ℂ => f (ch.pt (ch.cd y + s • w))) 0 := by
+  unfold W.directionalDeriv
   apply Filter.EventuallyEq.deriv_eq
   have hc : ContinuousAt (fun s : ℂ => ch.cd y + s • w) 0 := by fun_prop
   have h0 : ch.Ω ∈ 𝓝 ((fun s : ℂ => ch.cd y + s • w) 0) := by
@@ -50,7 +50,7 @@ theorem deriv_line_eq_fderiv3 {N : ℕ} {F : (Fin N → ℂ) → ℂ} {u : Fin N
 
 theorem directional_deriv_eq_fderiv_chart (ch : FunctionalTranscendence.ThetaCoordinateChange D) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (w : Fin ch.N → ℂ) {f : Vec2 D.n ℝ → ℂ}
     (hf : DifferentiableAt ℂ (fun v => f (ch.pt v)) (ch.cd y)) :
-    W.posDef_succ_smul_sub_of_form_le D (ch.B *ᵥ w) f y = fderiv ℂ (fun v => f (ch.pt v)) (ch.cd y) w := by
+    W.directionalDeriv D (ch.B *ᵥ w) f y = fderiv ℂ (fun v => f (ch.pt v)) (ch.cd y) w := by
   rw [directional_deriv_eq_chart_line ch hy]; exact deriv_line_eq_fderiv3 hf w
 
 theorem exists_chart_preimages (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β) :
@@ -59,15 +59,15 @@ theorem exists_chart_preimages (ch : FunctionalTranscendence.ThetaCoordinateChan
 
 theorem directional_deriv_holomorphic_leibniz (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ}
     (hβ : W.ExpansionTermIndex D β) (a : Fin (W.domainComplexDimension D)) (f g : Vec2 D.n ℝ → ℂ) (κ : ℂ) (hf : D.IsHolomorphicAtIdentity f) (hg : D.IsHolomorphicAtIdentity g) :
-    D.IsHolomorphicAtIdentity (W.posDef_succ_smul_sub_of_form_le D (β a) f) ∧ ∀ y ∈ D.X, W.posDef_succ_smul_sub_of_form_le D (β a) (f * g) y = f y * W.posDef_succ_smul_sub_of_form_le D (β a) g y + g y * W.posDef_succ_smul_sub_of_form_le D (β a) f y ∧
-      ∀ u, Set.EqOn u (κ • f + g) D.X → W.posDef_succ_smul_sub_of_form_le D (β a) u y = κ * W.posDef_succ_smul_sub_of_form_le D (β a) f y + W.posDef_succ_smul_sub_of_form_le D (β a) g y := by
+    D.IsHolomorphicAtIdentity (W.directionalDeriv D (β a) f) ∧ ∀ y ∈ D.X, W.directionalDeriv D (β a) (f * g) y = f y * W.directionalDeriv D (β a) g y + g y * W.directionalDeriv D (β a) f y ∧
+      ∀ u, Set.EqOn u (κ • f + g) D.X → W.directionalDeriv D (β a) u y = κ * W.directionalDeriv D (β a) f y + W.directionalDeriv D (β a) g y := by
   obtain ⟨ω, hω⟩ := exists_chart_preimages ch hc ce hβ
   have hfHolo := (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums f).1 hf
   have hgHolo := (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums g).1 hg
   rw [← hω a]
   refine ⟨(FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums _).2 ?_, fun y hy => ⟨?_, fun u hu => ?_⟩⟩
   · have e : Set.EqOn (fun v => fderiv ℂ (fun v => f (ch.pt v)) v (ω a))
-        (fun v => W.posDef_succ_smul_sub_of_form_le D (ch.B *ᵥ ω a) f (ch.pt v)) ch.Ω := fun v hWitness => by
+        (fun v => W.directionalDeriv D (ch.B *ᵥ ω a) f (ch.pt v)) ch.Ω := fun v hWitness => by
       have hv' := ch.bij.1 v hWitness
       dsimp only
       rw [directional_deriv_eq_fderiv_chart ch hv'.1 (ω a) (by rw [hv'.2]; exact (hfHolo v hWitness).differentiableAt), hv'.2]
@@ -241,8 +241,8 @@ theorem wronskian_det_isAutomorphic (ch : FunctionalTranscendence.ThetaCoordinat
     {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β) (Γ : Subgroup (IntGL D.n)) (hΓ : Γ ≤ D.level2 3) (w k : ℕ)
     (s : Vec2 D.n ℝ → Fin (W.domainComplexDimension D + 1) → ℂ) (f : Vec2 D.n ℝ → ℂ) (i : Fin (W.domainComplexDimension D + 1))
     (hs : ∀ j, GeometricPointStabilizers.isAutomorphicOfWeight D Γ w (s · j)) (hf : GeometricPointStabilizers.isAutomorphicOfWeight D Γ (w * k) f) :
-    GeometricPointStabilizers.isAutomorphicOfWeight D Γ (w * (k + W.domainComplexDimension D) + 1) (fun y => ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) y :
-      Fin (W.domainComplexDimension D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) f y)).det) := by
+    GeometricPointStabilizers.isAutomorphicOfWeight D Γ (w * (k + W.domainComplexDimension D) + 1) (fun y => ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.directionalDeriv D (β a) (s · j) y :
+      Fin (W.domainComplexDimension D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.directionalDeriv D (β a) f y)).det) := by
   obtain ⟨ω, hω⟩ := exists_chart_preimages ch hc ce hβ
   let G : Fin (W.domainComplexDimension D + 1) → (Fin ch.N → ℂ) → ℂ := fun r u => if r = i then f (ch.pt u) else s (ch.pt u) r
   let X : Fin (W.domainComplexDimension D + 1) → (Fin ch.N → ℂ) → ℂ := fun r u => if r = i then (k : ℂ) * G r u else G r u
@@ -252,8 +252,8 @@ theorem wronskian_det_isAutomorphic (ch : FunctionalTranscendence.ThetaCoordinat
     by_cases h : r = i
     · subst h; rw [hGi]; exact (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums _).1 hf.1.1
     · rw [hGOther r h]; exact (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums (s · r)).1 (hs r).1.1
-  have hDetEval : ∀ y ∈ D.X, ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) y :
-      Fin (W.domainComplexDimension D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) f y)).det =
+  have hDetEval : ∀ y ∈ D.X, ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.directionalDeriv D (β a) (s · j) y :
+      Fin (W.domainComplexDimension D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.directionalDeriv D (β a) f y)).det =
       (of fun r => Fin.cons (X r (ch.cd y)) fun a => fderiv ℂ (G r) (ch.cd y) (ω a) :
         Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ).det := by
     intro y hy

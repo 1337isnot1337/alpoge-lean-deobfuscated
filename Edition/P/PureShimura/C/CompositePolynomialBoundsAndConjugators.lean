@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.GradientModel
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Lie (isAutomorphismMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : TaggedSlotIndex} {E : Frame2 s D} {q c : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ} {Z a z : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l}
   {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
@@ -37,7 +37,7 @@ theorem exists_algebraic_conjugator_of_diag {S : Scheme2} (joint_consequence_of_
     (g : normProduct.GlobalChartModel (S.C D) s.s K N) (fd : FiniteDimensional ℚ K) (c₁ : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition D).conj2 ((PureShimuraBounds2.Y.Condition s).conj2 ((PureShimuraBounds2.QuantitativeReduction.paddedTensor S D).conj2 ((PureShimuraBounds2.Y.Condition g).conj2 (PureShimuraBounds2.Y.Condition c₁))))) (PureShimuraBounds2.Y.affineLineGrading 2) PureShimuraBounds2.Y.Condition fun (c₂ : ℕ) => ∀ ξ y (E : Frame2 s D) k η U t Λ
     (q c : SquareMatrix s.s.N ℂ) (B n : ℕ) θ (X : ℝ),
     g.On2 ξ y E → (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsAdaptedChartData s U t y Λ (q * E) → D.PrimePowerOrbitLocalSpec U B → isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q →
-    IsBoundedIsogeny D D n θ → translateWitt θ y = y → E * criterion_of_coordinate_denominators θ = c * E → Module.finrank ℚ k + η + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
+    IsBoundedIsogeny D D n θ → translateWitt θ y = y → E * ratMatrixToComplex θ = c * E → Module.finrank ℚ k + η + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
     ∃ W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ), ActiveKeysBounded s.H s.μ ⊤ W ∧ ActiveKeysBounded s.H s.μ ⊤ W' ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
       (∀ i, (W i).constantCoeff = 0) ∧ Function.Injective (of fun a k => coeff (Finsupp.single k 1) (Z a)).mulVec ∧
       isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) ∧ isWeightTriangular s.H s.μ (ex s.H (-W') * c.map MvPowerSeries.C * ex s.H W) ∧

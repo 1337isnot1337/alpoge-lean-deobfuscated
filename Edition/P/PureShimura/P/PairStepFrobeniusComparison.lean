@@ -18,7 +18,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A MvPowerSeries IsLocalRing
 open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10 inv_map pScaling_map)
 open Witness hiding lattice_automorphism_top
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p N M L : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {P Q U U' : CoordinateFamily e} {h : SquareMatrix e.s.N e.K} {r : IsRegularCoweight e.toLoc}
   {G k k' : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)} {c c' : GaussianRayAgreement e.w 𝒞 e.s 3} {y : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {F F' : EnvironmentMatrix e}
 variable (E : StructuralHypotheses e) (hOrderAux : PowerSeriesLiftProperties) {frobenius_power_series_extension : FrobeniusDeformationUnique} (hLocal42 : locAtZero frobenius_power_series_extension e.toLoc) {fdDatum : OverCompatibility} (fd : envAtZero fdDatum e)
@@ -58,7 +58,7 @@ theorem pair_step_height_relation {rcDatum : PairWitnessIntegral} (rc : envAtZer
     (n : AsympMonotone (Ideal.span {s}) (e.ι.comp constantCoeff) (ev.comp i)) (n' : ev π ∈ Ideal.span {s}) (hPU : IntegralChangeOfBasis P U) (rulesUPrime : IntegralChangeOfBasis Q U')
     (localDataAux : U.a ∈ levelCongruenceSet D p 3) (hSecondInput3 : U'.a ∈ levelCongruenceSet D p 3) (o : c.On2 (ev.comp (i.comp f)) U.y F) (o' : c'.On2 (ev.comp x) U'.y F') :
     ∃ α, IsBoundedIsogeny D D (p ^ (2 * N)) α ∧ U'.y = translateWitt α U.y ∧ congruentModAwayFromP (3 * M ^ 2) (auxWidth p α * U.a) U'.a ∧
-      (p : ℂ) ^ (2 * N) • (F' * criterion_of_coordinate_denominators α) = intCast_mulVec_eq e ((Y * (k'⁻¹ * frobTwist r.φ₁ 𝔟.G 𝔟.Γ N * k).map i).map ev) * F := by
+      (p : ℂ) ^ (2 * N) • (F' * ratMatrixToComplex α) = intCast_mulVec_eq e ((Y * (k'⁻¹ * frobTwist r.φ₁ 𝔟.G 𝔟.Γ N * k).map i).map ev) * F := by
   have h3 := E.monic_relation_bound
   have hCoprimeSq := q.pow_left 2
   have un : ∀ {P : CoordinateFamily e} {h b}, Frame2 P h b → IsUnit h.det := fun {_ h _} ⟨k, _, _, w⟩ => isUnit_of_mul_isUnit_left (det_mul h k ▸ hEq10 w.1)

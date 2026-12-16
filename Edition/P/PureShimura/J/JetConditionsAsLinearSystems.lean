@@ -50,7 +50,7 @@ end
 
 variable (s : TaggedSlotIndex) {d : ℕ}
 def BoxTagIndex (W : Vec2 s.s.N (FormalCoordinateData d ℂ)) (a : Vec2 s.s.N ℂ) (c : Fin d → FormalCoordinateData d ℂ) : Prop := ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 →
-  (ex s.H (-W) *ᵥ (C ∘ a)) i - ∑ j, c j * posDef_succ_smul_sub_of_form_le j (W i) ∈ varIdeal (Fin d) ℂ ^ 3
+  (ex s.H (-W) *ᵥ (C ∘ a)) i - ∑ j, c j * partialDeriv j (W i) ∈ varIdeal (Fin d) ℂ ^ 3
 theorem tagged_index_complex : TaggedIndex s.H s.μ ℂ := (tagged_index_rat s).map (algebraMap ℚ ℂ)
 variable {s} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {q : SquareMatrix s.s.N ℂ} {W Z : Vec2 s.s.N (FormalCoordinateData d ℂ)} {a b : Vec2 s.s.N ℂ} {c : Fin d → FormalCoordinateData d ℂ}
 theorem activeKeysBounded_of_support {A B : Type} [CommRing A] [CommRing B] {u : Vec2 s.s.N A} {v : Vec2 s.s.N B} (h : ActiveKeysBounded s.H s.μ Λ u)
@@ -65,15 +65,15 @@ theorem jet_condition_iff_of_conjugate (hq : Lie.isAutomorphismMatrix s.H.L q) (
   obtain ⟨k, hk⟩ : ∃ k, k = ex s.H (-Z) * q.map C * ex s.H W := ⟨_, rfl⟩
   have hkBounded : isLatticeAutomorphism s.H ⊤ k := hk ▸ bounded_mul4 (bounded_mul4 (G.exp_isLatticeAutomorphism hNegZBounded) (map_ringHom2 (g := q) (Λ := ⊤) ⟨hq, fun _ _ _ => trivial⟩ C)) (G.exp_isLatticeAutomorphism hW)
   rw [← hk] at f
-  have h1 : ∀ j i, s.H.wt i ⬝ᵥ s.μ = -1 → (k *ᵥ (posDef_succ_smul_sub_of_form_le j ∘ W)) i = posDef_succ_smul_sub_of_form_le j (Z i) := fun j i w => by
-    have l1 : ActiveKeysBounded s.H s.μ ⊤ (posDef_succ_smul_sub_of_form_le j ∘ (-Z)) := activeKeysBounded_of_support hNegZBounded fun i e => (congrArg (posDef_succ_smul_sub_of_form_le j) e).trans (map_zero _)
-    have e : k.map (posDef_succ_smul_sub_of_form_le j) = ad s.H.L _ (k *ᵥ (posDef_succ_smul_sub_of_form_le j ∘ W) + posDef_succ_smul_sub_of_form_le j ∘ (-Z)) * k := by
+  have h1 : ∀ j i, s.H.wt i ⬝ᵥ s.μ = -1 → (k *ᵥ (partialDeriv j ∘ W)) i = partialDeriv j (Z i) := fun j i w => by
+    have l1 : ActiveKeysBounded s.H s.μ ⊤ (partialDeriv j ∘ (-Z)) := activeKeysBounded_of_support hNegZBounded fun i e => (congrArg (partialDeriv j) e).trans (map_zero _)
+    have e : k.map (partialDeriv j) = ad s.H.L _ (k *ᵥ (partialDeriv j ∘ W) + partialDeriv j ∘ (-Z)) * k := by
       rw [L.ad_add, add_mul, ← hkBounded.1.2, hk, matrix_derivation_mul, matrix_derivation_mul, map_derivation_eq G _ hNegZBounded l1, map_derivation_eq G _ hW (activeKeysBounded_of_support hW fun i e =>
-        (congrArg (posDef_succ_smul_sub_of_form_le j) e).trans (map_zero _)), show (q.map C).map (posDef_succ_smul_sub_of_form_le j) = 0 from Matrix.ext fun _ _ => partial_deriv_C j _,
+        (congrArg (partialDeriv j) e).trans (map_zero _)), show (q.map C).map (partialDeriv j) = 0 from Matrix.ext fun _ _ => partial_deriv_C j _,
         (G.exp_isLatticeAutomorphism hNegZBounded).1.2, G.ex_lo_eq hNegZBounded l1]
       noncomm_ring
-    have := G.weightDifference (isWeightTriangular_iff_subFamily.1 (weightLowerTriangular_of_mul_right f (bounded_det2 hkBounded).isRegular (e ▸ show isWeightTriangular s.H s.μ (k.map (posDef_succ_smul_sub_of_form_le j)) from fun a b h => (congrArg (posDef_succ_smul_sub_of_form_le j) (f a b h)).trans (map_zero _)))) i
-    refine eq_of_add_neg_eq_zero ((congrArg _ (map_neg (posDef_succ_smul_sub_of_form_le j) (Z i)).symm).trans (by_contra fun z => ?_))
+    have := G.weightDifference (isWeightTriangular_iff_subFamily.1 (weightLowerTriangular_of_mul_right f (bounded_det2 hkBounded).isRegular (e ▸ show isWeightTriangular s.H s.μ (k.map (partialDeriv j)) from fun a b h => (congrArg (partialDeriv j) (f a b h)).trans (map_zero _)))) i
+    refine eq_of_add_neg_eq_zero ((congrArg _ (map_neg (partialDeriv j) (Z i)).symm).trans (by_contra fun z => ?_))
     have : 0 ≤ s.H.wt i ⬝ᵥ s.μ := this z
     omega
   have h2 : ∀ {g : SquareMatrix _ (FormalCoordinateData d ℂ)} {v}, isWeightTriangular s.H s.μ g → (∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → v i ∈ varIdeal (Fin d) ℂ ^ 3) →
@@ -81,9 +81,9 @@ theorem jet_condition_iff_of_conjugate (hq : Lie.isAutomorphismMatrix s.H.L q) (
     have := not_lt.1 (mt (f i j) z)
     have := abs_le.1 (G.w j)
     omega)
-  let v := ex s.H (-W) *ᵥ (C ∘ a) - ∑ j, c j • (posDef_succ_smul_sub_of_form_le j ∘ W)
-  have h3 : ∀ i, v i = (ex s.H (-W) *ᵥ (C ∘ a)) i - ∑ j, c j * posDef_succ_smul_sub_of_form_le j (W i) := fun i => by simp [v]
-  have h4 : ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → (k *ᵥ v) i = (ex s.H (-Z) *ᵥ (C ∘ (q *ᵥ a))) i - ∑ j, c j * posDef_succ_smul_sub_of_form_le j (Z i) := fun i w => by
+  let v := ex s.H (-W) *ᵥ (C ∘ a) - ∑ j, c j • (partialDeriv j ∘ W)
+  have h3 : ∀ i, v i = (ex s.H (-W) *ᵥ (C ∘ a)) i - ∑ j, c j * partialDeriv j (W i) := fun i => by simp [v]
+  have h4 : ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → (k *ᵥ v) i = (ex s.H (-Z) *ᵥ (C ∘ (q *ᵥ a))) i - ∑ j, c j * partialDeriv j (Z i) := fun i w => by
     have := G.ex_neg_mul_ex hNegWBounded
     rw [neg_neg] at this
     rw [mulVec_sub, mulVec_sum, Pi.sub_apply, Finset.sum_apply]
@@ -98,22 +98,22 @@ variable (hd : negOneWeightCard s Λ = d) (hDataZ : ActiveKeysBounded s.H s.μ �
   (inj : Function.Injective (of fun a k => coeff (Finsupp.single k 1) (Z a)).mulVec)
 include hd hDataZ inj
 
-theorem height_bound_of_growth_and_placement {v : Vec2 s.s.N (FormalCoordinateData d ℂ)} (h : ActiveKeysBounded s.H s.μ Λ v) : ∃ c : Fin d → FormalCoordinateData d ℂ, ∀ i, v i = ∑ j, c j * posDef_succ_smul_sub_of_form_le j (Z i) := by
+theorem height_bound_of_growth_and_placement {v : Vec2 s.s.N (FormalCoordinateData d ℂ)} (h : ActiveKeysBounded s.H s.μ Λ v) : ∃ c : Fin d → FormalCoordinateData d ℂ, ∀ i, v i = ∑ j, c j * partialDeriv j (Z i) := by
   have e := (Finite.equivFinOfCardEq hd).symm
   have sj : ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ → ∃ a, (e a).1 = i := fun i w =>
     (e.surjective ⟨i, w⟩).imp fun _ => congrArg Subtype.val
   have z : ∀ i, ¬ (s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ) → Z i = 0 := fun i h => by_contra fun y => h (hDataZ i y)
-  have u : IsUnit (of fun a j => posDef_succ_smul_sub_of_form_le j (Z (e a).1)).det := by
+  have u : IsUnit (of fun a j => partialDeriv j (Z (e a).1)).det := by
     rw [isUnit_iff_constantCoeff, RingHom.map_det, ← isUnit_iff_isUnit_det, ← mulVec_injective_iff_isUnit,
-      show constantCoeff.mapMatrix (of fun a j => posDef_succ_smul_sub_of_form_le j (Z (e a).1)) = of fun a j => coeff (Finsupp.single j 1) (Z (e a).1) from
+      show constantCoeff.mapMatrix (of fun a j => partialDeriv j (Z (e a).1)) = of fun a j => coeff (Finsupp.single j 1) (Z (e a).1) from
         Matrix.ext fun a j => show constantCoeff (pderiv j (Z (e a).1)) = _ by simpa using coeff_pderiv (i := j) (Z (e a).1) 0]
     refine fun x y l => inj (funext fun i => ?_)
     by_cases w : s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ
     · obtain ⟨a, rfl⟩ := sj i w
       exact congrFun l a
     · simp [mulVec, dotProduct, z i w]
-  obtain ⟨c, hc⟩ : ∃ c, (of fun a j => posDef_succ_smul_sub_of_form_le j (Z (e a).1)) *ᵥ c = fun a => v (e a).1 :=
-    ⟨(of fun a j => posDef_succ_smul_sub_of_form_le j (Z (e a).1))⁻¹ *ᵥ fun a => v (e a).1, by rw [mulVec_mulVec, mul_nonsing_inv _ u, one_mulVec]⟩
+  obtain ⟨c, hc⟩ : ∃ c, (of fun a j => partialDeriv j (Z (e a).1)) *ᵥ c = fun a => v (e a).1 :=
+    ⟨(of fun a j => partialDeriv j (Z (e a).1))⁻¹ *ᵥ fun a => v (e a).1, by rw [mulVec_mulVec, mul_nonsing_inv _ u, one_mulVec]⟩
   refine ⟨c, fun i => ?_⟩
   by_cases w : s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ
   · obtain ⟨a, rfl⟩ := sj i w
@@ -126,7 +126,7 @@ theorem exp_mulVec_coord_eq_zero (hConstZero2 : ∀ i, constantCoeff (Z i) = 0) 
   have G : TaggedIndex s.H s.μ (FormalCoordinateData d ℂ) := (tagged_index_complex s).map C
   have hCYBounded : ActiveKeysBounded s.H s.μ Λ (C ∘ Y : Vec2 _ (FormalCoordinateData d ℂ)) := activeKeysBounded_of_support hY fun i e => (congrArg C e).trans (map_zero _)
   obtain ⟨c, hc⟩ := height_bound_of_growth_and_placement hd hDataZ inj (v := -(C ∘ Y)) (activeKeysBounded_of_support hCYBounded fun i => neg_eq_zero.2)
-  obtain ⟨D, hD⟩ := exists_derivation_linear_combination2 c posDef_succ_smul_sub_of_form_le
+  obtain ⟨D, hD⟩ := exists_derivation_linear_combination2 c partialDeriv
   have e : D ∘ (-Z) = C ∘ Y := funext fun i => (map_neg D _).trans (by rw [hD, ← hc]; exact neg_neg _)
   have st : ∀ b : Vec2 _ ℂ, D ((ex s.H (-Z) *ᵥ (C ∘ b)) i) = (ex s.H (-Z) *ᵥ (C ∘ (ad s.H.L ℂ Y *ᵥ b))) i := fun b => by
     have := congrFun (derivation_mulVec D (ex s.H (-Z)) (C ∘ b)) i
@@ -179,14 +179,14 @@ abbrev NegWeightIndex := {i // s.H.wt i ⬝ᵥ s.μ = -1} × extendedDegree d
 variable (W) in
 def M₁ : Matrix (NegWeightIndex s d) (Fin s.s.N) ℂ := of fun z a => coeff z.2.1 (ex s.H (-W) z.1.1 a)
 variable (W) in
-def M₂ : Matrix (NegWeightIndex s d) (Fin d × extendedDegree d) ℂ := of fun z y => coeff z.2.1 (monomial y.2.1 1 * posDef_succ_smul_sub_of_form_le y.1 (W z.1.1))
+def M₂ : Matrix (NegWeightIndex s d) (Fin d × extendedDegree d) ℂ := of fun z y => coeff z.2.1 (monomial y.2.1 1 * partialDeriv y.1 (W z.1.1))
 def componentInterval (c : Fin d × extendedDegree d → ℂ) (j : Fin d) : FormalCoordinateData d ℂ := ∑ ν : extendedDegree d, C (c (j, ν)) * monomial ν.1 1
 theorem jet_condition_iff_mul_vec_eq {c} : BoxTagIndex s W a (componentInterval c) ↔ M₁ W *ᵥ a = M₂ W *ᵥ c := by
   simp only [BoxTagIndex, mem_maxIdeal_pow_iff, funext_iff, Prod.forall, Subtype.forall, map_sub, sub_eq_zero, M₁, M₂, componentInterval, mulVec, dotProduct, of_apply,
     map_sum, Function.comp_apply, coeff_mul_C, Finset.sum_mul, mul_assoc, coeff_C_mul, Fintype.sum_prod_type, mul_comm (c _)]
 theorem exists_truncated_jet_coeffs (c : Fin d → FormalCoordinateData d ℂ) : ∃ c', ∀ (W : Vec2 s.s.N _) a, BoxTagIndex s W a c → BoxTagIndex s W a (componentInterval c') := by
   refine ⟨fun y => coeff y.2.1 (c y.1), fun W a h i w => ?_⟩
-  have := add_mem (h i w) (sum_mem (t := Finset.univ) fun j _ => Ideal.mul_mem_right (posDef_succ_smul_sub_of_form_le j (W i)) _
+  have := add_mem (h i w) (sum_mem (t := Finset.univ) fun j _ => Ideal.mul_mem_right (partialDeriv j (W i)) _
     (show c j - componentInterval (fun y => coeff y.2.1 (c y.1)) j ∈ _ from mem_maxIdeal_pow_iff.2 fun ν e => by
       rw [map_sub, componentInterval, map_sum, Finset.sum_eq_single ⟨ν, e⟩ (fun ν' _ n => by
         rw [coeff_C_mul, coeff_monomial_ne fun e => n (Subtype.ext e.symm), mul_zero]) (by simp), coeff_C_mul,

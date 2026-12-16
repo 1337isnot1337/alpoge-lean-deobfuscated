@@ -26,7 +26,7 @@ theorem Frame2.exists_bounded_affine_decomposition (F : Frame2) (hAdmissible42 :
   obtain ⟨p, d, hPdSpec, hPdRest⟩ := F.unipotent_lift_conj_and_siegel_action ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
   have tr := fun T (h : MixedShimura2.IsAdmissibleExtension 𝔮 T) => (((F.auxInput6 g r _ (F.auxInput6 g r _ p).1).2.2.2 _ _ (conj_relation_inv d hQSpec)).2.2 T h.1).2.1 h
   obtain ⟨hFirst, le, eq, -⟩ := (hAdmissible42 g r a ad.1).2.2.1 𝔩 (tr a ad).2.1 hWidthBound
-  have mem : ∀ A ∈ projection_zero_of_neg_eigenvector 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hPdSpec A v 0 (hFirst.1 A hA) ▸
+  have mem : ∀ A ∈ baseBlockLieSubalgebra 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hPdSpec A v 0 (hFirst.1 A hA) ▸
     (hQSpec _).1 (le ((((F.m1 g r).2.2.2 false _ _ _ hFirst).1 _).2 ⟨0, fun _ => rfl, A, hA, v, hWitness, 0, zero_mem _, rfl⟩))
   refine ⟨q, v₀, _, _, hqPos4, hFormulaQ, int_matrix_bound_iff.2 (by exact_mod_cast v1), hQBound, p1', hFirst.2.2.1,
     fun A hA => ⟨_, mem A hA 0 (zero_mem _), F.projection_frame _ _ _ _⟩, fun b hb => ?_, fun T h => ?_⟩
@@ -44,7 +44,7 @@ theorem cut_out_in_weight_of_bounded_data {T : CoordinateFamily (g + r)} {𝔥 �
     (e2 : εᵀ * J (Fin g) ℚ = J (Fin g) ℚ * ε) (e3 : ∀ A ∈ 𝔥, A * ε = ε * A) (hb : ∀ A ∈ 𝔥, ∀ b ∈ B, A * b ∈ B)
     (hk : 𝔨.toSubmodule = 𝔥.toSubmodule.map (leftMulLinearMap ε)) (sk : IsSymplecticLieSubalgebra 𝔨) (hBlockMem3 : ∀ b ∈ B, toSubmodule2 0 0 (ε * b) 0 ∈ specialHull (symmetricSpan r) T)
     (hMem89 : cast2 ℝ ε * hcLe2 (tau2 T) ∈ project2 𝔨) (hWitness : lowerUnit T - cast2 ℝ ((q : ℚ)⁻¹ • v₀.map Int.cast) ∈ baseChangeSubmodule ℝ B)
-    (hWidthBound : Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T) ⊆ Siegel2.scheme_bound_of_auxiliary_inputs (Siegel2.partner (tau2 T)) (tau2 T)) (hMNonneg24 : ∃ τ' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T), τ' ≠ tau2 T) :
+    (hWidthBound : Siegel2.lieLocus 𝔨 (tau2 T) ⊆ Siegel2.lieLocus (Siegel2.partner (tau2 T)) (tau2 T)) (hMNonneg24 : ∃ τ' ∈ Siegel2.lieLocus 𝔨 (tau2 T), τ' ≠ tau2 T) :
     CutOutInWeight2 (q₁ * q * ((Fintype.card (SymplecticIndex g) + 1) * (K * K))) T := by
   have k1_2 : Fintype.card (SymplecticIndex g) * (K * K) ≤ (Fintype.card (SymplecticIndex g) + 1) * (K * K) := by gcongr; omega
   have k2 : K ≤ (Fintype.card (SymplecticIndex g) + 1) * (K * K) := by nlinarith [Nat.le_mul_self K]

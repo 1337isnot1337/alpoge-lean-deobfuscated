@@ -73,8 +73,8 @@ def HeightPlaceRealization : Prop := ∀ (L : Type) [Field L] [NumberField L] (r
     logHeight β = ∑ w : InfinitePlace L, w.mult * log (w (β (a w))) + ∑ᶠ w : FinitePlace L, log (w (β (b w)))
 
 def PairwiseHeightSumBound : Prop := ∀ (L : Type) [Field L] [NumberField L] (k : ℕ) (ρ : Fin (k + 1) → L) (x x₀ : L),
-  ∑ a, ∑ b, logHeight₁ (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) + ∑ b, logHeight₁ (x₀ - exists_fourth_root_of_vanishing ρ b) +
-      (logHeight₁ x + ∑ b, logHeight₁ (x - exists_fourth_root_of_vanishing ρ b)) ≤
+  ∑ a, ∑ b, logHeight₁ (prependZero ρ a - prependZero ρ b) + ∑ b, logHeight₁ (x₀ - prependZero ρ b) +
+      (logHeight₁ x + ∑ b, logHeight₁ (x - prependZero ρ b)) ≤
     (k + 3) ^ 2 * (logHeight₁ x + logHeight₁ x₀ + rootHeightSum2 ρ + finrank ℚ L)
 
 def GapPrincipleStatement : Prop := HeightPlaceRealization → PairwiseHeightSumBound →

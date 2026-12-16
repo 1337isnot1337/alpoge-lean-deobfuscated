@@ -14,10 +14,10 @@ open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticA
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
-open Siegel2 (siegelProof bound_of_combined_polynomial_families)
+open Siegel2 (siegelProof thetaConstantAtLevel)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {κ κ' : Type} {β β' : ℝ}
 
-theorem proportional_act_of_mem_stable (hL : Siegel2.GramDeterminantBounds) {g M : ℕ} {δ : Siegel2.SubFamily g} (h : δ ∈ Siegel2.diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Siegel2.NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 τ)) := by
+theorem proportional_act_of_mem_stable (hL : Siegel2.GramDeterminantBounds) {g M : ℕ} {δ : Siegel2.SubFamily g} (h : δ ∈ Siegel2.diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Siegel2.NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M (Siegel2.act2 δ.1 τ)) := by
   obtain ⟨l1, routing_lower_bound, hBound, hSpec⟩ := hL g
   have mul : ∀ x y : Siegel2.SubFamily g, ∀ τ ∈ siegelProof g, Siegel2.act2 y.1 τ ∈ siegelProof g ∧ Siegel2.act2 (x * y).1 τ = Siegel2.act2 x.1 (Siegel2.act2 y.1 τ) :=
     fun x y τ m => by

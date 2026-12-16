@@ -143,12 +143,12 @@ theorem base_proof {p N : ℕ} (hp : p.Prime) {a : U D.n p} (h : harm D.L a.1) (
   let P₀ : (SquareMatrix D.n ℚ)ˣ := ⟨_, _, i, mul_eq_one_comm.1 i⟩
   have hMatrixSpec : Lower2 N P₀.1 := ⟨d.1, ((isUnit_iff_isUnit_det _).1 P₀.isUnit).ne_zero, P, Y', (smul_inv_smul₀ n0 _).symm,
     coe_units_inv P₀ ▸ (smul_inv_smul₀ n0 _).symm⟩
-  have ε : paired_bounds_of_height_and_growth p (N : ℚ)⁻¹ * N = 1 := by rw [← map_natCast (paired_bounds_of_height_and_growth p), ← map_mul, inv_mul_cancel₀ n0, map_one]
-  have s : ∀ A : SquareMatrix D.n ℚ, auxWidth p ((N : ℚ)⁻¹ • A) = paired_bounds_of_height_and_growth p (N : ℚ)⁻¹ • auxWidth p A := fun A => Matrix.ext fun i j => map_mul (paired_bounds_of_height_and_growth p) _ _
+  have ε : diagonalRatCastHom p (N : ℚ)⁻¹ * N = 1 := by rw [← map_natCast (diagonalRatCastHom p), ← map_mul, inv_mul_cancel₀ n0, map_one]
+  have s : ∀ A : SquareMatrix D.n ℚ, auxWidth p ((N : ℚ)⁻¹ • A) = diagonalRatCastHom p (N : ℚ)⁻¹ • auxWidth p A := fun A => Matrix.ext fun i j => map_mul (diagonalRatCastHom p) _ _
   obtain ⟨E, hE⟩ : ∃ E, auxWidth p (queryKey B) - (N : HasBoundedProjectiveCoords p) • a.1 = (N : HasBoundedProjectiveCoords p) ^ 2 • E :=
-    ⟨paired_bounds_of_height_and_growth p (N : ℚ)⁻¹ ^ 2 • _, by rw [smul_smul, ← mul_pow, mul_comm, ε, one_pow, one_smul]⟩
+    ⟨diagonalRatCastHom p (N : ℚ)⁻¹ ^ 2 • _, by rw [smul_smul, ← mul_pow, mul_comm, ε, one_pow, one_smul]⟩
   have hAllQ : ∀ q, densityProperty q 1 E := fun q => (natSmul_iff (pow_pos d.1 2)).1 (by rw [mul_one, Nat.cast_pow (α := HasBoundedProjectiveCoords p), ← hE]; exact congruentMod_iff_entry_bounds.1 hB q)
-  let φ : SquareMatrix D.n ℤ →+* SquareMatrix D.n (HasBoundedProjectiveCoords p) := (paired_bounds_of_height_and_growth p).mapMatrix.comp (Int.castRingHom ℚ).mapMatrix
+  let φ : SquareMatrix D.n ℤ →+* SquareMatrix D.n (HasBoundedProjectiveCoords p) := (diagonalRatCastHom p).mapMatrix.comp (Int.castRingHom ℚ).mapMatrix
   obtain ⟨k1_2, k2⟩ := PureShimura2.Reduction16.scaled_inverse_identities (P := φ P) (X := φ X) (Y := φ Y) (X' := φ X') (Y' := φ Y') ε a.inv_mul
     (by rw [← eq_add_of_sub_eq' hE, e1, map_add, map_mul, map_zsmul, ← Int.cast_smul_eq_zsmul (HasBoundedProjectiveCoords p), Int.cast_pow, Int.cast_natCast]; rfl)
     ((eq_add_of_sub_eq' hE).symm.trans ((congrArg φ e2).trans (map_mul φ _ _)))

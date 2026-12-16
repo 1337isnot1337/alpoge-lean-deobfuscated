@@ -164,7 +164,7 @@ theorem score_kernel_image_bound (S : h.W.M.Sub κ) (hS : h.W.Generated S) (t : 
   have key := h.deg.rationalVolume_le_of_entriesBoundedBy hw hN ht
   rw [h.reg_to_field_eq_cast_reg t, h.deg.rationalVolume_intMatrixCast hw] at key
   unfold DegreeTheory.volume3 at key
-  simp only [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.nsmul_eq_zero_of_mem_kernel] at key
+  simp only [ArithmeticModel.mapIntMatrix, ArithmeticModel.infKer] at key
   rw [← e1, ← e2, h.eqMap, Fintype.card_prod, Fintype.card_prod, ← add_mul, h.size_log_cost_mul_basis_card] at key
   unfold normalizedDegreeScore
   rw [div_sub_div_same, div_sub_div_same, ← add_div, div_le_iff₀ hd]
@@ -209,7 +209,7 @@ theorem score_comap_lower_bound (subSystem : h.W.M.Sub κ') (hGenerated9 : h.W.G
       (Fintype.card κ + 2 * Fintype.card κ') * Fintype.card h.D by ring, h.size_log_cost_mul_basis_card]
   have key := SupportReduction.adjustedDegree_comap_ge (t := reg2 h.ω t) (d := h.deg) (ν := ArithmeticModel.LocalPointData.triv h.A) hw hN ht' ∅
     (Finset.disjoint_empty_left _)
-  simp only [h.deg.adjustedDegree_triv, SupportReduction.exponent_le_vanishing_bound, Finset.sum_empty, ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.blockSum2,
+  simp only [h.deg.adjustedDegree_triv, SupportReduction.comapLogCost, Finset.sum_empty, ArithmeticModel.mapIntMatrix, ArithmeticModel.blockSum2,
     Fintype.card_prod] at key hCommutantTop
   rw [hm] at key
   push_cast at key
@@ -238,7 +238,7 @@ theorem weighted_prime_defect_sum_le (subSystem : h.W.M.Sub κ') (hGenerated9 : 
   have hDegreeNonpos := h.deg.nonpos _ (ArithmeticModel.generated_comap (intMatrixCast ℚ (reg2 h.ω t)) hw)
   have key := SupportReduction.adjustedDegree_comap_ge (t := reg2 h.ω t) (d := h.deg) (ν := ArithmeticModel.LocalPointData.triv h.A) hw hN ht' s
     (Finset.disjoint_empty_right _)
-  simp only [h.deg.adjustedDegree_triv, SupportReduction.exponent_le_vanishing_bound, ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.blockSum2, Fintype.card_prod] at key hCommutantTop
+  simp only [h.deg.adjustedDegree_triv, SupportReduction.comapLogCost, ArithmeticModel.mapIntMatrix, ArithmeticModel.blockSum2, Fintype.card_prod] at key hCommutantTop
   rw [hm] at key
   push_cast at key
   unfold normalizedDegreeScore

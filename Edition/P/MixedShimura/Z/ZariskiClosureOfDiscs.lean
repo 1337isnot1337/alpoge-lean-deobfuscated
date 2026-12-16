@@ -51,11 +51,11 @@ theorem exists_admissible_above (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S 
 theorem shrink_curve_to_eventual (l : auxiliaryForms) {T₁ : ℂ → CoordinateFamily (g + r)} (h : IsAdmissibleDisc2 T₁) {P : CoordinateFamily (g + r) → Prop} (hP : ∀ᶠ t in 𝓝 0, P (T₁ t))
     (hn : ∃ t ∈ ball (0 : ℂ) 1, T₁ t ≠ T₁ 0) : ∃ T : ℂ → CoordinateFamily (g + r), IsAdmissibleDisc2 T ∧ T₁ 0 = T 0 ∧ (∀ t ∈ ball (0 : ℂ) 1, P (T t)) ∧
       (∃ t ∈ ball (0 : ℂ) 1, T t ≠ T 0) ∧ (∀ a, HasTranscendenceDegreeAtMost a (partitionEntropy T₁) → HasTranscendenceDegreeAtMost a (partitionEntropy T)) ∧ ∀ 𝔩 p, TorsionMatrixCompatibility 𝔩 p →
-        (∀ t ∈ ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 p) → ∀ t ∈ ball (0 : ℂ) 1, T₁ t ∈ scheme_bound_of_auxiliary_inputs 𝔩 p := by
+        (∀ t ∈ ball (0 : ℂ) 1, T t ∈ lieLocus 𝔩 p) → ∀ t ∈ ball (0 : ℂ) 1, T₁ t ∈ lieLocus 𝔩 p := by
   obtain ⟨ρ, r1, r2⟩ := exists_rescaling_unit_ball_of_eventually hP
   refine ⟨fun t => T₁ (ρ * t), ⟨comp_mul_left2 h.1 fun t h => (r1 t h).2, fun t a => h.2 _ (r1 t a).2⟩, by simp, fun t a => (r1 t a).1,
     ?_, fun a b j => (b j).imp fun P c => ⟨c.1, fun t ht => c.2 _ (r1 t ht).2⟩, fun 𝔩 p a b =>
-      disc_in_special_of_eventually l h a (r2 (T₁ · ∈ scheme_bound_of_auxiliary_inputs 𝔩 p) b)⟩
+      disc_in_special_of_eventually l h a (r2 (T₁ · ∈ lieLocus 𝔩 p) b)⟩
   by_contra! a
   obtain ⟨t, t1, t2⟩ := hn
   exact t2 ((analyticOn_of_admissible_disc h).eqOn_of_preconnected_of_eventuallyEq (g := fun _ i j => T₁ 0 i j) analyticOnNhd_const
@@ -71,8 +71,8 @@ theorem curve_atypicality_holds (G : GeometricAndArithmeticHypotheses) (l : auxi
   obtain ⟨c₀, hc⟩ := ((b.hMLeB2 g r M c 𝒯 hg).off _ hO.1).2 none
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (D.discriminant_ne_zero_of_adjoint hO.1)
   have c1 := theta_holomorphic_of_disc b hT₁ M
-  obtain ⟨T, hT, e0, h1, h2, h3, h4⟩ := shrink_curve_to_eventual l hT₁ (P := fun p => (co M p (none, c₀) ≠ 0 ∧ degree_le_of_bounded_shear D.α (co M p) i₀ ≠ 0) ∧
-    (∀ i, degree_le_of_bounded_shear Z.β (co M p) i ≠ 0 ∧ degree_le_of_bounded_shear Z.β' (co M p) i ≠ 0) ∧ p ∈ V ∩ Z.Z) (((eventually_coord_ne_zero c1 hc).and (eventually_coord_ne_zero (monomials_holomorphic c1 D.α) hi)).and
+  obtain ⟨T, hT, e0, h1, h2, h3, h4⟩ := shrink_curve_to_eventual l hT₁ (P := fun p => (co M p (none, c₀) ≠ 0 ∧ monomialMap D.α (co M p) i₀ ≠ 0) ∧
+    (∀ i, monomialMap Z.β (co M p) i ≠ 0 ∧ monomialMap Z.β' (co M p) i ≠ 0) ∧ p ∈ V ∩ Z.Z) (((eventually_coord_ne_zero c1 hc).and (eventually_coord_ne_zero (monomials_holomorphic c1 D.α) hi)).and
       ((eventually_all.2 fun i => (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β) (hO.2 i).1).and (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β') (hO.2 i).2)).and
         (eventually_of_mem (ball_mem_nhds _ one_pos) hOrth))) hn
   obtain ⟨𝔩, a1, a2, a3⟩ := as r T (none, c₀) hT h2 fun t h => (h1 t h).1.1

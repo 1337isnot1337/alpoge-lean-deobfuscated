@@ -17,22 +17,22 @@ open scoped Kronecker
 section
 variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 theorem linearExtension_comp_algHom {n : ℕ} (ρ : Vec2 n ℚ →ₗ[ℚ] Matrix ι ι ℚ) {K : Type} [Field K] [CharZero K]
-    (f : Matrix ι ι ℚ →ₐ[ℚ] Matrix κ κ ℚ) (f' : Matrix ι ι K →ₐ[K] Matrix κ κ K) (h : ∀ x, mul_le_shifted_ack_pow K (f x) = f' (mul_le_shifted_ack_pow K x))
+    (f : Matrix ι ι ℚ →ₐ[ℚ] Matrix κ κ ℚ) (f' : Matrix ι ι K →ₐ[K] Matrix κ κ K) (h : ∀ x, castRatMatrix K (f x) = f' (castRatMatrix K x))
     (x : Vec2 n K) : guardedPhi (f.toLinearMap ∘ₗ ρ) K x = f' (guardedPhi ρ K x) := by
   simp only [guardedPhi, Fintype.linearCombination_apply, map_sum, map_smul]
   exact Finset.sum_congr rfl fun _ _ => congrArg _ (h _)
 theorem freeAlgebra_lift_comp {X A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] (f : A →ₐ[ℂ] B) (g : X → A)
     (p : FreeAlgebra ℂ X) : FreeAlgebra.lift ℂ (fun x => f (g x)) p = f (FreeAlgebra.lift ℂ g p) :=
   AlgHom.congr_fun (FreeAlgebra.hom_ext (g := f.comp (FreeAlgebra.lift ℂ g)) (funext fun x => by simp)) p
-abbrev two_pow_d_le_D (K : Type) [CommRing K] := tensorEmbed (Equiv.refl (ι × Fin 2)) K
+abbrev tensorEmbedRefl (K : Type) [CommRing K] := tensorEmbed (Equiv.refl (ι × Fin 2)) K
 theorem exists_complex_structure_commuting : ∃ i : Matrix (ι × Fin 2) (ι × Fin 2) ℚ, i * i = -1 ∧ iᵀ = -i ∧
-    (∀ (K : Type) [Field K] [CharZero K] x, mul_le_shifted_ack_pow K i * two_pow_d_le_D K x = two_pow_d_le_D K x * mul_le_shifted_ack_pow K i) ∧
-    ∀ (c : ℂ) x, (1 + c • mul_le_shifted_ack_pow ℂ i) * two_pow_d_le_D ℂ x = 0 → x = 0 := by
-  have q : ∀ (K : Type) [Field K] [CharZero K], mul_le_shifted_ack_pow K ((1 : Matrix ι ι ℚ) ⊗ₖ !![0, -1; 1, 0]) =
-      (1 : Matrix ι ι K) ⊗ₖ mul_le_shifted_ack_pow K !![0, -1; 1, 0] := fun K _ _ => by
+    (∀ (K : Type) [Field K] [CharZero K] x, castRatMatrix K i * tensorEmbedRefl K x = tensorEmbedRefl K x * castRatMatrix K i) ∧
+    ∀ (c : ℂ) x, (1 + c • castRatMatrix ℂ i) * tensorEmbedRefl ℂ x = 0 → x = 0 := by
+  have q : ∀ (K : Type) [Field K] [CharZero K], castRatMatrix K ((1 : Matrix ι ι ℚ) ⊗ₖ !![0, -1; 1, 0]) =
+      (1 : Matrix ι ι K) ⊗ₖ castRatMatrix K !![0, -1; 1, 0] := fun K _ _ => by
     ext a b; by_cases h : a.1 = b.1 <;> simp [one_apply, h]
   have n : ∀ w : Matrix (Fin 2) (Fin 2) ℚ, (1 : Matrix ι ι ℚ) ⊗ₖ (-w) = -((1 : Matrix ι ι ℚ) ⊗ₖ w) := fun w => by ext; simp
-  have d : ∀ (K : Type) [Field K] (x : Matrix ι ι K), two_pow_d_le_D K x = x ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) K) := fun _ _ _ => rfl
+  have d : ∀ (K : Type) [Field K] (x : Matrix ι ι K), tensorEmbedRefl K x = x ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) K) := fun _ _ _ => rfl
   refine ⟨(1 : Matrix ι ι ℚ) ⊗ₖ !![0, -1; 1, 0], ?_, ?_, fun K _ _ x => ?_, fun c x h => ?_⟩
   · rw [← mul_kronecker_mul, mul_one, ← one_kronecker_one, ← n]
     congr 1; ext a b; fin_cases a <;> fin_cases b <;> simp
@@ -50,10 +50,10 @@ structure pairConsistencyIndicator (y : Vec2 D.n ℝ) (U : RationalSubspace D.n)
   inj : Set.InjOn ρ U
   monoElt : ∀ x ∈ U, (ρ x)ᵀ * S + S * ρ x = 0 ∧ i * ρ x = ρ x * i ∧ ∀ z ∈ U, ρ (ad D.L ℚ x *ᵥ z) = ρ x * ρ z - ρ z * ρ x
   im : i * i = -1 ∧ iᵀ * S + S * i = 0
-  hcLe2 : J * J = -1 ∧ (-(mul_le_shifted_ack_pow ℝ S * J)).PosDef ∧ ∀ x ∈ project2 U, J * guardedPhi ρ ℝ x - guardedPhi ρ ℝ x * J = (2 : ℝ) • guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ x)
-  un : ∀ m (σ : Vec2 D.n ℂ →ₗ[ℂ] SquareMatrix m ℂ), SpecialSet2 y U σ → ∀ ε : ℤˣ, ∀ p : FreeAlgebra ℂ U, (1 + (ε • I) • mul_le_shifted_ack_pow ℂ i) *
-    FreeAlgebra.lift ℂ (fun x : U => mul_le_shifted_ack_pow ℂ (ρ x)) p = 0 → FreeAlgebra.lift ℂ (fun x : U => σ (permutationTags (countable_algebraicClosure_rat x))) p = 0
-  mem : ∀ a ∈ project2 U, y - a ∈ project2 (D.lieCenter U) → J ∈ Algebra.adjoin ℝ {guardedPhi ρ ℝ a, mul_le_shifted_ack_pow ℝ i}
+  hcLe2 : J * J = -1 ∧ (-(castRatMatrix ℝ S * J)).PosDef ∧ ∀ x ∈ project2 U, J * guardedPhi ρ ℝ x - guardedPhi ρ ℝ x * J = (2 : ℝ) • guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ x)
+  un : ∀ m (σ : Vec2 D.n ℂ →ₗ[ℂ] SquareMatrix m ℂ), SpecialSet2 y U σ → ∀ ε : ℤˣ, ∀ p : FreeAlgebra ℂ U, (1 + (ε • I) • castRatMatrix ℂ i) *
+    FreeAlgebra.lift ℂ (fun x : U => castRatMatrix ℂ (ρ x)) p = 0 → FreeAlgebra.lift ℂ (fun x : U => σ (permutationTags (countable_algebraicClosure_rat x))) p = 0
+  mem : ∀ a ∈ project2 U, y - a ∈ project2 (D.lieCenter U) → J ∈ Algebra.adjoin ℝ {guardedPhi ρ ℝ a, castRatMatrix ℝ i}
 theorem pairConsistencyIndicator.exists_period {ι : Type} [Fintype ι] [DecidableEq ι] {ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ} {i S : Matrix ι ι ℚ}
     {J : Matrix ι ι ℝ} (h : pairConsistencyIndicator y U ρ i S J) {G : ℕ} (E : SymplecticEmbedding S G) :
     ∃ τ, Siegel2.hcLe2 τ = E.Ψ ℝ J ∧ UniformResiduesBelowDepth y U ((E.Ψ ℚ).toLinearMap ∘ₗ ρ) τ (E.Ψ ℚ i) := by
@@ -88,18 +88,18 @@ theorem pre (w : WeylCompleteReducibility) (a2 : Siegel2.F.GaloisTransitivity) (
   obtain ⟨r, hr⟩ := exists_polynomial_complex_structure_of_cartan t.1 d s hInjOn p hH a1 (ce a a0)
   obtain ⟨hFirstCond, hSum⟩ := hr _ rfl
   obtain ⟨i, hIMem, hTransposeNeg, hCommute, hAux⟩ := exists_complex_structure_commuting (ι := Fin m)
-  have hMapCommute : ∀ (K : Type) [Field K] [CharZero K] (x : SquareMatrix m ℚ), mul_le_shifted_ack_pow K (two_pow_d_le_D ℚ x) = two_pow_d_le_D K (mul_le_shifted_ack_pow K x) := fun K _ _ =>
+  have hMapCommute : ∀ (K : Type) [Field K] [CharZero K] (x : SquareMatrix m ℚ), castRatMatrix K (tensorEmbedRefl ℚ x) = tensorEmbedRefl K (castRatMatrix K x) := fun K _ _ =>
     tensor_embed_map _ _ Rat.cast_zero
   have hHom := linearExtension_comp_algHom ρ _ _ (hMapCommute ℝ)
-  have hMapMulAeval : two_pow_d_le_D ℝ (guardedPhi ρ ℝ a * aeval (guardedPhi ρ ℝ a * guardedPhi ρ ℝ a) r) = two_pow_d_le_D ℝ (guardedPhi ρ ℝ a) * aeval (two_pow_d_le_D ℝ (guardedPhi ρ ℝ a) * two_pow_d_le_D ℝ (guardedPhi ρ ℝ a)) r := by
+  have hMapMulAeval : tensorEmbedRefl ℝ (guardedPhi ρ ℝ a * aeval (guardedPhi ρ ℝ a * guardedPhi ρ ℝ a) r) = tensorEmbedRefl ℝ (guardedPhi ρ ℝ a) * aeval (tensorEmbedRefl ℝ (guardedPhi ρ ℝ a) * tensorEmbedRefl ℝ (guardedPhi ρ ℝ a)) r := by
     rw [map_mul, ← aeval_algHom_apply, map_mul]
   have hCommAeval := fun x (k : x * guardedPhi ρ ℝ a = guardedPhi ρ ℝ a * x) => commute_mul_aeval_square k r
   generalize guardedPhi ρ ℝ a * aeval (guardedPhi ρ ℝ a * guardedPhi ρ ℝ a) r = j at hFirstCond hSum hMapMulAeval hCommAeval
-  obtain ⟨J, hJDef⟩ : ∃ J, J = two_pow_d_le_D ℝ j + (1 + two_pow_d_le_D ℝ j * two_pow_d_le_D ℝ j) * mul_le_shifted_ack_pow ℝ i := ⟨_, rfl⟩
-  have sq : J * J = -1 := hJDef ▸ complex_structure_sq_eq_neg_one2 (hCommute ℝ j) (by simpa only [map_mul, map_neg] using congrArg (two_pow_d_le_D ℝ) hFirstCond)
+  obtain ⟨J, hJDef⟩ : ∃ J, J = tensorEmbedRefl ℝ j + (1 + tensorEmbedRefl ℝ j * tensorEmbedRefl ℝ j) * castRatMatrix ℝ i := ⟨_, rfl⟩
+  have sq : J * J = -1 := hJDef ▸ complex_structure_sq_eq_neg_one2 (hCommute ℝ j) (by simpa only [map_mul, map_neg] using congrArg (tensorEmbedRefl ℝ) hFirstCond)
     (by rw [← ratEmbed_mul, hIMem, ← ratEmbed_one ℝ]; exact Matrix.map_neg _ Rat.cast_neg _)
-  have b : ∀ x ∈ project2 U, J * two_pow_d_le_D ℝ (guardedPhi ρ ℝ x) - two_pow_d_le_D ℝ (guardedPhi ρ ℝ x) * J = (2 : ℝ) • two_pow_d_le_D ℝ (guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ x)) ∧
-      two_pow_d_le_D ℝ (guardedPhi ρ ℝ (twistMatrix D.L y *ᵥ x)) * J = J * two_pow_d_le_D ℝ (guardedPhi ρ ℝ x) := fun x e => by
+  have b : ∀ x ∈ project2 U, J * tensorEmbedRefl ℝ (guardedPhi ρ ℝ x) - tensorEmbedRefl ℝ (guardedPhi ρ ℝ x) * J = (2 : ℝ) • tensorEmbedRefl ℝ (guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ x)) ∧
+      tensorEmbedRefl ℝ (guardedPhi ρ ℝ (twistMatrix D.L y *ᵥ x)) * J = J * tensorEmbedRefl ℝ (guardedPhi ρ ℝ x) := fun x e => by
     have e1 := ad_mulVec_mem_of_generators t.1.2.2 x e
     have e2 := ad_mulVec_mem_of_generators t.1.2.2 _ e1
     have hAdMem := ad_sq_on_pp_eq_neg t.1.1 (x := ad D.L ℝ y *ᵥ x) ⟨x, rfl⟩
@@ -108,42 +108,42 @@ theorem pre (w : WeylCompleteReducibility) (a2 : Siegel2.F.GaloisTransitivity) (
     rw [hAdMem, map_neg] at hLeftZero hConstraint
     have hEq := hCommAeval _ (eq_comm.1 (sub_eq_zero.1 (by
       rw [← guardedPhi_bracket_complex s a1 (add_mem e e2), ce a a0 _ (add_mem e e2), mulVec_add, hAdMem, add_neg_cancel, map_zero])))
-    have := commutator_relations_complex_structure (j := two_pow_d_le_D ℝ j) (K := two_pow_d_le_D ℝ (guardedPhi ρ ℝ (x + ad D.L ℝ y *ᵥ ad D.L ℝ y *ᵥ x))) (Y := two_pow_d_le_D ℝ (guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ x)))
-      (Z := two_pow_d_le_D ℝ (guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ ad D.L ℝ y *ᵥ x))) (by rw [← map_mul, hEq, map_mul]) (hCommute ℝ _) (hCommute ℝ _) (by rw [← map_mul, f1])
+    have := commutator_relations_complex_structure (j := tensorEmbedRefl ℝ j) (K := tensorEmbedRefl ℝ (guardedPhi ρ ℝ (x + ad D.L ℝ y *ᵥ ad D.L ℝ y *ᵥ x))) (Y := tensorEmbedRefl ℝ (guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ x)))
+      (Z := tensorEmbedRefl ℝ (guardedPhi ρ ℝ (ad D.L ℝ y *ᵥ ad D.L ℝ y *ᵥ x))) (by rw [← map_mul, hEq, map_mul]) (hCommute ℝ _) (hCommute ℝ _) (by rw [← map_mul, f1])
       (by rw [← map_mul, f2, map_neg]) (by rw [← map_mul, hLeftZero, map_neg]) (by rw [← map_mul, hConstraint, neg_neg])
     rwa [← hJDef, ← map_sub, ← map_sub, add_sub_cancel_right, ← two_smul ℝ, ← map_add, ← map_add, add_assoc, ← two_smul ℝ,
       ← involution_mulVec_eq] at this
-  have hTransposeNeg2 : (mul_le_shifted_ack_pow ℝ i)ᵀ = -mul_le_shifted_ack_pow ℝ i := (congrArg (mul_le_shifted_ack_pow ℝ) hTransposeNeg).trans (Matrix.map_neg _ Rat.cast_neg _)
-  have hCommJ : mul_le_shifted_ack_pow ℝ i * J = J * mul_le_shifted_ack_pow ℝ i := by
+  have hTransposeNeg2 : (castRatMatrix ℝ i)ᵀ = -castRatMatrix ℝ i := (congrArg (castRatMatrix ℝ) hTransposeNeg).trans (Matrix.map_neg _ Rat.cast_neg _)
+  have hCommJ : castRatMatrix ℝ i * J = J * castRatMatrix ℝ i := by
     have := hCommute ℝ j
-    rw [hJDef]; linear_combination (norm := noncomm_ring) this + (this * two_pow_d_le_D ℝ j + two_pow_d_le_D ℝ j * this) * mul_le_shifted_ack_pow ℝ i
-  obtain ⟨S, S', hOneLeZ2, dvd_of_hat_eq_zero, hDetNe22, hSpan, hRest⟩ := right_base_of_compatible_forms (insert i (two_pow_d_le_D ℚ '' (ρ '' U))) (tensor_embed_pos_def _ p) sq
+    rw [hJDef]; linear_combination (norm := noncomm_ring) this + (this * tensorEmbedRefl ℝ j + tensorEmbedRefl ℝ j * this) * castRatMatrix ℝ i
+  obtain ⟨S, S', hOneLeZ2, dvd_of_hat_eq_zero, hDetNe22, hSpan, hRest⟩ := right_base_of_compatible_forms (insert i (tensorEmbedRefl ℚ '' (ρ '' U))) (tensor_embed_pos_def _ p) sq
     (hJDef ▸ cayley_adjusted_skew_of_skew (by
       rw [tensor_embed_transpose, ← map_mul, ← map_mul, hH a a1, involution_mulVec_eq, ← ce a a0 a a1, ad_mulVec_self, mulVec_zero, smul_zero, add_zero, map_neg,
         neg_add_cancel]) (by rw [hTransposeNeg2, neg_mul, hCommute, neg_add_cancel]) (hCommute ℝ _) r hMapMulAeval)
     (by
       rintro _ (rfl | ⟨_, ⟨x, e, rfl⟩, rfl⟩)
       · rw [hTransposeNeg2, neg_mul, ← mul_assoc, hCommute, mul_assoc, hCommJ, mul_assoc, neg_add_cancel]
-      · rw [hMapCommute, mul_le_shifted_ack_pow, ← linearExtension_real_ratCast, ← mul_assoc, tensor_embed_transpose, ← map_mul, hH _ (cast_mem_realSpan e), map_neg, map_mul, neg_mul, mul_assoc,
+      · rw [hMapCommute, castRatMatrix, ← linearExtension_real_ratCast, ← mul_assoc, tensor_embed_transpose, ← map_mul, hH _ (cast_mem_realSpan e), map_neg, map_mul, neg_mul, mul_assoc,
           (b _ (cast_mem_realSpan e)).2, mul_assoc, neg_add_cancel])
     fun S k => by
-      have k' : ∀ g ∈ insert i (two_pow_d_le_D ℚ '' (ρ '' U)), (mul_le_shifted_ack_pow ℝ g)ᵀ * mul_le_shifted_ack_pow ℝ S + mul_le_shifted_ack_pow ℝ S * mul_le_shifted_ack_pow ℝ g = 0 := fun g e => by
+      have k' : ∀ g ∈ insert i (tensorEmbedRefl ℚ '' (ρ '' U)), (castRatMatrix ℝ g)ᵀ * castRatMatrix ℝ S + castRatMatrix ℝ S * castRatMatrix ℝ g = 0 := fun g e => by
         have := congrArg (Rat.castHom ℝ).mapMatrix (k g e)
         rwa [map_add, map_mul, map_mul, map_zero] at this
       refine hJDef ▸ cayley_adjusted_skew_of_skew ?_ (k' i (.inl rfl)) (hCommute ℝ _) r hMapMulAeval
       rw [← hHom]
-      exact (realSpan_le_iff (W := LinearMap.ker ((LinearMap.mulRight ℝ (mul_le_shifted_ack_pow ℝ S) ∘ₗ (transposeLinearEquiv _ _ ℝ ℝ).toLinearMap +
-        LinearMap.mulLeft ℝ (mul_le_shifted_ack_pow ℝ S)) ∘ₗ guardedPhi _ ℝ))).2 (fun x e => by
+      exact (realSpan_le_iff (W := LinearMap.ker ((LinearMap.mulRight ℝ (castRatMatrix ℝ S) ∘ₗ (transposeLinearEquiv _ _ ℝ ℝ).toLinearMap +
+        LinearMap.mulLeft ℝ (castRatMatrix ℝ S)) ∘ₗ guardedPhi _ ℝ))).2 (fun x e => by
           rw [LinearMap.mem_ker, LinearMap.comp_apply, linearExtension_real_ratCast]; exact k' _ (.inr ⟨_, ⟨x, e, rfl⟩, rfl⟩)) a1
-  have hMapInj : Function.Injective (mul_le_shifted_ack_pow (a := Fin m) (b := Fin m) ℝ) := Matrix.map_injective Rat.cast_injective
-  refine ⟨m, hm, (two_pow_d_le_D ℚ).toLinearMap ∘ₗ ρ, i, S, S', J, hOneLeZ2, dvd_of_hat_eq_zero, hDetNe22, t, fun x e z f o => ?_,
+  have hMapInj : Function.Injective (castRatMatrix (a := Fin m) (b := Fin m) ℝ) := Matrix.map_injective Rat.cast_injective
+  refine ⟨m, hm, (tensorEmbedRefl ℚ).toLinearMap ∘ₗ ρ, i, S, S', J, hOneLeZ2, dvd_of_hat_eq_zero, hDetNe22, t, fun x e z f o => ?_,
     fun x e => ⟨hSpan _ (.inr ⟨_, ⟨x, e, rfl⟩, rfl⟩), hCommute ℚ _, fun z f => ?_⟩, ⟨hIMem, hSpan _ (.inl rfl)⟩,
     ⟨sq, hRest, fun x e => by rw [hHom, hHom, (b x e).1]⟩, fun m' σ o ε q k => ?_, fun a' e f => ?_⟩
   · have := hInjOn (complexify_mem_iff_mem_real.2 (cast_mem_realSpan e)) (complexify_mem_iff_mem_real.2 (cast_mem_realSpan f)) (by rw [complexify_ratCast2, complexify_ratCast2, linearExtension_ratCast, linearExtension_ratCast, tensor_embed_injective _ (fun _ => 0) o])
     rw [complexify_ratCast2, complexify_ratCast2] at this
     exact funext fun l => Rat.cast_injective (congrFun this l)
-  · change two_pow_d_le_D ℚ (ρ _) = two_pow_d_le_D ℚ (ρ x) * two_pow_d_le_D ℚ (ρ z) - two_pow_d_le_D ℚ (ρ z) * two_pow_d_le_D ℚ (ρ x)
-    rw [← map_mul (two_pow_d_le_D ℚ), ← map_mul (two_pow_d_le_D ℚ), ← map_sub]
+  · change tensorEmbedRefl ℚ (ρ _) = tensorEmbedRefl ℚ (ρ x) * tensorEmbedRefl ℚ (ρ z) - tensorEmbedRefl ℚ (ρ z) * tensorEmbedRefl ℚ (ρ x)
+    rw [← map_mul (tensorEmbedRefl ℚ), ← map_mul (tensorEmbedRefl ℚ), ← map_sub]
     have := guardedPhi_bracket_complex s (cast_mem_realSpan e) (cast_mem_realSpan f)
     rw [ad_cast_mulVec_cast, linearExtension_real_ratCast, linearExtension_real_ratCast, linearExtension_real_ratCast, ← ratEmbed_mul, ← ratEmbed_mul, ← Matrix.map_sub _ Rat.cast_sub] at this
     rw [hMapInj this]
@@ -157,7 +157,7 @@ theorem pre (w : WeylCompleteReducibility) (a2 : Siegel2.F.GaloisTransitivity) (
     simp only [g, l _ (complexify_mem_iff_mem_real.2 (cast_mem_realSpan (Subtype.prop _)))]
   · obtain rfl : a' = a := sub_eq_zero.1 (exists_pth_power_decomp t.1 d (sub_mem e a1) fun x k _ _ => by
       rw [killing_ad_mulVec_left, ad_mul_vec_antisymm, ad_sub, sub_mulVec, ce a a0 x k, ce a' f x k]; simp)
-    have h1 := Algebra.subset_adjoin (R := ℝ) (s := {two_pow_d_le_D ℝ (guardedPhi ρ ℝ a'), mul_le_shifted_ack_pow ℝ i}) (.inl rfl)
+    have h1 := Algebra.subset_adjoin (R := ℝ) (s := {tensorEmbedRefl ℝ (guardedPhi ρ ℝ a'), castRatMatrix ℝ i}) (.inl rfl)
     have h2 := mul_mem h1 (Algebra.adjoin_le (Set.singleton_subset_iff.2 (mul_mem h1 h1)) (aeval_mem_adjoin_singleton ℝ _ (p := r)))
     rw [hHom, hJDef, hMapMulAeval]
     exact add_mem h2 (mul_mem (add_mem (one_mem _) (mul_mem h2 h2)) (Algebra.subset_adjoin (.inr rfl)))

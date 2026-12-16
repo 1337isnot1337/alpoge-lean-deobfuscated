@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
 open Matrix Complex Metric Filter Topology PureShimura2 PureShimura2.hKDLeW
 open W (FrameworkConditions IsTrivialOn)
-open hPowDiv2 (hPolar derivation_div_self_sub rho2 realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2)
+open hPowDiv2 (hPolar domainSeparation rho2 realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2)
 open EntrywiseAnalyticAt (blockMinGram tensor2 ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (matrixPointMap_mem_polyGrowth matrixPointMap_one)
 open hDivMulLe.Std (domainPairMatrix_automorphism_invariant)
@@ -78,7 +78,7 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
     (am : HasBoundedAnnihilator R (1 + t 0 + (1 + t 1))) {C : ℝ} (hC : (2 + 2 * R) ^ (R + 5) ≤ C) {ν : Seminorm ℝ (Vec2 D.n ℝ)}
     (hν : ∀ v, ν v ^ 2 = hPolar D D.y₀ v) :
     ∃ (e : ℕ) (d : Fin 2 → ℕ) (S : SubFamily (integralSubmonoid gp D) D.X e d) (μ : Vec2 D.n ℂ →L[ℂ] (Fin e → ℂ)), S.y = hyPos D ∧ S.c = C ∧
-      (∀ x z, S.q x z = √(derivation_div_self_sub D x z)) ∧ (∀ r u, u ∈ S.N r ↔ ∀ v, ν ((u.1 - 1) *ᵥ v) ≤ r * ν v) ∧
+      (∀ x z, S.q x z = √(domainSeparation D x z)) ∧ (∀ r u, u ∈ S.N r ↔ ∀ v, ν ((u.1 - 1) *ᵥ v) ≤ r * ν v) ∧
       (∀ i x, x ∈ S.Λ i ↔ x.1 ∈ IsTrivialOn D (t i)) ∧ (∀ x, S.A x = μ (D.co D.y₀ x)) ∧ (∀ f, D.IsHolomorphicAtIdentity f → S.IsHolomorphicOnCharts fun x => f x) ∧
       S.FiniteCoords (fun g x => realScaledPeriod D g x) (fun x => blockMinGram D x) ∧ ReducedFourVertexData S C⁻¹ ((4 * (D.n + 1) * C ^ 9) ^ (D.n ^ 2 + 1)) := by
   obtain ⟨hRLower, nR, c, hCProp, c', hSlackBound, -, hNormHeight2⟩ := hNormHeight2
@@ -102,11 +102,11 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
   have hZeroMemBall : ∀ {e}, (0 : Fin e → ℂ) ∈ ball 0 1 := mem_ball_self one_pos
   have hMemBall : ∀ {e} {a : Fin e → ℂ}, R * ‖a‖ < 1 → a ∈ ball 0 1 := fun l => mem_ball_zero_iff.2
     ((le_mul_of_one_le_left (norm_nonneg _) (by linarith)).trans_lt l)
-  have hNormSqrtBounds : ∀ a ∈ ball 0 1, ‖a‖ ≤ R * √(derivation_div_self_sub D D.y₀ (χ a)) ∧ √(derivation_div_self_sub D D.y₀ (χ a)) ≤ ‖a‖ := fun a m => by
+  have hNormSqrtBounds : ∀ a ∈ ball 0 1, ‖a‖ ≤ R * √(domainSeparation D D.y₀ (χ a)) ∧ √(domainSeparation D D.y₀ (χ a)) ≤ ‖a‖ := fun a m => by
     simpa only [x0, zero_sub, norm_neg, hyPos] using (x1 0 hZeroMemBall).2.2 a m
-  have hNormEquiv : ∀ i, ∀ a ∈ ball 0 1, ‖a‖ ≤ R * √(derivation_div_self_sub D D.y₀ (ψ i a)) ∧ √(derivation_div_self_sub D D.y₀ (ψ i a)) ≤ ‖a‖ := fun i a m => by
+  have hNormEquiv : ∀ i, ∀ a ∈ ball 0 1, ‖a‖ ≤ R * √(domainSeparation D D.y₀ (ψ i a)) ∧ √(domainSeparation D D.y₀ (ψ i a)) ≤ ‖a‖ := fun i a m => by
     simpa only [p0, zero_sub, norm_neg, hyPos] using (p1 i 0 hZeroMemBall).2.2 a m
-  have hExistsChart : ∀ (x : D.X) r, √(derivation_div_self_sub D D.y₀ x) ≤ r → R * r < 1 → ∃ a, β a = D.co D.y₀ x ∧ ‖a‖ ≤ R * r ∧ √(derivation_div_self_sub D D.y₀ x) ≤ ‖a‖ := fun x r l l' => by
+  have hExistsChart : ∀ (x : D.X) r, √(domainSeparation D D.y₀ x) ≤ r → R * r < 1 → ∃ a, β a = D.co D.y₀ x ∧ ‖a‖ ≤ R * r ∧ √(domainSeparation D D.y₀ x) ≤ ‖a‖ := fun x r l l' => by
     have k := mul_le_mul_of_nonneg_left l R.cast_nonneg
     obtain ⟨a, m, rfl⟩ := hX0Prop x ⟨x.2, one_mulVec _⟩ (k.trans_lt l')
     exact ⟨a, (x1 a m).2.1.symm, (hNormSqrtBounds a m).1.trans k, (hNormSqrtBounds a m).2⟩
@@ -116,7 +116,7 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
     have := ((x1 _ m).2.2 0 hZeroMemBall).1
     rw [coord_injective2 ((x1 _ m).2.1.trans (Eq.trans (by rw [map_smul, map_zero, show β a = 0 from ha, smul_zero])
       (x1 0 hZeroMemBall).2.1.symm))] at this
-    simpa [derivation_div_self_sub, hPolar, s0.ne'] using this)
+    simpa [domainSeparation, hPolar, s0.ne'] using this)
   obtain ⟨μ, μβ⟩ : ∃ μ : _ →L[ℂ] _, ∀ a, μ (β a) = a := ⟨LinearMap.toContinuousLinearMap μ₀, LinearMap.congr_fun hμ⟩
   have hMuBounds : ∀ i b, R * ‖b‖ < 1 → ‖μ (B i b)‖ ≤ R * ‖b‖ ∧ ‖b‖ ≤ R * ‖μ (B i b)‖ := fun i b l => by
     obtain ⟨a, a1, a2, a3⟩ := hExistsChart _ _ (hNormEquiv i b (hMemBall l)).2 l
@@ -134,8 +134,8 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
     refine ⟨b, by rw [hb, hb, μβ, μβ, hZMem], fun i => (norm_le_mul_of_local (.id ℂ _) (μ.comp (B i)) (fun b l => (hMuBounds i b l).2) _).trans ?_⟩
     rw [ContinuousLinearMap.comp_apply, hb, μβ]
     exact (hZSpec i).2.trans (mul_le_mul_of_nonneg_right hC (norm_nonneg a))
-  have hSymm : ∀ x z : D.X, derivation_div_self_sub D x z = derivation_div_self_sub D z x := fun x z => ((hkLe3 D _ x.2).2.2.1 _ z.2).2.2.1
-  have integral_of_cubic_skew : ∀ (x z : D.X) r, √(derivation_div_self_sub D z x) ≤ r → ∀ v, hPolar D x v ≤ (1 + r) ^ c * hPolar D z v := fun x z r l v =>
+  have hSymm : ∀ x z : D.X, domainSeparation D x z = domainSeparation D z x := fun x z => ((hkLe3 D _ x.2).2.2.1 _ z.2).2.2.1
+  have integral_of_cubic_skew : ∀ (x z : D.X) r, √(domainSeparation D z x) ≤ r → ∀ v, hPolar D x v ≤ (1 + r) ^ c * hPolar D z v := fun x z r l v =>
     ((nu _ x.2 _ z.2).2.2.2.1 v).trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (by linarith) c) (form_nonneg z v))
   have cmp := fun x z => integral_of_cubic_skew x z 1
   rw [one_add_one_eq_two] at cmp
@@ -150,7 +150,7 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
   have is' : ∀ κ : integralSubmonoid gp D, κ • hyPos D = hyPos D → ∀ v, ν (κ.1 *ᵥ v) = ν v := fun κ e v =>
     (sq_eq_sq₀ (n0 _) (n0 _)).1 (by rw [hν, hν, is κ.2 (congrArg Subtype.val e)])
   refine ⟨e, d, {
-    y := hyPos D, q := fun x z => √(derivation_div_self_sub D x z), N := fun r => {u | ∀ v, ν ((u.1 - 1) *ᵥ v) ≤ r * ν v}, Λ := fun i => {x | x.1 ∈ IsTrivialOn D (t i)}
+    y := hyPos D, q := fun x z => √(domainSeparation D x z), N := fun r => {u | ∀ v, ν ((u.1 - 1) *ᵥ v) ≤ r * ν v}, Λ := fun i => {x | x.1 ∈ IsTrivialOn D (t i)}
     A := fun x => μ (D.co D.y₀ x), χ := χ, ψ := ψ, B := fun i => μ.comp (B i), c := C, c1 := C1
     q0 := fun _ _ => Real.sqrt_nonneg _, nonpos_iff_eq := fun x z => ?_, qs := fun x z => congrArg _ (hSymm x z), invariant2 := fun g x z => ?_
     quasiTriangle := fun x z w l => ?_, qc := ?_, cp := ?_, cn := ?_, nb := right_independent_of_basis_change (hyPos D).2 hν _
@@ -169,16 +169,16 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
     fun i b => up (norm_le_mul_of_local (μ.comp (B i)) (.id ℂ _) (fun b l => (hMuBounds i b l).1) b) (norm_nonneg b)⟩
   · refine ⟨fun l => Subtype.ext (sub_eq_zero.1 (by_contra fun n => (Real.sqrt_pos.2 (form_pos_of_ne_zero x n)).not_ge l)), ?_⟩
     rintro rfl
-    simp [derivation_div_self_sub, hPolar]
+    simp [domainSeparation, hPolar]
   · exact congrArg _ ((congrArg _ (mulVec_sub _ _ _).symm).trans (domainPairMatrix_automorphism_invariant (hZero5 g).1 _ _))
-  · have a : √(derivation_div_self_sub D x z) ^ 2 = hPolar D x (z - x) := Real.sq_sqrt (form_nonneg x _)
-    have b : √(derivation_div_self_sub D z w) ^ 2 = hPolar D z (w - z) := Real.sq_sqrt (form_nonneg z _)
+  · have a : √(domainSeparation D x z) ^ 2 = hPolar D x (z - x) := Real.sq_sqrt (form_nonneg x _)
+    have b : √(domainSeparation D z w) ^ 2 = hPolar D z (w - z) := Real.sq_sqrt (form_nonneg z _)
     have p := hPolar_parallelogram_law x.1 (w - z) (z - x)
     rw [sub_add_sub_cancel] at p
     have u := cmp x z (hSymm x z ▸ l) (w - z)
     refine le_of_sq_le C1 (by positivity) (le_trans ?_ (mul_le_mul_of_nonneg_right hTwoPowLe (sq_nonneg _)))
-    have m : 0 ≤ 2 ^ c * (√(derivation_div_self_sub D x z) * √(derivation_div_self_sub D z w)) := by positivity
-    rw [add_sq, a, b, derivation_div_self_sub]
+    have m : 0 ≤ 2 ^ c * (√(domainSeparation D x z) * √(domainSeparation D z w)) := by positivity
+    rw [add_sq, a, b, domainSeparation]
     linarith [form_nonneg x (w - z - (z - x)), mul_le_mul_of_nonneg_right v2 (form_nonneg x (z - x))]
   · have := (cm.comp (continuous_subtype_val (p := (· ∈ integralSubmonoid gp D)))).sub (continuous_const (y := D.y₀))
     exact (this.dotProduct (continuous_const.matrix_mulVec this)).sqrt
@@ -205,11 +205,11 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
     · have := congrArg norm (((hkLe3 D     _ x.2).2.2.1 _ x.2).2.2.2 _ (hZero5 g))
       rwa [norm_mul, norm_mul, norm_star,    mul_assoc, ← pow_two] at this
     · have := (nu _ x.2 D.y₀ (hyPos D).2).2.2.1
-      have z : 0 ≤ derivation_div_self_sub D D.y₀ x := form_nonneg (hyPos D) _
+      have z : 0 ≤ domainSeparation D D.y₀ x := form_nonneg (hyPos D) _
       have g1 : blockMinGram D D.y₀ = 1 :=        by rw [EntrywiseAnalyticAt.blockMinGram, hValAtBase, matrixPointMap_one cn (y := D.y₀) (hyPos D).2, norm_one]
       rw [rho2, hValAtBase, g1, matrixPointMap_one cn x.2, norm_one, one_pow, mul_one, div_one] at this
       refine this.trans (mul_le_mul_of_nonneg_left ?_ (hCnProp _ x.2).1.le)
-      change _ ≤ Real.exp (C * √(derivation_div_self_sub     D D.y₀ x) ^ 2)
+      change _ ≤ Real.exp (C * √(domainSeparation     D D.y₀ x) ^ 2)
       rw [Real.sq_sqrt z, add_comm]
       refine (pow_le_pow_left₀ (by           positivity) (Real.add_one_le_exp _) c).trans ?_
       rw [← Real.exp_nat_mul]

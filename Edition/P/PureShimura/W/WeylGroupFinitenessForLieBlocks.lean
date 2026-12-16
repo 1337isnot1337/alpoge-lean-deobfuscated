@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound
 open Matrix LieModule LieAlgebra PureShimura2.L
 open hEAux7 (Condition RootDecomposition)
-open GeometricPointStabilizers (centralizerSet left_combined_of_linear_input)
+open GeometricPointStabilizers (centralizerSet lieNormalizer)
 open LieAlgebra.IsKilling
 
 section SectionK

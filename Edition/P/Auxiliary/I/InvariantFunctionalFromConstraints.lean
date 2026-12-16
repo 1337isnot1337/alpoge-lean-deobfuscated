@@ -29,7 +29,7 @@ inductive ElementaryConstraint (A : ArithmeticModel) : (EquivariantBasisChanges 
   | sub (a b : EquivariantBasisChanges A) : ElementaryConstraint A (scaleParameter a + scaleParameter b - scaleParameter (a + b)) 0
   | commutant_bound_of_pow_sub {ι κ : Type} [Fintype ι] [Fintype κ] {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec)
       {S : A.M.Sub ι} (h : A.Generated S) :
-      ElementaryConstraint A (scaleParameter (weightLevelSet (commutant_bound_of_pow_sub g S) (generated_map _ h)) - scaleParameter (weightLevelSet S h))
+      ElementaryConstraint A (scaleParameter (weightLevelSet (mapIntMatrix g S) (generated_map _ h)) - scaleParameter (weightLevelSet S h))
         (A.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g)
   | cut {ι κ : Type} [Fintype ι] [Fintype κ] {S : A.M.Sub (ι ⊕ κ)} (h : A.Generated S) :
       ElementaryConstraint A
@@ -94,17 +94,17 @@ theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A
 def constraintCoeffs (r : ExcessPairs A) : EquivariantBasisChanges A →₀ ℤ := r.1.1
 
 theorem weightedGeneratorSum_add (n n' : ExcessPairs A →₀ ℕ) :
-    InvariantForms.trivial_of_quartic_vanish constraintCoeffs (n + n') = InvariantForms.trivial_of_quartic_vanish constraintCoeffs n + InvariantForms.trivial_of_quartic_vanish constraintCoeffs n' :=
+    InvariantForms.natLinearCombination constraintCoeffs (n + n') = InvariantForms.natLinearCombination constraintCoeffs n + InvariantForms.natLinearCombination constraintCoeffs n' :=
   Finsupp.sum_add_index' (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
 theorem weightedGeneratorSum_single (r : ExcessPairs A) (k : ℕ) :
-    InvariantForms.trivial_of_quartic_vanish constraintCoeffs (Finsupp.single r k) = k • constraintCoeffs r :=
+    InvariantForms.natLinearCombination constraintCoeffs (Finsupp.single r k) = k • constraintCoeffs r :=
   Finsupp.sum_single_index (zero_smul _ _)
 
 theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) :
-    HasExcessBound (toGrothendieckSum (InvariantForms.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
+    HasExcessBound (toGrothendieckSum (InvariantForms.natLinearCombination constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
   induction n using Finsupp.induction_linear with
-  | zero => simpa [InvariantForms.trivial_of_quartic_vanish] using HasExcessBound.topPath (A := A)
+  | zero => simpa [InvariantForms.natLinearCombination] using HasExcessBound.topPath (A := A)
   | add n n' hn hn' =>
     rw [weightedGeneratorSum_add, map_add, Finsupp.sum_add_index' (by simp) fun _ _ _ => by push_cast; ring]
     exact hn.add hn'
@@ -112,7 +112,7 @@ theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) :
     rw [weightedGeneratorSum_single, map_nsmul, Finsupp.sum_single_index (by simp)]
     exact r.2.to_ground_constraint.shift_nsmul k
 
-def IsGeneratedByConstraints (c : EquivariantBasisChanges A →₀ ℤ) : Prop := ∃ n, InvariantForms.trivial_of_quartic_vanish constraintCoeffs n = c
+def IsGeneratedByConstraints (c : EquivariantBasisChanges A →₀ ℤ) : Prop := ∃ n, InvariantForms.natLinearCombination constraintCoeffs n = c
 
 theorem ElementaryConstraint.is_generated {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : IsGeneratedByConstraints c :=
   ⟨Finsupp.single (⟨(c, γ), h⟩ : ExcessPairs A) 1, (weightedGeneratorSum_single _ 1).trans (one_smul _ _)⟩

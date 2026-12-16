@@ -94,9 +94,9 @@ theorem lieSpan_cutOut_degree_bound (l : auxiliaryForms) (ι : Type) {𝔥 : Lie
       obtain ⟨P, hPDeg, hPSpec⟩ := IsPolynomialOfDegreeLE.linearMap_comp (m1 A) (φ ∘ₗ LinearMap.inl _ _ _)
       obtain ⟨Q, hQDeg, hQSpec2⟩ := IsPolynomialOfDegreeLE.linearMap_comp (hMulForms A) (φ ∘ₗ LinearMap.inr _ _ _)
       exact ⟨P + Q, (totalDegree_add _ _).trans (max_le hPDeg hQDeg), fun x => by
-        rw [map_add, hPSpec, hQSpec2]; simp [← map_add]⟩) (degreeBlock 𝔥) (prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) y)
+        rw [map_add, hPSpec, hQSpec2]; simp [← map_add]⟩) (degreeBlock 𝔥) (periodGraphPairRank (degreeBlock 𝔥) y)
   have hFinrankLe : exists_lift_embedding (degreeBlock 𝔥) y ≤ (g + r) * (g + r) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix])
-  have r1 : prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) y ≤ 4 * ((g + r) * (g + r)) :=
+  have r1 : periodGraphPairRank (degreeBlock 𝔥) y ≤ 4 * ((g + r) * (g + r)) :=
     (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
   refine ⟨𝒬 ∪ delta6, fun P h => h.elim (fun h => (hDegSpec P h).trans (by omega)) fun h => (hPairFirst P h).trans (by omega), fun d T hT => ?_⟩
   simp only [Set.mem_union, or_imp, forall_and, hQSpec, hPairSecond]

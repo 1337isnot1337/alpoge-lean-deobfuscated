@@ -56,19 +56,19 @@ private theorem exists_holomorphic_factor {Ω : Matrix (Fin g) (Fin g) ℂ} (hPo
 private theorem scaledTheta_lattice_shift (hW : CellAssignment W) (k₀ : k ≠ 0) (z : V (Fin h)) (l m) :
     ex (sym (k • localShiftPoint m) z) * scaledThetaTranslate W κ k (z + k • localShiftPoint m) l =
       (-1) ^ (k ^ 2 * (m.1 ⬝ᵥ m.2) : ℤ) * scaledThetaTranslate W κ k z l := by
-  have e₁ : ex ((2 * sym (torsion_of_smooth_case k l) (localShiftPoint (k • m)) : ℝ) : ℂ) = 1 := by
-    rw [torsion_of_smooth_case, latticePoint_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, sym_smul_left, sym_smul_right,
+  have e₁ : ex ((2 * sym (scaledShiftPoint k l) (localShiftPoint (k • m)) : ℝ) : ℂ) = 1 := by
+    rw [scaledShiftPoint, latticePoint_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, sym_smul_left, sym_smul_right,
       inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 k₀), sym_latticePoint, ← ex_two_mul_int (l.1 ⬝ᵥ m.2 - l.2 ⬝ᵥ m.1)]
     norm_cast
   have e₂ : (k • m).1 ⬝ᵥ (k • m).2 = k ^ 2 * (m.1 ⬝ᵥ m.2) := by
     rw [Prod.smul_fst, Prod.smul_snd, smul_dotProduct, dotProduct_smul, nsmul_eq_mul, nsmul_eq_mul, sq, mul_assoc]
   have e₃ : ex (sym (localShiftPoint (k • m)) z) * ex (-(sym (localShiftPoint (k • m)) z : ℝ)) = 1 := by rw [← ex_add, add_neg_cancel, ex_zero]
   rw [← latticePoint_nsmul, scaledThetaTranslate, scaledThetaTranslate, translateTheta_add_lattice hW, e₁, e₂]
-  linear_combination (κ * (-1) ^ (k ^ 2 * (m.1 ⬝ᵥ m.2) : ℤ) * translateWitt 1 (torsion_of_smooth_case k l) (thetaChar W) z) * e₃
+  linear_combination (κ * (-1) ^ (k ^ 2 * (m.1 ⬝ᵥ m.2) : ℤ) * translateWitt 1 (scaledShiftPoint k l) (thetaChar W) z) * e₃
 
-private theorem IsIntegralPeriodEndomorphism.isRat_map_rationalPoint (hWitness : IsIntegralPeriodEndomorphism W v) (k₀ : k ≠ 0) (l) : IsRat (v (torsion_of_smooth_case k l)) := by
+private theorem IsIntegralPeriodEndomorphism.isRat_map_rationalPoint (hWitness : IsIntegralPeriodEndomorphism W v) (k₀ : k ≠ 0) (l) : IsRat (v (scaledShiftPoint k l)) := by
   obtain ⟨m, hm⟩ := hWitness.integral l
-  exact ⟨k, m, k₀, by rw [← map_smul, torsion_of_smooth_case, smul_inv_smul₀ (Nat.cast_ne_zero.2 k₀), hm]⟩
+  exact ⟨k, m, k₀, by rw [← map_smul, scaledShiftPoint, smul_inv_smul₀ (Nat.cast_ne_zero.2 k₀), hm]⟩
 
 theorem IsArithmeticThetaFunction.mul (hF : IsArithmeticThetaFunction W R r t B F) (hG : IsArithmeticThetaFunction W R r t' B' G) :
     IsArithmeticThetaFunction W R r (t + t') (B + B') (F * G) := by
@@ -177,7 +177,7 @@ theorem ArithmeticThetaSystem.IsogenyEmbeddingData.smallRelation_of_latticeSecti
     have := int (2 + i) (((r ^ (2 + i) : ℕ) : ℚ)⁻¹ • l) (by
       rwa [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ (Nat.cast_ne_zero.2 (pow_ne_zero _ r₀))])
     rw [withTensor_rat_smul, ← el, pow_add, Rat.cast_inv, Rat.cast_natCast, Nat.cast_mul, mul_inv, mul_smul] at this
-    rwa [torsion_of_smooth_case, map_smul]
+    rwa [scaledShiftPoint, map_smul]
 
 theorem ArithmeticThetaSystem.IsogenyEmbeddingData.latticeSection_product_integral (e : X.IsogenyEmbeddingData W N Q' Q q n) (b : HasIntegralThetaValues r W κ R) (r₀ : r ≠ 0) (l l')
     {d : ℕ} (odd : Odd d) {F : V (Fin g) → ℂ} (hF : F = fun a =>

@@ -53,7 +53,7 @@ theorem stabilizer_fixed_of_congruence_lift (f1 : ThetaMatrixArithmetic.pairedRo
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {k : ComplexSubfield}
 theorem linear_combination_not_torsion (c2 : F.hTwoLeC) (h : y ∈ D.X) {β : IntGL D.n} (b : β ∈ D.level2 3) (e : act2 β y = y) : β = 1 := by
-  have w : D.scheme_bound_of_auxiliary_inputs ⊥ y = {y} := Set.eq_singleton_iff_unique_mem.2 ⟨PrimeFiltrationFamily.mem_own_lie_domain h, fun x u => sub_eq_zero.1
+  have w : D.subspaceSlice ⊥ y = {y} := Set.eq_singleton_iff_unique_mem.2 ⟨PrimeFiltrationFamily.mem_own_lie_domain h, fun x u => sub_eq_zero.1
     ((realSpan_le_iff (W := ⊥)).2 (fun a v => (Submodule.mem_bot ℚ).1 v ▸ funext fun _ => Rat.cast_zero) u.2)⟩
   have := (c2 D ⊥ y β b ⟨PrimeFiltrationFamily.bot_compatible h, fun _ _ _ => bot_le⟩ (by rw [w, Set.image_singleton, e])).2
   exact Units.ext (ext_iff_mulVec.2 fun a => intCastVec_injective ((int_cast_mulVec_rat _ a).trans ((this _ (mem_centralizer_iff2.2 fun x u => by

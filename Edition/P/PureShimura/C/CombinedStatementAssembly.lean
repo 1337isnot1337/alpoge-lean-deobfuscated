@@ -18,7 +18,7 @@ namespace PureShimura2.hCoordBounds.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits coordDiff
 open Transfer4 (WeightedLieData)
 open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 open LT.A (IsIntegralAutomorph)
 variable {n p : ℕ} {A B : Type} [CommRing A] [CommRing B]
 variable {l : ℕ} {D : Datum2} {𝔱 : RationalSubspace D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ}

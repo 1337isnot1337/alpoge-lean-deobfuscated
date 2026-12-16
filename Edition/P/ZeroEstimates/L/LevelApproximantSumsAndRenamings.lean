@@ -35,8 +35,8 @@ variable (L : LevelData)
 
 theorem isGoodCombinedPoint_boxSum (w : Setup2) {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {Lp : ℕ} (t : TowerConstants2 g Lp) {c : ℕ} {G₀ e₀ ε₀ : ℝ}
     (hF : L.AdmissibleScale c sc g t G₀ e₀ ε₀) (hnpos : 0 < L.n)
-    (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
-    (Z : ∀ k, SampleDomain → ZMod (L.modulus_eq_step_mul_succ2 k)) (hDataZ : ∀ k < L.n, Uniform2 (Z k)) (V : Fin L.n → SampleDomain → ℤ)
+    (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    (Z : ∀ k, SampleDomain → ZMod (L.stepModulus k)) (hDataZ : ∀ k < L.n, Uniform2 (Z k)) (V : Fin L.n → SampleDomain → ℤ)
     (hV : ∀ k : Fin L.n, V k = lift2 (Z k)) :
     w.IsGoodCombinedPoint sc (fun α : Fin L.n => (t.trunc (L.n - α)).toBoundedStep) V
       (coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (Z k)) := by
@@ -50,7 +50,7 @@ theorem isGoodCombinedPoint_boxSum (w : Setup2) {sc : InfiniteDepthScaling} {g :
   let a : Fin L.n → ℕ → ℝ → ℝ≥0 := fun α => (t.trunc (L.n - α)).toBoundedStep
   let e : ℕ → Fin L.n := fun k => if h : k < L.n then ⟨k, h⟩ else ⟨0, hnpos⟩
   have he : ∀ k (hk : k < L.n), e k = ⟨k, hk⟩ := fun k hk => dif_pos hk
-  let J : ∀ k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (a (e k)) G₀ G₀ e₀ sc.τ ε₀ := fun k => shiftedFamily4 (L.n - (e k : ℕ)) k
+  let J : ∀ k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (a (e k)) G₀ G₀ e₀ sc.τ ε₀ := fun k => shiftedFamily4 (L.n - (e k : ℕ)) k
   have hRangeSumEq : (coneSum (Finset.range L.n) fun k => (J k).Y (Z k)) =
       coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (Z k) := by
     refine finsetBoxSum_congr _ fun k hk => ?_
@@ -82,19 +82,19 @@ theorem isGoodCombinedPoint_boxSum (w : Setup2) {sc : InfiniteDepthScaling} {g :
 
 theorem dist_renamed_boxSums_le (w : Setup2) {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {Lp : ℕ} (t : TowerConstants2 g Lp) {c : ℕ} {G₀ e₀ ε₀ : ℝ}
     (hF : L.AdmissibleScale c sc g t G₀ e₀ ε₀) (hnpos : 0 < L.n)
-    (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀) (γ γ₀ : RenamingGroup)
+    (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀) (γ γ₀ : RenamingGroup)
     (hγ : ∀ k < L.n, rename2 γ (L.X k) = shift2 (L.X k) fun ω => (L.q₀ : ℤ) ^ (L.n - k) * lift2 L.R ω)
     (hLiftErrorProb : ∀ k < L.n, prob (fun ω => lift2 (rename2 γ₀ (shift2 (L.X k) fun ω => (L.q₀ : ℤ) ^ (L.n - k) * lift2 L.R ω)) ω ≠
       L.small (lift2 L.R) k ω) ≤ L.n / (L.u : ℝ)) :
     dist (coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (rename2 γ₀ (rename2 γ (L.X k))))
-      (coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.modulus_eq_step_mul_succ2 k) (L.small (L.scaledTop 1) k))) ≤ 20 * sc.e := by
+      (coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.stepModulus k) (L.small (L.scaledTop 1) k))) ≤ 20 * sc.e := by
   classical
   have hAtOneEq : L.scaledTop 1 = lift2 L.R := by
     funext ω
     simp [scaledTop]
   have hDoubleRename := L.isGoodCombinedPoint_boxSum w t hF hnpos shiftedFamily4 (fun k => rename2 γ₀ (rename2 γ (L.X k)))
     (fun k hk => ((L.nondegenerate_X3 hk).rename2 γ).rename2 γ₀) (fun α => lift2 (rename2 γ₀ (rename2 γ (L.X α)))) (fun α => rfl)
-  have hSmallFamily := L.isGoodCombinedPoint_boxSum w t hF hnpos shiftedFamily4 (fun k => project2 (L.modulus_eq_step_mul_succ2 k) (L.small (L.scaledTop 1) k))
+  have hSmallFamily := L.isGoodCombinedPoint_boxSum w t hF hnpos shiftedFamily4 (fun k => project2 (L.stepModulus k) (L.small (L.scaledTop 1) k))
     (fun k hk => L.reduce_small_nondegenerate (Or.inr rfl) hk) (fun α => L.small (L.scaledTop 1) α)
     (fun α => (L.integerLift_reduce_small (Or.inr rfl) α.2).symm)
   have hu : (0 : ℝ) < L.u := by exact_mod_cast pow_pos L.q₀.2.pos L.b

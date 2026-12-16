@@ -34,7 +34,7 @@ theorem normalization_gram_le_inv_T (hH : BandApproximantExists L) (hR : Perturb
       [∀ α, NeZero (targetModulus α)] {commonModulus : ℕ} [NeZero commonModulus] (D : CompositeModulusData w c c₁ k κ targetModulus commonModulus), cF ≤ c₁ → 20 * c₁ + 2 ≤ k →
       k * c₁ + 1 ≤ c → ∀ s : InfiniteDepthScaling, s.n = D.sc.n → s.Y = D.sc.Y → s.T = D.innerScale.T → w.HasBalancedWitness cF s D.g →
     ∀ (J : ∀ α, w.VanishingWeightsFamily s (D.M α) (fun τ' => (twoConjugateRectangles D.σ (D.g.intervalRect (D.iA α) (D.tA α)) ((D.hConstants2 α).towerRect (D.iA α)) τ').toBoundedStep)) (α : κ) (Y : SampleDomain → ResidueVector w.D (D.M α)), Uniform2 Y →
-      pairing2 (w.sumVanishingWeights (J α) Y) (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) D.N₀ (w.galoisIntegerLift 1 Y o)) ≤ 1 / s.T := by
+      pairing2 (w.sumVanishingWeights (J α) Y) (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) D.N₀ (w.galoisIntegerLift 1 Y o)) ≤ 1 / s.T := by
   obtain ⟨cf, hcf⟩ := ZeroEstimates.Field.Quantitative2.exists_uniform_partition_gram_bound hH hR
   refine ⟨cf, ?_⟩
   intro w c c₁ k κ _ _ targetModulus _ commonModulus _ D hcF hk hc s hsn hsY hSqrtNonneg12 hSecondBound15 J α Y hY2
@@ -154,7 +154,7 @@ theorem exists_threshold_gram_le_inv (hH : BandApproximantExists L) (hR : Pertur
       k * c₁ + 1 ≤ c → ∀ s : InfiniteDepthScaling, s.n = D.sc.n → s.Y = D.sc.Y → s.T = D.innerScale.T → w.HasBalancedWitness cF s D.g →
     ∀ (J : ∀ α, w.VanishingWeightsFamily s (D.M α) (fun τ' => (twoConjugateRectangles D.σ (D.g.intervalRect (D.iA α) (D.tA α)) ((D.hConstants2 α).towerRect (D.iA α)) τ').toBoundedStep)) (X : κ × Fin D.N → SampleDomain → ResidueVector w.D commonModulus), Uniform2 (fun o i => X i o) →
     ∀ i : κ × Fin D.N,
-      pairing2 (w.sumVanishingWeights (J i.1) (reduceToModulus D X i)) (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) D.N₀ (w.galoisIntegerLift 1 (reduceToModulus D X i) o)) ≤ 1 / s.T := by
+      pairing2 (w.sumVanishingWeights (J i.1) (reduceToModulus D X i)) (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) D.N₀ (w.galoisIntegerLift 1 (reduceToModulus D X i) o)) ≤ 1 / s.T := by
   obtain ⟨cf, hcf⟩ := Reduction26.normalization_gram_le_inv_T hH hR
   refine ⟨cf, ?_⟩
   intro w c c₁ k κ _ _ targetModulus _ commonModulus _ D hcF hk hc s hsn hsY hSqrtNonneg12 hSecondBound15 J X hX i

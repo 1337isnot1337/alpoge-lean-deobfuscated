@@ -16,8 +16,8 @@ variable {D E : Datum2} {M R R' d δ : ℕ} {K : IntermediateField ℚ ℂ}
 
 theorem paired_orbit_defined_by_linear_forms (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) (lv : F.CanonicalHeights2) {S : Scheme2} (N : ExplicitInequalities2 hFirstFamily S) {e : Fin D.n ⊕ Fin D.n ≃ Fin E.n} (h : IsProductDatum e) (sd : isBoundedDatum D R)
     (isFormula_set_eq : isBoundedDatum E R) (l : logT M R) (c : Countable K.toSubfield) (k : ∀ z, flagWeightsSatisfy (hFirstFamily R) z → z ∈ K) {x y} (z : hJT e x y ∈ E.X)
-    (u : IsCutOutByHomogeneousEquations D.X ((S.C D).θ M) K δ (relfinrank_bounds_of_orbit_card (D.level2 M) {x})) (w : IsCutOutByHomogeneousEquations D.X ((S.C D).θ M) K δ (relfinrank_bounds_of_orbit_card (D.level2 M) {y})) :
-    IsCutOutByHomogeneousEquations E.X ((S.C E).θ M) K 1 (relfinrank_bounds_of_orbit_card (E.level2 M) {hJT e x y}) := by
+    (u : IsCutOutByHomogeneousEquations D.X ((S.C D).θ M) K δ (orbitSet (D.level2 M) {x})) (w : IsCutOutByHomogeneousEquations D.X ((S.C D).θ M) K δ (orbitSet (D.level2 M) {y})) :
+    IsCutOutByHomogeneousEquations E.X ((S.C E).θ M) K 1 (orbitSet (E.level2 M) {hJT e x y}) := by
   have B := ((S.C E).base M l.1 l.2.1).1
   obtain ⟨α, a1, a2, a3⟩ := coordinate_map_of_bracket_preserving (D := D) (fun i => e (.inl i)) (fun s t => by
     obtain ⟨a, b, rfl⟩ := exists_concat_eq e s

@@ -80,7 +80,7 @@ structure IntegerGrading (M : FiniteRankModel.{0} K) where
 namespace IntegerGrading
 variable (G : IntegerGrading M)
 def upperTail (i : ℤ) : M.Sub Unit := ⨆ l ≥ i, endoRange (G.π l)
-def positive_part_diff_le_log_diff (i : ℤ) : M.Sub Unit := ⨆ l < i, endoRange (G.π l)
+def lowerTail (i : ℤ) : M.Sub Unit := ⨆ l < i, endoRange (G.π l)
 def boundedStepSet (n : ℕ) : Prop := ∀ i : ℤ, i < -n ∨ n ≤ i → G.π i = 0
 theorem proj_mul_proj (i j : ℤ) : G.π i * G.π j = if i = j then G.π i else 0 := by
   split_ifs with h
@@ -238,21 +238,21 @@ theorem endoMap_range_setProj (f : M.toSubmoduleModel.endomorphismAlgebra) (s : 
 theorem endoRange_setProj (s : Set ℤ) : endoRange (G.prob s) = ⨆ l ∈ s, endoRange (G.π l) := by
   simpa [SubmoduleModel.Sub.mapEnd_one] using G.endoMap_range_setProj 1 s
 theorem upperTail_eq_range_setProj (i : ℤ) : G.upperTail i = endoRange (G.prob (Set.Ici i)) := (G.endoRange_setProj _).symm
-theorem lowerTail_eq_range_setProj (i : ℤ) : G.positive_part_diff_le_log_diff i = endoRange (G.prob (Set.Iio i)) := (G.endoRange_setProj _).symm
+theorem lowerTail_eq_range_setProj (i : ℤ) : G.lowerTail i = endoRange (G.prob (Set.Iio i)) := (G.endoRange_setProj _).symm
 theorem upperTail_antitone : Antitone G.upperTail := fun i j h => iSup₂_mono' fun l hl => ⟨l, h.trans hl, le_rfl⟩
-theorem lowerTail_monotone : Monotone G.positive_part_diff_le_log_diff :=
+theorem lowerTail_monotone : Monotone G.lowerTail :=
   fun i j h => iSup₂_mono' fun l hl => ⟨l, lt_of_lt_of_le hl h, le_rfl⟩
 theorem range_proj_le_upperTail {i l : ℤ} (h : i ≤ l) : endoRange (G.π l) ≤ G.upperTail i := le_iSup₂_of_le l h le_rfl
-theorem range_proj_le_lowerTail {i l : ℤ} (h : l < i) : endoRange (G.π l) ≤ G.positive_part_diff_le_log_diff i := le_iSup₂_of_le l h le_rfl
-theorem isCompl_step_of_no_atom (i : ℤ) : IsCompl (G.upperTail i) (G.positive_part_diff_le_log_diff i) := by
+theorem range_proj_le_lowerTail {i l : ℤ} (h : l < i) : endoRange (G.π l) ≤ G.lowerTail i := le_iSup₂_of_le l h le_rfl
+theorem isCompl_step_of_no_atom (i : ℤ) : IsCompl (G.upperTail i) (G.lowerTail i) := by
   rw [G.upperTail_eq_range_setProj, G.lowerTail_eq_range_setProj, ← Set.compl_Ici, ← G.one_sub_setProj]; exact SubmoduleModel.Sub.isCompl_endoMap_one_sub (G.setProj_idempotent _)
 theorem endoMap_upperTail (f : M.toSubmoduleModel.endomorphismAlgebra) (i : ℤ) : (G.upperTail i).mapEnd f = ⨆ l ≥ i, endoRange (f * G.π l) := by
   rw [G.upperTail_eq_range_setProj]; exact G.endoMap_range_setProj f _
-theorem endoMap_lowerTail (f : M.toSubmoduleModel.endomorphismAlgebra) (i : ℤ) : (G.positive_part_diff_le_log_diff i).mapEnd f = ⨆ l < i, endoRange (f * G.π l) := by
+theorem endoMap_lowerTail (f : M.toSubmoduleModel.endomorphismAlgebra) (i : ℤ) : (G.lowerTail i).mapEnd f = ⨆ l < i, endoRange (f * G.π l) := by
   rw [G.lowerTail_eq_range_setProj]; exact G.endoMap_range_setProj f _
-theorem stab_proj_iff_split_tails (S : M.Sub Unit) : (∀ i, Stab (G.π i) S) ↔ ∀ i, S = S ⊓ G.upperTail i ⊔ S ⊓ G.positive_part_diff_le_log_diff i
+theorem stab_proj_iff_split_tails (S : M.Sub Unit) : (∀ i, Stab (G.π i) S) ↔ ∀ i, S = S ⊓ G.upperTail i ⊔ S ⊓ G.lowerTail i
     := by
-  have key : ∀ i, Stab (G.prob (Set.Ici i)) S ↔ S = S ⊓ G.upperTail i ⊔ S ⊓ G.positive_part_diff_le_log_diff i := fun i => by
+  have key : ∀ i, Stab (G.prob (Set.Ici i)) S ↔ S = S ⊓ G.upperTail i ⊔ S ⊓ G.lowerTail i := fun i => by
     rw [G.upperTail_eq_range_setProj, G.lowerTail_eq_range_setProj, ← Set.compl_Ici, ← G.one_sub_setProj]; exact SubmoduleModel.mapEnd_le_iff_split (G.setProj_idempotent _) S
   simp only [← key]
   exact ⟨fun h i => G.stab_diagonal h _, fun h i => G.setProj_Ici_sub_succ i ▸ (h i).sub2 (h (i + 1))⟩
@@ -264,7 +264,7 @@ def reverseShift : IntegerGrading M where
   sq := by
     have inj : Function.Injective fun i : ℤ => -i - 1 := fun i j (h : -i - 1 = -j - 1) => by omega
     simpa [Function.comp_def] using (G.summable_shifted_sq_mul_dim 1).comp_injective inj
-theorem reverse_upperTail (i : ℤ) : G.reverseShift.upperTail i = G.positive_part_diff_le_log_diff (-i) := by
+theorem reverse_upperTail (i : ℤ) : G.reverseShift.upperTail i = G.lowerTail (-i) := by
   refine le_antisymm (iSup₂_le fun l hl => G.range_proj_le_lowerTail (by omega)) (iSup₂_le fun l hl => ?_)
   refine le_iSup₂_of_le (-l - 1) (by omega) ?_
   show endoRange (G.π l) ≤ endoRange (G.π (-(-l - 1) - 1)); rw [show -(-l - 1) - 1 = l by omega]
@@ -354,18 +354,18 @@ theorem upper_tail_ceil_sub_half : IsFiltration fun a : ℝ => G.upperTail ⌈a 
     refine hr.mono' (measurable_id.mul (measurable_const.sub hValAntitone.measurable)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     have hc := FiniteRankModel.dim_add_eq_mass_of_isCompl (G.isCompl_step_of_no_atom ⌈a - 1 / 2⌉)
-    have hle : FiniteRankModel.size2 (G.positive_part_diff_le_log_diff ⌈a - 1 / 2⌉) ≤ FiniteRankModel.size2 (G.reverseShift.upperTail ⌈-a - 1 / 2⌉) := by
+    have hle : FiniteRankModel.size2 (G.lowerTail ⌈a - 1 / 2⌉) ≤ FiniteRankModel.size2 (G.reverseShift.upperTail ⌈-a - 1 / 2⌉) := by
       rw [reverse_upperTail]; refine FiniteRankModel.dim_mono (G.lowerTail_monotone ?_); rw [le_neg, Int.ceil_le]; push_cast
       linarith [Int.ceil_lt_add_one (a - 1 / 2)]
     rw [FiniteRankModel.lattice_unitDim_eq, FiniteRankModel.val_eq_dim, norm_mul, Real.norm_of_nonpos ha.le,
       Real.norm_of_nonneg (sub_nonneg.2 (show FiniteRankModel.size2 _ ≤ M.mass2 from FiniteRankModel.dim_mono le_top))]
     exact mul_le_mul_of_nonneg_left (by linarith) (neg_nonneg.2 ha.le)
-theorem isFiltration_lowerTail : IsFiltration fun a : ℝ => G.positive_part_diff_le_log_diff (-⌈a - 1 / 2⌉) := by
+theorem isFiltration_lowerTail : IsFiltration fun a : ℝ => G.lowerTail (-⌈a - 1 / 2⌉) := by
   simpa only [reverse_upperTail] using G.reverseShift.upper_tail_ceil_sub_half
 def filtration : M.F := G.upper_tail_ceil_sub_half.toFiltration3
 def w' : M.F := G.isFiltration_lowerTail.toFiltration3
 theorem filtration_step2 (a : ℝ) : G.filtration.step a = G.upperTail ⌈a - 1 / 2⌉ := rfl
-theorem oppositeFiltration_step (a : ℝ) : G.w'.step a = G.positive_part_diff_le_log_diff (-⌈a - 1 / 2⌉) := rfl
+theorem oppositeFiltration_step (a : ℝ) : G.w'.step a = G.lowerTail (-⌈a - 1 / 2⌉) := rfl
 theorem isOpposite_filtrations : Filtration2.IsOpposite G.filtration G.w' := by
   have dense : Dense (Set.range fun i : ℤ => (i : ℝ) + 1 / 2)ᶜ := (Set.countable_range
       _).dense_compl ℝ
@@ -393,7 +393,7 @@ theorem isCellSplit_iff (S : M.Sub Unit) : Filtration2.IsCellSplit G.filtration 
     rw [le_neg, Int.ceil_le]; push_cast; linarith [Int.ceil_lt_add_one (a - 1 / 2)]
 theorem boundedStepSet.upperTail_eq_bot_of_ge {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) {i : ℤ} (hi : n ≤ i) : G.upperTail i = ⊥ :=
   iSup₂_eq_bot.2 fun l hl => by rw [h l (Or.inr (by omega)), endoRange_eq_bot_iff.2 rfl]
-theorem boundedStepSet.lowerTail_eq_bot_of_le_neg {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) {i : ℤ} (hi : i ≤ -n) : G.positive_part_diff_le_log_diff i = ⊥ :=
+theorem boundedStepSet.lowerTail_eq_bot_of_le_neg {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) {i : ℤ} (hi : i ≤ -n) : G.lowerTail i = ⊥ :=
   iSup₂_eq_bot.2 fun l hl => by rw [h l (Or.inl (by omega)), endoRange_eq_bot_iff.2 rfl]
 theorem boundedStepSet.upperTail_eq_top_of_le_neg {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) {i : ℤ} (hi : i ≤ -n) : G.upperTail i = ⊤ := by
   simpa [h.lowerTail_eq_bot_of_le_neg hi] using (G.isCompl_step_of_no_atom i).sup_eq_top
@@ -461,7 +461,7 @@ theorem exists_grading_of_compl_tails {A C : ℤ → M.Sub Unit} (hA : Antitone 
     IsCompl (A i) (C i))
     (top : ⨆ i, A i = ⊤) (bot : ⨅ i, A i = ⊥)
     (sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * (FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)))) :
-    ∃ G : IntegerGrading M, (∀ i, G.upperTail i = A i) ∧ ∀ i, G.positive_part_diff_le_log_diff i = C i := by
+    ∃ G : IntegerGrading M, (∀ i, G.upperTail i = A i) ∧ ∀ i, G.lowerTail i = C i := by
   obtain ⟨e, mul, hIdempotent2, imC⟩ := exists_projections_of_compl hA hC h
   have idem : ∀ i, e i * e i = e i := fun i => by rw [mul, max_self]
   have hIdem5 : ∀ i, (e i - e (i + 1)) * (e i - e (i + 1)) = e i - e (i + 1) := fun i =>
@@ -493,7 +493,7 @@ theorem exists_grading_of_compl_tails {A C : ℤ → M.Sub Unit} (hA : Antitone 
     rw [ge] at h2; linarith
 end IntegerGrading
 theorem exists_grading_of_opposite {n n' : M.F} (h : Filtration2.IsOpposite n n') {δ : ℝ} (hδ : 0 < δ) : ∃ G : IntegerGrading M,
-    (∀ i : ℤ, G.upperTail i = n.step (i * δ)) ∧ (∀ i : ℤ, n.extendedGroupLaw {i * δ} = 0 → G.positive_part_diff_le_log_diff i = n'.step (-(i * δ)))
+    (∀ i : ℤ, G.upperTail i = n.step (i * δ)) ∧ (∀ i : ℤ, n.extendedGroupLaw {i * δ} = 0 → G.lowerTail i = n'.step (-(i * δ)))
         ∧
       ∀ S, Filtration2.IsCellSplit n n' S → ∀ i, Stab (G.π i) S := by
   have mono : Monotone fun i : ℤ => (i : ℝ) * δ := fun i j hij =>

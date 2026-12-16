@@ -15,8 +15,8 @@ variable {g : ℕ}
 def NormalizedThetaGaloisAtLevel (g M : ℕ) : Prop := ∀ (σ : ℂ ≃+* ℂ), ∀ τ ∈ siegelProof g, ∃ τ' u, GaloisCompatibleData σ τ τ' u ∧
   ∃ k : ℤ, u (2 * M ^ 2) = fromBlocks (k • 1) 0 0 1 ∧ σ (ex (1 / (2 * M ^ 2))) = ex (k / (2 * M ^ 2))
 def AnalyticUniformizationAtLevel (g M : ℕ) : Prop := ∀ (τ : ℂ → CoordinateFamily g) (c₀ : LayeredIndex g M), LocalModelGrowth τ →
-  (∀ t ∈ Metric.ball (0 : ℂ) 1, bound_of_combined_polynomial_families M (τ t) c₀ ≠ 0) → ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 (τ 0) ∧
-    (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (τ 0)) ∧
+  (∀ t ∈ Metric.ball (0 : ℂ) 1, thetaConstantAtLevel M (τ t) c₀ ≠ 0) → ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 (τ 0) ∧
+    (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ lieLocus 𝔩 (τ 0)) ∧
     ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy τ) → HasTranscendenceDegreeAtMost b (fun t => valueRatio M c₀ (τ t)) → hFinMod 𝔩 (τ 0) + 1 ≤ a + b
 def CountingImpliesArcAtLevel (g M : ℕ) (c : ℝ) : Prop := ∀ (V : Set (CoordinateFamily g)) (ε : ℝ), Closed2 (thetaForms M) V → 0 < ε →
   ∃ C : ℝ, ∀ (T : ℝ) (S : Finset (CoordinateFamily g)) (v : CoordinateFamily g → TensorMatrix g ℤ), 1 ≤ T →
@@ -28,23 +28,23 @@ def CountingForFixedReductionConstant : Prop := ∀ g (c : ℝ), 0 < c → Event
 theorem counting_for_fixed_constant (h : CountingImpliesAnalyticArc) : CountingForFixedReductionConstant := fun g c hc =>
   let ⟨M₀, h₀, h₁⟩ := h g
   ⟨M₀, h₀, fun M a b V ε hV hε => h₁ M a b V c ε hV hc hε⟩
-def pointSpecialClosure (M : ℕ) (p : CoordinateFamily g) : Set (CoordinateFamily g) := relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 (partner p))
+def pointSpecialClosure (M : ℕ) (p : CoordinateFamily g) : Set (CoordinateFamily g) := orbitSet (diagonal_equalizer_stable g M) (domain2 (partner p))
 def HasSpecialLevel (M : ℕ) (S : Set (CoordinateFamily g)) (N : ℕ) : Prop :=
-  ∃ (𝔥 : Lie g) (τ : CoordinateFamily g), IsAdmissibleExtension 𝔥 τ ∧ PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N ∧ S = relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥)
+  ∃ (𝔥 : Lie g) (τ : CoordinateFamily g), IsAdmissibleExtension 𝔥 τ ∧ PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N ∧ S = orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥)
 def seq2 (M : ℕ) : ℂ := ex (1 / (2 * M ^ 2))
 def segmentProfile (τ : CoordinateFamily g) : MatrixFamily g ℂ := (-I) • toC (hcLe2 τ)
 def Over (Γ : Subgroup (SubFamily g)) (M : ℕ) : Prop := ∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ
 
-def ten_pow_eight_le_T : Prop := ∀ g M, 0 < M → NormalizedThetaGaloisAtLevel g M →
-  (∀ σ : ℂ ≃+* ℂ, σ (seq2 M) = seq2 M → ∀ p ∈ siegelProof g, ∃ p' u, GaloisCompatibleData σ p p' u ∧ F.GaloisRelated (siegelProof g) (bound_of_combined_polynomial_families M) σ p p') ∧
+def ThetaGaloisTransportAndAlgebraicity : Prop := ∀ g M, 0 < M → NormalizedThetaGaloisAtLevel g M →
+  (∀ σ : ℂ ≃+* ℂ, σ (seq2 M) = seq2 M → ∀ p ∈ siegelProof g, ∃ p' u, GaloisCompatibleData σ p p' u ∧ F.GaloisRelated (siegelProof g) (thetaConstantAtLevel M) σ p p') ∧
   ∀ p : CoordinateFamily g, IsSpecialPoint p → ∀ c₀ c, valueRatio M c₀ p c ∈ F.AlgNumbers
 def LevelThreeSpecialSetDescription : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 →
-  (∀ S, IsSpecialSet (diagonal_equalizer_stable g M) S ↔ ∃ (𝔥 : Lie g) (τ : CoordinateFamily g), IsAdmissibleExtension 𝔥 τ ∧ S = relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔥 τ)) ∧
+  (∀ S, IsSpecialSet (diagonal_equalizer_stable g M) S ↔ ∃ (𝔥 : Lie g) (τ : CoordinateFamily g), IsAdmissibleExtension 𝔥 τ ∧ S = orbitSet (diagonal_equalizer_stable g M) (lieLocus 𝔥 τ)) ∧
   (∀ S, IsSpecialSet (diagonal_equalizer_stable g M) S → ∀ γ : SubFamily g, IsSpecialSet (diagonal_equalizer_stable g M) (act2 γ.1 '' S)) ∧
   ∀ p ∈ siegelProof g, IsLeast {S | IsSpecialSet (diagonal_equalizer_stable g M) S ∧ p ∈ S} (pointSpecialClosure M p) ∧ dim (thetaForms M) (pointSpecialClosure M p) = sd p ∧
     ∀ N, HasSpecialLevel M (pointSpecialClosure M p) N ↔ ∃ 𝔥 : Lie g, IsAdmissibleExtension 𝔥 p ∧ hFinMod 𝔥 p = sd p ∧ PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N
 def ThetaSpecialSetSpecification : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → NormalizedThetaGaloisAtLevel g M →
-  F.Spec (siegelProof g) (bound_of_combined_polynomial_families M) (IsSpecialSet (diagonal_equalizer_stable g M)) (pointSpecialClosure M) (HasSpecialLevel M) (seq2 M)
+  F.Spec (siegelProof g) (thetaConstantAtLevel M) (IsSpecialSet (diagonal_equalizer_stable g M)) (pointSpecialClosure M) (HasSpecialLevel M) (seq2 M)
 def existsUnitJacobianMinor : Prop := ∀ (E Ω : Type) [Field E] [Field Ω] [Algebra E Ω] [CharZero E] (n : ℕ) (s : Fin n → Ω)
   (P : Fin n → MvPolynomial (Fin n) E), (∀ i, aeval s (P i) = 0) →
     (Matrix.of fun i j => aeval s (pderiv j (P i))).det ≠ 0 → ∀ i, IsAlgebraic E (s i)
@@ -65,30 +65,30 @@ def SliceAndProjectionIdentities : Prop := ∀ g, ∀ τ₀ ∈ siegelProof g, (
       periodGraphQuotient τ₀ * (map_mem2 (v.map (Int.cast : ℤ → ℂ)) (residue_partition_sum_mem τ₀ s) - (N : ℂ) • residue_partition_sum_mem τ₀ s) * periodGraphInclusion τ₀ = 0 → s ∈ slice 𝔥 τ₀
 def HeightSizeComparisons : Prop := ∀ g (𝔥 𝔩 : Lie g) N (v : TensorMatrix g ℤ) (τ : ℂ → CoordinateFamily g) (w : ℂ → TensorMatrix g ℂ), IsHolomorphicAtIdentity (partitionEntropy τ) → IsHolomorphicAtIdentity (partitionEntropy w) →
   HasTranscendenceDegreeAtMost 1 (partitionEntropy w) → w 0 = v.map (Int.cast : ℤ → ℂ) → IsCellProjection 𝔥 N v → IsAdmissibleExtension 𝔥 (τ 0) → TorsionMatrixCompatibility 𝔩 (τ 0) →
-  (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (τ 0) ∧ PreservesPeriodFlag (w t) (τ t)) →
+  (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ lieLocus 𝔩 (τ 0) ∧ PreservesPeriodFlag (w t) (τ t)) →
     HasTranscendenceDegreeAtMost (1 + Module.finrank ℂ ↥(slice 𝔩 (τ 0) ⊓ slice 𝔥 (τ 0))) (partitionEntropy τ)
 def hMulLe17 : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → AnalyticUniformizationAtLevel g M → ∀ (V : Set (CoordinateFamily g)) (𝔥 : Lie g) N (v : TensorMatrix g ℤ) (τ : ℂ → CoordinateFamily g)
   (w : ℂ → TensorMatrix g ℂ), Closed2 (thetaForms M) V → LocalModelGrowth τ → IsHolomorphicAtIdentity (partitionEntropy w) → HasTranscendenceDegreeAtMost 1 (partitionEntropy w) →
   w 0 = v.map (Int.cast : ℤ → ℂ) → IsCellProjection 𝔥 N v → IsAdmissibleExtension 𝔥 (τ 0) → hFinMod 𝔥 (τ 0) = sd (τ 0) →
-  (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ V ∧ PreservesPeriodFlag (w t) (τ t)) → F.IsOptimalAt (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) V (τ 0)
+  (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ V ∧ PreservesPeriodFlag (w t) (τ t)) → F.IsOptimalAt (siegelProof g) (thetaConstantAtLevel M) (pointSpecialClosure M) V (τ 0)
 def hBetaLe5 : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ (γ : SubFamily g) (V : Set (CoordinateFamily g)) p, V ⊆ siegelProof g → p ∈ siegelProof g →
-  F.IsOptimalAt (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) (act2 γ.1 '' V) (act2 γ.1 p) → F.IsOptimalAt (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) V p
+  F.IsOptimalAt (siegelProof g) (thetaConstantAtLevel M) (pointSpecialClosure M) (act2 γ.1 '' V) (act2 γ.1 p) → F.IsOptimalAt (siegelProof g) (thetaConstantAtLevel M) (pointSpecialClosure M) V p
 def ValuationMatrixBounds : Prop := ∀ g M 𝒯 (c : ℝ), GradingRep g M 𝒯 → AnalyticUniformizationAtLevel g M → 0 < c →
   (∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)) → CountingImpliesArcAtLevel g M c →
-  F.largeCountForcesFamily (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) (HasSpecialLevel M)
+  F.largeCountForcesFamily (siegelProof g) (thetaConstantAtLevel M) (pointSpecialClosure M) (HasSpecialLevel M)
 
 def ThetaBoundAboveImaginaryFloor : Prop := ∀ g (y : SymplecticIndex g → ℚ) (c : ℝ), 0 < c → ∃ C : ℝ, ∀ τ ∈ siegelProof g,
   (τ.map im - c • (1 : Matrix (Fin g) (Fin g) ℝ)).PosSemidef → ‖exceptionRateNNReal τ y‖ ≤ C
 def ModularAndThetaFormPowerComparison : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∃ e : ℕ, 0 < e ∧
   (∀ (Γ : Subgroup (SubFamily g)) k f, Over Γ M → IsForm2 Γ k f → IsBoundedThetaForm M (2 * e * k) fun τ => f τ ^ e) ∧
   ∀ k (P : MvPolynomial (LayeredIndex g M) ℂ), P.IsHomogeneous k →
-    IsForm2 (diagonal_equalizer_stable g M) (e * k) fun τ => eval (bound_of_combined_polynomial_families M τ) P ^ (2 * e)
+    IsForm2 (diagonal_equalizer_stable g M) (e * k) fun τ => eval (thetaConstantAtLevel M τ) P ^ (2 * e)
 def BoundedThetaFormZeroLocusClosed : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ b (u : CoordinateFamily g → ℂ), IsBoundedThetaForm M b u →
   Closed2 (thetaForms M) {τ ∈ siegelProof g | u τ = 0}
 def integralFractionGeneratorBounds : Prop := ∀ g (Γ Γ' : Subgroup (SubFamily g)) k h, Γ'.FiniteIndex → IsForm2 Γ' k h →
   ∃ f ∈ forms2 Γ, ∀ τ ∈ siegelProof g, f τ = 0 ↔ ∃ γ ∈ Γ, h (act2 γ.1 τ) = 0
 def ModularClosedIffThetaClosedSaturated : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ Γ : Subgroup (SubFamily g), Over Γ M →
-  ∀ W, Closed2 (forms2 Γ) W ↔ Closed2 (thetaForms M) W ∧ relfinrank_bounds_of_orbit_card Γ W = W
+  ∀ W, Closed2 (forms2 Γ) W ↔ Closed2 (thetaForms M) W ∧ orbitSet Γ W = W
 def FinitenessTransferToModularForms : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ Γ : Subgroup (SubFamily g), Over Γ M →
   F.hasSpecialClosure (siegelProof g) (thetaForms M) (IsSpecialSet (diagonal_equalizer_stable g M)) → OptFinite2 (thetaForms M) (diagonal_equalizer_stable g M) →
     FinitenessConditions (forms2 Γ) Γ ∧ OptFinite2 (forms2 Γ) Γ ∧ AtypFinite2 (forms2 Γ) Γ

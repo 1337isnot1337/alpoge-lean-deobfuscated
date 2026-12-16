@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.N
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open MvPolynomial (eval₂Hom)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' L'' d : ℕ} {a : LevelStructure2 e L} {b : LevelStructure2 e L'} {c : LevelStructure2 e L''}
   {α β : SquareMatrix D.n ℚ} {T : LocalChart4 e} (κ : X.KeyAssumptions e)

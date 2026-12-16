@@ -28,12 +28,12 @@ end latticeExpressionComparisonBound
 
 theorem lattice_expression_comparison_reduction : latticeExpressionComparisonReduction := by
   intro hInput hUniformInput2 hWeightedEstimate hPairEstimate3 hFifth hMassBound2 ι _ _ dep S hS α Z b x y hx hy
-  have hD : errorConstant (coordIndexCard dep) = 6 * max (max (max (expandedGrowthError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))))
-      (combinedError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) := rfl
+  have hD : errorConstant (coordIndexCard dep) = 6 * max (max (max (expandedGrowthError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep))))
+      (combinedError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep))) := rfl
   show _ ≤ errorConstant (coordIndexCard dep) * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P
   rw [hD]
-  set C := max (max (max (expandedGrowthError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep))))
-      (combinedError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (coe_coeff_ne_zero (coordIndexCard dep)))
+  set C := max (max (max (expandedGrowthError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep))) (expandedOffsetError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep))))
+      (combinedError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep)))) (offsetError (coordIndexCard dep) (baseErrorConst (coordIndexCard dep)))
   obtain ⟨t, ht⟩ := hInput dep S hS
   have hRange : ∀ a, IsTranslatedOrOriginalPair S (Z a) (b a) → (S.X.CoordPolynomial S.P ≤ Z a ∧ Z a ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t (Z a)) (S.partner t (b a)) ≤ C * S.P.ε * S.X.relativeMass S.P := fun a pa =>

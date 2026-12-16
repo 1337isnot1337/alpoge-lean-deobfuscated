@@ -64,10 +64,10 @@ theorem one_le_level_step {A : ℝ} (hA1 : 1 ≤ A) (B m : ℕ) : 1 ≤ ModularU
   linarith
 
 theorem pre_finiteness_le_pow {V A : ℝ} (hV : 2 ≤ V) (hA1 : 1 ≤ A) (hALeV : A ≤ V) (B : ℕ) :
-    ModularUnlikelyIntersections.G.PolynomialBounds10.coeff_succ_two_mul_X_mul_derivative A B ≤
+    ModularUnlikelyIntersections.G.PolynomialBounds10.boundConstantCoeff A B ≤
       V ^ (3 + 14400 + 360 * (9 + (12 + 6 * (B + 4)) * (CyclicIsogenyBounds.k1_2 + 2))) := by
   have hV1 := one_le_of_two_le hV
-  unfold ModularUnlikelyIntersections.G.PolynomialBounds10.coeff_succ_two_mul_X_mul_derivative
+  unfold ModularUnlikelyIntersections.G.PolynomialBounds10.boundConstantCoeff
   have hk := level_step_six_le_pow hV hALeV B
   have hStepCountNonneg : 0 ≤ ModularUnlikelyIntersections.G.PolynomialBounds10.levelStepCount A B 6 := by linarith [one_le_level_step hA1 B 6]
   have hSixLeCube : (6 : ℝ) ≤ V ^ 3 := by

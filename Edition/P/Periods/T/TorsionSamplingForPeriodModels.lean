@@ -40,7 +40,7 @@ noncomputable def periodRepresentationOfLattice (h : CellAssignment Ω) (k₀ : 
     exact Even.mul_right (by decide) _
 
 theorem IsWeightedAutomorphic.eq_zero_of_vanish_on_torsion_grid {F : V (Fin g) → ℂ} (hF : IsWeightedAutomorphic N Ω r F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0)
-    (hM : N * r ∣ M) (z : ∀ l : LayeredIndex (Fin g) (N * M), F (torsion_of_smooth_case M (up l)) = 0) : F = 0 := by
+    (hM : N * r ∣ M) (z : ∀ l : LayeredIndex (Fin g) (N * M), F (scaledShiftPoint M (up l)) = 0) : F = 0 := by
   by_contra F₀
   obtain ⟨l, hl⟩ := hF.exists_torsion_representation h hN M₀ hM F₀
   have := NeZero.mk (mul_ne_zero (left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero M₀ hM)) M₀)
@@ -48,14 +48,14 @@ theorem IsWeightedAutomorphic.eq_zero_of_vanish_on_torsion_grid {F : V (Fin g) �
   obtain ⟨s, hs⟩ := reduce2 (m := N * M) l
   obtain ⟨q, hq⟩ := hs 0
   rw [show up (0 : LayeredIndex (Fin g) (N * M)) = 0 from rfl, zero_add, zero_add] at hq
-  have e : torsion_of_smooth_case M l = torsion_of_smooth_case M (up s) + (N : ℝ) • localShiftPoint q := by
-    rw [hq, torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_zsmul]
+  have e : scaledShiftPoint M l = scaledShiftPoint M (up s) + (N : ℝ) • localShiftPoint q := by
+    rw [hq, scaledShiftPoint, scaledShiftPoint, latticePoint_add, latticePoint_zsmul]
     push_cast
     match_scalars <;> field_simp
   exact mul_ne_zero (ex_ne_zero _) (e ▸ hl) ((congrFun (hF.period q) _).trans (z s))
 
 theorem isAlgebraic_theta_torsion_ratio (h : CellAssignment Ω) (hKappaNe6 : κ ≠ 0) (alg : ∀ b, IsAlgebraic ℚ (thetaNullValue 8 Ω b / κ)) (M₀ : M ≠ 0)
-    (two : 2 ∣ M) (hM : N ∣ M) (l) (b : LayeredIndex (Fin g) N) : IsAlgebraic ℚ (trivialAbelianVariety N Ω (torsion_of_smooth_case M l) b / κ) := by
+    (two : 2 ∣ M) (hM : N ∣ M) (l) (b : LayeredIndex (Fin g) N) : IsAlgebraic ℚ (trivialAbelianVariety N Ω (scaledShiftPoint M l) b / κ) := by
   have root {ζ : ℂ} (k : IsOfFinOrder ζ) : IsAlgebraic ℚ ζ := by
     obtain ⟨n, n₀, e⟩ := isOfFinOrder_iff_pow_eq_one.1 k
     exact .of_pow n₀ (e ▸ isAlgebraic_one)
@@ -89,17 +89,17 @@ theorem IsThetaForm2.galois_one {F : V (Fin g) → ℂ} (h : X.IsThetaForm2 F) (
 
 theorem exists_theta_basis (hKappaNe6 : κ ≠ 0) (M₀ : M ≠ 0) (hM : 16 * k ∣ M)
     (alg : ∀ b, IsAlgebraic ℚ (thetaNullValue 8 X.Ω b / κ)) {w : LayeredIndex (Fin g) (16 * k * M) → LayeredIndex (Fin g) (16 * k) → AlgNumbers}
-    (hw : ∀ l b, trivialAbelianVariety (16 * k) X.Ω (torsion_of_smooth_case M (up l)) b = κ * e (w l b)) {v : Fin m → _ → AlgNumbers}
+    (hw : ∀ l b, trivialAbelianVariety (16 * k) X.Ω (scaledShiftPoint M (up l)) b = κ * e (w l b)) {v : Fin m → _ → AlgNumbers}
     (span : Submodule.span AlgNumbers (Set.range v) =
       Submodule.span AlgNumbers ((fun b l => w l b) '' {b | IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 b)})) :
-    ∃ ψ : Fin m → V (Fin g) → ℂ, X.IsAdapted5 ψ ∧ (∀ i l, ψ i (torsion_of_smooth_case M (up l)) = e (v i l)) ∧
+    ∃ ψ : Fin m → V (Fin g) → ℂ, X.IsAdapted5 ψ ∧ (∀ i l, ψ i (scaledShiftPoint M (up l)) = e (v i l)) ∧
       ∀ i (n : ℕ) x, n ≠ 0 → X.map (n • x) = 0 → IsAlgebraic ℚ (ψ i x) := by
   have add {F G} (h : X.IsThetaForm2 F) (h' : X.IsThetaForm2 G) : X.IsThetaForm2 (F + G) := ⟨h.1.add h'.1, fun l hl =>
     (_root_.funext fun a => mul_add ..).trans (congrArg₂ (· + ·) (h.2 l hl) (h'.2 l hl))⟩
   have zero : X.IsThetaForm2 0 := by simpa using (is_lattice_theta_char (X := X)).smul 0
   have value {b} (hb : IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 b)) (x) : X.val_translate b x = trivialAbelianVariety (16 * k) X.Ω x b := by
     rw [val_translate, ite_eq_left hb, theta_const_eq_translate X.siegelProof]
-  have lift : ∀ u ∈ Submodule.span AlgNumbers (Set.range v), ∃ F, X.IsThetaForm2 F ∧ (∀ l, F (torsion_of_smooth_case M (up l)) = e (u l)) ∧
+  have lift : ∀ u ∈ Submodule.span AlgNumbers (Set.range v), ∃ F, X.IsThetaForm2 F ∧ (∀ l, F (scaledShiftPoint M (up l)) = e (u l)) ∧
       ∀ (n : ℕ) x, n ≠ 0 → X.map (n • x) = 0 → IsAlgebraic ℚ (F x) := fun u hu => by
     rw [span] at hu
     induction hu using Submodule.span_induction with
@@ -108,8 +108,8 @@ theorem exists_theta_basis (hKappaNe6 : κ ≠ 0) (M₀ : M ≠ 0) (hM : 16 * k 
       refine ⟨_, (is_lattice_theta_translate_value b).smul κ⁻¹, fun l => ?_, fun n x n₀ hx => ?_⟩
       · rw [Pi.smul_apply, value hb, hw, smul_eq_mul, inv_mul_cancel_left₀ hKappaNe6]
       · obtain ⟨l, hl⟩ := X.integral _ (map_nsmul_eq_zero_of_dvd hx (dvd_mul_left n M))
-        obtain rfl : x = torsion_of_smooth_case (M * n) l := by
-          rw [torsion_of_smooth_case, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 (mul_ne_zero M₀ n₀))]
+        obtain rfl : x = scaledShiftPoint (M * n) l := by
+          rw [scaledShiftPoint, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 (mul_ne_zero M₀ n₀))]
         rw [Pi.smul_apply, value hb, smul_eq_mul, inv_mul_eq_div]
         exact isAlgebraic_theta_torsion_ratio X.siegelProof hKappaNe6 alg (mul_ne_zero M₀ n₀)
           ((Dvd.dvd.trans ⟨8 * k, by ring⟩ hM).mul_right n) (hM.mul_right n) l b
@@ -138,7 +138,7 @@ theorem exists_theta_basis (hKappaNe6 : κ ≠ 0) (M₀ : M ≠ 0) (hM : 16 * k 
 
 theorem ProjectiveEmbedding.span_relations_iff {ψ : Fin m → V (Fin g) → ℂ} {f Λ} (h : X.ProjectiveEmbedding ψ f Λ) (s : X.IsAdapted5 ψ) (M₀ : M ≠ 0)
     (hM : 16 * k * relationDegree2 g (16 * k) ∣ M) {v : Fin m → LayeredIndex (Fin g) (16 * k * M) → AlgNumbers}
-    (val : ∀ i l, ψ i (torsion_of_smooth_case M (up l)) = e (v i l)) {S : Set ((Fin (relationDegree2 g (16 * k)) → Fin m) → AlgNumbers)}
+    (val : ∀ i l, ψ i (scaledShiftPoint M (up l)) = e (v i l)) {S : Set ((Fin (relationDegree2 g (16 * k)) → Fin m) → AlgNumbers)}
     (kernel : ∀ u, (∀ l, ∑ μ, u μ * ∏ j, v (μ j) l = 0) ↔ u ∈ Submodule.span AlgNumbers S) {y : Fin m → ℂ} (y₀ : y ≠ 0) :
     (∃ z, ∃ a : ℂ, y = a • f z) ↔ ∀ Q ∈ S, ∑ μ, e (Q μ) * ∏ j, y (μ j) = 0 := by
   refine ⟨fun ⟨z, a, q⟩ Q hQ => ?_, fun all => by_contra fun off => ?_⟩

@@ -84,7 +84,7 @@ theorem proj_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : I
   (Submodule.projectionOnto (coordinateSubspace J) V h w).2
 
 theorem curve_ideal_le_half_period_kernel (hInputB : AlgebraicFunctionArith) {l : ℂ} (Λ : PeriodData l) :
-    curveIdeal Λ ≤ RingHom.ker (MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector) := by
+    curveIdeal Λ ≤ RingHom.ker (MvPolynomial.aeval Λ.halfPeriodWeierstrassValues) := by
   intro b hb
   rw [RingHom.mem_ker]
   exact hInputB l Λ _ (half_periods_avoid_lattices Λ) b hb
@@ -98,7 +98,7 @@ open CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.Multipl
 theorem assemble_multiplicity_degree_bound : CyclicIsogenyBounds.PeriodMethod.Z.MultiplicityDegreeBoundReduction := by
   intro hInputA hInputB hInputC hInputD hInputE hGen7 hMainStep2 hIter4 hZFiveLe hZPowSix hinj hHeightAddLe hSmallDist l Λ D T hT F hF hHomogenize hEvalZero hβ
   obtain ⟨r, -, p, hp, hIp, hpq, e, he, c, hcSpec⟩ :=
-    hInputA (fun r => vanishingIdeal5 Λ F (r * ((144 * D) ^ 2 + 1))) (RingHom.ker (MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector))
+    hInputA (fun r => vanishingIdeal5 Λ F (r * ((144 * D) ^ 2 + 1))) (RingHom.ker (MvPolynomial.aeval Λ.halfPeriodWeierstrassValues))
       (RingHom.ker_isPrime _)
       (fun r _ => derivative_ideal_mono Λ F (Nat.mul_le_mul_right _ (Nat.le_succ r)))
       (by

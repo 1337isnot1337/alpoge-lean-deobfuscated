@@ -180,12 +180,12 @@ theorem intervalProjection2 {ν : Type} [Fintype ν] {g : ν → MvPolynomial m.
   exact RingHom.Etale.stableUnderComposition _ _ (.of_bijective (mapEquiv _ (constantLiftEquiv T V K)).bijective) (etaOfScale o n r2 hIterLe18 rb' p e c cl top i h rfl u
     (fun q => ⟨_, DFunLike.congr_fun (hFactor7 top l₀ ((coefficientRing2 ⊤ ⊤).subtype.comp (constantLiftEquiv T ⊤ ⊤).toRingHom) algebra_map_constant_equiv _) q⟩) L)
 theorem curve_point_gives_solution (G : MonotoneWithAckermannLowerBound F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (flt : IntegralLinearSolvability F) (h : HasBoundedModelData m R) : Ab (F^[3] R) fun _ V => ∀ K, boundedAlgField (F^[2] R) ≤ K →
-    (∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K'), a.1 = m.degree_le_of_bounded_shear c →
+    (∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K'), a.1 = m.generatorMonomial c →
       ((algebraMap (m.A V K') (Localization.Away a)).comp (Subring.inclusion l)).Smooth) ∧
     ((∀ I, m.J I ∈ m.A V K) ∧ ∀ c ∈ m.χ, ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K),
-      m.degree_le_of_bounded_shear c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I)) ∧
+      m.generatorMonomial c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I)) ∧
     ∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ I (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K') (y : Fin (T.n + 1) → m.A V K'),
-      a.1 = m.degree_le_of_bounded_shear c * (m.z (I 0) * m.J I) → (∀ b, (y b).1 = m.z (I b)) →
+      a.1 = m.generatorMonomial c * (m.z (I 0) * m.J I) → (∀ b, (y b).1 = m.z (I b)) →
       ((algebraMap (m.A V K') (Localization.Away a)).comp (eval₂Hom (Subring.inclusion l) y)).Etale := fun p hp t V v => by
   have l1 : ∀ x, A 1 x ≤ F x := fun x => (Function.id_le_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) 8 _).trans (G.le x)
   have hLeF : ∀ x, x ≤ F x := fun x => (lt_ack_right 6 x).le.trans (l1 x)
@@ -209,15 +209,15 @@ theorem curve_point_gives_solution (G : MonotoneWithAckermannLowerBound F) (noet
   have hAevalJ : ∀ K u I, aeval m.z (J' K u I) = m.J I := fun K u I => by rw [← aeval_map_subtype2, e'', hSum8]
   have g1 : ∀ K, boundedAlgField (F (F R)) ≤ K → ∀ I, m.J I ∈ m.A V K := fun K u I => (extended_group_law_consequences _ _).2 (mem_adjoin_range_iff2.2 ⟨_, hAevalJ K u I⟩)
   have g2 : ∀ K, boundedAlgField (F (F R)) ≤ K → ∀ c ∈ m.χ, ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K),
-      m.degree_le_of_bounded_shear c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I) := fun K u c w => by
+      m.generatorMonomial c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I) := fun K u c w => by
     obtain ⟨N, a, a1, a2⟩ := exists_pow_mul_eq_sum m (mul_mem_adjoin m) (one_mem _) (fun x z => (m.theta_tangent_eq_zero_of_proportional x).elim fun I v => (v.1 (z I)).elim) w
-    have s : ∑ I : Fin (T.n + 1) → m.κ, aeval m.z (X (I 0) * J' K u I) * a I = m.degree_le_of_bounded_shear c ^ N := by simp only [map_mul, aeval_X, hAevalJ, mul_comm _ (a _), ← a2, mul_one]
+    have s : ∑ I : Fin (T.n + 1) → m.κ, aeval m.z (X (I 0) * J' K u I) * a I = m.generatorMonomial c ^ N := by simp only [map_mul, aeval_X, hAevalJ, mul_comm _ (a _), ← a2, mul_one]
     obtain ⟨y, hyFirst, y2⟩ := (H K u).ratio_scalar_descends (n.trans (hLeF _)) (fun l => (e' K u l).symm ▸ permutation_expansion_mono (q l).1 (hLeF _)) ((funext (e' K u)).symm ▸ e)
       (fun (_ : Unit) (I : Fin (T.n + 1) → m.κ) => X (I 0) * J' K u I) c2 (one_le_two.trans (r2.trans (hLeF _))) (fun _ I => by
         rw [map_mul, map_X, e'']
         exact permutation_expansion_mono (boundedPoly_mul n (poly_bound_X (by omega) _) (permutation_expansion_mono (hFirstCond I) (hLeF R)) r2) ((iterate_le_A_one_of_large o₁).trans (l1 _))) a1 fun _ => by
       rw [s]
-      exact pow_mem (mem_adjoin_range_iff2.2 ⟨monomial c 1, by simp [aeval_monomial, termModel.degree_le_of_bounded_shear]⟩) N
+      exact pow_mem (mem_adjoin_range_iff2.2 ⟨monomial c 1, by simp [aeval_monomial, termModel.generatorMonomial]⟩) N
     exact ⟨N, fun I => ⟨_, (extended_group_law_consequences _ _).2 (hyFirst I)⟩, by simpa only [map_mul, aeval_X, hAevalJ, mul_comm _ (y _)] using ((y2 ()).trans s).symm⟩
   exact fun K u => ⟨fun K' l c w => smooth_localization m (fun I => mul_mem (Subring.subset_closure (.inr ⟨_, rfl⟩)) (g1 K' (u.trans l) I))
     (g2 K' (u.trans l) c w) (E K' (u.trans l) c), ⟨g1 K u, g2 K u⟩, fun K' l c _ I a l' y s s' => E K' (u.trans l) c I a l' y s s' _⟩

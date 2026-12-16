@@ -393,7 +393,7 @@ private theorem summable_sq_dim {p : ℕ} (hp : p ≠ 0) (D : ℕ) :
 theorem exists_grading_of_opposite {p : ℕ} (hp : p ≠ 0) (D : ℕ) : ∃ G : IntegerGrading M, (∀ i, G.π i = n.prob p D i) ∧
     (∀ φ : ℤ → K, G.subst_computed_inputs φ = n.subst_computed_inputs fun a => φ (scaledFloor p D a)) ∧ (∀ i : ℤ, G.upperTail i = n.up.step (i / (p :
         ℝ) ^ D)) ∧
-    ∀ i : ℤ, G.positive_part_diff_le_log_diff i = ⨆ b > -(i / (p : ℝ) ^ D), n.down2.step b := by
+    ∀ i : ℤ, G.lowerTail i = ⨆ b > -(i / (p : ℝ) ^ D), n.down2.step b := by
   have hs := scaledFloor_countablyValued p D
   have sup : ∀ T, ⨆ l ∈ T, endoRange (n.prob p D l) = n.gradedFamily.cell (scaledFloor p D ⁻¹' T) := fun T =>
     (iSup_congr fun l => iSup_congr fun _ => n.projection_range_eq_cell p D l).trans

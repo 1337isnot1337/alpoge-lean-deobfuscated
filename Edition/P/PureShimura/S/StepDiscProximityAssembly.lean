@@ -11,7 +11,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A MvPowerSeries IsLocalRing
 open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10 inv_map pScaling_map)
 open Witness hiding lattice_automorphism_top
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p N : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {P Q P' Q' : CoordinateFamily e} {r : IsRegularCoweight e.toLoc} {Λ : FiniteGrowthAlgebra.AuxVar2 e.l}
 theorem rowSchedule {g : SquareMatrix e.s.N ℂ} {T : SquareMatrix e.s.N e.w.V} (q : intCast_mulVec_eq e T = (p : ℂ) ^ N • g) (i j) : e.v.ν (g i j) ≤ p ^ N := by
   have := valuation_le_one4 (T i j)

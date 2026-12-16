@@ -113,14 +113,14 @@ theorem pairConsistencyIndicator.bounded_subdatum_basis (h : pairConsistencyIndi
     rw [p, p, ← mulVec_mulVec, ← mapMatrix_mulVec, LinearMap.toMatrix'_mulVec, r, show Q (N *ᵥ _) = _ from LinearMap.congr_fun q _, mapMatrix_mulVec]
     exact congrArg _ (funext fun k => (s _ (B.repr _ k).2).symm)
 theorem coordDual_of_compatible (s : isIrreducibleDatum D) (t : CentralizerExtensionData ι) (coordForm : Top.CoordDual D₀ (D₀.partner y)) (n : D.TorsionMatrixCompatibility U (reindexRat ι y)) (z : U ≠ ⊥) : Top.CoordDual D U := by
-  have k : D₀.partner y ≤ (left_combined_of_linear_input D.L U).comap ι.mulVecLin := sInf_le ⟨fun a u b v => show ι *ᵥ _ ∈ _ by
+  have k : D₀.partner y ≤ (lieNormalizer D.L U).comap ι.mulVecLin := sInf_le ⟨fun a u b v => show ι *ᵥ _ ∈ _ by
     rw [t.ad_intertwine.monoElt]; exact idealizer_isLieSubalgebra _ u _ v, mem_real_span_iff_rho_add_central.2 fun φ => compat_iff.2 fun b v => by
       rw [mulVecLin_apply, ← functional_comp_realMatrix_mulVec, ← functional_comp_ad_mulVec]; exact mem_real_span_iff_rho_add_central.1 (n.2.2 b v) φ⟩
-  have o : ∀ X ∈ adCentralizer D.L ℚ, ∀ a ∈ left_combined_of_linear_input D.L U, X *ᵥ a ∈ left_combined_of_linear_input D.L (toFamily2 D U) := fun X c a u => compat_iff.2 ((Submodule.span_le
+  have o : ∀ X ∈ adCentralizer D.L ℚ, ∀ a ∈ lieNormalizer D.L U, X *ᵥ a ∈ lieNormalizer D.L (toFamily2 D U) := fun X c a u => compat_iff.2 ((Submodule.span_le
     (p := (toFamily2 D U).comap (ad D.L ℚ (X *ᵥ a)).mulVecLin)).2 fun _ ⟨Y, c', b, v, q⟩ => Submodule.subset_span ⟨_, mem_centralizer_iff3.1 (mul_mem c
       (mem_centralizer_iff3.2 c')), _, compat_iff.1 u b v, by rw [q, mulVecLin_apply, ad_mulVec_of_mem c, ← mulVec_mulVec, ← mulVec_ad_comm (mem_centralizer_iff3.2 c'), mulVec_mulVec]⟩)
-  refine ⟨n.2.1, ((s.2 (toFamily2 D U) fun x => compat_iff.1 (t.top (K := ℚ) (fun X c => eq_top_of_centralizer_maps coordForm (V := (left_combined_of_linear_input D.L (toFamily2 D U)).comap
-    (X.mulVecLin ∘ₗ ι.mulVecLin)) fun Y c' a u => show X *ᵥ ι *ᵥ Y *ᵥ a ∈ left_combined_of_linear_input D.L (toFamily2 D U) from ?_) x)).resolve_left fun q => z (le_bot_iff.1 fun x u =>
+  refine ⟨n.2.1, ((s.2 (toFamily2 D U) fun x => compat_iff.1 (t.top (K := ℚ) (fun X c => eq_top_of_centralizer_maps coordForm (V := (lieNormalizer D.L (toFamily2 D U)).comap
+    (X.mulVecLin ∘ₗ ι.mulVecLin)) fun Y c' a u => show X *ᵥ ι *ᵥ Y *ᵥ a ∈ lieNormalizer D.L (toFamily2 D U) from ?_) x)).resolve_left fun q => z (le_bot_iff.1 fun x u =>
       q.le (Submodule.subset_span ⟨1, mem_centralizer_iff3.1 (one_mem _), x, u, (one_mulVec x).symm⟩))).ge⟩
   obtain ⟨Y', c'', q⟩ := t.lieCenter (mem_centralizer_iff3.1 c')
   rw [mulVec_mulVec _ ι, q, ← mulVec_mulVec, mulVec_mulVec _ X]
@@ -150,12 +150,12 @@ theorem pairConsistencyIndicator.gen (ul : CongruenceElementsCommuteWithEndos) (
     obtain ⟨R, hRPos, hR⟩ := SemilinearMapClass.bound_of_continuous (Ψ ∘ₗ LinearMap.mulLeftRight ℚ_[l]
       (LinearMap.toMatrix' (Submodule.subtype _ ∘ₗ G), hqMem3 _ A)) (LinearMap.continuous_of_finiteDimensional _)
     obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt R (LAdicBoundedSubgroup.one_lt_prime_real2 (l := l))
-    have hNormBound : ∀ g ∈ UniformResiduesBelowDepth D l M, (∀ u ∈ U, g *ᵥ u ∈ U) → ‖(1 - ε) * TorsionApproximation.criterion_of_coordinate_denominators ℚ_[l] g‖ ≤ 1 → ‖TorsionApproximation.criterion_of_coordinate_denominators ℚ_[l] g‖ ≤ l ^ k := fun g u v w => by
+    have hNormBound : ∀ g ∈ UniformResiduesBelowDepth D l M, (∀ u ∈ U, g *ᵥ u ∈ U) → ‖(1 - ε) * TorsionApproximation.ratMatrixCastHom ℚ_[l] g‖ ≤ 1 → ‖TorsionApproximation.ratMatrixCastHom ℚ_[l] g‖ ≤ l ^ k := fun g u v w => by
       refine le_trans (le_of_eq (congrArg _ ((a2 _ (ratCast_mem_centralizer (assemble_mixed_locus_properties g u))).symm.trans (congrArg Ψ (ext_of_mulVec_single fun a => ?_)))))
         ((hR _).trans ((mul_le_of_le_one_right hRPos.le w).trans hk.le))
       rw [LinearMap.mulLeftRight_apply, ← ratVecCast_single_one]
       simp only [← mulVec_mulVec, LinearMap.toMatrix'_mulVec, ratCastMatrix_mulVec]
-      rw [show TorsionApproximation.criterion_of_coordinate_denominators ℚ_[l] g *ᵥ _ = _ from ratCastMatrix_mulVec g _]
+      rw [show TorsionApproximation.ratMatrixCastHom ℚ_[l] g *ᵥ _ = _ from ratCastMatrix_mulVec g _]
       exact (congrArg Subtype.val (LinearMap.congr_fun r ⟨_, Submodule.subset_span ⟨_, v _ (a1 _), rfl⟩⟩)).symm
     refine ⟨k, fun α u => ?_⟩
     obtain ⟨u1, hLeMul3, hUCondition⟩ := (LAdicBoundedSubgroup.mem_boundedSet_iff pl).1 u.1

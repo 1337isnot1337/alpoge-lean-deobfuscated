@@ -23,7 +23,7 @@ theorem ex_int_mul (n : ℤ) (t : ℂ) : ex (n * t) = ex t ^ n := by
 
 theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} (h : CellAssignment Ω) {N M : ℕ} (M₀ : M ≠ 0)
     (hM : N ∣ M) (l : (ν → ℤ) × (ν → ℤ)) (b : LayeredIndex ν N) :
-    ∃ (n : ℤ) (r : LayeredIndex ν M), trivialAbelianVariety N Ω (torsion_of_smooth_case M l) b = ex (1 / M ^ 2) ^ n * thetaNullValue M Ω r := by
+    ∃ (n : ℤ) (r : LayeredIndex ν M), trivialAbelianVariety N Ω (scaledShiftPoint M l) b = ex (1 / M ^ 2) ^ n * thetaNullValue M Ω r := by
   have := NeZero.mk M₀
   obtain ⟨j, hj⟩ := hM
   have N₀ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (left_ne_zero_of_mul (hj ▸ M₀))
@@ -37,13 +37,13 @@ theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq 
   obtain ⟨r, hr⟩ := reduce2 (m := M) (l + u)
   obtain ⟨q, hq⟩ := hr 0
   rw [show up (0 : LayeredIndex ν M) = 0 from rfl, zero_add, zero_add] at hq
-  have e : torsion_of_smooth_case M l + point2 b = point2 r + localShiftPoint q := by
-    rw [torsion_of_smooth_case, hu, ← smul_add, ← latticePoint_add, hq, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast,
+  have e : scaledShiftPoint M l + point2 b = point2 r + localShiftPoint q := by
+    rw [scaledShiftPoint, hu, ← smul_add, ← latticePoint_add, hq, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast,
       inv_smul_smul₀ (NeZero.ne _), ← torsionPoint_eq_inv_smul]
   refine ⟨u.1 ⬝ᵥ l.2 - u.2 ⬝ᵥ l.1 + M ^ 2 * (q.1 ⬝ᵥ q.2) - M * (q.1 ⬝ᵥ (up r).2 - q.2 ⬝ᵥ (up r).1), r, ?_⟩
   rw [theta_const_eq_translate h, translateWitt, e, theta_lattice_shift h, ← ex_intCast, ← ex_add, ← mul_assoc, ← ex_add, ← ex_int_mul, thetaNullValue]
   congr 2
-  rw [hu, torsionPoint_eq_inv_smul r, torsion_of_smooth_case, sym_smul_left, sym_smul_right, sym_smul_right, sym_latticePoint, sym_latticePoint]
+  rw [hu, torsionPoint_eq_inv_smul r, scaledShiftPoint, sym_smul_left, sym_smul_right, sym_smul_right, sym_latticePoint, sym_latticePoint]
   push_cast
   field_simp
   ring

@@ -14,8 +14,8 @@ theorem CanonicalHeights2.P.realization_of_degree_and_period_data (slot_degree_g
   intro _ G M L _ z hi M0 hM f fr
   have h0 := Height.logHeight_nonneg z.y
   obtain ⟨x, hxSpec, hx⟩ := tr G 4 M L z M0 (Dvd.dvd.trans (dvd_mul_right _ _) hM) 0
-  have t0 : torsion_of_smooth_case M (0 : (Fin G → ℤ) × (Fin G → ℤ)) = 0 := by
-    unfold torsion_of_smooth_case
+  have t0 : scaledShiftPoint M (0 : (Fin G → ℤ) × (Fin G → ℤ)) = 0 := by
+    unfold scaledShiftPoint
     rw [show localShiftPoint (0 : (Fin G → ℤ) × (Fin G → ℤ)) = 0 from Prod.ext (funext fun _ => Int.cast_zero) (funext fun _ => Int.cast_zero), smul_zero]
   rw [t0, hi] at hxSpec
   obtain ⟨d, d0, hd⟩ := CanonicalHeights2.P.DenominatorScaling.exists_integral_scale_of_house_bound x hx (clear L _ x).1

@@ -16,9 +16,9 @@ open MvPolynomial Siegel2.FrobeniusProjectiveFiltration.Height3 PureShimura2.H P
 open GrowthBounds hiding permutation_expansion_mono
 open Siegel2.FrobeniusProjectiveFiltration hiding encodedChartWitness polyEval2 rat_poly_eval_eq_aeval polyEval_mem_of_gens_mem
 
-theorem le_bound_step_five {j X a : ℕ} (h : Le j X a) : Le (j + 5) X (mem_roots_map_of_eval_eq_zero a) :=
+theorem le_bound_step_five {j X a : ℕ} (h : Le j X a) : Le (j + 5) X (scaledRootBound a) :=
   (Le.pow (j := j + 3) ((h.add (Le.of_nat2 (a := 2) (by decide))).mono (by omega)) (Le.of_nat2 (a := 3) (by decide))).of_le2 (by
-    unfold mem_roots_map_of_eval_eq_zero; nlinarith [Nat.zero_le a, Nat.zero_le (a * a)])
+    unfold scaledRootBound; nlinarith [Nat.zero_le a, Nat.zero_le (a * a)])
 theorem tower_bound_of_le {X a : ℕ} (hX : GrowthBounds.ScaleAtLeast65536 X) (h : Le 99 X a := by
     repeat' first
       | exact GrowthBounds.Le.pairSub le_rfl | exact GrowthBounds.Le.pairSub (by assumption) | exact GrowthBounds.Le.of_nat2 (by decide)
@@ -42,10 +42,10 @@ theorem add (h : Place2 j X f) (h' : Place2 j' X f') : Place2 (max j j' + 1) X f
   let ⟨_, a, b⟩ := h; let ⟨_, c, d⟩ := h'; ⟨_, ((a.mono (le_max_left _ _)).max (c.mono (le_max_right _ _))).add .discriminant_estimates_le_bound, b.add d⟩
 theorem pow (h : Place2 j X f) (n : ℕ) (l : n ≤ X := by omega) : Place2 (j + 1) X fun P => f P ^ n :=
   let ⟨_, a, b⟩ := h; ⟨_, a.mul (.pairSub l), b.pow n⟩
-theorem mem_roots_map_of_eval_eq_zero (h : Place2 j X f) : Place2 (j + 2) X fun P => Height3.mem_roots_map_of_eval_eq_zero (f P) :=
+theorem mem_roots_map_of_eval_eq_zero (h : Place2 j X f) : Place2 (j + 2) X fun P => Height3.scaledRootBound (f P) :=
   let ⟨_, a, b⟩ := h
   ⟨_, ((a.max (.of_nat2 (a := 2) (by decide))).add .discriminant_estimates_le_bound).mul (.of_nat2 (a := 3) (by decide)), fun P l => le_trans
-    (by unfold Height3.mem_roots_map_of_eval_eq_zero; nlinarith [Nat.zero_le (f P), Nat.zero_le (f P * f P)]) (((b.add (.const 2)).pow 3) P l)⟩
+    (by unfold Height3.scaledRootBound; nlinarith [Nat.zero_le (f P), Nat.zero_le (f P * f P)]) (((b.add (.const 2)).pow 3) P l)⟩
 theorem ex (h : Place2 j X f) (hX : GrowthBounds.ScaleAtLeast65536 X) (l : j ≤ 99 := by decide) : ∀ P, 2 ≤ P → f P ≤ P ^ E 1 X := fun P p =>
   let ⟨_, a, b⟩ := h; (b P p).trans (Nat.pow_le_pow_right (by omega) (le_E_one_of_Le hX (a.mono l)))
 end Place2
@@ -168,7 +168,7 @@ theorem bounded_algebraic_relation : scaledIntegralityTransitivity := by
       have := U.eval2_intPolyEval_map (g : K →+* K) (p := p i) (u := x) (a := u i)
       rwa [hLeMul3, map_zero, show (fun i => (g : K →+* K) (x i)) = x from _root_.funext fun i => g.commutes ⟨_, var_mem_adjoin x i⟩] at this)⟩,
       by simp⟩) hq
-  have d := (indexWeight_le_orbit_card hx (a := ν ^ mem_roots_map_of_eval_eq_zero X * b) (R := R.image (ν ^ mem_roots_map_of_eval_eq_zero X * ·)) fun g => Finset.mem_image.2 ⟨_, r2 g b hCapacityBound, by simp⟩).trans
+  have d := (indexWeight_le_orbit_card hx (a := ν ^ scaledRootBound X * b) (R := R.image (ν ^ scaledRootBound X * ·)) fun g => Finset.mem_image.2 ⟨_, r2 g b hCapacityBound, by simp⟩).trans
     (Finset.card_image_le.trans (r1.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Finset.card_image_le.trans
       (Finset.card_biUnion_le_card_mul _ _ X fun i _ => s1 i)) _))))
   rw [Finset.card_univ] at d

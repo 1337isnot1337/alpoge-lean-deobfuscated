@@ -21,10 +21,10 @@ theorem effective_stabilizer_factorization (idealUnit : Siegel2.F.domainAutomorp
     (t2 : Function.Injective fun τ : K ≃ₐ[ℚ] K => (τ θ : ℂ)) : ∃ c ≤ A 60 R, ∀ Z N : ℕ, 2 ≤ Z →
     0 < N → N ≤ 2 ^ Z → ∃ (l q : ℕ) (O : ValuationSubring ℂ), l.Prime ∧ Z < l ∧ ¬ l ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧
       O.valuation (l : ℂ) < 1 ∧ O.valuation (N₀ : ℂ) = 1 ∧ ∀ σ : ℂ ≃+* ℂ, ∃ g, DomainSizeBound D q g ∧ modularAction D g y = y ∧
-        (∀ i j, isBoundedDatum K q (criterion_of_coordinate_denominators g i j)) ∧ (∀ v, (∀ σ : ℂ ≃+* ℂ, IsSignEigenvector D y (σ ∘ v)) → ∃ l, isBoundedDatum K q l ∧ criterion_of_coordinate_denominators g *ᵥ v = l • v) ∧
-        Commute (criterion_of_coordinate_denominators g) (D.complexAdjoint y) ∧
-        Module.End.IsSemisimple (toLinAlgEquiv' (criterion_of_coordinate_denominators g)) ∧ ∃ π, ∃ H ∈ matrixSubring _ O.toSubring, ∃ H' ∈ matrixSubring _ O.toSubring, π ≠ 0 ∧
-          O.valuation (σ π) < 1 ∧ H * H' = 1 ∧ criterion_of_coordinate_denominators g = H * (segmentProfile D y π).map σ ∧ criterion_of_coordinate_denominators g⁻¹ = (segmentProfile D y π⁻¹).map σ * H' ∧
+        (∀ i j, isBoundedDatum K q (ratMatrixToComplex g i j)) ∧ (∀ v, (∀ σ : ℂ ≃+* ℂ, IsSignEigenvector D y (σ ∘ v)) → ∃ l, isBoundedDatum K q l ∧ ratMatrixToComplex g *ᵥ v = l • v) ∧
+        Commute (ratMatrixToComplex g) (D.complexAdjoint y) ∧
+        Module.End.IsSemisimple (toLinAlgEquiv' (ratMatrixToComplex g)) ∧ ∃ π, ∃ H ∈ matrixSubring _ O.toSubring, ∃ H' ∈ matrixSubring _ O.toSubring, π ≠ 0 ∧
+          O.valuation (σ π) < 1 ∧ H * H' = 1 ∧ ratMatrixToComplex g = H * (segmentProfile D y π).map σ ∧ ratMatrixToComplex g⁻¹ = (segmentProfile D y π⁻¹).map σ * H' ∧
           (D.bracket2 y).map σ ∈ matrixSubring _ O.toSubring ∧ (D.pm y).map σ ∈ matrixSubring _ O.toSubring := by
   have c := hCommY2.1
   have exists_model_with_given_periods := sd.1
@@ -144,9 +144,9 @@ theorem effective_stabilizer_factorization (idealUnit : Siegel2.F.domainAutomorp
       ((commute_scaledProfile b (commute_segmentProfile_map c (σ.trans σ'.symm) a)).map σ'.mapMatrix)
   have hMatUnit := finite_generic_specializations (cc' π π⁻¹) fun σ => (map_mul σ.mapMatrix _ _).symm.trans (by rw [(scaledProfile_isAut_inverse c.1 hPiNeZero3).2, map_one])
   have hBoundedImage : ∀ b, b = π ∨ b = π⁻¹ → ∃ g, (HasBoundedDenominator D ((m₀ * 2 * N₁ * 2 * 2 * (D.n + 1)) ^ s.length) g ∧
-      ∀ i j, isBoundedDatum K ((m₀ * 2 * N₁ * 2 * 2 * (D.n + 1)) ^ s.length) (criterion_of_coordinate_denominators g i j)) ∧ modularAction D g y = y ∧
-      criterion_of_coordinate_denominators g = (s.map fun σ : ℂ ≃+* ℂ => (segmentProfile D y b).map σ).prod ∧ ∀ H, H = ((s.eraseIdx i₀).map fun σ : ℂ ≃+* ℂ =>
-        (segmentProfile D y b).map σ).prod → H ∈ matrixSubring _ O.toSubring ∧ criterion_of_coordinate_denominators g = (segmentProfile D y b).map σ * H := fun b hb => by
+      ∀ i j, isBoundedDatum K ((m₀ * 2 * N₁ * 2 * 2 * (D.n + 1)) ^ s.length) (ratMatrixToComplex g i j)) ∧ modularAction D g y = y ∧
+      ratMatrixToComplex g = (s.map fun σ : ℂ ≃+* ℂ => (segmentProfile D y b).map σ).prod ∧ ∀ H, H = ((s.eraseIdx i₀).map fun σ : ℂ ≃+* ℂ =>
+        (segmentProfile D y b).map σ).prod → H ∈ matrixSubring _ O.toSubring ∧ ratMatrixToComplex g = (segmentProfile D y b).map σ * H := fun b hb => by
     have hPropBoth : ∀ P : ℂ → Prop, P π → P π⁻¹ → P b ∧ P b⁻¹ := fun P p q => by
       obtain rfl | rfl := hb
       exacts [⟨p, q⟩, ⟨q, (inv_inv π).symm ▸ p⟩]
@@ -170,7 +170,7 @@ theorem effective_stabilizer_factorization (idealUnit : Siegel2.F.domainAutomorp
       have w := hPropBoth (· ∈ O.toSubring.comap s[i].toRingHom) ((O.valuation_le_one_iff _).1 u.le)
         ((O.valuation_le_one_iff _).1 ((congrArg _ (map_inv₀ s[i] π)).trans_le (by rw [map_inv₀, u, inv_one])))
       exact mem_matrix_subring_iff.2 fun i j => (mem_matrix_subring_iff.1 (scaling_matrix_mem_subring w.1 w.2 (hMemSubring _).1 (hMemSubring _).2) i j :)
-    · rw [criterion_of_coordinate_denominators, hComp10, e, ← (((List.getElem_cons_eraseIdx_perm i₀.2).map _).prod_eq' (List.pairwise_map.2
+    · rw [ratMatrixToComplex, hComp10, e, ← (((List.getElem_cons_eraseIdx_perm i₀.2).map _).prod_eq' (List.pairwise_map.2
         (List.pairwise_of_forall (cc' b b)))), List.map_cons, List.prod_cons]
       exact congrArg (· * _) (Matrix.ext fun i j => (hIndexMem ⟨_, mem_matrix_subring_iff.1 (scaling_matrix_mem_subring (S := K.toSubring) hMemBoth.1 hMemBoth.2
         (mem_matrix_subring_iff.2 fun i j => (k1_2 i j).1) (mem_matrix_subring_iff.2 fun i j => (k1_2 i j).2)) i j⟩).trans (hτ _).symm)
@@ -179,14 +179,14 @@ theorem effective_stabilizer_factorization (idealUnit : Siegel2.F.domainAutomorp
   obtain rfl : g⁻¹ = g' := inv_eq_right_inv (map_injective (Rat.cast_injective (α := ℂ)) (((map_mul
     (Rat.castHom ℂ).mapMatrix g g').trans ((congrArg₂ _ hComp10 hCompInv).trans (hMatUnit s))).trans (map_one (Rat.castHom ℂ).mapMatrix).symm))
   refine ⟨g, ⟨g1.1, f1.1, fun t h => funext fun i => Rat.cast_injective (α := ℂ) (((Rat.castHom ℂ).map_mulVec g t i).trans
-    (congrFun (?_ : criterion_of_coordinate_denominators g *ᵥ _ = Rat.castHom ℂ ∘ t) i))⟩, g2, g1.2, fun v u => hComp10 ▸ exists_eigenvalue_product q0 (hPiBounded.1.up hDvd q0) (hPiBounded.2.up hDvd q0) u s,
+    (congrFun (?_ : ratMatrixToComplex g *ᵥ _ = Rat.castHom ℂ ∘ t) i))⟩, g2, g1.2, fun v u => hComp10 ▸ exists_eigenvalue_product q0 (hPiBounded.1.up hDvd q0) (hPiBounded.2.up hDvd q0) u s,
       hComp10 ▸ Commute.list_prod_left _ _ (List.forall_mem_map.2 fun σ' _ => commute_segmentProfile_map c σ' π), ?_, π, _, (hComp11 _ rfl).1, _, (hGInvSpec _ rfl).1, hPiNeZero3, by
       rwa [hSigmaPi σ τ hτ, mul_inv_cancel_left], hMatUnit _, (hComp11 _ rfl).2.trans (Commute.list_prod_right _ _
         (List.forall_mem_map.2 fun σ' _ => cc' π π σ σ')).eq, (hGInvSpec _ rfl).2, mem_matrix_subring_iff.2 fun i j => (mem_matrix_subring_iff.1 (hMemSubring σ).1 i j :),
           mem_matrix_subring_iff.2 fun i j => (mem_matrix_subring_iff.1 (hMemSubring σ).2 i j :)⟩
   · have z : segmentProfile D y π *ᵥ (Rat.castHom ℂ ∘ t) = Rat.castHom ℂ ∘ t := by
       rw [scaledProfile_eigenvector π (s := 0) (by
-        rw [scaling_zero_iff_components, smul_mulVec, show Rat.castHom ℂ ∘ t = permutationTags (countable_algebraicClosure_rat t) from funext fun i => (ofReal_ratCast _).symm, ad_complexify,
+        rw [iSmulAd, smul_mulVec, show Rat.castHom ℂ ∘ t = permutationTags (countable_algebraicClosure_rat t) from funext fun i => (ofReal_ratCast _).symm, ad_complexify,
           ← complexify_mulVec2, h y c.1, zero_smul]
         exact funext fun _ => mul_zero _)]
       simp [selectCoordinateBlock]
@@ -217,10 +217,10 @@ theorem effective_stabilizer_contraction (idealUnit : Siegel2.F.domainAutomorphi
   obtain ⟨-, q, O, -, -, -, -, q0, hQProp, -, -, h'⟩ := h 2 1 le_rfl one_pos (by norm_num)
   obtain ⟨α, g1, g2, hComp10, -, hG2Prop, s, π, H, h1, H', h2, hPiNeZero3, p1 : O.valuation π < 1, i, e : _ = H * segmentProfile D y π, -⟩ := h' (.refl ℂ)
   have hQLe : q ≤ A 61 R := hQProp.trans (PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods (constantLift exists_model_with_given_periods (by decide)) c0)
-  have dg : ∀ v (μ : ℂ), criterion_of_coordinate_denominators α *ᵥ v = μ • v → ∀ σ : ℂ ≃+* ℂ, IsSignEigenvector D y (σ ∘ v) := fun v μ b σ =>
+  have dg : ∀ v (μ : ℂ), ratMatrixToComplex α *ᵥ v = μ • v → ∀ σ : ℂ ≃+* ℂ, IsSignEigenvector D y (σ ∘ v) := fun v μ b σ =>
     eigenvector_sign_of_valuation c.1 h1 h2 i e hG2Prop hPiNeZero3 p1 (μ := σ μ) (funext fun j => by
-      have := σ.toRingHom.map_mulVec (criterion_of_coordinate_denominators α) v j
-      rw [b, show (criterion_of_coordinate_denominators α).map σ.toRingHom = criterion_of_coordinate_denominators α from Matrix.ext fun i j => map_ratCast σ _] at this
+      have := σ.toRingHom.map_mulVec (ratMatrixToComplex α) v j
+      rw [b, show (ratMatrixToComplex α).map σ.toRingHom = ratMatrixToComplex α from Matrix.ext fun i j => map_ratCast σ _] at this
       exact this.symm.trans (map_mul σ _ _))
   refine ⟨α, ⟨q, up hQLe, q0, g1⟩, fun i j => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono ((den_dvd_of_boundedDatum q0 (hComp10 i j)).2 exists_model_with_given_periods hQLe) (ack_iterate_mono_index (by decide)),
     ⟨g1.1.1, g2, s.iSup_eigenspace_eq_top, O, _, (one_lt_inv₀ (O.valuation.pos_iff.2 hPiNeZero3)).2 p1, fun v μ v0 a b =>

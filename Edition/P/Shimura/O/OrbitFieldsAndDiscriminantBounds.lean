@@ -14,7 +14,7 @@ noncomputable section
 namespace MixedShimura3.R.xLeft
 open Matrix Filter Topology PureShimura2 PureShimura2.H PureShimura2.Z PureShimura2.Z.logT PureShimura2.Z.SizeAtMost2 IntermediateField NumberField
 open Siegel2.F (AlgNumbers embed2)
-open MixedShimura2.Special2 (projectiveHeight logRootDiscriminant2 ht mem_roots_map_of_eval_eq_zero LaurentPoly WeightedTensor isInertConjugate IsInertiaOnAlgebraic HasBoundedDuplicationModel)
+open MixedShimura2.Special2 (projectiveHeight logRootDiscriminant2 ht coordinateRatio LaurentPoly WeightedTensor isInertConjugate IsInertiaOnAlgebraic HasBoundedDuplicationModel)
 open Module (finrank)
 open PureShimuraBounds2 (A flagWeightsSatisfy)
 open PureShimuraBounds2.Z (scale2 A_apply_A)

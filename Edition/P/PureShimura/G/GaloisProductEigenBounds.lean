@@ -71,7 +71,7 @@ theorem exists_galois_product_fixing (idealUnit : Siegel2.F.domainAutomorphismPr
     obtain ⟨σ, -, rfl⟩ := List.mem_map.1 k
     obtain ⟨h1, h2⟩ := scaledProfile_isAut_inverse c.1 a0
     have z : segmentProfile D y a *ᵥ (σ.symm ∘ permutationTags y) = σ.symm ∘ permutationTags y := by
-      rw [scaledProfile_eigenvector a (s := 0) (by rw [scaling_zero_iff_components, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ _ = 0 from complexAdjoint_kills_conjugates c _, smul_zero, zero_smul])]
+      rw [scaledProfile_eigenvector a (s := 0) (by rw [iSmulAd, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ _ = 0 from complexAdjoint_kills_conjugates c _, smul_zero, zero_smul])]
       simp [selectCoordinateBlock]
     refine ⟨isHom_intMatrixToReal σ.symm.toRingHom ((congrArg _ (σ.mapMatrix.symm_apply_apply _)).mpr h1),
       (IsUnit.of_mul_eq_one _ h2).map σ.mapMatrix, funext fun i => ?_⟩
@@ -170,7 +170,7 @@ theorem den_dvd_of_boundedDatum {x : ℚ} (d0 : 0 < d) (h : isBoundedDatum K d x
   exact PureShimuraBounds2.heightSubmodule.weights_div exists_model_with_given_periods (PureShimuraBounds2.AlgebraicHeight.of_int_cast_abs_le (c.trans (Int.ofNat_le.2 (PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods l l))) (PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide)))
     (PureShimuraBounds2.AlgebraicHeight.of_int_cast_abs_le ((Nat.abs_cast d).trans_le (Int.ofNat_le.2 (PureShimuraBounds2.Setup6.up l (Nat.le_succ _)))) (PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide)))
 
-def IsSignEigenvector (D : Datum2) (y : Vec2 D.n ℝ) (v : Vec2 D.n ℂ) : Prop := ∃ s : ℂ, (s = 0 ∨ s = 1 ∨ s = -1) ∧ scaling_zero_iff_components D.L (permutationTags y) *ᵥ v = s • v
+def IsSignEigenvector (D : Datum2) (y : Vec2 D.n ℝ) (v : Vec2 D.n ℂ) : Prop := ∃ s : ℂ, (s = 0 ∨ s = 1 ∨ s = -1) ∧ iSmulAd D.L (permutationTags y) *ᵥ v = s • v
 theorem selectCoordinate_values (a : ℂ) : selectCoordinateBlock a 0 = 1 ∧ selectCoordinateBlock a 1 = a⁻¹ ∧ selectCoordinateBlock a (-1) = a := by norm_num [selectCoordinateBlock]
 theorem exists_eigenvalue_product [IsGalois ℚ K] {v : Vec2 D.n ℂ} (d0 : 0 < d) (b : isBoundedDatum K d a) (b' : isBoundedDatum K d a⁻¹) (p : ∀ σ : ℂ ≃+* ℂ, IsSignEigenvector D y (σ ∘ v))
     (L : List (ℂ ≃+* ℂ)) : ∃ l, isBoundedDatum K (d ^ L.length) l ∧ (L.map fun σ : ℂ ≃+* ℂ => (segmentProfile D y a).map σ).prod *ᵥ v = l • v := by
@@ -207,12 +207,12 @@ theorem eigenvector_sign_of_valuation (h : y ∈ D.X) {O : ValuationSubring ℂ}
     (i : H * H' = 1) (e : G = H * segmentProfile D y a) (cm : Commute G (D.complexAdjoint y)) (a0 : a ≠ 0) (p1 : O.valuation a < 1) {v : Vec2 D.n ℂ} {μ : ℂ}
     (b : G *ᵥ v = μ • v) : IsSignEigenvector D y v := by
   have c : _ * _ * _ = _ := tripotent_of_mem_period (connectedComponentIn_subset _ _ h)
-  have k : ∀ s κ w, selectCoordinateBlock a s = κ → κ ≠ 0 → scaling_zero_iff_components D.L (permutationTags y) *ᵥ w = s • w → G *ᵥ w = μ • w → w = 0 ∨ O.valuation μ = O.valuation κ :=
+  have k : ∀ s κ w, selectCoordinateBlock a s = κ → κ ≠ 0 → iSmulAd D.L (permutationTags y) *ᵥ w = s • w → G *ᵥ w = μ • w → w = 0 ∨ O.valuation μ = O.valuation κ :=
     fun s κ w u z p q => or_iff_not_imp_left.2 fun hNotLeft => eigenvalue_integral_of_conj h1 h2 i hNotLeft z (u ▸ scaledProfile_eigenvector a p) (e ▸ q)
-  have g : ∀ w, G *ᵥ w = μ • w → G *ᵥ scaling_zero_iff_components D.L (permutationTags y) *ᵥ w = μ • scaling_zero_iff_components D.L (permutationTags y) *ᵥ w := fun w q => by
-    rw [mulVec_mulVec, (show Commute G (scaling_zero_iff_components D.L (permutationTags y)) from cm.smul_right I).eq, ← mulVec_mulVec, q, mulVec_smul]
+  have g : ∀ w, G *ᵥ w = μ • w → G *ᵥ iSmulAd D.L (permutationTags y) *ᵥ w = μ • iSmulAd D.L (permutationTags y) *ᵥ w := fun w q => by
+    rw [mulVec_mulVec, (show Commute G (iSmulAd D.L (permutationTags y)) from cm.smul_right I).eq, ← mulVec_mulVec, q, mulVec_smul]
   unfold IsSignEigenvector
-  generalize scaling_zero_iff_components D.L (permutationTags y) = T at c k g ⊢
+  generalize iSmulAd D.L (permutationTags y) = T at c k g ⊢
   have h' : T *ᵥ T *ᵥ T *ᵥ v = T *ᵥ v := by rw [mulVec_mulVec, mulVec_mulVec, c]
   have e0 := k 0 _ (v - T *ᵥ T *ᵥ v) (selectCoordinate_values a).1 one_ne_zero (by rw [mulVec_sub, h', sub_self, zero_smul])
     (by rw [mulVec_sub, b, g _ (g _ b), smul_sub])

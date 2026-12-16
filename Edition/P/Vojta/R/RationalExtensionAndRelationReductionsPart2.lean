@@ -41,12 +41,12 @@ def IndependentExtensionExists : Prop := ∀ (X : GaussianRayAgreement) (g : ℕ
     ∃ (X' : GaussianRayAgreement) (ε : GaussianRayAgreement.Extension3 X X'), ε.RealizesRationalValues ω ∧ X'.Size2 (G g) ∧
       (∀ k', (∃ k, X'.z.val (X'.c k') = X.z.val (X.c k)) ∨ ∃ k, X'.z.val (X'.c k') = c k) ∧
       (∀ (h : ℕ) (J : ℝ), X.CoordinateHeightBound h J → (∀ t, ht (ω t) ≤ h * J) → X'.CoordinateHeightBound h J) ∧
-      ∀ e r, X'.ExceptionalOrSmallAuxPolynomial e r → Exceptional2 e (S.linear_combination_not_torsion c (Sum.elim (X.z.val ∘ X.T) ω)) ∨
+      ∀ e r, X'.ExceptionalOrSmallAuxPolynomial e r → Exceptional2 e (S.combineCoords c (Sum.elim (X.z.val ∘ X.T) ω)) ∨
         HasBoundedRelation e r fun i : S.T => Sum.elim (X.z.val ∘ X.T) ω i
 
 def SumProductReductionStep : Prop := ∀ (X : GaussianRayAgreement) (g : ℕ) (τ : Type) [Fintype τ] (ω : τ → ℚ) (S : SumProductState (Fin X.s ⊕ τ))
   (c : S.γ → ℚ), X.s + card τ ≤ g → S.Size2 g → RationalPairAbove X ω S c →
-    (Exceptional2 g (S.linear_combination_not_torsion c (Sum.elim (X.z.val ∘ X.T) ω)) → X.ExceptionalOrSmallAuxPolynomial g (G g * (1 + ∑ k, ht (c k))) ∨
+    (Exceptional2 g (S.combineCoords c (Sum.elim (X.z.val ∘ X.T) ω)) → X.ExceptionalOrSmallAuxPolynomial g (G g * (1 + ∑ k, ht (c k))) ∨
       ∃ (S' : SumProductState (Fin X.s ⊕ τ)) (c' : S'.γ → ℚ), S'.Size2 (G g) ∧ RationalPairAbove X ω S' c' ∧ (∀ k', ∃ k, c' k' = c k) ∧
         (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card)) ∧
     ∀ r : ℝ, (HasBoundedRelation g r fun i : S.T => Sum.elim (X.z.val ∘ X.T) ω i) → X.ExceptionalOrSmallAuxPolynomial g r ∨

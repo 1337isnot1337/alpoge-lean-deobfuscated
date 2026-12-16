@@ -80,7 +80,7 @@ theorem arithmetic_point_bound_of_theta_and_lie_inputs (_ : Siegel2.F.domainAuto
   have : DeepCongruenceInPGroup := by apply CellAssignment.step_of_residuePowerLifting <;> with_reducible assumption
   have : ModularImageFiniteIndex := by apply ModularImageIndex.modularImageFiniteIndex_of_inputs <;> with_reducible assumption
   have : TraceProjectionValuationBound := by apply Instances3.traceProjectionBound_of_inputs <;> with_reducible assumption
-  have : ua_mem_univ := by apply Instances3.haStep <;> with_reducible assumption
+  have : BlockAnnihilationCriterion := by apply Instances3.haStep <;> with_reducible assumption
   have : BoundedSubdatumReduction := by apply ShiftedBaseIndex.hbStep <;> with_reducible assumption
   have : FrobeniusProjectiveFiltration := by apply ShiftedBaseIndex.projective_filtration_of_diagonalization <;> with_reducible assumption
   have : ModelTransitionBounds := by apply ModelTransition.exists_bounded_algebraic_lift <;> with_reducible assumption

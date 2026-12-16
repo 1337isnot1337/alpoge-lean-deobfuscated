@@ -86,7 +86,7 @@ theorem IsTangentAtOne.smul (h : IsTangentAtOne l G X) (c : ℚ_[l]) : IsTangent
     rwa [smul_smul, pow_succ', mul_assoc, inv_mul_cancel_left₀ relativeMass] at this
 
 variable (l G) in
-def jacobian_det_ne_zero_of_relations : Submodule ℚ_[l] 𝔸 where
+def tangentSubmodule : Submodule ℚ_[l] 𝔸 where
   carrier := {X | IsTangentAtOne l G X}
   add_mem' := IsTangentAtOne.add
   zero_mem' := IsTangentAtOne.topPath

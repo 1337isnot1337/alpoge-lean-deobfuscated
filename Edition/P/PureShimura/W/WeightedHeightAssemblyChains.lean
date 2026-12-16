@@ -89,7 +89,7 @@ theorem complex_structure_bound_of_adic (sp : PureShimura2.FurtherProperties.com
       (up t (Nat.cast_nonneg _) T1 1))) c.cast_nonneg).trans ((doubleCoverPoly _ _ t).trans (pow_le_pow_of_le6 t (by omega))))
 theorem main_theorem10 (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (nu : NumericalDomainBounds) (hRate3 : ReductionTheoryBounds) (periodInput2 : IntegralKernelBasisBounds) (sp : PureShimura2.FurtherProperties.complexStructureEntryHeightBound) : forAllApproximableFamilies (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 14)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c q D _ l r τ B => ∃ m V R, residualTerm2 l r m V R ∧
     ∀ (Z : ℕ) (T : ℝ), (B + Z + 2) ^ c ≤ T → (2 ≤ T ∧ m ≤ T ∧ B + q ≤ T) ∧ ∀ y ∈ IsTrivialOn D (realSquareMatrix l), SubFamily D Z y → ∃ P δ, ReducedPositionData D τ y T P δ ∧
-      Condition T P.1 P⁻¹.1 (scaling_zero_iff_components D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
+      Condition T P.1 P⁻¹.1 (iSmulAd D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
   obtain ⟨c, approximable_families_have_structure⟩ := approximable_families_have_structure gatherAt hRate3 n g q
   obtain ⟨c', tr⟩ := torsion_bound_weighted nu periodInput2 n
   obtain ⟨c₁, sp⟩ := complex_structure_bound_of_adic sp (n + (g + g))
@@ -113,7 +113,7 @@ theorem main_theorem10 (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPoly
   have cs := (nu D n1 y hy.1 y hy.1).2.2.2.2.2.2.2
   refine ⟨P, δ, approximable_families_have_structure.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.hErrorNonneg2.T.inv_mul2 δ) hTauWitnessSpec
     (by rw [pow_three, tauWitness, mul_neg_one]) u1 fun A a => ⟨fun i j => ?_, (hLeMul3 A a).2.2.2, ?_⟩)⟩
-  · rw [scaling_zero_iff_components, ad_complexify]
+  · rw [iSmulAd, ad_complexify]
     refine hMatrixBound (sp _ _ _ (ad D.L ℤ '' U) _ _ _ (by simp; omega) t' P.mul_inv (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
       (Submodule.mem_comap (f := adLinear D.L ℝ).1 (Submodule.span_le.2 ?_ u.1)) ?_)
     · rintro _ ⟨a, m, rfl⟩

@@ -22,7 +22,7 @@ open PureShimura2.H.HeightBoundedAlgebraics (ControlAssignment)
 def Condition {σ L : Type} [Field L] (T : σ → L) (a : L) (X : ℕ) : Prop := ∃ p, IsBoundedMonic p X ∧ p.eval₂ (intPolyEval T) a = 0
 def iteratedExponentialAckBound : Prop := ∀ j R, ScaleAtLeast65536 R → R + 2 * j ≤ E 1 R → E j R ≤ A 3 R
 def scaledIntegralityTransitivity : Prop := ∀ (σ τ L : Type) [Fintype σ] [Fintype τ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (w : τ → L) a (X ν : ℕ),
-  ScaleAtLeast65536 X → Fintype.card τ ≤ X → 0 < ν → ν ≤ X → (∀ i, Condition T (ν * w i) X) → Condition w a X → Condition T (ν ^ Siegel2.FrobeniusProjectiveFiltration.Height3.mem_roots_map_of_eval_eq_zero X * a) (E 1 X)
+  ScaleAtLeast65536 X → Fintype.card τ ≤ X → 0 < ν → ν ≤ X → (∀ i, Condition T (ν * w i) X) → Condition w a X → Condition T (ν ^ Siegel2.FrobeniusProjectiveFiltration.Height3.scaledRootBound X * a) (E 1 X)
 def GaloisEquivThetaRatios : Prop := ∀ (σ L : Type) [Fintype σ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (X : ℕ), ScaleAtLeast65536 X →
   (∀ (q : Polynomial (MvPolynomial σ ℤ)) a, q.natDegree ≤ X → (∀ k, HasPermutationExpansion (q.coeff k) X (2 ^ X)) → q.eval₂ (intPolyEval T) a = 0 →
     Condition T (intPolyEval T q.leadingCoeff * a) (E 1 X)) ∧

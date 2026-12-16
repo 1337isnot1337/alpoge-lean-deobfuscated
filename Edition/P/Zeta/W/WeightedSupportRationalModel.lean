@@ -132,7 +132,7 @@ private theorem projective_pair_eval_eq_of_order_pos {f g : k[X]} {v : OnePoint 
   | infty =>
     simp only [targetPolynomial, projectiveVanishingOrder, projectivePairEval, OnePoint.elim_infty] at hWitness hpos ⊢
     have hc : f.coeff (pairDegree f g) = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
-    rw [ratio_const_of_sq_eq, if_pos hc]
+    rw [projectiveRatio, if_pos hc]
   | coe a =>
     simp only [targetPolynomial, projectiveVanishingOrder, projectivePairEval, OnePoint.elim_some] at hWitness hpos ⊢
     have hDiffRoot : (g - C a * f).IsRoot a := (rootMultiplicity_pos hWitness).1 hpos
@@ -145,7 +145,7 @@ private theorem projective_pair_eval_eq_of_order_pos {f g : k[X]} {v : OnePoint 
       have h1 : X - C a ∣ f := dvd_iff_isRoot.2 h0
       have h2 : X - C a ∣ g := dvd_iff_isRoot.2 (by rw [IsRoot, hga, h0, mul_zero])
       exact not_isUnit_X_sub_C a (hfg.isUnit_of_dvd' h1 h2)
-    rw [ratio_const_of_sq_eq, if_neg hFEvalNeZero, hga, mul_div_cancel_right₀ _ hFEvalNeZero]
+    rw [projectiveRatio, if_neg hFEvalNeZero, hga, mul_div_cancel_right₀ _ hFEvalNeZero]
 
 private theorem target_polynomial_ne_zero_of_coprime {f g : k[X]} (hfg : IsCoprime f g) (hL : 1 ≤ pairDegree f g) (v : OnePoint k) :
     targetPolynomial v f g ≠ 0 := by

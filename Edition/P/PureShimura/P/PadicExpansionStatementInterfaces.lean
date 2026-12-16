@@ -30,9 +30,9 @@ def formalCurveLiftStmt : Prop := forAllLargePrimesLoc (degree18 := (PureShimura
 variable [Fact p.Prime] {e : Environment D C p}
 def wittFamilyParametrizationStmt : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 15)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => (∀ P : CoordinateFamily e, P.withinBounds → ∃ k y E, ∀ M, HasLocalFactorNetwork M k P y E) ∧
   (∀ M k (P : CoordinateFamily e) y E, logT p M → HasLocalFactorNetwork M k P y E →
-    (∀ y' E', HasLocalFactorNetwork M k P y' E' ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y ∧ E' * normProduct.criterion_of_coordinate_denominators (castMap2 γ) = E) ∧
+    (∀ y' E', HasLocalFactorNetwork M k P y' E' ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y ∧ E' * normProduct.ratMatrixToComplex (castMap2 γ) = E) ∧
     (∀ Q, IntegralChangeOfBasis P Q → Q.withinBounds → ∃ y' E', HasLocalFactorNetwork M k Q y' E') ∧ ∀ j Q k' y' E', SingleStepContraction (p ^ j) P Q → HasLocalFactorNetwork M k' Q y' E' →
-      ∃ α ∈ diagonalEqualizer D j M (k' * k⁻¹), y' = normProduct.translateWitt α y ∧ E' * normProduct.criterion_of_coordinate_denominators α = E) ∧
+      ∃ α ∈ diagonalEqualizer D j M (k' * k⁻¹), y' = normProduct.translateWitt α y ∧ E' * normProduct.ratMatrixToComplex α = E) ∧
   ∀ (P : CoordinateFamily e) h, HasCompatibleGaloisLift P h → (∀ M k y E, HasLocalFactorNetwork M k P y E → productCoeff e.toTaggedSlotIndex (h⁻¹ * E) 0 y) ∧ ∀ Z, Condition e 1 Z →
     (∃ Q, SlotIndex P h Z Q) ∧ ∀ Q, SlotIndex P h Z Q → HasCompatibleGaloisLift Q (h * ex e.H Z) ∧ ∀ Q', SlotIndex P h Z Q' → LatticeModel.Eq Q Q'
 def multivariableExpansionStmt : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 15)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ C p _} e _ => ∀ M k (P : CoordinateFamily e) c h (σ : Type) [Finite σ] (F : c.R →+* MvPowerSeries σ e.w.V), logT p M →
@@ -55,7 +55,7 @@ def valuationBoundTransferStmt : Prop := forAllLargePrimesEnv (degree18 := (Pure
       SlotIndex U g Z Q → HasLocalFactorNetwork M k Q x F → budget C e.v κ f x ≤ p ^ (-A)) → budget C e.v κ f y' ≤ ρ ^ (A / B)
 def valuationTransferImplication : Prop := LatticeModel.IsogenyRelationAxioms → FrameRigidityStatement → ThetaCoordinateCompatibility → PadicEvaluationProperties → wittFamilyParametrizationStmt → multivariableExpansionStmt → curveExpansionStmt → approximationRegionStmt → valuationBoundTransferStmt
 def isogenyTranslateStmt : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 17)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ M k k' (U U' Q Q' : CoordinateFamily e) h h' y E y' E' d α Z x F x' F', logT p M → HasCompatibleGaloisLift U h → HasCompatibleGaloisLift U' h' →
-  HasLocalFactorNetwork M k U y E → HasLocalFactorNetwork M k' U' y' E' → normProduct.IsBoundedIsogeny D D d α → y' = normProduct.translateWitt α y → E' * normProduct.criterion_of_coordinate_denominators α = E → Condition e 2 Z → Condition e 2 ((h'⁻¹ * h) *ᵥ Z) →
+  HasLocalFactorNetwork M k U y E → HasLocalFactorNetwork M k' U' y' E' → normProduct.IsBoundedIsogeny D D d α → y' = normProduct.translateWitt α y → E' * normProduct.ratMatrixToComplex α = E → Condition e 2 Z → Condition e 2 ((h'⁻¹ * h) *ᵥ Z) →
   SlotIndex U h Z Q → SlotIndex U' h' ((h'⁻¹ * h) *ᵥ Z) Q' → HasLocalFactorNetwork M k Q x F → HasLocalFactorNetwork M k' Q' x' F' →
     ∃ γ ∈ D.level2 M, ∃ γ' ∈ D.level2 M, x' = act2 γ' (normProduct.translateWitt α (act2 γ x))
 def isogenyTranslateImplication : Prop := FrameRigidityStatement → ThetaCoordinateCompatibility → PadicEvaluationProperties → wittFamilyParametrizationStmt → curveExpansionStmt → isogenyTranslateStmt

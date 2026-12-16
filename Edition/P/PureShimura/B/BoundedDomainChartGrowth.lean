@@ -36,7 +36,7 @@ lemma exists_ad_mulVec_bound (L : LieLattice2 n) : ∃ C : ℝ, 0 < C ∧ ∀ x 
 variable (L J) in
 def pairing2 : Vec2 n ℝ →ₗ[ℝ] Vec2 n ℝ →ₗ[ℝ] ℝ := toBilin' (Lie.extendModuli L J)
 lemma gram_eq_dotProduct_mulVec (x y : Vec2 n ℝ) : pairing2 L J x y = x ⬝ᵥ Lie.extendModuli L J *ᵥ y := toBilin'_apply' _ _ _
-lemma squareInterp {b : Vec2 n ℝ} (h : b ∈ Lie.forall_mem_countable L J) :
+lemma squareInterp {b : Vec2 n ℝ} (h : b ∈ Lie.boundedDomain L J) :
     Lie.constrainedValue L J b - ad L ℝ b *ᵥ Lie.constrainedValue L J b = J + ad L ℝ b *ᵥ J := by
   have : (1 - ad L ℝ b) *ᵥ Lie.constrainedValue L J b = (1 + ad L ℝ b) *ᵥ J := by
     rw [Lie.constrainedValue, mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ (scaleParameter h).isUnit]
@@ -48,12 +48,12 @@ lemma gram_symm (x y : Vec2 n ℝ) : pairing2 L J x y = pairing2 L J y x := by
   rw [gram_eq_dotProduct_mulVec, gram_eq_dotProduct_mulVec, dotProduct_mulVec, ← mulVec_transpose, show (Lie.extendModuli L J)ᵀ = Lie.extendModuli L J from hIndexJ.2.1, dotProduct_comm]
 lemma gram_ad_selfAdjoint {b : Vec2 n ℝ} (h : b ∈ Lie.pp L J) (x y : Vec2 n ℝ) : pairing2 L J (ad L ℝ b *ᵥ x) y = pairing2 L J x (ad L ℝ b *ᵥ y) := by
   rw [gram_eq_dotProduct_mulVec, gram_eq_dotProduct_mulVec, mulVec_mulVec, ← sym hIndexJ h, ← mulVec_mulVec, dotProduct_mulVec x, vecMul_transpose]
-lemma gram_ad_le_self {b : Vec2 n ℝ} (h : b ∈ Lie.forall_mem_countable L J) (x : Vec2 n ℝ) : pairing2 L J (ad L ℝ b *ᵥ x) (ad L ℝ b *ᵥ x) ≤ pairing2 L J x x := by
+lemma gram_ad_le_self {b : Vec2 n ℝ} (h : b ∈ Lie.boundedDomain L J) (x : Vec2 n ℝ) : pairing2 L J (ad L ℝ b *ᵥ x) (ad L ℝ b *ᵥ x) ≤ pairing2 L J x x := by
   have : 0 ≤ x ⬝ᵥ _ *ᵥ x := h.2.posSemidef.dotProduct_mulVec_nonneg x
   rwa [← mulVec_mulVec, ← gram_eq_dotProduct_mulVec, sub_mulVec, one_mulVec, pow_two, ← mulVec_mulVec, map_sub, ← gram_ad_selfAdjoint hIndexJ h.1, sub_nonneg] at this
 
-theorem up (rowSchedule : Bornology.IsBounded (Lie.forall_mem_countable L J)) : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie.forall_mem_countable L J, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-    (1 + ε) • b ∈ Lie.forall_mem_countable L J → ε * ‖Lie.constrainedValue L J b‖ ≤ C := by
+theorem up (rowSchedule : Bornology.IsBounded (Lie.boundedDomain L J)) : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie.boundedDomain L J, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+    (1 + ε) • b ∈ Lie.boundedDomain L J → ε * ‖Lie.constrainedValue L J b‖ ≤ C := by
   obtain ⟨R, hRNonneg3, hR⟩ := rowSchedule.exists_pos_norm_le
   obtain ⟨s, s0, hs⟩ := exists_pos_quadratic_lower hIndexJ.2
   obtain ⟨A, hANonneg11, hA⟩ := exists_ad_mulVec_bound L
@@ -79,8 +79,8 @@ theorem up (rowSchedule : Bornology.IsBounded (Lie.forall_mem_countable L J)) : 
   nlinarith [mul_le_mul_of_nonneg_left one_le_second_constant (by linarith : 0 ≤ 1 + ε), mul_le_mul_of_nonneg_left scaled_second_constant_le_aux e0.le,
     mul_le_mul_of_nonneg_left e1 p]
 
-theorem down2 (fr : Lie.AnalyticFrameCoordinates) : ∃ c : ℝ, 0 < c ∧ ∀ b ∈ Lie.forall_mem_countable L J, ∀ ε : ℝ, 0 < ε → ε * ‖Lie.constrainedValue L J b‖ < c →
-    (1 + ε) • b ∈ Lie.forall_mem_countable L J := by
+theorem down2 (fr : Lie.AnalyticFrameCoordinates) : ∃ c : ℝ, 0 < c ∧ ∀ b ∈ Lie.boundedDomain L J, ∀ ε : ℝ, 0 < ε → ε * ‖Lie.constrainedValue L J b‖ < c →
+    (1 + ε) • b ∈ Lie.boundedDomain L J := by
   obtain ⟨s, s0, hs⟩ := exists_pos_quadratic_lower hIndexJ.2
   obtain ⟨A, hANonneg11, hA⟩ := exists_biadditive_polarization ((toLin'.toLinearMap ∘ₗ adLinear L ℝ) ∘ₗ
     ((2 : ℝ)⁻¹ • (ad L ℝ J * (1 - (1 + (2 : ℝ) • ad L ℝ J ^ 2)))).mulVecLin)
@@ -156,12 +156,12 @@ theorem holomorphic (analyticity_and_normal_sums : AnalyticityAndNormalSums) (f 
 
 variable (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
 include hc ce
-lemma logDeriv2 {v : Fin c.N → ℂ} (h : v ∈ c.Ω) : realPartLm _ (c.B *ᵥ v) ∈ Lie.forall_mem_countable D.L D.y₀ ∧
+lemma logDeriv2 {v : Fin c.N → ℂ} (h : v ∈ c.Ω) : realPartLm _ (c.B *ᵥ v) ∈ Lie.boundedDomain D.L D.y₀ ∧
     c.pt v = Lie.constrainedValue D.L D.y₀ (realPartLm _ (c.B *ᵥ v)) := by
   obtain ⟨b, hb, e1, e2⟩ := admissible_of_choice hc ce basePoint_mem (c.bij.1 v h).1
   rw [← coord_pt_eq_mulVec c h, e2, Lie.residue_partition_sum_mem, re_ofReal_add_I]
   exact ⟨hb, e1⟩
-lemma omegaPrime {v : Fin c.N → ℂ} (h : realPartLm _ (c.B *ᵥ v) ∈ Lie.forall_mem_countable D.L D.y₀) : v ∈ c.Ω := by
+lemma omegaPrime {v : Fin c.N → ℂ} (h : realPartLm _ (c.B *ᵥ v) ∈ Lie.boundedDomain D.L D.y₀) : v ∈ c.Ω := by
   have m := c.bij.2 _ ((hc _ D.L D.y₀ D.mem).1.mapsTo h)
   exact c.op.2.2.2.1 (m.2.2.trans (((ce D _ basePoint_mem).2.2 _ h).1.trans (re_mem_pp_of_eigen (by
     rw [← c.op.2.2.2.2, ← mulVec_mulVec]; exact adjoint_holoProj_eigen D.mem _)).2)) ▸ m.1

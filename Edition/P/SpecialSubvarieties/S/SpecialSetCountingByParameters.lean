@@ -98,9 +98,9 @@ include d1 d2
 theorem parameter_fiber_definable : paddedTensor (B.X r) (stateAt (co M) θ) b (parameterFiber D θ c₀ j s Z) := by
   have n : ∀ z ∈ B.X r, co M z.1 ≠ 0 ∧ θ z.2 ≠ 0 := fun z m => ⟨MixedShimura2.C.co_ne_zero (a.b.hMLeB2 g r M _ _ hg) m.1, hb.model.ne _ m.2⟩
   refine ⟨fun z => ∀ o, Sum.elim (fun i z => stateAt D.θ θ z (j i) = s i * stateAt D.θ θ z c₀)
-      (fun i (z : B.P r) => MixedShimura2.degree_le_of_bounded_shear Z.β (co M z.1) i = MixedShimura2.degree_le_of_bounded_shear Z.β' (co M z.1) i) o z, _, inferInstance,
-    Sum.elim (fun (_ : Unit) z => stateAt D.θ θ z c₀ = 0) (Sum.elim (fun i z => MixedShimura2.degree_le_of_bounded_shear Z.β (co M z.1) i = 0)
-      fun i z => MixedShimura2.degree_le_of_bounded_shear Z.β' (co M z.1) i = 0), scaledOrbitSet.all ?_, ?_, fun z m => ?_⟩
+      (fun i (z : B.P r) => MixedShimura2.monomialMap Z.β (co M z.1) i = MixedShimura2.monomialMap Z.β' (co M z.1) i) o z, _, inferInstance,
+    Sum.elim (fun (_ : Unit) z => stateAt D.θ θ z c₀ = 0) (Sum.elim (fun i z => MixedShimura2.monomialMap Z.β (co M z.1) i = 0)
+      fun i z => MixedShimura2.monomialMap Z.β' (co M z.1) i = 0), scaledOrbitSet.all ?_, ?_, fun z m => ?_⟩
   · rintro (i | i)
     · refine (segre_closed_of_scaled_vanishing n (isHomogeneous_monomial 1 (D.hom (j i).1 c₀.1).1) ((isHomogeneous_monomial 1 rfl).C_mul (s i)) (d1 c₀.1)
         (j i).2 c₀.2).congr fun z _ => ?_
@@ -143,9 +143,9 @@ variable (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvariet
     t.1⁻¹ * γ ∈ MixedShimura2.degree_closure_realization g r M ∧ t.2⁻¹ * δ ∈ B.D.level2 M) {𝒩 : Finset (Set (B.P r))} (hCover49 : ∀ l y, IsAdmissiblePoint2 b y → IsAdmissibleExtension l y → SizeAtMost2 l N → complexDimension2 l ∈ 𝒩)
 include x₀ trace_mul_neg l1 red hG hCover49
 theorem norm2 {S : Set (B.P r)} (h : KernelTestBounds M S N) {q : B.P r} (hq : q ∈ S) : ∃ t ∈ G, ∃ l y, FixesLowVectors t.1 ∧ t.2 ∈ B.D.level2 3 ∧ complexDimension2 l ∈ 𝒩 ∧ IsAdmissiblePoint2 b y ∧
-    IsAdmissibleExtension l y ∧ NonzeroScalarProportional (stateAt (co M) θ q) (stateAt (co M) θ (modularAction t.1⁻¹ t.2⁻¹ y)) ∧ S = MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) := by
+    IsAdmissibleExtension l y ∧ NonzeroScalarProportional (stateAt (co M) θ q) (stateAt (co M) θ (modularAction t.1⁻¹ t.2⁻¹ y)) ∧ S = MixedDatum.levelOrbit M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) := by
   have L := (l1 g r B).2
-  have wd : ∀ l x, IsAdmissibleExtension l x → scheme_bound_of_auxiliary_inputs l x = complexDimension2 l := fun l x h => Set.ext ((L l x).1 h).2
+  have wd : ∀ l x, IsAdmissibleExtension l x → pairedLocus l x = complexDimension2 l := fun l x h => Set.ext ((L l x).1 h).2
   have mm : ∀ {γ δ}, γ ∈ MixedShimura2.degree_closure_realization g r M → δ ∈ B.D.level2 M → ∀ p ∈ B.X r, modularAction γ δ p ∈ B.X r := fun u v p h =>
     ⟨MixedShimura2.arithmeticAction_mem_of_terms a.G a.l (MixedShimura2.fixes_low_of_mem_level_group a.l u) h.1, HasLocalProductExpansion.arithmeticAction_mem_of_terms x₀.lv v h.2⟩
   obtain ⟨l, x, a₀, z, rfl⟩ := h
@@ -172,7 +172,7 @@ theorem card_special_sets_le : {S : Set (B.P r) | SpecialSet2 M 𝔲 S ∧ Kerne
   classical
   rw [← Finset.card_product]
   refine le_trans (Set.ncard_le_ncard (fun S h => ?_) (Finset.finite_toSet _)) ((Set.ncard_coe_finset _).trans_le
-    (Finset.card_image_le (f := fun x => MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction x.1.1⁻¹ x.1.2⁻¹ '' x.2))))
+    (Finset.card_image_le (f := fun x => MixedDatum.levelOrbit M (modularAction x.1.1⁻¹ x.1.2⁻¹ '' x.2))))
   obtain ⟨l, T, ad, -, e⟩ := id h.2
   obtain ⟨t, a1, l, -, -, -, a2, -, -, -, a3⟩ := norm2 a x₀ hg hb trace_mul_neg l1 red hG hCover49 h.2
     (e.ge (mem_orbit_hull (((((l1 g r B).2 l T).1 ad).2 T).2 ad)))
@@ -190,14 +190,14 @@ theorem special_count_bound (exists_singleton_norm_lower_bound : AnalyticCountab
   have d2 : ∀ o i, ((Z o).β' i).degree < b := fun o i => (hOneLeZ2 o i).trans_lt d3
   obtain ⟨n, hn⟩ := MixedShimura2.C.exists_common_monomial_degree D
   have key : ∀ p : Q, ∃ o, ∃ t ∈ G, ∃ l y, FixesLowVectors t.1 ∧ t.2 ∈ B.D.level2 3 ∧ complexDimension2 l ∈ 𝒩 ∧ IsAdmissiblePoint2 b y ∧ IsAdmissibleExtension l y ∧
-      S = MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) ∧ parameterFiber D θ c₀ j s (Z o) (modularAction t.1⁻¹ t.2⁻¹ y) ∧
+      S = MixedDatum.levelOrbit M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) ∧ parameterFiber D θ c₀ j s (Z o) (modularAction t.1⁻¹ t.2⁻¹ y) ∧
         NonzeroScalarProportional (stateAt D.θ θ p) (stateAt D.θ θ (modularAction t.1⁻¹ t.2⁻¹ y)) := fun ⟨p, hp⟩ => by
     obtain ⟨a1, a2, a3⟩ := h1 p hp
     have m := subset_of_closed6 cl a1
     choose o ho using (hDetProd2.off p.1 m.1).2
     obtain ⟨first_index_card_le_two_pow_T, -, -, _, -, hNormPowBound2⟩ := (a.b.degBound3 g r M _ _ hg 𝔲 D).2 _ p.1 (dvd_of_hat_eq_zero o p.1 m.1 ho)
     obtain ⟨-, -, -, hMatrixConclusion⟩ := ((a.l.hMatrixInput g r).2.2 p.1 m.1).2.2.2.2.2 𝔲 D.symm
-    obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p.1, q ∈ (Z o).Z :=
+    obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p.1, q ∈ (Z o).Z :=
       ⟨_, hMatrixConclusion.ge ⟨_, (hNormPowBound2.self_of_nhdsWithin m.1).1, rfl⟩, (hNormPowBound2.self_of_nhdsWithin m.1).2⟩
     have hPairRelation : NonzeroScalarProportional (stateAt D.θ θ p) (stateAt D.θ θ (q, p.2)) :=
       tensor_proportional2 ((D.sep _ m.1 q hqMemFiber.1).2 (MixedShimura2.mem_orbit_hull _ hqMemFiber)) ⟨1, one_ne_zero, (one_smul _ _).symm⟩

@@ -35,7 +35,7 @@ theorem approx_closure_scheme_explicit (tensor2 : ModelDimensionFormula) (nm : N
     refine mul_le_mul_of_nonneg_left (((h.2 D l y m.1 x k.1).2.2.2.1 _).trans (mul_le_mul_of_nonneg_right ?_ (domainPairMatrix_nonneg k.1 _)))
       Z.cast_nonneg
     rw [← ((tensor2 D y m.1).2.2.1 x k.1).2.2.1, Nat.cast_pow, Nat.cast_two]
-    exact pow_le_pow_left₀ (by positivity) (by linarith [Real.sqrt_le_one.2 (show derivation_div_self_sub D y x ≤ 1 from k.2.trans_eq (one_pow 2))]) c)⟩⟩
+    exact pow_le_pow_left₀ (by positivity) (by linarith [Real.sqrt_le_one.2 (show domainSeparation D y x ≤ 1 from k.2.trans_eq (one_pow 2))]) c)⟩⟩
 theorem approx_by_modular_form_explicit_holds (cn : ProjectiveThetaImageInvariance) (tr : HasPairedFlagTransfer) (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (nm : NumericalDomainBounds) (coordForm : EmbeddingConjugacy) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) (hAuxStep2 : BoundedRationalFrameApprox) (hkLe3 : SmallFixedPointApprox) (st : UniformApproximationBound2)
     (quarterMin : CenterConfigurationExplicitStatement) (sp : PureShimuraBounds2.TorusRealizesGoodSet.ZeroEstimates) : approxByModularFormExplicit := fun η hBaseCase7 D₀ y₀ t₀ C n => by
   obtain ⟨c, _, -, hFinMod⟩ := local_approx_scheme_of_eta cn tr gp st coordForm quarterMin tensor2 sp hBaseCase7 D₀ y₀ t₀ C n

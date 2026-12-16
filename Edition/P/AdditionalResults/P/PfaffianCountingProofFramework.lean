@@ -17,11 +17,11 @@ noncomputable section
 
 section
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
-def coordWeight (v : ι → hasGraphSizeBound ι) (f : hasGraphSizeBound ι) : hasGraphSizeBound ι := ∑ j, v j * posDef_succ_smul_sub_of_form_le j f
+def coordWeight (v : ι → hasGraphSizeBound ι) (f : hasGraphSizeBound ι) : hasGraphSizeBound ι := ∑ j, v j * partialDeriv j f
 def Condition (f : hasGraphSizeBound ι) : Prop := ∀ k : ℕ, ContDiff ℝ k f
-def shift_invariant_of_le (v : ι → hasGraphSizeBound ι) (s : hasGraphSizeBound ι) (γ : ℝ → ι → ℝ) (a b : ℝ) : Prop :=
+def IsIntegralCurve (v : ι → hasGraphSizeBound ι) (s : hasGraphSizeBound ι) (γ : ℝ → ι → ℝ) (a b : ℝ) : Prop :=
   ∀ t ∈ Icc a b, s (γ t) ≠ 0 ∧ HasDerivAt γ (fun j => v j (γ t) / s (γ t)) t
-def HasBoundedPartials (α : ℕ) (L : List (hasGraphSizeBound ι)) : Prop := ∀ φ ∈ L, Condition φ ∧ ∀ j, posDef_succ_smul_sub_of_form_le j φ ∈ W L ^ α
+def HasBoundedPartials (α : ℕ) (L : List (hasGraphSizeBound ι)) : Prop := ∀ φ ∈ L, Condition φ ∧ ∀ j, partialDeriv j φ ∈ W L ^ α
 end
 def pull {ι κ : Type} (e : ι → κ) (f : hasGraphSizeBound ι) : hasGraphSizeBound κ := fun x => f (x ∘ e)
 
@@ -54,7 +54,7 @@ def ThetaAlgebraicityFromTorsion : Prop :=
     (∀ (v : ι → hasGraphSizeBound ι) (f : hasGraphSizeBound ι) x, coordWeight v f x = fderiv ℝ f x fun j => v j x) ∧
     (IsPfaffianChain α L → HasBoundedPartials α L ∧ (∀ α', α ≤ α' → IsPfaffianChain α' L) ∧ (∀ L', IsPfaffianChain α L' → IsPfaffianChain α (L ++ L')) ∧
       ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (e : ι → κ), IsPfaffianChain α (L.map (pull e))) ∧
-    (HasBoundedPartials α L → (∀ f ∈ W L ^ D, Condition f ∧ ∀ j, posDef_succ_smul_sub_of_form_le j f ∈ W L ^ (D + α)) ∧
+    (HasBoundedPartials α L → (∀ f ∈ W L ^ D, Condition f ∧ ∀ j, partialDeriv j f ∈ W L ^ (D + α)) ∧
       ∀ (H : ι → hasGraphSizeBound ι) (a : ι), (∀ i, i ≠ a → H i ∈ W L ^ D) → ∃ v : ι → hasGraphSizeBound ι,
         (∀ j, v j ∈ W L ^ (Fintype.card ι * (D + α))) ∧ (∀ i, i ≠ a → coordWeight v (H i) = 0) ∧
         ∀ f x, (weightedSimplex (Function.update H a f) x ↔ coordWeight v f x ≠ 0))) ∧
@@ -64,10 +64,10 @@ def ThetaAlgebraicityFromTorsion : Prop :=
 
 def SegmentOutputBound : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (v : ι → hasGraphSizeBound ι), (∀ j, Condition (v j)) →
-    (∀ (s : hasGraphSizeBound ι) (γ γ' : ℝ → ι → ℝ) (a b : ℝ), Condition s → shift_invariant_of_le v s γ a b → shift_invariant_of_le v s γ' a b → γ b = γ' b → a ≤ b → γ a = γ' a) ∧
+    (∀ (s : hasGraphSizeBound ι) (γ γ' : ℝ → ι → ℝ) (a b : ℝ), Condition s → IsIntegralCurve v s γ a b → IsIntegralCurve v s γ' a b → γ b = γ' b → a ≤ b → γ a = γ' a) ∧
     ∀ (κ : Type) [Fintype κ] (h : κ → hasGraphSizeBound ι) (f : hasGraphSizeBound ι) (P : Finset (ι → ℝ)), (∀ k, Condition (h k)) → Condition f →
       Bornology.IsBounded {x | ∀ k, 0 < h k x} → (∀ x, (∀ k, 0 < h k x) → coordWeight v f x ≠ 0) → (∀ p ∈ P, ∀ k, 0 < h k p) →
-      ∃ η, 0 < η ∧ ∀ p ∈ P, ∃ (γ : ℝ → ι → ℝ) (a b : ℝ), a < 0 ∧ 0 < b ∧ γ 0 = p ∧ shift_invariant_of_le v (coordWeight v f) γ a b ∧
+      ∃ η, 0 < η ∧ ∀ p ∈ P, ∃ (γ : ℝ → ι → ℝ) (a b : ℝ), a < 0 ∧ 0 < b ∧ γ 0 = p ∧ IsIntegralCurve v (coordWeight v f) γ a b ∧
         (∀ t ∈ Ioo a b, ∀ k, η < h k (γ t)) ∧ ∀ t, t = a ∨ t = b → ∃ k, h k (γ t) = η ∧ coordWeight v (h k) (γ t) ≠ 0
 
 def boundedAlgField (N q D B : ℕ) : Prop :=
@@ -109,8 +109,8 @@ def DeterminantCriterion : Prop :=
 def GramDeterminantAndGenerationBounds : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (g : hasGraphSizeBound ι) (freeIndices : Finset ι) (P : Finset (ι → ℝ)) (δ : ℝ), Condition g →
     (∀ x, 0 ≤ g x) → 0 < δ → (∀ p ∈ P, g p = 0 ∧ ∀ᶠ x in 𝓝 p, g x = 0 → (∀ i ∈ freeIndices, x i = p i) → x = p) →
-      ∃ (c : ι → ℝ) (pt : (ι → ℝ) → ι → ℝ), ∀ p ∈ P, dist (pt p) p < δ ∧ (∀ i, i ∉ freeIndices → posDef_succ_smul_sub_of_form_le i g (pt p) = c i) ∧
-        weightedSimplex (fun i x => if i ∈ freeIndices then x i else posDef_succ_smul_sub_of_form_le i g x - c i) (pt p)
+      ∃ (c : ι → ℝ) (pt : (ι → ℝ) → ι → ℝ), ∀ p ∈ P, dist (pt p) p < δ ∧ (∀ i, i ∉ freeIndices → partialDeriv i g (pt p) = c i) ∧
+        weightedSimplex (fun i x => if i ∈ freeIndices then x i else partialDeriv i g x - c i) (pt p)
 
 def vanishingRelations {ι : Type} (D : ℕ) (J : Finset ι) (P : Finset (ι → ℝ)) : Prop :=
   ∃ G : MvPolynomial ι ℝ, G ≠ 0 ∧ G.totalDegree ≤ D ∧ (∀ i ∈ G.vars, i ∈ J) ∧ ∀ p ∈ P, MvPolynomial.eval p G = 0

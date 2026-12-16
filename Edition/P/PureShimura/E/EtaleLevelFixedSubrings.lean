@@ -98,7 +98,7 @@ theorem polynomialAction_of_inv_adjoin (o : W.PolynomialAction O M i S) (ST : S 
   have hi' := intClosure_mono (sup_le_sup_right ST _) hi
   refine ⟨L, TorusFixingProperty, _, mul_mem hL (mul_mem (pow_mem hL m) hbMem12), mul_ne_zero h0 (mul_ne_zero (pow_ne_zero _ h0) hbNeZero4), by
     rw [mul_inv, mul_inv, ← inv_pow]; exact mul_mem hi' (mul_mem (pow_mem hi' m) gi), fun a t => ?_⟩
-  obtain ⟨n, e⟩ := hT (mulVec_w_eq_zero _ _ h1) (hSupBound.trans (awaySubring_le hI h0 (le_awaySubring h1) ⟨1, by rwa [pow_one, mul_comm, inv_mul_cancel_left₀ h0]⟩))
+  obtain ⟨n, e⟩ := hT (awaySubring _ _ h1) (hSupBound.trans (awaySubring_le hI h0 (le_awaySubring h1) ⟨1, by rwa [pow_one, mul_comm, inv_mul_cancel_left₀ h0]⟩))
     ⟨1, by rw [pow_one, ← mul_assoc, mul_inv_cancel_right₀ hbNeZero4]; exact mul_mem hI (pow_mem hI m)⟩ t
   exact ⟨n, by rw [pow_succ', mul_assoc]; exact mul_mem h1 e⟩
 theorem restrictedStabilizer (e : W.F →+* W.F) (c : ∀ a ∈ constantLift W.F O, e a ∈ constantLift W.F O) (f : ∀ i l, e (W.f i l) = W.f i l) (h : a ∈ W.normalization4 (W.Z O i)) :
@@ -152,9 +152,9 @@ theorem lowRank_of_etale_extension (r : W.AdmissibleSubring v.V M j S) (ST : S �
   ⟨r.le.trans ST, etale_comp4 r.intervalProjection2 intervalProjection2, r.full.trans (sup_le_sup_right ST _), o, fun σ => ⟨fun h => (r.preserves_pairing_of_additivity σ).1 fun c m => h c (ST m),
     fun h _ m => consistent_self A (fixes_field_of_frame_or_valuation A P (r.le.trans ST) h) o.1 (o.2.1 m) (g σ h (fun a n => mem_fixedSubring_of_duplication A o.1 (r.exists_finite_valuation_conditions.2.1 n)
       ((r.preserves_pairing_of_additivity σ).2 (h.imp_left fun h c m => h c (ST m)) a n)) m)⟩⟩
-theorem lowRank_localization (r : W.AdmissibleSubring v.V M j S) (m : b ∈ S) (n : b ≠ 0) : W.AdmissibleSubring v.V M j (mulVec_w_eq_zero S b m) :=
+theorem lowRank_localization (r : W.AdmissibleSubring v.V M j S) (m : b ∈ S) (n : b ≠ 0) : W.AdmissibleSubring v.V M j (awaySubring S b m) :=
   lowRank_of_etale_extension A P r (le_awaySubring m) (awaySubring_inclusion_etale m n rfl _) (polynomialAction_of_inv_adjoin r.exists_finite_valuation_conditions (le_awaySubring m) (awaySubring_le m n r.exists_finite_valuation_conditions.2.1 (inv_mem_invariantSubring (r.exists_finite_valuation_conditions.2.1 m))) (r.exists_finite_valuation_conditions.2.1 m) n
-    (le_intClosure (le_sup_left (a := S) m)) (le_intClosure (le_sup_left (a := mulVec_w_eq_zero S b m) (inv_mem_awaySubring m))) fun _ e i => awaySubring_le m n ((le_sup_left.trans le_intClosure).trans e) i)
+    (le_intClosure (le_sup_left (a := S) m)) (le_intClosure (le_sup_left (a := awaySubring S b m) (inv_mem_awaySubring m))) fun _ e i => awaySubring_le m n ((le_sup_left.trans le_intClosure).trans e) i)
     fun _ _ e => awaySubring_le m n e (inv_mem_fixedSubring (e m))
 omit A in
 theorem valuation_level_eq_one : v.V.valuation N = 1 := by

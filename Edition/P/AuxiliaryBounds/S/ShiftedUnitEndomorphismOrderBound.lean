@@ -125,13 +125,13 @@ private theorem shifted_unit_estimates_aux (FrobeniusProjectiveFiltration : Inte
     exact mul_le_mul hNPowCardLeExpT frame4.firstBound (by positivity) (Real.exp_pos _).le
   have hExistsOutsidePoint : ∀ v, ∃ integerStepApprox : w.W.M.F, IsIntegerStep integerStepApprox (betaScaleIndex sc g) ∧
       dist integerStepApprox (lo.toNNReal • partitionValue w.W (vectorPair v)) ≤ 3 ∧
-      FrobeniusProjectiveFiltration.k * frame4.product_le_sections lo A₂ - 2 * FrobeniusProjectiveFiltration.err ≤
+      FrobeniusProjectiveFiltration.k * frame4.profileTransferCost lo A₂ - 2 * FrobeniusProjectiveFiltration.err ≤
         FrobeniusProjectiveFiltration.D.supportFiltration.truncatedLocalPairing (toF (upperShear2 (frame4.τ • ul v))) integerStepApprox (betaScaleIndex sc g) := by
     intro v
     have hVectorPairNondeg : Uniform2 (vectorPair v) := ((hSubsetF (ul v)).1)
     have hLogHouseLeTSq : Real.log (1 + NumberField.house (ul v : L)) ≤ sc.T ^ 2 :=
       log_one_add_le_sq_of_le_pow hT (NumberField.house_nonneg _) (hHouseLe8 v)
-    have hκ₂ : prob (fun o => (fun z : ResidueVector w.D N × Nodes => lift2 (w.right_independent_of_basis_change 1) z.1) (vectorPair v o) ≠
+    have hκ₂ : prob (fun o => (fun z : ResidueVector w.D N × Nodes => lift2 (w.galoisConjugateBasis 1) z.1) (vectorPair v o) ≠
         frame4.V none o + ul v * frame4.V (some (.inr frame4.j)) o) ≤ (sc.T ^ 901)⁻¹ := hMismatchProbLe v
     have hATwoDeterminedByVector : ∀ γ ∈ A₂, determinedBy (frame4.U γ) (vectorPair v) := by
       intro γ hγ
@@ -140,7 +140,7 @@ private theorem shifted_unit_estimates_aux (FrobeniusProjectiveFiltration : Inte
       intro o o' h
       exact frame4.baseCondition2 a' o o' (congrArg Prod.snd h)
     exact FrobeniusProjectiveFiltration.hUniformEstimate4 (ul v) (fun v' => hSmulNeCN v v') hLogHouseLeTSq lo hOneLeLo hLoLeBetaTSq (ResidueVector w.D N × Nodes) hcard (vectorPair v) hVectorPairNondeg
-      (fun z : ResidueVector w.D N × Nodes => lift2 (w.right_independent_of_basis_change 1) z.1) hκ₂ A₂
+      (fun z : ResidueVector w.D N × Nodes => lift2 (w.galoisConjugateBasis 1) z.1) hκ₂ A₂
       hInrJNotMemATwo hATwoDeterminedByVector
   choose x hxI hxd hxc using hExistsOutsidePoint
   have hneg := FrobeniusProjectiveFiltration.neg mappedB hB
@@ -161,7 +161,7 @@ private theorem shifted_unit_estimates_aux (FrobeniusProjectiveFiltration : Inte
     rw [mul_div_assoc', div_le_iff₀ hpos]
     exact mul_le_mul_of_nonneg_right hhi hErrNonneg |>.trans_eq (by ring)
   refine ⟨mappedB.top w.W, mappedB.neg2 w.W, partitionValue w.W frame4.T₁, fun v => partitionValue w.W (vectorPair v), y, x,
-    FrobeniusProjectiveFiltration.k * frame4.product_le_sections hi A₁ - 2 * FrobeniusProjectiveFiltration.err - (FrobeniusProjectiveFiltration.k * frame4.D₁ + FrobeniusProjectiveFiltration.err), FrobeniusProjectiveFiltration.k * frame4.product_le_sections lo A₂ - 2 * FrobeniusProjectiveFiltration.err,
+    FrobeniusProjectiveFiltration.k * frame4.profileTransferCost hi A₁ - 2 * FrobeniusProjectiveFiltration.err - (FrobeniusProjectiveFiltration.k * frame4.D₁ + FrobeniusProjectiveFiltration.err), FrobeniusProjectiveFiltration.k * frame4.profileTransferCost lo A₂ - 2 * FrobeniusProjectiveFiltration.err,
     FrobeniusProjectiveFiltration.k * profileMassSum sc.n frame4.b + FrobeniusProjectiveFiltration.err / (g.β * sc.T ^ 2), hMulT, fun v => (hSubsetF (ul v)).2, hyI, hxI, ?_, hxd,
     ?_, ?_, ?_, ?_⟩
   · simpa using hYDist
@@ -171,7 +171,7 @@ private theorem shifted_unit_estimates_aux (FrobeniusProjectiveFiltration : Inte
     simpa [upperShear2] using this
   · linarith
   · have hk : FrobeniusProjectiveFiltration.k * (hi * profileMassSum sc.n frame4.b) ≤
-        FrobeniusProjectiveFiltration.k * (frame4.product_le_sections hi A₁ - frame4.D₁ + hi / lo * frame4.product_le_sections lo A₂) := mul_le_mul_of_nonneg_left hLoHiBound hKNonneg
+        FrobeniusProjectiveFiltration.k * (frame4.profileTransferCost hi A₁ - frame4.D₁ + hi / lo * frame4.profileTransferCost lo A₂) := mul_le_mul_of_nonneg_left hLoHiBound hKNonneg
     have hCancelThree : (1 + hi / lo) * 3 * (FrobeniusProjectiveFiltration.err / 3) = (1 + hi / lo) * FrobeniusProjectiveFiltration.err := by ring
     rw [hCancelThree]
     have hRatioErrLeTErr : hi / lo * FrobeniusProjectiveFiltration.err ≤ sc.T * FrobeniusProjectiveFiltration.err := mul_le_mul_of_nonneg_right hHiDivLoLeT hErrNonneg

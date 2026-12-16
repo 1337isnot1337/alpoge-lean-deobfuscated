@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.FrobeniusNorm.B
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.isBoundedMeasurable2
 open PureShimura2.DerivationTools (exists_product_expansion aeval_mul_const_of_homogeneous hVertical)
-open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt queryKey ratMatrixToComplex)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {T : AuxiliaryBounds} {D D' : Datum2} {o : TorsionExponents T D} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {C : D'.ThetaFamilyData} {m : T.termModel} {x x' : T.X} {g : T.G}
   {γ : IntGL D'.n} {d M N a : ℕ} {A : Subgroup T.G} {κ : Type}
@@ -70,15 +70,15 @@ theorem exists_preimage_algebraic (p : 0 < M) (t : 3 ∣ M) (is : Is o α C M m)
   rw [ev_smul_z, (packed_of_product_form (v x)).eq n I, Units.val_inv_eq_inv_val, Units.val_mk0, inv_mul_cancel_left₀ n']
   exact prod_mem fun k _ => r _ _
 theorem exists_form_correspondence (component_bounds_assembly : ComponentBoundsAssembly) (m : T.termModel) (p : 0 < M) (l : GradingRep o α M A) : ∃ μ : T.X → ℂ, (∀ x, μ x ≠ 0) ∧ ∀ n,
-    (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree n f → ∃ G, D'.IsAutomorphicForm M (T.k * n) G ∧ ∀ x, T.ev x f = μ x ^ n * G (point2 o α x)) ∧ ∀ G, D'.IsAutomorphicForm M (T.k * n) G →
-      ∀ Λ : ℂ →ₗ[AlgNumbers] AlgNumbers, ∃ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree n f ∧ ∀ x, m.CoordinatesIn AlgNumbers x → T.ev x f = Λ (μ x ^ n * G (point2 o α x)) := by
+    (∀ f ∈ T.fixedPoints A, T.extendedDegree n f → ∃ G, D'.IsAutomorphicForm M (T.k * n) G ∧ ∀ x, T.ev x f = μ x ^ n * G (point2 o α x)) ∧ ∀ G, D'.IsAutomorphicForm M (T.k * n) G →
+      ∀ Λ : ℂ →ₗ[AlgNumbers] AlgNumbers, ∃ f ∈ T.fixedPoints A, T.extendedDegree n f ∧ ∀ x, m.CoordinatesIn AlgNumbers x → T.ev x f = Λ (μ x ^ n * G (point2 o α x)) := by
   obtain ⟨β, hb, b1, -⟩ := exists_inverse_denomIso h
   obtain ⟨j, hFirstCond, hSum, hCubic, -, hEstimate, hMulAux, -⟩ := component_bounds_assembly D D' d α h
   obtain ⟨-, -, -, -, -, hEstimate2, -⟩ := component_bounds_assembly D' D d β hb
   obtain ⟨N, p', q⟩ := (o.op A).1 (mem_op_of_lift h p l)
   choose τ e using fun x => (o.im.2 _ x).1 (o.sc _ (proj_mem2 x)).1
   have ev : ∀ {n f}, T.extendedDegree n f → ∀ x, T.ev x f = (τ x).1 ^ n * T.ev (o.sec (o.pr x)) f := fun k x => (congrArg (T.ev · _) (e x)).trans (k _ _)
-  have zc : ∀ {n} (γ : IntGL n), criterion_of_coordinate_denominators (queryKey γ.1) = γ.1.map Int.cast := fun γ => Matrix.ext fun _ _ => Rat.cast_intCast _
+  have zc : ∀ {n} (γ : IntGL n), ratMatrixToComplex (queryKey γ.1) = γ.1.map Int.cast := fun γ => Matrix.ext fun _ _ => Rat.cast_intCast _
   replace hMulAux := fun g γ (k : γ ∈ D'.level2 M) => hMulAux (o.mat g) (queryKey γ.1) (equivariantBasisChange_of_height ((o.inj.2 _).1 ⟨g, rfl⟩).choose_spec) (equivariantBasisChange_of_height (exists_denomIso_of_mem_congruence k).choose_spec)
   have mu : ∀ g, ∀ γ ∈ D'.level2 M, α * o.mat g = queryKey γ.1 * α → ∀ x, τ x / j (o.pr x) ^ T.k =
       τ (g • x) / j (o.pr (g • x)) ^ T.k * D'.idx5 (γ.1.map Int.cast) (point2 o α x) ^ T.k := fun g γ k r x => by

@@ -81,7 +81,7 @@ theorem det_sum_expand {κ : Type} [Fintype κ] (Z : Fin g → κ → ℂ) (w : 
 
 abbrev U (g : ℕ) := ↥(Prod.fst ⁻¹' LevelFunction g : Set (Point3 g × ℂ))
 def coordFunction (M : ℕ) (x : Point3 g × ℂ) : LayeredIndex g M ⊕ (Fin g → LayeredIndex g M) → ℂ :=
-  Sum.elim (fun c => exp x.2 * bound_of_combined_polynomial_families M (sym x.1) c) fun e => exp x.2 ^ (g + 2) * hRelation3 M e (sym x.1)
+  Sum.elim (fun c => exp x.2 * thetaConstantAtLevel M (sym x.1) c) fun e => exp x.2 ^ (g + 2) * hRelation3 M e (sym x.1)
 def Y (g M : ℕ) (a : LayeredIndex g M ⊕ (Fin g → LayeredIndex g M)) (x : U g) : ℂ := coordFunction M x.1 a
 
 theorem aeval_pi_apply2 {σ X : Type} (z : σ → X → ℂ) (P : MvPolynomial σ ℂ) (x : X) : aeval z P x = eval (fun a => z a x) P :=
@@ -155,7 +155,7 @@ theorem mul_mem_degree_two {ν F : Type} [CommRing F] [Algebra ℂ F] {y : ν �
 
 variable (profileMoment : ThetaAnalyticFoundations)
 include profileMoment
-theorem theta_one_eq (c : LayeredIndex g M) (v : Point3 g) : InputCodeIndex M c 1 v = bound_of_combined_polynomial_families M (sym v) c := ((profileMoment g).2.2.2.2.2.2.2 M c v).2.1
+theorem theta_one_eq (c : LayeredIndex g M) (v : Point3 g) : InputCodeIndex M c 1 v = thetaConstantAtLevel M (sym v) c := ((profileMoment g).2.2.2.2.2.2.2 M c v).2.1
 theorem wronskian_det_eq (e : Fin g → LayeredIndex g M) (v : Point3 g) : hRelation3 M e (sym v) = (of fun j a => InputCodeIndex M (e a) (fun u => u j) v).det := by
   simp only [hRelation3, fun c => ((profileMoment g).2.2.2.2.2.2.2 M c v).2.2]
 
@@ -180,7 +180,7 @@ theorem exists_independent_coords (h : Good g M b) {v : Point3 g} (hWitness : v 
     ∀ P : MvPolynomial (Option (archimedeanSum g)) ℂ, aeval (Y g M ∘ Sum.inl ∘ j) P = 0 → P = 0 := by
   obtain ⟨T, hT, h4⟩ := h.base.ratIndicator _ (mem_analytic_domain_of_mem_level_set profileMoment hWitness)
   obtain ⟨c, hc⟩ := Finset.card_pos.1 ((h.base.card T hT).symm ▸ (by positivity : 0 < 4 ^ g))
-  obtain ⟨j, hj⟩ := exists_alg_indep_coords (fun u => bound_of_combined_polynomial_families M (sym u)) (profileMoment g).2.2.2.2.1 (fun u hu c => by
+  obtain ⟨j, hj⟩ := exists_alg_indep_coords (fun u => thetaConstantAtLevel M (sym u)) (profileMoment g).2.2.2.2.1 (fun u hu c => by
     simp only [← theta_one_eq profileMoment]
     exact ((theta_moment_properties profileMoment M c).hAnalytic2 1 (exp_growth_one profileMoment) _ (mem_analytic_domain_of_mem_level_set profileMoment hu)).differentiableAt) hWitness (Finset.prod_ne_zero_iff.1 h4 c hc)
     fun Δ s h2 => by
@@ -235,8 +235,8 @@ theorem theta_zero_ne_zero (x : U g) (i) : thetaChar M (hIdem4 i) 0 1 x.1.1 ≠ 
 
 theorem twisted_block_degree_two (a) : DescentData ℂ (Y g M) 2 fun x => twistedBlock M a x.1.1 := by
   classical
-  have hT : ∀ x : U g, ten_pow_eight_le_T M x.1.1 ≠ 0 := fun x => theta_zero_ne_zero auxInput5 hL x none
-  have m0 : (fun x : U g => exp x.1.2 * ten_pow_eight_le_T M x.1.1) ∈ boundedDegreeSpan3 ℂ (Y g M) 1 := theta_mem_degree_one profileMoment thetaDecomposition_holds hM hL 0 0
+  have hT : ∀ x : U g, zeroCharTheta M x.1.1 ≠ 0 := fun x => theta_zero_ne_zero auxInput5 hL x none
+  have m0 : (fun x : U g => exp x.1.2 * zeroCharTheta M x.1.1) ∈ boundedDegreeSpan3 ℂ (Y g M) 1 := theta_mem_degree_one profileMoment thetaDecomposition_holds hM hL 0 0
   rcases a with c | ⟨c, i⟩ | ⟨k, c⟩
   · refine DescentData.mono ⟨_, m0, mem_nonzero_divisors_of_ne_zero fun x => mul_ne_zero (exp_ne_zero _) (hT x), ?_⟩ one_le_two
     convert coord_mem_eval_space_one (k := ℂ) (y := Y g M) (.inl c) using 1
@@ -294,7 +294,7 @@ theorem exp_energy_degree_two (p : archimedeanSum g) : DescentData ℂ (Y g M) 2
   funext x
   have h1 := theta_zero_ne_zero auxInput5 hL x (some p.1.1)
   have h2 := theta_zero_ne_zero auxInput5 hL x (some p.1.2)
-  simp only [Pi.mul_apply, ((auxInput5 g M hL).2.2 _ x.2).2.2.2 p, P.ten_pow_eight_le_T]
+  simp only [Pi.mul_apply, ((auxInput5 g M hL).2.2 _ x.2).2.2.2 p, P.zeroCharTheta]
   field_simp
 
 omit profileMoment thetaDecomposition_holds auxInput5 hM hL in
@@ -311,7 +311,7 @@ theorem algebraic_degree_proof : AlgebraicDependenceFromInputs := by
     (funext fun x => by rw [Pi.mul_apply, aeval_pi_apply2, aeval_pi_apply2, ← p2 _ x.2, ← p2' _ x.2, mul_div_cancel₀ _ (h0 _ x.2)])
   obtain ⟨Q, r1, r2, hQConclusion⟩ := exists_nonzero_relation_of_bounded_degree (tagCoordMap (ker_aeval_Y_prime profileMoment ⟨(v₀, 0), hv₀⟩) (Sum.inl ∘ j) hj hb (exists_annihilating_poly profileMoment h j))
     (Fintype.card_option (α := Option (archimedeanSum g))) (e := b * (Fintype.card (hPos13 g M) * 2) + b * (Fintype.card (hPos13 g M) * 2) + 2)
-    (z := fun o => o.elim (fun x => exp x.1.2 * ten_pow_eight_le_T M x.1.1) fun o => o.elim (fun x => f x.1.1 / f' x.1.1)
+    (z := fun o => o.elim (fun x => exp x.1.2 * zeroCharTheta M x.1.1) fun o => o.elim (fun x => f x.1.1 / f' x.1.1)
       fun p x => ex (x.1.1 p + energy M x.1.1 p)) (by
       rintro (_ | _ | p)
       · exact DescentData.mono (e := 1) ⟨1, eval_space_mono zero_le_one (SetLike.one_mem_graded _), one_mem _,
@@ -331,16 +331,16 @@ theorem algebraic_degree_proof : AlgebraicDependenceFromInputs := by
     repeat' first
       | exact Le.pairSub a1 | exact Le.pairSub a2 | exact Le.pairSub le_rfl | exact a3 _ | (apply Le.of_nat2; decide) | apply Le.add
       | apply Le.mul | apply Le.pow
-  · have hT : ten_pow_eight_le_T M v ≠ 0 := theta_zero_ne_zero auxInput5 hL ⟨(v, 0), hWitness⟩ none
+  · have hT : zeroCharTheta M v ≠ 0 := theta_zero_ne_zero auxInput5 hL ⟨(v, 0), hWitness⟩ none
     have : (optionEquivLeft ℂ _ Q).map (eval fun o : Option (archimedeanSum g) => o.elim (f v / f' v) fun p => ex (v p + energy M v p)) = 0 := by
       refine Polynomial.eq_zero_of_infinite_isRoot _ ((Set.finite_singleton (0 : ℂ)).infinite_compl.mono fun t ht => ?_)
-      have := congrFun hQConclusion ⟨(v, log (t / ten_pow_eight_le_T M v)), hWitness⟩
+      have := congrFun hQConclusion ⟨(v, log (t / zeroCharTheta M v)), hWitness⟩
       rw [aeval_pi_apply2] at this
       refine (optionEquivLeft_elim_eval _ _ _ _ _).symm.trans (Eq.trans ?_ this)
       congr 2
       funext o
       rcases o with _ | _ | p
-      · exact ((congrArg (· * ten_pow_eight_le_T M v) (exp_log (div_ne_zero ht hT))).trans (div_mul_cancel₀ _ hT)).symm
+      · exact ((congrArg (· * zeroCharTheta M v) (exp_log (div_ne_zero ht hT))).trans (div_mul_cancel₀ _ hT)).symm
       · rfl
       · rfl
     rw [Polynomial.leadingCoeff, ← Polynomial.coeff_map, this, Polynomial.coeff_zero]

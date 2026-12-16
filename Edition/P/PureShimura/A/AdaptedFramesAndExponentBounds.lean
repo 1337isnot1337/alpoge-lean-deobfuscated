@@ -11,14 +11,14 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.GradientModel
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Lie (isAutomorphismMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : TaggedSlotIndex} {E : Frame2 s D} {q c : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ} {Z a z : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l}
   {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
 open W (IsBoundedAlgebraic)
 open AuxiliaryHypothesis (uniformGaloisWitnessDegree_mono add_bound2 bounded_alg_neg bounded_alg_of_bounded_int)
 
-theorem mem_of_fixes (ch : PureShimura2.N.BoundedFrobeniusPrime) (p : productCoeff s E 0 y) (e : E *ᵥ permutationTags y = coe_coeff_ne_zero s)
+theorem mem_of_fixes (ch : PureShimura2.N.BoundedFrobeniusPrime) (p : productCoeff s E 0 y) (e : E *ᵥ permutationTags y = scaledGradingVec s)
     (h : ∀ Z, ActiveKeysBounded s.H s.μ ⊤ Z → ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → (ex s.H Z *ᵥ a) i = 0) : a = 0 := by
   have G := hRelation3 s
   have h : ∀ Z, ActiveKeysBounded s.H s.μ ⊤ Z → adjointProjector s.H s.μ ℂ *ᵥ ex s.H Z *ᵥ a = 0 := fun Z l => funext fun i => by
@@ -70,11 +70,11 @@ theorem mem_of_fixes (ch : PureShimura2.N.BoundedFrobeniusPrime) (p : productCoe
   obtain ⟨l, b⟩ := chart2 ch p e m
   generalize E *ᵥ D.co y x = Z at l b
   have b := supported_of_projector_mulVec (Λ := ⊤) (upper_iff_projection_fixed.1 (productCoeff_zero_iff2.1 (productCoeff_exp_neg_mul_iff.2 b)).2.2) fun _ _ => trivial
-  have b : ad s.H.L ℂ a *ᵥ (coe_coeff_ne_zero s - (ex s.H (-Z) * E) *ᵥ permutationTags x) = 0 := by
+  have b : ad s.H.L ℂ a *ᵥ (scaledGradingVec s - (ex s.H (-Z) * E) *ᵥ permutationTags x) = 0 := by
     rw [← projector_mulVec_of_supported (μ := -s.μ) (Λ := ⊤) fun i e => ⟨a0.ad.modularAction (U := {w | w ⬝ᵥ (-s.μ) = -1}) (T := {w | w ⬝ᵥ (-s.μ) = -1}) (fun i e => (b i e).1)
       (fun u (b : _ = _) v (c : _ = _) => show _ = _ by rw [add_dotProduct, c, dotProduct_neg, b]; rfl) i e, trivial⟩, mulVec_mulVec,
       (du a h4).2, zero_mulVec]
-  rw [mulVec_sub, coe_coeff_ne_zero, mulVec_smul, ad_mul_vec_antisymm, G.ad_gradingElement, hDifferenceEq, sub_mulVec, h0, h3, sub_zero, neg_zero, smul_zero, zero_sub, neg_eq_zero,
+  rw [mulVec_sub, scaledGradingVec, mulVec_smul, ad_mul_vec_antisymm, G.ad_gradingElement, hDifferenceEq, sub_mulVec, h0, h3, sub_zero, neg_zero, smul_zero, zero_sub, neg_eq_zero,
     ← mulVec_mulVec, ← show ex s.H (-Z) *ᵥ a = a by simp [ex, add_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, h4 _ (activeKeys_neg2 l)],
     ← harm.monoElt (G.exp_isLatticeAutomorphism (activeKeys_neg2 l)).1.2, (mulVec_injective_of_isUnit (G.exp_isLatticeAutomorphism (activeKeys_neg2 l)).1.1).eq_iff' (mulVec_zero _)] at b
   rw [Datum2.complexAdjoint, u.as, ad_mul_vec_antisymm, b, neg_zero, mulVec_zero]
@@ -109,7 +109,7 @@ theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_co
     (g : normProduct.GlobalChartModel (S.C D) s.s K N) (fd : FiniteDimensional ℚ K) (c₁ : ℕ) : ∃ c₂ : ℕ, ∀ ξ y (E : Frame2 s D) k η U t Λ
     (q c : SquareMatrix s.s.N ℂ) (B n : ℕ) θ (X : ℝ),
     g.On2 ξ y E → (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsAdaptedChartData s U t y Λ (q * E) → D.PrimePowerOrbitLocalSpec U B → isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q →
-    IsBoundedIsogeny D D n θ → translateWitt θ y = y → E * criterion_of_coordinate_denominators θ = c * E → Module.finrank ℚ k + η + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
+    IsBoundedIsogeny D D n θ → translateWitt θ y = y → E * ratMatrixToComplex θ = c * E → Module.finrank ℚ k + η + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
     ∃ W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ), ActiveKeysBounded s.H s.μ ⊤ W ∧ ActiveKeysBounded s.H s.μ ⊤ W' ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
       (∀ i, (W i).constantCoeff = 0) ∧ Function.Injective (of fun a k => coeff (Finsupp.single k 1) (Z a)).mulVec ∧
       isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) ∧ isWeightTriangular s.H s.μ (ex s.H (-W') * c.map MvPowerSeries.C * ex s.H W) ∧

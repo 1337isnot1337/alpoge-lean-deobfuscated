@@ -16,9 +16,9 @@ open ZilberPink3.P (logHeight2 extendedDegree heightsBoundedBy degree_height_of_
 open GrowthBounds (E ScaleAtLeast65536 Le le_E_succ_of_Le le_E_one_of_Le le_E up E_comp)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def BoundedAlgebraicCoordinateOrbit : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
-  ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) →
-    (∀ i, IsAlgebraic ℚ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))).ncard ≤ E 9 R
+def BoundedAlgebraicCoordinateOrbit : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
+  ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, coordinateRatio (D.θ T) i ∈ k) →
+    (∀ i, IsAlgebraic ℚ (coordinateRatio (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (coordinateRatio (MixedShimura2.co M T))).ncard ≤ E 9 R
 def sizeBoundSupClosure : Prop := ∀ g r (𝔲 : Sub r) R, SpannedByBounded 𝔲 R → ∀ (𝔩 : Lie (g + r)) N, (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → SizeAtMost2 𝔩 N →
   SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) (N + R)
 
@@ -100,8 +100,8 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
   have hHeightLeH : ∀ o, logHeight2 (a' o) ≤ H := by
     rintro (_ | i)
     exacts [hExProperty.2.trans_le H0, Ha i]
-  let ξ := Sum.elim a' (mem_roots_map_of_eval_eq_zero (D.θ T))
-  let η := mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)
+  let ξ := Sum.elim a' (coordinateRatio (D.θ T))
+  let η := coordinateRatio (MixedShimura2.co M T)
   have nb : NumberField (⊥ : ComplexSubfield) := NumberField.of_module_finite ℚ _
   obtain ⟨k, _, hk, hGeneratorsMem⟩ : ∃ (k : ComplexSubfield) (_ : NumberField k), k = ⊥ ⊔ IntermediateField.adjoin ℚ (Set.range ξ) ∧
       Module.finrank ℚ k ≤ Q * d := by
@@ -127,7 +127,7 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
     obtain ⟨s1, s2, hComparison⟩ := sup_admissible_and_rank_increase l hu n1 hIdealCondition
     refine hNoWitness ⟨σ, T', _, fun i => hσ (some i), hFixEx σ hσ, ⟨pm, powAct.2.1, proportional_of_coordinate_ratios_eq (fun z => D.discriminant_ne_zero_of_adjoint pm (funext fun i => by
       simpa using congrFun z i)) ?_⟩, s1, le_sup_left, s2, hComparison hIdealProperty, budget_mono2 (size_bound_sup_closure_holds g r 𝔲 R hRBounds.2.2.2 𝔫 _ n1.2.1 hIdealBound) f2⟩
-    rw [ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct), ratios_eq_of_proportional hThetaSeparated]; ext i; simp [mem_roots_map_of_eval_eq_zero]
+    rw [ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct), ratios_eq_of_proportional hThetaSeparated]; ext i; simp [coordinateRatio]
   obtain ⟨hConjugatesFinite, hConjugatesBound⟩ := orbit_finite_and_card_le_finrank ⊥ k mk
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = Module.finrank ℚ k := ⟨_, rfl⟩
   have hOneLeDelta : 1 ≤ δ := hδ ▸ Module.finrank_pos
@@ -139,7 +139,7 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
   have hPowLeTwoDelta : (2 : ℝ) ^ I ≤ 2 * δ := by
     rw [pow_succ']; exact_mod_cast Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 (by omega))
   obtain ⟨j, hj, sj⟩ := exists_dyadic_scale_sum_le 𝒮 (fun i baseHom2 => ∃ T', (∃ σ : ℂ ≃+* ℂ, (∀ o, σ (a' o) = a' o) ∧
-      F.GaloisRelated (siegelBlockMatrices g r) (MixedShimura2.co M) σ T T') ∧ Sum.elim a' (mem_roots_map_of_eval_eq_zero (D.θ T')) = baseHom2 ∧ smallAdmissibleCorrespondence 𝔲 (((B * 2 ^ i) ^ 2) ^ c) T T') |(U : ℝ)| B I
+      F.GaloisRelated (siegelBlockMatrices g r) (MixedShimura2.co M) σ T T') ∧ Sum.elim a' (coordinateRatio (D.θ T')) = baseHom2 ∧ smallAdmissibleCorrespondence 𝔲 (((B * 2 ^ i) ^ 2) ^ c) T T') |(U : ℝ)| B I
     (by linarith) (abs_nonneg _) (fun i S _ hS => by
       rw [← Finset.card_image_of_injOn (f := fun x => x ∘ Sum.inr) fun x hx x' hx' e => by
         obtain ⟨_, -, rfl, -⟩ := hS x hx
@@ -174,10 +174,10 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
         fun σ _ s2 k₃ _ hExtensionLe rho_inv_mul_rho base_ad_cube_mul_vec => ?_).mono (fun _ x => x) (add_le_add (by rw [Nat.cast_one, Real.log_one]; linarith) le_rfl)
       have s1 : ∀ o, σ (a' o) = a' o := fun o => (s2 (.inl o)).trans (fx o)
       obtain ⟨T', -, -, powAct⟩ := gc g r M M0 hg.is_galois_of_algebraic_alg_closed _ (hFixEx _ s1) T hT
-      have e' : Sum.elim a' (mem_roots_map_of_eval_eq_zero (D.θ T')) = fun a => σ₀ (ξ a) := funext (by
+      have e' : Sum.elim a' (coordinateRatio (D.θ T')) = fun a => σ₀ (ξ a) := funext (by
         rintro (o | i)
         exacts [(fx o).symm, (congrFun (ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct)) i).trans (s2 (.inr i))])
-      have e'' : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun a => σ (η a) := ratios_eq_of_galois_translate powAct
+      have e'' : coordinateRatio (MixedShimura2.co M T') = fun a => σ (η a) := ratios_eq_of_galois_translate powAct
       have p1 : specializationData4 M T k₃ fun a => ⟨η a, rho_inv_mul_rho a⟩ := ⟨hT, hExtensionLe hSpecialMem, fun _ => rfl⟩
       have p2 : specializationData4 M T' k₃ fun a => ⟨_, base_ad_cube_mul_vec a⟩ := ⟨powAct.2.1, hExtensionLe hSpecialMem, fun a => (congrFun e'' a).symm⟩
       have le : ht (k := k₃) (fun a => ⟨η a, rho_inv_mul_rho a⟩) / (B * 2 ^ i) ^ 2 + ((B * 2 ^ i) ^ 2) ^ c ≤

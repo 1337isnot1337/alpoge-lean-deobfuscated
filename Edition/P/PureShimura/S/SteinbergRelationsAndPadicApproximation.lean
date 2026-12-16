@@ -80,9 +80,9 @@ theorem exists_bounded_approx_element (tau : KernelSquareTorsionApproximation) (
     {Δ : Type} [Group Δ] (a : Δ →* SquareMatrix D.n ℚ) (ha : ∀ α, α ∈ UniformResiduesBelowDepth D r 3 ↔ ∃ δ, a δ = α) (R : DegreeCompatible Δ)
     (scaleChain : Dense {v | ∃ j, R.Invariant2 {δ | ∃ γ ∈ D.level2 (3 * r ^ j), queryKey γ = a δ} v}) {u v e : R.H} (e1 : R.Invariant2 Set.univ e) (e2 : ‖e‖ = 1)
     (eg : ∀ w j, R.Invariant2 {δ | ∃ γ ∈ D.level2 (3 * r ^ j), queryKey γ = a δ} w → FrameworkConditions D ⊆ closure (realSquareMatrix '' (a '' {δ | R.π δ w = w})) → ⟪w, u⟫ = ⟪w, v⟫)
-    {j : ℕ} (lt : ‖u‖ * ‖v‖ < 2 ^ j * ⟪u, e⟫ ^ 2) : ∃ δ g, ⟪R.π δ u, v⟫ ≠ 0 ∧ ν g ((c ^ 4) ^ (j + 1)) ∧ ‖proj_mul_centralizer_eq_mul_proj (a δ) - g‖ < 1 := by
+    {j : ℕ} (lt : ‖u‖ * ‖v‖ < 2 ^ j * ⟪u, e⟫ ^ 2) : ∃ δ g, ⟪R.π δ u, v⟫ ≠ 0 ∧ ν g ((c ^ 4) ^ (j + 1)) ∧ ‖toPadicSquareMatrix (a δ) - g‖ < 1 := by
   have hThreeLtR : 3 < r := by omega
-  obtain ⟨p, hp⟩ : ∃ p : Δ →* GL (Fin D.n) ℚ_[r], ∀ δ, (p δ).1 = proj_mul_centralizer_eq_mul_proj (a δ) := ⟨((criterion_of_coordinate_denominators ℚ_[r]).toMonoidHom.comp a).toHomUnits, fun _ => rfl⟩
+  obtain ⟨p, hp⟩ : ∃ p : Δ →* GL (Fin D.n) ℚ_[r], ∀ δ, (p δ).1 = toPadicSquareMatrix (a δ) := ⟨((ratMatrixCastHom ℚ_[r]).toMonoidHom.comp a).toHomUnits, fun _ => rfl⟩
   obtain ⟨G, hG⟩ : ∃ G : Subgroup (GL (Fin D.n) ℚ_[r]), (G : Set _) = closure (Set.range p) := ⟨p.range.topologicalClosure, rfl⟩
   have cG : IsClosed (G : Set (GL (Fin D.n) ℚ_[r])) := hG ▸ isClosed_closure
   have hExpMem : ∀ Y (n : IsNilpotent (ad D.L _ Y)) t, unipotent n t ∈ G := fun Y n t => hG.ge
@@ -108,7 +108,7 @@ theorem exists_bounded_approx_element (tau : KernelSquareTorsionApproximation) (
     ⟨⟨⟨⟨{g | π g u₀ = u₀}, fun {g _} a b => by rw [Set.mem_setOf_eq, map_mul]; exact (congrArg (π g) b).trans a⟩, by simp⟩,
       fun {g} a => by rw [Set.mem_setOf_eq, map_inv]; exact (π g).symm_apply_eq.2 (Eq.symm a)⟩, fun _ => Iff.rfl⟩
   have cS : IsClosed (S : Set G) := Set.ext hS ▸ isClosed_eq (p2 u₀).1 continuous_const
-  have hFixU : ∀ δ, (∃ g ∈ S.map G.subtype, g.1 = proj_mul_centralizer_eq_mul_proj (a δ)) → R.π δ u₀ = u₀ := by
+  have hFixU : ∀ δ, (∃ g ∈ S.map G.subtype, g.1 = toPadicSquareMatrix (a δ)) → R.π δ u₀ = u₀ := by
     rintro δ ⟨_, ⟨g, m, rfl⟩, e⟩
     rw [← p1, show q δ = g from Subtype.ext (Units.ext (by rw [hq, hp]; exact e.symm))]
     exact (hS g).1 m

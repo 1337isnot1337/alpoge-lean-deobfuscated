@@ -93,11 +93,11 @@ theorem level_divisibility_consequences : ThetaBaseLevelProperty := by
         refine Finset.sum_eq_zero fun k _ => ?_
         obtain ⟨Q, hQ, hQHomog⟩ := ConeMap.isForm_comp_linear (homogeneousComponent_isHomogeneous k P) (toScaledCoord (g := g) (M := M))
         refine (hQHomog x).trans (hP k Q hQ fun τ hτ => (hQHomog _).symm.trans ?_)
-        show eval (toScaledCoord (bound_of_combined_polynomial_families M τ)) _ = 0
+        show eval (toScaledCoord (thetaConstantAtLevel M τ)) _ = 0
         rw [rescale_theta_eq_constant]
         exact eval_homogeneous_component_eq_zero P _ (fun s => hHomogeneous _ ⟨τ, hτ, s, rfl⟩) k)
       ⟨_, (frame_set_iff_map T).1 (mem_halfCharacteristicSets.1 hT), fun h0 => hx (by rw [prod_eq, h0, mul_zero])⟩
-    have e' : x = s • bound_of_combined_polynomial_families M τ := rescale_injective (by rw [map_smul, rescale_theta_eq_constant]; exact e)
+    have e' : x = s • thetaConstantAtLevel M τ := rescale_injective (by rw [map_smul, rescale_theta_eq_constant]; exact e)
     refine ⟨τ, hτ, s, fun h0 => hx ?_, e'⟩
     obtain ⟨i, hi⟩ : T.Nonempty := Finset.card_pos.1 (by rw [card_frame_set_eq (mem_halfCharacteristicSets.1 hT)]; positivity)
     exact Finset.prod_eq_zero hi (by rw [e', h0, zero_smul, Pi.zero_apply])

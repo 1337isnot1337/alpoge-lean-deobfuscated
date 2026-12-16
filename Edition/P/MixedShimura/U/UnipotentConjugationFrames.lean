@@ -22,12 +22,12 @@ theorem map_matrix_block {R R' : Type} [Field R] [Field R'] (f : R →+* R') (a 
   simp only [matrixBlock, map_apply, reindex_apply, submatrix_apply, Equiv.symm_apply_apply]
   rcases i with i | i | i <;> rcases j with j | j | j <;> simp
 theorem toC_one : MixedShimura2.toC (1 : MatrixFamily g ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
-theorem toC_unipotent_block (v : IsPowerProductForm g r ℚ) (s : ReducedFourVertexData r ℚ) : MixedShimura2.toC (group_compatibility_of_lifts 1 v s) = group_compatibility_of_lifts 1 (v.map Rat.cast) (s.map Rat.cast) := by
+theorem toC_unipotent_block (v : IsPowerProductForm g r ℚ) (s : ReducedFourVertexData r ℚ) : MixedShimura2.toC (jacobiBlockMatrix 1 v s) = jacobiBlockMatrix 1 (v.map Rat.cast) (s.map Rat.cast) := by
   have h : (vᵀ * J (Fin g) ℚ).map (Rat.cast : ℚ → ℂ) = (v.map (Rat.cast : ℚ → ℂ))ᵀ * J (Fin g) ℂ :=
     map_mul_J_right (Rat.castHom ℂ).toAddMonoidHom vᵀ
   have o : (1 : ReducedFourVertexData r ℚ).map (Rat.castHom ℂ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
   refine (map_matrix_block (Rat.castHom ℂ) _ _ _ _ _ _).trans ?_
-  rw [group_compatibility_of_lifts, o, ← h, ← ratCast_mul, Matrix.mul_one, Matrix.mul_one]
+  rw [jacobiBlockMatrix, o, ← h, ← ratCast_mul, Matrix.mul_one, Matrix.mul_one]
   congr 1
   · exact toC_one
   · ext i j; simp
@@ -39,9 +39,9 @@ structure Frame2 (α α' : MatrixFamily (g + r) ℚ) : Prop where
   mul : α * α' = 1
   conj : ∀ t a x (S : ReducedFourVertexData r ℂ), IsInfinitesimallySymplectic a → S.IsSymm → ∃ x' S', S'.IsSymm ∧
     MixedShimura2.toC α * toSubmodule2 t a x S * MixedShimura2.toC α' = toSubmodule2 t a x' S'
-theorem translation_inverse_pair (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (v : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) : Frame2 (group_compatibility_of_lifts 1 v s) (group_compatibility_of_lifts 1 (-v) (-s)) := by
+theorem translation_inverse_pair (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (v : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) : Frame2 (jacobiBlockMatrix 1 v s) (jacobiBlockMatrix 1 (-v) (-s)) := by
   obtain ⟨k1_2, k2, hRhoSpec⟩ := (rho_inv_mul_rho g r).1 ℚ
-  have h : group_compatibility_of_lifts 1 v s * group_compatibility_of_lifts 1 (-v) (-s) = 1 := by
+  have h : jacobiBlockMatrix 1 v s * jacobiBlockMatrix 1 (-v) (-s) = 1 := by
     rw [(hRhoSpec 1 (one_mem _) v s).2.1, ← pairing_bilin_apply, Matrix.one_mul, Matrix.one_mul, map_neg, pairing_bilin_apply, pairing_self_eq_zero,
       add_neg_cancel, add_neg_cancel, neg_zero, smul_zero, add_zero, k2]
   refine ⟨(k1_2 _).2 ⟨1, one_mem _, v, s, hs, rfl⟩, h, fun t a x S ha hS => ⟨_, _, ?_, by
@@ -49,7 +49,7 @@ theorem translation_inverse_pair (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rh
       h, toC_one, Matrix.mul_one, inv_one, Matrix.mul_one, Matrix.one_mul a]⟩⟩
   exact ((hS.add (pairing_is_symm m1 _ _)).sub ((pairing_is_symm m1 _ _).smul _)).add ((hs.map _).smul _)
 theorem exists_inverse_frame_pair (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (v : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) :
-    ∃ α', Frame2 (group_compatibility_of_lifts 1 v s) α' ∧ Frame2 α' (group_compatibility_of_lifts 1 v s) :=
+    ∃ α', Frame2 (jacobiBlockMatrix 1 v s) α' ∧ Frame2 α' (jacobiBlockMatrix 1 v s) :=
   ⟨_, translation_inverse_pair m1 rho_inv_mul_rho v hs, by simpa only [neg_neg] using translation_inverse_pair m1 rho_inv_mul_rho (-v) hs.neg⟩
 theorem Frame2.to_complex_mul_eq_one {α α' : MatrixFamily (g + r) ℚ} (h : Frame2 α α') : MixedShimura2.toC α * MixedShimura2.toC α' = 1 := by rw [← toC_mul4, h.mul, toC_one]
 def sandwich {K : Type} [Field K] (a a' : MatrixFamily g K) : MatrixFamily g K →ₗ[K] MatrixFamily g K :=
@@ -85,7 +85,7 @@ theorem eq_top_of_base_and_generator_mem : UniformEvaluationFromInputs := by
   intro m1 rho_inv_mul_rho hHeightInput7 hKeyAux arithmetic_result_of_auxiliary_inputs g r B Γ 𝔩 𝔫 H M hH hLowBound hUp T hT A hA
   obtain ⟨v₀, s₀, B₁, L, hs, degree_blockSum_ge, hC⟩ := M.shape
   obtain ⟨α', F, F'⟩ := exists_inverse_frame_pair m1 rho_inv_mul_rho v₀ hs
-  generalize group_compatibility_of_lifts 1 v₀ s₀ = α at *
+  generalize jacobiBlockMatrix 1 v₀ s₀ = α at *
   have hMemIff20 : ∀ X, X ∈ mk false 𝔫 B₁ L ↔ sandwich α α' X ∈ 𝔩 := fun X => by
     rw [hC X, Matrix.inv_eq_right_inv F.mul]; rfl
   have hNormalizes : HasBoundedDuplicationModel α' 𝔩 (mk false 𝔫 B₁ L) := fun X => by
@@ -134,7 +134,7 @@ theorem minimality_from_inputs_proof : MinimalityFromInputs2 := by
   intro hLie3 _ _ m1 rho_inv_mul_rho hHeightInput7 _ _ g r B Γ 𝔩 𝔫 M T hT hTSpec hB
   obtain ⟨v₀, s₀, B₁, L, hs, degree_blockSum_ge, hC⟩ := M.shape
   obtain ⟨α', F, F'⟩ := exists_inverse_frame_pair m1 rho_inv_mul_rho v₀ hs
-  generalize group_compatibility_of_lifts 1 v₀ s₀ = α at *
+  generalize jacobiBlockMatrix 1 v₀ s₀ = α at *
   have hMemIff20 : ∀ X, X ∈ mk false 𝔫 B₁ L ↔ sandwich α α' X ∈ 𝔩 := fun X => by
     rw [hC X, Matrix.inv_eq_right_inv F.mul]; rfl
   have hm : ∀ T ∈ B, T ∈ siegelBlockMatrices g r := fun T hT => (M.left_combined_of_linear_input T hT).1.1
@@ -235,7 +235,7 @@ theorem arithmetic_action_compatibility : CongruenceCompatibilityFromInputs := b
     ext i j
     simp [tau2, point2]
   rw [← hScalarFormula] at hGammaSpec h4
-  have h7 : act2 γ₀.1 '' Siegel2.scheme_bound_of_auxiliary_inputs 𝔫 (tau2 T) = Siegel2.scheme_bound_of_auxiliary_inputs 𝔫 (tau2 T) := by
+  have h7 : act2 γ₀.1 '' Siegel2.lieLocus 𝔫 (tau2 T) = Siegel2.lieLocus 𝔫 (tau2 T) := by
     rw [funext ((hLie3 g).1 γ₀.1), (((hSecondAux g _ h1).2.2 _ _ hGammaSpec).2.2 _ ht.1.1).2.2.2.1, ← hDiffEq7]
     exact ((hFirstAux g 𝔫 _ ht.1).2.1 _ (hw _ (p2 T hT))).2.1
   have hSpan32 : castBlock (repMatrix ℂ γ) = repMatrix ℂ γ₀ := by rw [repMatrix, repMatrix, hScalarFormula]; rfl

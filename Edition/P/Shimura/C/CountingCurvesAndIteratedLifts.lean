@@ -23,7 +23,7 @@ def countingCurveCriterion (Θ : B.P r → κ → ℂ) (𝔲 : MixedShimura2.Sub
   ∀ (e : ℕ) (β : Type) (f : β → MvPolynomial κ ℂ), 0 < e → e ≤ d → (∀ i, CoordDual Set.univ d (f i)) → ∀ s (k N : ℕ) (F : Finset (B.P r)), 1 ≤ N →
     (∀ p ∈ F, IsControlledPoint d p ∧ (∀ i, eval (Θ p) (f i) = 0) ∧ hFinMod (specialHull 𝔲 p) p = k ∧ Q s N p) → C * (N : ℝ) ^ (1 / (e : ℝ)) < F.card →
     ∃ x : ℂ → B.P r, LocalModelGrowth x ∧ x 0 ∈ F ∧ (∀ t ∈ ball (0 : ℂ) 1, ∀ i, eval (Θ (x t)) (f i) = 0) ∧
-      ∀ l, TorsionMatrixCompatibility l (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs l (x 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (l ⊓ specialHull 𝔲 (x 0)) (x 0)) fun t => lexKey (x t)
+      ∀ l, TorsionMatrixCompatibility l (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus l (x 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (l ⊓ specialHull 𝔲 (x 0)) (x 0)) fun t => lexKey (x t)
 theorem shifted_power_root_bound {N c e : ℕ} {Y : ℝ} (e0 : 0 < e) (yBound5 : 1 ≤ Y) (hNRel : N ≤ Y) :
     (((N + 2) ^ (c + 1) : ℕ) : ℝ) ^ (1 / (((c + 1) * e : ℕ) : ℝ)) ≤ 3 * Y ^ (1 / (e : ℝ)) := by
   rw [Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg _), Nat.cast_mul (c + 1), one_div, mul_inv,
@@ -35,14 +35,14 @@ theorem shifted_power_root_bound {N c e : ℕ} {Y : ℝ} (e0 : 0 < e) (yBound5 :
 variable (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) {Φ : ℕ → ℕ} {𝒮 : Scheme2} {𝒟 : MixedShimura2.AsympMonotone g r M 𝔲} {d : ℕ}
 include a l1
 theorem counting_curve_of_bounded_locus (h : ShimuraComponentBounds.AnalyticCurveCounting Φ 𝒮) (lv : ZilberPink3.logT 6 g M) (φ : QuasiperiodicLift 𝒮 ⟨r, 𝔲, 𝒟, B⟩) (hDegree15 : ShimuraComponentBounds.layeredSizeAtMost ⟨r, 𝔲, 𝒟, B⟩ d) : countingCurveCriterion (stateAt (MixedShimura2.co M) ((𝒮.C B.D).θ M)) 𝔲
-    (fun (_ : Unit) N p => ∃ l, IsAdmissibleExtension l p ∧ SizeAtMost2 l N ∧ scheme_bound_of_auxiliary_inputs l p ⊆ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p) d (Φ d) := fun e β f e0 hDegLe36 hf _ k N F n1 hF hc => by
+    (fun (_ : Unit) N p => ∃ l, IsAdmissibleExtension l p ∧ SizeAtMost2 l N ∧ pairedLocus l p ⊆ pairedLocus (specialHull 𝔲 p) p) d (Φ d) := fun e β f e0 hDegLe36 hf _ k N F n1 hF hc => by
   have hyPolar : MixedShimura2.Special2.depth4 𝔲 := 𝒟.symm
   choose! l b1 b2 first_index_card_le_two_pow_T using fun p m => (hF p m).2.2.2
   obtain ⟨_, m, p', m', x, u1, rfl, u, hLeMul3, hEvalIff2⟩ := h g M lv _ φ d hDegree15 e β N F l f e0 hDegLe36 n1 hf
     (fun p m => ⟨(hF p m).1.1, (hF p m).1.2, b1 p m, b2 p m, (hF p m).2.1⟩) hc
   change ℂ → B.P r at x
   change B.P r at p'
-  change x 0 ∈ scheme_bound_of_auxiliary_inputs (l p') p' at u
+  change x 0 ∈ pairedLocus (l p') p' at u
   have L := (l1 g r B).2
   obtain ⟨neg_one_zpow_mul_self3, hSubLe7, -⟩ := ((L _ _).2 ((L _ _).1 (b1 p' m')).1).2.2.1 _ u
   refine ⟨x, u1, m, hLeMul3, fun k v w => mono6 (hEvalIff2 k v w) (Nat.add_le_add_left ?_ 1)⟩
@@ -61,7 +61,7 @@ theorem counting_curve_of_paired_locus (y₀ : AuxiliaryConstructionInputs) (two
     (fun p m => ⟨(hF p m).1.1, (hF p m).1.2, b1 p m, b2 p m, (hF p m).2.1⟩) hc
   change ℂ → B.P r at x
   change B.P r at p'
-  change conj_mul_eq2 e s (x 0) ∈ scheme_bound_of_auxiliary_inputs (l p') (conj_mul_eq2 e s p') at u
+  change blockDiagonalPair e s (x 0) ∈ pairedLocus (l p') (blockDiagonalPair e s p') at u
   refine ⟨x, x1, m, hUSpec, fun k v w => ?_⟩
   have L := (l1 _ (r + r) B₂).2
   have ad := (((L _ _).1 (b1 p' m')).2 _).1 u
@@ -75,11 +75,11 @@ theorem counting_curve_of_paired_locus (y₀ : AuxiliaryConstructionInputs) (two
   exact ⟨o, ⟨hoMem, first_index_card_le_two_pow_T p' m' o ((((l1 g r B).2 _ _).2 v).2.1 hoMem) ((hSubLe7 _).1 hImageMem)⟩, rfl⟩
 include x₀ trace_mul_neg
 theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : MixedShimura2.Good g M c₀ 𝒯) (D : MixedShimura2.AsympMonotone g r M 𝔲) (M0 : 0 < M) {η : B.P r → κ → ℂ} {Θ : B.P r → κ' → ℂ}
-    (normExponent : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (Θ x) (Θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
+    (normExponent : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (Θ x) (Θ z) ↔ z ∈ levelOrbit M (pairedLocus (modular_uniform_below_budget g 𝔲, ⊥) x))
     (hDimEq17 : ∀ p ∈ B.X r, dim (B.X r) (coordForm Θ) (toFamily2 M 𝔲 p) + Module.finrank ℚ 𝔲 = hFinMod (specialHull 𝔲 p) p)
     (co : ∀ γ, FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, IsZeroLocusCorrespondence (B.X r) (coordForm Θ) fun x z => x ∈ B.X r ∧ z = modularAction γ δ x)
     (ju : ∀ V (Z : MixedShimura2.coefficientSpace g r M 𝔲) (x : ℂ → B.P r), Closed2 (B.X r) (coordForm Θ) V → LocalModelGrowth x → (x 0).1 ∈ Z.CoordPolynomial →
-      (∀ t ∈ ball (0 : ℂ) 1, x t ∈ V ∧ (x t).1 ∈ Z.Z) → (∀ l, TorsionMatrixCompatibility l (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs l (x 0)) →
+      (∀ t ∈ ball (0 : ℂ) 1, x t ∈ V ∧ (x t).1 ∈ Z.Z) → (∀ l, TorsionMatrixCompatibility l (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus l (x 0)) →
         HasTranscendenceDegreeAtMost (1 + hFinMod (l ⊓ specialHull 𝔲 (x 0)) (x 0)) fun t => lexKey (x t)) → IsOptimalAt (B.X r) Θ (toFamily2 M 𝔲) V (x 0))
     (red : ∀ z ∈ B.X r, ∃ γ, FixesLowVectors γ ∧ ∃ δ ∈ B.D.level2 3, IsControlledPoint d (modularAction γ δ z)) {Γ : Finset (Siegel2.SubFamily (g + r))}
     (hΓ : ∀ γ, FixesLowVectors γ → ∃ γ' ∈ Γ, FixesLowVectors γ' ∧ γ'⁻¹ * γ ∈ MixedShimura2.degree_closure_realization g r M) {T : Finset (IntGL B.D.n)}
@@ -89,7 +89,7 @@ theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : Mixe
       (∀ k, CoordDual Set.univ d (f k)) ∧ ∀ z ∈ B.X r, (∀ k, eval (η z) (f k) = 0) ↔ z ∈ modularAction γ δ '' V ∧ z.1 ∈ Z.Z)
     {Q : S → ℕ → B.P r → Prop} (hC : countingCurveCriterion η 𝔲 Q d C) (e : ℕ) {n : ℕ} (n0 : 0 < n) (nd : (e + 1) * n ≤ d) (s) (k N : ℕ) (Y : ℝ)
     (F : Finset (B.P r)) (yBound5 : 1 ≤ Y) (hNRel : N ≤ Y) (h1 : ∀ p ∈ F, p ∈ V ∧ dim (B.X r) (coordForm Θ) (toFamily2 M 𝔲 p) = k ∧
-      ∀ z ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) p, ∀ γ, FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, Q s ((N + 2) ^ (e + 1)) (modularAction γ δ z))
+      ∀ z ∈ pairedLocus (modular_uniform_below_budget g 𝔲, ⊥) p, ∀ γ, FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, Q s ((N + 2) ^ (e + 1)) (modularAction γ δ z))
     (h2 : ∀ p ∈ F, ∀ q ∈ F, NonzeroScalarProportional (Θ p) (Θ q) → p = q) (h4 : ω * Y ^ (1 / (n : ℝ)) < F.card) : ∃ p ∈ F, IsOptimalAt (B.X r) Θ (toFamily2 M 𝔲) V p := by
   classical
   have hModel := a.b.hMLeB2 g r M c₀ 𝒯 hg
@@ -97,7 +97,7 @@ theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : Mixe
       (Subvariety2 (B.X r) (coordForm Θ) W → Subvariety2 (B.X r) (coordForm Θ) (modularAction γ δ '' W)) ∧
         dim (B.X r) (coordForm Θ) (modularAction γ δ '' W) = dim (B.X r) (coordForm Θ) W := fun γ i δ d W hW => by
     obtain ⟨a1, -, -, a2, a3⟩ := (a.G.f.hFixedTR _ _ _ _ (co γ i δ d)).2 W hW
-    rw [show commutant_bound_of_pow_sub (fun x z => x ∈ B.X r ∧ z = modularAction γ δ x) W = modularAction γ δ '' W from Set.ext fun T' => exists_congr
+    rw [show relImage (fun x z => x ∈ B.X r ∧ z = modularAction γ δ x) W = modularAction γ δ '' W from Set.ext fun T' => exists_congr
       fun T => and_congr_right fun h => (and_iff_right (subset_of_closed6 hW h)).trans eq_comm] at a1 a2 a3
     exact ⟨a1, a2, congrArg sSup a3⟩
   have mm := fun γ i δ d x h => modular_action_preserves_canonical (γ := γ) (δ := δ) (x := x) (B := B) trace_mul_neg l1 D.symm i d h
@@ -113,7 +113,7 @@ theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : Mixe
     have m := subset_of_closed6 hV a1
     choose o ho using (hModel.off _ m.1).2
     obtain ⟨first_index_card_le_two_pow_T, -, -, _, -, hNormPowBound2⟩ := s2 _ _ (y2 o _ m.1 ho)
-    obtain ⟨z, hZMem, hZInZ⟩ : ∃ z ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) p, z.1 ∈ (Z₀ o).Z := ⟨(_, p.2), ⟨(((a.l.hMatrixInput g r).2.2 _ m.1).2.2.2.2.2 𝔲 D.symm).2.2.2.ge
+    obtain ⟨z, hZMem, hZInZ⟩ : ∃ z ∈ pairedLocus (modular_uniform_below_budget g 𝔲, ⊥) p, z.1 ∈ (Z₀ o).Z := ⟨(_, p.2), ⟨(((a.l.hMatrixInput g r).2.2 _ m.1).2.2.2.2.2 𝔲 D.symm).2.2.2.ge
       ⟨_, (hNormPowBound2.self_of_nhdsWithin m.1).1, rfl⟩, Set.mem_of_eq_of_mem (congrArg (fun τ => LinearGroup.prob B.e (B.π τ) p.2)
         (by ext i j; simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul])) (PrimeFiltrationFamily.mem_own_lie_domain (paired_point_mem_domain m))⟩, (hNormPowBound2.self_of_nhdsWithin m.1).2⟩
     obtain ⟨hFirst, -, hLast⟩ := vertical_locus_preserves_hull_and_dim a l1 D.symm m hZMem

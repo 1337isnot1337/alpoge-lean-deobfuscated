@@ -171,7 +171,7 @@ theorem lift (t : FieldInequalityAt P i ε) {w} (u : ∀ k, w k ∈ Submodule.sp
     rw [mulVec_smul, ← ratVecCast_single_one, ← map_ratVec (padicAlgebraMap l), ← h.stack]
     exact h.diagonal_equalizer_stable (V := ⊤) (fun _ _ _ => trivial) (Algebra.span_le_adjoin _ _ (u k)) _ ⟨_, trivial, rfl⟩
   exact ⟨ε *ᵥ b, by rw [mulVec_mulVec, t.id], (t.perm_apply_eq_of_fixes_torsion b).trans q⟩
-theorem hProd5 (u : a ∈ left_combined_of_linear_input D.L V) : selectByKeyOrder P i a ∈ left_combined_of_linear_input D₀.L (Submodule.span (isPrimrecApproximation l) (selectByKeyOrder P i '' (V : Set _))) :=
+theorem hProd5 (u : a ∈ lieNormalizer D.L V) : selectByKeyOrder P i a ∈ lieNormalizer D₀.L (Submodule.span (isPrimrecApproximation l) (selectByKeyOrder P i '' (V : Set _))) :=
   compat_iff.2 ((Submodule.span_le (p := (Submodule.span (isPrimrecApproximation l) (selectByKeyOrder P i '' (V : Set _))).comap (ad D₀.L _ (selectByKeyOrder P i a)).mulVecLin)).2
     fun _ ⟨v, w, q⟩ => Submodule.subset_span ⟨_, compat_iff.1 u v w, q ▸ h.monoElt a v⟩)
 theorem bracket2 (hTransfer45 : IdempotentEndoIsIntegral) (t : FieldInequalityAt P i ε) (d : SupportingConsequences D₀.L (LinearMap.range (e.map i).mulVecLin)) : Place2 D ε := by

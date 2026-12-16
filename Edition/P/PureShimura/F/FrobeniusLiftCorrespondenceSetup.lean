@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.Witness
 open Matrix TriBits K A
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' M'' : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q : CoordinateFamily e} {α : SquareMatrix D.n ℚ} {η : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
   {a : GaussianRayAgreement e.w C e.s M} {b : GaussianRayAgreement e.w C e.s M'} {c c' : GaussianRayAgreement e.w C e.s 3} {h h' : SquareMatrix e.s.N ℂ} {φ : b.R →+* a.R} {Γ : SquareMatrix e.s.N a.R}
 
@@ -28,9 +28,9 @@ structure StructuralHypotheses : Prop where
     ∀ x' G' Y, IsLiftCompatible p e.H (selectCoordinateBlock a) e.frobeniusOnValuationRing x' G' → IsPrimrecBoundedIndex e.H (selectCoordinateBlock a) (Ideal.span {(p : e.W)}) x x' Y → Intertwining2 e.frobeniusOnValuationRing G G' Y
   G : ∃ c, hgLe2 e.H c ∧ IsUnit (c.factorial : e.W)
   output : boundedFiberWitnesses
-  hk : ∀ (P : CoordinateFamily e) c x h, FieldInequalityAt P c x h → ∀ η ∈ e.hImageMem4, (∃ c' x' h', FieldInequalityAt (P.height_properties_of_number_field_eq η) c' x' h') ∧
-    ∀ c' x' h', FieldInequalityAt (P.height_properties_of_number_field_eq η) c' x' h' → ∃ k ∈ FiniteGrowthAlgebra.G e.H ⊤ e.w.V.toSubring, isWeightTriangular e.H e.μ k ∧ h = h' * k
-  formLeft : ∀ P Q : CoordinateFamily e, IntegralChangeOfBasis P Q → ∀ η ∈ LinearGroup D p, IntegralChangeOfBasis (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η)
+  hk : ∀ (P : CoordinateFamily e) c x h, FieldInequalityAt P c x h → ∀ η ∈ e.hImageMem4, (∃ c' x' h', FieldInequalityAt (P.rightMulA η) c' x' h') ∧
+    ∀ c' x' h', FieldInequalityAt (P.rightMulA η) c' x' h' → ∃ k ∈ FiniteGrowthAlgebra.G e.H ⊤ e.w.V.toSubring, isWeightTriangular e.H e.μ k ∧ h = h' * k
+  formLeft : ∀ P Q : CoordinateFamily e, IntegralChangeOfBasis P Q → ∀ η ∈ LinearGroup D p, IntegralChangeOfBasis (P.rightMulA η) (Q.rightMulA η)
 theorem holds_of_components (ty : UniqueFrobeniusLift) (nat : TransportNaturalUnderChartMaps) (hgZero2 : HasInvariantPlacementSize) (fb : factorization3) (idealUnit : FiniteGrowthAlgebra.domainAutomorphismProperties) (output : boundedFiberWitnesses) (red : AdaptedPolynomialBasis) : forAllLargePrimeData fun e _ => StructuralHypotheses e := fun D C g s => by
   obtain ⟨c1, c0, h1⟩ := codeBit_closed ty nat hgZero2 _ _ g.H g.hH.1
   obtain ⟨c2, -, h2⟩ := fb _ _ g.H g.hH.1
@@ -49,7 +49,7 @@ structure FrobeniusCompatibility2 (α : SquareMatrix D.n ℚ) : Prop where
   add7 : idealNorm e.toLoc (selectCoordinateBlock a) (selectCoordinateBlock b) φ Γ
   ul : LiftingProperty p φ
   fb : ∀ x G G', IsLiftCompatible p e.H (selectCoordinateBlock a) e.frobeniusOnValuationRing x G → IsLiftCompatible p e.H (selectCoordinateBlock b) e.frobeniusOnValuationRing (x.comp φ) G' → Intertwining2 e.frobeniusOnValuationRing G G' (Γ.map x)
-  on : ∀ x y E, a.On2 x y E → ∃ E', b.On2 (x.comp φ) (translateWitt α y) E' ∧ E' * criterion_of_coordinate_denominators α = intCast_mulVec_eq e (Γ.map x) * E
+  on : ∀ x y E, a.On2 x y E → ∃ E', b.On2 (x.comp φ) (translateWitt α y) E' ∧ E' * ratMatrixToComplex α = intCast_mulVec_eq e (Γ.map x) * E
 theorem eq_of_period_matching {x x' y E E'} (u : a.On2 x y E) (v : a.On2 x' y E') (n : ResiduallyEqual x x') : x = x' :=
   ((a.additional_joint_input_proof x y E u y).1 (chartClose_refl (inChart_of_onChart u))).unique ⟨⟨E, u⟩, ResiduallyEqual.refl2⟩ ⟨⟨E', v⟩, n⟩
 theorem exists_uniformizer_of_bounded {x x' : a.R →+* e.w.V} (n : ResiduallyEqual x x') : ∃ π : e.w.V, e.v.ν π < 1 ∧ π ∣ p ∧ AsympMonotone (Ideal.span {π}) x x' := by
@@ -73,7 +73,7 @@ theorem exists_uniformizer_of_bounded {x x' : a.R →+* e.w.V} (n : ResiduallyEq
       rwa [Sum.elim_inr, hr] at this)
   exact ⟨π, c.elim (fun u => by rw [u, valuation_p2]; exact weight_polynomial_matrix_bound (e := e.toLoc)) fun ⟨i, u⟩ => u ▸ close_reductions_iff.2 n _, d, fun s =>
     Ideal.Quotient.eq.1 (DFunLike.congr_fun this (Ideal.Quotient.mk _ s))⟩
-theorem hkBound5 (P : CoordinateFamily e) : P.height_properties_of_number_field_eq 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (mul_one _)
+theorem hkBound5 (P : CoordinateFamily e) : P.rightMulA 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (mul_one _)
 theorem one_mem_admissibleSet : 1 ∈ e.hImageMem4 := ⟨1, 1, 1, one_mem_levelSet, absoluteHeight_self, by rw [adelic_map_one, mul_one], fun _ _ _ _ _ _ =>
   ⟨1, one_mem _, by rw [rat_cast_single_one, Matrix.mul_one, Matrix.one_mul]⟩⟩
 theorem mem_auxGenerators_of_mem_admissible (m : η ∈ e.hImageMem4) : η ∈ LinearGroup D p := let ⟨_, _, _, k, u, v, _⟩ := m; v ▸ gen_mul_mem (mem_gen_of_admissible u) k.1
@@ -155,14 +155,14 @@ theorem StructuralHypotheses.eq_of_heightBound {x x'} (u : FieldInequalityAt P c
   have hComposite4 := chart_of_action g (show c.On2 x' (act2 γ y) F' from mulVec_castInt_eq γ y ▸ (show y' = _ from t1) ▸ o')
   obtain rfl := eq_of_period_matching o hComposite4 n
   exact ⟨rfl, left_cancel_of_onChart o (by
-    rw [← show h' * (F' * criterion_of_coordinate_denominators (castMap2 γ)) = h * F from (Matrix.mul_assoc _ _ _).symm.trans hTSpec, ← onChart_matrix_unique E.monic_relation_bound dvd_rfl o hComposite4])⟩
-theorem StructuralHypotheses.monoElt {x x'} (u : FieldInequalityAt P c x h) (u' : FieldInequalityAt (P.height_properties_of_number_field_eq η) c' x' h') : ∃ M, ∃ a ∈ e.𝒜 M, ∃ z φ φ' Γ Γ' α, FrobeniusCompatibility2 a c φ Γ 1 ∧
+    rw [← show h' * (F' * ratMatrixToComplex (castMap2 γ)) = h * F from (Matrix.mul_assoc _ _ _).symm.trans hTSpec, ← onChart_matrix_unique E.monic_relation_bound dvd_rfl o hComposite4])⟩
+theorem StructuralHypotheses.monoElt {x x'} (u : FieldInequalityAt P c x h) (u' : FieldInequalityAt (P.rightMulA η) c' x' h') : ∃ M, ∃ a ∈ e.𝒜 M, ∃ z φ φ' Γ Γ' α, FrobeniusCompatibility2 a c φ Γ 1 ∧
     FrobeniusCompatibility2 a c' φ' Γ' α ∧ RingHom.comp z φ = x ∧ RingHom.comp z φ' = x' ∧ h * intCast_mulVec_eq e (Γ.map z) = h' * intCast_mulVec_eq e (Γ'.map z) ∧ ∀ Q z' k k', IntegralChangeOfBasis Q P →
-      ResiduallyEqual z z' → FieldInequalityAt Q c (z'.comp φ) k → k * intCast_mulVec_eq e (Γ.map z') = k' * intCast_mulVec_eq e (Γ'.map z') → FieldInequalityAt (Q.height_properties_of_number_field_eq η) c' (z'.comp φ') k' := by
+      ResiduallyEqual z z' → FieldInequalityAt Q c (z'.comp φ) k → k * intCast_mulVec_eq e (Γ.map z') = k' * intCast_mulVec_eq e (Γ'.map z') → FieldInequalityAt (Q.rightMulA η) c' (z'.comp φ') k' := by
   have h3 := E.monic_relation_bound
   obtain ⟨y, a₀, F, w, hW, o⟩ := chartPoint_exists_witness u
   obtain ⟨y', a', F', w', hWAlt, o'⟩ := chartPoint_exists_witness u'
-  obtain ⟨d, cd, β, hk, (rfl : y' = translateWitt β y), (rfl : a' = auxWidth p β * (a₀ * η)), (t : h' * F' * criterion_of_coordinate_denominators β = h * F)⟩ :=
+  obtain ⟨d, cd, β, hk, (rfl : y' = translateWitt β y), (rfl : a' = auxWidth p β * (a₀ * η)), (t : h' * F' * ratMatrixToComplex β = h * F)⟩ :=
     eq_trans (eq_symm (eq_mul_right w η)) w'
   have X := mem_domain_of_inChart (inChart_of_onChart o)
   have c1 := Nat.coprime_one_left p

@@ -16,7 +16,7 @@ set_option pp.maxSteps 400
 noncomputable section
 namespace PureShimura2.hPowDiv2.U
 open Matrix Complex
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli bound_of_combined_polynomial_families IsReduced3)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel IsReduced3)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 variable {g M : ℕ} {τ : CoordinateFamily g} {S : Matrix (SymplecticIndex g) (Fin g) ℝ} {β : ℝ}
 
@@ -24,7 +24,7 @@ def IsIntegralLagrangian (S : Matrix (SymplecticIndex g) (Fin g) ℝ) : Prop := 
   ∃ Z : Matrix (SymplecticIndex g) (Fin g) ℤ, S = Z.map (Int.castRingHom ℝ)
 def periodDeterminant (τ : CoordinateFamily g) (S : Matrix (SymplecticIndex g) (Fin g) ℝ) : ℝ := (Sᵀ * extendModuli τ * S).det
 def complexPeriodDet (τ : CoordinateFamily g) (S : Matrix (SymplecticIndex g) (Fin g) ℝ) : ℂ := (periodGraphQuotient τ * S.map ofReal).det
-def nu2 (M : ℕ) (τ : CoordinateFamily g) : ℝ := (‖bound_of_combined_polynomial_families M τ‖ ^ 2) ^ 2 * (τ.map im).det
+def nu2 (M : ℕ) (τ : CoordinateFamily g) : ℝ := (‖thetaConstantAtLevel M τ‖ ^ 2) ^ 2 * (τ.map im).det
 
 theorem eq_re_add_im (τ : CoordinateFamily g) : τ = local_rules (τ.map re) + I • local_rules (τ.map im) :=
   Matrix.ext fun i j => (re_add_im (τ i j)).symm.trans (congrArg _ (mul_comm _ _))

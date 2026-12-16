@@ -117,11 +117,11 @@ theorem nearResidues.disagreement_le_add2 {w : Setup2 L} {P : Nat.Primes} {n : �
 theorem exists_nondegenerate_mod_approx2 (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} [NeZero ((P : ℕ) ^ n)]
     {β : L ≃ₐ[ℚ] L} {q : ℕ} [NeZero q] {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) :
     ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n),
-      w.nearResidues P n ((((P : ℕ) ^ n : ℕ) : ℝ) / q) E (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) := by
+      w.nearResidues P n ((((P : ℕ) ^ n : ℕ) : ℝ) / q) E (fun o => lift2 (w.galoisConjugateBasis β) (X o)) := by
   classical
   haveI : Fact (P : ℕ).Prime := ⟨P.prop⟩
   set m := (P : ℕ) ^ n with hmEq2
-  set b := w.right_independent_of_basis_change β
+  set b := w.galoisConjugateBasis β
   set ρ := w.reduction_exists P hP n
   have hrd : ∀ a, w.primePowerReduction P n a = ρ a := fun a => by rw [Setup2.primePowerReduction, dif_pos hP]; rfl
   obtain ⟨j, hu⟩ := Pigeonhole3.exists_basis_unit_image b (P : ℕ) n ρ

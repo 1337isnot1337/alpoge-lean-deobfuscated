@@ -77,31 +77,31 @@ section
 variable (D : Datum2)
 abbrev domainComplexDimension : ℕ := complexDimension2 D.L D.y₀
 def ExpansionTermIndex (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) : Prop := LinearIndependent ℂ β ∧ ∀ i, D.pm D.y₀ *ᵥ β i = β i
-def posDef_succ_smul_sub_of_form_le (v : Vec2 D.n ℂ) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ :=
+def directionalDeriv (v : Vec2 D.n ℂ) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ :=
   deriv (fun s : ℂ => f (Function.invFunOn (D.co D.y₀) D.X (D.co D.y₀ y + s • v))) 0
-def local_constancy_of_analytic_ring (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) (y : Vec2 D.n ℝ) : ℂ :=
-  (Matrix.of fun j => (Fin.cons (s y j) fun i => posDef_succ_smul_sub_of_form_le D (β i) (s · j) y : Fin (domainComplexDimension D + 1) → ℂ)).det
+def directionalJetDet (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) (y : Vec2 D.n ℝ) : ℂ :=
+  (Matrix.of fun j => (Fin.cons (s y j) fun i => directionalDeriv D (β i) (s · j) y : Fin (domainComplexDimension D + 1) → ℂ)).det
 variable {r : ℕ} (M w : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ)
 structure CoordinateRankEmbedding (Δ : ℕ) : Prop where
   pos : isIrreducibleDatum D ∧ 0 < M ∧ 3 ∣ M ∧ 0 < w ∧ w + r ≤ Δ
   coordForm : ∀ i, D.IsAutomorphicForm M w (z · i)
   sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, NonzeroScalarProportional (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y
-  theta_tangent_eq_zero_of_proportional : ∀ β, ExpansionTermIndex D β → ∀ y ∈ D.X, ∃ J, local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ≠ 0
+  theta_tangent_eq_zero_of_proportional : ∀ β, ExpansionTermIndex D β → ∀ y ∈ D.X, ∃ J, directionalJetDet D β (fun x => z x ∘ J) y ≠ 0
   int : ∀ M' k f, 0 < M' → D.IsAutomorphicForm M' (w * k) f → Int D.X Set.univ k f z
   dim : ∀ M' k n (f : Fin n → Vec2 D.n ℝ → ℂ), 0 < M' → (∀ i, D.IsAutomorphicForm M' k (f i)) →
     LinearIndependent ℂ (fun i (y : D.X) => f i y) → n ≤ Δ * M' ^ D.n ^ 2 * (k + 1) ^ domainComplexDimension D
-  boundedCoannihilator : ∀ β J, ∀ ε > 0, ExpansionTermIndex D β → ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K,
-    ‖local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y‖ ^ w ≤ ε * ‖z y‖ ^ (w * (domainComplexDimension D + 1) + 1)
+  boundedCoannihilator : ∀ β J, ∀ ε > 0, ExpansionTermIndex D β → ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X \ orbitSet (D.level2 M) K,
+    ‖directionalJetDet D β (fun x => z x ∘ J) y‖ ^ w ≤ ε * ‖z y‖ ^ (w * (domainComplexDimension D + 1) + 1)
   exists_uniform_bound8 : ∀ y ∈ D.X, ∃ a, a ⬝ᵥ z y ≠ 0 ∧ ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧
-    ∀ x ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, ‖a ⬝ᵥ z x‖ ≤ ε * ‖z x‖
+    ∀ x ∈ D.X \ orbitSet (D.level2 M) K, ‖a ⬝ᵥ z x‖ ≤ ε * ‖z x‖
   modular_form_division_statement : ∀ k f g φ, D.IsAutomorphicForm M k f → D.IsAutomorphicForm M k g → D.IsHolomorphicAtIdentity φ → (∀ y ∈ D.X, f y = φ y * g y) → (∀ y ∈ D.X, g y = 0) ∨
     ∀ y ∈ D.X, φ y = φ D.y₀
 def HolomorphicGrowth (Q : ℕ) (S : Set (Vec2 D.n ℝ)) : Prop := S ⊆ D.X ∧ ∀ k ≤ Q, ∀ f, D.IsAutomorphicForm M k f → (∀ y ∈ S, f y = 0) → ∀ y ∈ D.X, f y = 0
 def logBalancedWordCount (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (lam : ℂ) (Q : ℕ) (B : ℝ) : Prop := ExpansionTermIndex D β ∧ lam ≠ 0 ∧ ∃ S, HolomorphicGrowth D M Q S ∧ ∀ y ∈ S,
-  ∃ l : ℂ, l ≠ 0 ∧ (∀ i, IsBoundedAlgebraic B (l * z y i)) ∧ ∀ J, IsBoundedAlgebraic B (l ^ (w * (domainComplexDimension D + 1) + 1) * (lam * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w))
+  ∃ l : ℂ, l ≠ 0 ∧ (∀ i, IsBoundedAlgebraic B (l * z y i)) ∧ ∀ J, IsBoundedAlgebraic B (l ^ (w * (domainComplexDimension D + 1) + 1) * (lam * directionalJetDet D β (fun x => z x ∘ J) y ^ w))
 def GeneralPosition2 {κ : Type} (u : Vec2 D.n ℝ → κ → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ)
-    (δ : Fin (domainComplexDimension D) → Derivation ℚ ℂ ℂ) : Prop := y ∈ D.X ∧ Siegel2.F.idealDefinedOver u AlgNumbers D.X ∧ D.X ⊆ Siegel2.F.compare_of_coordinate_dependence D.X u AlgNumbers y ∧
-  ∀ i j k, u y k ≠ 0 → δ i (u y j / u y k) = posDef_succ_smul_sub_of_form_le D (β i) (fun x => u x j / u x k) y
+    (δ : Fin (domainComplexDimension D) → Derivation ℚ ℂ ℂ) : Prop := y ∈ D.X ∧ Siegel2.F.idealDefinedOver u AlgNumbers D.X ∧ D.X ⊆ Siegel2.F.pointClosureOver D.X u AlgNumbers y ∧
+  ∀ i j k, u y k ≠ 0 → δ i (u y j / u y k) = directionalDeriv D (β i) (fun x => u x j / u x k) y
 def derivativeDeterminantBound (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (lam : ℂ) (Δ : ℕ) (B : ℝ) : Prop := ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic B d ∧
   ∃ (J : Fin (domainComplexDimension D) → Fin r) (j₀ : Fin r), ∀ y δ, GeneralPosition2 D z β y δ → ∃ n ≤ Δ, ∃ f : Fin n → Fin (domainComplexDimension D) → ℂ,
     (∀ a j, firstRadius Δ (fun i => z y (J i) / z y j₀) (f a j)) ∧ ∀ i, Le B w (d * z y i / lam) fun a => logDerivMatrixDet δ (f a)
@@ -119,13 +119,13 @@ def existsGoodWronskianScalar : Prop := forAllCoordinateEmbeddings fun c D _ M w
     ∃ lam, logBalancedWordCount D M w z β lam Q ((Δ + B + 2) ^ c)
 def wronskianNonvanishingProjection : Prop := forAllCoordinateEmbeddings fun _ D r M _ z _ => ∀ β, ExpansionTermIndex D β → ∀ y ∈ D.X, ∃ A : Matrix (Fin (domainComplexDimension D + 1)) (Fin r) ℂ,
   (∀ i, Int D.X Set.univ 1 (z · i) fun x => A *ᵥ z x) ∧ (∀ x ∈ D.X, NonzeroScalarProportional (A *ᵥ z x) (A *ᵥ z y) →
-    local_constancy_of_analytic_ring D β (fun x => A *ᵥ z x) x ≠ 0) ∧ ∃ K ⊆ D.X, IsCompact K ∧ ∀ᶠ p in nhds (A *ᵥ z y), ∀ x ∈ D.X,
-      NonzeroScalarProportional (A *ᵥ z x) p → x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K
+    directionalJetDet D β (fun x => A *ᵥ z x) x ≠ 0) ∧ ∃ K ⊆ D.X, IsCompact K ∧ ∀ᶠ p in nhds (A *ᵥ z y), ∀ x ∈ D.X,
+      NonzeroScalarProportional (A *ᵥ z x) p → x ∈ orbitSet (D.level2 M) K
 def heightBound24 : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ β lam (B : ℝ), 0 ≤ B → logBalancedWordCount D M w z β lam ((Δ + 2) ^ c) B →
   ∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇 ∧ ∃ d, d ≠ 0 ∧
     IsBoundedAlgebraic ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) d ∧ IntegralBoundedRelation D.X ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c)
-      (w * (domainComplexDimension D + 1) + 1) (fun y => d * (lam * local_constancy_of_analytic_ring D β s y ^ w)) s
-def EstimateStatement (hCompact2 : Bool) : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => (hCompact2 → ∃ K ⊆ D.X, IsCompact K ∧ D.X ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) K) →
+      (w * (domainComplexDimension D + 1) + 1) (fun y => d * (lam * directionalJetDet D β s y ^ w)) s
+def EstimateStatement (hCompact2 : Bool) : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => (hCompact2 → ∃ K ⊆ D.X, IsCompact K ∧ D.X ⊆ orbitSet (D.level2 M) K) →
   ∀ β lam (B : ℝ), 0 ≤ B → logBalancedWordCount D M w z β lam ((Δ + 2) ^ c) B → derivativeDeterminantBound D w z β lam ((Δ + 2) ^ c) ((Δ + B + 2) ^ c)
 def analyticFiber : Prop := ∀ e, ∃ c : ℕ, ∀ (p : MvPolynomial (Fin e) ℂ) (Q : ℕ) (B : ℝ), p ≠ 0 → p.totalDegree ≤ Q → 0 ≤ B →
   (∀ μ, IsBoundedAlgebraic B (p.coeff μ)) → ∃ (U : Matrix (Fin e) (Fin e) ℤ) (q : Fin e → MvPolynomial (Fin e) ℂ), U.det = 1 ∧
@@ -138,7 +138,7 @@ def analyticFiber : Prop := ∀ e, ∃ c : ℕ, ∀ (p : MvPolynomial (Fin e) �
 def survives {κ : Type} (x : κ → ℂ) : Subfield ℂ := AlgNumbers ⊔ Subfield.closure (Set.range fun p : κ × κ => x p.1 / x p.2)
 def LocalPowers {A κ κ' : Type} (X : Set A) (a : A → κ → ℂ) (b : A → κ' → ℂ) (ν : ℕ) : Prop :=
   Siegel2.F.idealDefinedOver (fun y (p : κ × κ') => a y p.1 * b y p.2) AlgNumbers X ∧ ∀ y ∈ X,
-    X ⊆ Siegel2.F.compare_of_coordinate_dependence X (fun y (p : κ × κ') => a y p.1 * b y p.2) AlgNumbers y → ∃ E : IntermediateField (survives (b y)) ℂ,
+    X ⊆ Siegel2.F.pointClosureOver X (fun y (p : κ × κ') => a y p.1 * b y p.2) AlgNumbers y → ∃ E : IntermediateField (survives (b y)) ℂ,
       FiniteDimensional (survives (b y)) E ∧ IsGalois (survives (b y)) E ∧ Module.finrank (survives (b y)) E ∣ ν ∧ survives (a y) ≤ E.toSubfield
 def RationalImageAndCanonicalHeightBound (S : Scheme2) : Prop := ∀ (D D' : Datum2) r r' M M' w w' (z : _ → Fin r → ℂ) (z' : _ → Fin r' → ℂ) Δ (N : ℕ), 0 < N →
   CoordinateRankEmbedding D M w z Δ → CoordinateRankEmbedding D' M' w' z' Δ → scaledOrbitSet D M w ((S.C D).θ M) z → scaledOrbitSet D' M' w' ((S.C D').θ M') z' →

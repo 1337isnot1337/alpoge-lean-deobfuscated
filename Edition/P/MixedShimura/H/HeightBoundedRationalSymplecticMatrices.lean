@@ -47,20 +47,20 @@ theorem Condition.sub2 (c : ℕ) (h : Condition X α) (h' : Condition X β) : Co
 end scaleChain
 
 theorem inclusionMatrix_entry_bound {g₀ : ℕ} (f : Fin g₀ → Fin g) : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ f) := hCoordBounds.boundedInt_one.sub' _ _
-def rho_inv_mul_rho (a b c d : ℚ) : MatrixFamily 1 ℚ := fromBlocks (of fun _ _ => a) (of fun _ _ => b) (of fun _ _ => c) (of fun _ _ => d)
-theorem J_one_eq_block2 : J (Fin 1) ℚ = rho_inv_mul_rho 0 (-1) 1 0 := by ext (x | x) (y | y) <;> simp [rho_inv_mul_rho, J, Subsingleton.elim x y]
-theorem one_eq_block2 : (1 : MatrixFamily 1 ℚ) = rho_inv_mul_rho 1 0 0 1 := by
-  ext (x | x) (y | y) <;> obtain rfl := Subsingleton.elim x y <;> simp [rho_inv_mul_rho]
-theorem block2_mul (a b c d a' b' c' d' : ℚ) : rho_inv_mul_rho a b c d * rho_inv_mul_rho a' b' c' d' =
-    rho_inv_mul_rho (a * a' + b * c') (a * b' + b * d') (c * a' + d * c') (c * b' + d * d') := by
-  ext (x | x) (y | y) <;> simp [rho_inv_mul_rho, Matrix.mul_apply]
-theorem block2_transpose (a b c d : ℚ) : (rho_inv_mul_rho a b c d)ᵀ = rho_inv_mul_rho a c b d := by ext (x | x) (y | y) <;> rfl
-theorem block2_smul (t a b c d : ℚ) : t • rho_inv_mul_rho a b c d = rho_inv_mul_rho (t * a) (t * b) (t * c) (t * d) := by ext (x | x) (y | y) <;> rfl
-theorem block2_sub (a b c d a' b' c' d' : ℚ) : rho_inv_mul_rho a b c d - rho_inv_mul_rho a' b' c' d' = rho_inv_mul_rho (a - a') (b - b') (c - c') (d - d') := by
+def twoByTwoBlockMatrix (a b c d : ℚ) : MatrixFamily 1 ℚ := fromBlocks (of fun _ _ => a) (of fun _ _ => b) (of fun _ _ => c) (of fun _ _ => d)
+theorem J_one_eq_block2 : J (Fin 1) ℚ = twoByTwoBlockMatrix 0 (-1) 1 0 := by ext (x | x) (y | y) <;> simp [twoByTwoBlockMatrix, J, Subsingleton.elim x y]
+theorem one_eq_block2 : (1 : MatrixFamily 1 ℚ) = twoByTwoBlockMatrix 1 0 0 1 := by
+  ext (x | x) (y | y) <;> obtain rfl := Subsingleton.elim x y <;> simp [twoByTwoBlockMatrix]
+theorem block2_mul (a b c d a' b' c' d' : ℚ) : twoByTwoBlockMatrix a b c d * twoByTwoBlockMatrix a' b' c' d' =
+    twoByTwoBlockMatrix (a * a' + b * c') (a * b' + b * d') (c * a' + d * c') (c * b' + d * d') := by
+  ext (x | x) (y | y) <;> simp [twoByTwoBlockMatrix, Matrix.mul_apply]
+theorem block2_transpose (a b c d : ℚ) : (twoByTwoBlockMatrix a b c d)ᵀ = twoByTwoBlockMatrix a c b d := by ext (x | x) (y | y) <;> rfl
+theorem block2_smul (t a b c d : ℚ) : t • twoByTwoBlockMatrix a b c d = twoByTwoBlockMatrix (t * a) (t * b) (t * c) (t * d) := by ext (x | x) (y | y) <;> rfl
+theorem block2_sub (a b c d a' b' c' d' : ℚ) : twoByTwoBlockMatrix a b c d - twoByTwoBlockMatrix a' b' c' d' = twoByTwoBlockMatrix (a - a') (b - b') (c - c') (d - d') := by
   ext (x | x) (y | y) <;> rfl
 theorem height_block2 {X D : ℕ} (h : 0 < D) (h' : D ≤ X) {a b c d : ℚ}
-    (H : ∀ x ∈ [a, b, c, d], ∃ z : ℤ, |z| ≤ X ∧ (z : ℚ) = D * x) : Condition X (rho_inv_mul_rho a b c d) :=
-  bounded_matrix_iff_exists_denominator.2 ⟨D, h, h', hCoordBounds.boundedInt_iff_entries.2 (by rintro (i | i) (j | j) <;> exact H _ (by simp [rho_inv_mul_rho]))⟩
+    (H : ∀ x ∈ [a, b, c, d], ∃ z : ℤ, |z| ≤ X ∧ (z : ℚ) = D * x) : Condition X (twoByTwoBlockMatrix a b c d) :=
+  bounded_matrix_iff_exists_denominator.2 ⟨D, h, h', hCoordBounds.boundedInt_iff_entries.2 (by rintro (i | i) (j | j) <;> exact H _ (by simp [twoByTwoBlockMatrix]))⟩
 
 theorem exists_normalizing_symplectic_conj {η : MatrixFamily g ℚ} (h1 : η * η = η) (h2 : ηᵀ * J (Fin g) ℚ = J (Fin g) ℚ * η) (i : Fin g)
     (ha : η (.inl i) (.inl i) ≠ 0) {X : ℕ} (hX : Condition X η) : ∃ β β' : MatrixFamily g ℚ, βᵀ * J (Fin g) ℚ = J (Fin g) ℚ * β' ∧
@@ -104,7 +104,7 @@ theorem exists_normalizing_symplectic_conj {η : MatrixFamily g ℚ} (h1 : η * 
   obtain ⟨m, m', n, n', scaleChain, hBlockMPrime, hCount, hBlockN, e1, e2, hDualPairing, hAlgProjection, hCentralizer, hSix⟩ : ∃ m m' n n' : MatrixFamily 1 ℚ, Condition X m ∧ Condition X m' ∧ Condition X n ∧ Condition X n' ∧
       mᵀ * J (Fin 1) ℚ = J (Fin 1) ℚ * m' ∧ m'ᵀ * J (Fin 1) ℚ = J (Fin 1) ℚ * m ∧ a • m = n ∧ a • m' = n' ∧ m' * n = 1 ∧
       (1 - n') * (1 - n) = 1 := by
-    refine ⟨rho_inv_mul_rho 0 (-a⁻¹) 1 1, rho_inv_mul_rho 1 a⁻¹ (-1) 0, rho_inv_mul_rho 0 (-1) a a, rho_inv_mul_rho a 1 (-a) 0,
+    refine ⟨twoByTwoBlockMatrix 0 (-a⁻¹) 1 1, twoByTwoBlockMatrix 1 a⁻¹ (-1) 0, twoByTwoBlockMatrix 0 (-1) a a, twoByTwoBlockMatrix a 1 (-a) 0,
       height_block2 (Int.natAbs_pos.2 z0) hNatAbsLe fun x hx => hm x (by grind), height_block2 (Int.natAbs_pos.2 z0) hNatAbsLe fun x hx => hm x (by grind),
       height_block2 d1 d2 fun x hx => hn x (by grind), height_block2 d1 d2 fun x hx => hn x (by grind), ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [J_one_eq_block2, one_eq_block2, block2_mul, block2_transpose, block2_smul, block2_sub] <;> congr 1 <;> simp [ha]

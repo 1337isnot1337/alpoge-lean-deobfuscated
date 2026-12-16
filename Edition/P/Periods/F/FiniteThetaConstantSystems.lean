@@ -129,7 +129,7 @@ theorem exists_theta_constant_system (hL : reductionConstant g ≤ M) (h₄ : 4 
     have ρ₀ : 0 < ρ := by rw [hρ]; positivity
     refine ⟨_, is_compact_period_preimage hM (isCompact_reduced_bounded_trace g (C / (δ * (1 / 2)) / ρ)), fun ξ hξ => hξ.1.siegelProof,
       fun ξ hξ => norm_pos_iff.1 (one_half_pos.trans_le (half_le_norm_null_of_reduced hM hL s.1 hξ.1)), fun ξ hξ h => ⟨hξ, ?_⟩⟩
-    obtain ⟨a, ha⟩ := s.1.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
+    obtain ⟨a, ha⟩ := s.1.rowSupportSize χ hχ (scaledShiftPoint 4 (1, 0)) ⟨_, sub_zero _⟩
     have e := ((mul_le_mul_of_nonneg_left (half_le_norm_null_of_reduced hM hL s.1 hξ) hδ.le).trans (h a)).trans
       ((norm_null_eq_norm_thetaChar hM _ (IsSiegelReduced3.siegelProof hξ) _).trans_le (IsSiegelReduced3.theta_norm_le_of_quarter_class hξ ha))
     rw [← hC, ← hρ, Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀' (Real.exp_pos _), ← le_div_iff₀ (by positivity)] at e

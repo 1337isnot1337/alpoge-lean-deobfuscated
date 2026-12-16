@@ -112,7 +112,7 @@ end HeightBounds19
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
 theorem exists_neg_saturated_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (e : ℕ), 1 ≤ e → e ≤ 2 * E.degree2 →
-    -h.normalizedDegreeScore (E.product_le_sections e) ≤ expansionHeightBound h c E := by
+    -h.normalizedDegreeScore (E.sectionSubmodule e) ≤ expansionHeightBound h c E := by
   obtain ⟨supportedSet, hExpNonneg3, hnorm⟩ := ExpansionBounds2.exists_coord_matrix_entry_bound h
   have hScaleAux24 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hLogCardNonneg : 0 ≤ Real.log (Fintype.card h.D) := Real.log_natCast_nonneg _
@@ -123,7 +123,7 @@ theorem exists_neg_saturated_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : �
     by positivity, ?_⟩
   intro k E e he1 heLeTwiceRadius
   obtain ⟨hw, hEProp⟩ := ExpansionEstimates.generated_and_neg_le_sum_heights h E
-  have hSectionEq : E.product_le_sections e =
+  have hSectionEq : E.sectionSubmodule e =
       (SupportReduction.lam E.z E.R).comap2 ((jetSymPowMatrix E.mappedLift E.R e).map (algebraMap (𝓞 L) L)) :=
     product_le_sections_eq_comap (algebraMap (𝓞 L) L) E.toData2 E.mappedLift E.cast E.one e
   have hOneLeH : (1 : ℝ) ≤ E.H := by exact_mod_cast E.one_le
@@ -132,7 +132,7 @@ theorem exists_neg_saturated_height_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : �
   have hnt : entriesBoundedBy (reg2 h.b (toF (jetSymPowMatrix E.mappedLift E.R e))) (supportedSet * (2 * (E.H : ℝ)) ^ (e - 1)) :=
     hnorm _ _ (fun i j => house_jetSymPowMatrix_le E.mappedLift E.bound E.R e i j)
   have key := Ext.score_comap_lower_bound h.toExt _ hw (jetSymPowMatrix E.mappedLift E.R e) hN hnt
-  have hG : h.normalizedDegreeScore ((SupportReduction.lam E.z E.R).comap2 (toF (jetSymPowMatrix E.mappedLift E.R e))) = h.normalizedDegreeScore (E.product_le_sections e) := by
+  have hG : h.normalizedDegreeScore ((SupportReduction.lam E.z E.R).comap2 (toF (jetSymPowMatrix E.mappedLift E.R e))) = h.normalizedDegreeScore (E.sectionSubmodule e) := by
     rw [hSectionEq]
   have hCardEqTwoRadius : Fintype.card (SupportReduction.JetIndex E.R) = 2 * E.degree2 := SupportReduction.card_jetIndex E.R
   rw [hG, hCardEqTwoRadius, Fintype.card_fin] at key

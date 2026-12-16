@@ -28,19 +28,19 @@ theorem mem_real_span_iff_rho_add_central {U : RationalSubspace n} {x : Vec2 n �
   rw [this]
   exact sum_mem fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, h _, rfl⟩)
 
-def mul_le_shifted_ack_pow (K : Type) [Field K] [CharZero K] : SquareMatrix n ℚ →+* SquareMatrix n K := (Rat.castHom K).mapMatrix
+def ratCastMatrixHom (K : Type) [Field K] [CharZero K] : SquareMatrix n ℚ →+* SquareMatrix n K := (Rat.castHom K).mapMatrix
 section
 variable {K : Type} [Field K] [CharZero K]
-theorem castMatrix_intCast (A : SquareMatrix n ℤ) : mul_le_shifted_ack_pow K (A.map Int.cast) = A.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem castMatrix_smul (t : ℚ) (A : SquareMatrix n ℚ) : mul_le_shifted_ack_pow K (t • A) = (t : K) • mul_le_shifted_ack_pow K A := Matrix.ext fun _ _ => Rat.cast_mul _ _
-theorem castMatrix_ad (x : Vec2 n ℚ) : mul_le_shifted_ack_pow K (ad L ℚ x) = ad L K fun i => (x i : K) := by
+theorem castMatrix_intCast (A : SquareMatrix n ℤ) : ratCastMatrixHom K (A.map Int.cast) = A.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
+theorem castMatrix_smul (t : ℚ) (A : SquareMatrix n ℚ) : ratCastMatrixHom K (t • A) = (t : K) • ratCastMatrixHom K A := Matrix.ext fun _ _ => Rat.cast_mul _ _
+theorem castMatrix_ad (x : Vec2 n ℚ) : ratCastMatrixHom K (ad L ℚ x) = ad L K fun i => (x i : K) := by
   simp only [ad, map_sum, castMatrix_smul, castMatrix_intCast]
 end
 theorem map_rat_mul (f : ℝ →ₗ[ℚ] ℚ) (t : ℝ) (a : ℚ) : f (a * t) = a * f t := by
   rw [← Rat.smul_def, map_smul, smul_eq_mul]
-theorem rat_functional_castMatrix_mulVec (f : ℝ →ₗ[ℚ] ℚ) (A : SquareMatrix n ℚ) (y : Vec2 n ℝ) : (fun i => f ((mul_le_shifted_ack_pow ℝ A *ᵥ y) i)) = A *ᵥ fun i => f (y i) :=
+theorem rat_functional_castMatrix_mulVec (f : ℝ →ₗ[ℚ] ℚ) (A : SquareMatrix n ℚ) (y : Vec2 n ℝ) : (fun i => f ((ratCastMatrixHom ℝ A *ᵥ y) i)) = A *ᵥ fun i => f (y i) :=
   funext fun i => (map_sum f _ Finset.univ).trans (Finset.sum_congr rfl fun j _ => map_rat_mul f (y j) (A i j))
-theorem mapMatrix_smul_castMatrix (f : ℝ →ₗ[ℚ] ℚ) (t : ℝ) (A : SquareMatrix n ℚ) : f.mapMatrix (t • mul_le_shifted_ack_pow ℝ A) = f t • A :=
+theorem mapMatrix_smul_castMatrix (f : ℝ →ₗ[ℚ] ℚ) (t : ℝ) (A : SquareMatrix n ℚ) : f.mapMatrix (t • ratCastMatrixHom ℝ A) = f t • A :=
   Matrix.ext fun i j => (congrArg f (mul_comm t (A i j))).trans ((map_rat_mul f t _).trans (mul_comm _ _))
 
 theorem exists_minimal_span_of_commutators (minLie : F.MinimalLieDomainProperties) (D : Datum2) {B : Set (Vec2 D.n ℝ)} {Γ : Set (IntGL D.n)} {ι : Type} (π : ι → IntGL D.n)
@@ -67,7 +67,7 @@ theorem exists_minimal_span_of_commutators (minLie : F.MinimalLieDomainPropertie
   have v1 : ∀ y ∈ B, ∀ y' ∈ B, ∀ f : ℝ →ₗ[ℚ] ℚ, (fun i => f ((y - y') i)) ∈ 𝒜.comap T := fun y hy y' hy' f => by
     obtain ⟨s, c, b1, b2⟩ := h3 y hy y' hy'
     have : T (fun i => f ((y - y') i)) = ∑ i ∈ s, f (c i) • (conjAction (π i) - 1) := LinearMap.ext fun b => by
-      have e := congrArg f.mapMatrix (b2 (mul_le_shifted_ack_pow ℝ b))
+      have e := congrArg f.mapMatrix (b2 (ratCastMatrixHom ℝ b))
       simp only [ad, frameZeroSet, ← castMatrix_intCast (K := ℝ), Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm, ← map_mul,
         smul_sub, map_sub f.mapMatrix, map_sum, mapMatrix_smul_castMatrix] at e
       simp only [hT, LinearMap.sum_apply, LinearMap.smul_apply, hc, ad, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc,
@@ -89,13 +89,13 @@ theorem exists_minimal_span_of_commutators (minLie : F.MinimalLieDomainPropertie
       rintro _ ⟨γ, hγ, rfl⟩
       refine ⟨_, v1 _ ((h2 γ hγ).2.2 y hy) y hy f, ?_⟩
       have e := rat_functional_castMatrix_mulVec f (hgZero2 ℚ γ) y
-      rw [show mul_le_shifted_ack_pow ℝ (hgZero2 ℚ γ) *ᵥ y = act2 γ y from congrArg (· *ᵥ y) (castMatrix_intCast _)] at e
+      rw [show ratCastMatrixHom ℝ (hgZero2 ℚ γ) *ᵥ y = act2 γ y from congrArg (· *ᵥ y) (castMatrix_intCast _)] at e
       show ad D.L ℚ _ = hgZero2 ℚ γ * _ * hgZero2 ℚ γ⁻¹ - ad D.L ℚ _
       rw [← ad_mul_vec_eq_conjugate (h2 γ hγ).1, ← ad_sub, ← e]
       exact congrArg _ (funext fun i => map_sub f _ _))) : 𝒜 ≤ ((𝒜.comap T).map (adLinear D.L ℚ)).comap
         (LinearMap.applyₗ (ad D.L ℚ fun i => f (y i)))) hx
     exact ad_injective D.mem (b2.trans ((hT x _).trans (ad_bracket_eq_commutator x _).symm)) ▸ b1⟩
-  have hWidthBound : B ⊆ D.scheme_bound_of_auxiliary_inputs U y := fun x hx => hFixed59.ge ⟨h1 hx, mem_real_span_iff_rho_add_central (v1 x hx y hy)⟩
+  have hWidthBound : B ⊆ D.subspaceSlice U y := fun x hx => hFixed59.ge ⟨h1 hx, mem_real_span_iff_rho_add_central (v1 x hx y hy)⟩
   refine ⟨U, fun x hx => ⟨((minLie D U y).2 hLeMul3).1 x (hWidthBound hx), fun x' hx' =>
     ⟨h1 hx', sub_sub_sub_cancel_right x' x y ▸ sub_mem (hWidthBound hx').2 (hWidthBound hx).2⟩⟩, fun x hx => ?_⟩
   obtain ⟨m, c, t, ht⟩ := Submodule.mem_span_set'.1 (hA.le (u1 hx))
@@ -122,7 +122,7 @@ theorem projector_fixed_iff_eigen_I (D : Datum2) {y : Vec2 D.n ℝ} (h : y ∈ p
     rw [neg_mulVec, smul_mulVec, add_mulVec, smul_mulVec, sq, ← mulVec_mulVec, e, mulVec_smul, e, smul_smul I, I_mul_I]
     module
 
-theorem eq_zero_of_ad_compression_eq_zero (D : Datum2) {y z : Vec2 D.n ℝ} {ξ : Vec2 D.n ℂ} {T' : SquareMatrix D.n ℂ} (h1 : harm D.L (D.e2 ξ)) (h2 : D.shift_invariant_of_le ξ D.y₀ y)
+theorem eq_zero_of_ad_compression_eq_zero (D : Datum2) {y z : Vec2 D.n ℝ} {ξ : Vec2 D.n ℂ} {T' : SquareMatrix D.n ℂ} (h1 : harm D.L (D.e2 ξ)) (h2 : D.IsAdjointDomainShift ξ D.y₀ y)
     (h3 : T' * D.e2 ξ = 1) (hz : z ∈ D.pp y)
     (h : (1 - D.bracket2 D.y₀) * T' * ad D.L ℂ (permutationTags z) * D.e2 ξ * D.bracket2 D.y₀ = 0) : z = 0 := by
   have hy : y ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ h2.1
@@ -189,10 +189,10 @@ theorem ad_mem_of_invariant_subalgebra (minLie : F.MinimalLieDomainProperties) (
     (hy : y ∈ B) {𝔥 : Submodule ℂ (SquareMatrix D.n ℂ)} (h1 : isLieSubalgebra 𝔥)
     (h2 : ∀ γ ∈ Γ, isInertConjugate 𝔥 fun b => γ.1.map Int.cast * b * γ⁻¹.1.map Int.cast) {z : Vec2 D.n ℝ} (hz : z ∈ project2 U) :
     ad D.L ℂ (permutationTags z) ∈ 𝔥 := by
-  have a1 : ∀ x ∈ U, ∀ b, (∀ a ∈ 𝔥, a * b - b * a ∈ 𝔥) → mul_le_shifted_ack_pow ℂ (ad D.L ℚ x) * b - b * mul_le_shifted_ack_pow ℂ (ad D.L ℚ x) ∈ 𝔥 := by
+  have a1 : ∀ x ∈ U, ∀ b, (∀ a ∈ 𝔥, a * b - b * a ∈ 𝔥) → ratCastMatrixHom ℂ (ad D.L ℚ x) * b - b * ratCastMatrixHom ℂ (ad D.L ℚ x) ∈ 𝔥 := by
     intro x hx b hb
     obtain ⟨m, c, γ, g1, g2⟩ := h.span x hx
-    have : mul_le_shifted_ack_pow ℂ (ad D.L ℚ x) * b - b * mul_le_shifted_ack_pow ℂ (ad D.L ℚ x) =
+    have : ratCastMatrixHom ℂ (ad D.L ℚ x) * b - b * ratCastMatrixHom ℂ (ad D.L ℚ x) =
         ∑ i, (c i : ℂ) • ((γ i).1.map Int.cast * b * (γ i)⁻¹.1.map Int.cast - b) := by
       clear hb
       induction b using Matrix.induction_on' with
@@ -200,20 +200,20 @@ theorem ad_mem_of_invariant_subalgebra (minLie : F.MinimalLieDomainProperties) (
       | h_add a b ha hb =>
         simp only [mul_add, add_mul, add_sub_add_comm, smul_add, Finset.sum_add_distrib, ha, hb]
       | h_std_basis i j t =>
-        have e := congrArg (fun M => t • mul_le_shifted_ack_pow ℂ M) (g2 (single i j 1))
-        have e1 : t • mul_le_shifted_ack_pow ℂ (single i j 1) = single i j t := Matrix.ext fun k l => by
-          simp [mul_le_shifted_ack_pow, single_apply, apply_ite (Rat.cast : ℚ → ℂ)]
+        have e := congrArg (fun M => t • ratCastMatrixHom ℂ M) (g2 (single i j 1))
+        have e1 : t • ratCastMatrixHom ℂ (single i j 1) = single i j t := Matrix.ext fun k l => by
+          simp [ratCastMatrixHom, single_apply, apply_ite (Rat.cast : ℚ → ℂ)]
         simp only [map_sub, map_mul, map_sum, castMatrix_smul, castMatrix_intCast] at e
         simp only [← e1, mul_smul_comm, smul_mul_assoc, ← smul_sub, smul_comm _ t, ← Finset.smul_sum]
         exact e
     rw [this]
     exact sum_mem fun i _ => 𝔥.smul_mem _ (h2 _ (g1 i) 𝔥 b h1 hb)
-  have a2 : ∀ x ∈ D.shiftDerivation U, mul_le_shifted_ack_pow ℂ (ad D.L ℚ x) ∈ 𝔥 := fun x hx => by
+  have a2 : ∀ x ∈ D.shiftDerivation U, ratCastMatrixHom ℂ (ad D.L ℚ x) ∈ 𝔥 := fun x hx => by
     induction hx using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨a, ha, b, hb, rfl⟩ := hx
       rw [ad_bracket_eq_commutator, map_sub, map_mul, map_mul]
-      exact a1 a ha _ fun s hs => neg_sub (mul_le_shifted_ack_pow ℂ (ad D.L ℚ b) * s) _ ▸ neg_mem (a1 b hb s fun t ht => h1 t ht s hs)
+      exact a1 a ha _ fun s hs => neg_sub (ratCastMatrixHom ℂ (ad D.L ℚ b) * s) _ ▸ neg_mem (a1 b hb s fun t ht => h1 t ht s hs)
     | zero => rw [ad_zero, map_zero]; exact zero_mem _
     | add a b _ _ ha hb => rw [ad_add, map_add]; exact add_mem ha hb
     | smul t a _ ha => rw [ad_smul, castMatrix_smul]; exact 𝔥.smul_mem _ ha

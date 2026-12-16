@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey Over RestrictsAlong ThetaRatioCoordinates)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey Over RestrictsAlong ThetaRatioCoordinates)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : HasLocalProductExpansion C p} {d : ℕ} {a b : GaussianRayAgreement e.v C e.s 3} {α β : SquareMatrix D.n ℚ}
   {x ψ : a.R →+* e.v.V} {k : SquareMatrix e.s.N e.v.V} {y y' : Vec2 D.n ℝ} {E E' : Matrix (Fin e.s.N) (Fin D.n) ℂ} {i : Fin (C.r 3)}
   {f : Fin (C.r 3) → a.R} {B : Type} [CommRing B] {ι : a.R →+* B} {On2 : (B →+* e.v.V) → Vec2 D.n ℝ → SquareMatrix D.n ℚ → Prop}
@@ -19,10 +19,10 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : HasL
 variable (e) in
 def heightSubmodule : Set (SquareMatrix D.n ℚ) := {β | ∃ γ ∈ D.level2 3, ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (e.δ * queryKey γ.1)}
 variable (a x y k β) in
-def natSmulCancels : Prop := β ∈ SquareMatrix3.first_height_le_second_height D p 3 e.δ ∧ ∃ E E', a.On2 x y E ∧ a.On2 (e.σ'.comp x) (translateWitt β y) E' ∧
-  (p : ℂ) • (E' * criterion_of_coordinate_denominators β) = subtypeMatrix e (k.map e.σ' * e.G₀ * k⁻¹) * E
+def natSmulCancels : Prop := β ∈ SquareMatrix3.coprimeIntertwinedIsogenySet D p 3 e.δ ∧ ∃ E E', a.On2 x y E ∧ a.On2 (e.σ'.comp x) (translateWitt β y) E' ∧
+  (p : ℂ) • (E' * ratMatrixToComplex β) = subtypeMatrix e (k.map e.σ' * e.G₀ * k⁻¹) * E
 variable (e y) in
-def hNeg : Prop := ∃ γ ∈ D.level2 3, ∀ β ∈ SquareMatrix3.first_height_le_second_height D p 3 e.δ, SquareMatrix3.IsThetaFrobCongruent e.v C y (translateWitt β y) → ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (e.δ * queryKey γ.1)
+def hNeg : Prop := ∃ γ ∈ D.level2 3, ∀ β ∈ SquareMatrix3.coprimeIntertwinedIsogenySet D p 3 e.δ, SquareMatrix3.IsThetaFrobCongruent e.v C y (translateWitt β y) → ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (e.δ * queryKey γ.1)
 variable (e) in
 structure GaussianFiltrationData : Prop where
   ext : ∃ h : IsPrimrecBoundedIndex.ResiduePowerLifting, rowSchedule h e.toTaggedSlotIndex < p
@@ -33,7 +33,7 @@ structure GaussianFiltrationData : Prop where
     natSmulCancels a β x k (translateWitt α e.c)
   localShiftPoint : IsRegular e.G₀.det ∧ ∃ g, e.G₀ = hCofWeight p e.H e.μ _ * g
   one : ∀ a ∈ e.𝒜 3, ∀ i f, ThetaRatioCoordinates a i f → ∃ r, ¬ (p : a.R) ∣ r ∧ ∀ x y E, a.On2 x y E → IsUnit (x r) → hNeg e y
-  hh : heightSubmodule e ⊆ SquareMatrix3.first_height_le_second_height D p 3 e.δ
+  hh : heightSubmodule e ⊆ SquareMatrix3.coprimeIntertwinedIsogenySet D p 3 e.δ
 theorem hPos14 (h : y ∈ D.X) : ∃ l, C.θ 3 y l ≠ 0 := Function.ne_iff.1 ((C.base 3 three_pos dvd_rfl).1.model.1 y h)
 theorem exists_scalar_theta (coordStepRel_spec : normProduct.LocalPowers a ι On2 g κ ε i (heightSubmodule e)) (o : On2 x' y β) : ∃ s : ℂ, ∀ l, C.θ 3 (translateWitt β y) l = s * x' (g l) :=
   ⟨_ / p ^ ε, fun l => by
@@ -123,7 +123,7 @@ def tailComplementSum (b : GaussianRayAgreement e.v C e.s 3) (η : a.R →+* b.R
   (∃ v ∈ η.range ⊔ .closure (.range fun l => φ (η (f l))), IsRegular v ∧
     ∀ z, v * s z ∈ η.range ⊔ .closure (.range fun l => φ (η (f l)))) ∧
   (p : b.R) • ∑ k, s (u k) • (w k).map (φ.comp η) = (p : b.R) ^ ε • G ∧ ∀ x' ψ y β E E', On2 x' y β → a.On2 (x'.comp ι) y E →
-    a.On2 ψ (translateWitt β y) E' → ((p : ℂ) ^ ε) • (E' * criterion_of_coordinate_denominators β) = subtypeMatrix e (∑ k, x' (u k) • (w k).map ψ) * E
+    a.On2 ψ (translateWitt β y) E' → ((p : ℂ) ^ ε) • (E' * ratMatrixToComplex β) = subtypeMatrix e (∑ k, x' (u k) • (w k).map ψ) * E
 theorem exists_frobenius_lift_extension (t : GaussianFiltrationData e) (m : a ∈ e.𝒜 3) (co : ThetaRatioCoordinates a i f) (coordStepRel_spec : normProduct.LocalPowers a ι On2 g κ ε i (heightSubmodule e)) (cg : normProduct.transitionCompatible a a ι On2 g i f) :
     ∃ b ∈ e.𝒜 3, ∃ h η φ G, ¬ (p : a.R) ∣ h ∧ normProduct.paddedTensor a b h η ∧ tailComplementSum a i f ι On2 g b η φ G ∧ (selectCoordinateBlock b φ G).withinBounds p e.H e.μ ⊤ ∧ isWeightTriangular e.H e.μ G ∧
       (∀ x k, HasCoprimeLift b x k → x.comp φ = e.σ'.comp x ∧ G.map x * k = k.map e.σ' * e.G₀) ∧

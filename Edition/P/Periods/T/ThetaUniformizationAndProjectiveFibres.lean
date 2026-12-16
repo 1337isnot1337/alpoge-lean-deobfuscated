@@ -76,7 +76,7 @@ theorem exists_transported_theta_immersion (N₀ : N ≠ 0) (hN : Even N) : ∃ 
     beta_reduce
     rw [← X.siegelProof.shifted_eq_exp_smul, Function.comp_apply, ← map_smul, ← value]
     funext b
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate X.siegelProof, ← congrFun (hC b) x]
+    rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate X.siegelProof, ← congrFun (hC b) x]
     simp [B, mulVec, dotProduct]
   refine ⟨fun z l => f l z, (X.exp.comp X.linear.mulVecLin.toAddMonoidHom).ker, ⟨diff, fun z o => ?_, fun z t c h => ?_,
     fun z w => ?_, R '' Metric.closedBall 0 k, (isCompact_closedBall _ _).image R.continuous, fun z => ?_⟩,

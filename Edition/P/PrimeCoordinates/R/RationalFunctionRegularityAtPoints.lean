@@ -14,16 +14,16 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.FiberBounds
 variable {K : Type} [Field K]
 
-abbrev right_base_of_compatible_forms : K[X] →+* RatFunc K := algebraMap K[X] (RatFunc K)
+abbrev polyToRatFunc : K[X] →+* RatFunc K := algebraMap K[X] (RatFunc K)
 abbrev wittVariables (c : K) : RatFunc K := RatFunc.X - RatFunc.C c
 
-theorem algebraMap_X_sub_C (c : K) : right_base_of_compatible_forms (X - C c) = wittVariables c := by simp [right_base_of_compatible_forms, wittVariables]
-theorem algebraMap_ne_zero2 {p : K[X]} (h : p ≠ 0) : right_base_of_compatible_forms p ≠ 0 := RatFunc.algebraMap_ne_zero h
+theorem algebraMap_X_sub_C (c : K) : polyToRatFunc (X - C c) = wittVariables c := by simp [polyToRatFunc, wittVariables]
+theorem algebraMap_ne_zero2 {p : K[X]} (h : p ≠ 0) : polyToRatFunc p ≠ 0 := RatFunc.algebraMap_ne_zero h
 theorem xSubC_ne_zero (c : K) : wittVariables c ≠ 0 := algebraMap_X_sub_C c ▸ algebraMap_ne_zero2 (X_sub_C_ne_zero c)
-theorem denom_mul_eq_num (r : RatFunc K) : right_base_of_compatible_forms r.denom * r = right_base_of_compatible_forms r.num := by
+theorem denom_mul_eq_num (r : RatFunc K) : polyToRatFunc r.denom * r = polyToRatFunc r.num := by
   rw [mul_comm, ← (div_eq_iff (algebraMap_ne_zero2 r.denom_ne_zero)).1 (RatFunc.num_div_denom r)]
 
-theorem regularAt_div {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : RegularAt3 (c : OnePoint K) (right_base_of_compatible_forms p / right_base_of_compatible_forms q) := by
+theorem regularAt_div {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : RegularAt3 (c : OnePoint K) (polyToRatFunc p / polyToRatFunc q) := by
   obtain ⟨d, hd⟩ := (RatFunc.denom_dvd (q := q) (by rintro rfl; simp at hq)).2 ⟨p, rfl⟩
   exact fun h0 => hq (by rw [hd, eval_mul]; exact mul_eq_zero_of_left h0 _)
 
@@ -67,11 +67,11 @@ def CoordPolynomial (s : OnePoint K) : Subalgebra K (RatFunc K) where
   algebraMap_mem' := regularAt_C s
 
 theorem mem_regularSubalgebra_iff {s : OnePoint K} {r : RatFunc K} : r ∈ CoordPolynomial s ↔ RegularAt3 s r := Iff.rfl
-theorem algebraMap_mem_regularSubalgebra (c : K) (p : K[X]) : right_base_of_compatible_forms p ∈ CoordPolynomial (c : OnePoint K) :=
-  show (right_base_of_compatible_forms p).denom.eval c ≠ 0 by simp [RatFunc.denom_algebraMap]
+theorem algebraMap_mem_regularSubalgebra (c : K) (p : K[X]) : polyToRatFunc p ∈ CoordPolynomial (c : OnePoint K) :=
+  show (polyToRatFunc p).denom.eval c ≠ 0 by simp [RatFunc.denom_algebraMap]
 theorem xSubC_mem_regularSubalgebra (c c' : K) : wittVariables c' ∈ CoordPolynomial (c : OnePoint K) := algebraMap_X_sub_C c' ▸ algebraMap_mem_regularSubalgebra c _
-theorem div_mem_regularSubalgebra {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : right_base_of_compatible_forms p / right_base_of_compatible_forms q ∈ CoordPolynomial (c : OnePoint K) := regularAt_div p hq
-theorem inv_mem_regularSubalgebra {c : K} {q : K[X]} (hq : q.eval c ≠ 0) : (right_base_of_compatible_forms q)⁻¹ ∈ CoordPolynomial (c : OnePoint K) := by simpa using div_mem_regularSubalgebra 1 hq
+theorem div_mem_regularSubalgebra {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : polyToRatFunc p / polyToRatFunc q ∈ CoordPolynomial (c : OnePoint K) := regularAt_div p hq
+theorem inv_mem_regularSubalgebra {c : K} {q : K[X]} (hq : q.eval c ≠ 0) : (polyToRatFunc q)⁻¹ ∈ CoordPolynomial (c : OnePoint K) := by simpa using div_mem_regularSubalgebra 1 hq
 theorem xSubC_zpow_mem_regularSubalgebra (c : K) {a : ℤ} (ha : 0 ≤ a) : wittVariables c ^ a ∈ CoordPolynomial (c : OnePoint K) := by
   lift a to ℕ using ha
   rw [zpow_natCast]
@@ -85,7 +85,7 @@ theorem intDegree_X_zpow (a : ℤ) : (RatFunc.X ^ a : RatFunc K).intDegree = a :
   · rw [zpow_neg, zpow_natCast, RatFunc.intDegree_inv, h]
 
 theorem X_zpow_mul_div_mem_infty_iff (a : ℤ) {p q : K[X]} (hp : p ≠ 0) (hq : q ≠ 0) :
-    RatFunc.X ^ a * (right_base_of_compatible_forms p / right_base_of_compatible_forms q) ∈ CoordPolynomial (OnePoint.infty : OnePoint K) ↔ a + p.natDegree ≤ q.natDegree := by
+    RatFunc.X ^ a * (polyToRatFunc p / polyToRatFunc q) ∈ CoordPolynomial (OnePoint.infty : OnePoint K) ↔ a + p.natDegree ≤ q.natDegree := by
   rw [mem_regularSubalgebra_iff]
   change _ ≤ 0 ↔ _
   rw [RatFunc.intDegree_mul (zpow_ne_zero _ RatFunc.X_ne_zero)
@@ -94,7 +94,7 @@ theorem X_zpow_mul_div_mem_infty_iff (a : ℤ) {p q : K[X]} (hp : p ≠ 0) (hq :
     RatFunc.intDegree_polynomial, RatFunc.intDegree_polynomial]
   omega
 theorem X_zpow_mul_div_mem_infty (a : ℤ) {p q : K[X]} (hq : q ≠ 0) (h : a + p.natDegree ≤ q.natDegree) :
-    RatFunc.X ^ a * (right_base_of_compatible_forms p / right_base_of_compatible_forms q) ∈ CoordPolynomial (OnePoint.infty : OnePoint K) := by
+    RatFunc.X ^ a * (polyToRatFunc p / polyToRatFunc q) ∈ CoordPolynomial (OnePoint.infty : OnePoint K) := by
   rcases eq_or_ne p 0 with rfl | hp
   · simp
   exact (X_zpow_mul_div_mem_infty_iff a hp hq).2 h
@@ -102,9 +102,9 @@ theorem X_zpow_mem_infty {a : ℤ} (ha : a ≤ 0) : RatFunc.X ^ a ∈ CoordPolyn
   mem_regularSubalgebra_iff.2 (show (RatFunc.X ^ a : RatFunc K).intDegree ≤ 0 by rw [intDegree_X_zpow]; exact ha)
 
 theorem X_sub_C_pow_dvd_of_regular {c : K} {p : K[X]} {j : ℕ} {r : RatFunc K} (hr : r ∈ CoordPolynomial (c : OnePoint K))
-    (h : right_base_of_compatible_forms p = wittVariables c ^ j * r) : (X - C c) ^ j ∣ p := by
+    (h : polyToRatFunc p = wittVariables c ^ j * r) : (X - C c) ^ j ∣ p := by
   have hd : r.denom.eval c ≠ 0 := mem_regularSubalgebra_iff.1 hr
-  have key : right_base_of_compatible_forms (p * r.denom) = right_base_of_compatible_forms ((X - C c) ^ j * r.num) := by
+  have key : polyToRatFunc (p * r.denom) = polyToRatFunc ((X - C c) ^ j * r.num) := by
     simp only [map_mul, map_pow, algebraMap_X_sub_C, h, ← denom_mul_eq_num]
     ring
   have hdvd : (X - C c) ^ j ∣ p * r.denom :=

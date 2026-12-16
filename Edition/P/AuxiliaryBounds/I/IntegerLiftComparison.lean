@@ -32,33 +32,33 @@ theorem repr_integerLift_apply {D O : Type} [CommRing O] [Fintype D] [DecidableE
 
 theorem abs_repr_mul_integerLift_le2 (w : Setup2 L) {q : ℕ} [NeZero q] (u : 𝓞 L) {H : ℝ}
     (hu : NumberField.house (u : L) ≤ H) (x : ResidueVector w.D q) (i : w.D) :
-    (|((w.right_independent_of_basis_change 1).repr (u * lift2 (w.right_independent_of_basis_change 1) x) i : ℝ)|) ≤ w.supportedSet ^ 2 * Fintype.card w.D * H * q := by
+    (|((w.galoisConjugateBasis 1).repr (u * lift2 (w.galoisConjugateBasis 1) x) i : ℝ)|) ≤ w.supportedSet ^ 2 * Fintype.card w.D * H * q := by
   have hHL := w.reduction8.house
   have hc0 : 0 < w.supportedSet := by
     have h1 := (hHL 1 1).2
     have hHouseOne : NumberField.house (((1 : 𝓞 L) : L)) = 1 := by
       simpa using NumberField.house_intCast (K := L) 1
     rw [hHouseOne] at h1
-    have hS : (0 : ℝ) ≤ ∑ j, (|((w.right_independent_of_basis_change 1).repr 1 j : ℝ)|) := Finset.sum_nonneg fun j _ => abs_nonneg _
+    have hS : (0 : ℝ) ≤ ∑ j, (|((w.galoisConjugateBasis 1).repr 1 j : ℝ)|) := Finset.sum_nonneg fun j _ => abs_nonneg _
     by_contra hn
     push_neg at hn
     nlinarith
-  set y : 𝓞 L := lift2 (w.right_independent_of_basis_change 1) x with hy
+  set y : 𝓞 L := lift2 (w.galoisConjugateBasis 1) x with hy
   have hy1 : NumberField.house ((y : 𝓞 L) : L) ≤ w.supportedSet * (Fintype.card w.D * q) := by
     refine (hHL 1 y).2.trans ?_
     refine mul_le_mul_of_nonneg_left ?_ hc0.le
-    have hle : ∀ j ∈ (Finset.univ : Finset w.D), (|((w.right_independent_of_basis_change 1).repr y j : ℝ)|) ≤ q := by
+    have hle : ∀ j ∈ (Finset.univ : Finset w.D), (|((w.galoisConjugateBasis 1).repr y j : ℝ)|) ≤ q := by
       intro j _
       rw [hy, repr_integerLift_apply]
       have hValLeQ : (x j).val ≤ q := (ZMod.val_lt (x j)).le
       rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _)]
       exact_mod_cast hValLeQ
-    calc ∑ j, (|((w.right_independent_of_basis_change 1).repr y j : ℝ)|) ≤ ∑ _j : w.D, (q : ℝ) := Finset.sum_le_sum hle
+    calc ∑ j, (|((w.galoisConjugateBasis 1).repr y j : ℝ)|) ≤ ∑ _j : w.D, (q : ℝ) := Finset.sum_le_sum hle
       _ = Fintype.card w.D * q := by simp [Finset.sum_const, nsmul_eq_mul]
   have hmul : (((u * y : 𝓞 L)) : L) = (u : L) * (y : L) := by push_cast; rfl
   have hHouseNonneg : 0 ≤ NumberField.house ((y : 𝓞 L) : L) := NumberField.house_nonneg _
   have hu0 : 0 ≤ NumberField.house (u : L) := NumberField.house_nonneg _
-  calc (|((w.right_independent_of_basis_change 1).repr (u * y) i : ℝ)|) ≤ w.supportedSet * NumberField.house (((u * y : 𝓞 L)) : L) := (hHL 1 (u * y)).1 i
+  calc (|((w.galoisConjugateBasis 1).repr (u * y) i : ℝ)|) ≤ w.supportedSet * NumberField.house (((u * y : 𝓞 L)) : L) := (hHL 1 (u * y)).1 i
     _ ≤ w.supportedSet * (NumberField.house (u : L) * NumberField.house ((y : 𝓞 L) : L)) := by
         rw [hmul]; exact mul_le_mul_of_nonneg_left (NumberField.house_mul_le _ _) hc0.le
     _ ≤ w.supportedSet * (H * (w.supportedSet * (Fintype.card w.D * q))) :=
@@ -99,12 +99,12 @@ theorem prob_shifted_lift_mismatch_le (v : construction3.C) :
   set q : ℕ := AlgNumbers y with hq
   set r : ℝ := w.supportedSet ^ 2 * Fintype.card w.D * sc.T ^ 62 * q with hr
   have hr0 : 0 ≤ r := by positivity
-  have hB : ∀ o, maxCoordAbs (w.right_independent_of_basis_change 1) (u * w.galoisIntegerLift 1 (construction3.D.frame4.U (.inr ())) o) ≤ ⌈r⌉₊ := by
+  have hB : ∀ o, maxCoordAbs (w.galoisConjugateBasis 1) (u * w.galoisIntegerLift 1 (construction3.D.frame4.U (.inr ())) o) ≤ ⌈r⌉₊ := by
     intro o
     unfold maxCoordAbs
     refine Finset.sup_le fun i _ => ?_
     have h := abs_repr_mul_integerLift_le2 w u hu (construction3.D.frame4.U (.inr ()) o) i
-    have h' : (((w.right_independent_of_basis_change 1).repr (u * w.galoisIntegerLift 1 (construction3.D.frame4.U (.inr ())) o) i).natAbs : ℝ) ≤ r := by
+    have h' : (((w.galoisConjugateBasis 1).repr (u * w.galoisIntegerLift 1 (construction3.D.frame4.U (.inr ())) o) i).natAbs : ℝ) ≤ r := by
       rw [Nat.cast_natAbs, Int.cast_abs]; exact h
     exact_mod_cast h'.trans (Nat.le_ceil r)
   have h : Uniform2 (pair2 construction3.D.frame4.X fun o => (construction3.D.frame4.T₀ o, construction3.D.frame4.T₁ o)) := construction3.D.frame4.exists_uniform_multiplier_of_lifts
@@ -113,7 +113,7 @@ theorem prob_shifted_lift_mismatch_le (v : construction3.C) :
     have h1 : construction3.D.frame4.T₁ o = construction3.D.frame4.T₁ o' := congrArg Prod.snd hEq
     have h2 := construction3.D.frame4.mono36 () o o' h1
     simp only [Setup2.galoisIntegerLift, h2]
-  have hBound := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) h.of_pair_left hi hB
+  have hBound := prob_integerLift_shift_ne_le (w.galoisConjugateBasis 1) h.of_pair_left hi hB
   refine le_trans (le_of_eq ?_) (hBound.trans ?_)
   · rfl
   have hQNonneg : (0 : ℝ) ≤ q := Nat.cast_nonneg _

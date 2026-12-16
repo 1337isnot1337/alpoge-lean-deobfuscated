@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.LevelStructure4
 open PureShimura2 MixedDatum Filter Topology MvPolynomial Matrix Metric
 open Siegel2 (CoordinateFamily NonzeroScalarProportional)
-open Siegel2.F (coordForm formsOver ImportedModel compare_of_coordinate_dependence embed2)
+open Siegel2.F (coordForm formsOver ImportedModel pointClosureOver embed2)
 open MixedShimura2 (co siegelBlockMatrices ThetaFamilyStructure)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)}
@@ -41,7 +41,7 @@ theorem proportional_factors_of_product2 (a : α z.1 ≠ 0) (b : β z.2 ≠ 0) (
 end
 variable (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (b : ThetaFamilyStructure g r M cellFamily2) (s : B.D.Base M θ 𝒯)
 include b s in
-theorem sector_and_auxiliary_inputs (hx : x ∈ B.X r) (hz : z ∈ B.X r) : NonzeroScalarProportional (stateAt (co M) θ x) (stateAt (co M) θ z) ↔ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {x} := by
+theorem sector_and_auxiliary_inputs (hx : x ∈ B.X r) (hz : z ∈ B.X r) : NonzeroScalarProportional (stateAt (co M) θ x) (stateAt (co M) θ z) ↔ z ∈ MixedDatum.levelOrbit M {x} := by
   constructor
   · intro p
     obtain ⟨p1, p2⟩ := proportional_factors_of_product2 (MixedShimura2.C.co_ne_zero b hz.1) (s.model.ne _ hz.2) p
@@ -134,7 +134,7 @@ theorem theta_tangent_eq_zero_of_proportional {m : ℕ} {Ω : Set (Fin m → ℂ
     (by rwa [e0] at h0) d2)
 include y b s in
 theorem boundedCoannihilator (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hx : x ∈ B.X r) {c} (h0 : stateAt (co M) θ x c ≠ 0) : ∃ K ⊆ B.X r, IsCompact K ∧
-    ∀ᶠ u in 𝓝 (embed2 (stateAt (co M) θ) c x), ∀ z ∈ B.X r, stateAt (co M) θ z c ≠ 0 → embed2 (stateAt (co M) θ) c z = u → z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M K := by
+    ∀ᶠ u in 𝓝 (embed2 (stateAt (co M) θ) c x), ∀ z ∈ B.X r, stateAt (co M) θ z c ≠ 0 → embed2 (stateAt (co M) θ) c z = u → z ∈ MixedDatum.levelOrbit M K := by
   obtain ⟨k, i⟩ := c
   obtain ⟨⟨U, hU, xU⟩, hOff⟩ := b.off _ hx.1
   choose cc hcc using hOff
@@ -171,12 +171,12 @@ theorem boundedCoannihilator (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hx :
   exact ⟨γ, h1, δ, h3, (T', y'), ⟨h2, h4⟩, Prod.ext e1 e2⟩
 include a y
 theorem exists_transported_lie (t : frameTransportUnderBasisChange) (base_ad_cube_mul_vec : 3 ∣ M) {γ} (u : γ ∈ MixedShimura2.degree_closure_realization g r M) {δ} (v : δ ∈ B.D.level2 M) (n : TorsionMatrixCompatibility l x) : ∃ l' : B.L r,
-    TorsionMatrixCompatibility l' (modularAction γ δ x) ∧ modularAction γ δ '' scheme_bound_of_auxiliary_inputs l x = scheme_bound_of_auxiliary_inputs l' (modularAction γ δ x) ∧ ∀ 𝔲, MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l'.1 := by
+    TorsionMatrixCompatibility l' (modularAction γ δ x) ∧ modularAction γ δ '' pairedLocus l x = pairedLocus l' (modularAction γ δ x) ∧ ∀ 𝔲, MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l'.1 := by
   obtain ⟨η, -, -, -, h⟩ := (t g r B).1 γ (MixedShimura2.fixes_low_of_mem_level_group a.l u) δ (roundedWeight_le_scaled y.lv _ base_ad_cube_mul_vec v)
   obtain ⟨l', c, -, -, h⟩ := h l
   exact ⟨l', (h x n).1, (h x n).2.2.1, (MixedShimura2.eq_zero_of_posDef_adjoint_trace a.G a.l (MixedShimura2.fixes_low_of_mem_level_group a.l u) c).2.1⟩
 theorem hCompact2 (t : frameTransportUnderBasisChange) (lc : LocalFinitenessOfTranslates) (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (n : TorsionMatrixCompatibility l x) {K : Set (B.P r)} (s1 : K ⊆ B.X r) (s2 : IsCompact K) :
-    IsCompact (MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x) ∩ K) := by
+    IsCompact (MixedDatum.levelOrbit M (pairedLocus l x) ∩ K) := by
   refine s2.of_isClosed_subset ?_ Set.inter_subset_right
   have f := (lc g r B M l x m0 n K s1 s2).1.isClosed_biUnion (f := fun Z => Z ∩ K) (by
     rintro _ ⟨⟨γ, u, δ, v, rfl⟩, -⟩

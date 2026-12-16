@@ -114,11 +114,11 @@ theorem exists_left_inv_of_injective [DecidableEq ι] {g : Matrix κ ι ℤ} (hg
 variable {A : ArithmeticModel}
 open ArithmeticModel
 
-theorem intMap_intMap (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) = commutant_bound_of_pow_sub (s * t) S := by
-  simp only [ArithmeticModel.commutant_bound_of_pow_sub, SubmoduleModel.Sub.map_map2, castMatrix_mul]
+theorem intMap_intMap (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : mapIntMatrix s (mapIntMatrix t S) = mapIntMatrix (s * t) S := by
+  simp only [ArithmeticModel.mapIntMatrix, SubmoduleModel.Sub.map_map2, castMatrix_mul]
 
 theorem dim_intMap_of_injective {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) (S : A.M.Sub ι) :
-    FiniteRankModel.size2 (commutant_bound_of_pow_sub g S) = FiniteRankModel.size2 S := by
+    FiniteRankModel.size2 (mapIntMatrix g S) = FiniteRankModel.size2 S := by
   classical exact (exists_left_inv_of_injective hg).elim fun _ hs => dim_map_eq_of_left_inv hs S
 
 theorem defect_eq_zero_of_left_inv [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι) :
@@ -133,7 +133,7 @@ theorem tsum_log_weighted_add_le {f₁ f₂ g₁ g₂ : Nat.Primes → ℝ≥0�
   exact mul_le_mul_of_nonneg_left (h ℓ) zero_le
 
 theorem defect_mul_le (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    A.globalMapDefect (s * t) S ≤ A.globalMapDefect s (commutant_bound_of_pow_sub t S) + A.globalMapDefect t S := by
+    A.globalMapDefect (s * t) S ≤ A.globalMapDefect s (mapIntMatrix t S) + A.globalMapDefect t S := by
   unfold ArithmeticModel.globalMapDefect
   rw [← ENNReal.tsum_add]
   refine ENNReal.tsum_le_tsum fun ℓ => ?_
@@ -149,14 +149,14 @@ private theorem equiv_matrix_mul_symm (R : Type) [CommRing R] {ι κ : Type} [Fi
   · simp
 
 theorem defect_zero_of_reindex (e : κ ≃ ι) {t : Matrix κ ι ℤ} (ht : t = equivMatrix ℤ e.symm) {S : A.M.Sub ι}
-    {a : κ → ℝ} {c : κ → ℕ} {X y} (h : A.Elimination2 κ (commutant_bound_of_pow_sub t S) a c X y) :
+    {a : κ → ℝ} {c : κ → ℕ} {X y} (h : A.Elimination2 κ (mapIntMatrix t S) a c X y) :
     A.globalMapDefect t S = 0 ∧ A.Elimination2 ι S (fun i => a (e.symm i)) (fun i => c (e.symm i)) X y := by
   classical
   subst ht
   refine ⟨defect_eq_zero_of_left_inv (equiv_matrix_mul_symm ℤ e) S, ?_⟩
   have hc : intMatrixCast ℚ (equivMatrix ℤ e.symm) = equivMatrix ℚ e.symm := by
     ext k i; simp only [intMatrixCast, equivMatrix, Matrix.map_apply]; split_ifs <;> simp
-  have hS : ArithmeticModel.perm_matrix e (commutant_bound_of_pow_sub (equivMatrix ℤ e.symm) S) = S := by
+  have hS : ArithmeticModel.perm_matrix e (mapIntMatrix (equivMatrix ℤ e.symm) S) = S := by
     show SubmoduleModel.Sub.map (equivMatrix ℚ e) (SubmoduleModel.Sub.map (intMatrixCast ℚ (equivMatrix ℤ e.symm)) S) = S
     rw [SubmoduleModel.Sub.map_map2, hc, equiv_matrix_mul_symm, SubmoduleModel.Sub.map_one2]
   exact hS ▸ h.perm_matrix e

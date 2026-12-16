@@ -96,8 +96,8 @@ theorem degreeBoundCondition_of_intMatrix_entriesBounded {p q : Type} [Fintype p
   rw [mul_comm (Fintype.card q), ← Fintype.card_prod, mul_pow, ← pow_mul]
   exact mul_le_mul (pow_le_pow_right₀ (by norm_num) l) (pow_le_pow_right₀ hLower8 ((Nat.mul_le_mul_left _ l).trans (Nat.le_succ _)))
     (by positivity) (by positivity)
-theorem upperRay {b : D.NilpotentConeData} {x y k Y : Vec2 D.n ℝ} {g : SquareMatrix D.n ℂ} (b1 : CuspDirectionData b x k) (hEigen9 : ad D.L ℝ k *ᵥ Y = Y) (t1 : D.shift_invariant_of_le (I • permutationTags Y) x y)
-    (t2 : ∀ σ : ℝ, 0 ≤ σ → ∃ y, D.shift_invariant_of_le (I • permutationTags (σ • Y)) x y) (g1 : ∀ z, D.bracket2 D.y₀ * g * D.e2 (b.coordVal z) = D.bracket2 D.y₀ * g)
+theorem upperRay {b : D.NilpotentConeData} {x y k Y : Vec2 D.n ℝ} {g : SquareMatrix D.n ℂ} (b1 : CuspDirectionData b x k) (hEigen9 : ad D.L ℝ k *ᵥ Y = Y) (t1 : D.IsAdjointDomainShift (I • permutationTags Y) x y)
+    (t2 : ∀ σ : ℝ, 0 ≤ σ → ∃ y, D.IsAdjointDomainShift (I • permutationTags (σ • Y)) x y) (g1 : ∀ z, D.bracket2 D.y₀ * g * D.e2 (b.coordVal z) = D.bracket2 D.y₀ * g)
     (g2 : ‖D.idx5 g x‖ ^ 2 = blockMinGram D x) : ‖D.idx5 g y‖ ^ 2 ≤ blockMinGram D y * hPowDiv2.rho2 D y x := by
   obtain ⟨c, rfl⟩ : ∃ c, H.combinedVector b c = Y := (Submodule.mem_span_range_iff_exists_fun ℝ).1 ((b1.top Y).1 hEigen9)
   replace t1 : N.movesTo D (H.G b c I) x y := by rw [H.G, H.nilpotentSum_smul_eq]; exact t1

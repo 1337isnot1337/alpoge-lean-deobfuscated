@@ -58,7 +58,7 @@ private theorem exists_injective_test_subfamily {ι κ : Type} [Fintype ι] [Dec
 theorem ratio_immersion_proof : RatioImmersionFromInputs := by
   intro _ hAnalyticInput7 g M 𝒯 hL c₀ v hV h0
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hL
-  let N : LayeredIndex g M → Point3 g → ℂ := fun c y => bound_of_combined_polynomial_families M (sym y) c
+  let N : LayeredIndex g M → Point3 g → ℂ := fun c y => thetaConstantAtLevel M (sym y) c
   have hA : ∀ c, AnalyticAt ℂ (N c) v := fun c => (hAnalyticInput7 g fun i => ((c i : ℕ) : ℚ) / M).1.1 v hV
   have hR : ∀ c, DifferentiableAt ℂ (fun y => valueRatio M c₀ (sym y) c) v := fun c => by
     simp only [valueRatio, div_eq_mul_inv]
@@ -81,7 +81,7 @@ theorem ratio_immersion_proof : RatioImmersionFromInputs := by
         (hDeriv.continuousAt.eventually_ne (by simpa [hLineZero, N] using h0)).mono fun t ht =>
           (div_mul_cancel₀ _ ht).symm
       have hProdDeriv := (hDerivZeroAt.mul hDeriv).congr_of_eventuallyEq hEventually
-      have hFunEq : (fun t : ℂ => bound_of_combined_polynomial_families M (sym v + t • sym z) c) = fun t => N c (ℓ t) := by
+      have hFunEq : (fun t : ℂ => thetaConstantAtLevel M (sym v + t • sym z) c) = fun t => N c (ℓ t) := by
         funext t
         simp only [N, ℓ, sym_add_smul2]
       rw [hFunEq, hProdDeriv.deriv, hLineZero]

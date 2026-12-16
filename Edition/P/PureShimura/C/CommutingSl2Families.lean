@@ -90,13 +90,13 @@ theorem coroot_lie_eq_zero_of_commute {ι : Type} {e f : ι → G} {i : ι} {x :
 
 namespace Frame2
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {e f : ι → G} (F : Frame2 e f)
-def scheme_bound_of_auxiliary_inputs (e f : ι → G) (s : Finset ι) : G := ∑ i ∈ s, logHeight2 e f i
+def corootSum (e f : ι → G) (s : Finset ι) : G := ∑ i ∈ s, logHeight2 e f i
 def weightedProductSum (e f : ι → G) (l : ι → ℝ) : G := ∑ i, l i • logHeight2 e f i
 section
 omit [FiniteDimensional ℝ G] [DecidableEq ι]
 omit [Fintype ι] in
 theorem lie_corootSum_eigen {m : ι → ℝ} {x : G} (h : ∀ i, ⁅logHeight2 e f i, x⁆ = m i • x) (s : Finset ι) :
-    ⁅scheme_bound_of_auxiliary_inputs e f s, x⁆ = (∑ i ∈ s, m i) • x := by simp [scheme_bound_of_auxiliary_inputs, sum_lie, h, Finset.sum_smul]
+    ⁅corootSum e f s, x⁆ = (∑ i ∈ s, m i) • x := by simp [corootSum, sum_lie, h, Finset.sum_smul]
 theorem lie_weightedCoroot_eigen {m : ι → ℝ} {x : G} (h : ∀ i, ⁅logHeight2 e f i, x⁆ = m i • x) (l : ι → ℝ) :
     ⁅weightedProductSum e f l, x⁆ = (∑ i, l i * m i) • x := by simp [weightedProductSum, sum_lie, h, Finset.sum_smul, mul_smul]
 include F
@@ -108,7 +108,7 @@ theorem stabilizer_proj_eq_of_cond_indep (i j : ι) : ⁅logHeight2 e f i, logHe
   · rw [n, lie_self]
   · conv_lhs => rw [logHeight2.eq_1 e f j, lie_smul, leibniz_lie, F.heBound2 n, F.hf' n]
     simp
-theorem corootSum_lie_coroot_comm (s : Finset ι) (j : ι) : ⁅scheme_bound_of_auxiliary_inputs e f s, logHeight2 e f j⁆ = 0 := by simp [scheme_bound_of_auxiliary_inputs, sum_lie, F.stabilizer_proj_eq_of_cond_indep]
+theorem corootSum_lie_coroot_comm (s : Finset ι) (j : ι) : ⁅corootSum e f s, logHeight2 e f j⁆ = 0 := by simp [corootSum, sum_lie, F.stabilizer_proj_eq_of_cond_indep]
 theorem weightedCoroot_lie_coroot_comm (l : ι → ℝ) (j : ι) : ⁅weightedProductSum e f l, logHeight2 e f j⁆ = 0 := by simp [weightedProductSum, sum_lie, F.stabilizer_proj_eq_of_cond_indep]
 end
 include F
@@ -130,15 +130,15 @@ theorem indicator2 {S P : Submodule ℝ G} (st : ∀ i, IsAdInvariant (logHeight
   exact this Finset.univ S st fun m x a b => (eq_or_ne x 0).elim (· ▸ P.zero_mem) fun n => H m x a n fun i =>
     b i (Finset.mem_univ i)
 
-theorem hundred_le_lam {s : Finset ι} {c : ℝ} (hc : 2 < |c|) {x : G} (h : ⁅scheme_bound_of_auxiliary_inputs e f s, x⁆ = c • x) : x = 0 :=
+theorem hundred_le_lam {s : Finset ι} {c : ℝ} (hc : 2 < |c|) {x : G} (h : ⁅corootSum e f s, x⁆ = c • x) : x = 0 :=
   F.indicator2 (P := ⊥) (fun i => isStable_eigenspace_of_commute (F.corootSum_lie_coroot_comm s i) c) (fun m x a n b => absurd ((Finset.abs_sum_le_sum_abs _ _).trans
     ((Finset.sum_le_univ_sum_of_nonneg fun _ => abs_nonneg _).trans (F.wt m x n b).1))
     (eigenvalue_unique n (mem_realSpan_adjoin.1 a) (lie_corootSum_eigen b s) ▸ not_le.2 hc)) (mem_realSpan_adjoin.2 h)
 
 theorem eq_zero_of_eigen_gt_two {i : ι} {c : ℝ} (hc : 2 < |c|) {x : G} (h : ⁅logHeight2 e f i, x⁆ = c • x) : x = 0 :=
-  F.hundred_le_lam (s := {i}) hc (by rwa [scheme_bound_of_auxiliary_inputs, Finset.sum_singleton])
+  F.hundred_le_lam (s := {i}) hc (by rwa [corootSum, Finset.sum_singleton])
 
-theorem agreeOff {s : Finset ι} {c : ℝ} (hc : c = 2 ∨ c = -2) {x : G} (h : ⁅scheme_bound_of_auxiliary_inputs e f s, x⁆ = c • x) {j : ι} (n : j ∉ s) :
+theorem agreeOff {s : Finset ι} {c : ℝ} (hc : c = 2 ∨ c = -2) {x : G} (h : ⁅corootSum e f s, x⁆ = c • x) {j : ι} (n : j ∉ s) :
     ⁅logHeight2 e f j, x⁆ = 0 := F.indicator2 (P := LinearMap.ker (ad (logHeight2 e f j))) (fun i => isStable_eigenspace_of_commute (F.corootSum_lie_coroot_comm s i) c)
   (fun m x a n0 b => by
     have k := eigenvalue_unique n0 (mem_realSpan_adjoin.1 a) (lie_corootSum_eigen b s)
@@ -149,19 +149,19 @@ theorem agreeOff {s : Finset ι} {c : ℝ} (hc : c = 2 ∨ c = -2) {x : G} (h : 
         grind
     exact (b j).trans (by rw [this, zero_smul])) (mem_realSpan_adjoin.2 h)
 
-theorem mono {s t : Finset ι} (h : s ⊆ t) : ev (scheme_bound_of_auxiliary_inputs e f s) 2 ≤ ev (scheme_bound_of_auxiliary_inputs e f t) 2 := fun x hx => mem_realSpan_adjoin.2 (by
-  rw [scheme_bound_of_auxiliary_inputs, ← Finset.sum_sdiff h, add_lie, sum_lie, Finset.sum_eq_zero fun j n =>
+theorem mono {s t : Finset ι} (h : s ⊆ t) : ev (corootSum e f s) 2 ≤ ev (corootSum e f t) 2 := fun x hx => mem_realSpan_adjoin.2 (by
+  rw [corootSum, ← Finset.sum_sdiff h, add_lie, sum_lie, Finset.sum_eq_zero fun j n =>
     F.agreeOff (Or.inl rfl) (mem_realSpan_adjoin.1 hx) (Finset.mem_sdiff.1 n).2, zero_add]
   exact mem_realSpan_adjoin.1 hx)
 
-theorem corootSum_diagonalizable (s : Finset ι) : IsDiagonalizable (scheme_bound_of_auxiliary_inputs e f s) := top_le_iff.1 (F.indicator2 (fun _ _ _ => trivial) fun m _ _ _ b =>
+theorem corootSum_diagonalizable (s : Finset ι) : IsDiagonalizable (corootSum e f s) := top_le_iff.1 (F.indicator2 (fun _ _ _ => trivial) fun m _ _ _ b =>
   mem_iSup_of_mem (∑ i ∈ s, m i) (mem_realSpan_adjoin.2 (lie_corootSum_eigen b s)))
 
 theorem diagonal_equalizer_stable {l : ι → ℝ} (lie_sub_eq_zero : ∀ i, 0 < l i) {s : Finset ι} (up : ∀ i ∈ s, ∀ j ∉ s, l j < l i) {W : Submodule ℝ G}
     (st : ∀ i, IsAdInvariant (logHeight2 e f i) W) (hW : ∀ x ∈ W, x ≠ 0 → ∀ c : ℝ, ⁅weightedProductSum e f l, x⁆ = c • x → 0 ≤ c) {z : G} (hz : z ∈ W) :
-    IsAdInvariant z (ev (scheme_bound_of_auxiliary_inputs e f s) 2) := fun u hu => by
+    IsAdInvariant z (ev (corootSum e f s) 2) := fun u hu => by
   rw [← lie_skew, neg_mem_iff]
-  refine F.indicator2 (P := (ev (scheme_bound_of_auxiliary_inputs e f s) 2).comap (ad u)) st (fun m x a n b => ?_) hz
+  refine F.indicator2 (P := (ev (corootSum e f s) 2).comap (ad u)) st (fun m x a n b => ?_) hz
   have k := hW x a n _ (lie_weightedCoroot_eigen b l)
   have k2 : 0 ≤ ∑ i ∈ s, m i := by
     rcases integer_vector_abs_sum_le_two (F.wt m x n b).1 (F.wt m x n b).2 with z | ⟨a, b, σ, τ, s1, s2, -, hSupport33, hFrame7⟩
@@ -191,13 +191,13 @@ theorem IsLatticeClosed.inf_closed {𝓡 : Submodule ℝ G → Prop} (C : IsLatt
 
 theorem Frame2.embed2 {r : ℕ} {e f : Fin r → G} (F : Frame2 e f) {l : Fin r → ℝ} (lie_sub_eq_zero : ∀ i, 0 < l i) (hAnalytic2 : StrictAnti l)
     {𝓡 : Submodule ℝ G → Prop} (C : IsLatticeClosed 𝓡) (R : ∀ c, 𝓡 (ev (Frame2.weightedProductSum e f l) c)) (s : Finset (Fin r)) :
-    𝓡 (ev (Frame2.scheme_bound_of_auxiliary_inputs e f s) 2) := by
+    𝓡 (ev (Frame2.corootSum e f s) 2) := by
   have off : ∀ {i j : Fin r} {c : ℝ} {x : G}, c = 2 ∨ c = -2 → ⁅logHeight2 e f i, x⁆ = c • x →
       ⁅logHeight2 e f j, x⁆ = (if j = i then c else 0) • x := fun {i j c x} hc h => by
     split_ifs with n
     · rwa [n]
     · rw [zero_smul]
-      exact F.agreeOff (s := {i}) hc (by rwa [Frame2.scheme_bound_of_auxiliary_inputs, Finset.sum_singleton]) (by simpa using n)
+      exact F.agreeOff (s := {i}) hc (by rwa [Frame2.corootSum, Finset.sum_singleton]) (by simpa using n)
   have V : ∀ i c, c = 2 ∨ c = -2 → 𝓡 (ev (logHeight2 e f i) c) := fun i => by
     induction i using WellFoundedLT.induction with
     | ind i ih =>
@@ -285,7 +285,7 @@ theorem Frame2.embed2 {r : ℕ} {e f : Fin r → G} (F : Frame2 e f) {l : Fin r 
             rw [hFrame7]; linarith [lie_sub_eq_zero a, lie_sub_eq_zero a']⟩ (mem_realSpan_adjoin.2 (Frame2.lie_weightedCoroot_eigen b l))⟩
     · dsimp only
       split_ifs with q
-      · exact le_trans (by rw [Frame2.scheme_bound_of_auxiliary_inputs, Finset.sum_singleton]) (F.mono (Finset.singleton_subset_iff.2 j.2))
+      · exact le_trans (by rw [Frame2.corootSum, Finset.sum_singleton]) (F.mono (Finset.singleton_subset_iff.2 j.2))
       refine (inf_le_inf_right _ (inf_le_inf (hSupLeKer j) (hSupLeKer k))).trans (F.indicator2 (fun i => ((hKerInvariant i j).inf2 (hKerInvariant i k)).inf2
         (isStable_iSup fun c => isStable_eigenspace_of_commute (F.weightedCoroot_lie_coroot_comm l i) _))
         fun m x a n b => mem_realSpan_adjoin.2 ((Frame2.lie_corootSum_eigen b s).trans ?_))

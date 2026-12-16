@@ -99,7 +99,7 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
     simp only [Function.comp_apply]
     rw [← map_smul, ← value, hR, ← Y.siegelProof.shifted_eq_exp_smul, hW]
     funext b
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate Y.siegelProof, Y.scaled_form_eq]
+    rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate Y.siegelProof, Y.scaled_form_eq]
     rfl
   have ne (z) : W (F z) ≠ 0 := (congrFun comp z).symm.trans_ne (E.ne_zero z)
   have compact : ∃ C, IsCompact C ∧ C ⊆ Set.univ ∧ ∀ z ∈ Set.univ, ∃ w ∈ C, ∃ c : ℂ, F z = c • F w := by

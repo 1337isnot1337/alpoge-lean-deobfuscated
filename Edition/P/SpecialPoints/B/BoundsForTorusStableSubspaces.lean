@@ -19,9 +19,9 @@ theorem centralizer_eq_of_self_centralizing (a : ∀ a, a ∈ 𝔱 ↔ ∀ b ∈
   simp only [mem_iInf, LinearMap.mem_ker, mulVecLin_apply]
   exact forall₂_congr fun b _ => by rw [ad_mul_vec_antisymm, neg_eq_zero]
 
-theorem cast_zero2 : criterion_of_coordinate_denominators (0 : Vec2 D.n ℚ) = 0 := funext fun _ => Rat.cast_zero
-theorem auxWidth (x y : Vec2 D.n ℚ) : criterion_of_coordinate_denominators (x + y) = criterion_of_coordinate_denominators x + criterion_of_coordinate_denominators y := funext fun _ => Rat.cast_add _ _
-theorem cast_smul (t : ℚ) (x : Vec2 D.n ℚ) : criterion_of_coordinate_denominators (t • x) = (t : ℂ) • criterion_of_coordinate_denominators x := funext fun _ => Rat.cast_mul _ _
+theorem cast_zero2 : ratVecToComplex (0 : Vec2 D.n ℚ) = 0 := funext fun _ => Rat.cast_zero
+theorem auxWidth (x y : Vec2 D.n ℚ) : ratVecToComplex (x + y) = ratVecToComplex x + ratVecToComplex y := funext fun _ => Rat.cast_add _ _
+theorem cast_smul (t : ℚ) (x : Vec2 D.n ℚ) : ratVecToComplex (t • x) = (t : ℂ) • ratVecToComplex x := funext fun _ => Rat.cast_mul _ _
 theorem complex_span_le_bounded_span (h : hasBoundedSpanningSet R U) : degreeBlock U ≤ span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x} := degreeBlock_le_iff2.2 fun u m => by
   replace m := h m
   induction m using span_induction with
@@ -35,7 +35,7 @@ theorem degreeBlock_mono {V : RationalSubspace D.n} (h : U ≤ V) : degreeBlock 
 theorem joinedRays (r : EigenvectorHeightBound F) (sl : BoxRow R D.L) (b : normProduct.IsAdaptedSelfCentralizingSubspace D c 𝔱) (hSignSq : hasBoundedSpanningSet R 𝔱) {x : Vec2 D.n ℂ} (n : x ∉ degreeBlock 𝔱)
     (e : ∀ h ∈ degreeBlock 𝔱, ∃ l : ℂ, ad D.L ℂ h *ᵥ x = l • x) : ∃ s : ℂ, s ≠ 0 ∧ IsIrreducibleClosed (F R) (s • x) := by
   choose! l hl using e
-  exact (r D R 𝔱 c (fun t => l (criterion_of_coordinate_denominators t)) x ⊤ sl b.1 (centralizer_eq_of_self_centralizing b.2.1) hSignSq n fun t m =>
+  exact (r D R 𝔱 c (fun t => l (ratVecToComplex t)) x ⊤ sl b.1 (centralizer_eq_of_self_centralizing b.2.1) hSignSq n fun t m =>
     ⟨hl _ (cast_mem_complexSpan_iff.2 m), IntermediateField.mem_top⟩).2.imp fun s p => ⟨p.1, p.2.1⟩
 
 theorem bounded_and_finite_subspaces (g : DominatesIterates F G) (r : EigenvectorHeightBound F) (hSignSq : tripleNormLimit F) (b : boundedPointAndTorus R D c 𝔱) :
@@ -66,11 +66,11 @@ theorem bounded_and_finite_subspaces (g : DominatesIterates F G) (r : Eigenvecto
       rw [k'] at k ⊢
       rw [of_not_not fun o => z ((smul_mem_iff _ o).1 k), zero_smul]
     have s1 : hasBoundedSpanningSet (F (F R)) V := (hSignSq D _ V V (sl.mono (self_le_ground g.1 R))).1 (degreeBlock_le_iff2.2 (v1
-      { carrier := {x | criterion_of_coordinate_denominators x ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x}}
+      { carrier := {x | ratVecToComplex x ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x}}
         zero_mem' := by rw [Set.mem_setOf_eq, cast_zero2]; exact zero_mem _
         add_mem' := fun p q => by rw [Set.mem_setOf_eq, auxWidth]; exact add_mem p q
         smul_mem' := fun t _ p => by rw [Set.mem_setOf_eq, cast_smul]; exact smul_mem _ _ p }
-      fun t p x q => show criterion_of_coordinate_denominators (ad D.L ℚ t *ᵥ x) ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x} from mem_of_basis_support_mem β fun j d => by
+      fun t p x q => show ratVecToComplex (ad D.L ℚ t *ᵥ x) ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x} from mem_of_basis_support_mem β fun j d => by
         have n : β j ∉ degreeBlock 𝔱 := fun z => d (by
           rw [rat_cast_ad_mulVec, co β (e ⟨_, cast_mem_complexSpan_iff.2 p⟩), (smul_eq_zero.1 ((e ⟨_, cast_mem_complexSpan_iff.2 p⟩ j).symm.trans
             (bilinear_eq_zero_of_mem a (cast_mem_complexSpan_iff.2 p) z))).resolve_right (β.ne_zero j), zero_mul])

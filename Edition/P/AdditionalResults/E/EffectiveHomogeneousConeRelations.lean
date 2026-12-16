@@ -19,7 +19,7 @@ import P.AdditionalResults.C.ConeProjectionMinimalRelations
 namespace Model4.H
 
 open NumberField AbelianVarietyArithmetic Hypotheses Matrix Complex
-open Transcendence.K (V LayeredIndex CellAssignment thetaChar translateWitt point2 localShiftPoint sym remaining_condition Cone mul_vec_eq_of_cm_fixed_torsion ex IsHolomorphicAtIdentity)
+open Transcendence.K (V LayeredIndex CellAssignment thetaChar translateWitt point2 localShiftPoint sym remaining_condition Cone scaledTranslatedThetaChar ex IsHolomorphicAtIdentity)
 section
 open MvPolynomial
 variable {E ι κ : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] [Fintype ι]

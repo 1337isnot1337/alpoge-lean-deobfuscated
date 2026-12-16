@@ -35,7 +35,7 @@ private theorem smul_extended_rep_linear_combo2 {p : ℕ} [Fact p.Prime] {W : Re
 
 theorem orbit_frame_base_of_renaming : OrbitFrameBaseLaw := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE
-  unfold orbitFrameCombination Scheme2.trivial_of_quartic_vanish
+  unfold orbitFrameCombination Scheme2.primePowerCombination
   rw [PrimeCoordinates.smul_finset_box_sum]
   refine PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   rw [PrimeCoordinates.smul_finset_box_sum]

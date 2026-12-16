@@ -20,14 +20,14 @@ structure SubmoduleReindexing (g : ActionDatum) where
   c : ℂ
   R : ℝ
   β : ℂ → Point3 g
-def SubmoduleReindexing.bounded_descent_of_flatness (a : SubmoduleReindexing g) : Prop := 0 < a.R ∧ AnalyticOnNhd ℂ a.β (ball a.c a.R) ∧ Set.MapsTo a.β (ball a.c a.R) g.X
+def SubmoduleReindexing.IsAnalyticDisc (a : SubmoduleReindexing g) : Prop := 0 < a.R ∧ AnalyticOnNhd ℂ a.β (ball a.c a.R) ∧ Set.MapsTo a.β (ball a.c a.R) g.X
 def SubmoduleReindexing.modularAction (γ : SubFamily g) (a : SubmoduleReindexing g) : SubmoduleReindexing g := ⟨a.c, a.R, act5 γ ∘ a.β⟩
-def IntegralAdjoints (a b : SubmoduleReindexing g) : Prop := a.bounded_descent_of_flatness ∧ b.bounded_descent_of_flatness ∧ ‖a.c - b.c‖ ≤ min a.R b.R / 10 ∧ |a.R - b.R| ≤ ‖a.c - b.c‖ ∧
+def IntegralAdjoints (a b : SubmoduleReindexing g) : Prop := a.IsAnalyticDisc ∧ b.IsAnalyticDisc ∧ ‖a.c - b.c‖ ≤ min a.R b.R / 10 ∧ |a.R - b.R| ≤ ‖a.c - b.c‖ ∧
   Set.EqOn a.β b.β (ball a.c a.R ∩ ball b.c b.R)
 def AnalyticDiscChainCover : Prop := ∃ C : ℕ, ∀ (g : ActionDatum) (d e : Type) [Fintype d] [Fintype e] (h Δ : MvPolynomial d ℂ) (S : Set (ParameterFiberPair g d e))
   (Γ : Subgroup (SubFamily g)) (b o : d → ℂ) (ρ Y : ℝ), IsEquivariantSheetCover h S Γ → IsPreconnected S → (∀ o, eval o Δ ≠ 0 → IsMaximalFiber h b o) → eval o Δ ≠ 0 →
   (hPrimeCase h b o).Finite → (hPrimeCase h b o).Nonempty → IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ →
-  IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) → ∃ (a : SubmoduleReindexing g) (k : ℕ), a.bounded_descent_of_flatness ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
+  IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) → ∃ (a : SubmoduleReindexing g) (k : ℕ), a.IsAnalyticDisc ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
     (∀ t ∈ ball (0 : ℂ) a.R, ∃ ξ, (b + t • o, (a.β t, ξ)) ∈ S) ∧ Submonoid.closure {γ : Γ | RelChain IntegralAdjoints k a (a.modularAction γ.1)} = ⊤ ∧
     ∀ q, (b, q) ∈ S → ∃ γ ∈ Γ, ∃ a', RelChain IntegralAdjoints k a a' ∧ a'.β a'.c = act5 γ q.1
 def algebraicPeriodicity : Prop := ∀ (g : ActionDatum) (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial (Option d) ℂ) (S : Set (ParameterFiberPair g (Option d) e))
@@ -106,11 +106,11 @@ structure TaggedIndex (c₀ : ℕ) (R : pairConsistencyIndicator D g) (Γ : Subg
   two : 2 ≤ Y
   weightedColumnBlocks : StructuralData (taggedConsistencyRows R Γ) 𝒯
   gen : Submonoid.closure A = ⊤
-  base : a.bounded_descent_of_flatness ∧ a.c = 0 ∧ Real.exp (-Y) ≤ a.R ∧ ∀ t ∈ ball (0 : ℂ) a.R, (R.pt · (a.β t)) ∈ 𝒯
+  base : a.IsAnalyticDisc ∧ a.c = 0 ∧ Real.exp (-Y) ≤ a.R ∧ ∀ t ∈ ball (0 : ℂ) a.R, (R.pt · (a.β t)) ∈ 𝒯
   ch : ∃ k : ℕ, (k : ℝ) ≤ Y ∧ ∀ γ ∈ A, RelChain IntegralAdjoints k a (a.modularAction γ.1)
   exists_scheme_bound_of_orthogonality : ∀ m Q : ℕ, 0 < Q → m ≤ Q → (m : ℝ) / Q < a.R → ∃ N, D.KernelTestBounds (R.pt false (a.β (m / Q))) N ∧ (N : ℝ) ≤ (Y + Real.log Q) ^ c₀
-def BoundedFrobeniusPrime : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) k (a : SubmoduleReindexing g), a.bounded_descent_of_flatness →
-  (∀ b, RelChain IntegralAdjoints k a b → b.bounded_descent_of_flatness ∧ ∀ t ∈ closedBall b.c (b.R / 2), ∀ j, Eqv D (2 ^ (c * (k + 1))) (R.pt j (a.β a.c)) (R.pt j (b.β t))) ∧
+def BoundedFrobeniusPrime : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) k (a : SubmoduleReindexing g), a.IsAnalyticDisc →
+  (∀ b, RelChain IntegralAdjoints k a b → b.IsAnalyticDisc ∧ ∀ t ∈ closedBall b.c (b.R / 2), ∀ j, Eqv D (2 ^ (c * (k + 1))) (R.pt j (a.β a.c)) (R.pt j (b.β t))) ∧
   ∀ (Γ : Subgroup (SubFamily g)) (A : Set Γ) m γ, (∀ δ ∈ A, RelChain IntegralAdjoints k a (a.modularAction δ.1)) → IsShortProduct A m γ → RelChain IntegralAdjoints (m * (k + 1) + 1) a (a.modularAction γ.1)
 def boundedPrimeChain : Prop := AnalyticDiscDistortionBound → heightComparison3 → BoundedFrobeniusPrime
 def MainReduction3 : Prop := ∀ (D : Datum2) c₀, ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) Γ 𝒯 A a (Y : ℝ), TaggedIndex c₀ R Γ 𝒯 A a Y →

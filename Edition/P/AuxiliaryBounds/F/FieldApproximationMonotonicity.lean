@@ -99,10 +99,10 @@ theorem Setup2.has_of_integer_lift_approx {w : Setup2 L} {ω : PrimeWeights2} {S
     obtain ⟨I, hI⟩ := Loc.comp hX.1 fun v => v α
     exact ⟨I, fun o o' ho => by
       have h' : X α o = X α o' := hI ho
-      show lift2 (w.right_independent_of_basis_change β) (X α o) = lift2 (w.right_independent_of_basis_change β) (X α o')
+      show lift2 (w.galoisConjugateBasis β) (X α o) = lift2 (w.galoisConjugateBasis β) (X α o')
       rw [h']⟩
   have key := Setup2.HasWeightedApprox.move hst hω hV h g
-  have e : (fun α o => lift2 (w.right_independent_of_basis_change β) (X' α o)) = fun α => rename2 g (w.galoisIntegerLift β (X α)) := by
+  have e : (fun α o => lift2 (w.galoisConjugateBasis β) (X' α o)) = fun α => rename2 g (w.galoisIntegerLift β (X α)) := by
     funext α
     have hx : X' α = fun o => (rename2 g fun o α => X α o) o α := by rw [hg]
     rw [hx]

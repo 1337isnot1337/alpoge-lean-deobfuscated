@@ -52,7 +52,7 @@ theorem inj (hy : y ∈ D.X) (h : D.pm y *ᵥ ξ = ξ) (z : ∀ v, LaurentPoly y
     dotProduct_zero] at a2
   rw [dotProduct_comm]
   exact (mul_eq_zero.1 a2.symm).resolve_left I_ne_zero
-theorem change_support_weight_bound (idealUnit : N.domainAutomorphismProperties) (hx : x ∈ D.X) (h : D.pm x *ᵥ ξ = ξ) (t : D.shift_invariant_of_le ξ x y) :
+theorem change_support_weight_bound (idealUnit : N.domainAutomorphismProperties) (hx : x ∈ D.X) (h : D.pm x *ᵥ ξ = ξ) (t : D.IsAdjointDomainShift ξ x y) :
     (∀ v, LaurentPoly x I v → LaurentPoly y I (D.e2 ξ *ᵥ v)) ∧ ∀ u, LaurentPoly y I u → LaurentPoly x I (D.e2 (-ξ) *ᵥ u) := by
   have w := eigen_neg_I_of_negative_proj_fixed hx h
   have ww : LaurentPoly y I (permutationTags y - D.e2 ξ *ᵥ permutationTags x) := t.2 ▸ proj_mulVec_eigen_I t.1 _
@@ -117,9 +117,9 @@ theorem analytic_charts_of_domain_properties (overflow_le_bucket_capacity : F.Sp
     module
   let q : Option (Fin (D.hFinMod U x)) × Option (Fin (D.hFinMod U x)) → SquareMatrix D.n ℂ := fun a => a.1.elim (a.2.elim (D.bracket2 x) fun _ => 0)
     fun i => a.2.elim (ad D.L ℂ (b i) * D.bracket2 x) fun j => (2 : ℂ)⁻¹ • (ad D.L ℂ (b i) * ad D.L ℂ (b j) * D.bracket2 x)
-  have eq : ∀ z, G.quadratic_limit_of_bounded_defect q z = D.e2 (b.equivFun.symm z).1 * D.bracket2 x := fun z => by
+  have eq : ∀ z, G.quadraticCombination q z = D.e2 (b.equivFun.symm z).1 * D.bracket2 x := fun z => by
     rw [Module.Basis.equivFun_symm_apply, Submodule.coe_sum, Datum2.e2, L.ad_sum, sq, Finset.sum_mul_sum]
-    simp only [G.quadratic_limit_of_bounded_defect, q, Fintype.sum_prod_type, Fintype.sum_option, Option.elim, one_mul, mul_one, one_smul, smul_zero,
+    simp only [G.quadraticCombination, q, Fintype.sum_prod_type, Fintype.sum_option, Option.elim, one_mul, mul_one, one_smul, smul_zero,
       Finset.sum_const_zero, add_zero, Finset.sum_add_distrib, Submodule.coe_smul, ad_smul, smul_mul_smul_comm, add_mul,
       Finset.sum_mul, Finset.smul_sum, add_assoc]
     simp only [smul_mul_assoc, smul_smul, mul_comm (2 : ℂ)⁻¹, zero_add]

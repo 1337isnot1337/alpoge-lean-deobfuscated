@@ -52,8 +52,8 @@ theorem map_variable_basis_direction (f : S →+* S') (j : Fin s) :
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem minor_map2 (f : S →+* S') (c : γ → S) (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep (f ∘ c) (f ∘ t) (f ϑ) I = f (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I) := by
-  unfold ScaledEmbedding.exists_eval_det_ne_zero_of_indep
+    𝒮.logDerivMinor (f ∘ c) (f ∘ t) (f ϑ) I = f (𝒮.logDerivMinor c t ϑ I) := by
+  unfold ScaledEmbedding.logDerivMinor
   rw [RingHom.map_det]
   congr 1
   ext j i
@@ -135,7 +135,7 @@ private theorem log_deriv_eq_add_vec_mul [DecidableEq γ] {c : γ → S} {t : Fi
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem exists_jacobian_solution [DecidableEq γ] {c : γ → S} {t : Fin s → S} {ϑ : S} {I : Fin s → σ ⊕ Fin r}
-    (hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0) (w : γ → S) : ∃ y : Fin s → S, ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim w y) (I j) = 0 := by
+    (hI : 𝒮.logDerivMinor c t ϑ I ≠ 0) (w : γ → S) : ∃ y : Fin s → S, ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim w y) (I j) = 0 := by
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) (I i)
   have hM : IsUnit M.det := isUnit_iff_ne_zero.2 hI
   set a : Fin s → S := fun i => 𝒮.logDeriv4 c t ϑ (Sum.elim w 0) (I i)
@@ -147,7 +147,7 @@ theorem exists_jacobian_solution [DecidableEq γ] {c : γ → S} {t : Fin s → 
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem tangent_solution_unique_of_minor_ne_zero [DecidableEq γ] {c : γ → S} {t : Fin s → S} {ϑ : S} {I : Fin s → σ ⊕ Fin r}
-    (hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0) (w : γ → S) {y₁ y₂ : Fin s → S}
+    (hI : 𝒮.logDerivMinor c t ϑ I ≠ 0) (w : γ → S) {y₁ y₂ : Fin s → S}
     (h₁ : ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim w y₁) (I j) = 0) (h₂ : ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim w y₂) (I j) = 0) :
     y₁ = y₂ := by
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) (I i)

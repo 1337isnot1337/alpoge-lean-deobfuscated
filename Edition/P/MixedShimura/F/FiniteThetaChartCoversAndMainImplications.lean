@@ -62,7 +62,7 @@ theorem finite_chart_cover_of_inputs {level8 : ℕ} :
       simp only [ratioCoords2, Option.elim, F.embed2, hCoUp]
     have hNonzero : ∀ v ∈ U.Ω, ∀ j, up j ∈ 𝒰 → co M (sym v) j ≠ 0 := fun v hWitness j hj =>
       hCoUp _ _ ▸ Finset.prod_ne_zero_iff.1 ((hO v).1 hWitness).2 _ hj
-    have hNeZero : ∀ v ∈ U.Ω, bound_of_combined_polynomial_families M (tau2 (sym v)) θ ≠ 0 := fun v hWitness => co_none M _ θ ▸ hNonzero v hWitness _ hθ
+    have hNeZero : ∀ v ∈ U.Ω, thetaConstantAtLevel M (tau2 (sym v)) θ ≠ 0 := fun v hWitness => co_none M _ θ ▸ hNonzero v hWitness _ hθ
     obtain ⟨P, hP⟩ := hDataZ ⟨v1, (hO _).2 hv1.1⟩
     have hMP := hM' P (fun p => up (f p)) hP ⟨v1, (hO _).2 hv1.1, by simpa only [hxr] using hv1.2.2⟩
     have hInvTheta := hinv _ hθ
@@ -73,7 +73,7 @@ theorem finite_chart_cover_of_inputs {level8 : ℕ} :
         refine Fin.addCases (fun b => ?_) (fun i => ?_) b
         · refine Fin.addCases (fun j => ?_) (fun j => ?_) a
           · have h1 := hMSpec _ ((hH _).1 (hpure _ ((hCommonInput g fun i => ((y b i : ℕ) : ℚ) / M).2 j)))
-            have h2 : ∀ v : Point3 (g + r), sym (projective_chart_result_of_embedding (tau2 (sym v))) = tau2 (sym v) := fun v =>
+            have h2 : ∀ v : Point3 (g + r), sym (upperTriangularCoords (tau2 (sym v))) = tau2 (sym v) := fun v =>
               sym_unsym_of_transpose_eq (by rw [tau2, transpose_submatrix, sym_transpose2])
             simp only [h2, Rat.cast_div, Rat.cast_natCast] at h1
             simp only [mappedPoly, of_apply, Fin.addCases_left, ← co_none, div_eq_mul_inv (thetaGradient _ _ _)]
@@ -127,8 +127,8 @@ theorem finite_chart_cover_of_inputs {level8 : ℕ} :
   obtain ⟨𝒰, hCover32, h𝒰⟩ := exists_support_of_adapted ((blockSumEmbedding g r _ c' hcSpec hG').off _ hWitness)
   obtain ⟨f, hf⟩ := (hom_isSaturated_mono g r M c 𝒯 hG).1 c₀ v hWitness h0
   choose k hk using ((blockSumEmbedding g r M c 𝒯 hG).off _ hWitness).2
-  have h2 : sym (projective_chart_result_of_embedding (tau2 (sym v))) = tau2 (sym v) := sym_unsym_of_transpose_eq hWitness.2.1
-  obtain ⟨y, hy⟩ := (hLevelProps g M hM hTwoDvdM).1 (projective_chart_result_of_embedding (tau2 (sym v))) (by show sym _ ∈ siegelProof g; rw [h2]; exact hWitness.2)
+  have h2 : sym (upperTriangularCoords (tau2 (sym v))) = tau2 (sym v) := sym_unsym_of_transpose_eq hWitness.2.1
+  obtain ⟨y, hy⟩ := (hLevelProps g M hM hTwoDvdM).1 (upperTriangularCoords (tau2 (sym v))) (by show sym _ ∈ siegelProof g; rw [h2]; exact hWitness.2)
   rw [h2] at hy
   have hOk2 : Ok (𝒰, f, k none, y, fun i => k (some ⟨(i, i), le_rfl⟩)) v :=
     ⟨⟨hCover32, (h𝒰 _).2 (by rwa [hCoUp]), (h𝒰 _).2 (by rw [hCoUp]; exact hk none)⟩,
@@ -157,8 +157,8 @@ theorem transcendence_lower_bound_of_inputs {level8 : ℕ} :
   refine fun M ⟨hM, hd⟩ r T c₀ ⟨hTSpec, hs⟩ ⟨t1, htSpec, hNonzero⟩ h0 => ?_
   obtain ⟨L, -, -, 𝒞, -, hcov⟩ := hGood15 M hM hd r c₀
   have hz : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (projective_chart_result_of_embedding (T t)) = T t := fun t ht => sym_unsym_of_transpose_eq (hs t ht).1
-  set α : ℂ → Point3 (g + r) := fun t => projective_chart_result_of_embedding (T t) with hα
+  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (upperTriangularCoords (T t)) = T t := fun t ht => sym_unsym_of_transpose_eq (hs t ht).1
+  set α : ℂ → Point3 (g + r) := fun t => upperTriangularCoords (T t) with hα
   have hSymAlphaMem : ∀ t ∈ ball (0 : ℂ) 1, sym (α t) ∈ siegelBlockMatrices g r := fun t ht => by rw [hsym t ht]; exact hs t ht
   have han : AnalyticOnNhd ℂ α (ball 0 1) := fun t ht =>
     analyticAt_pi_iff.2 fun p => (hTSpec p.1).analyticOnNhd isOpen_ball t ht
@@ -283,7 +283,7 @@ theorem subvariety_monodromy_of_inputs {level8 : ℕ} :
     have := (cl g r M c 𝒯 hG 𝔭 T1 (hpSpec T1 (hWs _ hTMemW)).1).2.2.2 x (adapted_of_nonvanishing_product hCover32 hx0)
     rw [(hpSpec T1 (hWs _ hTMemW)).2.1] at this
     exact this hrel) W hW ⟨T1, hTMemW, hWs _ hTMemW, Finset.prod_ne_zero_iff.2 fun k hk => (h𝒰 k).1 hk⟩
-  have hMemAndCoord : ∀ T ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰, projective_chart_result_of_embedding T ∈ U.Ω ∧ U.x (projective_chart_result_of_embedding T) = ratioCoords2 (co M) (none, c₀) 𝒰 T := fun T h => by
+  have hMemAndCoord : ∀ T ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰, upperTriangularCoords T ∈ U.Ω ∧ U.x (upperTriangularCoords T) = ratioCoords2 (co M) (none, c₀) 𝒰 T := fun T h => by
     rw [hPos22, hx, Set.mem_preimage]
     simp only [sym_unsym_of_transpose_eq h.1.1]
     exact ⟨h, trivial⟩
@@ -372,7 +372,7 @@ theorem lower_bound_and_monodromy {level8 : ℕ} (r : JetIndex) (e : Ext) (go : 
   have hHeightAux7 : InvariantSelfAdjointProjection := r.hHeightAux7 hUniform13 hHT hTripleNormLimit
   have hHeightStep : InvariantCenterExists := r.hHeightStep e.hUnitNondegenerate e.hJ1 e.hJLeCube e.hLambdaPowLeJ hPGrading hStep52 hLimitInput2 hHeightAux7
   have hCore12 : TorsionPoints2 := r.hCore12
-  have hD0 : D_one_pos := r.hD0 hCore12 hSmallHeight hOrbitBase2 hJAux8 hHeightStep
+  have hD0 : CoordinateAlgebraTraceOrthogonality := r.hD0 hCore12 hSmallHeight hOrbitBase2 hJAux8 hHeightStep
   have hAuxBase : DifferenceSpanStable := r.hAuxBase hLimitInput2 hHeightMain
   have hOneLeW4 : hWLe3 := r.hOneLeW4 hSmallHeight hAnalytic23 hOrbitBase2 hJAux8 hHeightStep hD0 hAuxBase
   have hBlockBase : HarmonicRealPartSublinear := r.hBlockBase e.hBlockInput

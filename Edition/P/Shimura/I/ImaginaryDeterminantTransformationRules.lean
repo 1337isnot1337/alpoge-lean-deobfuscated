@@ -27,7 +27,7 @@ theorem imag_det_action_factor (H : FiniteCoords) {γ : SubFamily (g + r)} (a : 
     simpa [low, Pi.single_apply, apply_ite (Int.cast : ℤ → ℂ)] using this
 theorem norm_bound_of_weighted_square_bound (H : FiniteCoords) (G : MixedShimura2.Good g M c 𝒯) {f : CoordinateFamily (g + r) → ℂ} {m : MixedShimura2.ReducedFourVertexData r ℚ} {e : ℕ} {K : ℝ} (K0 : 0 ≤ K)
     (h : ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ^ 2 * detImTau T ^ e ≤ K * ‖traceCharacter m (hSignSq T)‖ ^ 2) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖Siegel2.bound_of_combined_polynomial_families M (tau2 T)‖ ^ (2 * e) * ‖traceCharacter m (hSignSq T)‖ := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖Siegel2.thetaConstantAtLevel M (tau2 T)‖ ^ (2 * e) * ‖traceCharacter m (hSignSq T)‖ := by
   have c0 := G.red.1
   refine growth_bound_of_reduced_bound H G (C := √(K / ((c ^ 2) ^ g) ^ e)) (Real.sqrt_nonneg _) fun γ a T t => ?_
   have x := h _ (H.arithmetic_action_mem a t.1)

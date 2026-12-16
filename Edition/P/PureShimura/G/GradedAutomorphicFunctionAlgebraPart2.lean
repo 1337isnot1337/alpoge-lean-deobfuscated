@@ -222,8 +222,8 @@ theorem isAnalyticallyIrreducible_of_bounds (h5 : F.SpecialLieStructure) (D : Da
   have hTopY : D.TorsionMatrixCompatibility ⊤ D.y₀ := ⟨hy0, fun _ _ _ _ => Submodule.mem_top, fun _ _ => by
     rw [reduceInteger_top]; exact Submodule.mem_top⟩
   have h := (h5 D ⊤ D.y₀ hTopY).2.2.2.2.2.2.2.1
-  have ws : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X := by
-    ext y; simp [Datum2.scheme_bound_of_auxiliary_inputs, reduceInteger_top]
+  have ws : D.subspaceSlice ⊤ D.y₀ = D.X := by
+    ext y; simp [Datum2.subspaceSlice, reduceInteger_top]
   rwa [ws] at h
 
 theorem mem_weightSpan_iff {Γ : Subgroup (IntGL D.n)} {k : ℕ} {r : ModularFunctionAlgebra D M w} :

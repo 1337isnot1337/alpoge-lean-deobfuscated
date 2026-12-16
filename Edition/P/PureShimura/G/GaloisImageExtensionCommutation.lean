@@ -31,11 +31,11 @@ theorem integralAut_mem_variation_traced (a : hHeightAux4 D₀.L g) (b : Commute
   ⟨u, ⟨p, p.1, q ▸ uniformizationHoms_iff_mem.1 b⟩, q⟩
 theorem extension_commutes_with_torus_matrix (size2 : LogarithmExistence) (t1 : StabilizerFixesCentralizerModLevel) (x : CentralizerExtensionData ι) {𝔱} (a : D₀.IsAdmissibleExtension 𝔱 y) (c : D₀.lieCenter 𝔱 = 𝔱) {t : SquareMatrix D.n ℚ} (h : harm D.L t)
     (f : ∀ a ∈ 𝔱, t *ᵥ ι *ᵥ a = ι *ᵥ a) (n : ∀ u, absoluteGaloisGroup C k y u → sameValueAt (l ^ 2) (u (l ^ 2)) 1) (m : g ∈ hImageMem4 l C k y) :
-    Commute (x.ex _ g) (proj_mul_centralizer_eq_mul_proj t) := by
+    Commute (x.ex _ g) (toPadicSquareMatrix t) := by
   obtain ⟨b, p, q⟩ := exists_semisimple_generator_of_galois_image size2 n m
   have u := mem_span_centralizer_of_ad_zero (U := 𝔱) (y := b) fun s v => LT.A.K.ad_swap_eq_zero (ad_mulVec_eq_zero_of_fixed3 p (padicGaloisImage_fixes_subspace t1 m (operatorModel_of_centralizer_fixed c a.2.2) v))
   rw [c] at u
-  have e : proj_mul_centralizer_eq_mul_proj t *ᵥ hqMem3 ℚ_[l] ι *ᵥ b = hqMem3 ℚ_[l] ι *ᵥ b := (Submodule.span_le (p := LinearMap.eqLocus ((hqMem3 ℚ_[l] t).mulVecLin ∘ₗ
+  have e : toPadicSquareMatrix t *ᵥ hqMem3 ℚ_[l] ι *ᵥ b = hqMem3 ℚ_[l] ι *ᵥ b := (Submodule.span_le (p := LinearMap.eqLocus ((hqMem3 ℚ_[l] t).mulVecLin ∘ₗ
     (hqMem3 ℚ_[l] ι).mulVecLin) (hqMem3 ℚ_[l] ι).mulVecLin)).2 (Set.image_subset_iff.2 fun s v => show hqMem3 ℚ_[l] t *ᵥ hqMem3 ℚ_[l] ι *ᵥ padicVal _ s = hqMem3 ℚ_[l] ι *ᵥ padicVal _ s by
       rw [ratCastMatrix_mulVec, ratCastMatrix_mulVec, f s v]) u
   exact (Algebra.commute_of_mem_adjoin_singleton_of_commute (x.ex_mem_adjoin_ad q) ((isAut_map_ringHom (Rat.castHom ℚ_[l]) h _).trans
@@ -65,7 +65,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
   obtain ⟨W', -, rfl⟩ := exists_unit_of_integralAut hCompat
   have hExEq : homData.ex _ W.1 = W'.1 := homData.ex_eq_exp_value kw.2.2 (uniformizationHoms_iff_mem.1 lw') hPairIndep
   obtain ⟨t, rfl⟩ := hSmul.isUnit
-  rw [show W'.1 * proj_mul_centralizer_eq_mul_proj t.1 * W'.1⁻¹ = (W' * hEAux7.shiftedCoordEval l t * W'⁻¹).1 by rw [← coe_units_inv]; rfl] at hLocalData5 hLocalAux9 fs
+  rw [show W'.1 * toPadicSquareMatrix t.1 * W'.1⁻¹ = (W' * hEAux7.shiftedCoordEval l t * W'⁻¹).1 by rw [← coe_units_inv]; rfl] at hLocalData5 hLocalAux9 fs
   have htMemQ : t ∈ hEAux7.Q D := mem_degreeBlock2 ht (mem_rat_centralizer_iff.2 fun ω u => Matrix.map_injective (Rat.cast_injective (α := ℚ_[l]))
     ((castMatrix_mul6 _ _).trans ((lt ω u).trans (castMatrix_mul6 _ _).symm)))
   have hw : W' ∈ tracedHeight l D.L := ⟨hCompat.1.2, uniformizationHoms_iff_mem.1 lw'⟩
@@ -96,9 +96,9 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
     (p := 𝔥.comap (homData.ex _ g).mulVecLin)).2 fun _ ⟨ω, q, a, m, r⟩ => hSectionAux.ge (Submodule.subset_span ⟨ω, q, _, galoisLieAlgebra_image_stable eq_zero_of_posDef_conj (mono40 hKLeTrans u) a m, by
       have e := uniformizationHoms_iff_mem.1 (padicGaloisImage_commutes_centralizer eq_zero_of_posDef_conj u)
       rw [r, mulVecLin_apply, mulVec_mulVec, mem_filtration_iff2.1 (homData.ex_mem_centralizer e) _ c', ← mulVec_mulVec, mulVec_mulVec _ (homData.ex _ g),
-        uniformizationHoms_iff_mem.2 (homData.ex_mem_centralizer e) ω q, ← mulVec_mulVec, mulVec_mulVec a, show homData.ex ℚ_[l] g * GeometricPointStabilizers.mul_le_shifted_ack_pow (l := l) ι = GeometricPointStabilizers.mul_le_shifted_ack_pow (l := l) ι * g from homData.ex_mul_embedding_eq e, ← mulVec_mulVec]⟩))
+        uniformizationHoms_iff_mem.2 (homData.ex_mem_centralizer e) ω q, ← mulVec_mulVec, mulVec_mulVec a, show homData.ex ℚ_[l] g * GeometricPointStabilizers.toPadicMatrix (l := l) ι = GeometricPointStabilizers.toPadicMatrix (l := l) ι * g from homData.ex_mul_embedding_eq e, ← mulVec_mulVec]⟩))
   have off : ∀ b, ε *ᵥ b = b → ∀ v, ε *ᵥ v = 0 → ad D.L _ b *ᵥ v = 0 := fun b u v z => by rw [← u, ad_endo_mulVec_comm hPlSpec, z, mulVec_zero]
-  have pa : ∀ g ∈ hImageMem4 l (S.C D₀) k' y, homData.ex _ g ∈ adjoin ℚ_[l] (ad D.L ℚ_[l] '' ↑(wt D.L h 0 ⊓ left_combined_of_linear_input D.L 𝔰 ⊔ ⨆ i > 0, wt D.L h i)) :=
+  have pa : ∀ g ∈ hImageMem4 l (S.C D₀) k' y, homData.ex _ g ∈ adjoin ℚ_[l] (ad D.L ℚ_[l] '' ↑(wt D.L h 0 ⊓ lieNormalizer D.L 𝔰 ⊔ ⨆ i > 0, wt D.L h i)) :=
     fun g u => by
       obtain ⟨a, p, q⟩ := exists_semisimple_generator_of_galois_image size2 n1 (mono40 (hK2Le.trans hKPrimeLe) u)
       refine Algebra.adjoin_mono (Set.singleton_subset_iff.2 (Set.mem_image_of_mem _ ?_)) (homData.ex_mem_adjoin_ad q)
@@ -186,7 +186,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
     obtain ⟨v', -, v2⟩ := exists_lift_to_extended_group homData hConjKl
     rw [Units.val_mul, homData.ex_mul hProductMem2.2.2 (mul_mem (mul_mem hInvMem kw) hConjKl).2.2, Units.val_mul, homData.ex_mul (mul_mem hInvMem kw).2.2 hConjKl.2.2,
       Units.val_mul, homData.ex_mul hInvMem.2.2 kw.2.2, hExEq, ← hNuSpec, ← g2, ← v2, ← mul_assoc, ← mul_assoc] at hGammaPrimeSpec
-    have hAdjoinMem : ∀ x ∈ ({g'.1, g'.1⁻¹} : Set _), x ∈ adjoin ℚ_[l] (ad D.L ℚ_[l] '' ↑(wt D.L h 0 ⊓ left_combined_of_linear_input D.L 𝔰 ⊔ ⨆ i > 0, wt D.L h i)) := by
+    have hAdjoinMem : ∀ x ∈ ({g'.1, g'.1⁻¹} : Set _), x ∈ adjoin ℚ_[l] (ad D.L ℚ_[l] '' ↑(wt D.L h 0 ⊓ lieNormalizer D.L 𝔰 ⊔ ⨆ i > 0, wt D.L h i)) := by
       rintro _ (rfl | rfl)
       · exact g2 ▸ pa _ hgInvMem
       · rw [g2, inv_eq_right_inv (homData.exp_mul_exp_neg2 hInvMem.2.2 g.inv_mul)]
@@ -197,7 +197,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
       ((LAdicBoundedSubgroup.lower_iff_norm_le hAuxLe).1 hBetaSpec) dt m0' hJmBound.2 hKappa hGammaLe (ext_iff_mulVec.2 fun v => by
         rw [← mulVec_mulVec, hGammaAux _ (by rw [mulVec_mulVec, hOptionElim, zero_mulVec]), mulVec_mulVec]) (Units.ext hGammaPrimeSpec) hNuMem.2 (by
           rw [hNuSpec, ← homData.ex_one, ← map_sub]; exact (homData.norm_ex_le _).trans hConjMem) g1.2 ⟨g1.1, approxPreserves_of_preserves (g2 ▸ hPreservesH _ hgInvMem)⟩
-      (Units.ext (show Commute v'.1 (proj_mul_centralizer_eq_mul_proj t.1) from v2 ▸ extension_commutes_with_torus_matrix size2 t1 homData hPtThird hPtFourth ht.1 hFiniteType hK2Aux (mono40 hKPrimeLe mv))) ?_, ?_⟩
+      (Units.ext (show Commute v'.1 (toPadicSquareMatrix t.1) from v2 ▸ extension_commutes_with_torus_matrix size2 t1 homData hPtThird hPtFourth ht.1 hFiniteType hK2Aux (mono40 hKPrimeLe mv))) ?_, ?_⟩
     · rintro _ (rfl | rfl)
       · exact (matrix_norm_le_iff (by positivity)).2 fun i i' => (b1 _ (mem_boundedAut_iff.1 g1.1) hAdjoinMem _ s hSymp i i').trans ((le_max_left _ _).trans hs.le)
       · exact (matrix_norm_le_iff (by positivity)).2 fun i i' => (b2 _ (mem_boundedAut_iff.1 g1.1) hAdjoinMem _ s hSymp i i').trans ((le_max_right _ _).trans hs.le)

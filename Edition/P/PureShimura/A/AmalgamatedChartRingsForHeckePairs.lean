@@ -98,14 +98,14 @@ theorem badTail.range_le_and_admissible (reg : GramDeterminantAndGenerationBound
   exact ⟨t.2, polynomial_action_of_commensurator A k o o' (A.exists_ev_ne_zero j) (A.exists_ev_ne_zero j') (fun l => r' (A.ratio_mem_baseChart l)) ⟨mul_pos o.1.1 (pow_pos k.1 2), o.1.2.mul_right _⟩
     (dvd_mul_right _ _) dvd_rfl (z.sub2 i).1 (z.sub2 i).2.1 t.1 t.2⟩
 theorem badTail.ev (g : BoundedRepresentation μ μ' ρ c c' w) (k : IsBoundedIsogeny D D d (α i)) {ε ε'} (h : W.CoordinateFamily y ε) (h' : W.CoordinateFamily (translateWitt (α i) y) ε') : ∃ x : B →+* ℂ,
-    ε = x.comp μ ∧ ε' = x.comp μ' ∧ x w = ω ∧ W.E j' (translateWitt (α i) y) * criterion_of_coordinate_denominators (α i) = c.map x * W.E j y := by
+    ε = x.comp μ ∧ ε' = x.comp μ' ∧ x w = ω ∧ W.E j' (translateWitt (α i) y) * ratMatrixToComplex (α i) = c.map x * W.E j y := by
   have m := h.mem_hom_iff_intertwines
   obtain ⟨c₀, e, q⟩ := (A.hk j j' d _ k).2 y m (r.trans h.le) (r'.trans h'.le)
   obtain ⟨⟨G, u⟩, t, -⟩ := A.fr j' _ _ (h'.upper_companion r')
   obtain ⟨X, t⟩ := exists_right_inverse_of_rank (t G u).1.1
   have n : c₀.det ≠ 0 := fun n => by
-    have : G * c₀ * (W.E j y * criterion_of_coordinate_denominators (α i)⁻¹ * X) = 1 := by
-      rw [← t, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc G, ← q, Matrix.mul_assoc G, Matrix.mul_assoc _ (criterion_of_coordinate_denominators _), ← complexCast_mul,
+    have : G * c₀ * (W.E j y * ratMatrixToComplex (α i)⁻¹ * X) = 1 := by
+      rw [← t, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc G, ← q, Matrix.mul_assoc G, Matrix.mul_assoc _ (ratMatrixToComplex _), ← complexCast_mul,
         rationalAut_mul_inv k, complexCast_one, Matrix.mul_one]
     simpa [n] using congrArg det this
   let entryMatrix : SquareMatrix s.N (W.L y) := of fun a b => ⟨_, (e a b).mem_hom_iff_intertwines⟩
@@ -164,7 +164,7 @@ theorem badTail.exists_translate_pair (z : badTail j j' α ω pr μ μ' ρ c c' 
     (cp : L.Coprime p) {e o α₀} {i : ι} (k : α i ∈ SchemeClass v D L e o α₀) (op : W.PolynomialAction ⊤ M (W.i j) (pr i).range) (ε : (pr i).range →+* ℂ) {x}
     (hx : ε.comp (pr i).rangeRestrict = x) (h : ∀ (a : S) (b : AlgNumbers), a.1 = algebraMap _ _ b → x (μ a) = b)
     (h' : ∀ (a : S') (b : AlgNumbers), a.1 = algebraMap _ _ b → x (μ' a) = b) : ∃ β ∈ SchemeClass v D L e o α₀, ∃ y, W.CoordinateFamily y (x.comp μ) ∧
-      W.CoordinateFamily (translateWitt β y) (x.comp μ') ∧ W.E j' (translateWitt β y) * criterion_of_coordinate_denominators β = c.map x * W.E j y := by
+      W.CoordinateFamily (translateWitt β y) (x.comp μ') ∧ W.E j' (translateWitt β y) * ratMatrixToComplex β = c.map x * W.E j y := by
   obtain ⟨σ, y, t⟩ := (pt D C s K W _ H N A j).1 ⊤ M _ ε (r.le.trans (z.sub2 i).1) op
   have m := t.mem_hom_iff_intertwines
   have m' := translate_mem_domain k.1 m

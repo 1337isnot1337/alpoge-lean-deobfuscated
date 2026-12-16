@@ -44,7 +44,7 @@ abbrev LayeredIndex (n : Type) (m : ℕ) : Type := (n → Fin m) × (n → Fin m
 noncomputable def point2 {m : ℕ} (b : LayeredIndex n m) : V n :=
   (fun i => (b.1 i : ℝ) / m, fun i => (b.2 i : ℝ) / m)
 
-noncomputable def mul_vec_eq_of_cm_fixed_torsion (m : ℕ) (Ω : Matrix n n ℂ) (a : V n) (b : LayeredIndex n m) : ℂ :=
+noncomputable def scaledTranslatedThetaChar (m : ℕ) (Ω : Matrix n n ℂ) (a : V n) (b : LayeredIndex n m) : ℂ :=
   translateWitt 1 (point2 b) (thetaChar Ω) ((m : ℝ) • a)
 
 noncomputable def thetaLevel (m : ℕ) (Ω : Matrix n n ℂ) (z : n → ℂ) (b : LayeredIndex n m) : ℂ :=

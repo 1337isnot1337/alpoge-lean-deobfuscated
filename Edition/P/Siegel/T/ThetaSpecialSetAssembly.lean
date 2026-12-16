@@ -36,7 +36,7 @@ private theorem action_one6 (hL2 : GramDeterminantBounds) (τ : CoordinateFamily
   rw [h1, hq, (h3 τ).1]
 
 private theorem act_image_saturation_eq (hL2 : GramDeterminantBounds) {Γ : Subgroup (SubFamily g)} {δ : SubFamily g} (hδ : δ ∈ Γ)
-    {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) : act2 δ.1 '' relfinrank_bounds_of_orbit_card Γ D = relfinrank_bounds_of_orbit_card Γ D := by
+    {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) : act2 δ.1 '' orbitSet Γ D = orbitSet Γ D := by
   ext x
   constructor
   · rintro ⟨_, ⟨η, hη, y, hy, rfl⟩, rfl⟩
@@ -46,7 +46,7 @@ private theorem act_image_saturation_eq (hL2 : GramDeterminantBounds) {Γ : Subg
     rw [← action_mul10 hL2 _ _ (hD hy), mul_inv_cancel_left]
 
 private theorem saturation_conj_normal (hL2 : GramDeterminantBounds) {Γ : Subgroup (SubFamily g)} (hΓ : Γ.Normal) (γ : SubFamily g)
-    {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) : relfinrank_bounds_of_orbit_card Γ D = act2 γ⁻¹.1 '' relfinrank_bounds_of_orbit_card Γ (act2 γ.1 '' D) := by
+    {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) : orbitSet Γ D = act2 γ⁻¹.1 '' orbitSet Γ (act2 γ.1 '' D) := by
   ext x
   constructor
   · rintro ⟨η, hη, y, hy, rfl⟩
@@ -61,22 +61,22 @@ private theorem saturation_conj_normal (hL2 : GramDeterminantBounds) {Γ : Subgr
 
 private theorem act_image_saturation_coset_eq (hL2 : GramDeterminantBounds) {Γ : Subgroup (SubFamily g)} {ρ ρ' : SubFamily g}
     (h : (QuotientGroup.mk ρ : SubFamily g ⧸ Γ) = QuotientGroup.mk ρ') {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) :
-    act2 ρ.1 '' relfinrank_bounds_of_orbit_card Γ D = act2 ρ'.1 '' relfinrank_bounds_of_orbit_card Γ D := by
+    act2 ρ.1 '' orbitSet Γ D = act2 ρ'.1 '' orbitSet Γ D := by
   have hδ : ρ⁻¹ * ρ' ∈ Γ := QuotientGroup.eq.1 h
-  have hO : relfinrank_bounds_of_orbit_card Γ D ⊆ siegelProof g := by
+  have hO : orbitSet Γ D ⊆ siegelProof g := by
     rintro _ ⟨η, -, y, hy, rfl⟩
     exact action_mem4 hL2 η (hD hy)
-  calc act2 ρ.1 '' relfinrank_bounds_of_orbit_card Γ D = act2 ρ.1 '' (act2 (ρ⁻¹ * ρ').1 '' relfinrank_bounds_of_orbit_card Γ D) := by
+  calc act2 ρ.1 '' orbitSet Γ D = act2 ρ.1 '' (act2 (ρ⁻¹ * ρ').1 '' orbitSet Γ D) := by
         rw [act_image_saturation_eq hL2 hδ hD]
-    _ = act2 (ρ * (ρ⁻¹ * ρ')).1 '' relfinrank_bounds_of_orbit_card Γ D := by
+    _ = act2 (ρ * (ρ⁻¹ * ρ')).1 '' orbitSet Γ D := by
         rw [Set.image_image]
         exact Set.image_congr fun x hx => (action_mul10 hL2 _ _ (hO hx)).symm
-    _ = act2 ρ'.1 '' relfinrank_bounds_of_orbit_card Γ D := by rw [mul_inv_cancel_left]
+    _ = act2 ρ'.1 '' orbitSet Γ D := by rw [mul_inv_cancel_left]
 
 private theorem continuousOn_theta_poly_eval {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
     (hB : Base g M c 𝒯) (P : MvPolynomial (LayeredIndex g M) ℂ) :
-    ContinuousOn (fun τ : CoordinateFamily g => eval (bound_of_combined_polynomial_families M τ) P) (siegelProof g) := by
-  have h : ContinuousOn (fun τ : CoordinateFamily g => bound_of_combined_polynomial_families M τ) (siegelProof g) :=
+    ContinuousOn (fun τ : CoordinateFamily g => eval (thetaConstantAtLevel M τ) P) (siegelProof g) := by
+  have h : ContinuousOn (fun τ : CoordinateFamily g => thetaConstantAtLevel M τ) (siegelProof g) :=
     continuousOn_pi.2 fun i => (hB.holomorphic i).continuousOn
   exact (MvPolynomial.continuous_eval P).comp_continuousOn h
 
@@ -84,28 +84,28 @@ end Siegel2.AnalyticInputs2
 
 open Siegel2 Siegel2.AnalyticInputs2
 
-theorem Siegel2.AnalyticInputs2.theta_special_set_specification : Siegel2.coefficientNorm2 → Siegel2.GramDeterminantBounds → Siegel2.SubvarietyBasicProperties → Siegel2.BlockLieProducts → Siegel2.LieDomainTransportByIsomorphism → Siegel2.SpecialPointCountabilityAndDensity → Siegel2.FiniteCompatibleSubspacesAtLevel → Siegel2.SecondAuxIndex → Siegel2.LieDomainAlgebraicityAndIrreducibility → Siegel2.F.ProductExpansionNormBounds → Siegel2.GaloisTransportOfLieDomains → Siegel2.ten_pow_eight_le_T → Siegel2.LevelThreeSpecialSetDescription → Siegel2.ThetaSpecialSetSpecification := by
+theorem Siegel2.AnalyticInputs2.theta_special_set_specification : Siegel2.coefficientNorm2 → Siegel2.GramDeterminantBounds → Siegel2.SubvarietyBasicProperties → Siegel2.BlockLieProducts → Siegel2.LieDomainTransportByIsomorphism → Siegel2.SpecialPointCountabilityAndDensity → Siegel2.FiniteCompatibleSubspacesAtLevel → Siegel2.SecondAuxIndex → Siegel2.LieDomainAlgebraicityAndIrreducibility → Siegel2.F.ProductExpansionNormBounds → Siegel2.GaloisTransportOfLieDomains → Siegel2.ThetaGaloisTransportAndAlgebraicity → Siegel2.LevelThreeSpecialSetDescription → Siegel2.ThetaSpecialSetSpecification := by
   intro hLBoundAux hL2 _ hLBound hTwelveLe hDominated hBoundG2 hA2 hModular hThree hScaleBound20 hTBound hHeightSplit g M 𝒯 hl hGalois
   obtain ⟨hM, -, c, c', -, hc', hcc, -, hCBound, -, hB⟩ := id hl
   obtain ⟨hstab, hnormal, hNormalAux, hPowNeZero, -, hStabAux, -, -⟩ := hA2 g M 𝒯 hl
   obtain ⟨h1, h2, -, h4⟩ := hL2 g
   have hSubset10 : ∀ 𝔥 : Lie g, domain2 𝔥 ⊆ siegelProof g := fun _ _ hx => hx.1
-  have hSubmodule : ∀ 𝔥 : Lie g, F.idealDefinedOver (bound_of_combined_polynomial_families M) F.AlgNumbers (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥)) := by
+  have hSubmodule : ∀ 𝔥 : Lie g, F.idealDefinedOver (thetaConstantAtLevel M) F.AlgNumbers (orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥)) := by
     intro 𝔥
-    refine (hThree (CoordinateFamily g) (LayeredIndex g M) (siegelProof g) (bound_of_combined_polynomial_families M)).2 F.AlgNumbers _ {x ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥) | IsSpecialPoint x}
+    refine (hThree (CoordinateFamily g) (LayeredIndex g M) (siegelProof g) (thetaConstantAtLevel M)).2 F.AlgNumbers _ {x ∈ orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥) | IsSpecialPoint x}
       (fun x hx => hx.1) (fun x hx => ⟨hPowNeZero x hx.2.1, fun c₀ c => (hTBound g M hM hGalois).2 x hx.2 c₀ c⟩) ?_
     rintro f ⟨k, P, -, -, rfl⟩ hf _ ⟨γ, hγ, τ', hτ', rfl⟩
     obtain ⟨hTauSpec8, hTauMem17, hdom⟩ := (hLBound g τ').1 𝔥 hτ'
     have hDom := hDominated g hTauSpec8 τ' hTauMem17
     rw [hdom] at hDom
     have hact : act2 γ.1 = rationalSymplecticAction (intToRat γ.1) := funext (h1 γ.1)
-    have hcont : ContinuousOn (fun x => eval (bound_of_combined_polynomial_families M (act2 γ.1 x)) P) (siegelProof g) := by
+    have hcont : ContinuousOn (fun x => eval (thetaConstantAtLevel M (act2 γ.1 x)) P) (siegelProof g) := by
       rw [hact]
       exact (Siegel2.AnalyticInputs2.continuousOn_theta_poly_eval hB P).comp ((h4 _ (h2 γ).1).1)
         fun x hx => ((h4 _ (h2 γ).1).2 x hx).1
     have hSubset : {x ∈ domain2 𝔥 | IsSpecialPoint x} ⊆ siegelProof g := fun x hx => hx.1.1
     have hmem := ContinuousWithinAt.mem_closure_image ((hcont τ' (hSubset10 𝔥 hτ')).mono hSubset) hDom
-    have hsub : (fun x => eval (bound_of_combined_polynomial_families M (act2 γ.1 x)) P) '' {x ∈ domain2 𝔥 | IsSpecialPoint x} ⊆ {0} := by
+    have hsub : (fun x => eval (thetaConstantAtLevel M (act2 γ.1 x)) P) '' {x ∈ domain2 𝔥 | IsSpecialPoint x} ⊆ {0} := by
       rintro _ ⟨x, ⟨hx, hNotMem15⟩, rfl⟩
       refine hf (act2 γ.1 x) ⟨⟨γ, hγ, x, hx, rfl⟩, ?_⟩
       rw [hact]
@@ -138,7 +138,7 @@ theorem Siegel2.AnalyticInputs2.theta_special_set_specification : Siegel2.coeffi
     have hc : 0 < c := lt_of_lt_of_le hc' hcc
     have := hNormalAux
     let T : Lie g → SubFamily g ⧸ diagonal_equalizer_stable g M → Set (Set (CoordinateFamily g)) := fun 𝔩 q =>
-      {S | ∃ ρ : SubFamily g, (QuotientGroup.mk ρ : SubFamily g ⧸ diagonal_equalizer_stable g M) = q ∧ S = act2 ρ.1 '' relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔩)}
+      {S | ∃ ρ : SubFamily g, (QuotientGroup.mk ρ : SubFamily g ⧸ diagonal_equalizer_stable g M) = q ∧ S = act2 ρ.1 '' orbitSet (diagonal_equalizer_stable g M) (domain2 𝔩)}
     have hT : ∀ 𝔩 q, (T 𝔩 q).Finite := by
       refine fun 𝔩 q => Set.Subsingleton.finite ?_
       rintro _ ⟨ρ, hρ, rfl⟩ _ ⟨ρ', hRhoEq, rfl⟩

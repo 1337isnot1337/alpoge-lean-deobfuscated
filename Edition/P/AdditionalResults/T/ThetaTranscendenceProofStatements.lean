@@ -11,8 +11,8 @@ namespace ThetaMatrixArithmetic
 open Matrix Complex
 
 def FirstAuxIndex : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ),
-  (∀ y z f, shift_invariant_of_le E y (shift_invariant_of_le E z f) = hIdem4 (logDeriv2 E z y / 2) • shift_invariant_of_le E (y + z) f) ∧
-  (∀ y f, IsHolomorphicAtIdentity E J f → IsHolomorphicAtIdentity E J (shift_invariant_of_le E y f)) ∧
+  (∀ y z f, twistedTranslate E y (twistedTranslate E z f) = hIdem4 (logDeriv2 E z y / 2) • twistedTranslate E (y + z) f) ∧
+  (∀ y f, IsHolomorphicAtIdentity E J f → IsHolomorphicAtIdentity E J (twistedTranslate E y f)) ∧
   ∀ (r : ℕ) (ξ : Fin r → ℂ) (f : Fin r → (ι → ℝ) → ℂ), (∀ i, IsHolomorphicAtIdentity E J (f i)) →
     IsHolomorphicAtIdentity E J fun p => ∑ i, ξ i * f i p
 
@@ -84,15 +84,15 @@ def PointMorphisms : Prop := ∀ (k : IntermediateField ℚ ℂ) [FiniteDimensio
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 def reduce2 (N : ℕ) (a : ι → ℤ) : ι → ZMod (2 * N ^ 2) := fun i => (a i : ZMod (2 * N ^ 2))
 def constrainedValue (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (N : ℕ) (a b : ι → ZMod (2 * N ^ 2)) : ℂ :=
-  shift_invariant_of_le E (survives N fun i => ((a i).val : ℤ)) θ (survives N fun i => ((b i).val : ℤ))
+  twistedTranslate E (survives N fun i => ((a i).val : ℤ)) θ (survives N fun i => ((b i).val : ℤ))
 def absoluteGaloisGroup (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (k : IntermediateField ℚ ℂ)
     (Q : ℕ → Matrix ι ι ℤ → Prop) : Prop :=
   ∀ σ : ℂ ≃+* ℂ, (∀ x ∈ k, σ x = x) → ∀ N, 0 < N → ∃ u, IsGaloisCompatible E θ N σ u ∧ Q N u
 
 def LevelFourPeriodicVectorsFixed : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (ι → ℝ) → ℂ), thetaChar E J θ →
-  (∀ N, 0 < N → ∀ a b, constrainedValue E θ N (reduce2 N a) (reduce2 N b) = shift_invariant_of_le E (survives N a) θ (survives N b)) ∧
+  (∀ N, 0 < N → ∀ a b, constrainedValue E θ N (reduce2 N a) (reduce2 N b) = twistedTranslate E (survives N a) θ (survives N b)) ∧
   (∀ (L : AddSubgroup (ι → ℤ)) (p : ι → ℝ), ∀ a ∈ L, ∃ c : ℂ, ∀ y, Dual E L y →
-    shift_invariant_of_le E y θ (p + augmentedCoords a) = c * shift_invariant_of_le E y θ p) ∧
+    twistedTranslate E y θ (p + augmentedCoords a) = c * twistedTranslate E y θ p) ∧
   ∀ (L : AddSubgroup (ι → ℤ)) (N' : ℕ) (y : ι → ℝ), 0 < N' → (∀ a : ι → ℤ, N' • a ∈ L) → Dual E L y →
     ∃ b, y = survives N' b
 
@@ -118,7 +118,7 @@ def hTwoLeC : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix 
   2 * 2 ^ Fintype.card ι * Module.finrank ℚ k * (Real.log (2 * M ^ Fintype.card ι + 1) + η) + Real.log 3
     < M ^ 2 / (90 * normSq2 E J (augmentedCoords ω)) →
   ∀ n : ℕ, ∃ ξ : Fin _ → ℂ, ξ ≠ 0 ∧ ∀ j : ℤ, ∀ a ∈ L,
-    ∑ i, ξ i * shift_invariant_of_le E (y i) θ (((j : ℝ) / 2 ^ n) • augmentedCoords ω + augmentedCoords a) = 0
+    ∑ i, ξ i * twistedTranslate E (y i) θ (((j : ℝ) / 2 ^ n) • augmentedCoords ω + augmentedCoords a) = 0
 
 def FieldEmbeddingTransfer : Prop := ∀ n : ℕ, ∃ c : ℕ, ∀ (d : ℕ) (η s : ℝ), 0 ≤ η → 0 < s → ∃ M : ℕ, 0 < M ∧
   2 * 2 ^ n * d * (Real.log (2 * M ^ n + 1) + η) + Real.log 3 < M ^ 2 / (90 * s) ∧
@@ -134,7 +134,7 @@ def DiagonalAbsoluteValueEstimates : Prop := ∀ (ι : Type) [Fintype ι] [Decid
 def ValuativeCertificate : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (L : AddSubgroup (ι → ℤ))
   (W : Submodule ℝ (ι → ℝ)) (r : ℕ), Eᵀ = -E → (∃ y, Dual E L y ∧ θ y ≠ 0) →
   (∀ y : Fin r → ι → ℝ, (∀ i, Dual E L (y i)) →
-    ∃ ξ : Fin r → ℂ, ξ ≠ 0 ∧ ∀ x ∈ W, ∑ i, ξ i * shift_invariant_of_le E (y i) θ x = 0) →
+    ∃ ξ : Fin r → ℂ, ξ ≠ 0 ∧ ∀ x ∈ W, ∑ i, ξ i * twistedTranslate E (y i) θ x = 0) →
   ∃ δ : ℕ, 0 < δ ∧ δ < r ∧ ∀ w ∈ W, ∀ w' ∈ W, Dual E L w → Dual E L w' → ∃ z : ℤ, δ * logDeriv2 E w w' = z
 
 def DualPairingDenominatorBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∃ c : ℕ, ∀ (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ)

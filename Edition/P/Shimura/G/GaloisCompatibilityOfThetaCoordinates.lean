@@ -35,7 +35,7 @@ theorem exists_conjugate_and_flip_witness (a : OptimalSubvarietyInputs) (y : Aux
     (projectively_equivalent_trans (projectively_equivalent_symm c0.2.2) h.2.2)
   obtain ⟨γ, g1, w, g2, e⟩ := (𝒟.sep T c1.2.1 _ h.2.1.1).1 h1
   obtain ⟨δ, hDelta, e'⟩ := (hBase.sep p c2.2.1 _ h.2.1.2).1 h2
-  have hTauCoords : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Siegel2.bound_of_combined_polynomial_families M (MixedShimura2.tau2 T) = fun k => MixedShimura2.co M T (none, k) := fun T h => funext fun k =>
+  have hTauCoords : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Siegel2.thetaConstantAtLevel M (MixedShimura2.tau2 T) = fun k => MixedShimura2.co M T (none, k) := fun T h => funext fun k =>
     (((a.b.hB1 g r).1 T h).2.2.2 M (none, k)).2.symm
   have hTauEq : MixedShimura2.tau2 w = MixedShimura2.tau2 T := by
     rw [(((a.l.hMatrixInput g r).2.2 T c1.2.1).2.2.2.2.2 𝔲 𝒟.symm).2.2.2] at g2
@@ -43,7 +43,7 @@ theorem exists_conjugate_and_flip_witness (a : OptimalSubvarietyInputs) (y : Aux
     ext i j
     simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul]
   obtain ⟨v, m1, hVRelation⟩ := exists_conjugacy_trivial_mod_three a.G hg base_ad_cube_mul_vec s1 (τ := MixedShimura2.tau2 x.1) (τ' := MixedShimura2.tau2 x'.1) ⟨hx.1.2, h.2.1.1.2, by
-    refine projectively_equivalent_trans (y := Siegel2.bound_of_combined_polynomial_families M (MixedShimura2.tau2 T)) ?_ ?_
+    refine projectively_equivalent_trans (y := Siegel2.thetaConstantAtLevel M (MixedShimura2.tau2 T)) ?_ ?_
     · rw [hTauCoords _ hx.1, hTauCoords _ c1.2.1]; exact proportional_comp _ c1.2.2
     · rw [← hTauEq, hTauCoords _ g2.1, hTauCoords _ h.2.1.1, e]; exact proportional_comp _ ((((a.b.hMLeB2 g r M c 𝒯 hg).mem γ).1 g1).2 w g2.1)⟩
   obtain ⟨auxWitness, t1, t2⟩ := y.theta_values_galois_transform g _ _ _ B.sum_single_mul_eq

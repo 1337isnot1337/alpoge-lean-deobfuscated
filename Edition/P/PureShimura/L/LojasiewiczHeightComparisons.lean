@@ -37,7 +37,7 @@ theorem norm_half_triangle {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   exact ⟨(congrArg norm (add_sub_cancel_left _ _)).symm.trans_le (norm_sub_le _ _),
     (congrArg norm (add_sub_cancel_right _ _)).symm.trans_le (norm_sub_le _ _)⟩
 theorem vertexProduct (a : D.NilpotentConeData) : ∃ C : ℝ, 0 < C ∧ ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ x ∈ a.K, ∀ y,
-    D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y → ‖t‖ ≤ C * (1 + ‖y‖) ∧ ‖y‖ ≤ C * (1 + ‖t‖) := by
+    D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y → ‖t‖ ≤ C * (1 + ‖y‖) ∧ ‖y‖ ≤ C * (1 + ‖t‖) := by
   obtain ⟨B, hB⟩ := a.rowSchedule
   obtain ⟨K, A, K0, hANonneg11, hK⟩ := linearIndependent_norm_equiv (v := fun j i => (a.N j i : ℝ))
     (by

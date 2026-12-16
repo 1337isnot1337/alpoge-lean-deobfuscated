@@ -70,7 +70,7 @@ lemma ControlTemplate.slot_compression_eq {c : StepIndex → TriBits ⊕ IsPlane
 abbrev LayeredLayout (κ : ℕ) (H StepIndex IsPlaneNorm L P : Type) := StepIndex × (TriBits ⊕ IsPlaneNorm) ⊕ Fin (2 * κ) × H × L ↪ P
 
 variable (e : LayeredLayout κ H StepIndex IsPlaneNorm L P)
-def ControlTemplate.exists_root_of_pow_eq (Θ : P → F) : LaurentPoly :=
+def ControlTemplate.embeddedSlotCompression (Θ : P → F) : LaurentPoly :=
   indicator2 (∀ p, (¬ ∃ a, e a = p) → Θ p = 0) * (indicator2 (AdmissibleFlags κ none fun b k => Θ (e (.inl (b, k)))) *
     T.slotCompression (fun b k => Θ (e (.inl (b, k)))) fun i p => Θ (e (.inr (i, p))))
 def ControlTemplate.branchSpace (v : H) (Θ : P → F) (x : StepIndex → L → F) (w : StepIndex → (Bool × G) × Y → F) : LaurentPoly :=
@@ -78,7 +78,7 @@ def ControlTemplate.branchSpace (v : H) (Θ : P → F) (x : StepIndex → L → 
     ∏ b, T.stepPoly v (Sum.elim (fun k => Θ (e (.inl (b, k)))) (Sum.elim (x b) (w b)))
 
 lemma ControlTemplate.ring (X : StepIndex → H × L → F) :
-    ∑ u : StepIndex → (H × G) × Y → F, ∑ Θ : P → F, T.exists_root_of_pow_eq e Θ *
+    ∑ u : StepIndex → (H × G) × Y → F, ∑ Θ : P → F, T.embeddedSlotCompression e Θ *
       ∏ v, T.branchSpace e v Θ (fun b l => X b (v, l)) (fun b p => u b (incidentEdge2 fl v p.1, p.2)) = T.combinedTensor fl κ none X := by
   classical
   let _ : Val := Val.empty2
@@ -99,7 +99,7 @@ lemma ControlTemplate.ring (X : StepIndex → H × L → F) :
     (Finset.sum_congr rfl fun u _ => Finset.prod_comm).trans
       (sum_prod_pi (X := fun _ : StepIndex => (H × G) × Y → F) fun b w => ∏ v,
         T.stepPoly v (Sum.elim (c b) (Sum.elim (fun l => X b (v, l)) fun p => w (incidentEdge2 fl v p.1, p.2))))
-  have hA : ∀ Θ : P → F, ∑ u : StepIndex → (H × G) × Y → F, T.exists_root_of_pow_eq e Θ *
+  have hA : ∀ Θ : P → F, ∑ u : StepIndex → (H × G) × Y → F, T.embeddedSlotCompression e Θ *
       ∏ v, T.branchSpace e v Θ (fun b l => X b (v, l)) (fun b p => u b (incidentEdge2 fl v p.1, p.2)) =
       indicator2 (∀ p, (¬ ∃ a, e a = p) → Θ p = 0) *
         Ψ (fun b k => Θ (e (.inl (b, k)))) fun i p => Θ (e (.inr (i, p))) := by
@@ -108,7 +108,7 @@ lemma ControlTemplate.ring (X : StepIndex → H × L → F) :
     simp only [ControlTemplate.branchSpace, Finset.prod_mul_distrib, prod_boolIndicator]
     rw [← Finset.mul_sum, hU (fun b k => Θ (e (.inl (b, k)))),
       bool_indicator_congr (hS (fun b => Θ (e (.inl (b, fail))) = 1) fun i p => Θ (e (.inr (i, p))))]
-    simp only [Ψ, ControlTemplate.exists_root_of_pow_eq]
+    simp only [Ψ, ControlTemplate.embeddedSlotCompression]
     ring
   have hD : ∀ c : StepIndex → TriBits ⊕ IsPlaneNorm → F, ∑ sl, Ψ c sl = indicator2 (AdmissibleFlags κ none c) * ∏ b, ∑ u, T.matrixBlock fl (c b) (X b) u := by
     intro c

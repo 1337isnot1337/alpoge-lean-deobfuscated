@@ -21,7 +21,7 @@ variable {N : Type} [SizedIndex N] {Q : PartitionPath N → Prop} {J f : Functio
 namespace PathScheme
 def joinShiftedUnit [DecidableEq ρ] (s : PathScheme N ρ κ) (φ : ℝ) : PathScheme N ρ (κ ⊕ ρ) :=
   ⟨fromCols s.v 1, Sum.elim s.x fun _ => PartitionPath.zeroPath, Sum.elim s.β fun _ => -φ⟩
-def eq_zero_of_zsmul_eq_zero (x : PartitionPath N) (β : ℝ) (x' : PartitionPath N) (β' : ℝ) : PathScheme N Unit Bool :=
+def shiftedPair (x : PartitionPath N) (β : ℝ) (x' : PartitionPath N) (β' : ℝ) : PathScheme N Unit Bool :=
   ⟨of fun _ _ => 1, fun b => if b then x' else x, fun b => if b then β' else β⟩
 
 private def appendDuplicateColumn (s : PathScheme N ρ κ) (i : κ) (x' : PartitionPath N) (β' : ℝ) : PathScheme N ρ (κ ⊕ Unit) :=
@@ -30,8 +30,8 @@ private def appendDuplicateColumn (s : PathScheme N ρ κ) (i : κ) (x' : Partit
 theorem admissible_append_identity [DecidableEq ρ] {s : PathScheme N ρ κ} (hz : Q PartitionPath.zeroPath) (hx : ∀ i, Q (s.x i)) (φ : ℝ) :
     (s.joinShiftedUnit φ).IsStandard Q :=
   ⟨fun i => Sum.rec hx (fun _ => hz) i, fun j => ⟨.inr j, fun j' => by simp [joinShiftedUnit, Matrix.one_apply]⟩⟩
-theorem admissible_weighted_pair {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) : (eq_zero_of_zsmul_eq_zero x β x' β').IsStandard Q :=
-  ⟨fun b => by cases b <;> simp [eq_zero_of_zsmul_eq_zero, hx, hx'], fun _ => ⟨false, fun _ => by simp [eq_zero_of_zsmul_eq_zero]⟩⟩
+theorem admissible_weighted_pair {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) : (shiftedPair x β x' β').IsStandard Q :=
+  ⟨fun b => by cases b <;> simp [shiftedPair, hx, hx'], fun _ => ⟨false, fun _ => by simp [shiftedPair]⟩⟩
 private theorem is_standard_pair {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (ϑ : ℝ) : (pairOfPaths x x' ϑ).IsStandard Q :=
   ⟨fun b => by cases b <;> simp [pairOfPaths, hx, hx'], fun _ => ⟨false, fun _ => by simp [pairOfPaths]⟩⟩
 theorem isStandard_diagonal [DecidableEq ρ] {x : ρ → PartitionPath N} (hx : ∀ j, Q (x j)) (β : ρ → ℝ) : (diagonal x β).IsStandard Q :=
@@ -77,10 +77,10 @@ theorem height_eq_of_reindex {s : PathScheme N ρ κ} {s' : PathScheme N ρ' κ'
       (fun i => by simpa using (hx (c.symm i)).symm) fun i => by simpa using (hβ (c.symm i)).ge)
 
 theorem weighted_pair_eq_tower_add {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
-    f (PathScheme.eq_zero_of_zsmul_eq_zero x β x' β') = f (PathScheme.pairOfPaths x x' (β' - β)) + β := by
-  have e : PathScheme.eq_zero_of_zsmul_eq_zero x β x' β' = (PathScheme.pairOfPaths x x' (β' - β)).withShifts fun i => (PathScheme.pairOfPaths x x' (β' - β)).β i
+    f (PathScheme.shiftedPair x β x' β') = f (PathScheme.pairOfPaths x x' (β' - β)) + β := by
+  have e : PathScheme.shiftedPair x β x' β' = (PathScheme.pairOfPaths x x' (β' - β)).withShifts fun i => (PathScheme.pairOfPaths x x' (β' - β)).β i
       + β := by
-    simp only [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.pairOfPaths, PathScheme.withShifts]
+    simp only [PathScheme.shiftedPair, PathScheme.pairOfPaths, PathScheme.withShifts]
     congr 1
     funext b
     cases b <;> simp
@@ -88,24 +88,24 @@ theorem weighted_pair_eq_tower_add {x x' : PartitionPath N} (hx : Q x) (hx' : Q 
   simp
 
 theorem weighted_pair_comm {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
-    f (PathScheme.eq_zero_of_zsmul_eq_zero x β x' β') = f (PathScheme.eq_zero_of_zsmul_eq_zero x' β' x β) :=
+    f (PathScheme.shiftedPair x β x' β') = f (PathScheme.shiftedPair x' β' x β) :=
   h.height_eq_of_reindex (PathScheme.admissible_weighted_pair hx' hx β' β) (PathScheme.admissible_weighted_pair hx hx' β β') (Equiv.refl Unit)
     (Function.Involutive.toPerm _ Bool.not_not) (fun _ _ => rfl) (fun b => by cases b <;> rfl)
     fun b => by cases b <;> rfl
 
-theorem weighted_pair_self {x : PartitionPath N} (hx : Q x) (β : ℝ) : f (PathScheme.eq_zero_of_zsmul_eq_zero x β x β) = β := by
+theorem weighted_pair_self {x : PartitionPath N} (hx : Q x) (β : ℝ) : f (PathScheme.shiftedPair x β x β) = β := by
   have hd : (PathScheme.diagonal (fun _ : Unit => x) fun _ => β).IsStandard Q := PathScheme.isStandard_diagonal (fun _ => hx) _
   have ht := PathScheme.admissible_weighted_pair hx hx β β
   have hDiagEval : f (PathScheme.diagonal (fun _ : Unit => x) fun _ => β) = β := by rw [h.diag _ _ fun _ => hx]; simp
   refine (le_antisymm ?_ ?_).trans hDiagEval
-  · exact h.height_le_of_column_map hd ht (Equiv.refl Unit) (fun _ => ()) (fun _ _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.diagonal])
-      (fun _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.diagonal]) fun _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.diagonal]
-  · exact h.height_le_of_column_map ht hd (Equiv.refl Unit) (fun _ => false) (fun _ _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.diagonal])
-      (fun _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.diagonal]) fun _ => by simp [PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.diagonal]
+  · exact h.height_le_of_column_map hd ht (Equiv.refl Unit) (fun _ => ()) (fun _ _ => by simp [PathScheme.shiftedPair, PathScheme.diagonal])
+      (fun _ => by simp [PathScheme.shiftedPair, PathScheme.diagonal]) fun _ => by simp [PathScheme.shiftedPair, PathScheme.diagonal]
+  · exact h.height_le_of_column_map ht hd (Equiv.refl Unit) (fun _ => false) (fun _ _ => by simp [PathScheme.shiftedPair, PathScheme.diagonal])
+      (fun _ => by simp [PathScheme.shiftedPair, PathScheme.diagonal]) fun _ => by simp [PathScheme.shiftedPair, PathScheme.diagonal]
 
 theorem height_update_le {s : PathScheme N ρ κ} (hs : s.IsStandard Q) [DecidableEq κ] (i : κ) {x' : PartitionPath N} (hx' : Q x') (β' : ℝ) :
     f ⟨s.v, Function.update s.x i x', Function.update s.β i β'⟩ + s.β i ≤
-      f s + f (PathScheme.eq_zero_of_zsmul_eq_zero (s.x i) (s.β i) x' β') := by
+      f s + f (PathScheme.shiftedPair (s.x i) (s.β i) x' β') := by
   have hS : (s.appendDuplicateColumn i x' β').IsStandard Q :=
     ⟨fun c => Sum.rec hs.1 (fun _ => hx') c, fun j =>
       let ⟨k, hk⟩ := hs.2 j; ⟨.inl k, by simpa [PathScheme.appendDuplicateColumn] using hk⟩⟩
@@ -116,7 +116,7 @@ theorem height_update_le {s : PathScheme N ρ κ} (hs : s.IsStandard Q) [Decidab
     · by_cases hc : c = i <;> simp [hc, hx', hs.1 c]
     all_goals by_cases hk : k = i <;> simp [PathScheme.appendDuplicateColumn, hk]
   set D : PathScheme N Unit Unit := PathScheme.diagonal (fun _ => s.x i) fun _ => s.β i with hD
-  set T := PathScheme.eq_zero_of_zsmul_eq_zero (s.x i) (s.β i) x' β' with hT
+  set T := PathScheme.shiftedPair (s.x i) (s.β i) x' β' with hT
   set u : Matrix Unit (κ ⊕ Unit) ℤ := of fun _ c => Sum.elim (fun _ => 0) (fun _ => 1) c with hu
   set c0 : Matrix ρ Unit ℤ := of fun j _ => s.v j i with hc0
   set q : Matrix (Bool ⊕ κ) (Unit ⊕ (κ ⊕ Unit)) ℤ := of fun a b => Sum.elim
@@ -138,18 +138,18 @@ theorem height_update_le {s : PathScheme N ρ κ} (hs : s.IsStandard Q) [Decidab
       rcases r with r | r <;> rcases b with b | b | b <;>
         simp [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sum_type, hq, hc0, hu, hD, hT,
             PathScheme.directSum, PathScheme.glueWith, PathScheme.diagonal,
-          PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.appendDuplicateColumn]
+          PathScheme.shiftedPair, PathScheme.appendDuplicateColumn]
     · intro a b hab
       rcases a with (⟨⟩ | ⟨⟩) | k <;> rcases b with ⟨⟩ | k' | ⟨⟩ <;>
-        simp [hq, hD, hT, PathScheme.directSum, PathScheme.glueWith, PathScheme.diagonal, PathScheme.eq_zero_of_zsmul_eq_zero, PathScheme.appendDuplicateColumn] at hab ⊢
+        simp [hq, hD, hT, PathScheme.directSum, PathScheme.glueWith, PathScheme.diagonal, PathScheme.shiftedPair, PathScheme.appendDuplicateColumn] at hab ⊢
       all_goals subst hab; simp
   linarith
 
 theorem height_replace_columns_le {s : PathScheme N ρ κ} (hs : s.IsStandard Q) {x' : κ → PartitionPath N} (hx' : ∀ i, Q (x' i)) (β' : κ → ℝ) :
-    f ⟨s.v, x', β'⟩ ≤ f s + ∑ i, (f (PathScheme.eq_zero_of_zsmul_eq_zero (s.x i) (s.β i) (x' i) (β' i)) - s.β i) := by
+    f ⟨s.v, x', β'⟩ ≤ f s + ∑ i, (f (PathScheme.shiftedPair (s.x i) (s.β i) (x' i) (β' i)) - s.β i) := by
   classical
   suffices H : ∀ A : Finset κ, f ⟨s.v, fun i => if i ∈ A then x' i else s.x i,
-      fun i => if i ∈ A then β' i else s.β i⟩ ≤ f s + ∑ i ∈ A, (f (PathScheme.eq_zero_of_zsmul_eq_zero (s.x i) (s.β i) (x' i)
+      fun i => if i ∈ A then β' i else s.β i⟩ ≤ f s + ∑ i ∈ A, (f (PathScheme.shiftedPair (s.x i) (s.β i) (x' i)
           (β' i)) - s.β i) by
     simpa using H Finset.univ
   intro A
@@ -221,12 +221,12 @@ theorem NestedPowerBound.tendsto_append_identity_height [Fintype ρ] [DecidableE
     intro φ
     have hr := hf.additionLawsExistIff.height_replace_columns_le hDStandard (x' := Sum.elim s.x fun _ => PartitionPath.zeroPath)
       (fun c => Sum.rec hs.1 (fun _ => hQ.zero) c) (Sum.elim s.β fun _ => -φ)
-    have h1 : ∀ j, f (PathScheme.eq_zero_of_zsmul_eq_zero (s.x (k j)) (s.β (k j)) PartitionPath.zeroPath (-φ)) - s.β (k j) ≤
+    have h1 : ∀ j, f (PathScheme.shiftedPair (s.x (k j)) (s.β (k j)) PartitionPath.zeroPath (-φ)) - s.β (k j) ≤
         gaussianHinge (s.x (k j)).norm (s.β (k j) - -φ) := fun j => by
       rw [hf.additionLawsExistIff.weighted_pair_comm (hs.1 _) hQ.zero, hf.additionLawsExistIff.weighted_pair_eq_tower_add hQ.zero (hs.1 _)]
       have := (NestedPowerBound.tower_zero_bounds hQ h hf (hs.1 (k j)) (s.β (k j) - -φ)).2
       linarith
-    have hsum : ∑ c : κ ⊕ ρ, (f (PathScheme.eq_zero_of_zsmul_eq_zero (D.x c) (D.β c) (Sum.elim s.x (fun _ => PartitionPath.zeroPath) c)
+    have hsum : ∑ c : κ ⊕ ρ, (f (PathScheme.shiftedPair (D.x c) (D.β c) (Sum.elim s.x (fun _ => PartitionPath.zeroPath) c)
         (Sum.elim s.β (fun _ => -φ) c)) - D.β c) ≤ ∑ j, gaussianHinge (s.x (k j)).norm (s.β (k j) -
             -φ) := by
       simpa [Fintype.sum_sum_type, hD, hf.additionLawsExistIff.weighted_pair_self (hs.1 _)] using Finset.sum_le_sum fun j _ => h1 j

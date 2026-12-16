@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 theorem CanonicalHeights2.P.projective_coordinates_of_three_term : CanonicalHeights2.ThetaCoordinateModelProperties := by
   intro h e W c ε θ hThetaSpec T _ x τ ρ P
-  obtain ⟨a1, a2, a3, hIterAckFour, hIterAckFive⟩ := CanonicalHeights2.P.DenseAdditionLawDescent.addition_law_descent_of_denseRange e (F := Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 W)
+  obtain ⟨a1, a2, a3, hIterAckFour, hIterAckFive⟩ := CanonicalHeights2.P.DenseAdditionLawDescent.addition_law_descent_of_denseRange e (F := Transcendence.K.scaledTranslatedThetaChar 4 W)
     (continuous_pi fun b => (Transcendence.K.IsHolomorphicAtIdentity.continuous2 (Transcendence.K.IsHolomorphicAtIdentity.translateWitt hThetaSpec.sg (Transcendence.K.CellAssignment.holomorphic hThetaSpec.sg) (Transcendence.K.point2 b))).comp (continuous_const_smul _)) (ThetaArithmetic.T.level_four_addition_law hThetaSpec.sg).ne (r := Torsion5.withTensor)
     (CanonicalHeights2.P.DenseAdditionLawDescent.den (Fin h)) (fun a b => ⟨Prod.ext (funext fun i => Rat.cast_add _ _) (funext fun i => Rat.cast_add _ _),
       Prod.ext (funext fun i => Rat.cast_sub _ _) (funext fun i => Rat.cast_sub _ _)⟩) (fun t v => ρ t = v)

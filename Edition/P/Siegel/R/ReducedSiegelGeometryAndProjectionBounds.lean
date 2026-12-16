@@ -50,14 +50,14 @@ def FiniteCompatibleSubspacesAtLevel : Prop := ∀ g (c : ℝ) (N : ℕ), 0 < c 
   {𝔩 : Lie g | PrimePowerOrbitLocalSpec (𝔩 : Set (MatrixFamily g ℚ)) N ∧ ∃ τ, IsReduced3 c τ ∧ TorsionMatrixCompatibility 𝔩 τ}.Finite
 def CentralizerTransposeConstancy : Prop := ∀ g (𝔩 : Lie g) τ₀ (z : MatrixFamily g ℝ), TorsionMatrixCompatibility 𝔩 τ₀ → (∀ A ∈ 𝔩, z * toR A = toR A * z) →
   (∀ A ∈ 𝔩, (extendModuli τ₀)⁻¹ * zᵀ * extendModuli τ₀ * toR A = toR A * ((extendModuli τ₀)⁻¹ * zᵀ * extendModuli τ₀)) ∧
-  ∀ τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, (extendModuli τ)⁻¹ * zᵀ * extendModuli τ = (extendModuli τ₀)⁻¹ * zᵀ * extendModuli τ₀
-def FiniteTranslatesMeetingReducedSet : Prop := ∀ g (c : ℝ) (𝔩 : Lie g) τ₀, 0 < c → TorsionMatrixCompatibility 𝔩 τ₀ → (translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) {τ | IsReduced3 c τ}).Finite
+  ∀ τ ∈ lieLocus 𝔩 τ₀, (extendModuli τ)⁻¹ * zᵀ * extendModuli τ = (extendModuli τ₀)⁻¹ * zᵀ * extendModuli τ₀
+def FiniteTranslatesMeetingReducedSet : Prop := ∀ g (c : ℝ) (𝔩 : Lie g) τ₀, 0 < c → TorsionMatrixCompatibility 𝔩 τ₀ → (translatesMeeting (lieLocus 𝔩 τ₀) {τ | IsReduced3 c τ}).Finite
 def LocalFinitenessAndTranslateLifting : Prop := ∀ g (𝔩 : Lie g) τ₀, TorsionMatrixCompatibility 𝔩 τ₀ →
-  (∀ K ⊆ siegelProof g, IsCompact K → (translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) K).Finite) ∧ ∀ Γ : Subgroup (SubFamily g),
-  (∀ τ ∈ siegelProof g, τ ∈ closure (relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) → τ ∈ relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) ∧
-  (∀ liePrime τ', TorsionMatrixCompatibility liePrime τ' → scheme_bound_of_auxiliary_inputs liePrime τ' ⊆ relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) → ∃ γ ∈ Γ, scheme_bound_of_auxiliary_inputs liePrime τ' ⊆ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀)
-def GeneralPositionDensity : Prop := ∀ g (𝔩 : Lie g) τ₀ (O : Set (CoordinateFamily g)), TorsionMatrixCompatibility 𝔩 τ₀ → IsOpen O → (O ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₀).Nonempty →
-  ∃ O' ⊆ O, IsOpen O' ∧ (O' ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₀).Nonempty ∧ ∀ τ ∈ O' ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, ∀ γ : SubFamily g,
-    act2 γ.1 τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ → act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ = scheme_bound_of_auxiliary_inputs 𝔩 τ₀
+  (∀ K ⊆ siegelProof g, IsCompact K → (translatesMeeting (lieLocus 𝔩 τ₀) K).Finite) ∧ ∀ Γ : Subgroup (SubFamily g),
+  (∀ τ ∈ siegelProof g, τ ∈ closure (orbitSet Γ (lieLocus 𝔩 τ₀)) → τ ∈ orbitSet Γ (lieLocus 𝔩 τ₀)) ∧
+  (∀ liePrime τ', TorsionMatrixCompatibility liePrime τ' → lieLocus liePrime τ' ⊆ orbitSet Γ (lieLocus 𝔩 τ₀) → ∃ γ ∈ Γ, lieLocus liePrime τ' ⊆ act2 γ.1 '' lieLocus 𝔩 τ₀)
+def GeneralPositionDensity : Prop := ∀ g (𝔩 : Lie g) τ₀ (O : Set (CoordinateFamily g)), TorsionMatrixCompatibility 𝔩 τ₀ → IsOpen O → (O ∩ lieLocus 𝔩 τ₀).Nonempty →
+  ∃ O' ⊆ O, IsOpen O' ∧ (O' ∩ lieLocus 𝔩 τ₀).Nonempty ∧ ∀ τ ∈ O' ∩ lieLocus 𝔩 τ₀, ∀ γ : SubFamily g,
+    act2 γ.1 τ ∈ lieLocus 𝔩 τ₀ → act2 γ.1 '' lieLocus 𝔩 τ₀ = lieLocus 𝔩 τ₀
 
 end Siegel2

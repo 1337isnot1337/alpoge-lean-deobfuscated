@@ -26,10 +26,10 @@ variable [Size2]
 
 theorem gridExpression_submodule_le {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k p : ℕ} [Fact p.Prime] {N : ℝ}
     {y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (i : Fin s) :
-    expressionSubmodule p (coordinateDepth ι κ φ n s) N y (ConstantTuple2.product_le_sections κ n i) ≤ expressionSubmodule p (coordinateDepth ι κ φ n s) N y (product_le_sections κ n i) := by
+    expressionSubmodule p (coordinateDepth ι κ φ n s) N y (ConstantTuple2.stageTupleConstraintJoin κ n i) ≤ expressionSubmodule p (coordinateDepth ι κ φ n s) N y (stageGridConstraintJoin κ n i) := by
   intro q hq
-  unfold ConstantTuple2.product_le_sections at hq
-  unfold product_le_sections
+  unfold ConstantTuple2.stageTupleConstraintJoin at hq
+  unfold stageGridConstraintJoin
   rw [mem_joinExpressions_iff] at hq ⊢
   refine ⟨hq.1, fun w hw => ?_⟩
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw

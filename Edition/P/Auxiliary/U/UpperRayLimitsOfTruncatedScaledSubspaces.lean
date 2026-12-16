@@ -114,8 +114,8 @@ theorem upper_ray_equivariant (a : R.T.GroupAction2 (finiteRenamingGroup N)) (ha
   exacts [hc.choose_spec, absurd ⟨_, h⟩ hc]
 private theorem tendsto_ray_span_shift_overlap {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) {y : κ → PartitionPath N}
     (hy : ∀ i, Q (y i)) (b : κ → ℝ) (φ : ℝ) :
-    Tendsto (fun t => R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.truncatedScaledSub (y i) (b i) t) φ) atTop
-      (𝓝 (R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (y i) (b i)) φ)) :=
+    Tendsto (fun t => R.T.shiftOverlap (SubmoduleModel.Sub.columnImageSpan v fun i => R.truncatedScaledSub (y i) (b i) t) φ) atTop
+      (𝓝 (R.T.shiftOverlap (SubmoduleModel.Sub.columnImageSpan v fun i => R.upperRay (y i) (b i)) φ)) :=
   Closed2.tendsto_shiftOverlap_of_controlled (Closed2.matrixSpan_mem_closed v fun i => R.upper_ray_mem_closed hQ hf hp (hy i) (b i))
     (fun t => Finset.sup_mono_fun fun i _ => SubmoduleModel.Sub.vectorImage_mono _ (R.upper_ray_le_approx hQ hf hp (hy i) (b i) t))
     (Closed2.controlledApprox_matrix_span v fun i => (R.upper_ray_inf_and_tendsto hQ hf hp (hy i) (b i)).2 φ)
@@ -126,8 +126,8 @@ theorem ray_span_shift_overlap_scale {integerShift : Type} (x x' : integerShift 
       (∀ i, 0 < ξ i) → HasStandardBasisColumns v → f ⟨v, fun i => (x' (a i)).rescaleTime (ξ i), fun i => c * β i⟩ =
         c * f ⟨v, fun i => (x (a i)).rescaleTime (ξ i), β⟩)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (b : κ → ℝ) {φ : ℝ} (hφ : 0 ≤ φ) :
-    R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x' (a i)) (c * b i)) (c * φ) =
-      c * R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x (a i)) (b i)) φ := by
+    R.T.shiftOverlap (SubmoduleModel.Sub.columnImageSpan v fun i => R.upperRay (x' (a i)) (c * b i)) (c * φ) =
+      c * R.T.shiftOverlap (SubmoduleModel.Sub.columnImageSpan v fun i => R.upperRay (x (a i)) (b i)) φ := by
   obtain ⟨a₀, h₀, h₀'⟩ := z
   have ho := R.origin_mem_cone hQ hf hp
   have hs : ∀ {y : PartitionPath N}, Q y → ∀ t, Q (y.rescaleTime (Real.exp t)) := fun hy t => hQ.scale hy
@@ -147,8 +147,8 @@ theorem ray_span_shift_overlap_scale {integerShift : Type} (x x' : integerShift 
       (fun v a β hWitness => e v (fun i => (a i).1) (fun i => Real.exp (a i).2) β (fun i => Real.exp_pos
           _) hWitness) hc v hWitness
       (fun j => (α j).1) (fun j => (α j).2)) E P
-  have key : ∀ t, R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.truncatedScaledSub (x' (a i)) (c * b i) t) (c * φ) =
-      c * R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.truncatedScaledSub (x (a i)) (b i) t) φ := fun t => by
+  have key : ∀ t, R.T.shiftOverlap (SubmoduleModel.Sub.columnImageSpan v fun i => R.truncatedScaledSub (x' (a i)) (c * b i) t) (c * φ) =
+      c * R.T.shiftOverlap (SubmoduleModel.Sub.columnImageSpan v fun i => R.truncatedScaledSub (x (a i)) (b i) t) φ := fun t => by
     obtain ⟨P, hP⟩ := BlockExpr.exists_eval_eq_pow (R := ℤ) (((a₀, 0), φ) : (integerShift × ℝ) × ℝ) ρ
     obtain ⟨E, hE⟩ := BlockExpr.exists_matrix_span_sup_expression v
       (fun i => .infComap 1 (.gen (((a₀, 0), 0) : (integerShift × ℝ) × ℝ)) (.gen ((a i, t), Real.exp t * b

@@ -74,11 +74,11 @@ theorem reduction_via_analytic_algebra : ReductionViaAnalyticAlgebra := by
   have hO : ∀ v, v ∈ U.Ω ↔ sym v ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰 := fun v => by rw [hPos22]; rfl
   have hxp : ∀ v, U.x v = ratioCoords2 (co M) (none, c₀) 𝒰 (sym v) := fun v => by rw [hx]
   have hPointMemOpen : point ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰 := ⟨hPointMem, Finset.prod_ne_zero_iff.2 fun k hk => (h𝒰 k).1 hk⟩
-  have hImageMemOmega : ∀ T ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰, projective_chart_result_of_embedding T ∈ U.Ω := fun T h => by rwa [hO, sym_unsym_of_transpose_eq h.1.1]
+  have hImageMemOmega : ∀ T ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰, upperTriangularCoords T ∈ U.Ω := fun T h => by rwa [hO, sym_unsym_of_transpose_eq h.1.1]
   have hNonzero : ∀ v ∈ U.Ω, co M (sym v) (none, c₀) ≠ 0 := fun v hWitness => Finset.prod_ne_zero_iff.1 ((hO v).1 hWitness).2 _ hc₀
   obtain ⟨P, hP⟩ := hDataZ ⟨_, hImageMemOmega _ hPointMemOpen⟩
-  obtain ⟨k, hk⟩ := (hom_isSaturated_mono g r M c 𝒯 hG).1 (none, c₀) (projective_chart_result_of_embedding point) (hU.mem _ (hImageMemOmega _ hPointMemOpen)) (hNonzero _ (hImageMemOmega _ hPointMemOpen))
-  have hk' : Function.Injective (fderiv ℂ (fun y p => U.x y (some (k p))) (projective_chart_result_of_embedding point)) := by rw [hx]; exact hk
+  obtain ⟨k, hk⟩ := (hom_isSaturated_mono g r M c 𝒯 hG).1 (none, c₀) (upperTriangularCoords point) (hU.mem _ (hImageMemOmega _ hPointMemOpen)) (hNonzero _ (hImageMemOmega _ hPointMemOpen))
+  have hk' : Function.Injective (fderiv ℂ (fun y p => U.x y (some (k p))) (upperTriangularCoords point)) := by rw [hx]; exact hk
   obtain ⟨hLinearCondition, -, 𝓗, hH, -, -, hAnalytic36, -⟩ := hMax2 g r
   let φ : Point3 (g + r) → ℂ := fun v => f (sym v) / co M (sym v) (none, c₀) ^ e
   have hPhiConstantOnFibres : ∀ v ∈ U.Ω, ∀ v' ∈ U.Ω, U.x v' = U.x v → φ v' = φ v := fun v hWitness v' hv' h => by
@@ -120,7 +120,7 @@ theorem reduction_via_analytic_algebra : ReductionViaAnalyticAlgebra := by
     (fun v hWitness => analyticAt_pi_iff.2 fun _ => hφ v hWitness.1) fun γ hγ v hWitness _ => ⟨rfl, funext fun _ => hPhiInvariant γ hγ v hWitness⟩
   have hOmegaEq3 : U'.Ω = U.Ω := by rw [hOpenSubset]; simp
   obtain ⟨P', -, hP'⟩ := zariski_closure_is_submonoid _ _ U' (fun p => .inl (some (k p))) (hOmegaEq3 ▸ hU.conn)
-    ⟨projective_chart_result_of_embedding point, hOmegaEq3 ▸ hImageMemOmega _ hPointMemOpen, by rw [hx']; exact hk'⟩ (by
+    ⟨upperTriangularCoords point, hOmegaEq3 ▸ hImageMemOmega _ hPointMemOpen, by rw [hx']; exact hk'⟩ (by
       rw [hOmegaEq3, hx']
       rintro (j | _ | j)
       · exact halg j
@@ -128,14 +128,14 @@ theorem reduction_via_analytic_algebra : ReductionViaAnalyticAlgebra := by
       · exact hAlgebraicCondition _ (hImageMemOmega _ hPointMemOpen) hk' φ hφ hPhiInvariant hControlled6)
   rw [hOmegaEq3, hx'] at hP'
   let ζ : Option Unit → ℂ := fun o => o.elim 1⁻¹ fun _ => 0
-  have hz : Sum.elim (U.x (projective_chart_result_of_embedding point)) ζ ∉ MvPolynomial.zeroLocus ℂ P' := by
+  have hz : Sum.elim (U.x (upperTriangularCoords point)) ζ ∉ MvPolynomial.zeroLocus ℂ P' := by
     rw [hP']
     rintro ⟨v, hWitness, h⟩
     have h1 : φ v = 0 := congrFun h (.inr (some ()))
     rw [hPhiConstantOnFibres _ (hImageMemOmega _ hPointMemOpen) v hWitness (funext fun j => congrFun h (.inl j))] at h1
     simp only [φ, sym_unsym_of_transpose_eq hPointMem.1] at h1
     exact div_ne_zero hf (pow_ne_zero _ ((h𝒰 _).1 hc₀)) h1
-  obtain ⟨Q, hQ, hEvalQNeZero⟩ : ∃ Q ∈ P', MvPolynomial.aeval (Sum.elim (U.x (projective_chart_result_of_embedding point)) ζ) Q ≠ 0 := by
+  obtain ⟨Q, hQ, hEvalQNeZero⟩ : ∃ Q ∈ P', MvPolynomial.aeval (Sum.elim (U.x (upperTriangularCoords point)) ζ) Q ≠ 0 := by
     by_contra h
     exact hz fun Q hQ => by_contra fun h1 => h ⟨Q, hQ, h1⟩
   have hq : ∀ y, MvPolynomial.eval y (MvPolynomial.aeval (Sum.elim MvPolynomial.X fun o => MvPolynomial.C (ζ o)) Q) =
@@ -149,12 +149,12 @@ theorem reduction_via_analytic_algebra : ReductionViaAnalyticAlgebra := by
   refine (hPhiSpec point hPointMem).2 ⟨hPointMemOpen, by rwa [hq, ← sym_unsym_of_transpose_eq hPointMem.1, ← hxp]⟩ (hWEqOmega Φ ⟨hΦ, fun T hT h0 => by_contra fun h1 => ?_⟩)
   obtain ⟨h2, h3⟩ := (hPhiSpec T hT).1 h1
   rw [hq, ← sym_unsym_of_transpose_eq hT.1, ← hxp] at h3
-  refine h3 ((hP' ▸ ⟨projective_chart_result_of_embedding T, hImageMemOmega T h2, ?_⟩ : _ ∈ MvPolynomial.zeroLocus ℂ P') Q hQ)
+  refine h3 ((hP' ▸ ⟨upperTriangularCoords T, hImageMemOmega T h2, ?_⟩ : _ ∈ MvPolynomial.zeroLocus ℂ P') Q hQ)
   simp only [φ, sym_unsym_of_transpose_eq hT.1, h0, zero_div]
   rfl
 
-theorem co_none {g r : ℕ} (M : ℕ) (T : CoordinateFamily (g + r)) (c : LayeredIndex g M) : co M T (none, c) = bound_of_combined_polynomial_families M (tau2 T) c := by
-  unfold co rankStructure bound_of_combined_polynomial_families exceptionRateNNReal
+theorem co_none {g r : ℕ} (M : ℕ) (T : CoordinateFamily (g + r)) (c : LayeredIndex g M) : co M T (none, c) = thetaConstantAtLevel M (tau2 T) c := by
+  unfold co rankStructure thetaConstantAtLevel exceptionRateNNReal
   refine tsum_congr fun n => ?_
   simp [dotProduct, mulVec, Fin.sum_univ_add, tau2]
 
@@ -187,7 +187,7 @@ theorem finite_chart_cover_implication : FiniteChartCoverImplication := by
       simp only [ratioCoords2, Option.elim, F.embed2, hCoUp]
     have hNonzero : ∀ v ∈ U.Ω, ∀ j, up j ∈ 𝒰 → co M (sym v) j ≠ 0 := fun v hWitness j hj =>
       hCoUp _ _ ▸ Finset.prod_ne_zero_iff.1 ((hO v).1 hWitness).2 _ hj
-    have hNeZero : ∀ v ∈ U.Ω, bound_of_combined_polynomial_families M (tau2 (sym v)) θ ≠ 0 := fun v hWitness => co_none M _ θ ▸ hNonzero v hWitness _ hθ
+    have hNeZero : ∀ v ∈ U.Ω, thetaConstantAtLevel M (tau2 (sym v)) θ ≠ 0 := fun v hWitness => co_none M _ θ ▸ hNonzero v hWitness _ hθ
     obtain ⟨P, hP⟩ := hDataZ ⟨v1, (hO _).2 hv1.1⟩
     have hMP := hM' P (fun p => up (f p)) hP ⟨v1, (hO _).2 hv1.1, by simpa only [hxr] using hv1.2.2⟩
     have hInvTheta := hinv _ hθ
@@ -198,7 +198,7 @@ theorem finite_chart_cover_implication : FiniteChartCoverImplication := by
         refine Fin.addCases (fun b => ?_) (fun i => ?_) b
         · refine Fin.addCases (fun j => ?_) (fun j => ?_) a
           · have h1 := hMSpec _ ((hH _).1 (hpure _ ((hCommonInput g fun i => ((y b i : ℕ) : ℚ) / M).2 j)))
-            have h2 : ∀ v : Point3 (g + r), sym (projective_chart_result_of_embedding (tau2 (sym v))) = tau2 (sym v) := fun v =>
+            have h2 : ∀ v : Point3 (g + r), sym (upperTriangularCoords (tau2 (sym v))) = tau2 (sym v) := fun v =>
               sym_unsym_of_transpose_eq (by rw [tau2, transpose_submatrix, sym_transpose2])
             simp only [h2, Rat.cast_div, Rat.cast_natCast] at h1
             simp only [mappedPoly, of_apply, Fin.addCases_left, ← co_none, div_eq_mul_inv (thetaGradient _ _ _)]
@@ -252,8 +252,8 @@ theorem finite_chart_cover_implication : FiniteChartCoverImplication := by
   obtain ⟨𝒰, hCover32, h𝒰⟩ := exists_support_of_adapted ((blockSumEmbedding g r _ c' hcSpec hG').off _ hWitness)
   obtain ⟨f, hf⟩ := (hom_isSaturated_mono g r M c 𝒯 hG).1 c₀ v hWitness h0
   choose k hk using ((blockSumEmbedding g r M c 𝒯 hG).off _ hWitness).2
-  have h2 : sym (projective_chart_result_of_embedding (tau2 (sym v))) = tau2 (sym v) := sym_unsym_of_transpose_eq hWitness.2.1
-  obtain ⟨y, hy⟩ := (hLevelProps g M hM hTwoDvdM).1 (projective_chart_result_of_embedding (tau2 (sym v))) (by show sym _ ∈ siegelProof g; rw [h2]; exact hWitness.2)
+  have h2 : sym (upperTriangularCoords (tau2 (sym v))) = tau2 (sym v) := sym_unsym_of_transpose_eq hWitness.2.1
+  obtain ⟨y, hy⟩ := (hLevelProps g M hM hTwoDvdM).1 (upperTriangularCoords (tau2 (sym v))) (by show sym _ ∈ siegelProof g; rw [h2]; exact hWitness.2)
   rw [h2] at hy
   have hOk2 : Ok (𝒰, f, k none, y, fun i => k (some ⟨(i, i), le_rfl⟩)) v :=
     ⟨⟨hCover32, (h𝒰 _).2 (by rwa [hCoUp]), (h𝒰 _).2 (by rw [hCoUp]; exact hk none)⟩,

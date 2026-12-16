@@ -33,8 +33,8 @@ theorem localNetworkTransferExplicit.to_combined_input : localNetworkTransferExp
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance localNetworkTransferExplicit.coe : Coe (localNetworkTransferExplicit ) (linearGrowth ) := ⟨localNetworkTransferExplicit.to_combined_input⟩
 def boundedResidueBasisDegreeExplicit : Prop := networkUniformSchema (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 48)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D m ρ ψ a z _ t e X _ => (∀ h ∈ FrameworkConditions D, ∃ A, Lift ρ ψ a h A) ∧ (∀ y ∈ D.X, IsPositiveDefiniteAt ρ ψ z y) ∧
-  (∀ B α i, neatCompatibleMonoid D B α → ∃ e', shift_invariant_of_le ρ ψ a (realSquareMatrix α) (e i) e' ∧ hasBoundedDenominator ((X + B + 2) ^ c) e' ∧ ∀ γ ∈ D.level2 3,
-    queryKey γ * α * t i * α⁻¹ = α * t i * α⁻¹ * queryKey γ → shift_invariant_of_le ρ ψ a (realSquareMatrix (queryKey γ * α)) (e i) e') ∧
+  (∀ B α i, neatCompatibleMonoid D B α → ∃ e', HasIntertwiningLift ρ ψ a (realSquareMatrix α) (e i) e' ∧ hasBoundedDenominator ((X + B + 2) ^ c) e' ∧ ∀ γ ∈ D.level2 3,
+    queryKey γ * α * t i * α⁻¹ = α * t i * α⁻¹ * queryKey γ → HasIntertwiningLift ρ ψ a (realSquareMatrix (queryKey γ * α)) (e i) e') ∧
   ∀ γ ∈ D.level2 3, ∃ A : SquareMatrix m ℤ, A.det ≠ 0 ∧ (ψ⁻¹ * (Transfer4.queryKey A)ᵀ * ψ * Transfer4.queryKey A).trace ≤ (X + 2) ^ c ∧ Transfer4.queryKey A * a = a * Transfer4.queryKey A ∧
     ∀ x, realSquareMatrix (Transfer4.queryKey A) * rhoCombination ρ x = rhoCombination ρ (act2 γ x) * realSquareMatrix (Transfer4.queryKey A)
 theorem boundedResidueBasisDegreeExplicit.to_combined_input : boundedResidueBasisDegreeExplicit  → BoundedResidueBasisDegree  := by
@@ -43,7 +43,7 @@ instance boundedResidueBasisDegreeExplicit.coe : Coe (boundedResidueBasisDegreeE
 def boundedResidueBasisDegreeReduction : Prop := QuadraticFieldExtensionBound → NumericalDomainBounds → ReductionTheoryBounds → IntegralKernelBasisBounds → SmallPointNearFixedLocus → BoundedThetaSetupExists → boundedResidueBasisDegreeExplicit
 def rankDropBoundExplicit : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀, GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ → PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.residualTerm2 ρ₀ backMap a₀ y₀ z₀ t₀ e₀) (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) PureShimuraBounds2.WeightedTensor.Lower fun η => η > 0 ∧ ∀ D ι X t m ρ ψ a z e q,
   AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → HasLocalFactorNetwork (m := m) ρ ψ a z (reindexRat ι y₀) t e X q → shareChannel ρ ψ a z ι ρ₀ backMap a₀ z₀ e₀ e X →
-  ∀ B T (α l : Fin 2 → _) (e' : Fin 2 → _) x, (∀ i, neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ shift_invariant_of_le ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
+  ∀ B T (α l : Fin 2 → _) (e' : Fin 2 → _) x, (∀ i, neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ HasIntertwiningLift ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
     nearTwistedFixedPoint D (reindexRat ι y₀) t η T l x → (e' 0).rank ≤ (e' 1 * e' 0).rank + (minpoly ℚ a).natDegree
 theorem rankDropBoundExplicit.to_combined_input : rankDropBoundExplicit  → rankDropBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_

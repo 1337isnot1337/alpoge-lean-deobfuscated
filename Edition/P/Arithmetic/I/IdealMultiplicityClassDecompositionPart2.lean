@@ -8,25 +8,25 @@ import P.Arithmetic.A.AbcHeightStatementsAndReductionsPart2
 noncomputable section
 namespace ArithmeticCore.F
 open NumberField UniqueFactorizationMonoid
-open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex weightLevelSet exists_root_of_pow_eq)
+open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex weightLevelSet innerExponent)
 
 namespace MainTheorem4
 
-theorem ex_and_multiplicity_of_le_sq {r v : ℕ} (hWitness : 0 < v) (h : v ≤ r ^ 2) : ex r (weightLevelSet r v) = v ∧ exists_root_of_pow_eq r v = 1 := by
+theorem ex_and_multiplicity_of_le_sq {r v : ℕ} (hWitness : 0 < v) (h : v ≤ r ^ 2) : ex r (weightLevelSet r v) = v ∧ innerExponent r v = 1 := by
   have : (⟨v, Nat.lt_succ_of_le h⟩ : Fin (r ^ 2 + 1)) ≠ 0 := fun e => hWitness.ne' (congrArg Fin.val e)
-  simp only [ex, weightLevelSet, exists_root_of_pow_eq, h, ↓reduceDIte, ↓reduceIte, this, and_self]
+  simp only [ex, weightLevelSet, innerExponent, h, ↓reduceDIte, ↓reduceIte, this, and_self]
 
-theorem ex_and_multiplicity_of_sq_lt {r v : ℕ} (h : r ^ 2 < v) : ex r (weightLevelSet r v) = r ∧ exists_root_of_pow_eq r v = v / r := by
-  simp only [ex, weightLevelSet, exists_root_of_pow_eq, h.not_ge, ↓reduceDIte, ↓reduceIte, and_self]
+theorem ex_and_multiplicity_of_sq_lt {r v : ℕ} (h : r ^ 2 < v) : ex r (weightLevelSet r v) = r ∧ innerExponent r v = v / r := by
+  simp only [ex, weightLevelSet, innerExponent, h.not_ge, ↓reduceDIte, ↓reduceIte, and_self]
 
-theorem ex_mul_multiplicity_le2 {r v : ℕ} (hWitness : 0 < v) : ex r (weightLevelSet r v) * exists_root_of_pow_eq r v ≤ v := by
+theorem ex_mul_multiplicity_le2 {r v : ℕ} (hWitness : 0 < v) : ex r (weightLevelSet r v) * innerExponent r v ≤ v := by
   rcases le_or_gt v (r ^ 2) with h | h
   · rw [(ex_and_multiplicity_of_le_sq hWitness h).2, (ex_and_multiplicity_of_le_sq hWitness h).1, mul_one]
   · rw [(ex_and_multiplicity_of_sq_lt h).2, (ex_and_multiplicity_of_sq_lt h).1]
     exact Nat.mul_div_le v r
 
 theorem ex_sub_one_mul_multiplicity_lower_bound {r : ℕ} (hr : 1 ≤ r) {v : ℕ} (hWitness : 0 < v) :
-    (v : ℝ) - 1 - 2 / r * v ≤ ((ex r (weightLevelSet r v) : ℝ) - 1) * exists_root_of_pow_eq r v := by
+    (v : ℝ) - 1 - 2 / r * v ≤ ((ex r (weightLevelSet r v) : ℝ) - 1) * innerExponent r v := by
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
   rcases le_or_gt v (r ^ 2) with h | h
   · rw [(ex_and_multiplicity_of_le_sq hWitness h).2, (ex_and_multiplicity_of_le_sq hWitness h).1, Nat.cast_one, mul_one]
@@ -44,7 +44,7 @@ variable {F : Type} [Field F] [NumberField F] [DecidableEq (Ideal (𝓞 F))]
 
 def multiplicityClassPart (r : ℕ) (I : Ideal (𝓞 F)) (j : Fin (r ^ 2 + 1)) : Ideal (𝓞 F) :=
   ∏ P ∈ (normalizedFactors I).toFinset with weightLevelSet r ((normalizedFactors I).count P) = j,
-    P ^ exists_root_of_pow_eq r ((normalizedFactors I).count P)
+    P ^ innerExponent r ((normalizedFactors I).count P)
 
 theorem count_pos_of_mem_factors {I P : Ideal (𝓞 F)} (hP : P ∈ (normalizedFactors I).toFinset) :
     0 < (normalizedFactors I).count P :=
@@ -72,7 +72,7 @@ theorem prod_factors_pow_count {I : Ideal (𝓞 F)} (hI : I ≠ ⊥) :
 
 theorem prod_class_parts_pow_eq (r : ℕ) (I : Ideal (𝓞 F)) :
     ∏ j, multiplicityClassPart r I j ^ ex r j = ∏ P ∈ (normalizedFactors I).toFinset,
-      P ^ (ex r (weightLevelSet r ((normalizedFactors I).count P)) * exists_root_of_pow_eq r ((normalizedFactors I).count P)) := by
+      P ^ (ex r (weightLevelSet r ((normalizedFactors I).count P)) * innerExponent r ((normalizedFactors I).count P)) := by
   rw [← Finset.prod_fiberwise (normalizedFactors I).toFinset
     (fun P => weightLevelSet r ((normalizedFactors I).count P))]
   refine Finset.prod_congr rfl fun j _ => ?_
@@ -83,7 +83,7 @@ theorem prod_class_parts_pow_eq (r : ℕ) (I : Ideal (𝓞 F)) :
 theorem log_absNorm_class_part (r : ℕ) (I : Ideal (𝓞 F)) (j : Fin (r ^ 2 + 1)) :
     Real.log (Ideal.absNorm (multiplicityClassPart r I j) : ℝ) =
       ∑ P ∈ (normalizedFactors I).toFinset with weightLevelSet r ((normalizedFactors I).count P) = j,
-        (exists_root_of_pow_eq r ((normalizedFactors I).count P) : ℝ) * Real.log (Ideal.absNorm P : ℝ) := by
+        (innerExponent r ((normalizedFactors I).count P) : ℝ) * Real.log (Ideal.absNorm P : ℝ) := by
   rw [multiplicityClassPart]
   exact log_absNorm_prod_pow _ _ fun P hP => absNorm_prime_ne_zero (Finset.mem_filter.1 hP).1
 
@@ -103,7 +103,7 @@ theorem power_factorization_log_bound : PowerFactorizationLogBound := by
       exact log_absNorm_prod_pow _ _ fun P hP => absNorm_prime_ne_zero hP
     have hR : ∑ j, ((ex r j : ℝ) - 1) * Real.log (Ideal.absNorm (multiplicityClassPart r I j) : ℝ) =
         ∑ P ∈ (normalizedFactors I).toFinset, ((ex r (weightLevelSet r ((normalizedFactors I).count P)) : ℝ) - 1) *
-          ((exists_root_of_pow_eq r ((normalizedFactors I).count P) : ℝ) * Real.log (Ideal.absNorm P : ℝ)) := by
+          ((innerExponent r ((normalizedFactors I).count P) : ℝ) * Real.log (Ideal.absNorm P : ℝ)) := by
       simp_rw [log_absNorm_class_part, Finset.mul_sum]
       rw [← Finset.sum_fiberwise (normalizedFactors I).toFinset
         (fun P => weightLevelSet r ((normalizedFactors I).count P))]

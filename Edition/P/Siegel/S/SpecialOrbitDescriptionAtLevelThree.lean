@@ -33,11 +33,11 @@ private theorem arithmeticAction_one (hL2 : GramDeterminantBounds) (τ : Coordin
   rw [hact, show (1 : SubFamily g).1 = 1 from rfl, intToRat_one2]
   exact (hAct τ).1
 
-private theorem saturation_mono3 {Γ : Subgroup (SubFamily g)} {X Y : Set (CoordinateFamily g)} (h : X ⊆ Y) : relfinrank_bounds_of_orbit_card Γ X ⊆ relfinrank_bounds_of_orbit_card Γ Y :=
+private theorem saturation_mono3 {Γ : Subgroup (SubFamily g)} {X Y : Set (CoordinateFamily g)} (h : X ⊆ Y) : orbitSet Γ X ⊆ orbitSet Γ Y :=
   fun _ ⟨s, hs, x, hx, e⟩ => ⟨s, hs, x, h hx, e⟩
 
 private theorem action_image_orbit_normal (hL2 : GramDeterminantBounds) {Γ : Subgroup (SubFamily g)} (hΓ : Γ.Normal) (γ : SubFamily g)
-    {X : Set (CoordinateFamily g)} (hX : X ⊆ siegelProof g) : act2 γ.1 '' relfinrank_bounds_of_orbit_card Γ X = relfinrank_bounds_of_orbit_card Γ (act2 γ.1 '' X) := by
+    {X : Set (CoordinateFamily g)} (hX : X ⊆ siegelProof g) : act2 γ.1 '' orbitSet Γ X = orbitSet Γ (act2 γ.1 '' X) := by
   ext τ
   constructor
   · rintro ⟨_, ⟨s, hs, x, hx, rfl⟩, rfl⟩
@@ -50,7 +50,7 @@ private theorem action_image_orbit_normal (hL2 : GramDeterminantBounds) {Γ : Su
       show γ * (γ⁻¹ * s * γ) = s * γ by group]
 
 private theorem orbit_image_of_mem (hL2 : GramDeterminantBounds) {Γ : Subgroup (SubFamily g)} {s : SubFamily g} (hs : s ∈ Γ)
-    {X : Set (CoordinateFamily g)} (hX : X ⊆ siegelProof g) : relfinrank_bounds_of_orbit_card Γ (act2 s.1 '' X) = relfinrank_bounds_of_orbit_card Γ X := by
+    {X : Set (CoordinateFamily g)} (hX : X ⊆ siegelProof g) : orbitSet Γ (act2 s.1 '' X) = orbitSet Γ X := by
   ext τ
   constructor
   · rintro ⟨t, ht, _, ⟨x, hx, rfl⟩, rfl⟩
@@ -68,7 +68,7 @@ private theorem domain_mono {𝔥 hPrime7 : Lie g} (h : 𝔥 ≤ hPrime7) : doma
   fun _ ⟨hτ, J, hJ, hc⟩ => ⟨hτ, J, realSpan_mono h hJ, hc⟩
 
 private theorem isSpecialOrbit_iff {Γ : Subgroup (SubFamily g)} {S : Set (CoordinateFamily g)} :
-    IsSpecialSet Γ S ↔ ∃ 𝔥 : Lie g, (domain2 𝔥).Nonempty ∧ S = relfinrank_bounds_of_orbit_card Γ (domain2 𝔥) :=
+    IsSpecialSet Γ S ↔ ∃ 𝔥 : Lie g, (domain2 𝔥).Nonempty ∧ S = orbitSet Γ (domain2 𝔥) :=
   Iff.rfl
 
 private theorem exists_admissible_of_action (hL2 : GramDeterminantBounds) (hBlockLie5 : BlockLieProducts) (lieTransport : LieDomainTransportByIsomorphism) (γ : SubFamily g) {𝔥 : Lie g}
@@ -85,8 +85,8 @@ private theorem exists_admissible_of_action (hL2 : GramDeterminantBounds) (hBloc
   rw [((hBlockLie5 g τ).2.1 𝔥 h).2.1, ((hBlockLie5 g _).2.1 hPrime7 (hadm h)).2.1, hws]
 
 private theorem exists_admissible_at_point (hL2 : GramDeterminantBounds) (hBlockLie5 : BlockLieProducts) (lieTransport : LieDomainTransportByIsomorphism) {Γ : Subgroup (SubFamily g)}
-    {𝔥 : Lie g} {τ₀ p : CoordinateFamily g} (h : IsAdmissibleExtension 𝔥 τ₀) (hp : p ∈ relfinrank_bounds_of_orbit_card Γ (domain2 𝔥)) :
-    ∃ hPrime7 : Lie g, IsAdmissibleExtension hPrime7 p ∧ relfinrank_bounds_of_orbit_card Γ (domain2 𝔥) = relfinrank_bounds_of_orbit_card Γ (domain2 hPrime7) ∧
+    {𝔥 : Lie g} {τ₀ p : CoordinateFamily g} (h : IsAdmissibleExtension 𝔥 τ₀) (hp : p ∈ orbitSet Γ (domain2 𝔥)) :
+    ∃ hPrime7 : Lie g, IsAdmissibleExtension hPrime7 p ∧ orbitSet Γ (domain2 𝔥) = orbitSet Γ (domain2 hPrime7) ∧
       ∀ N, PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N → PrimePowerOrbitLocalSpec (hPrime7 : Set (MatrixFamily g ℚ)) N := by
   obtain ⟨s, hs, τ, hτ, rfl⟩ := hp
   obtain ⟨hPrime7, h', hDenomBound5, hden⟩ :=
@@ -96,7 +96,7 @@ private theorem exists_admissible_at_point (hL2 : GramDeterminantBounds) (hBlock
 
 private theorem exists_admissible_rep (hL2 : GramDeterminantBounds) (hBlockLie5 : BlockLieProducts) (lieTransport : LieDomainTransportByIsomorphism) {Γ : Subgroup (SubFamily g)}
     {S : Set (CoordinateFamily g)} (hS : IsSpecialSet Γ S) {p : CoordinateFamily g} (hp : p ∈ S) :
-    ∃ 𝔥 : Lie g, IsAdmissibleExtension 𝔥 p ∧ S = relfinrank_bounds_of_orbit_card Γ (domain2 𝔥) := by
+    ∃ 𝔥 : Lie g, IsAdmissibleExtension 𝔥 p ∧ S = orbitSet Γ (domain2 𝔥) := by
   obtain ⟨𝔥, -, rfl⟩ := isSpecialOrbit_iff.1 hS
   obtain ⟨s, hs, τ, hτ, rfl⟩ := hp
   obtain ⟨hLevel26, h₁, e⟩ := (hBlockLie5 g τ).1 𝔥 hτ
@@ -111,12 +111,12 @@ theorem Siegel2.AnalyticInputs2.level_three_special_set_description2 : Siegel2.G
   intro hL2 hFourthLe hAux hBlockLie5 lieTransport hA2 hMatHeight g M 𝒯 hl
   have hΓ : (diagonal_equalizer_stable g M).Normal := (hA2 g M 𝒯 hl).2.1
   have hModule : LieDomainAlgebraicityAtLevel g M := (hMatHeight g M 𝒯 hl).1
-  have hdom : ∀ {𝔥 : Lie g} {τ : CoordinateFamily g}, IsAdmissibleExtension 𝔥 τ → domain2 𝔥 = scheme_bound_of_auxiliary_inputs 𝔥 τ :=
+  have hdom : ∀ {𝔥 : Lie g} {τ : CoordinateFamily g}, IsAdmissibleExtension 𝔥 τ → domain2 𝔥 = lieLocus 𝔥 τ :=
     fun h => ((hBlockLie5 g _).2.1 _ h).2.1
   have hmem : ∀ {𝔥 : Lie g} {τ : CoordinateFamily g}, IsAdmissibleExtension 𝔥 τ → τ ∈ domain2 𝔥 :=
     fun h => (((hBlockLie5 g _).2.1 _ h).2.2.2.1 _).2 h
   have hdim : ∀ {𝔥 : Lie g} {τ : CoordinateFamily g}, IsAdmissibleExtension 𝔥 τ →
-      dim (thetaForms M) (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥)) = hFinMod 𝔥 τ := fun h => by
+      dim (thetaForms M) (orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥)) = hFinMod 𝔥 τ := fun h => by
     rw [hdom h]
     exact (hModule _ _ ((hBlockLie5 g _).2.1 _ h).1).2
   refine ⟨fun S => ⟨fun hS => ?_, fun ⟨𝔥, τ, h, hS⟩ => ?_⟩, fun S hS γ => ?_, fun p hp => ?_⟩
@@ -144,8 +144,8 @@ theorem Siegel2.AnalyticInputs2.level_three_special_set_description2 : Siegel2.G
       rw [← hdim h', ← he, ← hS, hDim]
     · rintro ⟨𝔥, h, hTau, hN⟩
       refine ⟨𝔥, p, h, hN, ?_⟩
-      have hws : scheme_bound_of_auxiliary_inputs (partner p) p = scheme_bound_of_auxiliary_inputs 𝔥 p :=
+      have hws : lieLocus (partner p) p = lieLocus 𝔥 p :=
         (((hAux g (partner p) p ((hBlockLie5 g p).2.1 _ hmt).1).2.2.2.1 𝔥 ((hBlockLie5 g p).2.1 _ h).1).2
           (fun τ hτ => ⟨hτ.1, realSpan_mono (hMinimal 𝔥 h) hτ.2⟩)).2 hTau.le
-      show relfinrank_bounds_of_orbit_card _ (domain2 (partner p)) = _
+      show orbitSet _ (domain2 (partner p)) = _
       rw [hdom hmt, hws, ← hdom h]

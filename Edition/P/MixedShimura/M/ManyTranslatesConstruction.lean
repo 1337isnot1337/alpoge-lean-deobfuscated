@@ -79,7 +79,7 @@ theorem BoundedSplitPresentation.mono {N N' q v₀ s₀ 𝔥 B L} {𝔮 : Lie (g
   obtain ⟨a1, a2, a3, hEqZero3, hNLe25, hMem84, a7, hCond10, hPart7, hFinal31⟩ := h
   exact ⟨a1, a2.trans hN, a3, fun i j => (hEqZero3 i j).trans (by exact_mod_cast hN),
     fun i j => (hNLe25 i j).trans (by exact_mod_cast hN), hMem84, a7, row_span_bound_mono hCond10 hN, row_span_bound_mono hPart7 hN, row_span_bound_mono hFinal31 hN⟩
-theorem disc_property_map_action (hSum8 : AnalyticUniformization.hLambdaBounds) (hStep53 : AnalyticUniformization.hJCube) {G : ℕ} {a : SubmoduleReindexing G} (h : a.bounded_descent_of_flatness) (γ : SubFamily G) : (a.map (act5 γ)).bounded_descent_of_flatness :=
+theorem disc_property_map_action (hSum8 : AnalyticUniformization.hLambdaBounds) (hStep53 : AnalyticUniformization.hJCube) {G : ℕ} {a : SubmoduleReindexing G} (h : a.IsAnalyticDisc) (γ : SubFamily G) : (a.map (act5 γ)).IsAnalyticDisc :=
   ⟨h.1, ((hStep53 G).2.2 γ).1.comp h.2.1 h.2.2, fun _ ht => ((hSum8 G).2.2.2 γ _ (h.2.2 ht)).2.1⟩
 
 theorem exists_bounded_data_of_reduced (rho_inv_mul_rho : JacobiGroupLiftStatement) (auxInput6 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) (ms : weightSpan) (g r : ℕ) (c : ℝ) (hc : 0 < c) : ∃ e : ℕ,
@@ -88,9 +88,9 @@ theorem exists_bounded_data_of_reduced (rho_inv_mul_rho : JacobiGroupLiftStateme
   obtain ⟨e, he⟩ := ms g r c hc
   refine ⟨e, fun 𝔩 T N h1 h2 h3 h4 => ?_⟩
   obtain ⟨q, v₀, s₀, liePrime, a1, a2, a3, hEqZero3, hNLe25, hMem84, a7, hCond10, hPart7, hFinal31, hFinalCondition⟩ := he 𝔩 T N h1 h2 h4
-  have hα : IsLowFixingSymplectic (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, _, _, (a3.map _).smul _, rfl⟩
-  have hu : IsUnit (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)).det := SymplecticGroup.symplectic_det hα.1
-  have hLiePrimeRelation : Siegel2.HasBoundedDuplicationModel (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) liePrime 𝔩 := hMem84
+  have hα : IsLowFixingSymplectic (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, _, _, (a3.map _).smul _, rfl⟩
+  have hu : IsUnit (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)).det := SymplecticGroup.symplectic_det hα.1
+  have hLiePrimeRelation : Siegel2.HasBoundedDuplicationModel (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) liePrime 𝔩 := hMem84
   have b1 := (((auxInput6 g r _ (auxInput6 g r _ hα).1).2.2.2 𝔩 liePrime fun A => by
     rw [hLiePrimeRelation, nonsing_inv_nonsing_inv _ hu, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ hu,
       Matrix.one_mul, Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.mul_one]).2.2 T h1.1).2.1 h3

@@ -32,7 +32,7 @@ structure PairedMonodromyData {G : Type} [Group G] (ρ : Bool → G →* SubFami
       intToRat (left_auxiliary_condition_proof (ρ false (γ i))⁻¹.1 (ρ true (γ i))⁻¹.1) - Y)
 def UnipotentGeneratedTorusAction : Prop := ∀ g r (G : Type) [Group G] (ρ : Bool → G →* SubFamily (g + r)) π 𝒯 (𝔲 : Sub r), PairedMonodromyData ρ π 𝒯 → depth4 𝔲 → ∀ s ∈ 𝒯,
   ∃ 𝔞 : Lie (g + r), (∀ A, A ∈ 𝔞 ↔ ∀ γ, intToRat (ρ true γ).1 * A * intToRat (ρ true γ)⁻¹.1 ∈ beta2 𝔲 (s true)) ∧
-    (∀ T ∈ 𝒯, MixedShimura2.TorsionMatrixCompatibility 𝔞 (T true)) ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔞 (s true) ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 (s true)) (s true) ∧
+    (∀ T ∈ 𝒯, MixedShimura2.TorsionMatrixCompatibility 𝔞 (T true)) ∧ MixedShimura2.lieLocus 𝔞 (s true) ⊆ MixedShimura2.lieLocus (specialHull 𝔲 (s true)) (s true) ∧
     ∀ A, IsParabolicInfinitesimal A → A ∈ (beta2 𝔲 (s true)).normalizer → A ∈ beta2 𝔲 (s true)
 def GraphDifferenceInComplexification : Prop := ∀ g r (G : Type) [Group G] (ρ : Bool → G →* SubFamily (g + r)) π 𝒯 (𝔲 : Sub r) b, PairedMonodromyData ρ π 𝒯 → depth4 𝔲 →
   b ∈ siegelBlockMatrices g r → (fun _ => b) ∈ closure 𝒯 → ∀ s ∈ 𝒯,
@@ -51,7 +51,7 @@ def NilpotentNormalizerReduction : Prop := ∀ g (𝔥 : Lie g) (τ : Coordinate
     (∀ A ∈ 𝔥, A * ε = ε * A) ∧ (∀ A ∈ 𝔰, ε * A = A) ∧
     (∀ (κ : Type) (U : Submodule ℚ (Matrix (SymplecticIndex g) κ ℚ)), (∀ A ∈ 𝔰, ∀ v ∈ U, A * v ∈ U) → ∀ v ∈ U,
       ε * v ∈ Submodule.span ℚ {x | ∃ A ∈ 𝔰, ∃ w ∈ U, x = A * w}) ∧
-    ∀ τ', Siegel2.IsAdmissibleExtension 𝔥 τ' → 0 < Siegel2.hFinMod 𝔰 τ' ∧ ∀ Y ∈ project2 𝔥 ⊓ lower_left_trace_eq_zero τ', toR ε * Y ∈ project2 𝔰
+    ∀ τ', Siegel2.IsAdmissibleExtension 𝔥 τ' → 0 < Siegel2.hFinMod 𝔰 τ' ∧ ∀ Y ∈ project2 𝔥 ⊓ anticommutingSubmodule τ', toR ε * Y ∈ project2 𝔰
 def UnipotentLevelBoundStatement : Prop := ∀ g r, ∃ c : ℕ, ∀ (G : Type) [Group G] (ρ : Bool → G →* SubFamily (g + r)) π 𝒯 (R : G) (N : ℕ), PairedMonodromyData ρ π 𝒯 →
   ((ρ true R).1 - 1) * ((ρ true R).1 - 1) = 0 → IsInfinitesimallySymplectic ((ρ true R).1 - 1) → castBlock (ρ true R).1 ≠ 1 →
   ∀ a ∈ 𝒯, SizeAtMost2 (beta2 ⊥ (reindexedBlockDiagonal (a false) (a true))) N → (∀ T ∈ 𝒯, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ (reindexedBlockDiagonal (a false) (a true))) (reindexedBlockDiagonal (T false) (T true))) →
@@ -85,7 +85,7 @@ def ValuationDominationCountStatement : Prop := ∀ (k : ComplexSubfield) [Numbe
 def boundedRowTransition : Prop := ∀ g M, Lw g M → ∀ r (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y (O : ValuationSubring ℂ) (π : k)
   (c : UpperIndex r → LayeredIndex g M) (κ : ReducedFourVertexData r ℚ) (a : weights5 r → ℤ), specializationData4 M T k y → O.valuation (M : ℂ) = 1 → maximalThetaAtPlace M T O →
   O.valuation (π : ℂ) < 1 → π ≠ 0 → κ.IsSymm → (∀ o c', O.valuation (MixedShimura2.co M T (o, c')) ≤ O.valuation (MixedShimura2.co M T (o, c o))) →
-  (∀ o, mul_le_shifted_ack_pow κ o = a o ∧ O.valuation (MixedShimura2.co M T (some o, c (some o)) / MixedShimura2.co M T (none, c none)) = O.valuation (π : ℂ) ^ a o) →
+  (∀ o, pairIndicatorQuadraticValue κ o = a o ∧ O.valuation (MixedShimura2.co M T (some o, c (some o)) / MixedShimura2.co M T (none, c none)) = O.valuation (π : ℂ) ^ a o) →
     toSubmodule2 0 0 0 κ ∈ MixedShimura2.partner T
 def SmallSubSpecialStatement : Prop := ∀ g r, ∃ c : ℕ, ∀ (X : ℝ) (𝔲 : Sub r), depth4 𝔲 → ∀ T ∈ siegelBlockMatrices g r, isSpecialUpTo X T → hasSmallSubSpecial 𝔲 (⌊(X + 2) ^ c⌋₊) T
 def DimensionReductionStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, ∃ c : ℕ, ∀ (X : ℝ) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, 2 ≤ X →

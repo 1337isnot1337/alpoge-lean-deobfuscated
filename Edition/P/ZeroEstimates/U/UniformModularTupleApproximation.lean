@@ -41,13 +41,13 @@ theorem exists_large_coord_reduction {k : ℕ} (hk : k ≤ G.n) (m : ℕ) [NeZer
       unfold digitPrefix StageConstruction.initialNodeLabel
       rw [ite_eq_right (by omega), ite_eq_right (lt_irrefl _)]
       funext ω
-      simp [hundred_le_lam, largeRec]
+      simp [largeRecursionAtLevel, largeRec]
     have hchain : ∀ j, k < j → j < G.n →
         prob (fun ω => G.digitPrefix k j ω ≠ StageConstruction.initialNodeLabel G G.Z j ω +
           (fun _ => ((G.s : ℕ) : 𝓞 L)) j * G.digitPrefix k (j + 1) ω) ≤ (Fintype.card D : ℝ) / G.u := by
       intro j hkj hjn
-      have e1 : G.digitPrefix k j = G.hundred_le_lam j := by unfold digitPrefix; rw [ite_eq_right (by omega)]
-      have e2 : G.digitPrefix k (j + 1) = G.hundred_le_lam (j + 1) := by unfold digitPrefix; rw [ite_eq_right (by omega)]
+      have e1 : G.digitPrefix k j = G.largeRecursionAtLevel j := by unfold digitPrefix; rw [ite_eq_right (by omega)]
+      have e2 : G.digitPrefix k (j + 1) = G.largeRecursionAtLevel (j + 1) := by unfold digitPrefix; rw [ite_eq_right (by omega)]
       have hExpEqPow2 : StageConstruction.initialNodeLabel G G.Z j = fun ω => lift2 b (G.X j ω) := by
         unfold StageConstruction.initialNodeLabel; rw [ite_eq_left hjn]
       rw [e1, e2, hExpEqPow2]

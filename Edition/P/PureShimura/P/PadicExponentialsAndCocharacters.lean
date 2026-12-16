@@ -23,8 +23,8 @@ theorem exists_inverse_near_one (e : η ≤ 1) (a : ‖g - 1‖ < η) : ∃ g', 
   refine ⟨g', i, b, c, ?_⟩
   rw [norm_sub_rev, show 1 - g' = (g - 1) * g' by rw [sub_mul, i, one_mul]]
   exact (hProd5 c _).trans_lt a
-theorem padicCast_inv_eq {β : SquareMatrix n ℚ} (d : β.det ≠ 0) (i : criterion_of_coordinate_denominators ℚ_[l] β * g = 1) : criterion_of_coordinate_denominators ℚ_[l] β⁻¹ = g := by
-  rw [← mul_one (criterion_of_coordinate_denominators _ β⁻¹), ← i, ← mul_assoc, ← map_mul, nonsing_inv_mul _ d.isUnit, map_one, one_mul]
+theorem padicCast_inv_eq {β : SquareMatrix n ℚ} (d : β.det ≠ 0) (i : ratMatrixCastHom ℚ_[l] β * g = 1) : ratMatrixCastHom ℚ_[l] β⁻¹ = g := by
+  rw [← mul_one (ratMatrixCastHom _ β⁻¹), ← i, ← mul_assoc, ← map_mul, nonsing_inv_mul _ d.isUnit, map_one, one_mul]
 theorem norm_pow_le2 {R : ℝ} (h : ‖g‖ ≤ R) (k : ℕ) : ‖g ^ k‖ ≤ R ^ k := by
   induction k with
   | zero => rw [pow_zero, pow_zero]; exact quintic_arith_bound
@@ -71,14 +71,14 @@ theorem exists_bounded_coeffs_det_ne_zero (B c : ℕ) {s : ℚ_[l]} (h : ‖s‖
   rw [div_sub' (pow_ne_zero B relativeMass), norm_div, norm_pow, div_le_iff₀' p]
   exact this
 variable {D₀ D : Datum2} {M : ℕ} {ε : SquareMatrix D.n ℚ_[l]}
-theorem exists_mem_near_closure {g} (h : g ∈ (modular_uniform_below_budget l D M).topologicalClosure) {O : Set (SquareMatrix D.n ℚ_[l])} (o : O ∈ 𝓝 g) : ∃ α ∈ UniformResiduesBelowDepth D l M, criterion_of_coordinate_denominators ℚ_[l] α ∈ O :=
+theorem exists_mem_near_closure {g} (h : g ∈ (modular_uniform_below_budget l D M).topologicalClosure) {O : Set (SquareMatrix D.n ℚ_[l])} (o : O ∈ 𝓝 g) : ∃ α ∈ UniformResiduesBelowDepth D l M, ratMatrixCastHom ℚ_[l] α ∈ O :=
   let ⟨_, a, α, b, c⟩ := mem_closure_iff_nhds.1 h O o
   ⟨α, b, c ▸ a⟩
-theorem closed_iff_common_zero_locus {g} (h : ∀ η > 0, ∃ α ∈ UniformResiduesBelowDepth D l M, FormAlgebra η (proj_mul_centralizer_eq_mul_proj α) g) : g ∈ (modular_uniform_below_budget l D M).topologicalClosure :=
+theorem closed_iff_common_zero_locus {g} (h : ∀ η > 0, ∃ α ∈ UniformResiduesBelowDepth D l M, FormAlgebra η (toPadicSquareMatrix α) g) : g ∈ (modular_uniform_below_budget l D M).topologicalClosure :=
   Metric.mem_closure_iff.2 fun η e => let ⟨α, m, d⟩ := h η e
     ⟨_, ⟨α, m, rfl⟩, by rw [dist_comm, dist_eq_norm]; exact (norm_lt_iff_entries e).2 d⟩
 theorem exists_cocharacter_in_closure (rowSchedule : scaleFactor5.RationalProjection2.spanCondition) (gatherAt : Siegel2.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (hNormHeight2 : SourceSlot D) (M0 : 0 < M) (c : M.Coprime l) {h : Vec2 D.n ℚ_[l]}
-    (t : smul_up_eq_self D.L h = ⊤) : ∃ lam ∈ (modular_uniform_below_budget l D M).topologicalClosure, ∃ scaleFactor19 e, 0 < e ∧ lam * scaleFactor19 = 1 ∧
+    (t : integerAdjointEigenspaceSum D.L h = ⊤) : ∃ lam ∈ (modular_uniform_below_budget l D M).topologicalClosure, ∃ scaleFactor19 e, 0 < e ∧ lam * scaleFactor19 = 1 ∧
       ∀ i, ∀ v ∈ wt D.L h i, lam *ᵥ v = ((l : ℚ_[l]) ^ e) ^ i • v := by
   obtain ⟨η, e, H⟩ := LevelThreeApproximation.exists_finite_valuation_conditions D l (D.level2 (3 * M)) (TorsionApproximation.roundedWeight_le_scaled (dvd_mul_right 3 M)) (ad_mem_span_congruence_sub_one rowSchedule hNormHeight2 (by positivity) (dvd_mul_right 3 M))
   have e' := lt_min e one_pos
@@ -98,7 +98,7 @@ theorem exists_cocharacter_in_closure (rowSchedule : scaleFactor5.RationalProjec
     ⟨by obtain ⟨k, hk⟩ := (ha b hb).1; rw [hs 0 b (mem_eigen_zero_of_pow_mulVec_zero t k hk), zpow_zero, one_smul], (ha b hb).2⟩) _ e'
   obtain ⟨v', hVLift, hVLiftProperty⟩ := hRightInverseInClosure v hVCondition hVBound
   obtain ⟨w', hWLift, hWLiftProperty⟩ := hRightInverseInClosure w hWCondition hWBound
-  have := mul_mem hVLift (mul_mem (mul_mem (show proj_mul_centralizer_eq_mul_proj τ ∈ (modular_uniform_below_budget l D M).topologicalClosure from subset_closure ⟨τ, m, rfl⟩)
+  have := mul_mem hVLift (mul_mem (mul_mem (show toPadicSquareMatrix τ ∈ (modular_uniform_below_budget l D M).topologicalClosure from subset_closure ⟨τ, m, rfl⟩)
     (n1 v hVCondition ((norm_lt_iff_entries e').2 hVBound))) hWLift)
   rw [e1, mul_assoc _ w, hWLiftProperty, mul_one, ← mul_assoc, mul_eq_one_comm.1 hVLiftProperty, one_mul] at this
   refine ⟨_, this, s' ^ j, j, hTauCondition, pow_mul_pow_eq_one j i, fun k w m => ?_⟩
@@ -111,8 +111,8 @@ theorem sig (haStep : E.ArithmeticElementsLiftToSiegel) (hNormHeight2 : SourceSl
     (cl : lam ∈ (modular_uniform_below_budget l D M).topologicalClosure) (i : lam * scaleFactor19 = 1) (f : ∀ v, ε *ᵥ v = 0 → lam *ᵥ v = v ∧ ad D.L _ Z *ᵥ v = 0)
     (nil : IsNilpotent (ad D.L _ Z)) : ∃ c : ℕ, ∀ B : ℕ, ∀ η > 0, η ≤ 1 → ∃ α₀ ∈ boundedTwistedSet D M ε, ∃ A : Finset (SquareMatrix D.n ℚ),
       A.card ≤ l ^ (c * (B + 1)) ∧ (∀ β ∈ A, β ∈ UniformResiduesBelowDepth D l M ∧ Lower2 (l ^ (c * (B + 1))) β ∧ ∃ s κ, ‖s‖ ≤ l ^ B ∧ ‖κ - 1‖ < η ∧
-        criterion_of_coordinate_denominators _ β = κ * (ExponentVector (ad D.L _ Z) s * lam ^ (2 * D.n * B)) ∧ ∀ v, ε *ᵥ v = 0 → criterion_of_coordinate_denominators _ β *ᵥ v = κ *ᵥ v) ∧
-      ∀ s : ℚ_[l], ∀ α ∈ UniformResiduesBelowDepth D l M, ‖s‖ ≤ l ^ B → FormAlgebra 1 (proj_mul_centralizer_eq_mul_proj α * ExponentVector (ad D.L _ Z) s) 1 → ∃ γ ∈ D.level2 3, ∃ β ∈ A, α * α₀ = Transfer4.queryKey γ.1 * β := by
+        ratMatrixCastHom _ β = κ * (ExponentVector (ad D.L _ Z) s * lam ^ (2 * D.n * B)) ∧ ∀ v, ε *ᵥ v = 0 → ratMatrixCastHom _ β *ᵥ v = κ *ᵥ v) ∧
+      ∀ s : ℚ_[l], ∀ α ∈ UniformResiduesBelowDepth D l M, ‖s‖ ≤ l ^ B → FormAlgebra 1 (toPadicSquareMatrix α * ExponentVector (ad D.L _ Z) s) 1 → ∃ γ ∈ D.level2 3, ∃ β ∈ A, α * α₀ = Transfer4.queryKey γ.1 * β := by
   classical
   obtain ⟨e1, c, e2, hNilpotentBound⟩ := exp_spec nil
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (max ‖lam‖ ‖scaleFactor19‖) (LAdicBoundedSubgroup.one_lt_prime_real2 (l := l))
@@ -146,10 +146,10 @@ theorem sig (haStep : E.ArithmeticElementsLiftToSiegel) (hNormHeight2 : SourceSl
     obtain ⟨κ', j, q, q', -⟩ := exists_inverse_near_one p1 this
     have f1 : Λ * (1 - ε) = 1 - ε := ext_iff_mulVec.2 fun v => (mulVec_mulVec _ _ _).symm.trans (hPowProperty _ (by
       rw [mulVec_mulVec, mul_sub, mul_one, o.pl.1.1, sub_self, zero_mulVec]))
-    have e : criterion_of_coordinate_denominators _ α₀ * Λ' * (1 - ε) = (1 - ε) * criterion_of_coordinate_denominators _ α₀ := by
+    have e : ratMatrixCastHom _ α₀ * Λ' * (1 - ε) = (1 - ε) * ratMatrixCastHom _ α₀ := by
       rw [o.stabilizer_proj_eq_of_cond_indep a1, mul_assoc]
       exact congrArg _ ((congrArg _ f1).symm.trans (by rw [← mul_assoc, mul_eq_one_comm.1 hPowMulOne, one_mul]))
-    have e' : κ' * _ * criterion_of_coordinate_denominators ℚ_[l] α₀⁻¹ = κ' * _ * criterion_of_coordinate_denominators ℚ_[l] α₀⁻¹ := congrArg (κ' * · * criterion_of_coordinate_denominators ℚ_[l] α₀⁻¹) e
+    have e' : κ' * _ * ratMatrixCastHom ℚ_[l] α₀⁻¹ = κ' * _ * ratMatrixCastHom ℚ_[l] α₀⁻¹ := congrArg (κ' * · * ratMatrixCastHom ℚ_[l] α₀⁻¹) e
     rw [← mul_assoc κ', mul_eq_one_comm.1 j, one_mul, mul_assoc κ', mul_assoc (1 - ε), ← map_mul,
       mul_nonsing_inv _ a1.2.1.choose_spec.2.1.isUnit, map_one, mul_one] at e'
     exact (LAdicBoundedSubgroup.mem_boundedSet_iff o.pl).2 ⟨a1, (congrArg norm e).ge.trans (norm_mul_le_one3 q (LAdicBoundedSubgroup.norm_one_sub_le_one o.pl)), (congrArg norm e').trans_le (norm_mul_le_one3 q' (LAdicBoundedSubgroup.norm_one_sub_le_one o.pl))⟩
@@ -162,7 +162,7 @@ theorem sig (haStep : E.ArithmeticElementsLiftToSiegel) (hNormHeight2 : SourceSl
     have m := LAdicBoundedSubgroup.mul_mem_uniform (b1 (j / l ^ B)) a1
     generalize (j : ℚ_[l]) / l ^ B = s at hQuotientNormLe hQuotientComparison m
     obtain ⟨κ', conj_mul_eq2, q, q', -⟩ := exists_inverse_near_one p1 hQuotientComparison
-    have e : criterion_of_coordinate_denominators _ (β s * α₀) = criterion_of_coordinate_denominators _ (β s) * ExponentVector (ad D.L ℚ_[l] Z) s * (ExponentVector (ad D.L ℚ_[l] Z) (-s) * criterion_of_coordinate_denominators _ α₀ * (Λ' * ExponentVector (ad D.L _ Z) s)) * (ExponentVector (ad D.L ℚ_[l] Z) (-s) * Λ) := by
+    have e : ratMatrixCastHom _ (β s * α₀) = ratMatrixCastHom _ (β s) * ExponentVector (ad D.L ℚ_[l] Z) s * (ExponentVector (ad D.L ℚ_[l] Z) (-s) * ratMatrixCastHom _ α₀ * (Λ' * ExponentVector (ad D.L _ Z) s)) * (ExponentVector (ad D.L ℚ_[l] Z) (-s) * Λ) := by
       simp only [map_mul, mul_assoc, ← mul_assoc (ExponentVector (ad D.L ℚ_[l] Z) s), hMulNegEqOne, one_mul, mul_eq_one_comm.1 hPowMulOne, mul_one]
     refine ⟨m, (LAdicBoundedSubgroup.lower_iff_norm_le m).2 ⟨?_, ?_⟩, -s, _, (norm_neg s).trans_le hQuotientNormLe, hQuotientComparison, e, fun v z => by
       rw [e, ← mulVec_mulVec, ← mulVec_mulVec v, hPowProperty v z, e1 _ v (f v z).2]⟩
@@ -174,7 +174,7 @@ theorem sig (haStep : E.ArithmeticElementsLiftToSiegel) (hNormHeight2 : SourceSl
     obtain ⟨κ', conj_mul_eq2, -, -, q⟩ := exists_inverse_near_one le_rfl ((b2 (j / l ^ B)).trans_le p1)
     have d := (b1 (j / l ^ B)).2.1.choose_spec.2.1
     have := norm_mul_sub_one_lt le_rfl (norm_mul_sub_one_lt le_rfl ((norm_lt_iff_entries one_pos).2 w) (e2 _ hJApproximation)) q
-    rw [mul_assoc (proj_mul_centralizer_eq_mul_proj α), ex_add nil, add_sub_cancel, mul_assoc, ← padicCast_inv_eq d ((mul_assoc _ _ _).symm.trans conj_mul_eq2)] at this
+    rw [mul_assoc (toPadicSquareMatrix α), ex_add nil, add_sub_cancel, mul_assoc, ← padicCast_inv_eq d ((mul_assoc _ _ _).symm.trans conj_mul_eq2)] at this
     obtain ⟨γ, g1, g2⟩ := (LAdicBoundedSubgroup.norm_sub_one_le_iff_mem_principal (a := 1) o.hCoprime22 (LAdicBoundedSubgroup.mul_mem_uniform u (LAdicBoundedSubgroup.inv_mem_uniform (b1 (j / l ^ B))))).1 ((matrix_norm_le_iff (by positivity)).2 fun a b => by
       rw [pow_one, ← _root_.zpow_neg_one (l : ℝ), Padic.norm_le_pow_iff_norm_lt_pow_add_one, neg_add_cancel, zpow_zero, map_mul]
       exact (norm_lt_iff_entries one_pos).1 this a b)

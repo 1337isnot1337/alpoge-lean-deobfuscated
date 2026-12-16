@@ -23,19 +23,19 @@ namespace LevelData
 
 theorem dist_chain_affine_le_of_perturbation (hR : PerturbationDistanceBound) : ∃ c : ℕ, ∀ (w : Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (Lp : ℕ) (t : TowerConstants2 g Lp)
     (L : LevelData) (G₀ e₀ ε₀ : ℝ), L.AdmissibleScale c sc g t G₀ e₀ ε₀ →
-    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
       (stepFamily2 : ∀ r k, w.RationalApproximantFamily sc.ω (L.M k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀),
       dist ((w.A.pl L.q₀).nu2 (g.β.toNNReal • L.reducedCopySum w (fun r => (t.trunc r).toBoundedStep) stepFamily2))
           ((w.A.pl L.q₀).nu2 (g.β.toNNReal • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) ≤
         L.n * g.β / sc.T := by
   obtain ⟨c, hc⟩ := exists_level_perturbation_bound hR
-  exact ⟨c, fun w sc g Lp t L G₀ e₀ ε₀ hF shiftedFamily4 stepFamily2 => L.approximant_sum_replacement_bound w t hF L.hundred_le_lam L.M shiftedFamily4 stepFamily2
+  exact ⟨c, fun w sc g Lp t L G₀ e₀ ε₀ hF shiftedFamily4 stepFamily2 => L.approximant_sum_replacement_bound w t hF L.largeRecursionAtLevel L.M shiftedFamily4 stepFamily2
     (fun j hj => L.reduce_level_nondegenerate hj.le) (fun j hj => L.integerLift_reduce_level hj.le)
     (fun k hk => (hc w sc g Lp t L G₀ e₀ ε₀ hF k hk).1)⟩
 
 theorem dist_rename_affine_le_of_perturbation (hR : PerturbationDistanceBound) : ∃ c : ℕ, ∀ (w : Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (Lp : ℕ) (t : TowerConstants2 g Lp)
     (L : LevelData) (G₀ e₀ ε₀ : ℝ), L.AdmissibleScale c sc g t G₀ e₀ ε₀ →
-    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀) (γ : RenamingGroup),
+    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀) (γ : RenamingGroup),
       (∀ k < L.n, rename2 γ (L.X k) = shift2 (L.X k) fun ω => (L.q₀ : ℤ) ^ (L.n - k) * lift2 L.R ω) →
       dist ((w.A.pl L.q₀).nu2 (g.β.toNNReal • (γ • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)))
           ((w.A.pl L.q₀).nu2 (g.β.toNNReal • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) ≤
@@ -55,8 +55,8 @@ theorem dist_rename_affine_le_of_perturbation (hR : PerturbationDistanceBound) :
     rw [(smul_comm h g.β.toNNReal y).symm]
     exact (w.A.placeData_actOn L.q₀ h (g.β.toNNReal • y) 0 ImportedChain.o).1
   let x₀ := L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4
-  let S₀ := coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.modulus_eq_step_mul_succ2 k) (L.small (L.scaledTop 0) k))
-  let S₁ := coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.modulus_eq_step_mul_succ2 k) (L.small (L.scaledTop 1) k))
+  let S₀ := coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.stepModulus k) (L.small (L.scaledTop 0) k))
+  let S₁ := coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.stepModulus k) (L.small (L.scaledTop 1) k))
   let P₁ := coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (rename2 γ₀ (rename2 γ (L.X k)))
   have hSmallZeroEq : L.small (L.scaledTop 0) = L.small (fun _ => 0) := by
     congr 1
@@ -77,12 +77,12 @@ theorem dist_rename_affine_le_of_perturbation (hR : PerturbationDistanceBound) :
   have iso : dist (ν (γ • x₀)) (ν x₀) = dist (ν P₁) (ν S₀) := by
     rw [← hP₁, ← hGammaX, hNuEquivariant γ₀ (γ • x₀), hNuEquivariant γ₀ x₀, _root_.dist_smul]
   have hBinaryDistBound : ∀ c' : ℤ, (c' = 0 ∨ c' = 1) →
-      dist (ν (coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.modulus_eq_step_mul_succ2 k) (L.small (L.scaledTop c') k))))
+      dist (ν (coneSum (Finset.range L.n) fun k => (shiftedFamily4 (L.n - k) k).Y (project2 (L.stepModulus k) (L.small (L.scaledTop c') k))))
         (ν x₀) ≤ L.n * g.β / sc.T := by
     intro c' hc'
     let v : ℕ → SampleDomain → ℤ := fun j => if j = L.n then lift2 L.R else L.small (L.scaledTop c') j
     have hVEqSmallBelowN : ∀ j < L.n, v j = L.small (L.scaledTop c') j := fun j hj => if_neg (by omega)
-    have key := L.approximant_sum_replacement_bound w t hF v L.modulus_eq_step_mul_succ2 shiftedFamily4 shiftedFamily4
+    have key := L.approximant_sum_replacement_bound w t hF v L.stepModulus shiftedFamily4 shiftedFamily4
       (fun j hj => by rw [hVEqSmallBelowN j hj]; exact L.reduce_small_nondegenerate hc' hj)
       (fun j hj => by rw [hVEqSmallBelowN j hj]; exact L.integerLift_reduce_small hc' hj)
       (fun k hk x x' h1 h2 => (hc w sc g Lp t L G₀ e₀ ε₀ hF k hk).2 c' hc' x x' h1 (by rw [hVEqSmallBelowN k hk] at h2; exact h2))

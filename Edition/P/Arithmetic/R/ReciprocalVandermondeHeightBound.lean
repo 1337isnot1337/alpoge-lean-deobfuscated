@@ -186,15 +186,15 @@ private lemma infinite_place_scaled_log_lower [Nonempty (Fin n)] (β : Fin n →
 end Local
 
 private lemma reciprocal_vandermonde_eq_prod {L : Type} [Field L] {k : ℕ} (ρ : Fin (k + 1) → L) (x : L) :
-    reciprocalVandermondeProduct ρ x = (∏ a, (x - exists_fourth_root_of_vanishing ρ a)⁻¹) *
-      ∏ p ∈ increasingPairs (k + 2), ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x - exists_fourth_root_of_vanishing ρ p.2)⁻¹) := rfl
+    reciprocalVandermondeProduct ρ x = (∏ a, (x - prependZero ρ a)⁻¹) *
+      ∏ p ∈ increasingPairs (k + 2), ((x - prependZero ρ p.1)⁻¹ - (x - prependZero ρ p.2)⁻¹) := rfl
 
 private lemma vandermonde_degree_eq_choose (k : ℕ) : k + 2 + (increasingPairs (k + 2)).card = (k + 3).choose 2 := by
   rw [card_increasing_pairs, Nat.choose_succ_succ (k + 2) 1, Nat.choose_one_right]
 
 theorem weighted_prime_log_sum_le : WeightedPrimeLogBound := by
   intro L _ _ k ρ x T w hρ hx hw
-  set β : Fin (k + 2) → L := fun a => (x - exists_fourth_root_of_vanishing ρ a)⁻¹
+  set β : Fin (k + 2) → L := fun a => (x - prependZero ρ a)⁻¹
   set Q := reciprocalVandermondeProduct ρ x
   set P := (increasingPairs (k + 2)).card with hPDef18
   set E := k + 2 + P

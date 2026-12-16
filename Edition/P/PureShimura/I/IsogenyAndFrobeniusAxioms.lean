@@ -30,33 +30,33 @@ def GroupStructureAndHeckeTori : Prop := forAllLargePrimesEnv (degree18 := (Pure
     (∀ q', q' ≠ q → τ.map (· q') = 1) ∧ ∀ (x : Vec2 D.n ℚ_[q.1.1]) (i : ℤ), ad D.L _ h *ᵥ x = (i : ℚ_[q.1.1]) • x →
       τ.map (· q) *ᵥ x = (q.1.1 : ℚ_[q.1.1]) ^ (c * i) • x
 def IsogenyRelationAxioms : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 11)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => (∀ P : CoordinateFamily e, P.withinBounds → IntegralChangeOfBasis P P ∧ (∃ E c x, FieldInequalityAt (⟨P.y, P.a, E⟩ : CoordinateFamily e) c x 1) ∧
-    (∃ Q b, IntegralChangeOfBasis P Q ∧ CombinedMaskIndex Q 1 b) ∧ ∀ k ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq k) → k = 1) ∧
+    (∃ Q b, IntegralChangeOfBasis P Q ∧ CombinedMaskIndex Q 1 b) ∧ ∀ k ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis P (P.rightMulA k) → k = 1) ∧
   (∀ P Q : CoordinateFamily e, (Eq P Q → Eq Q P) ∧ (IntegralChangeOfBasis P Q → IntegralChangeOfBasis Q P ∧ (∀ T, IntegralChangeOfBasis Q T ∨ Eq Q T → IntegralChangeOfBasis P T) ∧
-    ∀ η ∈ LinearGroup D p, IntegralChangeOfBasis (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η))) ∧
-  ∀ (P : CoordinateFamily e) c x h, FieldInequalityAt P c x h → (∀ η ∈ e.hImageMem4, ∃ c' x' h', FieldInequalityAt (P.height_properties_of_number_field_eq η) c' x' h') ∧ (∀ Q c' x' h', IntegralChangeOfBasis P Q → FieldInequalityAt Q c' x' h' →
+    ∀ η ∈ LinearGroup D p, IntegralChangeOfBasis (P.rightMulA η) (Q.rightMulA η))) ∧
+  ∀ (P : CoordinateFamily e) c x h, FieldInequalityAt P c x h → (∀ η ∈ e.hImageMem4, ∃ c' x' h', FieldInequalityAt (P.rightMulA η) c' x' h') ∧ (∀ Q c' x' h', IntegralChangeOfBasis P Q → FieldInequalityAt Q c' x' h' →
       ∃ x'' h'', FieldInequalityAt Q c x'' h'' ∧ ∀ f, e.v.ν (x'' f - x f).1 < 1) ∧ (∀ x', (∀ f, e.v.ν (x' f - x f).1 < 1) → ∀ h',
       ∃ Q, IntegralChangeOfBasis P Q ∧ FieldInequalityAt Q c x' h') ∧ (∀ Q, IntegralChangeOfBasis P Q → FieldInequalityAt Q c x h → Eq P Q) ∧
-    ∀ η ∈ e.hImageMem4, ∀ c' x' h', FieldInequalityAt (P.height_properties_of_number_field_eq η) c' x' h' → ∃ k ∈ FiniteGrowthAlgebra.G e.H ⊤ e.w.V.toSubring, isWeightTriangular e.H e.μ k ∧ h = h' * k
+    ∀ η ∈ e.hImageMem4, ∀ c' x' h', FieldInequalityAt (P.rightMulA η) c' x' h' → ∃ k ∈ FiniteGrowthAlgebra.G e.H ⊤ e.w.V.toSubring, isWeightTriangular e.H e.μ k ∧ h = h' * k
 def FormalNeighborRelationAxioms : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 13)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ _ p _} e _ => (∀ P Q : CoordinateFamily e, FormAlgebra P Q → FormAlgebra Q P ∧ (∀ T, FormAlgebra Q T ∨ Eq Q T → FormAlgebra P T) ∧
-    (∀ η ∈ e.hImageMem4, FormAlgebra (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η)) ∧ (∀ g, FormAlgebra (P.survives g) (Q.survives g)) ∧
+    (∀ η ∈ e.hImageMem4, FormAlgebra (P.rightMulA η) (Q.rightMulA η)) ∧ (∀ g, FormAlgebra (P.survives g) (Q.survives g)) ∧
     ∀ c x h c' x' h', FieldInequalityAt P c x h → FieldInequalityAt Q c' x' h' → IsUnit h → isWeightTriangular e.H e.μ (h⁻¹ * h') → Eq P Q) ∧
   ∀ (P : CoordinateFamily e) h b, CombinedMaskIndex P h b → FormAlgebra P P ∧ (∃ k ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring, h⁻¹ * b * h.map e.σ = k * e.H.scale2 e.μ e.ϖ) ∧
-    (∀ η ∈ e.hImageMem4, ∃ h', CombinedMaskIndex (P.height_properties_of_number_field_eq η) h' b ∧ e.sameIntegralCoset h h') ∧
+    (∀ η ∈ e.hImageMem4, ∃ h', CombinedMaskIndex (P.rightMulA η) h' b ∧ e.sameIntegralCoset h h') ∧
     (∀ g ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤, CombinedMaskIndex (P.survives g) (g * h) (g * b * (g.map e.σ)⁻¹)) ∧
     (∀ Q h' b', CombinedMaskIndex Q h' b' → (FormAlgebra P Q → b = b' ∧ e.sameIntegralCoset h h') ∧ (IntegralChangeOfBasis P Q → ∃! g, g ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ ∧ FormAlgebra P (Q.survives g))) ∧
     ∀ Z, ActiveKeysBounded e.H e.μ ⊤ Z → (∀ i, e.v.ν (Z i) ^ (p - 1) < (p : ℝ)⁻¹) →
       ∃ Q c x h', FormAlgebra P Q ∧ FieldInequalityAt Q c x h' ∧ isWeightTriangular e.H e.μ (h'⁻¹ * (e.C h * ex e.H Z))
 def FrobeniusTransportCompatible : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 11)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∀ (f : ℕ) (P : CoordinateFamily e), (∀ c x h, FieldInequalityAt P c x h → ∃ P', HasBoundedDuplicationModel (e.v.σ ^ f) P P') ∧
   ∀ P', HasBoundedDuplicationModel (e.v.σ ^ f) P P' → (∀ Q Q', HasBoundedDuplicationModel (e.v.σ ^ f) Q Q' → (Eq P Q → Eq P' Q') ∧ (IntegralChangeOfBasis P Q → IntegralChangeOfBasis P' Q') ∧ (FormAlgebra P Q → FormAlgebra P' Q')) ∧
-    (∀ η ∈ e.hImageMem4, HasBoundedDuplicationModel (e.v.σ ^ f) (P.height_properties_of_number_field_eq η) (P'.height_properties_of_number_field_eq η)) ∧
+    (∀ η ∈ e.hImageMem4, HasBoundedDuplicationModel (e.v.σ ^ f) (P.rightMulA η) (P'.rightMulA η)) ∧
     (∀ g, HasBoundedDuplicationModel (e.v.σ ^ f) (P.survives g) (P'.survives (g.map (e.σ ^ f : e.K ≃+* e.K)))) ∧
     (∀ P'', HasBoundedDuplicationModel e.v.σ P' P'' → HasBoundedDuplicationModel (e.v.σ ^ (f + 1)) P P'') ∧
     ∀ h b, CombinedMaskIndex P h b → CombinedMaskIndex P' (h.map (e.σ ^ f : e.K ≃+* e.K)) (b.map (e.σ ^ f : e.K ≃+* e.K))
 def PigeonholeIsogenyCollision : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 14)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e c => ∀ (M N : ℕ) γ θ (ι : Type) (s : Finset ι) (P : ι → CoordinateFamily e) (a : ι → SquareMatrix D.n (HasBoundedProjectiveCoords p)),
-  logT p M → (M * N * p) ^ c < s.card → θ ∈ LinearGroup D p → (∀ i ∈ s, slashAction2 (P i) γ ∧ IntegralChangeOfBasis (P i) ((P i).height_properties_of_number_field_eq θ) ∧
+  logT p M → (M * N * p) ^ c < s.card → θ ∈ LinearGroup D p → (∀ i ∈ s, slashAction2 (P i) γ ∧ IntegralChangeOfBasis (P i) ((P i).rightMulA θ) ∧
     a i ∈ LinearGroup D p ∧ hasDenominatorBound 1 ((a i)⁻¹ * γ * a i) ∧ hasDenominatorBound N ((a i)⁻¹ * θ * a i)) → ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ∃ κ ∈ levelCongruenceSet D p M,
       let η := a i * κ * (a j)⁻¹
-      η ∈ e.hImageMem4 ∧ η * γ = γ * η ∧ η * θ = θ * η ∧ IntegralChangeOfBasis ((P i).height_properties_of_number_field_eq η) (P j)
+      η ∈ e.hImageMem4 ∧ η * γ = γ * η ∧ η * θ = θ * η ∧ IntegralChangeOfBasis ((P i).rightMulA η) (P j)
 def DisplayLiftExists : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 13)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∀ Λ (P : CoordinateFamily e) h b h', CombinedMaskIndex P h b → e.sameIntegralCoset h h' → h' ∈ FiniteGrowthAlgebra.G e.H Λ ⊤ →
   (∃ k ∈ FiniteGrowthAlgebra.G e.H Λ e.W.toSubring, h'⁻¹ * b * h'.map e.σ = k * e.H.scale2 e.μ e.ϖ) → ∃ Δ : IsUniformizerLike Λ P, Δ.h = h'
 def RationalFrobeniusLiftExists (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.QuantitativeReduction.paddedTensor S D).conj2 (PureShimuraBounds2.Y.Condition D)) (PureShimuraBounds2.Y.affineLineGrading 3) PureShimuraBounds2.Y.Condition fun (c : ℕ) => PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.QuantitativeReduction.paddedTensor S D).conj2 (PureShimuraBounds2.Y.Condition D)) (PureShimuraBounds2.Y.affineLineGrading 3) PureShimuraBounds2.Y.Condition fun (ζ : ℂ) => 0 < c ∧ IsAlgebraic ℚ ζ ∧ ∀ p (v : RulePiece p) x 𝔱 (f : ℕ) u,

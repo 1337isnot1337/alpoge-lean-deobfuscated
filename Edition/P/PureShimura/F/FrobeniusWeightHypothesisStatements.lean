@@ -22,9 +22,9 @@ def SeparatedByPoints (𝔱 : RationalSubspace D.n) (δ₀ : SquareMatrix D.n �
   D.n ≤ (minpoly ℚ δ₀).natDegree - 1 + Module.finrank ℚ 𝔱
 variable {D}
 def TorsionReductionRigidity : Prop := ∀ (D : Datum2) 𝔱 x, isAdmissibleTorusPoint D 𝔱 x → ∃ δ₀, SeparatedByPoints D 𝔱 δ₀ ∧ (∀ δ, isFixedTorusConjugate D 𝔱 δ → ∃ P : ℚ[X], δ = aeval δ₀ P) ∧
-  ∃ P : ℂ[X], D.complexAdjoint x = aeval (normProduct.criterion_of_coordinate_denominators δ₀) P
+  ∃ P : ℂ[X], D.complexAdjoint x = aeval (normProduct.ratMatrixToComplex δ₀) P
 def FixingEndomorphismProperties : Prop := ∀ (D : Datum2), ∀ x ∈ D.X, ∀ δ, (∀ a, δ * ad D.L ℚ a = ad D.L ℚ (δ *ᵥ a) * δ) → δ.det ≠ 0 → realMatrix δ *ᵥ x = x →
-  D.EquivariantBasisChanges D δ ∧ (minpoly ℚ δ).Separable ∧ (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖b‖ = 1) ∧ ∀ P, IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P → D.EquivariantBasisChanges D (aeval δ P) ∧
+  D.EquivariantBasisChanges D δ ∧ (minpoly ℚ δ).Separable ∧ (∀ b ∈ minpolyRootSet δ, ‖b‖ = 1) ∧ ∀ P, IsMultiplicativeOnRoots (minpolyRootSet δ) P → D.EquivariantBasisChanges D (aeval δ P) ∧
     ∀ a, δ *ᵥ a = a → aeval δ P *ᵥ a = a
 def ThetaTorsionAndClosedSubgroupBounds : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k y, C.Support2 k y → ∀ M, 0 < M → (∀ σ u u', C.GaloisCompatibleData σ y y u → C.GaloisCompatibleData σ y y u' →
   sameValueAt M (u M) (u' M)) ∧ ∃ E : TriBits, FiniteDimensional ℚ E ∧ ∀ σ u, Invariant2 E σ → C.GaloisCompatibleData σ y y u → sameValueAt M (u M) 1
@@ -36,11 +36,11 @@ def WeightTriangularityTransfer : Prop := ∀ (n l : ℕ) (H : Transfer4.Weighte
 section
 variable {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] (e : LatticeModel.Environment D C p)
 def weightedSimplex (x : Vec2 D.n ℝ) (δ₀ : SquareMatrix D.n ℚ) : Prop := normProduct.inSomeLocalChart e.w C x ∧ (∃ d, d.Coprime p ∧ normProduct.IsBoundedIsogeny D D d δ₀) ∧ normProduct.translateWitt δ₀ x = x ∧
-  ∃ wt : ℂ → ℤ, (∀ z b, normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (wt b : ℂ) • z) ∧
-    ∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, (∀ ε : ℝ, 0 < ε → ∃ q : ℚ, e.v.ν (b - q) < ε) ∧ ∀ b' ∈ mem_roots_map_of_eval_eq_zero δ₀, e.v.ν (b - b') < 1 → wt b = wt b'
+  ∃ wt : ℂ → ℤ, (∀ z b, normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (wt b : ℂ) • z) ∧
+    ∀ b ∈ minpolyRootSet δ₀, (∀ ε : ℝ, 0 < ε → ∃ q : ℚ, e.v.ν (b - q) < ε) ∧ ∀ b' ∈ minpolyRootSet δ₀, e.v.ν (b - b') < 1 → wt b = wt b'
 def IsThetaFrobCongruent (x : Vec2 D.n ℝ) : Prop := ∀ x' u, C.GaloisCompatibleData e.v.σ x x' u → ∃ α, (∃ j, normProduct.IsBoundedIsogeny D D (p ^ j) α) ∧ normProduct.translateWitt α x = x' ∧
   (∀ M, 0 < M → M.Coprime p → Eqv p M α (queryKey (u M))) ∧ ∀ d β, Nat.Coprime d p → normProduct.IsBoundedIsogeny D D d β → normProduct.translateWitt β x' = x →
-    ∀ (z : Vec2 D.n ℂ) (k : ℤ) (a : ℂ), z ≠ 0 → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (k : ℂ) • z → normProduct.criterion_of_coordinate_denominators (β * α) *ᵥ z = a • z →
+    ∀ (z : Vec2 D.n ℂ) (k : ℤ) (a : ℂ), z ≠ 0 → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (k : ℂ) • z → normProduct.ratMatrixToComplex (β * α) *ᵥ z = a • z →
       e.v.ν a = e.v.ν p ^ k
 end
 def IntegralLiftsFromUnitDet : Prop := LatticeModel.forAllLargePrimeData fun e _ => ∀ M, ∀ a ∈ e.𝒜 M, ∀ (x : a.R →+* e.w.V) (f : Fin e.s.m → a.R),
@@ -49,9 +49,9 @@ def FrobeniusWeightCompatibility : Prop := LatticeModel.forAllLargePrimeData fun
 def LiftsFromFrobeniusAndFibers : Prop := LatticeModel.frobeniusLiftsExist → LatticeModel.boundedFiberWitnesses → IntegralLiftsFromUnitDet
 def FrobeniusWeightReduction : Prop := F.CanonicalHeights2 → F.hTwoLeC → LinearGroup.FrobeniusNorm → FixingEndomorphismProperties → WeightTriangularityTransfer → LatticeModel.frobeniusLiftsExist → LatticeModel.boundedFiberWitnesses → LatticeModel.UniqueFrobeniusLift → LatticeModel.TransportNaturalUnderChartMaps → LatticeModel.factorization3 → LatticeModel.HasInvariantPlacementSize → IntegralLiftsFromUnitDet → FrobeniusWeightCompatibility
 def EigenDecomposition (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → ∃ k : TriBits, FiniteDimensional ℚ k ∧ ∀ 𝔱 x δ₀, isAdmissibleTorusPoint D 𝔱 x → SeparatedByPoints D 𝔱 δ₀ → ∃ N, 0 < N ∧
-  ∀ q (w : RulePiece q) u, ¬ q ∣ N → One w (k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) → (S.C D).GaloisCompatibleData w.σ x x u → ∃ ψ, isFixedTorusConjugate D 𝔱 ψ ∧
+  ∀ q (w : RulePiece q) u, ¬ q ∣ N → One w (k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) → (S.C D).GaloisCompatibleData w.σ x x u → ∃ ψ, isFixedTorusConjugate D 𝔱 ψ ∧
     (∀ M, 0 < M → M.Coprime q → Eqv q M ψ (queryKey (u M))) ∧ ∀ (z : Vec2 D.n ℂ) (k : ℤ) (a : ℂ), z ≠ 0 →
-      ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (k : ℂ) • z → normProduct.criterion_of_coordinate_denominators ψ *ᵥ z = a • z → w.ν a = w.ν q ^ k
+      ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (k : ℂ) • z → normProduct.ratMatrixToComplex ψ *ᵥ z = a • z → w.ν a = w.ν q ^ k
 def MainPadicAssembly : Prop := StabilizerFixesCentralizerModLevel → TorsionReductionRigidity → FixingEndomorphismProperties → unipotentGrowth → FrobeniusWeightCompatibility → ∀ S, LatticeModel.hasUniformReductionData S → EigenDecomposition S
 def GeneralFrobReductionAssembly : Prop := LinearGroup.FrobeniusNorm → LinearGroup.ValuationMatrixBounds → StabilizerFixesCentralizerModLevel → TorsionReductionRigidity → FixingEndomorphismProperties → ThetaTorsionAndClosedSubgroupBounds → unipotentGrowth → FrobeniusPolynomialInterpolation → ∀ S, EigenDecomposition S → LatticeModel.GeneralFrobAndReductionSpec S
 def GaloisPowerCriterionReduction : Prop := LinearGroup.FrobeniusNorm → LinearGroup.ValuationMatrixBounds → TorsionReductionRigidity → FixingEndomorphismProperties → ThetaTorsionAndClosedSubgroupBounds → unipotentGrowth → VanishingSetReductionBound → BoundedDegreeAlgebraicRelations → ∀ S, EigenDecomposition S → LatticeModel.factorial_power_intertwined_mod_subgroup S

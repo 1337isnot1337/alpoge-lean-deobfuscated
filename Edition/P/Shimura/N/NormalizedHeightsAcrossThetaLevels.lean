@@ -17,7 +17,7 @@ namespace MixedShimura3.RelationInput
 open Filter MvPolynomial Height PureShimura2 PureShimura2.Z.logT PureShimura2.Z.SizeAtMost2
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht isInertConjugate GlobalSections2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht isInertConjugate GlobalSections2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_eq_of_cast_eq normHeight_le_tupleHeight)
 variable {κ : Type} [Fintype κ]
 
@@ -81,7 +81,7 @@ include hCubeMul in
 theorem roundedWeight_le_scaled : D.level2 M ≤ D.level2 3 := fun _ g => mem_congruence_of_congr g fun i j => (Int.natCast_dvd_natCast.2 hCubeMul).trans (congr_one_of_mem_congruence g i j)
 include M0 hCubeMul
 theorem dropUnit {σ : ℂ ≃+* ℂ} (hDetNe22 : σ (C.ζ 3) = C.ζ 3) (hZetaMem11 : σ (C.ζ M) = C.ζ M) {y y' : Vec2 D.n ℝ} (m : y ∈ D.X) (m' : y' ∈ D.X)
-    (e : mem_roots_map_of_eval_eq_zero (C.θ M y') = fun i => σ (mem_roots_map_of_eval_eq_zero (C.θ M y) i)) : mem_roots_map_of_eval_eq_zero (C.θ 3 y') = fun i => σ (mem_roots_map_of_eval_eq_zero (C.θ 3 y) i) := by
+    (e : coordinateRatio (C.θ M y') = fun i => σ (coordinateRatio (C.θ M y) i)) : coordinateRatio (C.θ 3 y') = fun i => σ (coordinateRatio (C.θ 3 y) i) := by
   obtain ⟨x, u, a, b⟩ := (C.ex M σ M0 hCubeMul hZetaMem11).1 y m
   have c := (C.ex M σ M0 hCubeMul hZetaMem11).2 _ _ _ a b
   have B := (C.base M M0 hCubeMul).1
@@ -89,7 +89,7 @@ theorem dropUnit {σ : ℂ ≃+* ℂ} (hDetNe22 : σ (C.ζ 3) = C.ζ 3) (hZetaMe
   rw [ratios_eq_of_proportional (theta_proportional_under_congruence (first_index_card_le_two_pow_T C) (roundedWeight_le_scaled hCubeMul g) c.2.1), ratios_eq_of_galois_translate ((C.ex 3 σ three_pos dvd_rfl hDetNe22).2 _ _ _ a (C.wf _ _ _ _ a).2.2.1)]
 
 theorem theta_height_le_level_three (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) (level2 : Z.uniformGeneralTypeBound) : ∃ c : ℝ, ∀ y (k : ComplexSubfield) [NumberField k] (η : Fin (C.r M) × Fin (C.r M) → k) ξ,
-    (∀ i, (η i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ M y) i) → ThetaCoordinatesOver C y k ξ → ht η ≤ c * (ht ξ + 1) := by
+    (∀ i, (η i : ℂ) = coordinateRatio (C.θ M y) i) → ThetaCoordinatesOver C y k ξ → ht η ≤ c * (ht ξ + 1) := by
   classical
   by_contra h
   simp only [not_exists, not_forall] at h
@@ -139,7 +139,7 @@ theorem theta_height_le_level_three (a : OptimalSubvarietyInputs) (b : LieAndAna
     · rw [aeval_rename, Sum.elim_comp_inr, ← ev, w]
       rfl
     · simp only [map_sum, map_mul, map_pow, aeval_rename, aeval_X, Sum.elim_comp_inr, ← ev, Sum.elim_inl,
-        show embed2 (C.θ M) c₀ (y i) j = mem_roots_map_of_eval_eq_zero (C.θ M (y i)) (j, c₀) from rfl] at v
+        show embed2 (C.θ M) c₀ (y i) j = coordinateRatio (C.θ M (y i)) (j, c₀) from rfl] at v
       push_cast
       simpa only [hη, aeval_rename] using v
   obtain ⟨N, hN⟩ := exists_nat_ge (∑ e : Fin (C.r M) × Fin (C.r M), (c e.1 + c e.2))
@@ -161,14 +161,14 @@ theorem assemble_theta_level_estimates (a : OptimalSubvarietyInputs) (b : LieAnd
   refine ⟨c, N * N', Nat.mul_pos hN2 hNPrime, fun y m k _ η hDetNe22 hZetaMem11 hη => ⟨?_, fun y' m' O v ⟨σ, s, e⟩ => ⟨⟨σ, s, dropUnit C M0 hCubeMul
     (exists_unramified_level O σ (valuation_natCast_dvd O (dvd_mul_left _ _) v) s _ (MixedShimura2.Special2.mem_sup_adjoin_range _ _ 0))
     (exists_unramified_level O σ (valuation_natCast_dvd O (dvd_mul_left _ _) v) s _ (MixedShimura2.Special2.mem_sup_adjoin_range _ _ 1)) m m' e⟩, ?_⟩⟩⟩
-  · have u : ∀ i, mem_roots_map_of_eval_eq_zero (C.θ 3 y) i ∈ k := fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C M0 hCubeMul (s _ hDetNe22) (s _ hZetaMem11) m m
+  · have u : ∀ i, coordinateRatio (C.θ 3 y) i ∈ k := fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C M0 hCubeMul (s _ hDetNe22) (s _ hZetaMem11) m m
       (funext fun j => (s _ (hη j ▸ (η j).2)).symm)) i).symm
     have w : ThetaCoordinatesOver C y k fun i => ⟨_, u i⟩ := ⟨⟨m, inferInstance, hDetNe22, fun i j => u (i, j)⟩, fun _ => rfl⟩
     exact ⟨_, w, hc y k η _ hη w⟩
   rintro nb ⟨γ, g, x, rfl, rfl⟩
   obtain ⟨t, t1, t2⟩ := exists_maximizer O ((C.base M M0 hCubeMul).1.model.ne x m)
   refine ⟨γ, hN x m γ g O t (valuation_natCast_dvd O (dvd_mul_right _ _) v) nb t1 (fun u => ?_) fun i => ⟨t2 i, ?_⟩, x, rfl, rfl⟩
-  · simpa [mem_roots_map_of_eval_eq_zero, u, t1] using congrFun e (t, t)
+  · simpa [coordinateRatio, u, t1] using congrFun e (t, t)
   · rw [show embed2 (C.θ M) t (act2 γ x) i = _ from congrFun e (i, t)]
     exact s _ (hη (i, t) ▸ IntermediateField.isAlgebraic_iff.1 (IsAlgebraic.of_finite ℚ (η (i, t)))) (t2 i)
 

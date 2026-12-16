@@ -34,7 +34,7 @@ theorem spec [Fintype ι] (c : ι → ℂ) (g : ι → T.R) (h : ∀ x, ∑ i, c
   rw [mul_comm, mul_comm (c i)]
   exact (Λ.map_smul _ _).symm
 theorem projected_combination_invariant [Fintype ι] {c : ι → ℂ} {g : ι → T.R} (e : ∀ x, H x = ∑ i, c i * T.ev x (g i)) (h : ∀ a ∈ A, ∀ x, H (a • x) = H x)
-    (Λ : ℂ →ₗ[AlgNumbers] AlgNumbers) : ∑ i, Λ (c i) • g i ∈ T.perm_apply_eq_of_fixes_torsion A := fun a k => by
+    (Λ : ℂ →ₗ[AlgNumbers] AlgNumbers) : ∑ i, Λ (c i) • g i ∈ T.fixedPoints A := fun a k => by
   have := spec c (fun i => T.ρ a (g i) - g i) (fun x => by
     simp only [map_sub, mul_sub, Finset.sum_sub_distrib, ev_rho, ← e, h _ (inv_mem k), sub_self]) Λ
   simpa only [smul_sub, Finset.sum_sub_distrib, sub_eq_zero, map_sum, map_smul] using this
@@ -45,7 +45,7 @@ theorem exists_linear_combination_of_mem_span {S : Set T.R} (h : H ∈ Submodule
   exact ⟨l, c, f, a, fun x => by simp only [Finset.sum_apply, ← b, Pi.smul_apply, smul_eq_mul]⟩
 def hasTranslationInvariantSize (T : AuxiliaryBounds) : Subalgebra ℂ (T.X → ℂ) := Algebra.adjoin ℂ (Set.range fun f x => T.ev x f)
 theorem exists_invariant_linear_expansion (h : H ∈ hasTranslationInvariantSize T) (i : ∀ a ∈ A, ∀ x, H (a • x) = H x) :
-    ∃ (l : ℕ) (c : Fin l → ℂ) (f : Fin l → T.R), (∀ i, f i ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ ∀ x, H x = ∑ i, c i * T.ev x (f i) := by
+    ∃ (l : ℕ) (c : Fin l → ℂ) (f : Fin l → T.R), (∀ i, f i ∈ T.fixedPoints A) ∧ ∀ x, H x = ∑ i, c i * T.ev x (f i) := by
   obtain ⟨l, c, g, -, e⟩ := exists_linear_combination_of_mem_span (S := Set.univ) (Submodule.span_mono (fun _ q => Set.image_univ.ge ((Submonoid.closure_le (S :=
     MonoidHom.mrange (Pi.ringHom fun x => (T.ev x : T.R →+* ℂ)))).2 (fun _ => id) q)) ((Algebra.adjoin_eq_span ℂ _).le h))
   refine exists_linear_combination_of_mem_span (Submodule.span_mono ?_ (Set.mem_of_eq_of_mem (by ext x; simp [e]) (smul_sum_mem_span_functionals (k := AlgNumbers) Finset.univ c fun i x => T.ev x (g i))))
@@ -56,7 +56,7 @@ theorem aeval_apply_pointwise {R : Type} [CommRing R] [Algebra R ℂ] (y : ι �
 def IsLocallyRational (y : ι → T.R) (u : T.R) (F : T.X → ℂ) : Prop := ∀ x₀, T.ev x₀ u ≠ 0 → ∃ P Q : MvPolynomial ι ℂ,
   aeval (fun i => T.ev x₀ (y i)) Q ≠ 0 ∧ ∀ x, T.ev x u ≠ 0 → F x * aeval (fun i => T.ev x (y i)) Q = aeval (fun i => T.ev x (y i)) P
 theorem exists_pow_eval_lower_bound [Finite ι] {y : ι → T.R} {u : T.R} (h : IsLocallyRational y u F) {c} (k : c ∈ m.χ) :
-    ∃ n, (fun x => T.ev x ((m.degree_le_of_bounded_shear c * u) ^ (n + 1)) * F x) ∈ hasTranslationInvariantSize T := by
+    ∃ n, (fun x => T.ev x ((m.generatorMonomial c * u) ^ (n + 1)) * F x) ∈ hasTranslationInvariantSize T := by
   let Y : Option (ι ⊕ m.κ) → T.R := fun o => o.elim u (Sum.elim y m.z)
   let ε : MvPolynomial _ ℂ →ₐ[ℂ] (T.X → ℂ) := aeval fun i x => T.ev x (Y i)
   have r : ∀ P, ε P ∈ hasTranslationInvariantSize T := fun P => (Algebra.adjoin_mono (Set.range_comp_subset_range Y _))
@@ -87,7 +87,7 @@ theorem exists_pow_eval_lower_bound [Finite ι] {y : ι → T.R} {u : T.R} (h : 
       · exact (congrArg _ ((b x q).symm.trans (mul_comm _ _))).trans (mul_assoc _ _ _).symm
   refine ⟨n, Set.mem_of_eq_of_mem ?_ (show _ ∈ hasTranslationInvariantSize T from 𝔞.pow_mem_of_pow_mem e n.le_succ)⟩
   ext x
-  simp [ε, Y, termModel.degree_le_of_bounded_shear, Finsupp.prod]
+  simp [ε, Y, termModel.generatorMonomial, Finsupp.prod]
 theorem upper_companion [Fintype ι] (a ξ : ι → V) (u : V.valuation (∑ i, (a i).1 * ξ i) = 1) : ∃ l : ι → AlgNumbers, (∀ i, (l i : ℂ) ∈ V) ∧
     V.valuation (∑ i, (l i).1 * ξ i) = 1 ∧ ∀ η : ι → V, (∀ i, (η i).1 ∈ AlgNumbers) → V.valuation (∑ i, (l i).1 * η i) = 1 →
       V.valuation (∑ i, (a i).1 * η i) = 1 := by
@@ -158,7 +158,7 @@ theorem sameValue_smul (h : m.sameValueAt V A x x') {t t' : ℂˣ} (c : (t.1, t'
 theorem sameValue_mono {B : Subgroup T.G} (l : B ≤ A) (h : m.sameValueAt V B x x') : m.sameValueAt V A x x' :=
   ⟨h.1, h.2.1, fun f k => h.2.2 f (m.mem_integral_iff.2 ⟨fun g a => (m.mem_integral_iff.1 k).1 g (l a), (m.mem_integral_iff.1 k).2⟩)⟩
 theorem exists_unit_coordinate2 (a : m.CoordinateFamily V x) : ∃ i, V.valuation (T.ev x (m.z i)) = 1 := let ⟨_, k, u⟩ := (membership_iff.1 a).2; (support_nonempty4 k).imp u
-theorem ev_smul_of_invariant2 {f} (h : f ∈ T.perm_apply_eq_of_fixes_torsion A) {g} (a : g ∈ A) (x : T.X) : T.ev (g • x) f = T.ev x f := by rw [← T.ev_smul_action g f x, h g a]
+theorem ev_smul_of_invariant2 {f} (h : f ∈ T.fixedPoints A) {g} (a : g ∈ A) (x : T.X) : T.ev (g • x) f = T.ev x f := by rw [← T.ev_smul_action g f x, h g a]
 theorem homogeneous_sum_smul [Fintype ι] (c : ι → AlgNumbers) {g : ι → T.R} (h : ∀ i, T.extendedDegree j (g i)) : T.extendedDegree j (∑ i, c i • g i) := fun s x => by
   simp only [map_sum, map_smul, fun i => h i s x, Finset.mul_sum, mul_smul_comm]
 structure logT (m : T.termModel) (V : ValuationSubring ℂ) (p : ℕ) (A : Subgroup T.G) : Prop where

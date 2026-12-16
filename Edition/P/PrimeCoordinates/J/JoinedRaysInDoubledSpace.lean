@@ -99,24 +99,24 @@ def diagonalPlane (M : FiniteRankModel.{0} K) : (doubledModel M).Sub (Fin 2) :=
 
 def joinedRays (M : FiniteRankModel.{0} K) (s : OnePoint K) : (doubledModel M).Sub Unit := (diagonalPlane M).map (evalRow (point2 s) 2)
 
-def mul_vec_eq_of_cm_fixed_torsion (s : OnePoint K) : Fin 2 → K := ![(point2 s).2, (point2 s).1]
+def swappedCoordinates (s : OnePoint K) : Fin 2 → K := ![(point2 s).2, (point2 s).1]
 
 private theorem flat_joinedRays_eq_map (s : OnePoint K) : flat (joinedRays M s : (M.toSubmoduleModel.power2 (Fin 2)).Sub Unit) =
-    (⊤ : M.Sub Unit).mapVector fun q : Unit × Fin 2 => mul_vec_eq_of_cm_fixed_torsion s q.2 := by
+    (⊤ : M.Sub Unit).mapVector fun q : Unit × Fin 2 => swappedCoordinates s q.2 := by
   refine (SubmoduleModel.flat_map (M := M.toSubmoduleModel) (evalRow (point2 s) 2) (diagonalPlane M)).trans ?_
   rw [diagonalPlane, flat.apply_symm_apply, SubmoduleModel.Sub.map_vectorImage]
   congr 1
   funext ⟨u, k⟩
-  fin_cases k <;> simp [Matrix.mulVec, dotProduct, powerMatrix, evalRow, mul_vec_eq_of_cm_fixed_torsion, Fintype.sum_prod_type]
+  fin_cases k <;> simp [Matrix.mulVec, dotProduct, powerMatrix, evalRow, swappedCoordinates, Fintype.sum_prod_type]
 
 theorem mem_lineFamily_iff {s : OnePoint K} {x : Unit → Fin 2 → M.W} :
-    x ∈ (joinedRays M s).1 ↔ ∃ w : M.W, x = fun _ k => mul_vec_eq_of_cm_fixed_torsion s k • w := by
+    x ∈ (joinedRays M s).1 ↔ ∃ w : M.W, x = fun _ k => swappedCoordinates s k • w := by
   show (fun p : Unit × Fin 2 => x p.1 p.2) ∈ (flat (joinedRays M s : (M.toSubmoduleModel.power2 (Fin 2)).Sub Unit)).1 ↔ _
   rw [flat_joinedRays_eq_map, SubmoduleModel.Sub.mem_vectorImage]
   simp [funext_iff]
 
-theorem line_coordinate_det_ne_zero {s s' : OnePoint K} (h : s ≠ s') : mul_vec_eq_of_cm_fixed_torsion s 0 * mul_vec_eq_of_cm_fixed_torsion s' 1 - mul_vec_eq_of_cm_fixed_torsion s 1 * mul_vec_eq_of_cm_fixed_torsion s' 0 ≠ 0 := by
-  induction s using OnePoint.rec <;> induction s' using OnePoint.rec <;> simp_all [mul_vec_eq_of_cm_fixed_torsion, point2,
+theorem line_coordinate_det_ne_zero {s s' : OnePoint K} (h : s ≠ s') : swappedCoordinates s 0 * swappedCoordinates s' 1 - swappedCoordinates s 1 * swappedCoordinates s' 0 ≠ 0 := by
+  induction s using OnePoint.rec <;> induction s' using OnePoint.rec <;> simp_all [swappedCoordinates, point2,
       sub_eq_zero, eq_comm]
 
 theorem lineFamily_inf_eq_bot {s s' : OnePoint K} (h : s ≠ s') : joinedRays M s ⊓ joinedRays M s' = ⊥ := by
@@ -125,15 +125,15 @@ theorem lineFamily_inf_eq_bot {s s' : OnePoint K} (h : s ≠ s') : joinedRays M 
   obtain ⟨w', hw'⟩ := mem_lineFamily_iff.1 hx.2
   have e0 := congrFun (congrFun hw' ()) 0
   have e1 := congrFun (congrFun hw' ()) 1
-  have hw : (mul_vec_eq_of_cm_fixed_torsion s 0 * mul_vec_eq_of_cm_fixed_torsion s' 1 - mul_vec_eq_of_cm_fixed_torsion s 1 * mul_vec_eq_of_cm_fixed_torsion s' 0) • w = 0 := by
-    rw [sub_smul, mul_smul, mul_smul, smul_comm (mul_vec_eq_of_cm_fixed_torsion s 0), smul_comm (mul_vec_eq_of_cm_fixed_torsion s 1), e0, e1,
-      smul_comm (mul_vec_eq_of_cm_fixed_torsion s' 1), sub_self]
+  have hw : (swappedCoordinates s 0 * swappedCoordinates s' 1 - swappedCoordinates s 1 * swappedCoordinates s' 0) • w = 0 := by
+    rw [sub_smul, mul_smul, mul_smul, smul_comm (swappedCoordinates s 0), smul_comm (swappedCoordinates s 1), e0, e1,
+      smul_comm (swappedCoordinates s' 1), sub_self]
   rw [smul_eq_zero_iff_right (line_coordinate_det_ne_zero h)] at hw
   exact SubmoduleModel.Sub.mem_bot2.2 (by simp [hw]; rfl)
 
 theorem dim_lineFamily (hM : M.mass2 = 1) (s : OnePoint K) : size2 (joinedRays M s) = 1 / 2 := by
-  obtain ⟨k, hk⟩ : ∃ k, mul_vec_eq_of_cm_fixed_torsion s k = 1 := by
-    induction s using OnePoint.rec <;> simp [mul_vec_eq_of_cm_fixed_torsion, point2, Fin.exists_fin_two]
+  obtain ⟨k, hk⟩ : ∃ k, swappedCoordinates s k = 1 := by
+    induction s using OnePoint.rec <;> simp [swappedCoordinates, point2, Fin.exists_fin_two]
   rw [show size2 (M := doubledModel M) (joinedRays M s) = size2 (M := M) (flat (joinedRays M s : (M.toSubmoduleModel.power2 (Fin 2)).Sub Unit)) / 2
     from dim_doubled_eq_half_flat _, flat_joinedRays_eq_map, SubmoduleModel.Sub.mapVector, dim_map_of_injective, FiniteRankModel.dim_top, hM]
   · norm_num
@@ -149,5 +149,5 @@ theorem mass_doubled (hM : M.mass2 = 1) : (doubledModel M).mass2 = 1 := by
 theorem lineFamily_invariant_compLeft (f : Module.End K M.W) (s : OnePoint K) : (joinedRays M s).BoundedTensorSublattice (f.compLeft (Fin 2)) := by
   intro x hx
   obtain ⟨w, rfl⟩ := mem_lineFamily_iff.1 hx
-  exact mem_lineFamily_iff.2 ⟨f w, funext fun _ => funext fun k => map_smul f (mul_vec_eq_of_cm_fixed_torsion s k) w⟩
+  exact mem_lineFamily_iff.2 ⟨f w, funext fun _ => funext fun k => map_smul f (swappedCoordinates s k) w⟩
 end AuxiliaryTheory.PrimeCoordinates.BinaryValuation

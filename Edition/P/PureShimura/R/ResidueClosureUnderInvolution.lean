@@ -97,6 +97,6 @@ theorem closure_input_of_inputs (l1 : Siegel2.coefficientNorm2) (minLie : F.Mini
   obtain ⟨A, a, rfl⟩ : ∃ a ∈ Algebra.adjoin ℚ (ρ '' U), E.Ψ ℚ a = A := by
     rw [← Subalgebra.mem_map, AlgHom.map_adjoin, Set.image_image]; exact h
   exact c.2 A a (fun x a => E.inj ℚ (by rw [map_mul, map_mul]; exact k x a)) t
-    (AlgHom.spectrum_apply_subset (E.Ψ ℂ) (mul_le_shifted_ack_pow ℂ A) (by rw [← E.map]; exact n))⟩
+    (AlgHom.spectrum_apply_subset (E.Ψ ℂ) (castRatMatrix ℂ A) (by rw [← E.map]; exact n))⟩
 
 end PureShimura2.HasPermutationExpansion.DominatesLogIterates

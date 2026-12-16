@@ -18,7 +18,7 @@ variable {D : Datum2}
 
 theorem overflow_le_bucket_capacity : F.SpecialLieStructure := polynomial_perturbation_bounds_hold cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds domain_automorphism_properties3
 theorem exists_point3 {V : RationalSubspace D.n} {y : Vec2 D.n ℝ} {t t' : Vec2 D.n ℤ} (pr : ∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t')) x) (h : D.TorsionMatrixCompatibility V y)
-    (m : matrixCentralizer t ∈ V) (o : ∀ x ∈ V, (matrixCentralizer t' - matrixCentralizer t) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : ∃ x ∈ D.scheme_bound_of_auxiliary_inputs V y, RationalSlTwoFrame D V t x := by
+    (m : matrixCentralizer t ∈ V) (o : ∀ x ∈ V, (matrixCentralizer t' - matrixCentralizer t) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : ∃ x ∈ D.subspaceSlice V y, RationalSlTwoFrame D V t x := by
   obtain ⟨⟨N, d⟩, e, -⟩ := overflow_le_bucket_capacity D V y h
   obtain ⟨v, pj⟩ := (e N).1 d
   obtain ⟨x, hx, -, p⟩ := DomainOrbitGeometry.zilber_pink_main D t' V y N v pr h pj

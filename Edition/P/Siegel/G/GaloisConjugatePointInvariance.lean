@@ -113,7 +113,7 @@ theorem Siegel2.F.special_conjugation_invariance : Siegel2.F.hNPos4 → Siegel2.
   intro hN1 hTR hAuxTheorem hThree hP2 A κ _ X θ 𝒯 hFamilySpec sp hSpanAux ζ hM hS
   have dim_mono2 : ∀ W W', W ⊆ W' → dim X (coordForm θ) W ≤ dim X (coordForm θ) W' :=
     (hN1 A X (coordForm θ) (hAuxTheorem A κ X θ 𝒯 hM).1).2.2.2.1
-  have hCompareSubset : ∀ K : Set ℂ, (AlgNumbers : Set ℂ) ⊆ K → ∀ p ∈ X, compare_of_coordinate_dependence X θ K p ⊆ sp p := by
+  have hCompareSubset : ∀ K : Set ℂ, (AlgNumbers : Set ℂ) ⊆ K → ∀ p ∈ X, pointClosureOver X θ K p ⊆ sp p := by
     intro K hK p hp τ hτ
     have hLeast2 := (hS.least p hp).1
     obtain ⟨hsub, hSubRelation⟩ := hS.sub _ hLeast2.1
@@ -174,9 +174,9 @@ theorem Siegel2.F.special_conjugation_invariance : Siegel2.F.hNPos4 → Siegel2.
     rintro ⟨W, hW, hWCondition, hWV, hdim, hLeast2⟩
     have hTransformCondition := (hTR A X (coordForm θ) _ hCorresponding).1
     obtain ⟨-, hmem, -, hWProperty, hTransformSpec⟩ := (hTR A X (coordForm θ) _ hTransformCondition).2 W hW.1
-    have hDimTransformEq : dim X (coordForm θ) (commutant_bound_of_pow_sub (flip (GaloisRelated X θ σ)) W) = dim X (coordForm θ) W := by
+    have hDimTransformEq : dim X (coordForm θ) (relImage (flip (GaloisRelated X θ σ)) W) = dim X (coordForm θ) W := by
       simp only [dim, hTransformSpec]
-    refine ⟨commutant_bound_of_pow_sub (flip (GaloisRelated X θ σ)) W, hWProperty hW, (hmem p' p h).mp hWCondition, ?_, hDimTransformEq.symm ▸ hdim, ?_⟩
+    refine ⟨relImage (flip (GaloisRelated X θ σ)) W, hWProperty hW, (hmem p' p h).mp hWCondition, ?_, hDimTransformEq.symm ▸ hdim, ?_⟩
     · rintro τ ⟨y, hy, hR⟩
       exact (mem_iff V hV τ y hR).mpr (hWV hy)
     · rintro τ ⟨y, hy, hR⟩

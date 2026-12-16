@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -158,19 +158,19 @@ theorem exists_bounded_lie_extension (h : IsComplementaryLieSubalgebra f 𝔫) {
     exact ⟨a', x', y⟩
 end
 
-def norm_lower_bound_of_conjugate_bounds (f : Fin g₀ → Fin g) : Fin (g₀ + g₀) → Fin (g + g) :=
+def doubleIndexMap (f : Fin g₀ → Fin g) : Fin (g₀ + g₀) → Fin (g + g) :=
   Fin.addCases (fun i => Fin.castAdd g (f i)) fun i => Fin.natAdd g (f i)
-theorem pairIndex_injective {f : Fin g₀ → Fin g} (hf : Function.Injective f) : Function.Injective (norm_lower_bound_of_conjugate_bounds f) := fun a b e => by
-  induction a using Fin.addCases <;> induction b using Fin.addCases <;> simp [norm_lower_bound_of_conjugate_bounds, Fin.ext_iff, -Fin.natAdd_eq_addNat] at e ⊢
+theorem pairIndex_injective {f : Fin g₀ → Fin g} (hf : Function.Injective f) : Function.Injective (doubleIndexMap f) := fun a b e => by
+  induction a using Fin.addCases <;> induction b using Fin.addCases <;> simp [doubleIndexMap, Fin.ext_iff, -Fin.natAdd_eq_addNat] at e ⊢
   · exact congrArg _ (hf (Fin.ext e))
   · rename_i i j; have := (f i).2; omega
   · rename_i i j; have := (f j).2; omega
   · exact congrArg _ (hf (Fin.ext e))
 theorem lift_comp_indexTag (f : Fin g₀ → Fin g) (b : Bool) :
-    ih (r + r) (norm_lower_bound_of_conjugate_bounds f) ∘ Special2.finiteIndex (g := g₀) (r := r) b = Special2.finiteIndex b ∘ ih r f := funext fun i => by
-  cases b <;> induction i using Fin.addCases <;> simp [ih, norm_lower_bound_of_conjugate_bounds, Special2.finiteIndex, blockIndexEquiv, -Fin.natAdd_eq_addNat]
+    ih (r + r) (doubleIndexMap f) ∘ Special2.finiteIndex (g := g₀) (r := r) b = Special2.finiteIndex b ∘ ih r f := funext fun i => by
+  cases b <;> induction i using Fin.addCases <;> simp [ih, doubleIndexMap, Special2.finiteIndex, blockIndexEquiv, -Fin.natAdd_eq_addNat]
 theorem up_blockSum {R : Type} [CommRing R] (f : Fin g₀ → Fin g) (A B : MatrixFamily (g₀ + r) R) :
-    up (ih (r + r) (norm_lower_bound_of_conjugate_bounds f)) (left_auxiliary_condition_proof A B) = left_auxiliary_condition_proof (up (ih r f) A) (up (ih r f) B) := by
+    up (ih (r + r) (doubleIndexMap f)) (left_auxiliary_condition_proof A B) = left_auxiliary_condition_proof (up (ih r f) A) (up (ih r f) B) := by
   simp only [block_sum_eq_up_add_up, up_add, up_up, lift_comp_indexTag]
 theorem eq_of_blockSum_eq {R : Type} [CommRing R] {A B A' B' : MatrixFamily (g + r) R} (e : left_auxiliary_condition_proof A B = left_auxiliary_condition_proof A' B') : A = A' ∧ B = B' := by
   have := fromBlocks_inj.1 ((reindex _ _).injective e)
@@ -181,15 +181,15 @@ theorem mul_embed_eq_zero_of_halves {G : ℕ} {F : Fin (g₀ + g₁) → Fin G} 
   rw [← Matrix.mul_one (X * _), ← up_castAdd_add_up_natAdd g₀ g₁]
   simp [up, Matrix.mul_add, ← Matrix.mul_assoc, a, b]
 theorem nilpotentFamily_liftLie_tag {f : Fin g₀ → Fin g} {𝔫 : Lie (g + r)} (h : IsComplementaryLieSubalgebra f 𝔫) (b : Bool) :
-    IsComplementaryLieSubalgebra (r := r + r) (norm_lower_bound_of_conjugate_bounds f) (liftLie (Special2.finiteIndex b) 𝔫) := fun a x => by
+    IsComplementaryLieSubalgebra (r := r + r) (doubleIndexMap f) (liftLie (Special2.finiteIndex b) 𝔫) := fun a x => by
   obtain ⟨n, y, rfl⟩ := (mem_liftLie_iff (finite_index_injective b)).1 x
   obtain ⟨h1, h2, h3, h4⟩ := h n y
   have key : ∀ n : MatrixFamily (g + r) ℚ, n * coordinateInclusionMatrix ℚ (Fin.castAdd r ∘ f) = 0 →
-      up (Special2.finiteIndex b) n * coordinateInclusionMatrix ℚ (Fin.castAdd (r + r) ∘ norm_lower_bound_of_conjugate_bounds f) = 0 := fun n e => by
-    have e1 : (Fin.castAdd (r + r) ∘ norm_lower_bound_of_conjugate_bounds f) ∘ Fin.castAdd g₀ = Special2.finiteIndex false ∘ Fin.castAdd r ∘ f :=
-      funext fun i => by simp [norm_lower_bound_of_conjugate_bounds, Special2.finiteIndex, blockIndexEquiv, -Fin.natAdd_eq_addNat]
-    have e2 : (Fin.castAdd (r + r) ∘ norm_lower_bound_of_conjugate_bounds f) ∘ Fin.natAdd g₀ = Special2.finiteIndex true ∘ Fin.castAdd r ∘ f :=
-      funext fun i => by simp [norm_lower_bound_of_conjugate_bounds, Special2.finiteIndex, blockIndexEquiv, -Fin.natAdd_eq_addNat]
+      up (Special2.finiteIndex b) n * coordinateInclusionMatrix ℚ (Fin.castAdd (r + r) ∘ doubleIndexMap f) = 0 := fun n e => by
+    have e1 : (Fin.castAdd (r + r) ∘ doubleIndexMap f) ∘ Fin.castAdd g₀ = Special2.finiteIndex false ∘ Fin.castAdd r ∘ f :=
+      funext fun i => by simp [doubleIndexMap, Special2.finiteIndex, blockIndexEquiv, -Fin.natAdd_eq_addNat]
+    have e2 : (Fin.castAdd (r + r) ∘ doubleIndexMap f) ∘ Fin.natAdd g₀ = Special2.finiteIndex true ∘ Fin.castAdd r ∘ f :=
+      funext fun i => by simp [doubleIndexMap, Special2.finiteIndex, blockIndexEquiv, -Fin.natAdd_eq_addNat]
     have z : ∀ b', up (Special2.finiteIndex b) n * coordinateInclusionMatrix ℚ (Special2.finiteIndex b' ∘ Fin.castAdd r ∘ f) = 0 := fun b' => by
       rw [← incl_mul_incl, up, Matrix.mul_assoc, ← Matrix.mul_assoc (coordinateInclusionMatrix ℚ _)ᵀ]
       cases b <;> cases b' <;>
@@ -228,11 +228,11 @@ theorem exists_paired_lie_extension {f : Fin g₀ → Fin g} (hf : Function.Inje
   obtain ⟨n', y', rfl⟩ := (mem_complexSpan_liftLie_iff (finite_index_injective _)).1 hA1
   obtain ⟨n, y, w⟩ := (mem_complexSpan_liftLie_iff (finite_index_injective _)).1 y2
   have hi := ih_injective (r := r + r) (pairIndex_injective hf)
-  have hUpEq : up (ih (r + r) (norm_lower_bound_of_conjugate_bounds f)) A = left_auxiliary_condition_proof (Y' - n') (Y - n) := by
+  have hUpEq : up (ih (r + r) (doubleIndexMap f)) A = left_auxiliary_condition_proof (Y' - n') (Y - n) := by
     simp only [block_sum_eq_up_add_up, up_sub] at w ⊢; rw [← w]; abel
-  have o : up (ih (r + r) (norm_lower_bound_of_conjugate_bounds f)) (1 : MatrixFamily _ ℂ) = left_auxiliary_condition_proof (up (ih r f) 1) (up (ih r f) 1) := by
+  have o : up (ih (r + r) (doubleIndexMap f)) (1 : MatrixFamily _ ℂ) = left_auxiliary_condition_proof (up (ih r f) 1) (up (ih r f) 1) := by
     rw [← up_blockSum, left_auxiliary_condition_proof, fromBlocks_one]; exact congrArg _ (submatrix_one_equiv _).symm
-  have hUpEqAlt : up (ih (r + r) (norm_lower_bound_of_conjugate_bounds f)) A = left_auxiliary_condition_proof (up (ih r f) ((coordinateInclusionMatrix ℂ (ih r f))ᵀ * (Y' - n') * coordinateInclusionMatrix ℂ (ih r f)))
+  have hUpEqAlt : up (ih (r + r) (doubleIndexMap f)) A = left_auxiliary_condition_proof (up (ih r f) ((coordinateInclusionMatrix ℂ (ih r f))ᵀ * (Y' - n') * coordinateInclusionMatrix ℂ (ih r f)))
       (up (ih r f) ((coordinateInclusionMatrix ℂ (ih r f))ᵀ * (Y - n) * coordinateInclusionMatrix ℂ (ih r f))) := by
     rw [← one_mul A, ← mul_one (1 * A), ← up_mul_up2 hi, ← up_mul_up2 hi, hUpEq, o]
     simp only [block_sum_eq_up_add_up, add_mul, mul_add, up_mul_up2 (finite_index_injective _), up_mul_up_disjoint tag_false_ne_tag_true, up_mul_up_disjoint fun x y => (tag_false_ne_tag_true y x).symm,

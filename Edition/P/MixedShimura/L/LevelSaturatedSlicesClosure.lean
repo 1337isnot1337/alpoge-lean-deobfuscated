@@ -18,10 +18,10 @@ theorem level_saturated_slices_proof (a : MixedShimura3.OptimalSubvarietyInputs)
   have b := a.b.hMLeB2 g r M c 𝒯 hg
   obtain ⟨⟨hModelCond, hModel⟩, -⟩ := a.b.hDefMatrix g r M c 𝒯 hg
   obtain ⟨s, intCast_mulVec_eq⟩ := intCast_mulVec_eq r 𝔩 T n
-  have hW : scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ siegelBlockMatrices g r := fun _ h => h.1
+  have hW : lieLocus 𝔩 T ⊆ siegelBlockMatrices g r := fun _ h => h.1
   have : Countable (SubFamily (g + r)) := have : Countable (MatrixFamily (g + r) ℤ) := inferInstanceAs (Countable (_ → _ → ℤ)); Subtype.countable
   obtain ⟨K, hK, r1⟩ := exists_countable_subfield_rank_le a.G a.k hModel hW (m := hFinMod 𝔩 T) (fun δ : {δ : SubFamily (g + r) // TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T} =>
-    scheme_bound_of_auxiliary_inputs 𝔩 (act2 δ.1.1 s)) (fun δ => let ⟨D, Φ, _, h⟩ := a.l.dataExists g r 𝔩 _ δ.2.1; ⟨_, δ.2.2.le, D, Φ, h.op.2.2.2.2.ge, analyticOnNhd_of_differentiableOn a.b h⟩)
+    lieLocus 𝔩 (act2 δ.1.1 s)) (fun δ => let ⟨D, Φ, _, h⟩ := a.l.dataExists g r 𝔩 _ δ.2.1; ⟨_, δ.2.2.le, D, Φ, h.op.2.2.2.2.ge, analyticOnNhd_of_differentiableOn a.b h⟩)
       fun z h => let ⟨δ, d, γ, u, e⟩ := intCast_mulVec_eq z h.1 h.2; ⟨⟨δ, d⟩, _, e, projectively_equivalent_symm (((b.mem γ).1 u).2 z h.1)⟩
   obtain ⟨D, Φ, _, h⟩ := a.l.dataExists g r 𝔩 T n
   obtain ⟨v, f, -⟩ := subvariety_and_dimension_of_analytic_image a.G a.k hModel hW h.op.1 h.op.2.1 h.op.2.2.1 h.op.2.2.2.2 (analyticOnNhd_of_differentiableOn a.b h) (theta_tangent_eq_zero_of_proportional a.b b h) (fun x m c h0 cl => by

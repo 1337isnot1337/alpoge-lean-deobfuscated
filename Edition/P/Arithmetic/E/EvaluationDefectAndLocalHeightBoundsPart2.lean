@@ -15,11 +15,11 @@ def PointMorphisms : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (k :
   ∑ ℓ ∈ s, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ ≤ DegreeBound3 d E
 
 def hTwoLeC : Prop := ∀ (A : ArithmeticModel) (k : ℕ) (E : IntegralSupportData A k) (s : ℤ) (j : ℕ), 2 ≤ k → E.IsAdapted ((s : ℚ), 1) →
-  E.product_le_sections (j + 1) ≤ commutant_bound_of_pow_sub (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
+  E.sectionSubmodule (j + 1) ≤ mapIntMatrix (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
     (LocalModels.productSub fun i : Fin (j + 1) => (E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k))
 
 def FieldEmbeddingTransfer : Prop := ∀ (A : ArithmeticModel) (k : ℕ) (E : IntegralSupportData A k) (ℓ : Nat.Primes) (s : ℤ) (j : ℕ), 2 ≤ k → s ≠ 0 → E.IsAdapted ((s : ℚ), 1) →
-  (A.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤
+  (A.placeImage ℓ (E.sectionSubmodule (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤
     (A.pl ℓ).T.scale2 (((E.degree2 : ℝ) - j) / k * padicValInt ℓ s)
       ((A.pl ℓ).lubMap ((padicValInt ℓ s : ℝ≥0) • (k : ℝ≥0)⁻¹ • E.eval2 ((s : ℚ), 1))).pt.1
 
@@ -40,7 +40,7 @@ def ValuativeCertificate : Prop := ∀ (A : ArithmeticModel) (k : ℕ) (E : Inte
   E.IsAdapted (0, 1) → E.IsAdapted ((s : ℚ), 1) →
   (A.pl ℓ).T.rel (A.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
     ((A.pl ℓ).T.joinShiftedUnit ((G : ℝ) * padicValInt ℓ u) (A.placeImage ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))) ≤
-    A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))
+    A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1))
 
 def growthStatement : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (k : ℕ) (E : IntegralSupportData A k) (s : ℤ) (u G L : ℕ) (a₀ : ℤ), 2 ≤ k → s ≠ 0 →
   (u : ℤ) ∣ s → E.IsAdapted (0, 1) → E.IsAdapted ((s : ℚ), 1) → 0 < L → ∃ a : ℤ, a₀ < a ∧ a ≤ a₀ + L ∧

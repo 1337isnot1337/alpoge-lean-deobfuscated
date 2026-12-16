@@ -57,7 +57,7 @@ theorem fiber_degree_average_bound : ∃ C : ℝ, ∀ (A : ArithmeticModel) (d :
     rw [hSumDegreeEq, F.torsion_row_sum_eq d ha hu c, deg_S_eq_neg_sum_D F d] at hg
     have hT : ∑ n : Fin (k * (2 * F.radius8)), cyclicLowerTerm F a n (F.cyclicNodeIndex c n) ≤ ∑ n : Fin (k * (2 * F.radius8)),
         (F.E.rho2 ((k * (2 * F.radius8)) - n) * Real.log (F.pivotScale a c n) +
-          A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) ((k * (2 * F.radius8)) - n)) (F.E.product_le_sections ((k * (2 * F.radius8)) - n))) :=
+          A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) ((k * (2 * F.radius8)) - n)) (F.E.sectionSubmodule ((k * (2 * F.radius8)) - n))) :=
       Finset.sum_le_sum fun n _ => cyclicLowerTerm_le F d ha hu c n
     rw [Finset.sum_neg_distrib, hK0]
     linarith

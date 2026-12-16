@@ -49,7 +49,7 @@ theorem TorsionEvaluationDensity.thetaExpressionValue2 (h : TorsionEvaluationDen
     (hk : N * k.factorial ∣ M) {J : Type} (s : Finset J) (H : J → MvPolynomial (Fin r × LayeredIndex (Fin g) N) ℂ)
     (hs : ∑ j ∈ s, (H j).totalDegree ≤ k) (hH : ∀ j ∈ s, IsBlockHomogeneous Prod.fst (H j) ∧
       ∃ a : Fin r → V (Fin g), eval (fun v => trivialAbelianVariety N Ω (a v.1) v.2) (H j) ≠ 0) :
-    ∃ l : Fin r → _, ∀ j ∈ s, eval (fun v => trivialAbelianVariety N Ω (torsion_of_smooth_case M (l v.1)) v.2) (H j) ≠ 0 := by
+    ∃ l : Fin r → _, ∀ j ∈ s, eval (fun v => trivialAbelianVariety N Ω (scaledShiftPoint M (l v.1)) v.2) (H j) ≠ 0 := by
   classical
   obtain ⟨l, hl⟩ := h g N M k r Ω (s.image H) hPos22 hN hM hk
     ((Finset.sum_image_le_of_nonneg fun _ _ => Nat.zero_le _).trans hs) (Finset.forall_mem_image.2 hH)
@@ -57,7 +57,7 @@ theorem TorsionEvaluationDensity.thetaExpressionValue2 (h : TorsionEvaluationDen
 
 variable (z f ρ) in
 def regularTorsionRepresentatives : Set (LayeredIndex (Fin g) N → L) :=
-  {x | ∃ l, LatticeDescription z.i x (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) ∧ logHeight x ≤ logHeight z.y ∧
+  {x | ∃ l, LatticeDescription z.i x (trivialAbelianVariety N z.Ω (scaledShiftPoint M l)) ∧ logHeight x ≤ logHeight z.y ∧
     ∀ b ∉ range f, eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0}
 
 theorem regular_torsion_has_dense_range (hT : TorsionValueHeightBound) (hD : TorsionEvaluationDensity) (hN : Even N) (hM : M ≠ 0) {a : ℕ}
@@ -116,10 +116,10 @@ theorem regular_torsion_tangent_bounds (hK : RelationGradientKernel) (hI : Tange
     ⟨(hl.hEvalZero7 (genericPoly_isHomogeneous b (ρ b))).1 (hρ b hb _), hs b hb⟩
   refine ⟨nondegenerate_of_simple_roots h, hh, fun v hv => sub_le_iff_le_add.2 (hH L z l _ ?_)⟩
   obtain ⟨κ, hκ, e⟩ := hl
-  have := minors_eq_det_smul_tangentMinors z.i hκ h hv (jetMatrix N z.Ω (torsion_of_smooth_case M l)) fun b hb j => by
+  have := minors_eq_det_smul_tangentMinors z.i hκ h hv (jetMatrix N z.Ω (scaledShiftPoint M l)) fun b hb j => by
     rw [← e, ← map_genericPoly]
     exact hK g N d z.Ω _ z.siegelProof ((genericPoly_isHomogeneous b (ρ b)).map z.i) (hρ b hb) _ j
-  exact ⟨_, fun o => hI z.Ω z.siegelProof (torsion_of_smooth_case M l) (this.trans (by rw [o, zero_smul])), this⟩
+  exact ⟨_, fun o => hI z.Ω z.siegelProof (scaledShiftPoint M l) (this.trans (by rw [o, zero_smul])), this⟩
 
 theorem matrix_descent_of_tangent_bounds {e : ℕ → ℕ} {k C : ℕ → ℕ → ℕ} (hC : EliminationBound e C) (hK : RelationGradientKernel)
     (hT : TorsionValueHeightBound) (hD : TorsionEvaluationDensity) (hE : ProjectiveChartBounds k) (h2 : Even N) (hI : TangentDeterminantNonzero g N)

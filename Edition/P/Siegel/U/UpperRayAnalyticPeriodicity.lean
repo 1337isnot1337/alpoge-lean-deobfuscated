@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 
@@ -90,7 +90,7 @@ theorem controlled_approx_of_same_point : LocalFibreComparisonReduction := by
     nlinarith [norm_nonneg t, norm_nonneg (w - b)]
   have hf : AnalyticOnNhd ℂ (fun t : ℂ => σ (b + t • (w - b))) (ball 0 2) :=
     han.comp (analyticOnNhd_const.add (analyticOnNhd_id.smul analyticOnNhd_const)) hl
-  have hRectifiable : SubmoduleReindexing.bounded_descent_of_flatness ⟨0, 2, fun t => act5 γ (σ (b + t • (w - b))).1⟩ :=
+  have hRectifiable : SubmoduleReindexing.IsAnalyticDisc ⟨0, 2, fun t => act5 γ (σ (b + t • (w - b))).1⟩ :=
     ⟨two_pos, ((hStep53 g).2.2 γ).1.comp (analyticOnNhd_fst hf) fun t ht => hH _ (hAnalytic _ (hl t ht)),
       fun t ht => hH _ (hS.exists_stabilize_of_monotone γ hγ _ (hAnalytic _ (hl t ht)))⟩
   have := hDefinable g _ hRectifiable 1 (by simp)

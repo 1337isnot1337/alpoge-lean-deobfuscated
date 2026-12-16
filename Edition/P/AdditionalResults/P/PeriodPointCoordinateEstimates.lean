@@ -13,7 +13,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace GrowthBounds.GraphParametrization
 open Siegel2 Finset Matrix Complex Metric PfaffianCounting.A
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords)
 open Siegel2.N (isSiegelReduced)
 open scoped ContDiff
 variable {g : ℕ}
@@ -121,19 +121,19 @@ theorem exists_analytic_solution_and_fderiv_bound {ψ : Point3 g → Point3 g} {
     rfl
   refine ⟨_, hTauCompRegular, fun t => ⟨(hTauPoint t).1, (hτ t).2.2.1⟩, ?_, fun t ξ => eq_of_add_contraction_eq (hf _ (hTauPoint t).1) ?_, fun t ξ Λ hLambda h1 h2 h3 => ?_⟩
   · rintro p ⟨⟨s1, -⟩, s2, ν, d, a1, a2, a3, hCoordInput, hPointCondition, hPointBound, a7⟩
-    have sp : sym (projective_chart_result_of_embedding p) = p := Matrix.ext fun i j => (le_total i j).elim (fun h => sym_norm_le _ h) fun h =>
+    have sp : sym (upperTriangularCoords p) = p := Matrix.ext fun i j => (le_total i j).elim (fun h => sym_norm_le _ h) fun h =>
       (sym_symm _ i j).trans ((sym_norm_le _ h).trans (s1.apply i j))
     have u : UnitTriangular ν := ⟨a1, a2, fun i j => by
       rcases lt_trichotomy i j with h | rfl | h
       exacts [(a3 i j h).trans (by norm_num), by simp [a1], by simp [a2 i j h]]⟩
-    have hCoordEq : ∀ i j, coordFunction (projective_chart_result_of_embedding p) i j = weightedGramEntry ν d i j := fun i j => by
+    have hCoordEq : ∀ i j, coordFunction (upperTriangularCoords p) i j = weightedGramEntry ν d i j := fun i j => by
       rw [coordFunction, sp, ← transpose_diag_mul_apply_eq_gramForm, ← a7]; rfl
     have hCoordConsequence := pivot_eq_of_exact u hCoordInput fun i j _ => hCoordEq i j
-    obtain ⟨t0, hInitialParameter, hInitialConstraint, hInitialRepresentation⟩ := exists_param_of_gram_approx (Y := coordFunction (projective_chart_result_of_embedding p)) (η := 0) (fun q => (projective_chart_result_of_embedding p q).re)
+    obtain ⟨t0, hInitialParameter, hInitialConstraint, hInitialRepresentation⟩ := exists_param_of_gram_approx (Y := coordFunction (upperTriangularCoords p)) (η := 0) (fun q => (upperTriangularCoords p q).re)
       (fun q => (s2 _ _).trans_lt (by norm_num)) a1 a3 hCoordInput hPointCondition hPointBound (fun i => by linarith [hCoordInput i]) fun i j h => by simp [hCoordConsequence i j h]
     have e := periodPoint_eq_of_coords hInitialParameter hInitialRepresentation
-    have hChartMem : projective_chart_result_of_embedding p ∈ LevelFunction g := (mem_domain_of_mem_small_ball (t := t0) (by rw [e]; exact mem_closedBall_self (by positivity))).1
-    have nb : projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p) ∈ closedBall (signMatrix t0) (1 / (levelBoundConstant g : ℝ) ^ 4) := by
+    have hChartMem : upperTriangularCoords p ∈ LevelFunction g := (mem_domain_of_mem_small_ball (t := t0) (by rw [e]; exact mem_closedBall_self (by positivity))).1
+    have nb : upperTriangularCoords p + ψ (upperTriangularCoords p) ∈ closedBall (signMatrix t0) (1 / (levelBoundConstant g : ℝ) ^ 4) := by
       rw [e, mem_closedBall, dist_self_add_left]; exact hPsiNormLe _ hChartMem
     have dl : ∀ i, 8 * (levelBoundConstant g * (1 / (levelBoundConstant g : ℝ) ^ 4)) ≤ d i := fun i => by
       have := (inverse_diagonal_bounds t0).one i
@@ -142,12 +142,12 @@ theorem exists_analytic_solution_and_fderiv_bound {ψ : Point3 g → Point3 g} {
       have k : 0 < (levelBoundConstant g : ℝ) ^ 2 * (1 / (levelBoundConstant g : ℝ) ^ 4) := by positivity
       nlinarith [mul_le_mul_of_nonneg_right cN (hCoordInput i).le, mul_le_mul_of_nonneg_right (show 2 ≤ (levelBoundConstant g : ℝ) ^ 2 by nlinarith) k.le]
     have η := mul_le_mul_of_nonneg_right hParameterBound e0.le
-    obtain ⟨t, c1, -, hPerturbedRepresentation⟩ := exists_param_of_gram_approx (Y := coordFunction (projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p))) (fun q => ((projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p)) q).re) (fun q => by
+    obtain ⟨t, c1, -, hPerturbedRepresentation⟩ := exists_param_of_gram_approx (Y := coordFunction (upperTriangularCoords p + ψ (upperTriangularCoords p))) (fun q => ((upperTriangularCoords p + ψ (upperTriangularCoords p)) q).re) (fun q => by
         have k1_2 := (abs_re_le_norm _).trans ((norm_le_pi_norm _ q).trans (hPsiNormLe _ hChartMem))
         have k2 : 1 / (levelBoundConstant g : ℝ) ^ 4 < 1 / 2 := one_div_lt_one_div_of_lt two_pos
           (lt_of_lt_of_le (by linarith) (le_self_pow₀ (by linarith) four_ne_zero))
         rw [Pi.add_apply, add_re]
-        exact (abs_add_le _ _).trans_lt (by linarith [show |(projective_chart_result_of_embedding p q).re| ≤ 1 / 2 from s2 _ _])) a1 a3 hCoordInput hPointCondition hPointBound dl
+        exact (abs_add_le _ _).trans_lt (by linarith [show |(upperTriangularCoords p q).re| ≤ 1 / 2 from s2 _ _])) a1 a3 hCoordInput hPointCondition hPointBound dl
       fun i j h => (abs_pivot_sub_le_of_approx u dl (by positivity) e0.le (fun i j h => by rw [← hCoordEq, ← hInitialRepresentation i j h]; exact abs_imag_sub_le_of_mem_ball nb i j)
         (η.trans (by linarith [mul_pos hPos13 e0])) i j h).trans η
     exact ⟨t, (congrArg sym ((hτ t).2.2.2 _ hChartMem (periodPoint_eq_of_coords c1 hPerturbedRepresentation).symm)).trans sp⟩

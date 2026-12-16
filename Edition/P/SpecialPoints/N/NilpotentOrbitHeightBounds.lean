@@ -195,7 +195,7 @@ theorem killingMatrix_entry_bound (s : Small2 D.L X) : Control X 4 (killingMatri
 
 variable (X) (N h : Fin a → Vec2 D.n ℝ) (p p' : SquareMatrix D.n ℝ) (l : Fin D.n → Fin a → ℤ) (ℓ : Fin a → ℝ)
 def U (r : Fin a → ℝ) : Vec2 D.n ℝ := ∑ j, r j • N j
-def ImaginaryOrbitRelation (r : Fin a → ℝ) (x y : Vec2 D.n ℝ) : Prop := D.shift_invariant_of_le (I • permutationTags (U N r)) x y
+def ImaginaryOrbitRelation (r : Fin a → ℝ) (x y : Vec2 D.n ℝ) : Prop := D.IsAdjointDomainShift (I • permutationTags (U N r)) x y
 def selectCoordinateBlock (k j : Fin a) : ℝ := if j ≤ k then 1 else 0
 abbrev LaurentPoly (h : Vec2 D.n ℝ) (c : ℤ) (w : Vec2 D.n ℝ) : Prop := ad D.L ℝ h *ᵥ w = (c : ℝ) • w
 def q (y : Vec2 D.n ℝ) : SquareMatrix D.n ℝ := pᵀ * D.twistedKillingForm y * p
@@ -213,7 +213,7 @@ structure ExpansionTermIndex : Prop where
   sz : Control X 1 p ∧ Control X 1 p' ∧ Control X 1 (killingMatrix2 D.L ℝ)⁻¹ ∧ ∀ k, ‖h k‖ ≤ X
   fl : ∀ x ∈ D.X, ∀ r, (0 ≤ r → ∃ y, ImaginaryOrbitRelation N r x y) ∧ ∀ y, ImaginaryOrbitRelation N r x y → ∀ r' y', ImaginaryOrbitRelation N r' y y' ↔ ImaginaryOrbitRelation N (r' + r) x y'
   hsCompat : ∀ Y, X ≤ Y → ∀ k, ∀ x ∈ D.X, Control Y 5 (D.twistedKillingForm x) → ∀ t, 0 ≤ t → ∀ y, ImaginaryOrbitRelation N (t • selectCoordinateBlock k) x y → ∀ i, q p y i i * (1 + t) ^ l i k ≤ slotDegree 6 Y
-  hg : ∀ k, ∀ x ∈ D.X, ∃ w₁ w₂, LaurentPoly (h k) 1 w₁ ∧ LaurentPoly (h k) 2 w₂ ∧ ∀ u y, LaurentPoly (h k) 2 u → D.shift_invariant_of_le (I • permutationTags u) x y → weightAt D.L y (h k + w₁ + w₂)
+  hg : ∀ k, ∀ x ∈ D.X, ∃ w₁ w₂, LaurentPoly (h k) 1 w₁ ∧ LaurentPoly (h k) 2 w₂ ∧ ∀ u y, LaurentPoly (h k) 2 u → D.IsAdjointDomainShift (I • permutationTags u) x y → weightAt D.L y (h k + w₁ + w₂)
 def IsPartiallyNormalizedOrbitPoint (k : ℕ) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ (∃ ℓ ≤ 0, (∀ m : Fin a, m < k → ℓ m = 0) ∧ Upper X p l ℓ y) ∧
   ∀ m : Fin a, k ≤ m → ∃ w, StrictlyRaisesWeights l (conjugatedAd p p' w) ∧ Control X 1 (conjugatedAd p p' w) ∧ ∀ r : Fin a → ℝ, (∀ j : Fin a, k ≤ j → r j = 0) →
     ∀ y', ImaginaryOrbitRelation N r y y' → weightAt D.L y' (h m + w)
@@ -327,7 +327,7 @@ theorem laurent_upper {m} {r : Fin a → ℝ} (z : ∀ j, m < j → r j = 0) : L
   · simp [z j c]
 theorem exists_upper_of_nonneg_orbit_step (k : Fin a) (hx : x ∈ D.X) (z : ∀ m : Fin a, m < k.1 + 1 → ℓ m = 0) (u : Upper X p l ℓ x) {t : ℝ} (t0 : 0 ≤ t)
     (tr : ImaginaryOrbitRelation N (t • selectCoordinateBlock k) x y) : ∃ c ≤ 0, Upper (slotDegree 6 X) p l (ℓ + Pi.single k c) y := by
-  have mv : D.shift_invariant_of_le (I • permutationTags (expWeightedAd h ℓ *ᵥ _)) (expWeightedAd h ℓ *ᵥ x) (expWeightedAd h ℓ *ᵥ y) := PureShimura2.N.hBound6.sigma_equivariant _ _ _ _ tr
+  have mv : D.IsAdjointDomainShift (I • permutationTags (expWeightedAd h ℓ *ᵥ _)) (expWeightedAd h ℓ *ᵥ x) (expWeightedAd h ℓ *ᵥ y) := PureShimura2.N.hBound6.sigma_equivariant _ _ _ _ tr
   rw [linear_combination_smul, mulVec_smul, norm_charpoly_root_le (h := h) (w := U N (selectCoordinateBlock k)) (fun _ => 2) fun m c => s.laurent_upper fun j v => ite_eq_right fun v' => c (z m (by omega)), smul_smul, ← linear_combination_smul] at mv
   generalize e : t * _ = t' at mv
   have t1 : 0 ≤ t' := e ▸ mul_nonneg t0 (Real.exp_pos _).le

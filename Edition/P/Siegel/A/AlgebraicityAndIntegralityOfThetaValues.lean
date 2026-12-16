@@ -45,11 +45,11 @@ theorem valuation_natCast_eq_one_of_dvd (O : ValuationSubring ℂ) {a b : ℕ} (
   rw [Nat.cast_mul, map_mul] at h
   exact le_antisymm (valuation_natCast_le_one18 _ a) (h.ge.trans (mul_le_of_le_one_right' (valuation_natCast_le_one18 _ c)))
 theorem theta_scheme_and_arithmetic (sys : AdaptedProfileScheme) {M l : ℕ} (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g} (h : τ ∈ siegelProof g)
-    (n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ) ∧ arithmeticSubgroup (2 * l) (modular_uniform_below_budget l c₀ τ) := by
+    (n0 : thetaConstantAtLevel M τ c₀ ≠ 0) : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ) ∧ arithmeticSubgroup (2 * l) (modular_uniform_below_budget l c₀ τ) := by
   obtain ⟨S, H⟩ := sys g (2 * l) (by omega) τ h
   rw [show ((2 * l : ℕ) : ℤ) = 2 * l by push_cast; rfl] at S H
   refine ⟨?_, fun a => (H a).imp fun m hm => div_ne_zero hm n0⟩
-  convert scheme_const_mul S (bound_of_combined_polynomial_families M τ c₀)⁻¹ using 2
+  convert scheme_const_mul S (thetaConstantAtLevel M τ c₀)⁻¹ using 2
   rw [modular_uniform_below_budget, div_eq_inv_mul]
 theorem isRootFamily_two_mul {l : ℕ} (relativeMass : 0 < l) : HasExactLevel l (intToComplex (2 * l)) := fun n h => by
   have l1 : (l : ℂ) ≠ 0 := by exact_mod_cast relativeMass.ne'

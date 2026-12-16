@@ -131,7 +131,7 @@ theorem finiteTranslatesMeetingReducedSet_of_inputs (s2 : Siegel2.WeightedMaximu
   obtain ⟨s, z, hFamilyMem, sp⟩ := exists_int_spanning_vectors (D.lieCenter U)
   obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 (sp hz)
   obtain ⟨B, hB⟩ := pow_bound_le_counting_bound s2 P c0 (ν := ∑ i, |frameZeroSet (z i) ⬝ᵥ D.twistedKillingForm y *ᵥ frameZeroSet (z i)|) (by positivity)
-  refine ((fd D P c N c0).image2 (fun U' (w : Fin s → Vec2 D.n ℤ) => D.scheme_bound_of_auxiliary_inputs U' (∑ i, r i • frameZeroSet (P.1 *ᵥ w i)))
+  refine ((fd D P c N c0).image2 (fun U' (w : Fin s → Vec2 D.n ℤ) => D.subspaceSlice U' (∑ i, r i • frameZeroSet (P.1 *ᵥ w i)))
     (finite_bounded_int_matrices B)).subset ?_
   rintro _ ⟨⟨γ, h, rfl⟩, _, ⟨x, hx, rfl⟩, hActionCondition⟩
   have hm : harm D.L (hgZero2 ℝ γ) := cast_matrix_intertwines_ad h
@@ -185,19 +185,19 @@ theorem exists_reduction_const_of_compact {K : Set (Vec2 D.n ℝ)} (kX : K ⊆ D
     refine (mul_le_mul (min_le_left _ _) s (by positivity) (by positivity)).trans (le_trans (le_of_eq ?_) this)
     field_simp
 theorem cast_val_of_dvd (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) (o : D.TorsionMatrixCompatibility U y)
-    (f : ∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs U y) K).Finite) {U' : RationalSubspace D.n} (o' : D.TorsionMatrixCompatibility U' x) {O : Set (Vec2 D.n ℝ)}
+    (f : ∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.subspaceSlice U y) K).Finite) {U' : RationalSubspace D.n} (o' : D.TorsionMatrixCompatibility U' x) {O : Set (Vec2 D.n ℝ)}
     (op : IsOpen O) (hxO : x ∈ O) (p : IntGL D.n → Prop) (a : ∀ γ, p γ → IsAut2 D.L D.y₀ γ)
-    (h : ∀ v ∈ O ∩ D.scheme_bound_of_auxiliary_inputs U' x, ∃ γ, p γ ∧ v ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y) : ∃ γ, p γ ∧ D.scheme_bound_of_auxiliary_inputs U' x ⊆ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y := by
+    (h : ∀ v ∈ O ∩ D.subspaceSlice U' x, ∃ γ, p γ ∧ v ∈ act2 γ '' D.subspaceSlice U y) : ∃ γ, p γ ∧ D.subspaceSlice U' x ⊆ act2 γ '' D.subspaceSlice U y := by
   obtain ⟨_, ⟨-, γ, b, rfl⟩, c⟩ := (energyBounds D U' x o').2.2 _ _ (op.inter Metric.isOpen_ball) ⟨hxO, Metric.mem_ball_self one_pos⟩
     ((f _ Set.inter_subset_right ((isCompact_closedBall x 1).inter_right (ch D).2.2.1)).subset
-      (Set.sep_subset _ fun Z => ∃ γ, p γ ∧ Z = act2 γ '' D.scheme_bound_of_auxiliary_inputs U y))
+      (Set.sep_subset _ fun Z => ∃ γ, p γ ∧ Z = act2 γ '' D.subspaceSlice U y))
     (by rintro _ ⟨-, γ, b, rfl⟩; exact ⟨_, _, (translateWitt lv map_arithmeticAction2 (a γ b) o).1, (translateWitt lv map_arithmeticAction2 (a γ b) o).2.1⟩) fun v hWitness => by
       obtain ⟨γ, b, c⟩ := h v ⟨hWitness.1.1, hWitness.2⟩
       exact ⟨_, ⟨⟨⟨γ, a γ b, rfl⟩, v, c, Metric.ball_subset_closedBall hWitness.1.2, hWitness.2.1⟩, γ, b, rfl⟩, c⟩
   exact ⟨γ, b, c⟩
 theorem local_finiteness_of_translates2 (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) : F.LocalFinitenessAndTranslateLifting := by
   intro D U y o
-  have f : ∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs U y) K).Finite := fun K a b =>
+  have f : ∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.subspaceSlice U y) K).Finite := fun K a b =>
     let ⟨c, c0, h⟩ := exists_reduction_const_of_compact a b
     (periodLinearMap D 1 c U y c0 o).subset fun _ m => ⟨m.1, m.2.mono (Set.inter_subset_inter_right _ h)⟩
   exact ⟨f, fun M U' y' o' s => cast_val_of_dvd lv energyBounds map_arithmeticAction2 ch o f o' isOpen_univ trivial (· ∈ D.level2 M)
@@ -208,7 +208,7 @@ theorem generalPosition_of_inputs (lv : F.CanonicalHeights2) (energyBounds : F.S
   have hGammaCondition : ∀ γ ∈ D.level2 3, IsAut2 D.L D.y₀ γ := fun γ h => (((lv D 3).1 γ).1 h).1
   obtain ⟨o', em⟩ := (energyBounds D U y o).1 x hx
   obtain ⟨γ, ⟨a, b⟩, c⟩ := cast_val_of_dvd lv energyBounds map_arithmeticAction2 ch o (fieldInput2 D U y o).1 o' op hxO
-    (fun γ => γ ∈ D.level2 3 ∧ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ≠ D.scheme_bound_of_auxiliary_inputs U y) (fun γ h => hGammaCondition γ h.1) fun v hWitness => by
+    (fun γ => γ ∈ D.level2 3 ∧ act2 γ '' D.subspaceSlice U y ≠ D.subspaceSlice U y) (fun γ h => hGammaCondition γ h.1) fun v hWitness => by
       rw [lie_domain_eq_of_admissible hx.2] at hWitness
       by_contra z
       refine ne ⟨v, hWitness.1, hWitness.2, fun γ a m => by_contra fun e => z ⟨γ⁻¹, ⟨inv_mem a, fun e' => e ?_⟩, _, m, ?_⟩⟩

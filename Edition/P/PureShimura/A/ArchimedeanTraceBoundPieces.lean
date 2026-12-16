@@ -99,7 +99,7 @@ theorem mul25 [Fintype κ] {A : Matrix ι κ ℂ} {B : Matrix κ μ ℂ} (a : en
 theorem entriesInField_ratCast (A : Matrix ι κ ℚ) : entriesInField F (hMem8 A) := fun _ _ => SubfieldClass.ratCast_mem F _
 theorem entriesInField_one_sub_sum [Fintype ι] {π : ι → SquareMatrix n ℂ} (a : ∀ i, entriesInField F (π i)) : entriesInField F (1 - ∑ i, π i) := fun i j =>
   sub_mem (by rw [one_apply]; split_ifs; exacts [one_mem _, zero_mem _]) (by rw [Matrix.sum_apply]; exact sum_mem fun k _ => a k i j)
-theorem conjTranspose_map_eq_transpose (t : shift_invariant_of_le F) {A : Matrix ι κ ℂ} (a : entriesInField F A) (σ : ℂ ≃+* ℂ) : (A.map σ)ᴴ = (A.map σ)ᵀ :=
+theorem conjTranspose_map_eq_transpose (t : IsTotallyRealGaloisNumberField F) {A : Matrix ι κ ℂ} (a : entriesInField F A) (σ : ℂ ≃+* ℂ) : (A.map σ)ᴴ = (A.map σ)ᵀ :=
   Matrix.ext fun i j => (t.2 _ (t.2 _ (a j i) σ).1 σ).2
 theorem tags_mem_degreeBlock_of_mem_reduce {U : RationalSubspace n} {x : Vec2 n ℝ} (a : x ∈ project2 U) : permutationTags x ∈ degreeBlock U :=
   L.mem_rationalSpan_iff_forall_functional.2 fun φ => L.mem_real_span_iff_rho_add_central.1 a (φ ∘ₗ Complex.ofRealHom.toAddMonoidHom.toRatLinearMap)
@@ -184,7 +184,7 @@ theorem patchState (hFinal45 : structureProperties) (τ : SeparationBoundData s)
     rw [ad_neg, neg_mulVec, ((s.R'.norm_charpoly_root_le _ w₁).2 _).1, hm, Int.cast_neg, neg_smul]
 end
 
-theorem haStep (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (traceProjectionBound_of_inputs : TraceProjectionValuationBound) (arithmetic_action_preserves_curve : transcendentalRatioDiscVariation) (rational_norm_bound_holds : productFormulaBound) (hFinal45 : structureProperties) : ua_mem_univ := fun c c₁ => by
+theorem haStep (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (traceProjectionBound_of_inputs : TraceProjectionValuationBound) (arithmetic_action_preserves_curve : transcendentalRatioDiscVariation) (rational_norm_bound_holds : productFormulaBound) (hFinal45 : structureProperties) : BlockAnnihilationCriterion := fun c c₁ => by
   obtain ⟨C₀, h₀⟩ := traceProjectionBound_of_inputs c c₁
   refine ⟨C₀, fun C C' hC => ?_⟩
   obtain ⟨k, hk⟩ := h₀ C C' hC
@@ -263,7 +263,7 @@ theorem haStep (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (tracePro
     have hValNum := bounded_map_of_scaled_integral σ main_statement_of_inputs4 (τ.v l).toVal κ.b.rat.2.2.1 dvd_rfl q0
     have hValRat := bounded_map_of_scaled_integral σ main_statement_of_inputs4 (τ.v l).toVal κ.b.rat.2.2.2.1 dvd_rfl q0
     have hInvBound := one_sub_sum_bounded ((one_le_inv₀ u₁).2 (n1 _)) hValPr
-    have G : ∀ a a', κ.shift_invariant_of_le q₂ a → κ.shift_invariant_of_le q₂ a' → RationalPeriodMap (τ.v l).toVal (((τ.v l).ν q₂)⁻¹ * ((τ.v l).ν q₂)⁻¹) (hMem8 (a * a'⁻¹).1) :=
+    have G : ∀ a a', κ.HasLocalCellControl q₂ a → κ.HasLocalCellControl q₂ a' → RationalPeriodMap (τ.v l).toVal (((τ.v l).ν q₂)⁻¹ * ((τ.v l).ν q₂)⁻¹) (hMem8 (a * a'⁻¹).1) :=
       fun a a' p p' => by
         rw [← map_reindex_conj_eq_complexMatrix (τ.v l), map_mul, map_inv, valuation_natCast_eq_padicNorm]
         exact bounded_map_padic_embedding _ (((p.2.2 l).1 hl).1.mul ((p'.2.2 l).1 hl).2 (by positivity) (by positivity))

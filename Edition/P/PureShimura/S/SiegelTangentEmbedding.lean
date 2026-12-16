@@ -194,7 +194,7 @@ theorem termModel.hFinMod (fr : LocalStructureStatement) (coordForm : HermitianT
     refine ⟨C', n', fun y m₀ => le_trans ?_ ((le_abs_self _).trans (p' y m₀))⟩
     obtain ⟨τ, m, rfl⟩ := h.bij.2.2 m₀
     have := (le_abs_self _).trans (p τ m)
-    rw [Siegel4.ThetaZerosAsModularZeros.encoding_of_combined_input, h.hcLe2 τ m] at this
+    rw [Siegel4.ThetaZerosAsModularZeros.growthWeight, h.hcLe2 τ m] at this
     beta_reduce
     rw [ht τ m]
     exact this

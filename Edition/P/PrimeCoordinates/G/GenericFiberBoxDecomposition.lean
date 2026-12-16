@@ -81,7 +81,7 @@ theorem genericFiber_eq_pointFiltration_box {x y x' y' : K[X]} (hG : G ≤ ∑ v
     (growthLabelVertex : f * y = f' * x) (s : K) :
     D'.supportFiltration.eval2 (s, 1) = ((2 * G : ℕ) : ℝ≥0) • S.pointFiltration (projectivePairEval f f' s) ⊞₂ D.supportFiltration.eval2 (s, 1) := by
   obtain ⟨g, hc, e₀, e₁⟩ := exists_affineCompatible_of_jets (injective_chart_parameter hg) hG h h' hd
-  have hcol : right_base_of_compatible_forms f * g 1 0 = right_base_of_compatible_forms f' * g 0 0 := by
+  have hcol : polyToRatFunc f * g 1 0 = polyToRatFunc f' * g 0 0 := by
     rw [e₀, e₁, mul_div_assoc', mul_div_assoc', ← map_mul, ← map_mul, growthLabelVertex]
   obtain ⟨t, β, g₀, f₀, f₁, h₀⟩ := exists_triangular_factorization hf hcol s
   rw [genericFiber_eq_unitAction_box hS hg hg' hy hz hc h₀, S.unit_action_eq_projective_filtration, f₀, f₁]; rfl

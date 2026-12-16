@@ -37,7 +37,7 @@ theorem torsion_vanishing_level_product : TorsionVanishingLevel productLevel := 
     (fun b => (IsWeightedAutomorphic.const _).mul (isSection_theta_const h even b)) hG).exists_torsion_representation h even (Nat.mul_pos hN hk).ne'
     dvd_rfl (Function.ne_iff.2 ⟨a, ne⟩)
   refine hl ((link _).1 ?_)
-  rw [torsion_of_smooth_case, periodMap_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
+  rw [scaledShiftPoint, periodMap_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
   exact hz l.1 l.2
 
 end PeriodLatticeRealization

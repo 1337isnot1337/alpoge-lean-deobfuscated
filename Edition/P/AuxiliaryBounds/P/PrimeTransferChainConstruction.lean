@@ -48,8 +48,8 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
       sc.T ^ c * ((p₀.1.P : ℕ) : ℝ) ^ ((R : ℝ) / (Fintype.card w.D : ℝ)) ≤ (u : ℝ) →
       sc.Y ^ sc.n * (g.β * sc.T) ^ (c * (sc.n + 2)) ≤ ((N₀ * u : ℕ) : ℝ) →
       (Fintype.card w.D : ℝ) * Real.log ((N₀ * u : ℕ) : ℝ) ≤ sc.T →
-    ∃ (sc' : InfiniteDepthScaling) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (hR : G.n = R) (G₀ e₀ ε₀ κ : ℝ)
-      (iteratedData : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.modulus_eq_step_mul_succ2 k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
+    ∃ (sc' : InfiniteDepthScaling) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (hR : G.n = R) (G₀ e₀ ε₀ κ : ℝ)
+      (iteratedData : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.stepModulus k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
       (levelData5 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.M k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀),
       G.AdmissibleScale w c₁ sc' g p₀ τ₀ τ₁ G₀ e₀ ε₀ ∧ G.q₀ = p₀.1.P ∧
       G.M 0 ≤ N₀ * u ∧
@@ -61,7 +61,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
       100 * (Fintype.card w.D : ℝ) ^ 2 * sc'.e * √sc'.T ≤ 1 / (4 * sc.T) ∧ sc'.τ ≤ (sc.T ^ 40)⁻¹ ∧
       sc'.ω = sc.ω ∧ sc'.n = sc.n ∧ sc'.lo = sc.lo ∧ sc'.Y = sc.Y ∧ sc.T ≤ sc'.T ∧ sc.e ≤ sc'.e ∧ sc.G ≤ sc'.G ∧
       sc'.τ ≤ sc.τ ∧ 10 * (Fintype.card w.D : ℝ) * sc'.Y ^ sc'.n ≤ sc'.τ * (G.M 0 : ℝ) ∧
-      (∀ r k τ' (X : SampleDomain → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)), Uniform2 X → norm2 ((iteratedData r k τ').Y X) ≤ 2 * √sc.T) ∧
+      (∀ r k τ' (X : SampleDomain → ResidueVector w.D (G.stepModulus k)), Uniform2 X → norm2 ((iteratedData r k τ').Y X) ≤ 2 * √sc.T) ∧
       (∀ (Γ : Type) (Z : SampleDomain → Γ), Loc Z → H Z ≤ sc.T → ∀ r k τ' (X : SampleDomain → ResidueVector w.D (G.M k)), Uniform2 X →
         -κ ≤ pairing2 (partitionValue w.W Z) ((levelData5 r k τ').Y X)) ∧
       ∃ J' : w.VanishingWeightsFamily sc' (G.M 0) (fun τ' => (C.S R τ').toBoundedStep), ∀ τ', (J' τ').Y = (levelData5 G.n 0 τ').Y := by
@@ -92,7 +92,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
   have hOneLeD : 1 ≤ w.supportedSet := hBoxEstimates.one_le
   have hDLeT : w.supportedSet ≤ sc.T := (le_self_pow₀ hOneLeD (by norm_num : (10 : ℕ) ≠ 0)).trans hDBound
   have hOneLeCardD : (1 : ℝ) ≤ (Fintype.card w.D : ℝ) := by
-    have : 0 < Fintype.card w.D := Fintype.card_pos_iff.2 (w.right_independent_of_basis_change 1).index_nonempty
+    have : 0 < Fintype.card w.D := Fintype.card_pos_iff.2 (w.galoisConjugateBasis 1).index_nonempty
     exact_mod_cast this
   have hCardDLeT : (Fintype.card w.D : ℝ) ≤ sc.T := hBoxEstimates.card_le.trans hDLeT
   have hOneLePrime : (1 : ℝ) ≤ ((p₀.1.P : ℕ) : ℝ) := by exact_mod_cast (p₀.1.P).2.one_lt.le
@@ -125,7 +125,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
         = 1 * (w.supportedSet ^ 4 * (w.supportedSet ^ 2 * ((p₀.1.P : ℕ) : ℝ) ^ 2)) * 1 := by ring
       _ ≤ _ := by gcongr
   obtain ⟨G, hQParam, hGDivE, hGStep, hGN, hGEstimate, hGBound, hGParamAux, hGH, -⟩ :=
-    ZeroEstimates.Field.ChainGluingData.exists_nondegenerate_indep (b := w.right_independent_of_basis_change 1) (c := w.supportedSet) p₀.1.P e R ⌈sc.T ^ 8⌉₊ B₀ R' π
+    ZeroEstimates.Field.ChainGluingData.exists_nondegenerate_indep (b := w.galoisConjugateBasis 1) (c := w.supportedSet) p₀.1.P e R ⌈sc.T ^ 8⌉₊ B₀ R' π
       (w.supportedSet ^ 2 * ((p₀.1.P : ℕ) : ℝ) ^ 2) hBoxEstimates he1 hOneLeDSqPrimeSq hPiAux hDPowPrimeSqLePrimePow hAvoid hdvd (fun _ : SampleDomain => ()) (FiniteProbability.loc_const ())
   have hOneLeGn : 1 ≤ G.n := hGStep ▸ hRBound
   have hMZeroEq : G.M 0 = (p₀.1.P : ℕ) ^ (2 * e * R) * B₀ := by
@@ -135,9 +135,9 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
   have hUCastEqPrimePow : ((G.u : ℕ) : ℝ) = (((p₀.1.P : ℕ) ^ e : ℕ) : ℝ) := by
     simp only [ChainGluingData.u, hQParam, hGDivE]
   have hMZeroLeNu : G.M 0 ≤ N₀ * u := hMZeroEq ▸ hSB
-  have hIteratedBoundLeMZero : ∀ k, G.modulus_eq_step_mul_succ2 k ≤ G.M 0 := ScalingConsequences.chain_aux_size_le_initial_size G hOneLeGn
+  have hIteratedBoundLeMZero : ∀ k, G.stepModulus k ≤ G.M 0 := ScalingConsequences.chain_aux_size_le_initial_size G hOneLeGn
   have hMLeMZero : ∀ k, G.M k ≤ G.M 0 := ScalingConsequences.chain_size_le_initial_size G
-  have hBBaseLeIteratedBound : ∀ k, G.B₀ ≤ G.modulus_eq_step_mul_succ2 k := fun k => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
+  have hBBaseLeIteratedBound : ∀ k, G.B₀ ≤ G.stepModulus k := fun k => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
   have hBBaseLeM : ∀ k, G.B₀ ≤ G.M k := fun k => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
   have hMZeroCastEq : ((G.M 0 : ℕ) : ℝ) = (((p₀.1.P : ℕ) ^ (2 * e * R) * B₀ : ℕ) : ℝ) := by rw [hMZeroEq]
   have hWeightedGapLe : 4 * (Fintype.card w.D : ℝ) * g.β * (((N₀ * u : ℕ) : ℝ) - ((G.M 0 : ℕ) : ℝ)) ≤
@@ -220,13 +220,13 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
     exact hF w τ' scH g (sc.T ^ a) hTLeTPowA le_rfl hHeightScaleSpec (pow_le_pow_right₀ hOneLeBetaTPowA (by omega))
       (inv_anti₀ (by positivity) (hTPowAChLeTC.trans hTPowLeBeta)) le_rfl _ q (RectangleRepresentation.toBoundedStep_isBounded _ (hTauSpec.bounded9 r τ'))
       (RectangleRepresentation.toBoundedStep_adapted _) (RectangleRepresentation.toBoundedStep_le_one _) h1 h2
-  have hIteratedBounds : ∀ k, sc.Y ^ sc.n * (g.β * sc.T ^ a) ^ cH ≤ ((G.modulus_eq_step_mul_succ2 k : ℕ) : ℝ) ∧
-      (Fintype.card w.D : ℝ) * Real.log (G.modulus_eq_step_mul_succ2 k : ℕ) ≤ sc.T := fun k => hQIntervalBounds _ (hBBaseLeIteratedBound k) (hIteratedBoundLeMZero k)
+  have hIteratedBounds : ∀ k, sc.Y ^ sc.n * (g.β * sc.T ^ a) ^ cH ≤ ((G.stepModulus k : ℕ) : ℝ) ∧
+      (Fintype.card w.D : ℝ) * Real.log (G.stepModulus k : ℕ) ≤ sc.T := fun k => hQIntervalBounds _ (hBBaseLeIteratedBound k) (hIteratedBoundLeMZero k)
   have hMk : ∀ k, sc.Y ^ sc.n * (g.β * sc.T ^ a) ^ cH ≤ ((G.M k : ℕ) : ℝ) ∧
       (Fintype.card w.D : ℝ) * Real.log (G.M k : ℕ) ≤ sc.T := fun k => hQIntervalBounds _ (hBBaseLeM k) (hMLeMZero k)
-  let iteratedData : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.modulus_eq_step_mul_succ2 k) sc'.n (hTauSpec.S r τ').toBoundedStep
+  let iteratedData : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.stepModulus k) sc'.n (hTauSpec.S r τ').toBoundedStep
       ((g.β * sc.T ^ a) ^ (cH + 1)) ((g.β * sc.T ^ a) ^ (cH + 1)) (sc.T ^ a)⁻¹ sc'.τ (sc.T ^ a)⁻¹ :=
-    fun r k τ' => (Classical.choice (hQAutomorphismSpec (G.modulus_eq_step_mul_succ2 k) τ' r (hIteratedBounds k).1 (hIteratedBounds k).2)).toRationalApproximantFamily
+    fun r k τ' => (Classical.choice (hQAutomorphismSpec (G.stepModulus k) τ' r (hIteratedBounds k).1 (hIteratedBounds k).2)).toRationalApproximantFamily
   let levelData5 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.M k) sc'.n (hTauSpec.S r τ').toBoundedStep
       ((g.β * sc.T ^ a) ^ (cH + 1)) ((g.β * sc.T ^ a) ^ (cH + 1)) (sc.T ^ a)⁻¹ sc'.τ (sc.T ^ a)⁻¹ :=
     fun r k τ' => (Classical.choice (hQAutomorphismSpec (G.M k) τ' r (hMk k).1 (hMk k).2)).toRationalApproximantFamily
@@ -375,7 +375,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
         _ = ((N₀ * u : ℕ) : ℝ) / 2 := by push_cast; ring
         _ ≤ ((G.M 0 : ℕ) : ℝ) := by linarith only [hNuLeTwiceMZero]
   · intro r k τ' X hX
-    exact Setup2.VanishingWeights.norm_le_of_boundedBy w (Classical.choice (hQAutomorphismSpec (G.modulus_eq_step_mul_succ2 k) τ' r (hIteratedBounds k).1 (hIteratedBounds k).2)) hX
+    exact Setup2.VanishingWeights.norm_le_of_boundedBy w (Classical.choice (hQAutomorphismSpec (G.stepModulus k) τ' r (hIteratedBounds k).1 (hIteratedBounds k).2)) hX
   · intro Γ Z hZ hH r k τ' X hX
     rw [inner_comm]
     exact Setup2.VanishingWeights.gram_partition_lower_bound w (Classical.choice (hQAutomorphismSpec (G.M k) τ' r (hMk k).1 (hMk k).2)) hDLeT hX hZ hH

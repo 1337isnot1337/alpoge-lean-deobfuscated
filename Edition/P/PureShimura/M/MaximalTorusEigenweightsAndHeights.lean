@@ -328,8 +328,8 @@ theorem ad_ratCast3 {n : ℕ} (L : LieLattice2 n) (a : Vec2 n ℚ) :
   ext i j; simp [ad, countable_algebraicClosure_rat, Matrix.sum_apply]
 
 theorem complexMap_eq_comp {n : ℕ} (δ : SquareMatrix n ℚ) :
-    normProduct.criterion_of_coordinate_denominators δ = (δ.map (Rat.cast : ℚ → ℝ)).map (fun r : ℝ => (r : ℂ)) := by
-  ext i j; simp [normProduct.criterion_of_coordinate_denominators]
+    normProduct.ratMatrixToComplex δ = (δ.map (Rat.cast : ℚ → ℝ)).map (fun r : ℝ => (r : ℂ)) := by
+  ext i j; simp [normProduct.ratMatrixToComplex]
 
 theorem castInt_mulVec2 {n : ℕ} (B : SquareMatrix n ℤ) (v : Vec2 n ℤ) : queryKey B *ᵥ matrixCentralizer v = matrixCentralizer (B *ᵥ v) := by
   ext i; simp [queryKey, matrixCentralizer, Matrix.mulVec, dotProduct]
@@ -350,13 +350,13 @@ theorem commute_ad_of_equivariant {D : Datum2} {𝔱 : RationalSubspace D.n} {x 
   | smul r y _ h => rw [(ad_linear D.L ℝ y y r).2, Matrix.mul_smul, Matrix.smul_mul, h]
 
 theorem exists_integer_weights {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ₀ : SquareMatrix D.n ℚ} (hs : SeparatedByPoints D 𝔱 δ₀) :
-    ∃ wt : ℂ → ℤ, ∀ z b, normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (wt b : ℂ) • z := by
+    ∃ wt : ℂ → ℤ, ∀ z b, normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (wt b : ℂ) • z := by
   classical
   obtain ⟨⟨hDetPos7, -, hfix⟩, -, hsep, hNLe29⟩ := hs
   have hL := eigenspaces_simple_of_degree_bound δ₀ 𝔱 hfix hsep hNLe29
   have hI : ∀ z, ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = Complex.I • (ad D.L ℂ (permutationTags x) *ᵥ z) := fun z => by
     rw [(ad_linear D.L ℂ (permutationTags x) (permutationTags x) Complex.I).2, Matrix.smul_mulVec]
-  have hcomm : normProduct.criterion_of_coordinate_denominators δ₀ * ad D.L ℂ (permutationTags x) = ad D.L ℂ (permutationTags x) * normProduct.criterion_of_coordinate_denominators δ₀ := by
+  have hcomm : normProduct.ratMatrixToComplex δ₀ * ad D.L ℂ (permutationTags x) = ad D.L ℂ (permutationTags x) * normProduct.ratMatrixToComplex δ₀ := by
     have h2 := congrArg Complex.ofRealHom.mapMatrix (commute_ad_of_equivariant hm hDetPos7.1 hfix)
     rw [map_mul, map_mul] at h2
     rw [ad_complexify2, complexMap_eq_comp]; exact h2
@@ -365,7 +365,7 @@ theorem exists_integer_weights {D : Datum2} {𝔱 : RationalSubspace D.n} {x : V
     have h2 := congrArg Complex.ofRealHom.mapMatrix hMemPeriod.1
     rw [map_pow, map_neg] at h2
     rw [ad_complexify2]; exact h2
-  have h1 : ∀ z, normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = z → ad D.L ℂ (permutationTags x) *ᵥ z = 0 := fun z hz => by
+  have h1 : ∀ z, normProduct.ratMatrixToComplex δ₀ *ᵥ z = z → ad D.L ℂ (permutationTags x) *ᵥ z = 0 := fun z hz => by
     have hLz := hL.2 z hz
     clear hz
     induction hLz using Submodule.span_induction with
@@ -378,11 +378,11 @@ theorem exists_integer_weights {D : Datum2} {𝔱 : RationalSubspace D.n} {x : V
     | zero => simp
     | add y y' _ _ h h' => rw [Matrix.mulVec_add, h, h', add_zero]
     | smul r y _ h => rw [Matrix.mulVec_smul, h, smul_zero]
-  have key : ∀ b : ℂ, b ≠ 1 → ∀ z : Vec2 D.n ℂ, z ≠ 0 → normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z →
+  have key : ∀ b : ℂ, b ≠ 1 → ∀ z : Vec2 D.n ℂ, z ≠ 0 → normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z →
       ∃ k : ℤ, Complex.I • (ad D.L ℂ (permutationTags x) *ᵥ z) = (k : ℂ) • z := by
     intro b hb z hZNeZero5 hz
     set A := ad D.L ℂ (permutationTags x) with hA
-    have hAzEigen : normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ (A *ᵥ z) = b • (A *ᵥ z) := by
+    have hAzEigen : normProduct.ratMatrixToComplex δ₀ *ᵥ (A *ᵥ z) = b • (A *ᵥ z) := by
       rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec, hz, Matrix.mulVec_smul]
     obtain ⟨l, hl⟩ := hL.1 b hb z (A *ᵥ z) hZNeZero5 hz hAzEigen
     have hCubeExpand : A ^ 3 *ᵥ z = A *ᵥ (A *ᵥ (A *ᵥ z)) := by
@@ -402,13 +402,13 @@ theorem exists_integer_weights {D : Datum2} {𝔱 : RationalSubspace D.n} {x : V
         · exact ⟨-1, by push_cast; linear_combination hNumLt⟩
     obtain ⟨k, hk⟩ := hk
     exact ⟨k, by rw [hl, smul_smul, hk]⟩
-  have hEigenInt : ∀ b : ℂ, ∃ k : ℤ, ∀ z, normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z →
+  have hEigenInt : ∀ b : ℂ, ∃ k : ℤ, ∀ z, normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z →
       Complex.I • (ad D.L ℂ (permutationTags x) *ᵥ z) = (k : ℂ) • z := by
     intro b
     by_cases hb : b = 1
     · refine ⟨0, fun z hz => ?_⟩
       rw [h1 z (by rw [hz, hb, one_smul]), smul_zero]; simp
-    · by_cases hex : ∃ z₀ : Vec2 D.n ℂ, z₀ ≠ 0 ∧ normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z₀ = b • z₀
+    · by_cases hex : ∃ z₀ : Vec2 D.n ℂ, z₀ ≠ 0 ∧ normProduct.ratMatrixToComplex δ₀ *ᵥ z₀ = b • z₀
       · obtain ⟨z₀, hz₀, hzZeroSpec⟩ := hex
         obtain ⟨k, hk⟩ := key b hb z₀ hz₀ hzZeroSpec
         refine ⟨k, fun z hz => ?_⟩
@@ -472,7 +472,7 @@ theorem main_padic_assembly_holds : MainPadicAssembly := by
     · obtain ⟨m, hm0, hmi⟩ := exists_denominator_integral3 h; exact ⟨m, hm0, fun _ => hmi⟩
     · exact ⟨1, one_pos, fun h' => absurd h' h⟩
   choose hInvol hDenomPos3 hIntegralBound9 using hClearDenom
-  obtain ⟨P, hP, hDiffDvd⟩ : ∃ P : ℕ, 0 < P ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, ∀ b' ∈ mem_roots_map_of_eval_eq_zero δ₀, hInvol (b - b')⁻¹ ∣ P := by
+  obtain ⟨P, hP, hDiffDvd⟩ : ∃ P : ℕ, 0 < P ∧ ∀ b ∈ minpolyRootSet δ₀, ∀ b' ∈ minpolyRootSet δ₀, hInvol (b - b')⁻¹ ∣ P := by
     refine ⟨∏ b ∈ ((minpoly ℚ δ₀).rootSet_finite ℂ).toFinset,
       ∏ b' ∈ ((minpoly ℚ δ₀).rootSet_finite ℂ).toFinset, hInvol (b - b')⁻¹,
       Finset.prod_pos fun b _ => Finset.prod_pos fun b' _ => hDenomPos3 _, fun b hb b' hb' => ?_⟩
@@ -489,7 +489,7 @@ theorem main_padic_assembly_holds : MainPadicAssembly := by
     exact hNotDvd _ (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) ((Nat.Prime.dvd_factorial hqp).2 (by omega))
   have hOneRestr : One w (IntermediateField.adjoin ℚ {ζ}) := ⟨hw.1, fun a ha => hw.2 a
     ((le_sup_left : IntermediateField.adjoin ℚ {ζ} ≤
-      IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) ha)⟩
+      IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) ha)⟩
   have hSigmaFixZeta : w.σ ζ = ζ := fixes_field_of_one hOneRestr ζ (IntermediateField.mem_adjoin_simple_self ℚ ζ)
   obtain ⟨e, rfl, hEProp⟩ := hE q w (by omega) hw.1 hSigmaFixZeta
   have hFInst := hF q e hEProp (by omega)
@@ -498,9 +498,9 @@ theorem main_padic_assembly_holds : MainPadicAssembly := by
     refine ⟨e.cm x hX (sd_eq_zero_of_admissible hm), ⟨d₀, Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hqp).2
       (hNotDvd d₀ (dvd_mul_of_dvd_left (dvd_mul_left _ _) _))), hd₀, hDetPos7, δ₀⁻¹, hHomInv, Matrix.nonsing_inv_mul _ hu,
       Matrix.mul_nonsing_inv _ hu, fun i j => ⟨den_mul_eq_one3 _ (hDenDvd i j).1, den_mul_eq_one3 _ (hDenDvd j i).2⟩⟩, hFixX, wt, hwt,
-      fun b hb => ⟨fun ε hε => hw.2 b ((le_sup_right : IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ≤
-        IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀))
-          (IntermediateField.subset_adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) hb)) ε hε, fun b' hb' hlt => ?_⟩⟩
+      fun b hb => ⟨fun ε hε => hw.2 b ((le_sup_right : IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ≤
+        IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀))
+          (IntermediateField.subset_adjoin ℚ (minpolyRootSet δ₀) hb)) ε hε, fun b' hb' hlt => ?_⟩⟩
     by_cases hEq33 : b = b'
     · rw [hEq33]
     · exfalso

@@ -80,7 +80,7 @@ theorem top_decomposition_gram_bound {w : Setup2 L} {c cF : ℕ} {sc : InfiniteD
   have hK : ∃ x : algClosureZMod p.1.P, x ≠ 0 ∧ x ≠ 1 := by
     obtain ⟨x, hx⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset (algClosureZMod p.1.P))
     exact ⟨x, fun h => hx (by simp [h]), fun h => hx (by simp [h])⟩
-  obtain ⟨R, _, e, he⟩ := IntegerLiftResidues.exists_equiv_quotient_prod (w.right_independent_of_basis_change 1) p.1.ι (N := ω) hG.dvd
+  obtain ⟨R, _, e, he⟩ := IntegerLiftResidues.exists_equiv_quotient_prod (w.galoisConjugateBasis 1) p.1.ι (N := ω) hG.dvd
   haveI : Finite (𝓞 L ⧸ RingHom.ker p.1.ι) :=
     Finite.of_injective (fun y => e.symm (y, (e 0).2)) fun y y' h => by simpa using h
   letI : Fintype (𝓞 L ⧸ RingHom.ker p.1.ι) := Fintype.ofFinite _

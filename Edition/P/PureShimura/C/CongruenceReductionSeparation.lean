@@ -14,7 +14,7 @@ variable {D : Datum2} {N M : ℕ} {u v : SquareMatrix D.n ℤ} {γ β : IntGL D.
 theorem linear_combination_not_torsion (c2 : F.hTwoLeC) (h : γ ∈ D.level2 3) (hy : y ∈ D.X) (e : act2 γ y = y) : γ = 1 := by
   have b : project2 (⊥ : RationalSubspace D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x a => by
     rw [show x = 0 from a]; exact funext fun _ => Rat.cast_zero)
-  have w : D.scheme_bound_of_auxiliary_inputs ⊥ y = {y} := Set.ext fun x => ⟨fun a => sub_eq_zero.1 (b.le a.2), fun a => by
+  have w : D.subspaceSlice ⊥ y = {y} := Set.ext fun x => ⟨fun a => sub_eq_zero.1 (b.le a.2), fun a => by
     rw [show x = y from a]; exact ⟨hy, by rw [sub_self]; exact zero_mem _⟩⟩
   have := (c2 D ⊥ y γ h ⟨⟨hy, fun x a z _ => by rw [show x = 0 from a, ad_zero, zero_mulVec]; rfl, fun x a => by
     rw [show countable_algebraicClosure_rat x = 0 from b.le (cast_mem_realSpan a), mulVec_zero]; exact zero_mem _⟩, fun _ _ _ => bot_le⟩ (by rw [w, Set.image_singleton, e])).2

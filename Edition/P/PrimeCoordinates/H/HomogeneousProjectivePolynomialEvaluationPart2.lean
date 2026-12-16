@@ -143,7 +143,7 @@ theorem target_polynomial_eq_triple_form (l : OnePoint k) (f g : k[X]) : targetP
     show g - C v * f = _; simp [Polynomial.algebraMap_eq]; ring
 
 theorem projective_pair_eval_eq_ratio (f g : k[X]) (s : OnePoint k) :
-    projectivePairEval f g s = ratio_const_of_sq_eq (val (pairDegree f g) f s) (val (pairDegree f g) g s) := by
+    projectivePairEval f g s = projectiveRatio (val (pairDegree f g) f s) (val (pairDegree f g) g s) := by
   cases s with
   | infty => rw [val_infty, val_infty]; rfl
   | coe v => rw [val_coe (nat_degree_left_le_pair_degree2 f g), val_coe (nat_degree_right_le_pair_degree2 f g)]; rfl
@@ -203,15 +203,15 @@ theorem pair_degree_eq_of_val_infty_ne_zero {D : ℕ} {f g : k[X]} (hf : f.natDe
   refine le_antisymm (max_le hf hg) ?_
   rcases h with h | h <;> rw [val_infty] at h <;> simp [pairDegree, le_natDegree_of_ne_zero h]
 
-private theorem projective_ratio_zero_left (y : k) : ratio_const_of_sq_eq 0 y = OnePoint.infty := by simp [ratio_const_of_sq_eq]
-private theorem projective_ratio_of_ne_zero {x : k} (hx : x ≠ 0) (y : k) : ratio_const_of_sq_eq x y = ((y / x : k) : OnePoint k) := by
-  simp [ratio_const_of_sq_eq, hx]
+private theorem projective_ratio_zero_left (y : k) : projectiveRatio 0 y = OnePoint.infty := by simp [projectiveRatio]
+private theorem projective_ratio_of_ne_zero {x : k} (hx : x ≠ 0) (y : k) : projectiveRatio x y = ((y / x : k) : OnePoint k) := by
+  simp [projectiveRatio, hx]
 
-theorem ratio_mul_left_cancel {c : k} (hc : c ≠ 0) (x y : k) : ratio_const_of_sq_eq (c * x) (c * y) = ratio_const_of_sq_eq x y := by
-  by_cases hx : x = 0 <;> simp [ratio_const_of_sq_eq, hx, hc, mul_div_mul_left]
+theorem ratio_mul_left_cancel {c : k} (hc : c ≠ 0) (x y : k) : projectiveRatio (c * x) (c * y) = projectiveRatio x y := by
+  by_cases hx : x = 0 <;> simp [projectiveRatio, hx, hc, mul_div_mul_left]
 
 theorem exists_scale_projective_coordinates {x y : k} (h : x ≠ 0 ∨ y ≠ 0) :
-    ∃ c : k, c ≠ 0 ∧ y = c * projectiveNumerator (ratio_const_of_sq_eq x y) ∧ x = c * projectiveDenominator (ratio_const_of_sq_eq x y) := by
+    ∃ c : k, c ≠ 0 ∧ y = c * projectiveNumerator (projectiveRatio x y) ∧ x = c * projectiveDenominator (projectiveRatio x y) := by
   by_cases hx : x = 0
   · subst hx
     rw [projective_ratio_zero_left]

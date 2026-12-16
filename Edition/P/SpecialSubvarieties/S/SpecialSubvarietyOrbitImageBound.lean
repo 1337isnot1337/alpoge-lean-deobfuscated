@@ -77,12 +77,12 @@ theorem point2 (logDetDefect : ValuationMatrixBounds.DefinableBasicSetsAtPeriodP
   exact ⟨y', ⟨m, a.2.1, ((project2 U).smul_mem_iff (projection_zero_of_neg_eigenvector p).ne').1 (e ▸ weight_polynomial_matrix_bound p y')⟩, fun i => AlgebraicHeight.alg_bound_mono (b i)
     ((aLeM g (n := 1) (by decide) _).trans ((scaleOfGrowthBound g sd.1).succ_of_scale_by_q 9).ge)⟩
 theorem coeffBound_orthogonal_theta_of_admissible (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.DefinableBasicSetsAtPeriodPoints F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v)
-    (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) : coeffBound2 (F^[29] R) fun z => ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, NonzeroScalarProportional ((S.C D).θ 3 x) z := by
+    (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) : coeffBound2 (F^[29] R) fun z => ∃ x ∈ D.subspaceSlice U y, NonzeroScalarProportional ((S.C D).θ 3 x) z := by
   obtain ⟨y', a', b⟩ := point2 g logDetDefect sd a p hn hWitness
-  rw [show D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y' from Set.ext fun x => and_congr_right fun _ =>
+  rw [show D.subspaceSlice U y = D.subspaceSlice U y' from Set.ext fun x => and_congr_right fun _ =>
     ((project2 U).sub_mem_iff_left a.2.2).trans ((project2 U).sub_mem_iff_left a'.2.2).symm]
   obtain ⟨H, φ, rk, lie, hFlatRep, z, im⟩ := hbStep D U y' a'
-  obtain ⟨c, k⟩ := affine_image_change_basis (W := D.scheme_bound_of_auxiliary_inputs U y') a.2.1 (fun _ => And.left) lie hFlatRep z im
+  obtain ⟨c, k⟩ := affine_image_change_basis (W := D.subspaceSlice U y') a.2.1 (fun _ => And.left) lie hFlatRep z im
   have hSpanCondition : LatticeExpressionJoinBound.hasBoundedSpanningSet R U := le_of_basis_mem p (compatible_of_admissible a) fun i => Submodule.subset_span ⟨(p.2 _).1, fun j => by
     rw [matrixCentralizer, show (v *ᵥ Pi.single i 1) j = v j i by simp]
     exact AlgebraicHeight.of_int_cast_abs_le (hWitness j i) (le_trans (by decide) sd.1)⟩
@@ -114,7 +114,7 @@ theorem special_orbit_image_bound (lv : PureShimura2.F.CanonicalHeights2) (overf
     congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) y⟩⟩ p (hn.trans (u (Nat.zero_le 4))) fun i j =>
       ((re D _ (isBoundedDatum_mono9 sd (u (Nat.zero_le 1)))).2.1 _ _ n v q o p i j).trans (by exact_mod_cast le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (F (F R) * n ^ 2) 4)
   rw [← Function.iterate_add_apply, ← w] at k
-  suffices i : ∀ z, (∃ x ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y, NonzeroScalarProportional ((S.C D).θ 3 x) z) ↔ ∃ x ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), NonzeroScalarProportional ((S.C D).θ 3 x) z from
+  suffices i : ∀ z, (∃ x ∈ act2 γ '' D.subspaceSlice U y, NonzeroScalarProportional ((S.C D).θ 3 x) z) ↔ ∃ x ∈ PureShimura2.orbitSet (D.level2 3) (D.subspaceSlice U y), NonzeroScalarProportional ((S.C D).θ 3 x) z from
     fun _ _ _ _ e h => (i _).1 (k _ _ _ _ e ((i _).2 h))
   refine fun z => ⟨?_, ?_⟩
   · rintro ⟨_, ⟨x, m, rfl⟩, r⟩

@@ -24,7 +24,7 @@ def IsFixedByLargePrimeInertia (n : ℕ) (z : AlgNumbers) : Prop := ∀ (p : ℕ
   n < p → ActsByResiduePower ι 1 γ → γ z = z
 
 def IsThetaValueTable {g N M s : ℕ} (w : LayeredIndex (Fin g) s → LayeredIndex (Fin g) N → AlgNumbers) : Prop := ∃ (e : AlgNumbers →+* ℂ) (Ω : _) (κ : ℂ),
-  CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (torsion_of_smooth_case M (hBetaLe5.up l)) b = κ * e (w l b)
+  CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (scaledShiftPoint M (hBetaLe5.up l)) b = κ * e (w l b)
 
 structure ThetaCertificate (g k m : ℕ) where
   classes : Set (LayeredIndex (Fin g) k)

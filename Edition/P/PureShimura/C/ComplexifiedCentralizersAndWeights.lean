@@ -15,20 +15,20 @@ open LatticeModel.H (exists_finite_fiber_values matrixCastHom prob)
 open E (ComplexSubfield)
 section
 variable {n m : ℕ} {R : Type} [Field R] [CharZero R] {L : LieLattice2 n} {L' : LieLattice2 m} {v : Vec2 n R}
-abbrev mul_le_shifted_ack_pow (R : Type) [Field R] [CharZero R] (A : Matrix (Fin m) (Fin n) ℚ) : Matrix (Fin m) (Fin n) R := A.map (Rat.castHom R)
+abbrev ratCastMatrix (R : Type) [Field R] [CharZero R] (A : Matrix (Fin m) (Fin n) ℚ) : Matrix (Fin m) (Fin n) R := A.map (Rat.castHom R)
 theorem eq_zero_of_dual (h : ∀ φ : R →ₗ[ℚ] ℚ, φ ∘ v = 0) : v = 0 :=
   _root_.funext fun i => (Module.forall_dual_apply_eq_zero_iff ℚ _).1 fun φ => congrFun (h φ) i
-theorem dual_comp_mulVec (φ : R →ₗ[ℚ] ℚ) (A : Matrix (Fin m) (Fin n) ℚ) (v : Vec2 n R) : φ ∘ (mul_le_shifted_ack_pow R A *ᵥ v) = A *ᵥ (φ ∘ v) := _root_.funext fun i => by
+theorem dual_comp_mulVec (φ : R →ₗ[ℚ] ℚ) (A : Matrix (Fin m) (Fin n) ℚ) (v : Vec2 n R) : φ ∘ (ratCastMatrix R A *ᵥ v) = A *ᵥ (φ ∘ v) := _root_.funext fun i => by
   simp [mulVec, dotProduct, ← Rat.smul_def]
 theorem dual_comp_ad_mulVec_cast (φ : R →ₗ[ℚ] ℚ) (v : Vec2 n R) (a : Vec2 n ℚ) : φ ∘ (ad L R v *ᵥ ratCastVec R a) = ad L ℚ (φ ∘ v) *ᵥ a := by
-  rw [ad_mul_vec_antisymm, ad_mul_vec_antisymm _ a, ← dual_comp_mulVec, mul_le_shifted_ack_pow, map_ad]
+  rw [ad_mul_vec_antisymm, ad_mul_vec_antisymm _ a, ← dual_comp_mulVec, ratCastMatrix, map_ad]
   exact _root_.funext fun _ => map_neg φ _
-theorem cast_mulVec_cast3 (A : Matrix (Fin m) (Fin n) ℚ) (a : Vec2 n ℚ) : mul_le_shifted_ack_pow R A *ᵥ ratCastVec R a = ratCastVec R (A *ᵥ a) := (map_comp_mulVec3 (Rat.castHom R) A a).symm
+theorem cast_mulVec_cast3 (A : Matrix (Fin m) (Fin n) ℚ) (a : Vec2 n ℚ) : ratCastMatrix R A *ᵥ ratCastVec R a = ratCastVec R (A *ᵥ a) := (map_comp_mulVec3 (Rat.castHom R) A a).symm
 theorem matrix_ext_of_mulVec {A B : Matrix (Fin m) (Fin n) R} (h : ∀ a, A *ᵥ ratCastVec R a = B *ᵥ ratCastVec R a) : A = B := Matrix.ext fun i j => by
   simpa [mulVec, dotProduct, ratCastVec, Pi.single_apply, apply_ite] using congrFun (h (Pi.single j 1)) i
 theorem castVec_add (a b : Vec2 n ℚ) : ratCastVec R (a + b) = ratCastVec R a + ratCastVec R b := _root_.funext fun _ => Rat.cast_add _ _
 theorem intertwine_ad_cast {α : Matrix (Fin m) (Fin n) ℚ} (h : ∀ x, α * ad L ℚ x = ad L' ℚ (α *ᵥ x) * α) (v : Vec2 n R) :
-    mul_le_shifted_ack_pow R α * ad L R v = ad L' R (mul_le_shifted_ack_pow R α *ᵥ v) * mul_le_shifted_ack_pow R α := matrix_ext_of_mulVec fun a => sub_eq_zero.1 (eq_zero_of_dual fun φ => by
+    ratCastMatrix R α * ad L R v = ad L' R (ratCastMatrix R α *ᵥ v) * ratCastMatrix R α := matrix_ext_of_mulVec fun a => sub_eq_zero.1 (eq_zero_of_dual fun φ => by
   rw [← mulVec_mulVec, ← mulVec_mulVec, cast_mulVec_cast3, show ∀ a b : Vec2 m R, φ ∘ (a - b) = φ ∘ a - φ ∘ b from fun _ _ =>
     _root_.funext fun _ => map_sub φ _ _, dual_comp_mulVec, dual_comp_ad_mulVec_cast, dual_comp_ad_mulVec_cast, dual_comp_mulVec, mulVec_mulVec, h, mulVec_mulVec, sub_self])
 theorem exists_eigenvalue_functional (v : Vec2 n R) : ∃ ω : Vec2 n R →ₗ[R] R, v ≠ 0 → ∀ t s, ad L R t *ᵥ v = s • v → ω t = s := by
@@ -90,7 +90,7 @@ theorem exists_selfAdjoint_weight_projections (sep : TorsionReductionRigidity) (
   obtain ⟨δ, sp, -⟩ := sep D 𝔱 x mt
   obtain ⟨ω, _, hω⟩ := tor mt sp
   have K := LatticeModel.H.annihilates_of_separable sp.2.2.1
-  have fx : ∀ (R : Type) [Field R] [CharZero R] (t : Vec2 D.n R), (∀ φ : R →ₗ[ℚ] ℚ, φ ∘ t ∈ 𝔱) → mul_le_shifted_ack_pow R δ *ᵥ t = t := fun R _ _ t p =>
+  have fx : ∀ (R : Type) [Field R] [CharZero R] (t : Vec2 D.n R), (∀ φ : R →ₗ[ℚ] ℚ, φ ∘ t ∈ 𝔱) → ratCastMatrix R δ *ᵥ t = t := fun R _ _ t p =>
     sub_eq_zero.1 (eq_zero_of_dual fun φ => (_root_.funext fun _ => map_sub φ _ _ : _ = φ ∘ _ - φ ∘ t).trans (by
       rw [dual_comp_mulVec, sp.1.2.2 _ (p φ), sub_self]))
   have nm := (idealUnit D x mt.1.1 δ sp.1.1.1 sp.1.2.1 (fx ℝ x (mem_real_span_iff_rho_add_central.1 mt.1.2.2))).2.2.1

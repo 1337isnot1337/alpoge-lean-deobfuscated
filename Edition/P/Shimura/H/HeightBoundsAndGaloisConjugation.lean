@@ -14,7 +14,7 @@ namespace MixedShimura3.RelationInput
 open MvPolynomial PureShimura2 MixedDatum
 open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated formsOver)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate IsInertiaOnAlgebraic specializationData4 beta2 ratios_eq_of_proportional ratios_eq_of_galois_translate)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht logRootDiscriminant2 isInertConjugate IsInertiaOnAlgebraic specializationData4 beta2 ratios_eq_of_proportional ratios_eq_of_galois_translate)
 open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {κ κ' : Type}
@@ -28,9 +28,9 @@ theorem lieSizeHeightBound_of_second (l : MixedShimura2.auxiliaryForms) (h : Mix
   refine ⟨𝔥, N, a, le_inf (fun A m => ?_) fun A m => (MixedShimura2.Special2.block_condition_iff_decomposition l).2 (a.2.1 A m), c⟩
   rw [MixedShimura2.specialHull, sup_eq_left.2 (show MixedShimura2.modular_uniform_below_budget g ⊥ ≤ MixedShimura2.partner T from LieSubalgebra.lieSpan_le.2 (by rintro _ ⟨S, (rfl : S = 0), rfl⟩; simp))]
   exact (LieSubalgebra.mem_normalizer_iff _ _).2 fun B n => b A m B (((l.hMatrixInput g r).2.2 T p.1).2.1 𝔥 a.2.2 n)
-theorem admissible_sup_and_orbit_eq (l : MixedShimura2.auxiliaryForms) {𝔲 : MixedShimura2.Sub r} (hu : MixedShimura2.Special2.depth4 𝔲) {p T : CoordinateFamily (g + r)} (pm : p ∈ MixedShimura2.siegelBlockMatrices g r) (AuxiliaryBounds : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) p)
+theorem admissible_sup_and_orbit_eq (l : MixedShimura2.auxiliaryForms) {𝔲 : MixedShimura2.Sub r} (hu : MixedShimura2.Special2.depth4 𝔲) {p T : CoordinateFamily (g + r)} (pm : p ∈ MixedShimura2.siegelBlockMatrices g r) (AuxiliaryBounds : T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) p)
     {𝔥 : Siegel2.Lie (g + r)} (a1 : MixedShimura2.IsAdmissibleExtension 𝔥 T) (a2 : 𝔥 ≤ beta2 ⊥ T) :
-    MixedShimura2.IsAdmissibleExtension (MixedShimura2.modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T = MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.specialHull 𝔲 p) p := by
+    MixedShimura2.IsAdmissibleExtension (MixedShimura2.modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T ∧ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T = MixedShimura2.lieLocus (MixedShimura2.specialHull 𝔲 p) p := by
   have le : MixedShimura2.modular_uniform_below_budget g ⊥ ≤ MixedShimura2.modular_uniform_below_budget g 𝔲 := LieSubalgebra.lieSpan_mono fun _ ⟨S, x, e⟩ => ⟨S, bot_le (a := 𝔲) x, e⟩
   obtain ⟨u1, hUProp, -⟩ := MixedShimura2.Special2.sup_admissible_and_rank_increase l hu (a1.left_combined_of_linear_input l) ((MixedShimura2.locus_mono a2 T).trans ((MixedShimura2.Special2.normalizer_orbit_subset_hull_orbit l MixedShimura2.Special2.isSymmSub_bot AuxiliaryBounds.1).trans
     (MixedShimura2.locus_mono (sup_le_sup_left le _) T)))
@@ -45,7 +45,7 @@ theorem proportional_product2 {a a' : κ → ℂ} {b b' : κ' → ℂ} (h : Nonz
 theorem proportional_galois_product (σ : ℂ ≃+* ℂ) {a a' : κ → ℂ} {b b' : κ' → ℂ} (h : NonzeroScalarProportional (fun i => σ (a i)) a') (h' : NonzeroScalarProportional (fun i => σ (b i)) b') :
     NonzeroScalarProportional (fun i : κ × κ' => σ (a i.1 * b i.2)) fun i => a' i.1 * b' i.2 := by simpa only [map_mul] using proportional_product2 h h'
 theorem roots_of_product_factors {a : κ → ℂ} {b : κ' → ℂ} (h : a ≠ 0) (h' : b ≠ 0) {P : ℂ → Prop}
-    (u : ∀ i, P (mem_roots_map_of_eval_eq_zero (fun i : κ × κ' => a i.1 * b i.2) i)) : (∀ i, P (mem_roots_map_of_eval_eq_zero a i)) ∧ ∀ i, P (mem_roots_map_of_eval_eq_zero b i) := by
+    (u : ∀ i, P (coordinateRatio (fun i : κ × κ' => a i.1 * b i.2) i)) : (∀ i, P (coordinateRatio a i)) ∧ ∀ i, P (coordinateRatio b i) := by
   obtain ⟨⟨s, s0⟩, t, t0⟩ := And.intro (Function.ne_iff.1 h) (Function.ne_iff.1 h')
   exact ⟨fun i => (mul_div_mul_right _ _ t0).subst (u ((i.1, t), (i.2, t))), fun i => (mul_div_mul_left _ _ s0).subst (u ((s, i.1), (s, i.2)))⟩
 theorem inertConj_comp {ξ baseHom2 : κ → ℂ} {O : ValuationSubring ℂ} (h : isInertConjugate ξ baseHom2 O) (e : κ' → κ) : isInertConjugate (ξ ∘ e) (baseHom2 ∘ e) O := by
@@ -74,7 +74,7 @@ theorem exists_conjugate_field_bounded (σ : ℂ ≃+* ℂ) {K k k₃ : ComplexS
     fun a m => ⟨a, m, rfl⟩, IntermediateField.map_le_iff_le_comap.2 (hk.trans_le (sup_le h1
       (IntermediateField.adjoin_le_iff.2 (Set.range_subset_iff.2 h2))))⟩
   exact_mod_cast (IntermediateField.finrank_sup_le _ _).trans_eq (by rw [← e.toLinearEquiv.finrank_eq, sq])
-theorem degree_bound_of_ratios_mem_number_field (k : ComplexSubfield) [NumberField k] {x : κ → ℂ} (h : ∀ i, mem_roots_map_of_eval_eq_zero x i ∈ k) : Siegel2.F.BoundedAlgebraicDegree ⊥ (finrank ℚ k) x := by
+theorem degree_bound_of_ratios_mem_number_field (k : ComplexSubfield) [NumberField k] {x : κ → ℂ} (h : ∀ i, coordinateRatio x i ∈ k) : Siegel2.F.BoundedAlgebraicDegree ⊥ (finrank ℚ k) x := by
   let L : IntermediateField (⊥ : Subfield ℂ) ℂ := k.toSubfield.toIntermediateField fun a => bot_le (a := k.toSubfield) a.2
   haveI : FiniteDimensional ℚ L := (inferInstance : FiniteDimensional ℚ k)
   exact ⟨L, Module.Finite.of_restrictScalars_finite ℚ _ _, Nat.le_of_dvd Module.finrank_pos
@@ -83,20 +83,20 @@ theorem degree_bound_of_ratios_mem_number_field (k : ComplexSubfield) [NumberFie
 theorem exists_homogeneous_lift2 [Fintype κ] [Fintype κ'] {μ : Type} {P : MvPolynomial (κ × κ') ℂ} {d : ℕ} (h : P.IsHomogeneous d) (ι : P.support → μ)
     (c : κ') : ∃ F : MvPolynomial ((μ ⊕ κ' × κ') ⊕ κ) ℤ, F.IsWeightedHomogeneous (Sum.elim (fun _ => 0) fun _ => 1) d ∧
       ∀ (a : μ → ℂ) x y, (∀ m, a (ι m) = P.coeff m) →
-        aeval (Sum.elim (Sum.elim a (mem_roots_map_of_eval_eq_zero y)) x) F = (y c)⁻¹ ^ d * eval (fun i => x i.1 * y i.2) P := by
+        aeval (Sum.elim (Sum.elim a (coordinateRatio y)) x) F = (y c)⁻¹ ^ d * eval (fun i => x i.1 * y i.2) P := by
   refine ⟨∑ m, X (.inl (.inl (ι m))) * ∏ e, (X (.inr e.1) * X (.inl (.inr (e.2, c)))) ^ m.1 e,
     IsWeightedHomogeneous.sum _ _ _ fun m _ => ?_, fun a x y e => ?_⟩
   · rw [← h (mem_support_iff.1 m.2), Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), ← zero_add (∑ _, _)]
     exact (isWeightedHomogeneous_X ℤ _ _).mul (IsWeightedHomogeneous.prod _ _ _ fun e _ =>
       ((isWeightedHomogeneous_X ℤ _ (Sum.inr e.1)).mul (isWeightedHomogeneous_X ℤ _ (Sum.inl (Sum.inr (e.2, c))))).pow (m.1 e))
   · rw [← MixedShimura2.toFiltration_smul2 h, eval_eq', ← Finset.sum_coe_sort P.support]
-    simp only [map_sum, map_mul, map_prod, map_pow, aeval_X, Sum.elim_inl, Sum.elim_inr, e, mem_roots_map_of_eval_eq_zero, Pi.smul_apply, smul_eq_mul,
+    simp only [map_sum, map_mul, map_prod, map_pow, aeval_X, Sum.elim_inl, Sum.elim_inr, e, coordinateRatio, Pi.smul_apply, smul_eq_mul,
       div_eq_inv_mul, mul_left_comm (x _)]
 theorem eval2 [Fintype κ] [Fintype κ'] {A A' : Type} {X : Set A} {X' : Set A'} {θ : A → κ → ℂ} {θ' : A' → κ' → ℂ} {K : ComplexSubfield} {V}
     (h : Siegel2.F.Closed2 (X ×ˢ X') (formsOver (fun x (i : κ × κ') => θ x.1 i.1 * θ' x.2 i.2) K) V) : ∃ (μ : Type) (_ : Fintype μ)
     (a : μ → K) (𝒢 : Finset (MvPolynomial ((μ ⊕ κ' × κ') ⊕ κ) ℤ)),
       (∀ F ∈ 𝒢, ∃ k : ℕ, F.IsWeightedHomogeneous (Sum.elim (fun _ => 0) fun _ => 1) k) ∧ ∀ y ∈ X', θ' y ≠ 0 →
-      {T | (T, y) ∈ V} = {T ∈ X | ∀ F ∈ 𝒢, aeval (Sum.elim (Sum.elim (fun i => (a i : ℂ)) (mem_roots_map_of_eval_eq_zero (θ' y))) (θ T)) F = 0} := by
+      {T | (T, y) ∈ V} = {T ∈ X | ∀ F ∈ 𝒢, aeval (Sum.elim (Sum.elim (fun i => (a i : ℂ)) (coordinateRatio (θ' y))) (θ T)) F = 0} := by
   classical
   obtain ⟨𝒯, hTMem, rfl⟩ := h
   obtain ⟨s, s1, s2⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := MvPolynomial (κ × κ') ℂ) {P : MvPolynomial (κ × κ') ℂ |
@@ -117,7 +117,7 @@ theorem eval2 [Fintype κ] [Fintype κ'] {A A' : Type} {X : Set A} {X' : Set A'}
 
 theorem card_image_le_of_large_finset {A : Type} {θ : A → κ → ℂ} {P J : A → Prop} {C X : ℝ} {c : ℕ} (hTwoLe19 : 2 ≤ X) (h : ∀ F : Finset A, (∀ p ∈ F, P p) →
     (∀ p ∈ F, ∀ q ∈ F, NonzeroScalarProportional (θ p) (θ q) → p = q) → C * ((X ^ 2) ^ c) ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < F.card → ∃ p ∈ F, J p)
-    (S : Finset (κ × κ → ℂ)) (hS : ∀ a ∈ S, ∃ p, P p ∧ ¬ J p ∧ mem_roots_map_of_eval_eq_zero (θ p) = a) : (S.card : ℝ) ≤ |C| * X := by
+    (S : Finset (κ × κ → ℂ)) (hS : ∀ a ∈ S, ∃ p, P p ∧ ¬ J p ∧ coordinateRatio (θ p) = a) : (S.card : ℝ) ≤ |C| * X := by
   classical
   rcases S.eq_empty_or_nonempty with rfl | ⟨a₀, a1⟩
   · simpa using mul_nonneg (abs_nonneg C) (zero_le_two.trans hTwoLe19)

@@ -47,7 +47,7 @@ theorem nondegenerate_shifted_x (v : construction3.C) : Uniform2 (construction3.
   have h := Uniform2.rename2 (TransvectionSymmetry.nondegenerate_component4 w X I.exists_uniform_multiplier_of_lifts x) g
   rwa [hg, Function.update_self] at h
 
-theorem loc_shifted_integer_lift (v : construction3.C) : Loc (w.galoisIntegerLift 1 (construction3.D.shiftedX v)) := (nondegenerate_shifted_x construction3 v).1.comp (lift2 (w.right_independent_of_basis_change 1))
+theorem loc_shifted_integer_lift (v : construction3.C) : Loc (w.galoisIntegerLift 1 (construction3.D.shiftedX v)) := (nondegenerate_shifted_x construction3 v).1.comp (lift2 (w.galoisConjugateBasis 1))
 
 theorem exists_common_rename_model_points (v : construction3.C) : ∃ g : RenamingGroup, construction3.shiftedPointToModel v = g • Λ.point2 X ∧ construction3.shiftedModelPoint v = g • construction3.graded2.point2 X := by
   obtain ⟨g, hg⟩ := exists_rename_shifted_update construction3 v

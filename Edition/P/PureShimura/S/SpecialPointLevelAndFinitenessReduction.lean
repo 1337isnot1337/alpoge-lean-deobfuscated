@@ -51,13 +51,13 @@ theorem hTLe6 (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : D.Torsi
     rw [ad_mul_vec_antisymm, neg_eq_zero, ad_sub, sub_mulVec, sub_eq_zero] at this
     exact this ▸ ir a a1 _ (cast_mem_realSpan b)⟩
   exact t'.2 V t.1.2.1 ((inf_le_inf_right _ (realSpan_le_realSpan_iff.2 l')).trans (reduce_inf_le_of_dim_le h' n l ((periodCoordinate_le_of_compatible h h'.1).trans (m.trans (periodCoordinate_le_of_compatible n h.1)))))
-theorem orbit_image_eq {Γ : Subgroup (IntGL D.n)} {γ} (g : γ ∈ Γ) (S : Set (Vec2 D.n ℝ)) : relfinrank_bounds_of_orbit_card Γ (act2 γ '' S) = relfinrank_bounds_of_orbit_card Γ S := Subset.antisymm
+theorem orbit_image_eq {Γ : Subgroup (IntGL D.n)} {γ} (g : γ ∈ Γ) (S : Set (Vec2 D.n ℝ)) : orbitSet Γ (act2 γ '' S) = orbitSet Γ S := Subset.antisymm
   (by rintro _ ⟨δ, a, _, ⟨z, b, rfl⟩, rfl⟩; exact ⟨δ * γ, mul_mem a g, z, b, (PrimeFiltrationFamily.arithmeticAction_mul_apply _ _ _).symm⟩)
   (by rintro _ ⟨δ, a, z, b, rfl⟩; exact ⟨δ * γ⁻¹, mul_mem a (inv_mem g), _, ⟨z, b, rfl⟩, by rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel_right]⟩)
-theorem arith_action_mem_orbit {Γ : Subgroup (IntGL D.n)} {γ} (g : γ ∈ Γ) {S : Set (Vec2 D.n ℝ)} (h : x ∈ relfinrank_bounds_of_orbit_card Γ S) : act2 γ x ∈ relfinrank_bounds_of_orbit_card Γ S :=
+theorem arith_action_mem_orbit {Γ : Subgroup (IntGL D.n)} {γ} (g : γ ∈ Γ) {S : Set (Vec2 D.n ℝ)} (h : x ∈ orbitSet Γ S) : act2 γ x ∈ orbitSet Γ S :=
   let ⟨δ, a, z, b, e⟩ := h; ⟨γ * δ, mul_mem g a, z, b, by rw [PrimeFiltrationFamily.arithmeticAction_mul_apply, e]⟩
-theorem exists_torsion_compatible_of_mem_orbit (lv : F.CanonicalHeights2) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (h : D.TorsionMatrixCompatibility U y) (a : x ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) : ∃ V, D.TorsionMatrixCompatibility V x ∧
-    relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs V x) = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y) ∧ (D.IsMinimalLie U y → D.IsMinimalLie V x) ∧ ∀ N, D.PrimePowerOrbitLocalSpec U N → D.PrimePowerOrbitLocalSpec V N := by
+theorem exists_torsion_compatible_of_mem_orbit (lv : F.CanonicalHeights2) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (h : D.TorsionMatrixCompatibility U y) (a : x ∈ orbitSet (D.level2 3) (D.subspaceSlice U y)) : ∃ V, D.TorsionMatrixCompatibility V x ∧
+    orbitSet (D.level2 3) (D.subspaceSlice V x) = orbitSet (D.level2 3) (D.subspaceSlice U y) ∧ (D.IsMinimalLie U y → D.IsMinimalLie V x) ∧ ∀ N, D.PrimePowerOrbitLocalSpec U N → D.PrimePowerOrbitLocalSpec V N := by
   obtain ⟨γ, g, z, b, rfl⟩ := a
   have hGammaCondition := (((lv D 3).1 γ).1 g).1
   obtain ⟨c1, c2, -⟩ := PrimeFiltrationFamily.translateWitt lv map_arithmeticAction2 hGammaCondition (compatible_of_mem_slice h b)
@@ -72,7 +72,7 @@ theorem special_of_frame_inclusion {t} (h : D.TorsionMatrixCompatibility U y) (a
   rw [← ad_sq_on_pp_eq_neg h.1 b.2, this, mulVec_zero]
 
 theorem exists_frame_point_bounded_degree (re : AdaptedPolynomialBasis) (hQuadProj : QuadraticProjectionBound) (m0 : FrobeniusNorm) (pt : DominatingRationalVectorExists) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (hEstimate13 : hBetaLe5) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (C : D.ThetaFamilyData) (X : ℕ) :
-    ∃ c : ℕ, ∀ y₀ k, C.Support2 k y₀ → ∃ γ ∈ D.level2 3, ∀ U, D.IsMinimalLie U (act2 γ y₀) → D.PrimePowerOrbitLocalSpec U X → ∃ y₁ ∈ D.scheme_bound_of_auxiliary_inputs U (act2 γ y₀), ∃ t k₁,
+    ∃ c : ℕ, ∀ y₀ k, C.Support2 k y₀ → ∃ γ ∈ D.level2 3, ∀ U, D.IsMinimalLie U (act2 γ y₀) → D.PrimePowerOrbitLocalSpec U X → ∃ y₁ ∈ D.subspaceSlice U (act2 γ y₀), ∃ t k₁,
       RationalSlTwoFrame D U t y₁ ∧ C.Support2 k₁ y₁ ∧ finrank ℚ k₁ ≤ finrank ℚ k * c := by
   classical
   obtain ⟨c, PP, c0, re⟩ := re D
@@ -133,7 +133,7 @@ theorem finite_of_level_bound (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.Model
     exact q.2 ⟨(s1 _).2 ⟨_, z, k1_2, by rw [← e', ((energyBounds D W z n').2.1 _ (compatible_of_admissible k1_2) fun w a =>
       ⟨a.1, realSpan_le_realSpan_iff.2 le_sup_left a.2⟩).2   (by omega)]⟩, t⟩ l⟩)
   obtain ⟨W, hWCondition, hWProperty, hWEq⟩ := (minLie D U y).1 n
-  have hQEq : Q = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs W y) := hWEq ▸ i.1.2.antisymm (i.2 ⟨ws, subset_rfl⟩)
+  have hQEq : Q = orbitSet (D.level2 3) (D.subspaceSlice W y) := hWEq ▸ i.1.2.antisymm (i.2 ⟨ws, subset_rfl⟩)
   have hm : X W + c (X W) ≤ M := hM ⟨W, mem_biUnion u ⟨y, n, hWCondition, hWProperty, ((energyBounds D U y n).2.1 W hWProperty.1 hWEq.ge).1⟩, rfl⟩
   obtain ⟨d0, k, k1_2, k2, hKCondition, hKSpec⟩ := fl d _ g
   obtain ⟨γ, hγ, pd⟩ := pd (X W) x k ⟨(Siegel4.FiniteIndexZilberPink.closed_iff2.1 v.1).1 (q.1.2 hx), k1_2, k2, hKCondition⟩
@@ -147,8 +147,8 @@ theorem finite_of_level_bound (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.Model
   obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := PrimeFiltrationFamily.translateWitt lv map_arithmeticAction2 (((lv D 3).1 δ).1 hδ).1 (compatible_of_admissible hCoordData)
   rw [b2] at hDeltaSpec
   have le := ((minLie D W' x').2 hFlatY).2.2 _ _ b1 hDeltaSpec
-  have hMatrixFamily := fun z (a : z ∈ D.scheme_bound_of_auxiliary_inputs W' x') => ((hBlock5 D _ _).1 ⟨b1.1, b1.2.1, PrimeFiltrationFamily.arithmetic_action_mem_mapped_span hCoordData.2.2⟩).1 z (hDeltaSpec a)
-  have m₃ := fun z (a : z ∈ D.scheme_bound_of_auxiliary_inputs W' x') => (((energyBounds D _ _ b1).1 z (hDeltaSpec a)).2.trans first_index_card_le_two_pow_T).trans (al _ _ (compatible_of_admissible hCoordData)).2.symm
+  have hMatrixFamily := fun z (a : z ∈ D.subspaceSlice W' x') => ((hBlock5 D _ _).1 ⟨b1.1, b1.2.1, PrimeFiltrationFamily.arithmetic_action_mem_mapped_span hCoordData.2.2⟩).1 z (hDeltaSpec a)
+  have m₃ := fun z (a : z ∈ D.subspaceSlice W' x') => (((energyBounds D _ _ b1).1 z (hDeltaSpec a)).2.trans first_index_card_le_two_pow_T).trans (al _ _ (compatible_of_admissible hCoordData)).2.symm
   rw [← e₂] at m₃
   obtain ⟨N₁, c1, c2⟩ := hcLe2 y₁ k₁ a3 (special_of_frame_inclusion (compatible_of_mem_slice n' a1) (hMatrixFamily _ a1) le (by
     rw [m₃ _ a1, ((energyBounds D _ _ n').1 _ a1).2, ← (al _ _ n').2, e']) a2)
@@ -177,7 +177,7 @@ theorem level2 (n1 : Siegel2.F.hNPos4) (hBoundInput6 : Siegel2.F.QuotientByGroup
   have s : ∀ Q, IsSpecialSet D.L D.y₀ Λ Q → Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) Q := by
     rintro _ ⟨U, a, ⟨x, b⟩, rfl⟩
     obtain ⟨k1_2, k2⟩ := admissible_compatible_and_domain_eq (D := D) ⟨b.1, a, b.2⟩
-    exact (congrArg (fun W => Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) (relfinrank_bounds_of_orbit_card Λ W)) k2).mpr (sp U x k1_2)
+    exact (congrArg (fun W => Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) (orbitSet Λ W)) k2).mpr (sp U x k1_2)
   have s2 : ∀ Q, IsSpecialSet D.L D.y₀ Γ Q ↔ ∃ T, IsSpecialSet D.L D.y₀ Λ T ∧ Q = Siegel2.F.hom_isSaturated (fun γ : Γ => act2 γ.1) ⊤ T := fun Q => by
     simpa only [saturation_eq_orbitSet (D := D)] using special_iff_saturation_of_subgroup (D := D) le Q
   have hActionResult := (hBoundInput6 _ _ (fun γ : Γ => act2 γ.1) ⊤ D.X (adjugateTracePairing D Λ) (adjugateTracePairing D Γ) _ (fun Q => ∃ T, _ ∧ Q = _) n' c'.act c'.finite_top c'.cl

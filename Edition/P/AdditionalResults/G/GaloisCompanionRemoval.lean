@@ -85,7 +85,7 @@ theorem removeGaloisCompanion_of_bounds (al : PfaffianCounting.ThetaAlgebraicity
     linarith [dist_triangle_left p r (pt p)]
   rw [← Finset.card_image_of_injOn hPtInj]
   have hDefinable := (K.out (up (S + S + S) (by omega))).2.2.2.2.2
-    (fun i x => if i ∈ (∅ : Finset ι) then x i else posDef_succ_smul_sub_of_form_le i G x - cc i) (hMulBound6.image pt) (fun i => by
+    (fun i x => if i ∈ (∅ : Finset ι) then x i else partialDeriv i G x - cc i) (hMulBound6.image pt) (fun i => by
       have h7 := sub_mem (hpd i) ((al.1 ι L S (S + S + S)).2.2.2.2.1 (C (cc i)) (by simp))
       convert h7 using 1
       funext x

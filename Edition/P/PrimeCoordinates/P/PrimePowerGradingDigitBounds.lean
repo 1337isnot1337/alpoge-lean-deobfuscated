@@ -16,8 +16,8 @@ namespace AuxiliaryTheory.PrimeCoordinates.FrobeniusEstimates
 open MetricCone LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {I : Type} [Fintype I]
 
-def exists_bounded_coeffs_det_ne_zero (Q θ : ℝ) : Set ℝ := {t | ∃ v : ℤ, Q * t + θ = v}
-theorem shifted_grid_inter_Icc_finite {Q : ℝ} (hQ : 0 < Q) (θ a b : ℝ) : (exists_bounded_coeffs_det_ne_zero Q θ ∩ Set.Icc a b).Finite := by
+def shiftedGrid (Q θ : ℝ) : Set ℝ := {t | ∃ v : ℤ, Q * t + θ = v}
+theorem shifted_grid_inter_Icc_finite {Q : ℝ} (hQ : 0 < Q) (θ a b : ℝ) : (shiftedGrid Q θ ∩ Set.Icc a b).Finite := by
   refine ((Finset.Icc ⌊Q * a + θ⌋ ⌈Q * b + θ⌉).finite_toSet.image
     fun v : ℤ => ((v : ℝ) - θ) / Q).subset
     fun t ⟨⟨v, hWitness⟩, ha, hb⟩ => ⟨v, ?_, by rw [div_eq_iff hQ.ne']; linarith⟩
@@ -86,7 +86,7 @@ theorem rounded_step_eq_truncated_step (j : ℕ) {θ : ℝ} (hθ : θ ∈ Set.Ic
 namespace GaussianRayAgreement
 variable {e : LocalModels.CellDecomposition M} {ϱ : ℕ} {Γ : Set ℝ} (C : GaussianRayAgreement e α α' ϱ Γ I)
 theorem represents_shifted_floor (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') (j : ℕ) {θ : ℝ}
-    (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : exists_bounded_coeffs_det_ne_zero (p ^ j) θ ⊆ Γ) :
+    (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : shiftedGrid (p ^ j) θ ⊆ Γ) :
     C.DegreeCompatible (primePowerCell p h j θ ϱ) fun k => ⌊p ^ j * C.a k + θ⌋ := by
   have hp := prime_pow_real_pos p j
   refine C.toProjectionDecomposition.represents_of_steps_and_invariance (fun n => ?_) fun b A =>
@@ -167,7 +167,7 @@ theorem mem_boundary_of_fract_close (hN : 1 ≤ N) (hδ : 0 ≤ δ) {k : I} {s :
   · rw [lt_div_iff₀ hN₀]; linarith
 
 theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r') {θ θ' : ℤ → ℝ}
-    (hThetaCondition : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, exists_bounded_coeffs_det_ne_zero (N * r) (θ (C.m k)) ⊆ Γ₀)
+    (hThetaCondition : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, shiftedGrid (N * r) (θ (C.m k)) ⊆ Γ₀)
     (hδ : 2 / (r' : ℝ) ≤ δ) :
     ∀ k ∉ C.le_ack_five_factorial_add Γ₀ δ, ∀ l, C.m l = C.m k →
       digitValue r' (θ' (C.m l)) (N * C.a l) ≤ digitValue r' (θ' (C.m k)) (N * C.a k) →
@@ -182,7 +182,7 @@ theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r
   push_cast; rw [← hWitness]; field_simp; ring
 
 theorem floor_eq_mul_add_digit_off_boundary (hN : 1 ≤ N) {r : ℕ} (hr : 0 < r) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1)
-    (hΓ : exists_bounded_coeffs_det_ne_zero N 0 ⊆ Γ₀) (hδ : 2 / (r : ℝ) ≤ δ) {k : I} (hk : k ∉ C.le_ack_five_factorial_add Γ₀ δ) :
+    (hΓ : shiftedGrid N 0 ⊆ Γ₀) (hδ : 2 / (r : ℝ) ≤ δ) {k : I} (hk : k ∉ C.le_ack_five_factorial_add Γ₀ δ) :
     ⌊r * (N * C.a k) + θ⌋ = r * ⌊N * C.a k⌋ + digitValue r θ (N * C.a k) := by
   have hr₀ : (0 : ℝ) < r := Nat.cast_pos.2 hr
   have hN₀ : N ≠ 0 := by linarith
@@ -196,7 +196,7 @@ theorem abs_floor_prime_pow_mul_le (f : ℕ) (k : I) : |⌊(p : ℝ) ^ f * C.a k
   refine abs_le.2 ⟨Int.le_floor.2 ?_, Int.floor_le_iff.2 ?_⟩ <;> push_cast <;> nlinarith
 
 theorem represents_prime_pow_digit_expansion (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') (f i : ℕ)
-    (hΓ : exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) 0 ⊆ Γ) : C.DegreeCompatible (primePowerCell p h (f + i) 0 ϱ) fun k =>
+    (hΓ : shiftedGrid (p ^ (f + i)) 0 ⊆ Γ) : C.DegreeCompatible (primePowerCell p h (f + i) 0 ϱ) fun k =>
       (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + digitValue (p ^ i) 0 (p ^ f * C.a k) := by
   convert C.represents_shifted_floor h h₁ h₂ (f + i) (Set.left_mem_Ico.2 (one_pos (α := ℝ))) hΓ using 2 with k
   rw [← floor_eq_mul_add_digit_zero_shift (pow_pos (Fact.out : p.Prime).pos i)]; push_cast; ring_nf
@@ -211,7 +211,7 @@ theorem eventually_two_div_prime_pow_le (p : ℕ) [Fact p.Prime] {δ : ℝ} (hδ
   rw [div_le_iff₀ hδ] at hi₀
   rw [div_le_iff₀ (by linarith [i₀.cast_nonneg (α := ℝ)])]; nlinarith
 
-theorem prime_pow_grid_subset (p f i : ℕ) : exists_bounded_coeffs_det_ne_zero (p ^ f) 0 ⊆ exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) 0 := by
+theorem prime_pow_grid_subset (p f i : ℕ) : shiftedGrid (p ^ f) 0 ⊆ shiftedGrid (p ^ (f + i)) 0 := by
   rintro t ⟨v, hWitness⟩
   exact ⟨p ^ i * v, by push_cast; rw [← hWitness, pow_add]; ring⟩
 

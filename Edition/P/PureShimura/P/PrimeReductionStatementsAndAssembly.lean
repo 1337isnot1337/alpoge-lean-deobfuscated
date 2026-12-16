@@ -14,7 +14,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix NumberField Module
 open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 open hPowDiv2 (hMem8 hasBoundedRepresentationData)
@@ -25,7 +25,7 @@ def strongSegmentCondition (mm : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (y : 
 def boundedTorusElementStatement (mm : ℕ) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ 𝔱 x B a f d, D.IsAdmissibleExtension 𝔱 x → SemisimpleElementData D 𝔱 B a f d → 0 < mm → ∃ d', 0 < d' ∧ d' ≤ (B + 2) ^ c ∧
   ∀ (l : ℕ) [Fact l.Prime] (N : ℕ), ¬ l ∣ d' → 0 < N → N.Coprime l → ∃ (s : SquareMatrix D.n ℚ) (q : ℕ) (A : SquareMatrix D.n ℤ), D.Hom D s ∧
     (∀ b ∈ 𝔱, s *ᵥ b = b) ∧ q.Coprime (l * N) ∧ Lower2 q s ∧ (q : ℚ) • (s - 1) = (N : ℚ) • queryKey A ∧
-      s ∈ Algebra.adjoin ℚ {ad D.L ℚ (matrixCentralizer a)} ∧ UniformPowerComparison 0 ⊤ (hsCompat l 𝔱) (proj_mul_centralizer_eq_mul_proj (s ^ mm))
+      s ∈ Algebra.adjoin ℚ {ad D.L ℚ (matrixCentralizer a)} ∧ UniformPowerComparison 0 ⊤ (hsCompat l 𝔱) (toPadicSquareMatrix (s ^ mm))
 variable (S : Scheme2)
 namespace hTwoLeShift.N
 def HasPrimeLocalData {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
@@ -50,7 +50,7 @@ def embeddingLevelBoundStatement (mm : ℕ) : Prop := ∀ f : ℕ, ForAllMinimal
   ∃ N, hTwoLeShift.N.SchemeClass R U t e K N σ ∧ (N : ℝ) ≤ (B + Real.log (p + E) + Real.log |(discr K : ℝ)| + 2) ^ c
 def transportForwardStepStatement (mm : ℕ) : Prop := ∀ D' : Datum2, ForAllMinimalIdeals S fun c D C k y R U t _ => ∀ y' (R' : CompatibleLAdicSystem (S.C D') k y') U' β e e' ψ (K : ComplexSubfield) p (v : RulePiece p) (σ : hgLe2 k)
   (E d m : ℕ) x w 𝔱 δ₀, IsMinimalFlat D' U' y' → ExplicitAbc ψ U U' β e e' → v.σ = σ → strongSegmentCondition mm C y U t v E x w 𝔱 δ₀ → GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K → R'.AdmissibleFrame σ p d →
-  0 < m → (∀ (l : ℕ) [Fact l.Prime] (j : ℕ), ∀ a ∈ U, R'.ϱ l σ ^ (m * j) *ᵥ indexMap2 (β *ᵥ a) = mul_le_shifted_ack_pow β *ᵥ R.ϱ l σ ^ (m * j) *ᵥ indexMap2 a) →
+  0 < m → (∀ (l : ℕ) [Fact l.Prime] (j : ℕ), ∀ a ∈ U, R'.ϱ l σ ^ (m * j) *ᵥ indexMap2 (β *ᵥ a) = toPadicMatrix β *ᵥ R.ϱ l σ ^ (m * j) *ᵥ indexMap2 a) →
   ∀ M, logT p M → ∃ x' tPrime δ, minpoly ℚ δ = minpoly ℚ δ₀ ∧ DiagonalTorsion D y U t ((E + d) ^ c) x' tPrime δ ∧ respectsWeights ψ p ((E + d) ^ c) δ ∧ IsAnalyticallyIrreducible D K e tPrime ∧
     ForwardStep C v ((E + d) ^ c) M x' y ∧ ForwardStep C v ((E + d) ^ c) M y x'
 theorem strongSegmentCondition.to_combined_input {mm D C y U t p v E x w 𝔱 δ₀} (h : @strongSegmentCondition mm D C y U t p v E x w 𝔱 δ₀) : hTwoLeShift.N.HasPrimeLocalData C y U t v E x w 𝔱 δ₀ :=

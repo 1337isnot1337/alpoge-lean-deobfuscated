@@ -76,7 +76,7 @@ theorem exists_homogeneous_chart_numerator (h : CellAssignment Ω) (hN : Even N)
 
 theorem relation_extends_from_torsion [Fintype κ] (dense : TorsionEvaluationDensity) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) {d : ℕ}
     (hM : N * d.factorial ∣ M) (f : κ → LayeredIndex (Fin g) N) (ρ : (Fin d → κ) → ℂ)
-    (hρ : ∀ l, ∑ m, ρ m * ∏ j, trivialAbelianVariety N Ω (torsion_of_smooth_case M l) (f (m j)) = 0) (a : V (Fin g)) :
+    (hρ : ∀ l, ∑ m, ρ m * ∏ j, trivialAbelianVariety N Ω (scaledShiftPoint M l) (f (m j)) = 0) (a : V (Fin g)) :
     ∑ m, ρ m * ∏ j, trivialAbelianVariety N Ω a (f (m j)) = 0 := by
   by_contra ha
   obtain ⟨l, hl⟩ := dense g N M d 1 Ω {∑ m, C (ρ m) * ∏ j, X (0, f (m j))} h hN M₀ hM
@@ -112,7 +112,7 @@ theorem exists_small_height_relation2 (hLattice10 : TorsionValueHeightBound) (de
   have h0 := logHeight_nonneg z.y
   obtain ⟨Q, hQMem, hQ, hWitness⟩ := exists_homogeneous_chart_numerator z.siegelProof hN (left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero M₀ hM)) e
   obtain ⟨R, hR, hw, hs⟩ := exists_relation_pderiv_none_ne_zero (theta_simultaneous_nonvanishing z.siegelProof hN e) none free _ Q hQMem hQ hWitness
-  obtain ⟨v, v1, v2, v3, hBound64⟩ := exists_small_height_relation z.i (q := fun a => trivialAbelianVariety N z.Ω a ∘ e) (t := torsion_of_smooth_case M)
+  obtain ⟨v, v1, v2, v3, hBound64⟩ := exists_small_height_relation z.i (q := fun a => trivialAbelianVariety N z.Ω a ∘ e) (t := scaledShiftPoint M)
     (x := fun l => x l ∘ e) h0 (fun l => (hx l).imp fun c hc => ⟨hc.1, congrArg (· ∘ e) hc.2⟩)
     (fun l => (logHeight_comp_le _ _).trans (hh l)) (relation_extends_from_torsion dense z.siegelProof hN M₀ hM e) hR hw hs
   refine ⟨v, v1, v2, v3, hBound64.trans ?_⟩

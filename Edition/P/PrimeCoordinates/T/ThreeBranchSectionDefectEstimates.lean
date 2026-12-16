@@ -134,8 +134,8 @@ theorem binomialMatrix_mul_symPow_sub_one (e : ℕ) : binomialMatrix K e * symPo
     simp [binomialMatrix, symPowMatrix, threeBranchMatrices, linearForm, sub_eq_add_neg]
   · simp [taylor_apply, sub_comp, coeff_X_pow, Fin.val_inj]
 
-theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_change.product_le_sections e ≤ coefficientSpace T.A T.A' T.P e T.R := by
-  have hStepMapLower : ∀ v, T.exists_geometric_base_change.product_le_sections e ≤ (productSub fun j : Fin e => (![T.x₀, T.x', T.x₁] v).step (T.R - (j : ℕ))).map
+theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_change.sectionSubmodule e ≤ coefficientSpace T.A T.A' T.P e T.R := by
+  have hStepMapLower : ∀ v, T.exists_geometric_base_change.sectionSubmodule e ≤ (productSub fun j : Fin e => (![T.x₀, T.x', T.x₁] v).step (T.R - (j : ℕ))).map
       (symPowMatrix (threeBranchMatrices K v) e) := fun v => iInf_le _ v
   have h0 : symPowMatrix (threeBranchMatrices K 0) e = 1 := by
     ext i j
@@ -165,10 +165,10 @@ def mapVector (s d : ℕ) : ℝ := size2 (T.P (T.R - s)) - size2 (Val T.A T.A' T
 
 theorem map_vector_nonneg (s d : ℕ) : 0 ≤ T.mapVector s d := sub_nonneg.2 (dim_mono (val_le_step _ _))
 
-def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, size2 (T.x₁.step ((3 * T.R : ℕ) - j)) - size2 (T.exists_geometric_base_change.product_le_sections e)
+def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, size2 (T.x₁.step ((3 * T.R : ℕ) - j)) - size2 (T.exists_geometric_base_change.sectionSubmodule e)
 
 theorem sectionDefect_nonneg_of_le_twice_radius {e : ℕ} (he : e ≤ 2 * T.R) : 0 ≤ T.sectionDefect e := by
-  have h0 : T.exists_geometric_base_change.product_le_sections e = ⊥ :=
+  have h0 : T.exists_geometric_base_change.sectionSubmodule e = ⊥ :=
     eq_bot_iff.2 ((T.step_fiber_le_interpolation_bound e).trans (coefficientSpace_eq_bot_of_inf_eq_bot (fun i hi => T.inf_eq_bot_of_le_twice_radius he hi) _).le)
   rw [sectionDefect, h0, dim_bot, sub_zero]
   exact Finset.sum_nonneg fun _ _ => dim_nonneg _
@@ -198,9 +198,9 @@ theorem sum_step_dims_eq_moments {z : M.F} {ρ : ℕ} (hz : IsIntegerStep z ρ) 
     fun _ => z, fun _ => ρ, fun _ => hz⟩
   have hq : ((1 : K), (0 : K)) ≠ 0 := by simp
   have hR : D.degree2 = ρ := by simp [Data2.degree2, D]
-  have h2 : ∀ e, size2 (D.product_le_sections e) = ∑ j ∈ Finset.range e, size2 (z.step (ρ - j)) := fun e => by
+  have h2 : ∀ e, size2 (D.sectionSubmodule e) = ∑ j ∈ Finset.range e, size2 (z.step (ρ - j)) := fun e => by
     rw [D.dim_product_eq_sum_steps hq, supportFiltration_eval_one D _ hq, hR]
-  calc _ = ∑ e ∈ Finset.range (2 * D.degree2), size2 (D.product_le_sections (e + 1)) := by
+  calc _ = ∑ e ∈ Finset.range (2 * D.degree2), size2 (D.sectionSubmodule (e + 1)) := by
         rw [hR]
         exact Finset.sum_congr rfl fun e _ => (h2 (e + 1)).symm
     _ = _ := by

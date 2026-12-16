@@ -139,7 +139,7 @@ theorem exists_adic_approximation (D : Datum2) (mk : extendLie D.n) {M : ℕ} (M
     (hAdKernel : (ad D.L ℝ fun i => (t i : ℝ)) *ᵥ x = 0) (pd : (-(killingMatrix2 D.L ℝ * twistMatrix D.L fun i => (t i : ℝ))).PosDef)
     {s s' : SquareMatrix D.n ℚ_[l]} (i : s * s' = 1) (a : harm D.L s) (h : ∀ z, (ad D.L ℚ_[l] fun i => (t i : ℚ_[l])) *ᵥ z = 0 → s *ᵥ z = z ∧
       ∀ z', (ad D.L ℚ_[l] fun i => (t i : ℚ_[l])) *ᵥ z' = 0 → ad D.L ℚ_[l] z *ᵥ z' = 0) {ε : ℝ} (e : 0 < ε) :
-    ∃ τ ∈ UniformResiduesBelowDepth D l M, ∃ (j : ℕ) (w : SquareMatrix D.n ℚ_[l]), 0 < j ∧ W.reindexRat τ x = x ∧ harm D.L w ∧ ‖w - 1‖ < ε ∧ proj_mul_centralizer_eq_mul_proj τ = s ^ j * w ∧
+    ∃ τ ∈ UniformResiduesBelowDepth D l M, ∃ (j : ℕ) (w : SquareMatrix D.n ℚ_[l]), 0 < j ∧ W.reindexRat τ x = x ∧ harm D.L w ∧ ‖w - 1‖ < ε ∧ toPadicSquareMatrix τ = s ^ j * w ∧
       s * w = w * s := by
   obtain ⟨⟨d, d0⟩, hd⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) t
   choose T hT using hd
@@ -170,45 +170,45 @@ theorem exists_adic_approximation (D : Datum2) (mk : extendLie D.n) {M : ℕ} (M
   have hTauFixesT : τ *ᵥ t = t := by
     rw [hCastTEqSmul, mulVec_smul] at hTauAction
     exact smul_right_injective _ (Int.cast_ne_zero.2 d0) hTauAction
-  have hTauCastFix : (criterion_of_coordinate_denominators ℚ_[l] τ *ᵥ fun i => (t i : ℚ_[l])) = fun i => (t i : ℚ_[l]) := by
+  have hTauCastFix : (ratMatrixCastHom ℚ_[l] τ *ᵥ fun i => (t i : ℚ_[l])) = fun i => (t i : ℚ_[l]) := by
     have := mapMatrix_mulVec (Rat.castHom ℚ_[l]) τ t
     rwa [hTauFixesT] at this
   have hHomog12 : harm D.L w := hEvalSingle ▸ ((isAut_pow (a.inv2 i) _).mul (isAut_map_ringHom _ hAnalyticOn)).mul (isAut_pow a _)
   obtain ⟨y, hYCondition, y2, hYCompat⟩ := tor D.mem hHomog12 (hLtBound2.trans_le (min_le_right _ _)).le (t := fun i => (t i : ℚ_[l])) (by
     rw [hEvalSingle, ← mulVec_mulVec, ← mulVec_mulVec, pow_mulVec_eq_of_fixed st, hTauCastFix, pow_mulVec_eq_of_fixed hSPrimeFixesCastT])
   have cm : Commute s w := (hYCompat s a (h y hYCondition).1).symm
-  have hPowEq22 : criterion_of_coordinate_denominators ℚ_[l] τ = s ^ j * w := by
-    have e1 : s ^ (k + j) * w * s' ^ k = criterion_of_coordinate_denominators ℚ_[l] τ := by
+  have hPowEq22 : ratMatrixCastHom ℚ_[l] τ = s ^ j * w := by
+    have e1 : s ^ (k + j) * w * s' ^ k = ratMatrixCastHom ℚ_[l] τ := by
       rw [hEvalSingle, ← mul_assoc, ← mul_assoc, pow_mul_pow_eq_one _ i, one_mul, mul_assoc, pow_mul_pow_eq_one _ i, mul_one]
     rw [← e1, add_comm, pow_add, mul_assoc (s ^ j), (cm.pow_left k).eq, ← mul_assoc, mul_assoc, pow_mul_pow_eq_one _ i, mul_one]
   obtain ⟨C, hC⟩ := exists_factor_of_ker_le2 (A := ad D.L ℚ t) (B := τ - 1) fun z hz => by
     have k1_2 := mapMatrix_mulVec (Rat.castHom ℚ_[l]) (ad D.L ℚ t) z
     rw [hz, ad_map_ringHom] at k1_2
     replace k1_2 : ((ad D.L ℚ_[l] fun i => (t i : ℚ_[l])) *ᵥ fun i => (z i : ℚ_[l])) = 0 := k1_2.trans (funext fun _ => map_zero _)
-    have k2 : (criterion_of_coordinate_denominators ℚ_[l] τ *ᵥ fun i => (z i : ℚ_[l])) = _ := mapMatrix_mulVec (Rat.castHom ℚ_[l]) τ z
+    have k2 : (ratMatrixCastHom ℚ_[l] τ *ᵥ fun i => (z i : ℚ_[l])) = _ := mapMatrix_mulVec (Rat.castHom ℚ_[l]) τ z
     rw [hPowEq22, ← mulVec_mulVec, y2 _ ((h y hYCondition).2 _ k1_2), pow_mulVec_eq_of_fixed (h _ k1_2).1] at k2
     rw [sub_mulVec, one_mulVec, sub_eq_zero]
     exact funext fun i => (Rat.castHom ℚ_[l]).injective (congrFun k2 i).symm
-  have hRealTauFixesX : criterion_of_coordinate_denominators ℝ τ *ᵥ x = x := by
-    have := congrArg (fun A => criterion_of_coordinate_denominators ℝ A *ᵥ x) hC
+  have hRealTauFixesX : ratMatrixCastHom ℝ τ *ᵥ x = x := by
+    have := congrArg (fun A => ratMatrixCastHom ℝ A *ᵥ x) hC
     simp only [map_sub, map_mul, map_one, ad_map_ringHom, ← mulVec_mulVec, sub_mulVec, one_mulVec, eq_ratCast, hAdKernel, mulVec_zero] at this
     exact sub_eq_zero.1 this
   obtain ⟨m, m0, hm⟩ := exists_pow_congruent_one M0 c hMulInv12 hTauCondition hTauGram
   have im := pow_mul_pow_eq_one m hMulInv12
-  have fx : criterion_of_coordinate_denominators ℝ (τ ^ m) *ᵥ x = x := by rw [map_pow]; exact pow_mulVec_eq_of_fixed hRealTauFixesX m
+  have fx : ratMatrixCastHom ℝ (τ ^ m) *ᵥ x = x := by rw [map_pow]; exact pow_mulVec_eq_of_fixed hRealTauFixesX m
   refine ⟨τ ^ m, ⟨⟨isAut_pow hAnalyticOn m, fun z hz => ?_⟩, exists_pow_denominator_bound (Fact.out : l.Prime).pos im (supportedOn_pow hTauCondition m) (supportedOn_pow hTauGram m), hm⟩, j * m, w ^ m,
     mul_pos hTau15 m0, fx, isAut_pow hHomog12 m, (norm_pow_sub_one_le2 ((hLtBound2.trans_le (min_le_right _ _)).le.trans (pow_le_one₀ hrZeroCond.le trace_duality_and_real_span.le)) m).trans_lt
       (hLtBound2.trans_le (min_le_left _ _)), ?_, (cm.pow_right m).eq⟩
-  · exact R.mulVec_mem_domain_of_translate (isAut_map_ringHom (Rat.castHom ℝ) (isAut_pow hAnalyticOn m)) (g' := criterion_of_coordinate_denominators ℝ (τ' ^ m)) (by rw [← map_mul, im, map_one])
+  · exact R.mulVec_mem_domain_of_translate (isAut_map_ringHom (Rat.castHom ℝ) (isAut_pow hAnalyticOn m)) (g' := ratMatrixCastHom ℝ (τ' ^ m)) (by rw [← map_mul, im, map_one])
       (connectedComponentIn_subset _ _ hx) (fx.symm ▸ hx) (show z ∈ connectedComponentIn _ x from connectedComponentIn_eq hx ▸ hz)
-  · show criterion_of_coordinate_denominators ℚ_[l] (τ ^ m) = _
+  · show ratMatrixCastHom ℚ_[l] (τ ^ m) = _
     rw [map_pow, hPowEq22, (cm.pow_left j).mul_pow, ← pow_mul]
 
 def KernelSquareTorsionApproximation : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] (M : ℕ) (s : SquareMatrix D.n ℚ_[l]) (a : Vec2 D.n ℚ_[l]), 0 < M → M.Coprime l →
   Lie.isAutomorphismMatrix D.L s → (∀ x, ad D.L ℚ_[l] a *ᵥ ad D.L ℚ_[l] a *ᵥ x = 0 → ad D.L ℚ_[l] a *ᵥ x = 0) →
   (∀ b, ad D.L ℚ_[l] a *ᵥ b = 0 → s *ᵥ b = b ∧
     ∀ b', ad D.L ℚ_[l] a *ᵥ b' = 0 → ad D.L ℚ_[l] b *ᵥ b' = 0) → ∀ ε > 0, ∃ τ ∈ UniformResiduesBelowDepth D l M, ∃ (j : ℕ) (v v' : SquareMatrix D.n ℚ_[l]),
-      0 < j ∧ (∃ x ∈ D.X, W.reindexRat τ x = x) ∧ Lie.isAutomorphismMatrix D.L v ∧ Lie.isAutomorphismMatrix D.L v' ∧ FormAlgebra ε v 1 ∧ FormAlgebra ε v' 1 ∧ proj_mul_centralizer_eq_mul_proj τ * v = v * s ^ j * v' ∧
+      0 < j ∧ (∃ x ∈ D.X, W.reindexRat τ x = x) ∧ Lie.isAutomorphismMatrix D.L v ∧ Lie.isAutomorphismMatrix D.L v' ∧ FormAlgebra ε v 1 ∧ FormAlgebra ε v' 1 ∧ toPadicSquareMatrix τ * v = v * s ^ j * v' ∧
         s * v' = v' * s
 
 omit [Fact l.Prime] in

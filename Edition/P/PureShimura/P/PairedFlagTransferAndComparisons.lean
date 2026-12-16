@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel queryKey)
 variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : EnvironmentMatrix e}
   {y : Vec2 D.n ℝ} {b : LevelStructure2 e (3 * M)} {b' : LevelStructure2 e (3 * M')} {n n' : MatrixGroup e} {x : ℂ}
 theorem poly_indep_of_linear_indep : IsTranslationBound e.w E E' → UniformPowerComparison e.w.V E E' := fun ⟨_, u, _, r⟩ => r ▸ uniform_comparison_unit_map (f := e.w.V.subtype) (fun w => w.2) u
@@ -52,7 +52,7 @@ theorem exists_unit_of_power_comparison {m m' : MatrixGroup e} (h : n * m = (p :
   exact ⟨G, .of_mul_eq_one G' (mul_eq_one_comm.1 (eq_of_map_eq5 (i.trans map_one6.symm))), eq_of_map_eq5 r⟩
 variable (x α Z) in
 def HasDominatedTranslate : Prop := ∃ β, SubmoduleModel D p β ∧ ∃ M, M.Coprime p ∧ ∃ b ∈ e.𝒜 (3 * M), ∃ ξ E, b.On2 ξ (translateWitt (β * α) D.y₀) E ∧
-  UniformPowerComparison e.w.V Z (x • (E * criterion_of_coordinate_denominators (β * α)))
+  UniformPowerComparison e.w.V Z (x • (E * ratMatrixToComplex (β * α)))
 theorem HasDominatedTranslate.of_dist_le2 (k : SubmoduleModel D p β) : HasDominatedTranslate (β * α) Z x → HasDominatedTranslate α Z x := fun ⟨_, k', r⟩ => ⟨_, mul43 k' k, by rwa [mul_assoc]⟩
 section
 variable (h3 : 3 < p) (up : normProduct.DimensionUltraproduct e.𝒜)
@@ -74,7 +74,7 @@ theorem HasDominatedTranslate.huSpec3 : HasDominatedTranslate α Z x → HasDomi
   obtain ⟨a', ma', _, F', u', s'⟩ := exists_level_three_chart h3 up c' m' o'
   obtain ⟨d, cd, h⟩ := mul43 k' (inv11 k)
   have q : β' * β⁻¹ * (β * α) = β' * α := by rw [mul_assoc, ← mul_assoc _ β, admissible_inv_mul k.choose_spec.2, one_mul]
-  have := (s.trans ((poly_indep_of_linear_indep (translationBound_of_isogeny h3 haMem17 ma' cd h u (by rwa [← rational_action_mul, q]))).trans (s'.symm.mul _))).mul (criterion_of_coordinate_denominators (β * α))
+  have := (s.trans ((poly_indep_of_linear_indep (translationBound_of_isogeny h3 haMem17 ma' cd h u (by rwa [← rational_action_mul, q]))).trans (s'.symm.mul _))).mul (ratMatrixToComplex (β * α))
   rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, q] at this
   exact (r.trans (this.smul x)).trans r'.symm
 end
@@ -170,7 +170,7 @@ theorem main_reduction4 (w : boundedFiberWitnesses) (hSecondInput6 : UnitOrbitFi
     obtain ⟨n, ⟨b, g, u, rfl⟩, -⟩ := g2 _ a
     rw [complexify_mul2, Matrix.mul_assoc] at r
     exact ⟨⟨n, b⟩, (uniform_comparison_unit u).trans r⟩
-  have B : ∀ α, TaggedIndex e N α D.y₀ → ∃ n : s, UniformPowerComparison e.w.V (netParams e n.1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators α)) := fun α g => by
+  have B : ∀ α, TaggedIndex e N α D.y₀ → ∃ n : s, UniformPowerComparison e.w.V (netParams e n.1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * ratMatrixToComplex α)) := fun α g => by
     obtain ⟨-, h1, j, hjProp, h2⟩ := inducedMap N α g
     obtain ⟨Γ, a, b, r⟩ := exists_frobenius_fixed_upper_comparison hS f scale2 (K _ _ (isUnit_coprime_natCast e.w _)).2 (tagged_index_properties g).1 h1 hjProp h2
     obtain ⟨x, c, k, u, q⟩ := g1 Γ a fun i j => by rw [b, sub_self]; exact zero_mem _
@@ -178,7 +178,7 @@ theorem main_reduction4 (w : boundedFiberWitnesses) (hSecondInput6 : UnitOrbitFi
     exact hSCovers c ((uniform_comparison_unit u.1).trans r)
   choose φ hφ using fun n : s => B _ (A1 n (sl n.2))
   have hTransfer : ∀ {d α} (n : s), IsBoundedIsogeny D D d α → PreservesIntegralityOnKernel e.w D α → auxWidth p α ∈ levelCongruenceSet D p 3 →
-      UniformPowerComparison e.w.V (netParams e (φ n).1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators α)) → ∃ γ ∈ D.level2 3, α = castMap2 γ * A n := fun n h o k r =>
+      UniformPowerComparison e.w.V (netParams e (φ n).1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * ratMatrixToComplex α)) → ∃ γ ∈ D.level2 3, α = castMap2 γ * A n := fun n h o k r =>
     have g := A1 n (sl n.2)
     inj hS f h3 (tagged_index_properties g).1 h (inducedMap N _ g).1 o (tagged_index_properties g).2.2 k (.of_smul3 (projection_zero_of_neg_eigenvector _) ((hφ n).symm.trans r))
   have sj : Function.Surjective φ := Finite.surjective_of_injective fun n n' q => by
@@ -197,7 +197,7 @@ theorem main_reduction4 (w : boundedFiberWitnesses) (hSecondInput6 : UnitOrbitFi
         rw [pow_succ, adelic_map_mul]; exact levelSet_mul_mem ih (padic_mem_levelSet_of_pPower e.exists_iterated_contraction.bounded_equiv_of_indep_specialization.1.choose_spec e.exists_iterated_contraction.bounded_equiv_of_indep_specialization.2.2.1))) (by rwa [z, complexify_mul2 _ F])
     exact y ▸ tr.1 N _ _ β₁ _ α (A1 n (sl n.2)) ⟨d, cd, hb⟩ (mul43 ⟨d, cd, hb'⟩ (subsystem_of_congruence_element m)) (by rw [hCubicLeNo, i, mul_assoc]) k v
   have T : ∀ {α M} {b : LevelStructure2 e (3 * M)} {ξ E}, TaggedIndex e N α (normProduct.translateWitt β D.y₀) → M.Coprime p → b ∈ e.𝒜 _ → b.On2 ξ (normProduct.translateWitt α (normProduct.translateWitt β D.y₀)) E →
-      ∃ n ∈ s, ∃ β', SubmoduleModel D p β' ∧ β' * A n = α * β ∧ UniformPowerComparison e.w.V (netParams e n * (t * netParams e F)) ((p : ℂ) ^ (2 * N) • (E * criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β)) :=
+      ∃ n ∈ s, ∃ β', SubmoduleModel D p β' ∧ β' * A n = α * β ∧ UniformPowerComparison e.w.V (netParams e n * (t * netParams e F)) ((p : ℂ) ^ (2 * N) • (E * ratMatrixToComplex α * ratMatrixToComplex β)) :=
     fun {α M b ξ E} g c m o => by
       obtain ⟨β', α₀, k', r, g⟩ := tr.2 N α β _ g hBetaAux9
       obtain ⟨n, a⟩ := B _ g

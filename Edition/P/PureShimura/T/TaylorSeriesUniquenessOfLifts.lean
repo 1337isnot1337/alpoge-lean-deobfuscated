@@ -117,21 +117,21 @@ def EntrywiseAnalyticAt : Subring (ℂ → ℂ) where
 def ev (z : ℂ) : EntrywiseAnalyticAt →+* ℂ := (Pi.evalRingHom _ z).comp EntrywiseAnalyticAt.subtype
 def degreeBlock : ℂ →+* EntrywiseAnalyticAt := (Pi.constRingHom ℂ ℂ).codRestrict EntrywiseAnalyticAt fun _ => analyticAt_const
 def derivative4 (a : EntrywiseAnalyticAt) : EntrywiseAnalyticAt := ⟨deriv a.1, AnalyticAt.deriv a.2⟩
-def ten_pow_eight_le_T : EntrywiseAnalyticAt →+ PowerSeries ℂ := .mk' (fun a => PowerSeries.mk fun n => iteratedDeriv n a.1 0 / n.factorial) fun a b =>
+def taylorAddHom : EntrywiseAnalyticAt →+ PowerSeries ℂ := .mk' (fun a => PowerSeries.mk fun n => iteratedDeriv n a.1 0 / n.factorial) fun a b =>
   PowerSeries.ext fun n => by simp [iteratedDeriv_add (AnalyticAt.contDiffAt a.2) (AnalyticAt.contDiffAt b.2), add_div]
-theorem taylor_coeff_eq2 (a : EntrywiseAnalyticAt) (n : ℕ) : PowerSeries.coeff n (ten_pow_eight_le_T a) = iteratedDeriv n a.1 0 / n.factorial := by simp [ten_pow_eight_le_T]
-theorem taylor_eq_of_eventuallyEq {a b : EntrywiseAnalyticAt} (h : ∀ᶠ z in 𝓝 0, ev z a = ev z b) : ten_pow_eight_le_T a = ten_pow_eight_le_T b := PowerSeries.ext fun n => by
+theorem taylor_coeff_eq2 (a : EntrywiseAnalyticAt) (n : ℕ) : PowerSeries.coeff n (taylorAddHom a) = iteratedDeriv n a.1 0 / n.factorial := by simp [taylorAddHom]
+theorem taylor_eq_of_eventuallyEq {a b : EntrywiseAnalyticAt} (h : ∀ᶠ z in 𝓝 0, ev z a = ev z b) : taylorAddHom a = taylorAddHom b := PowerSeries.ext fun n => by
   rw [taylor_coeff_eq2, taylor_coeff_eq2, EventuallyEq.iteratedDeriv_eq (f := a.1) (g := b.1) n h]
-theorem taylor_deriv (a : EntrywiseAnalyticAt) : ten_pow_eight_le_T (derivative4 a) = PowerSeries.derivative (ten_pow_eight_le_T a) := PowerSeries.ext fun n => by
+theorem taylor_deriv (a : EntrywiseAnalyticAt) : taylorAddHom (derivative4 a) = PowerSeries.derivative (taylorAddHom a) := PowerSeries.ext fun n => by
   rw [PowerSeries.coeff_derivative, taylor_coeff_eq2, taylor_coeff_eq2, iteratedDeriv_succ', Nat.factorial_succ, derivative4]; push_cast; field_simp
-theorem taylor_constantCoeff (a : EntrywiseAnalyticAt) : PowerSeries.constantCoeff (ten_pow_eight_le_T a) = ev 0 a := by
+theorem taylor_constantCoeff (a : EntrywiseAnalyticAt) : PowerSeries.constantCoeff (taylorAddHom a) = ev 0 a := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, taylor_coeff_eq2]; simp [ev]
-theorem taylor_const (c : ℂ) : ten_pow_eight_le_T (degreeBlock c) = PowerSeries.C c := PowerSeries.derivative.ext (by
+theorem taylor_const (c : ℂ) : taylorAddHom (degreeBlock c) = PowerSeries.C c := PowerSeries.derivative.ext (by
   rw [← taylor_deriv, show derivative4 (degreeBlock c) = 0 from Subtype.ext (deriv_const' c), map_zero, PowerSeries.derivative_C]) (taylor_constantCoeff _)
 def T : EntrywiseAnalyticAt →+* PowerSeries ℂ where
-  __ := ten_pow_eight_le_T
+  __ := taylorAddHom
   map_one' := taylor_const 1
-  map_mul' a b := PowerSeries.ext fun n => show PowerSeries.coeff n (ten_pow_eight_le_T (a * b)) = PowerSeries.coeff n (ten_pow_eight_le_T a * ten_pow_eight_le_T b) by
+  map_mul' a b := PowerSeries.ext fun n => show PowerSeries.coeff n (taylorAddHom (a * b)) = PowerSeries.coeff n (taylorAddHom a * taylorAddHom b) by
     induction n generalizing a b with
     | zero => simp [taylor_constantCoeff]
     | succ n ih =>
@@ -143,7 +143,7 @@ def T : EntrywiseAnalyticAt →+* PowerSeries ℂ where
 theorem taylorRingHom_eq_iff {a b : EntrywiseAnalyticAt} : T a = T b ↔ ∀ᶠ z in 𝓝 0, ev z a = ev z b := ⟨fun h => by
   have := AnalyticAt.hasFPowerSeriesAt (a - b).2
   rw [show (fun n => _) = 0 from funext fun n => (taylor_coeff_eq2 (a - b) n).symm.trans (by
-    rw [show ten_pow_eight_le_T (a - b) = 0 from (map_sub T a b).trans (sub_eq_zero.2 h)]; rfl),
+    rw [show taylorAddHom (a - b) = 0 from (map_sub T a b).trans (sub_eq_zero.2 h)]; rfl),
     (FormalMultilinearSeries.ofScalars_series_eq_zero ℂ).2 rfl] at this
   exact this.eventually_eq_zero.mono fun z => sub_eq_zero.1, taylor_eq_of_eventuallyEq⟩
 theorem taylorRingHom_const (c : ℂ) : T (degreeBlock c) = PowerSeries.C c := taylor_const c

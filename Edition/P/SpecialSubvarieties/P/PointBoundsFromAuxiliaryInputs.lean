@@ -11,7 +11,7 @@ noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
 open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] GrowthBounds.E
 variable {g r M R : ℕ}
@@ -70,10 +70,10 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   rw [show ex (1 / ((2 * M ^ 2 : ℕ) : ℂ)) = seq2 M by rw [seq2]; push_cast; rfl] at hRootSqLe
   obtain ⟨k, _, hAdjointPairs, hKAddTwo⟩ := a1.elim hRootSqLe
   have := Special2.numberField_sup_adjoin_range k hPower
-  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (mem_roots_map_of_eval_eq_zero (D.θ p)))).1
-  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (D.θ p))).ncard := ⟨_, rfl⟩
+  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (coordinateRatio (D.θ p)))).1
+  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (coordinateRatio (D.θ p))).ncard := ⟨_, rfl⟩
   have n1 : 1 ≤ n := hn ▸ (Set.ncard_pos fin).2 ⟨_, RingEquiv.refl ℂ, fun _ _ => rfl, rfl⟩
-  have dg : extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p))) (n * (d * (2 * M ^ 2))) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
+  have dg : extendedDegree (Sum.elim a (coordinateRatio (D.θ p))) (n * (d * (2 * M ^ 2))) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
     (fun L c => (H.G.f.fieldTag L c).1) k hPower hn.ge).trans (Nat.mul_le_mul_left n hAdjointPairs), by
       rintro (i | i)
       exacts [le_sup_left (a := k) (hKAddTwo (.inl i)), Special2.mem_sup_adjoin_range k _ i]⟩
@@ -98,7 +98,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
     rw [hY, Nat.cast_mul, Nat.cast_mul]
     nlinarith [mul_le_mul_of_nonneg_left mU (mul_nonneg (by linarith : (0 : ℝ) ≤ n) d0),
       mul_le_mul_of_nonneg_right b1 (show 0 ≤ t + 2 by linarith)]
-  have hGaloisConj : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ siegelBlockMatrices g r, (mem_roots_map_of_eval_eq_zero (D.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (D.θ p) i)) →
+  have hGaloisConj : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ siegelBlockMatrices g r, (coordinateRatio (D.θ p') = fun i => σ (coordinateRatio (D.θ p) i)) →
       ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 1 U * U) ∧ D.KernelTestBounds (D.toFamily2 p') N := fun σ p' m e => by
     have w := scale2 hMono hTwoLeY (by linarith) (le_mul_of_one_le_left (by linarith) (by linarith))
       (show E (600 * ((g + r) ^ 2 + 1)) R ≤ U from (GrowthBounds.le_E 45 _).trans_eq hU.symm)
@@ -116,7 +116,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
     generalize (U * Y) ^ U = W at hSolve ⊢
     have hWLe : W ≤ U * W := le_mul_of_one_le_left (by linarith) (by linarith)
     nlinarith [mul_le_mul_of_nonneg_right hTwoLeU (show 0 ≤ U * W by linarith)]
-  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (D.θ p)), ∃ p', mem_roots_map_of_eval_eq_zero (D.θ p') = ξ ∧ D.complexDimension2 (D.toFamily2 p') = D.complexDimension2 (D.toFamily2 p) ∧
+  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (coordinateRatio (D.θ p)), ∃ p', coordinateRatio (D.θ p') = ξ ∧ D.complexDimension2 (D.toFamily2 p') = D.complexDimension2 (D.toFamily2 p) ∧
       p' ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a ∧ ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p' ∧
       ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 1 U * U) ∧ D.KernelTestBounds (D.toFamily2 p') N := by
     rintro _ ⟨σ, x, rfl⟩

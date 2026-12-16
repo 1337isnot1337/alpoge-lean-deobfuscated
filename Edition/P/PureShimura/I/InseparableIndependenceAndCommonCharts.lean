@@ -116,7 +116,7 @@ theorem dyadicScale (hInjective28 : GoodPointStatement) (intervalProjection2 : i
     simp only [map_sum, map_mul, map_pow, ← q, mul_right_comm _ (r b), ← Finset.sum_mul] at this
     exact (R.1 _).1 (inseparable_powers_independent φ G.1 (pf.ins.1 _) n (fun i => r (c (j.1, i))) ((mul_eq_zero.1 this).resolve_right z) j.2)
   refine ⟨h1, h2, fun f q => by_contra fun ne => ?_⟩
-  have fx : ∀ j, Φ.symm (x j) ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g⁻¹ A) := fun j a o => Φ.injective (by
+  have fx : ∀ j, Φ.symm (x j) ∈ T.fixedPoints (m.Γ ⊓ powAct g⁻¹ A) := fun j a o => Φ.injective (by
     rw [automorph_action_conj pf.pb, Φ.apply_symm_apply, (m.mem_integral_iff.1 (hXMem j)).1 _ (by simpa using o.2)])
   have n0 := m.op.2 A l.1
   obtain ⟨c, z, j, o⟩ := exists_nontrivial_relation G ((T.up _ m.op.1).2.1 _ ((T.up _ ((T.up _ l.1).2.2 g)).1 (powAct g⁻¹ A) (by

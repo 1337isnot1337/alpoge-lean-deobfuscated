@@ -30,8 +30,8 @@ private lemma to_real_mem_realSpan2 {𝔩 : Lie g} {A : MatrixFamily g ℚ} (h :
 private lemma realSpan_mono2 {𝔩 liePrime : Lie g} (h : 𝔩 ≤ liePrime) : project2 𝔩 ≤ project2 liePrime :=
   Submodule.span_mono (Set.image_mono h)
 
-private lemma mem_anticommutant_iff3 {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} : Y ∈ lower_left_trace_eq_zero τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
-  simp [lower_left_trace_eq_zero]
+private lemma mem_anticommutant_iff3 {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} : Y ∈ anticommutingSubmodule τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
+  simp [anticommutingSubmodule]
 
 private lemma commutator_mem_realSpan2 {𝔞 𝔟 𝔡 : Lie g} (h : ∀ a ∈ 𝔞, ∀ b ∈ 𝔟, a * b - b * a ∈ 𝔡)
     {Y Z : MatrixFamily g ℝ} (hY : Y ∈ project2 𝔞) (hDataZ : Z ∈ project2 𝔟) : Y * Z - Z * Y ∈ project2 𝔡 := by
@@ -97,11 +97,11 @@ private lemma doubleCommutator_eq_neg_four_mul {J Y : R} (hIndexJ : J * J = -1) 
 end Identities
 
 private lemma commutator_mem_of_anticommuting {𝔩 ambientLie2 : Lie g} {τ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ)
-    (hP : project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 ambientLie2) {X Y : MatrixFamily g ℝ} (hX : X ∈ project2 𝔩) (hY : Y ∈ project2 𝔩 ⊓ lower_left_trace_eq_zero τ) :
+    (hP : project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 ambientLie2) {X Y : MatrixFamily g ℝ} (hX : X ∈ project2 𝔩) (hY : Y ∈ project2 𝔩 ⊓ anticommutingSubmodule τ) :
     X * Y - Y * X ∈ project2 ambientLie2 := by
   have hIndexJ : hcLe2 τ * hcLe2 τ = -1 := ((complex_structure_properties g).1 τ hN.1).1
   have hConjMem2 : hcLe2 τ * X * hcLe2 τ ∈ project2 𝔩 := (projection_structure_bounds g 𝔩 τ hN).1 X hX
-  have hp : X + hcLe2 τ * X * hcLe2 τ ∈ project2 𝔩 ⊓ lower_left_trace_eq_zero τ :=
+  have hp : X + hcLe2 τ * X * hcLe2 τ ∈ project2 𝔩 ⊓ anticommutingSubmodule τ :=
     Submodule.mem_inf.mpr ⟨add_mem hX hConjMem2, mem_anticommutant_iff3.mpr (anticommuting_part hIndexJ)⟩
   have hk : X - hcLe2 τ * X * hcLe2 τ ∈ project2 𝔩 := sub_mem hX hConjMem2
   have hY' := Submodule.mem_inf.mp hY
@@ -135,7 +135,7 @@ private lemma trace_mul_commutator {R : Type*} [CommRing R] {n : Type*} [Fintype
   rw [← mul_assoc, trace_mul_comm]
 
 private lemma le_normalizer_of_minimal {𝔩 ambientLie2 : Lie g} {τ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ)
-    (hP : project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 ambientLie2) (hMinimal15 : ∀ liePrime : Lie g, project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 liePrime → ambientLie2 ≤ liePrime) :
+    (hP : project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 ambientLie2) (hMinimal15 : ∀ liePrime : Lie g, project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 liePrime → ambientLie2 ≤ liePrime) :
     𝔩 ≤ ambientLie2.normalizer := by
   intro A hA
   rw [LieSubalgebra.mem_normalizer_iff]
@@ -177,11 +177,11 @@ private lemma le_normalizer_of_minimal {𝔩 ambientLie2 : Lie g} {τ : Coordina
   exact (hle hX).2
 
 private lemma exists_flat_subalgebra {𝔩 : Lie g} {τ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ) :
-    ∃ ambientLie2 ≤ 𝔩, IsMinimalLie ambientLie2 τ ∧ scheme_bound_of_auxiliary_inputs ambientLie2 τ = scheme_bound_of_auxiliary_inputs 𝔩 τ ∧ 𝔩 ≤ ambientLie2.normalizer := by
-  set 𝒮 : Set (Lie g) := {liePrime | project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 liePrime}
-  have hP : project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 (sInf 𝒮) := by
+    ∃ ambientLie2 ≤ 𝔩, IsMinimalLie ambientLie2 τ ∧ lieLocus ambientLie2 τ = lieLocus 𝔩 τ ∧ 𝔩 ≤ ambientLie2.normalizer := by
+  set 𝒮 : Set (Lie g) := {liePrime | project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 liePrime}
+  have hP : project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 (sInf 𝒮) := by
     rw [(local_uniformization g).1 𝒮]; exact le_iInf₂ fun 𝔥 h => h
-  have hMinimal15 : ∀ liePrime : Lie g, project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 liePrime → sInf 𝒮 ≤ liePrime := fun liePrime h => sInf_le h
+  have hMinimal15 : ∀ liePrime : Lie g, project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 liePrime → sInf 𝒮 ≤ liePrime := fun liePrime h => sInf_le h
   have hle : sInf 𝒮 ≤ 𝔩 := hMinimal15 𝔩 inf_le_left
   have hnorm := le_normalizer_of_minimal hN hP hMinimal15
   obtain ⟨A₀, hClosure10, hA₀⟩ := (projection_structure_bounds g 𝔩 τ hN).2.2.2.2.1
@@ -196,8 +196,8 @@ private lemma exists_flat_subalgebra {𝔩 : Lie g} {τ : CoordinateFamily g} (h
   exact ((locus_structure_properties g 𝔩 τ hN).2.2.2.1 _ hN₀).1.mpr hP
 
 private lemma le_of_domain_subset {𝔩 liePrime : Lie g} {τ τ' : CoordinateFamily g} (hT : IsMinimalLie 𝔩 τ) (hN' : TorsionMatrixCompatibility liePrime τ')
-    (hs : scheme_bound_of_auxiliary_inputs 𝔩 τ ⊆ scheme_bound_of_auxiliary_inputs liePrime τ') : 𝔩 ≤ liePrime := by
-  have hτ : τ ∈ scheme_bound_of_auxiliary_inputs liePrime τ' := hs (locus_structure_properties g 𝔩 τ hT.1).1
+    (hs : lieLocus 𝔩 τ ⊆ lieLocus liePrime τ') : 𝔩 ≤ liePrime := by
+  have hτ : τ ∈ lieLocus liePrime τ' := hs (locus_structure_properties g 𝔩 τ hT.1).1
   obtain ⟨hT0Prop, hws, -⟩ := (locus_structure_properties g liePrime τ' hN').2.1 τ hτ
   apply hT.2
   rw [← ((locus_structure_properties g 𝔩 τ hT.1).2.2.2.1 liePrime hT0Prop).1, hws]
@@ -216,7 +216,7 @@ private lemma mem_span_commutators {𝔩 : Lie g} {τ : CoordinateFamily g} (hT 
   have hN := hT.1
   have hIndexJ : hcLe2 τ * hcLe2 τ = -1 := ((complex_structure_properties g).1 τ hN.1).1
   obtain ⟨A₀, hClosure10, hA₀⟩ := (projection_structure_bounds g 𝔩 τ hN).2.2.2.2.1
-  have hP : project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 𝔡 := fun Y hY => by
+  have hP : project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 𝔡 := fun Y hY => by
     obtain ⟨hYLeft2, hYMemRight⟩ := Submodule.mem_inf.mp hY
     have hYCond := mem_anticommutant_iff3.mp hYMemRight
     have hDataZ : A₀ * Y - Y * A₀ ∈ project2 𝔩 := ((estimates3 g).2.2 𝔩).2.2.1 _ hClosure10 _ hYLeft2

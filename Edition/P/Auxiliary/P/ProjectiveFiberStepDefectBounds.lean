@@ -67,7 +67,7 @@ abbrev IntegralChangeOfBasis (P : Nat.Primes) : Type := {E' : Data2 (A.res P).M 
 def base_proof (C : ℝ) : ℝ := ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)
 
 theorem exists_level_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {e : ℕ} (he : e ≤ 2 * E.degree2 + 1) (hR : 1 ≤ E.degree2) :
-    ∃ ε, DefectWitness d (E.product_le_sections e) (fun P (E' : IntegralChangeOfBasis E P) => E'.1.product_le_sections e) ε (2 * base_proof d E C) := by
+    ∃ ε, DefectWitness d (E.sectionSubmodule e) (fun P (E' : IntegralChangeOfBasis E P) => E'.1.sectionSubmodule e) ε (2 * base_proof d E C) := by
   obtain ⟨weight, δ, hDeltaNonneg, hDeltaS, hδ⟩ := hC E e he hR
   refine ⟨δ, generated_sections_of_finite_basic E.toData2 E.fin e, hDeltaNonneg, fun s => ?_, fun P E' => ?_⟩
   · have := hDeltaS s

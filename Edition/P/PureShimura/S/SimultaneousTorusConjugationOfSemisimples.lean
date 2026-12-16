@@ -148,6 +148,6 @@ theorem tor (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) (boundedFibers : bou
     ⟨fb, hRespectsZero none⟩, fun a m => ⟨(hS a m).2.2.1, hRespectsZero (some ⟨a, m⟩)⟩⟩
   obtain ⟨x, hx⟩ := (hOutputLast ⟨a.1, a.2.1⟩).1 (Subtype.ext ((e.hK.1 _).trans a.2.2)) ε ε0
   rw [show τ a - a = τ (a - x) - (a - x) by simp, zero_add]
-  exact (forall_mem_countable e.v.add7 ε0.le).sub_mem ((t _).trans_le hx.le) hx.le⟩
+  exact (closedBallAddSubgroup e.v.add7 ε0.le).sub_mem ((t _).trans_le hx.le) hx.le⟩
 
 end PureShimura2.BinaryField

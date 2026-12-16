@@ -108,8 +108,8 @@ theorem split_orbit_inclusion (F : Frame2) (locUnif : LocalUniformization) : Poi
     simp only [Prod.mk_add_mk, add_zero, zero_add] at k
     exact rat_cast_mem_complexification k
 
-def IsStrictHullCandidate (𝔲 : Sub r) (𝔫 : Lie (g + r)) (T : CoordinateFamily (g + r)) : Prop := MixedShimura2.TorsionMatrixCompatibility 𝔫 T ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T ∧
-  ¬ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T
+def IsStrictHullCandidate (𝔲 : Sub r) (𝔫 : Lie (g + r)) (T : CoordinateFamily (g + r)) : Prop := MixedShimura2.TorsionMatrixCompatibility 𝔫 T ∧ MixedShimura2.lieLocus 𝔫 T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T ∧
+  ¬ MixedShimura2.lieLocus 𝔫 T ⊆ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T
 theorem Frame2.strictHullCandidate_transport (F : Frame2) {𝔲 : Sub r} {α : MatrixFamily (g + r) ℚ} (p : IsLowFixingSymplectic α) {𝔫 nPrime : Lie (g + r)} (c : Siegel2.HasBoundedDuplicationModel α 𝔫 nPrime) {T}
     (h : IsStrictHullCandidate 𝔲 𝔫 T) : IsStrictHullCandidate 𝔲 nPrime (rationalSymplecticAction α T) := by
   obtain ⟨a1, a2, a3, hSpec⟩ := F.auxInput6 g r α p

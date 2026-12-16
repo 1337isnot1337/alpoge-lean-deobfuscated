@@ -129,16 +129,16 @@ theorem sigmaTensor_sum_elim (U : ι → A.M.Sub Unit) (U' : κ → A.M.Sub Unit
     LocalModels.productSub (Sum.elim U U') = blockSum2 (LocalModels.productSub U) (LocalModels.productSub U') :=
   sub_ext fun y => by rw [mem_sigmaTensor_iff, mem_blockSum, mem_sigmaTensor_iff, mem_sigmaTensor_iff, Sum.forall]; rfl
 
-theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (s * t) S = commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) :=
+theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : mapIntMatrix (s * t) S = mapIntMatrix s (mapIntMatrix t S) :=
   sub_ext fun y => by
     have hc : intMatrixCast ℚ (s * t) = intMatrixCast ℚ s * intMatrixCast ℚ t := by ext m i; simp [intMatrixCast, Matrix.mul_apply]
-    simp only [commutant_bound_of_pow_sub, mem_map2, hc, AuxiliaryTheory.arithmeticAction_mul_apply]
+    simp only [mapIntMatrix, mem_map2, hc, AuxiliaryTheory.arithmeticAction_mul_apply]
     exact ⟨fun ⟨x, hx, h⟩ => ⟨_, ⟨x, hx, rfl⟩, h⟩, fun ⟨_, ⟨x, hx, hz⟩, h⟩ => ⟨x, hx, hz ▸ h⟩⟩
 
-theorem int_image_one [DecidableEq ι] (S : A.M.Sub ι) : commutant_bound_of_pow_sub (1 : Matrix ι ι ℤ) S = S := by
+theorem int_image_one [DecidableEq ι] (S : A.M.Sub ι) : mapIntMatrix (1 : Matrix ι ι ℤ) S = S := by
   have hc : intMatrixCast ℚ (1 : Matrix ι ι ℤ) = 1 := by ext i j; simp [intMatrixCast, Matrix.one_apply]
   refine sub_ext fun y => ?_
-  rw [commutant_bound_of_pow_sub, hc, mem_map2]
+  rw [mapIntMatrix, hc, mem_map2]
   simp only [AuxiliaryTheory.arithmeticAction_one_apply]
   exact ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ hx, fun h => ⟨y, h, rfl⟩⟩
 
@@ -146,29 +146,29 @@ omit [Fintype ι] [Fintype κ] in
 private theorem intMatrixCast_smul3 (q : ℤ) (t : Matrix κ ι ℤ) : intMatrixCast ℚ (q • t) = (q : ℚ) • intMatrixCast ℚ t := by
   ext k i; simp [intMatrixCast]
 
-theorem int_image_smul_of_ne_zero {q : ℤ} (hq : q ≠ 0) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (q • t) S = commutant_bound_of_pow_sub t S := by
+theorem int_image_smul_of_ne_zero {q : ℤ} (hq : q ≠ 0) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : mapIntMatrix (q • t) S = mapIntMatrix t S := by
   have hq' : (q : ℚ) ≠ 0 := by exact_mod_cast hq
   refine sub_ext fun y => ?_
-  simp only [commutant_bound_of_pow_sub, mem_map2, intMatrixCast_smul3, AuxiliaryTheory.arithmeticAction_smul_apply]
+  simp only [mapIntMatrix, mem_map2, intMatrixCast_smul3, AuxiliaryTheory.arithmeticAction_smul_apply]
   refine ⟨fun ⟨x, hx, h⟩ => ⟨(q : ℚ) • x, S.1.smul_mem _ hx, by rw [← h, LinearMap.map_smul]⟩,
     fun ⟨x, hx, h⟩ => ⟨(q : ℚ)⁻¹ • x, S.1.smul_mem _ hx, ?_⟩⟩
   rw [← h, LinearMap.map_smul, smul_smul, mul_inv_cancel₀ hq', one_smul]
 
 theorem int_image_reindex_rows (t : Matrix κ ι ℤ) (f : κ ≃ κ') (S : A.M.Sub ι) :
-    commutant_bound_of_pow_sub (t.submatrix f.symm id) S = perm_matrix f (commutant_bound_of_pow_sub t S) := by
+    mapIntMatrix (t.submatrix f.symm id) S = perm_matrix f (mapIntMatrix t S) := by
   refine sub_ext fun y => ?_
-  rw [mem_reindex, commutant_bound_of_pow_sub, commutant_bound_of_pow_sub, mem_map2, mem_map2]
+  rw [mem_reindex, mapIntMatrix, mapIntMatrix, mem_map2, mem_map2]
   have hact (x : ι → A.M.W) : act2 A.M.W (intMatrixCast ℚ (t.submatrix f.symm id)) x = act2 A.M.W (intMatrixCast ℚ t) x ∘ f.symm :=
     funext fun k => by simp [AuxiliaryTheory.arithmeticAction_apply, intMatrixCast]
   simp only [hact]
   exact ⟨fun ⟨x, hx, h⟩ => ⟨x, hx, by rw [← h]; funext k; simp⟩, fun ⟨x, hx, h⟩ => ⟨x, hx, by rw [h]; funext k; simp⟩⟩
 
 theorem map_blockDiagonal_directSum (t : Matrix κ ι ℤ) (t' : Matrix κ' ι' ℤ) (S : A.M.Sub ι) (S' : A.M.Sub ι') :
-    commutant_bound_of_pow_sub (Matrix.fromBlocks t 0 0 t') (blockSum2 S S') = blockSum2 (commutant_bound_of_pow_sub t S) (commutant_bound_of_pow_sub t' S') := by
+    mapIntMatrix (Matrix.fromBlocks t 0 0 t') (blockSum2 S S') = blockSum2 (mapIntMatrix t S) (mapIntMatrix t' S') := by
   refine sub_ext fun y => ?_
   have hc : intMatrixCast ℚ (Matrix.fromBlocks t 0 0 t') = Matrix.fromBlocks (intMatrixCast ℚ t) 0 0 (intMatrixCast ℚ t') := by
     simp [intMatrixCast, Matrix.fromBlocks_map]
-  simp only [commutant_bound_of_pow_sub, hc, mem_map2, mem_blockSum, arithmeticAction_fromBlocks]
+  simp only [mapIntMatrix, hc, mem_map2, mem_blockSum, arithmeticAction_fromBlocks]
   refine ⟨fun ⟨x, ⟨hx, hx'⟩, h⟩ => ⟨⟨_, hx, by rw [← h]; rfl⟩, _, hx', by rw [← h]; rfl⟩, ?_⟩
   rintro ⟨⟨a, ha, hay⟩, b, hb, hby⟩
   refine ⟨Sum.elim a b, ⟨ha, hb⟩, funext fun k => ?_⟩
@@ -225,10 +225,10 @@ theorem tau_fromBlocks (t : Matrix κ ι ℤ) (t' : Matrix κ' ι' ℤ) {S : A.M
     ENNReal.toReal_add (ArithmeticModel.extendedLocalDefect_ne_top ℓ h₁) (ArithmeticModel.extendedLocalDefect_ne_top ℓ h₂), mul_add]
 
 theorem tau_mul_le (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) :
-    A.tau2 (s * t) S ≤ A.tau2 s (commutant_bound_of_pow_sub t S) + A.tau2 t S := by
+    A.tau2 (s * t) S ≤ A.tau2 s (mapIntMatrix t S) + A.tau2 t S := by
   have h₁ := ArithmeticModel.matrix_cost_ne_top_of_generated t h; have h₂ := ArithmeticModel.matrix_cost_ne_top_of_generated s (generated_map (intMatrixCast ℚ t) h)
   have h₃ := ArithmeticModel.matrix_cost_ne_top_of_generated (s * t) h
-  have hle : A.globalMapDefect (s * t) S ≤ A.globalMapDefect s (commutant_bound_of_pow_sub t S) + A.globalMapDefect t S := by
+  have hle : A.globalMapDefect (s * t) S ≤ A.globalMapDefect s (mapIntMatrix t S) + A.globalMapDefect t S := by
     rw [ArithmeticModel.globalMapDefect, ArithmeticModel.globalMapDefect, ArithmeticModel.globalMapDefect, ← ENNReal.tsum_add]
     exact ENNReal.tsum_le_tsum fun ℓ => by rw [← mul_add]; gcongr; exact ArithmeticModel.extendedLocalDefect_mul_le ℓ s t S
   rw [ArithmeticModel.tau_eq_toReal_extendedTau h₁, ArithmeticModel.tau_eq_toReal_extendedTau h₂, ArithmeticModel.tau_eq_toReal_extendedTau h₃, ← ENNReal.toReal_add h₂ h₁]
@@ -245,7 +245,7 @@ private theorem exists_left_inverse_mul_det [DecidableEq ι] {t : Matrix κ ι �
   exact hVNeZero (ht (by rw [htv, Matrix.mulVec_zero]))
 
 theorem dim_commutant {t : Matrix κ ι ℤ} (ht : Function.Injective t.mulVec) (S : A.M.Sub ι) :
-    FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) = FiniteRankModel.size2 S := by
+    FiniteRankModel.size2 (mapIntMatrix t S) = FiniteRankModel.size2 S := by
   classical
   obtain ⟨s, hst, hq⟩ := exists_left_inverse_mul_det ht
   set q := (t.transpose * t).det
@@ -265,7 +265,7 @@ theorem tau_smul {q : ℕ} (hq : 1 ≤ q) {t : Matrix κ ι ℤ} (ht : Function.
     (h : A.Generated S) : A.tau2 ((q : ℤ) • t) S = A.tau2 t S + FiniteRankModel.size2 S * Real.log q := by
   have hQCastNeZero : (q : ℤ) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.1 hq)
   have h₁ := ArithmeticModel.matrix_cost_ne_top_of_generated t h; have h₂ := ArithmeticModel.matrix_cost_ne_top_of_generated ((q : ℤ) • t) h
-  have hpos : 0 ≤ FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) * Real.log |((q : ℤ) : ℝ)| :=
+  have hpos : 0 ≤ FiniteRankModel.size2 (mapIntMatrix t S) * Real.log |((q : ℤ) : ℝ)| :=
     mul_nonneg ENNReal.toReal_nonneg (Real.log_nonneg (by simp; exact_mod_cast hq))
   rw [ArithmeticModel.tau_eq_toReal_extendedTau h₁, ArithmeticModel.tau_eq_toReal_extendedTau h₂, ArithmeticModel.extendedTau_smul hQCastNeZero, ENNReal.toReal_add h₁ ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hpos, dim_commutant ht]

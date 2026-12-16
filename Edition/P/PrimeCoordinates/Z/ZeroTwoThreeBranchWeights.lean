@@ -53,7 +53,7 @@ theorem linear_independent_basis_pair {a b : ℕ} (h : a ≠ b) :
   simp [h, h.symm] at ha hb
   exact ⟨ha, hb⟩
 
-def residue_zero_iff_exists_nsmul (p : ℕ) (l : ℝ) : ℝ≥0 := ((zeroTwoThreePoints p).card : ℝ≥0) * l.toNNReal
+def zeroTwoThreeMass (p : ℕ) (l : ℝ) : ℝ≥0 := ((zeroTwoThreePoints p).card : ℝ≥0) * l.toNNReal
 
 omit [Fact p.Prime] in
 theorem coe_doubleLowerThreshold (h : WindowParameterBounds p η l) : (doubleLowerThreshold η l : ℝ) = l * (2 - η / 2) :=
@@ -63,9 +63,9 @@ omit [Fact p.Prime] in
 theorem coe_upperThreshold (h : WindowParameterBounds p η l) : (upperThreshold η l : ℝ) = l * (1 + η / 2) :=
   Real.coe_toNNReal _ (mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaNonneg3]))
 
-theorem residue_eq_upper_add_lower (h : WindowParameterBounds p η l) : residue_zero_iff_exists_nsmul p l = upperThreshold η l + doubleLowerThreshold η l := by
+theorem residue_eq_upper_add_lower (h : WindowParameterBounds p η l) : zeroTwoThreeMass p l = upperThreshold η l + doubleLowerThreshold η l := by
   apply NNReal.eq
-  rw [NNReal.coe_add, coe_doubleLowerThreshold h, coe_upperThreshold h, residue_zero_iff_exists_nsmul, card_zeroTwoThree h]
+  rw [NNReal.coe_add, coe_doubleLowerThreshold h, coe_upperThreshold h, zeroTwoThreeMass, card_zeroTwoThree h]
   push_cast
   rw [Real.coe_toNNReal _ (by linarith [h.routing_lower_bound])]
   ring
@@ -99,12 +99,12 @@ private theorem energy_eq_zero_of_not_mem (h : WindowParameterBounds p η l) {μ
 
 theorem BranchWeights.scaled_adjoint_product_nonneg (hb : BranchWeights p η l leftWeight2 rightWeight3) (h : WindowParameterBounds p η l) (hA : joinShiftedUnit η l ⊆ S)
     {i : ℕ} (hi : i < j + 1) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator leftWeight2) i μ - doubleLowerThreshold η l =
+    transitionWeights η l j (zeroTwoThreeMass p l) (S.indicator leftWeight2) i μ - doubleLowerThreshold η l =
         transitionWeights η l j (upperThreshold η l) (energy η l) i μ ∧
-      transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator rightWeight3) i μ - doubleLowerThreshold η l =
+      transitionWeights η l j (zeroTwoThreeMass p l) (S.indicator rightWeight3) i μ - doubleLowerThreshold η l =
         transitionWeights η l j (upperThreshold η l) 0 i μ := by
   obtain ⟨hm, hp⟩ := hb.val μ hμ
-  have h3 : residue_zero_iff_exists_nsmul p l - doubleLowerThreshold η l = upperThreshold η l := by rw [residue_eq_upper_add_lower h, add_tsub_cancel_right]
+  have h3 : zeroTwoThreeMass p l - doubleLowerThreshold η l = upperThreshold η l := by rw [residue_eq_upper_add_lower h, add_tsub_cancel_right]
   simp only [transitionWeights, Pi.add_apply]
   by_cases hw : μ ∈ joinShiftedUnit η l
   · have hS : μ ∈ S := hA hw

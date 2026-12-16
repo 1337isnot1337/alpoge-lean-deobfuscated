@@ -53,7 +53,7 @@ def FrameworkReduction : Prop := F.CanonicalHeights2 → LocalStructureStatement
 structure SeparatingFamily (D : Datum2) (Γ : Subgroup (IntGL D.n)) (k : ℕ) {ι : Type} (u : Vec2 D.n ℝ → ι → ℂ) : Prop where
   hFinMod : ∀ i, (fun y => u y i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ k fun y => u y i
   ne : ∀ y ∈ D.X, u y ≠ 0
-  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, NonzeroScalarProportional (u x) (u y) → y ∈ relfinrank_bounds_of_orbit_card Γ {x}
+  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, NonzeroScalarProportional (u x) (u y) → y ∈ orbitSet Γ {x}
 def BoundedDenominatorProperty : Prop := LinearGroup.ForAllThetaCoordinateModels fun D D' E e => ∃ c : ℕ, ∀ (G : RationalSubspace E.n) (X : ℕ), LinearGroup.SpannedByBounded G X →
   (∀ b, LinearGroup.prob e 0 b ∈ G → LinearGroup.bounded_generated_field_properties D' b b = 0 → b = 0) → ∃ N : ℕ, 0 < N ∧ N ≤ (X + 2) ^ c ∧ ∀ (a : Vec2 D.n ℤ) (b : Vec2 D'.n ℚ),
     LinearGroup.prob e (matrixCentralizer a) b ∈ G → (∀ z, LinearGroup.prob e 0 z ∈ G → LinearGroup.bounded_generated_field_properties D' b z = 0) → ∃ t, (N : ℚ) • b = matrixCentralizer t

@@ -385,7 +385,7 @@ theorem DiagonalTorsionFromInverse (minLie : F.MinimalLieDomainProperties) : Bou
           exact ⟨e.map σ, (a1 _).2 (f.map σ fun τ _ => PureShimura2.GeometricPointStabilizers.R.ringEquiv_mem_complexSpan τ), rfl⟩))))).isAlgebraic
   · have N : ∀ b ∈ degreeBlock (PureShimura2.GeometricPointStabilizers.toFamily2 D U), PureShimura2.GeometricPointStabilizers.R.monoElt D.L a b ∈ degreeBlock (PureShimura2.GeometricPointStabilizers.toFamily2 D U) := fun b hb => by
       have ha' := ha
-      simp only [PureShimura2.GeometricPointStabilizers.left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at ha'
+      simp only [PureShimura2.GeometricPointStabilizers.lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at ha'
       show ad D.L ℂ a *ᵥ b ∈ _
       rw [ad_mul_vec_antisymm]; exact neg_mem (ha' b hb)
     exact ext_iff_mulVec.2 fun x => by

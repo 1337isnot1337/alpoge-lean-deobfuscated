@@ -31,7 +31,7 @@ theorem dependent [Algebra AlgNumbers ℂ] {G M : ℕ} {L : ComplexSubfield} [Nu
   choose x hx hh using theta_height_at_division_points G 4 M L z M₀ (dvd_of_mul_right_dvd hM)
   have h0 := logHeight_nonneg z.y
   have value : ∀ (w : (Fin d → Option (Option (Fin G))) → ℂ) l,
-      ∑ m, w m * ∏ j, trivialAbelianVariety 4 z.Ω (torsion_of_smooth_case M l) (e (m j)) = 0 ↔
+      ∑ m, w m * ∏ j, trivialAbelianVariety 4 z.Ω (scaledShiftPoint M l) (e (m j)) = 0 ↔
         ∑ m, w m * z.i (∏ j, x l (e (m j))) = 0 := fun w l => by
     obtain ⟨c, c0, hc⟩ := hx l
     rw [← mul_eq_zero_iff_left (pow_ne_zero d c0) (b := ∑ m, w m * z.i _), Finset.mul_sum, hc]
@@ -40,7 +40,7 @@ theorem dependent [Algebra AlgNumbers ℂ] {G M : ℕ} {L : ComplexSubfield} [Nu
     (mul_nonneg d.cast_nonneg h0)
     (fun l => (PolyIntegerPoints.logHeight_prod_le_sum fun _ => x l ∘ e).trans (by
       simpa using mul_le_mul_of_nonneg_left ((logHeight_comp_le _ _).trans (hh l)) d.cast_nonneg))
-    (fun m => ∏ j, y (m j)) ρ (fun l => (value ρ l).1 (by simpa using hv (torsion_of_smooth_case M l))) (by simpa using hy)
+    (fun m => ∏ j, y (m j)) ρ (fun l => (value ρ l).1 (by simpa using hv (scaledShiftPoint M l))) (by simpa using hy)
   refine ⟨∑ m, C (algebraMap L AlgNumbers (v m)) * ∏ j, X (m j), d, fun hP => v2 ?_, ?_, fun b => ?_⟩
   · have := congrArg (aeval y) hP
     simp only [map_sum, map_mul, aeval_C, map_prod, aeval_X, map_zero] at this

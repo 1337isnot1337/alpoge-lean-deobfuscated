@@ -76,7 +76,7 @@ variable {D : Datum2} {Γ Λ : Subgroup (IntGL D.n)} {k w : ℕ} {y : Vec2 D.n �
 structure Good (D : Datum2) (Λ Γ : Subgroup (IntGL D.n)) (w : ℕ) (f : Vec2 D.n ℝ → ι → ℂ) : Prop where
   coordForm : ∀ i, D.IsHolomorphicAtIdentity (f · i) ∧ AutomorphyHypothesis D Λ w (f · i) ∧ Control D w (f · i)
   ne : ∀ y ∈ D.X, f y ≠ 0
-  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, NonzeroScalarProportional (f x) (f y) → y ∈ relfinrank_bounds_of_orbit_card Γ {x}
+  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, NonzeroScalarProportional (f x) (f y) → y ∈ orbitSet Γ {x}
   alg : ∀ y, D.IsSpecialPoint y → AlgebraicUpToScalar (f y)
 theorem Good.fin {f : Vec2 D.n ℝ → ι → ℂ} (G : Good D Λ Γ w f) : ∃ (r : ℕ) (u : Vec2 D.n ℝ → Fin r → ℂ), Good D Λ Γ w u :=
   have e := (Fintype.equivFin ι).symm

@@ -110,7 +110,7 @@ theorem reflected_level_radius_tendsto_zero : VanishingRadius (levelUltrafilter 
   (level_family_radius_tendsto_zero c).congr fun _ => (Compatibility.radius_reflect _).symm
 
 theorem eventually_parameter_value_nonpos (hF : F.PositivelyHomogeneous) (p : PositivePathParameter I) :
-    ∀ᶠ z in (levelUltrafilter : Filter (ℕ × TripleIndex)), (weightedColumnBlocks F I (.inr p) z).auxiliary_structure_of_components F ≤ 0 :=
+    ∀ᶠ z in (levelUltrafilter : Filter (ℕ × TripleIndex)), (weightedColumnBlocks F I (.inr p) z).basisPairingEval F ≤ 0 :=
   (eventually_card_le_level_last I).mono fun z hz => (scaled_threshold_score_zero_of_card hF (one_div_succ_mem_Ioc z.1).1.le _ hz).le
 
 theorem exists_path_dominating_level_pair (hF : F.PositivelyHomogeneous) (k : LevelIndex I) : ∃ y, IsAdmissible I y ∧

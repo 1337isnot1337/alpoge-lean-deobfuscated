@@ -25,24 +25,24 @@ theorem ThetaReductionDomain.height_comparison_of_reduction_domain (hP : ThetaJe
     TangentHeightComparison g N M (logHeightComparisonConstant (combinedCoordinateBound g M R)) := by
   have h₂ : Even M := even_iff_two_dvd.2 ((show 2 ∣ 4 by norm_num).trans (h₄.trans hN))
   refine tangentHeightComparison_of_bound hP hC hM (h₄.trans hN) fun L _ _ i Ω l χ u w α β hPos22 hχ hα hu hw => ?_
-  have ha : CongruentModLattice M (torsion_of_smooth_case M l) 0 := reduces_to_zero_iff.2 ⟨l, rfl⟩
+  have ha : CongruentModLattice M (scaledShiftPoint M l) 0 := reduces_to_zero_iff.2 ⟨l, rfl⟩
   obtain ⟨S, _, δ, card, mod, all⟩ := exists_finite_transformation_representatives hP hM h₂ hN ha χ
   have red : ∀ Ω, CellAssignment Ω → ∃ s ξ, periodMatrixOfCoords M ξ ∈ F ∧ ∃ c : ℂ, c ≠ 0 ∧
-      thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ (jets Ω) = c • thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ ((δ s).transformedJets (periodMatrixOfCoords M ξ)) := fun Ω hPos22 => by
+      thetaExpressionValue2 N M (scaledShiftPoint M l) χ (jets Ω) = c • thetaExpressionValue2 N M (scaledShiftPoint M l) χ ((δ s).transformedJets (periodMatrixOfCoords M ξ)) := fun Ω hPos22 => by
     obtain ⟨Ω', hF, st⟩ := h.reduce Ω hPos22
     obtain ⟨γ, h₁, h₃⟩ := hA g Ω Ω' hPos22 st
     obtain ⟨s, hs⟩ := all γ h₁
     obtain ⟨ξ, rfl⟩ := exists_period_coords_of_is_symm hM (h.siegelProof _ hF).1
     exact ⟨s, ξ, hF, hs _ (h.siegelProof _ hF) ▸ h₃.exists_ne_zero_stageSlot_eq_smul hP hPos22 (h.siegelProof _ hF)⟩
   have back : ∀ s Ω', CellAssignment Ω' → ∃ Ω, CellAssignment Ω ∧ ∃ c : ℂ, c ≠ 0 ∧
-      thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ ((δ s).transformedJets Ω') = c • thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ (jets Ω) := fun s Ω' h' => by
+      thetaExpressionValue2 N M (scaledShiftPoint M l) χ ((δ s).transformedJets Ω') = c • thetaExpressionValue2 N M (scaledShiftPoint M l) χ (jets Ω) := fun s Ω' h' => by
     obtain ⟨Ω, h₁, h₃⟩ := (mod s).2 Ω' h'
-    obtain ⟨c, hc, e⟩ := h₃.exists_ne_zero_stageSlot_eq_smul (N := N) (a := torsion_of_smooth_case M l) (χ := χ) hP h₁ h'
+    obtain ⟨c, hc, e⟩ := h₃.exists_ne_zero_stageSlot_eq_smul (N := N) (a := scaledShiftPoint M l) (χ := χ) hP h₁ h'
     exact ⟨Ω, h₁, c⁻¹, inv_ne_zero hc, by rw [e, inv_smul_smul₀ hc]⟩
   let X : System (Sym2 (Fin g)) (ThetaCoordinateIndex g N M) S (combinedCoordinateBound g M R) :=
     { domain := {ξ | CellAssignment (periodMatrixOfCoords M ξ)}
       reduced := {ξ | periodMatrixOfCoords M ξ ∈ F}
-      value := fun s ξ => thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ ((δ s).transformedJets (periodMatrixOfCoords M ξ))
+      value := fun s ξ => thetaExpressionValue2 N M (scaledShiftPoint M l) χ ((δ s).transformedJets (periodMatrixOfCoords M ξ))
       pos := by unfold combinedCoordinateBound; positivity
       hCard19 := by
         rw [Sym2.card, Fintype.card_fin]
@@ -56,7 +56,7 @@ theorem ThetaReductionDomain.height_comparison_of_reduction_domain (hP : ThetaJe
       conjugate := fun s s' ξ hξ => by
         obtain ⟨Ω, h₁, c, hc, e⟩ := back s _ hξ
         obtain ⟨Ω', h₃, h₅⟩ := (mod s').1 Ω h₁
-        obtain ⟨d, hd, e'⟩ := h₅.exists_ne_zero_stageSlot_eq_smul (N := N) (a := torsion_of_smooth_case M l) (χ := χ) hP h₁ h₃
+        obtain ⟨d, hd, e'⟩ := h₅.exists_ne_zero_stageSlot_eq_smul (N := N) (a := scaledShiftPoint M l) (χ := χ) hP h₁ h₃
         obtain ⟨compositeMap, rfl⟩ := exists_period_coords_of_is_symm hM h₃.1
         exact ⟨compositeMap, h₃, c * d, mul_ne_zero hc hd, by rw [e, e', smul_smul]⟩
       reduce := fun s ξ hξ => by
@@ -67,7 +67,7 @@ theorem ThetaReductionDomain.height_comparison_of_reduction_domain (hP : ThetaJe
         have k := (h.hReduced17 _ hξ).shift hR (B := combinedCoordinateBound g M R) (by unfold combinedCoordinateBound; omega) ht
         refine ⟨k.isSiegel_of_lowerBound (by positivity), fun s => (norm_transformed_stageSlot_le hB hM hR k).trans ?_⟩
         refine (le_mul_of_one_le_right (Nat.cast_nonneg _)
-          (h.one_le_scaled_stageSlot_norm (a := torsion_of_smooth_case M l) (χ := χ) (γ := δ s) hP hM h₂ hN hξ)).trans ?_
+          (h.one_le_scaled_stageSlot_norm (a := scaledShiftPoint M l) (χ := χ) (γ := δ s) hP hM h₂ hN hξ)).trans ?_
         rw [← mul_assoc, mul_comm (thetaValueBound g M R : ℝ)]
         refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
         exact_mod_cast show 2 ^ coordinateHeightExponent g * thetaValueBound g M R ≤ combinedCoordinateBound g M R by unfold combinedCoordinateBound; omega }
@@ -84,14 +84,14 @@ theorem ThetaReductionDomain.height_comparison_of_reduction_domain (hP : ThetaJe
   · have line : DifferentiableAt ℂ (fun t : ℂ => ξ + t • v) 0 := by fun_prop
     have hEventuallyAlongLine : ∀ᶠ t : ℂ in 𝓝 0, CellAssignment (periodMatrixOfCoords M (ξ + t • v)) :=
       line.continuousAt.eventually (isOpen_siegel_coords2.mem_nhds (by simpa using h.siegelProof _ hξ))
-    refine eq_zero_of_period_matrix_eq_zero hM (h.eq_zero_of_product_deriv_proportional (a := torsion_of_smooth_case M l) (χ := χ) (γ := δ s) (c := c)
+    refine eq_zero_of_period_matrix_eq_zero hM (h.eq_zero_of_product_deriv_proportional (a := scaledShiftPoint M l) (χ := χ) (γ := δ s) (c := c)
       hP hM h₂ hN hξ (period_matrix_is_symm v)
       (by simpa only [period_matrix_add_smul] using hEventuallyAlongLine) (fun b => ?_)
       (h.stageSlot_wronskian_ne_zero hP hA hC hM h₂ hN (h.siegelProof _ hξ)) fun j => by simp only [← period_matrix_add_smul]; exact hd j)
     have hAtBasePoint := (hE g M b none).choose_spec.1.analytic_on_nhd isOpen_siegel_coords2 _ hEventuallyAlongLine.self_of_nhds
     refine (hAtBasePoint.differentiableAt.comp 0 line).congr_of_eventuallyEq (hEventuallyAlongLine.mono fun t ht => ?_)
     simp only [← period_matrix_add_smul, Function.comp_apply, Option.elim, one_mul, (hP g _ ht _).1]
-  · obtain ⟨r, hr⟩ := h.exists_im_trace_bound_of_ratio (a := torsion_of_smooth_case M l) (γ := δ s) hP hB hR hM h₂ hN hχ hε
+  · obtain ⟨r, hr⟩ := h.exists_im_trace_bound_of_ratio (a := scaledShiftPoint M l) (γ := δ s) hP hB hR hM h₂ hN hχ hε
     obtain ⟨K, k₁, k₂, k₃⟩ := h.compact r
     exact ⟨_, is_compact_period_preimage hM k₁, fun ξ hξ => k₂ _ hξ,
       fun ξ hξ => h.stageSlot_wronskian_ne_zero hP hA hC hM h₂ hN (k₂ _ hξ), fun ξ hξ k => k₃ _ hξ (hr _ hξ b k)⟩

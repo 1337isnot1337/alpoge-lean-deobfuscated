@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 
 theorem haLower2 : UpperHalfPlaneComparisonReduction := by
@@ -44,7 +44,7 @@ theorem haLower2 : UpperHalfPlaneComparisonReduction := by
     rw [Complex.normSq_apply] at ht'
     simp only [sub_im, mul_im, conj_re, conj_im, sub_re, one_re, mul_re, one_im]
     nlinarith
-  have hCompAdm : SubmoduleReindexing.bounded_descent_of_flatness ⟨0, 1, β ∘ φ⟩ := ⟨one_pos, han.comp
+  have hCompAdm : SubmoduleReindexing.IsAnalyticDisc ⟨0, 1, β ∘ φ⟩ := ⟨one_pos, han.comp
     ((analyticOnNhd_const.sub (analyticOnNhd_const.mul analyticOnNhd_id)).div
       (analyticOnNhd_const.sub analyticOnNhd_id) h1) hφ, fun t ht => hm (hφ t ht)⟩
   have hp : 0 < ‖u - (starRingEnd ℂ) u₀‖ := norm_pos_iff.2 (hSubConjNe u hu')

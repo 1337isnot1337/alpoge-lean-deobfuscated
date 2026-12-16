@@ -52,7 +52,7 @@ theorem boundedStepPoints {G A : Type} [Group G] {X : Set A} {a : G → A → A}
   exact le_of_eq_of_le (by ring) h3
 theorem hasSum_apply_of_summable_bound {D : Datum2} (c : FunctionalTranscendence.ThetaCoordinateChange D) {ι : Type} {F : ι → Vec2 D.n ℝ → ℂ} (h : ∀ i, D.IsHolomorphicAtIdentity (F i)) {u : ι → ℝ} (hu : Summable u) {q : ℕ}
     (b : ∀ i, 0 ≤ u i ∧ ∀ y ∈ D.X, ‖F i y‖ ≤ u i * (1 + ‖y‖) ^ q) {y} (hy : y ∈ D.X) {v} (e : D.pm D.y₀ *ᵥ v = v) :
-    HasSum (fun i => W.posDef_succ_smul_sub_of_form_le D v (F i) y) (W.posDef_succ_smul_sub_of_form_le D v (fun y => ∑' i, F i y) y) := by
+    HasSum (fun i => W.directionalDeriv D v (F i) y) (W.directionalDeriv D v (fun y => ∑' i, F i y) y) := by
   obtain ⟨w, rfl⟩ : ∃ w, c.B *ᵥ w = v := e ▸ FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c L.cayley_param_bijection L.lie_domain_chart_structure v
   obtain ⟨r, hRadiusCondition, s, K, k1_2, hApproxBound, hApproxSpec⟩ := EntrywiseAnalyticAt.P.controlled_approx_of_same_point c (c.bij.2 y hy).1
   obtain ⟨R, hR⟩ := hApproxBound.isBounded.exists_norm_le

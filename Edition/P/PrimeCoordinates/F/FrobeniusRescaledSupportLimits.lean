@@ -83,11 +83,11 @@ theorem rescaled_generated_satisfies_condition (f : ℕ) : ProjectiveFiltration.
     rw [ProjectiveFiltration.eval_smul_of_ne_zero, LocalModels.FrobeniusTheory.genericFiber_iterate_frobenius, generic_fiber_rescaled_generated, rescaledSupportFiber, smul_smul,
       mul_inv_cancel₀ (Λ.qpow_pos f).ne', one_smul, FrobeniusData.down_up2, SaturatedFiltration.genericFiber_generatedFiltration]
     simp
-  have H := Data2.supportFiltration_supports_score (scaledSupportData Λ N z f) Λ (N.image (Λ.exists_root_of_pow_eq f))
+  have H := Data2.supportFiltration_supports_score (scaledSupportData Λ N z f) Λ (N.image (Λ.onePointInverseIterate f))
       (fun v => Λ.Q f • component2 Λ f (z (Λ.up f v)))
-    (fun v => ((N.image (Λ.exists_root_of_pow_eq f)).equivFin.symm v : OnePoint K))
-    (fun v => ⟨fun hMemImage => ⟨(N.image (Λ.exists_root_of_pow_eq f)).equivFin ⟨v, hMemImage⟩, by simp⟩,
-      by rintro ⟨w, rfl⟩; exact ((N.image (Λ.exists_root_of_pow_eq f)).equivFin.symm w).2⟩)
+    (fun v => ((N.image (Λ.onePointInverseIterate f)).equivFin.symm v : OnePoint K))
+    (fun v => ⟨fun hMemImage => ⟨(N.image (Λ.onePointInverseIterate f)).equivFin ⟨v, hMemImage⟩, by simp⟩,
+      by rintro ⟨w, rfl⟩; exact ((N.image (Λ.onePointInverseIterate f)).equivFin.symm w).2⟩)
     (fun v => chartMatrix_mul_point_eq_zero _) (fun v => (smul_rvFiltration Λ f _).symm)
   rw [← hQSmulIterateEq] at H
   exact LocalModels.FrobeniusTheory.descend_filtration_condition f H
@@ -105,10 +105,10 @@ theorem eval_neg_point_eq_eval_point (c : SaturatedFiltration M) (s : OnePoint K
 
 omit [Infinite K] in
 theorem scaled_data_adapted_outside {s : OnePoint K} (hs : s ∉ N) (f : ℕ) :
-    (scaledSupportData Λ N z f).IsAdapted (kernelVector (chartMatrix (Λ.exists_root_of_pow_eq f s))) := by
+    (scaledSupportData Λ N z f).IsAdapted (kernelVector (chartMatrix (Λ.onePointInverseIterate f s))) := by
   classical
   refine ⟨kernelVector_chartMatrix_ne_zero _, fun v => ?_⟩
-  obtain ⟨w, hw, hwv⟩ := Finset.mem_image.1 ((N.image (Λ.exists_root_of_pow_eq f)).equivFin.symm v).2
+  obtain ⟨w, hw, hwv⟩ := Finset.mem_image.1 ((N.image (Λ.onePointInverseIterate f)).equivFin.symm v).2
   show chartMatrix _ 0 0 * _ + chartMatrix _ 0 1 * _ ≠ 0
   refine chartMatrix_kernel_ne_zero_of_ne ?_
   rw [← hwv]
@@ -120,7 +120,7 @@ theorem gram_div_le_local_pairing_generated (h2 : 2 ≤ N.card) {s : OnePoint K}
     pairing2 (map_mem2 Λ N z f) (c.generatedFiltration Λ f) / ξ ≤ ProjectiveFiltration.localPairing s (ξ⁻¹ • rescaledSupportFiber Λ N z s f) (c.generatedFiltration Λ f) := by
   classical
   have hQ : (0 : ℝ) < Λ.Q f := by exact_mod_cast Λ.qpow_pos f
-  have hcard : (N.image (Λ.exists_root_of_pow_eq f)).card = N.card :=
+  have hcard : (N.image (Λ.onePointInverseIterate f)).card = N.card :=
     Finset.card_image_of_injective _ (LocalModels.FrobeniusTheory.frobeniusRoot_injective f)
   have key := degree_div_le_eval (scaledSupportData Λ N z f) (by rw [hcard]; exact h2)
       (by rw [det_chartMatrix]; exact one_ne_zero)

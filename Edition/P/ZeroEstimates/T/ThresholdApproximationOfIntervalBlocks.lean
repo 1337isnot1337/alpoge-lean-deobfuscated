@@ -160,7 +160,7 @@ theorem interval_block_mem_unit_interval (j : ℕ) (lo hi : ℝ) (i : ℕ) (μ :
   split_ifs <;> norm_num
 
 theorem interval_block_approx_eq_clipped_sum (j : ℕ) (de e baseLeft baseRight upperLeft upperRight lowerLeft lL : ℝ) (i : ℕ) (μ : ℝ) :
-    intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ = sq_le_sq_add (4 * (ThresholdIteration.thresholdIterate (thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j))
+    intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ = clippedExcess (4 * (ThresholdIteration.thresholdIterate (thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j))
       (20 / de * ThresholdIteration.thresholdIterate (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) (20 / de * ThresholdIteration.thresholdIterate (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) := rfl
 
 theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 < lo) (hlh : lo < hi) (hde : 0 < de) (hPrimeFactorsEq : de ≤ 1 / 10)

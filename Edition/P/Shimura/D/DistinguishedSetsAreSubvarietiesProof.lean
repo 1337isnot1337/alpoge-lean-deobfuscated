@@ -31,7 +31,7 @@ theorem hcLe2 (idealUnit : domainAutomorphismProperties) (fx : polynomialFrameEx
 variable (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (anchor : AnalyticUniformizationInputs) (d : FormCharacterization) (t : frameTransportUnderBasisChange) (lc : LocalFinitenessOfTranslates) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) (idealUnit : domainAutomorphismProperties) (gp : compatibleLevelsExist)
   (down2 : ThetaHeightBoundOfGeneratingSet) (fx : polynomialFrameExists) (im : linearPeriodDecomposition)
 include a y anchor d t lc quadratic_limit_of_bounded_defect al idealUnit gp down2 fx im
-theorem selectByKeyOrder (h₀ : μ₀ ∈ periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {l x} (hProd5 : TorsionMatrixCompatibility l x) (s : A ⊆ hermitianDomain2 D μ₀) (eA : scheme_bound_of_auxiliary_inputs l x = e.σ '' A) :
+theorem selectByKeyOrder (h₀ : μ₀ ∈ periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {l x} (hProd5 : TorsionMatrixCompatibility l x) (s : A ⊆ hermitianDomain2 D μ₀) (eA : pairedLocus l x = e.σ '' A) :
     ∃ (Γ : _) (G : FunctionalTranscendence.ActionDatum) (ν : FunctionalTranscendence.Point3 G → _), AnalyticCoverData D μ₀ Γ A (weightZeroFrameFunctions D μ₀) ν := by
   obtain ⟨M₀, M0, h⟩ := MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (gp n D μ₀ h₀ g r B 𝔲 e))
     (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.stabilizer2 g) (level_locus_subvariety_and_dim a d quadratic_limit_of_bounded_defect al g)))
@@ -102,7 +102,7 @@ theorem selectByKeyOrder (h₀ : μ₀ ∈ periodPoints2 D) (e : CoordinateRankE
     exact (g1 μ F z (hStateNeZero μ m)).trans (f2 μ F z).symm
   · obtain ⟨C, h⟩ := (hImage _ G Φ π 𝒰 U (image_mono s) hGSpec c0 o).2 β xl
     exact ⟨C, fun u u1 hLeMul3 => (congrArg (fun z => ‖φ z‖) (hOmegaMem _ (xl.2.1 (show 0 < u.im from one_pos.trans_le hLeMul3))).2).trans_le (h u u1 hLeMul3)⟩
-theorem distinguished_set_is_subvariety (hOrderAux : formClosureAndSeparation) (h₀ : μ₀ ∈ periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {l x} (hProd5 : TorsionMatrixCompatibility l x) (s : A ⊆ hermitianDomain2 D μ₀) (eA : scheme_bound_of_auxiliary_inputs l x = e.σ '' A)
+theorem distinguished_set_is_subvariety (hOrderAux : formClosureAndSeparation) (h₀ : μ₀ ∈ periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {l x} (hProd5 : TorsionMatrixCompatibility l x) (s : A ⊆ hermitianDomain2 D μ₀) (eA : pairedLocus l x = e.σ '' A)
     (ne : A.Nonempty) (us : IsUnipotentStable D A) {Γ} (ar : IsArithmeticSubgroup D μ₀ Γ) : Siegel2.F.Subvariety2 (hermitianDomain2 D μ₀) (forms2 D μ₀ Γ) (MixedShimura2.hull2 (Eqv D Γ) A) :=
   let ⟨_, _, _, k⟩ := selectByKeyOrder a y anchor d t lc quadratic_limit_of_bounded_defect al idealUnit gp down2 fx im h₀ e hProd5 s eA
   let ⟨q, σ, q0, d1, d2⟩ := down2 n D μ₀ h₀ g r B 𝔲 e

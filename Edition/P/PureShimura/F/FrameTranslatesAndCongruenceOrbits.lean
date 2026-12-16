@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.L Filter Topology PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel
 open Transfer4 (CoordDual digitIndex logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}
 
 section
@@ -23,7 +23,7 @@ theorem automorphism_of_two_frames (a : productCoeff s E 0 y) (b : productCoeff 
   obtain rfl : q = q' := ext_iff_mulVec.2 fun z => by
     rw [← h.e_mul_s_mul z, mulVec_mulVec (S *ᵥ z), mulVec_mulVec (S *ᵥ z)]; exact congrArg (· *ᵥ _) e
   exact ⟨c, d⟩
-theorem product_coeff_translate {d α} (a : productCoeff s E Z y) (k : IsBoundedIsogeny D D d α) (e : E' * criterion_of_coordinate_denominators α = E) : productCoeff s E' Z (translateWitt α y) :=
+theorem product_coeff_translate {d α} (a : productCoeff s E Z y) (k : IsBoundedIsogeny D D d α) (e : E' * ratMatrixToComplex α = E) : productCoeff s E' Z (translateWitt α y) :=
   productCoeff_exp_neg_mul_iff.1 (frame_isogeny_translate (productCoeff_exp_neg_mul_iff.2 a) k ((Matrix.mul_assoc _ _ _).trans (congrArg _ e)))
 theorem product_coeff_mul (a : productCoeff s E Z y) (b : Lie.isAutomorphismMatrix s.H.L q) (f : isWeightTriangular s.H s.μ q) : productCoeff s (q * E) (q *ᵥ Z) y := by
   have := frame_mul_automorphism (productCoeff_exp_neg_mul_iff.2 a) b f
@@ -74,7 +74,7 @@ theorem hUpper13 (pd : ProductDatumExists) (inducedMap : ProductCompatibility3) 
   obtain rfl := smul_right_injective _ (pow_ne_zero 1 (Nat.cast_ne_zero.2 fact_prime.ne_zero)) z
   subst e1
   have hPLeft := (p2 U h l).1 M k y E a
-  have hMulAssoc : h⁻¹ * E' * criterion_of_coordinate_denominators α = h⁻¹ * E := (Matrix.mul_assoc _ _ _).trans (congrArg _ e2)
+  have hMulAssoc : h⁻¹ * E' * ratMatrixToComplex α = h⁻¹ * E := (Matrix.mul_assoc _ _ _).trans (congrArg _ e2)
   have hCancel : h'⁻¹ * h * (h⁻¹ * E') = h'⁻¹ * E' := by
     rw [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 l.1)]
   have q := automorphism_of_two_frames (q := h'⁻¹ * h) (frame_isogeny_translate hPLeft b hMulAssoc) (by rw [hCancel]; exact (p2 U' h' l').1 M k' _ E' a')
@@ -106,7 +106,7 @@ theorem hUpper13 (pd : ProductDatumExists) (inducedMap : ProductCompatibility3) 
     (div_ne_zero hKappaPrime (pow_ne_zero _ (s2' a).1.2.1))))
 
 theorem diagonal_equalizer_stable (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (c2 : F.hTwoLeC) {U y} (o : D.TorsionMatrixCompatibility U y) {γ} (g : γ ∈ D.level2 3)
-    (e : act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y) : (∀ z ∈ D.lieCenter U, castMap2 γ *ᵥ z = z) ∧ ∀ a ∈ U, castMap2 γ *ᵥ a ∈ U := by
+    (e : act2 γ '' D.subspaceSlice U y = D.subspaceSlice U y) : (∀ z ∈ D.lieCenter U, castMap2 γ *ᵥ z = z) ∧ ∀ a ∈ U, castMap2 γ *ᵥ a ∈ U := by
   obtain ⟨V, l, t, w⟩ := (minLie D U y).1 o
   obtain ⟨adjointPairs, hkAddTwo⟩ := c2 D V y γ g t (w.symm ▸ e)
   refine ⟨fun z m => hkAddTwo z (mem_centralizer_iff2.2 fun x a => mem_centralizer_iff2.1 m x (l a)), fun z k => ?_⟩
@@ -144,8 +144,8 @@ theorem energy_valuation_consequence (energyBounds : F.SubvarietyBasicProperties
   have hCoreP : logT p 3 := ⟨three_pos, dvd_rfl, finiteness_branch_of_auxiliary_results h3⟩
   obtain ⟨T, hT⟩ := (finite_coset_representatives D (p ^ j) 3 three_pos).1
   obtain ⟨⟨β, Y⟩, r⟩ := exists_common_witness_of_finite ((T.finite_toSet.sep fun β => translateWitt β z ∈ D.X).biUnion fun β b => ((fieldInput2 D U y o).1 {translateWitt β z}
-    (Set.singleton_subset_iff.2 b.2) isCompact_singleton).image (Prod.mk β)) (fun M a => ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ β ∈ diagonalEqualizer D j M k,
-      z = translateWitt β x ∧ ∃ δ ∈ D.level2 3, β * (castMap2 δ * a.1) = 1 ∧ act2 δ⁻¹ '' D.scheme_bound_of_auxiliary_inputs U y = a.2) hCoreP fun M m => by
+    (Set.singleton_subset_iff.2 b.2) isCompact_singleton).image (Prod.mk β)) (fun M a => ∃ x ∈ D.subspaceSlice U y, ∃ β ∈ diagonalEqualizer D j M k,
+      z = translateWitt β x ∧ ∃ δ ∈ D.level2 3, β * (castMap2 δ * a.1) = 1 ∧ act2 δ⁻¹ '' D.subspaceSlice U y = a.2) hCoreP fun M m => by
     obtain ⟨x, a, β, b, rfl⟩ := h M m
     obtain ⟨β', b', δ, d, e⟩ := hT _ (admissible_inv b.1)
     have u : act2 δ⁻¹ x = translateWitt β' (translateWitt β x) := by
@@ -154,7 +154,7 @@ theorem energy_valuation_consequence (energyBounds : F.SubvarietyBasicProperties
     exact ⟨(β', _), Set.mem_biUnion (x := β') ⟨b', u ▸ EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms i a.1⟩ ⟨_, ⟨⟨_, i, rfl⟩, _, ⟨x, a, u⟩, rfl⟩, rfl⟩,
       x, a, β, b, rfl, δ, d, e ▸ admissible_mul_inv b.1, rfl⟩
   obtain ⟨M₀, -, m0, x, a, β₀, b, e, δ₀, d, u, v⟩ := r 3 hCoreP
-  have : ∀ M : ℕ, 0 < M → M.Coprime p → ∃ w ∈ D.level2 3, act2 w '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y ∧ ∃ β ∈ diagonalEqualizer D j M k, β * castMap2 w = β₀ :=
+  have : ∀ M : ℕ, 0 < M → M.Coprime p → ∃ w ∈ D.level2 3, act2 w '' D.subspaceSlice U y = D.subspaceSlice U y ∧ ∃ β ∈ diagonalEqualizer D j M k, β * castMap2 w = β₀ :=
     fun M m c => by
       obtain ⟨M', -, m', -, -, β₁, b', -, δ, d', u', v'⟩ := r (3 * M) ⟨by omega, dvd_mul_right _ _, hCoreP.2.2.mul_left c⟩
       refine ⟨δ * δ₀⁻¹, mul_mem d' (inv_mem d), ?_, β₁, equalizer_le ((dvd_mul_left _ _).trans m') b',

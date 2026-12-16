@@ -30,24 +30,24 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 set_option maxHeartbeats 800000 in
 theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.PerturbationDistanceBound L) : ∃ c : ℕ, ∀ (w : ZeroEstimates.Field.Quantitative2.Setup2 L) (sc sc' : InfiniteDepthScaling)
-    (g : ExtendedGridPoint) (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+    (g : ExtendedGridPoint) (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc'.n G.n τ₀ τ₁ (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc'.T))) (G₀ e₀ ε₀ : ℝ),
     G.AdmissibleScale w c sc' g p₀ τ₀ τ₁ G₀ e₀ ε₀ →
     sc'.T = sc.T ^ 20 → sc.T ^ 8 ≤ (G.N : ℝ) → (G.N : ℝ) ≤ 2 * sc.T ^ 8 → sc.T ^ 20 ≤ g.β →
     sc'.e ≤ (sc'.T ^ 2)⁻¹ → 0 < G.n →
     (Fintype.card w.D : ℝ) * Real.log (G.M 0 : ℝ) ≤ sc.T →
-    ∀ (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.modulus_eq_step_mul_succ2 k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
+    ∀ (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.stepModulus k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
       (stepFamily2 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.M k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀),
-    (∀ r k τ' (X : SampleDomain → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)), Uniform2 X → norm2 ((shiftedFamily4 r k τ').Y X) ≤ 2 * √sc.T) →
+    (∀ r k τ' (X : SampleDomain → ResidueVector w.D (G.stepModulus k)), Uniform2 X → norm2 ((shiftedFamily4 r k τ').Y X) ≤ 2 * √sc.T) →
     ∀ (N₀ : ℕ) [NeZero N₀], Nat.Coprime N₀ (G.q₀ : ℕ) → (Fintype.card w.D : ℝ) * Real.log (N₀ : ℝ) ≤ sc.T →
     (∃ A : ℝ, 0 ≤ A ∧ (Ideal.absNorm (Ideal.span {G.totalLift, (G.S : 𝓞 L)}) : ℝ) ≤ A ^ Fintype.card w.D ∧
       (G.N : ℝ) * w.supportedSet ^ 2 * A * N₀ * sc.T ^ 40 ≤ G.M 0) →
     ∀ κ : ℝ, 0 ≤ κ → 16 * (G.n : ℝ) * (Fintype.card w.D : ℝ) * κ * sc.T ≤ 1 →
     (∀ k, 0 < k → k < G.n → ∀ τ' : L ≃ₐ[ℚ] L,
-      -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o))
-        ((stepFamily2 (G.n - k) k τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M k) (G.hundred_le_lam k o))) →
-    pairing2 (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o))
-             (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) ≤
+      -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+        ((stepFamily2 (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.largeRecursionAtLevel k o))) →
+    pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.largeRecursionAtLevel 0 o))
+             (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 o)) ≤
       1 / (2 * sc.T) := by
   obtain ⟨c₁, hFirstConstant⟩ := dist_chain_affine_le_of_perturbation hR
   obtain ⟨c₂, hSecondConstant⟩ := dist_rename_affine_le_of_perturbation hR

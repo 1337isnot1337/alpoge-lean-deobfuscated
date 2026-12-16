@@ -10,13 +10,13 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 
 theorem reduction_chain_assembly (routing_lower_bound : GramDeterminantBounds) (zero_add_shift_eq_mixed_add_zero : growthProp) {𝒯 : Finset (Finset (LayeredIndex g M))} (lv : GradingRep g M 𝒯) {T : Finset (LayeredIndex g M)} (hT : T ∈ 𝒯)
     (hc : T.card = 4 ^ g) {c₀ : LayeredIndex g M} {β : ℂ → Point3 g} {B : ℝ} (hB : 1 ≤ B)
-    (h : ∀ᶠ t : ℝ in atTop, sym (β (t * I)) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (β (t * I))) c₀ ≠ 0 ∧
+    (h : ∀ᶠ t : ℝ in atTop, sym (β (t * I)) ∈ siegelProof g ∧ thetaConstantAtLevel M (sym (β (t * I))) c₀ ≠ 0 ∧
       (∀ c, ‖valueRatio M c₀ (sym (β (t * I))) c‖ ≤ B) ∧ ∃ x : ℂ, ‖x‖ ≤ B ∧ x * ∏ c ∈ T, valueRatio M c₀ (sym (β (t * I))) c = 1) :
     SourceCodeIndex β := by
   obtain ⟨c, C, -, H⟩ := zero_add_shift_eq_mixed_add_zero g M 𝒯 lv
@@ -24,10 +24,10 @@ theorem reduction_chain_assembly (routing_lower_bound : GramDeterminantBounds) (
   refine ⟨C * (1 + Real.log (B ^ 4 ^ g * B)), (h.mono fun t ⟨h1, h2, h3, x, h4, h5⟩ => ?_).frequently⟩
   obtain ⟨γ, -, -, e⟩ := H _ h1 T hT _ (Real.log_nonneg hp) (by
     generalize sym (β (t * I)) = τ at *
-    have a1 : ‖bound_of_combined_polynomial_families M τ‖ ≤ B * ‖bound_of_combined_polynomial_families M τ c₀‖ := (pi_norm_le_iff_of_nonneg (by positivity)).2 fun c => by
+    have a1 : ‖thetaConstantAtLevel M τ‖ ≤ B * ‖thetaConstantAtLevel M τ c₀‖ := (pi_norm_le_iff_of_nonneg (by positivity)).2 fun c => by
       have := h3 c
       rwa [valueRatio, norm_div, div_le_iff₀ (norm_pos_iff.2 h2)] at this
-    have a2 : ‖bound_of_combined_polynomial_families M τ c₀‖ ^ 4 ^ g ≤ B * ‖ratIndicator M T τ‖ := by
+    have a2 : ‖thetaConstantAtLevel M τ c₀‖ ^ 4 ^ g ≤ B * ‖ratIndicator M T τ‖ := by
       simp only [valueRatio, Finset.prod_div_distrib, Finset.prod_const, hc] at h5
       rw [← mul_div_assoc, div_eq_one_iff_eq (pow_ne_zero _ h2)] at h5
       rw [← norm_pow, ← h5, norm_mul]; exact mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
@@ -39,18 +39,18 @@ theorem reduction_chain_assembly (routing_lower_bound : GramDeterminantBounds) (
 theorem limit_theta_nonzero_and_ratio (canonical_height_bound_proof : jacobianIdentity) {𝒯 : Finset (Finset (LayeredIndex g M))} {c' : ℝ} (hBase46 : Base g M c' 𝒯) {c₀ : LayeredIndex g M}
     {β : ℂ → Point3 g} {b : Point3 g} (hb : HasTaggedMatrixLimit β b) {x : ℝ → LayeredIndex g M → ℂ} {a : LayeredIndex g M → ℂ}
     (hx : ∀ c, Tendsto (fun t => x t c) atTop (𝓝 (a c)))
-    (h : ∀ᶠ t : ℝ in atTop, bound_of_combined_polynomial_families M (sym (β (t * I))) c₀ ≠ 0 ∧ ∀ c, x t c = valueRatio M c₀ (sym (β (t * I))) c) :
-    bound_of_combined_polynomial_families M (sym b) c₀ ≠ 0 ∧ ∀ c, bound_of_combined_polynomial_families M (sym b) c = bound_of_combined_polynomial_families M (sym b) c₀ * a c := by
-  have h1 : ∀ c, bound_of_combined_polynomial_families M (sym b) c = bound_of_combined_polynomial_families M (sym b) c₀ * a c := fun c =>
+    (h : ∀ᶠ t : ℝ in atTop, thetaConstantAtLevel M (sym (β (t * I))) c₀ ≠ 0 ∧ ∀ c, x t c = valueRatio M c₀ (sym (β (t * I))) c) :
+    thetaConstantAtLevel M (sym b) c₀ ≠ 0 ∧ ∀ c, thetaConstantAtLevel M (sym b) c = thetaConstantAtLevel M (sym b) c₀ * a c := by
+  have h1 : ∀ c, thetaConstantAtLevel M (sym b) c = thetaConstantAtLevel M (sym b) c₀ * a c := fun c =>
     tendsto_nhds_unique_of_eventuallyEq (tendsto_theta_along_imag canonical_height_bound_proof hb _) ((tendsto_theta_along_imag canonical_height_bound_proof hb _).mul (hx c)) (h.mono fun t ht => by
-      change bound_of_combined_polynomial_families M _ c = bound_of_combined_polynomial_families M _ c₀ * x t c
+      change thetaConstantAtLevel M _ c = thetaConstantAtLevel M _ c₀ * x t c
       rw [ht.2, valueRatio, mul_div_cancel₀ _ ht.1])
   refine ⟨fun h0 => ?_, h1⟩
   obtain ⟨T, hT, e⟩ := hBase46.ratIndicator _ hb.1
   obtain ⟨i, hi⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hBase46.card T hT]; positivity)
   exact Finset.prod_ne_zero_iff.1 e i hi (by rw [h1, h0, zero_mul])
 theorem exists_level_element_of_proportional (routing_lower_bound : GramDeterminantBounds) {𝒯 : Finset (Finset (LayeredIndex g M))} {c' : ℝ} (hBase46 : Base g M c' 𝒯) {τ τ' : CoordinateFamily g}
-    (h : τ ∈ siegelProof g) (h' : τ' ∈ siegelProof g) (e : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ')) :
+    (h : τ ∈ siegelProof g) (h' : τ' ∈ siegelProof g) (e : NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M τ')) :
     ∃ κ ∈ diagonal_equalizer_stable g M, CongruentMod (2 * M) κ.1 1 ∧ τ' = act2 κ.1 τ := by
   obtain ⟨γ, hγ, e⟩ := hBase46.sep _ h _ h' e
   rcases hBase46.hLiftCongr γ hγ with c | c
@@ -69,7 +69,7 @@ theorem ultralimitFiltration (routing_lower_bound : GramDeterminantBounds) (H : 
   have hξ : ∀ i, ξ i ∈ integralClosureSubring T := fun i => mem_closure_of_nat_mul_mem D.mod.pos (D.mod.hs i).1
   choose a ha using fun j => exists_limit_along_imag_axis pu ((monoElt g M m n lv L I c₀ T ξ Y J 𝒮 Γ ρ r y _ D.mod.basis hξ C (P.monoElt i)).1 j)
   have z0 : a I.z = 0 := tendsto_nhds_unique (ha _) (tendsto_zero_of_pos_growth hz hs)
-  have pt : ∀ᶠ x : ℝ in atTop, FieldInequalityAt I c₀ (zilber_pink_main (β i (x * Complex.I))) (special_closure_of_analytic_curve (β i (x * Complex.I))) (β i (x * Complex.I)).2 ∧
+  have pt : ∀ᶠ x : ℝ in atTop, FieldInequalityAt I c₀ (zilber_pink_main (β i (x * Complex.I))) (symTrueBlock (β i (x * Complex.I))) (β i (x * Complex.I)).2 ∧
       Is I X (β i (x * Complex.I)).2 t := (tendsto_mul_I.eventually eventually_mem_upperHalfPlane_comap_im).mono fun x hx => by
     obtain ⟨a1, φ, -, a2⟩ := C.periodPoints2 _ ((P.monoElt i).2 _ hx)
     exact ⟨a1, (funext a2 : (β i (x * Complex.I)).2 = _) ▸ isTagged_map φ hξ D.ty⟩

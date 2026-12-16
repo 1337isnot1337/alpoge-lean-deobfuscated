@@ -118,10 +118,10 @@ theorem largeRec_determined (L : LevelData) (hnNonneg : 0 < L.n) (j : ℕ) :
   | zero => simp [largeRec, lift2, hDataZ]
   | succ j ih => simp only [largeRec, lift2, hX (L.n - (j + 1)) (by omega), ih]
 
-theorem digitValue_range (L : LevelData) (hnNonneg : 0 < L.n) (x : SampleDomain) : 0 ≤ L.hundred_le_lam 0 x ∧ L.hundred_le_lam 0 x < L.M 0 := by
+theorem digitValue_range (L : LevelData) (hnNonneg : 0 < L.n) (x : SampleDomain) : 0 ≤ L.largeRecursionAtLevel 0 x ∧ L.largeRecursionAtLevel 0 x < L.M 0 := by
   obtain ⟨m, hm⟩ : ∃ m, L.n = m + 1 := ⟨L.n - 1, by omega⟩
   have hM : L.M (L.n - (m + 1)) = L.M 0 := by rw [show L.n - (m + 1) = 0 by omega]
-  have e : L.hundred_le_lam 0 x = ((((lift2 (L.X (L.n - (m + 1))) x + (L.s : ℤ) * L.largeRec m x : ℤ) :
+  have e : L.largeRecursionAtLevel 0 x = ((((lift2 (L.X (L.n - (m + 1))) x + (L.s : ℤ) * L.largeRec m x : ℤ) :
       ZMod (L.M (L.n - (m + 1)))).val : ℕ) : ℤ) := by
     show L.largeRec (L.n - 0) x = _
     rw [show L.n - 0 = m + 1 by omega]
@@ -131,7 +131,7 @@ theorem digitValue_range (L : LevelData) (hnNonneg : 0 < L.n) (x : SampleDomain)
   exact_mod_cast ZMod.val_lt _
 
 theorem reduceInteger_val_eq (L : LevelData) (hnNonneg : 0 < L.n) (x : SampleDomain) :
-    ((project2 (L.M 0) (L.hundred_le_lam 0) x).val : ℤ) = L.hundred_le_lam 0 x := by
+    ((project2 (L.M 0) (L.largeRecursionAtLevel 0) x).val : ℤ) = L.largeRecursionAtLevel 0 x := by
   obtain ⟨h0, h1⟩ := L.digitValue_range hnNonneg x
   unfold project2
   rw [ZMod.val_intCast]
@@ -142,11 +142,11 @@ end LevelData
 namespace LevelData
 
 theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) {Lp : ℕ} (t : TowerConstants2 g Lp) (L : LevelData)
-    {G₀ e₀ ε₀ : ℝ} (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    {G₀ e₀ ε₀ : ℝ} (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (stepFamily2 : ∀ r k, w.RationalApproximantFamily sc.ω (L.M k) sc.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc.τ ε₀) {n' : ℕ} (hn : L.n ≤ n')
     (hk : n' ≤ 2 * L.b * L.n + L.b₀) (hnNonneg : 0 < L.n) (gc : ℕ → RenamingGroup)
     (localValues2 : ℕ → SampleDomain → ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - L.n)))
-    (hMismatchBound6 : ∀ j < L.N, prob (fun ω => rename2 (gc j) (fun ω => L.hundred_le_lam 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (localValues2 j) ω) ≤
+    (hMismatchBound6 : ∀ j < L.N, prob (fun ω => rename2 (gc j) (fun ω => L.largeRecursionAtLevel 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (localValues2 j) ω) ≤
       ((L.n : ℝ) + 2) / L.u)
     (hValuesLocal : ∀ j < L.N, Loc (localValues2 j))
     {distBound epsAux2 κ : ℝ} (hκ : 0 ≤ κ)
@@ -156,14 +156,14 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
       dist ((w.A.pl L.q₀).nu2 (g.β.toNNReal • (gc j • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)))
         ((w.A.pl L.q₀).nu2 (g.β.toNNReal • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) ≤ epsAux2)
     (hpos : ∀ k, 0 < k → k < L.n → -κ ≤ pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-      (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-      ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.hundred_le_lam k))))
+      (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+      ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.largeRecursionAtLevel k))))
     (hT : Real.log (((L.q₀ : ℕ) : ℝ) ^ (2 * L.b * L.n + L.b₀)) ≤ sc.T)
     (hu : ((L.n : ℝ) + 2) / L.u ≤ 1 / 2) :
     ∀ j < L.N,
       g.β * pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-          (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-          ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) -
+          (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+          ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.largeRecursionAtLevel 0))) -
         (g.β * (L.n * κ) + √sc.T * (distBound + epsAux2) +
           2 * entropyScale (((L.n : ℝ) + 2) / L.u) sc.T * g.β * norm2 (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) ≤
       (w.A.pl L.q₀).b (partitionValue w.A.toEquivariantModel fun ω =>
@@ -172,8 +172,8 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
   intro j hj
   have hβ : ((g.β.toNNReal : ℝ≥0) : ℝ) = g.β := Real.coe_toNNReal _ g.betaPos.le
   have hTwoLeQ : 2 ≤ (L.q₀ : ℕ) := L.q₀.2.two_le
-  have hloc : Loc (L.hundred_le_lam 0) := Loc.of_determined L.exists_uniform_multiplier_of_lifts.1 (L.largeRec_determined hnNonneg (L.n - 0))
-  have hV : Loc (fun ω => (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) :
+  have hloc : Loc (L.largeRecursionAtLevel 0) := Loc.of_determined L.exists_uniform_multiplier_of_lifts.1 (L.largeRec_determined hnNonneg (L.n - 0))
+  have hV : Loc (fun ω => (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) :
       ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) :=
     hloc.comp (fun z : ℤ => ((((z : ZMod (L.M 0))).val / (L.q₀ : ℕ) ^ n' : ℕ) :
       ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
@@ -181,7 +181,7 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
       ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) :=
     (hValuesLocal j hj).comp (fun y => (((y.val / (L.q₀ : ℕ) ^ (n' - L.n)) : ℕ) :
       ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-  have hτ : prob (fun ω => rename2 (gc j) (fun ω => (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) :
+  have hτ : prob (fun ω => rename2 (gc j) (fun ω => (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) :
       ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ω ≠
       (((localValues2 j ω).val / (L.q₀ : ℕ) ^ (n' - L.n) : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ≤
       ((L.n : ℝ) + 2) / L.u := by
@@ -191,7 +191,7 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
     simp only [rename2, Function.comp, lift2] at heq ⊢
     have ha := L.reduceInteger_val_eq hnNonneg ((gc j).1.symm ω)
     rw [← ha] at heq
-    have h1 : (project2 (L.M 0) (L.hundred_le_lam 0) ((gc j).1.symm ω)).val / (L.q₀ : ℕ) ^ L.n = (localValues2 j ω).val := by
+    have h1 : (project2 (L.M 0) (L.largeRecursionAtLevel 0) ((gc j).1.symm ω)).val / (L.q₀ : ℕ) ^ L.n = (localValues2 j ω).val := by
       exact_mod_cast heq
     congr 1
     rw [← Nat.add_sub_cancel' hn, pow_add, ← Nat.div_div_eq_div_mul, h1, Nat.add_sub_cancel' hn]
@@ -207,20 +207,20 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
       exact_mod_cast this
     nlinarith
   have hIndexJ : ((g.β.toNNReal : ℝ≥0) : ℝ) * pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-      (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-      ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) - g.β * (L.n * κ) ≤
+      (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+      ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.largeRecursionAtLevel 0))) - g.β * (L.n * κ) ≤
       pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-      (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+      (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
       (g.β.toNNReal • L.reducedCopySum w (fun r => (t.trunc r).toBoundedStep) stepFamily2) := by
     rw [MetricCone.inner_smul_right2, hβ]
     have hsum := sum_inner_le_inner_finset_box_sum (partitionValue w.A.toEquivariantModel fun ω =>
-      (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-      (Finset.range L.n) (fun k => (stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.hundred_le_lam k)))
+      (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+      (Finset.range L.n) (fun k => (stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.largeRecursionAtLevel k)))
     rw [← Finset.add_sum_erase _ _ (Finset.mem_range.2 hnNonneg)] at hsum
     have hc := Finset.card_nsmul_le_sum ((Finset.range L.n).erase 0)
       (fun k => pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-        (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-        ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.hundred_le_lam k)))) (-κ) (fun k hk => by
+        (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+        ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.largeRecursionAtLevel k)))) (-κ) (fun k hk => by
         obtain ⟨hKNeZero, hKMemRange⟩ := Finset.mem_erase.1 hk
         exact hpos k (Nat.pos_of_ne_zero hKNeZero) (Finset.mem_range.1 hKMemRange))
     have hcard : (((Finset.range L.n).erase 0).card : ℝ) ≤ L.n := by
@@ -228,10 +228,10 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
     rw [nsmul_eq_mul] at hc
     have hNegNKappaLeCard : -((L.n : ℝ) * κ) ≤ ((Finset.range L.n).erase 0).card * -κ := by nlinarith
     have hQuotientGram : pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-        (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-        ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) - L.n * κ ≤
+        (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+        ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.largeRecursionAtLevel 0))) - L.n * κ ≤
         pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-        (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+        (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
         (L.reducedCopySum w (fun r => (t.trunc r).toBoundedStep) stepFamily2) := by
       have := hsum
       simp only [Nat.sub_zero] at this
@@ -239,7 +239,7 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
     have := mul_le_mul_of_nonneg_left hQuotientGram g.betaPos.le
     linarith
   have key := gram_transfer_lower_bound w L.q₀ hV hY (gc j) (L.reducedCopySum w (fun r => (t.trunc r).toBoundedStep) stepFamily2)
-    (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) g.β.toNNReal hτ hu
+    (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.largeRecursionAtLevel 0))) g.β.toNNReal hτ hu
     hLogCardBound hIndexJ hEventually17 (hshift j hj)
   rw [hβ] at key
   linarith

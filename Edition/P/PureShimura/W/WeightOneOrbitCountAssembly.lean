@@ -34,7 +34,7 @@ theorem weight_one_orbit_count_core [PureShimuraBounds2.T.Sc] (de : PureShimura2
   have l1 : (1 : ℝ) ≤ l := pow_one (l : ℝ) ▸ integerLogHeight 1
   have hLPowNonneg : (0 : ℝ) ≤ l ^ β := by positivity
   obtain ⟨hb, be, -, hRowLast⟩ := d.rowSchedule
-  have K' : ∀ g ∈ ProductExpansionNormBounds L l, g ∈ smul_up_eq_self d.h' → g ∈ d.K' := fun g m f => ⟨m, mem_filtered_of_congruence_fixed (norm_nonneg _) m f⟩
+  have K' : ∀ g ∈ ProductExpansionNormBounds L l, g ∈ vecStabilizer d.h' → g ∈ d.K' := fun g m f => ⟨m, mem_filtered_of_congruence_fixed (norm_nonneg _) m f⟩
   have hXMem : ∀ j : ℕ, X (j * l ^ (firstConst * β + C * β)) ∈ d.P C := fun j => by
     obtain ⟨v1, v2, v3, hVSpec⟩ := exponent_mem_centralizers d (hX (j * l ^ (firstConst * β + C * β))).1 (by rw [mulVec_smul, hSmulFixed])
     have := hRest16 _ _ (C * β) (hX (j * l ^ (firstConst * β + C * β))).1 (mul_one ((l : ℝ) ^ (firstConst * β + C * β))⁻¹ ▸ bounded_smul2 (by

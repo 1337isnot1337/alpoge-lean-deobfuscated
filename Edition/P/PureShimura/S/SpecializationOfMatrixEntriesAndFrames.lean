@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.matrixSubring2.P
 open Matrix Finset Complex Filter Topology PureShimura2.L
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (mem_periodPoints_of_mem_domain)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {n N : ℕ} {c : FiniteCoords μ n} {y : Vec2 D.n ℝ} {ι κ κ' : Type}
@@ -75,8 +75,8 @@ theorem eq_of_specializations {a a' : μ.M} (h : ∀ y ∈ D.X, a ∈ μ.O y →
 theorem automorphism_unique_of_compatible {α : SquareMatrix D.n ℚ} {π π' : μ.M ≃ₐ[ℂ] μ.M} (p : μ.IsPullback2 α π) (p' : μ.IsPullback2 α π') (a : μ.M) : π a = π' a :=
   eq_of_specializations fun y m o => have o' := ((p' a).2 y m).1.2 (((p a).2 y m).1.1 o)
     ⟨o', (((p' a).2 y m).2 o').trans (((p a).2 y m).2 o).symm⟩
-theorem row_invariant_of_fixed_coords {α : SquareMatrix D.n ℚ} {π : μ.M ≃ₐ[ℂ] μ.M} (u : IsUnit (criterion_of_coordinate_denominators α).det) (p : μ.IsPullback2 α π) (h : ∀ b, π (c.t b) = c.t b)
-    (w : List (Fin n)) (b : Fin n) : (π ∘ c.row w b) ᵥ* (criterion_of_coordinate_denominators α).map complexScalarMap = c.row w b := by
+theorem row_invariant_of_fixed_coords {α : SquareMatrix D.n ℚ} {π : μ.M ≃ₐ[ℂ] μ.M} (u : IsUnit (ratMatrixToComplex α).det) (p : μ.IsPullback2 α π) (h : ∀ b, π (c.t b) = c.t b)
+    (w : List (Fin n)) (b : Fin n) : (π ∘ c.row w b) ᵥ* (ratMatrixToComplex α).map complexScalarMap = c.row w b := by
   have e : (pull c u p).δ = c.δ := funext fun j => Derivation.ext fun a => by
     rw [derivation_expand_in_frame c]
     simp [fun i => (congrArg ((pull c u p).δ j) (h i)).symm.trans ((pull c u p).dt j i)]
@@ -123,8 +123,8 @@ variable {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ψ 
 theorem iota_injective : Function.Injective T.ι := IsFractionRing.injective _ _
 theorem ext_iota (Φ : T.R ≃+* T.R) (f : T.R) : T.ext Φ (T.ι f) = T.ι (Φ f) := IsFractionRing.ringEquivOfRingEquiv_algebraMap _ _
 theorem homogeneous_algebraMap (c : AlgNumbers) : T.extendedDegree 0 (algebraMap AlgNumbers T.R c) := fun s x => by simp
-theorem z_mem_invariants (i : m.κ) : m.z i ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
-theorem isUnit_det_group_matrix (g : T.G) : IsUnit (criterion_of_coordinate_denominators (o.mat g)).det := isUnit_det_of_right_inverse (B := criterion_of_coordinate_denominators (o.mat g⁻¹))
+theorem z_mem_invariants (i : m.κ) : m.z i ∈ T.fixedPoints m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
+theorem isUnit_det_group_matrix (g : T.G) : IsUnit (ratMatrixToComplex (o.mat g)).det := isUnit_det_of_right_inverse (B := ratMatrixToComplex (o.mat g⁻¹))
   ((Matrix.map_mul (f := Rat.castHom ℂ)).symm.trans (by rw [← map_mul, mul_inv_cancel, map_one]; simp))
 theorem invariant_of_val {g : T.G} {π} (p : encodedChartWitness g π) (h : g ∈ m.Γ) {a z} (v : Val m.Γ x a z) : π a = a := by
   obtain ⟨j, f, f1, f', f2, -, -, z0, e, -⟩ := v

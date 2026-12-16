@@ -93,7 +93,7 @@ theorem map_dvd_of_roots_vanish {f : ℚ[X]} (s : f.Separable) {P : ℂ[X]} (h :
   · exact z ▸ dvd_zero _
   exact (IsAlgClosed.splits _).dvd_of_roots_le_roots (Polynomial.map_ne_zero s.ne_zero) ((Multiset.le_iff_subset (nodup_roots s.map)).2
     fun a m => (mem_roots z).2 (h a (mem_rootSet'.2 (mem_aroots'.1 m))))
-theorem norm_charpoly_root_le {P : ℚ[X]} (h : aeval δ P = 0) {a : ℂ} (m : a ∈ mem_roots_map_of_eval_eq_zero δ) : aeval a P = 0 :=
+theorem norm_charpoly_root_le {P : ℚ[X]} (h : aeval δ P = 0) {a : ℂ} (m : a ∈ minpolyRootSet δ) : aeval a P = 0 :=
   aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly.dvd ℚ δ h) (mem_rootSet.1 m).2
 
 end PureShimura2.hasTranslationInvariantSize.TorsionExponents

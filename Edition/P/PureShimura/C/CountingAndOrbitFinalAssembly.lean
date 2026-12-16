@@ -18,7 +18,7 @@ namespace PureShimura2.LatticeModel.Reduction16
 open Matrix Polynomial
 open L (harm)
 open Transfer4 (logT queryKey Lower2)
-open hasTranslationInvariantSize (mem_roots_map_of_eval_eq_zero roots_finite2)
+open hasTranslationInvariantSize (minpolyRootSet roots_finite2)
 variable {p n : ℕ} {δ : SquareMatrix n ℚ}
 variable (s : (minpoly ℚ δ).Separable)
 include s

@@ -12,12 +12,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.PeriodDomainPowers
 open PureShimura2 PureShimura2.L PureShimura2.normProduct.RealRootApproximation Matrix Submodule Set PureShimuraBounds2.AlgebraicHeight
-open PureShimura2.LT.A (criterion_of_coordinate_denominators)
+open PureShimura2.LT.A (ratVecToComplex)
 open PureShimuraBounds2.K.everyAtom (algebraic_height_properties kerFixedField bounded_integral_kernel complex_equivalence_extension)
 open PureShimuraBounds2.K (hcLe3 levelPowerOperator smallCols predicate_bound_of_prod_unit le_affineLineGrading_of_le aLeM)
 variable {F G : Sc} {R n m : ℕ} {U V : RationalSubspace n}
 
-theorem rat_cast_bounded {x : Vec2 n ℚ} (h : IsIrreducibleClosed R x) : IsIrreducibleClosed R (criterion_of_coordinate_denominators x) := fun i => height_bound_map (Rat.castHom ℂ) (h i)
+theorem rat_cast_bounded {x : Vec2 n ℚ} (h : IsIrreducibleClosed R x) : IsIrreducibleClosed R (ratVecToComplex x) := fun i => height_bound_map (Rat.castHom ℂ) (h i)
 theorem branchSelector {q : ℚ} (h : flagWeightsSatisfy R q) : ∃ a : ℤ, R.factorial * q = a ∧ |a| ≤ (R.factorial * R : ℕ) :=
   factorial_mul_rat_int ((algebraic_height_properties R q (height_bound_map (Rat.castHom ℂ) h)).2.2.2.2.2.2 q rfl)
 theorem toc (h : hasBoundedSpanningSet R U) : degreeBlock U ≤ span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x} :=
@@ -31,16 +31,16 @@ theorem factorial_mul_le : R.factorial * R ≤ F R := (le_affineLineGrading_of_l
 theorem hCombined3 : R * (R.factorial * R) ≤ F R := (le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R)
 variable (l : n ≤ R)
 include l
-theorem bounded_of_complex_forms {T : Set (Vec2 n ℂ)} (t : ∀ l ∈ T, IsIrreducibleClosed R l) (h : ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ criterion_of_coordinate_denominators x = 0) : hasBoundedSpanningSet (F R) U := by
+theorem bounded_of_complex_forms {T : Set (Vec2 n ℂ)} (t : ∀ l ∈ T, IsIrreducibleClosed R l) (h : ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ ratVecToComplex x = 0) : hasBoundedSpanningSet (F R) U := by
   refine (le_span_of_integral_closure fun x p i => (bounded_integral_kernel (Fin n) R T b ((Fintype.card_fin n).trans_le l) fun l p => has_bounded_coords_iff.2 (t l p)).1 x ((h x).1 p) i).trans
     (span_mono fun x p => ⟨(h x).2 p.1, fun i => alg_bound_mono ?_ (ack_le_ground g R (k := 1))⟩)
   obtain ⟨u, v⟩ := p.2 i
   rw [← Rat.coe_int_num_of_den_eq_one u] at v ⊢
   exact of_int_cast_abs_le (by exact_mod_cast v) ((b2 b).trans (le_ack_iterate2 1 R))
 theorem hasBoundedSpanningSet_of_bounded_equations {T : Set (Vec2 n ℚ)} (t : ∀ l ∈ T, IsIrreducibleClosed R l) (h : ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ x = 0) : hasBoundedSpanningSet (F R) U :=
-  bounded_of_complex_forms g b l (T := criterion_of_coordinate_denominators '' T) (forall_mem_image.2 fun l p => rat_cast_bounded (t l p)) fun x => by
+  bounded_of_complex_forms g b l (T := ratVecToComplex '' T) (forall_mem_image.2 fun l p => rat_cast_bounded (t l p)) fun x => by
     simp only [h, forall_mem_image, dot_product_rat_cast, Rat.cast_eq_zero]
-theorem cut2 (h : degreeBlock U ≤ span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x}) : ∃ T : Set (Vec2 n ℂ), (∀ l ∈ T, IsIrreducibleClosed (F R) l) ∧ ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ criterion_of_coordinate_denominators x = 0 := by
+theorem cut2 (h : degreeBlock U ≤ span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x}) : ∃ T : Set (Vec2 n ℂ), (∀ l ∈ T, IsIrreducibleClosed (F R) l) ∧ ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ ratVecToComplex x = 0 := by
   have := ((linear_systems_have_bounded_solutions g.le R (Fin n) {x ∈ degreeBlock U | IsIrreducibleClosed R x} (of fun x => x.1) 0 ⊤ b ((Fintype.card_fin n).trans_le l) (fun x => x.2.2)
     fun _ => bounded_zero3 (b2 b)).1 fun _ => ⟨trivial, fun _ => trivial⟩).1
   refine ⟨_, ?_, mem_iff_forall_dotProduct_eq_zero (fun _ => And.left) h ?_ fun l p => this l (funext fun s => p s.1 s.2)⟩
@@ -104,7 +104,7 @@ theorem denominator_bound_factorial {N} (d : D.PrimePowerOrbitLocalSpec U N) : D
   obtain ⟨z, p, -⟩ := (denominator_bound_iff d.1).1 d i
   have e := rankStructure k (fun _ => And.left) h i
   have c := (Fintype.card_fin _).trans_le s.2.1
-  have v : ∀ x : {x ∈ U | IsIrreducibleClosed R x}, IsIrreducibleClosed (F^[3] R) (criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ *ᵥ x)) := fun x =>
+  have v : ∀ x : {x ∈ U | IsIrreducibleClosed R x}, IsIrreducibleClosed (F^[3] R) (ratVecToComplex (killingMatrix2 D.L ℚ *ᵥ x)) := fun x =>
     rat_cast_bounded (vector_height_bound_mul_vec g (large_growth_iterate g s.1 2) (c.trans (up g R 0 2)) (matrix_height_bound_killing g s) (x.2.2.mono (up g R 0 2)))
   obtain ⟨w, a, o⟩ := (linear_systems_have_bounded_solutions g.le (F^[3] R) _ _ _ _ ⊤ (large_growth_iterate g s.1 3) (c.trans (up g R 0 3)) (by
     rintro (l | x); exacts [(t l l.2).mono (up g R 1 3), v x]) (by rintro (l | x); exacts [bounded_zero3 (b2 (large_growth_iterate g s.1 3)), v x i])).2 z ((e z).2 p)

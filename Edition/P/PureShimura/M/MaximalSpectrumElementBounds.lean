@@ -82,7 +82,7 @@ theorem exists_generic_spectrum_polynomial (binaryEncode : SpectrumCardAlgebraic
       (φ Q).totalDegree) (Finset.mem_range.2 (k.ge.trans (spectrum_ncard_le _)))), mt (e a Q).1 p.2,
       fun t n => not_le.1 fun l => n ((e t Q).2 ((h m ℂ _).1 l Q (s1 m p.1)))⟩
 
-def TaggedIndex (D : Datum2) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) (B : ℕ) : Prop := ∃ t, ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, LinearGroup.RationalSlTwoFrame D U t x ∧ |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B ∧
+def TaggedIndex (D : Datum2) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) (B : ℕ) : Prop := ∃ t, ∃ x ∈ D.subspaceSlice U y, LinearGroup.RationalSlTwoFrame D U t x ∧ |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B ∧
   (∀ b, ad D.L ℚ (matrixCentralizer t) *ᵥ b = 0 → b ∈ U) ∧ ∀ a ∈ U, spectrumCard (ad D.L ℂ (intCast_mulVec_eq a)) ≤ spectrumCard (ad D.L ℂ (intCast_mulVec_eq (matrixCentralizer t)))
 theorem eq_of_comp_equiv_symm_eq (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) {γ : IntGL D.n} (g : IsAut2 D.L D.y₀ γ) (o : D.TorsionMatrixCompatibility U y) {B : ℕ}
     (h : TaggedIndex D (U.map (castMap2 γ).mulVecLin) (act2 γ y) B) : TaggedIndex D U y B := by

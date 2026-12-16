@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Ackermann2
 open PureShimura2 Matrix MvPolynomial PureShimuraBounds2.B Setup6
-open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod NonzeroScalarProportional bound_of_combined_polynomial_families LayeredIndex)
+open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod NonzeroScalarProportional thetaConstantAtLevel LayeredIndex)
 open GrowthBounds (E)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
@@ -113,10 +113,10 @@ theorem torsion_transfer_of_domain_lifts (on : HermitianTransfer.HermitianPoints
   obtain ⟨st, -, -, nz, -⟩ := Siegel2.theta_level_group_properties g M' _ hDivPart.grading_rep
   obtain ⟨r, r1, ⟨ε⟩⟩ : ∃ r ≤ A 12 R, Nonempty (Fin r ≃ (Fin (2 * β) → LayeredIndex g M')) := ⟨_, by
     rw [Fintype.card_fun, Fintype.card_fin]; exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, ⟨(Fintype.equivFin _).symm⟩⟩
-  have cn : ∀ y i, 𝒥 y ^ β * ∏ l, bound_of_combined_polynomial_families M' (τ y) (ε (ε.symm fun _ => i) l) = hPowDiv2.totalVariationDistance D τ M' β (𝒥 ^ β) y i := fun y i => by
+  have cn : ∀ y i, 𝒥 y ^ β * ∏ l, thetaConstantAtLevel M' (τ y) (ε (ε.symm fun _ => i) l) = hPowDiv2.totalVariationDistance D τ M' β (𝒥 ^ β) y i := fun y i => by
     rw [ε.apply_symm_apply, Finset.prod_const, Finset.card_fin]; rfl
   have : A (3 + 7) R ≤ A 10 R := le_rfl
-  refine ⟨Λ ⊓ D.level2 M, inf_le_right, 2 * q * β, r, fun y i => 𝒥 y ^ β * ∏ l, bound_of_combined_polynomial_families M' (τ y) (ε i l), ⟨⟨hUProp.1, hUProp.2.1, ex.1 _ (hUProp.2.2.trans
+  refine ⟨Λ ⊓ D.level2 M, inf_le_right, 2 * q * β, r, fun y i => 𝒥 y ^ β * ∏ l, thetaConstantAtLevel M' (τ y) (ε i l), ⟨⟨hUProp.1, hUProp.2.1, ex.1 _ (hUProp.2.2.trans
     (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods))⟩, ex.1 _ (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods), fun B₁ l₁ y cm => ?_⟩, ⟨fun i => mem_coefficientSpace_iff2.2 ⟨?_, fun γ v y u => ?_⟩, by positivity, fun j f h => ?_⟩,
     fun x hx x' hx' ⟨t, t0, p⟩ => ?_⟩
   · obtain ⟨l₂, ex⟩ := ex.2 B₁ l₁
@@ -144,10 +144,10 @@ theorem torsion_transfer_of_domain_lifts (on : HermitianTransfer.HermitianPoints
     obtain ⟨s, -, e⟩ := (st δ).1 w _ (sg y u)
     have e2 := theta_char_transform hIdealProp sg hDivPart.grading_rep hThreeDvd ev hMulFst w t u e
     simp only [t.2 y u, e, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin]
-    linear_combination (∏ l, bound_of_combined_polynomial_families M' (τ y) (ε i l)) * e2
+    linear_combination (∏ l, thetaConstantAtLevel M' (τ y) (ε i l)) * e2
   · obtain ⟨C, k⟩ := explicit_reduction_assembly g M' _ hDivPart.grading_rep D _ τ B' q _ β _ hScaleChain hBPrimeProp (theta_character_pow hIdealProp β) (D.level2 3) 1 j f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 h)
     exact ⟨|C|, fun y u => (k y u).trans (mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (norm_nonneg _) ((pi_norm_le_iff_of_nonneg
-      (norm_nonneg _)).2 fun i => (congrArg _ (cn y i)).ge.trans (norm_le_pi_norm (fun i => 𝒥 y ^ β * ∏ l, bound_of_combined_polynomial_families M' (τ y) (ε i l)) _)) j)
+      (norm_nonneg _)).2 fun i => (congrArg _ (cn y i)).ge.trans (norm_le_pi_norm (fun i => 𝒥 y ^ β * ∏ l, thetaConstantAtLevel M' (τ y) (ε i l)) _)) j)
       (by positivity) (abs_nonneg C))⟩
   obtain ⟨δ, d, e⟩ := hDivPart.base.sep _ (sg x hx) _ (sg x' hx') (proportional_of_scaled_products (n := 2 * β) (by positivity) (div_ne_zero (mul_ne_zero t0 (hPowNe x hx))
     (hPowNe x' hx')) (nz _ (sg x hx)) (ε.surjective.forall.2 fun i => by

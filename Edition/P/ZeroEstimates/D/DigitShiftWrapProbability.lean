@@ -66,7 +66,7 @@ theorem measure_integer_lift_shift_ne_add_le {j k : ℕ} (hj : j < G.N) (hk : k 
   have hNondegXk : Uniform2 (G.X k) := hNondegFst
   have hXkIndepLift : Indep (G.X k) (fun ω => G.piSuffixProd k * lift2 b (G.modulus5 j ω)) := hind.mono (fun _ _ h => h) hF
   have hu : (0 : ℝ) < (G.u : ℝ) := Nat.cast_pos.mpr (pow_pos G.q₀.2.pos _)
-  have hN : (0 : ℝ) < (G.modulus_eq_step_mul_succ2 k : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne _))
+  have hN : (0 : ℝ) < (G.stepModulus k : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne _))
   have hc1 : 1 ≤ c := G.law.one_le
   have hCardDLeC : (Fintype.card D : ℝ) ≤ c := G.law.card_le
   have hc3 : 0 ≤ c ^ 3 := pow_nonneg (by linarith) 3
@@ -88,11 +88,11 @@ theorem measure_integer_lift_shift_ne_add_le {j k : ℕ} (hj : j < G.N) (hk : k 
       _ ≤ c ^ 3 * G.lowerScale ^ (G.n - k) * (G.topModulus : ℝ) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hPi hc3) hlt (Nat.cast_nonneg _)
             (mul_nonneg hc3 (pow_nonneg hLowerScaleNonneg _))
-  have hKu : c ^ 4 * G.lowerScale ^ (G.n - k) * (G.topModulus : ℝ) * (G.u : ℝ) ≤ (G.modulus_eq_step_mul_succ2 k : ℝ) := by
+  have hKu : c ^ 4 * G.lowerScale ^ (G.n - k) * (G.topModulus : ℝ) * (G.u : ℝ) ≤ (G.stepModulus k : ℝ) := by
     obtain ⟨m, hm⟩ : ∃ m, G.n - k = m + 1 := ⟨G.n - k - 1, by omega⟩
     have hm' : G.n - k - 1 = m := by omega
-    have hScaleCastEq : (G.modulus_eq_step_mul_succ2 k : ℝ) = (G.u : ℝ) * (G.s : ℝ) ^ m * (G.B₀ : ℝ) := by
-      simp only [ChainGluingData.modulus_eq_step_mul_succ2, ChainGluingData.u, ChainGluingData.s]
+    have hScaleCastEq : (G.stepModulus k : ℝ) = (G.u : ℝ) * (G.s : ℝ) ^ m * (G.B₀ : ℝ) := by
+      simp only [ChainGluingData.stepModulus, ChainGluingData.u, ChainGluingData.s]
       rw [hm']
       push_cast
       ring
@@ -126,7 +126,7 @@ theorem measure_integer_lift_shift_ne_add_le {j k : ℕ} (hj : j < G.N) (hk : k 
       ≤ c * (c ^ 3 * G.lowerScale ^ (G.n - k) * (G.topModulus : ℝ)) * (G.u : ℝ) :=
         mul_le_mul_of_nonneg_right (mul_le_mul hCardDLeC hfl (Nat.cast_nonneg _) (by linarith)) hu.le
     _ = c ^ 4 * G.lowerScale ^ (G.n - k) * (G.topModulus : ℝ) * (G.u : ℝ) := by ring
-    _ ≤ (G.modulus_eq_step_mul_succ2 k : ℝ) := hKu
-    _ = 1 * (G.modulus_eq_step_mul_succ2 k : ℝ) := by ring
+    _ ≤ (G.stepModulus k : ℝ) := hKu
+    _ = 1 * (G.stepModulus k : ℝ) := by ring
 
 end ZeroEstimates.Field.DisjointSwapHelpers

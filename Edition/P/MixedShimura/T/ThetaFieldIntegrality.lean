@@ -49,7 +49,7 @@ theorem abs_upper_coord_le {L : ℕ} {a : AuxVar2 (g + r)} (h : BoundedWittIndex
   obtain ⟨b, ⟨o, μ, h1, h2⟩, h3⟩ := h
   have : b (.inr (Fin.natAdd g j)) = μ ∨ b (.inr (Fin.natAdd g j)) = 0 := by
     have h := h2 j
-    have : mul_vec_eq_of_cm_fixed_torsion o j = 1 ∨ mul_vec_eq_of_cm_fixed_torsion o j = 0 := by
+    have : pairIndicator o j = 1 ∨ pairIndicator o j = 0 := by
       cases o with
       | none => exact .inr rfl
       | some p => exact ite_eq_or_eq _ _ _

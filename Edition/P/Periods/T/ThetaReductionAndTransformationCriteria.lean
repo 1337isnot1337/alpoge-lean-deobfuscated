@@ -16,7 +16,7 @@ variable {ν : Type} [Fintype ν] [DecidableEq ν]
 
 noncomputable def jetDeterminant (Ω : Matrix ν ν ℂ) (A : Option ν → V ν) : ℂ := (of fun i j => jets Ω (A i) j).det
 
-def CongruentModLattice (n : ℕ) (a a' : V ν) : Prop := ∃ l, a - a' = torsion_of_smooth_case n l
+def CongruentModLattice (n : ℕ) (a a' : V ν) : Prop := ∃ l, a - a' = scaledShiftPoint n l
 
 noncomputable def partialInversion (i : ν) (Ω : Matrix ν ν ℂ) : Matrix ν ν ℂ := of fun j k =>
   if j = i then (if k = i then -1 else Ω i k) / Ω i i else if k = i then Ω j i / Ω i i
@@ -33,7 +33,7 @@ structure ThetaCharTransformation (ν : Type) where
   reducesTo_map : ∀ n a a', CongruentModLattice n (map a) (map a') ↔ CongruentModLattice n a a'
   map_zero : CongruentModLattice 2 (map 0) 0
   norm_phase : ∀ a, ‖phase a‖ = 1
-  hPhasePow : ∀ M l, Even M → phase (torsion_of_smooth_case M l) ^ (4 * M) = 1
+  hPhasePow : ∀ M l, Even M → phase (scaledShiftPoint M l) ^ (4 * M) = 1
 
 def ThetaCharTransformation.AffineCompatible (γ : ThetaCharTransformation ν) (Ω Ω' : Matrix ν ν ℂ) : Prop := ∃ c : ℂ, c ≠ 0 ∧
   (∀ a, thetaChar Ω a = c * γ.phase a * thetaChar Ω' (γ.map a)) ∧ ∀ A, jetDeterminant Ω A ^ 4 =

@@ -38,8 +38,8 @@ theorem frame_chart_proof : FrameChartFromInputs := by
   have hk : 0 < M₀ * L₁ := Nat.mul_pos hAtlasBound hL1Pos
   obtain ⟨upLift, hL'⟩ := hGood15 (M * (M₀ * L₁)) (Nat.mul_pos hL.1 hk) ⟨M * L₁, by ring⟩
   let up : LayeredIndex g M → LayeredIndex g (M * (M₀ * L₁)) := fun c i => ⟨c i * (M₀ * L₁), Nat.mul_lt_mul_of_pos_right (c i).2 hk⟩
-  have hUpCompat : ∀ τ c, bound_of_combined_polynomial_families (M * (M₀ * L₁)) τ (up c) = bound_of_combined_polynomial_families M τ c := fun τ c => by
-    unfold bound_of_combined_polynomial_families
+  have hUpCompat : ∀ τ c, thetaConstantAtLevel (M * (M₀ * L₁)) τ (up c) = thetaConstantAtLevel M τ c := fun τ c => by
+    unfold thetaConstantAtLevel
     congr 1
     funext i
     have : ((M₀ * L₁ : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
@@ -55,15 +55,15 @@ theorem frame_chart_proof : FrameChartFromInputs := by
   have hxr : ∀ v p, U.x v (some (up (f p))) = valueRatio M c₀ (sym v) (f p) := fun v p => by
     rw [hx]
     simp only [thetaCoordinates3, Option.elim, valueRatio, hUpCompat]
-  have hmem : ∀ v ∈ U.Ω, v ∈ heightSubmodule g ∧ bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 := fun v h => by
+  have hmem : ∀ v ∈ U.Ω, v ∈ heightSubmodule g ∧ thetaConstantAtLevel M (sym v) c₀ ≠ 0 := fun v h => by
     rw [hOmega] at h
     exact ⟨h.1, hUpCompat _ _ ▸ h.2.1⟩
   have hv1 : v1 ∈ U.Ω := by
     rw [hOmega]
     exact ⟨hWitness, by rw [hUpCompat]; exact h0, hχ⟩
   simp only [hUpCompat] at hinv
-  obtain ⟨X, G, hF⟩ := hGeometricRealization g _ U _ 𝓜 hM v1 hv1 (fun v => (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ • W v)
-    (fun v => (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ ^ (2 * n)) n hn (fun i j => 𝓜.mul_mem hinv (hMSpec _ (hW i j)))
+  obtain ⟨X, G, hF⟩ := hGeometricRealization g _ U _ 𝓜 hM v1 hv1 (fun v => (thetaConstantAtLevel M (sym v) c₀)⁻¹ • W v)
+    (fun v => (thetaConstantAtLevel M (sym v) c₀)⁻¹ ^ (2 * n)) n hn (fun i j => 𝓜.mul_mem hinv (hMSpec _ (hW i j)))
     (𝓜.pow_mem hinv _) (by rw [det_smul]; exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero h0)) hWBound)
     (pow_ne_zero _ (inv_ne_zero h0)) (fun γ hγ => by
       have hγ' : γ ∈ diagonal_equalizer_stable g (M * (M₀ * L₁)) := hΓ ▸ hγ
@@ -73,10 +73,10 @@ theorem frame_chart_proof : FrameChartFromInputs := by
       refine ⟨ε, hε, fun v hWitness => ?_⟩
       obtain ⟨h1, h2⟩ := hmem v hWitness
       have h3 := (hmem _ (U.exists_stabilize_of_monotone γ hγ v hWitness).1).2
-      have h4 : bound_of_combined_polynomial_families M (sym v) c₀ • W (act5 γ v) =
-        (ε * bound_of_combined_polynomial_families M (sym (act5 γ v)) c₀) • (den γ.1 (sym v) * W v) := hl v h1
+      have h4 : thetaConstantAtLevel M (sym v) c₀ • W (act5 γ v) =
+        (ε * thetaConstantAtLevel M (sym (act5 γ v)) c₀) • (den γ.1 (sym v) * W v) := hl v h1
       constructor
-      · rw [show W (act5 γ v) = (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ • bound_of_combined_polynomial_families M (sym v) c₀ • W (act5 γ v) from
+      · rw [show W (act5 γ v) = (thetaConstantAtLevel M (sym v) c₀)⁻¹ • thetaConstantAtLevel M (sym v) c₀ • W (act5 γ v) from
           (inv_smul_smul₀ h2 _).symm, h4, Matrix.mul_smul, smul_smul, smul_smul, smul_smul]
         congr 1
         field_simp
@@ -88,8 +88,8 @@ theorem frame_chart_proof : FrameChartFromInputs := by
   obtain ⟨C, hC, -⟩ := hGeometricBound g _ U _ 𝓜 hM v1 hv1 (by simpa only [hxr] using hf) X G hF
   exact ⟨_, U, C, f, fun v h => (hmem v h).1, fun v p => by rw [hC]; exact hxr v p⟩
 
-theorem lower_left_trace_eq_pp {g : ℕ} (τ : CoordinateFamily g) : lower_left_trace_eq_zero τ = pp (evalSup τ) := by
-  unfold lower_left_trace_eq_zero pp
+theorem lower_left_trace_eq_pp {g : ℕ} (τ : CoordinateFamily g) : anticommutingSubmodule τ = pp (evalSup τ) := by
+  unfold anticommutingSubmodule pp
   rw [add_comm]
   rfl
 
@@ -118,19 +118,19 @@ theorem uniformization_proof : UniformizationFromInputs := by
   refine ⟨M₀, hAtlasBound, fun M hM hd τ c₀ ⟨hTau, hs, t1, hTauBound, hPowNeZero⟩ h0 => ?_⟩
   obtain ⟨𝒯, hL⟩ := hGood15 M hM hd
   have hz : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (projective_chart_result_of_embedding (τ t)) = τ t := fun t ht => (hSum8 g).1 _ (hs t ht)
-  have hH : ∀ t ∈ ball (0 : ℂ) 1, projective_chart_result_of_embedding (τ t) ∈ heightSubmodule g := fun t ht => by
+  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (upperTriangularCoords (τ t)) = τ t := fun t ht => (hSum8 g).1 _ (hs t ht)
+  have hH : ∀ t ∈ ball (0 : ℂ) 1, upperTriangularCoords (τ t) ∈ heightSubmodule g := fun t ht => by
     show sym _ ∈ siegelProof g
     rw [hsym t ht]
     exact hs t ht
-  have hChartEq : ∀ t ∈ ball (0 : ℂ) 1, imagPartMatrix (projective_chart_result_of_embedding (τ t)) = hcLe2 (τ t) := fun t ht => by
+  have hChartEq : ∀ t ∈ ball (0 : ℂ) 1, imagPartMatrix (upperTriangularCoords (τ t)) = hcLe2 (τ t) := fun t ht => by
     unfold imagPartMatrix
     rw [hsym t ht]
     rfl
-  have han : AnalyticOnNhd ℂ (fun t => projective_chart_result_of_embedding (τ t)) (ball 0 1) := fun t ht =>
+  have han : AnalyticOnNhd ℂ (fun t => upperTriangularCoords (τ t)) (ball 0 1) := fun t ht =>
     analyticAt_pi_iff.2 fun p => (hTau p.1).analyticOnNhd isOpen_ball t ht
-  obtain ⟨L, U, C, f, hU, hx⟩ := conn g M 𝒯 hL c₀ (projective_chart_result_of_embedding (τ 0)) (hH 0 hz) (by rw [hsym 0 hz]; exact h0 0 hz)
-  obtain ⟨𝔫, hNPos, hLieCond, hLieSpec, s, hind, hdim⟩ := analytic_arc_lie_bound g _ U (fun t => projective_chart_result_of_embedding (τ t)) C hU (han 0 hz) (fun h => by
+  obtain ⟨L, U, C, f, hU, hx⟩ := conn g M 𝒯 hL c₀ (upperTriangularCoords (τ 0)) (hH 0 hz) (by rw [hsym 0 hz]; exact h0 0 hz)
+  obtain ⟨𝔫, hNPos, hLieCond, hLieSpec, s, hind, hdim⟩ := analytic_arc_lie_bound g _ U (fun t => upperTriangularCoords (τ t)) C hU (han 0 hz) (fun h => by
     have := han.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const (convex_ball _ _).isPreconnected hz h hTauBound
     exact hPowNeZero (by rw [← hsym _ hTauBound, ← hsym _ hz]; exact congrArg sym this))
   have h3 := hDecomp g _ _ _ (convex_ball _ _).isPreconnected han hH 0 hz hLieCond (hStructure g 𝔫).1 hLieSpec
@@ -148,7 +148,7 @@ theorem uniformization_proof : UniformizationFromInputs := by
       · simp at hp
       · exact ⟨f p, fun u hu => by simp only [Sum.elim_inr, hx, hsym u hu]⟩)
     have h4 := Finset.card_filter_add_card_filter_not (s := s) fun i => i.isLeft
-    have h5 : pp (imagPartMatrix (projective_chart_result_of_embedding (τ 0))) = lower_left_trace_eq_zero (τ 0) := by rw [lower_left_trace_eq_pp, imagPartMatrix, hsym 0 hz]
+    have h5 : pp (imagPartMatrix (upperTriangularCoords (τ 0))) = anticommutingSubmodule (τ 0) := by rw [lower_left_trace_eq_pp, imagPartMatrix, hsym 0 hz]
     unfold hFinMod project2
     rw [← h5]
     beta_reduce at hdim

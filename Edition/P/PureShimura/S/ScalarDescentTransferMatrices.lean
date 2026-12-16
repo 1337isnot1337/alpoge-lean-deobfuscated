@@ -94,7 +94,7 @@ namespace SquareAdjoinWitness
 variable (V : SquareAdjoinWitness ε G ρ₀ a₀ η P s j ρ a) {A : SquareMatrix m₀ F} {c : SquareMatrix m ℚ}
 include V
 theorem hCommute16 (h : Commute A (hqMem3 F a₀)) : Commute A η := commute_of_mem_adjoin h (mem_adjoin_of_mem_adjoin_mul_self V.a2)
-theorem countable_algebraicClosure_rat {b : SquareMatrix m₀ ℚ} (h : a₀ * b = b * a₀) : Commute (hqMem3 F b) η := V.hCommute16 (Commute.map h.symm (paired_bounds_of_height_and_growth F))
+theorem countable_algebraicClosure_rat {b : SquareMatrix m₀ ℚ} (h : a₀ * b = b * a₀) : Commute (hqMem3 F b) η := V.hCommute16 (Commute.map h.symm (ratMatrixAlgHom F))
 theorem r' (x : Vec2 D.n ℚ) : (linearCombo2 F ρ₀ (G *ᵥ padicVal F x), ∑ k, x k • ρ k) ∈ UniformPowerComparison P := progression2.2 (by rw [ratMatrix_sum_smul_eq_repCombination]; exact ratio_scalar_descends (fun k => progression2.1 (V.r k)) _)
 theorem intertwine_rep_map (τ : F →+* ℝ) (x) : P.map τ * rhoCombination ρ x = rhoCombination ρ₀ (G.map τ *ᵥ x) * P.map τ :=
   ratio_scalar_descends (R := ℝ) (fun k => (embedding_intertwines τ (V.r k)).trans (by rw [map_ringHom_repCombination]; rfl)) x
@@ -200,13 +200,13 @@ theorem pair2 {σ : F →+* ℝ} (n : σ j < 0) {z} (hz : ∀ i, P.map (τ i) * 
       rw [transpose_smul, smul_mul_assoc, cast_transpose_mul_eq_neg_of_skew p.cm.2.2.1, mul_smul_comm, smul_neg]), irreducible_minpoly_of_isUnit_adjoin (V.scaleParameter p n).1 (V.scaleParameter p n).2, ?_, hzAdjoin, ω (s ^ 2 * j),
       (g.lieCenter _).2 ⟨_, rfl⟩, fun i => V.v.huSpec3 (V.r' _) (mul_le_pow_add5 V.A_comp_add (V.r i)) ?_, fun w m => ?_⟩, fun i => ⟨(nonsing_inv_mul_eq_one i).1, (nonsing_inv_mul_eq_one i).2.1, (nonsing_inv_mul_eq_one i).2.2.1,
       hIdem i, adjoin_eq_ev (he i) (he i) ((castMatrix_mul6 _ᵀ _).symm.trans ((congrArg _ (p.inv i).2.2.2.2.1).trans (castMatrix_mul6 _ _))),
-      V.v.stabilizer_proj_eq_of_cond_indep V.a (he i) ((Commute.map (hInvProp i) (paired_bounds_of_height_and_growth F)).smul_left s), fun x => ?_⟩, fun i y hy f => ?_,
+      V.v.stabilizer_proj_eq_of_cond_indep V.a (he i) ((Commute.map (hInvProp i) (ratMatrixAlgHom F)).smul_left s), fun x => ?_⟩, fun i y hy f => ?_,
     p.prop.imp fun q h => ⟨h.1, fun i y hy f v => V.boundedCoannihilator hτ p g he ht f₀ fun k => h.2 i _ (g.mem_hom_iff_intertwines _ h₀ h₁ hy) (fixed_by_involution_preserved _ (ht i) (f₀ i) f).2⟩,
     Nat.cast_injective ((trace_eq_rank_of_idempotent4 (hIdem 0)).symm.trans (rk.trans (trace_eq_rank_of_idempotent4 (hIdem 1)))), ?_, _, h₁, fun i => (nonsing_inv_mul_eq_one i).2.2.2, totalVariationDistance⟩
   · rw [show padicVal F _ = ad D.L F (Pi.single i 1) *ᵥ Pi.single k 1 by ext; simp [ad, padicVal, Pi.single_apply], mulVec_mulVec, g.l, ← mulVec_mulVec,
       repCombination_bracket p, mulVec_single_one, mulVec_single_one]; rfl
   · rw [coordForm, ← transpose_map, transpose_mul, transpose_mul, transpose_transpose, show (hqMem3 F backMap)ᵀ = -hqMem3 F backMap from
-      (congrArg (hqMem3 F) p.cm.1).trans (map_neg (paired_bounds_of_height_and_growth F) _), Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
+      (congrArg (hqMem3 F) p.cm.1).trans (map_neg (ratMatrixAlgHom F) _), Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
     exact Matrix.map_neg _ (map_neg _) _
   · rw [descended_form_mul_eq_sum hτ hz, coordForm_real_sum hτ, mul_sum, ← sum_add_distrib]
     exact sum_eq_zero fun i _ => by

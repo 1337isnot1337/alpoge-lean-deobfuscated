@@ -39,7 +39,7 @@ theorem proj_mul_eq_zero_of_range_le {s : Set ℤ} (h : endoRange f ≤ endoRang
   rw [← (endoRange_le_iff_mul_eq (G.setProj_idempotent s)).1 h, ← mul_assoc, IntegerGrading.prob, IntegerGrading.proj_mul_diagonal]
   simp [ha]
 
-theorem proj_mul_eq_zero_of_lowerTail {c a : ℤ} (h : endoRange f ≤ G.positive_part_diff_le_log_diff c) (ha : c ≤ a) : G.π a * f = 0 :=
+theorem proj_mul_eq_zero_of_lowerTail {c a : ℤ} (h : endoRange f ≤ G.lowerTail c) (ha : c ≤ a) : G.π a * f = 0 :=
   proj_mul_eq_zero_of_range_le G (h.trans (G.lowerTail_eq_range_setProj c).le) (by simpa using ha)
 
 theorem proj_mul_eq_zero_of_upperTail {c a : ℤ} (h : endoRange f ≤ G.upperTail c) (ha : a < c) : G.π a * f = 0 :=
@@ -59,7 +59,7 @@ theorem stab_diagonal_upperTail (φ : ℤ → K) (j : ℤ) : Stab (G.subst_compu
   split_ifs
   exacts [G.range_proj_le_upperTail (by omega), (endoRange_eq_bot_iff.2 rfl).trans_le bot_le]
 
-theorem reverse_lowerTail (i : ℤ) : G.reverseShift.positive_part_diff_le_log_diff i = G.upperTail (-i) :=
+theorem reverse_lowerTail (i : ℤ) : G.reverseShift.lowerTail i = G.upperTail (-i) :=
   le_antisymm (iSup₂_le fun l hl => G.range_proj_le_upperTail (by omega))
     (iSup₂_le fun l hl => le_iSup₂_of_le (-l - 1) (by omega) (by simp [IntegerGrading.reverseShift]))
 theorem reverse_proj (i : ℤ) : G.reverseShift.π (-i - 1) = G.π i :=
@@ -73,8 +73,8 @@ theorem dim_upperTail_sub_succ (i : ℤ) : FiniteRankModel.size2 (G.upperTail i)
       (by simp [IntegerGrading.setProj_mul_proj])]
   ring
 
-theorem exists_grading_with_upperTails {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.positive_part_diff_le_log_diff i)) :
-    ∃ G' : IntegerGrading M, (∀ i, G'.upperTail i = P i) ∧ ∀ i, G'.positive_part_diff_le_log_diff i = G.positive_part_diff_le_log_diff i := by
+theorem exists_grading_with_upperTails {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i)) :
+    ∃ G' : IntegerGrading M, (∀ i, G'.upperTail i = P i) ∧ ∀ i, G'.lowerTail i = G.lowerTail i := by
   have hDimEq : ∀ i, FiniteRankModel.size2 (P i) = FiniteRankModel.size2 (G.upperTail i) := fun i => by
     linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (c i), FiniteRankModel.dim_add_eq_mass_of_isCompl (G.isCompl_step_of_no_atom i)]
   have small : ∀ H : IntegerGrading M, Tendsto (fun i => FiniteRankModel.size2 (H.upperTail i)) atTop (𝓝 0) := fun H => by
@@ -87,7 +87,7 @@ theorem exists_grading_with_upperTails {P : ℤ → M.Sub Unit} (anti : Antitone
       (.of_forall fun i => (FiniteRankModel.dim_mono (iInf_le P i)).trans (hDimEq i).le))
 
 section Pair
-variable {G} {G' : IntegerGrading M} (h : ∀ i, G'.positive_part_diff_le_log_diff i = G.positive_part_diff_le_log_diff i)
+variable {G} {G' : IntegerGrading M} (h : ∀ i, G'.lowerTail i = G.lowerTail i)
 include h
 
 theorem proj_mul_proj_eq_zero_of_lt {a b : ℤ} (hab : b < a) : G.π a * G'.π b = 0 :=

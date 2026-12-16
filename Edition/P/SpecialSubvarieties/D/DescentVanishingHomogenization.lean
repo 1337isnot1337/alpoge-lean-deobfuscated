@@ -100,13 +100,13 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
   choose ι hι using hIntBound
   obtain ⟨a1, -, -, a2, -⟩ := x.hSecondAux2 g M _ l.1
   have sV : V' ⊆ siegelProof g := let ⟨_, _, e⟩ := hV'.1; e ▸ fun _ h => h.1
-  have par : ∀ W ⊆ V', ∀ τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W, ∃ τ' ∈ W, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ') (bound_of_combined_polynomial_families M τ) := by
+  have par : ∀ W ⊆ V', ∀ τ ∈ orbitSet (diagonal_equalizer_stable g M) W, ∃ τ' ∈ W, NonzeroScalarProportional (thetaConstantAtLevel M τ') (thetaConstantAtLevel M τ) := by
     rintro W hW _ ⟨γ, hγ, τ, hτ, rfl⟩
     exact ⟨τ, hτ, (a1 γ).1 hγ τ (sV (hW hτ))⟩
-  have sub : V' ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V' := fun τ h => ⟨1, one_mem _, τ, h, by
+  have sub : V' ⊆ orbitSet (diagonal_equalizer_stable g M) V' := fun τ h => ⟨1, one_mem _, τ, h, by
     rw [(x.hLTwo g).1, show intToRat (1 : SubFamily g).1 = 1 by simp [intToRat], ((x.hLTwo g).2.2.1 τ).1]⟩
   obtain ⟨c0, c1⟩ := Function.ne_iff.1 (a2 τ₁ (sV t1))
-  obtain ⟨v, hvDef⟩ : ∃ v, v = complexDimension2 M (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V') := ⟨_, rfl⟩
+  obtain ⟨v, hvDef⟩ : ∃ v, v = complexDimension2 M (orbitSet (diagonal_equalizer_stable g M) V') := ⟨_, rfl⟩
   have m := x.bounded8 g M _ l.1
   have hxProp := x.hAdjointPairs _ _ (((F.irreducible_prime_ideal_correspondence _ _ _ _ _ m).2 c0).1 _ hV ⟨τ₁, sub t1, c1⟩).1
   rw [← (x.hFieldInput _ _ _ _ _ m).2 _ c0 hV ⟨τ₁, sub t1, c1⟩] at hxProp
@@ -125,15 +125,15 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       Subfield.subset_closure (.inl rfl), fun m => Subfield.subset_closure (.inr (.inl ⟨m, rfl⟩)),
       fun c m => Subfield.subset_closure (.inr (.inr (Set.mem_iUnion.2 ⟨c, m, rfl⟩)))⟩
   obtain ⟨q, hLiftMem10, hLiftEq27⟩ := (x.binaryTag _ _ _ _ _ (x.bounded8 g M' _ l'.1)).1 V' K hV' hK
-  have q0 : bound_of_combined_polynomial_families M q c0 ≠ 0 := fun h => c1 (by
+  have q0 : thetaConstantAtLevel M q c0 ≠ 0 := fun h => c1 (by
     simpa [hι] using (hLiftEq27 t1).2 _ ⟨1, map K.subtype (X (ι c0)), (isHomogeneous_X _ _).map _,
       fun m => by rw [coeff_map]; exact Subtype.prop _, rfl⟩ (by simpa [hι] using h))
   have gen : ∀ Q : MvPolynomial (LayeredIndex g M') K, aeval (valueRatio M' (ι c0) q) Q = 0 →
-      ∀ τ ∈ V', bound_of_combined_polynomial_families M τ c0 ≠ 0 → aeval (valueRatio M' (ι c0) τ) Q = 0 := fun Q h τ hτ h0 =>
+      ∀ τ ∈ V', thetaConstantAtLevel M τ c0 ≠ 0 → aeval (valueRatio M' (ι c0) τ) Q = 0 := fun Q h τ hτ h0 =>
     let ⟨Q', h1, h2, h3⟩ := hom Q (ι c0)
     (h3 _ (hι c0 τ ▸ h0)).1 ((hLiftEq27 hτ).2 _ ⟨_, Q', h1, h2, rfl⟩ ((h3 _ (hι c0 q ▸ q0)).2 h))
   have rr : ∀ τ, valueRatio M' (ι c0) τ ∘ ι ∘ j = valueRatio M c0 τ ∘ j := fun τ => funext fun i => by simp [valueRatio, hι]
-  have hRatioEq : ∀ N (c : LayeredIndex g N) τ, valueRatio N c τ = (bound_of_combined_polynomial_families N τ c)⁻¹ • bound_of_combined_polynomial_families N τ := fun _ _ _ =>
+  have hRatioEq : ∀ N (c : LayeredIndex g N) τ, valueRatio N c τ = (thetaConstantAtLevel N τ c)⁻¹ • thetaConstantAtLevel N τ := fun _ _ _ =>
     funext fun _ => div_eq_inv_mul _ _
   have ind : ∀ Q : MvPolynomial (Fin v) K, aeval (valueRatio M c0 q ∘ j) Q = 0 → Q = 0 := fun Q h =>
     map_injective _ K.subtype.injective ((hj _ (by
@@ -141,7 +141,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       obtain ⟨τ', h3, s, s0, h4⟩ := par _ le_rfl τ h1
       have := gen (rename (ι ∘ j) Q) (by rwa [aeval_rename, rr]) τ' h3 fun z => h2 (by simp [h4, z])
       rw [aeval_rename, rr] at this
-      rw [aeval_rename, show F.embed2 (bound_of_combined_polynomial_families M) c0 τ = valueRatio M c0 τ' from funext fun c => by
+      rw [aeval_rename, show F.embed2 (thetaConstantAtLevel M) c0 τ = valueRatio M c0 τ' from funext fun c => by
         simp [F.embed2, valueRatio, h4, mul_div_mul_left _ _ s0]]
       exact (eval_map _ _ _).trans this)).trans (map_zero _).symm)
   have g1 := ((graphSubgroup K _ 1 v e).2 ((graphSubgroup K ∅ 1 v e).1 (Finset.univ.image (valueRatio M c0 q ∘ j))
@@ -154,7 +154,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       refine ⟨(finSuccEquiv K v Q).map (aeval (valueRatio M c0 q ∘ j) : _ →ₐ[K] ℂ), (Polynomial.map_ne_zero_iff
         ((injective_iff_map_eq_zero _).2 ind)).2 (by simpa using h1), Polynomial.natDegree_map_le.trans
         ((natDegree_finSuccEquiv Q).trans_le ((degreeOf_le_totalDegree _ _).trans h2)), ?_, fun k => ?_⟩
-      · have := aeval_smul_of_isHomogeneous hnSpec (bound_of_combined_polynomial_families M q c0)⁻¹ (bound_of_combined_polynomial_families M q ∘ Fin.cons c0 (Fin.cons c j))
+      · have := aeval_smul_of_isHomogeneous hnSpec (thetaConstantAtLevel M q c0)⁻¹ (thetaConstantAtLevel M q ∘ Fin.cons c0 (Fin.cons c j))
         rw [aeval_eq_eval, aeval_eq_eval, hSucc c q (sub hLiftMem10), mul_zero] at this
         rw [Polynomial.eval_map, ev, h3, ← this]
         congr 2
@@ -178,7 +178,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
     exact sum_mem fun m _ => Submodule.smul_mem _ _ (Submodule.mul_mem_mul (Submodule.pow_mem_pow _
       (Submodule.subset_span (by simp)) _) (Submodule.subset_span (by simp))))
   obtain ⟨T, T1, hTMap⟩ := lift K2
-  have hAevalEq : ∀ τ, aeval (valueRatio M' (ι c0) τ) T = (bound_of_combined_polynomial_families M τ c0)⁻¹ ^ D * eval (bound_of_combined_polynomial_families M' τ) Θ := fun τ => by
+  have hAevalEq : ∀ τ, aeval (valueRatio M' (ι c0) τ) T = (thetaConstantAtLevel M τ c0)⁻¹ ^ D * eval (thetaConstantAtLevel M' τ) Θ := fun τ => by
     rw [hTMap, hRatioEq, ← hι]; exact aeval_smul_of_isHomogeneous hΘ _ _
   obtain ⟨Q, hQSpec, hPowLe, hMulZero⟩ := ((graphSubgroup K _ _ v R).2 g2).2.2.2
     (Fin.cons (aeval (valueRatio M' (ι c0) q) T) (valueRatio M c0 q ∘ j)) fun i => by
@@ -213,7 +213,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       ((H2 _ q0).1 h))))) q0
   obtain ⟨W', u1, hWBound, rfl, -, hWProp⟩ := AnalyticInputs2.exists_lift_to_finer_level x hTangentLift3 exceptionRateNNReal hZeroLocusClosed nm int l l' d hW (.inl hV'.1) hWidthBound
   obtain ⟨τ', h3, s, -, h4⟩ := par _ hWBound τ hτ
-  refine (h4 ▸ aeval_smul_of_isHomogeneous H1 s (bound_of_combined_polynomial_families M τ')).trans (mul_eq_zero_of_right _ ?_)
+  refine (h4 ▸ aeval_smul_of_isHomogeneous H1 s (thetaConstantAtLevel M τ')).trans (mul_eq_zero_of_right _ ?_)
   rw [map_mul, aeval_X, mul_eq_zero, or_iff_not_imp_right]
   refine fun h0 => (H2 _ h0).2 ((aeval_rename _ _ _).trans ?_)
   have := hGen τ' (hWBound h3) h0

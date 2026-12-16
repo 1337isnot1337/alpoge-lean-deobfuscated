@@ -212,7 +212,7 @@ theorem galois_twist_scalars (_o : Hypotheses) : Siegel2.MemSubvarietyIffCoordIn
   Siegel2.mem_locus_iff_coordinate_mem_slice
 theorem energy_valuation_bounds2 (_o : Hypotheses) : Siegel2.SubvarietyBasicProperties :=
   Siegel2.locus_structure_properties
-theorem mixed_ten_pow_eight_le_bound (o : Hypotheses) : MixedShimura2.ten_pow_eight_le_T :=
+theorem mixed_ten_pow_eight_le_bound (o : Hypotheses) : MixedShimura2.ExistsPointCommutingWithLieCentralizer :=
   MixedShimura2.hCoordBounds.special_sets_and_minimal_closure (coeff_norm_holds o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (stabilizer_finiteness o) (subalgebra_gradient_models2 o) (galois_twist_scalars o) (energy_valuation_bounds2 o)
 theorem weakly_special_chart (o : Hypotheses) : MixedShimura2.WeaklySpecialChartStatement :=
   MixedShimura2.MemSubvarietyIffCoordInSlice.tangent_space_assembly (stabilizer_finiteness o) (complex_structure_equivariance o) (mumford_tate_algebra o)
@@ -386,7 +386,7 @@ theorem eventual_form_representation4 (o : Hypotheses) : Siegel2.ConjugateSubvar
   Siegel2.hMulBound6.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (arithmetic_computability3 o) (algebraic_integer_galois3 o) (field_embedding_transfer5 o) (grid_decay_power_lower_bound o)
 theorem inertia_finiteness3 (o : Hypotheses) : Siegel2.InertiaFiniteness :=
   Siegel2.hMulBound6.inertia_finiteness4 (atypical_estimates o) (local_uniformization2 o) (galois_action_on_domain_points_input o) (arithmetic_computability3 o) (field_embedding_transfer_input o)
-theorem ten_pow_eight_le_T2 (o : Hypotheses) : Siegel2.ten_pow_eight_le_T :=
+theorem ten_pow_eight_le_T2 (o : Hypotheses) : Siegel2.ThetaGaloisTransportAndAlgebraicity :=
   Siegel2.AnalyticInputs2.main_bound_of_component_statements (auxiliary_statement_holds2 o) (grid_decay_of_prelim_auxiliary o) (inertia_finiteness3 o) (base_frame_consequence o)
 theorem preliminary_auxiliary_consequence (o : Hypotheses) : Siegel2.LevelThreeSpecialSetDescription :=
   Siegel2.AnalyticInputs2.level_three_special_set_description2 (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (energy_valuation_bounds2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (aux_index_holds o) (lie_domain_algebraicity2 o)
@@ -766,7 +766,7 @@ theorem uniformization_compact_bound (o : Hypotheses) : Siegel2.AnalyticUniformi
   log_deriv_props o (lie_analytic_base o) (analytic_square_condition o)
 theorem uniformization_etale_specialization (o : Hypotheses) : Siegel2.AnalyticUniformization.hMonoParams :=
   monodromy_membership o (lie_analytic_base o) (analytic_square_condition o) (imported_constant_zero o) (uniformization_compact_bound o)
-theorem modular_rel_of_countable_zeros (_o : Hypotheses) : Siegel2.AnalyticUniformization.modular_relation_of_countable_zeros :=
+theorem modular_rel_of_countable_zeros (_o : Hypotheses) : Siegel2.AnalyticUniformization.CoverInertConjugateImplication :=
   Siegel2.AnalyticUniformization.local_core_holds
 theorem uniformization_height_size (o : Hypotheses) : Siegel2.AnalyticUniformization.HeightSizeComparisons :=
   modular_rel_of_countable_zeros o (lie_analytic_base o) (analytic_uniformization_h_transfer o)
@@ -1186,7 +1186,7 @@ theorem optimal_unif_degree_input (_o : Hypotheses) : MixedShimura2.AnalyticUnif
   MixedShimura2.AnalyticUniformization.rational_duality_from_inputs
 theorem optimal_unif_degree_growth (_o : Hypotheses) : MixedShimura2.AnalyticUniformization.TorsionPoints2 :=
   MixedShimura2.AnalyticUniformization.ThetaTensorPowerProperties.co
-theorem optimal_unif_degree_bound (o : Hypotheses) : MixedShimura2.AnalyticUniformization.D_one_pos :=
+theorem optimal_unif_degree_bound (o : Hypotheses) : MixedShimura2.AnalyticUniformization.CoordinateAlgebraTraceOrthogonality :=
   optimal_unif_degree_input o (optimal_unif_degree_growth o) (optimal_unif_theta_quotient o) (optimal_unif_lattice_input o) (optimal_unif_lattice_bound o) (optimal_unif_curve_family o)
 theorem optimal_unif_galois_input (_o : Hypotheses) : MixedShimura2.AnalyticUniformization.DifferenceSpanStableFromInputs :=
   MixedShimura2.AnalyticUniformization.difference_span_stable_from_inputs

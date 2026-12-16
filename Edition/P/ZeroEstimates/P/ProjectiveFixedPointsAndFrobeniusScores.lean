@@ -28,7 +28,7 @@ theorem fixed_of_target_vanishing {f g : k[X]} (h : IsCoprime f g) {v : OnePoint
         simp [hWitness]
       · simp only [Congruence3.targetPolynomial_infty, Congruence3.projectiveVanishingOrder_infty] at hWitness
         exact coeff_eq_zero_of_natDegree_lt (by omega)
-    simp [projectivePairEval, ratio_const_of_sq_eq, hf]
+    simp [projectivePairEval, projectiveRatio, hf]
   | coe v =>
     have hEvalSubMulEqZero : g.eval v - v * f.eval v = 0 := by
       rcases hWitness with hWitness | hWitness
@@ -45,8 +45,8 @@ theorem fixed_of_target_vanishing {f g : k[X]} (h : IsCoprime f g) {v : OnePoint
       have := congrArg (Polynomial.eval v) huw
       simp [hErrorNonneg19, hg0] at this
     have hg : g.eval v = v * f.eval v := sub_eq_zero.mp hEvalSubMulEqZero
-    have hl : projectivePairEval f g (v : OnePoint k) = ratio_const_of_sq_eq (f.eval v) (g.eval v) := rfl
-    rw [hl, ratio_const_of_sq_eq, if_neg hf, hg, mul_div_assoc, div_self hf, mul_one]
+    have hl : projectivePairEval f g (v : OnePoint k) = projectiveRatio (f.eval v) (g.eval v) := rfl
+    rw [hl, projectiveRatio, if_neg hf, hg, mul_div_assoc, div_self hf, mul_one]
 
 theorem local_score_eq_neg_of_not_fixed {f g : k[X]} (h : IsCoprime f g) (a : ℕ) {v : OnePoint k}
     (hWitness : projectivePairEval f g v ≠ v) : localPairScore a v v f g = -(a : ℤ) := by
@@ -95,8 +95,8 @@ theorem card_fixedPoints_le_pairDegree_succ (N : Finset (OnePoint k)) {f g : k[X
     | infty =>
       have hf : f.coeff D = 0 := by
         by_contra hf
-        have hl : projectivePairEval f g OnePoint.infty = ratio_const_of_sq_eq (f.coeff D) (g.coeff D) := rfl
-        rw [hl, ratio_const_of_sq_eq, if_neg hf] at hfix
+        have hl : projectivePairEval f g OnePoint.infty = projectiveRatio (f.coeff D) (g.coeff D) := rfl
+        rw [hl, projectiveRatio, if_neg hf] at hfix
         exact OnePoint.coe_ne_infty _ hfix
       have hNatDegreeLe : q.natDegree ≤ D := by
         rw [natDegree_le_iff_coeff_eq_zero]
@@ -108,12 +108,12 @@ theorem card_fixedPoints_le_pairDegree_succ (N : Finset (OnePoint k)) {f g : k[X
       rw [Congruence3.projectiveVanishingOrder_infty]
       omega
     | coe v =>
-      have hl : projectivePairEval f g (v : OnePoint k) = ratio_const_of_sq_eq (f.eval v) (g.eval v) := rfl
+      have hl : projectivePairEval f g (v : OnePoint k) = projectiveRatio (f.eval v) (g.eval v) := rfl
       have hf : f.eval v ≠ 0 := by
         intro hErrorNonneg19
-        rw [hl, ratio_const_of_sq_eq, if_pos hErrorNonneg19] at hfix
+        rw [hl, projectiveRatio, if_pos hErrorNonneg19] at hfix
         exact OnePoint.coe_ne_infty _ hfix.symm
-      rw [hl, ratio_const_of_sq_eq, if_neg hf, OnePoint.coe_eq_coe] at hfix
+      rw [hl, projectiveRatio, if_neg hf, OnePoint.coe_eq_coe] at hfix
       have hg : g.eval v = v * f.eval v := (div_eq_iff hf).mp hfix
       rw [Congruence3.projectiveVanishingOrder_coe]
       apply Nat.one_le_iff_ne_zero.mpr

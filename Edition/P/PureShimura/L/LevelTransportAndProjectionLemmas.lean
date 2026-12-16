@@ -55,8 +55,8 @@ theorem exists_pos_mul_pow_lt_pow {l : ℕ} (h : 1 < l) (K Q c : ℕ) : ∃ m, 0
   rw [← mul_div_assoc, div_lt_one (by positivity), mul_assoc, ← mul_pow] at b
   exact ⟨m, a, by exact_mod_cast b⟩
 variable {l : ℕ} [Fact l.Prime] {C₀ : D₀.ThetaFamilyData} {C : D.ThetaFamilyData} {k : ComplexSubfield} {m : ℕ} {𝔥 : centralizerSet D.n ℚ_[l]} {ε : SquareMatrix D.n ℚ_[l]}
-theorem lower_of_padic_norm_bound {d j c : ℕ} (h : Lower2 (d * l ^ j) β) (a : ‖criterion_of_coordinate_denominators ℚ_[l] β‖ ≤ l ^ c) (b : ‖criterion_of_coordinate_denominators ℚ_[l] β⁻¹‖ ≤ l ^ c) : Lower2 (d * l ^ c) β := by
-  have q : ∀ (β : SquareMatrix n ℚ) A, Transfer4.queryKey A = ((d * l ^ j : ℕ) : ℚ) • β → ‖criterion_of_coordinate_denominators ℚ_[l] β‖ ≤ l ^ c → ∃ A, Transfer4.queryKey A = ((d * l ^ c : ℕ) : ℚ) • β :=
+theorem lower_of_padic_norm_bound {d j c : ℕ} (h : Lower2 (d * l ^ j) β) (a : ‖ratMatrixCastHom ℚ_[l] β‖ ≤ l ^ c) (b : ‖ratMatrixCastHom ℚ_[l] β⁻¹‖ ≤ l ^ c) : Lower2 (d * l ^ c) β := by
+  have q : ∀ (β : SquareMatrix n ℚ) A, Transfer4.queryKey A = ((d * l ^ j : ℕ) : ℚ) • β → ‖ratMatrixCastHom ℚ_[l] β‖ ≤ l ^ c → ∃ A, Transfer4.queryKey A = ((d * l ^ c : ℕ) : ℚ) • β :=
     fun β A e a => LAdicBoundedSubgroup.int (l := l) (entries_mem_of_eq_pow_smul LAdicBoundedSubgroup.integerLogHeight (j := j) (A := (l ^ c : ℤ) • A) ((map_zsmul2 _ _).trans (by
       rw [show domainActionMatrix ℚ A = _ from e, smul_smul, smul_smul]; congr 1; push_cast; ring))) (by
         rw [cast_matrix_smul, norm_smul, Rat.cast_natCast, Nat.cast_mul, norm_mul, Nat.cast_pow, norm_pow, Padic.norm_p, inv_pow, mul_assoc]
@@ -135,8 +135,8 @@ theorem proj_mem_of_close_norm {c : ε ∈ adCentralizer D.L ℚ_[l]} {i : ε * 
 set_option maxHeartbeats 800000 in
 theorem conj_mem3 (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (e1 : ‖ε‖ ≤ 1) (h : ∀ a ∈ 𝔥, ε *ᵥ a = a) {b t : hEAux7.FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
     {ν g W v : QuadraticFieldExtensionBound D.n l} {κ G : SquareMatrix D.n ℚ_[l]} {j d s : ℕ} (hBMem10 : b ∈ hEAux7.Q D) (hT7 : t ∈ hEAux7.Q D) (hGamma3 : hEAux7.std_properties γ ∈ hEAux7.Q D) (t1 : t ≠ 1)
-    (hBDenom : Lower2 (l ^ j) b.1) (nb : ‖criterion_of_coordinate_denominators ℚ_[l] b.1‖ ≤ l ^ j ∧ ‖criterion_of_coordinate_denominators ℚ_[l] b.1⁻¹‖ ≤ l ^ j) (dt : Lower2 d t.1) (z : 0 < m) (hMLeJ3 : m ≤ j)
-    (k1_2 : ‖κ - 1‖ < ‖(l : ℚ_[l])‖ ^ m) (k2 : criterion_of_coordinate_denominators _ b.1 = κ * G) (hLower8 : criterion_of_coordinate_denominators _ b.1 * ε = κ * ε) (e : toPadicGL l γ = ν * g * W * v)
+    (hBDenom : Lower2 (l ^ j) b.1) (nb : ‖ratMatrixCastHom ℚ_[l] b.1‖ ≤ l ^ j ∧ ‖ratMatrixCastHom ℚ_[l] b.1⁻¹‖ ≤ l ^ j) (dt : Lower2 d t.1) (z : 0 < m) (hMLeJ3 : m ≤ j)
+    (k1_2 : ‖κ - 1‖ < ‖(l : ℚ_[l])‖ ^ m) (k2 : ratMatrixCastHom _ b.1 = κ * G) (hLower8 : ratMatrixCastHom _ b.1 * ε = κ * ε) (e : toPadicGL l γ = ν * g * W * v)
     (hν : ν ∈ tracedHeight l D.L) (n : ‖ν.1 - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ (3 * j)) (hg : g ∈ tracedHeight l D.L) (hGMemSystem : g ∈ SubmoduleModel m D.L 𝔥) (hCommute28 : Commute v (hEAux7.shiftedCoordEval l t))
     (rowSchedule : ∀ T ∈ ({W * hEAux7.shiftedCoordEval l t * W⁻¹, (W * hEAux7.shiftedCoordEval l t * W⁻¹)⁻¹} : Set _), ‖G * g.1 * T.1 * (G * g.1)⁻¹‖ ≤ l ^ s) :
     b * hEAux7.std_properties γ * t * (b * hEAux7.std_properties γ)⁻¹ ∈ productOperator m 𝔥 (W * hEAux7.shiftedCoordEval l t * W⁻¹).1 c i (d * l ^ s) := by
@@ -147,7 +147,7 @@ theorem conj_mem3 (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (e1 
     rw [map_mul, map_mul, map_inv, map_mul, show hEAux7.shiftedCoordEval l (hEAux7.std_properties γ) = _ from e, mul_assoc _ _ (hEAux7.shiftedCoordEval l t), mul_assoc _ v, hCommute28.eq]
     group
   have n1 : ‖(hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹).1 - 1‖ < 1 := by
-    rw [show (hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹).1 - 1 = criterion_of_coordinate_denominators _ b.1 * (ν.1 - 1) * criterion_of_coordinate_denominators _ b.1⁻¹ by
+    rw [show (hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹).1 - 1 = ratMatrixCastHom _ b.1 * (ν.1 - 1) * ratMatrixCastHom _ b.1⁻¹ by
       rw [mul_sub, sub_mul, mul_one, ← map_mul, ← coe_units_inv, b.mul_inv, map_one]; rfl]
     refine ((norm_mul₃_le).trans (mul_le_mul (mul_le_mul nb.1 n (norm_nonneg _) (by positivity)) nb.2 (norm_nonneg _)
       (by positivity))).trans_lt (lt_of_eq_of_lt ?_ (pow_lt_one₀ (hrZeroCond (l := l)).le trace_duality_and_real_span (z.trans_le hMLeJ3).ne'))

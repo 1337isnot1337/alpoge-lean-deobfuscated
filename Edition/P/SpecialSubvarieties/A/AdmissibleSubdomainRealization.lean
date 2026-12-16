@@ -31,7 +31,7 @@ theorem subdomain_realization_holds : H.SubdatumRealization := fun D U y h => by
     rw [← Submodule.map_top, map_real_span_mem, q]
     exact Submodule.ext fun x => ⟨fun ⟨u, _, e⟩ => (hMemRange x).2 ⟨u, e⟩, fun a => ((hMemRange x).1 a).imp fun u e => ⟨mem_realSpan_top, e⟩⟩
   refine ⟨⟨m, L', J', p⟩, φ.map Int.cast, (LinearMap.finrank_range_of_inj (f := (φ.map (Int.cast : ℤ → ℚ)).mulVecLin) fun x y e => ratCast_matrix_injective (inj
-    ((rat_cast_int_matrix_mulVec φ x).symm.trans ((congrArg criterion_of_coordinate_denominators e).trans (rat_cast_int_matrix_mulVec φ y))))).trans (Module.finrank_fin_fun ℚ), fun x => ext_iff_mulVec.2 fun y =>
+    ((rat_cast_int_matrix_mulVec φ x).symm.trans ((congrArg ratVecToComplex e).trans (rat_cast_int_matrix_mulVec φ y))))).trans (Module.finrank_fin_fun ℚ), fun x => ext_iff_mulVec.2 fun y =>
       ratCast_matrix_injective (by simp only [← mulVec_mulVec, rat_cast_ad_mulVec, rat_cast_int_matrix_mulVec φ, hm]), le_antisymm (realSpan_le_realSpan_iff.1 t.le) (realSpan_le_realSpan_iff.1 t.ge), ?_, ?_⟩ <;> rw [q]
   exacts [j, e]
 end ShimuraComponentBounds.SubdomainRealization

@@ -15,7 +15,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix NumberField Module
 open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 

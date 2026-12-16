@@ -31,7 +31,7 @@ theorem exists_preimage_of_isAlgebraic3 (e : AlgNumbers →+* ℂ) {x : ℂ} (h 
   exact ⟨z, hz⟩
 
 theorem exists_torsion_representation {g : ℕ} (a : RatCharSpace (Fin g)) : ∃ (M : ℕ) (l : (Fin g → ℤ) × (Fin g → ℤ)), M ≠ 0 ∧ 2 ∣ M ∧
-    withTensor a = PeriodLatticeRealization.torsion_of_smooth_case M l := by
+    withTensor a = PeriodLatticeRealization.scaledShiftPoint M l := by
   obtain ⟨m, m₀, hm⟩ := RationalLattice.exists_int_matrix_multiple a
   obtain ⟨z, hz⟩ := TwistedTheta.mem_int_lattice_iff.1 hm
   refine ⟨2 * m, 2 • z, by positivity, dvd_mul_right 2 m, ?_⟩
@@ -41,13 +41,13 @@ theorem exists_torsion_representation {g : ℕ} (a : RatCharSpace (Fin g)) : ∃
   ext i
   · have := congrArg (fun q : ℚ => (q : ℝ)) (h1 i)
     simp only [Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast] at this
-    simp only [withTensor, PeriodLatticeRealization.torsion_of_smooth_case, localShiftPoint, Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
+    simp only [withTensor, PeriodLatticeRealization.scaledShiftPoint, localShiftPoint, Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
     push_cast [nsmul_eq_mul]
     rw [← this]
     field_simp
   · have := congrArg (fun q : ℚ => (q : ℝ)) (h2 i)
     simp only [Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast] at this
-    simp only [withTensor, PeriodLatticeRealization.torsion_of_smooth_case, localShiftPoint, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
+    simp only [withTensor, PeriodLatticeRealization.scaledShiftPoint, localShiftPoint, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
     push_cast [nsmul_eq_mul]
     rw [← this]
     field_simp

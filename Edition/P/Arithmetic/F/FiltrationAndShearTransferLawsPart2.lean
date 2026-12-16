@@ -56,7 +56,7 @@ def gradedFamilyOfGeodesicProfile : Prop := ∀ {A : ArithmeticModel} {d : Degre
 def representationMetricEstimates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' : ℝ)
   (i i' c c' : ℕ), StructuralData K.S Z (10 * K.π) 0 → K.WittRepresentable Z a y e i c → K.WittRepresentable Z b y' e' i' c' → 10 ≤ i → 10 ≤ i' → c + c' ≤ K.Q ^ 59 →
   |dist y y' - hRelation3 K.S a b| ≤ e + e' + 1 ∧
-  |pairing2 y.center2 y'.center2 - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
+  |pairing2 y.center2 y'.center2 - blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
   |norm2 y.center2 - hRelation3 K.S a 0| ≤ e ∧ |y.mean2| ≤ e ∧ hRelation3 K.S a a = 0
 
 def coordinateShearRenamingExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] {B : Type} [Fintype B] (top bot : B → σ) (c : B → ℤ)

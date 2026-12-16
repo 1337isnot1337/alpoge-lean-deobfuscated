@@ -14,7 +14,7 @@ open Matrix MvPolynomial W Filter Topology
 variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
   {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (c : complementDigitSum D β cd)
 include c
-theorem complementDigitSum.compare_of_coordinate_dependence (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) {l : ℂ} (relativeMass : l ≠ 0) (h0 : local_constancy_of_analytic_ring D β s y ≠ 0) :
+theorem complementDigitSum.compare_of_coordinate_dependence (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) {l : ℂ} (relativeMass : l ≠ 0) (h0 : directionalJetDet D β s y ≠ 0) :
     ∃ T : ((Fin (domainComplexDimension D) → ℂ) × ℂ) ≃L[ℂ] (Fin (domainComplexDimension D + 1) → ℂ),
       HasStrictFDerivAt (fun q : (Fin (domainComplexDimension D) → ℂ) × ℂ => q.2 • s (point2 D β q.1)) T.toContinuousLinearMap (cd y, l) := by
   have a : AnalyticAt ℂ (fun v => s (point2 D β v)) (cd y) := analyticAt_pi_iff.2 fun j => c.hAnalytic2 (h j) _ (c.inv y hy).1
@@ -49,7 +49,7 @@ theorem complementDigitSum.idx5 (E : CoordinateRankEmbedding D M w z Δ) {γ : I
   show star (z y) ⬝ᵥ z (act2 γ y) / (star (z y) ⬝ᵥ z y) = _
   rw [e y y.2, dotProduct_smul, smul_eq_mul, mul_div_cancel_right₀ _ (n y)]
 theorem complementDigitSum.embedInterval (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (E : CoordinateRankEmbedding D M w z Δ) (fs : ∀ j, D.IsAutomorphicForm M w (s · j)) {m : ℕ} (m0 : 0 < m) {G : Vec2 D.n ℝ → ℂ}
-    (hAdmissible50 : D.IsAutomorphicForm M (w * m) G) (hG : IsSmallAtCusp M z m G) (levelProduct : ∀ y ∈ D.X, local_constancy_of_analytic_ring D β s y = 0 → G y = 0)
+    (hAdmissible50 : D.IsAutomorphicForm M (w * m) G) (hG : IsSmallAtCusp M z m G) (levelProduct : ∀ y ∈ D.X, directionalJetDet D β s y = 0 → G y = 0)
     (H : MvPolynomial (Option (Fin (domainComplexDimension D + 1))) ℂ)
     (hH : ∀ y ∈ D.X, ∀ l : ℂ, eval (fun o : Option _ => o.elim (l ^ m * G y) (l • s y)) H = 0) {C : ℝ} (C0 : 0 ≤ C)
     (hC : ∀ y ∈ D.X, ‖z y‖ ≤ C * ‖s y‖) :
@@ -64,7 +64,7 @@ theorem complementDigitSum.embedInterval (cast_val_of_dvd : PeriodRepresentation
     ((continuousOn_pi.2 fun j => c.continuous_level_four_map (fs j).1.1).restrict.comp continuous_fst))
     (isOpen_ne_fun hc0 continuous_const) ?_ ?_ fun b hb => ?_
   · have h1 : IsLocalHomeomorphOn (fun q : (Fin (domainComplexDimension D) → ℂ) × ℂ => q.2 • s (point2 D β q.1))
-        {q | ∃ y ∈ D.X, local_constancy_of_analytic_ring D β s y ≠ 0 ∧ q.2 ≠ 0 ∧ q.1 = cd y} := by
+        {q | ∃ y ∈ D.X, directionalJetDet D β s y ≠ 0 ∧ q.2 ≠ 0 ∧ q.1 = cd y} := by
       rintro ⟨_, l⟩ ⟨y, hy, h1, h2, rfl⟩
       obtain ⟨T, hT⟩ := c.compare_of_coordinate_dependence (fun j => (fs j).1.1) hy h2 h1
       exact ⟨_, hT.mem_toOpenPartialHomeomorph_source, rfl⟩
@@ -101,7 +101,7 @@ theorem complementDigitSum.embedInterval (cast_val_of_dvd : PeriodRepresentation
     rw [norm_smul] at hMemAux ⊢
     rw [← hR]
     exact (mul_le_mul_of_nonneg_left (hC y hy) (norm_nonneg _)).trans (by rw [mul_left_comm]; gcongr)
-  obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K := by
+  obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ orbitSet (D.level2 M) K := by
     by_contra hn
     rw [norm_mul, norm_pow] at h2
     have h4 := h2.trans (mul_le_mul_of_nonneg_left (hKLower y ⟨hy, hn⟩) (by positivity))

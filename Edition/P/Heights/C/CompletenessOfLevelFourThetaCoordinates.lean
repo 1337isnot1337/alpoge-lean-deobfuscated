@@ -24,7 +24,7 @@ theorem LatticeRationalityAlgebra.hPowLe10 {E I J : Type} [NormedAddCommGroup E]
 
 theorem LatticeRationalityAlgebra.span_bounded_elements_eq_top {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} (s : CellAssignment W) {r : (Fin h → ℂ) → ℂ} (r1 : Differentiable ℂ r) {R : V (Fin h) → ℂ}
     (hR : ∀ v, R v = ex ((4 : ℕ) ^ 2 * (hcLe2 v.1 ⬝ᵥ remaining_condition W v)) * r (remaining_condition W v))
-    (hShift23 : ∀ l v, R (v + localShiftPoint l) = ex ((4 : ℕ) ^ 2 * sym v (localShiftPoint l)) * R v) : ∃ γ : LayeredIndex (Fin h) 4 → ℂ, ∀ v, R v = γ ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion 4 W v := by
+    (hShift23 : ∀ l v, R (v + localShiftPoint l) = ex ((4 : ℕ) ^ 2 * sym v (localShiftPoint l)) * R v) : ∃ γ : LayeredIndex (Fin h) 4 → ℂ, ∀ v, R v = γ ⬝ᵥ scaledTranslatedThetaChar 4 W v := by
   obtain ⟨π, hπ⟩ := s.exists_differential_equiv_rat
   have hFourNeZero : ((4 : ℕ) : ℝ) ≠ 0 := by norm_num
   obtain ⟨γ, hγ⟩ := s.span_bounded_elements_eq_top (m := 4) (F := fun a => R (((4 : ℕ) : ℝ)⁻¹ • a)) (by decide) (by decide)
@@ -59,7 +59,7 @@ theorem complete_theta_embedding_exists : CanonicalHeights2.CompleteThetaEmbeddi
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   have hSurjCond : ∀ z, ∃ a, remaining_condition W a = z := fun z => hP ▸ P.surjective z
   have v (a) : Complex.exp (Real.pi / 2 * f (remaining_condition W a)) • thetaLevel 4 W (remaining_condition W a) =
-      Complex.exp (Real.pi / 2 * hermitianForm H (remaining_condition W a) (remaining_condition W a)) • mul_vec_eq_of_cm_fixed_torsion 4 W a := by
+      Complex.exp (Real.pi / 2 * hermitianForm H (remaining_condition W a) (remaining_condition W a)) • scaledTranslatedThetaChar 4 W a := by
     rw [hHolo, SiegelPeriodHermitianForms.exp_pi_div_two_add_imaginary, s.shifted_eq_exp_smul, smul_smul, ex]
   obtain ⟨u, hu⟩ : ∃ u : AddSubgroup ((Fin h → ℂ) × T), ∀ a b, (remaining_condition W a, b) ∈ u ↔ ρ b = a :=
     ⟨(ρ.comp (AddMonoidHom.snd _ _)).eqLocus ((QuotientAddGroup.mk' (standardLattice2 h)).comp

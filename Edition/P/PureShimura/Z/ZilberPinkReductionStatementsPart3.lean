@@ -54,7 +54,7 @@ def RankEmbeddingsFromSampling : Prop := ∀ D, Top.IsVariableOrZero D → Lie.I
 def GaloisConjugateCurveStability : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) x y E (σ : ℂ ≃+* ℂ) u M S Z w w', Top.IsVariableOrZero D → 0 < M →
   3 ∣ M → g.On2 x y E → (∀ r, σ (x r) = x r) → σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y u → LinearGroup.approxClosure D M S →
   IsNilpotentFrameCurve s E Z w → IsNilpotentFrameCurve s E (σ ∘ Z) w' →
-  (∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ S) → ∀ᶠ z in 𝓝 (0 : ℂ), w' z ∈ Siegel2.F.commutant_bound_of_pow_sub (C.IsConjugateAtLevel σ u M) S
+  (∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ S) → ∀ᶠ z in 𝓝 (0 : ℂ), w' z ∈ Siegel2.F.relImage (C.IsConjugateAtLevel σ u M) S
 def GaloisStableSpecialFiber (S : Scheme2) : Prop := ∀ D (g : DominatesLogIterates D (S.C D)), Top.IsVariableOrZero D → ∀ a ∈ g.𝒢, ∀ x y E U t (σ : ℂ ≃+* ℂ), a.On2 x y E → GeneralPosition2 D U t y →
   (∀ r, σ (x r) = x r) → ∀ z ∈ E.mulVec '' compatibleVectors D U t y, σ ∘ z ∈ E.mulVec '' compatibleVectors D U t y
 def AlgebraicSeriesCoeffHeightBound : Prop := ∀ d J : ℕ, ∃ c : ℕ, ∀ (X : ℝ) (τ : Fin d → ℂ) (φ : MvPowerSeries (Fin d) ℂ) (P : MvPolynomial (Option (Fin d)) ℂ),
@@ -69,7 +69,7 @@ structure Formula {D : Datum2} {C : D.ThetaFamilyData} (s : TaggedSlotIndex) {K 
     ∀ δ : Derivation ℂ (MvPowerSeries (Fin d) ℂ) (MvPowerSeries (Fin d) ℂ),
       Y.map δ = ad s.H.L _ (∑ j, δ (ψ (g.t j)) • fun c => ψ (g.A j c)) * Y
 def ConjugatePairSeriesRelation : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) x y E Λ (q c : SquareMatrix s.s.N ℂ) n δ, g.On2 x y E → Lie.isAutomorphismMatrix s.H.L q →
-  isWeightTriangular s.H s.μ q → normProduct.IsBoundedIsogeny D D n δ → normProduct.translateWitt δ y = y → E * normProduct.criterion_of_coordinate_denominators δ = c * E → ∃ (I : Fin (negOneWeightCard s Λ) → _) (ψ ψ' : _)
+  isWeightTriangular s.H s.μ q → normProduct.IsBoundedIsogeny D D n δ → normProduct.translateWitt δ y = y → E * normProduct.ratMatrixToComplex δ = c * E → ∃ (I : Fin (negOneWeightCard s Λ) → _) (ψ ψ' : _)
     (W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ)),
     Formula s g x ψ W ∧ Formula s g x ψ' W' ∧ (∀ i, ψ (g.f (I i)) = .C (x (g.f (I i))) + .X i) ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
     Function.Injective (of fun a k => MvPowerSeries.coeff (Finsupp.single k 1) (Z a)).mulVec ∧

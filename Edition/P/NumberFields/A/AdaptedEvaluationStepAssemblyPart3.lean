@@ -12,7 +12,7 @@ open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField He
 
 namespace AdaptedEvalStepInequality
 
-theorem generated_sections5 (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
+theorem generated_sections5 (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSubmodule e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem cast_evalRow (F : Type) [Field F] (p : ℤ × ℤ) (e : ℕ) :
@@ -27,8 +27,8 @@ theorem cast_shiftMatrix (F : Type) [Field F] (α β : ℤ) (e : ℕ) :
 
 theorem sections_inf_eval_ker_eq_shift (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : ℤ × ℤ} (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F)))
     (j : ℕ) :
-    E.product_le_sections (j + 1) ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (evalRow p (j + 1))) (⊥ : A.M.Sub Unit) =
-      (E.product_le_sections j).map (intMatrixCast A.F (shiftMatrix p.2 (-p.1) j)) := by
+    E.sectionSubmodule (j + 1) ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (evalRow p (j + 1))) (⊥ : A.M.Sub Unit) =
+      (E.sectionSubmodule j).map (intMatrixCast A.F (shiftMatrix p.2 (-p.1) j)) := by
   have off : E.IsAdapted (-(p.1 : A.F), -(p.2 : A.F)) := by
     refine ⟨fun h => hp.1 ?_, fun v h => ?_⟩
     · simpa [Prod.ext_iff] using h
@@ -40,7 +40,7 @@ theorem sections_inf_eval_ker_eq_shift (A : LocalExpansionData) {k : ℕ} (E : A
 
 theorem map_sections_eq_generic_fiber_step (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : ℤ × ℤ} (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F)))
     (j : ℕ) :
-    (E.product_le_sections (j + 1)).map (intMatrixCast A.F (evalRow p (j + 1))) =
+    (E.sectionSubmodule (j + 1)).map (intMatrixCast A.F (evalRow p (j + 1))) =
       (E.eval2 ((p.1 : A.F), (p.2 : A.F))).step ((E.degree2 : ℝ) - j) := by
   have hidx : E.stepIndex ((E.degree2 : ℝ) - j) = j + 1 := by
     show ((E.degree2 : ℤ) - ⌈(E.degree2 : ℝ) - j⌉ + 1).toNat = j + 1
@@ -62,7 +62,7 @@ open AdaptedEvalStepInequality in
 theorem eval_step_of_shift_and_local_defect : ∀ (_ : ShiftDegreeUpperBound) (_ : LocalEvalDefectLowerBound), AdaptedEvalStepInequality := by
   intro hDiv hHyp A k E p 𝔓 j hc hp hd
   classical
-  have div := hDiv A p (E.product_le_sections j) hc (generated_sections5 A E j)
+  have div := hDiv A p (E.sectionSubmodule j) hc (generated_sections5 A E j)
   have tau := sum_log_mul_local_defect_le_tau A (evalRow p (j + 1)) (generated_sections5 A E (j + 1)) (Finset.univ.biUnion 𝔓)
   rw [Finset.sum_biUnion fun v _ w _ h => hd h] at tau
   have tor := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => Finset.sum_le_sum fun ℓ (_ : ℓ ∈ 𝔓 v) =>

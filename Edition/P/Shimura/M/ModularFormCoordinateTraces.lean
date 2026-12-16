@@ -15,9 +15,9 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.FinalAssembly.GateVarIndex
 open Matrix Complex PureShimura2 MixedShimura3.productCoeff
-open Siegel2 (MatrixFamily CoordinateFamily IsInfinitesimallySymplectic hcLe2 bound_of_combined_polynomial_families)
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding)
-open MixedShimura2 (siegelBlockMatrices toSubmodule2 IsPowerProductForm ReducedFourVertexData e3 local_rules tau2 lowerUnit hSignSq idempotent_combination_mul PreservesUpper mul_vec_eq_of_cm_fixed_torsion)
+open Siegel2 (MatrixFamily CoordinateFamily IsInfinitesimallySymplectic hcLe2 thetaConstantAtLevel)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords)
+open MixedShimura2 (siegelBlockMatrices toSubmodule2 IsPowerProductForm ReducedFourVertexData e3 local_rules tau2 lowerUnit hSignSq idempotent_combination_mul PreservesUpper pairIndicator)
 open MixedShimura2.ProjectiveTransfer (IsBoundedFourierJacobiFunction uniformAuxiliaryCoordinateData respectsWeights segmentProfile traceCharacter)
 variable {n g r M k : ℕ} {𝔲 : MixedShimura2.Sub r} {D : ActionCompatibilityData n} {ρ : Vec2 n ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ} {T : CoordinateFamily (g + r)} {μ₀ μ s : Vec2 n ℂ}
   {m m' : ReducedFourVertexData r ℚ} {f : CoordinateFamily (g + r) → ℂ}
@@ -27,7 +27,7 @@ theorem trace_constraint_set_closed : respectsWeights (scaledTraceFiber 𝔲 m) 
   rw [Matrix.add_mul, trace_add, h.2 S s, h'.2 S s, Nat.cast_add, add_mul]⟩⟩
 def finiteIndex (β : PreservesUpper g r M →₀ ℕ) : ReducedFourVertexData r ℚ := ∑ k ∈ β.support, β k • segmentProfile k.1
 theorem weighted_sum_trace (β : PreservesUpper g r M →₀ ℕ) (S : ReducedFourVertexData r ℚ) :
-    (finiteIndex β * S).trace = (β.sum fun k e => (e : ℚ) * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)) / 2 := by
+    (finiteIndex β * S).trace = (β.sum fun k e => (e : ℚ) * (pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1)) / 2 := by
   rw [finiteIndex, Matrix.sum_mul, trace_sum, Finsupp.sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Matrix.smul_mul, trace_smul, nsmul_eq_mul, mul_div_assoc]
@@ -107,11 +107,11 @@ theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBoun
     (w : IsBoundedFourierJacobiFunction M k m f) : IsWeightedFrameForm D μ₀ 0 (negativeTraceCharacter ρ m) fun F => f (Matrix.of (t F)) := by
   refine ⟨fun F ⟨μ, h⟩ => ?_, fun μ F h b d => ?_, fun s u μ F h => ?_, fun μ F h => ?_⟩ <;> obtain ⟨T, hT⟩ := (pt μ).1 h.1 <;>
     obtain ⟨e, hESpec⟩ := ht T μ hT F h
-  · have A : AnalyticAt ℂ (fun v => f (sym v)) (projective_chart_result_of_embedding T) := MixedShimura2.AnalyticUniformization.Q.analyticOnNhd_of_differentiableOn3 _ _ (a.hMax2 g r).1 (w.holomorphic.comp (f := fun v i j => sym v i j)
+  · have A : AnalyticAt ℂ (fun v => f (sym v)) (upperTriangularCoords T) := MixedShimura2.AnalyticUniformization.Q.analyticOnNhd_of_differentiableOn3 _ _ (a.hMax2 g r).1 (w.holomorphic.comp (f := fun v i j => sym v i j)
       (fun v _ => (AnalyticAt.pi fun i => AnalyticAt.pi fun j => Siegel2.AnalyticUniformization.analyticAt_sym_apply analyticAt_id i j).differentiableAt.differentiableWithinAt)
-      fun v h => h) _ (show sym (projective_chart_result_of_embedding T) ∈ siegelBlockMatrices g r by rw [Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq hT.1.1]; exact hT.1)
-    have := A.comp_of_eq' (f := fun F => projective_chart_result_of_embedding (Matrix.of (t F)))
-      (AnalyticAt.pi fun p => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hESpec p.1.1) p.1.2) (congrArg projective_chart_result_of_embedding e)
+      fun v h => h) _ (show sym (upperTriangularCoords T) ∈ siegelBlockMatrices g r by rw [Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq hT.1.1]; exact hT.1)
+    have := A.comp_of_eq' (f := fun F => upperTriangularCoords (Matrix.of (t F)))
+      (AnalyticAt.pi fun p => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hESpec p.1.1) p.1.2) (congrArg upperTriangularCoords e)
     simp only [fun F => Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq (hyPolar F)] at this
     exact this.analyticWithinAt
   · rw [pow_zero, mul_one, e]
@@ -143,7 +143,7 @@ theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBoun
     exact q b
   obtain ⟨C₁, N₁, n1⟩ := symmInput g M
   obtain ⟨C₂, -, hConstBound⟩ := w.rowSchedule
-  obtain ⟨C, N, q⟩ := mul_mem (mul_mem (S.const_mem7 z C₂) (pow_mem (S.mem_of_abs_le_mem z (f := fun b => ‖bound_of_combined_polynomial_families M (tau2 (T' b))‖) (mul_mem (S.const_mem7 z C₁)
+  obtain ⟨C, N, q⟩ := mul_mem (mul_mem (S.const_mem7 z C₂) (pow_mem (S.mem_of_abs_le_mem z (f := fun b => ‖thetaConstantAtLevel M (tau2 (T' b))‖) (mul_mem (S.const_mem7 z C₁)
     (pow_mem (add_mem (one_mem _) (S.finset_sum_mem2 z fun i => S.finset_sum_mem2 z (hAbsTauEntriesMem i))) N₁)) fun b => (abs_norm _).trans_le (n1 _ (h' b).1.2)) k))
     (S.const_mem7 z ‖traceCharacter m (hSignSq T)‖)
   refine ⟨|C| * (1 + ‖μ‖) ^ N, N, fun b hb => ?_⟩

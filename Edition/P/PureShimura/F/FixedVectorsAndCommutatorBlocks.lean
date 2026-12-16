@@ -72,7 +72,7 @@ theorem padicGaloisImage_preserves_span (hAdmissible54 : SourceHypotheses.Galois
   exact A1 _
 theorem logLimit_mem_commutator_block (t1 : StabilizerFixesCentralizerModLevel) (hAdmissible54 : SourceHypotheses.GaloisPreservesIntegerSteps S) (h : y ∈ D.X) (m : g ∈ hImageMem4 l (S.C D) k y) (s : BoxInputIndex D.L g a) (κ : ℚ_[l] →+* ℂ) :
     κ ∘ a ∈ degreeBlock (commutatorPreimage D (D.partner y) (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y))) := by
-  have o : a ∈ left_combined_of_linear_input D.L (Submodule.span ℚ_[l] (padicVal ℚ_[l] '' (D.partner y : Set _))) := logLimit_mem_idealizer s fun v u => by
+  have o : a ∈ lieNormalizer D.L (Submodule.span ℚ_[l] (padicVal ℚ_[l] '' (D.partner y : Set _))) := logLimit_mem_idealizer s fun v u => by
     rw [← mulVecLin_apply, ← Submodule.mem_comap]
     refine Submodule.span_le.2 ?_ u
     rintro _ ⟨t, v, rfl⟩

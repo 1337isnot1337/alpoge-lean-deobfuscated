@@ -21,12 +21,12 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 variable (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) {G₀ e₀ ε₀ : ℝ}
   (a : ℕ → (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0)
 
-def exists_renaming_shift_digit (J : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (a r τ') G₀ G₀ e₀ sc.τ ε₀) : w.W.M.F :=
+def exists_renaming_shift_digit (J : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (a r τ') G₀ G₀ e₀ sc.τ ε₀) : w.W.M.F :=
   coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 => (J (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y (G.X indexAut2.1)
 
 def reducedCopySum (J : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.M k) sc.n (a r τ') G₀ G₀ e₀ sc.τ ε₀) : w.W.M.F :=
   coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 =>
-    (J (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.hundred_le_lam indexAut2.1 o)
+    (J (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.largeRecursionAtLevel indexAut2.1 o)
 
 structure AdmissibleScale (c : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G₀ e₀ ε₀ : ℝ) : Prop where
   width_params_exist : w.HasBalancedWitness c sc g

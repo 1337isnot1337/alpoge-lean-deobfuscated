@@ -16,10 +16,10 @@ open PureShimura2.FunctionalTranscendence (base_scale_input)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (mem_polynomialGrowth_of_eqOn)
 variable {D : Datum2} (K : scaleFactor5.LocalAlgebraicChart D) {M b r : ℕ} (k : ℕ) (θ : Vec2 D.n ℝ → V r) (J : Fin (K.N + 1) → Fin r)
 
-def LocalCompatibility2 : Vec2 D.n ℝ → ℂ := LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange fun i x => θ x (J i)
+def LocalCompatibility2 : Vec2 D.n ℝ → ℂ := LinearGroup.chartJetDet K.toThetaCoordinateChange fun i x => θ x (J i)
 def hOrderAux (y : Vec2 D.n ℝ) : V (r + 1) := Fin.cons (θ y (J 0) ^ (k * (K.N + 1) + 1) / LocalCompatibility2 K θ J y ^ k) fun i => θ y i / θ y (J 0)
 def basisThreePointLimit (y : Vec2 D.n ℝ) : ℂ := θ y (J 0) * LocalCompatibility2 K θ J y ^ k
-def encoding_of_combined_input (i : Fin K.N) (v : Fin K.N → ℂ) : ℂ := θ (K.pt v) (J i.succ) / θ (K.pt v) (J 0)
+def chartComponentQuotient (i : Fin K.N) (v : Fin K.N → ℂ) : ℂ := θ (K.pt v) (J i.succ) / θ (K.pt v) (J 0)
 def scaledCoordinateNormBound (b : ℕ) (y : Vec2 D.n ℝ) : ℝ := b * (1 + (‖y‖ + ‖hOrderAux K k θ J y‖))
 theorem approxClosure.pow {N m e : ℕ} {s : HasLocalProductExpansion N} {F : (Fin N → ℂ) → ℂ} (a : approxClosure s m e F) (j : ℕ) : approxClosure s m (e + j) fun v => F v ^ j := by
   simpa using approxClosure.abelianProd (Finset.range j) a.1 fun _ => a
@@ -41,8 +41,8 @@ theorem isDedekindDomain_integralClosure (hFinMod : FunctionalTranscendence.Defi
     (hMemField2 : LocalCompatibility2 K θ J ∈ D.polynomialGrowthFunctions) (nu : ∀ y ∈ D.X, ‖θ y‖ ≤ scale2 b ‖y‖ ∧ 1 ≤ scale2 b ‖y‖ * ‖θ y‖) : ∃ s : HasLocalProductExpansion K.N, s.b = b + 1 ∧
       (∀ F, F ∈ s.𝓗 ↔ (fun y => F (K.cd y)) ∈ D.polynomialGrowthFunctions) ∧ s.U = {v ∈ K.Ω | basisThreePointLimit K (k + 1) θ J (K.pt v) ≠ 0} ∧ s.Z = s.U ∧
       (∀ v, s.h v = basisThreePointLimit K (k + 1) θ J (K.pt v) ∧ s.X v = (scaledCoordinateNormBound K (k + 1) θ J b (K.pt v) ^ (b + 1)) ^ 2 ^ (3 * b + 3)) ∧
-      (∀ p, approxClosure s 3 0 (· p)) ∧ (∀ i, approxClosure s 3 2 (encoding_of_combined_input K θ J i)) ∧ (∀ v ∈ s.U, (base_scale_input (encoding_of_combined_input K θ J) v).det ≠ 0) ∧
-        approxClosure s 3 (4 * s.b) fun v => (base_scale_input (encoding_of_combined_input K θ J) v).det⁻¹ := by
+      (∀ p, approxClosure s 3 0 (· p)) ∧ (∀ i, approxClosure s 3 2 (chartComponentQuotient K θ J i)) ∧ (∀ v ∈ s.U, (base_scale_input (chartComponentQuotient K θ J) v).det ≠ 0) ∧
+        approxClosure s 3 (4 * s.b) fun v => (base_scale_input (chartComponentQuotient K θ J) v).det⁻¹ := by
   obtain ⟨𝓗, h1, h2, h3, h4⟩ := hFinMod D K.toThetaCoordinateChange
   have N := (hNLe7 K).trans n
   have mem : ∀ f ∈ D.polynomialGrowthFunctions, (fun v => f (K.pt v)) ∈ 𝓗 := fun f m => (h1 _).2 (mem_polynomialGrowth_of_eqOn m fun y hy => by rw [(K.bij.2 y hy).2.1])
@@ -82,7 +82,7 @@ theorem isDedekindDomain_integralClosure (hFinMod : FunctionalTranscendence.Defi
     exact (norm_le_pi_norm _ q).trans ((shiftedVertexProduct p z.1 v hWitness).2.2.trans (by exact_mod_cast (s.shiftedVertexProduct p z).1))
   have hMatrixFormula : ∀ v ∈ K.Ω, LocalCompatibility2 K θ J (K.pt v) = (of fun i => Fin.cons (θ (K.pt v) (J i)) fun p =>
       fderiv ℂ (fun w => θ (K.pt w) (J i)) v (Pi.single p 1) : Matrix (Fin (K.N + 1)) (Fin (K.N + 1)) ℂ).det := fun v hWitness => by
-    rw [LocalCompatibility2, LinearGroup.local_constancy_of_analytic_ring, (K.bij.1 v hWitness).2]
+    rw [LocalCompatibility2, LinearGroup.chartJetDet, (K.bij.1 v hWitness).2]
   have W : approxClosure s 1 (b + 5) fun v => LocalCompatibility2 K θ J (K.pt v) := ((IsSpecialPoint.det (m := 2) (e := 2) (fun i => Fin.cases ((T (J i)).mono (by omega)
     one_le_two) fun p => (T (J i)).shiftDerivation p) (by omega) ((Fintype.card_fin _).trans_le (Nat.succ_le_succ N))).congr hMatrixFormula).mono one_le_two
       (by show 2 + (b + 1) + 2 ≤ _; omega)
@@ -113,7 +113,7 @@ theorem isDedekindDomain_integralClosure (hFinMod : FunctionalTranscendence.Defi
   have hBaseEstimate := closure_step hF a lo (mem _ hMemField2) (W.mono le_rfl (by omega))
   have hPowerEstimate := closure_step hF a lo (pow_mem (mem _ hMemField2) (k + 1)) ((W.pow (k + 1)).mono le_rfl (by omega))
   have hi := exists_local_analytic_inverse hF a lo
-  have hDetFormula : ∀ v ∈ (restrictNonzero hF a lo).U, LocalCompatibility2 K θ J (K.pt v) = θ (K.pt v) (J 0) ^ (K.N + 1) * (base_scale_input (encoding_of_combined_input K θ J) v).det := fun v hWitness =>
+  have hDetFormula : ∀ v ∈ (restrictNonzero hF a lo).U, LocalCompatibility2 K θ J (K.pt v) = θ (K.pt v) (J 0) ^ (K.N + 1) * (base_scale_input (chartComponentQuotient K θ J) v).det := fun v hWitness =>
     (hMatrixFormula v hWitness.1).trans (FunctionalTranscendence.det_jacobian_eq_pow_mul (hAnalyticOnOmega _ (mem _ (coordForm (J 0))) v hWitness.1) (fun i => hAnalyticOnOmega _ (mem _ (coordForm (J i.succ))) v hWitness.1)
       (left_ne_zero_of_mul hWitness.2) rfl fun _ => rfl)
   have nz : ∀ v ∈ (restrictNonzero hF a lo).U, θ (K.pt v) (J 0) ≠ 0 ∧ LocalCompatibility2 K θ J (K.pt v) ≠ 0 := fun v hWitness =>
@@ -122,7 +122,7 @@ theorem isDedekindDomain_integralClosure (hFinMod : FunctionalTranscendence.Defi
     fun i => (((hIndexedEstimate (J i.succ)).mul hPowerEstimate).mul hi).congr fun v hWitness => ?_, fun v hWitness => right_ne_zero_of_mul (hDetFormula v hWitness ▸ (nz v hWitness).2),
     (((((hIndexedEstimate (J 0)).pow (K.N + 2)).mul (hBaseEstimate.pow k)).mul hi).mono le_rfl (by show _ ≤ 4 * (b + 1); omega)).congr fun v hWitness => ?_⟩
   · obtain ⟨n0, n1⟩ := nz v hWitness
-    simp only [encoding_of_combined_input, basisThreePointLimit, Pi.pow_apply]; field_simp
+    simp only [chartComponentQuotient, basisThreePointLimit, Pi.pow_apply]; field_simp
   · obtain ⟨n0, n1⟩ := nz v hWitness
     have := hDetFormula v hWitness
     refine inv_eq_of_mul_eq_one_right ?_

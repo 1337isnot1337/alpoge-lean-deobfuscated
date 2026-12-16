@@ -84,7 +84,7 @@ theorem one_neg_one_off_support : E.IsAdapted (1, -1) := by
   fin_cases v <;> simp; linarith
 
 theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointPrimeEvaluationBound C) :
-    d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) +
+    d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) +
         Real.log c * ((E.degree2 + ∑ v, (E.z v).mean2) * (R₁ - (E.z 3).mean2)) ≤
       -d.adjustedD ν (E.eval2 (1, -1)) + Real.log c * norm2 (E.z 3).center2 * norm2 (E.eval2 (1, -1)).center2 +
         Real.log 2 * (R₁ * E.degree2) + C * E.degree2 ^ 2 * Real.log (2 * E.degree2) := by

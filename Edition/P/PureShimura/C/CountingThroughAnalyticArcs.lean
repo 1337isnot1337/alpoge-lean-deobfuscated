@@ -20,7 +20,7 @@ def HasLocalDeformation (V : Set (Vec2 D.n ℝ)) (p : Vec2 D.n ℝ) (v : SquareM
 def PointCountHypotheses (V : Set (Vec2 D.n ℝ)) (T : ℝ) (p : Vec2 D.n ℝ) (v : SquareMatrix D.n ℤ) : Prop :=
   p ∈ V ∧ D.PreservesPeriodFlag (v.map (Int.cast : ℤ → ℂ)) p ∧ ∀ i j, |(v i j : ℝ)| ≤ T
 def tripleNormLimit (a : D.NilpotentConeData) (B : ℝ) (s : Set (Vec2 D.n ℝ)) : Set (Vec2 D.n ℝ) := {y | ∃ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) ∧ ∃ x ∈ s,
-  D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y ∧ ‖y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
+  D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y ∧ ‖y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
 def point2 (g : SquareMatrix D.n ℂ) (x : Vec2 D.n ℝ) : Vec2 D.n ℝ := Classical.epsilon fun y => movesTo D g x y
 theorem hyPos : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
 
@@ -65,7 +65,7 @@ theorem arithmetic_action_preserves_curve (relfinrank_bounds_of_orbit_card : Ada
 variable {a : D.NilpotentConeData} {k M : ℕ} {ξ : Fin k → Vec2 D.n ℂ} (hξ : ∀ i, D.pm x₀ *ᵥ ξ i = ξ i) {r : ℝ} {V : Set (Vec2 D.n ℝ)}
 include hξ
 theorem translate_iff {p : (Fin a.m → ℂ) × (Fin k → ℂ)} (t : movesTo D (G a ξ p) x₀ y₁) (z : Fin a.m → ℂ) (y : Vec2 D.n ℝ) :
-    D.shift_invariant_of_le (a.coordVal z) y₁ y ↔ movesTo D (G a ξ ((z, 0) + p)) x₀ y := by
+    D.IsAdjointDomainShift (a.coordVal z) y₁ y ↔ movesTo D (G a ξ ((z, 0) + p)) x₀ y := by
   rw [G_add_eq_mul a ξ idealUnit]
   exact (((idealUnit D).2.2 x₀ h₀).2.2.2 _ _ (isAutomorphism_sliceMap a idealUnit h₀ hξ p) t).2.1 _ _ (isAutomorphism_e2_combo a idealUnit z)
 
@@ -107,7 +107,7 @@ theorem conj_invariant_of_kernel {v : SquareMatrix D.n ℤ} {s : Fin (a.m + k) �
 variable (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (hM : 0 < M) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (hV : Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V) {η : ℝ}
   (hEtaPos : 0 < η) {Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ}
   (hAnalytic2 : AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ ball (D.co D.y₀ x₀) η))
-  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
+  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
     Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
 include relfinrank_bounds_of_orbit_card hEtaPos in
 theorem energy {W : Set (Vec2 D.n ℝ)} (hW : W ∈ 𝓝[D.X] x₀) : ∃ (ψ : (Fin k → ℂ) → Vec2 D.n ℂ) (r : ℝ), 0 < r ∧ ∀ u ∈ ball 0 r,

@@ -21,7 +21,7 @@ open IsNilpotent (exp exp_eq_sum exp_add_of_commute exp_zero)
 open L (harm)
 open Lie (isAutomorphismMatrix)
 open Transfer4 (logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3)
 variable {D : Datum2} {p d M N : ℕ} {α : SquareMatrix D.n ℚ} {a b k τ τ' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {q q' : PrimesAwayFromP p} {r : ℝ}
 def CoprimePowerFactorizationBound : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 2)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} _ _ => hasCoprimePPowerFactorization D p
@@ -45,8 +45,8 @@ theorem exists_uniform_power_and_coset_bound (coordStepRel_spec : EffectiveTorus
     rw [← map_mul, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 h'.1), map_one])]
   exact h2 _ _ (a1 a h) (a1 b h') k
 variable [Fact p.Prime]
-theorem frame_conj_mem_group_of_mem_U (hkLe3 : EffectiveAutomorphismFiniteIndex) {C : D.ThetaFamilyData} (e : Environment D C p) (h : criterion_of_coordinate_denominators α ∈ U D.L ℂ) {c : normProduct.GaussianRayAgreement e.w C e.s M} {x y E} (on : c.On2 x y E) :
-    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * criterion_of_coordinate_denominators α = g * E := by
+theorem frame_conj_mem_group_of_mem_U (hkLe3 : EffectiveAutomorphismFiniteIndex) {C : D.ThetaFamilyData} (e : Environment D C p) (h : ratMatrixToComplex α ∈ U D.L ℂ) {c : normProduct.GaussianRayAgreement e.w C e.s M} {x y E} (on : c.On2 x y E) :
+    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * ratMatrixToComplex α = g * E := by
   have g2 : U e.s.L ℂ ≤ FiniteGrowthAlgebra.G e.H ⊤ ⊤ := e.hH.2.1 ▸ U_le_group_of_std hkLe3 e.hH.1
   obtain ⟨f1, f2, -⟩ := (c.fr x y E on).2.1
   obtain ⟨S, s1, -⟩ := exists_rightInverse_intertwining (L.killing_det_ne_zero D.mem) (e.hH.2.1 ▸ e.hH.1.killingMatrix2) f1 f2
@@ -122,7 +122,7 @@ theorem mem_image_iff_aux_and_integral (hkLe3 : EffectiveAutomorphismFiniteIndex
     exact ⟨d, α, k, levelSet_three_of_mem_closure h3 k1_2, a1, rfl, fun _ _ _ _ _ => frame_conj_mem_group_of_mem_U hkLe3 e (mem_localPreimage_iff.1 (mem_of_mul_mem_right (mem_integral_of_approxClosure h3 hAlgebra2 coordStepRel_spec k1_2) h))⟩
 omit h3
 theorem padic_image_mem_of_hom_degree (hkLe3 : EffectiveAutomorphismFiniteIndex) : forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 7)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ d α, IsBoundedIsogeny D D d α → auxWidth p α ∈ levelCongruenceSet D p 3 → ∀ c ∈ e.𝒜 3, ∀ x y E, c.On2 x y E →
-    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * criterion_of_coordinate_denominators α = g * E := fun _ _ _ _ =>
+    ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * ratMatrixToComplex α = g * E := fun _ _ _ _ =>
   ⟨3, three_pos, fun _ _ e _ h3 _ _ _ m _ _ _ _ _ => frame_conj_mem_group_of_mem_U hkLe3 e (mem_localPreimage_iff.1 (mem_integral_at_three_of_level_three h3 hAlgebra2 coordStepRel_spec m))⟩
 theorem uniform_bound_of_power_cosets (hkLe3 : EffectiveAutomorphismFiniteIndex) (model_bound_of_growth_and_coordinates : PeriodCoordinatesSatisfyDomain) : AuxiliaryGeneratorsAreAutomorphisms := fun D _ g s => by
   obtain ⟨N, hPos13, h⟩ := exists_uniform_power_and_coset_bound coordStepRel_spec hkLe3 g

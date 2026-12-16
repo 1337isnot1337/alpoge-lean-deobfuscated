@@ -16,7 +16,7 @@ variable {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
 open MixedShimura2 Siegel2 Complex in
 theorem sup_admissible_decomposition (a : OptimalSubvarietyInputs) (hu : Special2.depth4 𝔲) {𝔥 : Siegel2.Lie (g + r)} {T₀ : CoordinateFamily (g + r)} (h : MixedShimura2.TorsionMatrixCompatibility 𝔥 T₀) : MixedShimura2.TorsionMatrixCompatibility (modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T₀ ∧
-    ∀ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T₀, ∃ T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T₀, T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T' := by
+    ∀ T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T₀, ∃ T' ∈ MixedShimura2.lieLocus 𝔥 T₀, T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T' := by
   have l := a.l
   obtain ⟨a1, -, a3, -⟩ := l.hML2 g r
   have nm := le_normalizer_of_block_condition l 𝔲 h.2.1
@@ -63,7 +63,7 @@ theorem sup_admissible_decomposition (a : OptimalSubvarietyInputs) (hu : Special
 
 theorem flipFirstBlock_inr (x : B.P r) : B.flipFirstBlock x ∘ (B.e ∘ .inr) = x.2 := funext fun i => paired_vector_apply_right i
 theorem mem_product_slice_iff {𝔩 : Siegel2.Lie (g + r)} {x z : B.P r} (h : x ∈ B.X r) :
-    z ∈ scheme_bound_of_auxiliary_inputs (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) x ↔ z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
+    z ∈ pairedLocus (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) x ↔ z.1 ∈ MixedShimura2.lieLocus 𝔩 x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
   have e : (B.flipFirstBlock z - B.flipFirstBlock x) ∘ (B.e ∘ .inr) = z.2 - x.2 := by rw [← flipFirstBlock_inr z, ← flipFirstBlock_inr x]; rfl
   refine ⟨fun u => ?_, fun u => ⟨paired_point_mem_domain ⟨w.1, u ▸ h.2⟩, mem_real_coordinate_comap_iff.2 (by rw [e, u, sub_self]; exact zero_mem _)⟩⟩
   have := mem_real_coordinate_comap_iff.1 u.2
@@ -99,7 +99,7 @@ theorem fiber_condition_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAn
   have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : RationalSubspace B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
   rw [locus_dim_bot] at hBotCase
   obtain ⟨hBaseLeft, hBaseRight⟩ := a0 _ _ n
-  have hWEq : W = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by
+  have hWEq : W = levelOrbit M (pairedLocus (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by
     have := ((a.G.f.hNSucc _ _ _ (a.G.f.hFieldInput _ _ _ _ _ m₀).1).2.2.2.2 W hWSpec).2 _ hBaseLeft
       ((hWMinimal _ hBaseLeft.1 fun t h => mem_orbit_hull ((mem_product_slice_iff hp).2 ⟨a2 t h, rfl⟩)).ssubset_of_ne ne)
     dsimp only at hBotCase

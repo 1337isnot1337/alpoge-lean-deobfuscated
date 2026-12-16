@@ -165,11 +165,11 @@ theorem mainReduction_holds : localParametersAssembly := fun fin ty unipotentCri
       simpa [one_apply] using dvd_add (c 2 a b) (Int.cast_dvd_cast (α := ℤ_[p]) _ _ (hE _ u (o.mono le_sup_right).perm_apply_eq_of_fixes_torsion m a b)))
     have m := inr D _ (automorphism_complexify j hTagCapacity) unipotentCriterion_holds
     generalize complexPadicMatrix j (ρ v.σ) = γ at *
-    obtain ⟨P₀, rightSum, a, u₀, e₀, hU0Spec⟩ := hDiagPrime (A := criterion_of_coordinate_denominators δ) (d2.map (f := algebraMap ℚ ℂ)) (by
+    obtain ⟨P₀, rightSum, a, u₀, e₀, hU0Spec⟩ := hDiagPrime (A := ratMatrixToComplex δ) (d2.map (f := algebraMap ℚ ℂ)) (by
       rw [aeval_map_algebraMap]
       exact (aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix δ _).trans ((congrArg _ (minpoly.aeval ℚ δ)).trans (map_zero _)))
     have a0 : ∀ i, a i ^ e ≠ 0 := fun i => pow_ne_zero _ fun z => spectrum.zero_notMem ℂ d1.1 (e₀ ▸ (spectrum_conj_diagonal u₀ a).ge ⟨i, z⟩)
-    have e1 : (W' * γ * W) ^ N = criterion_of_coordinate_denominators δ ^ e := (Units.conj_pow' ⟨_, _, w, mul_eq_one_comm.1 w⟩ γ N).trans
+    have e1 : (W' * γ * W) ^ N = ratMatrixToComplex δ ^ e := (Units.conj_pow' ⟨_, _, w, mul_eq_one_comm.1 w⟩ γ N).trans
       (show W' * _ * W = _ by rw [mul_assoc, ← hGeodesic, ← mul_assoc, mul_eq_one_comm.1 w, one_mul])
     obtain ⟨P, P', g, u, e2, pa⟩ := exists_root_of_pow_eq u₀ hNPos a0 (e1.trans (e₀ ▸ conj_diagonal_pow u₀ a e))
     choose π hπ using pa
@@ -200,8 +200,8 @@ theorem mainReduction_holds : localParametersAssembly := fun fin ty unipotentCri
     rw [← mul_one (tripotentPow _ z), ← hVMem, ← mul_assoc, wordPolynomial_intertwine (v3 h).symm]
     refine c2 V V' Q (fun i => ?_) z z0
     rw [← e2, e1, ← pow_mul_intertwine v2.symm, mul_assoc, hVMem, mul_one, ← pow_mul]
-    exact (congrArg _ (map_pow (padicMatrixToComplex hJacobian) _ _).symm).trans (q _ _ ((hasTranslationInvariantSize.smul_up_eq_self k).pow_mem fx _)
-      (((a3 _ ((hasTranslationInvariantSize.smul_up_eq_self k).pow_mem fx _)).1 _).2 ((a3 _ fx).2.2.1 _).symm))
+    exact (congrArg _ (map_pow (padicMatrixToComplex hJacobian) _ _).symm).trans (q _ _ ((hasTranslationInvariantSize.fixingSubgroup k).pow_mem fx _)
+      (((a3 _ ((hasTranslationInvariantSize.fixingSubgroup k).pow_mem fx _)).1 _).2 ((a3 _ fx).2.2.1 _).symm))
   have B := (tan _ p j {a | ∃ σ, Invariant2 (k ⊔ k₁ ⊔ E) σ ∧ CombinedMaskIndex (S.C D) σ y y a} Q fun a ⟨σ, f, m⟩ => (tan _ p j
     {a | evalEntries Q (complexPadicMatrix j a) = 0} Q fun _ => id).1 a fun i =>
       let ⟨q, v, hScaledLe, hTagCapacity, hQSpec34⟩ := a2 _ _ i σ inferInstance le (mul_pos (mul_pos hK1Pos hPBound.1.pos) fl.1.pos) f

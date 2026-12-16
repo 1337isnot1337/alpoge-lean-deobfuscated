@@ -69,7 +69,7 @@ theorem mem_polyMatrix : ϱ.map C * diagonal (ramificationPoly H E m) * rhoInv.m
     rw [d1, d1, sub_right_inj, ← sub_eq_zero, ← sub_dotProduct]
     exact (mem_kernel_lattice_iff.1 (by_contra fun f => z (mem_weightSpace_of_mem (hRhoEq8 ▸ mul_mem (SecondAuxIndex.T_le_G (torusElt_mem_torus2 _ _))
       (mem_G_of_le le_top (G_mono_lattice hk fun i a => mem_kernel_lattice_iff.2 ⟨a, hPullData i a⟩))) a c f))).2)]
-theorem exists_torus_lift_decomposition : ∃ t ∈ G H Λ (⊤ : Subring K), t.map E.ι = ϱ * torusElement2 H (encoding_of_combined_input E m) * rhoInv ∧ ∃ k₀ ∈ G H Λ E.W.toSubring,
+theorem exists_torus_lift_decomposition : ∃ t ∈ G H Λ (⊤ : Subring K), t.map E.ι = ϱ * torusElement2 H (unitPowProd E m) * rhoInv ∧ ∃ k₀ ∈ G H Λ E.W.toSubring,
     t * k₀ * H.scale2 (-m 0) E.ϖ ∈ G H Λ E.W.toSubring ∧ ∃ y ∈ G H Λ E.O.toSubring, ApproximableFamily E.O.toSubring E.v y (k₀.map E.ι) ∧
       rhoInv * y ∈ TaggedSlotIndex H F (natSmulCancels (m 0)) := by
   have hTower := (degreeFactor_extension E γ).d.toTaggedIndex
@@ -77,10 +77,10 @@ theorem exists_torus_lift_decomposition : ∃ t ∈ G H Λ (⊤ : Subring K), t.
   have two := (gammaW.map C).d.two
   have r1 : ϱ ∈ G H Λ ⊤ := hRhoEq8 ▸ mul_mem (SecondAuxIndex.T_le_G (torusElt_mem_torus2 _ _)) (mem_G_of_le le_top hk)
   have r2 : rhoInv ∈ G H Λ ⊤ := (G_le_units hTower r1).elim fun _ h => left_inv_eq_right_inv (mul_eq_one_comm.1 h.2) e ▸ h.1
-  obtain ⟨t, ht⟩ := down2 E (twisted_diag_map_fixed E e hw (f := fun v => (selectCoordinateBlock (encoding_of_combined_input E m) v).1) fun v => by
+  obtain ⟨t, ht⟩ := down2 E (twisted_diag_map_fixed E e hw (f := fun v => (selectCoordinateBlock (unitPowProd E m) v).1) fun v => by
     rw [unit_pow_twisted_product, unit_pow_twisted_product, ← shift (fun i => (-traceOrthogonalCenter E i) ^ (w v ⬝ᵥ m i)) (by rw [rho_inv_mul_rho, twisted_root_period])]
     simp only [Units.coe_prod, Units.val_zpow_eq_zpow_val, map_prod, map_zpow₀, Units.val_neg, map_neg, frobenius_twisted_root_succ, m1])
-  replace ht : t.map E.ι = ϱ * torusElement2 H (encoding_of_combined_input E m) * rhoInv := ht
+  replace ht : t.map E.ι = ϱ * torusElement2 H (unitPowProd E m) * rhoInv := ht
   have t1 := mem_of_map_mem (degreeFactor_restrict E γ) E.ι (ht ▸ mul_mem (mul_mem r1 (SecondAuxIndex.T_le_G (torusElement_mem_torus _))) r2)
   obtain ⟨y, theta_mem_projective_cone, y2⟩ : ∃ y ∈ U H E.O.toSubring Λ, rhoInv * y ∈ TaggedSlotIndex H F (natSmulCancels (m 0)) := by
     obtain ⟨ρ, a, b, -⟩ := γ.d.standard_statement.refine (m 0)

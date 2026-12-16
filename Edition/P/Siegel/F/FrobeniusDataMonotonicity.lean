@@ -127,10 +127,10 @@ theorem kernelLevel_proof : kernelLevelFromProductAndThetaBounds := by
   have m0 : 0 < m := by omega
   have hI : I ∈ k := ex_pow_eq_ex_mul m0 ▸ pow_mem hk.2.2.1 _
   have D := d3 _ _ _ _ g k η ((d0 _ _ _ _ s s0).1 T) ((d0 _ _ (-hcLe2 τ) _ s s0).2.1 g (d2 g τ hk.1)) hI hInitialCondition (fun c => by
-    have : (s • realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * bound_of_combined_polynomial_families (4 * m) τ fun i => ⟨c i * (2 * m), by
+    have : (s • realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
         have := (c i).2
         nlinarith⟩ := by
-      rw [bound_of_combined_polynomial_families, ← val, Pi.smul_apply, smul_eq_mul]
+      rw [thetaConstantAtLevel, ← val, Pi.smul_apply, smul_eq_mul]
       congr 2
       ext i
       have : (m : ℝ) ≠ 0 := by exact_mod_cast m0.ne'

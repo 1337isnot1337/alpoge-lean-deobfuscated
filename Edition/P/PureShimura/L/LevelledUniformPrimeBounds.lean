@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over inSomeLocalChart)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over inSomeLocalChart)
 open Transfer4 (queryKey)
 abbrev LevelledUniform (degree18 : ℕ) (Sₜ : PureShimuraBounds2.Y.KernelTestBounds) (P : EnvironmentProperty) : Prop := forAllLargePrimesEnv (degree18 := degree18) (Sₜ := Sₜ) fun e _ => P e
 theorem LevelledUniform.up {sourceLevel degree18 targetLevel : ℕ} {Sₜ sourceBounds : PureShimuraBounds2.Y.KernelTestBounds} {P} (hSource2 : LevelledUniform (degree18 := sourceLevel) (Sₜ := sourceBounds) P) [approachInst : PureShimuraBounds2.Y.Control Sₜ sourceBounds targetLevel]

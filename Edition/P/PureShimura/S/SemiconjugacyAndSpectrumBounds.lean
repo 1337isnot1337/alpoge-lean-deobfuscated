@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
 open Matrix NumberField Module L hEAux7.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
 open hPowDiv2 (hMem8)
@@ -37,8 +37,8 @@ theorem mulVec_mem_of_mem_adjoin2 {g x : SquareMatrix n F} {V : centralizerSet n
   | algebraMap r => exact fun a p => by rw [Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec]; exact V.smul_mem r p
   | add _ _ _ _ p q => exact fun a u => by rw [add_mulVec]; exact add_mem (p a u) (q a u)
   | mul _ _ _ _ p q => exact fun a u => by rw [← mulVec_mulVec]; exact p _ (q a u)
-theorem mem_normalizer_iff4 {V : centralizerSet n F} {a : Vec2 n F} : a ∈ left_combined_of_linear_input L V ↔ ∀ b ∈ V, ad L F a *ᵥ b ∈ V := by
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply, ad_mul_vec_antisymm a, neg_mem_iff]
+theorem mem_normalizer_iff4 {V : centralizerSet n F} {a : Vec2 n F} : a ∈ lieNormalizer L V ↔ ∀ b ∈ V, ad L F a *ᵥ b ∈ V := by
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply, ad_mul_vec_antisymm a, neg_mem_iff]
 theorem separable_minpoly_of_semiconj {W A x x' : SquareMatrix n ℂ} {P : Polynomial ℂ} (s : P.Separable) (e : Polynomial.aeval A P = 0) (m : x' ∈ Algebra.adjoin ℂ {A})
     (u : IsUnit W) (h : SemiconjBy W x' x) : (minpoly ℂ x).Separable := by
   have := (Module.End.isSemisimple_of_squarefree_aeval_eq_zero (f := toLinAlgEquiv' A) s.squarefree (by
@@ -67,7 +67,7 @@ theorem rank_idempotent_le {J} (hIndexJ : J ∈ periodPoints2 L) {g ε : SquareM
       rw [t, t (ε * _), ← mul_assoc, ← (semiconj_aeval s _).eq, mul_add, mul_assoc, mul_one]; abel,
     spectrumCard, spectrum.map_polynomial_aeval_of_nonempty _ _ (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ _)]
   exact Set.ncard_image_le (finite_spectrum _)
-theorem mem_normalizer_complexify_iff {V : RationalSubspace n} {a : Vec2 n ℂ} : a ∈ left_combined_of_linear_input L (degreeBlock V) ↔ a ∈ degreeBlock (left_combined_of_linear_input L V) := by
+theorem mem_normalizer_complexify_iff {V : RationalSubspace n} {a : Vec2 n ℂ} : a ∈ lieNormalizer L (degreeBlock V) ↔ a ∈ degreeBlock (lieNormalizer L V) := by
   refine ⟨fun h => mem_rationalSpan_iff_forall_functional.2 fun φ => Submodule.mem_iInf _ |>.2 fun x => Submodule.mem_iInf _ |>.2 fun m => ?_, fun h =>
     Submodule.span_le.2 ?_ h⟩
   · have := mem_rationalSpan_iff_forall_functional.1 (neg_mem (mem_normalizer_iff4.1 h (Rat.castHom ℂ ∘ x) (Submodule.subset_span ⟨x, m, rfl⟩))) φ
@@ -100,8 +100,8 @@ theorem spectrum_bound_of_span (hMax2 : SpectrumCardTangentBound) {n l : ℕ} [F
     Matrix.ext fun a b => by simp [one_apply, apply_ite κ]
   simp only [Function.comp, id, this, mul_smul_comm, mul_sub, mul_one]
   congr 1; abel
-theorem normalizer_partner_le_normalizer (minLie : F.MinimalLieDomainProperties) {D : Datum2} {U y} (t : D.IsMinimalLie U y) (u : U ≤ D.partner y) : left_combined_of_linear_input D.L (D.partner y) ≤ left_combined_of_linear_input D.L (toFamily2 D U) := fun a p => by
-  have b : D.partner y ≤ left_combined_of_linear_input D.L U := sInf_le ⟨fun x p x' q => mem_normalizer_iff4.2 fun b r => by
+theorem normalizer_partner_le_normalizer (minLie : F.MinimalLieDomainProperties) {D : Datum2} {U y} (t : D.IsMinimalLie U y) (u : U ≤ D.partner y) : lieNormalizer D.L (D.partner y) ≤ lieNormalizer D.L (toFamily2 D U) := fun a p => by
+  have b : D.partner y ≤ lieNormalizer D.L U := sInf_le ⟨fun x p x' q => mem_normalizer_iff4.2 fun b r => by
     rw [ad_bracket_eq_commutator, sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
     exact sub_mem (mem_normalizer_iff4.1 p _ (mem_normalizer_iff4.1 q b r)) (mem_normalizer_iff4.1 q _ (mem_normalizer_iff4.1 p b r)), mem_real_span_iff_rho_add_central.2 fun φ => mem_normalizer_iff4.2 fun b r =>
       functional_comp_ad_mulVec φ y b ▸ mem_real_span_iff_rho_add_central.1 (t.1.2.2 b r) φ⟩
@@ -114,7 +114,7 @@ theorem normalizer_partner_le_normalizer (minLie : F.MinimalLieDomainProperties)
   exact Submodule.subset_span ⟨ω, q, _, c r, by simp only [mulVecLin_apply, mulVec_mulVec, q a]⟩
 section
 variable {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} {l : ℕ} [Fact l.Prime] {ε : SquareMatrix D.n ℂ} {u}
-theorem matchesActivity_rho (h : C.GaloisCompatibleData σ.1 y y u) : hEAux7.HasTaggedMatrixLimit.matchesActivity (R.ϱ l σ) u := fun i j N o => by simpa [proj_mul_centralizer_eq_mul_proj, queryKey] using (R.lim σ u h l).2 N o i j
+theorem matchesActivity_rho (h : C.GaloisCompatibleData σ.1 y y u) : hEAux7.HasTaggedMatrixLimit.matchesActivity (R.ϱ l σ) u := fun i j N o => by simpa [toPadicSquareMatrix, queryKey] using (R.lim σ u h l).2 N o i j
 theorem ultralimitFiltration (h : C.GaloisCompatibleData σ.1 y y u) : HasTaggedMatrixLimit u (R.ϱ l σ) := tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j =>
   tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ => norm_nonneg _) (fun m => by
     simpa [norm_sub_rev] using matchesActivity_rho R (l := l) h i j _ (pow_pos (Fact.out : l.Prime).pos m))
@@ -145,7 +145,7 @@ theorem exists_eigenscalar_of_bounded (hScalarAction : CentralIdempotentDecompos
   obtain rfl | d := eq_or_ne ε ε'
   exacts [⟨1, (one_smul _ _).trans e.1.symm⟩, ⟨0, (zero_smul _ _).trans ((c ε ((a ε).2 e)).2 ε' m d).symm⟩]
 theorem spectrumCard_le_of_rep_bound (hMax2 : SpectrumCardTangentBound) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (v : Place2 l) (e : HasExactLevel D ε) {m} (h : ∀ τ ∈ K R (l ^ 2), binaryEncode v.κ ε (R.ϱ l τ) ≤ m)
-    {U} (r : ∀ x ∈ U, (fun i => (x i : ℚ_[l])) ∈ uniform_points_of_bounds l C k y) {a} (p : BoxInputIndex D.L (R.ϱ l σ) a) :
+    {U} (r : ∀ x ∈ U, (fun i => (x i : ℚ_[l])) ∈ lAdicLieSpan l C k y) {a} (p : BoxInputIndex D.L (R.ϱ l σ) a) :
     ∀ b ∈ degreeBlock (toFamily2 D U), spectrumCard (ε * ad D.L ℂ (v.κ ∘ a + b)) ≤ m := fun b q => by
   obtain ⟨T, hT⟩ : ∃ T : centralizerSet D.n ℂ, ∀ b, b ∈ T ↔ ε * ad D.L ℂ b ∈ Submodule.span ℂ {A | ∃ g ∈ (K R (l ^ 2)).toSubmonoid.map (R.ϱ l),
       ∃ a, BoxInputIndex D.L g a ∧ A = ε * ad D.L ℂ (v.κ ∘ a)} :=
@@ -160,7 +160,7 @@ theorem spectrumCard_le_of_rep_bound (hMax2 : SpectrumCardTangentBound) (log : L
     obtain ⟨z, f⟩ := exists_eigenscalar_of_bounded hScalarAction e c
     rw [hT, ad_mulVec_of_central (z := hMem8 ω) (map_commute_ad (Rat.castHom ℂ) c), ← mul_assoc, ← f, smul_mul_assoc]
     exact Submodule.smul_mem _ z ((hT b).1 m)
-  have hMapMem : ∀ x ∈ uniform_points_of_bounds l C k y, v.κ ∘ x ∈ T := fun x m => by
+  have hMapMem : ∀ x ∈ lAdicLieSpan l C k y, v.κ ∘ x ∈ T := fun x m => by
     induction m using Submodule.span_induction with
     | mem x m =>
       obtain ⟨ω, c, u, g, a, ⟨τ, f, w⟩, s, p, rfl⟩ := m

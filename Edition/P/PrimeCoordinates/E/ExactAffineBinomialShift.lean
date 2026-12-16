@@ -82,7 +82,7 @@ theorem eventually_dim_errorSubspace_le (hh : 0 < S.h) (ha : ∀ a, S.L₀.exten
     Finset.sum_le_sum fun i _ => S.dim_upperTail_inf_lower_le hθ₀ i
   have h₁ : size2 (S.G.upperTail N) ≤ size2 (S.L₀.step n) := by
     rw [S.ge]; exact dim_strictMono.monotone (S.L₀.anti (by push_cast; linarith))
-  have h₂ : size2 (S.G.positive_part_diff_le_log_diff (-N)) ≤ size2 (S.L'.step n) := by
+  have h₂ : size2 (S.G.lowerTail (-N)) ≤ size2 (S.L'.step n) := by
     rw [S.lt]; exact dim_strictMono.monotone (S.L'.anti (by push_cast; linarith))
   change size2 (S.L₀.step n) < ε / 3 at hn₀
   change size2 (S.L'.step n) < ε / 3 at hn'

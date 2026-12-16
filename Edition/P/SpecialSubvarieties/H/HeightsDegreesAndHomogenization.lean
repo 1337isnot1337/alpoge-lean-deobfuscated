@@ -16,7 +16,7 @@ noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
 open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def logHeight2 (x : ℂ) : ℝ := projectiveHeight ![x, 1]
@@ -82,14 +82,14 @@ theorem input_of_height_bound [Fintype ι] (h : extendedDegree x d) (h' : height
   rw [nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 hU) t0
 
-theorem ratio_heights_le_two_mul (h : extendedDegree x d) (h' : heightsBoundedBy x t) : heightsBoundedBy (mem_roots_map_of_eval_eq_zero x) (2 * t) := fun i => by
+theorem ratio_heights_le_two_mul (h : extendedDegree x d) (h' : heightsBoundedBy x t) : heightsBoundedBy (coordinateRatio x) (2 * t) := fun i => by
   obtain ⟨k, _, -, b⟩ := h
   have a := Height.logHeight₁_mul_le (⟨_, b i.1⟩ : k) (⟨_, b i.2⟩ : k)⁻¹
   rw [Height.logHeight₁_inv] at a
   have c := div_le_div_of_nonneg_right a (Nat.cast_nonneg (α := ℝ) (Module.finrank ℚ k))
   rw [add_div, ← logHeight_eq_number_field h0, ← logHeight_eq_number_field h0, ← logHeight_eq_number_field h0] at c
   have e : logHeight2 (x i.1 * (x i.2)⁻¹) ≤ logHeight2 (x i.1) + logHeight2 (x i.2) := c
-  rw [mem_roots_map_of_eval_eq_zero, div_eq_mul_inv]
+  rw [coordinateRatio, div_eq_mul_inv]
   linarith [h' i.1, h' i.2]
 
 theorem exists_root_of_pow_eq {n : ℕ} (hn : 0 < n) : extendedDegree (fun _ : Unit => ex (1 / n)) n ∧ logHeight2 (ex (1 / n)) = 0 := by
@@ -113,7 +113,7 @@ theorem exists_root_of_pow_eq {n : ℕ} (hn : 0 < n) : extendedDegree (fun _ : U
     rw [show logHeight2 z = _ from logHeight_eq_number_field h0 _ ⟨z, m⟩, (mul_eq_zero.1 a.symm).resolve_left (by positivity), zero_div]
 end
 
-theorem ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
+theorem ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : coordinateRatio y = coordinateRatio x := by
   obtain ⟨s, s0, rfl⟩ := h
   exact funext fun _ => mul_div_mul_left _ _ s0
 

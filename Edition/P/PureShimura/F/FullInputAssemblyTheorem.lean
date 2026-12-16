@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 theorem main_statement_of_all_inputs (output : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (hPt : ChartSectionDensityFacts) (el : liftingProperty) (eps : EtaleDiagonalIdempotent) (frobeniusLift_package_of_inputs : LiftAdmissibleAndUnique) (chart_frobenius_lift_theorem : InitialStructureAndFrobeniusCriterion) (nb : UniversalChartLiftData) (span : HeckeTransferCompatibility) (inc : GroupMembershipDescends)
     (estimates_of_frobenius_lift : SubmonoidGenerationCriterion2) (conclusion_of_hypotheses : EqualizerClosureProperties) (graded_forms_assembly : EqualizerGeneratorExists) (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : EffectiveTorusFromUnipotents) (hkLe3 : EffectiveAutomorphismFiniteIndex) : EqualizerImageLower := PureShimura2.LatticeModel.forAllLargePrimesEnv.up (
   forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight inc)) <| forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc estimates_of_frobenius_lift) <| forAllLargePrimesEnv_mp conclusion_of_hypotheses <| forAllLargePrimesEnv_mp graded_forms_assembly <| forAllLargePrimesEnv_mp (core_structure_of_uniqueness ⟨output, auxInput5, hPt, el, eps, frobeniusLift_package_of_inputs, chart_frobenius_lift_theorem, nb, span⟩) <|

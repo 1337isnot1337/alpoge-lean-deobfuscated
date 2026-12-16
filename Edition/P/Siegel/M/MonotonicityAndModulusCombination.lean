@@ -10,7 +10,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 
@@ -95,7 +95,7 @@ theorem interp : GeometryFromTransportAndInverse := by
             exact (continuous_sym.tendsto _).comp hbSpec.2)
         ((eventually_gt_atTop 0).mono fun t ht => ⟨_, (hP.monoElt i).2 (t * I) (by simpa [upperHalf] using ht), rfl⟩))
       ((hE i false).2 b l1) (hk ▸ (hE i true).2 _ hbSpec)
-      fun h => hNonzero (((hSum8 g).2.1 _).1.symm.trans (congrArg projective_chart_result_of_embedding h))).resolve_left (hno _ (by omega))
+      fun h => hNonzero (((hSum8 g).2.1 _).1.symm.trans (congrArg upperTriangularCoords h))).resolve_left (hno _ (by omega))
     exact ⟨levelPowerOperator, n1, neg_one_zpow_mul_self3.trans (hB _ (by omega)), fun l hl hd _ _ v' => smallQuotient_mono (level7 l hl hd v') (by nlinarith)⟩
   · by_cases hNonzero : ρ false (T i) = 1
     · exact ⟨1, one_pos, hOneLeExp, fun _ _ _ h => absurd hNonzero h⟩

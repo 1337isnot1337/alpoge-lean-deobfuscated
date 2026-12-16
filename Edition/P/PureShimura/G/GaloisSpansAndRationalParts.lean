@@ -20,10 +20,10 @@ variable {n r : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} {E : TriBits} {A : Mat
 
 def reindexRat (V : Submodule ℂ (Vec2 n ℂ)) : RationalSubspace n := (V.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _)
 def isGaloisStable (V : Submodule ℂ (Vec2 n ℂ)) : Prop := ∀ σ, ∀ v ∈ V, S σ v ∈ V
-theorem degreeBlock_le_iff2 : degreeBlock U ≤ V ↔ ∀ u ∈ U, LT.A.criterion_of_coordinate_denominators u ∈ V := Submodule.span_le.trans Set.image_subset_iff
-theorem cast_mem_complexSpan_iff {u} : LT.A.criterion_of_coordinate_denominators u ∈ degreeBlock U ↔ u ∈ U := (ofReal_mem_rationalSpan_iff (y := countable_algebraicClosure_rat u)).trans cast_mem_realSpan_iff
-theorem bracket_mem_of_complexSpan {U' : RationalSubspace n} (h : ∀ u ∈ U, ∀ w ∈ U', B L (LT.A.criterion_of_coordinate_denominators u) (LT.A.criterion_of_coordinate_denominators w) ∈ V) (a : x ∈ degreeBlock U) (b : y ∈ degreeBlock U') : B L x y ∈ V :=
-  mem_transporter_iff.1 (degreeBlock_le_iff2.2 (fun u c => mem_transporter_iff.2 fun _ d => degreeBlock_le_iff2 (V := V.comap (B L (LT.A.criterion_of_coordinate_denominators u))).2 (h u c) d) a) y b
+theorem degreeBlock_le_iff2 : degreeBlock U ≤ V ↔ ∀ u ∈ U, LT.A.ratVecToComplex u ∈ V := Submodule.span_le.trans Set.image_subset_iff
+theorem cast_mem_complexSpan_iff {u} : LT.A.ratVecToComplex u ∈ degreeBlock U ↔ u ∈ U := (ofReal_mem_rationalSpan_iff (y := countable_algebraicClosure_rat u)).trans cast_mem_realSpan_iff
+theorem bracket_mem_of_complexSpan {U' : RationalSubspace n} (h : ∀ u ∈ U, ∀ w ∈ U', B L (LT.A.ratVecToComplex u) (LT.A.ratVecToComplex w) ∈ V) (a : x ∈ degreeBlock U) (b : y ∈ degreeBlock U') : B L x y ∈ V :=
+  mem_transporter_iff.1 (degreeBlock_le_iff2.2 (fun u c => mem_transporter_iff.2 fun _ d => degreeBlock_le_iff2 (V := V.comap (B L (LT.A.ratVecToComplex u))).2 (h u c) d) a) y b
 theorem complexSpan_rationalPart_eq (a2 : Siegel2.F.GaloisTransitivity) (h : isGaloisStable V) : degreeBlock (reindexRat V) = V := by
   classical
   refine le_antisymm (degreeBlock_le_iff2.2 fun _ m => m) fun v m => ?_
@@ -47,16 +47,16 @@ theorem complexSpan_rationalPart_eq (a2 : Siegel2.F.GaloisTransitivity) (h : isG
       choose q hq using fun i => rational_of_galois_fixed a2 (c := u i) fun σ => congrFun (sub_eq_zero.1 (by_contra fun d =>
         c (S σ u - u) d (sub_mem (h σ u u1) u1) (u4 σ) (e k (by_contra fun t => a (z k t)) _ (sub_mem (h σ u u1) u1) (u4 σ)
           (show σ (u k) - u k = 0 by simp [hNormAtK])))) i
-      obtain rfl : LT.A.criterion_of_coordinate_denominators q = u := funext hq
+      obtain rfl : LT.A.ratVecToComplex q = u := funext hq
       exact c _ (fun d => by simp [d] at hNormAtK) u1 hNormZeroOff (cast_mem_complexSpan_iff.2 u1)
     obtain ⟨k, a : w k ≠ 0⟩ := Function.ne_iff.1 hwNe
     simpa using add_mem (e k (by_contra fun t => a (hSupport k t)) _ (sub_mem m (V.smul_mem (v k / w k) hwMem))
       (fun i t => by simp [z i t, hSupport i t]) (by simp [a])) (Submodule.smul_mem _ (v k / w k) hDegree)
 theorem finrank_complexSpan_eq : finrank ℂ (degreeBlock U) = finrank ℚ U := by
   have b := finBasis ℚ U
-  have e : degreeBlock U = Submodule.span ℂ (Set.range fun k => LT.A.criterion_of_coordinate_denominators (b k)) := le_antisymm (degreeBlock_le_iff2.2 fun x h =>
+  have e : degreeBlock U = Submodule.span ℂ (Set.range fun k => LT.A.ratVecToComplex (b k)) := le_antisymm (degreeBlock_le_iff2.2 fun x h =>
     (Submodule.mem_span_range_iff_exists_fun ℂ).2 ⟨fun k => b.repr ⟨x, h⟩ k, funext fun i => by
-      simpa [LT.A.criterion_of_coordinate_denominators, -Module.Basis.sum_repr] using congrArg (fun z : U => (z.1 i : ℂ)) (b.sum_repr ⟨x, h⟩)⟩)
+      simpa [LT.A.ratVecToComplex, -Module.Basis.sum_repr] using congrArg (fun z : U => (z.1 i : ℂ)) (b.sum_repr ⟨x, h⟩)⟩)
     (Submodule.span_le.2 (Set.range_subset_iff.2 fun k => cast_mem_complexSpan_iff.2 (b k).2))
   rw [e, finrank_span_eq_card, Fintype.card_fin]
   exact ((linearIndependent_algebraMap_comp_iff (S := ℂ)).2 (b.linearIndependent.map' U.subtype U.ker_subtype) :)
@@ -72,10 +72,10 @@ theorem map_mem_of_galoisSpan {M : Type} [AddCommGroup M] [Module ℂ M] (f : Ve
 theorem semilinear_map_mem_of_span {M : Type} [AddCommGroup M] [Module ℂ M] {τ : ℂ →+* ℂ} (f : Vec2 n ℂ →ₛₗ[τ] M) {N : Submodule ℂ M} {ι : Type}
     {g : ι → Vec2 n ℂ} (h : ∀ i, f (g i) ∈ N) (m : y ∈ Submodule.span ℂ (Set.range g)) : f y ∈ N :=
   Submodule.span_le (p := N.comap f).2 (Set.range_subset_iff.2 h) m
-theorem map_mem_of_complexSpan (f : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ) (h : ∀ u ∈ U, f (LT.A.criterion_of_coordinate_denominators u) ∈ V) (m : y ∈ degreeBlock U) : f y ∈ V := degreeBlock_le_iff2 (V := V.comap f).2 h m
-theorem mem_rationalPart_iff {u} : u ∈ reindexRat V ↔ LT.A.criterion_of_coordinate_denominators u ∈ V := Iff.rfl
+theorem map_mem_of_complexSpan (f : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ) (h : ∀ u ∈ U, f (LT.A.ratVecToComplex u) ∈ V) (m : y ∈ degreeBlock U) : f y ∈ V := degreeBlock_le_iff2 (V := V.comap f).2 h m
+theorem mem_rationalPart_iff {u} : u ∈ reindexRat V ↔ LT.A.ratVecToComplex u ∈ V := Iff.rfl
 theorem base_point_mem_domain (h : x = 0) : x ∈ V := h ▸ zero_mem V
-theorem castComplex_zero : LT.A.criterion_of_coordinate_denominators (0 : Vec2 n ℚ) = 0 := funext fun _ => Rat.cast_zero
+theorem castComplex_zero : LT.A.ratVecToComplex (0 : Vec2 n ℚ) = 0 := funext fun _ => Rat.cast_zero
 theorem ad_mem_rationalPart {U' : Submodule ℂ (Vec2 n ℂ)} (h : ∀ t ∈ U', ∀ w ∈ V, B L t w ∈ V) : ∀ u ∈ reindexRat U', ∀ w ∈ reindexRat V, PureShimura2.ad L ℚ u *ᵥ w ∈ reindexRat V :=
   fun u a w b => (congrArg (· ∈ V) (rat_cast_ad_mulVec u w)).mpr (h _ a _ b)
 theorem bracket_conj_eq (σ : IsIntegralAutomorph) (t x : Vec2 n ℂ) : B L t (S σ x) = S σ (B L (S σ.symm t) x) := by rw [galoisMap_bracket, galoisMap_galoisMap_symm]

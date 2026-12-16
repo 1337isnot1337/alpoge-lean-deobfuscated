@@ -14,11 +14,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p M M' d d' : ℕ} {y y' y'' z z' : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {γ γ' : IntGL D.n}
   {a a' a'' b k k' η : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 def RationalAutomorphismActsOnCharts : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ d α, IsBoundedIsogeny D D d α → auxWidth p α ∈ levelCongruenceSet D p 3 → ∀ c ∈ e.𝒜 3, ∀ x y E, c.On2 x y E →
-  ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * criterion_of_coordinate_denominators α = g * E
+  ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * ratMatrixToComplex α = g * E
 section
 variable {v : normProduct.Place2 p}
 variable [Fact p.Prime] {s : normProduct.GradedPairingData} {c : GaussianRayAgreement v C s M} {x x' : c.R →+* v.V} {E E' : Matrix (Fin s.N) (Fin D.n) ℂ}

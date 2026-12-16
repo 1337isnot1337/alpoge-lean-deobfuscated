@@ -118,7 +118,7 @@ theorem main_descent_assembly : GaloisTransportReduction := by
     obtain ⟨hFirstBound, b1⟩ := hBoundAux D C σ x x' v mv cm
     have b2 := (hBoundAux D C _ x' x v' hVMem hFirstBound).2
     have first_index_card_le_two_pow_T : IsModularlyIntertwined v U U' := mapsIntegerSteps_of_congr a1 fun N hN => (hVEq N hN).imp fun γ h => ⟨(c2 D U' y' γ h.1 hUMem h.2.1).1.le, h.2.2⟩
-    have up : ∀ {U y x}, D.TorsionMatrixCompatibility U y → x ∈ D.scheme_bound_of_auxiliary_inputs U y → y ∈ D.scheme_bound_of_auxiliary_inputs (U ⊔ D.partner x) x := fun n h =>
+    have up : ∀ {U y x}, D.TorsionMatrixCompatibility U y → x ∈ D.subspaceSlice U y → y ∈ D.subspaceSlice (U ⊔ D.partner x) x := fun n h =>
       ⟨n.1, realSpan_le_realSpan_iff.2 le_sup_left (sub_mem_comm_iff.1 h.2)⟩
     have e1 : D.partner y = U ⊔ D.partner x := le_antisymm (sInf_le (((hBlock5 D _ x).1 ((hBlock5 D U x).2 ((hStep D U y hUSpec.1).1 x hx).1).1).1 y
       (up hUSpec.1 hx)).2) (sup_le le x1)
@@ -166,7 +166,7 @@ theorem transcendence_assembly : SchemeSpecializationReduction := by
   obtain ⟨B, hζ⟩ := C.base 3 three_pos dvd_rfl
   replace t0 := t0 D 3 _ _ _ three_pos dvd_rfl B rfl
   have x0 : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have hOrbitSubset : ∀ U y, relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y) ⊆ D.X := by
+  have hOrbitSubset : ∀ U y, orbitSet (D.level2 3) (D.subspaceSlice U y) ⊆ D.X := by
     rintro U y _ ⟨γ, a, x, b, rfl⟩
     exact PrimeFiltrationFamily.arithmetic_action_mem_domain (((lv D 3).1 γ).1 a).1 b.1
   have hGaloisConj : ∀ σ : ℂ ≃+* ℂ, σ (C.ζ 3) = C.ζ 3 → ∀ p ∈ D.X, ∃ p', Siegel2.F.GaloisRelated D.X (C.θ 3) σ p p' ∧ D.sd p' = D.sd p :=
@@ -177,18 +177,18 @@ theorem transcendence_assembly : SchemeSpecializationReduction := by
     (fun x h => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ ⟨h, mem_realSpan_top⟩) (hOrbitSubset _ _)⟩, fun W h => ?_, fun p h => (t0.2 p h).1,
     fun σ h p hp => (hGaloisConj σ h p hp).imp fun p' e => ⟨e.1, by rw [(t0.2 p' e.1.2.1).2.1, (t0.2 p hp).2.1, e.2]⟩, fun N => ?_⟩
   · obtain ⟨U, y, a, rfl⟩ := (t0.1 W).1 h
-    refine ⟨(al D 3 _ _ _ three_pos dvd_rfl B U y (compatible_of_admissible a)).1, (hLower _ _ D.X (C.θ 3)).2 Siegel2.F.AlgNumbers _ {x ∈ D.scheme_bound_of_auxiliary_inputs U y | D.IsSpecialPoint x}
+    refine ⟨(al D 3 _ _ _ three_pos dvd_rfl B U y (compatible_of_admissible a)).1, (hLower _ _ D.X (C.θ 3)).2 Siegel2.F.AlgNumbers _ {x ∈ D.subspaceSlice U y | D.IsSpecialPoint x}
       (fun x h => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ h.1) (fun x h => ⟨B.model.ne x h.1.1, fun i j => mem_of_isAlgebraic2 ((idealUnit _ countable_algebraic_numbers2).2.1 _
         (((frameworkInput D).1.image fun z => C.θ 3 z j / C.θ 3 z i).mono ?_))⟩) fun f hf z => ?_⟩
     · rintro _ ⟨σ, s, rfl⟩
       obtain ⟨x', c, e⟩ := hGaloisConj σ (s _ (mem_algebraicNumbers_iff.2 hζ)) x h.1.1
       exact ⟨x', ((frameworkInput D).2.1 x' c.2.1).2 (e.trans (((frameworkInput D).2.1 x h.1.1).1 h.2)),
         (ratio_eq_of_proportional2 c.2.2 j i).trans (map_div₀ σ _ _).symm⟩
-    · have c : ContinuousOn f (D.scheme_bound_of_auxiliary_inputs U y) := by
+    · have c : ContinuousOn f (D.subspaceSlice U y) := by
         obtain ⟨_, P, -, -, rfl⟩ := hf
         exact (MvPolynomial.continuous_eval P).comp_continuousOn (continuousOn_pi.2 fun i =>
           ((ho D).2.1 _ (B.holomorphic i).1).1.mono fun x h => h.1)
-      have z' : Set.EqOn f (fun _ => 0) (D.scheme_bound_of_auxiliary_inputs U y) := Set.EqOn.of_subset_closure z c continuousOn_const (fun x h => h.1)
+      have z' : Set.EqOn f (fun _ => 0) (D.subspaceSlice U y) := Set.EqOn.of_subset_closure z c continuousOn_const (fun x h => h.1)
         fun x h => PrimeFiltrationFamily.lie_domain_eq_of_admissible h.2 ▸ (frameworkInput D).2.2 U x (((hBlock5 D U y).1 a).1 x h)
       intro p hp
       have hX := hOrbitSubset U y hp
@@ -196,7 +196,7 @@ theorem transcendence_assembly : SchemeSpecializationReduction := by
       exact (negStep.mem_of_closed_of_orthogonal (D := D) ⟨{f}, Set.singleton_subset_iff.2 hf, rfl⟩ ⟨b.1, fun _ e => e ▸ z' b⟩ hX
         ((B.sep x b.1 p hX).2 ⟨γ, g, e⟩)).2 f rfl
   · obtain ⟨c, PP, c0, re⟩ := re D
-    refine ((PP.finite_toSet.biUnion fun P _ => fd D P c N c0).image fun U => relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U 0)).subset ?_
+    refine ((PP.finite_toSet.biUnion fun P _ => fd D P c N c0).image fun U => orbitSet (D.level2 3) (D.subspaceSlice U 0)).subset ?_
     rintro _ ⟨-, U, y, a, d, rfl⟩
     obtain ⟨γ, g, P, hP, r⟩ := re y a.1
     have u := (((lv D 3).1 γ).1 g).1

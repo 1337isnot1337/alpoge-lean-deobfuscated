@@ -8,7 +8,7 @@ import P.Arithmetic.A.AllLevelsApproximationAssemblyPart2
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input invLogPow residueRatio)
+open ArithmeticCore.Scales (logT constT invLogPow residueRatio)
 
 private theorem five_mul_sub_four_step_le {R x u e r : ℝ} (hx : 1 ≤ x) (hu : 0 ≤ u) (he : e ≤ u) (hr : r ≤ R - 1) : e + r * ((5 * x - 4) * u + 4 * u) ≤ (5 * (R * x) - 4) * u := by
   have h₁ : r * (5 * x * u) ≤ (R - 1) * (5 * x * u) :=
@@ -39,7 +39,7 @@ private theorem two_mul_le_geometric_radius {J Δ : ℝ} (hIndexJ : 1 ≤ J) (h�
     _ ≤ 30 * Δ * (5 / 3) ^ ⌊2 * Real.log J + 3⌋₊ := le_mul_of_one_le_left (by positivity) hΔ
 
 private theorem level_induction_scale_bounds [K : logT] {n : ℕ} [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control ((10 : ℕ) : ℝ)]
-    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ≤ s.lam ∧ 20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
+    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ constT s ∧ constT s ≤ s.lam ∧ 20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
       residueRatio s ≤ s.lam ∧ s.lam ^ 219 + residueRatio s * (n * (s.logSizeBound n 10 + 1)) ≤ s.lam ^ 256 ∧ (n : ℝ) ≤ s.lam ∧
       s.lam ^ 530 ≤ s.J := by
   have ht := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_le_log 16 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))) s hs
@@ -106,10 +106,10 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
   have hNLeRSubOne : (N : ℝ) ≤ R - 1 := by
     have := Nat.floor_le (show 0 ≤ 2 * Real.log s.J + 3 by linarith [Real.log_nonneg hIndexJ])
     linarith
-  set u := inductionError (encoding_of_combined_input s) with hu
-  set v := √(encoding_of_combined_input s) with hWitness
+  set u := inductionError (constT s) with hu
+  set v := √(constT s) with hWitness
   have hFourLeV : 4 ≤ v := Real.le_sqrt_of_sq_le (by linarith)
-  have hVMulSelf : v * v = encoding_of_combined_input s := Real.mul_self_sqrt (by linarith)
+  have hVMulSelf : v * v = constT s := Real.mul_self_sqrt (by linarith)
   have hVPos : 0 < v := by linarith
   have hUNonneg : 0 ≤ u := by
     rw [hu, inductionError, ← hWitness]
@@ -136,7 +136,7 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
   have hRPowBound : ∀ i ≤ n, 2 * R ^ i * L ≤ s.lam ^ 257 := fun i hi => by
     have h₁ : R ^ i ≤ R ^ n := pow_le_pow_right₀ hR1 hi
     have h₂ : 5 * R ^ n ≤ v := hR
-    have h₃ : v ≤ encoding_of_combined_input s := by nlinarith
+    have h₃ : v ≤ constT s := by nlinarith
     have : 2 * R ^ i ≤ s.lam := by linarith
     calc 2 * R ^ i * L ≤ s.lam * L := by gcongr
       _ = s.lam ^ 257 := by rw [hL]; ring

@@ -42,7 +42,7 @@ theorem exists_conjugate_lie2 (γ : SubFamily (g + r)) (𝔩 : Lie (g + r)) : �
   (G.f.hRouting2 (g + r) _ ((G.f.hLTwo (g + r)).2.1 γ).1).1 𝔩
 theorem eq_zero_of_posDef_adjoint_trace {γ : SubFamily (g + r)} (h : FixesLowVectors γ) {𝔩 liePrime : Lie (g + r)} (c : HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) :
     (∀ N, SizeAtMost2 𝔩 N → SizeAtMost2 liePrime N) ∧ (∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔩 → modular_uniform_below_budget g 𝔲 ≤ liePrime) ∧ ∀ T ∈ siegelBlockMatrices g r, (TorsionMatrixCompatibility 𝔩 T → TorsionMatrixCompatibility liePrime (act2 γ.1 T)) ∧
-      (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension liePrime (act2 γ.1 T)) ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T = scheme_bound_of_auxiliary_inputs liePrime (act2 γ.1 T) ∧ hFinMod liePrime (act2 γ.1 T) = hFinMod 𝔩 T := by
+      (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension liePrime (act2 γ.1 T)) ∧ act2 γ.1 '' lieLocus 𝔩 T = lieLocus liePrime (act2 γ.1 T) ∧ hFinMod liePrime (act2 γ.1 T) = hFinMod 𝔩 T := by
   obtain ⟨-, a, -, b⟩ := l.subvar g r _ ((l.hOptimalInput g r).2.2.1 γ h).1
   have e : act2 γ.1 = rationalSymplecticAction (intToRat γ.1) := funext ((G.f.hLTwo (g + r)).1 γ.1)
   rw [e]
@@ -65,13 +65,13 @@ theorem IsAdmissibleExtension.admissible_inf_normalizer {𝔮 𝔟 : Lie (g + r)
   ((l.hMatrixInput g r).2.2 T h.1).1.up (le_inf (h.partner_le l) ((((l.hMatrixInput g r).2.2 T h.1).2.2.2.1 𝔟 hb.2.1).1 hb))
     fun A a => h.2.1 A a.1
 omit G in
-theorem dim_le_inf_of_subset {𝔩 𝔨 : Lie (g + r)} {T : CoordinateFamily (g + r)} (h : TorsionMatrixCompatibility 𝔩 T) (h' : TorsionMatrixCompatibility 𝔨 T) (s : scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ scheme_bound_of_auxiliary_inputs 𝔨 T) :
+theorem dim_le_inf_of_subset {𝔩 𝔨 : Lie (g + r)} {T : CoordinateFamily (g + r)} (h : TorsionMatrixCompatibility 𝔩 T) (h' : TorsionMatrixCompatibility 𝔨 T) (s : lieLocus 𝔩 T ⊆ lieLocus 𝔨 T) :
     hFinMod 𝔩 T ≤ hFinMod (𝔩 ⊓ 𝔨) T := ((l.hPartitionInput g r 𝔩 T h).2.2.2.1 𝔨 h').2.2.2.1.1 s
 
 theorem exists_finite_lie_orbit_representatives {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hg : Good g M c 𝒯) (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯)
     {𝔮 : Lie (g + r)} {T₀ : CoordinateFamily (g + r)} (h₀ : IsAdmissibleExtension 𝔮 T₀) (N : ℕ) : ∃ 𝒩 : Set (Lie (g + r)), 𝒩.Finite ∧
-    ∀ p ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔮 T₀), ∀ 𝔫, TorsionMatrixCompatibility 𝔫 p → SizeAtMost2 𝔫 N → ∃ nPrime ∈ 𝒩, ∃ γ ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧
-      TorsionMatrixCompatibility nPrime (act2 γ.1 p) ∧ scheme_bound_of_auxiliary_inputs nPrime (act2 γ.1 p) = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔫 p ∧ ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔫 → modular_uniform_below_budget g 𝔲 ≤ nPrime := by
+    ∀ p ∈ orbitSet (degree_closure_realization g r M) (lieLocus 𝔮 T₀), ∀ 𝔫, TorsionMatrixCompatibility 𝔫 p → SizeAtMost2 𝔫 N → ∃ nPrime ∈ 𝒩, ∃ γ ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧
+      TorsionMatrixCompatibility nPrime (act2 γ.1 p) ∧ lieLocus nPrime (act2 γ.1 p) = act2 γ.1 '' lieLocus 𝔫 p ∧ ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔫 → modular_uniform_below_budget g 𝔲 ≤ nPrime := by
   classical
   obtain ⟨N₀, hN₀⟩ := (l.closureProp g r).1 𝔮
   obtain ⟨𝒩, hf, hN⟩ := (l.closureProp g r).2.1 c (max N N₀) hg.red.1
@@ -117,15 +117,15 @@ namespace AsympMonotone
 variable {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {K : Subfield ℂ} {𝒰 : Ultrafilter ℕ} {p a : ℕ → CoordinateFamily (g + r)} {q q' : CoordinateFamily (g + r)}
 theorem discriminant_ne_zero_of_adjoint {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : D.θ T ≠ 0 := D.model.ne T h
 variable {D}
-theorem HasTaggedMatrixLimit.congr (h : D.HasTaggedMatrixLimit K 𝒰 p q) (e : ∀ᶠ m in (𝒰 : Filter ℕ), a m ∈ D.compare_of_coordinate_dependence K (p m) ∧ p m ∈ D.compare_of_coordinate_dependence K (a m)) :
+theorem HasTaggedMatrixLimit.congr (h : D.HasTaggedMatrixLimit K 𝒰 p q) (e : ∀ᶠ m in (𝒰 : Filter ℕ), a m ∈ D.pointClosureOver K (p m) ∧ p m ∈ D.pointClosureOver K (a m)) :
     D.HasTaggedMatrixLimit K 𝒰 a q := ⟨h.1, fun f hf => (h.2 f hf).trans
   ⟨fun x => (x.and e).mono fun _ y => y.2.1.2 f hf y.1, fun x => (x.and e).mono fun _ y => y.2.2.2 f hf y.1⟩⟩
-theorem HasTaggedMatrixLimit.up (h : D.HasTaggedMatrixLimit K 𝒰 p q) (e : ∀ᶠ m in (𝒰 : Filter ℕ), a m ∈ D.compare_of_coordinate_dependence K q ∧ p m ∈ D.compare_of_coordinate_dependence K (a m)) :
+theorem HasTaggedMatrixLimit.up (h : D.HasTaggedMatrixLimit K 𝒰 p q) (e : ∀ᶠ m in (𝒰 : Filter ℕ), a m ∈ D.pointClosureOver K q ∧ p m ∈ D.pointClosureOver K (a m)) :
     D.HasTaggedMatrixLimit K 𝒰 a q := ⟨h.1, fun f hf => ⟨fun x => e.mono fun _ y => y.1.2 f hf x,
   fun x => (h.2 f hf).2 ((x.and e).mono fun _ y => y.2.2.2 f hf y.1)⟩⟩
 theorem HasTaggedMatrixLimit.admissible_of_choice (h : D.HasTaggedMatrixLimit K 𝒰 p q) (hq : q' ∈ siegelBlockMatrices g r) (e : NonzeroScalarProportional (D.θ q) (D.θ q')) : D.HasTaggedMatrixLimit K 𝒰 p q' :=
   ⟨hq, fun f hf => (eq_zero_iff_of_proportional hf e).trans (h.2 f hf)⟩
-theorem HasTaggedMatrixLimit.tagged_limit_fiber_unique (h : D.HasTaggedMatrixLimit K 𝒰 p q) (h' : D.HasTaggedMatrixLimit K 𝒰 p q') : D.compare_of_coordinate_dependence K q' = D.compare_of_coordinate_dependence K q := by
+theorem HasTaggedMatrixLimit.tagged_limit_fiber_unique (h : D.HasTaggedMatrixLimit K 𝒰 p q) (h' : D.HasTaggedMatrixLimit K 𝒰 p q') : D.pointClosureOver K q' = D.pointClosureOver K q := by
   ext t
   exact and_congr_right fun _ => forall₂_congr fun f hf => by rw [h.2 f hf, h'.2 f hf]
 theorem HasTaggedMatrixLimit.mem_hom_iff_intertwines (h : D.HasTaggedMatrixLimit K 𝒰 p q) {V : Set (CoordinateFamily (g + r))} (hV : F.Closed2 (siegelBlockMatrices g r) (F.formsOver D.θ K) V)
@@ -137,9 +137,9 @@ theorem HasTaggedMatrixLimit.dropUnit (h : D.HasTaggedMatrixLimit K 𝒰 p q) {E
 abbrev Spec (D : AsympMonotone g r M 𝔲) : Prop := F.Spec (siegelBlockMatrices g r) D.θ D.SpecialSet2 D.toFamily2 D.KernelTestBounds (ex (1 / (2 * M ^ 2)))
 abbrev complexDimension2 (D : AsympMonotone g r M 𝔲) (W : Set (CoordinateFamily (g + r))) : ℕ := F.dim (siegelBlockMatrices g r) D.coordForm W
 def HasBoundedAnnihilatingPolynomial (D : AsympMonotone g r M 𝔲) : Prop := D.Spec ∧ ∀ 𝔥 T, IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
-  F.dim (siegelBlockMatrices g r) D.coordForm (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T
+  F.dim (siegelBlockMatrices g r) D.coordForm (orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T
 theorem defect_eq_dim_sub_of_least (G : GeometricAndArithmeticHypotheses) (hs : D.Spec) (K : Subfield ℂ) [hK : IsAlgClosed K] {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
-    D.specialDefect (D.compare_of_coordinate_dependence K T) = D.complexDimension2 (D.toFamily2 T) - D.complexDimension2 (D.compare_of_coordinate_dependence K T) :=
+    D.specialDefect (D.pointClosureOver K T) = D.complexDimension2 (D.toFamily2 T) - D.complexDimension2 (D.pointClosureOver K T) :=
   ((G.f.hDyadicTheta _ _ _ D.θ D.𝒯 _ _ _ _ D.model hs).2.1 K hK T hT).2 _ (mem_own_locus _ _ hT) subset_rfl
 theorem fiber_dim_add_finrank_eq (l : auxiliaryForms) (ha : D.HasBoundedAnnihilatingPolynomial) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     D.complexDimension2 (D.toFamily2 T) + Module.finrank ℚ 𝔲 = hFinMod (specialHull 𝔲 T) T :=

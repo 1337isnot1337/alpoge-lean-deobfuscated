@@ -45,14 +45,14 @@ lemma iteratedDeriv_congr2 (e : f =ᶠ[𝓝 w] f') : ∀ l, saturation5 A l f =�
   | a :: l => (iteratedDeriv_congr2 e l).fderiv.mono fun p h => congrArg (fun T : smallCols s →L[ℂ] ℂ => T (A p a)) h
 lemma DerivBounded.congr {i : ℕ} {x : ℝ} (h : DerivBounded A i f w x) (e : f =ᶠ[𝓝 w] f') : DerivBounded A i f' w x := fun l hl =>
   (iteratedDeriv_congr2 e l).self_of_nhds ▸ h l hl
-lemma congr_eventually {i : ℕ} {g g' : MultiIndex2 s i → smallCols s → ℂ} (e : ∀ μ, g μ =ᶠ[𝓝 w] g' μ) : local_constancy_of_analytic_ring A g w = local_constancy_of_analytic_ring A g' w :=
+lemma congr_eventually {i : ℕ} {g g' : MultiIndex2 s i → smallCols s → ℂ} (e : ∀ μ, g μ =ᶠ[𝓝 w] g' μ) : generalizedWronskian A g w = generalizedWronskian A g' w :=
   congrArg Matrix.det (Matrix.ext fun _ μ => (iteratedDeriv_congr2 (e μ) _).self_of_nhds)
 lemma analyticAt_iteratedDeriv (a : AnalyticAt ℂ A w) (h : AnalyticAt ℂ f w) : ∀ l, AnalyticAt ℂ (saturation5 A l f) w
   | [] => h
   | b :: l => ((ContinuousLinearMap.id ℂ (smallCols s →L[ℂ] ℂ)).analyticAt_bilinear _).comp₂ (analyticAt_iteratedDeriv a h l).fderiv
       (analyticAt_pi_iff.1 a b)
-lemma analyticAt_wronskian {i : ℕ} {g : MultiIndex2 s i → smallCols s → ℂ} (a : AnalyticAt ℂ A w) (h : ∀ μ, AnalyticAt ℂ (g μ) w) : AnalyticAt ℂ (local_constancy_of_analytic_ring A g) w := by
-  unfold local_constancy_of_analytic_ring
+lemma analyticAt_wronskian {i : ℕ} {g : MultiIndex2 s i → smallCols s → ℂ} (a : AnalyticAt ℂ A w) (h : ∀ μ, AnalyticAt ℂ (g μ) w) : AnalyticAt ℂ (generalizedWronskian A g) w := by
+  unfold generalizedWronskian
   simp only [Matrix.det_apply', Matrix.of_apply]
   exact Finset.analyticAt_fun_sum _ fun _ _ => analyticAt_const.mul (Finset.analyticAt_fun_prod _ fun _ _ => analyticAt_iteratedDeriv a (h _) _)
 

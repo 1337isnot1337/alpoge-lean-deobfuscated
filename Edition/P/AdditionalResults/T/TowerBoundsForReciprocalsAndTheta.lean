@@ -54,8 +54,8 @@ theorem large_base_and_genus_le_of_growth (G : Good g M R) : ScaleAtLeast65536 R
   exact (show 65536 = slotDegree 2 4 by norm_num [slotDegree]).trans_le (tower_mono_base 2 (by omega))
 theorem exists_bounded_theta_constants (G : Good g M R) : ∃ c C δ : ℝ, c = 1 / N.reduce2 g ∧ 0 < c ∧ c⁻¹ ≤ R ∧ Base g M c (admissibleFamilies g M) ∧
     (∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)) ∧ 0 < C ∧ 0 < δ ∧ C ≤ R ∧ C⁻¹ ≤ R ∧ δ ≤ R ∧ δ⁻¹ ≤ R ∧
-    ∀ τ : CoordinateFamily g, IsReduced3 c τ → (∃ i, δ ≤ ‖bound_of_combined_polynomial_families M τ i‖) ∧ (∀ i, ‖bound_of_combined_polynomial_families M τ i‖ ≤ C) ∧
-      ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ C * Real.exp (-(δ * ∑ i, (τ i i).im)) := by
+    ∀ τ : CoordinateFamily g, IsReduced3 c τ → (∃ i, δ ≤ ‖thetaConstantAtLevel M τ i‖) ∧ (∀ i, ‖thetaConstantAtLevel M τ i‖ ≤ C) ∧
+      ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, thetaConstantAtLevel M τ i‖ ≤ C * Real.exp (-(δ * ∑ i, (τ i i).im)) := by
   have h1 : (1 : ℝ) ≤ R := inv_one (G := ℝ) ▸ (large_base_and_genus_le_of_growth G).1.inv_one_le
   have h2 := (inv_le_one_of_one_le₀ h1).trans h1
   have := N.siegelConstant_pos g

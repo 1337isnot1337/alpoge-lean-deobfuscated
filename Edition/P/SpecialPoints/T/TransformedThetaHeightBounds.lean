@@ -14,7 +14,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds.TransformedThetaBounds
 open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K
 open TangentSymplecticCorrespondence.Q (controlled_approx_of_same_point hom_of_projective_height factor_ne_zero_and_cocycle slash_cocycle slash_invariant_congruence finite_slash_orbit)
 open EntrywiseAnalyticAt (blockMinGram)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Transfer4 (queryKey)
 variable {D : Datum2} {R d k a b e K W L : ℕ} {α : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} {x y : Vec2 D.n ℝ}
 
@@ -90,13 +90,13 @@ theorem norm_rat_matrix_action_le_sq (h : ∀ i j, |(α i j : ℝ)| ≤ e) (n : 
 
 variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
 include cn
-theorem inducedMap (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : blockMinGram D (translateWitt α x) * ‖D.idx5 (criterion_of_coordinate_denominators α) x‖ ^ 2 = blockMinGram D x := by
+theorem inducedMap (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : blockMinGram D (translateWitt α x) * ‖D.idx5 (ratMatrixToComplex α) x‖ ^ 2 = blockMinGram D x := by
   have a : N.isAutomorphismMatrix D (realMatrix α) := ⟨isUnit_det_of_right_inverse (B := realMatrix α⁻¹) (by rw [← PureShimura2.L.ratMatrixToReal_mul, admissible_mul_inv h, PureShimura2.L.realMatrix_one]),
     PureShimura2.L.realMatrix_mul_ad_eq_ad_mul h.2.1⟩
   have u := (LinearGroup.Ab.automorphism_map_of_real a).1
   have := ((cn D).1 _ (LinearGroup.Ab.automorphism_map_of_real a) x m _ (((cn D).2.1 _ ⟨a, h.2.1.2⟩).2 x m)).2.2
-  rw [show (realMatrix α).map Complex.ofReal = criterion_of_coordinate_denominators α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this u
-  rwa [show (criterion_of_coordinate_denominators α).map star = criterion_of_coordinate_denominators α from Matrix.ext fun i j => star_ratCast _, mul_assoc, nonsing_inv_mul _ u, mul_one] at this
+  rw [show (realMatrix α).map Complex.ofReal = ratMatrixToComplex α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this u
+  rwa [show (ratMatrixToComplex α).map star = ratMatrixToComplex α from Matrix.ext fun i j => star_ratCast _, mul_assoc, nonsing_inv_mul _ u, mul_one] at this
 variable (sl : LinearGroup.SL)
 include sl
 theorem homogeneous_transform_level_mul_sq (h : IsBoundedIsogeny D D d α) (w : D.IsAutomorphicForm 3 k f) : D.IsAutomorphicForm (3 * d ^ 2) k (TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α f) := by
@@ -185,7 +185,7 @@ theorem norm_transformed_theta_le (hyPolar : heightSubmodule.AuxiliaryPolynomial
     have hCoLe := (co.1 p v.1).2.1.trans (mul_le_mul_of_nonneg_right hLeK (finalCost p v.1).1.le)
     have hNormPos := norm_pos_iff.2 (factor_ne_zero_and_cocycle cn q v.1).1
     have K1 : (1 : ℝ) ≤ K := one_le_growth.trans hLeK
-    have hOneLeWMul : 1 ≤ W * ‖D.idx5 (criterion_of_coordinate_denominators (α * queryKey Z)) p‖ ^ k := by
+    have hOneLeWMul : 1 ≤ W * ‖D.idx5 (ratMatrixToComplex (α * queryKey Z)) p‖ ^ k := by
       refine le_trans (le_trans (one_le_pow₀ ?_) (mul_pow _ _ _).le) (mul_le_mul_of_nonneg_right
         ((pow_le_pow_right₀ K1 k.le_succ).trans (by exact_mod_cast overflow_le_bucket_capacity)) (by positivity))
       replace hCoLe := hCoLe.trans (mul_le_mul_of_nonneg_left (g1.ge.trans (mul_le_of_le_one_left (sq_nonneg _) g2)) K.cast_nonneg)
@@ -234,7 +234,7 @@ theorem height_properties_of_number_field_eq (hyPolar : heightSubmodule.Auxiliar
   obtain ⟨_, _, finalCost, -⟩ := (cn D).2.2.2.2
   have hAtY := (finalCost y m).1
   have g1 := (finalCost _ (h.2.1.2 y m)).1
-  have v : ‖(S.C D).θ 3 (translateWitt α y)‖ ≤ A 10 (F^[4] R) * ‖(S.C D).θ 3 y‖ * ‖D.idx5 (criterion_of_coordinate_denominators α) y‖ ^ k :=
+  have v : ‖(S.C D).θ 3 (translateWitt α y)‖ ≤ A 10 (F^[4] R) * ‖(S.C D).θ 3 y‖ * ‖D.idx5 (ratMatrixToComplex α) y‖ ^ k :=
     (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i => by
       have := c i
       rwa [TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization, norm_div, norm_pow, div_le_iff₀ (pow_pos (norm_pos_iff.2 (factor_ne_zero_and_cocycle cn h m).1) k)] at this

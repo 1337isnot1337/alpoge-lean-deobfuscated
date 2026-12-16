@@ -53,7 +53,7 @@ theorem InfiniteDepthScaling.every_atom_admissible_S (s : InfiniteDepthScaling) 
     obtain ⟨l, hl⟩ := hxMem.1
     obtain ⟨β, hβ⟩ := exists_index_with_slot hn l
     refine ⟨⟨every_atom_admissible_M s h0, hadm, Or.inl (ne_zero_of_apply_ne_zero2 β ?_)⟩, every_atom_admissible_witt_polynomial s h0⟩
-    simp [InfiniteDepthScaling.controlled_approx_of_same_point, hβ, hl]
+    simp [InfiniteDepthScaling.slotSubsetStageDatum, hβ, hl]
   | c ω γ =>
     obtain ⟨l, hl⟩ := hxMem.2.1
     obtain ⟨β, hβ⟩ := exists_index_with_slot hn l
@@ -79,7 +79,7 @@ private theorem map_S (s : InfiniteDepthScaling) (n : ℕ) {V V' : Type} [Zero V
   simp only [LatticeExpression.map] at hM hO
   cases a <;>
     simp only [InfiniteDepthScaling.S, Constraint.map, LatticeExpression.map, LatticeExpression.compose_sup, LatticeExpression.compose_inf, LatticeExpression.compose_atom, hM, hO] <;>
-    simp [StageDatum.map, InfiniteDepthScaling.controlled_approx_of_same_point, InfiniteDepthScaling.cut2, hf]
+    simp [StageDatum.map, InfiniteDepthScaling.slotSubsetStageDatum, InfiniteDepthScaling.cut2, hf]
 
 theorem InfiniteDepthScaling.map_compose_stages_comm (s : InfiniteDepthScaling) (n : ℕ) {V V' : Type} [Zero V] [Zero V'] (f : V → V') (hf : f 0 = 0)
     (x : LatticeExpression (Constraint V)) : (x.compose_sum (s.S n)).map (StageDatum.map f) = (x.map (Constraint.map f)).compose_sum (s.S n) := by

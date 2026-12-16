@@ -73,7 +73,7 @@ def countingOfNoLargeFamily : Prop :=
   (∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n),
     baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → False) → ModularFiniteness.ModularIncidenceCounting
 
-def ten_pow_eight_le_T (D : GaussianFiltrationData) : Finset (Fin D.n) := Finset.univ.filter (fun i => D.a i = i ∧ i ∉ D.fiberTranslationCentralizer)
+def nonCentralizerFixedIndices (D : GaussianFiltrationData) : Finset (Fin D.n) := Finset.univ.filter (fun i => D.a i = i ∧ i ∉ D.fiberTranslationCentralizer)
 
 def DivisorBound : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ N : ℕ, 1 ≤ N → ((N.divisors.card : ℕ) : ℝ) ≤ C * (N : ℝ) ^ ε
@@ -81,13 +81,13 @@ def DivisorBound : Prop :=
 def ExistsHeightPartition : Prop :=
   pigeonholeLargeSubfamily → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n),
     baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S →
-    ∃ (S' : SetSequence D.n 0) (Ti : Finset (Fin D.n)), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ Ti ⊆ ten_pow_eight_le_T D ∧
-      On2 S' (fun m x => ∀ i ∈ ten_pow_eight_le_T D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti))
+    ∃ (S' : SetSequence D.n 0) (Ti : Finset (Fin D.n)), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ Ti ⊆ nonCentralizerFixedIndices D ∧
+      On2 S' (fun m x => ∀ i ∈ nonCentralizerFixedIndices D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti))
 
 def TriangularizationStatement : Prop :=
   ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n)
-    (Ti : Finset (Fin D.n)), baseMultiplicity T → IsRegularResolution D T N S g → Ti ⊆ ten_pow_eight_le_T D →
-    On2 S (fun m x => ∀ i ∈ ten_pow_eight_le_T D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti)) →
+    (Ti : Finset (Fin D.n)), baseMultiplicity T → IsRegularResolution D T N S g → Ti ⊆ nonCentralizerFixedIndices D →
+    On2 S (fun m x => ∀ i ∈ nonCentralizerFixedIndices D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti)) →
     On2 S (fun m x => ∀ i : Fin D.n,
       (D.a i ∈ Ti → g m x i 1 0 = 0 ∧ g m x i 0 0 * g m x i 1 1 = (N m i : ℤ)) ∧
       (D.a i ∉ Ti → ‖x.1 i‖ ≤ T m ^ 6))

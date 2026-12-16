@@ -600,7 +600,7 @@ theorem assemble_bounds (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
     Nat.pow_le_pow_right (by omega)
   have a1 := coord_mem_integralClosure D.mod
   have hEightMSqPos : 0 < 8 * M ^ 2 := by have := lv.1; positivity
-  have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (cond j τ' τ) c₀ ≠ 0 ∧
+  have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ thetaConstantAtLevel M (cond j τ' τ) c₀ ≠ 0 ∧
       valueRatio M c₀ (cond j τ' τ) = fun c => S (cond j I.u' I.u c) := fun j => j.rec
     ⟨D.loc.1, D.loc.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).1.symm⟩
     ⟨D.loc.2.1, D.loc.2.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).2.symm⟩
@@ -660,9 +660,9 @@ theorem assemble_bounds (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
       rw [Fintype.card_option, Fintype.card_fin, pow_add _ (n + 2)]
       exact Nat.mul_le_mul_right _ (Nat.lt_pow_self hTwo5).le) (normExponent (Nat.le_add_right _ _))))
     ((p1 _ J _ _ complement_mul_add).1.trans (normExponent (by omega))) theta_structure_properties hQCondition2 (normExponent (by rw [Fintype.card_fin]; omega)) hQRelation b
-    (fun p hp => ⟨hp.1.trans hLocCondition, hp.2⟩) hUApplied (v₀ := fun j => projective_chart_result_of_embedding (cond j τ' τ)) (s₀ := S) fun j =>
+    (fun p hp => ⟨hp.1.trans hLocCondition, hp.2⟩) hUApplied (v₀ := fun j => upperTriangularCoords (cond j τ' τ)) (s₀ := S) fun j =>
       ⟨p1', ⟨rfl, p0⟩, chart_mem_and_coords hSum8 hTZeroMem.1 (hCondTauProperties j).1 (hCondTauProperties j).2.1 (hCondTauProperties j).2.2 (n0 _ p0 p1' j)⟩
-  have hCondTauAux := ((d2 g).2.2.2 fun j => projective_chart_result_of_embedding (cond j τ' τ)).1
+  have hCondTauAux := ((d2 g).2.2.2 fun j => upperTriangularCoords (cond j τ' τ)).1
   exact ⟨J, 𝒮, Γ, ρ, h1, _, h2, rfl, (congrArg sym (hCondTauAux false)).trans ((hSum8 g).1 τ D.loc.1),
     (congrArg sym (hCondTauAux true)).trans ((hSum8 g).1 τ' D.loc.2.1), rfl⟩
 end Siegel2.uniformHeightOrSubspace.I
@@ -671,7 +671,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 theorem exists_exponent_absorbing_bounds (m c : ℕ) (C : ℝ) : ∃ e : ℕ,
@@ -744,7 +744,7 @@ theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : Fro
     rwa [(hr c).1, (hr c₁).1, valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this⟩
   have hq : (1 : ℝ) ≤ q := by exact_mod_cast q0
   have ho : hErrorNonneg2.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
-    refine ⟨by positivity, (q : ℂ) ^ X * N / bound_of_combined_polynomial_families M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
+    refine ⟨by positivity, (q : ℂ) ^ X * N / thetaConstantAtLevel M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
     rw [div_mul_eq_mul_div, mul_div_assoc, ← valueRatio, ← (hr c).1, mul_assoc]
     refine ⟨hKCondition _ (Finset.mem_univ _), (hi _).1, fun σ => ?_⟩
     have hValCompSigma : ∀ x ∈ integralClosureSubring T, val ((σ : ℂ →+* ℂ).comp φ) x = σ (val φ x) := fun x hx => by
@@ -772,7 +772,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 theorem exists_exponent_for_level_bounds (g m : ℕ) : ∃ c : ℕ,

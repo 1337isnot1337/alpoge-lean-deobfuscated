@@ -107,7 +107,7 @@ theorem span_le2 (inducedMap : GoodReductionBound2) (binaryEncode : totalVGram) 
 theorem chart_witness_cross_mul_eq (b : encodedChartWitness s g Φ) (b' : encodedChartWitness s' g Φ') (i l : m.κ) : Φ (m.z i) * Φ' (m.z l) = Φ (m.z l) * Φ' (m.z i) := eq_of_agree_on_eigenvectors fun x => by
   simp only [map_mul, b _ _, b' _ _, termModel.ev_smul_z]; ring
 theorem exists_integral_conjugate (G : TaggedIndex m V p) (l : m.logT A) (le : H ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) (u' : m.IsAdaptedValuation2 V w')
-    (h : ∀ f ∈ m.B V H, w'.valuation (T.ι f) < 1 → w.valuation (T.ι f) < 1) : ∃ γ ∈ H, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A,
+    (h : ∀ f ∈ m.B V H, w'.valuation (T.ι f) < 1 → w.valuation (T.ι f) < 1) : ∃ γ ∈ H, ∀ f ∈ T.fixedPoints A,
       (w.valuation (T.ι f) < 1 → w'.valuation (T.ι (T.ρ γ⁻¹ f)) < 1) ∧ (w.valuation (T.ι f) = 1 → w'.valuation (T.ι (T.ρ γ⁻¹ f)) = 1) := by
   classical
   have := finite_quotient_of_open le l.op

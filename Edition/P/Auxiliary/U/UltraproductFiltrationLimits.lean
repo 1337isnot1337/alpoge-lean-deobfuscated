@@ -99,7 +99,7 @@ theorem isUltraproductFiltration.isIntegerStep_even_smul {x : ∀ i, (M i).F} {y
   · exact (congrArg U.weightLevelSet (funext fun i => (hx i).2.1)).trans U.class_top
   · exact (congrArg U.weightLevelSet (funext fun i => (hx i).2.2)).trans U.class_bot
 private theorem step_eq_map_eval_row [Infinite K] {N : FiniteRankModel.{0} K} {k : ℕ} (E : Data2 N k) {p : K × K} (hp : p ≠ 0)
-    (a : ℝ) : (E.supportFiltration.eval2 p).step a = (E.product_le_saturatedFamily (E.stepIndex a) (E.stepIndex a)).map (evalRow p _) := by
+    (a : ℝ) : (E.supportFiltration.eval2 p).step a = (E.shiftPreimageFamily (E.stepIndex a) (E.stepIndex a)).map (evalRow p _) := by
   rw [SaturatedFiltration.eval2, IsFiltration.toFiltration_step]
   exact E.eval_generatedFamily_eq_diagonal _ hp
 section CMFieldProperties2
@@ -111,26 +111,26 @@ theorem level_set_sigma_tensor {J : Type} [Fintype J] (A : J → ∀ i, (M i).Su
   rw [U.levelSet_iInf]
   exact iInf_congr fun j => U.class_comap _ _
 include hg hR hz
-theorem level_set_sections (e : ℕ) : (U.weightLevelSet fun i => (D i).product_le_sections e) = D'.product_le_sections e := by
-  simp only [Data2.product_le_sections, hg, hR]
+theorem level_set_sections (e : ℕ) : (U.weightLevelSet fun i => (D i).sectionSubmodule e) = D'.sectionSubmodule e := by
+  simp only [Data2.sectionSubmodule, hg, hR]
   rw [U.levelSet_iInf]
   refine iInf_congr fun v => ?_
   rw [U.class_map, level_set_sigma_tensor]
   exact congrArg _ (congrArg productSub (funext fun j => hz v _))
-theorem level_set_shift_span (e e' : ℕ) : (U.weightLevelSet fun i => (D i).product_le_shiftSpan e e') = D'.product_le_shiftSpan e e' := by
-  simp only [Data2.product_le_shiftSpan]
+theorem level_set_shift_span (e e' : ℕ) : (U.weightLevelSet fun i => (D i).shiftSpan e e') = D'.shiftSpan e e' := by
+  simp only [Data2.shiftSpan]
   rw [U.levelSet_iSup]
   exact iSup_congr fun j => by rw [U.class_map, level_set_sections hg hR hz]
-theorem level_set_saturated_family (e e' : ℕ) : (U.weightLevelSet fun i => (D i).product_le_saturatedFamily e e') = D'.product_le_saturatedFamily e e' := by
+theorem level_set_saturated_family (e e' : ℕ) : (U.weightLevelSet fun i => (D i).shiftPreimageFamily e e') = D'.shiftPreimageFamily e e' := by
   have hTotalRadiusEq : ∀ i, (D i).degree2 = D'.degree2 := fun i => by simp only [Data2.degree2, hR]
   have hl : ∀ i, (D i).productPolynomial_mul = D'.productPolynomial_mul := fun i => by simp only [Data2.productPolynomial_mul, hg, hR]
-  have h : ∀ i, (D i).product_le_saturatedFamily e e' = ((D i).product_le_shiftSpan (min e (2 * D'.degree2 + 1)) (e' + 2 * D'.degree2)).comap2
-      (multMatrix D'.productPolynomial_mul e' (e' + 2 * D'.degree2)) := fun i => by simp only [Data2.product_le_saturatedFamily]; rw [hl i, hTotalRadiusEq i]
+  have h : ∀ i, (D i).shiftPreimageFamily e e' = ((D i).shiftSpan (min e (2 * D'.degree2 + 1)) (e' + 2 * D'.degree2)).comap2
+      (multMatrix D'.productPolynomial_mul e' (e' + 2 * D'.degree2)) := fun i => by simp only [Data2.shiftPreimageFamily]; rw [hl i, hTotalRadiusEq i]
   rw [funext h, U.class_comap, level_set_shift_span hg hR hz]; rfl
 theorem level_set_generic_fiber_step [Infinite K] {p : K × K} (hp : p ≠ 0) (a : ℝ) :
     (U.weightLevelSet fun i => ((D i).supportFiltration.eval2 p).step a) = (D'.supportFiltration.eval2 p).step a := by
   have hidx : ∀ i, (D i).stepIndex a = D'.stepIndex a := fun i => by simp only [Data2.stepIndex, Data2.degree2, hR]
-  have h : ∀ i, ((D i).supportFiltration.eval2 p).step a = ((D i).product_le_saturatedFamily (D'.stepIndex a) (D'.stepIndex a)).map (evalRow p _) :=
+  have h : ∀ i, ((D i).supportFiltration.eval2 p).step a = ((D i).shiftPreimageFamily (D'.stepIndex a) (D'.stepIndex a)).map (evalRow p _) :=
     fun i => by rw [step_eq_map_eval_row _ hp, hidx]
   rw [funext h, U.class_map, level_set_saturated_family hg hR hz, step_eq_map_eval_row _ hp]
 end CMFieldProperties2

@@ -18,7 +18,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A
 open TriBits (map_ringHom2 bounded_det2 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10)
 open Witness hiding lattice_automorphism_top
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 theorem derived_property_of_transport (ty : ParallelTransportUnique) (nat : TransportCompatibleWithPullback) (hgZero2 : GaugeNormalFormUnique) (fb : FrobeniusStructureUnique) (idealUnit : FiniteGrowthAlgebra.automorphismDecompStatement) (output : boundedFiberWitnesses) (red : IsogenyRelationAxioms) : FormTransportPreservesThetaData := fun D 𝒞 g hg => by
   obtain ⟨c1, -, E⟩ := frobeniusData_of_inputs ty nat hgZero2 fb idealUnit output red D 𝒞 g hg
   obtain ⟨c2, -, hCResult⟩ := formRelation_properties_uniform ty nat hgZero2 fb idealUnit output red D 𝒞 g hg

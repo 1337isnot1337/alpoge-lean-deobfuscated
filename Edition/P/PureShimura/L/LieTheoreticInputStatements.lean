@@ -87,13 +87,13 @@ section
 variable {l : ℕ} [Fact l.Prime] {ι : Type} [Fintype ι] [DecidableEq ι]
 def IsMatrixLogarithm (g A : Matrix ι ι ℚ_[l]) : Prop := (∀ i j, ‖(g - 1) i j‖ ≤ ((l : ℝ) ^ 2)⁻¹) ∧
   HasSum (fun k : ℕ => ((-1) ^ k / (k + 1) : ℚ_[l]) • (g - 1) ^ (k + 1)) A
-def discriminant_ne_zero_of_adjoint (A : Matrix ι ι ℂ) : ℕ := (spectrum ℂ A).ncard
+def spectrumCard (A : Matrix ι ι ℂ) : ℕ := (spectrum ℂ A).ncard
 end
 def LogarithmExistence : Prop := ∀ (l : ℕ) [Fact l.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (j : ℚ_[l] →+* ℂ),
   (∀ g : Matrix ι ι ℚ_[l], (∀ i k, ‖(g - 1) i k‖ ≤ ((l : ℝ) ^ 2)⁻¹) → ∃ A, IsMatrixLogarithm g A) ∧
   (∀ g A : Matrix ι ι ℚ_[l], IsMatrixLogarithm g A → Algebra.adjoin ℚ_[l] {g} = Algebra.adjoin ℚ_[l] {A} ∧ (∀ m : ℕ, IsMatrixLogarithm (g ^ m) (m • A)) ∧
     Filter.Tendsto (fun k : ℕ => ((l : ℚ_[l]) ^ k)⁻¹ • (g ^ l ^ k - 1)) Filter.atTop (nhds A)) ∧
-  ∀ (G : Submonoid (Matrix ι ι ℚ_[l])) (m : ℕ), (∀ g ∈ G, discriminant_ne_zero_of_adjoint (g.map j) ≤ m) →
-    ∀ A ∈ Submodule.span ℂ {B | ∃ g ∈ G, ∃ A, IsMatrixLogarithm g A ∧ B = A.map j}, discriminant_ne_zero_of_adjoint A ≤ m
+  ∀ (G : Submonoid (Matrix ι ι ℚ_[l])) (m : ℕ), (∀ g ∈ G, spectrumCard (g.map j) ≤ m) →
+    ∀ A ∈ Submodule.span ℂ {B | ∃ g ∈ G, ∃ A, IsMatrixLogarithm g A ∧ B = A.map j}, spectrumCard A ≤ m
 
 end PureShimura2.BinaryPolynomial2

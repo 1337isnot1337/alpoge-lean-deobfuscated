@@ -32,7 +32,7 @@ theorem exists_bounded_extension_theta_lift (hL : reductionConstant g ≤ M) (h�
     rintro rfl
     refine CellAssignment.thetaTorsion_ne_zero (Ω := Ω) h even M₀ 0 (funext fun b => ?_)
     have e : thetaChar Ω (point2 b) = 0 := (mul_eq_zero.1 ((value b).trans (zero_mul _))).resolve_left (phase b)
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, smul_zero, zero_add, e, mul_zero, Pi.zero_apply]
+    rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, smul_zero, zero_add, e, mul_zero, Pi.zero_apply]
   let := i.toAlgebra
   let u : Option (LayeredIndex (Fin g) M) → ℂ := fun o => o.elim (ex (1 / (M * k : ℕ) ^ 2)) thetaCharacteristicPhase
   have unit : ∀ o, u o ^ (2 * (M * k) ^ 2) = 1 := by

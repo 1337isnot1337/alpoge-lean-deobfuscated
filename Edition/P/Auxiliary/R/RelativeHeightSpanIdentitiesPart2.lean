@@ -74,39 +74,39 @@ section span
 variable {C R : Type} [Preorder C] [Preorder R] {r : OrderedMatrixRank C R} (ρ : RankRealization r) (k : R)
   {ι ι' σ : Type} [Fintype ι] [Fintype ι'] [Fintype σ]
 
-def span_bounded_elements_eq_top (a : ι → C) (v : Matrix σ ι ℚ) : ρ.Sub σ := span2 v (ρ.U ∘ a) ⊔ pow σ (ρ.K k)
+def columnSpanWithBase (a : ι → C) (v : Matrix σ ι ℚ) : ρ.Sub σ := span2 v (ρ.U ∘ a) ⊔ pow σ (ρ.K k)
 
-theorem pow_le_column_span_with_base (a : ι → C) (v : Matrix σ ι ℚ) : pow σ (ρ.K k) ≤ span_bounded_elements_eq_top ρ k a v := le_sup_right
+theorem pow_le_column_span_with_base (a : ι → C) (v : Matrix σ ι ℚ) : pow σ (ρ.K k) ≤ columnSpanWithBase ρ k a v := le_sup_right
 
 theorem map_vector_le_column_span_with_base (a : ι → C) (v : Matrix σ ι ℚ) (i : ι) :
-    mapVector (fun m => v m i) (ρ.U (a i)) ≤ span_bounded_elements_eq_top ρ k a v :=
+    mapVector (fun m => v m i) (ρ.U (a i)) ≤ columnSpanWithBase ρ k a v :=
   le_sup_of_le_left (le_sup (f := fun i => mapVector (fun m => v m i) ((ρ.U ∘ a) i)) (mem_univ i))
 
 theorem column_span_with_base_le {a : ι → C} {v : Matrix σ ι ℚ} {T : ρ.Sub σ} (hK : pow σ (ρ.K k) ≤ T)
-    (h : ∀ i, mapVector (fun m => v m i) (ρ.U (a i)) ≤ T) : span_bounded_elements_eq_top ρ k a v ≤ T :=
+    (h : ∀ i, mapVector (fun m => v m i) (ρ.U (a i)) ≤ T) : columnSpanWithBase ρ k a v ≤ T :=
   sup_le (Finset.sup_le fun i _ => h i) hK
 
 theorem rel_columnSpan_eq_norm (a : ι → C) (v : Matrix σ ι ℚ) :
-    ρ.M.rel (span_bounded_elements_eq_top ρ k a v) (pow σ (ρ.K k)) = r.N (fun _ : σ => k) a v := by
+    ρ.M.rel (columnSpanWithBase ρ k a v) (pow σ (ρ.K k)) = r.N (fun _ : σ => k) a v := by
   classical
   have := ρ.rel_eq a (fun _ : σ => k) 1 v
   rw [Matrix.one_mul] at this
-  rw [span_bounded_elements_eq_top, ρ.M.rel_sup_left, ← cutOut_one]; exact this
+  rw [columnSpanWithBase, ρ.M.rel_sup_left, ← cutOut_one]; exact this
 
 theorem rel_columnSpan_ne_top (a : ι → C) (v : Matrix σ ι ℚ) :
-    ρ.M.rel (span_bounded_elements_eq_top ρ k a v) (pow σ (ρ.K k)) ≠ ∞ := by
+    ρ.M.rel (columnSpanWithBase ρ k a v) (pow σ (ρ.K k)) ≠ ∞ := by
   rw [rel_columnSpan_eq_norm]; exact ENNReal.coe_ne_top
 
 theorem relHeight_columnSpan (a : ι → C) (v : Matrix σ ι ℚ) :
-    relHeight ρ.M.toMeasuredSystem (pow σ (ρ.K k)) (span_bounded_elements_eq_top ρ k a v) = r.N (fun _ : σ => k) a v := by
+    relHeight ρ.M.toMeasuredSystem (pow σ (ρ.K k)) (columnSpanWithBase ρ k a v) = r.N (fun _ : σ => k) a v := by
   rw [relHeight, rel_columnSpan_eq_norm, ENNReal.coe_toReal]
 
 theorem column_span_with_base_from_cols (a : ι → C) (a' : ι' → C) (v : Matrix σ ι ℚ) (v' : Matrix σ ι' ℚ) :
-    span_bounded_elements_eq_top ρ k (Sum.elim a a') (Matrix.fromCols v v') = span_bounded_elements_eq_top ρ k a v ⊔ span_bounded_elements_eq_top ρ k a' v' := by
-  rw [span_bounded_elements_eq_top, span_bounded_elements_eq_top, span_bounded_elements_eq_top, Sum.comp_elim, OrderedRankRealization.span_fromCols, sup_sup_distrib_right]
+    columnSpanWithBase ρ k (Sum.elim a a') (Matrix.fromCols v v') = columnSpanWithBase ρ k a v ⊔ columnSpanWithBase ρ k a' v' := by
+  rw [columnSpanWithBase, columnSpanWithBase, columnSpanWithBase, Sum.comp_elim, OrderedRankRealization.span_fromCols, sup_sup_distrib_right]
 
 theorem relHeight_columnSpan_inf (a : ι → C) (a' : ι' → C) (v : Matrix σ ι ℚ) (v' : Matrix σ ι' ℚ) :
-    relHeight ρ.M.toMeasuredSystem (pow σ (ρ.K k)) (span_bounded_elements_eq_top ρ k a v ⊓ span_bounded_elements_eq_top ρ k a' v') =
+    relHeight ρ.M.toMeasuredSystem (pow σ (ρ.K k)) (columnSpanWithBase ρ k a v ⊓ columnSpanWithBase ρ k a' v') =
       r.N (fun _ : σ => k) a v + r.N (fun _ : σ => k) a' v' -
         r.N (fun _ : σ => k) (Sum.elim a a') (Matrix.fromCols v v') := by
   have hT := column_span_with_base_from_cols ρ k a a' v v'
@@ -114,7 +114,7 @@ theorem relHeight_columnSpan_inf (a : ι → C) (a' : ι' → C) (v : Matrix σ 
     (hT ▸ le_sup_left) (hT ▸ le_sup_right), ← hT, relHeight_columnSpan, relHeight_columnSpan, relHeight_columnSpan]
 
 theorem column_span_with_base_one [DecidableEq σ] (c : C) :
-    span_bounded_elements_eq_top ρ k (fun _ : σ => c) 1 = pow σ (ρ.U c ⊔ ρ.K k) := by
+    columnSpanWithBase ρ k (fun _ : σ => c) 1 = pow σ (ρ.U c ⊔ ρ.K k) := by
   show span2 1 (fun _ => ρ.U c) ⊔ _ = _
   rw [OrderedRankRealization.span_one, cutOut_one, pow_sup]
 end span
@@ -137,7 +137,7 @@ variable {C C' R : Type} {r : TaggedMatrixRank (C × C') R} (ρ : RankRealizatio
 
 def kroneckerIdentity (a : ι → Tag C) (v : Matrix σ ι ℚ) (a' : ι' → Tag C') (v' : Matrix σ' ι' ℚ) :
     ρ.Sub (σ × σ') :=
-  span_bounded_elements_eq_top ρ k (fun i : ι × ι' => (a i.1).mul (a' i.2)) (Matrix.kroneckerMap (· * ·) v v')
+  columnSpanWithBase ρ k (fun i : ι × ι' => (a i.1).mul (a' i.2)) (Matrix.kroneckerMap (· * ·) v v')
 
 theorem pow_le_kronecker (a : ι → Tag C) (v : Matrix σ ι ℚ) (a' : ι' → Tag C') (v' : Matrix σ' ι' ℚ) :
     pow (σ × σ') (ρ.K k) ≤ kroneckerIdentity ρ k a v a' v' := pow_le_column_span_with_base ρ k _ _
@@ -184,11 +184,11 @@ theorem norm_fromCols_height_bound {C R : Type} (r : TaggedMatrixRank C R) (k : 
         r.N (fun _ : σ => k) (fun _ : σ => ⟨c₀, 0⟩) 1 := by
   obtain ⟨ρ⟩ := r.nonempty_associated_structure
   have hl : ρ.low (fun _ : Unit => k) = ρ.K k := by simp [RankRealization.low]
-  have hX : span_bounded_elements_eq_top ρ k (fun i => (⟨a i, 0⟩ : Tag C)) v ≤ span_bounded_elements_eq_top ρ k (fun i => ⟨a i, c⟩) v :=
+  have hX : columnSpanWithBase ρ k (fun i => (⟨a i, 0⟩ : Tag C)) v ≤ columnSpanWithBase ρ k (fun i => ⟨a i, c⟩) v :=
     column_span_with_base_le ρ k (pow_le_column_span_with_base ρ k _ _) fun i =>
       (vectorImage_mono _ (ρ.monoLeft (show (⟨a i, 0⟩ : Tag C) ≤ ⟨a i, c⟩ from ⟨rfl, h0⟩))).trans
         (map_vector_le_column_span_with_base ρ k (fun i => ⟨a i, c⟩) v i)
-  have hY : span_bounded_elements_eq_top ρ k (fun i => (⟨a i, 0⟩ : Tag C)) v ≤ span_bounded_elements_eq_top ρ k (fun _ : σ => ⟨c₀, 0⟩) 1 := by
+  have hY : columnSpanWithBase ρ k (fun i => (⟨a i, 0⟩ : Tag C)) v ≤ columnSpanWithBase ρ k (fun _ : σ => ⟨c₀, 0⟩) 1 := by
     refine column_span_with_base_le ρ k (pow_le_column_span_with_base ρ k _ _) fun i => ?_
     rw [column_span_with_base_one]
     exact (map_vector_le_pow _ _).trans (pow_mono (hl ▸ ρ.U_le_sup_low_of_col_relation (hc (a i)) 0 (fun _ : Unit => k)))

@@ -41,7 +41,7 @@ end GridSection
 theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ) {c : ℕ} {p₀ : Place2 L} {G₀ e₀ ε₀ : ℝ}
     (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (v : ℕ → SampleDomain → 𝓞 L) (moduli2 : ℕ → ℕ) [∀ j, NeZero (moduli2 j)]
-    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (hStep50 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (moduli2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (hu : ∀ j < G.n, Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o))
     (hiv : ∀ j < G.n, w.galoisIntegerLift 1 (fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o)) = v j)
@@ -70,7 +70,7 @@ theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : In
   have hω : w.Support2 sc.ω := hF.width_params_exist.2.2.1.2.1
   rcases Nat.eq_zero_or_pos G.n with hNZero | hnpos
   · simp [exists_renaming_shift_digit, hNZero, coneSum]
-  let q : (ℕ × (L ≃ₐ[ℚ] L)) ⊕ (ℕ × (L ≃ₐ[ℚ] L)) → ℕ := Sum.elim (fun p => G.modulus_eq_step_mul_succ2 p.1) (fun p => moduli2 p.1)
+  let q : (ℕ × (L ≃ₐ[ℚ] L)) ⊕ (ℕ × (L ≃ₐ[ℚ] L)) → ℕ := Sum.elim (fun p => G.stepModulus p.1) (fun p => moduli2 p.1)
   haveI : ∀ i, NeZero (q i) := fun i => by
     cases i <;> simp only [q, Sum.elim_inl, Sum.elim_inr] <;> infer_instance
   let cd : (ℕ × (L ≃ₐ[ℚ] L)) ⊕ (ℕ × (L ≃ₐ[ℚ] L)) → ℕ := Sum.elim Prod.fst Prod.fst
@@ -115,7 +115,7 @@ theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : In
     exact combined_point_is_good w G C hr hF.scaled_linear_term_le_fourth_pow (Finset.range G.n ×ˢ Finset.univ) Prod.fst Prod.snd
       (fun i hi => (Finset.mem_range.1 (Finset.mem_product.1 hi).1))
       (fun i _ j _ h h' => Prod.ext h h') (fun j hj τ' => ⟨(j, τ'), by simp [hj], rfl, rfl⟩)
-      (fun p => G.modulus_eq_step_mul_succ2 p.1) (fun p => shiftedFamily4 (G.n - p.1) p.1 p.2) hc hω (fun p => G.X p.1)
+      (fun p => G.stepModulus p.1) (fun p => shiftedFamily4 (G.n - p.1) p.1 p.2) hc hω (fun p => G.X p.1)
       (fun p hp => G.coordinate_nondegenerate (Finset.mem_range.1 (Finset.mem_product.1 hp).1))
       (G.replaceFamily v (G.n - 1) (G.replacePrefix v G.n (G.n - 1)))
       (fun p hp => by

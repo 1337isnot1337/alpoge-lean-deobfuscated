@@ -14,9 +14,9 @@ open Transfer4 (RulePiece queryKey Eqv)
 open Top (TriBits)
 
 variable {n M : ℕ} {δ α β : SquareMatrix n ℚ} {P Q : ℚ[X]} {b : ℂ} {g h : SquareMatrix n (ZMod M)}
-theorem roots_finite2 (δ : SquareMatrix n ℚ) : (mem_roots_map_of_eval_eq_zero δ).Finite := rootSet_finite _ _
+theorem roots_finite2 (δ : SquareMatrix n ℚ) : (minpolyRootSet δ).Finite := rootSet_finite _ _
 theorem isIntegral_int_matrix_cast (A : SquareMatrix n ℤ) : IsIntegral ℤ (queryKey A) := map_isIntegral_int (Int.castRingHom ℚ).mapMatrix (Algebra.IsIntegral.isIntegral A)
-theorem isIntegral_aeval_root (m : b ∈ mem_roots_map_of_eval_eq_zero δ) (h : IsIntegral ℤ (aeval δ P)) : IsIntegral ℤ (aeval b P) := by
+theorem isIntegral_aeval_root (m : b ∈ minpolyRootSet δ) (h : IsIntegral ℤ (aeval δ P)) : IsIntegral ℤ (aeval b P) := by
   obtain ⟨f, hMonic20, e⟩ := h
   exact ⟨f, hMonic20, (aeval_algHom_apply ((aeval b).restrictScalars ℤ) P f).trans (aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly.dvd ℚ δ
     ((aeval_algHom_apply ((aeval δ).restrictScalars ℤ) P f).symm.trans e)) (mem_rootSet.1 m).2)⟩
@@ -48,11 +48,11 @@ theorem spec (s : (minpoly ℚ δ).Separable) : ∃ π : ℂ → SquareMatrix n 
   refine sum_congr rfl fun b _ => sum_congr rfl fun c hc => ?_
   rw [← (mem_filter.1 hc).2, ← smul_eq_C_mul, map_smul, Matrix.smul_apply, smul_eq_mul, map_mul, ← aeval_algHom_apply]
   rfl
-theorem aeval_eq_of_roots_eq (s : (minpoly ℚ δ).Separable) (e : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, aeval b P = aeval b Q) : aeval δ P = aeval δ Q := by
+theorem aeval_eq_of_roots_eq (s : (minpoly ℚ δ).Separable) (e : ∀ b ∈ minpolyRootSet δ, aeval b P = aeval b Q) : aeval δ P = aeval δ Q := by
   obtain ⟨π, -, h⟩ := spec s
   exact Matrix.ext fun i j => Rat.cast_injective (α := ℂ) (by
     rw [h, h]; exact sum_congr rfl fun b m => by rw [e b ((Set.Finite.mem_toFinset _).1 m)])
-theorem den (s : (minpoly ℚ δ).Separable) : ∃ d : ℕ, 0 < d ∧ ∀ P : ℚ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, IsIntegral ℤ (aeval b P)) →
+theorem den (s : (minpoly ℚ δ).Separable) : ∃ d : ℕ, 0 < d ∧ ∀ P : ℚ[X], (∀ b ∈ minpolyRootSet δ, IsIntegral ℤ (aeval b P)) →
     ∃ A, (d : ℚ) • aeval δ P = queryKey A := by
   obtain ⟨π, a, h⟩ := spec s
   choose d d0 hd using fun x : (roots_finite2 δ).toFinset × Fin n × Fin n => exists_natMul_isIntegral (a x.1 x.2.1 x.2.2)
@@ -119,29 +119,29 @@ theorem mono38 {p M' : ℕ} {U U' : SquareMatrix n ℤ} (d : M' ∣ M) (c : same
   simp only [nsmul_eq_mul]
   push_cast at this e ⊢
   linear_combination e - p ^ j * this
-theorem inv_mem_roots_and_star_aeval (m : b ∈ mem_roots_map_of_eval_eq_zero δ) (h : ‖b‖ = 1) : b⁻¹ ∈ mem_roots_map_of_eval_eq_zero δ ∧ star (aeval b P) = aeval b⁻¹ P :=
+theorem inv_mem_roots_and_star_aeval (m : b ∈ minpolyRootSet δ) (h : ‖b‖ = 1) : b⁻¹ ∈ minpolyRootSet δ ∧ star (aeval b P) = aeval b⁻¹ P :=
   Complex.inv_eq_conj h ▸ ⟨mem_rootSet_of_galois starRingAut m, map_aeval_eq_aeval starRingAut b P⟩
-theorem digitIndex (pairing2 : VanishingSetReductionBound) {K : TriBits} [FiniteDimensional ℚ K] (k : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, b ∈ K) (wt : ℂ → ℤ) : ∃ ω : (K →ₐ[ℚ] ℂ) → IsIntegralAutomorph,
-    (∀ φ c, ω φ (φ c) = c) ∧ ∀ a : K, ∃ P : ℚ[X], ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, aeval b P = ∏ φ : K →ₐ[ℚ] ℂ, φ a ^ wt (ω φ b) := by
+theorem digitIndex (pairing2 : VanishingSetReductionBound) {K : TriBits} [FiniteDimensional ℚ K] (k : ∀ b ∈ minpolyRootSet δ, b ∈ K) (wt : ℂ → ℤ) : ∃ ω : (K →ₐ[ℚ] ℂ) → IsIntegralAutomorph,
+    (∀ φ c, ω φ (φ c) = c) ∧ ∀ a : K, ∃ P : ℚ[X], ∀ b ∈ minpolyRootSet δ, aeval b P = ∏ φ : K →ₐ[ℚ] ℂ, φ a ^ wt (ω φ b) := by
   have : NumberField K := {}
   choose ω h using fun φ : K →ₐ[ℚ] ℂ => ext φ.toRingHom K.val.toRingHom
   refine ⟨ω, h, fun a => pairing2 _ _ fun σ b m => ?_⟩
   rw [map_prod]
-  refine Fintype.prod_bijective (paired_bounds_of_height_and_growth σ).comp (Finite.injective_iff_bijective.1 fun φ ψ e => AlgHom.ext fun x =>
+  refine Fintype.prod_bijective (asRatAlgebraEnd σ).comp (Finite.injective_iff_bijective.1 fun φ ψ e => AlgHom.ext fun x =>
     σ.injective (DFunLike.congr_fun e x)) _ _ fun φ => ?_
   have e : φ ⟨_, k _ (mem_rootSet_of_galois (ω φ) m)⟩ = b := (ω φ).injective (h φ _)
   rw [map_zpow₀, ← congrArg σ e]
-  exact congrArg (fun x => σ (φ a) ^ wt x) (h ((paired_bounds_of_height_and_growth σ).comp φ) ⟨_, k _ (mem_rootSet_of_galois (ω φ) m)⟩).symm
+  exact congrArg (fun x => σ (φ a) ^ wt x) (h ((asRatAlgebraEnd σ).comp φ) ⟨_, k _ (mem_rootSet_of_galois (ω φ) m)⟩).symm
 
 theorem interpolation_implies_bound : InterpolationFromUnits := fun pairing2 exists_root3 n N δ wt k u hMulPos sp _ hr hu H p e v τ hTauSpec fr => by
   classical
   have : NumberField k := {}
   obtain ⟨d, d0, hd⟩ := den sp
   have hp := v.hp.1
-  suffices st : ∀ M, 0 < M → M.Coprime p → ∃ P : ℚ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b P‖ = 1 ∧ IsIntegral ℤ (p ^ e * aeval b P)) ∧
+  suffices st : ∀ M, 0 < M → M.Coprime p → ∃ P : ℚ[X], (∀ b ∈ minpolyRootSet δ, ‖aeval b P‖ = 1 ∧ IsIntegral ℤ (p ^ e * aeval b P)) ∧
       Eqv p M (aeval δ P) (queryKey (u τ M)) by
     by_contra! z
-    have : ∀ f : mem_roots_map_of_eval_eq_zero δ → ℂ, ∃ M, (0 < M ∧ M.Coprime p) ∧ ∀ P : ℚ[X], (∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b P‖ = 1 ∧
+    have : ∀ f : minpolyRootSet δ → ℂ, ∃ M, (0 < M ∧ M.Coprime p) ∧ ∀ P : ℚ[X], (∀ b ∈ minpolyRootSet δ, ‖aeval b P‖ = 1 ∧
         IsIntegral ℤ (p ^ e * aeval b P)) → (fun b => aeval b.1 P) = f → ¬ Eqv p M (aeval δ P) (queryKey (u τ M)) := fun f => by
       by_contra! y
       obtain ⟨P, c, rfl, -⟩ := y 1 ⟨one_pos, p.coprime_one_left⟩
@@ -150,12 +150,12 @@ theorem interpolation_implies_bound : InterpolationFromUnits := fun pairing2 exi
       exact x (aeval_eq_of_roots_eq sp (fun b m => congrFun f ⟨b, m⟩) ▸ x')
     choose M h1 h2 using this
     have := (roots_finite2 δ).to_subtype
-    have hFinite := Set.Finite.pi' fun _ : mem_roots_map_of_eval_eq_zero δ => (NumberField.Embeddings.finite_of_norm_le k ℂ (p ^ e)).image fun x => x.1 / (p : ℂ) ^ e
+    have hFinite := Set.Finite.pi' fun _ : minpolyRootSet δ => (NumberField.Embeddings.finite_of_norm_le k ℂ (p ^ e)).image fun x => x.1 / (p : ℂ) ^ e
     have M0 := prod_pos fun f (_ : f ∈ hFinite.toFinset) => (h1 f).1
     obtain ⟨P, c, x⟩ := st _ M0 (Nat.Coprime.prod_left fun f _ => (h1 f).2)
     have hMapAeval : ∀ b : k, k.val.toRingHom (p ^ e * aeval b P) = p ^ e * aeval b.1 P := fun b => by
       rw [map_mul, map_pow, map_natCast]; exact congrArg _ (aeval_algHom_apply k.val b P).symm
-    have hDvdProd := dvd_prod_of_mem M (hFinite.mem_toFinset.2 fun b : mem_roots_map_of_eval_eq_zero δ => show aeval b.1 P ∈ _ from ⟨p ^ e * aeval ⟨b, (hr b b.2).1⟩ P,
+    have hDvdProd := dvd_prod_of_mem M (hFinite.mem_toFinset.2 fun b : minpolyRootSet δ => show aeval b.1 P ∈ _ from ⟨p ^ e * aeval ⟨b, (hr b b.2).1⟩ P,
       ⟨(isIntegral_algHom_iff k.val.toRingHom.toIntAlgHom Subtype.val_injective).1
         ((congrArg (IsIntegral ℤ) (hMapAeval _)).mpr (c b b.2).2), fun φ => by
         obtain ⟨σ, s⟩ := ext k.val.toRingHom φ
@@ -187,7 +187,7 @@ theorem interpolation_implies_bound : InterpolationFromUnits := fun pairing2 exi
   obtain ⟨ω, hω, hA⟩ := digitIndex pairing2 (fun b m => kK (hr b m).1) wt
   obtain ⟨A, hA⟩ := hA a
   obtain ⟨R, hR⟩ := pairing2 (minpoly ℚ δ) (fun b => aeval b A / aeval b (∏ q, ψ q ^ j q)) fun σ b _ => by rw [map_div₀, map_aeval_eq_aeval, map_aeval_eq_aeval]
-  have x1 : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b (∏ q, ψ q ^ j q)‖ = 1 := fun b m => by simp [map_prod, fun q => (h1 q b m).1]
+  have x1 : ∀ b ∈ minpolyRootSet δ, ‖aeval b (∏ q, ψ q ^ j q)‖ = 1 := fun b m => by simp [map_prod, fun q => (h1 q b m).1]
   have hCastNeZero : ((M * d' * d' * N' : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 m0.ne'
   have pr : ∀ f : (K →ₐ[ℚ] ℂ) → ℕ, IsIntegral ℤ ((∏ φ : K →ₐ[ℚ] ℂ, φ a ^ f φ - 1) / (M * d' * d' * N' : ℕ)) := fun f =>
     prod_induction _ (fun x => IsIntegral ℤ ((x - 1) / _)) (fun _ _ => integral_quotient_mul_sub_one (isIntegral_natCast6 _) hCastNeZero) (by simpa using isIntegral_zero)
@@ -196,15 +196,15 @@ theorem interpolation_implies_bound : InterpolationFromUnits := fun pairing2 exi
         | zero => simpa using isIntegral_zero
         | succ c ih => exact pow_succ (φ a) c ▸ integral_quotient_mul_sub_one (isIntegral_natCast6 _) hCastNeZero ih (by
             simpa only [map_div₀, map_sub, map_one, map_natCast] using map_isIntegral_int φ ia)
-  have iA : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, IsIntegral ℤ ((t * aeval b A - 1) / (M * d' * d' * N' : ℕ)) := fun b m => by
+  have iA : ∀ b ∈ minpolyRootSet δ, IsIntegral ℤ ((t * aeval b A - 1) / (M * d' * d' * N' : ℕ)) := fun b m => by
     rw [hA b m, ← ht, ← prod_mul_distrib, prod_congr rfl fun φ _ => show _ = φ a ^ (1 + wt (ω φ b)).toNat by
       rw [← zpow_natCast, Int.toNat_of_nonneg (by have := abs_le.1 (hr _ (mem_rootSet_of_galois (ω φ) m)).2.2.1; omega), zpow_one_add₀ (a0 φ)]]
     exact pr _
-  have hValOne : ∀ (q : s) r (y : RulePiece r), r ≠ q → y.ν q = 1 ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (aeval b (ψ q)) = 1 := fun q r y ne => by
+  have hValOne : ∀ (q : s) r (y : RulePiece r), r ≠ q → y.ν q = 1 ∧ ∀ b ∈ minpolyRootSet δ, y.ν (aeval b (ψ q)) = 1 := fun q r y ne => by
     have hNuOne : y.ν q = 1 := (Top.RealRootApproximation.natCast_le_one9 y.add7 _).eq_of_not_lt fun l =>
       ne ((Nat.prime_dvd_prime_iff_eq y.hp.1 (w q).hp.1).1 ((nu_natCast_lt_one_iff y).1 l))
     obtain ⟨c, B, x⟩ := h2 q 1 one_pos (Nat.coprime_one_left _)
-    have l : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (aeval b (ψ q)) ≤ 1 := fun b m => by
+    have l : ∀ b ∈ minpolyRootSet δ, y.ν (aeval b (ψ q)) ≤ 1 := fun b m => by
       simpa [hNuOne, Rat.smul_def] using nu_le_one_of_isIntegral3 y (isIntegral_aeval_root (P := (q : ℚ) ^ c • ψ q) m (by
         rw [map_smul, eq_add_of_sub_eq ((smul_sub _ _ _).symm.trans x), ← Nat.cast_pow, Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul,
           cast_int_matrix_eq_map, cast_int_matrix_eq_map, ← map_nsmul, ← map_nsmul, ← map_add]
@@ -212,10 +212,10 @@ theorem interpolation_implies_bound : InterpolationFromUnits := fun pairing2 exi
     refine ⟨hNuOne, fun b m => (l b m).antisymm ((inv_le_one₀ (y.ν.pos (norm_ne_zero_iff.1 ((h1 q b m).1.trans_ne one_ne_zero)))).1 ?_)⟩
     rw [← map_inv₀, Complex.inv_eq_conj (h1 q b m).1]
     exact (congrArg y.ν (inv_mem_roots_and_star_aeval m (hr b m).2.1).2).trans_le (l _ (inv_mem_roots_and_star_aeval (P := 0) m (hr b m).2.1).1)
-  have iR : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, IsIntegral ℤ (p ^ e * aeval b R) := fun b m => by
+  have iR : ∀ b ∈ minpolyRootSet δ, IsIntegral ℤ (p ^ e * aeval b R) := fun b m => by
     refine isIntegral_of_nu_le_one ((isAlgebraic_nat p).pow e |>.mul (mem_algebraicClosure_iff.1 (adjoin_simple_le_iff.2
       (mem_algebraicClosure_iff.2 ⟨_, mem_rootSet.1 m⟩) (algebra_adjoin_le_adjoin _ _ (aeval_mem_adjoin_singleton ℚ b))))) fun q hq => ?_
-    suffices ∃ y : RulePiece q, ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, y.ν (p ^ e * aeval b A) ≤ y.ν (aeval b (∏ q, ψ q ^ j q)) from this.imp fun y h σ => by
+    suffices ∃ y : RulePiece q, ∀ b ∈ minpolyRootSet δ, y.ν (p ^ e * aeval b A) ≤ y.ν (aeval b (∏ q, ψ q ^ j q)) from this.imp fun y h σ => by
       rw [map_mul σ, map_pow σ, map_natCast, map_aeval_eq_aeval, hR _ (mem_rootSet_of_galois σ m), ← mul_div_assoc, map_div₀]
       exact div_le_one_of_le₀ (h _ (mem_rootSet_of_galois σ m)) (y.ν.nonneg _)
     by_cases hs : q ∈ s
@@ -247,10 +247,10 @@ theorem interpolation_implies_bound : InterpolationFromUnits := fun pairing2 exi
     replace this := congrArg norm this
     rw [← c, norm_mul, norm_star, norm_one, mul_self_eq_one_iff] at this
     rw [hR b m, norm_div, x1 b m, div_one, this.resolve_right (neg_one_lt_zero.trans_le (norm_nonneg _)).ne']
-  let χ : smul_up_eq_self k →* SquareMatrix n (ZMod (M * d')) := ⟨⟨fun σ => reduceModHom _ (u σ (M * d')), (reduceMod_eq_iff.2 (hE 1 fun _ _ => rfl)).trans (map_one _)⟩,
+  let χ : fixingSubgroup k →* SquareMatrix n (ZMod (M * d')) := ⟨⟨fun σ => reduceModHom _ (u σ (M * d')), (reduceMod_eq_iff.2 (hE 1 fun _ _ => rfl)).trans (map_one _)⟩,
     fun σ σ' => (reduceMod_eq_iff.2 (mu _ _ σ.2 σ'.2)).trans (map_mul _ _ _)⟩
-  have hChiOne : ∀ σ : smul_up_eq_self k, Invariant2 (k ⊔ E) σ → χ σ = 1 := fun σ h => (reduceMod_eq_iff.2 (hE _ fun b m => h b (le_sup_right (a := k) m))).trans (map_one _)
-  let T : smul_up_eq_self k := ⟨τ, hTauSpec⟩
+  have hChiOne : ∀ σ : fixingSubgroup k, Invariant2 (k ⊔ E) σ → χ σ = 1 := fun σ h => (reduceMod_eq_iff.2 (hE _ fun b m => h b (le_sup_right (a := k) m))).trans (map_one _)
+  let T : fixingSubgroup k := ⟨τ, hTauSpec⟩
   have r1 : ∀ S : Finset s, RationalCongruence (aeval δ (∏ q ∈ S, ψ q ^ j q)) (χ T ^ ∑ q ∈ S, i q * j q) := fun S => by
     induction S using Finset.induction_on with
     | empty => simpa using RationalCongruence.one2

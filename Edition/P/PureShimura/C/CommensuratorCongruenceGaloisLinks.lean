@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.extendLie
 open Matrix Datum2
 open L (cast_integral_matrix_mul cast_integral_matrix_inv_products cast_integral_matrix_one)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 variable {D : Datum2} {d d' M n : ℕ} {α β : SquareMatrix D.n ℚ}
 theorem cast_mul3 (A B : SquareMatrix n ℤ) : queryKey (A * B) = queryKey A * queryKey B := Matrix.map_mul (f := Int.castRingHom ℚ)
 theorem translate_mul (α β : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) : translateWitt (D' := D) (α * β) y = translateWitt (D := D) α (translateWitt β y) :=
@@ -49,9 +49,9 @@ theorem cast_mul_val (γ δ : IntGL n) : queryKey (γ * δ).1 = queryKey γ.1 * 
 theorem cast_inv2 (γ : IntGL n) : (queryKey γ.1)⁻¹ = queryKey γ⁻¹.1 := inv_eq_right_inv (cast_integral_matrix_inv_products γ).1
 theorem mulVec_castInt_eq (γ : IntGL D.n) (y : Vec2 D.n ℝ) : translateWitt (queryKey γ.1) y = act2 γ y :=
   congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
-theorem complexCast_intCast (γ : IntGL n) : criterion_of_coordinate_denominators (queryKey γ.1) = γ.1.map (Int.cast : ℤ → ℂ) := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem complexCast_mul (α β : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
-theorem complexCast_one : criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
+theorem complexCast_intCast (γ : IntGL n) : ratMatrixToComplex (queryKey γ.1) = γ.1.map (Int.cast : ℤ → ℂ) := Matrix.ext fun _ _ => Rat.cast_intCast _
+theorem complexCast_mul (α β : SquareMatrix n ℚ) : ratMatrixToComplex (α * β) = ratMatrixToComplex α * ratMatrixToComplex β := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem complexCast_one : ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
 theorem rationalAut_of_mem_congruenceSubgroup {γ : IntGL D.n} (h : γ ∈ D.level2 M) : IsBoundedIsogeny D D 1 (queryKey γ.1) := by
   have k : ∀ γ ∈ D.level2 M, D.Hom D (queryKey γ.1) := fun γ h => ((L.canonical_heights_holds3 D M).2 γ (mem_congruenceSubgroup_iff2.1 h).1).2.2
   rw [absoluteHeight_iff, cast_inv2, Nat.cast_one, one_smul, one_smul]

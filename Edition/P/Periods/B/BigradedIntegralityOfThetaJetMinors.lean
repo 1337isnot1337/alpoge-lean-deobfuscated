@@ -126,7 +126,7 @@ theorem theta_jet_det_bigraded_integral (hL : reductionConstant g ≤ M) (h₄ :
         obtain ⟨K, k₁, k₂, k₃⟩ := exists_compact_of_imaginaryTrace_le (g := g) hM
           (12 ^ (2 * (g + 1).factorial * g) / δ / t)
         refine ⟨_, is_compact_theta_point_preimage hM k₁, fun ξ hξ => k₂ _ hξ, fun s ξ hξ h => k₃ _ hξ ?_⟩
-        obtain ⟨c, hc⟩ := s.1.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
+        obtain ⟨c, hc⟩ := s.1.rowSupportSize χ hχ (scaledShiftPoint 4 (1, 0)) ⟨_, sub_zero _⟩
         have e := (h c).trans ((norm_entry_eq_norm_theta hM _ (IsReducedThetaPoint.reduced hξ).siegelProof _).trans_le
           ((IsReducedThetaPoint.reduced hξ).theta_norm_le_of_quarter_class hc))
         rw [← ht, Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀' (Real.exp_pos _), ← le_div_iff₀ hδ] at e

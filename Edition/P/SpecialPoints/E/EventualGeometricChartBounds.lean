@@ -31,7 +31,7 @@ theorem le_one_of_le_mul_add_self {T j y w : ℝ} (ten_pow_eight_le_T : 0 ≤ T)
 section
 variable {n : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L)
 include hIndexJ
-theorem exists_resolvent_bound : ∃ C : ℝ, 0 < C ∧ ∀ (b : Vec2 n ℝ) (ε : ℝ), 0 < ε → ε ≤ 1 → (1 + ε) • b ∈ Lie.forall_mem_countable L J →
+theorem exists_resolvent_bound : ∃ C : ℝ, 0 < C ∧ ∀ (b : Vec2 n ℝ) (ε : ℝ), 0 < ε → ε ≤ 1 → (1 + ε) • b ∈ Lie.boundedDomain L J →
     ∀ y, ε * ‖y‖ ≤ C * ‖y - ad L ℝ b *ᵥ y‖ := by
   obtain ⟨s, s0, hs⟩ := exists_pos_quadratic_lower hIndexJ.2
   obtain ⟨B, hBPos, hB⟩ := exists_biadditive_polarization (pairing2 L J)
@@ -50,7 +50,7 @@ theorem exists_resolvent_bound : ∃ C : ℝ, 0 < C ∧ ∀ (b : Vec2 n ℝ) (ε
   have p : 0 ≤ B * ‖y‖ * ‖y - ad L ℝ b *ᵥ y‖ := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hLeAbs (by linarith : 0 ≤ 1 + ε), mul_le_mul_of_nonneg_left hCoercive e0.le,
     mul_le_mul_of_nonneg_left e1 p]
-theorem exists_lipschitz_constrainedValue : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie.forall_mem_countable L J, ∀ b' ∈ Lie.forall_mem_countable L J, C * (1 + ‖Lie.constrainedValue L J b‖) ^ 2 * ‖b' - b‖ ≤ 1 →
+theorem exists_lipschitz_constrainedValue : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie.boundedDomain L J, ∀ b' ∈ Lie.boundedDomain L J, C * (1 + ‖Lie.constrainedValue L J b‖) ^ 2 * ‖b' - b‖ ≤ 1 →
     ‖Lie.constrainedValue L J b' - Lie.constrainedValue L J b‖ ≤ 1 := by
   obtain ⟨a, a0, h⟩ := down2 hIndexJ PureShimura2.L.analytic_frame_coordinates_exist
   obtain ⟨C, C0, k⟩ := exists_resolvent_bound hIndexJ

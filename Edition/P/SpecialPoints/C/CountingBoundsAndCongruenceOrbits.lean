@@ -29,7 +29,7 @@ theorem boundedSet_mono {n r M s a b : ℕ} {L : LieLattice2 n} {J} {θ : Fin r 
     · rw [y, Nat.cast_zero, zero_pow p.ne']; positivity
     · exact pow_le_pow_right₀ (Nat.one_le_cast.2 y) l), q.2⟩⟩⟩⟩
 theorem group_compatibility_of_lifts {D : Datum2} (M : ℕ) {Γ : Subgroup (IntGL D.n)} (h : ∀ γ ∈ Γ, IsAut2 D.L D.y₀ γ) :
-    ∃ Λ, D.level2 M ≤ Λ ∧ Λ ≤ D.level2 1 ∧ ∀ T, relfinrank_bounds_of_orbit_card (D.level2 M) (relfinrank_bounds_of_orbit_card Γ T) = relfinrank_bounds_of_orbit_card Λ T := by
+    ∃ Λ, D.level2 M ≤ Λ ∧ Λ ≤ D.level2 1 ∧ ∀ T, orbitSet (D.level2 M) (orbitSet Γ T) = orbitSet Λ T := by
   have one : ∀ γ, γ ∈ D.level2 1 ↔ IsAut2 D.L D.y₀ γ := fun γ => ((L.canonical_heights_holds3 D 1).1 γ).trans (and_iff_left fun i j => by simp)
   have le : D.level2 M ≤ D.level2 1 := fun β b => (one β).2 (((L.canonical_heights_holds3 D M).1 β).1 b).1
   have nm : ∀ γ ∈ Γ, ∀ β ∈ D.level2 M, γ * β * γ⁻¹ ∈ D.level2 M := fun γ a β b => ((L.canonical_heights_holds3 D M).1 _).2
@@ -106,7 +106,7 @@ theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingR
   have o' : ω ≤ (scaleOfGrowthBound g b').affineLineGrading 1 := (show ω ≤ ω + s + 65536 by omega).trans ((scaleOfGrowthBound g b').up (Nat.zero_le 1))
   have hProdCoeffMono : ∀ {σ} {P : MvPolynomial σ ℂ} {x y}, productCoeff x P → x ≤ y → productCoeff y P := fun p l => ⟨p.1.trans l, fun i => bounded_polynomial_root_mono (p.2 i) l⟩
   obtain ⟨Λ, u, v, w⟩ := group_compatibility_of_lifts M ar.1
-  obtain ⟨𝒢, g1, g2⟩ := eq D _ M _ (is_bounded_datum_mono sd (up 1)) (hSNSpec D) ⟨M0, nilpotentComm, lv.2.2.trans (up 1)⟩ Λ u v (relfinrank_bounds_of_orbit_card (D.level2 M) T)
+  obtain ⟨𝒢, g1, g2⟩ := eq D _ M _ (is_bounded_datum_mono sd (up 1)) (hSNSpec D) ⟨M0, nilpotentComm, lv.2.2.trans (up 1)⟩ Λ u v (orbitSet (D.level2 M) T)
     ⟨E, fun a h i => (c a h i).trans (Nat.cast_le.2 o'), d, (congrArg _ t).trans (w _)⟩
   obtain ⟨η, ⟨P, p⟩, 𝓔, x, y⟩ := intervalProjection D _ r _ θ' Θ k _ a' ((scaleOfGrowthBound g b').affineLineGrading 20) _ ch' ((scaleOfGrowthBound g b').exists_model_with_given_periods 20) ((le_affineLineGrading_of_le _ _ 20).trans (up 20))
     ((le_affineLineGrading_of_le _ _ 20).trans (up 20)) ((le_affineLineGrading_of_le _ _ 20).trans (up 20)) (fun m => hProdCoeffMono (x1 m).2 ((ack_iterate_le g b 9 11 le_rfl).trans (up 20)))

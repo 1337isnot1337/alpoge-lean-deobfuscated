@@ -203,7 +203,7 @@ theorem isAdapted_scaled_node {a : ℕ} (ha : 1 ≤ a) (hu : ∀ w v, F.u a w v 
 
 theorem comap_product_sections_eq {a : ℕ} (ha : 1 ≤ a) (hu : ∀ w v, F.u a w v ≠ 0) (c : Fin k) (n : ℕ) :
     ∀ e e' : ℕ, e' = e + n →
-      (F.E.product_le_sections e').comap2 (multMatrix (∏ m ∈ Finset.range n, F.shiftedNodeLinearPoly a c m) e e') = F.E.product_le_sections e := by
+      (F.E.sectionSubmodule e').comap2 (multMatrix (∏ m ∈ Finset.range n, F.shiftedNodeLinearPoly a c m) e e') = F.E.sectionSubmodule e := by
   induction n with
   | zero =>
     intro e e' he

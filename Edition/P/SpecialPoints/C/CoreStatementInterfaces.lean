@@ -19,7 +19,7 @@ noncomputable section
 namespace PureShimuraBounds2.B
 open Matrix PureShimura2 MvPolynomial
 open HermitianTransfer (PeriodRepresentation)
-open Siegel2 (CoordinateFamily MatrixFamily Lie LayeredIndex siegelProof bound_of_combined_polynomial_families diagonal_equalizer_stable CongruentMod NonzeroScalarProportional IsReduced3 GradingRep IsAdmissibleExtension admissibleFamilies)
+open Siegel2 (CoordinateFamily MatrixFamily Lie LayeredIndex siegelProof thetaConstantAtLevel diagonal_equalizer_stable CongruentMod NonzeroScalarProportional IsReduced3 GradingRep IsAdmissibleExtension admissibleFamilies)
 open GrowthBounds (ScaleAtLeast65536 E CoordDual IsCutOutByThetaEquations)
 open GrowthBounds.U (Sub OptimalWithin2 logT OptimalCountBound)
 open hPowDiv2 (ApproximableFamily thetaChar choices)
@@ -40,7 +40,7 @@ def StepFiber {A κ : Type} (X : Set A) (θ : A → κ → ℂ) (Δ : ℕ) : Pro
   (∀ x ∈ X, θ x ∈ U → ∃ y ∈ F, y ∈ X ∧ NonzeroScalarProportional (θ y) (θ x)) →
   (∀ x ∈ P, x ∈ X ∧ θ x ∈ U ∧ ∀ x' ∈ P, NonzeroScalarProportional (θ x) (θ x') → x = x') → P.card ≤ Δ
 def IsAdapted (M a : ℕ) (S V : Set (CoordinateFamily g)) : Prop := Siegel2.Closed2 (Siegel2.thetaForms M) V ∧ ∀ Y, Sub M Y → Y ⊆ S → ¬ Y ⊆ V →
-  ∃ Θ, CoordDual Set.univ a Θ ∧ (∃ σ ∈ Y, eval (bound_of_combined_polynomial_families M σ) Θ ≠ 0) ∧ ∀ σ ∈ Y ∩ V, eval (bound_of_combined_polynomial_families M σ) Θ = 0
+  ∃ Θ, CoordDual Set.univ a Θ ∧ (∃ σ ∈ Y, eval (thetaConstantAtLevel M σ) Θ ≠ 0) ∧ ∀ σ ∈ Y ∩ V, eval (thetaConstantAtLevel M σ) Θ = 0
 def OptimalCountBound2 (M ω : ℕ) (V : Set (CoordinateFamily g)) : Prop := {W | OptimalWithin2 M V W}.Finite ∧ {W | OptimalWithin2 M V W}.ncard ≤ ω ∧
   ∀ W, OptimalWithin2 M V W → IsCutOutByThetaEquations Set.univ M ω W
 end
@@ -77,10 +77,10 @@ def FormsDescendToSiegel : Prop := ForAllCompatiblePeriodData fun D _ _ c τ M �
 def DescentFromCharacterization : Prop := FormCharacterization → FormsDescendToSiegel
 
 def RelativeScaledBasisBound : Prop := ∀ g M b₀ b₁ b N (𝔥 : Lie g) σ, GrowthBounds.Good g M b₀ → GrowthBounds.HasBoundedGraphParametrization g M b₁ → b₀ ≤ b → b₁ ≤ b →
-  GrowthBounds.projectionEntryBound g (1 / Siegel2.N.reduce2 g) b → IsAdmissibleExtension 𝔥 σ → Siegel2.PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N → N ≤ b → StepFiber (Siegel2.domain2 𝔥) (bound_of_combined_polynomial_families M) (E 2 b)
+  GrowthBounds.projectionEntryBound g (1 / Siegel2.N.reduce2 g) b → IsAdmissibleExtension 𝔥 σ → Siegel2.PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N → N ≤ b → StepFiber (Siegel2.domain2 𝔥) (thetaConstantAtLevel M) (E 2 b)
 def StepFiberFromInputs : Prop := GrowthBounds.ComplexDegreeClosureRules → EffectiveModularRelations.existsCountingInput → RelativeScaledBasisBound
 def ThetaAlgebraicityFromTorsion : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) (h : MvPolynomial κ ℂ) Δ, (∃ x ∈ X, eval (θ x) h ≠ 0) →
-  StepFiber X θ Δ → let G := fun b (u : A → ℂ) => HasLocalProductExpansion.dist_sq_le_of_segment (Sum.elim (fun _ => 1) fun _ : Unit => b) (fun x => Sum.elim (θ x) fun _ => u x) X
+  StepFiber X θ Δ → let G := fun b (u : A → ℂ) => HasLocalProductExpansion.weightedScalingOrbit (Sum.elim (fun _ => 1) fun _ : Unit => b) (fun x => Sum.elim (θ x) fun _ => u x) X
   let Ok := fun b (u : A → ℂ) => (∀ x ∈ X, ∀ x' ∈ X, ∀ s : ℂ, θ x' = s • θ x → u x' = s ^ b * u x) ∧
     (∃ C : ℝ, ∀ x ∈ X, ‖u x‖ ≤ C * ‖θ x‖ ^ b) ∧ (vanishingIdeal ℂ (G b u)).IsPrime ∧
     ∀ z ∈ zeroLocus ℂ (vanishingIdeal ℂ (G b u)), eval (z ∘ Sum.inl) h ≠ 0 → z ∈ G b u
@@ -88,10 +88,10 @@ def ThetaAlgebraicityFromTorsion : Prop := ∀ (A κ : Type) [Fintype κ] (X : S
     ∀ b u, Ok b u → ∃ Q : Polynomial (MvPolynomial (Fin d) ℂ), Q.Monic ∧ Q.natDegree ≤ Δ ∧
       (∀ j, (Q.coeff j).IsHomogeneous ((Q.natDegree - j) * b)) ∧ ∀ x ∈ X, Q.eval₂ (eval (S *ᵥ θ x)) (u x) = 0
 def SliceDimensionReduction : Prop := Z.BoundedQuotientIntegralOver → ThetaAlgebraicityFromTorsion
-def AdaptedOrbitClosure : Prop := ∀ g M (𝔥 : Lie g) σ Δ, logT g M → IsAdmissibleExtension 𝔥 σ → StepFiber (Siegel2.domain2 𝔥) (bound_of_combined_polynomial_families M) Δ →
-  let S := Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 𝔥)
+def AdaptedOrbitClosure : Prop := ∀ g M (𝔥 : Lie g) σ Δ, logT g M → IsAdmissibleExtension 𝔥 σ → StepFiber (Siegel2.domain2 𝔥) (thetaConstantAtLevel M) Δ →
+  let S := Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 𝔥)
   (∃ Z, IsCutOutByThetaEquations Set.univ M Δ Z ∧ OptimalWithin2 M Z S) ∧ ∀ b u, Siegel4.IsHomogeneousThetaQuotient (Siegel2.domain2 𝔥) M b u →
-    IsAdapted M (Δ * b) S (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) {σ ∈ Siegel2.domain2 𝔥 | u σ = 0})
+    IsAdapted M (Δ * b) S (Siegel2.orbitSet (diagonal_equalizer_stable g M) {σ ∈ Siegel2.domain2 𝔥 | u σ = 0})
 def AdaptedFromAlgebraicity : Prop := ThetaAlgebraicityFromTorsion → AdaptedOrbitClosure
 def EffectiveTowerAndOptimalityBounds : Prop := ∀ g M, 0 < M → GrowthBounds.level2 g ∣ M → logT g M ∧ GrowthBounds.HasBoundedGraphParametrization g M (E 23 M) ∧
   ∀ δ (V : Set (CoordinateFamily g)), IsCutOutByThetaEquations Set.univ M δ V → OptimalCountBound2 M (ack 8 (δ + M + 3)) V
@@ -101,13 +101,13 @@ def IterationCountBound : Prop := ∀ g M a (C : ℕ → ℕ) (S V : Set (Coordi
 
 def ComponentBoundsAssembly : Prop := ∀ (D : Datum2) g m (c : PeriodRepresentation D.L D.y₀ g m) τ M Λ (a w F : ℕ → ℕ), HasCompatibleGaloisLift c τ → logT g M → logBalancedWordCount τ M Λ → Monotone a →
   (∀ x, x ≤ w x) → (∀ ω W, IsCutOutByThetaEquations Set.univ M ω W → CutOutInWeight2 D.L D.y₀ Λ (w ω) {x ∈ D.X | τ x ∈ W}) →
-  (∀ k f, IsForm2 D.L D.y₀ Λ k f → IsAdapted M (a k) (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2)) (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f))) →
-  (∀ δ, ∀ V ⊆ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2), IsAdapted M (a δ) (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2)) V → OptimalCountBound2 M (F δ) V) →
+  (∀ k f, IsForm2 D.L D.y₀ Λ k f → IsAdapted M (a k) (Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2)) (Siegel2.orbitSet (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f))) →
+  (∀ δ, ∀ V ⊆ Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2), IsAdapted M (a δ) (Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2)) V → OptimalCountBound2 M (F δ) V) →
     HasComponentBounds D.L D.y₀ Λ fun δ => w (F δ)
 def HasBoundedEqualityExpansion : Prop := ∀ (D : Datum2) Γ, IsArithmeticSubgroup D.L D.y₀ Γ → Siegel2.F.NoetherianClosedSystem D.X (HasLocalProductExpansion.adjugateTracePairing D Γ) ∧ FinitenessConditions D.L D.y₀ Γ
 def CutOutOrbitTransfer : Prop := ∀ (D : Datum2) (Γ₀ Λ : Subgroup (IntGL D.n)) i δ V, Index2 D.L D.y₀ Γ₀ i → Γ₀ ≤ Λ → Λ ≤ D.level2 1 →
   (∀ γ ∈ Λ, ∀ β ∈ Γ₀, γ * β * γ⁻¹ ∈ Γ₀) → CutOutInWeight2 D.L D.y₀ Γ₀ δ V →
-    (∀ γ ∈ Λ, CutOutInWeight2 D.L D.y₀ Γ₀ δ (act2 γ '' V)) ∧ CutOutInWeight2 D.L D.y₀ Λ (i ^ 2 * δ) (relfinrank_bounds_of_orbit_card Λ V)
+    (∀ γ ∈ Λ, CutOutInWeight2 D.L D.y₀ Γ₀ δ (act2 γ '' V)) ∧ CutOutInWeight2 D.L D.y₀ Λ (i ^ 2 * δ) (orbitSet Λ V)
 def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) Λ Γ R (C : ℕ → ℕ), ScaleAtLeast65536 R → Index2 D.L D.y₀ Λ R → Index2 D.L D.y₀ Γ R → Monotone C →
   HasComponentBounds D.L D.y₀ Λ C → HasComponentBounds D.L D.y₀ Γ fun δ => E 1 (C (E 1 (δ + R)) + R)
 def TransferFromEqualityExpansion : Prop := HasBoundedEqualityExpansion → CutOutOrbitTransfer → ComponentBoundsTransfer

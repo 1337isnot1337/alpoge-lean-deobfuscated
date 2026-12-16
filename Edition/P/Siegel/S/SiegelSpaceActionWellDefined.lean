@@ -203,14 +203,14 @@ private lemma action_mul11 (γ γ' : SubFamily g) {τ : CoordinateFamily g} (hτ
 
 theorem siegel_action_properties : hLambdaBounds := by
   intro g
-  have hSymRecover : ∀ τ ∈ siegelProof g, sym (projective_chart_result_of_embedding τ) = τ := fun τ hτ => by
+  have hSymRecover : ∀ τ ∈ siegelProof g, sym (upperTriangularCoords τ) = τ := fun τ hτ => by
     ext i k
-    simp only [sym, projective_chart_result_of_embedding, of_apply]
+    simp only [sym, upperTriangularCoords, of_apply]
     split_ifs with h
     · rfl
     · exact hτ.1.apply i k
-  have hcs : ∀ v : Point3 g, projective_chart_result_of_embedding (sym v) = v ∧ (sym v).IsSymm := fun v => by
-    refine ⟨funext fun p => by simp [projective_chart_result_of_embedding, sym, p.2], IsSymm.ext fun i k => ?_⟩
+  have hcs : ∀ v : Point3 g, upperTriangularCoords (sym v) = v ∧ (sym v).IsSymm := fun v => by
+    refine ⟨funext fun p => by simp [upperTriangularCoords, sym, p.2], IsSymm.ext fun i k => ?_⟩
     simp only [sym, of_apply]
     split_ifs with h1 h2 h2
     · obtain rfl := le_antisymm h2 h1
@@ -235,7 +235,7 @@ theorem siegel_action_properties : hLambdaBounds := by
       exact hs
     · rw [hsa]
       exact he
-    · show projective_chart_result_of_embedding (act2 (γ' * γ).1 (sym v)) = projective_chart_result_of_embedding (act2 γ'.1 (sym (act5 γ v)))
+    · show upperTriangularCoords (act2 (γ' * γ).1 (sym v)) = upperTriangularCoords (act2 γ'.1 (sym (act5 γ v)))
       rw [hsa, action_mul11 γ γ' hτ]
 
 end Siegel2.AnalyticUniformization

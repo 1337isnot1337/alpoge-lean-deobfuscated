@@ -67,7 +67,7 @@ private theorem eventually_le_sqrt_of_le_mul_lam (e : ℝ) :
 theorem exists_adjusted_degree_approximation (τ : S.exists_geometric_base_change.LocalPointData) : ∃ ν : ℕ → ArithmeticModel.LocalPointData S.A,
     (∀ i, ∀ ℓ ∈ (ν i).supp, ∃ k, (ℓ : ℕ) ∣ τ.u k i) ∧
     (∀ (x : S.X) y, S.DegreeCompatible y x.1 → Tendsto (fun i => S.d.adjustedD (ν i) (y i) / ((S.lam i : ℝ) ^ 2 * R.J i))
-      (R.U : Filter ℕ) (𝓝 (S.ht y - τ.auxiliary_structure_of_components x))) ∧
+      (R.U : Filter ℕ) (𝓝 (S.ht y - τ.weightedBusemannSlopeSum x))) ∧
     ∀ (y : ℕ → S.A.M.F) (ρ : ℕ → ℕ) (c ε : ℝ), 0 < ε → (∀ᶠ i in (R.U : Filter ℕ), S.A.isFiniteBasic (y i) ∧
       LocalModels.IsIntegerStep (y i) (ρ i) ∧ (ρ i : ℝ) ≤ R.J i ^ (1 / 2 : ℝ) ∧ MetricCone.norm2 (y i).center2 ≤ c * S.lam i) →
       ∀ᶠ i in (R.U : Filter ℕ), -S.d.adjustedD (ν i) (y i) ≤ (τ.bound * c + ε) * ((S.lam i : ℝ) ^ 2 * R.J i) := by
@@ -78,7 +78,7 @@ theorem exists_adjusted_degree_approximation (τ : S.exists_geometric_base_chang
     have : IsEmpty (Fin τ.m) := hm ▸ inferInstance
     have e : ∀ y, S.d.adjustedD (ArithmeticModel.LocalPointData.triv S.A) y = S.d.D y := fun y => by
       simp [DegreeTheory.adjustedD, ArithmeticModel.LocalPointData.triv]
-    have hLocalZero2 : ∀ x, τ.auxiliary_structure_of_components x = 0 := fun x => by simp [HeightModel.LocalPointData.auxiliary_structure_of_components]
+    have hLocalZero2 : ∀ x, τ.weightedBusemannSlopeSum x = 0 := fun x => by simp [HeightModel.LocalPointData.weightedBusemannSlopeSum]
     have hBoundZero : τ.bound = 0 := by simp [HeightModel.LocalPointData.bound, hm]
     refine ⟨fun _ => ArithmeticModel.LocalPointData.triv S.A, fun i ℓ hℓ => absurd hℓ (Finset.notMem_empty _),
       fun x y rep => ?_, fun y ρ c ε hε h => ?_⟩
@@ -108,7 +108,7 @@ theorem exists_adjusted_degree_approximation (τ : S.exists_geometric_base_chang
       rw [← (hn k).2.1]
       exact S.tendsto_normalized_busemann_sum (τ.ok k) rep (hn k).1
     have lim := (IsAdmissibleExtension.tendsto_height_and_nonneg rep.1).1.sub (tendsto_finsetSum Finset.univ fun k _ => hEventually36 k)
-    unfold HeightModel.LocalPointData.auxiliary_structure_of_components
+    unfold HeightModel.LocalPointData.weightedBusemannSlopeSum
     refine lim.congr' (hCoprimeEventually.mono fun i hi => ?_)
     have split := hsum i hi (fun ℓ p => Real.log ℓ * (S.A.pl ℓ).b (y i) p)
     dsimp only
@@ -160,10 +160,10 @@ theorem exists_adjusted_degree_approximation (τ : S.exists_geometric_base_chang
       ring
     nlinarith
 
-theorem hSignSq (τ : S.exists_geometric_base_change.LocalPointData) (x : S.X) : -S.D x + τ.auxiliary_structure_of_components x ≤ τ.bound * norm2 x := by
+theorem hSignSq (τ : S.exists_geometric_base_change.LocalPointData) (x : S.X) : -S.D x + τ.weightedBusemannSlopeSum x ≤ τ.bound * norm2 x := by
   obtain ⟨ν, -, lim, le⟩ := S.exists_adjusted_degree_approximation τ
   have hb := local_point_bound_nonneg S τ
-  have bdd : ∀ (A : ℝ≥0) (x : S.X), x ∈ S.boundedStepPoints A → -S.D x + τ.auxiliary_structure_of_components x ≤ τ.bound * norm2 x := by
+  have bdd : ∀ (A : ℝ≥0) (x : S.X), x ∈ S.boundedStepPoints A → -S.D x + τ.weightedBusemannSlopeSum x ≤ τ.bound * norm2 x := by
     intro A x hx
     obtain ⟨y, rep, ht, hRepEq⟩ := S.exists_integerStep_rep_ht_eq_D hx
     refine le_of_forall_pos_le_add fun η hη => ?_
@@ -184,8 +184,8 @@ theorem hSignSq (τ : S.exists_geometric_base_change.LocalPointData) (x : S.X) :
       field_simp
     rw [ht] at lim'
     nlinarith
-  have cont : Continuous τ.auxiliary_structure_of_components := by
-    unfold HeightModel.LocalPointData.auxiliary_structure_of_components
+  have cont : Continuous τ.weightedBusemannSlopeSum := by
+    unfold HeightModel.LocalPointData.weightedBusemannSlopeSum
     refine continuous_finsetSum _ fun a _ => continuous_const.mul ?_
     have L := S.additionLawsExistIff (τ.ok a)
     refine (LipschitzWith.of_dist_le' (K := dist (τ.pt a) ((S.stageFactor _).ν 0))
@@ -198,14 +198,14 @@ theorem hSignSq (τ : S.exists_geometric_base_change.LocalPointData) (x : S.X) :
     rw [Real.dist_eq, abs_le]
     rw [dist_comm z x] at h2
     constructor <;> linarith
-  have key : ∀ a : ℝ≥0, -S.D x + τ.auxiliary_structure_of_components x ≤
-      τ.bound * norm2 x + (τ.auxiliary_structure_of_components x - τ.auxiliary_structure_of_components (S.truncate2 a x)) := fun a => by
+  have key : ∀ a : ℝ≥0, -S.D x + τ.weightedBusemannSlopeSum x ≤
+      τ.bound * norm2 x + (τ.weightedBusemannSlopeSum x - τ.weightedBusemannSlopeSum (S.truncate2 a x)) := fun a => by
     have := bdd _ _ (show S.truncate2 a x ∈ S.boundedStepPoints (2 * a) from S.truncate_mem_boundedStepSet a x.1 x.2)
     nlinarith [S.D_truncate_le2 a x, mul_le_mul_of_nonneg_left (S.norm_truncate_le a x) hb]
-  have hTendsto : Tendsto (fun a : ℝ≥0 => τ.bound * norm2 x + (τ.auxiliary_structure_of_components x - τ.auxiliary_structure_of_components (S.truncate2 a x))) atTop
+  have hTendsto : Tendsto (fun a : ℝ≥0 => τ.bound * norm2 x + (τ.weightedBusemannSlopeSum x - τ.weightedBusemannSlopeSum (S.truncate2 a x))) atTop
       (𝓝 (τ.bound * norm2 x)) := by
     have := (tendsto_const_nhds (x := τ.bound * norm2 x)).add
-      ((tendsto_const_nhds (x := τ.auxiliary_structure_of_components x)).sub ((cont.tendsto x).comp (S.tendsto_truncate2 x)))
+      ((tendsto_const_nhds (x := τ.weightedBusemannSlopeSum x)).sub ((cont.tendsto x).comp (S.tendsto_truncate2 x)))
     rw [sub_self, add_zero] at this
     exact this
   exact ge_of_tendsto hTendsto (.of_forall key)
@@ -214,9 +214,9 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
     (hc : R.ExpBounded (constantLift c)) : ∀ (τ : S.exists_geometric_base_change.LocalPointData) (A₀ A₁ : ℝ≥0) (z₀ z₁ zLast y : S.X),
     (∀ k, ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (τ.u k i) (a i * b i * c i * (a i + c i))) →
     z₀ ∈ S.boundedStepPoints A₀ → z₁ ∈ S.boundedStepPoints A₀ → zLast ∈ S.boundedStepPoints A₀ → y ∈ S.boundedStepPoints A₁ →
-    -S.D y + τ.auxiliary_structure_of_components y + S.normalizedPairLimit a y z₀ + S.normalizedPairLimit b y z₁ + S.normalizedPairLimit c y zLast + S.logRatioPairing a c y z₀ ≤
+    -S.D y + τ.weightedBusemannSlopeSum y + S.normalizedPairLimit a y z₀ + S.normalizedPairLimit b y z₁ + S.normalizedPairLimit c y zLast + S.logRatioPairing a c y z₀ ≤
       (Place2.fin c).depth R * (norm2 y * (S.tripleNormLimit z₀ z₁ zLast + norm2 y) + 9 * A₁ ^ 2) +
-      ((S.D z₀ - τ.auxiliary_structure_of_components z₀) + (S.D z₁ - τ.auxiliary_structure_of_components z₁) + (S.D zLast - τ.auxiliary_structure_of_components zLast)) + 2 * (3 * A₀ + A₁) * τ.bound := by
+      ((S.D z₀ - τ.weightedBusemannSlopeSum z₀) + (S.D z₁ - τ.weightedBusemannSlopeSum z₁) + (S.D zLast - τ.weightedBusemannSlopeSum zLast)) + 2 * (3 * A₀ + A₁) * τ.bound := by
   intro τ A₀ A₁ z₀ z₁ zLast y hcop h₀ h₁ hi hy
   have hac : ∀ i, 0 < a i ∧ a i ≤ c i := fun i => ⟨(h i).1, (h i).2.2.1 ▸ Nat.le_add_right _ _⟩
   have ha : R.ExpBounded (constantLift a) := constantLift_bounded_of_le hc fun i => (hac i).2
@@ -251,10 +251,10 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
       with i h1 h2
     exact ⟨LocalModels.IsIntegerStep.mono (lv i) (le_max_right _ _), LocalModels.IsIntegerStep.mono (l₀ i) (le_max_right _ _),
       h1, h2⟩
-  have sF : Tendsto (fun i => (-S.d.adjustedD (ν i) (v i) + S.A.auxiliary_structure_of_components (a i) (v i) (w₀ i) +
-      S.A.auxiliary_structure_of_components (b i) (v i) (w₁ i) + S.A.auxiliary_structure_of_components (c i) (v i) (wi i) +
+  have sF : Tendsto (fun i => (-S.d.adjustedD (ν i) (v i) + S.A.valuationPairingSum (a i) (v i) (w₀ i) +
+      S.A.valuationPairingSum (b i) (v i) (w₁ i) + S.A.valuationPairingSum (c i) (v i) (wi i) +
       S.d.laurentVolumeCorrection (v i) (w₀ i) (ρ₁ i) (ρ₀ i) (c i / a i)) / ((S.lam i : ℝ) ^ 2 * R.J i))
-      (R.U : Filter ℕ) (𝓝 (-(S.ht v - τ.auxiliary_structure_of_components y) + S.normalizedPairLimit a y z₀ + S.normalizedPairLimit b y z₁ +
+      (R.U : Filter ℕ) (𝓝 (-(S.ht v - τ.weightedBusemannSlopeSum y) + S.normalizedPairLimit a y z₀ + S.normalizedPairLimit b y z₁ +
         S.normalizedPairLimit c y zLast + S.logRatioPairing a c y z₀)) :=
     (((((lim y v hvRep).neg.add (S.tendsto_finitePair_limit ha hvRep r₀)).add (S.tendsto_finitePair_limit hb hvRep r₁)).add
       (S.tendsto_finitePair_limit hc hvRep hWiRep)).add (S.tendsto_laurent_correction_limit hac hc hvRep r₀ hρ)).congr fun i => by ring
@@ -269,7 +269,7 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
       (S.d.adjustedD (ν i) (w₀ i) + S.d.adjustedD (ν i) (w₁ i) + S.d.adjustedD (ν i) (wi i))) /
       ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ)
       (𝓝 ((Place2.fin c).depth R * (norm2 y * (S.tripleNormLimit z₀ z₁ zLast + norm2 y) + 9 * (A₁ : ℝ) ^ 2) +
-        ((S.ht w₀ - τ.auxiliary_structure_of_components z₀) + (S.ht w₁ - τ.auxiliary_structure_of_components z₁) + (S.ht wi - τ.auxiliary_structure_of_components zLast)))) := by
+        ((S.ht w₀ - τ.weightedBusemannSlopeSum z₀) + (S.ht w₁ - τ.weightedBusemannSlopeSum z₁) + (S.ht wi - τ.weightedBusemannSlopeSum zLast)))) := by
     refine (((GrowthScale.ExpBounded.tendsto_log_div hc).1.mul inner).add
       (((lim z₀ w₀ r₀).add (lim z₁ w₁ r₁)).add (lim zLast wi hWiRep))).congr' ?_
     filter_upwards [S.eventually_scale_bounds2] with i hs

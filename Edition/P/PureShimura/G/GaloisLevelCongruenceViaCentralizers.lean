@@ -11,21 +11,21 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex translateWitt affineLineGrading)
 open LinearGroup (congr_iff_reduce_eq2 congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds)
 open LatticeModel.K (roundedWeight_le_scaled)
 variable {D : Datum2} {n M N Q R p j : ℕ} {γ β : IntGL D.n} {v : Place2 p} {V : ValuationSubring ℂ} {U U' : SquareMatrix D.n ℤ}
 
 def ConsistentWithZero (N : ℕ) (U : SquareMatrix D.n ℤ) : Prop := ∀ z : SquareMatrix D.n ℤ, (∀ x, z * ad D.L ℤ x = ad D.L ℤ x * z) → sameValueAt N (U * z) (z * U)
 theorem commutator_congr_of_algebraic_projector {z : SquareMatrix D.n ℂ} (a : ∀ i j, IsAlgebraic ℚ (z i j)) (c : scaleFactor5.SpanProjection.IsAdCompatible D z) :
-    ForAlmostAllPrimes fun _ V => ∀ N (U : SquareMatrix D.n ℤ), ConsistentWithZero N U → ∀ i j, (paired_bounds_of_height_and_growth (intCastRatMatrix U) * z - z * paired_bounds_of_height_and_growth (intCastRatMatrix U) : SquareMatrix D.n ℂ) i j ∈ placeDividesInt V N := by
+    ForAlmostAllPrimes fun _ V => ∀ N (U : SquareMatrix D.n ℤ), ConsistentWithZero N U → ∀ i j, (ratCastComplexMatrix (intCastRatMatrix U) * z - z * ratCastComplexMatrix (intCastRatMatrix U) : SquareMatrix D.n ℂ) i j ∈ placeDividesInt V N := by
   let W := Submodule.span ℚ (Set.range fun q : _ × _ => z q.1 q.2)
   have : FiniteDimensional ℚ W := .span_of_finite ℚ (Set.finite_range _)
   let b := Module.finBasis ℚ W
   choose φ hφ using fun k => LinearMap.exists_extend (b.coord k)
   choose d w _ d0 hw _ using fun k => LinearGroup.exists_common_denominator_matrix (z.map (φ k)) (z.map (φ k))
   have d1 : ∀ k, (d k : ℂ) ≠ 0 := fun k => Nat.cast_ne_zero.2 (d0 k).ne'
-  have e : z = ∑ k, ((b k).1 / d k) • paired_bounds_of_height_and_growth (intCastRatMatrix (w k)) := Matrix.ext fun i j => by
+  have e : z = ∑ k, ((b k).1 / d k) • ratCastComplexMatrix (intCastRatMatrix (w k)) := Matrix.ext fun i j => by
     have := congrArg Subtype.val (b.sum_repr ⟨z i j, Submodule.subset_span ⟨(i, j), rfl⟩⟩)
     rw [Submodule.coe_sum] at this
     rw [Matrix.sum_apply]
@@ -48,7 +48,7 @@ theorem commutator_congr_of_algebraic_projector {z : SquareMatrix D.n ℂ} (a : 
   rw [mul_smul_comm, smul_mul_assoc, ← smul_sub, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
   exact dvd_mulVec_apply (h t) (congr_sub_entry_mem_ideal (k _ (hWCommutesAd t)) i j)
 def fiberTranslationCentralizer (V : ValuationSubring ℂ) (N : ℕ) (U : SquareMatrix D.n ℤ) : Prop := ∀ x, (∀ i, x i ∈ V) → IsInAdjointKernel D x → ∃ x', (∀ i, x' i ∈ V) ∧ IsInAdjointKernel D x' ∧
-  ∀ i, (paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x - x') i ∈ placeDividesInt V N
+  ∀ i, (ratCastComplexMatrix (intCastRatMatrix U) *ᵥ x - x') i ∈ placeDividesInt V N
 theorem genericFiberMap (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : ForAlmostAllPrimes fun _ V => ∀ N (U : SquareMatrix D.n ℤ), ConsistentWithZero N U → fiberTranslationCentralizer V N U := by
   obtain ⟨e, hECond, al, -⟩ := hIdempotentExists D
   have ce := (scaleFactor5.SpanProjection.slotOf hECond).map Complex.ofRealHom
@@ -66,12 +66,12 @@ theorem genericFiberMap (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExi
     | add s t _ _ h h' => rw [show permutationTags (s + t) = permutationTags s + permutationTags t from funext fun _ => Complex.ofReal_add _ _, L.ad_add, add_mulVec, h, h', add_zero]
     | smul s t _ h => rw [show permutationTags (s • t) = (s : ℂ) • permutationTags t from funext fun _ => Complex.ofReal_mul _ _, L.ad_smul, smul_mulVec, h, smul_zero])
   have hMemAux := mulVec_mem_of_entries_mem (intMatrix_entry_mem U) hMem75
-  refine ⟨paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x - e.map Complex.ofRealHom *ᵥ paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x, fun i => sub_mem (hMemAux i) (mulVec_mem_of_entries_mem (fun i k => b (i, k)) hMemAux i),
+  refine ⟨ratCastComplexMatrix (intCastRatMatrix U) *ᵥ x - e.map Complex.ofRealHom *ᵥ ratCastComplexMatrix (intCastRatMatrix U) *ᵥ x, fun i => sub_mem (hMemAux i) (mulVec_mem_of_entries_mem (fun i k => b (i, k)) hMemAux i),
     fun y h => ?_, fun i => ?_⟩
   · rw [mulVec_sub, mulVec_mulVec _ _ (e.map _), Datum2.complexAdjoint, ce, ← ce.ad, show e.map Complex.ofRealHom *ᵥ permutationTags y = permutationTags y from
       (L.complexify_mulVec2 e y).symm.trans (congrArg permutationTags (hECond.1 y h)), sub_self]
   · have := neg_mem (mulVec_mem_ideal_of_matrix_mem (a N U c) hMem75 i)
-    rwa [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, z, mulVec_zero, zero_sub, Pi.neg_apply, neg_neg, ← sub_sub_cancel (paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x)
+    rwa [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, z, mulVec_zero, zero_sub, Pi.neg_apply, neg_neg, ← sub_sub_cancel (ratCastComplexMatrix (intCastRatMatrix U) *ᵥ x)
       (_ *ᵥ _)] at this
 theorem adapted_mul_of_fiber_centralizer (c : fiberTranslationCentralizer v.V (p ^ j) U) (A : SquareMatrix D.n ℤ) (h : IsAdapted v D j (intCastRatMatrix γ.1) 1) : IsAdapted v D j (intCastRatMatrix (A * γ.1 * U)) (intCastRatMatrix (A * U)) :=
   isAdapted_iff_forall_mem.2 fun x hMem75 hSecondMem3 => by
@@ -110,7 +110,7 @@ theorem exists_congr_twist_of_positiveValues (k : C.GaloisCompatibleData σ y y'
   exact ⟨β, mem_principalCongruenceSubgroup_of_congr b (sameValueAt_one_of_conj (sameValueAt_of_dvd d (wf.inv R hPos46).2) (sameValueAt_of_dvd d this) (congr_one_of_mem_congruence h)), this⟩
 theorem change_support_weight_bound (hRelation3 : GoodReductionBound2) (is : Is o 1 C M m) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (k : C.GaloisCompatibleData σ y y' u) (a : GroupAction2 C o m M σ u Ψ) (q : 0 < Q)
     (hA : ∀ g, ∀ γ ∈ D.level2 Q, o.mat g = queryKey γ.1 → g ∈ A) (le : A ≤ m.Γ) (hγ : γ ∈ D.level2 M) (hβ : β ∈ D.level2 M) (e : o.mat g = intGLToRatMatrix γ)
-    (e' : o.mat g' = intGLToRatMatrix β) (c : sameValueAt (M * Q) (u (M * Q) * γ.1) (β.1 * u (M * Q))) (r : f ∈ T.perm_apply_eq_of_fixes_torsion A) (r' : T.ρ g f ∈ T.perm_apply_eq_of_fixes_torsion A) :
+    (e' : o.mat g' = intGLToRatMatrix β) (c : sameValueAt (M * Q) (u (M * Q) * γ.1) (β.1 * u (M * Q))) (r : f ∈ T.fixedPoints A) (r' : T.ρ g f ∈ T.fixedPoints A) :
     Ψ (T.ρ g f) = T.ρ g' (Ψ f) := by
   have mv := a.2.2 Q A q hA
   have hEvalSmul : ∀ (t : ℂˣ) x i, T.ev (t • x) (m.z i) = t * T.ev x (m.z i) := fun t x i => (m.hOneLeZ2 i t x).trans (by rw [pow_one])
@@ -150,7 +150,7 @@ theorem galois_level_congruence_holds (hIdempotentExists : scaleFactor5.Algebrai
     cm _ _ fun z c => sameValueAt_of_dvd d (eq_zero_of_posDef_conj D C _ _ _ _ k z c R r)
   have hBoundAux := fun {γ β g g' f} => change_support_weight_bound (γ := γ) (β := β) (g := g) (g' := g') (f := f) hRelation3 is M0 hCubeMul k a hMNPPos
     (fun g γ h e => (l g).2 ⟨γ, level_bound h, e⟩) hEq.2.1
-  have fx : ∀ f, Ψ f ∈ T.perm_apply_eq_of_fixes_torsion A ↔ f ∈ T.perm_apply_eq_of_fixes_torsion A := fun f => ⟨fun r g h => ?_, fun r g' h => ?_⟩
+  have fx : ∀ f, Ψ f ∈ T.fixedPoints A ↔ f ∈ T.fixedPoints A := fun f => ⟨fun r g h => ?_, fun r g' h => ?_⟩
   · refine ⟨fx, fun g hg g' hg' h => ?_⟩
     obtain ⟨γ, hγ, e⟩ := (indicatorWeight is).1 hg
     obtain ⟨γ', hγ', e'⟩ := (indicatorWeight is).1 hg'

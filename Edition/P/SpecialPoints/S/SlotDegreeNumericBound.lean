@@ -15,9 +15,9 @@ namespace PureShimuraBounds2.Closure3.right2
 open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel PureShimuraBounds2.F.hMulLe17
 
 theorem auxiliary_power_bounds {b₀ b k κ : ℕ} (n δ e : ℕ) (h : 16 ≤ b) (l₀ : b₀ ≤ b) (l₁ : k ≤ b) (l : 16 * b * b ≤ κ) :
-    slotDegree 3 b * ((slotDegree 3 b₀ * (local_constancy_of_analytic_ring n b₀ (k * δ + 1) (16 * b₀ * (b * e)) + 1)) ^ 8 +
-      (slotDegree 3 b₀ * (local_constancy_of_analytic_ring n b₀ (k * δ + 1) (16 * b₀ * 1) + 1)) ^ 8 + 1) ^ b ≤ SampleDomain n κ δ e := by
-  unfold local_constancy_of_analytic_ring SampleDomain
+    slotDegree 3 b * ((slotDegree 3 b₀ * (countingSlotDegree n b₀ (k * δ + 1) (16 * b₀ * (b * e)) + 1)) ^ 8 +
+      (slotDegree 3 b₀ * (countingSlotDegree n b₀ (k * δ + 1) (16 * b₀ * 1) + 1)) ^ 8 + 1) ^ b ≤ SampleDomain n κ δ e := by
+  unfold countingSlotDegree SampleDomain
   have q : 256 * b ≤ κ := le_trans (by nlinarith) l
   have hKDeltaLe : k * δ ≤ κ * δ := Nat.mul_le_mul_right δ (by omega)
   have hScaleLe : 16 * b₀ * (b * e) ≤ κ * e := (mul_assoc _ _ _).ge.trans

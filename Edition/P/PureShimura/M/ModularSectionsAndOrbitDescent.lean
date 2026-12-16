@@ -39,9 +39,9 @@ theorem exists_graded_framework {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → 
     rw [mul_one] at this
     exact this⟩, fun j f b => (a.2 j f).1 b⟩
 theorem irreducible_of_analyticallyIrreducible (h : D.IsAnalyticallyIrreducible B) (n : B.Nonempty) : IsIntegralZeroSet (modularFormSet D Γ) B := ⟨n, fun _ _ f a g b => h f g a.1.1 b.1.1⟩
-theorem mem_orbit_self2 (h : y ∈ B) : y ∈ relfinrank_bounds_of_orbit_card Γ B := ⟨1, one_mem _, y, h, (arithmeticAction_one_apply y).symm⟩
-theorem self_mem_slice (h : y ∈ D.X) : y ∈ D.scheme_bound_of_auxiliary_inputs U y := ⟨h, by rw [sub_self]; exact zero_mem _⟩
-theorem vanish_on_orbit2 (h : f ∈ modularFormSet D Γ k) (b : B ⊆ D.X) (z : ∀ y ∈ B, f y = 0) : ∀ y ∈ relfinrank_bounds_of_orbit_card Γ B, f y = 0 := by
+theorem mem_orbit_self2 (h : y ∈ B) : y ∈ orbitSet Γ B := ⟨1, one_mem _, y, h, (arithmeticAction_one_apply y).symm⟩
+theorem self_mem_slice (h : y ∈ D.X) : y ∈ D.subspaceSlice U y := ⟨h, by rw [sub_self]; exact zero_mem _⟩
+theorem vanish_on_orbit2 (h : f ∈ modularFormSet D Γ k) (b : B ⊆ D.X) (z : ∀ y ∈ B, f y = 0) : ∀ y ∈ orbitSet Γ B, f y = 0 := by
   rintro _ ⟨γ, a, y, m, rfl⟩
   rw [h.2 γ a y (b m), z y m, mul_zero]
 theorem mem_level_one3 (h : γ ∈ D.level2 M) : γ ∈ D.level2 1 := roundedWeight_le_scaled (one_dvd M) h
@@ -64,13 +64,13 @@ theorem exists_finite_coset_representatives3 (M0 : 0 < M) (h : D.level2 M ≤ Γ
     (QuotientGroup.out_eq' (QuotientGroup.mk (⟨γ, c⟩⁻¹ : Γ') : Γ' ⧸ Γ.subgroupOf Γ')).symm)
   rw [inv_inv] at this ⊢
   exact this
-theorem exists_separating_section (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (h : D.TorsionMatrixCompatibility U x) (m : y ∈ D.X) (n : y ∉ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U x)) :
-    ∃ j, ∃ f ∈ modularFormSet D (D.level2 M) j, (∀ z ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U x), f z = 0) ∧ f y ≠ 0 := by
+theorem exists_separating_section (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (h : D.TorsionMatrixCompatibility U x) (m : y ∈ D.X) (n : y ∉ orbitSet (D.level2 M) (D.subspaceSlice U x)) :
+    ∃ j, ∃ f ∈ modularFormSet D (D.level2 M) j, (∀ z ∈ orbitSet (D.level2 M) (D.subspaceSlice U x), f z = 0) ∧ f y ≠ 0 := by
   obtain ⟨r, θ, 𝒯, b⟩ := hDistLe6 D M M0 hCubeMul
   obtain ⟨K, G⟩ := exists_graded_framework b
   obtain ⟨_, ⟨d, P, p, -, rfl⟩, a⟩ := (closed_iff.1 (al D M _ θ 𝒯 M0 hCubeMul b U x h).1.1).2 y m n
   exact ⟨_, _, doubleCoverPoly G.inducedMap G.hFinMod.2.2 p, a⟩
-theorem slotDegree (b : β ∈ D.level2 N) (h : D.TorsionMatrixCompatibility U x) : ∃ U', D.TorsionMatrixCompatibility U' (act2 β x) ∧ act2 β '' D.scheme_bound_of_auxiliary_inputs U x = D.scheme_bound_of_auxiliary_inputs U' (act2 β x) := by
+theorem slotDegree (b : β ∈ D.level2 N) (h : D.TorsionMatrixCompatibility U x) : ∃ U', D.TorsionMatrixCompatibility U' (act2 β x) ∧ act2 β '' D.subspaceSlice U x = D.subspaceSlice U' (act2 β x) := by
   have := L.lie_domain_transport_by_isomorphism2 D D _ U x (basisChange_of_mem_congruence b) h
   rw [show realMatrix (castMap2 β) *ᵥ x = act2 β x from actOn_intCast_eq_arithmeticAction β x, PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast] at this
   exact ⟨_, this.1, this.2.1⟩
@@ -82,12 +82,12 @@ theorem algebraicIndependent_of_no_relations (hDistLe6 : ThetaBaseExistence) (al
   obtain ⟨K, G⟩ := exists_graded_framework b
   obtain ⟨s, d⟩ := al D M _ θ 𝒯 M0 hCubeMul b U x h
   obtain ⟨c₀, n⟩ := Function.ne_iff.1 (b.model.ne x h.1)
-  have hMemSelf : x ∈ D.scheme_bound_of_auxiliary_inputs U x := self_mem_slice h.1
+  have hMemSelf : x ∈ D.subspaceSlice U x := self_mem_slice h.1
   obtain ⟨J, hJSpec⟩ := ((k1_2 _ _ (((k2 _ _ _ θ 𝒯 b.model).2 c₀).1 _ s ⟨x, mem_orbit_self2 hMemSelf, n⟩).1).1 _).1
     (d.symm.trans ((tensor2 _ _ _ θ 𝒯 b.model).2 _ c₀ s ⟨x, mem_orbit_self2 hMemSelf, n⟩)).le
   have ir := (overflow_le_bucket_capacity D U x h).2.2.2.2.2.2.2.1
-  have hSubset35 : D.scheme_bound_of_auxiliary_inputs U x ⊆ D.X := fun _ a => a.1
-  generalize D.scheme_bound_of_auxiliary_inputs U x = B at *
+  have hSubset35 : D.subspaceSlice U x ⊆ D.X := fun _ a => a.1
+  generalize D.subspaceSlice U x = B at *
   generalize D.hFinMod U x = e at *
   obtain ⟨ε, hε⟩ : ∃ ε : Vec2 D.n ℝ → relMatrix D →ₐ[ℂ] ℂ, ∀ y f, ε y f = f.1 y :=
     ⟨fun y => (Pi.evalAlgHom ℂ (fun _ => ℂ) y).comp (relMatrix D).val, fun _ _ => rfl⟩
@@ -171,7 +171,7 @@ theorem trace {Q : Type} [Fintype Q] {r : Q → IntGL D.n} (l : Γ' ≤ D.level2
 omit c
 
 theorem dependence_transfer_finite_union (ch : FunctionalTranscendence.PeriodCoordinateTopology) (hOrderAux : HasLocalProductExpansion.AutomorphicClosedSetCriterion) (hDistLe6 : ThetaBaseExistence) : ∀ (D : Datum2) Γ Γ' M B Z y₀ (s : Finset (IntGL D.n)), GradingRep D Γ M → GradingRep D Γ' M →
-    B ⊆ D.X → IsIntegralZeroSet (modularFormSet D (D.level2 M)) B → y₀ ∈ B → LinearGroup.approxClosure D M Z → relfinrank_bounds_of_orbit_card Γ Z = Z → (∀ a ∈ s, a ∈ Γ' ∧ act2 a y₀ ∉ Z) →
+    B ⊆ D.X → IsIntegralZeroSet (modularFormSet D (D.level2 M)) B → y₀ ∈ B → LinearGroup.approxClosure D M Z → orbitSet Γ Z = Z → (∀ a ∈ s, a ∈ Γ' ∧ act2 a y₀ ∉ Z) →
     (∀ γ ∈ Γ', act2 γ '' B ⊆ Z ∨ ∃ a ∈ s, γ * a⁻¹ ∈ Γ) → ∃ C, ∀ k m, DimensionAtMost (modularFormSet D Γ' (k + C)) B m →
       DimensionAtMost (modularFormSet D Γ k) (⋃ a ∈ s, act2 a '' B) (s.card * m) := by
   rintro D Γ Γ' M B Z y₀ s ⟨M0, hCubeMul, l1, hIndexBound⟩ ⟨-, -, -, hIndexCountLe⟩ hSubset35 ir hyPos cl inv hs cast_val_of_dvd

@@ -143,9 +143,9 @@ theorem double_bracket_compatibility (m0 : FrobeniusNorm) (hK6 : K) (self_corres
       have := sub_mem ((cell_projection_iff.1 hp).2 x).2 ((cell_projection_iff.1 hp').2 x).2
       rwa [sub_mulVec, sub_mulVec, sub_sub_sub_cancel_left] at this⟩))
   have c := (intCongr_iff_limMatrix_intertwines wf.c wf.c).1 c
-  have k := double_bracket_conjugation wf.h wf.i (K := mul_le_shifted_ack_pow (killingMatrix2 D.L ℚ)⁻¹) (by rw [killingMatrix_ratEmbed, ← ratEmbed_mul, killing_matrix_inv_mul, ratEmbed_one]) (mul_le_shifted_ack_pow (queryKey p)) (mul_le_shifted_ack_pow (queryKey v))
+  have k := double_bracket_conjugation wf.h wf.i (K := ratMatrixToAlgebra (killingMatrix2 D.L ℚ)⁻¹) (by rw [killingMatrix_ratEmbed, ← ratEmbed_mul, killing_matrix_inv_mul, ratEmbed_one]) (ratMatrixToAlgebra (queryKey p)) (ratMatrixToAlgebra (queryKey v))
   rw [c, this, (intCongr_iff_limMatrix_intertwines wf.c wf.c).1 (h σ u m), mul_assoc _ _ (smooth_hypersurfaces_result u'), mul_assoc _ _ (smooth_hypersurfaces_result u'), wf.i, mul_one, mul_one, ← ratEmbed_mul,
-    ← show mul_le_shifted_ack_pow _ = weightedDoubleCommutator D (mul_le_shifted_ack_pow _) (mul_le_shifted_ack_pow _) from map_double_bracket (algebraMap ℚ firstCoordsSubmodule) _ _] at k
+    ← show ratMatrixToAlgebra _ = weightedDoubleCommutator D (ratMatrixToAlgebra _) (ratMatrixToAlgebra _) from map_double_bracket (algebraMap ℚ firstCoordsSubmodule) _ _] at k
   rw [intCongr_iff_limMatrix_intertwines wf.c wf.c, show queryKey w = q • weightedDoubleCommutator D _ _ from e, map_smul, mul_smul_comm, smul_mul_assoc]
   conv_rhs => rw [k, mul_assoc, wf.symm.i, mul_one]
 

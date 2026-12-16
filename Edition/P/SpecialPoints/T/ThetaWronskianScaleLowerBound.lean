@@ -26,7 +26,7 @@ theorem norm_eval_le_monomial_bound {Q : MvPolynomial (Fin r) ℂ} {x : V r} (h 
   exact (mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => (norm_pow _ _).trans_le
     (pow_le_one₀ (norm_nonneg _) ((norm_le_pi_norm x i).trans l)))).trans (K.everyAtom.algebraic_height_properties b _ (h.2 m)).1
 theorem wronskian_eq_coord_pow_mul_jacobian (c : FunctionalTranscendence.ThetaCoordinateChange D) {θ : Vec2 D.n ℝ → V r} (m : ∀ i, D.IsHolomorphicAtIdentity (θ · i)) {y} (u : y ∈ D.X) {i} (h : θ y i ≠ 0) (I : Fin c.N → Fin r) :
-    LinearGroup.local_constancy_of_analytic_ring c (fun l x => θ x ((Fin.cons i I : Fin (c.N + 1) → Fin r) l)) y =
+    LinearGroup.chartJetDet c (fun l x => θ x ((Fin.cons i I : Fin (c.N + 1) → Fin r) l)) y =
       θ y i ^ (c.N + 1) * (fderiv ℂ (fun v => Siegel2.F.embed2 θ i (c.pt v) ∘ I) (c.cd y)).det := by
   obtain ⟨a, e, -⟩ := c.bij.2 y u
   have d := fun l => ((EntrywiseAnalyticAt.P.holomorphic_iff_chart c).1 (m l)).differentiableAt (c.op.1.mem_nhds a)

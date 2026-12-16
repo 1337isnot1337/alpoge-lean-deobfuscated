@@ -33,7 +33,7 @@ theorem main_of_analytic_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le_buc
   obtain ⟨M', hM⟩ : ∃ M', M' = M * ((X + 2) ^ c₁) ^ c₂ := ⟨_, rfl⟩
   have hMPrimePos : 0 < M' := hM ▸ by positivity
   have M2 : M ∣ M' := ⟨_, hM⟩
-  obtain ⟨r, z, hrSpec, hTraceBounds, hTopGram⟩ := right_independent_of_basis_change (D := D) hDistLe6 ((Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+  obtain ⟨r, z, hrSpec, hTraceBounds, hTopGram⟩ := right_independent_of_basis_change (D := D) hDistLe6 ((Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.subspaceSlice ⊤ D.y₀ = D.X) ▸
     (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1) hMPrimePos (hMBound.trans M2) k
   choose A hA using fun (γ : D.level2 3) i => hTopGram _ (((P.automorphic_forms_closure_holds dist_sq_le_of_segment height_bound_of_offdiag canonical_heights_holds3 D).2.2 γ k _ (isAut_of_mem_congruence γ.2)).2.1 _ (hTraceBounds i))
   have hPowNeZero := fun (γ : D.level2 3) y (m : y ∈ D.X) => pow_ne_zero k (finite_coord_valuations_below_one dist_sq_le_of_segment (isAut_of_mem_congruence γ.2) m).1

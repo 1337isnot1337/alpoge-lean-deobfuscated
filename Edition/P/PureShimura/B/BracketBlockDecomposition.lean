@@ -47,12 +47,12 @@ theorem cancels_of_bracket_zero (h : y ∈ D.X) {z : SquareMatrix D.n ℝ} (e : 
   simp
 theorem bound_bracket_of_blocks {z : SquareMatrix D.n ℝ} {μ : ℝ} (h : Control μ ((2 : ℂ) • (matrixBlock y (z.map ofReal) false + matrixBlock y (z.map ofReal) true))) :
     Control μ (DomainSizeBound y y z) := fun i j => by
-  have e : ∀ a w : SquareMatrix D.n ℝ, (2 : ℂ) • (N.ComplexStructureProjections.mul_le_shifted_ack_pow (ofRealHom.mapMatrix a) * ofRealHom.mapMatrix w * (1 - N.ComplexStructureProjections.mul_le_shifted_ack_pow (ofRealHom.mapMatrix a)) +
+  have e : ∀ a w : SquareMatrix D.n ℝ, (2 : ℂ) • (N.ComplexStructureProjections.negIEigenproj (ofRealHom.mapMatrix a) * ofRealHom.mapMatrix w * (1 - N.ComplexStructureProjections.negIEigenproj (ofRealHom.mapMatrix a)) +
       (1 - cartan_form_lie_y (ofRealHom.mapMatrix a)) * ofRealHom.mapMatrix w * cartan_form_lie_y (ofRealHom.mapMatrix a)) =
       ofRealHom.mapMatrix (a * w * a - a * a * w - w * a * a - a * a * w * a * a) + I • ofRealHom.mapMatrix (a * w - w * a) :=
     fun a w => by
     have := I_mul_I
-    simp only [map_sub, map_mul, N.ComplexStructureProjections.mul_le_shifted_ack_pow, cartan_form_lie_y, pow_two, mul_sub, sub_mul, mul_add, add_mul, mul_neg, neg_mul, smul_mul_assoc,
+    simp only [map_sub, map_mul, N.ComplexStructureProjections.negIEigenproj, cartan_form_lie_y, pow_two, mul_sub, sub_mul, mul_add, add_mul, mul_neg, neg_mul, smul_mul_assoc,
       mul_smul_comm, mul_one, one_mul, mul_assoc]
     match_scalars <;> grind
   refine le_trans (le_of_eq ?_) ((abs_im_le_norm _).trans (h i j))

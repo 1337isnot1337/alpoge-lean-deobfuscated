@@ -16,11 +16,11 @@ variable {g r : ℕ}
 
 theorem chain_of_normal (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (bl' : CoordinateProductAndLevelCompatibility) (al : TranscendenceDegreeCompatibility) {j M M' v D : ℕ} (L : RationalPeriodMap g M) (L' : RationalPeriodMap g M')
     (hLevelBound14 : ∀ i ≤ j, RationalPeriodMap (g * i) M') {ι : PreservesUpper g r M → PreservesUpper g r M'} (hι : ∀ T k, co M T k = co M' T (ι k)) {V : Set (CoordinateFamily (g + r))}
-    {𝔩 : Lie (g + r)} {τ₀} (n : TorsionMatrixCompatibility 𝔩 τ₀) (hV : V ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) (K : Subfield ℂ) [Countable K]
+    {𝔩 : Lie (g + r)} {τ₀} (n : TorsionMatrixCompatibility 𝔩 τ₀) (hV : V ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 τ₀)) (K : Subfield ℂ) [Countable K]
     {y : CoordinateFamily (g + r) → Fin v → ℂ} {ok : CoordinateFamily (g + r) → Prop} (hExistsSub : ∀ φ, ProductDatumExists D φ → (∃ u, φ u ≠ 0) → ∃ W, IsIrreducibleClosed M W ∧ W ⊆ V ∧
       logDetDefect M W < logDetDefect M V ∧ ∃ (Θ : MvPolynomial (PreservesUpper g r M) ℂ) (e : ℕ), Θ.IsHomogeneous e ∧ (∃ T ∈ W, eval (co M T) Θ ≠ 0) ∧
         ∀ T, eval (co M T) Θ ≠ 0 → ok T ∧ φ (y T) ≠ 0) : ∀ m ≤ j, ∀ Φ : (Fin m × Fin v → ℂ) → ℂ, ProductDatumExists D Φ → (∃ u, Φ u ≠ 0) →
-      ∃ p : Fin m → CoordinateFamily (g + r), (∀ i, p i ∈ V ∧ p i ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ∧ ok (p i)) ∧ Φ (fun x => y (p x.1) x.2) ≠ 0 ∧
+      ∃ p : Fin m → CoordinateFamily (g + r), (∀ i, p i ∈ V ∧ p i ∈ lieLocus 𝔩 τ₀ ∧ ok (p i)) ∧ Φ (fun x => y (p x.1) x.2) ≠ 0 ∧
         ∑ i, hFinMod (𝔩 ⊓ partner (p i)) (p i) + m * (complexDimension2 M V + 1) ≤ m * hFinMod 𝔩 τ₀ + growthRate K (co M' (shiftedVertexProduct m p)) := by
   obtain ⟨⟨𝒯, hFamilySpec⟩, -⟩ := b.hDefMatrix g r M _ _ L.good
   obtain ⟨⟨hB1, hB2⟩, -⟩ := b.hDefMatrix g r M' _ _ L'.good

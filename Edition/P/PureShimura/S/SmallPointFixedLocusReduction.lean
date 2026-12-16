@@ -40,7 +40,7 @@ theorem small_point_near_fixed_locus_of_cover (u : CellAssignmentCover) : SmallP
   have hYBound := (quadForm_le_scaled_of_spreadGain S k y).trans (mul_le_pow_add5 Y (mul_le_pow_add5 Y (i := 1) (by rw [pow_one]; linarith) hTLe T.cast_nonneg)
     ((hodge_self_le_dim (mem_periods_of_mem_domain m.1)).trans (natCast_le_pow2 l Y)) ((height_bound_of_offdiag m.1).nonneg8 _))
   have hBound := add_bound Y hYBound (((hodge_self_le_dim (mem_periods_of_mem_domain K.1)).trans (natCast_le_pow2 l Y)).trans (pow_le_pow_of_le6 Y (by omega)))
-  rw [derivation_div_self_sub, domainPairMatrix_eq_quadForm]
+  rw [domainSeparation, domainPairMatrix_eq_quadForm]
   linarith [add_bound Y hBound hBound, (height_bound_of_offdiag K.1).norm_sub_le3 y x]
 theorem small_point_locus_reduction_holds : SmallPointLocusReduction := fun _ u _ => small_point_near_fixed_locus_of_cover u
 end PureShimura2.hPowDiv2.U

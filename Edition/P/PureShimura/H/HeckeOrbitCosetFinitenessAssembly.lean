@@ -26,7 +26,7 @@ theorem exists_root_of_pow_eq {n : ℕ} (h : n ≠ 0) (V : ValuationSubring ℂ)
   ⟨⟨_, AsympMonotone.T.mem_valuation_subring_of_integral3 (R := ℤ) i V fun n => by simp⟩, ⟨_, mem_algebraicClosure_iff'.2 i.tower_top⟩,
     .of_map_of_injective (f := V.subtype) k Subtype.val_injective, rfl⟩
 theorem relation_of_congruence_translate {p L : ℕ} [Fact p.Prime] {v : Place2 p} {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {a : GaussianRayAgreement v C s L} {γ x y E} (g : γ ∈ D.level2 L)
-    (h : a.On2 x (act2 γ y) E) : a.On2 x y (E * criterion_of_coordinate_denominators (queryKey γ.1)) :=
+    (h : a.On2 x (act2 γ y) E) : a.On2 x y (E * ratMatrixToComplex (queryKey γ.1)) :=
   ((a.fr _ _ _ h).2.2 _ _).2 ⟨γ⁻¹, inv_mem g, by rw [← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply], by
     rw [← complexCast_intCast, Matrix.mul_assoc, ← complexCast_mul, ← cast_mul_val, mul_inv_cancel, Units.val_one, cast_one2, complexCast_one, Matrix.mul_one]⟩
 section

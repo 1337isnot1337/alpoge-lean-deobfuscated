@@ -73,14 +73,14 @@ theorem generated_top_block_sum_lam (e : ℕ) : A.B.Generated ((⊤ : A.M.Sub (F
     exact SubmoduleModel.Generated.finset_inf _ fun i _ => ((E.fin i.1).2 _).comap _)
 
 theorem section_dim_sub_eq_rel_reduction (π : A.pairConsistencyIndicator) (E' : LocalModels.Data2 (A.A₀.res π.1).M k) (h : E.IsReduction π E') (e : ℕ) :
-    FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) =
+    FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) =
       ((A.A₀.res π.1).M.rel
         (A.B.red π (((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R)).map
           (intMatrixCast A.F (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))))
         ((A.B.red π ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).map
           (intMatrixCast _ (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))))).toReal := by
   have hΓ := SupportReduction.sections_eq_iInf_branchSpace E.toData2 E.cast E.one e
-  have hRedEq : E'.product_le_sections e = (A.B.red π (SupportReduction.lam E.z E.R)).comap2 (intMatrixCast _ (SupportReduction.co E.mappedLift E.R e)) := by
+  have hRedEq : E'.sectionSubmodule e = (A.B.red π (SupportReduction.lam E.z E.R)).comap2 (intMatrixCast _ (SupportReduction.co E.mappedLift E.R e)) := by
     rw [SupportReduction.sections_eq_iInf_branchSpace E' h.1 E.one, reduce_lam, h.2.2, funext h.2.1]
   have g₁ := SupportReduction.dim_graph_eq_dim_comap (intMatrixCast A.F (SupportReduction.co E.mappedLift E.R e)) (SupportReduction.lam E.z E.R)
   have g₂ := SupportReduction.dim_graph_eq_dim_comap (intMatrixCast (algClosureZMod π.1) (SupportReduction.co E.mappedLift E.R e))

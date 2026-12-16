@@ -91,7 +91,7 @@ theorem k : K := fun D u u' w U U' h => by
     rw [show (N : ℚ) • (1 : SquareMatrix D.n ℚ) = (N / N' : ℚ) • (N' : ℚ) • 1 by rw [smul_smul, div_mul_cancel₀ _ z], ← smul_sub,
       smul_mulVec, smul_mulVec]
     exact ⟨U'.smul_mem _ (q' x).1, Submodule.smul_mem _ _ (q' x).2⟩
-  have e : smooth_hypersurfaces_result (fun M => u M * v * u' M) = mul_le_shifted_ack_pow ((N / N' : ℚ) • queryKey t) := mulVec_injective (funext fun y => by
+  have e : smooth_hypersurfaces_result (fun M => u M * v * u' M) = ratMatrixToAlgebra ((N / N' : ℚ) • queryKey t) := mulVec_injective (funext fun y => by
     rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, ← mulVec_mulVec, ← mulVec_mulVec, ← sub_eq_zero]
     refine eq_zero_of_mem_baseChange_bot (baseChange_mono (inf_killing_orthogonal_eq_bot q) (mem_baseChange_inf (sub_mem (g _ (ratEmbed_mulVec_mem_baseChange (fun x _ => (p x).1) (mem_baseChange_top _)))
       (ratEmbed_mulVec_mem_baseChange (fun x _ => (s x).1) (mem_baseChange_top _))) ?_))

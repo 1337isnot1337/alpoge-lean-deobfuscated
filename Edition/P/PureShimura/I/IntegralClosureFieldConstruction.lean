@@ -261,7 +261,7 @@ theorem theta_tangent_eq_zero_of_proportional (x : T.X) (t₀ : T.R) (t : Fin T.
   exact AlgHom.congr_fun (q ⟨χ.toRingHom, AlgHom.congr_fun (u (χ.comp h.r) ⟨fun f => (a' _).trans (h.evalClosure_algebraMap f x),
     b'.trans (congrArg _ (h.evalClosure_algebraMap _ x)), fun l => (c' l).trans (congrArg (MvPowerSeries.C · + _) (h.evalClosure_algebraMap _ x))⟩)⟩ a') f
 
-theorem mem_invariants_closure_iff {A : Subgroup T.G} {f : T.R} : h.r f ∈ h.slotDegree.perm_apply_eq_of_fixes_torsion A ↔ f ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem mem_invariants_closure_iff {A : Subgroup T.G} {f : T.R} : h.r f ∈ h.slotDegree.fixedPoints A ↔ f ∈ T.fixedPoints A :=
   forall₂_congr fun g _ => (Eq.congr_left (h.smul_algebraMap_eq_algebraMap_act g f)).trans h.algebraMap_injective_closure.eq_iff
 
 def hFinMod : h.slotDegree.termModel where
@@ -274,8 +274,8 @@ def hFinMod : h.slotDegree.termModel where
     have e : Algebra.adjoin AlgNumbers (Set.range fun i => h.r (m.z i)) = (Algebra.adjoin AlgNumbers (Set.range m.z)).map h.r := by
       rw [AlgHom.map_adjoin, ← Set.range_comp]; rfl
     exact ⟨fun k => (h.hRestFixed fun g => k g.1 g.2).elim fun a t => e.ge ⟨a, (m.full a).1 (h.mem_invariants_closure_iff.1
-      (t.symm.subst (motive := (· ∈ h.slotDegree.perm_apply_eq_of_fixes_torsion m.Γ)) k)), t⟩, fun k => (e.le k).elim fun a t =>
-        t.2.subst (motive := (· ∈ h.slotDegree.perm_apply_eq_of_fixes_torsion m.Γ)) (h.mem_invariants_closure_iff.2 ((m.full a).2 t.1))⟩
+      (t.symm.subst (motive := (· ∈ h.slotDegree.fixedPoints m.Γ)) k)), t⟩, fun k => (e.le k).elim fun a t =>
+        t.2.subst (motive := (· ∈ h.slotDegree.fixedPoints m.Γ)) (h.mem_invariants_closure_iff.2 ((m.full a).2 t.1))⟩
   free := m.free
   sep A o l x x' k := by
     obtain ⟨g, a, rfl⟩ := m.sep _ m.op.1 le_rfl x x' fun f c =>

@@ -56,28 +56,28 @@ theorem invariant_projection_statement : HeisenbergMatrixCoefficient := by
   haveI : SMulCommClass G ℝ R.H := ⟨fun g c v => map_smul (R.π g) c v⟩
   have hG : ∀ (g : G) (u v : R.H), ⟪g • u, g • v⟫ = ⟪u, v⟫ := fun g => (R.π g).inner_map_map
   have cl := fun i => isClosed_fixedSubspace hG (x i)
-  obtain ⟨C, hCClosed, hCMem⟩ : ∃ C : Submodule ℝ R.H, IsClosed (C : Set R.H) ∧ ∀ w, w ∈ C ↔ ∀ i, w ∈ smul_up_eq_self R.H (x i) :=
-    ⟨⨅ i, smul_up_eq_self R.H (x i), by rw [Submodule.coe_iInf]; exact isClosed_iInter cl, fun w => Submodule.mem_iInf _⟩
-  have le : ∀ i, C ≤ smul_up_eq_self R.H (x i) := fun i w m => (hCMem w).1 m i
+  obtain ⟨C, hCClosed, hCMem⟩ : ∃ C : Submodule ℝ R.H, IsClosed (C : Set R.H) ∧ ∀ w, w ∈ C ↔ ∀ i, w ∈ fixedSubspace R.H (x i) :=
+    ⟨⨅ i, fixedSubspace R.H (x i), by rw [Submodule.coe_iInf]; exact isClosed_iInter cl, fun w => Submodule.mem_iInf _⟩
+  have le : ∀ i, C ≤ fixedSubspace R.H (x i) := fun i w m => (hCMem w).1 m i
   have cs := fun i => almostOrthogonal_inf_orthogonal hCClosed (le i) (le (i + 1)) (almostOrthogonal_fixed_of_central_commutator hG hr (h i).1 (h i).2.1 (h i).2.2.1 (h i).2.2.2 (ε := 1 / 4) (by norm_num) (by
     have : (16 : ℝ) ≤ r := by exact_mod_cast hu2
     norm_num; linarith))
-  have c' : ∀ i, IsClosed ((smul_up_eq_self R.H (x i) ⊓ Cᗮ : Submodule ℝ R.H) : Set R.H) := fun i => (cl i).inter C.isClosed_orthogonal
-  have hInnerSq : ∀ a ∈ (smul_up_eq_self R.H (x 0) ⊓ smul_up_eq_self R.H (x 1)) ⊓ Cᗮ, ∀ b ∈ smul_up_eq_self R.H (x 2) ⊓ Cᗮ, ⟪a, b⟫ ^ 2 ≤ 2⁻¹ * (‖a‖ ^ 2 * ‖b‖ ^ 2) :=
+  have c' : ∀ i, IsClosed ((fixedSubspace R.H (x i) ⊓ Cᗮ : Submodule ℝ R.H) : Set R.H) := fun i => (cl i).inter C.isClosed_orthogonal
+  have hInnerSq : ∀ a ∈ (fixedSubspace R.H (x 0) ⊓ fixedSubspace R.H (x 1)) ⊓ Cᗮ, ∀ b ∈ fixedSubspace R.H (x 2) ⊓ Cᗮ, ⟪a, b⟫ ^ 2 ≤ 2⁻¹ * (‖a‖ ^ 2 * ‖b‖ ^ 2) :=
     fun a m b n => (inner_sq_le_of_angles (c' 0) (c' 1) (c' 2) (by norm_num) (by norm_num) (cs 0) (cs 1) (cs 2) (fun w a b c =>
       inner_self_eq_zero.1 (a.2 w ((hCMem w).2 fun i => by fin_cases i; exacts [a.1, b.1, c.1]))) ⟨m.1.1, m.2⟩ ⟨m.1.2, m.2⟩ n).trans_eq
       (by norm_num)
-  obtain ⟨P, hP⟩ := split (smul_up_eq_self R.H (x 0) ⊓ smul_up_eq_self R.H (x 1)) ((cl 0).inter (cl 1))
+  obtain ⟨P, hP⟩ := split (fixedSubspace R.H (x 0) ⊓ fixedSubspace R.H (x 1)) ((cl 0).inter (cl 1))
   obtain ⟨Q, hQ⟩ := split _ (cl 2)
   have u0 : u₀ ∈ C := (hCMem _).2 fun i => hvSpec _ ⟨i, rfl⟩
   have d0 : u - u₀ ∈ Cᗮ := (Submodule.mem_orthogonal' _ _).2 fun w m => o w (Set.forall_mem_range.2 ((hCMem w).1 m))
-  have st : ∀ a (k : ℝ), 0 ≤ k → a - u₀ ∈ Cᗮ → (∀ b ∈ (smul_up_eq_self R.H (x 0) ⊓ smul_up_eq_self R.H (x 1)) ⊓ Cᗮ, ⟪b, a - u₀⟫ ^ 2 ≤ k * (‖b‖ ^ 2 * ‖a - u₀‖ ^ 2)) →
-      Q (P a) - u₀ ∈ smul_up_eq_self R.H (x 2) ⊓ Cᗮ ∧ ‖Q (P a) - u₀‖ ^ 2 ≤ 2⁻¹ * (k * ‖a - u₀‖ ^ 2) := fun a k hK6 m e => by
+  have st : ∀ a (k : ℝ), 0 ≤ k → a - u₀ ∈ Cᗮ → (∀ b ∈ (fixedSubspace R.H (x 0) ⊓ fixedSubspace R.H (x 1)) ⊓ Cᗮ, ⟪b, a - u₀⟫ ^ 2 ≤ k * (‖b‖ ^ 2 * ‖a - u₀‖ ^ 2)) →
+      Q (P a) - u₀ ∈ fixedSubspace R.H (x 2) ⊓ Cᗮ ∧ ‖Q (P a) - u₀‖ ^ 2 ≤ 2⁻¹ * (k * ‖a - u₀‖ ^ 2) := fun a k hK6 m e => by
     obtain ⟨s1, s2⟩ := orthProj_diff_mem_and_norm_sq_le (le_inf (le 0) (le 1)) u0 m (hP a)
     obtain ⟨hProj, hProjBound⟩ := orthProj_diff_mem_and_norm_sq_le (le 2) u0 s1.2 (hQ (P a))
     have := hProjBound 2⁻¹ (by norm_num) (by rw [real_inner_comm, mul_comm (‖_‖ ^ 2)]; exact hInnerSq _ s1 _ hProj)
     exact ⟨hProj, by linarith [s2 k hK6 (e _ s1)]⟩
-  have hIterate : ∀ n, (fun a => Q (P a))^[n + 1] u - u₀ ∈ smul_up_eq_self R.H (x 2) ⊓ Cᗮ ∧ (2 ^ n * ‖(fun a => Q (P a))^[n + 1] u - u₀‖) ^ 2 ≤ ‖u‖ ^ 2 :=
+  have hIterate : ∀ n, (fun a => Q (P a))^[n + 1] u - u₀ ∈ fixedSubspace R.H (x 2) ⊓ Cᗮ ∧ (2 ^ n * ‖(fun a => Q (P a))^[n + 1] u - u₀‖) ^ 2 ≤ ‖u‖ ^ 2 :=
     fun n => by
     induction n with
     | zero =>

@@ -146,7 +146,7 @@ def N : ℝ := s.ε / s.A
 theorem N_pos : 0 < s.N := div_pos s.ε_pos s.A_pos
 def volume3 (β : SignedDigitExpansion n) (α : ℝ) : StageDatum V n := ⟨0, Pi.single β 1, Pi.single β 1, α⟩
 def cut2 (ω : Fin 7 → ℝ≥0) (γ : ℝ) : StageDatum V n := ⟨0, 0, fun β => ω β.slot, γ * s.N⟩
-def controlled_approx_of_same_point (z : V) (T : Finset (Fin 7)) (θ : ℝ) : StageDatum V n :=
+def slotSubsetStageDatum (z : V) (T : Finset (Fin 7)) (θ : ℝ) : StageDatum V n :=
   ⟨z, fun β => if β.slot ∈ T then 1 else 0, 0, sevenSlotCoordinateCount n T * s.A - θ * s.N⟩
 def M : LatticeExpression (StageDatum V n) :=
   .infList (.atom (volume3 n none s.A)) ((Finset.univ : Finset (SignedDigitExpansion n)).toList.map fun β =>
@@ -155,7 +155,7 @@ def CoordPolynomial : LatticeExpression (StageDatum V n) :=
   s.M n ⊓ .joinExpressions (.atom (s.cut2 n 1 1)) ((Finset.univ : Finset (SignedDigitExpansion n)).toList.map fun β =>
     .atom (volume3 n β (s.A + s.ε * s.N)))
 def S : Constraint V → LatticeExpression (StageDatum V n)
-  | .t z T θ => (s.M n ⊓ .atom (s.controlled_approx_of_same_point n z T θ)) ⊔ s.CoordPolynomial n
+  | .t z T θ => (s.M n ⊓ .atom (s.slotSubsetStageDatum n z T θ)) ⊔ s.CoordPolynomial n
   | .c ω γ => (s.M n ⊓ .atom (s.cut2 n ω γ)) ⊔ s.CoordPolynomial n
 end InfiniteDepthScaling
 

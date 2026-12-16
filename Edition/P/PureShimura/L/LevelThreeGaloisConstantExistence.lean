@@ -27,7 +27,7 @@ theorem exists_level_three_constant (h : FiniteGrowthAlgebra.automorphismDecompS
   obtain ⟨c', -, a⟩ := h' n l H σ
   refine ⟨c + c', by omega, κ.mono (by omega), fun Λ p F _ _ hp z u g hg => ?_⟩
   have := field_isAdicComplete_maximal F; have := residueField_isAlgClosed6 F
-  obtain ⟨h, b, e⟩ := a Λ F (period_matrices_of_integral_pairing hp z) p 1 hp.two_le (bounded_descent_of_flatness (factorial_le_tensorPow (by omega) u)) (fun x => (sub_self (x ^ p)).symm ▸ zero_mem _)
+  obtain ⟨h, b, e⟩ := a Λ F (frobeniusHom hp z) p 1 hp.two_le (bounded_descent_of_flatness (factorial_le_tensorPow (by omega) u)) (fun x => (sub_self (x ^ p)).symm ▸ zero_mem _)
     (isLatticeAutomorphism_one (Λ := ⊤)).1 (fun i j o => by rw [not_not.1 fun d => o (one_apply_ne d)]) g hg
   exact ⟨h, b, (mul_one _).symm.trans (e.trans (one_mul _))⟩
 end PureShimura2.hCoordBounds.GaloisTorusUnits

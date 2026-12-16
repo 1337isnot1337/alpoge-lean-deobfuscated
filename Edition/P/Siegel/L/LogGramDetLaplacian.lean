@@ -54,8 +54,8 @@ private lemma gram_analytic_and_deriv {p r : Type} [Fintype p] (hUnitNondegenera
 
 private lemma projection_analytic_and_deriv {p r : Type} [Fintype p] [DecidableEq p] [Fintype r] [DecidableEq r] (hUnitNondegenerate : hNeg) (hNorm9 : MatrixInvDetDerivative) {H : ℂ → Matrix p p ℝ} {z : ℂ} (B : Matrix p r ℝ)
     (hH : matrixAnalyticOn ℝ H {z}) (hDetNe31 : (Bᵀ * H z * B).det ≠ 0) :
-    matrixAnalyticOn ℝ (fun y => consequence_of_common_and_shared (H y) B) {z} ∧ ∀ v, hNoPrimeFactor ℝ (fun y => consequence_of_common_and_shared (H y) B) z v =
-      B * (Bᵀ * H z * B)⁻¹ * Bᵀ * hNoPrimeFactor ℝ H z v * (1 - consequence_of_common_and_shared (H z) B) := by
+    matrixAnalyticOn ℝ (fun y => projectionMatrix (H y) B) {z} ∧ ∀ v, hNoPrimeFactor ℝ (fun y => projectionMatrix (H y) B) z v =
+      B * (Bᵀ * H z * B)⁻¹ * Bᵀ * hNoPrimeFactor ℝ H z v * (1 - projectionMatrix (H z) B) := by
   obtain ⟨h1, -, h3⟩ := hUnitNondegenerate ℝ ℂ {z}
   obtain ⟨aG, hGradEq⟩ := gram_analytic_and_deriv hUnitNondegenerate B hH
   have hContInv2 : matrixAnalyticOn ℝ (fun y => (Bᵀ * H y * B)⁻¹) {z} :=
@@ -68,14 +68,14 @@ private lemma projection_analytic_and_deriv {p r : Type} [Fintype p] [DecidableE
   show hNoPrimeFactor ℝ (fun y => B * (Bᵀ * H y * B)⁻¹ * Bᵀ * H y) z v = _
   rw [d3 z (Set.mem_singleton z) v, d2 z (Set.mem_singleton z) v, d1 z (Set.mem_singleton z) v,
     fderiv_const_matrix, fderiv_const_matrix, hDerivInv, hGradEq]
-  simp only [consequence_of_common_and_shared, Matrix.mul_sub, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero, zero_add,
+  simp only [projectionMatrix, Matrix.mul_sub, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero, zero_add,
     add_zero, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
   abel
 
 private lemma fderiv_logGramDet {p r : Type} [Fintype p] [DecidableEq p] [Fintype r] [DecidableEq r] (hUnitNondegenerate : hNeg) (hNorm9 : MatrixInvDetDerivative) {H K : ℂ → Matrix p p ℝ} {z : ℂ}
     (B : Matrix p r ℝ) (hH : matrixAnalyticOn ℝ H {z}) (hpos : (H z).PosDef)
     (hHK : ∀ w, hNoPrimeFactor ℝ H z w = H z * hNoPrimeFactor ℝ K z (I * w)) (hB : Function.Injective B.mulVec) (w : ℂ) :
-    fderiv ℝ (fun u => logGramDet (H u) B) z w = (consequence_of_common_and_shared (H z) B * hNoPrimeFactor ℝ K z (I * w)).trace := by
+    fderiv ℝ (fun u => logGramDet (H u) B) z w = (projectionMatrix (H z) B * hNoPrimeFactor ℝ K z (I * w)).trace := by
   obtain ⟨-, -, h3⟩ := hUnitNondegenerate ℝ ℂ {z}
   obtain ⟨aG, hGradEq⟩ := gram_analytic_and_deriv hUnitNondegenerate B hH
   have hDetPos := (gram_posDef_of_injective B hpos hB).det_pos
@@ -88,14 +88,14 @@ private lemma fderiv_logGramDet {p r : Type} [Fintype p] [DecidableEq p] [Fintyp
   set A := hNoPrimeFactor ℝ K z (I * w)
   rw [show (Bᵀ * H z * B)⁻¹ * (Bᵀ * (H z * A) * B) = ((Bᵀ * H z * B)⁻¹ * Bᵀ * H z * A) * B by
     simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
-  simp only [consequence_of_common_and_shared, Matrix.mul_assoc]
+  simp only [projectionMatrix, Matrix.mul_assoc]
 
 private lemma second_deriv_logGramDet {p r : Type} [Fintype p] [DecidableEq p] [Fintype r] [DecidableEq r] (hUnitNondegenerate : hNeg) (hNorm9 : MatrixInvDetDerivative) {H K : ℂ → Matrix p p ℝ} {z : ℂ}
     (B : Matrix p r ℝ) (hH : matrixAnalyticOn ℝ H {z}) (hK : matrixAnalyticOn ℝ K {z}) (hpos : (H z).PosDef)
     (hHK : ∀ w, hNoPrimeFactor ℝ H z w = H z * hNoPrimeFactor ℝ K z (I * w)) (hB : Function.Injective B.mulVec) (w : ℂ) :
-    fderiv ℝ (fun u => (consequence_of_common_and_shared (H u) B * hNoPrimeFactor ℝ K u (I * w)).trace) z w =
-      (consequence_of_common_and_shared (H z) B * hNoPrimeFactor ℝ K z (I * w) * (1 - consequence_of_common_and_shared (H z) B) * hNoPrimeFactor ℝ K z (I * w)).trace +
-      (consequence_of_common_and_shared (H z) B * hNoPrimeFactor ℝ (fun u => hNoPrimeFactor ℝ K u (I * w)) z w).trace := by
+    fderiv ℝ (fun u => (projectionMatrix (H u) B * hNoPrimeFactor ℝ K u (I * w)).trace) z w =
+      (projectionMatrix (H z) B * hNoPrimeFactor ℝ K z (I * w) * (1 - projectionMatrix (H z) B) * hNoPrimeFactor ℝ K z (I * w)).trace +
+      (projectionMatrix (H z) B * hNoPrimeFactor ℝ (fun u => hNoPrimeFactor ℝ K u (I * w)) z w).trace := by
   obtain ⟨h1, h2, -⟩ := hUnitNondegenerate ℝ ℂ {z}
   have hDetNe31 := (gram_posDef_of_injective B hpos hB).det_pos.ne'
   obtain ⟨chainWeight, hTraceEq⟩ := projection_analytic_and_deriv hUnitNondegenerate hNorm9 B hH hDetNe31
@@ -103,7 +103,7 @@ private lemma second_deriv_logGramDet {p r : Type} [Fintype p] [DecidableEq p] [
   obtain ⟨hFirstPart, hPointEq⟩ := h1 p p p _ _ chainWeight hKSpec
   rw [fderiv_trace hFirstPart, hPointEq z (Set.mem_singleton z), hTraceEq, hHK, Matrix.trace_add]
   congr 1
-  simp only [consequence_of_common_and_shared, Matrix.mul_assoc]
+  simp only [projectionMatrix, Matrix.mul_assoc]
 
 private lemma matrixDeriv_isSymm_of_posDef {p : Type} {H : ℂ → Matrix p p ℝ} {z : ℂ} (h : ∀ᶠ u in 𝓝 z, (H u).PosDef) (v : ℂ) :
     (hNoPrimeFactor ℝ H z v).IsSymm := by
@@ -125,13 +125,13 @@ theorem log_gram_det_laplacian_pairs : prime_ideal_trdeg_properties := by
     exact hu i j
   have hEventualBoth := (hEventuallyAt hH).and hHK2
   have hφ : ∀ w, (fun u => fderiv ℝ (fun u => logGramDet (H u) B) u w) =ᶠ[𝓝 u0]
-      fun u => (consequence_of_common_and_shared (H u) B * hNoPrimeFactor ℝ K u (I * w)).trace := fun w =>
+      fun u => (projectionMatrix (H u) B * hNoPrimeFactor ℝ K u (I * w)).trace := fun w =>
     hEventualBoth.mono fun u hu => fderiv_logGramDet hUnitNondegenerate hNorm9 B hu.1 hu.2.1 hu.2.2 hB w
   have hPosDefU0 : (H u0).PosDef := hHK2.self_of_nhds.1
   have hSelf2 := hHK2.self_of_nhds.2
   have hSecondDeriv : ∀ w, fderiv ℝ (fun z => fderiv ℝ (fun u => logGramDet (H u) B) z w) u0 w =
-      (consequence_of_common_and_shared (H u0) B * hNoPrimeFactor ℝ K u0 (I * w) * (1 - consequence_of_common_and_shared (H u0) B) * hNoPrimeFactor ℝ K u0 (I * w)).trace +
-      (consequence_of_common_and_shared (H u0) B * hNoPrimeFactor ℝ (fun u => hNoPrimeFactor ℝ K u (I * w)) u0 w).trace := fun w => by
+      (projectionMatrix (H u0) B * hNoPrimeFactor ℝ K u0 (I * w) * (1 - projectionMatrix (H u0) B) * hNoPrimeFactor ℝ K u0 (I * w)).trace +
+      (projectionMatrix (H u0) B * hNoPrimeFactor ℝ (fun u => hNoPrimeFactor ℝ K u (I * w)) u0 w).trace := fun w => by
     rw [(hφ w).fderiv_eq, second_deriv_logGramDet hUnitNondegenerate hNorm9 B hH hK hPosDefU0 hSelf2 hB w]
   have hDerivI : hNoPrimeFactor ℝ (fun u => hNoPrimeFactor ℝ K u (I * I)) u0 I = -hNoPrimeFactor ℝ (fun u => hNoPrimeFactor ℝ K u (I * 1)) u0 1 := by
     have h2 := ((hUnitNondegenerate ℝ ℂ {u0}).2.1 p p K hK I).2 u0 (Set.mem_singleton u0) 1
@@ -143,8 +143,8 @@ theorem log_gram_det_laplacian_pairs : prime_ideal_trdeg_properties := by
   obtain ⟨hCholOne, -⟩ := exists_cholesky p r (H u0) _ B hPosDefU0 (hsym 1) hB
   obtain ⟨hCholI, hCholISecond⟩ := exists_cholesky p r (H u0) _ B hPosDefU0 (hsym I) hB
   have hHessEq : laplacian2 (fun u => logGramDet (H u) B) u0 =
-      (consequence_of_common_and_shared (H u0) B * hNoPrimeFactor ℝ K u0 (I * 1) * (1 - consequence_of_common_and_shared (H u0) B) * hNoPrimeFactor ℝ K u0 (I * 1)).trace +
-      (consequence_of_common_and_shared (H u0) B * hNoPrimeFactor ℝ K u0 (I * I) * (1 - consequence_of_common_and_shared (H u0) B) * hNoPrimeFactor ℝ K u0 (I * I)).trace := by
+      (projectionMatrix (H u0) B * hNoPrimeFactor ℝ K u0 (I * 1) * (1 - projectionMatrix (H u0) B) * hNoPrimeFactor ℝ K u0 (I * 1)).trace +
+      (projectionMatrix (H u0) B * hNoPrimeFactor ℝ K u0 (I * I) * (1 - projectionMatrix (H u0) B) * hNoPrimeFactor ℝ K u0 (I * I)).trace := by
     simp only [laplacian2]
     rw [hSecondDeriv 1, hSecondDeriv I, hDerivI, Matrix.mul_neg, Matrix.trace_neg]
     ring

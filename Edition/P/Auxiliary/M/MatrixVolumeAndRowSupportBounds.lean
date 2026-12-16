@@ -54,7 +54,7 @@ theorem volume_le_of_scalar_left_inverse [DecidableEq ι] (hS : A.Generated S) {
     d.volume3 S g ≤ FiniteRankModel.size2 S * Real.log q + logRowSupport g := by
   have hinj : Function.Injective g.mulVec := fun v w hvw => by
     simpa [mulVec_mulVec, hs, hc, funext_iff] using congrArg (s *ᵥ ·) hvw
-  have hKernelEq : nsmul_eq_zero_of_mem_kernel g S = ⊥ := by
+  have hKernelEq : infKer g S = ⊥ := by
     have hc' : (c : ℚ) ≠ 0 := by exact_mod_cast hc
     rw [← kernel_kernel_mul s g S, hs, int_kernel_eq_inf_ker_of_smul hc' (t := 1) (by rw [MatrixAndDegreeTheory.intMatrixCast_smul, MatrixAndDegreeTheory.intMatrixCast_one]) S,
       SubmoduleModel.Sub.comap_one, inf_bot_eq]
@@ -80,7 +80,7 @@ theorem volume_scaled_inclusion (hS : A.Generated S) {q : ℤ} (hq : q ≠ 0) :
 
 theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι ℤ} {q : ℕ} (hq : q ≠ 0)
     (ht : ∀ k i, (t k i).natAbs ≤ q) :
-    d.volume3 S t ≤ FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) * Real.log q + 2 * sizeLogCost (Fintype.card ι + Fintype.card κ) := by
+    d.volume3 S t ≤ FiniteRankModel.size2 (mapIntMatrix t S) * Real.log q + 2 * sizeLogCost (Fintype.card ι + Fintype.card κ) := by
   classical
   set g : Matrix (κ ⊕ ι) ι ℤ := fromRows t (diagonal fun _ => (q : ℤ))
   have hq' : (q : ℤ) ≠ 0 := Nat.cast_ne_zero.2 hq
@@ -93,7 +93,7 @@ theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι 
     · by_cases h : k = i <;> simp [g, h]
   have hmul := volume_mul_add_volume_kernel d hS (projLeft κ ι) g
   rw [show projLeft κ ι * g = t by ext k i; simp [g, projLeft, Matrix.mul_apply]] at hmul
-  have hKernelEq : d.volume3 (nsmul_eq_zero_of_mem_kernel t S) g = FiniteRankModel.size2 (nsmul_eq_zero_of_mem_kernel t S) * Real.log q := by
+  have hKernelEq : d.volume3 (infKer t S) g = FiniteRankModel.size2 (infKer t S) * Real.log q := by
     rw [volume_eval_scale d (t' := (q : ℤ) • inclRight κ ι), volume_scaled_inclusion d (generated_inf_ker t hS) hq']
     · simp
     · intro x hx
@@ -132,17 +132,17 @@ theorem sup_left [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
   have hCut := d.cut _ (generated_map (intMatrixCast ℚ u) hX)
   have hTauProjLeft := tau_mul_add_tau_kernel d hX (projLeft ι ι) u
   rw [hpu, tau_zero_of_left_inverse hSU, tau_zero_of_left_inverse hSU, add_zero, add_zero] at hTauProjLeft
-  have hImageEqSup : sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub u (blockSum2 S S')) = S ⊔ S' := by
-    unfold sharp_inequalities_and_all_degrees commutant_bound_of_pow_sub blockSum2
+  have hImageEqSup : sharp_inequalities_and_all_degrees (mapIntMatrix u (blockSum2 S S')) = S ⊔ S' := by
+    unfold sharp_inequalities_and_all_degrees mapIntMatrix blockSum2
     rw [SubmoduleModel.Sub.map_map2, ← MatrixAndDegreeTheory.intMatrixCast_mul, hpu, MatrixAndDegreeTheory.intMatrixCast_fromCols, MatrixAndDegreeTheory.intMatrixCast_one, SubmoduleModel.Sub.map_blockSum_fromCols,
       SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2]
   have hact : ∀ x, act2 A.M.W (intMatrixCast ℚ u) x = Sum.elim (fun i => x (.inl i) + x (.inr i))
       fun i => x (.inr i) := fun x => by
     funext j
     rcases j with i | i <;> simp [u, arithmeticAction_apply, Fintype.sum_sum_type, Matrix.one_apply]
-  have hFlatEqInf : flat (commutant_bound_of_pow_sub u (blockSum2 S S')) = S ⊓ S' := by
+  have hFlatEqInf : flat (mapIntMatrix u (blockSum2 S S')) = S ⊓ S' := by
     refine SubmoduleModel.Sub.ext2 fun y => ?_
-    simp only [flat, commutant_bound_of_pow_sub, blockSum2, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_prod2,
+    simp only [flat, mapIntMatrix, blockSum2, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_prod2,
       arithmeticAction_sndInclusion, hact]
     constructor
     · rintro ⟨x, ⟨ha, hb⟩, e⟩

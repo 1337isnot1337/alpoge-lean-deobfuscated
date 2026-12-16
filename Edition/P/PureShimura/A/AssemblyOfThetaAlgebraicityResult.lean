@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.hPowDiv2.U
 open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
 open MvPolynomial (eval X aeval)
-open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families NonzeroScalarProportional LayeredIndex)
+open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds thetaConstantAtLevel NonzeroScalarProportional LayeredIndex)
 open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int domainComplexDimension AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open hLtMulDivSucc (point2 SampleDomain)
@@ -49,30 +49,30 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
   have hAdjoint := fun k f (a : D.IsAutomorphicForm 3 (p * k) f) => (hTransferInput3 p b 𝒥 s h exceptionRate).2 _ 1 k f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 a)
   have hAdjointAt := fun y => hJT h exceptionRate (y := y)
   have fn := fun k f γ y (v : SingleStepContraction D p b τ 𝒥 (M * (3 * d)) γ) => v.contraction_scaling h exceptionRate (k := k) (f := f) (y := y) L.1
-  have hCompactBound : ∀ T ∈ 𝒯, ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖bound_of_combined_polynomial_families (M * (3 * d)) (τ y)‖ ^ 4 ^ g ≤
-      ‖eval (bound_of_combined_polynomial_families (M * (3 * d)) (τ y)) (∏ i ∈ T, X i)‖ → ∃ y' ∈ K, ∃ γ ∈ Γ ⊓ Γ₁, y = act2 γ y' := fun T t ε e0 => by
+  have hCompactBound : ∀ T ∈ 𝒯, ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖thetaConstantAtLevel (M * (3 * d)) (τ y)‖ ^ 4 ^ g ≤
+      ‖eval (thetaConstantAtLevel (M * (3 * d)) (τ y)) (∏ i ∈ T, X i)‖ → ∃ y' ∈ K, ∃ γ ∈ Γ ⊓ Γ₁, y = act2 γ y' := fun T t ε e0 => by
     obtain ⟨K₀, hKZeroSub, hKZeroCompact, hLowerBound⟩ := Siegel2.local_log_approximation_separation g _ 𝒯 L' ε e0
     obtain ⟨ρ, hRhoBound⟩ := hKZeroCompact.exists_bound_of_continuousOn (f := nu2 M) (((((continuousOn_pi.2 fun i => (hLZeroLast.holomorphic i).continuousOn :
-      ContinuousOn (bound_of_combined_polynomial_families M) (siegelProof g)).norm.pow 2).pow 2).mul (continuous_id.matrix_map Complex.continuous_im).matrix_det.continuousOn).mono hKZeroSub)
+      ContinuousOn (thetaConstantAtLevel M) (siegelProof g)).norm.pow 2).pow 2).mul (continuous_id.matrix_map Complex.continuous_im).matrix_det.continuousOn).mono hKZeroSub)
     refine (exists_compact_reps_of_nu_le h exceptionRate bp pr s c p0 L₂ hAdjoint ρ).imp fun K => And.imp_right (And.imp_right fun a y m l => a y m ?_)
     obtain ⟨δ, -, σ, o, e⟩ := hLowerBound T t _ (periodPoint_mem_siegel h m) (by simpa only [map_prod, MvPolynomial.eval_X, Siegel2.ratIndicator] using l)
     rw [e, invariant_under_symplectic L₀ δ (hKZeroSub o)]
     exact (le_abs_self _).trans (hRhoBound σ o)
-  have hz : ∀ i, D.IsHolomorphicAtIdentity fun y => bound_of_combined_polynomial_families (M * (3 * d)) (τ y) i := fun i => holomorphic_comp_period_map h exceptionRate (u := (bound_of_combined_polynomial_families _ · i)) (hLLast.holomorphic i)
-  have nz : ∀ y ∈ D.X, bound_of_combined_polynomial_families (M * (3 * d)) (τ y) ≠ 0 := fun y m => (Siegel2.theta_level_group_properties g _ 𝒯 L').2.2.2.1 _ (periodPoint_mem_siegel h m)
-  have hProdNonzero : ∀ y ∈ D.X, ∃ T ∈ 𝒯, eval (bound_of_combined_polynomial_families (M * (3 * d)) (τ y)) (∏ i ∈ T, X i) ≠ 0 := fun y m => by
+  have hz : ∀ i, D.IsHolomorphicAtIdentity fun y => thetaConstantAtLevel (M * (3 * d)) (τ y) i := fun i => holomorphic_comp_period_map h exceptionRate (u := (thetaConstantAtLevel _ · i)) (hLLast.holomorphic i)
+  have nz : ∀ y ∈ D.X, thetaConstantAtLevel (M * (3 * d)) (τ y) ≠ 0 := fun y m => (Siegel2.theta_level_group_properties g _ 𝒯 L').2.2.2.1 _ (periodPoint_mem_siegel h m)
+  have hProdNonzero : ∀ y ∈ D.X, ∃ T ∈ 𝒯, eval (thetaConstantAtLevel (M * (3 * d)) (τ y)) (∏ i ∈ T, X i) ≠ 0 := fun y m => by
     simpa only [map_prod, MvPolynomial.eval_X] using hLLast.ratIndicator _ (periodPoint_mem_siegel h m)
   have hh : ∀ T ∈ 𝒯, (∏ i ∈ T, X i : MvPolynomial _ ℂ).IsHomogeneous (4 ^ g) := fun T t => by
     simpa [hLLast.card T t] using MvPolynomial.IsHomogeneous.prod T X (fun _ => 1) fun i _ => MvPolynomial.isHomogeneous_X ℂ i
   have im := fun y m => (Siegel2.chart_pullback_and_cone_immersion g _ 𝒯 L' _ _ _ _ _ (by rintro _ ⟨v, a, rfl⟩; exact periodPoint_mem_siegel h (c.mem _ a).1)
     (holomorphic_local_chart h c (fun i j => holomorphic_comp_period_map h exceptionRate (u := (· i j)) (by unfold Siegel2.IsHolomorphicOnSiegel; simp only [of_apply]; fun_prop)) (y := y) m)).2
   have hHomogBound : ∀ j (P : MvPolynomial _ ℂ), P.IsHomogeneous (2 * b * j) → coefficientSpace D (Γ ⊓ Γ₁) 1 (p * j) fun y =>
-      𝒥 y ^ j * eval (bound_of_combined_polynomial_families (M * (3 * d)) (τ y)) P := fun j P a => mem_coefficientSpace_iff2.2 ⟨(hTransferInput3 _ _ _ s h (thetaChar_pow exceptionRate j)).1 _ n0 P (mul_assoc 2 b j ▸ a),
+      𝒥 y ^ j * eval (thetaConstantAtLevel (M * (3 * d)) (τ y)) P := fun j P a => mem_coefficientSpace_iff2.2 ⟨(hTransferInput3 _ _ _ s h (thetaChar_pow exceptionRate j)).1 _ n0 P (mul_assoc 2 b j ▸ a),
     fun γ o y m => by
       obtain ⟨t, -, t1, t2⟩ := mv γ o y m
       beta_reduce
       rw [t1, FieldPredicate2.eval_smul_of_isHomogeneous11 a, pow_mul, pow_mul _ p, ← mul_assoc, ← mul_pow, t2, mul_pow, mul_assoc]⟩
-  have it : ∀ k f, coefficientSpace D Γ 1 (p * k) f → Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) fun y => bound_of_combined_polynomial_families (M * (3 * d)) (τ y) :=
+  have it : ∀ k f, coefficientSpace D Γ 1 (p * k) f → Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) fun y => thetaConstantAtLevel (M * (3 * d)) (τ y) :=
     fun k f a => lagrangeInterpolant (up n0) hAdjointAt (by
       simp only [theta_up_level_eq]
       exact (fg D _ _ p _ (totalVariationDistance D τ M b 𝒥) s L₂ p0 (fun i => by

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace HermitianTransfer.B
 open Matrix Complex Siegel4 Finset
-open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex act2 den isComplexStructureAt domain2 siegelProof hcLe2 toR intToRat IsAdmissibleExtension hFinMod project2 lower_left_trace_eq_zero IsInfinitesimallySymplectic coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization extendModuli TorsionMatrixCompatibility scheme_bound_of_auxiliary_inputs)
+open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex act2 den isComplexStructureAt domain2 siegelProof hcLe2 toR intToRat IsAdmissibleExtension hFinMod project2 anticommutingSubmodule IsInfinitesimallySymplectic coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization extendModuli TorsionMatrixCompatibility lieLocus)
 open PureShimura2 (LieLattice2 ad killingMatrix2 periodPoints2 hermitianDomain2 complexDimension2 Frame2 IsAdaptedFrame2 IsAut2 IsArithmeticSubgroup)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g n m : ℕ} {L : LieLattice2 n} {J₀ : Fin n → ℝ}
@@ -220,9 +220,9 @@ variable {c}
 theorem scaleFilter (locUnif : LocalUniformization) {τ : CoordinateFamily g} {x : Fin n → ℝ} (h : c.Corresponds τ x) : IsAdmissibleExtension c.logHeight2 τ := ⟨h.1.1, generated_lie_is_symplectic c locUnif, h.2 ▸ spliceInputs_mem c x⟩
 
 theorem lie_intersection_eq_rho_ad_range (l1 : coefficientNorm2) {τ : CoordinateFamily g} {x : Fin n → ℝ} (h : c.Corresponds τ x) :
-    project2 c.logHeight2 ⊓ lower_left_trace_eq_zero τ = (ad L ℝ x).mulVecLin.range.map (rhoLinear ℝ c) := by
+    project2 c.logHeight2 ⊓ anticommutingSubmodule τ = (ad L ℝ x).mulVecLin.range.map (rhoLinear ℝ c) := by
   have s := ((l1 g).1 τ h.1.1).1
-  have hMemIff : ∀ A, A ∈ lower_left_trace_eq_zero τ ↔ hcLe2 τ * A + A * hcLe2 τ = 0 := fun A => Iff.rfl
+  have hMemIff : ∀ A, A ∈ anticommutingSubmodule τ ↔ hcLe2 τ * A + A * hcLe2 τ = 0 := fun A => Iff.rfl
   rw [h.2] at s hMemIff
   refine Submodule.ext fun A => ⟨fun ⟨a, b⟩ => ?_, ?_⟩
   · obtain ⟨y, w, e⟩ := (mem_real_span_iff_rho_add_central c A).1 a
@@ -235,7 +235,7 @@ theorem lie_intersection_eq_rho_ad_range (l1 : coefficientNorm2) {τ : Coordinat
       rw [mulVecLin_apply, mulVec_neg, map_neg, ← smul_right_injective _ two_ne_zero e2, neg_one_mul, neg_neg]⟩
   · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
     refine ⟨(mem_real_span_iff_rho_add_central c _).2 ⟨_, 0, ((congrArg _ (map_zero (zCombination ℝ c))).trans (add_zero _)).symm⟩,
-      ((lower_left_trace_eq_zero τ).smul_mem_iff (two_ne_zero (α := ℝ))).1 ((hMemIff _).2 ?_)⟩
+      ((anticommutingSubmodule τ).smul_mem_iff (two_ne_zero (α := ℝ))).1 ((hMemIff _).2 ?_)⟩
     rw [mulVecLin_apply, ← affine_commutator_rho, mul_sub, sub_mul, ← mul_assoc, ← mul_assoc, s, mul_assoc (rhoLinear ℝ c y), s,
       neg_one_mul, mul_neg_one]
     abel

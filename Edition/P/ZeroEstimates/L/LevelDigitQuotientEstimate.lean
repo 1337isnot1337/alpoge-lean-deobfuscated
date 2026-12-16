@@ -37,15 +37,15 @@ theorem exists_level_data_digit_bound (hR : PerturbationDistanceBound) : ∃ c :
     (t : TowerConstants2 g Lp) (L : LevelData) (G₀ e₀ ε₀ : ℝ), L.AdmissibleScale c sc' g t G₀ e₀ ε₀ →
     sc'.T = sc.T ^ 20 → sc.T ^ 8 ≤ (L.N : ℝ) → (L.N : ℝ) ≤ 2 * sc.T ^ 8 → sc.T ^ 20 ≤ g.β → sc'.e ≤ (sc'.T ^ 2)⁻¹ → 0 < L.n →
     Real.log (((L.q₀ : ℕ) : ℝ) ^ (2 * L.b * L.n + L.b₀)) ≤ sc.T →
-    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.modulus_eq_step_mul_succ2 k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
+    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.stepModulus k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
       (stepFamily2 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.M k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀),
-    (∀ r k (X : SampleDomain → ZMod (L.modulus_eq_step_mul_succ2 k)), Uniform2 X → norm2 ((shiftedFamily4 r k).Y X) ≤ 2 * √sc.T) →
+    (∀ r k (X : SampleDomain → ZMod (L.stepModulus k)), Uniform2 X → norm2 ((shiftedFamily4 r k).Y X) ≤ 2 * √sc.T) →
     ∀ (n' : ℕ), L.n ≤ n' → n' ≤ 2 * L.b * L.n + L.b₀ → ∀ κ : ℝ, 0 ≤ κ → 16 * (L.n : ℝ) * κ * sc.T ≤ 1 →
     (∀ k, 0 < k → k < L.n → -κ ≤ pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-          (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-      ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.hundred_le_lam k)))) →
+          (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+      ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.largeRecursionAtLevel k)))) →
     pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-          (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) ≤ 1 / (2 * sc.T) := by
+          (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.largeRecursionAtLevel 0))) ≤ 1 / (2 * sc.T) := by
   obtain ⟨c₁, hFirstConstant⟩ := dist_chain_affine_le_of_perturbation hR
   obtain ⟨c₂, hBoundC2⟩ := dist_rename_affine_le_of_perturbation hR
   refine ⟨max (max c₁ c₂) 3, ?_⟩

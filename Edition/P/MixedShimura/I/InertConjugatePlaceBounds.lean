@@ -113,7 +113,7 @@ lemma le_mul_pow_of_coupled_bounds {h L s σ δ n B C BoundedFrobeniusPrime logT
 
 lemma isSymmSub_bot : depth4 (⊥ : Sub r) := fun S x => by rw [(Submodule.mem_bot ℚ).1 x]; exact isSymm_zero
 lemma framework_assembly (l : auxiliaryForms) {M N : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {p T : CoordinateFamily (g + r)} (pm : p ∈ siegelBlockMatrices g r)
-    (AuxiliaryBounds : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p) (s : SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N) : D.KernelTestBounds (D.toFamily2 p) N := by
+    (AuxiliaryBounds : T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p) (s : SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N) : D.KernelTestBounds (D.toFamily2 p) N := by
   obtain ⟨a1, a2⟩ := normalizer_admissible_and_hull_le l isSymmSub_bot AuxiliaryBounds.1
   have le : modular_uniform_below_budget g ⊥ ≤ modular_uniform_below_budget g 𝔲 := by
     unfold modular_uniform_below_budget
@@ -129,7 +129,7 @@ lemma left_independent_input_proof {M c : ℕ} {𝔲 : Sub r} (D : AsympMonotone
       (∀ p ∈ S, p ∈ V ∧ F.dim (siegelBlockMatrices g r) D.coordForm (D.toFamily2 p) = k ∧ ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧
         ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (D.θ p) (D.θ q) → p = q) →
       C * (N : ℝ) ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < S.card → ∃ p ∈ S, D.IsOptimalAt V p) (S : Finset (Fin D.n × Fin D.n → ℂ))
-    (hS : ∀ a ∈ S, ∃ T', T' ∈ V ∧ D.complexDimension2 (D.toFamily2 T') = D.complexDimension2 (D.toFamily2 T) ∧ ¬ D.IsOptimalAt V T' ∧ mem_roots_map_of_eval_eq_zero (D.θ T') = a ∧ smallAdmissibleCorrespondence 𝔲 ((X ^ 2) ^ c) T T') :
+    (hS : ∀ a ∈ S, ∃ T', T' ∈ V ∧ D.complexDimension2 (D.toFamily2 T') = D.complexDimension2 (D.toFamily2 T) ∧ ¬ D.IsOptimalAt V T' ∧ coordinateRatio (D.θ T') = a ∧ smallAdmissibleCorrespondence 𝔲 ((X ^ 2) ^ c) T T') :
     (S.card : ℝ) ≤ |C| * X := by
   classical
   choose! f hAtZero3 f1 hConstraint f2 hChoiceSpec5 using hS
@@ -151,7 +151,7 @@ lemma left_independent_input_proof {M c : ℕ} {𝔲 : Sub r} (D : AsympMonotone
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 h
     exact hConstraint a ha jp
 lemma finrank_adjoin_ratios_le (A : Siegel2.ValuationGaloisDescent.isAutomorphismMatrix) (E : Subfield ℂ) [FiniteDimensional ℚ E] (K : ComplexSubfield) [NumberField K] (hSubfield : ∀ ⦃a⦄, a ∈ E → a ∈ K)
-    {κ : Type} [Fintype κ] {x : κ → ℂ} {d : ℕ} (dl : F.BoundedAlgebraicDegree E d x) {ξ : κ × κ → ℂ} (hξ : ξ = mem_roots_map_of_eval_eq_zero x) : 1 ≤ d ∧
+    {κ : Type} [Fintype κ] {x : κ → ℂ} {d : ℕ} (dl : F.BoundedAlgebraicDegree E d x) {ξ : κ × κ → ℂ} (hξ : ξ = coordinateRatio x) : 1 ≤ d ∧
       ∃ (k : ComplexSubfield) (_ : NumberField k), k = K ⊔ IntermediateField.adjoin ℚ (Set.range ξ) ∧
         Module.finrank ℚ k ≤ d * Module.finrank ℚ K := by
   obtain ⟨L, fL, hLBound, hL⟩ := dl
@@ -205,14 +205,14 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have hThetaSeparated : NonzeroScalarProportional (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ AuxiliaryBounds)
   obtain ⟨-, hDependence3⟩ := (hModelAux (RingEquiv.refl ℂ) rfl).2 p T ⟨pm, hT, hThetaSeparated⟩
   obtain ⟨cardWitness, hCardSpec⟩ := (hDependence3 E fun _ _ => rfl).2 V hV
-  obtain ⟨ξ, hξ⟩ : ∃ ξ, ξ = mem_roots_map_of_eval_eq_zero (D.θ T) := ⟨_, rfl⟩
+  obtain ⟨ξ, hξ⟩ : ∃ ξ, ξ = coordinateRatio (D.θ T) := ⟨_, rfl⟩
   obtain ⟨d1, k, _, hk, hFieldSpec⟩ := finrank_adjoin_ratios_le A E K hSubfield dl (hξ.trans (ratios_eq_of_proportional hThetaSeparated))
   have mk : ∀ i, ξ i ∈ k := fun i => hk ▸ mem_sup_adjoin_range K ξ i
   subst hξ
   have hKLeK : K ≤ k := hk ▸ le_sup_left
   obtain ⟨hPowerAux3, hCardLe68⟩ := hn k (hKLeK hValueMemK) mk
-  let ξ := mem_roots_map_of_eval_eq_zero (D.θ T)
-  let η := mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)
+  let ξ := coordinateRatio (D.θ T)
+  let η := coordinateRatio (MixedShimura2.co M T)
   obtain ⟨k₁, _, hFieldLe, hEtaMem, hFieldExtension⟩ : ∃ (k₁ : ComplexSubfield) (_ : NumberField k₁), k ≤ k₁ ∧ (∀ i, η i ∈ k₁) ∧
       Module.finrank ℚ k₁ ≤ n * Module.finrank ℚ k := ⟨_, numberField_sup_adjoin_range k hPowerAux3, le_sup_left, mem_sup_adjoin_range k η, finrank_sup_adjoin_le_of_orbit_bound A k hPowerAux3 hCardLe68⟩
   obtain ⟨y, hy⟩ : ∃ y, specializationData4 M T k₁ y := ⟨fun i => ⟨η i, hEtaMem i⟩, hT, hFieldLe (hKLeK hValueMemK), fun _ => rfl⟩
@@ -222,7 +222,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
     obtain ⟨s1, s2, hShiftSpec⟩ := sup_admissible_and_rank_increase l hu n1 hIdealCondition
     refine hNotRight ⟨σ, T', _, fun a ha => hσ a (hSubfield ha), ⟨pm, powAct.2.1, proportional_of_coordinate_ratios_eq (fun z => D.discriminant_ne_zero_of_adjoint pm (funext fun i => by
       simpa using congrFun z i)) ?_⟩, s1, le_sup_left, s2, hShiftSpec hIdealProperty, budget_mono2 (hAuxConst 𝔫 radius n1.2.1 hIdealBound) (Nat.le_add_left _ _)⟩
-    rw [ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct), ratios_eq_of_proportional hThetaSeparated]; ext i; simp [mem_roots_map_of_eval_eq_zero]
+    rw [ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct), ratios_eq_of_proportional hThetaSeparated]; ext i; simp [coordinateRatio]
   obtain ⟨hOrbitFinite, hOrbitCardLeFinrank⟩ := orbit_finite_and_card_le_finrank K k mk
   let δ := Module.finrank ℚ k
   have hDeltaPos14 : 1 ≤ δ := Module.finrank_pos
@@ -234,7 +234,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have hPowLeTwoDelta : (2 : ℝ) ^ I ≤ 2 * δ := by
     rw [pow_succ']; exact_mod_cast Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 (by omega))
   obtain ⟨j, hj, sj⟩ := exists_dyadic_scale_sum_le 𝒮 (fun i baseHom2 => ∃ T', (∃ σ : ℂ ≃+* ℂ, (∀ a ∈ K, σ a = a) ∧ F.GaloisRelated (siegelBlockMatrices g r) (MixedShimura2.co M) σ T T') ∧
-      mem_roots_map_of_eval_eq_zero (D.θ T') = baseHom2 ∧ smallAdmissibleCorrespondence 𝔲 (((B * 2 ^ i) ^ 2) ^ c) T T') |C| B I (by linarith) (abs_nonneg C) (fun i S _ hS => left_independent_input_proof D hT (A2 i).1 bounded_family_statement_holds S fun a ha => by
+      coordinateRatio (D.θ T') = baseHom2 ∧ smallAdmissibleCorrespondence 𝔲 (((B * 2 ^ i) ^ 2) ^ c) T T') |C| B I (by linarith) (abs_nonneg C) (fun i S _ hS => left_independent_input_proof D hT (A2 i).1 bounded_family_statement_holds S fun a ha => by
     obtain ⟨T', ⟨σ, hσ, powAct⟩, e, nb⟩ := hS a ha
     obtain ⟨e', hDependence3⟩ := (hModelAux σ (hFixEx σ hσ)).2 T _ (gradedTranslate_theta_of_co D powAct)
     obtain ⟨v, j⟩ := (hDependence3 E fun a ha => hσ a (hSubfield ha)).2 V hV
@@ -254,8 +254,8 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
       refine conjugate_place_bound_of_orbit_card A wt K k k' hk hPos13 exists_unramified_level hPowerAux3 hCardLe68 s0 hKLe18 hConjMem6 (by positivity) fun σ s1 s2 k₃ _ hShiftInput rho_inv_mul_rho hFieldInput => ?_
       generalize j _ = i at indexWitness hIndexSpec ⊢
       obtain ⟨T', -, -, powAct⟩ := b.hThetaSum g r M M0 hg.is_galois_of_algebraic_alg_closed _ (hFixEx _ s1) T hT
-      have e' : mem_roots_map_of_eval_eq_zero (D.θ T') = fun a => σ₀ (ξ a) := (ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct)).trans (funext s2)
-      have e'' : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun a => σ (η a) := ratios_eq_of_galois_translate powAct
+      have e' : coordinateRatio (D.θ T') = fun a => σ₀ (ξ a) := (ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct)).trans (funext s2)
+      have e'' : coordinateRatio (MixedShimura2.co M T') = fun a => σ (η a) := ratios_eq_of_galois_translate powAct
       have p1 : specializationData4 M T k₃ fun a => ⟨η a, rho_inv_mul_rho a⟩ := ⟨hT, hShiftInput (hKLeK hValueMemK), fun _ => rfl⟩
       have p2 : specializationData4 M T' k₃ fun a => ⟨_, hFieldInput a⟩ := ⟨powAct.2.1, hShiftInput (hKLeK hValueMemK), fun a => (congrFun e'' a).symm⟩
       have le : ht (k := k₃) (fun a => ⟨η a, rho_inv_mul_rho a⟩) / (B * 2 ^ i) ^ 2 + ((B * 2 ^ i) ^ 2) ^ c ≤

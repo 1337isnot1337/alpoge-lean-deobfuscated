@@ -117,7 +117,7 @@ theorem assemble_main_from_lift (w : boundedFiberWitnesses) (hOrderAux : PowerSe
     refine ⟨of g, m', hKappa, hm, lift_exists (K.hRelation3 _ _ V.pad.2 (Ideal.mem_span_singleton_self _)) inj hX1_3, ⟨nb.pull hm, fun ψ r => ?_⟩,
       u.mono fun z _ ⟨_, _, _, _, _, _, o⟩ => o, fun φ φ' d => ?_⟩
     · rw [RingHom.coe_comp, ← Matrix.map_map, weightMinor_map]; exact (hs ψ r).map π
-    · obtain ⟨d', k⟩ := exists_derivation_pushforward exists_rat_point_near auxInput5 θ pd.2.toIsHausdorff AuxiliaryHypothesis.posDef_succ_smul_sub_of_form_le (fun i l => by
+    · obtain ⟨d', k⟩ := exists_derivation_pushforward exists_rat_point_near auxInput5 θ pd.2.toIsHausdorff AuxiliaryHypothesis.partialDeriv (fun i l => by
         rw [x1.2.2, map_add, AuxiliaryHypothesis.partial_deriv_C, zero_add]
         show pderiv i (X l) = _
         simp [pderiv_X, Pi.single_apply, eq_comm]) d

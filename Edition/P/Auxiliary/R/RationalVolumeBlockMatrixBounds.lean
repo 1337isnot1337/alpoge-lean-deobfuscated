@@ -142,9 +142,9 @@ theorem rationalVolume_le_sizeLogCost [DecidableEq ι] (hS : A.Generated S) {g s
   rw [hK, FiniteRankModel.dim_bot, add_zero] at hlg
   have hScaledGBound := mul_le_mul_of_nonneg_left (log_cleared_size_le_log_denominator hg) (FiniteRankModel.dim_nonneg S)
   have hrows := rowLogCost_le_sizeLogCost (clearDenominators g)
-  rw [DegreeTheory.rationalVolume, DegreeTheory.volume3, ArithmeticModel.nsmul_eq_zero_of_mem_kernel, ArithmeticModel.commutant_bound_of_pow_sub, hu, comap_smul_of_isUnit hc.isUnit, hK,
+  rw [DegreeTheory.rationalVolume, DegreeTheory.volume3, ArithmeticModel.infKer, ArithmeticModel.mapIntMatrix, hu, comap_smul_of_isUnit hc.isUnit, hK,
     d.deg_bot, map_smul_of_isUnit hc.isUnit, ← hlg]
-  rw [ArithmeticModel.commutant_bound_of_pow_sub, hu, map_smul_of_isUnit hc.isUnit] at hInjectiveBound
+  rw [ArithmeticModel.mapIntMatrix, hu, map_smul_of_isUnit hc.isUnit] at hInjectiveBound
   linarith
 private theorem intMatrixCast_fromCols2 [DecidableEq ι] :
     intMatrixCast ℚ (projLeft ι ι') = fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ) := by
@@ -164,9 +164,9 @@ private theorem arithmeticAction_inr (y : ι' → A.M.W) :
 theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
     d.rationalVolume X (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) ≤
       sizeLogCost (Fintype.card ι + Fintype.card ι') := by
-  have hk : ArithmeticModel.nsmul_eq_zero_of_mem_kernel (projLeft ι ι') X = blockSum2 ⊥ (ArithmeticModel.flat X) := by
+  have hk : ArithmeticModel.infKer (projLeft ι ι') X = blockSum2 ⊥ (ArithmeticModel.flat X) := by
     ext x
-    simp only [ArithmeticModel.nsmul_eq_zero_of_mem_kernel, ArithmeticModel.flat, intMatrixCast_fromCols2, val_inf, Submodule.mem_inf, mem_comap2, mem_prod2,
+    simp only [ArithmeticModel.infKer, ArithmeticModel.flat, intMatrixCast_fromCols2, val_inf, Submodule.mem_inf, mem_comap2, mem_prod2,
       val_bot2, Submodule.mem_bot, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero, arithmeticAction_inr]
     constructor
     · rintro ⟨hx, h₀⟩
@@ -179,7 +179,7 @@ theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Genera
   rw [Fintype.card_sum] at hCut h₂
   rw [← intMatrixCast_fromCols2, d.rationalVolume_intMatrixCast hX, DegreeTheory.volume3, hk, d.blockSum _ _ generated_bot (generated_comap _ hX),
     d.deg_bot]
-  have hs : ArithmeticModel.commutant_bound_of_pow_sub (projLeft ι ι') X = ArithmeticModel.sharp_inequalities_and_all_degrees X := rfl
+  have hs : ArithmeticModel.mapIntMatrix (projLeft ι ι') X = ArithmeticModel.sharp_inequalities_and_all_degrees X := rfl
   rw [hs]
   push_cast at hCut h₂
   linarith

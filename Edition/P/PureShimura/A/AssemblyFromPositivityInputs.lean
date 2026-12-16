@@ -18,7 +18,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Db
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.Witness PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K Filter
 open PureShimura2.LatticeModel.A hiding coe_add_le_add2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {C : D.ThetaFamilyData} {n p d : ℕ} {α : SquareMatrix D.n ℚ}
 section
 variable [Fact p.Prime] {e : Environment D C p} {P : CoordinateFamily e} {b : SquareMatrix e.s.N e.K} {γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
@@ -49,35 +49,35 @@ theorem assembly_from_positivity_inputs (hFirstInput7 : CoprimeTorsionKernelCrit
   have ac : (Rat.castHom ℂ).mapMatrix (ad D.L ℚ (matrixCentralizer t)) = ad D.L ℂ fun i => (t i : ℂ) :=
     (B.ad_map_ringHom _ _).trans (congrArg _ (funext fun _ => Rat.cast_intCast _))
   obtain ⟨S, s1, s2, -⟩ := B.exists_rightInverse_intertwining (L.killing_det_ne_zero D.mem) e.hH.1.killingMatrix2 f.2.1 (e.hH.2.1 ▸ f.2.2.1)
-  have hCommute : S * P.E * criterion_of_coordinate_denominators θ = criterion_of_coordinate_denominators θ * (S * P.E) := commute_of_mem_adjoin3 (Rat.castHom ℂ) adj (by
+  have hCommute : S * P.E * ratMatrixToComplex θ = ratMatrixToComplex θ * (S * P.E) := commute_of_mem_adjoin3 (Rat.castHom ℂ) adj (by
     rw [ac, Commute, SemiconjBy, ← Matrix.mul_assoc, s2, Matrix.mul_assoc, Matrix.mul_assoc, f.2.2.1, e.hH.2.1])
   replace hX := congrArg (Rat.castHom ℂ).mapMatrix hX
   replace hY := congrArg (Rat.castHom ℂ).mapMatrix hY
   rw [map_mul, map_sub, map_one, ac] at hX hY
-  change _ = _ * (criterion_of_coordinate_denominators θ - 1) at hY
-  have key : ∀ a, ad e.H.L ℂ (P.E *ᵥ fun i => (t i : ℂ)) *ᵥ a = 0 ↔ (P.E * criterion_of_coordinate_denominators θ * S) *ᵥ a = a := fun a => ⟨fun h => by
-    rw [show criterion_of_coordinate_denominators θ = _ from eq_add_of_sub_eq hX, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, s1, Matrix.mul_assoc, Matrix.mul_assoc, s2]
+  change _ = _ * (ratMatrixToComplex θ - 1) at hY
+  have key : ∀ a, ad e.H.L ℂ (P.E *ᵥ fun i => (t i : ℂ)) *ᵥ a = 0 ↔ (P.E * ratMatrixToComplex θ * S) *ᵥ a = a := fun a => ⟨fun h => by
+    rw [show ratMatrixToComplex θ = _ from eq_add_of_sub_eq hX, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, s1, Matrix.mul_assoc, Matrix.mul_assoc, s2]
     simp only [add_mulVec, ← mulVec_mulVec, h, mulVec_zero, zero_add, one_mulVec], fun h => by
-    have : criterion_of_coordinate_denominators θ *ᵥ S *ᵥ a = S *ᵥ a := by
+    have : ratMatrixToComplex θ *ᵥ S *ᵥ a = S *ᵥ a := by
       conv_rhs => rw [← h, mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hCommute, Matrix.mul_assoc, Matrix.mul_assoc, s1,
         Matrix.mul_one, ← mulVec_mulVec]
     rw [← Matrix.one_mul (ad _ _ _), ← s1, Matrix.mul_assoc, ← s2, hY]
     simp only [← mulVec_mulVec, sub_mulVec, one_mulVec]
     rw [this, sub_self, mulVec_zero, mulVec_zero]⟩
   obtain ⟨h, -, hu, -, -, c₀, x, u, -⟩ := bs.2.1
-  have q : LatticeModel.Eq (⟨P.y, P.a, P.E * criterion_of_coordinate_denominators θ * S * P.E⟩ : CoordinateFamily e) (P.height_properties_of_number_field_eq (auxWidth p θ)) := ⟨_, cN.pow_left c, θ, hk, ty.symm, by
+  have q : LatticeModel.Eq (⟨P.y, P.a, P.E * ratMatrixToComplex θ * S * P.E⟩ : CoordinateFamily e) (P.rightMulA (auxWidth p θ)) := ⟨_, cN.pow_left c, θ, hk, ty.symm, by
     change P.a * _ = _ * P.a
     rw [bs.1, mul_one, one_mul], by
-    change P.E * _ = P.E * criterion_of_coordinate_denominators θ * S * P.E
+    change P.E * _ = P.E * ratMatrixToComplex θ * S * P.E
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← hCommute, ← Matrix.mul_assoc, ← Matrix.mul_assoc, s1, Matrix.one_mul]⟩
   obtain ⟨j', st⟩ := r2 _ gi (let ⟨_, _, _, w, k, o⟩ := chartPoint_exists_witness u
-    trans_eq3 (cartan_embedding (Q := ⟨P.y, P.a, P.E * criterion_of_coordinate_denominators θ * S * P.E⟩) (related_of_eq w) (related_of_eq w :) k (hRNonneg3.refl2 (inChart_of_onChart o))) q)
+    trans_eq3 (cartan_embedding (Q := ⟨P.y, P.a, P.E * ratMatrixToComplex θ * S * P.E⟩) (related_of_eq w) (related_of_eq w :) k (hRNonneg3.refl2 (inChart_of_onChart o))) q)
   have z := E.height_degree_relation st.2.2 (eq_of_heightBound (conductor_bound_left_mul u _) q) (Witness.survives_mul2 u j') (.refl2 E.v (E.K ⊤) (bounded_descent_of_flatness u.1) _)
   rw [map_one, mul_one] at z
   have cm : complexMatrixEmbedding e j * complexMatrixEmbedding e j' = complexMatrixEmbedding e j' * complexMatrixEmbedding e j := by
-    rw [← map_mul, ← map_mul, ((r1 _ _ ((r1 η j pp.1).1 _ _ st).1).1 _ _ ((r1 _ _ st).1 _ _ pp.1).1).2.1 (commute_of_mem_adjoin3 (paired_bounds_of_height_and_growth p) adj (by
+    rw [← map_mul, ← map_mul, ((r1 _ _ ((r1 η j pp.1).1 _ _ st).1).1 _ _ ((r1 _ _ st).1 _ _ pp.1).1).2.1 (commute_of_mem_adjoin3 (diagonalRatCastHom p) adj (by
       have := ((h2 p e ‹_› (by omega)).2 _ (mem_auxGenerators_of_mem_admissible pp.1.1)).1.2 (alpha_coroot p (matrixCentralizer t))
-      rwa [fx, show ad D.L (HasBoundedProjectiveCoords p) (alpha_coroot p (matrixCentralizer t)) = _ from (B.ad_map_ringHom (paired_bounds_of_height_and_growth p) _).symm] at this))]
+      rwa [fx, show ad D.L (HasBoundedProjectiveCoords p) (alpha_coroot p (matrixCentralizer t)) = _ from (B.ad_map_ringHom (diagonalRatCastHom p) _).symm] at this))]
   rw [key, key, (hu.map (complexMatrixEmbedding e)).mul_right_cancel z, mulVec_mulVec, show _ * e.C j = _ from cm.symm, ← mulVec_mulVec]
   exact (mulVec_injective_iff_isUnit.2 ((E.isAut_unipotent_real e.W.subtype pp.1.2.1).1.1.1.map (complexMatrixEmbedding e))).eq_iff.symm
 end PureShimura2.TangentSymplecticCorrespondence.Db

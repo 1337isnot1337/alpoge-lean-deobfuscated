@@ -25,11 +25,11 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 def W (L : List (hasGraphSizeBound ι)) : Submodule ℝ (hasGraphSizeBound ι) :=
   Submodule.span ℝ ({1} ∪ Set.range (fun (i : ι) (x : ι → ℝ) => x i) ∪ {f | f ∈ L})
 
-def posDef_succ_smul_sub_of_form_le (j : ι) (f : hasGraphSizeBound ι) : hasGraphSizeBound ι := fun x => fderiv ℝ f x (Pi.single j 1)
+def partialDeriv (j : ι) (f : hasGraphSizeBound ι) : hasGraphSizeBound ι := fun x => fderiv ℝ f x (Pi.single j 1)
 
 def IsPfaffianChain (α : ℕ) : List (hasGraphSizeBound ι) → Prop
   | [] => True
-  | φ :: L => IsPfaffianChain α L ∧ (∀ k : ℕ, ContDiff ℝ k φ) ∧ ∀ j, posDef_succ_smul_sub_of_form_le j φ ∈ W (φ :: L) ^ α
+  | φ :: L => IsPfaffianChain α L ∧ (∀ k : ℕ, ContDiff ℝ k φ) ∧ ∀ j, partialDeriv j φ ∈ W (φ :: L) ^ α
 
 def IsBoundedPfaffianChain (S : ℕ) (L : List (hasGraphSizeBound ι)) : Prop := 16 ≤ S ∧ Fintype.card ι + L.length ≤ S ∧ IsPfaffianChain S L
 

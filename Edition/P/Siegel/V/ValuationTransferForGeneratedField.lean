@@ -28,11 +28,11 @@ theorem comap_transfer_iff (hP : CoordinateDenominatorBound) (I : BoundedIndexDa
     {p : baseMultiplicity g n m} (h : IsSpecialization4 G c₀ l T ξ (fun a => G.j (σ a)) p) (v v' : TensorMatrix g ℤ) (t : IsPrimrecBoundedIndex g M) :
     ((Place2 G T ξ (O.comap G.j) (upper_companion _ σ)).valuation (G.x T ξ I.z) < 1 ↔ O.valuation (p.2.2 I.z) < 1) ∧
     (liftExists4 (G.x T ξ I.ζ) (G.a T ξ) (G.b T ξ) (Place2 G T ξ (O.comap G.j) (upper_companion _ σ)) ↔
-      liftExists4 (p.2.2 I.ζ) (modular_uniform_below_budget l c₀ (zilber_pink_main p.2)) (modular_uniform_below_budget l c₀ (special_closure_of_analytic_curve p.2)) O) ∧
+      liftExists4 (p.2.2 I.ζ) (modular_uniform_below_budget l c₀ (zilber_pink_main p.2)) (modular_uniform_below_budget l c₀ (symTrueBlock p.2)) O) ∧
     (SubmoduleModel l v v' (G.x T ξ I.ζ) (G.x T ξ I.z) (G.a T ξ) (G.b T ξ) (Place2 G T ξ (O.comap G.j) (upper_companion _ σ)) t ↔
-      SubmoduleModel l v v' (p.2.2 I.ζ) (p.2.2 I.z) (modular_uniform_below_budget l c₀ (zilber_pink_main p.2)) (modular_uniform_below_budget l c₀ (special_closure_of_analytic_curve p.2)) O t) := by
+      SubmoduleModel l v v' (p.2.2 I.ζ) (p.2.2 I.z) (modular_uniform_below_budget l c₀ (zilber_pink_main p.2)) (modular_uniform_below_budget l c₀ (symTrueBlock p.2)) O t) := by
   have e1 : modular_uniform_below_budget l c₀ (zilber_pink_main p.2) = fun a => G.j (σ (G.U a)) := funext fun a => (h.2.2.2 a).1.symm
-  have e2 : modular_uniform_below_budget l c₀ (special_closure_of_analytic_curve p.2) = fun a => G.j (σ (G.U' a)) := funext fun a => (h.2.2.2 a).2.symm
+  have e2 : modular_uniform_below_budget l c₀ (symTrueBlock p.2) = fun a => G.j (σ (G.U' a)) := funext fun a => (h.2.2.2 a).2.symm
   rw [e1, e2, h.2.1 I.z, h.2.1 I.ζ]
   exact hP g M _ _ (G.j.comp (upper_companion (G.K T ξ) σ : G.K T ξ →+* L)) O l v v' (G.x T ξ I.ζ) (G.x T ξ I.z) (G.a T ξ)
     (G.b T ξ) t
@@ -63,7 +63,7 @@ theorem level_bound : MainReduction10 := by
     (hSourceThree L I c₀ S X Z T ξ ev N _ chartData 𝒮 Γ ρ hD.mod hTwo hXLePow hC)
   have hL := hOptimalInput g M m n lv L I c₀ t τ τ' S X Z T ξ ev N _ chartData 𝒮 Γ ρ r y k β remaining_condition R hD hC hP
   have hκ : ∀ i, ∃ κ : SubFamily g, (∃ s, 0 < s ∧ hasExpAsymptotic (fun u => (β i u).2 I.z) s) → t.isLeft → κ ∈ diagonal_equalizer_stable g M ∧ CongruentMod 32 κ.1 1 ∧
-      ∃ b, bound_of_combined_polynomial_families M (sym b) c₀ ≠ 0 ∧ HasTaggedMatrixLimit (fun u => blockComponent3 false (β i u).1) b ∧
+      ∃ b, thetaConstantAtLevel M (sym b) c₀ ≠ 0 ∧ HasTaggedMatrixLimit (fun u => blockComponent3 false (β i u).1) b ∧
         HasTaggedMatrixLimit (fun u => blockComponent3 true (β i u).1) (act5 κ b) := fun i => by
     by_cases h : (∃ s, 0 < s ∧ hasExpAsymptotic (fun u => (β i u).2 I.z) s) ∧ t.isLeft
     · obtain ⟨κ, h1, h2⟩ := (hL i h.1).1 h.2
@@ -104,7 +104,7 @@ theorem level_bound : MainReduction10 := by
       refine (hl l lp hlLarge i).1 ⟨b, hLower⟩ (fun e => S0 ?_) v'
       have hFalseMem : blockComponent3 false s.2.1 ∈ AnalyticUniformization.heightSubmodule g := (hC.periodPoints2 s hs).1.1
       have e2 : τ' = act2 (κ i).1 τ := by
-        rw [← ofThreeIterates, ← s2', special_closure_of_analytic_curve, e]
+        rw [← ofThreeIterates, ← s2', symTrueBlock, e]
         exact ((hLeAux g _).2 _ ((hJ2 g).2.2.2 _ _ hFalseMem).1).2.1
       obtain ⟨-, _, hk⟩ := hOneLeAPow g M lv c₀ (κ i) adjointPairs fun a b => dvd_trans (by norm_num) (hkAddTwo a b)
       rw [← hD.mod.ev_eq_matrix_expression, hD.ty.2.2.2.1, FrobeniusProjectiveFiltration.val_sub19 ev (hXiMem _) (hXiMem _), hD.mod.ev_eq_matrix_expression, hD.mod.ev_eq_matrix_expression,

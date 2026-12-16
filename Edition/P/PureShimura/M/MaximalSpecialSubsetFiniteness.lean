@@ -111,7 +111,7 @@ theorem eval_map_homogeneous_eq_zero_iff (h : GaloisRelated X θ σ p q) {P : Mv
     eval (θ q) (map σ.toRingHom P) = 0 ↔ eval (θ p) P = 0 := by
   rw [eval_homogeneous_eq_zero_iff h.2.2 (a.map _), ← σ.map_eq_zero_iff (x := eval (θ p) P)]
   exact Eq.congr_left (map_eval σ.toRingHom (θ p) P).symm
-theorem mem_algClosure_of_gradedTranslation (h : GaloisRelated X θ σ p q) {x y} (h' : GaloisRelated X θ σ x y) (m : x ∈ compare_of_coordinate_dependence X θ AlgNumbers p) : y ∈ compare_of_coordinate_dependence X θ AlgNumbers q := ⟨h'.2.1, by
+theorem mem_algClosure_of_gradedTranslation (h : GaloisRelated X θ σ p q) {x y} (h' : GaloisRelated X θ σ x y) (m : x ∈ pointClosureOver X θ AlgNumbers p) : y ∈ pointClosureOver X θ AlgNumbers q := ⟨h'.2.1, by
   rintro _ ⟨k, P, a, b, rfl⟩ z
   exact (eval_map_homogeneous_eq_zero_iff (symm6 h') a).1 (m.2 _ ⟨k, _, a.map _, fun μ => by
     rw [coeff_map]

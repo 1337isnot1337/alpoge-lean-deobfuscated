@@ -68,13 +68,13 @@ theorem theta_pow_four_eq_sum_translates (h : CellAssignment Ω) : ∃ c : Layer
   ring
 
 theorem theta_translate_eq_root_mul_coord (h : CellAssignment Ω) (N₀ : N ≠ 0) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    ∃ (u : ℂ) (r : LayeredIndex (Fin g) N), IsOfFinOrder u ∧ ∀ a, translateWitt 1 (torsion_of_smooth_case N l) (thetaChar Ω) a = u * trivialAbelianVariety N Ω a r := by
+    ∃ (u : ℂ) (r : LayeredIndex (Fin g) N), IsOfFinOrder u ∧ ∀ a, translateWitt 1 (scaledShiftPoint N l) (thetaChar Ω) a = u * trivialAbelianVariety N Ω a r := by
   have := NeZero.mk N₀
   obtain ⟨r, hr⟩ := reduce2 (m := N) l
   obtain ⟨q, hq⟩ := hr 0
   rw [show up (0 : LayeredIndex (Fin g) N) = 0 from rfl, zero_add, zero_add] at hq
-  have e : torsion_of_smooth_case N l = point2 r + localShiftPoint q := by
-    rw [torsion_of_smooth_case, hq, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast, inv_smul_smul₀ (NeZero.ne _), ← torsionPoint_eq_inv_smul]
+  have e : scaledShiftPoint N l = point2 r + localShiftPoint q := by
+    rw [scaledShiftPoint, hq, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast, inv_smul_smul₀ (NeZero.ne _), ← torsionPoint_eq_inv_smul]
   refine ⟨ex ((-1 : ℤ) * sym (localShiftPoint q) (point2 r)) * ex ((q.1 ⬝ᵥ q.2 : ℤ) : ℚ), r,
     (isOfFinOrder_exp_int_sym_rat (isRat_latticePoint q) (isRat_torsionPoint r) _).mul (isOfFinOrder_ex_rat _), fun a => ?_⟩
   have k := congrFun (translate_translate2 1 (point2 r) (localShiftPoint q) (thetaChar Ω)) a
@@ -88,13 +88,13 @@ theorem theta_coord_fourth_power_identity (h : CellAssignment Ω) (N₀ : N ≠ 
   obtain ⟨c, hc⟩ := theta_pow_four_eq_sum_translates h
   obtain ⟨j, hj⟩ := even_iff_two_dvd.1 hN
   have j₀ : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul (hj ▸ N₀))
-  have hHalfAdd (b : LayeredIndex (Fin g) 2) : torsion_of_smooth_case N ((j : ℤ) • up b) = point2 b := by
-    rw [torsion_of_smooth_case, torsionPoint_eq_inv_smul, latticePoint_zsmul, smul_smul, hj]
+  have hHalfAdd (b : LayeredIndex (Fin g) 2) : scaledShiftPoint N ((j : ℤ) • up b) = point2 b := by
+    rw [scaledShiftPoint, torsionPoint_eq_inv_smul, latticePoint_zsmul, smul_smul, hj]
     congr 1
     push_cast
     field_simp
-  have sum (b : LayeredIndex (Fin g) 2) : torsion_of_smooth_case N (up r + up r + (j : ℤ) • up b) = point2 r + point2 r + point2 b := by
-    rw [← hHalfAdd, torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_add, smul_add, smul_add, ← torsionPoint_eq_inv_smul]
+  have sum (b : LayeredIndex (Fin g) 2) : scaledShiftPoint N (up r + up r + (j : ℤ) • up b) = point2 r + point2 r + point2 b := by
+    rw [← hHalfAdd, scaledShiftPoint, scaledShiftPoint, latticePoint_add, latticePoint_add, smul_add, smul_add, ← torsionPoint_eq_inv_smul]
   choose u s hu k using fun b : LayeredIndex (Fin g) 2 => theta_translate_eq_root_mul_coord h N₀ (up r + up r + (j : ℤ) • up b)
   choose u' t hu' k' using fun b : LayeredIndex (Fin g) 2 => theta_translate_eq_root_mul_coord h N₀ ((j : ℤ) • up b)
   refine ⟨fun d => ex (c d) * ex ((2 : ℤ) * sym (point2 d) (point2 r)) * u d * u' d ^ 3, fun d => (s d, t d), fun d =>

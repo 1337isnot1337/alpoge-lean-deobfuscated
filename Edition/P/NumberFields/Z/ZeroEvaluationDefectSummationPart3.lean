@@ -13,7 +13,7 @@ open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField He
 namespace TotalZeroEvalDefectBound
 variable {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
 
-theorem generated_sections4 (e : ℕ) : A.B.Generated (E.product_le_sections e) :=
+theorem generated_sections4 (e : ℕ) : A.B.Generated (E.sectionSubmodule e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem finite_basic_data_fiber (h₀ : E.IsAdapted (0, 1)) : A.isFiniteBasic (E.eval2 (0, 1)) := by
@@ -83,7 +83,7 @@ theorem torsionSum (hStepDefect : ZeroEvalStepDefectBound) (hDegreeLower2 : Sect
   intro A k E h₀ s
   have hD := hWeightSum10 A _ E.degree2 (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
   have lhs : ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ = ∑ e ∈ Finset.range (2 * E.degree2),
-      ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ := by
+      ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSubmodule (e + 1))).toReal * Real.log ℓ := by
     simp only [totalZeroEvalDefect, Finset.sum_mul]
     exact Finset.sum_comm
   have hz : 0 ≤ ∑ v, A.D (E.z v) := Finset.sum_nonneg fun v _ => A.D_nonneg (E.fin v)
@@ -96,14 +96,14 @@ theorem torsionSum (hStepDefect : ZeroEvalStepDefectBound) (hDegreeLower2 : Sect
     simp only [mul_zero, Finset.range_zero, Finset.sum_empty, Nat.cast_zero]
     nlinarith
   · have one : ∀ e ∈ Finset.range (2 * E.degree2),
-        ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ ≤
-          (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) + A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
+        ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSubmodule (e + 1))).toReal * Real.log ℓ ≤
+          (A.dg.deg (E.sectionSubmodule e) - A.dg.deg (E.sectionSubmodule (e + 1))) + A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
             4 * sizeLogCost (4 * E.degree2) := fun e he => by
       have step := hStepDefect A E h₀ s e
       have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.degree2) := sizeLogCost_mono (by have := Finset.mem_range.1 he; omega)
       linarith
-    have hDegreeSumTelescopes : ∑ e ∈ Finset.range (2 * E.degree2), (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) =
-        A.dg.deg (E.product_le_sections 0) - A.dg.deg (E.product_le_sections (2 * E.degree2)) := Finset.sum_range_sub' _ _
+    have hDegreeSumTelescopes : ∑ e ∈ Finset.range (2 * E.degree2), (A.dg.deg (E.sectionSubmodule e) - A.dg.deg (E.sectionSubmodule (e + 1))) =
+        A.dg.deg (E.sectionSubmodule 0) - A.dg.deg (E.sectionSubmodule (2 * E.degree2)) := Finset.sum_range_sub' _ _
     have steps : ∑ e ∈ Finset.range (2 * E.degree2), A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) =
         -A.D (E.eval2 (0, 1)) := by
       rw [sum_range_step_eq_sum_Ioc, hD, neg_neg]

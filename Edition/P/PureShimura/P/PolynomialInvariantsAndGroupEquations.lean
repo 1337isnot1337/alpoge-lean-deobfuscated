@@ -99,7 +99,7 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.invariant_polynomials_sepa
 end PureShimura2.FiniteGrowthAlgebra
 namespace PureShimura2.matrixSubring2
 open Matrix
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.fixer_of_torus_in_group {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) : ∃ c ≤ PureShimuraBounds2.FiniteGrowthAlgebra.AuxiliaryBounds R₀ 3, ∀ (k : Type) [Field k] [IsAlgClosed k],
     FiniteGrowthAlgebra.withinBounds c (⊤ : Subring k) → ∀ ψ : SquareMatrix N k, Lie.isAutomorphismMatrix H.L ψ → (∀ y, FiniteGrowthAlgebra.IsZeroWeightSupported H y → ψ *ᵥ y = y) → ψ ∈ FiniteGrowthAlgebra.G H ⊤ (⊤ : Subring k) := by
   obtain ⟨c, b, -, c1⟩ := PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_unit_bound hs sz (PureShimuraBounds2.FiniteGrowthAlgebra.ninety_nine_le_of_large hR)

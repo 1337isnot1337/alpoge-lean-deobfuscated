@@ -14,7 +14,7 @@ noncomputable section
 namespace MixedShimura3.RelationInput
 open PureShimura2 MixedDatum
 open Siegel2 (NonzeroScalarProportional CoordinateFamily)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate beta2)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate beta2)
 open PureShimuraBounds2 (flagWeightsSatisfy A ScaleAtLeast65536 hxPolar)
 open MixedShimura2 (IsPowerBounded)
 open Module (finrank)
@@ -22,14 +22,14 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} {B : MixedDatum g}
 
 theorem relation_input_of_product_coords {κ κ' : Type} [Fintype κ] [Fintype κ'] {x : κ → ℂ} {x' : κ' → ℂ} (h : x' ≠ 0) {d t}
-    (a : ZilberPink3.RelationInput (mem_roots_map_of_eval_eq_zero fun i : κ × κ' => x i.1 * x' i.2) d t) : ZilberPink3.RelationInput (mem_roots_map_of_eval_eq_zero x) d t := by
+    (a : ZilberPink3.RelationInput (coordinateRatio fun i : κ × κ' => x i.1 * x' i.2) d t) : ZilberPink3.RelationInput (coordinateRatio x) d t := by
   obtain ⟨j, t0⟩ := Function.ne_iff.1 h
   obtain ⟨k, _, y, hd, hy, hh⟩ := a
   exact ⟨k, _, fun i => y ((i.1, j), (i.2, j)), hd, fun i => (hy _).trans (mul_div_mul_right _ _ t0),
     le_trans (div_le_div_of_nonneg_right ((Finset.sum_map Finset.univ ⟨fun i : κ × κ => ((i.1, j), (i.2, j)), fun a b e =>
       Prod.ext (congrArg (·.1.1) e) (congrArg (·.2.1) e)⟩ fun i => Height.logHeight₁ (y i)).ge.trans
         (Finset.sum_le_univ_sum_of_nonneg fun _ => Height.zero_le_logHeight₁ _)) (Nat.cast_nonneg _)) hh⟩
-theorem kernel_bound_of_size_and_flip (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) (S : Scheme2) (hu : MixedShimura2.Special2.depth4 𝔲) {p : B.P r} {T N N₁} (pm : p ∈ B.X r) (AuxiliaryBounds : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) p.1)
+theorem kernel_bound_of_size_and_flip (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) (S : Scheme2) (hu : MixedShimura2.Special2.depth4 𝔲) {p : B.P r} {T N N₁} (pm : p ∈ B.X r) (AuxiliaryBounds : T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) p.1)
     (sz : MixedShimura2.SizeAtMost2 (MixedShimura2.modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N) (neg_one_zpow_mul_self3 : B.E.HasSpecialLevel (B.E.pointSpecialClosure (B.flipFirstBlock p)) N₁) : KernelTestBounds M (toFamily2 M 𝔲 p) (N + N₁) := by
   have e1 : B.flipFirstBlock (T, p.2) = B.flipFirstBlock p := by
     obtain ⟨s, -, rfl⟩ := (((a.l.hMatrixInput g r).2.2 _ pm.1).2.2.2.2.2 𝔲 hu).2.2.2.le AuxiliaryBounds
@@ -39,7 +39,7 @@ theorem kernel_bound_of_size_and_flip (a : OptimalSubvarietyInputs) (b : LieAndA
   have hNegStep := ((b.energyBounds _ _ _ (negStep.torsionCompat_of_admissible (b.overflow_le_bucket_capacity _ _ _ (negStep.torsionCompat_of_admissible u1)).2.2.2.2.1)).2.1 U (negStep.torsionCompat_of_admissible u1)
     fun y m => ⟨m.1, negStep.lie_image_span_mono (sInf_le u1.2) m.2⟩).2 hU.le
   refine ⟨(_, U), (T, p.2), ⟨hOptimal, e1 ▸ u1⟩, ⟨MixedShimura2.budget_mono2 sz (by omega), N₁, by omega, hUSpec⟩, ?_⟩
-  simp only [toFamily2, scheme_bound_of_auxiliary_inputs, specialHull, hOptimalSpec, hNegStep, e1]
+  simp only [toFamily2, pairedLocus, specialHull, hOptimalSpec, hNegStep, e1]
 theorem exists_bounded_splitting_extension (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) {R : ℕ} (b : ScaleAtLeast65536 R) (k : ComplexSubfield) [NumberField k] : ∃ (K : ComplexSubfield) (_ : NumberField K), k ≤ K ∧
     (∀ z, flagWeightsSatisfy R z → z ∈ K) ∧ finrank ℚ K ≤ finrank ℚ k * A 1 R := by
   obtain ⟨-, -, ζ, -, hZeta, hSplit, -, hZetaSpec⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ u => u
@@ -70,7 +70,7 @@ theorem assemble_relation_input_bundle (a : OptimalSubvarietyInputs) (b : LieAnd
   obtain ⟨K, _, hAdjointPairs, hExtension, hSpec⟩ := exists_bounded_splitting_extension fl badSet k
   obtain ⟨h1, h2⟩ := roots_of_product_factors n1 neg_one_zpow_mul_self3 (P := (· ∈ k)) fun j => Set.mem_of_eq_of_mem (hy j).symm (y j).2
   obtain ⟨N₁, c1, c2⟩ := hFS.hcLe2 _ _ 3 R h.2.2.2.1 (hFS.hNormHeight2 _) hLogT _ _ (flip_mem_domain pm) (degree_bound_of_ratios_mem_number_field K fun j => mem_field_of_fixed_by_aut a.G K fun σ s => by
-    have q : ∀ {κ : Type} {v : κ → ℂ}, v ≠ 0 → (∀ i, mem_roots_map_of_eval_eq_zero v i ∈ k) → NonzeroScalarProportional (fun i => σ (v i)) v := fun n u =>
+    have q : ∀ {κ : Type} {v : κ → ℂ}, v ≠ 0 → (∀ i, coordinateRatio v i ∈ k) → NonzeroScalarProportional (fun i => σ (v i)) v := fun n u =>
       proportional_of_coordinate_ratios_eq (fun z => n (funext fun i => by simpa using congrFun z i)) (funext fun i => (s _ (hAdjointPairs (u i))).symm.trans (map_div₀ σ _ _))
     obtain ⟨u, hu⟩ := mk g M lv i f R h σ (fun z u => s z (hExtension z u)) p p ⟨pm, pm, proportional_galois_product σ (q n1 h1) (q neg_one_zpow_mul_self3 h2)⟩
     exact (congrFun (ratios_eq_of_galois_translate (((S.C i.B.E).ex 3 σ three_pos dvd_rfl (s _ (hExtension _ (hFS.nm.nm _ 3 R h.2.2.2.1 hLogT).ζ))).2 _ _ _ hu

@@ -37,9 +37,9 @@ theorem lead_row_scale2 (u : L) (i : Fin (s + r + 1)) :
   rw [lead_row_scale, prod_row_scale_eq_pow_radial, leadingMinor]
 
 theorem bordered_minor_row_scale (u : L) (i : Fin (s + r)) (l : σ ⊕ Fin r) :
-    exists_eval_det_ne_zero_of_indep (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i l =
-      u ^ κ.kindOneTerm i * κ.rowScale u l * exists_eval_det_ne_zero_of_indep (κ.forms2 z) κ.τ i l := by
-  rw [exists_eval_det_ne_zero_of_indep, lead_row_scale, ← κ.prod_row_scale_eq_pow_radial u i.2.le]
+    updatedLeadingMinor (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i l =
+      u ^ κ.kindOneTerm i * κ.rowScale u l * updatedLeadingMinor (κ.forms2 z) κ.τ i l := by
+  rw [updatedLeadingMinor, lead_row_scale, ← κ.prod_row_scale_eq_pow_radial u i.2.le]
   refine congrArg (· * _) ((Fin.prod_univ_castSucc (n := i) _).trans (congrArg₂ (· * ·)
     (Finset.prod_congr rfl fun a _ => congrArg _ (Function.update_of_ne (Fin.ne_of_val_ne a.2.ne) _ _)) ?_))
   exact congrArg _ (Function.update_self i l κ.τ)
@@ -89,7 +89,7 @@ theorem exists_solution_of_base_minor_ne_zero (h : κ.base_proof z ≠ 0) (a : F
     simp [M, Fin.sum_univ_castSucc, c₁, add_comm]
   refine ⟨fun k => c k.castSucc, fun j => ?_, fun l => ?_⟩
   · rw [← sum, ← c₃ j.castSucc (Fin.castSucc_lt_last j), Fin.snoc_castSucc]
-  · rw [← sum, ← base, ← bordered_minor_eq_lead_mul_sum M _ _ c₁ c₂ c₃ l, exists_eval_det_ne_zero_of_indep, Fin.update_snoc_last]
+  · rw [← sum, ← base, ← bordered_minor_eq_lead_mul_sum M _ _ c₁ c₂ c₃ l, updatedLeadingMinor, Fin.update_snoc_last]
     rfl
 end GaussianRayAgreement
 
@@ -103,7 +103,7 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
       ∀ l, w (lam * (z.ν l a + ∑ k, z.A l k * c k)) ≤ 1) :
     ∃ τ, let κ : GaussianRayAgreement σ s s' r := {integerShift with τ := τ}
       (∀ i, κ.leadingMinor z i ≠ 0) ∧
-      (∀ i, w ((κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 * u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 * lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2) ≤ 1) ∧
+      (∀ i, w ((κ.systemVarData z i).1 / (κ.systemVarData z i).2.1 * u ^ (κ.systemVarData z i).2.2.1 * lam ^ (κ.systemVarData z i).2.2.2) ≤ 1) ∧
       ∃ C : Matrix (Fin s) (Fin s) L, u ^ κ.kindOneTerm s * κ.leadingMinor z ⟨s, by omega⟩ * C.det = 1 ∧ ∀ a, ∃ ρ : L,
         w (u * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * integerShift.e l) ≤ 1 := by
   classical
@@ -115,14 +115,14 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
   intro κ
   change ∀ i, lead (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i ≠ 0 at ne
   have p0 : ∀ i, κ.leadingMinor z i ≠ 0 := fun i => right_ne_zero_of_mul ((κ.lead_row_scale2 z u i).symm.trans_ne (ne i))
-  have hWeightTerm : ∀ (i : Fin (s + r)) l, w (u ^ κ.kindOneTerm i * κ.rowScale u l * exists_eval_det_ne_zero_of_indep (κ.forms2 z) κ.τ i l /
+  have hWeightTerm : ∀ (i : Fin (s + r)) l, w (u ^ κ.kindOneTerm i * κ.rowScale u l * updatedLeadingMinor (κ.forms2 z) κ.τ i l /
       (u ^ κ.kindOneTerm (i + 1) * κ.leadingMinor z i.succ)) ≤ 1 := fun i l => by
     rw [← GaussianRayAgreement.bordered_minor_row_scale, map_div₀]
     exact div_le_one_of_le₀ (((hτ i).1 l).trans_eq (congrArg w (κ.lead_row_scale2 z u i.succ))) (w.nonneg _)
   have hWeightZeroLeOne : w 0 ≤ 1 := by simp
   refine ⟨p0, ?_, ?_⟩
   · rintro ((((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j)) <;>
-      simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, zpow_zero, zpow_one, mul_one, div_self (one_ne_zero' L), one_mul, zero_div]
+      simp only [GaussianRayAgreement.systemVarData, zpow_zero, zpow_one, mul_one, div_self (one_ne_zero' L), one_mul, zero_div]
     · exact hu
     · exact (hx l).1
     · exact (hx l).2
@@ -167,7 +167,7 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
   · choose c c₁ c₂ c₃ using fun a : Fin s => exists_normalized_column_combination _ κ.τ (a.castAdd r) (ne _)
     obtain ⟨P, hP⟩ : ∃ P, P = lead (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ := ⟨_, rfl⟩
     have hm := fun a => bordered_minor_eq_lead_mul_sum _ _ _ (c₁ a) (c₂ a) (c₃ a)
-    have le : ∀ i l, w (exists_eval_det_ne_zero_of_indep (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i l / P i.succ) ≤ 1 := fun i l => by
+    have le : ∀ i l, w (updatedLeadingMinor (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i l / P i.succ) ≤ 1 := fun i l => by
       rw [map_div₀, hP]
       exact div_le_one_of_le₀ ((hτ i).1 l) (w.nonneg _)
     rw [← hP] at ne hm

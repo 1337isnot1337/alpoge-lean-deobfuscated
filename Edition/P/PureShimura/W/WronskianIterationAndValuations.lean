@@ -17,28 +17,28 @@ variable {K F : Type} [Field K] [CharZero K] [Field F] [CharZero F] {s : ℕ}
 section
 variable (L : Set K)
 def generatedSubalgebra : Subalgebra ℚ K := (aeval (Subtype.val : L → K)).range
-def right_base_of_compatible_forms (a : K) : MvPolynomial L ℚ := invFun (aeval (R := ℚ) (Subtype.val : L → K)) a
+def aevalPreimage (a : K) : MvPolynomial L ℚ := invFun (aeval (R := ℚ) (Subtype.val : L → K)) a
 variable {L}
-def ev (y : L → F) (a : K) : F := aeval y (right_base_of_compatible_forms L a)
+def ev (y : L → F) (a : K) : F := aeval y (aevalPreimage L a)
 def CoordinateFamily (y : L → F) : Prop := ∀ P : MvPolynomial L ℚ, aeval (Subtype.val : L → K) P = 0 → aeval y P = 0
 variable {y : L → F} {a b : K}
-lemma aeval_preimage_eq (h : a ∈ generatedSubalgebra L) : aeval Subtype.val (right_base_of_compatible_forms L a) = a := invFun_eq h
+lemma aeval_preimage_eq (h : a ∈ generatedSubalgebra L) : aeval Subtype.val (aevalPreimage L a) = a := invFun_eq h
 lemma mem_ratAdjoin_of_mem (h : a ∈ L) : a ∈ generatedSubalgebra L := ⟨X ⟨a, h⟩, aeval_X _ _⟩
 lemma CoordinateFamily.right_base_of_compatible_forms (h : CoordinateFamily y) (P : MvPolynomial L ℚ) : ev y (aeval Subtype.val P) = aeval y P :=
   sub_eq_zero.1 ((map_sub _ _ _).symm.trans (h _ (by rw [map_sub, aeval_preimage_eq (a := aeval Subtype.val P) ⟨P, rfl⟩, sub_self])))
 lemma CoordinateFamily.val (h : CoordinateFamily y) (a : L) : ev y a.1 = y a := by simpa using h.right_base_of_compatible_forms (X a)
 lemma CoordinateFamily.comp (h : CoordinateFamily y) {σ : Type} {x : σ → K} (m : ∀ i, x i ∈ generatedSubalgebra L) (G : MvPolynomial σ ℚ) :
     ev y (aeval x G) = aeval (fun i => ev y (x i)) G := by
-  have := aeval_comp_alg_hom2 (aeval (R := ℚ) (Subtype.val : L → K)) (fun i => IsNoetherNormal.right_base_of_compatible_forms L (x i)) G
+  have := aeval_comp_alg_hom2 (aeval (R := ℚ) (Subtype.val : L → K)) (fun i => IsNoetherNormal.aevalPreimage L (x i)) G
   simp only [aeval_preimage_eq (m _)] at this
   rw [show aeval x G = _ from this, h.right_base_of_compatible_forms]
   exact (aeval_comp_alg_hom2 (aeval y) _ G).symm
 lemma CoordinateFamily.mul (h : CoordinateFamily y) (ha : a ∈ generatedSubalgebra L) (hb : b ∈ generatedSubalgebra L) : ev y (a * b) = ev y a * ev y b := by
-  have := h.right_base_of_compatible_forms (IsNoetherNormal.right_base_of_compatible_forms L a * IsNoetherNormal.right_base_of_compatible_forms L b)
+  have := h.right_base_of_compatible_forms (IsNoetherNormal.aevalPreimage L a * IsNoetherNormal.aevalPreimage L b)
   rwa [map_mul, map_mul, aeval_preimage_eq ha, aeval_preimage_eq hb] at this
 lemma CoordinateFamily.ev_sum_mul (h : CoordinateFamily y) {σ : Type} [Fintype σ] {x x' : σ → K} (m : ∀ i, x i ∈ generatedSubalgebra L) (m' : ∀ i, x' i ∈ generatedSubalgebra L) :
     ev y (∑ i, x i * x' i) = ∑ i, ev y (x i) * ev y (x' i) := by
-  have := h.right_base_of_compatible_forms (∑ i, IsNoetherNormal.right_base_of_compatible_forms L (x i) * IsNoetherNormal.right_base_of_compatible_forms L (x' i))
+  have := h.right_base_of_compatible_forms (∑ i, IsNoetherNormal.aevalPreimage L (x i) * IsNoetherNormal.aevalPreimage L (x' i))
   simp only [map_sum, map_mul, aeval_preimage_eq (m _), aeval_preimage_eq (m' _)] at this
   exact this
 lemma CoordinateFamily.det (h : CoordinateFamily y) {M : Matrix (Fin s) (Fin s) K} (m : ∀ i j, M i j ∈ generatedSubalgebra L) :
@@ -72,10 +72,10 @@ lemma IsMultiplicativeNormOn.inv2 (V : IsMultiplicativeNormOn R v) {a : K} (m : 
 
 variable (δ : Fin s → Derivation ℚ K K)
 def coeffwiseDerivative3 (x : Fin s → K) : K := (of fun a b => δ a (x b)).det
-def posDef_succ_smul_sub_of_form_le (x : Fin s → K) (b : Fin s) (q : K) : K := coeffwiseDerivative3 δ (update x b q) / coeffwiseDerivative3 δ x
+def dualDeriv (x : Fin s → K) (b : Fin s) (q : K) : K := coeffwiseDerivative3 δ (update x b q) / coeffwiseDerivative3 δ x
 def scale2 (x : Fin s → K) : List (Fin s) → K → K
   | [], q => q
-  | b :: l, q => posDef_succ_smul_sub_of_form_le δ x b (scale2 x l q)
+  | b :: l, q => dualDeriv δ x b (scale2 x l q)
 def BoxOutputIndex (L₀ : Set K) : ℕ → Set K
   | 0 => L₀
   | n + 1 => BoxOutputIndex L₀ n ∪ Set.image2 (fun x x' => coeffwiseDerivative3 δ x / coeffwiseDerivative3 δ x') {x | ∀ a, x a ∈ BoxOutputIndex L₀ n} {x | ∀ a, x a ∈ BoxOutputIndex L₀ n}
@@ -92,14 +92,14 @@ lemma derivCoeffs_div_mem_succ (h : ∀ a, x a ∈ BoxOutputIndex δ L₀ n) (h'
   .inr ⟨x, h, x', h', rfl⟩
 lemma update_mem_iteratedSet (h : ∀ a, x a ∈ BoxOutputIndex δ L₀ n) (hq : q ∈ BoxOutputIndex δ L₀ n) (b a : Fin s) : update x b q a ∈ BoxOutputIndex δ L₀ n := by
   rw [update_apply]; split_ifs; exacts [hq, h a]
-lemma dualDeriv_mem_succ (h : ∀ a, x a ∈ BoxOutputIndex δ L₀ n) (hq : q ∈ BoxOutputIndex δ L₀ n) (b : Fin s) : posDef_succ_smul_sub_of_form_le δ x b q ∈ BoxOutputIndex δ L₀ (n + 1) :=
+lemma dualDeriv_mem_succ (h : ∀ a, x a ∈ BoxOutputIndex δ L₀ n) (hq : q ∈ BoxOutputIndex δ L₀ n) (b : Fin s) : dualDeriv δ x b q ∈ BoxOutputIndex δ L₀ (n + 1) :=
   derivCoeffs_div_mem_succ (update_mem_iteratedSet h hq b) h
 lemma tensorPow_mem_add_length (h : ∀ a, x a ∈ BoxOutputIndex δ L₀ n) (hq : q ∈ BoxOutputIndex δ L₀ n) : ∀ l, scale2 δ x l q ∈ BoxOutputIndex δ L₀ (n + l.length)
   | [] => hq
   | b :: l => dualDeriv_mem_succ (fun a => mono (Nat.le_add_right _ _) (h a)) (tensorPow_mem_add_length h hq l) b
-lemma dualDeriv_eq_inv_mulVec (h : coeffwiseDerivative3 δ x ≠ 0) (b : Fin s) (q : K) : posDef_succ_smul_sub_of_form_le δ x b q = ((of fun a b => δ a (x b))⁻¹ *ᵥ fun a => δ a q) b := by
+lemma dualDeriv_eq_inv_mulVec (h : coeffwiseDerivative3 δ x ≠ 0) (b : Fin s) (q : K) : dualDeriv δ x b q = ((of fun a b => δ a (x b))⁻¹ *ᵥ fun a => δ a q) b := by
   have := congrFun (det_smul_inv_mulVec_eq_cramer (of fun a b => δ a (x b)) (fun a => δ a q) h.isUnit) b
-  rw [posDef_succ_smul_sub_of_form_le, div_eq_iff h, mul_comm]
+  rw [dualDeriv, div_eq_iff h, mul_comm]
   refine Eq.trans (congrArg det ?_) this.symm
   ext a c
   rw [updateCol_apply, of_apply, update_apply]; split_ifs <;> rfl
@@ -130,11 +130,11 @@ lemma HasLocalProductExpansion.derivCoeffs_mem_succ (h : ∀ a, x a ∈ BoxOutpu
 lemma HasLocalProductExpansion.deriv_mem_succ (hq : q ∈ BoxOutputIndex δ L₀ n) (a : Fin s) : δ a q ∈ BoxOutputIndex δ L₀ (n + 1) := by
   have := dualDeriv_mem_succ (S.mem' n) hq a
   rwa [dualDeriv_eq_inv_mulVec (S.one2.trans_ne one_ne_zero), S.dual, inv_one, one_mulVec] at this
-lemma HasLocalProductExpansion.relativeWronskian_matrix_inv (h : coeffwiseDerivative3 δ x ≠ 0) : (of fun b a => posDef_succ_smul_sub_of_form_le δ x b (w a)) = (of fun a b => δ a (x b))⁻¹ := by
+lemma HasLocalProductExpansion.relativeWronskian_matrix_inv (h : coeffwiseDerivative3 δ x ≠ 0) : (of fun b a => dualDeriv δ x b (w a)) = (of fun a b => δ a (x b))⁻¹ := by
   rw [← mul_one (of fun a b => δ a (x b))⁻¹, ← S.dual]
   ext b a
   exact dualDeriv_eq_inv_mulVec h b _
-lemma HasLocalProductExpansion.dualDeriv_eq_sum_mul (h : coeffwiseDerivative3 δ x ≠ 0) (b : Fin s) (q : K) : posDef_succ_smul_sub_of_form_le δ x b q = ∑ a, posDef_succ_smul_sub_of_form_le δ x b (w a) * δ a q := by
+lemma HasLocalProductExpansion.dualDeriv_eq_sum_mul (h : coeffwiseDerivative3 δ x ≠ 0) (b : Fin s) (q : K) : dualDeriv δ x b q = ∑ a, dualDeriv δ x b (w a) * δ a q := by
   rw [dualDeriv_eq_inv_mulVec h, ← S.relativeWronskian_matrix_inv h]; rfl
 variable (V : IsMultiplicativeNormOn R v) (hR : ∀ a ∈ BoxOutputIndex δ L₀ (n + 1), a ∈ R)
 include V
@@ -185,7 +185,7 @@ lemma HasLocalProductExpansion.jets {j : ℕ} (t : Top δ L₀ v j x) (t' : Top 
     have := t'.2 _ u
     rw [Finset.prod_eq_single b (fun a _ c => by rw [update_of_ne c, max_eq_left (t.1 a).2, one_pow]) (by simp),
       update_self] at this
-    rw [scale2, posDef_succ_smul_sub_of_form_le, div_eq_mul_inv, V.mul _ (hR _ (S.derivCoeffs_mem_succ u)) _ (hR _ (S.inv' _ _ (S.derivCoeffs_mem_succ m))),
+    rw [scale2, dualDeriv, div_eq_mul_inv, V.mul _ (hR _ (S.derivCoeffs_mem_succ u)) _ (hR _ (S.inv' _ _ (S.derivCoeffs_mem_succ m))),
       V.inv2 (hR _ (S.derivCoeffs_mem_succ m)) (hR _ (S.inv' _ _ (S.derivCoeffs_mem_succ m))), List.length_cons, pow_succ, pow_mul, pow_succ']
     refine (mul_le_mul_of_nonneg_right this (inv_pos.2 p).le).trans ?_
     rw [mul_right_comm, ← div_eq_mul_inv]

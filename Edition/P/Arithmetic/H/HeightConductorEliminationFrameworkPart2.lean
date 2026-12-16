@@ -37,7 +37,7 @@ abbrev u (v : Fin 3) (j : Fin (r ^ 2 + 1)) : AuxVar2 r := .inr (.inr (v, j))
 end AuxVar2
 
 def scale2 (r : ℕ) (v : Fin 3) : MvPolynomial (AuxVar2 r) ℤ := ∏ j, X (AuxVar2.u v j) ^ ex r j
-def auxiliary_structure_of_components (r : ℕ) : MvPolynomial (AuxVar2 r) ℤ := ∏ v, ∏ j, X (AuxVar2.u v j) ^ (ex r j - 1)
+def uPowerProd (r : ℕ) : MvPolynomial (AuxVar2 r) ℤ := ∏ v, ∏ j, X (AuxVar2.u v j) ^ (ex r j - 1)
 def rel (r : ℕ) : Fin 7 → MvPolynomial (AuxVar2 r) ℤ :=
   ![X AuxVar2.prodA - scale2 r 0 * (scale2 r 2 * X (AuxVar2.q 1) + X AuxVar2.unitB ^ r * scale2 r 1 * X (AuxVar2.q 2)),
     X AuxVar2.base_specialization - scale2 r 1 * (scale2 r 2 * X (AuxVar2.q 0) - X AuxVar2.unitA ^ r * scale2 r 0 * X (AuxVar2.q 2)),
@@ -45,8 +45,8 @@ def rel (r : ℕ) : Fin 7 → MvPolynomial (AuxVar2 r) ℤ :=
     X AuxVar2.b - X AuxVar2.unitB ^ r * X AuxVar2.base_specialization,
     X AuxVar2.c - (X AuxVar2.a + X AuxVar2.b),
     X AuxVar2.m - (X AuxVar2.s * X AuxVar2.b + X AuxVar2.t * X AuxVar2.a),
-    X AuxVar2.energy - auxiliary_structure_of_components r]
-def sum_product_of_injective_placement (r : ℕ) : ℕ → AuxVar2 r
+    X AuxVar2.energy - uPowerProd r]
+def energyAtZeroOrC (r : ℕ) : ℕ → AuxVar2 r
   | 0 => AuxVar2.energy
   | _ + 1 => AuxVar2.c
 
@@ -70,7 +70,7 @@ def relationNullSubmodule (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m k
     ℕ → Submodule K (CoordPolynomial K fun _ : AuxVar2 r × Fin d => m + 1) :=
   null (κ := Fin 7 × Fin d) (φ := Unit) p K (m + 1) k
     (fun x => aeval (fun y => wittVariables p (fun _ : AuxVar2 r × Fin d => m + 1) K (y, x.2)) (rel r x.1)) (fun x => τ x.1) γ
-    fun j _ => (∏ i, wittFrobeniusSubstitution p _ K (X (sum_product_of_injective_placement r j, i))) ^ g j
+    fun j _ => (∏ i, wittFrobeniusSubstitution p _ K (X (energyAtZeroOrC r j, i))) ^ g j
 
 def nullMembershipStatement : Prop :=
   ∀ s l m κ d r k : ℕ, LocalCertificate s l m κ → 1 ≤ d → 2 ≤ r → 2 * s + 1 ≤ l → requiredDegree d r s l m κ ≤ k →

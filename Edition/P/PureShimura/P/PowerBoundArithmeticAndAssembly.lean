@@ -19,7 +19,7 @@ open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticA
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
-open Siegel2 (siegelProof bound_of_combined_polynomial_families)
+open Siegel2 (siegelProof thetaConstantAtLevel)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {κ κ' : Type} {β β' : ℝ}
 theorem exists_exponent_eq {f : ℕ → ℕ} {e : ℕ} (h : ∀ W, 2 ≤ W → f W ≤ W ^ e) : ∃ a, a = e ∧ ∀ W, 2 ≤ W → f W ≤ W ^ a := ⟨e, rfl, h⟩
 theorem add_le_pow_succ_sum {W x y i j : ℕ} (w : 2 ≤ W) (a : x ≤ W ^ i) (b : y ≤ W ^ j) : x + y ≤ W ^ (i + j + 1) := by

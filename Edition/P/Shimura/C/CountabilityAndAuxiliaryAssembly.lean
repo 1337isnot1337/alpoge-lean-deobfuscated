@@ -44,7 +44,7 @@ theorem eventual_domain_and_chart_bounds (a : OptimalSubvarietyInputs) (x : LieA
     (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (a.b.stabilizer2 g)))) fun M m0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, w0, rel⟩, ⟨as, atlas⟩, ⟨c, hCProp, hWeightedBound⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b V hV => by
   obtain ⟨𝒟⟩ := mu r ⊥ fun S u => by rw [show S = 0 from u]; exact isSymm_zero
   obtain ⟨⟨hLimit, hWeightedMonomial⟩, q, -⟩ := quadratic_limit_of_bounded_defect r _ 𝒟 h3 B κ θ 𝒯 b
-  have hFixedPoints : ∀ p ∈ B.X r, ∀ z ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g ⊥, ⊥) p, z = p := fun p hp z v => by
+  have hFixedPoints : ∀ p ∈ B.X r, ∀ z ∈ pairedLocus (MixedShimura2.modular_uniform_below_budget g ⊥, ⊥) p, z = p := fun p hp z v => by
     obtain ⟨v1, v2⟩ := (mem_vertical_locus_iff a heights_statement_holds 𝒟.symm hp).1 v
     obtain ⟨S, s1, s2⟩ := (((a.l.hMatrixInput g r).2.2 _ hp.1).2.2.2.2.2 _ 𝒟.symm).2.2.2.le v1
     exact Prod.ext (by rw [s2, show S = 0 by simpa [MixedShimura2.baseChangeSubmodule] using s1]; simp [MixedShimura2.idempotent_combination_mul]) v2
@@ -63,7 +63,7 @@ theorem eventual_domain_and_chart_bounds (a : OptimalSubvarietyInputs) (x : LieA
   have : Countable (Siegel2.Lie (g + r)) := (LieSubalgebra.toSubmodule_injective).countable
   obtain ⟨-, -, 𝓗, hH, -, -, co, -⟩ := a.hMax2 g r
   refine finitely_many_optimal_families a.G.f.hAdjointPairs a.G.f.hAnticommutators a.G.f.hFieldInput a.G.f.hNSucc a.G.f.hScaleSum flow_dimension_from_factorization (pl := blockPeriod) (π := blockPeriod (0, B.D.y₀)) (ε := fromBlocks 1 0 0 0) (mU := mU)
-    (uniformAuxiliaryCoordinateData := uniformAuxiliaryCoordinateData M ⊥) (TorsionMatrixCompatibility := TorsionMatrixCompatibility) (ws := scheme_bound_of_auxiliary_inputs) (relfinrank_bounds_of_orbit_card := relfinrank_bounds_of_orbit_card M) (Ω := G.interp.X) (pt := G.point2) hWeightedMonomial
+    (uniformAuxiliaryCoordinateData := uniformAuxiliaryCoordinateData M ⊥) (TorsionMatrixCompatibility := TorsionMatrixCompatibility) (ws := pairedLocus) (relfinrank_bounds_of_orbit_card := levelOrbit M) (Ω := G.interp.X) (pt := G.point2) hWeightedMonomial
     (fun S => exists₂_congr fun l z => and_congr_right fun _ => and_iff_right (bottom_generated_lie_le a _)) hWidthBound hGeodesicDist
     (fun l z n => hU l z n ▸ al r _ 𝒟 h3 B κ θ 𝒯 b l z n) (rel r _ 𝒟 h3 B κ θ 𝒯 b)
     ⟨_, fun p hp => ⟨((l1 g r B).1 ⊥ 𝒟.symm p hp).2.1, ?_⟩⟩ (fun _ _ => mem_orbit_hull) (fun l p => (Set.countable_range

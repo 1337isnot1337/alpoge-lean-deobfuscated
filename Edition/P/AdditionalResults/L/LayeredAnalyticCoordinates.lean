@@ -51,7 +51,7 @@ variable [IsDomain EntrywiseAnalyticAt] {n : ℕ} {k : IntermediateField ℚ ℂ
 set_option maxHeartbeats 800000 in
 theorem ramanujan_system_of_derivation (z : Fin n → EntrywiseAnalyticAt) (hMapAux4 : ∀ i s, 0 < ((z i : OpenUnitInterval → ℂ) s).im) (charVals : Fin n → Fin 4 → ℂ)
     (D_one_pos : Derivation ℂ (FractionRing EntrywiseAnalyticAt) (FractionRing EntrywiseAnalyticAt))
-    (hD0 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = ModularFiniteness.Z.det_eq_sum_vandermonde_div f ∧
+    (hD0 : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = ModularFiniteness.Z.intervalDeriv f ∧
       D_one_pos (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) f) = algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) g)
     {E : IntermediateField k (FractionRing EntrywiseAnalyticAt)} (φ : E →ₐ[k] ℂ) (D : Derivation k ℂ ℂ) (y' l' : LayeredIndex n → E)
     (hy1 : ∀ j, (y' j : FractionRing EntrywiseAnalyticAt) = generatorFamily2 z hMapAux4 charVals j)

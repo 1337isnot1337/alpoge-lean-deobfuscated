@@ -46,7 +46,7 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
   obtain ⟨Λ, -, hPowLe10⟩ := exists_level_four_parametrization s
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   obtain ⟨q, hq⟩ := h.conjugate_compatible (fun z _ => k z) (P a')
-  have n0 : ∀ b, (fun i => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω b i)) ≠ 0 := (addition_law_map_complex_aut (level_four_addition_law s) σ).ne
+  have n0 : ∀ b, (fun i => σ (scaledTranslatedThetaChar 4 Ω b i)) ≠ 0 := (addition_law_map_complex_aut (level_four_addition_law s) σ).ne
   have key : ∀ i l, q (P a') i * thetaLevel 4 Ω (P a') l = q (P a') l * thetaLevel 4 Ω (P a') i := fun i l => by
     have c1 := fun i l => ((continuousAt_pi.1 hq.self_of_nhds.1.continuousAt i).mul
       (continuousAt_pi.1 (hPowLe10.diff (P a')).continuousAt l)).comp P.continuous.continuousAt
@@ -57,7 +57,7 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
     obtain ⟨n, n1, hnSpec⟩ := RationalLattice.exists_int_matrix_multiple b
     obtain ⟨d, hd⟩ := w _ _ (map_torsion_eq_of_fixes_algebraics k (h.tor n1 (nsmul_cast_mem_lattice_iff.2 hnSpec))) (by rw [hP])
     have d0 : d ≠ 0 := fun z => n0 _ (by rw [hd, z, zero_smul])
-    have v : ∀ i, mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor b) i = c * e (levelThetaCoord 4 ε θ b i) := fun i => by
+    have v : ∀ i, scaledTranslatedThetaChar 4 Ω (withTensor b) i = c * e (levelThetaCoord 4 ε θ b i) := fun i => by
       rw [← LevelFourTheta.rational_theta_coords_eq_complex, Torsion5.levelThetaCoord, Torsion5.levelThetaCoord, map_mul, m.ex, m.exceptionRateNNReal, mul_left_comm]
     have v' := s.shifted_eq_exp_smul 4 (withTensor b)
     generalize hx : ex _ = x at v'

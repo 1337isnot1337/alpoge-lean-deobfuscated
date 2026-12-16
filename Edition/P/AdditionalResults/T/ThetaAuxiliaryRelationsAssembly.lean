@@ -36,7 +36,7 @@ private lemma quadraticForm_smul (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (
 
 omit [DecidableEq ι] in
 private lemma shifted_theta_eq_root_mul (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) {N : ℕ} (hN : 0 < N) (a b : ι → ℤ) :
-    ∃ ζ : ℂ, ζ ^ (2 * N ^ 2) = 1 ∧ shift_invariant_of_le E (survives N a) θ (survives N b) = ζ * θ (survives N (a + b)) := by
+    ∃ ζ : ℂ, ζ ^ (2 * N ^ 2) = 1 ∧ twistedTranslate E (survives N a) θ (survives N b) = ζ * θ (survives N (a + b)) := by
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have hfr : ∀ c : ι → ℤ, survives N c = (1 / (N : ℝ)) • augmentedCoords c := by
     intro c; funext i; simp only [survives, augmentedCoords, Pi.smul_apply, smul_eq_mul]; ring
@@ -49,7 +49,7 @@ private lemma shifted_theta_eq_root_mul (E : Matrix ι ι ℤ) (θ : (ι → ℝ
   refine ⟨hIdem4 (logDeriv2 E (survives N a) (survives N b) / 2), ?_, ?_⟩
   · rw [expTwoPiI_pow, hom, show ((2 * N ^ 2 : ℕ) : ℝ) * ((1 / (N : ℝ)) ^ 2 * ((a ⬝ᵥ E *ᵥ b : ℤ) : ℝ) / 2) =
       ((a ⬝ᵥ E *ᵥ b : ℤ) : ℝ) by push_cast; field_simp, expTwoPiI_intCast]
-  · rw [shift_invariant_of_le, add_comm (survives N b)]
+  · rw [twistedTranslate, add_comm (survives N b)]
     congr 2
     funext i
     simp only [survives, Pi.add_apply]
@@ -58,14 +58,14 @@ private lemma shifted_theta_eq_root_mul (E : Matrix ι ι ℤ) (θ : (ι → ℝ
 
 omit [DecidableEq ι] in
 private lemma norm_shifted_theta_le {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ} {k : IntermediateField ℚ ℂ} {η : ℝ}
-    (hD : IntegralBoundedRelation k θ η) (y x : ι → ℝ) : ‖shift_invariant_of_le E y θ x‖ ≤ Real.exp η := by
-  rw [shift_invariant_of_le, norm_mul, norm_expTwoPiI2, one_mul]
+    (hD : IntegralBoundedRelation k θ η) (y x : ι → ℝ) : ‖twistedTranslate E y θ x‖ ≤ Real.exp η := by
+  rw [twistedTranslate, norm_mul, norm_expTwoPiI2, one_mul]
   exact hD.sup _
 
 omit [DecidableEq ι] in
 private lemma isIntegral_shifted_theta {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ} {k : IntermediateField ℚ ℂ}
     {η : ℝ} (hD : IntegralBoundedRelation k θ η) {N : ℕ} (hN : 0 < N) (a b : ι → ℤ) :
-    IsIntegral ℤ (shift_invariant_of_le E (survives N a) θ (survives N b)) := by
+    IsIntegral ℤ (twistedTranslate E (survives N a) θ (survives N b)) := by
   obtain ⟨ζ, hζ, he⟩ := shifted_theta_eq_root_mul E θ hN a b
   rw [he]
   refine IsIntegral.mul (IsIntegral.of_pow (n := 2 * N ^ 2) (by positivity) ?_) (hD.int N _ hN)
@@ -75,7 +75,7 @@ private lemma isIntegral_shifted_theta {E : Matrix ι ι ℤ} {θ : (ι → ℝ)
 omit [DecidableEq ι] in
 private lemma norm_galois_shifted_theta_le {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ} {k : IntermediateField ℚ ℂ}
     {η : ℝ} (hD : IntegralBoundedRelation k θ η) {N : ℕ} (hN : 0 < N) (σ : ℂ ≃+* ℂ) (a b : ι → ℤ) :
-    ‖σ (shift_invariant_of_le E (survives N a) θ (survives N b))‖ ≤ Real.exp η := by
+    ‖σ (twistedTranslate E (survives N a) θ (survives N b))‖ ≤ Real.exp η := by
   obtain ⟨ζ, hζ, he⟩ := shifted_theta_eq_root_mul E θ hN a b
   have h1 : ‖σ ζ‖ = 1 :=
     Complex.norm_eq_one_of_pow_eq_one (by rw [← map_pow, hζ, map_one]) (by positivity)
@@ -98,21 +98,21 @@ private lemma finrank_le_mul_card_of_fixing (k K : IntermediateField ℚ ℂ) [F
 private lemma norm_combination_interpolation_le (hA1 : FirstAuxIndex) (hGradient : hHost) {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ}
     {θ : (ι → ℝ) → ℂ} {k : IntermediateField ℚ ℂ} {η : ℝ} (hFamily29 : thetaChar E J θ) (hD : IntegralBoundedRelation k θ η)
     {r : ℕ} (Y : Fin r → ι → ℝ) (ξ : Fin r → ℂ) (p w : ι → ℝ) (hw : 0 < normSq2 E J w)
-    (h0 : ∀ j : ℤ, ∑ i, ξ i * shift_invariant_of_le E (Y i) θ (p + (j : ℝ) • w) = 0) (t : ℝ) :
-    ‖∑ i, ξ i * shift_invariant_of_le E (Y i) θ (p + t • w)‖ ≤
+    (h0 : ∀ j : ℤ, ∑ i, ξ i * twistedTranslate E (Y i) θ (p + (j : ℝ) • w) = 0) (t : ℝ) :
+    ‖∑ i, ξ i * twistedTranslate E (Y i) θ (p + t • w)‖ ≤
       3 * Real.exp (-1 / (90 * normSq2 E J w)) * (Real.exp η * ∑ i, ‖ξ i‖) := by
   obtain ⟨-, hA1Mid, hsum⟩ := hA1 ι E J
-  have hf : IsHolomorphicAtIdentity E J fun x => ∑ i, ξ i * shift_invariant_of_le E (Y i) θ x :=
-    hsum r ξ (fun i => shift_invariant_of_le E (Y i) θ) fun i => hA1Mid (Y i) θ hFamily29.holomorphic
-  have hβ : ∀ x, ‖∑ i, ξ i * shift_invariant_of_le E (Y i) θ x‖ ≤ Real.exp η * ∑ i, ‖ξ i‖ := by
+  have hf : IsHolomorphicAtIdentity E J fun x => ∑ i, ξ i * twistedTranslate E (Y i) θ x :=
+    hsum r ξ (fun i => twistedTranslate E (Y i) θ) fun i => hA1Mid (Y i) θ hFamily29.holomorphic
+  have hβ : ∀ x, ‖∑ i, ξ i * twistedTranslate E (Y i) θ x‖ ≤ Real.exp η * ∑ i, ‖ξ i‖ := by
     intro x
-    calc ‖∑ i, ξ i * shift_invariant_of_le E (Y i) θ x‖ ≤ ∑ i, ‖ξ i * shift_invariant_of_le E (Y i) θ x‖ := norm_sum_le _ _
+    calc ‖∑ i, ξ i * twistedTranslate E (Y i) θ x‖ ≤ ∑ i, ‖ξ i * twistedTranslate E (Y i) θ x‖ := norm_sum_le _ _
       _ ≤ ∑ i, ‖ξ i‖ * Real.exp η := Finset.sum_le_sum fun i _ => by
         rw [norm_mul]; exact mul_le_mul_of_nonneg_left (norm_shifted_theta_le hD _ _) (norm_nonneg _)
       _ = Real.exp η * ∑ i, ‖ξ i‖ := by rw [Finset.mul_sum]; simp_rw [mul_comm]
-  calc ‖∑ i, ξ i * shift_invariant_of_le E (Y i) θ (p + t • w)‖
+  calc ‖∑ i, ξ i * twistedTranslate E (Y i) θ (p + t • w)‖
       ≤ 3 * (Real.exp η * ∑ i, ‖ξ i‖) * Real.exp (-1 / (90 * normSq2 E J w)) :=
-        hGradient ι E J (fun x => ∑ i, ξ i * shift_invariant_of_le E (Y i) θ x) _ p w hf hβ hw h0 t
+        hGradient ι E J (fun x => ∑ i, ξ i * twistedTranslate E (Y i) θ x) _ p w hf hβ hw h0 t
     _ = _ := by ring
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -174,12 +174,12 @@ theorem algebraic_integer_galois_of_inputs : FirstAuxIndex → hHost → Vanishi
   let S₀ : AddSubgroup (ι → ZMod (2 * N ^ 2)) := L.map exists_level_reduction_cover
   let w : ι → ZMod (2 * N ^ 2) := reduce2 N ((2 * N') • ω)
   let Φ : (ι → ZMod (2 * N ^ 2)) → (ι → ZMod (2 * N ^ 2)) → K := fun a b => ⟨constrainedValue E θ N a b, hThetaMemK a b⟩
-  have hΦ : ∀ a c : ι → ℤ, (Φ (reduce2 N a) (reduce2 N c) : ℂ) = shift_invariant_of_le E (survives N a) θ (survives N c) :=
+  have hΦ : ∀ a c : ι → ℤ, (Φ (reduce2 N a) (reduce2 N c) : ℂ) = twistedTranslate E (survives N a) θ (survives N c) :=
     fun a c => hMulVecFst N hN a c
   choose b hb using fun i => hMulVecRest L N' (y i) hN' hL (hy i)
   let y' : Fin (2 * M ^ Fintype.card ι + 1) → ι → ZMod (2 * N ^ 2) :=
     fun i => reduce2 N ((2 ^ (n + 1) * M) • b i)
-  have hy' : ∀ i c, (Φ (y' i) (reduce2 N c) : ℂ) = shift_invariant_of_le E (y i) θ (survives N c) := by
+  have hy' : ∀ i c, (Φ (y' i) (reduce2 N c) : ℂ) = twistedTranslate E (y i) θ (survives N c) := by
     intro i c
     rw [hΦ, hb i]
     congr 1
@@ -224,11 +224,11 @@ theorem algebraic_integer_galois_of_inputs : FirstAuxIndex → hHost → Vanishi
         ‖∑ i, ξ i * Φ (a i) (q + j • w)‖ ≤ ε * (Real.exp η * ∑ i, ‖ξ i‖) := by
     intro a ξ q j h
     have key : ∀ c : ι → ℤ, ∑ i, ξ i * (Φ (a i) (q + reduce2 N c) : ℂ) =
-        ∑ i, ξ i * shift_invariant_of_le E (survives N fun l => ((a i l).val : ℤ)) θ (survives N ((fun l => ((q l).val : ℤ)) + c)) := by
+        ∑ i, ξ i * twistedTranslate E (survives N fun l => ((a i l).val : ℤ)) θ (survives N ((fun l => ((q l).val : ℤ)) + c)) := by
       intro c
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [← hΦ, decomp_add, decomp_val_eq, decomp_val_eq]
-    have h0 : ∀ j' : ℤ, ∑ i, ξ i * shift_invariant_of_le E (survives N fun l => ((a i l).val : ℤ)) θ
+    have h0 : ∀ j' : ℤ, ∑ i, ξ i * twistedTranslate E (survives N fun l => ((a i l).val : ℤ)) θ
         (survives N (fun l => ((q l).val : ℤ)) + (j' : ℝ) • ω') = 0 := by
       intro j'
       have := h (reduce2 N (m • (j' • ω))) ⟨j' • ω, zsmul_mem hω j', rfl⟩

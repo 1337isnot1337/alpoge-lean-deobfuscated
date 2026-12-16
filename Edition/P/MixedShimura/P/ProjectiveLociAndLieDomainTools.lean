@@ -47,17 +47,17 @@ theorem eq_zero_iff_of_proportional {A κ : Type} {θ : A → κ → ℂ} {K : S
   obtain ⟨s, hs, e⟩ := h
   simp only [e, toFiltration_smul2 hP, mul_eq_zero, pow_eq_zero_iff', hs, false_and, false_or]
 theorem locus_eq_of_proportional {A κ : Type} {X : Set A} {θ : A → κ → ℂ} (K : Set ℂ) {a b : A} (h : NonzeroScalarProportional (θ a) (θ b)) :
-    F.compare_of_coordinate_dependence X θ K b = F.compare_of_coordinate_dependence X θ K a := by
+    F.pointClosureOver X θ K b = F.pointClosureOver X θ K a := by
   ext t
   exact and_congr_right fun _ => forall₂_congr fun f hf => by rw [eq_zero_iff_of_proportional hf h]
-theorem mem_own_locus {A κ : Type} {X : Set A} (θ : A → κ → ℂ) (K : Set ℂ) {a : A} (h : a ∈ X) : a ∈ F.compare_of_coordinate_dependence X θ K a :=
+theorem mem_own_locus {A κ : Type} {X : Set A} (θ : A → κ → ℂ) (K : Set ℂ) {a : A} (h : a ∈ X) : a ∈ F.pointClosureOver X θ K a :=
   ⟨h, fun _ _ h => h⟩
 theorem locus_closed {A κ : Type} (X : Set A) (θ : A → κ → ℂ) (K : Set ℂ) (a : A) :
-    F.Closed2 X (F.formsOver θ K) (F.compare_of_coordinate_dependence X θ K a) :=
+    F.Closed2 X (F.formsOver θ K) (F.pointClosureOver X θ K a) :=
   ⟨{f ∈ F.formsOver θ K | f a = 0}, fun _ h => h.1, by
     ext t; exact and_congr_right fun _ => ⟨fun h f hf => h f hf.1 hf.2, fun h f hf h0 => h f ⟨hf, h0⟩⟩⟩
 theorem point_closure_subset_of_mem_closed {A κ : Type} {X : Set A} {θ : A → κ → ℂ} {K : Set ℂ} {a : A} {V : Set A}
-    (hV : F.Closed2 X (F.formsOver θ K) V) (h : a ∈ V) : F.compare_of_coordinate_dependence X θ K a ⊆ V := by
+    (hV : F.Closed2 X (F.formsOver θ K) V) (h : a ∈ V) : F.pointClosureOver X θ K a ⊆ V := by
   obtain ⟨T, hT, rfl⟩ := hV
   exact fun t ht => ⟨ht.1, fun f hf => ht.2 f (hT hf) (h.2 f hf)⟩
 theorem homogeneous_forms_mono {A κ : Type} (θ : A → κ → ℂ) {K K' : Set ℂ} (h : K ⊆ K') : F.formsOver θ K ⊆ F.formsOver θ K' :=
@@ -145,7 +145,7 @@ theorem exists_homogenization_over {κ : Type} {K : Subfield ℂ} {P : MvPolynom
     rw [← e] at e2
     rw [map_mul, map_pow, eval_X, e2, ← mul_assoc, ← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk))]
 theorem ratio_rank_le_of_mem_locus (hR : hLambdaR) {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ} {K : Subfield ℂ} {a b : A}
-    (ha : θ a ≠ 0) (h : a ∈ F.compare_of_coordinate_dependence X θ K b) : growthRate K (θ a) ≤ growthRate K (θ b) := by
+    (ha : θ a ≠ 0) (h : a ∈ F.pointClosureOver X θ K b) : growthRate K (θ a) ≤ growthRate K (θ b) := by
   obtain ⟨c₀, hc⟩ := Function.ne_iff.1 ha
   have hb : θ b c₀ ≠ 0 := fun h0 => hc (by
     simpa using h.2 _ ⟨1, MvPolynomial.X c₀, isHomogeneous_X _ _, over_X K c₀, rfl⟩ (by simpa using h0))
@@ -182,11 +182,11 @@ theorem ratio_rank_le_of_dependence (hR : hLambdaR) {κ κ' : Type} [Fintype κ]
 theorem complex_lie_span_mono {G : ℕ} {𝔩 liePrime : Lie G} (h : 𝔩 ≤ liePrime) : degreeBlock 𝔩 ≤ degreeBlock liePrime := Submodule.span_mono (Set.image_mono h)
 theorem locus_dim_mono {G : ℕ} {𝔩 liePrime : Lie G} (h : 𝔩 ≤ liePrime) (T : CoordinateFamily G) : hFinMod 𝔩 T ≤ hFinMod liePrime T :=
   Submodule.finrank_mono (Submodule.span_mono (Set.image_mono h))
-theorem locus_mono {𝔩 liePrime : Lie (g + r)} (h : 𝔩 ≤ liePrime) (T : CoordinateFamily (g + r)) : scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ scheme_bound_of_auxiliary_inputs liePrime T := fun _ a => ⟨a.1, complex_lie_span_mono h a.2⟩
-theorem mem_own_lie_domain (𝔩 : Lie (g + r)) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : T ∈ scheme_bound_of_auxiliary_inputs 𝔩 T := ⟨h, by simp⟩
-theorem IsAdmissibleExtension.mem_lie_domain_iff_admissible {𝔥 : Lie (g + r)} {T₀ T : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔥 T₀) : T ∈ scheme_bound_of_auxiliary_inputs 𝔥 T₀ ↔ IsAdmissibleExtension 𝔥 T :=
+theorem locus_mono {𝔩 liePrime : Lie (g + r)} (h : 𝔩 ≤ liePrime) (T : CoordinateFamily (g + r)) : lieLocus 𝔩 T ⊆ lieLocus liePrime T := fun _ a => ⟨a.1, complex_lie_span_mono h a.2⟩
+theorem mem_own_lie_domain (𝔩 : Lie (g + r)) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : T ∈ lieLocus 𝔩 T := ⟨h, by simp⟩
+theorem IsAdmissibleExtension.mem_lie_domain_iff_admissible {𝔥 : Lie (g + r)} {T₀ T : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔥 T₀) : T ∈ lieLocus 𝔥 T₀ ↔ IsAdmissibleExtension 𝔥 T :=
   ⟨fun a => ⟨a.1, h.2.1, by simpa using (degreeBlock 𝔥).add_mem a.2 h.2.2⟩, fun a => ⟨a.1, (degreeBlock 𝔥).sub_mem a.2.2 h.2.2⟩⟩
-theorem IsAdmissibleExtension.lie_domain_eq_of_admissible {𝔥 : Lie (g + r)} {T₀ T : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔥 T₀) (h' : IsAdmissibleExtension 𝔥 T) : scheme_bound_of_auxiliary_inputs 𝔥 T = scheme_bound_of_auxiliary_inputs 𝔥 T₀ := by
+theorem IsAdmissibleExtension.lie_domain_eq_of_admissible {𝔥 : Lie (g + r)} {T₀ T : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔥 T₀) (h' : IsAdmissibleExtension 𝔥 T) : lieLocus 𝔥 T = lieLocus 𝔥 T₀ := by
   ext x; rw [h.mem_lie_domain_iff_admissible, h'.mem_lie_domain_iff_admissible]
 theorem IsAdmissibleExtension.up {𝔥 hPrime7 : Lie (g + r)} {T : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔥 T) (hl : 𝔥 ≤ hPrime7) (hp : ∀ A ∈ hPrime7, IsParabolicInfinitesimal A) : IsAdmissibleExtension hPrime7 T :=
   ⟨h.1, hp, complex_lie_span_mono hl h.2.2⟩
@@ -195,9 +195,9 @@ theorem arithmeticAction_one_apply {G : ℕ} (T : CoordinateFamily G) : act2 (1 
     rw [fromBlocks_one]; exact Matrix.map_one _ Int.cast_zero Int.cast_one
   simp only [act2, den, this, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁, toBlocks_fromBlocks₂₂]
   simp
-theorem mem_orbit_hull {G : ℕ} (Γ : Subgroup (SubFamily G)) {X : Set (CoordinateFamily G)} {T : CoordinateFamily G} (h : T ∈ X) : T ∈ relfinrank_bounds_of_orbit_card Γ X :=
+theorem mem_orbit_hull {G : ℕ} (Γ : Subgroup (SubFamily G)) {X : Set (CoordinateFamily G)} {T : CoordinateFamily G} (h : T ∈ X) : T ∈ orbitSet Γ X :=
   ⟨1, Γ.one_mem, T, h, (arithmeticAction_one_apply T).symm⟩
-theorem orbit_hull_mono {G : ℕ} (Γ : Subgroup (SubFamily G)) {X Y : Set (CoordinateFamily G)} (h : X ⊆ Y) : relfinrank_bounds_of_orbit_card Γ X ⊆ relfinrank_bounds_of_orbit_card Γ Y :=
+theorem orbit_hull_mono {G : ℕ} (Γ : Subgroup (SubFamily G)) {X Y : Set (CoordinateFamily G)} (h : X ⊆ Y) : orbitSet Γ X ⊆ orbitSet Γ Y :=
   fun _ ⟨γ, a, T, b, c⟩ => ⟨γ, a, T, h b, c⟩
 theorem budget_mono2 {𝔩 : Lie (g + r)} {N N' : ℕ} (h : SizeAtMost2 𝔩 N) (hN : N ≤ N') : SizeAtMost2 𝔩 N' :=
   let ⟨γ, a, b⟩ := h

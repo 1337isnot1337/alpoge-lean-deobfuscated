@@ -22,7 +22,7 @@ variable (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z �
 include c E
 theorem complementDigitSum.curve_point_gives_solution [Fintype σ] (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (S : depth4 M w z wt u ι) (hd : DegreeBound4 D.X wt u (domainComplexDimension D) Y)
     (w0 : ∀ o, 0 < wt o) {lam : ℂ} (relativeMass : lam ≠ 0) (G : (Fin (domainComplexDimension D + 1) → Fin r → ℂ) → MvPolynomial σ ℂ)
-    (hG : ∀ A, IsWeightedHomogeneous wt (G A) (w * (domainComplexDimension D + 1) + 1) ∧ ∀ y ∈ D.X, eval (u y) (G A) = lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w)
+    (hG : ∀ A, IsWeightedHomogeneous wt (G A) (w * (domainComplexDimension D + 1) + 1) ∧ ∀ y ∈ D.X, eval (u y) (G A) = lam * directionalJetDet D β (linearCoordinates z A) y ^ w)
     (N : ℕ) (hN : ∑ o, Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * (w * (domainComplexDimension D + 1) + 1)) * wt o < N)
     (hm : w * (domainComplexDimension D + 1) + 1 ≤ N) (hy : y ∈ D.X) : ∃ q : MvPolynomial (Fin (domainComplexDimension D + 1) × Fin r) ℂ, q ≠ 0 ∧
       q.totalDegree ≤ Y * (N + 1) ^ domainComplexDimension D * (w * (domainComplexDimension D + 1) + 2) ∧ ∀ A : Fin (domainComplexDimension D + 1) → Fin r → ℂ, eval A.uncurry q ≠ 0 →
@@ -52,7 +52,7 @@ theorem complementDigitSum.curve_point_gives_solution [Fintype σ] (bs : ThetaBa
   obtain ⟨q, hQLe19, complement_mul_add, hqSpec⟩ := exists_finite_valuation_conditions hd g _ hg (w * (domainComplexDimension D + 1) + 2) (fun x hx o => by
     cases o with
     | none =>
-      refine ⟨C lam * (∑ J : Fin (domainComplexDimension D + 1) → Fin r, C (local_constancy_of_analytic_ring D β (fun x => z x ∘ J) x) * ∏ j, X (j, J j)) ^ w,
+      refine ⟨C lam * (∑ J : Fin (domainComplexDimension D + 1) → Fin r, C (directionalJetDet D β (fun x => z x ∘ J) x) * ∏ j, X (j, J j)) ^ w,
         (((IsHomogeneous.sum _ _ (∑ _j : Fin (domainComplexDimension D + 1), 1) fun J _ => (IsHomogeneous.prod _ _ _ fun j _ =>
           isHomogeneous_X ℂ _).C_mul _).pow w).C_mul _).totalDegree_le.trans (by simp [mul_comm]), fun a => ?_⟩
       rw [show eval (u x) (g a none) = _ from (hG _).2 x hx, c.wronskian_linear_combination (fun i => (E.coordForm i).1.1) _ hx]
@@ -88,15 +88,15 @@ theorem complementDigitSum.scale_ne_zero_of_mem {A : Fin (domainComplexDimension
   obtain ⟨a, ha⟩ := Ideal.mem_span_range_iff_exists_fun.1 (h1.scale2 one_pos _ _ ((h2 _ H h1.hom).2 dvd_rfl y hy))
   rw [e, eval_X] at ha
   exact eq_zero_of_pow_eq_zero (ha.symm.trans (by simp))
-def derivation_div_self_sub {R : Type} [Semiring R] (e : ℕ) (Y : R) : R :=
+def heightParameterBound {R : Type} [Semiring R] (e : ℕ) (Y : R) : R :=
   Y * ((Y + Y * Y) * (Y * (e + 1) ^ e * (Y * (e + 1) ^ e * Y)) + Y + 1) ^ e * (Y + 1)
 set_option maxHeartbeats 800000 in
 theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) {lam : ℂ} (relativeMass : lam ≠ 0) (hScaleLe25 : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y)
     (y2 : w * (domainComplexDimension D + 1) + 1 ≤ Y) (hRankLe9 : r ≤ Y) (hNestedBoundLe : Δ * M ^ D.n ^ 2 * (w * (w * (domainComplexDimension D + 1) + 1) + 1) ^ domainComplexDimension D ≤ Y)
-    (Ξ : Finset (Vec2 D.n ℝ)) (hSubset37 : ↑Ξ ⊆ D.X) : ∃ A : Fin (domainComplexDimension D + 1) → Fin r → ℕ, (∀ j i, A j i ≤ (Ξ.card + 1) * derivation_div_self_sub (domainComplexDimension D) Y) ∧
+    (Ξ : Finset (Vec2 D.n ℝ)) (hSubset37 : ↑Ξ ⊆ D.X) : ∃ A : Fin (domainComplexDimension D + 1) → Fin r → ℕ, (∀ j i, A j i ≤ (Ξ.card + 1) * heightParameterBound (domainComplexDimension D) Y) ∧
       IntegralOverCoordinates z (fun j i => A j i) ∧ ∃ n ≤ Y * (domainComplexDimension D + 1) ^ domainComplexDimension D, ∃ H, polynomialGrowthLiftSubring (w * (domainComplexDimension D + 1) + 1) n H ∧
       (∀ j F, IsWeightedHomogeneous (optionWeights (w * (domainComplexDimension D + 1) + 1)) F j → ((∀ y ∈ D.X, eval (fun o : Option _ =>
-        o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z fun j i => A j i) y ^ w) (linearCoordinates z (fun j i => A j i) y)) F = 0) ↔ H ∣ F)) ∧
+        o.elim (lam * directionalJetDet D β (linearCoordinates z fun j i => A j i) y ^ w) (linearCoordinates z (fun j i => A j i) y)) F = 0) ↔ H ∣ F)) ∧
       ∀ y ∈ Ξ, eval (fun o : Option _ => o.elim 0 (linearCoordinates z (fun j i => A j i) y)) H ≠ 0 := by
   obtain ⟨ρ, r1, x, x1, hxSpec⟩ := right_independent_of_basis_change E (w * (w * (domainComplexDimension D + 1) + 1))
   have S : depth4 M w z (Sum.elim 1 fun _ => w * (domainComplexDimension D + 1) + 1) (fun y => Sum.elim (z y) (x y)) .inl :=
@@ -104,11 +104,11 @@ theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBa
   have hd := indexWeight E E.pos.2.1 E.pos.2.2.2.1 S.coordForm hScaleLe25
   choose a ha using fun A => hxSpec _ (homogeneous_const_mul lam (homogeneous_pow3 (wronskian_combination_homogeneous pr E c.bs A) w))
   have hG : ∀ A, IsWeightedHomogeneous (Sum.elim 1 fun _ => w * (domainComplexDimension D + 1) + 1) (linearForm12 (Sum.inr : _ → Fin r ⊕ _) (a A))
-      (w * (domainComplexDimension D + 1) + 1) ∧ ∀ y ∈ D.X, eval (Sum.elim (z y) (x y)) (linearForm12 .inr (a A)) = lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w := fun A =>
+      (w * (domainComplexDimension D + 1) + 1) ∧ ∀ y ∈ D.X, eval (Sum.elim (z y) (x y)) (linearForm12 .inr (a A)) = lam * directionalJetDet D β (linearCoordinates z A) y ^ w := fun A =>
     ⟨IsWeightedHomogeneous.sum _ _ _ fun i _ => (isWeightedHomogeneous_X ℂ _ (Sum.inr i)).C_mul _,
       fun y hy => (eval_linearCombo _ _).trans (ha A y hy).symm⟩
   generalize hn : Y * (domainComplexDimension D + 1) ^ domainComplexDimension D = n₀
-  have e1 : derivation_div_self_sub (domainComplexDimension D) Y = Y * ((Y + Y * Y) * (n₀ * (n₀ * Y)) + Y + 1) ^ domainComplexDimension D * (Y + 1) := by rw [← hn]; rfl
+  have e1 : heightParameterBound (domainComplexDimension D) Y = Y * ((Y + Y * Y) * (n₀ * (n₀ * Y)) + Y + 1) ^ domainComplexDimension D * (Y + 1) := by rw [← hn]; rfl
   have hYPos : 0 < Y := by omega
   choose! q q0 hQLe19 complement_mul_add using fun y hy => c.curve_point_gives_solution E bs down2 pr sd S hd (fun o => by cases o <;> simp) relativeMass _ hG
     ((Y + Y * Y) * (n₀ * (n₀ * Y)) + Y) (by
@@ -137,14 +137,14 @@ theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBa
     have h4 := complement_mul_add y hy' (fun j i => (A (j, i) : ℂ)) (a2.1 y hy) v v1 hRowEq5 v2
     have h5 := c.scale_ne_zero_of_mem E bounds_pull hy'
     exact h5 (funext fun j => (hRowEq5 j).symm.trans (Finset.sum_eq_zero fun i _ => by rw [h4 i, mul_zero]))
-def combinedHeightBound2 (e : ℕ) (Y L B : ℝ) : ℝ := (Y + 1) * auxiliaryPowerBound e (Y * (e + 1) ^ e) Y (Y * ((e + 1) * (L + 2 * derivation_div_self_sub e Y * Y) + B)) +
-  (L + 2 * derivation_div_self_sub e Y * Y) + Y * (e + 1) ^ e * Y
+def combinedHeightBound2 (e : ℕ) (Y L B : ℝ) : ℝ := (Y + 1) * auxiliaryPowerBound e (Y * (e + 1) ^ e) Y (Y * ((e + 1) * (L + 2 * heightParameterBound e Y * Y) + B)) +
+  (L + 2 * heightParameterBound e Y * Y) + Y * (e + 1) ^ e * Y
 theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) {lam : ℂ} {Q : ℕ} {B : ℝ} (hBNonneg : 0 ≤ B)
     (hL : logBalancedWordCount D M w z β lam Q B) (hScaleLe25 : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y) (y2 : w * (domainComplexDimension D + 1) + 1 ≤ Y) (hRankLe9 : r ≤ Y)
     (hNestedBoundLe : Δ * M ^ D.n ^ 2 * (w * (w * (domainComplexDimension D + 1) + 1) + 1) ^ domainComplexDimension D ≤ Y) (hQ : Y * (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * Y) ≤ Q)
     (Ξ : Finset (Vec2 D.n ℝ)) (hSubset37 : ↑Ξ ⊆ D.X) {B' : ℝ} (hB : combinedHeightBound2 (domainComplexDimension D) Y (Real.log (1 + Ξ.card)) B ≤ B') :
     ∃ s 𝔇, GaussianRayAgreement D z Ξ B' s 𝔇 ∧ (∃ h, IsGoodSection D β M w s 𝔇 h) ∧ ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic B' d ∧
-      IntegralBoundedRelation D.X B' (w * (domainComplexDimension D + 1) + 1) (fun y => d * (lam * local_constancy_of_analytic_ring D β s y ^ w)) s := by
+      IntegralBoundedRelation D.X B' (w * (domainComplexDimension D + 1) + 1) (fun y => d * (lam * directionalJetDet D β s y ^ w)) s := by
   classical
   obtain ⟨-, relativeMass, S, s1, s2⟩ := hL
   obtain ⟨A, a1, bounds_pull, n, n1, H, h1, h2, h3⟩ := c.exists_dividing_polynomial_nonvanishing E bs down2 pr sd relativeMass hScaleLe25 y2 hRankLe9 hNestedBoundLe (insert D.y₀ Ξ)
@@ -153,9 +153,9 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
   have hwLeY : w ≤ Y := (Nat.le_mul_of_pos_right _ (by omega)).trans (Nat.le_of_succ_le y2)
   have hOneLeY : (1 : ℝ) ≤ Y := by exact_mod_cast w0.trans_le hwLeY
   have hLogNonneg56 : 0 ≤ Real.log (1 + Ξ.card) := Real.log_nonneg (by simp)
-  rw [combinedHeightBound2, show derivation_div_self_sub (domainComplexDimension D) (Y : ℝ) = (derivation_div_self_sub (domainComplexDimension D) Y : ℕ) by simp [derivation_div_self_sub], show (Y : ℝ) * (domainComplexDimension D + 1) ^ domainComplexDimension D =
+  rw [combinedHeightBound2, show heightParameterBound (domainComplexDimension D) (Y : ℝ) = (heightParameterBound (domainComplexDimension D) Y : ℕ) by simp [heightParameterBound], show (Y : ℝ) * (domainComplexDimension D + 1) ^ domainComplexDimension D =
     (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D : ℕ) by simp] at hB
-  generalize derivation_div_self_sub (domainComplexDimension D) Y = δ at a1 hB
+  generalize heightParameterBound (domainComplexDimension D) Y = δ at a1 hB
   generalize hB1 : Real.log (1 + Ξ.card) + 2 * δ * Y = B₁ at hB
   have b1 : 0 ≤ B₁ := by rw [← hB1]; positivity
   have a2 : ∀ j, ∑ i, |((A j i : ℤ) : ℝ)| ≤ Real.exp B₁ := fun j => by
@@ -175,10 +175,10 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
     exact le_trans (by linarith) (le_mul_of_one_le_left (by positivity) hOneLeY)
   set s := linearCoordinates z fun j i => (A j i : ℂ) with hs
   have fs : ∀ j, D.IsAutomorphicForm M w (s · j) := combination_homogeneous E _
-  have hHomogeneous : D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β s) := wronskian_combination_homogeneous pr E c.bs _
+  have hHomogeneous : D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (directionalJetDet D β s) := wronskian_combination_homogeneous pr E c.bs _
   have hLambdaProp := homogeneous_const_mul lam (homogeneous_pow3 hHomogeneous w)
   have scaleChain : ∀ k a, D.IsAutomorphicForm M (w * k) a → (∀ y ∈ S, ∀ l, (∀ i, IsBoundedAlgebraic B (l * z y i)) → (∀ J, IsBoundedAlgebraic B (l ^ (w * (domainComplexDimension D + 1) + 1) *
-      (lam * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w))) → IsBoundedAlgebraic B₂ (l ^ k * a y)) → Condition D.X (optionWeights k) (fun y o => o.elim (a y) (s y)) (domainComplexDimension D) Y
+      (lam * directionalJetDet D β (fun x => z x ∘ J) y ^ w))) → IsBoundedAlgebraic B₂ (l ^ k * a y)) → Condition D.X (optionWeights k) (fun y o => o.elim (a y) (s y)) (domainComplexDimension D) Y
         (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * Y) B₂ := fun k a ha h => by
     refine c.scaleChain E E.pos.2.1 w0 (fun o => ?_) s1 ((Nat.mul_le_mul_right _ hwLeY).trans hQ) (fun y hy => ?_) hScaleLe25
     · cases o
@@ -193,7 +193,7 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
   obtain ⟨d, d0, d1, d2, d3⟩ := bounded_family_equation_replacement (scaleChain _ _ hLambdaProp fun y hy l _ hEvalEq47 => by
     obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq (l ^ (w * (domainComplexDimension D + 1) + 1) * lam) w0
     have := CramerKernelSpan.pow (CramerKernelSpan.ratio_scalar_descends (B' := (domainComplexDimension D + 1 : ℕ) * B₁) Finset.univ (fun J : Fin (domainComplexDimension D + 1) → Fin r => ∏ j, (A j (J j) : ℤ))
-      (fun J => ζ * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y) (fun J _ => isBoundedAlgebraic_of_pow w0 hBNonneg (by rw [mul_pow, hζ, mul_assoc]; exact hEvalEq47 J)) (by
+      (fun J => ζ * directionalJetDet D β (fun x => z x ∘ J) y) (fun J _ => isBoundedAlgebraic_of_pow w0 hBNonneg (by rw [mul_pow, hζ, mul_assoc]; exact hEvalEq47 J)) (by
         simp only [Int.cast_prod, Finset.abs_prod]
         rw [← Fintype.piFinset_univ, ← Finset.prod_univ_sum (fun _ => Finset.univ) fun j i => |((A j i : ℤ) : ℝ)|, Real.exp_nat_mul]
         exact (Finset.prod_le_prod₀ (fun _ _ => by positivity) fun j _ => a2 j).trans (by simp))) w
@@ -249,7 +249,7 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero h1.pos.ne'
     refine ⟨_, c.bs, ⟨_, homogeneous_mul (homogeneous_const_mul (-d * lam) (homogeneous_pow3 hHomogeneous w)) (homogeneous_sum2 (k := (w + 1) * (n * ((w + 1) * (domainComplexDimension D + 1) + 1)))
       (Finset.range (n + 1))
-      (F := fun i y => eval (s y) ((optionEquivLeft ℂ _ H).coeff (i + 1)) * (lam * local_constancy_of_analytic_ring D β s y ^ (w + 1)) ^ i) fun i hi => ?_),
+      (F := fun i y => eval (s y) ((optionEquivLeft ℂ _ H).coeff (i + 1)) * (lam * directionalJetDet D β s y ^ (w + 1)) ^ i) fun i hi => ?_),
       ?_⟩, fun y hy => ?_⟩
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))
       convert homogeneous_mul (homogeneous_eval_weighted (wt := 1) (fun j => (mul_one (w + 1)).symm ▸ fs j) (h1.co (i + 1))) (homogeneous_pow3 hLambdaProp i) using 1
@@ -283,7 +283,7 @@ theorem chart2 : FiniteSetRayWitnessStage := by
   intro bs hInput pr down2 cast_val_of_dvd sd n
   obtain ⟨k, hk⟩ := exists_uniform_of_eventually_forall_le (P := fun e c => (∀ x : ℝ, x ≥ 0 → |nestedDegreeBound n x * (nestedDegreeBound n x * (e + 1) ^ e * nestedDegreeBound n x)| ≤ (x + 2) ^ c) ∧
       ∀ x : ℝ, x ≥ 0 → |combinedHeightBound2 e (nestedDegreeBound n x) x x| ≤ (x + 2) ^ c) (fun e => by
-    refine Eventually.and (show Place2 _ from ?_) (show Place2 _ from ?_) <;> simp only [combinedHeightBound2, auxiliaryPowerBound, derivation_div_self_sub, nestedDegreeBound] <;>
+    refine Eventually.and (show Place2 _ from ?_) (show Place2 _ from ?_) <;> simp only [combinedHeightBound2, auxiliaryPowerBound, heightParameterBound, nestedDegreeBound] <;>
       with_reducible_and_instances repeat' first | exact Place2.identity5 | exact Place2.const _ | apply Place2.add | apply Place2.mul | apply Place2.pow) n
   refine ⟨k, fun D r M w z Δ hn hM E β lam B importedConstantZero hL Ξ hSubset37 => ?_⟩
   obtain ⟨cd, c⟩ := ex hInput hL.1
@@ -302,7 +302,7 @@ theorem chart2 : FiniteSetRayWitnessStage := by
     rw [e1]
     generalize nestedDegreeBound n (Δ : ℝ) = a, nestedDegreeBound n (Δ + B + Real.log (1 + Ξ.card)) = b at h1 h2
     have h3 := h2.trans h1
-    simp only [combinedHeightBound2, auxiliaryPowerBound, derivation_div_self_sub]
+    simp only [combinedHeightBound2, auxiliaryPowerBound, heightParameterBound]
     gcongr <;> linarith
 
 end PureShimura2.hLtMulDivSucc.K

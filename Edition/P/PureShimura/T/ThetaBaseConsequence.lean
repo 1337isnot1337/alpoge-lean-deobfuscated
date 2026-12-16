@@ -30,8 +30,8 @@ theorem theta_base_consequence (base : PureShimuraBounds2.WeightedTensor.ThetaBa
   · obtain ⟨π, ζ, hPiSpec, -, hMono⟩ := b.mono δ
     obtain ⟨t, t2, hT⟩ := hMono _ hτ
     obtain ⟨i, hi⟩ := exists_theta_ne_zero3 b hτ
-    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
-        (t ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ i ^ (8 * M ^ 2) := fun k => by
+    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
+        (t ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ i ^ (8 * M ^ 2) := fun k => by
       induction k with
       | zero => simp
       | succ k ih =>

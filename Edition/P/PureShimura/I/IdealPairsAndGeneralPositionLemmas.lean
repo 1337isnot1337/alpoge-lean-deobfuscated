@@ -27,7 +27,7 @@ open PureShimura2.LT.A (B bracket_apply domainActionMatrix intToComplex int_cast
 open PureShimura2.normProduct.RealRootApproximation (degreeBlock_le_iff2 cast_mem_complexSpan_iff bracket_mem_of_complexSpan reindexRat)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat intCastVec_injective exists_common_denominator_vec exists_common_denominator_matrix IsKilledByAd GaloisCorrespondence2 Pair UniformPowerComparison shiftedVertexProduct prob congr_refl2)
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul int_cast_ad_eq_rational_ad)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace ratMatrixToComplex)
 open PureShimura2.Top.U (ratCastMatrix_mulVec)
 
 variable {n m N p : ℕ} {L : LieLattice2 n}
@@ -58,9 +58,9 @@ theorem splitData_forall {ι : Type} [Finite ι] {R : ι → ∀ p, Place2 p →
   exact ⟨⨆ i, K i, inferInstance, valData_mono_imp (valData_and (valData_forall a) k) fun p v b c s =>
     q p v b (fun i => c.1 i fun x t => s x (le_iSup K i t)) c.2⟩
 end
-theorem rat_cast_int_matrix_mulVec (A B : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (A * B) = criterion_of_coordinate_denominators A * criterion_of_coordinate_denominators B := Matrix.map_mul (f := Rat.castHom ℂ)
-theorem ratMatrixCast_sub (A B : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (A - B) = criterion_of_coordinate_denominators A - criterion_of_coordinate_denominators B := map_sub (Rat.castHom ℂ).mapMatrix A B
-theorem rat_cast_single_one : criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
+theorem rat_cast_int_matrix_mulVec (A B : SquareMatrix n ℚ) : ratMatrixToComplex (A * B) = ratMatrixToComplex A * ratMatrixToComplex B := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem ratMatrixCast_sub (A B : SquareMatrix n ℚ) : ratMatrixToComplex (A - B) = ratMatrixToComplex A - ratMatrixToComplex B := map_sub (Rat.castHom ℂ).mapMatrix A B
+theorem rat_cast_single_one : ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
 theorem one_entry_mem (O : Subring ℂ) (i j : Fin n) : (1 : SquareMatrix n ℂ) i j ∈ O := by by_cases q : i = j <;> simp [one_apply, q]
 def isPrimrecApproximation (D : Datum2) (x : Vec2 D.n ℂ) : Prop := ∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0
 theorem liftArgumentPerm {y : Vec2 n ℂ} (h : ad L ℂ y ^ 3 = -ad L ℂ y) {a b : ℂ} (e : a ^ 2 + b ^ 2 = 2 * b) :
@@ -102,13 +102,13 @@ def intAdjoinInvPrime (p : ℕ) : Subring ℂ where
   add_mem' := fun ⟨k, z, e⟩ ⟨l, w, f⟩ => ⟨k + l, p ^ l * z + p ^ k * w, by push_cast; rw [← e, ← f]; ring⟩
   zero_mem' := ⟨0, 0, by simp⟩
   neg_mem' := fun ⟨k, z, e⟩ => ⟨k, -z, by rw [Int.cast_neg, ← e, mul_neg]⟩
-theorem congr_iff_diff_mem_ideal (p0 : p ≠ 0) {α β : SquareMatrix n ℚ} : Eqv p N α β ↔ ∀ i j, (criterion_of_coordinate_denominators α - criterion_of_coordinate_denominators β) i j ∈ (idealOfPrime (intAdjoinInvPrime p) N).I := by
+theorem congr_iff_diff_mem_ideal (p0 : p ≠ 0) {α β : SquareMatrix n ℚ} : Eqv p N α β ↔ ∀ i j, (ratMatrixToComplex α - ratMatrixToComplex β) i j ∈ (idealOfPrime (intAdjoinInvPrime p) N).I := by
   have p1 : ∀ k : ℕ, (p : ℂ) ^ k ≠ 0 := fun k => pow_ne_zero k (Nat.cast_ne_zero.2 p0)
   refine ⟨fun ⟨k, A, e⟩ i j => ⟨A i j / p ^ k, ⟨k, _, mul_div_cancel₀ _ (p1 k)⟩, ?_⟩, fun h => ?_⟩
   · show (N : ℂ) * _ = _
     rw [← mul_div_assoc, div_eq_iff (p1 k), mul_comm _ (_ ^ k)]
     simpa using (congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ e i j)).symm
-  have : ∀ i j, ∃ (k : ℕ) (z : ℤ), (p : ℂ) ^ k * (criterion_of_coordinate_denominators α - criterion_of_coordinate_denominators β) i j = N * z := fun i j =>
+  have : ∀ i j, ∃ (k : ℕ) (z : ℤ), (p : ℂ) ^ k * (ratMatrixToComplex α - ratMatrixToComplex β) i j = N * z := fun i j =>
     let ⟨w, ⟨k, z, e⟩, f⟩ := h i j; ⟨k, z, by rw [← f, ← e]; exact mul_left_comm _ _ _⟩
   choose k z e using this
   obtain ⟨K, b⟩ := (Set.finite_range fun x : Fin n × Fin n => k x.1 x.2).bddAbove
@@ -117,10 +117,10 @@ theorem congr_iff_diff_mem_ideal (p0 : p ≠ 0) {α β : SquareMatrix n ℚ} : E
   simp only [← mul_assoc, ← pow_add, Nat.sub_add_cancel (b ⟨(i, j), rfl⟩)] at this
   simpa [mul_assoc, mul_left_comm] using this
 theorem intToComplexMatrix_mul {k : ℕ} (A : weights5 m n ℤ) (A' : weights5 n k ℤ) : intToComplex (A * A') = intToComplex A * intToComplex A' := Matrix.map_mul (f := Int.castRingHom ℂ)
-theorem ratCast_intCast_eq_complex (A : SquareMatrix n ℤ) : criterion_of_coordinate_denominators (queryKey A) = intToComplex A := Matrix.ext fun _ _ => Rat.cast_intCast _
+theorem ratCast_intCast_eq_complex (A : SquareMatrix n ℤ) : ratMatrixToComplex (queryKey A) = intToComplex A := Matrix.ext fun _ _ => Rat.cast_intCast _
 theorem dvd_mulVec_apply (A : weights5 m n ℤ) {x : Vec2 n ℤ} {z : ℤ} (h : ∀ i, z ∣ x i) (i) : z ∣ (A *ᵥ x) i :=
   show z ∣ ∑ j, A i j * x j from Finset.dvd_sum fun j _ => (h j).mul_left _
-theorem intToComplex_intertwine {φ : weights5 n m ℤ} {δ : SquareMatrix n ℚ} {δ₁ : SquareMatrix m ℚ} (e : δ * queryKey φ = queryKey φ * δ₁) : criterion_of_coordinate_denominators δ * intToComplex φ = intToComplex φ * criterion_of_coordinate_denominators δ₁ := by
+theorem intToComplex_intertwine {φ : weights5 n m ℤ} {δ : SquareMatrix n ℚ} {δ₁ : SquareMatrix m ℚ} (e : δ * queryKey φ = queryKey φ * δ₁) : ratMatrixToComplex δ * intToComplex φ = intToComplex φ * ratMatrixToComplex δ₁ := by
   rw [← show Top.U.hqMem3 ℂ (queryKey φ) = intToComplex φ from Matrix.ext fun _ _ => Rat.cast_intCast _]
   exact (Top.U.castMatrix_mul6 δ _).symm.trans ((congrArg (Top.U.hqMem3 ℂ) e).trans (Top.U.castMatrix_mul6 _ δ₁))
 theorem castVec_zsmul (k : ℤ) (a : Vec2 n ℤ) : matrixCentralizer (k • a) = (k : ℚ) • matrixCentralizer a := funext fun _ => Int.cast_mul _ _
@@ -137,7 +137,7 @@ def hom_isSaturated (W : Submodule ℤ (Vec2 n ℤ)) : RationalSubspace n where
     exact ⟨d * q.den, mul_pos d0 q.den_pos, q.num • a, W.smul_mem _ u, by
       rw [castVec_zsmul, e, smul_smul, smul_smul, Nat.cast_mul, mul_assoc, Rat.den_mul_eq_num, mul_comm]⟩
 theorem complex_ad_intCast (a : Vec2 n ℤ) : intToComplex (ad L ℤ a) = ad L ℂ (domainActionMatrix a) := LinearGroup.adjoint_map_ringHom L (Int.castRingHom ℂ) a
-theorem castVec_intToComplex (a : Vec2 n ℤ) : LT.A.criterion_of_coordinate_denominators (matrixCentralizer a) = domainActionMatrix a := funext fun _ => Rat.cast_intCast _
+theorem castVec_intToComplex (a : Vec2 n ℤ) : LT.A.ratVecToComplex (matrixCentralizer a) = domainActionMatrix a := funext fun _ => Rat.cast_intCast _
 theorem cast_ad_mulVec (a b : Vec2 n ℤ) : matrixCentralizer (ad L ℤ a *ᵥ b) = ad L ℚ (matrixCentralizer a) *ᵥ matrixCentralizer b :=
   (int_cast_mulVec_rat _ _).trans (congrArg (· *ᵥ matrixCentralizer b) (LinearGroup.adjoint_map_ringHom L (Int.castRingHom ℚ) a))
 
@@ -221,9 +221,9 @@ theorem restrictedStabilizer {f : SquareMatrix D.n ℂ} (cm : ∀ t ∈ degreeBl
 variable {α : SquareMatrix D.n ℚ} (h : harm D.L α) (f : ∀ a ∈ 𝔱, α *ᵥ a = a)
 include h f
 omit b s in
-theorem galois_level_statement_of_inputs : ∀ t ∈ degreeBlock 𝔱, (criterion_of_coordinate_denominators α - 1) *ᵥ t = 0 ∧ (criterion_of_coordinate_denominators α - 1) * ad D.L ℂ t = ad D.L ℂ t * (criterion_of_coordinate_denominators α - 1) := fun t u => by
-  have e : criterion_of_coordinate_denominators α *ᵥ t = t := degreeBlock_le_iff2 (V := LinearMap.eqLocus (criterion_of_coordinate_denominators α).mulVecLin .id).2 (fun a o => (ratCastMatrix_mulVec α a).trans (congrArg _ (f a o))) u
-  have : criterion_of_coordinate_denominators α * _ = ad D.L ℂ (criterion_of_coordinate_denominators α *ᵥ t) * criterion_of_coordinate_denominators α := Top.U.IsAdjointIntertwiner.splitting_map ℂ h t
+theorem galois_level_statement_of_inputs : ∀ t ∈ degreeBlock 𝔱, (ratMatrixToComplex α - 1) *ᵥ t = 0 ∧ (ratMatrixToComplex α - 1) * ad D.L ℂ t = ad D.L ℂ t * (ratMatrixToComplex α - 1) := fun t u => by
+  have e : ratMatrixToComplex α *ᵥ t = t := degreeBlock_le_iff2 (V := LinearMap.eqLocus (ratMatrixToComplex α).mulVecLin .id).2 (fun a o => (ratCastMatrix_mulVec α a).trans (congrArg _ (f a o))) u
+  have : ratMatrixToComplex α * _ = ad D.L ℂ (ratMatrixToComplex α *ᵥ t) * ratMatrixToComplex α := Top.U.IsAdjointIntertwiner.splitting_map ℂ h t
   rw [sub_mulVec, e, one_mulVec, sub_self, sub_mul, mul_sub, this, e, one_mul, mul_one]
   exact ⟨rfl, rfl⟩
 theorem mulVec_mem2 {x} (u : x ∈ U) : α *ᵥ x ∈ U := by
@@ -233,20 +233,20 @@ theorem mulVec_mem2 {x} (u : x ∈ U) : α *ᵥ x ∈ U := by
 end
 
 theorem fixes_of_compatible {v : Place2 p} (pp : p.Prime) (hStep16 : Nat.Coprime 3 p) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {δ : SquareMatrix D.n ℚ} (t : IsPrimrecBoundedIndex v c 𝔱 δ) {a} (h : IsKilledByAd D c a) :
-    criterion_of_coordinate_denominators δ *ᵥ LT.A.criterion_of_coordinate_denominators a = LT.A.criterion_of_coordinate_denominators a := by
+    ratMatrixToComplex δ *ᵥ LT.A.ratVecToComplex a = LT.A.ratVecToComplex a := by
   obtain ⟨⟨j, -, hm, β, -, -, i, -⟩, f, ⟨k, A, e⟩, ty⟩ := t
   let H := reindexRat (LinearMap.ker (B D.L (permutationTags c)))
   have hBlockLeKer : degreeBlock H ≤ LinearMap.ker (B D.L (permutationTags c)) := degreeBlock_le_iff2.2 fun _ u => u
-  have s : ∀ t ∈ 𝔱, ∀ x ∈ H, ad D.L ℚ t *ᵥ x ∈ H := fun t u x (w : ad D.L ℂ (permutationTags c) *ᵥ LT.A.criterion_of_coordinate_denominators x = 0) => by
-    show B D.L (permutationTags c) (LT.A.criterion_of_coordinate_denominators _) = 0
-    rw [rat_cast_ad_mulVec, bracket_apply, bracket_apply, base_scale_input, w, show ad D.L ℂ (permutationTags c) *ᵥ LT.A.criterion_of_coordinate_denominators t = 0 from TorusWeightDecomposition.bilinear_eq_zero_of_mem b.2.1 (ofReal_mem_rationalSpan_iff.2 b.1.2.2) (cast_mem_complexSpan_iff.2 u), ad_zero,
+  have s : ∀ t ∈ 𝔱, ∀ x ∈ H, ad D.L ℚ t *ᵥ x ∈ H := fun t u x (w : ad D.L ℂ (permutationTags c) *ᵥ LT.A.ratVecToComplex x = 0) => by
+    show B D.L (permutationTags c) (LT.A.ratVecToComplex _) = 0
+    rw [rat_cast_ad_mulVec, bracket_apply, bracket_apply, base_scale_input, w, show ad D.L ℂ (permutationTags c) *ᵥ LT.A.ratVecToComplex t = 0 from TorusWeightDecomposition.bilinear_eq_zero_of_mem b.2.1 (ofReal_mem_rationalSpan_iff.2 b.1.2.2) (cast_mem_complexSpan_iff.2 u), ad_zero,
       zero_mulVec, mulVec_zero, add_zero]
   obtain ⟨P, hP⟩ := exists_int_retraction H
-  have hMulVecMemBlock : ∀ x, criterion_of_coordinate_denominators (queryKey P) *ᵥ x ∈ degreeBlock H := LT.A.col_mem fun j => by
+  have hMulVecMemBlock : ∀ x, ratMatrixToComplex (queryKey P) *ᵥ x ∈ degreeBlock H := LT.A.col_mem fun j => by
     rw [← LT.A.rat_cast_single_one]; exact (ratCastMatrix_mulVec (queryKey P) _).symm.subst (motive := (· ∈ degreeBlock H)) (cast_mem_complexSpan_iff.2 (hP _).1)
-  have hMulVecFixesBlock : ∀ x ∈ degreeBlock H, criterion_of_coordinate_denominators (queryKey P) *ᵥ x = x := degreeBlock_le_iff2 (V := LinearMap.eqLocus (criterion_of_coordinate_denominators (queryKey P)).mulVecLin .id).2 fun a o =>
+  have hMulVecFixesBlock : ∀ x ∈ degreeBlock H, ratMatrixToComplex (queryKey P) *ᵥ x = x := degreeBlock_le_iff2 (V := LinearMap.eqLocus (ratMatrixToComplex (queryKey P)).mulVecLin .id).2 fun a o =>
     (ratCastMatrix_mulVec _ a).trans (congrArg _ ((hP a).2 o))
-  have q : ∀ x, criterion_of_coordinate_denominators ((3 : ℚ)⁻¹ • ((δ - 1) * queryKey P)) *ᵥ x = (3 : ℂ)⁻¹ • ((criterion_of_coordinate_denominators δ - 1) *ᵥ criterion_of_coordinate_denominators (queryKey P) *ᵥ x) := fun x => by
+  have q : ∀ x, ratMatrixToComplex ((3 : ℚ)⁻¹ • ((δ - 1) * queryKey P)) *ᵥ x = (3 : ℂ)⁻¹ • ((ratMatrixToComplex δ - 1) *ᵥ ratMatrixToComplex (queryKey P) *ᵥ x) := fun x => by
     rw [mulVec_mulVec, ← smul_mulVec, ← rat_cast_single_one, ← ratMatrixCast_sub, ← rat_cast_int_matrix_mulVec]
     exact congrArg (· *ᵥ x) (Matrix.ext fun i j => by simp)
   have F := galois_level_statement_of_inputs hm.1 f
@@ -258,7 +258,7 @@ theorem fixes_of_compatible {v : Place2 p} (pp : p.Prime) (hStep16 : Nat.Coprime
     have u : x ∈ degreeBlock H := (Submodule.smul_mem_iff _ hPos37).1 (w ▸ Submodule.smul_mem _ _
       (restrictedStabilizer b s (fun t u => (F t u).2) (fun t u => (F t u).1) _ (hMulVecMemBlock x)))
     rw [hMulVecFixesBlock x u, inv_smul_eq_iff₀ three_ne_zero, sub_mulVec, one_mulVec, sub_eq_iff_eq_add, smul_smul] at w
-    replace w : criterion_of_coordinate_denominators δ *ᵥ x = (3 * r + 1) • x := by rw [w, add_smul, one_smul]
+    replace w : ratMatrixToComplex δ *ᵥ x = (3 * r + 1) • x := by rw [w, add_smul, one_smul]
     have n1 := TorusWeightDecomposition.eq_one_of_unit (s := 0) b.1.1 hm.1 i x0 w ((hBlockLeKer u).trans (zero_smul _ _).symm)
     have hAtZero := ty x 0 _ x0 (by rw [ad_smul, smul_mulVec, show ad D.L ℂ (permutationTags c) *ᵥ x = 0 from hBlockLeKer u]; simp) w
     have hNormSubBound := norm_sub_le (3 * r + 1) 1
@@ -266,7 +266,7 @@ theorem fixes_of_compatible {v : Place2 p} (pp : p.Prime) (hStep16 : Nat.Coprime
     have hValSubOneLeOne := (v.V.valuation_le_one_iff _).2 (sub_mem ((v.V.valuation_le_one_iff _).1 (hAtZero.trans (zpow_zero _)).le) (one_mem _))
     rw [add_sub_cancel_right, map_mul, show v.V.valuation 3 = 1 from valuation_natCast_eq_one_of_coprime4 pp hStep16, one_mul] at hValSubOneLeOne
     exact ⟨(v.V.valuation_le_one_iff _).1 hValSubOneLeOne, by linarith⟩
-  have := exists_scaled_trace_projection b s (W := LinearMap.ker (criterion_of_coordinate_denominators δ - 1).mulVecLin) (fun t u => (F t u).1) (fun x u x0 k => by
+  have := exists_scaled_trace_projection b s (W := LinearMap.ker (ratMatrixToComplex δ - 1).mulVecLin) (fun t u => (F t u).1) (fun x u x0 k => by
     obtain ⟨r, w⟩ := k _ fun t u => (F t u).2
     have := z (b := 3⁻¹ * r) ⟨x, x0, by rw [q, hMulVecFixesBlock x u, ← w, smul_smul]⟩
     exact w.symm.trans (by rw [(mul_eq_zero.1 this).resolve_left (by norm_num), zero_smul]))

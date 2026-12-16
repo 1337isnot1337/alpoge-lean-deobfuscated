@@ -76,16 +76,16 @@ theorem chart_first_row_cross_products_ne2 {a b : OnePoint K} (h : a ≠ b) :
 variable [Infinite K] (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] (N : Finset (OnePoint K))
 
 structure RepresentsWithOpposite (f : ℕ) (y : OnePoint K → TriBits M) (D : Data2 M N.card) : Prop where
-  g : D.g = fun v => chartMatrix (exists_root_of_pow_eq p f (branchSpace N v))
+  g : D.g = fun v => chartMatrix (invFrobeniusPow p f (branchSpace N v))
   z : ∀ v, D.z v = (p : ℝ≥0) ^ f • y (branchSpace N v)
-  fib : ∀ s, D.supportFiltration.eval2 (point2 (exists_root_of_pow_eq p f s)) = (p : ℝ≥0) ^ f • supportFiberLimit p N y s
+  fib : ∀ s, D.supportFiltration.eval2 (point2 (invFrobeniusPow p f s)) = (p : ℝ≥0) ^ f • supportFiberLimit p N y s
 
 theorem exists_rep_of_scaled_integer_steps (f : ℕ) {y : OnePoint K → TriBits M} (hy : ∀ v ∈ N, ∃ R, IsIntegerStep ((p : ℝ≥0) ^ f • y v) R) :
     ∃ D, RepresentsWithOpposite p N f y D := by
   classical
   choose! R hR using hy
   let D : Data2 M N.card :=
-    { g := fun v => chartMatrix (exists_root_of_pow_eq p f (branchSpace N v))
+    { g := fun v => chartMatrix (invFrobeniusPow p f (branchSpace N v))
       det := fun v => by simp [det_chartMatrix]
       pairwise_first_rows_independent := fun v w hvw => chart_first_row_cross_products_ne2 fun h => hvw <| N.equivFin.symm.injective <|
         Subtype.val_injective (Function.LeftInverse.injective ((FrobeniusData.iterateFrobenius2 K p).up_down2 f) h)
@@ -94,9 +94,9 @@ theorem exists_rep_of_scaled_integer_steps (f : ℕ) {y : OnePoint K → TriBits
       int := fun v => hR _ (nodeIndex_mem N v) }
   refine ⟨D, rfl, fun _ => rfl, fun s => ?_⟩
   rw [← supportFiberLimit_frobenius]
-  refine (supportFiberLimit_eq_filtration (p := p) (N := N.image (exists_root_of_pow_eq p f))
-    (z := fun v => (p : ℝ≥0) ^ f • y ((FrobeniusData.iterateFrobenius2 K p).up f v)) (s := exists_root_of_pow_eq p f s) D
-    (fun v => exists_root_of_pow_eq p f (branchSpace N v)) (fun w => ?_) (fun v => ?_) (fun v => ?_)).symm
+  refine (supportFiberLimit_eq_filtration (p := p) (N := N.image (invFrobeniusPow p f))
+    (z := fun v => (p : ℝ≥0) ^ f • y ((FrobeniusData.iterateFrobenius2 K p).up f v)) (s := invFrobeniusPow p f s) D
+    (fun v => invFrobeniusPow p f (branchSpace N v)) (fun w => ?_) (fun v => ?_) (fun v => ?_)).symm
   · aesop (add safe forward exists_preimage3, safe nodeIndex_mem)
   · exact (chart_first_coord_eq_zero_iff _ _).2 rfl
   · rw [FrobeniusData.up_down2]

@@ -130,7 +130,7 @@ theorem monomialProduct (j : K.J d k f f') : isChartAnalyticAt D f d.y ∧ isCha
 theorem jet_relation_mapped (j : K.J d k f f') : K.J d k (iteratedPderiv4 K k f z) (iteratedPderiv4 K k f' (d.τ z)) :=
   JetCorrespondenceAlgebra.IsGaloisJetCorrespondence.congr (JetCorrespondenceAlgebra.IsGaloisJetCorrespondence.coordWeight (vectorField_analyticAt K) j z) (derivative_hat_eventually_eq H d.ok.1 (monomialProduct H j).1 1) (derivative_hat_eventually_eq H d.ok.2.1 (monomialProduct H j).2.1 _)
 theorem holomorphic (m : f ∈ D.polynomialGrowthFunctions) (hx : x ∈ D.X) : isChartAnalyticAt D f x := (H.it D f).1.1 m.1 x hx
-theorem real_matrix_action_eq (K : LocalAlgebraicChart D) (a : hasFamilySizeWithAdvice D g) (hx : x ∈ D.X) : effective_etale_lifting_of_growth D (g.map ofReal) k f x = certificateBoxes D g k f x :=
+theorem real_matrix_action_eq (K : LocalAlgebraicChart D) (a : hasFamilySizeWithAdvice D g) (hx : x ∈ D.X) : weightedPullback D (g.map ofReal) k f x = certificateBoxes D g k f x :=
   congrArg (f · / _) (H.hcLe2 D K _ (isAutomorphism_map_ofReal a.1) x hx _ (movesTo_map_ofReal2 (a.2 x hx))).1
 theorem mapped_derivative_action_comm (a : hasFamilySizeWithAdvice D g) (hy : y ∈ D.X) (h : isChartAnalyticAt D f (g *ᵥ y)) :
     iteratedPderiv4 K k (certificateBoxes D g k f) (0, ξ) y = certificateBoxes D g k (iteratedPderiv4 K k f (0, g.map ofReal *ᵥ ξ)) y :=

@@ -65,23 +65,23 @@ theorem exists_theta_product_phase_formula (hW : CellAssignment W) (r₀ : r ≠
   linear_combination this
 
 noncomputable def torsionPointHom (h k : ℕ) : (Fin h → ℤ) × (Fin h → ℤ) →+ V (Fin h) :=
-  .mk' (torsion_of_smooth_case k) fun a b => by rw [torsion_of_smooth_case, latticePoint_add, smul_add, torsion_of_smooth_case, torsion_of_smooth_case]
+  .mk' (scaledShiftPoint k) fun a b => by rw [scaledShiftPoint, latticePoint_add, smul_add, scaledShiftPoint, scaledShiftPoint]
 
-theorem torsionPoint_mul_smul_cancel (k₀ : k ≠ 0) (l : (Fin h → ℤ) × (Fin h → ℤ)) : torsion_of_smooth_case (r * k) (k • l) = torsion_of_smooth_case r l := by
-  rw [torsion_of_smooth_case, ← natCast_zsmul, latticePoint_zsmul, smul_smul, Nat.cast_mul, mul_inv, Int.cast_natCast,
-    inv_mul_cancel_right₀ (Nat.cast_ne_zero.2 k₀), torsion_of_smooth_case]
+theorem torsionPoint_mul_smul_cancel (k₀ : k ≠ 0) (l : (Fin h → ℤ) × (Fin h → ℤ)) : scaledShiftPoint (r * k) (k • l) = scaledShiftPoint r l := by
+  rw [scaledShiftPoint, ← natCast_zsmul, latticePoint_zsmul, smul_smul, Nat.cast_mul, mul_inv, Int.cast_natCast,
+    inv_mul_cancel_right₀ (Nat.cast_ne_zero.2 k₀), scaledShiftPoint]
 
 theorem scaledThetaTranslate_neg (l) : scaledThetaTranslate W κ k (-z) l = scaledThetaTranslate W κ k z (-l) := by
-  rw [scaledThetaTranslate, scaledThetaTranslate, show torsion_of_smooth_case k (-l) = -torsion_of_smooth_case k l from map_neg (torsionPointHom h k) l, translateWitt, translateWitt,
+  rw [scaledThetaTranslate, scaledThetaTranslate, show scaledShiftPoint k (-l) = -scaledShiftPoint k l from map_neg (torsionPointHom h k) l, translateWitt, translateWitt,
     ← thetaChar_neg, neg_add, neg_neg, sym_antisymm, sym_neg_left, sym_neg_left, neg_neg, sym_antisymm]
 
 namespace HasIntegralThetaValues
 
 theorem exists_invertible_translate (b : HasIntegralThetaValues r W κ R) (r₀ : r ≠ 0) (k₀ : k ≠ 0) (l) :
     ∃ p, ∃ u ∈ R, u * scaledThetaTranslate W κ (r * k) 0 (l + k • p) = 1 := by
-  obtain ⟨p, u, hu, e⟩ := b.exists_inverse_theta_translate (x := torsion_of_smooth_case (r * k) l) (isRat_inv_nat_smul (isRat_latticePoint l) (mul_ne_zero r₀ k₀))
+  obtain ⟨p, u, hu, e⟩ := b.exists_inverse_theta_translate (x := scaledShiftPoint (r * k) l) (isRat_inv_nat_smul (isRat_latticePoint l) (mul_ne_zero r₀ k₀))
   refine ⟨p, u, hu, ?_⟩
-  rw [scaledThetaTranslate, show torsion_of_smooth_case _ (l + k • p) = torsion_of_smooth_case _ l + torsion_of_smooth_case _ (k • p) from map_add (torsionPointHom h _) _ _,
+  rw [scaledThetaTranslate, show scaledShiftPoint _ (l + k • p) = scaledShiftPoint _ l + scaledShiftPoint _ (k • p) from map_add (torsionPointHom h _) _ _,
     torsionPoint_mul_smul_cancel k₀, translateWitt, sym_zero_right, zero_add]
   simpa [ex_zero] using e
 
@@ -96,8 +96,8 @@ theorem prod_scaledTheta_eq_sum (b : HasIntegralThetaValues r W κ R) (hW : Cell
     (by simpa only [Fintype.sum_sigma, Finset.sum_const, Finset.card_univ, Fintype.card_fin] using hA)
     (by simpa only [Fintype.sum_sigma, Finset.sum_const, Finset.card_univ, Fintype.card_fin, map_sum, map_nsmul]
       using congrArg t hl)
-  have point (c : LayeredIndex (Fin h) r) (i) : torsion_of_smooth_case (r * k) (l i - d + k • up c) = t (l i) - t d + point2 c := by
-    rw [torsionPoint_eq_inv_smul, ← map_sub, ← torsion_of_smooth_case, ← show t (k • up c) = _ from torsionPoint_mul_smul_cancel k₀ _, ← map_add]
+  have point (c : LayeredIndex (Fin h) r) (i) : scaledShiftPoint (r * k) (l i - d + k • up c) = t (l i) - t d + point2 c := by
+    rw [torsionPoint_eq_inv_smul, ← map_sub, ← scaledShiftPoint, ← show t (k • up c) = _ from torsionPoint_mul_smul_cancel k₀ _, ← map_add]
     rfl
   refine ⟨_, fun a => mul_mem (pow_mem b.1 h) (mul_mem (b.2.1 (c a)) (b.ex_int_mul_sym_mem (isRat_torsionPoint a)
     (isRat_inv_nat_smul (isRat_latticePoint d) (mul_ne_zero r₀ k₀)) (-r))), ?_⟩

@@ -12,12 +12,12 @@ noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L PureShimuraBounds2.M.CongruenceOrbitProjectors
 open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPolar)
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt DiagonalTorsion)
 variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {p d d' R j : ℕ} {v : Place2 p} {g a : SquareMatrix D.n ℚ} {F : ℕ → ℕ}
 
 theorem combined_reduction_quantitative (progression2 : PureShimuraBounds2.M.BoundedWeightEigenbasis F) (h : PureShimuraBounds2.M.AdmissibleData3 D c 𝔱 R) : ∃ (E E' : SquareMatrix D.n ℂ) (w : Fin D.n → ℤ), E' * E = 1 ∧ (∀ i j, flagWeightsSatisfy (F R) (E i j)) ∧
-    (∀ i, w i = -1 ∨ w i = 0 ∨ w i = 1) ∧ scaling_zero_iff_components D.L (permutationTags c) = E * diagonal (fun i => (w i : ℂ)) * E' ∧
-    ∀ p (v : Place2 p) δ, IsPrimrecBoundedIndex v c 𝔱 δ → ∃ l : _ → ℂ, criterion_of_coordinate_denominators δ = E * diagonal l * E' ∧ ∀ i, v.V.valuation (l i) = v.V.valuation p ^ w i := by
+    (∀ i, w i = -1 ∨ w i = 0 ∨ w i = 1) ∧ iSmulAd D.L (permutationTags c) = E * diagonal (fun i => (w i : ℂ)) * E' ∧
+    ∀ p (v : Place2 p) δ, IsPrimrecBoundedIndex v c 𝔱 δ → ∃ l : _ → ℂ, ratMatrixToComplex δ = E * diagonal l * E' ∧ ∀ i, v.V.valuation (l i) = v.V.valuation p ^ w i := by
   obtain ⟨e, al, k⟩ := progression2 D c 𝔱 R h
   have b := h.2.1
   clear h
@@ -27,10 +27,10 @@ theorem combined_reduction_quantitative (progression2 : PureShimuraBounds2.M.Bou
   have dg : ∀ (X : SquareMatrix D.n ℂ) (l : _ → ℂ), (∀ i, X *ᵥ e i = l i • e i) → X = E * diagonal l * e.toMatrix (Pi.basisFun ℂ _) := fun X l h => by
     rw [show E * diagonal l = X * E from Matrix.ext fun a j => (mul_diagonal ..).trans ((mul_comm _ _).trans (congrFun (h j) a).symm),
       mul_assoc, i', mul_one]
-  have wt : ∀ i, ∃ w : ℤ, (w = -1 ∨ w = 0 ∨ w = 1) ∧ scaling_zero_iff_components D.L (permutationTags c) *ᵥ e i = (w : ℂ) • e i := fun i => by
+  have wt : ∀ i, ∃ w : ℤ, (w = -1 ∨ w = 0 ∨ w = 1) ∧ iSmulAd D.L (permutationTags c) *ᵥ e i = (w : ℂ) • e i := fun i => by
     obtain ⟨l, h⟩ := (k i).1 (Complex.I • permutationTags c) (Submodule.smul_mem _ _ (mem_rationalSpan_iff_forall_functional.2 fun φ =>
       mem_real_span_iff_rho_add_central.1 b.1.2.2 (φ ∘ₗ Complex.ofRealAm.toLinearMap.restrictScalars ℚ)))
-    rw [ad_smul, ← scaling_zero_iff_components] at h
+    rw [ad_smul, ← iSmulAd] at h
     have u := congrArg (· *ᵥ e i) (finalCost b.1.1)
     simp only [← mulVec_mulVec, h, mulVec_smul, smul_smul] at u
     have : (l - -1) * (l * (l - 1)) = 0 := by linear_combination smul_left_injective ℂ (e.ne_zero i) u
@@ -39,13 +39,13 @@ theorem combined_reduction_quantitative (progression2 : PureShimuraBounds2.M.Bou
     exacts [⟨-1, by simp, by simpa using h⟩, ⟨0, by simp, by simpa using h⟩, ⟨1, by simp, by simpa using h⟩]
   choose w hWidthBound periodVector3 using wt
   refine ⟨E, _, w, i, fun i j => al j i, hWidthBound, dg _ _ periodVector3, fun p v δ ⟨⟨_, h⟩, f, _, t⟩ => ?_⟩
-  choose l h' using fun i => (k i).2 _ (homogeneous_rep_of_height h) fun x m => (Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators δ).mulVecLin .id)).2 (by
+  choose l h' using fun i => (k i).2 _ (homogeneous_rep_of_height h) fun x m => (Submodule.span_le (p := LinearMap.eqLocus (ratMatrixToComplex δ).mulVecLin .id)).2 (by
     rintro _ ⟨a, m, rfl⟩
     exact (complexify_action_mulVec δ _).symm.trans (congrArg permutationTags ((realMatrix_mulVec_cast δ a).trans (congrArg countable_algebraicClosure_rat (f a m))))) m
   exact ⟨l, dg _ _ h', fun i => t _ _ _ (e.ne_zero i) (by rw [ad_smul]; exact periodVector3 i) (h' i)⟩
 theorem vector_integral_of_det_unit (ch : N.BoundedFrobeniusPrime) (m : c ∈ D.X) (hp : p.Prime) (hj : IsBoundedIsogeny D D d' a) (h : IsBoundedIsogeny D D d g) (r : MultiIndex2 (IsRootOfBoundedPoly v) (D.pm c))
-    (i : relationArity (IsRootOfBoundedPoly v) (Complex.I • permutationTags c)) (hZero5 : MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators a)) (hFlatRep : MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators g⁻¹))
-    (o : v.V.valuation (D.pm c * criterion_of_coordinate_denominators g⁻¹ * criterion_of_coordinate_denominators a * D.pm c + (1 - D.pm c) * criterion_of_coordinate_denominators g⁻¹ * criterion_of_coordinate_denominators a * (1 - D.pm c)).det = 1) :
+    (i : relationArity (IsRootOfBoundedPoly v) (Complex.I • permutationTags c)) (hZero5 : MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex a)) (hFlatRep : MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex g⁻¹))
+    (o : v.V.valuation (D.pm c * ratMatrixToComplex g⁻¹ * ratMatrixToComplex a * D.pm c + (1 - D.pm c) * ratMatrixToComplex g⁻¹ * ratMatrixToComplex a * (1 - D.pm c)).det = 1) :
     relationArity (IsRootOfBoundedPoly v) (residue_partition_sum_mem c (a⁻¹ * g)) := by
   obtain ⟨b, -, e, -⟩ := interp ch m (isogeny_trans (admissible_inv hj) h)
   rw [Matrix.mul_inv_rev, inv_inv_of_height hj, rat_cast_int_matrix_mulVec, ← mul_assoc] at e
@@ -109,14 +109,14 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
   obtain ⟨s₀, s1, s2, hS0Spec⟩ := ce D c 𝔱 R z
   let J := {x // x ∈ s₀}
   let a : J → {α // ∃ d, IsBoundedIsogeny D D d α} := fun j => ⟨j.1, (s2 _ j.2).2⟩
-  have hSizeOne : ∀ j, SizeAtMost2 F R 1 (criterion_of_coordinate_denominators (a j).1) := fun j x y => PureShimuraBounds2.M.rat_cast_complex ((s2 _ j.2).1 x y)
+  have hSizeOne : ∀ j, SizeAtMost2 F R 1 (ratMatrixToComplex (a j).1) := fun j x y => PureShimuraBounds2.M.rat_cast_complex ((s2 _ j.2).1 x y)
   have hInvFamily := fun j => (hSizeOne j).inv2 inducedMap hZBase cn (inv_mul_cancel_of_height (a j).2.choose_spec)
   have hSubmatrixAlg : ∀ {S : Subring ℂ}, MultiIndex2 S E → MultiIndex2 S E' → MultiIndex2 S (E.submatrix id ε) ∧ MultiIndex2 S (E'.submatrix ε id) ∧ MultiIndex2 S (D.pm c) := fun r r' =>
     ⟨fun _ _ => r _ _, fun _ _ => r' _ _, f ▸ MultiIndex2.mul (fun _ _ => r _ _) fun _ _ => r' _ _⟩
   generalize E.submatrix id ε = Ξ at *
   generalize E'.submatrix ε id = G at *
-  let Q : J → MvPolynomial (Fin k) ℂ := fun j => LatticeExpression D.L (C 2⁻¹) ((D.pm c).map C) ((criterion_of_coordinate_denominators (a j).1⁻¹).map C) (Ξ.map C *ᵥ X)
-  have ev : ∀ j u, eval u (Q j) = LatticeExpression D.L 2⁻¹ (D.pm c) (criterion_of_coordinate_denominators (a j).1⁻¹) (Ξ *ᵥ u) := fun j u => by
+  let Q : J → MvPolynomial (Fin k) ℂ := fun j => LatticeExpression D.L (C 2⁻¹) ((D.pm c).map C) ((ratMatrixToComplex (a j).1⁻¹).map C) (Ξ.map C *ᵥ X)
+  have ev : ∀ j u, eval u (Q j) = LatticeExpression D.L 2⁻¹ (D.pm c) (ratMatrixToComplex (a j).1⁻¹) (Ξ *ᵥ u) := fun j u => by
     rw [map_apply3]
     congr 1 <;> [simp; (ext; simp); (ext; simp); (ext; simp [mulVec, dotProduct])]
   refine PureShimuraBounds2.M.splitData_mono_imp (P := fun p v => ∀ j P, PureShimuraBounds2.M.ExpansionTermIndex (F^[j] R) P → j ≤ 99 → P p v)
@@ -134,7 +134,7 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
   have hTagRoot : relationArity (IsRootOfBoundedPoly v) (Complex.I • permutationTags c) := fun x => hRootMem ((inducedMap.bounded_mul4 (PureShimuraBounds2.K.P.height_bound_of_mul_fourth_pow_eq_one hZBase 1 (by decide) (by simp)) (complex_coordinate_bound z.2.2.1 x) hZBase).up
     (ground_iterate_mono_count (j := 1) inducedMap))
   have r2 : (2 : ℂ)⁻¹ ∈ IsRootOfBoundedPoly v := hRootMem (PureShimuraBounds2.K.P.height_bound_of_mul_fourth_pow_eq_one (exists_model_with_given_periods inducedMap hZBase 2) 16 le_rfl (by norm_num))
-  have hZero5 : ∀ j, (MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators (a j).1) ∧ MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators (a j).1⁻¹)) ∧ v.V.valuation (LatticeExpression D.L 2⁻¹ (D.pm c) (criterion_of_coordinate_denominators (a j).1⁻¹) 0) = 1 := fun j =>
+  have hZero5 : ∀ j, (MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex (a j).1) ∧ MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex (a j).1⁻¹)) ∧ v.V.valuation (LatticeExpression D.L 2⁻¹ (D.pm c) (ratMatrixToComplex (a j).1⁻¹) 0) = 1 := fun j =>
     ⟨⟨fun x y => hRootMem ((hSizeOne j).up inducedMap (by decide) x y), fun x y => hRootMem (hInvFamily j x y)⟩,
       U 8 _ (PureShimuraBounds2.M.splitData_valuation_eq_one (lattice_expression_bounded inducedMap hZBase nR qq (hInvFamily j) _) (interp ch m (a j).2.choose_spec).2.2.2) (by decide)⟩
   obtain ⟨hThetaBase, hThetaPair, reindex⟩ := hSubmatrixAlg hClosedE hClosedEPrime
@@ -154,7 +154,7 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
   choose Q' hQ using fun j => show Q j ∈ (MvPolynomial.map v.V.subtype).range from
     lattice_expression_mem (cm r2) (fun _ _ => cm (reindex _ _)) (fun _ _ => cm ((hZero5 j).1.2 _ _)) (MultiIndex2.mul_vec_eq_of_cm_fixed_torsion (fun _ _ => cm (hThetaBase _ _)) fun x => ⟨X x, map_X ..⟩)
   have hResidueEval : ∀ j u, eval (residue v.V ∘ u) (MvPolynomial.map (residue v.V) (Q' j)) = 0 ↔
-      v.V.valuation (LatticeExpression D.L 2⁻¹ (D.pm c) (criterion_of_coordinate_denominators (a j).1⁻¹) (Ξ *ᵥ (v.V.subtype ∘ u))) < 1 := fun j u => by
+      v.V.valuation (LatticeExpression D.L 2⁻¹ (D.pm c) (ratMatrixToComplex (a j).1⁻¹) (Ξ *ᵥ (v.V.subtype ∘ u))) < 1 := fun j u => by
     rw [← map_eval, residue_eq_zero_iff10, ← ev, ← hQ, ← map_eval]; rfl
   have cd : (Finset.univ.image (ZMod.castHom (dvd_refl p) (ResidueField v.V))).card = p := by
     rw [Finset.card_image_of_injective _ (RingHom.injective _), Finset.card_univ, ZMod.card]
@@ -168,15 +168,15 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
       exact Finset.sup_mono ((support_map_subset ..).trans_eq (support_map_of_injective _ Subtype.val_injective).symm))
       (Finset.le_sup (f := fun j => (Q j).totalDegree) (Finset.mem_univ j))) (by omega)
   let a' : Option J → SquareMatrix D.n ℚ := fun o => o.elim 1 fun j => (a j).1⁻¹
-  have ha : ∀ o, (∃ d, IsBoundedIsogeny D D d (a' o)) ∧ MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators (a' o)) ∧ MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators (a' o)⁻¹) := by
+  have ha : ∀ o, (∃ d, IsBoundedIsogeny D D d (a' o)) ∧ MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex (a' o)) ∧ MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex (a' o)⁻¹) := by
     rintro (_ | j)
     · exact ⟨⟨1, admissible_one2 one_pos⟩, entries_mem_lift_of_coprime hp p.coprime_one_left (admissible_one2 one_pos), entries_mem_lift_of_coprime hp p.coprime_one_left (admissible_inv (admissible_one2 one_pos))⟩
     · obtain ⟨_, h⟩ := (a j).2
       exact ⟨⟨_, admissible_inv h⟩, (hZero5 j).1.2, (inv_inv_of_height h).symm ▸ (hZero5 j).1.1⟩
   let u := fun {ξ} (x : relationArity (IsRootOfBoundedPoly v) ξ) y => (⟨_, lift_ring_le_valuation_subring (hThetaPair.mul_vec_eq_of_cm_fixed_torsion x y)⟩ : v.V)
-  let isGoodPair := fun β (z : Option J × _) => β ∈ SquareMatrix3.first_height_le_second_height D p M δ ∧ ∃ d η η', Nat.Coprime d p ∧ IsBoundedIsogeny D D d η ∧ IsBoundedIsogeny D D d η' ∧ β * η = η' * δ ∧
+  let isGoodPair := fun β (z : Option J × _) => β ∈ SquareMatrix3.coprimeIntertwinedIsogenySet D p M δ ∧ ∃ d η η', Nat.Coprime d p ∧ IsBoundedIsogeny D D d η ∧ IsBoundedIsogeny D D d η' ∧ β * η = η' * δ ∧
     ∃ x : relationArity (IsRootOfBoundedPoly v) (residue_partition_sum_mem c (a' z.1 * η')), residue v.V ∘ u x = z.2
-  have A : ∀ β ∈ SquareMatrix3.first_height_le_second_height D p M δ, ∃ z ∈ Z, isGoodPair β z := fun β hβ => by
+  have A : ∀ β ∈ SquareMatrix3.coprimeIntertwinedIsogenySet D p M δ, ∃ z ∈ Z, isGoodPair β z := fun β hβ => by
     obtain ⟨d, η, η', o, h, h', s⟩ := hβ.2.2
     have hResidueZero := fun {ξ} (x : relationArity (IsRootOfBoundedPoly v) ξ) => hZSpec (residue v.V ∘ u x) fun y => by
       obtain ⟨n, t, t', r⟩ := hThetaPair.mul_vec_eq_of_cm_fixed_torsion x y
@@ -192,7 +192,7 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
     refine ⟨_, (hResidueZero y).2 j ((hResidueEval j _).2 (by_contra fun n => x ?_)), hβ, d, η, η', o, h, h', s, y, rfl⟩
     rw [show v.V.subtype ∘ u y = G *ᵥ _ from rfl, mulVec_mulVec, f, show D.pm c *ᵥ residue_partition_sum_mem c ((a j).1⁻¹ * η') = _ from (interp ch m (isogeny_trans r h')).1] at n
     exact (one_mul η').symm ▸ agreeOff ch m hp h' r reindex hTagRoot r2 (hZero5 j).1.2 y n
-  have B : ∀ β β' z, isGoodPair β z → isGoodPair β' z → MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators (β⁻¹ * β')) := by
+  have B : ∀ β β' z, isGoodPair β z → isGoodPair β' z → MultiIndex2 v.V.toSubring (ratMatrixToComplex (β⁻¹ * β')) := by
     rintro β β' z ⟨hβ, d, η, θ, o, h, g, s, x, y⟩ ⟨-, d', η', θ', o', h', g', s', x', y'⟩
     obtain ⟨⟨_, r⟩, r1, hRProp⟩ := ha z.1
     choose t t1 t2 using fun n => exists_p_mul_of_valuation_lt_one hp (sub_mem (hThetaPair.mul_vec_eq_of_cm_fixed_torsion x' n) (hThetaPair.mul_vec_eq_of_cm_fixed_torsion x n)) ((residue_eq_zero_iff10 (u x' n - u x n)).1 (by

@@ -22,7 +22,7 @@ theorem congruence_level_transfer (el : liftingProperty) (hp : p.Prime) {η : R 
     (b : IsAdicComplete (pIdeal p B) B) {x : R →+* A} {F : S →+* B} (e : F.comp η = β.comp x)
     (h : ∀ v, ∃ u, mk (pIdeal p B) (F v) = mk _ (β u)) : ∃ f : S →+* A, f.comp η = x ∧ β.comp f = F := by
   obtain ⟨g, hg⟩ := branchSelector s ((mk _).comp F) h
-  have i : Function.Injective (mul_le_shifted_ack_pow (p := p) β) :=
+  have i : Function.Injective (mapModP (p := p) β) :=
     Ideal.quotientMap_injective' fun a h => mem_span_singleton.2 (s a (mem_span_singleton.1 h))
   obtain ⟨f, ⟨rfl, f2⟩, -⟩ := el p R S A η hp k intervalProjection2 _ a (mem_span_singleton_self _) x g
     (RingHom.ext fun r => i ((DFunLike.congr_fun hg _).trans (congrArg (mk _) (DFunLike.congr_fun e r))))
@@ -53,14 +53,14 @@ theorem cast_val_of_dvd (w : IsPadicHenselRing p W) (el : liftingProperty) (ex :
   obtain ⟨F₁, rfl, c1⟩ := hPairOneConclusion B F (β.comp f₁) hCompleteB e.symm
   have j : ∀ x, ω₁ (π₁ x) = ρ₁ (π x) := DFunLike.congr_fun hPairOneRelation
   obtain ⟨T, τ, l, g1, g2, hLRelation, hLCompat⟩ := exists_int_lift_of_reduction w ex el hOmegaOneSpec (((hPt p W m U₁ w).2 V₁ ω₁ hOmegaOneSpec).2.2.1 d1 F₁.domain_nontrivial).1 C intervalProjection2
-    (mul_le_shifted_ack_pow (ρ₁.comp y)) fun v n => ((Subring.closure_le (t := ((mk _).comp ω₁).range.comap (mul_le_shifted_ack_pow (ρ₁.comp y)))).2 (by
+    (mapModP (ρ₁.comp y)) fun v n => ((Subring.closure_le (t := ((mk _).comp ω₁).range.comap (mapModP (ρ₁.comp y)))).2 (by
       rintro _ ⟨i, rfl⟩
       obtain ⟨o, ho⟩ := (isUnit_of_dvd_unit (map_dvd π₁ (Finset.dvd_prod_of_mem t (Finset.mem_univ i))) u1).exists_left_inv
       have := (p_dvd_map_of_p_dvd ρ₁ (t2 i)).mul_left (ω₁ o)
       rw [map_sub, map_mul, ← j, ← j, mul_sub, ← mul_assoc, ← map_mul, ho, map_one, one_mul, ← map_mul] at this
       exact ⟨_, (mk_eq_mk_iff_dvd.2 this).symm⟩) (le n)).imp fun _ => Eq.symm
   obtain ⟨f₂, rfl, hFTwoSpec⟩ := congruence_level_transfer el w.1 T.pad ((e3 p W m U₁ w).1 T τ g1) s hCompleteA hCompleteB (x := f₁) (F := F₁.comp l)
-    (by rw [RingHom.comp_assoc, g2, c1]) fun v => (hLCompat (((mk _).comp β).range.comap (mul_le_shifted_ack_pow F₁))
+    (by rw [RingHom.comp_assoc, g2, c1]) fun v => (hLCompat (((mk _).comp β).range.comap (mapModP F₁))
       (fun u => ⟨f₁ u, congrArg (mk _) (DFunLike.congr_fun c1 u).symm⟩) (fun u => by
         obtain ⟨u, rfl⟩ := Ideal.Quotient.mk_surjective u
         exact (h u).imp fun _ n => (mk_eq_mk_iff_dvd.2 n).symm) v).imp fun _ => Eq.symm

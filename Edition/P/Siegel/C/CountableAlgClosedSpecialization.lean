@@ -53,7 +53,7 @@ theorem Siegel2.F.countable_algClosed_specialization : Siegel2.F.hNPos4 → Sieg
   obtain ⟨-, hPowSpec, -⟩ := hPowLe A κ X θ 𝒯 specialSet sp hKernelBounds ζ hM hS
   have hQb : idealDefinedOver θ AlgNumbers X := (hS.sub X hS.top).2
   obtain ⟨p', hPMem, hPSpec⟩ := hgen W (K' : Set ℂ) hW hKExtCountable
-  have hFiberMem2 : p ∈ compare_of_coordinate_dependence X θ (K' : Set ℂ) p' := hPSpec hpW
+  have hFiberMem2 : p ∈ pointClosureOver X θ (K' : Set ℂ) p' := hPSpec hpW
   have hPInX : p' ∈ X := (hPSpec hPMem).1
   have hThetaNeZero : θ p' c₀ ≠ 0 := by
     intro h0
@@ -91,21 +91,21 @@ theorem Siegel2.F.countable_algClosed_specialization : Siegel2.F.hNPos4 → Sieg
     generalize finSumFinEquiv.symm i = s
     cases s <;> rfl
   have hdim := ((hloc hQb K hKBound p' hPInX).2 c₀ hThetaNeZero).2 _ |>.mpr ⟨_, hAlgIndep⟩
-  have hpp' : compare_of_coordinate_dependence X θ K p ⊆ compare_of_coordinate_dependence X θ K p' := by
+  have hpp' : pointClosureOver X θ K p ⊆ pointClosureOver X θ K p' := by
     rintro τ ⟨hMemBase, hτ⟩
     exact ⟨hMemBase, fun f hf hTauMem => hτ f hf (hFiberMem2.2 f (Siegel2.F.fieldClosure_mono θ hKK' hf) hTauMem)⟩
-  have hss : compare_of_coordinate_dependence X θ K p ⊂ compare_of_coordinate_dependence X θ K p' := by
+  have hss : pointClosureOver X θ K p ⊂ pointClosureOver X θ K p' := by
     refine Set.ssubset_iff_subset_ne.mpr ⟨hpp', fun h => ?_⟩
     rw [← h] at hdim
     omega
-  have hSubV : compare_of_coordinate_dependence X θ K p' ⊆ V := by
+  have hSubV : pointClosureOver X θ K p' ⊆ V := by
     obtain ⟨T, hT, hTSpec⟩ := hV
     have hPrimeMemV : p' ∈ V := (hWV hPMem).1
     rw [hTSpec] at hPrimeMemV ⊢
     rintro τ ⟨hMemBase, hτ⟩
     exact ⟨hMemBase, fun f hf => hτ f (hT hf) (hPrimeMemV.2 f hf)⟩
   have hlt := hInjOpt.2.2 _ (hloc hQb K hKBound p' hPInX).1 hss hSubV
-  have hd := (hPowSpec K hKBound p hp).2 (compare_of_coordinate_dependence X θ K p) ⟨hp, fun _ _ h => h⟩ subset_rfl
-  have hd' := (hPowSpec K hKBound p' hPInX).2 (compare_of_coordinate_dependence X θ K p') ⟨hPInX, fun _ _ h => h⟩ subset_rfl
+  have hd := (hPowSpec K hKBound p hp).2 (pointClosureOver X θ K p) ⟨hp, fun _ _ h => h⟩ subset_rfl
+  have hd' := (hPowSpec K hKBound p' hPInX).2 (pointClosureOver X θ K p') ⟨hPInX, fun _ _ h => h⟩ subset_rfl
   have hj := hWSpec p' hPMem
   omega

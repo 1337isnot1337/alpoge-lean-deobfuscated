@@ -41,7 +41,7 @@ theorem map_specializePoly_eq (g x) : (castMap2 m' g).map (T'.ev x : T'.R →+* 
 theorem mem_integer {g} : g ∈ MvPolynomial.vanishingIdeal ℂ (LogarithmicSupports m m' L e) ↔ ∀ x t, (polyOfCoeffs7 e (hCrossIntegral m (L.l x))).eval t = 0 → (lineSpecialize (hCrossIntegral m' x) g).eval t = 0 :=
   ⟨fun h x t q => (eval_specialize5 _ _ _).trans (h _ ⟨x, rfl, q⟩), fun h v ⟨x, p, q⟩ => Eq.trans (by
     rw [eval_specialize5, ← p]; exact congrArg (MvPolynomial.eval · g) (funext (Sum.rec (fun _ => rfl) fun _ => rfl))) (h x _ q)⟩
-theorem exists_preimage_of_coeffs_mem {N : T'.R[X]} (h : ∀ j, N.coeff j ∈ T'.perm_apply_eq_of_fixes_torsion m'.Γ) : ∃ f, castMap2 m' f = N := by
+theorem exists_preimage_of_coeffs_mem {N : T'.R[X]} (h : ∀ j, N.coeff j ∈ T'.fixedPoints m'.Γ) : ∃ f, castMap2 m' f = N := by
   choose P p using fun j => (MvPolynomial.aeval m'.z).mem_range.1 ((Algebra.adjoin_range_eq_range_aeval _ _).le ((m'.full _).1 (h j)))
   refine ⟨∑ j ∈ N.support, (P j).rename .inl * .X (.inr ()) ^ j, (map_sum _ _ _).trans (Eq.trans (Finset.sum_congr rfl fun j _ => ?_) N.as_sum_support.symm)⟩
   rw [map_mul, map_pow, castMap2, MvPolynomial.aeval_X, MvPolynomial.aeval_rename, ← C_mul_X_pow_eq_monomial, ← p]

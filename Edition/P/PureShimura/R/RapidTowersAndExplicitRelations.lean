@@ -165,20 +165,20 @@ theorem log_balanced_count_mono {β lam} {H H' : ℝ} (h : logBalancedWordCount 
   ⟨h.1, h.2.1, h.2.2.imp fun _ a => ⟨holomorphic_growth_mono a.1 l, fun y m => (a.2 y m).imp fun _ b =>
     ⟨b.1, fun i => W.CramerKernelSpan.mono (b.2.1 i) l', fun J => W.CramerKernelSpan.mono (b.2.2 J) l'⟩⟩⟩
 open MvPolynomial W in
-theorem wronskian_holomorphic_of_chart {β cd} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β s) := by
-  have : local_constancy_of_analytic_ring D β s = ∑ τ : Equiv.Perm (Fin (domainComplexDimension D + 1)), ((Equiv.Perm.sign τ : ℤ) : _ → ℂ) *
-      ∏ i, (Fin.cons (s · (τ i)) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · (τ i)) : Fin (domainComplexDimension D + 1) → _ → ℂ) i := funext fun y => by
-    rw [local_constancy_of_analytic_ring, det_apply', Finset.sum_apply]
+theorem wronskian_holomorphic_of_chart {β cd} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (directionalJetDet D β s) := by
+  have : directionalJetDet D β s = ∑ τ : Equiv.Perm (Fin (domainComplexDimension D + 1)), ((Equiv.Perm.sign τ : ℤ) : _ → ℂ) *
+      ∏ i, (Fin.cons (s · (τ i)) fun a => directionalDeriv D (β a) (s · (τ i)) : Fin (domainComplexDimension D + 1) → _ → ℂ) i := funext fun y => by
+    rw [directionalJetDet, det_apply', Finset.sum_apply]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [Pi.mul_apply, Finset.prod_apply]
     refine congrArg₂ _ rfl (Finset.prod_congr rfl fun i _ => ?_)
     cases i using Fin.cases <;> rfl
   rw [this]
-  refine (first_height_le_second_height D).sum_mem fun τ _ => (first_height_le_second_height D).mul_mem (intCast_mem _ _) ((first_height_le_second_height D).prod_mem fun i _ => ?_)
+  refine (holomorphicAtIdentitySubalgebra D).sum_mem fun τ _ => (holomorphicAtIdentitySubalgebra D).mul_mem (intCast_mem _ _) ((holomorphicAtIdentitySubalgebra D).prod_mem fun i _ => ?_)
   cases i using Fin.cases
   exacts [h _, c.holomorphic_derivation (h _) _]
 open MvPolynomial W in
-theorem induced_by_period_of_wronskian_ne_zero {β cd y} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (h0 : local_constancy_of_analytic_ring D β s y ≠ 0) : IsNondegenerate2 D.X s := by
+theorem induced_by_period_of_wronskian_ne_zero {β cd y} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (h0 : directionalJetDet D β s y ≠ 0) : IsNondegenerate2 D.X s := by
   intro n
   induction n with
   | zero =>

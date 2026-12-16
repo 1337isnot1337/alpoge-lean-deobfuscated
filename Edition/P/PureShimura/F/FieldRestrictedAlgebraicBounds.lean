@@ -67,7 +67,7 @@ theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {
     (X D S : Matrix (Fin g) (Fin g) ℤ)
     (hX : X * D = ((N : ℤ) ^ 2) • 1) {τ' : CoordinateFamily g} (h' : τ' ∈ siegelProof g)
     (e : τ' = ((N : ℂ) ^ 2)⁻¹ • ((GaloisActionOnDomainPoints.hMem8 X)ᵀ * τ * GaloisActionOnDomainPoints.hMem8 X + GaloisActionOnDomainPoints.hMem8 S)) (c : LayeredIndex g M) :
-    IsBoundedAlgebraic (g * N + (2 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + B)) ((2 * N ^ 4 * M ^ 2 : ℕ) ^ g * s * bound_of_combined_polynomial_families M τ' c) := by
+    IsBoundedAlgebraic (g * N + (2 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + B)) ((2 * N ^ 4 * M ^ 2 : ℕ) ^ g * s * thetaConstantAtLevel M τ' c) := by
   have n0 : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   have m0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   have inj : Function.Injective X.mulVec := fun a b hab => by
@@ -75,7 +75,7 @@ theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {
     have := congrArg det hX
     rw [det_mul, h0, zero_mul, det_smul, det_one, mul_one] at this
     exact absurd this.symm (by positivity)
-  rw [bound_of_combined_polynomial_families, epsilon_eq_first_offset_mul_ratio, complexEquality, split hN (summable_norm_term2 h' _).of_norm, Finset.mul_sum]
+  rw [thetaConstantAtLevel, epsilon_eq_first_offset_mul_ratio, complexEquality, split hN (summable_norm_term2 h' _).of_norm, Finset.mul_sum]
   refine isBoundedAlgebraic_sum2 _ (fun r => ?_) (by simpa using pow_le_exp_mul2 N g)
   let u : (Fin g → ℤ) → Fin g → ℤ := fun m => (M : ℤ) • (finite_coord_valuations_below_one r + (N : ℤ) • m) - finite_coord_valuations_below_one (c ∘ .inr)
   let φ : (Fin g → ℤ) → ℂ := fun m => ex ((((u m ⬝ᵥ S *ᵥ u m + 2 * N ^ 2 * (u m ⬝ᵥ finite_coord_valuations_below_one (c ∘ .inl)) +
@@ -130,8 +130,8 @@ theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {
 theorem embed2 {M N : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hM : 0 < M) (hN : 0 < N) (hτ : τ ∈ siegelProof g) (s0 : s ≠ 0) (h : everyAtom s B τ)
     (hQ : κ.Q = 2 * N ^ 4 * M ^ 2)
     {α : MatrixFamily g ℚ} (hα : α ∈ symplecticGroup (Fin g) ℚ) (hd : ∀ i j, (α i j).den ∣ N) : ∃ s' ≠ 0, ∀ i,
-      IsBoundedAlgebraic (3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * B) (s' * Sum.elim (fun i => bound_of_combined_polynomial_families M (rationalSymplecticAction α τ) i ^ 2)
-        (fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * bound_of_combined_polynomial_families M τ i ^ 2) i) := by
+      IsBoundedAlgebraic (3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * B) (s' * Sum.elim (fun i => thetaConstantAtLevel M (rationalSymplecticAction α τ) i ^ 2)
+        (fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * thetaConstantAtLevel M τ i ^ 2) i) := by
   have n0 : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
   have n1 : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   obtain ⟨A, hA : intToRat A = _⟩ := clear hd
@@ -198,12 +198,12 @@ theorem embed2 {M N : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hM : 0 < 
       exact_mod_cast Int.le_of_dvd (by positivity) ((abs_dvd _ _).2 (Dvd.intro_left _ this))
     refine mono (x := _) (by
       convert mul (mul (natPow_isBoundedAlgebraic R (2 * g)) (int_isBoundedAlgebraic _ hDetLe)) (pow (h i) 2) using 1
-      rw [Sum.elim_inr, show (GaloisActionOnDomainPoints.hMem8 d).det = d.det from ((Int.castRingHom ℂ).map_det d).symm, bound_of_combined_polynomial_families, inv_pow]
+      rw [Sum.elim_inr, show (GaloisActionOnDomainPoints.hMem8 d).det = d.det from ((Int.castRingHom ℂ).map_det d).symm, thetaConstantAtLevel, inv_pow]
       field_simp
       ring) ?_
     push_cast
     nlinarith [show (0 : ℝ) ≤ g * N by positivity, show (0 : ℝ) ≤ g * R by positivity]
-theorem all (hQPos18 : 0 < κ.Q) (h : T.everyAtom s B τ) (m : ∀ i, s * bound_of_combined_polynomial_families κ.Q τ i ∈ κ.K) : everyAtom s B τ := fun y n e => ⟨h y, by
+theorem all (hQPos18 : 0 < κ.Q) (h : T.everyAtom s B τ) (m : ∀ i, s * thetaConstantAtLevel κ.Q τ i ∈ κ.K) : everyAtom s B τ := fun y n e => ⟨h y, by
   have q0 : (κ.Q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hQPos18.ne'
   have cartanForm_map_one : (κ.Q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hQPos18.ne'
   choose r a u using fun i => show ∃ (r : Fin κ.Q) (a : ℤ), n i = (r : ℕ) + κ.Q * a from

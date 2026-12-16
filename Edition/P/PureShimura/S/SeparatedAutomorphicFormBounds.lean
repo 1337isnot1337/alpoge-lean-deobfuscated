@@ -17,7 +17,7 @@ open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix tensor2 blockMinGram P
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms matrixPointMap_mem_polyGrowth base_point_mem_domain continuousOn_of_holomorphic2)
 open Z.Lower (isAut_unipotent_real)
 variable {D : Datum2} {x y : Vec2 D.n ℝ} {c c' k : ℕ}
-attribute [local irreducible] rho2 derivation_div_self_sub EntrywiseAnalyticAt.blockMinGram Datum2.idx5
+attribute [local irreducible] rho2 domainSeparation EntrywiseAnalyticAt.blockMinGram Datum2.idx5
 
 theorem exists_bounded_coeffs_det_ne_zero (j : ℕ) : ∃ (m : ℕ) (g : Fin j → ℂ), 0 < m ∧ m ^ 2 ≤ 2 * (j + 1) ∧ ∀ i, ‖g i‖ ≤ 2 * m ∧ ∀ i', i ≠ i' → 1 ≤ ‖g i - g i'‖ := by
   have a := Nat.sqrt_le j
@@ -43,7 +43,7 @@ theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (domainComplexDimension D)
     ⟨_, (relMatrix D).smul_mem ((relMatrix D).pow_mem (matrixPointMap_mem_polyGrowth cn _) _) _, fun _ => inv_mul_eq_div _ _⟩
   obtain ⟨φ, d, e⟩ := ((modelDim2 D y hy).1 _).1 ((relMatrix D).mul_mem m mG).1
   have hPtSpec2 := fun a q => (h.pt a q).1.1
-  have dl : ∀ a ∈ ball 0 1, derivation_div_self_sub D y (χ a) ≤ ‖a‖ ^ 2 := fun a q => by
+  have dl : ∀ a ∈ ball 0 1, domainSeparation D y (χ a) ≤ ‖a‖ ^ 2 := fun a q => by
     simpa only [h.jet_block_map_eq_top.1, zero_sub, norm_neg] using ((h.pt 0 (mem_ball_self one_pos)).2.2 a q).2
   have hNormEq : ∀ x ∈ D.X, W.norm2 D (k + 1) F x = ‖F x * G x‖ * √(rho2 D x y ^ (k + 1)) := fun x q => by
     have := (poincare_term_ne_zero_and_norm (k := k + 1) cn modelDim2 (one_mem _) q hy).2
@@ -81,7 +81,7 @@ theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (domainComplexDimension D)
 
 theorem exists_coeff_bound_of_separated (c0 : 0 < c) (T : SeparationBoundData c' D) (c1 : 0 < c') {Γ : Subgroup (IntGL D.n)} (le : Γ ≤ D.level2 3) {ι : Type} [Fintype ι]
     {P : ι → Vec2 D.n ℝ} (hP : ∀ i, P i ∈ D.X) {δ : ℝ} (d0 : 0 < δ) (d1 : δ ≤ 1)
-    (sep : ∀ i j, ∀ γ ∈ Γ, derivation_div_self_sub D (P i) (act2 γ (P j)) < δ → i = j ∧ γ = 1) (k1_2 : c * c' * 2 ≤ k)
+    (sep : ∀ i j, ∀ γ ∈ Γ, domainSeparation D (P i) (act2 γ (P j)) < δ → i = j ∧ γ = 1) (k1_2 : c * c' * 2 ≤ k)
     (k2 : 2 * (c' * 2 ^ c') * c' ≤ (k / 4 : ℕ) * δ) : ∃ f : ι → Vec2 D.n ℝ → ℂ, (∀ i, GeometricPointStabilizers.isAutomorphicOfWeight D Γ k (f i)) ∧ ∀ a : ι → ℂ,
       (∀ x ∈ D.X, W.norm2 D k (fun x => ∑ i, a i * f i x) x ≤ ‖a‖ * (c' * 2 ^ c')) ∧
         ∀ i, ‖a i‖ ≤ W.norm2 D k (fun x => ∑ i, a i * f i x) (P i) + ‖a‖ / 2 := by
@@ -103,7 +103,7 @@ theorem exists_coeff_bound_of_separated (c0 : 0 < c) (T : SeparationBoundData c'
   let t := fun x (q : ι × Γ) => a q.1 * automorphyFactor4 k (P q.1) q.2.1 x * (√(blockMinGram D x ^ k) : ℝ)
   have hNormT : ∀ x ∈ D.X, ∀ q, ‖t x q‖ = ‖a q.1‖ * √(rho2 D x (act2 q.2.1⁻¹ (P q.1)) ^ k) := fun x m q => by
     rw [← (poincare_term_ne_zero_and_norm cn modelDim2 (le q.2.2) m (hP _)).2, norm_mul, norm_mul, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_assoc]
-  have hSumBound : ∀ x ∈ D.X, ∀ (R : ℝ) (s : Finset (ι × Γ)), 0 ≤ R → (∀ q ∈ s, R ≤ derivation_div_self_sub D x (act2 q.2.1⁻¹ (P q.1))) →
+  have hSumBound : ∀ x ∈ D.X, ∀ (R : ℝ) (s : Finset (ι × Γ)), 0 ≤ R → (∀ q ∈ s, R ≤ domainSeparation D x (act2 q.2.1⁻¹ (P q.1))) →
       ∑ q ∈ s, ‖t x q‖ ≤ ‖a‖ * (c' * 2 ^ c' / (1 + R / c') ^ (k / 4)) := fun x m R s r l =>
     (Finset.sum_le_sum fun q _ => (hNormT x m q).trans_le (mul_le_mul_of_nonneg_right (norm_le_pi_norm a _)
       (Real.sqrt_nonneg _))).trans ((Finset.mul_sum _ _ _).symm.trans_le (mul_le_mul_of_nonneg_left ((T R k s x m r hCLeK l).trans
@@ -175,7 +175,7 @@ theorem chartsCombined (nu : NumericalBounds) (ta : uniformAuxiliaryChartBounds)
     exact mul_le_mul_of_nonneg_left (hg _).1 ε0.le)
   have a2 := fun I => mem_ball_zero_iff.2 ((a1 I).trans_lt (show ε < 1 by linarith))
   have hChiPoint := fun y I => ((ch y).pt _ (a2 I)).1.1
-  have dl : ∀ y I, derivation_div_self_sub D y.1 (χ y (a I)) ≤ ε ^ 2 := fun y I => le_trans (by simpa only [(ch y).jet_block_map_eq_top.1, zero_sub, norm_neg] using
+  have dl : ∀ y I, domainSeparation D y.1 (χ y (a I)) ≤ ε ^ 2 := fun y I => le_trans (by simpa only [(ch y).jet_block_map_eq_top.1, zero_sub, norm_neg] using
     (((ch y).pt 0 (mem_ball_self one_pos)).2.2 _ (a2 I)).2) (pow_le_pow_left₀ (norm_nonneg _) (a1 I) 2)
   have d1 : (ε / (2 * m)) ^ 2 / c₁ ≤ ε ^ 2 := (div_le_self (by positivity) c1).trans
     (pow_le_pow_left₀ (by positivity) (div_le_self ε0.le (by linarith)) 2)

@@ -25,7 +25,7 @@ theorem sector_and_auxiliary_inputs (a : OptimalSubvarietyInputs) (y : LieAndAna
   obtain ⟨hOm, hx, hOtherProp, hConnected⟩ : _ ∧ _ ∧ _ ∧ _ := ⟨o.om, o.x, o.zariski_closure_is_submonoid, o.conn⟩
   clear o un hbAux
   generalize stateAt (co M) θ = Θ at *
-  generalize scheme_bound_of_auxiliary_inputs l x = W at *
+  generalize pairedLocus l x = W at *
   have i : ∀ v ∈ G.X, Φ v ∈ W := fun v m => hPiProp.im.1.le ⟨v, m, rfl⟩
   have key : ∀ k u, AnalyticOnNhd ℂ (fun v => u (Φ v)) G.X → IsHomogeneousOfDegree W Θ k u → withinBounds W Θ (∏ c ∈ 𝒰, X c) k u := fun k u hAnalytic2 hb =>
     ⟨hb, closure_isPrime_of_cone (boundedDenominator_holds3 a) hPiProp c0 m hFamilyProp hOm hx hOtherProp hConnected hStateAnalytic hAnalytic2 hb.1 hb.2 mem_cone_iff2⟩

@@ -98,8 +98,8 @@ theorem ThetaCoverData.translate_eq_zero_or_thetaNull_mul {C : Type} [AddCommGro
     {x} (hx : X.map (M • x) = 0) :
     X.val_translate b x = 0 ∨ ∃ (n : ℤ) (r : LayeredIndex (Fin g) M), X.val_translate b x = ex (1 / M ^ 2) ^ n * thetaNullValue M X.Ω r := by
   obtain ⟨l, hl⟩ := X.integral _ hx
-  obtain rfl : x = torsion_of_smooth_case M l := by
-    rw [torsion_of_smooth_case, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)]
+  obtain rfl : x = scaledShiftPoint M l := by
+    rw [scaledShiftPoint, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)]
   unfold ThetaCoverData.val_translate
   split_ifs
   · exact .inr (theta_const_eq_translate X.siegelProof _ b ▸ theta_division_eq_phase_mul_value X.siegelProof M₀ d l b)

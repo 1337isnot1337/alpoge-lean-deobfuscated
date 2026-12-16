@@ -1105,7 +1105,7 @@ theorem int_mat_cast_sub_one {m : ℕ} (A : SquareMatrix m ℤ) : intMatToReal (
 
 theorem level_le_displacement_bound (N : ℕ) (D : Datum2) (X : ℕ) (hn : D.n ≤ N) (hS : isIrreducibleDatum D) (hX : |(killingMatrix2 D.L ℤ).det| ≤ X)
     (M Z : ℕ) (y : Vec2 D.n ℝ) (hT : IsReduced2 D Z y) (γ : IntGL D.n) (hγ : γ ∈ D.level2 M) (hNonzero : γ ≠ 1) :
-    (M : ℝ) ≤ (X + Z + 2) ^ (N * N + N + 8) * (1 + derivation_div_self_sub D y (act2 γ y)) ^ (N * N + N + 8) := by
+    (M : ℝ) ≤ (X + Z + 2) ^ (N * N + N + 8) * (1 + domainSeparation D y (act2 γ y)) ^ (N * N + N + 8) := by
   obtain ⟨P, hP⟩ := exists_reduced_basis_hodge_bound N D X hn hS hX Z y hT
   have hy := hT.1
   have hLattice8 : ∀ a : Fin D.n → ℤ, a ≠ 0 → 1 ≤ (Z : ℝ) * hodgePairing D y (intVecToReal3 a) (intVecToReal3 a) := by
@@ -1114,7 +1114,7 @@ theorem level_le_displacement_bound (N : ℕ) (D : Datum2) (X : ℕ) (hn : D.n �
     rw [cast_cast_eq_int_vec] at this
     exact this
   set b : ℝ := X + Z + 2
-  set d := derivation_div_self_sub D y (act2 γ y)
+  set d := domainSeparation D y (act2 γ y)
   have hDDef : d = hodgePairing D y (intMatToReal γ.1 *ᵥ y - y) (intMatToReal γ.1 *ᵥ y - y) := rfl
   have hd : 0 ≤ d := hodge_pairing_self_nonneg D hy _
   have hXNonneg16 : (0 : ℝ) ≤ X := Nat.cast_nonneg X
@@ -1602,7 +1602,7 @@ theorem exists_gamma_pow_fixes_column (D : Datum2) {y : Vec2 D.n ℝ} (hy : y �
 
 theorem displacement_lower_bound (N : ℕ) (D : Datum2) (X : ℕ) (hn : D.n ≤ N) (hS : isIrreducibleDatum D) (hX : |(killingMatrix2 D.L ℤ).det| ≤ X)
     (M Z : ℕ) (y : Vec2 D.n ℝ) (hT : IsReduced2 D Z y) (γ : IntGL D.n) (hγ : γ ∈ D.level2 M) (hNonzero : γ ≠ 1) (h3 : 3 ∣ M) :
-    1 ≤ (X + Z + 2) ^ (10 + ((N * N + N + 1 + 2) * N + 3) * (2 * N)) * derivation_div_self_sub D y (act2 γ y) := by
+    1 ≤ (X + Z + 2) ^ (10 + ((N * N + N + 1 + 2) * N + 3) * (2 * N)) * domainSeparation D y (act2 γ y) := by
   obtain ⟨P, hP0⟩ := exists_reduced_basis_hodge_bound N D X hn hS hX Z y hT
   have hy := hT.1
   set b : ℝ := X + Z + 2 with hb
@@ -1674,7 +1674,7 @@ theorem displacement_lower_bound (N : ℕ) (D : Datum2) (X : ℕ) (hn : D.n ≤ 
           rw [← pow_mul, ← pow_mul, ← pow_add]; ring_nf
   by_contra hlt
   push_neg at hlt
-  set d := derivation_div_self_sub D y (act2 γ y)
+  set d := domainSeparation D y (act2 γ y)
   have hdNonneg : 0 ≤ d := hodge_pairing_self_nonneg D hy _
   set δ : ℝ := (1 / (26 * (J : ℝ))) ^ 2
   have hDeltaNonneg : 0 ≤ δ := by positivity
@@ -1746,13 +1746,13 @@ theorem bounded_basis_and_displacement_holds : boundedBasisAndDisplacement := by
   · obtain ⟨P, hP⟩ := exists_reduced_basis_hodge_bound N D X hn hS hX Z y hT
     exact ⟨P, fun i => (hP i).trans (pow_le_pow_right₀ h1b (le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))⟩
   · intro γ hγ hNonzero h3
-    have hdNonneg : 0 ≤ derivation_div_self_sub D y (act2 γ y) := hodge_pairing_self_nonneg D hT.1 _
+    have hdNonneg : 0 ≤ domainSeparation D y (act2 γ y) := hodge_pairing_self_nonneg D hT.1 _
     constructor
     · have h := displacement_lower_bound N D X hn hS hX M Z y hT γ hγ hNonzero h3
       exact h.trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h1b (Nat.le_add_left _ _)) hdNonneg)
     · have h := level_le_displacement_bound N D X hn hS hX M Z y hT γ hγ hNonzero
       refine h.trans ?_
-      have hOneLeOneAddDisplacement : (1 : ℝ) ≤ 1 + derivation_div_self_sub D y (act2 γ y) := by linarith
+      have hOneLeOneAddDisplacement : (1 : ℝ) ≤ 1 + domainSeparation D y (act2 γ y) := by linarith
       exact mul_le_mul (pow_le_pow_right₀ h1b (le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)))
         (pow_le_pow_right₀ hOneLeOneAddDisplacement (le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _))) (by positivity) (by positivity)
 

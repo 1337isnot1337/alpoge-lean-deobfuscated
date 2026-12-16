@@ -134,19 +134,19 @@ theorem theta_finiteness_holds (G : GeometricAndArithmeticHypotheses) (l : auxil
   have VX : V ⊆ siegelBlockMatrices g r := by obtain ⟨T, -, rfl⟩ := hBounded; exact fun _ h => h.1
   have hModel := G.f.binaryTag _ _ _ D.θ D.𝒯 D.model
   have hData := b.hBoundInput3 g r M c 𝒯 hg
-  have sub : ∀ T ∈ siegelBlockMatrices g r, F.Subvariety2 (siegelBlockMatrices g r) D.coordForm (D.compare_of_coordinate_dependence K T) := fun T hT => (hModel.2 (hData 𝔲 D).1 K hkAddTwo T hT).1
+  have sub : ∀ T ∈ siegelBlockMatrices g r, F.Subvariety2 (siegelBlockMatrices g r) D.coordForm (D.pointClosureOver K T) := fun T hT => (hModel.2 (hData 𝔲 D).1 K hkAddTwo T hT).1
   let W := Set.Infinite.natEmbedding _ hinf
-  have opt : ∀ m, ∀ T ∈ V, (W m).1 ⊆ D.compare_of_coordinate_dependence K T → D.specialDefect (D.compare_of_coordinate_dependence K T) ≤ D.specialDefect (W m).1 → (W m).1 = D.compare_of_coordinate_dependence K T :=
+  have opt : ∀ m, ∀ T ∈ V, (W m).1 ⊆ D.pointClosureOver K T → D.specialDefect (D.pointClosureOver K T) ≤ D.specialDefect (W m).1 → (W m).1 = D.pointClosureOver K T :=
     fun m T hT h1 h2 => by
       by_contra hNonzero
       exact absurd ((W m).2.2.2 _ (sub T (VX hT)) (h1.ssubset_of_ne hNonzero) (point_closure_subset_of_mem_closed hBounded hT)) (not_lt.2 h2)
   choose p p1 p2 using fun m => hModel.1 (W m).1 K (W m).2.1 (Set.countable_coe_iff.1 hLower)
   have hPMemV : ∀ m, p m ∈ V := fun m => (W m).2.2.1 (p1 m)
   have hp : ∀ m, p m ∈ siegelBlockMatrices g r := fun m => VX (hPMemV m)
-  have hWEq : ∀ m, (W m).1 = D.compare_of_coordinate_dependence K (p m) := fun m => opt m _ (hPMemV m) (p2 m) (by
+  have hWEq : ∀ m, (W m).1 = D.pointClosureOver K (p m) := fun m => opt m _ (hPMemV m) (p2 m) (by
     have e1 : D.specialDefect (W m).1 = D.complexDimension2 (D.toFamily2 (p m)) - D.complexDimension2 (W m).1 :=
       ((G.f.hDyadicTheta _ _ _ D.θ D.𝒯 _ _ _ _ D.model hs).2.1 K hkAddTwo _ (hp m)).2 _ (p1 m) (p2 m)
-    have e2 : D.complexDimension2 (W m).1 ≤ D.complexDimension2 (D.compare_of_coordinate_dependence K (p m)) := D.dim_mono8 G (p2 m)
+    have e2 : D.complexDimension2 (W m).1 ≤ D.complexDimension2 (D.pointClosureOver K (p m)) := D.dim_mono8 G (p2 m)
     rw [e1, AsympMonotone.defect_eq_dim_sub_of_least G hs K (hp m)]
     omega)
   have pl := hAux68 g r M c 𝒯 hg K (hyperfilter ℕ) p hLower (algebraic_numbers_le_alg_closed K) hp
@@ -154,10 +154,10 @@ theorem theta_finiteness_holds (G : GeometricAndArithmeticHypotheses) (l : auxil
   have hLimLeft : IsAlgebraicUltralimit K (hyperfilter ℕ) (fun m => F.embed2 (co M) c₀ (p m)) (F.embed2 (co M) c₀ q₀) := hLimit.comp Sum.inl
   have hEventuallyBound3 := ((pl.2 𝔲 D).1 q₀ hq₀ c₀ n0 hLimLeft).mem_hom_iff_intertwines hBounded (Eventually.of_forall hPMemV)
   let φ : ReducedFourVertexData r ℚ →ₗ[ℚ] ReducedFourVertexData (r + n) ℚ :=
-    { toFun := fun S => (cast_finrank_pos r n)ᵀ * S * cast_finrank_pos r n
+    { toFun := fun S => (leftProjMatrix r n)ᵀ * S * leftProjMatrix r n
       map_add' := fun _ _ => by rw [Matrix.mul_add, Matrix.add_mul]
       map_smul' := fun _ _ => by simp }
-  have hu : ∀ S', S' ∈ 𝔲.map φ ↔ ∃ S ∈ 𝔲, S' = (cast_finrank_pos r n)ᵀ * S * cast_finrank_pos r n := fun S' =>
+  have hu : ∀ S', S' ∈ 𝔲.map φ ↔ ∃ S ∈ 𝔲, S' = (leftProjMatrix r n)ᵀ * S * leftProjMatrix r n := fun S' =>
     ⟨fun ⟨S, a, e⟩ => ⟨S, a, e.symm⟩, fun ⟨S, a, e⟩ => ⟨S, a, e.symm⟩⟩
   obtain ⟨𝔮, T₀, a1, a2, a3, hFinal⟩ := (st _ _ _ _ _ hc D.symm).2.2.2 n _ hu
   obtain ⟨D'⟩ := mu (r + n) _ (symm_of_unipotentLie_le l a2 a1.2.1)
@@ -190,8 +190,8 @@ theorem theta_finiteness_holds (G : GeometricAndArithmeticHypotheses) (l : auxil
   have cS := AsympMonotone.special_set_closed_over_algebraics G (al _ _ D').1 (⟨𝔮, T₀, a1, a2, rfl⟩ : D'.SpecialSet2 _)
   have key := core _ _ D' _ _ _ (fun m => (hLimSpec _ (hp m)).1) lim'
     ((st _ _ _ _ _ a3 D'.symm).1 _ (point_closure_subset_of_mem_closed cS (mem_orbit_hull _ (a1.mem_lie_domain_iff_admissible.2 (hGammaSpec _)))))
-  have hGrowthEq : ∀ T ∈ siegelBlockMatrices g r, D.complexDimension2 (D.compare_of_coordinate_dependence K T) = growthRate K (D.θ T) := fun T hT => (((hData 𝔲 D).2.1 K).2.2 T hT).2.2.1 hkAddTwo
-  have fin : ∀ᶠ m in (hyperfilter ℕ : Filter ℕ), (W m).1 = D.compare_of_coordinate_dependence K q := by
+  have hGrowthEq : ∀ T ∈ siegelBlockMatrices g r, D.complexDimension2 (D.pointClosureOver K T) = growthRate K (D.θ T) := fun T hT => (((hData 𝔲 D).2.1 K).2.2 T hT).2.2.1 hkAddTwo
+  have fin : ∀ᶠ m in (hyperfilter ℕ : Filter ℕ), (W m).1 = D.pointClosureOver K q := by
     filter_upwards [key, ((pl.2 𝔲 D).2 q lim).1] with m x y
     refine opt m q (lim.mem_hom_iff_intertwines hBounded (Eventually.of_forall hPMemV)) (by rw [hWEq]; exact point_closure_subset_of_mem_closed (locus_closed _ _ _ _) y) ?_
     rw [defect_eq_dim_sub_finrank G l (al _ _ D') (hLimSpec q hq).1, defect_eq_dim_sub_finrank G l (al _ _ D') (hLimSpec _ (hp m)).1] at x

@@ -75,7 +75,7 @@ theorem exists_dense_theta_orbit_genus_one {N : ℕ} (N₀ : N ≠ 0) (hN : 8 �
   obtain ⟨f, d, ρ, -, free, -, rel⟩ := projective_chart_bounds_hold relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing 1 N _ L z
     (even_iff_two_dvd.2 even) (theta_nonvanishing_of_even_level N₀ (even_iff_two_dvd.2 even)) M₀ dvd_rfl
   obtain ⟨y, hy, -⟩ := theta_height_at_division_points 1 N _ L z M₀ (dvd_mul_right _ _) 0
-  rw [show torsion_of_smooth_case _ 0 = 0 by ext <;> simp [torsion_of_smooth_case, localShiftPoint]] at hy
+  rw [show scaledShiftPoint _ 0 = 0 by ext <;> simp [scaledShiftPoint, localShiftPoint]] at hy
   choose S fin alg using fun b : {b // b ∉ Set.range f} => isAlgebraic_ratio_of_eval_eq_zero (ρ := fun m => z.i (ρ b m))
     (fun m => (Algebra.IsAlgebraic.isAlgebraic (ρ b m)).algHom z.i.toRatAlgHom) b.1 f fun e => by
       obtain ⟨a, ha⟩ := (rel b b.2).2

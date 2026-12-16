@@ -14,7 +14,7 @@ namespace PureShimura2.AlgebraicIdempotentExists.Q
 open Matrix Complex Filter Topology Asymptotics Metric
 open Transfer4 (IsAdaptedPoint)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2)
+open PureShimura2.LinearGroup (chartJetDet sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled)
 open heightSubmodule.P (derivationMatrix_det_factor wronskian_mul automorphic_wronskian automorphic_of_tuple_coord eq_mul_conj_of_cross_ratio)
 open Siegel2 (NonzeroScalarProportional)
@@ -93,22 +93,22 @@ def map_log_jacobian_det (f : Vec2 D.n ℝ → ℂ) (w : Fin c.N → ℂ) : Fin 
 variable {c} {G : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ}
 theorem continuousAt_chart_jet (a : AnalyticAt ℂ (fun v => f (c.pt v)) v) (b : Fin (c.N + 1)) : ContinuousAt (fun w => map_log_jacobian_det c f w b) v :=
   Fin.cases a.continuousAt (fun _ => a.fderiv.continuousAt.clm_apply continuousAt_const) b
-theorem wronskian_eq_det_chart_jet (h : v ∈ c.Ω) : local_constancy_of_analytic_ring c G (c.pt v) = (of fun i => map_log_jacobian_det c (G i) v).det := by
-  rw [local_constancy_of_analytic_ring, (c.bij.1 v h).2]; rfl
+theorem wronskian_eq_det_chart_jet (h : v ∈ c.Ω) : chartJetDet c G (c.pt v) = (of fun i => map_log_jacobian_det c (G i) v).det := by
+  rw [chartJetDet, (c.bij.1 v h).2]; rfl
 theorem wronskian_update_eq_cramer (h : v ∈ c.Ω) (a : Fin (c.N + 1)) :
-    local_constancy_of_analytic_ring c (Function.update G a f) (c.pt v) = (of fun i => map_log_jacobian_det c (G i) v)ᵀ.cramer (map_log_jacobian_det c f v) a := by
+    chartJetDet c (Function.update G a f) (c.pt v) = (of fun i => map_log_jacobian_det c (G i) v)ᵀ.cramer (map_log_jacobian_det c f v) a := by
   rw [wronskian_eq_det_chart_jet h, cramer_transpose_apply]
   exact congrArg det (Function.comp_update (map_log_jacobian_det c · v) G a f)
 variable (h : v ∈ c.Ω) (a : AnalyticAt ℂ (fun v => f (c.pt v)) v) (b : ∀ i, AnalyticAt ℂ (fun v => G i (c.pt v)) v)
 include h a b
 theorem wronskian_update_vanishes_of_succ (o : VanishesToOrder2 (fun w => f (c.pt w)) v (m + 1)) (i : Fin (c.N + 1)) :
-    VanishesToOrder2 (fun w => local_constancy_of_analytic_ring c (Function.update G i f) (c.pt w)) v m := by
+    VanishesToOrder2 (fun w => chartJetDet c (Function.update G i f) (c.pt w)) v m := by
   have k : ContinuousAt (fun w => (of fun i => map_log_jacobian_det c (G i) w)ᵀ.adjugate) v := (continuous_id.matrix_adjugate).continuousAt.comp
     (continuousAt_pi.2 fun j => continuousAt_pi.2 fun i => continuousAt_chart_jet (b i) j)
   exact (isBigO_fintype_sum fun j => VanishesToOrder2.mul (φ := fun w => map_log_jacobian_det c f w j) (Fin.cases o.vanishesToOrder_of_succ ((vanishes_succ_iff_zero_and_partials a).1 o).2 j)
     (continuousAt_pi.1 (continuousAt_pi.1 k i) j)).congr' ((c.op.1.eventually_mem h).mono fun w q =>
       ((wronskian_update_eq_cramer q i).trans (congrFun (cramer_eq_adjugate_mulVec _ _) i)).symm) .rfl
-theorem vanishes_succ_of_wronskian_updates (z : f (c.pt v) = 0) (n : local_constancy_of_analytic_ring c G (c.pt v) ≠ 0) (o : ∀ i, VanishesToOrder2 (fun w => local_constancy_of_analytic_ring c (Function.update G i f) (c.pt w)) v m) :
+theorem vanishes_succ_of_wronskian_updates (z : f (c.pt v) = 0) (n : chartJetDet c G (c.pt v) ≠ 0) (o : ∀ i, VanishesToOrder2 (fun w => chartJetDet c (Function.update G i f) (c.pt w)) v m) :
     VanishesToOrder2 (fun w => f (c.pt w)) v (m + 1) := (vanishes_succ_iff_zero_and_partials a).2 ⟨z, fun p => VanishesToOrder2.isBetweenAt_of_affine (ψ := fun w => (of fun i => map_log_jacobian_det c (G i) w)ᵀ.det)
   ((isBigO_fintype_sum fun i => (o i).mul (continuousAt_chart_jet (b i) p.succ)).congr' ((c.op.1.eventually_mem h).mono
     fun w q => (Finset.sum_congr rfl fun i _ => congrArg (map_log_jacobian_det c (G i) w p.succ * ·) (wronskian_update_eq_cramer q i)).trans
@@ -136,11 +136,11 @@ theorem hSmul3 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn :
     let G : (ι → Vec2 D.n ℝ → ℂ) → ι × Fin (C.r 3) → Vec2 D.n ℝ → ℂ := fun F q x => F q.1 x * C.θ 3 x q.2
     have hGHomog : ∀ q, D.IsAutomorphicForm N (w + k) (G F q) ∧ D.IsAutomorphicForm N (w + k) (G F' q) := fun q =>
       ⟨Z.logT.homogeneous_mul (coordForm _).1 (hThetaHomog _), Z.logT.homogeneous_mul (coordForm _).2 (hThetaHomog _)⟩
-    have nz : ∀ F : ι → Vec2 D.n ℝ → ℂ, (∀ i, D.IsAutomorphicForm N w (F i)) → ∀ x ∈ D.X, ∀ j, F j x ≠ 0 → ∃ J, local_constancy_of_analytic_ring c (G F ∘ J) x ≠ 0 :=
+    have nz : ∀ F : ι → Vec2 D.n ℝ → ℂ, (∀ i, D.IsAutomorphicForm N w (F i)) → ∀ x ∈ D.X, ∀ j, F j x ≠ 0 → ∃ J, chartJetDet c (G F ∘ J) x ≠ 0 :=
       fun F a x hx j n => let ⟨I, e⟩ := (wz D 3 _ _ _ three_pos dvd_rfl B c x hx).2
         ⟨fun l => (j, I l), (wronskian_mul c hc ce cn hx (a j).1.1 fun l => (B.holomorphic (I l)).1).trans_ne
           (mul_ne_zero (pow_ne_zero _ n) e)⟩
-    have gp : ∀ x x', C.IsConjugateAtLevel σ u N x x' → NonzeroScalarProportional (fun J => σ (local_constancy_of_analytic_ring c (G F ∘ J) x)) fun J => local_constancy_of_analytic_ring c (G F' ∘ J) x' := by
+    have gp : ∀ x x', C.IsConjugateAtLevel σ u N x x' → NonzeroScalarProportional (fun J => σ (chartJetDet c (G F ∘ J) x)) fun J => chartJetDet c (G F' ∘ J) x' := by
       rintro x x' ⟨u', q, g⟩
       obtain ⟨hx, hx', -⟩ := C.wf _ _ _ _ q
       obtain ⟨j, n⟩ := ne x hx
@@ -166,7 +166,7 @@ theorem hSmul3 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn :
         ((map_eq_zero σ).2 (o.eq_zero_imp.self_of_nhds (by simp))))) _) hJSpec fun a => ?_).congr_left
           fun _ => mul_comm _ _)) (t l _ h').continuousAt hModelNe)
     rw [← Function.comp_update, ← vanishingOrder_chart_iff c hc ce h']
-    refine ih _ _ (fun J => local_constancy_of_analytic_ring c (G F ∘ J)) (fun J => local_constancy_of_analytic_ring c (G F' ∘ J)) (fun J => ⟨automorphic_wronskian c wo fun _ => (hGHomog _).1,
+    refine ih _ _ (fun J => chartJetDet c (G F ∘ J)) (fun J => chartJetDet c (G F' ∘ J)) (fun J => ⟨automorphic_wronskian c wo fun _ => (hGHomog _).1,
       automorphic_wronskian c wo fun _ => (hGHomog _).2⟩) (fun x hx => (ne x hx).elim (nz F (fun i => (coordForm i).1) x hx)) gp _ ?_
     beta_reduce
     rw [vanishingOrder_chart_iff c hc ce h, Function.comp_update]

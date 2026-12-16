@@ -14,7 +14,7 @@ open Ideal (span)
 open Ideal.Quotient (mk)
 variable {n p : ℕ} {A B T : Type} [CommRing A] [CommRing B] [CommRing T]
 
-def period_matrices_of_integral_pairing (hp : p.Prime) (e : (p : A) = 0) : A →+* A where
+def frobeniusHom (hp : p.Prime) (e : (p : A) = 0) : A →+* A where
   toFun x := x ^ p
   map_one' := one_pow _
   map_mul' x y := mul_pow x y p
@@ -208,7 +208,7 @@ theorem exists_artinSchreier_cover (hp : p.Prime) (p0 : (p : A) = 0) {ι : Type}
   change _ * u.map (algebraMap A _) + w.map (algebraMap A _) = _ at hQuotientRelation
   refine ⟨_, inferInstance, algebraMap A _, h, RingHom.etale_algebraMap.2 ⟨Algebra.FormallyEtale.iff_comp_bijective.2
     fun T _ _ K k => ?_, inferInstance⟩, RingHom.finite_algebraMap.2 hQuotientFinite, hQuotientCondition, hQuotientRelation, un⟩
-  let F : T ⧸ K →+* T := Ideal.Quotient.lift K (period_matrices_of_integral_pairing hp (natCast_eq_zero_map p0 (algebraMap A T))) fun a g =>
+  let F : T ⧸ K →+* T := Ideal.Quotient.lift K (frobeniusHom hp (natCast_eq_zero_map p0 (algebraMap A T))) fun a g =>
     pow_eq_zero_of_le hp.two_le (Ideal.mem_bot.1 (k ▸ Ideal.pow_mem_pow g 2))
   have t : ∀ {S : Type} [CommRing S] [Algebra A S] (z : (P ⧸ span (Set.range r)) →ₐ[A] S), (∀ s, e S (h.map z.toRingHom) s = 0) ∧
       (h.map z.toRingHom).map (· ^ p) * u.map (algebraMap A S) + w.map (algebraMap A S) = h.map z.toRingHom := fun z =>

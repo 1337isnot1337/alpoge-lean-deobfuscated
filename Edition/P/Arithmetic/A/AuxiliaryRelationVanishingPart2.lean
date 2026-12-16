@@ -64,8 +64,8 @@ theorem aeval_tensor_pow_eq_v : aeval (auxVarValues R) (scale2 r 1) = R.V := by
   simp only [scale2, map_prod, map_pow, aeval_X]; rfl
 theorem aeval_tensor_pow_eq_w : aeval (auxVarValues R) (scale2 r 2) = R.W := by
   simp only [scale2, map_prod, map_pow, aeval_X]; rfl
-theorem aeval_auxiliary_product_eq_phi : aeval (auxVarValues R) (auxiliary_structure_of_components r) = R.φ := by
-  simp only [auxiliary_structure_of_components, Fin.prod_univ_three, map_mul, map_prod, map_pow, aeval_X]; rfl
+theorem aeval_auxiliary_product_eq_phi : aeval (auxVarValues R) (uPowerProd r) = R.φ := by
+  simp only [uPowerProd, Fin.prod_univ_three, map_mul, map_prod, map_pow, aeval_X]; rfl
 
 theorem aeval_prod_a_relation_eq_zero : aeval (auxVarValues R) (rel r 0) = 0 := by
   have e : rel r 0 = X AuxVar2.prodA - scale2 r 0 * (scale2 r 2 * X (AuxVar2.q 1) + X AuxVar2.unitB ^ r * scale2 r 1 * X (AuxVar2.q 2)) := rfl
@@ -108,7 +108,7 @@ theorem aeval_bezout_relation_eq_zero : aeval (auxVarValues R) (rel r 5) = 0 := 
   linear_combination (R.μ : 𝓞 F) * R.cast_mu_eq_mul - ((R.μ : 𝓞 F) * R.M₁) * R.hBezout3
 
 theorem aeval_phi_relation_eq_zero : aeval (auxVarValues R) (rel r 6) = 0 := by
-  have e : rel r 6 = X AuxVar2.energy - auxiliary_structure_of_components r := rfl
+  have e : rel r 6 = X AuxVar2.energy - uPowerProd r := rfl
   rw [e]
   simp only [map_sub, aeval_X, assignment_phi, aeval_auxiliary_product_eq_phi, sub_self]
 

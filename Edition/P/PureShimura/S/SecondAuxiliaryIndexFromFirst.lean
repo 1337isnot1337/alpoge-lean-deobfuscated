@@ -15,7 +15,7 @@ theorem alpha_vanishes_on_grade_two (a1 : FirstAuxIndex) (normExponent : transfe
   obtain ⟨ζ, hZetaAlg2, positivePowerValues_transport⟩ := is.positivePowerValues_transport
   obtain ⟨ζ', hZetaAuxAlg, hZetaAuxSpec⟩ : ∃ ζ' : ℂ, IsAlgebraic ℚ ζ' ∧ ((∀ i, D.IsAutomorphicForm 3 T.k fun y => C.θ 3 y i) → ∀ σ x x' x'' u u'' α β, σ ζ' = ζ' →
       D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (translateWitt α x) x'' u'' → IsRationallyIntertwined u u'' α β → ∀ i j,
-        σ (C.θ 3 (translateWitt α x) i / (D.idx5 (criterion_of_coordinate_denominators α) x ^ T.k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (criterion_of_coordinate_denominators β) x' ^ T.k * C.θ 3 x' j)) := by
+        σ (C.θ 3 (translateWitt α x) i / (D.idx5 (ratMatrixToComplex α) x ^ T.k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (ratMatrixToComplex β) x' ^ T.k * C.θ 3 x' j)) := by
     by_cases h : ∀ i, D.IsAutomorphicForm 3 T.k fun y => C.θ 3 y i
     · exact (norm2 D C T.k h).imp fun _ p => ⟨p.1, fun _ => p.2⟩
     · exact ⟨0, isAlgebraic_zero, fun p => (h p).elim⟩

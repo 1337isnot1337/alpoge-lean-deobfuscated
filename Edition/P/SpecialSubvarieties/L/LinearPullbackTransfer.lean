@@ -116,10 +116,10 @@ end
 def point2 : Datum2 := ⟨0, ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩, 0, Subsingleton.elim _ _,
   (Subsingleton.elim 1 _).subst (motive := PosDef) PosDef.one⟩
 theorem exists_separating_coordDual (hThetaData3 : ThetaBaseExistence) (main_reduction : ExpansionContextExists) (l1 : SpecialSubvarietyAxioms) (theta_base_compat : RationalPeriodMapAtLevel) (sep : TorsionReductionRigidity) {g r M Δ k : ℕ} (lv : ZilberPink3.logT 7 g M) {𝔥} {T : CoordinateFamily (g + r)}
-    (ad : MixedShimura2.IsAdmissibleExtension 𝔥 T) {u : CoordinateFamily (g + r) → ℂ} (fb : StepFiber (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T) (co M) Δ) (hK6 : 0 < k)
+    (ad : MixedShimura2.IsAdmissibleExtension 𝔥 T) {u : CoordinateFamily (g + r) → ℂ} (fb : StepFiber (MixedShimura2.lieLocus 𝔥 T) (co M) Δ) (hK6 : 0 < k)
     (hAnalytic2 : ∀ (ι : Type) [Fintype ι] (Φ : (ι → ℂ) → CoordinateFamily (g + r)) v, (∀ i j, AnalyticAt ℂ (fun v => Φ v i j) v) →
-      (∀ᶠ v in 𝓝 v, Φ v ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T) → AnalyticAt ℂ (fun v => u (Φ v)) v) (hb : IsHomogeneousOfDegree (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T) (co M) k u) {p} (m : p ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T)
-    (u0 : u p ≠ 0) : ∃ P, CoordDual univ (Δ * k) P ∧ eval (co M p) P ≠ 0 ∧ ∀ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T, u z = 0 → eval (co M z) P = 0 := by
+      (∀ᶠ v in 𝓝 v, Φ v ∈ MixedShimura2.lieLocus 𝔥 T) → AnalyticAt ℂ (fun v => u (Φ v)) v) (hb : IsHomogeneousOfDegree (MixedShimura2.lieLocus 𝔥 T) (co M) k u) {p} (m : p ∈ MixedShimura2.lieLocus 𝔥 T)
+    (u0 : u p ≠ 0) : ∃ P, CoordDual univ (Δ * k) P ∧ eval (co M p) P ≠ 0 ∧ ∀ z ∈ MixedShimura2.lieLocus 𝔥 T, u z = 0 → eval (co M z) P = 0 := by
   obtain ⟨B, hB⟩ := main_reduction g point2
   have : Subsingleton (Vec2 B.D.n ℝ) := by rw [hB]; exact inferInstanceAs (Subsingleton (Fin 0 → ℝ))
   have hLevelBound := lv.dvd_of_le three_pos (GrowthBounds.le_E_of_le 7 (by omega))
@@ -130,12 +130,12 @@ theorem exists_separating_coordDual (hThetaData3 : ThetaBaseExistence) (main_red
   have hImageMem : ∀ z : B.P r, z.1 ∈ siegelBlockMatrices g r → B.flipFirstBlock z ∈ B.E.X := fun z h => ((l1 g r B).1 ⊥ (fun S h => (Submodule.mem_bot ℚ).1 h ▸ isSymm_zero)
     z ⟨h, Subsingleton.elim B.D.y₀ z.2 ▸ hBasePointMem⟩).1.2.1
   have hBasePairProp := (((l1 g r B).2 (𝔥, ⊤) (T, B.D.y₀)).1 ⟨ad, hImageMem _ ad.1, fun _ _ _ _ => trivial, L.mem_realSpan_top⟩).1
-  have w : ∀ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T, (z, B.D.y₀) ∈ scheme_bound_of_auxiliary_inputs (B := B) (𝔥, ⊤) (T, B.D.y₀) := fun z h => ⟨h, hImageMem _ h.1, L.mem_realSpan_top⟩
+  have w : ∀ z ∈ MixedShimura2.lieLocus 𝔥 T, (z, B.D.y₀) ∈ pairedLocus (B := B) (𝔥, ⊤) (T, B.D.y₀) := fun z h => ⟨h, hImageMem _ h.1, L.mem_realSpan_top⟩
   let L : (PreservesUpper g r M → ℂ) →ₗ[ℂ] _ := LinearMap.pi fun i : PreservesUpper g r M × _ => θ B.D.y₀ i.2 • LinearMap.proj (φ := fun _ => ℂ) i.1
   have i : Function.Injective L := fun x y e => funext fun c => mul_left_cancel₀ hCoordNe (congrFun e (c, j))
   have e : ∀ z : B.P r, stateAt (co M) θ z = L (co M z.1) := fun z => funext fun c =>
     (mul_comm _ _).trans (congrArg (θ · c.2 * _) (Subsingleton.elim _ _))
-  have t : ∀ z ∈ scheme_bound_of_auxiliary_inputs (B := B) (𝔥, ⊤) (T, B.D.y₀), _ := fun z h => And.intro h.1 (e z)
+  have t : ∀ z ∈ pairedLocus (B := B) (𝔥, ⊤) (T, B.D.y₀), _ := fun z h => And.intro h.1 (e z)
   obtain ⟨P, a, b, c⟩ := sep g r M B _ θ _ _ _ _ _ _ Δ k (fun z => u z.1) lv.1 hLevelBound hModelAux bs normExponent hBasePairProp (al _ _ hBasePairProp).1
     (fiber_bound_of_surj i t (fun z h => ⟨_, w z h, rfl⟩) fb) hK6 (fun ι _ Φ v a b => hAnalytic2 ι (fun v => (Φ v).1) v
       (fun i j => analyticAt_pi_iff.1 a (.inl (i, j))) (b.mono fun _ => And.left)) (heights_bounded_comp i t hb) _ (w p m) u0
@@ -171,9 +171,9 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   obtain ⟨⟨_, normExponent⟩, -⟩ := a.b.hDefMatrix _ (r + 0) M _ _ lm.good
   have hGoodAux := a.b.hMLeB2 _ (r + 0) M _ _ lm.good
   have hAdAux := (lm.auxInput4 _ _ _ ad).1
-  have hSchemeSubset : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀) ⊆ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)) := fun z h =>
+  have hSchemeSubset : MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀) ⊆ Siegel2.orbitSet (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀)) := fun z h =>
     (hGoodAux.sep z h.1 z h.1 (proportional_refl _)).imp fun _ u => ⟨u.1, z, h, u.2⟩
-  have on : ∀ p ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)), ∃ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀), NonzeroScalarProportional (co M z) (co M p) :=
+  have on : ∀ p ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀)), ∃ z ∈ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀), NonzeroScalarProportional (co M z) (co M p) :=
     fun p ⟨γ, u, z, h, t⟩ => ⟨z, h, t ▸ ((hGoodAux.mem γ).1 u).2 z h.1⟩
   have fb := fiber_bound_of_optimal fx normExponent hAdAux hCardAddTwoLe hDimBound hSchemeSubset on
   obtain ⟨𝒢, g1, g2⟩ := ZilberPink3.A.hShiftPartition fx normExponent hAdAux hCardAddTwoLe hDimBound
@@ -184,16 +184,16 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   let L := LinearMap.funLeft ℂ ℂ fun k => (π₁ k, (π₂ k).2)
   have i : Function.Injective L := LinearMap.funLeft_injective_of_surjective _ _ _ fun k =>
     let ⟨t, u, v⟩ := p2 k.1 (none, k.2) (.inr rfl); ⟨t, show (π₁ t, (π₂ t).2) = k by rw [u, v]⟩
-  have eL : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, co M (signMatrix e τ μ) = L (stateAt (co M) (fun y => Siegel2.bound_of_combined_polynomial_families M (τ y)) (e.σ μ)) := fun μ u => funext fun k => by
+  have eL : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, co M (signMatrix e τ μ) = L (stateAt (co M) (fun y => Siegel2.thetaConstantAtLevel M (τ y)) (e.σ μ)) := fun μ u => funext fun k => by
     have s := hSectionProp _ (hSigmaMem μ u).2
     refine (p1 _ (hSigmaMem μ u).1 _ ⟨s.1, s⟩ k).trans (congrArg (_ * ·) (Eq.trans ?_ (((a.b.hB1 g' 0).1 _ ⟨s.1, s⟩).2.2.2 M (π₂ k)).2))
     rcases π₂ k with ⟨_ | o, _⟩
     exacts [rfl, o.1.1.elim0]
   refine ZilberPink3.A.degree_bound_mono (cutOut_of_separating (δ := E (127 + 1) N) (fun _ => And.left) fun p hPMem hPCond => ?_) (iterate_bound_step (m := 0) graphSubgroup bN hN.le)
-  have hSignMatrixMem : ∀ μ ∈ V, signMatrix e τ μ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀) := fun μ u => hw.ge ⟨μ, (v2.le u).1, rfl⟩
+  have hSignMatrixMem : ∀ μ ∈ V, signMatrix e τ μ ∈ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀) := fun μ u => hw.ge ⟨μ, (v2.le u).1, rfl⟩
   have hPolyBoundLift : ∀ {w} {P : MvPolynomial (PreservesUpper (g + g') (r + 0) M) ℂ}, CoordDual univ w P → Le 99 (E 127 N) w → CoordDual univ (E (127 + 1) N) P :=
     fun u l => ⟨u.1.imp fun _ z => ⟨z.1.trans (GrowthBounds.le_E_succ_of_Le bN l), z.2⟩, u.2⟩
-  by_cases pS : p ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)); swap
+  by_cases pS : p ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀)); swap
   · obtain ⟨P, u, v⟩ : ∃ P ∈ 𝒢, eval (co M p) P ≠ 0 := by_contra fun z => pS (g2.ge ⟨hPMem, fun P u => by_contra fun v => z ⟨P, u, v⟩⟩)
     exact ⟨P, hPolyBoundLift (g1 P u) (hPowerBound _), v, fun _ ⟨_, μ, s, t⟩ => (eval_eq_zero_iff_of_orthogonal2 (g1 P u) t).2 ((g2.le (hSchemeSubset (hSignMatrixMem μ s))).2 P u)⟩
   obtain ⟨_, h, t⟩ := on p pS
@@ -206,8 +206,8 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
     ⟨sc.holomorphic, sc.law, sc.low, fun y v => (sc.cusp_of_orders_11223 y v).imp fun _ z => ⟨z.1.trans hSumTowerBound, z.2⟩⟩
     (fun γ v => ⟨lb.1.1 γ v, let ⟨β, b, δ, δ', b', t, z⟩ := lb.2 γ v; ⟨β, b, δ, ⟨δ', b', t⟩, z⟩⟩)
     (fun μ v μ' v' z => (mp.sep μ v μ' v').1 (by rwa [eL μ v, eL μ' v', proj_equiv_map_iff i])) δ f (v1 f1) μ₁ u₁ f2
-  choose! ψ hImageMem23 hCoordEq22 using fun z (h : z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)) => hw.le h
-  have tr : ∀ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀), _ := fun z h => And.intro (mem_image_of_mem e.σ (hImageMem23 z h)) ((congrArg (co M) (hCoordEq22 z h)).symm.trans
+  choose! ψ hImageMem23 hCoordEq22 using fun z (h : z ∈ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀)) => hw.le h
+  have tr : ∀ z ∈ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀), _ := fun z h => And.intro (mem_image_of_mem e.σ (hImageMem23 z h)) ((congrArg (co M) (hCoordEq22 z h)).symm.trans
     (eL _ (hImageMem23 z h)))
   have hUInvariant : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, u (e.σ (ψ (signMatrix e τ μ))) = u (e.σ μ) := fun μ v =>
     have w := tr _ (hw.ge ⟨μ, v, rfl⟩)
@@ -217,10 +217,10 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   have eT := fun y v => (hT y v).2.2.2.2.2 _ (c2 _ _ (hExtra y v)).1
   obtain ⟨P, hPDecay, hPBinary, hPTheta⟩ := exists_separating_coordDual x.base main_reduction l1 theta_base_compat sep hLevelSeven ad fb hK6 (fun ι _ Φ v hPhiAnalytic ev => by
     let sh := MixedShimura2.blockIndexEquiv g r g' 0
-    have e1 : ∀ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀), ∀ s t, z (sh s) (sh t) = fromBlocks (e.σ (ψ z)).1 0 0 (τ (e.σ (ψ z)).2) s t := fun z h s t => by
+    have e1 : ∀ z ∈ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀), ∀ s t, z (sh s) (sh t) = fromBlocks (e.σ (ψ z)).1 0 0 (τ (e.σ (ψ z)).2) s t := fun z h s t => by
       conv_lhs => rw [← hCoordEq22 z h]
       exact congrArg₂ _ (sh.symm_apply_apply s) (sh.symm_apply_apply t)
-    have e2 : ∀ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀), (of fun s t => z (sh (.inr s)) (sh (.inr t))) = τ (e.σ (ψ z)).2 := fun z h =>
+    have e2 : ∀ z ∈ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀), (of fun s t => z (sh (.inr s)) (sh (.inr t))) = τ (e.σ (ψ z)).2 := fun z h =>
       Matrix.ext fun s t => e1 z h (.inr s) (.inr t)
     have hChartProp := fun z h => (hSigmaMem _ (hImageMem23 z h)).2
     have hBlockAnalytic : AnalyticAt ℂ (fun v => auxPoint (of fun s t => Φ v (sh (.inr s)) (sh (.inr t)))) v := by

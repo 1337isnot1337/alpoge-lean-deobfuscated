@@ -111,7 +111,7 @@ theorem galois_theta_values_proportional (Z : ThetaCoordinateUniformization c u 
     ∃ w : V (Fin g) → LayeredIndex (Fin g) 4 → ℂ, Continuous w ∧
       (∀ l, Z.cover l = 0 → ∀ a, w (a + 4 • l) = ex (16 * sym a (4 • l)) • w a) ∧
       ∀ a a', φ ⟨σ, Jacobian2.J.GaloisTorsion.smul_up_eq_self hσ⟩ (Z.cover a) = Z.cover a' →
-        ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Z.Ω (4 • a) b)) = c • w (4 • a') := by
+        ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Z.Ω (4 • a) b)) = c • w (4 • a') := by
   classical
   set τ : AbelianVarietyArithmetic.Invariant2 (e '' K) := ⟨σ, Jacobian2.J.GaloisTorsion.smul_up_eq_self hσ⟩ with hτ
   have pre (a' : V (Fin g)) : ∃ a, φ τ (Z.cover a) = Z.cover a' := by

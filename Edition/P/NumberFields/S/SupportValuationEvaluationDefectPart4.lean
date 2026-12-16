@@ -73,10 +73,10 @@ theorem support_linear_form_ne_zero (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F))
     rw [← cast, h, Int.cast_zero])
 
 theorem frobeniusLift_product_map_le (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F))) (v : Fin k) (e : ℕ) :
-    (A.B.placeImage ℓ (E.product_le_sections e)).map (evalRow p e) ≤ (A.bracket2 ℓ).T.scale2 (E.R v * padicValInt ℓ (supportLinearForm E v p))
+    (A.B.placeImage ℓ (E.sectionSubmodule e)).map (evalRow p e) ≤ (A.bracket2 ℓ).T.scale2 (E.R v * padicValInt ℓ (supportLinearForm E v p))
       ((A.bracket2 ℓ).lubMap ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)).pt.1 := by
   classical
-  have le : E.product_le_sections e ≤
+  have le : E.sectionSubmodule e ≤
       (productSub fun j : Fin e => (E.z v).step (E.R v - j)).map (intMatrixCast A.F (symPowMatrix (E.mappedLift v) e)) := by
     rw [show intMatrixCast A.F (symPowMatrix (E.mappedLift v) e) = symPowMatrix (intMatrixCast A.F (E.mappedLift v)) e from
       map_symPowMatrix (Int.castRingHom A.F) _ e, ← E.cast]

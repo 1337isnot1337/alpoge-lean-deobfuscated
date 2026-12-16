@@ -40,7 +40,7 @@ theorem AbsBoundedByPow.ratio_scalar_descends {H κ : Type} [Fintype H] [Decidab
 end
 
 theorem exists_bounded_coefficient_matrix (h4 : 4 ∣ M) (h : 0 < M) : ∃ n : ℕ, ∀ τ ∈ siegelProof g, ∀ (k : Type) [Field k] (φ : k →+* ℂ) (c₀ c₁ : LayeredIndex g M) z
-    (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (κ : ℝ) (ζ : k), φ ζ = ex (1 / (8 * M ^ 2)) → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → thetaAtIndex M τ c₁ z ≠ 0 →
+    (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (κ : ℝ) (ζ : k), φ ζ = ex (1 / (8 * M ^ 2)) → thetaConstantAtLevel M τ c₀ ≠ 0 → thetaAtIndex M τ c₁ z ≠ 0 →
     (∀ c, φ (u c) = valueRatio M c₀ τ c ∧ φ (x c) = thetaAtIndex M τ c z / thetaAtIndex M τ c₁ z ∧ v (x c) ≤ 1) → 0 ≤ κ →
     (∀ p q, v (p + q) ≤ Real.exp κ * max (v p) (v q)) → ∃ A : Matrix (LayeredIndex g M) (LayeredIndex g M) k,
       (∀ b c, v (A b c) ≤ Real.exp (n * (κ + posLog (v 2⁻¹) + ∑ e, (posLog (v (u e)) + posLog (v (u e)⁻¹))))) ∧
@@ -74,7 +74,7 @@ theorem exists_bounded_coefficient_matrix (h4 : 4 ∣ M) (h : 0 < M) : ∃ n : �
   choose n p H using fun a b => theta_addition_formula h4 h a b (q a b) c₀ (complement_mul_add a b)
   replace H := fun a b t => (Finset.sum_congr rfl fun _ _ => mul_right_comm _ _ _).trans
     (H a b τ hτ t z (thetaAtIndex M τ c₁ t) (thetaAtIndex M τ c₁ z))
-  obtain ⟨y, hy⟩ : ∃ y : LayeredIndex g M → k, ∀ a, φ (y a) = 2 ^ g * thetaAtIndex M τ a (z + z) * bound_of_combined_polynomial_families M τ c₀ ^ 3 / thetaAtIndex M τ c₁ z ^ 4 :=
+  obtain ⟨y, hy⟩ : ∃ y : LayeredIndex g M → k, ∀ a, φ (y a) = 2 ^ g * thetaAtIndex M τ a (z + z) * thetaConstantAtLevel M τ c₀ ^ 3 / thetaAtIndex M τ c₁ z ^ 4 :=
     ⟨fun a => (u (q a c₀))⁻¹ * ∑ η, ζ ^ n a c₀ η * (x (p a c₀ η 2) * x (p a c₀ η 3)) * (x (p a c₀ η 0) * x (p a c₀ η 1)),
       fun a => by
         have := cartanForm_map_one a c₀
@@ -115,8 +115,8 @@ theorem exists_bounded_coefficient_matrix (h4 : 4 ∣ M) (h : 0 < M) : ∃ n : �
   rw [H a c₀] at this
   simp only [zero_smul, add_zero, sub_self, levelTheta_zero_eq_nullValue, valueRatio] at this
   have hPhiNe := (map_ne_zero φ).2 hyaNe
-  have e : 2 ^ g * (thetaAtIndex M τ a (z + z) * bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ (q a c₀) * bound_of_combined_polynomial_families M τ c₀) / (thetaAtIndex M τ c₁ z ^ 2 * thetaAtIndex M τ c₁ z ^ 2) =
-      φ (y a) * (bound_of_combined_polynomial_families M τ (q a c₀) / bound_of_combined_polynomial_families M τ c₀) := by rw [hy]; field_simp
+  have e : 2 ^ g * (thetaAtIndex M τ a (z + z) * thetaConstantAtLevel M τ c₀ * thetaConstantAtLevel M τ (q a c₀) * thetaConstantAtLevel M τ c₀) / (thetaAtIndex M τ c₁ z ^ 2 * thetaAtIndex M τ c₁ z ^ 2) =
+      φ (y a) * (thetaConstantAtLevel M τ (q a c₀) / thetaConstantAtLevel M τ c₀) := by rw [hy]; field_simp
   rw [e] at this
   simp only [L, of_apply, map_mul, map_add, map_neg, map_inv₀, map_ratioScalar, map_pow, hu, hx, hζ, mul_assoc, add_mul, neg_mul,
     ← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_neg_distrib, valueRatio]

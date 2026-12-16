@@ -17,10 +17,10 @@ structure ActionCompatibilityData (Ω : Matrix ι ι ℤ) (χ : (ι → ℤ) →
   sq : J * J = -1
   sp : Jᵀ * realSquareMatrix Ω + realSquareMatrix Ω * J = 0
   leftRightDotProduct : ∀ m, χ m * χ m = 1
-  holomorphic : Θ ∈ first_height_le_second_height Ω J
+  holomorphic : Θ ∈ polarizedHolomorphicSubmodule Ω J
   law : ∀ m, L Ω (matrixCentralizer m) Θ = χ m • Θ
   ne : Θ ≠ 0
-  uniq : ∀ f ∈ first_height_le_second_height Ω J, (∀ m, L Ω (matrixCentralizer m) f = χ m • f) → ∃ c : ℂ, f = c • Θ
+  uniq : ∀ f ∈ polarizedHolomorphicSubmodule Ω J, (∀ m, L Ω (matrixCentralizer m) f = χ m • f) → ∃ c : ℂ, f = c • Θ
 
 variable {Ω : Matrix ι ι ℤ} {χ : (ι → ℤ) → ℂ} {J : Matrix ι ι ℝ} {Θ : (ι → ℂ) → ℂ}
 
@@ -115,7 +115,7 @@ theorem real_period_integral {p : ι → ℂ} (hp : IsRealValued p) (h : ∀ y, 
   simp only [form_add_right] at hn
   push_cast; linear_combination -hn - hPairingEqCoord + (1 / 2) * D.form.mul_eq_smul_one_of_reverse p (matrixCentralizer m)
 
-theorem proj {f : (ι → ℂ) → ℂ} (hf : f ∈ first_height_le_second_height Ω J) (h0 : f ≠ 0) {E : ℕ} (hE : 0 < E)
+theorem proj {f : (ι → ℂ) → ℂ} (hf : f ∈ polarizedHolomorphicSubmodule Ω J) (h0 : f ≠ 0) {E : ℕ} (hE : 0 < E)
     (hp : ∀ m : ι → ℤ, L Ω (matrixCentralizer (((2 * E : ℕ) : ℤ) • m)) f = f) :
     Θ ∈ Submodule.span ℂ {h | ∃ x, IsTorsionPoint x ∧ h = L Ω x f} := by
   set e := 2 * E with he
@@ -176,7 +176,7 @@ theorem proj {f : (ι → ℂ) → ℂ} (hf : f ∈ first_height_le_second_heigh
     simp only [dotProduct, intVecToComplex_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul, mul_div_assoc,
       Finset.sum_div]
     congr 2; ext i; field_simp
-  have hGH : G k ∈ first_height_le_second_height Ω J := Submodule.sum_mem _ fun μ _ =>
+  have hGH : G k ∈ polarizedHolomorphicSubmodule Ω J := Submodule.sum_mem _ fun μ _ =>
     Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (translate_mem_thetaSpace D.form hf _))
   obtain ⟨c, hc⟩ := D.uniq _ (translate_mem_thetaSpace D.form hGH x) fun m => by
     conv_rhs => rw [← hTwistedMFixG m]

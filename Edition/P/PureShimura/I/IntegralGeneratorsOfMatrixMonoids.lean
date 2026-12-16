@@ -48,7 +48,7 @@ theorem adjoin_finitely_generated_of_integral {A : Type} [Ring A] {x : κ → A}
   rwa [List.map_replicate, List.prod_replicate] at this
 theorem ord2 {x : κ → Matrix ι ι ℚ} (monoElt : ∀ i j, x i * x j - x j * x i ∈ span ℤ (Set.range x)) (h : ∀ i, IsIntegral ℤ (x i)) :
     ∃ N : ℕ, 0 < N ∧ ∀ (K : Type) [Field K] [CharZero K] (Γ : Subring K),
-      ∀ o ∈ Algebra.adjoin Γ (Set.range fun i => mul_le_shifted_ack_pow K (x i)), (N : K) • o ∈ Γ.matrix := by
+      ∀ o ∈ Algebra.adjoin Γ (Set.range fun i => castRatMatrix K (x i)), (N : K) • o ∈ Γ.matrix := by
   obtain ⟨F, _, w, k⟩ := adjoin_finitely_generated_of_integral monoElt h
   obtain ⟨N, hPos13, z⟩ := exists_nat_smul_is_integral (Matrix.of fun (f : F × ι) j => w f.1 f.2 j)
   have z' : ∀ a ∈ span ℤ (Set.range w), Wi2 ((N : ℚ) • a) := fun a m => by
@@ -84,10 +84,10 @@ theorem witness_of_injective_algHom [DecidableEq κ] {l : ℕ} [Fact l.Prime] (�
 
 variable {D : Datum2} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ} {i : Matrix ι ι ℚ} {K : Type} [Field K] [CharZero K]
 variable (U ρ i) in
-def hgLe2 (m : ℕ) (Γ : Subring K) : Set (Matrix ι ι K) := insert (mul_le_shifted_ack_pow K i)
+def hgLe2 (m : ℕ) (Γ : Subring K) : Set (Matrix ι ι K) := insert (castRatMatrix K i)
   ((fun x => (m : K) • guardedPhi ρ K x) '' {x ∈ span K ((fun (x : Vec2 D.n ℚ) j => (x j : K)) '' U) | ∀ j, x j ∈ Γ})
 theorem generatorSet_map_algHom [DecidableEq κ] (f : Matrix ι ι ℚ →ₐ[ℚ] Matrix κ κ ℚ) (f' : Matrix ι ι K →ₐ[K] Matrix κ κ K)
-    (h : ∀ x, mul_le_shifted_ack_pow K (f x) = f' (mul_le_shifted_ack_pow K x)) (m : ℕ) (Γ : Subring K) : hgLe2 U (f.toLinearMap ∘ₗ ρ) (f i) m Γ = f' '' hgLe2 U ρ i m Γ := by
+    (h : ∀ x, castRatMatrix K (f x) = f' (castRatMatrix K x)) (m : ℕ) (Γ : Subring K) : hgLe2 U (f.toLinearMap ∘ₗ ρ) (f i) m Γ = f' '' hgLe2 U ρ i m Γ := by
   simp only [hgLe2, Set.image_insert_eq, Set.image_image, linearExtension_comp_algHom ρ f f' h, map_smul, h]
 theorem ad_intCast2 (a : Vec2 D.n ℤ) : ad D.L ℚ (matrixCentralizer a) = (ad D.L ℤ a).map (Int.castRingHom ℚ) := Matrix.ext fun i j => by
   simp only [ad, matrixCentralizer, Matrix.sum_apply, Matrix.smul_apply, map_apply, smul_eq_mul, map_sum, map_mul]; rfl
@@ -134,14 +134,14 @@ theorem pow_bound_le_counting_bound (alpha_add_three_le_two_pow_I_two : i * i = 
     exact congrArg (fun t => ((m : ℚ) * t * m) • _) ((Int.castRingHom ℚ).map_mulVec _ _ r).symm)
     (Option.forall.2 ⟨.of_pow two_pos (by rw [pow_two, hwNone, alpha_add_three_le_two_pow_I_two]; exact isIntegral_one.neg), fun j => hwSome j ▸ it j⟩)
   refine ⟨N, hPos13, fun K _ _ Γ x h => o K Γ x ?_⟩
-  have q : ∀ j, mul_le_shifted_ack_pow K (w j) ∈ Algebra.adjoin Γ (Set.range fun j => mul_le_shifted_ack_pow K (w j)) := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
-  generalize Algebra.adjoin Γ (Set.range fun j => mul_le_shifted_ack_pow K (w j)) = A at q
+  have q : ∀ j, castRatMatrix K (w j) ∈ Algebra.adjoin Γ (Set.range fun j => castRatMatrix K (w j)) := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
+  generalize Algebra.adjoin Γ (Set.range fun j => castRatMatrix K (w j)) = A at q
   refine (Submonoid.closure_le (S := A.toSubmonoid)).2 (Set.insert_subset (hwNone ▸ q none) ?_) h
   rintro _ ⟨x, ⟨h, h'⟩, rfl⟩
-  have : (m : K) • guardedPhi ρ K x = ∑ j, x j • mul_le_shifted_ack_pow K (w (some j)) := (span_le (p := LinearMap.eqLocus ((m : K) • guardedPhi ρ K)
-    (Fintype.linearCombination K fun j => mul_le_shifted_ack_pow K (w (some j))))).2 (by
+  have : (m : K) • guardedPhi ρ K x = ∑ j, x j • castRatMatrix K (w (some j)) := (span_le (p := LinearMap.eqLocus ((m : K) • guardedPhi ρ K)
+    (Fintype.linearCombination K fun j => castRatMatrix K (w (some j))))).2 (by
       rintro _ ⟨x, h, rfl⟩
-      change (m : K) • guardedPhi ρ K (fun j => x j) = ∑ j, (x j : K) • mul_le_shifted_ack_pow K (w (some j))
+      change (m : K) • guardedPhi ρ K (fun j => x j) = ∑ j, (x j : K) • castRatMatrix K (w (some j))
       rw [linearExtension_ratCast]
       conv_lhs => rw [← a2 x h, map_sum]
       ext; simp [hwSome, Matrix.sum_apply, Finset.mul_sum, mul_left_comm]) h
@@ -149,8 +149,8 @@ theorem pow_bound_le_counting_bound (alpha_add_three_le_two_pow_I_two : i * i = 
   exact A.sum_mem fun j _ => A.smul_mem (q _) ⟨x j, h' j⟩
 end
 variable {g : ℕ}
-theorem castMatrix_J (K : Type) [Field K] [CharZero K] : mul_le_shifted_ack_pow K (J (Fin g) ℚ) = J (Fin g) K := Matrix.map_J _ (Rat.castHom K)
-theorem isInfinitesimallySymplectic_cast {x : MatrixFamily g ℚ} (h : IsInfinitesimallySymplectic x) : IsInfinitesimallySymplectic (mul_le_shifted_ack_pow K x) := by
+theorem castMatrix_J (K : Type) [Field K] [CharZero K] : castRatMatrix K (J (Fin g) ℚ) = J (Fin g) K := Matrix.map_J _ (Rat.castHom K)
+theorem isInfinitesimallySymplectic_cast {x : MatrixFamily g ℚ} (h : IsInfinitesimallySymplectic x) : IsInfinitesimallySymplectic (castRatMatrix K x) := by
   have := congrArg (Rat.castHom K).mapMatrix h
   rw [map_add, map_mul, map_mul, map_zero] at this
   rwa [IsInfinitesimallySymplectic, ← castMatrix_J]
@@ -165,10 +165,10 @@ theorem generatorSet_isInfinitesimallySymplectic {ρ : Vec2 D.n ℚ →ₗ[ℚ] 
       change IsInfinitesimallySymplectic (guardedPhi ρ K _)
       rw [linearExtension_ratCast]; exact isInfinitesimallySymplectic_cast (h x a)) (smul_mem _ _ a.1)
 theorem exists_symplectic_embedding_integral {B B' : MatrixFamily g ℚ} (z : Wi2 B) (h : B * B' = 1) : ∃ E : SymplecticEmbedding (J (Fin g) ℚ) (4 * Fintype.card (SymplecticIndex g)),
-    ∀ (K : Type) [Field K] [CharZero K] (Γ : Subring K) x, mul_le_shifted_ack_pow K B' * x * mul_le_shifted_ack_pow K B ∈ Γ.matrix →
-      mul_le_shifted_ack_pow K B' * (-J (Fin g) K * xᵀ * J (Fin g) K) * mul_le_shifted_ack_pow K B ∈ Γ.matrix → E.Ψ K x ∈ Γ.matrix := by
-  have h1 : ∀ (K : Type) [Field K] [CharZero K], mul_le_shifted_ack_pow K B * mul_le_shifted_ack_pow K B' = 1 := fun K _ _ => by rw [← ratEmbed_mul, h, ratEmbed_one]
-  have h2 : ∀ (K : Type) [Field K] [CharZero K] (x : MatrixFamily g K), mul_le_shifted_ack_pow K B * (mul_le_shifted_ack_pow K B' * x) = x := fun K _ _ x => by
+    ∀ (K : Type) [Field K] [CharZero K] (Γ : Subring K) x, castRatMatrix K B' * x * castRatMatrix K B ∈ Γ.matrix →
+      castRatMatrix K B' * (-J (Fin g) K * xᵀ * J (Fin g) K) * castRatMatrix K B ∈ Γ.matrix → E.Ψ K x ∈ Γ.matrix := by
+  have h1 : ∀ (K : Type) [Field K] [CharZero K], castRatMatrix K B * castRatMatrix K B' = 1 := fun K _ _ => by rw [← ratEmbed_mul, h, ratEmbed_one]
+  have h2 : ∀ (K : Type) [Field K] [CharZero K] (x : MatrixFamily g K), castRatMatrix K B * (castRatMatrix K B' * x) = x := fun K _ _ x => by
     rw [← mul_assoc, h1, one_mul]
   have h3 : ∀ x, B'ᵀ * (Bᵀ * x) = x := fun x => by rw [← mul_assoc, ← transpose_mul, h, transpose_one, one_mul]
   obtain ⟨E, e⟩ := copyIndex (Bᵀ * J (Fin g) ℚ * B) (B' * (J (Fin g) ℚ)ᵀ * B'ᵀ) ((z.translateWitt.mul (by
@@ -179,16 +179,16 @@ theorem exists_symplectic_embedding_integral {B B' : MatrixFamily g ℚ} (z : Wi
     (congrArg _ ((ratEmbed_mul K _ B).trans (congrArg (· * _) (ratEmbed_mul K B' x)))), fun K _ _ x y e => ?_, fun x a => E.sp _ ?_,
     fun x a => E.pos _ ?_⟩, fun K _ _ Γ x a b => e K Γ _ a fun i j => ?_⟩
   · simpa only [mul_assoc, h1, h2, mul_one] using
-      congrArg (mul_le_shifted_ack_pow K B * · * mul_le_shifted_ack_pow K B') (show mul_le_shifted_ack_pow K B' * x * mul_le_shifted_ack_pow K B = mul_le_shifted_ack_pow K B' * y * mul_le_shifted_ack_pow K B from E.inj K e)
+      congrArg (castRatMatrix K B * · * castRatMatrix K B') (show castRatMatrix K B' * x * castRatMatrix K B = castRatMatrix K B' * y * castRatMatrix K B from E.inj K e)
   · change (B' * x * B)ᵀ * _ + _ * (B' * x * B) = 0
     simpa only [mul_assoc, h3, show ∀ x, B * (B' * x) = x from h2 ℚ, transpose_mul, mul_add, add_mul, mul_zero, zero_mul] using
       congrArg (Bᵀ * · * B) a
-  · change (-(_ * (mul_le_shifted_ack_pow ℝ B' * x * mul_le_shifted_ack_pow ℝ B))).PosDef
-    convert a.conjTranspose_mul_mul_same (B := mul_le_shifted_ack_pow ℝ B) (mulVec_injective_of_isUnit (.of_mul_eq_one _ (h1 ℝ))) using 1
+  · change (-(_ * (castRatMatrix ℝ B' * x * castRatMatrix ℝ B))).PosDef
+    convert a.conjTranspose_mul_mul_same (B := castRatMatrix ℝ B) (mulVec_injective_of_isUnit (.of_mul_eq_one _ (h1 ℝ))) using 1
     simp only [ratEmbed_mul, mul_assoc, h2, mul_neg, neg_mul]; rfl
-  change (_ * (mul_le_shifted_ack_pow K B' * x * mul_le_shifted_ack_pow K B) * _ : MatrixFamily g K) i j ∈ Γ
-  convert show (mul_le_shifted_ack_pow K B' * (-J (Fin g) K * xᵀ * J (Fin g) K) * mul_le_shifted_ack_pow K B)ᵀ i j ∈ Γ from b j i using 3
+  change (_ * (castRatMatrix K B' * x * castRatMatrix K B) * _ : MatrixFamily g K) i j ∈ Γ
+  convert show (castRatMatrix K B' * (-J (Fin g) K * xᵀ * J (Fin g) K) * castRatMatrix K B)ᵀ i j ∈ Γ from b j i using 3
   simp only [ratEmbed_mul, mul_assoc, h2, transpose_mul, transpose_transpose, transpose_neg, ← castMatrix_J K, J_transpose]
-  simp only [mul_le_shifted_ack_pow, ← transpose_map, J_transpose, Matrix.map_neg _ Rat.cast_neg, neg_mul, mul_neg, neg_neg]
+  simp only [castRatMatrix, ← transpose_map, J_transpose, Matrix.map_neg _ Rat.cast_neg, neg_mul, mul_neg, neg_neg]
 
 end PureShimura2.HasPermutationExpansion.DominatesLogIterates

@@ -111,7 +111,7 @@ theorem exists_linear_coordinate_chart {𝔲 : Sub r} (hyPolar : ∀ S ∈ 𝔲,
       (a2.ge (Submodule.subset_span ⟨k, rfl⟩))
     rintro _ ⟨k, rfl⟩
     have := (isWeightCompatible_iff_form.1 (h (e k))).2 S (Submodule.mem_span_singleton_self S)
-    rw [form_apply_eq_wt, form_apply_eq_wt, wt_single, wt_single, show countable_algebraicClosure_rat S none = 0 by simp [countable_algebraicClosure_rat, mul_vec_eq_of_cm_fixed_torsion, dotProduct], mul_zero, Nat.cast_one,
+    rw [form_apply_eq_wt, form_apply_eq_wt, wt_single, wt_single, show countable_algebraicClosure_rat S none = 0 by simp [countable_algebraicClosure_rat, pairIndicator, dotProduct], mul_zero, Nat.cast_one,
       one_mul, ho] at this
     exact this
   · constructor <;> exact (monomial_single _ _ _).trans_ne (pow_ne_zero _ (h _))

@@ -221,7 +221,7 @@ theorem expansion_union_split (g : RenamingGroup) {I J : Finset CoordSlot} (h : 
   ⟨g, I, J, h, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem smul_eq_of_on {X : Type} [MulAction RenamingGroup X] {B : SignedDigitExpansion} {y : X} (hy : B.On2 y) {γ : RenamingGroup}
-    (h₁ : ∀ ω, B.coord3 (γ.1 ω) ω) (h₂ : ∀ a b, B.cast_val_of_dvd a b → B.cast_val_of_dvd (γ.1 a) (γ.1 b)) :
+    (h₁ : ∀ ω, B.coord3 (γ.1 ω) ω) (h₂ : ∀ a b, B.offBlockPartition a b → B.offBlockPartition (γ.1 a) (γ.1 b)) :
     γ • y = y := by
   obtain ⟨J, hIndexJ⟩ := (B.g⁻¹ * γ * B.g).2
   have hConjRenaming : Renaming (B.g⁻¹ * γ * B.g).1 (J \ B.I) := by

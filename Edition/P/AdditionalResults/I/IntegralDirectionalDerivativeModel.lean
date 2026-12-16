@@ -197,7 +197,7 @@ lemma specialize_rename_x_vars (F : MvPolynomial (Fin 4) ℤ) :
     simp [embedXVariables]
 
 lemma aeval_half_period_specialization (P : IsRootOfBoundedPoly) :
-    aeval Λ.projection_zero_of_neg_eigenvector (ratIndicator ι l1 r P) = aeval (Sum.elim Λ.projection_zero_of_neg_eigenvector (fun j => ι (coefficientVector4 l1 r j))) P := by
+    aeval Λ.halfPeriodWeierstrassValues (ratIndicator ι l1 r P) = aeval (Sum.elim Λ.halfPeriodWeierstrassValues (fun j => ι (coefficientVector4 l1 r j))) P := by
   induction P using MvPolynomial.induction_on with
   | C a => simp [specialize_int_const]
   | add p q hp hq => simp only [map_add, hp, hq]
@@ -236,20 +236,20 @@ lemma period_mem_and_half_not_mem (i : Fin 4) : Λ.periodVector i ∈ (Λ.matrix
     simp [PeriodData.periodVector, PeriodData.matrixBlock, PeriodPair.ω₁_mem_lattice, PeriodPair.ω₂_mem_lattice,
       PeriodPair.ω₁_div_two_notMem_lattice, PeriodPair.ω₂_div_two_notMem_lattice]
 
-lemma half_period_y_eq_zero (i : Fin 4) : Λ.projection_zero_of_neg_eigenvector (Fin.natAdd 4 i) = 0 := by
-  simp only [PeriodData.projection_zero_of_neg_eigenvector, PeriodData.energy, Fin.addCases_right, PeriodData.weierstrassY3]
+lemma half_period_y_eq_zero (i : Fin 4) : Λ.halfPeriodWeierstrassValues (Fin.natAdd 4 i) = 0 := by
+  simp only [PeriodData.halfPeriodWeierstrassValues, PeriodData.energy, Fin.addCases_right, PeriodData.weierstrassY3]
   rw [deriv_weierstrass_p_half_period_zero _ _ (period_mem_and_half_not_mem i).1, zero_div]
 
-lemma half_period_x_is_cubic_root (i : Fin 4) : (Λ.toPoint2 i).eval (Λ.projection_zero_of_neg_eigenvector (Fin.castAdd 4 i)) = 0 := by
-  simp only [PeriodData.projection_zero_of_neg_eigenvector, PeriodData.energy, Fin.addCases_left, PeriodData.shiftedWeierstrassX3, PeriodData.toPoint2]
+lemma half_period_x_is_cubic_root (i : Fin 4) : (Λ.toPoint2 i).eval (Λ.halfPeriodWeierstrassValues (Fin.castAdd 4 i)) = 0 := by
+  simp only [PeriodData.halfPeriodWeierstrassValues, PeriodData.energy, Fin.addCases_left, PeriodData.shiftedWeierstrassX3, PeriodData.toPoint2]
   exact eval_halfPeriod _ _ _ (period_mem_and_half_not_mem i).1 (period_mem_and_half_not_mem i).2
 
 def IsVariableOrZero (s : MvPolynomial (Fin 9) ℤ) : Prop := s = 0 ∨ ∃ j, s = X j
 
 lemma half_period_x_eq_root_data_eval (H : Assumptions Λ ℓ K1 ι l1 r) (i : Fin 4) :
-    ∃ s : MvPolynomial (Fin 9) ℤ, IsVariableOrZero s ∧ Λ.projection_zero_of_neg_eigenvector (Fin.castAdd 4 i) = ι (aeval (coefficientVector4 l1 r) s) := by
+    ∃ s : MvPolynomial (Fin 9) ℤ, IsVariableOrZero s ∧ Λ.halfPeriodWeierstrassValues (Fin.castAdd 4 i) = ι (aeval (coefficientVector4 l1 r) s) := by
   have hr := half_period_x_is_cubic_root (Λ := Λ) i
-  set x := Λ.projection_zero_of_neg_eigenvector (Fin.castAdd 4 i)
+  set x := Λ.halfPeriodWeierstrassValues (Fin.castAdd 4 i)
   by_cases hi : (i : ℕ) < 2
   · have hf : Λ.toPoint2 i = CyclicIsogenyBounds.f l := by
       have : Λ.matrixBlock i = Λ.L1 := by simp [PeriodData.matrixBlock, hi]
@@ -300,7 +300,7 @@ theorem exists_integral_representation (H : Assumptions Λ ℓ K1 ι l1 r) (F : 
   choose selectionMatrix hRep hVal2 using half_period_x_eq_root_data_eval H
   let lx : Fin (4 + 4) → MvPolynomial (Fin 9) ℤ := Fin.addCases selectionMatrix (fun _ => 0)
   let lam : Fin 8 ⊕ Fin 9 → MvPolynomial (Fin 9) ℤ := Sum.elim lx X
-  have hx : ∀ k : Fin 8, Sum.elim Λ.projection_zero_of_neg_eigenvector (fun j => ι (coefficientVector4 l1 r j)) (Sum.inl k) =
+  have hx : ∀ k : Fin 8, Sum.elim Λ.halfPeriodWeierstrassValues (fun j => ι (coefficientVector4 l1 r j)) (Sum.inl k) =
       aeval (fun j => ι (coefficientVector4 l1 r j)) (lam (Sum.inl k)) := by
     intro k
     rcases castAdd_or_natAdd k with ⟨i, rfl⟩ | ⟨i, rfl⟩
@@ -319,7 +319,7 @@ theorem exists_integral_representation (H : Assumptions Λ ℓ K1 ι l1 r) (F : 
   · unfold indicatorWeight
     rw [modular_image_inter_equations, ← specialize_rename_x_vars (ι := ι) (l1 := l1) (r := r), ← specialize_iterate_derivation H, aeval_half_period_specialization, embedding_aeval_int_polynomial,
       aeval_bind₁]
-    have e : Sum.elim Λ.projection_zero_of_neg_eigenvector (fun j => ι (coefficientVector4 l1 r j)) =
+    have e : Sum.elim Λ.halfPeriodWeierstrassValues (fun j => ι (coefficientVector4 l1 r j)) =
         fun s => aeval (fun j => ι (coefficientVector4 l1 r j)) (lam s) := by
       funext s
       rcases s with k | j

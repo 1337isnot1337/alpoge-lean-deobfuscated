@@ -13,7 +13,7 @@ open Matrix hiding inv_zpow
 open PureShimura2.LatticeModel PureShimura2.LatticeModel.K Filter
 open MvPolynomial hiding funext
 open Transfer4 (RulePiece Eqv queryKey CoordDual digitIndex IsAdaptedPoint)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d M k κ j : ℕ} {α β : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} {x : Vec2 D.n ℝ}
 
@@ -75,7 +75,7 @@ theorem hNonneg6 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
         (mul_le_mul_of_nonneg_right q (pos_valuation v z).1.le)
       rw [le_inv_mul_iff₀ (v.ν.pos c0), ← map_mul, ← pow_one (digitIndex C v y)]
       exact h.2.1 y z)).exists
-  have u : ∀ α, IsBoundedIsogeny D D (p ^ j) α → ∀ y ∈ D.X, digitIndex C v (translateWitt α y) ≤ p ^ a * digitIndex C v y * v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k := fun α b y z => by
+  have u : ∀ α, IsBoundedIsogeny D D (p ^ j) α → ∀ y ∈ D.X, digitIndex C v (translateWitt α y) ≤ p ^ a * digitIndex C v y * v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k := fun α b y z => by
     obtain ⟨β, c, γ, g, e⟩ := t α b
     have b' : IsBoundedIsogeny D D (p ^ j) β := by
       have := isogeny_trans (height_of_mem_congruence (inv_mem g)) b
@@ -92,7 +92,7 @@ theorem hNonneg6 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
   have n1 := (pos_valuation (C := C) v z).1
   have hBound62 := (pos_valuation (C := C) v z').1
   refine (mul_le_mul (u α b y z) (mul_le_mul_of_nonneg_left hPointBound (by positivity)) (by positivity) (by positivity)).trans_eq ?_
-  linear_combination (-(p : ℝ) ^ (a + a) * (digitIndex C v (translateWitt α y') * (v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y))) * c⟩
+  linear_combination (-(p : ℝ) ^ (a + a) * (digitIndex C v (translateWitt α y') * (v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y))) * c⟩
 
 theorem densityProperty_complexify_of_height (hp : p.Prime) (h : IsBoundedIsogeny D D (p ^ j) α) {q} : densityProperty q 1 (auxWidth p α) := by
   simpa only [Nat.cast_pow, norm_pow, hNormLeR hp, one_pow, inv_one] using entry_bound_of_admissible (q := q) h
@@ -113,9 +113,9 @@ theorem pairing5 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
   have hBaseMemX : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
   have hNormLeR := fun x q => (pos_valuation (C := C) v (x := x) q).1
   have hXInvariant : ∀ β ∈ diagonalEqualizer D j M u, ∀ y ∈ D.X, translateWitt β y ∈ D.X := fun β b => b.1.2.1.2
-  obtain ⟨R, hR⟩ : ∃ R : SquareMatrix D.n ℚ → Vec2 D.n ℝ → ℝ, ∀ β y, R β y = digitIndex C v (translateWitt β y) / (v.ν (D.idx5 (criterion_of_coordinate_denominators β) y) ^ k * digitIndex C v y) :=
+  obtain ⟨R, hR⟩ : ∃ R : SquareMatrix D.n ℚ → Vec2 D.n ℝ → ℝ, ∀ β y, R β y = digitIndex C v (translateWitt β y) / (v.ν (D.idx5 (ratMatrixToComplex β) y) ^ k * digitIndex C v y) :=
     ⟨_, fun _ _ => rfl⟩
-  have dp : ∀ β ∈ diagonalEqualizer D j M u, ∀ y ∈ D.X, 0 < v.ν (D.idx5 (criterion_of_coordinate_denominators β) y) ^ k * digitIndex C v y := fun β b y q =>
+  have dp : ∀ β ∈ diagonalEqualizer D j M u, ∀ y ∈ D.X, 0 < v.ν (D.idx5 (ratMatrixToComplex β) y) ^ k * digitIndex C v y := fun β b y q =>
     mul_pos (pow_pos (v.ν.pos (factor_ne_zero_and_cocycle cn b.1 q).1) k) (hNormLeR y q)
   have sc : ∀ β ∈ diagonalEqualizer D j M u, ∃ c : ℂ, ∀ y ∈ D.X, v.ν c * R β y ≤ 1 ∧ 1 ≤ p ^ (a + 1) * (v.ν c * R β y) := fun β b => by
     have o : ∀ y ∈ D.X, ∀ y' ∈ D.X, R β y ≤ p ^ a * R β y' := fun y q y' q' => by
@@ -178,7 +178,7 @@ theorem pairing5 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
       fun β b => (s1 _ (h β b) y q).symm]
     ring
   · have hContinuous := fun f h => ((ho D).2.1 f h).1 y q
-    have c1 : ContinuousWithinAt (fun x => c (ρ β) ^ κ / D.idx5 (criterion_of_coordinate_denominators β) x ^ (k * κ) *
+    have c1 : ContinuousWithinAt (fun x => c (ρ β) ^ κ / D.idx5 (ratMatrixToComplex β) x ^ (k * κ) *
         ∏ β ∈ T.erase (ρ β), c β ^ κ * exists_lattice_matrix_factorization (k * κ) β f x) D.X y := (continuousWithinAt_const.div
       ((hContinuous _ ((ho D).1 _)).pow _) (pow_ne_zero _ (factor_ne_zero_and_cocycle cn b.1 q).1)).mul (tendsto_finsetProd _ fun β b =>
         hContinuous _ (hTermInSpace β (Finset.mem_of_mem_erase b)).1)

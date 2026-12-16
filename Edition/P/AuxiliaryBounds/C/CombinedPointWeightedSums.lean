@@ -64,13 +64,13 @@ theorem first_moment_finset_box_sum2 {ι : Type} (s : Finset ι) (u : ι → w.W
   rw [key, List.map_map, Finset.sum_map_toList]
   rfl
 
-theorem shift_invariant_of_le.smul {ν : Type} [Fintype ν] [DecidableEq ν] {ω : PrimeWeights2} {n : ℕ} {ε e τ : ℝ}
+theorem GaloisConeSumApprox.smul {ν : Type} [Fintype ν] [DecidableEq ν] {ω : PrimeWeights2} {n : ℕ} {ε e τ : ℝ}
     {a : ν × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0} (ha : ∀ i, IsDecreasingProfile n (a i)) {V : ν → SampleDomain → 𝓞 L} {x : w.W.M.F}
-    (h : w.shift_invariant_of_le ω n ε e τ a V x) (c : ℝ≥0) :
-    w.shift_invariant_of_le ω n ε (c * e) τ (fun i m μ => c * a i m μ) V (c • x) := by
+    (h : w.GaloisConeSumApprox ω n ε e τ a V x) (c : ℝ≥0) :
+    w.GaloisConeSumApprox ω n ε (c * e) τ (fun i m μ => c * a i m μ) V (c • x) := by
   classical
   letI : DecidableEq ν := fun a b => Classical.propDecidable (a = b)
-  unfold Setup2.shift_invariant_of_le at h ⊢
+  unfold Setup2.GaloisConeSumApprox at h ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono _ h le_rfl fun P _ hP E hE => ?_
   have hP' := hP E hE
   have hNondegE : ∀ i, Uniform2 (E i) := (nondegenerate_family_iff.1 hE.1).1
@@ -95,8 +95,8 @@ theorem scaled_box_sum_error_bound {ν : Type} [Fintype ν] [DecidableEq ν] {ω
     (coneSum Finset.univ fun i => c i • (J i).Y (U i.1)).mean2 = 0 ∧
     (∃ y, w.IsRat y (2 * (N * (R + 2))) (N * B + w.supportedSet * N * (N * (R + 2)) * Real.log (2 * (N * (R + 2)) / e)) ∧
       dist y (coneSum Finset.univ fun i => c i • (J i).Y (U i.1)) ≤ 20 * N * e ∧
-      w.shift_invariant_of_le ω n (N * ε + δ) (41 * N * e + δ) τ (fun i m μ => c i * a i m μ) (fun α => w.galoisIntegerLift 1 (U α)) y) ∧
-    w.shift_invariant_of_le ω n (N * ε + δ) (21 * N * e + δ) τ (fun i m μ => c i * a i m μ) (fun α => w.galoisIntegerLift 1 (U α))
+      w.GaloisConeSumApprox ω n (N * ε + δ) (41 * N * e + δ) τ (fun i m μ => c i * a i m μ) (fun α => w.galoisIntegerLift 1 (U α)) y) ∧
+    w.GaloisConeSumApprox ω n (N * ε + δ) (21 * N * e + δ) τ (fun i m μ => c i * a i m μ) (fun α => w.galoisIntegerLift 1 (U α))
       (coneSum Finset.univ fun i => c i • (J i).Y (U i.1)) := by
   have hs : (Finset.univ : Finset (ν × (L ≃ₐ[ℚ] L))).card ≤ N := by rw [Finset.card_univ]; exact hN
   obtain ⟨happ, hcomm⟩ := w.weighted_box_sum_path_approx Finset.univ hs hN1 (fun i => (J i).Y (U i.1)) c ω hω
@@ -108,16 +108,16 @@ theorem scaled_box_sum_error_bound {ν : Type} [Fintype ν] [DecidableEq ν] {ω
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [Filtration2.degree_smul, Setup2.RationalApproximantFamily.mean2 w (J i) (hU i.1), mul_zero]
   have hEachIndex : ∀ i ∈ (Finset.univ : Finset (ν × (L ≃ₐ[ℚ] L))), ω.ForMostGoodPrimes ε fun P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n),
-      w.nearResidues P n τ E (fun o => lift2 (w.right_independent_of_basis_change i.2) (U i.1 o)) →
+      w.nearResidues P n τ E (fun o => lift2 (w.galoisConjugateBasis i.2) (U i.1 o)) →
         dist (w.reduce2 P ((J i).Y (U i.1))) (w.toBase5.cone2 P n (a i) E) ≤ e :=
     fun i _ => (J i).names (U i.1) (hU i.1)
   have hOmegaBound := ω.forMostGoodPrimes_finset_conj Finset.univ (fun _ => ε) _ hEachIndex
   have hSumLe51 : ∑ _i : ν × (L ≃ₐ[ℚ] L), ε + δ ≤ N * ε + δ := by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact add_le_add_left (mul_le_mul_of_nonneg_right hcard hε) δ
-  have hShiftInv5 : w.shift_invariant_of_le ω n (N * ε + δ) (21 * N * e + δ) τ (fun i m μ => c i * a i m μ) (fun α => w.galoisIntegerLift 1 (U α))
+  have hShiftInv5 : w.GaloisConeSumApprox ω n (N * ε + δ) (21 * N * e + δ) τ (fun i m μ => c i * a i m μ) (fun α => w.galoisIntegerLift 1 (U α))
       (coneSum Finset.univ fun i => c i • (J i).Y (U i.1)) := by
-    unfold Setup2.shift_invariant_of_le
+    unfold Setup2.GaloisConeSumApprox
     refine PrimeWeights2.ForMostGoodPrimes.mono _ (PrimeWeights2.ForMostGoodPrimes.conj2 _ hOmegaBound hcomm) hSumLe51 fun P _ hP E hE => ?_
     obtain ⟨hn, hc'⟩ := hP
     have hNondegE : ∀ i, Uniform2 (E i) := by
@@ -130,7 +130,7 @@ theorem scaled_box_sum_error_bound {ν : Type} [Fintype ν] [DecidableEq ν] {ω
       intro i
       rw [cone_const_mul w.toBase5 P (ha i) (c i) (hNondegE i)]
       erw [MetricCone.dist_smul_smul]
-      have hpr : prob (fun o => E i o ≠ w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change i.2) (U i.1 o))) ≤ τ := by
+      have hpr : prob (fun o => E i o ≠ w.primePowerReduction P n (lift2 (w.galoisConjugateBasis i.2) (U i.1 o))) ≤ τ := by
         have h := hE.2 i.1 i.2
         simp only [← w.galoisIntegerLift_eq_smul] at h
         exact h
@@ -154,7 +154,7 @@ theorem scaled_box_sum_error_bound {ν : Type} [Fintype ν] [DecidableEq ν] {ω
   refine ⟨hFirstMomentZero14, ?_, hShiftInv5⟩
   obtain ⟨y, hy, hApprox52⟩ := happ
   refine ⟨y, hy, hApprox52, ?_⟩
-  unfold Setup2.shift_invariant_of_le at hShiftInv5 ⊢
+  unfold Setup2.GaloisConeSumApprox at hShiftInv5 ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono _ hShiftInv5 le_rfl fun P _ hP E hE => ?_
   calc dist (w.reduce2 P y) (w.toBase5.coneSum2 P n (fun i m μ => c i * a i m μ) E)
       ≤ dist (w.reduce2 P y) (w.reduce2 P (coneSum Finset.univ fun i => c i • (J i).Y (U i.1))) +
@@ -180,7 +180,7 @@ theorem scaled_box_sum_of_infinite_depth {ν : Type} [Fintype ν] [DecidableEq �
   have hNe : 0 ≤ (N : ℝ) * e := mul_nonneg hNPos7 he.le
   unfold Setup2.IsGoodCombinedPoint
   refine ⟨hFirstMomentZero14, ⟨y, ⟨hy.fin, hy.mean, hy.range.mono hG, hy.ht.trans hBudgetLeG⟩, by linarith⟩, ?_⟩
-  unfold Setup2.shift_invariant_of_le at hShiftInv5
+  unfold Setup2.GaloisConeSumApprox at hShiftInv5
   refine PrimeWeights2.ForMostGoodPrimes.mono _ hShiftInv5 hSumLe51 fun P _ hP E hE => ?_
   unfold ZeroEstimates.Setup2.coneSum2 at hP
   exact (hP E ⟨hE.1, fun α τ' => (hE.2 α τ').trans hτ⟩).trans (by linarith)
@@ -216,8 +216,8 @@ theorem weighted_sum_approx_singleConjugate {ν : Type} [Fintype ν] [DecidableE
     (coneSum Finset.univ fun α => c α • (J α).Y (U α)).mean2 = 0 ∧
     (∃ y, w.IsRat y (2 * (N * (R + 2))) (N * B + w.supportedSet * N * (N * (R + 2)) * Real.log (2 * (N * (R + 2)) / e)) ∧
       dist y (coneSum Finset.univ fun α => c α • (J α).Y (U α)) ≤ 20 * N * e ∧
-      w.shift_invariant_of_le ω n (N * ε + δ) (41 * N * e + δ) τ (singleConjugateProfile β fun α m μ => c α * a α m μ) (fun α => w.galoisIntegerLift 1 (U α)) y) ∧
-    w.shift_invariant_of_le ω n (N * ε + δ) (21 * N * e + δ) τ (singleConjugateProfile β fun α m μ => c α * a α m μ) (fun α => w.galoisIntegerLift 1 (U α))
+      w.GaloisConeSumApprox ω n (N * ε + δ) (41 * N * e + δ) τ (singleConjugateProfile β fun α m μ => c α * a α m μ) (fun α => w.galoisIntegerLift 1 (U α)) y) ∧
+    w.GaloisConeSumApprox ω n (N * ε + δ) (21 * N * e + δ) τ (singleConjugateProfile β fun α m μ => c α * a α m μ) (fun α => w.galoisIntegerLift 1 (U α))
       (coneSum Finset.univ fun α => c α • (J α).Y (U α)) := by
   classical
   letI : DecidableEq ν := fun a b => Classical.propDecidable (a = b)
@@ -231,16 +231,16 @@ theorem weighted_sum_approx_singleConjugate {ν : Type} [Fintype ν] [DecidableE
     refine Finset.sum_eq_zero fun α _ => ?_
     rw [Filtration2.degree_smul, Setup2.RationalApproximantFamily.mean2 w (J α) (hU α), mul_zero]
   have hOmegaBound := ω.forMostGoodPrimes_finset_conj Finset.univ (fun _ => ε)
-    (fun α P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.right_independent_of_basis_change β) (U α o)) →
+    (fun α P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.galoisConjugateBasis β) (U α o)) →
       dist (w.reduce2 P ((J α).Y (U α))) (w.toBase5.cone2 P n (a α) E) ≤ e)
     (fun α _ => (J α).names (U α) (hU α))
   have hSumLe51 : ∑ _α : ν, ε + δ ≤ N * ε + δ := by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have := mul_le_mul_of_nonneg_right hcard hε
     linarith
-  have hShiftInv5 : w.shift_invariant_of_le ω n (N * ε + δ) (21 * N * e + δ) τ (singleConjugateProfile β fun α m μ => c α * a α m μ)
+  have hShiftInv5 : w.GaloisConeSumApprox ω n (N * ε + δ) (21 * N * e + δ) τ (singleConjugateProfile β fun α m μ => c α * a α m μ)
       (fun α => w.galoisIntegerLift 1 (U α)) (coneSum Finset.univ fun α => c α • (J α).Y (U α)) := by
-    unfold Setup2.shift_invariant_of_le
+    unfold Setup2.GaloisConeSumApprox
     refine PrimeWeights2.ForMostGoodPrimes.mono _ (PrimeWeights2.ForMostGoodPrimes.conj2 _ hOmegaBound hcomm) hSumLe51 fun P _ hP E hE => ?_
     obtain ⟨hn, hc'⟩ := hP
     have hNondegE : ∀ i, Uniform2 (E i) := (nondegenerate_family_iff.1 hE.1).1
@@ -250,7 +250,7 @@ theorem weighted_sum_approx_singleConjugate {ν : Type} [Fintype ν] [DecidableE
       intro α
       rw [cone_const_mul w.toBase5 P (ha α) (c α) (hNondegE (α, β))]
       erw [MetricCone.dist_smul_smul]
-      have hpr : prob (fun o => E (α, β) o ≠ w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (U α o))) ≤ τ := by
+      have hpr : prob (fun o => E (α, β) o ≠ w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (U α o))) ≤ τ := by
         have h := hE.2 α β
         simp only [← w.galoisIntegerLift_eq_smul] at h
         exact h
@@ -274,7 +274,7 @@ theorem weighted_sum_approx_singleConjugate {ν : Type} [Fintype ν] [DecidableE
   refine ⟨hFirstMomentZero14, ?_, hShiftInv5⟩
   obtain ⟨y, hy, hApprox52⟩ := happ
   refine ⟨y, hy, hApprox52, ?_⟩
-  unfold Setup2.shift_invariant_of_le at hShiftInv5 ⊢
+  unfold Setup2.GaloisConeSumApprox at hShiftInv5 ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono _ hShiftInv5 le_rfl fun P _ hP E hE => ?_
   calc dist (w.reduce2 P y) (w.toBase5.coneSum2 P n (singleConjugateProfile β fun α m μ => c α * a α m μ) E)
       ≤ dist (w.reduce2 P y) (w.reduce2 P (coneSum Finset.univ fun α => c α • (J α).Y (U α))) +
@@ -300,7 +300,7 @@ theorem isGoodCombinedPoint_singleConjugate {ν : Type} [Fintype ν] [DecidableE
   have hNe : 0 ≤ (N : ℝ) * e := mul_nonneg hNPos7 he.le
   unfold Setup2.IsGoodCombinedPoint
   refine ⟨hFirstMomentZero14, ⟨y, ⟨hy.fin, hy.mean, hy.range.mono hG, hy.ht.trans hBudgetLeG⟩, by linarith⟩, ?_⟩
-  unfold Setup2.shift_invariant_of_le at hShiftInv5
+  unfold Setup2.GaloisConeSumApprox at hShiftInv5
   refine PrimeWeights2.ForMostGoodPrimes.mono _ hShiftInv5 hSumLe51 fun P _ hP E hE => ?_
   unfold ZeroEstimates.Setup2.coneSum2 at hP
   exact (hP E ⟨hE.1, fun α τ' => (hE.2 α τ').trans hτ⟩).trans (by linarith)

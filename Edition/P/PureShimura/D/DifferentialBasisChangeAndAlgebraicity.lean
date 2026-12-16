@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.heightSubmodule.P
 open Matrix Complex MvPolynomial HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring SL WronskianGaloisEquivariance WronskianNonvanishing sameValueAt_trans sameValueAt_symm congr_refl2)
+open PureShimura2.LinearGroup (chartJetDet SL WronskianGaloisEquivariance WronskianNonvanishing sameValueAt_trans sameValueAt_symm congr_refl2)
 open PureShimura2.LinearGroup.FunctionalRelations (eval_mvPolynomial_mem)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock det_matrixBlock)
@@ -113,7 +113,7 @@ theorem isAlgebraic_projectiveEmbedding (p : 0 < M) (d : 3 ∣ M) (h : D.IsSpeci
 include lv overflow_le_bucket_capacity wo wz disjoint_center in
 theorem exists_homogeneous_form (p : 0 < M) (d : 3 ∣ M) (w : HasLocalProductExpansion.LaurentPoly D M (C.θ M) k) : ∃ a : ℂ, a ≠ 0 ∧ ∀ I : Fin (c.N + 1) → _, ∃ Q : MvPolynomial _ ℂ,
     Q.IsHomogeneous ((c.N + 1) * k + 1) ∧ (∀ ν, flagWeightsSatisfy (Q.coeff ν)) ∧
-      ∀ y ∈ D.X, local_constancy_of_analytic_ring c (fun i x => C.θ M x (I i)) y ^ k = a * eval (C.θ M y) Q := by
+      ∀ y ∈ D.X, chartJetDet c (fun i x => C.θ M x (I i)) y ^ k = a * eval (C.θ M y) Q := by
   obtain ⟨ζ, z, hz, -, z0, H⟩ := exists_integral_generator_scaling C c a2 overflow_le_bucket_capacity wo wz disjoint_center p d w
   obtain ⟨l, Λ, l1, hlSpec, hLambda⟩ := proj (Fin (C.r M)) (inv_ne_zero z0)
   have o := (lv D 1).2 1 (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (D.level2 1).one_mem)
@@ -122,15 +122,15 @@ theorem exists_homogeneous_form (p : 0 < M) (d : 3 ∣ M) (w : HasLocalProductEx
   obtain ⟨R, r1, r2⟩ := (w.2 _ _).1 hFin
   obtain ⟨i, hi⟩ : ∃ i, automorphyFactor4 C M i D.y₀ ≠ 0 := Function.ne_iff.1 ((C.base M p d).1.model.ne _ base_point_mem_domain)
   refine ⟨_, (hLambda R).1 _ r1, fun ν => by rw [coeff_map]; exact mem_algebraicNumbers_iff3.1 (Subtype.prop _), fun y hy => sub_eq_zero.1
-    (den c overflow_le_bucket_capacity frameworkInput (f := fun x => local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x ^ k - z⁻¹ * eval (C.θ M x) (map AlgNumbers.subtype (Λ R))) (d := automorphyFactor4 C M i)
+    (den c overflow_le_bucket_capacity frameworkInput (f := fun x => chartJetDet c (automorphyFactor4 C M ∘ I) x ^ k - z⁻¹ * eval (C.θ M x) (map AlgNumbers.subtype (Λ R))) (d := automorphyFactor4 C M i)
       (sub_mem hFin.1 ((relMatrix D).smul_mem (eval_mvPolynomial_mem (C.base M p d).1.holomorphic _) z⁻¹)) (automorphic_of_tuple_coord w i).1 base_point_mem_domain hi (fun x h n => ?_) y hy)⟩
-  have al := isAlgebraic_of_galois_equivariant (C := C) a2 frameworkInput inertia_of_inputs pc hk p d h o (fun _ x => z * local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x ^ k / automorphyFactor4 C M i x ^ ((c.N + 1) * k + 1))
+  have al := isAlgebraic_of_galois_equivariant (C := C) a2 frameworkInput inertia_of_inputs pc hk p d h o (fun _ x => z * chartJetDet c (automorphyFactor4 C M ∘ I) x ^ k / automorphyFactor4 C M i x ^ ((c.N + 1) * k + 1))
     fun σ x' u _ _ e m g _ _ _ => by
       obtain ⟨s, r, q, q'⟩ := H σ x x' (e _ (hz.isAlgebraic.extendScalars Int.cast_injective)) ⟨u, m, g⟩
       simp only [q.2.2.1, q.2.2.2, map_div₀, map_mul, map_pow, mul_pow]
       rw [← mul_assoc, q', mul_comm (σ z) (s ^ _), mul_assoc, mul_div_mul_left _ _ (pow_ne_zero _ q.1)]
   have e : C.θ M x = C.θ M x i • embed2 (C.θ M) i x := funext fun j => (mul_div_cancel₀ _ n).symm
-  have e1 : local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x ^ k = _ := r2 x h.1
+  have e1 : chartJetDet c (automorphyFactor4 C M ∘ I) x ^ k = _ := r2 x h.1
   refine sub_eq_zero.2 (e1.trans ?_)
   replace n : C.θ M x i ≠ 0 := n
   beta_reduce at al
@@ -158,13 +158,13 @@ theorem isAlgebraic_special_section_ratios (g : ConjugationCompatible C c k ζ z
 omit frameworkInput a2 inertia_of_inputs pc hk in
 include hc ce cn in
 theorem wronskian_product_left_factor (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (w' : HasLocalProductExpansion.LaurentPoly D M (C.θ M) k') (t : Fin (C.r M)) (I : Fin (c.N + 1) → Fin (C.r 3)) (hx : x ∈ D.X) :
-    local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x = automorphyFactor4 C M t x ^ (c.N + 1) * local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) x :=
+    chartJetDet c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x = automorphyFactor4 C M t x ^ (c.N + 1) * chartJetDet c (automorphyFactor4 C 3 ∘ I) x :=
   wronskian_mul c hc ce cn (F := automorphyFactor4 C 3 ∘ I) hx (automorphic_of_tuple_coord w' t).1.1 fun _ => (automorphic_of_tuple_coord w _).1.1
 include hc ce cn lv wo wz disjoint_center sl
 theorem isAlgebraic_special_wronskian_ratio (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (p : 0 < M) (d : 3 ∣ M) (w' : HasLocalProductExpansion.LaurentPoly D M (C.θ M) k') (g : ConjugationCompatible C c k ζ z) (h : D.IsSpecialPoint x)
     (a : D.EquivariantBasisChanges D α) (t : Fin (C.r M)) (I : Fin (c.N + 1) → Fin (C.r 3)) (J : Fin (c.N + 1) → _) :
-    flagWeightsSatisfy (local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x / local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x) := by
-  refine isAlgebraic_of_galois_equivariant (C := C) a2 frameworkInput inertia_of_inputs pc hk p d h a (fun α x => local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x / local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x)
+    flagWeightsSatisfy (chartJetDet c (twistedBlock C k M α ∘ J) x / chartJetDet c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x) := by
+  refine isAlgebraic_of_galois_equivariant (C := C) a2 frameworkInput inertia_of_inputs pc hk p d h a (fun α x => chartJetDet c (twistedBlock C k M α ∘ J) x / chartJetDet c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x)
     fun σ x' u β M' e m g' b p' U => ?_
   have e' := e _ (C.base M p d).2
   obtain ⟨M₁, p₁, d₁, f₁, -⟩ := exists_level_wronskian_automorphic c lv wo sl w a
@@ -188,11 +188,11 @@ theorem isAlgebraic_special_wronskian_ratio (w : HasLocalProductExpansion.Lauren
       rw [Pi.smul_apply, smul_eq_mul, twistedBlock, twistedBlock, this, q.2.2.1, map_mul, mul_mul_mul_comm]
   obtain ⟨s, -, s0, -, q, -⟩ := degree_scaleCols_le C c wz disjoint_center p d w' e' ⟨u, m, g'⟩
   obtain ⟨-, r, -, hR, -, q'⟩ := degree_scaleCols_le C c wz disjoint_center three_pos dvd_rfl w (e _ (C.base 3 three_pos dvd_rfl).2) ⟨u, m, (C.wf _ _ _ _ m).2.2.1⟩
-  have e0 : local_constancy_of_analytic_ring c (twistedBlock C k M β ∘ fun r => (t, .inl (I r))) x' =
-      s ^ (c.N + 1) * r * σ (local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x) := by
+  have e0 : chartJetDet c (twistedBlock C k M β ∘ fun r => (t, .inl (I r))) x' =
+      s ^ (c.N + 1) * r * σ (chartJetDet c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x) := by
     rw [wronskian_product_left_factor c hc ce cn w w' t I h.1, wronskian_product_left_factor c hc ce cn w w' t I (C.wf _ _ _ _ m).2.1, q, q', map_mul, map_pow]; ring
   beta_reduce
-  by_cases n : local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x = 0
+  by_cases n : chartJetDet c (twistedBlock C k M α ∘ fun r => (t, .inl (I r))) x = 0
   · rw [e0, n, map_zero, mul_zero, div_zero, div_zero, map_zero]
   · rw [eq_mul_conj_of_cross_ratio E n e0 J, e0, mul_div_mul_left _ _ (mul_ne_zero (pow_ne_zero _ s0) hR), map_div₀]
 

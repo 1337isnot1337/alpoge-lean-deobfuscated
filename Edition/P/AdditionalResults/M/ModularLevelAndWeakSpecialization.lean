@@ -21,7 +21,7 @@ set_option maxSynthPendingDepth 3
 namespace EffectiveModularRelations.C
 
 open ModularUnlikelyIntersections ModularFiniteness EffectiveZilberPink MvPolynomial
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 noncomputable section
 
@@ -114,7 +114,7 @@ theorem card_add_trdeg_le_card_add_trdeg {n : ℕ} {K C : IntermediateField ℚ 
     (hJC : ∀ i, i ∈ J → ξ i ∈ C)
     (hAbsPos3 : ∀ i, i ∉ J → (∀ b, a i = some b → b ∈ T1 \ I) ∧ t i ∈ IntermediateField.adjoin C {w (a i)})
     (h : (S.card : ℕ∞) + 1 ≤ growthRate C (Set.range fun i : S => t i) + growthRate C (Set.range fun i : S => ξ i)) :
-    S.card + total_degree_aeval_le_sq K (fun i : J => ξ i) + I.card ≤ T1.card + total_degree_aeval_le_sq K ξ := by
+    S.card + rangeTrDeg K (fun i : J => ξ i) + I.card ≤ T1.card + rangeTrDeg K ξ := by
   classical
   let remainingIndices : Finset (Option (Fin n)) := insert none ((T1 \ I).image some)
   have hRangeRankLe : growthRate C (Set.range fun i : S => t i) ≤ (((T1 \ I).card + 1 : ℕ) : ℕ∞) := by
@@ -168,14 +168,14 @@ theorem card_add_trdeg_le_card_add_trdeg {n : ℕ} {K C : IntermediateField ℚ 
   have h2 : growthRate C A ≤ growthRate (IntermediateField.adjoin K B) A := trdeg_le_of_field_map φ (fun _ => rfl) A
   have h3 : growthRate C (Set.range fun i : S => ξ i) ≤ growthRate C A :=
     (AlgebraicIndependent.matroid C ℂ).eRk_mono (by rintro _ ⟨i, rfl⟩; exact ⟨i, rfl⟩)
-  have hξ : ((total_degree_aeval_le_sq K ξ : ℕ) : ℕ∞) = growthRate K A := TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast ξ
-  have hCastRankEq : ((total_degree_aeval_le_sq K (fun i : J => ξ i) : ℕ) : ℕ∞) = growthRate K B := TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast _
-  have key : ((S.card + 1 + total_degree_aeval_le_sq K (fun i : J => ξ i) : ℕ) : ℕ∞) ≤
-      (((T1 \ I).card + 1 + total_degree_aeval_le_sq K ξ : ℕ) : ℕ∞) := by
-    have e1 : ((S.card + 1 + total_degree_aeval_le_sq K (fun i : J => ξ i) : ℕ) : ℕ∞) = (S.card : ℕ∞) + 1 + growthRate K B := by
+  have hξ : ((rangeTrDeg K ξ : ℕ) : ℕ∞) = growthRate K A := TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast ξ
+  have hCastRankEq : ((rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) = growthRate K B := TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast _
+  have key : ((S.card + 1 + rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) ≤
+      (((T1 \ I).card + 1 + rangeTrDeg K ξ : ℕ) : ℕ∞) := by
+    have e1 : ((S.card + 1 + rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) = (S.card : ℕ∞) + 1 + growthRate K B := by
       push_cast
       rw [hCastRankEq]
-    have e2 : (((T1 \ I).card + 1 + total_degree_aeval_le_sq K ξ : ℕ) : ℕ∞) = (((T1 \ I).card + 1 : ℕ) : ℕ∞) + growthRate K A := by
+    have e2 : (((T1 \ I).card + 1 + rangeTrDeg K ξ : ℕ) : ℕ∞) = (((T1 \ I).card + 1 : ℕ) : ℕ∞) + growthRate K A := by
       push_cast
       rw [hξ]
     rw [e1, e2]
@@ -186,7 +186,7 @@ theorem card_add_trdeg_le_card_add_trdeg {n : ℕ} {K C : IntermediateField ℚ 
       _ = (((T1 \ I).card + 1 : ℕ) : ℕ∞) + growthRate K A := by
           rw [hc]
           ring
-  have hCardAddRankLe : S.card + 1 + total_degree_aeval_le_sq K (fun i : J => ξ i) ≤ (T1 \ I).card + 1 + total_degree_aeval_le_sq K ξ := by exact_mod_cast key
+  have hCardAddRankLe : S.card + 1 + rangeTrDeg K (fun i : J => ξ i) ≤ (T1 \ I).card + 1 + rangeTrDeg K ξ := by exact_mod_cast key
   have hCardSdiff : (T1 \ I).card = T1.card - I.card := Finset.card_sdiff_of_subset hISubset3
   have hle : I.card ≤ T1.card := Finset.card_le_card hISubset3
   omega
@@ -209,7 +209,7 @@ theorem boundedThetaComparison_of_components (hL : ModularLevelBound) (hW : Weak
   · intro S hDisjoint22 hSInput
     by_cases hS : S = ∅
     · subst hS
-      have h1 : total_degree_aeval_le_sq K (fun i : J => ξ i) ≤ total_degree_aeval_le_sq K ξ :=
+      have h1 : rangeTrDeg K (fun i : J => ξ i) ≤ rangeTrDeg K ξ :=
         EllipticZilberPink.hErrorProduct.trDeg_le_of_isAlgebraic_adjoin _ _ fun j => isAlgebraic_algebraMap (R := IntermediateField.adjoin K (Set.range ξ))
           (A := ℂ) ⟨ξ j, IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩⟩
       have h2 : I.card ≤ T1.card := Finset.card_le_card pos.sub

@@ -39,14 +39,14 @@ private theorem level_two_products_in_level_span (h : CellAssignment Ω) (hN : E
     ring
   have N₁ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 N₀
   have N₂ : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 N₀
-  have e (a b b') : mul_vec_eq_of_cm_fixed_torsion 2 Ω a b * mul_vec_eq_of_cm_fixed_torsion 2 Ω a b' ^ m =
+  have e (a b b') : scaledTranslatedThetaChar 2 Ω a b * scaledTranslatedThetaChar 2 Ω a b' ^ m =
       ex (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) * (thetaLevel 2 Ω (remaining_condition Ω a) b * thetaLevel 2 Ω (remaining_condition Ω a) b' ^ m) := by
     simp only [h.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, ex_mul_pow_combine]
     rw [← mul_assoc (_ + _ : ℂ), Nat.cast_ofNat, hm]
   refine ⟨m, fun b b' => ?_⟩
   have d (b) : Differentiable ℂ fun z => thetaLevel 2 Ω ((N : ℂ)⁻¹ • z) b :=
     differentiable_pi.1 ((differentiable_theta_level h 2).comp (by fun_prop)) b
-  obtain ⟨u, hu⟩ := h.span_bounded_elements_eq_top (F := fun x => mul_vec_eq_of_cm_fixed_torsion 2 Ω ((N : ℝ)⁻¹ • x) b * mul_vec_eq_of_cm_fixed_torsion 2 Ω ((N : ℝ)⁻¹ • x) b' ^ m) hN N₀
+  obtain ⟨u, hu⟩ := h.span_bounded_elements_eq_top (F := fun x => scaledTranslatedThetaChar 2 Ω ((N : ℝ)⁻¹ • x) b * scaledTranslatedThetaChar 2 Ω ((N : ℝ)⁻¹ • x) b' ^ m) hN N₀
     ⟨_, (d b).mul ((d b').pow m), fun a => by
       simp only [e, periodMap_smul, Prod.smul_fst, complexify_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
         Pi.mul_apply, Pi.pow_apply]
@@ -72,7 +72,7 @@ private theorem level_two_products_in_level_span (h : CellAssignment Ω) (hN : E
 
 theorem theta_level_projective_immersion (h : CellAssignment Ω) (hN : Even N) (N₀ : N ≠ 0) : IsProjectiveLatticeEmbedding (thetaLevel N Ω) (periodLattice3 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  have e : ∀ a, thetaLevel N Ω (P a) = ex (-((N : ℂ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))) • mul_vec_eq_of_cm_fixed_torsion N Ω a := fun a => by
+  have e : ∀ a, thetaLevel N Ω (P a) = ex (-((N : ℂ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))) • scaledTranslatedThetaChar N Ω a := fun a => by
     rw [h.shifted_eq_exp_smul, smul_smul, ← hBetaLe5.ex_add, neg_add_cancel, hBetaLe5.ex_zero, one_smul, hP]
   have ne : ∀ z, thetaLevel N Ω z ≠ 0 := fun z => by
     obtain ⟨a, rfl⟩ := P.surjective z
@@ -161,6 +161,6 @@ theorem IsIntegralSymplecticEmbedding.exists_transported_theta_immersion (hPos22
       ext i <;> simp [localShiftPoint]
   · rw [Function.comp_apply, hB, eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), ← hPos22.shifted_eq_exp_smul]
     funext b
-    rw [theta_const_eq_translate hPos22, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, smul_inv_smul₀ N₁]
+    rw [theta_const_eq_translate hPos22, Transcendence.K.scaledTranslatedThetaChar, smul_inv_smul₀ N₁]
 
 end PeriodLatticeRealization

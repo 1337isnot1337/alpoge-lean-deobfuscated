@@ -52,12 +52,12 @@ theorem fderiv_symm_of_eventually_symm {E : Type} [NormedAddCommGroup E] [Normed
 theorem analytic_at_matrix_of_entries {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {G : ℕ} {β : E → CoordinateFamily G} {w : E}
     (h : ∀ i j, AnalyticAt ℂ (fun s => β s i j) w) : AnalyticAt ℂ (fun s i j => β s i j) w :=
   analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun j => h i j
-theorem symm_of_mem_tangent (l : auxiliaryForms) {𝔩 : Lie (g + r)} {T Δ : CoordinateFamily (g + r)} (h : TorsionMatrixCompatibility 𝔩 T) (hΔ : Δ ∈ eval_smul_of_homogeneous 𝔩 T) : Δ.IsSymm := by
+theorem symm_of_mem_tangent (l : auxiliaryForms) {𝔩 : Lie (g + r)} {T Δ : CoordinateFamily (g + r)} (h : TorsionMatrixCompatibility 𝔩 T) (hΔ : Δ ∈ lieTangentSubspace 𝔩 T) : Δ.IsSymm := by
   obtain ⟨D, Φ, Ξ, c⟩ := l.dataExists g r 𝔩 T h
   obtain ⟨hOp, -, hOneLeCo, hKCoLe, hOpRest⟩ := c.op
   obtain ⟨y, rfl⟩ := ((c.tan 0 hOneLeCo).2 Δ).1 (by rwa [hKCoLe])
   exact fderiv_symm_of_eventually_symm (analytic_at_matrix_of_entries fun i j => c.hAnalytic2 i j 0 hOneLeCo).differentiableAt
-    (Filter.mem_of_superset (hOp.mem_nhds hOneLeCo) fun s hs => (hOpRest ▸ Set.mem_image_of_mem Φ hs : Φ s ∈ scheme_bound_of_auxiliary_inputs 𝔩 T).1.1) y
+    (Filter.mem_of_superset (hOp.mem_nhds hOneLeCo) fun s hs => (hOpRest ▸ Set.mem_image_of_mem Φ hs : Φ s ∈ lieLocus 𝔩 T).1.1) y
 theorem analytic_at_co (b1 : hBOne) (M : ℕ) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (k : PreservesUpper g r M) :
     AnalyticAt ℂ (fun T' : EntryFunction (g + r) => co M (Matrix.of T') k) T := ((b1 g r).1 T hT).2.2.1 _
 theorem analyticAt_normalized_theta (b1 : hBOne) {M : ℕ} {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {c₀ : PreservesUpper g r M} (h0 : co M T c₀ ≠ 0) (k : PreservesUpper g r M) :
@@ -93,7 +93,7 @@ def lowerBlockLinear (g r : ℕ) : CoordinateFamily r →ₗ[ℂ] CoordinateFami
 theorem eq_zero_of_grid_corner_eq_zero {S : CoordinateFamily r} (h : idempotent_combination_mul g S = 0) : S = 0 := by
   ext i j
   simpa [idempotent_combination_mul] using congrFun (congrFun h (Fin.natAdd g i)) (Fin.natAdd g j)
-def indexQuadraticForm {M : ℕ} (S : ReducedFourVertexData r ℚ) (k : PreservesUpper g r M) : ℚ := mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1
+def indexQuadraticForm {M : ℕ} (S : ReducedFourVertexData r ℚ) (k : PreservesUpper g r M) : ℚ := pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1
 theorem deriv_theta_lower_shift (l : auxiliaryForms) (b1 : hBOne) {M : ℕ} {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (c₀ : PreservesUpper g r M) {S : ReducedFourVertexData r ℚ}
     (hS : S.IsSymm) (k : PreservesUpper g r M) : exists_periodic_growth_bound (F.embed2 (co M) c₀) T (idempotent_combination_mul g ((Real.pi * I : ℂ)⁻¹ • local_rules (realMatrix S))) k =
       ((indexQuadraticForm S k - indexQuadraticForm S c₀ : ℚ) : ℂ) * F.embed2 (co M) c₀ T k := by
@@ -101,7 +101,7 @@ theorem deriv_theta_lower_shift (l : auxiliaryForms) (b1 : hBOne) {M : ℕ} {T :
   have e : ∀ (t : ℂ) k, co M (T + t • idempotent_combination_mul g ((Real.pi * I : ℂ)⁻¹ • local_rules (realMatrix S))) k = co M T k * cexp (indexQuadraticForm S k * t) :=
     fun t k => by
       obtain ⟨c1, c2, hCSpec, hCBound⟩ := add_symm_block_coords l hT (S := t • (Real.pi * I : ℂ)⁻¹ • local_rules (realMatrix S)) ((((hS.map _).map _).smul _).smul _)
-      have q : (fun j => (mul_vec_eq_of_cm_fixed_torsion k.1 j : ℂ)) ⬝ᵥ local_rules (realMatrix S) *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion k.1 j : ℂ)) = indexQuadraticForm S k := by
+      have q : (fun j => (pairIndicator k.1 j : ℂ)) ⬝ᵥ local_rules (realMatrix S) *ᵥ (fun j => (pairIndicator k.1 j : ℂ)) = indexQuadraticForm S k := by
         simp [indexQuadraticForm, local_rules, realMatrix, dotProduct, mulVec]
       rw [show t • idempotent_combination_mul g ((Real.pi * I : ℂ)⁻¹ • local_rules (realMatrix S)) = idempotent_combination_mul g _ from ((lowerBlockLinear g r).map_smul t _).symm,
         (((b1 g r).1 _ c1).2.2.2 M k).1, (((b1 g r).1 _ hT).2.2.2 M k).1, c2, hCSpec, hCBound, add_mulVec, dotProduct_add,

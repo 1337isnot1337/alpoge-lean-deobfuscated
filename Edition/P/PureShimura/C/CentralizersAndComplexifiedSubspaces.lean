@@ -118,7 +118,7 @@ theorem third_joint_of_generation_and_bounds (h : x ∈ D.X) (m : x ∈ project2
 theorem main_of_lie_inputs (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (S : Scheme2) : ExtImpliesTorusDecomposition S := fun X D U y ex => by
   have s := semisimple_commutantSpan minLie ex.1
   have key := fun e ε V x 𝔱 hIdeal3 (h : RestIndex D.L (degreeBlock (toFamily2 D U)) e) (h₀ : RestIndex D.L ⊤ ε) (hIdem4 : ε * e = e) (a : D.IsAdmissibleExtension V y)
-    (o : ∀ a ∈ V, ∀ b ∈ toFamily2 D U, ad D.L ℚ a *ᵥ b ∈ toFamily2 D U) (w : x ∈ D.scheme_bound_of_auxiliary_inputs V y) (m : x ∈ project2 hIdeal3) (l : hIdeal3 ≤ 𝔱) (l' : hIdeal3 ≤ V)
+    (o : ∀ a ∈ V, ∀ b ∈ toFamily2 D U, ad D.L ℚ a *ᵥ b ∈ toFamily2 D U) (w : x ∈ D.subspaceSlice V y) (m : x ∈ project2 hIdeal3) (l : hIdeal3 ≤ 𝔱) (l' : hIdeal3 ≤ V)
     (c1 : 𝔱 ≤ D.lieCenter 𝔱) (c2 : ⊤ ⊓ D.lieCenter 𝔱 ≤ 𝔱) (finiteness_branch_of_auxiliary_results : toFamily2 D U ⊓ D.lieCenter hIdeal3 ≤ hIdeal3) =>
     even_weight_space_dichotomy X.lie.2.2.2.2.2.1 X.lie.2.2.1 s h h₀ hIdem4 (lo_top_of_self_centralizing w.1 (realSpan_le_realSpan_iff.2 l m) c1 c2) (height_bound_of_offdiag w.1 m (fun t u => o t (l' u))
       (l.trans (le_centralizer_comm (l.trans c1))) finiteness_branch_of_auxiliary_results) (degreeBlock_mono2 l) (third_joint_of_generation_and_bounds w.1 m) fun ι _ _ R r1 r2 hR3 => LinearMap.ext fun b =>

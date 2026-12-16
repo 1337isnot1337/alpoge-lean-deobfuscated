@@ -69,7 +69,7 @@ theorem HasTaggedMatrixLimit.split (hΦ : HasTaggedMatrixLimit O η' l' u Φ) : 
   rw [t₀, f₀ _ t₀] at keep
   rwa [← keep] at e
 
-theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {a a' : ℝ → ℝ≥0} (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') a a' u) :
+theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {a a' : ℝ → ℝ≥0} (hu : SaturatedFiltration O (zeroTwoThreeMass p l') a a' u) :
     O.Lift (upperThreshold η' l') (energy η' l') (orbitExtension (inputCoord p j 0) (stabilizerProj (inputCoord p j 0) Φ)) := by
   have split := hΦ.split h hG
   set q₀ := stabilizerProj (inputCoord p j 0) Φ
@@ -104,7 +104,7 @@ theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h'
   have le : Le q fun E => upperThreshold η' l' • partitionValue W E := by
     obtain ⟨τ, t₀, t₁, t₂, fixed⟩ := hu.shift
     obtain ⟨-, hInputNondegenerate, i₂⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
-    have plus : FixedByFiniteCoordStabilizer (residue_zero_iff_exists_nsmul p l' • partitionValue W (inputCoord p j 2) ⊞₂ u) := Invariant2.fixed_by_finite_coord_stabilizer (Z := pair2 (digitCoordPair p j 0 1) (inputCoord p j 2))
+    have plus : FixedByFiniteCoordStabilizer (zeroTwoThreeMass p l' • partitionValue W (inputCoord p j 2) ⊞₂ u) := Invariant2.fixed_by_finite_coord_stabilizer (Z := pair2 (digitCoordPair p j 0 1) (inputCoord p j 2))
       ((stabilizer_fixed_closed_subcone _).1.box _ (((stabilizer_fixed_closed_subcone _).1.smul _ _ (partitionElement_fixedByStabilizer hInputNondegenerate.1)).mono (snd_factors_through_pair _ _)) _
         (hu.fix.mono (fst_factors_through_pair _ _))) nondegenerate_input_and_two.1
     have e := smul_weight_cut τ plus (doubleLowerThreshold η' l')

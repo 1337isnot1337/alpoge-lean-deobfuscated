@@ -63,7 +63,7 @@ theorem map_sup2 (t : Matrix κ ι R) (hA : e.Corresponds2 A A') (hC : e.Corresp
   simpa only [key] using map (isRightInvertible_fromCols_one t) (blockSum hA hC)
 
 theorem columnSpan_sup (v : Matrix ι κ R) {U : κ → N.toSubmoduleModel.Sub Unit} {U' : κ → N'.toSubmoduleModel.Sub Unit}
-    (hU : ∀ i, e.Corresponds2 (U i) (U' i)) (hA : e.Corresponds2 A A') : e.Corresponds2 (span_bounded_elements_eq_top v U ⊔ A) (span_bounded_elements_eq_top v U' ⊔ A') := by
+    (hU : ∀ i, e.Corresponds2 (U i) (U' i)) (hA : e.Corresponds2 A A') : e.Corresponds2 (columnImageSpan v U ⊔ A) (columnImageSpan v U' ⊔ A') := by
   classical
   have step : ∀ s : Finset κ, ∀ {B : N.toSubmoduleModel.Sub ι} {B' : N'.toSubmoduleModel.Sub ι}, e.Corresponds2 B B' →
       e.Corresponds2 (s.sup (fun i => mapVector (fun j => v j i) (U i)) ⊔ B)

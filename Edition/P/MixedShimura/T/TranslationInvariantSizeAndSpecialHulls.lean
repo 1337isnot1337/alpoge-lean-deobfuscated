@@ -143,12 +143,12 @@ theorem exists_split_presentation_of_mem_partner (hUniformization7 : LocalUnifor
   refine ⟨_, _, s, le_antisymm (mk_le_iff3 hUniformization7 m1 hSlotBound7 hAdmissible43 hT s).1 fun A h => (e w').ge ?_⟩
   obtain ⟨c, -, x, hx, v, hWitness, S, hS, rfl⟩ := (((m1 g r).2.2.2 true _ _ _ s.1).1 A).1 h
   exact (mem_mk_iff m1 t).2 ⟨le hx, hWitness, hS⟩
-theorem isLowFixingSymplectic_lift (hRouting4 : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) :=
+theorem isLowFixingSymplectic_lift (hRouting4 : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) :=
   (((hRouting4 g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
 theorem inv_mul_and_mul_inv {α : MatrixFamily (g + r) ℚ} (h : IsLowFixingSymplectic α) : α⁻¹ * α = 1 ∧ α * α⁻¹ = 1 :=
   ⟨nonsing_inv_mul _ (SymplecticGroup.symplectic_det h.1), mul_nonsing_inv _ (SymplecticGroup.symplectic_det h.1)⟩
-theorem unipotent_mul_lie_block (hRouting4 : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (t : ℚ) {a : MatrixFamily g ℚ} (ha : IsInfinitesimallySymplectic a) (v S) : group_compatibility_of_lifts 1 b c * toSubmodule2 t a v S =
-    toSubmodule2 t a (v - a * b + t • b) (S + scaledBoxBudget b v - (2 : ℚ)⁻¹ • scaledBoxBudget b (a * b) + (2 * t) • c) * group_compatibility_of_lifts 1 b c := by
+theorem unipotent_mul_lie_block (hRouting4 : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (t : ℚ) {a : MatrixFamily g ℚ} (ha : IsInfinitesimallySymplectic a) (v S) : jacobiBlockMatrix 1 b c * toSubmodule2 t a v S =
+    toSubmodule2 t a (v - a * b + t • b) (S + scaledBoxBudget b v - (2 : ℚ)⁻¹ • scaledBoxBudget b (a * b) + (2 * t) • c) * jacobiBlockMatrix 1 b c := by
   simpa only [inv_one, one_mul, mul_one, Matrix.one_mul] using (((hRouting4 g r).1 ℚ).2.2 1 (one_mem _) b c).2.2 t a v S ha
 theorem eq_split_of_dimension_le (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (hTransport9 : LieDomainTransportByIsomorphism) (m1 : LieBlockAlgebraStatement) (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hSlotBound7 : MumfordTateAlgebraStatement) (hTransferRow : ConjugationTransportStatement) (hAdmissible43 : UnipotentDecompositionStatement)
     (hT : T ∈ siegelBlockMatrices g r) (hu : ∀ S ∈ 𝔲, S.IsSymm) (s : IsCompatibleSplitPresentation 𝔲 T B L₀)

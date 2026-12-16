@@ -40,7 +40,7 @@ omit p in
 theorem copyTail_conj_of_period_conj {x'} (u : A * doubledPeriodMatrix ρ z x = doubledPeriodMatrix ρ z x' * A) : A * expPeriod ρ z x = expPeriod ρ z x' * A := by
   have : A * (Real.pi / 2) • doubledPeriodMatrix ρ z x = (Real.pi / 2) • doubledPeriodMatrix ρ z x' * A := by rw [mul_smul_comm, u, smul_mul_assoc]
   open scoped Matrix.Norms.Operator in exact SemiconjBy.exp_right this
-theorem idempotent_props_of_shift_invariant (u : shift_invariant_of_le ρ ψ a h (e i) e') : e' * e' = e' ∧ coordIndex5 ψ e' e' ∧ a * e' = e' * a ∧ e'.rank = (e i).rank := by
+theorem idempotent_props_of_shift_invariant (u : HasIntertwiningLift ρ ψ a h (e i) e') : e' * e' = e' ∧ coordIndex5 ψ e' e' ∧ a * e' = e' * a ∧ e'.rank = (e i).rank := by
   obtain ⟨A, u, w⟩ := u
   obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, -⟩ := inv_mul_and_det p u
   obtain ⟨-, -, -, b1, b2, hInverseProduct, -⟩ := p.inv i
@@ -61,7 +61,7 @@ omit p in
 theorem scaledBoxBudget (hh : h ∈ FrameworkConditions D) (c : realSquareMatrix l * h = h * realSquareMatrix (t i)) (f : reindexRat l v = v) : ∃ w, h *ᵥ w = v ∧ reindexRat (t i) w = w :=
   have I := isIntertwiner_of_aut (isAut_of_mem_component hh)
   ⟨_, I.symm.mulVec_mulVec_cancel2 v, by rw [← I.mulVec_mulVec_cancel2 (reindexRat _ _), reindexRat, mulVec_mulVec _ h]; exact congrArg _ (by rw [← realSquareMatrix, ← c, ← mulVec_mulVec, I.symm.mulVec_mulVec_cancel2]; exact f)⟩
-theorem commute_of_fixed (hh : h ∈ FrameworkConditions D) (c : realSquareMatrix l * h = h * realSquareMatrix (t i)) (u : shift_invariant_of_le ρ ψ a h (e i) e') (f : reindexRat l v = v) : Commute (rhoCombination ρ v) (realSquareMatrix e') := by
+theorem commute_of_fixed (hh : h ∈ FrameworkConditions D) (c : realSquareMatrix l * h = h * realSquareMatrix (t i)) (u : HasIntertwiningLift ρ ψ a h (e i) e') (f : reindexRat l v = v) : Commute (rhoCombination ρ v) (realSquareMatrix e') := by
   obtain ⟨A, u, w⟩ := u
   obtain ⟨v, rfl, f'⟩ := scaledBoxBudget hh c f
   exact (IsUnit.of_mul_eq_one _ (inv_mul_and_det p u).2.1).mul_right_cancel (by
@@ -72,7 +72,7 @@ structure logT : Prop where
   id : e' * e' = e' ∧ coordIndex5 ψ e' e' ∧ a * e' = e' * a ∧ e'.rank = (e i).rank
   stabilizer_proj_eq_of_cond_indep : ∀ v, reindexRat l v = v → Commute (rhoCombination ρ v) (realSquareMatrix e')
   ne : (IsTrivialOn D (realSquareMatrix l)).Nonempty
-  mv : ∀ x ∈ IsTrivialOn D (realSquareMatrix l), (∃ h ∈ FrameworkConditions D, h *ᵥ y = x ∧ shift_invariant_of_le ρ ψ a h (e i) e') ∧ doubledPeriodMatrix ρ z x ^ 2 * realSquareMatrix e' = -realSquareMatrix e' ∧
+  mv : ∀ x ∈ IsTrivialOn D (realSquareMatrix l), (∃ h ∈ FrameworkConditions D, h *ᵥ y = x ∧ HasIntertwiningLift ρ ψ a h (e i) e') ∧ doubledPeriodMatrix ρ z x ^ 2 * realSquareMatrix e' = -realSquareMatrix e' ∧
     Commute (realSquareMatrix e') (doubledPeriodMatrix ρ z x) ∧ realSquareMatrix ψ * expPeriod ρ z x * realSquareMatrix e' = realSquareMatrix ψ * doubledPeriodMatrix ρ z x * realSquareMatrix e' ∧
     ∀ v ∈ D.pp x, reindexRat l v = v → (rhoCombination ρ v ^ 2 * realSquareMatrix e').trace = q * hPolar D x v
 variable (R : HasLocalFactorNetwork ρ ψ a z y t e X q)
@@ -80,7 +80,7 @@ include R
 theorem hOrderAux (hx : x ∈ D.X) : (realSquareMatrix ψ * expPeriod ρ z x).PosDef := posDef_condition_transfer R.pair.1 R.cut.2.1 R.pair.2.2 hx
 theorem mem_adjoin (hx : x ∈ D.X) : coordIndex5 (realSquareMatrix ψ * expPeriod ρ z x) (realSquareMatrix a) (-realSquareMatrix a) := by
   rw [coordIndex5, ← mul_assoc, transpose_mul_form_neg R.pair.1, mul_neg, neg_mul, mul_assoc, mul_assoc, (commute_copyTailWeight R.pair.1 (.refl _) (commute_productMultiplicity_a R.pair.1 x).symm).eq]
-theorem affineLineGrading (n : neatCompatibleMonoid D Y α) (c : l * α = α * t i) (r : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D (realSquareMatrix l)) (u : shift_invariant_of_le ρ ψ a (realSquareMatrix α) (e i) e') : logT ρ ψ a e' z e y q i l := by
+theorem affineLineGrading (n : neatCompatibleMonoid D Y α) (c : l * α = α * t i) (r : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D (realSquareMatrix l)) (u : HasIntertwiningLift ρ ψ a (realSquareMatrix α) (e i) e') : logT ρ ψ a e' z e y q i l := by
   have p := R.pair.1
   replace c := (realCast_mul2 _ _).symm.trans ((congrArg realSquareMatrix c).trans (realCast_mul2 _ _))
   have cm := fun v => commute_of_fixed (v := v) p n.2.1 c u

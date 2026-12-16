@@ -119,9 +119,9 @@ theorem den (locUnif : LocalUniformization) (energyBounds : SubvarietyBasicPrope
   obtain ⟨m1, hMOne⟩ := (locUnif g).2.2.2.2 τ i.1
   have n1 := ((hBlock5 g τ).2.1 _ h1).1
   have hNOne := ((hBlock5 g τ).2.1 _ m1).1
-  have mono : ∀ {x y : Lie g}, x ≤ y → scheme_bound_of_auxiliary_inputs x τ ⊆ scheme_bound_of_auxiliary_inputs y τ := fun l _ p =>
+  have mono : ∀ {x y : Lie g}, x ≤ y → lieLocus x τ ⊆ lieLocus y τ := fun l _ p =>
     ⟨p.1, Submodule.span_mono (Set.image_mono l) p.2⟩
-  have w : scheme_bound_of_auxiliary_inputs (Siegel2.partner τ) τ = scheme_bound_of_auxiliary_inputs 𝔥 τ := ((((energyBounds g _ τ hNOne).2.2.2.1 _ n1).2 (mono (hMOne _ h1.2.2))).2 h2.le)
+  have w : lieLocus (Siegel2.partner τ) τ = lieLocus 𝔥 τ := ((((energyBounds g _ τ hNOne).2.2.2.1 _ n1).2 (mono (hMOne _ h1.2.2))).2 h2.le)
   obtain ⟨ambientLie, hOneLeI, hThreeLeTwoPow, hOneLeCo, hKCoLe⟩ := (minLie g 𝔥 τ).1 n1
   obtain ⟨-, p1, p2⟩ := (minLie g ambientLie τ).2 hThreeLeTwoPow
   obtain ⟨-, hTSpec, hScalarsFormula⟩ := (minLie g 𝔩 τ).2 t

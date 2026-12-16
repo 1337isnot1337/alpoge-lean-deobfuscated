@@ -65,7 +65,7 @@ theorem twisted_minor_bound_holds (cn : FrameChartExistence) (inj : GoodPointSta
     refine (QuotientGroup.eq (s := A.subgroupOf m.Γ) (a := (⟨_, d0⟩ : m.Γ) ^ (finiteIndex m m g).factorial) (b := (⟨γ, hγ⟩ : m.Γ) ^ (finiteIndex m m g).factorial)).1 ?_
     rw [QuotientGroup.mk_pow, QuotientGroup.mk_pow, QuotientGroup.eq.2 (show (⟨_, d0⟩ : m.Γ)⁻¹ * ⟨γ, hγ⟩ ∈ A.subgroupOf m.Γ by
       simpa [Subgroup.mem_subgroupOf] using a1 i)]
-  have sf : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A', w.valuation (T.ι f) < 1 → w.valuation (T.ι (T.ρ ((γ * a i) ^ (finiteIndex m m g).factorial) f)) < 1 := fun f r v => by
+  have sf : ∀ f ∈ T.fixedPoints A', w.valuation (T.ι f) < 1 → w.valuation (T.ι (T.ρ ((γ * a i) ^ (finiteIndex m m g).factorial) f)) < 1 := fun f r v => by
     obtain ⟨t, t1, u, u1, t2, hApprox⟩ := hModel.compare_of_coordinate_dependence l'.le W.1 r (IsTrivialOn _).one_mem one_ne_zero (by simpa using (w.valuation_le_one_iff _).1 v.le)
     obtain ⟨M, M0, -, hM⟩ := Subgroup.exists_pow_mem_of_relIndex_ne_zero (m.op.2 _ l'.op) d1.2
     obtain ⟨M, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero M0.ne'
@@ -80,7 +80,7 @@ theorem twisted_minor_bound_holds (cn : FrameChartExistence) (inj : GoodPointSta
     m.mem_invariants_of_mem_A (V := ⊤) (K := ⊤) (m.aLeM (S := (m.A ⊤ ⊤).comap Ψ.toRingHom) (fun c _ => let ⟨_, _, e⟩ := algebraic_image_of_ringEquiv S.1.1 c
       e.symm.subst (motive := (· ∈ m.A ⊤ ⊤)) (m.algebraMap_mem5 trivial)) (fun j => (S.2.1 j).symm.subst (motive := (· ∈ m.A ⊤ ⊤)) (m.z_mem2 ⊤ j))
       (m.mem_top_of_mem t)) _ d1.1
-  replace k : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ (g * d * g⁻¹) (Ψ f) = Ψ (T.ρ γ' f) := k
+  replace k : ∀ f ∈ T.fixedPoints A, T.ρ (g * d * g⁻¹) (Ψ f) = Ψ (T.ρ γ' f) := k
   have hIntMem : ∀ {d}, d ∈ m.Γ → ∀ f ∈ m.B V A, T.ι (T.ρ d f) ∈ w := fun r f t => W.1.int (m.mem_integral_iff.1 ((affineLineGrading l).diagonal_equalizer_stable V r t)).2
   let φ (d : T.G) (r : d ∈ m.Γ) := (T.ι.comp ((T.ρ d : T.R →+* T.R).comp (m.B V A).subtype)).codRestrict w fun f => hIntMem r f.1 f.2
   have := (etale_integrality_holds inj T m V p G A l.1 l.2.1 intervalProjection2).2 w _ (φ d d1.2) (φ γ' r) (IsLocalRing.maximalIdeal.isMaximal w).ne_top
@@ -108,7 +108,7 @@ theorem exists_unit_coordinate (h : m.CoordinateFamily V y) : ∃ i, V.valuation
   obtain ⟨c, k, u⟩ := h.2
   obtain ⟨i, r⟩ := Finsupp.support_nonempty_iff.2 (show c ≠ 0 by rintro rfl; exact m.mapSub.1.ne (by simpa using m.mapSub.2 _ k))
   obtain ⟨a, e⟩ := (dvd_pow_self (intCastMatrixHom m V i) (Finsupp.mem_support_iff.1 r)).trans (Finset.dvd_prod_of_mem (fun i => intCastMatrixHom m V i ^ c i) r)
-  have e' : m.degree_le_of_bounded_shear c = m.z i * a.1 := by simpa [intCastMatrixHom, degree_le_of_bounded_shear, Finsupp.prod] using congrArg Subtype.val e
+  have e' : m.generatorMonomial c = m.z i * a.1 := by simpa [intCastMatrixHom, generatorMonomial, Finsupp.prod] using congrArg Subtype.val e
   rw [e', map_mul, map_mul] at u
   exact ⟨i, eq_one_of_one_le_mul_left ((V.valuation_le_one_iff _).2 (h.1 i)) ((V.valuation_le_one_iff _).2 (m.ev_mem_of_coords_mem h.1 _ a.2)) u.ge⟩
 theorem integral_point_smul_unit (h : m.CoordinateFamily V y) {t : ℂˣ} (u : V.valuation t.1 = 1) : m.CoordinateFamily V (t • y) :=

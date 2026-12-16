@@ -42,10 +42,10 @@ theorem exists_deformation_transcendence_bound (G : GeometricAndArithmeticHypoth
     {c : ℝ} (ms : HasSmallReducedGenerators (g₁ + g) (r₁ + r) c m) (e0 : 0 < e) {μ μ' : ℕ} (hδ : (μ + μ' + 1) * 3 ≤ δ) {s : CoordinateFamily (g₁ + r₁)}
     (hs : IsReducedMixedPoint c s) {k N : ℕ} {Y : ℝ} (theta_mem_projective_cone : ((N + 2) ^ m : ℕ) ≤ Y) {S : Finset (CoordinateFamily (g + r))}
     (hS : ∀ p ∈ S, (JordanSl2Decomposition p ∧ IsReducedMixedPoint c p) ∧ p ∈ W ∧ D.complexDimension2 (D.toFamily2 p) = k ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧
-      exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ ∧ prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ' ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p)
+      exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ ∧ periodGraphPairRank (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ' ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p)
     (hC : rangeSubfield2 (Fintype.card (derivCoeffs3 (g₁ + g + (r₁ + r)))) (δ + e) R₀ * Y ^ (1 / (e : ℝ)) < S.card) :
     ∃ T : ℂ → CoordinateFamily (g + r), T 0 ∈ S ∧ IsAdmissibleDisc2 T ∧ (∀ t ∈ ball (0 : ℂ) 1, T t ∈ W) ∧ (∃ t ∈ ball (0 : ℂ) 1, T t ≠ T 0) ∧
-      ∀ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) → (∀ t ∈ ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (T 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (𝔩 ⊓ specialHull 𝔲 (T 0)) (T 0)) (partitionEntropy T) := by
+      ∀ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) → (∀ t ∈ ball (0 : ℂ) 1, T t ∈ lieLocus 𝔩 (T 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (𝔩 ⊓ specialHull 𝔲 (T 0)) (T 0)) (partitionEntropy T) := by
   classical
   obtain ⟨L, R, hLSpec, hR⟩ := exists_rank_equations_with_tangent (g₁ + g + (r₁ + r)) μ μ' (SymplecticIndex (g₁ + g + (r₁ + r)) × SymplecticIndex (g₁ + g + (r₁ + r)))
   have rk := (l.rankBound (g₁ + g) (r₁ + r)).1
@@ -78,7 +78,7 @@ theorem exists_deformation_transcendence_bound (G : GeometricAndArithmeticHypoth
   have z0 := mem_ball_self (x := (0 : ℂ)) one_pos
   have hEvEq := fun t ht i => (ev _ _ i).symm.trans ((hC8Le t ht).2 i)
   refine ⟨U, hp, c1, fun t ht => (f2 _ (c1.2 t ht)).1 (hC8Le t ht).1, hPowerLower, fun 𝔩 e1 e2 =>
-    transcendence_bound_add_finrank G c2 c1.1 widthFactor (U := eval_smul_of_homogeneous (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0)) fun Δ h => ?_⟩
+    transcendence_bound_add_finrank G c2 c1.1 widthFactor (U := lieTangentSubspace (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0)) fun Δ h => ?_⟩
   have g1 := ad _ hp p' hp' fun i => by rw [← slotLabels]; exact hEvEq 0 z0 i
   obtain ⟨𝔨, g2, hCompLeft, hCompRight⟩ := (l.orbitEquiv g₁ r₁ g r).2.2.1 _ _ _ g1
   have hMonoLeft := AsympMonotone.fiber_dim_add_finrank_eq l ha (hS _ hp).1.1.1

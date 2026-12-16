@@ -233,7 +233,7 @@ theorem chartBound_scale : PeriodTopologyImplication := fun hc co fr D => by
   obtain ⟨B, T, d, _, -, hAnalytic2, -, h⟩ := fr D
   obtain ⟨hFirst, -, hThird, cl, -⟩ := hc _ D.L _ D.mem
   have c1 := fun b hb => ((co D _ (base_proof D)).2.2 b hb).1
-  have im : D.co D.y₀ '' D.X = Lie.residue_partition_sum_mem D.L D.y₀ '' Lie.forall_mem_countable D.L D.y₀ := by
+  have im : D.co D.y₀ '' D.X = Lie.residue_partition_sum_mem D.L D.y₀ '' Lie.boundedDomain D.L D.y₀ := by
     rw [Datum2.X, ← hFirst.image_eq, image_image]
     exact image_congr c1
   have cr : Continuous fun (ξ : Vec2 D.n ℂ) i => (ξ i).re := by fun_prop

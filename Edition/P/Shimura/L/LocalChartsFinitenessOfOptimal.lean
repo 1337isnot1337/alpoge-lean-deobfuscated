@@ -15,10 +15,10 @@ open Siegel2.F (coordForm embed2 hSegment gradingPoly)
 open HermitianTransfer.AnalyticFrames (EntrywiseAnalyticAt)
 variable {N : Type} [Fintype N] [DecidableEq N]
 
-def quadratic_limit_of_bounded_defect {m : ℕ} (c : Option (Fin m) × Option (Fin m) → Matrix N N ℂ) (η : Fin m → ℂ) : Matrix N N ℂ :=
+def quadraticCombination {m : ℕ} (c : Option (Fin m) × Option (Fin m) → Matrix N N ℂ) (η : Fin m → ℂ) : Matrix N N ℂ :=
   ∑ a, (a.1.elim 1 η * a.2.elim 1 η) • c a
 theorem quadraticCombo_left_mul {m : ℕ} (H : Matrix N N ℂ) (l : Option (Fin m) × Option (Fin m) → Matrix N N ℂ) (η : Fin m → ℂ) :
-    quadratic_limit_of_bounded_defect (fun a => H * l a) η = H * quadratic_limit_of_bounded_defect l η := by simp only [quadratic_limit_of_bounded_defect, Finset.mul_sum, mul_smul_comm]
+    quadraticCombination (fun a => H * l a) η = H * quadraticCombination l η := by simp only [quadraticCombination, Finset.mul_sum, mul_smul_comm]
 
 abbrev ProjectorVars (σ N : Type) (m : ℕ) := (σ ⊕ (Option (Fin m) × Option (Fin m)) × N × N) ⊕ Fin m ⊕ N × N
 def assembledMatrix2 {σ R : Type} [CommRing R] {m : ℕ} (z : ProjectorVars σ N m → R) : Matrix N N R :=
@@ -44,8 +44,8 @@ def productPoint {κ ν : Type} (x : κ → ℂ) (H : Matrix N N ℂ) (l : ν �
   Sum.elim x fun p => (H * l p.1) p.2.1 p.2.2
 theorem mem_combinedLocus_twisted_iff {κ σ : Type} {e : κ → σ} {m : ℕ} {I : Ideal (MvPolynomial κ ℂ)} {π ε H : Matrix N N ℂ} {x : σ → ℂ} {l}
     {r : Fin m ⊕ N × N → ℂ} : Sum.elim (productPoint x H l) r ∈ projectorLocus e m I π ε ↔ x ∘ e ∈ zeroLocus ℂ I ∧
-      ((1 - π) * (H * quadratic_limit_of_bounded_defect l fun i => r (.inl i)) = 0 ∧ (H * quadratic_limit_of_bounded_defect l fun i => r (.inl i)) * (of fun p q => r (.inr (p, q))) = π) ∧
-      ε * (H * quadratic_limit_of_bounded_defect l fun i => r (.inl i)) = (H * quadratic_limit_of_bounded_defect l fun i => r (.inl i)) * ε := by
+      ((1 - π) * (H * quadraticCombination l fun i => r (.inl i)) = 0 ∧ (H * quadraticCombination l fun i => r (.inl i)) * (of fun p q => r (.inr (p, q))) = π) ∧
+      ε * (H * quadraticCombination l fun i => r (.inl i)) = (H * quadraticCombination l fun i => r (.inl i)) * ε := by
   rw [← quadraticCombo_left_mul]; rfl
 theorem hMax2 {H π p : Matrix N N ℂ} (d : H.det ≠ 0) (scaled_C_zero_add_beta_le_C_zero_aux : π * H * p = H * p) (hInvProj : p * H⁻¹ * π = H⁻¹ * π) (Q u : Matrix N N ℂ) :
     ((1 - π) * (H * Q) = 0 ∧ H * Q * u = π → (1 - p) * Q = 0 ∧ ∃ u, Q * u = p) ∧
@@ -127,9 +127,9 @@ theorem finitely_many_optimal_families (k1_2 : Siegel2.F.AdjointPairs) (k2 : Sie
     (sec : ∀ W W' c₀ U y, Siegel2.F.Subvariety2 𝒳 (coordForm θ) W → Siegel2.F.Closed2 𝒳 (coordForm θ) W' → ¬ W ⊆ W' → (∀ x ∈ 𝒳, x ∉ W' → θ x c₀ ≠ 0) →
       TorsionMatrixCompatibility U y → W ⊆ relfinrank_bounds_of_orbit_card (ws U y) → ∃ (l : Option (Fin (mU U)) × Option (Fin (mU U)) → Matrix N N ℂ) (j : Fin (Siegel2.F.dim 𝒳 (coordForm θ) W) → κ)
       (s : (Fin (Siegel2.F.dim 𝒳 (coordForm θ) W) → ℂ) → ι → ℂ) (η : _ → Fin (mU U) → ℂ) (R : _ → Matrix N N ℂ),
-      (∀ x ∈ 𝒳, ∀ z, CongruentLevel (pl x) ε (quadratic_limit_of_bounded_defect l z) → x ∈ relfinrank_bounds_of_orbit_card (ws U y)) ∧ (AnalyticAt ℂ s 0 ∧ AnalyticAt ℂ η 0 ∧ EntrywiseAnalyticAt R 0) ∧ s 0 ∈ Ω ∧
-      pt (s 0) ∉ W' ∧ ∀ᶠ τ in 𝓝 0, (pt (s τ) ∈ W ∧ ((1 - pl (pt (s τ))) * quadratic_limit_of_bounded_defect l (η τ) = 0 ∧ quadratic_limit_of_bounded_defect l (η τ) * R τ * pl (pt (s τ)) = pl (pt (s τ))) ∧
-        ε * quadratic_limit_of_bounded_defect l (η τ) = quadratic_limit_of_bounded_defect l (η τ) * ε) ∧ ∀ i, embed2 θ c₀ (pt (s τ)) (j i) = embed2 θ c₀ (pt (s 0)) (j i) + τ i)
+      (∀ x ∈ 𝒳, ∀ z, CongruentLevel (pl x) ε (quadraticCombination l z) → x ∈ relfinrank_bounds_of_orbit_card (ws U y)) ∧ (AnalyticAt ℂ s 0 ∧ AnalyticAt ℂ η 0 ∧ EntrywiseAnalyticAt R 0) ∧ s 0 ∈ Ω ∧
+      pt (s 0) ∉ W' ∧ ∀ᶠ τ in 𝓝 0, (pt (s τ) ∈ W ∧ ((1 - pl (pt (s τ))) * quadraticCombination l (η τ) = 0 ∧ quadraticCombination l (η τ) * R τ * pl (pt (s τ)) = pl (pt (s τ))) ∧
+        ε * quadraticCombination l (η τ) = quadraticCombination l (η τ) * ε) ∧ ∀ i, embed2 θ c₀ (pt (s τ)) (j i) = embed2 θ c₀ (pt (s 0)) (j i) + τ i)
     (as : ∀ c₀ (β : ℂ → ι → ℂ) (Q : ℂ → Matrix N N ℂ) a, Siegel2.IsHolomorphicAtIdentity β → Siegel2.IsHolomorphicAtIdentity (Siegel2.partitionEntropy Q) → Siegel2.HasTranscendenceDegreeAtMost a (Siegel2.partitionEntropy Q) →
       (∀ t ∈ Metric.ball (0 : ℂ) 1, (β t ∈ Ω ∧ θ (pt (β t)) c₀ ≠ 0) ∧ CongruentLevel (pl (pt (β t))) ε (Q t)) →
       (∃ t ∈ Metric.ball (0 : ℂ) 1, pt (β t) ≠ pt (β 0)) → ∃ U, TorsionMatrixCompatibility U (pt (β 0)) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, pt (β t) ∈ ws U (pt (β 0))) ∧
@@ -204,9 +204,9 @@ theorem finitely_many_optimal_families (k1_2 : Siegel2.F.AdjointPairs) (k2 : Sie
   have G : ∀ n, Siegel2.F.dim 𝒳 (coordForm θ) (W n) = w + 1 ∧ Siegel2.F.dim 𝒳 (coordForm θ) (S n) = m ∧
       ¬ W n ⊆ {y ∈ 𝒳 | eval (θ y) h = 0} → ∃ (l : Option (Fin m) × Option (Fin m) → Matrix N N ℂ) (j : Fin (w + 1) → κ)
       (s : (Fin (w + 1) → ℂ) → ι → ℂ) (η : _ → Fin m → ℂ) (R : _ → Matrix N N ℂ) (W' : Set A), Siegel2.F.Closed2 𝒳 (coordForm θ) W' ∧
-      (∃ O ∈ 𝒪, s 0 ∈ O) ∧ (∀ y ∈ V, y ∉ W' → ∀ z, CongruentLevel (pl y) ε (quadratic_limit_of_bounded_defect l z) → y ∈ W n) ∧ (AnalyticAt ℂ s 0 ∧ AnalyticAt ℂ η 0 ∧ EntrywiseAnalyticAt R 0) ∧
-      ∀ᶠ τ in 𝓝 0, (s τ ∈ Ω ∧ pt (s τ) ∉ W') ∧ (pt (s τ) ∈ W n ∧ ((1 - pl (pt (s τ))) * quadratic_limit_of_bounded_defect l (η τ) = 0 ∧
-        quadratic_limit_of_bounded_defect l (η τ) * R τ * pl (pt (s τ)) = pl (pt (s τ))) ∧ ε * quadratic_limit_of_bounded_defect l (η τ) = quadratic_limit_of_bounded_defect l (η τ) * ε) ∧
+      (∃ O ∈ 𝒪, s 0 ∈ O) ∧ (∀ y ∈ V, y ∉ W' → ∀ z, CongruentLevel (pl y) ε (quadraticCombination l z) → y ∈ W n) ∧ (AnalyticAt ℂ s 0 ∧ AnalyticAt ℂ η 0 ∧ EntrywiseAnalyticAt R 0) ∧
+      ∀ᶠ τ in 𝓝 0, (s τ ∈ Ω ∧ pt (s τ) ∉ W') ∧ (pt (s τ) ∈ W n ∧ ((1 - pl (pt (s τ))) * quadraticCombination l (η τ) = 0 ∧
+        quadraticCombination l (η τ) * R τ * pl (pt (s τ)) = pl (pt (s τ))) ∧ ε * quadraticCombination l (η τ) = quadraticCombination l (η τ) * ε) ∧
         ∀ i, embed2 θ c₀ (pt (s τ)) (j i) = embed2 θ c₀ (pt (s 0)) (j i) + τ i := fun n ⟨e1, e2, e3⟩ => by
     obtain ⟨⟨U, y, o, hUSpec⟩, sub⟩ := (hS n).1
     obtain ⟨f1, f2⟩ := hAlphaLe _ (hOneLeITwo _ _ hV.1 (s0.1 _ (hS n).1.1).1)
@@ -239,7 +239,7 @@ theorem finitely_many_optimal_families (k1_2 : Siegel2.F.AdjointPairs) (k2 : Sie
   have hRestrictedSumElimEq : ∀ l (v : ι ⊕ Fin m ⊕ N × N → ℂ), v ∘ Sum.inl ∈ O → Sum.elim (φ l (v ∘ Sum.inl)) (v ∘ Sum.inr) ∘ Sum.inl ∘ Sum.inl ∘ e =
     embed2 θ c₀ (pt (v ∘ Sum.inl)) := fun l v u => (hLocalSpec _ u).1.1
   have zc : ∀ l (v : ι ⊕ Fin m ⊕ N × N → ℂ), v ∘ Sum.inl ∈ O → Sum.elim (φ l (v ∘ Sum.inl)) (v ∘ Sum.inr) ∈ projectorLocus e m (hSegment θ c₀ V) π ε →
-      pt (v ∘ Sum.inl) ∈ V ∧ CongruentLevel (pl (pt (v ∘ Sum.inl))) ε (quadratic_limit_of_bounded_defect l fun i => v (.inr (.inl i))) := fun l v u z => by
+      pt (v ∘ Sum.inl) ∈ V ∧ CongruentLevel (pl (pt (v ∘ Sum.inl))) ε (quadraticCombination l fun i => v (.inr (.inl i))) := fun l v u z => by
     obtain ⟨⟨x0, scaled_C_zero_add_beta_le_C_zero_aux, hInvProj, hDyadicRest⟩, -, x1, -⟩ := hLocalSpec _ u
     refine (mem_combinedLocus_twisted_iff.1 z).imp (fun z => hMemOfChartZeroLocus _ (mem _ (hDoubleG _ u).1) (hDoubleG _ u).2 ((congrArg (· ∈ _) x0).mp z))
       (And.imp (hMax2 x1 scaled_C_zero_add_beta_le_C_zero_aux hInvProj _ _).1 fun z => ((isUnit_iff_isUnit_det _).2 x1.isUnit).mul_left_cancel ?_)
@@ -265,11 +265,11 @@ theorem finitely_many_optimal_families (k1_2 : Siegel2.F.AdjointPairs) (k2 : Sie
   have z0 := Metric.mem_ball_self (x := (0 : ℂ)) one_pos
   have hPathDoubleG := fun t u => hDoubleG _ (hPathSpec t u).1
   rw [hRestrictedSumElimEq _ _ (hPathSpec 0 z0).1, hRestrictedSumElimEq _ _ (hPathSpec t₀ hTimeMem).1] at hTimeRelation hEndpointRelation
-  have hEntriesPolynomial : ∀ p : N × N, ∃ f : MvPolynomial (Fin m) ℂ, ∀ z, eval z f = quadratic_limit_of_bounded_defect l₀ z p.1 p.2 := fun p =>
+  have hEntriesPolynomial : ∀ p : N × N, ∃ f : MvPolynomial (Fin m) ℂ, ∀ z, eval z f = quadraticCombination l₀ z p.1 p.2 := fun p =>
     ⟨∑ a : Option (Fin m) × Option (Fin m), a.1.elim 1 X * a.2.elim 1 X * C (l₀ a p.1 p.2), fun z => by
-      simp only [quadratic_limit_of_bounded_defect, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul, eval_C]
+      simp only [quadraticCombination, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul, eval_C]
       exact Finset.sum_congr rfl fun ⟨a, a'⟩ _ => by cases a <;> cases a' <;> simp⟩
-  have hq : Siegel2.IsHolomorphicAtIdentity (Siegel2.partitionEntropy fun t => quadratic_limit_of_bounded_defect l₀ fun i => β t (.inr (.inl i))) := fun p => (hEntriesPolynomial p).elim fun f e =>
+  have hq : Siegel2.IsHolomorphicAtIdentity (Siegel2.partitionEntropy fun t => quadraticCombination l₀ fun i => β t (.inr (.inl i))) := fun p => (hEntriesPolynomial p).elim fun f e =>
     DifferentiableOn.congr (fun t u => (analyticAt_aeval2 (γ := fun t i => β t (.inr (.inl i)))
       (fun i => analyticAt_pi_iff.1 (hBetaSpec t u) _) f).differentiableAt.differentiableWithinAt) fun t _ => (e _).symm
   obtain ⟨U, o, u1, hNeighborhoodSpec⟩ := as c₀ (fun t => β t ∘ Sum.inl) _ _ (fun i => hβ _) hq

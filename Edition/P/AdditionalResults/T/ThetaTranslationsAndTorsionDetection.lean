@@ -159,7 +159,7 @@ theorem analyticOnNhd_theta_level_two (s : CellAssignment Ω) : AnalyticOnNhd �
   analyticOnNhd_thetaLevel (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ => differentiableOn_const _)
     differentiableOn_id (fun _ _ => s) 2
 
-theorem theta_level_two_eq_smul_coords (s : CellAssignment Ω) (a : V ν) : ∃ c : ℂ, c ≠ 0 ∧ thetaLevel 2 Ω (remaining_condition Ω a) = c • mul_vec_eq_of_cm_fixed_torsion 2 Ω a :=
+theorem theta_level_two_eq_smul_coords (s : CellAssignment Ω) (a : V ν) : ∃ c : ℂ, c ≠ 0 ∧ thetaLevel 2 Ω (remaining_condition Ω a) = c • scaledTranslatedThetaChar 2 Ω a :=
   ⟨_, inv_ne_zero (ex_ne_zero _), by rw [s.shifted_eq_exp_smul, inv_smul_smul₀ (ex_ne_zero _)]⟩
 
 theorem theta_level_two_ne_zero (s : CellAssignment Ω) (z) : thetaLevel 2 Ω z ≠ 0 := by
@@ -199,9 +199,9 @@ theorem exists_compact_period_cover (s : CellAssignment Ω) : ∃ K, IsCompact K
     ext i <;> simp [localShiftPoint]
 
 theorem homogeneous_eval_theta_form (s : CellAssignment Ω) {d : ℕ} {Q : MvPolynomial (LayeredIndex ν 2) ℂ} (h : Q.IsHomogeneous d) :
-    IsHolomorphicAtIdentity Ω (2 * (2 * d) : ℕ) (fun a => MvPolynomial.eval (mul_vec_eq_of_cm_fixed_torsion 2 Ω a) Q) ∧ ∀ l,
-      translateWitt (2 * (2 * d) : ℕ) (localShiftPoint l) (fun a => MvPolynomial.eval (mul_vec_eq_of_cm_fixed_torsion 2 Ω a) Q) =
-        fun a => MvPolynomial.eval (mul_vec_eq_of_cm_fixed_torsion 2 Ω a) Q := by
+    IsHolomorphicAtIdentity Ω (2 * (2 * d) : ℕ) (fun a => MvPolynomial.eval (scaledTranslatedThetaChar 2 Ω a) Q) ∧ ∀ l,
+      translateWitt (2 * (2 * d) : ℕ) (localShiftPoint l) (fun a => MvPolynomial.eval (scaledTranslatedThetaChar 2 Ω a) Q) =
+        fun a => MvPolynomial.eval (scaledTranslatedThetaChar 2 Ω a) Q := by
   have p : ∀ t : ℂ, ex t ^ d = ex (d * t) := fun t => by rw [ex, ex, ← exp_nat_mul, mul_left_comm]
   refine ⟨⟨fun z => MvPolynomial.eval (thetaLevel 2 Ω z) Q, fun z => ?_, fun a => ?_⟩,
     fun l => funext fun a => ?_⟩

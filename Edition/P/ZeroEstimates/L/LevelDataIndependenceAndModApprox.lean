@@ -94,13 +94,13 @@ theorem indep_extendedLift_suffix {modulus6 : ℕ} [NeZero modulus6] (T : Sample
     exact (FiniteProbability.indep_const_unit hloc).mono (fun _ _ h => h)
       (fun ω ω' _ => funext fun i => absurd i.isLt (by omega))
 
-theorem top_level_eq_integerLift_Z : L.hundred_le_lam L.n = lift2 L.Z := by
-  simp [hundred_le_lam, largeRec]
+theorem top_level_eq_integerLift_Z : L.largeRecursionAtLevel L.n = lift2 L.Z := by
+  simp [largeRecursionAtLevel, largeRec]
 
 theorem small_at_n (top : SampleDomain → ℤ) : L.small top L.n = top := by
   simp [small, smallRec]
 
-theorem B0_le_iteratedBound (k : ℕ) : (L.B₀ : ℝ) ≤ L.modulus_eq_step_mul_succ2 k := by
+theorem B0_le_iteratedBound (k : ℕ) : (L.B₀ : ℝ) ≤ L.stepModulus k := by
   have h1 : 1 ≤ (L.q₀ : ℕ) := L.q₀.2.one_lt.le
   exact_mod_cast Nat.pow_le_pow_right h1 (by omega)
 
@@ -113,20 +113,20 @@ theorem topModulus2 {k : ℕ} (hk : k ≤ L.n) (m : ℕ) [NeZero m] :
         2 * ((L.n : ℝ) + 1) * m / L.B₀ + ((L.n : ℝ) + 1) / L.u := by
   have hu : (0 : ℝ) ≤ 1 / (L.u : ℝ) := by positivity
   obtain ⟨E, hNondegE5, hESpec11⟩ := exists_nondegenerate_chain_approx L.n k m hk (L.s : ℤ) 1 (L.extendedLift L.Z) (L.largeCoordinates k)
-    (fun j => if j < L.n then (m : ℝ) / L.modulus_eq_step_mul_succ2 j else (m : ℝ) / L.B₀) hu
+    (fun j => if j < L.n then (m : ℝ) / L.stepModulus j else (m : ℝ) / L.B₀) hu
     (fun j hj => by
       by_cases hjn : j < L.n
-      · exact ⟨L.modulus_eq_step_mul_succ2 j, inferInstance, L.X j, L.nondegenerate_X hjn, by simp [extendedLift, hjn], by simp [hjn]⟩
+      · exact ⟨L.stepModulus j, inferInstance, L.X j, L.nondegenerate_X hjn, by simp [extendedLift, hjn], by simp [hjn]⟩
       · exact ⟨L.B₀, inferInstance, L.Z, L.nondegenerate_Z, by simp [extendedLift, hjn], by simp [hjn]⟩)
     (fun j hj => L.indep_extendedLift_suffix L.Z L.nondegenerate_xTuple_Z hj)
     (fun j hj => by simp [largeCoordinates, extendedLift, hj, show j < L.n by omega])
     (fun hUpper13 => by simp [largeCoordinates, extendedLift, show ¬ L.n < k by omega, top_level_eq_integerLift_Z])
     (fun j hkj hjn => by
       refine le_trans (le_of_eq (FiniteProbability.prob_congr fun ω => ?_)) (L.level_recursion_failure_le hjn)
-      have e1 : L.largeCoordinates k j = L.hundred_le_lam j := by simp [largeCoordinates, show ¬ j < k by omega]
+      have e1 : L.largeCoordinates k j = L.largeRecursionAtLevel j := by simp [largeCoordinates, show ¬ j < k by omega]
       have e2 : L.extendedLift L.Z j = lift2 (L.X j) := by simp [extendedLift, hjn]
       have hExpEqPow2 : (if j + 1 = L.n then (1 : ℤ) * L.largeCoordinates k L.n ω else L.largeCoordinates k (j + 1) ω) =
-          L.hundred_le_lam (j + 1) ω := by
+          L.largeRecursionAtLevel (j + 1) ω := by
         by_cases h1 : j + 1 = L.n
         · rw [if_pos h1, one_mul, h1]
           simp [largeCoordinates, show ¬ L.n < k by omega]
@@ -136,7 +136,7 @@ theorem topModulus2 {k : ℕ} (hk : k ≤ L.n) (m : ℕ) [NeZero m] :
   refine ⟨E, hNondegE5, le_trans hESpec11 ?_⟩
   have hB : (0 : ℝ) ≤ m / L.B₀ := by positivity
   have hε : ∀ j ∈ (Finset.univ : Finset (Fin (L.n + 1))),
-      (if (j : ℕ) < L.n then (m : ℝ) / L.modulus_eq_step_mul_succ2 j else (m : ℝ) / L.B₀) ≤ m / L.B₀ := by
+      (if (j : ℕ) < L.n then (m : ℝ) / L.stepModulus j else (m : ℝ) / L.B₀) ≤ m / L.B₀ := by
     intro j _
     split_ifs
     · exact div_le_div_of_nonneg_left (by positivity) L.B0_pos (L.B0_le_iteratedBound j)
@@ -155,10 +155,10 @@ theorem exists_nondegenerate_digit_reduction {c : ℤ} (hc : c = 0 ∨ c = 1) {k
         2 * ((L.n : ℝ) + 1) * m / L.B₀ + 2 * m / ((L.q₀ : ℕ) : ℝ) ^ L.b₁ + ((L.n : ℝ) + 1) / L.u := by
   have hu : (0 : ℝ) ≤ 1 / (L.u : ℝ) := by positivity
   obtain ⟨E, hNondegE5, hESpec11⟩ := exists_nondegenerate_chain_approx L.n k m hk (L.q₀ : ℤ) c (L.extendedLift L.R) (L.smallCoordinates c k)
-    (fun j => if j < L.n then (m : ℝ) / L.modulus_eq_step_mul_succ2 j else (m : ℝ) / ((L.q₀ : ℕ) : ℝ) ^ L.b₁) hu
+    (fun j => if j < L.n then (m : ℝ) / L.stepModulus j else (m : ℝ) / ((L.q₀ : ℕ) : ℝ) ^ L.b₁) hu
     (fun j hj => by
       by_cases hjn : j < L.n
-      · exact ⟨L.modulus_eq_step_mul_succ2 j, inferInstance, L.X j, L.nondegenerate_X hjn, by simp [extendedLift, hjn], by simp [hjn]⟩
+      · exact ⟨L.stepModulus j, inferInstance, L.X j, L.nondegenerate_X hjn, by simp [extendedLift, hjn], by simp [hjn]⟩
       · exact ⟨(L.q₀ : ℕ) ^ L.b₁, inferInstance, L.R, L.nondegenerate_R, by simp [extendedLift, hjn],
           by simp [hjn]⟩)
     (fun j hj => L.indep_extendedLift_suffix L.R L.nondegenerate_xTuple_R hj)
@@ -182,7 +182,7 @@ theorem exists_nondegenerate_digit_reduction {c : ℤ} (hc : c = 0 ∨ c = 1) {k
   have hR : (0 : ℝ) ≤ (m : ℝ) / ((L.q₀ : ℕ) : ℝ) ^ L.b₁ := by positivity
   rw [Fin.sum_univ_castSucc]
   simp only [Fin.coe_castSucc, Fin.is_lt, if_true, Fin.val_last, lt_irrefl, if_false]
-  have hε : ∀ i ∈ (Finset.univ : Finset (Fin L.n)), (m : ℝ) / L.modulus_eq_step_mul_succ2 i ≤ m / L.B₀ := fun i _ =>
+  have hε : ∀ i ∈ (Finset.univ : Finset (Fin L.n)), (m : ℝ) / L.stepModulus i ≤ m / L.B₀ := fun i _ =>
     div_le_div_of_nonneg_left (by positivity) L.B0_pos (L.B0_le_iteratedBound i)
   have hs := Finset.sum_le_card_nsmul _ _ _ hε
   simp only [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hs

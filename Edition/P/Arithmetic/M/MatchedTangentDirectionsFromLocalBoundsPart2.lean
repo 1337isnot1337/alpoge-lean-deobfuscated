@@ -60,9 +60,9 @@ theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (
     (z' : Fin (card σ) → γ → ℤ) (m₀ m₁ : ℕ) (h0 : 0 < m₀) (h1 : 0 < m₁) (Λ : ℝ) (hΛ : Real.log (m₀ * m₁) ≤ Λ)
     (hAdmissible51 : 𝒮.TangentDirectionsSpan c (fun i => x (.inl (𝓛.e i))) ϑ fun b k => (z' b k : ℚ))
     (hdir : ∀ b, 𝒮.isScaledTangentDirection ρ c (fun i => x (.inl (𝓛.e i))) ϑ (fun k => z' b k) ∧ ∀ w I v,
-        𝒮.exists_eval_det_ne_zero_of_indep c (fun i => x (.inl (𝓛.e i))) ϑ I ≠ 0 →
-        (∀ I', placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c (fun i => x (.inl (𝓛.e i))) ϑ I') ≤
-          placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c (fun i => x (.inl (𝓛.e i))) ϑ I)) →
+        𝒮.logDerivMinor c (fun i => x (.inl (𝓛.e i))) ϑ I ≠ 0 →
+        (∀ I', placeNorm w (𝒮.logDerivMinor c (fun i => x (.inl (𝓛.e i))) ϑ I') ≤
+          placeNorm w (𝒮.logDerivMinor c (fun i => x (.inl (𝓛.e i))) ϑ I)) →
         (∀ j, 𝒮.logDeriv4 c (fun i => x (.inl (𝓛.e i))) ϑ (Sum.elim (fun k => z' b k) v) (I j) = 0) → ∀ l,
           placeNorm w (m₀ * 𝒮.logDeriv4 c (fun i => x (.inl (𝓛.e i))) ϑ (Sum.elim (fun k => z' b k) v) l) ≤
             w.elim (m₀ * m₁ : ℝ) fun _ => 1) :
@@ -86,14 +86,14 @@ theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (
     congr 1
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hMinorEq : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = (∏ i, (x (I i))⁻¹) * (A.submatrix id I).det := by
+  have hMinorEq : ∀ I, 𝒮.logDerivMinor c t ϑ I = (∏ i, (x (I i))⁻¹) * (A.submatrix id I).det := by
     intro I
     rw [← Matrix.det_mul_row]
-    simp only [ScaledEmbedding.exists_eval_det_ne_zero_of_indep]
+    simp only [ScaledEmbedding.logDerivMinor]
     congr 1
     ext j i
     simp [hA, Matrix.submatrix, div_eq_inv_mul]
-  have hI₀ : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (fun i => .inl (𝓛.e i)) ≠ 0 := by
+  have hI₀ : 𝒮.logDerivMinor c t ϑ (fun i => .inl (𝓛.e i)) ≠ 0 := by
     have hIdentityMinor : A.submatrix id (fun i => .inl (𝓛.e i)) = 1 := by
       ext j i
       simp [Matrix.one_apply, hAdmissibleMatrix.A_inl]
@@ -119,9 +119,9 @@ theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (
     · exact Finset.sum_congr rfl fun j _ => by ring
     · rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun b _ => by ring
-  · obtain ⟨I, -, hIMax⟩ := Finset.exists_max_image Finset.univ (fun I => placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
+  · obtain ⟨I, -, hIMax⟩ := Finset.exists_max_image Finset.univ (fun I => placeNorm w (𝒮.logDerivMinor c t ϑ I))
       ⟨_, Finset.mem_univ (fun i => Sum.inl (𝓛.e i))⟩
-    have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
+    have hI : 𝒮.logDerivMinor c t ϑ I ≠ 0 := by
       intro hZeroTerm
       have h := hIMax _ (Finset.mem_univ (fun i => .inl (𝓛.e i)))
       simp only [hZeroTerm, place_norm_zero] at h

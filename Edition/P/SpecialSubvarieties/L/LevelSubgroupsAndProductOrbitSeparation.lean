@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.choices
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.ProjectiveVarieties2
-open Siegel2 (CoordinateFamily MatrixFamily Lie SubFamily hcLe2 siegelProof CongruentMod NonzeroScalarProportional intToRat bound_of_combined_polynomial_families)
+open Siegel2 (CoordinateFamily MatrixFamily Lie SubFamily hcLe2 siegelProof CongruentMod NonzeroScalarProportional intToRat thetaConstantAtLevel)
 open MixedShimura2 (siegelBlockMatrices co degree_closure_realization FixesLowVectors reindexedBlockDiagonal ThetaFamilyStructure)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {n g r g' m M : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {Γ : Subgroup (IntGL n)}
@@ -18,7 +18,7 @@ variable {n g r g' m M : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Ve
 theorem eq_one_of_fixes (f : Siegel2.AuxiliaryResults15) {γ : SubFamily g} {σ : CoordinateFamily g} (h : CongruentMod 4 γ.1 1) (m : σ ∈ siegelProof g) (k : Siegel2.act2 γ.1 σ = σ) : γ = 1 := by
   have z : ∀ A ∈ (⊥ : Lie g), A = 0 := fun A => (LieSubalgebra.mem_bot _).1
   have b : Siegel2.project2 (⊥ : Lie g) ≤ ⊥ := Submodule.span_le.2 (by rintro _ ⟨A, p, rfl⟩; simp [z A p])
-  have w : Siegel2.scheme_bound_of_auxiliary_inputs ⊥ σ = {σ} := Set.eq_singleton_iff_unique_mem.2
+  have w : Siegel2.lieLocus ⊥ σ = {σ} := Set.eq_singleton_iff_unique_mem.2
     ⟨⟨m, by simp⟩, fun x p => (f.hCoefficientNorm g).2.1 p.1 m (sub_eq_zero.1 (b p.2))⟩
   have c := fun A => (f.hIntegerGalois g ⊥ σ γ ⟨⟨m, fun A p => by simp [z A p, Siegel2.IsInfinitesimallySymplectic], fun A p => by simp [z A p, Siegel2.toR]⟩, fun _ _ => bot_le⟩
     (by rw [w, Set.image_singleton, k])).2 (.inl h) A fun A p => by simp [z A p]
@@ -68,10 +68,10 @@ theorem product_coordinate_relation_iff {κ κ₁ κ₂ : Type} {x x' : κ₁ �
     exact ⟨t * u, mul_ne_zero a b, funext fun k => mul_mul_mul_comm ..⟩
 theorem orthogonal_co_product (a : OptimalSubvarietyInputs) {𝒯 blockFamily2} (b : ThetaFamilyStructure g r M 𝒯) (l : Siegel2.GradingRep g' M blockFamily2) {s s'} {σ σ' : CoordinateFamily g'} (p : s ∈ siegelBlockMatrices g r) (p' : s' ∈ siegelBlockMatrices g r)
     (q : σ ∈ siegelProof g') (q' : σ' ∈ siegelProof g') : NonzeroScalarProportional (co M (reindexedBlockDiagonal (g := g') (r := 0) s σ)) (co M (reindexedBlockDiagonal (g := g') (r := 0) s' σ')) ↔
-      NonzeroScalarProportional (co M s) (co M s') ∧ NonzeroScalarProportional (bound_of_combined_polynomial_families M σ) (bound_of_combined_polynomial_families M σ') := by
+      NonzeroScalarProportional (co M s) (co M s') ∧ NonzeroScalarProportional (thetaConstantAtLevel M σ) (thetaConstantAtLevel M σ') := by
   obtain ⟨hScaledLe, hTagCapacity⟩ := a.b.hB1 g' 0
   obtain ⟨π₁, π₂, u, v⟩ := hTagCapacity g r M
-  have k : ∀ s ∈ siegelBlockMatrices g r, ∀ σ ∈ siegelProof g', co M (reindexedBlockDiagonal (g := g') (r := 0) s σ) = fun k => co M s (π₁ k) * bound_of_combined_polynomial_families M σ (π₂ k).2 :=
+  have k : ∀ s ∈ siegelBlockMatrices g r, ∀ σ ∈ siegelProof g', co M (reindexedBlockDiagonal (g := g') (r := 0) s σ) = fun k => co M s (π₁ k) * thetaConstantAtLevel M σ (π₂ k).2 :=
     fun s p σ q => funext fun k => by
       rw [u s p σ (mem_gridContraction_zero_iff.2 q)]
       generalize π₂ k = z
@@ -127,12 +127,12 @@ theorem product_construction {c : HermitianTransfer.PeriodRepresentation B.D.L B
       NonzeroScalarProportional (co M (signMatrix e τ μ)) (co M (signMatrix e τ μ')) ↔ ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ) :
     SymplecticGrowth D μ₀ Γ (siegelBlockMatrices (g + g') (r + 0)) (co M) (MixedShimura2.periodMatrix3.SpecialPointSystem M) (signMatrix e τ) := by
   have hMapsTo : Set.MapsTo (signMatrix e τ) (hermitianDomain2 D μ₀) (siegelBlockMatrices _ _) := fun μ h => (embedded_point_mem_and_graph_eq e a hCompatLift h).1
-  have s1 : ∀ W ⊆ hermitianDomain2 D μ₀, hom_isSaturated (siegelBlockMatrices _ _) (co M) (signMatrix e τ) W = Siegel2.relfinrank_bounds_of_orbit_card (degree_closure_realization _ _ M) (signMatrix e τ '' W) := fun W w => Set.ext fun T =>
+  have s1 : ∀ W ⊆ hermitianDomain2 D μ₀, hom_isSaturated (siegelBlockMatrices _ _) (co M) (signMatrix e τ) W = Siegel2.orbitSet (degree_closure_realization _ _ M) (signMatrix e τ '' W) := fun W w => Set.ext fun T =>
     ⟨fun ⟨p, μ, q, k⟩ => let ⟨β, o, k⟩ := b.sep _ (hMapsTo (w q)) _ p k; ⟨β, o, _, ⟨μ, q, rfl⟩, k⟩, by
       rintro ⟨β, o, _, ⟨μ, q, rfl⟩, rfl⟩
       obtain ⟨hOneLeI, hThreeLePow⟩ := (b.mem β).1 o
       exact ⟨(coeff_monomial_sum_of_not_mem a).arithmetic_action_mem hOneLeI (hMapsTo (w q)), μ, q, hThreeLePow _ (hMapsTo (w q))⟩⟩
-  have s2 : ∀ W ⊆ hermitianDomain2 D μ₀, hom_isSaturated (siegelBlockMatrices _ _) (co M) (signMatrix e τ) (MixedShimura2.hull2 (Eqv D.trivialValue2 Γ) W) = Siegel2.relfinrank_bounds_of_orbit_card (degree_closure_realization _ _ M) (signMatrix e τ '' W) := fun W w =>
+  have s2 : ∀ W ⊆ hermitianDomain2 D μ₀, hom_isSaturated (siegelBlockMatrices _ _) (co M) (signMatrix e τ) (MixedShimura2.hull2 (Eqv D.trivialValue2 Γ) W) = Siegel2.orbitSet (degree_closure_realization _ _ M) (signMatrix e τ '' W) := fun W w =>
     (Set.ext fun T => and_congr_right fun _ => ⟨fun ⟨μ', ⟨μ, q, k⟩, t, t0, t1⟩ => by
       obtain ⟨γ, o, rfl⟩ := equiv_iff_exists_integral_action.1 k
       obtain ⟨s, s0, s1⟩ := (sep μ (w q) _ (i γ o μ (w q))).2 ⟨γ, o, rfl⟩

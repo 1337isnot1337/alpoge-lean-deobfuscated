@@ -151,9 +151,9 @@ theorem pow_dvd_eval_zero_of_root_mult {P : E.W[X]} {j : ℕ} (h : (X - C E.v.1)
   replace this := eval_dvd (x := 0) this
   rw [eval_pow, eval_sub, eval_pow, eval_X, eval_C, zero_pow E.basics2.2.2.2.2.2.ne', zero_sub] at this
   exact (pow_dvd_pow_of_dvd (dvd_neg.2 dvd_rfl) j).trans this
-def encoding_of_combined_input (m : ℕ → Fin l → ℤ) (s : Fin l) : Fˣ := ∏ i ∈ Finset.range ε, (-traceOrthogonalCenter E i) ^ m i s
-theorem unit_pow_twisted_product (m : ℕ → Fin l → ℤ) (v) : selectCoordinateBlock (encoding_of_combined_input E m) v = ∏ i ∈ Finset.range ε, (-traceOrthogonalCenter E i) ^ (v ⬝ᵥ m i) := by
-  simp only [← selectCoordinateBlock_zpow, selectCoordinateBlock, encoding_of_combined_input, ← Finset.prod_zpow]
+def unitPowProd (m : ℕ → Fin l → ℤ) (s : Fin l) : Fˣ := ∏ i ∈ Finset.range ε, (-traceOrthogonalCenter E i) ^ m i s
+theorem unit_pow_twisted_product (m : ℕ → Fin l → ℤ) (v) : selectCoordinateBlock (unitPowProd E m) v = ∏ i ∈ Finset.range ε, (-traceOrthogonalCenter E i) ^ (v ⬝ᵥ m i) := by
+  simp only [← selectCoordinateBlock_zpow, selectCoordinateBlock, unitPowProd, ← Finset.prod_zpow]
   exact Finset.prod_comm
 variable {k ϱ rhoInv : SquareMatrix n F} {w : IntLatticeAut l} {m : ℕ → Fin l → ℤ} (e : ϱ * rhoInv = 1) (hw : WittMultiIndex H w (rhoInv * ϱ.map E.τ))
 include hw

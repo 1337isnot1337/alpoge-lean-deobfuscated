@@ -72,7 +72,7 @@ theorem scalar_estimate {G : ℕ → ℕ} (h : Bound3.One.FieldwiseTangentHeight
   exact mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
 
 def RatioHeightBound (g M C : ℕ) : Prop := ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) [NumberField k] (y : LayeredIndex g M × LayeredIndex g M → k),
-  Special2.seq2 M ∈ k → (∀ c, (y c : ℂ) = bound_of_combined_polynomial_families M τ c.1 / bound_of_combined_polynomial_families M τ c.2) → ht y ≤ C * (logRootDiscriminant2 k + finrank ℚ k)
+  Special2.seq2 M ∈ k → (∀ c, (y c : ℂ) = thetaConstantAtLevel M τ c.1 / thetaConstantAtLevel M τ c.2) → ht y ≤ C * (logRootDiscriminant2 k + finrank ℚ k)
 
 open Siegel2.Relations2 ArithmeticCore.AbelianHeights2 Complex in
 theorem ratio_bound_of_realization_bound (h0 : GlobalSections2) {g M C : ℕ} (hM : 0 < M) (h : ∀ (k : ComplexSubfield) [NumberField k] (z : PeriodLatticeRealization.AlgebraicThetaPoint g M k),
@@ -82,13 +82,13 @@ theorem ratio_bound_of_realization_bound (h0 : GlobalSections2) {g M C : ℕ} (h
   intro τ hτ k _ Y hζ hY
   have relativeMass : 0 ≤ logRootDiscriminant2 k := div_nonneg (log_abs_discr_nonneg2 k) (Nat.cast_nonneg _)
   rw [Nat.cast_mul, Nat.cast_pow]
-  by_cases n0 : bound_of_combined_polynomial_families M τ = 0
+  by_cases n0 : thetaConstantAtLevel M τ = 0
   · have : Y = 0 := _root_.funext fun c => Subtype.ext (by simp [hY, n0])
     rw [this, ht]
     simp only [Pi.zero_apply, Height.logHeight₁_zero, Finset.sum_const_zero, zero_div]
     positivity
   obtain ⟨c₀, hc₀⟩ := Function.ne_iff.1 n0
-  have hc₀ : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := hc₀
+  have hc₀ : thetaConstantAtLevel M τ c₀ ≠ 0 := hc₀
   let y : LayeredIndex g M → k := fun c => Y (c, c₀)
   choose n hn using fun i => theta_eq_root_mul_null (M := M) hτ.1 i
   let ζ : k := ⟨_, hζ⟩
@@ -103,9 +103,9 @@ theorem ratio_bound_of_realization_bound (h0 : GlobalSections2) {g M C : ℕ} (h
       show ex (1 / (8 * M ^ 2)) ^ 4 = _
       rw [ex, Transcendence.K.ex, ← exp_nat_mul]
       congr 1
-      push_cast; field_simp; ring⟩, bound_of_combined_polynomial_families M τ c₀, hc₀, _root_.funext fun c => by
+      push_cast; field_simp; ring⟩, thetaConstantAtLevel M τ c₀, hc₀, _root_.funext fun c => by
       obtain ⟨i, rfl⟩ := selectCoordinateBlock.surjective c
-      have h1 : algebraMap k ℂ (y i) = bound_of_combined_polynomial_families M τ i / bound_of_combined_polynomial_families M τ c₀ := hY (i, c₀)
+      have h1 : algebraMap k ℂ (y i) = thetaConstantAtLevel M τ i / thetaConstantAtLevel M τ c₀ := hY (i, c₀)
       have h2 : algebraMap k ℂ ζ = ex (1 / (8 * M ^ 2)) := rfl
       have h3 := ex_ne_zero (1 / (8 * M ^ 2))
       simp only [Pi.smul_apply, Function.comp_apply, Equiv.symm_apply_apply, map_div₀, map_pow, h1, h2,
@@ -121,7 +121,7 @@ theorem ratio_bound_of_realization_bound (h0 : GlobalSections2) {g M C : ℕ} (h
       (by rw [← map_pow, hζ1, map_one])
     rw [map_div₀, map_pow, hValZetaOne, one_pow, div_one]
     rfl
-  have e : projectiveHeight (bound_of_combined_polynomial_families M τ) = Height.logHeight y / Module.finrank ℚ k := ((h0.1 _ _).1 _ ⟨k, inferInstance, y, _, hc₀,
+  have e : projectiveHeight (thetaConstantAtLevel M τ) = Height.logHeight y / Module.finrank ℚ k := ((h0.1 _ _).1 _ ⟨k, inferInstance, y, _, hc₀,
     fun c => by simpa [hc₀] using (hY (c₀, c₀)).symm.trans (congrArg Subtype.val (congrFun c c₀)),
     fun i => by rw [show (y i : ℂ) = _ from hY (i, c₀), mul_div_cancel₀ _ hc₀],
     (div_mul_cancel₀ _ (Nat.cast_pos.2 Module.finrank_pos).ne').symm⟩).1

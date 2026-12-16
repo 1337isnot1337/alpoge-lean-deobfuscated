@@ -14,7 +14,7 @@ variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {A A
 theorem symm7 (h : m.sameValueAt V A x y) : m.sameValueAt V A y x := ⟨h.2.1, h.1, fun f a => (Valuation.map_sub_swap _ _ _).trans_lt (h.2.2 f a)⟩
 theorem trans5 (h : m.sameValueAt V A x y) (k : m.sameValueAt V A y z) : m.sameValueAt V A x z := ⟨h.1, k.2.1, fun f a =>
   sub_add_sub_cancel (T.ev x f) (T.ev y f) _ ▸ Valuation.map_add_lt _ (h.2.2 f a) (k.2.2 f a)⟩
-theorem ev_smul_of_invariant {f : T.R} (a : g ∈ A) (b : f ∈ T.perm_apply_eq_of_fixes_torsion A) : T.ev (g • x) f = T.ev x f := by rw [← T.ev_smul_action g f x, b g a]
+theorem ev_smul_of_invariant {f : T.R} (a : g ∈ A) (b : f ∈ T.fixedPoints A) : T.ev (g • x) f = T.ev x f := by rw [← T.ev_smul_action g f x, b g a]
 theorem sameValueAt_smul_left (l : g ∈ m.Γ) (a : g ∈ A) (h : m.sameValueAt V A x y) : m.sameValueAt V A (g • x) y := ⟨h.1.smul l, h.2.1, fun f b => by
   rw [ev_smul_of_invariant a (m.mem_integral_iff.1 b).1]; exact h.2.2 f b⟩
 theorem smul10 (i : m.EquivariantBasisChanges V m g) (l : ∀ a ∈ A', g * a * g⁻¹ ∈ A) (h : m.sameValueAt V A' x y) : m.sameValueAt V A (g • x) (g • y) :=

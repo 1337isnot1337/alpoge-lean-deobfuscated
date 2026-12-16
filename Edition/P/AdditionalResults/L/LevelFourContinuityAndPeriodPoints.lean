@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 open Transcendence.K
 
-theorem CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map {g : ℕ} {W : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment W) : Continuous (mul_vec_eq_of_cm_fixed_torsion 4 W) := by
+theorem CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map {g : ℕ} {W : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment W) : Continuous (scaledTranslatedThetaChar 4 W) := by
   have d : Differentiable ℂ (thetaLevel 4 W) := differentiableOn_univ.1
     (analyticOnNhd_thetaLevel (Ω := fun _ => W) (z := fun u : Fin g → ℂ => u) isOpen_univ (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => h) 4).differentiableOn
   refine continuous_pi fun b => IsHolomorphicAtIdentity.continuous2 (Ω := W) (k := ((4 : ℕ) : ℝ) ^ 2) ⟨fun z => thetaLevel 4 W z b, differentiable_pi.1 d b, fun a => ?_⟩

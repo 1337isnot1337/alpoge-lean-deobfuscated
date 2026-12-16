@@ -121,7 +121,7 @@ private theorem reduce_finset_sup (s : Finset κ) (f : κ → T.Sub ι)
   exact ⟨rfl, (T.C ι).sup_mem (h i).1 ih.2.1, sup_le (h i).2 ih.2.2⟩
 theorem reduce_matrix_span (v : Matrix ι κ ℤ) {V : κ → T.Sub Unit}
     (h : ∀ i, V i ∈ T.C Unit ∧ V i ≤ T.o.pow Unit) :
-    r.ρ (SubmoduleModel.Sub.span_bounded_elements_eq_top v V) = SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast K v) fun i => r.ρ (V i) := by
+    r.ρ (SubmoduleModel.Sub.columnImageSpan v V) = SubmoduleModel.Sub.columnImageSpan (intMatrixCast K v) fun i => r.ρ (V i) := by
   exact (r.reduce_finset_sup _ _ fun i => ⟨T.mapMem _ _ (h i).1, map_le_pow_of_le _ (h i).2⟩).1.trans
     (Finset.sup_congr rfl fun i _ => r.matrixCompat _ _ (h i).1 (h i).2)
 section GroupAction2

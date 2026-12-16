@@ -11,7 +11,7 @@ public import P.AuxiliaryBounds.P.PairShearSymmetryOnCoordinates
 public import P.PrimeCoordinates.R.RepresentsWithOppositeAlgebra
 
 namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.SignedDigitExpansion
-export _root_.AuxiliaryTheory.PrimeCoordinates.SignedDigitExpansion (Is cast_val_of_dvd move neg2 on_top top)
+export _root_.AuxiliaryTheory.PrimeCoordinates.SignedDigitExpansion (Is offBlockPartition move neg2 on_top top)
 export _root_.AuxiliaryTheory.PrimeCoordinates.SignedDigitExpansion (decomposition_eq move_top_neg coord3)
 end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.SignedDigitExpansion
 namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.Locality
@@ -173,7 +173,7 @@ theorem exists_renaming_evenSum_eq_oddSum (W : ResidueClosureModel p) (j d : ℕ
     rw [hB]; unfold SignedDigitExpansion.top SignedDigitExpansion.coord3; simp [coordinateExpansion, Subgroup.coe_mul, ConfigPartition.move_mul, h1]
   have hn : (SignedDigitExpansion.move τ (coordinateExpansion evenEmbedding g l)).neg2 W = (coordinateExpansion oddEmbedding g l).neg2 W := by
     refine SignedDigitExpansion.neg_eq_of_agreeOff_eq ?_
-    rw [hB]; unfold SignedDigitExpansion.cast_val_of_dvd; simp [coordinateExpansion, Subgroup.coe_mul, ConfigPartition.move_mul, h2]
+    rw [hB]; unfold SignedDigitExpansion.offBlockPartition; simp [coordinateExpansion, Subgroup.coe_mul, ConfigPartition.move_mul, h2]
   rw [smul_principalCongruenceSubgroup, ← (SignedDigitExpansion.move_top_neg _ _).1, ← (SignedDigitExpansion.move_top_neg _ _).2, ht, hn]
 
 variable [W.IsDense]

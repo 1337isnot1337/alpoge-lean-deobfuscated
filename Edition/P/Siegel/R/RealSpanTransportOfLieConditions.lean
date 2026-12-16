@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.G
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -79,7 +79,7 @@ theorem lie_envelope_dimension_holds (l1 : coefficientNorm2) (routing_lower_boun
   obtain ⟨𝔨, hKLeN, hKProperties, hLower, hFirstTerm⟩ := (minLie g 𝔫 _).1 (hNormalizerBound s hs)
   have pf := ((minLie g 𝔨 _).2 hKProperties).2.1
   have hLeft := ((l1 g).1 _ hn.1).1
-  have hMemIffAnticommute : ∀ Y, Y ∈ lower_left_trace_eq_zero (s false) ↔ hcLe2 (s false) * Y + Y * hcLe2 (s false) = 0 := fun Y => Iff.rfl
+  have hMemIffAnticommute : ∀ Y, Y ∈ anticommutingSubmodule (s false) ↔ hcLe2 (s false) * Y + Y * hcLe2 (s false) = 0 := fun Y => Iff.rfl
   have m1 : 𝔨 ≤ partner (s false) := hKProperties.2 _ fun Y ⟨hYMem, y2⟩ => by
     have hAtOne := ((mem Y).1 (lie_image_span_mono hKLeN hYMem)).2 1
     rw [map_one, conjAct_one] at hAtOne

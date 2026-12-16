@@ -105,7 +105,7 @@ theorem HasBoundedFrameCover.arithmetic_action_preserves_curve (A : HasBoundedFr
       Subtype.val_injective).1 ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 X.al)))).trans (by rw [PowerSeries.constantCoeff_C]; rfl)
   obtain ⟨ρ, hRhoRep, hRhoSpec⟩ := (rep D C p).2.2 𝔽 y₁ ⟨(chart_point_properties o₁).1, X.algRoot _ (hEConst ▸ hEMemField _), fun k k' => by
     have := (wittFamily_of_on o₁).isBetweenAt_of_affine k' k
-    rw [mem_roots_map_of_eval_eq_zero] at this
+    rw [thetaRatio] at this
     rw [this]; exact div_mem (hEMemField _) (hEMemField _)⟩
   rw [sF] at hRhoSpec
   replace hRhoRep : ∀ σ ∈ fixingAutomorphisms e, CombinedMaskIndex C σ y₁ y₁ (ρ σ) := fun σ h => hRhoRep σ (sF.ge h)

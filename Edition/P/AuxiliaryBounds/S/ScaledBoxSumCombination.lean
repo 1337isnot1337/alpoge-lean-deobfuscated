@@ -50,11 +50,11 @@ theorem cone_smul_profile (P : Nat.Primes) {n : ℕ} {a : ℕ → ℝ → ℝ≥
   · rw [show (fun m μ => c * a m μ) = c • a from rfl, Cone.layeredDigitSum_smul (w.sys P h7) ha c hE, Core.shift_increment_smul]
   · exact (MetricCone.smul_zero2 c).symm
 
-theorem shift_invariant_of_le.smul {σ : Type} [Fintype σ] [DecidableEq σ] {ω : PrimeWeights2} {n : ℕ} {ε e τ : ℝ}
+theorem ConeSumApprox.smul {σ : Type} [Fintype σ] [DecidableEq σ] {ω : PrimeWeights2} {n : ℕ} {ε e τ : ℝ}
     {a : σ → ℕ → ℝ → ℝ≥0} (ha : ∀ α, IsDecreasingProfile n (a α)) {V : σ → SampleDomain → ℤ} {x : w.A.M.F}
-    (h : w.shift_invariant_of_le ω n ε e τ a V x) (c : ℝ≥0) :
-    w.shift_invariant_of_le ω n ε (c * e) τ (fun α m μ => c * a α m μ) V (c • x) := by
-  unfold Setup2.shift_invariant_of_le at h ⊢
+    (h : w.ConeSumApprox ω n ε e τ a V x) (c : ℝ≥0) :
+    w.ConeSumApprox ω n ε (c * e) τ (fun α m μ => c * a α m μ) V (c • x) := by
+  unfold Setup2.ConeSumApprox at h ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono _ h le_rfl fun P _ hP E hE hτ => ?_
   have hP' := hP E hE hτ
   have hNondeg37 : ∀ α, Uniform2 (E α) := (nondegenerate_family_iff.1 hE).1
@@ -77,8 +77,8 @@ theorem shiftInvariant_boxSum_scaled {σ : Type} [Fintype σ] [DecidableEq σ] {
     (coneSum Finset.univ fun α => c α • (J α).Y (U α)).mean2 = 0 ∧
     (∃ y, IsRat w.d y (2 * (N * (R + 2))) (N * B + 2000 * N * (N * (R + 2)) * Real.log (2 * (N * (R + 2)) / e)) ∧
       dist y (coneSum Finset.univ fun α => c α • (J α).Y (U α)) ≤ 20 * N * e ∧
-      w.shift_invariant_of_le ω n (N * ε + δ) (41 * N * e + δ) τ (fun α m μ => c α * a α m μ) (fun α => lift2 (U α)) y) ∧
-    w.shift_invariant_of_le ω n (N * ε + δ) (21 * N * e + δ) τ (fun α m μ => c α * a α m μ) (fun α => lift2 (U α)) (coneSum Finset.univ fun α => c α • (J α).Y (U α)) := by
+      w.ConeSumApprox ω n (N * ε + δ) (41 * N * e + δ) τ (fun α m μ => c α * a α m μ) (fun α => lift2 (U α)) y) ∧
+    w.ConeSumApprox ω n (N * ε + δ) (21 * N * e + δ) τ (fun α m μ => c α * a α m μ) (fun α => lift2 (U α)) (coneSum Finset.univ fun α => c α • (J α).Y (U α)) := by
   have hs : (Finset.univ : Finset σ).card ≤ N := by rw [Finset.card_univ]; exact hN
   obtain ⟨happ, hcomm⟩ := w.weighted_box_sum_path_approx Finset.univ hs hN1 (fun α => (J α).Y (U α)) c ω
     (fun α _ => (J α).mean (U α) (hU α)) (fun α _ => (J α).approx (U α) (hU α)) (fun α _ => hc α)
@@ -96,9 +96,9 @@ theorem shiftInvariant_boxSum_scaled {σ : Type} [Fintype σ] [DecidableEq σ] {
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have := mul_le_mul_of_nonneg_right hcard hε
     linarith
-  have hShiftInvariant2 : w.shift_invariant_of_le ω n (N * ε + δ) (21 * N * e + δ) τ (fun α m μ => c α * a α m μ) (fun α => lift2 (U α))
+  have hShiftInvariant2 : w.ConeSumApprox ω n (N * ε + δ) (21 * N * e + δ) τ (fun α m μ => c α * a α m μ) (fun α => lift2 (U α))
       (coneSum Finset.univ fun α => c α • (J α).Y (U α)) := by
-    unfold Setup2.shift_invariant_of_le
+    unfold Setup2.ConeSumApprox
     refine PrimeWeights2.ForMostGoodPrimes.mono _ (PrimeWeights2.ForMostGoodPrimes.conj2 _ hAllEvents hcomm) hSmall27 fun P _ hP E hE hτ => ?_
     obtain ⟨hn, hc'⟩ := hP
     have hNondeg37 : ∀ α, Uniform2 (E α) := (nondegenerate_family_iff.1 hE).1
@@ -126,7 +126,7 @@ theorem shiftInvariant_boxSum_scaled {σ : Type} [Fintype σ] [DecidableEq σ] {
   refine ⟨hFirstMomentZero12, ?_, hShiftInvariant2⟩
   obtain ⟨y, hy, hApprox32⟩ := happ
   refine ⟨y, hy, hApprox32, ?_⟩
-  unfold Setup2.shift_invariant_of_le at hShiftInvariant2 ⊢
+  unfold Setup2.ConeSumApprox at hShiftInvariant2 ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono _ hShiftInvariant2 le_rfl fun P _ hP E hE hτ => ?_
   calc dist (w.A.restrictValue P y) (w.coneSum2 P n (fun α m μ => c α * a α m μ) E)
       ≤ dist (w.A.restrictValue P y) (w.A.restrictValue P (coneSum Finset.univ fun α => c α • (J α).Y (U α))) +
@@ -151,7 +151,7 @@ theorem isGoodCombinedPoint_scaledBoxSum {σ : Type} [Fintype σ] [DecidableEq �
   have hNe : 0 ≤ (N : ℝ) * e := mul_nonneg hNCastNonneg he.le
   unfold Setup2.IsGoodCombinedPoint
   refine ⟨hFirstMomentZero12, ⟨y, hy.mono hG hGLarge4, by linarith⟩, ?_⟩
-  unfold Setup2.shift_invariant_of_le at hShiftInvariant2
+  unfold Setup2.ConeSumApprox at hShiftInvariant2
   refine PrimeWeights2.ForMostGoodPrimes.mono _ hShiftInvariant2 hSmall27 fun P _ hP E hE hEvent => ?_
   unfold Setup2.coneSum2 at hP
   exact (hP E hE fun α => (hEvent α).trans hτ).trans (by linarith)

@@ -59,7 +59,7 @@ theorem action_coords_bounded (n : D.n ≤ R) {α : SquareMatrix D.n ℚ} {z : V
   exact degreeBlock (hcLe3 B) 9
 theorem small (l : r ≤ R) (l' : j ≤ R) {G : (Fin r → ℂ) × (Fin r → ℂ) → Prop} (h : coeffBound2 R G) {u : Fin r → ℂ}
     (e : ∀ p, G p → ∃ s : ℂ, p.2 = s • u) {i : Fin r} (n : u i ≠ 0) (x : ∃ v, G (v, (u i)⁻¹ • u)) :
-    hasBoundedCoords ℂ (A 20 R) (degree_le_of_bounded_shear j ((u i)⁻¹ • u)) := by
+    hasBoundedCoords ℂ (A 20 R) (tensorPower j ((u i)⁻¹ • u)) := by
   have := everyAtom.complex_equivalence_extension.hcLe3 B
   have : levelPowerOperator (hcLe3 B) r 0 := ⟨l⟩
   have : levelPowerOperator (hcLe3 B) j 0 := ⟨l'⟩
@@ -145,9 +145,9 @@ theorem composeLeft (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequal
     rw [(c.bij.2 w hActionMem).2.1, (c.bij.2 u m).2.1] at this
     exact hundred_le_lam s0 this
   obtain ⟨coeffs, hRepresentation⟩ := rep hP
-  obtain ⟨n, hn, fin⟩ := ratio_scalar_descends (bounded_datum_iterate g sd 13).1 (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 13) (v := degree_le_of_bounded_shear j (θ y)) (c := coeffs) (s := (4 / ‖θ w‖) ^ j * s)
+  obtain ⟨n, hn, fin⟩ := ratio_scalar_descends (bounded_datum_iterate g sd 13).1 (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 13) (v := tensorPower j (θ y)) (c := coeffs) (s := (4 / ‖θ w‖) ^ j * s)
     (W := {v | ∃ α, HasBoundedDenominator2 D (F^[8] R) α ∧ ‖modularAction D α w - w‖ ≤ 1 / (F^[7] R : ℕ) ∧ ∃ i, θ (modularAction D α w) i ≠ 0 ∧
-      ‖(θ (modularAction D α w) i)⁻¹‖ ≤ 4 / ‖θ w‖ ∧ v = degree_le_of_bounded_shear j ((θ (modularAction D α w) i)⁻¹ • θ (modularAction D α w))})
+      ‖(θ (modularAction D α w) i)⁻¹‖ ≤ 4 / ‖θ w‖ ∧ v = tensorPower j ((θ (modularAction D α w) i)⁻¹ • θ (modularAction D α w))})
     (by
       rintro _ ⟨α, p, -, i, n, -, rfl⟩
       have q : realMatrix (0 : SquareMatrix D.n ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero

@@ -48,7 +48,7 @@ theorem antitone_shifted_span : Antitone (R.towerSpan s) := fun _ _ h =>
   Valuation3.shift_span_mono s.v fun i => R.antitone_upper_ray hQ hf hp (hs.1 i) (sub_le_sub_right h _)
 
 theorem spanStep_scale {ξ : ℝ} (hξ : 0 < ξ) (b : ℝ) : R.towerSpan (s.rescaleTime ξ) b = R.towerSpan s (b / ξ) := by
-  refine congrArg (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v) (funext fun i => ?_)
+  refine congrArg (SubmoduleModel.Sub.columnImageSpan s.v) (funext fun i => ?_)
   rw [← R.upper_ray_scale hQ hf hp (hs.1 i) hξ, mul_sub, mul_div_cancel₀ _ hξ.ne']; rfl
 
 theorem integrable_of_sandwich {g : ℝ → ℝ} (anti : Antitone g) {φ : ℝ} (hφ : 0 < φ)
@@ -96,7 +96,7 @@ theorem integrable_shiftOverlap_sub {φ : ℝ} (hφ : 0 < φ) :
     fun b => shiftOverlap_div_le_growthRate (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b) hφ
 
 private theorem tensorPow_towerSpan_le (b : ℝ) :
-    R.T.scale2 (-b) (R.towerSpan s b) ≤ SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => R.T.scale2 (-s.β i) (R.U (s.x i)) := by
+    R.T.scale2 (-b) (R.towerSpan s b) ≤ SubmoduleModel.Sub.columnImageSpan s.v fun i => R.T.scale2 (-s.β i) (R.U (s.x i)) := by
   have mem : ∀ i, R.upperRay (s.x i) (b - s.β i) ∈ R.T.C Unit := fun i => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1.1
   rw [Realization.towerSpan, shift_matrixSpan _ _ mem]
   refine Valuation3.shift_span_mono s.v fun i => ?_
@@ -104,7 +104,7 @@ private theorem tensorPow_towerSpan_le (b : ℝ) :
     shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (mem i)) (R.mem _ (hs.1 i))]
   exact (R.isClosedLUB_shifted_upper_rays hQ hf hp (hs.1 i)).2.1 _ ⟨b - s.β i, rfl⟩
 
-private theorem span_tensorPow_mem : SubmoduleModel.Sub.span_bounded_elements_eq_top s.v (fun i => R.T.scale2 (-s.β i) (R.U (s.x i))) ∈ R.T.L ρ := by
+private theorem span_tensorPow_mem : SubmoduleModel.Sub.columnImageSpan s.v (fun i => R.T.scale2 (-s.β i) (R.U (s.x i))) ∈ R.T.L ρ := by
   have hC := matrixSpan_mem_closed s.v fun i => R.T.tensorPow_mem (-s.β i) _ (R.mem _ (hs.1 i))
   exact mem_lattice_of_join_volume_lower hC fun φ => integral_shiftOverlap_le_volume (joinShiftedUnit_mem_lattice φ hC) (R.spanStep_mem hQ hf hp hs)
     (R.spanStep_le_pow hQ hf hp hs) (R.antitone_shifted_span hQ hf hp hs)

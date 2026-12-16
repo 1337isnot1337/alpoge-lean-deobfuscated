@@ -13,7 +13,7 @@ noncomputable section
 namespace ShimuraComponentBounds.Proof3
 open ZilberPink3 ZilberPink3.C Siegel2 GrowthBounds GrowthBounds.P GrowthBounds.GraphParametrization Matrix Complex Finset
 open ZilberPink3.C.EffectiveThetaRepresentationBound hiding isReducedSiegelMatrix_rescale composed_coordinate_bound_le_ack
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords)
 open MixedShimura2 (siegelBlockMatrices tau2)
 open PfaffianCounting (hasGraphSizeBound HasBoundedPartials pull W)
 open PureShimuraBounds2.HeightSizeComparisons (V)
@@ -115,7 +115,7 @@ theorem exists_bounded_augmented_chart (profileMoment : ThetaAnalyticFoundations
     (by rintro (o | o) x <;> rfl) (by rintro (o | o) x <;> rfl) (.inl none)
     fun x => by simp only [Sum.elim_inl, pairQuadraticTerm, cond, show pairIndicator2 (r := r) none = 0 from rfl, zero_dotProduct]
   refine ⟨_, inferInstance, inferInstance, L, fun x => Y (x ∘ Sum.inl), fun x => paramMap (x ∘ Sum.inr),
-    fun x => (P.ten_pow_eight_le_T M (projective_chart_result_of_embedding (tau2 (Y (x ∘ Sum.inl)))))⁻¹, by omega, tower_zero_bound_mono hRoutingCount hB,
+    fun x => (P.zeroCharTheta M (upperTriangularCoords (tau2 (Y (x ∘ Sum.inl)))))⁻¹, by omega, tower_zero_bound_mono hRoutingCount hB,
     ⟨hasBoundedPartials_mono hRoutingLower hB, contDiff_pi.2 fun j => contDiff_of_complexDegreeBound inverse_sqrt_generators_cont_diff (hInrBound j), Set.ext fun w => ⟨fun ⟨x, e⟩ => e ▸ chart_mem_region _, fun h => ?_⟩,
       fun j => ⟨complexDegreeBound_mono_degree (complexDegreeBound_mono_list l1 (hInrBound j)) (by omega), ?_, ?_, ?_⟩⟩, fun x x' h => funext fun l => ?_,
     fun x => ⟨⟨(hAuxiliary _).1, show tau2 (Y _) ∈ siegelProof g from sym_of_transpose_eq (hAuxiliary _).2.1.1 ▸ mem_analytic_domain_of_mem_level_set profileMoment (hGatherAt x)⟩, inv_ne_zero (theta_char_ne_zero auxInput5 hM (hGatherAt x) 0)⟩,

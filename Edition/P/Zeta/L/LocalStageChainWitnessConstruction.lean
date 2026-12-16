@@ -60,14 +60,14 @@ theorem exists_renamings_lift_agreement (E : ZeroDensityData2 L) (r : ℕ) (G : 
       (∀ j : Fin 2, ∀ k < G.n,
         rename2 (g j) (G.X k) = E.w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * E.w.galoisIntegerLift 1 (G.modulus5 j.1) o) ∧
       Uniform2 (fun ω => (Ê ω, H 0 ω, H 1 ω, fun k : {k : Fin G.n // 1 ≤ k.1} => G.X k.1 ω)) ∧
-      ∀ j : Fin 2, prob (fun ω => E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
+      ∀ j : Fin 2, prob (fun ω => E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 ω)) ω ≠
         E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (H j) ω) ≤ E.sc.τ / 4 := by
   have key : ∀ (Q : ℕ) [NeZero Q], (G.q₀ : ℕ) ^ G.n = Q → G.M 0 = Q * E.complementModulus r →
       ∃ (g : Fin 2 → RenamingGroup) (Ê : SampleDomain → ResidueVector E.w.D Q) (H : Fin 2 → SampleDomain → ResidueVector E.w.D (E.complementModulus r)),
         (∀ j : Fin 2, ∀ k < G.n,
           rename2 (g j) (G.X k) = E.w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * E.w.galoisIntegerLift 1 (G.modulus5 j.1) o) ∧
         Uniform2 (fun ω => (Ê ω, H 0 ω, H 1 ω, fun k : {k : Fin G.n // 1 ≤ k.1} => G.X k.1 ω)) ∧
-        ∀ j : Fin 2, prob (fun ω => E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
+        ∀ j : Fin 2, prob (fun ω => E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 ω)) ω ≠
           E.w.galoisIntegerLift 1 Ê ω + ((Q : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (H j) ω) ≤ E.sc.τ / 4 := by
     intro Q _ hQ hQAux
     subst hQ
@@ -78,7 +78,7 @@ theorem exists_renamings_lift_agreement (E : ZeroDensityData2 L) (r : ℕ) (G : 
     intro hB
     apply hA
     haveI : NeZero ((G.q₀ : ℕ) ^ G.n * E.complementModulus r) := ⟨by rw [← hQAux]; exact NeZero.ne _⟩
-    show lift2 (E.w.galoisConjugateBasis 1) (rename2 (g j.1) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 ω)) ω) = _
+    show lift2 (E.w.galoisConjugateBasis 1) (rename2 (g j.1) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.largeRecursionAtLevel 0 ω)) ω) = _
     rw [hB, hQAux]
     have h := integerLift_coordReduce_split (E.w.galoisConjugateBasis 1) (Ê ω) (H j ω)
     push_cast at h ⊢

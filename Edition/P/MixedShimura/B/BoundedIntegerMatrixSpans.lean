@@ -57,7 +57,7 @@ theorem IntBoundedEntries.matrixBlock {g r : ℕ} (d : ℚ) {x : MatrixFamily g 
   exacts [h1 i j, h0, h2 i j, h3 i j, h5 i j, h4 i j, h0, h0, h6 i j]
 theorem IntBoundedEntries.group_compatibility_of_lifts {g r q q' : ℕ} {v : MixedShimura2.IsPowerProductForm g r ℤ} {s : ReducedFourVertexData r ℤ} (h0 : 0 < q) (hq : q ≤ Y) (hQPrimePos4 : 0 < q') (hq' : q' ≤ Y)
     (hWitness : ∀ i j, |v i j| ≤ Y) (hs : ∀ i j, |s i j| ≤ Y) :
-    IntBoundedEntries Y (2 * Fintype.card (SymplecticIndex g) + 7) ((2 * q * q * q' : ℚ) • group_compatibility_of_lifts 1 (hqFixed q v) (hqFixed q' s)) := by
+    IntBoundedEntries Y (2 * Fintype.card (SymplecticIndex g) + 7) ((2 * q * q * q' : ℚ) • jacobiBlockMatrix 1 (hqFixed q v) (hqFixed q' s)) := by
   have e : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 h0.ne'
   have e' : (q' : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hQPrimePos4.ne'
   have s1 : ∀ {m n : Type} {a : ℕ} {A : Matrix m n ℚ} (x : ℕ), x ≤ Y + 2 → IntBoundedEntries Y a A → IntBoundedEntries Y (1 + a) ((x : ℚ) • A) :=
@@ -190,12 +190,12 @@ theorem conjugated_normalizer_size_bound (exists_uniform_linear_system_bound : I
     (2 * Fintype.card (SymplecticIndex g) + 7)), fun 𝔩 𝔢 U L X q q' v₀ s₀ 𝔥 h1 h2 h3 h4 h5 h6 h7 hTwoLeCube hUMem9 hCond _ h A hA => ?_⟩
   have g1 := IntBoundedEntries.group_compatibility_of_lifts h5 h6 h7 hTwoLeCube hUMem9 hCond
   have g2 := IntBoundedEntries.group_compatibility_of_lifts (v := -v₀) (s := -s₀) h5 h6 h7 hTwoLeCube (by simpa using hUMem9) (by simpa using hCond)
-  have e1 : group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀) * group_compatibility_of_lifts 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = 1 := by
+  have e1 : jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀) * jacobiBlockMatrix 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = 1 := by
     rw [(((rho_inv_mul_rho g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, ← ((rho_inv_mul_rho g r).1 ℚ).2.1]
     simp [ratQuotient_neg, scaledBoxBudget]
   rw [inv_eq_right_inv e1] at h
-  generalize group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀) = G at *
-  generalize group_compatibility_of_lifts 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = G' at *
+  generalize jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀) = G at *
+  generalize jacobiBlockMatrix 1 (hqFixed q (-v₀)) (hqFixed q' (-s₀)) = G' at *
   have e2 : G' * G = 1 := mul_eq_one_comm.1 e1
   have d0 : (2 * q * q * q' : ℚ) ≠ 0 := by positivity
   generalize hW : Submodule.span ℚ (_ : Set (MatrixFamily (g + r) ℚ)) = W

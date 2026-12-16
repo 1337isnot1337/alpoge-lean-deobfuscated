@@ -17,8 +17,8 @@ set_option pp.maxSteps 60
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
-open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero valClosure ThetaLineGaloisCompatibility)
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le)
+open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem theta_arith_of_trace_bound (hExplicitTower : GrowthBounds.TracePairingDivisibilityBound) : ThetaMatrixArithmetic.EffectiveLieCentralizerBounds :=
@@ -68,10 +68,10 @@ theorem statement_of_frame_trace (f : Frame) (hExplicitTower : GrowthBounds.Trac
   have m0 : 0 < m := by omega
   have hI : I ∈ k := ex_pow_eq_ex_mul m0 ▸ pow_mem hk.2.2.1 _
   have D := d3 _ _ _ _ g k η ((d0 _ _ _ _ s s0).1 T) ((d0 _ _ (-hcLe2 τ) _ s s0).2.1 g (two_pow_d_le_D g τ hk.1)) hI hInitialCondition (fun c => by
-    have : (s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * bound_of_combined_polynomial_families (4 * m) τ fun i => ⟨c i * (2 * m), by
+    have : (s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
         have := (c i).2
         nlinarith⟩ := by
-      rw [bound_of_combined_polynomial_families, ← val, Pi.smul_apply, smul_eq_mul]
+      rw [thetaConstantAtLevel, ← val, Pi.smul_apply, smul_eq_mul]
       congr 2
       ext i
       have : (m : ℝ) ≠ 0 := by exact_mod_cast m0.ne'
@@ -137,7 +137,7 @@ theorem exists_theta_lift_doubled (hMulLeftLe : GaloisCompositionAndLevelFourAct
     · exact (dl.mul_right ((1 : Matrix _ _ ℤ) i j)).trans (dvd_of_eq (sub_one_mul _ _))
     all_goals simp [-fromBlocks_one]
   obtain ⟨κ, hKappaNe, h⟩ := mk.val
-  replace h : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ * bound_of_combined_polynomial_families M τ' c := fun c => by
+  replace h : ∀ c, σ (thetaConstantAtLevel M τ c) = κ * thetaConstantAtLevel M τ' c := fun c => by
     have p := (c2 _ _ _ _ ((d g).2 τ' mk.tgt).1).1 M hM 0
     rw [shift_survives_zero_eq_self] at p
     rw [theta_level_eq_shifted d hk.1, theta_level_eq_shifted d mk.tgt, ← theta_rational_eq_shifted d hk.1, h M _ (by positivity) dvd_rfl, theta_rational_eq_shifted d mk.tgt, ← p, ← p]
@@ -150,7 +150,7 @@ theorem exists_theta_lift_doubled (hMulLeftLe : GaloisCompositionAndLevelFourAct
   obtain ⟨c₀, hc⟩ := Finset.card_pos.1 (B.card T hT ▸ (by positivity) : 0 < T.card)
   have n0 := Finset.prod_ne_zero_iff.1 hTSpec2 c₀ hc
   have n1 := (map_ne_zero σ).2 n0
-  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
+  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * thetaConstantAtLevel M τ c₀ / σ (thetaConstantAtLevel M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
     rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]
@@ -172,8 +172,8 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
-open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero valClosure ThetaLineGaloisCompatibility)
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le)
+open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem ext_implies_lift_statement : Ext → AlgebraicityFieldExtension := by
@@ -237,8 +237,8 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
-open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero valClosure ThetaLineGaloisCompatibility GlobalSections2)
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le)
+open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility GlobalSections2)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem assemble_final_from_parts : Ext → GlobalSections2 → HeightAxioms → Special2.ThetaHeightQuadraticStatement → ThetaSymmetry → PenalizedGeneratorBounds → MixedArithmeticStatement → ThetaFieldDegreeBound → ThetaTranslationBoundStatement → PeriodDataHeightBounds → AlgebraicityFieldExtension → BoundedRationalTranslationDecomposition → BlockRelationDataBounds := by
@@ -290,9 +290,9 @@ theorem assemble_final_from_parts : Ext → GlobalSections2 → HeightAxioms →
   have z0 : ∀ v : MixedShimura2.IsPowerProductForm g r ℝ, v *ᵥ augmentedCoords 0 = 0 := fun v => by simp [show augmentedCoords (0 : Fin r → ℤ) = 0 from funext fun _ => Int.cast_zero]
   have hMulVecSingle : ∀ (v : MixedShimura2.IsPowerProductForm g r ℝ) j, v *ᵥ augmentedCoords (Pi.single j 1) = vᵀ j := fun v j => funext fun i => by
     simp [mulVec, dotProduct, augmentedCoords, Pi.single_apply]
-  have nu : bound_of_combined_polynomial_families M (tau2 T) = valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder (tau2 T)) M 0 := funext fun a => by
+  have nu : thetaConstantAtLevel M (tau2 T) = valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder (tau2 T)) M 0 := funext fun a => by
     rw [theta_level_eq_shifted (frame_distance_estimate f) hr.1]
-    simp [valClosure, shift_invariant_of_le, logDeriv2, expTwoPiI_zero]
+    simp [valClosure, twistedTranslate, logDeriv2, expTwoPiI_zero]
   have s0 := subvector_height_bound h0 h1 rk (ne M M0 rho_inv_mul_rho 0) (fun a => (none, a)) one_ne_zero fun a => by rw [(co (none, a)).2, nu, mul_one]
   have hDiagCoeff := fun j a => (co (some ⟨(j, j), le_rfl⟩, a)).1
   simp only [mulVec_diagonal_basis_eq_row] at hDiagCoeff
@@ -373,7 +373,7 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
-open MixedShimura2.Special2 (beta2 depth4 projectiveHeight mem_roots_map_of_eval_eq_zero ht specializationData4 GlobalSections2)
+open MixedShimura2.Special2 (beta2 depth4 projectiveHeight coordinateRatio ht specializationData4 GlobalSections2)
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}

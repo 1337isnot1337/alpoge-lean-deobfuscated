@@ -66,16 +66,16 @@ theorem exists_bounded_witness {K : Type} [Field K] [NumberField K] (i : K →+*
     exact (congrArg (eval₂ · _ _) (RingHom.ext_int _ _)).trans this
 
 theorem IsWeightedAutomorphic.eq_zero_of_vanishing_torsion {g N M r : ℕ} {Ω} {F : V (Fin g) → ℂ} (hF : IsWeightedAutomorphic N Ω r F) (h : CellAssignment Ω)
-    (hN : Even N) (M₀ : M ≠ 0) (hM : N * r ∣ M) (z : ∀ l : LayeredIndex (Fin g) (N * M), F (torsion_of_smooth_case M (hBetaLe5.up l)) = 0) : F = 0 := by
+    (hN : Even N) (M₀ : M ≠ 0) (hM : N * r ∣ M) (z : ∀ l : LayeredIndex (Fin g) (N * M), F (scaledShiftPoint M (hBetaLe5.up l)) = 0) : F = 0 := by
   by_contra F₀
   obtain ⟨l, hl⟩ := hF.exists_torsion_representation h hN M₀ hM F₀
   have := NeZero.mk (mul_ne_zero (left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero M₀ hM)) M₀)
   obtain ⟨a, ha⟩ := hBetaLe5.reduce2 (m := N * M) l
   obtain ⟨q, hq⟩ := ha 0
   rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) (N * M)) = 0 from rfl, zero_add, zero_add] at hq
-  have p := congrFun (hF.period q) (torsion_of_smooth_case M (hBetaLe5.up a))
-  rw [z, translateWitt, show torsion_of_smooth_case M (hBetaLe5.up a) + _ = torsion_of_smooth_case M l by
-    rw [hq, torsion_of_smooth_case, torsion_of_smooth_case, hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, smul_add, smul_smul]
+  have p := congrFun (hF.period q) (scaledShiftPoint M (hBetaLe5.up a))
+  rw [z, translateWitt, show scaledShiftPoint M (hBetaLe5.up a) + _ = scaledShiftPoint M l by
+    rw [hq, scaledShiftPoint, scaledShiftPoint, hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, smul_add, smul_smul]
     congr 2
     push_cast
     field_simp] at p

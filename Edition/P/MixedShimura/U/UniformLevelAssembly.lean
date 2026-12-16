@@ -127,7 +127,7 @@ theorem uniform_segmentOutputs_or_valuation_dichotomy (hPrimary : FrobeniusProje
     X ^ c ≤ Z → M ≤ X → depth4 𝔲 → Module.finrank ℚ (beta2 𝔲 T₁) = Module.finrank ℚ (beta2 𝔲 T₂) → SegmentOutputs 𝔲 (X ^ c) B T₁ T₂ t ∨
     LaurentPoly k (fun O => (∀ i, (y i : ℂ) ∈ O) ∧ O.valuation (y I.z : ℂ) < 1 ∧ ∀ O' : ValuationSubring ℂ,
       O'.comap (algebraMap k ℂ) = O.comap (algebraMap k ℂ) → ∀ l n : ℕ, l.Prime → X < l → 0 < n →
-        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (first_height_le_second_height (l ^ n) 𝔲 T₁ T₂ t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T₁)
+        O'.valuation (l : ℂ) = 1 → relMatrix (l ^ n) (CaseMatrixCondition (l ^ n) 𝔲 T₁ T₂ t) (y I.ζ : ℂ) (y I.z : ℂ) (hom_isSaturated_mono (l ^ n) c₀ T₁)
           (hom_isSaturated_mono (l ^ n) c₀ T₂) O' t) (ht y / X + X ^ c) := by
   classical
   obtain ⟨C, c2, hCanonical⟩ := hCanonical g r M m n lv

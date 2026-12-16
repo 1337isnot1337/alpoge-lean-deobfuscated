@@ -26,7 +26,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.F
 namespace Setup2
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (w : Setup2 L)
 
-def positiveBoxLift (β : L ≃ₐ[ℚ] L) {H' : ℕ} (j : w.D → Fin H') : 𝓞 L := ∑ c, (((j c : ℕ) + 1 : ℕ) : ℤ) • w.right_independent_of_basis_change β c
+def positiveBoxLift (β : L ≃ₐ[ℚ] L) {H' : ℕ} (j : w.D → Fin H') : 𝓞 L := ∑ c, (((j c : ℕ) + 1 : ℕ) : ℤ) • w.galoisConjugateBasis β c
 
 def decodeTaggedCoefficients (β : L ≃ₐ[ℚ] L) {H' : ℕ} (θ : Bool × (w.D → Fin H')) : Bool × 𝓞 L := (θ.1, w.positiveBoxLift β θ.2)
 
@@ -86,7 +86,7 @@ theorem branch_average_le_shifted_average (β : L ≃ₐ[ℚ] L) {S : ℝ} {P : 
     (hf : ∀ l, |f l| ≤ C) :
     𝔼 θ : Bool × (w.D → Fin (w.branchBoxWidth Y S)), f (w.decodeTaggedCoefficients β θ) ≤
       𝔼 j : w.D → Fin (w.branchBoxWidth Y S), (f (w.taggedSample β j) + f (T.shiftedBranchLabel β P j)) / 2 + C * w.branchBoundaryError Y S := by
-  have hd : 1 ≤ Fintype.card w.D := Fintype.card_pos_iff.2 (w.right_independent_of_basis_change β).index_nonempty
+  have hd : 1 ≤ Fintype.card w.D := Fintype.card_pos_iff.2 (w.galoisConjugateBasis β).index_nonempty
   have hC : 0 ≤ C := (abs_nonneg _).trans (hf (true, 0))
   have hc0 : 0 ≤ w.supportedSet := by linarith [w.reduction8.hundred]
   have hr0 : 0 ≤ w.rootScale Y := Real.rpow_nonneg (Nat.cast_nonneg _) _
@@ -94,8 +94,8 @@ theorem branch_average_le_shifted_average (β : L ≃ₐ[ℚ] L) {S : ℝ} {P : 
   set H' := w.branchBoxWidth Y S with hHPrimeEq
   have hOneLeHPrime : (1 : ℝ) ≤ H' := by exact_mod_cast hHPos3
   have hHPos : (0 : ℝ) < H' := by linarith
-  set t : w.D → ℤ := fun c => (w.right_independent_of_basis_change β).repr (T.u P) c with ht
-  set g : (w.D → ℤ) → ℝ := fun x => f (true, ∑ c, (x c + 1) • w.right_independent_of_basis_change β c) with hg
+  set t : w.D → ℤ := fun c => (w.galoisConjugateBasis β).repr (T.u P) c with ht
+  set g : (w.D → ℤ) → ℝ := fun x => f (true, ∑ c, (x c + 1) • w.galoisConjugateBasis β c) with hg
   have e1 : ∀ j : w.D → Fin H', f (true, w.positiveBoxLift β j) = g (fun c => (j c : ℤ)) := by
     intro j
     simp only [hg, Setup2.positiveBoxLift]
@@ -104,7 +104,7 @@ theorem branch_average_le_shifted_average (β : L ≃ₐ[ℚ] L) {S : ℝ} {P : 
     intro j
     simp only [hg, Setup2.BranchCertificate.shiftedBranchLabel, Setup2.positiveBoxLift]
     congr 2
-    conv_lhs => rw [← (w.right_independent_of_basis_change β).sum_repr (T.u P)]
+    conv_lhs => rw [← (w.galoisConjugateBasis β).sum_repr (T.u P)]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [← add_smul]
@@ -162,9 +162,9 @@ theorem branch_average_le_shifted_average (β : L ≃ₐ[ℚ] L) {S : ℝ} {P : 
   linarith
 
 private theorem repr_positiveBoxLift (β : L ≃ₐ[ℚ] L) {H' : ℕ} (j : w.D → Fin H') (c : w.D) :
-    (w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j) c = (((j c : ℕ) + 1 : ℕ) : ℤ) := by
+    (w.galoisConjugateBasis β).repr (w.positiveBoxLift β j) c = (((j c : ℕ) + 1 : ℕ) : ℤ) := by
   unfold Setup2.positiveBoxLift
-  exact congrFun ((w.right_independent_of_basis_change β).repr_sum_self _) c
+  exact congrFun ((w.galoisConjugateBasis β).repr_sum_self _) c
 
 open Classical in
 theorem certificate_residue_freq_le (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} {n H' : ℕ} (hIn : w.Support2 ω) (hP : P ∈ ω.S) (hn : 1 ≤ n)
@@ -172,7 +172,7 @@ theorem certificate_residue_freq_le (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} {n H
     ((Finset.univ.filter fun θ : Bool × (w.D → Fin H') => ((T.normalizedBranchResidue P n (w.decodeTaggedCoefficients β θ) : ℤ) : ZMod P) = c).card : ℝ) /
       Fintype.card (Bool × (w.D → Fin H')) ≤ 1 / H' := by
   have hPMem : P ∈ w.SubFamily := hIn hP
-  have hd : 1 ≤ Fintype.card w.D := Fintype.card_pos_iff.2 (w.right_independent_of_basis_change β).index_nonempty
+  have hd : 1 ≤ Fintype.card w.D := Fintype.card_pos_iff.2 (w.galoisConjugateBasis β).index_nonempty
   have hOneLeHPrime : (1 : ℝ) ≤ H' := by exact_mod_cast hHPos3
   have hc3 : 1 ≤ w.supportedSet ^ 3 := one_le_pow₀ hc
   have hcc : w.supportedSet ≤ w.supportedSet ^ 3 := le_self_pow₀ hc (by norm_num)
@@ -211,7 +211,7 @@ theorem certificate_residue_freq_le (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} {n H
       apply hNonzero
       funext c
       apply Fin.ext
-      have := congrArg (fun v => (w.right_independent_of_basis_change β).repr v c) h0
+      have := congrArg (fun v => (w.galoisConjugateBasis β).repr v c) h0
       simp only [map_sub, Finsupp.sub_apply, repr_positiveBoxLift, map_zero, Finsupp.coe_zero, Pi.zero_apply] at this
       omega
     have hdvd := w.prime_dvd_norm_of_gatherAt_eq_zero hPMem hx
@@ -221,7 +221,7 @@ theorem certificate_residue_freq_le (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} {n H
       have := Int.natAbs_le_of_dvd_ne_zero hdvd hNormNeZero
       rw [Int.natAbs_natCast] at this
       exact_mod_cast this
-    have hReprLeH : ∀ c, |(((w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ H' := by
+    have hReprLeH : ∀ c, |(((w.galoisConjugateBasis β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ H' := by
       intro c
       rw [map_sub, Finsupp.sub_apply, repr_positiveBoxLift, repr_positiveBoxLift]
       have h1 : ((j c : ℕ) : ℝ) < H' := by exact_mod_cast (j c).isLt
@@ -231,19 +231,19 @@ theorem certificate_residue_freq_le (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} {n H
       rw [abs_le]
       push_cast
       constructor <;> linarith
-    have hsum : ∑ c, |(((w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ w.supportedSet * H' := by
-      calc ∑ c, |(((w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ ∑ _c : w.D, (H' : ℝ) :=
+    have hsum : ∑ c, |(((w.galoisConjugateBasis β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ w.supportedSet * H' := by
+      calc ∑ c, |(((w.galoisConjugateBasis β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ ∑ _c : w.D, (H' : ℝ) :=
             Finset.sum_le_sum fun c _ => hReprLeH c
         _ = (Fintype.card w.D : ℝ) * H' := by simp
         _ ≤ w.supportedSet * H' := mul_le_mul_of_nonneg_right w.reduction8.filtrationScore_le_genericInner (by linarith)
     have hHouseLe : NumberField.house ((w.positiveBoxLift β j - w.positiveBoxLift β j' : 𝓞 L) : L) ≤ 2 * w.supportedSet ^ 3 * H' := by
       have h1 := (w.reduction8.house β (w.positiveBoxLift β j - w.positiveBoxLift β j')).2
-      have h2 : w.supportedSet * ∑ c, |(((w.right_independent_of_basis_change β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ w.supportedSet * (w.supportedSet * H') :=
+      have h2 : w.supportedSet * ∑ c, |(((w.galoisConjugateBasis β).repr (w.positiveBoxLift β j - w.positiveBoxLift β j') c : ℤ) : ℝ)| ≤ w.supportedSet * (w.supportedSet * H') :=
         mul_le_mul_of_nonneg_left hsum (by linarith)
       have h3 : w.supportedSet * (w.supportedSet * H') ≤ 2 * w.supportedSet ^ 3 * H' := by nlinarith
       linarith
     have hPowerBound15 := pow_le_pow_left₀ (NumberField.house_nonneg _) hHouseLe (Fintype.card w.D)
-    have hN := absNorm_span_singleton_le_house_pow (w.right_independent_of_basis_change β) (w.positiveBoxLift β j - w.positiveBoxLift β j')
+    have hN := absNorm_span_singleton_le_house_pow (w.galoisConjugateBasis β) (w.positiveBoxLift β j - w.positiveBoxLift β j')
     linarith
   have hcard : (Finset.univ.filter fun θ : Bool × (w.D → Fin H') =>
       ((T.normalizedBranchResidue P n (w.decodeTaggedCoefficients β θ) : ℤ) : ZMod P) = c).card ≤ 2 := by

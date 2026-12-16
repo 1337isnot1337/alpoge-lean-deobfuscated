@@ -12,8 +12,8 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.IsCheapDecodable
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset IsUltrametricDist
 open IsNilpotent (exp)
-open GeometricPointStabilizers (EntriesBounded2 centralizerSet left_combined_of_linear_input hHeightAux4)
-open A (hNBoundReal norm_mulVec_le2 norm_mulVec_le_of_norm_le_one norm_ad_le norm_sub_le_of_le_of_le norm_add_le_of_le4 mem_normalizer_iff4 ad_annihilates_of_mem_adjoin projection_mulVec_of_mem mulVec_mem_of_integralGrading projection_killing_selfAdjoint forall_mem_countable)
+open GeometricPointStabilizers (EntriesBounded2 centralizerSet lieNormalizer hHeightAux4)
+open A (hNBoundReal norm_mulVec_le2 norm_mulVec_le_of_norm_le_one norm_ad_le norm_sub_le_of_le_of_le norm_add_le_of_le4 mem_normalizer_iff4 ad_annihilates_of_mem_adjoin projection_mulVec_of_mem mulVec_mem_of_integralGrading projection_killing_selfAdjoint unitBallSubring)
 variable {n l : ℕ} [Fact l.Prime] {L : LieLattice2 n} {a x : Vec2 n ℚ_[l]} {g N N' : SquareMatrix n ℚ_[l]} {t : ℚ_[l]}
 
 theorem norm_pow_sub_pow_le2 (a : ‖N‖ ≤ 1) (b : ‖N'‖ ≤ 1) (j : ℕ) : ‖N ^ j - N' ^ j‖ ≤ ‖N - N'‖ := by
@@ -21,7 +21,7 @@ theorem norm_pow_sub_pow_le2 (a : ‖N‖ ≤ 1) (b : ‖N'‖ ≤ 1) (j : ℕ) 
   | zero => simp
   | succ j i =>
     rw [show N ^ (j + 1) - N' ^ (j + 1) = N * (N ^ j - N' ^ j) + (N - N') * N' ^ j by rw [pow_succ', pow_succ']; noncomm_ring]
-    exact norm_add_le_of_le4 ((norm_mul_le_of_norm_le_one a _).trans i) (hProd5 (pow_mem (S := forall_mem_countable n l) b j) _)
+    exact norm_add_le_of_le4 ((norm_mul_le_of_norm_le_one a _).trans i) (hProd5 (pow_mem (S := unitBallSubring n l) b j) _)
 theorem pow_succ_eq_zero_of_isNilpotent (h : IsNilpotent N) : N ^ (n + 1) = 0 := by
   have := aeval_self_charpoly N
   rw [sub_eq_zero.1 (isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero] at this
@@ -87,7 +87,7 @@ theorem projection_conj_bound_of_inputs (projectiveNumerator : hEAux7.BoundedSpl
   have hExpInv : ∀ t : ℚ_[l], exp (-t • ad L ℚ_[l] Z) * exp (t • ad L ℚ_[l] Z) = 1 := fun t => by
     rw [neg_smul]; exact (hZNilpotent.smul t).exp_neg_mul_exp_self
   have hExpNormLe : ∀ t : ℚ_[l], ‖t‖ ≤ l → ‖exp (t • ad L ℚ_[l] Z)‖ ≤ l ^ n := fun t e => by
-    rw [ex_eq_exp_value hZNilpotent]; exact (norm_exp_sum_le hNLtL e fun k => pow_mem (S := forall_mem_countable n l) n1 k).trans_eq (mul_one _)
+    rw [ex_eq_exp_value hZNilpotent]; exact (norm_exp_sum_le hNLtL e fun k => pow_mem (S := unitBallSubring n l) n1 k).trans_eq (mul_one _)
   have hDivNormLe : ∀ c : ℕ, ‖(c : ℚ_[l]) / l‖ ≤ l := fun c => by
     rw [norm_div, Padic.norm_p, div_inv_eq_mul]; exact mul_le_of_le_one_left l1.le (norm_natCast_le_one _ c)
   by_contra e
@@ -103,7 +103,7 @@ theorem projection_conj_bound_of_inputs (projectiveNumerator : hEAux7.BoundedSpl
         simp only [u, ex_eq_exp_value hZNilpotent, smul_sub, sum_sub_distrib, add_sub_cancel, mul_sum, sum_mul, mul_smul_comm, smul_mul_assoc]
         exact sum_congr rfl fun k _ => congrArg _ (SemiconjBy.pow_right (hTSpec.1.2 Z) k)
       rw [mul_assoc, this, ← mul_assoc, mul_add, hExpInv]
-      refine (hProd5 ((hNBoundReal zero_le_one).1 hTSpec.2.1) _).trans (norm_add_le_of_le4 (forall_mem_countable n l).one_mem ((norm_mul_le_of_le b (norm_exp_sum_le hNLtL (hDivNormLe c) fun k =>
+      refine (hProd5 ((hNBoundReal zero_le_one).1 hTSpec.2.1) _).trans (norm_add_le_of_le4 (unitBallSubring n l).one_mem ((norm_mul_le_of_le b (norm_exp_sum_le hNLtL (hDivNormLe c) fun k =>
         (norm_pow_sub_pow_le2 ((norm_ad_le _).trans ((norm_mulVec_le_of_norm_le_one ((hNBoundReal zero_le_one).1 hTSpec.2.1) _).trans hZNormOne.le)) n1 k).trans (le_trans ?_ hQuinticImage))).trans_eq ?_))
       · have := norm_mulVec_le2 ((g - 1) * P) Z
         rw [hZNormOne, mul_one, ← mulVec_mulVec, show P *ᵥ Z = Z from hZMem.2, sub_mulVec, one_mulVec] at this
@@ -142,6 +142,6 @@ theorem projection_conj_bound_of_inputs (projectiveNumerator : hEAux7.BoundedSpl
       neg_zero, add_zero, killing_eq_trace_ad_mul]
     refine norm_trace_lt_one_of_pow ((norm_mul_le_of_norm_le_one hComm13 _).trans hAdXZeroLe) (k := n + 1 + 1) ?_
     rw [c.symm.mul_pow]
-    exact (norm_mul_le_of_norm_le_one (pow_mem (S := forall_mem_countable _ l) hComm13 _) _).trans_lt ((hIter.trans (norm_ad_le _)).trans_lt hXZeroBound)
+    exact (norm_mul_le_of_norm_le_one (pow_mem (S := unitBallSubring _ l) hComm13 _) _).trans_lt ((hIter.trans (norm_ad_le _)).trans_lt hXZeroBound)
   exact ((norm_add_le_max (Z - x₀) x₀).trans_lt (max_lt hXZeroBound hApprox)).ne (by rw [sub_add_cancel, hZNormOne])
 end PureShimura2.EffectiveLieBound.IsCheapDecodable

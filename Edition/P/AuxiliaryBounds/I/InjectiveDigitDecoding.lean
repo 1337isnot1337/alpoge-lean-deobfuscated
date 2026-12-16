@@ -46,7 +46,7 @@ theorem exists_mod_digit_split (w : Setup2 L) {β : L ≃ₐ[ℚ] L} {P : Nat.Pr
     hpr ()⟩
   intro o hNotMem heq
   apply hNotMem
-  show E () o = w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (X o))
+  show E () o = w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (X o))
   rw [heq, hEQNondeg]
 
 theorem partitionElement_injective_decode {K : Type} [Field K] (W : EquivariantModel K) {Γ Γ' Θ : Type} [Fintype Γ] [DecidableEq Γ]

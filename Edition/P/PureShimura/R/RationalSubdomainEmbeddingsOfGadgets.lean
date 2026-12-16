@@ -125,11 +125,11 @@ theorem exists_related {r A} (hIndexJ : J ∈ periodPoints2 D.L) (P : RationalSl
   exact ⟨⟨m, L', J', h'⟩, _, z, k⟩
 theorem growthRate (inj : Function.Injective (hMem8 α).mulVec) : α.rank = H.n :=
   (LinearMap.finrank_range_of_inj (f := α.mulVecLin) fun x y e => ratCast_matrix_injective (inj ((ratCast_mulVec_comm α x).symm.trans
-    ((congrArg criterion_of_coordinate_denominators e).trans (ratCast_mulVec_comm α y))))).trans (Module.finrank_fin_fun ℚ)
+    ((congrArg ratVecToComplex e).trans (ratCast_mulVec_comm α y))))).trans (Module.finrank_fin_fun ℚ)
 theorem ad_intertwine (hm : ∀ x y, hMem8 α *ᵥ B H.L x y = B D.L (hMem8 α *ᵥ x) (hMem8 α *ᵥ y)) (x) : α * ad H.L ℚ x = ad D.L ℚ (α *ᵥ x) * α :=
   ext_iff_mulVec.2 fun y => ratCast_matrix_injective (by simp only [← mulVec_mulVec, rat_cast_ad_mulVec, ratCast_mulVec_comm α, hm])
 theorem IsRelated.range_mulVecLin_eq (e : IsRelated J V H α) : LinearMap.range α.mulVecLin = V := by
-  refine Submodule.ext fun x => ⟨fun ⟨y, a⟩ => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ((e.2.2.2.2 _).2 ⟨criterion_of_coordinate_denominators y, (ratCast_mulVec_comm α y).symm.trans (congrArg criterion_of_coordinate_denominators a)⟩)),
+  refine Submodule.ext fun x => ⟨fun ⟨y, a⟩ => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ((e.2.2.2.2 _).2 ⟨ratVecToComplex y, (ratCast_mulVec_comm α y).symm.trans (congrArg ratVecToComplex a)⟩)),
     fun a => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ?_)⟩
   obtain ⟨w, b⟩ := (e.2.2.2.2 _).1 (ofReal_mem_rationalSpan_iff.2 (cast_mem_realSpan a))
   rw [← b]
@@ -217,7 +217,7 @@ theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G)
     obtain ⟨f, c, d, e⟩ := exists_real_scalar_of_bounded R b
     obtain ⟨v, hvSpec⟩ := exists_rat_vector_rep_ne_zero R'
     refine (exists_integral_realizing R' a2 c d).imp fun ω' g => ⟨g.1, fun q u => nb q (ext_iff_mulVec.2 fun w => ratCast_matrix_injective (eq_of_galois_images_eq R fun σ => ?_))⟩
-    have := g.2 (criterion_of_coordinate_denominators v)
+    have := g.2 (ratVecToComplex v)
     rw [u, qs, map_smul] at this
     rw [ratCast_mulVec_comm, ratCast_mulVec_comm, galoisMap_ratMatrix_mulVec, galoisMap_ratMatrix_mulVec, e, qs, map_smul, smul_left_injective ℂ hvSpec this]
 

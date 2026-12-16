@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT
 open Matrix PureShimura2.Lie LieAlgebra LieModule LieSubalgebra Finset
-open PureShimura2.E (commute_intCast_ad_of_commute extensionCandidates)
+open PureShimura2.E (lieCentralizer extensionCandidates)
 
 theorem bounded_equiv_of_indep_specialization (hCriterion3 : MinusculeAbelianDichotomy) (hFinMod : DefiningMatrixHeightBound) : E.ClassificationStatement := by
   intro 𝔤 _ _ _ _ H r b 𝔰 _ _ _ _ H' r' b' f 𝓜 hIsometry hHDetermined hM ⟨x₀, m₀, c₀⟩ hInit

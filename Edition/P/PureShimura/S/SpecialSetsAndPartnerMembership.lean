@@ -22,9 +22,9 @@ theorem finite_bounded_generated_subspaces (n N : ℕ) : {U : RationalSubspace n
       (Submodule.span_le.2 fun _ => And.left).antisymm u⟩
 theorem finite_minimal_special_of_bounded (v : Environment) (ar : IsArithmeticSubgroup D.L D.y₀ Γ) (h : BoundedLeafRepresentative D.L D.y₀ Γ) (c : SeparatingForms D.L D.y₀ Γ) (s d) :
     {S | ∃ J, c.IsDefinedOverDegree s d J ∧ IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ J ∈ S} S}.Finite :=
-  (h c s).elim fun e h => ((finite_bounded_generated_subspaces D.n ((d + 1) ^ e)).image fun U => relfinrank_bounds_of_orbit_card Γ (domain2 D.L D.y₀ U)).subset fun _ ⟨J, a, b⟩ =>
+  (h c s).elim fun e h => ((finite_bounded_generated_subspaces D.n ((d + 1) ^ e)).image fun U => orbitSet Γ (domain2 D.L D.y₀ U)).subset fun _ ⟨J, a, b⟩ =>
     let ⟨_, g, U, i, j, k⟩ := h d J a
-    ⟨U, j, (congrArg (relfinrank_bounds_of_orbit_card Γ) (admissible_compatible_and_domain_eq ⟨arithmeticAction_mem_of_terms v.lv ((grading_rep v ar).g1 g) a.1, i.1⟩).2).trans
+    ⟨U, j, (congrArg (orbitSet Γ) (admissible_compatible_and_domain_eq ⟨arithmeticAction_mem_of_terms v.lv ((grading_rep v ar).g1 g) a.1, i.1⟩).2).trans
       ((congrFun (congrFun specialSets_eq_orbitSet _) _).symm.trans (k.unique b))⟩
 theorem exists_degree_one_witness (v : Environment) (formChar : HasFrameModularForms) (g : Γ ≤ D.level2 1) (c : SeparatingForms D.L D.y₀ Γ) {y} (m : y ∈ D.X) : ∃ s, c.IsDefinedOverDegree s 1 y := by
   classical

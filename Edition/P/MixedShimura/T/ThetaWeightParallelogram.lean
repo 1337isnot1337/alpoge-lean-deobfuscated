@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds.I
 open Matrix Complex MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le thetaChar riemannQuarticRelation cellsFromWires)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate thetaChar riemannQuarticRelation cellsFromWires)
 variable {ι κ κ' : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [Fintype κ'] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ}
   {θ : (ι → ℝ) → ℂ}
 
@@ -19,7 +19,7 @@ def wt {Γ : Type} [LinearOrderedCommGroupWithZero Γ] (ν : ℂ →*₀ Γ) (E 
 
 theorem wt_parallelogram_and_scaling (tr : HasPairedFlagTransfer) (hyPolar : thetaCoordAt) : ∃ e : ℕ, ∀ {E : Matrix ι ι ℤ} {J θ g H c₀}, thetaChar E J θ → riemannQuarticRelation g E θ → arithmeticSubgroup θ → 0 < H →
     valClosure E θ (4 * H) 0 c₀ ≠ 0 → ∀ (P Q : ι → ℝ) (n : ℕ), 0 < n → ∀ (Γ : Type) [LinearOrderedCommGroupWithZero Γ]
-      (ν : ℂ →*₀ Γ) t, RulePiece ν t → ∀ C w, C = t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0)) →
+      (ν : ℂ →*₀ Γ) t, RulePiece ν t → ∀ C w, C = t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0)) →
       w = wt ν E θ (valClosure E θ (4 * H) 0 c₀) →
       (w (4 * H) (P + Q) * w (4 * H) (P - Q) ≤ C ^ e * (w (4 * H) P * w (4 * H) Q) ^ 2 ∧
         (w (4 * H) P * w (4 * H) Q) ^ 2 ≤ C ^ e * (w (4 * H) (P + Q) * w (4 * H) (P - Q))) ∧
@@ -30,9 +30,9 @@ theorem wt_parallelogram_and_scaling (tr : HasPairedFlagTransfer) (hyPolar : the
     funext fun i => by simp [mulVec, dotProduct, augmentedCoords, mul_comm]
   have s := hyPolar ι E J θ g H n 2 (of fun i => ![P i, Q i]) 0 c₀ T q nz H0 n0 h0 Γ ν t p
   obtain ⟨φ, ψ, s1, s2, hPhiSpec, hPsiSpec⟩ : ∃ φ ψ, BoxRow (n • AddMonoidHom.inl (ι → ℤ) (Fin 2 → ℤ)) (2 * H)
-      (t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g) (supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0))) φ ψ ∧ (∀ a, ψ a ≠ 0) ∧
+      (t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g) (supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0))) φ ψ ∧ (∀ a, ψ a ≠ 0) ∧
       (∀ m, ψ (0, m) = w (4 * H) ((m 0 : ℝ) • P + (m 1 : ℝ) • Q)) ∧
-      ∀ a, ν ((valClosure E θ (4 * H) 0 c₀)⁻¹ * shift_invariant_of_le E (survives (4 * H * n) a) θ P) = φ (a, ![1, 0]) :=
+      ∀ a, ν ((valClosure E θ (4 * H) 0 c₀)⁻¹ * twistedTranslate E (survives (4 * H * n) a) θ P) = φ (a, ![1, 0]) :=
     ⟨_, _, s.1, s.2, fun m => hw ▸ congrArg (supCoordinateValuation ν) (funext fun c => by
       rw [Prod.mk_add_mk, zero_add, add_zero, translatedThetaQuadraticTerm, v, zero_mulVec, dotProduct_zero, exp_zero, mul_one,
         div_eq_inv_mul, show survives (4 * H * n) (fun i => ((n * c i : ℕ) : ℤ)) = survives (4 * H) fun i => ((c i : ℕ) : ℤ) from
@@ -63,19 +63,19 @@ theorem theta_ne_zero_of_even_level (T : thetaChar E J θ) (nz : arithmeticSubgr
   exact mul_ne_zero (expTwoPiI_ne_zero _) hc this
 
 theorem products_height_le_card_mul (h1 : HeightAxioms) {x : κ → ℂ} (h : HasBoundedAnnihilatingPolynomial x) (h0 : 0 ≤ projectiveHeight x) :
-    HasBoundedAnnihilatingPolynomial (mem_roots_map_of_eval_eq_zero x) ∧ projectiveHeight (mem_roots_map_of_eval_eq_zero x) ≤ Fintype.card κ * projectiveHeight x := by
+    HasBoundedAnnihilatingPolynomial (coordinateRatio x) ∧ projectiveHeight (coordinateRatio x) ≤ Fintype.card κ * projectiveHeight x := by
   classical
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (ne_zero_and_algebraic_multiple h).1
   have : Nonempty κ := ⟨i⟩
   have s0 : ∏ l with x l ≠ 0, x l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l hl => (Finset.mem_filter.1 hl).2
   obtain ⟨a, b⟩ := (h1.2.1 _ x h).2 (Finset.univ.filter (x · ≠ 0)).card
-  obtain ⟨c, d⟩ := (h1.1 _ _ ((∏ l with x l ≠ 0, x l) • mem_roots_map_of_eval_eq_zero x) _ 0 fun Γ _ ν t _ => by
+  obtain ⟨c, d⟩ := (h1.1 _ _ ((∏ l with x l ≠ 0, x l) • coordinateRatio x) _ 0 fun Γ _ ν t _ => by
     rw [pow_zero, one_mul, coeffNorm_pow_le3]
     refine digitIndex_le fun p => ?_
     by_cases z : x p.2 = 0
-    · simp [mem_roots_map_of_eval_eq_zero, z]
+    · simp [coordinateRatio, z]
     have m : p.2 ∈ Finset.univ.filter (x · ≠ 0) := Finset.mem_filter.2 ⟨Finset.mem_univ _, z⟩
-    rw [Pi.smul_apply, smul_eq_mul, mem_roots_map_of_eval_eq_zero, ← Finset.prod_erase_mul _ _ m, mul_assoc, mul_div_cancel₀ _ z, map_mul,
+    rw [Pi.smul_apply, smul_eq_mul, coordinateRatio, ← Finset.prod_erase_mul _ _ m, mul_assoc, mul_div_cancel₀ _ z, map_mul,
       map_prod, ← Finset.card_erase_add_one m, pow_succ]
     exact mul_le_mul' (Finset.prod_le_pow_card _ _ _ fun l _ => le_digitIndex ν x l) (le_digitIndex ν x _)).2 a
     (smul_ne_zero s0 (Function.ne_iff.2 ⟨(i, i), div_ne_zero hi hi⟩))
@@ -120,7 +120,7 @@ theorem theta_parallelogram_bounds : ParallelogramFromHypotheses := by
   obtain ⟨hCoordEq, hThetaEstimate⟩ := h1.2.2 _ _ _ _ hRAux r1
   have key : ∀ {α β : Type} [Fintype α] [Fintype β] [Nonempty β] {x : α → ℂ} {y : β → ℂ} {k : ℕ},
       (∀ (Γ : Type) [LinearOrderedCommGroupWithZero Γ] (ν : ℂ →*₀ Γ) t, RulePiece ν t → supCoordinateValuation ν x ≤ (t ^ 2 ^ Fintype.card ι *
-        supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0))) ^ k * supCoordinateValuation ν y) → HasBoundedAnnihilatingPolynomial y → x ≠ 0 → HasBoundedAnnihilatingPolynomial x ∧ projectiveHeight x ≤ projectiveHeight y + k *
+        supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0))) ^ k * supCoordinateValuation ν y) → HasBoundedAnnihilatingPolynomial y → x ≠ 0 → HasBoundedAnnihilatingPolynomial x ∧ projectiveHeight x ≤ projectiveHeight y + k *
           (Fintype.card ι + Fintype.card (ι → Fin (4 * H)) + (2 ^ Fintype.card ι : ℕ)) * (projectiveHeight (valClosure E θ (4 * H) 0) + 1) :=
     fun {α β} _ _ _ x y k h hy x0 => by
       obtain ⟨hNOneLeKZero, hTagCapacity⟩ := (h1.2.1 _ _ hCoordEq).2 k
@@ -167,7 +167,7 @@ theorem theta_parallelogram_bounds : ParallelogramFromHypotheses := by
     have r := ThetaMatrixArithmetic.D.expTwoPiI_pairing_pow_eq_one E M0 one_pos (fun i => ((c i : ℕ) : ℤ)) a
     rw [mul_one, survives_one2] at r
     refine ⟨_ * z, 2 * (4 * H), d, by omega, (mul_pow _ _ _).trans (by rw [r, hzEq, mul_one]), ?_⟩
-    rw [mul_assoc, ← k, scaledChar_add, scaledChar_smul_self M0, valClosure, shift_invariant_of_le, shift_invariant_of_le, add_comm (augmentedCoords a)]
+    rw [mul_assoc, ← k, scaledChar_add, scaledChar_smul_self M0, valClosure, twistedTranslate, twistedTranslate, add_comm (augmentedCoords a)]
     simp [logDeriv2, expTwoPiI_zero]
   · rintro _ hPos ⟨n, rfl⟩
     have := key (fun Γ _ ν t p => (lc P 0 n (pos_of_mul_pos_right hPos M0.le) Γ _ ν t p).2.2) (sc' a).1

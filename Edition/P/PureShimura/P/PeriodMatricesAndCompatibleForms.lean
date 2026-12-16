@@ -179,7 +179,7 @@ theorem ReducedPositionData.mono {P : IntGL D.n} {δ : Siegel2.SubFamily g} (h :
     (mul_le_mul_of_nonneg_right k (nonneg_of_mul_nonneg_right ((sq_nonneg _).trans (h.hA A s i j)) t))⟩
 theorem height_bound_of_coordinate_selection (gatherAt : Siegel2.AdaptedPolynomialBasis) (nu : NumericalBounds) (hRate3 : boundedBasisAndDisplacement) (periodInput2 : boundedIntegralKernelStatement) (sp : ComplexStructureAlgebraicBound) : UniformInLevel fun c q D _ l r τ B => ∃ m V R, residualTerm2 l r m V R ∧
     ∀ (Z : ℕ) (T : ℝ), (B + Z + 2) ^ c ≤ T → (2 ≤ T ∧ m ≤ T ∧ B + q ≤ T) ∧ ∀ y ∈ IsTrivialOn D (realSquareMatrix l), SubFamily D Z y → ∃ P δ, ReducedPositionData D τ y T P δ ∧
-      Condition T P.1 P⁻¹.1 (scaling_zero_iff_components D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
+      Condition T P.1 P⁻¹.1 (iSmulAd D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
   obtain ⟨c, reduction_statement⟩ := reduction_statement gatherAt hRate3 n g q
   obtain ⟨c', tr⟩ := tor nu periodInput2 n
   obtain ⟨c₁, sp⟩ := exists_height_bound_reduction sp (n + (g + g))
@@ -203,7 +203,7 @@ theorem height_bound_of_coordinate_selection (gatherAt : Siegel2.AdaptedPolynomi
   have cs := (nu D n1 y hy.1 y hy.1).2.2.2.2.2.2.2
   refine ⟨P, δ, reduction_statement.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.hErrorNonneg2.T.inv_mul2 δ) hTauWitnessSpec
     (by rw [pow_three, tauWitness, mul_neg_one]) u1 fun A a => ⟨fun i j => ?_, (hLeMul3 A a).2.2.2, ?_⟩)⟩
-  · rw [scaling_zero_iff_components, ad_complexify]
+  · rw [iSmulAd, ad_complexify]
     refine hMatrixBound (sp _ _ _ (ad D.L ℤ '' U) _ _ _ (by simp; omega) t' P.mul_inv (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
       (Submodule.mem_comap (f := adLinear D.L ℝ).1 (Submodule.span_le.2 ?_ u.1)) ?_)
     · rintro _ ⟨a, m, rfl⟩

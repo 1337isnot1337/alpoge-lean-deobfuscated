@@ -94,7 +94,7 @@ variable (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factor
 include G l b prod_pow_bounds hg ms hΓ
 theorem norm2 {S : Set (CoordinateFamily (g + r))} (h : D.KernelTestBounds S N) {q : CoordinateFamily (g + r)} (hq : q ∈ S) : ∃ δ ∈ Γ, ∃ H ∈ box (g + r) ((N + 2) ^ e), ∃ y,
     FixesLowVectors δ ∧ JordanSl2Decomposition y ∧ y ∈ hermitianDomain2 H ∧ DefiningMatrices Empty ((4 * ((g + r) * (g + r)) + 1) * 2) (chartData2 fun x => (H x : ℂ)) ∧
-      NonzeroScalarProportional (co M q) (co M (act2 δ⁻¹.1 y)) ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 δ⁻¹.1 '' hermitianDomain2 H) := by
+      NonzeroScalarProportional (co M q) (co M (act2 δ⁻¹.1 y)) ∧ S = orbitSet (degree_closure_realization g r M) (act2 δ⁻¹.1 '' hermitianDomain2 H) := by
   have blockSumEmbedding := b.hMLeB2 g r M c 𝒯 hg
   obtain ⟨𝔥, T, a₀, z, rfl⟩ := h
   obtain ⟨ε, e1, x, hx, rfl⟩ := hq
@@ -108,14 +108,14 @@ theorem norm2 {S : Set (CoordinateFamily (g + r))} (h : D.KernelTestBounds S N) 
   obtain ⟨h, h1, h2⟩ := ms _ _ N red a' (t1 N z)
   have dt : chartData2 (fun x => (h x.1 x.2.1 x.2.2 : ℂ)) = degreeBlock hGammaSpec := (congrArg (Submodule.span ℂ <| Set.range ·)
     (funext fun k => Matrix.ext fun i j => (Rat.cast_intCast _).symm)).trans h2.symm
-  have hImageEq : hermitianDomain2 (fun x => h x.1 x.2.1 x.2.2) = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔥 x := by
+  have hImageEq : hermitianDomain2 (fun x => h x.1 x.2.1 x.2.2) = act2 γ.1 '' lieLocus 𝔥 x := by
     rw [(t x a.1).2.2.1, hermitianDomain2, dt]
     exact Set.ext fun y => ⟨fun b => a'.mem_lie_domain_iff_admissible.2 ⟨b.1, a'.2.1, b.2⟩, fun b => ⟨b.1, (a'.mem_lie_domain_iff_admissible.1 b).2.2⟩⟩
   refine ⟨δ, hδ, fun x => h x.1 x.2.1 x.2.2, Fintype.mem_piFinset.2 fun x => Finset.mem_Icc.2 (abs_le.1 (by
     exact_mod_cast h1 x.1 x.2.1 x.2.2)), act2 γ.1 x, i, red, hImageEq.ge ⟨x, mem_own_lie_domain _ a.1, rfl⟩, dt ▸ lieSpan_cutOut_degree_bound l _ a', ?_, ?_⟩
   · rw [← arithmeticAction_mul_apply G l hγ (fixes_low_inv l i) a.1]
     exact MixedShimura2.C.projectively_equivalent_trans (projectively_equivalent_symm (((blockSumEmbedding.mem _).1 e1).2 x a.1)) (((blockSumEmbedding.mem _).1 m).2 x a.1)
-  · rw [hImageEq, Set.image_image, Set.image_congr fun y (h : y ∈ scheme_bound_of_auxiliary_inputs 𝔥 x) => (arithmeticAction_mul_apply G l hγ (fixes_low_inv l i) h.1).symm]
+  · rw [hImageEq, Set.image_image, Set.image_congr fun y (h : y ∈ lieLocus 𝔥 x) => (arithmeticAction_mul_apply G l hγ (fixes_low_inv l i) h.1).symm]
     symm
     refine Set.Subset.antisymm (MixedShimura2.C.orbit_is_invariant_family G l (fun _ h => h.1) ?_) (MixedShimura2.C.orbit_is_invariant_family G l ?_ fun y hy =>
       ⟨_, inv_mem m, _, ⟨y, hy, rfl⟩, (arithmetic_action_inv_apply2 G l (fixes_low_of_mem_level_group l m) hy.1).symm⟩) <;> rintro _ ⟨y, hy, rfl⟩
@@ -125,7 +125,7 @@ theorem card_special_sets_le (N : ℕ) : {S | D.SpecialSet2 S ∧ D.KernelTestBo
   classical
   rw [← Finset.card_product]
   refine le_trans (Set.ncard_le_ncard (fun S h => ?_) (Finset.finite_toSet _)) ((Set.ncard_coe_finset _).trans_le
-    (Finset.card_image_le (f := fun x => relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 x.1⁻¹.1 '' hermitianDomain2 x.2))))
+    (Finset.card_image_le (f := fun x => orbitSet (degree_closure_realization g r M) (act2 x.1⁻¹.1 '' hermitianDomain2 x.2))))
   obtain ⟨𝔥, T, a, -, e⟩ := id h.2
   obtain ⟨δ, a1, H, a2, -, -, -, -, -, -, a3⟩ := norm2 G l b prod_pow_bounds hg ms hΓ D h.2 (e.ge (mem_orbit_hull _ (mem_own_lie_domain _ a.1)))
   exact Finset.mem_image.2 ⟨(δ, H), Finset.mem_product.2 ⟨a1, a2⟩, a3.symm⟩
@@ -142,14 +142,14 @@ theorem special_count_bound {δ K w : ℕ} (left_independent_input_proof : Point
   have d2 : ∀ o i, ((Z o).β' i).degree ≤ δ := fun o i => (hOneLeZ2 o i).trans_le (by omega)
   obtain ⟨n, hn⟩ := MixedShimura2.C.exists_common_monomial_degree D
   have key : ∀ p : Q, ∃ o, ∃ γ ∈ Γ, ∃ H ∈ box (g + r) ((N + 2) ^ e), ∃ y, FixesLowVectors γ ∧ JordanSl2Decomposition y ∧ y ∈ hermitianDomain2 H ∧
-      DefiningMatrices Empty ((4 * ((g + r) * (g + r)) + 1) * 2) (chartData2 fun x => (H x : ℂ)) ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 γ⁻¹.1 '' hermitianDomain2 H) ∧
+      DefiningMatrices Empty ((4 * ((g + r) * (g + r)) + 1) * 2) (chartData2 fun x => (H x : ℂ)) ∧ S = orbitSet (degree_closure_realization g r M) (act2 γ⁻¹.1 '' hermitianDomain2 H) ∧
       act2 γ⁻¹.1 y ∈ parameterFiber D c₀ j s (Z o) ∧ NonzeroScalarProportional (D.θ p) (D.θ (act2 γ⁻¹.1 y)) := fun ⟨p, hp⟩ => by
     obtain ⟨a1, a2, a3⟩ := h1 p hp
     have m := subset_of_closed6 cl a1
     choose o ho using (blockSumEmbedding.off p m).2
     obtain ⟨first_index_card_le_two_pow_T, -, -, _, -, hIndexSpec⟩ := (b.degBound3 g r M c 𝒯 hg 𝔲 D).2 _ p (dvd_of_hat_eq_zero o p m ho)
     obtain ⟨-, -, -, neg_one_zpow_mul_self3⟩ := ((l.hMatrixInput g r).2.2 p m).2.2.2.2.2 𝔲 D.symm
-    obtain ⟨q, cartanForm_map_one, complement_mul_add⟩ : ∃ q ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, q ∈ (Z o).Z :=
+    obtain ⟨q, cartanForm_map_one, complement_mul_add⟩ : ∃ q ∈ lieLocus (modular_uniform_below_budget g 𝔲) p, q ∈ (Z o).Z :=
       ⟨_, neg_one_zpow_mul_self3.ge ⟨_, (hIndexSpec.self_of_nhdsWithin m).1, rfl⟩, (hIndexSpec.self_of_nhdsWithin m).2⟩
     have hThetaSep : NonzeroScalarProportional (D.θ p) (D.θ q) := (D.sep p m q cartanForm_map_one.1).2 (mem_orbit_hull _ cartanForm_map_one)
     obtain ⟨γ, hγ, H, hH, y, i, hOneLeY, y2, hCubeAux, hDeltaFourthPow, hAuxiliary⟩ := norm2 G l b prod_pow_bounds hg ms hΓ D h (mem_closed_of_proportional cl a1 cartanForm_map_one.1 hThetaSep)

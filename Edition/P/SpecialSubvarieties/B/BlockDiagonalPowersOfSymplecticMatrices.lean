@@ -18,7 +18,7 @@ variable {g₁ r₁ g r j : ℕ}
 
 section
 variable (R : Type) [CommRing R]
-def rho_inv_mul_rho (g₁ r₁ g r : ℕ) : (MatrixFamily (g₁ + r₁) R × MatrixFamily (g + r) R) →ₐ[R] MatrixFamily ((g₁ + g) + (r₁ + r)) R := AlgHom.ofLinearMap
+def blockSumAlgHom (g₁ r₁ g r : ℕ) : (MatrixFamily (g₁ + r₁) R × MatrixFamily (g + r) R) →ₐ[R] MatrixFamily ((g₁ + g) + (r₁ + r)) R := AlgHom.ofLinearMap
   ⟨⟨fun p => left_auxiliary_condition_proof p.1 p.2, fun _ _ => (blockSum_add_blockSum ..).symm⟩, fun _ _ => (smul_blockSum ..).symm⟩ blockSum_one_one fun _ _ => (symplecticBlockSum_mul ..).symm
 theorem subsingleton_eq (A B : MatrixFamily 0 R) : A = B := Matrix.ext fun i => by rcases i with i | i <;> exact i.elim0
 def toZeroMatrix (X : Type) [Ring X] [Algebra R X] : X →ₐ[R] MatrixFamily 0 R := AlgHom.ofLinearMap 0 (subsingleton_eq R _ _) fun _ _ => subsingleton_eq R _ _
@@ -26,10 +26,10 @@ def intStep {X Y : Type} [Ring X] [Algebra R X] [Ring Y] [Algebra R Y] (f : (Fin
   (f.comp (Pi.algHom R _ fun i => Pi.evalAlgHom R _ i.castSucc)).prod (Pi.evalAlgHom R _ (Fin.last j))
 def blockSumEmbedding : (j : ℕ) → (Fin j → MatrixFamily (g + r) R) →ₐ[R] MatrixFamily (g * j + r * j) R
   | 0 => toZeroMatrix R _
-  | j + 1 => (rho_inv_mul_rho R (g * j) (r * j) g r).comp (intStep R (blockSumEmbedding j))
+  | j + 1 => (blockSumAlgHom R (g * j) (r * j) g r).comp (intStep R (blockSumEmbedding j))
 def blockDiagEmbedding : (j : ℕ) → (Fin j → MatrixFamily g R) →ₐ[R] MatrixFamily (g * j) R
   | 0 => toZeroMatrix R _
-  | j + 1 => (rho_inv_mul_rho R (g * j) 0 g 0).comp (intStep R (blockDiagEmbedding j))
+  | j + 1 => (blockSumAlgHom R (g * j) 0 g 0).comp (intStep R (blockDiagEmbedding j))
 variable {R}
 theorem funext_of_init_eq_last_eq {X : Type} {A B : Fin (j + 1) → X} (h : Fin.init A = Fin.init B) (h' : A (Fin.last j) = B (Fin.last j)) : A = B :=
   funext (Fin.forall_fin_succ'.2 ⟨congrFun h, h'⟩)
@@ -171,7 +171,7 @@ theorem up {𝔩 : Lie (g + r)} (o : ∀ i, MixedShimura2.TorsionMatrixCompatibi
     rw [G, ← map_one (blockSumEmbedding ℂ j), ← map_smul, ← map_add, ← map_sub, ← map_mul, ← map_mul]; rfl
   have hFourNeZero : (4 : ℂ) ≠ 0 := by norm_num
   have := finrank_map_le_of_coord_kernels ((degreeBlock (MixedShimura2.partner (shiftedVertexProduct j T) ⊓ blockKernel _ _)).comap (blockSumEmbedding ℂ j).toLinearMap) (ev (shiftedVertexProduct j T) ∘ₗ (blockSumEmbedding ℂ j).toLinearMap)
-    (fun i => ev (T i) ∘ₗ LinearMap.proj i) (fun i => eval_smul_of_homogeneous (𝔩 ⊓ MixedShimura2.partner (T i) ⊓ blockKernel g r) (T i)) (fun A u => by
+    (fun i => ev (T i) ∘ₗ LinearMap.proj i) (fun i => lieTangentSubspace (𝔩 ⊓ MixedShimura2.partner (T i) ⊓ blockKernel g r) (T i)) (fun A u => by
       have := (proj (scaleFactor5.complex_structure_eigen_relations a.l.hMFourth m).1 (scaleFactor5.complex_structure_eigen_relations a.l.hMFourth m).2.1 (blockSumEmbedding ℂ j A)).1
       rw [P, show (fun i => (1 + I • inducedMap (T i)) * A i * (1 - I • inducedMap (T i))) = 0 from funext fun i => (p i _).2 (u i), map_zero,
         map_zero] at this

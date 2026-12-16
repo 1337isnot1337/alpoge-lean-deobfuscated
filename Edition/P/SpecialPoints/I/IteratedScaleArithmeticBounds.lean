@@ -60,11 +60,11 @@ theorem matrix_pow_bounded (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition
   have e : 32 * c ≤ F R := (val_prod_le_add (b2 b) l').trans (tensor_pow_iterate_le_growth g b (k := 1))
   exact (this c).mono ((iterate_le_A_one_of_four_mul_le (R := F R) (by omega)).trans ((ack_le_ground g (F^[1] R)).trans (intStep 1)))
 
-theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) : ∃ P : ℚ[X], ReducedFourVertexData (F^[16] R) (aeval M P) ∧ Set.InjOn (aeval · P) (mem_roots_map_of_eval_eq_zero M) ∧
-    ∀ x ∈ mem_roots_map_of_eval_eq_zero M, aeval x P ≠ 0 ∧ ∀ y ∈ mem_roots_map_of_eval_eq_zero M, x + y ∈ mem_roots_map_of_eval_eq_zero M → aeval (x + y) P = aeval x P * aeval y P := by
+theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) : ∃ P : ℚ[X], ReducedFourVertexData (F^[16] R) (aeval M P) ∧ Set.InjOn (aeval · P) (minpolyRootSet M) ∧
+    ∀ x ∈ minpolyRootSet M, aeval x P ≠ 0 ∧ ∀ y ∈ minpolyRootSet M, x + y ∈ minpolyRootSet M → aeval (x + y) P = aeval x P * aeval y P := by
   classical
   have B := large_growth_iterate g b
-  obtain ⟨Λ, e, lc⟩ : ∃ Λ : Finset ℂ, mem_roots_map_of_eval_eq_zero M = Λ ∧ Λ.card ≤ (minpoly ℚ M).natDegree := ⟨_, rootSet_def _ _,
+  obtain ⟨Λ, e, lc⟩ : ∃ Λ : Finset ℂ, minpolyRootSet M = Λ ∧ Λ.card ≤ (minpoly ℚ M).natDegree := ⟨_, rootSet_def _ _,
     (Multiset.toFinset_card_le _).trans ((card_roots' _).trans natDegree_map_le)⟩
   have dg : (minpoly ℚ M).natDegree ≤ n :=
     (natDegree_le_of_dvd M.minpoly_dvd_charpoly M.charpoly_monic.ne_zero).trans_eq (by simp)

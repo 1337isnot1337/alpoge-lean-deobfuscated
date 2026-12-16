@@ -121,9 +121,9 @@ end
 open hBetaLe5
 
 theorem rational_theta_coords_eq_complex (m : ℕ) (a : RatCharSpace (Fin g)) :
-    levelThetaCoord m (fun t => ex t) (fun a => thetaChar Ω (withTensor a)) a = mul_vec_eq_of_cm_fixed_torsion m Ω (withTensor a) := by
+    levelThetaCoord m (fun t => ex t) (fun a => thetaChar Ω (withTensor a)) a = scaledTranslatedThetaChar m Ω (withTensor a) := by
   funext b
-  simp only [levelThetaCoord, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt]
+  simp only [levelThetaCoord, Transcendence.K.scaledTranslatedThetaChar, translateWitt]
   congr 2
   · simp [hyPolar, sym, hpq2, point2, withTensor, dotProduct]
   · ext <;> simp [withTensor, hpq2, point2]
@@ -141,7 +141,7 @@ theorem mem_lattice_iff_exists_shift {a : V (Fin g)} : a ∈ standardLattice2 g 
     obtain ⟨l, rfl⟩ := p
     exact ⟨-l, by ext <;> simp [localShiftPoint]⟩
 
-theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq_of_cm_fixed_torsion 4 Ω a = c • mul_vec_eq_of_cm_fixed_torsion 4 Ω a') :
+theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : scaledTranslatedThetaChar 4 Ω a = c • scaledTranslatedThetaChar 4 Ω a') :
     ∃ l, a = a' + localShiftPoint l := by
   have k₁ : ∀ x, translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint x) (thetaChar Ω) ((4 : ℝ) • a) =
       c * translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint x) (thetaChar Ω) ((4 : ℝ) • a') := fun x => by
@@ -157,18 +157,18 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq
     simp only [Pi.smul_apply, smul_eq_mul] at e1 e2
     refine mul_left_cancel₀ (ex_ne_zero _) (e1.symm.trans ?_)
     rw [mul_left_comm, ← e2, hScaleEq, mul_left_comm]
-  have k₂ : ∀ x a i, mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) i =
+  have k₂ : ∀ x a i, scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) i =
       ex (sym (point2 i) ((4 : ℝ)⁻¹ • localShiftPoint x) : ℝ) * ex (-sym (localShiftPoint x) a : ℝ) *
         translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • hBetaLe5.up i)) (thetaChar Ω) ((4 : ℝ) • a) := fun x a i => by
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, translateWitt, torsionPoint_eq_inv_smul, latticePoint_add, latticePoint_zsmul, ← mul_assoc, ← ex_add, ← ex_add]
+    rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, translateWitt, torsionPoint_eq_inv_smul, latticePoint_add, latticePoint_zsmul, ← mul_assoc, ← ex_add, ← ex_add]
     congr 2
     · simp only [smul_add, smul_smul, sym_add_left, sym_add_right, sym_smul_left, sym_smul_right]
       push_cast
       ring
     · push_cast
       module
-  have k₃ : ∀ x, ex (sym (localShiftPoint x) a : ℝ) • mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) =
-      (c * ex (sym (localShiftPoint x) a' : ℝ)) • mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a' + (8 : ℝ)⁻¹ • localShiftPoint x) := fun x => by
+  have k₃ : ∀ x, ex (sym (localShiftPoint x) a : ℝ) • scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) =
+      (c * ex (sym (localShiftPoint x) a' : ℝ)) • scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a' + (8 : ℝ)⁻¹ • localShiftPoint x) := fun x => by
     have z : ∀ t : ℝ, ex t * ex (-t : ℝ) = 1 := fun t => by rw [← ex_add]; simp [ex_zero]
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, k₂, k₁]
@@ -209,17 +209,17 @@ end LevelFourTheta
 
 open LevelFourTheta
 
-theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditionLaw 2 (mul_vec_eq_of_cm_fixed_torsion 4 Ω) := by
+theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditionLaw 2 (scaledTranslatedThetaChar 4 Ω) := by
   refine ⟨h.thetaTorsion_ne_zero (by decide) four_ne_zero, fun i i' l => ?_⟩
   obtain ⟨P, p1, p2⟩ := (addition_law_of_theta_relations (complex_theta_system h two_ne_zero) le_rfl two_ne_zero fun a => by
     obtain ⟨b, hb⟩ := Function.ne_iff.1 (h.thetaTorsion_ne_zero even_two two_ne_zero (withTensor ((2 : ℚ)⁻¹ • a)))
     rw [← rational_theta_coords_eq_complex, levelThetaCoord, ← Nat.cast_smul_eq_nsmul ℚ, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero] at hb
     exact ⟨_, TwistedTheta.nsmul_torsion_rep_mem two_ne_zero b, right_ne_zero_of_mul hb⟩).law i i' l
-  have c : ∀ b, Continuous fun a => mul_vec_eq_of_cm_fixed_torsion 4 Ω a b := fun b =>
+  have c : ∀ b, Continuous fun a => scaledTranslatedThetaChar 4 Ω a b := fun b =>
     (h.holomorphic.translateWitt h _).continuous2.comp (continuous_const_smul _)
   refine ⟨P, p1, fun a b => (dense_isRat.prod dense_isRat).induction (P := fun x : V _ × V _ =>
-    MvPolynomial.eval (Sum.elim (mul_vec_eq_of_cm_fixed_torsion 4 Ω x.1) (mul_vec_eq_of_cm_fixed_torsion 4 Ω x.2)) P =
-      mul_vec_eq_of_cm_fixed_torsion 4 Ω (x.1 + x.2) i * mul_vec_eq_of_cm_fixed_torsion 4 Ω (x.1 - x.2) i' * ∏ t, mul_vec_eq_of_cm_fixed_torsion 4 Ω x.2 (l t)) ?_
+    MvPolynomial.eval (Sum.elim (scaledTranslatedThetaChar 4 Ω x.1) (scaledTranslatedThetaChar 4 Ω x.2)) P =
+      scaledTranslatedThetaChar 4 Ω (x.1 + x.2) i * scaledTranslatedThetaChar 4 Ω (x.1 - x.2) i' * ∏ t, scaledTranslatedThetaChar 4 Ω x.2 (l t)) ?_
     (isClosed_eq ((MvPolynomial.continuous_eval P).comp (continuous_pi ?_)) ?_) (a, b)⟩
   · rintro ⟨x, y⟩ ⟨hx, hy⟩
     obtain ⟨x, rfl⟩ := RationalLattice.exists_rational_preimage hx

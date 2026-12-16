@@ -64,30 +64,30 @@ theorem comap_fromRows_bot (s : Matrix κ ι R) (t : Matrix μ ι R) :
       sum_elim_eq_zero_iff]
 
 theorem columnSpan_le_pow (v : Matrix ι κ R) {U : κ → M.Sub Unit} {V : M.Sub Unit} (h : ∀ i, U i ≤ V) :
-    span_bounded_elements_eq_top v U ≤ V.pow ι := Finset.sup_le fun i _ => by
+    columnImageSpan v U ≤ V.pow ι := Finset.sup_le fun i _ => by
   have := Sub.map_pow_le (Matrix.of fun j (_ : Unit) => v j i) (U i)
   rw [Sub.pow_unit] at this
   exact this.trans fun _ hx => Sub.mem_step_iff_fixed.2 fun j => h i (Sub.mem_step_iff_fixed.1 hx j)
 
 theorem columnSpan_fromCols (v : Matrix ι κ R) (v' : Matrix ι κ' R) (U : κ → M.Sub Unit) (U' : κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (fromCols v v') (Sum.elim U U') = span_bounded_elements_eq_top v U ⊔ span_bounded_elements_eq_top v' U' := by
-  simp only [Sub.span_bounded_elements_eq_top]
+    columnImageSpan (fromCols v v') (Sum.elim U U') = columnImageSpan v U ⊔ columnImageSpan v' U' := by
+  simp only [Sub.columnImageSpan]
   rw [← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
 
 theorem columnSpan_fromBlocks (v : Matrix ι κ R) (v' : Matrix ι' κ' R) (U : κ → M.Sub Unit) (U' : κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (fromBlocks v 0 0 v') (Sum.elim U U') = (span_bounded_elements_eq_top v U).blockSum (span_bounded_elements_eq_top v' U') := by
+    columnImageSpan (fromBlocks v 0 0 v') (Sum.elim U U') = (columnImageSpan v U).blockSum (columnImageSpan v' U') := by
   classical
-  have hl : span_bounded_elements_eq_top (fromRows v (0 : Matrix ι' κ R)) U =
-      (span_bounded_elements_eq_top v U).map (fromRows (1 : Matrix ι ι R) 0) := by
+  have hl : columnImageSpan (fromRows v (0 : Matrix ι' κ R)) U =
+      (columnImageSpan v U).map (fromRows (1 : Matrix ι ι R) 0) := by
     rw [Sub.map_combine, fromRows_mul, Matrix.one_mul, Matrix.zero_mul]
-  have hr : span_bounded_elements_eq_top (fromRows (0 : Matrix ι κ' R) v') U' =
-      (span_bounded_elements_eq_top v' U').map (fromRows (0 : Matrix ι ι' R) 1) := by
+  have hr : columnImageSpan (fromRows (0 : Matrix ι κ' R) v') U' =
+      (columnImageSpan v' U').map (fromRows (0 : Matrix ι ι' R) 1) := by
     rw [Sub.map_combine, fromRows_mul, Matrix.one_mul, Matrix.zero_mul]
   rw [← fromCols_fromRows_eq_fromBlocks, columnSpan_fromCols, hl, hr, ← Sub.map_blockSum_fromCols,
     fromCols_fromRows_eq_fromBlocks, fromBlocks_one, Sub.map_one2]
 
-theorem stack_eq_columnSpan_selection (U : κ → M.Sub Unit) : Sub.stack U = span_bounded_elements_eq_top (selectionMatrix R Prod.snd) U := by
+theorem stack_eq_columnSpan_selection (U : κ → M.Sub Unit) : Sub.stack U = columnImageSpan (selectionMatrix R Prod.snd) U := by
   classical
   have e : (fun j (q : Unit × κ) => selectionMatrix R Prod.snd j q.2) =
       (1 : Matrix (Unit × κ) (Unit × κ) R) := by
@@ -123,7 +123,7 @@ namespace MatrixPresentation
 variable {A ι κ : Type} [Fintype ι] [Fintype κ] {R : Type} [CommRing R] {M : SubmoduleModel.{u} R}
 
 def eval (d : MatrixPresentation A ι) (U : A → M.Sub Unit) : M.Sub ι :=
-  (span_bounded_elements_eq_top (intMatrixCast R d.v) (fun i => U (d.a i)) ⊓ comap2 (intMatrixCast R d.k) ⊥).map (intMatrixCast R d.p)
+  (columnImageSpan (intMatrixCast R d.v) (fun i => U (d.a i)) ⊓ comap2 (intMatrixCast R d.k) ⊥).map (intMatrixCast R d.p)
 
 def gen (a : A) : MatrixPresentation A Unit := ⟨Unit, Unit, Unit, 1, fun _ => a, 0, 1⟩
 def map (t : Matrix κ ι ℤ) (d : MatrixPresentation A ι) : MatrixPresentation A κ := ⟨d.ρ, d.κ, d.μ, d.v, d.a, d.k, t * d.p⟩
@@ -137,9 +137,9 @@ theorem eval_gen (a : A) : (gen a).eval U = U a := by
   have h0 : comap2 (0 : Matrix Unit Unit R) (⊥ : M.Sub Unit) = ⊤ := top_unique fun x _ => by simp
   have h1 : (Matrix.of fun i (_ : Unit) => (1 : Matrix Unit Unit R) i default) = 1 := by ext; simp
   have e : (gen a).eval U = Sub.map (intMatrixCast R (1 : Matrix Unit Unit ℤ))
-      (span_bounded_elements_eq_top (intMatrixCast R (1 : Matrix Unit Unit ℤ)) (fun _ : Unit => U a) ⊓ comap2 (intMatrixCast R (0 : Matrix Unit Unit ℤ)) ⊥) := rfl
+      (columnImageSpan (intMatrixCast R (1 : Matrix Unit Unit ℤ)) (fun _ : Unit => U a) ⊓ comap2 (intMatrixCast R (0 : Matrix Unit Unit ℤ)) ⊥) := rfl
   rw [e, castMatrix_one, castMatrix_zero, h0, inf_top_eq, Sub.map_one2]
-  simp only [Sub.span_bounded_elements_eq_top, Finset.univ_unique, Finset.sup_singleton]
+  simp only [Sub.columnImageSpan, Finset.univ_unique, Finset.sup_singleton]
   show Sub.map _ (U a) = U a
   rw [h1, Sub.map_one2]
 
@@ -153,7 +153,7 @@ theorem eval_inf (d d' : MatrixPresentation A ι) : (d.inf2 d').eval U = d.eval 
   have hU : (fun i => U (Sum.elim d.a d'.a i)) =
       Sum.elim (fun i => U (d.a i)) (fun i => U (d'.a i)) := by
     funext i; cases i <;> rfl
-  show Sub.map (intMatrixCast R (fromCols d.p 0)) (span_bounded_elements_eq_top (intMatrixCast R (fromBlocks d.v 0 0 d'.v))
+  show Sub.map (intMatrixCast R (fromCols d.p 0)) (columnImageSpan (intMatrixCast R (fromBlocks d.v 0 0 d'.v))
     (fun i => U (Sum.elim d.a d'.a i)) ⊓ comap2 (intMatrixCast R (fromRows (fromBlocks d.k 0 0 d'.k) (fromCols d.p (-d'.p)))) ⊥) = _
   rw [hU, int_matrix_cast_from_cols2, castMatrix_blockDiagonalPair, castMatrix_fromRows, castMatrix_blockDiagonalPair, int_matrix_cast_from_cols2,
       castMatrix_neg, castMatrix_zero,
@@ -171,16 +171,16 @@ theorem exists_presentation_of_generated {M : SubmoduleModel.{u} ℚ} {U : A →
   have e : (fun j => U ((a j).elim a₀ id)) = fun j => (a j).elim ⊤ U :=
       funext fun j => by cases a j <;> simp [ha₀]
   rw [hw M U, Sub.map_smul_of_isUnit hc', Sub.comap_smul_of_isUnit hc]
-  show Sub.map _ (span_bounded_elements_eq_top (intMatrixCast ℚ (selectionMatrix ℤ Prod.snd)) (fun j => U ((a j).elim a₀ id)) ⊓ _) = _
+  show Sub.map _ (columnImageSpan (intMatrixCast ℚ (selectionMatrix ℤ Prod.snd)) (fun j => U ((a j).elim a₀ id)) ⊓ _) = _
   rw [castMatrix_selectionMatrix, ← stack_eq_columnSpan_selection, e]
 
 theorem exists_dim_formula {M : FiniteRankModel.{u} R} (U : A → M.Sub Unit) (d : MatrixPresentation A ι) : FiniteRankModel.size2 (M := M) (d.eval U) =
-    FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top (intMatrixCast R (fromRows d.k d.p * d.v)) fun i => U (d.a i)) -
-      FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top (intMatrixCast R (d.k * d.v)) fun i => U (d.a i)) := by
+    FiniteRankModel.size2 (M := M) (columnImageSpan (intMatrixCast R (fromRows d.k d.p * d.v)) fun i => U (d.a i)) -
+      FiniteRankModel.size2 (M := M) (columnImageSpan (intMatrixCast R (d.k * d.v)) fun i => U (d.a i)) := by
   rw [eval, castMatrix_mul, castMatrix_mul, castMatrix_fromRows, ← Sub.map_combine, ← Sub.map_combine]
-  have h1 := FiniteRankModel.dim_eq_map_add_ker (M := M) (intMatrixCast R d.p) ((span_bounded_elements_eq_top (intMatrixCast R d.v) fun i => U (d.a i)) ⊓ comap2 (intMatrixCast R d.k) ⊥)
-  have h2 := FiniteRankModel.dim_eq_map_add_ker (M := M) (intMatrixCast R d.k) (span_bounded_elements_eq_top (intMatrixCast R d.v) fun i => U (d.a i))
-  have h3 := FiniteRankModel.dim_eq_map_add_ker (M := M) (fromRows (intMatrixCast R d.k) (intMatrixCast R d.p)) (span_bounded_elements_eq_top (intMatrixCast R d.v) fun i => U (d.a i))
+  have h1 := FiniteRankModel.dim_eq_map_add_ker (M := M) (intMatrixCast R d.p) ((columnImageSpan (intMatrixCast R d.v) fun i => U (d.a i)) ⊓ comap2 (intMatrixCast R d.k) ⊥)
+  have h2 := FiniteRankModel.dim_eq_map_add_ker (M := M) (intMatrixCast R d.k) (columnImageSpan (intMatrixCast R d.v) fun i => U (d.a i))
+  have h3 := FiniteRankModel.dim_eq_map_add_ker (M := M) (fromRows (intMatrixCast R d.k) (intMatrixCast R d.p)) (columnImageSpan (intMatrixCast R d.v) fun i => U (d.a i))
   rw [comap_fromRows_bot, ← inf_assoc] at h3
   linarith
 end MatrixPresentation

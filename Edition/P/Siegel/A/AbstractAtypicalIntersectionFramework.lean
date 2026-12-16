@@ -45,7 +45,7 @@ structure IsZeroLocusCorrespondence (R : A → A → Prop) : Prop where
   right : ∀ τ' ∈ X, ∃ τ, R τ τ'
   fwd : ∀ f ∈ 𝓕, ∃ f' ∈ 𝓕, ∀ τ τ', R τ τ' → (f τ = 0 ↔ f' τ' = 0)
   bwd : ∀ f' ∈ 𝓕, ∃ f ∈ 𝓕, ∀ τ τ', R τ τ' → (f τ = 0 ↔ f' τ' = 0)
-def commutant_bound_of_pow_sub (R : A → A → Prop) (W : Set A) : Set A := {τ' | ∃ τ ∈ W, R τ τ'}
+def relImage (R : A → A → Prop) (W : Set A) : Set A := {τ' | ∃ τ ∈ W, R τ τ'}
 def hom_isSaturated {G : Type} [Group G] (a : G → A → A) (Γ : Subgroup G) (W : Set A) : Set A :=
   {τ | ∃ γ ∈ Γ, ∃ τ' ∈ W, τ = a γ τ'}
 end
@@ -65,7 +65,7 @@ def embed2 (c₀ : κ) (τ : A) (c : κ) : ℂ := θ τ c / θ τ c₀
 def hSegment (c₀ : κ) (W : Set A) : Ideal (MvPolynomial κ ℂ) := vanishingIdeal ℂ (embed2 θ c₀ '' {τ ∈ W | θ τ c₀ ≠ 0})
 def gradingPoly (P : Ideal (MvPolynomial κ ℂ)) : Set A :=
   {τ ∈ X | ∀ Q ∈ P, ∀ k, Q.IsHomogeneous k → eval (θ τ) Q = 0}
-def compare_of_coordinate_dependence (K : Set ℂ) (p : A) : Set A := {τ ∈ X | ∀ f ∈ formsOver θ K, f p = 0 → f τ = 0}
+def pointClosureOver (K : Set ℂ) (p : A) : Set A := {τ ∈ X | ∀ f ∈ formsOver θ K, f p = 0 → f τ = 0}
 def idealDefinedOver (K : Set ℂ) (W : Set A) : Prop := ∀ (k : ℕ) (P : MvPolynomial κ ℂ), P.IsHomogeneous k →
   (∀ τ ∈ W, eval (θ τ) P = 0) → P ∈ Submodule.span ℂ
     {Q : MvPolynomial κ ℂ | Q.IsHomogeneous k ∧ (∀ m, Q.coeff m ∈ K) ∧ ∀ τ ∈ W, eval (θ τ) Q = 0}
@@ -104,9 +104,9 @@ theorem optFinite_siegel_eq (𝓕 : Set (CoordinateFamily g → ℂ)) (Γ : Subg
     Siegel2.OptFinite2 𝓕 Γ = OptFinite2 (siegelProof g) 𝓕 (IsSpecialSet Γ) := rfl
 theorem atypFinite_siegel_eq (𝓕 : Set (CoordinateFamily g → ℂ)) (Γ : Subgroup (SubFamily g)) :
     Siegel2.AtypFinite2 𝓕 Γ = AtypFinite2 (siegelProof g) 𝓕 (IsSpecialSet Γ) := rfl
-theorem level_forms_eq_coordForm (M : ℕ) : (thetaForms M : Set (CoordinateFamily g → ℂ)) = coordForm (bound_of_combined_polynomial_families M) := rfl
-theorem orbit_eq_saturation (Γ : Subgroup (SubFamily g)) : relfinrank_bounds_of_orbit_card Γ = hom_isSaturated (fun γ : SubFamily g => act2 γ.1) Γ := rfl
-theorem supportDegree_siegel_eq (E : Subfield ℂ) (M d : ℕ) (τ : CoordinateFamily g) : Siegel2.BoundedAlgebraicDegree E M d τ = BoundedAlgebraicDegree E d (bound_of_combined_polynomial_families M τ) := rfl
+theorem level_forms_eq_coordForm (M : ℕ) : (thetaForms M : Set (CoordinateFamily g → ℂ)) = coordForm (thetaConstantAtLevel M) := rfl
+theorem orbit_eq_saturation (Γ : Subgroup (SubFamily g)) : orbitSet Γ = hom_isSaturated (fun γ : SubFamily g => act2 γ.1) Γ := rfl
+theorem supportDegree_siegel_eq (E : Subfield ℂ) (M d : ℕ) (τ : CoordinateFamily g) : Siegel2.BoundedAlgebraicDegree E M d τ = BoundedAlgebraicDegree E d (thetaConstantAtLevel M τ) := rfl
 
 def LevelThreeSpecialSetSpec : Prop := ∀ (B R : Type) [CommRing B] [CommRing R] [IsDomain R] [Algebra B R] [Algebra.FiniteType B R],
   Function.Injective (algebraMap B R) → ∀ h : R, h ≠ 0 → ∃ D : B, D ≠ 0 ∧
@@ -148,9 +148,9 @@ def hNPos4 : Prop := ∀ (A : Type) (X : Set A) (𝓕 : Set (A → ℂ)), Noethe
 def ApproximateQuadraticFormPrinciple : Prop := ∀ (A : Type) (X : Set A) (𝓕 : Set (A → ℂ)) (SpecialSet2 : Set A → Prop),
   NoetherianClosedSystem X 𝓕 → hasSpecialClosure X 𝓕 SpecialSet2 → OptFinite2 X 𝓕 SpecialSet2 → AtypFinite2 X 𝓕 SpecialSet2
 def HasPairedFlagTransfer : Prop := ∀ (A : Type) (X : Set A) (𝓕 : Set (A → ℂ)) (R : A → A → Prop), IsZeroLocusCorrespondence X 𝓕 R →
-  IsZeroLocusCorrespondence X 𝓕 (flip R) ∧ ∀ W, Closed2 X 𝓕 W → Closed2 X 𝓕 (commutant_bound_of_pow_sub R W) ∧ (∀ τ τ', R τ τ' → (τ ∈ W ↔ τ' ∈ commutant_bound_of_pow_sub R W)) ∧
-    commutant_bound_of_pow_sub (flip R) (commutant_bound_of_pow_sub R W) = W ∧ (Subvariety2 X 𝓕 W → Subvariety2 X 𝓕 (commutant_bound_of_pow_sub R W)) ∧
-    chains2 X 𝓕 (commutant_bound_of_pow_sub R W) = chains2 X 𝓕 W
+  IsZeroLocusCorrespondence X 𝓕 (flip R) ∧ ∀ W, Closed2 X 𝓕 W → Closed2 X 𝓕 (relImage R W) ∧ (∀ τ τ', R τ τ' → (τ ∈ W ↔ τ' ∈ relImage R W)) ∧
+    relImage (flip R) (relImage R W) = W ∧ (Subvariety2 X 𝓕 W → Subvariety2 X 𝓕 (relImage R W)) ∧
+    chains2 X 𝓕 (relImage R W) = chains2 X 𝓕 W
 def QuotientByGroupTransfer : Prop := ∀ (A G : Type) [Group G] (a : G → A → A) (Γ : Subgroup G) (X : Set A) (𝓕 𝓕' : Set (A → ℂ))
   (SpecialSet2 isSpecial : Set A → Prop), NoetherianClosedSystem X 𝓕 →
   (∀ τ ∈ X, a 1 τ = τ ∧ ∀ γ ∈ Γ, a γ τ ∈ X ∧ ∀ δ ∈ Γ, a (δ * γ) τ = a δ (a γ τ)) →
@@ -179,17 +179,17 @@ def ProductExpansionNormBounds : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set
   ∀ (K : Subfield ℂ) (W Y : Set A), Y ⊆ W → (∀ τ ∈ Y, θ τ ≠ 0 ∧ ∀ c₀ c, embed2 θ c₀ τ c ∈ K) →
     (∀ f ∈ coordForm θ, (∀ τ ∈ Y, f τ = 0) → ∀ τ ∈ W, f τ = 0) → idealDefinedOver θ K W
 def BinaryPolynomial2 : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯, ImportedModel X θ 𝒯 →
-  (∀ (W : Set A) (K : Set ℂ), Subvariety2 X (coordForm θ) W → K.Countable → ∃ p ∈ W, W ⊆ compare_of_coordinate_dependence X θ K p) ∧
-  (idealDefinedOver θ AlgNumbers X → ∀ K : Subfield ℂ, IsAlgClosed K → ∀ p ∈ X, Subvariety2 X (coordForm θ) (compare_of_coordinate_dependence X θ K p) ∧
-    ∀ c₀, θ p c₀ ≠ 0 → hSegment θ c₀ (compare_of_coordinate_dependence X θ K p) = definingIdealOver K (embed2 θ c₀ p) ∧
-      ∀ r, r ≤ dim X (coordForm θ) (compare_of_coordinate_dependence X θ K p) ↔ ∃ j : Fin r → κ, AlgebraicIndependent K (embed2 θ c₀ p ∘ j))
+  (∀ (W : Set A) (K : Set ℂ), Subvariety2 X (coordForm θ) W → K.Countable → ∃ p ∈ W, W ⊆ pointClosureOver X θ K p) ∧
+  (idealDefinedOver θ AlgNumbers X → ∀ K : Subfield ℂ, IsAlgClosed K → ∀ p ∈ X, Subvariety2 X (coordForm θ) (pointClosureOver X θ K p) ∧
+    ∀ c₀, θ p c₀ ≠ 0 → hSegment θ c₀ (pointClosureOver X θ K p) = definingIdealOver K (embed2 θ c₀ p) ∧
+      ∀ r, r ≤ dim X (coordForm θ) (pointClosureOver X θ K p) ↔ ∃ j : Fin r → κ, AlgebraicIndependent K (embed2 θ c₀ p ∘ j))
 def hErrorNonneg2 : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯 SpecialSet2 sp KernelTestBounds ζ,
   ImportedModel X θ 𝒯 → Spec X θ SpecialSet2 sp KernelTestBounds ζ → hasSpecialClosure X (coordForm θ) SpecialSet2 ∧
-  (∀ K : Subfield ℂ, IsAlgClosed K → ∀ p ∈ X, compare_of_coordinate_dependence X θ K p ⊆ sp p ∧ ∀ W, p ∈ W → W ⊆ compare_of_coordinate_dependence X θ K p →
+  (∀ K : Subfield ℂ, IsAlgClosed K → ∀ p ∈ X, pointClosureOver X θ K p ⊆ sp p ∧ ∀ W, p ∈ W → W ⊆ pointClosureOver X θ K p →
     sectionMassDefect X (coordForm θ) SpecialSet2 W = dim X (coordForm θ) (sp p) - dim X (coordForm θ) W) ∧
   ∀ σ : ℂ ≃+* ℂ, σ ζ = ζ → IsZeroLocusCorrespondence X (coordForm θ) (GaloisRelated X θ σ) ∧ ∀ p p', GaloisRelated X θ σ p p' →
     dim X (coordForm θ) (sp p') = dim X (coordForm θ) (sp p) ∧ ∀ K : Set ℂ, (∀ y ∈ K, σ y = y) →
-      compare_of_coordinate_dependence X θ K p' = compare_of_coordinate_dependence X θ K p ∧ ∀ V, Closed2 X (formsOver θ K) V →
+      pointClosureOver X θ K p' = pointClosureOver X θ K p ∧ ∀ V, Closed2 X (formsOver θ K) V →
         (p ∈ V ↔ p' ∈ V) ∧ (IsOptimalAt X θ sp V p' → IsOptimalAt X θ sp V p)
 def hProductNonneg2 : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯 SpecialSet2 sp KernelTestBounds ζ,
   ImportedModel X θ 𝒯 → Spec X θ SpecialSet2 sp KernelTestBounds ζ → polyComplexityBound X θ sp KernelTestBounds ⊥ →
@@ -200,8 +200,8 @@ def hFirstProduct2 : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A 
     {S | ∃ p ∈ V, (∀ c₀ c, IsAlgebraic E (embed2 θ c₀ p c)) ∧ ¬ IsOptimalAt X θ sp V p ∧ S = sp p}.Finite
 def hRate2 : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯 SpecialSet2 sp KernelTestBounds ζ,
   ImportedModel X θ 𝒯 → Spec X θ SpecialSet2 sp KernelTestBounds ζ → ∀ K : Subfield ℂ, Countable K → IsAlgClosed K →
-  ∀ V, Closed2 X (formsOver θ K) V → ∀ p ∈ X, Optimal2 X (coordForm θ) SpecialSet2 V (compare_of_coordinate_dependence X θ K p) →
-  ∀ (c₀ : κ) (j : Fin (dim X (coordForm θ) (compare_of_coordinate_dependence X θ K p)) → κ), θ p c₀ ≠ 0 → AlgebraicIndependent K (embed2 θ c₀ p ∘ j) →
+  ∀ V, Closed2 X (formsOver θ K) V → ∀ p ∈ X, Optimal2 X (coordForm θ) SpecialSet2 V (pointClosureOver X θ K p) →
+  ∀ (c₀ : κ) (j : Fin (dim X (coordForm θ) (pointClosureOver X θ K p)) → κ), θ p c₀ ≠ 0 → AlgebraicIndependent K (embed2 θ c₀ p ∘ j) →
     ¬ IsOptimalAt X θ sp {τ ∈ V | ∀ i, θ τ (j i) = embed2 θ c₀ p (j i) * θ τ c₀} p
 def OptimalFinitenessFromBounds : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯 SpecialSet2 sp KernelTestBounds ζ,
   ImportedModel X θ 𝒯 → Spec X θ SpecialSet2 sp KernelTestBounds ζ → polyComplexityBound X θ sp KernelTestBounds ⊥ → largeCountForcesFamily X θ sp KernelTestBounds → OptFinite2 X (coordForm θ) SpecialSet2

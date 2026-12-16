@@ -25,7 +25,7 @@ def LaurentPoly (M : ℕ) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (k : �
   ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P
 def parameterFiber (B₀ : Frame2 D.L D.y₀) (y : Vec2 D.n ℝ) : Matrix (Fin D.n) (Fin (complexDimension2 D.L D.y₀)) ℂ := D.e2 (D.co D.y₀ y) * of B₀
 end
-def dist_sq_le_of_segment {A κ : Type} (b : κ → ℕ) (u : A → κ → ℂ) (S : Set A) : Set (κ → ℂ) :=
+def weightedScalingOrbit {A κ : Type} (b : κ → ℕ) (u : A → κ → ℂ) (S : Set A) : Set (κ → ℂ) :=
   {x | ∃ s : ℂ, s ≠ 0 ∧ ∃ y ∈ S, ∀ i, x i = s ^ b i * u y i}
 def TaggedMatrixRank {κ : Type} (S : Set (κ → ℂ)) (n : ℕ) : Prop := ∀ q : Fin (n + 1) → MvPolynomial κ ℂ,
   ∃ R : MvPolynomial (Fin (n + 1)) ℂ, R ≠ 0 ∧ aeval q R ∈ vanishingIdeal ℂ S
@@ -50,7 +50,7 @@ def HolomorphicFunctionAxioms : Prop := ∀ D : Datum2, (∀ g, D.IsHolomorphicA
     (∀ R : ℝ, ∃ u : ι → ℝ, Summable u ∧ ∀ i, ∀ y ∈ D.X, 1 + ‖y‖ ≤ R → ‖f i y‖ ≤ u i) → D.IsHolomorphicAtIdentity fun y => ∑' i, f i y
 def HolomorphicAxiomsImplication : Prop := LocalStructureStatement → PeriodCoordinateTopology → HolomorphicFunctionAxioms
 def LocalWeakSpecialCharts : Prop := ForAllBases fun D _ _ _ θ _ => ∀ U y, D.TorsionMatrixCompatibility U y → ∃ (r : ℝ) (Φ : (Fin (D.hFinMod U y) → ℂ) → Vec2 D.n ℝ), 0 < r ∧
-  Φ 0 = y ∧ (∀ w ∈ Metric.ball 0 r, Φ w ∈ D.scheme_bound_of_auxiliary_inputs U y) ∧
+  Φ 0 = y ∧ (∀ w ∈ Metric.ball 0 r, Φ w ∈ D.subspaceSlice U y) ∧
   (∀ f, D.IsHolomorphicAtIdentity f → DifferentiableOn ℂ (fun w => f (Φ w)) (Metric.ball 0 r)) ∧ ∀ s : ℂ, s ≠ 0 →
     Function.Injective (fderiv ℂ (fun w : Fin (D.hFinMod U y + 1) → ℂ => (s + w 0) • θ (Φ (Fin.tail w))) 0)
 def LocalChartsImplication : Prop := Lie.Comparison2 → Lie.PeriodDomainCompatibility → F.SpecialLieStructure → LocalStructureStatement → PeriodCoordinateTopology → LocalWeakSpecialCharts
@@ -67,17 +67,17 @@ def PoincareSeriesConvergence : Prop := ∀ D : Datum2, ∀ Γ ≤ D.level2 1, (
     (h p ≠ 0 → ∀ᶠ m in Filter.atTop, tensorEval D Γ (e * m) (h * Q) p ≠ 0)
 def PoincareSeriesImplication : Prop := F.CanonicalHeights2 → PeriodCoordinateTopology → HolomorphicFunctionAxioms → NumericalBounds → PoincareSeriesConvergence
 def AutomorphicClosedSetCriterion : Prop := ∀ D : Datum2, ∀ Γ ≤ D.level2 1, adjugateTracePairing D Γ ⊆ D.polynomialGrowthFunctions ∧
-  (∀ W, Siegel2.F.Closed2 D.X (adjugateTracePairing D Γ) W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card Γ W = W) ∧
-  ∀ y ∈ D.X, ∀ T ⊆ D.X, T.Finite → y ∉ relfinrank_bounds_of_orbit_card Γ T → ∃ f ∈ adjugateTracePairing D Γ, f y ≠ 0 ∧ ∀ t ∈ T, f t = 0
+  (∀ W, Siegel2.F.Closed2 D.X (adjugateTracePairing D Γ) W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ orbitSet Γ W = W) ∧
+  ∀ y ∈ D.X, ∀ T ⊆ D.X, T.Finite → y ∉ orbitSet Γ T → ∃ f ∈ adjugateTracePairing D Γ, f y ≠ 0 ∧ ∀ t ∈ T, f t = 0
 def ClosedSetReduction : Prop := F.CanonicalHeights2 → PeriodCoordinateTopology → HolomorphicFunctionAxioms → NumericalBounds → AutomorphicClosedSetCriterion
 def ClosedCriterionImplication : Prop := F.CanonicalHeights2 → AutomorphicClosedSetCriterion → CharacterizationStatement
 def AnalyticFrameCoordinates : Prop := ∀ D : Datum2, ∀ Γ ≤ D.level2 1, ∀ W, Closed2 D.L D.y₀ Γ W ↔ Siegel2.F.Closed2 D.X (adjugateTracePairing D Γ) W
 def AnalyticClosedComparisonImplication : Prop := F.CanonicalHeights2 → LocalStructureStatement → HolomorphicFunctionAxioms → AnalyticFrameCoordinates
 
 def LocalLogApproximationAndSeparation : Prop := ForAllBases fun D M _ _ θ 𝒯 => ∀ ε : ℝ, 0 < ε → ∃ K ⊆ D.X, IsCompact K ∧ ∀ T ∈ 𝒯, ∀ y ∈ D.X,
-  ε * ‖θ y‖ ^ T.card ≤ ‖∏ i ∈ T, θ y i‖ → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K
+  ε * ‖θ y‖ ^ T.card ≤ ‖∏ i ∈ T, θ y i‖ → y ∈ orbitSet (D.level2 M) K
 def ImpliesLocalLogApproximation : Prop := PeriodCoordinateTopology → LocalLogApproximationAndSeparation
-def WeakSpecialTranscendenceBound : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ U y, D.TorsionMatrixCompatibility U y → TaggedMatrixRank (dist_sq_le_of_segment (fun _ => 1) θ (D.scheme_bound_of_auxiliary_inputs U y)) (D.hFinMod U y + 1)
+def WeakSpecialTranscendenceBound : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ U y, D.TorsionMatrixCompatibility U y → TaggedMatrixRank (weightedScalingOrbit (fun _ => 1) θ (D.subspaceSlice U y)) (D.hFinMod U y + 1)
 def TranscendenceBoundImplication : Prop := Siegel2.F.AdjointPairs → Siegel2.F.OperatorAnticommutators → Siegel2.F.ModelDimensionFormula → F.SpecialLieStructure → ThetaAlgebraicityFromTorsion → WeakSpecialTranscendenceBound
 def AlgebraicRelationProperty : Prop := ForAllThetaBases fun D M κ _ θ => ∀ k b Λ, ∀ u ∈ D.polynomialGrowthFunctions, LaurentPoly D M θ k → IntegralOverCoordinates D M Λ → AutomorphyHypothesis D Λ (k * b) u →
   ∃ P : Polynomial (MvPolynomial κ ℂ), P.Monic ∧ ∀ s : ℂ, ∀ y ∈ D.X, (P.map (eval (s • θ y))).eval (s ^ b * u y) = 0
@@ -89,11 +89,11 @@ def ComponentBoundsTransfer : Prop := ∀ D : Datum2, (∀ M, 0 < M → Integral
   ∃ Λ ≤ Γ, IntegralOverCoordinates D 1 Λ ∧ IntegralOverCoordinates D 3 Λ ∧ ∀ γ ∈ D.level2 1, ∀ s ∈ Λ, γ * s * γ⁻¹ ∈ Λ
 def TransferFromEqualityExpansion : Prop := F.CanonicalHeights2 → ComponentBoundsTransfer
 def boundedRepresentatives : Prop := ForAllBases fun D M _ _ θ 𝒯 => ∀ k b Λ U y, ∀ u ∈ D.polynomialGrowthFunctions, LaurentPoly D M θ k → IntegralOverCoordinates D M Λ → AutomorphyHypothesis D Λ (k * b) u → D.TorsionMatrixCompatibility U y →
-  let A := dist_sq_le_of_segment (Sum.elim (fun _ => 1) fun _ : Unit => b) (fun x => Sum.elim (θ x) fun _ => u x) (D.scheme_bound_of_auxiliary_inputs U y)
+  let A := weightedScalingOrbit (Sum.elim (fun _ => 1) fun _ : Unit => b) (fun x => Sum.elim (θ x) fun _ => u x) (D.subspaceSlice U y)
   ∀ x ∈ zeroLocus ℂ (vanishingIdeal ℂ A), x ∘ Sum.inl ≠ 0 → (∃ T ∈ 𝒯, ∏ i ∈ T, x (.inl i) ≠ 0) → x ∈ A
 def BoundedRepresentativesImplication : Prop := Siegel2.AlgebraicLocusFromLocalCharts → F.CanonicalHeights2 → F.SpecialLieStructure → F.SubvarietyBasicProperties → F.LocalFinitenessAndTranslateLifting → ComponentBoundsTransfer → PeriodCoordinateTopology → HolomorphicFunctionAxioms → NumericalBounds → LocalWeakSpecialCharts → LocalLogApproximationAndSeparation → WeakSpecialTranscendenceBound → AlgebraicRelationProperty → IntegralExtensionPreservesRank → boundedRepresentatives
 def HomogeneousHeightComparison : Prop := ForAllThetaBases fun D M _ _ _ => ∀ Λ U y, IntegralOverCoordinates D M Λ → D.TorsionMatrixCompatibility U y →
-  Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) (relfinrank_bounds_of_orbit_card Λ (D.scheme_bound_of_auxiliary_inputs U y))
+  Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) (orbitSet Λ (D.subspaceSlice U y))
 def HomogeneousComparisonImplication : Prop := F.CanonicalHeights2 → F.SpecialLieStructure → NumericalBounds → AutomorphicClosedSetCriterion → boundedRepresentatives → HomogeneousHeightComparison
 def HoldsForArithmeticSubgroups : Prop := ∀ (n : ℕ) (L : LieLattice2 n) (J₀ : Fin n → ℝ) (Γ : Subgroup (GL (Fin n) ℤ)), J₀ ∈ periodPoints2 L →
   IsArithmeticSubgroup L J₀ Γ → FinitenessConditions L J₀ Γ

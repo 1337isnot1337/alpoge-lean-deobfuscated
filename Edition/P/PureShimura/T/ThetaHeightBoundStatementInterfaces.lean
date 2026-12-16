@@ -27,19 +27,19 @@ def ThetaSizeBoundAssembly : Prop := DuplicationModelHeightLowerBound → Adapte
 def DependencyBoundAssembly : Prop := F.CanonicalHeights2 → FiniteSiegelCellCover → AdaptedProfileScheme → ThetaRatioExponentialBounds → PowerGrowthBound
 def SummableGramOverCongruence : Prop := ∀ D : Datum2, ∃ (e : ℕ) (u : D.level2 3 → ℝ), Summable u ∧
   ∀ y ∈ D.X, ∀ γ : D.level2 3, blockMinGram D (act2 γ.1 y) ^ e ≤ (1 + ‖y‖) ^ e * u γ
-def ExistsCommutingIdempotentInverse : Prop := ∀ (D : Datum2) U y₁, D.TorsionMatrixCompatibility U y₁ → ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₁ = y ∧
-  ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁, t *ᵥ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁
+def ExistsCommutingIdempotentInverse : Prop := ∀ (D : Datum2) U y₁, D.TorsionMatrixCompatibility U y₁ → ∀ y ∈ D.subspaceSlice U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₁ = y ∧
+  ∀ x ∈ D.subspaceSlice U y₁, t *ᵥ x ∈ D.subspaceSlice U y₁
 def ChartTranslationJacobian : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) t, hasFamilySizeWithAdvice D t → ∀ v ∈ c.Ω, AnalyticAt ℂ (fun v => c.cd (t *ᵥ c.pt v)) v ∧
   (fderiv ℂ (fun v => c.cd (t *ᵥ c.pt v)) v).det * D.idx5 (t.map ofReal) (c.pt v) = 1
 def combinedEvalFamily {D : Datum2} (c : ThetaCoordinateChange D) {s i ρ ρ' : ℕ} (g : Fin ρ → SquareMatrix D.n ℂ) (P : Fin ρ' → MvPolynomial (Fin c.N) ℂ)
     (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') (z : smallCols s → smallCols c.N) (μ : MultiIndex2 s i) : smallCols s → ℂ :=
   Sum.elim (fun a w => D.idx5 (g a) (c.pt (z w))) (fun b w => eval (z w) (P b)) (σ μ)
 def ZeroEstimate2 : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) U y₁, D.TorsionMatrixCompatibility U y₁ → ∃ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ),
-  (∀ b : Fin ρ → ℂ, (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∑ a, b a * D.idx5 (g a) x = 0) → b = 0) ∧ ∀ s i ρ' (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') P,
-    ∃ (C : ℝ) (e : ℕ), ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₁ = y ∧ ∀ z w A (x : ℝ), AnalyticAt ℂ z w →
-      AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U y₁) → 1 ≤ x →
+  (∀ b : Fin ρ → ℂ, (∀ x ∈ D.subspaceSlice U y₁, ∑ a, b a * D.idx5 (g a) x = 0) → b = 0) ∧ ∀ s i ρ' (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') P,
+    ∃ (C : ℝ) (e : ℕ), ∀ y ∈ D.subspaceSlice U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₁ = y ∧ ∀ z w A (x : ℝ), AnalyticAt ℂ z w →
+      AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.subspaceSlice U y₁) → 1 ≤ x →
       (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd y₁ j) w x) →
-        ‖local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
+        ‖generalizedWronskian A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
 def ThetaDecayBeatsPolynomial : Prop := CoordSpace3 fun D _ _ θ 𝒯 k => ∀ c : ℕ, ∃ C : ℝ, ∀ y ∈ D.X, ∃ γ ∈ D.level2 3,
   thetaMonomialSum D θ 𝒯 y * ((1 + ‖act2 γ y‖) * (1 + ‖θ y‖ ^ 2 * blockMinGram D y ^ k)) ^ c ≤ C
 def ThetaChartLocalInvertibility : Prop := CoordSpace3 fun D κ _ θ 𝒯 _ => ∀ (c : ThetaCoordinateChange D), ∀ v₁ ∈ c.Ω, ∃ (ε : ℝ) (e : ℕ), 0 < ε ∧ ∀ t r, hasFamilySizeWithAdvice D t →
@@ -56,8 +56,8 @@ def BoundedResidueBasisDegree : Prop := ForAllThetaBases fun D _ κ _ θ => ∀ 
     ∀ᶠ u in 𝓝 (embed2 θ c₀ (c.pt v)), (∃ x ∈ D.X, θ x c₀ ≠ 0 ∧ embed2 θ c₀ x = u) → embed2 θ c₀ (c.pt (ψ u)) = u
 def LocalRelationPropagation : Prop := ForAllThetaBases fun D _ κ _ θ => ∀ (c : ThetaCoordinateChange D) s (η : κ → ℂ) (I : Fin s → κ) (z : smallCols s → smallCols c.N) c₁, ∀ p ∈ D.X, IntegralBasisChange η I →
   AnalyticAt ℂ z (η ∘ I) → z (η ∘ I) = c.cd p → θ p c₁ ≠ 0 → coefficientSpace η I (fun w => embed2 θ c₁ (c.pt (z w))) (η ∘ I) →
-  ∃ U, D.TorsionMatrixCompatibility U p ∧ (∀ᶠ w in 𝓝 (η ∘ I), c.pt (z w) ∈ D.scheme_bound_of_auxiliary_inputs U p) ∧ ∀ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ),
-    (∀ᶠ w in 𝓝 (η ∘ I), ∑ a, b a * D.idx5 (g a) (c.pt (z w)) = 0) → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U p, ∑ a, b a * D.idx5 (g a) x = 0
+  ∃ U, D.TorsionMatrixCompatibility U p ∧ (∀ᶠ w in 𝓝 (η ∘ I), c.pt (z w) ∈ D.subspaceSlice U p) ∧ ∀ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ),
+    (∀ᶠ w in 𝓝 (η ∘ I), ∑ a, b a * D.idx5 (g a) (c.pt (z w)) = 0) → ∀ x ∈ D.subspaceSlice U p, ∑ a, b a * D.idx5 (g a) x = 0
 section
 variable {D : Datum2} (C : D.ThetaFamilyData) (M : ℕ) {a : ℕ} (𝒜 : Fin a → SquareMatrix D.n ℚ)
 def etaOfScale (c₀ : Fin (C.r M)) (x : Vec2 D.n ℝ) : Fin (C.r M) ⊕ Fin a × Fin (C.r 3) × Fin (C.r 3) → ℂ :=

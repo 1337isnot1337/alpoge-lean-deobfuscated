@@ -16,9 +16,9 @@ theorem gen_spec_of_exists (f : IsTrivialOn) : GenerationFromBlock := fun params
   have hBaseSpec := f.bounded8 _ M _ hRouting.1
   have n1 := (f.hNSucc _ _ _ (f.hFieldInput _ _ _ _ _ m1).1).2.2.2.2
   have hStep := (f.hNSucc _ _ _ (f.hFieldInput _ _ _ _ _ hBaseSpec).1).2.2.2
-  have H : PointCountHypotheses (siegelProof g) (bound_of_combined_polynomial_families M) (siegelProof (j * g)) (bound_of_combined_polynomial_families M) (F.Subvariety2 (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)))
-      (F.dim (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M))) (F.Subvariety2 (siegelProof (j * g)) (F.coordForm (bound_of_combined_polynomial_families M)))
-      (F.dim (siegelProof (j * g)) (F.coordForm (bound_of_combined_polynomial_families M))) shiftedVertexProduct fun c i => c ∘ Sum.map (certificateBoxes i) (certificateBoxes i) := by
+  have H : PointCountHypotheses (siegelProof g) (thetaConstantAtLevel M) (siegelProof (j * g)) (thetaConstantAtLevel M) (F.Subvariety2 (siegelProof g) (F.coordForm (thetaConstantAtLevel M)))
+      (F.dim (siegelProof g) (F.coordForm (thetaConstantAtLevel M))) (F.Subvariety2 (siegelProof (j * g)) (F.coordForm (thetaConstantAtLevel M)))
+      (F.dim (siegelProof (j * g)) (F.coordForm (thetaConstantAtLevel M))) shiftedVertexProduct fun c i => c ∘ Sum.map (certificateBoxes i) (certificateBoxes i) := by
     refine ⟨fun W K a b => ((f.binaryTag _ _ _ _ _ m1).1 W K a b).imp fun p c => ⟨c.1, fun τ h => (c.2 h).2⟩,
       fun W a => ⟨a.2.1, a.1⟩, fun W d a b => ?_, m1.ne, (f.hAnticommutators _ _ _ _ _ hBaseSpec).1, fun W W' a => (hStep.2 W a).2 W',
       fun τ h => ⟨((params g j).1 τ h).1, ((params g j).1 τ h).2 M⟩, fun u => ⟨Sum.elim

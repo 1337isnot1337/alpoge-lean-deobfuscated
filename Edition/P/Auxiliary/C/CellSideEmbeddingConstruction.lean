@@ -20,13 +20,13 @@ namespace TensorWordExpansion
 
 def orderedCellSides : Fin 4 → CellSide := ![(0, false), (1, false), (0, true), (1, true)]
 
-def pairedCellSide (i : Fin 4) (b : Bool) : CellSide := orderedCellSides (SignedSumProduct.homogeneous_vanish_of_generic i b)
+def pairedCellSide (i : Fin 4) (b : Bool) : CellSide := orderedCellSides (SignedSumProduct.fourCycleEndpoints i b)
 
 open Construction10 in
 private theorem paired_edges_forward_step_either_way {g : ℕ} (s : ImportedHeightTransferSite g) (i : Fin 4) :
     ForwardStep (fineCoordinates (cellEdge s (pairedCellSide i false))) (fineCoordinates (cellEdge s (pairedCellSide i true))) ∨
       ForwardStep (fineCoordinates (cellEdge s (pairedCellSide i true))) (fineCoordinates (cellEdge s (pairedCellSide i false))) := by
-  fin_cases i <;> simp [pairedCellSide, orderedCellSides, SignedSumProduct.homogeneous_vanish_of_generic, cellEdge, fineCoordinates, ForwardStep] <;> omega
+  fin_cases i <;> simp [pairedCellSide, orderedCellSides, SignedSumProduct.fourCycleEndpoints, cellEdge, fineCoordinates, ForwardStep] <;> omega
 
 theorem exists_weighted_grid_edge_placement (κ : ℕ) :
     ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (pos : Λ → EuclideanPlane)

@@ -18,9 +18,9 @@ variable {g M : ℕ} {ι : Type} [Fintype ι] {f f' : (Fin g → ℂ) → ι →
 open Transcendence.K.hBetaLe5 in
 private theorem thetaValue_torsion_eq_smul_of_thetaNull_eq {N : ℕ} (h : CellAssignment Ω) (h' : CellAssignment Ω') (M₀ : M ≠ 0) (hN : N ∣ M) {κ : ℂ}
     (k : thetaNullValue M Ω = κ • thetaNullValue M Ω') (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    trivialAbelianVariety N Ω (torsion_of_smooth_case M l) = κ • trivialAbelianVariety N Ω' (torsion_of_smooth_case M l) := by
-  have e (W : Matrix (Fin g) (Fin g) ℂ) : Transcendence.K.mul_vec_eq_of_cm_fixed_torsion M W 0 = thetaNullValue M W :=
-    funext fun b => by simp [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, sym, ex_zero, thetaNullValue]
+    trivialAbelianVariety N Ω (scaledShiftPoint M l) = κ • trivialAbelianVariety N Ω' (scaledShiftPoint M l) := by
+  have e (W : Matrix (Fin g) (Fin g) ℂ) : Transcendence.K.scaledTranslatedThetaChar M W 0 = thetaNullValue M W :=
+    funext fun b => by simp [Transcendence.K.scaledTranslatedThetaChar, translateWitt, sym, ex_zero, thetaNullValue]
   have key := (h.thetaTorsion_zero_eq_smul_iff h' M₀ κ).1 (by rwa [e, e])
   obtain ⟨j, hj⟩ := hN
   have N₀ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (left_ne_zero_of_mul (hj ▸ M₀))
@@ -31,14 +31,14 @@ private theorem thetaValue_torsion_eq_smul_of_thetaNull_eq {N : ℕ} (h : CellAs
     congr 1
     push_cast
     field_simp⟩
-  have sum : torsion_of_smooth_case M l + point2 b = (M : ℝ)⁻¹ • localShiftPoint (l + u) := by rw [torsion_of_smooth_case, hu, ← smul_add, ← latticePoint_add]
+  have sum : scaledShiftPoint M l + point2 b = (M : ℝ)⁻¹ • localShiftPoint (l + u) := by rw [scaledShiftPoint, hu, ← smul_add, ← latticePoint_add]
   rw [Pi.smul_apply, theta_const_eq_translate h, theta_const_eq_translate h', translateWitt, translateWitt, sum, key, smul_eq_mul, mul_left_comm]
 
 omit [Fintype ι] in
 private theorem exists_torsion_point_nonvanishing {N n : ℕ} (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) (T : Finset ι)
     (hM : N * (T.card * n).factorial ∣ M) {P : ι → MvPolynomial (LayeredIndex (Fin g) N) ℂ}
     (hP : ∀ b ∈ T, (P b).IsHomogeneous n ∧ ∃ a, eval (trivialAbelianVariety N Ω a) (P b) ≠ 0) :
-    ∃ l, ∀ b ∈ T, eval (trivialAbelianVariety N Ω (torsion_of_smooth_case M l)) (P b) ≠ 0 := by
+    ∃ l, ∀ b ∈ T, eval (trivialAbelianVariety N Ω (scaledShiftPoint M l)) (P b) ≠ 0 := by
   classical
   obtain ⟨l, hl⟩ := simultaneous_torsion_nonvanishing g N M (T.card * n) 1 Ω (T.image fun b => rename (Prod.mk 0) (P b)) h hN M₀ hM
     ((Finset.sum_image_le_of_nonneg fun _ _ => Nat.zero_le _).trans ((Finset.sum_le_card_nsmul _ _ n fun b hb =>
@@ -69,12 +69,12 @@ theorem exists_lattice_equiv_of_thetaNull_proportional {L : Type} [Field L] [Num
     (mul_dvd_mul_left 2 (Nat.factorial_dvd_factorial hn)).trans hM
   have hDiv := thetaValue_torsion_eq_smul_of_thetaNull_eq hZ h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) k
   have hKappaNe : κ ≠ 0 := fun q => trivialAbelianVariety_ne_zero hZ even_two two_ne_zero _ (by rw [hDiv 0, q, zero_smul])
-  have hHalf (l) : ∃ a, (2 : ℝ) • a = torsion_of_smooth_case M l ∧ ∃ c : ℂ, thetaLevel 2 z.Ω (remaining_condition z.Ω a) = c • thetaLevel 2 Ω' (remaining_condition Ω' a) ∧
+  have hHalf (l) : ∃ a, (2 : ℝ) • a = scaledShiftPoint M l ∧ ∃ c : ℂ, thetaLevel 2 z.Ω (remaining_condition z.Ω a) = c • thetaLevel 2 Ω' (remaining_condition Ω' a) ∧
       (l = 0 → a = 0) := by
-    obtain ⟨c, c₀, hc⟩ := exists_scale_theta_level_two hZ ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
-    obtain ⟨c', -, hc'⟩ := exists_scale_theta_level_two h ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
+    obtain ⟨c, c₀, hc⟩ := exists_scale_theta_level_two hZ ((2 : ℝ)⁻¹ • scaledShiftPoint M l)
+    obtain ⟨c', -, hc'⟩ := exists_scale_theta_level_two h ((2 : ℝ)⁻¹ • scaledShiftPoint M l)
     rw [smul_inv_smul₀ two_ne_zero] at hc hc'
-    refine ⟨_, smul_inv_smul₀ two_ne_zero _, c⁻¹ * (κ * c'), ?_, fun q => by simp [q, torsion_of_smooth_case, hBetaLe5.latticePoint_zero]⟩
+    refine ⟨_, smul_inv_smul₀ two_ne_zero _, c⁻¹ * (κ * c'), ?_, fun q => by simp [q, scaledShiftPoint, hBetaLe5.latticePoint_zero]⟩
     rw [mul_smul, mul_smul, ← hc', ← hDiv, hc, inv_smul_smul₀ c₀]
   obtain ⟨e, d, ρ, hd, free, -, hρ⟩ := projective_chart_bounds_hold relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing g 2 M L z even_two
     (level_two_tangent_criterion g) M₀ (level (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
@@ -97,7 +97,7 @@ theorem exists_lattice_equiv_of_thetaNull_proportional {L : Type} [Field L] [Num
     · have := PolyIntegerPoints.relation_extends_from_torsion simultaneous_torsion_nonvanishing h even_two M₀
         (level (hd.trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))) (fun o => o.elim b e) (fun m => z.i (ρ b m))
         (fun l => by
-          have q : eval _ (Q b) = 0 := (hρ b hb).1 (torsion_of_smooth_case M l)
+          have q : eval _ (Q b) = 0 := (hρ b hb).1 (scaledShiftPoint M l)
           rw [hDiv, eval_smul_of_isHomogeneous (hom b), mul_eq_zero_iff_left (pow_ne_zero _ hKappaNe)] at q
           simpa [Q] using q) a
       simpa [Q] using this

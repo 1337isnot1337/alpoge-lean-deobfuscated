@@ -54,7 +54,7 @@ variable (o : FlatConnectionData p H Λ a)
 include o
 theorem chain_of_normal [IsHausdorff I A] (pIdeal : (p : A) ∈ I) (δ : right2 A) (f : R) : δ (x f) = ∑ j, δ (x (a.t j)) * x (a.d j f) :=
   o.intervalProjection2.chain_of_normal pIdeal (δ := δ.toLinearMap.toAddMonoidHom.comp x) (fun f g => (congrArg δ (map_mul x f g)).trans (δ.leibniz _ _)) o.dt f
-def dist_sq_le_of_segment : natSmulCancels R (Fin n) m where
+def adjointConnection : natSmulCancels R (Fin n) m where
   d := a.d
   B i := ad H.L R (a.A i)
   stabilizer_proj_eq_of_cond_indep i j f := have := o.pad.2
@@ -65,7 +65,7 @@ def dist_sq_le_of_segment : natSmulCancels R (Fin n) m where
       ext; simp [ad_apply_eq_sum, mul_comm]
     rw [e, e, add_comm _ (ad H.L R (a.A i) * _), ← sub_eq_sub_iff_add_eq_add, ← L.ad_sub, ← L.ad_bracket_eq_commutator]
     exact congrArg _ (funext (o.hgIntegrable i j))
-theorem jets_eq : ∀ w, LatticeModel.jets H a w = o.dist_sq_le_of_segment.jets w
+theorem jets_eq : ∀ w, LatticeModel.jets H a w = o.adjointConnection.jets w
   | [] => rfl
   | i :: w => by rw [LatticeModel.jets, jets_eq w]; rfl
 theorem map_derivation_compat [IsHausdorff I A] (pIdeal : (p : A) ∈ I) {η : R' →+* R} {Γ : SquareMatrix n R}
@@ -80,19 +80,19 @@ theorem map_derivation_compat [IsHausdorff I A] (pIdeal : (p : A) ∈ I) {η : R
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Matrix.map_mul, ← smul_mul_assoc]
   congr 1; ext i j; simp [Matrix.sum_apply, Finset.mul_sum, mul_assoc]
-theorem isAut_unipotent_real (F : AdicSummationData A) : isLatticeAutomorphism H Λ (o.dist_sq_le_of_segment.Y F x u) := by
-  have j : ∀ w, SubFamily H Λ (o.dist_sq_le_of_segment.jets w) := fun w => by
+theorem isAut_unipotent_real (F : AdicSummationData A) : isLatticeAutomorphism H Λ (o.adjointConnection.Y F x u) := by
+  have j : ∀ w, SubFamily H Λ (o.adjointConnection.jets w) := fun w => by
     induction w with
     | nil => exact isLatticeAutomorphism_one.2
     | cons i w ih => exact SubFamily.add (fun r s e => ih r s fun z => e ((congrArg (a.d i) z).trans (map_zero _)))
                       (ih.mul (IsIrreducibleClosed.ad (o.sub i)) fun _ s _ t => add_mem s t)
   have s : ∀ (B : Type) [CommRing B] (M : SquareMatrix n B) k, ∑ l, M l k • intMatrixCast3 (H.L.c l) = ad H.L B (M *ᵥ Pi.single k 1) :=
     fun B _ M k => by simp [ad]
-  refine ⟨⟨(isUnit_iff_isUnit_det _).2 (isUnit_det_of_left_inverse ((o.dist_sq_le_of_segment.spliceComm o.dt (-u)).2.symm.trans
+  refine ⟨⟨(isUnit_iff_isUnit_det _).2 (isUnit_det_of_left_inverse ((o.adjointConnection.spliceComm o.dt (-u)).2.symm.trans
     (by rw [add_neg_cancel, natSmulCancels.zero_eq_cell]))), fun v => ?_⟩, fun r c e =>
-    by_contra fun z => e ((o.dist_sq_le_of_segment.Y_apply F x u r c).trans ((congrArg (F.S u) (funext fun J => (congrArg x
+    by_contra fun z => e ((o.adjointConnection.Y_apply F x u r c).trans ((congrArg (F.S u) (funext fun J => (congrArg x
       (by_contra fun t => z (j _ r c t))).trans (map_zero x))).trans (map_zero _)))⟩
-  have := o.dist_sq_le_of_segment.taylorMatrix_conj_basis F x u H.L.c fun i k => by
+  have := o.adjointConnection.taylorMatrix_conj_basis F x u H.L.c fun i k => by
     rw [s, ← show ad H.L R (Pi.single k 1) = intMatrixCast3 (H.L.c k) by simp [ad, Pi.single_apply]]; exact (L.ad_bracket_eq_commutator _ _).symm
   simp only [s] at this
   conv_rhs => rw [pi_eq_sum_univ' v, mulVec_sum, L.ad_sum, Finset.sum_mul]
@@ -101,28 +101,28 @@ theorem isAut_unipotent_real (F : AdicSummationData A) : isLatticeAutomorphism H
 variable (hp : p.Prime) (h : isChartPlace p I π)
 include hp h
 theorem change_support_weight_bound (hFinMod : AsympMonotone I x x') (hu : ∀ i, x' (a.t i) = x (a.t i) + π * u i) :
-    o.dist_sq_le_of_segment.hasActiveRole (orbitPoint hp h) x u = x' ∧ ∀ Y, IsPrimrecBoundedIndex H a I x x' Y ↔ Y = o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u := by
+    o.adjointConnection.hasActiveRole (orbitPoint hp h) x u = x' ∧ ∀ Y, IsPrimrecBoundedIndex H a I x x' Y ↔ Y = o.adjointConnection.Y (orbitPoint hp h) x u := by
   have := h.2.2.1
   have q : ∀ J, (∏ i, (J i).factorial) • ((orbitPoint hp h).co J * AdicSummationData.normExponent u J) = ∏ i, (x' (a.t i) - x (a.t i)) ^ J i := fun J => by
     rw [← smul_mul_assoc, AdicSummationData.factorial_smul_dividedCoeff, ← Finset.prod_pow_eq_pow_sum, AdicSummationData.normExponent, ← Finset.prod_mul_distrib]
     simp only [hu, add_sub_cancel_left, mul_pow]; rfl
-  have t : ∀ k, ∀ᶠ N in atTop, FiniteGrowthAlgebra.EntrywiseCongrMod (I ^ k) (o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u) (∑ J ∈ Fintype.piFinset fun _ => Finset.range N,
+  have t : ∀ k, ∀ᶠ N in atTop, FiniteGrowthAlgebra.EntrywiseCongrMod (I ^ k) (o.adjointConnection.Y (orbitPoint hp h) x u) (∑ J ∈ Fintype.piFinset fun _ => Finset.range N,
       ((orbitPoint hp h).co J * AdicSummationData.normExponent u J) • (LatticeModel.jets H a (generated_app J)).map x) := fun k => eventually_all.2 fun i => eventually_all.2 fun j =>
     ((tendsto_atTop_finset_of_monotone (fun _ _ l => Fintype.piFinset_subset _ _ fun _ => Finset.range_mono l) fun J =>
       ⟨∑ i, J i + 1, Fintype.mem_piFinset.2 fun i => Finset.mem_range_succ_iff.2
         (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ i))⟩).eventually
-      ((orbitPoint hp h).sum_converges u (fun J => x (o.dist_sq_le_of_segment.jets (generated_app J) i j)) k)).mono fun N e => by
+      ((orbitPoint hp h).sum_converges u (fun J => x (o.adjointConnection.jets (generated_app J) i j)) k)).mono fun N e => by
         simpa only [Matrix.sub_apply, Matrix.sum_apply, Matrix.smul_apply, map_apply, natSmulCancels.Y_apply, o.jets_eq, smul_eq_mul,
           mul_assoc] using! e
   refine ⟨o.intervalProjection2.ext h.2.2.2.1 (fun f => by
-    simpa using sub_mem (I.mem_of_dvd ((o.dist_sq_le_of_segment.pi_dvd_taylor_sub (orbitPoint hp h) x u).1 f) h.2.2.2.2.1) (hFinMod f))
-    fun i => (o.dist_sq_le_of_segment.taylorHom_coordinate _ x u o.dt i).trans (hu i).symm, fun Y => ⟨fun ⟨_, q', e, s⟩ => ?_, fun e => e ▸ ⟨hFinMod, _, q, t⟩⟩⟩
+    simpa using sub_mem (I.mem_of_dvd ((o.adjointConnection.pi_dvd_taylor_sub (orbitPoint hp h) x u).1 f) h.2.2.2.2.1) (hFinMod f))
+    fun i => (o.adjointConnection.taylorHom_coordinate _ x u o.dt i).trans (hu i).symm, fun Y => ⟨fun ⟨_, q', e, s⟩ => ?_, fun e => e ▸ ⟨hFinMod, _, q, t⟩⟩⟩
   obtain rfl : q' = _ := funext fun J => (orbitPoint hp h).nsmul_cancel (Finset.prod_ne_zero_iff.2 fun i _ => (J i).factorial_ne_zero)
     ((e J).trans (q J).symm)
   exact Matrix.ext fun i j => sub_eq_zero.1 (eq_zero_of_mem_all_pow (I := I) fun k => ((s k).and (t k)).exists.elim fun N c =>
     (congrArg (· ∈ I ^ k) (sub_sub_sub_cancel_right _ _ _)).mp (sub_mem (c.1 i j) (c.2 i j)))
 theorem exists_unique_coords (hFinMod : AsympMonotone (.span {π}) x x') : ∃ u, (∀ i, x' (a.t i) = x (a.t i) + π * u i) ∧
-    o.dist_sq_le_of_segment.hasActiveRole (orbitPoint hp h) x u = x' ∧ ∀ Y, IsPrimrecBoundedIndex H a I x x' Y ↔ Y = o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u := by
+    o.adjointConnection.hasActiveRole (orbitPoint hp h) x u = x' ∧ ∀ Y, IsPrimrecBoundedIndex H a I x x' Y ↔ Y = o.adjointConnection.Y (orbitPoint hp h) x u := by
   choose u hu using fun i => Ideal.mem_span_singleton.1 (hFinMod (a.t i))
   exact ⟨u, fun i => eq_add_of_sub_eq' (hu i), o.change_support_weight_bound hp h (fun f => (Ideal.span_singleton_le_iff_mem _).2 h.2.2.2.2.1 (hFinMod f))
     fun i => eq_add_of_sub_eq' (hu i)⟩
@@ -132,25 +132,25 @@ theorem exists_unique_transport : ∃! Y, IsPrimrecBoundedIndex H a I x x' Y := 
 variable (t : IsPrimrecBoundedIndex H a I x x' Y)
 include t
 theorem transport_weight_and_congr : isLatticeAutomorphism H Λ Y ∧ ∀ i j, π ∣ (Y - 1) i j := (o.exists_unique_coords hp h hFinMod).elim fun u k => (k.2.2 _).1 t ▸
-  ⟨o.isAut_unipotent_real _, (o.dist_sq_le_of_segment.pi_dvd_taylor_sub (orbitPoint hp h) x u).2⟩
+  ⟨o.isAut_unipotent_real _, (o.adjointConnection.pi_dvd_taylor_sub (orbitPoint hp h) x u).2⟩
 theorem transport_trans (md' : AsympMonotone (.span {π}) x' x'') (t' : IsPrimrecBoundedIndex H a I x' x'' Y') : IsPrimrecBoundedIndex H a I x x'' (Y' * Y) := by
   obtain ⟨u, a1, rfl, a2⟩ := o.exists_unique_coords hp h hFinMod
   obtain ⟨v, b1, -, b2⟩ := o.exists_unique_coords hp h md'
   refine ((o.change_support_weight_bound hp h (u := u + v) (fun f => by simpa using add_mem (t'.1 f) (t.1 f)) fun i => ?_).2 _).2 ?_
   · rw [b1, a1, Pi.add_apply, mul_add, add_assoc]
-  · rw [(a2 _).1 t, (b2 _).1 t', (o.dist_sq_le_of_segment.spliceComm o.dt v).2]
+  · rw [(a2 _).1 t, (b2 _).1 t', (o.adjointConnection.spliceComm o.dt v).2]
 theorem transport_comm_gauge (o' : FlatConnectionData p H Λ' b) {η : R' →+* R} {Γ : SquareMatrix n R} (fl : ∀ i, isGaugeCompatible H a b (a.d i) (.id R) η Γ)
     (t' : IsPrimrecBoundedIndex H b I (x.comp η) (x'.comp η) Y') : Y' * Γ.map x = Γ.map x' * Y := by
   obtain ⟨v, b1, -, b2⟩ := o'.exists_unique_coords hp h (x := x.comp η) (x' := x'.comp η) fun f => hFinMod (η f)
   obtain ⟨u, -, rfl, a2⟩ := o.exists_unique_coords hp h hFinMod
   have := o.pad.2
   rw [(a2 _).1 t, (b2 _).1 t']
-  exact (o.dist_sq_le_of_segment.exists_aux_bound_of_ack_estimates o'.dist_sq_le_of_segment η (fun k => η (b.t k)) (fun i => o'.chain_of_normal (Ideal.mem_span_singleton_self _) (a.d i))
+  exact (o.adjointConnection.exists_aux_bound_of_ack_estimates o'.adjointConnection η (fun k => η (b.t k)) (fun i => o'.chain_of_normal (Ideal.mem_span_singleton_self _) (a.d i))
     (fun i => by simpa [isGaugeCompatible, ad_sum_smul_map, o.dt] using! fl i) b1).2
 theorem connection_of_derivation_kills {d : right2 A} (c : d π = 0) (l : ∀ k, ∀ z ∈ I ^ k, d z ∈ I ^ k) : isGaugeCompatible H a a d x x' Y := by
   obtain ⟨u, a1, rfl, a2⟩ := o.exists_unique_coords hp h hFinMod
   have := h.2.2.1
-  rw [isGaugeCompatible, (a2 _).1 t, (o.dist_sq_le_of_segment.derivation_taylorHom_and_matrix ⟨c, l⟩ (o.chain_of_normal h.2.2.2.1 d)).2, ad_sum_smul_map, ad_sum_smul_map]
+  rw [isGaugeCompatible, (a2 _).1 t, (o.adjointConnection.derivation_taylorHom_and_matrix ⟨c, l⟩ (o.chain_of_normal h.2.2.2.1 d)).2, ad_sum_smul_map, ad_sum_smul_map]
   simp only [a1, map_add, d.leibniz, c, smul_zero, add_zero]
   exact sub_add_cancel _ _
 theorem transport_first_order {𝔟 : Ideal A} {k : ℕ} (l : I ^ k ≤ 𝔟) (hu : ∀ i, x' (a.t i) = x (a.t i) + π * u i)
@@ -158,7 +158,7 @@ theorem transport_first_order {𝔟 : Ideal A} {k : ℕ} (l : I ^ k ≤ 𝔟) (h
       ∃ e : SquareMatrix n A, (∀ i j, e i j ∈ 𝔟) ∧ Y = 1 + π • (ad H.L A (∑ j, u j • fun r => x (a.A j r)) + e) := by
   obtain ⟨rfl, a2⟩ := o.change_support_weight_bound hp h t.1 hu
   rw [(a2 _).1 t, ad_sum_smul_map]
-  exact o.dist_sq_le_of_segment.taylor_first_order (orbitPoint hp h) x u l fun i j K r e =>
+  exact o.adjointConnection.taylor_first_order (orbitPoint hp h) x u l fun i j K r e =>
     s i j r ((orbitPoint hp h).coefficient_mem_of_pi_mem h.2.2.2.2.1 h.2.2.2.2.2.choose_spec.2.1 i j K r e)
 end FlatConnectionData
 theorem derivation_preserves_pow_span (d : right2 A) (k : ℕ) : ∀ z ∈ Ideal.span {(p : A)} ^ k, d z ∈ Ideal.span {(p : A)} ^ k := by
@@ -209,27 +209,27 @@ theorem FlatConnectionData.existsUnique_lift4 (o : FlatConnectionData p H Λ a) 
     rw [mulVec, dotProduct]; exact sum_mem fun r _ => t r
   have hScaledZ : ActiveKeysBounded H μ Λ (π • Z) := fun i t => lo i (right_ne_zero_of_mul t)
   have h0 : ∀ i, G.h (e i).1 = 0 := fun i => by_contra fun t => by simpa [show H.wt _ = 0 from G.gradingElement_weight_zero _ t] using (e i).2.1
-  have hFinMod : ∀ x u, AsympMonotone (.span {π}) x (o.dist_sq_le_of_segment.hasActiveRole (orbitPoint hp h) x u) := fun x u f =>
-    Ideal.mem_span_singleton.2 ((o.dist_sq_le_of_segment.pi_dvd_taylor_sub (orbitPoint hp h) x u).1 f)
-  have k := fun x u => ((o.change_support_weight_bound hp h (fun f => hMemOfDvd (Ideal.mem_span_singleton.1 (hFinMod x u f))) (o.dist_sq_le_of_segment.taylorHom_coordinate _ x u o.dt)).2 _).2 rfl
-  have d : ∀ u i, π ∣ (o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u *ᵥ (G.h + π • Z) - G.h) i := fun u i => by
-    rw [show o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u *ᵥ (G.h + π • Z) - G.h = (o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u - 1) *ᵥ (G.h + π • Z) + π • Z by
+  have hFinMod : ∀ x u, AsympMonotone (.span {π}) x (o.adjointConnection.hasActiveRole (orbitPoint hp h) x u) := fun x u f =>
+    Ideal.mem_span_singleton.2 ((o.adjointConnection.pi_dvd_taylor_sub (orbitPoint hp h) x u).1 f)
+  have k := fun x u => ((o.change_support_weight_bound hp h (fun f => hMemOfDvd (Ideal.mem_span_singleton.1 (hFinMod x u f))) (o.adjointConnection.taylorHom_coordinate _ x u o.dt)).2 _).2 rfl
+  have d : ∀ u i, π ∣ (o.adjointConnection.Y (orbitPoint hp h) x u *ᵥ (G.h + π • Z) - G.h) i := fun u i => by
+    rw [show o.adjointConnection.Y (orbitPoint hp h) x u *ᵥ (G.h + π • Z) - G.h = (o.adjointConnection.Y (orbitPoint hp h) x u - 1) *ᵥ (G.h + π • Z) + π • Z by
       rw [sub_mulVec, one_mulVec]; abel]
     refine dvd_add ?_ ⟨Z i, rfl⟩
     rw [mulVec, dotProduct]
     refine Finset.dvd_sum fun r _ => Dvd.dvd.mul_right ?_ _
-    exact (o.dist_sq_le_of_segment.pi_dvd_taylor_sub (orbitPoint hp h) x u).2 i r
+    exact (o.adjointConnection.pi_dvd_taylor_sub (orbitPoint hp h) x u).2 i r
   choose F hF using fun u i => d u (e i).1
   simp only [Pi.sub_apply, h0, sub_zero] at hF
-  have q : ∀ u, isWeightTriangular H μ (o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u * ex H (π • Z)) ↔ F u = 0 := fun u => by
+  have q : ∀ u, isWeightTriangular H μ (o.adjointConnection.Y (orbitPoint hp h) x u * ex H (π • Z)) ↔ F u = 0 := fun u => by
     have b := bounded_mul4 (o.isAut_unipotent_real (x := x) (u := u) (orbitPoint hp h)) (G.exp_isLatticeAutomorphism hScaledZ)
     have v := fun i => (congrFun ((mulVec_mulVec _ _ _).symm.trans (congrArg _ (G.exp_mulVec_gradingElement hScaledZ))) _).trans (hF u i)
     refine ⟨fun t => funext fun i => h.2.1.1 ((v i).symm.trans ?_), fun t => G.isWeightTriangular_of_projector_kills b (G.isUnit_lift_of_isUnit_mod_jacobson j ?_) (funext fun i => ?_)⟩
     · simpa only [adjointProjector, mulVec_diagonal, (e i).2.1, if_true, one_mul, Pi.zero_apply, mul_zero] using congrFun (G.projector_mulVec_mulVec_h_eq_zero t) (e i).1
     · rw [Matrix.map_mul, G.map_ex, show Ideal.Quotient.mk I ∘ (π • Z) = 0 from funext fun i =>
-        Ideal.Quotient.eq_zero_iff_mem.2 (hMemOfDvd ⟨_, rfl⟩), show (o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u).map (Ideal.Quotient.mk I) =
+        Ideal.Quotient.eq_zero_iff_mem.2 (hMemOfDvd ⟨_, rfl⟩), show (o.adjointConnection.Y (orbitPoint hp h) x u).map (Ideal.Quotient.mk I) =
           (1 : SquareMatrix _ A).map (Ideal.Quotient.mk I) from Matrix.ext fun r c => Ideal.Quotient.eq.2
-            (hMemOfDvd ((o.dist_sq_le_of_segment.pi_dvd_taylor_sub (orbitPoint hp h) x u).2 r c))]
+            (hMemOfDvd ((o.adjointConnection.pi_dvd_taylor_sub (orbitPoint hp h) x u).2 r c))]
       simp [ex, L.ad_zero, liftToGenericFiber, SubmoduleModel]
     · rw [adjointProjector, mulVec_diagonal, Pi.zero_apply]
       split_ifs with c
@@ -240,11 +240,11 @@ theorem FlatConnectionData.existsUnique_lift4 (o : FlatConnectionData p H Λ a) 
       · exact zero_mul _
   obtain ⟨u, u1, hUSpec⟩ := existsUnique_root_of_unit_jacobian (I := I) F (L := ((of fun i j => a.A i (e j).1).map x)ᵀ)
     (by rw [det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det]; exact he.map x) fun N u z t i => by
-      obtain ⟨-, E, e1, e2⟩ := o.transport_first_order hp h (hFinMod _ z) (k (o.dist_sq_le_of_segment.hasActiveRole (orbitPoint hp h) x u) z) (𝔟 := I ^ (N + 1)) le_rfl
-        (o.dist_sq_le_of_segment.taylorHom_coordinate _ _ z o.dt) fun i j r s => by
+      obtain ⟨-, E, e1, e2⟩ := o.transport_first_order hp h (hFinMod _ z) (k (o.adjointConnection.hasActiveRole (orbitPoint hp h) x u) z) (𝔟 := I ^ (N + 1)) le_rfl
+        (o.adjointConnection.taylorHom_coordinate _ _ z o.dt) fun i j r s => by
           rw [pow_succ']; exact Ideal.mul_mem_mul s (Ideal.mul_mem_right _ _ (t i))
       have := hF (u + z) i
-      rw [(o.dist_sq_le_of_segment.spliceComm o.dt z).2, ← mulVec_mulVec, e2, add_mulVec, one_mulVec, smul_mulVec, Pi.add_apply, hF, Pi.smul_apply,
+      rw [(o.adjointConnection.spliceComm o.dt z).2, ← mulVec_mulVec, e2, add_mulVec, one_mulVec, smul_mulVec, Pi.add_apply, hF, Pi.smul_apply,
         smul_eq_mul, ← mul_add] at this
       rw [Pi.sub_apply, Pi.sub_apply, ← h.2.1.1 this, add_sub_cancel_left, add_mulVec, Pi.add_apply, add_sub_right_comm,
         ad_sum_smul_map, sum_mulVec, Finset.sum_apply, show (((of fun i j => a.A i (e j).1).map x)ᵀ *ᵥ z) i = ∑ r, x (a.A r (e i).1) * z r from rfl,
@@ -252,7 +252,7 @@ theorem FlatConnectionData.existsUnique_lift4 (o : FlatConnectionData p H Λ a) 
       refine add_mem (sum_mem fun r _ => ?_) (mv _ _ _ _ fun r => Ideal.mul_mem_right _ _ (e1 _ r))
       rw [smul_mulVec, Pi.smul_apply, smul_eq_mul, mul_comm _ (z r), ← mul_sub, pow_succ]
       refine Ideal.mul_mem_mul (t r) ?_
-      rw [← ad_map_ringHom, eq_add_of_sub_eq (rfl : o.dist_sq_le_of_segment.Y (orbitPoint hp h) x u *ᵥ (G.h + π • Z) - G.h = _), mulVec_add, L.ad_mul_vec_antisymm _ G.h,
+      rw [← ad_map_ringHom, eq_add_of_sub_eq (rfl : o.adjointConnection.Y (orbitPoint hp h) x u *ᵥ (G.h + π • Z) - G.h = _), mulVec_add, L.ad_mul_vec_antisymm _ G.h,
         G.ad_gradingElement, weightDiagonal2, Pi.add_apply, Pi.neg_apply, mulVec_diagonal, (e i).2.1, add_sub_assoc]
       exact add_mem (mv _ _ _ _ fun s => I.mul_mem_left _ (hMemOfDvd (d u s)))
         (by simpa using hMemOfDvd (Ideal.mem_span_singleton.1 (hFinMod x u (a.A r (e i).1))))

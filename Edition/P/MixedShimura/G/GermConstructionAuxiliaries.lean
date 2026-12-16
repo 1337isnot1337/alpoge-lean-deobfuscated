@@ -34,10 +34,10 @@ theorem optimal_subvariety_chart (l : auxiliaryForms) {M : ℕ} {𝔲 : Sub r} (
     {S : Fin u → ReducedFourVertexData r ℚ} (S1 : ∀ i, S i ∈ 𝔲) (WeightedMaximum : ∀ a : Fin u → ℂ, ∑ i, a i • local_rules (realMatrix (S i)) = 0 → ∀ i, a i = 0)
     {p : CoordinateFamily (g + r)} {β : (Fin z → ℂ) → CoordinateFamily (g + r)} {ρ : ℝ} (hρ : 0 < ρ)
     (b1 : ∀ i j, AnalyticOnNhd ℂ (fun w => β w i j) (Metric.ball 0 ρ))
-    (b2 : ∀ w ∈ Metric.ball (0 : Fin z → ℂ) ρ, IsAdmissibleExtension 𝔮 (β w) ∧ β w ∈ D.compare_of_coordinate_dependence F.AlgNumbers p ∧
-      ∀ y, Matrix.of (fderiv ℂ (fun w i j => β w i j) w y) ∈ eval_smul_of_homogeneous (modular_uniform_below_budget g 𝔲) (β w) → y = 0) :
+    (b2 : ∀ w ∈ Metric.ball (0 : Fin z → ℂ) ρ, IsAdmissibleExtension 𝔮 (β w) ∧ β w ∈ D.pointClosureOver F.AlgNumbers p ∧
+      ∀ y, Matrix.of (fderiv ℂ (fun w i j => β w i j) w y) ∈ lieTangentSubspace (modular_uniform_below_budget g 𝔲) (β w) → y = 0) :
     ∃ B : (Fin (z + u) → ℂ) → EntryFunction (g + r), ∀ w ∈ Metric.ball (0 : Fin (z + u) → ℂ) ρ, AnalyticAt ℂ B w ∧
-      (IsAdmissibleExtension 𝔮 (Matrix.of (B w)) ∧ Matrix.of (B w) ∈ D.compare_of_coordinate_dependence F.AlgNumbers p) ∧ (∀ a, fderiv ℂ B w a = 0 → ∀ i, a i = 0) ∧
+      (IsAdmissibleExtension 𝔮 (Matrix.of (B w)) ∧ Matrix.of (B w) ∈ D.pointClosureOver F.AlgNumbers p) ∧ (∀ a, fderiv ℂ B w a = 0 → ∀ i, a i = 0) ∧
       ∀ i, Matrix.of (fderiv ℂ B w (Pi.single (Fin.natAdd z i) 1)) = idempotent_combination_mul g ((Real.pi * I : ℂ)⁻¹ • local_rules (realMatrix (S i))) := by
   let S' : Fin u → CoordinateFamily r := fun i => (Real.pi * I : ℂ)⁻¹ • local_rules (realMatrix (S i))
   let R : (Fin (z + u) → ℂ) →L[ℂ] Fin z → ℂ := ContinuousLinearMap.pi fun i => .proj (Fin.castAdd u i)
@@ -59,10 +59,10 @@ theorem optimal_subvariety_chart (l : auxiliaryForms) {M : ℕ} {𝔲 : Sub r} (
       fderiv ℂ B w y = fderiv ℂ (fun s a a' => β s a a') (R w) (R y) + L y := fun w hw y => by
     have : HasFDerivAt B _ w := ((hBetaAnalytic w hw).differentiableAt.hasFDerivAt.comp w R.hasFDerivAt).add L.hasFDerivAt
     rw [this.fderiv]; rfl
-  have hMemSpec4 : ∀ w ∈ Metric.ball (0 : Fin (z + u) → ℂ) ρ, IsAdmissibleExtension 𝔮 (Matrix.of (B w)) ∧ Matrix.of (B w) ∈ D.compare_of_coordinate_dependence F.AlgNumbers p :=
+  have hMemSpec4 : ∀ w ∈ Metric.ball (0 : Fin (z + u) → ℂ) ρ, IsAdmissibleExtension 𝔮 (Matrix.of (B w)) ∧ Matrix.of (B w) ∈ D.pointClosureOver F.AlgNumbers p :=
     fun w hw => by
       obtain ⟨x1, scaled_C_zero_add_beta_le_C_zero_aux, -⟩ := b2 _ (hR w hw)
-      have y : Matrix.of (B w) ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (β (R w)) := by
+      have y : Matrix.of (B w) ∈ lieLocus (modular_uniform_below_budget g 𝔲) (β (R w)) := by
         rw [(((l.hMatrixInput g r).2.2 _ x1.1).2.2.2.2.2 𝔲 D.symm).2.2.2]
         refine ⟨∑ i, w (Fin.natAdd z i) • S' i, sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span
           ⟨S i, S1 i, by ext; simp [local_rules, realMatrix]⟩)), ?_⟩
@@ -93,9 +93,9 @@ theorem optimal_subvariety_chart (l : auxiliaryForms) {M : ℕ} {𝔲 : Sub r} (
 theorem exists_period_frame_dim_bound (l : auxiliaryForms) {ι : Type} {B : ι → CoordinateFamily (g + r)} {O : Set ι} {o : ι} (ho : o ∈ O) {𝔮 : Lie (g + r)}
     (h : ∀ w ∈ O, IsAdmissibleExtension 𝔮 (B w)) : ∃ (ω : ℕ) (Frame2 : MatrixFamily (g + r) ℂ) (Ξ : Fin ω → CoordinateFamily (g + r)),
     (∀ w ∈ O, ∃ (t : Fin ω → ℂ) (baseMatrix3 : CoordinateFamily (g + r)), baseMatrix3.det ≠ 0 ∧ periodGraphInclusion (B w) * baseMatrix3 = mulStackedMatrices Frame2 1 (∑ s, t s • Ξ s)) ∧
-    ∀ liePrime T, TorsionMatrixCompatibility liePrime T → (∀ w ∈ O, B w ∈ scheme_bound_of_auxiliary_inputs liePrime T) → ω ≤ hFinMod liePrime T := by
+    ∀ liePrime T, TorsionMatrixCompatibility liePrime T → (∀ w ∈ O, B w ∈ lieLocus liePrime T) → ω ≤ hFinMod liePrime T := by
   classical
-  have ex : ∃ n, ∃ 𝔩, TorsionMatrixCompatibility 𝔩 (B o) ∧ (∀ w ∈ O, B w ∈ scheme_bound_of_auxiliary_inputs 𝔩 (B o)) ∧ hFinMod 𝔩 (B o) = n :=
+  have ex : ∃ n, ∃ 𝔩, TorsionMatrixCompatibility 𝔩 (B o) ∧ (∀ w ∈ O, B w ∈ lieLocus 𝔩 (B o)) ∧ hFinMod 𝔩 (B o) = n :=
     ⟨_, 𝔮, (h o ho).left_combined_of_linear_input l, fun w hw => (h o ho).mem_lie_domain_iff_admissible.2 (h w hw), rfl⟩
   obtain ⟨𝔩, n1, hIndexCondition, hIndexSpec⟩ := Nat.find_spec ex
   obtain ⟨Dc, Φ, Ξ, ch⟩ := l.dataExists g r 𝔩 _ n1
@@ -127,7 +127,7 @@ theorem exists_polynomial_of_algebraic_over {M ω : ℕ} (𝒥 : AnalyticCoordin
 theorem optimal_subvariety_auxiliary_result (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (hPeriodInput5 : AnalyticFamilyThroughPointsStatement) : GermExistenceStatement := by
   intro g r M c 𝒯 hg 𝔲 D hs 𝔮 hu 𝒮 hFamily u S S1 WeightedMaximum p hp
   obtain ⟨β, ρ, hρ, b1, b2⟩ := hPeriodInput5 g r M c 𝒯 hg 𝔲 D 𝔮 hu p hp
-  generalize D.total_degree_aeval_le_sq p = z at β b1 b2 ⊢
+  generalize D.algebraicCoordinateDimension p = z at β b1 b2 ⊢
   obtain ⟨B, hB⟩ := optimal_subvariety_chart l D hu S1 WeightedMaximum hρ b1 b2
   have hAnalytic33 := fun w hw => (hB w hw).1
   have hMemSpec4 := fun w hw => (hB w hw).2.1
@@ -168,8 +168,8 @@ theorem optimal_subvariety_auxiliary_result (G : GeometricAndArithmeticHypothese
     obtain ⟨Q, hOverQ2, hEval27⟩ := exists_polynomial_of_algebraic_over 𝒥 thetaValues hf
     rw [hEval27] at h0 ⊢
     exact gen _ ⟨Q, hOverQ2, rfl⟩ h0 s hs
-  have mu : ∀ s ∈ Metric.ball (0 : Fin (z + u) → ℂ) ρ', Matrix.of (B s) ∈ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 (Matrix.of (B w))) (Matrix.of (B w)) := by
-    obtain ⟨_, ⟨γ, hγ, rfl⟩, y⟩ := hLocalConstruction ((fun γ : SubFamily (g + r) => act2 γ.1 '' scheme_bound_of_auxiliary_inputs (specialHull 𝔲 (Matrix.of (B w))) (Matrix.of (B w))) ''
+  have mu : ∀ s ∈ Metric.ball (0 : Fin (z + u) → ℂ) ρ', Matrix.of (B s) ∈ lieLocus (specialHull 𝔲 (Matrix.of (B w))) (Matrix.of (B w)) := by
+    obtain ⟨_, ⟨γ, hγ, rfl⟩, y⟩ := hLocalConstruction ((fun γ : SubFamily (g + r) => act2 γ.1 '' lieLocus (specialHull 𝔲 (Matrix.of (B w))) (Matrix.of (B w))) ''
       (degree_closure_realization g r M : Set _)) ((Set.to_countable _).image _)
       (by rintro _ ⟨γ, hγ, rfl⟩; exact (image_weakly_special_translate G l D.symm (fixes_low_of_mem_level_group l hγ) hOpenCondition).1) fun s hs => by
         obtain ⟨γ, hγ, T', x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := ((G.f.hDyadicTheta _ _ _ D.θ D.𝒯 _ _ _ _ D.model ‹D.Spec›).2.1 F.AlgNumbers inferInstance _ hOpenCondition).1
@@ -179,7 +179,7 @@ theorem optimal_subvariety_auxiliary_result (G : GeometricAndArithmeticHypothese
               rw [normalized_coords_eq_inv_smul, toFiltration_smul2 h1]; exact mul_eq_zero_of_right _ h0)
             rw [normalized_coords_eq_inv_smul, toFiltration_smul2 h1] at this
             exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ (inv_ne_zero (𝒥.op _ (hb hs).1).2.1))⟩ :
-              Matrix.of (B s) ∈ D.compare_of_coordinate_dependence F.AlgNumbers _)
+              Matrix.of (B s) ∈ D.pointClosureOver F.AlgNumbers _)
         exact ⟨_, ⟨γ, hγ, rfl⟩, T', x1, scaled_C_zero_add_beta_le_C_zero_aux.symm⟩
     exact fun s hs => (image_weakly_special_translate G l D.symm (fixes_low_of_mem_level_group l hγ) hOpenCondition).2 (y ⟨w, hw, rfl⟩) (y ⟨s, hs, rfl⟩)
   obtain ⟨x, v1, v2, v3, hxSpec⟩ : ∃ x : ExtendedGermCoordIndex 𝒥 (z + u) ω → ℂ, (∀ k, x (inl k) = Sum.elim (𝒥.η (Matrix.of (B w))) thetaValues k) ∧

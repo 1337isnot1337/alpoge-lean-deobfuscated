@@ -104,7 +104,7 @@ theorem KernelTestBounds.modularAction (X : KernelTestBounds C S Q z) {τ : IsIn
 theorem KernelTestBounds.val (X : KernelTestBounds C S Q z) (h : z ∈ u.K) {y v} (a : CoordinateFamily C y v) (e : ∀ j, v j ∈ u.K) : ∃ θ, Val C S u y θ :=
   (X.ex u y ⟨a.1, X.algRoot _ h, fun i j => by
     have := a.isBetweenAt_of_affine j i
-    rw [mem_roots_map_of_eval_eq_zero] at this
+    rw [thetaRatio] at this
     rw [this]; exact div_mem (e i) (e j)⟩).exists
 variable {s : GradedPairingData} {K : IntermediateField ℚ ℂ} {N : ℕ} {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : RationalSubspace D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
   (A : HasBoundedFrameCover 𝒢 𝔱 𝒜) (scale2 : ValuationCompatible u w) (hK : ∀ a ∈ K, a ∈ u.j.range) {b : GaussianRayAgreement w C s 3} (hb : b ∈ 𝒜) {g : GlobalChartModel C s K N} {ι : g.R →+* b.R}
@@ -178,7 +178,7 @@ theorem HasBoundedFrameCover.eq_const_and_fixed_of_continuous (hAgrees : AgreeOn
       (A.hec scale2 hb hReindex9 aut etale_reduction_holds fn X hk deltaRoot hAction10 hAgrees x (fun r d => hDvdReflect r (by simpa using d.sub (h r))) (ha x) (ha (x.comp φ))))
     fun x η h => by
       obtain ⟨y, θ, pt, v, e⟩ := ha x
-      obtain ⟨ε, e0, H⟩ := X.base_ad_cube_mul_vec u' y θ g.i η v (fun n => by simpa [mem_roots_map_of_eval_eq_zero, n, one] using pt.isBetweenAt_of_affine g.i g.i) h
+      obtain ⟨ε, e0, H⟩ := X.base_ad_cube_mul_vec u' y θ g.i η v (fun n => by simpa [thetaRatio, n, one] using pt.isBetweenAt_of_affine g.i g.i) h
       obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one e0 (weight_polynomial_matrix_bound (p := p))
       refine ⟨N, fun x' d => ?_⟩
       obtain ⟨y', θ', hYSpec, v', e'⟩ := ha x'
@@ -186,7 +186,7 @@ theorem HasBoundedFrameCover.eq_const_and_fixed_of_continuous (hAgrees : AgreeOn
       refine H y' θ' v' fun j => ?_
       have t := pt.isBetweenAt_of_affine g.i j
       have t' := hYSpec.isBetweenAt_of_affine g.i j
-      simp only [mem_roots_map_of_eval_eq_zero, one, div_one] at t t'
+      simp only [thetaRatio, one, div_one] at t t'
       rw [t, t']
       exact ((pow_dvd_iff_norm_le u').1 (d _)).trans_lt hN
   obtain ⟨q, hq⟩ := (X.horizontalPoints u' _).2 ((X.horizontalPoints u' _).1 fun σ h => (X.modularAction (galois_element_compatible h) (h.2.1 _ hJMem)

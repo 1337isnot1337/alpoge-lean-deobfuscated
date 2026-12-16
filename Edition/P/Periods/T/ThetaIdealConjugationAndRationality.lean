@@ -27,7 +27,7 @@ def ThetaIdealAndConstantRationality : Prop := ∀ g M : ℕ, ∀ hM : 0 < M, le
 variable {g : ℕ}
 
 noncomputable def phaseCorrectedThetaValue (M : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    ℂ := ex (hcLe2 (torsion_of_smooth_case M l).1 ⬝ᵥ hcLe2 (torsion_of_smooth_case M l).2) * weightedThetaSeries4 true Ω z (torsion_of_smooth_case M l) (.inl (.inl true))
+    ℂ := ex (hcLe2 (scaledShiftPoint M l).1 ⬝ᵥ hcLe2 (scaledShiftPoint M l).2) * weightedThetaSeries4 true Ω z (scaledShiftPoint M l) (.inl (.inl true))
 
 noncomputable def scaledPhaseCorrectedTheta (M n : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ) (c : ThetaCharacteristic g M) : ℂ :=
   phaseCorrectedThetaValue M Ω z (fun j => (c.1 j : ℕ), fun j => (n * c.2 j : ℕ))

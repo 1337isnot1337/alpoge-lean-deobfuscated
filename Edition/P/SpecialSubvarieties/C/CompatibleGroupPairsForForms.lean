@@ -12,7 +12,7 @@ import P.SpecialSubvarieties.T.ThetaModularProductBounds
 set_option autoImplicit false
 namespace Siegel4.FiniteIndexZilberPink
 open Matrix Complex Set Siegel4.Uniformity2 Siegel4.uniformThetaSelfBound Siegel4.GaloisEquivThetaRatios Siegel4.commonModelFieldGenerator Siegel4.HasPermutationExpansion
-open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie LayeredIndex domain2 siegelProof act2 den diagonal_equalizer_stable bound_of_combined_polynomial_families ratIndicator scheme_bound_of_auxiliary_inputs TorsionMatrixCompatibility GradingRep IsBoundedThetaForm AlgebraicLocusFromLocalCharts cone2)
+open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie LayeredIndex domain2 siegelProof act2 den diagonal_equalizer_stable thetaConstantAtLevel ratIndicator lieLocus TorsionMatrixCompatibility GradingRep IsBoundedThetaForm AlgebraicLocusFromLocalCharts cone2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g w k M : ℕ} {𝔥 : Lie g} {G : Type} [Group G] {a : G → CoordinateFamily g → CoordinateFamily g} {j : G → CoordinateFamily g → ℂ} {Λ G₀ : Subgroup G}
   {Δ : Subgroup (SubFamily g)} {f : CoordinateFamily g → ℂ} {𝒯 : Finset (Finset (LayeredIndex g M))}
@@ -82,14 +82,14 @@ theorem exists_pair_of_finiteIndex (S : HasLocalProductExpansion 𝔥 a j w G₀
 
 theorem actionHyp_of_hyps (H : ThetaModularProducts.PointCountHypotheses) : ImDetTransformLaw g := fun γ _ h => (ThetaModularProducts.action_mem_and_transforms H.ac γ h).2.2
 theorem exists_weight_power_relation (H : ThetaModularProducts.PointCountHypotheses) (l : GradingRep g M 𝒯) : ∃ e : ℕ, 0 < e ∧ ∀ δ ∈ diagonal_equalizer_stable g M, ∀ τ ∈ siegelProof g, ∀ s : ℂ,
-    bound_of_combined_polynomial_families M (act2 δ.1 τ) = s • bound_of_combined_polynomial_families M τ → s ^ (2 * e) = (den δ.1 τ).det ^ e := by
+    thetaConstantAtLevel M (act2 δ.1 τ) = s • thetaConstantAtLevel M τ → s ^ (2 * e) = (den δ.1 τ).det ^ e := by
   obtain ⟨e, e0, -, st⟩ := H.st g M 𝒯 l
   refine ⟨e, e0, fun δ m τ t s hs => ?_⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 ((H.a2 g M 𝒯 l).2.2.2.1 τ t)
   have e1 := (st 1 _ (MvPolynomial.isHomogeneous_X ℂ i)).inv δ m τ t
   simp only [MvPolynomial.eval_X, hs, Pi.smul_apply, smul_eq_mul, mul_pow, mul_one] at e1
   exact mul_right_cancel₀ (pow_ne_zero _ hi) e1
-theorem low (H : ThetaModularProducts.PointCountHypotheses) (l : GradingRep g M 𝒯) : ∃ B : ℝ, ∀ τ ∈ siegelProof g, 1 ≤ B * ‖bound_of_combined_polynomial_families M τ‖ ^ 2 * siegelNormalizer τ := by
+theorem low (H : ThetaModularProducts.PointCountHypotheses) (l : GradingRep g M 𝒯) : ∃ B : ℝ, ∀ τ ∈ siegelProof g, 1 ≤ B * ‖thetaConstantAtLevel M τ‖ ^ 2 * siegelNormalizer τ := by
   obtain ⟨-, -, c₁, c, η, hc, cc, -, red, -, bs⟩ := id l
   obtain ⟨B, hBCondition, hB⟩ := ThetaModularProducts.siegel_domain_bounds (g := g) H.metricBounds hc
   obtain ⟨D, δ, δ0, hD⟩ := bs.decay
@@ -159,7 +159,7 @@ theorem indicator_mul_pow_mem_forms (H : ThetaModularProducts.PointCountHypothes
       pow_le_of_le_one (by positivity) (Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))) (by norm_num)
     have hNormPowBound2 : ‖ratIndicator M T τ * f τ‖ ^ 4 * (τ.map im).det ^ (N + k) ≤ (C * C') ^ 4 * C ^ (N + k) * K :=
       calc _ ≤ _ := norm_mul (ratIndicator M T τ) (f τ) ▸ mul_le_mul_of_nonneg_right b1 (pow_pos p (N + k)).le
-        _ = (C * C') ^ 4 * (Real.exp (-(δ * x)) ^ 4 * (‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det) ^ (N + k)) := by ring
+        _ = (C * C') ^ 4 * (Real.exp (-(δ * x)) ^ 4 * (‖thetaConstantAtLevel M τ‖ ^ 4 * (τ.map im).det) ^ (N + k)) := by ring
         _ ≤ (C * C') ^ 4 * (Real.exp (-(δ * x)) * (C * (1 + x) ^ g) ^ (N + k)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul first_index_card_le_two_pow_T b2 (by positivity) (by positivity)) (by positivity)
         _ = (C * C') ^ 4 * C ^ (N + k) * (Real.exp (-(δ * x)) * (1 + x) ^ (g * (N + k))) := by
@@ -173,9 +173,9 @@ theorem indicator_mul_pow_mem_forms (H : ThetaModularProducts.PointCountHypothes
     ring
 
 theorem saturate_isSubvariety (hF : AlgebraicLocusFromLocalCharts) (H : ThetaModularProducts.PointCountHypotheses) (S : HasLocalProductExpansion 𝔥 a j w G₀ M 𝒯) (P : Pair S.chartData2 M Λ Δ) {𝔩 : Lie g} {τ₀ : CoordinateFamily g}
-    (hN : TorsionMatrixCompatibility 𝔩 τ₀) (hW : scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ⊆ domain2 𝔥) : Subvariety2 (domain2 𝔥) (forms2 𝔥 a j w Λ) (hom_isSaturated a Λ (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) := by
+    (hN : TorsionMatrixCompatibility 𝔩 τ₀) (hW : lieLocus 𝔩 τ₀ ⊆ domain2 𝔥) : Subvariety2 (domain2 𝔥) (forms2 𝔥 a j w Λ) (hom_isSaturated a Λ (lieLocus 𝔩 τ₀)) := by
   have d := S.chartData2
-  have t₀ : τ₀ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := (Siegel2.locus_structure_properties g 𝔩 τ₀ hN).1
+  have t₀ : τ₀ ∈ lieLocus 𝔩 τ₀ := (Siegel2.locus_structure_properties g 𝔩 τ₀ hN).1
   have hWitnessProperty := subset_saturate (domain_isAction d Λ) hW
   refine ⟨closed_iff_separating.2 ⟨saturate_subset (domain_isAction d Λ) hW, fun q hq n => by_contra fun z => n ?_⟩, ⟨_, hWitnessProperty t₀⟩,
     fun Y Z y z u => ?_⟩
@@ -186,14 +186,14 @@ theorem saturate_isSubvariety (hF : AlgebraicLocusFromLocalCharts) (H : ThetaMod
       {t | ∀ δ ∈ Δ, act2 δ.1 q ≠ t}) fun _ ⟨⟨c, e⟩, v⟩ => ⟨e ▸ (a_mem_Icc d _ hq).1, v⟩
     obtain ⟨e, b, e0, u⟩ := exists_pow_localAutomorphic H S.grading_rep P.le f1
     obtain ⟨s, s0, σ, hσ, hx⟩ := mem_cone_of_prod_ne_zero hF S.grading_rep hN (P.cof _ hW ⟨_, t₀⟩) (fun _ : Unit => b) (fun _ τ => f τ ^ e)
-      (fun _ => modularForm_mono u (fun _ v => v.1) inf_le_left) (Sum.elim (bound_of_combined_polynomial_families M q) fun _ => f q ^ e) (fun R hR => by
+      (fun _ => modularForm_mono u (fun _ v => v.1) inf_le_left) (Sum.elim (thetaConstantAtLevel M q) fun _ => f q ^ e) (fun R hR => by
         set B : LayeredIndex g M ⊕ Unit → ℕ := Sum.elim (fun _ => 1) fun _ => b
-        set U : LayeredIndex g M ⊕ Unit → CoordinateFamily g → ℂ := Sum.elim (fun i τ => bound_of_combined_polynomial_families M τ i) fun _ τ => f τ ^ e
+        set U : LayeredIndex g M ⊕ Unit → CoordinateFamily g → ℂ := Sum.elim (fun i τ => thetaConstantAtLevel M τ i) fun _ τ => f τ ^ e
         have hU : ∀ i, IsRestrictedBoundedForm (siegelProof g) Δ M (B i) (U i) := by
           rintro (i | i)
           exacts [restricted_of_isBoundedThetaForm subset_rfl (by
             simpa [B, U] using (H.a2 g M 𝒯 S.grading_rep).2.2.2.2.2.2.2 1 _ (MvPolynomial.isHomogeneous_X ℂ i)), u]
-        have hPolyVanishes : ∀ τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, weightedEvaluation2 B U τ R = 0 := fun τ t => Polynomial.eq_zero_of_infinite_isRoot _
+        have hPolyVanishes : ∀ τ ∈ lieLocus 𝔩 τ₀, weightedEvaluation2 B U τ R = 0 := fun τ t => Polynomial.eq_zero_of_infinite_isRoot _
           ((finite_singleton (0 : ℂ)).infinite_compl.mono fun s hs =>
             (weightedEvaluation_eval2 B U τ R s).trans (hR _ ⟨s, hs, τ, t, fun _ => rfl⟩))
         have l1 : weightedEvaluation2 B U q R = 0 := Polynomial.ext fun n => by_contra fun ne => by
@@ -203,7 +203,7 @@ theorem saturate_isSubvariety (hF : AlgebraicLocusFromLocalCharts) (H : ThetaMod
           refine (F.inv γ v τ (hW t)).trans ?_
           rw [hPolyVanishes τ t, Polynomial.coeff_zero, mul_zero, zero_pow m0.ne', mul_zero]
         have hEvalAtOne := weightedEvaluation_eval2 B U q R 1
-        rw [l1, Polynomial.eval_zero, show (fun i => 1 ^ B i * U i q) = Sum.elim (bound_of_combined_polynomial_families M q) fun _ => f q ^ e from
+        rw [l1, Polynomial.eval_zero, show (fun i => 1 ^ B i * U i q) = Sum.elim (thetaConstantAtLevel M q) fun _ => f q ^ e from
           funext (by rintro (i | i) <;> simp [U])] at hEvalAtOne
         exact hEvalAtOne.symm) ⟨T, hT, hq'⟩
     have m := hW hσ
@@ -220,8 +220,8 @@ theorem saturate_isSubvariety (hF : AlgebraicLocusFromLocalCharts) (H : ThetaMod
     obtain ⟨γ', v1, v2⟩ := P.hCofinal δ' v
     exact ⟨γ'⁻¹ * r.1⁻¹, mul_mem (inv_mem v1) (inv_mem r.2), σ, hσ, by
       rw [act_mul4 d _ _ m, ((hBetaLift σ m).1.trans e'.symm).trans (v2 q hq).1.symm, act_inv_act2 d _ hq]⟩
-  · have k : ∀ Y, Closed2 (domain2 𝔥) (forms2 𝔥 a j w Λ) Y → ¬ hom_isSaturated a Λ (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) ⊆ Y → ∃ f, IsHolomorphicAtIdentity (domain2 𝔥) f ∧
-        (∃ x ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, f x ≠ 0) ∧ ∀ x ∈ Y, f x = 0 := fun Y y n => by
+  · have k : ∀ Y, Closed2 (domain2 𝔥) (forms2 𝔥 a j w Λ) Y → ¬ hom_isSaturated a Λ (lieLocus 𝔩 τ₀) ⊆ Y → ∃ f, IsHolomorphicAtIdentity (domain2 𝔥) f ∧
+        (∃ x ∈ lieLocus 𝔩 τ₀, f x ≠ 0) ∧ ∀ x ∈ Y, f x = 0 := fun Y y n => by
       obtain ⟨_, ⟨γ, v, x, t, rfl⟩, n⟩ := not_subset.1 n
       obtain ⟨f, ⟨_, f1⟩, f2, hFinite35⟩ := (closed_iff_separating.1 y).2 x (hW t) fun c => n (mapsTo_of_closed d y γ v x c)
       exact ⟨f, f1.holo, ⟨x, t, f2⟩, hFinite35⟩

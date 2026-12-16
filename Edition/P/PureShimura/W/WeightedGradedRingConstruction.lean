@@ -45,9 +45,9 @@ theorem isWeightedLift.co (u : S.isWeightedLift (k * j) x h) (i : ℕ) : S.isWei
   rw [coeff_monomial, coeff_monomial]
   split_ifs with e
   exacts [e ▸ u, by simp [isWeightedLift]]
-def isWeightedLift.degree_le_of_bounded_shear (u : S.isWeightedLift (k * j) x h) : S.R := ⟨monomial j x, mem_iff_coeff_weighted.2 fun i => ⟨_, u.co i⟩⟩
-theorem eq_sum_range_shear (P : S.R) : P = ∑ i ∈ Finset.range (P.1.natDegree + 1), (weighted_coeff P i).degree_le_of_bounded_shear :=
-  Subtype.ext (P.1.as_sum_range.trans (map_sum S.R.val (fun i => (weighted_coeff P i).degree_le_of_bounded_shear) _).symm)
+def isWeightedLift.toMonomial (u : S.isWeightedLift (k * j) x h) : S.R := ⟨monomial j x, mem_iff_coeff_weighted.2 fun i => ⟨_, u.co i⟩⟩
+theorem eq_sum_range_shear (P : S.R) : P = ∑ i ∈ Finset.range (P.1.natDegree + 1), (weighted_coeff P i).toMonomial :=
+  Subtype.ext (P.1.as_sum_range.trans (map_sum S.R.val (fun i => (weighted_coeff P i).toMonomial) _).symm)
 theorem mem_of_isIntegral5 {P : S.F[X]} (h : IsIntegral S.R P) : P ∈ S.R := mem_iff_coeff_weighted.2 fun i => by
   let := Polynomial.algebra a.H S.M
   have := (h.map_of_comp_eq S.r (mapScaleRingHom S.ψ (S.ω ^ k)) (RingHom.ext S.exists_ringHom_lift.choose_spec)).coeff i
@@ -64,9 +64,9 @@ theorem exists_mul_mem_ring (P : S.F[X]) : ∃ g : S.R, g.1 ≠ 0 ∧ P * g ∈ 
   | monomial j x =>
     obtain ⟨-, -, -, y, h, hyPos, r, -⟩ := S.nu2
     obtain ⟨i, b, exists_injective_family_of_distinct_fibers, ⟨_, u⟩, _, v⟩ := S.exists_weighted_denominator (x / y ^ j)
-    refine ⟨u.degree_le_of_bounded_shear, (monomial_eq_zero_iff _ _).not.2 exists_injective_family_of_distinct_fibers, ?_⟩
-    convert mul_mem (r.pow j).degree_le_of_bounded_shear.2 v.degree_le_of_bounded_shear.2 using 1
-    simp only [isWeightedLift.degree_le_of_bounded_shear, monomial_mul_monomial, ← mul_assoc, mul_div_cancel₀ _ (pow_ne_zero j hyPos)]
+    refine ⟨u.toMonomial, (monomial_eq_zero_iff _ _).not.2 exists_injective_family_of_distinct_fibers, ?_⟩
+    convert mul_mem (r.pow j).toMonomial.2 v.toMonomial.2 using 1
+    simp only [isWeightedLift.toMonomial, monomial_mul_monomial, ← mul_assoc, mul_div_cancel₀ _ (pow_ne_zero j hyPos)]
 variable (S)
 def X (_ : WeightedMaximum a k) : Type := ℂˣ × a.Y
 def modular_uniform_below_budget (γ : a.G) (y : a.Y) : ℂˣ := Units.mk0 _ (ev_cocycle_ne_zero S.spliceComm γ (γ • y)) ^ k
@@ -172,7 +172,7 @@ theorem mem_const_range_iff (z : S.Ω) : z ∈ (S.e.comp C).range ↔ ∃ (j : �
   refine ⟨?_, fun ⟨j, f, g, u, v, e⟩ => ?_⟩
   · rintro ⟨x, rfl⟩
     obtain ⟨j, b, exists_injective_family_of_distinct_fibers, ⟨_, u⟩, _, v⟩ := S.exists_weighted_denominator x
-    exact ⟨j, v.degree_le_of_bounded_shear, u.degree_le_of_bounded_shear, degree4.2 ⟨_, _, v, rfl⟩, degree4.2 ⟨_, _, u, rfl⟩, ((S.monomial_div_eq_const j _ b).trans (by
+    exact ⟨j, v.toMonomial, u.toMonomial, degree4.2 ⟨_, _, v, rfl⟩, degree4.2 ⟨_, _, u, rfl⟩, ((S.monomial_div_eq_const j _ b).trans (by
       rw [mul_div_cancel_right₀ _ exists_injective_family_of_distinct_fibers])).symm⟩
   obtain ⟨x, -, -, u⟩ := degree4.1 u
   obtain ⟨y, -, -, v⟩ := degree4.1 v
@@ -188,7 +188,7 @@ theorem right_independent_of_basis_change : ∃ d : Module.Basis (Fin a.n) S.F (
     fun p y => by rw [Module.Basis.mk_apply]; rfl⟩
 theorem exists_uniformizer_X : ∃ q : S.R × S.Fˣ, harm 1 (ev · q.1) ∧ q.1.1 * C q.2.1 = .X := by
   obtain ⟨-, -, -, y, h, hyPos, r, -⟩ := S.nu2
-  exact ⟨((r.pow 1).degree_le_of_bounded_shear, (Units.mk0 y hyPos)⁻¹), degree4.2 ⟨_, _, r.pow 1, rfl⟩, by simp [isWeightedLift.degree_le_of_bounded_shear, monomial_mul_C, hyPos]; rfl⟩
+  exact ⟨((r.pow 1).toMonomial, (Units.mk0 y hyPos)⁻¹), degree4.2 ⟨_, _, r.pow 1, rfl⟩, by simp [isWeightedLift.toMonomial, monomial_mul_C, hyPos]; rfl⟩
 def T : AuxiliaryBounds where
   X := S.X
   R := S.R
@@ -215,10 +215,10 @@ def T : AuxiliaryBounds where
   ν := S.exists_uniformizer_X.choose.1
   hNeZeroUnit := ⟨fun z => X_ne_zero (S.exists_uniformizer_X.choose_spec.2.symm.trans (by rw [z]; exact zero_mul _)), S.exists_uniformizer_X.choose_spec.1⟩
   h := S.exists_uniformizer_X.choose.2
-theorem detPowerForm (y : Fin a.n → S.F) : S.T.detPowerForm y = S.e (monomial 1 (S.det_eq_sum_vandermonde_div y ^ k)) := by
+theorem detPowerForm (y : Fin a.n → S.F) : S.T.detPowerForm y = S.e (monomial 1 (S.jacobianDet y ^ k)) := by
   show S.e S.exists_uniformizer_X.choose.1.1 * S.e (C (S.exists_uniformizer_X.choose.2.1 * (Matrix.of fun p b => S.right_independent_of_basis_change.choose p (y b)).det ^ k)) = _
   rw [← map_mul, C_mul, ← mul_assoc, S.exists_uniformizer_X.choose_spec.2, mul_comm, C_mul_X_eq_monomial]
-  simp only [S.right_independent_of_basis_change.choose_spec, det_eq_sum_vandermonde_div]
+  simp only [S.right_independent_of_basis_change.choose_spec, jacobianDet]
 theorem semilinear_of_twist {σ : ℂ ≃+* ℂ} {Φ : S.R ≃+* S.R} (h : ∀ P, (Φ P).1 = slotDegree π P.1)
     (c : ∀ c : AlgNumbers, ∃ c' : AlgNumbers, c'.1 = σ c ∧ π (algebraMap AlgNumbers _ c) = algebraMap AlgNumbers _ c') : S.T.IsFrobeniusMatrix σ Φ := by
   have := S.rescaleUnit

@@ -319,28 +319,28 @@ theorem exists_integral_intertwiner : HasLinearLift 19 Ω fun M => ∀ μ ∈ he
   rw [← (blocks_of_graded_projections e a z).2.2] at hz
   have hZSpec := rho_inv_mul_rho (D := D) z
   generalize BinaryPolynomial2 D ℚ *ᵥ z = z at hz hZSpec
-  obtain ⟨u, hu⟩ := main_of_finiteness_inputs e (β := MixedShimura2.group_compatibility_of_lifts (intToRat γ.1) b 0) (δ := castMap2 δ) fun x => by
+  obtain ⟨u, hu⟩ := main_of_finiteness_inputs e (β := MixedShimura2.jacobiBlockMatrix (intToRat γ.1) b 0) (δ := castMap2 δ) fun x => by
     obtain ⟨⟨y, hYSpec, y2⟩, hSubmoduleMem⟩ := h x
     obtain ⟨v, hVEq⟩ := add_mem (sub_mem hSubmoduleMem (r1 y _ hBMemRange)) (Submodule.smul_mem _ (-slotDegree D ℚ x) hBMemRange)
     obtain ⟨t, ht⟩ := sub_mem (add_mem (LinearMap.mem_range_self _ x) (r2 _ hBMemRange _ hSubmoduleMem)) (Submodule.smul_mem _ (2 : ℚ)⁻¹ (r2 _ hBMemRange _ (r1 y _ hBMemRange)))
     obtain ⟨u, u1, hUSpec⟩ := mk e a (-slotDegree D ℚ x) y v t
     exact ⟨u, by rw [rho_eq_block_matrix e a h₀ x, powAct a s _ _ _ _ _ (rho_block_decomposition e a x).2.1, u1, hVEq, ht, hYSpec, smul_zero, add_zero], hUSpec.trans y2⟩
-  have e3 : MixedShimura2.group_compatibility_of_lifts 1 0 (hOrderAux e z) * MixedShimura2.group_compatibility_of_lifts (intToRat γ.1) b 0 = intToRat β.1 := by
+  have e3 : MixedShimura2.jacobiBlockMatrix 1 0 (hOrderAux e z) * MixedShimura2.jacobiBlockMatrix (intToRat γ.1) b 0 = intToRat β.1 := by
     rw [(((a.l.hOptimalInput g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, e2, hz]; simp [scaledBoxBudget]
-  have one_le_I_two : Support2 2⁻¹ (MixedShimura2.group_compatibility_of_lifts 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) :=
+  have one_le_I_two : Support2 2⁻¹ (MixedShimura2.jacobiBlockMatrix 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) :=
     block_transform_sub_one_supported (by simpa using supportedOn_zero) supportedOn_zero (by simpa using supportedOn_zero) (by simpa [hz] using hc.scaleChain 2⁻¹)
   have hAdOneBound : Support2 1 (ad D.L ℚ z) := by
     have := e.localShiftPoint z hZSpec fun i j => by
       obtain ⟨k, hk⟩ := one_le_I_two i j
-      rw [complex_rho_grade_two_blocks e a hZSpec, show toSubmodule2 0 0 0 (hOrderAux e z) i j = (MixedShimura2.group_compatibility_of_lifts 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) i j by
+      rw [complex_rho_grade_two_blocks e a hZSpec, show toSubmodule2 0 0 0 (hOrderAux e z) i j = (MixedShimura2.jacobiBlockMatrix 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) i j by
         obtain ⟨i, rfl⟩ := (MixedShimura2.e3 g r).surjective i
         obtain ⟨j, rfl⟩ := (MixedShimura2.e3 g r).surjective j
-        rcases i with i | i | i <;> rcases j with j | j | j <;> simp [MixedShimura2.group_compatibility_of_lifts, toSubmodule2, matrixBlock, one_apply], ← hk]
+        rcases i with i | i | i <;> rcases j with j | j | j <;> simp [MixedShimura2.jacobiBlockMatrix, toSubmodule2, matrixBlock, one_apply], ← hk]
       simp [mul_left_comm]
     intro i j
     simp only [ad, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     exact sum_mem fun k _ => ⟨(z k).num * D.L.c k i j, by simp [Rat.coe_int_num_of_den_eq_one (this k)]⟩
-  refine ⟨_, (one_supported_on_one.add hAdOneBound).realSquareMatrix (h' _ (intToRat β⁻¹.1 * MixedShimura2.group_compatibility_of_lifts 1 0 (hOrderAux e z)) _ _ hu (mul_eq_one_comm.1 (by rw [mul_assoc, e3, (rational_symplectic_mul_inv β).2]))
+  refine ⟨_, (one_supported_on_one.add hAdOneBound).realSquareMatrix (h' _ (intToRat β⁻¹.1 * MixedShimura2.jacobiBlockMatrix 1 0 (hOrderAux e z)) _ _ hu (mul_eq_one_comm.1 (by rw [mul_assoc, e3, (rational_symplectic_mul_inv β).2]))
     (block_transform_sub_one_supported (supportedOn_sub_one_of_dvd (e1 ▸ c1)) hb ((hb.translateWitt.realSquareMatrix symplectic_form_supported_one).realSquareMatrix (int_cast_supported_on_one _)) (supportedOn_zero.sub2 ((((hb.translateWitt.realSquareMatrix symplectic_form_supported_one).mul hb).scaleChain _).mono k ?_)))
     ((int_cast_supported_on_one _).mul_of_left_integral ?_) (supportedOn_sub_one_of_dvd hCompat)), by simpa [e3] using (grade_two_translation_lift e a h₀ hZSpec).mul hu⟩
   · rw [hk]; push_cast; ring
@@ -438,7 +438,7 @@ theorem index_bound_of_representatives (x : LieAndAnalyticInputs) {M c 𝒯} (hM
       obtain ⟨F, hF, -⟩ := exists_column_splitting e a
       obtain rfl := h.1
       simpa using congrFun (congrFun hF i) i) (b.hLiftCongr β s).2 ((lv M δ).1 t).2
-  have c1 : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, e.σ μ' ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {e.σ μ} ↔ ∃ γ ∈ absoluteGaloisGroup2 e M, μ' = hqMem3 ℂ (castMap2 γ) *ᵥ μ := fun μ m μ' m' => by
+  have c1 : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, e.σ μ' ∈ MixedDatum.levelOrbit M {e.σ μ} ↔ ∃ γ ∈ absoluteGaloisGroup2 e M, μ' = hqMem3 ℂ (castMap2 γ) *ᵥ μ := fun μ m μ' m' => by
     constructor
     · rintro ⟨β, s, δ, t, _, rfl, w⟩
       obtain ⟨u, i, R⟩ := d μ m μ' m' β s δ t w

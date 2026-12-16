@@ -34,7 +34,7 @@ theorem final_statement_of_inputs (l1 : coefficientNorm2) (h1 : LieBlockAlgebraS
       have e : Sᵀ = S := hs S hS
       simp only [Matrix.IsSymm, transpose_mul, transpose_transpose, e, Matrix.mul_assoc]
     refine ⟨𝔭, T, c T a, b, trivial, fun x hx => ⟨1, one_mem _, fun w => c _ ?_⟩⟩
-    have m := ((hp g r (r + n) (cast_finrank_pos r n)).1 x hx.2).1
+    have m := ((hp g r (r + n) (leftProjMatrix r n)).1 x hx.2).1
     obtain ⟨-, hY1, -, y2⟩ := (h3 g (r + n)).1 _ m
     rw [arithmeticAction_one_apply, copyIndex, y2]
     exact ((h3 g (r + n)).2.1 _ m.2 _ _ (hY1.add (isSymm_diagonal _))).1

@@ -88,7 +88,7 @@ private theorem uniform_slice_sum_codim_bound (dep : ι → ℕ) (C₀ : ℝ) : 
   obtain ⟨V', c₁, c₂, c₃, c₄⟩ := count S
   set V := volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N)
   set b := (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ)
-  have hk : size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ size2 (S.leadingCoefficientSpace t) := dim_strictMono.monotone inf_le_left
+  have hk : size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel) ≤ size2 (S.leadingCoefficientSpace t) := dim_strictMono.monotone inf_le_left
   have hHigh := LatticePointCounting.lattice_count_dim_gap_add_le S t ht.high
   have top := (S.dim_lift_bounds (le_top : S.X.CoordPolynomial S.P ≤ ⊤)).2
   have low := (S.dim_lift_bounds le_rfl).1
@@ -104,7 +104,7 @@ private theorem uniform_slice_sum_codim_bound (dep : ι → ℕ) (C₀ : ℝ) : 
     mul_le_mul_of_nonneg_left c₃ (by positivity : 0 ≤ C₀ * S.P.ε * S.P.r),
     mul_le_mul_of_nonneg_left e (by positivity : 0 ≤ C + 2 * C₀ + 10 * b),
     mul_le_mul_of_nonneg_left (show S.P.r - 2 * (C₀ * S.P.ε * S.P.r) ≤
-      S.degreeScale * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) by linarith [ht.ker]) c₂]
+      S.degreeScale * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel)) by linarith [ht.ker]) c₂]
 
 theorem uniform_slice_dim_error (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ Z,
     S.X.CoordPolynomial S.P ≤ Z → Z ≤ S.X.M S.P →

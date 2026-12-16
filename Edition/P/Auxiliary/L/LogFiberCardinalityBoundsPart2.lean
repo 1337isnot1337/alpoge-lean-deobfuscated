@@ -88,7 +88,7 @@ theorem balanced_log_count_le_row_support (h : typeModel s I E j n τ ≠ 0) :
   obtain ⟨r, i, -, hr⟩ := exists_admissible_of_slice_ne_zero h
   rw [logFiberCard, filter_congr_decidable]
   refine Eq.trans_le ?_ (log_natCast_mono (card_le_card_of_injOn (s := univ)
-    (fun ω => int_matrix_ext_of_mod_mul_vec s E r i ω (.inl true))
+    (fun ω => schemeAssignmentTuple s E r i ω (.inl true))
     (fun ω _ => mem_coe.2 (mem_filter.2 ⟨mem_univ _, _, hr.slice_apply_ne_zero ω, rfl⟩))
     fun ω _ ω' _ e => (row_assignment_eq_imp e).2))
   rw [card_univ, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow, logBalancedWordCount]

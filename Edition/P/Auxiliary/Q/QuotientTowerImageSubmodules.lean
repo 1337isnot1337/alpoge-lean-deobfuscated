@@ -17,9 +17,9 @@ open SubmoduleModel SubmoduleModel.Sub
 universe u
 variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} (P : ℕ → M.Sub Unit) {ι κ : Type}
 
-def nsmul_eq_zero_of_mem_kernel (q : ℕ) : Submodule R M.W := (P q).1.comap (LinearMap.pi fun _ => LinearMap.id)
+def levelSubmodule (q : ℕ) : Submodule R M.W := (P q).1.comap (LinearMap.pi fun _ => LinearMap.id)
 
-abbrev QuotientFamily : Type u := ∀ q, M.W ⧸ nsmul_eq_zero_of_mem_kernel P q
+abbrev QuotientFamily : Type u := ∀ q, M.W ⧸ levelSubmodule P q
 
 def dropUnit (ι : Type) : (ℕ → ι → M.W) →ₗ[R] ι → QuotientFamily P where
   toFun y k q := Submodule.Quotient.mk (y q k)
@@ -27,7 +27,7 @@ def dropUnit (ι : Type) : (ℕ → ι → M.W) →ₗ[R] ι → QuotientFamily 
   map_smul' _ _ := rfl
 
 theorem quotientProjection_surjective : Function.Surjective (dropUnit P ι) := fun x => by
-  choose y hy using fun k q => Submodule.Quotient.mk_surjective (nsmul_eq_zero_of_mem_kernel P q) (x k q)
+  choose y hy using fun k q => Submodule.Quotient.mk_surjective (levelSubmodule P q) (x k q)
   exact ⟨fun q k => y k q, funext₂ hy⟩
 
 def towerImage (A : ℕ → M.Sub ι) : Submodule R (ι → QuotientFamily P) :=
@@ -45,8 +45,8 @@ theorem action_quotientProjection (t : Matrix κ ι R) (y : ℕ → ι → M.W) 
   simp [dropUnit, arithmeticAction_apply, ← Submodule.mkQ_apply, map_sum]
 
 theorem quotientProjection_eq_iff {y z : ℕ → ι → M.W} : dropUnit P ι y = dropUnit P ι z ↔ ∀ q, y q - z q ∈ ((P q).pow ι).1 := by
-  refine ⟨fun h q => mem_step_iff_fixed.2 fun k => (Submodule.Quotient.eq (nsmul_eq_zero_of_mem_kernel P q)).1 (congrFun (congrFun h k) q),
-    fun h => funext₂ fun k q => (Submodule.Quotient.eq (nsmul_eq_zero_of_mem_kernel P q)).2 (mem_step_iff_fixed.1 (h q) k)⟩
+  refine ⟨fun h q => mem_step_iff_fixed.2 fun k => (Submodule.Quotient.eq (levelSubmodule P q)).1 (congrFun (congrFun h k) q),
+    fun h => funext₂ fun k q => (Submodule.Quotient.eq (levelSubmodule P q)).2 (mem_step_iff_fixed.1 (h q) k)⟩
 
 theorem quotientProjection_mem_towerImage_iff {A : ℕ → M.Sub ι} {y : ℕ → ι → M.W} :
     dropUnit P ι y ∈ towerImage P A ↔ ∀ q, y q ∈ (A q ⊔ (P q).pow ι).1 := by

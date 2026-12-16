@@ -30,7 +30,7 @@ theorem hermitianDomain2 {S : ReducedFourVertexData r ℝ} (hS : S.IsSymm) {c t 
   change -(c / 2 * (r * (x ⬝ᵥ x) + r * (x ⬝ᵥ x))) ≤ _ at h2
   linarith
 
-theorem sym_grid_corner_identities (c : ℂ) : sym (projective_chart_result_of_embedding (idempotent_combination_mul g (1 : CoordinateFamily r))) = idempotent_combination_mul g 1 ∧ c • idempotent_combination_mul g (1 : CoordinateFamily r) = idempotent_combination_mul g (c • 1) := by
+theorem sym_grid_corner_identities (c : ℂ) : sym (upperTriangularCoords (idempotent_combination_mul g (1 : CoordinateFamily r))) = idempotent_combination_mul g 1 ∧ c • idempotent_combination_mul g (1 : CoordinateFamily r) = idempotent_combination_mul g (c • 1) := by
   constructor
   · exact sym_unsym_of_transpose_eq ((isSymm_zero.fromBlocks transpose_zero isSymm_one).submatrix _)
   · ext i j
@@ -41,7 +41,7 @@ theorem shift (base_ad_cube_mul_vec : MixedCoordinateStatement) {β : ℂ → Po
     (hC : ∀ u ∈ upperHalf, ∀ i j, |(hSignSq (sym (β u)) i j).im| ≤ C * (1 + u.im)) : ∃ (N : ℝ) (w : Point3 (g + r)),
       AnalyticOnNhd ℂ (fun u => β u + (N * (u + I)) • w) upperHalf ∧ ∀ u ∈ upperHalf, β u + (N * (u + I)) • w ∈ heightSubmodule (g + r) ∧
         tau2 (sym (β u + (N * (u + I)) • w)) = tau2 (sym (β u)) ∧ lowerUnit (sym (β u + (N * (u + I)) • w)) = lowerUnit (sym (β u)) := by
-  refine ⟨r * C + 1, projective_chart_result_of_embedding (idempotent_combination_mul g 1), fun u hu => (hβ u hu).add
+  refine ⟨r * C + 1, upperTriangularCoords (idempotent_combination_mul g 1), fun u hu => (hβ u hu).add
     ((analyticAt_const.mul (analyticAt_id.add analyticAt_const)).smul analyticAt_const), fun u hu => ?_⟩
   obtain ⟨-, a1, -, a2⟩ := (base_ad_cube_mul_vec g r).1 _ (hm u hu)
   rw [heightSubmodule, Set.mem_setOf_eq, sym_add_smul, (sym_grid_corner_identities 0).1, (sym_grid_corner_identities _).2, a2]
@@ -58,7 +58,7 @@ theorem shift (base_ad_cube_mul_vec : MixedCoordinateStatement) {β : ℂ → Po
   · simp
 
 theorem ackermannBound_nonneg {u : ℂ} (hu : u ∈ upperHalf) : 0 ≤ ackermannBound2 u := div_nonneg (sq_nonneg _) (le_of_lt hu)
-theorem lift_components_injective {a a' : MatrixFamily g ℚ} {b b' : IsPowerProductForm g r ℚ} {c c' : ReducedFourVertexData r ℚ} (h : group_compatibility_of_lifts a b c = group_compatibility_of_lifts a' b' c') :
+theorem lift_components_injective {a a' : MatrixFamily g ℚ} {b b' : IsPowerProductForm g r ℚ} {c c' : ReducedFourVertexData r ℚ} (h : jacobiBlockMatrix a b c = jacobiBlockMatrix a' b' c') :
     a = a' ∧ b = b' ∧ c = c' := by
   obtain ⟨h1, h2, -, h3⟩ := fromBlocks_inj.1 ((reindex (e3 g r) (e3 g r)).injective h)
   obtain rfl := (fromCols_inj h2).2
@@ -71,7 +71,7 @@ theorem pairing_isSymm (p q : IsPowerProductForm g r ℝ) : (scaledBoxBudget p q
 theorem lift_assembly_from_inputs : CoordinateModelFromInputs := by
   intro hRouting hRhoInvMul base_ad_cube_mul_vec hSum hLower pa pb g r d e _ _ h S Γ H
   have ex : ∀ γ : Γ, ∃ (γ₀ : SubFamily g) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ), γ₀.1 = castBlock γ.1.1 ∧ c.IsSymm ∧
-      intToRat γ.1.1 = group_compatibility_of_lifts (repMatrix ℚ γ₀) b c := fun γ => by
+      intToRat γ.1.1 = jacobiBlockMatrix (repMatrix ℚ γ₀) b c := fun γ => by
     obtain ⟨h1, γ₀, b, c, h2, h3⟩ := (hRhoInvMul g r).2.2.1 γ.1 (H.hFixes _ γ.2)
     obtain ⟨a, -, b', c', h4, h5⟩ := (((hRhoInvMul g r).1 ℚ).1 _).1 h1
     exact ⟨γ₀, b', c', h2, h4, h5.trans (by rw [(lift_components_injective (h5.symm.trans h3)).1]; rfl)⟩
@@ -79,7 +79,7 @@ theorem lift_assembly_from_inputs : CoordinateModelFromInputs := by
   have sp : ∀ γ : SubFamily g, repMatrix ℚ γ ∈ symplecticGroup (Fin g) ℚ := fun γ => ((hRouting g).2.1 γ).1
   have mu := fun γ δ : Γ => lift_components_injective ((e3 (γ * δ)).symm.trans ((Matrix.map_mul (f := Int.castRingHom ℚ)).trans
     ((congrArg₂ (· * ·) (e3 γ) (e3 δ)).trans ((((hRhoInvMul g r).1 ℚ).2.2 _ (sp _) _ _).2.1 _ _ _))))
-  have hc : ∀ y : Point3 (g + r), sym (projective_chart_result_of_embedding (tau2 (sym y))) = tau2 (sym y) := fun y => sym_unsym_of_transpose_eq (upper_block_isSymm y)
+  have hc : ∀ y : Point3 (g + r), sym (upperTriangularCoords (tau2 (sym y))) = tau2 (sym y) := fun y => sym_unsym_of_transpose_eq (upper_block_isSymm y)
   have law : ∀ γ : Γ, ∀ p ∈ S, tau2 (sym (act5 γ.1 p.2.1)) = act2 (π γ).1 (tau2 (sym p.2.1)) ∧
       lowerUnit (sym (act5 γ.1 p.2.1)) = repMatrix ℝ (π γ) * lowerUnit (sym p.2.1) + realMatrix (b γ) ∧ hSignSq (sym (act5 γ.1 p.2.1)) = hSignSq (sym p.2.1) +
         local_rules (realMatrix (c γ) + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix (b γ)) (repMatrix ℝ (π γ) * lowerUnit (sym p.2.1))) := fun γ p hp => by
@@ -92,11 +92,11 @@ theorem lift_assembly_from_inputs : CoordinateModelFromInputs := by
       (repMatrix ℝ (π γ) * lowerUnit (sym p.2.1) + realMatrix (b γ)) _ (a1.add ((((e2 γ).map (Rat.cast : ℚ → ℝ)).add
         ((pairing_isSymm (realMatrix (b γ)) (repMatrix ℝ (π γ) * lowerUnit (sym p.2.1))).smul (2 : ℝ)⁻¹)).map ofReal))
     exact ⟨b2, hTermNonneg29, hScaledBound15⟩
-  refine ⟨{ pr := fun y => projective_chart_result_of_embedding (tau2 (sym y))
+  refine ⟨{ pr := fun y => upperTriangularCoords (tau2 (sym y))
             π := MonoidHom.mk' π fun γ δ => Subtype.ext (Matrix.map_injective (Int.cast_injective (α := ℚ))
               ((mu γ δ).1.trans (Matrix.map_mul (f := Int.castRingHom ℚ)).symm))
             hAnalytic2 := fun p hp => ⟨upper_block_coords_analytic _, show sym _ ∈ siegelProof g from (hc _).symm ▸ (H.mem p hp).2⟩
-            stab := fun γ p hp => congrArg projective_chart_result_of_embedding ((law γ p hp).1.trans (congrArg _ (hc _).symm))
+            stab := fun γ p hp => congrArg upperTriangularCoords ((law γ p hp).1.trans (congrArg _ (hc _).symm))
             v := fun y => lowerUnit (sym y)
             s₁ := fun y => (hSignSq (sym y)).map re
             s₂ := fun y => (hSignSq (sym y)).map im

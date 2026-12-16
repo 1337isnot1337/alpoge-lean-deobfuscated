@@ -13,11 +13,11 @@ namespace PureShimura2.FrobeniusNorm.B
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.isBoundedMeasurable2
 open PureShimura2.DerivationTools (aeval_mul_const_of_homogeneous)
 open PureShimura2.AsympMonotone.T (valuation_eq_one_iff6)
-open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
+open normProduct (IsBoundedIsogeny translateWitt queryKey ratMatrixToComplex Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
 variable {T : AuxiliaryBounds} {D D' : Datum2} {o : TorsionExponents T D} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {C : D'.ThetaFamilyData} {m : T.termModel} {x x' : T.X}
   {d M N a j p w : ℕ} {A : Subgroup T.G} {v : Place2 p} {i : Fin (C.r 3)} {y y' : Vec2 D'.n ℝ} {F : Vec2 D'.n ℝ → ℂ} {V : ValuationSubring ℂ}
 
-theorem exists_unit_generator_almost_all_primes {ι : Type} [Fintype ι] (b : ι → T.R) (fx : ∀ I, b I ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (n : ∀ x, ∃ I, T.ev x (b I) ≠ 0) :
+theorem exists_unit_generator_almost_all_primes {ι : Type} [Fintype ι] (b : ι → T.R) (fx : ∀ I, b I ∈ T.fixedPoints m.Γ) (n : ∀ x, ∃ I, T.ev x (b I) ≠ 0) :
     ForAlmostAllPrimes fun _ V => (∀ I, b I ∈ m.A V ⊤) ∧ ∀ x, m.CoordinateFamily V x → ∃ I, V.valuation (T.ev x (b I)) = 1 := by
   choose N hN using fun c : m.χ => m.radius2 m.op.1 _ (Set.range_subset_iff.2 fx) (IsTrivialOn _).one_mem
     (fun x q => let ⟨I, z⟩ := n x; absurd (q _ ⟨I, rfl⟩) z) c.2
@@ -36,14 +36,14 @@ theorem exists_integral_homogeneous_poly {f} (k : f ∈ m.A V ⊤) (dg : T.exten
   classical
   obtain ⟨P, e⟩ := m.aLeM (S := (aeval (R := V) fun i x => T.ev x (m.z i)).range.toSubring.comap (Pi.ringHom fun x => (T.ev x : T.R →+* ℂ)))
     (fun c q => ⟨.C ⟨c, q⟩, (aeval_C _ _).trans (_root_.funext fun x => ((T.ev x).commutes c).symm)⟩) (fun i => ⟨X i, aeval_X _ _⟩) k
-  have q : ∀ x c (r : V), aeval (fun i => T.ev x (m.z i)) (monomial c r) = r * T.ev x (m.degree_le_of_bounded_shear c) := fun x c r => by
-    simp [aeval_monomial, termModel.degree_le_of_bounded_shear, Finsupp.prod]
-  refine ⟨_, homogeneousComponent_isHomogeneous j P, fun x => (eval_eq_sum_homogeneous_coeff (a := fun c : P.support => (P.coeff c).1) (b := fun c => m.degree_le_of_bounded_shear c) dg
+  have q : ∀ x c (r : V), aeval (fun i => T.ev x (m.z i)) (monomial c r) = r * T.ev x (m.generatorMonomial c) := fun x c r => by
+    simp [aeval_monomial, termModel.generatorMonomial, Finsupp.prod]
+  refine ⟨_, homogeneousComponent_isHomogeneous j P, fun x => (eval_eq_sum_homogeneous_coeff (a := fun c : P.support => (P.coeff c).1) (b := fun c => m.generatorMonomial c) dg
     (fun x => ?_) x).trans ?_⟩
-  · rw [Finset.sum_coe_sort _ fun c => (P.coeff c).1 * T.ev x (m.degree_le_of_bounded_shear c)]
+  · rw [Finset.sum_coe_sort _ fun c => (P.coeff c).1 * T.ev x (m.generatorMonomial c)]
     simp only [← q, ← map_sum, ← P.as_sum]
     exact (congrFun e x).symm.trans (aeval_apply_pointwise _ P x)
-  · rw [Finset.sum_coe_sort _ fun c => (P.coeff c).1 * T.ev x ((T.indicatorWeight (m.degree_le_of_bounded_shear c)).coeff j), homogeneousComponent_apply, map_sum,
+  · rw [Finset.sum_coe_sort _ fun c => (P.coeff c).1 * T.ev x ((T.indicatorWeight (m.generatorMonomial c)).coeff j), homogeneousComponent_apply, map_sum,
       Finset.sum_filter]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [torusCoaction_homogeneous (m.monomial_homogeneous c), Polynomial.coeff_monomial, q]

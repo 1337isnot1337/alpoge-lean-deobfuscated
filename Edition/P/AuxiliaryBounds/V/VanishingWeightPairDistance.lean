@@ -63,7 +63,7 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
     rw [div_le_iff₀ hq]
     have := J.hat
     nlinarith)
-  have hρ : ∃ j, IsUnit (w.reduction_exists P hSp sc.n (w.right_independent_of_basis_change β j)) := by
+  have hρ : ∃ j, IsUnit (w.reduction_exists P hSp sc.n (w.galoisConjugateBasis β j)) := by
     obtain ⟨j, hj⟩ := w.exists_is_unit_basis_image hSp β sc.n
     exact ⟨j, by rwa [hrd] at hj⟩
   have he1 : sc.e ≤ 1 / 100 := sc.power_bound.trans (one_div_le_one_div_of_le (by norm_num) sc.hundred_le_T)
@@ -84,14 +84,14 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
     have : (((P : ℕ) ^ sc.n : ℕ) : ℝ) ≤ hU2 := by nlinarith
     exact_mod_cast this
   obtain ⟨weightedDegree, hFieldEstimate, hLiftAux, hFieldConclusion⟩ :=
-    ZeroEstimates.Field.exists_residue_approx_indep (w.right_independent_of_basis_change β) (w.reduction_exists P hSp sc.n) hρ hU hZLoc hZUIndep.symm hPowLeU
+    ZeroEstimates.Field.exists_residue_approx_indep (w.galoisConjugateBasis β) (w.reduction_exists P hSp sc.n) hρ hU hZLoc hZUIndep.symm hPowLeU
   have hWeightSpec : w.nearResidues P sc.n sc.τ weightedDegree (w.galoisIntegerLift β U₀) := by
     refine ⟨hFieldEstimate, ?_⟩
     simp only [hrd]
     refine hFieldConclusion.trans ?_
     rw [div_le_iff₀ hUPos]
     exact hPowLeTauU
-  set κ : ResidueVector w.D q → ZMod ((P : ℕ) ^ sc.n) := fun c => w.primePowerReduction P sc.n (lift2 (w.right_independent_of_basis_change β) c) with hκ
+  set κ : ResidueVector w.D q → ZMod ((P : ℕ) ^ sc.n) := fun c => w.primePowerReduction P sc.n (lift2 (w.galoisConjugateBasis β) c) with hκ
   have hKappaDet : determinedBy (fun ω => κ (Z ω)) Z := fun ω ω' h => by simp only [h]
   have hShiftNondeg : Uniform2 fun ω => weightedDegree ω + κ (Z ω) := (TowerApproximation.shift hWeightSpec.1 hLiftAux hKappaDet).1
   have hReprApp := w.toBase5.dist_cones_add_partition_le_shift_entropy P h7 frameData5.toBoundedStep frameData5.le_one hZLoc κ hWeightSpec.1 hLiftAux hBaseMono.1 hShiftNondeg

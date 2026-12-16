@@ -89,7 +89,7 @@ theorem differentiable_det {E κ : Type} [NormedAddCommGroup E] [NormedSpace ℂ
 end
 
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x x' y v : Vec2 D.n ℝ} {ξ : Vec2 D.n ℂ}
-theorem squareInterp (hy : y ∈ D.X) (hx : x ∈ D.X) : ∃ b ∈ Lie.forall_mem_countable D.L y, Lie.constrainedValue D.L y b = x ∧ D.co y x = Lie.residue_partition_sum_mem D.L y b := by
+theorem squareInterp (hy : y ∈ D.X) (hx : x ∈ D.X) : ∃ b ∈ Lie.boundedDomain D.L y, Lie.constrainedValue D.L y b = x ∧ D.co y x = Lie.residue_partition_sum_mem D.L y b := by
   obtain ⟨b, m, rfl⟩ := (cayley_param_bijection _ D.L y (mem_periods_of_mem_domain hy)).1.surjOn ((component_eq_domain hy).ge hx)
   exact ⟨b, m, rfl, ((lie_domain_chart_structure D y hy).2.2 b m).1⟩
 theorem coord_injective_on_domain (hy : y ∈ D.X) (hx : x ∈ D.X) (hx' : x' ∈ D.X) (e : D.co y x = D.co y x') : x = x' := by

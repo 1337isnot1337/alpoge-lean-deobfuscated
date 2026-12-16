@@ -85,7 +85,7 @@ variable {D : Datum2}
 theorem explicit_translate_set_bound {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ScaleAtLeast65536 levelBound6) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (_ : D.n ≤ levelBound6)
     (scaleChain : ∃ c ≤ levelBound6, PureShimuraBounds2.Setup6.ProjectionAndSpanExponent D c) {Cb : ℝ} (_ : ⌈Cb⌉₊ ≤ levelBound6) (c : ℝ) : ∃ k ≤ PureShimuraBounds2.A 20 levelBound6, ∀ P P', PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartWitness D P c levelBound6 → PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartWitness D P' c levelBound6 →
     PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartPairWitness D P P' c Cb → PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartPairWitness D P' P' c Cb → ∀ y U (B : ℕ), D.IntegralChangeOfBasis P c y → D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U B →
-    ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (B + 2) ^ k ∧ ∀ t, ∀ x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y, ∀ γ ∈ D.level2 3, LinearGroup.RationalSlTwoFrame D (D.lieCenter U) t x →
+    ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (B + 2) ^ k ∧ ∀ t, ∀ x ∈ D.subspaceSlice (D.lieCenter U) y, ∀ γ ∈ D.level2 3, LinearGroup.RationalSlTwoFrame D (D.lieCenter U) t x →
       |bounded_generated_field_properties D t t| ≤ B → D.IntegralChangeOfBasis P' c (act2 γ x) → act2 γ x ∈ S := by
   obtain ⟨a, _, ha⟩ := scaleChain
   have : levelBound6 ≤ levelBound6 := le_rfl

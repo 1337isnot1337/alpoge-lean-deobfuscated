@@ -94,7 +94,7 @@ theorem indexed_box_of_inactive {a : Prop} (h : ¬a) (q : Q D) (ι₀ : Z₀) (k
 def selectedBoxFactor (V : Type) (H : Finset D.C) : V ⊕ Q D → LabelAssignment t → CoordinatePair t × SegmentOutputs t → ℚ :=
   Sum.elim (fun _ _ _ => 1) fun q e x => boxCoord t (IsSelected H q) q (readCoordinate t q e) x.1 x.2
 
-def int_matrix_ext_of_mod_mul_vec [Fintype B] [DecidableEq B] (V : Type) [Fintype V] (H : Finset D.C) :
+def selectedBoxTensor [Fintype B] [DecidableEq B] (V : Type) [Fintype V] (H : Finset D.C) :
     (V ⊕ Q D → CoordinatePair t × SegmentOutputs t) → ℚ :=
   weightedProductSum (fun _ => 1) (selectedBoxFactor t V H)
 

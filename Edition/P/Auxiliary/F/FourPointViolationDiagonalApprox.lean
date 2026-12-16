@@ -101,7 +101,7 @@ private theorem diagonal_approx_step {n J J' lo hi acc z : ℕ} (hhi : 0 < hi) (
     (hJ' : J' ≤ 2 ^ n) (hlo : acc + 3 * n + 1 ≤ lo) (hz : 3 * n + 2 ≤ z)
     (h : approxBySignTables n J (1 / 2 ^ hi) (1 / 2 ^ (hi + acc + 1))) :
     HasDyadicApproximation (diagonalIndicator2 n)
-      (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
+      (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) fourCycleEndpoints ![p, p, n - p, n - p] t)
       J' lo hi acc z := by
   obtain ⟨t, Z, hTZ⟩ := h
   refine has_dyadic_approx_of_scaled_error (b := 3 * n)

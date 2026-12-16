@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.FrobeniusNorm
 open Matrix MvPolynomial PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
 open Siegel2 (NonzeroScalarProportional)
-open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt queryKey ratMatrixToComplex)
 
 structure gramBoundConstant where
   Y : Type
@@ -39,14 +39,14 @@ attribute [instance] gramBoundConstant.ring gramBoundConstant.dom gramBoundConst
 namespace gramBoundConstant
 variable (a : gramBoundConstant)
 def HasAutomorphyWeight (A : Subgroup a.G) (w : ℕ) (f : a.H) : Prop := ∀ g ∈ A, a.j g ^ w * a.π g f = f
-def local_constancy_of_analytic_ring (f : Fin (a.n + 1) → a.H) : a.H :=
+def firstJetDet (f : Fin (a.n + 1) → a.H) : a.H :=
   (Matrix.of fun i => Fin.cons (f i) fun p => a.d p (f i) : Matrix (Fin (a.n + 1)) (Fin (a.n + 1)) a.H).det
 structure ExpansionTermIndex (Γ : Subgroup a.G) (w : ℕ) {κ : Type} (θ : κ → a.H) : Prop where
   op : Γ ∈ a.Op ∧ 0 < w
   full : ∀ i f, a.HasAutomorphyWeight Γ (w * i) f ↔ ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous i ∧ f = aeval θ P
   alg : ∀ y ∈ a.cm, ∀ i l, a.ev y (θ i) / a.ev y (θ l) ∈ AlgNumbers
-  exists_homogeneous_form : ∀ I, ∃ Q : MvPolynomial κ AlgNumbers, Q.IsHomogeneous ((a.n + 1) * w + 1) ∧ a.local_constancy_of_analytic_ring (θ ∘ I) ^ w = aeval θ (map (algebraMap AlgNumbers ℂ) Q)
-  wz : ∀ y, ∃ I, a.ev y (θ (I 0) * a.local_constancy_of_analytic_ring (θ ∘ I)) ≠ 0
+  exists_homogeneous_form : ∀ I, ∃ Q : MvPolynomial κ AlgNumbers, Q.IsHomogeneous ((a.n + 1) * w + 1) ∧ a.firstJetDet (θ ∘ I) ^ w = aeval θ (map (algebraMap AlgNumbers ℂ) Q)
+  wz : ∀ y, ∃ I, a.ev y (θ (I 0) * a.firstJetDet (θ ∘ I)) ≠ 0
 def IsAdmissibleWeight3 (k : ℕ) : Prop := (∃ (Γ : _) (w r e : ℕ) (θ : Fin r → a.H), a.ExpansionTermIndex Γ w θ ∧ k = w * (e + 1)) ∧ ∀ A ∈ a.Op,
   (∃ Γ ≤ A, ∃ (w r : ℕ) (θ : Fin r → a.H), a.ExpansionTermIndex Γ w θ) ∧ ∀ w (f : Option (Fin (a.n + 1)) → a.H), (∀ o, a.HasAutomorphyWeight A w (f o)) →
     ∃ (i : ℕ) (P : MvPolynomial _ ℂ), P ≠ 0 ∧ P.IsHomogeneous i ∧ aeval f P = 0
@@ -87,21 +87,21 @@ def analyticDivisionProperty : Prop := ∀ (n : ℕ) (Ω : Set (Fin n → ℂ)) 
     ∃ h, AnalyticOnNhd ℂ h Ω ∧ ∀ v ∈ Ω, f v = b v * h v
 def ComponentBoundsAssembly : Prop := ∀ (D D' : Datum2) d α, IsBoundedIsogeny D D' d α → ∃ j ∈ D.polynomialGrowthFunctions, j⁻¹ ∈ D.polynomialGrowthFunctions ∧ (∀ y ∈ D.X, j y ≠ 0) ∧ (D = D' → α ≍ (1 : SquareMatrix D.n ℚ) → j = 1) ∧
   (∀ f ∈ D'.polynomialGrowthFunctions, (fun y => f (translateWitt α y)) ∈ D.polynomialGrowthFunctions) ∧ (∀ g g', D.EquivariantBasisChanges D g → D'.EquivariantBasisChanges D' g' → α * g = g' * α → ∀ y ∈ D.X,
-    D'.idx5 (criterion_of_coordinate_denominators g') (translateWitt α y) * j y = j (translateWitt g y) * D.idx5 (criterion_of_coordinate_denominators g) y) ∧ ∀ (c : FunctionalTranscendence.ThetaCoordinateChange D) (c' : FunctionalTranscendence.ThetaCoordinateChange D'), ∃ (e : c'.N + 1 = c.N + 1) (s : ℂ),
-      s ≠ 0 ∧ ∀ f, (∀ i, f i ∈ D'.polynomialGrowthFunctions) → ∀ y ∈ D.X, LinearGroup.local_constancy_of_analytic_ring c (fun i x => f i (translateWitt α x)) y * j y = s * LinearGroup.local_constancy_of_analytic_ring c' (f ∘ Fin.cast e) (translateWitt α y)
+    D'.idx5 (ratMatrixToComplex g') (translateWitt α y) * j y = j (translateWitt g y) * D.idx5 (ratMatrixToComplex g) y) ∧ ∀ (c : FunctionalTranscendence.ThetaCoordinateChange D) (c' : FunctionalTranscendence.ThetaCoordinateChange D'), ∃ (e : c'.N + 1 = c.N + 1) (s : ℂ),
+      s ≠ 0 ∧ ∀ f, (∀ i, f i ∈ D'.polynomialGrowthFunctions) → ∀ y ∈ D.X, LinearGroup.chartJetDet c (fun i x => f i (translateWitt α x)) y * j y = s * LinearGroup.chartJetDet c' (f ∘ Fin.cast e) (translateWitt α y)
 def ExistsThetaCoordModel : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0 < M → 3 ∣ M → ∃ (T : AuxiliaryBounds) (o : TorsionExponents T D) (m : T.termModel), Is o 1 C M m ∧
   HasLocalProductExpansion.LaurentPoly D M (C.θ M) T.k ∧ ∃ (ε : m.κ ≃ Fin (C.r M)) (s : ℂ), ∀ y ∈ D.X, ∀ i, T.ev (o.sec y) (m.z i) = s * C.θ M y (ε i)
 def modelInputsFromAnalyticInputs : Prop := ExistsFieldConstruction → analyticDivisionProperty → ComponentBoundsAssembly → ExistsJointDomainModels ∧ ExistsThetaCoordModel
 
 def invariantIntegralityAtPrimes : Prop := ModPFrobenius.ForAllGaloisExtensions fun T m V _ => ∀ A ∈ T.Op, A ≤ m.Γ → m.EtaleIdentityChart V A → ∀ h ∈ m.A V ⊤, (∃ x, m.CoordinateFamily V x ∧ V.valuation (T.ev x h) = 1) →
-  ∀ (l : ℕ) (a : Fin l → ℂ) (f : Fin l → T.R), (∀ i, f i ∈ T.perm_apply_eq_of_fixes_torsion A) →
+  ∀ (l : ℕ) (a : Fin l → ℂ) (f : Fin l → T.R), (∀ i, f i ∈ T.fixedPoints A) →
     (∀ x, m.CoordinateFamily V x → m.CoordinatesIn AlgNumbers x → V.valuation (T.ev x h) = 1 → ∑ i, a i * T.ev x (f i) ∈ V) → ∀ c ∈ m.χ,
       ∃ (N r : ℕ) (a' : Fin r → V) (b : Fin r → m.B V A), ∀ x,
-        T.ev x (m.degree_le_of_bounded_shear c) ^ N * ∑ i, a i * T.ev x (f i) = ∑ i, (a' i).1 * T.ev x (b i).1
+        T.ev x (m.generatorMonomial c) ^ N * ∑ i, a i * T.ev x (f i) = ∑ i, (a' i).1 * T.ev x (b i).1
 def ModularFormStatement : Prop := ∀ (T : AuxiliaryBounds) (D D' : Datum2) (o : TorsionExponents T D) α (C : D'.ThetaFamilyData) M₀ m M w, (∃ d, IsBoundedIsogeny D D' d α) → 0 < M₀ → 3 ∣ M₀ → Is o α C M₀ m →
   0 < M → 3 ∣ M → HasLocalProductExpansion.LaurentPoly D' M (C.θ M) w → ∀ A : Subgroup T.G, (∀ g, g ∈ A ↔ ∃ γ ∈ D'.level2 M, α * o.mat g = queryKey γ.1 * α) →
     ∃ (b : (Fin T.k → Fin (C.r M)) → T.R) (s : T.X → ℂ),
-    (∀ I, T.extendedDegree w (b I) ∧ b I ∈ T.perm_apply_eq_of_fixes_torsion A ∧ ∀ x, s x ≠ 0 ∧ T.ev x (b I) = s x * ∏ l, C.θ M (translateWitt α (o.pr x)) (I l)) ∧
-    ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree (w * j) f → ∃ P : MvPolynomial _ AlgNumbers, P.IsHomogeneous j ∧ f = aeval b P
+    (∀ I, T.extendedDegree w (b I) ∧ b I ∈ T.fixedPoints A ∧ ∀ x, s x ≠ 0 ∧ T.ev x (b I) = s x * ∏ l, C.θ M (translateWitt α (o.pr x)) (I l)) ∧
+    ∀ j, ∀ f ∈ T.fixedPoints A, T.extendedDegree (w * j) f → ∃ P : MvPolynomial _ AlgNumbers, P.IsHomogeneous j ∧ f = aeval b P
 
 end PureShimura2.FrobeniusNorm

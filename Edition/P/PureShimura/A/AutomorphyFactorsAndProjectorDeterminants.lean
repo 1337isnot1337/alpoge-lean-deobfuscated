@@ -91,14 +91,14 @@ theorem ratIndicator : ∃ φ : pairConsistencyIndicator h 3 →* ℂ, ∀ a, φ
       χ a (act2 a'.1.1 y) * D.idx5 (domainActionMatrix D a.1.1) (act2 a'.1.1 y) ^ p * c0 a' y hy)
   exact ⟨⟨⟨fun a => χ a y, mul_right_cancel₀ (left_ne_zero_of_mul_eq_one (c1 1 y hy)) (by rw [← finiteness_branch_of_auxiliary_results, one_mul, one_mul])⟩, finiteness_branch_of_auxiliary_results⟩,
     fun a => ⟨c1 a y hy, fun x hx => (c0 a x hx).trans (congrArg (· * _) (c2 a x hx))⟩⟩
-theorem automorphy_factor_transform (s1 : IsSeparatelyHolomorphic genericFiberMap.toSubring (scaling_zero_iff_components D.L (permutationTags y))) (s2 : IsSeparatelyHolomorphic genericFiberMap.toSubring (I • local_rules (hcLe2 (τ y)))) (a : pairConsistencyIndicator h 3)
+theorem automorphy_factor_transform (s1 : IsSeparatelyHolomorphic genericFiberMap.toSubring (iSmulAd D.L (permutationTags y))) (s2 : IsSeparatelyHolomorphic genericFiberMap.toSubring (I • local_rules (hcLe2 (τ y)))) (a : pairConsistencyIndicator h 3)
     (hx : x ∈ IsTrivialOn D (realSquareMatrix l)) : 𝒥 (act2 a.1.1 x) * (Siegel2.den a.1.2.1 (τ x)).det ^ b = D.idx5 (domainActionMatrix D a.1.1) x ^ p * 𝒥 x := by
   obtain ⟨φ, c⟩ := ratIndicator h hB P hy
   have g2 := det_sub_conj_ne_zero (signMatrix h hy)
   rw [← quotient_mul_inclusion3] at g2
   have p1 := (upperProj_eq D y).symm.trans (gram_det_ne_zero_and_projection_eq hB hy.1).2
   have p2 := complex_structure_eq_period_projection (signMatrix h hy)
-  generalize scaling_zero_iff_components D.L (permutationTags y) = H, I • local_rules (hcLe2 (τ y)) = H' at s1 s2 p1 p2
+  generalize iSmulAd D.L (permutationTags y) = H, I • local_rules (hcLe2 (τ y)) = H' at s1 s2 p1 p2
   have hPhiMulDetPow : ∀ a : pairConsistencyIndicator h 3, φ a * (negProj H * intToComplex a.1.1.1 * negProj H + (1 - negProj H)).det ^ p = (negProj H' * intToComplex a.1.2.1 * negProj H' + (1 - negProj H')).det ^ b ∧
       (negProj H' * intToComplex a.1.2.1 * negProj H' + (1 - negProj H')).det ^ b ≠ 0 := fun a => by
     obtain ⟨u, u1, hLeMul3⟩ := conjugation_invariance hB a.2.1 hy.1

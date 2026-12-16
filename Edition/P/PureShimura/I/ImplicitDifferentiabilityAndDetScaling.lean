@@ -71,10 +71,10 @@ theorem analyticOnNhd_of_differentiableOn : WronskianBoundFromBridge := by
     (HasFDerivAt.comp 0 (f := fun v => (g v).1) d.hasFDerivAt (dg 0 o).fst.hasFDerivAt)).congr_of_eventuallyEq hLocalEq) j).unique
       (show HasFDerivAt (fun v => (Fin.cons 1 (ψ v) : Fin (domainComplexDimension D + 1) → ℂ) j) ((Fin.cons 0 fun i => (ContinuousLinearMap.proj i).comp (fderiv ℂ ψ 0) :
         Fin (domainComplexDimension D + 1) → _) j) 0 from Fin.cases (hasFDerivAt_const 1 0) (hasFDerivAt_pi'.1 (hPsiSpec.differentiableAt n).hasFDerivAt) j)) (Pi.single a 1)
-  have key : s y 0 ^ (domainComplexDimension D + 1) * (fderiv ℂ ψ 0).det = local_constancy_of_analytic_ring D β s y * (fderiv ℂ (fun v => (g v).1) 0).det := by
+  have key : s y 0 ^ (domainComplexDimension D + 1) * (fderiv ℂ ψ 0).det = directionalJetDet D β s y * (fderiv ℂ (fun v => (g v).1) 0).det := by
     have := det_cons_scale_shear (s y 0)⁻¹ (fun a => fderiv ℂ (fun v => (g v).2) 0 (Pi.single a 1)) (s y)
-      fun j a => ∑ i, posDef_succ_smul_sub_of_form_le D (β i) (s · j) y * of (fun i a => fderiv ℂ (fun v => (g v).1) 0 (Pi.single a 1) i) i a
-    have r : ∀ j a, (s y 0)⁻¹ * ∑ i, posDef_succ_smul_sub_of_form_le D (β i) (s · j) y * of (fun i a => fderiv ℂ (fun v => (g v).1) 0 (Pi.single a 1) i) i a +
+      fun j a => ∑ i, directionalDeriv D (β i) (s · j) y * of (fun i a => fderiv ℂ (fun v => (g v).1) 0 (Pi.single a 1) i) i a
+    have r : ∀ j a, (s y 0)⁻¹ * ∑ i, directionalDeriv D (β i) (s · j) y * of (fun i a => fderiv ℂ (fun v => (g v).1) 0 (Pi.single a 1) i) i a +
         s y j * fderiv ℂ (fun v => (g v).2) 0 (Pi.single a 1) = (Fin.cons 0 (fderiv ℂ ψ 0 (Pi.single a 1)) : Fin (domainComplexDimension D + 1) → ℂ) j := fun j a => by
       have := q a j
       induction j using Fin.cases <;> simpa [hgNonneg2, c.fderiv_chart_eq_sum_derivations hs hy, (c.inv y hy).2, mul_comm (s y _)] using this
@@ -82,7 +82,7 @@ theorem analyticOnNhd_of_differentiableOn : WronskianBoundFromBridge := by
     simp only [r] at this
     rw [det_eq_det_of_basis, det_eq_det_of_basis]
     exact this
-  have t : ‖local_constancy_of_analytic_ring D β (fun x j => a x ^ N * s x j) y‖ ^ 2 * _ ≤ C := hC y hy
+  have t : ‖directionalJetDet D β (fun x j => a x ^ N * s x j) y‖ ^ 2 * _ ≤ C := hC y hy
   rw [c.wronskian_mul hs (homogeneous_pow3 fa N).1.1 hy, norm_mul, norm_pow, norm_pow, ← pow_mul] at t
   rw [hgNonneg2, (c.inv y hy).2] at b
   rw [key, norm_mul]

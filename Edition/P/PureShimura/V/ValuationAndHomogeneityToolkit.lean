@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
 
 theorem valuation_natCast_eq_one_of_not_dvd8 (V : ValuationSubring ℂ) {p d : ℕ} (hp : p.Prime)
     (hV : V.valuation (p : ℂ) < 1) (hd : ¬ p ∣ d) : V.valuation (d : ℂ) = 1 := by
@@ -159,10 +159,10 @@ theorem exists_algebraic_combination_single {n : ℕ} (W : Set (Fin n → ℂ)) 
   by_cases h : e = b <;> simp [Pi.single_apply, h]
 
 theorem ev_smul_monomial {T : AuxiliaryBounds} (m : T.termModel) (s : ℂˣ) (x : T.X) (c : m.κ →₀ ℕ) :
-    T.ev (s • x) (m.degree_le_of_bounded_shear c) = s.1 ^ c.degree * T.ev x (m.degree_le_of_bounded_shear c) := by
+    T.ev (s • x) (m.generatorMonomial c) = s.1 ^ c.degree * T.ev x (m.generatorMonomial c) := by
   have hz : ∀ i, T.ev (s • x) (m.z i) = s.1 * T.ev x (m.z i) := fun i => by
     simpa using m.hOneLeZ2 i s x
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow, hz, mul_pow, Finset.prod_mul_distrib,
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow, hz, mul_pow, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum, Finsupp.degree_apply]
 
 theorem valuation_scalar_eq_one_of_reductions {T : AuxiliaryBounds} (m : T.termModel) (V : ValuationSubring ℂ) (x : T.X) (s : ℂˣ)
@@ -170,8 +170,8 @@ theorem valuation_scalar_eq_one_of_reductions {T : AuxiliaryBounds} (m : T.termM
   have key : ∀ (y : T.X) (t : ℂˣ), m.CoordinateFamily V y → m.CoordinateFamily V (t • y) → V.valuation t.1 ≤ 1 := by
     intro y t hy ht2
     obtain ⟨c, hc, hcEq⟩ := hy.2
-    have hint : T.ev (t • y) (m.degree_le_of_bounded_shear c) ∈ V := by
-      simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+    have hint : T.ev (t • y) (m.generatorMonomial c) ∈ V := by
+      simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
       exact prod_mem fun i _ => pow_mem (ht2.1 i) _
     have hDegPos5 : 0 < c.degree := by rw [m.mapSub.2 c hc]; exact m.mapSub.1
     rw [ev_smul_monomial] at hint

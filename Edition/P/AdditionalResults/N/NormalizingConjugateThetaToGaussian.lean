@@ -20,9 +20,9 @@ variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g 
 open ThetaMultiplierCorrection in
 theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ K G) : ∃ (H : Matrix (Fin g) (Fin g) ℂ) (ϑ : _), AuxIndex2 Λ H ϑ ∧
     (∀ l ∈ Λ, ∀ z, ϑ (z + l) = Complex.exp (Real.pi * (hermitianForm H z l + hermitianForm H l l / 2)) • ϑ z) ∧
-    (∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • ϑ z) ∧
+    (∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • ϑ z) ∧
     ∀ n : ℕ, n ≠ 0 → ∃ (U : V (Fin g) →ₗ[ℝ] Fin g → ℂ) (d : ℂ), ∀ a, n • a ∈ K → (U a, a) ∈ G ∧
-      (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = (d * Complex.exp (-(Real.pi / 2) * hermitianForm H (U a) (U a))) • ϑ (U a) ∧
+      (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = (d * Complex.exp (-(Real.pi / 2) * hermitianForm H (U a) (U a))) • ϑ (U a) ∧
       ∀ b, n • b ∈ K → σ (ex (16 * sym a b)) = ex (hermitianForm H (U a) (U b)).im := by
   classical
   obtain ⟨P, -⟩ := h.sg.exists_differential_equiv_rat
@@ -42,11 +42,11 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       fun e => (h.snd _).1 (by simpa using sub_mem k ((h.fst (P γ.1.2)).2 e))⟩
   have hZeroMem : ∀ l, l ∈ L → ((0, l) : _ × _) ∈ Γ := fun l hl => (h.fst _).2 hl
   have lt := h.localShiftPoint
-  have x0 : ∀ a, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) ≠ 0 := fun a e =>
+  have x0 : ∀ a, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) ≠ 0 := fun a e =>
     (level_four_addition_law h.sg).ne a (funext fun b => by simpa using congrFun e b)
   let R : Set (Fin g → ℂ) → ((Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ) → Prop := fun W q =>
     IsOpen W ∧ DifferentiableOn ℂ q W ∧ ∀ γ : Γ, P γ.1.2 ∈ W →
-      ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 b)) = c • q (P γ.1.2)
+      ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω γ.1.1 b)) = c • q (P γ.1.2)
   have hNonzero : ∀ W q, R W q → ∀ z ∈ W, q z ≠ 0 := fun W q k z hz e => by
     obtain ⟨a, rfl⟩ := P.surjective z
     obtain ⟨γ, rfl⟩ := hGammaRight a
@@ -79,7 +79,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       exact ⟨c, by simpa using hc⟩
   obtain ⟨H, ϑ, hThetaSpec, hThetaProps⟩ := hLambdaR.doubleLowerThreshold lt
   let η : V (Fin g) → ℂ := fun a => Complex.exp (-(Real.pi / 2) * hermitianForm H (P a) (P a))
-  have : ∀ γ : Γ, ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 b)) = c • η γ.1.2 • ϑ (P γ.1.2) := fun γ => by
+  have : ∀ γ : Γ, ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω γ.1.1 b)) = c • η γ.1.2 • ϑ (P γ.1.2) := fun γ => by
     obtain ⟨W, q, hMem115, hNotMemRange⟩ := hLambdaR.ex (P γ.1.2)
     obtain ⟨c, hc⟩ := hNotMemRange.2.2 γ hMem115
     obtain ⟨d, d0, hd⟩ := hThetaProps W q hNotMemRange _ hMem115
@@ -158,7 +158,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
     rw [map_mul, e1, e2,
       ← MvPolynomial.eval₂_id, ← RingHom.coe_coe, MvPolynomial.eval₂_comp_left, RingHom.comp_id,
       Sum.comp_elim,
-      show (σ : ℂ →+* ℂ) ∘ mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 = _ from hc γ, show (σ : ℂ →+* ℂ) ∘ mul_vec_eq_of_cm_fixed_torsion 4 Ω δ.1.1 = _ from hc δ,
+      show (σ : ℂ →+* ℂ) ∘ scaledTranslatedThetaChar 4 Ω γ.1.1 = _ from hc γ, show (σ : ℂ →+* ℂ) ∘ scaledTranslatedThetaChar 4 Ω δ.1.1 = _ from hc δ,
       eval_bidegree_two_smul (hHomogeneous15 i), eval_bidegree_two_smul (hHomogeneous15 i)] at e
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div,
       eq_div_iff (mul_ne_zero (pow_ne_zero 2 (c0 γ)) (pow_ne_zero 2 (c0 δ)))]

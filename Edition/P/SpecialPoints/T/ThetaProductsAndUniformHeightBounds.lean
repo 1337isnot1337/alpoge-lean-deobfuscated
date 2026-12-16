@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimuraBounds2.heightSubmodule.ThetaProductBounds
 open Matrix MvPolynomial PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.K
 open PureShimura2.H (modularAction)
-open PureShimura2.heightSubmodule (exceptionRateNNReal criterion_of_coordinate_denominators DomainSizeBound)
+open PureShimura2.heightSubmodule (exceptionRateNNReal ratMatrixToComplex DomainSizeBound)
 open PureShimura2.heightSubmodule.P (map_mul_sq slash_of_integral_eq slash_eq_of_invariant action_mem_domain det_ne_zero_of_equivariant automorphic_of_tuple_coord automorphic_pow)
 open PureShimura2.Z.logT (intMatrixSubring exists_integral_conjugate exists_mem_congruence_eq_one_add_smul congr_one_of_mem_congruence basisChange_of_mem_congruence basisChange_mul basisChange_inv isUnit_det_of_basisChange smul_mem_integral_of_den_dvd)
 open PureShimura2.LinearGroup.Ab (homogeneousCoeffs_of_level_dvd)
@@ -113,7 +113,7 @@ theorem low {𝒯} (B : D.Base 3 θ 𝒯) (W : HasLocalProductExpansion.LaurentP
   rw [nonsing_inv_mul _ (isUnit_det_of_basisChange h), ← show castMap2 (1 : IntGL D.n) = 1 from Matrix.map_one _ Int.cast_zero Int.cast_one, slash_of_integral_eq,
     slash_eq_of_invariant cn (automorphic_of_tuple_coord W i) (one_mem _) u] at e
   refine ⟨j, a.trans ((congrArg norm e).trans_le ?_)⟩
-  change ‖PureShimura2.heightSubmodule.exists_lattice_matrix_factorization α⁻¹ k (θ · i) (modularAction D α y) / D.idx5 (criterion_of_coordinate_denominators α) y ^ k‖ ≤ |C| * ‖θ (modularAction D α y) j / D.idx5 (criterion_of_coordinate_denominators α) y ^ k‖
+  change ‖PureShimura2.heightSubmodule.exists_lattice_matrix_factorization α⁻¹ k (θ · i) (modularAction D α y) / D.idx5 (ratMatrixToComplex α) y ^ k‖ ≤ |C| * ‖θ (modularAction D α y) j / D.idx5 (ratMatrixToComplex α) y ^ k‖
   rw [norm_div, norm_div, ← mul_div_assoc]
   exact div_le_div_of_nonneg_right ((hc i _ (action_mem_domain h u)).trans (mul_le_mul ((l i).trans (le_abs_self C)) b (norm_nonneg _) (abs_nonneg C)))
     (norm_nonneg _)

@@ -12,17 +12,17 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds.hInitialBound3
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2 MvPolynomial
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d k : ℕ} {a a' : LevelStructure2 e L}
   {P B K : Type} [CommRing P] [CommRing B] {𝓗 : Set (SquareMatrix D.n ℚ)} {ι : a.R →+* B} {ι' : a'.R →+* B} {ω : B} {ζ : e.w.V} {c : SquareMatrix e.s.N B}
   {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 theorem projection_zero_of_neg_eigenvector {K : Type} [Field K] [CharZero K] (k : ℕ) : (p : K) ^ k ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 fact_prime.ne_zero)
 theorem three_mul_pos_of_coprime (h : M.Coprime p) : 0 < 3 * M := Nat.mul_pos three_pos (Nat.pos_of_ne_zero fun z => (fact_prime (p := p)).ne_one (by simpa [z] using h))
-theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.On2 ξ y E') (h : IsBoundedIsogeny D D d α) (u : (p : ℂ) ^ k • (E' * criterion_of_coordinate_denominators α) = Γ * E) : IsUnit Γ.det := by
+theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.On2 ξ y E') (h : IsBoundedIsogeny D D d α) (u : (p : ℂ) ^ k • (E' * ratMatrixToComplex α) = Γ * E) : IsUnit Γ.det := by
   refine (isUnit_iff_isUnit_det _).1 (vecMul_injective_iff_isUnit.1 fun v w r => ?_)
   by_cases n : Nonempty (Fin e.s.N)
-  · have t : ∀ v : Vec2 e.s.N ℂ, (of (fun _ => (p : ℂ) ^ k • v) : SquareMatrix e.s.N ℂ) * E' = of (fun _ => v ᵥ* Γ) * E * criterion_of_coordinate_denominators α⁻¹ := fun v => by
+  · have t : ∀ v : Vec2 e.s.N ℂ, (of (fun _ => (p : ℂ) ^ k • v) : SquareMatrix e.s.N ℂ) * E' = of (fun _ => v ᵥ* Γ) * E * ratMatrixToComplex α⁻¹ := fun v => by
       show ((p : ℂ) ^ k • (of (fun _ => v) : SquareMatrix e.s.N ℂ)) * E' = _
       rw [show (of fun _ => v ᵥ* Γ : SquareMatrix e.s.N ℂ) = of (fun _ => v) * Γ from rfl, Matrix.mul_assoc _ Γ, ← u, Matrix.mul_smul,
         Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny h, Matrix.mul_one]
@@ -32,7 +32,7 @@ theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.O
   · exact funext fun i => (n ⟨i⟩).elim
 variable (𝓗 k) in
 def HasCompatibleGaloisLift (j : e.W →+* P) (u : a.R → P) (u' : a'.R → P) (G Γ : SquareMatrix e.s.N P) (χ : P →+* e.w.V) : Prop := χ.comp j = e.ι ∧
-  ∃ α ∈ 𝓗, ∃ (x : a.R →+* e.w.V) (x' : a'.R →+* e.w.V), ∃ y E E' c', ⇑x = χ ∘ u ∧ ⇑x' = χ ∘ u' ∧ a.On2 x y E ∧ a'.On2 x' (translateWitt α y) E' ∧ (p : ℂ) ^ k • (E' * criterion_of_coordinate_denominators α) = c' * E ∧
+  ∃ α ∈ 𝓗, ∃ (x : a.R →+* e.w.V) (x' : a'.R →+* e.w.V), ∃ y E E' c', ⇑x = χ ∘ u ∧ ⇑x' = χ ∘ u' ∧ a.On2 x y E ∧ a'.On2 x' (translateWitt α y) E' ∧ (p : ℂ) ^ k • (E' * ratMatrixToComplex α) = c' * E ∧
     c' * (G.map χ).map e.w.V.subtype = (Γ.map χ).map e.w.V.subtype
 section
 variable {j : e.W →+* P} {u : a.R → P} {u' : a'.R → P} {G Γ : SquareMatrix e.s.N P} (T : BoxTagIndex a a' 𝓗 B ι ι' ω ζ k c)

@@ -76,7 +76,7 @@ theorem isAutomorphism_of_congruence_sequence (el : SpecialPointStructure2) (κ 
     rw [map_mul, map_one, ev_mapMatrix_matrixOfSequence, ev_mapMatrix_matrixOfSequence, ← map_mul, Units.mul_inv, map_one]), commutesAd_of_forall_eval fun m => (isAutomorphism_of_arithmetic el ((el D).2.2.1 _ (h m))).2⟩
 
 theorem powAct (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (h : RationalProjectionPair e π) {V} (t : D.IsMinimalLie V D.y₀)
-    (s : D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {ν} (T : AuxiliaryBounds D e ν) (a : ℕ → ℕ) (a0 : ∀ m, 0 < a m ∧ 3 ∣ a m)
+    (s : D.subspaceSlice V D.y₀ = D.X) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {ν} (T : AuxiliaryBounds D e ν) (a : ℕ → ℕ) (a0 : ∀ m, 0 < a m ∧ 3 ∣ a m)
     (a1 : ∀ N, 0 < N → ∀ᶠ m in atTop, N ∣ a m) : ∃ u, N.isAutomorphismMatrix D u ∧ u * (1 - ratMatrixMap ReducedSequenceQuotient π) = 1 - ratMatrixMap ReducedSequenceQuotient π ∧ ∀ g, padicGL D g →
       ∀ A : SquareMatrix D.n ReducedFourVertexData, (∀ m, (ev m).mapMatrix A = ν (a m) g) → mk.mapMatrix A * u = u * ratMatrixMap ReducedSequenceQuotient g := by
   have h0 : ∀ g, padicGL D g → ∃ A : SquareMatrix D.n ReducedFourVertexData, ∀ m, (ev m).mapMatrix A = ν (a m) g := fun g k => by

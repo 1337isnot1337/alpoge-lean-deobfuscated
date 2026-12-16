@@ -23,13 +23,13 @@ theorem U_eq_shift_neg_beta (l : LevelPoint Q) : W.U l = W.C.scale2 (-l.β) (W.U
   exact congrArg W.U (show l = LevelPoint.shift2 l.β ⟨l.x, l.mem, 0⟩ by cases l; simp [LevelPoint.shift2])
 
 theorem span_mem_and_volume_eq {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q)
-    (hWitness : (LevelPoint.rankStructure v l).IsStandard Q) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => W.U (l i)) ∈ W.C.L ρ ∧
-      W.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => W.U (l i)) = f (LevelPoint.rankStructure v l) := by
+    (hWitness : (LevelPoint.rankStructure v l).IsStandard Q) : SubmoduleModel.Sub.columnImageSpan v (fun i => W.U (l i)) ∈ W.C.L ρ ∧
+      W.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => W.U (l i)) = f (LevelPoint.rankStructure v l) := by
   have hC := Closed2.matrixSpan_mem_closed v fun i => W.mem (l i)
-  have hvol : ∀ φ, W.C.toMeasuredLattice.volume3 (W.C.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => W.U (l i))) =
+  have hvol : ∀ φ, W.C.toMeasuredLattice.volume3 (W.C.joinShiftedUnit φ (SubmoduleModel.Sub.columnImageSpan v fun i => W.U (l i))) =
       f ((LevelPoint.rankStructure v l).joinShiftedUnit φ) := fun φ => by
     rw [W.value]
-    show LevelPoint.exists_basis_rank_le_card_sq f φ v l - _ = _
+    show LevelPoint.shiftedUnitCost f φ v l - _ = _
     rw [LevelPoint.cost_eq]
     ring
   have hL := Closed2.mem_lattice_of_join_volume_lower hC fun φ => by rw [hvol]; exact hf.additionLawsExistIff.height_le_append_identity hQ.zero hWitness φ
@@ -70,7 +70,7 @@ def toShiftValuedLattice2 : Realization Q f where
   value s hs := by
     have e : (fun i => W.C.scale2 (-s.β i) (baseSub W (s.x i))) = fun i => W.U ⟨s.x i, hs.1 i, s.β i⟩ :=
       funext fun i => by rw [baseSub_of_mem W (hs.1 i)]; exact (U_eq_shift_neg_beta W ⟨s.x i, hs.1 i, s.β i⟩).symm
-    show W.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => W.C.scale2 (-s.β i) (baseSub W (s.x i))) = f s
+    show W.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan s.v fun i => W.C.scale2 (-s.β i) (baseSub W (s.x i))) = f s
     rw [e]; exact (span_mem_and_volume_eq W s.v (fun i => ⟨s.x i, hs.1 i, s.β i⟩) hs).2
 end NestedPowerBound
 

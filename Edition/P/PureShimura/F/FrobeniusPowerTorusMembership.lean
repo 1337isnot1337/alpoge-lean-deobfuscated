@@ -55,7 +55,7 @@ theorem mem_of_frobenius_fixed_unit {u : Fˣ} (h : u ∈ E.O.toSubring.toSubmono
   rwa [(frobenius_pow_compat E j).2.2.2, ← a]
 theorem sigma_pow_twist_mem_integral (γ : degreeFactor3 H E.W.toSubring) {g y b : SquareMatrix n K} {m : ℕ → Fin l → ℤ} (h : ϱ ∈ G H Λ ⊤) (hGMem17 : g ∈ G H Λ ⊤)
     (a : ϱ⁻¹ * ϱ.map E.s ∈ N H Λ E.O.toSubring) (bs : b.map E.σ = b) (theta_mem_projective_cone : g⁻¹ * (y * g).map E.σ ∈ G H Λ E.W.toSubring)
-    (y2 : ϱ⁻¹ * y.map E.ι * ϱ ∈ T H E.O.toSubring) (hDimSplit : ϱ⁻¹ * y.map E.ι * ϱ * torusElement2 H (encoding_of_combined_input E m) = ϱ⁻¹ * b.map E.ι * ϱ)
+    (y2 : ϱ⁻¹ * y.map E.ι * ϱ ∈ T H E.O.toSubring) (hDimSplit : ϱ⁻¹ * y.map E.ι * ϱ * torusElement2 H (unitPowProd E m) = ϱ⁻¹ * b.map E.ι * ϱ)
     (pl : ∀ j ∈ G H Λ (⊤ : Subring K), ApproximableFamily E.O.toSubring E.v (ϱ⁻¹ * j.map E.ι * ϱ) 1 → g⁻¹ * j * g ∈ G H Λ E.W.toSubring)
     {c : ℕ} (hc : c = n.factorial * ε.factorial) : g⁻¹ * g.map (E.σ ^ (c * (p ^ c - 1)) : K ≃+* K) ∈ G H Λ E.W.toSubring := by
   have hTagged2 := (degreeFactor_restrict E γ).d.toTaggedIndex
@@ -84,7 +84,7 @@ theorem sigma_pow_twist_mem_integral (γ : degreeFactor3 H E.W.toSubring) {g y b
     beta_reduce at this
     rw [Matrix.map_mul, fx y (torus_mem_top y2), fx b (hDimSplit ▸ mul_mem (torus_mem_top y2) (torusElement_mem_torus _)),
       show b.map (E.σ ^ c : K ≃+* K) = b from Matrix.ext fun i j => (frobenius_pow_compat E c).2.2.1 _ (partitionEntropy bs i j), ← hDimSplit,
-      show (torusElement2 H (encoding_of_combined_input E m)).map (E.s ^ c : F ≃+* F) = torusElement2 H (encoding_of_combined_input E m) by
+      show (torusElement2 H (unitPowProd E m)).map (E.s ^ c : F ≃+* F) = torusElement2 H (unitPowProd E m) by
         rw [torusElement2, diagonal_map (map_zero _)]
         simp only [unit_pow_twisted_product, traceOrthogonalCenter, Units.coe_prod, Units.val_zpow_eq_zpow_val, map_prod, map_zpow₀, Units.val_neg, map_neg,
           Units.val_mul, Units.val_pow_eq_pow_val, map_mul, map_pow, z, (frobenius_pow_compat E c).2.1]] at this

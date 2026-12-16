@@ -192,8 +192,8 @@ theorem rational_subspace_slice_result (ch : BoundedFrobeniusPrime) (idealUnit :
   have m := image_mem_map (m := fun p => l (Φ (G a ξ p))) (inter_mem hO ev)
   rw [S.map_nhds_eq_of_equiv, ← e] at m
   filter_upwards [(l.continuous_of_finiteDimensional.continuousAt.comp_continuousWithinAt
-    ((c1 x₀ h).mono (show D.scheme_bound_of_auxiliary_inputs U x₀ ⊆ D.X from fun _ h => h.1))) m, self_mem_nhdsWithin] with x ⟨p, ⟨o, y, t, e⟩, f⟩ hx
-  have w : y ∈ D.scheme_bound_of_auxiliary_inputs U x₀ := ⟨t.1, (hKer5 _).1 (proj_sub_eq_zero_of_relation idealUnit h c0 (isAutomorphism_sliceMap a idealUnit h hξ p) ((taggedIndex_e2_of_mem hn hKer5 hCommute22 c0
+    ((c1 x₀ h).mono (show D.subspaceSlice U x₀ ⊆ D.X from fun _ h => h.1))) m, self_mem_nhdsWithin] with x ⟨p, ⟨o, y, t, e⟩, f⟩ hx
+  have w : y ∈ D.subspaceSlice U x₀ := ⟨t.1, (hKer5 _).1 (proj_sub_eq_zero_of_relation idealUnit h c0 (isAutomorphism_sliceMap a idealUnit h hξ p) ((taggedIndex_e2_of_mem hn hKer5 hCommute22 c0
     (complexCombo_eq a p.1 ▸ hEvalMemDegreeBlock p.1)).mul (taggedIndex_e2_of_mem hn hKer5 hCommute22 c0 (sum_mem fun i _ => Submodule.smul_mem _ _ (hXi i).1))) t)⟩
   have := hSliceRelation ((s1 y t.1).1 w) ((s1 x hx.1).1 hx) ((congrArg l e).trans f)
   exact ⟨p, o, (c _ _ ((idealUnit D).1 _ (n _ (c2 x hx.1).1)) (c2 x hx.1).2.1).1 y (this ▸ (c2 y t.1).2.1) ▸ t⟩

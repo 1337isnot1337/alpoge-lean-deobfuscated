@@ -15,7 +15,7 @@ noncomputable section
 namespace MixedShimura3.RelationInput
 open MvPolynomial Height PureShimura2 PureShimura2.Z.logT PureShimura2.Z.SizeAtMost2 IntermediateField
 open Siegel2.F (embed2)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht isInertConjugate GlobalSections2 ht_nonneg)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht isInertConjugate GlobalSections2 ht_nonneg)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_eq_of_cast_eq normHeight_le_tupleHeight)
 open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ScaleAtLeast65536 MonotoneWithAckermannLowerBound hxPolar isBoundedDatum logT)
 open PureShimuraBounds2.Setup6 (standardProductBasis constantLift ad segmentProfile scale2)
@@ -152,9 +152,9 @@ theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_con
   haveI : NumberField ℚ⟮ζ⟯ := {}
   replace e : ∀ z : ℂ, flagWeightsSatisfy (A 7 b) z → z ∈ ℚ⟮ζ⟯ := fun z h => e.ge (subset_adjoin _ _ h)
   refine ⟨?_, fun y' m' O v ⟨σ, s, hSigma⟩ => ?_⟩
-  · have u : ∀ i, mem_roots_map_of_eval_eq_zero (C.θ 3 y) i ∈ k := fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C M0 hMZero (s _ hEta) (s _ hEtaAux) m m
+  · have u : ∀ i, coordinateRatio (C.θ 3 y) i ∈ k := fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C M0 hMZero (s _ hEta) (s _ hEtaAux) m m
       (funext fun j => (s _ (hη j ▸ (η j).2)).symm)) i).symm
-    obtain ⟨ξ, hξ⟩ : ∃ ξ : _ → k, ∀ i, (ξ i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ 3 y) i := ⟨fun i => ⟨_, u i⟩, fun _ => rfl⟩
+    obtain ⟨ξ, hξ⟩ : ∃ ξ : _ → k, ∀ i, (ξ i : ℂ) = coordinateRatio (C.θ 3 y) i := ⟨fun i => ⟨_, u i⟩, fun _ => rfl⟩
     refine ⟨ξ, ⟨⟨m, inferInstance, hEta, fun i j => u (i, j)⟩, hξ⟩, ?_⟩
     obtain ⟨c₁, n₁⟩ := Function.ne_iff.1 ((first_index_card_le_two_pow_T C).model.ne y m)
     obtain ⟨k', _, le, z⟩ : ∃ (k' : ComplexSubfield) (_ : NumberField k'), k ≤ k' ∧ ζ ∈ k' := ⟨_, MixedShimura2.Special2.numberField_sup_adjoin_range k (η := fun _ : Unit => ζ)
@@ -190,7 +190,7 @@ theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_con
   refine ⟨⟨σ, s, dropUnit C M0 hMZero (fx _ (e _ (PureShimuraBounds2.Z.algebraic_bound_mono hBase.sz.2.2 (standardProductBasis le_rfl)))) (fx _ (e _ (PureShimuraBounds2.Z.algebraic_bound_mono hBase.sz.2.1 (standardProductBasis le_rfl)))) m m' hSigma⟩, ?_⟩
   rintro nb ⟨γ, hγ, x, rfl, rfl⟩
   obtain ⟨t, t1, t2⟩ := exists_maximizer O ((C.base M M0 hMZero).1.model.ne x m)
-  have hThetaNe : C.θ M (act2 γ x) t ≠ 0 := fun u => by simpa [mem_roots_map_of_eval_eq_zero, u, t1] using congrFun hSigma (t, t)
+  have hThetaNe : C.θ M (act2 γ x) t ≠ 0 := fun u => by simpa [coordinateRatio, u, t1] using congrFun hSigma (t, t)
   have hProjMem : ∀ i, embed2 (C.θ M) t x i ∈ O ∧ O.valuation (embed2 (C.θ M) t (act2 γ x) i - embed2 (C.θ M) t x i) < 1 := fun i => ⟨t2 i, by
     rw [show embed2 (C.θ M) t (act2 γ x) i = _ from congrFun hSigma (i, t)]
     exact s _ (hη (i, t) ▸ isAlgebraic_iff.1 (IsAlgebraic.of_finite ℚ (η (i, t)))) (t2 i)⟩

@@ -50,16 +50,16 @@ theorem embed2 (R : IntegralChangeOfBasis H 𝔲) (m : y.1 ∈ H) (c : ∀ z : �
   simp only [map_sum, map_zsmul, k]
   simp [vecMul, dotProduct]
 omit [IsSimple ℂ 𝔤] in
-theorem sig {ν : 𝔤} (h : perm_apply_eq_of_fixes_torsion ν = ⊤) : ∃ σ : 𝔤 →ₗ⁅ℂ⁆ 𝔤, (∀ y, σ (σ y) = y) ∧ ∀ y, σ y = y ↔ y ∈ perm_apply_eq_of_fixes_torsion ((2 : ℂ)⁻¹ • ν) := by
+theorem sig {ν : 𝔤} (h : adIntEigenspaceSum ν = ⊤) : ∃ σ : 𝔤 →ₗ⁅ℂ⁆ 𝔤, (∀ y, σ (σ y) = y) ∧ ∀ y, σ y = y ↔ y ∈ adIntEigenspaceSum ((2 : ℂ)⁻¹ • ν) := by
   have l := fun c => Module.End.eigenspace_le_maxGenEigenspace (f := toEnd ℂ 𝔤 𝔤 ν) (μ := c)
   obtain ⟨σ, s, t⟩ := exists_parity_involution (a := ν) (.id ℂ) fun c y m n => by_contra fun q => n (((toEnd ℂ 𝔤 𝔤 ν).independent_maxGenEigenspace
     c).le_bot ⟨m, h.ge.trans (iSup_le fun k : ℤ => le_iSup₂_of_le (k : ℂ) (fun e => q ⟨k, e.symm⟩) (l k)) trivial⟩)
   have e : ∀ (k : ℤ) y, y ∈ (LieAlgebra.ad ℂ 𝔤 ((2 : ℂ)⁻¹ • ν)).eigenspace k ↔ y ∈ (toEnd ℂ 𝔤 𝔤 ν).eigenspace (2 * k : ℤ) := fun k y => by
     simp [inv_smul_eq_iff₀, smul_smul]
-  refine ⟨σ, s, fun y => ⟨fun k => ?_, fun k => (iSup_le fun k y m => ?_ : perm_apply_eq_of_fixes_torsion _ ≤ σ.toLinearMap.eqLocus .id) k⟩⟩
-  · have := h.ge.trans (iSup_le fun k y m => ?_ : perm_apply_eq_of_fixes_torsion ν ≤ (perm_apply_eq_of_fixes_torsion ((2 : ℂ)⁻¹ • ν)).comap (σ.toLinearMap + .id)) (Submodule.mem_top (x := y))
+  refine ⟨σ, s, fun y => ⟨fun k => ?_, fun k => (iSup_le fun k y m => ?_ : adIntEigenspaceSum _ ≤ σ.toLinearMap.eqLocus .id) k⟩⟩
+  · have := h.ge.trans (iSup_le fun k y m => ?_ : adIntEigenspaceSum ν ≤ (adIntEigenspaceSum ((2 : ℂ)⁻¹ • ν)).comap (σ.toLinearMap + .id)) (Submodule.mem_top (x := y))
     · exact (Submodule.smul_mem_iff _ (two_ne_zero' ℂ)).1 (by simpa [k, two_smul] using this)
-    change σ y + y ∈ perm_apply_eq_of_fixes_torsion _
+    change σ y + y ∈ adIntEigenspaceSum _
     rw [t _ k rfl y (l _ m)]
     obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
     · exact add_mem (Submodule.smul_mem _ _ (Submodule.mem_iSup_of_mem j ((e j y).2 m))) (Submodule.mem_iSup_of_mem j ((e j y).2 m))

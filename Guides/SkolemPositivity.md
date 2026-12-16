@@ -156,7 +156,6 @@ An interpolation result then gives a denominator $D$ and polynomials $P_i$ of de
 Both $D u_m$ and the exponential polynomial satisfy the same recurrence ([L145-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L169)).
 Agreement at the first $k$ values therefore gives agreement everywhere ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
 Last, $\tau$ permutes the roots and preserves each root count, which gives the index $j$ with $\alpha_j=\tau(\alpha_i)$ and $\mu_j=\mu_i$ ([L172-L190](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L172-L190)).
-The recurrence facts for exponential polynomials are cited by statement in this proof.
 
 *The characteristic-root bound.* The expansion identifies the characteristic polynomial over $K$ with the image of the integer polynomial in the reversed recurrence convention, then passes the resulting root bounds to interpolation ([L117-L120](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L117-L120), [L131-L140](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L131-L140)).
 In [`recurrence_root_integral_bounded`](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L60-L67) (`w616460`, `P.M65044 54–61`), the integer characteristic polynomial is monic because all terms subtracted from $X^k$ have degree below $k$. It is therefore a witness that each root is integral ([L42-L50](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L42-L50), [L60-L62](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L60-L62)).
@@ -189,6 +188,16 @@ If the last polynomial is constant, induction kills every other polynomial, and 
 If its degree is positive, the total count drops below $N+1$, so induction kills its replacement.
 That makes the polynomial unchanged by shifting by one.
 A polynomial in characteristic zero with that property is constant, which contradicts the positive degree ([L150-L168](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L150-L168)).
+
+*From the first $k$ values to the whole sequence.* The interpolation gives agreement only on the first $k$ values. To extend it, the expansion first shows that both sides satisfy the original recurrence in the reversed convention. For $D u_m$, it casts the recurrence to $K$ and distributes $D$ over the sum ([L145-L150](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L150)).
+For the exponential polynomial, it expands each $P_s(m)\alpha_s^m$ into a linear combination of $m^j\alpha_s^m$ with $j<\mu_s$. Since $\mu_s$ is the root multiplicity, $(X-\alpha_s)^{\mu_s}$ divides the characteristic polynomial over $K$ ([L151-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L151-L169)).
+
+[`polyExpSeq_satisfies_recurrence`](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L75-L81) (`w580530`, `P.M08907 69–75`) uses the shift $Tf(m)=f(m+1)$ ([L19-L28](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L19-L28)).
+Applied to $m^j\alpha_s^m$, the operator $T-\alpha_s$ gives $\alpha_s^{m+1}((m+1)^j-m^j)$. The top power of $m$ cancels, leaving only terms with smaller powers ([L30-L50](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L30-L50)).
+So $(T-\alpha_s)^{\mu_s}$ sends every term with $j<\mu_s$ to zero. The characteristic polynomial evaluated at $T$ does too, since it contains this factor. Evaluating that zero sequence at each index gives exactly the recurrence ([L52-L81](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L52-L81)).
+
+Finally, [`rec_seq_initial_recurrence_unique`](../Edition/P/Roth/R/RecurrenceSequenceIterationFacts.lean#L33-L34) (`w778628`, `P.M13538 27–49`) uses strong induction on the index. Below $k$ it uses the initial agreement. At $m+k$, both recurrences express the next value using only indices below $m+k$, where the sequences already agree ([L46-L55](../Edition/P/Roth/R/RecurrenceSequenceIterationFacts.lean#L46-L55)).
+The expansion applies this uniqueness result with the agreement supplied by interpolation ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
 
 *The torsion period.* [`root_of_unity_pow_skolemPeriod`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61) takes a bounded exponent for all roots of unity in $K$ from a cited result.
 That exponent is bounded by a quantity that grows with the degree of $K$ ([L48-L54](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L48-L54)).

@@ -143,10 +143,10 @@ end
 open Siegel2 Siegel2.AnalyticUniformization MixedShimura2 Matrix
 open GrowthBounds (E Le)
 
-theorem analyticAt_upper_left_block {g r : ℕ} (z : Point3 (g + r)) : AnalyticAt ℂ (fun z : Point3 (g + r) => projective_chart_result_of_embedding (tau2 (sym z))) z :=
+theorem analyticAt_upper_left_block {g r : ℕ} (z : Point3 (g + r)) : AnalyticAt ℂ (fun z : Point3 (g + r) => upperTriangularCoords (tau2 (sym z))) z :=
   analyticAt_pi_iff.2 fun _ => analyticAt_sym_apply analyticAt_id _ _
 
-theorem tau_coords_mem_iff {g r : ℕ} {T : CoordinateFamily (g + r)} (h : T.IsSymm) : projective_chart_result_of_embedding (tau2 T) ∈ heightSubmodule g ↔ T ∈ siegelBlockMatrices g r := by
+theorem tau_coords_mem_iff {g r : ℕ} {T : CoordinateFamily (g + r)} (h : T.IsSymm) : upperTriangularCoords (tau2 T) ∈ heightSubmodule g ↔ T ∈ siegelBlockMatrices g r := by
   rw [heightSubmodule, Set.mem_setOf_eq, sym_unsym_of_transpose_eq (A := tau2 T) (h.submatrix _)]
   exact (and_iff_right h).symm
 
@@ -156,7 +156,7 @@ theorem analyticAt_coord (coe : PeriodDomainCompatibility) (theta_series_analyti
       (fun z : Point3 (g + r) => ((sym z).submatrix e (Fin.natAdd g) *ᵥ pairIndicator2 k.1) i) z := fun n e i =>
     Finset.analyticAt_fun_sum .univ fun j _ =>
       (analyticAt_sym_apply analyticAt_id (e i) (Fin.natAdd g j)).mul (analyticAt_const (v := pairIndicator2 k.1 j))
-  have a := fun a b => (theta_series_analytic_derivative g 1 a b (fun _ => 1) (projective_chart_result_of_embedding (tau2 (sym z)), (2 * Real.pi * Complex.I : ℂ) • traceOrthogonalCenter (sym z) *ᵥ pairIndicator2 k.1)
+  have a := fun a b => (theta_series_analytic_derivative g 1 a b (fun _ => 1) (upperTriangularCoords (tau2 (sym z)), (2 * Real.pi * Complex.I : ℂ) • traceOrthogonalCenter (sym z) *ᵥ pairIndicator2 k.1)
     one_pos ⟨1, fun u => by simp⟩ ((tau_coords_mem_iff h.1).2 h)).1.comp_of_eq ((analyticAt_upper_left_block z).prod
       (analyticAt_pi_iff.2 fun i => (analyticAt_const (v := (2 * Real.pi * Complex.I : ℂ))).mul (m g (Fin.castAdd r) i))) rfl
   simp only [one_mul] at a
@@ -179,14 +179,14 @@ theorem assembly_of_inputs (closureRules : ComplexDegreeClosureRules) (netParams
       GrowthBounds.slotDegree (Fintype.card ι + 14 + 11) X = GrowthBounds.slotDegree (Fintype.card ι + 40) (δ + e + Fintype.card ι + b') :=
     ⟨GrowthBounds.slotDegree 15 _, GrowthBounds.exponent_le_slotDegree _ _, (Le.mul Le.discriminant_estimates_le_bound (Le.mul (j := 13) (Le.pairSub (by omega)) (Le.pairSub (by omega))))
       (hContainsSL.mono (by omega)), GrowthBounds.tower_comp _ _ _⟩
-  have hSymFixed : ∀ t, sym (projective_chart_result_of_embedding (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
+  have hSymFixed : ∀ t, sym (upperTriangularCoords (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
   choose k hLower8 hPowEq19 using fun n : F => show ∃ k ≤ δ, n.1.IsHomogeneous k by
     obtain ⟨j, hj⟩ := f1 n.2
     exact hj ▸ (hf j).1
   choose! tt ht using fun p hp => hPowerLower p (hS p hp).1
   obtain ⟨_, a1, _, a2, d, ζ, g1, g2, hComp10, hComp11, hG1Spec, hG2Spec, hZetaSpec⟩ := count2 (N := F ⊕ F')
     (ψ := Sum.elim (fun n z => eval (MixedShimura2.co M (sym z.2)) n.1) fun n z => eval (Sum.elim z.1 (pairEntry (sym z.2))) n.1)
-    weierstrass_division_holds PfaffianCounting.A.function_span_algebra closureRules netParams K (y := fun t => projective_chart_result_of_embedding (τ t)) (continuous_pi fun p => hFinitenessBranch.matrix_elem _ _)
+    weierstrass_division_holds PfaffianCounting.A.function_span_algebra closureRules netParams K (y := fun t => upperTriangularCoords (τ t)) (continuous_pi fun p => hFinitenessBranch.matrix_elem _ _)
     (fun t t' h => slotLabels ((hSymFixed t).symm.trans ((congrArg sym h).trans (hSymFixed t')))) (by
       rintro (n | n) d t
       · exact (AnalyticOnNhd.eval_mvPolynomial n.1 _ trivial).comp (analyticAt_pi_iff.2 fun i =>

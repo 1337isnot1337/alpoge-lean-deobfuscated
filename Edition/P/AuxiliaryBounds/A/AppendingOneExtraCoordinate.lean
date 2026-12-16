@@ -26,7 +26,7 @@ namespace Append2
 open ChainApproximation2
 variable {b : Module.Basis D ℤ (𝓞 L)} {c : ℝ} (G : ChainGluingData b c)
 
-def appendModulus (extraModulus : ℕ) : Fin G.n ⊕ Fin 1 → ℕ := Sum.elim (fun k => G.modulus_eq_step_mul_succ2 k) (fun _ => extraModulus)
+def appendModulus (extraModulus : ℕ) : Fin G.n ⊕ Fin 1 → ℕ := Sum.elim (fun k => G.stepModulus k) (fun _ => extraModulus)
 
 instance neZero_extendedModuli (extraModulus : ℕ) [NeZero extraModulus] (α : Fin G.n ⊕ Fin 1) : NeZero (appendModulus G extraModulus α) := by
   rcases α with k | _
@@ -40,7 +40,7 @@ def appendFamily3 {extraModulus : ℕ} (T : SampleDomain → ResidueVector D ext
 def initialNodeLabel {extraModulus : ℕ} (T : SampleDomain → ResidueVector D extraModulus) (j : ℕ) : SampleDomain → 𝓞 L :=
   if j < G.n then fun ω => lift2 b (G.X j ω) else fun ω => lift2 b (T ω)
 
-def joinHom (extraModulus : ℕ) : ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D extraModulus →+
+def joinHom (extraModulus : ℕ) : ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D extraModulus →+
     ((α : Fin G.n ⊕ Fin 1) → ResidueVector D (appendModulus G extraModulus α)) where
   toFun p α := match α with
     | Sum.inl k => p.1 k
@@ -67,14 +67,14 @@ theorem nondegenerate_appended {extraModulus : ℕ} [NeZero extraModulus] (T : S
   rw [e]
   exact h
 
-def projToBase : ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus × (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀) →+
-    ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D G.B₀ where
+def projToBase : ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus × (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀) →+
+    ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D G.B₀ where
   toFun p := (p.1, p.2.1)
   map_zero' := rfl
   map_add' _ _ := rfl
 
-def projToRemainder : ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus × (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀) →+
-    ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D G.topModulus where
+def projToRemainder : ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus × (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀) →+
+    ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D G.topModulus where
   toFun p := (p.1, p.2.2.1)
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -85,7 +85,7 @@ theorem nondegenerate_coords_base : Uniform2 fun ω => ((fun k : Fin G.n => G.X 
 theorem nondegenerate_coords_remainder : Uniform2 fun ω => ((fun k : Fin G.n => G.X k ω), G.R ω) :=
   Uniform2.comp G.exists_uniform_multiplier_of_lifts (uniform_fibers_surjective_add_hom (projToRemainder G) (by rintro ⟨x, z⟩; exact ⟨(x, 0, z, 0), rfl⟩))
 
-theorem base_le_bound2 (k : ℕ) : G.B₀ ≤ G.modulus_eq_step_mul_succ2 k := Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
+theorem base_le_bound2 (k : ℕ) : G.B₀ ≤ G.stepModulus k := Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
 
 theorem exists_residue_approx_family {extraModulus : ℕ} [NeZero extraModulus] (T : SampleDomain → ResidueVector D extraModulus)
     (hT : Uniform2 fun ω => ((fun k : Fin G.n => G.X k ω), T ω)) (m : ℕ) [NeZero m] (hmLe4 : m ≤ G.B₀)

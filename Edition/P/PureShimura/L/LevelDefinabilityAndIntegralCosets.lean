@@ -13,7 +13,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A MvPowerSeries IsLocalRing
 open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10 inv_map pScaling_map)
 open Witness hiding lattice_automorphism_top
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 abbrev baseCase {Q : ∀ {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime], Environment D C p → ℕ → Prop} (_ : forAllLargePrimeData Q) {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}
   [Fact p.Prime] (e : Environment D C p) : Prop := Q e 0
 abbrev holdsAtLocal {Q : ∀ (_ : ℕ) {n l : ℕ}, Transfer4.WeightedLieData n l → (Fin l → ℤ) → FiniteGrowthAlgebra.AuxVar2 l → ℕ → Prop} (_ : ForAllLargePrimes Q) {p : ℕ} (e : Loc p) : Prop :=

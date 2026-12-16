@@ -42,7 +42,7 @@ theorem exists_graded_sl2_filtrations {L : OnePoint K → TriBits M} (hL : IsPro
     ∃ S : SL2GradedModel M, (∀ y, cancelsOnTriple L y → ∀ a, S.BoundedTensorSublattice (y.step a)) ∧
       (∀ i : ℤ, S.toIntegerGrading.upperTail i = (L (0 : K)).step (i / p ^ j)) ∧
       (∀ i : ℤ, (S.toIntegerGrading.upperTail i).mapEnd (S.u 1) = (L (1 : K)).step (i / p ^ j)) ∧
-      ∀ i : ℤ, S.toIntegerGrading.positive_part_diff_le_log_diff i = (L OnePoint.infty).step (-(i / p ^ j)) := by
+      ∀ i : ℤ, S.toIntegerGrading.lowerTail i = (L OnePoint.infty).step (-(i / p ^ j)) := by
   have a₀ := projective_embedding_zero (K := K) p ▸ ha (0 : ZMod p)
   have a₁ := primeFieldProjectiveEmbedding_one (K := K) p ▸ ha (1 : ZMod p)
   have hZeroInfinity := projective_embedding_zero (K := K) p ▸ hL.of_equiv2 (0 : ZMod p) OnePoint.infty (OnePoint.coe_ne_infty _)
@@ -119,7 +119,7 @@ theorem exists_sl_two_representation {L : OnePoint K → TriBits M} (hL : IsProj
     · rw [S.projective_filtration_zero]; exact ge _
     · rw [S.projective_filtration_one_step, u]
     · rw [S.projective_filtration_infty]
-      show S.toIntegerGrading.positive_part_diff_le_log_diff (-⌈a - 1 / 2⌉) = _
+      show S.toIntegerGrading.lowerTail (-⌈a - 1 / 2⌉) = _
       rw [lt, Int.cast_neg, neg_div, neg_neg]
   have e₂ := hL.hPreservesExtremal2 s
   rw [← map_three_points (K := K) p] at e₂

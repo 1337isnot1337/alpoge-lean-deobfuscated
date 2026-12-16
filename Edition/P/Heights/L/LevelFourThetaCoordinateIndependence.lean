@@ -13,10 +13,10 @@ open MvPolynomial Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Jacobian2 An
 open scoped Matrix
 variable {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ}
 
-theorem AnalyticPolynomialRelations.coeff_eq_zero_of_theta_sum_eq_zero (s : CellAssignment W) (c : LayeredIndex (Fin h) 4 → ℂ) (z : ∀ v, ∑ b, c b * mul_vec_eq_of_cm_fixed_torsion 4 W v b = 0) (b : LayeredIndex (Fin h) 4) : c b = 0 := by
+theorem AnalyticPolynomialRelations.coeff_eq_zero_of_theta_sum_eq_zero (s : CellAssignment W) (c : LayeredIndex (Fin h) 4 → ℂ) (z : ∀ v, ∑ b, c b * scaledTranslatedThetaChar 4 W v b = 0) (b : LayeredIndex (Fin h) 4) : c b = 0 := by
   have z' : ∀ w, ∑ b, c b * Transcendence.K.translateWitt 1 (point2 b) (thetaChar W) w = 0 := fun w => by
     have := z ((((4 : ℕ) : ℝ))⁻¹ • w)
-    simp only [mul_vec_eq_of_cm_fixed_torsion, smul_inv_smul₀ (show ((4 : ℕ) : ℝ) ≠ 0 by norm_num)] at this
+    simp only [scaledTranslatedThetaChar, smul_inv_smul₀ (show ((4 : ℕ) : ℝ) ≠ 0 by norm_num)] at this
     exact this
   let χ : LayeredIndex (Fin h) 4 → Multiplicative ((Fin h → ℤ) × (Fin h → ℤ)) →* ℂ := fun b =>
     { toFun := fun l => ex ((2 * sym (point2 b) (localShiftPoint l.toAdd) : ℝ) : ℂ)
@@ -59,9 +59,9 @@ theorem theta_arithmetic_compatible_forms (exists_torsion_shift_prod_norm_le : C
   have hSurjective : ∀ z, ∃ v, remaining_condition W v = z := fun z => hπ ▸ π.surjective z
   have hThetaAnalytic : AnalyticOnNhd ℂ (thetaLevel 4 W) Set.univ :=
     analyticOnNhd_thetaLevel (Ω := fun _ => W) (z := fun u => u) isOpen_univ (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => s) 4
-  have hProportional : ∀ a (v : V (Fin h)), ρ a = v → ∃ t : ℂ, t ≠ 0 ∧ mul_vec_eq_of_cm_fixed_torsion 4 W v = t • (e ∘ x a) := fun a v q => (hPeriodPoints.val a v q).imp fun t k =>
+  have hProportional : ∀ a (v : V (Fin h)), ρ a = v → ∃ t : ℂ, t ≠ 0 ∧ scaledTranslatedThetaChar 4 W v = t • (e ∘ x a) := fun a v q => (hPeriodPoints.val a v q).imp fun t k =>
     ⟨fun z => s.thetaTorsion_ne_zero (m := 4) (by decide) (by decide) v (by rw [k, z, zero_smul]), k⟩
-  have up : ∀ a (q : Q), ∃ (t : ℂ) (v : V (Fin h)), e ∘ (q • x a) = t • mul_vec_eq_of_cm_fixed_torsion 4 W v := fun a q => by
+  have up : ∀ a (q : Q), ∃ (t : ℂ) (v : V (Fin h)), e ∘ (q • x a) = t • scaledTranslatedThetaChar 4 W v := fun a q => by
     obtain ⟨v, hvEq⟩ := QuotientAddGroup.mk_surjective (ρ a)
     obtain ⟨t, t0, k⟩ := hProportional a v hvEq.symm
     refine ⟨e q * t⁻¹, v, ?_⟩
@@ -89,7 +89,7 @@ theorem theta_arithmetic_compatible_forms (exists_torsion_shift_prod_norm_le : C
     simpa only [eval₂_mul, eval₂_C, eval₂_X] using this
   obtain ⟨d, r, r1, r2⟩ := dense_nonvanishing_and_analytic_quotient e (exists_torsion_shift_prod_norm_le h) hThetaAnalytic P P' n c (fun a => nz ((hZeroIff _).2 a)) hc ((hZeroIff _).1 q)
   obtain ⟨R, hR⟩ : ∃ R : V (Fin h) → ℂ, R = fun v => ex ((4 : ℕ) ^ 2 * (hcLe2 v.1 ⬝ᵥ remaining_condition W v)) * r (remaining_condition W v) := ⟨_, rfl⟩
-  have hEvalFactor : ∀ (t : ℂ) v, eval₂ e (t • mul_vec_eq_of_cm_fixed_torsion 4 W v) P = R v * (t * eval₂ e (t • mul_vec_eq_of_cm_fixed_torsion 4 W v) P') := fun t v => by
+  have hEvalFactor : ∀ (t : ℂ) v, eval₂ e (t • scaledTranslatedThetaChar 4 W v) P = R v * (t * eval₂ e (t • scaledTranslatedThetaChar 4 W v) P') := fun t v => by
     rw [s.shifted_eq_exp_smul, smul_smul, r2, hR]; ring
   have hRCont : Continuous R := IsHolomorphicAtIdentity.continuous2 (Ω := W) (k := 16) ⟨r, r1, fun v => by rw [hR]; beta_reduce; congr 3; norm_num⟩
   have hRShift : ∀ l v, R (v + localShiftPoint l) = ex ((4 : ℕ) ^ 2 * sym v (localShiftPoint l)) * R v := fun l => by
@@ -125,7 +125,7 @@ theorem theta_arithmetic_compatible_forms (exists_torsion_shift_prod_norm_le : C
       refine (fun (A B : ℂ) (z : A = 0) => show ex A * B = B by rw [z, ex_zero, one_mul]) _ _ ?_
       push_cast
       ring
-  have hRExpansion : ∀ v, R v = ∑ b, γ b * mul_vec_eq_of_cm_fixed_torsion 4 W v b := fun v => by
+  have hRExpansion : ∀ v, R v = ∑ b, γ b * scaledTranslatedThetaChar 4 W v b := fun v => by
     have := congrFun hγ (((4 : ℕ) : ℝ) • v)
     rw [inv_smul_smul₀ hFourNeZero, Finset.sum_apply] at this
     exact this
@@ -135,7 +135,7 @@ theorem theta_arithmetic_compatible_forms (exists_torsion_shift_prod_norm_le : C
   have g : e (eval (u • x a) P) = ∑ b, γ b * e ((u • x a) b * eval (u • x a) P') := by
     rw [ev, k, hEvalFactor, ← k, ← ev, hRExpansion, Finset.sum_mul]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [map_mul, show e ((u • x a) b) = t * mul_vec_eq_of_cm_fixed_torsion 4 W v b from congrFun k b]
+    rw [map_mul, show e ((u • x a) b) = t * scaledTranslatedThetaChar 4 W v b from congrFun k b]
     ring
   rw [map_sub, map_mul, map_sum, ← (hp (eval _ P)).1, g, map_sum, Finset.sum_mul, sub_eq_zero]
   exact Finset.sum_congr rfl fun b _ => by rw [(hp _).2, map_mul, eval_C, eval_X, mul_assoc]

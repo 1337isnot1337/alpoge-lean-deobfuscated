@@ -51,7 +51,7 @@ theorem exists_unit_eval_of_no_common_zero [Fintype ι] (h : FrobeniusNorm m R) 
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 400000 in
 theorem bounded_ratio_of_theta_products (B : ScaleAtLeast65536 R) {Y : Type} {U : Set Y} {r r' a a' : ℕ} {θ : Y → Fin r → ℂ} {θ' : Y → Fin r' → ℂ} {f : ι → Fin a → Fin r}
-    {f' : m.κ → Fin a' → Fin r'} {π : T.X → Y} (p : ∀ x, π x ∈ U) (unitaryLieAlgebra : ∀ y ∈ U, ∃ x, ∀ u : ℂˣ, π (u • x) = y) (fx : ∀ I, b I ∈ T.perm_apply_eq_of_fixes_torsion m.Γ)
+    {f' : m.κ → Fin a' → Fin r'} {π : T.X → Y} (p : ∀ x, π x ∈ U) (unitaryLieAlgebra : ∀ y ∈ U, ∃ x, ∀ u : ℂˣ, π (u • x) = y) (fx : ∀ I, b I ∈ T.fixedPoints m.Γ)
     (v : ∀ x, ∃ s ≠ 0, ∀ I, T.ev x (b I) = s * ∏ k, θ (π x) (f I k)) (v' : ∀ x, ∃ s ≠ 0, ∀ i, hCrossIntegral m x i = s * ∏ k, θ' (π x) (f' i k))
     (g : coeffBound2 R (scaledThetaPairs U θ' θ)) (l : r ≤ R ∧ r' ≤ R ∧ a ≤ R ∧ a' ≤ R ∧ Fintype.card m.κ ≤ R) (ξ I J) :
     firstRadius ℂ (A 2 (A 1 R)) (hCrossIntegral m ξ) (T.ev ξ (b I) / T.ev ξ (b J)) := by
@@ -90,7 +90,7 @@ theorem reducedFourVertexData_one {n : ℕ} (B : ScaleAtLeast65536 R) : ReducedF
 end PureShimuraBounds2.M.ThetaRatiosAndUnitValues
 namespace PureShimura2.FrobeniusNorm.B
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.isBoundedMeasurable2 PureShimuraBounds2 PureShimuraBounds2.Setup6
-open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
+open normProduct (IsBoundedIsogeny translateWitt queryKey ratMatrixToComplex Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
 theorem scheme_bound_of_theta_model_estimates {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (fl : PureShimura2.F.CanonicalHeights2) (exceptionRateNNReal : ModularFormStatement) (invariant_integrality_holds : invariantIntegralityAtPrimes) (b1 : ModelProjectionProperties) (fr : explicitStabilizerConstants) (ta : KummerInertiaRootGeneration) {S : Scheme2} (nm : ExplicitInequalities2 F S) (hDim10 : M.ExistsJointDomainModels F S)
     (hk : M.DomainModelTransitionAndLift F S) (sp : M.GoodReductionOutsideModelBound F) (sr : M.ModelTransitionBounds F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (hLt2 : M.BoundedCommonDenominator F) : M.ModelChartReductionBridge (hxPolar F) S := by
   rintro D _ M T o m R ⟨I, rfl⟩

@@ -103,7 +103,7 @@ theorem residue_cell_partition_estimate (ST : FactorizationScaleData w sc g comp
     (X : SampleDomain → ∀ α, ResidueVector w.D (q α)) (Rx : SampleDomain → ∀ α, fiber3 α) (G : SampleDomain → ST.ResidueSpace)
     (Y₀ : SampleDomain → ∀ α, ResidueVector w.D (ST.D α)) (X'' : SampleDomain → ∀ α, ResidueVector w.D (q α))
     (hU : Uniform2 (pair2 (fun ω α => ((X'' ω α, Y₀ ω α), Rx ω α)) G))
-    (hX : ∀ ω α, X ω α = X'' ω α - coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2) (Y₀ ω α))) :
+    (hX : ∀ ω α, X ω α = X'' ω α - coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2) (Y₀ ω α))) :
     (w.stageFactor p).b (w.combinedApproximant J fun α ω => X ω α)
         ((w.stageFactor p).nu2 (mixRows w.W (fun α ω => X'' ω α) (fun α => (s α).toNNReal) ⊞₂
           realizationPoint ST s₀ G)) -
@@ -117,7 +117,7 @@ theorem residue_cell_partition_estimate (ST : FactorizationScaleData w sc g comp
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos4 : (0 : ℝ) < sc.T := by linarith
   have hOneLeT16 : (1 : ℝ) ≤ sc.T := by linarith
-  set b := w.right_independent_of_basis_change component2 with hbDef
+  set b := w.galoisConjugateBasis component2 with hbDef
   have hb : IntegralBasisBounds2 b w.supportedSet := w.reduction8.conjugate_basis_bound component2
   set d : ℝ := (Fintype.card w.D : ℝ) with hd
   set normRoot : ℝ := (Ideal.absNorm 𝔫 : ℝ) ^ ((1 : ℝ) / Fintype.card w.D) with hNormOne7

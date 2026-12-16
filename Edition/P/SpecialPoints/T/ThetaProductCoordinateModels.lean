@@ -79,7 +79,7 @@ end PureShimuraBounds2.M.ThetaProductModels
 namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex MvPolynomial PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.MatrixGroup
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 open PureShimuraBounds2 (isBoundedDatum ExplicitInequalities2 hxPolar)
 open PureShimuraBounds2.M (Support2 SubFamily hCrossIntegral mem_boundedField)
 open W (CompatibleData)

@@ -96,7 +96,7 @@ theorem large_primes_mem_valuation {c : ℂ} (h : IsAlgebraic ℚ c) : ForAlmost
   rwa [smul_smul, Int.sign_mul_self_eq_natAbs, zsmul_eq_mul, map_mul, Int.cast_natCast, valuation_natCast_eq_one7 V a l b, one_mul,
     V.valuation_le_one_iff] at this
 variable {T : AuxiliaryBounds} (m : T.termModel)
-theorem large_primes_mem_of_invariant {f : T.R} (h : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ForAlmostAllPrimes fun _ V => f ∈ m.A V ⊤ := by
+theorem large_primes_mem_of_invariant {f : T.R} (h : f ∈ T.fixedPoints m.Γ) : ForAlmostAllPrimes fun _ V => f ∈ m.A V ⊤ := by
   replace h := (m.full f).1 h
   induction h using Algebra.adjoin_induction with
   | mem x a => exact large_primes_of_forall fun _ _ => Subring.subset_closure (.inr a)
@@ -109,7 +109,7 @@ theorem large_primes_isIntegral (f : T.R) : ForAlmostAllPrimes fun _ V => IsInte
     by_cases q : n ∈ P.support
     exacts [k ⟨n, q⟩, Polynomial.notMem_support_iff.1 q ▸ zero_mem _]) b
 theorem large_primes_translate_integral (m' : T.termModel) (g : T.G) : ForAlmostAllPrimes fun _ V => (∀ j, IsIntegral (m.A V ⊤) (T.ρ g⁻¹ (m'.z j))) ∧ ∀ x, m.CoordinateFamily V x → m'.CoordinateFamily V (g • x) := by
-  obtain ⟨A, l, fx⟩ := m.level_bound fun c : m'.χ => T.ρ g⁻¹ (m'.degree_le_of_bounded_shear c)
+  obtain ⟨A, l, fx⟩ := m.level_bound fun c : m'.χ => T.ρ g⁻¹ (m'.generatorMonomial c)
   choose N hN using fun c : m.χ => m.radius2 l.op _ (Set.range_subset_iff.2 fx) (IsTrivialOn A).one_mem (fun x q => by
     obtain ⟨c, k, n⟩ := ((m'.periodPoints2 _).1 ⟨g • x, rfl⟩).1
     exact absurd (by simpa only [RingHom.coe_coe, ev_rho, inv_inv] using q _ ⟨⟨c, k⟩, rfl⟩) ((m'.map_monomial_ne_zero_iff (T.ev (g • x) : T.R →+* ℂ)).2 n)) c.2
@@ -160,7 +160,7 @@ theorem pow_bound_le_counting_bound (p1 : Siegel2.F.hMulBound6) (hFrob5 : Siegel
   obtain ⟨c, k, n⟩ := ((m.periodPoints2 _).1 ⟨x₀, rfl⟩).1
   replace n := (m.map_monomial_ne_zero_iff (T.ev x₀ : T.R →+* ℂ)).2 n
   let b : MvPolynomial (m.κ ⊕ Option ι) ℂ := ∏ i ∈ c.support, X (.inl i) ^ c i
-  have hEvalB : ∀ x, eval (fun a => T.ev x (r a)) b = T.ev x (m.degree_le_of_bounded_shear c) := fun x => by simp [b, r, termModel.degree_le_of_bounded_shear, Finsupp.prod]
+  have hEvalB : ∀ x, eval (fun a => T.ev x (r a)) b = T.ev x (m.generatorMonomial c) := fun x => by simp [b, r, termModel.generatorMonomial, Finsupp.prod]
   obtain ⟨Q, hQCondition, hQSpec⟩ := ib _ (Siegel2.F.definingIdealOver Siegel2.F.AlgNumbers η) (X (.inr none) * b) b (Set.range fun i => .inr (some i))
     ((p1 _ _ η).1 (inferInstanceAs (IsAlgClosed AlgNumbers))) (fun z => n ((hEvalB x₀).symm.trans (pt x₀ b z))) fun B => ⟨|C| * |B|, fun y hYCondition y2 hYBound => by
       obtain ⟨x, e⟩ := m.exists_point4 (aeval r) (aeval y) l.op (fun P => (Algebra.adjoin_le (S := IsTrivialOn A) (Set.range_subset_iff.2 fx))
@@ -173,9 +173,9 @@ theorem pow_bound_le_counting_bound (p1 : Siegel2.F.hMulBound6) (hFrob5 : Siegel
       rw [map_mul, mul_div_cancel_right₀ _ y2, eval_X, e]
       exact (hC x).trans (mul_le_mul (le_abs_self C) ((pi_norm_le_iff_of_nonneg (abs_nonneg B)).2 fun i =>
         ((congrArg _ (e _)).symm.trans_le (hYBound _ ⟨i, rfl⟩)).trans (le_abs_self B)) (norm_nonneg _) (abs_nonneg C))⟩
-  let S := {y | ∃ a ∈ Submonoid.closure (Set.range u), ∃ i < Q.natDegree, y = m.degree_le_of_bounded_shear c * (a * f ^ i)}
+  let S := {y | ∃ a ∈ Submonoid.closure (Set.range u), ∃ i < Q.natDegree, y = m.generatorMonomial c * (a * f ^ i)}
   have s1 : ∀ i < Q.natDegree, ∀ q : MvPolynomial (Set.range fun i => (.inr (some i) : m.κ ⊕ Option ι)) ℂ,
-      ∀ a ∈ Submonoid.closure (Set.range u), (fun x => eval (fun j => T.ev x (r j.1)) q * T.ev x (m.degree_le_of_bounded_shear c * (a * f ^ i))) ∈
+      ∀ a ∈ Submonoid.closure (Set.range u), (fun x => eval (fun j => T.ev x (r j.1)) q * T.ev x (m.generatorMonomial c * (a * f ^ i))) ∈
         Submodule.span ℂ ((fun f x => T.ev x f) '' S) := fun i l q => by
     induction q using MvPolynomial.induction_on with
     | C d =>
@@ -187,16 +187,16 @@ theorem pow_bound_le_counting_bound (p1 : Siegel2.F.hMulBound6) (hFrob5 : Siegel
       intro a t
       convert v _ (mul_mem t (Submonoid.subset_closure ⟨e, rfl⟩)) using 2 with x
       simp [r]; ring
-  have s2 : m.degree_le_of_bounded_shear c * f ^ Q.natDegree ∈ Submodule.span AlgNumbers S := mem_span_algebraic_of_eval_span (by
+  have s2 : m.generatorMonomial c * f ^ Q.natDegree ∈ Submodule.span AlgNumbers S := mem_span_algebraic_of_eval_span (by
     convert neg_mem (sum_mem fun i t => s1 i (Finset.mem_range.1 t) (Q.coeff i) 1 (one_mem _)) using 2 with x
-    by_cases z : T.ev x (m.degree_le_of_bounded_shear c) = 0
+    by_cases z : T.ev x (m.generatorMonomial c) = 0
     · simp [z]
     have := hQSpec _ (pt x) (hEvalB x ▸ z)
     rw [map_mul, mul_div_cancel_right₀ _ (hEvalB x ▸ z), eval_X, Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hQCondition.coeff_natDegree,
       map_one, one_mul, add_eq_zero_iff_eq_neg'] at this
     rw [map_mul, map_pow, show T.ev x f ^ _ = _ from this]
     simp [Finset.mul_sum, mul_left_comm, r])
-  have hSpanFactorization : ∀ y ∈ Submodule.span AlgNumbers S, ∃ y', y = m.degree_le_of_bounded_shear c * y' ∧ ForAlmostAllPrimes fun _ V => ∀ x, (∀ i, T.ev x (u i) ∈ V) → 1 < V.valuation (T.ev x f) →
+  have hSpanFactorization : ∀ y ∈ Submodule.span AlgNumbers S, ∃ y', y = m.generatorMonomial c * y' ∧ ForAlmostAllPrimes fun _ V => ∀ x, (∀ i, T.ev x (u i) ∈ V) → 1 < V.valuation (T.ev x f) →
       V.valuation (T.ev x y') < V.valuation (T.ev x f) ^ Q.natDegree := fun y t => by
     induction t using Submodule.span_induction with
     | mem y t =>

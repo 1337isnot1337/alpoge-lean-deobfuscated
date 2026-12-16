@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast cast_mul5 cast_smul3 cast_sub2 cast_J lieOfPredicate commutator_mem scaledPairSpan HasBoundedIntegralEntries IsStrictHullCandidate Frame2 leftMulLinearMap rightMulLinearMap bounded_integral_entries_symplectic_form)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -61,7 +61,7 @@ theorem exists_block (E : Ext) (F : Frame2) {N : ℕ} {T : CoordinateFamily (g +
   generalize (N : ℚ)⁻¹ • intToRat e = ε at hIdem4 ad scaleChain hProdMem v1 hUnitA hUnitB
   have u1 : ∀ Y ∈ project2 𝔨, cast2 ℝ ε * Y = Y := fixes_real_span_of_fixes_rational (U := 𝔨.toSubmodule) hUnitA
   have hFixesB : ∀ b ∈ baseChangeSubmodule ℝ B, cast2 ℝ ε * b = b := fixes_real_span_of_fixes_rational hUnitB
-  have v2 : cast2 ℝ ε * lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts 1 ((N : ℚ)⁻¹ • v₀.map Int.cast) 0)⁻¹ T) ∈ baseChangeSubmodule ℝ B := by
+  have v2 : cast2 ℝ ε * lowerUnit (rationalSymplecticAction (jacobiBlockMatrix 1 ((N : ℚ)⁻¹ • v₀.map Int.cast) 0)⁻¹ T) ∈ baseChangeSubmodule ℝ B := by
     rwa [← hFixesB _ v1, Matrix.mul_sub, ← Matrix.mul_assoc, ← cast_mul5, hIdem4, ← Matrix.mul_sub, ← hTBound] at v1
   refine ⟨_, ε, 𝔨, B, (F.auxInput6 g r _ p).1, (denom_unipotent_lift (denom_one hPos13) (by simpa using (Lower2.int v₀).inv_nat_smul hPos13) (denom_zero2 hPos13)).inv2 p.1,
     scaleChain, hIdem4, fun z => ?_, ad, hGen17, s1, s2, hUnitA, hUnitB, hTSpec.symm ▸ hProdMem, v2, F.cut_out_of_split_gadget E.fr.existsSubspace E.zero_add_shift_eq_mixed_add_zero.2.2.2.2.2.2 t1
@@ -96,7 +96,7 @@ theorem commute_of_adjoint_infinitesimally_symplectic {R : Type} [CommRing R] {�
 theorem exists_product_split_of_local_data (E : Ext) (F : Frame2) (hD : ProductDecompositionCriterion) {N P D : ℕ} {ε α : MatrixFamily (g₀ + g₁) ℚ} {𝔨 B} {T : CoordinateFamily ((g₀ + g₁) + r)}
     (C : SplitFrameConditions N ε 𝔨 B T) (s : α ∈ symplecticGroup (Fin (g₀ + g₁)) ℚ) (e : α * ε = up (Fin.natAdd g₀) 1 * α) (D_one_pos : 0 < D)
     (hα : HasBoundedIntegralEntries (P ^ 1) ((D : ℚ) • α)) (BinaryPolynomial2 : 2 ≤ P) (hn : Fintype.card (SymplecticIndex (g₀ + g₁)) ≤ P) (hN : N ≤ P ^ 1) :
-    ∃ T₀ ∈ siegelBlockMatrices g₀ r, ∃ T₁ ∈ siegelBlockMatrices g₁ r, ∃ lieSub B₁, rationalSymplecticAction (group_compatibility_of_lifts α 0 0) T = diagonalPullProduct T₀ T₁ ∧ isBoundedSplitData (P ^ 9) lieSub B₁ (scaledPairSpan B) ∧
+    ∃ T₀ ∈ siegelBlockMatrices g₀ r, ∃ T₁ ∈ siegelBlockMatrices g₁ r, ∃ lieSub B₁, rationalSymplecticAction (jacobiBlockMatrix α 0 0) T = diagonalPullProduct T₀ T₁ ∧ isBoundedSplitData (P ^ 9) lieSub B₁ (scaledPairSpan B) ∧
       Siegel2.IsAdmissibleExtension lieSub (tau2 T₁) ∧ lowerUnit T₁ ∈ baseChangeSubmodule ℝ B₁ ∧ hasRightOrbitInclusion lieSub B₁ (scaledPairSpan B) (diagonalPullProduct T₀ T₁) := by
   have hh := Fin.natAdd_injective g₁ g₀
   have m := C.cut_out_of_split_gadget.1.1
@@ -155,7 +155,7 @@ theorem exists_product_split_of_local_data (E : Ext) (F : Frame2) (hD : ProductD
       exact Submodule.subset_span ⟨b, x, b', y, congrArg₂ _ (hFormPreserved b x b') (hFormPreserved b' y b)⟩⟩
   obtain ⟨a1, a2, a3, -⟩ := group_action_mem_and_coordinates E s (0 : MixedShimura2.IsPowerProductForm _ r ℚ) isSymm_zero m
   have hInvMul : cast2 ℝ α⁻¹ * cast2 ℝ α = 1 := by rw [← cast_mul5, nonsing_inv_mul _ d, Special2.G.cast_one6]
-  have hTauConj : hcLe2 (tau2 (rationalSymplecticAction (group_compatibility_of_lifts α 0 0) T)) = cast2 ℝ α * hcLe2 (tau2 T) * cast2 ℝ α⁻¹ := by
+  have hTauConj : hcLe2 (tau2 (rationalSymplecticAction (jacobiBlockMatrix α 0 0) T)) = cast2 ℝ α * hcLe2 (tau2 T) * cast2 ℝ α⁻¹ := by
     rw [a2, (((F.routing_lower_bound _).2.2.2 α s).2 (tau2 T) m.2).2.1, ← inv_eq_left_inv hInvMul]; rfl
   have ir : cast2 ℝ (coordinateInclusionMatrix ℚ (@Fin.natAdd g₁ g₀)) = coordinateInclusionMatrix ℝ (@Fin.natAdd g₁ g₀) := incl_map (Rat.castHom ℝ) _
   have hShiftTMul : (coordinateInclusionMatrix ℝ (@Fin.natAdd g₁ g₀))ᵀ * cast2 ℝ α = cast2 ℝ ψ * cast2 ℝ ε := by rw [← cast_mul5, p2, ← hψ, cast_mul5, ← ir]; rfl
@@ -245,7 +245,7 @@ theorem product_decomposition_reduction_holds (extInput : WeaklySpecialLatticeSt
     (HasBoundedIntegralEntries.up (show HasBoundedIntegralEntries ((N ^ 2 + 2) ^ cS) _ from ⟨A, hASpec, eA⟩) (by rw [pow_one]; omega)) (by omega) (by omega)
     (by rw [pow_one]; omega)
   have p := group_condition_of_symplectic_and_symm E s (0 : MixedShimura2.IsPowerProductForm _ r ℚ) isSymm_zero
-  refine ⟨k, g₁, P ^ 9 + 2 * P * P * (2 * N * N), rfl, Nat.pos_of_ne_zero fun z => e0 ?_, ?_, group_compatibility_of_lifts α 0 0 * β * intToRat γ.1,
+  refine ⟨k, g₁, P ^ 9 + 2 * P * P * (2 * N * N), rfl, Nat.pos_of_ne_zero fun z => e0 ?_, ?_, jacobiBlockMatrix α 0 0 * β * intToRat γ.1,
     _, T₀, m₀, T₁, m₁, lieSub, B₁, _, matrix_condition_mul (matrix_condition_mul p pβ) (F.matrix_condition_of_fixes_low_vectors hγ),
     ((denom_unipotent_lift ⟨D_one_pos, A, eA⟩ (denom_zero2 D_one_pos) (denom_zero2 D_one_pos)).mul hBetaSpec).mul (Lower2.int γ.1), ?_, ?_, isBoundedSplitData_mono t (Nat.le_add_right _ _), r1⟩
   · subst z

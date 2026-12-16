@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace component2)
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scales (logT constT etaOfScale invLogPow residueRatio)
 open ArithmeticCore.E.PreliminaryApproximation (hasLevelRealization)
 
 def levelParameter2 (n : ℕ) : ℕ := 84 * n + 94 + hWMeasurable 2000 n
@@ -96,15 +96,15 @@ structure WideScaleParameters [K : logT] (n : ℕ) (s : Sc) : Prop where
   ok : logT.withinBounds s
 
 def goodPrimeLineParameters : Prop := ∀ [logT] {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)] [Scales.Control ((10 : ℕ) : ℝ)], WideScaleParameters n s →
-  ∀ p : PowerOfTwoConstraints 10 s.J, HarmonicBalance p.1 n (encoding_of_combined_input s) (etaOfScale s) s.lam
+  ∀ p : PowerOfTwoConstraints 10 s.J, HarmonicBalance p.1 n (constT s) (etaOfScale s) s.lam
 
 def levelWitnessLift : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {ε₁ ε₂ D₁ D₂ : ℝ}
-  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n →
-  D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 → ∃ (y z : Fin (ceilSeventhPower (encoding_of_combined_input s) + 2) → A.M.F) (R : ℕ) (r : ℝ), (R : ℝ) ≤ s.lam ^ 2 ∧
+  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (constT s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n →
+  D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 → ∃ (y z : Fin (ceilSeventhPower (constT s) + 2) → A.M.F) (R : ℕ) (r : ℝ), (R : ℝ) ≤ s.lam ^ 2 ∧
     (∀ v, A.isFiniteBasic (z v) ∧ LocalModels.IsIntegerStep (z v) R ∧ |(z v).mean2| ≤ 2 ∧ norm2 (y v) = r ∧ dist (z v) (exists_rounded_average v • y v) ≤ 2 ∧
       dist (z v).center2 (exists_rounded_average v • y v) ≤ 2) ∧
-    ∑ v, d.D (z v) ≤ total_layout_size_le (encoding_of_combined_input s) * (lo (etaOfScale s) s.lam * (D₁ + D₂ + s.lam ^ 5)) ∧
+    ∑ v, d.D (z v) ≤ total_layout_size_le (constT s) * (lo (etaOfScale s) s.lam * (D₁ + D₂ + s.lam ^ 5)) ∧
     ForMostGoodPrimes (ε₁ + ε₂ + s.invLambdaPow 1) fun p => ∀ v,
       dist (A.restrictValue p.1 (y v)) ((𝒮 p).shiftIncrement (U.x p v)) ≤ lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5
 
@@ -117,19 +117,19 @@ def combinationReductionEstimate : Prop := ∀ [logT] {A : ArithmeticModel} {d :
 
 def weightedCombinationModel : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j Q : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {ε₁ ε₂ D₁ D₂ : ℝ}
-  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n → 1 ≤ Q →
+  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (constT s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n → 1 ≤ Q →
   Real.log Q ≤ 2 * s.J → ε₁ ≤ invLogPow s 5 → ε₂ ≤ invLogPow s 5 → D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 → ∃ h,
-    IsRat d h (s.lam ^ 4) (total_layout_size_le (encoding_of_combined_input s) * lo (etaOfScale s) s.lam * (D₁ + D₂ + residueRatio s * Real.log Q + s.lam ^ 21)) ∧
+    IsRat d h (s.lam ^ 4) (total_layout_size_le (constT s) * lo (etaOfScale s) s.lam * (D₁ + D₂ + residueRatio s * Real.log Q + s.lam ^ 21)) ∧
     ForMostGoodPrimes (ε₁ + ε₂ + 3 * s.invLambdaPow 1) fun p => dist (A.restrictValue p.1 h)
-      ((𝒮 p).shiftIncrement (hDataZ p.1 (branchSpace _) (fun v => exists_rounded_average v • U.x p v) Q)) ≤ total_layout_size_le (encoding_of_combined_input s) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14)
+      ((𝒮 p).shiftIncrement (hDataZ p.1 (branchSpace _) (fun v => exists_rounded_average v • U.x p v) Q)) ≤ total_layout_size_le (constT s) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14)
 
 def lineFiberApproximation : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j Q : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {ε₁ ε₂ D₁ D₂ : ℝ}
-  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s →
+  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (constT s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s →
   (∀ p, hasLevelRealization (𝒮 p)) → j < n → 1 ≤ Q → Real.log Q ≤ 2 * s.J → ε₁ ≤ invLogPow s 5 → ε₂ ≤ invLogPow s 5 → D₁ ≤ s.J ^ 2 / 2 →
   D₂ ≤ s.J ^ 2 / 2 → ∃ w, IsRat d w (s.lam ^ 4) (D₁ + D₂ + residueRatio s * Real.log Q + s.lam ^ 21) ∧
     ForMostGoodPrimes (ε₁ + ε₂ + 3 * s.invLambdaPow 1) fun p => dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement
-      ((𝒮 p).T.interpolated j 1 (linearCombo (U.E₁ p) (U.E₂ p) Q) ⊞₂ (𝒮 p).T.G j (U.E₂ p))) ≤ ε₁ + ε₂ + 7 / 2 * inductionError (encoding_of_combined_input s)
+      ((𝒮 p).T.interpolated j 1 (linearCombo (U.E₁ p) (U.E₂ p) Q) ⊞₂ (𝒮 p).T.G j (U.E₂ p))) ≤ ε₁ + ε₂ + 7 / 2 * inductionError (constT s)
 
 def radiusDoublingStep : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s) (z ε₁ ε₂ D₁ D₂ : ℝ), d.DegreeEstimates C →
@@ -137,7 +137,7 @@ def radiusDoublingStep : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeThe
   D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
   ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) (z / 2 + s.logSizeBound n 10) ε₁ D₁ →
   ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) (z - Real.log (halfExpFloor z)) ε₂ D₂ →
-  ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) z (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s))
+  ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) z (ε₁ + ε₂ + 4 * inductionError (constT s))
     (D₁ + D₂ + residueRatio s * Real.log (halfExpFloor z) + s.lam ^ 219)
 
 def initialRadiusApproximation : Prop := ∀ [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
@@ -147,9 +147,9 @@ def initialRadiusApproximation : Prop := ∀ [K : logT] {A : ArithmeticModel} {d
 
 def allLevelsApproximation : Prop := ∀ [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s), d.DegreeEstimates C → PreliminaryApproximation.ScaleAssumptions n 6 s →
-  (∀ p, hasLevelRealization (𝒮 p)) → 5 * (2 * Real.log s.J + 4) ^ n ≤ √(encoding_of_combined_input s) → ∀ j ≤ n, ∀ z : ℝ, 10 * s.logSizeBound n 10 ≤ z →
+  (∀ p, hasLevelRealization (𝒮 p)) → 5 * (2 * Real.log s.J + 4) ^ n ≤ √(constT s) → ∀ j ≤ n, ∀ z : ℝ, 10 * s.logSizeBound n 10 ≤ z →
   z ≤ 2 * s.J → ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z
-    ((5 * (2 * Real.log s.J + 4) ^ j - 4) * inductionError (encoding_of_combined_input s))
+    ((5 * (2 * Real.log s.J + 4) ^ j - 4) * inductionError (constT s))
     (residueRatio s * j * z + (2 * (2 * Real.log s.J + 4) ^ j - 1) * s.lam ^ 256)
 
 def normDefectOfTestAndHalf : Prop := testFamilyEstimate → halfScaleEstimate → weightedNormDefect

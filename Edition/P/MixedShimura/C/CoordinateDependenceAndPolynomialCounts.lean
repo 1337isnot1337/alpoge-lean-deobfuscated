@@ -25,7 +25,7 @@ theorem top (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds
   rw [b] at s
   obtain ⟨T, -, e⟩ := s.1
   exact (Set.Subset.antisymm (fun _ m => (e.le m).1) fun p m => ⟨1, one_mem _, p, m, (Polynomial5.arithmetic_action_one3 routing_lower_bound p).symm⟩ :
-    relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (siegelBlockMatrices g r) = siegelBlockMatrices g r) ▸ s
+    orbitSet (degree_closure_realization g r M) (siegelBlockMatrices g r) = siegelBlockMatrices g r) ▸ s
 
 theorem derive_level_vanishing_bound (fx : IsTrivialOn) (l1 : coefficientNorm2) (l : auxiliaryForms) (hFinMod : MixedShimura2.DefiningMatrixHeightBound) : IterationCountBound := by
   rintro g r M b f lv hb hn hd f1 hFSpec hFAux δ V ⟨𝒢, g1, hV⟩

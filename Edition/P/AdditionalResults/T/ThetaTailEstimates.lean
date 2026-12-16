@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.E
 open Siegel2 Matrix Complex Filter Topology GrowthBounds.P Finset
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ} {v : Point3 g}
 
 def quadraticShiftTerm (L : ℝ) (a : Fin g → ℝ) (n : Fin g → ℤ) (i j : Fin g) : ℝ := (a i + L * n i) * (a j + L * n j) - a i * a j

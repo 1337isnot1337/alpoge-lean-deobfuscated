@@ -240,7 +240,7 @@ theorem mem_traceOrthogonalCenter_and_ad_mem {T C s : ℕ} {τ : Fin s → ℝ} 
   have e1 : ∑ i, e i ∈ weightFiltration6 (coordinateVector2 P) a 1 := sum_mem fun i _ => weightSubmodule_antitone (b1 i).1 (b1 i).2.2.1
   replace hBaseBound := hBaseBound.1
   rw [Finset.sum_add_distrib, ← map_sum] at hBaseBound
-  generalize ∑ i, e i = E, N.A.Frame2.scheme_bound_of_auxiliary_inputs e (twistTerm D x ∘ e) Finset.univ = w at R st e1 hBaseBound
+  generalize ∑ i, e i = E, N.A.Frame2.corootSum e (twistTerm D x ∘ e) Finset.univ = w at R st e1 hBaseBound
   have hScaleKappa : ∀ j, twistTerm D x (κ j) = -κ j := fun j => mem_lie_pp_iff.1 (coordForm.pos j).2.2.1
   have fr := fun τ => N.A.exists_ad_eigenvector_decomp M (τ := τ) hScaleKappa (fun j => by
     have := (coordForm.pos j).2.2.2

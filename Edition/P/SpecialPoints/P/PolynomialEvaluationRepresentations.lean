@@ -36,7 +36,7 @@ theorem ValuationLowerBound2.ev {T : MvPolynomial σ ℂ} (t : productCoeff R T)
   exact ⟨bind₁ P T, boundedPoly_bind n n' l p t, fun a => ((eval₂Hom_bind₁ (RingHom.id ℂ) _ P T).trans
     (congrArg (eval₂Hom (RingHom.id ℂ) · T) (funext fun j => (e j a).symm))).symm⟩
 theorem ValuationLowerBound2.right_base_of_compatible_forms (k : N ≤ R) {c : α → (σ → Fin (N + 1)) → ℂ} (hc : ∀ m, ValuationLowerBound2 R (c · m)) :
-    ValuationLowerBound2 (scale2^[28] R) fun a => eval (v a) (right_base_of_compatible_forms N (c a)) := by
+    ValuationLowerBound2 (scale2^[28] R) fun a => eval (v a) (polyOfCoeffs N (c a)) := by
   choose P p e using hWitness
   choose Q p' e' using hc
   refine ⟨∑ m, Q m * ∏ j, P j ^ (m j).1, poly_bound_sum_monomials (R := scale2^[24] R) (le_trans ?_ (iterated_scale_mono (k := 1) (by omega) R)) fun m _ =>

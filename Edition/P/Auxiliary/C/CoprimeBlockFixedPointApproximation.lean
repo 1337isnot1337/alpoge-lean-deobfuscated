@@ -92,7 +92,7 @@ theorem exists_local_data_approx_blocks (W : HeightEstimateModel R a b c) (d : H
     ∃ τ : W.toHeightModel.LocalPointData, (∀ k i, Nat.Coprime (τ.u k i) (N i)) ∧ τ.m * v ≤ ∑ k, d.t k ∧
       τ.𝔞 = v * (∑ k, norm2 (logDeriv2 W d k) + secondErrorBound R.n r * √W.toHeightModel.topGram) ∧
       ∀ x, W.heightFunctional d x - (v * ∑ k, norm2 (logDeriv2 W d k) + (∑ k, d.t k) * (secondErrorBound R.n r * √W.toHeightModel.topGram)) * norm2 x ≤
-        τ.auxiliary_structure_of_components x := by
+        τ.weightedBusemannSlopeSum x := by
   classical
   choose B hB using fun k => exists_nat_mul_lt_le_add (d.t_pos k) hWitness
   obtain ⟨m, l, hl⟩ := exists_multiset_enumeration B

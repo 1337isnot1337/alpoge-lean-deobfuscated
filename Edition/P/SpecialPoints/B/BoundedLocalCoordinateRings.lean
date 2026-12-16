@@ -53,7 +53,7 @@ theorem exists_bounded_dehomogenization {i : m.κ} (z : T.ι (m.z i) ≠ 0) (h :
   by_cases l : e ∈ Finset.range (P.totalDegree + 1)
   · rw [h1 e l, if_pos rfl]
   · rw [h2 l, homogeneousComponent_eq_zero _ _ (by simpa using l), map_zero]
-theorem monomial_value_eq_aeval (c : m.κ →₀ ℕ) : m.degree_le_of_bounded_shear c = aeval m.z (monomial c (1 : AlgNumbers)) := by rw [aeval_monomial, map_one, one_mul]; rfl
+theorem monomial_value_eq_aeval (c : m.κ →₀ ℕ) : m.generatorMonomial c = aeval m.z (monomial c (1 : AlgNumbers)) := by rw [aeval_monomial, map_one, one_mul]; rfl
 theorem monomial_bound_of_mem_support (h : FrobeniusNorm m b) {c} (k : c ∈ m.χ) : productCoeff b (monomial c (1 : AlgNumbers)) :=
   ⟨(isHomogeneous_monomial _ (m.mapSub.2 c k)).totalDegree_le.trans h.2.2.1, AlgebraicHeight.monomial_coeff ((algebraic_bound_system h.1).mem_of_eq_zero_or_one_or_neg_one (j := 0) (.inr (.inl rfl))) _⟩
 theorem jacobian_degree_of_supported (a : complementDigitSum m n) (h : a.Support2 x) : T.extendedDegree (T.k * (T.n + 1) + 1) (m.J a.I) := by
@@ -61,7 +61,7 @@ theorem jacobian_degree_of_supported (a : complementDigitSum m n) (h : a.Support
   exact isHomogeneous_jacobian m I t (fun b => (ht b).1) fun z => h (by rw [z, mul_zero, map_zero])
 theorem exists_bounded_derivative_numerator (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (partitionEntropy : M.BoundedIntegralProps F) (s : HasBoundedModelData m R) (a : complementDigitSum m n) (h : a.Support2 x) (i l) : ∃ r,
     T.extendedDegree (T.k * (T.n + 1) + 1) r ∧ SubFamily m (F^[8] R) r ∧ T.φ (a.d i (coordRatio m (a.I 0) l)) * T.ι (m.J a.I) = T.ι r := by
-  obtain ⟨r, r1, r2, hPowLe45⟩ : ∃ r ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree (T.k * (T.n + 1) + 1) r ∧ T.φ (a.d i (coordRatio m (a.I 0) l)) * T.ι (m.J a.I) = T.ι r := by
+  obtain ⟨r, r1, r2, hPowLe45⟩ : ∃ r ∈ T.fixedPoints m.Γ, T.extendedDegree (T.k * (T.n + 1) + 1) r ∧ T.φ (a.d i (coordRatio m (a.I 0) l)) * T.ι (m.J a.I) = T.ι r := by
     obtain ⟨I, rfl, t, d, ht⟩ := a
     exact exists_invariant_numerator_derivation m I t d (fun b => (ht b).1) (fun i b => (ht b).2 i) x h i l
   obtain ⟨ξ, ge⟩ := (noether_normalization2 T m R s.1).2.1
@@ -155,7 +155,7 @@ theorem hBoxOrth (pt : DomainPointsHaveHermitianLifts) (s : FrobeniusNorm m b) (
   · exact (AlgebraicHeight.eqv_coord_eq_of_bounded_const h' (K.EqualityExpansion.height_bound_map (algebraMap AlgNumbers ℂ) (sq i)) (v1 i)).trans (hWidthBound i).symm
   · exact mul_right_cancel₀ t.1 (u1.trans (hRingMapSpec.trans (by rw [u0, one_pow])).symm)
   · exact (congrFun e1 i).symm.trans ((periodVector3 i).symm.trans (by rw [u0, mul_one]))
-theorem ring (pt : DomainPointsHaveHermitianLifts) (s : HasBoundedModelData m b) (a : complementDigitSum m n) (h : a.Support2 x) {c} (k : c ∈ m.χ) (hEvShear : T.ev x (m.degree_le_of_bounded_shear c) ≠ 0) (hEvU : T.ev x u ≠ 0) {E : ℕ}
+theorem ring (pt : DomainPointsHaveHermitianLifts) (s : HasBoundedModelData m b) (a : complementDigitSum m n) (h : a.Support2 x) {c} (k : c ∈ m.χ) (hEvShear : T.ev x (m.generatorMonomial c) ≠ 0) (hEvU : T.ev x u ≠ 0) {E : ℕ}
     (isUnit_det2 : T.extendedDegree (E * (T.k * (T.n + 1) + 2)) u) (hKPow : E ≤ A 1 b) (unitaryLieAlgebra : SubFamily m (A 6 b) u) (l : A 30 b ≤ R') {q : Fin 2 → AlgNumbers}
     (cd : card (Fin 2 ⊕ Option m.κ) ≤ b) (sq : ∀ i, flagWeightsSatisfy R' (q i)) (intCast_mulVec_eq : ∀ z, flagWeightsSatisfy (A 30 b) z → SubmoduleReindexing R' q z)
     (du : ∀ i l, ∃ r, T.extendedDegree (T.k * (T.n + 1) + 1) r ∧ SubFamily m b r ∧ T.φ (a.d i (coordRatio m (a.I 0) l)) * T.ι (m.J a.I) = T.ι r) :
@@ -168,19 +168,19 @@ theorem ring (pt : DomainPointsHaveHermitianLifts) (s : HasBoundedModelData m b)
   have B' : ScaleAtLeast65536 R' := (Setup6.hundred_le_lam B).trans l
   have z0 : T.ι (m.z (a.I 0)) ≠ 0 := embed_ne_zero_of_eval_ne_zero (coordinate_and_jacobian_ne_zero h).1
   have r := subfamily_bounds_of_model_bounds s.1
-  have hHomogeneous : T.extendedDegree m.e (m.degree_le_of_bounded_shear c) := monomial_value_eq_aeval c ▸ isHomogeneous_aeval2 m (isHomogeneous_monomial _ (m.mapSub.2 c k))
-  have hMonomialSpec : SubFamily m (A 0 b) (m.degree_le_of_bounded_shear c) := ⟨_, monomial_bound_of_mem_support s.1 k, monomial_value_eq_aeval c⟩
-  have sU : SubFamily m (A 7 b) (m.z (a.I 0) * m.J a.I * m.degree_le_of_bounded_shear c * u) :=
+  have hHomogeneous : T.extendedDegree m.e (m.generatorMonomial c) := monomial_value_eq_aeval c ▸ isHomogeneous_aeval2 m (isHomogeneous_monomial _ (m.mapSub.2 c k))
+  have hMonomialSpec : SubFamily m (A 0 b) (m.generatorMonomial c) := ⟨_, monomial_bound_of_mem_support s.1 k, monomial_value_eq_aeval c⟩
+  have sU : SubFamily m (A 7 b) (m.z (a.I 0) * m.J a.I * m.generatorMonomial c * u) :=
     r.mul (r.le (r.mul (r.mul (j := 0) (poly_bound_generator (c := algebraMap AlgNumbers T.R) B (a.I 0)) (s.2 a.I)) (r.le hMonomialSpec))) unitaryLieAlgebra
-  have hEvalProdNeZero : T.ev x (m.z (a.I 0) * m.J a.I * m.degree_le_of_bounded_shear c * u) ≠ 0 := by rw [map_mul, map_mul]; exact mul_ne_zero (mul_ne_zero h hEvShear) hEvU
+  have hEvalProdNeZero : T.ev x (m.z (a.I 0) * m.J a.I * m.generatorMonomial c * u) ≠ 0 := by rw [map_mul, map_mul]; exact mul_ne_zero (mul_ne_zero h hEvShear) hEvU
   obtain ⟨J, hJDehomogenize, hJBound⟩ := exists_bounded_dehomogenization (j := 0) z0 (s.2 a.I) (jacobian_degree_of_supported a h)
   obtain ⟨y, hyDehomogenize, y2⟩ := exists_bounded_dehomogenization z0 hMonomialSpec hHomogeneous
   obtain ⟨w, hWidthBound, periodVector3⟩ := exists_bounded_dehomogenization z0 unitaryLieAlgebra isUnit_det2
   have hPhiProdEq : T.φ (J * y * w) * T.ι (m.z (a.I 0)) ^ (1 + (T.k * (T.n + 1) + 1) + m.e + E * (T.k * (T.n + 1) + 2)) =
-      T.ι (m.z (a.I 0) * m.J a.I * m.degree_le_of_bounded_shear c * u) := by simp only [map_mul, ← hJDehomogenize, ← hyDehomogenize, ← hWidthBound]; ring
+      T.ι (m.z (a.I 0) * m.J a.I * m.generatorMonomial c * u) := by simp only [map_mul, ← hJDehomogenize, ← hyDehomogenize, ← hWidthBound]; ring
   have hProdNeZero : J * y * w ≠ 0 := fun z => embed_ne_zero_of_eval_ne_zero hEvalProdNeZero (by rw [← hPhiProdEq, z, map_zero, zero_mul])
   obtain ⟨v, hvMulEqOne⟩ : ∃ v, v * (J * y * w) = 1 := ⟨_, inv_mul_cancel₀ hProdNeZero⟩
-  have hPhiVMulEq : T.φ v * T.ι (m.z (a.I 0) * m.J a.I * m.degree_le_of_bounded_shear c * u) =
+  have hPhiVMulEq : T.φ v * T.ι (m.z (a.I 0) * m.J a.I * m.generatorMonomial c * u) =
       T.ι (m.z (a.I 0) ^ (1 + (T.k * (T.n + 1) + 1) + m.e + E * (T.k * (T.n + 1) + 2))) := by
     rw [← hPhiProdEq, ← mul_assoc, ← map_mul, hvMulEqOne, map_one, one_mul, map_pow]
   let υ : Option m.κ → T.F := fun t => t.elim v (coordRatio m (a.I 0))

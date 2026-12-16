@@ -114,7 +114,7 @@ theorem Realization.exists_measurable_rep (R : Realization Q J) (hQ : ChainClosu
     congr! 3 with b
     rw [← r.dimEq _ (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b), Realization.towerSpan,
       r.reduce_matrix_span s.v fun i => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1.imp_right And.left]
-    simp only [F, hs.1, dite_true, columnSpan, SubmoduleModel.Sub.span_bounded_elements_eq_top, Finset.sup_univ_eq_iSup]
+    simp only [F, hs.1, dite_true, columnSpan, SubmoduleModel.Sub.columnImageSpan, Finset.sup_univ_eq_iSup]
     all_goals congr!
 theorem IsPartitionModel.exists_measurable_rep (hQ : ChainClosure Q) (h : IsPartitionModel Q J Δ) :
     ∃ (M : FiniteRankModel.{0} ℚ) (F : PartitionPath N → M.F), DegreeCompatible Q J M F ∧

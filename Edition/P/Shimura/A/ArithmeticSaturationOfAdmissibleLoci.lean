@@ -18,14 +18,14 @@ variable {g r M : ℕ} {B : MixedDatum g} {V W : Set (B.P r)} {l l' : B.L r} {p 
 
 theorem modular_action_comp (a : OptimalSubvarietyInputs) {γ γ' : Siegel2.SubFamily (g + r)} (h : MixedShimura2.FixesLowVectors γ) (h' : MixedShimura2.FixesLowVectors γ') (δ δ' : IntGL B.D.n) (hp : p ∈ B.X r) :
     modularAction γ' δ' (modularAction γ δ p) = modularAction (γ' * γ) (δ' * δ) p := Prod.ext (MixedShimura2.arithmeticAction_mul_apply a.G a.l h h' hp.1).symm (PrimeFiltrationFamily.arithmeticAction_mul_apply _ _ _).symm
-theorem mem_orbit_hull (h : p ∈ W) : p ∈ MixedDatum.relfinrank_bounds_of_orbit_card M W :=
+theorem mem_orbit_hull (h : p ∈ W) : p ∈ MixedDatum.levelOrbit M W :=
   ⟨1, one_mem _, 1, one_mem _, p, h, Prod.ext (MixedShimura2.arithmeticAction_one_apply _).symm (PrimeFiltrationFamily.arithmeticAction_one_apply _).symm⟩
-theorem orbit_is_invariant_family (a : OptimalSubvarietyInputs) (h : W ⊆ B.X r) (s : V ⊆ MixedDatum.relfinrank_bounds_of_orbit_card M W) : MixedDatum.relfinrank_bounds_of_orbit_card M V ⊆ MixedDatum.relfinrank_bounds_of_orbit_card M W := by
+theorem orbit_is_invariant_family (a : OptimalSubvarietyInputs) (h : W ⊆ B.X r) (s : V ⊆ MixedDatum.levelOrbit M W) : MixedDatum.levelOrbit M V ⊆ MixedDatum.levelOrbit M W := by
   rintro _ ⟨γ, u, δ, v, z, c, rfl⟩
   obtain ⟨γ', u', δ', v', z, d, rfl⟩ := s c
   exact ⟨γ * γ', mul_mem u u', δ * δ', mul_mem v v', z, d, modular_action_comp a (MixedShimura2.fixes_low_of_mem_level_group a.l u') (MixedShimura2.fixes_low_of_mem_level_group a.l u) _ _ (h d)⟩
 theorem orbit_image_eq (a : OptimalSubvarietyInputs) (h : W ⊆ B.X r) {γ δ} (u : γ ∈ MixedShimura2.degree_closure_realization g r M) (v : δ ∈ B.D.level2 M) :
-    MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction γ δ '' W) = MixedDatum.relfinrank_bounds_of_orbit_card M W := by
+    MixedDatum.levelOrbit M (modularAction γ δ '' W) = MixedDatum.levelOrbit M W := by
   refine (orbit_is_invariant_family a h ?_).antisymm ?_
   · rintro _ ⟨z, c, rfl⟩
     exact ⟨γ, u, δ, v, z, c, rfl⟩
@@ -34,9 +34,9 @@ theorem orbit_image_eq (a : OptimalSubvarietyInputs) (h : W ⊆ B.X r) {γ δ} (
     refine ⟨_, w, _, mul_mem v' (inv_mem v), _, ⟨z, c, rfl⟩,
       .symm ((modular_action_comp a (MixedShimura2.fixes_low_of_mem_level_group a.l u) (MixedShimura2.fixes_low_of_mem_level_group a.l w) _ _ (h c)).trans ?_)⟩
     rw [inv_mul_cancel_right, inv_mul_cancel_right]; rfl
-theorem locus_mono (h : l ≤ l') (p : B.P r) : scheme_bound_of_auxiliary_inputs l p ⊆ scheme_bound_of_auxiliary_inputs l' p := fun _ u => ⟨MixedShimura2.locus_mono h.1 _ u.1, u.2.1, PrimeFiltrationFamily.lie_image_span_mono h.2 u.2.2⟩
-theorem exists_admissible_locus_in_saturation (a : OptimalSubvarietyInputs) (t : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (base_ad_cube_mul_vec : 3 ∣ M) (h : IsAdmissibleExtension l q) (u : p ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l q)) :
-    ∃ l', (IsAdmissibleExtension l' p ∧ scheme_bound_of_auxiliary_inputs l' p ⊆ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l q)) ∧ ∀ 𝔲, MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l'.1 := by
+theorem locus_mono (h : l ≤ l') (p : B.P r) : pairedLocus l p ⊆ pairedLocus l' p := fun _ u => ⟨MixedShimura2.locus_mono h.1 _ u.1, u.2.1, PrimeFiltrationFamily.lie_image_span_mono h.2 u.2.2⟩
+theorem exists_admissible_locus_in_saturation (a : OptimalSubvarietyInputs) (t : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (base_ad_cube_mul_vec : 3 ∣ M) (h : IsAdmissibleExtension l q) (u : p ∈ MixedDatum.levelOrbit M (pairedLocus l q)) :
+    ∃ l', (IsAdmissibleExtension l' p ∧ pairedLocus l' p ⊆ MixedDatum.levelOrbit M (pairedLocus l q)) ∧ ∀ 𝔲, MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l'.1 := by
   obtain ⟨γ, g1, δ, g2, z, hz, rfl⟩ := u
   obtain ⟨η, -, -, -, t2⟩ := (t g r B).1 γ (MixedShimura2.fixes_low_of_mem_level_group a.l g1) δ (LinearGroup.roundedWeight_le_scaled base_ad_cube_mul_vec g2)
   obtain ⟨l', powAct, -, -, hEstimate13⟩ := t2 l
@@ -60,8 +60,8 @@ theorem transcendence_assembly (a : OptimalSubvarietyInputs) (x : LieAndAnalytic
   obtain ⟨L1, L2⟩ := l1 g r B
   replace L1 := L1 𝔲 𝒟.symm
   have no : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → TorsionMatrixCompatibility l p := fun h => ((L2 _ _).1 h).1
-  have hSubsetX2 : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → scheme_bound_of_auxiliary_inputs l p ⊆ B.X r := fun h => ((L2 _ _).2 (no h)).2.1
-  have hLevelSubsetX : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l p) ⊆ B.X r := fun h _ u =>
+  have hSubsetX2 : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → pairedLocus l p ⊆ B.X r := fun h => ((L2 _ _).2 (no h)).2.1
+  have hLevelSubsetX : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → MixedDatum.levelOrbit M (pairedLocus l p) ⊆ B.X r := fun h _ u =>
     let ⟨_, k, _⟩ := exists_admissible_locus_in_saturation a t l1 base_ad_cube_mul_vec h u
     hSubsetX2 k.1 ((L2 _ _).2 (no k.1)).1
   refine ⟨ζ, z, ?_, ?_, fun p hp => ⟨⟨⟨_, p, (L1 p hp).1, le_sup_right, rfl⟩, mem_orbit_hull ((L2 _ _).2 (no (L1 p hp).1)).1⟩, ?_⟩,
@@ -105,7 +105,7 @@ theorem transcendence_assembly (a : OptimalSubvarietyInputs) (x : LieAndAnalytic
     obtain ⟨s, hs⟩ := b.fin
     have hIndexFinite := ((x.idx B.D).1 M M0).2
     refine ((s.finite_toSet.prod ((Set.finite_range fun k : _ ⧸ (B.D.level2 M).subgroupOf (B.D.level2 1) => k.out.1).prod
-      (hFSpec.biUnion fun p _ => localSets p))).image fun k => MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction k.1⁻¹ k.2.1⁻¹ '' {z | IsAdmissibleExtension k.2.2 z})).subset ?_
+      (hFSpec.biUnion fun p _ => localSets p))).image fun k => MixedDatum.levelOrbit M (modularAction k.1⁻¹ k.2.1⁻¹ '' {z | IsAdmissibleExtension k.2.2 z})).subset ?_
     rintro _ ⟨-, l, q, h, sz, rfl⟩
     obtain ⟨γ, g1, δ, g2, k, k1_2, k2⟩ := gatherAt q (hSubsetX2 h ((L2 _ _).2 (no h)).1)
     obtain ⟨η, -, -, -, t2⟩ := (t g r B).1 γ g1 δ g2
@@ -116,6 +116,6 @@ theorem transcendence_assembly (a : OptimalSubvarietyInputs) (x : LieAndAnalytic
       (QuotientGroup.mk ⟨δ, LinearGroup.roundedWeight_le_scaled (one_dvd 3) g2⟩))
     refine ⟨(γ', _, l'), ⟨hGammaComp, ⟨QuotientGroup.mk ⟨δ, LinearGroup.roundedWeight_le_scaled (one_dvd 3) g2⟩, rfl⟩, Set.mem_biUnion k1_2 ((hNeighborhood k l' _ k2 (hEstimate13 N sz)).1 (all_statements_of_orthogonal_to_both h))⟩,
       .trans (congrArg _ ?_) (orbit_image_eq a (hSubsetX2 h) hGammaSizeBound hQuotientRel)⟩
-    rw [show {z | IsAdmissibleExtension l' z} = modularAction γ δ '' scheme_bound_of_auxiliary_inputs l q from hRightCondition ▸ Set.ext fun z => (((L2 _ _).1 (all_statements_of_orthogonal_to_both h)).2 z).symm, Set.image_image]
+    rw [show {z | IsAdmissibleExtension l' z} = modularAction γ δ '' pairedLocus l q from hRightCondition ▸ Set.ext fun z => (((L2 _ _).1 (all_statements_of_orthogonal_to_both h)).2 z).symm, Set.image_image]
     exact Set.image_congr fun z u => modular_action_comp a g1 (MixedShimura2.fixes_low_inv a.l hGammaPrimeComp) _ _ (hSubsetX2 h u)
 end MixedShimura3.ThetaConjugacy

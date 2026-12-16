@@ -30,13 +30,13 @@ theorem reduction_theory_bounds_holds : ReductionTheoryBounds := by
   · obtain ⟨P, hP⟩ := exists_reduced_basis_hodge_bound N D X hn hS hX Z y hT
     exact ⟨P, fun i => (hP i).trans (pow_le_pow_right₀ h1b (le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))⟩
   · intro γ hγ hGammaProp h3
-    have hHeightNonneg : 0 ≤ derivation_div_self_sub D y (act2 γ y) := hodge_pairing_self_nonneg D hT.1 _
+    have hHeightNonneg : 0 ≤ domainSeparation D y (act2 γ y) := hodge_pairing_self_nonneg D hT.1 _
     constructor
     · have h := displacement_lower_bound N D X hn hS hX M Z y hT γ hγ hGammaProp h3
       exact h.trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h1b (Nat.le_add_left _ _)) hHeightNonneg)
     · have h := level_le_displacement_bound N D X hn hS hX M Z y hT γ hγ hGammaProp
       refine h.trans ?_
-      have hOneLeOneAddDisplacement : (1 : ℝ) ≤ 1 + derivation_div_self_sub D y (act2 γ y) := by linarith
+      have hOneLeOneAddDisplacement : (1 : ℝ) ≤ 1 + domainSeparation D y (act2 γ y) := by linarith
       exact mul_le_mul (pow_le_pow_right₀ h1b (le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)))
         (pow_le_pow_right₀ hOneLeOneAddDisplacement (le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _))) (by positivity) (by positivity)
 end PureShimura2.hPowDiv2

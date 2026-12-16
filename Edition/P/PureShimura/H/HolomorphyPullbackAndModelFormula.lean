@@ -104,9 +104,9 @@ theorem model_dimension_formula (cn : ProjectiveThetaImageInvariance) (height_bo
   · have k := point_map_tensor_equivariant r (r'.2 x hx) base_point_mem_domain
     rw [z, mulVec_mulVec, e, one_mulVec, c, zero_mul, zero_mul, point_map_basepoint_one cn (r'.2 x hx)] at k
     exact zero_ne_one k
-  · have k : ∀ x y, derivation_div_self_sub D y x = -((x - y) ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ (x - y)) + 2 * ((ad D.L ℝ y *ᵥ x) ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ ad D.L ℝ y *ᵥ x) :=
+  · have k : ∀ x y, domainSeparation D y x = -((x - y) ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ (x - y)) + 2 * ((ad D.L ℝ y *ᵥ x) ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ ad D.L ℝ y *ᵥ x) :=
       fun x y => by
-      rw [show ad D.L ℝ y *ᵥ x = ad D.L ℝ y *ᵥ (x - y) by rw [mulVec_sub, ad_mulVec_self, sub_zero], killing_ad_mulVec_left, derivation_div_self_sub, hPolar, Datum2.twistedKillingForm, neg_mulVec,
+      rw [show ad D.L ℝ y *ᵥ x = ad D.L ℝ y *ᵥ (x - y) by rw [mulVec_sub, ad_mulVec_self, sub_zero], killing_ad_mulVec_left, domainSeparation, hPolar, Datum2.twistedKillingForm, neg_mulVec,
         ← mulVec_mulVec, add_mulVec, one_mulVec, smul_mulVec, sq, ← mulVec_mulVec, mulVec_add, mulVec_smul, dotProduct_neg,
         dotProduct_add, dotProduct_smul, smul_eq_mul]
       ring

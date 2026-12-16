@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
 open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
@@ -121,7 +121,7 @@ theorem commute_limit_of_commute (κ : ℚ_[l] →+* ℂ) {p : ℕ} {w W} (h : H
   have t : ∀ {A B : SquareMatrix n ℂ}, Commute A e → (∀ i j, B i j = A i j) → Commute B e := fun a b => Matrix.ext b ▸ a
   let V : Submodule ℚ_[l] (SquareMatrix n ℚ_[l]) := ⟨⟨⟨{A | Commute (A.map κ) e}, fun a b => t (a.add_left b) fun _ _ => map_add κ _ _⟩,
     t (.zero_left e) fun _ _ => map_zero κ⟩, fun c A a => t (a.smul_left (κ c)) fun _ _ => map_mul κ _ _⟩
-  refine V.closed_of_finiteDimensional.mem_of_tendsto (x := W) (b := atTop) (f := fun j => proj_mul_centralizer_eq_mul_proj (queryKey (w (3 * l ^ j)).1)) (tendsto_pi_nhds.2 fun a =>
+  refine V.closed_of_finiteDimensional.mem_of_tendsto (x := W) (b := atTop) (f := fun j => toPadicSquareMatrix (queryKey (w (3 * l ^ j)).1)) (tendsto_pi_nhds.2 fun a =>
     tendsto_pi_nhds.2 fun b => tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ => norm_nonneg _) (fun j => ?_)
       (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) (Padic.norm_p_lt_one (p := l))))) (.of_forall fun j => t (c _ (o j)) fun _ _ => map_ratCast κ _)
   simpa [norm_sub_rev] using (h _ (o j) a b).trans (padic_norm_natCast_anti_dvd (dvd_mul_left _ _))
@@ -142,8 +142,8 @@ open hEAux7.exponentialTransportMatrix (inj normalize_permutation_endpoints comp
 open GeometricPointStabilizers.R (semisimple_commutantSpan exists_transfer_level)
 section
 variable {D : Datum2} {U 𝔱 : RationalSubspace D.n} {y x : Vec2 D.n ℝ}
-theorem idealizer_antitone_of_le (minLie : F.MinimalLieDomainProperties) (t : D.IsMinimalLie U y) (u : U ≤ D.partner y) : left_combined_of_linear_input D.L (D.partner y) ≤ left_combined_of_linear_input D.L U := fun a p => by
-  have b : D.partner y ≤ left_combined_of_linear_input D.L U := sInf_le ⟨fun x p x' q => mem_normalizer_iff4.2 fun b r => by
+theorem idealizer_antitone_of_le (minLie : F.MinimalLieDomainProperties) (t : D.IsMinimalLie U y) (u : U ≤ D.partner y) : lieNormalizer D.L (D.partner y) ≤ lieNormalizer D.L U := fun a p => by
+  have b : D.partner y ≤ lieNormalizer D.L U := sInf_le ⟨fun x p x' q => mem_normalizer_iff4.2 fun b r => by
     rw [ad_bracket_eq_commutator, sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
     exact sub_mem (mem_normalizer_iff4.1 p _ (mem_normalizer_iff4.1 q b r)) (mem_normalizer_iff4.1 q _ (mem_normalizer_iff4.1 p b r)), mem_real_span_iff_rho_add_central.2 fun φ => mem_normalizer_iff4.2
       ((GeometricPointStabilizers.R.compat_iff.1 t.1).2.2 φ)⟩
@@ -238,12 +238,12 @@ theorem outputMatrix {S : Scheme2} (lv : F.CanonicalHeights2) (minLie : F.Minima
       (cp 3 hFrame.ne).mul_left ((cp l lp).pow_left j)⟩) hCommute
     have hm := isHom_intMatrixToReal u.κ kw.1.2
     have un : IsUnit (W.map u.κ) := kw.1.1.map u.κ.mapMatrix
-    have n0 : ∀ {V}, left_combined_of_linear_input D.L (D.partner y) ≤ left_combined_of_linear_input D.L V → u.κ ∘ A ∈ left_combined_of_linear_input D.L (degreeBlock V) := fun h => mem_normalizer_complexify_iff.2 (Submodule.span_mono (Set.image_mono h)
+    have n0 : ∀ {V}, lieNormalizer D.L (D.partner y) ≤ lieNormalizer D.L V → u.κ ∘ A ∈ lieNormalizer D.L (degreeBlock V) := fun h => mem_normalizer_complexify_iff.2 (Submodule.span_mono (Set.image_mono h)
       (mem_normalizer_complexify_iff.1 (mem_normalizer_iff4.2 (ad_map_ringHom u.κ A ▸ mulVec_mem_of_mem_adjoin2 (restrictedStabilizer (matchesActivity_rho R mk) (hAux D _ y γ _ mk (admissible_minimal_subspace htU.1.1)) u.κ) (map_mem_adjoin u.κ (hLog.2 A a1).1)))))
     have hIntertwine : ∀ a ∈ degreeBlock U, ad D'.L ℂ (u.κ ∘ A') *ᵥ hMem8 β *ᵥ a = hMem8 β *ᵥ ad D.L ℂ (u.κ ∘ A) *ᵥ a :=
       (span_le_of_real_mem (S := ((ad D'.L ℂ _).mulVecLin ∘ₗ (hMem8 β).mulVecLin).eqLocus ((hMem8 β).mulVecLin ∘ₗ (ad D.L ℂ _).mulVecLin))).2 fun a h => by
-        have := congrArg (u.κ ∘ ·) (a3 (mul_le_shifted_ack_pow β) (indexMap2 a) fun j => (congrArg (_ *ᵥ ·) (hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).symm.trans (H l j a h))
-        simp only [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, ad_map_ringHom, embed_comp_ratVec, show (mul_le_shifted_ack_pow β).map u.κ = hMem8 β from Matrix.ext fun _ _ => map_ratCast u.κ _] at this
+        have := congrArg (u.κ ∘ ·) (a3 (toPadicMatrix β) (indexMap2 a) fun j => (congrArg (_ *ᵥ ·) (hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).symm.trans (H l j a h))
+        simp only [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, ad_map_ringHom, embed_comp_ratVec, show (toPadicMatrix β).map u.κ = hMem8 β from Matrix.ext fun _ _ => map_ratCast u.κ _] at this
         exact this
     have hKerMap : ∀ z, ad D.L ℂ (u.κ ∘ A) *ᵥ z = 0 → ad D'.L ℂ (u.κ ∘ A') *ᵥ ψ *ᵥ z = 0 := fun z h0 => by
       obtain ⟨a, h, q : e *ᵥ a = e *ᵥ z⟩ := hAeExtra.ge ⟨z, rfl⟩

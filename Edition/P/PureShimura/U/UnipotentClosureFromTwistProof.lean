@@ -15,12 +15,12 @@ open Matrix Polynomial PureShimura2.L
 open Lie (monoElt isAutomorphismMatrix)
 open NormedSpace (exp)
 
-theorem frameEquations {n : ℕ} (U : RationalSubspace n) : ∃ M : SquareMatrix n ℚ, ∀ z, z ∈ Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) ↔ criterion_of_coordinate_denominators M *ᵥ z = 0 := by
+theorem frameEquations {n : ℕ} (U : RationalSubspace n) : ∃ M : SquareMatrix n ℚ, ∀ z, z ∈ Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) ↔ ratMatrixToComplex M *ᵥ z = 0 := by
   obtain ⟨f, e⟩ := U.subtype.exists_leftInverse_of_injective U.ker_subtype
   obtain ⟨M, h⟩ : ∃ M : SquareMatrix n ℚ, ∀ x, x ∈ U ↔ M *ᵥ x = 0 := ⟨LinearMap.toMatrix' (.id - U.subtype ∘ₗ f), fun x => by
     rw [LinearMap.toMatrix'_mulVec, LinearMap.sub_apply, sub_eq_zero]
     exact ⟨fun m => (congrArg Subtype.val (LinearMap.congr_fun e ⟨x, m⟩)).symm, fun m => Set.mem_of_eq_of_mem m (f x).2⟩⟩
-  refine ⟨M, fun z => ⟨fun m => (Submodule.span_le (p := LinearMap.ker (criterion_of_coordinate_denominators M).mulVecLin)).2 ?_ m, fun m => Submodule.span_mono ?_
+  refine ⟨M, fun z => ⟨fun m => (Submodule.span_le (p := LinearMap.ker (ratMatrixToComplex M).mulVecLin)).2 ?_ m, fun m => Submodule.span_mono ?_
     (mem_span_iff_functionals.2 fun φ => (h _).2 (funext fun i => by
       simpa [mulVec, dotProduct, ← Rat.smul_def] using congrArg φ (congrFun m i)))⟩⟩
   · rintro _ ⟨y, m, rfl⟩
@@ -57,8 +57,8 @@ theorem frobeniusVanishing_proof : unipotentClosureFromTwist := fun S ht D y k h
   let g' : SquareMatrix D.n (MvPolynomial (Fin n × Fin D.n ⊕ Fin D.n × Fin D.n) ℂ) := of fun p q => .X (.inr (p, q))
   have c : ∀ ψ : MvPolynomial _ ℂ →+* ℂ, ψ.mapMatrix (g * g') = ψ.mapMatrix 1 → ∀ (M : SquareMatrix D.n ℂ) (A : SquareMatrix D.n ℚ)
       (Q : AdicBranch.ArithmeticCompatibleForms D.n ℂ), ψ (Q.aeval fun i : _ × _ => (g * M.map MvPolynomial.C * g' *
-        (criterion_of_coordinate_denominators A).map MvPolynomial.C : SquareMatrix D.n _) i.1 i.2) = evalEntries (Q.map (ψ.comp MvPolynomial.C)) (ψ.mapMatrix g * M.map (ψ.comp MvPolynomial.C) *
-          (ψ.mapMatrix g)⁻¹ * criterion_of_coordinate_denominators A) := fun ψ u M A Q => by
+        (ratMatrixToComplex A).map MvPolynomial.C : SquareMatrix D.n _) i.1 i.2) = evalEntries (Q.map (ψ.comp MvPolynomial.C)) (ψ.mapMatrix g * M.map (ψ.comp MvPolynomial.C) *
+          (ψ.mapMatrix g)⁻¹ * ratMatrixToComplex A) := fun ψ u M A Q => by
     rw [map_mul, map_one] at u
     have k : ∀ M : SquareMatrix D.n ℂ, M.map (ψ.comp MvPolynomial.C) = ψ.mapMatrix (M.map MvPolynomial.C) := fun _ => rfl
     rw [inv_eq_right_inv u, evalEntries, MvPolynomial.eval_map, MvPolynomial.map_aeval, coe_eval₂Hom, MvPolynomial.algebraMap_eq, k,
@@ -82,7 +82,7 @@ theorem frobeniusVanishing_proof : unipotentClosureFromTwist := fun S ht D y k h
       simpa only [map_pow, a, map_zero, Function.comp_def, x1] using (z i).2)
     rwa [map_pow, a, map_zero] at this
   have q : ∀ (χ : ℂ →+* ℂ) (g : SquareMatrix D.n ℂ), (Q.aeval fun i : _ × _ => ∑ r, .X (i.1, r) * .C (A r i.2 : ℂ) : AdicBranch.ArithmeticCompatibleForms D.n ℂ).eval₂ χ
-      (fun i => g i.1 i.2) = Q.eval₂ χ fun i => (g * criterion_of_coordinate_denominators A) i.1 i.2 := fun χ g => by
+      (fun i => g i.1 i.2) = Q.eval₂ χ fun i => (g * ratMatrixToComplex A) i.1 i.2 := fun χ g => by
     rw [← coe_eval₂Hom, MvPolynomial.map_aeval, coe_eval₂Hom, MvPolynomial.algebraMap_eq, eval₂Hom_comp_C]
     congr 1
     exact funext fun i => by simp [Matrix.mul_apply]

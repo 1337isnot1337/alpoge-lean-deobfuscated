@@ -25,15 +25,15 @@ theorem mapVector_const_eq_map_smul_one (q : R) (U : M.Sub Unit) : U.mapVector (
   simp
 theorem mapVector_one (U : M.Sub Unit) : U.mapVector (fun _ : Unit => 1) = U := by rw [mapVector_const_eq_map_smul_one, one_smul, map_one2]
 theorem span_bool_eq_sup (v : Matrix ρ Bool R) (U : Bool → M.Sub Unit) :
-    span_bounded_elements_eq_top v U = (U false).mapVector (fun j => v j false) ⊔ (U true).mapVector fun j => v j true := by
-  simp only [span_bounded_elements_eq_top, Fintype.univ_bool, Finset.sup_insert, Finset.sup_singleton, sup_comm]
-theorem span_one_unit (U : M.Sub Unit) : span_bounded_elements_eq_top (1 : Matrix Unit Unit R) (fun _ => U) = U := by
-  simpa [span_bounded_elements_eq_top] using mapVector_one U
+    columnImageSpan v U = (U false).mapVector (fun j => v j false) ⊔ (U true).mapVector fun j => v j true := by
+  simp only [columnImageSpan, Fintype.univ_bool, Finset.sup_insert, Finset.sup_singleton, sup_comm]
+theorem span_one_unit (U : M.Sub Unit) : columnImageSpan (1 : Matrix Unit Unit R) (fun _ => U) = U := by
+  simpa [columnImageSpan] using mapVector_one U
 theorem columnSpan_fromCols (v : Matrix ρ κ R) (v' : Matrix ρ κ' R) (U : κ → M.Sub Unit) (U' : κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (fromCols v v') (Sum.elim U U') = span_bounded_elements_eq_top v U ⊔ span_bounded_elements_eq_top v' U' := by
-  rw [span_bounded_elements_eq_top, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
+    columnImageSpan (fromCols v v') (Sum.elim U U') = columnImageSpan v U ⊔ columnImageSpan v' U' := by
+  rw [columnImageSpan, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
-theorem span_one_eq_pow [DecidableEq ρ] (U : M.Sub Unit) : span_bounded_elements_eq_top (1 : Matrix ρ ρ R) (fun _ => U) = U.pow ρ := by
+theorem span_one_eq_pow [DecidableEq ρ] (U : M.Sub Unit) : columnImageSpan (1 : Matrix ρ ρ R) (fun _ => U) = U.pow ρ := by
   refine le_antisymm (Finset.sup_le fun i _ => ?_) fun x hx => ?_
   · intro x hx
     obtain ⟨w, hw, rfl⟩ := mem_vectorImage.1 hx

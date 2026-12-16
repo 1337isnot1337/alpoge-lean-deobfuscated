@@ -49,7 +49,7 @@ private theorem action_neg4 (hL2 : GramDeterminantBounds) (γ : SubFamily g) {τ
 
 private theorem saturation_saturation_sub2 (hL2 : GramDeterminantBounds) {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hl : GradingRep g M 𝒯)
     {Γ : Subgroup (SubFamily g)} (hΓ : Over Γ M) {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) :
-    relfinrank_bounds_of_orbit_card Γ (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) D) = relfinrank_bounds_of_orbit_card Γ D := by
+    orbitSet Γ (orbitSet (diagonal_equalizer_stable g M) D) = orbitSet Γ D := by
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hl
   have h2 : (M : ℤ) ∣ ((2 * M : ℕ) : ℤ) := ⟨2, by push_cast; ring⟩
   ext τ
@@ -73,7 +73,7 @@ private theorem saturation_saturation_sub2 (hL2 : GramDeterminantBounds) {M : �
     exact ⟨γ, hγ, τ', ⟨1, (diagonal_equalizer_stable g M).one_mem, τ', hτ', (action_one5 hL2 τ').symm⟩, rfl⟩
 
 private theorem finite_orbit_images (hL2 : GramDeterminantBounds) {M : ℕ} (hst : (diagonal_equalizer_stable g M).FiniteIndex)
-    (hinv : ∀ W, Closed2 (thetaForms M) W → relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W = W) (Γ : Subgroup (SubFamily g))
+    (hinv : ∀ W, Closed2 (thetaForms M) W → orbitSet (diagonal_equalizer_stable g M) W = W) (Γ : Subgroup (SubFamily g))
     {W : Set (CoordinateFamily g)} (hW : Closed2 (thetaForms M) W) :
     {Y | ∃ γ ∈ Γ, Y = (fun τ => act2 γ.1 τ) '' W}.Finite := by
   have hWs : W ⊆ siegelProof g := by
@@ -105,7 +105,7 @@ private theorem heightLeftTail_iff_exists_saturation2 (hL2 : GramDeterminantBoun
   have hdom : ∀ 𝔥 : Lie g, domain2 𝔥 ⊆ siegelProof g := fun _ _ h => h.1
   constructor
   · rintro ⟨𝔥, hNonzero, rfl⟩
-    exact ⟨relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥), ⟨𝔥, hNonzero, rfl⟩, (saturation_saturation_sub2 hL2 hl hΓ (hdom 𝔥)).symm⟩
+    exact ⟨orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥), ⟨𝔥, hNonzero, rfl⟩, (saturation_saturation_sub2 hL2 hl hΓ (hdom 𝔥)).symm⟩
   · rintro ⟨_, ⟨𝔥, hNonzero, rfl⟩, rfl⟩
     exact ⟨𝔥, hNonzero, saturation_saturation_sub2 hL2 hl hΓ (hdom 𝔥)⟩
 
@@ -131,17 +131,17 @@ theorem Siegel2.AnalyticInputs2.finiteness_transfer_to_modular_forms : Siegel2.c
     obtain ⟨hAdmissible53, hws, -⟩ := (hLBoundAux g τ).2.2.2 hτ
     have h := hsub _ (hThetaAux11 ⊥ τ hAdmissible53).1
     rw [hws] at h
-    have e : {τ' | ∃ γ ∈ Γ, τ' = act2 γ.1 τ} = relfinrank_bounds_of_orbit_card Γ (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) {τ}) := by
+    have e : {τ' | ∃ γ ∈ Γ, τ' = act2 γ.1 τ} = orbitSet Γ (orbitSet (diagonal_equalizer_stable g M) {τ}) := by
       rw [saturation_saturation_sub2 hL2 hl hΓ (Set.singleton_subset_iff.2 hτ)]
       ext x
-      simp [relfinrank_bounds_of_orbit_card]
+      simp [orbitSet]
     rw [e]
     exact h
   · obtain ⟨τ₀, hTauZero⟩ := (hLBound g).2.2.2
     obtain ⟨-, -, 𝔰, hadm, hdom, hSchemeSpec⟩ := (hLBoundAux g τ₀).2.2.2 hTauZero
     obtain ⟨hAdmissible53, hAdmissible15, -⟩ := (hLBoundAux g τ₀).2.1 𝔰 hadm
     obtain ⟨hRankWitness, hdim⟩ := hThetaAux11 𝔰 τ₀ hAdmissible53
-    have hRelfinrankEq : relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔰 τ₀) = siegelProof g := by
+    have hRelfinrankEq : orbitSet (diagonal_equalizer_stable g M) (lieLocus 𝔰 τ₀) = siegelProof g := by
       rw [← hAdmissible15, hdom]
       ext τ
       constructor

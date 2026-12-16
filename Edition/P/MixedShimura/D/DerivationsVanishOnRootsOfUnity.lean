@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Siegel2
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords)
 open MvPolynomial (X aeval rename)
 
 theorem derivation_root_of_unity_eq_zero2 {𝒰 : Ultrafilter ℕ} (δ : Derivation ℤ (Germ (𝒰 : Filter ℕ) ℂ) (Germ (𝒰 : Filter ℕ) ℂ)) {ζ : ℂ} {n : ℕ}
@@ -50,19 +50,19 @@ theorem final_statement_of_inputs3 (routing_lower_bound : GramDeterminantBounds)
   have hEventuallyNonzero : ∀ᶠ m in (𝒰 : Filter ℕ), ∀ k, MixedShimura2.co M (T m) k ≠ 0 → ∀ᶠ m' in (𝒰 : Filter ℕ), MixedShimura2.co M (T m') k ≠ 0 :=
     eventually_all.2 fun k => (𝒰.em fun m => MixedShimura2.co M (T m) k ≠ 0).elim (fun h => .of_forall fun _ _ => h)
       fun h => h.mono fun _ a a' => absurd a' a
-  filter_upwards [hc₀, hEventuallyNonzero, eventually_exists_analytic_arc (δ := δ) c0 (fun m (o : Option (PreservesUpper g r M × PreservesUpper g r M)) => o.elim (Special2.seq2 M) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M (T m))))
+  filter_upwards [hc₀, hEventuallyNonzero, eventually_exists_analytic_arc (δ := δ) c0 (fun m (o : Option (PreservesUpper g r M × PreservesUpper g r M)) => o.elim (Special2.seq2 M) (coordinateRatio (MixedShimura2.co M (T m))))
     (fun m o => o.elim 0 (hTAux m)) {none} (by rintro (_ | j); exacts [hz, h1 j]) (by rintro _ rfl m; rfl)]
     with m n0 pm ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux, hDeriv18, hEventually26, hAgree7⟩
-  have hSymChart : sym (projective_chart_result_of_embedding (T m)) = T m := IsKeyConsistent.sym_of_isSymm (hT m).1
-  have v0 : projective_chart_result_of_embedding (T m) ∈ {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} := show sym _ ∈ siegelBlockMatrices g r by rw [hSymChart]; exact hT m
+  have hSymChart : sym (upperTriangularCoords (T m)) = T m := IsKeyConsistent.sym_of_isSymm (hT m).1
+  have v0 : upperTriangularCoords (T m) ∈ {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} := show sym _ ∈ siegelBlockMatrices g r by rw [hSymChart]; exact hT m
   let y : ℂ → PreservesUpper g r M → ℂ := fun s k => x s (some (k, (none, c₀)))
   have xa := analyticAt_pi_iff.1 x1
   have hYAnalytic : AnalyticAt ℂ y 0 := analyticAt_pi_iff.2 fun k => xa _
   have hYZeroCoords : ∀ k, y 0 k = MixedShimura2.co M (T m) k / MixedShimura2.co M (T m) (none, c₀) := fun k => congrFun scaled_C_zero_add_beta_le_C_zero_aux _
-  have on : UniformizationLift.IsChartPreimage {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} (fun v => MixedShimura2.co M (sym v)) (none, c₀) (projective_chart_result_of_embedding (T m)) (y 0) :=
+  have on : UniformizationLift.IsChartPreimage {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} (fun v => MixedShimura2.co M (sym v)) (none, c₀) (upperTriangularCoords (T m)) (y 0) :=
     ⟨v0, by simpa only [hSymChart] using n0, funext fun k => by simp only [F.embed2, hSymChart, hYZeroCoords]⟩
   obtain ⟨ψ, hFirstThetaCoord, hSecondThetaCoord, hThetaPairCoords⟩ := U.lift ci hAuxInput12 on
-  have hPsiYZero : ψ (y 0) = projective_chart_result_of_embedding (T m) := on.2.2 ▸ hSecondThetaCoord.self_of_nhds
+  have hPsiYZero : ψ (y 0) = upperTriangularCoords (T m) := on.2.2 ▸ hSecondThetaCoord.self_of_nhds
   have ne : ∀ k, MixedShimura2.co M (T m) k ≠ 0 → ∀ᶠ s in 𝓝 0, y s k ≠ 0 := fun k hk =>
     (xa _).continuousAt.eventually_ne ((hYZeroCoords k).trans_ne (div_ne_zero hk n0))
   have off : ∀ᶠ s in 𝓝 0, IsAdapted 𝒯 (y s) := by
@@ -85,16 +85,16 @@ theorem final_statement_of_inputs3 (routing_lower_bound : GramDeterminantBounds)
       cases o
       exacts [(mulVec_eq_zero_of_det_ne_zero none rfl).symm, rfl]) s1
     have := IsKeyConsistent.sym_of_isSymm t1.1
-    exact hFrame6 ⟨projective_chart_result_of_embedding τ, show sym _ ∈ siegelBlockMatrices g r by rwa [this], by simpa only [this] using t2,
+    exact hFrame6 ⟨upperTriangularCoords τ, show sym _ ∈ siegelBlockMatrices g r by rwa [this], by simpa only [this] using t2,
       funext fun k => by simpa only [F.embed2, this] using congrFun hTauCoords k⟩
   obtain ⟨w, hw⟩ : ∃ w, HasDerivAt (fun s => ψ (y s)) w 0 := ⟨_, (hFirstThetaCoord.comp hYAnalytic).differentiableAt.hasDerivAt⟩
-  have ln : HasDerivAt (fun s : ℂ => projective_chart_result_of_embedding (T m) + s • w) w 0 := by
-    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const w).const_add (projective_chart_result_of_embedding (T m))
-  have sl : ∀ s : ℂ, sym (projective_chart_result_of_embedding (T m) + s • w) = T m + s • sym w := fun s =>
+  have ln : HasDerivAt (fun s : ℂ => upperTriangularCoords (T m) + s • w) w 0 := by
+    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const w).const_add (upperTriangularCoords (T m))
+  have sl : ∀ s : ℂ, sym (upperTriangularCoords (T m) + s • w) = T m + s • sym w := fun s =>
     ((IsKeyConsistent.symmetrizeMap _).map_add _ _).trans (congrArg₂ (· + ·) hSymChart ((IsKeyConsistent.symmetrizeMap _).map_smul _ _))
   have hCoordAnalytic := analyticAt_pi_iff.1 (U.hAnalytic2 _ v0)
   have main : ∀ j : PreservesUpper g r M × PreservesUpper g r M, MixedShimura2.co M (T m) j.2 ≠ 0 →
-      HasDerivAt (fun s : ℂ => mem_roots_map_of_eval_eq_zero (MixedShimura2.co M (T m + s • sym w)) j) (hTAux m j) 0 := fun j hj => by
+      HasDerivAt (fun s : ℂ => coordinateRatio (MixedShimura2.co M (T m + s • sym w)) j) (hTAux m j) 0 := fun j hj => by
     have a1 := ((hCoordAnalytic j.1).fun_div (hCoordAnalytic j.2) (by simpa only [hSymChart] using hj)).differentiableAt.hasFDerivAt
     have a2 := a1.comp_hasDerivAt_of_eq 0 hw hPsiYZero.symm
     have a3 := a1.comp_hasDerivAt_of_eq 0 ln (by simp)
@@ -104,7 +104,7 @@ theorem final_statement_of_inputs3 (routing_lower_bound : GramDeterminantBounds)
       exact a3
     filter_upwards [hEventuallyChart, ne _ hj, hAgree7 (X (some j) * X (some (j.2, (none, c₀))) - X (some (j.1, (none, c₀))))
       ((pm _ hj).mono fun m' hm' => by
-        simp only [map_sub, map_mul, MvPolynomial.aeval_X, Option.elim, mem_roots_map_of_eval_eq_zero]
+        simp only [map_sub, map_mul, MvPolynomial.aeval_X, Option.elim, coordinateRatio]
         rw [div_mul_div_cancel₀ hm', sub_self])] with s s1 s2 mulVec_eq_zero_of_det_ne_zero
     simp only [map_sub, map_mul, MvPolynomial.aeval_X] at mulVec_eq_zero_of_det_ne_zero
     show _ = MixedShimura2.co M (sym (ψ (y s))) j.1 / MixedShimura2.co M (sym (ψ (y s))) j.2
@@ -114,7 +114,7 @@ theorem final_statement_of_inputs3 (routing_lower_bound : GramDeterminantBounds)
   refine ⟨sym w, sym_is_symm2 w, ?_, main⟩
   have d0 := (hCoordAnalytic (none, c₀)).differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 ln (by simp)
   simp only [Function.comp_def, sl] at d0
-  generalize fderiv ℂ (fun v => MixedShimura2.co M (sym v) (none, c₀)) (projective_chart_result_of_embedding (T m)) w = D at d0
+  generalize fderiv ℂ (fun v => MixedShimura2.co M (sym v) (none, c₀)) (upperTriangularCoords (T m)) w = D at d0
   refine hActivity.base.theta_tangent_eq_zero_of_proportional (tau2 (T m)) (hT m).2 _ (D / MixedShimura2.co M (T m) (none, c₀)) ((sym_is_symm2 w).submatrix _) fun i => ?_
   have a1 := (main ((none, i), (none, c₀)) n0).fun_mul d0
   rw [h2, zero_mul, zero_add, zero_smul, add_zero] at a1
@@ -123,7 +123,7 @@ theorem final_statement_of_inputs3 (routing_lower_bound : GramDeterminantBounds)
   filter_upwards [ln.continuousAt.eventually_mem (U.op.mem_nhds (by simpa using v0)),
     d0.continuousAt.eventually_ne (by simpa using n0)] with s s1 s2
   have mulVec_eq_zero_of_det_ne_zero : T m + s • sym w ∈ siegelBlockMatrices g r := sl s ▸ s1
-  rw [mem_roots_map_of_eval_eq_zero, div_mul_cancel₀ _ s2, (((b1 g r).1 _ mulVec_eq_zero_of_det_ne_zero).2.2.2 M (none, i)).2]
+  rw [coordinateRatio, div_mul_cancel₀ _ s2, (((b1 g r).1 _ mulVec_eq_zero_of_det_ne_zero).2.2.2 M (none, i)).2]
   rfl
 
 end MixedShimura2.Special2

@@ -77,8 +77,8 @@ theorem termModel.conj_root_vector_eq_smul (hWeightNe2 : H.wt o ≠ 0) (σ) : �
   exact ⟨i, _, v, by rw [← u, (m.sj σ).mapVector v ((m.sj σ).weight_ne_zero_of_entry v hWeightNe2), mulVec_smul]⟩
 include a
 theorem mulVec_mem_trace_of_mem_cartan {h} (u : h ∈ zeroWeightSpace H) : P *ᵥ h ∈ T p := mem_trace_space_of_orth_conj a fun σ => by
-  have : S σ (permutationTags D.y₀) ∈ degreeBlock 𝔱 := degreeBlock_le_iff2 (V := (degreeBlock 𝔱).comap (S σ)).2 (fun v w => show S σ (LT.A.criterion_of_coordinate_denominators v) ∈ degreeBlock 𝔱 by
-    rw [show S σ (LT.A.criterion_of_coordinate_denominators v) = LT.A.criterion_of_coordinate_denominators v from funext fun i => map_ratCast σ _]; exact cast_mem_complexSpan_iff.2 w) (ofReal_mem_rationalSpan_iff.2 m.hundred_le_lam.1.2.2)
+  have : S σ (permutationTags D.y₀) ∈ degreeBlock 𝔱 := degreeBlock_le_iff2 (V := (degreeBlock 𝔱).comap (S σ)).2 (fun v w => show S σ (LT.A.ratVecToComplex v) ∈ degreeBlock 𝔱 by
+    rw [show S σ (LT.A.ratVecToComplex v) = LT.A.ratVecToComplex v from funext fun i => map_ratCast σ _]; exact cast_mem_complexSpan_iff.2 w) (ofReal_mem_rationalSpan_iff.2 m.hundred_le_lam.1.2.2)
   rw [← m.one_le_I_two (S σ _)] at this ⊢
   rw [← m.realization, cartan_bracket_eq_zero m.σ ((m.isActiveSlot _).1 this) u, mulVec_zero]
 theorem inv_mulVec_mem_cartan {t} (u : t ∈ T p) : P⁻¹ *ᵥ t ∈ zeroWeightSpace H :=

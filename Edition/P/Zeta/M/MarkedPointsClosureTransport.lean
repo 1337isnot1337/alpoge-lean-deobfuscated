@@ -28,8 +28,8 @@ theorem pairDegree_map_closure (f g : (ZMod p)[X]) :
   simp only [pairDegree, Polynomial.natDegree_map]
 
 theorem projective_ratio_map (a b : ZMod p) :
-    ratio_const_of_sq_eq (algebraMap (ZMod p) (PrimeFieldClosure p) a) (algebraMap (ZMod p) (PrimeFieldClosure p) b) = embed2 (K := PrimeFieldClosure p) p (ratio_const_of_sq_eq a b) := by
-  unfold ratio_const_of_sq_eq
+    projectiveRatio (algebraMap (ZMod p) (PrimeFieldClosure p) a) (algebraMap (ZMod p) (PrimeFieldClosure p) b) = embed2 (K := PrimeFieldClosure p) p (projectiveRatio a b) := by
+  unfold projectiveRatio
   by_cases ha : a = 0
   · simp [ha, embed2]
   · have ha' : algebraMap (ZMod p) (PrimeFieldClosure p) a ≠ 0 := (_root_.map_ne_zero _).mpr ha
@@ -98,8 +98,8 @@ theorem pairDegree_one_X : pairDegree (1 : k[X]) X = 1 := by
 
 theorem projectivePairEval_one_X (x : OnePoint k) : projectivePairEval (1 : k[X]) X x = x := by
   cases x with
-  | infty => simp [projectivePairEval, pairDegree_one_X, ratio_const_of_sq_eq, Polynomial.coeff_one]
-  | coe v => simp [projectivePairEval, ratio_const_of_sq_eq]
+  | infty => simp [projectivePairEval, pairDegree_one_X, projectiveRatio, Polynomial.coeff_one]
+  | coe v => simp [projectivePairEval, projectiveRatio]
 
 theorem vanishingOrder_target_one_X (x : OnePoint k) : projectiveVanishingOrder x 1 (targetPolynomial x (1 : k[X]) X) = 1 := by
   cases x with

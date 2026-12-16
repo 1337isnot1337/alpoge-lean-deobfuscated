@@ -12,11 +12,11 @@ namespace PureShimura2.LatticeModel
 open Matrix Datum2
 open Transfer4 (RulePiece logT Eqv queryKey Lower2 coordWeight)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p n : ℕ}
-theorem rat_cast_int_matrix_mulVec (α β : SquareMatrix n ℚ) : normProduct.criterion_of_coordinate_denominators (α * β) = normProduct.criterion_of_coordinate_denominators α * normProduct.criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
-theorem rat_cast_single_one : normProduct.criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
+theorem rat_cast_int_matrix_mulVec (α β : SquareMatrix n ℚ) : normProduct.ratMatrixToComplex (α * β) = normProduct.ratMatrixToComplex α * normProduct.ratMatrixToComplex β := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem rat_cast_single_one : normProduct.ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
 theorem complexify_natCast_smul (k : ℕ) (α : SquareMatrix n ℚ) : auxWidth p ((k : ℚ) • α) = (k : HasBoundedProjectiveCoords p) • auxWidth p α := by
   rw [Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul]
-  exact map_nsmul (paired_bounds_of_height_and_growth p).mapMatrix k α
+  exact map_nsmul (diagonalRatCastHom p).mapMatrix k α
 theorem boundedOne_iff_forall_prime {a : SquareMatrix n (HasBoundedProjectiveCoords p)} : congruentModAwayFromP 1 a 0 ↔ ∀ q, densityProperty q 1 a := by simp [congruentMod_iff_entry_bounds]
 theorem ad_combinedOffset (t : Vec2 D.n ℚ) : ad D.L (HasBoundedProjectiveCoords p) (alpha_coroot p t) = auxWidth p (ad D.L ℚ t) := Matrix.ext fun i j => funext fun q => by
   simp [ad, alpha_coroot, auxWidth, Matrix.sum_apply]
@@ -25,9 +25,9 @@ theorem commute_of_fixes_offset {t : Vec2 D.n ℚ} {θ : SquareMatrix D.n ℚ} (
   induction h using Algebra.adjoin_induction with
   | mem z hz => rw [Set.mem_singleton_iff.1 hz, ← ad_combinedOffset, a.2, f]
   | algebraMap r =>
-    rw [show auxWidth p (algebraMap ℚ (SquareMatrix D.n ℚ) r) = scalar _ (paired_bounds_of_height_and_growth p r) from diagonal_map (map_zero (paired_bounds_of_height_and_growth p))]
+    rw [show auxWidth p (algebraMap ℚ (SquareMatrix D.n ℚ) r) = scalar _ (diagonalRatCastHom p r) from diagonal_map (map_zero (diagonalRatCastHom p))]
     exact (scalar_commute _ (fun _ => Commute.all _ _) g).symm
-  | add x y _ _ hx hy => rw [show auxWidth p (x + y) = auxWidth p x + auxWidth p y from map_add (paired_bounds_of_height_and_growth p).mapMatrix x y, mul_add, add_mul, hx, hy]
+  | add x y _ _ hx hy => rw [show auxWidth p (x + y) = auxWidth p x + auxWidth p y from map_add (diagonalRatCastHom p).mapMatrix x y, mul_add, add_mul, hx, hy]
   | mul x y _ _ hx hy => rw [adelic_map_mul, ← Matrix.mul_assoc, hx, Matrix.mul_assoc, hy, Matrix.mul_assoc]
 theorem translate_eq_self_of_fixes_span {U : RationalSubspace D.n} {θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} (hy : y ∈ project2 U) (h : ∀ a ∈ U, θ *ᵥ a = a) : normProduct.translateWitt θ y = y := by
   refine LinearMap.eqOn_span (f := (θ.map (Rat.cast : ℚ → ℝ)).mulVecLin) (g := LinearMap.id) ?_ hy
@@ -117,7 +117,7 @@ theorem integral_of_monic_relation (hη : scaledPowersIntegral N η) : IsIntegra
 omit ha hd down2 in
 theorem minpoly_degree_le_rational (q : PrimesAwayFromP p) : (minpoly ℚ_[q.1.1] (η.map (· q))).natDegree ≤ (minpoly ℚ δ).natDegree := by
   let φ : SquareMatrix n ℚ →+* SquareMatrix n ℚ_[q.1.1] := (Pi.evalRingHom (fun q : PrimesAwayFromP p => ℚ_[q.1.1]) q).mapMatrix.comp
-    ((powAct (mul_eq_one_comm.1 e) e).comp (paired_bounds_of_height_and_growth p).mapMatrix)
+    ((powAct (mul_eq_one_comm.1 e) e).comp (diagonalRatCastHom p).mapMatrix)
   have h1 : φ.toRatAlgHom δ = η.map (· q) := congrArg (·.map (· q)) (show a' * auxWidth p δ * a = η by
     rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, mul_eq_one_comm.1 e, Matrix.one_mul])
   have m := minpoly.monic (Matrix.isIntegral δ)
@@ -131,8 +131,8 @@ variable [Fact p.Prime] {e : Environment D C p}
 theorem IntegralChangeOfBasis.eventual_base_mem {P : CoordinateFamily e} {y a E} (h : IntegralChangeOfBasis P ⟨y, a, E⟩) (E' : EnvironmentMatrix e) : IntegralChangeOfBasis P ⟨y, a, E'⟩ := by
   obtain ⟨P', Q', a1, ⟨d, c, α, hk, e1, e2, -⟩, a2⟩ := h
   obtain ⟨-, -, β, -, e3, -⟩ := id hk
-  exact ⟨P', ⟨Q'.y, Q'.a, E' * normProduct.criterion_of_coordinate_denominators β⟩, a1, ⟨d, c, α, hk, e1, e2, by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, e3, rat_cast_single_one, Matrix.mul_one]⟩, a2⟩
-theorem exists_conjugating_frobenius {Z : CoordinateFamily e} {η j} {𝔱 : RationalSubspace D.n} (h : Eq (Z.height_properties_of_number_field_eq η) (Z.survives j)) (z : Z.a * Z.a⁻¹ = 1) (ta : FixesCombinedOffsets Z.a 𝔱 η) :
+  exact ⟨P', ⟨Q'.y, Q'.a, E' * normProduct.ratMatrixToComplex β⟩, a1, ⟨d, c, α, hk, e1, e2, by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, e3, rat_cast_single_one, Matrix.mul_one]⟩, a2⟩
+theorem exists_conjugating_frobenius {Z : CoordinateFamily e} {η j} {𝔱 : RationalSubspace D.n} (h : Eq (Z.rightMulA η) (Z.survives j)) (z : Z.a * Z.a⁻¹ = 1) (ta : FixesCombinedOffsets Z.a 𝔱 η) :
     ∃ β, isFixedTorusConjugate D 𝔱 β ∧ auxWidth p β * Z.a = Z.a * η := by
   obtain ⟨d, -, α, ⟨-, -, β, b, e1, -⟩, -, e2, -⟩ := h
   have e3 : auxWidth p β * Z.a = Z.a * η := (congrArg (auxWidth p β * ·) e2).trans (by

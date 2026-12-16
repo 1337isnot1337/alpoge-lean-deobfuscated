@@ -41,7 +41,7 @@ def degree_blockSum_ge (x y z : S.A.M.F) : S.A.M.F := genericFiberOrZero S.A.mas
 def tripleNormLimit (x y z : S.X) : ℝ :=
   exists_ultrafilter_limit R.U fun i => MetricCone.norm2 (S.degree_blockSum_ge (S.rep x i) (S.rep y i) (S.rep z i)) / S.lam i
 def normalizedPairLimit (v : ℕ → ℕ) (y z : S.X) : ℝ :=
-  exists_ultrafilter_limit R.U fun i => S.A.auxiliary_structure_of_components (v i) (S.rep y i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i)
+  exists_ultrafilter_limit R.U fun i => S.A.valuationPairingSum (v i) (S.rep y i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i)
 
 structure CATZeroModel : Type 1 where
   B : Type

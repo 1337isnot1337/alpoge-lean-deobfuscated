@@ -35,8 +35,8 @@ variable {m} {φ ψ φ₀ psiLimit2 : Compatibility M} {x y x₀ y₀ : M.F} {S 
 private theorem dyadic_grading_upper_tail (m : GradingRep M) (k : ℕ) (i : ℤ) : (m.dyadicGrading k).upperTail i = m.up.step (i / 2 ^ k) := by
   simpa [dyadicGrading] using (m.exists_grading_of_opposite two_ne_zero k).choose_spec.2.2.1 i
 private theorem dyadic_grading_lower_tail_le (m : GradingRep M) (k : ℕ) (i : ℤ) :
-    (m.dyadicGrading k).positive_part_diff_le_log_diff i ≤ m.down2.step (-(i / 2 ^ k)) := by
-  rw [show (m.dyadicGrading k).positive_part_diff_le_log_diff i = _ from (m.exists_grading_of_opposite two_ne_zero k).choose_spec.2.2.2 i]
+    (m.dyadicGrading k).lowerTail i ≤ m.down2.step (-(i / 2 ^ k)) := by
+  rw [show (m.dyadicGrading k).lowerTail i = _ from (m.exists_grading_of_opposite two_ne_zero k).choose_spec.2.2.2 i]
   exact iSup₂_le fun b hb => m.down2.anti (by push_cast at hb ⊢; exact hb.le)
 private theorem stab_upper_tail (h : ∀ a, Stab φ (m.up.step a)) (k : ℕ) (i : ℤ) :
     Stab φ ((m.dyadicGrading k).upperTail i) := by

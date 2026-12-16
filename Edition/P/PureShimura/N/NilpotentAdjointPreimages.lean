@@ -39,7 +39,7 @@ theorem lie_statement_of_inputs (lv : F.CanonicalHeights2) (energyBounds : F.Sub
   obtain ⟨t, theta_mem_projective_cone, -⟩ := hLeMul3 y y.2
   obtain ⟨_, rfl, w⟩ := (energyBounds D U y t.1).2.2 O {_} o m (Set.finite_singleton _) (fun _ e => ⟨_, _, n, e⟩) fun x p =>
     ⟨_, rfl, p.2.1, sub_mem (k x p.2.1 p.1) (k y y.2 m)⟩
-  have e : D.scheme_bound_of_auxiliary_inputs U y = D.X := Set.sep_eq_self_iff_mem_true.2 fun x p => sub_mem (hLeMul3 x p).2.1 theta_mem_projective_cone
+  have e : D.subspaceSlice U y = D.X := Set.sep_eq_self_iff_mem_true.2 fun x p => sub_mem (hLeMul3 x p).2.1 theta_mem_projective_cone
   exact ⟨γ, g, ext_iff_mulVec.2 fun x => (i x).1 (sup_le (((minLie D U y).2 t).2.2 _ _ n w) (fun z p => (i z).2
     ((a z ((u1 z).1 p)).trans ((c2 D U y γ (l g) t (e.symm ▸ hRootCond.2)).2 z p).symm)) (c.sup_eq_top.ge trivial))⟩
 
@@ -80,7 +80,7 @@ theorem bounded_subspace_datum (overflow_le_bucket_capacity : F.SpecialLieStruct
   rw [← hRange] at z hr
   refine ⟨D₁, 𝔱.comap (φ.map Int.cast).mulVecLin, φ, c - φ.map Int.cast *ᵥ D₁.y₀, ?_⟩
   suffices k : ∀ α : Matrix _ _ ℚ, α = φ.map Int.cast → ModPFrobenius.One D₁ (𝔱.comap α.mulVecLin) ∧ Top.HasCompatibleGaloisLift D₁ D α (c - realMatrix α *ᵥ D₁.y₀) ∧
-      D.scheme_bound_of_auxiliary_inputs U c = (realMatrix α *ᵥ · + (c - realMatrix α *ᵥ D₁.y₀)) '' D₁.X ∧ (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 from
+      D.subspaceSlice U c = (realMatrix α *ᵥ · + (c - realMatrix α *ᵥ D₁.y₀)) '' D₁.X ∧ (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 from
     let ⟨k1_2, k2, hLower8, hPowEq19⟩ := k _ rfl
     ⟨⟨k1_2, b, r⟩, ⟨hRange ▸ k2, inj, la⟩, ⟨(add_sub_cancel _ _).symm, hRange ▸ hLower8⟩, hPowEq19⟩
   intro α eα

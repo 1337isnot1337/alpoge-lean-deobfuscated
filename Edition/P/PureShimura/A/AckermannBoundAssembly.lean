@@ -21,7 +21,7 @@ theorem ack_iterate_bound (vb : ExpansionWitness) (pt : DomainPointsHaveHermitia
   have va := discrete_value_height_bounds_holds
   obtain ⟨s, l, H, ν, 𝒬, E₀, r, a, sh, u0, hk, cast_val_of_dvd⟩ : ∃ (s : normProduct.GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l), ∃ ν 𝒬 E₀, ∃ (r : ℕ)
       (a : Fin r → FrameReduction o m H 𝒬 E₀), TaggedSlotIndex s H ν 𝒬 ∧ (∀ j, (a j).u ≠ 0) ∧ (∀ i j, IsBoundedIsogeny (a i) (a j)) ∧ ∀ c ∈ m.χ,
-        ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) ∧ m.degree_le_of_bounded_shear c ^ k = ∑ j, b j * (a j).u := by
+        ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.fixedPoints m.Γ) ∧ m.generatorMonomial c ^ k = ∑ j, b j * (a j).u := by
     obtain ⟨s, l, H, ν, 𝒬, E₀, r, a, sh, -, hk, cast_val_of_dvd⟩ := vb T D o C₀ m hIsBase
     let e := (Fintype.equivFin {j // (a j).u ≠ 0}).symm
     refine ⟨s, l, H, ν, 𝒬, E₀, _, fun j => a (e j), sh, fun j => (e j).2, fun i j => hk _ _, fun c p => ?_⟩

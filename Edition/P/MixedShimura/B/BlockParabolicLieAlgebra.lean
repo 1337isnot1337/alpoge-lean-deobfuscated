@@ -116,7 +116,7 @@ theorem mem_vectorPart_iff : v ∈ weight_polynomial_matrix_bound 𝔨 ↔ toSub
   (lieBlockLinearMap2 ℚ m1 ∘ₗ .inr ℚ _ _ ∘ₗ .inr ℚ _ _ ∘ₗ .inl ℚ _ _)) |>.2 (fun _ h => h) h, fun h => Submodule.subset_span h⟩
 theorem mem_symPart_iff : S ∈ two_pow_mono 𝔨 ↔ toSubmodule2 0 0 0 S ∈ 𝔨 := ⟨fun h => Submodule.span_le (p := 𝔨.toSubmodule.comap
   (lieBlockLinearMap2 ℚ m1 ∘ₗ .inr ℚ _ _ ∘ₗ .inr ℚ _ _ ∘ₗ .inr ℚ _ _)) |>.2 (fun _ h => h) h, fun h => Submodule.subset_span h⟩
-theorem mem_levi_iff (hp : ∀ A ∈ 𝔨, IsParabolicInfinitesimal A) : a ∈ projection_zero_of_neg_eigenvector 𝔨 ↔ toSubmodule2 0 a 0 0 ∈ 𝔨 := ⟨fun h => (LieSubalgebra.lieSpan_le
+theorem mem_levi_iff (hp : ∀ A ∈ 𝔨, IsParabolicInfinitesimal A) : a ∈ baseBlockLieSubalgebra 𝔨 ↔ toSubmodule2 0 a 0 0 ∈ 𝔨 := ⟨fun h => (LieSubalgebra.lieSpan_le
   (K := ⟨𝔨.toSubmodule.comap (lieBlockLinearMap2 ℚ m1 ∘ₗ .inr ℚ _ _ ∘ₗ .inl ℚ _ _), fun {x y} hx hy => by
     have h1 : ⁅toSubmodule2 0 x 0 0, toSubmodule2 0 y 0 0⁆ ∈ 𝔨 := 𝔨.lie_mem hx hy
     rw [lie_bracket_lie_block _ _ _ _ _ _ m1 (symplectic_lie_and_symm_of_block_condition m1 (hp (toSubmodule2 0 x 0 0) hx)).1 (symplectic_lie_and_symm_of_block_condition m1 (hp (toSubmodule2 0 y 0 0) hy)).1] at h1
@@ -149,22 +149,22 @@ theorem mem_blockSubmodule_iff {p q s} {A : MatrixFamily (g + r) ℚ} : A ∈ bl
 variable (rho_inv_mul_rho : JacobiGroupLiftStatement) {γ : MatrixFamily g ℚ} (hγ : γ ∈ symplecticGroup (Fin g) ℚ) (b : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm)
 include rho_inv_mul_rho hγ hs
 omit m1 in
-theorem lift_isLowFixing : IsLowFixingSymplectic (group_compatibility_of_lifts γ b s) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨γ, hγ, b, s, hs, rfl⟩
+theorem lift_isLowFixing : IsLowFixingSymplectic (jacobiBlockMatrix γ b s) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨γ, hγ, b, s, hs, rfl⟩
 omit m1 in
-theorem unipotent_conj_blocks (c : ℚ) (ha : IsInfinitesimallySymplectic a) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ) : group_compatibility_of_lifts γ b s * toSubmodule2 c a v S * (group_compatibility_of_lifts γ b s)⁻¹ =
+theorem unipotent_conj_blocks (c : ℚ) (ha : IsInfinitesimallySymplectic a) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ) : jacobiBlockMatrix γ b s * toSubmodule2 c a v S * (jacobiBlockMatrix γ b s)⁻¹ =
     toSubmodule2 c (γ * a * γ⁻¹) (γ * v - γ * a * γ⁻¹ * b + c • b)
       (S + scaledBoxBudget b (γ * v) - (2 : ℚ)⁻¹ • scaledBoxBudget b (γ * a * γ⁻¹ * b) + (2 * c) • s) := by
   rw [(((rho_inv_mul_rho g r).1 ℚ).2.2 γ hγ b s).2.2 c a v S ha, mul_nonsing_inv_cancel_right _ _ (det_isUnit_of_lowFixing (lift_isLowFixing rho_inv_mul_rho hγ b hs))]
 omit m1 in
-theorem unipotent_conj_blocks_zero (c : ℚ) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ) : group_compatibility_of_lifts γ b s * toSubmodule2 c 0 v S * (group_compatibility_of_lifts γ b s)⁻¹ =
+theorem unipotent_conj_blocks_zero (c : ℚ) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ) : jacobiBlockMatrix γ b s * toSubmodule2 c 0 v S * (jacobiBlockMatrix γ b s)⁻¹ =
     toSubmodule2 c 0 (γ * v + c • b) (S + scaledBoxBudget b (γ * v) + (2 * c) • s) := by
   simp only [unipotent_conj_blocks rho_inv_mul_rho hγ b hs c is_symplectic_lie_zero2, Matrix.mul_zero, Matrix.zero_mul, sub_zero, pairing_zero_right5, smul_zero]
-theorem exists_inverse_conjugate_lie_block (hp : ∀ A ∈ 𝔨, IsParabolicInfinitesimal A) (powAct : HasBoundedDuplicationModel (group_compatibility_of_lifts γ b s) 𝔨 𝔪) (h : toSubmodule2 c a v S ∈ 𝔪) : ∃ v' S',
-    toSubmodule2 c (γ⁻¹ * a * γ) v' S' ∈ 𝔨 ∧ toSubmodule2 c (γ⁻¹ * a * γ) v' S' = (group_compatibility_of_lifts γ b s)⁻¹ * toSubmodule2 c a v S * group_compatibility_of_lifts γ b s ∧
+theorem exists_inverse_conjugate_lie_block (hp : ∀ A ∈ 𝔨, IsParabolicInfinitesimal A) (powAct : HasBoundedDuplicationModel (jacobiBlockMatrix γ b s) 𝔨 𝔪) (h : toSubmodule2 c a v S ∈ 𝔪) : ∃ v' S',
+    toSubmodule2 c (γ⁻¹ * a * γ) v' S' ∈ 𝔨 ∧ toSubmodule2 c (γ⁻¹ * a * γ) v' S' = (jacobiBlockMatrix γ b s)⁻¹ * toSubmodule2 c a v S * jacobiBlockMatrix γ b s ∧
       (c = 0 → a = 0 → v' = γ⁻¹ * v ∧ (v = 0 → S' = S)) := by
   have hu := det_isUnit_of_lowFixing (lift_isLowFixing rho_inv_mul_rho hγ b hs)
   have hu' := SymplecticGroup.symplectic_det hγ
-  have h1 := (powAct ((group_compatibility_of_lifts γ b s)⁻¹ * toSubmodule2 c a v S * group_compatibility_of_lifts γ b s)).2 (by rwa [conj_inv_conj3 hu])
+  have h1 := (powAct ((jacobiBlockMatrix γ b s)⁻¹ * toSubmodule2 c a v S * jacobiBlockMatrix γ b s)).2 (by rwa [conj_inv_conj3 hu])
   obtain ⟨c', a', v', S', h2, -, e⟩ := (block_condition_iff_decomposition m1).1 (hp _ h1)
   have e1 := conj_inv_conj3 hu (toSubmodule2 c a v S)
   rw [e, unipotent_conj_blocks rho_inv_mul_rho hγ b hs c' h2] at e1

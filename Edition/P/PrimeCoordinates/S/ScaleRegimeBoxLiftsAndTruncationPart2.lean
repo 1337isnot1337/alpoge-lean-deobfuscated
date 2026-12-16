@@ -64,7 +64,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_tower_dist_le_one (n C₀ : ℕ)
   nlinarith
 theorem _root_.ArithmeticCore.Scales.eventually_constrained_trunc_error_le (n C₀ : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
-    (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)), ∀ j < n, ∀ a : ℝ≥0, s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ a → a ≤ s.lam ^ 17 → ∀ E₁ E₂ c, Uniform2 (pair2 E₁ E₂) →
+    (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)), ∀ j < n, ∀ a : ℝ≥0, s.lam * (ArithmeticCore.Scales.constT s) ≤ a → a ≤ s.lam ^ 17 → ∀ E₁ E₂ c, Uniform2 (pair2 E₁ E₂) →
     dist (constrainedValue T j E₁ E₂ c) ((constrainedValue T j E₁ E₂ c).truncate2 a) ≤ s.invLambdaPow 17 := by
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate 17 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_variance_and_scale_le,
@@ -81,14 +81,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_constrained_trunc_error_le (n C�
     have := mul_le_mul hi hG (normOf_nonneg _) (by linarith)
     linarith [norm_box_le_add (T.q j (linearCombo E₁ E₂ c)) (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • T.G j E₂), normOf_smul (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam) (T.G j E₂),
       T.q_norm_le j hj _ h₁]
-  have root : 40 * √(n + 1) ≤ √(ArithmeticCore.Scales.encoding_of_combined_input s) := Real.le_sqrt_of_sq_le (by rw [mul_pow, Real.sq_sqrt (by positivity)]; linarith)
+  have root : 40 * √(n + 1) ≤ √(ArithmeticCore.Scales.constT s) := Real.le_sqrt_of_sq_le (by rw [mul_pow, Real.sq_sqrt (by positivity)]; linarith)
   refine clip _ a (T.q_join_G_gaussian_moments j hj _ _ hL) ha' (le_trans ?_ ha)
-  calc _ ≤ 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * (4 * s.lam * √(n + 1)) := by gcongr
-    _ = s.lam * (√(ArithmeticCore.Scales.encoding_of_combined_input s) * (40 * √(n + 1))) := by ring
-    _ ≤ s.lam * (√(ArithmeticCore.Scales.encoding_of_combined_input s) * √(ArithmeticCore.Scales.encoding_of_combined_input s)) := by gcongr; linarith
-    _ = s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by rw [Real.mul_self_sqrt (by linarith)]
+  calc _ ≤ 10 * √(ArithmeticCore.Scales.constT s) * (4 * s.lam * √(n + 1)) := by gcongr
+    _ = s.lam * (√(ArithmeticCore.Scales.constT s) * (40 * √(n + 1))) := by ring
+    _ ≤ s.lam * (√(ArithmeticCore.Scales.constT s) * √(ArithmeticCore.Scales.constT s)) := by gcongr; linarith
+    _ = s.lam * (ArithmeticCore.Scales.constT s) := by rw [Real.mul_self_sqrt (by linarith)]
 theorem _root_.ArithmeticCore.Scales.eventually_gaussian_trunc_error_le : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x → (a : ℝ) ≤ s.lam ^ 2 →
-    100 * (ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 x ^ 2 ≤ a ^ 2 → upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * dist x (x.truncate2 a) ≤ s.invLambdaPow 17 := by
+    100 * (ArithmeticCore.Scales.constT s) * norm2 x ^ 2 ≤ a ^ 2 → upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * dist x (x.truncate2 a) ≤ s.invLambdaPow 17 := by
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate 19 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 1 17 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_variance_and_scale_le,

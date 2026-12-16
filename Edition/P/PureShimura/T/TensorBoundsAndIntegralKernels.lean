@@ -43,7 +43,7 @@ theorem vecMul_injective_mul_rho {d N : ℕ} {W : Matrix (Fin d) (Fin N → Fin 
     (γ : IntGL D.n) : Function.Injective ((W * rho2 (Fin N) γ.1).map (Int.castRingHom ℂ)).vecMul := fun u v e => h (by
   simpa only [Matrix.map_mul, map_rho2, vecMul_vecMul, Matrix.mul_assoc, rho_mul_rho_inv3, Matrix.mul_one] using
     congrArg (· ᵥ* rho2 (Fin N) (γ⁻¹.1.map (Int.castRingHom ℂ))) e)
-theorem exists_quadratic_bound (D : Datum2) : ∃ C : ℝ, 1 ≤ C ∧ ∀ u ∈ D.X, BoundedSubdatumReduction D u 1 (C * (1 + ‖u‖) ^ 2) ∧ 1 + derivation_div_self_sub D D.y₀ u ≤ C * (1 + ‖u‖) ^ 2 := by
+theorem exists_quadratic_bound (D : Datum2) : ∃ C : ℝ, 1 ≤ C ∧ ∀ u ∈ D.X, BoundedSubdatumReduction D u 1 (C * (1 + ‖u‖) ^ 2) ∧ 1 + domainSeparation D D.y₀ u ≤ C * (1 + ‖u‖) ^ 2 := by
   have C := height_bound_of_offdiag (base_point_mem_domain (D := D))
   obtain ⟨A, hANonneg, hA⟩ : ∃ A, 0 ≤ A ∧ ∀ i, 𝐐[D, D.y₀] (coordinateVector2 1 i) (coordinateVector2 1 i) ≤ A := ⟨_, Finset.sum_nonneg fun _ _ => C.nonneg8 _, fun i =>
     Finset.single_le_sum (f := fun i => 𝐐[D, D.y₀] (coordinateVector2 1 i) (coordinateVector2 1 i)) (fun _ _ => C.nonneg8 _) (Finset.mem_univ i)⟩
@@ -59,7 +59,7 @@ theorem exists_quadratic_bound (D : Datum2) : ∃ C : ℝ, 1 ≤ C ∧ ∀ u ∈
   replace k := k.trans ((mul_left_comm _ _ _).trans_le (mul_le_mul_of_nonneg_left hAlphaGe (by linarith)))
   have k1_2 : α ≤ s * α := le_mul_of_one_le_left (by linarith) s1
   have k2 : s * α ≤ s * α * α := le_mul_of_one_le_right (by linarith) a1
-  rw [← hs, derivation_div_self_sub, domainPairMatrix_eq_quadForm]
+  rw [← hs, domainSeparation, domainPairMatrix_eq_quadForm]
   exact ⟨⟨m, by linarith, fun i => (composeLeft C u _).trans ((mul_le_mul (show _ ≤ 1 + 2 * (s * α) by linarith) ((hA i).trans a2)
     (C.nonneg8 _) (by linarith)).trans (by linarith))⟩, by linarith [C.norm_sub_le3 u D.y₀, hodge_self_le_dim D.mem]⟩
 
@@ -133,10 +133,10 @@ theorem exists_exponents_int_matrix_entriesBounded (nu : NumericalBounds) (n ν 
     (le_refl (T ^ b (hIdem4 n))) (by positivity)) (natCast_le_pow2 (Nat.factorial_le hRoutingCountLe) t) (by positivity)) (sq_nonneg (σ * ℓ))
   replace k2 := (k1_2.trans_eq (by ring)).trans k2
   obtain ⟨hNu, r1, -, r2, -⟩ := nu D l _ (hShiftedRoot.2 y m) x s.1
-  have q0 : 0 ≤ derivation_div_self_sub D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
+  have q0 : 0 ≤ domainSeparation D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
   have a1 : 1 ≤ T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) := one_le_pow₀ (by linarith)
   rw [pow_succ T]
-  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, derivation_div_self_sub D x (p *ᵥ y) = δ at *
+  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, domainSeparation D x (p *ᵥ y) = δ at *
   obtain ⟨u, hu⟩ : ∃ u, u = A * T * ℓ ^ 2 / G * j ^ 2 := ⟨_, rfl⟩
   have hURhoEq : u * ρ = T * ((σ * ℓ) ^ 2 * A) := by rw [hu, mul_assoc, hDualPairing]; field_simp
   have hURhoLe : u * ρ ≤ u := mul_le_of_le_one_right (by rw [hu]; positivity) ((le_mul_of_one_le_right hNu.le

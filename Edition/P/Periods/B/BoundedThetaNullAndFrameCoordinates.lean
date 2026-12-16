@@ -239,7 +239,7 @@ theorem exists_bounded_theta_frame_system (hL : thetaFrameLevelThreshold g ≤ M
   refine ⟨_, _, X, sized, fun χ hχ => ⟨12 ^ (2 * (g + 1).factorial * g), fun t ξ hξ => ?_⟩,
     ⟨(1 / 2 * (1 / M ^ 2) ^ triangularNumberSucc g) ^ 4, by positivity, fun t ξ hξ => ?_⟩,
     ⟨s, s₁⟩, (M ^ (8 * triangularNumberSucc g) : ℕ), fun Ω hOmega => ?_⟩
-  · obtain ⟨a, ha⟩ := t.1.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
+  · obtain ⟨a, ha⟩ := t.1.rowSupportSize χ hχ (scaledShiftPoint 4 (1, 0)) ⟨_, sub_zero _⟩
     exact ⟨a, (norm_null_eq_norm_thetaChar hM _ (IsSiegelReduced3.siegelProof hξ) _).trans_le (IsSiegelReduced3.theta_norm_le_of_quarter_class hξ ha)⟩
   · obtain ⟨f, hf⟩ := low _ hξ
     obtain ⟨f, rfl⟩ := t.1.surjective.comp_left f

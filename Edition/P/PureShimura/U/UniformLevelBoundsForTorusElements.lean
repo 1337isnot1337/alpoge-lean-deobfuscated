@@ -151,10 +151,10 @@ namespace PureShimura2.LatticeModel.Reduction16
 open Matrix Polynomial
 open L (harm)
 open Transfer4 (logT queryKey Lower2)
-open hasTranslationInvariantSize (mem_roots_map_of_eval_eq_zero roots_finite2)
+open hasTranslationInvariantSize (minpolyRootSet roots_finite2)
 theorem exists_uniform_level_and_denominator (n κ : ℕ) (hKappaPos3 : 0 < κ) : ∀ (p m B Q : ℕ) (δ : SquareMatrix n ℚ), (minpoly ℚ δ).Separable → hasTranslationInvariantSize.densityProperty 3 δ 1 → 0 < m → 0 < B → 2 ≤ Q →
     (∀ b ∈ firstRadius δ, ‖b‖ = 1 ∧ IsIntegral ℤ (m * b)) → (∀ (s : Finset ℕ) (x : ℕ → (SquareMatrix n ℚ)ˣ) (F : ℕ → ℕ),
-      (∀ i ∈ s, (0 < F i ∧ ∃ P, hasTranslationInvariantSize.IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P ∧ (x i).1 = aeval δ P) ∧ (F i : ℚ) • (x i).1 ∈ integralMatrixMonoid δ ∧ (F i : ℚ) • (x i)⁻¹.1 ∈ integralMatrixMonoid δ) → B < s.card →
+      (∀ i ∈ s, (0 < F i ∧ ∃ P, hasTranslationInvariantSize.IsMultiplicativeOnRoots (minpolyRootSet δ) P ∧ (x i).1 = aeval δ P) ∧ (F i : ℚ) • (x i).1 ∈ integralMatrixMonoid δ ∧ (F i : ℚ) • (x i)⁻¹.1 ∈ integralMatrixMonoid δ) → B < s.card →
       ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ∀ q : PrimesAwayFromP p, ¬ q.1.1 ∣ F i * F j → densityProperty q 1 (toAdelicUnits p ((x i ^ κ)⁻¹ * x j ^ κ)).1) →
     ∃ F Δ : ℕ, 0 < F ∧ F.Coprime Q ∧ F ≤ (Q * B * m) ^ coordinateSubspace n κ ∧ 0 < Δ ∧ Δ ≤ (Q * B * m) ^ coordinateSubspace n κ ∧
       ∀ q : PrimesAwayFromP p, ¬ q.1.1 ∣ F → ∀ o ∈ integralMatrixMonoid δ, densityProperty q 1 ((Δ : HasBoundedProjectiveCoords p) • auxWidth p o) := by
@@ -221,11 +221,11 @@ theorem exists_uniform_level_and_denominator (n κ : ℕ) (hKappaPos3 : 0 < κ) 
   have := d2 d (y.map (algebraMap ℚ ℂ)) (fun u v => by
     have := congrArg (fun z : ℚ => (z : ℂ)) (congrFun₂ b u v)
     simp only [Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, Rat.cast_natCast, queryKey, Matrix.map_apply, Rat.cast_intCast] at this
-    rw [aeval_map_cast, _root_.smul_pow, ← Nat.cast_pow, map_smul, normProduct.criterion_of_coordinate_denominators, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, mul_left_comm, this, Rat.cast_natCast]
+    rw [aeval_map_cast, _root_.smul_pow, ← Nat.cast_pow, map_smul, normProduct.ratMatrixToComplex, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, mul_left_comm, this, Rat.cast_natCast]
     exact (isIntegral_natCast _).mul (isIntegral_intCast _)) fun b m => eval_map_algebraMap y b ▸ Submonoid.mem_iInf.1 hy ⟨b, m⟩
   choose Z hDataZ using fun u v => rat_integral_is_int (a := Δ * ((d ^ (firstRadius δ).card : ℕ) * aeval δ y u v)) (by
     convert this u v using 1
-    rw [aeval_map_cast, normProduct.criterion_of_coordinate_denominators, Matrix.map_apply]; push_cast; ring)
+    rw [aeval_map_cast, normProduct.ratMatrixToComplex, Matrix.map_apply]; push_cast; ring)
   exact scaled_bound_of_integral_multiple (fun k => a q rfl (q.1.2.dvd_of_dvd_pow k)) ⟨.of Z, Matrix.ext hDataZ⟩
 
 end PureShimura2.LatticeModel.Reduction16

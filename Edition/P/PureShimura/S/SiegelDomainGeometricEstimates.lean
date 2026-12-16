@@ -56,7 +56,7 @@ theorem exists_coord_ge_one_of_ne_zero (γ : IntGL D.n) {v : Vec2 D.n ℤ} (h : 
   rw [eq_intCast, ← Int.cast_abs]
   exact_mod_cast Int.one_le_abs hi
 theorem profile_norm_linear_bound (a : D.NilpotentConeData) : ∃ B : ℝ, 0 ≤ B ∧ ∀ K : ℝ, 1 ≤ K → ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j ∧ t j ≤ K) → ∀ x ∈ a.K, ∀ y,
-    D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ B * K := by
+    D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ B * K := by
   obtain ⟨B, hB⟩ := a.rowSchedule
   refine ⟨|B| + ∑ j, ‖fun i => (a.N j i : ℝ)‖, by positivity, fun K K1 t ht x hx y h => ?_⟩
   have e := norm_sub_le (y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)) (∑ j, (t j / 2) • fun i => (a.N j i : ℝ))

@@ -321,8 +321,8 @@ theorem map_j_eq_frame_model_ratio [W.IsElliptic] (fr : Frame W) :
   exact root_j_ratio_eq_legendre_ratio (fr.e 0) fr.s fr.lam hs (frame_lambda_ne_zero2 fr) hNeZero33
 
 theorem frame_coordinates_galois_action (fr : Frame W) (σ : baseFieldClosure ≃ₐ[K] baseFieldClosure) (hσ : ∀ i, σ (fr.e i) = fr.e i) (P : CoordinateFamily W) :
-    pointX2 (fr.point2 (is_galois_of_algebraic_alg_closed W σ P)) = σ (pointX2 (fr.point2 P)) ∧
-      F.hInvLogMulLe (fr.point2 (is_galois_of_algebraic_alg_closed W σ P)) = σ fr.s / fr.s * σ (F.hInvLogMulLe (fr.point2 P)) := by
+    pointX2 (fr.point2 (galoisPointMap W σ P)) = σ (pointX2 (fr.point2 P)) ∧
+      F.hInvLogMulLe (fr.point2 (galoisPointMap W σ P)) = σ fr.s / fr.s * σ (F.hInvLogMulLe (fr.point2 P)) := by
   rcases P with _ | ⟨x, y, h⟩
   · refine ⟨?_, ?_⟩
     · show (0 : baseFieldClosure) = σ 0

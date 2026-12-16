@@ -40,7 +40,7 @@ def Has2 (P : ∀ (_ _ : ℕ) {r : ℕ}, (Vec2 D.n ℝ → Fin r → ℂ) → Pr
   ∃ (w r : ℕ) (η : _ → Fin r → ℂ), m ∣ w ∧ w + r ≤ F B ∧ P M w η ∧ Val F D B η
 def FormAlgebra (c : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop := padicGL D α ∧ realSquareMatrix α ∈ W.FrameworkConditions D ∧ reindexRat α c = c ∧ ∃ (O : ValuationSubring ℂ) (π : ℂ), π ≠ 0 ∧
   O.valuation π < 1 ∧ LinearMap.range (D.pm c).mulVecLin ≤ ⨆ l, ⨆ _ : O.valuation l = O.valuation π,
-    Module.End.eigenspace (scaleFactor5.criterion_of_coordinate_denominators D α).mulVecLin l
+    Module.End.eigenspace (scaleFactor5.ratMatrixToComplex D α).mulVecLin l
 def FixedPointSamplingData (R : ℕ) : Prop := ∃ t, ∀ B ≥ R, (∀ Γ, ∀ k ≤ B, ∀ f, GradingRep D Γ B → coefficientSpace D Γ 1 k f → (∀ l y, hPowDiv2.HasCompatibleGaloisLift D (F B) t l → reindexRat l y = y →
     W.SubFamily D (F B) y → f y = 0) → ∀ y ∈ D.X, f y = 0) ∧ ∀ M, logT M B → ∃ w, (∀ r (z : _ → Fin r → ℂ), LinearIndependentCoords D z → Span D D.X (D.IsAutomorphicForm M w) z →
   W.CoordinateRankEmbedding D M w z (F B)) ∧ ∀ B' ≥ B, ∃ (r : ℕ) (z : _ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependentCoords D z ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧ w' ≤ F B ∧
@@ -87,7 +87,7 @@ def FaithfulEmbeddingsFromColumns : Prop := ForallBoundedForm F fun D R => HasCo
 def BoundedFormExpansion : Prop := ForallBoundedForm F fun D R => ∀ B ≥ R, ∀ M w r (η : _ → Fin r → ℂ) j s (f : _ → Fin s → ℂ), logT M B → w + r + j + s ≤ B → IndependentExpansion D M w η →
   Val F D B η → (∀ i, D.IsAutomorphicForm M (w * j) (f · i)) → Db D (w * j) f → Val F D B f → HasScaledHomogeneousExpansion D (flagWeightsSatisfy (hxPolar F B)) j η f
 def BoundedWronskianPowerExpansion : Prop := ForallBoundedForm F fun D R => Has2 F D (IndependentExpansion D) R → ∀ B ≥ R, ∀ M w r (η : _ → Fin r → ℂ) β, logT M B → w + r ≤ B → IndependentExpansion D M w η →
-  Val F D B η → W.ExpansionTermIndex D β → HasScaledHomogeneousExpansion D (flagWeightsSatisfy (hxPolar F B)) (w * (domainComplexDimension D + 1) + 1) η fun y I => W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w
+  Val F D B η → W.ExpansionTermIndex D β → HasScaledHomogeneousExpansion D (flagWeightsSatisfy (hxPolar F B)) (w * (domainComplexDimension D + 1) + 1) η fun y I => W.directionalJetDet D β (fun x => η x ∘ I) y ^ w
 def SingletonBaseCriterion : Prop := ∀ (D : Datum2) M w r (η : _ → Fin r → ℂ) (T : Finset (Fin r)), 0 < M → 3 ∣ M → IndependentExpansion D M w η →
   (∀ i ∈ T, EntrywiseAnalyticAt.Control D w (η · i)) → (∀ y ∈ D.X, ∃ i ∈ T, η y i ≠ 0) → D.Base M η (T.image ({·}))
 def ThetaSystemsFromFaithfulEmbeddings : Prop := ForallBoundedForm F fun D R => Has2 F D (IndependentExpansion D) R → Has2 (hxPolar (hxPolar F)) D ExpansionTermIndex R
@@ -106,7 +106,7 @@ def LocalLogApproximationAndSeparation : Prop := ∀ (D : Datum2) M k r (θ : _ 
 def PreservesProjectiveImage {D : Datum2} {κ : Type} (σ : ℂ ≃+* ℂ) (η : Vec2 D.n ℝ → κ → ℂ) : Prop :=
   ∀ y ∈ D.X, (∃ x ∈ D.X, NonzeroScalarProportional (σ ∘ η y) (η x)) ∧ ∃ x ∈ D.X, NonzeroScalarProportional (σ ∘ η x) (η y)
 def ConnectedChartLiftExtension : Prop := scaleFactor5.ForAllExpansions fun {D} K k {_} θ => ∀ (c : HasBoundedDuplicationModel D) θ' S, scaleFactor5.PolynomialAction D S → IsPreconnected S → c.y' ∈ S → K.IsComponentwiseRelated c k θ θ' → PreservesProjectiveImage c.σ θ →
-  (∀ x ∈ S, (∀ i, scaleFactor5.isChartAnalyticAt D (θ' · i) x) ∧ (∃ y ∈ D.X, NonzeroScalarProportional (θ' x) (θ y)) ∧ ∃ I : _ → _, LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange (fun i y => θ' y (I i)) x ≠ 0) →
+  (∀ x ∈ S, (∀ i, scaleFactor5.isChartAnalyticAt D (θ' · i) x) ∧ (∃ y ∈ D.X, NonzeroScalarProportional (θ' x) (θ y)) ∧ ∃ I : _ → _, LinearGroup.chartJetDet K.toThetaCoordinateChange (fun i y => θ' y (I i)) x ≠ 0) →
   ∀ x ∈ S, ∀ y ∈ D.X, NonzeroScalarProportional (θ' x) (c.σ ∘ θ y) → ∃ d : HasBoundedDuplicationModel D, d.y = y ∧ scaleFactor5.FieldInequalityAt K k θ θ' c.σ x d
 def GaloisConsistency : Prop := scaleFactor5.ForAllExpansions fun {D} K k {_} θ => ∀ (σ : ℂ ≃+* ℂ) e α N a r (η : _ → Fin r → ℂ), D.IsSpecialPoint D.y₀ → FormAlgebra D D.y₀ α → IsCompactFactorProjection D e → 0 < N →
   3 ∣ N → ExpansionTermIndex N (k * a) η → σ Complex.I = Complex.I → (∀ i, σ (D.y₀ i) = D.y₀ i ∧ ∀ j, σ (e i j) = e i j) → NonzeroScalarProportional (σ ∘ η D.y₀) (η D.y₀) →
@@ -130,7 +130,7 @@ def ThetaBasepointChange : Prop := ∀ (D : Datum2) c (h : c ∈ periodPoints2 D
 def uniformFromCore : Prop := MonotoneWithAckermannLowerBound F → PeriodRepresentationDichotomy F → ColumnsFromPeriodRepresentation F → IrreducibleFormBounds F → BoundedIrreducibleDecomposition F → AdaptedPolynomialBasis F → WeightedAffinePullback F → (∀ G, MonotoneWithAckermannLowerBound G → F ≤ G → RankEmbeddingsFromSampling G ∧ ColumnTransferFromRankEmbeddings G ∧ BlockDiagonalFactorization G ∧ FaithfulEmbeddingsFromColumns G ∧ ThetaSystemsFromFaithfulEmbeddings G ∧ BoundedDenominator G ∧
   CompatibleLiftsFromThetaSystems G ∧ GaloisDescentProperty G) → ThetaBasepointChange → existsAdmissibleThetaChoice (hxPolar^[20] F)
 def PeriodCoordinatesSatisfyDomain : Prop := ∀ (D : Datum2) R M w r (θ : _ → Fin r → ℂ) β algElem, isBoundedDatum D R → logT M R → w + r ≤ R → ExpansionTermIndex M w θ → W.ExpansionTermIndex D β → flagWeightsSatisfy R algElem → coeffBound2 R (scaledThetaPairs D.X θ θ) →
-  HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) (w * (domainComplexDimension D + 1) + 1) θ (fun y I => W.local_constancy_of_analytic_ring D β (fun x => θ x ∘ I) y ^ w) → ∃ (s : ℕ) (ϑ : Fin s → _) (ζ : ℂ) (P : Fin s → MvPolynomial (Fin r) ℂ),
+  HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) (w * (domainComplexDimension D + 1) + 1) θ (fun y I => W.directionalJetDet D β (fun x => θ x ∘ I) y ^ w) → ∃ (s : ℕ) (ϑ : Fin s → _) (ζ : ℂ) (P : Fin s → MvPolynomial (Fin r) ℂ),
     ImportedModel D.L D.y₀ ϑ M (A 20 R) ζ ∧ algElem ∈ IntermediateField.adjoin ℚ {ζ} ∧ (∀ i, productCoeff (A 1 R) (P i)) ∧
       ∀ y B, IsAdaptedFrame2 D.L D.y₀ y B → NonzeroScalarProportional (fun i => eval (θ y) (P i)) (ϑ · B)
 

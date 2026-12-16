@@ -119,7 +119,7 @@ def ShearedFiltrationGeometryHolds : Prop := ∀ {A : LocalExpansionData} {n : �
 def LevelWeightNormAndMassLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ] [DecidableEq σ] (o : σ → ℕ),
   (∀ α, o α ≤ n) → hRelation3 S (orderIndicator o) 0 ^ 2 = (∑ α, o α : ℕ) * S.κ ∧ ∑ q, (orderIndicator (n := n) o q : ℝ) ≤ (∑ α, o α : ℕ) ∧
   (∀ α l, level2 (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0) ∧
-  (∀ o' : σ → ℕ, (∀ α, o' α ≤ n) → product_le_sections S (fun q => orderIndicator o q) (fun q => orderIndicator o' q) = (∑ α, min (o α) (o' α) : ℕ) * S.κ) ∧
+  (∀ o' : σ → ℕ, (∀ α, o' α ≤ n) → blockMinGramForm S (fun q => orderIndicator o q) (fun q => orderIndicator o' q) = (∑ α, min (o α) (o' α) : ℕ) * S.κ) ∧
   ∀ {B : Type} [Fintype B] (top bot : B → σ), IsDisjointPredecessorPairing top bot o →
     (∀ β, InterlacingTails (fun j : Fin n => orderIndicator o (top β, j)) fun j => orderIndicator o (bot β, j)) ∧
     ∑ β, (mass2 n S.κ (fun j => orderIndicator o (top β, j)) - mass2 n S.κ fun j => orderIndicator o (bot β, j)) = activeTopCount top o * S.κ

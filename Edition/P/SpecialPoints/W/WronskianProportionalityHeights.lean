@@ -17,13 +17,13 @@ open Morphism3 (hom)
 variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
 theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ScaleAtLeast65536 Z) {V : Vec2 D.n ℝ → κ → ℂ} (coordForm : ∀ i, D.IsAutomorphicForm M w (V · i)) (I₀ : Fin (domainComplexDimension D + 1) → κ)
-    (m₀ : y₀ ∈ D.X) (n₀ : W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1))
+    (m₀ : y₀ ∈ D.X) (n₀ : W.directionalJetDet D β (fun x => V x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1))
     (l : domainComplexDimension D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z)
     (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm M k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ domainComplexDimension D)
     (s : ∀ k ≤ w * d₀, ∀ u, D.IsAutomorphicForm M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ ∃ t : ℂ, t ≠ 0 ∧ ∀ i, flagWeightsSatisfy Z (t * V y i)) :
     ∃ k ≤ Fintype.card κ * (w * d₀), ∃ G, D.IsAutomorphicForm M k G ∧ (∃ x ∈ D.X, G x ≠ 0) ∧ ∀ y, 𝒞 y → ∀ J, ∃ a b : ℂ, (flagWeightsSatisfy (A 7 Z) a ∧ flagWeightsSatisfy (A 7 Z) b) ∧
-      b * W.local_constancy_of_analytic_ring D β (fun x => V x ∘ J) y ^ w = a * W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y ^ w ∧ (G y ≠ 0 → b ≠ 0) := by
+      b * W.directionalJetDet D β (fun x => V x ∘ J) y ^ w = a * W.directionalJetDet D β (fun x => V x ∘ I₀) y ^ w ∧ (G y ≠ 0 → b ≠ 0) := by
   classical
   choose! t t0 t1 using fun y h => (v y h).2
   obtain ⟨p, p0, p1⟩ : ∃ p : κ → Option (Fin (domainComplexDimension D + 1)) → κ, (∀ i, p i none = i) ∧ ∀ i l, p i (some l) = I₀ l :=

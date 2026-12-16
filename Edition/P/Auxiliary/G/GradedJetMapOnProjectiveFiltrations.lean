@@ -24,7 +24,7 @@ variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRan
 namespace ApproximableFamily
 theorem exists_graded_jet_map (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) :
     ∃ F : ApproximableFamily Λ M →o M.Sub Unit, (∀ x, val (F x) = val x) ∧ F ⊤ = ⊤ ∧
-      ∀ i 𝔟 h, F (gen Λ (j + i) 𝔟 h) = 𝔟.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i)) :=
+      ∀ i 𝔟 h, F (gen Λ (j + i) 𝔟 h) = 𝔟.gradedJetSpace (chartMatrix (Λ.onePointInverseIterate (j + i) s)) (c.smul (Λ.q ^ i)) :=
   (LevelMap.exists_level_extension j s c).imp fun _ hF => ⟨hF.val, hF.top, hF.gen⟩
 def gradedJetMap (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) : ApproximableFamily Λ M →o M.Sub Unit := (exists_graded_jet_map j s c).choose
 theorem val_gradedJetMap (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) (x : ApproximableFamily Λ M) :
@@ -33,7 +33,7 @@ theorem val_gradedJetMap (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) (x
 theorem gradedJetMap_top (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) : gradedJetMap j s c (⊤ : ApproximableFamily Λ M) = ⊤ :=
   (exists_graded_jet_map j s c).choose_spec.2.1
 theorem gradedJetMap_gen (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) (i : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) :
-    gradedJetMap j s c (gen Λ (j + i) 𝔟 h) = 𝔟.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i)) :=
+    gradedJetMap j s c (gen Λ (j + i) 𝔟 h) = 𝔟.gradedJetSpace (chartMatrix (Λ.onePointInverseIterate (j + i) s)) (c.smul (Λ.q ^ i)) :=
   (exists_graded_jet_map j s c).choose_spec.2.2 i 𝔟 h
 private theorem gradedJetMap_spec (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) :
     LevelMap.IsLevelExtension j s c (gradedJetMap (Λ := Λ) j s c) :=
@@ -64,7 +64,7 @@ theorem gradedJetSpace_translate (c' : CellDecomposition M) (m : ℤ) (hz : c'.z
   Filtration2.ext (funext fun _ => (ApproximableFamily.gradedJetMap_spec j s c').unique2 ((ApproximableFamily.gradedJetMap_spec j s c).congr m hz hz') _)
 theorem _root_.AuxiliaryTheory.LocalModels.SaturatedFiltration.gradedJetSpace_generatedFiltration (b : SaturatedFiltration M) :
     (b.generatedFiltration Λ j).gradedJetSpace j s c =
-      b.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq j s)) (by rw [det_chartMatrix]; exact one_ne_zero) c :=
+      b.gradedJetSpace (chartMatrix (Λ.onePointInverseIterate j s)) (by rw [det_chartMatrix]; exact one_ne_zero) c :=
   Filtration2.ext (funext fun _ => (ApproximableFamily.gradedJetMap_spec j s c).map_gen_base _ (b.deg _))
 theorem gradedJetSpace_changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) : (ξ.changeCoordinates γ).gradedJetSpace j s c = ξ.gradedJetSpace j (γ • s) c :=
   Filtration2.ext (funext fun _ => (ApproximableFamily.gradedJetMap_spec j (γ • s) c).changeCoordinates γ (ApproximableFamily.gradedJetMap_spec j s c) rfl _)

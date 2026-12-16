@@ -124,7 +124,7 @@ theorem auxNode : genericPairAssembly := fun tr hGen gp nu localCharts_of_scaled
   have pd := fun y (u : y ∈ IsTrivialOn D₁ t) => twistedForm_posDef D (hTrFirst u.1)
   let α := fun y => weightedMinimaSum s (K D.n * (X + 2) ^ c₃) (D.twistedKillingForm (g *ᵥ y))
   have hAlphaGe : ∀ y ∈ IsTrivialOn D₁ t, 1 ≤ α y := fun y u => one_le_sizeSum hSizeCost (pd y u) hOneLeMul
-  have hKillingPSD : ∀ x ∈ D.X, ∀ y ∈ D.X, derivation_div_self_sub D y x ≤ 1 → ((2 ^ c₁ : ℝ) • D.twistedKillingForm y - D.twistedKillingForm x).PosSemidef := fun x u y v l =>
+  have hKillingPSD : ∀ x ∈ D.X, ∀ y ∈ D.X, domainSeparation D y x ≤ 1 → ((2 ^ c₁ : ℝ) • D.twistedKillingForm y - D.twistedKillingForm x).PosSemidef := fun x u y v l =>
     .of_dotProduct_mulVec_nonneg (((twistedForm_posDef D v).smul (by positivity : (0 : ℝ) < 2 ^ c₁)).1.sub (twistedForm_posDef D u).1)
       fun z => by
         rw [sub_mulVec, smul_mulVec, dotProduct_sub, dotProduct_smul, sub_nonneg]
@@ -132,10 +132,10 @@ theorem auxNode : genericPairAssembly := fun tr hGen gp nu localCharts_of_scaled
           (by linarith [Real.sqrt_le_one.2 l]) _) (domainPair_nonneg D v z))
   have ms : ∀ (p : Fin d × Fin 4) (ζ : ℂ), ‖ζ‖ = r → Pi.single p.1 (I ^ p.2.1 * ζ) ∈ ball (0 : Fin d → ℂ) 1 := fun p ζ e => by
     rwa [mem_ball_zero_iff, Pi.norm_single, norm_mul, norm_pow, norm_I, e, one_pow, one_mul]
-  have hDerivBound : ∀ D' g, isLieEmbeddingWithBasepoint D₁ D' g → ∀ a ∈ ball 0 1, derivation_div_self_sub D' (g *ᵥ D₁.y₀) (g *ᵥ χ a) ≤ 1 ∧ derivation_div_self_sub D' (g *ᵥ χ a) (g *ᵥ D₁.y₀) ≤ 1 :=
+  have hDerivBound : ∀ D' g, isLieEmbeddingWithBasepoint D₁ D' g → ∀ a ∈ ball 0 1, domainSeparation D' (g *ᵥ D₁.y₀) (g *ᵥ χ a) ≤ 1 ∧ domainSeparation D' (g *ᵥ χ a) (g *ᵥ D₁.y₀) ≤ 1 :=
     fun D' g hRankData a u => by
       have l : ‖a‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) (mem_ball_zero_iff.1 u).le
-      rw [derivation_div_self_sub, derivation_div_self_sub, ← mulVec_sub, ← mulVec_sub, (tr _ _ g hRankData).2.1, (tr _ _ g hRankData).2.1, ← ch.jet_block_map_eq_top.1]
+      rw [domainSeparation, domainSeparation, ← mulVec_sub, ← mulVec_sub, (tr _ _ g hRankData).2.1, (tr _ _ g hRankData).2.1, ← ch.jet_block_map_eq_top.1]
       exact ⟨((ch.pt 0 (mem_ball_self one_pos)).2.2 a u).2.trans (by rwa [zero_sub, norm_neg]),
         ((ch.pt a u).2.2 0 (mem_ball_self one_pos)).2.trans (by rwa [sub_zero])⟩
   have core : ∀ k f, D₁.IsHolomorphicAtIdentity f → (∀ y ∈ IsTrivialOn D₁ t, norm2 D₁ k f y ≤ 1) → 0 < norm2 D₁ k f x → ∃ y ∈ IsTrivialOn D₁ t, IsReduced2 D ((X + 2) ^ c) (g *ᵥ y) ∧
@@ -168,7 +168,7 @@ theorem auxNode : genericPairAssembly := fun tr hGen gp nu localCharts_of_scaled
       hSProp ζ e _ _ o.1 o.2.1 o.2.2.1 o.2.2.2
     have a0 := fun y u => one_pos.trans_le (hAlphaGe y u)
     have d0 : 0 < d := by_contra fun o => by
-      have q := hKillingPSD _ (hTrFirst u.1) _ (hTrFirst u.1) (by simp [derivation_div_self_sub, hPolar])
+      have q := hKillingPSD _ (hTrFirst u.1) _ (hTrFirst u.1) (by simp [domainSeparation, hPolar])
       have := key Unit _ (fun _ => ⟨pd _ u, q, q⟩) fun j B r' l => absurd (c' r (by simp [hRPos20.le]) j B r' l).1 o
       simp only [univ_unique, sum_singleton, Fintype.card_unique, Nat.cast_one] at this
       nlinarith [mul_pos hBaseCase7 (a0 _ u)]

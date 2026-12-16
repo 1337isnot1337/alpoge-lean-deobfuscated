@@ -38,9 +38,9 @@ theorem pairing_ex_pow (E : MatrixFamily g ℤ) (N : ℕ) (a b : SymplecticIndex
   push_cast
   ring
 
-theorem shift_survives_zero_eq_self (E : MatrixFamily g ℤ) (N : ℕ) (θ : (SymplecticIndex g → ℝ) → ℂ) : shift_invariant_of_le E (survives N 0) θ = θ := by
+theorem shift_survives_zero_eq_self (E : MatrixFamily g ℤ) (N : ℕ) (θ : (SymplecticIndex g → ℝ) → ℂ) : twistedTranslate E (survives N 0) θ = θ := by
   ext p
-  simp [shift_invariant_of_le, show survives N (0 : SymplecticIndex g → ℤ) = 0 from funext fun i => by simp [survives], logDeriv2, hIdem4]
+  simp [twistedTranslate, show survives N (0 : SymplecticIndex g → ℤ) = 0 from funext fun i => by simp [survives], logDeriv2, hIdem4]
 
 theorem theta_rational_eq_shifted (d : ThetaStandardAndRational) {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (N : ℕ) (a : SymplecticIndex g → ℤ) :
     (exceptionRateNNReal τ fun i => (a i : ℚ) / N) = realOrder τ (survives N a) := by
@@ -50,8 +50,8 @@ theorem theta_rational_eq_shifted (d : ThetaStandardAndRational) {τ : Coordinat
   simp [survives]
 
 theorem theta_level_eq_shifted (d : ThetaStandardAndRational) {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (M : ℕ) (c : LayeredIndex g M) :
-    bound_of_combined_polynomial_families M τ c = realOrder τ (survives M fun i => (c i : ℕ)) := by
-  rw [← theta_rational_eq_shifted d h, bound_of_combined_polynomial_families]
+    thetaConstantAtLevel M τ c = realOrder τ (survives M fun i => (c i : ℕ)) := by
+  rw [← theta_rational_eq_shifted d h, thetaConstantAtLevel]
   simp
 
 theorem hComp10 (minLie : MinimalLieDomainProperties) (powAct : GaloisTransportOfLieDomains) (d : ThetaStandardAndRational) : ValuationFieldModels := by
@@ -88,7 +88,7 @@ theorem complex_rho_grade_one_blocks (base : ThetaBaseExistence) (a1 : Normalize
     · exact (dl.mul_right ((1 : Matrix _ _ ℤ) i j)).trans (dvd_of_eq (sub_one_mul _ _))
     all_goals simp [-fromBlocks_one]
   obtain ⟨κ, hKappaNe, h⟩ := mk.val
-  replace h : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ * bound_of_combined_polynomial_families M τ' c := fun c => by
+  replace h : ∀ c, σ (thetaConstantAtLevel M τ c) = κ * thetaConstantAtLevel M τ' c := fun c => by
     have p := (c2 _ _ _ _ ((d g).2 τ' mk.tgt).1).1 M hM 0
     rw [shift_survives_zero_eq_self] at p
     rw [theta_level_eq_shifted d hk.1, theta_level_eq_shifted d mk.tgt, ← theta_rational_eq_shifted d hk.1, h M _ (by positivity) dvd_rfl, theta_rational_eq_shifted d mk.tgt, ← p, ← p]
@@ -101,7 +101,7 @@ theorem complex_rho_grade_one_blocks (base : ThetaBaseExistence) (a1 : Normalize
   obtain ⟨c₀, hc⟩ := Finset.card_pos.1 (B.card T hT ▸ (by positivity) : 0 < T.card)
   have n0 := Finset.prod_ne_zero_iff.1 hTSpec c₀ hc
   have n1 := (map_ne_zero σ).2 n0
-  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
+  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * thetaConstantAtLevel M τ c₀ / σ (thetaConstantAtLevel M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
     rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]

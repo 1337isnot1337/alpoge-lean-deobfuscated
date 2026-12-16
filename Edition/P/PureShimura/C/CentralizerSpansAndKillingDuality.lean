@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.hBOne
 open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R Filter Topology
 open Algebra (adjoin commute_of_mem_adjoin_singleton_of_commute commute_of_mem_adjoin_self)
-open GeometricPointStabilizers (centralizerSet left_combined_of_linear_input spectrumCard toFamily2 HasExactLevel)
+open GeometricPointStabilizers (centralizerSet lieNormalizer spectrumCard toFamily2 HasExactLevel)
 open hPowDiv2 (hMem8)
 variable {n : ℕ} {L : LieLattice2 n} {A B M N X e ω : SquareMatrix n ℂ} {S W : centralizerSet n ℂ} {a b u v w x : Vec2 n ℂ} {μ : ℂ}
 

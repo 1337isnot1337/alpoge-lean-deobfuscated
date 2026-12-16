@@ -160,33 +160,33 @@ theorem HasBoundedCoefficients.mul {f g : productCoeff n} (h : HasBoundedCoeffic
 theorem indicator2 {P : (Fin n →₀ ℕ) → Prop} (h0 : P 0) (h1 : ∀ ν i, P ν → P (ν + single i 1)) (ν : Fin n →₀ ℕ) : P ν :=
   Finsupp.induction ν h0 fun i m f _ _ h => Nat.rec (motive := fun m => P (single i m + f)) (by simpa using h)
     (fun m ih => by rw [Finsupp.single_add i m 1, add_right_comm]; exact h1 _ _ ih) m
-abbrev degree_le_of_bounded_shear {R : Type} [CommMonoid R] (z : Fin n → R) (ν : Fin n →₀ ℕ) : R := ν.prod fun j m => z j ^ m
-theorem monomial_add_single2 {R : Type} [CommMonoid R] (z : Fin n → R) (ν : Fin n →₀ ℕ) (i : Fin n) : degree_le_of_bounded_shear z (ν + single i 1) = degree_le_of_bounded_shear z ν * z i := by
-  simp [degree_le_of_bounded_shear, Finsupp.prod_add_index', pow_add]
+abbrev evalMonomial {R : Type} [CommMonoid R] (z : Fin n → R) (ν : Fin n →₀ ℕ) : R := ν.prod fun j m => z j ^ m
+theorem monomial_add_single2 {R : Type} [CommMonoid R] (z : Fin n → R) (ν : Fin n →₀ ℕ) (i : Fin n) : evalMonomial z (ν + single i 1) = evalMonomial z ν * z i := by
+  simp [evalMonomial, Finsupp.prod_add_index', pow_add]
 theorem degree_add_single (ν : Fin n →₀ ℕ) (i : Fin n) : degree (ν + single i 1) = degree ν + 1 := by simp
-theorem isBoundedDatum_monomial {μ : Fin n → ℂ} (h : ∀ i, isBoundedDatum k D (μ i)) : ∀ ν, isBoundedDatum k (D ^ degree ν) (degree_le_of_bounded_shear μ ν) :=
+theorem isBoundedDatum_monomial {μ : Fin n → ℂ} (h : ∀ i, isBoundedDatum k D (μ i)) : ∀ ν, isBoundedDatum k (D ^ degree ν) (evalMonomial μ ν) :=
   indicator2 (by simpa using isBoundedDatum_one one_pos) fun ν i ih => by rw [monomial_add_single2, degree_add_single]; exact ih.mul (h i)
-theorem hasUniformTupleHeightBound_monomial {z : Fin n → productCoeff n} (h : ∀ i, HasBoundedCoefficients k M D (z i)) (hD : (M + 1) ^ n ≤ D) : ∀ ν, HasBoundedCoefficients k M (D ^ (2 * degree ν)) (degree_le_of_bounded_shear z ν) :=
+theorem hasUniformTupleHeightBound_monomial {z : Fin n → productCoeff n} (h : ∀ i, HasBoundedCoefficients k M D (z i)) (hD : (M + 1) ^ n ≤ D) : ∀ ν, HasBoundedCoefficients k M (D ^ (2 * degree ν)) (evalMonomial z ν) :=
   indicator2 (fun ν _ => by
-    rw [degree_le_of_bounded_shear, Finsupp.prod_zero_index, coeff_one]
+    rw [evalMonomial, Finsupp.prod_zero_index, coeff_one]
     split_ifs
     exacts [isBoundedDatum_one (by simp), isBoundedDatum_zero]) fun ν i ih => by rw [monomial_add_single2, degree_add_single]; exact ih.mul (h i) hD
 variable {ψ : Fin n → productCoeff n}
-theorem degree_le_order_monomial (h : ∀ i, (ψ i).constantCoeff = 0) : ∀ ν, ((degree ν : ℕ) : ℕ∞) ≤ (degree_le_of_bounded_shear ψ ν).order := indicator2 (by simp) fun ν i ih => by
+theorem degree_le_order_monomial (h : ∀ i, (ψ i).constantCoeff = 0) : ∀ ν, ((degree ν : ℕ) : ℕ∞) ≤ (evalMonomial ψ ν).order := indicator2 (by simp) fun ν i ih => by
   rw [monomial_add_single2, degree_add_single, Nat.cast_succ]
   exact (add_le_add ih (one_le_order_iff_constCoeff_eq_zero.2 (h i))).trans le_order_mul
 theorem lead {Λ : Fin n → ℂ} (h : ∀ i, (ψ i).constantCoeff = 0) (h' : ∀ i, 2 ≤ (ψ i - Λ i • X i).order) {ν l : Fin n →₀ ℕ}
-    (hl : degree l ≤ degree ν) : coeff l (degree_le_of_bounded_shear ψ ν) = if l = ν then degree_le_of_bounded_shear Λ ν else 0 := by
-  have : ∀ ν, ((degree ν : ℕ) + 1 : ℕ∞) ≤ (degree_le_of_bounded_shear ψ ν - degree_le_of_bounded_shear Λ ν • degree_le_of_bounded_shear X ν).order := indicator2 (by simp) fun ν i ih => by
-    rw [monomial_add_single2, monomial_add_single2, monomial_add_single2, degree_add_single, Nat.cast_succ, ← smul_mul_smul_comm, ← sub_add_sub_cancel _ (degree_le_of_bounded_shear Λ ν • degree_le_of_bounded_shear X ν * ψ i),
+    (hl : degree l ≤ degree ν) : coeff l (evalMonomial ψ ν) = if l = ν then evalMonomial Λ ν else 0 := by
+  have : ∀ ν, ((degree ν : ℕ) + 1 : ℕ∞) ≤ (evalMonomial ψ ν - evalMonomial Λ ν • evalMonomial X ν).order := indicator2 (by simp) fun ν i ih => by
+    rw [monomial_add_single2, monomial_add_single2, monomial_add_single2, degree_add_single, Nat.cast_succ, ← smul_mul_smul_comm, ← sub_add_sub_cancel _ (evalMonomial Λ ν • evalMonomial X ν * ψ i),
       ← sub_mul, ← mul_sub]
     refine (le_min ((add_le_add ih (one_le_order_iff_constCoeff_eq_zero.2 (h i))).trans le_order_mul) ?_).trans min_order_le_add
     exact ((add_assoc _ _ _).trans_le (add_le_add ((degree_le_order_monomial constantCoeff_X ν).trans le_order_smul) (h' i))).trans le_order_mul
   have := coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_of_le hl) (this ν) : ((degree l : ℕ) : ℕ∞) < _)
-  rw [map_sub, sub_eq_zero, map_smul, show degree_le_of_bounded_shear X ν = _ from (monomial_one_eq ν).symm, coeff_monomial] at this
+  rw [map_sub, sub_eq_zero, map_smul, show evalMonomial X ν = _ from (monomial_one_eq ν).symm, coeff_monomial] at this
   simpa using this
 theorem exp (h : ∀ i, (ψ i).constantCoeff = 0) (f : productCoeff n) {ν : Fin n →₀ ℕ} (hν : degree ν ≤ M) :
-    coeff ν (f.subst ψ) = ∑ μ ∈ boxFinset n M, coeff μ f * coeff ν (degree_le_of_bounded_shear ψ μ) := by
+    coeff ν (f.subst ψ) = ∑ μ ∈ boxFinset n M, coeff μ f * coeff ν (evalMonomial ψ μ) := by
   rw [coeff_subst (hasSubst_of_constantCoeff_zero h)]
   exact finsum_eq_sum_of_support_subset _ fun μ hμ => Finset.mem_coe.2 (mem_boxFinset_iff.2 (le_trans (Nat.cast_le.1
     ((degree_le_order_monomial h μ).trans (order_le (right_ne_zero_of_mul hμ)))) hν))
@@ -217,9 +217,9 @@ theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := by
   have hTwoLeDThree : 2 ≤ D₃ := (m1.2.2.trans M.le_succ).trans ((Nat.le_self_pow n.succ_ne_zero _).trans d1)
   have hBoundedLambda : ∀ i, isBoundedDatum k D₃ (Λ i) := fun i => by
     have := lead h2 f1 (le_refl (degree (single i 1)))
-    simp only [degree_le_of_bounded_shear, pow_zero, Finsupp.prod_single_index, pow_one, if_true] at this
+    simp only [evalMonomial, pow_zero, Finsupp.prod_single_index, pow_one, if_true] at this
     exact this ▸ d3 i _ (by simp; omega)
-  have hBoundedDiff : ∀ p ∈ Finset.univ ×ˢ boxFinset n M, isBoundedDatum k (D₃ ^ (M + 1)) (Λ p.1 + -degree_le_of_bounded_shear Λ p.2) := fun p hp =>
+  have hBoundedDiff : ∀ p ∈ Finset.univ ×ˢ boxFinset n M, isBoundedDatum k (D₃ ^ (M + 1)) (Λ p.1 + -evalMonomial Λ p.2) := fun p hp =>
     ((hBoundedLambda _).up (dvd_pow_self _ (by omega)) (by positivity)).add
       ((isBoundedDatum_monomial hBoundedLambda _).neg2.le (by omega) (mem_boxFinset_iff.1 (Finset.mem_product.1 hp).2)) hTwoLeDThree
   obtain ⟨D, e1, e2, hDBound, hDSpec⟩ := exists_common_inv_bound (m := n * (M + 1) ^ n) _ (by omega) hBoundedDiff
@@ -233,7 +233,7 @@ theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := by
       rw [z0 i ν h, coeff_X]
       split_ifs
       exacts [isBoundedDatum_one (by positivity), isBoundedDatum_zero]
-    refine ⟨(boxFinset n M).erase ν, 0, fun l => coeff ν (degree_le_of_bounded_shear φ l) * (Λ i + -degree_le_of_bounded_shear Λ ν)⁻¹, id,
+    refine ⟨(boxFinset n M).erase ν, 0, fun l => coeff ν (evalMonomial φ l) * (Λ i + -evalMonomial Λ ν)⁻¹, id,
       Finset.card_erase_le.trans (card_boxFinset_le.trans hDBounds.1), isBoundedDatum_zero, ?_, fun l hl => ?_⟩
     · have := exp h2 (z i) hν
       rw [h4, map_smul, ← Finset.add_sum_erase _ _ (mem_boxFinset_iff.2 hν), lead h2 f1 le_rfl, if_pos rfl, smul_eq_mul] at this
@@ -250,17 +250,17 @@ theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := by
     exact Nat.pow_le_pow_left (Nat.pow_le_pow_left (hDBound.trans (Nat.pow_le_pow_left d2 _)) _) _
   generalize D ^ ((2 * M + 1 + 2) * (M + 1)) = E at s1 g1 g2 hPowLe
   have hELower : (M + 1) ^ n ≤ E := hDBounds.1.trans (Nat.le_of_dvd g2 g1)
-  have hSubstEigen : ∀ κ, (degree_le_of_bounded_shear z κ).subst ψ = degree_le_of_bounded_shear μ κ • degree_le_of_bounded_shear z κ := indicator2 ((congrFun (coe_substAlgHom
+  have hSubstEigen : ∀ κ, (evalMonomial z κ).subst ψ = evalMonomial μ κ • evalMonomial z κ := indicator2 ((congrFun (coe_substAlgHom
     (hasSubst_of_constantCoeff_zero h7)).symm 1).trans ((map_one _).trans (one_smul ℂ _).symm)) fun κ i ih => by
       rw [monomial_add_single2, monomial_add_single2, subst_mul (hasSubst_of_constantCoeff_zero h7), ih, hBound, smul_mul_smul_comm]
-  have hCoeffDelta : ∀ {κ l}, degree l ≤ degree κ → coeff l (degree_le_of_bounded_shear z κ) = if l = κ then 1 else 0 := fun h => by
-    simpa [degree_le_of_bounded_shear, Finsupp.prod] using lead (Λ := 1) hConstCoeffZero (by simpa using h3) h
-  have s2 : ∀ ν, degree ν ≤ M → ∀ κ, degree κ ≤ M → isBoundedDatum k (E ^ ((3 * M + 2) * (M + 1))) (coeff ν (degree_le_of_bounded_shear ψ κ)) := fun ν hν κ hκ => by
-    refine rec (hDBounds.2.trans (Nat.le_of_dvd g2 g1)) (degree · ≤ M) (M - degree ·) (fun κ => coeff ν (degree_le_of_bounded_shear ψ κ)) (fun κ hκ =>
-      ⟨(boxFinset n M).erase κ, degree_le_of_bounded_shear μ κ * coeff ν (degree_le_of_bounded_shear z κ), fun l => -coeff l (degree_le_of_bounded_shear z κ), id, Finset.card_erase_le.trans (card_boxFinset_le.trans hELower),
+  have hCoeffDelta : ∀ {κ l}, degree l ≤ degree κ → coeff l (evalMonomial z κ) = if l = κ then 1 else 0 := fun h => by
+    simpa [evalMonomial, Finsupp.prod] using lead (Λ := 1) hConstCoeffZero (by simpa using h3) h
+  have s2 : ∀ ν, degree ν ≤ M → ∀ κ, degree κ ≤ M → isBoundedDatum k (E ^ ((3 * M + 2) * (M + 1))) (coeff ν (evalMonomial ψ κ)) := fun ν hν κ hκ => by
+    refine rec (hDBounds.2.trans (Nat.le_of_dvd g2 g1)) (degree · ≤ M) (M - degree ·) (fun κ => coeff ν (evalMonomial ψ κ)) (fun κ hκ =>
+      ⟨(boxFinset n M).erase κ, evalMonomial μ κ * coeff ν (evalMonomial z κ), fun l => -coeff l (evalMonomial z κ), id, Finset.card_erase_le.trans (card_boxFinset_le.trans hELower),
         ?_, ?_, fun l hl => ?_⟩) _ κ hκ (Nat.lt_succ_of_le (Nat.sub_le _ _))
     · exact (pow_add E _ _ ▸ (isBoundedDatum_monomial (fun i => (hDThreeBound i).up (e1.trans g1) g2) κ).mul (hasUniformTupleHeightBound_monomial s1 hELower κ ν hν)).le g2 (by omega)
-    · have := exp h7 (degree_le_of_bounded_shear z κ) hν
+    · have := exp h7 (evalMonomial z κ) hν
       rw [hSubstEigen, map_smul, ← Finset.add_sum_erase _ _ (mem_boxFinset_iff.2 hκ), hCoeffDelta le_rfl, if_pos rfl, smul_eq_mul] at this
       simp only [neg_mul, Finset.sum_neg_distrib, id]
       linear_combination -this

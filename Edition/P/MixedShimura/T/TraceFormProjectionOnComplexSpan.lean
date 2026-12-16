@@ -26,7 +26,7 @@ theorem cocycle_assembly_proof : MainImplication4 := by
   let Y : W →ₗ[ℚ] MatrixFamily (g + r) ℚ := lieBlockLinearMap m1 ℚ ∘ₗ LinearMap.id.prodMap ((infSymplecticSubmodule g ℚ).subtype.prodMap LinearMap.id)
   have hY : ∀ w : W, Y w = toSubmodule2 w.1 w.2.1.1 w.2.2.1 w.2.2.2 := fun _ => rfl
   obtain ⟨n, ⟨β⟩⟩ : ∃ n, Nonempty (Module.Basis (Fin n) ℚ W) := ⟨_, ⟨Module.finBasis ℚ W⟩⟩
-  obtain ⟨G, hG⟩ : ∃ G : Γ → MatrixFamily (g + r) ℚ, ∀ γ, G γ = group_compatibility_of_lifts (repMatrix ℚ (π γ)) (b γ) (c γ) := ⟨_, fun _ => rfl⟩
+  obtain ⟨G, hG⟩ : ∃ G : Γ → MatrixFamily (g + r) ℚ, ∀ γ, G γ = jacobiBlockMatrix (repMatrix ℚ (π γ)) (b γ) (c γ) := ⟨_, fun _ => rfl⟩
   have hc : ∀ γ (w : W), G γ * Y w * (G γ)⁻¹ - Y w = toSubmodule2 0 (conjAction3 ℚ (π γ) w.2.1.1 - w.2.1.1)
       (repMatrix ℚ (π γ) * w.2.2.1 - w.2.2.1 + (w.1 • b γ - conjAction3 ℚ (π γ) w.2.1.1 * b γ))
       (scaledBoxBudget (b γ) (repMatrix ℚ (π γ) * w.2.2.1) - (2 : ℚ)⁻¹ • scaledBoxBudget (b γ) (conjAction3 ℚ (π γ) w.2.1.1 * b γ) + (2 * w.1) • c γ) := by

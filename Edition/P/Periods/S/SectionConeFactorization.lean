@@ -27,7 +27,7 @@ theorem isSection_of_lattice_section (X : ArithmeticThetaSystem g k Γ) {q : ℕ
   ext i <;> simp [Torsion5.withTensor, localShiftPoint]
 
 private theorem isSection_theta_coordinate {Ω : Matrix (Fin g) (Fin g) ℂ} {N M : ℕ} (hPos22 : CellAssignment Ω) (hN : Even N)
-    (b : LayeredIndex (Fin g) N) : PeriodLatticeRealization.IsWeightedAutomorphic M Ω (N ^ 2) fun a => mul_vec_eq_of_cm_fixed_torsion N Ω a b := by
+    (b : LayeredIndex (Fin g) N) : PeriodLatticeRealization.IsWeightedAutomorphic M Ω (N ^ 2) fun a => scaledTranslatedThetaChar N Ω a b := by
   refine ⟨⟨fun z => thetaLevel N Ω z b, differentiable_pi.1 (differentiable_theta_level hPos22 N) b, fun a => ?_⟩, fun l => funext fun a => ?_⟩
   · beta_reduce
     rw [congrFun (hPos22.shifted_eq_exp_smul N a) b, Pi.smul_apply, smul_eq_mul]
@@ -53,7 +53,7 @@ theorem exists_cone_of_sections {Ω : Matrix (Fin g) (Fin g) ℂ} {ι : Type} [F
     rw [e]
     push_cast
     rfl
-  let ψ : ι ⊕ LayeredIndex (Fin g) N → V (Fin g) → ℂ := fun j a => Sum.elim (P · a) (mul_vec_eq_of_cm_fixed_torsion N Ω a) j
+  let ψ : ι ⊕ LayeredIndex (Fin g) N → V (Fin g) → ℂ := fun j a => Sum.elim (P · a) (scaledTranslatedThetaChar N Ω a) j
   have value (a) : (ψ · a) = ex ((N : ℂ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) • φ (R a) := funext fun j => by
     rw [hR]
     cases j with

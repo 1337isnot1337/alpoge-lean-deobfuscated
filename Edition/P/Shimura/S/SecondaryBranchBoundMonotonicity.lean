@@ -87,7 +87,7 @@ theorem secondary_branch_of_bounded_inputs (a : OptimalSubvarietyInputs) (x₀ :
       fun p m => ⟨(hF p m).1, (hF p m).2.1, fun z u γ i δ d => ?_⟩
     obtain ⟨v, -, n, v1, l, x, v2, v3, hScaleEq22⟩ := hF p m
     obtain ⟨hZMem, hZCondition, -⟩ := vertical_locus_preserves_hull_and_dim a l1 D.symm (subset_of_closed6 hV v) u
-    change toFamily2 M 𝔲 p = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (B := B) (r := r) l x) at hScaleEq22
+    change toFamily2 M 𝔲 p = levelOrbit M (pairedLocus (B := B) (r := r) l x) at hScaleEq22
     rw [toFamily2, ← hZCondition] at hScaleEq22
     obtain ⟨γ₀, g1, δ₀, g2, w, hWMem, hZEqTransform⟩ := hScaleEq22.le (mem_orbit_hull ((L _ z).2 ((L _ z).1 ((l1 g r B).1 𝔲 D.symm z hZMem).1).1).1)
     obtain ⟨hWDomain, hSubset, -⟩ := ((L _ _).2 ((L _ _).1 v2).1).2.2.1 w hWMem

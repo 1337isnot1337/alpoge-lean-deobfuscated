@@ -16,7 +16,7 @@ namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel Complex
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 variable {n N m l l₀ : ℕ} {L : LieLattice2 n} {L' : LieLattice2 N} {L'' : LieLattice2 m} {Q : Matrix (Fin N) (Fin n) ℂ}
 
 theorem exists_rat_of_galois_fixed {c : ℂ} (h : ∀ σ : IsIntegralAutomorph, σ c = c) : ∃ q : ℚ, (q : ℂ) = c := PureShimura2.scaleFactor5.SpecialPointStructure.rational_of_galois_fixed (Siegel2.F.complex_automorphism_toolkit Siegel2.F.complex_extensions_and_independence) h

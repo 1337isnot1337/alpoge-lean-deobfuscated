@@ -155,7 +155,7 @@ theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTran
     rw [← reindexRat_mul, Matrix.mul_assoc, nonsing_inv_mul_cancel_left _ _ (Z.logT.isUnit_det_of_basisChange iA.1)]
   simp only [smul_smul, e1] at hScaledPowerComparison
   rw [show gens * (e * w) = w * (e * gens) by ring]
-  exact ⟨_, (first_height_le_second_height D').mul_mem ((first_height_le_second_height D').smul_mem ((first_height_le_second_height D').pow_mem hj w) ρ') (holomorphic_comp_equivariant_map L.cayley_param_bijection L.lie_domain_chart_structure c' hOffdiagBound
+  exact ⟨_, (holomorphicAtIdentitySubalgebra D').mul_mem ((holomorphicAtIdentitySubalgebra D').smul_mem ((holomorphicAtIdentitySubalgebra D').pow_mem hj w) ρ') (holomorphic_comp_equivariant_map L.cayley_param_bijection L.lie_domain_chart_structure c' hOffdiagBound
     (L.realMatrix_mul_ad_eq_ad_mul ⟨bp'.2.2.1, bp'.2.2.2.1⟩) bp'.2.2.2.1 hj'),
     explicit_relation_mono (explicit_relation_trans (explicit_relation_mono hScaledPowerComparison lb) (explicit_relation_mono hMulLe17 hScaleLe24) hGramBound hTracePolyBounds hEPos w0 hShiftPos (mul_pos e0 hEPos)) hWeightedSumLe⟩
 

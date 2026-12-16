@@ -24,9 +24,9 @@ def IsoData {G : Type} [Group G] (Γ : Subgroup G) (𝓗 : Set G) (N : ℕ) : Pr
   ∃ S : Finset G, S.card < N ∧ ∀ β ∈ 𝓗, ∃ t ∈ S, t⁻¹ * β ∈ Γ
 def IsReduced2 (Y : Set T.X) : Prop := ∀ j, ∀ a : m.A V ⊤, T.extendedDegree j a.1 → (∀ y ∈ Y, V.valuation (T.ev y a.1) < 1) → a ∈ m.toFamily2 V ⊤
 def AgreesOnAlgebraic (A : Subgroup T.G) (γ : T.G) (w w' : ValuationSubring T.Ω) : Prop :=
-  ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, (T.ι f ∈ w ↔ T.ι (T.ρ γ f) ∈ w') ∧ (w.valuation (T.ι f) < 1 ↔ w'.valuation (T.ι (T.ρ γ f)) < 1)
+  ∀ f ∈ T.fixedPoints A, (T.ι f ∈ w ↔ T.ι (T.ρ γ f) ∈ w') ∧ (w.valuation (T.ι f) < 1 ↔ w'.valuation (T.ι (T.ρ γ f)) < 1)
 def isNondegenerate (p : ℕ) (A : Subgroup T.G) (w : ValuationSubring T.Ω) : Prop :=
-  ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, ∀ N : ℕ, ∃ a ∈ HasCompatibleGaloisLift T ⊤ (.range m.z), w.valuation (T.ι f - a) ≤ w.valuation p ^ N
+  ∀ f ∈ T.fixedPoints A, ∀ N : ℕ, ∃ a ∈ HasCompatibleGaloisLift T ⊤ (.range m.z), w.valuation (T.ι f - a) ≤ w.valuation p ^ N
 end
 def ValuationFrobLiftFromPoints : Prop := ForAllGaloisExtensions fun T m V p => ∀ (E : Finset T.G) Y, IsReduced2 m V Y → (∀ y ∈ Y, m.CoordinateFamily V y ∧ ∀ β ∈ E, IsAdmissibleData2 m V p y (β • y)) →
   ∃ w, m.IsAdaptedValuation2 V w ∧ (∀ β ∈ E, PrimeFiltrationFamily m V p β w) ∧ ∀ f ∈ m.B V ⊥, (∀ y ∈ Y, V.valuation (T.ev y f) = 1) → w.valuation (T.ι f) = 1
@@ -60,10 +60,10 @@ def SpreadFormalFrobLiftFromPoint : Prop := ForAllGaloisExtensions fun T m V p =
       m.CoordinateFamily V (s • g • y) ∧ EtaleCoordinates3 m V Φ (m.Γ ⊓ powAct g m.Γ) y)
 def DeriveSpreadFormalFrobLift : Prop := GoodReductionBound2 → totalVGram → GoodPointStatement → stabilizer_fixed_algebraic_over_generators → expansion_coeff_algebraic_and_equivariant → integral_of_bounded_denominator_powers → integral_closure_graded_description → SpreadFormalFrobLiftFromPoint
 
-def first_height_le_second_height (D : Datum2) (p M : ℕ) (δ : SquareMatrix D.n ℚ) : Set (SquareMatrix D.n ℚ) :=
+def coprimeIntertwinedIsogenySet (D : Datum2) (p M : ℕ) (δ : SquareMatrix D.n ℚ) : Set (SquareMatrix D.n ℚ) :=
   {β | IsBoundedIsogeny D D p β ∧ Eqv p M β 1 ∧ ∃ d η η', d.Coprime p ∧ IsBoundedIsogeny D D d η ∧ IsBoundedIsogeny D D d η' ∧ β * η = η' * δ}
-def HeckeCosetCountBound : Prop := ∀ D c 𝔱 M, IsAdaptedSelfCentralizingSubspace D c 𝔱 → 0 < M → 3 ∣ M → FunctionalTranscendence fun p v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → δ ∈ first_height_le_second_height D p M δ ∧
-  ∃ S : Finset (SquareMatrix D.n ℚ), S.card < 2 * p ^ complexDimension2 D.L D.y₀ ∧ ∀ β ∈ first_height_le_second_height D p M δ, ∃ t ∈ S, t ∈ first_height_le_second_height D p M δ ∧ ∃ γ ∈ D.level2 M, β = t * queryKey γ.1
+def HeckeCosetCountBound : Prop := ∀ D c 𝔱 M, IsAdaptedSelfCentralizingSubspace D c 𝔱 → 0 < M → 3 ∣ M → FunctionalTranscendence fun p v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → δ ∈ coprimeIntertwinedIsogenySet D p M δ ∧
+  ∃ S : Finset (SquareMatrix D.n ℚ), S.card < 2 * p ^ complexDimension2 D.L D.y₀ ∧ ∀ β ∈ coprimeIntertwinedIsogenySet D p M δ, ∃ t ∈ S, t ∈ coprimeIntertwinedIsogenySet D p M δ ∧ ∃ γ ∈ D.level2 M, β = t * queryKey γ.1
 def ExistsComplexFrobLift : Prop := ∀ (p : ℕ) (V : ValuationSubring ℂ), p.Prime → V.valuation p < 1 → ∃ σ, BoundedGraphInput V p σ
 def ActionPreservesClass : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), HasBoundedProjectiveCoords fun _ v => ∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v C y → inSomeLocalChart v C (translateWitt α y)
 variable {p : ℕ} (v : Place2 p) {D : Datum2} (C : D.ThetaFamilyData) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel)
@@ -71,7 +71,7 @@ def IsThetaFrobCongruent (y y' : Vec2 D.n ℝ) : Prop := ∃ i, LocalAlgebraicCh
   ∀ j, v.V.valuation (C.θ 3 y' j / C.θ 3 y' i - (C.θ 3 y j / C.θ 3 y i) ^ p) < 1
 structure FrobeniusCompatibility3 (δ : T.G) : Prop where
   one : ∃ (k : ℕ) (h : MvPolynomial (Fin (C.r 3)) v.V), h.IsHomogeneous k ∧ (∃ y, UniformResiduesBelowDepth v C h y) ∧ ∀ y, UniformResiduesBelowDepth v C h y → ∃ γ ∈ D.level2 3,
-    IsThetaFrobCongruent v C y (translateWitt (o.mat δ * queryKey γ.1) y) ∧ ∀ β ∈ first_height_le_second_height D p 3 (o.mat δ), IsThetaFrobCongruent v C y (translateWitt β y) → ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (o.mat δ * queryKey γ.1)
+    IsThetaFrobCongruent v C y (translateWitt (o.mat δ * queryKey γ.1) y) ∧ ∀ β ∈ coprimeIntertwinedIsogenySet D p 3 (o.mat δ), IsThetaFrobCongruent v C y (translateWitt β y) → ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (o.mat δ * queryKey γ.1)
   diagonal_equalizer_stable : normProduct.Stab v C 1 {β | ∃ γ ∈ D.level2 3, ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (o.mat δ * queryKey γ.1)}
   frobenius_orbit_lift_of_inputs : ∀ s Φ y I τ, encodedChartWitness s δ Φ → IsGoodPoint4 m v.V y I τ → (∃ u : productCoeff T ℂ, ∃ t : ℂˣ, IsUnit u ∧ m.CoordinateFamily v.V (t • δ • y) ∧
     ∀ i, Condition v.V (u * τ (Φ (m.z i)) - τ (m.z i) ^ p)) → normProduct.Frame2 v C (o.mat δ) (o.pr y)

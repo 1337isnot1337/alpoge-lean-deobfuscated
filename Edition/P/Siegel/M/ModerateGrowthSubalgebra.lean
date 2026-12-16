@@ -67,7 +67,7 @@ theorem latticeBound_mono {c c' : ℝ} (h0 : 0 < c') (hc : c' ≤ c) {τ : Coord
 theorem ratIndicator_mul_bound_by_theta_norm (hSum8 : hLambdaBounds) (action_identities_hold : ActionCocycleIdentities) (hLayeredIndex : SizeBoundsUnderAction) {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hM : 0 < M)
     (hc : 0 < c) (hB : Base g M c 𝒯) {T : Finset (LayeredIndex g M)} (hT : T ∈ 𝒯) (k : ℕ) {F : Point3 g → ℂ} (hF : IsModerateGrowth F)
     (γ : SubFamily g) : ∃ C : ℝ, 0 ≤ C ∧ ∀ v ∈ heightSubmodule g, IsReduced3 c (sym (act5 γ v)) →
-      ‖ratIndicator M T (sym v) * F v‖ ≤ C * ‖bound_of_combined_polynomial_families M (sym v)‖ ^ (k + 4 ^ g) := by
+      ‖ratIndicator M T (sym v) * F v‖ ≤ C * ‖thetaConstantAtLevel M (sym v)‖ ^ (k + 4 ^ g) := by
   obtain ⟨C1, h1⟩ := (hLayeredIndex g).2 c hc
   obtain ⟨invConstant, h2⟩ := (hLayeredIndex g).1 γ⁻¹
   obtain ⟨growthConstant, n, hGrowthConstantSpec, h3⟩ := (moderateGrowthSubalgebra g).mul_mem ((moderateGrowthSubalgebra g).pow_mem ((moderateGrowthSubalgebra g).add_mem (moderateGrowthSubalgebra g).one_mem (norm_det_den_mem_moderateGrowth γ)) k)
@@ -108,7 +108,7 @@ theorem ratIndicator_mul_bound_by_theta_norm (hSum8 : hLambdaBounds) (action_ide
     rw [← hNormSSqEqDetNorm, ← Complex.ofReal_one, ← Complex.ofReal_add, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     nlinarith [norm_nonneg s]
   obtain ⟨⟨i, hi⟩, -, hχ⟩ := h4 _ hr
-  have hDeltaLeNormProduct : δ ≤ ‖s‖ * ‖bound_of_combined_polynomial_families M (sym v)‖ := by
+  have hDeltaLeNormProduct : δ ≤ ‖s‖ * ‖thetaConstantAtLevel M (sym v)‖ := by
     obtain ⟨j, rfl⟩ := π.surjective i
     rw [hSEq, norm_mul, norm_mul, hζ1, mul_one] at hi
     exact hi.trans (mul_le_mul_of_nonneg_left (norm_le_pi_norm _ j) (norm_nonneg _))
@@ -121,13 +121,13 @@ theorem ratIndicator_mul_bound_by_theta_norm (hSum8 : hLambdaBounds) (action_ide
     exact this.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le)
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity), norm_mul]
   calc ‖ratIndicator M T (sym v)‖ * ‖F v‖ * δ ^ (k + 4 ^ g)
-      ≤ ‖ratIndicator M T (sym v)‖ * ‖F v‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M (sym v)‖) ^ (k + 4 ^ g) := by gcongr
-    _ = (‖s‖ ^ 4 ^ g * ‖ratIndicator M T (sym v)‖) * (‖s‖ ^ k * ‖F v‖) * ‖bound_of_combined_polynomial_families M (sym v)‖ ^ (k + 4 ^ g) := by
+      ≤ ‖ratIndicator M T (sym v)‖ * ‖F v‖ * (‖s‖ * ‖thetaConstantAtLevel M (sym v)‖) ^ (k + 4 ^ g) := by gcongr
+    _ = (‖s‖ ^ 4 ^ g * ‖ratIndicator M T (sym v)‖) * (‖s‖ ^ k * ‖F v‖) * ‖thetaConstantAtLevel M (sym v)‖ ^ (k + 4 ^ g) := by
         rw [mul_pow, pow_add ‖s‖]; ring
     _ ≤ (|decayConstant| * Real.exp (-(δ * t))) * (growthConstant * ((|invConstant| + 1) * (|C1| + 1) ^ 6) ^ n * (1 + t) ^ (6 * n)) *
-          ‖bound_of_combined_polynomial_families M (sym v)‖ ^ (k + 4 ^ g) := by gcongr
+          ‖thetaConstantAtLevel M (sym v)‖ ^ (k + 4 ^ g) := by gcongr
     _ = |decayConstant| * (growthConstant * ((|invConstant| + 1) * (|C1| + 1) ^ 6) ^ n) * ((1 + t) ^ (6 * n) * Real.exp (-(δ * t))) *
-          ‖bound_of_combined_polynomial_families M (sym v)‖ ^ (k + 4 ^ g) := by ring
+          ‖thetaConstantAtLevel M (sym v)‖ ^ (k + 4 ^ g) := by ring
     _ ≤ _ := by
         gcongr
         exact (h5 t hTNonneg).trans (le_abs_self _)
@@ -136,17 +136,17 @@ theorem theta_form_construction_proof : ThetaFormConstructionFromInputs := by
   intro a2 hSum8 action_identities_hold hLayeredIndex g M 𝒯 hL T hT k F hF hFAux
   obtain ⟨hstab, -, hfin, hFamilySpec, -⟩ := a2 g M 𝒯 hL
   obtain ⟨hM, -, c, c', η, hc', hcc, -, hLBound, -, hB⟩ := hL
-  have hMapMem : ∀ τ ∈ siegelProof g, projective_chart_result_of_embedding τ ∈ heightSubmodule g := fun τ h => by
+  have hMapMem : ∀ τ ∈ siegelProof g, upperTriangularCoords τ ∈ heightSubmodule g := fun τ h => by
     show sym _ ∈ siegelProof g
     rwa [(hSum8 g).1 τ h]
-  have hinv : ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, ∀ s : ℂ, bound_of_combined_polynomial_families M τ' = s • bound_of_combined_polynomial_families M τ →
-      ratIndicator M T τ' * F (projective_chart_result_of_embedding τ') = s ^ (k + 4 ^ g) * (ratIndicator M T τ * F (projective_chart_result_of_embedding τ)) := fun τ hτ τ' hτ' s hs => by
+  have hinv : ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, ∀ s : ℂ, thetaConstantAtLevel M τ' = s • thetaConstantAtLevel M τ →
+      ratIndicator M T τ' * F (upperTriangularCoords τ') = s ^ (k + 4 ^ g) * (ratIndicator M T τ * F (upperTriangularCoords τ)) := fun τ hτ τ' hτ' s hs => by
     have h1 : ratIndicator M T τ' = s ^ 4 ^ g * ratIndicator M T τ := by
       simp only [ratIndicator, hs, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, hB.card T hT]
     by_cases h0 : ratIndicator M T τ = 0
     · simp [h1, h0]
     obtain ⟨γ, hγ, rfl⟩ := hB.sep τ hτ τ' hτ' ⟨s, fun h => hFamilySpec τ' hτ' (by rw [hs, h, zero_smul]), hs⟩
-    have h2 : act5 γ (projective_chart_result_of_embedding τ) = projective_chart_result_of_embedding (act2 γ.1 τ) := by rw [act5, (hSum8 g).1 τ hτ]
+    have h2 : act5 γ (upperTriangularCoords τ) = upperTriangularCoords (act2 γ.1 τ) := by rw [act5, (hSum8 g).1 τ hτ]
     have h3 := hFAux γ hγ _ (hMapMem τ hτ) s (by rwa [h2, (hSum8 g).1 _ hτ', (hSum8 g).1 τ hτ]) (by rwa [(hSum8 g).1 τ hτ])
     rw [h1, ← h2, h3]
     ring
@@ -160,7 +160,7 @@ theorem theta_form_construction_proof : ThetaFormConstructionFromInputs := by
       simp only [Finset.prod_insert ha]
       exact (hB.holomorphic a).fun_mul ih
   refine ⟨DifferentiableOn.fun_mul (hDifferentiableOn T) fun τ hτ => ?_, hinv, ?_⟩
-  · exact (DifferentiableAt.comp (f := fun τ : Fin g → Fin g → ℂ => projective_chart_result_of_embedding (of τ)) τ
+  · exact (DifferentiableAt.comp (f := fun τ : Fin g → Fin g → ℂ => upperTriangularCoords (of τ)) τ
       (hF.1 _ (hMapMem _ hτ)).differentiableAt (differentiableAt_pi.2 fun p => by
         show DifferentiableAt ℂ (fun τ : Fin g → Fin g → ℂ => τ p.1.1 p.1.2) τ
         fun_prop)).differentiableWithinAt
@@ -175,7 +175,7 @@ theorem theta_form_construction_proof : ThetaFormConstructionFromInputs := by
     rw [← hact, mul_inv_cancel_right, ((action_identities_hold g _).2 γ ((hSum8 g).2.2.2 γ _ hWitness).1).2.1, (hSum8 g).1 τ hτ]
     exact latticeBound_mono hc' hcc hγ)
   obtain ⟨s, hs0, hs⟩ := (hstab _).1 ((diagonal_equalizer_stable g M).inv_mem h.2) τ hτ
-  have h2 : sym (act5 h.1⁻¹ (projective_chart_result_of_embedding τ)) = act2 (h.1⁻¹).1 τ := by rw [((action_identities_hold g _).2 _ hd).2.1, (hSum8 g).1 τ hτ]
+  have h2 : sym (act5 h.1⁻¹ (upperTriangularCoords τ)) = act2 (h.1⁻¹).1 τ := by rw [((action_identities_hold g _).2 _ hd).2.1, (hSum8 g).1 τ hτ]
   have h3 := hinv τ hτ _ hv' s (h2 ▸ hs)
   rw [unsym_sym] at h3
   rw [h3, h2, hs, norm_mul, norm_pow, norm_smul, mul_pow, mul_left_comm,

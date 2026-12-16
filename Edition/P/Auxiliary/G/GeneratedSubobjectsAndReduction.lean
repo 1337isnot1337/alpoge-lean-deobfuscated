@@ -33,7 +33,7 @@ theorem generated_map (t : Matrix κ ι ℚ) {S : A.M.Sub ι} (h : A.Generated S
 theorem generated_comap (t : Matrix κ ι ℚ) {S : A.M.Sub κ} (h : A.Generated S) :
     A.Generated (S.comap2 t : A.M.Sub ι) :=
   h.comap t
-theorem generated_inf_ker (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated (nsmul_eq_zero_of_mem_kernel t S) :=
+theorem generated_inf_ker (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated (infKer t S) :=
   h.inf (.comap _ (.bot _))
 theorem generated_direct_sum {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : A.Generated S) (h' : A.Generated S') :
     A.Generated (blockSum2 S S') :=
@@ -55,7 +55,7 @@ theorem generated_induction {P : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → Pr
     (hReindex8 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι),
       A.Generated S → P ι S → P κ (perm_matrix e S))
     (hCommutantTop : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) (S : A.M.Sub ι), A.Generated S →
-      Function.Injective g.mulVec → P ι S → P κ (commutant_bound_of_pow_sub g S))
+      Function.Injective g.mulVec → P ι S → P κ (mapIntMatrix g S))
     (hCut3 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub (ι ⊕ κ)), A.Generated S → P (ι ⊕ κ) S →
       P κ (flat S) ∧ P ι (sharp_inequalities_and_all_degrees S))
     {S : A.M.Sub ι} (h : A.Generated S) : P ι S := by

@@ -388,9 +388,9 @@ theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_gi
       have hsP : s * correctionMatrix = correctionMatrix := Matrix.ext fun i j => by
         have := congrFun (fix _ (hcol j)) i
         simpa [Matrix.mul_apply, mulVec, dotProduct] using this
-      have hmem : (E.proj_mul_centralizer_eq_mul_proj correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point ∈ hsCompat l 𝔱 := by
-        have e : (E.proj_mul_centralizer_eq_mul_proj correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point = ∑ j, point j • GeometricPointStabilizers.indexMap2 (fun k => correctionMatrix k j) := funext fun i => by
-          simp [mulVec, dotProduct, E.proj_mul_centralizer_eq_mul_proj, GeometricPointStabilizers.indexMap2, Finset.sum_apply, mul_comm]
+      have hmem : (E.toPadicSquareMatrix correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point ∈ hsCompat l 𝔱 := by
+        have e : (E.toPadicSquareMatrix correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point = ∑ j, point j • GeometricPointStabilizers.indexMap2 (fun k => correctionMatrix k j) := funext fun i => by
+          simp [mulVec, dotProduct, E.toPadicSquareMatrix, GeometricPointStabilizers.indexMap2, Finset.sum_apply, mul_comm]
         rw [e]
         exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, (hT.ker _).1.2 (hcol j), rfl⟩)
       have hMapEq : queryKey evalDiff = (aeval (intAd.map C) P).map (aeval ((q.eval 0 * N * w : ℤ) : ℚ)) -
@@ -424,9 +424,9 @@ theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_gi
         have e := (hz _).2 hd
         rw [← eq_intCast φ, RingHom.map_det, hMapCorrectionEqScalar, det_smul, det_one, mul_one, Fintype.card_fin] at e
         exact pow_ne_zero _ hRhoModNeZero e
-      have hSP : (E.proj_mul_centralizer_eq_mul_proj s : SquareMatrix D.n ℚ_[l]) * E.proj_mul_centralizer_eq_mul_proj correctionMatrix = E.proj_mul_centralizer_eq_mul_proj correctionMatrix :=
+      have hSP : (E.toPadicSquareMatrix s : SquareMatrix D.n ℚ_[l]) * E.toPadicSquareMatrix correctionMatrix = E.toPadicSquareMatrix correctionMatrix :=
         (Matrix.map_mul (f := Rat.castHom ℚ_[l])).symm.trans (congrArg (·.map (Rat.castHom ℚ_[l])) hsP)
-      refine ⟨E.proj_mul_centralizer_eq_mul_proj correctionMatrix *ᵥ point, ⟨Submodule.mem_top, hmem⟩, ?_⟩
+      refine ⟨E.toPadicSquareMatrix correctionMatrix *ᵥ point, ⟨Submodule.mem_top, hmem⟩, ?_⟩
       rw [pow_zero, one_mul]
       exact norm_sub_proj_le_norm_sub _ _ _ V evalDiff (V * evalMat) _ ρ hQEvalNeZero hRhoPos hS hP hK hPrimeNotDvdDet hSP point
 end PureShimura2.EffectiveLieBound

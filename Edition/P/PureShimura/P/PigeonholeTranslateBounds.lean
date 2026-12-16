@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.LatticeModel.B
 open Matrix Datum2 K
 open Transfer4 (logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {p N : ℕ} {a b t t' κ γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)} [Fact p.Prime] {C : D.ThetaFamilyData}
 variable {e : Environment D C p} {P Q P' Q' : CoordinateFamily e}
@@ -60,7 +60,7 @@ theorem pigeonhole_bound_explicit (D : Datum2) (C : D.ThetaFamilyData) (g : Domi
     exact ⟨_, (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans_eq
       (FiniteField.X_pow_card_pow_sub_X_natDegree_eq _ hFNeZero (by omega))), fun z e => Multiset.mem_toFinset.2
       ((Polynomial.mem_roots (FiniteField.X_pow_card_pow_sub_X_ne_zero _ hFNeZero (by omega))).2 (by simp [e]))⟩
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : S → Fin (C.r 3) × (Fin (C.r 3) → R), ∀ i j, Φ i = Φ j → ∃ κ ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis (Q i) ((Q j).height_properties_of_number_field_eq κ) :=
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : S → Fin (C.r 3) × (Fin (C.r 3) → R), ∀ i j, Φ i = Φ j → ∃ κ ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis (Q i) ((Q j).rightMulA κ) :=
     ⟨fun i => (x0 i, fun j => ⟨_, hFixedMemR _ (cubic_constant_bound_le_n i j)⟩), fun i j c => k.exists_level3_rel_of_chartClose (theta_structure_properties i) (theta_structure_properties j) ((e.exists_iterated_contraction.red _ _).2 (by
       obtain ⟨c, c'⟩ := Prod.ext_iff.1 c
       have y := fun l => (residue_eq_iff2 _ _).1 (congrArg Subtype.val (congrFun c' l))

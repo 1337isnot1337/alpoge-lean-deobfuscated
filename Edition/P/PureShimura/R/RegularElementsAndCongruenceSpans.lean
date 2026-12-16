@@ -136,7 +136,7 @@ theorem ad_mem_span_congruence_sub_one (rowSchedule : scaleFactor5.RationalProje
 variable [Fact l.Prime]
 variable (l) in
 def modular_uniform_below_budget (D : Datum2) (M : ℕ) : Submonoid (SquareMatrix D.n ℚ_[l]) where
-  carrier := {g | ∃ α ∈ UniformResiduesBelowDepth D l M, g = criterion_of_coordinate_denominators ℚ_[l] α}
+  carrier := {g | ∃ α ∈ UniformResiduesBelowDepth D l M, g = ratMatrixCastHom ℚ_[l] α}
   one_mem' := ⟨_, intCast_mem_residues_of_congruence (Fact.out : l.Prime).pos (one_mem _), ((LevelThreeApproximation.ratCast_intCast_eq_cast 1).trans cast_integral_matrix_one).symm⟩
   mul_mem' := by
     rintro _ _ ⟨α, m, rfl⟩ ⟨β, m', rfl⟩
@@ -145,7 +145,7 @@ def modular_uniform_below_budget (D : Datum2) (M : ℕ) : Submonoid (SquareMatri
     obtain ⟨prodB, β', B, hScaledLe, hTagCapacity, hFirstIndexCard, hCostLeSize, hFirstSizeLe⟩ := (mem_congruence_iff2 relativeMass).1 m'
     refine ⟨α * β, (mem_congruence_iff2 relativeMass).2 ⟨⟨harm.mul a0.1 prodB.1, fun y hy => ?_⟩, β' * α', A + α * B, ?_, a2.mul hTagCapacity, hFirstIndexCard.mul a3,
       fun i j => add_mem (hABound i j) (a2.mul hCostLeSize i j), ?_⟩, (map_mul _ _ _).symm⟩
-    · show criterion_of_coordinate_denominators ℝ (α * β) *ᵥ y ∈ _
+    · show ratMatrixCastHom ℝ (α * β) *ᵥ y ∈ _
       rw [map_mul, ← mulVec_mulVec]
       exact a0.2 _ (prodB.2 y hy)
     · rw [mul_assoc, ← mul_assoc β, hScaledLe, one_mul, a1]
@@ -174,8 +174,8 @@ theorem approximate_nilpotent_ad_exp (rowSchedule : scaleFactor5.RationalProject
   have tau := of_basis_and_gram_bounds gatherAt routing_lower_bound
   intro D l _ M Z hZ M0 c nil
   have p0 := (Fact.out : l.Prime).pos
-  obtain ⟨C, hC, C0⟩ : ∃ C : Submonoid (SquareMatrix D.n ℚ_[l]), (∀ g, g ∈ C ↔ ∀ ε > 0, ∃ α ∈ UniformResiduesBelowDepth D l M, FormAlgebra ε (proj_mul_centralizer_eq_mul_proj α) g) ∧
-      ∀ α ∈ UniformResiduesBelowDepth D l M, proj_mul_centralizer_eq_mul_proj α ∈ C :=
+  obtain ⟨C, hC, C0⟩ : ∃ C : Submonoid (SquareMatrix D.n ℚ_[l]), (∀ g, g ∈ C ↔ ∀ ε > 0, ∃ α ∈ UniformResiduesBelowDepth D l M, FormAlgebra ε (toPadicSquareMatrix α) g) ∧
+      ∀ α ∈ UniformResiduesBelowDepth D l M, toPadicSquareMatrix α ∈ C :=
     ⟨(modular_uniform_below_budget l D M).topologicalClosure, fun g => Metric.mem_closure_iff.trans (forall₂_congr fun ε e =>
       ⟨fun ⟨_, ⟨α, m, e1⟩, d⟩ => ⟨α, m, (norm_lt_iff_entries e).1 (by rwa [dist_comm, dist_eq_norm, e1] at d)⟩,
         fun ⟨α, m, d⟩ => ⟨_, ⟨α, m, rfl⟩, by rw [dist_comm, dist_eq_norm]; exact (norm_lt_iff_entries e).2 d⟩⟩),

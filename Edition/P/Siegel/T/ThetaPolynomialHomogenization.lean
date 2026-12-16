@@ -31,7 +31,7 @@ private lemma prodMonomial_isHomogeneous (T : Finset (LayeredIndex g M)) :
   simpa [prodMonomial] using h
 
 private lemma eval_prodMonomial (T : Finset (LayeredIndex g M)) (τ : CoordinateFamily g) :
-    eval (bound_of_combined_polynomial_families M τ) (prodMonomial T) = ratIndicator M T τ := by
+    eval (thetaConstantAtLevel M τ) (prodMonomial T) = ratIndicator M T τ := by
   simp [prodMonomial, ratIndicator, map_prod]
 
 private def monomialProd (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) (K : ℕ) (d : Option (LayeredIndex g M) →₀ ℕ) :
@@ -58,9 +58,9 @@ private lemma homogenizedMonomial_isHomogeneous (c₀ : LayeredIndex g M) {T : F
 
 private lemma eval_homogenizedMonomial (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) {K : ℕ}
     {d : Option (LayeredIndex g M) →₀ ℕ} (ha : d none ≤ K) (hb : ∑ c, d (some c) ≤ K) {v : Point3 g}
-    (h₀ : bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0) (hχ : ratIndicator M T (sym v) ≠ 0) :
-    eval (bound_of_combined_polynomial_families M (sym v)) (monomialProd c₀ T K d) =
-      (bound_of_combined_polynomial_families M (sym v) c₀ * ratIndicator M T (sym v)) ^ K * ∏ j, thetaCoordinates3 M c₀ T v j ^ d j := by
+    (h₀ : thetaConstantAtLevel M (sym v) c₀ ≠ 0) (hχ : ratIndicator M T (sym v) ≠ 0) :
+    eval (thetaConstantAtLevel M (sym v)) (monomialProd c₀ T K d) =
+      (thetaConstantAtLevel M (sym v) c₀ * ratIndicator M T (sym v)) ^ K * ∏ j, thetaCoordinates3 M c₀ T v j ^ d j := by
   have hb' : ∑ c, d (some c) ≤ K + 4 ^ g * d none := le_add_right hb
   simp only [monomialProd, map_mul, map_pow, map_prod, eval_X, eval_prodMonomial,
     Fintype.prod_option, thetaCoordinates3, Option.elim, valueRatio, div_pow, Finset.prod_div_distrib,
@@ -88,9 +88,9 @@ private lemma clearDenominators_isHomogeneous (c₀ : LayeredIndex g M) {T : Fin
 
 private lemma eval_clearDenominators (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M))
     (f : MvPolynomial (Option (LayeredIndex g M)) ℂ) {v : Point3 g}
-    (h₀ : bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0) (hχ : ratIndicator M T (sym v) ≠ 0) :
-    eval (bound_of_combined_polynomial_families M (sym v)) (dehomogenize14 c₀ T f) =
-      (bound_of_combined_polynomial_families M (sym v) c₀ * ratIndicator M T (sym v)) ^ f.totalDegree * eval (thetaCoordinates3 M c₀ T v) f := by
+    (h₀ : thetaConstantAtLevel M (sym v) c₀ ≠ 0) (hχ : ratIndicator M T (sym v) ≠ 0) :
+    eval (thetaConstantAtLevel M (sym v)) (dehomogenize14 c₀ T f) =
+      (thetaConstantAtLevel M (sym v) c₀ * ratIndicator M T (sym v)) ^ f.totalDegree * eval (thetaCoordinates3 M c₀ T v) f := by
   rw [dehomogenize14, map_sum, eval_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
   rw [map_mul, eval_C, eval_homogenizedMonomial c₀ T (support_degree_bounds hd).1 (support_degree_bounds hd).2 h₀ hχ]
@@ -99,11 +99,11 @@ private lemma eval_clearDenominators (c₀ : LayeredIndex g M) (T : Finset (Laye
 theorem ladder_compactness_holds : ThetaPolynomialCorrespondence := by
   intro g M c₀ T hT
   refine ⟨fun f => ?_, fun F hF => ?_⟩
-  · refine ⟨fun τ => eval (bound_of_combined_polynomial_families M τ) (X c₀ * prodMonomial T * dehomogenize14 c₀ T f),
+  · refine ⟨fun τ => eval (thetaConstantAtLevel M τ) (X c₀ * prodMonomial T * dehomogenize14 c₀ T f),
       ⟨_, _, (((isHomogeneous_X ℂ c₀).mul (prodMonomial_isHomogeneous T)).mul
         (clearDenominators_isHomogeneous c₀ hT f)), fun _ => Set.mem_univ _, rfl⟩, fun v hWitness => ?_⟩
     simp only [map_mul, eval_X, eval_prodMonomial]
-    by_cases h : bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 ∧ ratIndicator M T (sym v) ≠ 0
+    by_cases h : thetaConstantAtLevel M (sym v) c₀ ≠ 0 ∧ ratIndicator M T (sym v) ≠ 0
     · have hv' : v ∈ SampleDomain M c₀ T := ⟨hWitness, h⟩
       rw [eval_clearDenominators c₀ T f h.1 h.2]
       simp [hv', h.1, h.2]
@@ -112,8 +112,8 @@ theorem ladder_compactness_holds : ThetaPolynomialCorrespondence := by
       rcases h with h | h <;> simp [h, hv']
   · obtain ⟨k, P, hP, -, rfl⟩ := hF
     refine ⟨rename some P, fun v hWitness => ?_⟩
-    have h₀ : bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 := hWitness.2.1
-    have hx : thetaCoordinates3 M c₀ T v ∘ some = (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ • bound_of_combined_polynomial_families M (sym v) := by
+    have h₀ : thetaConstantAtLevel M (sym v) c₀ ≠ 0 := hWitness.2.1
+    have hx : thetaCoordinates3 M c₀ T v ∘ some = (thetaConstantAtLevel M (sym v) c₀)⁻¹ • thetaConstantAtLevel M (sym v) := by
       funext c
       simp [thetaCoordinates3, valueRatio, div_eq_inv_mul]
     rw [eval_rename, hx, eval_smul_of_homogeneous35 hP]

@@ -162,8 +162,8 @@ theorem scalar_descent_of_family_and_center (exists_level_separating_family : Bo
       down2 0 _ _ ha (hCommEta _ ((Commute.refl _).smul_left _)) fun u v => ?_⟩, ?_, fun i => ⟨?_, fin 1 (by omega) _
       (down2 _ _ _ (he i) (V.countable_algebraicClosure_rat (hInvComp i)) (iN (hSampleDeg i)))⟩⟩, q0, fun i v h f => ?_, fun v => ?_⟩,
     ⟨⟨⟨⟨κ, lq.huSpec3 (hκ 1) one_pair_mem castMatrix_one4⟩, fun x y => lq.huSpec3 (hκ _) (mul_le_pow_add5 (hκ x) (hκ y)) (castMatrix_mul6 _ _)⟩, lq.huSpec3 (hκ 0) zero_mem4 ratCastMatrix_zero,
-      fun x y => lq.huSpec3 (hκ _) (add_bound (hκ x) (hκ y)) (map_add (paired_bounds_of_height_and_growth F) _ _)⟩, fun r => lq.huSpec3 (A' := algebraMap ℚ _ r) (hκ _) (algebraMap_mem (UniformPowerComparison P) r)
-      ((paired_bounds_of_height_and_growth F).commutes r)⟩, fun x => ⟨lq.stabilizer_proj_eq_of_cond_indep (hκ x) ha ((Commute.map (hAZeroComm x).symm (paired_bounds_of_height_and_growth F)).smul_right _), fun ⟨k, hkLe, k1_2, h⟩ => fin 0 (by omega) _
+      fun x y => lq.huSpec3 (hκ _) (add_bound (hκ x) (hκ y)) (map_add (ratMatrixAlgHom F) _ _)⟩, fun r => lq.huSpec3 (A' := algebraMap ℚ _ r) (hκ _) (algebraMap_mem (UniformPowerComparison P) r)
+      ((ratMatrixAlgHom F).commutes r)⟩, fun x => ⟨lq.stabilizer_proj_eq_of_cond_indep (hκ x) ha ((Commute.map (hAZeroComm x).symm (ratMatrixAlgHom F)).smul_right _), fun ⟨k, hkLe, k1_2, h⟩ => fin 0 (by omega) _
       (down2 _ _ _ (hκ x) (V.countable_algebraicClosure_rat (hAZeroComm x)) (of_den_dvd_pow fun u v => (h u v).trans (le_antisymm k1_2 hkLe).dvd)), fun k h => lq.huSpec3 (hκ x) (V.rep_basis_mem_pairs p g k) (congrArg _ h),
       fun i h => lq.huSpec3 (hκ x) (he i) (congrArg _ h), fun y h => adjoin_eq_ev (hκ x) (hκ y) ((castMatrix_mul6 _ᵀ _).symm.trans ((congrArg _ h).trans (castMatrix_mul6 _ _))),
       fun h => ?_⟩, ?_⟩
@@ -178,7 +178,7 @@ theorem scalar_descent_of_family_and_center (exists_level_separating_family : Bo
   · obtain ⟨C, u, w, l⟩ := V.exists_compatible_lift3 h
     exact lq.stabilizer_proj_eq_of_cond_indep u (he i) (matrix_mem_of_rat_functionals (LinearMap.eqLocus (.mulRight F (hqMem3 F (e₀ i))) (.mulLeft F (hqMem3 F (e₀ i)))) fun φ => Commute.map
       (chartData2.lieCenter i _ (map_commute_of_commute_cast φ w) fun y f => l _ _ (V.relIndex_ne_zero3 p g y) (Commute.sum_right _ _ _ fun i _ => Commute.smul_right (p.lie i i).2.2 _)
-        (k _ (by rw [mulVec_mulVec, (ex i).1, ← mulVec_mulVec, f])) φ) (paired_bounds_of_height_and_growth F))
+        (k _ (by rw [mulVec_mulVec, (ex i).1, ← mulVec_mulVec, f])) φ) (ratMatrixAlgHom F))
   · have := (iN hPeriodAlt).mul (hIntegral (A := hqMem3 F liftMap * (P * hqMem3 F (coordForm P liftMap)⁻¹)) fun w Z m e u v => by
       obtain ⟨C, k⟩ := lq.exists_uniform_period_probe (w • 1 : SquareMatrix m₀ F)
       have := IsPowScaledIntegral.down2 (Q := 1) (i := 0) lt (fun u v => by

@@ -72,7 +72,7 @@ theorem torsionCompat_of_admissible (h : D.IsAdmissibleExtension U y) : D.Torsio
 theorem ad_mulVec_mem_reduce (h : D.TorsionMatrixCompatibility U y) (hx : x ∈ project2 U) : ad D.L ℝ y *ᵥ x ∈ project2 U :=
   (Submodule.span_le (p := (project2 U).comap (ad D.L ℝ y).mulVecLin)).2 (Set.forall_mem_image.2 h.2.2) hx
 
-theorem mem_lie_domain_iff_admissible (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (h : D.IsAdmissibleExtension U y) (hx : D.TorsionMatrixCompatibility U x) : x ∈ D.scheme_bound_of_auxiliary_inputs U y := by
+theorem mem_lie_domain_iff_admissible (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (h : D.IsAdmissibleExtension U y) (hx : D.TorsionMatrixCompatibility U x) : x ∈ D.subspaceSlice U y := by
   have n1 := torsionCompat_of_admissible h
   have hOverflowBound := (overflow_le_bucket_capacity D U y n1).2.2.2.1
   obtain ⟨a, a1, a2⟩ := (overflow_le_bucket_capacity D U x hx).2.2.1

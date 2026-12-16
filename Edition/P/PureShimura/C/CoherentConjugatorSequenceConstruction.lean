@@ -15,7 +15,7 @@ def hasCoherentConjugatorFamily (D : Datum2) (e : SquareMatrix D.n ℝ) (N₀ : 
       ((∀ x ∈ D.X, ad D.L ℝ x *ᵥ countable_algebraicClosure_rat (matrixCentralizer a) = 0) → ∀ i, (N : ℤ) ∣ (u N *ᵥ a - a) i)) ∧ (∃ v : SquareMatrix D.n ℤ, sameValueAt N (v * u N) 1) ∧
       ∀ γ ∈ D.level2 3, ∀ β : IntGL D.n, 3 ∣ N → ν N (castMap2 γ) = castMap2 β → sameValueAt N (u N * γ.1) (β.1 * u N)
 theorem coherent_conjugators_of_projection (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) {D : Datum2} {e : SquareMatrix D.n ℝ} {π : SquareMatrix D.n ℚ}
-    {V} (t : D.IsMinimalLie V D.y₀) (s : D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X) (h : RationalProjectionPair e π) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {n : Fin D.n → ℕ} {c : ∀ i, Fin (n i) → ℚ}
+    {V} (t : D.IsMinimalLie V D.y₀) (s : D.subspaceSlice V D.y₀ = D.X) (h : RationalProjectionPair e π) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {n : Fin D.n → ℕ} {c : ∀ i, Fin (n i) → ℚ}
     {g : ∀ i, Fin (n i) → SquareMatrix D.n ℚ} {γ : ∀ i, Fin (n i) → IntGL D.n} (hg : ∀ i, ∑ j, c i j • g i j = ad D.L ℚ (π *ᵥ Pi.single i 1))
     (gammaMatrix : ∀ i j, γ i j ∈ D.level2 3) (embed12 : ∀ i j, castMap2 (γ i j) - 1 = g i j) {N₀ : ℕ} (hPos13 : 0 < N₀) {C : ∀ i, Fin (n i) → SquareMatrix D.n ℤ}
     (hC : ∀ i j, queryKey ℚ (C i j) = (N₀ * c i j) • (killingMatrix2 D.L ℚ)⁻¹) : hasCoherentConjugatorFamily D e N₀ := by

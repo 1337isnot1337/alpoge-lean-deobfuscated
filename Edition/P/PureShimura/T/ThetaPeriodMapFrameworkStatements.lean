@@ -13,7 +13,7 @@ namespace PureShimura2.hPowDiv2
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 thetaConstantAtLevel periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
 open MvPolynomial
 
 section
@@ -47,9 +47,9 @@ def JointCoefficientBound (B₀ : Frame2 D.L D.y₀) (p b : ℕ) (𝒥 : Vec2 D.
 def SeparatedByPoints (Γ : ℕ → Subgroup (IntGL D.n)) (A : Set (Vec2 D.n ℝ)) (d : ℕ) : Prop := 0 < d ∧ ∀ N, 0 < N → 3 ∣ N → ∀ x ∈ A, ∀ x' ∈ A,
   ∀ δ : Siegel2.SubFamily g, Siegel2.CongruentMod (d * N) δ.1 1 → τ x' = Siegel2.act2 δ.1 (τ x) → ∃ γ ∈ Γ N, queryKey γ * l = l * queryKey γ ∧ act2 γ '' A = A ∧
     act2 γ x = x' ∧ ∀ y ∈ IsTrivialOn D (realSquareMatrix l), τ (act2 γ y) = Siegel2.act2 δ.1 (τ y)
-def totalVariationDistance (M b : ℕ) (𝒥 : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) (i : Siegel2.LayeredIndex g M) : ℂ := 𝒥 y * bound_of_combined_polynomial_families M (τ y) i ^ (2 * b)
+def totalVariationDistance (M b : ℕ) (𝒥 : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) (i : Siegel2.LayeredIndex g M) : ℂ := 𝒥 y * thetaConstantAtLevel M (τ y) i ^ (2 * b)
 end
-def choices (g M b : ℕ) : Prop := ∀ (δ : Siegel2.SubFamily g) (s : ℂ), ∀ τ ∈ siegelProof g, δ ∈ Siegel2.diagonal_equalizer_stable g M → bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 τ) = s • bound_of_combined_polynomial_families M τ →
+def choices (g M b : ℕ) : Prop := ∀ (δ : Siegel2.SubFamily g) (s : ℂ), ∀ τ ∈ siegelProof g, δ ∈ Siegel2.diagonal_equalizer_stable g M → thetaConstantAtLevel M (Siegel2.act2 δ.1 τ) = s • thetaConstantAtLevel M τ →
   s ^ (2 * b) = (Siegel2.den δ.1 τ).det ^ b
 def UniformInLevel (P : ℕ → ℚ → ∀ (D : Datum2) {g : ℕ}, SquareMatrix D.n ℚ → (Fin D.n → MatrixFamily g ℚ) → (Vec2 D.n ℝ → CoordinateFamily g) → ℕ → Prop) : Prop :=
   ∀ n g q, ∃ c : ℕ, ∀ (D : Datum2) l r τ B, D.n ≤ n → isIrreducibleDatum D → |(killingMatrix2 D.L ℤ).det| ≤ (B : ℕ) → ApproximableFamily (g := g) D l r τ B q → P c q D l r τ B
@@ -57,14 +57,14 @@ def UniformInLevel (P : ℕ → ℚ → ∀ (D : Datum2) {g : ℕ}, SquareMatrix
 def FrobeniusChoiceStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => (∃ b > 0, choices g M b) ∧ ∀ δ : Siegel2.SubFamily g, Siegel2.CongruentMod (2 * M ^ 2) δ.1 1 → δ ∈ Siegel2.diagonal_equalizer_stable g M
 def ThetaRationalTransformation : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ N : ℕ, 0 < N → ∀ α ∈ symplecticGroup (Fin g) ℚ, (∀ i j, (α i j).den ∣ N) →
   ∃ (A : Matrix (Siegel2.LayeredIndex g M) (Siegel2.LayeredIndex g (M * N ^ c)) ℂ) (d : ℂ), d ≠ 0 ∧ IsBoundedAlgebraic ((N + 2) ^ c) d ∧ (∀ i j, IsBoundedAlgebraic ((N + 2) ^ c) (A i j)) ∧
-    ∀ τ ∈ siegelProof g, ∀ i, d * bound_of_combined_polynomial_families M (Siegel2.rationalSymplecticAction α τ) i ^ 2 =
-      ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * (A *ᵥ bound_of_combined_polynomial_families (M * N ^ c) τ) i ^ 2
+    ∀ τ ∈ siegelProof g, ∀ i, d * thetaConstantAtLevel M (Siegel2.rationalSymplecticAction α τ) i ^ 2 =
+      ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * (A *ᵥ thetaConstantAtLevel (M * N ^ c) τ) i ^ 2
 def ThetaLevelRaisingSpan : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ N : ℕ, 0 < N → ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((N + 2) ^ c) d ∧
-  ∀ i, IntegralBoundedRelation (siegelProof g) ((N + 2) ^ c) 1 (fun τ => d * bound_of_combined_polynomial_families (M * N) τ i) (bound_of_combined_polynomial_families M)
+  ∀ i, IntegralBoundedRelation (siegelProof g) ((N + 2) ^ c) 1 (fun τ => d * thetaConstantAtLevel (M * N) τ i) (thetaConstantAtLevel M)
 def BoundedCoordinateWitnessAssembly : Prop := Siegel2.ThetaBaseExistence → ThetaRationalTransformation → ThetaLevelRaisingSpan → boundedCoordinateWitness
 def LinearDescentOfTrivialTorsionFiber : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, ∀ φ (N : ℕ) (B : ℝ) (Λ : CoordinateFamily g), 0 ≤ B → IsBoundedIsogeny2 N τ τ' φ →
-  periodGraphQuotient τ' * hMem8 φ = Λ * periodGraphQuotient τ → HasBoundedRepresentative B (bound_of_combined_polynomial_families M τ) →
-    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => bound_of_combined_polynomial_families M τ i ^ 2) fun i => Λ.det * bound_of_combined_polynomial_families M τ' i ^ 2)
+  periodGraphQuotient τ' * hMem8 φ = Λ * periodGraphQuotient τ → HasBoundedRepresentative B (thetaConstantAtLevel M τ) →
+    HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => thetaConstantAtLevel M τ i ^ 2) fun i => Λ.det * thetaConstantAtLevel M τ' i ^ 2)
 def LinearDescentAssembly : Prop := boundedCoordinateWitness → polynomialMatrixSquareRoot → LinearDescentOfTrivialTorsionFiber
 def AuxiliaryPolynomialExistence4 : Prop := ∀ m, ∃ c : ℕ, ∀ (ψ e : SquareMatrix m ℚ) g B, ψᵀ = -ψ → ψ.det ≠ 0 → hasBoundedDenominator B ψ → hasBoundedDenominator B ψ⁻¹ → hasBoundedDenominator B e → e * e = e →
   eᵀ * ψ = ψ * e → e.rank = 2 * g → ∃ (σ : Matrix (SymplecticIndex g) (Fin m) ℚ) (σ' : Matrix (Fin m) (SymplecticIndex g) ℚ), σ * σ' = 1 ∧ σ' * σ = e ∧
@@ -89,7 +89,7 @@ def CongruenceLiftOfLevel : Prop := UniformInLevel fun c _ D g l _ τ B => l = 1
   Siegel2.CongruentMod N δ.1 1 ∧ ∀ y ∈ D.X, τ (act2 γ y) = Siegel2.act2 δ.1 (τ y)
 def CongruenceLiftAssembly : Prop := NumericalBounds → boundedBasisAndDisplacement → nearbyBoundedFixedPoint → PeriodMapProperties → CongruenceLiftOfLevel
 def BoundedPolynomialForIntegrality : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (D : Datum2) r τ B q p b 𝒥, isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 →
-  (∀ N : ℕ, 0 < N → ∀ P : MvPolynomial _ ℂ, P.IsHomogeneous (2 * b) → (fun y => 𝒥 y * eval (bound_of_combined_polynomial_families (M * N) (τ y)) P) ∈ D.polynomialGrowthFunctions) ∧
+  (∀ N : ℕ, 0 < N → ∀ P : MvPolynomial _ ℂ, P.IsHomogeneous (2 * b) → (fun y => 𝒥 y * eval (thetaConstantAtLevel (M * N) (τ y)) P) ∈ D.polynomialGrowthFunctions) ∧
     ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k
 def MainImplication8 : Prop := Siegel2.ThetaBaseExistence → Siegel2.AdaptedPolynomialBasis → cellCoverExists → cellEigenspaceBounds → BoundTransferStatement → PeriodMapProperties → BoundedPolynomialForIntegrality
 
@@ -104,7 +104,7 @@ def denominatorBound : Prop := ∀ e, ∃ c : ℕ, ∀ (A κ : Type) [Fintype κ
           ∀ y ∈ X, eval (z y) Q ≠ 0 → f y * eval (z y) (𝒟 j) = eval (z y) R
 def BoundedDenominatorAssembly : Prop := siegelKernelSpanBound → BoundedSeminormKernelGenerators → denominatorBound
 def HomogeneousQuotientRepresentation : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (D : Datum2) r τ B q p b 𝒥 Γ Y d, isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 →
-  choices g M b → GradingRep D Γ Y → SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → let z := fun y => bound_of_combined_polynomial_families (M * (3 * d)) (τ y)
+  choices g M b → GradingRep D Γ Y → SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → let z := fun y => thetaConstantAtLevel (M * (3 * d)) (τ y)
   HasSmoothConeCharts D.X z (domainComplexDimension D) ∧ ∀ k f, coefficientSpace D Γ 1 (p * k) f → Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) z ∧ ∃ (i : ℕ) (P Q : MvPolynomial _ ℂ),
     P.IsHomogeneous (i + 2 * b * k) ∧ Q.IsHomogeneous i ∧ (∃ y ∈ D.X, eval (z y) Q ≠ 0) ∧
       ∀ y ∈ D.X, f y / 𝒥 y ^ k * eval (z y) Q = eval (z y) P

@@ -51,8 +51,8 @@ theorem boxSum_slotWeight_eq_primeComponent (hX : Uniform2 fun o i => X i o) {p 
     have h := hProdNeZero i.1
     refine ⟨⟨fun h' => h (by rw [h', mul_zero, zero_mul])⟩, ⟨fun h' => h (by rw [h', mul_zero])⟩,
       ⟨fun h' => NeZero.ne commonModulus (by rw [D.hQFactorization i.1, h', mul_zero])⟩⟩
-  have hσ' : ∀ j, w.right_independent_of_basis_change D.σ j = (MulSemiringAction.toAlgEquiv ℤ (𝓞 L) D.σ).toRingEquiv (w.right_independent_of_basis_change 1 j) := fun j => by
-    simp only [Ext.right_independent_of_basis_change, Module.Basis.map_apply, AlgEquiv.toLinearEquiv_apply, MulSemiringAction.toAlgEquiv_apply,
+  have hσ' : ∀ j, w.galoisConjugateBasis D.σ j = (MulSemiringAction.toAlgEquiv ℤ (𝓞 L) D.σ).toRingEquiv (w.galoisConjugateBasis 1 j) := fun j => by
+    simp only [Ext.galoisConjugateBasis, Module.Basis.map_apply, AlgEquiv.toLinearEquiv_apply, MulSemiringAction.toAlgEquiv_apply,
       one_smul]
     rfl
   by_cases hPs : p ∈ D.Ps
@@ -69,10 +69,10 @@ theorem boxSum_slotWeight_eq_primeComponent (hX : Uniform2 fun o i => X i o) {p 
           partitionValue w.W (D.residuePair2 X p i) := by
       intro i
       haveI := (hNeZeroAll i).1; haveI := (hNeZeroAll i).2.1; haveI := (hNeZeroAll i).2.2
-      exact partition_element_eq_of_ker_eq_injective w.W (quotientCellCode (w.right_independent_of_basis_change D.σ) (D.hCouplingError p) w.m0 (D.M i.1) (q := commonModulus))
-        (fun x : ResidueVector w.D commonModulus => (p.1.ι (lift2 (w.right_independent_of_basis_change 1) (midResidues w.m0 (D.M i.1) x)),
+      exact partition_element_eq_of_ker_eq_injective w.W (quotientCellCode (w.galoisConjugateBasis D.σ) (D.hCouplingError p) w.m0 (D.M i.1) (q := commonModulus))
+        (fun x : ResidueVector w.D commonModulus => (p.1.ι (lift2 (w.galoisConjugateBasis 1) (midResidues w.m0 (D.M i.1) x)),
           outerResidues w.m0 (D.M i.1) (D.v₁ * D.v' i.1) x))
-        (ker_quotientCellCode_eq_ringHom_frob (targetModulus := targetModulus i.1) (hWEq i.1) (D.hQFactorization i.1) (w.right_independent_of_basis_change 1) (w.right_independent_of_basis_change D.σ) _ hσ' p.1.ι hι
+        (ker_quotientCellCode_eq_ringHom_frob (targetModulus := targetModulus i.1) (hWEq i.1) (D.hQFactorization i.1) (w.galoisConjugateBasis 1) (w.galoisConjugateBasis D.σ) _ hσ' p.1.ι hι
           (fun a => hPSpec.1 a) (by simp only [CompositeModulusData.hCouplingError, if_pos hPs]))
         (fun z => (z.1, z.2, ())) (fun z z' h => by simpa [Prod.ext_iff] using h) (X i)
     unfold CompositeModulusData.primeComponent
@@ -88,15 +88,15 @@ theorem boxSum_slotWeight_eq_primeComponent (hX : Uniform2 fun o i => X i o) {p 
           partitionValue w.W (D.modularPair X i) := by
       intro i
       haveI := (hNeZeroAll i).1; haveI := (hNeZeroAll i).2.1; haveI := (hNeZeroAll i).2.2
-      exact partition_element_eq_of_ker_eq_injective w.W (quotientCellCode (w.right_independent_of_basis_change D.σ) (D.hCouplingError p) w.m0 (D.M i.1) (q := commonModulus))
-        (fun x : ResidueVector w.D commonModulus => (coordReduce (w.right_independent_of_basis_change 1) D.N₀ (lift2 (w.right_independent_of_basis_change 1) (midResidues w.m0 (D.M i.1) x)),
+      exact partition_element_eq_of_ker_eq_injective w.W (quotientCellCode (w.galoisConjugateBasis D.σ) (D.hCouplingError p) w.m0 (D.M i.1) (q := commonModulus))
+        (fun x : ResidueVector w.D commonModulus => (coordReduce (w.galoisConjugateBasis 1) D.N₀ (lift2 (w.galoisConjugateBasis 1) (midResidues w.m0 (D.M i.1) x)),
           outerResidues w.m0 (D.M i.1) (D.v₁ * D.v' i.1) x))
-        (ker_quotientCellCode_eq_coordReduce (targetModulus := targetModulus i.1) (hWEq i.1) (D.hQFactorization i.1) (w.right_independent_of_basis_change 1) (w.right_independent_of_basis_change D.σ) _ hσ'
+        (ker_quotientCellCode_eq_coordReduce (targetModulus := targetModulus i.1) (hWEq i.1) (D.hQFactorization i.1) (w.galoisConjugateBasis 1) (w.galoisConjugateBasis D.σ) _ hσ'
           (N₀ := D.N₀) ⟨D.u i.1, rfl⟩ (by simp only [CompositeModulusData.hCouplingError, if_neg hPs]))
         (fun z => (z.1, z.2, ())) (fun z z' h => by simpa [Prod.ext_iff] using h) (X i)
     have hU := nondegenerate_family_iff.mp hX
     have hIndep : mutuallyIndep (D.modularPair X) := mutuallyIndep_comp hU.2 (fun i (x : ResidueVector w.D commonModulus) =>
-      (coordReduce (w.right_independent_of_basis_change 1) D.N₀ (lift2 (w.right_independent_of_basis_change 1) (midResidues w.m0 (D.M i.1) x)), outerResidues w.m0 (D.M i.1) (D.v₁ * D.v' i.1) x))
+      (coordReduce (w.galoisConjugateBasis 1) D.N₀ (lift2 (w.galoisConjugateBasis 1) (midResidues w.m0 (D.M i.1) x)), outerResidues w.m0 (D.M i.1) (D.v₁ * D.v' i.1) x))
     have hLoc : ∀ i, Loc (D.modularPair X i) := hIndep.1
     unfold CompositeModulusData.primeComponent
     rw [if_neg hPs, CompositeModulusData.jointPartitionElement, ← mix_rows_one_eq_partition_element w.W hIndep hLoc, ← mix_rows_smul]

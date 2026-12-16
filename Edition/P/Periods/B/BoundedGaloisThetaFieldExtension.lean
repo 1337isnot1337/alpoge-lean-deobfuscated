@@ -72,10 +72,10 @@ theorem exists_galois_field_theta_proportional (t : ExplicitRepresentation A Ω 
     rw [AddMonoidHom.mem_ker, map_sub, ← hLaw a (up (dvd_mul_right _ _) h),
       fix dvd_rfl _ (by rw [← map_nsmul, mul_nsmul, zero _ h]), sub_self])
   have c₀ : c ≠ 0 := (exists_nonzero_half_translate hTheta 0).elim fun _ => left_ne_zero_of_mul
-  have val (m a b) : mul_vec_eq_of_cm_fixed_torsion m X.Ω (withTensor a) b = c * e (levelThetaCoord m ε θ a b) := by
+  have val (m a b) : scaledTranslatedThetaChar m X.Ω (withTensor a) b = c * e (levelThetaCoord m ε θ a b) := by
     rw [← LevelFourTheta.rational_theta_coords_eq_complex, Torsion5.levelThetaCoord, Torsion5.levelThetaCoord, map_mul, hTheta.ex, hTheta.exceptionRateNNReal, mul_left_comm]
   replace q := up (dvd_mul_left n (4 * N ^ 2)) q
-  have key (b) : σ (mul_vec_eq_of_cm_fixed_torsion N X.Ω (withTensor a) b) = σ c / c * mul_vec_eq_of_cm_fixed_torsion N X.Ω (withTensor (U a)) b := by
+  have key (b) : σ (scaledTranslatedThetaChar N X.Ω (withTensor a) b) = σ c / c * scaledTranslatedThetaChar N X.Ω (withTensor (U a)) b := by
     obtain ⟨y, y₁, y₂, y₃⟩ := exists_lattice_shift_trivial_phase thetaRel N₀ (fun x h => one x (up ⟨2, by ring⟩ h)) (LatticeResidues.nsmul_torsion_rep_mem N₀ b)
     have hUp := up (n := 4 * N ^ 2 * n) ⟨4 * N * n, by ring⟩ (LatticeResidues.nsmul_torsion_rep_mem N₀ b)
     have hSmulMem : (4 * N ^ 2 * n) • N • a ∈ Torsion5.intLattice _ := by rw [smul_comm]; exact nsmul_mem q N

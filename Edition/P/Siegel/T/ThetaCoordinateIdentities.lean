@@ -23,11 +23,11 @@ theorem symplectic_form_coords (x y : SymplecticIndex g → ℝ) : (ThetaMatrixA
 
 theorem periodCoords_add (x y : SymplecticIndex g → ℝ) : realPeriodCoords (x + y) = realPeriodCoords x + realPeriodCoords y := funext fun _ => ofReal_add _ _
 
-theorem chosenPoint_eq (τ : CoordinateFamily g) (q p : SymplecticIndex g → ℝ) : ThetaMatrixArithmetic.shift_invariant_of_le (-J (Fin g) ℤ) q (realOrder τ) p =
+theorem chosenPoint_eq (τ : CoordinateFamily g) (q p : SymplecticIndex g → ℝ) : ThetaMatrixArithmetic.twistedTranslate (-J (Fin g) ℤ) q (realOrder τ) p =
     ex (-logDeriv2 (J (Fin g) ℤ) (realPeriodCoords q) (realPeriodCoords p) / 2) * complexEquality τ (realPeriodCoords p + realPeriodCoords q) := by
-  rw [ThetaMatrixArithmetic.shift_invariant_of_le, thetaFunction_eq, periodCoords_add, ← symplectic_form_coords, ThetaMatrixArithmetic.hIdem4, ex, ofReal_div, ofReal_ofNat]
+  rw [ThetaMatrixArithmetic.twistedTranslate, thetaFunction_eq, periodCoords_add, ← symplectic_form_coords, ThetaMatrixArithmetic.hIdem4, ex, ofReal_div, ofReal_ofNat]
 
-theorem dist2 (l1 : coefficientNorm2) : D_one_le_D := by
+theorem dist2 (l1 : coefficientNorm2) : ThetaHolomorphicAtIdentity := by
   refine fun g τ h => ⟨?_, fun q w => ?_⟩
   · rw [funext (thetaFunction_eq τ)]
     exact (lineHolomorphic_theta h).1.comp (by unfold realPeriodCoords; fun_prop)
@@ -68,7 +68,7 @@ theorem dist2 (l1 : coefficientNorm2) : D_one_le_D := by
 theorem exp_half_int_eq_pm_one (n : ℤ) : ex (n / 2) = 1 ∨ ex (n / 2) = -1 :=
   mul_self_eq_one_iff.1 (by rw [← ex_add, add_halves, ex_intCast])
 
-theorem theta_standard_rational (l1 : coefficientNorm2) (base : ThetaBaseExistence) (d1 : D_one_le_D) : ThetaStandardAndRational := by
+theorem theta_standard_rational (l1 : coefficientNorm2) (base : ThetaBaseExistence) (d1 : ThetaHolomorphicAtIdentity) : ThetaStandardAndRational := by
   refine fun g => ⟨⟨by simp [J_squared], ?_⟩, fun τ h => ?_⟩
   · rintro (i | i) (j | j) <;> simp [J, one_apply] <;> split_ifs <;> simp
   have val : ∀ y : SymplecticIndex g → ℚ, realOrder τ (fun i => (y i : ℝ)) = exceptionRateNNReal τ y := fun y => by simp [realOrder, exceptionRateNNReal]
@@ -80,7 +80,7 @@ theorem theta_standard_rational (l1 : coefficientNorm2) (base : ThetaBaseExisten
   refine ⟨⟨⟨by simp, isUnit_det_of_left_inverse (B := J _ ℤ) (by simp [J_squared]), by simpa using sq, fun x y => ?_,
     fun x hx => (p.dotProduct_mulVec_pos hx).trans_eq (e x x).symm⟩, d1 g τ h, fun a => ?_, fun x => ?_, fun h0 => ?_⟩, val⟩
   · rw [e, e, dotProduct_mulVec, ← mulVec_transpose, show (extendModuli τ)ᵀ = extendModuli τ from p.1, dotProduct_comm]
-  · have : ThetaMatrixArithmetic.shift_invariant_of_le (-J (Fin g) ℤ) (ThetaMatrixArithmetic.augmentedCoords a) (realOrder τ) = ratIndicator a • realOrder τ := funext fun p => by
+  · have : ThetaMatrixArithmetic.twistedTranslate (-J (Fin g) ℤ) (ThetaMatrixArithmetic.augmentedCoords a) (realOrder τ) = ratIndicator a • realOrder τ := funext fun p => by
       rw [chosenPoint_eq, show realPeriodCoords (ThetaMatrixArithmetic.augmentedCoords a) = matrixCentralizer a from funext fun i => ofReal_intCast _, theta_add_lattice_shift2, ← mul_assoc,
         mul_left_comm, ← ex_add, neg_div, neg_add_cancel, ex_zero, mul_one, Pi.smul_apply, thetaFunction_eq, smul_eq_mul]
     rw [this, ratIndicator, intCast_dotProduct]
@@ -176,7 +176,7 @@ theorem two_pow_d_le_D : ThetaSymplecticStatement := by
   clear L
   have c1 : ∀ v : SymplecticIndex g → ℝ, realPeriodCoords ((1 / 2 : ℝ) • v) = (1 / 2 : ℂ) • realPeriodCoords v := fun v => funext fun i => by simp [realPeriodCoords]
   have c2 : ∀ u v : SymplecticIndex g → ℝ, realPeriodCoords (u - v) = realPeriodCoords u - realPeriodCoords v := fun u v => funext fun _ => ofReal_sub _ _
-  have hPeriodTransformEq : ∀ β p, ThetaMatrixArithmetic.shift_invariant_of_le (-J (Fin g) ℤ) (ThetaMatrixArithmetic.cellsFromWires ((Equiv.sumArrowEquivProdArrow _ _ _).symm (β, α))) (realOrder τ) p =
+  have hPeriodTransformEq : ∀ β p, ThetaMatrixArithmetic.twistedTranslate (-J (Fin g) ℤ) (ThetaMatrixArithmetic.cellsFromWires ((Equiv.sumArrowEquivProdArrow _ _ _).symm (β, α))) (realOrder τ) p =
       ∑' k, ex (hb β ⬝ᵥ matrixCentralizer k - hb β ⬝ᵥ hb α / 2) * twistTerm τ (realPeriodCoords p) (matrixCentralizer k - hb α) := fun β p => by
     rw [chosenPoint_eq, show realPeriodCoords (ThetaMatrixArithmetic.cellsFromWires ((Equiv.sumArrowEquivProdArrow _ _ _).symm (β, α))) = Sum.elim (hb β) (hb α) by
       ext (i | i) <;> simp [realPeriodCoords, ThetaMatrixArithmetic.cellsFromWires, coordinateVector2, intVecToComplex_apply, div_eq_inv_mul], complexEquality, ← tsum_mul_left]

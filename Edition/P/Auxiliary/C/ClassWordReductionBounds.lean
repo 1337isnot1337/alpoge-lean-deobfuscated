@@ -145,7 +145,7 @@ end AdmissibleFamily
 abbrev residueRatio (s₁ s₂ : IntegerSequence) (p : ℕ × Nat.Primes) : ZMod p.2 :=
   (s₁ p.1 : ZMod p.2) / (s₂ p.1 : ZMod p.2)
 
-abbrev twice_score_sub_norm_sq_le (N : Fin k → ℤ) (u : Fin k → S.PrimeFiltrationFamily) (s₁ s₂ : IntegerSequence) : S.PrimeFiltrationFamily := fun p =>
+abbrev perfectFieldFiltrationFamily (N : Fin k → ℤ) (u : Fin k → S.PrimeFiltrationFamily) (s₁ s₂ : IntegerSequence) : S.PrimeFiltrationFamily := fun p =>
   perfectFieldFiltration (K := AlgebraicClosure (ZMod p.2)) p.2 (fun v => residueProjectivePoint (N v : ZMod p.2)) (fun v => u v p)
     (residueProjectivePoint (residueRatio s₁ s₂ p))
 
@@ -168,7 +168,7 @@ theorem eventually_injective_int_cast (R : GrowthScale) (hN : Function.Injective
 theorem AdmissibleFamily.reduce2 (h : AdmissibleFamily S E N H c) (hN : Function.Injective N) (h₁ : R.ExpBounded s₁)
     (h₂ : R.ExpBounded s₂) (hs : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0 ∧ ∀ v, s₁ i ≠ N v * s₂ i) {x : S.X} {y}
     (rep : S.DegreeCompatible y x.1) (hEvent3 : ∀ᶠ i in (R.U : Filter ℕ), y i = (E i).eval2 (intPairToRat (s₁ i, s₂ i))) :
-    S.IntegralChangeOfBasis x (twice_score_sub_norm_sq_le N (fun v p => S.A.restrictValue p.2 ((E p.1).z v)) s₁ s₂) := by
+    S.IntegralChangeOfBasis x (perfectFieldFiltrationFamily N (fun v p => S.A.restrictValue p.2 ((E p.1).z v)) s₁ s₂) := by
   choose reductionDefect reductionDefect_nonneg hReduction5 hPairSpec5 using fun i => S.hA.goodReduction (E i)
   have total := ((h.total_radius_isBigO_lambda.const_mul_left 2).mul (h.height_isBigO_J_sq S.c₀)).trans_isLittleO
     (lambda_cubed_mul_J_isLittleO_J_pow S)

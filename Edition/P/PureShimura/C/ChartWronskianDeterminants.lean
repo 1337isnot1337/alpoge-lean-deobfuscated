@@ -38,7 +38,7 @@ theorem deriv_eigen_pairing_zero {Y W : ℝ → Vec2 D.n ℂ} {Y' W' u : Vec2 D.
   simp only [map_add, map_neg, map_smul, killingForm_ad_skew, z', e, LinearMap.smul_apply, smul_eq_mul, map_zero, LinearMap.zero_apply] at k
   linear_combination (I / 2) * k + bounded_generated_field_properties D u W' * I_mul_I
 theorem det_zero_of_proportional {N : ℕ} {x : Fin (N + 1) → ℂ} {l : Fin (N + 1) → (Fin N → ℂ) →L[ℂ] ℂ} {n : Fin N → ℂ} {μ : ℂ} (z : n ≠ 0)
-    (h : ∀ i, l i n = x i * μ) : (local_constancy_of_analytic_ring x l).det = 0 :=
+    (h : ∀ i, l i n = x i * μ) : (augmentedFunctionalMatrix x l).det = 0 :=
   exists_mulVec_eq_zero_iff.1 ⟨Fin.cons (-μ) n, fun e => z (funext fun p => congrFun e p.succ), funext fun i => by
     rw [mulVec, dotProduct, Fin.sum_univ_succ]
     change x i * -μ + ∑ p, l i (Pi.single p 1) * n p = 0
@@ -48,7 +48,7 @@ theorem det_zero_of_proportional {N : ℕ} {x : Fin (N + 1) → ℂ} {l : Fin (N
 
 variable (c : ThetaCoordinateChange D)
 def wronskianDet2 (f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ :=
-  (local_constancy_of_analytic_ring (fun i => f i y) fun i => fderiv ℂ (fun v => f i (c.pt v)) (c.cd y)).det
+  (augmentedFunctionalMatrix (fun i => f i y) fun i => fderiv ℂ (fun v => f i (c.pt v)) (c.cd y)).det
 theorem differentiableAt_chart_comp {f : Vec2 D.n ℝ → ℂ} (h : D.IsHolomorphicAtIdentity f) {v : Fin c.N → ℂ} (m : v ∈ c.Ω) : DifferentiableAt ℂ (fun v => f (c.pt v)) v :=
   ((EntrywiseAnalyticAt.P.holomorphic_iff_chart c).1 h).differentiableAt (c.op.1.mem_nhds m)
 section
@@ -116,7 +116,7 @@ theorem automorphy_mul_jacobian_det : D.idx5 g (c.pt v) * (LinearMap.toMatrix' (
 theorem wronskian_transform {f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ} (hf : ∀ i, D.IsHolomorphicAtIdentity (f i)) {H : Fin (c.N + 1) → (Fin c.N → ℂ) → ℂ}
     {l : Fin (c.N + 1) → (Fin c.N → ℂ) →L[ℂ] ℂ} (b : ∀ i, HasFDerivAt (H i) (l i) v)
     (e : ∀ i, ∀ᶠ x in 𝓝 v, f i (c.pt (φ x)) = D.idx5 g (c.pt x) ^ k * H i x) :
-    wronskianDet2 c f (c.pt (φ v)) = D.idx5 g (c.pt v) ^ ((c.N + 1) * k + 1) * (local_constancy_of_analytic_ring (fun i => H i v) l).det := by
+    wronskianDet2 c f (c.pt (φ v)) = D.idx5 g (c.pt v) ^ ((c.N + 1) * k + 1) * (augmentedFunctionalMatrix (fun i => H i v) l).det := by
   have m := t.self_of_nhds.1
   have q := det_localMatrix_scale (x := fun i => H i v) (x' := fun i => f i (c.pt (φ v))) (l := l)
     (l' := fun i => fderiv ℂ (fun v => f i (c.pt v)) (φ v)) (μ := fderiv ℂ (fun v => D.idx5 g (c.pt v) ^ k) v)
@@ -163,8 +163,8 @@ theorem flow_chart_base_and_deriv {a : D.NilpotentConeData} {j : Fin a.m} {v : F
 omit c in
 theorem tendsto_det_zero {N : ℕ} {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {Θ : Fin (N + 1) → E → ℂ} {p : ℝ → E} {p₀ : E}
     (A : (Fin N → ℂ) →L[ℂ] E) (a : ∀ i, AnalyticAt ℂ (Θ i) p₀) (l : Tendsto p atTop (𝓝 p₀))
-    (z : (local_constancy_of_analytic_ring (fun i => Θ i p₀) fun i => (fderiv ℂ (Θ i) p₀).comp A).det = 0) :
-    Tendsto (fun t => (local_constancy_of_analytic_ring (fun i => Θ i (p t)) fun i => (fderiv ℂ (Θ i) (p t)).comp A).det) atTop (𝓝 0) := by
+    (z : (augmentedFunctionalMatrix (fun i => Θ i p₀) fun i => (fderiv ℂ (Θ i) p₀).comp A).det = 0) :
+    Tendsto (fun t => (augmentedFunctionalMatrix (fun i => Θ i (p t)) fun i => (fderiv ℂ (Θ i) (p t)).comp A).det) atTop (𝓝 0) := by
   rw [← z]
   exact (continuous_id.matrix_det.tendsto _).comp (tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun s => Fin.cases
     ((a i).continuousAt.tendsto.comp l) (fun s => ((a i).fderiv.continuousAt.clm_apply
@@ -205,7 +205,7 @@ theorem wronskian_bounded_equation (M0 : 0 < M) {f : Fin (c.N + 1) → Vec2 D.n 
   have fd : ∀ i, ∀ r ∈ Metric.ball (0 : Fin a.m → ℂ) (Real.exp (Real.pi * η / M)), HasFDerivAt (fun x => Θ i (r, B x))
       ((fderiv ℂ (Θ i) (r, B v)).comp ((0 : _ →L[ℂ] _).prod B)) v := fun i r m =>
     HasFDerivAt.comp (g := Θ i) v (a1 i _ ⟨m, hBVMemO⟩).differentiableAt.hasFDerivAt ((hasFDerivAt_const r v).prodMk B.hasFDerivAt)
-  have z : (local_constancy_of_analytic_ring (fun i => Θ i (q₀, B v)) fun i => (fderiv ℂ (Θ i) (q₀, B v)).comp ((0 : _ →L[ℂ] _).prod B)).det = 0 := by
+  have z : (augmentedFunctionalMatrix (fun i => Θ i (q₀, B v)) fun i => (fderiv ℂ (Θ i) (q₀, B v)).comp ((0 : _ →L[ℂ] _).prod B)).det = 0 := by
     obtain ⟨hPhiZero8, n', n0, n⟩ := flow_chart_base_and_deriv c h hφ
     have μ := ((analyticAt_flow_factor a (Pi.single j 1) 1 (c.pt v) 0).differentiableAt.fun_pow k).hasDerivAt
     have n1 := n.continuousAt.tendsto.comp (continuous_ofReal.tendsto 0)

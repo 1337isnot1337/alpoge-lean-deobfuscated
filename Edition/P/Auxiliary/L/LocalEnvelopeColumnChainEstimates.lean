@@ -41,7 +41,7 @@ theorem integral_le_shift_mul_bound {h g : ℝ → ℝ} (hh : Integrable h) (hg 
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ρ κ : Type} [Fintype ρ] [Fintype κ]
 
 def towerSpan (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) (a : ℝ) : M.Sub ρ :=
-  span_bounded_elements_eq_top (intMatrixCast K v) fun i => (y i).step (a - β i)
+  columnImageSpan (intMatrixCast K v) fun i => (y i).step (a - β i)
 
 theorem integrand_eq_dim_sub_rank (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) (a : ℝ) :
     normalizedStepDimension v y β a = FiniteRankModel.size2 (towerSpan v y β a) - if a < 0 then (Fintype.card ρ : ℝ) else 0 := by
@@ -84,7 +84,7 @@ theorem lower_tail_factor_le_two_div_pow [DecidableEq ρ] (hm : M.mass2 = 1) {v 
   exact le_of_mul_le_mul_right (by linarith) hδ
 structure ColumnChain [DecidableEq ρ] {n : ℕ} (y : ρ → M.F) (b : ρ → ℝ) (v : Matrix ρ (Fin n) ℤ)
     (S : ℕ → M.Sub ρ) : Prop where
-  zero : S 0 = span_bounded_elements_eq_top 1 fun j => (y j).step (b j)
+  zero : S 0 = columnImageSpan 1 fun j => (y j).step (b j)
   succ : ∀ i : Fin n, S (i + 1) = S i ⊔ mapVector (fun j => (v j i : K)) ⊤
   last : S n = ⊤
 

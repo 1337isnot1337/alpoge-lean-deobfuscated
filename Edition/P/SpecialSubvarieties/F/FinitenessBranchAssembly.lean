@@ -351,7 +351,7 @@ theorem number_field_analytic_base (o : Hypotheses) : PureShimura2.FunctionalTra
   number_field_analytic_base_lemma o (lie_analytic_base o)
 theorem number_field_step_input (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.normSliceDecomposition :=
   PureShimura2.FunctionalTranscendence.evaluation_rank_bound_proof
-theorem number_field_extra_base_lemma (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.modular_relation_of_countable_zeros :=
+theorem number_field_extra_base_lemma (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.CoverInertConjugateImplication :=
   PureShimura2.FunctionalTranscendence.invariant_subalgebra_criterion_proof
 theorem number_field_extra_lemma (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IdentityPrincipleFromAction :=
   PureShimura2.FunctionalTranscendence.H.connected_extends

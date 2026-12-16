@@ -103,35 +103,35 @@ private theorem choose_two_identities (k : ℕ) :
 
 theorem local_vandermonde_order_lower : LocalVandermondeOrderBound := by
   intro L _ _ N k ρ x x₀ z v hnorm hx hx₀ hz hPlaceCondition hBadBound hOrderCondition m hm
-  have hinj : Function.Injective (exists_fourth_root_of_vanishing ρ) := hnorm.2
-  have hd : ∀ a, x - exists_fourth_root_of_vanishing ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hx a (Finset.mem_univ a)
-  have hd₀ : ∀ a, x₀ - exists_fourth_root_of_vanishing ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hx₀ a (Finset.mem_univ a)
-  have hRootDiffOrderZero : ∀ a b, a ≠ b → projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) = 0 := by
+  have hinj : Function.Injective (prependZero ρ) := hnorm.2
+  have hd : ∀ a, x - prependZero ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hx a (Finset.mem_univ a)
+  have hd₀ : ∀ a, x₀ - prependZero ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hx₀ a (Finset.mem_univ a)
+  have hRootDiffOrderZero : ∀ a b, a ≠ b → projectiveVanishingOrder v (prependZero ρ a - prependZero ρ b) = 0 := by
     intro a b hab
     by_contra h
     exact hPlaceCondition ⟨a, b, hab, h⟩
-  have hOrderSubZero : ∀ a, projectiveVanishingOrder v (x₀ - exists_fourth_root_of_vanishing ρ a) = 0 := by
+  have hOrderSubZero : ∀ a, projectiveVanishingOrder v (x₀ - prependZero ρ a) = 0 := by
     intro a
     by_contra h
     exact hBadBound ⟨a, h⟩
   obtain ⟨a₁, ha₁⟩ := hOrderCondition
-  set o : Fin (k + 2) → ℤ := fun a => projectiveVanishingOrder v (x - exists_fourth_root_of_vanishing ρ a) with ho
+  set o : Fin (k + 2) → ℤ := fun a => projectiveVanishingOrder v (x - prependZero ρ a) with ho
   have hMinOrderSpec : ∀ a b, a ≠ b → min (o a) (o b) ≤ 0 ∧ (o a ≠ o b → min (o a) (o b) = 0) := by
     intro a b hab
-    have hsub : (x - exists_fourth_root_of_vanishing ρ a) - (x - exists_fourth_root_of_vanishing ρ b) = exists_fourth_root_of_vanishing ρ b - exists_fourth_root_of_vanishing ρ a := by ring
-    have hRootDiffsNe : x - exists_fourth_root_of_vanishing ρ a ≠ x - exists_fourth_root_of_vanishing ρ b := fun h => hab (hinj (by linear_combination -h))
+    have hsub : (x - prependZero ρ a) - (x - prependZero ρ b) = prependZero ρ b - prependZero ρ a := by ring
+    have hRootDiffsNe : x - prependZero ρ a ≠ x - prependZero ρ b := fun h => hab (hinj (by linear_combination -h))
     have h := vanishing_order_sub2 L v _ _ (hd a) (hd b) hRootDiffsNe
     rw [hsub, hRootDiffOrderZero b a hab.symm] at h
     exact ⟨h.1, fun h' => (h.2 h').symm⟩
-  have hInvDiffSpec : ∀ a b, a ≠ b → (x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹ ≠ 0 ∧
-      projectiveVanishingOrder v ((x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹) = -(o a + o b) := by
+  have hInvDiffSpec : ∀ a b, a ≠ b → (x - prependZero ρ a)⁻¹ - (x - prependZero ρ b)⁻¹ ≠ 0 ∧
+      projectiveVanishingOrder v ((x - prependZero ρ a)⁻¹ - (x - prependZero ρ b)⁻¹) = -(o a + o b) := by
     intro a b hab
-    have hab' : exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b ≠ 0 := sub_ne_zero.mpr (hinj.ne hab)
-    have heq : (x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹ =
-        (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) * ((x - exists_fourth_root_of_vanishing ρ a)⁻¹ * (x - exists_fourth_root_of_vanishing ρ b)⁻¹) := by
+    have hab' : prependZero ρ a - prependZero ρ b ≠ 0 := sub_ne_zero.mpr (hinj.ne hab)
+    have heq : (x - prependZero ρ a)⁻¹ - (x - prependZero ρ b)⁻¹ =
+        (prependZero ρ a - prependZero ρ b) * ((x - prependZero ρ a)⁻¹ * (x - prependZero ρ b)⁻¹) := by
       field_simp [hd a, hd b]
       ring
-    have hi : (x - exists_fourth_root_of_vanishing ρ a)⁻¹ * (x - exists_fourth_root_of_vanishing ρ b)⁻¹ ≠ 0 :=
+    have hi : (x - prependZero ρ a)⁻¹ * (x - prependZero ρ b)⁻¹ ≠ 0 :=
       mul_ne_zero (inv_ne_zero (hd a)) (inv_ne_zero (hd b))
     rw [heq]
     refine ⟨mul_ne_zero hab' hi, ?_⟩
@@ -139,13 +139,13 @@ theorem local_vandermonde_order_lower : LocalVandermondeOrderBound := by
       projective_vanishing_order_inv L v, projective_vanishing_order_inv L v, hRootDiffOrderZero a b hab]
     ring
   have hQ : projectiveVanishingOrder v (reciprocalVandermondeProduct ρ x) = -((k + 2 : ℤ) * ∑ a, o a) := by
-    have h1 : ∀ a ∈ (Finset.univ : Finset (Fin (k + 2))), (x - exists_fourth_root_of_vanishing ρ a)⁻¹ ≠ 0 :=
+    have h1 : ∀ a ∈ (Finset.univ : Finset (Fin (k + 2))), (x - prependZero ρ a)⁻¹ ≠ 0 :=
       fun a _ => inv_ne_zero (hd a)
     have h2 : ∀ p ∈ Finset.univ.filter (fun p : Fin (k + 2) × Fin (k + 2) => p.1 < p.2),
-        (x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x - exists_fourth_root_of_vanishing ρ p.2)⁻¹ ≠ 0 :=
+        (x - prependZero ρ p.1)⁻¹ - (x - prependZero ρ p.2)⁻¹ ≠ 0 :=
       fun p hp => (hInvDiffSpec p.1 p.2 (Finset.mem_filter.mp hp).2.ne).1
     have h3 : ∑ p ∈ Finset.univ.filter (fun p : Fin (k + 2) × Fin (k + 2) => p.1 < p.2),
-        projectiveVanishingOrder v ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x - exists_fourth_root_of_vanishing ρ p.2)⁻¹) =
+        projectiveVanishingOrder v ((x - prependZero ρ p.1)⁻¹ - (x - prependZero ρ p.2)⁻¹) =
         ∑ p ∈ Finset.univ.filter (fun p : Fin (k + 2) × Fin (k + 2) => p.1 < p.2), -(o p.1 + o p.2) :=
       Finset.sum_congr rfl fun p hp => (hInvDiffSpec p.1 p.2 (Finset.mem_filter.mp hp).2.ne).2
     unfold reciprocalVandermondeProduct

@@ -124,7 +124,7 @@ theorem rowSchedule {N n s i c : ℕ} (h : N ≤ n) (l : c ≤ 4 ^ i * (N + i + 
     _ ≤ _ := by
       rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add, ← pow_add]
       exact Nat.pow_le_pow_right two_pos (by nlinarith)
-theorem move {D : Datum2} {U y₁ y₂} (h : D.TorsionMatrixCompatibility U y₁) (m : y₂ ∈ D.scheme_bound_of_auxiliary_inputs U y₁) : D.TorsionMatrixCompatibility U y₂ ∧ D.scheme_bound_of_auxiliary_inputs U y₁ = D.scheme_bound_of_auxiliary_inputs U y₂ :=
+theorem move {D : Datum2} {U y₁ y₂} (h : D.TorsionMatrixCompatibility U y₁) (m : y₂ ∈ D.subspaceSlice U y₁) : D.TorsionMatrixCompatibility U y₂ ∧ D.subspaceSlice U y₁ = D.subspaceSlice U y₂ :=
   ⟨⟨m.1, h.2.1, fun x e => by
     rw [← sub_add_cancel y₂ y₁, L.ad_add, add_mulVec]
     exact add_mem (L.realSpan_isSub h.2.1 _ m.2 _ (L.cast_mem_realSpan e)) (h.2.2 x e)⟩, Set.ext fun y => and_congr_right fun _ => by
@@ -133,7 +133,7 @@ theorem move {D : Datum2} {U y₁ y₂} (h : D.TorsionMatrixCompatibility U y₁
 set_option maxHeartbeats 400000 in
 theorem zero_estimate_assembly (cn : ProjectiveThetaImageInvariance) : LocalWronskianOrbitBounds := fun D c U y₀ hU₀ => by
   obtain ⟨d, Q, hQ⟩ := exists_poly_chart_representation c
-  obtain ⟨ρ, g, g1, g2⟩ := exists_independent_spanning_family4 c (W := D.scheme_bound_of_auxiliary_inputs U y₀) fun _ => And.left
+  obtain ⟨ρ, g, g1, g2⟩ := exists_independent_spanning_family4 c (W := D.subspaceSlice U y₀) fun _ => And.left
   refine ⟨ρ, independent_matrix_functions_card_le c (fun _ => And.left) g1, g, g1, fun y₁ m₁ s i ρ' σ P => ?_⟩
   obtain ⟨hU, hMoveEq⟩ := move hU₀ m₁
   rw [hMoveEq] at g1 g2 ⊢

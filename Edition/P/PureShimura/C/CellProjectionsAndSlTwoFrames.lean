@@ -103,7 +103,7 @@ theorem exists_cell_projection_bound (smul_of_isIntegral : QuadraticProjectionBo
   exact_mod_cast b' j i
 
 theorem ad_mulVec_centralizer_eq_zero (a : RationalSlTwoFrame D U t x) : ad D.L ℝ x *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 := a.2 _ a.1 (ad_mulVec_self _)
-theorem frame_point_unique (energyBounds : F.SubvarietyBasicProperties) (o : D.TorsionMatrixCompatibility U y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs U y) (a : RationalSlTwoFrame D U t x) (b : RationalSlTwoFrame D U t y) : x = y := by
+theorem frame_point_unique (energyBounds : F.SubvarietyBasicProperties) (o : D.TorsionMatrixCompatibility U y) (m : x ∈ D.subspaceSlice U y) (a : RationalSlTwoFrame D U t x) (b : RationalSlTwoFrame D U t y) : x = y := by
   let Z := U ⊓ Submodule.comap (ad D.L ℚ (matrixCentralizer t)).mulVecLin ⊥
   have z : ∀ w ∈ Z, ad D.L ℚ (matrixCentralizer t) *ᵥ w = 0 := fun _ => And.right
   have h : ∀ w ∈ Z, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat w = 0 := fun w k => b.2 w k.1 (by rw [ad_mul_vec_antisymm, z w k, neg_zero])

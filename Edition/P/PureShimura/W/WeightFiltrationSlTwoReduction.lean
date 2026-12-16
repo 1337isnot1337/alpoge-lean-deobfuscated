@@ -68,7 +68,7 @@ theorem eventual_base_mem {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R : f
     (hy : y ∈ X) : ∃ (r : ℕ) (e : Fin r → G) (b : Fin r → ℤ), p y r e ∧ Or (θ y) y e ∧ Frame2 e (θ y ∘ e) ∧ StrictAnti b ∧
       (∀ i, 0 < b i ∧ e i ≠ 0 ∧ e i ∈ inducedMap W (θ y) (b i)) ∧ y - ∑ i, (e i + θ y (e i)) ∈ inducedMap W (θ y) 0 ∧
       ∀ t : Finset (Fin r), (∀ i ∈ t, ∀ j ∉ t, i < j) →
-        (∀ z ∈ W 0, IsAdInvariant z (ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ y ∘ e) t) 2)) ∧ IsInvariantSubmodule ρ (ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ y ∘ e) t) 2) := by
+        (∀ z ∈ W 0, IsAdInvariant z (ev (Frame2.corootSum e (θ y ∘ e) t) 2)) ∧ IsInvariantSubmodule ρ (ev (Frame2.corootSum e (θ y ∘ e) t) 2) := by
   have P := M.cartanDecompositionPoint y hy
   obtain ⟨H, a1, a2, -⟩ := exists_grading_element3 P.toIsZeroWeightSupported F D
   obtain ⟨r, e, l, hAnalytic2, hSpec, hRelation34, O, rfl⟩ := P.spec H a1
@@ -172,22 +172,22 @@ theorem exists_reduction_data {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R
     ⟨fun k => Finset.univ.filter fun i => i.1 < k, by simp⟩
   replace id := fun k => id (σ k) fun i u j v => ((hσ k i).1 u).trans_le (le_of_not_gt fun n => v ((hσ k j).2 n))
   have degree_blockSum_ge := fun k => O.degree_blockSum_ge P E (σ k)
-  have normExponent : Monotone fun k => ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 := fun k k' h =>
+  have normExponent : Monotone fun k => ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 := fun k k' h =>
     E.mono fun i u => (hσ k' i).2 (((hσ k i).1 u).trans_le h)
-  have hEvMem : ∀ k i, e i ∈ ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 ↔ i.1 < k := fun k i => by
+  have hEvMem : ∀ k i, e i ∈ ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 ↔ i.1 < k := fun k i => by
     rw [mem_realSpan_adjoin, O.lie_corootSum_e, (smul_left_injective ℝ (hb i).2.1).eq_iff, ← hσ]
     simp
-  have sU : ∀ k, ∑ i ∈ σ k, e i ∈ ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := fun k =>
+  have sU : ∀ k, ∑ i ∈ σ k, e i ∈ ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := fun k =>
     ⟨mem_realSpan_adjoin.2 (degree_blockSum_ge k).top, sum_mem fun i _ => hXZeroProp i⟩
   have sk : ∀ k (h : k < r), ∑ i ∈ σ (k + 1), e i = e ⟨k, h⟩ + ∑ i ∈ σ k, e i := fun k h => by
     rw [← Finset.sum_insert (by simp [hσ])]
     exact Finset.sum_congr (Finset.ext fun i => by simp only [hσ, Finset.mem_insert, Fin.ext_iff]; omega) fun _ _ => rfl
   obtain ⟨B, hB⟩ := M.curve_point_gives_solution m0 (degree_blockSum_ge r) F D (id r).1
-  refine ⟨x₀, _, _, r, fun k => ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2, fun k => (-2 : ℝ) • ∑ i ∈ σ (k + 1), e i, fun k => _, B, m0,
+  refine ⟨x₀, _, _, r, fun k => ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2, fun k => (-2 : ℝ) • ∑ i ∈ σ (k + 1), e i, fun k => _, B, m0,
     z0, degree_blockSum_ge r, fun P => E.top_le_of_eigen_mem _, normExponent, ?_, rfl, fun k => (id k).2, fun k h => ⟨smul_mem _ _ (sU _), fun n => ?_,
       eventually_mem_cone_zero P two_pos ((degree_blockSum_ge (k + 1)).scaleParameter P), fun N u t t0 v => ?_⟩, hB, fun m k c hc R O hO => ?_⟩
   · refine eq_bot_iff.2 fun v h => ?_
-    rw [mem_realSpan_adjoin, Frame2.scheme_bound_of_auxiliary_inputs, Finset.sum_eq_zero fun i u => absurd ((hσ 0 i).1 u) (Nat.not_lt_zero _)] at h
+    rw [mem_realSpan_adjoin, Frame2.corootSum, Finset.sum_eq_zero fun i u => absurd ((hσ 0 i).1 u) (Nat.not_lt_zero _)] at h
     simpa using h.symm
   · rw [smul_mem_iff _ (by norm_num), sk k h, add_mem_cancel_right (sU k).1, hEvMem] at n
     exact n.false
@@ -203,7 +203,7 @@ theorem exists_reduction_data {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R
   rw [← 𝒰.unique t1, eventually_map]
   have hBRange : ∀ i, b i ∈ Set.range a ∧ -b i ∈ Set.range a := fun i => ⟨grade_mem_range_of_ne_zero P.toIsZeroWeightSupported F D _ _ (hb i).2.2 (hb i).2.1,
     grade_mem_range_of_ne_zero P.toIsZeroWeightSupported F D _ _ (theta_mem_gradedPiece_neg P.toIsZeroWeightSupported (hb i).2.2) fun n => (hb i).2.1 (by rw [← P.sq (e i), n, map_zero])⟩
-  have hEventuallyMem : ∀ᶠ q in 𝓕, ∀ k (i : Fin r), i.1 < k → ex q.2 (e i) ∈ ev (Frame2.scheme_bound_of_auxiliary_inputs e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := by
+  have hEventuallyMem : ∀ᶠ q in 𝓕, ∀ k (i : Fin r), i.1 < k → ex q.2 (e i) ∈ ev (Frame2.corootSum e (θ x₀ ∘ e) (σ k)) 2 ⊓ S := by
     filter_upwards [hFilterSpec, t1.eventually hBinaryEquiv] with q h1 h2 k i n
     refine ⟨M.degree_closure_realization _ _ ((id k).1 _ h1.1) _ ((hEvMem k i).2 n), hSupportedSubalg _ (M.mem q.2 _ m0) (h1.2 ▸ h2.1) r b (fun i => ex q.2 (e i)) hAnalytic2
       (fun i => ⟨(hb i).1, M.exp_mem_graded (F.degree_closure_realization h1.1) (hb i).2.2⟩) ?_ i⟩

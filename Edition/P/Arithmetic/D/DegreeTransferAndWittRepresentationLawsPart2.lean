@@ -40,7 +40,7 @@ def CombinationGramIdentities : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (P : Nat.Primes) (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a b : σ × Fin n → ℝ≥0),
     P ∈ S.W → Uniform2 (fun ω α => E α ω) →
     dist (S.ζ P E a) (S.ζ P E b) = hRelation3 S a b ∧ norm2 (S.ζ P E a) = hRelation3 S a 0 ∧
-      pairing2 (S.ζ P E a) (S.ζ P E b) = product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
+      pairing2 (S.ζ P E a) (S.ζ P E b) = blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
 
 def GramDistanceBlockBound : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (a b : σ × Fin n → ℝ≥0),
@@ -140,7 +140,7 @@ def WittDistanceAndGramBounds : Prop :=
     IsWittRepresentation S Z a y e p m → IsWittRepresentation S Z b y' e' p m' → S.ActiveKeysBounded y → S.ActiveKeysBounded y' → StructuralData S Z p m'' →
     m + m' + m'' + S.levelBounds3 < S.W.card →
     |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧
-      |pairing2 y y' - product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 S b 0 + e' * norm2 y + S.translateWitt ^ 2 / 2
+      |pairing2 y y' - blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 S b 0 + e' * norm2 y + S.translateWitt ^ 2 / 2
 
 def FunctionTransfer : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (w : PrimewiseCoordinateMap A n σ) (y : A.M.F) (e p m : ℝ) (f : A.M.F → A.M.F) (reduceMap2 : ∀ P : Nat.Primes, (A.res P).M.F → (A.res P).M.F),
@@ -151,7 +151,7 @@ def JointEstimateCombination : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' p m m' m'' : ℝ),
     IsWittRepresentation S Z a y e p m → IsWittRepresentation S Z b y' e' p m' → S.ActiveKeysBounded y → S.ActiveKeysBounded y' → StructuralData S Z p m'' →
     m + m' + m'' + S.levelBounds3 < S.W.card →
-    |pairing2 y.center2 y'.center2 - product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 S b 0 + e' * norm2 y + S.translateWitt ^ 2 / 2 + e * e'
+    |pairing2 y.center2 y'.center2 - blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 S b 0 + e' * norm2 y + S.translateWitt ^ 2 / 2 + e * e'
 
 def WittNormAndFirstMomentBounds : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p m m'' : ℝ),

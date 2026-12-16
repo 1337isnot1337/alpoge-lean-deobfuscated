@@ -121,16 +121,16 @@ end Maps
 
 variable {e e' e'' : ℕ}
 
-def span_bounded_elements_eq_top (A : M.Sub (Fin e)) (e' : ℕ) : M.Sub (Fin e') :=
+def shiftSpan (A : M.Sub (Fin e)) (e' : ℕ) : M.Sub (Fin e') :=
   ⨆ i : Fin (e' - e + 1), A.map (multMatrix (X ^ (i : ℕ)) e e')
 
 variable {A : M.Sub (Fin e)}
 
 theorem le_of_component_bounds (he : e ≤ e') {B : M.Sub (Fin e')}
-    (h : ∀ i, i + e ≤ e' → A.map (multMatrix (X ^ i) e e') ≤ B) : span_bounded_elements_eq_top A e' ≤ B :=
+    (h : ∀ i, i + e ≤ e' → A.map (multMatrix (X ^ i) e e') ≤ B) : shiftSpan A e' ≤ B :=
   iSup_le fun i => h i (by omega)
 
-theorem map_mult_matrix_le_shift_span {p : K[X]} (hp : p.natDegree + e ≤ e') : A.map (multMatrix p e e') ≤ span_bounded_elements_eq_top A e' := by
+theorem map_mult_matrix_le_shift_span {p : K[X]} (hp : p.natDegree + e ≤ e') : A.map (multMatrix p e e') ≤ shiftSpan A e' := by
   have hmul : multMatrix p e e' = ∑ i ∈ Finset.range (p.natDegree + 1), p.coeff i • multMatrix (X ^ i) e e' := by
     ext r j
     simp only [multMatrix, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
@@ -141,32 +141,32 @@ theorem map_mult_matrix_le_shift_span {p : K[X]} (hp : p.natDegree + e ≤ e') :
   refine map_sum_le_of_forall_le _ _ _ fun i hi => (map_smul_le _ _ _).trans ?_
   exact le_iSup_of_le (⟨i, by simp at hi; omega⟩ : Fin (e' - e + 1)) le_rfl
 
-theorem shift_span_self (A : M.Sub (Fin e)) : span_bounded_elements_eq_top A e = A := by
+theorem shift_span_self (A : M.Sub (Fin e)) : shiftSpan A e = A := by
   refine le_antisymm (le_of_component_bounds le_rfl fun i hi => ?_) ?_
   · obtain rfl : i = 0 := by omega
     rw [pow_zero, mulMatrix_one, SubmoduleModel.Sub.map_one2]
   · simpa [mulMatrix_one] using map_mult_matrix_le_shift_span (A := A) (p := 1) (e' := e) (by simp)
 
-theorem shift_span_bot (e e' : ℕ) : span_bounded_elements_eq_top (⊥ : M.Sub (Fin e)) e' = ⊥ :=
+theorem shift_span_bot (e e' : ℕ) : shiftSpan (⊥ : M.Sub (Fin e)) e' = ⊥ :=
   bot_unique (iSup_le fun _ => (SubmoduleModel.Sub.map_bot2 _).le)
 
-theorem shift_span_mono {A B : M.Sub (Fin e)} (h : A ≤ B) (e' : ℕ) : span_bounded_elements_eq_top A e' ≤ span_bounded_elements_eq_top B e' :=
+theorem shift_span_mono {A B : M.Sub (Fin e)} (h : A ≤ B) (e' : ℕ) : shiftSpan A e' ≤ shiftSpan B e' :=
   iSup_mono fun _ => SubmoduleModel.Sub.map_mono2 _ h
 
-theorem shift_span_le_of_shift_stable {a : StructuralData M} (ha : a.IsShiftStable) (he : e ≤ e') : span_bounded_elements_eq_top (a e) e' ≤ a e' := by
+theorem shift_span_le_of_shift_stable {a : StructuralData M} (ha : a.IsShiftStable) (he : e ≤ e') : shiftSpan (a e) e' ≤ a e' := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le he
   exact le_of_component_bounds he fun i hi => map_X_pow_le_of_stable ha e d i (by omega)
 
 theorem map_shift_span_mult_matrix_le (he : e ≤ e') {q : K[X]} (hq : q.natDegree + e' ≤ e'') :
-    (span_bounded_elements_eq_top A e').map (multMatrix q e' e'') ≤ span_bounded_elements_eq_top A e'' := by
-  rw [span_bounded_elements_eq_top, FiniteRankModel.map_iSup2]
+    (shiftSpan A e').map (multMatrix q e' e'') ≤ shiftSpan A e'' := by
+  rw [shiftSpan, FiniteRankModel.map_iSup2]
   refine iSup_le fun i => ?_
   have hi : (X ^ (i : ℕ) : K[X]).natDegree + e ≤ e' := by rw [natDegree_X_pow]; omega
   rw [SubmoduleModel.Sub.map_map2, mulMatrix_mul_mulMatrix q hi]
   have := natDegree_mul_le (p := q) (q := X ^ (i : ℕ))
   exact map_mult_matrix_le_shift_span (by omega)
 
-theorem shift_span_le_iterated (he : e ≤ e') (hOneLeE4 : e' ≤ e'') : span_bounded_elements_eq_top A e'' ≤ span_bounded_elements_eq_top (span_bounded_elements_eq_top A e') e'' := by
+theorem shift_span_le_iterated (he : e ≤ e') (hOneLeE4 : e' ≤ e'') : shiftSpan A e'' ≤ shiftSpan (shiftSpan A e') e'' := by
   refine le_of_component_bounds (he.trans hOneLeE4) fun i hi => ?_
   obtain ⟨i₁, i₂, rfl, h₁, h₂⟩ : ∃ i₁ i₂, i = i₂ + i₁ ∧ i₁ + e ≤ e' ∧ i₂ + e' ≤ e'' :=
     ⟨min i (e' - e), i - min i (e' - e), by omega, by omega, by omega⟩
@@ -175,11 +175,11 @@ theorem shift_span_le_iterated (he : e ≤ e') (hOneLeE4 : e' ≤ e'') : span_bo
   rw [pow_add, ← mulMatrix_mul_mulMatrix _ h₁', ← SubmoduleModel.Sub.map_map2]
   exact (SubmoduleModel.Sub.map_mono2 _ (map_mult_matrix_le_shift_span h₁')).trans (map_mult_matrix_le_shift_span h₂')
 
-theorem map_shift_span_eval_row {p : K × K} (hp : p ≠ 0) (he : e ≤ e') : (span_bounded_elements_eq_top A e').map (evalRow p e') = A.map (evalRow p e) := by
+theorem map_shift_span_eval_row {p : K × K} (hp : p ≠ 0) (he : e ≤ e') : (shiftSpan A e').map (evalRow p e') = A.map (evalRow p e) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le he
   have hXPowDegreeLe : ∀ i ≤ d, (X ^ i : K[X]).natDegree ≤ d := fun i hi => by rwa [natDegree_X_pow]
   refine le_antisymm ?_ ?_
-  · rw [span_bounded_elements_eq_top, FiniteRankModel.map_iSup2]
+  · rw [shiftSpan, FiniteRankModel.map_iSup2]
     refine iSup_le fun i => ?_
     rw [SubmoduleModel.Sub.map_map2, eval_row_mul_mult_matrix p (hXPowDegreeLe i (by omega)) rfl]
     exact map_smul_le _ _ _
@@ -191,8 +191,8 @@ section Pair
 variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
 include hg
 
-theorem shift_span_succ_le_sup (j : ℕ) : span_bounded_elements_eq_top A (e + j + 1) ≤
-    (span_bounded_elements_eq_top A (e + j)).map (shiftMatrix (g 0 0) (g 0 1) (e + j)) ⊔ A.map (multMatrix (linearForm g 1 ^ (j + 1)) e (e + j + 1)) := by
+theorem shift_span_succ_le_sup (j : ℕ) : shiftSpan A (e + j + 1) ≤
+    (shiftSpan A (e + j)).map (shiftMatrix (g 0 0) (g 0 1) (e + j)) ⊔ A.map (multMatrix (linearForm g 1 ^ (j + 1)) e (e + j + 1)) := by
   refine le_of_component_bounds (by omega) fun i hi => ?_
   obtain ⟨u, c, hu, hExpansion⟩ := exists_linear_form_decomposition hg (n := j) (p := X ^ i) (by rw [natDegree_X_pow]; omega)
   rw [hExpansion, mult_matrix_add, mult_matrix_C_mul]
@@ -224,8 +224,8 @@ private theorem exists_shift_preimage_of_mult_eq {k n : ℕ} (hk : k = e + n) {f
   exact ⟨f₂, hf₂⟩
 
 theorem shift_span_inf_shift_le {a : StructuralData M} (ha : a.IsShiftStable) (sat : ExactPolynomialComap a (linearForm g 1) 1) (e j : ℕ) :
-    span_bounded_elements_eq_top (a e) (e + j + 1) ⊓ (a (e + j)).map (shiftMatrix (g 0 0) (g 0 1) (e + j)) ≤
-      (span_bounded_elements_eq_top (a e) (e + j)).map (shiftMatrix (g 0 0) (g 0 1) (e + j)) := by
+    shiftSpan (a e) (e + j + 1) ⊓ (a (e + j)).map (shiftMatrix (g 0 0) (g 0 1) (e + j)) ≤
+      (shiftSpan (a e) (e + j)).map (shiftMatrix (g 0 0) (g 0 1) (e + j)) := by
   refine (inf_le_inf_right _ (shift_span_succ_le_sup hg (A := a e) j)).trans ?_
   rw [sup_inf_assoc_of_le _ (SubmoduleModel.Sub.map_mono2 _ (shift_span_le_of_shift_stable ha (Nat.le_add_right e j)))]
   refine sup_le le_rfl ?_

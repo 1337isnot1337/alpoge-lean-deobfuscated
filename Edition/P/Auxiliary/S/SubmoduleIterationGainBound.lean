@@ -31,18 +31,18 @@ structure SubmoduleIterationData (A : ArithmeticModel) (ι κ₁ κ₂ μ θ : T
   steps : ∀ j, U j ∈ A.basicSubs
   T : A.M.Sub θ
   e : (κ₁ ⊕ κ₂) ⊕ μ ≃ ι ⊕ θ
-  eq_blockSum : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S))) (LocalModels.productSub U)) = blockSum2 S T
+  eq_blockSum : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (mapIntMatrix g S)) (flat (mapIntMatrix g S))) (LocalModels.productSub U)) = blockSum2 S T
 
 namespace SubmoduleIterationData
 variable {ι κ₁ κ₂ μ θ : Type} [Fintype ι] [Fintype κ₁] [Fintype κ₂] [Fintype μ] [Fintype θ]
   (c : SubmoduleIterationData A ι κ₁ κ₂ μ θ)
-def auxiliary_structure_of_components : ℝ := A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (commutant_bound_of_pow_sub c.g c.S) - FiniteRankModel.size2 c.S * c.r - logRowSupport c.g -
+def gain : ℝ := A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (mapIntMatrix c.g c.S) - FiniteRankModel.size2 c.S * c.r - logRowSupport c.g -
   ∑ j, Real.binEntropy (FiniteRankModel.size2 (c.U j))
 theorem discretize (q N : ℕ) {α s : ℝ} (h : A.HasConeLowerBound (replicate2 N c.S) (α - c.r) s) :
     A.HasConeLowerBound (replicate2 (N * (q + 1)) c.S) α
       ((α - c.r) * (N * FiniteRankModel.size2 c.S) + q * (s - N * ∑ j, Real.binEntropy (FiniteRankModel.size2 (c.U j))) +
-        (q + 1) * N * (A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (commutant_bound_of_pow_sub c.g c.S) - logRowSupport c.g)) := by
-  have hw : A.Generated (commutant_bound_of_pow_sub c.g c.S) := generated_map _ c.word
+        (q + 1) * N * (A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (mapIntMatrix c.g c.S) - logRowSupport c.g)) := by
+  have hw : A.Generated (mapIntMatrix c.g c.S) := generated_map _ c.word
   have hmid := ConeFamilies.hasBound_sub_binEntropy c.steps ⟨c.e, c.eq_blockSum⟩
     (by rw [ConeFamilies.mass_flat_add_mass_complement, ConeFamilies.mass_intMap_of_injective c.inj]) N h
   rw [← ConeFamilies.flat_replicateSum, ← ConeFamilies.projection_replicateSum] at hmid
@@ -87,9 +87,9 @@ private theorem geometric_weight_sum_lower_bound {k : ℕ} (hk : 0 < k) {L : ℝ
   nlinarith
 
 set_option linter.unusedVariables false in
-theorem iterate_bound_of_nonneg_gain (hc : 0 ≤ c.auxiliary_structure_of_components) (L : ℕ) (hL : 1 ≤ L) (k : ℕ) (α : ℝ) :
+theorem iterate_bound_of_nonneg_gain (hc : 0 ≤ c.gain) (L : ℕ) (hL : 1 ≤ L) (k : ℕ) (α : ℝ) :
     A.HasConeLowerBound (replicate2 (L ^ k) c.S) α (α * (L ^ k * FiniteRankModel.size2 c.S) +
-      c.auxiliary_structure_of_components * ∑ j ∈ Finset.range k, ((L : ℝ) - 1) ^ j * L ^ (k - j)) := by
+      c.gain * ∑ j ∈ Finset.range k, ((L : ℝ) - 1) ^ j * L ^ (k - j)) := by
   induction k generalizing α with
   | zero =>
     refine (HasConeLowerBound.self2 (replicate2 (L ^ 0) c.S) α).mono (le_of_eq ?_)
@@ -103,13 +103,13 @@ theorem iterate_bound_of_nonneg_gain (hc : 0 ≤ c.auxiliary_structure_of_compon
       Finset.sum_nonneg fun j _ => ConeFamilies.binEntropy_mass_nonneg _
     rw [geometric_weight_sum_succ]
     push_cast [Nat.cast_sub hL, pow_succ]
-    unfold auxiliary_structure_of_components
+    unfold gain
     nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ L ^ k) hH]
 
-theorem iteration_gain_nonpos : c.auxiliary_structure_of_components ≤ 0 := by
+theorem iteration_gain_nonpos : c.gain ≤ 0 := by
   by_contra! hpos
   obtain ⟨B, hB⟩ := exists_upper_bound_of_generated c.word
-  obtain ⟨k, hk⟩ := exists_nat_gt (2 * B / c.auxiliary_structure_of_components)
+  obtain ⟨k, hk⟩ := exists_nat_gt (2 * B / c.gain)
   rw [div_lt_iff₀ hpos] at hk
   have hr := hB.le _ (c.iterate_bound_of_nonneg_gain hpos.le (2 * (k + 1)) (by omega) (k + 1) 0)
   have hs := geometric_weight_sum_lower_bound (by omega : 0 < k + 1) (L := ((2 * (k + 1) : ℕ) : ℝ)) (by push_cast; ring)

@@ -55,12 +55,12 @@ theorem lower_bound_at_infty_of_order_le {Or : ℝ}
     have hs := (D.frame4.pow_bounds2 (.inr ())).2
     rw [Fintype.card_fun, ZMod.card, Nat.cast_pow, ← Real.exp_log hQ, ← Real.exp_nat_mul]
     exact Real.exp_le_exp.2 (by linarith)
-  have hpr : prob (fun o => (fun x => lift2 (w.right_independent_of_basis_change 1) x) (D.Y o) ≠ D.frame4.V (some (.inr D.frame4.j)) o) ≤
+  have hpr : prob (fun o => (fun x => lift2 (w.galoisConjugateBasis 1) x) (D.Y o) ≠ D.frame4.V (some (.inr D.frame4.j)) o) ≤
       (sc.T ^ 901)⁻¹ := by
     rw [Locality.prob_eq_zero (fun o h => h rfl)]
     positivity
   obtain ⟨y, hy, hdy, hySpec⟩ := D.cur.hUniformEstimate3 D.lo hOneLeLo hLoLeBetaTSq (ResidueVector w.D (AlgNumbers (.inr ()))) hcard D.Y
-    (D.frame4.cont2 _) (fun x => lift2 (w.right_independent_of_basis_change 1) x) hpr ∅ (by simp) (by simp)
+    (D.frame4.cont2 _) (fun x => lift2 (w.galoisConjugateBasis 1) x) hpr ∅ (by simp) (by simp)
   rw [WeightIntegrability.weighted_sum_empty_eq_base_moment D D.lo hLoPos.le le_rfl] at hySpec
   let g₀ : Matrix (Fin 2) (Fin 2) (𝓞 L) := !![0, 1; -1, 0]
   have hg₀ : g₀.det = 1 := by simp [g₀, Matrix.det_fin_two_of]

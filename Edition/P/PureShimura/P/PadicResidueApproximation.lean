@@ -21,13 +21,13 @@ theorem exists_residue_approx_element {D : Datum2} {r : ℕ} [hr : Fact r.Prime]
     (T : hBetaLe5 D Z) {ν : SquareMatrix D.n ℚ_[r] → ℝ → Prop} {b : ℝ} (n1 : ν 1 1) (neg_one_zpow_mul_self3 : ∀ g a k b, ν g a → ν k b → ν (g * k) (a * b))
     (hRoot18 : ∀ i j, i ≠ j → ∀ t : ℚ_[r], ‖t‖ ≤ r → ν (adExp D (t • Z i j)) b) (hu : ∀ α ∈ UniformResiduesBelowDepth D r 3, realSquareMatrix α ∈ FrameworkConditions D) {y} (hy : y ∈ D.X)
     (h : ComponentGroup D) {c c' V R E W : ℕ} (hNorm11 : hPolar D y y ≤ c') (E2 : 16 * c' * W + 2 ≤ E)
-    (op : ∀ g : ComponentGroup D, derivation_div_self_sub D y (g.1 *ᵥ y) ≤ c ^ 2 → PolynomialAction (D.twistedKillingForm y) R g.1 ∧ PolynomialAction (D.twistedKillingForm y) R g⁻¹.1)
-    (hInd6 : ∀ x, x = y ∨ x = h.1 *ᵥ y → ∀ γ ∈ D.level2 3, γ ≠ 1 → 1 ≤ W * derivation_div_self_sub D x (act2 γ x)) {p : ℕ → Vec2 D.n ℝ} {m : ℕ → ℕ}
+    (op : ∀ g : ComponentGroup D, domainSeparation D y (g.1 *ᵥ y) ≤ c ^ 2 → PolynomialAction (D.twistedKillingForm y) R g.1 ∧ PolynomialAction (D.twistedKillingForm y) R g⁻¹.1)
+    (hInd6 : ∀ x, x = y ∨ x = h.1 *ᵥ y → ∀ γ ∈ D.level2 3, γ ≠ 1 → 1 ≤ W * domainSeparation D x (act2 γ x)) {p : ℕ → Vec2 D.n ℝ} {m : ℕ → ℕ}
     (v1 : ∀ y ∈ D.X, ∃ γ ∈ D.level2 3, ∃ i, 0 < m i ∧ approxClosure D 1 (act2 γ y) (p i))
     (v2 : ∀ i, p i ∈ D.X ∧ ∀ y, approxClosure D 1 y (p i) → m i ≤ {γ ∈ D.level2 3 | approxClosure D c (act2 γ y) (p i)}.encard)
     (v3 : ∀ s : Finset ℕ, ∑ i ∈ s, (m i : ℝ)⁻¹ ≤ V) {j : ℕ}
     (hj : 2 * ((2 * ((2 * D.n ^ 4 * R * E + 1) * R) + 1) ^ D.n) ^ D.n * V < 2 ^ j) :
-    ∃ α ∈ UniformResiduesBelowDepth D r 3, ∃ g, ν g ((b ^ 4) ^ (j + 1)) ∧ ‖criterion_of_coordinate_denominators ℚ_[r] α‖ ≤ ‖g‖ + 1 ∧
+    ∃ α ∈ UniformResiduesBelowDepth D r 3, ∃ g, ν g ((b ^ 4) ^ (j + 1)) ∧ ‖ratMatrixCastHom ℚ_[r] α‖ ≤ ‖g‖ + 1 ∧
       ∀ v, hPolar D (h.1 *ᵥ y) ((realSquareMatrix α - h.1) *ᵥ v) ≤ (4 / E) ^ 2 * hPolar D y v := by
   letI : MeasurableSpace (ComponentGroup D) := borel _
   haveI : BorelSpace (ComponentGroup D) := ⟨rfl⟩
@@ -47,7 +47,7 @@ theorem exists_residue_approx_element {D : Datum2} {r : ℕ} [hr : Fact r.Prime]
   have hKappaOneNeZero : κ 1 ≠ 0 := by rw [hκ, show (1 : ComponentGroup D).1 - 1 = 0 from sub_self _, hN.z]; simp
   have hKappaCompact : HasCompactSupport κ := .intro ((gp.out D).1.isClosedEmbedding_subtypeVal.isCompact_preimage
     (((gp.out D).2.2.2.2 y hy).1 ((1 / E) ^ 2 * hPolar D y y))) fun g n => by_contra fun z => n ⟨g.2, by
-      simpa only [sub_mulVec, one_mulVec, derivation_div_self_sub] using om _ _ y (hKappaSupport g z).le⟩
+      simpa only [sub_mulVec, one_mulVec, domainSeparation] using om _ _ y (hKappaSupport g z).le⟩
   have hKappaDistBound : ∀ (g w x : ComponentGroup D) v, κ x ≠ 0 → κ (g⁻¹ * w * x) ≠ 0 → hPolar D (g.1 *ᵥ y) ((w.1 - g.1) *ᵥ v) ≤ (4 / E) ^ 2 * hPolar D y v :=
     fun g w x v a b => by
     rw [show w.1 - g.1 = g.1 * ((g⁻¹ * w).1 - 1) by
@@ -102,8 +102,8 @@ theorem exists_residue_approx_element {D : Datum2} {r : ℕ} [hr : Fact r.Prime]
       have hInnerPos : 0 < ⟪k 1, e⟫ := pos_of_mul_pos_right (one_pos.trans_le s1) (by positivity)
       nlinarith [sq_nonneg (‖k 1‖ - ‖k h‖), mul_lt_mul_of_pos_right hTwoPowLarge (mul_pos hInnerPos hInnerPos), mul_le_mul_of_nonneg_right s1 hInnerPos.le])
   obtain ⟨γ, m, γ', m', x, x1, hGammaSpec⟩ := ((hFourTensor 1).2.2.2 h).1 δ d1
-  have z : ∀ ε : arithmeticSubgroupReal D r, ε.1 ∈ congruenceSubgroupReal D 3 → ‖criterion_of_coordinate_denominators ℚ_[r] (a ε)‖ ≤ 1 := fun ε m => ((a3 3 ε).1 m).elim fun γ e => by
-    rw [← e.2, show criterion_of_coordinate_denominators ℚ_[r] (queryKey γ) = domainActionMatrix ℚ_[r] γ.1 from ratCast_intCast_matrix _]; exact nz _
+  have z : ∀ ε : arithmeticSubgroupReal D r, ε.1 ∈ congruenceSubgroupReal D 3 → ‖ratMatrixCastHom ℚ_[r] (a ε)‖ ≤ 1 := fun ε m => ((a3 3 ε).1 m).elim fun γ e => by
+    rw [← e.2, show ratMatrixCastHom ℚ_[r] (queryKey γ) = domainActionMatrix ℚ_[r] γ.1 from ratCast_intCast_matrix _]; exact nz _
   obtain ⟨ε, rfl⟩ : ∃ ε : arithmeticSubgroupReal D r, ε.1 = γ := ⟨⟨γ, congruence_le_of_dvd dvd_rfl m⟩, rfl⟩
   obtain ⟨ε', rfl⟩ : ∃ ε : arithmeticSubgroupReal D r, ε.1 = γ' := ⟨⟨γ', congruence_le_of_dvd dvd_rfl m'⟩, rfl⟩
   refine ⟨a (ε' * δ * ε), (a2 _).2 ⟨_, rfl⟩, g, d2.1, ?_, fun v => ?_⟩
@@ -142,12 +142,12 @@ theorem orbit_cover (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtens
   generalize hW : (X + Z + 2 + 2 * (d * (X + Z + 2)) ^ 2) ^ c2 = W at hc
   generalize hE : 16 * c1 * W + 2 + 16 * (X + Z + 2) = E at hc
   generalize hY : 2 * ((2 * ((2 * n ^ 4 * (1 + primeData) ^ c1 * E + 1) * (1 + primeData) ^ c1) + 1) ^ n) ^ n * (X + Z + 2) ^ primeData = Y at hc
-  have op : ∀ x ∈ D.X, ∀ x' ∈ D.X, derivation_div_self_sub D x' x ≤ primeData ^ 2 → ∀ v, 0 ≤ hPolar D x' v → hPolar D x v ≤ ((1 + primeData) ^ c1 : ℕ) ^ 2 * hPolar D x' v :=
+  have op : ∀ x ∈ D.X, ∀ x' ∈ D.X, domainSeparation D x' x ≤ primeData ^ 2 → ∀ v, 0 ≤ hPolar D x' v → hPolar D x v ≤ ((1 + primeData) ^ c1 : ℕ) ^ 2 * hPolar D x' v :=
     fun x a x' b l v p => ((num D le x a x' b).2.2.2.1 v).trans (mul_le_mul_of_nonneg_right (le_trans (by
       have := Real.sqrt_le_iff.2 ⟨Nat.cast_nonneg primeData, l⟩
       push_cast; gcongr) (le_self_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ (by omega)) two_ne_zero)) p)
   have hInd6 : ∀ (Z' : ℕ) x, IsReduced2 D Z' x → X + Z' + 2 ≤ X + Z + 2 + 2 * (d * (X + Z + 2)) ^ 2 → ∀ γ ∈ D.level2 3, γ ≠ 1 →
-      1 ≤ W * derivation_div_self_sub D x (act2 γ x) := fun Z' x a l γ m n => (((hFrame25 Z' x a).2 γ m n dvd_rfl).1).trans (mul_le_mul_of_nonneg_right
+      1 ≤ W * domainSeparation D x (act2 γ x) := fun Z' x a l γ m n => (((hFrame25 Z' x a).2 γ m n dvd_rfl).1).trans (mul_le_mul_of_nonneg_right
     (by rw [← hW]; exact_mod_cast Nat.pow_le_pow_left l c2) ((mem_periods_of_mem_domain a.1).2.posSemidef.dotProduct_mulVec_nonneg _))
   obtain ⟨α, a1, g, a2, a3, hAlphaSpec⟩ := exists_residue_approx_element (of_basis_and_gram_bounds gatherAt routing_lower_bound) derivation_kernel_of_local_constancy approximate_nilpotent_ad_exp sp hRLe20 T n1 neg_one_zpow_mul_self3 hRoot18 hu hy ⟨h, hh⟩ (c := primeData) (V := (X + Z + 2) ^ primeData)
     (R := (1 + primeData) ^ c1) (E := E) (W := W) (num D le y hy y hy).2.2.2.2.2.2.1 (by omega) (fun g l => by

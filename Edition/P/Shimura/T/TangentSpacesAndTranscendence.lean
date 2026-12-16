@@ -97,15 +97,15 @@ end
 variable {g r : ℕ} {B : MixedDatum g}
 abbrev TangentSpace (B : MixedDatum g) (r : ℕ) := MixedShimura2.EuclideanPlane (g + r) ⊕ Fin B.D.n → ℂ
 def firstComponent : TangentSpace B r →ₗ[ℂ] CoordinateFamily (g + r) := ⟨⟨fun Δ => of fun i j => Δ (.inl (i, j)), fun _ _ => rfl⟩, fun _ _ => rfl⟩
-def rho_inv_mul_rho : TangentSpace B r →ₗ[ℂ] Vec2 B.D.n ℂ := LinearMap.funLeft ℂ ℂ .inr
-def combinedMap (n : CoordinateFamily g →ₗ[ℂ] Vec2 B.IsDirectSumDecomposition.n ℂ) : TangentSpace B r →ₗ[ℂ] Vec2 B.E.n ℂ := concatLinear ℂ B.e ∘ₗ (n ∘ₗ truncationLinear ∘ₗ firstComponent).prod rho_inv_mul_rho
+def secondComponent : TangentSpace B r →ₗ[ℂ] Vec2 B.D.n ℂ := LinearMap.funLeft ℂ ℂ .inr
+def combinedMap (n : CoordinateFamily g →ₗ[ℂ] Vec2 B.IsDirectSumDecomposition.n ℂ) : TangentSpace B r →ₗ[ℂ] Vec2 B.E.n ℂ := concatLinear ℂ B.e ∘ₗ (n ∘ₗ truncationLinear ∘ₗ firstComponent).prod secondComponent
 def PrimeFieldClosure2 (B : MixedDatum g) (r : ℕ) : Set (LayeredIndex B r ⊕ (MixedShimura2.EuclideanPlane (g + r) ⊕ Fin B.D.n) → ℂ) :=
   {u | ∃ x ∈ B.X r, ∃ d, B.E.PreservesPeriodFlag (lowerBlock d) (B.flipFirstBlock x) ∧ u = Sum.elim d (lexKey x)}
 def tangentSubmodule (n : CoordinateFamily g →ₗ[ℂ] Vec2 B.IsDirectSumDecomposition.n ℂ) (c : SquareMatrix B.E.n ℂ) (p : B.P r) : Submodule ℂ (TangentSpace B r) :=
-  LinearMap.eqLocus ((transposeLinearEquiv _ _ ℂ ℂ).toLinearMap ∘ₗ firstComponent) firstComponent ⊓ LinearMap.eqLocus ((B.D.pm B.D.y₀).mulVecLin ∘ₗ rho_inv_mul_rho) rho_inv_mul_rho ⊓
+  LinearMap.eqLocus ((transposeLinearEquiv _ _ ℂ ℂ).toLinearMap ∘ₗ firstComponent) firstComponent ⊓ LinearMap.eqLocus ((B.D.pm B.D.y₀).mulVecLin ∘ₗ secondComponent) secondComponent ⊓
     LinearMap.ker (c.mulVecLin ∘ₗ (B.E.pm (B.flipFirstBlock p)).mulVecLin ∘ₗ combinedMap n)
 theorem mem_compatLocus_iff {n : CoordinateFamily g →ₗ[ℂ] Vec2 B.IsDirectSumDecomposition.n ℂ} {c : SquareMatrix B.E.n ℂ} {p : B.P r} (Δ : TangentSpace B r) : Δ ∈ tangentSubmodule n c p ↔ (firstComponent Δ).IsSymm ∧
-    B.D.pm B.D.y₀ *ᵥ rho_inv_mul_rho Δ = rho_inv_mul_rho Δ ∧ c *ᵥ (B.E.pm (B.flipFirstBlock p) *ᵥ combinedMap n Δ) = 0 := and_assoc
+    B.D.pm B.D.y₀ *ᵥ secondComponent Δ = secondComponent Δ ∧ c *ᵥ (B.E.pm (B.flipFirstBlock p) *ᵥ combinedMap n Δ) = 0 := and_assoc
 variable (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) {n : CoordinateFamily g →ₗ[ℂ] Vec2 B.IsDirectSumDecomposition.n ℂ} (ν : hDivMul2 B.IsDirectSumDecomposition B.π n) {p x : B.P r} (hp : p ∈ B.X r) {Δ : TangentSpace B r}
 include b hp
 section
@@ -126,7 +126,7 @@ theorem tangent_mem_compatLocus {N : ℕ} {d : LayeredIndex B r → ℂ} (h1 : l
   have e1 := linear_vanish_on_tangent h (entryLinear ∘ₗ ((transposeLinearEquiv _ _ ℂ ℂ).toLinearMap ∘ₗ firstComponent - firstComponent)) (by
     rintro _ ⟨x, hx, d, -, rfl⟩
     exact funext fun e => show x.1 e.2 e.1 - x.1 e.1 e.2 = 0 from sub_eq_zero.2 (hx.1.1.apply _ _))
-  have e2 := linear_vanish_on_tangent h ((B.D.pm B.D.y₀).mulVecLin ∘ₗ rho_inv_mul_rho - rho_inv_mul_rho) (by
+  have e2 := linear_vanish_on_tangent h ((B.D.pm B.D.y₀).mulVecLin ∘ₗ secondComponent - secondComponent) (by
     rintro _ ⟨x, hx, d, -, rfl⟩
     exact sub_eq_zero.2 (((b.ch _).1 _ hyPos).2 _ hx.2).1)
   refine (mem_compatLocus_iff _).2 ⟨IsSymm.ext fun i j => sub_eq_zero.1 (congrFun e1 (i, j)), sub_eq_zero.1 e2, mulVec_eq_zero (paired_point_mem_domain hp) h1 h2 fun i => ?_⟩
@@ -141,8 +141,8 @@ theorem tangent_mem_compatLocus {N : ℕ} {d : LayeredIndex B r → ℂ} (h1 : l
 
 include a in
 theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametrization) {U : RationalSubspace B.E.n} {N : ℕ} {v : LayeredIndex B r → ℤ} (pj : B.E.IsCellProjection U N (lowerBlock v)) (hU : B.E.IsAdmissibleExtension U (B.flipFirstBlock p))
-    {𝔭 : Siegel2.Lie (g + r)} (h1 : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A) (h2 : MixedShimura2.TorsionMatrixCompatibility 𝔭 p.1) (h3 : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔭 p.1 = MixedShimura2.siegelBlockMatrices g r)
-    (h : IsTangent (PrimeFieldClosure2 B r) (fun e => v e) (lexKey p) Δ) : B.D.pm B.D.y₀ *ᵥ rho_inv_mul_rho Δ = rho_inv_mul_rho Δ ∧ Δ ∈ MixedDatum.tangent4 (scheme_bound_of_auxiliary_inputs (𝔭, U) p) p := by
+    {𝔭 : Siegel2.Lie (g + r)} (h1 : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A) (h2 : MixedShimura2.TorsionMatrixCompatibility 𝔭 p.1) (h3 : MixedShimura2.lieLocus 𝔭 p.1 = MixedShimura2.siegelBlockMatrices g r)
+    (h : IsTangent (PrimeFieldClosure2 B r) (fun e => v e) (lexKey p) Δ) : B.D.pm B.D.y₀ *ᵥ secondComponent Δ = secondComponent Δ ∧ Δ ∈ MixedDatum.tangent4 (pairedLocus (𝔭, U) p) p := by
   have hUCond := negStep.torsionCompat_of_admissible hU
   obtain ⟨-, -, -, -, -, -, s1, -, s2⟩ := b.overflow_le_bucket_capacity _ U _ hUCond
   have t := fun Δ => tangent_mem_compatLocus b ν hp (Δ := Δ) (N := N) (d := fun e => v e) (negStep.lift_commutes_adjoint b.aut hU.1 ((s2 N _ pj _ hU.1).2 hUCond))
@@ -151,13 +151,13 @@ theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametriza
   · rintro Δ ⟨β, rfl, m, u⟩
     exact t Δ (tangent_of_hasDerivAt u (m.mono fun s m => ⟨β s, ⟨m.1.1, ((B.levelPowerOperator_prod.2.1 _ _).1 m.2.1).2⟩, fun e => v e,
       (s2 N _ pj _ m.2.1).2 ((b.energyBounds _ U _ hUCond).1 _ m.2).1, rfl⟩))
-  refine (finrank_le_add ((B.E.pm (B.flipFirstBlock p)).mulVecLin ∘ₗ combinedMap n) (A := B.E.slice U (B.flipFirstBlock p)) (B := MixedDatum.tangent4 (scheme_bound_of_auxiliary_inputs (𝔭, ⊥) p) p)
+  refine (finrank_le_add ((B.E.pm (B.flipFirstBlock p)).mulVecLin ∘ₗ combinedMap n) (A := B.E.slice U (B.flipFirstBlock p)) (B := MixedDatum.tangent4 (pairedLocus (𝔭, ⊥) p) p)
     fun Δ m => ⟨⟨negStep.mem_degreeBlock_of_kernel pj ((mem_compatLocus_iff Δ).1 m).2.2, _, rfl⟩, fun e => ?_⟩).trans_eq ?_
-  · change B.E.pm (hJT B.e _ _) *ᵥ hJT B.e (n (MixedShimura2.tau2 (firstComponent Δ))) (rho_inv_mul_rho Δ) = 0 at e
+  · change B.E.pm (hJT B.e _ _) *ᵥ hJT B.e (n (MixedShimura2.tau2 (firstComponent Δ))) (secondComponent Δ) = 0 at e
     rw [pm_concat B.levelPowerOperator_prod, block_diag_mulVec_concat, ← concat_zero (e := B.e), concat_inj_iff] at e
     obtain ⟨hDeltaMatrix, hDeltaAux, -⟩ := (mem_compatLocus_iff Δ).1 m
     have e1 : truncationLinear (firstComponent Δ) = 0 := ν.inj _ hp.1.2 _ (hDeltaMatrix.submatrix _) e.1
-    have e2 : rho_inv_mul_rho Δ = 0 := eq_zero_of_mulVec_eq_zero (((b.ch _).1 _ hyPos).2 _ hp.2).2.2.1 (by
+    have e2 : secondComponent Δ = 0 := eq_zero_of_mulVec_eq_zero (((b.ch _).1 _ hyPos).2 _ hp.2).2.2.1 (by
       rw [add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, sub_mulVec 1 (B.D.pm B.D.y₀), one_mulVec, hDeltaAux, e.2,
         sub_self, mulVec_zero, add_zero])
     have hConstantAlongDelta : ∀ s : ℂ, MixedShimura2.tau2 (p.1 + s • firstComponent Δ) = MixedShimura2.tau2 p.1 := fun s => show truncationLinear _ = truncationLinear _ by
@@ -167,7 +167,7 @@ theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametriza
       (joinedRays (lexKey p) Δ).congr_of_eventuallyEq (Eventually.of_forall fun s => funext (Sum.rec (fun _ => rfl) fun i => ?_))⟩
     · simp only [flipFirstBlock, hConstantAlongDelta]
       exact ⟨hU.1, by rw [sub_self]; exact zero_mem _⟩
-    · change lexKey p (.inr i) = lexKey p (.inr i) + s * rho_inv_mul_rho Δ i
+    · change lexKey p (.inr i) = lexKey p (.inr i) + s * secondComponent Δ i
       rw [e2, Pi.zero_apply, mul_zero, add_zero]
   · refine Eq.trans ?_ (routing_lower_bound g r B (𝔭, U) p ⟨h2, hUCond⟩).2.1.symm
     rw [(routing_lower_bound g r B (𝔭, ⊥) p ⟨h2, PrimeFiltrationFamily.bot_compatible hU.1⟩).2.1, s1, hFinMod, hFinMod, bot_inf_eq, (inf_eq_left (a := U)).2, Datum2.hFinMod.eq_1 B.E ⊥,
@@ -179,22 +179,22 @@ theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametriza
 end
 
 include a in
-theorem mem_slice_tangent_of_lie {𝔩 : Siegel2.Lie (g + r)} (h1 : MixedShimura2.TorsionMatrixCompatibility 𝔩 p.1) (h2 : firstComponent Δ ∈ MixedShimura2.eval_smul_of_homogeneous 𝔩 p.1) (h3 : B.D.pm B.D.y₀ *ᵥ rho_inv_mul_rho Δ = rho_inv_mul_rho Δ) :
-    Δ ∈ MixedDatum.tangent4 (scheme_bound_of_auxiliary_inputs (𝔩, ⊤) p) p := by
+theorem mem_slice_tangent_of_lie {𝔩 : Siegel2.Lie (g + r)} (h1 : MixedShimura2.TorsionMatrixCompatibility 𝔩 p.1) (h2 : firstComponent Δ ∈ MixedShimura2.lieTangentSubspace 𝔩 p.1) (h3 : B.D.pm B.D.y₀ *ᵥ secondComponent Δ = secondComponent Δ) :
+    Δ ∈ MixedDatum.tangent4 (pairedLocus (𝔩, ⊤) p) p := by
   obtain ⟨Ω, Φ, Ξ, ⟨hOneLeIOne, -, hThreeLeTwoPowIOne, hOneLeCo, hKMulCoBound⟩, hAnalytic2, -, -, ta, -⟩ := a.l.dataExists g r 𝔩 _ h1
   obtain ⟨w, hw⟩ := ((ta 0 hThreeLeTwoPowIOne).2 _).1 (hOneLeCo.symm ▸ h2)
   obtain ⟨c1, -, -, c2⟩ := ((b.ch _).1 _ hyPos).2 _ hp.2
   have hRecoverY : ∀ y ∈ B.D.X, point2 (B.D.e2 (B.D.co B.D.y₀ y)) B.D.y₀ = y := fun y m =>
     HeightCounting.pointMap_eq b.aut hyPos (negStep.chart2 b.ch b.aut hyPos m).2.1 (negStep.chart2 b.ch b.aut hyPos m).2.2
-  have l1 := joinedRays (B.D.co B.D.y₀ p.2) (rho_inv_mul_rho Δ)
+  have l1 := joinedRays (B.D.co B.D.y₀ p.2) (secondComponent Δ)
   have routing_lower_bound := joinedRays 0 w
-  have e1 : ∀ᶠ s : ℂ in 𝓝 0, B.D.co B.D.y₀ p.2 + s • rho_inv_mul_rho Δ ∈ B.D.co B.D.y₀ '' B.D.X := (tendsto_nhdsWithin_iff.2
+  have e1 : ∀ᶠ s : ℂ in 𝓝 0, B.D.co B.D.y₀ p.2 + s • secondComponent Δ ∈ B.D.co B.D.y₀ '' B.D.X := (tendsto_nhdsWithin_iff.2
     ⟨by simpa using l1.continuousAt.tendsto, Eventually.of_forall fun s => by
       rw [Set.mem_setOf_eq, mulVec_add, mulVec_smul, c1, h3]⟩).eventually (c2 _ self_mem_nhdsWithin)
   have e2 : ∀ᶠ s : ℂ in 𝓝 0, 0 + s • w ∈ Ω := routing_lower_bound.continuousAt.eventually_mem (hOneLeIOne.mem_nhds (by simpa using hThreeLeTwoPowIOne))
   have d1 := HasFDerivAt.comp_hasDerivAt_of_eq (0 : ℂ) (BoundedEntries.hAnalytic2 (x := 0) (A := Φ) fun i j => hAnalytic2 i j 0 hThreeLeTwoPowIOne).differentiableAt.hasFDerivAt
     routing_lower_bound (by simp)
-  refine Submodule.subset_span ⟨fun s => (Φ (0 + s • w), point2 (B.D.e2 (B.D.co B.D.y₀ p.2 + s • rho_inv_mul_rho Δ)) B.D.y₀),
+  refine Submodule.subset_span ⟨fun s => (Φ (0 + s • w), point2 (B.D.e2 (B.D.co B.D.y₀ p.2 + s • secondComponent Δ)) B.D.y₀),
     by simp only [zero_smul, add_zero, hOneLeCo, hRecoverY _ hp.2], ?_, hasDerivAt_pi.2 (Sum.rec (fun i => ?_) (hasDerivAt_pi.1
       (l1.congr_of_eventuallyEq (e1.mono fun s ⟨y, m, e⟩ => show B.D.co _ (point2 _ _) = _ by simp only [← e, hRecoverY y m]))))⟩
   · filter_upwards [e1, e2] with s ⟨y, m, e⟩ u
@@ -207,7 +207,7 @@ omit hp in
 include a in
 theorem slice_and_transcendence_of_curve (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) {l : B.L r} {Y v} (h : GaussianFiltrationData l Y v) (hp : IsAdmissibleExtension l p) {x : ℂ → B.P r} {d : ℂ → LayeredIndex B r → ℂ}
     (h1 : LocalModelGrowth x) (h2 : IsHolomorphicAtIdentity d) (h3 : d 0 = fun e => (v e : ℂ)) (h4 : HasTranscendenceDegreeAtMost 1 d) (h5 : ∀ t ∈ ball (0 : ℂ) 1, UniformPowerComparison (degreePair l p) (d t) (x t)) :
-    x 0 ∈ scheme_bound_of_auxiliary_inputs l p ∧ ∀ k, TorsionMatrixCompatibility k (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs k (x 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (k ⊓ l) (x 0)) fun t => lexKey (x t) := by
+    x 0 ∈ pairedLocus l p ∧ ∀ k, TorsionMatrixCompatibility k (x 0) → (∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus k (x 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (k ⊓ l) (x 0)) fun t => lexKey (x t) := by
   have hx : ∀ t ∈ ball (0 : ℂ) 1, x t ∈ B.X r := fun t m => ⟨h1.1.2 t m, h1.2.2.1 t m⟩
   have z0 := mem_ball_self (x := (0 : ℂ)) one_pos
   have ad := (comparison_iff a b h hp (hx 0 z0)).1 (h3 ▸ h5 0 z0)

@@ -93,7 +93,7 @@ theorem boxFinset (hFirstInput6 : PureShimuraBounds2.F.SpecialStructureSpec) (le
     have : levelPowerOperator (scaleOfGrowthBound g b) δ 0 := ⟨le_self_add⟩
     have : levelPowerOperator (scaleOfGrowthBound g b) D.n 0 := ⟨sd.2.1.1.trans le_add_self⟩
     have := tower_scale_bound g b
-    simp only [local_constancy_of_analytic_ring]
+    simp only [countingSlotDegree]
     exact le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 19
 
 theorem level_three_bound_of_box_bound (fx : GrowthBounds.IsTrivialOn) (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) (lv : F.CanonicalHeights2) (algRoot : CharacterizationStatement) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) (fl : boundedPrimitiveElementStatement)

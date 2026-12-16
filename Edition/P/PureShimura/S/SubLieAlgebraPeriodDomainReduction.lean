@@ -123,7 +123,7 @@ theorem exists_sub_lattice_model (s : Lie.Sub L (degreeBlock U)) : ∃ (m : ℕ)
   obtain ⟨ψ, hψ⟩ := (φ.map (Int.cast : ℤ → ℚ)).mulVecLin.exists_leftInverse_of_injective (eq_bot_iff.2 fun x (u : _ *ᵥ x = 0) => by
     obtain ⟨e, y, e0, theta_mem_projective_cone, y2⟩ := den x
     obtain rfl : y = 0 := a (show intToComplex φ *ᵥ domainActionMatrix y = intToComplex φ *ᵥ domainActionMatrix 0 by
-      rw [y2, mulVec_smul, ← rat_cast_int_matrix_mulVec, u, ← action_mul6, mulVec_zero]; exact funext fun i => by simp [criterion_of_coordinate_denominators, domainActionMatrix])
+      rw [y2, mulVec_smul, ← rat_cast_int_matrix_mulVec, u, ← action_mul6, mulVec_zero]; exact funext fun i => by simp [ratVecToComplex, domainActionMatrix])
     exact funext fun i => by simpa [matrixCentralizer, e0] using congrFun theta_mem_projective_cone i)
   have k : ∀ x, (LinearMap.toMatrix' ψ).map (Rat.castHom ℂ) *ᵥ intToComplex φ *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, show intToComplex φ = (φ.map (Int.cast : ℤ → ℚ)).map (Rat.castHom ℂ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm,

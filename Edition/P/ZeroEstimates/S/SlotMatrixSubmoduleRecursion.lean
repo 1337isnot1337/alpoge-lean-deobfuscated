@@ -24,7 +24,7 @@ theorem mem_iff_forall2 {n : ℤ} {e : ℕ} {x : Fin e → A.M.W} :
 
 theorem commutant_blockSum_eq (h₀ : E.IsAdapted (0, 1)) (hW : IsCommonStepApproximation E s W) (n : ℤ) {e : ℕ}
     (he : 2 * ∑ v, s v + 1 ≤ e) :
-    ArithmeticModel.commutant_bound_of_pow_sub (sylvesterBlockMatrix E s e) (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
+    ArithmeticModel.mapIntMatrix (sylvesterBlockMatrix E s e) (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
       (LocalModels.productSub fun p : (Σ v, Fin (s v)) => (E.z p.1).step (((n + 1 : ℤ) : ℝ) * s p.1 - p.2))) =
       jointVertexSub E s (n + 1) (e + ∑ v, s v) := by
   have hle := commutant_blockSum_le E hW n he
@@ -38,14 +38,14 @@ theorem commutant_blockSum_eq (h₀ : E.IsAdapted (0, 1)) (hW : IsCommonStepAppr
       simpa using this
     rw [map_eq_zero_iff4 E h₀ he h2]
     exact Submodule.zero_mem _
-  have hlg : FiniteRankModel.size2 (jointVertexSub E s (n + 1) (e + ∑ v, s v)) ≤ FiniteRankModel.size2 (ArithmeticModel.commutant_bound_of_pow_sub (sylvesterBlockMatrix E s e)
+  have hlg : FiniteRankModel.size2 (jointVertexSub E s (n + 1) (e + ∑ v, s v)) ≤ FiniteRankModel.size2 (ArithmeticModel.mapIntMatrix (sylvesterBlockMatrix E s e)
       (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
         (LocalModels.productSub fun p : (Σ v, Fin (s v)) => (E.z p.1).step (((n + 1 : ℤ) : ℝ) * s p.1 - p.2)))) := by
     refine (dim_joint_sub_succ_le E s n e).trans (le_of_eq ?_)
     have hDimResult := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (sylvesterBlockMatrix E s e)) (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
       (LocalModels.productSub fun p : (Σ v, Fin (s v)) => (E.z p.1).step (((n + 1 : ℤ) : ℝ) * s p.1 - p.2)))
     rw [hSubInfBot, FiniteRankModel.dim_bot, add_zero] at hDimResult
-    rw [ArithmeticModel.commutant_bound_of_pow_sub, ← hDimResult, ArithmeticModel.blockSum2, FiniteRankModel.dim_sum, LocalModels.rank_sigmaTensor, Fintype.sum_sigma]
+    rw [ArithmeticModel.mapIntMatrix, ← hDimResult, ArithmeticModel.blockSum2, FiniteRankModel.dim_sum, LocalModels.rank_sigmaTensor, Fintype.sum_sigma]
     congr 1
     exact Finset.sum_congr rfl fun v _ =>
       (Fin.sum_univ_eq_sum_range (fun i => FiniteRankModel.size2 ((E.z v).step (((n + 1 : ℤ) : ℝ) * s v - i))) (s v)).symm

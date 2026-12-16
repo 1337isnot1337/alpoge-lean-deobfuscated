@@ -107,7 +107,7 @@ theorem main_assembly7 (ty : TorusDecompositionFacts) (el : uniformPointStabiliz
     exact (smul_eq_zero.1 this).resolve_left two_ne_zero
   suffices ∃ (w : GL (Fin D.n) ℂ) (q' : ℕ), q' ≤ _ ∧ μ - e *ᵥ μ ∈ degreeBlock (hScaledBound D U t) ∧ w ∈ G D.L ℂ ∧ (∀ b, e *ᵥ b = b → w.1 *ᵥ b = b) ∧
       (∀ a ∈ degreeBlock 𝔱, w.1 *ᵥ a = a) ∧ 0 < q' ∧ IsIntegralWithDenom q' w.1 ∧ IsIntegralWithDenom q' w⁻¹.1 ∧ (∀ σ : ℂ ≃+* ℂ, e.map σ = e → w.1.map σ = w.1) ∧
-      (∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ smul_up_eq_self a) → w.1 * k.1 = k.1 * w.1) ∧
+      (∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ vecStabilizer a) → w.1 * k.1 = k.1 * w.1) ∧
       ∀ v, w.1 *ᵥ v = v → ε *ᵥ v = v → ∀ b, e *ᵥ b = b → e *ᵥ monoElt D.L v b = monoElt D.L v b by
     obtain ⟨w, q', a1, a2, a3, hIterTwoPowAckFourLe, hIterTwoPowLeAckFiveSucc, hIterAckFourLeAckSix, a7, hAckSixIterLeAckEight, hNineAckIterLeGround, hIterLe, hFinalBound⟩ := this
     refine ⟨w, q', a1, ⟨hAvgFirst, hEpsSmall, hEpsMemCentralizer, fun ω m => ?_⟩, ⟨hMuMemTBlock, hEpsFixesMu, weight_bound_one_of_ad_cube ?_, fun z => ?_, a2, hSubmoduleLeT⟩, a3,
@@ -128,7 +128,7 @@ theorem main_assembly7 (ty : TorusDecompositionFacts) (el : uniformPointStabiliz
     · change w⁻¹.1 *ᵥ a = a
       nth_rw 1 [← hIterTwoPowLeAckFiveSucc a m]
       rw [mulVec_mulVec, w.inv_mul, one_mulVec]
-    have hEFixesKE : ∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {w.1} ⊓ smul_up_eq_self a → ∀ b, e *ᵥ k.1 *ᵥ e *ᵥ b = k.1 *ᵥ e *ᵥ b := fun k g p =>
+    have hEFixesKE : ∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {w.1} ⊓ vecStabilizer a → ∀ b, e *ᵥ k.1 *ᵥ e *ᵥ b = k.1 *ᵥ e *ᵥ b := fun k g p =>
       restrictedStabilizer h s g a0 hScalar p.2.1 fun x => hFinalBound _ (by rw [mulVec_mulVec, mem_centralizer_iff8.1 p.1 _ rfl, ← mulVec_mulVec, hIterTwoPowAckFourLe _ (h.hIdem4 _)]) (by
         rw [mulVec_mulVec, mem_centralizer_iff8.1 g.2 _ hEpsMemCentralizer, ← mulVec_mulVec, mulVec_mulVec x, hEpsSmall])
     rw [← mulVec_mulVec, ← mulVec_mulVec, ← hEFixesKE k g p, h.haStep, h.haStep, first_joint_of_inputs g, first_joint_of_inputs g, h.haStep, hEFixesKE _ (inv_mem g) (inv_mem p)]

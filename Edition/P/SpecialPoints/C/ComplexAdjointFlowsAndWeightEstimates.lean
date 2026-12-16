@@ -138,7 +138,7 @@ theorem norm_at_I_le_real_boundary_bound {F : ℂ → ℂ} {A M : ℝ} {e : ℕ}
 
 theorem projected_imaginary_flow_bound (hbMem : N.AdaptedValuationEstimates) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) {R : ℝ} (hRNonneg3 : 0 ≤ R) (c : ad D.L ℝ e ^ 3 = 0) (p : SlotIndex e) (t0 : 0 ≤ t) (hx : x ∈ D.X)
     (k : ∀ y ∈ D.X, ∀ v, supportFiltration D D.y₀ (D.pm D.y₀ *ᵥ D.e2 (-D.co D.y₀ y) *ᵥ v) ≤ R * supportFiltration D y (D.pm y *ᵥ v))
-    (T : D.shift_invariant_of_le ((I * t) • permutationTags e) x D.y₀) (v : Vec2 D.n ℂ) : supportFiltration D D.y₀ (D.pm D.y₀ *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v) ≤ R * supportFiltration D x v := by
+    (T : D.IsAdjointDomainShift ((I * t) • permutationTags e) x D.y₀) (v : Vec2 D.n ℂ) : supportFiltration D D.y₀ (D.pm D.y₀ *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v) ≤ R * supportFiltration D x v := by
   generalize hr : D.pm D.y₀ *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v = r
   have m0 : ∀ {X : Type} {𝓡 : Subalgebra ℂ (X → ℂ)} {z : X → ℂ}, z ∈ 𝓡 → BoundedEntries 𝓡 fun q => D.e2 ((z q * t) • permutationTags e) := fun {_ 𝓡 _} z =>
     HasPolynomialCoordinates.e2 fun i => mul_mem (mul_mem z (𝓡.algebraMap_mem t)) (𝓡.algebraMap_mem (e i))
@@ -244,7 +244,7 @@ theorem shiftedCentralBlock : WeightedSlTwoNormEstimate := fun D R e h f y t B s
       (mul_le_mul_of_nonneg_right (le_trans (by nlinarith) (hPowMono (i := 2) (by norm_num))) (sq_nonneg _))
 
 theorem relfinrank_bounds_of_orbit_card (k1_2 : AdjointPairs) (g : EventualDomainAndChartBounds) (T : IsSplitGadget e h f) (p : SlotIndex e) (hx : x ∈ D.X) : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 ≤ t → ∀ y,
-    D.shift_invariant_of_le ((I * t) • permutationTags e) x y → ∀ l w, HasAdjointWeight h l w → Q y w w * (1 + t) ^ l ≤ C * ‖w‖ ^ 2 := by
+    D.IsAdjointDomainShift ((I * t) • permutationTags e) x y → ∀ l w, HasAdjointWeight h l w → Q y w w * (1 + t) ^ l ≤ C * ‖w‖ ^ 2 := by
   obtain ⟨_, g⟩ := g D
   obtain ⟨R₀, G₀, -⟩ := g.exists
   have u := fun z : ℝ => tendsto_natCast_atTop_atTop.eventually_ge_atTop z

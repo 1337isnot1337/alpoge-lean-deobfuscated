@@ -100,17 +100,17 @@ theorem exists_nonzero_expansion_minor (σ : CoordinateFamily g) (δ : Siegel2.S
   exists_nonzero_minor7 (L := periodGraphQuotient σ * intToComplex δ⁻¹.1) (F := intToComplex δ.1 * fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g)) (by
     rw [Matrix.mul_assoc, intToComplex_mul_cancel (Siegel2.hErrorNonneg2.T.inv_mul2 δ), periodGraphQuotient, fromCols_mul_fromRows]; simp)
 theorem exists_kernel_basis (h : ApproximableFamily D l r τ B q) {m V R} (z : residualTerm2 l r m V R) (hx : x ∈ IsTrivialOn D (realSquareMatrix l)) {P δ} (k : ReducedPositionData D τ x T P δ)
-    (s : Condition T P.1 P⁻¹.1 (scaling_zero_iff_components D.L (permutationTags x))) (t : 2 ≤ T) (t1 : D.n ≤ T) (t2 : m ≤ T) (hEstimate13 : B + q ≤ T) : ∃ Ξ : SquareMatrix D.n ℂ,
+    (s : Condition T P.1 P⁻¹.1 (iSmulAd D.L (permutationTags x))) (t : 2 ≤ T) (t1 : D.n ≤ T) (t2 : m ≤ T) (hEstimate13 : B + q ≤ T) : ∃ Ξ : SquareMatrix D.n ℂ,
       (∀ ξ, (padded_tensor_map_iff l *ᵥ ξ = ξ ∧ D.pm x *ᵥ ξ = ξ) ↔ ∃ a, Ξ *ᵥ a = ξ) ∧ (∀ a : Vec2 D.n ℕ, IsSeparatelyHolomorphic algebraicIntegers (D.e2 (Ξ *ᵥ fun i => a i))) ∧
       ∀ i, matrixTracedHeight T 8 (intToComplex δ.1 * coordinateLinearMap r (Ξᵀ i) * intToComplex δ⁻¹.1) := by
   obtain ⟨d, d0, a⟩ := consequence_of_common_and_shared s P.mul_inv
   replace a := (a T le_rfl t (by simpa using t1)).2
-  have e : intToComplex V * (intToComplex P.1 * ((2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (scaling_zero_iff_components D.L (permutationTags x)) * intToComplex P.1))) =
+  have e : intToComplex V * (intToComplex P.1 * ((2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (iSmulAd D.L (permutationTags x)) * intToComplex P.1))) =
       (2 * d ^ 2 * m : ℂ) • ((1 + padded_tensor_map_iff l) * D.pm x * intToComplex P.1) := by
     rw [mul_smul_comm, mul_assoc, intToComplex_mul_cancel P.mul_inv, ← pm_eq_lowerProj, ← Siegel2.GaloisActionOnDomainPoints.ofReal_realMatrix V, show Siegel2.GaloisActionOnDomainPoints.realSquareMatrix V = _ from z.hV, Nat.cast_smul_eq_nsmul,
       map_nsmul, map_add, map_one, ← Nat.cast_smul_eq_nsmul ℂ, smul_mul_smul_comm, mul_comm (m : ℂ), mul_assoc (1 + padded_tensor_map_iff l)]
     rfl
-  generalize (2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (scaling_zero_iff_components D.L (permutationTags x)) * intToComplex P.1) = Y at a e
+  generalize (2 * d ^ 2 : ℂ) • (intToComplex P⁻¹.1 * posProj (iSmulAd D.L (permutationTags x)) * intToComplex P.1) = Y at a e
   have c := (isIntertwiner h).pm (m := D.mem) (m' := D.mem) x
   have routing_lower_bound := (isIntertwiner h).map_ofReal_mul_inv_eq_one
   have hRel := lowerProj_idempotent (mem_periods_of_mem_domain hx.1)

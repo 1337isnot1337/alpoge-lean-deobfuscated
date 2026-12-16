@@ -63,11 +63,11 @@ theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterm
   obtain ⟨a', p1, p2, hLiftAux⟩ := translationSize_of_commutators hUniformization7 minLie hDoubleG hGaloisTransport m.pure a ha
   obtain ⟨x', k, hLiftedX, hScalarCondition, hLiftRelation⟩ := h12 x hx
   have c1 := fun K => unipotent_mul_lie_block hRouting4 (b K) (c K) t (t'.1 _ (mem_of_mem_derived_lie (p1 K))) (x' K) ((k K : ℚ) • S)
-  have c2 : ∀ K, group_compatibility_of_lifts 1 (b K) (c K) * group_compatibility_of_lifts 1 (-b K) (-c K) = 1 := fun K => by
+  have c2 : ∀ K, jacobiBlockMatrix 1 (b K) (c K) * jacobiBlockMatrix 1 (-b K) (-c K) = 1 := fun K => by
     rw [(((hRouting4 g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, ← ((hRouting4 g r).1 ℚ).2.1]; simp [scaledBoxBudget]
   have n1 : ∀ {a b : Type} (X : Matrix a b ℚ), ratMatrixToComplex (-X) = -ratMatrixToComplex X := fun X => by ext; simp [ratMatrixToComplex]
   have hCoordBounds : ∀ {b : ℕ → IsPowerProductForm g r ℚ} {c : ℕ → ReducedFourVertexData r ℚ}, (HasBoundedDenominator4 fun K => ratMatrixToComplex (b K)) → (HasBoundedDenominator4 fun K => ratMatrixToComplex (c K)) →
-      HasBoundedDenominator4 fun K => ratMatrixToComplex (group_compatibility_of_lifts 1 (b K) (c K)) := fun p q => isLinearApproach_of_blockRestrict (by simp only [blockRestrict_ratCast_lift]; exact GaloisActionOnDomainPoints.affineBlock_boundedDenom (isLinearApproach_const 1) p q)
+      HasBoundedDenominator4 fun K => ratMatrixToComplex (jacobiBlockMatrix 1 (b K) (c K)) := fun p q => isLinearApproach_of_blockRestrict (by simp only [blockRestrict_ratCast_lift]; exact GaloisActionOnDomainPoints.affineBlock_boundedDenom (isLinearApproach_const 1) p q)
   have hProductBound := ((hCoordBounds hGrowth hGrowthAux).mul (isLinearApproach_unipotent t p2 hScalarCondition (S := fun K => (k K : ℚ) • S)
     (by simp only [ratCast_smul3, Rat.cast_intCast]; exact (isLinearApproach_const S).smul_int k))).mul
       (hCoordBounds (b := fun K => -b K) (c := fun K => -c K) (by simp only [n1]; exact hGrowth.neg2) (by simp only [n1]; exact hGrowthAux.neg2))
@@ -78,7 +78,7 @@ theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterm
     add_mem (sub_mem (add_mem (L₀.smul_mem _ hS) (t'.2.2.2 _ (hAuxBound K).1 _ (hLiftedX K)))
       (L₀.smul_mem _ (t'.2.2.2 _ (hAuxBound K).1 _ (hPointwiseAux K))))
       (L₀.smul_mem _ (hAuxBound K).2), rfl⟩, hProductBound, ?_⟩
-  have hMatrixDiffBound : IsAsymptoticallyDivisible fun K => ratMatrixToComplex (group_compatibility_of_lifts 1 b₀ c₀) * hMem8 (u K) - ratMatrixToComplex (group_compatibility_of_lifts 1 (b K) (c K)) * reindex (e3 g r) (e3 g r) (hMem8 (d K)) :=
+  have hMatrixDiffBound : IsAsymptoticallyDivisible fun K => ratMatrixToComplex (jacobiBlockMatrix 1 b₀ c₀) * hMem8 (u K) - ratMatrixToComplex (jacobiBlockMatrix 1 (b K) (c K)) * reindex (e3 g r) (e3 g r) (hMem8 (d K)) :=
     block_of_blockRestrict (hConstructionAux.congr fun K _ => (blockRestrict_mul_sub_mul _ _ _ _).trans (by
       rw [blockRestrict_ratCast_lift, blockRestrict_ratCast_lift, blockRestrict_reindex, rat_matrix_to_complex_one]; rfl))
   have E2 : IsAsymptoticallyDivisible fun K => reindex (e3 g r) (e3 g r) (hMem8 (d K)) * ratMatrixToComplex (toSubmodule2 t a x S) -

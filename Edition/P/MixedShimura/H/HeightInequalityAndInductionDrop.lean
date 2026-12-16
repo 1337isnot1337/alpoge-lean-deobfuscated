@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}
@@ -38,7 +38,7 @@ theorem drop (h0 : GlobalSections2) (wt : WeightedTensor) (gc : GaloisTransportE
       F.GaloisRelated (siegelBlockMatrices g₀ r) (MixedShimura2.co M) σ T₀ baseTwin → smallAdmissibleCorrespondence (𝔲 ⊔ uPrime2) Y baseTwin T₀ → smallAdmissibleCorrespondence 𝔲 ((X + Y) ^ c2) T' T) :
     ∃ c : ℕ, ∀ A : ℝ, 2 ≤ A → ∀ (𝔲 : Sub r) (T T' : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y y', depth4 𝔲 → specializationData4 M T k y →
       specializationData4 M T' k y' → isSpecialUpTo A T' →
-      LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T' := by
+      LaurentPoly k (isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T'))) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T' := by
   classical
   choose! c0 hc0 using fun a ha => (ih a ha).1
   obtain ⟨c1, hc1⟩ := exists_uniform_bound_le c0 g
@@ -63,30 +63,30 @@ theorem drop (h0 : GlobalSections2) (wt : WeightedTensor) (gc : GaloisTransportE
   refine laurent_poly_mono (valuation_bound_add_level wt M0 (t := ht y / A + (1 + (A ^ c2) ^ 3 * A' ^ c1)) (valuation_bound_of_nonempty_case (by linarith) ?_)) (fun _ => id)
     (by linarith)
   rintro O₁ ⟨⟨σ₁, i₁, e₁⟩, v₁⟩
-  have le : IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))) ≤ k :=
+  have le : IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (coordinateRatio (MixedShimura2.co M T'))) ≤ k :=
     IntermediateField.adjoin_le_iff.2 (Set.union_subset (Set.singleton_subset_iff.2 hT.2.1)
       (Set.range_subset_iff.2 fun i => hT'.2.2 i ▸ (y' i).2))
   have := finiteDimensional_of_subfield_le le
-  have := binaryEquiv (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))))
+  have := binaryEquiv (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (coordinateRatio (MixedShimura2.co M T'))))
   obtain ⟨a, ha2, T₀, uPrime2, k₀, _, y₀, hyZero, dg, h₀, hh, hu₁, tr⟩ := d2 A T'
-    (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))))
-    (fun i => ⟨mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') i, IntermediateField.subset_adjoin _ _ (.inr ⟨i, rfl⟩)⟩) A2
+    (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (coordinateRatio (MixedShimura2.co M T'))))
+    (fun i => ⟨coordinateRatio (MixedShimura2.co M T') i, IntermediateField.subset_adjoin _ _ (.inr ⟨i, rfl⟩)⟩) A2
     ⟨hT'.1, IntermediateField.subset_adjoin _ _ (.inl rfl), fun _ => rfl⟩ hLarge10
   obtain ⟨S, hS, hSSpec⟩ := left_independent_input_proof hyZero y₀ dg
   have hh' := hh.trans (mul_le_mul_of_nonneg_left (add_le_add_left
     (conjugate_ratio_height_le h0 σ₁ hT.2.2 (fun i => congrFun e₁ i) (hq g le_rfl)) 1) (zero_le_one.trans hKPow))
-  have hTransfer : ∀ {O σ}, IsInertiaOnAlgebraic O σ → O.valuation (M : ℂ) = 1 → (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun i => σ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) →
-      σ.symm (Special2.seq2 M) = Special2.seq2 M ∧ ∀ i, σ.symm (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') i) = mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i := fun i v e =>
+  have hTransfer : ∀ {O σ}, IsInertiaOnAlgebraic O σ → O.valuation (M : ℂ) = 1 → (coordinateRatio (MixedShimura2.co M T') = fun i => σ (coordinateRatio (MixedShimura2.co M T) i)) →
+      σ.symm (Special2.seq2 M) = Special2.seq2 M ∧ ∀ i, σ.symm (coordinateRatio (MixedShimura2.co M T') i) = coordinateRatio (MixedShimura2.co M T) i := fun i v e =>
     ⟨inertia_fixes_level_root (inertia_symm i) M0 hTwoLeCube v, fun j => by rw [e, RingEquiv.symm_apply_apply]⟩
   refine laurent_poly_mono (valuation_bound_finite_union wt S (fun s O => O.valuation (M : ℂ) = 1 ∧ ∃ σ, IsInertiaOnAlgebraic O σ ∧
-      (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun i => σ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ ∀ i, σ₁ (σ.symm (y₀ i)) = s i) (fun s _ => valuation_bound_of_nonempty_case ?_ ?_) ?_)
+      (coordinateRatio (MixedShimura2.co M T') = fun i => σ (coordinateRatio (MixedShimura2.co M T) i)) ∧ ∀ i, σ₁ (σ.symm (y₀ i)) = s i) (fun s _ => valuation_bound_of_nonempty_case ?_ ?_) ?_)
     (fun _ => id) (hn (q * ht y₀) _ (Nat.cast_nonneg _) hS (mul_le_mul_of_nonneg_left hh' q0))
   · have := ht_nonneg y₀
     positivity
   · rintro O₂ ⟨v₂, σ₂, i₂, e₂, s₂⟩
     obtain ⟨z₂, r₂⟩ := hTransfer i₂ v₂ e₂
     obtain ⟨baseTwin, -, -, hCo⟩ := gc a r M M0 (ih a ha2).2 σ₂.symm (fixes_root_of_fixes_level_root M0 z₂) T₀ h₀.1
-    have hCoEq : ∀ i, mem_roots_map_of_eval_eq_zero (MixedShimura2.co M baseTwin) i = σ₂.symm (y₀ i) := fun i => by rw [ratios_eq_of_proportional hCo.2.2, coordinate_ratios_map_aut, h₀.2.2]
+    have hCoEq : ∀ i, coordinateRatio (MixedShimura2.co M baseTwin) i = σ₂.symm (y₀ i) := fun i => by rw [ratios_eq_of_proportional hCo.2.2, coordinate_ratios_map_aut, h₀.2.2]
     obtain ⟨K, factorialBoundedForms, lK, curveDifferential, legendrePointEmbedding⟩ := paired_row_product_of_base_input k _ (Sum.elim (fun i => (y₀ i : ℂ)) fun i => σ₂.symm (y₀ i))
       ((S ×ˢ S).image fun p => Sum.elim p.1 fun i => σ₂.symm (p.2 i)) fun σ hσ => Finset.mem_image.2
         ⟨(_, _), Finset.mem_product.2 ⟨hSSpec σ fun a ha => hσ a (le ha), hSSpec ((σ₂.symm.trans σ).trans σ₂) fun b hb => by
@@ -145,9 +145,9 @@ theorem statement_of_large_index (h0 : GlobalSections2) : Special2.UniformLevelE
   have hBaseNonneg : 0 ≤ ((((q : ℝ) + 1) * A) ^ cd + A) ^ cp := by positivity
   have hyPos := ht_nonneg y
   rcases gatherAt _ hHost T' k y' hT' with w | hLarge10
-  · have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧
+  · have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧
         maximalThetaAtPlace M T' O ∧ Q O) (ht y / ((q + 1) * A) + ((q + 1) * A) ^ routeData) →
-        LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ True ∧ Q O) (ht y / A + A ^ c) := fun Q h =>
+        LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ True ∧ Q O) (ht y / A + A ^ c) := fun Q h =>
       valuation_bound_of_nonempty_case (by positivity) fun _ ⟨⟨σ, _, e⟩, _⟩ => laurent_poly_mono (laurent_poly_add_of_imp_or wt h w fun O _ x =>
         (em (maximalThetaAtPlace M T' O)).imp_left fun z => ⟨x.1, z, x.2.2⟩) (fun _ => id) (by
           have a := div_le_div_of_nonneg_right (conjugate_ratio_height_le h0 σ hT.2.2 (fun i => (hT'.2.2 i).trans (congrFun e i)) hq)

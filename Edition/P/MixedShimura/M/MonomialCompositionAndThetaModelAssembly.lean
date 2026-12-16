@@ -17,7 +17,7 @@ open Finsupp (degree mapDomain linearCombination)
 
 section
 variable {κ : Type} {n N : ℕ} {α : Fin n → κ →₀ ℕ}
-theorem monomial_comp_eq_linearCombination (x : κ → ℂ) (a : Fin n →₀ ℕ) : normExponent (degree_le_of_bounded_shear α x) a = normExponent x (linearCombination ℕ α a) := by
+theorem monomial_comp_eq_linearCombination (x : κ → ℂ) (a : Fin n →₀ ℕ) : normExponent (monomialMap α x) a = normExponent x (linearCombination ℕ α a) := by
   induction a using Finsupp.induction_linear with
   | zero => simp
   | add a b h h' => rw [map_add, monomial_add3, monomial_add3, h, h']
@@ -213,7 +213,7 @@ theorem theta_model_existence_of_inputs (G : GeometricAndArithmeticHypotheses) (
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Function.comp, Rat.cast_natCast, mul_comm (τ _)]
   · have cr : ∀ β β', IsWeightCompatible 𝔲 β β' → normExponent (co M T') β * normExponent (co M T) β' = normExponent (co M T') β' * normExponent (co M T) β := fun β β' h => by
       obtain ⟨γ, e, j, j', n0, k⟩ := pairSet (gen T' hT') h
-      have s : ∀ j : Fin e → Fin n, ∏ i, degree_le_of_bounded_shear α (co M T') (j i) = ρ ^ e * ∏ i, degree_le_of_bounded_shear α (co M T) (j i) := fun j => by
+      have s : ∀ j : Fin e → Fin n, ∏ i, monomialMap α (co M T') (j i) = ρ ^ e * ∏ i, monomialMap α (co M T) (j i) := fun j => by
         simp [hρ, Finset.prod_mul_distrib]
       refine mul_right_cancel₀ n0 ?_
       rw [mul_right_comm, (k _).1, mul_right_comm _ (normExponent (co M T) β), (k _).2, s, s, ← (k _).1, ← (k _).2]

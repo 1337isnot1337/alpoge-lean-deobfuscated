@@ -13,18 +13,18 @@ variable {n : ℕ}
 abbrev M (n : ℕ) (R : Type) := Matrix (Fin n) (Fin n) R
 section
 variable {R : Type} [CommRing R] {P g g' : M n R}
-def posDef_succ_smul_sub_of_form_le (P g : M n R) : R := (P * g * P + (1 - P)).det
-theorem compress_mul (i : P * P = P) (h : P * g = P * g * P ∨ g' * P = P * g' * P) : posDef_succ_smul_sub_of_form_le P (g * g') = posDef_succ_smul_sub_of_form_le P g * posDef_succ_smul_sub_of_form_le P g' := by
+def compressionDet (P g : M n R) : R := (P * g * P + (1 - P)).det
+theorem compress_mul (i : P * P = P) (h : P * g = P * g * P ∨ g' * P = P * g' * P) : compressionDet P (g * g') = compressionDet P g * compressionDet P g' := by
   have i' : ∀ A, P * (P * A) = P * A := fun A => by rw [← mul_assoc, i]
   have e : P * (g * (g' * P)) = P * (g * (P * (g' * P))) := h.elim (fun h => by rw [← mul_assoc, h]; simp only [mul_assoc])
     fun h => by rw [← mul_assoc P g', ← h]
-  rw [posDef_succ_smul_sub_of_form_le, posDef_succ_smul_sub_of_form_le, posDef_succ_smul_sub_of_form_le, ← det_mul]
+  rw [compressionDet, compressionDet, compressionDet, ← det_mul]
   congr 1
   simp only [mul_add, add_mul, mul_sub, sub_mul, mul_one, one_mul, mul_assoc, i, i', ← e]
   abel
-theorem minorDet_one (i : P * P = P) : posDef_succ_smul_sub_of_form_le P 1 = 1 := by rw [posDef_succ_smul_sub_of_form_le, mul_one, i, add_sub_cancel, det_one]
-theorem map_compression {R' : Type} [CommRing R'] (φ : R →+* R') (P g : M n R) : φ (posDef_succ_smul_sub_of_form_le P g) = posDef_succ_smul_sub_of_form_le (φ.mapMatrix P) (φ.mapMatrix g) := by
-  rw [posDef_succ_smul_sub_of_form_le, RingHom.map_det, map_add, map_mul, map_mul, map_sub, map_one, posDef_succ_smul_sub_of_form_le]
+theorem minorDet_one (i : P * P = P) : compressionDet P 1 = 1 := by rw [compressionDet, mul_one, i, add_sub_cancel, det_one]
+theorem map_compression {R' : Type} [CommRing R'] (φ : R →+* R') (P g : M n R) : φ (compressionDet P g) = compressionDet (φ.mapMatrix P) (φ.mapMatrix g) := by
+  rw [compressionDet, RingHom.map_det, map_add, map_mul, map_mul, map_sub, map_one, compressionDet]
 variable (R) in
 def indicator2 (p : Fin n → Prop) [DecidablePred p] : M n R := diagonal fun a => if p a then 1 else 0
 variable {p : Fin n → Prop} [DecidablePred p]
@@ -39,7 +39,7 @@ theorem mul_indicator_eq_sandwich (h : ∀ a b, ¬p a → p b → g a b = 0) : g
   rw [indicator2, mul_diagonal, mul_diagonal, diagonal_mul]
   by_cases s : p a <;> by_cases t : p b <;> simp [s, t, h]
 variable (ht : Fin n → ℤ) (I : Finset ℤ)
-def SameWeightHeightLe (g : M n R) : R := ∏ c ∈ I, posDef_succ_smul_sub_of_form_le (indicator2 R fun a => c ≤ ht a) g
+def SameWeightHeightLe (g : M n R) : R := ∏ c ∈ I, compressionDet (indicator2 R fun a => c ≤ ht a) g
 variable {ht I}
 theorem heightMinorProd_mul_of_triangular (h : (∀ a b, ht b < ht a → g a b = 0) ∨ ∀ a b, ht a < ht b → g' a b = 0) : SameWeightHeightLe ht I (g * g') = SameWeightHeightLe ht I g * SameWeightHeightLe ht I g' := by
   rw [SameWeightHeightLe, SameWeightHeightLe, SameWeightHeightLe, ← Finset.prod_mul_distrib]
@@ -58,8 +58,8 @@ theorem heightMinorProd_coeff_zero_one (W : M n R[X]) : (SameWeightHeightLe ht I
   induction I using Finset.cons_induction with
   | empty => simp [SameWeightHeightLe, coeff_one]
   | cons c I h ih =>
-    have e : ∀ P : M n R[X], P * P = P → ∃ q, posDef_succ_smul_sub_of_form_le P (1 + (X : R[X]) • W) = 1 + (P * W).trace * X + q * X * X := fun P i => ⟨_, by
-      rw [posDef_succ_smul_sub_of_form_le, mul_add, add_mul, mul_one, i, mul_smul_comm, smul_mul_assoc, add_right_comm, add_sub_cancel, det_one_add_smul,
+    have e : ∀ P : M n R[X], P * P = P → ∃ q, compressionDet P (1 + (X : R[X]) • W) = 1 + (P * W).trace * X + q * X * X := fun P i => ⟨_, by
+      rw [compressionDet, mul_add, add_mul, mul_one, i, mul_smul_comm, smul_mul_assoc, add_right_comm, add_sub_cancel, det_one_add_smul,
         trace_mul_comm, ← mul_assoc, i, pow_two, ← mul_assoc]⟩
     obtain ⟨q, e⟩ := e (indicator2 _ fun a => c ≤ ht a) indicator_mul_self
     rw [SameWeightHeightLe] at ih ⊢

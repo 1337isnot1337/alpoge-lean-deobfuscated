@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.ZilberPinkStatement2
 open Matrix Module Complex PureShimura2.L PureShimura2.Top.U PureShimura2.H.SpecialPointTorsion PureShimura2.LinearGroup.SpecialPointFixing PureShimura2.Top.RealRootApproximation
-open hasTranslationInvariantSize (IsIntegralAutomorph mem_roots_map_of_eval_eq_zero)
+open hasTranslationInvariantSize (IsIntegralAutomorph minpolyRootSet)
 open Transfer4 (RulePiece)
 open H (segmentProfile)
 open normProduct (IsBoundedIsogeny)
@@ -70,7 +70,7 @@ theorem exists_galois_section_product (c : D.IsSpecialPoint y) (K : Top.TriBits)
     obtain ⟨σ, -, rfl⟩ := List.mem_map.1 k
     obtain ⟨h1, h2⟩ := scaledProfile_isAut_inverse c.1 a0
     have z : segmentProfile D y a *ᵥ (σ.symm ∘ permutationTags y) = σ.symm ∘ permutationTags y := by
-      rw [scaledProfile_eigenvector a (s := 0) (by rw [scaling_zero_iff_components, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ _ = 0 from complexAdjoint_kills_conjugates c _, smul_zero, zero_smul])]
+      rw [scaledProfile_eigenvector a (s := 0) (by rw [iSmulAd, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ _ = 0 from complexAdjoint_kills_conjugates c _, smul_zero, zero_smul])]
       simp [selectCoordinateBlock]
     refine ⟨isHom_intMatrixToReal σ.symm.toRingHom ((congrArg _ (σ.mapMatrix.symm_apply_apply _)).mpr h1),
       (IsUnit.of_mul_eq_one _ h2).map σ.mapMatrix, funext fun i => ?_⟩
@@ -178,8 +178,8 @@ theorem weight_eq_of_close (hpNotDvdSix : ¬ p ∣ 6) (l : |k| ≤ 1) (l' : |k'|
 end
 
 def IsAdmissibleFrobenius (D : Datum2) {p : ℕ} (v : RulePiece p) (x : Vec2 D.n ℝ) (δ : SquareMatrix D.n ℚ) : Prop := (∃ d, d.Coprime p ∧ IsBoundedIsogeny D D d δ) ∧ normProduct.translateWitt δ x = x ∧
-  ∃ wt : ℂ → ℤ, (∀ z b, normProduct.criterion_of_coordinate_denominators δ *ᵥ z = b • z → ad D.L ℂ (I • permutationTags x) *ᵥ z = (wt b : ℂ) • z) ∧
-    ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, (∀ ε : ℝ, 0 < ε → ∃ q : ℚ, v.ν (b - q) < ε) ∧ ∀ b' ∈ mem_roots_map_of_eval_eq_zero δ, v.ν (b - b') < 1 → wt b = wt b'
+  ∃ wt : ℂ → ℤ, (∀ z b, normProduct.ratMatrixToComplex δ *ᵥ z = b • z → ad D.L ℂ (I • permutationTags x) *ᵥ z = (wt b : ℂ) • z) ∧
+    ∀ b ∈ minpolyRootSet δ, (∀ ε : ℝ, 0 < ε → ∃ q : ℚ, v.ν (b - q) < ε) ∧ ∀ b' ∈ minpolyRootSet δ, v.ν (b - b') < 1 → wt b = wt b'
 theorem reg2 (c : D.IsSpecialPoint x) {N p : ℕ} (down2 : D.PrimePowerOrbitLocalSpec (D.partner x) N) (v : RulePiece p) (hpNotDvdSix : ¬ p ∣ 6) (hpNotDvd4 : ¬ (p : ℤ) ∣ N * (killingMatrix2 D.L ℤ).det)
     (K : Top.TriBits) [FiniteDimensional ℚ K] [IsGalois ℚ K] (hIMem9 : I ∈ K) (hTagsMem : ∀ i, permutationTags x i ∈ K) (o : hasTranslationInvariantSize.One v K) :
     ∃ δ, IsAdmissibleFrobenius D v x δ := by
@@ -229,7 +229,7 @@ theorem reg2 (c : D.IsSpecialPoint x) {N p : ℕ} (down2 : D.PrimePowerOrbitLoca
         simp; ring, (selectCoordinateBlock_props v a1 k1_2).2, mul_left_comm, mul_div_cancel_left₀ _ two_ne_zero]
       exact near_one_mul v (Finset.prod_induction _ (fun w => v.ν (w - 1) < 1) (fun _ _ => near_one_mul v) (by simp) fun τ m =>
         (selectCoordinateBlock_props v (a2 τ (Finset.ne_of_mem_erase m)) (hKappa2 τ)).1) (selectCoordinateBlock_props v a1 k1_2).1
-  have ex : ∀ b ∈ mem_roots_map_of_eval_eq_zero g, b ∈ K ∧ ∃ k, |k| ≤ 1 ∧ v.ν (b * slotDegree k / 2 - 1) < 1 := fun b m =>
+  have ex : ∀ b ∈ minpolyRootSet g, b ∈ K ∧ ∃ k, |k| ≤ 1 ∧ v.ν (b * slotDegree k / 2 - 1) < 1 := fun b m =>
     let ⟨_, z0, e⟩ := mem_minpoly_rootSet_iff_eigenvalue.1 m
     let ⟨u, u1, u0, k, k1_2, k2⟩ := exists_eigenvector_small_eigenvalue (ad_cube_eq_self c.1 _) (eigenspace_invariant_of_commute (ad_commute_of_fixed g1.2.2 g2 (.refl ℂ)) b) e z0
     (key b u k u0 k1_2 u1 k2).imp_right fun w => ⟨k, k1_2, w⟩

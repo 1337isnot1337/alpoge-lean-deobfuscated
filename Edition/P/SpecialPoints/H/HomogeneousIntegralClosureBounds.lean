@@ -60,29 +60,29 @@ theorem kerFixedField {P 𝔄 κ : Type} [CommRing P] [IsDomain P] [IsIntegrally
   rfl
 
 variable {κ τ : Type} {P Q R D : MvPolynomial κ ℂ} {i j k δ : ℕ}
-def dist_sq_le_of_segment : MvPolynomial κ ℂ →ₐ[ℂ] Polynomial (MvPolynomial κ ℂ) := aeval fun i => Polynomial.monomial 1 (X i)
-theorem scaling_poly_coeff_eq_homog (P : MvPolynomial κ ℂ) (j : ℕ) : (dist_sq_le_of_segment P).coeff j = homogeneousComponent j P := by
+def scalingPoly : MvPolynomial κ ℂ →ₐ[ℂ] Polynomial (MvPolynomial κ ℂ) := aeval fun i => Polynomial.monomial 1 (X i)
+theorem scaling_poly_coeff_eq_homog (P : MvPolynomial κ ℂ) (j : ℕ) : (scalingPoly P).coeff j = homogeneousComponent j P := by
   induction P using MvPolynomial.induction_on' with
   | monomial μ c =>
-    rw [homogeneousComponent_of_mem (isHomogeneous_monomial c rfl), show dist_sq_le_of_segment (monomial μ c) = Polynomial.monomial μ.degree (monomial μ c) by
+    rw [homogeneousComponent_of_mem (isHomogeneous_monomial c rfl), show scalingPoly (monomial μ c) = Polynomial.monomial μ.degree (monomial μ c) by
       rw [monomial_eq]
-      simp only [map_mul, Finsupp.prod, map_prod, map_pow, dist_sq_le_of_segment, aeval_C, aeval_X, ← Polynomial.C_mul_X_pow_eq_monomial, pow_one, mul_pow,
+      simp only [map_mul, Finsupp.prod, map_prod, map_pow, scalingPoly, aeval_C, aeval_X, ← Polynomial.C_mul_X_pow_eq_monomial, pow_one, mul_pow,
         Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, mul_assoc]
       rfl, Polynomial.coeff_monomial]
     exact if_congr eq_comm rfl rfl
   | add p q hp hq => simp only [map_add, Polynomial.coeff_add, hp, hq]
-theorem scaling_poly_of_isHomogeneous (h : P.IsHomogeneous j) : dist_sq_le_of_segment P = Polynomial.monomial j P := by
+theorem scaling_poly_of_isHomogeneous (h : P.IsHomogeneous j) : scalingPoly P = Polynomial.monomial j P := by
   refine Polynomial.ext fun n => ?_
   rw [scaling_poly_coeff_eq_homog, homogeneousComponent_of_mem h, Polynomial.coeff_monomial]
   exact if_congr eq_comm rfl rfl
-def lineEval2 (l : ℂ) : MvPolynomial κ ℂ →+* MvPolynomial κ ℂ := (Polynomial.evalRingHom (C l)).comp dist_sq_le_of_segment.toRingHom
+def lineEval2 (l : ℂ) : MvPolynomial κ ℂ →+* MvPolynomial κ ℂ := (Polynomial.evalRingHom (C l)).comp scalingPoly.toRingHom
 theorem eval_scale_vars_eq_eval_smul (l : ℂ) (x : κ → ℂ) (P : MvPolynomial κ ℂ) : eval x (lineEval2 l P) = eval (l • x) P := by
-  exact RingHom.congr_fun (ringHom_ext (f := (eval x).comp (lineEval2 l)) (g := eval (l • x)) (by simp [lineEval2, dist_sq_le_of_segment]) (by simp [lineEval2, dist_sq_le_of_segment, mul_comm])) P
+  exact RingHom.congr_fun (ringHom_ext (f := (eval x).comp (lineEval2 l)) (g := eval (l • x)) (by simp [lineEval2, scalingPoly]) (by simp [lineEval2, scalingPoly, mul_comm])) P
 theorem scale_vars_of_isHomogeneous (l : ℂ) (h : P.IsHomogeneous j) : lineEval2 l P = P * C l ^ j := by
   exact (congrArg (Polynomial.eval (C l)) (scaling_poly_of_isHomogeneous h)).trans Polynomial.eval_monomial
 theorem homogeneousComponent_mem2 (V : Submodule ℂ (MvPolynomial κ ℂ)) (h : ∀ l ≠ 0, lineEval2 l P ∈ V) (j : ℕ) : homogeneousComponent j P ∈ V := by
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff V _).1 fun φ m => ?_
-  have e : ∑ n ∈ (dist_sq_le_of_segment P).support, Polynomial.monomial n (φ ((dist_sq_le_of_segment P).coeff n)) = 0 :=
+  have e : ∑ n ∈ (scalingPoly P).support, Polynomial.monomial n (φ ((scalingPoly P).coeff n)) = 0 :=
     Polynomial.eq_zero_of_infinite_isRoot _ ((Set.finite_singleton 0).infinite_compl.mono fun l hMem91 => by
       refine Eq.trans ?_ ((Submodule.mem_dualAnnihilator φ).1 m _ (h l hMem91))
       rw [show lineEval2 l P = _ from Polynomial.eval_eq_sum, Polynomial.eval_finset_sum, Polynomial.sum, map_sum]
@@ -118,9 +118,9 @@ omit [IsDomain 𝔄] in
 theorem map_scale_vars_eq_zero (h : Φ P = 0) (l : ℂ) : Φ (lineEval2 l P) = 0 := by
   exact (hz _).2 fun x m => (eval_scale_vars_eq_eval_smul l x P).trans ((hz _).1 h _ (hs x m l))
 omit [IsDomain 𝔄] in
-theorem map_scaling_poly_coeff_eq_zero (h : Φ P = 0) (j : ℕ) : Φ ((dist_sq_le_of_segment P).coeff j) = 0 := by
+theorem map_scaling_poly_coeff_eq_zero (h : Φ P = 0) (j : ℕ) : Φ ((scalingPoly P).coeff j) = 0 := by
   exact scaling_poly_coeff_eq_homog P j ▸ homogeneousComponent_mem2 (LinearMap.ker Φ.toLinearMap) (fun l _ => map_scale_vars_eq_zero hz hs h l) j
-theorem gammaLower.co (h : gammaLower Φ R D) (d : D.IsHomogeneous δ) (d0 : Φ D ≠ 0) (j : ℕ) : gammaLower Φ ((dist_sq_le_of_segment R).coeff j) D := by
+theorem gammaLower.co (h : gammaLower Φ R D) (d : D.IsHomogeneous δ) (d0 : Φ D ≠ 0) (j : ℕ) : gammaLower Φ ((scalingPoly R).coeff j) D := by
   have mu : ∀ c R, gammaLower Φ R D → gammaLower Φ (c * R) D := fun c R a => by
     rw [gammaLower, map_mul, mul_div_assoc]; exact (survives Φ).isIntegralElem_map.mul _ a
   rw [scaling_poly_coeff_eq_homog]
@@ -139,7 +139,7 @@ theorem low (h : R.IsHomogeneous j) (d : D.IsHomogeneous δ) (d0 : Φ D ≠ 0) (
   have d1 := mt frac_map_eq_zero_iff.1 d0
   rw [div_pow, div_eq_div_iff (pow_ne_zero _ d1) d1, ← sub_eq_zero, ← map_pow, ← map_pow, ← map_mul, ← map_mul, ← map_sub, frac_map_eq_zero_iff] at e
   have := map_scaling_poly_coeff_eq_zero hz hs e (j * (δ + 1) + δ)
-  rw [map_sub, scaling_poly_of_isHomogeneous ((h.pow _).mul d), map_mul dist_sq_le_of_segment, scaling_poly_of_isHomogeneous (d.pow _), Polynomial.coeff_sub, Polynomial.coeff_monomial_same,
+  rw [map_sub, scaling_poly_of_isHomogeneous ((h.pow _).mul d), map_mul scalingPoly, scaling_poly_of_isHomogeneous (d.pow _), Polynomial.coeff_sub, Polynomial.coeff_monomial_same,
     ← Polynomial.C_mul_X_pow_eq_monomial, ← mul_assoc, Polynomial.coeff_mul_X_pow', ite_eq_right (by nlinarith), sub_zero, map_mul,
     map_pow] at this
   exact pow_eq_zero_iff δ.succ_ne_zero |>.1 ((mul_eq_zero.1 this).resolve_right d0)
@@ -149,14 +149,14 @@ theorem exists_homog_integral_quot_decomp {N : ℕ} (d : D.IsHomogeneous δ) (d0
       (∀ a, e a ≤ N ∧ e a ≤ k ∧ (c a).IsHomogeneous (k - e a) ∧ (R a).IsHomogeneous (δ + e a) ∧ gammaLower Φ (R a) D) ∧
         Φ (P * D - (∑ a, c a * R a) * Q) = 0 := by
   obtain ⟨m, c, R, r1, r2⟩ := h _ iq
-  have ho : ∀ (P : MvPolynomial κ ℂ) j, ((dist_sq_le_of_segment P).coeff j).IsHomogeneous j := fun P j => scaling_poly_coeff_eq_homog P j ▸ homogeneousComponent_isHomogeneous j P
+  have ho : ∀ (P : MvPolynomial κ ℂ) j, ((scalingPoly P).coeff j).IsHomogeneous j := fun P j => scaling_poly_coeff_eq_homog P j ▸ homogeneousComponent_isHomogeneous j P
   rw [div_eq_div_iff (mt frac_map_eq_zero_iff.1 q0) (mt frac_map_eq_zero_iff.1 d0), ← sub_eq_zero, ← map_mul, ← map_mul, ← map_sub, frac_map_eq_zero_iff] at r2
   have := map_scaling_poly_coeff_eq_zero hz hs r2 (δ + k + i)
-  rw [map_sub, scaling_poly_of_isHomogeneous (hP.mul d), map_mul dist_sq_le_of_segment, scaling_poly_of_isHomogeneous hQ, Polynomial.coeff_sub, Polynomial.coeff_monomial, ite_eq_left (by omega),
+  rw [map_sub, scaling_poly_of_isHomogeneous (hP.mul d), map_mul scalingPoly, scaling_poly_of_isHomogeneous hQ, Polynomial.coeff_sub, Polynomial.coeff_monomial, ite_eq_left (by omega),
     Polynomial.coeff_mul_monomial] at this
   let e : Fin m × Fin (k + 1) → ℕ := fun a => if a.2 ≤ N then a.2 else 0
-  refine ⟨_, e ∘ finProdFinEquiv.symm, (fun a => if a.2 ≤ N then (dist_sq_le_of_segment (c a.1)).coeff (k - e a) else 0) ∘ finProdFinEquiv.symm,
-    (fun a => (dist_sq_le_of_segment (R a.1)).coeff (δ + e a)) ∘ finProdFinEquiv.symm, finProdFinEquiv.forall_congr_right.1 fun a => ?_, ?_⟩
+  refine ⟨_, e ∘ finProdFinEquiv.symm, (fun a => if a.2 ≤ N then (scalingPoly (c a.1)).coeff (k - e a) else 0) ∘ finProdFinEquiv.symm,
+    (fun a => (scalingPoly (R a.1)).coeff (δ + e a)) ∘ finProdFinEquiv.symm, finProdFinEquiv.forall_congr_right.1 fun a => ?_, ?_⟩
   · simp only [Function.comp, Equiv.symm_apply_apply]
     refine ⟨?_, ?_, ?_, ho _ _, (r1 _).2.co hz hs d d0 _⟩
     · simp only [e]; split_ifs <;> omega

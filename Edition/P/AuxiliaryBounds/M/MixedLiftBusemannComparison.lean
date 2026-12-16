@@ -58,8 +58,8 @@ theorem busemann_mixed_lift_le_scaled_gram (w : Setup2 L) (p : Place2 L) {κ : T
     (w.stageFactor p).b y ((w.stageFactor p).nu2 (mixedLiftPoint w p X s)) ≤
       radius7 * pairing2 (w.restrictValue p y) (mixRows (w.A.res p.1.P) (fun α => residueLiftMap p (X α)) t) + 2 * norm2 y.center2 := by
   have hU := nondegenerate_family_iff.mp hX
-  have hL : ∀ α, Loc (residueLiftMap p (X α)) := fun α => (hU.1 α).1.comp fun x => p.1.ι (lift2 (w.right_independent_of_basis_change 1) x)
-  have hC : mutuallyIndep fun α => residueLiftMap p (X α) := mutuallyIndep_comp hU.2 fun _ x => p.1.ι (lift2 (w.right_independent_of_basis_change 1) x)
+  have hL : ∀ α, Loc (residueLiftMap p (X α)) := fun α => (hU.1 α).1.comp fun x => p.1.ι (lift2 (w.galoisConjugateBasis 1) x)
+  have hC : mutuallyIndep fun α => residueLiftMap p (X α) := mutuallyIndep_comp hU.2 fun _ x => p.1.ι (lift2 (w.galoisConjugateBasis 1) x)
   have hs : mixedLiftPoint w p X s = radius7 • mixedLiftPoint w p X t := by
     rw [hst]
     exact mix_rows_smul w.W radius7 t

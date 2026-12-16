@@ -44,10 +44,10 @@ private theorem continuous_of_smul_eq_nonzero {X ι : Type} [TopologicalSpace X]
 
 open Transcendence.K in
 private theorem sym_eq_of_proportional_theta {Ω Ω' : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) (h' : CellAssignment Ω') (S : V (Fin g) →L[ℝ] V (Fin g))
-    (hS : ∀ l, ∃ u, S (localShiftPoint l) = localShiftPoint u) (k : ∀ a, ∃ c : ℂ, mul_vec_eq_of_cm_fixed_torsion 2 Ω a = c • mul_vec_eq_of_cm_fixed_torsion 2 Ω' (S a))
+    (hS : ∀ l, ∃ u, S (localShiftPoint l) = localShiftPoint u) (k : ∀ a, ∃ c : ℂ, scaledTranslatedThetaChar 2 Ω a = c • scaledTranslatedThetaChar 2 Ω' (S a))
     (l l' : (Fin g → ℤ) × (Fin g → ℤ)) : sym (S (localShiftPoint l)) (S (localShiftPoint l')) = sym (localShiftPoint l) (localShiftPoint l') := by
   choose c hc using k
-  have cont : ∀ {W : Matrix (Fin g) (Fin g) ℂ}, CellAssignment W → Continuous (mul_vec_eq_of_cm_fixed_torsion 2 W) := fun hW =>
+  have cont : ∀ {W : Matrix (Fin g) (Fin g) ℂ}, CellAssignment W → Continuous (scaledTranslatedThetaChar 2 W) := fun hW =>
     continuous_pi fun b => (IsHolomorphicAtIdentity.translateWitt hW hW.holomorphic (point2 b)).continuous2.comp (continuous_const_smul _)
   have ne := h'.thetaTorsion_ne_zero even_two two_ne_zero
   have h0 : ∀ a, c a ≠ 0 := fun a e => h.thetaTorsion_ne_zero even_two two_ne_zero a (by rw [hc, e, zero_smul])

@@ -115,8 +115,8 @@ theorem den {a : ℂ} (u : a ∈ V) (h : IsAlgebraic ℚ a) :
   exact ⟨s, fun K k => Subring.closure_le (t := K.toSubring).2 (Set.insert_subset k (bot_le (a := K.toSubring))) s1, s2.not_lt,
     isIntegral_of_valuation fun O _ => mem_valuation_subring_of_integral3 mulVec_eq_zero_of_det_ne_zero O fun a => b O _ a.2, isIntegral_of_valuation fun O _ => mem_valuation_subring_of_integral3 exists_lower_bound_of_four_places O fun a => b O _ a.2⟩
 
-def smul_up_eq_self : Subfield ℂ := ⨅ σ : {σ // Support2 V σ}, RingHom.eqLocusField σ.1.toRingHom (RingHom.id ℂ)
-theorem mem_fixedField_iff3 {a : ℂ} : a ∈ smul_up_eq_self V ↔ ∀ σ, Support2 V σ → σ a = a := Subfield.mem_iInf.trans Subtype.forall
+def fixedField : Subfield ℂ := ⨅ σ : {σ // Support2 V σ}, RingHom.eqLocusField σ.1.toRingHom (RingHom.id ℂ)
+theorem mem_fixedField_iff3 {a : ℂ} : a ∈ fixedField V ↔ ∀ σ, Support2 V σ → σ a = a := Subfield.mem_iInf.trans Subtype.forall
 def ringOfIntegersEmbedding (K : IntermediateField ℚ ℂ) : 𝓞 K →+* ℂ := (algebraMap K ℂ).comp (algebraMap (𝓞 K) K)
 theorem isIntegral_integerEmbedding (K : IntermediateField ℚ ℂ) (a : 𝓞 K) : IsIntegral ℤ (ringOfIntegersEmbedding K a) := map_isIntegral_int (algebraMap K ℂ) a.2
 theorem integerEmbedding_injective (K : IntermediateField ℚ ℂ) : Injective (ringOfIntegersEmbedding K) := Subtype.val_injective.comp Subtype.val_injective
@@ -131,7 +131,7 @@ include hp hWitness
 theorem span_prime_eq_under (K : IntermediateField ℚ ℂ) : Ideal.span {(p : ℤ)} = ((maximalIdeal V).comap (ringOfIntegersToValuation V K)).under ℤ :=
   (PrincipalIdealRing.isMaximal_of_irreducible (Nat.prime_iff_prime_int.1 hp).irreducible).eq_of_le
     (Ideal.IsPrime.ne_top inferInstance) ((Ideal.span_singleton_le_iff_mem _).2 ((mem_maximalIdeal_iff3 V K).2 (by simpa using hWitness)))
-theorem exists_poly_derivation_extends {a : ℂ} (h : IsAlgebraic ℚ a) (u : V.valuation a < 1) (f : a ∈ smul_up_eq_self V) : a / p ∈ V := by
+theorem exists_poly_derivation_extends {a : ℂ} (h : IsAlgebraic ℚ a) (u : V.valuation a < 1) (f : a ∈ fixedField V) : a / p ∈ V := by
   obtain ⟨s, s1, s2, mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places⟩ := den V ((V.valuation_le_one_iff _).1 u.le) h
   let K := IntermediateField.adjoin ℚ ((minpoly ℚ a).rootSet ℂ)
   have := IntermediateField.adjoin_rootSet_isSplittingField (IsAlgClosed.splits ((minpoly ℚ a).map (algebraMap ℚ ℂ)))
@@ -233,7 +233,7 @@ theorem exists_etale_subring (E : Finset ℂ) (h' : ∀ a ∈ E, IsAlgebraic ℚ
   have : NumberField K := ⟨⟩
   have l' : ∀ a ∈ K, a ∈ Subfield.closure (E : Set ℂ) := fun a u => IntermediateField.adjoin_le_subfield ℚ _
     (Set.range_subset_iff.2 fun r => SubfieldClass.ratCast_mem _ r) Subfield.subset_closure u
-  have l : ∀ a ∈ K, a ∈ smul_up_eq_self V := fun a u => Subfield.closure_le.2 (fun b v => (mem_fixedField_iff3 V).2 (h b v).2) (l' a u)
+  have l : ∀ a ∈ K, a ∈ fixedField V := fun a u => Subfield.closure_le.2 (fun b v => (mem_fixedField_iff3 V).2 (h b v).2) (l' a u)
   have d : ∀ a ∈ K, a ∈ V → ∃ s ∉ (maximalIdeal V).comap (ringOfIntegersToValuation V K), ∃ b, ringOfIntegersEmbedding K b = ringOfIntegersEmbedding K s * a := fun a u v => by
     obtain ⟨s, s1, s2, mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places⟩ := den V v ((IsAlgebraic.of_finite ℚ (⟨a, u⟩ : K)).algHom K.val)
     obtain ⟨s, rfl⟩ := exists_integer_preimage K (s1 K.toSubfield u) mulVec_eq_zero_of_det_ne_zero

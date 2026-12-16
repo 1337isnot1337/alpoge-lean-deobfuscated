@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex NumberField PureShimura2.GeometricPointStabilizers
 open Transfer4 (RulePiece queryKey)
-open E (ComplexSubfield UniformResiduesBelowDepth proj_mul_centralizer_eq_mul_proj)
+open E (ComplexSubfield UniformResiduesBelowDepth toPadicSquareMatrix)
 
 section Counting3
 variable {l : ℕ} [Fact l.Prime] {m : ℕ}
@@ -115,31 +115,31 @@ theorem exists_int_of_padic_norm_le2 (a : ℤ) (t e : ℕ) (h : ‖((((a : ℚ) 
     rw [← Nat.sub_add_cancel hte.le, pow_add, Nat.add_sub_cancel]
     field_simp
 
-theorem padicCast_mul2 (A B : SquareMatrix m ℚ) : (proj_mul_centralizer_eq_mul_proj (A * B) : SquareMatrix m ℚ_[l]) = proj_mul_centralizer_eq_mul_proj A * proj_mul_centralizer_eq_mul_proj B := by
+theorem padicCast_mul2 (A B : SquareMatrix m ℚ) : (toPadicSquareMatrix (A * B) : SquareMatrix m ℚ_[l]) = toPadicSquareMatrix A * toPadicSquareMatrix B := by
   ext i j
-  simp [proj_mul_centralizer_eq_mul_proj, Matrix.mul_apply]
+  simp [toPadicSquareMatrix, Matrix.mul_apply]
 
-theorem padicCast_add (A B : SquareMatrix m ℚ) : (proj_mul_centralizer_eq_mul_proj (A + B) : SquareMatrix m ℚ_[l]) = proj_mul_centralizer_eq_mul_proj A + proj_mul_centralizer_eq_mul_proj B := by
+theorem padicCast_add (A B : SquareMatrix m ℚ) : (toPadicSquareMatrix (A + B) : SquareMatrix m ℚ_[l]) = toPadicSquareMatrix A + toPadicSquareMatrix B := by
   ext i j
-  simp [proj_mul_centralizer_eq_mul_proj]
+  simp [toPadicSquareMatrix]
 
-theorem padicCast_smul2 (q : ℚ) (A : SquareMatrix m ℚ) : (proj_mul_centralizer_eq_mul_proj (q • A) : SquareMatrix m ℚ_[l]) = (q : ℚ_[l]) • proj_mul_centralizer_eq_mul_proj A := by
+theorem padicCast_smul2 (q : ℚ) (A : SquareMatrix m ℚ) : (toPadicSquareMatrix (q • A) : SquareMatrix m ℚ_[l]) = (q : ℚ_[l]) • toPadicSquareMatrix A := by
   ext i j
-  simp [proj_mul_centralizer_eq_mul_proj]
+  simp [toPadicSquareMatrix]
 
-theorem padicCast_pow (A : SquareMatrix m ℚ) (N : ℕ) : (proj_mul_centralizer_eq_mul_proj (A ^ N) : SquareMatrix m ℚ_[l]) = proj_mul_centralizer_eq_mul_proj A ^ N := by
+theorem padicCast_pow (A : SquareMatrix m ℚ) (N : ℕ) : (toPadicSquareMatrix (A ^ N) : SquareMatrix m ℚ_[l]) = toPadicSquareMatrix A ^ N := by
   induction N with
-  | zero => ext i j; simp [proj_mul_centralizer_eq_mul_proj, Matrix.one_apply]; split_ifs <;> simp
+  | zero => ext i j; simp [toPadicSquareMatrix, Matrix.one_apply]; split_ifs <;> simp
   | succ N ih => rw [pow_succ, padicCast_mul2, ih, pow_succ]
 
 theorem padicCast_sum {ι : Type} (s : Finset ι) (f : ι → SquareMatrix m ℚ) :
-    (proj_mul_centralizer_eq_mul_proj (∑ i ∈ s, f i) : SquareMatrix m ℚ_[l]) = ∑ i ∈ s, proj_mul_centralizer_eq_mul_proj (f i) := by
+    (toPadicSquareMatrix (∑ i ∈ s, f i) : SquareMatrix m ℚ_[l]) = ∑ i ∈ s, toPadicSquareMatrix (f i) := by
   ext i j
-  simp [proj_mul_centralizer_eq_mul_proj, Matrix.sum_apply]
+  simp [toPadicSquareMatrix, Matrix.sum_apply]
 
-theorem coeffValLe_one_intMatrix (A : SquareMatrix m ℤ) : EntriesBounded2 1 (proj_mul_centralizer_eq_mul_proj (queryKey A) : SquareMatrix m ℚ_[l]) := by
+theorem coeffValLe_one_intMatrix (A : SquareMatrix m ℤ) : EntriesBounded2 1 (toPadicSquareMatrix (queryKey A) : SquareMatrix m ℚ_[l]) := by
   intro i j
-  simpa [proj_mul_centralizer_eq_mul_proj, queryKey] using Padic.norm_int_le_one (p := l) (A i j)
+  simpa [toPadicSquareMatrix, queryKey] using Padic.norm_int_le_one (p := l) (A i j)
 
 end Counting3
 
@@ -150,11 +150,11 @@ theorem idempotent_endo_is_integral : IdempotentEndoIsIntegral := by
   haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   have hlPos6 : (l : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : l.Prime).ne_zero
   have hlNe2 : (1 : ℝ) < l := by exact_mod_cast (Fact.out : l.Prime).one_lt
-  have hComm2 : ∀ a ∈ proj_mul_centralizer_eq_mul_proj (l := l) '' Set.range ω, ∀ b ∈ proj_mul_centralizer_eq_mul_proj (l := l) '' Set.range ω, Commute a b := by
+  have hComm2 : ∀ a ∈ toPadicSquareMatrix (l := l) '' Set.range ω, ∀ b ∈ toPadicSquareMatrix (l := l) '' Set.range ω, Commute a b := by
     rintro _ ⟨_, ⟨f, rfl⟩, rfl⟩ _ ⟨_, ⟨g, rfl⟩, rfl⟩
     show _ * _ = _ * _
     rw [← padicCast_mul2, ← padicCast_mul2, ← map_mul, ← map_mul, mul_comm]
-  have hcomm : ∀ a ∈ Submodule.span ℚ_[l] (proj_mul_centralizer_eq_mul_proj (l := l) '' Set.range ω), ∀ q ∈ proj_mul_centralizer_eq_mul_proj (l := l) '' Set.range ω,
+  have hcomm : ∀ a ∈ Submodule.span ℚ_[l] (toPadicSquareMatrix (l := l) '' Set.range ω), ∀ q ∈ toPadicSquareMatrix (l := l) '' Set.range ω,
       Commute a q := by
     intro a ha q hq
     induction ha using Submodule.span_induction with
@@ -169,33 +169,33 @@ theorem idempotent_endo_is_integral : IdempotentEndoIsIntegral := by
     obtain ⟨d, hd, hi⟩ := IsAlgebraic.exists_integral_multiple h1
     exact ⟨d, hd, by simpa [zsmul_eq_mul] using hi⟩
   obtain ⟨r, c, g, hsum⟩ := Submodule.mem_span_set'.mp hε
-  have hg : ∀ i, ∃ y : F, (proj_mul_centralizer_eq_mul_proj (ω y) : SquareMatrix m ℚ_[l]) = (g i : SquareMatrix m ℚ_[l]) := by
+  have hg : ∀ i, ∃ y : F, (toPadicSquareMatrix (ω y) : SquareMatrix m ℚ_[l]) = (g i : SquareMatrix m ℚ_[l]) := by
     intro i; obtain ⟨_, ⟨y, rfl⟩, h⟩ := (g i).2; exact ⟨y, h⟩
   choose f hf using hg
   choose d hdNe2 hdi using fun i => hmul (f i)
   let b : Fin r → 𝓞 F := fun i => ⟨(d i : F) * f i, hdi i⟩
   have hbv : ∀ i, ((b i : 𝓞 F) : F) = (d i : F) * f i := fun i => rfl
   let c' : Fin r → ℚ_[l] := fun i => c i / (d i : ℚ_[l])
-  have hIntSmul : ∀ (z : ℤ) (A : SquareMatrix m ℚ), (proj_mul_centralizer_eq_mul_proj ((z : SquareMatrix m ℚ) * A) : SquareMatrix m ℚ_[l]) = (z : ℚ_[l]) • proj_mul_centralizer_eq_mul_proj A := by
+  have hIntSmul : ∀ (z : ℤ) (A : SquareMatrix m ℚ), (toPadicSquareMatrix ((z : SquareMatrix m ℚ) * A) : SquareMatrix m ℚ_[l]) = (z : ℚ_[l]) • toPadicSquareMatrix A := by
     intro z A
     rw [show ((z : SquareMatrix m ℚ) * A) = z • A by rw [zsmul_eq_mul]]
     ext i j
-    simp only [proj_mul_centralizer_eq_mul_proj, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
+    simp only [toPadicSquareMatrix, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
     rw [zsmul_eq_mul]
     push_cast
     ring
-  have hNatSmul : ∀ (z : ℕ) (A : SquareMatrix m ℚ), (proj_mul_centralizer_eq_mul_proj ((z : SquareMatrix m ℚ) * A) : SquareMatrix m ℚ_[l]) = (z : ℚ_[l]) • proj_mul_centralizer_eq_mul_proj A := by
+  have hNatSmul : ∀ (z : ℕ) (A : SquareMatrix m ℚ), (toPadicSquareMatrix ((z : SquareMatrix m ℚ) * A) : SquareMatrix m ℚ_[l]) = (z : ℚ_[l]) • toPadicSquareMatrix A := by
     intro z A
     rw [show ((z : SquareMatrix m ℚ) * A) = z • A by rw [nsmul_eq_mul]]
     ext i j
-    simp only [proj_mul_centralizer_eq_mul_proj, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
+    simp only [toPadicSquareMatrix, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
     rw [nsmul_eq_mul]
     push_cast
     ring
-  have hε' : ε = ∑ i, c' i • (proj_mul_centralizer_eq_mul_proj (ω (b i)) : SquareMatrix m ℚ_[l]) := by
+  have hε' : ε = ∑ i, c' i • (toPadicSquareMatrix (ω (b i)) : SquareMatrix m ℚ_[l]) := by
     rw [← hsum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have h1 : (proj_mul_centralizer_eq_mul_proj (ω ((b i : 𝓞 F) : F)) : SquareMatrix m ℚ_[l]) = (d i : ℚ_[l]) • (g i : SquareMatrix m ℚ_[l]) := by
+    have h1 : (toPadicSquareMatrix (ω ((b i : 𝓞 F) : F)) : SquareMatrix m ℚ_[l]) = (d i : ℚ_[l]) • (g i : SquareMatrix m ℚ_[l]) := by
       rw [hbv, map_mul, map_intCast, hIntSmul, hf i]
     have hd : (d i : ℚ_[l]) ≠ 0 := by exact_mod_cast hdNe2 i
     rw [h1, smul_smul]
@@ -230,8 +230,8 @@ theorem idempotent_endo_is_integral : IdempotentEndoIsIntegral := by
           Finset.single_le_sum (f := fun i => ∑ j, ‖ε i j‖)
             (fun i _ => Finset.sum_nonneg fun j _ => norm_nonneg _) (Finset.mem_univ i)
   have he1 : (1 : ℝ) ≤ (l : ℝ) ^ e := one_le_pow₀ hlNe2.le
-  let Q : SquareMatrix m ℚ_[l] := proj_mul_centralizer_eq_mul_proj (ω x)
-  have hQExpand : Q = ∑ i, ((q i : ℚ) : ℚ_[l]) • (proj_mul_centralizer_eq_mul_proj (ω (b i)) : SquareMatrix m ℚ_[l]) := by
+  let Q : SquareMatrix m ℚ_[l] := toPadicSquareMatrix (ω x)
+  have hQExpand : Q = ∑ i, ((q i : ℚ) : ℚ_[l]) • (toPadicSquareMatrix (ω (b i)) : SquareMatrix m ℚ_[l]) := by
     simp only [Q, x]
     rw [map_sum, padicCast_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -240,7 +240,7 @@ theorem idempotent_endo_is_integral : IdempotentEndoIsIntegral := by
       exact ω.toRatAlgHom.commutes (q i)
     rw [map_mul, hOmegaRat, ← Algebra.smul_def, padicCast_smul2]
   let δ := ε - Q
-  have hDeltaEq4 : δ = ∑ i, (c' i - ((q i : ℚ) : ℚ_[l])) • (proj_mul_centralizer_eq_mul_proj (ω (b i)) : SquareMatrix m ℚ_[l]) := by
+  have hDeltaEq4 : δ = ∑ i, (c' i - ((q i : ℚ) : ℚ_[l])) • (toPadicSquareMatrix (ω (b i)) : SquareMatrix m ℚ_[l]) := by
     simp only [δ]
     rw [hε', hQExpand, ← Finset.sum_sub_distrib]
     simp_rw [sub_smul]
@@ -281,7 +281,7 @@ theorem idempotent_endo_is_integral : IdempotentEndoIsIntegral := by
     have h4 := hPowBound N i j
     simp only [Q] at h4
     rw [← padicCast_pow] at h4
-    have h5 : (proj_mul_centralizer_eq_mul_proj ((ω x) ^ N) : SquareMatrix m ℚ_[l]) i j = ((((ω x) ^ N) i j : ℚ) : ℚ_[l]) := rfl
+    have h5 : (toPadicSquareMatrix ((ω x) ^ N) : SquareMatrix m ℚ_[l]) i j = ((((ω x) ^ N) i j : ℚ) : ℚ_[l]) := rfl
     rw [h5, h2] at h4
     obtain ⟨z, hz⟩ := exists_int_of_padic_norm_le2 (l := l) (A i j) (S * N) e h4
     exact ⟨z, by rw [h2]; exact hz⟩
@@ -317,7 +317,7 @@ theorem idempotent_endo_is_integral : IdempotentEndoIsIntegral := by
   have hA' : ω x = queryKey A := hA
   have hEpsEq : ε = Q + δ := by simp only [δ]; abel
   rw [hEpsEq]
-  have hQEq2 : Q = proj_mul_centralizer_eq_mul_proj (queryKey A) := by simp only [Q]; rw [hA']
+  have hQEq2 : Q = toPadicSquareMatrix (queryKey A) := by simp only [Q]; rw [hA']
   rw [hQEq2]
   exact coeffValLe_add2 (coeffValLe_one_intMatrix A) hDeltaBound
 

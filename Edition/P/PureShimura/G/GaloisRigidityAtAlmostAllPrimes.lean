@@ -22,7 +22,7 @@ theorem exists_poly_relation2 (h : m.CoordinatesIn k x) (f : T.R) : IsAlgebraic 
     fun i => isIntegral_algebraMap (x := (⟨_, h i⟩ : k))
   exact (isIntegral_trans (A := integralClosure k ℂ) _ ((m.isIntegral_over_A_top f).map_of_comp_eq
     (((T.ev x : T.R →+* ℂ).comp (m.A ⊤ ⊤).subtype).codRestrict _ fun b => a b b.2) (T.ev x : T.R →+* ℂ) rfl)).isAlgebraic
-theorem galois_fixes_invariant_ev_almost_all {f : T.R} (h : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ForAlmostAllPrimes fun _ V => ∀ x (σ : ℂ ≃+* ℂ), (∀ a ∈ V, IsAlgebraic ℚ a → V.valuation (σ a - a) < 1) →
+theorem galois_fixes_invariant_ev_almost_all {f : T.R} (h : f ∈ T.fixedPoints m.Γ) : ForAlmostAllPrimes fun _ V => ∀ x (σ : ℂ ≃+* ℂ), (∀ a ∈ V, IsAlgebraic ℚ a → V.valuation (σ a - a) < 1) →
     (∀ i, σ (T.ev x (m.z i)) = T.ev x (m.z i)) → σ (T.ev x f) = T.ev x f := by
   refine mono22 (truncatedStep m (fun V => ⨅ s : {s : T.X × (ℂ ≃+* ℂ) // (∀ a ∈ V, IsAlgebraic ℚ a → V.valuation (s.2 a - a) < 1) ∧
     ∀ i, s.2 (T.ev s.1 (m.z i)) = T.ev s.1 (m.z i)}, (s.1.2.toRingHom.comp (T.ev s.1.1 : T.R →+* ℂ)).eqLocus (T.ev s.1.1))
@@ -37,10 +37,10 @@ theorem galois_statement_of_inputs (hSplitting2 : exists_invariant_sum_detecting
   intro T m E
   obtain ⟨A, l, fx⟩ := m.level_bound fun f : E => f.1
   obtain ⟨G, _, _, _, q, hDefinable, hFormula, -, hEmbedSpec⟩ := l.embedInterval ⊤
-  have up : ∀ {f}, f ∈ T.perm_apply_eq_of_fixes_torsion A → f ∈ m.B ⊤ A := fun h => m.mem_integral_iff.2 ⟨h, m.isIntegral_over_A_top _⟩
+  have up : ∀ {f}, f ∈ T.fixedPoints A → f ∈ m.B ⊤ A := fun h => m.mem_integral_iff.2 ⟨h, m.isIntegral_over_A_top _⟩
   refine mono22 (forAlmostAllPrimes_finite_forall (P := fun (i : E × m.χ) _ V => ∀ x (k : IntermediateField ℚ ℂ) (σ : ℂ ≃+* ℂ), m.CoordinateFamily V x → m.CoordinatesIn k x →
     (∀ a ∈ V, IsAlgebraic k a → V.valuation (σ a - a) < 1) → (∀ i, σ (T.ev x (m.z i)) = T.ev x (m.z i)) →
-    V.valuation (T.ev x (m.degree_le_of_bounded_shear i.2)) = 1 → σ (T.ev x i.1) = T.ev x i.1) fun i => ?_) fun _ V h x k σ a b c d f u =>
+    V.valuation (T.ev x (m.generatorMonomial i.2)) = 1 → σ (T.ev x i.1) = T.ev x i.1) fun i => ?_) fun _ V h x k σ a b c d f u =>
       a.2.elim fun e v => h (⟨f, u⟩, ⟨e, v.1⟩) x k σ a b c d v.2
   obtain ⟨N, n, d, a, b, h1, h2⟩ := hSplitting2 T m A ⟨l.op, l.le, l.norm2⟩ _ i.2.2
   have mu := pow_mem (m.monomial_mem2 (K := ⊤) ⊤ i.2) N
@@ -51,12 +51,12 @@ theorem galois_statement_of_inputs (hSplitting2 : exists_invariant_sum_detecting
   refine mono22 (forAlmostAllPrimes_and (forAlmostAllPrimes_and (forAlmostAllPrimes_finite_forall fun j => galois_fixes_invariant_ev_almost_all (f := (t j).1) fun g u => congrArg Subtype.val ((hEmbedSpec ⟨g, u⟩ _).symm.trans (t1 ..)))
     (galois_fixes_invariant_ev_almost_all (m.mem_invariants_of_mem_A mu))) (forAlmostAllPrimes_finite_forall fun j => forAlmostAllPrimes_and (hScaledIndicator m (a j)) (hScaledIndicator m (b j)))) fun _ V ⟨⟨e1, e2⟩, hSecond⟩ x k σ h r s z v => ?_
   have s' := fun a u (w : IsAlgebraic ℚ a) => s a u (w.tower_top k)
-  have v' : V.valuation (T.ev x (m.degree_le_of_bounded_shear i.2 ^ N)) = 1 := by rw [map_pow, map_pow, v, one_pow]
+  have v' : V.valuation (T.ev x (m.generatorMonomial i.2 ^ N)) = 1 := by rw [map_pow, map_pow, v, one_pow]
   refine sub_eq_zero.1 ((mul_eq_zero.1 (t2 ℂ ((T.ev x : T.R →+* ℂ).comp (Subring.subtype _)) (σ.toRingHom.comp ((T.ev x : T.R →+* ℂ).comp
     (Subring.subtype _))) (fun j => e1 j x σ s' z) (e2 x σ s' z))).resolve_left (mul_ne_zero (fun e => ?_) fun e => ?_))
   · exact zero_ne_one ((map_zero _).symm.trans ((congrArg V.valuation e).symm.trans v'))
   have := V.valuation.map_sum_lt one_ne_zero fun j (_ : j ∈ Finset.univ) => valuation_mul_lt_one_of_lt V (s _ (ev_mem_of_wittFamily h (hSecond j).1) (exists_poly_relation2 r _)) (ev_mem_of_wittFamily h (hSecond j).2)
-  have e' : ∑ j, T.ev x (a j) * T.ev x (b j) = T.ev x (m.degree_le_of_bounded_shear i.2 ^ N) := by simpa using congrArg (T.ev x) (h2 1 (one_mem _))
+  have e' : ∑ j, T.ev x (a j) * T.ev x (b j) = T.ev x (m.generatorMonomial i.2 ^ N) := by simpa using congrArg (T.ev x) (h2 1 (one_mem _))
   simp only [sub_mul, Finset.sum_sub_distrib] at this
   rw [show ∑ j, σ (T.ev x (a j)) * T.ev x (b j) = 0 from e, e', zero_sub, Valuation.map_neg, v'] at this
   exact this.false

@@ -72,7 +72,7 @@ theorem first {κ : Type} [Fintype κ] {u : κ → ℝ → ℝ} {η τ : ℝ} (h
 
 theorem normalized_flow_exit : SegmentOutputBound := by
   refine fun ι _ _ v hWitness => ⟨fun s γ γ' a b hs h h' e hUpper38 => ?_, fun κ _ h f P hh hf hO hs hP => ?_⟩
-  · have c : ∀ γ, shift_invariant_of_le v s γ a b → ContinuousOn γ (Icc a b) := fun γ h t ht => (h t ht).2.continuousAt.continuousWithinAt
+  · have c : ∀ γ, IsIntegralCurve v s γ a b → ContinuousOn γ (Icc a b) := fun γ h t ht => (h t ht).2.continuousAt.continuousWithinAt
     obtain ⟨C, hC⟩ := exists_lipschitz_bound hWitness hs ((isCompact_Icc.image_of_continuousOn (c γ h)).union
       (isCompact_Icc.image_of_continuousOn (c γ' h'))) (by
         rintro _ (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩); exacts [(h t ht).1, (h' t ht).1])
@@ -94,7 +94,7 @@ theorem normalized_flow_exit : SegmentOutputBound := by
       (s := {t | HasDerivAt (h k ∘ γ p) 0 t}) (fun t a => a.hasFDerivAt.hasFDerivWithinAt)
         fun _ _ => by simp))).exists_between (half_lt_self ε0)
   refine ⟨η, (half_pos ε0).trans h2, fun p hp => ?_⟩
-  have tr : ∀ a b, -(3 * B) ≤ a → b ≤ 3 * B → (∀ t ∈ Icc a b, ∀ k, η ≤ h k (γ p t)) → shift_invariant_of_le v (coordWeight v f) (γ p) a b :=
+  have tr : ∀ a b, -(3 * B) ≤ a → b ≤ 3 * B → (∀ t ∈ Icc a b, ∀ k, η ≤ h k (γ p t)) → IsIntegralCurve v (coordWeight v f) (γ p) a b :=
     fun a b ha hb c t ht => ⟨hs _ (sub fun k => h2.le.trans (c t ht k)), (g1 p t (Icc_subset_Icc ha hb ht)).2
       fun k => h2.le.trans (c t ht k)⟩
   have ex : ∀ a b, -(3 * B) ≤ a → b ≤ 3 * B → b - a = 3 * B → ¬ ∀ t ∈ Icc a b, ∀ k, η < h k (γ p t) :=

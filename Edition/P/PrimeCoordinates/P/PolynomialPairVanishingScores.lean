@@ -28,9 +28,9 @@ def pairScore (a : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (f g : 
   ∑ v ∈ N, localPairScore (a v) (b v) (l v) f g - 2 * pairDegree f g
 def diagonalPairScore (a : OnePoint k → ℕ) (N : Finset (OnePoint k)) (f g : k[X]) : ℤ := pairScore a N id id f g
 open Classical in
-def ratio_const_of_sq_eq (x y : k) : OnePoint k := if x = 0 then OnePoint.infty else ((y / x : k) : OnePoint k)
+def projectiveRatio (x y : k) : OnePoint k := if x = 0 then OnePoint.infty else ((y / x : k) : OnePoint k)
 def projectivePairEval (f g : k[X]) (s : OnePoint k) : OnePoint k :=
-  s.elim (ratio_const_of_sq_eq (f.coeff (pairDegree f g)) (g.coeff (pairDegree f g))) fun v => ratio_const_of_sq_eq (f.eval v) (g.eval v)
+  s.elim (projectiveRatio (f.coeff (pairDegree f g)) (g.coeff (pairDegree f g))) fun v => projectiveRatio (f.eval v) (g.eval v)
 def IsMaximizingPair (a : OnePoint k → ℕ) (N : Finset (OnePoint k)) (f g : k[X]) : Prop :=
   IsCoprime f g ∧ ∀ f' g', IsCoprime f' g' → diagonalPairScore a N f' g' ≤ diagonalPairScore a N f g
 end lineFamilyEstimates

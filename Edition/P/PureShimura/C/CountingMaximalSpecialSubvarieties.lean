@@ -24,7 +24,7 @@ section
 variable {A κ : Type} [Fintype κ] {X V W S : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)} {SpecialSet2 : Set A → Prop} {sp : A → Set A}
   {KernelTestBounds : Set A → ℕ → Prop} {ζ : ℂ} {σ : ℂ ≃+* ℂ} {p q : A} (p2 : BinaryPolynomial2) (hStep16 : hErrorNonneg2) (m : ImportedModel X θ 𝒯) (s : Spec X θ SpecialSet2 sp KernelTestBounds ζ)
 include p2 hStep16 m s
-theorem gen {K : Subfield ℂ} (k : Countable K ∧ IsAlgClosed K) (h : SpecialSet2 S) : ∃ p ∈ S, compare_of_coordinate_dependence X θ K p = S ∧ sp p = S := by
+theorem gen {K : Subfield ℂ} (k : Countable K ∧ IsAlgClosed K) (h : SpecialSet2 S) : ∃ p ∈ S, pointClosureOver X θ K p = S ∧ sp p = S := by
   obtain ⟨p, u, l⟩ := (p2 _ _ X θ 𝒯 m).1 S K (s.sub S h).1 (countable_coe_iff.1 k.1)
   have x := (closed_iff2.1 (s.sub S h).1.1).1 u
   have b := ((hStep16 _ _ X θ 𝒯 _ _ _ _ m s).2.1 K k.2 p x).1
@@ -45,18 +45,18 @@ theorem exists_degree_bound_specialization (s2 : BoundedDegreeSpecialization) (k
   exact hZCondition.2 P (Ideal.subset_span ⟨b, (eval_homogeneous_eq_zero_iff (proportional_normalized2 c) a).2 w⟩) k a
 variable (n1 : hNPos4) (tr : HasPairedFlagTransfer) (tensor2 : ModelDimensionFormula)
 include n1 tr tensor2
-theorem special_conj_image_dim_eq (z : σ ζ = ζ) (h : SpecialSet2 S) : SpecialSet2 (commutant_bound_of_pow_sub (GaloisRelated X θ σ) S) ∧ Siegel2.F.dim X (coordForm θ) (commutant_bound_of_pow_sub (GaloisRelated X θ σ) S) = Siegel2.F.dim X (coordForm θ) S := by
+theorem special_conj_image_dim_eq (z : σ ζ = ζ) (h : SpecialSet2 S) : SpecialSet2 (relImage (GaloisRelated X θ σ) S) ∧ Siegel2.F.dim X (coordForm θ) (relImage (GaloisRelated X θ σ) S) = Siegel2.F.dim X (coordForm θ) S := by
   obtain ⟨p, u, e1, e2⟩ := gen p2 hStep16 m s countable_and_isAlgClosed h
   obtain ⟨q, c, d⟩ := s.is_galois_of_algebraic_alg_closed σ z p ((closed_iff2.1 (s.sub S h).1.1).1 u)
   obtain ⟨-, -, -, t1, t2⟩ := (tr _ _ _ _ ((hStep16 _ _ X θ 𝒯 _ _ _ _ m s).2.2 σ z).1).2 S (s.sub S h).1.1
-  have hImageDimEq : Siegel2.F.dim X (coordForm θ) (commutant_bound_of_pow_sub (GaloisRelated X θ σ) S) = Siegel2.F.dim X (coordForm θ) S := congrArg sSup t2
+  have hImageDimEq : Siegel2.F.dim X (coordForm θ) (relImage (GaloisRelated X θ σ) S) = Siegel2.F.dim X (coordForm θ) S := congrArg sSup t2
   have w := (s.least q c.2.1).1.1
   refine ⟨(eq_of_subset_dim_le2 n1 (tensor2 _ _ X θ 𝒯 m).1 (t1 (s.sub S h).1) (s.sub _ w).1 ?_ (by rw [d, e2, hImageDimEq])).symm ▸ w, hImageDimEq⟩
   rintro y ⟨x, a, b⟩
   exact ((hStep16 _ _ X θ 𝒯 _ _ _ _ m s).2.1 AlgNumbers countable_and_isAlgClosed.2 q c.2.1).1 (mem_algClosure_of_gradedTranslation c b (e1.ge a))
 theorem maximal_of_translation_fixing_field {K : Set ℂ} (v : Siegel2.F.Closed2 X (formsOver θ K) V) (z : ζ ∈ K) (k : ∀ y ∈ K, σ y = y) (c : GaloisRelated X θ σ p q)
     (h : MaximalSpecial SpecialSet2 V (sp p)) : MaximalSpecial SpecialSet2 V (sp q) := by
-  have hImageSubsetV : ∀ {σ : ℂ ≃+* ℂ}, (∀ y ∈ K, σ y = y) → ∀ T ⊆ V, commutant_bound_of_pow_sub (GaloisRelated X θ σ) T ⊆ V := fun {σ} k T l y ⟨x, a, b⟩ =>
+  have hImageSubsetV : ∀ {σ : ℂ ≃+* ℂ}, (∀ y ∈ K, σ y = y) → ∀ T ⊆ V, relImage (GaloisRelated X θ σ) T ⊆ V := fun {σ} k T l y ⟨x, a, b⟩ =>
     (((((hStep16 _ _ X θ 𝒯 _ _ _ _ m s).2.2 σ (k ζ z)).2 x y b).2 K k).2 V v).1.1 (l a)
   have k' : ∀ y ∈ K, σ.symm y = y := fun y a => σ.symm_apply_eq.2 (k y a).symm
   obtain ⟨hFirstConclusion, hSecondConclusion⟩ := special_conj_image_dim_eq p2 hStep16 m s n1 tr tensor2 (k ζ z) h.1.1
@@ -126,7 +126,7 @@ theorem maximal_finiteness_of_inputs (idealUnit : domainAutomorphismProperties) 
   obtain ⟨j, hj⟩ := (((BinaryPolynomial2 p x).2 c₀ hc).2 (Siegel2.F.dim X (coordForm θ) S)).1 (by rw [e1])
   obtain ⟨σ, σ1, σ2⟩ := (a2 K hKCountableAlgClosed.1).1 _ (embed2 θ c₀ p ∘ j) (t _) hj (ht _)
   obtain ⟨q, hQSpec, -⟩ := s.is_galois_of_algebraic_alg_closed σ (σ1 ζ (hBaseSubsetK z0)) p x
-  have lq : compare_of_coordinate_dependence X θ K q = S := (((hErrorNonneg2.2.2 σ (σ1 ζ (hBaseSubsetK z0))).2 p q hQSpec).2 K σ1).1.trans e1
+  have lq : pointClosureOver X θ K q = S := (((hErrorNonneg2.2.2 σ (σ1 ζ (hBaseSubsetK z0))).2 p q hQSpec).2 K σ1).1.trans e1
   obtain ⟨-, x', b, hFactorNeZero, hThetaEqMul⟩ := hQSpec
   have hc' : θ q c₀ ≠ 0 := by rw [hThetaEqMul]; exact mul_ne_zero hFactorNeZero ((map_ne_zero σ).2 hc)
   have hCompJEq : embed2 θ c₀ q ∘ j = t _ := funext fun i => by

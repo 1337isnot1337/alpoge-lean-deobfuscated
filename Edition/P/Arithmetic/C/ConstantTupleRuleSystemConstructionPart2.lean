@@ -70,7 +70,7 @@ variable {κ}
 variable (κ)
 def stageConstraint (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) := .atom (.t (.inr (.inl i)) (stageSlots2 κ i) (errorThreshold2 k s))
 open Classical in
-def product_le_sections (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) :=
+def stageTupleConstraintJoin (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) :=
   .joinExpressions (.atom (.t (.inr (.inr (i, fun _ => 0))) (stageSlots2 κ i) (2 * errorThreshold2 k s)))
     ((Finset.univ : Finset (ι → Fin (vertexInputBound ι n s k + 1))).toList.map fun g =>
       .atom (.t (.inr (.inr (i, g))) (stageSlots2 κ i) (2 * errorThreshold2 k s)))
@@ -88,7 +88,7 @@ def stageRule2 (x : RuleParameters ι φ s k) (i : Fin s) (Pre : LatticeExpressi
   ω := stageWeight3 κ x i
   γ := adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)
   pl := ((Finset.univ : Finset φ).toList.filter fun f => x.2.2.2 i f).map fun f =>
-    { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P := Pre ⊓ product_le_sections κ n i ⊓ baseConstraint κ n }
+    { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P := Pre ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n }
 
 def stageExpression2 (x : RuleParameters ι φ s k) : ℕ → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))
   | 0 => baseConstraint κ n

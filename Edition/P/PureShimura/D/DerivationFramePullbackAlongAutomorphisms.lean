@@ -13,30 +13,30 @@ noncomputable section
 namespace PureShimura2.matrixSubring2.P
 open Matrix Finset Complex Filter Topology PureShimura2.L
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 open MatrixGroup (AlgNumbers)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {n : ℕ} (c : FiniteCoords μ n) {y : Vec2 D.n ℝ} {α : SquareMatrix D.n ℚ} {π : μ.M ≃ₐ[ℂ] μ.M}
 
-theorem map_ofReal_realMatrix (α : SquareMatrix D.n ℚ) : (realMatrix α).map ofReal = criterion_of_coordinate_denominators α := Matrix.ext fun _ _ => ofReal_ratCast _
+theorem map_ofReal_realMatrix (α : SquareMatrix D.n ℚ) : (realMatrix α).map ofReal = ratMatrixToComplex α := Matrix.ext fun _ _ => ofReal_ratCast _
 theorem hZero5 (h : D.EquivariantBasisChanges D α) : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D (realMatrix α) :=
   ⟨⟨(isUnit_iff_isUnit_det _).1 (mulVec_injective_iff_isUnit.1 (basis_change_bijective_surjective h).1.1), realMatrix_mul_ad_eq_ad_mul h.2.2⟩, h.2.2.2⟩
-theorem isAutomorphism_ratCast_of_admissible (h : D.EquivariantBasisChanges D α) : N.isAutomorphismMatrix D (criterion_of_coordinate_denominators α) := map_ofReal_realMatrix α ▸ LinearGroup.Ab.automorphism_map_of_real (hZero5 h).1
+theorem isAutomorphism_ratCast_of_admissible (h : D.EquivariantBasisChanges D α) : N.isAutomorphismMatrix D (ratMatrixToComplex α) := map_ofReal_realMatrix α ▸ LinearGroup.Ab.automorphism_map_of_real (hZero5 h).1
 def conjDerivation3 (π : μ.M ≃ₐ[ℂ] μ.M) (d : Derivation ℂ μ.M μ.M) : Derivation ℂ μ.M μ.M :=
   .mk' (π.toLinearMap ∘ₗ d.toLinearMap ∘ₗ π.symm.toLinearMap) fun a b => by simp
 theorem conjDerivation_apply2 (d : Derivation ℂ μ.M μ.M) (a : μ.M) : conjDerivation3 π d (π a) = π (d a) := congrArg (fun z => π (d z)) (π.symm_apply_apply a)
-def pull (u : IsUnit (criterion_of_coordinate_denominators α).det) (p : μ.IsPullback2 α π) : FiniteCoords μ n where
+def pull (u : IsUnit (ratMatrixToComplex α).det) (p : μ.IsPullback2 α π) : FiniteCoords μ n where
   t b := π (c.t b)
   δ b := conjDerivation3 π (c.δ b)
   dt i j := by rw [conjDerivation_apply2, c.dt]; split_ifs <;> simp
   ch x := π.surjective.forall.2 fun a => by simp only [(p _).1, conjDerivation_apply2, c.ch _ a, map_sum, map_mul]
   sp b := by
-    have e : ∀ a, conjDerivation3 π (c.δ b) a = ∑ q, π (c.δ b (μ.v q)) * μ.ξ ((criterion_of_coordinate_denominators α)⁻¹ *ᵥ K.Bᵀ q) a := π.surjective.forall.2 fun a => by
+    have e : ∀ a, conjDerivation3 π (c.δ b) a = ∑ q, π (c.δ b (μ.v q)) * μ.ξ ((ratMatrixToComplex α)⁻¹ *ᵥ K.Bᵀ q) a := π.surjective.forall.2 fun a => by
       simp only [conjDerivation_apply2, (p _).1, mulVec_mulVec, mul_nonsing_inv _ u, one_mulVec, c.sp b a, map_sum, map_mul]
     intro a
-    simp only [e, fun q => μ.ch ((criterion_of_coordinate_denominators α)⁻¹ *ᵥ K.Bᵀ q) a, mul_sum, sum_mul, mul_assoc]
+    simp only [e, fun q => μ.ch ((ratMatrixToComplex α)⁻¹ *ᵥ K.Bᵀ q) a, mul_sum, sum_mul, mul_assoc]
     exact sum_comm
-theorem pull_row_eq (u : IsUnit (criterion_of_coordinate_denominators α).det) (p : μ.IsPullback2 α π) (w : List (Fin n)) (b : Fin n) :
-    (pull c u p).row w b = (π ∘ c.row w b) ᵥ* (criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) := funext fun k => by
+theorem pull_row_eq (u : IsUnit (ratMatrixToComplex α).det) (p : μ.IsPullback2 α π) (w : List (Fin n)) (b : Fin n) :
+    (pull c u p).row w b = (π ∘ c.row w b) ᵥ* (ratMatrixToComplex α).map (algebraMap ℂ μ.M) := funext fun k => by
   have e : ∀ a, w.foldr ((pull c u p).δ · ·) (π a) = π (w.foldr (c.δ · ·) a) := fun a => by
     induction w with
     | nil => rfl
@@ -44,7 +44,7 @@ theorem pull_row_eq (u : IsUnit (criterion_of_coordinate_denominators α).det) (
   refine (congrArg (w.foldr ((pull c u p).δ · ·)) ((p _).1 _)).trans ((e _).trans ?_)
   rw [← row_dotProduct, mulVec_single_one, dotProduct, map_sum]
   exact sum_congr rfl fun i _ => by simp
-theorem pull_regular_of_regular (u : IsUnit (criterion_of_coordinate_denominators α).det) (p : μ.IsPullback2 α π) (hy : y ∈ D.X) (r : c.weightedSimplex (realMatrix α *ᵥ y)) : (pull c u p).weightedSimplex y :=
+theorem pull_regular_of_regular (u : IsUnit (ratMatrixToComplex α).det) (p : μ.IsPullback2 α π) (hy : y ∈ D.X) (r : c.weightedSimplex (realMatrix α *ᵥ y)) : (pull c u p).weightedSimplex y :=
   ⟨hy, fun b => ⟨((p _).2 y hy).1.2 (r.2 b).1, π.surjective.forall.2 fun a m =>
     (congrArg (· ∈ _) (conjDerivation_apply2 _ a)).mpr (((p _).2 y hy).1.2 ((r.2 b).2 a (((p _).2 y hy).1.1 m)))⟩⟩
 theorem det_mem_subring4 {F : Type} [CommRing F] (B : Subring F) {J : SquareMatrix n F} (h : ∀ i j, J i j ∈ B) : J.det ∈ B := by
@@ -115,17 +115,17 @@ theorem localStatement_of (cn : EffectiveBoundStatement) (aevalTower_aeval_scale
       rintro _ ⟨α, ⟨-, -, ⟨a, -⟩, f, -⟩, rfl⟩
       obtain ⟨π, p, m⟩ := hπ α a f
       have u := isAutomorphism_ratCast_of_admissible a
-      have t : criterion_of_coordinate_denominators α * Ξ = Ξ * T (realMatrix α) := by
+      have t : ratMatrixToComplex α * Ξ = Ξ * T (realMatrix α) := by
         rw [← Matrix.mul_assoc Ξ, e1, ← Matrix.mul_assoc, ← f, ← LinearGroup.Ab.automorphism_comm_projection (hZero5 a).1, ← e1, map_ofReal_realMatrix, Matrix.mul_assoc,
           Matrix.mul_assoc, e0, Matrix.mul_one]
       have st : S (realMatrix α) * T (realMatrix α) = 1 := by
-        rw [Matrix.mul_assoc, Matrix.mul_assoc, ← t, ← Matrix.mul_assoc _ (criterion_of_coordinate_denominators α), map_ofReal_realMatrix, mul_assoc,
+        rw [Matrix.mul_assoc, Matrix.mul_assoc, ← t, ← Matrix.mul_assoc _ (ratMatrixToComplex α), map_ofReal_realMatrix, mul_assoc,
           harm.killingMatrix2 u.2 (mul_nonsing_inv _ u.1), nonsing_inv_mul _ EntrywiseAnalyticAt.P.isUnit_killingMatrix_det, Matrix.one_mul, e0]
       have r' := pull_regular_of_regular c u.1 p hy (f.symm ▸ r)
       have v : ∀ w b, (μ.val y ∘ (pull c u.1 p).row w b) ᵥ* Ξ = (R w * Ξ * T (realMatrix α)) b := fun w b => by
         rw [Matrix.mul_assoc, ← t, ← Matrix.mul_assoc, pull_row_eq, hR]
         refine congrArg (· ᵥ* Ξ) (funext fun k => (consistentBlockSum.sum2 hy (fun i => consistentBlockSum.mul hy (a := π (c.row w b i))
-          (z := μ.val y (c.row w b i)) ?_ (consistentBlockSum.const hy (criterion_of_coordinate_denominators α i k))) univ).2)
+          (z := μ.val y (c.row w b i)) ?_ (consistentBlockSum.const hy (ratMatrixToComplex α i k))) univ).2)
         have := ((p _).2 y hy).1.2 (f.symm ▸ row_mem2 r w b i)
         exact ⟨this, (((p _).2 y hy).2 this).trans (congrArg (μ.val · _) f)⟩
       replace m : ∀ b, (pull c u.1 p).t b ∈ B := m

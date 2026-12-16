@@ -83,7 +83,7 @@ theorem exists_iterated_contraction {w d x y z : Vec2 n ℚ} {c : ℚ} (hAlphaW 
     inv_smul_smul₀ (two_ne_zero' ℚ)]
 omit e in
 theorem exists_translate_with_graph_difference (hyPolar : MixedShimura2.Special2.depth4 𝔲) {T : CoordinateFamily (g + r)} (h : T ∈ MixedShimura2.siegelBlockMatrices g r) {A} (u : A ∈ MixedShimura2.modular_uniform_below_budget g 𝔲) :
-    ∃ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T, ∃ φ : ℂ →ₗ[ℚ] ℚ, (MixedShimura2.inducedMap Z - MixedShimura2.inducedMap T).map φ = A := by
+    ∃ Z ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T, ∃ φ : ℂ →ₗ[ℚ] ℚ, (MixedShimura2.inducedMap Z - MixedShimura2.inducedMap T).map φ = A := by
   have M := a.l.hML2 g r
   obtain ⟨S, s, rfl⟩ := (M.2.2.1 𝔲 A).1 u
   obtain ⟨hZProp3, hSpec50, hOptimalRelation, hOptimalSpec, -⟩ := (a.l.hSymmetricInput g r).2.1 _ h.2 (MixedShimura2.lowerUnit T) (MixedShimura2.hSignSq T + hqMem3 ℂ S)
@@ -197,7 +197,7 @@ theorem eq_of_comp_equiv_symm_eq {𝔥} {G₂ : RationalSubspace E₂.n} (s : Is
   have h0 : H e P *ᵥ y = 0 := (combined_map_mulVec_eq_zero_iff e (R := ℚ)).2 ⟨B.sum_single_mul_eq.1 (by rw [ratCastMatrix_rat, p, z, project_block_matrix a, map_zero]), alpha_eq_zero_of_positive_grade2 e (k := 1) (D.low b)⟩
   have k := (sigma_mem_and_period_identities e a p m).1.1
   have l := (sigma_mem_and_period_identities e a p m').1.1
-  have o : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T := fun T u => ⟨u, by rw [sub_self]; exact zero_mem _⟩
+  have o : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T := fun T u => ⟨u, by rw [sub_self]; exact zero_mem _⟩
   obtain ⟨Z, hZProp3, φ, hSpec50⟩ := exists_translate_with_graph_difference a e.hyPolar.1 k c
   obtain ⟨Z', hZAuxCondition, φ', hPhiAuxSpec⟩ := exists_translate_with_graph_difference a e.hyPolar.1 l c
   have s1 := s _ _ h.1 _ hZProp3 _ (o _ l)

@@ -16,7 +16,7 @@ open Matrix Complex PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGro
 open PureShimura2.L (hgZero2 cast_integral_matrix_mul cast_integral_matrix_inv_products)
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex SubFamily IsInfinitesimallySymplectic intToRat toR)
 open Siegel2.hMulBound6 (rat_matrix_mul rat_matrix_one)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget group_compatibility_of_lifts matrixBlock e3 IsPowerProductForm ReducedFourVertexData IsParabolicInfinitesimal LieBlockAlgebraStatement JacobiGroupLiftStatement ComplexStructureEquivariance low FixesLowVectors lowerRightBlock2 castBlock siegelBlockMatrices toC)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget jacobiBlockMatrix matrixBlock e3 IsPowerProductForm ReducedFourVertexData IsParabolicInfinitesimal LieBlockAlgebraStatement JacobiGroupLiftStatement ComplexStructureEquivariance low FixesLowVectors lowerRightBlock2 castBlock siegelBlockMatrices toC)
 variable {n g r : ℕ}
 
 def HasIntegralEntries {ι κ : Type} (A : Matrix ι κ ℚ) : Prop := ∀ i j, A i j ∈ (Int.castRingHom ℚ).range
@@ -86,7 +86,7 @@ theorem conj (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.Gram
   obtain rfl : S = (2 : ℚ) • pS B := by simpa [lowerRightBlock2, symm_block_of_blockMatrix] using congrArg pS (e.symm.trans eB)
   have hBEntries : HasIntegralEntries (vectorBlockProjection B) := fun _ _ => hBSpec _ _
   have hDoubleBEntries := hBEntries.smul (c := 2) ⟨2, rfl⟩
-  obtain ⟨β, eβ⟩ := integral_iff_exists_int_matrix.1 (show HasIntegralEntries (group_compatibility_of_lifts γ ((2 : ℚ) • vectorBlockProjection B) ((2 : ℚ)⁻¹ • (2 : ℚ) • pS B)) from
+  obtain ⟨β, eβ⟩ := integral_iff_exists_int_matrix.1 (show HasIntegralEntries (jacobiBlockMatrix γ ((2 : ℚ) • vectorBlockProjection B) ((2 : ℚ)⁻¹ • (2 : ℚ) • pS B)) from
     integral_block_assembly hGammaEntries hDoubleBEntries ((hDoubleBEntries.translateWitt.mul J_mem2).mul hGammaEntries).neg2 (by
       rw [Matrix.mul_smul, inv_smul_smul₀ two_ne_zero, inv_smul_smul₀ two_ne_zero]
       exact fun i j => sub_mem (hBSpec _ _) ((hDoubleBEntries.translateWitt.mul J_mem2).mul hBEntries i j)) one_integral one_integral)

@@ -109,8 +109,8 @@ theorem FiniteCoords.lift (H : FiniteCoords) (N : ℕ) {δ : SubFamily (g + r)} 
   obtain ⟨j, rfl⟩ := (e3 g r).surjective j
   have a : ((γ.1 (e3 g r i) (e3 g r j) : ℤ) : ℚ) = _ := congrFun (congrFun e.eq _) _
   have b' : ((δ.1 (e3 g r i) (e3 g r j) : ℤ) : ℚ) = _ := congrFun (congrFun d.eq _) _
-  rw [group_compatibility_of_lifts, central_correction_smul, intCastVec_natSmul, transpose_smul, Matrix.smul_mul, Matrix.smul_mul] at a
-  rw [group_compatibility_of_lifts] at b'
+  rw [jacobiBlockMatrix, central_correction_smul, intCastVec_natSmul, transpose_smul, Matrix.smul_mul, Matrix.smul_mul] at a
+  rw [jacobiBlockMatrix] at b'
   simp only [matrixBlock, reindex_apply, submatrix_apply, Equiv.symm_apply_apply] at a b'
   have k : ∀ n : ℤ, ((γ.1 (e3 g r i) (e3 g r j) : ℤ) : ℚ) = (if i = j then 1 else 0) + N * n →
       (N : ℤ) ∣ (γ.1 - 1) (e3 g r i) (e3 g r j) := fun n hn => ⟨n, Int.cast_injective (α := ℚ) (by
@@ -195,9 +195,9 @@ theorem fiber_bound_of_surj (hM : 0 < M) (w : SymplecticIndex g → ℤ) (x : La
   simp only [logDeriv2, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add, dotProduct_sub, add_dotProduct, sub_dotProduct]
   push_cast; ring
 theorem tailWitt_segment_pairing (o : UpperIndex r) (β v : IsPowerProductForm g r ℝ) : traceCharacter (segmentProfile o) (local_rules ((2 : ℝ)⁻¹ • scaledBoxBudget β v)) =
-    ex (-(logDeriv2 (β *ᵥ fun j => mul_vec_eq_of_cm_fixed_torsion o j) (v *ᵥ fun j => mul_vec_eq_of_cm_fixed_torsion o j) : ℂ) / 2) := by
-  have a : ∀ A : ReducedFourVertexData r ℝ, (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ local_rules A *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) =
-      ((fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℝ)) ⬝ᵥ A *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℝ)) : ℝ) := fun A => by
+    ex (-(logDeriv2 (β *ᵥ fun j => pairIndicator o j) (v *ᵥ fun j => pairIndicator o j) : ℂ) / 2) := by
+  have a : ∀ A : ReducedFourVertexData r ℝ, (fun j => (pairIndicator o j : ℂ)) ⬝ᵥ local_rules A *ᵥ (fun j => (pairIndicator o j : ℂ)) =
+      ((fun j => (pairIndicator o j : ℝ)) ⬝ᵥ A *ᵥ (fun j => (pairIndicator o j : ℝ)) : ℝ) := fun A => by
     simp [local_rules, dotProduct, Matrix.mulVec]
   have b : ∀ (p q : IsPowerProductForm g r ℝ) (m : Fin r → ℝ), m ⬝ᵥ (qᵀ * J (Fin g) ℝ * p) *ᵥ m = logDeriv2 (q *ᵥ m) (p *ᵥ m) := fun p q m => by
     rw [logDeriv2, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]

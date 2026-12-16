@@ -60,11 +60,11 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
   clear hBSpec hParamLe2 hBoundSpec
   have hBound65 := ht_nonneg y
   have t0 : 0 ≤ ht y / A := by positivity
-  have emp : T' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) → LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧
-      (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ (T' ∉ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ (2 * e)) :=
+  have emp : T' ∈ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) → LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧
+      (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ (T' ∉ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ (2 * e)) :=
     fun h => local_weight_of_never (by positivity) fun O ⟨_, p, q⟩ => q.elim (· h) fun ⟨χ, x, _, t⟩ =>
-      p.2 ⟨χ, x, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [mul_le_shifted_ack_pow], t⟩
-  by_cases eq : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)
+      p.2 ⟨χ, x, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [pairIndicatorQuadraticValue], t⟩
+  by_cases eq : coordinateRatio (MixedShimura2.co M T') = coordinateRatio (MixedShimura2.co M T)
   · obtain ⟨x, hx⟩ := (blockSumEmbedding.off T hy.1).2 none
     obtain ⟨γ, g1, g2⟩ := blockSumEmbedding.sep T hy.1 T' hy'.1 (proportional_of_coordinate_ratios_eq (fun z => hx (congrFun z _)) eq)
     exact ⟨.inr (g2 ▸ diag 𝔲 γ _ (fixes_low_of_mem_level_group l g1) (by linarith) T hy.1), .inl (emp ⟨γ, g1, T, mem_own_lie_domain _ hy.1, g2⟩)⟩
@@ -151,7 +151,7 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
       rwa [← e] at this
     · simp only [hYProp6, hYzEq]
       exact (hσ' _ (u x).2 (s x ▸ (u' x).2)).trans (s x)
-  have main : LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O)
+  have main : LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O)
       (ht y / A + A ^ (2 * e)) := by
     refine valuation_bound_mono2 ((wt k).1 _ Finset.univ (fun o : Option _ => o.elim (fun O => O.valuation (M : ℂ) < 1) (hSizeBound8 y y'))
       (fun o => o.elim (Real.log M) fun _ => (m * (q + 6) : ℕ) * (ht y + 1) / P + P ^ c) _ ?_ fun O _ h => ?_)
@@ -239,7 +239,7 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
     obtain ⟨z, hz⟩ : ∃ z, y ((none, c₁), none, c₀) = z := ⟨_, rfl⟩
     simp only [hz] at z0
     have intToComplex : (z : ℂ) ≠ 0 := fun e => z0 (Subtype.ext e)
-    have d : MixedShimura2.co M T (none, c₀) ≠ 0 := fun e => intToComplex (by rw [← hz, hy.2.2, mem_roots_map_of_eval_eq_zero, e, div_zero])
+    have d : MixedShimura2.co M T (none, c₀) ≠ 0 := fun e => intToComplex (by rw [← hz, hy.2.2, coordinateRatio, e, div_zero])
     have hS : (log z * N₀ / (Real.pi * Complex.I)) • (1 : CoordinateFamily r) ∈ baseChangeSubmodule ℂ (symmetricSpan r) := Submodule.smul_mem _ _
       (Submodule.subset_span ⟨1, Submodule.subset_span isSymm_one, Matrix.map_one _ Rat.cast_zero Rat.cast_one⟩)
     have sh := co_add_grid_corner l hMBound M span_closed_under_operations hy.1 hS
@@ -257,8 +257,8 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
       congr 2; push_cast; field_simp
     have d₁ : MixedShimura2.co M T₁ (none, c₀) = MixedShimura2.co M T (none, c₀) := by rw [sh, n0]; simp
     have p₁ : specializationData4 M T₁ k fun i => y i * z ^ (N₀ * rootVal i.1.1) / z ^ (N₀ * rootVal i.2.1) := ⟨w₁.1, hy.2.1, fun i => by
-      rw [mem_roots_map_of_eval_eq_zero, sh, sh, ← div_mul_div_comm, ← mul_div_assoc]
-      simp [hy.2.2, mem_roots_map_of_eval_eq_zero]⟩
+      rw [coordinateRatio, sh, sh, ← div_mul_div_comm, ← mul_div_assoc]
+      simp [hy.2.2, coordinateRatio]⟩
     obtain ⟨u, hu⟩ : ∃ u : PreservesUpper g r M → k, ∀ x, y (x, none, c₀) * z ^ (N₀ * rootVal x.1) = u x := ⟨_, fun _ => rfl⟩
     have hUEqZ : u (none, c₁) = z := by rw [← hu, hz, n0]; simp
     have u0 : ∀ x, u x = 0 ↔ y (x, none, c₀) = 0 := fun x => by rw [← hu, mul_eq_zero, or_iff_left (pow_ne_zero _ z0)]
@@ -266,7 +266,7 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
       ((hy.2.2 (x, none, c₀)).symm.trans (by rw [(u0 x).1 e]; rfl))
     have hEval35 : ∀ x, (u x : ℂ) = F.embed2 (MixedShimura2.co M) (none, c₀) T₁ x := fun x => by
       rw [F.embed2, d₁, sh, mul_div_right_comm, ← hu]
-      simp [hy.2.2, mem_roots_map_of_eval_eq_zero]
+      simp [hy.2.2, coordinateRatio]
     have bu : ∀ x, DegreeAndLogHeightBound H (u x) (1 + N₀ * r) := fun x => hu x ▸ ((hb _).mul ((hz ▸ hb _ : DegreeAndLogHeightBound H z 1).pow _)).mono
       (by rw [mul_one]; exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (n1 _).2.1) 1)
     have hHeightBound : ∀ x, DegreeAndLogHeightBound H (u x) W := fun x => (bu x).mono (hW ▸ Nat.le_mul_of_pos_left _ (by omega))

@@ -24,7 +24,7 @@ private theorem exists_hermitian_pair_consistency (h : GaloisUniformization Ω j
       H.IsHermitian ∧ (∀ a b, B a b = (hermitianForm H (remaining_condition Ω a) (remaining_condition Ω b)).im) ∧ Continuous u ∧
       (∀ l, j l = 0 → ∀ a, u (a + l) =
         Complex.exp (Real.pi * (hermitianForm H (remaining_condition Ω a) (remaining_condition Ω l) + hermitianForm H (remaining_condition Ω l) (remaining_condition Ω l) / 2)) • u a) ∧
-      (∀ a a', φ ⟨σ, smul_up_eq_self hσ⟩ (j a) = j a' → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • u a') ∧ ThetaCompatible j φ B σ := by
+      (∀ a a', φ ⟨σ, smul_up_eq_self hσ⟩ (j a) = j a' → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • u a') ∧ ThetaCompatible j φ B σ := by
   classical
   obtain ⟨P, hP⟩ := h.sg.exists_differential_equiv_rat
   obtain ⟨m, m0, hm⟩ := h.ker.2
@@ -85,7 +85,7 @@ private theorem exists_hermitian_pair_consistency (h : GaloisUniformization Ω j
 
 private theorem pair_consistency_of_continuous (h : GaloisUniformization Ω j φ) (hσ : ∀ z ∈ K, σ (e z) = e z) {w : V (Fin g) → LayeredIndex (Fin g) 4 → ℂ}
     (hw : Continuous w) (period : ∀ l, j l = 0 → ∀ a, w (a + 4 • l) = ex (16 * sym a (4 • l)) • w a)
-    (k : ∀ a a', φ ⟨σ, smul_up_eq_self hσ⟩ (j a) = j a' → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω (4 • a) b)) = c • w (4 • a')) :
+    (k : ∀ a a', φ ⟨σ, smul_up_eq_self hσ⟩ (j a) = j a' → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω (4 • a) b)) = c • w (4 • a')) :
     ThetaCompatible j φ (hbStep g) σ := by
   obtain ⟨H, B, u, hHerm2, hB, hu, q₁, q₂, pair⟩ := exists_hermitian_pair_consistency h hσ
   obtain ⟨P, hP⟩ := h.sg.exists_differential_equiv_rat
@@ -96,7 +96,7 @@ private theorem pair_consistency_of_continuous (h : GaloisUniformization Ω j φ
     obtain ⟨c, hc⟩ := k a a' ha
     obtain ⟨d, hd⟩ := q₂ (4 • a) (4 • a') (by rw [map_nsmul, map_nsmul, map_nsmul, ha])
     generalize 4 • a = a at hc hd
-    have ne : (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) ≠ 0 := fun z =>
+    have ne : (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) ≠ 0 := fun z =>
       h.sg.thetaTorsion_ne_zero (by decide) four_ne_zero a (funext fun b => by simpa using congrFun z b)
     have d₀ := left_ne_zero_of_smul (hd ▸ ne)
     exact ⟨right_ne_zero_of_smul (hc ▸ ne), d⁻¹ * c, mul_ne_zero (inv_ne_zero d₀) (left_ne_zero_of_smul (hc ▸ ne)),
@@ -163,7 +163,7 @@ theorem UniformizationData.IsAdapted5.law_preserves_form (h : F.IsAdapted5 Y) {N
     fun a a' ha => by
       obtain ⟨c, hc⟩ := Y.conjugate ⟨σ, Jacobian2.J.GaloisTorsion.smul_up_eq_self fix⟩ a a' (.trans (CoordinateFamily.ext ((mor _ _).trans (hPhiSpec _ _).symm)) ha)
       refine ⟨c, funext fun b => ?_⟩
-      rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, hL, Nat.cast_smul_eq_nsmul, smul_smul, smul_smul, dotProduct, map_sum, Pi.smul_apply, smul_eq_mul,
+      rw [Transcendence.K.scaledTranslatedThetaChar, hL, Nat.cast_smul_eq_nsmul, smul_smul, smul_smul, dotProduct, map_sum, Pi.smul_apply, smul_eq_mul,
         Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by
         rw [map_mul, mul_left_comm]

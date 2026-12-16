@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.AuxiliaryBounds
 open Matrix Finset NumberField
 open E (ComplexSubfield)
-open GeometricPointStabilizers (centralizerSet wt smul_up_eq_self)
+open GeometricPointStabilizers (centralizerSet wt integerAdjointEigenspaceSum)
 open hEAux7 (Condition Place2)
 variable {n : ℕ} {L : LieLattice2 n} {e g ω : SquareMatrix n ℂ} {𝔰 : centralizerSet n ℂ} {h x y : Vec2 n ℂ} {S : Finset ℤ} {π : ℤ → SquareMatrix n ℂ} {f f' : ℤ → ℂ}
 

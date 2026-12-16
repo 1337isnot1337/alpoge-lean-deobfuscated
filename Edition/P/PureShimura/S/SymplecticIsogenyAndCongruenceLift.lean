@@ -18,8 +18,8 @@ variable {m g g' X Y B : ℕ} {D : Datum2} {ρ : Fin D.n → SquareMatrix m ℚ}
   {S' T' : Matrix (Fin m ⊕ SymplecticIndex g') (SymplecticIndex g) ℚ} {σ : CoordinateFamily g'} {h k : SquareMatrix D.n ℝ}
 variable (R : HasLocalFactorNetwork ρ ψ a z y t e X q) (V : logT ρ ψ a e' z e y q i l) (F : IsLiftCompatible ψ e' S S') (hσ : σ ∈ siegelProof g')
 include R
-theorem commute_averaged_sum {A : SquareMatrix m ℝ} (u : A * realSquareMatrix a = realSquareMatrix a * A) (v : ∀ x, A * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * A) (w : shift_invariant_of_le ρ ψ a h (e i) e')
-    (w' : shift_invariant_of_le ρ ψ a (k * h) (e i) e₂) : realSquareMatrix e₂ * A = A * realSquareMatrix e' := by
+theorem commute_averaged_sum {A : SquareMatrix m ℝ} (u : A * realSquareMatrix a = realSquareMatrix a * A) (v : ∀ x, A * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * A) (w : HasIntertwiningLift ρ ψ a h (e i) e')
+    (w' : HasIntertwiningLift ρ ψ a (k * h) (e i) e₂) : realSquareMatrix e₂ * A = A * realSquareMatrix e' := by
   have p := R.pair.1
   obtain ⟨A₁, a1, hA1Prop⟩ := w
   obtain ⟨A₂, a2, hA2Prop⟩ := w'
@@ -35,8 +35,8 @@ theorem commute_averaged_sum {A : SquareMatrix m ℝ} (u : A * realSquareMatrix 
 include V F hσ
 theorem indicatorWeight (V' : logT ρ ψ a e₂ z e y q i l') (F' : IsLiftCompatible ψ e₂ T T') (hx : x ∈ IsTrivialOn D (realSquareMatrix l)) (hx' : k *ᵥ x ∈ IsTrivialOn D (realSquareMatrix l')) (d : Db Y T)
     (d' : Db Y S') (b : Db Y e') {A : SquareMatrix m ℤ} (o : A.det ≠ 0) (s : (ψ⁻¹ * (matrixCentralizer A)ᵀ * ψ * matrixCentralizer A).trace + (g' + g' : ℕ) ≤ Y)
-    (u : matrixCentralizer A * a = a * matrixCentralizer A) (v : ∀ x, realSquareMatrix (matrixCentralizer A) * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * realSquareMatrix (matrixCentralizer A)) (w : shift_invariant_of_le ρ ψ a h (e i) e')
-    (w' : shift_invariant_of_le ρ ψ a (k * h) (e i) e₂) (hB : (Y + 2) ^ 3 ≤ B) : ∃ φ, IsBoundedIsogeny2 B (periodPoint2 ρ z S S' σ x) (periodPoint2 ρ z T T' σ (k *ᵥ x)) φ := by
+    (u : matrixCentralizer A * a = a * matrixCentralizer A) (v : ∀ x, realSquareMatrix (matrixCentralizer A) * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * realSquareMatrix (matrixCentralizer A)) (w : HasIntertwiningLift ρ ψ a h (e i) e')
+    (w' : HasIntertwiningLift ρ ψ a (k * h) (e i) e₂) (hB : (Y + 2) ^ 3 ≤ B) : ∃ φ, IsBoundedIsogeny2 B (periodPoint2 ρ z S S' σ x) (periodPoint2 ρ z T T' σ (k *ᵥ x)) φ := by
   have p := R.pair.1
   have hOneMem : Db 1 (matrixCentralizer A) := heightDominated_iff2.2 ⟨1, one_pos, le_rfl, by rw [Nat.cast_one, one_smul]; exact traceOrthogonalCenter A⟩
   replace o : IsUnit (matrixCentralizer A).det := ((Int.cast_det A).symm.trans_ne (Int.cast_ne_zero.2 o)).isUnit

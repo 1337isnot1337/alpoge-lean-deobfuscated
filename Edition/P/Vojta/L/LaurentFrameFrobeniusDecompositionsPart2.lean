@@ -27,18 +27,18 @@ def evalLaurentMonomial {Φ η S : Type} [Fintype η] [CommRing S] (v : Φ → S
 namespace MonomialChartData
 variable {Φ η ψ ζ : Type} [Fintype η] (𝒞 : MonomialChartData Φ η ψ ζ)
 
-def auxiliary_structure_of_components {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) : S := evalLaurentMonomial v u (𝒞.β f)
+def evalBeta {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) : S := evalLaurentMonomial v u (𝒞.β f)
 
-def int_matrix_ext_of_mod_mul_vec {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) (i : ζ) : S := (𝒞.z f i).elim 0 (evalLaurentMonomial v u)
+def evalLaurentEntry {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) (i : ζ) : S := (𝒞.z f i).elim 0 (evalLaurentMonomial v u)
 
 def Size2 [Fintype ψ] [Fintype ζ] (g : ℕ) : Prop := card η + card ψ + card ζ ≤ g ∧
   ∀ f j, ((𝒞.β f).2 j).natAbs ≤ g ∧ ∀ i μ, 𝒞.z f i = some μ → (μ.2 j).natAbs ≤ g
 
 def frameScale {S : Type} [CommRing S] (b D : ℕ) (v : Φ → S) (u : η → Sˣ) (f : ψ × Φ) : S :=
-  𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D
+  𝒞.evalBeta v u f.1 ^ b * v f.2 ^ D
 
 def normalizedFrameCoords {S : Type} [CommRing S] (inv : Φ → Φ) (v : Φ → S) (u : η → Sˣ) (f : ψ × Φ) : ζ ⊕ Option Φ → S :=
-  Sum.elim (𝒞.int_matrix_ext_of_mod_mul_vec v u f.1) fun o => o.elim 1 v * v (inv f.2)
+  Sum.elim (𝒞.evalLaurentEntry v u f.1) fun o => o.elim 1 v * v (inv f.2)
 end MonomialChartData
 
 section AtPrime
@@ -53,7 +53,7 @@ def HasGenericHomogeneousRepresentation (k : ℕ) : Prop := ∀ (Ω : Type) [Fie
     ∃ Q ∈ weightAtMost p (fun _ : Φ => n) (PrimeFieldClosure p) 1 k, ev (PrimeFieldClosure p) _ v Q ≠ 0 ∧ ∀ f, ∃ R ∈ weightAtMost p (fun _ : ζ => n) (PrimeFieldClosure p) 1 k,
       ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] [Algebra Ω Ω'] [IsScalarTower (PrimeFieldClosure p) Ω Ω']
         (u : η → (WittVector p Ω')ˣ), algebraMap Ω Ω' (ev (PrimeFieldClosure p) _ v Q) =
-          scaledWittEval (𝒞.auxiliary_structure_of_components (CoordinateFamily.map (algebraMap Ω Ω') v) u f) R (𝒞.int_matrix_ext_of_mod_mul_vec (CoordinateFamily.map (algebraMap Ω Ω') v) u f)
+          scaledWittEval (𝒞.evalBeta (CoordinateFamily.map (algebraMap Ω Ω') v) u f) R (𝒞.evalLaurentEntry (CoordinateFamily.map (algebraMap Ω Ω') v) u f)
 
 def PoleOrderAtMost (b D k : ℕ) (P : UniformCoordPolynomial (PrimeFieldClosure p) n Φ) : Prop :=
   ∀ f, ∃ R ∈ weightAtMost p (fun _ : ζ ⊕ Option Φ => n) (PrimeFieldClosure p) 1 k, ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ
@@ -148,9 +148,9 @@ def LaurentFrameAuxiliaryBound : Prop := ∀ (γ Φ η ψ ζ : Type) [Fintype γ
     (v : Φ → F) (u : η → Fˣ) (f₀ : InfinitePlace F → ψ) (f₁ : FinitePlace F → ψ),
     (Q + 2) ^ G g * (1 + Real.log |(discr F : ℝ)|) ≤ J → (∀ j, (Q + 2) ^ G g * ht (c j) ≤ J) → VanishesOnIdeal I c →
     IsPoint2 𝓜 c t ϑ v → (∀ f, ht (v f) ≤ g * J) → (∀ j, ht (u j : F) ≤ g * J) →
-    (∀ (w : InfinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₀ w) i) ≤ 1) →
-    (∀ (w : FinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₁ w) i) ≤ 1) →
-    J ≤ g * negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
+    (∀ (w : InfinitePlace F) i, w (𝒞.evalLaurentEntry v u (f₀ w) i) ≤ 1) →
+    (∀ (w : FinitePlace F) i, w (𝒞.evalLaurentEntry v u (f₁ w) i) ≤ 1) →
+    J ≤ g * negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
 
 def SimpleRootToPowerBasisExpansion : Prop := ∀ a G G', ForwardStep a G G' → WeightedRootBound a G → WittPowerBasisExpansionBound a G'
 def GenericSectionFromComponents : Prop := FiniteGenericWittComponents → genericVanishingTransfer → GenericNonvanishingSectionExists

@@ -20,7 +20,7 @@ theorem minor_eq_coord_prod_mul_log_jacobian {F : Type} [Field F] {x : S.σ ⊕ 
     (hI : ∀ t, S.β (k.2.1 t) = S.β (.inl t))
     (hlead : ∀ s, lead (S.β (.inl s)) = s → k.2.1 s = k.1 (S.β (.inl s)))
     (hxb : ∀ s, x (k.1 (S.β (.inl s))) ≠ 0) (hu : ∀ t, S.frameRatio2 lead x k t ≠ 0) :
-    exists_eval_det_ne_zero_of_indep S v k.2.1 =
+    columnMinor S v k.2.1 =
       (∏ s, x (k.1 (S.β (.inl s)))) * (∏ t, S.frameRatio2 lead x k t) * S.frameLogJacobian lead x v k := by
   classical
   set I := k.2.1

@@ -14,7 +14,7 @@ namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K Filter
 open MvPolynomial hiding funext
 open Transfer4 (RulePiece Eqv queryKey CoordDual digitIndex)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d d' M k κ j : ℕ} {α β : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} {x : Vec2 D.n ℝ}
 
@@ -88,15 +88,15 @@ theorem finite_coset_representatives : HeckeCosetFiniteness := fun D d M m => by
 
 theorem hom_of_projective_height (h : IsBoundedIsogeny D D d α) : D.EquivariantBasisChanges D α :=
   ⟨(rank_of_isUnit _ (IsUnit.of_mul_eq_one _ (admissible_mul_inv h))).trans (Fintype.card_fin _), rfl, h.2.1⟩
-theorem factor_ne_zero_and_cocycle (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : D.idx5 (criterion_of_coordinate_denominators α) x ≠ 0 ∧
-    ∀ β, D.idx5 (criterion_of_coordinate_denominators (β * α)) x = D.idx5 (criterion_of_coordinate_denominators β) (translateWitt α x) * D.idx5 (criterion_of_coordinate_denominators α) x := by
+theorem factor_ne_zero_and_cocycle (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : D.idx5 (ratMatrixToComplex α) x ≠ 0 ∧
+    ∀ β, D.idx5 (ratMatrixToComplex (β * α)) x = D.idx5 (ratMatrixToComplex β) (translateWitt α x) * D.idx5 (ratMatrixToComplex α) x := by
   have a : N.isAutomorphismMatrix D (realMatrix α) := ⟨isUnit_det_of_right_inverse (B := realMatrix α⁻¹) (by rw [← L.ratMatrixToReal_mul, admissible_mul_inv h, L.realMatrix_one]),
     L.realMatrix_mul_ad_eq_ad_mul h.2.1⟩
   have := (cn D).1 _ (LinearGroup.Ab.automorphism_map_of_real a) x m _ (((cn D).2.1 _ ⟨a, h.2.1.2⟩).2 x m)
-  rw [show (realMatrix α).map Complex.ofReal = criterion_of_coordinate_denominators α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this
+  rw [show (realMatrix α).map Complex.ofReal = ratMatrixToComplex α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this
   exact ⟨this.1, fun β => rat_cast_int_matrix_mulVec β α ▸ this.2.1 _⟩
-def exists_lattice_matrix_factorization (k : ℕ) (α : SquareMatrix D.n ℚ) (f : Vec2 D.n ℝ → ℂ) (x : Vec2 D.n ℝ) : ℂ := f (translateWitt α x) / D.idx5 (criterion_of_coordinate_denominators α) x ^ k
-theorem slash_cocycle (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : exists_lattice_matrix_factorization k β f (translateWitt α x) = D.idx5 (criterion_of_coordinate_denominators α) x ^ k * exists_lattice_matrix_factorization k (β * α) f x := by
+def exists_lattice_matrix_factorization (k : ℕ) (α : SquareMatrix D.n ℚ) (f : Vec2 D.n ℝ → ℂ) (x : Vec2 D.n ℝ) : ℂ := f (translateWitt α x) / D.idx5 (ratMatrixToComplex α) x ^ k
+theorem slash_cocycle (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : exists_lattice_matrix_factorization k β f (translateWitt α x) = D.idx5 (ratMatrixToComplex α) x ^ k * exists_lattice_matrix_factorization k (β * α) f x := by
   rw [exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, (factor_ne_zero_and_cocycle cn h m).2, rational_action_mul, mul_pow, ← div_div, mul_div_cancel₀ _ (pow_ne_zero _ (factor_ne_zero_and_cocycle cn h m).1)]
 theorem slash_invariant_congruence (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (a : D.IsAutomorphicForm M k f) {γ : IntGL D.n} (g : γ ∈ D.level2 M) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) :
     exists_lattice_matrix_factorization k (castMap2 γ * α) f x = exists_lattice_matrix_factorization k α f x := by

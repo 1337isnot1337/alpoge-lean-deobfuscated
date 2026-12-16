@@ -84,9 +84,9 @@ theorem exists_residue_conjugates_of_profile {w : Setup2 L} {c : ℕ} (hc : 2 �
     rintro ⟨γ, τ'⟩ o o' h
     obtain ⟨h0, h1⟩ : T₀ o = T₀ o' ∧ T₁ o = T₁ o' := Prod.ext_iff.mp h
     rcases γ with a | b
-    · show w.primePowerReduction P sc.n (τ' • lift2 (w.right_independent_of_basis_change 1) (U (.inl a) o)) = w.primePowerReduction P sc.n (τ' • lift2 (w.right_independent_of_basis_change 1) (U (.inl a) o'))
+    · show w.primePowerReduction P sc.n (τ' • lift2 (w.galoisConjugateBasis 1) (U (.inl a) o)) = w.primePowerReduction P sc.n (τ' • lift2 (w.galoisConjugateBasis 1) (U (.inl a) o'))
       rw [hU₀ a o o' h0]
-    · show w.primePowerReduction P sc.n (τ' • lift2 (w.right_independent_of_basis_change 1) (U (.inr b) o)) = w.primePowerReduction P sc.n (τ' • lift2 (w.right_independent_of_basis_change 1) (U (.inr b) o'))
+    · show w.primePowerReduction P sc.n (τ' • lift2 (w.galoisConjugateBasis 1) (U (.inr b) o)) = w.primePowerReduction P sc.n (τ' • lift2 (w.galoisConjugateBasis 1) (U (.inr b) o'))
       rw [hU₁ b o o' h1]
   have hScaleConditions := hGood16.1
   obtain ⟨⟨-, hInvBetaLeTau⟩, -, -, hTPowLeBeta, -⟩ := hScaleConditions
@@ -117,7 +117,7 @@ theorem exists_residue_conjugates_of_profile {w : Setup2 L} {c : ℕ} (hc : 2 �
         _ ≤ AlgNumbers (.inr j) := hPQ
         _ ≤ N := hQLeN
     exact_mod_cast this
-  obtain ⟨E', hShiftNondeg, hShiftCondition, hShiftConclusion⟩ := exists_nondegenerate_residue_extension hTPairLoc hm (w.right_independent_of_basis_change 1)
+  obtain ⟨E', hShiftNondeg, hShiftCondition, hShiftConclusion⟩ := exists_nondegenerate_residue_extension hTPairLoc hm (w.galoisConjugateBasis 1)
     (fun τ' : L ≃ₐ[ℚ] L => (w.reduction_exists P hPMem sc.n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ'))
     (w.conjugate_reduction_bijective hPMem sc.n) hX hXZ hV (by convert hENondeg)
   have hQe : Real.exp 1 ≤ (AlgNumbers (.inr j) : ℝ) := by
@@ -195,7 +195,7 @@ theorem exists_residue_conjugates_of_profile {w : Setup2 L} {c : ℕ} (hc : 2 �
     · refine le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono fun o ho => ⟨τ', ?_⟩) (hShiftConclusion.trans hCardDPPowDivNLeTauQuarter)
       intro hc'
       apply ho
-      show E' (Sum.inr τ') o = w.primePowerReduction P sc.n (τ' • lift2 (w.right_independent_of_basis_change 1) (X o))
+      show E' (Sum.inr τ') o = w.primePowerReduction P sc.n (τ' • lift2 (w.galoisConjugateBasis 1) (X o))
       rw [hc', hrd]
       rfl
     · exact (hShiftCondition (γ, τ')).trans (hEEstimate γ τ')

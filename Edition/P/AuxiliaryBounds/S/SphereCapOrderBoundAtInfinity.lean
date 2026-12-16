@@ -152,8 +152,8 @@ theorem ShiftedModelComparison.exists_threshold_order_infty_le (hH : BandApproxi
     exact h
   have hUpdatedXNondegenerate : Uniform2 (fun t α => Function.update X (pos α₀) (construction3.D.shiftedX w₀) (pos α) t) := by
     have hb := FreshPositionEstimates.nondegenerate_add_function_prod hT
-      (fun b => coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers (pos α₀)) (construction3.D.ul w₀ * lift2 (w.right_independent_of_basis_change 1) b))
-    have hShiftedXEq : construction3.D.shiftedX w₀ = fun o => X (pos α₀) o + coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers (pos α₀)) (construction3.D.ul w₀ * lift2 (w.right_independent_of_basis_change 1) (X y o)) := by
+      (fun b => coordReduce (w.galoisConjugateBasis 1) (AlgNumbers (pos α₀)) (construction3.D.ul w₀ * lift2 (w.galoisConjugateBasis 1) b))
+    have hShiftedXEq : construction3.D.shiftedX w₀ = fun o => X (pos α₀) o + coordReduce (w.galoisConjugateBasis 1) (AlgNumbers (pos α₀)) (construction3.D.ul w₀ * lift2 (w.galoisConjugateBasis 1) (X y o)) := by
       funext o
       simp only [CapData.shiftedX, CapData.Y, hDX, hDUInrEqX]
       rfl

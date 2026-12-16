@@ -95,7 +95,7 @@ theorem equivariant_fiber_lift_exists2 (shiftDerivation : existsWeightZeroQuotie
   refine ⟨u, ⟨hMemD, fun γ i => ?_⟩, fun y m => (hInjective y m).1, fun y m => (hInjective y m).2, C, hCApply⟩
   have z := fun y m => (finite_coord_valuations_below_one cn (y := y) (isAut_of_mem_congruence i) m).1
   obtain ⟨y₀, m₀, modelPoint⟩ := c.modelPoint (fun (p : Fin N × Fin N × μ) y => EntrywiseAnalyticAt.certificateBoxes D γ (k * j) (u · p.1 p.2.2) y - u y p.2.1 p.2.2) fun p =>
-    (first_height_le_second_height D).sub_mem (((hEntrywise2 D).2.2 γ _ _ (isAut_of_mem_congruence i)).1 (hMemD _ _)).1 (ho _ _)
+    (holomorphicAtIdentitySubalgebra D).sub_mem (((hEntrywise2 D).2.2 γ _ _ (isAut_of_mem_congruence i)).1 (hMemD _ _)).1 (ho _ _)
   have a := p1 (hInjective _ (arithmeticAction_mem_of_terms (isAut_of_mem_congruence i) m₀)).2
   rw [show θ (act2 γ y₀) = D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D γ) y₀ ^ k • θ y₀ from funext fun t => (hPhi t).2 γ i y₀ m₀] at a
   obtain ⟨e, q⟩ := (((shiftDerivation _ _ _ _ _ _ ((hInjective y₀ m₀).2 _ (pow_ne_zero k (z y₀ m₀)))).2.1

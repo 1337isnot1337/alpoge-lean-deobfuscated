@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.C.ThetaDifferentialClosure
 open Siegel2 GrowthBounds GrowthBounds.P Matrix Complex Filter Topology Finset
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g M : ℕ}
 
 def segmentProfile (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (F : sameValueAt g → ℂ) (p : Point3 g × sameValueAt g) : ℂ := ν (fun u => F u * expDot p.2 u) p.1
@@ -21,7 +21,7 @@ def analyticDeriv (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) : Prop := 
     ∑ k, ξ.2 k * segmentProfile ν (fun u => F u * u k) p
 def zeroSecondProjection (g : ℕ) : Point3 g × sameValueAt g →L[ℂ] Point3 g × sameValueAt g := (ContinuousLinearMap.fst ℂ _ _).prod 0
 def BinaryField (i j : Option (Fin g)) (u : sameValueAt g) : ℂ := optionalCoordinate i u * optionalCoordinate j u
-def normalizedTheta (M : ℕ) (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (F : sameValueAt g → ℂ) (p : Point3 g × sameValueAt g) : ℂ := segmentProfile ν F p / ten_pow_eight_le_T M p.1
+def normalizedTheta (M : ℕ) (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (F : sameValueAt g → ℂ) (p : Point3 g × sameValueAt g) : ℂ := segmentProfile ν F p / zeroCharTheta M p.1
 def den (M : ℕ) : (Option (Fin g) × Option (Fin g)) × LayeredIndex g M ⊕ Bool → Point3 g × sameValueAt g → ℂ
   | .inl k => fun p => normalizedTheta M (thetaChar M (hIdem4 k.1.1 + hIdem4 k.1.2) fun i => k.2 i) (BinaryField none none) (zeroSecondProjection g p)
   | .inr false => fun p => (of fun i j => normalizedTheta M (thetaChar M (hIdem4 (some i)) 0) (BinaryField (some j) none) (zeroSecondProjection g p)).det
@@ -36,14 +36,14 @@ theorem weighted_monomial_eq_normalized_theta (a : ThetaMomentIndex g M) (p : Po
   unfold normExponent normalizedTheta segmentProfile BinaryField; rfl
 theorem segmentProfile_zeroDomain (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (F : sameValueAt g → ℂ) (p : Point3 g × sameValueAt g) : segmentProfile ν F (zeroSecondProjection g p) = ν F p.1 :=
   congrArg (ν · p.1) (funext fun u => by simp [expDot, zeroSecondProjection])
-theorem digitIndex_zeroDomain (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (F : sameValueAt g → ℂ) (p : Point3 g × sameValueAt g) : normalizedTheta M ν F (zeroSecondProjection g p) = ν F p.1 / ten_pow_eight_le_T M p.1 := by
+theorem digitIndex_zeroDomain (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (F : sameValueAt g → ℂ) (p : Point3 g × sameValueAt g) : normalizedTheta M ν F (zeroSecondProjection g p) = ν F p.1 / zeroCharTheta M p.1 := by
   rw [normalizedTheta, segmentProfile_zeroDomain]; rfl
 theorem eval_none (ν : (sameValueAt g → ℂ) → Point3 g → ℂ) (p : Point3 g × sameValueAt g) : segmentProfile ν (BinaryField none none) p = ν (expDot p.2) p.1 :=
   congrArg (ν · p.1) (funext fun u => by simp [basis_none])
 theorem digitIndex_congr {ν : (sameValueAt g → ℂ) → Point3 g → ℂ} {F F' : sameValueAt g → ℂ} (h : ∀ u, F u = F' u) (p : Point3 g × sameValueAt g) :
     normalizedTheta M ν F p = normalizedTheta M ν F' p := by rw [funext h]
-theorem theta_normalizer_ne_zero (auxInput5 : NormalizedThetaEstimates) (hM : BoxInputIndex g M) {v : Point3 g} (hWitness : v ∈ LevelFunction g) : ten_pow_eight_le_T M v ≠ 0 := theta_char_ne_zero auxInput5 hM hWitness 0
-theorem baseTheta_eq_segmentProfile (p : Point3 g × sameValueAt g) : ten_pow_eight_le_T M p.1 = segmentProfile (thetaChar M 0 0) 1 (zeroSecondProjection g p) := (segmentProfile_zeroDomain (thetaChar M 0 0) 1 p).symm
+theorem theta_normalizer_ne_zero (auxInput5 : NormalizedThetaEstimates) (hM : BoxInputIndex g M) {v : Point3 g} (hWitness : v ∈ LevelFunction g) : zeroCharTheta M v ≠ 0 := theta_char_ne_zero auxInput5 hM hWitness 0
+theorem baseTheta_eq_segmentProfile (p : Point3 g × sameValueAt g) : zeroCharTheta M p.1 = segmentProfile (thetaChar M 0 0) 1 (zeroSecondProjection g p) := (segmentProfile_zeroDomain (thetaChar M 0 0) 1 p).symm
 theorem killing_self_eq_zero (i j : Fin g) : sym (0 : Point3 g) i j = 0 := by simp [sym]
 
 section
@@ -82,7 +82,7 @@ theorem baseTheta_hasHeatDerivative (theta_series_analytic_derivative : ThetaSer
 
 theorem special_closure_of_analytic_curve (i j : Option (Fin g)) : HasExpGrowthOnReals (BinaryField i j) := exp_growth_mul profileMoment (optional_coordinate_admissible profileMoment i) (optional_coordinate_admissible profileMoment j)
 
-attribute [local irreducible] scaleChain InputCodeIndex thetaChar P.ten_pow_eight_le_T
+attribute [local irreducible] scaleChain InputCodeIndex thetaChar P.zeroCharTheta
 
 theorem theta_moment_family_property {ν : (sameValueAt g → ℂ) → Point3 g → ℂ} (h : analyticDeriv ν) {v : Point3 g} (hWitness : v ∈ LevelFunction g) : AnalyticCoordinateData fun i j t => segmentProfile ν (BinaryField i j) (v, t) := by
   refine ⟨fun i => by simp only [show BinaryField none i = BinaryField i none from funext fun _ => mul_comm _ _], fun i j t ε => ?_⟩
@@ -96,7 +96,7 @@ variable {G : Set (Point3 g × sameValueAt g → ℂ)} {b : ℕ}
 theorem quadratic_limit_of_bounded_defect {ν : (sameValueAt g → ℂ) → Point3 g → ℂ} (h : analyticDeriv ν) {F : sameValueAt g → ℂ} (hF : HasExpGrowthOnReals F) (π : Point3 g × sameValueAt g → Point3 g × sameValueAt g)
     (hπ : ∀ p, (π p).1 = p.1) (η : Point3 g × sameValueAt g) (h1 : ∀ k, Q (thetaNonvanishingDomain g M) G b fun p => normalizedTheta M ν (fun u => F u * u k) (π p))
     (h2 : η.1 = 0 ∨ ∀ k l, Q (thetaNonvanishingDomain g M) G b fun p => normalizedTheta M ν (fun u => F u * u k * u l) (π p)) :
-    Q (thetaNonvanishingDomain g M) G b fun p => fderiv ℂ (segmentProfile ν F) (π p) η / ten_pow_eight_le_T M p.1 := by
+    Q (thetaNonvanishingDomain g M) G b fun p => fderiv ℂ (segmentProfile ν F) (π p) η / zeroCharTheta M p.1 := by
   refine ((Q.sum2 univ (F := fun (q : Fin g × Fin g) p => Real.pi * I * sym η.1 q.1 q.2 *
     normalizedTheta M ν (fun u => F u * u q.1 * u q.2) (π p)) fun q _ => ?_).add
       (Q.sum2 univ fun k _ => (h1 k).computable_nat_mul (η.2 k))).congr fun p hp => ?_
@@ -111,8 +111,8 @@ include auxInput5 in
 theorem quotient_analytic_fderiv (theta_series_analytic_derivative : ThetaSeriesAnalyticDerivative) {ν : (sameValueAt g → ℂ) → Point3 g → ℂ} (h : analyticDeriv ν) {F : sameValueAt g → ℂ} (hF : HasExpGrowthOnReals F) (π : Point3 g × sameValueAt g →L[ℂ] Point3 g × sameValueAt g)
     (hπ : ∀ p, (π p).1 = p.1) {p : Point3 g × sameValueAt g} (hp : p ∈ thetaNonvanishingDomain g M) :
     AnalyticAt ℂ (fun p => normalizedTheta M ν F (π p)) p ∧ ∀ ξ, fderiv ℂ (fun p => normalizedTheta M ν F (π p)) p ξ =
-      fderiv ℂ (segmentProfile ν F) (π p) (π ξ) / ten_pow_eight_le_T M p.1 -
-        normalizedTheta M ν F (π p) * (fderiv ℂ (segmentProfile (thetaChar M 0 0) 1) (zeroSecondProjection g p) (zeroSecondProjection g ξ) / ten_pow_eight_le_T M p.1) := by
+      fderiv ℂ (segmentProfile ν F) (π p) (π ξ) / zeroCharTheta M p.1 -
+        normalizedTheta M ν F (π p) * (fderiv ℂ (segmentProfile (thetaChar M 0 0) 1) (zeroSecondProjection g p) (zeroSecondProjection g ξ) / zeroCharTheta M p.1) := by
   have a1 := (h F (π p) hF (mem_analytic_domain_of_mem_level_set profileMoment (hπ p ▸ hp.1))).1
   have a2 := (baseTheta_hasHeatDerivative profileMoment theta_series_analytic_derivative hM 1 (zeroSecondProjection g p) (exp_growth_one profileMoment) (mem_analytic_domain_of_mem_level_set profileMoment hp.1)).1
   have n : segmentProfile (thetaChar M 0 0) 1 (zeroSecondProjection g p) ≠ 0 := baseTheta_eq_segmentProfile (M := M) p ▸ theta_normalizer_ne_zero auxInput5 hM hp.1
@@ -238,7 +238,7 @@ theorem closure_normalized_charTheta (theta_quartic_addition_holds : ThetaQuarti
       (fun d : (LayeredIndex g M × LayeredIndex g M × LayeredIndex g M) × (Fin 4 → LayeredIndex g M) => theta_moment_family_property profileMoment (charTheta_hasHeatDerivative profileMoment theta_series_analytic_derivative (d.2 2)) hp.1)
       (fun d => theta_moment_family_property profileMoment (charTheta_hasHeatDerivative profileMoment theta_series_analytic_derivative (d.2 3)) hp.1)
       (z := fun d => z d * (segmentProfile (InputCodeIndex M (d.2 0)) (BinaryField none none) p * segmentProfile (InputCodeIndex M (d.2 1)) (BinaryField none none) p))
-      (K := thetaChar M 0 (fun i => c i) 1 p.1 * ten_pow_eight_le_T M p.1) (s := p.2)
+      (K := thetaChar M 0 (fun i => c i) 1 p.1 * zeroCharTheta M p.1) (s := p.2)
       (fun t => by
         have := hz _ (mem_analytic_domain_of_mem_level_set profileMoment hp.1) (p.2 + t) (p.2 - t)
         rw [show (1 / 2 : ℂ) • (p.2 + t + (p.2 - t)) = p.2 by module,
@@ -246,7 +246,7 @@ theorem closure_normalized_charTheta (theta_quartic_addition_holds : ThetaQuarti
         simp only [eval_none, ← mul_assoc] at this ⊢
         exact this) i j
     have n1 := theta_normalizer_ne_zero auxInput5 hM hp.1
-    have e := congrArg (· / ten_pow_eight_le_T M p.1 ^ 4) this
+    have e := congrArg (· / zeroCharTheta M p.1 ^ 4) this
     simp only [sum_div, Prod.mk.eta] at e
     rw [eq_inv_mul_iff_mul_eq₀ (den_ne_zero5 auxInput5 hM _ hp)]
     refine Eq.trans ?_ (e.trans (sum_congr rfl fun d _ => ?_))
@@ -272,7 +272,7 @@ theorem extended_group_law_consequences (theta_quartic_addition_holds : ThetaQua
       Q (thetaNonvanishingDomain g M) (hOneLe11 g M) b fun p => normalizedTheta M (InputCodeIndex M c) F (zeroSecondProjection g p) := fun c i j k l F e => by
     obtain ⟨P, p1, p2⟩ := quartic_theta_moment_degree_bound g M hM c i j k l
     exact ((Q.eval (closure_generatorSystem profileMoment thetaDecomposition_holds auxInput5 hM) p1).mono hb).congr fun p hp => by rw [digitIndex_zeroDomain, funext e]; exact p2 _ hp.1
-  have d0 : Q (thetaNonvanishingDomain g M) (hOneLe11 g M) b fun p => fderiv ℂ (segmentProfile (thetaChar M 0 0) 1) (zeroSecondProjection g p) (zeroSecondProjection g ξ) / ten_pow_eight_le_T M p.1 :=
+  have d0 : Q (thetaNonvanishingDomain g M) (hOneLe11 g M) b fun p => fderiv ℂ (segmentProfile (thetaChar M 0 0) 1) (zeroSecondProjection g p) (zeroSecondProjection g ξ) / zeroCharTheta M p.1 :=
     quadratic_limit_of_bounded_defect profileMoment (baseTheta_hasHeatDerivative profileMoment theta_series_analytic_derivative hM) (exp_growth_one profileMoment) (zeroSecondProjection g) (fun _ => rfl) _
       (fun k => closure_of_char_expansion profileMoment thetaDecomposition_holds hM 0 0 (exp_growth_mul profileMoment (exp_growth_one profileMoment) (exp_growth_coord profileMoment k)) (zeroSecondProjection g) (fun _ => rfl) fun d =>
         u4 d none k none none _ fun u => by simp [optionalCoordinate])
@@ -308,7 +308,7 @@ theorem finiteForm_derivative_closure (theta_quartic_addition_holds : ThetaQuart
 end
 
 theorem thetaDifferentialClosure_proof (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds : ThetaDecomposition2) (theta_quartic_addition_holds : ThetaQuarticAdditionFormula) (auxInput5 : NormalizedThetaEstimates) (quartic_theta_moment_degree_bound : QuarticThetaMomentDegreeBound) (theta_series_analytic_derivative : ThetaSeriesAnalyticDerivative) : C.ThetaDifferentialClosure := fun g M hM => by
-  have s0 : normalizedThetaGenerators g M ⊆ Set.range (rho_inv_mul_rho M) := by
+  have s0 : normalizedThetaGenerators g M ⊆ Set.range (thetaMomentWithZeroSlice M) := by
     rintro _ (⟨c, i, j, rfl⟩ | ⟨c, i, rfl⟩)
     exacts [⟨.inl (c, i, j), funext fun p => weighted_monomial_eq_normalized_theta (c, i, j) (zeroSecondProjection g p)⟩, ⟨.inr (c, i, none), funext (weighted_monomial_eq_normalized_theta (c, i, none))⟩]
   have hb : 4096 * (g + 1) ≤ M := by
@@ -320,7 +320,7 @@ theorem thetaDifferentialClosure_proof (profileMoment : ThetaAnalyticFoundations
   have hb' : 8 + (g + 4 + (8 + (g + 4 + 100 * (6 * g + 3)))) ≤ M := by linarith
   refine ⟨_, inferInstance, den M, by simp [sq, two_mul], fun a => ⟨((closure_denominator profileMoment thetaDecomposition_holds hM a).le s0).doubleCoverPoly, fun _ => den_ne_zero5 auxInput5 hM a⟩,
     fun a => ?_⟩
-  have q : Q (thetaNonvanishingDomain g M) (hOneLe11 g M) 8 (Sum.elim (rho_inv_mul_rho M) (fun a p => (den M a p)⁻¹) a) := by
+  have q : Q (thetaNonvanishingDomain g M) (hOneLe11 g M) 8 (Sum.elim (thetaMomentWithZeroSlice M) (fun a p => (den M a p)⁻¹) a) := by
     rcases a with (a | a) | a
     · exact ((Q.gen (.inl (.inl ⟨a.1, a.2.1, a.2.2, rfl⟩))).mono (by omega)).congr fun p _ => weighted_monomial_eq_normalized_theta a (zeroSecondProjection g p)
     · exact (closure_normalized_charTheta profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds theta_series_analytic_derivative _ _ _).congr fun p _ => weighted_monomial_eq_normalized_theta a p

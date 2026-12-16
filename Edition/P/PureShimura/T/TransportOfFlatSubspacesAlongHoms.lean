@@ -53,7 +53,7 @@ theorem IsIntertwiner.hConv2 (h : IsIntertwiner D D' U α y y') (t : D.IsMinimal
 theorem compatible_of_hom (h : D.Hom D' α) (u : y ∈ D.X) : IsIntertwiner D D' U α y (realMatrix α *ᵥ y) :=
   have k : ∀ a b, α *ᵥ ad D.L ℚ a *ᵥ b = ad D'.L ℚ (α *ᵥ a) *ᵥ α *ᵥ b := fun a b => by rw [mulVec_mulVec, h.1, mulVec_mulVec]
   ⟨h.2 y u, fun a _ => ⟨fun b _ => k a b, isChartPlace.eq_of_rat_dual_comp_eq fun φ => by rw [functional_comp_ad_mulVec, functional_comp_realMatrix_mulVec, functional_comp_realMatrix_mulVec, functional_comp_ad_mulVec, k]⟩⟩
-theorem compatible_one_of_mem (u : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y) : IsIntertwiner D D U 1 y x := ⟨u.1, fun a v => by
+theorem compatible_one_of_mem (u : x ∈ D.subspaceSlice (D.lieCenter U) y) : IsIntertwiner D D U 1 y x := ⟨u.1, fun a v => by
   simp only [one_mulVec, realMatrix_one, implies_true, true_and]
   rw [← sub_eq_zero, ← sub_mulVec, ← ad_sub, ad_mul_vec_antisymm, mem_realSpan_centralizer_iff.1 u.2 _ (cast_mem_realSpan v), neg_zero]⟩
 theorem compatible_of_galois_values (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (pc : hasSizeBound) {C : D.ThetaFamilyData} {C' : D'.ThetaFamilyData} {σ u v}

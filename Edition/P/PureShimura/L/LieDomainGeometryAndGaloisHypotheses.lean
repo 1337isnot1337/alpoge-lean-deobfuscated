@@ -42,47 +42,47 @@ def CanonicalHeights2 : Prop := ∀ (D : Datum2) (M : ℕ), (∀ γ, γ ∈ D.le
   ∀ γ, IsAut2 D.L D.y₀ γ → D.EquivariantBasisChanges D (castMap2 γ)
 def SpecialLieStructure : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → (∃ N, D.PrimePowerOrbitLocalSpec U N) ∧ (∀ N, D.PrimePowerOrbitLocalSpec U N ↔ ∃ v, D.IsCellProjection U N v) ∧
   (∃ a ∈ project2 U, y - a ∈ project2 (D.lieCenter U)) ∧ D.TorsionMatrixCompatibility (D.lieCenter U) y ∧ D.IsAdmissibleExtension (D.partner y) y ∧
-  (∀ x ∈ D.X, x ∈ D.scheme_bound_of_auxiliary_inputs U y ↔ D.co y x ∈ D.slice U y) ∧ Module.finrank ℂ (D.slice U y) = D.hFinMod U y ∧ D.IsAnalyticallyIrreducible (D.scheme_bound_of_auxiliary_inputs U y) ∧
+  (∀ x ∈ D.X, x ∈ D.subspaceSlice U y ↔ D.co y x ∈ D.slice U y) ∧ Module.finrank ℂ (D.slice U y) = D.hFinMod U y ∧ D.IsAnalyticallyIrreducible (D.subspaceSlice U y) ∧
   ∀ N v, D.IsCellProjection U N v → ∀ x ∈ D.X, D.PreservesPeriodFlag (v.map (Int.cast : ℤ → ℂ)) x ↔ D.TorsionMatrixCompatibility U x
-def SubvarietyBasicProperties : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, D.TorsionMatrixCompatibility U x ∧ D.hFinMod U x = D.hFinMod U y) ∧
-  (∀ U', D.TorsionMatrixCompatibility U' y → D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs U' y → D.hFinMod U y ≤ D.hFinMod U' y ∧ (D.hFinMod U' y ≤ D.hFinMod U y → D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U' y)) ∧
+def SubvarietyBasicProperties : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → (∀ x ∈ D.subspaceSlice U y, D.TorsionMatrixCompatibility U x ∧ D.hFinMod U x = D.hFinMod U y) ∧
+  (∀ U', D.TorsionMatrixCompatibility U' y → D.subspaceSlice U y ⊆ D.subspaceSlice U' y → D.hFinMod U y ≤ D.hFinMod U' y ∧ (D.hFinMod U' y ≤ D.hFinMod U y → D.subspaceSlice U y = D.subspaceSlice U' y)) ∧
   ∀ (O : Set (Vec2 D.n ℝ)) (𝒳 : Set (Set (Vec2 D.n ℝ))), IsOpen O → y ∈ O → 𝒳.Finite →
-    (∀ S ∈ 𝒳, ∃ U' y', D.TorsionMatrixCompatibility U' y' ∧ S = D.scheme_bound_of_auxiliary_inputs U' y') → O ∩ D.scheme_bound_of_auxiliary_inputs U y ⊆ ⋃₀ 𝒳 → ∃ S ∈ 𝒳, D.scheme_bound_of_auxiliary_inputs U y ⊆ S
-def MinimalLieDomainProperties : Prop := ∀ (D : Datum2) U y, (D.TorsionMatrixCompatibility U y → ∃ U₀ ≤ U, D.IsMinimalLie U₀ y ∧ D.scheme_bound_of_auxiliary_inputs U₀ y = D.scheme_bound_of_auxiliary_inputs U y) ∧
-  (D.IsMinimalLie U y → (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, D.IsMinimalLie U x) ∧ D.shiftDerivation U = U ∧
-    ∀ U' y', D.TorsionMatrixCompatibility U' y' → D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs U' y' → U ≤ U')
-def BlockLieProducts : Prop := ∀ (D : Datum2) U y, (D.IsAdmissibleExtension U y → (∀ x, x ∈ D.scheme_bound_of_auxiliary_inputs U y → D.IsAdmissibleExtension U x) ∧ D.sd y ≤ D.hFinMod U y ∧
-    ∀ x, D.TorsionMatrixCompatibility U x → D.hFinMod U x = D.hFinMod U y → x ∈ D.scheme_bound_of_auxiliary_inputs U y) ∧
+    (∀ S ∈ 𝒳, ∃ U' y', D.TorsionMatrixCompatibility U' y' ∧ S = D.subspaceSlice U' y') → O ∩ D.subspaceSlice U y ⊆ ⋃₀ 𝒳 → ∃ S ∈ 𝒳, D.subspaceSlice U y ⊆ S
+def MinimalLieDomainProperties : Prop := ∀ (D : Datum2) U y, (D.TorsionMatrixCompatibility U y → ∃ U₀ ≤ U, D.IsMinimalLie U₀ y ∧ D.subspaceSlice U₀ y = D.subspaceSlice U y) ∧
+  (D.IsMinimalLie U y → (∀ x ∈ D.subspaceSlice U y, D.IsMinimalLie U x) ∧ D.shiftDerivation U = U ∧
+    ∀ U' y', D.TorsionMatrixCompatibility U' y' → D.subspaceSlice U y ⊆ D.subspaceSlice U' y' → U ≤ U')
+def BlockLieProducts : Prop := ∀ (D : Datum2) U y, (D.IsAdmissibleExtension U y → (∀ x, x ∈ D.subspaceSlice U y → D.IsAdmissibleExtension U x) ∧ D.sd y ≤ D.hFinMod U y ∧
+    ∀ x, D.TorsionMatrixCompatibility U x → D.hFinMod U x = D.hFinMod U y → x ∈ D.subspaceSlice U y) ∧
   (D.TorsionMatrixCompatibility U y → D.IsAdmissibleExtension (U ⊔ D.partner y) y ∧
     D.hFinMod (U ⊔ D.partner y) y + Module.finrank ℂ ↥(D.slice U y ⊓ D.slice (D.partner y) y) = D.sd y + D.hFinMod U y)
 def LieDomainTransportByIsomorphism : Prop := ∀ (D D' : Datum2) α U y, D.EquivariantBasisChanges D' α → D.TorsionMatrixCompatibility U y → D'.TorsionMatrixCompatibility (U.map α.mulVecLin) (realMatrix α *ᵥ y) ∧
-  (realMatrix α).mulVec '' D.scheme_bound_of_auxiliary_inputs U y = D'.scheme_bound_of_auxiliary_inputs (U.map α.mulVecLin) (realMatrix α *ᵥ y) ∧
+  (realMatrix α).mulVec '' D.subspaceSlice U y = D'.subspaceSlice (U.map α.mulVecLin) (realMatrix α *ᵥ y) ∧
   D'.hFinMod (U.map α.mulVecLin) (realMatrix α *ᵥ y) = D.hFinMod U y ∧ D'.partner (realMatrix α *ᵥ y) = (D.partner y).map α.mulVecLin ∧
   (D.IsMinimalLie U y → D'.IsMinimalLie (U.map α.mulVecLin) (realMatrix α *ᵥ y))
 def SpecialPointCountabilityAndDensity : Prop := ∀ D : Datum2, {y | D.IsSpecialPoint y}.Countable ∧ (∀ y ∈ D.X, D.IsSpecialPoint y ↔ D.sd y = 0) ∧
-  ∀ U y, D.IsAdmissibleExtension U y → y ∈ closure {x ∈ D.scheme_bound_of_auxiliary_inputs U y | D.IsSpecialPoint x}
+  ∀ U y, D.IsAdmissibleExtension U y → y ∈ closure {x ∈ D.subspaceSlice U y | D.IsSpecialPoint x}
 def FiniteCompatibleSubspacesAtLevel : Prop := ∀ (D : Datum2) P (c : ℝ) N, 0 < c → {U | D.PrimePowerOrbitLocalSpec U N ∧ ∃ y, D.IntegralChangeOfBasis P c y ∧ D.TorsionMatrixCompatibility U y}.Finite
-def FiniteTranslatesMeetingReducedSet : Prop := ∀ (D : Datum2) P (c : ℝ) U y, 0 < c → D.TorsionMatrixCompatibility U y → (D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs U y) {x | D.IntegralChangeOfBasis P c x}).Finite
-def LocalFinitenessAndTranslateLifting : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → (∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs U y) K).Finite) ∧
-  ∀ M U' y', D.TorsionMatrixCompatibility U' y' → D.scheme_bound_of_auxiliary_inputs U' y' ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) → ∃ γ ∈ D.level2 M, D.scheme_bound_of_auxiliary_inputs U' y' ⊆ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y
-def GeneralPositionDensity : Prop := ∀ (D : Datum2) U y (O : Set (Vec2 D.n ℝ)), D.TorsionMatrixCompatibility U y → IsOpen O → (O ∩ D.scheme_bound_of_auxiliary_inputs U y).Nonempty →
-  ∃ x ∈ O, D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs U y) x
+def FiniteTranslatesMeetingReducedSet : Prop := ∀ (D : Datum2) P (c : ℝ) U y, 0 < c → D.TorsionMatrixCompatibility U y → (D.translatesMeeting (D.subspaceSlice U y) {x | D.IntegralChangeOfBasis P c x}).Finite
+def LocalFinitenessAndTranslateLifting : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → (∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.subspaceSlice U y) K).Finite) ∧
+  ∀ M U' y', D.TorsionMatrixCompatibility U' y' → D.subspaceSlice U' y' ⊆ orbitSet (D.level2 M) (D.subspaceSlice U y) → ∃ γ ∈ D.level2 M, D.subspaceSlice U' y' ⊆ act2 γ '' D.subspaceSlice U y
+def GeneralPositionDensity : Prop := ∀ (D : Datum2) U y (O : Set (Vec2 D.n ℝ)), D.TorsionMatrixCompatibility U y → IsOpen O → (O ∩ D.subspaceSlice U y).Nonempty →
+  ∃ x ∈ O, D.GeneralPosition2 (D.subspaceSlice U y) x
 def ArithmeticComputability : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u, C.GaloisCompatibleData σ y y' u → ∀ γ ∈ D.level2 3, ∀ y'' u'',
   C.GaloisCompatibleData σ (act2 γ y) y'' u'' → ∃ β ∈ D.level2 3, y'' = act2 β y' ∧ ∀ N, 0 < N → sameValueAt N (u'' N * γ.1) (β.1 * u N)
 def PointMorphisms : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u M, C.GaloisCompatibleData σ y y' u → 0 < M → 3 ∣ M →
   Siegel2.F.IsZeroLocusCorrespondence D.X (Siegel2.F.coordForm (C.θ M)) (C.IsConjugateAtLevel σ u M)
-def hTwoLeC : Prop := ∀ (D : Datum2) U y, ∀ β ∈ D.level2 3, D.IsMinimalLie U y → act2 β '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y →
+def hTwoLeC : Prop := ∀ (D : Datum2) U y, ∀ β ∈ D.level2 3, D.IsMinimalLie U y → act2 β '' D.subspaceSlice U y = D.subspaceSlice U y →
   U.map (castMap2 β).mulVecLin = U ∧ ∀ z ∈ D.lieCenter U, castMap2 β *ᵥ z = z
 def FieldEmbeddingTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u U U', C.GaloisCompatibleData σ y y' u → IsModularlyIntertwined u U U' →
   Module.finrank ℚ U ≤ Module.finrank ℚ U' ∧ (∀ subspace4, IsModularlyIntertwined u U subspace4 → IsModularlyIntertwined u U (U' ⊓ subspace4)) ∧
   IsModularlyIntertwined u (D.shiftDerivation U) (D.shiftDerivation U') ∧ (Module.finrank ℚ U' ≤ Module.finrank ℚ U → IsModularlyIntertwined u (D.lieCenter U) (D.lieCenter U'))
 def DiagonalAbsoluteValueEstimates : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ x' x u U y B, C.GaloisCompatibleData σ x' x u → D.TorsionMatrixCompatibility U y → x' ∈ B → B ⊆ D.X → D.IsAnalyticallyIrreducible B →
-  (∀ b ∈ B, ∃ z ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), C.IsConjugateAtLevel σ u 3 b z) →
-    ∃ γ ∈ D.level2 3, x ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ∧ C.MapsIntoAtAllLevels σ u B (act2 γ '' D.scheme_bound_of_auxiliary_inputs U y)
-def ValuativeCertificate : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ x' x u U U' B, C.GaloisCompatibleData σ x' x u → D.IsMinimalLie U x → D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs U x) x →
-  x' ∈ B → C.MapsIntoAtAllLevels σ u B (D.scheme_bound_of_auxiliary_inputs U x) → D.IsMinimalLie U' x' → D.IsMonotoneSubadditive B U' → IsModularlyIntertwined u U' U
+  (∀ b ∈ B, ∃ z ∈ orbitSet (D.level2 3) (D.subspaceSlice U y), C.IsConjugateAtLevel σ u 3 b z) →
+    ∃ γ ∈ D.level2 3, x ∈ act2 γ '' D.subspaceSlice U y ∧ C.MapsIntoAtAllLevels σ u B (act2 γ '' D.subspaceSlice U y)
+def ValuativeCertificate : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ x' x u U U' B, C.GaloisCompatibleData σ x' x u → D.IsMinimalLie U x → D.GeneralPosition2 (D.subspaceSlice U x) x →
+  x' ∈ B → C.MapsIntoAtAllLevels σ u B (D.subspaceSlice U x) → D.IsMinimalLie U' x' → D.IsMonotoneSubadditive B U' → IsModularlyIntertwined u U' U
 def MinimalLieDomainGaloisTransport : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u U, C.GaloisCompatibleData σ y y' u → D.IsMinimalLie U y → ∃ U', D.IsMinimalLie U' y' ∧
-  IsModularlyIntertwined u U U' ∧ Module.finrank ℚ U' = Module.finrank ℚ U ∧ D.hFinMod U' y' = D.hFinMod U y ∧ C.MapsIntoAtAllLevels σ u (D.scheme_bound_of_auxiliary_inputs U y) (D.scheme_bound_of_auxiliary_inputs U' y')
+  IsModularlyIntertwined u U U' ∧ Module.finrank ℚ U' = Module.finrank ℚ U ∧ D.hFinMod U' y' = D.hFinMod U y ∧ C.MapsIntoAtAllLevels σ u (D.subspaceSlice U y) (D.subspaceSlice U' y')
 def ProductDomainWithGaloisAction : Prop := ∀ (D D' : Datum2), ∃ (E : Datum2) (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n),
   (∀ (R : Type) [CommRing R] x x', ad E.L R (Sum.elim x x' ∘ e.symm) =
     reindex e e (fromBlocks (ad D.L R x) 0 0 (ad D'.L R x'))) ∧
@@ -102,12 +102,12 @@ def IntegralBasisChangeBound : Prop := ∀ g, ∃ (D : Datum2) (C : D.ThetaFamil
   (∀ τ ∈ Siegel2.siegelProof g, Real D ⊤ ρ (π τ) τ) ∧ ∀ σ τ τ' v, Siegel2.GaloisCompatibleData σ τ τ' v → Siegel2.CongruentMod 3 (v 3) 1 →
     ∃ u, C.GaloisCompatibleData σ (π τ) (π τ') u ∧ ∀ N, 0 < N → ∀ a A B, Siegel2.intToRat A = ρ (matrixCentralizer a) → Siegel2.intToRat B = ρ (matrixCentralizer (u N *ᵥ a)) →
       Siegel2.CongruentMod N (v N * A) (B * v N)
-def LevelThreeSpecialSetDescription : Prop := ForAllThetaBases fun D M _ _ θ => M = 3 → (∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) ∧
+def LevelThreeSpecialSetDescription : Prop := ForAllThetaBases fun D M _ _ θ => M = 3 → (∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = orbitSet (D.level2 3) (D.subspaceSlice U y)) ∧
   ∀ p ∈ D.X, IsLeast {S | D.SpecialSet2 S ∧ p ∈ S} (D.pointSpecialClosure p) ∧ Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (D.pointSpecialClosure p) = D.sd p ∧
     ∀ N, D.HasSpecialLevel (D.pointSpecialClosure p) N ↔ ∃ U, D.IsAdmissibleExtension U p ∧ D.hFinMod U p = D.sd p ∧ D.PrimePowerOrbitLocalSpec U N
 def HeightSizeComparisons : Prop := ∀ (D : Datum2) U U' N v (y : ℂ → Vec2 D.n ℝ) (w : ℂ → SquareMatrix D.n ℂ), D.LocalModelGrowth y → Siegel2.IsHolomorphicAtIdentity (partitionEntropy w) → HasTranscendenceDegreeAtMost 1 (partitionEntropy w) →
   w 0 = v.map (Int.cast : ℤ → ℂ) → D.IsCellProjection U N v → D.IsAdmissibleExtension U (y 0) → D.TorsionMatrixCompatibility U' (y 0) →
-  (∀ t ∈ Metric.ball (0 : ℂ) 1, y t ∈ D.scheme_bound_of_auxiliary_inputs U' (y 0) ∧ D.PreservesPeriodFlag (w t) (y t)) →
+  (∀ t ∈ Metric.ball (0 : ℂ) 1, y t ∈ D.subspaceSlice U' (y 0) ∧ D.PreservesPeriodFlag (w t) (y t)) →
     HasTranscendenceDegreeAtMost (1 + Module.finrank ℂ ↥(D.slice U' (y 0) ⊓ D.slice U (y 0))) fun t => D.co D.y₀ (y t)
 def hMulLe17 : Prop := ForAllThetaBases fun D M _ _ θ => M = 3 → ∀ V U N v (y : ℂ → Vec2 D.n ℝ) (w : ℂ → SquareMatrix D.n ℂ),
   Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V → D.LocalModelGrowth y → Siegel2.IsHolomorphicAtIdentity (partitionEntropy w) → HasTranscendenceDegreeAtMost 1 (partitionEntropy w) → w 0 = v.map (Int.cast : ℤ → ℂ) →

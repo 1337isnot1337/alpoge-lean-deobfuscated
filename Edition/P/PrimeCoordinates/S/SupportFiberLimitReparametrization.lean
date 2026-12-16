@@ -42,7 +42,7 @@ theorem norm_support_fiber_le_of_map {M' : FiniteRankModel.{0} K} (d : FiniteRan
       ⟨p ^ f * f, by rw [← d.transfer_smul]; exact LimitEstimates.is_integer_step_to_filtration d (isIntegerStep_smul_shiftedStep p f (z v))⟩
     have h := norm_support_genericFiber_le_of_map d D D' (hD'.g.trans hD.g.symm)
         (fun v => by rw [hD'.z, hD.z, d.transfer_smul])
-      _ _ (pointToModel_ne_zero (exists_root_of_pow_eq p f s)) (pointToModel_ne_zero (exists_root_of_pow_eq p f s'))
+      _ _ (pointToModel_ne_zero (invFrobeniusPow p f s)) (pointToModel_ne_zero (invFrobeniusPow p f s'))
     rw [hD.fib, hD'.fib, normOf_smul, normOf_smul] at h
     exact le_of_mul_le_mul_left h (coe_prime_pow_pos p f)
   have cn : Continuous (norm2 : TriBits M → ℝ) := continuous_id.dist continuous_const
@@ -132,7 +132,7 @@ private theorem support_fiber_add_discrete_shifts {n n' : TriBits M} (hn : Filtr
   have box := support_genericFiber_box_sum c D D' (hD'.g.trans hD.g.symm)
     (fun v => by rw [hD.z v]; exact c.of_equiv2.compatible_smul (hShiftedStepsCancel _ (nodeIndex_mem N v)) _)
     (fun v => m (branchSpace N v)) (fun v => by rw [hD'.z v, hD.z v]; exact hScaledBoxEq _) _
-        (pointToModel_ne_zero (exists_root_of_pow_eq p (f + f) s))
+        (pointToModel_ne_zero (invFrobeniusPow p (f + f) s))
   rw [hD'.fib, hD.fib] at box
   refine smul_cancel_of_ne_zero (prime_pow_nnreal_ne_zero p (f + f)) ?_
   rw [box, smul_box]
@@ -176,7 +176,7 @@ theorem support_fiber_add_of_independent {𝒰 𝒰' : Set (UnitSubobject M)} (h
     have sum := LocalModels.add h E E' E'' (generated_step_of_decomposition p N hz hE) (generated_step_of_decomposition p N hz' hEPrimeSpec)
       ⟨hEPrimeSpec.g.trans hE.g.symm, hRepSum.g.trans hE.g.symm⟩
           (fun v => by rw [hRepSum.z, hE.z, hEPrimeSpec.z, smul_box])
-      _ (pointToModel_ne_zero (exists_root_of_pow_eq p f s))
+      _ (pointToModel_ne_zero (invFrobeniusPow p f s))
     rw [hRepSum.fib, hE.fib, hEPrimeSpec.fib, ← smul_box] at sum
     exact smul_cancel_of_ne_zero (prime_pow_nnreal_ne_zero p f) sum
   exact tendsto_nhds_unique (tendsto_supportFiberLimit2 p N

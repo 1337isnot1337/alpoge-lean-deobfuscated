@@ -13,14 +13,14 @@ noncomputable section
 namespace PureShimura2.Auxiliary56
 open Matrix MvPolynomial Classical
 open Transfer4 (IsAdaptedPoint queryKey Lower2 Eqv)
-open W (reindexRat AdmissibleExtension isIrreducibleDatum CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement ExpansionTermIndex local_constancy_of_analytic_ring posDef_succ_smul_sub_of_form_le domainComplexDimension HasBoundedRepresentative IntegralBoundedRelation)
+open W (reindexRat AdmissibleExtension isIrreducibleDatum CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement ExpansionTermIndex directionalJetDet directionalDeriv domainComplexDimension HasBoundedRepresentative IntegralBoundedRelation)
 open GeometricPointStabilizers (SymplecticGrowth isAutomorphicOfWeight GradingRep IsSeparatedSet absoluteConstsBounded)
 
 section
 variable (D : Datum2) (M w : ℕ)
 abbrev heightFactor := Fin (domainComplexDimension D + 1)
 def IsGoodSection (s : Vec2 D.n ℝ → heightFactor D → ℂ) (𝔇 : MvPolynomial (heightFactor D) ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) : Prop := ExpansionTermIndex D β ∧
-  (∃ m, D.IsAutomorphicForm M m h ∧ m + (w * (domainComplexDimension D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
+  (∃ m, D.IsAutomorphicForm M m h ∧ m + (w * (domainComplexDimension D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * directionalJetDet D β s y
 def hat (k : ℕ) (f : Vec2 D.n ℝ → ℂ) : D.X × ℂ → ℂ := fun p => p.2 ^ k * f p.1
 def ModularFunctionAlgebra : Subalgebra ℂ (D.X × ℂ → ℂ) := Algebra.adjoin ℂ {g | ∃ k f, D.IsAutomorphicForm M (w * k) f ∧ g = hat D k f}
 variable {D}
@@ -30,8 +30,8 @@ def evalAlgHom4 (y : D.X) (t : ℂ) : ModularFunctionAlgebra D M w →ₐ[ℂ] �
 def evalAtOne3 (r : ModularFunctionAlgebra D M w) (y : Vec2 D.n ℝ) : ℂ := if h : y ∈ D.X then r.1 (⟨y, h⟩, 1) else 0
 def vanishingIdeal4 (y : D.X) (j : ℕ) : Ideal (ModularFunctionAlgebra D M w) := .span {r | IsAdaptedPoint D (evalAtOne3 r) y j}
 def monoElt (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (s : Vec2 D.n ℝ → heightFactor D → ℂ) (i : heightFactor D) (k : ℕ) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ :=
-  ((Matrix.of fun j => (Fin.cons (s y j) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · j) y : heightFactor D → ℂ)).updateRow i
-    (Fin.cons (k * f y) fun a => posDef_succ_smul_sub_of_form_le D (β a) f y)).det
+  ((Matrix.of fun j => (Fin.cons (s y j) fun a => directionalDeriv D (β a) (s · j) y : heightFactor D → ℂ)).updateRow i
+    (Fin.cons (k * f y) fun a => directionalDeriv D (β a) f y)).det
 end
 variable (S : Scheme2)
 structure LocalAlgebraicChart (D : Datum2) (Γ : Subgroup (IntGL D.n)) (M w : ℕ) (Ξ : Finset (Vec2 D.n ℝ)) (Y : ℝ) (s : Vec2 D.n ℝ → heightFactor D → ℂ)
@@ -49,19 +49,19 @@ def UniformlyBounded3 (P : ℕ → ∀ (D : Datum2) (_ : Subgroup (IntGL D.n)) (
 def gradedModularAlgebraAxioms : Prop := ∀ (D : Datum2) M w, IsDomain (ModularFunctionAlgebra D M w) ∧ (∀ r : ModularFunctionAlgebra D M w, evalAtOne3 r ∈ D.polynomialGrowthFunctions) ∧ ⨆ k, Point3 M w (D.level2 M) k = ⊤ ∧
   (∀ (s : Finset ℕ) (v : ℕ → ModularFunctionAlgebra D M w), (∀ k, v k ∈ Point3 M w (D.level2 M) k) → ∑ k ∈ s, v k = 0 → ∀ k ∈ s, v k = 0) ∧
   ∀ Γ ≤ D.level2 3, ∀ k r, r ∈ Point3 M w Γ k ↔ isAutomorphicOfWeight D Γ (w * k) (evalAtOne3 r) ∧ r.1 = hat D k (evalAtOne3 r)
-def ModularDerivationStatement : Prop := ∀ (D : Datum2) β, ExpansionTermIndex D β → (∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → D.IsHolomorphicAtIdentity (posDef_succ_smul_sub_of_form_le D (β a) f) ∧ ∀ y ∈ D.X,
-    posDef_succ_smul_sub_of_form_le D (β a) (f * g) y = f y * posDef_succ_smul_sub_of_form_le D (β a) g y + g y * posDef_succ_smul_sub_of_form_le D (β a) f y ∧ ∀ u, Set.EqOn u (c • f + g) D.X →
-      posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y) ∧ ∀ Γ ≤ D.level2 3, ∀ w k s f i, (∀ j, isAutomorphicOfWeight D Γ w (s · j)) →
+def ModularDerivationStatement : Prop := ∀ (D : Datum2) β, ExpansionTermIndex D β → (∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → D.IsHolomorphicAtIdentity (directionalDeriv D (β a) f) ∧ ∀ y ∈ D.X,
+    directionalDeriv D (β a) (f * g) y = f y * directionalDeriv D (β a) g y + g y * directionalDeriv D (β a) f y ∧ ∀ u, Set.EqOn u (c • f + g) D.X →
+      directionalDeriv D (β a) u y = c * directionalDeriv D (β a) f y + directionalDeriv D (β a) g y) ∧ ∀ Γ ≤ D.level2 3, ∀ w k s f i, (∀ j, isAutomorphicOfWeight D Γ w (s · j)) →
     isAutomorphicOfWeight D Γ (w * k) f → isAutomorphicOfWeight D Γ (w * (k + domainComplexDimension D) + 1) (monoElt β s i k f)
 def ExistsGoodChart : Prop := ∀ (D : Datum2) Γ M w Ξ Y s 𝔇 β h, LocalAlgebraicChart S D Γ M w Ξ Y s 𝔇 β h →
   ∃ x δ, leftKer s β h x δ ∧ GradedDerivationSystem (Point3 M w Γ) x δ 𝔇 (𝔇.totalDegree - 1)
 def vanishingOrderAxioms : Prop := ∀ D : Datum2, (∀ β f, ExpansionTermIndex D β → D.IsHolomorphicAtIdentity f → ∀ y ∈ D.X, IsAdaptedPoint D f y 0 ∧ ∀ j,
-    IsAdaptedPoint D f y (j + 1) ↔ f y = 0 ∧ ∀ a, IsAdaptedPoint D (posDef_succ_smul_sub_of_form_le D (β a) f) y j) ∧ (∀ f, D.IsHolomorphicAtIdentity f → ∀ y ∈ D.X, (∀ j, IsAdaptedPoint D f y j) → ∀ x ∈ D.X, f x = 0) ∧
+    IsAdaptedPoint D f y (j + 1) ↔ f y = 0 ∧ ∀ a, IsAdaptedPoint D (directionalDeriv D (β a) f) y j) ∧ (∀ f, D.IsHolomorphicAtIdentity f → ∀ y ∈ D.X, (∀ j, IsAdaptedPoint D f y j) → ∀ x ∈ D.X, f x = 0) ∧
   ∀ Γ ≤ D.level2 3, ∀ k f, isAutomorphicOfWeight D Γ k f → ∀ γ ∈ Γ, ∀ y ∈ D.X, ∀ j, IsAdaptedPoint D f (act2 γ y) j ↔ IsAdaptedPoint D f y j
 def vanishingIdealCompatibility : Prop := UniformlyBounded3 S fun _ D Γ M w _ 𝔇 x δ => IsVanishingOrderSystem (Point3 M w Γ) x δ 𝔇 evalAlgHom4 vanishingIdeal4 ∧ ∀ (r : ModularFunctionAlgebra D M w) y j, r ∈ vanishingIdeal4 y j ↔ IsAdaptedPoint D (evalAtOne3 r) y j
-def GaloisEquivarianceOfCharpoly : Prop := UniformlyBounded3 S fun _ D Γ M w _ 𝔇 x δ => ∀ U y₀, D.TorsionMatrixCompatibility U y₀ → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 (aeval x 𝔇) y ≠ 0) →
-  ∃ J : Finset (heightFactor D), J.card + D.hFinMod U y₀ ≤ domainComplexDimension D ∧ ∀ k, ∀ g ∈ Point3 M w Γ k, (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 g y = 0 ∧ ∀ i ∈ J, evalAtOne3 (δ i g) y = 0) →
-    ∀ i, ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 (δ i g) y = 0
+def GaloisEquivarianceOfCharpoly : Prop := UniformlyBounded3 S fun _ D Γ M w _ 𝔇 x δ => ∀ U y₀, D.TorsionMatrixCompatibility U y₀ → (∃ y ∈ D.subspaceSlice U y₀, evalAtOne3 (aeval x 𝔇) y ≠ 0) →
+  ∃ J : Finset (heightFactor D), J.card + D.hFinMod U y₀ ≤ domainComplexDimension D ∧ ∀ k, ∀ g ∈ Point3 M w Γ k, (∀ y ∈ D.subspaceSlice U y₀, evalAtOne3 g y = 0 ∧ ∀ i ∈ J, evalAtOne3 (δ i g) y = 0) →
+    ∀ i, ∀ y ∈ D.subspaceSlice U y₀, evalAtOne3 (δ i g) y = 0
 def SubgroupClosureAndRationality : Prop := UniformlyBounded3 S fun c D Γ M w Y _ x _ => ∃ Δ : ℕ, Δ ≤ Y ^ c ∧ HasFiniteRankData (Point3 M w Γ) x Δ (Δ * M ^ D.n ^ 2)
 def ModPSpanWitness : Prop := UniformlyBounded3 S fun _ _ Γ M w _ _ x _ => ∃ q, 0 < q ∧ ∀ k, q ∣ k →
   Point3 M w Γ k ≤ Submodule.span ℂ {r ∈ Point3 M w Γ k | PortIndex x algebraicSubring r}
@@ -72,7 +72,7 @@ def uniformTraceDescentCondition : Prop := ∀ n, ∃ c : ℕ, ∀ (D : Datum2) 
 def analyticDimensionBound : Prop := ∀ n, ∃ c : ℕ, ∀ (D : Datum2) Γ M w Ξ Y s 𝔇 β h, D.n ≤ n → LocalAlgebraicChart S D Γ M w Ξ Y s 𝔇 β h → ∀ subset2 ⊆ Ξ,
   ∀ (candidates3 : Finset (Vec2 D.n ℝ)) (d Z R m k₀ : ℕ), (∀ b ∈ subset2, HasBoundedRepresentative Y (s b)) → absoluteConstsBounded D Γ subset2 d → d * (Y + Z + m) ^ c < R → ∃ k : ℕ, k₀ < k ∧ ∃ F,
     isAutomorphicOfWeight D Γ (w * k) F ∧ (∀ b ∈ subset2, IsAdaptedPoint D F b (m * k)) ∧
-    (∀ subfamily : Finset _, ↑subfamily ⊆ relfinrank_bounds_of_orbit_card Γ candidates3 → R ≤ subfamily.card → IsSeparatedSet D Γ Z subfamily → ∃ b ∈ subfamily, ¬ IsAdaptedPoint D F b (w * k)) ∧
+    (∀ subfamily : Finset _, ↑subfamily ⊆ orbitSet Γ candidates3 → R ≤ subfamily.card → IsSeparatedSet D Γ Z subfamily → ∃ b ∈ subfamily, ¬ IsAdaptedPoint D F b (w * k)) ∧
     (∀ j : ℕ, ∀ T ⊆ Ξ, (∀ b ∈ T, ¬ IsAdaptedPoint D F b j) → ∃ (k' : ℕ) (G : _), k' ≤ (k + j) * Y ∧ isAutomorphicOfWeight D Γ (w * k') G ∧
       IntegralBoundedRelation D.X ((k + j) * Y ^ c) k' G s ∧ (∀ b ∈ T, G b ≠ 0) ∧ ∀ y ∈ D.X, ∀ i, IsAdaptedPoint D F y (i + j) → IsAdaptedPoint D G y i) ∧
     ((∃ y ∈ D.X, F y ≠ 0) → ∃ (j : ℕ) (G : _), j ≤ (Y * M) ^ c ∧ D.IsAutomorphicForm 3 j G ∧ (∃ y ∈ D.X, G y ≠ 0) ∧

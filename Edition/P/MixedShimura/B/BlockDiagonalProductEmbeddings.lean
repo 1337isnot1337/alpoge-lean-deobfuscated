@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 open Siegel2.IsKeyConsistent
 open Siegel2.AnalyticUniformization (PeriodicAnalyticData)
@@ -96,7 +96,7 @@ theorem isNearInteger_submatrix {G G' N : ℕ} {ι : Fin G' → Fin G} (hι : Fu
     CongruentMod N (A.submatrix (Sum.map ι ι) (Sum.map ι ι)) 1 := fun p q => by
   simpa [Matrix.one_apply, (Sum.map_injective.2 ⟨hι, hι⟩).eq_iff] using h (Sum.map ι ι p) (Sum.map ι ι q)
 
-def restrictSymmetricCoordinates {G G' : ℕ} (ι : Fin G' → Fin G) (w : Point3 G) : Point3 G' := projective_chart_result_of_embedding ((sym w).submatrix ι ι)
+def restrictSymmetricCoordinates {G G' : ℕ} (ι : Fin G' → Fin G) (w : Point3 G) : Point3 G' := upperTriangularCoords ((sym w).submatrix ι ι)
 theorem sym_is_symm2 {G : ℕ} (w : Point3 G) : (sym w).IsSymm := by
   ext i j
   simp only [sym, transpose_apply, of_apply]
@@ -109,13 +109,13 @@ theorem sym_restrictCoords {G G' : ℕ} (ι : Fin G' → Fin G) (w : Point3 G) :
   sym_of_isSymm ((sym_is_symm2 w).submatrix ι)
 theorem analyticAt_restrictCoords {G G' : ℕ} (ι : Fin G' → Fin G) (w : Point3 G) : AnalyticAt ℂ (restrictSymmetricCoordinates ι) w := by
   refine AnalyticAt.pi fun a => ?_
-  simp only [restrictSymmetricCoordinates, projective_chart_result_of_embedding, sym, submatrix_apply, of_apply]
+  simp only [restrictSymmetricCoordinates, upperTriangularCoords, sym, submatrix_apply, of_apply]
   split_ifs
   all_goals exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : AnalyticUniformization.archimedeanSum G => ℂ) _).analyticAt w
 theorem mapsTo_restrictCoords_upper {G G' : ℕ} {ι : Fin G' → Fin G} (hι : Function.Injective ι) : Set.MapsTo (restrictSymmetricCoordinates ι) (heightSubmodule G) (heightSubmodule G') :=
   fun w hw => by show sym _ ∈ siegelProof G'; rw [sym_restrictCoords]; exact submatrix_mem_siegel hι hw
 theorem continuous_sym2 {G : ℕ} : Continuous (sym : Point3 G → CoordinateFamily G) := (symmetrizeMap G).continuous_of_finiteDimensional
-def shiftImaginaryCorner (lam : ℝ) (w : Point3 (g + r)) : Point3 (g + r) := w + projective_chart_result_of_embedding (idempotent_combination_mul g (((lam : ℂ) * I) • (1 : CoordinateFamily r)))
+def shiftImaginaryCorner (lam : ℝ) (w : Point3 (g + r)) : Point3 (g + r) := w + upperTriangularCoords (idempotent_combination_mul g (((lam : ℂ) * I) • (1 : CoordinateFamily r)))
 theorem sym_embedVector (lam : ℝ) (w : Point3 (g + r)) : sym (shiftImaginaryCorner lam w) = up lam (sym w) :=
   ((symmetrizeMap _).map_add _ _).trans (congrArg (sym w + ·) (sym_of_isSymm (corner_isSymm (isSymm_smul_one _))))
 

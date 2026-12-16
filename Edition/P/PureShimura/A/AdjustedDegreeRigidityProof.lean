@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hCoordBounds
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators ThetaRatioCoordinates)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex ThetaRatioCoordinates)
 open MvPolynomial (X)
 open Ideal (mem_span_singleton)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {M L L' : ℕ} {α : SquareMatrix D.n ℚ} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}

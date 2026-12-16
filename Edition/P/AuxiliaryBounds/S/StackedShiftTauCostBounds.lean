@@ -31,8 +31,8 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 
 namespace StackedShiftBounds
 
-theorem generated_sections6 {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.product_le_sections e) := by
-  unfold LocalModels.Data2.product_le_sections
+theorem generated_sections6 {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.sectionSubmodule e) := by
+  unfold LocalModels.Data2.sectionSubmodule
   exact LocalModels.Determinant2.generated_iInf fun v =>
     SubmoduleModel.Generated.map _ (LocalModels.FiltrationTheory2.generated_sigma_tensor2 fun _ => (E.fin v).2 _)
 
@@ -49,19 +49,19 @@ theorem entries_bounded_reg_of_int {ι κ : Type} (t : Matrix κ ι ℤ) {N : �
 
 theorem tau_stack_le_score_bound {k : ℕ} (E : h.ExpansionData k) (e e' : ℕ) :
     h.A.tau2 (reg2 h.ω (toCoordPolynomial (PrimeDefects2.stackedShiftMatrix e e') : Matrix _ _ (𝓞 L)))
-        (h.e _ (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) => E.product_le_sections e)) / Fintype.card h.D ≤
-      ((e' - e + 1 : ℕ) : ℝ) * -h.normalizedDegreeScore (E.product_le_sections e) +
+        (h.e _ (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) => E.sectionSubmodule e)) / Fintype.card h.D ≤
+      ((e' - e + 1 : ℕ) : ℝ) * -h.normalizedDegreeScore (E.sectionSubmodule e) +
         (2 * sizeLogCost (e * (e' - e + 1) + e') +
           2 * (((e * (e' - e + 1) : ℕ) : ℝ) + (e' : ℝ)) * Real.log (Fintype.card h.D)) := by
   have hG := generated_sections6 h E e
-  have hS : h.W.Generated (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) => E.product_le_sections e) := generated_stack h _ fun _ => hG
+  have hS : h.W.Generated (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) => E.sectionSubmodule e) := generated_stack h _ fun _ => hG
   have hN := entries_bounded_reg_of_int h (PrimeDefects2.stackedShiftMatrix e e') zero_le_one (PrimeDefects2.stackedShiftMatrix_entries_le_one e e')
   have hMatrixExt := h.toExt.score_kernel_image_bound _ hS (toCoordPolynomial (PrimeDefects2.stackedShiftMatrix e e') : Matrix _ _ (𝓞 L)) one_pos hN
   have hk := h.toExt.frobeniusFamilyScore_nonpos _ (SubmoduleModel.Generated.inf hS (SubmoduleModel.Generated.comap
     (toF (toCoordPolynomial (PrimeDefects2.stackedShiftMatrix e e') : Matrix _ _ (𝓞 L)) : Matrix _ _ L) (SubmoduleModel.Generated.bot _)))
   have hi := h.toExt.frobeniusFamilyScore_nonpos _ (SubmoduleModel.Generated.map
     (toF (toCoordPolynomial (PrimeDefects2.stackedShiftMatrix e e') : Matrix _ _ (𝓞 L)) : Matrix _ _ L) hS)
-  have hpi := score_stack h (fun _ : Fin (e' - e + 1) => E.product_le_sections e) fun _ => hG
+  have hpi := score_stack h (fun _ : Fin (e' - e + 1) => E.sectionSubmodule e) fun _ => hG
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hpi
   simp only [Real.log_one, mul_zero, zero_add, Fintype.card_prod, Fintype.card_fin] at hMatrixExt
   rw [hpi] at hMatrixExt
@@ -112,7 +112,7 @@ end StackedShiftBounds
 open StackedShiftBounds in
 theorem exists_scaled_cost_tau_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) (e : ℕ), 1 ≤ e → e ≤ 2 * E.degree2 →
     h.A.tau2 (reg2 h.ω (toCoordPolynomial (PrimeDefects2.stackedShiftMatrix e (e + 2 * E.degree2)) : Matrix _ _ (𝓞 L)))
-        (h.e _ (SubmoduleModel.Sub.stack fun _ : Fin (e + 2 * E.degree2 - e + 1) => E.product_le_sections e)) / Fintype.card h.D ≤
+        (h.e _ (SubmoduleModel.Sub.stack fun _ : Fin (e + 2 * E.degree2 - e + 1) => E.sectionSubmodule e)) / Fintype.card h.D ≤
       scaledExpansionCost h c E 1 := by
   obtain ⟨c0, hc0, hg⟩ := exists_neg_saturated_height_bound h
   have hLdNonneg : 0 ≤ Real.log (Fintype.card h.D) := Real.log_natCast_nonneg _

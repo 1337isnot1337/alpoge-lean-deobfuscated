@@ -151,7 +151,7 @@ theorem nondegenerate_equation_of_independent (monoElt : hLtMulDivSucc.ModelChar
   obtain ⟨β, hβ⟩ := (monoElt D).1
   obtain ⟨cd, ch⟩ := hLtMulDivSucc.K.ex monoElt hβ
   obtain ⟨y₀, m₀, modelPoint⟩ := ch.modelPoint (fun q : Fin N => ∑ a, T (some a) • (u · q a)) fun q =>
-    (first_height_le_second_height D).sum_mem fun a _ => (first_height_le_second_height D).smul_mem (intCast_mulVec_eq.1.1 q a).1 _
+    (holomorphicAtIdentitySubalgebra D).sum_mem fun a _ => (holomorphicAtIdentitySubalgebra D).smul_mem (intCast_mulVec_eq.1.1 q a).1 _
   obtain ⟨q, -, e⟩ := Finset.prod_eq_zero_iff.1 ((factorization_of_scaled_factorization (p y₀ m₀) 0 fun a => T (some a)).symm.trans (Eq.trans
     (congrArg (fun z => eval (Sum.elim (θ y₀) z) (normalize_permutation_endpoints c)) (funext fun a => a.casesOn z.symm fun _ => rfl)) (h _ (theta_mem_projective_cone m₀))))
   obtain ⟨γ, g, v⟩ := intCast_mulVec_eq.2.2.2.2 q

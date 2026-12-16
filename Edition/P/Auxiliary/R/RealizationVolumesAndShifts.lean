@@ -34,9 +34,9 @@ private theorem volume_shift_U {x : PartitionPath N} (hx : Q x) (hf : IsAdmissib
   simpa [PathScheme.diagonal, SubmoduleModel.Sub.span_one_unit] using (R.value (PathScheme.diagonal (fun _ : Unit => x) fun _ => ϑ)
     (PathScheme.isStandard_diagonal (fun _ => hx) _)).trans (hf.diag _ _ fun _ => hx)
 private theorem volume_sup_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) = f (PathScheme.eq_zero_of_zsmul_eq_zero x β x' β') := by
+    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) = f (PathScheme.shiftedPair x β x' β') := by
   rw [← R.value _ (PathScheme.admissible_weighted_pair hx hx' β β'), SubmoduleModel.Sub.span_bool_eq_sup]
-  simp [PathScheme.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one]
+  simp [PathScheme.shiftedPair, SubmoduleModel.Sub.mapVector_one]
 theorem rel_U_level {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : IsAdmissibleFunctional Q f) (ϑ : ℝ) :
     (R.T.rel (R.U x) (R.T.scale2 (-ϑ) (R.U x'))).toReal = f (PathScheme.pairOfPaths x x' ϑ) - ϑ := by
   have e := R.volume_sup_shift_U hx hx' 0 ϑ
@@ -87,7 +87,7 @@ theorem exists_point_of_nested_bound (h : IsPartitionModel Q J Δ) (hf : NestedP
 include hQ in
 private theorem volume_join_shifted_unit_eq {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme N ρ κ)
     (hx : ∀ i, Q (s.x i)) (φ : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => R.T.scale2 (-s.β i) (R.U (s.x i)))) = f (s.joinShiftedUnit φ) := by
+    R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.columnImageSpan s.v fun i => R.T.scale2 (-s.β i) (R.U (s.x i)))) = f (s.joinShiftedUnit φ) := by
   rw [← R.value _ (PathScheme.admissible_append_identity hQ.zero hx φ)]
   have e : (fun i => R.T.scale2 (-(s.joinShiftedUnit φ).β i) (R.U ((s.joinShiftedUnit φ).x i))) =
       Sum.elim (fun i => R.T.scale2 (-s.β i) (R.U (s.x i))) fun _ => R.T.scale2 φ R.T.o := by
@@ -100,15 +100,15 @@ theorem volume_span_shift_scale {integerShift : Type} (x x' : integerShift → P
     (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → f ⟨v, fun i => x' (a i), fun i => c * β i⟩ = c * f ⟨v, fun i => x (a i), β⟩) (hc : 0 < c)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (hWitness : IsRightInvertible v) (a : κ → integerShift) (β : κ → ℝ) :
-    R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (c * β i) (R.U (x' (a i)))) =
-      c * R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (β i) (R.U (x (a i)))) := by
+    R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => R.T.scale2 (c * β i) (R.U (x' (a i)))) =
+      c * R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => R.T.scale2 (β i) (R.U (x (a i)))) := by
   classical
   obtain ⟨z, hz, hz'⟩ := z
   have mem : ∀ (y : integerShift → PartitionPath N), (∀ a, Q (y a)) → ∀ γ : κ → ℝ,
-      SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.T.scale2 (γ i) (R.U (y (a i)))) ∈ R.T.L ρ := fun y hy γ =>
+      SubmoduleModel.Sub.columnImageSpan v (fun i => R.T.scale2 (γ i) (R.U (y (a i)))) ∈ R.T.L ρ := fun y hy γ =>
     R.T.toMeasuredLattice.combine_mem hWitness fun i => Closed2.shift_mem_lattice _ (R.U_mem_lattice (hy _))
-  have key : ∀ φ, R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit (c * φ) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (c * β i) (R.U (x' (a i))))) =
-      c * R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (β i) (R.U (x (a i))))) := fun φ => by
+  have key : ∀ φ, R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit (c * φ) (SubmoduleModel.Sub.columnImageSpan v fun i => R.T.scale2 (c * β i) (R.U (x' (a i))))) =
+      c * R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.columnImageSpan v fun i => R.T.scale2 (β i) (R.U (x (a i))))) := fun φ => by
     have h₁ := R.volume_join_shifted_unit_eq hQ ⟨v, fun i => x' (a i), fun i => -(c * β i)⟩ (fun i => hx' _) (c * φ)
     have h₂ := R.volume_join_shifted_unit_eq hQ ⟨v, fun i => x (a i), fun i => -β i⟩ (fun i => hx _) φ
     simp only [neg_neg] at h₁ h₂
@@ -150,10 +150,10 @@ include hQ
 private theorem volume_sup_smul_shift_eq {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
     R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ (R.T.scale2 (-(β' + t)) (R.U x')).smul q) =
       R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) := by
-  have hWitness : ((PathScheme.eq_zero_of_zsmul_eq_zero x β x' β').scaleColumn true q t).IsStandard Q :=
-    ⟨fun b => by cases b <;> simpa [PathScheme.scaleColumn, PathScheme.eq_zero_of_zsmul_eq_zero], fun _ => ⟨false, fun _ => by simp [PathScheme.scaleColumn, PathScheme.eq_zero_of_zsmul_eq_zero]⟩⟩
+  have hWitness : ((PathScheme.shiftedPair x β x' β').scaleColumn true q t).IsStandard Q :=
+    ⟨fun b => by cases b <;> simpa [PathScheme.scaleColumn, PathScheme.shiftedPair], fun _ => ⟨false, fun _ => by simp [PathScheme.scaleColumn, PathScheme.shiftedPair]⟩⟩
   rw [R.volume_sup_shift_U hx hx', ← H _ (PathScheme.admissible_weighted_pair hx hx' β β') hWitness, ← R.value _ hWitness, SubmoduleModel.Sub.span_bool_eq_sup]
-  simp [PathScheme.scaleColumn, PathScheme.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one, SubmoduleModel.Sub.mapVector_const_eq_map_smul_one, SubmoduleModel.Sub.smul_eq_map_smul_one]
+  simp [PathScheme.scaleColumn, PathScheme.shiftedPair, SubmoduleModel.Sub.mapVector_one, SubmoduleModel.Sub.mapVector_const_eq_map_smul_one, SubmoduleModel.Sub.smul_eq_map_smul_one]
 private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R.U x) := by
   have hU := R.mem x hx
   have hA : (R.T.scale2 (-t) (R.U x)).smul q ∈ R.T.C Unit := Closed2.smul_mem_C q (R.T.tensorPow_mem _ _ hU)

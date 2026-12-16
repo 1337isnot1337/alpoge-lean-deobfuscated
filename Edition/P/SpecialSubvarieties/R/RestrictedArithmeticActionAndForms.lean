@@ -53,8 +53,8 @@ structure AdmissibleSubgroup (M : ℕ) (W : Set (CoordinateFamily g)) (Δ : Subg
   fin : (Δ.subgroupOf (restrictedStabilizer W)).FiniteIndex
 structure IsRestrictedBoundedForm (W : Set (CoordinateFamily g)) (Δ : Subgroup (SubFamily g)) (M b : ℕ) (u : CoordinateFamily g → ℂ) : Prop where
   holomorphic : IsHolomorphicOn W u
-  inv : ∀ τ ∈ W, ∀ τ' ∈ W, ∀ s : ℂ, (∃ δ ∈ Δ, τ' = act2 δ.1 τ) ∧ bound_of_combined_polynomial_families M τ' = s • bound_of_combined_polynomial_families M τ → u τ' = s ^ b * u τ
-  bdd : ∃ C : ℝ, ∀ τ ∈ W, ‖u τ‖ ≤ C * ‖bound_of_combined_polynomial_families M τ‖ ^ b
+  inv : ∀ τ ∈ W, ∀ τ' ∈ W, ∀ s : ℂ, (∃ δ ∈ Δ, τ' = act2 δ.1 τ) ∧ thetaConstantAtLevel M τ' = s • thetaConstantAtLevel M τ → u τ' = s ^ b * u τ
+  bdd : ∃ C : ℝ, ∀ τ ∈ W, ‖u τ‖ ≤ C * ‖thetaConstantAtLevel M τ‖ ^ b
 
 variable {W : Set (CoordinateFamily g)} {Δ : Subgroup (SubFamily g)} {M : ℕ} {u : CoordinateFamily g → ℂ}
 theorem restricted_of_isBoundedThetaForm {b : ℕ} (hW : W ⊆ siegelProof g) (h : IsBoundedThetaForm M b u) : IsRestrictedBoundedForm W Δ M b u :=
@@ -76,13 +76,13 @@ theorem differentiableAt_action_on_line (γ : SubFamily g) (σ S : CoordinateFam
       {w | act2 γ.1 (σ + w • S) ∈ W} {τ | Matrix.of τ ∈ W} := fun w hw => hw
   exact ((hu _ (hmaps hz'.self_of_nhds)).comp z hh.differentiableWithinAt hmaps).differentiableAt hz'
 
-theorem eq_of_comp_equiv_symm_eq {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ₀) (hΔ : AdmissibleSubgroup M (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ) {C : Set (CoordinateFamily g)} (hC : C ⊆ siegelProof g)
-    (hc : IsCompact C) : ∃ K ⊆ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, IsCompact K ∧ ∀ (γ : SubFamily g), ∀ τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, act2 γ.1 τ ∈ C → τ ∈ relfinrank_bounds_of_orbit_card Δ K := by
+theorem eq_of_comp_equiv_symm_eq {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ₀) (hΔ : AdmissibleSubgroup M (lieLocus 𝔩 τ₀) Δ) {C : Set (CoordinateFamily g)} (hC : C ⊆ siegelProof g)
+    (hc : IsCompact C) : ∃ K ⊆ lieLocus 𝔩 τ₀, IsCompact K ∧ ∀ (γ : SubFamily g), ∀ τ ∈ lieLocus 𝔩 τ₀, act2 γ.1 τ ∈ C → τ ∈ orbitSet Δ K := by
   have h1 := (local_finiteness_and_translate_lifting2 g 𝔩 τ₀ hN).1 C hC hc
-  choose y hy using fun Z : translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) C => Z.2.1
+  choose y hy using fun Z : translatesMeeting (lieLocus 𝔩 τ₀) C => Z.2.1
   have := h1.to_subtype
   have := hΔ.fin
-  have h2 : IsCompact (⋃ p : translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) C × (restrictedStabilizer (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) ⧸ Δ.subgroupOf (restrictedStabilizer (scheme_bound_of_auxiliary_inputs 𝔩 τ₀))),
+  have h2 : IsCompact (⋃ p : translatesMeeting (lieLocus 𝔩 τ₀) C × (restrictedStabilizer (lieLocus 𝔩 τ₀) ⧸ Δ.subgroupOf (restrictedStabilizer (lieLocus 𝔩 τ₀))),
       act2 (y p.1 * p.2.out.1)⁻¹.1 '' C) :=
     isCompact_iUnion fun p => hc.image_of_continuousOn ((continuousOn_arithmeticAction _).mono hC)
   refine ⟨_, Set.inter_subset_left, h2.of_isClosed_subset (isClosed_of_closure_subset fun x hx => ?_)
@@ -90,9 +90,9 @@ theorem eq_of_comp_equiv_symm_eq {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN
   · have h3 := h2.isClosed.closure_subset (closure_mono Set.inter_subset_right hx)
     obtain ⟨p, x', h4, rfl⟩ := Set.mem_iUnion.1 h3
     exact ⟨(locus_structure_properties g _ _ hN).2.2.1 _ (arithmeticAction_mem_of_terms _ (hC h4)) (closure_mono Set.inter_subset_left hx), h3⟩
-  · let Z : translatesMeeting (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) C := ⟨act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀, ⟨γ, rfl⟩, _, ⟨τ, hτ, rfl⟩, hγ⟩
-    have e : act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ = act2 (y Z).1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := hy Z
-    have k : (y Z)⁻¹ * γ ∈ restrictedStabilizer (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) := fun σ hσ => by
+  · let Z : translatesMeeting (lieLocus 𝔩 τ₀) C := ⟨act2 γ.1 '' lieLocus 𝔩 τ₀, ⟨γ, rfl⟩, _, ⟨τ, hτ, rfl⟩, hγ⟩
+    have e : act2 γ.1 '' lieLocus 𝔩 τ₀ = act2 (y Z).1 '' lieLocus 𝔩 τ₀ := hy Z
+    have k : (y Z)⁻¹ * γ ∈ restrictedStabilizer (lieLocus 𝔩 τ₀) := fun σ hσ => by
       rw [arithmeticAction_mul_apply _ _ hσ]
       refine ⟨fun h => ?_, fun h => ?_⟩
       · obtain ⟨w, hw, e1⟩ := e.ge ⟨_, h, rfl⟩
@@ -101,7 +101,7 @@ theorem eq_of_comp_equiv_symm_eq {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN
         exact e2 ▸ hw
       · obtain ⟨w, hw, e1⟩ := e.le ⟨_, h, rfl⟩
         rwa [← e1, inv_action_action _ hw.1]
-    let q : restrictedStabilizer (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) ⧸ Δ.subgroupOf (restrictedStabilizer (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) := QuotientGroup.mk ⟨_, k⟩
+    let q : restrictedStabilizer (lieLocus 𝔩 τ₀) ⧸ Δ.subgroupOf (restrictedStabilizer (lieLocus 𝔩 τ₀)) := QuotientGroup.mk ⟨_, k⟩
     have d : (y Z * q.out.1)⁻¹ * γ ∈ Δ := by
       rw [_root_.mul_inv_rev, mul_assoc]
       exact Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq (b := ⟨_, k⟩)).1 (QuotientGroup.out_eq' q))

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 open EuclideanPlane
 
 theorem tail_bound_proof : NormalizedEstimatesFromInputs := fun hHyp tm hTm g M hM => by
@@ -94,7 +94,7 @@ theorem tail_bound_proof : NormalizedEstimatesFromInputs := fun hHyp tm hTm g M 
       linarith) fun v hWitness => by
       have l := hLNe 0 v
       simp only [z, add_zero, List.map, List.prod_cons, List.prod_nil, mul_one, Pi.zero_apply, Int.cast_zero, sub_zero]
-      rw [if_neg (by simp), mul_supported, of_apply, ten_pow_eight_le_T, Pi.one_def]
+      rw [if_neg (by simp), mul_supported, of_apply, zeroCharTheta, Pi.one_def]
       field
   obtain ⟨d, G⟩ := block_product_bounds tm D (H := fun v => (2 * Real.pi * I : ℂ) • mul_supported M v) (.of_const_mul_le tm (n := -15)
     (κ := 2 * ‖(2 * Real.pi * I : ℂ)‖) (by simp [abs_of_pos Real.pi_pos]; linarith [Real.pi_lt_four]) fun i j =>
@@ -110,7 +110,7 @@ theorem tail_bound_proof : NormalizedEstimatesFromInputs := fun hHyp tm hTm g M 
   simp only [z, add_zero] at x₁ n
   have s : ∀ i : Fin g, (fun j => (hIdem4 (some i) j : ℂ)) = Pi.single i 1 := fun i => funext fun j => by
     simp [hIdem4, Pi.single_apply]
-  rw [eq_div_iff (mul_ne_zero (n _) (n _)), ten_pow_eight_le_T, ← z, x, x₁, x₁, x₁]
+  rw [eq_div_iff (mul_ne_zero (n _) (n _)), zeroCharTheta, ← z, x, x₁, x₁, x₁]
   simp only [← hL, ← GaloisActionOnDomainPoints.ex_add, Pi.add_apply, Int.cast_add]
   rw [show (fun j => (hIdem4 (some p.1.1) j : ℂ) + hIdem4 (some p.1.2) j) = _ from congrArg₂ (· + ·) (s _) (s _), s, s, energy,
     show v p = sym v p.1.1 p.1.2 by simp [sym, p.2]]

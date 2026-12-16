@@ -14,7 +14,7 @@ open Matrix MvPolynomial
 
 variable {p : ℕ} (v : Place2 p) {D : Datum2} (C : D.ThetaFamilyData)
 def commonUnitTranslate (r m M : ℕ) (c : Vec2 D.n ℝ) (U : RationalSubspace D.n) : Prop := ∀ i f f', Control v C M i f → Control v C M i f' → (U = ⊤ → f' = f) →
-  (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, LocalAlgebraicChart v C i y ∧ v.V.valuation (f y) = 1) → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, LocalAlgebraicChart v C i y ∧ v.V.valuation (f' y) = 1) →
+  (∃ y ∈ D.subspaceSlice U c, LocalAlgebraicChart v C i y ∧ v.V.valuation (f y) = 1) → (∃ y ∈ D.subspaceSlice U c, LocalAlgebraicChart v C i y ∧ v.V.valuation (f' y) = 1) →
   ∃ j α, IsBoundedIsogeny D D (r ^ j) α ∧ Eqv r m α 1 ∧ (∀ x ∈ U, α *ᵥ x ∈ U) ∧ (∀ a, (∀ x ∈ U, ad D.L ℚ a *ᵥ x = 0) → α *ᵥ a = a) ∧
     LocalAlgebraicChart v C i (translateWitt α c) ∧ v.V.valuation (f (translateWitt α c) * f' (translateWitt α c)) = 1
 structure ReductionSplitData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop extends DiagonalFrameData v C r m c 𝔱 δ where
@@ -34,7 +34,7 @@ structure HeckeAtlasData (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (Gaussia
       ι.Finite ∧ IsRegular (p : B) ∧ (Localization.awayMap ι p).Etale ∧ IsIntegrallyClosedIn B (Localization.Away (p : B)) ∧
       (∀ x y E, a.On2 x y E → ∀ β ∈ 𝓗, ∃! x', RingHom.comp x' ι = x ∧ On2 x' y β) ∧
       (∀ x' y E, a.On2 (RingHom.comp x' ι) y E → ∃ β ∈ 𝓗, ∀ β', On2 x' y β' ↔ ∃ γ ∈ D.level2 3, β' = queryKey γ.1 * β) ∧
-      (∀ x' y β, On2 x' y β → ∀ l, (x' (g l) : ℂ) * (D.idx5 (criterion_of_coordinate_denominators β) y ^ k * C.θ 3 y i) = p ^ e * C.θ 3 (translateWitt β y) l) ∧
+      (∀ x' y β, On2 x' y β → ∀ l, (x' (g l) : ℂ) * (D.idx5 (ratMatrixToComplex β) y ^ k * C.θ 3 y i) = p ^ e * C.θ 3 (translateWitt β y) l) ∧
       ∀ (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) (x' : B →+* O),
         ∃ T ∈ C.𝒯 3, ∀ l ∈ T, x' (g l) ≠ 0 ∧ ∀ l', x' (g l) ∣ x' (g l')
   fin : ∀ M : ℕ, M.Coprime p → ∃ 𝓕 ⊆ 𝒜 (3 * M), 𝓕.Finite ∧ ∀ y, inSomeLocalChart v C y → ∃ a ∈ 𝓕, ∃ x E, a.On2 x y E

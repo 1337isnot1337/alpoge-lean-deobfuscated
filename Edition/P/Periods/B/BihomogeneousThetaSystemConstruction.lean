@@ -181,7 +181,7 @@ theorem exists_bihomogeneous_theta_system (hN : 2 * reductionConstant g ≤ N) (
           ⟨fun _ => (up s.1 _ k).1 _ _, fun _ => (up s.1 _ k).1 _ _, (up s.1 _ k).2⟩⟩ }
   refine ⟨_, _, X, r, _, sized, hr, fun χ hχ => ⟨12 ^ (2 * (g + 1).factorial * g), fun s ξ hξ => ?_⟩,
     ⟨c, hc, fun s ξ hξ => ?_⟩, ⟨o, o₁⟩, n, fun P hP => ?_⟩
-  · obtain ⟨a, ha⟩ := s.1.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
+  · obtain ⟨a, ha⟩ := s.1.rowSupportSize χ hχ (scaledShiftPoint 4 (1, 0)) ⟨_, sub_zero _⟩
     exact ⟨a, (norm_iteratedJump_inl_eq hM _ (IsReducedThetaPoint.reduced hξ).siegelProof _).trans_le ((IsReducedThetaPoint.reduced hξ).theta_norm_le_of_quarter_class ha)⟩
   · obtain ⟨f, hf⟩ := low _ (IsReducedThetaPoint.reduced hξ)
     obtain ⟨f, rfl⟩ := s.1.rightSurj.comp_left f

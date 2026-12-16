@@ -33,7 +33,7 @@ theorem trace_boundedDenom_of_eigenvalues {s : Matrix ι ι ℂ} (h : ∀ (t : �
   replace e : (a : ℂ) = _ := e
   rw [← e, Complex.norm_natCast] at this
   exact ⟨a, by exact_mod_cast this, by rw [e, trace_smul, smul_eq_mul]⟩
-theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v ≠ 0 → mul_le_shifted_ack_pow ℂ x *ᵥ v = t • v → IsScaledBoundedNat c c' t) (c0 : 0 < c)
+theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v ≠ 0 → castRatMatrix ℂ x *ᵥ v = t • v → IsScaledBoundedNat c c' t) (c0 : 0 < c)
     (n : ∀ w : Matrix ι ι ℚ, x * (x * w) = 0 → x * w = 0) (Γ : Subring ℚ) (m : x ∈ Γ.matrix)
     (u : ∀ a : ℕ, a ≤ c' → (a : ℚ)⁻¹ ∈ Γ) : ∃ y ∈ Γ.matrix, y ∈ Algebra.adjoin ℚ {x} ∧ x * (1 - y * x) = 0 := by
   let S : Submonoid ℚ[X] :=
@@ -56,7 +56,7 @@ theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v �
     simp only [map_sub, map_mul, aeval_C, aeval_X, map_one, map_inv₀, map_natCast, ← a2]; field_simp; ring
   obtain ⟨y, a, b, e⟩ := S.pow_mem p1 (Fintype.card ι)
   refine ⟨y, a, b, ?_⟩
-  have := aeval_pow_card_eq_zero (X := mul_le_shifted_ack_pow ℂ x) (p := (X * p).map (algebraMap ℚ ℂ)) fun t v v0 k => by rw [eval_map_algebraMap, p2 t (h t v v0 k)]
+  have := aeval_pow_card_eq_zero (X := castRatMatrix ℂ x) (p := (X * p).map (algebraMap ℚ ℂ)) fun t v v0 k => by rw [eval_map_algebraMap, p2 t (h t v v0 k)]
   rw [← Polynomial.map_pow, aeval_map_algebraMap] at this
   replace this := (map_eq_zero_iff _ (Matrix.map_injective (algebraMap ℚ ℂ).injective)).1
     ((aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix x _).symm.trans this)

@@ -17,8 +17,8 @@ namespace SupportReduction
 open ArithmeticModel LocalModels SubmoduleModel.Sub
 
 theorem tower_error_le {e R H m : ℕ} (he : e ≤ 3 * m) (hR : R ≤ m) (hm : 1 ≤ m) (hH : 1 ≤ H) :
-    exponent_le_vanishing_bound e (2 * R) ((2 * H) ^ (e - 1)) ≤ 90 * m ^ 2 * Real.log (2 * H * m) := by
-  unfold exponent_le_vanishing_bound sizeLogCost
+    comapLogCost e (2 * R) ((2 * H) ^ (e - 1)) ≤ 90 * m ^ 2 * Real.log (2 * H * m) := by
+  unfold comapLogCost sizeLogCost
   rw [Real.log_pow]
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hOneLeHReal : (1 : ℝ) ≤ H := by exact_mod_cast hH
@@ -50,16 +50,16 @@ variable {A : ArithmeticModel} {k : ℕ} (E : IntegralSupportData A k)
 abbrev jointJetDomain (e : ℕ) : A.M.Sub (Fin e ⊕ JetIndex E.R) := blockSum2 ⊤ (lam E.z E.R)
 abbrev jointJetMatrix (e : ℕ) : Matrix (JetIndex E.R) (Fin e ⊕ JetIndex E.R) ℤ := binomialRowFactor (co E.mappedLift E.R e)
 
-theorem eq_comap (e : ℕ) : E.product_le_sections e = (lam E.z E.R).comap2 (intMatrixCast ℚ (co E.mappedLift E.R e)) :=
+theorem eq_comap (e : ℕ) : E.sectionSubmodule e = (lam E.z E.R).comap2 (intMatrixCast ℚ (co E.mappedLift E.R e)) :=
     sections_eq_iInf_branchSpace E.toData2 E.cast E.one e
 
 theorem reduced_sections_eq_joint_jet_comap {P : Nat.Primes} {E' : Data2 (A.res P).M k} (h : E.IsReduction P E') (e : ℕ) :
-    E'.product_le_sections e = (A.red P (lam E.z E.R)).comap2 (intMatrixCast _ (co E.mappedLift E.R e)) := by
+    E'.sectionSubmodule e = (A.red P (lam E.z E.R)).comap2 (intMatrixCast _ (co E.mappedLift E.R e)) := by
   obtain ⟨hg, hz, hR⟩ := h
   rw [sections_eq_iInf_branchSpace E' hg E.one e, reduce_lam, show E'.z = _ from funext hz, hR]
 
 theorem red_sections_le {P : Nat.Primes} {E' : Data2 (A.res P).M k} (h : E.IsReduction P E') (e : ℕ) :
-    A.red P (E.product_le_sections e) ≤ E'.product_le_sections e := by
+    A.red P (E.sectionSubmodule e) ≤ E'.sectionSubmodule e := by
   have key := red_inf_comap_le P (co E.mappedLift E.R e) ⊤ (lam E.z E.R)
   rw [top_inf_eq, ← eq_comap] at key
   exact (reduced_sections_eq_joint_jet_comap E h e).symm ▸ key.trans inf_le_right
@@ -68,15 +68,15 @@ variable (d : DegreeTheory A)
 
 include d in
 theorem dim_sections_jump_le_localDefect {P : Nat.Primes} {E' : Data2 (A.res P).M k} (h : E.IsReduction P E') (e : ℕ) :
-    FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤ A.localDefect P (jointJetMatrix E e) (jointJetDomain E e) := by
+    FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) ≤ A.localDefect P (jointJetMatrix E e) (jointJetDomain E e) := by
   rw [reduced_sections_eq_joint_jet_comap E h, eq_comap]
   exact dim_comap_red_sub_le_localDefect _ d (generated_lam E) P
 
 theorem adjustedDegree_sections_lower_bound (ν : LocalPointData A) {e m : ℕ} (hR : 1 ≤ E.degree2) (he : e ≤ 3 * m) (hm : E.degree2 ≤ m)
     (s : Finset Nat.Primes) (hs : Disjoint s ν.supp) :
-    ∑ v, -d.adjustedD ν (E.z v) - d.adjustedDegree2 ν (commutant_bound_of_pow_sub (jointJetMatrix E e) (jointJetDomain E e)) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ
+    ∑ v, -d.adjustedD ν (E.z v) - d.adjustedDegree2 ν (mapIntMatrix (jointJetMatrix E e) (jointJetDomain E e)) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ
         (jointJetMatrix E e) (jointJetDomain E e) -
-      90 * m ^ 2 * Real.log (2 * E.H * m) ≤ d.adjustedDegree2 ν (E.product_le_sections e) := by
+      90 * m ^ 2 * Real.log (2 * E.H * m) ≤ d.adjustedDegree2 ν (E.sectionSubmodule e) := by
   have hH : (1 : ℝ) ≤ E.H := by exact_mod_cast one_le_height_of_totalRadius_pos E hR
   have key := adjustedDegree_comap_ge (co E.mappedLift E.R e) d ν (generated_lam E)
     (one_le_pow₀ (by linarith : (1 : ℝ) ≤ 2 * E.H)) (co_entries_bounded E e) s hs
@@ -86,7 +86,7 @@ theorem adjustedDegree_sections_lower_bound (ν : LocalPointData A) {e m : ℕ} 
   linarith
 
 theorem adjustedDegree_sections_large_degree (ν : LocalPointData A) {e : ℕ} (he : 2 * E.degree2 ≤ e) :
-    ∑ v, -d.adjustedD ν (E.z v) - 90 * e ^ 2 * Real.log (2 * E.H * e) ≤ d.adjustedDegree2 ν (E.product_le_sections e) := by
+    ∑ v, -d.adjustedD ν (E.z v) - 90 * e ^ 2 * Real.log (2 * E.H * e) ≤ d.adjustedDegree2 ν (E.sectionSubmodule e) := by
   rcases Nat.eq_zero_or_pos E.degree2 with h0 | hR
   ·
     have hLamEqTop : lam E.z E.R = ⊤ := by
@@ -99,7 +99,7 @@ theorem adjustedDegree_sections_large_degree (ν : LocalPointData A) {e : ℕ} (
     have := Real.log_natCast_nonneg (2 * E.H * e)
     push_cast at this
     nlinarith [sq_nonneg (e : ℝ)]
-  have hCommutantTop : commutant_bound_of_pow_sub (jointJetMatrix E e) (jointJetDomain E e) = ⊤ := by
+  have hCommutantTop : mapIntMatrix (jointJetMatrix E e) (jointJetDomain E e) = ⊤ := by
     change SubmoduleModel.Sub.map (intMatrixCast ℚ (binomialRowFactor _)) _ = ⊤
     rw [cast_graph_matrix]
     exact map_graph_matrix_eq_top _ _ (map_co_top_eq_top E.toData2 E.cast E.one he)
@@ -110,11 +110,11 @@ theorem adjustedDegree_sections_large_degree (ν : LocalPointData A) {e : ℕ} (
 
 theorem degree_sections_lower_with_defects (hR : 1 ≤ E.degree2) {e : ℕ} (he : e ≤ 2 * E.degree2 + 1) (s : Finset Nat.Primes) :
     ∑ v, -d.D (E.z v) + ∑ P ∈ s, A.localDefect P (jointJetMatrix E e) (jointJetDomain E e) * Real.log P -
-      90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.product_le_sections e) := by
+      90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.sectionSubmodule e) := by
   have key := adjustedDegree_sections_lower_bound E d (LocalPointData.triv A) (e := e) (m := E.degree2) hR (by omega) le_rfl s
     (Finset.disjoint_empty_right s)
   simp only [d.adjustedDegree_triv, d.adjustedD_triv, mul_comm (Real.log _) (A.localDefect _ _ _)] at key
-  have hCommutantTop : d.deg (commutant_bound_of_pow_sub (jointJetMatrix E e) (jointJetDomain E e)) ≤ 0 :=
+  have hCommutantTop : d.deg (mapIntMatrix (jointJetMatrix E e) (jointJetDomain E e)) ≤ 0 :=
     d.nonpos _ (generated_map _ (generated_direct_sum generated_top (generated_lam E)))
   linarith
 

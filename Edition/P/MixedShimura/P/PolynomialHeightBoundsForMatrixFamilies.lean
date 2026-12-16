@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2.N
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 open MixedShimura2.Special2.MainReduction3 (imaginaryCornerShift hInitialBound3 EffectiveLiftStatement EffectiveReductionHeightStatement)
 variable {g r : ℕ}
@@ -284,7 +284,7 @@ theorem reduced_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lower
   have hBounded25 : BoundedEntries _ B b := fun p q => (hStep16 p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hBoundedS : BoundedEntries _ B s := fun p q => (hUnitBounded p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hBoundedMul := hBounded25.translateWitt.mul hB (BoundedEntries.symplectic_form (g := g) (E := ℚ))
-  have hBoundedSub : BoundedEntries _ B fun i => group_compatibility_of_lifts (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hB hEntryBound19 (BoundedEntries.from_cols2 hB BoundedEntries.zero9 hBounded25)
+  have hBoundedSub : BoundedEntries _ B fun i => jacobiBlockMatrix (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hB hEntryBound19 (BoundedEntries.from_cols2 hB BoundedEntries.zero9 hBounded25)
     (BoundedEntries.stackRows hB (hBoundedMul.mul hB hEntryBound19).neg2 BoundedEntries.zero9)
     (BoundedEntries.from_blocks hB BoundedEntries.one2 (hBoundedS.sub2 hB ((hBoundedMul.mul hB hBounded25).smul hTwoLe7)) BoundedEntries.zero9 BoundedEntries.one2)) _ _
   have hBoundedCoord : BoundedEntries _ B fun i => i.1.2.1.1 := fun p q => ((hBoundedSub.congr e1) p q).of_le2 fun i => (Int.norm_cast_rat _).ge

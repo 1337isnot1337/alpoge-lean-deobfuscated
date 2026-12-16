@@ -95,13 +95,13 @@ theorem exists_bounded_coset_rep (hg : congruenceGeneration D 1 b) (finiteIndex 
   exact_mod_cast Nat.pow_le_pow_right (Nat.succ_pos _) (hLSpec.le.trans (hCardLe.trans_le (hQSpec.trans t1)))
 theorem translate_span_bounded (g : t ∈ D.level2 1) (z : ∀ i j, |t.1 i j| ≤ (a : ℕ)) {A : Set (Vec2 D.n ℤ)} (a1 : ∀ x ∈ A, ∀ i, (|x i| : ℝ) ≤ ω)
     (h : D.Sub (Submodule.span ℚ (matrixCentralizer '' A))) (o : D.n * (a * ω) ≤ ω') :
-    ComplexityAtMost2 D.L D.y₀ Γ ω' (relfinrank_bounds_of_orbit_card Γ (act2 t '' domain2 D.L D.y₀ (Submodule.span ℚ (matrixCentralizer '' A)))) := by
+    ComplexityAtMost2 D.L D.y₀ Γ ω' (orbitSet Γ (act2 t '' domain2 D.L D.y₀ (Submodule.span ℚ (matrixCentralizer '' A)))) := by
   refine ⟨(t.1 *ᵥ ·) '' A, forall_mem_image.2 fun x m i => le_trans ?_ o, ?_⟩
   · rw [mulVec, dotProduct, Int.cast_sum]
     exact (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (a * ω) fun j _ => by
       rw [Int.cast_mul, abs_mul]
       exact mul_le_mul (by exact_mod_cast z i j) (a1 x m j) (abs_nonneg _) a.cast_nonneg).trans_eq (by simp))
-  change D.Sub (Submodule.span ℚ (matrixCentralizer '' _)) ∧ _ = relfinrank_bounds_of_orbit_card Γ (domain2 D.L D.y₀ (Submodule.span ℚ (matrixCentralizer '' _)))
+  change D.Sub (Submodule.span ℚ (matrixCentralizer '' _)) ∧ _ = orbitSet Γ (domain2 D.L D.y₀ (Submodule.span ℚ (matrixCentralizer '' _)))
   rw [show matrixCentralizer '' ((t.1 *ᵥ ·) '' A) = (hgZero2 ℚ t).mulVecLin '' (matrixCentralizer '' A) by
     rw [image_image, image_image]; exact congrArg (· '' A) (funext fun x => funext fun i => (Int.castRingHom ℚ).map_mulVec _ _ i),
     ← Submodule.map_span]

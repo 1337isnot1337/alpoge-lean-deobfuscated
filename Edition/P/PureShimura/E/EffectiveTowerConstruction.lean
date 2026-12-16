@@ -67,17 +67,17 @@ theorem normalization_step_bounded {x : Fin (n + 1) → K} (hx : AlgebraicIndepe
       exact integral_generator h2 i
   have lc : intPolyEval (fun i => x i - c i * (x 0 / c 0)) Q.leadingCoeff = ν := by rw [leadingCoeff, hd, hl, eq_intCast, map_intCast]
   have hr : ∀ ρ ∈ (Q.map (intPolyEval fun i => x i - c i * (x 0 / c 0))).roots,
-      Condition x' (c 0 ^ Height3.mem_roots_map_of_eval_eq_zero (E 1 (E 1 X)) * (ν * ρ)) (E 1 (E 1 (E 1 X))) := fun ρ h => bounded_algebraic_relation _ _ K x' _ _ _ _ h2 (by rw [Fintype.card_fin]; omega)
+      Condition x' (c 0 ^ Height3.scaledRootBound (E 1 (E 1 X)) * (ν * ρ)) (E 1 (E 1 (E 1 X))) := fun ρ h => bounded_algebraic_relation _ _ K x' _ _ _ _ h2 (by rw [Fintype.card_fin]; omega)
     (hc 0).1 c1 hw (lc ▸ lead h1 (by omega) hQ ((eval_map _ ρ).symm.trans (isRoot_of_mem_roots h)))
   have hRootsCardBound := (card_roots' (Q.map (intPolyEval fun i => x i - c i * (x 0 / c 0)))).trans (natDegree_map_le.trans (hd.le.trans dX))
   rw [(IsAlgClosed.splits _).eval_eq_prod_roots, leadingCoeff_map_of_leadingCoeff_ne_zero _
     (lc ▸ Int.cast_ne_zero.2 hCSpec), lc] at ev
   generalize (Q.map (intPolyEval fun i => x i - c i * (x 0 / c 0))).roots = Z at hr ev hRootsCardBound
-  obtain ⟨M, hMEq10⟩ : ∃ M, M = c 0 ^ Height3.mem_roots_map_of_eval_eq_zero (E 1 (E 1 X)) * (ν * ν).natAbs := ⟨_, rfl⟩
+  obtain ⟨M, hMEq10⟩ : ∃ M, M = c 0 ^ Height3.scaledRootBound (E 1 (E 1 X)) * (ν * ν).natAbs := ⟨_, rfl⟩
   have M0 : 0 < M := hMEq10 ▸ mul_pos (pow_pos (hc 0).1 _) (Int.natAbs_pos.2 (mul_ne_zero hCSpec hCSpec))
   have MX : M * c 0 * ν.natAbs ≤ E 1 (E 1 (E 1 X)) := by rw [hMEq10, Int.natAbs_mul]; exact tower_bound_of_le h2
   have hMBound : M ≤ E 1 (E 1 (E 1 X)) := by rw [hMEq10, Int.natAbs_mul]; exact tower_bound_of_le h2
-  have hM : (M : K) = c 0 ^ Height3.mem_roots_map_of_eval_eq_zero (E 1 (E 1 X)) * (ν * ν) := by
+  have hM : (M : K) = c 0 ^ Height3.scaledRootBound (E 1 (E 1 X)) * (ν * ν) := by
     rw [hMEq10, Nat.cast_mul, Nat.cast_pow, ← Int.cast_natCast (Int.natAbs _), Int.natAbs_of_nonneg (mul_self_nonneg ν), Int.cast_mul]
   have ln : ∀ {τ : Type} [Fintype τ] {T : τ → K} {a b z : K} (u v : ℤ), Condition T a (E 1 (E 1 (E 1 X))) → Condition T b (E 1 (E 1 (E 1 X))) →
       u.natAbs ≤ E 1 (E 1 (E 1 X)) → v.natAbs ≤ E 1 (E 1 (E 1 X)) → z = u * a - v * b → Condition T z (E 5 X) :=
@@ -208,13 +208,13 @@ theorem towerData_succ_step (hX : ScaleAtLeast65536 X) (hSuccLe4 : n + 1 ≤ X) 
   obtain ⟨s0, s1, s2⟩ := (cs (· ∈ Ω)).1 fun _ => id
   have hProductPos := mul_pos hPos13 hInductionBound
   have μ1 : μ ≤ E 1 (E 1 (E 1 Y)) := (Nat.le_of_dvd hPos13 d0).trans (by omega)
-  have u0 := mul_pos (pow_pos hAPos6 (Height3.mem_roots_map_of_eval_eq_zero Y)) hAPos6
-  have u1 : A₁ ^ Height3.mem_roots_map_of_eval_eq_zero Y * A₁ ≤ E 1 Y := tower_bound_of_le hY
+  have u0 := mul_pos (pow_pos hAPos6 (Height3.scaledRootBound Y)) hAPos6
+  have u1 : A₁ ^ Height3.scaledRootBound Y * A₁ ≤ E 1 Y := tower_bound_of_le hY
   have hLeMul3 := u1.trans (routing_lower_bound.trans exists_singleton_norm_lower_bound)
   have hProdLe23 : N * N' ≤ E 1 Y := tower_bound_of_le hY
   have u4 : P.card + Ψ.card + 1 ≤ E 1 Y := tower_bound_of_le hY
   have h3 := ((hY.E 1).E 1).E 1
-  refine ⟨Ω, B, _, (A₁ ^ Height3.mem_roots_map_of_eval_eq_zero Y * A₁) ^ Height3.mem_roots_map_of_eval_eq_zero (E 1 (E 1 (E 1 Y))) * μ, Finset.singleton_subset_iff.2 s0, hProductPos,
+  refine ⟨Ω, B, _, (A₁ ^ Height3.scaledRootBound Y * A₁) ^ Height3.scaledRootBound (E 1 (E 1 (E 1 Y))) * μ, Finset.singleton_subset_iff.2 s0, hProductPos,
     ⟨mul_pos (pow_pos u0 _) (Nat.pos_of_dvd_of_pos d0 hPos13), by omega, tower_bound_of_le h3, by omega⟩, (cs _).2 ⟨⟨(has_small_quotient_adjoin hx).discriminant_ne_zero_of_adjoint hFirstFamily,
       (integral_of_bounded_poly hX hF).mono (by omega)⟩, fun p m => (hP' p m).imp_right fun h => by
         simpa using ((az _ (h.mono ZY)).ratio_scalar_descends (hY.E 1) (a2.mono (by omega)) 1 (-1) (tower_bound_of_le hY) (tower_bound_of_le hY)).mono hTripleLeFive,
@@ -222,15 +222,15 @@ theorem towerData_succ_step (hX : ScaleAtLeast65536 X) (hSuccLe4 : n + 1 ≤ X) 
   obtain ⟨t, slotDegree, hMaxSpec⟩ := H a
   obtain ⟨p, mp, hpMax⟩ := P.exists_max_image a ⟨y, a3⟩
   obtain ⟨T, T1, hT⟩ := exists_cons_forall_iff p t
-  have sz : ∀ i, Condition T (((A₁ ^ Height3.mem_roots_map_of_eval_eq_zero Y * A₁) ^ Height3.mem_roots_map_of_eval_eq_zero (E 1 (E 1 (E 1 Y))) * μ : ℕ) * x i) (E 1 (E 1 (E 1 (E 1 Y)))) := fun i => by
+  have sz : ∀ i, Condition T (((A₁ ^ Height3.scaledRootBound Y * A₁) ^ Height3.scaledRootBound (E 1 (E 1 (E 1 Y))) * μ : ℕ) * x i) (E 1 (E 1 (E 1 (E 1 Y)))) := fun i => by
     replace hMaxSpec := fun i => (hMaxSpec i).reindex2 (T' := T) Fin.succ (congrFun T1)
     have q := bounded_algebraic_relation _ _ K T x' _ Y A₁ hY (by rw [Fintype.card_fin]; omega) hAPos6 hRemainderBound3 hMaxSpec ((hP' p mp).2.mono ZY)
     rw [Nat.cast_mul, Nat.cast_pow, mul_assoc]
     refine bounded_algebraic_relation _ _ K T _ _ _ _ h3 (by rw [Fintype.card_option, Fintype.card_fin]; omega) u0 hLeMul3 (Option.forall.2 ⟨?_, fun i => ?_⟩)
       ((hNThird i).mono (by omega))
-    · convert ((hT (Condition T · (E 1 Y))).1 (integral_generator (hY.E 1))).1.ratio_scalar_descends (hY.E 1) q (A₁ ^ Height3.mem_roots_map_of_eval_eq_zero Y * A₁ : ℕ) A₁ u1 (hRemainderBound3.trans l1) using 1
+    · convert ((hT (Condition T · (E 1 Y))).1 (integral_generator (hY.E 1))).1.ratio_scalar_descends (hY.E 1) q (A₁ ^ Height3.scaledRootBound Y * A₁ : ℕ) A₁ u1 (hRemainderBound3.trans l1) using 1
       simp only [Option.elim]; push_cast; ring
-    · convert ((hMaxSpec i).up 1).ratio_scalar_descends (hY.E 1) q (A₁ ^ Height3.mem_roots_map_of_eval_eq_zero Y : ℕ) 0 ((Nat.le_mul_of_pos_right _ hAPos6).trans u1) (Nat.zero_le _) using 1
+    · convert ((hMaxSpec i).up 1).ratio_scalar_descends (hY.E 1) q (A₁ ^ Height3.scaledRootBound Y : ℕ) 0 ((Nat.le_mul_of_pos_right _ hAPos6).trans u1) (Nat.zero_le _) using 1
       simp only [Option.elim]; push_cast; ring
   refine ⟨T, ⟨(hT (· ∈ Ω)).2 ⟨s1 p mp, fun i => s2 _ (slotDegree.mem i)⟩, fun O o h => ?_, fun L _ j ι h => ?_, fun L _ _ j 𝒪 z A c => ?_⟩, sz⟩
   · obtain ⟨o, o'⟩ := (hT (· ∈ O)).1 o
@@ -283,7 +283,7 @@ theorem _root_.PureShimuraBounds2.EffectiveResidueSeparation.mono : PureShimuraB
   have routing_lower_bound := (le_E 1 _).trans l
   have l1 := (le_E 1 _).trans routing_lower_bound
   have relativeMass := (le_E 1 _).trans l1
-  obtain ⟨M, hMEq10⟩ : ∃ M, M = A₁ ^ Height3.mem_roots_map_of_eval_eq_zero Z := ⟨_, rfl⟩
+  obtain ⟨M, hMEq10⟩ : ∃ M, M = A₁ ^ Height3.scaledRootBound Z := ⟨_, rfl⟩
   have hNMPos : 0 < N * M := hMEq10 ▸ mul_pos hPos13 (pow_pos hAPos6 _)
   refine ⟨Ψ, _, (E 1 (E 1 Z)).factorial, sub, hNMPos, Nat.factorial_pos _, hMEq10 ▸ le_trans (tower_bound_of_le hIteratedX) l1, le_trans (tower_bound_of_le ((hIteratedX.E 1).E 1)) l,
     hSubtypeBound.trans relativeMass, fun ψ m => (hΨ ψ m).imp_right (·.mono relativeMass), fun a => (H a).imp fun t ⟨slotDegree, hMaxSpec⟩ => ?_⟩

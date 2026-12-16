@@ -25,8 +25,8 @@ theorem disagreement_map : disagreementUnderFunctions := by
 theorem tail_prob_le_box_approx_error : sizedTailBound := by
   intro X x π h
   obtain ⟨hl, ht⟩ := h
-  have key := abs_sub_le_total_variation (pairConsistencyIndicator.map X) (box_estimate_of_components x) {y : ℤ | Real.exp x < |(y : ℝ)|}
-  rw [map_measureReal_apply (measurable_of_local hl) MeasurableSet.of_discrete, measureReal_def (box_estimate_of_components _),
+  have key := abs_sub_le_total_variation (pairConsistencyIndicator.map X) (uniformExpIntervalMeasure x) {y : ℤ | Real.exp x < |(y : ℝ)|}
+  rw [map_measureReal_apply (measurable_of_local hl) MeasurableSet.of_discrete, measureReal_def (uniformExpIntervalMeasure _),
     PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, sub_zero] at key
   exact ((le_abs_self _).trans key).trans ht
 

@@ -79,7 +79,7 @@ theorem exists_invariant_measure : ∃ ν, isInvariantGroupMeasure D ν := by
   have hfc : Continuous f := continuous_subtype_val
   have hfm : Measurable f := hfc.measurable
   have hy₀ : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have hContDist : Continuous fun g : hasGraphSizeBound D.n => derivation_div_self_sub D D.y₀ (of g *ᵥ D.y₀) := by
+  have hContDist : Continuous fun g : hasGraphSizeBound D.n => domainSeparation D D.y₀ (of g *ᵥ D.y₀) := by
     have hContDiff : Continuous fun g : hasGraphSizeBound D.n => (of g *ᵥ D.y₀ - D.y₀) :=
       (continuous_id.matrix_mulVec continuous_const).sub continuous_const
     exact hContDiff.dotProduct (continuous_const.matrix_mulVec hContDiff)
@@ -96,21 +96,21 @@ theorem exists_invariant_measure : ∃ ν, isInvariantGroupMeasure D ν := by
     show Measure.map (f ∘ fun a => (⟨h, hh⟩ : ComponentGroup D) * a) μ = Measure.map f μ
     rw [← Measure.map_map hfm hm, map_mul_left_eq_self]
   · intro r hr
-    have hS : MeasurableSet {g : hasGraphSizeBound D.n | derivation_div_self_sub D D.y₀ (of g *ᵥ D.y₀) ≤ r} :=
+    have hS : MeasurableSet {g : hasGraphSizeBound D.n | domainSeparation D D.y₀ (of g *ᵥ D.y₀) ≤ r} :=
       (isClosed_le hContDist continuous_const).measurableSet
     rw [Measure.map_apply hfm hS]
     constructor
-    · have hU : IsOpen {a : ComponentGroup D | derivation_div_self_sub D D.y₀ (of (f a) *ᵥ D.y₀) < r} :=
+    · have hU : IsOpen {a : ComponentGroup D | domainSeparation D D.y₀ (of (f a) *ᵥ D.y₀) < r} :=
         isOpen_lt (hContDist.comp hfc) continuous_const
-      have h1 : (1 : ComponentGroup D) ∈ {a : ComponentGroup D | derivation_div_self_sub D D.y₀ (of (f a) *ᵥ D.y₀) < r} := by
-        show derivation_div_self_sub D D.y₀ ((1 : SquareMatrix D.n ℝ) *ᵥ D.y₀) < r
-        simpa [derivation_div_self_sub, hPolar] using hr
-      exact lt_of_lt_of_le (hU.measure_pos μ ⟨1, h1⟩) (measure_mono fun a (ha : derivation_div_self_sub D D.y₀ (of (f a) *ᵥ D.y₀) < r) =>
-        show derivation_div_self_sub D D.y₀ (of (f a) *ᵥ D.y₀) ≤ r from le_of_lt ha)
+      have h1 : (1 : ComponentGroup D) ∈ {a : ComponentGroup D | domainSeparation D D.y₀ (of (f a) *ᵥ D.y₀) < r} := by
+        show domainSeparation D D.y₀ ((1 : SquareMatrix D.n ℝ) *ᵥ D.y₀) < r
+        simpa [domainSeparation, hPolar] using hr
+      exact lt_of_lt_of_le (hU.measure_pos μ ⟨1, h1⟩) (measure_mono fun a (ha : domainSeparation D D.y₀ (of (f a) *ᵥ D.y₀) < r) =>
+        show domainSeparation D D.y₀ (of (f a) *ᵥ D.y₀) ≤ r from le_of_lt ha)
     · have hK := (component_isClosed D).isClosedEmbedding_subtypeVal.isCompact_preimage
         (((hG.out D).2.2.2.2 D.y₀ hy₀).1 r)
-      have he : f ⁻¹' {g : hasGraphSizeBound D.n | derivation_div_self_sub D D.y₀ (of g *ᵥ D.y₀) ≤ r} =
-          Subtype.val ⁻¹' {g ∈ FrameworkConditions D | derivation_div_self_sub D D.y₀ (g *ᵥ D.y₀) ≤ r} := by
+      have he : f ⁻¹' {g : hasGraphSizeBound D.n | domainSeparation D D.y₀ (of g *ᵥ D.y₀) ≤ r} =
+          Subtype.val ⁻¹' {g ∈ FrameworkConditions D | domainSeparation D D.y₀ (g *ᵥ D.y₀) ≤ r} := by
         ext a
         exact Iff.intro (fun h => ⟨a.2, h⟩) (fun h => h.2)
       rw [he]

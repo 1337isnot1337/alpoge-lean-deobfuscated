@@ -15,10 +15,10 @@ variable {n : ℕ} {D : Datum2} {y b : Vec2 D.n ℝ} {w : Vec2 D.n ℂ}
 
 theorem e2_isAut_and_inverse (h : y ∈ periodPoints2 D.L) (e : D.complexAdjoint y *ᵥ w = -I • w) : harm D.L (D.e2 w) ∧ D.e2 w * quadraticExp (-ad D.L ℂ w) = 1 := by
   have k := ad_iad_mulVec_commutator (L := D.L) (permutationTags y) w
-  rw [show scaling_zero_iff_components D.L (permutationTags y) *ᵥ w = w by rw [scaling_zero_iff_components, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ w = _ from e, smul_smul]; simp] at k
+  rw [show iSmulAd D.L (permutationTags y) *ᵥ w = w by rw [iSmulAd, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ w = _ from e, smul_smul]; simp] at k
   have c := tripotent_of_mem_period h
   unfold IsNilpotentCube at c
-  have := (weight_relations (H := -scaling_zero_iff_components D.L (permutationTags y)) (W := ad D.L ℂ w) (by linear_combination (norm := noncomm_ring) -c)
+  have := (weight_relations (H := -iSmulAd D.L (permutationTags y)) (W := ad D.L ℂ w) (by linear_combination (norm := noncomm_ring) -c)
     (by linear_combination (norm := noncomm_ring) k)).2.2
   exact ⟨isAut_exp_of_ad_cube_zero this, truncExp_mul_truncExp_neg this⟩
 theorem cayley_sub_mem_iff (h : y ∈ periodPoints2 D.L) (m : b ∈ shiftedVertexProduct D.L y) {U : Submodule ℝ (Vec2 D.n ℝ)} (s : Lie.Sub D.L U)

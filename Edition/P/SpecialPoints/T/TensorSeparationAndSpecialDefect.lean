@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimuraBounds2.U.TensorSeparationAndDefect
 open PureShimura2 MvPolynomial
 open GrowthBounds (CoordDual Le IsTrivialOn)
-open Siegel2.F (coordForm formsOver compare_of_coordinate_dependence)
+open Siegel2.F (coordForm formsOver pointClosureOver)
 variable {Y Y' κ : Type} {j : ℕ}
 
 section
@@ -133,8 +133,8 @@ theorem le_ack_iterate2 {k R a : ℕ} (B : ScaleAtLeast65536 R) (h : Le k R a) (
 
 structure SubFamily (D : Datum2) (θ : Vec2 D.n ℝ → κ → ℂ) : Prop where
   mono : ∀ W W', W ⊆ W' → complexDimension2 D θ W ≤ complexDimension2 D θ W'
-  al : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Closed2 D.X (coordForm θ) (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) ∧ complexDimension2 D θ (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y
-  sp : ∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)
+  al : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Closed2 D.X (coordForm θ) (orbitSet (D.level2 3) (D.subspaceSlice U y)) ∧ complexDimension2 D θ (orbitSet (D.level2 3) (D.subspaceSlice U y)) = D.hFinMod U y
+  sp : ∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = orbitSet (D.level2 3) (D.subspaceSlice U y)
   le : ∀ p ∈ D.X, IsLeast {S | D.SpecialSet2 S ∧ p ∈ S} (D.pointSpecialClosure p)
 variable {D : Datum2} {θ : Vec2 D.n ℝ → κ → ℂ} {p q : Vec2 D.n ℝ} {W : Set (Vec2 D.n ℝ)} {U : RationalSubspace D.n}
 theorem special_geometry_of_imported_model (f : IsTrivialOn) (bs : ThetaBaseExistence) (hPrimeCase : CharacterizationStatement) (alg : PureShimura2.ThetaAlgebraicityFromTorsion) (t0 : PureShimura2.F.LevelThreeSpecialSetDescription) [Fintype κ] {𝒯} (normExponent : Siegel2.F.ImportedModel D.X θ 𝒯)
@@ -146,7 +146,7 @@ theorem special_geometry_of_imported_model (f : IsTrivialOn) (bs : ThetaBaseExis
   obtain ⟨t1, t2⟩ := t0 D 3 _ θ' hThetaRel three_pos dvd_rfl b rfl
   exact ⟨(f.hNSucc _ _ _ (f.hFieldInput _ _ _ _ _ normExponent).1).2.2.2.1, fun U y n => let ⟨u, v⟩ := alg D 3 _ θ' hThetaRel three_pos dvd_rfl b U y n
     ⟨(congrFun e _).mpr u.1, (d _).trans v⟩, t1, fun p m => (t2 p m).1⟩
-theorem top (h : p ∈ D.X) : D.IsAdmissibleExtension ⊤ p ∧ D.X ⊆ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs ⊤ p) :=
+theorem top (h : p ∈ D.X) : D.IsAdmissibleExtension ⊤ p ∧ D.X ⊆ orbitSet (D.level2 3) (D.subspaceSlice ⊤ p) :=
   ⟨⟨h, fun _ _ _ _ => trivial, L.mem_realSpan_top⟩, fun _ m => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ ⟨m, L.mem_realSpan_top⟩⟩
 variable (s : SubFamily D θ)
 include s
@@ -155,20 +155,20 @@ theorem SubFamily.low (h : p ∈ W) (w : W ⊆ D.X) : (D.sd p : ℤ) - complexDi
   obtain ⟨S, s1, s2, hSDim⟩ := Nat.sInf_mem (s := {n | ∃ S, D.SpecialSet2 S ∧ W ⊆ S ∧ Siegel2.F.dim D.X (coordForm θ) S = n})
     ⟨_, _, (s.sp _).2 ⟨_, _, (top (w h)).1, rfl⟩, w.trans (top (w h)).2, rfl⟩
   exact sub_le_sub_right (Nat.cast_le.2 (((s.dimension_formula (w h)).ge.trans (s.mono _ _ ((s.le p (w h)).2 ⟨s1, s2 h⟩))).trans hSDim.le)) _
-theorem SubFamily.up (a : D.IsAdmissibleExtension U p) (w : W ⊆ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U p)) : logDetDefect D θ W ≤ D.hFinMod U p - complexDimension2 D θ W :=
+theorem SubFamily.up (a : D.IsAdmissibleExtension U p) (w : W ⊆ orbitSet (D.level2 3) (D.subspaceSlice U p)) : logDetDefect D θ W ≤ D.hFinMod U p - complexDimension2 D θ W :=
   sub_le_sub_right (Nat.cast_le.2 (Nat.sInf_le (s := {n | ∃ S, D.SpecialSet2 S ∧ W ⊆ S ∧ Siegel2.F.dim D.X (coordForm θ) S = n})
     ⟨_, (s.sp _).2 ⟨_, _, a, rfl⟩, w, (s.al _ _ (L.compatible_of_admissible a)).2⟩)) _
-theorem SubFamily.special_dim_le_of_orbit_mem (h : p ∈ D.X) (h' : q ∈ D.X) (o : p ∈ relfinrank_bounds_of_orbit_card (D.level2 3) {q}) : D.sd p ≤ D.sd q :=
+theorem SubFamily.special_dim_le_of_orbit_mem (h : p ∈ D.X) (h' : q ∈ D.X) (o : p ∈ orbitSet (D.level2 3) {q}) : D.sd p ≤ D.sd q :=
   let ⟨γ, u, _, v, w⟩ := o
   ((s.dimension_formula h).ge.trans (s.mono _ _ ((s.le p h).2 ⟨(s.le q h').1.1, γ, u, q, PrimeFiltrationFamily.mem_own_lie_domain h', w.trans (congrArg _ v)⟩))).trans (s.dimension_formula h').le
 theorem SubFamily.kerFixedField [Fintype κ] (hLower8 : Siegel2.F.ProductExpansionNormBounds) (c : Siegel2.F.Closed2 D.X (coordForm θ) W) : ∃ t : Set ℂ, t.Countable ∧ ∀ K : Subfield ℂ, t ⊆ K →
-    ∀ S ∈ insert W {S | D.SpecialSet2 S}, ∀ p ∈ S, compare_of_coordinate_dependence D.X θ K p ⊆ S := by
+    ∀ S ∈ insert W {S | D.SpecialSet2 S}, ∀ p ∈ S, pointClosureOver D.X θ K p ⊆ S := by
   have : Countable (RationalSubspace D.n) := Function.Surjective.countable (f := fun t : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (t : Set (Vec2 D.n ℚ)))
     fun U => IsNoetherian.noetherian U
   choose! t ht using fun S (m : S ∈ insert W {S | D.SpecialSet2 S}) => (((hLower8 _ κ D.X θ).1 S) (m.elim (fun e => e ▸ c) fun m =>
     let ⟨_, _, a, e⟩ := (s.sp S).1 m; e ▸ (s.al _ _ (L.compatible_of_admissible a)).1)).1
   refine ⟨⋃ S ∈ insert W {S | D.SpecialSet2 S}, ↑(t S), Set.Countable.biUnion (Set.Countable.insert _ (Set.Countable.mono (s₁ := {S | D.SpecialSet2 S})
-    (fun S m => m.imp fun _ e => e.2.2.symm) (Set.countable_range fun U => relfinrank_bounds_of_orbit_card (D.level2 3) (domain2 D.L D.y₀ U)))) fun S _ => (t S).countable_toSet,
+    (fun S m => m.imp fun _ e => e.2.2.symm) (Set.countable_range fun U => orbitSet (D.level2 3) (domain2 D.L D.y₀ U)))) fun S _ => (t S).countable_toSet,
     fun K h S m p u x w => ?_⟩
   obtain ⟨T, t1, t2⟩ := ht S m
   refine t2.ge ⟨w.1, fun f v => w.2 f ?_ ((t2.le u).2 f v)⟩
@@ -200,7 +200,7 @@ theorem assemble_left_intermediate_consequence (f : IsTrivialOn) (bs : ThetaBase
   have hCommLe := fun p m => t2 K ProductExpansionNormBounds _ (Or.inr (hSpecialGeom.le p m).1.1) p (hSpecialGeom.le p m).1.2
   have sV := subset_of_closed2 hV.1
   obtain ⟨x, hx⟩ := hV.2.1
-  have ex : ∃ k, ∃ U y, D.TorsionMatrixCompatibility U y ∧ V ⊆ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y) ∧ D.hFinMod U y = k :=
+  have ex : ∃ k, ∃ U y, D.TorsionMatrixCompatibility U y ∧ V ⊆ orbitSet (D.level2 3) (D.subspaceSlice U y) ∧ D.hFinMod U y = k :=
     ⟨_, ⊤, x, L.compatible_of_admissible (top (sV hx)).1, sV.trans (top (sV hx)).2, rfl⟩
   obtain ⟨U, y₀, n, hl, hMinimal⟩ := Nat.find_spec ex
   obtain ⟨p₀, g1, g2, -⟩ := gen (fun _ => V) K K1 K2 fun _ => hV

@@ -43,7 +43,7 @@ theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraB
   have h1 := hc T
   have h2 := le_add_self.trans (hc (T + b))
   generalize K T = k at hk km h1
-  let R := fun (μ : Fin (e + 1) → Fin (k + 1)) (s : ℂ) (z : κ → ℂ) => ∏ i, finiteness_of_uniform_weight_bounds T (q i) s z ^ (μ i : ℕ) * (s ^ T) ^ (k - μ i)
+  let R := fun (μ : Fin (e + 1) → Fin (k + 1)) (s : ℂ) (z : κ → ℂ) => ∏ i, homogenizedEval T (q i) s z ^ (μ i : ℕ) * (s ^ T) ^ (k - μ i)
   have r1 : ∀ (v : _ → ℂ) s (z u : κ → ℂ), s ≠ 0 → (∀ i, z i = s * u i) →
       (∑ μ, v μ * R μ s z = 0 ↔ ∑ μ, v μ * ∏ i, aeval u (q i) ^ (μ i : ℕ) = 0) := fun v s z u s0 a => by
     have : ∀ μ, R μ s z = (∏ _ : Fin (e + 1), (s ^ T) ^ k) * ∏ i, aeval u (q i) ^ (μ i : ℕ) := fun μ => by
@@ -110,7 +110,7 @@ theorem explicit_elimination_assembly (cn : EntrywiseAnalyticAt.ProjectiveThetaI
     ⟨(hThetaMem i).1, fun γ a => (hThetaMem i).2 γ (lo (dvd_mul_right _ _) a)⟩
   have g2 := fun i => hGSpec δ _ _ w _ iso (lo (one_dvd _)) (lo (one_dvd _)) (fun γ => exists_integral_conjugate cn lv iso hDegreeAux) (hThetaMem i)
   generalize (S.C D).θ 3 = θ at unipotentCriterion_holds hk g1 g2 ⊢
-  obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.scheme_bound_of_auxiliary_inputs V y) {x ∈ D.scheme_bound_of_auxiliary_inputs V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
+  obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.subspaceSlice V y) {x ∈ D.subspaceSlice V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
       Real.log N' ≤ ((T + (T + 2) ^ C + 2) ^ c2 : ℕ) ∧ x = reindexRat α y} (fun x => θ x ∘ I) _
     (fun x => Sum.elim (fun i => θ x i * (θ (reindexRat δ x) i₁ / D.idx5 (hPowDiv2.hMem8 δ) x ^ w)) fun i => θ x i₀ * (θ (reindexRat δ x) i / D.idx5 (hPowDiv2.hMem8 δ) x ^ w))
     (fun x => Sum.elim (Siegel2.F.embed2 θ i₀ x) (Siegel2.F.embed2 θ i₁ (reindexRat δ x))) q T (2 * (T + (T + (T + (T + 2) ^ C + 2) ^ c2) + 2) ^ finiteness_branch_of_auxiliary_results) rfl (G _)
@@ -215,7 +215,7 @@ theorem explicit_local_expansion_assembly (lv : F.CanonicalHeights2) (overflow_l
   rw [e, lie_domain_eq_of_admissible m] at this
   obtain ⟨I, hI⟩ := this
   have hThetaTendsto : ∀ i, Tendsto ((S.C D).θ 3 · i) (𝓝[D.X] x) _ := fun i => ((ho D).2.1 _ (b.holomorphic i).1).1 x m.1
-  have le : 𝓝[D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y] x ≤ 𝓝[D.X] x := nhdsWithin_mono _ (Set.sep_subset _ _)
+  have le : 𝓝[D.subspaceSlice (D.lieCenter U) y] x ≤ 𝓝[D.X] x := nhdsWithin_mono _ (Set.sep_subset _ _)
   have hReindexTendsto : Tendsto (reindexRat δ) (𝓝[D.X] x) (𝓝[D.X] (reindexRat δ x)) :=
     (continuous_const.matrix_mulVec continuous_id).continuousWithinAt.tendsto_nhdsWithin neg_one_zpow_mul_self3.2
   rw [fx] at hReindexTendsto

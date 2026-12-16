@@ -20,17 +20,17 @@ theorem theta_modularity_from_aux : ThetaModularityFromAux := by
   obtain ⟨π, ζ, hζ, -, hmono⟩ := hB.mono γ
   obtain ⟨s, hs, hπ⟩ := hmono τ hτ
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 (hStabAux τ hτ)
-  have step : ∀ j, bound_of_combined_polynomial_families M τ (π j) ^ (8 * M ^ 2) = (s / s') ^ (8 * M ^ 2) * bound_of_combined_polynomial_families M τ j ^ (8 * M ^ 2) := by
+  have step : ∀ j, thetaConstantAtLevel M τ (π j) ^ (8 * M ^ 2) = (s / s') ^ (8 * M ^ 2) * thetaConstantAtLevel M τ j ^ (8 * M ^ 2) := by
     intro j
     have h1 := hπ j
     rw [hs'] at h1
     simp only [Pi.smul_apply, smul_eq_mul] at h1
-    have h2 : bound_of_combined_polynomial_families M τ (π j) = s / s' * ζ j * bound_of_combined_polynomial_families M τ j := by
+    have h2 : thetaConstantAtLevel M τ (π j) = s / s' * ζ j * thetaConstantAtLevel M τ j := by
       field_simp
       linear_combination h1
     rw [h2, mul_pow, mul_pow, hζ j, mul_one]
-  have iter : ∀ k : ℕ, bound_of_combined_polynomial_families M τ ((π ^ k) i₀) ^ (8 * M ^ 2) =
-      ((s / s') ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ i₀ ^ (8 * M ^ 2) := by
+  have iter : ∀ k : ℕ, thetaConstantAtLevel M τ ((π ^ k) i₀) ^ (8 * M ^ 2) =
+      ((s / s') ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ i₀ ^ (8 * M ^ 2) := by
     intro k
     induction k with
     | zero => simp

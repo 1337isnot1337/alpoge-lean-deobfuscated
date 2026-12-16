@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {θ : (ι → ℝ) → ℂ}
 
 theorem exists_theta_relation_over_field (cartanForm_map_one : ThetaSiegelLemma) (k : ComplexSubfield) [NumberField k] {T R C : Type} [AddCommGroup T] [Finite T] [Fintype R] [Finite C]
@@ -57,7 +57,7 @@ theorem exists_theta_relation_over_field (cartanForm_map_one : ThetaSiegelLemma)
   exact ⟨p, f, fun b => c b, fun b => ⟨fun e => c0 b (Subtype.ext e), h b, fun a => congrArg Subtype.val (hc b a)⟩⟩
 
 def doubleThetaTranslate (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (N : ℕ) (a x : ι → ZMod (2 * N ^ 2)) : (ι → ℝ) → ℂ :=
-  shift_invariant_of_le E (survives N fun i => (x i).val) (shift_invariant_of_le E (survives N fun i => (a i).val) θ)
+  twistedTranslate E (survives N fun i => (x i).val) (twistedTranslate E (survives N fun i => (a i).val) θ)
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem reduce_val_eq {N : ℕ} (h : 0 < N) (x : ι → ZMod (2 * N ^ 2)) : reduce2 N (fun i => (x i).val) = x := by
@@ -68,7 +68,7 @@ theorem reduce_val_eq {N : ℕ} (h : 0 < N) (x : ι → ZMod (2 * N ^ 2)) : redu
 def reduceIntVector (N : ℕ) : (ι → ℤ) →+ ι → ZMod (2 * N ^ 2) := (Int.castAddHom _).compLeft ι
 
 theorem shiftedTheta_cast (T : thetaChar E J θ) {N : ℕ} (h : 0 < N) (a x : ι → ℤ) :
-    doubleThetaTranslate E θ N (reduceIntVector N a) (reduceIntVector N x) = shift_invariant_of_le E (survives N x) (shift_invariant_of_le E (survives N a) θ) := by
+    doubleThetaTranslate E θ N (reduceIntVector N a) (reduceIntVector N x) = twistedTranslate E (survives N x) (twistedTranslate E (survives N a) θ) := by
   rw [doubleThetaTranslate, shift_shift, shift_shift, ← scaledChar_add, ← scaledChar_add, expPhase_congr_mod h (a' := a) (b' := x) (reduce_val_eq h (reduceIntVector N a)) (reduce_val_eq h (reduceIntVector N x)),
     shift_congr_mod T h (a' := x + a) (((reduceIntVector N).map_add _ _).trans ((congrArg₂ _ (reduce_val_eq h (reduceIntVector N x)) (reduce_val_eq h (reduceIntVector N a))).trans
       ((reduceIntVector N).map_add x a).symm))]
@@ -78,8 +78,8 @@ theorem galois_shiftedTheta_transport (T : thetaChar E J θ) {N : ℕ} (h : 0 < 
       s * doubleThetaTranslate E θ N (reduceIntVector N (u *ᵥ a)) (reduceIntVector N (j • c + u *ᵥ x)) (((j : ℝ) / N) • w) := by
   obtain ⟨s, hs⟩ := H.1 j
   refine ⟨s * (ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N (u *ᵥ x)) (survives N (j • c)) / 2) / ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N (j • c)) (((j : ℝ) / N) • w) / 2)), fun a => ?_⟩
-  have e := congrFun (shift_shift (E := E) (survives N (j • c)) (survives N (u *ᵥ x)) (shift_invariant_of_le E (survives N (u *ᵥ a)) θ)) (((j : ℝ) / N) • w)
-  rw [shift_invariant_of_le, shift_shift, ← scaledChar_add, ← scaledChar_add, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul] at e
+  have e := congrFun (shift_shift (E := E) (survives N (j • c)) (survives N (u *ᵥ x)) (twistedTranslate E (survives N (u *ᵥ a)) θ)) (((j : ℝ) / N) • w)
+  rw [twistedTranslate, shift_shift, ← scaledChar_add, ← scaledChar_add, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul] at e
   rw [shiftedTheta_cast T h, shiftedTheta_cast T h, shift_shift, ← scaledChar_add, Pi.smul_apply, smul_eq_mul, map_mul, galois_expPhase_compat H, hs, mulVec_add, smul_add,
     show ((j : ℝ) / N) • augmentedCoords c = survives N (j • c) from funext fun i => by simp [survives, augmentedCoords]; ring, mul_left_comm, mul_assoc,
     div_mul_eq_mul_div, ← e, mul_div_cancel_left₀ _ (expTwoPiI_ne_zero _)]
@@ -96,7 +96,7 @@ theorem exists_linear_equiv_mod_two_mul_sq (T : thetaChar E J θ) {N : ℕ} (h :
     (RingHom.map_mulVec (Int.castRingHom _) u a i).symm⟩
 
 omit [DecidableEq ι] in
-theorem shift_apply2 (y p : ι → ℝ) (f : (ι → ℝ) → ℂ) : shift_invariant_of_le E y f p = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E y p / 2) * f (p + y) := rfl
+theorem shift_apply2 (y p : ι → ℝ) (f : (ι → ℝ) → ℂ) : twistedTranslate E y f p = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E y p / 2) * f (p + y) := rfl
 
 theorem complement_mul_add (h1 : HeightAxioms) (p1 : hMulBound6) (cartanForm_map_one : ThetaSiegelLemma) : IsGoodPlace2 := by
   refine fun ι _ _ => ⟨12 * 2 ^ Fintype.card (Option ι) + 2, fun E J θ k _ η N' R w => ?_⟩
@@ -116,7 +116,7 @@ theorem complement_mul_add (h1 : HeightAxioms) (p1 : hMulBound6) (cartanForm_map
   choose t t0 ht using fun j => (ne_zero_and_algebraic_multiple (A j).1).2
   have f1 : ∀ a : ι → ℤ, survives N (2 ^ n • a) = survives N' a := fun a => hN ▸ survives_mul_nsmul (by positivity) N' a
   have f2 : ∀ a : ι → ℤ, survives N (N • a) = augmentedCoords a := scaledChar_smul_self n0
-  have hTranslateNormEq : ∀ x a p, ‖doubleThetaTranslate E θ N (reduceIntVector N (2 ^ n • a - x)) (reduceIntVector N x) p‖ = ‖shift_invariant_of_le E (survives N' a) θ p‖ := fun x a p => by
+  have hTranslateNormEq : ∀ x a p, ‖doubleThetaTranslate E θ N (reduceIntVector N (2 ^ n • a - x)) (reduceIntVector N x) p‖ = ‖twistedTranslate E (survives N' a) θ p‖ := fun x a p => by
     rw [shiftedTheta_cast T n0, shift_shift, ← scaledChar_add, add_sub_cancel, f1, Pi.smul_apply, norm_smul, norm_expTwoPiI2, one_mul]
   let ψ : ℤ × (ι → ℤ) →+ ZMod (2 * N ^ 2) × (ι → ZMod (2 * N ^ 2)) :=
     .prodMap (2 ^ n • Int.castAddHom _) (N • N' • reduceIntVector N)
@@ -188,7 +188,7 @@ theorem complement_mul_add (h1 : HeightAxioms) (p1 : hMulBound6) (cartanForm_map
       exact this.trans_eq (by rw [sub_eq_add_neg, Real.exp_add]; ring)
     · rw [Finset.sum_mul, Finset.mul_sum]
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-      rw [mul_assoc, norm_mul, mul_left_comm, norm_mul, doubleThetaTranslate, shift_invariant_of_le, shift_invariant_of_le, norm_mul, norm_mul, norm_expTwoPiI2, norm_expTwoPiI2, one_mul, one_mul]
+      rw [mul_assoc, norm_mul, mul_left_comm, norm_mul, doubleThetaTranslate, twistedTranslate, twistedTranslate, norm_mul, norm_mul, norm_expTwoPiI2, norm_expTwoPiI2, one_mul, one_mul]
       obtain ⟨c, hc⟩ := lo (((j₀ : ℝ) / 2 ^ n) • w) (z + _ + _)
       refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left hc hNormTPos.le).trans ?_) (norm_nonneg _)
       rw [mul_left_comm, ← hTranslateNormEq x, ← norm_mul]

@@ -40,7 +40,7 @@ lemma wittFamily_of_mem_frameVariable (j : K →+* ℂ) {y : L → ℂ} (h : y �
   aeval_rat_eq_zero_of_mem h P ((MixedShimura2.Special2.aeval_comp_alg_hom2 j.toRatAlgHom _ P).trans (by rw [e, map_zero]))
 lemma ev_embedding_eq_of_mem (j : K →+* ℂ) {a : K} (m : a ∈ generatedSubalgebra L) : ev (fun a : L => j a) a = j a :=
   (MixedShimura2.Special2.aeval_comp_alg_hom2 j.toRatAlgHom _ _).trans (congrArg j (aeval_preimage_eq m))
-lemma eval_map_lift_eq_ev (y : L → ℂ) (a : K) : eval y (MvPolynomial.map (algebraMap ℚ ℂ) (right_base_of_compatible_forms L a)) = ev y a := eval_map _ _ _
+lemma eval_map_lift_eq_ev (y : L → ℂ) (a : K) : eval y (MvPolynomial.map (algebraMap ℚ ℂ) (aevalPreimage L a)) = ev y a := eval_map _ _ _
 
 variable [Fintype L] {κ ι : Type} [Fintype κ] [Fintype ι] (j : K →+* ℂ) (π : κ → L) {I : Fin s → κ} {J : ι → κ}
 lemma lowerUnit_pow_mul_le (sec : AnalyticCurveStatement) (S : HasLocalProductExpansion δ L₀ fun a => π (I a)) {m i e k : ℕ} (hL : BoxOutputIndex δ L₀ (k * i + 1) ⊆ L) (p0 : ∀ c, (π c).1 ∈ L₀)
@@ -76,7 +76,7 @@ lemma lowerUnit_pow_mul_le (sec : AnalyticCurveStatement) (S : HasLocalProductEx
     filter_upwards [ce _ y b, ce _ y c, b2 y a b, (hCompAnalytic y).continuousAt.eventually (b1 y a b).ev] with y' b' c' d1 d2 a'
     rw [eval_rename] at c'
     exact (H _ _ (d2.comp π) (by rwa [← d1 a'])).1 _ ((d2.eventuallyEq_nhds_of_unique_germ (by rw [← d1 a']; exact b2 y' a' b')).fun_comp (· ∘ π))
-  refine ⟨g * rename π h * ∏ q, MvPolynomial.map (algebraMap ℚ ℂ) (right_base_of_compatible_forms L (aeval (fun o : Option _ => o.elim q.1 fun a => (π (I a)).1)
+  refine ⟨g * rename π h * ∏ q, MvPolynomial.map (algebraMap ℚ ℂ) (aevalPreimage L (aeval (fun o : Option _ => o.elim q.1 fun a => (π (I a)).1)
     (pderiv none (Q q)))), fun y => Ξ (fun z => β y z ∘ π) (y ∘ π ∘ I) ^ k, ?_, fun b hb => ?_, fun y hy g1 => ?_⟩
   · simp only [map_mul, map_prod, eval_map_lift_eq_ev, eval_rename, ev_embedding_eq_of_mem j (hAnalyticFamily _)]
     exact mul_ne_zero (mul_ne_zero hStepAux5 h0) (Finset.prod_ne_zero_iff.2 fun q _ => (map_ne_zero j).2 (complement_mul_add q))
@@ -150,10 +150,10 @@ lemma exists_monic_integral_relation2 (p1 : Siegel2.F.hMulBound6) (hZero5 : Tame
   have hSMem := fun t : τ => S.derivCoeffs_mem_succ fun a => (t.2.m a).1
   have hInvMem := fun t : τ => r1 _ (S.inv' _ _ (hSMem t))
   have hMulMem := fun t : τ => mul_mem (pow_mem (mem_ratAdjoin_of_mem (u t.1.2.2.2).2) k) (pow_mem (m1 t) e)
-  obtain ⟨z, hOneLeZ2, z0, r, hRSpec, hz⟩ := hLocalInput13 L τ (fun a => j a) A b (fun t => right_base_of_compatible_forms L (G t)) (fun t => t.1.1) (by
+  obtain ⟨z, hOneLeZ2, z0, r, hRSpec, hz⟩ := hLocalInput13 L τ (fun a => j a) A b (fun t => aevalPreimage L (G t)) (fun t => t.1.1) (by
     obtain ⟨y, hy, b1, f1⟩ := nz b exists_injective_family_of_distinct_fibers
     exact not_mem_definingIdeal hy fun c => f1 (by rw [(hb y hy b1).2, c, zero_div])) exists_injective_family_of_distinct_fibers fun t => by
-      obtain ⟨Q, cartanForm_map_one, complement_mul_add⟩ := ib L _ (A * MvPolynomial.map (algebraMap ℚ ℂ) (right_base_of_compatible_forms L (G t))) b t.1.1 pr exists_injective_family_of_distinct_fibers fun B =>
+      obtain ⟨Q, cartanForm_map_one, complement_mul_add⟩ := ib L _ (A * MvPolynomial.map (algebraMap ℚ ℂ) (aevalPreimage L (G t))) b t.1.1 pr exists_injective_family_of_distinct_fibers fun B =>
         ⟨C * max 1 B ^ e' * max 1 B ^ a, fun y hy b1 hB => by
           obtain ⟨x, hXMem, rowSchedule⟩ := (H y hy (hb y hy b1).1).2
           have V := (wittFamily_of_mem_frameVariable j hy).eigenvalue_integral_of_conj (NormedField.toAbsoluteValue ℂ)

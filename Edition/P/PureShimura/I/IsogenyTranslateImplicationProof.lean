@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.L Filter Topology PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel
 open Transfer4 (CoordDual digitIndex logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}
 section
 variable {s : TaggedSlotIndex} {E E' : Frame2 s D} {q : SquareMatrix s.s.N ℂ} {Z : Vec2 s.s.N ℂ} {y : Vec2 D.n ℝ}
@@ -34,7 +34,7 @@ theorem isogenyTranslate_of_inputs (pd : ProductDatumExists) (inducedMap : Produ
   obtain rfl := smul_right_injective _ (pow_ne_zero 1 (Nat.cast_ne_zero.2 fact_prime.ne_zero)) z
   subst e1
   have hPLeft := (p2 U h l).1 M k y E a
-  have hMulAssoc : h⁻¹ * E' * criterion_of_coordinate_denominators α = h⁻¹ * E := (Matrix.mul_assoc _ _ _).trans (congrArg _ e2)
+  have hMulAssoc : h⁻¹ * E' * ratMatrixToComplex α = h⁻¹ * E := (Matrix.mul_assoc _ _ _).trans (congrArg _ e2)
   have hCancel : h'⁻¹ * h * (h⁻¹ * E') = h'⁻¹ * E' := by
     rw [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 l.1)]
   have q := automorphism_of_two_frames (q := h'⁻¹ * h) (frame_isogeny_translate hPLeft b hMulAssoc) (by rw [hCancel]; exact (p2 U' h' l').1 M k' _ E' a')

@@ -64,13 +64,13 @@ theorem hodge_entry_bound_of_growth (f2 : ThetaMatrixArithmetic.BinaryField) {g 
   obtain ⟨T, hT, ten_pow_eight_le_T⟩ := B.ratIndicator τ hk.1
   have := hk.2.1
   have x0 : (0 : ℝ) ≤ (Module.finrank ℚ k + 1) * η := by positivity
-  have h1 : ∀ i ∈ T, δ * Real.exp (-((Module.finrank ℚ k + 1) * η)) ≤ ‖bound_of_combined_polynomial_families M τ i‖ := fun i hi => by
+  have h1 : ∀ i ∈ T, δ * Real.exp (-((Module.finrank ℚ k + 1) * η)) ≤ ‖thetaConstantAtLevel M τ i‖ := fun i hi => by
     have a := f2 k _ η (hs i).1 (mul_ne_zero s0 (Finset.prod_ne_zero_iff.1 ten_pow_eight_le_T i hi)) hTau (hs i).2.1 (hs i).2.2
-    have b : ‖s * bound_of_combined_polynomial_families M τ l‖ ≤ _ := (hs l).2.2 (RingEquiv.refl ℂ)
+    have b : ‖s * thetaConstantAtLevel M τ l‖ ≤ _ := (hs l).2.2 (RingEquiv.refl ℂ)
     rw [norm_mul] at a b
     rw [add_one_mul, neg_add', Real.exp_sub, ← mul_div_assoc, div_le_iff₀ (Real.exp_pos η)]
-    calc _ ≤ ‖bound_of_combined_polynomial_families M τ l‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M τ i‖) := mul_le_mul hl a (Real.exp_pos _).le (norm_nonneg _)
-      _ = ‖bound_of_combined_polynomial_families M τ i‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M τ l‖) := by ring
+    calc _ ≤ ‖thetaConstantAtLevel M τ l‖ * (‖s‖ * ‖thetaConstantAtLevel M τ i‖) := mul_le_mul hl a (Real.exp_pos _).le (norm_nonneg _)
+      _ = ‖thetaConstantAtLevel M τ i‖ * (‖s‖ * ‖thetaConstantAtLevel M τ l‖) := by ring
       _ ≤ _ := by gcongr
   generalize (Module.finrank ℚ k + 1) * η = x at x0 h1 ⊢
   have h2 := (Finset.prod_le_prod₀ (fun _ _ => by positivity) h1).trans ((norm_prod _ _).symm.trans_le (de T hT))
@@ -144,7 +144,7 @@ theorem exists_lift_congr_pm_one (hMulLeftLe : GaloisCompositionAndLevelFourActi
     · exact (dl.mul_right ((1 : Matrix _ _ ℤ) i j)).trans (dvd_of_eq (sub_one_mul _ _))
     all_goals simp [-fromBlocks_one]
   obtain ⟨κ, hKappaNe, h⟩ := mk.val
-  replace h : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ * bound_of_combined_polynomial_families M τ' c := fun c => by
+  replace h : ∀ c, σ (thetaConstantAtLevel M τ c) = κ * thetaConstantAtLevel M τ' c := fun c => by
     have p := (c2 _ _ _ _ ((d g).2 τ' mk.tgt).1).1 M hM 0
     rw [shift_survives_zero_eq_self] at p
     rw [theta_level_eq_shifted d hk.1, theta_level_eq_shifted d mk.tgt, ← theta_rational_eq_shifted d hk.1, h M _ (by positivity) dvd_rfl, theta_rational_eq_shifted d mk.tgt, ← p, ← p]
@@ -157,7 +157,7 @@ theorem exists_lift_congr_pm_one (hMulLeftLe : GaloisCompositionAndLevelFourActi
   obtain ⟨c₀, hc⟩ := Finset.card_pos.1 (B.card T hT ▸ (by positivity) : 0 < T.card)
   have n0 := Finset.prod_ne_zero_iff.1 ten_pow_eight_le_T c₀ hc
   have n1 := (map_ne_zero σ).2 n0
-  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
+  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * thetaConstantAtLevel M τ c₀ / σ (thetaConstantAtLevel M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
     rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]

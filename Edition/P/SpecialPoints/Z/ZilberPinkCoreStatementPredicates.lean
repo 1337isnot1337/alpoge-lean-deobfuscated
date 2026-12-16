@@ -72,9 +72,9 @@ def uniformKernelLevelBound : Prop := ∀ D R, isBoundedDatum D R → kernelLeve
 def uniformHeightOrSubspace : Prop := ∀ D R, isBoundedDatum D R → heightOrSubspaceAlt (S.C D) (F R)
 def uniformDimensionDescent : Prop := ∀ D R, isBoundedDatum D R → dimensionDescentStep (S.C D) (F R)
 def torsionLevelFromThreeBounds : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b, ScaleAtLeast65536 b → D.n ≤ b → flagWeightsSatisfy b (C.ζ 3) → kernelLevelBound C b → heightOrSubspaceAlt C b → dimensionDescentStep C b → polyTorsionLevelBound C (A 1 b)
-def local_constancy_of_analytic_ring (n b δ e : ℕ) : ℕ := slotDegree (n ^ 2 + 60) (δ + e + b)
-def SmallPointGapAndCounting : Prop := ∀ D R, isBoundedDatum D R → UniformQuantitativeBounds D ((S.C D).θ 3) (F R) (local_constancy_of_analytic_ring D.n (F R))
-def existsCountingInput : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), ∃ b, UniformQuantitativeBounds D (C.θ 3) b (local_constancy_of_analytic_ring D.n b)
+def countingSlotDegree (n b δ e : ℕ) : ℕ := slotDegree (n ^ 2 + 60) (δ + e + b)
+def SmallPointGapAndCounting : Prop := ∀ D R, isBoundedDatum D R → UniformQuantitativeBounds D ((S.C D).θ 3) (F R) (countingSlotDegree D.n (F R))
+def existsCountingInput : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), ∃ b, UniformQuantitativeBounds D (C.θ 3) b (countingSlotDegree D.n b)
 def existsMonotoneCountingInput : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), ∃ b c, (∀ e, Monotone (c · e)) ∧ UniformQuantitativeBounds D (C.θ 3) b c
 
 def optimalFamilyBounds (D : Datum2) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (K : Set ℂ) (ω : ℝ) (V : Set (Vec2 D.n ℝ)) : Prop :=
@@ -84,7 +84,7 @@ def optimalFamilyBounds (D : Datum2) {κ : Type} (θ : Vec2 D.n ℝ → κ → �
 def optimalBoundsFromCounting : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b c, ScaleAtLeast65536 b → D.n ≤ b → C.r 3 ≤ b → flagWeightsSatisfy b (C.ζ 3) → polyTorsionLevelBound C b → UniformQuantitativeBounds D (C.θ 3) b c →
   ∀ δ d e K V, 0 < e → FinitelyGeneratedOfDegree2 d K → IsCutOutByHomogeneousEquations D.X (C.θ 3) K δ V →
     optimalFamilyBounds D (C.θ 3) K ((slotDegree 3 b * (c (δ + 1) (slotDegree 2 b * e) + 1)) ^ 8 * (d : ℝ) ^ (1 / (e : ℝ))) V ∧
-    ∀ W, Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm (C.θ 3)) D.SpecialSet2 V W → ∃ U y, D.IsAdmissibleExtension U y ∧ IsLeast {S | D.SpecialSet2 S ∧ W ⊆ S} (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) ∧
+    ∀ W, Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm (C.θ 3)) D.SpecialSet2 V W → ∃ U y, D.IsAdmissibleExtension U y ∧ IsLeast {S | D.SpecialSet2 S ∧ W ⊆ S} (orbitSet (D.level2 3) (D.subspaceSlice U y)) ∧
       LinearGroup.SpannedByBounded U ((slotDegree 3 b * (c (δ + 1) (slotDegree 2 b) + 1) * d) ^ slotDegree 2 b)
 structure isDefinedAtLevel {D : Datum2} (C : D.ThetaFamilyData) (M b : ℕ) : Prop where
   hundred_le_lam : ScaleAtLeast65536 b ∧ D.n ≤ b ∧ logT M b

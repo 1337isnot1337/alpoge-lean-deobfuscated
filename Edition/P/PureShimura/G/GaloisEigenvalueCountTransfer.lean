@@ -14,7 +14,7 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
 open hEAux7 (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
@@ -37,16 +37,16 @@ theorem ev_pow_eq (unipotentCriterion_holds : UnipotentCriterion) (h : σ ∈ K 
   rw [ev, map_pow, Matrix.map_pow]
   have := spectrumCard_pow_eq (g := (R.ϱ l σ).map i) (mul_one 1) (.one_left _) ((haAux7 R l σ).1.1.map i.mapMatrix) ((unipotentCriterion_holds _).1 l i _ (coeffValLe_of_mem_kernel_prime_pow h)) o
   rwa [one_mul, one_mul, sub_self, add_zero, add_zero] at this
-theorem semiconjBy_pow_map {W : SquareMatrix D.n ℚ_[l]} {δ : SquareMatrix D.n ℚ} {c e : ℕ} (p : W * proj_mul_centralizer_eq_mul_proj δ ^ e = R.ϱ l σ ^ c * W) (j : ℕ) :
+theorem semiconjBy_pow_map {W : SquareMatrix D.n ℚ_[l]} {δ : SquareMatrix D.n ℚ} {c e : ℕ} (p : W * toPadicSquareMatrix δ ^ e = R.ϱ l σ ^ c * W) (j : ℕ) :
     SemiconjBy (W.map i) (hMem8 δ ^ (e * j)) ((R.ϱ l (σ ^ (c * j))).map i) := by
   rw [← padic_cast_map_eq_complex i, ← Matrix.map_pow, map_pow, pow_mul, pow_mul]; exact (SemiconjBy.pow_right p j).map i.mapMatrix
-theorem ev_pow_eq_of_conj {W : SquareMatrix D.n ℚ_[l]} {δ : SquareMatrix D.n ℚ} {c e : ℕ} (u : hHeightAux4 D.L W) (p : W * proj_mul_centralizer_eq_mul_proj δ ^ e = R.ϱ l σ ^ c * W) (j : ℕ) :
+theorem ev_pow_eq_of_conj {W : SquareMatrix D.n ℚ_[l]} {δ : SquareMatrix D.n ℚ} {c e : ℕ} (u : hHeightAux4 D.L W) (p : W * toPadicSquareMatrix δ ^ e = R.ϱ l σ ^ c * W) (j : ℕ) :
     ev R i (σ ^ (c * j)) = spectrumCard (hMem8 δ ^ (e * j)) := by
   have := spectrumCard_conj_eq (W := W.map i) (u.1.1.map i.mapMatrix) (.one_left _) (semiconjBy_pow_map i p j).eq
   rwa [one_mul, one_mul, sub_self, add_zero, add_zero] at this
 theorem norm_prime_pow (j : ℕ) : ‖(l : ℚ_[l])‖ ^ j = ((l : ℝ) ^ j)⁻¹ := by rw [Padic.norm_p, inv_pow]
 theorem hasTaggedMatrixLimit_rep {u} (h : C.GaloisCompatibleData σ.1 y y u) : HasTaggedMatrixLimit u (R.ϱ l σ) := fun j a b => by
-  simpa [proj_mul_centralizer_eq_mul_proj, queryKey] using (R.lim σ u h l).2 (l ^ j) (pow_pos (Fact.out : l.Prime).pos j) a b
+  simpa [toPadicSquareMatrix, queryKey] using (R.lim σ u h l).2 (l ^ j) (pow_pos (Fact.out : l.Prime).pos j) a b
 variable (size2 : LogarithmExistence) (P : Place2 l)
 include size2
 theorem spectrumCard_ad_le_of_ev_bound {m} (h : ∀ τ ∈ K R (l ^ 2), ev R P.j τ ≤ m) : ∀ b ∈ projective_height_properties C k y P, spectrumCard (ad D.L ℂ b) ≤ m := fun b p => by
@@ -98,10 +98,10 @@ theorem small (a2 : Siegel2.F.GaloisTransitivity) {n p N N' j : ℕ} {θ : Squar
     simp [← this]⟩) s1
   refine ⟨b, s, hBPos, b1, fun a m => ⟨(hFrame a m).tower_top.isAlgebraic, fun r O σ r1 r2 hPowLe45 hEqCase => (b2 a m).elim fun c h =>
     exists_poly_derivation_extends hFrame m (hSpecA σ a m) h.1 h.2 O r1 r2 hPowLe45 (hEqCase a (mem_of_isIntegral7 O (hFrame a m)) (hFrame a m).tower_top.isAlgebraic)⟩, fun l _ P W lp u w w' => ?_⟩
-  have sc : SemiconjBy (W.map P.j) (((N * N' : ℕ) : ℂ) • hMem8 θ) ((W * proj_mul_centralizer_eq_mul_proj (((N * N' : ℕ) : ℚ) • θ) * W⁻¹).map P.j) := by
+  have sc : SemiconjBy (W.map P.j) (((N * N' : ℕ) : ℂ) • hMem8 θ) ((W * toPadicSquareMatrix (((N * N' : ℕ) : ℚ) • θ) * W⁻¹).map P.j) := by
     rw [← t0, SemiconjBy, ← Matrix.map_mul, nonsing_inv_mul_cancel_right _ _ ((isUnit_iff_isUnit_det _).1 u), Matrix.map_mul, padic_cast_map_eq_complex]
     rfl
-  have hConj : EntriesBounded2 1 (W * proj_mul_centralizer_eq_mul_proj (((N * N' : ℕ) : ℚ) • θ) * W⁻¹) := by
+  have hConj : EntriesBounded2 1 (W * toPadicSquareMatrix (((N * N' : ℕ) : ℚ) • θ) * W⁻¹) := by
     obtain ⟨A, -, e, -⟩ := d.2.2
     have p0 : (p : ℚ) ^ j ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hp.ne_zero)
     have : ((N * N' : ℕ) : ℚ) • θ = ((N' : ℚ) / p ^ j) • queryKey A := by
@@ -111,7 +111,7 @@ theorem small (a2 : Siegel2.F.GaloisTransitivity) {n p N N' j : ℕ} {θ : Squar
       push_cast
       rw [norm_div, norm_pow, Padic.norm_natCast_eq_one_iff.2 ((Nat.coprime_primes Fact.out hp).2 lp), one_pow, div_one]
       exact IsUltrametricDist.norm_natCast_le_one _ _)) one_pos.le one_pos.le).mul w' (by positivity) one_pos.le) (by simp)
-  generalize W * proj_mul_centralizer_eq_mul_proj (((N * N' : ℕ) : ℚ) • θ) * W⁻¹ = T at sc hConj
+  generalize W * toPadicSquareMatrix (((N * N' : ℕ) : ℚ) • θ) * W⁻¹ = T at sc hConj
   replace u : IsUnit (W.map P.j) := u.map P.j.mapMatrix
   have cr : ∀ f : Polynomial ℂ, (∀ a ∈ s, f.eval a = 0) → Polynomial.aeval (T.map P.j) f = 0 := fun f h => u.mul_left_eq_zero.1 (by
     rw [← (semiconjBy_aeval sc f).eq, dg.ext (M := Polynomial.aeval _ f) (N := 0) fun μ v e => ?_, mul_zero]

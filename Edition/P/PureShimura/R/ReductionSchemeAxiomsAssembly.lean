@@ -44,8 +44,8 @@ def GramDeterminantAndGenerationBounds : Prop := ForAllBoundedTuples fun {D _ _ 
 def galoisConjugationCompatibility : Prop := ForAllBoundedTuples fun {D C s K} W _ _ _ => ∀ j j' σ d α β y y' u u', Invariant2 K σ → IsBoundedIsogeny D D d α → C.GaloisCompatibleData σ y y' u →
   C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u' → IsRationallyIntertwined u u' α β → IsBoundedIsogeny D D d β ∧ (∀ a b z, W.consistentBlockSum y (W.c j j' α a b) z → W.consistentBlockSum y' (W.c j j' β a b) (σ z)) ∧
     (∀ i l z, W.consistentBlockSum y (W.ζ α l / W.ζ 1 i) z → W.consistentBlockSum y' (W.ζ β l / W.ζ 1 i) (σ z)) ∧ ∀ (g g' k : SquareMatrix s.N ℂ), W.S j ≤ W.L y →
-      W.S j' ≤ W.L (translateWitt α y) → g' * W.E j' (translateWitt α y) * criterion_of_coordinate_denominators α = k * (g * W.E j y) →
-        g'.map σ * W.E j' (translateWitt β y') * criterion_of_coordinate_denominators β = k.map σ * (g.map σ * W.E j y')
+      W.S j' ≤ W.L (translateWitt α y) → g' * W.E j' (translateWitt α y) * ratMatrixToComplex α = k * (g * W.E j y) →
+        g'.map σ * W.E j' (translateWitt β y') * ratMatrixToComplex β = k.map σ * (g.map σ * W.E j y')
 def projectiveValuationBound : Prop := ForAllThetaCoordinateModels fun {D C _ K} W _ _ _ _ _ v => ∀ j d α (Q : Subring W.F) (G : Fin (C.r 3) → Q) w, IsBoundedIsogeny D D d α → W.S j ≤ Q →
   (∀ l, (G l).1 = w * W.ζ α l) → ∀ (k : Type) [Field k] (O : ValuationSubring k) (z : Q →+* k), (∀ a : Q, a.1 ∈ W.S j → z a ∈ O) →
     (∀ (a : Q) (b : 𝓞 K), a.1 = W.κ b → v.V.valuation (b : K) = 1 → O.valuation (z a) = 1) → (∃ l, z (G l) ≠ 0) →

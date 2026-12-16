@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 
 theorem IsNearPair.mem_ball_infDist {P : Set ℂ} (hP : P.Finite) (hn : P.Nonempty) {s t : ℂ} (h : IsNearPair P s t) :
@@ -55,7 +55,7 @@ theorem disc_chain_encoding : DiscChainEncodingAssembly := by
       (h1 _ (st p hp γ hγ)).continuousOn (hGroupAct p hp γ).continuousOn
       (fun u hu => ⟨h3 _ (st p hp γ hγ) u hu, hc.exists_stabilize_of_monotone γ hγ _ (h3 p hp u hu)⟩) p.1 (mem_ball_self (hR p hp))
       ((h2 _ (st p hp γ hγ)).trans (congrArg (actFiber γ) (h2 p hp).symm))
-  have ok : ∀ p ∈ valuation_condition_algebraic_iff S b o Set.univ, (el p).bounded_descent_of_flatness := fun p hp =>
+  have ok : ∀ p ∈ valuation_condition_algebraic_iff S b o Set.univ, (el p).IsAnalyticDisc := fun p hp =>
     ⟨hR p hp, fun t ht => analyticAt_fst.comp (h1 p hp t ht), fun t ht => hH _ (h3 p hp t ht)⟩
   refine ⟨fun p hp => ⟨⟨near_of_dist_le_eleventh hP hn (hnot p hp) ?_, h2 p hp⟩, h3 p hp, fun q hr => ⟨hSymm p hp q hr,
     ⟨ok p hp, ok q (hClosed p hp q hr), hr.1.2.2, ?_, fun t ht => congrArg Prod.fst (agree p hp q hr ht)⟩,

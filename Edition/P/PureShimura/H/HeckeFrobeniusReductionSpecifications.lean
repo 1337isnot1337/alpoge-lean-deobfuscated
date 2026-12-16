@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3
-open SquareMatrix3 (IsAdmissibleData2 IsoData AgreesOnAlgebraic first_height_le_second_height HeckeCosetCountBound ExistsComplexFrobLift ActionPreservesClass ModThreeReduction)
+open SquareMatrix3 (IsAdmissibleData2 IsoData AgreesOnAlgebraic coprimeIntertwinedIsogenySet HeckeCosetCountBound ExistsComplexFrobLift ActionPreservesClass ModThreeReduction)
 open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey translateWitt)
 
 def hNPos4 : Prop := ForAllGaloisExtensions fun T m V p => ∀ 𝓗 δ s Φ x I τ (Δ : Subgroup T.G), IsoData m.Γ 𝓗 (2 * p ^ T.n) → δ ∈ 𝓗 → encodedChartWitness s δ Φ → s • δ • x = x →
@@ -32,11 +32,11 @@ def FrobeniusCongruenceOrbitLift : Prop := ForAllGaloisExtensions fun T m V p =>
 
 def HeckeCosetBoundAssembly : Prop := N.BoundedFrobeniusPrime → ConditionalRationalTorsionBound → BoundedWeightEigenbasis → DiagonalTorsionMultiplicative → HeckeCosetCountBound
 def ModelHeckeCosetBound : Prop := ForAllEmbeddedDomainCoordinates fun D _ M T o m => ∀ c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → FunctionalTranscendence fun p v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
-  o.mat δ ∈ first_height_le_second_height D p M (o.mat δ) ∧ IsoData m.Γ (o.mat ⁻¹' first_height_le_second_height D p M (o.mat δ)) (2 * p ^ T.n)
+  o.mat δ ∈ coprimeIntertwinedIsogenySet D p M (o.mat δ) ∧ IsoData m.Γ (o.mat ⁻¹' coprimeIntertwinedIsogenySet D p M (o.mat δ)) (2 * p ^ T.n)
 def CanonicalHeightsToModelHecke : Prop := F.CanonicalHeights2 → HeckeCosetCountBound → ModelHeckeCosetBound
 def AdaptedValuationEstimates : Prop := ForAllEmbeddedDomainCoordinates fun D C M _ o m => ∀ c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → SourceCodeIndex C c 𝔱 → FunctionalTranscendence fun p v => ∀ δ η x (d : ℕ), IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
   o.pr x = c → m.CoordinatesIn AlgNumbers x → d.Coprime p → IsBoundedIsogeny D D d (o.mat η) → m.CoordinateFamily v.V (η • x) → ∃ η', IsBoundedIsogeny D D d (o.mat η') ∧
-    o.mat (η' * δ * η⁻¹) ∈ first_height_le_second_height D p M (o.mat δ) ∧ IsAdmissibleData2 m v.V p (η • x) (η' • x)
+    o.mat (η' * δ * η⁻¹) ∈ coprimeIntertwinedIsogenySet D p M (o.mat δ) ∧ IsAdmissibleData2 m v.V p (η • x) (η' • x)
 def ChartAnalyticityImplication : Prop := LinearGroup.FrobeniusNorm → GaloisTransportOfHomomorphisms → HeckeCosetCountBound → ExistsComplexFrobLift → UnramifiedAndSplitPrimeBound → SpecialPointGaloisTriviality → BoundedWeightEigenbasis → AdaptedValuationEstimates
 def BoundedProjectorRealization : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → FunctionalTranscendence fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ →
   normProduct.Stab v C 1 {β | ∃ γ ∈ D.level2 3, ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (δ * queryKey γ.1)}

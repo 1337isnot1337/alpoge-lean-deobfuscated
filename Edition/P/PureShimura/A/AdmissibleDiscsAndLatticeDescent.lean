@@ -100,7 +100,7 @@ variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 lemma commutator_mem_of_invariant (h : ∀ u ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat u ∈ project2 U) : ∀ u ∈ project2 U, ad D.L ℝ y *ᵥ u ∈ project2 U := fun _ hu =>
   (Submodule.span_le (p := (project2 U).comap (ad D.L ℝ y).mulVecLin)).2 (by rintro _ ⟨u, hu, rfl⟩; exact h u hu) hu
 
-lemma torsionCompat_of_mem (h : D.TorsionMatrixCompatibility U y) (hx : x ∈ D.scheme_bound_of_auxiliary_inputs U y) : D.TorsionMatrixCompatibility U x := ⟨hx.1, h.2.1, fun u hu => by
+lemma torsionCompat_of_mem (h : D.TorsionMatrixCompatibility U y) (hx : x ∈ D.subspaceSlice U y) : D.TorsionMatrixCompatibility U x := ⟨hx.1, h.2.1, fun u hu => by
   have : ad D.L ℝ (countable_algebraicClosure_rat u) *ᵥ (x - y) ∈ project2 U := commutator_mem_of_invariant (fun w hw => Submodule.subset_span ⟨_, h.2.1 u hu w hw, funext fun i => by
     simp [countable_algebraicClosure_rat, ad, mulVec, dotProduct, Matrix.sum_apply]⟩) _ hx.2
   rw [mulVec_sub, ad_mul_vec_antisymm _ x, ad_mul_vec_antisymm _ y] at this

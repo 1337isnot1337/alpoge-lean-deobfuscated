@@ -18,7 +18,7 @@ theorem CanonicalHeights2.P.theta_data_of_period_lattice_map : CanonicalHeights2
   obtain ⟨Λ', -, t⟩ := exists_level_four_parametrization s
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   have p (z w) : hermitianForm (Nᴴ * H * N) z w = hermitianForm H (N *ᵥ z) (N *ᵥ w) := CanonicalHeights2.P.SiegelPeriodHermitianForms.pull H N z w
-  have v (a) : Complex.exp (Real.pi / 2 * f (remaining_condition W a)) • thetaLevel 4 W (remaining_condition W a) = Complex.exp (Real.pi / 2 * hermitianForm H (remaining_condition W a) (remaining_condition W a)) • mul_vec_eq_of_cm_fixed_torsion 4 W a := by
+  have v (a) : Complex.exp (Real.pi / 2 * f (remaining_condition W a)) • thetaLevel 4 W (remaining_condition W a) = Complex.exp (Real.pi / 2 * hermitianForm H (remaining_condition W a) (remaining_condition W a)) • scaledTranslatedThetaChar 4 W a := by
     rw [e, CanonicalHeights2.P.SiegelPeriodHermitianForms.exp_pi_div_two_add_imaginary, s.shifted_eq_exp_smul, smul_smul, ex]
   have hMulVecDiff : Differentiable ℂ fun z : Fin g → ℂ => N *ᵥ z := (LinearMap.toContinuousLinearMap N.mulVecLin).differentiable
   refine ⟨Nᴴ * H * N, fun z => Complex.exp (Real.pi / 2 * f (N *ᵥ z)) • thetaLevel 4 W (N *ᵥ z), ⟨isHermitian_conjTranspose_mul_mul N hH,

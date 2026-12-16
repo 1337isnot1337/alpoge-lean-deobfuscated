@@ -34,13 +34,13 @@ theorem stepIndex_comm (i j : Fin g) : stepIndex i j = stepIndex j i := by
 theorem sym_transpose2 (v : Point3 g) : (sym v)ᵀ = sym v := by
   ext i j
   rw [transpose_apply, sym_apply_eq_coord, sym_apply_eq_coord, stepIndex_comm]
-theorem unsym_sym (v : Point3 g) : projective_chart_result_of_embedding (sym v) = v := by
+theorem unsym_sym (v : Point3 g) : upperTriangularCoords (sym v) = v := by
   funext p
-  unfold projective_chart_result_of_embedding
+  unfold upperTriangularCoords
   rw [sym_apply_eq_coord, stepIndex, dif_pos p.2]
-theorem sym_unsym_of_transpose_eq {A : CoordinateFamily g} (h : Aᵀ = A) : sym (projective_chart_result_of_embedding A) = A := by
+theorem sym_unsym_of_transpose_eq {A : CoordinateFamily g} (h : Aᵀ = A) : sym (upperTriangularCoords A) = A := by
   ext i j
-  unfold sym projective_chart_result_of_embedding
+  unfold sym upperTriangularCoords
   rw [of_apply]
   split_ifs
   · rfl
@@ -51,14 +51,14 @@ def symLinear : Point3 g →ₗ[ℂ] CoordinateFamily g where
   map_add' := fun v w => by ext i j; simp only [sym_apply_eq_coord, Pi.add_apply, Matrix.add_apply]
   map_smul' := fun c v => by ext i j; simp only [sym_apply_eq_coord, Pi.smul_apply, Matrix.smul_apply, RingHom.id_apply]
 def unsymLinear : CoordinateFamily g →ₗ[ℂ] Point3 g where
-  toFun := projective_chart_result_of_embedding
+  toFun := upperTriangularCoords
   map_add' := fun _ _ => rfl
   map_smul' := fun _ _ => rfl
 theorem sym_single_diag (a : Fin g) : sym (Pi.single (⟨(a, a), le_rfl⟩ : archimedeanSum g) (1 : ℂ)) = single a a 1 := by
   rw [← sym_unsym_of_transpose_eq (A := single a a 1) (transpose_single a a 1)]
   congr 1
   funext p
-  simp only [projective_chart_result_of_embedding, single, of_apply, Pi.single_apply, Subtype.ext_iff, Prod.ext_iff, eq_comm]
+  simp only [upperTriangularCoords, single, of_apply, Pi.single_apply, Subtype.ext_iff, Prod.ext_iff, eq_comm]
 
 theorem symplectic_transpose_mul_J_mul (R : Type) [CommRing R] (γ : SubFamily g) : (repMatrix R γ)ᵀ * Matrix.J (Fin g) R * repMatrix R γ = Matrix.J (Fin g) R := by
   have hJMap : (Matrix.J (Fin g) ℤ).map (Int.castRingHom R) = Matrix.J (Fin g) R := by

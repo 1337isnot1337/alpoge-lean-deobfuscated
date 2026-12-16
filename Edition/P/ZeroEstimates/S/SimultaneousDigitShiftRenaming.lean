@@ -19,7 +19,7 @@ variable {b : Module.Basis D ℤ (𝓞 L)} {c : ℝ} (G : ChainGluingData b c)
 theorem exists_rename_shift_and_closure {j : ℕ} (hj : j < G.N) : ∃ g : RenamingGroup,
     (∀ k < G.n, rename2 g (G.X k) = fun ω => shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.modulus5 j ω))) ∧ rename2 g G.Z = G.baseCondition3 j := by
   classical
-  let coordVec : SampleDomain → ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) := fun ω k => G.X k ω
+  let coordVec : SampleDomain → ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) := fun ω k => G.X k ω
   let W : SampleDomain → ResidueVector D G.topModulus × ResidueVector D G.B₀ := fun ω => (G.modulus5 j ω, G.baseCondition3 j ω)
   obtain ⟨hPairFst, hSetAux, hI⟩ := nondegenerate_pair_iff.mp G.exists_uniform_multiplier_of_lifts
   obtain ⟨hFibreInterp, hSndNondeg3, -⟩ := nondegenerate_pair_iff.mp hSetAux
@@ -32,7 +32,7 @@ theorem exists_rename_shift_and_closure {j : ℕ} (hj : j < G.N) : ∃ g : Renam
     hI.mono (Locality.factors_through_self _) fun ω ω' h => congrArg (fun p => p.2.2 ⟨j, hj⟩) h
   have hV : Uniform2 fun ω => (coordVec ω, G.Z ω) := nondegenerate_pair_iff.mpr ⟨hPairFst, hFibreInterp, hXZ⟩
   obtain ⟨hS, hSI⟩ := Indep.shearMatrix hPairFst hIndep fun w : ResidueVector D G.topModulus × ResidueVector D G.B₀ =>
-    Equiv.addRight (fun k : Fin G.n => coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.piSuffixProd k * lift2 b w.1))
+    Equiv.addRight (fun k : Fin G.n => coordReduce b (G.stepModulus k) (G.piSuffixProd k * lift2 b w.1))
   have hZc : Uniform2 (G.baseCondition3 j) := Locality.nondegenerate_snd_of_pair hW
   have hSndIndep := hSI.mono (Locality.factors_through_self _)
     (show determinedBy (G.baseCondition3 j) W from fun ω ω' h => congrArg Prod.snd h)

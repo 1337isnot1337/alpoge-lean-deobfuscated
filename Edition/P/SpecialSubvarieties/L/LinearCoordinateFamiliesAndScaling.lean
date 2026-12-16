@@ -44,8 +44,8 @@ theorem exists_linear_coordinate_family (hPullCompat : MumfordTateAlgebraStateme
     ∃ (D : AsympMonotone g r M ⊥) (e : Fin D.n ≃ PreservesUpper g r M), (∀ i, (D.α i).degree = 1) ∧ ∀ T i, D.θ T i = co M T (e i) := by
   let e := (Fintype.equivFin (PreservesUpper g r M)).symm
   have s0 : ∀ S ∈ (⊥ : MixedShimura2.Sub r), S.IsSymm := fun S h => (Submodule.mem_bot ℚ).1 h ▸ isSymm_zero
-  have em : ∀ x : PreservesUpper g r M → ℂ, degree_le_of_bounded_shear (fun i => Finsupp.single (e i) 1) x = fun i => x (e i) := fun x => by
-    ext i; simp [degree_le_of_bounded_shear]
+  have em : ∀ x : PreservesUpper g r M → ℂ, monomialMap (fun i => Finsupp.single (e i) 1) x = fun i => x (e i) := fun x => by
+    ext i; simp [monomialMap]
   obtain ⟨hSingleSpec, m₁⟩ := imported_model_reindex hFinMod e
   refine ⟨⟨_, fun i => Finsupp.single (e i) 1, hSingleSpec, s0, by simpa only [em] using m₁, fun T t T' t' => ?_,
     fun π i => ⟨e.symm (Prod.map id π (e i)), by simp⟩, fun i i' => ⟨by simp, fun S h => by

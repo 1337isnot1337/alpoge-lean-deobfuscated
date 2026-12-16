@@ -58,28 +58,28 @@ theorem coeff_torusCoaction_homogeneous (f : T.R) (j : ℕ) : T.extendedDegree j
   simp only [map_sum, fun j => torusCoaction_homogeneous (a j), finset_sum_coeff, coeff_monomial, Finset.sum_ite_eq']
   split_ifs
   exacts [a j, fun s x => by simp]
-theorem coeff_torusCoaction_mem_invariants (h : f ∈ T.perm_apply_eq_of_fixes_torsion A) (j : ℕ) : (T.indicatorWeight f).coeff j ∈ T.perm_apply_eq_of_fixes_torsion A := fun g m =>
+theorem coeff_torusCoaction_mem_invariants (h : f ∈ T.fixedPoints A) (j : ℕ) : (T.indicatorWeight f).coeff j ∈ T.fixedPoints A := fun g m =>
   (coeff_map (T.ρ g : T.R →+* T.R) j).symm.trans (by rw [← torusCoaction_map _ fun _ _ => homogeneous_rho]; exact congrArg (fun a => (T.indicatorWeight a).coeff j) (h g m))
 def IsTrivialOn (A : Subgroup T.G) : Subalgebra AlgNumbers T.R where
-  carrier := T.perm_apply_eq_of_fixes_torsion A
+  carrier := T.fixedPoints A
   mul_mem' a b g m := by rw [map_mul, a g m, b g m]
   add_mem' a b g m := by rw [map_add, a g m, b g m]
   algebraMap_mem' c g _ := (T.ρ g).commutes c
 
 namespace termModel
 variable (m : T.termModel) (V : ValuationSubring ℂ) {K : IntermediateField ℚ ℂ}
-theorem z_mem_invariants (i : m.κ) : m.z i ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
+theorem z_mem_invariants (i : m.κ) : m.z i ∈ T.fixedPoints m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
 theorem z_mem2 (i : m.κ) : m.z i ∈ m.A V K := Subring.subset_closure (.inr ⟨i, rfl⟩)
 theorem constantLift_le_coordRing : T.constantLift V K ≤ m.A V K := fun _ h => Subring.subset_closure (.inl h)
-theorem monomial_mem2 (c : m.κ →₀ ℕ) : m.degree_le_of_bounded_shear c ∈ m.A V K := prod_mem fun i _ => pow_mem (m.z_mem2 V i) _
+theorem monomial_mem2 (c : m.κ →₀ ℕ) : m.generatorMonomial c ∈ m.A V K := prod_mem fun i _ => pow_mem (m.z_mem2 V i) _
 variable {V}
 theorem algebraMap_mem5 {c : AlgNumbers} (h : (c : ℂ) ∈ V) : algebraMap AlgNumbers T.R c ∈ m.A V ⊤ := m.constantLift_le_coordRing V ⟨c, ⟨h, trivial⟩, rfl⟩
 theorem aLeM {S : Subring T.R} (c : ∀ c : AlgNumbers, (c : ℂ) ∈ V → algebraMap AlgNumbers T.R c ∈ S) (z : ∀ i, m.z i ∈ S) : m.A V K ≤ S :=
   Subring.closure_le.2 (by rintro _ (⟨b, a, rfl⟩ | ⟨i, rfl⟩); exacts [c b a.1, z i])
 theorem A_le_A_top : m.A V K ≤ m.A V ⊤ := m.aLeM (fun _ => m.algebraMap_mem5) (m.z_mem2 V)
-theorem mem_invariants_of_mem_A (h : f ∈ m.A V K) : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ :=
+theorem mem_invariants_of_mem_A (h : f ∈ m.A V K) : f ∈ T.fixedPoints m.Γ :=
   m.aLeM (S := (IsTrivialOn m.Γ).toSubring) (fun c _ => (IsTrivialOn m.Γ).algebraMap_mem c) m.z_mem_invariants h
-theorem mem_integral_iff : f ∈ m.B V A ↔ f ∈ T.perm_apply_eq_of_fixes_torsion A ∧ IsIntegral (m.A V ⊤) f :=
+theorem mem_integral_iff : f ∈ m.B V A ↔ f ∈ T.fixedPoints A ∧ IsIntegral (m.A V ⊤) f :=
   ⟨fun h => (Subring.closure_le (t := (IsTrivialOn A).toSubring ⊓ (integralClosure (m.A V ⊤) T.R).toSubring)).2 (fun _ => id) h,
     fun h => Subring.subset_closure h⟩
 theorem A_top_le_B (l : A ≤ m.Γ) : m.A V ⊤ ≤ m.B V A := fun f h =>
@@ -99,8 +99,8 @@ theorem coeff_torusCoaction_mem_A (h : f ∈ m.A V ⊤) (j : ℕ) : (T.indicator
     (fun c a => ⟨monomial 0 ⟨_, m.algebraMap_mem5 a⟩, (map_monomial _).trans (torusCoaction_homogeneous (homogeneous_algebraMap c)).symm⟩)
     (fun i => ⟨monomial 1 ⟨_, m.z_mem2 V i⟩, (map_monomial _).trans (torusCoaction_homogeneous (m.hOneLeZ2 i)).symm⟩) h
   exact (congrArg (coeff · j) e).symm.trans (coeff_map _ j) ▸ (P.coeff j).2
-theorem monomial_homogeneous (c : m.κ →₀ ℕ) : T.extendedDegree c.degree (m.degree_le_of_bounded_shear c) := fun s x => by
-  simp only [degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow, fun i => m.hOneLeZ2 i s x, mul_pow, pow_one, Finset.prod_mul_distrib,
+theorem monomial_homogeneous (c : m.κ →₀ ℕ) : T.extendedDegree c.degree (m.generatorMonomial c) := fun s x => by
+  simp only [generatorMonomial, Finsupp.prod, map_prod, map_pow, fun i => m.hOneLeZ2 i s x, mul_pow, pow_one, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum]; rfl
 
 structure logT (A : Subgroup T.G) : Prop where
@@ -127,12 +127,12 @@ theorem exists_normal_level_subgroup (h : A ∈ T.Op) : ∃ B ≤ A, m.logT B :=
     obtain ⟨u, c, rfl⟩ := Subgroup.mem_iInf.1 a.2 (b⁻¹ : m.Γ)
     simpa [Subgroup.mem_subgroupOf, e, mul_assoc] using A.mul_mem t.2 (A.mul_mem c (A.inv_mem t.2))
   · rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective m.Γ.subtype_injective]; infer_instance
-theorem level_bound {ι : Type} [Finite ι] (f : ι → T.R) : ∃ A, m.logT A ∧ ∀ i, f i ∈ T.perm_apply_eq_of_fixes_torsion A := by
+theorem level_bound {ι : Type} [Finite ι] (f : ι → T.R) : ∃ A, m.logT A ∧ ∀ i, f i ∈ T.fixedPoints A := by
   choose B a b using fun i => T.exists_finite_valuation_conditions (f i)
   obtain ⟨A, l, h⟩ := m.exists_normal_level_subgroup (m.inf_iInf_mem_open B a)
   exact ⟨A, h, fun i g k => b i g (Subgroup.mem_iInf.1 (l k).2 i)⟩
 theorem norm (P : T.R[X]) : ∃ (ι : Type) (_ : Fintype ι) (g : ι → m.Γ), (∃ i, P.map (T.ρ (g i) : T.R →+* T.R) = P) ∧
-    ∀ n, (∏ i, P.map (T.ρ (g i) : T.R →+* T.R)).coeff n ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+    ∀ n, (∏ i, P.map (T.ρ (g i) : T.R →+* T.R)).coeff n ∈ T.fixedPoints m.Γ := by
   obtain ⟨A, l, h⟩ := m.level_bound fun n : P.support => P.coeff n
   haveI := m.levelQuotient_finite l.op
   haveI := Fintype.ofFinite (m.IsCompatible7 A)
@@ -147,7 +147,7 @@ theorem norm (P : T.R[X]) : ∃ (ι : Type) (_ : Fintype ι) (g : ι → m.Γ), 
   refine Fintype.prod_equiv (MulAction.toPerm (⟨g, a⟩ : m.Γ)) _ _ fun q => ?_
   rw [MulAction.toPerm_apply, ← MulAction.Quotient.coe_smul_out, o, Polynomial.map_map]
   exact congrArg P.map (RingHom.ext fun f => (rho_mul_apply _ _ f).symm)
-theorem exists_polynomial_simple_root (f : T.R) : ∃ P : T.R[X], P.Monic ∧ P.eval f = 0 ∧ ∀ n, P.coeff n ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧
+theorem exists_polynomial_simple_root (f : T.R) : ∃ P : T.R[X], P.Monic ∧ P.eval f = 0 ∧ ∀ n, P.coeff n ∈ T.fixedPoints m.Γ ∧
     ∀ S : Subring T.R, (∀ g ∈ m.Γ, T.ρ g f ∈ S) → P.coeff n ∈ S := by
   obtain ⟨ι, _, g, ⟨i, e⟩, h⟩ := m.norm (Polynomial.X - C f)
   refine ⟨_, monic_prod_of_monic _ _ fun i _ => (monic_X_sub_C f).map _, ?_, fun n => ⟨h n, fun S k => ?_⟩⟩
@@ -155,7 +155,7 @@ theorem exists_polynomial_simple_root (f : T.R) : ∃ P : T.R[X], P.Monic ∧ P.
   · have : (∏ i, (Polynomial.X - C (⟨_, k _ (g i).2⟩ : S))).map S.subtype = ∏ i, (Polynomial.X - C f).map (T.ρ (g i) : T.R →+* T.R) := by
       simp [Polynomial.map_prod]
     exact this ▸ coeff_map S.subtype n ▸ Subtype.property _
-theorem mem_top_of_mem (h : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : f ∈ m.A ⊤ ⊤ := by
+theorem mem_top_of_mem (h : f ∈ T.fixedPoints m.Γ) : f ∈ m.A ⊤ ⊤ := by
   induction (m.full f).1 h using Algebra.adjoin_induction with
   | mem x a => exact Subring.subset_closure (.inr a)
   | algebraMap c => exact m.algebraMap_mem5 trivial
@@ -168,8 +168,8 @@ include l
 theorem logT.diagonal_equalizer_stable (a : g ∈ m.Γ) (h : f ∈ m.B V A) : T.ρ g f ∈ m.B V A := m.mem_integral_iff.2 ⟨fun t k => by
   have := (m.mem_integral_iff.1 h).1 _ (l.norm2.conj_mem' ⟨t, l.le k⟩ k ⟨g, a⟩)
   rw [← rho_rho_inv g (T.ρ t _), ← rho_mul_apply g⁻¹, ← rho_mul_apply (g⁻¹ * t)]; exact congrArg _ this, m.isIntegral_rho a (m.mem_integral_iff.1 h).2⟩
-@[reducible] def logT.group_compatibility_of_lifts : Group (m.IsCompatible7 A) := haveI := l.norm2; inferInstance
-@[reducible] def logT.act2 : letI := l.group_compatibility_of_lifts; MulSemiringAction (m.IsCompatible7 A) (m.B V A) :=
+@[reducible] def logT.instGroup : Group (m.IsCompatible7 A) := haveI := l.norm2; inferInstance
+@[reducible] def logT.act2 : letI := l.instGroup; MulSemiringAction (m.IsCompatible7 A) (m.B V A) :=
   haveI := l.norm2
   .compHom _ (QuotientGroup.lift (A.subgroupOf m.Γ) (⟨⟨fun g => (T.ρ g : T.R →+* T.R).restrict _ _ fun _ => l.diagonal_equalizer_stable V g.2,
     RingHom.ext fun f => Subtype.ext (by simp)⟩, fun g g' => RingHom.ext fun f => Subtype.ext (rho_mul_apply _ _ _)⟩ :
@@ -178,17 +178,17 @@ theorem logT.embedInterval : ∃ (G : Type) (_ : Group G) (_ : Fintype G) (_ : M
     Function.Surjective q ∧ (∀ g, q g = 1 ↔ g.1 ∈ A) ∧ Nat.card G = A.relIndex m.Γ ∧
       ∀ (g : m.Γ) (b : m.B V A), q g • b = ⟨_, l.diagonal_equalizer_stable V g.2 b.2⟩ :=
   haveI := l.norm2; haveI := m.levelQuotient_finite l.op
-  ⟨_, l.group_compatibility_of_lifts, .ofFinite _, l.act2 V, QuotientGroup.mk' _, QuotientGroup.mk'_surjective _, QuotientGroup.eq_one_iff, rfl, fun _ _ => rfl⟩
+  ⟨_, l.instGroup, .ofFinite _, l.act2 V, QuotientGroup.mk' _, QuotientGroup.mk'_surjective _, QuotientGroup.eq_one_iff, rfl, fun _ _ => rfl⟩
 theorem logT.conj {S k : Type} [CommRing S] [CommRing k] [IsDomain k] (i : S →+* m.B V A) (φ : m.B V A →+* k) (ψ : S →+* k)
-    (z : ∀ s, i s = 0 → ψ s = 0) (h : ∀ b : m.B V A, b.1 ∈ T.perm_apply_eq_of_fixes_torsion m.Γ → ∃ s, i s = b ∧ ψ s = φ b) :
+    (z : ∀ s, i s = 0 → ψ s = 0) (h : ∀ b : m.B V A, b.1 ∈ T.fixedPoints m.Γ → ∃ s, i s = b ∧ ψ s = φ b) :
     ∃ g, ∃ a : g ∈ m.Γ, ∀ s, ψ s = φ ⟨_, l.diagonal_equalizer_stable V a (i s).2⟩ := by
-  letI := l.group_compatibility_of_lifts; letI := l.act2 V; haveI := m.levelQuotient_finite l.op
+  letI := l.instGroup; letI := l.act2 V; haveI := m.levelQuotient_finite l.op
   obtain ⟨q, e⟩ := AsympMonotone.T.conj (G := m.IsCompatible7 A) i φ ψ z fun b k => h b fun g a => congrArg Subtype.val (k (⟨g, a⟩ : m.Γ))
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
   exact ⟨g, g.2, e⟩
 omit l
 variable (m)
-theorem exists_point4 {S : Type} [CommRing S] [Algebra AlgNumbers S] (i : S →ₐ[AlgNumbers] T.R) (ψ : S →ₐ[AlgNumbers] ℂ) (o : A ∈ T.Op) (a : ∀ s, i s ∈ T.perm_apply_eq_of_fixes_torsion A)
+theorem exists_point4 {S : Type} [CommRing S] [Algebra AlgNumbers S] (i : S →ₐ[AlgNumbers] T.R) (ψ : S →ₐ[AlgNumbers] ℂ) (o : A ∈ T.Op) (a : ∀ s, i s ∈ T.fixedPoints A)
     (z : ∀ s, i s = 0 → ψ s = 0) (y : m.κ → S) (e : ∀ k, i (y k) = m.z k) (c : ∃ c ∈ m.χ, ∀ k ∈ c.support, ψ (y k) ≠ 0) :
     ∃ x, ∀ s, ψ s = T.ev x (i s) := by
   have e' : ∀ P, i (MvPolynomial.aeval y P) = MvPolynomial.aeval m.z P := fun P => by
@@ -223,18 +223,18 @@ theorem bound_of_combined_polynomial_families (I : Ideal T.R) (h : f ∉ I.radic
   obtain ⟨φ⟩ := nonempty_algHom_complex (T.R ⧸ M)
   exact ⟨φ.comp (Ideal.Quotient.mkₐ AlgNumbers M), (map_ne_zero φ).2 (mt Ideal.Quotient.eq_zero_iff_mem.1 c), fun x k =>
     (map_eq_zero φ).2 (Ideal.Quotient.eq_zero_iff_mem.2 (a k))⟩
-theorem map_monomial_ne_zero_iff {L : Type} [Field L] (ψ : T.R →+* L) {c : m.κ →₀ ℕ} : ψ (m.degree_le_of_bounded_shear c) ≠ 0 ↔ ∀ i ∈ c.support, ψ (m.z i) ≠ 0 := by
-  rw [degree_le_of_bounded_shear, Finsupp.prod, map_prod, Finset.prod_ne_zero_iff]
+theorem map_monomial_ne_zero_iff {L : Type} [Field L] (ψ : T.R →+* L) {c : m.κ →₀ ℕ} : ψ (m.generatorMonomial c) ≠ 0 ↔ ∀ i ∈ c.support, ψ (m.z i) ≠ 0 := by
+  rw [generatorMonomial, Finsupp.prod, map_prod, Finset.prod_ne_zero_iff]
   exact forall₂_congr fun i a => by rw [map_pow, pow_ne_zero_iff (Finsupp.mem_support_iff.1 a)]
-theorem radius2 (o : A ∈ T.Op) (s : Set T.R) (a : s ⊆ T.perm_apply_eq_of_fixes_torsion A) (b : f ∈ T.perm_apply_eq_of_fixes_torsion A) (h : ∀ x, (∀ u ∈ s, T.ev x u = 0) → T.ev x f = 0)
-    {c : m.κ →₀ ℕ} (k : c ∈ m.χ) : m.degree_le_of_bounded_shear c * f ∈ (Ideal.span s).radical := by_contra fun n => by
+theorem radius2 (o : A ∈ T.Op) (s : Set T.R) (a : s ⊆ T.fixedPoints A) (b : f ∈ T.fixedPoints A) (h : ∀ x, (∀ u ∈ s, T.ev x u = 0) → T.ev x f = 0)
+    {c : m.κ →₀ ℕ} (k : c ∈ m.χ) : m.generatorMonomial c * f ∈ (Ideal.span s).radical := by_contra fun n => by
   obtain ⟨ψ, p, q⟩ := m.bound_of_combined_polynomial_families _ n
   rw [map_mul, mul_ne_zero_iff] at p
   obtain ⟨x, e⟩ := m.exists_point4 (IsTrivialOn (A ⊓ m.Γ)).val (ψ.comp (Subalgebra.val _)) ((T.up A o).2.1 _ m.op.1) (fun s => s.2)
     (fun s z => (congrArg ψ z).trans (map_zero ψ)) (fun i => ⟨_, fun g r => m.z_mem_invariants i g r.2⟩) (fun _ => rfl)
     ⟨c, k, (m.map_monomial_ne_zero_iff ψ.toRingHom).1 p.1⟩
   exact p.2 ((e ⟨f, fun g r => b g r.1⟩).trans (h x fun u r => (e ⟨u, fun g t => a r g t.1⟩).symm.trans (q u (Ideal.subset_span r))))
-theorem mem_of_ev_invariant (o : A ∈ T.Op) (le : A ≤ m.Γ) (a : g ∈ m.Γ) {x : T.X} (h : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ev (g • x) f = T.ev x f) : g ∈ A := by
+theorem mem_of_ev_invariant (o : A ∈ T.Op) (le : A ≤ m.Γ) (a : g ∈ m.Γ) {x : T.X} (h : ∀ f ∈ T.fixedPoints A, T.ev (g • x) f = T.ev x f) : g ∈ A := by
   obtain ⟨t, b, e⟩ := m.sep A o le x _ h
   rwa [← inv_mul_eq_one.1 (m.free (t⁻¹ * g) (mul_mem (inv_mem (le b)) a) x 1 (by rw [mul_smul, e, inv_smul_smul, one_smul]))]
 

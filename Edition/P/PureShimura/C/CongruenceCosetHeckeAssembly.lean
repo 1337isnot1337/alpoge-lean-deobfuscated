@@ -16,14 +16,14 @@ open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds Pu
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
 open PureShimura2.LinearGroup (queryKey congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum)
 open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt)
-open SquareMatrix3 (first_height_le_second_height IsAdmissibleData2)
+open SquareMatrix3 (coprimeIntertwinedIsogenySet IsAdmissibleData2)
 variable {D : Datum2} {p M : ℕ} {γ : IntGL D.n} {δ β : SquareMatrix D.n ℚ}
 
 theorem castMatrix_inv_mul_and_mul_inv (γ : IntGL D.n) : queryKey γ⁻¹.1 * queryKey γ.1 = 1 ∧ queryKey γ.1 * queryKey γ⁻¹.1 = 1 :=
   ⟨by rw [← intMatrixToRat_mul, Units.inv_mul, castMatrix_one3], by rw [← intMatrixToRat_mul, Units.mul_inv, castMatrix_one3]⟩
 theorem hkBound5 (h : γ ∈ D.level2 M) : IsBoundedIsogeny D D 1 (queryKey γ.1) := ⟨one_pos, (exists_denomIso_of_mem_congruence h).choose_spec.2.1, queryKey γ⁻¹.1, (exists_denomIso_of_mem_congruence (inv_mem h)).choose_spec.2.1,
   (castMatrix_inv_mul_and_mul_inv γ).1, (castMatrix_inv_mul_and_mul_inv γ).2, fun i j => by simp⟩
-theorem mul_congruence_mem_coset_set (b : β ∈ first_height_le_second_height D p M δ) (h : γ ∈ D.level2 M) : queryKey γ.1 * β ∈ first_height_le_second_height D p M δ ∧ β * queryKey γ.1 ∈ first_height_le_second_height D p M δ := by
+theorem mul_congruence_mem_coset_set (b : β ∈ coprimeIntertwinedIsogenySet D p M δ) (h : γ ∈ D.level2 M) : queryKey γ.1 * β ∈ coprimeIntertwinedIsogenySet D p M δ ∧ β * queryKey γ.1 ∈ coprimeIntertwinedIsogenySet D p M δ := by
   obtain ⟨a, b, d, η, η', c, k, k', e⟩ := b
   have q : Eqv p M (queryKey γ.1) 1 := castMatrix_one3 (n := D.n) ▸ eqv_of_same_value (congr_one_of_mem_congruence h)
   exact ⟨⟨one_mul p ▸ TorusWeightDecomposition.isogeny_trans (hkBound5 h) a, TorusWeightDecomposition.eqv_one_mul q b, d, η, _, c, k, one_mul d ▸ TorusWeightDecomposition.isogeny_trans (hkBound5 h) k', by rw [mul_assoc, e, mul_assoc]⟩,

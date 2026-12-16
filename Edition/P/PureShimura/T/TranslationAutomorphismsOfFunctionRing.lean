@@ -13,7 +13,7 @@ set_option maxHeartbeats 1000000
 noncomputable section
 namespace PureShimura2.matrixSubring2.ModelTranslations
 open Matrix Filter Topology Complex ChartDerivations2
-open scaleFactor5 (LocalAlgebraicChart isChartAnalyticAt effective_etale_lifting_of_growth)
+open scaleFactor5 (LocalAlgebraicChart isChartAnalyticAt weightedPullback)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (mem_polynomialGrowth_of_eqOn)
 variable {D : Datum2} (K : LocalAlgebraicChart D) (h : PointCountHypotheses) {g : SquareMatrix D.n ℝ} {f : Vec2 D.n ℝ → ℂ} {y : Vec2 D.n ℝ}
@@ -28,12 +28,12 @@ theorem isAutomorphismMatrix_ofReal (a : hasFamilySizeWithAdvice D g) : N.isAuto
   exact congrArg _ this⟩
 section
 include K h
-theorem slash_eval_eq (a : hasFamilySizeWithAdvice D g) (f : Vec2 D.n ℝ → ℂ) (hy : y ∈ D.X) : effective_etale_lifting_of_growth D (g.map ofReal) 0 f y = f (g *ᵥ y) := by
-  rw [effective_etale_lifting_of_growth, pow_zero, div_one, (h.hcLe2 D K _ (isAutomorphismMatrix_ofReal a) y hy _ (((h.cn D).2.1 g a).2 y hy)).1]
-theorem hcLe2 (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) (hy : y ∈ D.X) : isChartAnalyticAt D (effective_etale_lifting_of_growth D (g.map ofReal) 0 f) y ∧
-    ∀ x, K.directionalDerivative11 0 x (effective_etale_lifting_of_growth D (g.map ofReal) 0 f) y = effective_etale_lifting_of_growth D (g.map ofReal) 0 (K.directionalDerivative11 0 (g.map ofReal *ᵥ x) f) y :=
+theorem slash_eval_eq (a : hasFamilySizeWithAdvice D g) (f : Vec2 D.n ℝ → ℂ) (hy : y ∈ D.X) : weightedPullback D (g.map ofReal) 0 f y = f (g *ᵥ y) := by
+  rw [weightedPullback, pow_zero, div_one, (h.hcLe2 D K _ (isAutomorphismMatrix_ofReal a) y hy _ (((h.cn D).2.1 g a).2 y hy)).1]
+theorem hcLe2 (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) (hy : y ∈ D.X) : isChartAnalyticAt D (weightedPullback D (g.map ofReal) 0 f) y ∧
+    ∀ x, K.directionalDerivative11 0 x (weightedPullback D (g.map ofReal) 0 f) y = weightedPullback D (g.map ofReal) 0 (K.directionalDerivative11 0 (g.map ofReal *ᵥ x) f) y :=
   (h.hcLe2 D K _ (isAutomorphismMatrix_ofReal a) y hy _ (((h.cn D).2.1 g a).2 y hy)).2.2.2 0 f (holomorphic h m (a.2 y hy))
-theorem slash_mem_growth (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) : effective_etale_lifting_of_growth D (g.map ofReal) 0 f ∈ D.polynomialGrowthFunctions := by
+theorem slash_mem_growth (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) : weightedPullback D (g.map ofReal) 0 f ∈ D.polynomialGrowthFunctions := by
   obtain ⟨C, k, b⟩ := m.2
   obtain ⟨A, p, e⟩ := g.mulVecLin.toContinuousLinearMap.bound
   refine ⟨(h.it D _).1.2 fun y hy => (hcLe2 K h a m hy).1, |C| * (1 + A) ^ k, k, fun y hy => ?_⟩
@@ -41,7 +41,7 @@ theorem slash_mem_growth (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomi
   rw [slash_eval_eq K h a f hy, mul_assoc, ← mul_pow]
   exact (b _ (a.2 _ hy)).trans (mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (by nlinarith [norm_nonneg y]) k)
     (by positivity) (abs_nonneg C))
-theorem slash_lift_eval (a : hasFamilySizeWithAdvice D g) (F : R D) (p : D.X) : effective_etale_lifting_of_growth D (g.map ofReal) 0 (lift F) p.1 = F.1 ⟨_, a.2 _ p.2⟩ :=
+theorem slash_lift_eval (a : hasFamilySizeWithAdvice D g) (F : R D) (p : D.X) : weightedPullback D (g.map ofReal) 0 (lift F) p.1 = F.1 ⟨_, a.2 _ p.2⟩ :=
   (slash_eval_eq K h a _ p.2).trans (lift_apply2 F ⟨_, a.2 _ p.2⟩)
 end
 def pullbackAlgHom2 (a : hasFamilySizeWithAdvice D g) : R D →ₐ[ℂ] R D where

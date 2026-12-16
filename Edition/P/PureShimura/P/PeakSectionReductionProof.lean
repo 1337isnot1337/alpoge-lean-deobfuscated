@@ -30,7 +30,7 @@ theorem kernel_bound_higher_level (h : SeparatedKernelSumBound) : uniformInDimen
   obtain ⟨i, hiMem, rfl⟩ := Finset.mem_image.1 m
   exact ⟨(sep i).1, hSep9 i hiMem, fun y' m' n => let ⟨j, _, e⟩ := Finset.mem_image.1 m'
     e ▸ (sep i).2 j fun z => n (z ▸ e)⟩⟩
-attribute [local irreducible] rho2 derivation_div_self_sub EntrywiseAnalyticAt.blockMinGram Datum2.idx5
+attribute [local irreducible] rho2 domainSeparation EntrywiseAnalyticAt.blockMinGram Datum2.idx5
 variable (cn : ProjectiveThetaImageInvariance) (modelDim3 : ModelDimensionFormula)
 include cn
 include modelDim3
@@ -100,17 +100,17 @@ theorem peak_section_reduction_holds (cn : ProjectiveThetaImageInvariance) (heig
     rw [hδ, ← div_eq_mul_inv, le_div_iff₀ hTRealPos, one_mul]; exact this
   have fac : (1 + 1 / (k * δ)) ^ c₂ ≤ (2 : ℝ) ^ c₂ :=
     pow_le_pow_left₀ (by positivity) (by linarith [div_le_one_of_le₀ hOneLeKDelta (by positivity)]) _
-  have hDeltaLeDisplacement : ∀ γ : IntGL D.n, γ ∈ D.level2 3 → γ ≠ 1 → δ ≤ derivation_div_self_sub D y (act2 γ y) := fun γ m ne => by
+  have hDeltaLeDisplacement : ∀ γ : IntGL D.n, γ ∈ D.level2 3 → γ ≠ 1 → δ ≤ domainSeparation D y (act2 γ y) := fun γ m ne => by
     have := ((hBound41 D X hn hs hX 3 Z y hy2).2 γ m ne (dvd_refl 3)).1
     rw [← hTRealEq] at this
     refine le_of_mul_le_mul_left ?_ hTRealPos
     rw [hδ, mul_inv_cancel₀ hTRealPos.ne']
     exact this
-  have hOrbitSeparation : ∀ γ γ' : D.level2 3, γ ≠ γ' → δ ≤ derivation_div_self_sub D (act2 γ.1⁻¹ y) (act2 γ'.1⁻¹ y) := fun γ γ' ne => by
+  have hOrbitSeparation : ∀ γ γ' : D.level2 3, γ ≠ γ' → δ ≤ domainSeparation D (act2 γ.1⁻¹ y) (act2 γ'.1⁻¹ y) := fun γ γ' ne => by
     rw [← dist_invariant_of_aut cn (isAut_unipotent_real γ.2), ← arithmeticAction_mul_apply, ← arithmeticAction_mul_apply, mul_inv_cancel, arithmeticAction_one_apply]
     exact hDeltaLeDisplacement _ (mul_mem γ.2 (inv_mem γ'.2)) fun e => ne (Subtype.ext (mul_inv_eq_one.1 e))
   have hFiniteSumBound : ∀ (R : ℝ) (k' : ℕ) (s : Finset (D.level2 3)) (x : Vec2 D.n ℝ), x ∈ D.X → 0 ≤ R → c₂ ≤ k' →
-      (∀ γ ∈ s, R ≤ derivation_div_self_sub D x (act2 γ.1⁻¹ y)) →
+      (∀ γ ∈ s, R ≤ domainSeparation D x (act2 γ.1⁻¹ y)) →
       ∑ γ ∈ s, √(rho2 D x (act2 γ.1⁻¹ y) ^ k') ≤ c₂ * (1 + 1 / (k' * δ)) ^ c₂ / (1 + R / c₂) ^ (k' / 4) :=
     fun R k' s x hx hrZeroCond hExpLe24 hSep9 => ta D hn (D.level2 3) (fun γ => act2 γ.1⁻¹ y) δ R k' s x hx d0 d1 hrZeroCond hExpLe24
       (fun γ => ⟨arithmeticAction_mem_of_terms (isAut_unipotent_real (inv_mem γ.2)) hy, fun γ' ne => hOrbitSeparation γ γ' ne⟩) hSep9
@@ -118,7 +118,7 @@ theorem peak_section_reduction_holds (cn : ProjectiveThetaImageInvariance) (heig
   have lb : ∀ x ∈ D.X, ‖ℓ (D.co y x)‖ ≤ c₀ := fun x hx => by
     obtain ⟨-, -, -, -, -, hPowerBound, -⟩ := nu D hn x hx y hy
     refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ((hl _).trans (hPowerBound.trans ?_))
-    calc (c₀ : ℝ) * min 1 (derivation_div_self_sub D y x) ≤ c₀ * 1 := mul_le_mul_of_nonneg_left (min_le_left _ _) (by positivity)
+    calc (c₀ : ℝ) * min 1 (domainSeparation D y x) ≤ c₀ * 1 := mul_le_mul_of_nonneg_left (min_le_left _ _) (by positivity)
       _ ≤ (c₀ : ℝ) ^ 2 := by nlinarith
   let ψ : Vec2 D.n ℝ → ℂ := fun x => b + ℓ (D.co y x)
   have hPsiNormBound : ∀ x ∈ D.X, ‖ψ x‖ ≤ 1 + c₀ := fun x hx => (norm_add_le _ _).trans (add_le_add hb (lb x hx))
@@ -153,17 +153,17 @@ theorem peak_section_reduction_holds (cn : ProjectiveThetaImageInvariance) (heig
     calc (1 + c₀) * (c₂ * (1 + 1 / (k * δ)) ^ c₂) ≤ (1 + c₀) * (c₂ * 2 ^ c₂ : ℝ) := by gcongr
       _ ≤ _ := by linarith
   · obtain ⟨hx, hd⟩ := hc
-    have hDistLeInvSq : derivation_div_self_sub D y x ≤ 1 / k ^ 2 := dist_eq_quadratic_form.trans_le (hd.trans_eq (by rw [div_pow, one_pow]))
+    have hDistLeInvSq : domainSeparation D y x ≤ 1 / k ^ 2 := dist_eq_quadratic_form.trans_le (hd.trans_eq (by rw [div_pow, one_pow]))
     have hInvSqLeQuarterDelta : (1 : ℝ) / k ^ 2 ≤ δ / 4 := by
       have hFourTRealLeK : 4 * tReal ≤ (k : ℝ) := by rw [← hTCastEq]; exact_mod_cast hFourTLeK
       rw [hδ, show tReal⁻¹ / 4 = 1 / (4 * tReal) by field_simp]
       exact one_div_le_one_div_of_le (by positivity) (by nlinarith)
-    have hDistLeOne : derivation_div_self_sub D y x ≤ 1 := hDistLeInvSq.trans (hInvSqLeQuarterDelta.trans (by linarith))
+    have hDistLeOne : domainSeparation D y x ≤ 1 := hDistLeInvSq.trans (hInvSqLeQuarterDelta.trans (by linarith))
     obtain ⟨R, hR⟩ : ∃ R : ℝ, R = δ / 2 ^ (c₀ + 2) := ⟨_, rfl⟩
     have hRNonneg : 0 ≤ R := hR ▸ by positivity
-    have hSep9 : ∀ γ : D.level2 3, γ ≠ 1 → R ≤ derivation_div_self_sub D x (act2 γ.1⁻¹ y) := fun γ ne => by
+    have hSep9 : ∀ γ : D.level2 3, γ ≠ 1 → R ≤ domainSeparation D x (act2 γ.1⁻¹ y) := fun γ ne => by
       have a := hDeltaLeDisplacement _ (inv_mem γ.2) fun e => ne (Subtype.ext (inv_eq_one.1 e))
-      have t : derivation_div_self_sub D y (act2 γ.1⁻¹ y) ≤ 2 * derivation_div_self_sub D y x + 2 * (2 ^ c₀ * derivation_div_self_sub D x (act2 γ.1⁻¹ y)) := N.hTriangleMeet hy hx hDistLeOne
+      have t : domainSeparation D y (act2 γ.1⁻¹ y) ≤ 2 * domainSeparation D y x + 2 * (2 ^ c₀ * domainSeparation D x (act2 γ.1⁻¹ y)) := N.hTriangleMeet hy hx hDistLeOne
       have p : (2 : ℝ) ^ (c₀ + 2) = 2 ^ c₀ * 4 := by rw [pow_add]; norm_num
       rw [hR, p, div_le_iff₀ (by positivity)]
       linarith
@@ -179,18 +179,18 @@ theorem peak_section_reduction_holds (cn : ProjectiveThetaImageInvariance) (heig
       rw [← t1, ← mul_assoc, mul_comm ‖G‖, ← norm_mul, h1, norm_one, one_mul]
     have rk : 1 / 3 ≤ rho2 D x y ^ k := by
       have e := (N x hx y hy).2.2.1
-      have hDistNonneg : 0 ≤ derivation_div_self_sub D y x := dist_nonneg3 hy
-      have hDistPowBound : (1 + derivation_div_self_sub D y x) ^ (c₀ * k) ≤ (1 + 1 / (k : ℝ) ^ 2) ^ (c₀ * k) :=
+      have hDistNonneg : 0 ≤ domainSeparation D y x := dist_nonneg3 hy
+      have hDistPowBound : (1 + domainSeparation D y x) ^ (c₀ * k) ≤ (1 + 1 / (k : ℝ) ^ 2) ^ (c₀ * k) :=
         pow_le_pow_left₀ (by linarith) (by linarith) _
       have hExponentMulInvSqLeOne : ((c₀ * k : ℕ) : ℝ) * (1 / (k : ℝ) ^ 2) ≤ 1 := by
         rw [Nat.cast_mul, mul_one_div, div_le_one (by positivity), sq]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hCZeroLeK) (by positivity)
-      have e1 : (1 + derivation_div_self_sub D y x) ^ (c₀ * k) ≤ 3 := hDistPowBound.trans (one_add_pow_le_three (by positivity) hExponentMulInvSqLeOne)
+      have e1 : (1 + domainSeparation D y x) ^ (c₀ * k) ≤ 3 := hDistPowBound.trans (one_add_pow_le_three (by positivity) hExponentMulInvSqLeOne)
       have hrZeroCond : 0 ≤ rho2 D x y ^ k := pow_nonneg (N x hx y hy).1.le k
-      have e2 : (1 : ℝ) ≤ rho2 D x y ^ k * (1 + derivation_div_self_sub D y x) ^ (c₀ * k) := by
+      have e2 : (1 : ℝ) ≤ rho2 D x y ^ k * (1 + domainSeparation D y x) ^ (c₀ * k) := by
         have := one_le_pow₀ (n := k) e
         rwa [mul_pow, ← pow_mul] at this
-      have hRhoMulPowBound : rho2 D x y ^ k * (1 + derivation_div_self_sub D y x) ^ (c₀ * k) ≤ rho2 D x y ^ k * 3 := mul_le_mul_of_nonneg_left e1 hrZeroCond
+      have hRhoMulPowBound : rho2 D x y ^ k * (1 + domainSeparation D y x) ^ (c₀ * k) ≤ rho2 D x y ^ k * 3 := mul_le_mul_of_nonneg_left e1 hrZeroCond
       linarith
     have sr : 1 / 2 ≤ √(rho2 D x y ^ k) := Real.le_sqrt_of_sq_le (by linarith)
     have tγ : ∀ γ : D.level2 3, ‖ψ (act2 γ.1 x) * kernelTerm k y γ.1 x * G‖ ≤ 2 * (1 + c₀) * √(rho2 D x (act2 γ.1⁻¹ y) ^ k) :=

@@ -40,7 +40,7 @@ variable {T : AuxiliaryBounds} (m m' : T.termModel) (V : ValuationSubring ℂ)
 abbrev LayeredIndex := Fin (T.n + 1) → m.κ
 abbrev productCoeff (T : AuxiliaryBounds) (R : Type) := MvPowerSeries (Fin (T.n + 1)) R
 def TaggedIndex (p : ℕ) : Prop := p.Prime ∧ ∃ K π s, m.IsLinearlyDisjoint K ∧ m.Good V K π s p
-def logHeight2 (c : m.κ →₀ ℕ) (I : LayeredIndex m) : T.R := m.degree_le_of_bounded_shear c * (m.z (I 0) * m.J I)
+def logHeight2 (c : m.κ →₀ ℕ) (I : LayeredIndex m) : T.R := m.generatorMonomial c * (m.z (I 0) * m.J I)
 def InputCodeIndex (x : T.X) (I : LayeredIndex m) (τ : T.R →ₐ[AlgNumbers] productCoeff T ℂ) : Prop :=
   (∀ f, constantCoeff (τ f) = T.ev x f) ∧ ∀ b, τ (m.z (I b)) = C (T.ev x (m.z (I b))) + X b
 def rescaleRange {σ : Type} (F : MvPowerSeries σ ℂ) : Prop := ∀ a, coeff a F ∈ V
@@ -50,7 +50,7 @@ def IsGoodPoint4 (x : T.X) (I : LayeredIndex m) (τ : T.R →ₐ[AlgNumbers] pro
 def encodedChartWitness (s : ℂˣ) (g : T.G) (Φ : T.R ≃ₐ[AlgNumbers] T.R) : Prop := ∀ x f, T.ev x (Φ f) = T.ev (s • g • x) f
 def scaledBoxBudget (Φ : T.R ≃ₐ[AlgNumbers] T.R) (w : ValuationSubring T.Ω) : ValuationSubring T.Ω := w.comap (T.ext Φ.toRingEquiv).toRingHom
 def HasCompatibleGaloisLift (T : AuxiliaryBounds) (K : IntermediateField ℚ ℂ) (u : Set T.R) : Subfield T.Ω := .closure (T.ι '' ((T.constantLift ⊤ K : Set T.R) ∪ u))
-abbrev dist_sq_le_of_segment (T : AuxiliaryBounds) (a : AlgNumbers) : T.Ω := T.ι (algebraMap AlgNumbers T.R a)
+abbrev algToOmega (T : AuxiliaryBounds) (a : AlgNumbers) : T.Ω := T.ι (algebraMap AlgNumbers T.R a)
 def EventuallyForUniformizers (P : IntermediateField ℚ ℂ → AlgNumbers → Prop) : Prop := ∃ K₀ : IntermediateField ℚ ℂ, FiniteDimensional ℚ K₀ ∧ ∀ K, K₀ ≤ K →
   FiniteDimensional ℚ K → ∀ π : AlgNumbers, π.1 ∈ K → π ≠ 0 → V.valuation π.1 < 1 → (∀ a ∈ K, V.valuation a < 1 → a / π.1 ∈ V) → P K π
 def ForAllGaloisExtensions (P : ∀ (T : AuxiliaryBounds) (_ : T.termModel), ValuationSubring ℂ → ℕ → Prop) : Prop := ∀ T m V p, TaggedIndex m V p → P T m V p
@@ -60,7 +60,7 @@ def GoodReductionBound2 : Prop := ∀ T : AuxiliaryBounds, (∀ f, (∀ x, T.ev 
 def totalVGram : Prop := ForAllGaloisExtensions fun T m V p => (∃ w, m.IsAdaptedValuation2 V w) ∧ (∀ f : T.R, (∃ j : ℕ, IsIntegral (m.A V ⊤) (p ^ j * f)) ∧
     ((∀ w, m.IsAdaptedValuation2 V w → T.ι f ∈ w) → IsIntegral (m.A V ⊤) f) ∧ (IsIntegral (m.A V ⊤) f → ∃ N : ℕ,
       ∀ w, m.IsAdaptedValuation2 V w → w.valuation (T.ι f) < 1 → w.valuation (T.ι f) ^ N ≤ w.valuation p)) ∧
-  ∀ w, m.IsAdaptedValuation2 V w → ∀ y, ∃ c : AlgNumbers, w.valuation y = w.valuation (dist_sq_le_of_segment T c)
+  ∀ w, m.IsAdaptedValuation2 V w → ∀ y, ∃ c : AlgNumbers, w.valuation y = w.valuation (algToOmega T c)
 def PrimeToPTorsionGeneration : Prop := ForAllGaloisExtensions fun _ m V p => ∀ (L : Type) [Field L] (χ : m.A V ⊤ →+* L) (y : Fin (_ + 1) → m.A V ⊤) (I : LayeredIndex m),
   (∀ b, (y b).1 = m.z (I b)) → (∀ a ∈ m.toFamily2 V ⊤, χ a = 0) → (∀ P : MvPolynomial _ ℤ, χ (MvPolynomial.aeval y P) = 0 →
     ∀ μ, (p : ℤ) ∣ P.coeff μ) → ∀ a, χ a = 0 → a ∈ m.toFamily2 V ⊤
@@ -71,7 +71,7 @@ def UniformConstantsImplication : Prop := ForAllGaloisExtensions fun T m V _ => 
     (∀ a, a.1 ∈ T.constantLift V ⊤ ∨ a.1 ∈ Set.range (m.z ∘ I) → δ a = 0) → ∀ f h : m.A V ⊤, h.1 = logHeight2 m c I → ∃ N : ℕ, h ^ N • δ f = 0
 structure thetaChar (c : m.κ →₀ ℕ) (I : LayeredIndex m) (Θ : T.Ω →+* productCoeff T T.Ω) : Prop where
   c0 : ∀ y, constantCoeff (Θ y) = y
-  cs : ∀ a, Θ (dist_sq_le_of_segment T a) = C (dist_sq_le_of_segment T a)
+  cs : ∀ a, Θ (algToOmega T a) = C (algToOmega T a)
   co : ∀ b, Θ (T.ι (m.z (I b))) = C (T.ι (m.z (I b))) + X b
   reg : ∀ f a, ∃ (N : ℕ) (g : T.R), T.ι (logHeight2 m c I ^ N) * coeff a (Θ (T.ι f)) = T.ι g ∧ (f ∈ m.A V ⊤ → g ∈ m.A V ⊤)
   ev : ∀ x, T.ev x (logHeight2 m c I) ≠ 0 → ∃ τ, InputCodeIndex m x I τ ∧ ∀ f a h g, T.ι h * coeff a (Θ (T.ι f)) = T.ι g →
@@ -84,12 +84,12 @@ def GoodPointStatement : Prop := ForAllGaloisExtensions fun _ m V _ => ∀ x, (m
   ∀ a : m.A V ⊤, rescaleRange V (τ a.1) ∧ (Condition V (τ a.1) ↔ a ∈ m.toFamily2 V ⊤)
 def existsUnitJacobianMinor : Prop := ∀ (T : AuxiliaryBounds) (m m' : T.termModel) s g Φ s' g' Φ' (a a' : AlgNumbers), T.IsCanonicalAction → encodedChartWitness s g Φ → encodedChartWitness s' g' Φ' → a.1 = s.1 → a'.1 = s'.1 →
   ∀ (I : LayeredIndex m) (I' : LayeredIndex m') (D : Fin (T.n + 1) → Derivation ℤ T.Ω T.Ω), (of fun i b => D i (T.ι (Φ (m.z (I b))))) = 1 →
-    dist_sq_le_of_segment T a * T.ι (Φ' (m'.J I')) = dist_sq_le_of_segment T a' * T.ι (Φ (m.J I)) * (of fun i b => D i (T.ι (Φ' (m'.z (I' b))))).det ^ T.k
+    algToOmega T a * T.ι (Φ' (m'.J I')) = algToOmega T a' * T.ι (Φ (m.J I)) * (of fun i b => D i (T.ι (Φ' (m'.z (I' b))))).det ^ T.k
 def uniformGeneralTypeBound : Prop := (∀ (T : AuxiliaryBounds) V (p : ℕ) P, p.Prime → V.valuation p < 1 → EventuallyForUniformizers V P → ∀ (r : ℕ) (u : Fin r → Set T.R) (y : Fin r → T.Ω),
     (∀ i, y i ∈ HasCompatibleGaloisLift T ⊤ (u i)) → ∃ K π, P K π ∧ ∀ i, y i ∈ HasCompatibleGaloisLift T K (u i)) ∧
-  ForAllGaloisExtensions fun T m V _ => ∀ A ∈ T.Op, ∀ u ⊆ T.perm_apply_eq_of_fixes_torsion A, u.Finite → EventuallyForUniformizers V fun K π =>
+  ForAllGaloisExtensions fun T m V _ => ∀ A ∈ T.Op, ∀ u ⊆ T.fixedPoints A, u.Finite → EventuallyForUniformizers V fun K π =>
     HasSpanningSetOfCard (HasCompatibleGaloisLift T K (.range m.z)) (HasCompatibleGaloisLift T K (.range m.z ∪ u)) (A.relIndex m.Γ) ∧
-      ∀ w, m.IsAdaptedValuation2 V w → isUniformizerFor (HasCompatibleGaloisLift T K (.range m.z)) w (dist_sq_le_of_segment T π) ∧ ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z), y ∈ w →
+      ∀ w, m.IsAdaptedValuation2 V w → isUniformizerFor (HasCompatibleGaloisLift T K (.range m.z)) w (algToOmega T π) ∧ ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z), y ∈ w →
         ∃ a b : m.A V ⊤, b ∉ m.toFamily2 V ⊤ ∧ y * T.ι b.1 = T.ι a.1
 
 end PureShimura2.ModPFrobenius

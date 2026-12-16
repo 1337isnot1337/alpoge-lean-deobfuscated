@@ -237,9 +237,9 @@ theorem thetaChar_neg (a : V n) : thetaChar Ω (-a) = thetaChar Ω a := by
     dotProduct_neg, neg_neg]
 
 theorem CellAssignment.shifted_eq_exp_smul (h : CellAssignment Ω) (m : ℕ) (a : V n) :
-    mul_vec_eq_of_cm_fixed_torsion m Ω a = ex (m ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) • thetaLevel m Ω (remaining_condition Ω a) := by
+    scaledTranslatedThetaChar m Ω a = ex (m ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) • thetaLevel m Ω (remaining_condition Ω a) := by
   funext b
-  simp only [mul_vec_eq_of_cm_fixed_torsion, thetaLevel, translateWitt, thetaChar, Pi.smul_apply, smul_eq_mul]
+  simp only [scaledTranslatedThetaChar, thetaLevel, translateWitt, thetaChar, Pi.smul_apply, smul_eq_mul]
   have e := dotProduct_periodMap_swap h.1 ((m : ℝ) • a) (point2 b)
   rw [periodMap_add, ← mul_assoc, ← mul_assoc, ← ex_add2, ← ex_add2, Prod.fst_add,
     complexify_add, add_dotProduct, dotProduct_add, dotProduct_add, e,
@@ -249,7 +249,7 @@ theorem CellAssignment.shifted_eq_exp_smul (h : CellAssignment Ω) (m : ℕ) (a 
   push_cast; ring
 
 theorem CellAssignment.thetaTorsion_add_lattice (h : CellAssignment Ω) {m : ℕ} (hm : Even m) (a : V n) (l : (n → ℤ) × (n → ℤ)) :
-    mul_vec_eq_of_cm_fixed_torsion m Ω (a + localShiftPoint l) = ex (m ^ 2 * sym a (localShiftPoint l)) • mul_vec_eq_of_cm_fixed_torsion m Ω a := by
+    scaledTranslatedThetaChar m Ω (a + localShiftPoint l) = ex (m ^ 2 * sym a (localShiftPoint l)) • scaledTranslatedThetaChar m Ω a := by
   funext b
   have e1 : (m : ℝ) • localShiftPoint l = localShiftPoint ((m : ℤ) • l) := by
     ext i <;> simp [localShiftPoint]
@@ -266,7 +266,7 @@ theorem CellAssignment.thetaTorsion_add_lattice (h : CellAssignment Ω) {m : ℕ
         have : (m : ℝ) ≠ 0 := by positivity
         ext i <;> simp [localShiftPoint, point2] <;> field_simp
       exact ⟨_, by rw [← sym_smul_left2, this, sym_latticePoint2]⟩
-  simp only [mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul] at hCongr ⊢
+  simp only [scaledTranslatedThetaChar, translateWitt, Pi.smul_apply, smul_eq_mul] at hCongr ⊢
   rw [← hCongr, smul_add, add_right_comm ((m : ℝ) • a), ← mul_assoc, ← mul_assoc, ← ex_add2,
     ← ex_add2]
   congr 1

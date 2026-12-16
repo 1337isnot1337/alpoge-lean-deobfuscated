@@ -132,8 +132,8 @@ theorem twisted_eval_polynomial_growth {a : D.NilpotentConeData} {c : Vec2 a.m �
     linarith [one_le_pow₀ (le_add_of_nonneg_right (norm_nonneg ζ) : (1 : ℝ) ≤ 1 + ‖ζ‖) (n := b * 2)]) e) (by positivity) (abs_nonneg A)))
 open L Finset in
 theorem uniform_genus_bound_of_auxiliaries (m : h ∈ D.pp x) : ∃ (s : ℕ) (τ : Fin s → ℝ) (κ : Fin s → Vec2 D.n ℝ) (Y : Vec2 D.n ℝ), Lie.OrthogonalTripotentDecomposition D.L x h τ κ ∧
-    ad D.L ℝ (∑ j, κ j) *ᵥ Y = Y ∧ D.shift_invariant_of_le (I • permutationTags Y) x (NormedSpace.exp (ad D.L ℝ h) *ᵥ x) ∧
-      ∀ σ : ℝ, 0 ≤ σ → ∃ y, D.shift_invariant_of_le (I • permutationTags (σ • Y)) x y := by
+    ad D.L ℝ (∑ j, κ j) *ᵥ Y = Y ∧ D.IsAdjointDomainShift (I • permutationTags Y) x (NormedSpace.exp (ad D.L ℝ h) *ᵥ x) ∧
+      ∀ σ : ℝ, 0 ≤ σ → ∃ y, D.IsAdjointDomainShift (I • permutationTags (σ • Y)) x y := by
   obtain ⟨s, e, l, -, hO, o', t2⟩ := level_three_special_set_spec_holds D x hx h m
   have p := mem_periods_of_mem_domain hx
   have o : Package D.L x e := ⟨o'.stabilizer_proj_eq_of_cond_indep, o'.combined_hypotheses, o'.sl2⟩

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex NumberField
-open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar IsHolomorphicAtIdentity riemannQuarticRelation cellsFromWires rationalInvariantSubspaces Dual)
+open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar IsHolomorphicAtIdentity riemannQuarticRelation cellsFromWires rationalInvariantSubspaces Dual)
 
 section
 variable {κ : Type} [Fintype κ]
@@ -21,7 +21,7 @@ def projectiveHeight (v : κ → ℂ) : ℝ := sInf {t | HasProjectiveHeight v t
 end
 def GlobalSections2 : Prop := (∀ (κ : Type) [Fintype κ] (v : κ → ℂ), (∀ t, HasProjectiveHeight v t → projectiveHeight v = t ∧ 0 ≤ t) ∧
     (HasBoundedAnnihilatingPolynomial v ↔ v ≠ 0 ∧ ∀ i j, IsAlgebraic ℚ (v i / v j)) ∧ (∀ σ : ℂ ≃+* ℂ, projectiveHeight (fun i => σ (v i)) = projectiveHeight v) ∧
-    ∀ (k : ComplexSubfield) [NumberField k] (y : κ × κ → k), v ≠ 0 → (∀ i, (y i : ℂ) = mem_roots_map_of_eval_eq_zero v i) →
+    ∀ (k : ComplexSubfield) [NumberField k] (y : κ × κ → k), v ≠ 0 → (∀ i, (y i : ℂ) = coordinateRatio v i) →
       projectiveHeight v ≤ ht y ∧ ht y ≤ Fintype.card κ ^ 2 * projectiveHeight v) ∧
   ∀ (K : ComplexSubfield) [NumberField K] (ι : Type) [Fintype ι] (κ : ι → Type) [∀ i, Fintype (κ i)] (x : ∀ i, κ i → K) (a : ι → ℤ)
     (c : ℝ), (∀ i, x i ≠ 0) → (∀ v : AbsoluteValue K ℝ, ∑ i, a i * Real.log (⨆ j, v (x i j)) ≤ c) →
@@ -51,11 +51,11 @@ def HasPairedFlagTransfer : Prop := ∃ e : ℕ, ∀ (𝔸 Λ Γ : Type) [AddCom
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 def valClosure (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (N : ℕ) (P : ι → ℝ) (a : ι → Fin N) : ℂ :=
-  shift_invariant_of_le E (survives N fun i => ((a i : ℕ) : ℤ)) θ P
+  twistedTranslate E (survives N fun i => ((a i : ℕ) : ℤ)) θ P
 def hPos13 : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) J θ g, thetaChar E J θ → riemannQuarticRelation g E θ →
-  (∀ P, ∃ c, shift_invariant_of_le E (cellsFromWires c) θ P ≠ 0) ∧ ∀ (M : ℕ) (b : ℝ), 4 ∣ M → 0 < M → 1 ≤ b →
+  (∀ P, ∃ c, twistedTranslate E (cellsFromWires c) θ P ≠ 0) ∧ ∀ (M : ℕ) (b : ℝ), 4 ∣ M → 0 < M → 1 ≤ b →
     (∀ a a', valClosure E θ M 0 a ≠ 0 → ‖valClosure E θ M 0 a'‖ ≤ b * ‖valClosure E θ M 0 a‖) →
-    ∀ P x, ∃ c, ‖θ x‖ ≤ (2 ^ Fintype.card ι * b) ^ 100 * ‖shift_invariant_of_le E (cellsFromWires c) θ P‖
+    ∀ P x, ∃ c, ‖θ x‖ ≤ (2 ^ Fintype.card ι * b) ^ 100 * ‖twistedTranslate E (cellsFromWires c) θ P‖
 def hNPos4 : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (M : ℕ), 4 ∣ M → 0 < M → ∃ c : ℝ, ∀ (E : Matrix ι ι ℤ) J θ g,
   thetaChar E J θ → riemannQuarticRelation g E θ → g ≤ Fintype.card ι → HasBoundedAnnihilatingPolynomial (valClosure E θ M 0) → ∃ 𝒜 : Submodule ℚ (ι → ℝ),
     (∀ P, P ∈ 𝒜 ↔ HasBoundedAnnihilatingPolynomial (valClosure E θ M P)) ∧ (∀ a, augmentedCoords a ∈ 𝒜) ∧ ∀ P ∈ 𝒜, (∀ N, 0 < N → M ∣ N → HasBoundedAnnihilatingPolynomial (valClosure E θ N P) ∧
@@ -69,15 +69,15 @@ def ModularTransformationAxioms : Prop := ∀ g (A : Siegel2.MatrixFamily g ℤ)
   ∀ τ ∈ Siegel2.siegelProof g, ∀ τ' ∈ Siegel2.siegelProof g, Siegel2.toR (Siegel2.intToRat A) * Siegel2.hcLe2 τ = Siegel2.hcLe2 τ' * Siegel2.toR (Siegel2.intToRat A) →
   ∃ (s : ℂ) (n : (Siegel2.SymplecticIndex g → Fin (2 * D)) → ℤ) (x : (Siegel2.SymplecticIndex g → Fin (2 * D)) → Siegel2.SymplecticIndex g → ℤ), s ≠ 0 ∧ ∀ y,
     s * Siegel2.hErrorNonneg2.realOrder τ' ((D : ℝ)⁻¹ • Siegel2.toR (Siegel2.intToRat A) *ᵥ y) =
-      ∑ m, hIdem4 (n m / (8 * D ^ 4)) * shift_invariant_of_le (-J (Fin g) ℤ) (survives (2 * D ^ 2) (x m)) (Siegel2.hErrorNonneg2.realOrder τ) y
+      ∑ m, hIdem4 (n m / (8 * D ^ 4)) * twistedTranslate (-J (Fin g) ℤ) (survives (2 * D ^ 2) (x m)) (Siegel2.hErrorNonneg2.realOrder τ) y
 def hSmulUnit : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (𝒜 : Submodule ℚ (ι → ℝ)) (B : 𝒜 →ₗ[ℚ] 𝒜 →ₗ[ℚ] ℝ)
   (f f' : 𝒜 →ₗ[ℚ] 𝒜) (φ φ' : Matrix ι ι ℚ) (Q : Matrix ι ι ℝ), (∀ x y, B x y = B y x) → (∀ x, 0 ≤ B x x) →
   (∀ x, (f x : ι → ℝ) = ThetaMatrixArithmetic.realMatrix φ *ᵥ x ∧ (f' x : ι → ℝ) = ThetaMatrixArithmetic.realMatrix φ' *ᵥ x) → (∀ x y, B x (f y) = B (f' x) y) →
   Q.PosDef → (ThetaMatrixArithmetic.realMatrix φ)ᵀ * Q = Q * ThetaMatrixArithmetic.realMatrix φ' → ∀ x, B (f x) (f x) ≤ ((φ' * φ).trace : ℚ) * B x x
-def CanonicalThetaHeightBounds : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∃ c : ℝ, ∀ τ ∈ Siegel2.siegelProof g, HasBoundedAnnihilatingPolynomial (Siegel2.bound_of_combined_polynomial_families M τ) →
+def CanonicalThetaHeightBounds : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∃ c : ℝ, ∀ τ ∈ Siegel2.siegelProof g, HasBoundedAnnihilatingPolynomial (Siegel2.thetaConstantAtLevel M τ) →
   ∃ (𝒜 : Submodule ℚ (Siegel2.SymplecticIndex g → ℝ)) (B : 𝒜 →ₗ[ℚ] 𝒜 →ₗ[ℚ] ℝ), (∀ P, P ∈ 𝒜 ↔ HasBoundedAnnihilatingPolynomial (thetaAtLevel M τ P)) ∧ (∀ x y, B x y = B y x) ∧
-    (∀ a, ∃ h : augmentedCoords a ∈ 𝒜, B ⟨_, h⟩ ⟨_, h⟩ = 0) ∧ ∀ x : 𝒜, 0 ≤ B x x ∧ B x x ≤ projectiveHeight (thetaAtLevel M τ x) + c * (projectiveHeight (Siegel2.bound_of_combined_polynomial_families M τ) + 1) ∧
-      (∀ N, 0 < N → M ∣ N → HasBoundedAnnihilatingPolynomial (thetaAtLevel N τ x) ∧ projectiveHeight (thetaAtLevel N τ x) ≤ B x x + c * (projectiveHeight (Siegel2.bound_of_combined_polynomial_families M τ) + 1)) ∧
+    (∀ a, ∃ h : augmentedCoords a ∈ 𝒜, B ⟨_, h⟩ ⟨_, h⟩ = 0) ∧ ∀ x : 𝒜, 0 ≤ B x x ∧ B x x ≤ projectiveHeight (thetaAtLevel M τ x) + c * (projectiveHeight (Siegel2.thetaConstantAtLevel M τ) + 1) ∧
+      (∀ N, 0 < N → M ∣ N → HasBoundedAnnihilatingPolynomial (thetaAtLevel N τ x) ∧ projectiveHeight (thetaAtLevel N τ x) ≤ B x x + c * (projectiveHeight (Siegel2.thetaConstantAtLevel M τ) + 1)) ∧
       ∀ φ : Siegel2.MatrixFamily g ℤ, Siegel2.hcLe2 τ * Siegel2.toR (Siegel2.intToRat φ) = Siegel2.toR (Siegel2.intToRat φ) * Siegel2.hcLe2 τ → ∃ y : 𝒜,
         (y : Siegel2.SymplecticIndex g → ℝ) = Siegel2.toR (Siegel2.intToRat φ) *ᵥ x ∧ B y y ≤ -((φ * J (Fin g) ℤ * φᵀ * J (Fin g) ℤ).trace : ℝ) * B x x
 
@@ -91,17 +91,17 @@ def BinaryPolynomial2 : Prop := ∀ (K : ComplexSubfield) [NumberField K] [IsGal
   (∀ σ, ‖(s σ A.det : ℂ)‖ ≤ r ^ r * Real.exp (-γ σ) * ∏ j, ⨆ a, ‖(s σ (x j a) : ℂ)‖) →
     ∑ σ, γ σ ≤ d * Nat.card G * (r * (η + Real.log r))
 def ThetaLineGaloisCompatibility (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (N : ℕ) (σ : ℂ → ℂ) (u : Matrix ι ι ℤ) (w : ι → ℝ) (c : ι → ℤ) : Prop :=
-  (∀ j : ℤ, ∃ s : ℂ, ∀ a, σ (shift_invariant_of_le E (survives N a) θ (((j : ℝ) / N) • w)) =
-    s * shift_invariant_of_le E (survives N (u *ᵥ a)) θ (((j : ℝ) / N) • (w + augmentedCoords c))) ∧
+  (∀ j : ℤ, ∃ s : ℂ, ∀ a, σ (twistedTranslate E (survives N a) θ (((j : ℝ) / N) • w)) =
+    s * twistedTranslate E (survives N (u *ᵥ a)) θ (((j : ℝ) / N) • (w + augmentedCoords c))) ∧
   ∀ a b, σ (hIdem4 (logDeriv2 E (survives N a) (survives N b) / 2)) = hIdem4 (logDeriv2 E (survives N (u *ᵥ a)) (survives N (u *ᵥ b)) / 2)
 def hErrorNonneg2 : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∃ c : ℕ, ∀ (E : Matrix ι ι ℤ) J θ (k : ComplexSubfield) [NumberField k] (η : ℝ)
   (L : AddSubgroup (ι → ℤ)) (N' R : ℕ) (w : ι → ℝ) (y : Fin (4 * R + 3) → ι → ℝ), thetaChar E J θ → 0 < N' → 1 ≤ η →
   (∀ a : ι → ℤ, N' • a ∈ L) → (∀ i, Dual E L (y i)) → 60 * R * normSq2 E J w ≤ 1 →
   (∀ σ : ℂ ≃+* ℂ, (∀ x ∈ k, σ x = x) → ∀ N, 0 < N → ∃ u, ∃ b ∈ L, ThetaLineGaloisCompatibility E θ N σ u w b ∧ ∀ a ∈ L, u *ᵥ a ∈ L) →
   (∀ N, 0 < N → N' ∣ N → ∀ t : ℚ, |t| ≤ R → HasBoundedAnnihilatingPolynomial (valClosure E θ N ((t : ℝ) • w)) ∧ projectiveHeight (valClosure E θ N ((t : ℝ) • w)) ≤ η) →
-  (∀ P x, ∃ h, ‖θ x‖ ≤ Real.exp η * ‖shift_invariant_of_le E (cellsFromWires h) θ P‖) →
+  (∀ P x, ∃ h, ‖θ x‖ ≤ Real.exp η * ‖twistedTranslate E (cellsFromWires h) θ P‖) →
   c * Module.finrank ℚ k * (η + Real.log (R + 1)) < R → ∀ n : ℕ, ∃ ξ : Fin _ → ℂ, ξ ≠ 0 ∧ ∀ j : ℤ, |j| ≤ R * 2 ^ n →
-    ∀ a ∈ L, ∑ i, ξ i * shift_invariant_of_le E (y i) θ (((j : ℝ) / 2 ^ n) • w + augmentedCoords a) = 0
+    ∀ a ∈ L, ∑ i, ξ i * twistedTranslate E (y i) θ (((j : ℝ) / 2 ^ n) • w + augmentedCoords a) = 0
 def hProductNonneg2 : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) J (r : ℕ) (f : Fin r → (ι → ℝ) → ℂ)
   (L : AddSubgroup (ι → ℤ)) (N : ℕ) (w : ι → ℝ) W, 0 < N → (∀ a : ι → ℤ, N • a ∈ L) → (∀ i, IsHolomorphicAtIdentity E J (f i)) →
   IsLeast (rationalInvariantSubspaces J w) W → (∀ n : ℕ, ∃ ξ : Fin r → ℂ, ξ ≠ 0 ∧ ∀ j : ℤ, |j| ≤ 2 ^ n → ∀ a ∈ L,

@@ -14,7 +14,7 @@ namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock det_matrixBlock)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 
 def squareDet {a b : ℕ} {R : Type} [CommRing R] (M : Matrix (Fin a) (Fin b) R) : R := if h : b = a then (M.submatrix (Fin.cast h) id).det else 0
 theorem squareDet_eq_det {a : ℕ} (M : SquareMatrix a ℂ) : squareDet M = M.det := dif_pos rfl
@@ -114,12 +114,12 @@ theorem chartJacobian_det_mem (hFinMod : FunctionalTranscendence.DefiningMatrixH
     exact adjustedPlaceLogSum _ fun σ => (relMatrix D).smul_mem (x := fun y => ∏ i, evalSup c c' α y (Fin.cast e (σ i)) i)
       (Finset.prod_fn Finset.univ (fun i y => evalSup c c' α y (Fin.cast e (σ i)) i) ▸ prod_mem fun i _ => chartJacobian_entry_mem c c' hc ce hFinMod a _ i) _
   exact zero_mem _
-theorem factor_mul_jacobianDet_eq_one {g : SquareMatrix D.n ℚ} (a : D.EquivariantBasisChanges D g) (h : y ∈ D.X) : D.idx5 (criterion_of_coordinate_denominators g) y * squareDet (evalSup c c g y) = 1 := by
+theorem factor_mul_jacobianDet_eq_one {g : SquareMatrix D.n ℚ} (a : D.EquivariantBasisChanges D g) (h : y ∈ D.X) : D.idx5 (ratMatrixToComplex g) y * squareDet (evalSup c c g y) = 1 := by
   obtain ⟨m, e, -⟩ := c.bij.2 y h
   obtain ⟨G, g1, g2⟩ := survives c hc ce (a.2.2.2 y h)
   rw [squareDet_eq_det, show evalSup c c g y = G * ((realMatrix g).map ofReal * (D.pm (c.pt (c.cd y)) * c.B)) from (congrArg (fun A => LinearMap.toMatrix'
     A.toLinearMap) (hasFDerivAt_chart_transfer c c hc ce a.2.2 m (e.symm ▸ g1)).fderiv).trans (LinearMap.toMatrix'_toLin' _), e,
-    show criterion_of_coordinate_denominators g = (realMatrix g).map ofReal from Matrix.ext fun _ _ => (ofReal_ratCast _).symm]
+    show ratMatrixToComplex g = (realMatrix g).map ofReal from Matrix.ext fun _ _ => (ofReal_ratCast _).symm]
   refine heightSubmodule.P.base_scale_input c hc ce (heightSubmodule.P.hZero5 a) h ((Matrix.mul_assoc _ _ _).symm.trans ((congrArg (· * _) g2).trans ?_))
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
   exact congrArg (· * _) ((congrArg (· * _) (automorphism_comm_projection (heightSubmodule.P.hZero5 a).1 y).symm).trans ((Matrix.mul_assoc _ _ _).trans (congrArg _

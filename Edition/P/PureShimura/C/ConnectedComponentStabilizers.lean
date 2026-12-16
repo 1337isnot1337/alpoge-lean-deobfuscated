@@ -22,7 +22,7 @@ private lemma fiberAct_one (hIndexJ : ActionCocycleIdentities) (x : ParameterFib
   simp only [fiberAct, actFiber, (hIndexJ g x.2.1).1]
 
 private lemma fiberAct_mul (hIndexJ : ActionCocycleIdentities) (γ' γ : SubFamily g) (x : ParameterFiberPair g d e)
-    (hx : bounded_descent_of_flatness γ x.2.1) : fiberAct (γ' * γ) x = fiberAct γ' (fiberAct γ x) := by
+    (hx : InDomain γ x.2.1) : fiberAct (γ' * γ) x = fiberAct γ' (fiberAct γ x) := by
   simp only [fiberAct, actFiber, ((hIndexJ g x.2.1).2 γ hx).2.2.2 γ' |>.2]
 
 variable [Fintype d] [Fintype e] {h : MvPolynomial d ℂ} {S : Set (ParameterFiberPair g d e)} {Γ : Subgroup (SubFamily g)}
@@ -129,7 +129,7 @@ theorem connected_component_covering : ComponentCoverFromAction := by
       have hg : good σ := ⟨γ, hγ, q.1, hQNear, by rw [← hQRepresentation]; exact hq⟩
       obtain ⟨hPickMem, hWidthBound, hw1, h1⟩ := hPickSpec σ hg
       have hSectionComponent := ball_mem_component_of_point hIndexJ hS hPickMem (hSection σ hSigmaMem7).1 (hSection σ hSigmaMem7).2 hw1 h1
-      have hden : bounded_descent_of_flatness (pick σ) (σ q.1).1 :=
+      have hden : InDomain (pick σ) (σ q.1).1 :=
         (hS.mem _ ((hSection σ hSigmaMem7).2 q.1 hQNear)).2 _ hPickMem
       have hActionEqQ : fiberAct (γ * (pick σ)⁻¹) (q.1, actFiber (pick σ) (σ q.1)) = q := by
         have := fiberAct_mul hIndexJ (γ * (pick σ)⁻¹) (pick σ) (q.1, σ q.1) hden

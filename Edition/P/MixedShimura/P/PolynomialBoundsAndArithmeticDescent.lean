@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}
@@ -112,11 +112,11 @@ theorem fixes_root_of_fixes_level_root {σ : ℂ ≃+* ℂ} {M : ℕ} (M0 : 0 < 
 
 section
 variable {κ : Type}
-theorem ratios_eq_of_proportional {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
+theorem ratios_eq_of_proportional {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : coordinateRatio y = coordinateRatio x := by
   obtain ⟨s, s0, rfl⟩ := h
-  ext k; simp [mem_roots_map_of_eval_eq_zero, mul_div_mul_left _ _ s0]
-theorem coordinate_ratios_map_aut (σ : ℂ ≃+* ℂ) (x : κ → ℂ) : mem_roots_map_of_eval_eq_zero (fun i => σ (x i)) = fun i => σ (mem_roots_map_of_eval_eq_zero x i) := by ext i; simp [mem_roots_map_of_eval_eq_zero]
-theorem proportional_of_coordinate_ratios_eq {x y : κ → ℂ} (h : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x) : NonzeroScalarProportional x y := by
+  ext k; simp [coordinateRatio, mul_div_mul_left _ _ s0]
+theorem coordinate_ratios_map_aut (σ : ℂ ≃+* ℂ) (x : κ → ℂ) : coordinateRatio (fun i => σ (x i)) = fun i => σ (coordinateRatio x i) := by ext i; simp [coordinateRatio]
+theorem proportional_of_coordinate_ratios_eq {x y : κ → ℂ} (h : coordinateRatio y = coordinateRatio x) : NonzeroScalarProportional x y := by
   have z : ∀ j, y j = 0 ↔ x j = 0 := fun j => by
     have : y j / y j = x j / x j := congrFun h (j, j)
     by_cases a : x j = 0 <;> by_cases b : y j = 0 <;> simp_all
@@ -133,10 +133,10 @@ variable [Fintype κ]
 theorem ht_nonneg {k : ComplexSubfield} [NumberField k] (y : κ → k) : 0 ≤ ht y :=
   div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
 theorem conjugate_ratio_height_le (h0 : GlobalSections2) {v : κ → ℂ} (σ : ℂ ≃+* ℂ) {k k' : ComplexSubfield} [NumberField k] [NumberField k'] {y : κ × κ → k}
-    {y' : κ × κ → k'} (hy : ∀ i, (y i : ℂ) = mem_roots_map_of_eval_eq_zero v i) (hy' : ∀ i, (y' i : ℂ) = σ (mem_roots_map_of_eval_eq_zero v i)) {q : ℕ}
+    {y' : κ × κ → k'} (hy : ∀ i, (y i : ℂ) = coordinateRatio v i) (hy' : ∀ i, (y' i : ℂ) = σ (coordinateRatio v i)) {q : ℕ}
     (hq : Fintype.card κ ^ 2 ≤ q) : ht y' ≤ q * ht y := by
   rcases eq_or_ne v 0 with rfl | v0
-  · have : y' = 0 := funext fun i => Subtype.ext (by simp [hy', mem_roots_map_of_eval_eq_zero])
+  · have : y' = 0 := funext fun i => Subtype.ext (by simp [hy', coordinateRatio])
     rw [this]
     exact le_trans (by simp [ht]) (mul_nonneg (Nat.cast_nonneg q) (ht_nonneg y))
   have a := ((h0.1 κ fun i => σ (v i)).2.2.2 k' y' (fun e => v0 (funext fun i => by simpa using congrFun e i))

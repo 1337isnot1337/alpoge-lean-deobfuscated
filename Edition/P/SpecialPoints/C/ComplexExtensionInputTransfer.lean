@@ -47,8 +47,8 @@ theorem transfer_of_complex_extension_inputs (hBase54 : IdealGeneratedByBoundedP
   have hCardLe := (Nat.le_add_right _ _).trans (hCardProdKappa.ge.trans n0)
   have yz := Set.ext_iff.1 ((congrArg (zeroLocus ℂ) y).trans (zeroLocus_span _))
   have D := complex_invariant_exists hComplexExt (hABound 12) (hCardLe.trans r1) (e2.trans_le (n.trans (r.trans r1)))
-    (S := fun p : (α × (Option S → ℂ)) × (κ → ℂ) => p.2 ∈ combinedVector η ∧ eval p.2 (right_base_of_compatible_forms R p.1.1.2) ≠ 0 ∧
-      p.1.2 none * eval p.2 (right_base_of_compatible_forms R p.1.1.1) = eval p.2 (right_base_of_compatible_forms R p.1.1.2) ∧ ∀ j : S, p.1.2 (some j) = p.2 j) fun _ p _ p' q k =>
+    (S := fun p : (α × (Option S → ℂ)) × (κ → ℂ) => p.2 ∈ combinedVector η ∧ eval p.2 (polyOfCoeffs R p.1.1.2) ≠ 0 ∧
+      p.1.2 none * eval p.2 (polyOfCoeffs R p.1.1.1) = eval p.2 (polyOfCoeffs R p.1.1.2) ∧ ∀ j : S, p.1.2 (some j) = p.2 j) fun _ p _ p' q k =>
     ⟨(yz _).2 fun f t => (((ValuationLowerBound2.ev n0 l (n.trans r) v t.2).mono (u 28 (by omega))).eq z q).1 ((yz _).1 k.1 f t),
     ((p2.mono (u 28 (by omega))).eq z q).not.1 k.2.1,
     ((hMulBound.mono ((Function.iterate_add_apply scale2 8 28 _).ge.trans (u _ (by omega)))).eq (p2.mono (u 28 (by omega))) q).1 k.2.2.1,
@@ -58,9 +58,9 @@ theorem transfer_of_complex_extension_inputs (hBase54 : IdealGeneratedByBoundedP
   have hCardOptionLe : Fintype.card (Option S) ≤ A (1 + 12) R := Fintype.card_option.trans_le (e1.ge.trans ((Nat.le_add_left _ _).trans (hCardProd.ge.trans (hCardLe.trans r2))))
   have G := ((hLatticeIndex α (Option S) _ _ (c₁, c₂) (hABound _) ((Nat.le_add_right _ _).trans (hCardProd.ge.trans (hCardLe.trans r2))) hCardOptionLe D).2 _ (Set.mem_insert _ _)).1
   rw [A_comp_eq_add] at G
-  obtain ⟨B, hB⟩ := exists_inverse_in_vanishingIdeal_of_monic m (T := {x | ∃ y, y ∈ combinedVector η ∧ eval y (right_base_of_compatible_forms R c₂) ≠ 0 ∧ x none * eval y (right_base_of_compatible_forms R c₁) = eval y (right_base_of_compatible_forms R c₂) ∧
+  obtain ⟨B, hB⟩ := exists_inverse_in_vanishingIdeal_of_monic m (T := {x | ∃ y, y ∈ combinedVector η ∧ eval y (polyOfCoeffs R c₂) ≠ 0 ∧ x none * eval y (polyOfCoeffs R c₁) = eval y (polyOfCoeffs R c₂) ∧
     ∀ j : S, x (some j) = y j}) fun x ⟨y, k1_2, k2, hLower8, hSomeEq⟩ =>
-      ⟨eval y (right_base_of_compatible_forms R c₁) / eval y (right_base_of_compatible_forms R c₂), by rw [← mul_div_assoc, hLower8, div_self k2], by rw [funext hSomeEq]; exact h y k1_2 k2⟩
+      ⟨eval y (polyOfCoeffs R c₁) / eval y (polyOfCoeffs R c₂), by rw [← mul_div_assoc, hLower8, div_self k2], by rw [funext hSomeEq]; exact h y k1_2 k2⟩
   obtain ⟨B, hInfMinors, hEtaleSpec⟩ := scaleParameter (hCardOptionLe.trans (monotone_A (by omega) R)) he (hABound _) G none hB
   rw [A_comp_eq_add] at hInfMinors
   obtain ⟨Q', hBoundedPreds, hExistsScalars, hEval, hFourTensor⟩ := exists_monic_of_inverse_in_vanishingIdeal hInfMinors hEtaleSpec

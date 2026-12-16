@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits MvPolynomial
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
 open Ideal (mem_span_singleton)
 open Ideal.Quotient (mk mk_surjective)
 variable {p m : ℕ} {R A B W O κ' : Type} [CommRing R] [CommRing A] [CommRing B] [CommRing W] [CommRing O]

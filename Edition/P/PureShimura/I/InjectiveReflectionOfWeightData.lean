@@ -49,15 +49,15 @@ theorem residuePowerLifting : ResiduePowerLifting := fun _ _ H s => by
   have pS := Ideal.mem_span_singleton_self (p : S)
   have hd : ∀ i f, b.d i (η f) = η (a.d i f) := fun i f => (o.chain_of_normal pS (b.d i) f).trans (by simp [(e _).1, o'.dt])
   have hB : ∀ i, ad H.L S (b.A i) = (ad H.L R (a.A i)).map η := fun i => (congrArg _ (funext (e i).2).symm).trans (ad_map_ringHom η _)
-  have hj : ∀ u, o'.dist_sq_le_of_segment.jets u = (o.dist_sq_le_of_segment.jets u).map η := fun u => by
+  have hj : ∀ u, o'.adjointConnection.jets u = (o.adjointConnection.jets u).map η := fun u => by
     induction u with
     | nil => exact (Matrix.map_one _ (map_zero η) (map_one η)).symm
     | cons i u ih =>
       rw [natSmulCancels.jets, natSmulCancels.jets, ih, Matrix.map_add _ (map_add η), Matrix.map_mul]
       exact congrArg₂ _ (Matrix.ext fun _ _ => hd _ _) (congrArg _ (hB i))
   obtain ⟨k, k1_2, k2⟩ := gammaOrbit.wn
-  have hScaledBound : ∀ E, 0 < E → ∀ j, o.dist_sq_le_of_segment.FactorialDivisible p j (8 * E + j / E) := fun E hEPos5 j I y u v =>
-    (radius2 T' o'.dist_sq_le_of_segment o'.intervalProjection2 o'.dt (fun f => Ideal.mem_span_singleton.1 (gammaOrbit.pad.2 f)) (fun i => o'.chain_of_normal pS (b.d i))
+  have hScaledBound : ∀ E, 0 < E → ∀ j, o.adjointConnection.FactorialDivisible p j (8 * E + j / E) := fun E hEPos5 j I y u v =>
+    (radius2 T' o'.adjointConnection o'.intervalProjection2 o'.dt (fun f => Ideal.mem_span_singleton.1 (gammaOrbit.pad.2 f)) (fun i => o'.chain_of_normal pS (b.d i))
       (fun i => (gammaOrbit.flat i).trans (congrArg (· * b.G) (ad_sum_smul_map _))) (G' := k⁻¹ * hCofWeight p H (-μ) S) (by
         have := G.neg2.shift_mul_shift_neg (p := p)
         rw [neg_neg] at this
@@ -87,11 +87,11 @@ theorem residuePowerLifting : ResiduePowerLifting := fun _ _ H s => by
     obtain ⟨v, hVFirst, hVSecond, -⟩ := o.exists_unique_coords hp pd (x := η.comp φ) (x' := b.φ.comp η) (frobenius_congr_mod_p gammaOrbit.pad.2 hPhiProp)
     simp only [RingHom.comp_apply, (e _).1] at hVFirst
     rw [((o'.change_support_weight_bound hp pd y.1 (u := -v) fun i => show φ' (b.t i) = b.φ (b.t i) + p * -v i by
-      rw [hVFirst, ← (e i).1, hPhiComm]; ring).2 _).1 y, ← (upper_companion o.dist_sq_le_of_segment o'.dist_sq_le_of_segment o.dt hd hB _ _ _).2,
+      rw [hVFirst, ← (e i).1, hPhiComm]; ring).2 _).1 y, ← (upper_companion o.adjointConnection o'.adjointConnection o.dt hd hB _ _ _).2,
       show ((RingHom.id S).comp b.φ).comp η = _ from hVSecond.symm]
-    exact decodable_taylorMatrix_entries hp p2 P (orbitPoint hp pd) rfl (fun _ _ => mem_span_pow_iff_dvd2.1) o.dist_sq_le_of_segment φ (fun i => IsAlmostIntegral2.isBetweenAt_of_affine P o'.pad.1 lc.2.2.1 (hVFirst i ▸ hDecodable _ (a1 i)))
+    exact decodable_taylorMatrix_entries hp p2 P (orbitPoint hp pd) rfl (fun _ _ => mem_span_pow_iff_dvd2.1) o.adjointConnection φ (fun i => IsAlmostIntegral2.isBetweenAt_of_affine P o'.pad.1 lc.2.2.1 (hVFirst i ▸ hDecodable _ (a1 i)))
       fun i j => hDecodable _ (a2 i j)
-  choose G₀ hG using exists_preimage_of_estimates hp o'.pad.1 lc.2.2.1 P AsympMonotone.T.mem_one_of_forall_height_one_localization al (lc.discriminant_ne_zero_of_adjoint P) lc.2.1 lc.2.2.2 hEntriesDecodable (weightOneMinor T T' o.dist_sq_le_of_segment o'.dist_sq_le_of_segment o.intervalProjection2 r'.intervalProjection2 o.dt
+  choose G₀ hG using exists_preimage_of_estimates hp o'.pad.1 lc.2.2.1 P AsympMonotone.T.mem_one_of_forall_height_one_localization al (lc.discriminant_ne_zero_of_adjoint P) lc.2.1 lc.2.2.2 hEntriesDecodable (weightOneMinor T T' o.adjointConnection o'.adjointConnection o.intervalProjection2 r'.intervalProjection2 o.dt
     hd hB (fun f => Ideal.mem_span_singleton.1 (hPhiProp f)) (fun i => o.chain_of_normal (Ideal.mem_span_singleton_self _) (a.d i))
     (fun i => (fl i).trans (congrArg (· * G') (ad_sum_smul_map _))) hScaledBound)
   obtain rfl : (of G₀).map η = G' := Matrix.ext hG

@@ -135,7 +135,7 @@ theorem fin (monoElt : hLtMulDivSucc.ModelChartReductionBridge) {u : _ → Fin N
   obtain ⟨cd, ch⟩ := hLtMulDivSucc.K.ex monoElt hβ
   obtain ⟨w, ⟨hWidthBound, hGeodesicDist⟩, -, ternaryWeights, C, hScaleLe⟩ := exists_injective_family_of_distinct_fibers W compatible_family_of_fiber_data n0 gc'
   obtain ⟨y₀, m₀, modelPoint⟩ := ch.modelPoint (fun (p : Fin N × Fin N × Fin m) y => w y p.1 (g p.2.2) - u y p.2.1 p.2.2) fun p =>
-    (first_height_le_second_height D).sub_mem (hWidthBound _ _).1 (sh.1 _ _).1
+    (holomorphicAtIdentitySubalgebra D).sub_mem (hWidthBound _ _).1 (sh.1 _ _).1
   obtain ⟨f, hf⟩ := (pm (factorization_of_scaled_factorization (p₀ y₀ m₀)) (inj y₀ m₀) _).1 (h _ (theta_mem_projective_cone m₀) _ (factorization_of_scaled_factorization (ternaryWeights y₀ m₀))).1
   replace hf : ∀ y ∈ D.X, ∀ q, u y (f q) = w y q ∘ g := fun y hy q => funext fun a =>
     (sub_eq_zero.1 (modelPoint (q, f q, a) (sub_eq_zero.2 (congrFun (congrFun hf q) a)) y hy)).symm

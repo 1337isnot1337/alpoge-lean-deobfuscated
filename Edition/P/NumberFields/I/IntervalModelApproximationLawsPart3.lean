@@ -41,7 +41,7 @@ def WeightedBoundEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S :
 structure PointToModelLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
     [DecidableEq σ] (w : σ → 𝒜 → A.CoordPolynomial) (E : PrimePowerApproximation A n P 𝒜) : Prop where
   metric : ∀ a b, dist (S.point2 w a P E) (S.point2 w b P E) = hRelation3 S a b ∧ norm2 (S.point2 w a P E) = hRelation3 S a 0 ∧ (S.point2 w a P E).mean2 = 0 ∧
-    pairing2 (S.point2 w a P E) (S.point2 w b P E) = product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
+    pairing2 (S.point2 w a P E) (S.point2 w b P E) = blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
   fix : ∀ a (h : finiteRenamingGroup), (∀ α, rename2 h (E α) = E α) → h • S.point2 w a P E = S.point2 w a P E
   sub : ∀ {τ : Type} [Fintype τ] (f : τ → σ) (a : σ × Fin n → ℝ≥0) b, Function.Injective f → (∀ β j, a (f β, j) = b (β, j)) →
     (∀ x, x.1 ∉ Set.range f → a x = 0) → IsFrameAtPrime P (w ∘ f) ∧ S.point2 w a P E = S.point2 (w ∘ f) b P E
@@ -77,7 +77,7 @@ def ScaledSumProfileEstimates : Prop := ∀ {𝒜 : Type} [Fintype 𝒜] [Decida
 def WeightedPairingAndNormEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' p m m' : ℝ), S.StructuralData Z p → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
   S.IsWittRepresentation Z w a y e p m → S.IsWittRepresentation Z w b y' e' p m' → m + m' + S.levelBounds3 < S.card →
-  |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.center2 y'.center2 - product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
+  |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.center2 y'.center2 - blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
     e * hRelation3 S b 0 + e' * (hRelation3 S a 0 + 2 * e) + S.translateWitt ^ 2 / 2 ∧ |norm2 y.center2 - hRelation3 S a 0| ≤ e ∧ |norm2 y - hRelation3 S a 0| ≤ e ∧ |y.mean2| ≤ e
 def RepresentationDistanceTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {ι : Type} [Fintype ι]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : ι → σ × Fin n → ℝ≥0) (y : ι → A.M.F) (R : ℕ) (D e : ι → ℝ) (p m : ℝ),

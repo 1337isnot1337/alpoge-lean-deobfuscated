@@ -34,7 +34,7 @@ theorem cone_mem_nhds (h : PolynomialAction D S) (hx : x ∈ S) (s0 : s ≠ 0) :
   ((((Ab.tendsto_pt_nhdsWithin K.toThetaCoordinateChange (h x hx).1).eventually (h x hx).2).and (K.op.1.eventually_mem (K.bij.2 x (h x hx).1).1)).mono
     fun v a => ⟨_, a.1, (K.bij.1 v a.2).2⟩)
 def logDeriv2 (L : Matrix (Fin K.N) (Fin D.n) ℂ) (q : ℂ × (Fin K.N → ℂ)) : ℂ := q.1⁻¹ * (L * K.parameterFiber q).det
-def ua_mem_univ (Q : ArithmeticCompatibleForms D.n r) (k m : ℕ) (σ : ℂ →+* ℂ) (h : SquareMatrix D.n ℂ) (θ : Vec2 D.n ℝ → Fin r → ℂ) (G : Vec2 D.n ℝ → SquareMatrix D.n ℂ)
+def ConeLiftCondition (Q : ArithmeticCompatibleForms D.n r) (k m : ℕ) (σ : ℂ →+* ℂ) (h : SquareMatrix D.n ℂ) (θ : Vec2 D.n ℝ → Fin r → ℂ) (G : Vec2 D.n ℝ → SquareMatrix D.n ℂ)
     (ω : Matrix (Fin K.N) (Fin D.n) ℂ → ℂ) (q : ℂ × (Fin K.N → ℂ)) : Prop :=
   Scheme2 Q D.L.c (K.B.map star) k σ (fun i => K.hat k (θ · i) q) (of fun i j => K.hat (k * m) (G · i j) q)
     (fun l i => coordWeight K.V (0, h *ᵥ Pi.single l 1) (K.hat k (θ · i)) q)
@@ -66,12 +66,12 @@ theorem chainDim_transform_under_automorphism (cn : EntrywiseAnalyticAt.Projecti
       D.idx5 (domainActionMatrix D γ) y ^ (m + k) * ∑ i, c i * ∑ l, G l b * K.directionalDerivative11 k (Pi.single l 1) (u i) y := by
   have t := fun x hx => hcLe2 D K _ (integral_automorph_props a).1 x hx _ ((integral_automorph_props a).2.2 x hx)
   have n := fun x hx => pow_ne_zero k (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one (y := x) cn a hx).1
-  have q : K.directionalDerivative11 k (G · b) (effective_etale_lifting_of_growth D (domainActionMatrix D γ) k f) y = ∑ i, c i * K.directionalDerivative11 k (G · b) (u i) y :=
+  have q : K.directionalDerivative11 k (G · b) (weightedPullback D (domainActionMatrix D γ) k f) y = ∑ i, c i * K.directionalDerivative11 k (G · b) (u i) y :=
     fderiv_eq_sum_of_eventually_eq_sum (fun i => hat_analyticAt_chart K hy ((it D _).1.1 (hu i).1 y hy)) (Eventually.mono (cone_mem_nhds K domain_open_rel_self hy one_ne_zero) (by
       rintro ⟨s, _⟩ ⟨-, x, hx, rfl⟩
-      simp only [hat_at_chart K hx, effective_etale_lifting_of_growth, (t x hx).1, e x hx, mul_div_cancel_left₀ _ (n x hx), Finset.mul_sum _ _ (s ^ k),
+      simp only [hat_at_chart K hx, weightedPullback, (t x hx).1, e x hx, mul_div_cancel_left₀ _ (n x hx), Finset.mul_sum _ _ (s ^ k),
         mul_left_comm (s ^ k)])) _
-  rw [((t y hy).2.2.2 k f ((it D _).1.1 hf.1 _ (arithmeticAction_mem_of_terms a hy))).2, effective_etale_lifting_of_growth, (t y hy).1, div_eq_iff (n y hy), chainDim_linear K valuation_criterion_of_bound] at q
+  rw [((t y hy).2.2.2 k f ((it D _).1.1 hf.1 _ (arithmeticAction_mem_of_terms a hy))).2, weightedPullback, (t y hy).1, div_eq_iff (n y hy), chainDim_linear K valuation_criterion_of_bound] at q
   simp only [chainDim_linear K valuation_criterion_of_bound (G · b)] at q
   rw [pow_add, mul_assoc, mul_comm (_ ^ k), ← q, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => mul_assoc _ _ _
@@ -151,7 +151,7 @@ theorem rankStructure (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomo
 variable {θ : Vec2 D.n ℝ → Fin r → ℂ} {G : Vec2 D.n ℝ → SquareMatrix D.n ℂ}
 theorem compatible_and_exists_form (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (it : ChartAnalyticityLaws) (valuation_criterion_of_bound : valuationModelCriterion) (hyPolar : AdaptedProfileScheme) (bs : ExpansionTermIndex 3 k θ) (h : IsEquivariantMatrixForm D (k * m) G) :
     (∀ x ∈ D.X, (∀ i, isChartAnalyticAt D (θ · i) x) ∧ ∀ a b, isChartAnalyticAt D (G · a b) x) ∧
-      ∃ Q : ArithmeticCompatibleForms D.n r, ∀ q ∈ natSmulCancels K D.X, ua_mem_univ K Q k m (.id ℂ) 1 θ G (logDeriv2 K · q) q := by
+      ∃ Q : ArithmeticCompatibleForms D.n r, ∀ q ∈ natSmulCancels K D.X, ConeLiftCondition K Q k m (.id ℂ) 1 θ G (logDeriv2 K · q) q := by
   have h0 := fun x hx => And.intro (fun i => (it D _).1.1 (bs.2.2.1 i).1.1 x hx) fun a b => (it D _).1.1 (h.1 a b).1 x hx
   obtain ⟨⟨firstFunction, a1, hFirstTransform⟩, ⟨secondFunction, a2, hSecondTransform⟩, c⟩ := (hyPolar D K k r θ bs).2 m G h
   choose hErrorNonneg2 a3 hDyadicSpec using fun a => (c a).1
@@ -159,7 +159,7 @@ theorem compatible_and_exists_form (ch : N.BoundedFrobeniusPrime) (idealUnit : N
   choose hFirstProduct2 ack_iterate_bound hQuinticSpec using fun a i j => ((c a).2 i j).2.1
   refine ⟨h0, ⟨firstFunction, secondFunction, hErrorNonneg2, hProductNonneg2, hFirstProduct2⟩, ?_⟩
   rintro ⟨s, _⟩ ⟨s0, y, hy, rfl⟩
-  simp only [ua_mem_univ, logDeriv2, hat_at_chart K hy, fiber_at_chart K hy, coordWeight_hat_eq K hy valuation_criterion_of_bound ((h0 y hy).1 _), coordWeight_hat_eq K hy valuation_criterion_of_bound ((h0 y hy).2 _ _), one_mulVec,
+  simp only [ConeLiftCondition, logDeriv2, hat_at_chart K hy, fiber_at_chart K hy, coordWeight_hat_eq K hy valuation_criterion_of_bound ((h0 y hy).1 _), coordWeight_hat_eq K hy valuation_criterion_of_bound ((h0 y hy).2 _ _), one_mulVec,
     mul_zero, zero_mul, zero_add]
   refine Scheme2.smul (Q := ⟨firstFunction, secondFunction, hErrorNonneg2, hProductNonneg2, hFirstProduct2⟩) (t := θ y) (g := G y) (dt := fun l i => K.directionalDerivative11 k (Pi.single l 1) (θ · i) y)
     (dg := fun l i j => K.directionalDerivative11 (k * m) (Pi.single l 1) (G · i j) y) (ω := fun L => (L * (E D y * K.B.map star)).det)
@@ -171,7 +171,7 @@ abbrev analytic_inputs (k m : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ) (G : Ve
   weightedColumnBlocks (fun i => K.hat k (θ · i)) (fun i j => K.hat (k * m) (G · i j)) w⁻¹
 theorem weightLevelSet (valuation_criterion_of_bound : valuationModelCriterion) (Q : ArithmeticCompatibleForms D.n r) (k m : ℕ) : ∃ R : ℂ × Vec2 D.n ℂ → _ → MvPolynomial (Fin r ⊕ (Fin D.n × Fin D.n) ⊕ Unit) ℂ,
     ∀ (σ : ℂ →+* ℂ) h θ G S (w : SquareMatrix D.n ℂ), w.det = 1 → PolynomialAction D S →
-      (∀ x ∈ S, (∀ i, isChartAnalyticAt D (θ · i) x) ∧ ∀ a b, isChartAnalyticAt D (G · a b) x) → (∀ q ∈ natSmulCancels K S, ∃ ω, ua_mem_univ K Q k m σ h θ G ω q) →
+      (∀ x ∈ S, (∀ i, isChartAnalyticAt D (θ · i) x) ∧ ∀ a b, isChartAnalyticAt D (G · a b) x) → (∀ q ∈ natSmulCancels K S, ∃ ω, ConeLiftCondition K Q k m σ h θ G ω q) →
       ∀ s ≠ 0, ∀ x ∈ S, (G x).det ≠ 0 → ∀ j, AnalyticAt ℂ (analytic_inputs K k m θ G w j) (s, K.cd x) ∧ ∀ z : ℂ × Vec2 D.n ℂ,
         coordWeight K.V (σ z.1, (h * w) *ᵥ (σ ∘ z.2)) (analytic_inputs K k m θ G w j) =ᶠ[𝓝 (s, K.cd x)]
           fun q => eval₂ σ (analytic_inputs K k m θ G w · q) (R z j) := by

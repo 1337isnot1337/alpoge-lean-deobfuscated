@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.hKDLeW
 open Matrix Complex Metric Filter Topology MeasureTheory
 open W (FrameworkConditions norm2)
-open hPowDiv2 (derivation_div_self_sub realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement liftStatement TwistedTorsionFiberOfHeightBounds FiberDegreeConstancy hasGraphSizeBound isInvariantGroupMeasure)
+open hPowDiv2 (domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement liftStatement TwistedTorsionFiberOfHeightBounds FiberDegreeConstancy hasGraphSizeBound isInvariantGroupMeasure)
 open EntrywiseAnalyticAt (blockMinGram tensor2 ProjectiveThetaImageInvariance)
 variable {D : Datum2} {gp : QuadraticFieldExtensionBound}
 
@@ -60,7 +60,7 @@ theorem continuous_smul_coord (hA : ∀ x, S.A x = l (D.co D.y₀ x)) : Continuo
   simp only [hA]
   exact l.continuous.comp (((L.bounded_frobenius_prime_holds D).1 D.y₀ (hyPos D).2).1.comp_continuous
     (continuous_subtype_val.matrix_mulVec continuous_const) fun g => (g • S.y).2)
-theorem hBij (cn : ProjectiveThetaImageInvariance) (hq : ∀ x z, S.q x z = √(derivation_div_self_sub D x z)) :
+theorem hBij (cn : ProjectiveThetaImageInvariance) (hq : ∀ x z, S.q x z = √(domainSeparation D x z)) :
     ∀ R, ∃ M, ∀ (s : integralSubmonoid gp D) (z : D.X), S.q S.y (s • S.y) ≤ R → ‖realScaledPeriod D s z‖ ≤ M := fun R => by
   obtain ⟨B, _, b, -⟩ := (cn D).2.2.2.2
   obtain ⟨M, hM⟩ := ((((gp D).2.2.2.2 _ S.y.2).1 (R ^ 2)).prod (isCompact_closedBall 0 B)).exists_bound_of_continuousOn
@@ -109,7 +109,7 @@ theorem proj (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : Fu
   generalize Function.extend Subtype.val u 0 = U at ex
   refine ⟨U, (EntrywiseAnalyticAt.P.holomorphic_iff_chart ch).2 fun v hv => ?_, fun h hMem => ?_⟩
   · obtain ⟨r, hRPos, r1, K, K1, K2, hApprox⟩ := EntrywiseAnalyticAt.P.controlled_approx_of_same_point ch hv
-    obtain ⟨T, hT⟩ := K2.bddAbove_image (f := fun x => √(derivation_div_self_sub D S.y x)) ((continuous_sub_right _).dotProduct
+    obtain ⟨T, hT⟩ := K2.bddAbove_image (f := fun x => √(domainSeparation D S.y x)) ((continuous_sub_right _).dotProduct
       (continuous_const.matrix_mulVec (continuous_sub_right _))).sqrt.continuousOn
     have : ∀ a, ∃ x : D.X, a ∈ ball v r → x.1 = ch.pt a := fun a => by
       by_cases ha : a ∈ ball v r
@@ -125,7 +125,7 @@ theorem proj (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : Fu
     fun i y my => (ex ((⟨h, hMem⟩ : integralSubmonoid gp D) • ⟨y, my⟩)).trans
     ((v2 (fun g => i g g.2) _).trans (congrArg _ (ex ⟨y, my⟩).symm)), fun φ δ ⟨ψ, p1, p2⟩ hPhi => ?_⟩
   have sub : ball (0 : Fin e → ℂ) (3 * (S.c * (B * τ))) ⊆ ball 0 1 := ball_subset_ball (by linarith)
-  have lt : ∀ x : D.X, S.q S.y x < 3 * (S.c * (B * τ)) → k * derivation_div_self_sub D D.y₀ x < (3 * (S.c * B)) ^ 2 := fun x o =>
+  have lt : ∀ x : D.X, S.q S.y x < 3 * (S.c * (B * τ)) → k * domainSeparation D D.y₀ x < (3 * (S.c * B)) ^ 2 := fun x o =>
     (sq_le_mul_self t2 t0 (by positivity)).1 (by rw [← hBase52, ← hq]; linarith)
   have mp := fun a ha => lt _ ((S.dist_base_chartInv_le_norm (sub ha)).trans_lt (mem_ball_zero_iff.1 (show a ∈ _ from ha)))
   have := v3 (fun a => φ (S.χ a)) δ ((p1.comp ((differentiableOn_pi.2 fun i => hχ (fun y => D.co D.y₀ y i)

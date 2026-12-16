@@ -256,7 +256,7 @@ theorem isGoodCombinedPoint_selectorSlotSum {sc sc' : InfiniteDepthScaling} (hω
     nlinarith
   have hSlotSumEstimate := PrimeWeights2.forMostGoodPrimes_finset_conj (ω := sc.ω) (Finset.univ : Finset stepSet2) (fun _ => e')
     (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n),
-      w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change i.1.2) (X i.1.1 o)) →
+      w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis i.1.2) (X i.1.1 o)) →
         dist (w.reduce2 P ((J i).Y (X i.1.1))) (w.toBase5.cone2 P sc.n (a i.1) E) ≤ e')
     fun i _ => (J i).names (X i.1.1) (hX _)
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul, ← hNEqCard] at hSlotSumEstimate

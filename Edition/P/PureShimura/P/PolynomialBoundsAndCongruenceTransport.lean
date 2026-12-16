@@ -139,7 +139,7 @@ theorem gen (overflow_le_bucket_capacity : F.SpecialLieStructure) (o : D.Torsion
     have r' : π *ᵥ _ = 0 := z _ (pj _).1 (sub_sub_cancel ((N : ℚ) • _) (π *ᵥ _) ▸ sub_mem (Submodule.smul_mem _ _ s) (pj _).2)
     exact (natCast_smul_mem_iff hProjection).1 (sub_eq_zero.1 ((k t).1 n _ (by rw [r', sub_zero, mulVec_smul, r, smul_zero, add_zero])) ▸ (pj b).1)
 theorem leftLeaf (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (o : D.TorsionMatrixCompatibility U x) {a : Vec2 D.n ℤ} (p : LinearGroup.RationalSlTwoFrame D U a x) (hTorsionV : D.TorsionMatrixCompatibility V x)
-    (z : ∀ b, b ∈ V ↔ ad D.L ℚ (matrixCentralizer a) *ᵥ b = 0) (h : V ≤ U ⊔ D.lieCenter U) : D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) x = D.scheme_bound_of_auxiliary_inputs V x ∧ D.hFinMod (D.lieCenter U) x = D.hFinMod V x := by
+    (z : ∀ b, b ∈ V ↔ ad D.L ℚ (matrixCentralizer a) *ᵥ b = 0) (h : V ≤ U ⊔ D.lieCenter U) : D.subspaceSlice (D.lieCenter U) x = D.subspaceSlice V x ∧ D.hFinMod (D.lieCenter U) x = D.hFinMod V x := by
   have hCapacity3 := (overflow_le_bucket_capacity D U x o).2.2.2.1
   have le : D.lieCenter U ≤ V := fun b m => (z b).2 (mem_centralizer_iff2.1 m _ p.1)
   obtain ⟨s, t⟩ := (energyBounds D _ x hCapacity3).2.1 V hTorsionV fun w m => ⟨m.1, realSpan_le_realSpan_iff.2 le m.2⟩

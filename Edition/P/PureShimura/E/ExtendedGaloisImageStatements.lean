@@ -62,35 +62,35 @@ def AdicNormalSubgroupNonvanishing : Prop := ∀ (n l : ℕ) [Fact l.Prime], ∃
 
 section
 variable {𝔤 𝔰 : Type} [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing 𝔰] [LieAlgebra ℂ 𝔰] (f : 𝔰 →ₗ⁅ℂ⁆ 𝔤)
-def commute_intCast_ad_of_commute : Submodule ℂ 𝔤 := ⨅ y : 𝔰, LinearMap.ker (LieAlgebra.ad ℂ 𝔤 (f y))
+def lieCentralizer : Submodule ℂ 𝔤 := ⨅ y : 𝔰, LinearMap.ker (LieAlgebra.ad ℂ 𝔤 (f y))
 def extensionCandidates {r : ℕ} (e : Fin r → 𝔤) (𝓜 : Set 𝔤) : Set (Fin r → ℤ) := {μ | ∃ x ∈ 𝓜, ∀ i, ⁅x, e i⁆ = μ i • e i}
 end
 def ClassificationStatement : Prop := Lie.ForAllSystems fun {𝔤 _ _ H _} b => Lie.ForAllSystems fun {𝔰 _ _ H' _} b' => ∀ (f : 𝔰 →ₗ⁅ℂ⁆ 𝔤) (𝓜 : Set 𝔤), f ≠ 0 →
   H'.map f ≤ H → (∀ x ∈ 𝓜, x ∈ H ∧ LieAlgebra.ad ℂ 𝔤 x ^ 3 = LieAlgebra.ad ℂ 𝔤 x ∧ x ∈ f.range.normalizer) →
-  (∃ x ∈ 𝓜, x ∉ commute_intCast_ad_of_commute f) → ¬ Lie.Ab b'.A (extensionCandidates (fun i => f (b'.e i)) 𝓜) →
+  (∃ x ∈ 𝓜, x ∉ lieCentralizer f) → ¬ Lie.Ab b'.A (extensionCandidates (fun i => f (b'.e i)) 𝓜) →
   b.A.IsSymm ∧ 4 ≤ Module.finrank ℂ H' ∧ H ≤ f.range.normalizer ∧
-    (∀ y, (∀ x ∈ H', ⁅f x, y⁆ = 0) → y ∈ f.range.toSubmodule ⊔ commute_intCast_ad_of_commute f) ∧ ∃ μ ∈ 𝓜, ∃ ν ∈ H, Lie.perm_apply_eq_of_fixes_torsion ν = ⊤ ∧
-      Module.finrank ℂ ↥(commute_intCast_ad_of_commute f ⊓ Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 μ) 1) <
+    (∀ y, (∀ x ∈ H', ⁅f x, y⁆ = 0) → y ∈ f.range.toSubmodule ⊔ lieCentralizer f) ∧ ∃ μ ∈ 𝓜, ∃ ν ∈ H, Lie.adIntEigenspaceSum ν = ⊤ ∧
+      Module.finrank ℂ ↥(lieCentralizer f ⊓ Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 μ) 1) <
         Module.finrank ℂ ↥(f.range.toSubmodule ⊓ Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 μ) 1) ∧
-      ((μ ∈ f.range ∧ Lie.perm_apply_eq_of_fixes_torsion ((2 : ℂ)⁻¹ • ν) = f.range.toSubmodule ⊔ commute_intCast_ad_of_commute f) ∨
+      ((μ ∈ f.range ∧ Lie.adIntEigenspaceSum ((2 : ℂ)⁻¹ • ν) = f.range.toSubmodule ⊔ lieCentralizer f) ∨
         (LinearMap.ker (LieAlgebra.ad ℂ 𝔤 ν) = f.range.toSubmodule ⊔ H.toSubmodule ∧ Module.finrank ℂ H ≤ 7))
 
 section
 variable {l : ℕ} [Fact l.Prime] {n : ℕ}
 def FormAlgebra (ε : ℝ) (A B : SquareMatrix n ℚ_[l]) : Prop := ∀ i j, ‖(A - B) i j‖ < ε
-def proj_mul_centralizer_eq_mul_proj (α : SquareMatrix n ℚ) : SquareMatrix n ℚ_[l] := α.map Rat.cast
+def toPadicSquareMatrix (α : SquareMatrix n ℚ) : SquareMatrix n ℚ_[l] := α.map Rat.cast
 end
 def UniformResiduesBelowDepth (D : Datum2) (l M : ℕ) : Set (SquareMatrix D.n ℚ) := {α | D.Hom D α ∧ (∃ j, Lower2 (l ^ j) α) ∧ Eqv l M α 1}
 def LAdicDensity : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime], ∀ Γ ≤ D.level2 3,
   (∀ x, ad D.L ℚ x ∈ Submodule.span ℚ {A | ∃ γ ∈ Γ, A = queryKey γ.1 - 1}) → ∃ ε > 0, ∀ g : SquareMatrix D.n ℚ_[l], Lie.isAutomorphismMatrix D.L g →
-    FormAlgebra ε g 1 → ∀ ε' > 0, ∃ γ ∈ Γ, FormAlgebra ε' (proj_mul_centralizer_eq_mul_proj (queryKey γ.1)) g
+    FormAlgebra ε g 1 → ∀ ε' > 0, ∃ γ ∈ Γ, FormAlgebra ε' (toPadicSquareMatrix (queryKey γ.1)) g
 def SemisimpleTorsionApproximation : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] (M : ℕ) (s : SquareMatrix D.n ℚ_[l]) (a : Vec2 D.n ℚ_[l]), 0 < M → M.Coprime l →
   Lie.isAutomorphismMatrix D.L s → (minpoly ℚ_[l] (ad D.L ℚ_[l] a)).Separable → (∀ b, ad D.L ℚ_[l] a *ᵥ b = 0 → s *ᵥ b = b ∧
     ∀ b', ad D.L ℚ_[l] a *ᵥ b' = 0 → ad D.L ℚ_[l] b *ᵥ b' = 0) → ∀ ε > 0, ∃ τ ∈ UniformResiduesBelowDepth D l M, ∃ (j : ℕ) (v v' : SquareMatrix D.n ℚ_[l]),
-      0 < j ∧ (∃ x ∈ D.X, reindexRat τ x = x) ∧ Lie.isAutomorphismMatrix D.L v ∧ Lie.isAutomorphismMatrix D.L v' ∧ FormAlgebra ε v 1 ∧ FormAlgebra ε v' 1 ∧ proj_mul_centralizer_eq_mul_proj τ * v = v * s ^ j * v' ∧
+      0 < j ∧ (∃ x ∈ D.X, reindexRat τ x = x) ∧ Lie.isAutomorphismMatrix D.L v ∧ Lie.isAutomorphismMatrix D.L v' ∧ FormAlgebra ε v 1 ∧ FormAlgebra ε v' 1 ∧ toPadicSquareMatrix τ * v = v * s ^ j * v' ∧
         s * v' = v' * s
 def ArithmeticElementsLiftToSiegel : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] (M : ℕ) (Z : Vec2 D.n ℚ_[l]), SourceSlot D → 0 < M → M.Coprime l →
-  IsNilpotent (ad D.L ℚ_[l] Z) → ∀ ε > 0, ∃ α ∈ UniformResiduesBelowDepth D l M, FormAlgebra ε (proj_mul_centralizer_eq_mul_proj α) (IsNilpotent.exp (ad D.L ℚ_[l] Z))
+  IsNilpotent (ad D.L ℚ_[l] Z) → ∀ ε > 0, ∃ α ∈ UniformResiduesBelowDepth D l M, FormAlgebra ε (toPadicSquareMatrix α) (IsNilpotent.exp (ad D.L ℚ_[l] Z))
 
 def BoundedConjugationIntoIntegers : Prop := FiniteGrowthAlgebra.everyAtom fun {n _} H _ _ => ∀ (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) ϖ, FiniteGrowthAlgebra.IsDVRWithUniformizer O ϖ →
   ∃ c : ℕ, ∀ Δ ≤ FiniteGrowthAlgebra.G H ⊤ (⊤ : Subring K), (∀ g ∈ Δ, g⁻¹ ∈ Δ) → (∃ j : ℕ, ∀ g ∈ Δ, ∀ a b, ϖ.1 ^ j * g a b ∈ O) →
@@ -109,7 +109,7 @@ def IsConjugateAtLevel (D : Datum2) (U : RationalSubspace D.n) : Prop := ∃ a �
 def RationalSlTwoFrame (D : Datum2) (V : RationalSubspace D.n) (t : Vec2 D.n ℤ) (x : Vec2 D.n ℝ) : Prop :=
   matrixCentralizer t ∈ V ∧ ∀ a ∈ V, ad D.L ℚ a *ᵥ matrixCentralizer t = 0 → ad D.L ℝ x *ᵥ countable_algebraicClosure_rat a = 0
 def combinedStabilizerBound : Prop := ∀ D, LatticeExpression D → ∃ c : ℕ, ∀ y k η U t x (B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → D.IsMinimalLie U y →
-  D.PrimePowerOrbitLocalSpec U B → IsConjugateAtLevel D U → x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y → RationalSlTwoFrame D (D.lieCenter U) t x → |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B →
+  D.PrimePowerOrbitLocalSpec U B → IsConjugateAtLevel D U → x ∈ D.subspaceSlice (D.lieCenter U) y → RationalSlTwoFrame D (D.lieCenter U) t x → |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B →
   let X : ℝ := (Module.finrank ℚ k + η + B + 2) ^ c
   ∃ k', k ≤ k' ∧ (Module.finrank ℚ k' : ℝ) ≤ X ∧ (S.C D).Support2 k' x ∧ (S.C D).HasIntegralHeightBound k' x X ∧ ∀ σ u u', (∀ a ∈ k', σ a = a) →
     (S.C D).GaloisCompatibleData σ y y u → (S.C D).GaloisCompatibleData σ x x u' → ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∀ i, (N : ℤ) ∣ ((u N - u' N) *ᵥ a) i
@@ -140,7 +140,7 @@ def uniformPeriodWitnessBound : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k η 
   ∃ N, D.PrimePowerOrbitLocalSpec U N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 structure Ext : Prop where
   fr : AdaptedPolynomialBasis ∧ QuadraticProjectionBound ∧ ThetaAlgebraicityFromTorsion ∧ CharacterizationStatement ∧ PrimeFiltrationFamily ∧ GaloisTransportOfLieDomains ∧ GaloisTransportOfHomomorphisms ∧ StabilizerFixesCentralizerModLevel
-  lie : Lie.Comparison2 ∧ Lie.PeriodDomainCompatibility ∧ Lie.GaloisEquivThetaRatios ∧ Lie.ProductEquationBound ∧ Lie.boundedFullFrameExists ∧ Lie.PeriodRepresentationOfChartBounds ∧ Lie.DefiningMatrixHeightBound ∧ Lie.quotient_mul_inclusion ∧ Lie.uniformThetaSelfBound ∧ ClassificationStatement ∧ ColumnTransferFromRankEmbeddings
+  lie : Lie.Comparison2 ∧ Lie.PeriodDomainCompatibility ∧ Lie.GaloisEquivThetaRatios ∧ Lie.ProductEquationBound ∧ Lie.boundedFullFrameExists ∧ Lie.PeriodRepresentationOfChartBounds ∧ Lie.DefiningMatrixHeightBound ∧ Lie.NormalizedKillingSubalgebraExists ∧ Lie.uniformThetaSelfBound ∧ ClassificationStatement ∧ ColumnTransferFromRankEmbeddings
   selectionMatrix : boundedAffineSubspaceLift ∧ FieldOfDefinitionTransfer S ∧ MinimalStratumDescent S ∧ Top.boundedQuotientFamily
   hIgnore : SourceHypotheses.uniformPrimeForSubspacePoints ∧ SourceHypotheses.uniformAuxiliaryPrimeGenerators S ∧ SourceHypotheses.BoundedSplitDataTransport S ∧ SourceHypotheses.UnipotentClosureVanishing S ∧ SourceHypotheses.GaloisPreservesIntegerSteps S ∧ EffectiveConductorInertiaBound S
   w : consequencesOfThetaComparison S ∧ W.logDerivFinrankIntegral

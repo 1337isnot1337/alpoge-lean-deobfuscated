@@ -51,7 +51,7 @@ theorem dimension_le_of_height_count (f : IsTrivialOn) (lv : logT g M) {W : Set 
     rw [F.hSegment, mem_vanishingIdeal_iff]
     rintro _ ⟨σ, ⟨a, b⟩, rfl⟩
     rw [aeval_eq_eval, eval_rename]
-    exact (ev (bound_of_combined_polynomial_families M σ ∘ Fin.cons c₀ i) b).trans (by rw [z σ a, mul_zero]))
+    exact (ev (thetaConstantAtLevel M σ ∘ Fin.cons c₀ i) b).trans (by rw [z σ a, mul_zero]))
   refine mul_ne_zero (X_ne_zero (0 : Fin (w + 2))) P0 (MvPolynomial.funext fun x => ?_)
   rw [map_mul, eval_X, map_zero, mul_eq_zero, or_iff_not_imp_left]
   intro x0
@@ -74,8 +74,8 @@ theorem update_mem {α : Type} {V : Set α} {τ : Fin j → α} (h : ∀ i, τ i
 
 theorem effective_etale_lifting_of_growth (matrixBlock : BlockDiagonalCompat) {P : MvPolynomial (LayeredIndex (j * g) M) ℂ} {k : ℕ} (hP : P.IsHomogeneous k) {τ : Fin j → CoordinateFamily g}
     (h : ∀ i, τ i ∈ siegelProof g) (i : Fin j) : ∃ Q : MvPolynomial (LayeredIndex g M) ℂ, Q.IsHomogeneous k ∧
-      ∀ x ∈ siegelProof g, eval (bound_of_combined_polynomial_families M x) Q = eval (bound_of_combined_polynomial_families M (shiftedVertexProduct (Function.update τ i x))) P := by
-  refine ⟨aeval (fun c => C (∏ l ∈ Finset.univ.erase i, bound_of_combined_polynomial_families M (τ l) (c ∘ Sum.map (certificateBoxes l) (certificateBoxes l))) *
+      ∀ x ∈ siegelProof g, eval (thetaConstantAtLevel M x) Q = eval (thetaConstantAtLevel M (shiftedVertexProduct (Function.update τ i x))) P := by
+  refine ⟨aeval (fun c => C (∏ l ∈ Finset.univ.erase i, thetaConstantAtLevel M (τ l) (c ∘ Sum.map (certificateBoxes l) (certificateBoxes l))) *
     X (c ∘ Sum.map (certificateBoxes i) (certificateBoxes i))) P, by
       simpa only [one_mul] using hP.aeval _ fun c => isHomogeneous_C_mul_X _ _, fun x hx => ?_⟩
   rw [eval_aeval2]
@@ -86,25 +86,25 @@ theorem effective_etale_lifting_of_growth (matrixBlock : BlockDiagonalCompat) {P
   exact congrArg (· * _) (Finset.prod_congr rfl fun l hl => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hl)])
 
 theorem both {V : Set (CoordinateFamily g)} (hV : Sub M V) {P Q : MvPolynomial (LayeredIndex g M) ℂ} {k l : ℕ} (hP : P.IsHomogeneous k)
-    (hQ : Q.IsHomogeneous l) {a b : CoordinateFamily g} (ha : a ∈ V) (hb : b ∈ V) (pa : eval (bound_of_combined_polynomial_families M a) P ≠ 0)
-    (hQb2 : eval (bound_of_combined_polynomial_families M b) Q ≠ 0) : ∃ x ∈ V, eval (bound_of_combined_polynomial_families M x) P ≠ 0 ∧ eval (bound_of_combined_polynomial_families M x) Q ≠ 0 := by
+    (hQ : Q.IsHomogeneous l) {a b : CoordinateFamily g} (ha : a ∈ V) (hb : b ∈ V) (pa : eval (thetaConstantAtLevel M a) P ≠ 0)
+    (hQb2 : eval (thetaConstantAtLevel M b) Q ≠ 0) : ∃ x ∈ V, eval (thetaConstantAtLevel M x) P ≠ 0 ∧ eval (thetaConstantAtLevel M x) Q ≠ 0 := by
   have cl : ∀ {P : MvPolynomial (LayeredIndex g M) ℂ} {k : ℕ}, P.IsHomogeneous k →
-      Closed2 (thetaForms M) {τ ∈ siegelProof g | eval (bound_of_combined_polynomial_families M τ) P = 0} := fun {P k} h =>
-    ⟨{fun τ => eval (bound_of_combined_polynomial_families M τ) P}, Set.singleton_subset_iff.2 ⟨k, P, h, fun _ => trivial, rfl⟩, by simp⟩
+      Closed2 (thetaForms M) {τ ∈ siegelProof g | eval (thetaConstantAtLevel M τ) P = 0} := fun {P k} h =>
+    ⟨{fun τ => eval (thetaConstantAtLevel M τ) P}, Set.singleton_subset_iff.2 ⟨k, P, h, fun _ => trivial, rfl⟩, by simp⟩
   by_contra hn
   rcases hV.2.2 _ _ (cl hP) (cl hQ) (fun x hx => by
-    by_cases e : eval (bound_of_combined_polynomial_families M x) P = 0
+    by_cases e : eval (thetaConstantAtLevel M x) P = 0
     · exact Or.inl ⟨subset_of_closed hV.1 hx, e⟩
     · exact Or.inr ⟨subset_of_closed hV.1 hx, by_contra fun e' => hn ⟨x, hx, e, e'⟩⟩) with h | h
   exacts [pa (h ha).2, hQb2 (h hb).2]
 
 def arithmeticSubgroup (V : Set (CoordinateFamily g)) (P : MvPolynomial (LayeredIndex (j * g) M) ℂ) : Prop :=
-  ∃ τ : Fin j → CoordinateFamily g, (∀ i, τ i ∈ V) ∧ eval (bound_of_combined_polynomial_families M (shiftedVertexProduct τ)) P ≠ 0
+  ∃ τ : Fin j → CoordinateFamily g, (∀ i, τ i ∈ V) ∧ eval (thetaConstantAtLevel M (shiftedVertexProduct τ)) P ≠ 0
 
 theorem arithmeticSubgroup.mul (matrixBlock : BlockDiagonalCompat) {V : Set (CoordinateFamily g)} (hV : Sub M V) {P Q : MvPolynomial (LayeredIndex (j * g) M) ℂ} {k l : ℕ}
     (hP : P.IsHomogeneous k) (hQ : Q.IsHomogeneous l) (p : arithmeticSubgroup V P) (q : arithmeticSubgroup V Q) : arithmeticSubgroup V (P * Q) := by
   have key : ∀ s : Finset (Fin j), ∃ a b : Fin j → CoordinateFamily g, (∀ i, a i ∈ V) ∧ (∀ i, b i ∈ V) ∧
-      eval (bound_of_combined_polynomial_families M (shiftedVertexProduct a)) P ≠ 0 ∧ eval (bound_of_combined_polynomial_families M (shiftedVertexProduct b)) Q ≠ 0 ∧ ∀ i ∈ s, a i = b i := by
+      eval (thetaConstantAtLevel M (shiftedVertexProduct a)) P ≠ 0 ∧ eval (thetaConstantAtLevel M (shiftedVertexProduct b)) Q ≠ 0 ∧ ∀ i ∈ s, a i = b i := by
     intro s
     induction s using Finset.induction_on with
     | empty =>
@@ -127,9 +127,9 @@ theorem arithmeticSubgroup.mul (matrixBlock : BlockDiagonalCompat) {V : Set (Coo
   exact ⟨a, a1, by rw [map_mul]; exact mul_ne_zero a2 b2⟩
 
 theorem exists_common_vanishing_product (matrixBlock : BlockDiagonalCompat) {V : Set (CoordinateFamily g)} (hV : Sub M V) (D : ℕ) (t : Finset (Set (CoordinateFamily (j * g))))
-    (h : ∀ W ∈ t, ∃ P, CoordDual Set.univ D P ∧ arithmeticSubgroup V P ∧ ∀ T ∈ W, eval (bound_of_combined_polynomial_families M T) P = 0) :
+    (h : ∀ W ∈ t, ∃ P, CoordDual Set.univ D P ∧ arithmeticSubgroup V P ∧ ∀ T ∈ W, eval (thetaConstantAtLevel M T) P = 0) :
     ∃ (Θ : MvPolynomial (LayeredIndex (j * g) M) ℂ) (k : ℕ), k ≤ t.card * D ∧ Θ.IsHomogeneous k ∧ arithmeticSubgroup V Θ ∧
-      ∀ W ∈ t, ∀ T ∈ W, eval (bound_of_combined_polynomial_families M T) Θ = 0 := by
+      ∀ W ∈ t, ∀ T ∈ W, eval (thetaConstantAtLevel M T) Θ = 0 := by
   classical
   induction t using Finset.induction_on with
   | empty =>
@@ -147,9 +147,9 @@ theorem exists_common_vanishing_product (matrixBlock : BlockDiagonalCompat) {V :
 
 theorem vanishingWitness_of_product (matrixBlock : BlockDiagonalCompat) {V : Set (CoordinateFamily g)} (hV : Sub M V) {Θ : MvPolynomial (LayeredIndex (j * g) M) ℂ} {k D : ℕ} (hk : k ≤ D)
     (hΘ : Θ.IsHomogeneous k) (nz : arithmeticSubgroup V Θ) (z : ∀ W : Fin j → Set (CoordinateFamily g), (∀ i, Sub M (W i) ∧ W i ⊆ V ∧
-      logDetDefect M (W i) < logDetDefect M V) → ∀ τ : Fin j → CoordinateFamily g, (∀ i, τ i ∈ W i) → eval (bound_of_combined_polynomial_families M (shiftedVertexProduct τ)) Θ = 0) : VanishingWitness M D V := by
+      logDetDefect M (W i) < logDetDefect M V) → ∀ τ : Fin j → CoordinateFamily g, (∀ i, τ i ∈ W i) → eval (thetaConstantAtLevel M (shiftedVertexProduct τ)) Θ = 0) : VanishingWitness M D V := by
   by_contra hn
-  have key : ∀ s : Finset (Fin j), ∃ a : Fin j → CoordinateFamily g, (∀ i, a i ∈ V) ∧ eval (bound_of_combined_polynomial_families M (shiftedVertexProduct a)) Θ ≠ 0 ∧
+  have key : ∀ s : Finset (Fin j), ∃ a : Fin j → CoordinateFamily g, (∀ i, a i ∈ V) ∧ eval (thetaConstantAtLevel M (shiftedVertexProduct a)) Θ ≠ 0 ∧
       ∀ i ∈ s, ∃ W, (Sub M W ∧ W ⊆ V ∧ logDetDefect M W < logDetDefect M V) ∧ a i ∈ W := by
     intro s
     induction s using Finset.induction_on with
@@ -182,8 +182,8 @@ theorem exists_optimal_cover (f : IsTrivialOn) (lv : logT g M) {Z P : Set (Coord
   omega
 
 theorem closure_subvariety_properties (f : IsTrivialOn) (lv : logT g M) {K : Subfield ℂ} (hK : IsAlgClosed K) {p : CoordinateFamily g} (hp : p ∈ siegelProof g) :
-    Sub M (F.compare_of_coordinate_dependence (siegelProof g) (bound_of_combined_polynomial_families M) K p) ∧ F.compare_of_coordinate_dependence (siegelProof g) (bound_of_combined_polynomial_families M) K p ⊆ pointSpecialClosure M p ∧
-      ∀ W, p ∈ W → W ⊆ F.compare_of_coordinate_dependence (siegelProof g) (bound_of_combined_polynomial_families M) K p → logDetDefect M W = sd p - complexDimension2 M W := by
+    Sub M (F.pointClosureOver (siegelProof g) (thetaConstantAtLevel M) K p) ∧ F.pointClosureOver (siegelProof g) (thetaConstantAtLevel M) K p ⊆ pointSpecialClosure M p ∧
+      ∀ W, p ∈ W → W ⊆ F.pointClosureOver (siegelProof g) (thetaConstantAtLevel M) K p → logDetDefect M W = sd p - complexDimension2 M W := by
   have hFinMod := f.bounded8 g M _ lv.1
   have sp := f.hSiegelLift g M _ lv.1 lv.2
   obtain ⟨a, b⟩ := (f.hDyadicTheta _ _ _ _ _ _ _ _ _ hFinMod sp).2.1 K hK p hp
@@ -202,7 +202,7 @@ theorem defect_lower_bound2 (f : IsTrivialOn) (lv : logT g M) {W : Set (Coordina
   exact sub_le_sub_right (Nat.cast_le.2 this) _
 
 theorem dimension_sum_le_period (f : IsTrivialOn) (alg : LieDomainAlgebraicityAndIrreducibility) (lv : logT g M) {V : Set (CoordinateFamily g)} {𝔩 : Lie g} {τ₀ q : CoordinateFamily g} (n : TorsionMatrixCompatibility 𝔩 τ₀)
-    (hV : V ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) (hq : q ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀) :
+    (hV : V ⊆ orbitSet (diagonal_equalizer_stable g M) (lieLocus 𝔩 τ₀)) (hq : q ∈ lieLocus 𝔩 τ₀) :
     logDetDefect M V + complexDimension2 M V + Module.finrank ℂ ↥(slice 𝔩 q ⊓ slice (partner q) q) ≤ sd q + hFinMod 𝔩 τ₀ := by
   obtain ⟨a1, a2, a3⟩ := (f.domain_spec g 𝔩 τ₀ n).2.1 q hq
   obtain ⟨𝔥, b1, b2, -, hMem87⟩ := (f.hStabilizer g q).2.2.1 𝔩 a1
@@ -223,7 +223,7 @@ theorem key_from_inputs_proof (f : IsTrivialOn) (alg : LieDomainAlgebraicityAndI
       hasModularRealizations.is_alg_closed_algebraic_closure_subfield _⟩
   have sV := subset_of_closed hV.1
   obtain ⟨Z, hZDef⟩ : ∃ Z, Z = {T ∈ siegelProof (j * g) | ∀ P ∈ {P : MvPolynomial (LayeredIndex (j * g) M) ℂ | CoordDual rationalSet δ P ∧
-    ∀ T ∈ shiftedVertexProduct '' {τ : Fin j → CoordinateFamily g | ∀ i, τ i ∈ V}, eval (bound_of_combined_polynomial_families M T) P = 0}, eval (bound_of_combined_polynomial_families M T) P = 0} := ⟨_, rfl⟩
+    ∀ T ∈ shiftedVertexProduct '' {τ : Fin j → CoordinateFamily g | ∀ i, τ i ∈ V}, eval (thetaConstantAtLevel M T) P = 0}, eval (thetaConstantAtLevel M T) P = 0} := ⟨_, rfl⟩
   obtain ⟨hZFinite, hThreeLePow, hCoBound⟩ := hUnmatchedCard Z ⟨_, fun P h => h.1, hZDef⟩
   have hDimBound : ∀ W, Sub M W → W ⊆ Z → complexDimension2 M W ≤ μ + j * complexDimension2 M V := fun W a b => dimension_le_of_height_count f oppGrading a (K := rationalSet) (ω := δ) fun c => by
     obtain ⟨e, P, e1, P0, ⟨⟨n, n1, hDegLe34⟩, cf⟩, z⟩ := deg c
@@ -232,7 +232,7 @@ theorem key_from_inputs_proof (f : IsTrivialOn) (alg : LieDomainAlgebraicityAndI
     exact (hZDef.subset (b hT)).2 _ ⟨⟨⟨n, n1.trans (Nat.cast_le.1 e1), hDegLe34.rename_isHomogeneous⟩, rename_coeff_mem_rational c cf⟩,
       fun T' h => by rw [eval_rename]; exact z T' h⟩
   obtain ⟨x, hx⟩ := hV.2.1
-  have ex : ∃ k, ∃ 𝔩 τ, TorsionMatrixCompatibility 𝔩 τ ∧ V ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔩 τ) ∧ hFinMod 𝔩 τ = k := by
+  have ex : ∃ k, ∃ 𝔩 τ, TorsionMatrixCompatibility 𝔩 τ ∧ V ⊆ orbitSet (diagonal_equalizer_stable g M) (lieLocus 𝔩 τ) ∧ hFinMod 𝔩 τ = k := by
     obtain ⟨-, -, 𝔰, a, b, -⟩ := (f.hStabilizer g x).2.2.2 (sV hx)
     obtain ⟨c1, c2, -⟩ := (f.hStabilizer g x).2.1 𝔰 a
     exact ⟨_, 𝔰, x, c1, fun y hy => ⟨1, one_mem _, y, c2 ▸ b ▸ sV hy, (arithmetic_action_one3 f.hLTwo y).symm⟩, rfl⟩

@@ -74,18 +74,18 @@ theorem box_of_coprime_linear_form {Z : σ → IntegerProcess} {z : σ → ℕ �
     exact ((h.1 α i).pair2 (h.1 γ i)).comp fun p : ℤ × ℤ => (c i : ℤ) * p.1 + a i * p.2
   refine isBigO_of_le2 (hm.add (linear_form_error_isBigO_inv_J (h.2.1 α) hc)) (fun _ => total_variation_nonneg _ _) ?_
   filter_upwards [hac, hc] with i hac hc
-  have hMapEq : (Measure.pi fun β => box_estimate_of_components (z β i)).map (fun v => (c i : ℤ) * v α + a i * v γ) =
-      ((box_estimate_of_components (z α i)).prod (box_estimate_of_components (z γ i))).map fun p : ℤ × ℤ => (c i : ℤ) * p.1 + a i * p.2 := by
-    rw [← map_pi_pair_of_ne (fun β => box_estimate_of_components (z β i)) hNonzero, Measure.map_map Measurable.of_discrete Measurable.of_discrete]
+  have hMapEq : (Measure.pi fun β => uniformExpIntervalMeasure (z β i)).map (fun v => (c i : ℤ) * v α + a i * v γ) =
+      ((uniformExpIntervalMeasure (z α i)).prod (uniformExpIntervalMeasure (z γ i))).map fun p : ℤ × ℤ => (c i : ℤ) * p.1 + a i * p.2 := by
+    rw [← map_pi_pair_of_ne (fun β => uniformExpIntervalMeasure (z β i)) hNonzero, Measure.map_map Measurable.of_discrete Measurable.of_discrete]
     rfl
-  refine (total_variation_triangle _ ((Measure.pi fun β => box_estimate_of_components (z β i)).map fun v => (c i : ℤ) * v α + a i * v γ) _).trans
+  refine (total_variation_triangle _ ((Measure.pi fun β => uniformExpIntervalMeasure (z β i)).map fun v => (c i : ℤ) * v α + a i * v γ) _).trans
     (add_le_add (le_of_eq (by rw [hL i])) ?_)
   rw [hMapEq]
   exact linear_form_box_error_le _ _ hc.1 hac
 
 theorem mod_error_isBigO_inv_J_of_budget {z : ℕ → ℝ} {t : ℝ} (hz : Tendsto (fun i => z i / R.J i) (R.U : Filter ℕ) (𝓝 t)) {Q : ℕ → ℕ}
     (h1 : ∀ i, 1 ≤ Q i) (hE : R.ExpBounded (constantLift Q)) (hQ : Q = 1 ∨ R.budget (fun i => Real.log (Q i)) < t) :
-    R.IsInverseScaleError fun i => totalVariationDistance ((box_estimate_of_components (z i)).map fun x => x % (Q i : ℤ)) (uniformMod (Q i)) := by
+    R.IsInverseScaleError fun i => totalVariationDistance ((uniformExpIntervalMeasure (z i)).map fun x => x % (Q i : ℤ)) (uniformMod (Q i)) := by
   rcases hQ with rfl | hQ
   · simp only [Pi.one_apply, Nat.cast_one, map_mod_one_eq_uniformMod_one, total_variation_self]
     exact zero_is_small
@@ -126,7 +126,7 @@ theorem paired_linear_form_mod_estimate {X Y : κ → IntegerProcess} {W : τ �
     funext ω α
     rcases α with k | k | β <;> simp [F, φ, ψ, exists_pow_eval_lower_bound]
   rw [hF]
-  refine (total_variation_triangle _ ((Measure.pi fun α => box_estimate_of_components
+  refine (total_variation_triangle _ ((Measure.pi fun α => uniformExpIntervalMeasure
       (Sum.elim (fun _ => x) (Sum.elim (fun _ => y) w) α i)).map F) _).trans
     (add_le_add (tv_map_le (PrimeCoordinates.Loc.stack fun α => h.1 α i) F _) ?_)
   refine (pi_block_map_error_le_sum _ (fun α => uniformMod (Q α i)) φ ψ).trans

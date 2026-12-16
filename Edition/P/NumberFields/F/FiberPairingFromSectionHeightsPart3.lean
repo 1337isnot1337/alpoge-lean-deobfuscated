@@ -45,9 +45,9 @@ theorem sum_step_index_eq_sum_range (f : ℕ → ℝ) : ∑ i ∈ Finset.Ioc (-(
 
 theorem sum_rho_eq_radius_add_first_moments : ∑ e ∈ Finset.range (2 * E.degree2), E.rho2 (e + 1) = E.degree2 + ∑ v, (E.z v).mean2 := by
   have hE0Spec := E.dim_sections_shift 0
-  have zero : FiniteRankModel.size2 (E.product_le_sections 0) = 0 := by rw [SubmoduleModel.Sub.eq_of_isEmpty (E.product_le_sections 0) ⊥, FiniteRankModel.dim_bot]
+  have zero : FiniteRankModel.size2 (E.sectionSubmodule 0) = 0 := by rw [SubmoduleModel.Sub.eq_of_isEmpty (E.sectionSubmodule 0) ⊥, FiniteRankModel.dim_bot]
   rw [zero_add (2 * E.degree2)] at hE0Spec
-  refine (Finset.sum_range_sub (fun e => FiniteRankModel.size2 (E.product_le_sections e)) _).trans ?_
+  refine (Finset.sum_range_sub (fun e => FiniteRankModel.size2 (E.sectionSubmodule e)) _).trans ?_
   rw [zero, hE0Spec, A.mass2, Finset.sum_add_distrib]
   simp [Data2.degree2, add_comm]
 
@@ -97,7 +97,7 @@ theorem fiber_pairing_of_section_heights (h : SectionEvalLocalHeightLowerBound) 
     h A E ℓ h₀ hu hoff fin hz (e + 1)
   rw [local_b_eq_sum_height A ℓ hOffEstimate ((A.bracket2 ℓ).center_properties _ 0).2.1]
   simp only [E.eval_step_eq_map hoff, ← cast_ev_eq_evalRow]
-  rw [sum_step_index_eq_sum_range A E fun e => A.B.localHeight ℓ ((E.product_le_sections e).map (intMatrixCast A.F (EvaluationDefects.ev u e))) _, truncated_pairing_eq_sum_sub_moment A E hz, totalZeroEvalDefect]
+  rw [sum_step_index_eq_sum_range A E fun e => A.B.localHeight ℓ ((E.sectionSubmodule e).map (intMatrixCast A.F (EvaluationDefects.ev u e))) _, truncated_pairing_eq_sum_sub_moment A E hz, totalZeroEvalDefect]
   refine le_trans (le_of_eq ?_) steps
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum,
     sum_rho_eq_radius_add_first_moments A E]

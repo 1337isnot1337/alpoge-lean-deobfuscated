@@ -153,7 +153,7 @@ theorem compatible_law_of_relation_bound (H : ∃ D : ℕ → ℕ, ∀ (g r : �
   obtain ⟨T, u, huProp, one⟩ := tor Ω' s' fun b => ⟨c' / c, funext fun b' => by
     have : ((2 : ℕ) : ℝ) • point2 b + point2 b' = withTensor (2 • hpq2 b + hpq2 b') := by
       ext i <;> simp [withTensor, point2, hpq2]
-    simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, this, Pi.smul_apply, smul_eq_mul]
+    simp only [Transcendence.K.scaledTranslatedThetaChar, translateWitt, this, Pi.smul_apply, smul_eq_mul]
     rw [e₁, mul_left_comm]
     rw [smul_add, smul_comm]
     exact add_mem (nsmul_mem (r_smul_torsion_mem hThirtyTwoNe b) 2) (up ⟨16 * f, by rw [hR]; ring⟩ (r_smul_torsion_mem two_ne_zero b'))⟩

@@ -100,7 +100,7 @@ theorem pow_product (B : ThetaBaseData D M Λ k θ) {e : ℕ} (e0 : 0 < e) : The
     (norm_le_pi_norm (fun I : Fin (e + 1) → κ => ∏ l, θ y (I l)) fun _ => c))
 theorem scale2 (B : ThetaBaseData D M Λ k θ) {x} (u : x ∈ D.X) : ∃ j, 0 < j ∧ ∀ n J, 0 < n → J = j * n → ∃ h : MvPolynomial κ ℂ,
     h.IsHomogeneous J ∧ eval (θ x) h ≠ 0 ∧ ∀ ε : ℝ, 0 < ε → ∃ K ⊆ D.X, IsCompact K ∧
-      ∀ y ∈ D.X, ε * ‖θ y‖ ^ J ≤ ‖eval (θ y) h‖ → y ∈ relfinrank_bounds_of_orbit_card Λ K := by
+      ∀ y ∈ D.X, ε * ‖θ y‖ ^ J ≤ ‖eval (θ y) h‖ → y ∈ orbitSet Λ K := by
   obtain ⟨j, h, hJCastNonneg, h1, h2, h3⟩ := B.boundedCoannihilator x u
   refine ⟨j, hJCastNonneg, ?_⟩
   rintro n _ n0 rfl
@@ -170,7 +170,7 @@ theorem group_compatibility_of_lifts (lp : productCompat) (p : IsProductDatum e)
   · rintro ⟨a, a1, b, b1, h⟩
     exact ⟨_, ⟨(⟨a, f.1 a1⟩, ⟨b, f'.1 b1⟩), ⟨a1, b1⟩, rfl⟩, Units.ext ((hg a b).trans h.symm)⟩
 theorem paired_mem_orbit_product (lp : productCompat) (p : IsProductDatum e) {G} (l : ∀ γ, γ ∈ G ↔ ∃ a ∈ Λ, ∃ b ∈ Λ', γ.1 = shiftedVertexProduct e a.1 b.1) {S S' T x x'}
-    (a : x ∈ relfinrank_bounds_of_orbit_card Λ S) (b : x' ∈ relfinrank_bounds_of_orbit_card Λ' S') (h : ∀ y ∈ S, ∀ y' ∈ S', prob e y y' ∈ T) : prob e x x' ∈ relfinrank_bounds_of_orbit_card G T := by
+    (a : x ∈ orbitSet Λ S) (b : x' ∈ orbitSet Λ' S') (h : ∀ y ∈ S, ∀ y' ∈ S', prob e y y' ∈ T) : prob e x x' ∈ orbitSet G T := by
   obtain ⟨α, a1, y, a2, rfl⟩ := a
   obtain ⟨β, b1, y', hYPrime, rfl⟩ := b
   obtain ⟨γ, g⟩ := (lp D D' E e p).2.1 α β

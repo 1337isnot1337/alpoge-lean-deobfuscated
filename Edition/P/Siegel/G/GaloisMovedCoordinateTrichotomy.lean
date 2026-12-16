@@ -104,7 +104,7 @@ theorem height_gap_alternative_of_bounds : MainStepReduction2 := by
     linarith
   have t1 : (totalBound3 q P : ℝ) ^ c1 ≤ (totalBound3 q P : ℝ) ^ (c1 + c2) := pow_le_pow_right₀ hOneLeHigh (Nat.le_add_right _ _)
   have t2 : (totalBound3 q P : ℝ) ^ c2 ≤ (totalBound3 q P : ℝ) ^ (c1 + c2) := pow_le_pow_right₀ hOneLeHigh (Nat.le_add_left _ _)
-  have hYNeIff : ∀ c, y c ≠ 0 ↔ bound_of_combined_polynomial_families M τ c ≠ 0 := fun c => by
+  have hYNeIff : ∀ c, y c ≠ 0 ↔ thetaConstantAtLevel M τ c ≠ 0 := fun c => by
     rw [← (map_ne_zero (algebraMap k ℂ))]
     change (y c : ℂ) ≠ 0 ↔ _
     rw [hy, valueRatio, div_ne_zero_iff]

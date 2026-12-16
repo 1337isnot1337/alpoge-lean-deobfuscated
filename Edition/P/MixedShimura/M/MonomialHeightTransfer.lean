@@ -39,10 +39,10 @@ lemma place_bound_of_conjugate_ne (wt : WeightedTensor) (h0 : GlobalSections2) (
     nlinarith [Real.log_two_lt_d9]
 
 lemma monomial_degree_height_bound (h0 : GlobalSections2) {κ κ' : Type} {x : κ → ℂ} {d R : ℕ} {t : ℝ} (α : κ' → κ →₀ ℕ) (h : extendedDegree x d) (h' : heightsBoundedBy x t) (t0 : 0 ≤ t)
-    (hα : ∀ i, (α i).degree ≤ R) : extendedDegree (degree_le_of_bounded_shear α x) d ∧ heightsBoundedBy (degree_le_of_bounded_shear α x) (R * t) := by
+    (hα : ∀ i, (α i).degree ≤ R) : extendedDegree (monomialMap α x) d ∧ heightsBoundedBy (monomialMap α x) (R * t) := by
   obtain ⟨k, _, a, b⟩ := h
   refine ⟨⟨k, inferInstance, a, fun i => prod_mem fun j _ => pow_mem (b j) _⟩, fun i => ?_⟩
-  have e : degree_le_of_bounded_shear α x i = ((∏ j ∈ (α i).support, (⟨x j, b j⟩ : k) ^ α i j : k) : ℂ) := by simp [degree_le_of_bounded_shear, Finsupp.prod]
+  have e : monomialMap α x i = ((∏ j ∈ (α i).support, (⟨x j, b j⟩ : k) ^ α i j : k) : ℂ) := by simp [monomialMap, Finsupp.prod]
   rw [e, logHeight_eq_number_field h0]
   refine (div_le_div_of_nonneg_right (Height.logHeight₁_prod_le _ _) (Nat.cast_nonneg _)).trans ?_
   rw [Finset.sum_div]
@@ -53,13 +53,13 @@ lemma monomial_degree_height_bound (h0 : GlobalSections2) {κ κ' : Type} {x : �
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Finsupp.degree_apply _).symm.trans_le (hα i)) t0
 
 lemma ratio_monomial_eq_of_orthogonal {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {x y : PreservesUpper g r M → ℂ} (h : NonzeroScalarProportional x y) :
-    mem_roots_map_of_eval_eq_zero (degree_le_of_bounded_shear D.α y) = mem_roots_map_of_eval_eq_zero (degree_le_of_bounded_shear D.α x) := by
+    coordinateRatio (monomialMap D.α y) = coordinateRatio (monomialMap D.α x) := by
   obtain ⟨s, s0, rfl⟩ := h
-  have e : ∀ i, degree_le_of_bounded_shear D.α (s • x) i = s ^ (D.α i).degree * degree_le_of_bounded_shear D.α x i := fun i => by
-    simp only [degree_le_of_bounded_shear, Finsupp.prod, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
+  have e : ∀ i, monomialMap D.α (s • x) i = s ^ (D.α i).degree * monomialMap D.α x i := fun i => by
+    simp only [monomialMap, Finsupp.prod, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
       Finset.prod_pow_eq_pow_sum, Finsupp.degree_apply]
   ext i
-  rw [mem_roots_map_of_eval_eq_zero, mem_roots_map_of_eval_eq_zero, e, e, (D.hom i.1 i.2).1, mul_div_mul_left _ _ (pow_ne_zero _ s0)]
+  rw [coordinateRatio, coordinateRatio, e, e, (D.hom i.1 i.2).1, mul_div_mul_left _ _ (pow_ne_zero _ s0)]
 
 lemma height_le_pow_of_auxiliary_bounds {h H W : ℝ} {U Q c δ d : ℕ} (H0 : 0 ≤ H) (hWNonneg16 : 0 ≤ W) (cartanForm_map_one : U + 2 * U * (5 + ((U ^ 3 + U) * W + 1)) + 2 ≤ Q)
     (hDeltaLe24 : δ ≤ Q * d) (hQBound34 : 2 * c + 2 + 1 ≤ Q) (e : U * δ + h + 2 ≤ (U + 2 * |(U : ℝ)| *

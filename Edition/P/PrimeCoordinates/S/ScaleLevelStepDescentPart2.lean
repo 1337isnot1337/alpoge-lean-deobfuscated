@@ -27,7 +27,7 @@ variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.Scales.approximable_of_good_approx
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) x (y : A.M.F) (L : SampleDomain → ℤ) (z ς e ε D : ℝ),
-    (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L → IsRat d y ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D →
+    (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L → IsRat d y ((ArithmeticCore.Scales.constT s) + 1) D →
     ArithmeticCore.Scales.GoodApprox 𝒮 ς e y x L → ς ≤ ε → e + s.invLambdaPow 1 ≤ ε → ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 x z ε D := by
   filter_upwards [ArithmeticCore.Scales.eventually_approx_of_small_change (A := A) (n := n) h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_box_law_size_params n (C₀ := C₀) (by omega)]
@@ -73,10 +73,10 @@ theorem _root_.ArithmeticCore.Scales.level_step_approximable_of_local_bounds (C�
   exact hLim3 𝒮 _ y L z _ _ ε _ (fun p => ⟨(levelStep_symmetric _ hj hα).eqv, levelStep_le_partitionElement _ hj hα⟩) hz hL hy hlift hSigmaLe (by linarith)
 theorem _root_.ArithmeticCore.Scales.approximable_level_step_sub_inv (C₁ : ℝ) (κ : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : κ + 6 ≤ ArithmeticCore.Scales.logT.al) : ∃ C' : ℕ, C' = 219 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j k : ℕ), j < n → 5 ≤ k →
-    k ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ κ → ∀ α z ε₁ ε₂ D₁ D₂ : ℝ, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 →
+    k ≤ 2 * (ArithmeticCore.Scales.constT s) ^ κ → ∀ α z ε₁ ε₂ D₁ D₂ : ℝ, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 →
     ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) (z / 2 + s.logSizeBound n C₀) ε₁ D₁ →
     ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) (z - Real.log (halfExpFloor z)) ε₂ D₂ →
-    k * (ε₁ + ε₂) ≤ √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s)) → D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
+    k * (ε₁ + ε₂) ≤ √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.constT s)) → D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
     ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j (α - 1 / k)) z (ε₁ + ε₂ + 2 * (ArithmeticCore.Scales.etaOfScale s) * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / k + (ArithmeticCore.Scales.invLogPow s) (κ + 5))
       (D₁ + D₂ + (ArithmeticCore.Scales.residueRatio s) * Real.log (halfExpFloor z) + s.lam ^ C')) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -132,8 +132,8 @@ theorem _root_.ArithmeticCore.Scales.approximable_level_step_sub_inv (C₁ : ℝ
       mul_le_mul slope (by linarith) (Real.log_natCast_nonneg _) (by linarith)
     have h₄ : 2 * C₁ * s.lam ^ 1 * s.J ≤ s.J * s.J := by gcongr
     nlinarith
-  · have inv : (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ ≤ 8⁻¹ := by gcongr
-    have h₃ : (ArithmeticCore.Scales.invLogPow s) (κ + 5) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ := by simpa [ArithmeticCore.Scales.invLogPow] using invLogPow (show 1 ≤ κ + 5 by omega)
+  · have inv : (ArithmeticCore.Scales.constT s)⁻¹ ≤ 8⁻¹ := by gcongr
+    have h₃ : (ArithmeticCore.Scales.invLogPow s) (κ + 5) ≤ (ArithmeticCore.Scales.constT s)⁻¹ := by simpa [ArithmeticCore.Scales.invLogPow] using invLogPow (show 1 ≤ κ + 5 by omega)
     have h₄ := le_mul_of_one_le_left (add_nonneg          (error_nonneg l₁ hLogPowLe) (error_nonneg l₂ hLogPowLe))
       (show (1 : ℝ) ≤ k by linarith)
     have h₅ : 2 * (ArithmeticCore.Scales.etaOfScale s) * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / k ≤ 2 * (1 / 4) * 8⁻¹ / 1 := by

@@ -91,8 +91,8 @@ theorem totalWeight_nonneg (n : ℕ) (a : ℕ → ℝ → ℝ≥0) : 0 ≤ total
 
 theorem sectionProduct_empty_eq (frame4 : ProfilePerturbationData w sc g c σ₀ σ₁ Nodes Grid N AlgNumbers) {lo hi t : ℝ} (hSubset36 : frame4.IntervalBounds2 lo hi)
     (ht : hi ≤ t) :
-    frame4.product_le_sections t ∅ = t * ∑ τ', totalWeight5 sc.n (frame4.b (some (.inr frame4.j), τ')) + frame4.D₁ := by
-  unfold ProfilePerturbationData.product_le_sections ProfilePerturbationData.D₁ positiveProfileGap
+    frame4.profileTransferCost t ∅ = t * ∑ τ', totalWeight5 sc.n (frame4.b (some (.inr frame4.j), τ')) + frame4.D₁ := by
+  unfold ProfilePerturbationData.profileTransferCost ProfilePerturbationData.D₁ positiveProfileGap
   rw [Finset.sum_empty, mul_zero, add_zero]
   congr 1
   refine Finset.sum_congr rfl fun m _ => setIntegral_congr_fun measurableSet_Ioi fun μ hμ => ?_
@@ -147,7 +147,7 @@ theorem localPairing_infty_lower (t : ℝ≥0) (hOneLe41 : 1 ≤ t) (ht : D.hi �
   have hOneLeT7 : (1 : ℝ) ≤ t := by exact_mod_cast hOneLe41
   have hY : Uniform2 D.Y := D.frame4.cont2 (.inr ())
   obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate3 (t : ℝ) hOneLeT7 ht' (ResidueVector w.D (AlgNumbers (.inr ())))
-    (card_residueVectors_le_exp hTPos4.le (D.frame4.pow_bounds2 (.inr ())).2) D.Y hY (fun x => lift2 (w.right_independent_of_basis_change 1) x)
+    (card_residueVectors_le_exp hTPos4.le (D.frame4.pow_bounds2 (.inr ())).2) D.Y hY (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (pointMap_le_of_forall_not (fun o h => h rfl) (by positivity)) ∅ (Finset.notMem_empty _) (by simp)
   have hDetOne5 : (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)).det = 1 := by
     simp [toCoordPolynomial, Matrix.det_fin_two]
@@ -160,7 +160,7 @@ theorem localPairing_infty_lower (t : ℝ≥0) (hOneLe41 : 1 ≤ t) (ht : D.hi �
     (dist_res_reduce_le_three hY.1 t y hyCondition2)
   rw [hF, Real.coe_toNNReal _ hNormNonneg5.le] at hc
   rw [coord_def2]
-  have hG : D.frame4.betaScale2 * (t * D.hDigitSumMem) + D.frame4.D₁ ≤ D.frame4.product_le_sections t ∅ := by
+  have hG : D.frame4.betaScale2 * (t * D.hDigitSumMem) + D.frame4.D₁ ≤ D.frame4.profileTransferCost t ∅ := by
     rw [sectionProduct_empty_eq D.frame4 D.joinShiftedUnit ht, D.tail_sum_eq_mul_tailMoment]; exact le_of_eq (by ring)
   unfold Data2.o
   exact sub_scaled_error_le hβ (by linarith) D.T_pow_sixty_le_k2 D.frame4.base_le D.cur.graded_piece_map_le hyg D.cur.degree_le2 D.three_norm_le_err hG hc
@@ -181,7 +181,7 @@ theorem localPairing_base_lower (t : ℝ≥0) (hOneLe41 : 1 ≤ t) (ht : D.hi �
     have h0 : NumberField.house ((0 : 𝓞 L) : L) = 0 := by simp [NumberField.house]
     rw [h0, add_zero, Real.log_one]; positivity
   obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate4 0 hu hh (t : ℝ) hOneLeT7 ht' (ResidueVector w.D N)
-    (card_residueVectors_le_exp hTPos4.le D.frame4.scale_bounds2.2) D.frame4.X hX (fun x => lift2 (w.right_independent_of_basis_change 1) x)
+    (card_residueVectors_le_exp hTPos4.le D.frame4.scale_bounds2.2) D.frame4.X hX (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (pointMap_le_of_forall_not (fun o h => h (by simp [ProfilePerturbationData.V])) (by positivity)) ∅
     (Finset.notMem_empty _) (by simp)
   have hDetOne5 : (upperShear2 (D.frame4.τ • (0 : 𝓞 L))).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]
@@ -192,7 +192,7 @@ theorem localPairing_base_lower (t : ℝ≥0) (hOneLe41 : 1 ≤ t) (ht : D.hi �
     (dist_res_reduce_le_three hX.1 t y hyCondition2)
   rw [Real.coe_toNNReal _ hNormNonneg5.le] at hc
   rw [coord_def2]
-  have hG : D.frame4.betaScale2 * 0 + D.frame4.D₁ ≤ D.frame4.product_le_sections t ∅ := by
+  have hG : D.frame4.betaScale2 * 0 + D.frame4.D₁ ≤ D.frame4.profileTransferCost t ∅ := by
     rw [sectionProduct_empty_eq D.frame4 D.joinShiftedUnit ht, mul_zero, zero_add]
     exact le_add_of_nonneg_left (mul_nonneg t.2 (Finset.sum_nonneg fun _ _ => totalWeight_nonneg _ _))
   have h := sub_scaled_error_le hβ (by linarith) D.T_pow_sixty_le_k2 D.frame4.base_le D.cur.graded_piece_map_le hyg D.cur.degree_le2 D.three_norm_le_err hG hc

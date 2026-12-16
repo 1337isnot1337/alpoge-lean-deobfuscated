@@ -52,7 +52,7 @@ theorem PolynomialAction.le_entropy_of_balance {a b u t : EquivariantBasisChange
     refine Real.log_le_log (abs_pos.2 (Int.cast_ne_zero.2 hk)) ?_
     rw [← Int.cast_abs, Int.abs_eq_natAbs]
     exact_mod_cast p.bound k i, U, hU, T, f, hf⟩ : SubmoduleIterationData A _ _ _ _ _).iteration_gain_nonpos
-  simp only [SubmoduleIterationData.auxiliary_structure_of_components] at hc
+  simp only [SubmoduleIterationData.gain] at hc
   simp only [TransferCertificate.val] at hPAux
   linarith
 

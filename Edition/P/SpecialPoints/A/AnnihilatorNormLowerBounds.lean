@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
 open Matrix Complex Metric Filter Topology PureShimura2 PureShimura2.hKDLeW Polynomial
-open hPowDiv2 (hPolar derivation_div_self_sub)
+open hPowDiv2 (hPolar domainSeparation)
 
 theorem norm_le_mul_of_local {E F F' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup F']
     [NormedSpace ℂ F'] (f : E →L[ℂ] F) (g : E →L[ℂ] F') {K M : ℝ} (h : ∀ a, K * ‖a‖ < 1 → ‖f a‖ ≤ M * ‖g a‖) (a : E) :

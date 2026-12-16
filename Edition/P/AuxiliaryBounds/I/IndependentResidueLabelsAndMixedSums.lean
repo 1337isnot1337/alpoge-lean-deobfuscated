@@ -53,7 +53,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZ
 
 def initialNodeLabel (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) (𝔫 : Ideal (𝓞 L)) (Ω : σ → ℕ) (α : σ)
     (p : (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α)) : (𝓞 L ⧸ 𝔫) × (w.D → ℕ) × fiber3 α :=
-  (Ideal.Quotient.mk 𝔫 (lift2 (w.right_independent_of_basis_change component2) (p.1 α)), coordinateQuotient2 (Ω α) (p.1 α), p.2 α)
+  (Ideal.Quotient.mk 𝔫 (lift2 (w.galoisConjugateBasis component2) (p.1 α)), coordinateQuotient2 (Ω α) (p.1 α), p.2 α)
 
 theorem mutually_indep_initial_node_label (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) (𝔫 : Ideal (𝓞 L)) (Ω : σ → ℕ)
     {E : SampleDomain → (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α)} (hE : Uniform2 E) :
@@ -62,7 +62,7 @@ theorem mutually_indep_initial_node_label (w : Setup2 L) (component2 : L ≃ₐ[
   have h2 : mutuallyIndep fun α ω => ((E ω).1 α, (E ω).2 α) :=
     ((nondegenerate_family_iff (E := fun α ω => ((E ω).1 α, (E ω).2 α))).mp h1).2
   exact mutuallyIndep_comp h2 fun α (p : ResidueVector w.D (q α) × fiber3 α) =>
-    (Ideal.Quotient.mk 𝔫 (lift2 (w.right_independent_of_basis_change component2) p.1), coordinateQuotient2 (Ω α) p.1, p.2)
+    (Ideal.Quotient.mk 𝔫 (lift2 (w.galoisConjugateBasis component2) p.1), coordinateQuotient2 (Ω α) p.1, p.2)
 
 theorem equivariant_polar_family_mix_rows (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) (𝔫 : Ideal (𝓞 L)) (Ω : σ → ℕ) (s : σ → ℝ≥0) :
     EquivariantPolarFamily (fun E : SampleDomain → (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α) =>
@@ -228,10 +228,10 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
     refine Hilbert.finset_box_sum_prod_swap w hPairFamilyNondeg.2 _ fun k => ⟨?_, ?_⟩
     · exact (Hilbert.fixed_polar_tangent_realization w.toLocalExpansionData).smul _ _ (polar_partitionElement ((hPairFamilyNondeg.1 k).1.comp
         fun pr : ResidueVector w.D (q k.1) × fiber3 k.1 =>
-          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.right_independent_of_basis_change component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2)))
+          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.galoisConjugateBasis component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2)))
     · refine (stabilizer_fixed_closed_subcone _).1.smul _ _ ((partitionElement_fixedByStabilizer ((hPairFamilyNondeg.1 k).1.comp
         fun pr : ResidueVector w.D (q k.1) × fiber3 k.1 =>
-          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.right_independent_of_basis_change component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2))).mono ?_)
+          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.galoisConjugateBasis component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2))).mono ?_)
       intro ω ω' e
       simp only [Function.comp, Prod.mk.injEq] at e ⊢
       rw [e.1, e.2]

@@ -63,7 +63,7 @@ variable (w : Setup2)
 
 theorem exists_integer_step_approx_of_rat {σ : Type} [Fintype σ] [DecidableEq σ] {ω : PrimeWeights2} {n : ℕ} {b : σ → ℕ → ℝ → ℝ≥0}
     (hb : ∀ α, IsDecreasingProfile n (b α)) {V : σ → SampleDomain → ℤ} {ε e τ R B A T ζ : ℝ} {y : w.A.M.F} (hy : IsRat w.d y R B)
-    (hShiftInv3 : w.shift_invariant_of_le ω n ε e τ b V y) (hε : ε < 1)
+    (hShiftInv3 : w.ConeSumApprox ω n ε e τ b V y) (hε : ε < 1)
     (hE : ∀ P ∈ ω.S, ∃ E : σ → SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 (fun o α => E α o) ∧
       ∀ α, prob (fun o => E α o ≠ project2 _ (V α) o) ≤ τ)
     (hNormLeNu : ∀ P ∈ ω.S, ∀ E : σ → SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 (fun o α => E α o) →

@@ -134,29 +134,29 @@ end Ring
 variable {A : ArithmeticModel} {S : A.M.Sub ι}
 
 theorem int_image_eq_map_of_smul {t : Matrix κ ι ℚ} {u : Matrix κ ι ℤ} {q : ℚ} (hq : q ≠ 0) (h : intMatrixCast ℚ u = q • t)
-    (S : A.M.Sub ι) : commutant_bound_of_pow_sub u S = S.map t := by
+    (S : A.M.Sub ι) : mapIntMatrix u S = S.map t := by
   show S.map (intMatrixCast ℚ u) = _
   rw [h]
   refine le_antisymm (map_smul_matrix_le q t S) ?_
   simpa [smul_smul, inv_mul_cancel₀ hq] using map_smul_matrix_le q⁻¹ (q • t) S
 
 theorem int_kernel_eq_inf_ker_of_smul {t : Matrix κ ι ℚ} {u : Matrix κ ι ℤ} {q : ℚ} (hq : q ≠ 0) (h : intMatrixCast ℚ u = q • t)
-    (S : A.M.Sub ι) : nsmul_eq_zero_of_mem_kernel u S = S ⊓ comap2 t ⊥ := by
+    (S : A.M.Sub ι) : infKer u S = S ⊓ comap2 t ⊥ := by
   show S ⊓ comap2 (intMatrixCast ℚ u) ⊥ = _
   rw [h]
   congr 1
   exact SubmoduleModel.Sub.ext fun x => by simp only [mem_comap2, mem_bot_iff_eq_zero2, arithmeticAction_smul_apply, smul_eq_zero, hq, false_or]
 
-theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (s * t) S = commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) := by
+theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : mapIntMatrix (s * t) S = mapIntMatrix s (mapIntMatrix t S) := by
   show S.map (intMatrixCast ℚ (s * t)) = (S.map (intMatrixCast ℚ t)).map (intMatrixCast ℚ s)
   rw [SubmoduleModel.Sub.map_map2, intMatrixCast_mul]
 
 theorem image_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    commutant_bound_of_pow_sub t (nsmul_eq_zero_of_mem_kernel (s * t) S) = nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S) := by
+    mapIntMatrix t (infKer (s * t) S) = infKer s (mapIntMatrix t S) := by
   show (S ⊓ comap2 (intMatrixCast ℚ (s * t)) ⊥).map (intMatrixCast ℚ t) = S.map (intMatrixCast ℚ t) ⊓ comap2 (intMatrixCast ℚ s) ⊥
   rw [intMatrixCast_mul, ← comap_comap2, map_inf_comap]
 
-theorem kernel_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : nsmul_eq_zero_of_mem_kernel t (nsmul_eq_zero_of_mem_kernel (s * t) S) = nsmul_eq_zero_of_mem_kernel t S := by
+theorem kernel_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : infKer t (infKer (s * t) S) = infKer t S := by
   have h : comap2 (intMatrixCast ℚ t) (⊥ : A.M.Sub κ) ≤ comap2 (intMatrixCast ℚ (s * t)) ⊥ := by
     rw [intMatrixCast_mul, ← SubmoduleModel.Sub.comap_comap2]
     exact SubmoduleModel.Sub.comap_mono2 _ bot_le
@@ -194,14 +194,14 @@ omit [Fintype ι] [Fintype κ] in
 theorem sum_elim_restrict_eq {W : Type} (x : ι ⊕ κ → W) : Sum.elim (fun i => x (.inl i)) (fun k => x (.inr k)) = x :=
     Sum.elim_comp_inl_inr x
 
-theorem kernel_fst_eq_bot_sum_flat (X : A.M.Sub (ι ⊕ κ)) : nsmul_eq_zero_of_mem_kernel (projLeft ι κ) X = blockSum2 ⊥ (flat X) := SubmoduleModel.Sub.ext fun x => by
+theorem kernel_fst_eq_bot_sum_flat (X : A.M.Sub (ι ⊕ κ)) : infKer (projLeft ι κ) X = blockSum2 ⊥ (flat X) := SubmoduleModel.Sub.ext fun x => by
   show x ∈ (X ⊓ comap2 (intMatrixCast ℚ (projLeft ι κ)) ⊥).1 ↔
     x ∈ ((⊥ : A.M.Sub ι).blockSum (comap2 (intMatrixCast ℚ (inclRight ι κ)) X)).1
   simp only [val_inf, Submodule.mem_inf, mem_comap2, mem_prod2, mem_bot_iff_eq_zero2, arithmeticAction_fstProjection, arithmeticAction_sndInclusion]
   rw [and_comm]
   exact and_congr_right fun h0 => by rw [← h0, sum_elim_restrict_eq]
 
-theorem image_inr_eq_bot_sum (X : A.M.Sub κ) : commutant_bound_of_pow_sub (inclRight ι κ) X = blockSum2 ⊥ X := SubmoduleModel.Sub.ext fun y => by
+theorem image_inr_eq_bot_sum (X : A.M.Sub κ) : mapIntMatrix (inclRight ι κ) X = blockSum2 ⊥ X := SubmoduleModel.Sub.ext fun y => by
   show y ∈ (X.map (intMatrixCast ℚ (inclRight ι κ))).1 ↔ y ∈ ((⊥ : A.M.Sub ι).blockSum X).1
   simp only [mem_map2, arithmeticAction_sndInclusion, mem_prod2, mem_bot_iff_eq_zero2]
   exact ⟨by rintro ⟨x, hx, rfl⟩; exact ⟨rfl, hx⟩, fun ⟨h0, hx⟩ => ⟨_, hx, by rw [← h0, sum_elim_restrict_eq]⟩⟩

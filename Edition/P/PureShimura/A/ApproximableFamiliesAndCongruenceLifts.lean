@@ -17,7 +17,7 @@ set_option pp.maxSteps 90
 noncomputable section
 namespace PureShimura2.hPowDiv2.U
 open Matrix Complex
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli bound_of_combined_polynomial_families)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open EntrywiseAnalyticAt.P (integral_automorph_props)

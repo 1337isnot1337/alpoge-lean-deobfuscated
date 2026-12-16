@@ -52,7 +52,7 @@ theorem CanonicalHeights2.P.degree_le_of_bounded_shear (period_matrices_of_integ
   have hBase := s.emb.base
   have hSurjective : ∀ {h : ℕ} {Ω : Matrix (Fin h) (Fin h) ℂ}, CellAssignment Ω → Function.Surjective (remaining_condition Ω) := fun q => q.exists_differential_equiv_rat.elim fun E e => e ▸ E.surjective
   have hThetaProp : ∀ {h : ℕ} {Ω : Matrix (Fin h) (Fin h) ℂ} {N : Matrix (Fin h) (Fin A.dim) ℂ} {ϑ : (Fin A.dim → ℂ) → LayeredIndex (Fin h) 4 → ℂ}, CellAssignment Ω →
-      (∀ z b, remaining_condition Ω b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • mul_vec_eq_of_cm_fixed_torsion 4 Ω b) → ∀ z, ϑ z ≠ 0 := fun q v z => by
+      (∀ z b, remaining_condition Ω b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • scaledTranslatedThetaChar 4 Ω b) → ∀ z, ϑ z ≠ 0 := fun q v z => by
     obtain ⟨b, r⟩ := hSurjective q _
     obtain ⟨κ, k, t⟩ := v z b r
     rw [t]

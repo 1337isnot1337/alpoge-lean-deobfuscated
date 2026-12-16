@@ -52,22 +52,22 @@ theorem scalar_entry_restricts (T : StructuralData B Z W V X) (y : V → P) (y�
   simp [scalarFamily, StructuralData.trivialGrading, StructuralData.weightedContraction, prod_ite_zero, ← funext_iff]
 
 open Classical in
-def int_matrix_ext_of_mod_mul_vec (i : (B → Z) × (B → W) × ∀ v, X v) (c : ℚ) : StructuralData B Z W V X :=
+def singleEntry (i : (B → Z) × (B → W) × ∀ v, X v) (c : ℚ) : StructuralData B Z W V X :=
   fun z w x => if (z, w, x) = i then c else 0
 
-theorem eq_sum_single_entries (T : StructuralData B Z W V X) : T = ∑ i, int_matrix_ext_of_mod_mul_vec i (T i.1 i.2.1 i.2.2) := by
+theorem eq_sum_single_entries (T : StructuralData B Z W V X) : T = ∑ i, singleEntry i (T i.1 i.2.1 i.2.2) := by
   funext z w x
-  simp [int_matrix_ext_of_mod_mul_vec, Finset.sum_apply]
+  simp [singleEntry, Finset.sum_apply]
 
 theorem single_entry_restricts_scalar (i : (B → Z) × (B → W) × ∀ v, X v) (c : ℚ) (y : V → P) (y₀ : Empty → P) :
-    LocallyRestricts (int_matrix_ext_of_mod_mul_vec i c) y (scalarFamily B c) y₀ := by
+    LocallyRestricts (singleEntry i c) y (scalarFamily B c) y₀ := by
   classical
   refine Or.inr ⟨fun b _ => i.1 b, fun _ _ _ => (), fun b _ a => if a = i.2.1 b then 1 else 0,
     fun a _ => ∏ v, if a v = i.2.2 v then 1 else 0,
     Loc.abelianProd univ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' _ _ ha _ => by simp only [ha v rfl], ?_⟩
   funext z w x
   obtain ⟨z₀, w₀, x₀⟩ := i
-  simp only [int_matrix_ext_of_mod_mul_vec, applyGradedKernel, applyKernel, weightedGradeMap, scalarFamily, StructuralData.trivialGrading, Fintype.sum_unique,
+  simp only [singleEntry, applyGradedKernel, applyKernel, weightedGradeMap, scalarFamily, StructuralData.trivialGrading, Fintype.sum_unique,
     prod_ite_zero, prod_const_one,
     mem_univ, forall_const, Prod.mk.injEq]
   simp only [← funext_iff]

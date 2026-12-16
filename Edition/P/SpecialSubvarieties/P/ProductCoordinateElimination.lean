@@ -15,7 +15,7 @@ namespace ShimuraComponentBounds.Bridge
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.RelationInput
 open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated coordForm IsOptimalAt)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open ZilberPink3 (RelationInput RankPresentation StepFiber)
 open ZilberPink3.P (logHeight2 degree_height_of_input input_of_height_bound ratio_heights_le_two_mul logHeight_eq_number_field)
 open GrowthBounds (E Le le_E_one_of_Le)
@@ -26,7 +26,7 @@ open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPo
 
 theorem eliminate_product_coordinates {μ κ κ' : Type} [Fintype μ] [Fintype κ] [Fintype κ'] {m R : ℕ} {𝒢 : Set (MvPolynomial (μ ⊕ κ × κ') ℤ)} (h : RankPresentation R 𝒢)
     (c : κ') (e : μ ⊕ κ' × κ' ≃ Fin m) : ∃ 𝒢' : Set (MvPolynomial (Fin m ⊕ κ) ℤ), RankPresentation (2 * R) 𝒢' ∧
-      ∀ (a : μ → ℂ) (x : κ → ℂ) (y : κ' → ℂ), y c ≠ 0 → ((∀ G ∈ 𝒢', aeval (Sum.elim (Sum.elim a (mem_roots_map_of_eval_eq_zero y) ∘ e.symm) x) G = 0) ↔
+      ∀ (a : μ → ℂ) (x : κ → ℂ) (y : κ' → ℂ), y c ≠ 0 → ((∀ G ∈ 𝒢', aeval (Sum.elim (Sum.elim a (coordinateRatio y) ∘ e.symm) x) G = 0) ↔
         ∀ G ∈ 𝒢, aeval (Sum.elim a fun i => x i.1 * y i.2) G = 0) := by
   let s : μ ⊕ κ × κ' → MvPolynomial (Fin m ⊕ κ) ℤ :=
     Sum.elim (fun i => .X (.inl (e (.inl i)))) fun i => .X (.inr i.1) * .X (.inl (e (.inr (i.2, c))))
@@ -49,7 +49,7 @@ theorem eliminate_product_coordinates {μ κ κ' : Type} [Fintype μ] [Fintype �
   · obtain ⟨-, k, q⟩ := h G m
     rw [aeval_bind₁, ← ZilberPink3.P.weighted_zero_iff_proportional a q ⟨(y c)⁻¹, inv_ne_zero n, rfl⟩]
     refine iff_of_eq (congrArg (fun z => aeval z G = 0) (funext ?_))
-    rintro (i | i) <;> simp [s, mem_roots_map_of_eval_eq_zero, div_eq_inv_mul, mul_left_comm]
+    rintro (i | i) <;> simp [s, coordinateRatio, div_eq_inv_mul, mul_left_comm]
 
 theorem height_sum_elim {μ κ : Type} [Fintype μ] [Fintype κ] {m : ℕ} (e : μ ⊕ κ ≃ Fin m) {k : ComplexSubfield} [NumberField k] (a : μ → k) (b : κ → k) :
     ht (Sum.elim a b ∘ e.symm) = ht a + ht b := by
@@ -133,7 +133,7 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
       let e := Fintype.equivFin (Fin μ ⊕ Fin ((S.C i.B.D).r M) × Fin ((S.C i.B.D).r M))
       obtain ⟨𝒢', g1, g2⟩ := eliminate_product_coordinates pr c e
       have hFiberEq : (StepFiber (MixedShimura2.siegelBlockMatrices g i.r) i.𝒟.θ 𝒢' fun j => ((Sum.elim α' ω ∘ e.symm) j : ℂ)) = {T | (T, x.2) ∈ StepFiber f.toFamily2.X f.toFamily2.θ 𝒢 α} := by
-        rw [show (fun j => ((Sum.elim α' ω ∘ e.symm) j : ℂ)) = Sum.elim α (mem_roots_map_of_eval_eq_zero ((S.C i.B.D).θ M x.2)) ∘ e.symm from funext fun j => by
+        rw [show (fun j => ((Sum.elim α' ω ∘ e.symm) j : ℂ)) = Sum.elim α (coordinateRatio ((S.C i.B.D).θ M x.2)) ∘ e.symm from funext fun j => by
           rw [Function.comp_apply, Function.comp_apply]
           rcases e.symm j with o | o
           exacts [e1 o, e2 o]]

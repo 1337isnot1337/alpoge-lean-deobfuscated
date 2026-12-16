@@ -22,7 +22,7 @@ def leftKer (D : Datum2) {κ : Type} [Fintype κ] (M w : ℕ) (s : Vec2 D.n ℝ 
 def signMatrix {κ κ' : Type} (a : κ → ℂ) (b c : κ' → ℂ) (i : κ × κ' × κ') : ℂ := a i.1 * (b i.2.1 * c i.2.2)
 def CompactProjectiveRealization : Prop := ∀ (D : Datum2) M w (κ : Type) [Fintype κ] (s : Vec2 D.n ℝ → κ → ℂ), 0 < M → 3 ∣ M → 0 < w → leftKer D M w s →
   (∀ y ∈ D.X, s y ≠ 0) ∧ (∃ L : Matrix (Fin (domainComplexDimension D + 1)) κ ℂ, IsNondegenerate2 D.X fun y => L *ᵥ s y) ∧ ∀ (a p : κ → ℂ) (ε : ℝ), ∀ K ⊆ D.X, IsCompact K →
-    (∀ x ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, ‖a ⬝ᵥ s x‖ ≤ ε * ‖s x‖) → InZariskiClosure D.X s p → ε * ‖p‖ < ‖a ⬝ᵥ p‖ → ∃ x ∈ K, NonzeroScalarProportional (s x) p
+    (∀ x ∈ D.X \ orbitSet (D.level2 M) K, ‖a ⬝ᵥ s x‖ ≤ ε * ‖s x‖) → InZariskiClosure D.X s p → ε * ‖p‖ < ‖a ⬝ᵥ p‖ → ∃ x ∈ K, NonzeroScalarProportional (s x) p
 def CompactRealizationReduction : Prop := ThetaBaseExistence → hLtMulDivSucc.PrimeZeroLocusOpenDense → hLtMulDivSucc.ModelChartReductionBridge → hDivMulLe.LinearProjectiveEmbedding → CompactProjectiveRealization
 def HeightDominationExtension : Prop := ∀ (D : Datum2) k (κ : Type) [Fintype κ] (u : Vec2 D.n ℝ → κ → ℂ), Db D k u → (∀ y ∈ D.X, u y ≠ 0) ∧
   ∀ Γ Y j f, GradingRep D Γ Y → coefficientSpace D Γ 1 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j

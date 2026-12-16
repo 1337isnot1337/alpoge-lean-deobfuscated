@@ -18,20 +18,20 @@ variable {A : LocalExpansionData} {k : ℕ}
 open Classical in
 def symmetricTowerExcess (E : A.B.IntegralSupportData k) (π : A.pairConsistencyIndicator) : ℝ :=
   if h : ∃ E' : LocalModels.Data2 (A.A₀.res π.1).M k, E.IsReduction π E' then
-    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (h.choose.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1)))
+    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (h.choose.sectionSubmodule (j + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (j + 1)))
   else 0
 
-def torsion_of_smooth_case (E : A.B.IntegralSupportData k) (P : Nat.Primes) (j : ℕ) : ℝ :=
+def localDefect (E : A.B.IntegralSupportData k) (P : Nat.Primes) (j : ℕ) : ℝ :=
   (A.B.localMapDefect P (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R (j + 1)))
     ((⊤ : A.M.Sub (Fin (j + 1))).blockSum (SupportReduction.lam E.z E.R))).toReal
 
-def torsionSum (E : A.B.IntegralSupportData k) (P : Nat.Primes) : ℝ := ∑ j ∈ Finset.range (2 * E.degree2), torsion_of_smooth_case E P j
+def torsionSum (E : A.B.IntegralSupportData k) (P : Nat.Primes) : ℝ := ∑ j ∈ Finset.range (2 * E.degree2), localDefect E P j
 
-theorem tower_section_generated (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
+theorem tower_section_generated (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSubmodule e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem tower_excess_eq_sum (E : A.B.IntegralSupportData k) {π : A.pairConsistencyIndicator} (h : ∃ E' : LocalModels.Data2 (A.A₀.res π.1).M k, E.IsReduction π E') :
-    symmetricTowerExcess E π = ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (h.choose.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
+    symmetricTowerExcess E π = ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (h.choose.sectionSubmodule (j + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (j + 1))) := by
   rw [symmetricTowerExcess, dif_pos h]
 
 theorem symmetricTowerExcess_nonneg (length : Lengths.SectionDimensionDefectBound) (E : A.B.IntegralSupportData k) (π : A.pairConsistencyIndicator) : 0 ≤ symmetricTowerExcess E π := by
@@ -65,7 +65,7 @@ theorem sum_tower_excess_le_dim_mul (length : Lengths.SectionDimensionDefectBoun
     simp only [E', dif_pos h]
     exact h.choose_spec
   have hSumEq38 : ∀ τ ∈ t, symmetricTowerExcess E ⟨P, τ⟩ =
-      ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 ((E' τ).product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := fun τ hτ => by
+      ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 ((E' τ).sectionSubmodule (j + 1)) - FiniteRankModel.size2 (E.sectionSubmodule (j + 1))) := fun τ hτ => by
     have h := (Finset.mem_filter.1 hτ).2
     rw [tower_excess_eq_sum E h]
     simp only [E', dif_pos h]
@@ -77,16 +77,16 @@ theorem weighted_residue_sum_le (indicatorWeight : Lengths.SectionDegreeWithDefe
       2 * E.degree2 * (∑ v, A.D (E.z v) + 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) := by
   rcases Nat.eq_zero_or_pos E.degree2 with h0 | hpos
   · simp [torsionSum, h0]
-  have hSumEq38 : ∀ j ∈ Finset.range (2 * E.degree2), ∑ P ∈ t, Real.log (P : ℕ) * torsion_of_smooth_case E P j ≤
+  have hSumEq38 : ∀ j ∈ Finset.range (2 * E.degree2), ∑ P ∈ t, Real.log (P : ℕ) * localDefect E P j ≤
       ∑ v, A.D (E.z v) + 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) := fun j hj => by
     have hj' : j + 1 ≤ 2 * E.degree2 + 1 := by have := Finset.mem_range.1 hj; omega
     have low := indicatorWeight A E (j + 1) t hpos hj'
     have top := A.dg.nonpos _ (tower_section_generated E (j + 1))
     simp only [Finset.sum_neg_distrib] at low
-    unfold torsion_of_smooth_case
+    unfold localDefect
     linarith
   calc ∑ P ∈ t, torsionSum E P * Real.log (P : ℕ)
-      = ∑ j ∈ Finset.range (2 * E.degree2), ∑ P ∈ t, Real.log (P : ℕ) * torsion_of_smooth_case E P j := by
+      = ∑ j ∈ Finset.range (2 * E.degree2), ∑ P ∈ t, Real.log (P : ℕ) * localDefect E P j := by
         simp only [torsionSum, Finset.sum_mul]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_comm _ _

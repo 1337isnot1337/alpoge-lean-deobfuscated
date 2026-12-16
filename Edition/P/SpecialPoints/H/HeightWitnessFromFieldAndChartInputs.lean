@@ -12,7 +12,7 @@ namespace PureShimuraBounds2.heightSubmodule.CoordPolynomial
 open Matrix Complex MvPolynomial PureShimura2 PureShimura2.Datum2 HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H
 open PureShimura2.heightSubmodule hiding flagWeightsSatisfy
 open PureShimura2.heightSubmodule.P
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring SL WronskianGaloisEquivariance WronskianNonvanishing sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2 sameValueAt_of_dvd)
+open PureShimura2.LinearGroup (chartJetDet SL WronskianGaloisEquivariance WronskianNonvanishing sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2 sameValueAt_of_dvd)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem ringEquiv_eval)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open scoped IntermediateField
@@ -36,7 +36,7 @@ theorem assemble_height_witness_bound (kf : PureShimuraBounds2.heightSubmodule.b
       · exact (mul_eq_left₀ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence a) b).1)).1 this.symm
       · exact (mul_eq_left₀ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence a) b).1)).1 this
     obtain ⟨i₀, h0⟩ : ∃ i, exceptionRateNNReal C i D.y₀ ≠ 0 := Function.ne_iff.1 (B.model.ne _ base_point_mem_domain)
-    obtain ⟨I, hI⟩ : ∃ I, PureShimura2.LinearGroup.local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) D.y₀ ≠ 0 := (wz D 3 _ _ _ three_pos dvd_rfl B c _ base_point_mem_domain).2
+    obtain ⟨I, hI⟩ : ∃ I, PureShimura2.LinearGroup.chartJetDet c (exceptionRateNNReal C ∘ I) D.y₀ ≠ 0 := (wz D 3 _ _ _ three_pos dvd_rfl B c _ base_point_mem_domain).2
     have cs : ∀ i, ∃ a, ∀ x ∈ D.X, exceptionRateNNReal C i₀ x ^ d * exceptionRateNNReal C i x = a := fun i => by
       have f := homogeneous_mul (automorphic_pow (automorphic_of_tuple_coord w i₀) d) (automorphic_of_tuple_coord w i)
       obtain ⟨P, a, b⟩ := (w.2 0 _).1 ⟨f.1, fun γ a x b => (f.2 γ a x b).trans (by
@@ -61,7 +61,7 @@ theorem assemble_height_witness_bound (kf : PureShimuraBounds2.heightSubmodule.b
   have := LinearGroup.limMatrix_eq_of_congr (v := fun _ => 1) fun N p => LinearGroup.congr_one_mul_comm (hInvRelation N p)
   rw [LinearGroup.limMatrix_mul, LinearGroup.limMatrix_const_one] at this
   obtain rfl : β = β' := LinearGroup.injective_restrict (by
-    rw [← mul_one (LinearGroup.mul_le_shifted_ack_pow β), ← this, ← mul_assoc, ← (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l, (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l', mul_assoc, this, mul_one])
+    rw [← mul_one (LinearGroup.ratMatrixToAlgebra β), ← this, ← mul_assoc, ← (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l, (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l', mul_assoc, this, mul_one])
   obtain ⟨M, p, U⟩ := U 3 three_pos
   obtain ⟨s, s0, t, -⟩ := H σ u α β M e a b p (fun y y' r => (U y y' r).imp fun _ => And.left) x x' ⟨u, m, congr_refl2⟩
   rw [hPowEqBasePow, hPowEqBasePow, ← div_div, ← div_div, map_div₀]

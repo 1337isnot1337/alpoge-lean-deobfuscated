@@ -47,9 +47,9 @@ private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (
 
 private theorem order_weight_pairing_eq_sum_min [Fintype σ] [DecidableEq σ] {A : LocalExpansionData} (S : IntervalDimensionModel A n) {o o' : σ → ℕ}
     (ho : ∀ α, o α ≤ n) (ho' : ∀ α, o' α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o' q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o' q : ℝ)) =
       (∑ α, min (o α) (o' α) : ℕ) * S.κ := by
-  simp only [product_le_sections, Fintype.sum_prod_type]
+  simp only [blockMinGramForm, Fintype.sum_prod_type]
   rw [Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun α _ => ?_
   have inner : ∀ i : Fin n, ∑ β, ∑ j : Fin n,

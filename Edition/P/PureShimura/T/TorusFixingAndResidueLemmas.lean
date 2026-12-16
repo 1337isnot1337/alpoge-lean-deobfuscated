@@ -13,24 +13,24 @@ namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel LatticeModel.K LatticeModel.A Complex IsLocalRing
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt IsBoundedIsogeny)
+open normProduct (ratMatrixToComplex translateWitt IsBoundedIsogeny)
 variable {D : Datum2} {l p : ℕ} {𝔱 T : RationalSubspace D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} {k : Fin D.n} {θ : SquareMatrix D.n ℚ}
 
-theorem toVec_translate_eq_mulVec (x) : permutationTags (normProduct.translateWitt θ x) = criterion_of_coordinate_denominators θ *ᵥ permutationTags x := funext fun i => by simp [criterion_of_coordinate_denominators, normProduct.translateWitt, permutationTags, mulVec, dotProduct]
+theorem toVec_translate_eq_mulVec (x) : permutationTags (normProduct.translateWitt θ x) = ratMatrixToComplex θ *ᵥ permutationTags x := funext fun i => by simp [ratMatrixToComplex, normProduct.translateWitt, permutationTags, mulVec, dotProduct]
 theorem torus_fixes_cartan {u x} (h : x ∈ zeroWeightSpace H) : torusElement2 H u *ᵥ x = x := funext fun i => by
   by_cases e : H.wt i = 0
   · simp [torusElement2, mulVec_diagonal, e, SecondAuxIndex.selectCoordinateBlock_zero]
   · simp [torusElement2, mulVec_diagonal, h i e]
-theorem ratCast_matrix_injective {n} : Function.Injective (criterion_of_coordinate_denominators (n := n)) := Matrix.map_injective Rat.cast_injective
+theorem ratCast_matrix_injective {n} : Function.Injective (ratMatrixToComplex (n := n)) := Matrix.map_injective Rat.cast_injective
 theorem select_block_prod_pow {R ι : Type} [CommRing R] (s : Finset ι) (ζ : ι → Rˣ) (ν : ι → Fin l → ℤ) (w) :
     selectCoordinateBlock (fun k => ∏ o ∈ s, ζ o ^ ν o k) w = ∏ o ∈ s, ζ o ^ (w ⬝ᵥ ν o) := by
   simp only [selectCoordinateBlock, ← Finset.prod_zpow]
   exact Finset.prod_comm.trans (Finset.prod_congr rfl fun o _ => SecondAuxIndex.selectCoordinateBlock_zpow (ν o) w (ζ o))
 theorem termModel.exceptionRateNNReal {s op m ν h u weight17} (d : termModel D 𝔱 H P) (r : CommutingSl2Family H s op m ν h) (hbMem : ∀ a, (∃ o ∈ s, a = o ∨ a = op o) ↔ ∃ σ, UniformPowerComparison P σ a k)
     (f : H.wt k ≠ 0) (hT : degreeBlock T = Submodule.span ℂ {v | ∃ o ∈ s, v = P *ᵥ h o ∨ v = P *ᵥ basisVec3 o ∨ v = P *ᵥ basisVec3 (op o)})
-    (a : criterion_of_coordinate_denominators θ * P = P * torusElement2 H u) (z : ∀ a σ, UniformPowerComparison P σ a k → H.wt a ⬝ᵥ weight17 = 0)
+    (a : ratMatrixToComplex θ * P = P * torusElement2 H u) (z : ∀ a σ, UniformPowerComparison P σ a k → H.wt a ⬝ᵥ weight17 = 0)
     (b : ∀ w, (∀ (σ : IsIntegralAutomorph) V, IsWeightVector H H (P⁻¹ * P.map σ) V → (w ᵥ* V) ⬝ᵥ weight17 = 0) → selectCoordinateBlock u w = 1) :
-    selectCoordinateBlock u (H.wt k) = 1 ∧ (∀ g ∈ U H ⊤ {v | ∃ a σ, UniformPowerComparison P σ a k ∧ H.wt a = v}, Commute (torusElement2 H u) g) ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs T D.y₀, normProduct.translateWitt θ x = x) ∧
+    selectCoordinateBlock u (H.wt k) = 1 ∧ (∀ g ∈ U H ⊤ {v | ∃ a σ, UniformPowerComparison P σ a k ∧ H.wt a = v}, Commute (torusElement2 H u) g) ∧ (∀ x ∈ D.subspaceSlice T D.y₀, normProduct.translateWitt θ x = x) ∧
       ∀ r M α, normProduct.IsAdmissibleIsogeny D r M T α → Commute α θ := by
   have hOrthogonal : ∀ (σ : IsIntegralAutomorph) V, IsWeightVector H H (P⁻¹ * P.map σ) V → ∀ a τ, UniformPowerComparison P τ a k → H.wt a ⬝ᵥ V *ᵥ weight17 = 0 := fun σ V w a τ e => by
     obtain ⟨j, c⟩ := (d.sj σ).row a
@@ -40,24 +40,24 @@ theorem termModel.exceptionRateNNReal {s op m ν h u weight17} (d : termModel D 
     hT ▸ Submodule.span_le.2 (by
       rintro _ ⟨o, u, rfl | rfl | rfl⟩
       exacts [c _ (r.co o).1, e _ ((hbMem _).1 ⟨o, u, .inl rfl⟩), e _ ((hbMem _).1 ⟨o, u, .inr rfl⟩)])
-  have fx : ∀ x ∈ zeroWeightSpace H, criterion_of_coordinate_denominators θ *ᵥ P *ᵥ x = P *ᵥ x := fun x c => by rw [mulVec_mulVec, a, ← mulVec_mulVec, torus_fixes_cartan c]
+  have fx : ∀ x ∈ zeroWeightSpace H, ratMatrixToComplex θ *ᵥ P *ᵥ x = P *ᵥ x := fun x c => by rw [mulVec_mulVec, a, ← mulVec_mulVec, torus_fixes_cartan c]
   refine ⟨hValuationOne k ⟨_, d.comparison_diag_of_fixed (σ := .refl ℂ) rfl⟩, fun g => SecondAuxIndex.unipotent_induction (Commute.one_right _) (fun i _ ⟨c, τ, e, v⟩ x _ => ?_) fun _ _ => Commute.mul_right,
     fun x c => ofReal_injective2 ?_, fun _ _ α ⟨⟨j, hk⟩, _, _, c⟩ => ratCast_matrix_injective ?_⟩
   · exact (SecondAuxIndex.torus_mul_root_elt u i x).trans (by rw [← v, hValuationOne c ⟨τ, e⟩, Units.val_one, one_mul])
-  · have := sp (LinearMap.eqLocus (criterion_of_coordinate_denominators θ).mulVecLin LinearMap.id) fx (fun a' e => show criterion_of_coordinate_denominators θ *ᵥ _ = P *ᵥ _ by
+  · have := sp (LinearMap.eqLocus (ratMatrixToComplex θ).mulVecLin LinearMap.id) fx (fun a' e => show ratMatrixToComplex θ *ᵥ _ = P *ᵥ _ by
       rw [mulVec_mulVec, a, ← mulVec_mulVec, torusElement2, SecondAuxIndex.diagonal_mulVec_single2, hValuationOne a' e, Units.val_one, one_smul]) (M.mem_degreeBlock c.2)
     have t := fx _ (d.inv_mulVec_mem_zeroWeight (M.mem_degreeBlock d.hundred_le_lam.1.2.2))
     rw [d.mulVec_inv_mulVec] at t
     rw [show permutationTags (x - D.y₀) = permutationTags x - permutationTags D.y₀ from funext fun i => ofReal_sub _ _] at this
     rw [toVec_translate_eq_mulVec, ← sub_left_inj (a := permutationTags D.y₀)]
-    exact (by rw [mulVec_sub, t] : _ = criterion_of_coordinate_denominators θ *ᵥ (permutationTags x - permutationTags D.y₀)).trans this
-  · have k : P⁻¹ * (criterion_of_coordinate_denominators α * P) * torusElement2 H u = torusElement2 H u * (P⁻¹ * (criterion_of_coordinate_denominators α * P)) := mul_diagonal_comm_iff.2 fun i j e => by
+    exact (by rw [mulVec_sub, t] : _ = ratMatrixToComplex θ *ᵥ (permutationTags x - permutationTags D.y₀)).trans this
+  · have k : P⁻¹ * (ratMatrixToComplex α * P) * torusElement2 H u = torusElement2 H u * (P⁻¹ * (ratMatrixToComplex α * P)) := mul_diagonal_comm_iff.2 fun i j e => by
       rw [← sub_add_cancel (H.wt i) (H.wt j), SecondAuxIndex.selectCoordinateBlock_add, b (H.wt i - H.wt j) fun σ V w => ?_, one_mul]
       obtain ⟨y, co⟩ := exists_coweight_vector d.σ (V *ᵥ weight17)
       have t := sp (LinearMap.ker (B D.L (P *ᵥ y))) (fun x c => show B D.L _ _ = 0 by rw [← d.rational_period_map, cartan_bracket_eq_zero d.σ co.1 c, mulVec_zero])
         fun a ⟨τ, e⟩ => show B D.L _ _ = 0 by rw [← d.rational_period_map, bracket_cartan_basis co.1, co.2, hOrthogonal σ V w a τ e, Int.cast_zero, zero_smul, mulVec_zero]
-      have t2 : criterion_of_coordinate_denominators α *ᵥ P *ᵥ y = P *ᵥ y := M.degreeBlock_le2 (𝔱 := LinearMap.eqLocus α.mulVecLin LinearMap.id)
-        (W := LinearMap.eqLocus (criterion_of_coordinate_denominators α).mulVecLin LinearMap.id) (fun t b =>
+      have t2 : ratMatrixToComplex α *ᵥ P *ᵥ y = P *ᵥ y := M.degreeBlock_le2 (𝔱 := LinearMap.eqLocus α.mulVecLin LinearMap.id)
+        (W := LinearMap.eqLocus (ratMatrixToComplex α).mulVecLin LinearMap.id) (fun t b =>
           funext fun i => ((Rat.castHom ℂ).map_mulVec α t i).symm.trans (congrArg _ (congrFun b i))) (mem_rationalSpan_iff_forall_functional.2 fun φ => c _ fun x v => by
             rw [ad_mul_vec_antisymm, ← M.comp_mulVec_map2, ← LT.ad_ratToComplex, ← bracket_apply, bracket_antisymm, show B D.L _ _ = 0 from t (M.complexify_mem_span v), neg_zero]
             exact funext fun _ => neg_eq_zero.2 (map_zero φ))
@@ -66,9 +66,9 @@ theorem termModel.exceptionRateNNReal {s op m ν h u weight17} (d : termModel D 
       have := mul_diagonal_comm_iff.1 hEval i j e
       rw [← dotProduct_mulVec, sub_dotProduct, sub_eq_zero]
       exact Int.cast_injective (((co.2 i).symm.trans this.symm).trans (co.2 j))
-    have e : criterion_of_coordinate_denominators θ = P * torusElement2 H u * P⁻¹ := by rw [← a, mul_assoc, d.r, mul_one]
+    have e : ratMatrixToComplex θ = P * torusElement2 H u * P⁻¹ := by rw [← a, mul_assoc, d.r, mul_one]
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, e]
-    linear_combination (norm := noncomm_ring) P * k * P⁻¹ - d.r * criterion_of_coordinate_denominators α * P * torusElement2 H u * P⁻¹ + P * torusElement2 H u * P⁻¹ * criterion_of_coordinate_denominators α * d.r
+    linear_combination (norm := noncomm_ring) P * k * P⁻¹ - d.r * ratMatrixToComplex α * P * torusElement2 H u * P⁻¹ + P * torusElement2 H u * P⁻¹ * ratMatrixToComplex α * d.r
 
 theorem int_cast_ne_zero_of_lt_prime {F : Type} [Field F] (h : p.Prime) (z : (p : F) = 0) {m : ℤ} (a : m ≠ 0) (b : m.natAbs < p) : (m : F) ≠ 0 := fun e => by
   obtain ⟨x, y, t⟩ := (Int.isCoprime_iff_gcd_eq_one.2 (Nat.coprime_of_lt_prime (Int.natAbs_ne_zero.2 a) b h) : IsCoprime (p : ℤ) m).map

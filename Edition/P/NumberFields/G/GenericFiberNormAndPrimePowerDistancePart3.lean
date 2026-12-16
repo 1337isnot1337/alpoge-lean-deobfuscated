@@ -18,7 +18,7 @@ namespace PrimePowerFiberComparison
 
 theorem centered_generic_fiber_norm_sq_eq_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : A.F × A.F} (hp : E.IsAdapted p) :
     norm2 (E.eval2 p).center2 ^ 2 =
-      2 * ∑ e ∈ Finset.range (2 * E.degree2), FiniteRankModel.size2 (E.product_le_sections (e + 1)) -
+      2 * ∑ e ∈ Finset.range (2 * E.degree2), FiniteRankModel.size2 (E.sectionSubmodule (e + 1)) -
         (2 * E.degree2 + 1) * ∑ v, (E.z v).mean2 - E.degree2 * (E.degree2 + 1) * A.M.mass2 - (∑ v, (E.z v).mean2) ^ 2 := by
   have a := LocalModels.Data2.sum_dim_product_eq_norm_sq E.toData2 hp.1
   have b := LocalModels.Data2.supportFiltration_degree_eq_sum E.toData2 hp.1

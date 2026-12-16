@@ -19,7 +19,7 @@ open W (reindexRat realSquareMatrix)
 open Transfer4 (Lower2)
 variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} (κ : LiftedCellData τ c₁ C C' q₁)
 set_option maxHeartbeats 800000 in
-theorem modelTransitionBounds_holds [PureShimuraBounds2.T.Sc] (haStep : PureShimura2.hEAux7.T.ua_mem_univ) (hbStep : PureShimura2.hEAux7.T.BoundedSubdatumReduction) (sc : PureShimura2.hEAux7.T.FrobeniusProjectiveFiltration) (hFiltrationAux3 : PureShimura2.hEAux7.T.ThetaAnalyticContinuation) (arithmetic_group_properties_hold : arithmeticGroupFacts) (ex : ResiduePowerLifting) (local_spec_transfer : cellCountingStatement) : PureShimura2.hEAux7.T.ModelTransitionBounds := by
+theorem modelTransitionBounds_holds [PureShimuraBounds2.T.Sc] (haStep : PureShimura2.hEAux7.T.BlockAnnihilationCriterion) (hbStep : PureShimura2.hEAux7.T.BoundedSubdatumReduction) (sc : PureShimura2.hEAux7.T.FrobeniusProjectiveFiltration) (hFiltrationAux3 : PureShimura2.hEAux7.T.ThetaAnalyticContinuation) (arithmetic_group_properties_hold : arithmeticGroupFacts) (ex : ResiduePowerLifting) (local_spec_transfer : cellCountingStatement) : PureShimura2.hEAux7.T.ModelTransitionBounds := by
   intro c c₁
   obtain ⟨a₁, haStep⟩ := haStep c c₁
   obtain ⟨a₂, hbStep⟩ := hbStep c c₁
@@ -63,7 +63,7 @@ theorem modelTransitionBounds_holds [PureShimuraBounds2.T.Sc] (haStep : PureShim
     obtain ⟨x, x1, hRepLocal⟩ := (r2 m).2 l
     simpa [hA, mul_assoc] using mul_mem (mul_mem (mul_mem (inv_mem hRepLocal) (conj_mem_level_subgroup κ.g l x1 (inv_mem ((hComp10 a l).2 o)))) hRepLocal)
       (show shiftedCoordEval l (std_properties γ) ∈ _ from Subgroup.mem_iInf.1 k.2 l)
-  have hAGood : ∀ a ∈ R', ∀ γ ∈ κ.g.Γ, κ.shift_invariant_of_le (q₁ ^ C' * P) (A a γ) := fun a m γ k => ⟨hAMemQ a m γ k, by positivity, fun l => ⟨fun o =>
+  have hAGood : ∀ a ∈ R', ∀ γ ∈ κ.g.Γ, κ.HasLocalCellControl (q₁ ^ C' * P) (A a γ) := fun a m γ k => ⟨hAMemQ a m γ k, by positivity, fun l => ⟨fun o =>
     isLinearApproach_mono2 (Ab a m γ k l) (by
       rw [Nat.cast_mul, Nat.cast_mul, norm_mul, norm_mul, mul_inv, mul_inv, mul_comm, norm2 l M0, Nat.cast_pow, norm_pow, norm2 l q0,
         inv_pow, inv_inv, inv_inv, ← pow_mul']

@@ -41,8 +41,8 @@ theorem continuous_hankelTraceDet {l : ℕ} [Fact l.Prime] {ι : Type} [Fintype 
   exact continuous_pi fun a => continuous_pi fun b => (continuous_pow (a.1 + b.1)).matrix_trace
 
 theorem ncard_spectrum_affine_eq {ι : Type} [Fintype ι] [DecidableEq ι] (C : Matrix ι ι ℂ) (a : ℂ)
-    (ha : a ≠ 0) : discriminant_ne_zero_of_adjoint (a • (C - 1)) = discriminant_ne_zero_of_adjoint C := by
-  unfold discriminant_ne_zero_of_adjoint
+    (ha : a ≠ 0) : spectrumCard (a • (C - 1)) = spectrumCard C := by
+  unfold spectrumCard
   have h1 : a • (C - 1) = (Units.mk0 a ha) • (C - algebraMap ℂ (Matrix ι ι ℂ) 1) := by
     rw [map_one, Units.smul_def, Units.val_mk0]
   rw [h1, spectrum.unit_smul_eq_smul, ← spectrum.sub_singleton_eq, Set.sub_singleton,
@@ -144,11 +144,11 @@ theorem trace_pow_eq_eigen_sum {ι : Type} [Fintype ι] [DecidableEq ι] (C : Ma
     exact trace_pow_restrict_genEigenspace f μ p _
 
 theorem card_spectrum_le_iff_hankel_vanish {ι : Type} [Fintype ι] [DecidableEq ι] (C : Matrix ι ι ℂ) (m : ℕ) :
-    discriminant_ne_zero_of_adjoint C ≤ m ↔ ∀ k, m < k → hankelTraceDet k C = 0 := by
+    spectrumCard C ≤ m ↔ ∀ k, m < k → hankelTraceDet k C = 0 := by
   classical
   obtain ⟨S, d, hS, hd, hSpec⟩ := trace_pow_eq_eigen_sum C
-  have hDimEq : discriminant_ne_zero_of_adjoint C = S.card := by
-    unfold discriminant_ne_zero_of_adjoint
+  have hDimEq : spectrumCard C = S.card := by
+    unfold spectrumCard
     rw [show spectrum ℂ C = (S : Set ℂ) from Set.ext fun μ => by simp [hS], Set.ncard_coe_finset]
   let e : Fin S.card ≃ S := S.equivFin.symm
   let v : Fin S.card → ℂ := fun i => ((e i : S) : ℂ)
@@ -226,7 +226,7 @@ theorem hankel_vanish_of_nat_coeffs {ι : Type} [Fintype ι] [DecidableEq ι] {r
 
 theorem hankel_vanish_log_sum {l : ℕ} [Fact l.Prime] {ι : Type} [Fintype ι] [DecidableEq ι]
     (j : ℚ_[l] →+* ℂ) (G : Submonoid (Matrix ι ι ℚ_[l])) (m : ℕ)
-    (hG : ∀ g ∈ G, discriminant_ne_zero_of_adjoint (g.map j) ≤ m)
+    (hG : ∀ g ∈ G, spectrumCard (g.map j) ≤ m)
     (L : List (Matrix ι ι ℚ_[l] × Matrix ι ι ℚ_[l])) (hL : ∀ p ∈ L, IsMatrixLogarithm p.1 p.2)
     (hFstMem2 : ∀ p ∈ L, p.1 ∈ G) : ∀ k, m < k → hankelTraceDet k (L.map Prod.snd).sum = 0 := by
   intro k hk

@@ -259,7 +259,7 @@ theorem integrality_over_finitely_generated : IntegralRelationsAssembly := by
   have hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ≠ 0 := by
     simp only [commonDenominator4, map_mul, map_prod, ← he]
     exact mul_ne_zero (mul_ne_zero hreg.2.1 hB) (Finset.prod_ne_zero_iff.mpr fun l' _ => hA l')
-  have hScaleEq : ∀ I', 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s = aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') :=
+  have hScaleEq : ∀ I', 𝒮.logDerivMinor c' t ϑ I' * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s = aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') :=
     fun I' => minor_mul_denom_pow_eq_aeval 𝒮 coeffs11 t ϑ hP I'
   have hμ : aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) ≠ 0 := by
     rw [← hScaleEq I]
@@ -269,7 +269,7 @@ theorem integrality_over_finitely_generated : IntegralRelationsAssembly := by
     exact mul_ne_zero hP hμ
   have hvEq : v l = aeval (trivialAbelianVariety t ϑ) (integralityNumerators 𝒮 coeffs11 derivCoeffs4 I l none) / aeval (trivialAbelianVariety t ϑ) (integralityDenominator 𝒮 coeffs11 I) :=
     eq_div_of_mul_eq hd (eliminated_log_deriv_eq_aeval 𝒮 coeffs11 t ϑ derivCoeffs4 hP I y hvAux l)
-  have hQuotEq3 : (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) =
+  have hQuotEq3 : (fun I' => 𝒮.logDerivMinor c' t ϑ I' / 𝒮.logDerivMinor c' t ϑ I) =
       fun I' => aeval (trivialAbelianVariety t ϑ) (integralityNumerators 𝒮 coeffs11 derivCoeffs4 I l (some I')) / aeval (trivialAbelianVariety t ϑ) (integralityDenominator 𝒮 coeffs11 I) := by
     funext I'
     simp only [integralityNumerators, integralityDenominator, Option.elim, map_mul]

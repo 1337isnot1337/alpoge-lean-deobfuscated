@@ -66,15 +66,15 @@ end Graph
 variable {A : ArithmeticModel} (t : Matrix κ ι ℤ) {Λ : A.M.Sub κ}
 
 omit [DecidableEq ι] in
-theorem ker_graph_matrix_eq_graph (Λ : A.M.Sub κ) : nsmul_eq_zero_of_mem_kernel (binomialRowFactor t) (blockSum2 ⊤ Λ) = evalGraphClosure (intMatrixCast ℚ t) Λ := by
-  rw [ArithmeticModel.nsmul_eq_zero_of_mem_kernel, cast_graph_matrix]
+theorem ker_graph_matrix_eq_graph (Λ : A.M.Sub κ) : infKer (binomialRowFactor t) (blockSum2 ⊤ Λ) = evalGraphClosure (intMatrixCast ℚ t) Λ := by
+  rw [ArithmeticModel.infKer, cast_graph_matrix]
 
 theorem dim_comap_red_sub_le_localDefect (d : DegreeTheory A) (hΛ : A.Generated Λ) (P : Nat.Primes) :
     FiniteRankModel.size2 (M := (A.res P).M) ((A.red P Λ).comap2 (intMatrixCast _ t)) - FiniteRankModel.size2 (M := A.M) (Λ.comap2 (intMatrixCast ℚ t)) ≤
       A.localDefect P (binomialRowFactor t) (blockSum2 ⊤ Λ) := by
   set S : A.M.Sub (ι ⊕ κ) := blockSum2 ⊤ Λ with hS
   have hQ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (binomialRowFactor t)) S
-  rw [show S ⊓ comap2 (intMatrixCast ℚ (binomialRowFactor t)) ⊥ = nsmul_eq_zero_of_mem_kernel (binomialRowFactor t) S from rfl, hS, ker_graph_matrix_eq_graph, dim_graph_eq_dim_comap, ← hS] at hQ
+  rw [show S ⊓ comap2 (intMatrixCast ℚ (binomialRowFactor t)) ⊥ = infKer (binomialRowFactor t) S from rfl, hS, ker_graph_matrix_eq_graph, dim_graph_eq_dim_comap, ← hS] at hQ
   have hRedSEq : A.red P S = (⊤ : (A.res P).M.Sub ι).blockSum (A.red P Λ) := by
     rw [hS, blockSum2, A.red_add, ArithmeticModel.red_top]
   have hK := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast _ (binomialRowFactor t)) (A.red P S)
@@ -86,7 +86,7 @@ theorem dim_comap_red_sub_le_localDefect (d : DegreeTheory A) (hΛ : A.Generated
 
 variable (d : DegreeTheory A) (ν : LocalPointData A)
 
-theorem adjustedDegree_graph_le_comap (hΛ : A.Generated Λ) : d.adjustedDegree2 ν (nsmul_eq_zero_of_mem_kernel (binomialRowFactor t) (blockSum2 ⊤ Λ)) ≤
+theorem adjustedDegree_graph_le_comap (hΛ : A.Generated Λ) : d.adjustedDegree2 ν (infKer (binomialRowFactor t) (blockSum2 ⊤ Λ)) ≤
     d.adjustedDegree2 ν (Λ.comap2 (intMatrixCast ℚ t) : A.M.Sub ι) + sizeLogCost (Fintype.card ι + Fintype.card κ) := by
   have hG := ArithmeticModel.generated_inf_ker (binomialRowFactor t) (ArithmeticModel.generated_direct_sum ArithmeticModel.generated_top hΛ)
   set p := fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)
@@ -95,16 +95,16 @@ theorem adjustedDegree_graph_le_comap (hΛ : A.Generated Λ) : d.adjustedDegree2
   have hWitness := d.height_fst_le hG
   rw [← d.rationalVolume_intMatrixCast hG, hp] at h
   rw [ker_graph_matrix_eq_graph] at h hWitness ⊢
-  rw [ArithmeticModel.nsmul_eq_zero_of_mem_kernel, ArithmeticModel.commutant_bound_of_pow_sub, hp, graph_inf_ker_fst, map_fst_graph, d.adjustedDegree_bot] at h
+  rw [ArithmeticModel.infKer, ArithmeticModel.mapIntMatrix, hp, graph_inf_ker_fst, map_fst_graph, d.adjustedDegree_bot] at h
   simp only [Finset.sum_empty, add_zero, sub_zero] at h
   linarith
 
-def exponent_le_vanishing_bound (m n : ℕ) (N : ℝ) : ℝ := n * Real.log N + 3 * sizeLogCost (m + 2 * n)
+def comapLogCost (m n : ℕ) (N : ℝ) : ℝ := n * Real.log N + 3 * sizeLogCost (m + 2 * n)
 
 theorem adjustedDegree_comap_ge (hΛ : A.Generated Λ) {N : ℝ} (hN : 1 ≤ N) (ht : entriesBoundedBy (intMatrixCast ℚ t) N) (s : Finset Nat.Primes)
     (hs : Disjoint s ν.supp) :
-    d.adjustedDegree2 ν Λ - d.adjustedDegree2 ν (commutant_bound_of_pow_sub (binomialRowFactor t) (blockSum2 ⊤ Λ)) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (binomialRowFactor t) (blockSum2 ⊤ Λ) -
-      exponent_le_vanishing_bound (Fintype.card ι) (Fintype.card κ) N ≤ d.adjustedDegree2 ν (Λ.comap2 (intMatrixCast ℚ t) : A.M.Sub ι) := by
+    d.adjustedDegree2 ν Λ - d.adjustedDegree2 ν (mapIntMatrix (binomialRowFactor t) (blockSum2 ⊤ Λ)) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (binomialRowFactor t) (blockSum2 ⊤ Λ) -
+      comapLogCost (Fintype.card ι) (Fintype.card κ) N ≤ d.adjustedDegree2 ν (Λ.comap2 (intMatrixCast ℚ t) : A.M.Sub ι) := by
   have hS := ArithmeticModel.generated_direct_sum (ArithmeticModel.generated_top (ι := ι)) hΛ
   have h := d.adjustedDegree_add_defects_le_volume ν (binomialRowFactor t) hS s hs
   have hk := adjustedDegree_graph_le_comap t d ν hΛ
@@ -120,7 +120,7 @@ theorem adjustedDegree_comap_ge (hΛ : A.Generated Λ) {N : ℝ} (hN : 1 ≤ N) 
   have hm : sizeLogCost (Fintype.card ι + Fintype.card κ) ≤ sizeLogCost (Fintype.card ι + 2 * Fintype.card κ) :=
     sizeLogCost_mono (by omega)
   rw [d.adjustedDegree_blockSum ν ArithmeticModel.generated_top hΛ, d.adjustedDegree_top, zero_add] at h
-  unfold exponent_le_vanishing_bound
+  unfold comapLogCost
   linarith
 
 end SupportReduction

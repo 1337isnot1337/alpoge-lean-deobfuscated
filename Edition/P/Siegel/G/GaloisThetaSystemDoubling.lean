@@ -220,7 +220,7 @@ theorem exists_galoisTransport_add_sub {p q p' q' : ι → ℂ} {a b : ℂ} (hp 
     simp only [pow_two, ← ex_add, logDeriv2, mulVec_add, mulVec_sub, add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub]
     congr 1; ring
   linear_combination c * d * κ ^ 2 * this + ex (-(N * logDeriv2 Ω l p₁)) ^ 2 * ex (-(N * logDeriv2 Ω m q₁)) ^ 2 * hEstimate13
-def group_compatibility_of_lifts : AddSubgroup ((ι → ℂ) × (ι → ℂ)) where
+def galoisTransportAddSubgroup : AddSubgroup ((ι → ℂ) × (ι → ℂ)) where
   carrier := {p | IsRealValued p.1 ∧ IsRealValued p.2 ∧ ∃ c, GaloisTransportAt Ω σ Θ thetaTwo2 u (2 * N) p.1 p.2 c}
   zero_mem' := ⟨fun _ => rfl, fun _ => rfl, κ, S.v.pm (by omega)⟩
   add_mem' := fun ⟨a, b, _, h⟩ ⟨a', b', _, h'⟩ =>
@@ -228,14 +228,14 @@ def group_compatibility_of_lifts : AddSubgroup ((ι → ℂ) × (ι → ℂ)) wh
   neg_mem' := fun ⟨a, b, _, h⟩ => by
     obtain ⟨_, c, -, h, -⟩ := S.exists_galoisTransport_add_sub hN (fun _ => rfl) a (fun _ => rfl) b (S.v.pm (by omega)) h
     exact ⟨fun i => by simpa using a i, fun i => by simpa using b i, c, by simpa using h⟩
-theorem inv_smul_mem_of_dvd {n K : ℕ} (hK : 0 < K) (hd : N * n ∣ K) {y y' : ι → ℂ} (h : (y, y') ∈ S.group_compatibility_of_lifts hK) :
-    ((n : ℂ)⁻¹ • y, (n : ℂ)⁻¹ • y') ∈ S.group_compatibility_of_lifts hN := by
+theorem inv_smul_mem_of_dvd {n K : ℕ} (hK : 0 < K) (hd : N * n ∣ K) {y y' : ι → ℂ} (h : (y, y') ∈ S.galoisTransportAddSubgroup hK) :
+    ((n : ℂ)⁻¹ • y, (n : ℂ)⁻¹ • y') ∈ S.galoisTransportAddSubgroup hN := by
   obtain ⟨a, b, c, h⟩ := h
   obtain ⟨χ', J', D'⟩ := S.D'
   obtain ⟨e, rfl⟩ := hd
   have h0 : (n : ℂ) ≠ 0 := by rw [Nat.cast_ne_zero]; rintro rfl; simp at hK
   obtain ⟨w, d, r, s⟩ := S.exists_correspondence2 hK (a.isBetweenAt_of_affine n)
-  obtain ⟨-, r', d', s'⟩ := (S.group_compatibility_of_lifts hK).nsmul_mem (x := (_, w)) ⟨a.isBetweenAt_of_affine n, r, d, s⟩ n
+  obtain ⟨-, r', d', s'⟩ := (S.galoisTransportAddSubgroup hK).nsmul_mem (x := (_, w)) ⟨a.isBetweenAt_of_affine n, r, d, s⟩ n
   simp only [Prod.smul_mk, ← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ h0] at r' s'
   obtain ⟨v, hWitness, e1, -⟩ := S.exists_lattice_shift_of_bounded_entries hK a r' b s' h
   refine ⟨a.isBetweenAt_of_affine n, b.isBetweenAt_of_affine n, d * ex (-(N * logDeriv2 Ω ((e : ℂ) • v) w)), ?_⟩

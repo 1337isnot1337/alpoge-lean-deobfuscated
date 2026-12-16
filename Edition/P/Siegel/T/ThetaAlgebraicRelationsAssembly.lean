@@ -143,7 +143,7 @@ theorem algebraic_relation_property_holds : ThetaAlgebraicRelationProperty relat
   refine fun g => ⟨Nat.mul_pos (level_bound2 g).1 (level_bound2 (g + 1)).1, fun M hM hd => ?_⟩
   haveI : NeZero M := ⟨hM.ne'⟩
   obtain ⟨h1, -, h3, -⟩ := BoundedDifferenceChartEquations.allThetaRelationsBounded_of_uniform level_bound2 hM hd
-  have hθ : ∀ (s : ℂ) (τ : CoordinateFamily g) (c : LayeredIndex g M), s * bound_of_combined_polynomial_families M τ c * (logDeriv2 c)⁻¹ = s * thetaConstant M τ (selectCoordinateBlock c) :=
+  have hθ : ∀ (s : ℂ) (τ : CoordinateFamily g) (c : LayeredIndex g M), s * thetaConstantAtLevel M τ c * (logDeriv2 c)⁻¹ = s * thetaConstant M τ (selectCoordinateBlock c) :=
     fun s τ c => by have := blockVector_ne_zero c; rw [theta_eq_phase_mul_constant]; field_simp
   refine ⟨fun f => ?_, fun E f => ?_⟩
   · obtain ⟨P, p0, pb, evaluate2⟩ := h1 (selectCoordinateBlock (f none)) fun i => selectCoordinateBlock (f (some i))

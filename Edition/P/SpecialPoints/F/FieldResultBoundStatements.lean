@@ -28,7 +28,7 @@ variable (D : Datum2) (R b : ℕ)
 def boundedLocus : Set (Vec2 D.n ℝ) := {y ∈ D.X | ‖y‖ ≤ b}
 def bracket2 {E : Type} [Norm E] (y : E) : ℝ := (b * (1 + ‖y‖)) ^ b
 def HasBoundedDenominator2 (α : SquareMatrix D.n ℚ) : Prop := D.EquivariantBasisChanges D α ∧ ReducedFourVertexData b α
-def DefinableBasicSets : Prop := PointedDifferentialAlgebra b (· ∈ periodPoints2 D.L) ∧ PointedDifferentialAlgebra b (· ∈ D.X) ∧ PointedDifferentialAlgebra b (hasFamilySizeWithAdvice D) ∧ (PointedDifferentialAlgebra b fun p : Vec2 D.n ℂ × Vec2 D.n ℝ × Vec2 D.n ℝ => D.shift_invariant_of_le p.1 p.2.1 p.2.2) ∧
+def DefinableBasicSets : Prop := PointedDifferentialAlgebra b (· ∈ periodPoints2 D.L) ∧ PointedDifferentialAlgebra b (· ∈ D.X) ∧ PointedDifferentialAlgebra b (hasFamilySizeWithAdvice D) ∧ (PointedDifferentialAlgebra b fun p : Vec2 D.n ℂ × Vec2 D.n ℝ × Vec2 D.n ℝ => D.IsAdjointDomainShift p.1 p.2.1 p.2.2) ∧
   (PointedDifferentialAlgebra b fun p : Vec2 D.n ℝ × Vec2 D.n ℝ × Vec2 D.n ℂ => p.1 ∈ D.X ∧ p.2.1 ∈ D.X ∧ p.2.2 = D.co p.1 p.2.1) ∧
   (PointedDifferentialAlgebra b fun p : SquareMatrix D.n ℂ × Vec2 D.n ℝ × ℂ => p.2.1 ∈ D.X ∧ p.2.2 = D.idx5 p.1 p.2.1) ∧ PointedDifferentialAlgebra b fun p : Vec2 D.n ℝ × ℝ => p.1 ∈ D.X ∧ p.2 = blockMinGram D p.1
 def FiniteSameValueFiber : Prop := {z ∈ periodPoints2 D.L | N.exceptionRateNNReal D z = N.exceptionRateNNReal D D.y₀}.ncard ≤ b
@@ -59,12 +59,12 @@ structure smallCols (a : D.NilpotentConeData) : Prop where
   inducedMap : ∃ π : Fin 5 → SquareMatrix D.n ℚ, (∀ i, ReducedFourVertexData b (π i)) ∧ (∀ j, π 4 *ᵥ matrixCentralizer (a.N j) = matrixCentralizer (a.N j)) ∧ ∑ i, π i = 1 ∧
     (∀ i j, π i * π j = if i = j then π i else 0) ∧ ∀ s : ℚ, 0 < s → D.EquivariantBasisChanges D (∑ i : Fin 5, s ^ (2 - (i.val : ℤ)) • π i)
 structure natSmulCancels (a : D.NilpotentConeData) : Prop where
-  tr : ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -(1 / b : ℝ) ≤ (z j).im) → ∃ y, D.shift_invariant_of_le (a.coordVal z) x y ∧ ‖y‖ ≤ bracket2 b z ∧
+  tr : ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -(1 / b : ℝ) ≤ (z j).im) → ∃ y, D.IsAdjointDomainShift (a.coordVal z) x y ∧ ‖y‖ ≤ bracket2 b z ∧
     ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ≤ bracket2 b z ∧ 1 ≤ bracket2 b z * ‖D.idx5 (D.e2 (a.coordVal z)) x‖
-  ht : ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ b * (1 + ‖t‖) ∧ ‖t‖ ≤ b * (1 + ‖y‖)
+  ht : ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ b * (1 + ‖t‖) ∧ ‖t‖ ≤ b * (1 + ‖y‖)
   sys : ∀ y ∈ D.X, ∀ γ, IsAut2 D.L D.y₀ γ → act2 γ y ∈ a.set → ‖act2 γ y‖ ≤ b * (1 + ‖y‖)
   center2 : ∃ α, HasBoundedDenominator2 D b α ∧ ∀ y ∈ a.set, ‖modularAction D α y‖ ≤ b + ‖y‖ / R
-  sh : ∀ ν : Fin a.m → ℚ, (∀ j, flagWeightsSatisfy R (ν j)) → ∃ α, HasBoundedDenominator2 D b α ∧ ∀ z x y, D.shift_invariant_of_le (a.coordVal z) x y → D.shift_invariant_of_le (a.coordVal fun j => z j + ν j) x (modularAction D α y)
+  sh : ∀ ν : Fin a.m → ℚ, (∀ j, flagWeightsSatisfy R (ν j)) → ∃ α, HasBoundedDenominator2 D b α ∧ ∀ z x y, D.IsAdjointDomainShift (a.coordVal z) x y → D.IsAdjointDomainShift (a.coordVal fun j => z j + ν j) x (modularAction D α y)
 variable (D)
 def LevelPointsInCusps : Prop := ∀ y, LevelFunction D R y → ∃ a : D.NilpotentConeData, smallCols b a ∧ y ∈ a.set
 def LevelPointsNormBound : Prop := ∀ y, LevelFunction D R y → ∀ γ, IsAut2 D.L D.y₀ γ → ‖y‖ ≤ b * (1 + ‖act2 γ y‖)
@@ -74,7 +74,7 @@ def HomogeneousGrowthBound : Prop := ∀ k f (s : ℝ), D.IsAutomorphicForm 3 k 
 def AutomorphicTranslateBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ), D.IsAutomorphicForm 3 k f → ∀ x ∈ boundedLocus D R,
   (∀ α, HasBoundedDenominator2 D b α → ‖modularAction D α x - x‖ ≤ 1 / R → ‖f (modularAction D α x)‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y
 def CuspLowerBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ) (a : D.NilpotentConeData), smallCols R a → D.IsAutomorphicForm 3 k f → (∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 R y) → ∀ x ∈ a.K, s ≤ R * ‖f x‖ →
-  ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y →
+  ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y →
     ∃ α, HasBoundedDenominator2 D b α ∧ s * Real.exp (-(b * (1 + ‖y‖))) ≤ ‖f (modularAction D α y)‖
 variable {D} (C : D.ThetaFamilyData)
 abbrev productNorm : Vec2 D.n ℝ → ℝ := thetaMonomialSum D (C.θ 3) (C.𝒯 3)

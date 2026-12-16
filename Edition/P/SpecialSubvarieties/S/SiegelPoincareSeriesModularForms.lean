@@ -19,17 +19,17 @@ instance siegelMulAction (g : ℕ) : MulAction (SubFamily g) (siegelProof g) whe
   smul γ τ := ⟨act2 γ.1 τ.1, arithmeticAction_mem_of_terms γ τ.2⟩
   one_smul _ := Subtype.ext arithmeticAction_one_apply
   mul_smul a b τ := Subtype.ext (arithmeticAction_mul_apply a b τ.2)
-def height_properties_of_number_field_eq (τ σ : CoordinateFamily g) : ℂ := (-I • (τ - conjugateTauMatrix σ)).det
+def kernelDet (τ σ : CoordinateFamily g) : ℂ := (-I • (τ - conjugateTauMatrix σ)).det
 def siegelNormalizer (τ : CoordinateFamily g) : ℝ := √(2 ^ g * (τ.map im).det)
 def survives (τ : CoordinateFamily g) : MatrixFamily g ℂ := fromCols (periodGraphInclusion τ) (periodGraphInclusion (conjugateTauMatrix τ))
 theorem normalizer_pos {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : 0 < siegelNormalizer τ ∧ siegelNormalizer τ * siegelNormalizer τ = 2 ^ g * (τ.map im).det :=
   have p : 0 < 2 ^ g * (τ.map im).det := mul_pos (by positivity) h.2.det_pos
   ⟨Real.sqrt_pos.2 p, Real.mul_self_sqrt p.le⟩
-theorem kernelDet_self {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : height_properties_of_number_field_eq τ τ = (siegelNormalizer τ * siegelNormalizer τ : ℝ) := by
+theorem kernelDet_self {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : kernelDet τ τ = (siegelNormalizer τ * siegelNormalizer τ : ℝ) := by
   have e : -I • (τ - conjugateTauMatrix τ) = ofRealHom.mapMatrix ((2 : ℝ) • τ.map im) := by
     ext i j
     apply Complex.ext <;> simp [conjugateTauMatrix, two_mul]
-  rw [height_properties_of_number_field_eq, e, ← RingHom.map_det, det_smul, Fintype.card_fin, (normalizer_pos h).2]
+  rw [kernelDet, e, ← RingHom.map_det, det_smul, Fintype.card_fin, (normalizer_pos h).2]
   rfl
 theorem pair2 {a b : CoordinateFamily g} {s t : ℂ} {A B : MatrixFamily g ℂ} (ha : A * periodGraphInclusion a = s • periodGraphInclusion a) (hb : B * periodGraphInclusion b = t • periodGraphInclusion b)
     (hA : (J (Fin g) ℂ * A)ᵀ = J (Fin g) ℂ * A) (h : aᵀ = a) :
@@ -65,7 +65,7 @@ theorem hodge_eigen_relations {τ : CoordinateFamily g} (h : τ ∈ siegelProof 
   · rw [← transpose_neg, ← e3]
     exact congrArg toC (show (extendModuli τ)ᵀ = extendModuli τ from h1.1.eq)
 theorem kernel_det_norm_identity {τ σ : CoordinateFamily g} (h : τ ∈ siegelProof g) (h' : σ ∈ siegelProof g) :
-    ‖(survives σ).det‖ * |meanDet (extendModuli τ) (extendModuli σ)| * ‖(survives τ).det‖ = ‖height_properties_of_number_field_eq τ σ‖ * ‖height_properties_of_number_field_eq τ σ‖ := by
+    ‖(survives σ).det‖ * |meanDet (extendModuli τ) (extendModuli σ)| * ‖(survives τ).det‖ = ‖kernelDet τ σ‖ * ‖kernelDet τ σ‖ := by
   obtain ⟨a1, a2, a3, -⟩ := hodge_eigen_relations h
   obtain ⟨b1, b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := hodge_eigen_relations h'
   have s1 : σᵀ = σ := h'.1
@@ -91,7 +91,7 @@ theorem kernel_meanDet_bounds {τ σ : CoordinateFamily g} (h : τ ∈ siegelPro
     (meanDet (extendModuli τ) (extendModuli σ) ≤ 1 → extendModuli τ = extendModuli σ) ∧ (∀ v, v ⬝ᵥ extendModuli σ *ᵥ v ≤ 4 * meanDet (extendModuli τ) (extendModuli σ) ^ 2 * (v ⬝ᵥ extendModuli τ *ᵥ v)) ∧
     ∀ κ, 1 ≤ κ → (∀ v, v ⬝ᵥ extendModuli σ *ᵥ v ≤ κ * (v ⬝ᵥ extendModuli τ *ᵥ v)) → meanDet (extendModuli τ) (extendModuli σ) ≤ κ ^ Fintype.card (SymplecticIndex g) :=
   hInvol ((complex_structure_properties g).1 τ h).2.2.1 ((complex_structure_properties g).1 σ h').2.2.1 ((complex_structure_properties g).1 τ h).2.2.2.1 ((complex_structure_properties g).1 σ h').2.2.2.1
-abbrev siegelDistance (x y : siegelProof g) : ℝ := rho2 (fun x y : siegelProof g => height_properties_of_number_field_eq x.1 y.1) (fun x => siegelNormalizer x.1) x y
+abbrev siegelDistance (x y : siegelProof g) : ℝ := rho2 (fun x y : siegelProof g => kernelDet x.1 y.1) (fun x => siegelNormalizer x.1) x y
 theorem limitForm_sq_eq (x y : siegelProof g) : siegelDistance x y ^ 2 = meanDet (extendModuli x.1) (extendModuli y.1) ∧ 1 ≤ siegelDistance x y := by
   have f : ∀ τ ∈ siegelProof g, ‖(survives τ).det‖ = siegelNormalizer τ * siegelNormalizer τ := fun τ h => by
     have e := kernel_det_norm_identity h h
@@ -125,7 +125,7 @@ theorem surjective_and_quadratic_invariant (γ : SubFamily g) : Function.Surject
 def ImDetTransformLaw (g : ℕ) : Prop := ∀ γ : SubFamily g, ∀ τ ∈ siegelProof g,
   ‖(den γ.1 τ).det‖ ^ 2 * ((act2 γ.1 τ).map im).det = (τ.map im).det
 theorem nsmul_eq_zero_of_mem_kernel (hP : ImDetTransformLaw g) (Δ : Subgroup (SubFamily g)) :
-    SyzygyDegreeBound (fun x y : siegelProof g => height_properties_of_number_field_eq x.1 y.1) (fun (δ : Δ) x => (den δ.1.1 x.1).det) fun x => siegelNormalizer x.1 := by
+    SyzygyDegreeBound (fun x y : siegelProof g => kernelDet x.1 y.1) (fun (δ : Δ) x => (den δ.1.1 x.1).det) fun x => siegelNormalizer x.1 := by
   have pos : ∀ (x : siegelProof g) v, 0 ≤ v ⬝ᵥ extendModuli x.1 *ᵥ v := fun x v =>
     ((complex_structure_properties g).1 _ x.2).2.2.1.posSemidef.dotProduct_mulVec_nonneg v
   have cmp : ∀ (x y : siegelProof g) v, v ⬝ᵥ extendModuli y.1 *ᵥ v ≤ 4 * siegelDistance x y ^ 4 * (v ⬝ᵥ extendModuli x.1 *ᵥ v) ∧
@@ -203,8 +203,8 @@ theorem eventually_symmetrize_mem {c : Fin g → Fin g → ℂ} (h : hyPolar c �
   exact (mul_pos_iff_of_pos_left (inv_pos.2 n)).1 ((mul_pos_iff_of_pos_left (inv_pos.2 n)).1 this)
 def pm (γ : MatrixFamily g ℤ) (σ τ : CoordinateFamily g) : ℂ := (-I • ((γ.map (Int.cast : ℤ → ℂ)).toBlocks₁₁ * τ +
   (γ.map (Int.cast : ℤ → ℂ)).toBlocks₁₂ - conjugateTauMatrix σ * den γ τ)).det
-theorem pm_eq_kernel_mul_den (γ : SubFamily g) (σ : CoordinateFamily g) {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : pm γ.1 σ τ = height_properties_of_number_field_eq (act2 γ.1 τ) σ * (den γ.1 τ).det := by
-  rw [height_properties_of_number_field_eq, ← det_mul, Matrix.smul_mul, Matrix.sub_mul, act2,
+theorem pm_eq_kernel_mul_den (γ : SubFamily g) (σ : CoordinateFamily g) {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : pm γ.1 σ τ = kernelDet (act2 γ.1 τ) σ * (den γ.1 τ).det := by
+  rw [kernelDet, ← det_mul, Matrix.smul_mul, Matrix.sub_mul, act2,
     nonsing_inv_mul_cancel_right _ _ (((gram_bounds g).2.1 γ).2 τ h).1.isUnit, pm]
 theorem differentiable_pm_symmetrize (γ : MatrixFamily g ℤ) (σ : CoordinateFamily g) : Differentiable ℂ fun x => pm γ σ (hyPolar x) := by
   simp only [pm, den, det_apply', Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, Matrix.mul_apply, hyPolar, of_apply,
@@ -236,22 +236,22 @@ theorem IsSiegelModularForm.pow (h : IsSiegelModularForm Δ k f) (n : ℕ) : IsS
   | zero => simpa only [pow_zero, mul_zero] using IsSiegelModularForm.const 1
   | succ n ih => simpa only [pow_succ, Nat.mul_succ] using ih.mul h
 
-def poincareSeries (Δ : Subgroup (SubFamily g)) (k : ℕ) (σ τ : CoordinateFamily g) : ℂ := ∑' δ : Δ, (height_properties_of_number_field_eq (act2 δ.1.1 τ) σ * (den δ.1.1 τ).det)⁻¹ ^ k
+def poincareSeries (Δ : Subgroup (SubFamily g)) (k : ℕ) (σ τ : CoordinateFamily g) : ℂ := ∑' δ : Δ, (kernelDet (act2 δ.1.1 τ) σ * (den δ.1.1 τ).det)⁻¹ ^ k
 theorem continuous_volumeFactor : Continuous (siegelNormalizer (g := g)) :=
   Real.continuous_sqrt.comp (continuous_const.fun_mul (continuous_id.matrix_map continuous_im).matrix_det)
-theorem continuous_kernel (σ : CoordinateFamily g) : Continuous fun τ => height_properties_of_number_field_eq τ σ :=
+theorem continuous_kernel (σ : CoordinateFamily g) : Continuous fun τ => kernelDet τ σ :=
   Continuous.matrix_det (A := fun τ : CoordinateFamily g => -I • (τ - conjugateTauMatrix σ)) (by fun_prop)
 theorem holomorphic_poincareSeries {σ : CoordinateFamily g} (hσ : σ ∈ siegelProof g) (h0 : ∀ δ : Δ, ∀ τ ∈ siegelProof g, pm δ.1.1 σ τ ≠ 0)
-    (h : ∀ R : ℝ, ∃ u : Δ → ℝ, Summable u ∧ ∀ τ ∈ siegelProof g, ‖height_properties_of_number_field_eq τ σ‖ / (siegelNormalizer τ * siegelNormalizer σ) ≤ R → ∀ δ : Δ,
+    (h : ∀ R : ℝ, ∃ u : Δ → ℝ, Summable u ∧ ∀ τ ∈ siegelProof g, ‖kernelDet τ σ‖ / (siegelNormalizer τ * siegelNormalizer σ) ≤ R → ∀ δ : Δ,
       ‖(pm δ.1.1 σ τ)⁻¹ ^ k‖ * (siegelNormalizer τ * siegelNormalizer σ) ^ k ≤ u δ) : IsHolomorphicOnSiegel (poincareSeries Δ k σ) := fun c hc => by
   have c1 : hyPolar c ∈ siegelProof g := by
     rw [symmetrize_eq hc]
     exact hc
   have n1 : Continuous fun x : Fin g → Fin g → ℂ => siegelNormalizer (hyPolar x) * siegelNormalizer σ := (continuous_volumeFactor.comp' continuous_symmetrize).fun_mul continuous_const
   have hDenomPos := mul_pos (normalizer_pos c1).1 (normalizer_pos hσ).1
-  have hRatioTendsto : Tendsto (fun x => ‖height_properties_of_number_field_eq (hyPolar x) σ‖ / (siegelNormalizer (hyPolar x) * siegelNormalizer σ)) (𝓝 c) (𝓝 (‖height_properties_of_number_field_eq (hyPolar c) σ‖ / (siegelNormalizer (hyPolar c) * siegelNormalizer σ))) :=
+  have hRatioTendsto : Tendsto (fun x => ‖kernelDet (hyPolar x) σ‖ / (siegelNormalizer (hyPolar x) * siegelNormalizer σ)) (𝓝 c) (𝓝 (‖kernelDet (hyPolar c) σ‖ / (siegelNormalizer (hyPolar c) * siegelNormalizer σ))) :=
     (((continuous_kernel σ).comp' continuous_symmetrize).norm.tendsto c).div (n1.tendsto c) hDenomPos.ne'
-  obtain ⟨u, hu, h1⟩ := h (‖height_properties_of_number_field_eq (hyPolar c) σ‖ / (siegelNormalizer (hyPolar c) * siegelNormalizer σ) + 1)
+  obtain ⟨u, hu, h1⟩ := h (‖kernelDet (hyPolar c) σ‖ / (siegelNormalizer (hyPolar c) * siegelNormalizer σ) + 1)
   have d := differentiableAt_tsum_of_bound (fun (δ : Δ) x => (pm δ.1.1 σ (hyPolar x))⁻¹ ^ k) (hu.div_const ((siegelNormalizer (hyPolar c) * siegelNormalizer σ / 2) ^ k)) (c := c) (by
     filter_upwards [eventually_symmetrize_mem c1, hRatioTendsto.eventually_le_const (lt_add_one _),
       (n1.tendsto c).eventually_const_le (half_lt_self hDenomPos)] with x x1 scaled_C_zero_add_beta_le_C_zero_aux hInvProj δ

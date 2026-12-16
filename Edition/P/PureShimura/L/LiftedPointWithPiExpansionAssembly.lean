@@ -68,7 +68,7 @@ theorem goodReduction_of_hypotheses (u0 : UniformConstantsImplication) (interval
   obtain ⟨ε, e1, e2, hEpsSpec⟩ := new V p T.n π ψ S₀ (mvPowerSeriesOver S _) G.1 lt pi (fun F => mem_coeffSubring_iff4.trans ((forall_congr' fun a => hs _).trans forall_and))
     (fun b => ⟨hCoeffMem33 b, by simpa [G.1.ne_zero] using hConstCoeffZero b, (hS b).1, (hS b).2.1, by simp only [hCoeffSinglePsi]; exact (hS b).2.2⟩)
     (by simp only [hCoeffSinglePsi]; exact dt)
-  have hExistsPowMulMem : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, ∃ j : ℕ, p ^ j * f ∈ m.B V A := fun f h => ((binaryEncode T m V p G).2.1 f).1.imp fun j i =>
+  have hExistsPowMulMem : ∀ f ∈ T.fixedPoints A, ∃ j : ℕ, p ^ j * f ∈ m.B V A := fun f h => ((binaryEncode T m V p G).2.1 f).1.imp fun j i =>
     Subring.subset_closure ⟨fun a k => by rw [map_mul, map_pow, map_natCast, h a k], i⟩
   obtain ⟨a, ha⟩ : ∃ a : T.R →ₐ[AlgNumbers] ℂ, ∀ f h, a f = ε ⟨τ' f, h⟩ := by
     obtain ⟨a, ha⟩ := exists_extension_of_p_integral ((mvPowerSeriesOver S _).comap τ'.toRingHom) (ε.comp (τ'.toRingHom.restrict _ _ fun _ h => h)) (p := p)
@@ -119,11 +119,11 @@ theorem goodReduction_of_hypotheses (u0 : UniformConstantsImplication) (interval
   have hValLtOne : ∀ f, rescaleRange V (τ f) → V.valuation ((a f - T.ev x f) / π - ∑ d : Fin T.n, coeff (.single d.succ 1) (τ f) * S₀ d) < 1 :=
     fun f h => by simpa only [← ha, hConstCoeffTau, t1] using hEpsSpec ⟨_, hTauMemS h⟩ (ha f _ ▸ hAMem f)
   obtain ⟨y, hy⟩ := (reduction_holds T m _ ((T.up A o).2.1 _ ((T.up A o).2.2 g⁻¹))).2 a (c.1.2.imp fun d e => ⟨e.1, fun z => by
-    have i := hCond (m.degree_le_of_bounded_shear d) (mem_B_of_mem_A_top le (prod_mem fun i _ => pow_mem (intCastMatrixHom m V i).2 _))
+    have i := hCond (m.generatorMonomial d) (mem_B_of_mem_A_top le (prod_mem fun i _ => pow_mem (intCastMatrixHom m V i).2 _))
     have := valuation_mul_lt_one_of_lt_of_mem hPiCond (add_mem (mem_of_valuation_lt_one2 (hValLtOne _ i)) (sum_mem fun d (_ : d ∈ Finset.univ) => mul_mem (i (.single d.succ 1)) (hS d).1))
     rw [sub_add_cancel, mul_div_cancel₀ _ hPiProp, z, zero_sub, Valuation.map_neg] at this
     exact this.ne e.2⟩)
-  have hEvEq : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ev y f = a f := fun f h => (hy f fun b k => h b k.1).symm
+  have hEvEq : ∀ f ∈ T.fixedPoints A, T.ev y f = a f := fun f h => (hy f fun b k => h b k.1).symm
   have hEvalSpec := fun f => ((integral_subring_characterization_holds T m V p G).2 A f).1.1
   refine ⟨y, (m.sep A o le x ((Units.mk0 t hTNeZero * s) • g • y) fun f h => ?_).imp fun b e => ⟨e.1, _, e.2⟩,
     fun i => hEvEq _ (hEvalSpec _ (mem_B_of_mem_A_top le (intCastMatrixHom m V i).2)).1 ▸ hAMem _, fun f h i => hEvEq f h ▸ hValLtOne f i⟩

@@ -38,7 +38,7 @@ theorem productCoeff_homogeneousComponent {κ : Type} {R : ℕ} {P : MvPolynomia
 namespace WeightedMaximum
 variable {a : gramBoundConstant} {k e : ℕ} {S : WeightedMaximum a k} {κ : Type} [Fintype κ] {Z : κ → a.H} {V : κ → S.F} {Γ : Subgroup a.G} {χ : Finset (κ →₀ ℕ)}
 theorem coeff_aeval_eq_homogeneousComponent (r : ∀ i, S.isWeightedLift (k * 1) (V i) (Z i)) (P : MvPolynomial κ AlgNumbers) (j : ℕ) :
-    (aeval (fun i => (r i).degree_le_of_bounded_shear) P).1.coeff j = aeval V (homogeneousComponent j P) := by
+    (aeval (fun i => (r i).toMonomial) P).1.coeff j = aeval V (homogeneousComponent j P) := by
   induction P using MvPolynomial.induction_on' with
   | add p q u v => simp only [map_add, Subalgebra.coe_add, Polynomial.coeff_add, u, v]
   | monomial d c =>
@@ -46,7 +46,7 @@ theorem coeff_aeval_eq_homogeneousComponent (r : ∀ i, S.isWeightedLift (k * 1)
     rw [aeval_lift_eq_monomial r h, Polynomial.coeff_monomial, homogeneousComponent_of_mem h]
     simp only [eq_comm (a := j), apply_ite (aeval V), map_zero]
 theorem twist_fixes_coordinate_via_wronskian {I : Fin (a.n + 1) → κ} {Q : MvPolynomial κ AlgNumbers} (q : Q.IsHomogeneous (k * (a.n + 1) + 1))
-    (h : V (I 0) ^ (k * (a.n + 1)) * S.det_eq_sum_vandermonde_div (fun b => V (I b.succ) / V (I 0)) ^ k = aeval V Q) (n : V (I 0) ≠ 0) (n' : aeval V Q ≠ 0)
+    (h : V (I 0) ^ (k * (a.n + 1)) * S.jacobianDet (fun b => V (I b.succ) / V (I 0)) ^ k = aeval V Q) (n : V (I 0) ≠ 0) (n' : aeval V Q ≠ 0)
     (π : S.F →+* S.F) (c : ∀ c ∈ Q.coeffs, π (algebraMap AlgNumbers _ c) = algebraMap AlgNumbers _ c) (r : ∀ i l, V l ≠ 0 → π (V i / V l) = V i / V l)
     (i : κ) : π (V i) * S.base_scale_input π ^ k = V i := by
   replace r := fun i => r i _ n
@@ -75,7 +75,7 @@ theorem hSqLeCube.smul {b : AlgNumbers} (exists_injective_family_of_distinct_fib
   · obtain ⟨P, p, rfl⟩ := m.full j f u
     exact ⟨_, p.C_mul (b.1⁻¹ ^ j), by rw [aeval_mul_const_of_homogeneous (p.C_mul _), map_mul, aeval_C, mul_right_comm, ← map_pow, ← map_mul, ← mul_pow,
       inv_mul_cancel₀ n, one_pow, map_one, one_mul]⟩
-  · rw [show a.local_constancy_of_analytic_ring ((fun i => Z i * algebraMap ℂ a.H b.1) ∘ I) = algebraMap ℂ a.H b.1 ^ _ * a.local_constancy_of_analytic_ring (Z ∘ I) from (congrArg det (Matrix.ext fun i => Fin.cases (mul_comm _ _)
+  · rw [show a.firstJetDet ((fun i => Z i * algebraMap ℂ a.H b.1) ∘ I) = algebraMap ℂ a.H b.1 ^ _ * a.firstJetDet (Z ∘ I) from (congrArg det (Matrix.ext fun i => Fin.cases (mul_comm _ _)
       fun p => ((a.d p).leibniz _ _).trans (by rw [Derivation.map_algebraMap, smul_zero, zero_add]; rfl))).trans (det_smul _ _),
       map_mul, map_pow, AlgHom.commutes]
     exact mul_ne_zero (pow_ne_zero _ n) h.2
@@ -124,7 +124,7 @@ theorem weightedMaximum_construction (S : WeightedMaximum a k) : HasDescentConst
   have q := fun I => homogeneousComponent_isHomogeneous (k * (a.n + 1) + 1) (P I)
   replace p2 := fun I => ((Polynomial.coeff_smul _ _ _).trans (congrArg _ (Polynomial.coeff_monomial_same _ _))).symm.trans
     ((congrArg (fun f : S.R => f.1.coeff (k * (a.n + 1) + 1)) (p2 I)).trans (coeff_aeval_eq_homogeneousComponent m.re (P I) _))
-  have hProductScaling : ∀ I : Fin (a.n + 1) → Fin (e + 1) → κ, ((∏ l, v (I 0 l)) * algebraMap AlgNumbers S.F c⁻¹) ^ (k * (a.n + 1)) * S.det_eq_sum_vandermonde_div (fun b =>
+  have hProductScaling : ∀ I : Fin (a.n + 1) → Fin (e + 1) → κ, ((∏ l, v (I 0 l)) * algebraMap AlgNumbers S.F c⁻¹) ^ (k * (a.n + 1)) * S.jacobianDet (fun b =>
       (∏ l, v (I b.succ l)) * algebraMap AlgNumbers S.F c⁻¹ / ((∏ l, v (I 0 l)) * algebraMap AlgNumbers S.F c⁻¹)) ^ k =
       aeval (fun i : Fin (e + 1) → κ => (∏ l, v (i l)) * algebraMap AlgNumbers S.F c⁻¹) (homogeneousComponent (k * (a.n + 1) + 1) (P I)) :=
     fun I => ((aeval_mul_const_of_homogeneous (q I) _ _).trans ((congrArg (· * _) (p2 I).symm).trans (by
@@ -160,7 +160,7 @@ theorem exists_model_with_galois_descent (a : gramBoundConstant) (k : ℕ) (c : 
     fun b => ⟨(S.r b).eval 1, fun y => (Polynomial.eval₂_at_one (a.ev y).toRingHom).symm⟩, fun A o i f m => ?_,
     fun Γ w κ _ θ 𝒯 e b hk => ?_⟩, S.weightedMaximum_construction⟩
   · obtain ⟨l, c, x, h, q, rfl⟩ := S.exists_invariant_basis_decomposition o m
-    exact ⟨l, c, fun t => (q t).1.degree_le_of_bounded_shear, fun t => ⟨WeightedMaximum.degree4.2 ⟨_, _, (q t).1, rfl⟩, fun γ g => Subtype.ext ((S.action_monomial γ rfl).trans
+    exact ⟨l, c, fun t => (q t).1.toMonomial, fun t => ⟨WeightedMaximum.degree4.2 ⟨_, _, (q t).1, rfl⟩, fun γ g => Subtype.ext ((S.action_monomial γ rfl).trans
       (congrArg _ ((q t).2 γ g)))⟩, fun y => (map_sum _ _ _).trans (Finset.sum_congr rfl fun t _ => (map_smul _ _ _).trans
         (congrArg _ ((WeightedMaximum.ev_monomial3 (q t).1 rfl (1, y)).trans ((congrArg _ (one_pow i)).trans (mul_one _))).symm))⟩
   replace hk : k = w * (e + 1) := hk

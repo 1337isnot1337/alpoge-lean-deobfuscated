@@ -144,7 +144,7 @@ lemma size_le_linear {x x' w l K : ℕ} (hx : x' ≤ x) (hw : 0 < w) (hl : 0 < l
   nlinarith
 
 theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 4 → Fin (2 ^ n)) J (β * n)}
-    (hG : ∀ j, ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] (B.t j))
+    (hG : ∀ j, ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) fourCycleEndpoints ![p, p, n - p, n - p] (B.t j))
     (hB : B.Spec ((C + β) * n) (C' * n) (C * n) fun y => y 0 = y 2 ∧ y 1 = y 3) (hC : 1 ≤ C)
     (hC' : 32 * (x + 1) * (C + β) ≤ C') (hb : 11 ≤ b) (hn : 6 * (x + 1) * b ≤ n)
     (hIndexJ : card (ExpansionTermIndex J (β * n)) ≤ 2 ^ (b + 2)) (hK : K = 48 * 10 ^ 6 * (x + 1) * (x + 6) ^ 3) :

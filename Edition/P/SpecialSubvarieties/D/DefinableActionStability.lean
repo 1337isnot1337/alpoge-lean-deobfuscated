@@ -65,8 +65,8 @@ theorem growth_function_comp_action (D : GaussianFiltrationData 𝔥 a j ν) (γ
   refine ⟨DifferentiableOn.comp (f := fun (τ : Fin g → Fin g → ℂ) p q => a γ (Matrix.of τ) p q) h1
     (differentiableOn_pi.2 fun p => differentiableOn_pi.2 fun q => (D.holomorphic γ).2 p q) fun τ hτ => ((D.mul _ hτ).2 γ).1,
     |C| * C' ^ n, n, fun τ hτ => (h2 _ ((D.mul τ hτ).2 γ).1).trans ?_⟩
-  have hActionHeightNonneg : 0 ≤ encoding_of_combined_input (a γ τ) := add_nonneg zero_le_one (GaloisEquivThetaRatios.trace_transpose_mul_self_nonneg _)
-  have h7 : encoding_of_combined_input (a γ τ) ≤ C' * encoding_of_combined_input τ := by rw [encoding_of_combined_input, h3 τ hτ]; exact h4 _
+  have hActionHeightNonneg : 0 ≤ growthWeight (a γ τ) := add_nonneg zero_le_one (GaloisEquivThetaRatios.trace_transpose_mul_self_nonneg _)
+  have h7 : growthWeight (a γ τ) ≤ C' * growthWeight τ := by rw [growthWeight, h3 τ hτ]; exact h4 _
   rw [mul_assoc, ← mul_pow]
   exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ hActionHeightNonneg h7 n) (pow_nonneg hActionHeightNonneg n) (abs_nonneg C)
 

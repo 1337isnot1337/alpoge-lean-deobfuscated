@@ -14,7 +14,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.IsCheapDecodable
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset IsUltrametricDist
-open GeometricPointStabilizers (EntriesBounded2 centralizerSet left_combined_of_linear_input hHeightAux4)
+open GeometricPointStabilizers (EntriesBounded2 centralizerSet lieNormalizer hHeightAux4)
 open hEAux7 (Place2 RationalPeriodMap logT)
 open A (hNBoundReal norm_mulVec_le2 norm_mulVec_le_of_norm_le_one norm_ad_le norm_sub_le_of_le_of_le norm_add_le_of_le4 mem_normalizer_iff4 exists_quasi_inverse_of_ad ad_annihilates_of_mem_adjoin projection_mulVec_of_mem mulVec_mem_of_integralGrading)
 variable {n l : ℕ} [Fact l.Prime] {L : LieLattice2 n} {a x : Vec2 n ℚ_[l]} {g N N' : SquareMatrix n ℚ_[l]} {r : ℝ} {J : Vec2 n ℝ}
@@ -36,7 +36,7 @@ theorem exists_kernel_projector_of_split (t : truncWittVars L a) : ∃ E Q : Squ
     E + Q * ad L ℚ_[l] a = 1 := by
   obtain ⟨Q, hBoundedDefinable, hExistsScalars, hCentral⟩ := exists_quasi_inverse_of_ad t
   have c : ad L ℚ_[l] a * Q = Q * ad L ℚ_[l] a := hCentral (Subalgebra.centralizer _ {ad L ℚ_[l] a}) (by rintro _ rfl; rfl) _ rfl
-  exact ⟨_, Q, norm_sub_le_of_le_of_le (A.forall_mem_countable n l).one_mem ((norm_mul_le_of_norm_le_one ((norm_ad_le a).trans t.1) Q).trans hBoundedDefinable), hExistsScalars, by rw [← hExistsScalars, sub_mul, mul_sub, mul_assoc, ← c]; simp,
+  exact ⟨_, Q, norm_sub_le_of_le_of_le (A.unitBallSubring n l).one_mem ((norm_mul_le_of_norm_le_one ((norm_ad_le a).trans t.1) Q).trans hBoundedDefinable), hExistsScalars, by rw [← hExistsScalars, sub_mul, mul_sub, mul_assoc, ← c]; simp,
     sub_add_cancel _ _, by rw [← c, sub_add_cancel]⟩
 theorem ratIndicator (hIndexJ : J ∈ periodPoints2 L) (κ : ℚ_[l] →+* ℂ) (t : truncWittVars L a) (h : harm L g) (fx : ∀ x ∈ tensor2 L a, g *ᵥ x = x) (μ : ℂ) :
     ∃ c : ℂ, ∀ x, ad L ℂ (κ ∘ a) *ᵥ x = μ • x → g.map κ *ᵥ x = c • x := by

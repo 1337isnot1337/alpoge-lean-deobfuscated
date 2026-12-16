@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimuraBounds2.C
 open Matrix MvPolynomial NumberField PureShimura2 PureShimura2.matrixSubring2
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
-open normProduct (GradedPairingData GlobalChartModel FiniteIntegralCover criterion_of_coordinate_denominators)
+open normProduct (GradedPairingData GlobalChartModel FiniteIntegralCover ratMatrixToComplex)
 open scaleFactor5 (LocalAlgebraicChart)
 open extendLie (CompatibleTransport TriBits Compat ProjectionConclusion IsEtaleCoordinates)
 open M (boundedAlgField hCrossIntegral SubFamily FrobeniusNorm HasBoundedModelData HasBoundedAlgCoords generators6 GeneralPosition2)
@@ -35,7 +35,7 @@ def frobeniusFixedEtaleLifts (N₀ : ℕ) {s : GradedPairingData} {B : Type} [Co
 structure BoundedGradedLieData (R : ℕ) (s : GradedPairingData) {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ) (𝒬 : Finset (MvPolynomial (Fin s.N) ℤ)) : Prop
     extends TaggedSlotIndex s H μ 𝒬 where
   sz : Small2 s.L R ∧ l ≤ R ∧ (∀ i a, |H.wt i a| ≤ R) ∧ (∀ a, |μ a| ≤ R) ∧ ∀ Q ∈ 𝒬, SizeAtMost2 R Q
-  out : ∃ S : Finset (SquareMatrix s.N ℚ), (∀ δ ∈ S, ∀ i j, flagWeightsSatisfy R (δ i j)) ∧ ∀ g, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * criterion_of_coordinate_denominators δ
+  out : ∃ S : Finset (SquareMatrix s.N ℚ), (∀ δ ∈ S, ∀ i j, flagWeightsSatisfy R (δ i j)) ∧ ∀ g, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * ratMatrixToComplex δ
   lang : ∀ (p e : ℕ) (k : Type) [Field k] [IsAlgClosed k] [CharP k p], p.Prime → R < p → 0 < e → ∀ g : SquareMatrix s.N k, Lie.isAutomorphismMatrix H.L g →
     Commute g (intervalGrading s k) → (∀ Q ∈ 𝒬, hbStep (Int.castRingHom k) g Q = map (Int.castRingHom k) Q) → ∃ u : SquareMatrix s.N k, Lie.isAutomorphismMatrix H.L u ∧
       Commute u (intervalGrading s k) ∧ (∀ Q ∈ 𝒬, hbStep (Int.castRingHom k) u Q = map (Int.castRingHom k) Q) ∧ u.map (· ^ p ^ e) * g = u
@@ -59,13 +59,13 @@ def boundedNumberFieldGenerators : Prop := ∀ R, ScaleAtLeast65536 R → ∃ (�
     Ab (F R) fun p V => ∀ a ∈ boundedAlgField R, V.valuation a < 1 → a / p ∈ V
 
 def FormAlgebra (D : Datum2) (α : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) : Prop := realMatrix α *ᵥ y = y ∧ ∃ (V : ValuationSubring ℂ) (e : ℂ), e ≠ 0 ∧ V.valuation e < 1 ∧
-  LinearMap.range (D.pm y).mulVecLin ≤ ⨆ l, ⨆ _ : V.valuation l = V.valuation e, Module.End.eigenspace (criterion_of_coordinate_denominators α).mulVecLin l
+  LinearMap.range (D.pm y).mulVecLin ≤ ⨆ l, ⨆ _ : V.valuation l = V.valuation e, Module.End.eigenspace (ratMatrixToComplex α).mulVecLin l
 section
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {n : ℕ} (c : matrixSubring2.FiniteCoords μ n)
 def blockMinGram (w : List (Fin n)) (b : Fin n) (w' : List (Fin n)) (b' : Fin n) : μ.M := c.row w b ⬝ᵥ (killingMatrix2 D.L μ.M)⁻¹ *ᵥ c.row w' b'
 def fixedByLevelThree (a : μ.M) : Prop := ∀ γ ∈ D.level2 3, ∀ π, μ.IsPullback2 (castMap2 γ) π → π a = a
 end
-def adjointStabilityOfLevelThree : Prop := ∀ (D : Datum2) (W : Submodule ℂ (Vec2 D.n ℂ)), (∀ x, stripRegion D x → x ∈ W) → (∀ γ ∈ D.level2 3, ∀ x ∈ W, criterion_of_coordinate_denominators (castMap2 γ) *ᵥ x ∈ W) →
+def adjointStabilityOfLevelThree : Prop := ∀ (D : Datum2) (W : Submodule ℂ (Vec2 D.n ℂ)), (∀ x, stripRegion D x → x ∈ W) → (∀ γ ∈ D.level2 3, ∀ x ∈ W, ratMatrixToComplex (castMap2 γ) *ᵥ x ∈ W) →
   ∀ z, ∀ x ∈ W, ad D.L ℂ z *ᵥ x ∈ W
 def jetRowReconstruction : Prop := ForAllEmbeddedDomainCoordinates fun {D _} μ {n} c => ∀ N α π y (P : isChartPlace μ.M N n) (e Z : SquareMatrix N μ.M) (w : Fin N → List (Fin n)) (b : Fin N → Fin n),
   D.EquivariantBasisChanges D α → FormAlgebra D α y → μ.IsPullback2 α π → c.weightedSimplex y → (∀ i, P.t i = c.t i ∧ fixedByLevelThree (c.t i) ∧ ∀ a, P.d i a = c.δ i a) →
@@ -80,14 +80,14 @@ def realizedFrameIdentities : Prop := ForAllEmbeddedDomainCoordinates fun {D _} 
   𝓔 * (killingMatrix2 D.L μ.M)⁻¹ * 𝓔ᵀ * (of fun i j => φ (P.c i * P.c j).trace) = 1 ∧
     ∀ b j k, φ ((P.l b ᵥ* P.c j) k) = φ (∑ i, (P.l i k * P.jets [i] b j - P.l i j * P.jets [i] b k))
 def jacobianPowerRepresentation : Prop := ForAllModels2 fun {T D} o m => ∀ (K : LocalAlgebraicChart D) (h : K.N = T.n), ∃ t : ℂ, t ≠ 0 ∧ ∀ I, ∀ y ∈ D.X, T.ev (o.sec y) (m.J I) =
-  t * LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange (fun i x => T.ev (o.sec x) (m.z (I (i.cast (congrArg (· + 1) h))))) y ^ T.k
+  t * LinearGroup.chartJetDet K.toThetaCoordinateChange (fun i x => T.ev (o.sec x) (m.z (I (i.cast (congrArg (· + 1) h))))) y ^ T.k
 abbrev LatticeExpression (n : ℕ) := (Fin 3 → Option (Fin n)) × Fin n
 def dyadicScale {n : ℕ} (u : LatticeExpression n) : List (Fin n) := (List.ofFn u.1).reduceOption
 section
 variable (R : ℕ) {T : AuxiliaryBounds} {D : Datum2} (o : TorsionExponents T D) (m : T.termModel)
 def Condition : Prop := D.n ≤ R ∧ HasBoundedModelData m R ∧ ∃ x g, FormAlgebra D (o.mat g) (o.pr x) ∧ HasBoundedAlgCoords m R x ∧ generators6 m R m g
 def FrameworkConditions (ξ : T.X) (ε : T.F →+* ℂ) : Prop := GeneralPosition2 ξ ∧ ∀ f, Val ⊥ ξ f (ε f)
-def Corresponds {n : ℕ} (a : complementDigitSum m n) (S : T.R → Prop) (f : T.F) : Prop := ∃ e ≤ R, ∃ Φ ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, S Φ ∧
+def Corresponds {n : ℕ} (a : complementDigitSum m n) (S : T.R → Prop) (f : T.F) : Prop := ∃ e ≤ R, ∃ Φ ∈ T.fixedPoints m.Γ, S Φ ∧
   T.extendedDegree (e * (T.k * (T.n + 1) + 2)) Φ ∧ T.φ f * T.ι (m.z (a.I 0) * m.J a.I) ^ e = T.ι Φ
 end
 def ForAllGaloisExtensions (Q : ∀ {T : AuxiliaryBounds} (_ : T.termModel) (_ : ℕ), T.X → (T.F →+* ℂ) → Prop) : Prop := M.ForAllBoundedModels fun _ m R => ∀ ξ ε, FrameworkConditions ξ ε → Q m R ξ ε
@@ -97,7 +97,7 @@ def boundedGenericValueLocus : Prop := ForAllGaloisExtensions fun {T} m R ξ ε 
 def boundedRowTransition : Prop := ForAllGaloisExtensions fun {T} m R ξ ε => ∀ D (o : TorsionExponents T D) (K : LocalAlgebraicChart D) (μ : DifferentialFieldModel K) ψ n (a a' : complementDigitSum m n) (c c' : matrixSubring2.FiniteCoords μ n) g π, hasSplitHeight μ o m ψ →
   (∀ b, ψ (a.t b) = c.t b ∧ ψ (a'.t b) = c'.t b ∧ ∀ f, ψ (a.d b f) = c.δ b (ψ f) ∧ ψ (a'.d b f) = c'.δ b (ψ f)) → μ.IsPullback2 (o.mat g) π →
   generators6 m R m g → a.Support2 ξ → a'.Support2 ξ → ∃ κ : LatticeExpression n → LatticeExpression n → T.F, firstRadius ℂ (F R) (hCrossIntegral m ξ) (fun u v => ε (κ u v)) ∧
-    (∀ x, a.Support2 x → a'.Support2 (g • x) → ∀ u v, ∃ z, Val ⊥ x (κ u v) z) ∧ ∀ u, (π ∘ c'.row (dyadicScale u) u.2) ᵥ* (criterion_of_coordinate_denominators (o.mat g)).map (algebraMap ℂ μ.M) =
+    (∀ x, a.Support2 x → a'.Support2 (g • x) → ∀ u v, ∃ z, Val ⊥ x (κ u v) z) ∧ ∀ u, (π ∘ c'.row (dyadicScale u) u.2) ᵥ* (ratMatrixToComplex (o.mat g)).map (algebraMap ℂ μ.M) =
       ∑ v, ψ (κ u v) • c.row (dyadicScale v) v.2
 def forCompatibleChartFrames (Q : ∀ {T : AuxiliaryBounds} {D : Datum2} (_ : TorsionExponents T D) (m : T.termModel) (_ : ℕ) (s : GradedPairingData) (_ : Matrix (Fin s.N) (Fin D.n) ℂ) {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K}
     (_ : T.F →+* μ.M), complementDigitSum m s.m → matrixSubring2.FiniteCoords μ s.m → Prop) : Prop := ForAllModels2 fun {_ D} o m => ∀ R s E₀ (K : LocalAlgebraicChart D) (μ : DifferentialFieldModel K) ψ (a : complementDigitSum m s.m)
@@ -113,7 +113,7 @@ def boundedPairingNumerators : Prop := ShortRowPairingRepresentations F SubFamil
 def boundedTransformNumerators : Prop := ShortRowTransformRepresentations F SubFamily
 def boundedFrameReductionCover : Prop := ForAllModels2 fun {T D} o m => ∀ R s l (H : Transfer4.WeightedLieData s.N l) ν 𝒬 E₀ R' (q : Fin 2 → AlgNumbers), Condition R o m → BoundedGradedLieData R s H ν 𝒬 → CompatibleData D s E₀ →
   F R ≤ R' → (∀ i, flagWeightsSatisfy R' (q i)) → (∀ z, flagWeightsSatisfy (F R) z → SubmoduleReindexing R' q z) → ∃ (r : ℕ) (a : Fin r → FrameReduction o m H 𝒬 E₀), (∀ x, D.IsSpecialPoint (o.pr x) → HasBoundedAnnihilatingPolynomial x) ∧
-    (∀ i j, IsBoundedIsogeny (a i) (a j)) ∧ (∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, SubFamily m (F R) (b j)) ∧ m.degree_le_of_bounded_shear c ^ k = ∑ j, b j * (a j).u) ∧
+    (∀ i j, IsBoundedIsogeny (a i) (a j)) ∧ (∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, SubFamily m (F R) (b j)) ∧ m.generatorMonomial c ^ k = ∑ j, b j * (a j).u) ∧
     ∀ j, ↑(a j).cs = Set.range q ∧ ∃ ρ : Fin 2 ⊕ Option m.κ → (a j).A, boundedChartPresentation (F R') ρ (a j).P 𝒬 ∧
       (∀ i, T.φ (ρ (.inl i)) = T.ι (algebraMap AlgNumbers T.R (q i))) ∧ ∀ i, T.φ (ρ (.inr (some i))) = T.ι (m.z i) / T.ι (m.z ((a j).I 0))
 

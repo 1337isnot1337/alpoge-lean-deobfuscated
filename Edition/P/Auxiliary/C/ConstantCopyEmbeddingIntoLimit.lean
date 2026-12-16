@@ -244,7 +244,7 @@ def norm : MeasuredLattice.{u} R where
         N.prod2, copyIndex_blockSum,
       imageShift_orderIso, imageShift_orderIso, coe_imageLatticeOrderIso, coe_imageLatticeOrderIso]
 
-def first_joint_of_inputs : N.EquivariantBasisChanges (norm r h) where
+def copyEquivariantBasisChanges : N.EquivariantBasisChanges (norm r h) where
   e ι _ := imageLatticeOrderIso r h ι
   rel _ _ _ B := rel_copyIndex r _ (vanishingBaseTail_of_mem h B.2)
   o _ _ := Subtype.ext (copyIndex_pow r N.o)

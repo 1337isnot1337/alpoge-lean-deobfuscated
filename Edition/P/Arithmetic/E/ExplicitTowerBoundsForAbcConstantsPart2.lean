@@ -127,7 +127,7 @@ theorem height_constant_shifted_tower_bound (d t : ℕ) : ImportedBelow 7 (certi
     have : 4 ^ ((l + 6 + 1) / 2) ≤ 2 ^ (l + 7) := by
       rw [show 4 = 2 ^ 2 from rfl, ← pow_mul]
       exact Nat.pow_le_pow_right two_pos (by omega)
-    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.bounded_C_of_natAbs_le2, pow_succ]
+    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.baseOffset, pow_succ]
     omega
   have M : ImportedBelow 0 l 8 (LocalCertificateExistence.basePowerFourBound l) := tower_bound_of_le_two_pow (by omega)
   have T := (n₀ 8).mul ((M.add (n₀ 1)).pow 2)

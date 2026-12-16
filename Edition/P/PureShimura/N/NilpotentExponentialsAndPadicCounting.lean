@@ -90,18 +90,18 @@ theorem exists_separated_family_in_ball (haStep : ArithmeticElementsLiftToSiegel
     have e : ad D.L ℚ_[l] (-s • Z) = -s • ad D.L ℚ_[l] Z := map_smul (adLinear D.L ℚ_[l]) _ _
     obtain ⟨α, m, q⟩ := haStep D l M (-s • Z) c M0 o.hCoprime22 (e ▸ h.smul _) (2 * R * R)⁻¹ (by positivity)
     rw [e] at q
-    have k : ∀ t, ‖t‖ ≤ (l : ℝ) ^ B → ‖ex (ad D.L ℚ_[l] Z) (-t) * criterion_of_coordinate_denominators ℚ_[l] α * ex (ad D.L ℚ_[l] Z) (s + t) - 1‖ < 1 := fun t x => by
+    have k : ∀ t, ‖t‖ ≤ (l : ℝ) ^ B → ‖ex (ad D.L ℚ_[l] Z) (-t) * ratMatrixCastHom ℚ_[l] α * ex (ad D.L ℚ_[l] Z) (s + t) - 1‖ < 1 := fun t x => by
       rw [← exp_mul_exp_of_add_eq_zero h (show -t + -s + (s + t) = 0 by ring), ex_add h (-t), ← sub_mul, ← mul_sub]
       refine (norm_mul₃_le.trans (mul_le_mul (mul_le_mul (hR _ (by rwa [norm_neg])) ((norm_lt_iff_entries (by positivity)).2 q).le (norm_nonneg _) hRPos.le)
         (hR _ ((norm_add_le_max _ _).trans (max_le p x))) (norm_nonneg _) (by positivity))).trans_lt ?_
       field_simp; norm_num
-    have i : criterion_of_coordinate_denominators ℚ_[l] α * criterion_of_coordinate_denominators ℚ_[l] α⁻¹ = 1 := by rw [← map_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange (equivariant_of_mem_congruenceSet m)), map_one]
+    have i : ratMatrixCastHom ℚ_[l] α * ratMatrixCastHom ℚ_[l] α⁻¹ = 1 := by rw [← map_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange (equivariant_of_mem_congruenceSet m)), map_one]
     have y := k 0 (by simp)
     have y' := k (-s) (by rwa [norm_neg])
     rw [neg_zero, ex_zero, one_mul, add_zero] at y
     rw [neg_neg, add_neg_cancel, ex_zero, mul_one] at y'
-    replace y' := norm_inv_sub_one_lt_one y' (v := criterion_of_coordinate_denominators ℚ_[l] α⁻¹ * ex (ad D.L ℚ_[l] Z) (-s)) (by
-      rw [← mul_assoc, mul_assoc _ _ (criterion_of_coordinate_denominators _ α⁻¹), i, mul_one, exp_mul_exp_of_add_eq_zero h (by ring)])
+    replace y' := norm_inv_sub_one_lt_one y' (v := ratMatrixCastHom ℚ_[l] α⁻¹ * ex (ad D.L ℚ_[l] Z) (-s)) (by
+      rw [← mul_assoc, mul_assoc _ _ (ratMatrixCastHom _ α⁻¹), i, mul_one, exp_mul_exp_of_add_eq_zero h (by ring)])
     obtain ⟨g, rfl⟩ := mk o ((mem_boundedSet_iff o.pl).2 ⟨m, by
       rw [o.stabilizer_proj_eq_of_cond_indep m, ← k1_2 s, ← mul_assoc]; exact (norm_mul_le _ _).trans (mul_le_one₀ (norm_le_one_of_near_one y) (norm_nonneg _) (norm_one_sub_le_one o.pl)), by
       rw [o.stabilizer_proj_eq_of_cond_indep (inv_mem_uniform m), ← k1_2 (-s), ← mul_assoc]; exact (norm_mul_le _ _).trans (mul_le_one₀ (norm_le_one_of_near_one y') (norm_nonneg _) (norm_one_sub_le_one o.pl))⟩)
@@ -158,9 +158,9 @@ theorem expTower (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch :
     obtain ⟨g, s, t⟩ := exists_mem_levelSubgroup_of_principal (o := o) v
     exact ⟨g, s, w.trans ((e g γ t.symm).1 x).symm⟩
   · have t := al D _ _ _ _ (m0 a) (base_ad_cube_mul_vec a) (b a) ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
-    rwa [show relfinrank_bounds_of_orbit_card (D.level2 _) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+    rwa [show orbitSet (D.level2 _) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
       fun y n => hFamilyBound2.mem_orbit_self2 ⟨n, mem_realSpan_top⟩, Datum2.hFinMod, inf_eq_right.2 fun _ _ => mem_realSpan_top] at t
-theorem gammaOrbit_eq (W : Set (Vec2 D.n ℝ)) : hbMem (DominatesLogIterates o a) W = relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ a)) W := Set.ext fun _ =>
+theorem gammaOrbit_eq (W : Set (Vec2 D.n ℝ)) : hbMem (DominatesLogIterates o a) W = orbitSet (D.level2 (M * l ^ a)) W := Set.ext fun _ =>
   ⟨fun ⟨g, m, x, p, e⟩ => let ⟨γ, u, v⟩ := mem_levelSubgroup_iff.1 m; ⟨γ, u, x, p, e.trans ((congrArg (reindexRat · x) v).symm.trans (actOn_intCast_eq_arithmeticAction γ x))⟩,
     fun ⟨γ, m, x, p, e⟩ => let ⟨g, u, v⟩ := exists_mem_levelSubgroup_of_principal (o := o) m; ⟨g, u, x, p, e.trans ((congrArg (reindexRat · x) v).trans (actOn_intCast_eq_arithmeticAction γ x)).symm⟩⟩
 

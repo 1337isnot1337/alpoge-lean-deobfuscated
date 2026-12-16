@@ -223,36 +223,36 @@ theorem main_reduction_of_lie_and_jacobi (h1 : MixedShimura2.LieBlockAlgebraStat
     have hSc : S₀.map (Int.cast : ℤ → ℚ) = (q : ℚ) • c := by
       rw [hc, MixedShimura2.Special2.MainReduction3.rationalMatrixQuotient, smul_smul, mul_inv_cancel₀ hRatQNeZero, one_smul]
     obtain ⟨-, hLiftMul, hconj⟩ := hZeroSpec 1 (one_mem _) b c
-    have hLiftMulNeg : group_compatibility_of_lifts 1 b c * group_compatibility_of_lifts 1 (-b) (-c) = 1 := by
+    have hLiftMulNeg : jacobiBlockMatrix 1 b c * jacobiBlockMatrix 1 (-b) (-c) = 1 := by
       rw [hLiftMul]; simp [scaledBoxBudget, hAddSpec]
-    have hNegLiftMul : group_compatibility_of_lifts 1 (-b) (-c) * group_compatibility_of_lifts 1 b c = 1 := by
+    have hNegLiftMul : jacobiBlockMatrix 1 (-b) (-c) * jacobiBlockMatrix 1 b c = 1 := by
       obtain ⟨-, hNegLiftMulSpec, -⟩ := hZeroSpec 1 (one_mem _) (-b) (-c)
       rw [hNegLiftMulSpec]; simp [scaledBoxBudget, hAddSpec]
-    have hinv : (group_compatibility_of_lifts 1 b c)⁻¹ = group_compatibility_of_lifts 1 (-b) (-c) := Matrix.inv_eq_right_inv hLiftMulNeg
-    have hφ : ∀ (t : ℚ) (a : MatrixFamily g ℚ) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ), IsInfinitesimallySymplectic a → group_compatibility_of_lifts 1 b c * toSubmodule2 t a v S * (group_compatibility_of_lifts 1 b c)⁻¹ =
+    have hinv : (jacobiBlockMatrix 1 b c)⁻¹ = jacobiBlockMatrix 1 (-b) (-c) := Matrix.inv_eq_right_inv hLiftMulNeg
+    have hφ : ∀ (t : ℚ) (a : MatrixFamily g ℚ) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ), IsInfinitesimallySymplectic a → jacobiBlockMatrix 1 b c * toSubmodule2 t a v S * (jacobiBlockMatrix 1 b c)⁻¹ =
         toSubmodule2 t a (v - a * b + t • b) (S + scaledBoxBudget b v - (2 : ℚ)⁻¹ • scaledBoxBudget b (a * b) + (2 * t) • c) := by
       intro t a v S ha
       rw [hconj t a v S ha, Matrix.mul_assoc, hinv, hLiftMulNeg, Matrix.mul_one]
       simp
     have hMkMembership := (hMkSpec true 𝔥 vectorSpace L hSpec).1
     have hToSubmoduleMem : ∀ (t : ℚ) (a : MatrixFamily g ℚ) (v : IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ), a ∈ 𝔥 → v ∈ vectorSpace → S ∈ L →
-        group_compatibility_of_lifts 1 b c * toSubmodule2 t a v S * (group_compatibility_of_lifts 1 b c)⁻¹ ∈ 𝔮.toSubmodule := by
+        jacobiBlockMatrix 1 b c * toSubmodule2 t a v S * (jacobiBlockMatrix 1 b c)⁻¹ ∈ 𝔮.toSubmodule := by
       intro t a v S ha hWitness hS
       exact (hMemIff15 _).1 ((hMkMembership _).2 ⟨t, by simp, a, ha, v, hWitness, S, hS, rfl⟩)
     have hSmallPowerBound : ∀ {k : ℕ} (M : MatrixFamily (g + r) ℤ), k ≤ 8 → entriesBoundedBy2 (Y ^ k) M →
         ∀ i j, |M i j| ≤ (((N + 2) ^ ((C + 1) * 8) : ℕ) : ℤ) :=
       fun M hk h i j => (h i j).trans (card_pow_le_bound g r N hk)
-    have hConjAdd : ∀ P Q : MatrixFamily (g + r) ℚ, group_compatibility_of_lifts 1 b c * (P + Q) * (group_compatibility_of_lifts 1 b c)⁻¹ =
-        group_compatibility_of_lifts 1 b c * P * (group_compatibility_of_lifts 1 b c)⁻¹ + group_compatibility_of_lifts 1 b c * Q * (group_compatibility_of_lifts 1 b c)⁻¹ := by
+    have hConjAdd : ∀ P Q : MatrixFamily (g + r) ℚ, jacobiBlockMatrix 1 b c * (P + Q) * (jacobiBlockMatrix 1 b c)⁻¹ =
+        jacobiBlockMatrix 1 b c * P * (jacobiBlockMatrix 1 b c)⁻¹ + jacobiBlockMatrix 1 b c * Q * (jacobiBlockMatrix 1 b c)⁻¹ := by
       intro P Q; simp [Matrix.mul_add, Matrix.add_mul]
-    have conj_smul : ∀ (t : ℚ) (P : MatrixFamily (g + r) ℚ), group_compatibility_of_lifts 1 b c * (t • P) * (group_compatibility_of_lifts 1 b c)⁻¹ =
-        t • (group_compatibility_of_lifts 1 b c * P * (group_compatibility_of_lifts 1 b c)⁻¹) := by
+    have conj_smul : ∀ (t : ℚ) (P : MatrixFamily (g + r) ℚ), jacobiBlockMatrix 1 b c * (t • P) * (jacobiBlockMatrix 1 b c)⁻¹ =
+        t • (jacobiBlockMatrix 1 b c * P * (jacobiBlockMatrix 1 b c)⁻¹) := by
       intro t P; simp [Matrix.mul_smul, Matrix.smul_mul]
-    have hConjZero : group_compatibility_of_lifts 1 b c * (0 : MatrixFamily (g + r) ℚ) * (group_compatibility_of_lifts 1 b c)⁻¹ = 0 := by simp
+    have hConjZero : jacobiBlockMatrix 1 b c * (0 : MatrixFamily (g + r) ℚ) * (jacobiBlockMatrix 1 b c)⁻¹ = 0 := by simp
     intro A hA
-    have hConjCancel : group_compatibility_of_lifts 1 b c * (group_compatibility_of_lifts 1 (-b) (-c) * A * group_compatibility_of_lifts 1 b c) * (group_compatibility_of_lifts 1 b c)⁻¹ = A := by
+    have hConjCancel : jacobiBlockMatrix 1 b c * (jacobiBlockMatrix 1 (-b) (-c) * A * jacobiBlockMatrix 1 b c) * (jacobiBlockMatrix 1 b c)⁻¹ = A := by
       rw [hinv]; simp only [← Matrix.mul_assoc]; rw [hLiftMulNeg, Matrix.one_mul, Matrix.mul_assoc, hLiftMulNeg, Matrix.mul_one]
-    have hInvConjMem : group_compatibility_of_lifts 1 (-b) (-c) * A * group_compatibility_of_lifts 1 b c ∈ mk true 𝔥 vectorSpace L := (hMemIff15 _).2 (by rw [hConjCancel]; exact hA)
+    have hInvConjMem : jacobiBlockMatrix 1 (-b) (-c) * A * jacobiBlockMatrix 1 b c ∈ mk true 𝔥 vectorSpace L := (hMemIff15 _).2 (by rw [hConjCancel]; exact hA)
     obtain ⟨t, -, a, ha, v, hWitness, S, hS, hXe⟩ := (hMkMembership _).1 hInvConjMem
     have hToSubmoduleDecomp : toSubmodule2 t a v S = t • toSubmodule2 1 0 0 0 + toSubmodule2 0 a 0 0 + toSubmodule2 0 0 v 0 + toSubmodule2 0 0 0 S := by
       rw [hSmulToSubmodule, hAddToSubmodule, hAddToSubmodule, hAddToSubmodule]; simp
@@ -266,7 +266,7 @@ theorem main_reduction_of_lie_and_jacobi (h1 : MixedShimura2.LieBlockAlgebraStat
       · rw [intLieBlockMatrix_map, hφ 1 0 0 0 infinitesimallySymplectic_zero, hSmulToSubmodule, hCastVEqSmul, intCast_map_smul, hSc]
         congr 1 <;> simp [scaledBoxBudget] <;> module
     ·
-      refine linear_map_mem_of_span _ (fun a => group_compatibility_of_lifts 1 b c * toSubmodule2 0 a 0 0 * (group_compatibility_of_lifts 1 b c)⁻¹) _ ?_ ?_ ?_ ?_ a (hSubalgebra ha)
+      refine linear_map_mem_of_span _ (fun a => jacobiBlockMatrix 1 b c * toSubmodule2 0 a 0 0 * (jacobiBlockMatrix 1 b c)⁻¹) _ ?_ ?_ ?_ ?_ a (hSubalgebra ha)
       · beta_reduce; rw [hToSubmoduleZero]; exact hConjZero
       · intro x y; beta_reduce; rw [← hConjAdd, hAddToSubmodule]; simp
       · intro s x; beta_reduce; rw [← conj_smul, hSmulToSubmodule]; simp
@@ -293,7 +293,7 @@ theorem main_reduction_of_lie_and_jacobi (h1 : MixedShimura2.LieBlockAlgebraStat
         · erw [Matrix.mul_smul]; push_cast; module
         · erw [Matrix.mul_smul]; rw [antisymmPairing_smul, antisymmPairing_zero_right]; push_cast; module
     ·
-      refine linear_map_mem_of_span _ (fun v => group_compatibility_of_lifts 1 b c * toSubmodule2 0 0 v 0 * (group_compatibility_of_lifts 1 b c)⁻¹) _ ?_ ?_ ?_ ?_ v (hBLe hWitness)
+      refine linear_map_mem_of_span _ (fun v => jacobiBlockMatrix 1 b c * toSubmodule2 0 0 v 0 * (jacobiBlockMatrix 1 b c)⁻¹) _ ?_ ?_ ?_ ?_ v (hBLe hWitness)
       · beta_reduce; rw [hToSubmoduleZero]; exact hConjZero
       · intro x y; beta_reduce; rw [← hConjAdd, hAddToSubmodule]; simp
       · intro s x; beta_reduce; rw [← conj_smul, hSmulToSubmodule]; simp
@@ -313,7 +313,7 @@ theorem main_reduction_of_lie_and_jacobi (h1 : MixedShimura2.LieBlockAlgebraStat
         · simp
         · rw [← one_smul ℚ (V₁.map (Int.cast : ℤ → ℚ)), antisymmPairing_smul]; simp [scaledBoxBudget]
     ·
-      refine linear_map_mem_of_span _ (fun S => group_compatibility_of_lifts 1 b c * toSubmodule2 0 0 0 S * (group_compatibility_of_lifts 1 b c)⁻¹) _ ?_ ?_ ?_ ?_ S (hL hS)
+      refine linear_map_mem_of_span _ (fun S => jacobiBlockMatrix 1 b c * toSubmodule2 0 0 0 S * (jacobiBlockMatrix 1 b c)⁻¹) _ ?_ ?_ ?_ ?_ S (hL hS)
       · beta_reduce; rw [hToSubmoduleZero]; exact hConjZero
       · intro x y; beta_reduce; rw [← hConjAdd, hAddToSubmodule]; simp
       · intro s x; beta_reduce; rw [← conj_smul, hSmulToSubmodule]; simp

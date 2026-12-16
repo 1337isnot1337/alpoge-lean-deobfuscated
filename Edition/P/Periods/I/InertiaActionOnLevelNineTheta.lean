@@ -112,16 +112,16 @@ theorem IsThreeDominant.norm_theta_diff_lt {M : AbelianVarietyArithmetic.Complex
       obtain ⟨y, y₁, y₂⟩ := (h.2 x).2
       obtain ⟨l, hl⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 y₁
       refine ⟨l, _, ⟨Y.θ a₀ / Y.θ (x + y), by simp [y₂, pos.ne'], rfl⟩, ?_⟩
-      rw [torsion_of_smooth_case, ← hl, hWithTensorNsmul, smul_comm, nsmul_inv_cast_smul (by decide), ← withTensor_add, exceptionRateNNReal, ← map_mul, div_mul_div_cancel₀
+      rw [scaledShiftPoint, ← hl, hWithTensorNsmul, smul_comm, nsmul_inv_cast_smul (by decide), ← withTensor_add, exceptionRateNNReal, ← map_mul, div_mul_div_cancel₀
         fun o => pos.ne' (by simpa [o] using y₂.symm), div_self h.1, map_one]) (fun i l => by
       have m₀ : 3 ^ i ≠ 0 := by positivity
-      obtain ⟨x, hx⟩ := RationalLattice.exists_rational_preimage (x := (k * 9) • torsion_of_smooth_case ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2, ((k * 9 : ℕ) : ℤ) • l,
-        by positivity, by rw [smul_comm, torsion_of_smooth_case, smul_inv_smul₀ (by positivity), hBetaLe5.latticePoint_zsmul, Int.cast_natCast,
+      obtain ⟨x, hx⟩ := RationalLattice.exists_rational_preimage (x := (k * 9) • scaledShiftPoint ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2, ((k * 9 : ℕ) : ℤ) • l,
+        by positivity, by rw [smul_comm, scaledShiftPoint, smul_inv_smul₀ (by positivity), hBetaLe5.latticePoint_zsmul, Int.cast_natCast,
           Nat.cast_smul_eq_nsmul]⟩
       have o : X.map ((3 ^ i) ^ 2 • withTensor x) = 0 := by
-        rw [hx, smul_comm, torsion_of_smooth_case, nsmul_inv_cast_smul (by positivity), X.exponent]
+        rw [hx, smul_comm, scaledShiftPoint, nsmul_inv_cast_smul (by positivity), X.exponent]
       refine ⟨_, v₂ _, (value _ x x m₀ o (fix (i * 2) _ (by rw [pow_mul, ← map_nsmul, o]))).symm.trans (congrArg _ ?_)⟩
-      simp only [hWithTensorNsmul, hx, torsion_of_smooth_case, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+      simp only [hWithTensorNsmul, hx, scaledShiftPoint, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
       congr 1
       push_cast
       field_simp) (a := withTensor ((16 * (9 * n)) • a')) (by

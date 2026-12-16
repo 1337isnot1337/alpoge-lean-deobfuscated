@@ -73,15 +73,15 @@ def powerSumNonvanishing : Prop := ∀ (ι : Type) (b : ι → ℂ) (i₀ : ι) 
 def GeneralizedWronskianNonvanishing : Prop := ∀ s N ρ (e : Fin ρ → smallCols s → ℂ) (z : smallCols s → smallCols N) p, (∀ a, AnalyticAt ℂ (e a) p) → AnalyticAt ℂ z p →
   Function.Injective (fderiv ℂ z p) → (∀ c : Fin ρ → ℂ, (∀ᶠ w in 𝓝 p, ∑ a, c a * e a w = 0) → c = 0) →
   ∃ᶠ q in 𝓝 p, ∃ (ρ' : ℕ) (σ : MultiIndex2 s ρ ≃ Fin ρ ⊕ Fin ρ') (P : Fin ρ' → MvPolynomial (Fin N) ℂ),
-    local_constancy_of_analytic_ring (standard_statement s) (fun μ => Sum.elim e (fun b w => eval (z w) (P b)) (σ μ)) q ≠ 0
+    generalizedWronskian (standard_statement s) (fun μ => Sum.elim e (fun b w => eval (z w) (P b)) (σ μ)) q ≠ 0
 def WronskianChangeOfVariables : Prop := ∀ s i, ∃ m ≤ A 1 (s + i), ∀ (A : smallCols s → Fin s → smallCols s) (h : smallCols s → ℂ) (f : MultiIndex2 s i → smallCols s → ℂ) p, AnalyticAt ℂ A p →
   AnalyticAt ℂ h p → (∀ μ, AnalyticAt ℂ (f μ) p) →
-    local_constancy_of_analytic_ring A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * local_constancy_of_analytic_ring (standard_statement s) f p
+    generalizedWronskian A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * generalizedWronskian (standard_statement s) f p
 def LocalWronskianOrbitBounds : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) U y₁, D.TorsionMatrixCompatibility U y₁ → ∃ ρ ≤ A 1 D.n, ∃ g : Fin ρ → SquareMatrix D.n ℂ,
-  (∀ b : Fin ρ → ℂ, (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∑ a, b a * D.idx5 (g a) x = 0) → b = 0) ∧ ∀ y₂ ∈ D.scheme_bound_of_auxiliary_inputs U y₁,
-    ∀ s i ρ' (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') P, ∃ C : ℝ, ∃ e ≤ A 2 (s + i + D.n), ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₂ = y ∧
-      ∀ z w A (x : ℝ), AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U y₁) → 1 ≤ x →
-        (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd y₂ j) w x) → ‖local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
+  (∀ b : Fin ρ → ℂ, (∀ x ∈ D.subspaceSlice U y₁, ∑ a, b a * D.idx5 (g a) x = 0) → b = 0) ∧ ∀ y₂ ∈ D.subspaceSlice U y₁,
+    ∀ s i ρ' (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') P, ∃ C : ℝ, ∃ e ≤ A 2 (s + i + D.n), ∀ y ∈ D.subspaceSlice U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₂ = y ∧
+      ∀ z w A (x : ℝ), AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.subspaceSlice U y₁) → 1 ≤ x →
+        (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd y₂ j) w x) → ‖generalizedWronskian A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
 section
 variable {D : Datum2} (C : D.ThetaFamilyData)
 def IsThetaCorrespondencePair (M M' : ℕ) (α : SquareMatrix D.n ℚ) (u : (Fin (C.r M) → ℂ) × (Fin (C.r M') → ℂ)) : Prop :=

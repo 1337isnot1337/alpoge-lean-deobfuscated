@@ -102,7 +102,7 @@ theorem map_frame_y_of_scale_neg (fr : Frame W) (σ : baseFieldClosure ≃ₐ[K]
   simp [map_ofNat, map_div₀]
 
 theorem galois_action_some (σ : baseFieldClosure ≃ₐ[K] baseFieldClosure) (x y : baseFieldClosure) (h : (W.toAffine⁄baseFieldClosure).Nonsingular x y) :
-    ∃ h' : (W.toAffine⁄baseFieldClosure).Nonsingular (σ x) (σ y), is_galois_of_algebraic_alg_closed W σ (.some x y h) = .some (σ x) (σ y) h' :=
+    ∃ h' : (W.toAffine⁄baseFieldClosure).Nonsingular (σ x) (σ y), galoisPointMap W σ (.some x y h) = .some (σ x) (σ y) h' :=
   ⟨_, Point.map_some (σ : baseFieldClosure →ₐ[K] baseFieldClosure) h⟩
 
 theorem nonsingular_neg_y_iff (l : baseFieldClosure) (a b : baseFieldClosure) :
@@ -111,12 +111,12 @@ theorem nonsingular_neg_y_iff (l : baseFieldClosure) (a b : baseFieldClosure) :
   simp [negY, legendreCurveAt]
 
 theorem conj_pointToModel_eq_or_neg (fr : Frame W) (σ : baseFieldClosure ≃ₐ[K] baseFieldClosure) (he : ∀ i, σ (fr.e i) = fr.e i) (R : CoordinateFamily W) :
-    conj σ (fixes_lambda_of_fixes_roots fr σ he) (fr.point2 R) = fr.point2 (is_galois_of_algebraic_alg_closed W σ R) ∨
-      conj σ (fixes_lambda_of_fixes_roots fr σ he) (fr.point2 R) = -fr.point2 (is_galois_of_algebraic_alg_closed W σ R) := by
+    conj σ (fixes_lambda_of_fixes_roots fr σ he) (fr.point2 R) = fr.point2 (galoisPointMap W σ R) ∨
+      conj σ (fixes_lambda_of_fixes_roots fr σ he) (fr.point2 R) = -fr.point2 (galoisPointMap W σ R) := by
   cases R with
   | zero =>
     left
-    change conj σ _ (fr.point2 0) = fr.point2 (is_galois_of_algebraic_alg_closed W σ 0)
+    change conj σ _ (fr.point2 0) = fr.point2 (galoisPointMap W σ 0)
     rw [map_zero]
     rfl
   | some x y h =>
@@ -169,7 +169,7 @@ theorem conj_maps_nonzero_subgroup (logHeight_add_le_add : FrameModelAdditivity)
   refine ⟨?_, ?_⟩
   · obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 hQLeft
     obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.1 (hS.2.2 σ)
-    have hσ : is_galois_of_algebraic_alg_closed W σ (k • ((N / n) • T)) = (k * m) • ((N / n) • T) := by
+    have hσ : galoisPointMap W σ (k • ((N / n) • T)) = (k * m) • ((N / n) • T) := by
       rw [map_zsmul, map_nsmul, ← hm, mul_smul, smul_comm (N / n) m T]
     rw [← point_to_model_zsmul logHeight_add_le_add fr k]
     rcases conj_pointToModel_eq_or_neg fr σ he (k • ((N / n) • T)) with h | h

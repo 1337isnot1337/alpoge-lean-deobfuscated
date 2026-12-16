@@ -38,7 +38,7 @@ end MixedShimura2
 section
 namespace MixedShimura2.Special2
 open Matrix Complex NumberField
-open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar IsHolomorphicAtIdentity riemannQuarticRelation cellsFromWires rationalInvariantSubspaces Dual)
+open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar IsHolomorphicAtIdentity riemannQuarticRelation cellsFromWires rationalInvariantSubspaces Dual)
 def ThetaHeightQuadraticStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (M : ℕ), 4 ∣ M → 0 < M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → Fintype.card ι ≤ R₀ → M ≤ R₀ → ∃ c : ℝ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (E : Matrix ι ι ℤ) J θ g,
   thetaChar E J θ → riemannQuarticRelation g E θ → g ≤ Fintype.card ι → HasBoundedAnnihilatingPolynomial (valClosure E θ M 0) → ∃ 𝒜 : Submodule ℚ (ι → ℝ),
@@ -57,15 +57,15 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2)
+open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2)
 def ThetaLinearRelationStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → Fintype.card ι ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (E : Matrix ι ι ℤ) J θ (k : ComplexSubfield) [NumberField k]
   (η : ℝ) (N' R : ℕ) (w : ι → ℝ) (y : Fin (4 * R + 3) → ι → ℤ), thetaChar E J θ → 0 < N' → 1 ≤ η → 60 * R * normSq2 E J w ≤ 1 →
   (∀ σ, IsTrivialOn k σ → ∀ N, 0 < N → ∃ (u : _) (b : ι → ℤ), ThetaLineGaloisCompatibility E θ N σ u w (N' • b)) →
   (∀ N, 0 < N → N' ∣ N → ∀ t : ℚ, |t| ≤ R → HasBoundedAnnihilatingPolynomial (valClosure E θ N ((t : ℝ) • w)) ∧ projectiveHeight (valClosure E θ N ((t : ℝ) • w)) ≤ η) →
-  (∀ P x, ∃ a, ‖θ x‖ ≤ Real.exp η * ‖shift_invariant_of_le E (survives N' a) θ P‖) →
+  (∀ P x, ∃ a, ‖θ x‖ ≤ Real.exp η * ‖twistedTranslate E (survives N' a) θ P‖) →
   c * Module.finrank ℚ k * (η + Real.log (R + 1)) < R → ∀ n : ℕ, ∃ ξ : Fin _ → ℂ, ξ ≠ 0 ∧ ∀ j : ℤ, |j| ≤ R * 2 ^ n →
-    ∀ a : ι → ℤ, ∑ i, ξ i * shift_invariant_of_le E (survives N' (y i)) θ (((j : ℝ) / 2 ^ n) • w + augmentedCoords (N' • a)) = 0
+    ∀ a : ι → ℤ, ∑ i, ξ i * twistedTranslate E (survives N' (y i)) θ (((j : ℝ) / 2 ^ n) • w + augmentedCoords (N' • a)) = 0
 def ThetaTranslationBoundStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (M r : ℕ), 4 ∣ M → 0 < M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → Fintype.card ι ≤ R₀ → M ≤ R₀ → r ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧
   ∀ (E : Matrix ι ι ℤ) J θ g
   (k : ComplexSubfield) [NumberField k] (X : ℝ) (v : Matrix ι (Fin r) ℝ), thetaChar E J θ → riemannQuarticRelation g E θ → g ≤ Fintype.card ι → Std E →
@@ -97,7 +97,7 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
 open Siegel2.hErrorNonneg2 (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -127,8 +127,8 @@ def BoundedTraceAnnihilatorDecomposition : Prop := ∀ g r, ∀ R₀ : ℕ, Grow
 def LieAlgebraGeneratorBounds : Prop := ∀ g r, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
   ∀ (𝔩 𝔢 : Submodule ℚ (MatrixFamily g ℚ)) (U : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)) (L : Sub r) (X q q' : ℕ)
   (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (s₀ : ReducedFourVertexData r ℤ) (𝔥 : Lie (g + r)), SpannedByBounded 𝔩 X → SpannedByBounded 𝔢 X → SpannedByBounded U X → SpannedByBounded L X → 0 < q → q ≤ X → 0 < q' → q' ≤ X → (∀ i j, |v₀ i j| ≤ X) →
-  (∀ i j, |s₀ i j| ≤ X) → s₀.IsSymm → (∀ A, A ∈ 𝔥 ↔ ∃ c a, ∃ v ∈ U, ∃ S ∈ L, group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀) * A *
-    (group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀))⁻¹ = toSubmodule2 c a v S ∧ IsInfinitesimallySymplectic a ∧ (∃ b ∈ 𝔩, a - b ∈ 𝔢) ∧ ∀ w ∈ U, a * w ∈ U) →
+  (∀ i j, |s₀ i j| ≤ X) → s₀.IsSymm → (∀ A, A ∈ 𝔥 ↔ ∃ c a, ∃ v ∈ U, ∃ S ∈ L, jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀) * A *
+    (jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀))⁻¹ = toSubmodule2 c a v S ∧ IsInfinitesimallySymplectic a ∧ (∃ b ∈ 𝔩, a - b ∈ 𝔢) ∧ ∀ w ∈ U, a * w ∈ U) →
   SpannedByBounded 𝔥.toSubmodule ((X + 2) ^ c)
 def BlockRelationDataBounds : Prop := ∀ g M b, MixedLevelBounds g M b → ∀ r R₀, b ≤ R₀ → r ≤ R₀ → ∃ e : ℕ, e ≤ GrowthBounds.E 16 R₀ ∧
   ∀ (T : CoordinateFamily (g + r)) k (X : ℕ), IsReducedMixedPoint (1 / N.reduce2 g) T → HasBoundedArithmeticData M T k X →

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.A
 open Matrix Filter Topology IsUltrametricDist PureShimura2.L PureShimura2.E.TorsionApproximation Module
 open NormedSpace (exp)
-open GeometricPointStabilizers (EntriesBounded2 centralizerSet left_combined_of_linear_input hHeightAux4 BoxInputIndex)
+open GeometricPointStabilizers (EntriesBounded2 centralizerSet lieNormalizer hHeightAux4 BoxInputIndex)
 open scoped Nat
 variable {n l : ℕ} [Fact l.Prime] {L : LieLattice2 n}
 
@@ -96,8 +96,8 @@ theorem norm_add_le_of_le4 {E : Type} [SeminormedAddCommGroup E] [IsUltrametricD
 theorem eq_zero_of_norm_le_mul_lt_one {E : Type} [NormedAddCommGroup E] {x : E} {c : ℝ} (h : ‖x‖ ≤ c * ‖x‖) (c1 : c < 1) : x = 0 :=
   norm_le_zero_iff.1 (by nlinarith [norm_nonneg x])
 theorem mem_tensor_iff2 {a x : Vec2 n ℚ_[l]} : x ∈ tensor2 L a ↔ ad L ℚ_[l] a *ᵥ x = 0 := Iff.rfl
-theorem mem_normalizer_iff4 {K : Type} [Field K] {V : centralizerSet n K} {a : Vec2 n K} : a ∈ left_combined_of_linear_input L V ↔ ∀ b ∈ V, ad L K a *ᵥ b ∈ V := by
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply]
+theorem mem_normalizer_iff4 {K : Type} [Field K] {V : centralizerSet n K} {a : Vec2 n K} : a ∈ lieNormalizer L V ↔ ∀ b ∈ V, ad L K a *ᵥ b ∈ V := by
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply]
   exact forall₂_congr fun b _ => by rw [ad_mul_vec_antisymm, neg_mem_iff]
 
 theorem finrank_map_add_finrank_inf_ker {K : Type} [Field K] (V : centralizerSet n K) (f : SquareMatrix n K) :
@@ -259,7 +259,7 @@ theorem centralizer_conjugation_statement : CentralizerConjugacyUnderPerturbatio
 theorem aeval_mem_subring6 {R : Type} [Ring R] (S : Subring R) {A : R} (h : A ∈ S) (g : Polynomial ℤ) : Polynomial.aeval A g ∈ S :=
   Algebra.adjoin_le (S := subalgebraOfSubring S) (Set.singleton_subset_iff.2 h) (Polynomial.aeval_mem_adjoin_singleton ℤ A)
 variable (n l) in
-def forall_mem_countable : Subring (SquareMatrix n ℚ_[l]) where
+def unitBallSubring : Subring (SquareMatrix n ℚ_[l]) where
   carrier := {A | ‖A‖ ≤ 1}
   mul_mem' a b := (norm_mul_le_of_norm_le_one a _).trans b
   one_mem' := quintic_arith_bound
@@ -290,7 +290,7 @@ theorem exists_quasi_inverse_of_ad (h : truncWittVars L a) : ∃ Q : SquareMatri
     refine ⟨(-(c : ℚ_[l])⁻¹) • Polynomial.aeval (ad L ℚ_[l] a) g, ?_, smul_right_injective _ c2 ?_,
       fun S m => S.smul_mem (aeval_mem_subring6 S.toSubring m g) _⟩
     · rw [norm_smul, norm_neg, norm_inv, c1, inv_one, one_mul]
-      exact aeval_mem_subring6 (forall_mem_countable n l) ((norm_ad_le a).trans add7) g
+      exact aeval_mem_subring6 (unitBallSubring n l) ((norm_ad_le a).trans add7) g
     · rw [← e1, map_mul, map_add, map_mul, Polynomial.aeval_X, Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one,
         ← Int.cast_smul_eq_zsmul ℚ_[l]] at e
       simp only
@@ -326,7 +326,7 @@ theorem projection_mulVec_of_mem {π : SquareMatrix n ℚ_[l]} (h : HasIntegralG
 theorem mulVec_mem_of_integralGrading {π : SquareMatrix n ℚ_[l]} (h : HasIntegralGrading L π V) (x : Vec2 n ℚ_[l]) : π *ᵥ x ∈ V := h.2.2.2.1.le ⟨x, rfl⟩
 theorem projection_killing_selfAdjoint {π : SquareMatrix n ℚ_[l]} (h : HasIntegralGrading L π V) (x y : Vec2 n ℚ_[l]) : (π *ᵥ x) ⬝ᵥ killingMatrix2 L ℚ_[l] *ᵥ y = x ⬝ᵥ killingMatrix2 L ℚ_[l] *ᵥ π *ᵥ y := by
   rw [← vecMul_transpose, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, h.2.2.1]
-theorem ad_projection_eq_on_subspace {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) {π : SquareMatrix n ℚ_[l]} (h : HasIntegralGrading L π V) (add7 : a ∈ left_combined_of_linear_input L V) {x : Vec2 n ℚ_[l]} (m : x ∈ V) :
+theorem ad_projection_eq_on_subspace {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L) {π : SquareMatrix n ℚ_[l]} (h : HasIntegralGrading L π V) (add7 : a ∈ lieNormalizer L V) {x : Vec2 n ℚ_[l]} (m : x ∈ V) :
     ad L ℚ_[l] (π *ᵥ a) *ᵥ x = ad L ℚ_[l] a *ᵥ x := by
   have w : ad L ℚ_[l] (π *ᵥ a) *ᵥ x - ad L ℚ_[l] a *ᵥ x ∈ V := sub_mem (h.2.2.2.2 _ (mulVec_mem_of_integralGrading h a) x m) (mem_normalizer_iff4.1 add7 x m)
   rw [← sub_eq_zero]
@@ -387,7 +387,7 @@ theorem integralAuto_iff {g : SquareMatrix n ℚ_[l]} : hHeightAux4 L g ↔ harm
 theorem auxiliary_bound_of_function_estimate : LocalIntegrality2 := by
   rintro n L l _ ⟨J, hIndexJ⟩ G _ ϱ G₀ hG0Open hG0Spec x hMax2 ε e
   have p0 := hrZeroCond (l := l)
-  have hAdMem : ad L ℚ_[l] x ∈ jacobian_det_ne_zero_of_relations l (G₀.toSubmonoid.map ϱ) := (Submodule.span_le (p := (jacobian_det_ne_zero_of_relations l _).comap (adLinear L ℚ_[l]))).2 (by
+  have hAdMem : ad L ℚ_[l] x ∈ tangentSubmodule l (G₀.toSubmonoid.map ϱ) := (Submodule.span_le (p := (tangentSubmodule l _).comap (adLinear L ℚ_[l]))).2 (by
     rintro a ⟨g, m, -, t⟩
     obtain ⟨i, i0, -, hPowMem⟩ := Subgroup.exists_pow_mem_of_index_ne_zero hG0Spec g
     have t1 : Tendsto (fun j : ℕ => ϱ g ^ (m * l ^ j)) atTop (𝓝 1) := by

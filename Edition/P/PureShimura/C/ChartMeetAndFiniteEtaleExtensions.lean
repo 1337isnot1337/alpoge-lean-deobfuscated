@@ -17,12 +17,12 @@ def LocalPowers (k e : ℕ) (i : Fin (C.r 3)) (𝓗 : Set (SquareMatrix D.n ℚ)
   ι.Finite ∧ IsRegular (p : B) ∧ (Localization.awayMap ι p).Etale ∧ IsIntegrallyClosedIn B (Localization.Away (p : B)) ∧
     (∀ x y E, a.On2 x y E → ∀ β ∈ 𝓗, ∃! x', RingHom.comp x' ι = x ∧ On2 x' y β) ∧
     (∀ x' y E, a.On2 (RingHom.comp x' ι) y E → ∃ β ∈ 𝓗, ∀ β', On2 x' y β' ↔ ∃ γ ∈ D.level2 3, β' = queryKey γ.1 * β) ∧
-    (∀ x' y β, On2 x' y β → ∀ l, (x' (g l) : ℂ) * (D.idx5 (criterion_of_coordinate_denominators β) y ^ k * C.θ 3 y i) = p ^ e * C.θ 3 (translateWitt β y) l) ∧
+    (∀ x' y β, On2 x' y β → ∀ l, (x' (g l) : ℂ) * (D.idx5 (ratMatrixToComplex β) y ^ k * C.θ 3 y i) = p ^ e * C.θ 3 (translateWitt β y) l) ∧
     ∀ (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) (x' : B →+* O),
       ∃ T ∈ C.𝒯 3, ∀ l ∈ T, x' (g l) ≠ 0 ∧ ∀ l', x' (g l) ∣ x' (g l')
 def EntrywiseCongrMod (i : Fin (C.r 3)) (f : Fin (C.r 3) → b.R) : Prop := ∃ (e n : ℕ) (u : Fin n → B) (w : Fin n → SquareMatrix s.N b.R),
   (∀ x' ψ y β E E', On2 x' y β → a.On2 (x'.comp ι) y E → b.On2 ψ (translateWitt β y) E' →
-    ((p : ℂ) ^ e) • (E' * criterion_of_coordinate_denominators β) = (∑ k, x' (u k) • (w k).map ψ).map (fun z => (z : ℂ)) * E) ∧
+    ((p : ℂ) ^ e) • (E' * ratMatrixToComplex β) = (∑ k, x' (u k) • (w k).map ψ).map (fun z => (z : ℂ)) * E) ∧
   ∀ (A : Type) [CommRing A] (x' : B →+* A) (ψ : b.R →+* A), IsRegular (p : A) → IsHausdorff (Ideal.span {(p : A)}) A →
     (∀ l, x' (g l) = x' (g i) * ψ (f l)) → ∀ c, c = ∑ k, x' (u k) • (w k).map ψ → isWeightTriangular c ∧ isScaledLieCompatible s ((p : A) ^ e) c ∧
       ∀ d : Derivation ℤ A A, c.map d + c * ad s.L A (∑ j, d (x' (ι (a.t j))) • fun r => x' (ι (a.A j r))) =

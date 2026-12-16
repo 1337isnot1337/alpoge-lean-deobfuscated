@@ -15,14 +15,14 @@ open PureShimura2 (LieLattice2 ad killingMatrix2 periodPoints2 hermitianDomain2 
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-def encoding_of_combined_input (τ : CoordinateFamily g) : ℝ := 1 + ((hcLe2 τ)ᵀ * hcLe2 τ).trace
-def polynomialGrowthFunctions (𝔥 : Lie g) : Set (CoordinateFamily g → ℂ) := {f | IsHolomorphicAtIdentity (domain2 𝔥) f ∧ ∃ (C : ℝ) (n : ℕ), ∀ τ ∈ domain2 𝔥, ‖f τ‖ ≤ C * encoding_of_combined_input τ ^ n}
+def growthWeight (τ : CoordinateFamily g) : ℝ := 1 + ((hcLe2 τ)ᵀ * hcLe2 τ).trace
+def polynomialGrowthFunctions (𝔥 : Lie g) : Set (CoordinateFamily g → ℂ) := {f | IsHolomorphicAtIdentity (domain2 𝔥) f ∧ ∃ (C : ℝ) (n : ℕ), ∀ τ ∈ domain2 𝔥, ‖f τ‖ ≤ C * growthWeight τ ^ n}
 def arithmeticSubgroup (𝔥 : Lie g) : Subgroup (SubFamily g) := Subgroup.closure {δ | IsPlaneNorm 𝔥 (graphPoint δ)}
 section
 variable (𝔥 : Lie g) {G : Type} [Group G] (a : G → CoordinateFamily g → CoordinateFamily g) (j : G → CoordinateFamily g → ℂ) (ν : CoordinateFamily g → ℝ)
 def Upper : Prop := ∃ G₀ : Subgroup G, G₀.FiniteIndex ∧ ∀ γ ∈ G₀, ∃ δ ∈ arithmeticSubgroup 𝔥, ∀ τ ∈ domain2 𝔥, a γ τ = act2 δ.1 τ
 def Lower2 : Prop := ∃ Λ : Subgroup (arithmeticSubgroup 𝔥), Λ.FiniteIndex ∧ ∀ δ ∈ Λ, ∃ γ, ∀ τ ∈ domain2 𝔥, a γ τ = act2 δ.1.1 τ
-def hDivMul2 : Prop := ∃ (C : ℝ) (n : ℕ), 0 < n ∧ ∀ τ ∈ domain2 𝔥, 0 < ν τ ∧ 1 ≤ C * ν τ * encoding_of_combined_input τ ^ n ∧ ν τ ^ n * encoding_of_combined_input τ ≤ C
+def hDivMul2 : Prop := ∃ (C : ℝ) (n : ℕ), 0 < n ∧ ∀ τ ∈ domain2 𝔥, 0 < ν τ ∧ 1 ≤ C * ν τ * growthWeight τ ^ n ∧ ν τ ^ n * growthWeight τ ≤ C
 structure GaussianFiltrationData : Prop where
   sp : Siegel2.IsSymplecticLieSubalgebra 𝔥
   ne : (domain2 𝔥).Nonempty
@@ -42,7 +42,7 @@ end
 def AnalyticityAndNormalSums : Prop := ∀ g (𝔥 : Lie g) τ₀, IsAdmissibleExtension 𝔥 τ₀ → (∀ f, IsHolomorphicAtIdentity (domain2 𝔥) f →
     AnalyticOn ℂ (fun τ : Fin g → Fin g → ℂ => f (Matrix.of τ)) {τ | Matrix.of τ ∈ domain2 𝔥}) ∧
   ∀ (ι : Type) (f : ι → CoordinateFamily g → ℂ), (∀ i, IsHolomorphicAtIdentity (domain2 𝔥) (f i)) →
-    (∀ R : ℝ, ∃ u : ι → ℝ, Summable u ∧ ∀ i, ∀ τ ∈ domain2 𝔥, encoding_of_combined_input τ ≤ R → ‖f i τ‖ ≤ u i) →
+    (∀ R : ℝ, ∃ u : ι → ℝ, Summable u ∧ ∀ i, ∀ τ ∈ domain2 𝔥, growthWeight τ ≤ R → ‖f i τ‖ ≤ u i) →
       IsHolomorphicAtIdentity (domain2 𝔥) fun τ => ∑' i, f i τ
 def AutomorphicClosedSetCriterion : Prop := ∀ g (𝔥 : Lie g) (G : Type) [Group G] (a : G → CoordinateFamily g → CoordinateFamily g) j ν, GaussianFiltrationData 𝔥 a j ν → ∀ Γ W,
   Closed2 (domain2 𝔥) (boundedAutomorphicForms 𝔥 a j ν Γ) W ↔ Closed2 (domain2 𝔥) (polynomialGrowthFunctions 𝔥) W ∧ hom_isSaturated a Γ W = W

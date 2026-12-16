@@ -11,7 +11,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 open Siegel2.uniformHeightOrSubspace.G
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -118,7 +118,7 @@ theorem graded_family_conj (routing_lower_bound : GramDeterminantBounds) {G : Ty
 theorem map_beta (f : Point3 g → Point3 g) (a : SubmoduleReindexing g) (t : ℂ) : (a.map f).β t = f (a.β t) := rfl
 theorem modularAction_apply (α : Bool → SubFamily g) (τ : Bool → CoordinateFamily g) (j : Bool) : modularAction α τ j = act2 (α j).1 (τ j) := rfl
 
-theorem composed_maps_related {a : SubmoduleReindexing g} {f₁ f₂ f₃ f₄ : Point3 g → Point3 g} (h : ((a.map f₁).map f₂).bounded_descent_of_flatness)
+theorem composed_maps_related {a : SubmoduleReindexing g} {f₁ f₂ f₃ f₄ : Point3 g → Point3 g} (h : ((a.map f₁).map f₂).IsAnalyticDisc)
     (he : ∀ t ∈ ball a.c a.R, f₂ (f₁ (a.β t)) = f₄ (f₃ (a.β t))) : IntegralAdjoints ((a.map f₁).map f₂) ((a.map f₃).map f₄) :=
   related_of_eqOn_same_center h rfl rfl he
 

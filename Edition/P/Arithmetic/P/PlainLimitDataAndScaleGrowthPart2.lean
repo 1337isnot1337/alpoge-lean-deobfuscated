@@ -38,8 +38,8 @@ def t (W : Setup2 d n) : ℝ := Real.log W.J
 def Λ (W : Setup2 d n) : Finset ℝ := geometricGrid (1 / 2) (etaOfScale W.J) (Real.log W.J ^ W.b)
 end Setup2
 
-def ten_pow_eight_le_T : ℝ := 10 ^ 30
-def largeTFilter {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | ten_pow_eight_le_T ≤ W.t}
+def tThreshold : ℝ := 10 ^ 30
+def largeTFilter {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | tThreshold ≤ W.t}
 
 class Control (Q x : ℝ) (w : outParam ℤ) : Prop where
   le : |x| ≤ Q ^ w

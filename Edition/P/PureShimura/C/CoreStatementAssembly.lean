@@ -16,7 +16,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.Q (bounded_mul6)
 open PureShimura2.LT.A (B)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat IsKilledByAd)
-open PureShimura2.normProduct (isAdaptedTripleBlock criterion_of_coordinate_denominators)
+open PureShimura2.normProduct (isAdaptedTripleBlock ratMatrixToComplex)
 open PureShimura2.Top.KernelBound (ker_ratCast_eq_bot)
 variable {Φ : ℕ → ℕ} {S : Scheme2}
 theorem exists_adapted_projector (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) {D : Datum2} {R : ℕ} (s : PureShimuraBounds2.isBoundedDatum D R) :
@@ -49,7 +49,7 @@ theorem core_conclusion_of_inputs (g : PureShimuraBounds2.MonotoneWithAckermannL
   have mk := PureShimuraBounds2.M.valData_forall fun U => PureShimuraBounds2.M.valData_mono_imp (fieldInput2.smul_up_eq_self (Φ (Φ R))) (fun p v _ h σ t =>
     (toPoint2 (D₁ U) _ 3 (Φ R) (s U).1 PureShimuraBounds2.M.logT_three2 (progression2 _ _ _ (l U).one.1.1).1 (s U).2.2.1 σ (h σ t)).2.1) le_rfl
   have r := fun U => rc _ _ _ _ (l U).one.1 rfl (s U)
-  have o : harm D.L (1 : SquareMatrix D.n ℚ) ∧ ∀ a, IsKilledByAd D c a → criterion_of_coordinate_denominators 1 *ᵥ LT.A.criterion_of_coordinate_denominators a = LT.A.criterion_of_coordinate_denominators a := ⟨fun x => by simp, fun a _ => by rw [rat_cast_single_one, one_mulVec]⟩
+  have o : harm D.L (1 : SquareMatrix D.n ℚ) ∧ ∀ a, IsKilledByAd D c a → ratMatrixToComplex 1 *ᵥ LT.A.ratVecToComplex a = LT.A.ratVecToComplex a := ⟨fun x => by simp, fun a _ => by rw [rat_cast_single_one, one_mulVec]⟩
   have a := PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and mk hEntriesMem2) (PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_coprime d0) (PureShimuraBounds2.M.valData_coprime three_pos))
   refine ⟨⟨PureShimuraBounds2.M.valData_mono_imp (PureShimuraBounds2.M.valData_and (PureShimuraBounds2.M.valData_and a (PureShimuraBounds2.M.valData_of_large_primes (PureShimuraBounds2.M.large_primes_valid_act g (Φ R) D.n d0))) (PureShimuraBounds2.M.valData_forall fun U => (r U).1))
       (fun p v hp ⟨⟨⟨⟨mk, hEntriesMem2⟩, dp, _⟩, al⟩, h⟩ M hMPos σ u F m => charactersAgreeOn_of_descent hp b G dp m ce kl hEntriesMem2 o.1 o.2 (mul_pos hMPos.1 d0) fun U t => ?_) (by omega),

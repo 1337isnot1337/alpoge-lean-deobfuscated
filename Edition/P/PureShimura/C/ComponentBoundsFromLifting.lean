@@ -69,7 +69,7 @@ theorem component_bounds_of_lifting [PureShimuraBounds2.T.Sc] (hE : ResiduePower
   have u0 : s.u ≠ 0 := left_ne_zero_of_mul_eq_one s.un.2.1
   obtain ⟨P, hP⟩ := lagrangeInterpolant T.isBounded_iff2.1 co (injOn_zpow u0 s.un.2.2.2) Int.cast
   obtain ⟨Q, hQ⟩ := lagrangeInterpolant T.isBounded_iff2.1 (fun _ _ => mem_weightSpace_iff2.1) Int.cast_injective.injOn (s.u ^ ·)
-  have fx' {y} (p : HasBoundedDuplicationModel b v y τ.h (s.L ⊓ i.F)) {k} (g : k ∈ G D₁.L ℚ_[l]) (c : k ∈ genericFiberMap {(shiftedCoordEval l δ).1}) : k ∈ smul_up_eq_self y :=
+  have fx' {y} (p : HasBoundedDuplicationModel b v y τ.h (s.L ⊓ i.F)) {k} (g : k ∈ G D₁.L ℚ_[l]) (c : k ∈ genericFiberMap {(shiftedCoordEval l δ).1}) : k ∈ vecStabilizer y :=
     mem_stabilizer_iff3.2 (p.perm_apply_eq_of_fixes_torsion T.mem.2.2.2.2.1 (fun x y => ⟨mul_mem (hL x) (hL y), s.fl.2.1 _ (mul_mem (hL x) (hL y)) (by
       rw [star_mul', show star (τ.h x) = -τ.h x from congrFun st x, show star (τ.h y) = -τ.h y from congrFun st y, neg_mul_neg])⟩) hRhoInv
       (exists_scaled_trace_projection T.isBounded_iff2.1 fun i _ y m => (hP i y m).trans (mem_weightSpace_iff2.1 m).symm) g (mem_centralizer_singleton_iff2.1 c))

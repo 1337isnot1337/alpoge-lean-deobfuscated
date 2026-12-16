@@ -17,7 +17,7 @@ variable {G g r : ℕ}
 theorem exists_paired_lie_with_membership (h4 : ComplexStructureEquivariance) (𝔮 𝔟 ambientLie : Lie (g + r)) (hP : ∀ A ∈ 𝔮, IsParabolicInfinitesimal A) (hn : 𝔮 ≤ 𝔟.normalizer) (hq : ambientLie ≤ 𝔮) :
     ∃ 𝔥 : Lie ((g + g) + (r + r)),
       (∀ X, X ∈ 𝔥 ↔ ∃ A ∈ 𝔮, ∃ A' ∈ ambientLie, A' - A ∈ 𝔟 ∧ (∀ j, A' *ᵥ low ℚ g j = A *ᵥ low ℚ g j) ∧ X = left_auxiliary_condition_proof A A') ∧
-      ∀ X, IsAdmissibleExtension 𝔥 X ↔ ∃ T T', X = reindexedBlockDiagonal T T' ∧ IsAdmissibleExtension 𝔮 T ∧ IsAdmissibleExtension ambientLie T' ∧ T' ∈ scheme_bound_of_auxiliary_inputs 𝔟 T := by
+      ∀ X, IsAdmissibleExtension 𝔥 X ↔ ∃ T T', X = reindexedBlockDiagonal T T' ∧ IsAdmissibleExtension 𝔮 T ∧ IsAdmissibleExtension ambientLie T' ∧ T' ∈ lieLocus 𝔟 T := by
   have z : ∀ A ∈ 𝔮, ∀ B ∈ 𝔮, ∀ j, (A * B - B * A) *ᵥ low ℚ g j = 0 := fun A hA B hB j => by
     obtain ⟨-, c, a⟩ := hP A hA
     obtain ⟨-, d, b⟩ := hP B hB
@@ -203,7 +203,7 @@ theorem paired_lie_bounds_of_inputs (l : auxiliaryForms) (b1 : hBOne) (blockSumE
   rw [GrowthBounds.E_comp] at hμ p1 p2
   have hProdSpec := fun p p' => ((l.orbitEquiv g r g r).1 p p').1.2
   refine ⟨μ, hμ, ρ, rename (Sum.map id fun k => (π₁ k, π₂ k)) '' 𝒢, ?_, p2, fun p hp p' hp' =>
-    Iff.trans (b := reindexedBlockDiagonal p p' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization (g + g) (r + r) M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (reindexedBlockDiagonal a a'))) ?_ ⟨?_, ?_⟩⟩
+    Iff.trans (b := reindexedBlockDiagonal p p' ∈ orbitSet (degree_closure_realization (g + g) (r + r) M) (MixedShimura2.lieLocus 𝔥 (reindexedBlockDiagonal a a'))) ?_ ⟨?_, ?_⟩⟩
   · rintro _ ⟨F, hF, rfl⟩
     obtain ⟨hBoundedPreds, k, hScalars⟩ := p1 F hF
     refine ⟨fun t x h1 h2 => ?_, k, weightedHomogeneous_rename (by rw [Sum.elim_comp_map]; exact hScalars)⟩

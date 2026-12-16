@@ -77,7 +77,7 @@ theorem mul_proj_eq_of_block_support {σ : ℤ → ℤ} (h : ∀ a b, a ≠ σ b
 
 def leadingCoefficientSpace (s : Set ℤ) : M.Sub Unit := ⨆ l ∈ s, endoRange (G.π l)
 theorem upper_tail_eq_graded_span (i : ℤ) : G.upperTail i = G.leadingCoefficientSpace (Set.Ici i) := rfl
-theorem lower_tail_eq_graded_span (i : ℤ) : G.positive_part_diff_le_log_diff i = G.leadingCoefficientSpace (Set.Iio i) := rfl
+theorem lower_tail_eq_graded_span (i : ℤ) : G.lowerTail i = G.leadingCoefficientSpace (Set.Iio i) := rfl
 theorem endo_map_graded_span (f : M.toSubmoduleModel.endomorphismAlgebra) (s : Set ℤ) : (G.leadingCoefficientSpace s).mapEnd f = ⨆ l ∈ s, endoRange (f * G.π l) := by
   rw [leadingCoefficientSpace, ← G.endoRange_setProj, G.endoMap_range_setProj]
 
@@ -107,7 +107,7 @@ theorem map_upper_tail_le_iff {i j : ℤ} :
   simp only [Set.mem_Ici, not_le, ge_iff_le]
 
 theorem map_lower_tail_le_iff {i j : ℤ} :
-    (G.positive_part_diff_le_log_diff i).mapEnd f ≤ G.positive_part_diff_le_log_diff j ↔ ∀ a ≥ j, ∀ b < i, G.π a * f * G.π b = 0 := by
+    (G.lowerTail i).mapEnd f ≤ G.lowerTail j ↔ ∀ a ≥ j, ∀ b < i, G.π a * f * G.π b = 0 := by
   rw [G.lower_tail_eq_graded_span i, G.lower_tail_eq_graded_span j, map_graded_span_le_iff]
   simp only [Set.mem_Iio, not_lt, ge_iff_le]
 
@@ -146,7 +146,7 @@ theorem IsLowerUnitriangular.mul (hf : G.IsLowerUnitriangular f) (hg : G.IsLower
   · rw [Finset.Icc_eq_empty_of_lt hab, Finset.sum_empty, G.trace_zero_on_real_span a b hab.ne]
   · rw [Finset.Icc_self, Finset.sum_singleton, hf a a le_rfl, G.idem, ← mul_assoc, hg a a le_rfl, G.idem]
 
-theorem IsLowerUnitriangular.eq_one_of_stabilizes_grading (h : G.IsLowerUnitriangular g) (h' : ∀ i, Stab g (G.positive_part_diff_le_log_diff i)) : g = 1 := G.ext_blocks fun a b => by
+theorem IsLowerUnitriangular.eq_one_of_stabilizes_grading (h : G.IsLowerUnitriangular g) (h' : ∀ i, Stab g (G.lowerTail i)) : g = 1 := G.ext_blocks fun a b => by
   rw [mul_one]
   rcases le_or_gt a b with hab | hab
   · exact h a b hab

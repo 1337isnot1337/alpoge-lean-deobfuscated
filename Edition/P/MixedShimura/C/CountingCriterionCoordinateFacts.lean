@@ -36,10 +36,10 @@ theorem truncated_power_analytic (b1 : hBOne) (j : Bool) {v : Point3 (augmentedC
 theorem sum_abs_upper_tail_le {L : ℕ} {a : AuxVar2 (g + r)} (h : BoundedWittIndex L a) : ∑ j, |a (.inr (Fin.natAdd g j))| ≤ 4 * L * r := by
   obtain ⟨b, ⟨o, μ, h1, h2⟩, h3⟩ := h
   have : ∀ j, |a (.inr (Fin.natAdd g j))| ≤ 4 * L := fun j => by
-    have v : mul_vec_eq_of_cm_fixed_torsion o j = 0 ∨ mul_vec_eq_of_cm_fixed_torsion o j = 1 := by
+    have v : pairIndicator o j = 0 ∨ pairIndicator o j = 1 := by
       cases o with
       | none => exact .inl rfl
-      | some p => simp only [mul_vec_eq_of_cm_fixed_torsion, Option.elim]; split_ifs <;> simp
+      | some p => simp only [pairIndicator, Option.elim]; split_ifs <;> simp
     have e := h2 j
     rw [h3, abs_mul]
     rcases v with v | v <;> rw [v] at e

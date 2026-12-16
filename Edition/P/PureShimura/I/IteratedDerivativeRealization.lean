@@ -105,9 +105,9 @@ theorem pull {W : ι' → E' → E'} {β : ι' → ι} {Φ : E' → E} {q : E'} 
 end
 
 variable {N n : ℕ} {c : List (Fin N) → ℂ} {C : ℝ}
-def degree_le_of_bounded_shear (I : Fin n → Fin N) : ContinuousMultilinearMap ℂ (fun _ : Fin n => Fin N → ℂ) ℂ :=
+def coordinateMultilinearMap (I : Fin n → Fin N) : ContinuousMultilinearMap ℂ (fun _ : Fin n => Fin N → ℂ) ℂ :=
   (ContinuousMultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ).compContinuousLinearMap fun i => .proj (I i)
-def tensorEval (c : List (Fin N) → ℂ) : FormalMultilinearSeries ℂ (Fin N → ℂ) ℂ := fun n => ∑ I, (c (List.ofFn I) / n !) • degree_le_of_bounded_shear I
+def tensorEval (c : List (Fin N) → ℂ) : FormalMultilinearSeries ℂ (Fin N → ℂ) ℂ := fun n => ∑ I, (c (List.ofFn I) / n !) • coordinateMultilinearMap I
 abbrev singleDirections : Fin N → (Fin N → ℂ) → Fin N → ℂ := fun i _ => Pi.single i 1
 def Control (C : ℝ) (c : List (Fin N) → ℂ) : Prop := ∀ w, ‖c w‖ ≤ C ^ (w.length + 1) * w.length !
 theorem norm_tensorEval_le (h : Control C c) (n : ℕ) : ‖tensorEval c n‖ ≤ N ^ n * C ^ (n + 1) := by
@@ -121,7 +121,7 @@ theorem norm_tensorEval_le (h : Control C c) (n : ℕ) : ‖tensorEval c n‖ �
     simpa only [List.length_ofFn] using h (List.ofFn I)
 theorem tensorEval_single_apply (J : Fin n → Fin N) : (tensorEval c n fun i => Pi.single (J i) 1) = c (List.ofFn J) / n ! := by
   rw [tensorEval, ContinuousMultilinearMap.sum_apply, Finset.sum_eq_single J (fun I _ e => ?_) (by simp)]
-  · simp [degree_le_of_bounded_shear]
+  · simp [coordinateMultilinearMap]
   · obtain ⟨i, e⟩ := Function.ne_iff.1 e
     exact mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i) (Pi.single_eq_of_ne e _))
 theorem iterDeriv_coord_eq_iteratedFDeriv {ψ : (Fin N → ℂ) → ℂ} (J : Fin n → Fin N) {q} (a : AnalyticAt ℂ ψ q) :
@@ -158,7 +158,7 @@ theorem exists_analytic_with_prescribed_derivs (C0 : 0 ≤ C) (v : Fin N → ℂ
     exact (mul_le_mul_of_nonneg_right (norm_sub_le _ _) (by positivity)).trans
       ((add_mul _ _ _).trans_le (add_le_add (b _ h₀ n) (b _ h n)))
   have t := tendsto_tsum_of_dominated_convergence g (fun n => ((show Tendsto (fun a => tensorEval (c a) n) 𝓕 (𝓝 (tensorEval c₀ n)) from
-    tendsto_finset_sum _ fun I _ => ((l (List.ofFn I)).div_const _).smul_const (degree_le_of_bounded_shear I)).const_sub
+    tendsto_finset_sum _ fun I _ => ((l (List.ofFn I)).div_const _).smul_const (coordinateMultilinearMap I)).const_sub
       (tensorEval c₀ n)).norm.mul_const ((r : ℝ) ^ n)) d
   simp only [sub_self, norm_zero, zero_mul, tsum_zero] at t
   filter_upwards [h, d, t.eventually_lt_const ε0] with a h d t z m

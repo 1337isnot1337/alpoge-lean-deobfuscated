@@ -19,7 +19,7 @@ variable {D₀ : Datum2} {m₀ : ℕ} (ρ₀ : Fin D₀.n → SquareMatrix m₀ 
   (e₀ : Fin 2 → SquareMatrix m₀ ℚ)
 def frobeniusPower (η : ℝ) : Prop := ∀ D ι X t m ρ ψ a z e q, AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → HasLocalFactorNetwork (m := m) ρ ψ a z (reindexRat ι y₀) t e X q →
   shareChannel ρ ψ a z ι ρ₀ backMap a₀ z₀ e₀ e X → ∀ B T (α l : Fin 2 → _) (e' : Fin 2 → _) x,
-    (∀ i, hPowDiv2.neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ shift_invariant_of_le ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
+    (∀ i, hPowDiv2.neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ HasIntertwiningLift ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
       hPowDiv2.nearTwistedFixedPoint D (reindexRat ι y₀) t η T l x → (e' 0).rank ≤ (e' 1 * e' 0).rank + (minpoly ℚ a).natDegree
 theorem rank_statement_eq_exists_scale : rankDropBound = ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀, GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ → ∃ η > 0, frobeniusPower ρ₀ backMap a₀ z₀ y₀ t₀ e₀ η := rfl
 theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (eta : PureShimuraBounds2.TorusRealizesGoodSet.LocalImmersionStatement F) {R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) (sl : PureShimuraBounds2.TorusRealizesGoodSet.BoxRow R D₀) (hMLeR : m₀ ≤ R)

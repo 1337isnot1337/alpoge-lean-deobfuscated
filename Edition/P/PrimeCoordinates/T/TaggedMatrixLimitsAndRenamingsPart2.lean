@@ -253,7 +253,7 @@ theorem HasTaggedMatrixLimit.perm_apply_eq_of_fixes_torsion (hΦ : HasTaggedMatr
   have hRenamingAux : ∀ (δ : RenamingGroup) (I : Finset CoordSlot), Renaming δ.1 I →
       Disjoint (pairIndexSet p j (2 * m + 2) (2 * m + 3)) I →
       ∀ (g : LinearGroup p j) {y : W.M.F}, (pairExpansion g 0 1).On2 y →
-      (pairExpansion g 0 1).cast_val_of_dvd = agreeOff (pairIndexSet p j (2 * m + 2) (2 * m + 3)) →
+      (pairExpansion g 0 1).offBlockPartition = agreeOff (pairIndexSet p j (2 * m + 2) (2 * m + 3)) →
       (∀ ω, evenLinearForm (survives g 0) (δ.1 ω) = evenLinearForm (survives g 0) ω) → (∀ ω, evenLinearForm (survives g 1) (δ.1 ω) = evenLinearForm (survives g 1) ω) →
       δ • y = y := by
     intro δ I hδ hd g y hy hc e₀ e₁

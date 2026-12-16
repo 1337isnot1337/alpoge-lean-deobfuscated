@@ -18,7 +18,7 @@ open EntrywiseAnalyticAt.P (channelSide rebased_domain_eq nsmul_eq_zero_of_mem_k
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x x' y v : Vec2 D.n ℝ} {ξ : Vec2 D.n ℂ}
 
 theorem killing_mul_adjoint_eq (M : SquareMatrix D.n ℂ) : killingMatrix2 D.L ℂ * degree4 D M = Mᴴ * killingMatrix2 D.L ℂ := mul_nonsing_inv_cancel_left _ _ EntrywiseAnalyticAt.P.isUnit_killingMatrix_det
-theorem det_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.forall_mem_countable D.L D.y₀) {s : ℕ} {t : Fin s → ℝ} {c : Fin s → Vec2 D.n ℝ} (f : Lie.OrthogonalTripotentDecomposition D.L D.y₀ b t c)
+theorem det_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.boundedDomain D.L D.y₀) {s : ℕ} {t : Fin s → ℝ} {c : Fin s → Vec2 D.n ℝ} (f : Lie.OrthogonalTripotentDecomposition D.L D.y₀ b t c)
     (q : ∀ a, 0 < 1 - t a ^ 2) : blockMinGram D (Lie.constrainedValue D.L D.y₀ b) = ∏ a, (1 - t a ^ 2) ^ (c a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ c a) := by
   obtain ⟨B, hB⟩ := EntrywiseAnalyticAt.P.eventual_base_mem (D := D)
   have e := galois_equiv_theta_ratios _ D.L _ D.mem b h s t c f B hB

@@ -21,7 +21,7 @@ def boundedIntegralKernelStatement : Prop := ∀ n, ∃ c : ℕ, ∀ (B : ℕ) (
     x ∈ Submodule.span ℝ (Set.range fun j => frameZeroSet (v j))) ∧ ∀ K : SquareMatrix n ℤ, (∀ i j, |K i j| ≤ B) → Kᵀ = K →
     (∀ x, (∀ r ∈ R, r ⬝ᵥ x = 0) → (∀ j, x ⬝ᵥ K *ᵥ v j = 0) → x = 0) → ∃ N : ℕ, 0 < N ∧ N ≤ (B + 2) ^ c ∧
       ∀ a : Vec2 n ℤ, ∃ b, (∀ r ∈ R, r ⬝ᵥ b = 0) ∧ ∀ j, (N • a - b) ⬝ᵥ K *ᵥ v j = 0
-def CharacterizationStatement : Prop := forAllBoundedDimensions fun c D => ∀ x ∈ D.X, ∀ v, c * derivation_div_self_sub D x v ≤ 1 → ∃ x' ∈ D.X, derivation_div_self_sub D x x' ≤ c * derivation_div_self_sub D x v ∧
+def CharacterizationStatement : Prop := forAllBoundedDimensions fun c D => ∀ x ∈ D.X, ∀ v, c * domainSeparation D x v ≤ 1 → ∃ x' ∈ D.X, domainSeparation D x x' ≤ c * domainSeparation D x v ∧
   (∀ y ∈ D.X, ad D.L ℝ v *ᵥ y = 0 ↔ y = x') ∧ ∀ w, ad D.L ℝ v *ᵥ w = 0 → ad D.L ℝ x' *ᵥ w = 0
 def fixedPointApproxAssembly : Prop := NumericalBounds → boundedBasisAndDisplacement → boundedIntegralKernelStatement → CharacterizationStatement → fixedPointRationalApprox
 def pointCountingAssembly : Prop := NumericalBounds → boundedBasisAndDisplacement → SmallPointGapAndCounting
@@ -48,7 +48,7 @@ def cellEigenspaceAssembly : Prop := NumericalBounds → boundedIntegralKernelSt
 def ambientConeFromCells : Prop := cellCoverExists → cellRespectsInvolutions → cellEigenspaceBounds → UniformFiltrationExistence
 def chainStatement : Prop := NumericalBounds → latticePointPackingBound → cellCoverExists → OrbitCountingBound
 def nearbyBoundedFixedPoint : Prop := forAllPeriodPoints fun c D X => ∀ B l y, D.EquivariantBasisChanges D l → hasBoundedDenominator B l → y ∈ IsTrivialOn D (realSquareMatrix l) → ∃ y₁ ∈ IsTrivialOn D (realSquareMatrix l),
-  IsReduced2 D ((X + B + 2) ^ c) y₁ ∧ ∀ Z, IsReduced2 D Z y → derivation_div_self_sub D y₁ y ≤ (X + B + Z + 2) ^ c
+  IsReduced2 D ((X + B + 2) ^ c) y₁ ∧ ∀ Z, IsReduced2 D Z y → domainSeparation D y₁ y ≤ (X + B + Z + 2) ^ c
 def nearbyFixedPointAssembly : Prop := NumericalBounds → cellCoverExists → cellRespectsInvolutions → nearbyBoundedFixedPoint
 
 def periodicDecayBound : Prop := ∀ (F : ℂ → ℂ) (s p M : ℝ), 0 < s → 0 < p → DifferentiableOn ℂ F {z | -2 * s < z.im} →
@@ -57,7 +57,7 @@ def periodicDecayBound : Prop := ∀ (F : ℂ → ℂ) (s p M : ℝ), 0 < s → 
 def effectiveRealTailBounds : Prop := forAllBoundedDimensions fun c D => ∀ (a : D.NilpotentConeData) (j : Fin a.m) (s : ℝ), ∀ y ∈ D.X, 0 < s → c * s ^ 2 * hPolar D y (frameZeroSet (a.N j)) ≤ 1 →
   ∃ (β : ℂ → Vec2 D.n ℝ) (p : ℝ → ℝ), Tendsto p atTop atTop ∧ 1 / 2 ≤ p (-s) ∧
     (∀ f, D.IsHolomorphicAtIdentity f → DifferentiableOn ℂ (fun z => f (β z)) {z | -2 * s < z.im}) ∧ ∀ z : ℂ, -2 * s < z.im →
-      D.shift_invariant_of_le (a.coordVal (Pi.single j z)) y (β z) ∧ blockMinGram D (β z) * ‖D.idx5 (D.e2 (a.coordVal (Pi.single j z))) y‖ ^ 2 = p z.im * blockMinGram D y
+      D.IsAdjointDomainShift (a.coordVal (Pi.single j z)) y (β z) ∧ blockMinGram D (β z) * ‖D.idx5 (D.e2 (a.coordVal (Pi.single j z))) y‖ ^ 2 = p z.im * blockMinGram D y
 def realTailBoundsAssembly : Prop := ModelDimensionFormula → NumericalBounds → RankStatement → effectiveRealTailBounds
 def quotientDecayAssembly : Prop := HasPairedFlagTransfer → cellCoverExists → cellRespectsInvolutions → cellEigenspaceBounds → periodicDecayBound → effectiveRealTailBounds → boundedQuotientFamily
 
@@ -90,7 +90,7 @@ def growthEstimate2 : Prop := forAllBoundedDimensions fun c D => (∀ M k f, 0 <
     (1 + ‖y‖) * d ≤ C ∧ 1 ≤ C * (1 + ‖y‖) * d
 def poincareSeriesConverges : Prop := forAllBoundedDimensions fun c D => ∀ M a k h (C : ℝ), 0 < M → 3 ∣ M → D.IsHolomorphicAtIdentity h → (∀ y ∈ D.X, ‖h y‖ ≤ C * (1 + ‖y‖) ^ a) →
   c * (a + 1) ≤ k → D.IsAutomorphicForm M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
-    HasSum (fun γ : D.level2 M => posDef_succ_smul_sub_of_form_le D v (EntrywiseAnalyticAt.certificateBoxes D γ.1 k h) y) (posDef_succ_smul_sub_of_form_le D v (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) y)
+    HasSum (fun γ : D.level2 M => directionalDeriv D v (EntrywiseAnalyticAt.certificateBoxes D γ.1 k h) y) (directionalDeriv D v (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) y)
 def poincareSeriesAssembly : Prop := ModelDimensionFormula → NumericalBounds → uniformAuxiliaryChartBounds → poincareSeriesConverges
 def derivationFromRelationsAssembly : Prop := ThetaBaseExistence → growthFunctionVanishingOnZeros → growthEstimate2 → poincareSeriesConverges → DerivationFromBoundedRelations
 
@@ -113,9 +113,9 @@ def DenseGenericProjection : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ �
     IsNondegenerate2 D.X (fun x => A *ᵥ z x) ∧ ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f fun x => A *ᵥ z x}
 def dimensionBoundFromProjections : Prop := ThetaBaseExistence → finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → formDimensionSquareBound → E.GlobalSections2 → coordinateDependenceTransfer
 def QuotientGrowthBound : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ) β J, 0 < M → 3 ∣ M → (∀ i, D.IsAutomorphicForm M w (z · i)) → ExpansionTermIndex D β →
-  D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧ Control D (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧
+  D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (directionalJetDet D β fun x => z x ∘ J) ∧ Control D (w * (domainComplexDimension D + 1) + 1) (directionalJetDet D β fun x => z x ∘ J) ∧
     ∀ C : ℝ, 0 < w → (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k) → ∃ K ⊆ D.X, IsCompact K ∧
-      ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, C ≤ ‖z y‖ * √(blockMinGram D y ^ w)
+      ∀ y ∈ D.X \ orbitSet (D.level2 M) K, C ≤ ‖z y‖ * √(blockMinGram D y ^ w)
 def sectionSpanFromJacobian : Prop := finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → holomorphicQuotientIsModular → coordinateDependenceTransfer → QuotientGrowthBound → boundedSectionSpan
 
 end PureShimura2.hPowDiv2

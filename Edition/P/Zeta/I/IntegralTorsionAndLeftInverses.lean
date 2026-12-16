@@ -36,7 +36,7 @@ theorem tor_mul {S : A.M.Sub ι} (hS : A.Generated S) (t : Matrix κ ι ℚ) (t'
 
 theorem tor_intMatrixCast_eq_tau {S : A.M.Sub ι} (hS : A.Generated S) (t : Matrix κ ι ℤ) :
     tor d S (intMatrixCast ℚ t) = A.tau2 t S := by
-  simp only [tor, d.rationalVolume_intMatrixCast hS, DegreeTheory.volume3, ArithmeticModel.nsmul_eq_zero_of_mem_kernel, ArithmeticModel.commutant_bound_of_pow_sub]
+  simp only [tor, d.rationalVolume_intMatrixCast hS, DegreeTheory.volume3, ArithmeticModel.infKer, ArithmeticModel.mapIntMatrix]
   ring
 
 theorem IntMatrix2.weighted_torsion_nonneg (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : 0 ≤ A.tau2 t S :=
@@ -72,7 +72,7 @@ theorem IntMatrix2.action_left_inverse_on_subspace [DecidableEq ι] {S : A.M.Sub
 
 theorem IntMatrix2.kernel_mul_eq_bot_of_left_inverse [DecidableEq ι] {S : A.M.Sub ι} (t : Matrix κ ι ℤ)
     (u : Matrix ι κ ℤ) (h : S ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (u * t - 1)) ⊥) :
-    ArithmeticModel.nsmul_eq_zero_of_mem_kernel (u * t) S = ⊥ := by
+    ArithmeticModel.infKer (u * t) S = ⊥ := by
   refine le_antisymm ?_ bot_le
   rw [SubmoduleModel.Sub.le_iff_pointwise]
   intro x hx
@@ -83,7 +83,7 @@ theorem IntMatrix2.kernel_mul_eq_bot_of_left_inverse [DecidableEq ι] {S : A.M.S
 
 theorem IntMatrix2.kernel_on_image_eq_bot [DecidableEq ι] {S : A.M.Sub ι} (t : Matrix κ ι ℤ)
     (u : Matrix ι κ ℤ) (h : S ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (u * t - 1)) ⊥) :
-    ArithmeticModel.nsmul_eq_zero_of_mem_kernel u (ArithmeticModel.commutant_bound_of_pow_sub t S) = ⊥ := by
+    ArithmeticModel.infKer u (ArithmeticModel.mapIntMatrix t S) = ⊥ := by
   refine le_antisymm ?_ bot_le
   rw [SubmoduleModel.Sub.le_iff_pointwise]
   intro y hy
@@ -96,8 +96,8 @@ theorem IntMatrix2.kernel_on_image_eq_bot [DecidableEq ι] {S : A.M.Sub ι} (t :
 
 theorem tau_eq_zero_of_left_inverse [DecidableEq ι] {S : A.M.Sub ι} (hS : A.Generated S) (t : Matrix κ ι ℤ)
     (u : Matrix ι κ ℤ) (h : S ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (u * t - 1)) ⊥) :
-    A.tau2 t S = 0 ∧ A.tau2 u (ArithmeticModel.commutant_bound_of_pow_sub t S) = 0 := by
-  have hl : ∀ ℓ, A.localMapDefect ℓ u (ArithmeticModel.commutant_bound_of_pow_sub t S) = 0 ∧ A.localMapDefect ℓ t S = 0 := by
+    A.tau2 t S = 0 ∧ A.tau2 u (ArithmeticModel.mapIntMatrix t S) = 0 := by
+  have hl : ∀ ℓ, A.localMapDefect ℓ u (ArithmeticModel.mapIntMatrix t S) = 0 ∧ A.localMapDefect ℓ t S = 0 := by
     intro ℓ
     have hm := ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ u t S
     rw [MatrixAndDegreeTheory.localTau_eq_of_agree_on ℓ (t' := 1) (by rw [← IntMatrix2.int_matrix_cast_sub]; exact h),
@@ -108,11 +108,11 @@ theorem tau_eq_zero_of_left_inverse [DecidableEq ι] {S : A.M.Sub ι} (hS : A.Ge
   exact ⟨MatrixAndDegreeTheory.tau_zero_of_localTau_zero fun ℓ => (hl ℓ).2, MatrixAndDegreeTheory.tau_zero_of_localTau_zero fun ℓ => (hl ℓ).1⟩
 
 theorem tau_fromCols_eq_zero [DecidableEq ι] {S : A.M.Sub ι} {S' : A.M.Sub κ} (hS : A.Generated S)
-    (hS' : A.Generated S') (t' : Matrix ι κ ℤ) (h : ArithmeticModel.commutant_bound_of_pow_sub t' S' ≤ S) :
+    (hS' : A.Generated S') (t' : Matrix ι κ ℤ) (h : ArithmeticModel.mapIntMatrix t' S' ≤ S) :
     A.tau2 (Matrix.fromCols (1 : Matrix ι ι ℤ) t') (blockSum2 S S') = 0 := by
   classical
-  have hOneMatrixActsId : ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix ι ι ℤ) S = S := by
-    simp only [ArithmeticModel.commutant_bound_of_pow_sub, IntMatrix2.castMatrix_one, SubmoduleModel.Sub.map_one2]
+  have hOneMatrixActsId : ArithmeticModel.mapIntMatrix (1 : Matrix ι ι ℤ) S = S := by
+    simp only [ArithmeticModel.mapIntMatrix, IntMatrix2.castMatrix_one, SubmoduleModel.Sub.map_one2]
   apply MatrixAndDegreeTheory.tau_zero_of_localTau_zero
   intro ℓ
   have hp := MatrixAndDegreeTheory.localTau_eq_fromCols_add_kernel ℓ (S := S) (S' := S') (t := (1 : Matrix ι ι ℤ)) (t' := t')

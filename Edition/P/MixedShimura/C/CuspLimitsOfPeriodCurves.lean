@@ -149,13 +149,13 @@ theorem hVolumeLim (hFiniteOrbits : GeometricAndArithmeticHypotheses) (l : auxil
       have := tendsto_nhds_unique_of_eventuallyEq ((ha (I.u (none, c))).pow (o (none, c₁)))
         (((ha I.z).pow (o (none, c))).mul (ha (I.ρ (none, c)))) (ty.mono fun x hx => (hx.2.2.2.2.2.2.1 _ hDataZ).1)
       rwa [z0, zero_pow ((hb₀ c u4).resolve_left hDataZ).ne', zero_mul, pow_eq_zero_iff hTypeCondition.ne'] at this
-    have hCoordTendsto : ∀ c, Tendsto (fun x : ℝ => bound_of_combined_polynomial_families M (tau2 (principalSymmetricBlock true (β i (x * Complex.I)).1)) c) atTop (𝓝 (bound_of_combined_polynomial_families M b c)) := fun c =>
+    have hCoordTendsto : ∀ c, Tendsto (fun x : ℝ => thetaConstantAtLevel M (tau2 (principalSymmetricBlock true (β i (x * Complex.I)).1)) c) atTop (𝓝 (thetaConstantAtLevel M b c)) := fun c =>
       ((hFamilyCondition.base.holomorphic c).continuousOn b hb).tendsto.comp
         (tendsto_nhdsWithin_iff.2 ⟨tb, pt.mono fun x hx => (counting_criterion_coordinates C true hx).1.2⟩)
     have := tendsto_nhds_unique_of_eventuallyEq (hCoordTendsto c) ((hCoordTendsto c₀).mul (ha (I.u (none, c)))) ((pt.and ty).mono fun x hx => by
       obtain ⟨p1, p2, hStep16⟩ := counting_criterion_coordinates C true hx.1
       have e := fun c => (((b1 g r).1 _ p1).2.2.2 M (none, c)).2
-      change bound_of_combined_polynomial_families M _ c = bound_of_combined_polynomial_families M _ c₀ * _
+      change thetaConstantAtLevel M _ c = thetaConstantAtLevel M _ c₀ * _
       rw [← hx.2.2.2.2.2.1, show (β i (x * Complex.I)).2 (I.u' (none, c)) = _ from hStep16 _, ← e c, ← e c₀, F.embed2,
         mul_div_cancel₀ _ p2])
     rw [e0, mul_zero] at this

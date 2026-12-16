@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 open Transfer4 (queryKey)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N N' d : ℕ} {r : IsRegularCoweight e.toLoc} {𝔞 : firstCoordsSubmodule r N}
@@ -96,7 +96,7 @@ theorem evalRight (k : consistentBlockSum KeyAssumptions) (aut : FiniteGrowthAlg
   rw [← mul_one (δ.map _), ← i, ← mul_assoc, ← s', smul_mul_assoc, smul_mul_assoc, one_mul] at s
   exact smul_left_cancel_of_isRegular (IsUnit.of_mul_eq_one_right _ o).isRegular s ▸ mul_mem m₂ m₀
 def conjugationProp (e : Environment D 𝒞 p) : Prop := ∀ d (α : SquareMatrix D.n ℚ) y (E : EnvironmentMatrix e), IsBoundedIsogeny D D d α → auxWidth p α ∈ levelCongruenceSet D p 3 → normProduct.Frame e.s y E →
-  ∃ g : SquareMatrix e.s.N ℂ, g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ) ∧ E * criterion_of_coordinate_denominators α = g * E
+  ∃ g : SquareMatrix e.s.N ℂ, g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ) ∧ E * ratMatrixToComplex α = g * E
 theorem constantCoeff_map_frobenius_pow (r : IsRegularCoweight e.toLoc) (G : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)) (N : ℕ) :
     (G.map (r.φ₁ ^ N : _ →+* _)).map constantCoeff = (G.map constantCoeff).map (e.frobeniusOnValuationRing ^ N : _ →+* _) := by
   induction N with

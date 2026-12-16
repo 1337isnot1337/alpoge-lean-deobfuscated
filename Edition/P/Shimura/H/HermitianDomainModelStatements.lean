@@ -17,7 +17,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 
 def HasArithmeticDomainModel : Prop := MixedShimura2.consistentBlockSum fun g r M 𝔲 𝒟 => ∃ (n : ℕ) (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (Γ : Subgroup (IntGL n)) (ε : CoordinateFamily (g + r) → Vec2 n ℂ),
   μ₀ ∈ periodPoints2 D ∧ IsArithmeticSubgroup D μ₀ Γ ∧ Set.BijOn ε (siegelBlockMatrices g r) (hermitianDomain2 D μ₀) ∧ complexDimension2 D μ₀ = (g + r) * (g + r + 1) / 2 ∧
-  (∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r, Eqv D Γ (ε T) (ε T') ↔ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T)) ∧
+  (∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r, Eqv D Γ (ε T) (ε T') ↔ T' ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T)) ∧
   (∀ W ⊆ siegelBlockMatrices g r, MixedShimura2.Closed2 (siegelBlockMatrices g r) 𝒟.coordForm W ↔ MixedShimura2.Closed2 (hermitianDomain2 D μ₀) (forms2 D μ₀ Γ) (ε '' W)) ∧
   (∀ S, 𝒟.SpecialSet2 S → S ⊆ siegelBlockMatrices g r ∧ IsSpecialSet D μ₀ Γ (ε '' S)) ∧ ∀ S', IsSpecialSet D μ₀ Γ S' → ∃ S, 𝒟.SpecialSet2 S ∧ ε '' S = S'
 
@@ -57,7 +57,7 @@ def sourceThreeBounds : Prop := ForAllThetaCoordinateModels fun {_ g r} _ D ρ _
 def SymmetricCoordinateDeterminant : Prop := ∀ (G N : ℕ) (l : CoordinateFamily G →ₗ[ℂ] Vec2 N ℂ) (l' : Vec2 N ℂ →ₗ[ℂ] CoordinateFamily G), (∀ w, l (l' w) = w ∧ (l' w).IsSymm) →
   (∀ S : CoordinateFamily G, S.IsSymm → l' (l S) = S) → N = G * (G + 1) / 2 ∧ ∀ d : CoordinateFamily G,
     (Matrix.of fun i => l (dᵀ * l' (Pi.single i 1) * d)).det ^ 2 = d.det ^ (2 * (G + 1))
-def PolynomialGrowthBound2 : Prop := ∀ g M, ∃ (C : ℝ) (N : ℕ), ∀ τ ∈ Siegel2.siegelProof g, ‖Siegel2.bound_of_combined_polynomial_families M τ‖ ≤ C * (1 + ∑ i, ∑ j, |Siegel2.hcLe2 τ i j|) ^ N
+def PolynomialGrowthBound2 : Prop := ∀ g M, ∃ (C : ℝ) (N : ℕ), ∀ τ ∈ Siegel2.siegelProof g, ‖Siegel2.thetaConstantAtLevel M τ‖ ≤ C * (1 + ∑ i, ∑ j, |Siegel2.hcLe2 τ i j|) ^ N
 def AnalyticFrameCoordinates : Prop := ForAllThetaCoordinateModels fun {n g r} _ D ρ _ μ₀ => complexDimension2 D μ₀ = (g + r) * (g + r + 1) / 2 ∧
   ∃ (B : CoordinateFamily (g + r) → Frame2 D μ₀) (t : Frame2 D μ₀ → Fin (g + r) → Fin (g + r) → ℂ),
     Differentiable ℂ (fun T : Fin (g + r) → Fin (g + r) → ℂ => B (Matrix.of T)) ∧ (∀ F, (Matrix.of (t F)).IsSymm) ∧
@@ -70,8 +70,8 @@ def PointMorphisms : Prop := ForAllGaloisExtensions fun {_ g r} M _ D ρ μ₀ �
   MixedShimura2.Closed2 (siegelBlockMatrices g r) (Siegel2.F.coordForm (MixedShimura2.co M)) {T | ∃ μ, IsSiegelLift ρ T μ ∧ F μ = 0}
 def hTwoLeC : Prop := ForAllGaloisExtensions fun {_ g r} M 𝔲 D ρ μ₀ _ => ∀ 𝒟 : MixedShimura2.AsympMonotone g r M 𝔲, ∀ f ∈ 𝒟.coordForm, ∃ F ∈ polynomialGrowthFunctions D μ₀, ∀ T μ, IsSiegelLift ρ T μ → F μ = f T
 def BoundedDefiningMatrices : Prop := ForAllGaloisExtensions fun {_ g r} M 𝔲 D ρ μ₀ Γ =>
-  (∀ T μ μ', IsSiegelLift ρ T μ → (Eqv D Γ μ μ' ↔ ∃ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T), IsSiegelLift ρ T' μ')) ∧
+  (∀ T μ μ', IsSiegelLift ρ T μ → (Eqv D Γ μ μ' ↔ ∃ T' ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T), IsSiegelLift ρ T' μ')) ∧
   ∀ S', IsSpecialSet D μ₀ Γ S' ↔ ∃ 𝔥 T, MixedShimura2.IsAdmissibleExtension 𝔥 T ∧ MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ 𝔥 ∧
-    S' = {μ | ∃ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T), IsSiegelLift ρ T' μ}
+    S' = {μ | ∃ T' ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔥 T), IsSiegelLift ρ T' μ}
 
 end MixedShimura3.FinalAssembly

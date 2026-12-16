@@ -116,7 +116,7 @@ theorem exists_coset_representatives4 (exists_iterated_contraction : BoundedSymp
   obtain ⟨k, a, a1, a2, -, hReps⟩ := exists_coset_representatives3 q0 (𝒜 := {α | DomainSizeBound D q α}) fun _ => id
   obtain ⟨⟨U, -, u1, hUProp⟩, -⟩ := exists_iterated_contraction D
   have m : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have e : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X := Set.ext fun y => and_iff_left_of_imp fun h => sub_mem (hUProp y h).2.1 (hUProp _ m).2.1
+  have e : D.subspaceSlice U D.y₀ = D.X := Set.ext fun y => and_iff_left_of_imp fun h => sub_mem (hUProp y h).2.1 (hUProp _ m).2.1
   refine ⟨Finset.univ.image a, Finset.card_image_le.trans ((Finset.card_fin k).trans_le a1), Finset.forall_mem_image.2
     fun ω _ => a2 ω, fun α h => ⟨?_, fun γ g => ⟨⟨basisChange_mul h.1.1 (basisChange_of_mem_congruence g), den_dvd_of_smul_mem_integral q0 ?_⟩, ⟨basisChange_inv (basisChange_mul h.1.1 (basisChange_of_mem_congruence g)),
       den_dvd_of_smul_mem_integral q0 ?_⟩, fun z k => ?_⟩⟩⟩
@@ -132,7 +132,7 @@ theorem main_theorem8 : BoundedLocalDataPrimes := fun D C σ x x' u y y' v α β
   obtain ⟨u', w, -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ x x' u m).1
   obtain ⟨v', w', -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ y y' v m').1
   rw [ratCongr_iff_limMatrix_intertwines w.c w'.c] at l
-  have z : ∀ {u v' : ℕ → SquareMatrix D.n ℤ} {α β}, IsCoherentSeq u → IsCoherentSeq v' → smooth_hypersurfaces_result u * mul_le_shifted_ack_pow α * smooth_hypersurfaces_result v' = mul_le_shifted_ack_pow β → (∀ i j, (α i j).den ∣ q) →
+  have z : ∀ {u v' : ℕ → SquareMatrix D.n ℤ} {α β}, IsCoherentSeq u → IsCoherentSeq v' → smooth_hypersurfaces_result u * ratMatrixToAlgebra α * smooth_hypersurfaces_result v' = ratMatrixToAlgebra β → (∀ i j, (α i j).den ∣ q) →
       ∀ i j, (β i j).den ∣ q := fun {u v' α β} c c' e d => q.eq_zero_or_pos.elim (fun k _ _ => k ▸ dvd_zero _) fun q0 => by
     obtain ⟨A, a⟩ := smul_mem_integral_of_den_dvd d
     exact den_dvd_of_smul_mem_integral q0 ((exists_int_of_limMatrix_eq_rat ((c.mul (.const A)).mul c') (by
@@ -144,7 +144,7 @@ theorem main_theorem8 : BoundedLocalDataPrimes := fun D C σ x x' u y y' v α β
       rw [e, show countable_algebraicClosure_rat ((d : ℚ) • a) = (d : ℝ) • countable_algebraicClosure_rat a from funext fun i => by simp [countable_algebraicClosure_rat], mulVec_smul, k x b, smul_zero]⟩
   refine ⟨⟨i, z w'.c w.symm.c (by rw [l, mul_assoc, w.i, mul_one]) h.1.2⟩, ⟨basisChange_inv i, z w.c w'.symm.c ?_ h.2.1.2⟩,
     fun a k => ratVecEmbed_injective ?_⟩
-  · rw [← one_mul (smooth_hypersurfaces_result u), ← ratEmbed_one, ← nonsing_inv_mul _ (isUnit_det_of_basisChange i), ratEmbed_mul, mul_assoc (mul_le_shifted_ack_pow β⁻¹), ← l, mul_assoc (mul_le_shifted_ack_pow β⁻¹),
+  · rw [← one_mul (smooth_hypersurfaces_result u), ← ratEmbed_one, ← nonsing_inv_mul _ (isUnit_det_of_basisChange i), ratEmbed_mul, mul_assoc (ratMatrixToAlgebra β⁻¹), ← l, mul_assoc (ratMatrixToAlgebra β⁻¹),
       mul_assoc (smooth_hypersurfaces_result v), ← ratEmbed_mul, mul_eq_one_comm.1 (nonsing_inv_mul_eq_one h), ratEmbed_one, mul_one, mul_assoc, w'.i, mul_one]
   rw [← ratEmbed_mulVec, ← f m a k, mulVec_mulVec, ← l, ← mulVec_mulVec, ratEmbed_mulVec, h.2.2 a k, f m' a k, f m a k]
 

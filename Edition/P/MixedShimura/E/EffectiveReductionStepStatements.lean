@@ -31,7 +31,7 @@ end
 section
 namespace MixedShimura2.Special2
 open Matrix Complex NumberField
-open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar IsHolomorphicAtIdentity riemannQuarticRelation cellsFromWires rationalInvariantSubspaces Dual)
+open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar IsHolomorphicAtIdentity riemannQuarticRelation cellsFromWires rationalInvariantSubspaces Dual)
 def QuasiQuadraticNormEstimates : Prop := ∃ e : ℕ, e ≤ 6 ∧ ∀ (𝔸 Λ Γ : Type) [AddCommGroup 𝔸] [AddCommGroup Λ] [LinearOrderedCommGroupWithZero Γ]
   (j : Λ →+ 𝔸) (H : ℤ) (K lam : Γ) (φ ψ : 𝔸 → Γ), BoxRow j H K lam φ ψ → (∀ a, ψ a ≠ 0) →
   (∀ P Q, ψ (P + Q) * ψ (P - Q) ≤ (K * lam) ^ e * (ψ P * ψ Q) ^ 2 ∧
@@ -47,31 +47,31 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
 open Siegel2.hErrorNonneg2 (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 def ThetaQuotientPowerBounds : Prop := ∀ g, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → ∃ e : ℕ, e ≤ GrowthBounds.E 1 R₀ ∧
-  ∀ r M, 4 ∣ M → 0 < M → ∀ T ∈ siegelBlockMatrices g r, ∀ c₀, bound_of_combined_polynomial_families M (tau2 T) c₀ ≠ 0 →
+  ∀ r M, 4 ∣ M → 0 < M → ∀ T ∈ siegelBlockMatrices g r, ∀ c₀, thetaConstantAtLevel M (tau2 T) c₀ ≠ 0 →
   ∀ (N n : ℕ) (x : SymplecticIndex g → ℤ) (m : Fin r → ℤ), 0 < N → ∑ j, |m j| ≤ n → Le (e * (n ^ 2 + 1))
-    ![thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / bound_of_combined_polynomial_families M (tau2 T) c₀] ((fun p : Fin 2 × _ => ![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (co M T) p.2) ^ (e * (n ^ 2 + 1)))
+    ![thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / thetaConstantAtLevel M (tau2 T) c₀] ((fun p : Fin 2 × _ => ![1, 1 / 2] p.1 * coordinateRatio (co M T) p.2) ^ (e * (n ^ 2 + 1)))
 def ThetaTorsionFieldDegreeBound : Prop := ∀ g r M, 0 < M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → M ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] (N : ℕ) (𝓜 : Finset (Fin r → ℤ)),
   0 < N → (∀ σ, IsTrivialOn k σ → ∃ u, GaloisThetaTransport2 σ T T u) → ∃ k' : ComplexSubfield, FiniteDimensional ℚ k' ∧ k ≤ k' ∧
     Module.finrank ℚ k' ≤ Module.finrank ℚ k * (N + 2) ^ c ∧ ex (1 / (2 * N ^ 2 : ℕ)) ∈ k' ∧
-    ∀ c₀ x, ∀ m ∈ 𝓜, thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / bound_of_combined_polynomial_families M (tau2 T) c₀ ∈ k'
+    ∀ c₀ x, ∀ m ∈ 𝓜, thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / thetaConstantAtLevel M (tau2 T) c₀ ∈ k'
 def TraceExponentialHeightBound : Prop := ∀ g, ∀ M, PointedDifferentialAlgebra.TaggedIndex g M → ∀ r, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → M ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 3 R₀ ∧
   ∀ (T : CoordinateFamily (g + r)) k (X : ℝ) (Y q : ℕ) v₀ U, HasBoundedArithmeticData M T k X →
   0 < q → q ≤ Y → SpannedByBounded U Y → (∀ w ∈ U, hcLe2 (tau2 T) * realMatrix w ∈ baseChangeSubmodule ℝ U) → lowerUnit T + realMatrix (hqFixed q v₀) ∈ baseChangeSubmodule ℝ U → ∃ n : ℕ, 0 < n ∧ n ≤ (Y + 2) ^ c ∧
   ∀ χ : ReducedFourVertexData r ℤ, IsSymmetricTraceAnnihilator χ U → (∀ i j, |χ i j| ≤ Y) → let β := ex (n * (χ.map Int.cast * shiftedCentralBlock T (hqFixed q v₀)).trace)
   ∃ k' : ComplexSubfield, FiniteDimensional ℚ k' ∧ k ≤ k' ∧ Module.finrank ℚ k' ≤ Module.finrank ℚ k * (Y + 2) ^ c ∧ β ∈ k' ∧
-    projectiveHeight ![1, β] ≤ (Y + 2) ^ c * (projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) + 1)
+    projectiveHeight ![1, β] ≤ (Y + 2) ^ c * (projectiveHeight (coordinateRatio (co M T)) + 1)
 end MixedShimura2.MixedArithmeticBounds
 end
 section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence isSpecialUpTo DimensionReductionStatement GlobalSections2 symmetricSpan)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence isSpecialUpTo DimensionReductionStatement GlobalSections2 symmetricSpan)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}

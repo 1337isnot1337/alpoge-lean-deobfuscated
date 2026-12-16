@@ -35,7 +35,7 @@ theorem exists_unit_mul_eq_eval_homogeneous (b : W.S j) : ∃ (d : ℕ) (G : MvP
   have n : (N : W.F) ≠ 0 := Nat.cast_ne_zero.2 A.fin.2.2.1.ne'
   have n' := (A.gen j).2.1
   have m : W.h (W.i j) j 1 ∈ (eval₂Hom W.κ (W.f (W.i j))).range := ⟨W.U j, rfl⟩
-  obtain ⟨k, G, e⟩ := (A.S_le_iff (S := mulVec_w_eq_zero _ _ (mul_mem (natCast_mem _ N) m))).2 ⟨⟨fun a => le_awaySubring _ ⟨.C a, eval₂_C _ _ _⟩,
+  obtain ⟨k, G, e⟩ := (A.S_le_iff (S := awaySubring _ _ (mul_mem (natCast_mem _ N) m))).2 ⟨⟨fun a => le_awaySubring _ ⟨.C a, eval₂_C _ _ _⟩,
     fun l => le_awaySubring _ ⟨X l, eval₂_X _ _ _⟩⟩, ⟨1, by rwa [pow_one, mul_comm, inv_mul_cancel_left₀ n]⟩,
     1, by rw [pow_one, mul_inv_cancel_right₀ n']; exact natCast_mem _ N⟩ b.2
   obtain ⟨d, G', g, e'⟩ := exists_homogeneous_eval_eq W.κ (W.f (W.i j)) (i := W.i j) (div_self (A.exists_ev_ne_zero j)) G
@@ -107,7 +107,7 @@ theorem inertia_of_inputs (etale_coordinate_ring_properties : EtaleCoordinatePro
   obtain ⟨⟨rho, χ, m1, hRhoInvMulRho⟩, -, hOffdiagPart, -⟩ := hTau
   obtain ⟨l₀, hl0Mem⟩ := Finsupp.support_nonempty_iff.2 fun z : χ = 0 => m.mapSub.1.ne' ((m.mapSub.2 χ m1).symm.trans (z ▸ map_zero _))
   obtain ⟨l₀, rfl⟩ := pathValue l₀
-  have u : IsUnit (∏ i ∈ χ.support, (⟨_, rho i⟩ : v.V) ^ χ i) := (v.V.valuation_eq_one_iff _).2 (by simpa [MatrixGroup.AuxiliaryBounds.termModel.degree_le_of_bounded_shear, Finsupp.prod] using hRhoInvMulRho)
+  have u : IsUnit (∏ i ∈ χ.support, (⟨_, rho i⟩ : v.V) ^ χ i) := (v.V.valuation_eq_one_iff _).2 (by simpa [MatrixGroup.AuxiliaryBounds.termModel.generatorMonomial, Finsupp.prod] using hRhoInvMulRho)
   replace u := (isUnit_pow_iff (Finsupp.mem_support_iff.1 hl0Mem)).1 (IsUnit.prod_iff.1 u _ hl0Mem)
   rw [show (⟨_, rho (e l₀)⟩ : v.V) = x (ι (δ.φ (hAtZero3 A _ l₀))) * ⟨_, rho _⟩ from Subtype.ext ((hOffdiagPart _).symm.trans
     ((congrArg constantCoeff (hThetaMul l₀)).symm.trans ((map_mul _ _ _).trans (congrArg₂ (· * ·) (cc _) (hOffdiagPart _)))))] at u

@@ -189,8 +189,8 @@ theorem nondegenerate_high_digit_tag (hn : 0 < G.n) {M' : ℕ} [NeZero M'] (hM' 
   rw [heq]
   exact hu
 
-theorem base_pow_dvd_weighted_modulus (k : ℕ) (hk : k < G.n) : (G.q₀ : ℕ) ^ G.n ∣ G.s ^ k * G.modulus_eq_step_mul_succ2 k := by
-  unfold ChainGluingData.s ChainGluingData.modulus_eq_step_mul_succ2
+theorem base_pow_dvd_weighted_modulus (k : ℕ) (hk : k < G.n) : (G.q₀ : ℕ) ^ G.n ∣ G.s ^ k * G.stepModulus k := by
+  unfold ChainGluingData.s ChainGluingData.stepModulus
   rw [← pow_mul, ← mul_assoc, ← pow_add]
   apply Dvd.dvd.mul_right
   apply pow_dvd_pow
@@ -205,10 +205,10 @@ theorem base_pow_dvd_weighted_modulus (k : ℕ) (hk : k < G.n) : (G.q₀ : ℕ) 
   generalize 2 * G.e * (G.n - 1) = C at h1 h3
   omega
 
-def weightedDigitSum (x : ∀ k : Fin G.n, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) (d : D) : ℕ := ∑ k : Fin G.n, G.s ^ (k : ℕ) * (x k d).val
+def weightedDigitSum (x : ∀ k : Fin G.n, ResidueVector D (G.stepModulus k)) (d : D) : ℕ := ∑ k : Fin G.n, G.s ^ (k : ℕ) * (x k d).val
 
-def digitSumAndTailHom : (∀ k : Fin G.n, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) →+
-    ResidueVector D ((G.q₀ : ℕ) ^ G.n) × (∀ k : {k : Fin G.n // 1 ≤ k.1}, ResidueVector D (G.modulus_eq_step_mul_succ2 k.1)) where
+def digitSumAndTailHom : (∀ k : Fin G.n, ResidueVector D (G.stepModulus k)) →+
+    ResidueVector D ((G.q₀ : ℕ) ^ G.n) × (∀ k : {k : Fin G.n // 1 ≤ k.1}, ResidueVector D (G.stepModulus k.1)) where
   toFun x := (fun d => (weightedDigitSum G x d : ZMod ((G.q₀ : ℕ) ^ G.n)), fun k => x k.1)
   map_zero' := by
     refine Prod.ext (funext fun d => ?_) rfl
@@ -219,14 +219,14 @@ def digitSumAndTailHom : (∀ k : Fin G.n, ResidueVector D (G.modulus_eq_step_mu
     rw [← Nat.cast_add, ← Finset.sum_add_distrib, Nat.cast_sum, Nat.cast_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [ZMod.val_add]
-    have hz : ((G.s ^ (k : ℕ) * G.modulus_eq_step_mul_succ2 k : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) = 0 :=
+    have hz : ((G.s ^ (k : ℕ) * G.stepModulus k : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) = 0 :=
       (ZMod.natCast_eq_zero_iff _ _).2 (base_pow_dvd_weighted_modulus G k k.2)
-    have hDigitSumCast : ((G.s ^ (k : ℕ) * (((x k d).val + (y k d).val) % G.modulus_eq_step_mul_succ2 k) +
-        G.s ^ (k : ℕ) * G.modulus_eq_step_mul_succ2 k * (((x k d).val + (y k d).val) / G.modulus_eq_step_mul_succ2 k) : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) =
-        ((G.s ^ (k : ℕ) * (((x k d).val + (y k d).val) % G.modulus_eq_step_mul_succ2 k) : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) := by
-      rw [Nat.cast_add, Nat.cast_mul (G.s ^ (k : ℕ) * G.modulus_eq_step_mul_succ2 k), hz, zero_mul, add_zero]
-    have hDigitSumEq : G.s ^ (k : ℕ) * (((x k d).val + (y k d).val) % G.modulus_eq_step_mul_succ2 k) +
-        G.s ^ (k : ℕ) * G.modulus_eq_step_mul_succ2 k * (((x k d).val + (y k d).val) / G.modulus_eq_step_mul_succ2 k) =
+    have hDigitSumCast : ((G.s ^ (k : ℕ) * (((x k d).val + (y k d).val) % G.stepModulus k) +
+        G.s ^ (k : ℕ) * G.stepModulus k * (((x k d).val + (y k d).val) / G.stepModulus k) : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) =
+        ((G.s ^ (k : ℕ) * (((x k d).val + (y k d).val) % G.stepModulus k) : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) := by
+      rw [Nat.cast_add, Nat.cast_mul (G.s ^ (k : ℕ) * G.stepModulus k), hz, zero_mul, add_zero]
+    have hDigitSumEq : G.s ^ (k : ℕ) * (((x k d).val + (y k d).val) % G.stepModulus k) +
+        G.s ^ (k : ℕ) * G.stepModulus k * (((x k d).val + (y k d).val) / G.stepModulus k) =
         G.s ^ (k : ℕ) * (x k d).val + G.s ^ (k : ℕ) * (y k d).val := by
       rw [mul_assoc, ← mul_add, Nat.mod_add_div, mul_add]
     rw [← hDigitSumCast, hDigitSumEq, Nat.cast_add]
@@ -238,16 +238,16 @@ theorem low_digit_tail_hom_surjective (hn : 0 < G.n) : Function.Surjective (digi
   let i0 : Fin G.n := ⟨0, hn⟩
   let encodedSum : ResidueVector D ((G.q₀ : ℕ) ^ G.n) := fun d => ∑ k ∈ Finset.univ.erase i0,
     (if h : 1 ≤ k.1 then ((G.s ^ (k : ℕ) * (heSpec ⟨k, h⟩ d).val : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) else 0)
-  let x : ∀ k : Fin G.n, ResidueVector D (G.modulus_eq_step_mul_succ2 k) := fun k =>
-    if h : 1 ≤ k.1 then heSpec ⟨k, h⟩ else fun d => (((e d - encodedSum d).val : ℕ) : ZMod (G.modulus_eq_step_mul_succ2 k))
+  let x : ∀ k : Fin G.n, ResidueVector D (G.stepModulus k) := fun k =>
+    if h : 1 ≤ k.1 then heSpec ⟨k, h⟩ else fun d => (((e d - encodedSum d).val : ℕ) : ZMod (G.stepModulus k))
   refine ⟨x, Prod.ext (funext fun d => ?_) (funext fun coord => ?_)⟩
   · show ((weightedDigitSum G x d : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) = e d
     unfold weightedDigitSum
     rw [Nat.cast_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ i0)]
     have h0 : ((G.s ^ (i0 : ℕ) * (x i0 d).val : ℕ) : ZMod ((G.q₀ : ℕ) ^ G.n)) = e d - encodedSum d := by
-      have hx0 : x i0 = fun d => (((e d - encodedSum d).val : ℕ) : ZMod (G.modulus_eq_step_mul_succ2 i0)) := dif_neg (by simp [i0])
+      have hx0 : x i0 = fun d => (((e d - encodedSum d).val : ℕ) : ZMod (G.stepModulus i0)) := dif_neg (by simp [i0])
       rw [hx0]
-      have hlt : (e d - encodedSum d).val < G.modulus_eq_step_mul_succ2 i0 := lt_of_lt_of_le (ZMod.val_lt _)
+      have hlt : (e d - encodedSum d).val < G.stepModulus i0 := lt_of_lt_of_le (ZMod.val_lt _)
         (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne _)) (by simpa [i0] using base_pow_dvd_weighted_modulus G 0 hn))
       simp only [i0, pow_zero, one_mul]
       rw [ZMod.val_natCast, Nat.mod_eq_of_lt hlt, ZMod.natCast_zmod_val]

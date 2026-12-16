@@ -10,14 +10,14 @@ namespace ZilberPink3.H
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval eval X)
 open GrowthBounds (ScaleAtLeast65536 E slotDegree)
-open MixedShimura2.Special2 (analyticCurvesStayInSpecial weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (analyticCurvesStayInSpecial weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.Special2.ResidueBox
 variable {r : ℕ}
 
 def pairQuadraticValue (B : ReducedFourVertexData r ℤ) (μ : weights5 r) : ℤ := (fun j => if j = μ.1.1 ∨ j = μ.1.2 then (1 : ℤ) else 0) ⬝ᵥ
   B *ᵥ fun j => if j = μ.1.1 ∨ j = μ.1.2 then 1 else 0
-theorem pairForm_intCast_eq (B : ReducedFourVertexData r ℤ) (μ : weights5 r) : mul_le_shifted_ack_pow (B.map Int.cast) μ = pairQuadraticValue B μ := by
-  simp only [mul_le_shifted_ack_pow, pairQuadraticValue, dotProduct, mulVec, map_apply]
+theorem pairForm_intCast_eq (B : ReducedFourVertexData r ℤ) (μ : weights5 r) : pairIndicatorQuadraticValue (B.map Int.cast) μ = pairQuadraticValue B μ := by
+  simp only [pairIndicatorQuadraticValue, pairQuadraticValue, dotProduct, mulVec, map_apply]
   push_cast
   rfl
 theorem abs_pairForm_le {B : ReducedFourVertexData r ℤ} {R : ℕ} (h : ∀ i j, |B i j| ≤ R) (μ : weights5 r) : |pairQuadraticValue B μ| ≤ 4 * R := by
@@ -39,8 +39,8 @@ theorem pair_quadratic_form_bound : WeightLatticeBasis := by
   classical
   intro r R 𝔲 s hR hr hS hs
   let q : weights5 r → ReducedFourVertexData r ℚ →ₗ[ℚ] ℚ := fun μ =>
-    ⟨⟨fun S => mul_le_shifted_ack_pow S μ, fun _ _ => by simp [mul_le_shifted_ack_pow, add_mulVec]⟩, fun _ _ => by simp [mul_le_shifted_ack_pow, smul_mulVec]⟩
-  have hq : ∀ μ S, q μ S = mul_le_shifted_ack_pow S μ := fun _ _ => rfl
+    ⟨⟨fun S => pairIndicatorQuadraticValue S μ, fun _ _ => by simp [pairIndicatorQuadraticValue, add_mulVec]⟩, fun _ _ => by simp [pairIndicatorQuadraticValue, smul_mulVec]⟩
+  have hq : ∀ μ S, q μ S = pairIndicatorQuadraticValue S μ := fun _ _ => rfl
   let L := LinearEquiv.ofBijective ((LinearMap.pi fun m : s => q m.1).comp 𝔲.subtype) hs
   have hw : ⊤ ≤ Submodule.span ℚ ((LinearMap.pi fun m : s => q m.1) ''
       {A ∈ 𝔲 | ∃ B : ReducedFourVertexData r ℤ, (∀ i j, |B i j| ≤ R) ∧ B.map (Int.cast : ℤ → ℚ) = A}) := fun x _ => by
@@ -122,7 +122,7 @@ theorem pair_quadratic_form_bound : WeightLatticeBasis := by
       obtain ⟨S, hS⟩ := hs.2 (Pi.single ⟨μ, hμ⟩ 1)
       have := hχ.2 S.1 S.2
       rw [Fintype.sum_option, Option.elim_none, mul_zero, zero_add, Finset.sum_eq_single μ (fun μ' _ ne => ?_) (by simp),
-        Option.elim_some, show mul_le_shifted_ack_pow S.1 μ = 1 from (congrFun hS ⟨μ, hμ⟩).trans (Pi.single_eq_same _ _), mul_one] at this
+        Option.elim_some, show pairIndicatorQuadraticValue S.1 μ = 1 from (congrFun hS ⟨μ, hμ⟩).trans (Pi.single_eq_same _ _), mul_one] at this
       · exact Int.cast_eq_zero.1 this
       by_cases h' : μ' ∈ s
       · exact mul_eq_zero_of_right _ ((congrFun hS ⟨μ', h'⟩).trans (Pi.single_eq_of_ne (fun e => ne (congrArg Subtype.val e)) _))

@@ -228,7 +228,7 @@ theorem ext_fixes_degreeZero (T : AuxiliaryBounds) (Ψ : T.R ≃+* T.R) {s : ℂ
 theorem ext_volume_transform (T : AuxiliaryBounds) {s : ℂˣ} {g : T.G} {Φ : T.R ≃ₐ[AlgNumbers] T.R} {a : AlgNumbers} (hC : T.IsCanonicalAction)
     (hP : encodedChartWitness s g Φ) (ha : a.1 = s.1) (t t'' : Fin T.n → T.F)
     (ht : ∀ b, T.φ (t'' b) = T.ext Φ.toRingEquiv (T.φ (t b))) :
-    T.ext Φ.toRingEquiv (T.detPowerForm t) = dist_sq_le_of_segment T a * T.detPowerForm t'' := by
+    T.ext Φ.toRingEquiv (T.detPowerForm t) = algToOmega T a * T.detPowerForm t'' := by
   let Ψ : T.R ≃+* T.R := (T.ρ g).toRingEquiv.trans Φ.toRingEquiv
   have hΨ : ∀ x f, T.ev x (Ψ f) = T.ev (s • x) f := by
     intro x f
@@ -270,13 +270,13 @@ theorem polynomial_relations_of_derivations : existsUnitJacobianMinor := by
   choose u hu using fun b : Fin T.n => RingHom.mem_range.1 (ratio_homogeneous_mem_range T (hz b.succ) (hz 0))
   choose u' hu' using fun b : Fin T.n => RingHom.mem_range.1 (ratio_homogeneous_mem_range T (hz' b.succ) (hz' 0))
   obtain ⟨r, hr⟩ := RingHom.mem_range.1 (ratio_homogeneous_mem_range T (hz' 0) (hz 0))
-  have hJImage : T.ι (Φ (m.J I)) = dist_sq_le_of_segment T a * (T.ι (Φ (m.z (I 0))) ^ (T.k * (T.n + 1)) * T.detPowerForm u) := by
+  have hJImage : T.ι (Φ (m.J I)) = algToOmega T a * (T.ι (Φ (m.z (I 0))) ^ (T.k * (T.n + 1)) * T.detPowerForm u) := by
     have e := congrArg (T.ext Φ.toRingEquiv) (m.jac I t ht)
     rw [ext_algEquiv_algebraMap, map_mul (T.ext Φ.toRingEquiv), map_pow (T.ext Φ.toRingEquiv), ext_algEquiv_algebraMap,
       ext_volume_transform T hC hP ha t u (fun b => by rw [hu b, ht b, ext_algEquiv_div])] at e
     rw [e]; ring
   have hJ' : T.ι (Φ' (m'.J I')) =
-      dist_sq_le_of_segment T a' * (T.ι (Φ' (m'.z (I' 0))) ^ (T.k * (T.n + 1)) * T.detPowerForm u') := by
+      algToOmega T a' * (T.ι (Φ' (m'.z (I' 0))) ^ (T.k * (T.n + 1)) * T.detPowerForm u') := by
     have e := congrArg (T.ext Φ'.toRingEquiv) (m'.jac I' t' ht')
     rw [ext_algEquiv_algebraMap, map_mul (T.ext Φ'.toRingEquiv), map_pow (T.ext Φ'.toRingEquiv), ext_algEquiv_algebraMap,
       ext_volume_transform T hC hP' ha' t' u' (fun b => by rw [hu' b, ht' b, ext_algEquiv_div])] at e
@@ -289,6 +289,6 @@ theorem polynomial_relations_of_derivations : existsUnitJacobianMinor := by
   rw [hJImage, hJ']
   simp only [AuxiliaryBounds.detPowerForm, map_mul T.φ, map_pow T.φ]
   rw [pow_mul', pow_mul']
-  linear_combination (dist_sq_le_of_segment T a * dist_sq_le_of_segment T a' * T.ι T.ν * T.φ ↑T.h) * hk
+  linear_combination (algToOmega T a * algToOmega T a' * T.ι T.ν * T.φ ↑T.h) * hk
 
 end PureShimura2.ModPFrobenius

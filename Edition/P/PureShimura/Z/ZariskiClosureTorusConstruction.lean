@@ -12,7 +12,7 @@ namespace PureShimura2.E7
 open Matrix Complex PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E.Estimates31 PureShimura2.Top.U Module Filter Topology PureShimura2.LinearGroup MvPolynomial
 open PureShimura2.E.TorsionApproximation hiding ad_map_ringHom mapMatrix_mulVec
 open scoped PureShimura2.E.TorsionApproximation
-open E (ComplexSubfield absoluteGaloisGroup FormAlgebra proj_mul_centralizer_eq_mul_proj UniformResiduesBelowDepth)
+open E (ComplexSubfield absoluteGaloisGroup FormAlgebra toPadicSquareMatrix UniformResiduesBelowDepth)
 variable {n : ℕ} {L : LieLattice2 n}
 section
 variable {K : Type} [Field K] {𝒮 : Set (SquareMatrix n K)} {g g' ε H : SquareMatrix n K} {z : K} {b : Vec2 n K}

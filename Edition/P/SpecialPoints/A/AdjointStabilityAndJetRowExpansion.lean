@@ -11,7 +11,7 @@ namespace PureShimuraBounds2.C.U
 open Matrix Finset Complex Filter Topology PureShimura2 PureShimura2.L PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P
 open scaleFactor5 (LocalAlgebraicChart)
 open scaleFactor5.Ab (chart_analytic_iff_analyticAt_pt eventually_nhdsWithin_iff_chart)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 
 theorem exists_nilpotent_lift_of_mem_ker {V W : Type} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V] [AddCommGroup W] [Module ℂ W] [Module.Finite ℂ W]
     (A : Module.End ℂ V) (B : Module.End ℂ W) (f : V →ₗ[ℂ] W) (s : Function.Surjective f) (c : ∀ v, f (A v) = B (f v)) {w : W}
@@ -87,7 +87,7 @@ theorem value_of_action_at_fixed_point (p : μ.IsPullback2 α π) (f : realMatri
 theorem exists_covariantDerivative_stable_submodule (r : c.weightedSimplex y) (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (o : ∀ i j, l i j ∈ μ.O y ∧ ∀ k, Γ i j k ∈ μ.O y) {A₀} (hAdapted17 : entrywiseSpecializes μ y A A₀)
     (fl : ∀ i, A.map (c.δ i) + A * Γ i = (∑ j, c.δ i (π (c.t j)) • (Γ j).map π) * A)
     (hLMul : ∀ b, (π ∘ l b) ᵥ* A = ∑ i, c.δ i (π (c.t b)) • l i) {V : ValuationSubring ℂ} {e : ℂ} (e0 : e ≠ 0) (e1 : V.valuation e < 1)
-    {x : Fin n → Vec2 D.n ℂ} {z : Fin n → ℂ} (hEigen10 : ∀ a, V.valuation (z a) = V.valuation e ∧ criterion_of_coordinate_denominators α *ᵥ x a = z a • x a)
+    {x : Fin n → Vec2 D.n ℂ} {z : Fin n → ℂ} (hEigen10 : ∀ a, V.valuation (z a) = V.valuation e ∧ ratMatrixToComplex α *ᵥ x a = z a • x a)
     (d : (of fun b a => μ.val y (μ.ξ (x a) (c.t b))).det ≠ 0) {u : σ → ℂ} {z₀ : ℂ} {m : ℕ} (v : V.valuation z₀ = V.valuation e)
     (g : (A₀ - z₀ • 1) ^ m *ᵥ u = 0) (u0 : ∀ b, (μ.val y ∘ l b) ⬝ᵥ u = 0) : ∃ S : Submodule (μ.O y) (σ → μ.M),
       (∀ b, l b ∈ S) ∧ ∀ s ∈ S, (∀ i, covariantDerivative c Γ i s ∈ S) ∧ consistentBlockSum μ y (s ⬝ᵥ (complexScalarMap ∘ u)) 0 := by
@@ -185,10 +185,10 @@ theorem exists_covariantDerivative_stable_submodule (r : c.weightedSimplex y) (p
 end
 def IsTrivialOn (a : μ.M) : Prop := ∀ γ ∈ D.level2 3, ∀ π, μ.IsPullback2 (castMap2 γ) π → π a = a
 theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (lv : F.CanonicalHeights2) (aevalTower_aeval_scaled : DerivationFromBoundedRelations) (hInvariant17 : ∀ W : Submodule ℂ (Vec2 D.n ℂ), (∀ x, stripRegion D x → x ∈ W) →
-      (∀ γ ∈ D.level2 3, ∀ x ∈ W, criterion_of_coordinate_denominators (castMap2 γ) *ᵥ x ∈ W) → ∀ z, ∀ x ∈ W, ad D.L ℂ z *ᵥ x ∈ W) {N : ℕ} {P : isChartPlace μ.M N n} {e Z : SquareMatrix N μ.M}
+      (∀ γ ∈ D.level2 3, ∀ x ∈ W, ratMatrixToComplex (castMap2 γ) *ᵥ x ∈ W) → ∀ z, ∀ x ∈ W, ad D.L ℂ z *ᵥ x ∈ W) {N : ℕ} {P : isChartPlace μ.M N n} {e Z : SquareMatrix N μ.M}
     {w : Fin N → List (Fin n)} {b : Fin N → Fin n} (is : D.EquivariantBasisChanges D α) (f : realMatrix α *ᵥ y = y) {V : ValuationSubring ℂ} {ε : ℂ}
     (e0 : ε ≠ 0) (e1 : V.valuation ε < 1)
-    (le : LinearMap.range (D.pm y).mulVecLin ≤ ⨆ l, ⨆ _ : V.valuation l = V.valuation ε, Module.End.eigenspace (criterion_of_coordinate_denominators α).mulVecLin l)
+    (le : LinearMap.range (D.pm y).mulVecLin ≤ ⨆ l, ⨆ _ : V.valuation l = V.valuation ε, Module.End.eigenspace (ratMatrixToComplex α).mulVecLin l)
     (p : μ.IsPullback2 α π) (r : c.weightedSimplex y) (h1 : ∀ i, P.t i = c.t i ∧ IsTrivialOn (c.t i) ∧ ∀ a, P.d i a = c.δ i a)
     (h2 : ∀ i j, (P.l i j ∈ μ.O y ∧ IsTrivialOn (P.l i j)) ∧ ∀ k, P.Γ i j k ∈ μ.O y ∧ IsTrivialOn (P.Γ i j k) ∧ e j k ∈ μ.O y ∧ Z j k ∈ μ.O y ∧ IsTrivialOn (Z j k))
     (h3 : Z * (of fun i => P.jets (w i) (b i)) = 1) (rk : (P.l.map (μ.val y)).rank = n)
@@ -199,7 +199,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
   have hDerivEqDelta : ∀ i, ⇑(P.d i) = c.δ i := fun i => funext (h1 i).2.2
   simp only [isChartPlace.localPairing, hDerivEqDelta, fun i => (h1 i).1] at fl hLMul
   let R₀ := of fun b => μ.val y ∘ c.row [] b
-  let E := {x | ∃ z, V.valuation z = V.valuation ε ∧ criterion_of_coordinate_denominators α *ᵥ x = z • x}
+  let E := {x | ∃ z, V.valuation z = V.valuation ε ∧ ratMatrixToComplex α *ᵥ x = z • x}
   have sp : ∀ W : Submodule ℂ _, E ⊆ W → ∀ x, D.pm y *ᵥ x ∈ W := fun W h x =>
     (le.trans (iSup₂_le fun z v x m => h ⟨z, v, Module.End.mem_eigenspace_iff.1 m⟩)) ⟨x, rfl⟩
   have top : Submodule.span ℂ (R₀.mulVecLin '' E) = ⊤ := top_unique fun v _ => by
@@ -215,7 +215,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
   choose z hz using fun a => (hx a).1
   have dt : (of fun b a => μ.val y (μ.ξ (x a) (c.t b))).det ≠ 0 := ((isUnit_iff_isUnit_det _).1 (linearIndependent_cols_iff_isUnit.1 (by
     convert g2 using 1; ext a b; exact (iterated_derivation_specializes r [] b (x a)).2.trans (congrFun (hx a).2 b)))).ne_zero
-  have hRowVecMul : ∀ b, (π ∘ c.row [] b) ᵥ* (criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) = ∑ i, c.δ i (π (c.t b)) • c.row [] i := fun b =>
+  have hRowVecMul : ∀ b, (π ∘ c.row [] b) ᵥ* (ratMatrixToComplex α).map (algebraMap ℂ μ.M) = ∑ i, c.δ i (π (c.t b)) • c.row [] i := fun b =>
     (pull_row_eq c hDerivData p [] b).symm.trans (funext fun k => (c.ch _ _).trans (by simp [matrixSubring2.FiniteCoords.row, pull, mul_comm]))
   have hDeltaMatrixLocal : entrywiseSpecializes μ y (of fun b i => c.δ i (π (c.t b))) _ := fun b i => ⟨(r.2 i).2 _ (value_of_action_at_fixed_point p f hy (r.2 b).1).1, rfl⟩
   have ev : ∀ {κ : Type} [Fintype κ] {L : Matrix (Fin n) κ μ.M} {A : Matrix κ κ μ.M} {A₀}, (∀ i j, L i j ∈ μ.O y) → entrywiseSpecializes μ y A A₀ →
@@ -224,7 +224,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
     (entrywiseSpecializes.mul hy (fun i j => value_of_action_at_fixed_point p f hy (o i j)) hAdapted17 i j).2.symm.trans ((congrArg (μ.val y) (congrFun₂ q i j)).trans
       (entrywiseSpecializes.mul hy hDeltaMatrixLocal (fun i j => ⟨o i j, rfl⟩) i j).2)
   have hEMatrixLocal : entrywiseSpecializes μ y e (e.map (μ.val y)) := fun j k => ⟨((h2 a j).2 k).2.2.1, rfl⟩
-  have v1 := ev (L := of (c.row [])) (row_mem2 r []) (entrywiseSpecializes.const hy (criterion_of_coordinate_denominators α)) (Matrix.ext fun b k => (congrFun (hRowVecMul b) k).trans (Finset.sum_apply _ _ _))
+  have v1 := ev (L := of (c.row [])) (row_mem2 r []) (entrywiseSpecializes.const hy (ratMatrixToComplex α)) (Matrix.ext fun b k => (congrFun (hRowVecMul b) k).trans (Finset.sum_apply _ _ _))
   have v2 := ev (fun i j => (h2 i j).1.1) hEMatrixLocal hLMul
   obtain ⟨X, hX⟩ := exists_right_inverse_of_full_rank rk
   have hJetsLocalTrivial : ∀ u a k, P.jets u a k ∈ μ.O y ∧ IsTrivialOn (P.jets u a k) := fun u a => by
@@ -256,7 +256,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
     obtain ⟨π, p⟩ := μ.pull _ (hZero5 hPullData)
     rw [map_ofReal_realMatrix] at p
     have fx := row_invariant_of_fixed_coords (isAutomorphism_ratCast_of_admissible hPullData).1 p fun b => (h1 b).2.1 γ m π p
-    have : (π ∘ ρ) ᵥ* (criterion_of_coordinate_denominators (castMap2 γ)).map (algebraMap ℂ μ.M) = ρ := by
+    have : (π ∘ ρ) ᵥ* (ratMatrixToComplex (castMap2 γ)).map (algebraMap ℂ μ.M) = ρ := by
       rw [show π ∘ ρ = π ∘ c.row u a - ∑ i, η i • (π ∘ c.row (w i) (b i)) from funext fun k => by
         simp [ρ, fun i => (hJetVecMulLocalTrivial i).2 γ m π p], sub_vecMul, sum_vecMul]
       simp only [smul_vecMul, fx, ρ]
@@ -271,7 +271,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
   have co := fun (A : SquareMatrix D.n ℂ) o hAdapted17 fl hLMul => exists_covariantDerivative_stable_submodule (Γ := fun i => fromBlocks 0 0 0 (P.Γ i)) (A := fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e)
     (l := fun b => Sum.elim (c.row [] b) (P.l b)) r p f o (A₀ := fromBlocks A 0 0 (e.map (μ.val y))) hAdapted17 fl hLMul e0 e1 hz dt
     (u := Sum.elim x₀ x') (m := m + 1) v
-  generalize criterion_of_coordinate_denominators α = A at hRowVecMul q
+  generalize ratMatrixToComplex α = A at hRowVecMul q
   have c1 : ∀ i, (fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e).map (c.δ i) + fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e * fromBlocks 0 0 0 (P.Γ i) =
       (∑ j, c.δ i (π (c.t j)) • (fromBlocks 0 0 0 (P.Γ j)).map π) * fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e := fun i => by
     ext (j | j) (k | k)

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2)
+open ThetaMatrixArithmetic (hIdem4 logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2)
 
 def RulePiece {Γ : Type} [LinearOrderedCommGroupWithZero Γ] (ν : ℂ →*₀ Γ) (t : Γ) : Prop :=
   1 ≤ t ∧ ∀ a b, ν (a + b) ≤ t * max (ν a) (ν b)
@@ -34,14 +34,14 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 def arithmeticSubgroup (θ : (ι → ℝ) → ℂ) : Prop := ∀ P, ∃ c, θ (P + cellsFromWires c) ≠ 0
 def translatedThetaQuadraticTerm {r : ℕ} (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (N : ℕ) (v : Matrix ι (Fin r) ℝ) (S : Matrix (Fin r) (Fin r) ℂ)
     (a : (ι → ℤ) × (Fin r → ℤ)) : ℂ :=
-  shift_invariant_of_le E (survives N a.1) θ (v *ᵥ augmentedCoords a.2) * exp ((fun j => (a.2 j : ℂ)) ⬝ᵥ S *ᵥ fun j => (a.2 j : ℂ))
+  twistedTranslate E (survives N a.1) θ (v *ᵥ augmentedCoords a.2) * exp ((fun j => (a.2 j : ℂ)) ⬝ᵥ S *ᵥ fun j => (a.2 j : ℂ))
 def thetaCoordAt : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) J θ g (H n r : ℕ) v S c₀,
   thetaChar E J θ → riemannQuarticRelation g E θ → arithmeticSubgroup θ → 0 < H → 0 < n → valClosure E θ (4 * H) 0 c₀ ≠ 0 →
   ∀ (Γ : Type) [LinearOrderedCommGroupWithZero Γ] (ν : ℂ →*₀ Γ) t, RulePiece ν t →
     let ψ := fun a => supCoordinateValuation ν fun c : ι → Fin (4 * H) =>
       translatedThetaQuadraticTerm E θ (4 * H * n) v S (a + (fun i => ((n * c i : ℕ) : ℤ), 0)) / valClosure E θ (4 * H) 0 c₀
     BoxRow (n • AddMonoidHom.inl (ι → ℤ) (Fin r → ℤ)) (2 * H) (t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g)
-      (supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0))) (fun a => ν (translatedThetaQuadraticTerm E θ (4 * H * n) v S a / valClosure E θ (4 * H) 0 c₀)) ψ ∧ ∀ a, ψ a ≠ 0
+      (supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0))) (fun a => ν (translatedThetaQuadraticTerm E θ (4 * H * n) v S a / valClosure E θ (4 * H) 0 c₀)) ψ ∧ ∀ a, ψ a ≠ 0
 def ThetaNonvanishing4 : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) J θ g, thetaChar E J θ → riemannQuarticRelation g E θ → arithmeticSubgroup θ
 def ParallelogramFromHypotheses : Prop := GlobalSections2 → HeightAxioms → HasPairedFlagTransfer → thetaCoordAt → ThetaNonvanishing4 → hNPos4
 
@@ -62,14 +62,14 @@ def IsGoodPlace2 : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∃ c 
   (η : ℝ) (N' R : ℕ) (w : ι → ℝ) (y : Fin (4 * R + 3) → ι → ℤ), thetaChar E J θ → 0 < N' → 1 ≤ η → 60 * R * normSq2 E J w ≤ 1 →
   (∀ σ, IsTrivialOn k σ → ∀ N, 0 < N → ∃ (u : _) (b : ι → ℤ), ThetaLineGaloisCompatibility E θ N σ u w (N' • b)) →
   (∀ N, 0 < N → N' ∣ N → ∀ t : ℚ, |t| ≤ R → HasBoundedAnnihilatingPolynomial (valClosure E θ N ((t : ℝ) • w)) ∧ projectiveHeight (valClosure E θ N ((t : ℝ) • w)) ≤ η) →
-  (∀ P x, ∃ a, ‖θ x‖ ≤ Real.exp η * ‖shift_invariant_of_le E (survives N' a) θ P‖) →
+  (∀ P x, ∃ a, ‖θ x‖ ≤ Real.exp η * ‖twistedTranslate E (survives N' a) θ P‖) →
   c * Module.finrank ℚ k * (η + Real.log (R + 1)) < R → ∀ n : ℕ, ∃ ξ : Fin _ → ℂ, ξ ≠ 0 ∧ ∀ j : ℤ, |j| ≤ R * 2 ^ n →
-    ∀ a : ι → ℤ, ∑ i, ξ i * shift_invariant_of_le E (survives N' (y i)) θ (((j : ℝ) / 2 ^ n) • w + augmentedCoords (N' • a)) = 0
+    ∀ a : ι → ℤ, ∑ i, ξ i * twistedTranslate E (survives N' (y i)) θ (((j : ℝ) / 2 ^ n) • w + augmentedCoords (N' • a)) = 0
 def ThetaStructureProperties : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) J θ, thetaChar E J θ →
   (∀ N (σ : ℂ ≃+* ℂ) u w c, 0 < N → ThetaLineGaloisCompatibility E θ N σ u w c → ∀ (q : ℤ) (l : ι → ℤ),
     ThetaLineGaloisCompatibility E θ N σ u ((q : ℝ) • w + augmentedCoords l) (q • c + (u *ᵥ l - l))) ∧
   (arithmeticSubgroup θ → ∀ (W : Submodule ℝ (ι → ℝ)) (L : ℕ), IsRat W → W ≠ ⊥ → ∃ y : Fin L → ι → ℤ, ∀ ξ : Fin L → ℂ,
-    (∀ x ∈ W, ∑ i, ξ i * shift_invariant_of_le E (survives (2 * L) (y i)) θ x = 0) → ξ = 0) ∧
+    (∀ x ∈ W, ∑ i, ξ i * twistedTranslate E (survives (2 * L) (y i)) θ x = 0) → ξ = 0) ∧
   ∀ w, ∃ W, IsLeast (ThetaMatrixArithmetic.rationalInvariantSubspaces J w) W
 def GaloisTransportAlongLattice {r : ℕ} (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (k : ComplexSubfield) (v : Matrix ι (Fin r) ℝ) : Prop :=
   ∀ σ, IsTrivialOn k σ → ∀ N, 0 < N → ∀ n, ∃ u c, ThetaLineGaloisCompatibility E θ N σ u (v *ᵥ augmentedCoords n) c
@@ -93,8 +93,8 @@ def ThetaProductExpansion (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (�
   (A : Matrix (ι × κ) (ι × κ) ℤ) (D : ℕ), EquivariantBasisChanges E J A D → ∃ s : ℂ, s ≠ 0 ∧ ∀ M : ℕ, 0 < M → ∀ c : ι × κ → ℤ,
     ∃ (ζ : (ι × κ → Fin (2 * D)) → ℂ) (x : (ι × κ → Fin (2 * D)) → ι × κ → ℤ),
       (∀ m, ζ m ^ (2 * (2 * D ^ 2 * M) ^ 2) = 1) ∧ ∀ y : ι × κ → ℝ,
-      s * ∏ j, shift_invariant_of_le E (survives M fun i => c (i, j)) θ (fun i => ((D : ℝ)⁻¹ • realMatrix (queryKey A) *ᵥ y) (i, j)) =
-        ∑ m, ζ m * ∏ j, shift_invariant_of_le E (survives (2 * D ^ 2 * M) fun i => x m (i, j)) θ fun i => y (i, j)
+      s * ∏ j, twistedTranslate E (survives M fun i => c (i, j)) θ (fun i => ((D : ℝ)⁻¹ • realMatrix (queryKey A) *ᵥ y) (i, j)) =
+        ∑ m, ζ m * ∏ j, twistedTranslate E (survives (2 * D ^ 2 * M) fun i => x m (i, j)) θ fun i => y (i, j)
 def ThetaSymmetry : Prop := ModularTransformationAxioms ∧ ∀ g, ∀ τ ∈ Siegel2.siegelProof g, ThetaProductExpansion (-J (Fin g) ℤ) (-Siegel2.hcLe2 τ) (Siegel2.hErrorNonneg2.realOrder τ)
 def upperRightBlock {R : Type} (A : Matrix (ι × Fin 2) (ι × Fin 2) R) : Matrix ι ι R := of fun i j => A (i, 0) (j, 1)
 def BoundedBasisChangeSpanning : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∃ m c : ℕ, ∀ (E : Matrix ι ι ℤ) J (X : ℝ), ArithmeticCompatibleForms E J → Std E →

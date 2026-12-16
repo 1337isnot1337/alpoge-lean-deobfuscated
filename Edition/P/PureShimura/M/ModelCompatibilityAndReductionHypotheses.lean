@@ -16,7 +16,7 @@ open MatrixGroup (AuxiliaryBounds TorsionExponents Is)
 structure Compat {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel) (ε : m.κ ≃ Fin (C.r 3)) (W : CompatibleTransport D C s K)
     (ψ : W.F ≃+* T.F) : Prop where
   is : Is o 1 C 3 m ∧ normalizationMatrix.IsScaledLinearChange C o m ε ∧ W.k = T.k
-  cs : ∀ c, T.φ (ψ (algebraMap _ _ c)) = ModPFrobenius.dist_sq_le_of_segment T c
+  cs : ∀ c, T.φ (ψ (algebraMap _ _ c)) = ModPFrobenius.algToOmega T c
   ev : ∀ x a z, W.consistentBlockSum (o.pr x) a z ↔ matrixSubring2.Val ⊥ x (ψ a) z
   pi : ∀ g a, T.φ (ψ (W.π (o.mat g) a)) = T.ext (T.ρ g⁻¹).toRingEquiv (T.φ (ψ a))
   algRoot : ∀ g l, T.φ (ψ (W.ζ (o.mat g) l)) * T.ι T.ν = T.ι (T.ρ g⁻¹ (m.z (ε.symm l)))

@@ -131,14 +131,14 @@ theorem uniform_bound_of_band_approximant (hH : BandApproximantExists) (hR : Per
     have hnBound : L.n ≤ n' := hLNEq ▸ hn'
     have hLogQPowLeT : Real.log (((L.q₀ : ℕ) : ℝ) ^ (2 * L.b * L.n + L.b₀)) ≤ sc.T := by
       simpa [Nat.cast_pow] using hLogQZeroPowLeT
-    have hReduceNondeg : Uniform2 (project2 (L.M 0) (L.hundred_le_lam 0)) := L.reduce_level_nondegenerate (Nat.zero_le _)
+    have hReduceNondeg : Uniform2 (project2 (L.M 0) (L.largeRecursionAtLevel 0)) := L.reduce_level_nondegenerate (Nat.zero_le _)
     have hQPos : 0 < (L.q₀ : ℕ) := L.q₀.2.pos
     have hLogCardLeT : Real.log (Fintype.card (ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ≤ sc.T := by
       rw [ZMod.card]
       refine le_trans (Real.log_le_log (by positivity) ?_) hLogQPowLeT
       exact_mod_cast Nat.pow_le_pow_right hQPos (Nat.sub_le _ _)
     have hLoc : Loc fun ω =>
-        (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))) := by
+        (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))) := by
       obtain ⟨I, hI⟩ := hReduceNondeg.1
       refine ⟨I, ?_⟩
       intro x y h

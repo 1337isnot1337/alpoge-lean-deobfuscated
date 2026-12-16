@@ -33,22 +33,22 @@ lemma encode_state_injective (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F
   nm.injective (funext fun k => congrFun h (.inr k))
 lemma encode_state_flag_eq_one_iff (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (st : ExpansionTermIndex J z) (f : TriBits) : encodeState nm st (.inl f) = 1 ↔ MatchesTermFlag st f := @indicator_eq_one_iff Val.empty2 _
 
-def dist_sq_le_of_segment (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) (f : TriBits) : ℕ := #{b | c b (.inl f) = 1}
+def flagCount (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) (f : TriBits) : ℕ := #{b | c b (.inl f) = 1}
 def flagLowerBound (κ m : ℕ) (s : TriState) (f : TriBits) : ℕ :=
   s.elim 0 fun c => cond c (f.elim ![0, κ + 1, 0] 0) (f.elim ![κ + 1, 0, 0] fun b => cond b m 0)
 def flagUpperBound (κ m : ℕ) (s : TriState) (f : TriBits) : ℕ :=
   s.elim (f.elim ![κ, κ, 0] fun b => cond b (2 * κ) 0) fun c =>
     cond c (f.elim ![κ, m, 0] fun b => cond b m 0) (f.elim ![m, 0, m] fun _ => m)
 def AdmissibleFlags (κ : ℕ) (s : TriState) (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) : Prop :=
-  ∀ f, flagLowerBound κ (card StepIndex) s f ≤ dist_sq_le_of_segment c f ∧ dist_sq_le_of_segment c f ≤ flagUpperBound κ (card StepIndex) s f
+  ∀ f, flagLowerBound κ (card StepIndex) s f ≤ flagCount c f ∧ flagCount c f ≤ flagUpperBound κ (card StepIndex) s f
 
 lemma AdmissibleFlags.fail_count_le {c : StepIndex → TriBits ⊕ IsPlaneNorm → F} (h : AdmissibleFlags κ none c) : #{b | c b fail = 1} ≤ 2 * κ := (h (.inr true)).2
 
-lemma flag_count_le_card (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) (f : TriBits) : dist_sq_le_of_segment c f ≤ card StepIndex := card_le_univ _
+lemma flag_count_le_card (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) (f : TriBits) : flagCount c f ≤ card StepIndex := card_le_univ _
 
 lemma admissible_flags_encode_iff (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (s : TriState) (st : StepIndex → ExpansionTermIndex J z) :
     AdmissibleFlags κ s (fun b => encodeState nm (st b)) ↔ admissibleTermAssignment κ s st := by
-  have hc (f : TriBits) : dist_sq_le_of_segment (fun b => encodeState nm (st b)) f = #{b | MatchesTermFlag (st b) f} := by simp only [dist_sq_le_of_segment, encode_state_flag_eq_one_iff]
+  have hc (f : TriBits) : flagCount (fun b => encodeState nm (st b)) f = #{b | MatchesTermFlag (st b) f} := by simp only [flagCount, encode_state_flag_eq_one_iff]
   have ht : (∀ b, st b ≠ .inr none) ↔ #{b | st b = .inr none} = 0 := by simp [card_eq_zero, filter_eq_empty_iff]
   have hg : (∀ b j, st b ≠ .inl j) ↔ card StepIndex ≤ #{b | ∀ j, st b ≠ .inl j} := by
     rw [← card_univ, (card_filter_le _ _).ge_iff_eq, card_filter_eq_iff]; simp
@@ -104,9 +104,9 @@ lemma count_range_indicator_small {w : ℕ} {act : (ι → F) → StepIndex → 
     have h1 := circuit_count_le hn hw (n := card StepIndex - lo) (by omega)
     have h2 := circuit_count_le ha hw (n := min hi (card StepIndex)) (by omega)
     refine congr_fun2 (of_size_le (indicator_and h1 h2) (le_of_eq (by ring))) fun x => bool_indicator_congr ?_
-    have hActOneCount : height_bound_of_offdiag (fun b => act x b = 1) (card StepIndex) = #{b | act x b = 1} := by
+    have hActOneCount : prefixCount (fun b => act x b = 1) (card StepIndex) = #{b | act x b = 1} := by
       rw [prefixCount_card]; congr
-    have hActNeOneCount : height_bound_of_offdiag (fun b => act x b + 1 = 1) (card StepIndex) = #{b | ¬ act x b = 1} := by
+    have hActNeOneCount : prefixCount (fun b => act x b + 1 = 1) (card StepIndex) = #{b | ¬ act x b = 1} := by
       rw [prefixCount_card]; congr 1; ext b; simp only [mem_filter, mem_univ, true_and]
       rcases zmod2_eq_zero_or_one (act x b) with h | h <;> rw [h] <;> decide
     have := card_filter_add_card_filter_not (s := univ) fun b => act x b = 1

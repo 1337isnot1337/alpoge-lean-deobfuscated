@@ -22,14 +22,14 @@ variable (F : Flat) {A : Type} [Fintype A] [DecidableEq A] [Nonempty A] {c : Com
 theorem stack_value_sub_log_le_selection_value (hh : 0 ≤ h) (hc : ∃ ω, c.T ω ≠ 0) :
     (stackedSystem (1 + h) c n).eval3 F - (1 + h + 7 * c.radius2) * Real.log (n + 1) -
       n * (pair2 (1 + h) (Compatibility.basis2 A) c).eval3 F ≤
-    (pair2 1 ((selectionConfig c n 1 h).up (-(selectionConfig c n 1 h).auxiliary_structure_of_components F)) (Compatibility.basis2 A)).eval3 F := by
+    (pair2 1 ((selectionConfig c n 1 h).up (-(selectionConfig c n 1 h).basisPairingEval F)) (Compatibility.basis2 A)).eval3 F := by
   have h1 := stacked_pair_le_insertion_pair F c n zero_le_one hh hc le_rfl
   have h2 := insertion_value_le F c n zero_le_one hh hc
   rw [pair_up_value_eq_add, stackedSystem]
   linarith
 
 theorem selection_scaled_value_le_stack_bound (hh : 0 ≤ h) (hc : ∃ ω, c.T ω ≠ 0) :
-    (pair2 1 ((selectionConfig c n 1 h).up (-(selectionConfig c n 1 h).auxiliary_structure_of_components F)) (c.scale_transfer_props (h / (1 + h)))).eval3 F ≤
+    (pair2 1 ((selectionConfig c n 1 h).up (-(selectionConfig c n 1 h).basisPairingEval F)) (c.scale_transfer_props (h / (1 + h)))).eval3 F ≤
       (n + h / (1 + h)) * (pair2 (1 + h) (Compatibility.basis2 A) c).eval3 F +
       (pair2 (1 + h) (Compatibility.basis2 A) (c.scale_transfer_props 0)).eval3 F / (1 + h) - (stackedSystem (1 + h) c n).eval3 F +
       (1 + 7 * (1 + h / (1 + h)) * c.radius2) * Real.log (n + 1) := by
@@ -86,7 +86,7 @@ abbrev scaledCanonicalConfig (I : Finset BinaryIndex) (x : PartitionPath BinaryI
 
 theorem boosted_config_eq_selection_up (Ξ j : ℕ) :
     boostedConfig F I x b ε Ξ j = (selectionConfig (scaledCanonicalConfig I x ε Ξ j) (gaussianExpDivFloor (quantileNorm I x) b Ξ) 1 ε).up
-      (-(selectionConfig (scaledCanonicalConfig I x ε Ξ j) (gaussianExpDivFloor (quantileNorm I x) b Ξ) 1 ε).auxiliary_structure_of_components F) := by
+      (-(selectionConfig (scaledCanonicalConfig I x ε Ξ j) (gaussianExpDivFloor (quantileNorm I x) b Ξ) 1 ε).basisPairingEval F) := by
   rw [boostedConfig, scaledCanonicalConfig, mul_comm (1 + ε)]; rfl
 
 theorem scaled_config_radius_tendsto_zero (hε : 0 ≤ ε) (Ξ : ℕ) :

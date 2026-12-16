@@ -157,8 +157,8 @@ private theorem dim_eq_of_functional_eq_aux {integerShift : Type} (x x' : intege
     (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift)
       (β : κ → ℝ), HasStandardBasisColumns v → J ⟨v, fun i => x' (a i), β⟩ = J ⟨v, fun i => x (a i), β⟩)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → Option (integerShift × ℝ)) :
-    FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (a i).elim ⊤ (indexedStep fun c => F (x' c))) =
-      FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (a i).elim ⊤ (indexedStep fun c => F (x c))) := by
+    FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.columnImageSpan v fun i => (a i).elim ⊤ (indexedStep fun c => F (x' c))) =
+      FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.columnImageSpan v fun i => (a i).elim ⊤ (indexedStep fun c => F (x c))) := by
   refine tendsto_nhds_unique tendsto_const_nhds (GaussianLimits.tendsto_dim_span_of_tendsto (⊤ : Filter Unit)
     (fun _ => M) (fun _ => r.mass) (fun _ c => F (x' c)) M r.mass (fun c => F (x c))
     (fun c => x c = PartitionPath.zeroPath) z
@@ -174,8 +174,8 @@ theorem dim_eq_of_functional_eq {integerShift : Type} (x x' : integerShift → P
     (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → J ⟨v, fun i => x' (a i), β⟩ = J ⟨v, fun i => x (a i), β⟩)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → integerShift) (b : κ → ℝ) :
-    FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (F (x' (a i))).step (b i)) =
-      FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (F (x (a i))).step (b i)) := by
+    FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.columnImageSpan v fun i => (F (x' (a i))).step (b i)) =
+      FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.columnImageSpan v fun i => (F (x (a i))).step (b i)) := by
   obtain ⟨a₀, h₀, -⟩ := z
   exact dim_eq_of_functional_eq_aux r hQ h x x' hx hx' h₀ (fun c => (z' c).1) e v fun i => some (a i, b i)
 theorem exists_restricted_action : ∃ (M' : FiniteRankModel.{0} ℚ) (F' : PartitionPath N → M'.F), DegreeCompatible Q J M' F' ∧

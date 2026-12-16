@@ -22,8 +22,8 @@ def reduce2 (J : Finset (Fin 4)) (K : ℕ) (n : ↥J → Fin (K + 1)) : Arithmet
 
 theorem monomial_eq_reduced_of_y_exp_le_one (J : Finset (Fin 4)) (K : ℕ) (a b : Fin 4 → ℕ) (h : exponentsWithinWeightBound J K a b)
     (hb : ∀ i, b i ≤ 1) :
-    degree_le_of_bounded_shear a b = reduce2 J K (fun i => ⟨2 * a i + 3 * b i, Nat.lt_succ_of_le (h.2 i)⟩) := by
-  rw [degree_le_of_bounded_shear, reduce2, Finset.prod_coe_sort J (fun i => reducedCoordinateMonomial i (2 * a i + 3 * b i))]
+    periodConicMonomial a b = reduce2 J K (fun i => ⟨2 * a i + 3 * b i, Nat.lt_succ_of_le (h.2 i)⟩) := by
+  rw [periodConicMonomial, reduce2, Finset.prod_coe_sort J (fun i => reducedCoordinateMonomial i (2 * a i + 3 * b i))]
   symm
   rw [Finset.prod_subset (Finset.subset_univ J)]
   · refine Finset.prod_congr rfl fun i _ => ?_
@@ -48,10 +48,10 @@ theorem coordinate_cubic_nat_degree_lt_four {l : ℂ} (Λ : PeriodData l) (i : F
 theorem reduce {l : ℂ} (Λ : PeriodData l) (J : Finset (Fin 4)) (K : ℕ) {V : Type} [AddCommGroup V]
     [Module ℂ V] (Ψ : ArithmeticCompatibleForms →ₗ[ℂ] V)
     (hΨ : ∀ q, ∀ i ∈ J, Ψ (q * (conicParam i ^ 2 - Polynomial.aeval (periodVariable i) (Λ.toPoint2 i))) = 0) :
-    ∀ a b, exponentsWithinWeightBound J K a b → Ψ (degree_le_of_bounded_shear a b) ∈ Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
+    ∀ a b, exponentsWithinWeightBound J K a b → Ψ (periodConicMonomial a b) ∈ Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
   classical
   have main : ∀ N, ∀ a b, ∑ i, b i = N → exponentsWithinWeightBound J K a b →
-      Ψ (degree_le_of_bounded_shear a b) ∈ Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
+      Ψ (periodConicMonomial a b) ∈ Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
     intro N
     induction N using Nat.strong_induction_on with
     | _ N ih =>
@@ -78,10 +78,10 @@ theorem reduce {l : ℂ} (Λ : PeriodData l) (J : Finset (Fin 4)) (K : ℕ) {V :
           simp only [Pi.add_apply]
           rw [Finset.sum_add_distrib]
           simp
-        have hDegEq : degree_le_of_bounded_shear a b = degree_le_of_bounded_shear a b' * conicParam i ^ 2 := by
+        have hDegEq : periodConicMonomial a b = periodConicMonomial a b' * conicParam i ^ 2 := by
           rw [hbEq, show a = a + 0 by simp, shear_add2, ← Pi.single_zero i, coordinate_monomial_single]
           simp
-        have hPsiMem : ∀ k : ℕ, k ≤ 3 → Ψ (degree_le_of_bounded_shear (a + Pi.single i k) b') ∈
+        have hPsiMem : ∀ k : ℕ, k ≤ 3 → Ψ (periodConicMonomial (a + Pi.single i k) b') ∈
             Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
           intro k hk
           refine ih (∑ j, b' j) (by omega) _ _ rfl ⟨fun j hj => ?_, fun j => ?_⟩
@@ -94,7 +94,7 @@ theorem reduce {l : ℂ} (Λ : PeriodData l) (J : Finset (Fin 4)) (K : ℕ) {V :
               omega
             · simp [hb', hj]
               omega
-        have hPsi := hΨ (degree_le_of_bounded_shear a b') i hiMem
+        have hPsi := hΨ (periodConicMonomial a b') i hiMem
         rw [mul_sub, map_sub, sub_eq_zero] at hPsi
         rw [hDegEq, hPsi, Polynomial.aeval_eq_sum_range' (coordinate_cubic_nat_degree_lt_four Λ i), Finset.mul_sum,
           map_sum]
@@ -104,7 +104,7 @@ theorem reduce {l : ℂ} (Λ : PeriodData l) (J : Finset (Fin 4)) (K : ℕ) {V :
           omega
         rw [mul_smul_comm, map_smul]
         refine Submodule.smul_mem _ _ ?_
-        have : degree_le_of_bounded_shear a b' * periodVariable i ^ k = degree_le_of_bounded_shear (a + Pi.single i k) b' := by
+        have : periodConicMonomial a b' * periodVariable i ^ k = periodConicMonomial (a + Pi.single i k) b' := by
           rw [show b' = b' + 0 by simp, shear_add2, ← Pi.single_zero i, coordinate_monomial_single]
           simp
         rw [this]

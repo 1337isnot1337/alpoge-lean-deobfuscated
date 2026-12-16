@@ -329,14 +329,14 @@ theorem SignedDigitExpansion.On2.finitely_supported {B : SignedDigitExpansion} {
 theorem Invariant2.finitely_supported {Z : SampleDomain → Γ} {y : X} (h : Invariant2 Z y) (hDataZ : Loc Z) : FinitelySupported y :=
   ⟨_, Invariant2.supported_on_of_depends_on h hDataZ.choose_spec⟩
 
-private theorem on_of_data_eq {B B' : SignedDigitExpansion} (hWitness : B.coord3 = B'.coord3) (hc : B.cast_val_of_dvd = B'.cast_val_of_dvd) {y : X}
+private theorem on_of_data_eq {B B' : SignedDigitExpansion} (hWitness : B.coord3 = B'.coord3) (hc : B.offBlockPartition = B'.offBlockPartition) {y : X}
     (hy : B.On2 y) : B'.On2 y := by
   have e : ∀ Y Y' : ConfigPartition CoordSlot, Y.move (B.g : Equiv.Perm SampleDomain) = Y'.move (B'.g : Equiv.Perm SampleDomain) →
       Y.move ((B'.g⁻¹ * B.g : RenamingGroup) : Equiv.Perm SampleDomain) = Y' := fun Y Y' h => by
     rw [Subgroup.coe_mul, ConfigPartition.move_mul, h, ← ConfigPartition.move_mul, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
   simpa [SignedDigitExpansion.On2, mul_smul] using supported_on_smul_of_move hy (e _ _ hWitness) (e _ _ hc)
 
-theorem SignedDigitExpansion.on_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.cast_val_of_dvd = B'.cast_val_of_dvd)
+theorem SignedDigitExpansion.on_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.offBlockPartition = B'.offBlockPartition)
     (y : X) : B.On2 y ↔ B'.On2 y :=
   ⟨on_of_data_eq h h', on_of_data_eq h.symm h'.symm⟩
 

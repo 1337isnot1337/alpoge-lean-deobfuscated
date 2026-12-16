@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Ackermann2
 open PureShimura2 Matrix
-open Siegel2 (CoordinateFamily MatrixFamily siegelProof bound_of_combined_polynomial_families CongruentMod hcLe2)
+open Siegel2 (CoordinateFamily MatrixFamily siegelProof thetaConstantAtLevel CongruentMod hcLe2)
 open GrowthBounds (E Good)
 open PureShimuraBounds2.B (SiegelReductionBound IsEquivariantLift)
 open PureShimura2.hPowDiv2 (ApproximableFamily symplecticTrace)

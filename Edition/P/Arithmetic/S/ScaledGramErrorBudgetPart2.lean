@@ -109,7 +109,7 @@ theorem initialStage_holds : InitialStageReduction := by
     mul_le_mul_of_nonneg_left hPlaceAux hLogQNonneg
   have hXNonneg13 : 0 ≤ hRelation3 K.S (prodA K dep τ) 0 := by unfold hRelation3; exact Real.sqrt_nonneg _
   have hErrNonneg10 : 0 ≤ hRelation3 K.S a 0 := by unfold hRelation3; exact Real.sqrt_nonneg _
-  have hI : (m : ℝ) * Real.log ((q : ℕ) : ℝ) * (product_le_sections K.S (fun x => (a x : ℝ)) (fun x => (prodA K dep τ x : ℝ)) -
+  have hI : (m : ℝ) * Real.log ((q : ℕ) : ℝ) * (blockMinGramForm K.S (fun x => (a x : ℝ)) (fun x => (prodA K dep τ x : ℝ)) -
       (N * K.invLogPow 50 * hRelation3 K.S (prodA K dep τ) 0 + K.invLogPow 60 * (hRelation3 K.S a 0 + 2 * (N * K.invLogPow 50)) + 1)) ≤
       (m : ℝ) * Real.log ((q : ℕ) : ℝ) * pairing2 y.center2 R.y₀.center2 :=
     mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 dst).1]) hMLogNonneg

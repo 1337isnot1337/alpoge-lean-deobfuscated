@@ -51,8 +51,8 @@ theorem chain_weighted_log_product_le_pow {b : Module.Basis D ℤ (𝓞 L)} {c :
     _ ≤ T ^ 20 := pow_le_pow_right₀ hOneLeT (by norm_num)
 
 theorem chain_aux_size_le_initial_size {b : Module.Basis D ℤ (𝓞 L)} {c : ℝ} (G : ChainGluingData b c) (hn : 1 ≤ G.n) (k : ℕ) :
-    G.modulus_eq_step_mul_succ2 k ≤ G.M 0 := by
-  simp only [ChainGluingData.modulus_eq_step_mul_succ2, ChainGluingData.M, Nat.sub_zero]
+    G.stepModulus k ≤ G.M 0 := by
+  simp only [ChainGluingData.stepModulus, ChainGluingData.M, Nat.sub_zero]
   apply Nat.mul_le_mul_right
   apply Nat.pow_le_pow_right G.q₀.2.pos
   have h1 : 2 * G.e * (G.n - k - 1) ≤ 2 * G.e * (G.n - 1) := Nat.mul_le_mul_left _ (by omega)

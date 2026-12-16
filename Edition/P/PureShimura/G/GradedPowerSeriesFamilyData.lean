@@ -19,7 +19,7 @@ def algebraicOverCoordinates (f : Fin (C.r 3) → a.R) (r : a.R) : Prop := ∀ (
 def transitionCompatible (i : Fin (C.r 3)) (f : Fin (C.r 3) → b.R) : Prop := ∃ (e n : ℕ) (u : Fin n → B) (w : Fin n → SquareMatrix s.N b.R),
   ((∀ k r r', algebraicOverCoordinates b f (w k r r')) ∧ ∀ j, algebraicOverCoordinates b f (b.t j)) ∧
   (∀ x' ψ y β E E', On2 x' y β → a.On2 (x'.comp ι) y E → b.On2 ψ (translateWitt β y) E' →
-    ((p : ℂ) ^ e) • (E' * criterion_of_coordinate_denominators β) = (∑ k, x' (u k) • (w k).map ψ).map (fun z => (z : ℂ)) * E) ∧
+    ((p : ℂ) ^ e) • (E' * ratMatrixToComplex β) = (∑ k, x' (u k) • (w k).map ψ).map (fun z => (z : ℂ)) * E) ∧
   ∀ (A : Type) [CommRing A] (x' : B →+* A) (ψ : b.R →+* A), IsRegular (p : A) → IsHausdorff (Ideal.span {(p : A)}) A →
     (∀ l, x' (g l) = x' (g i) * ψ (f l)) → ∀ c, c = ∑ k, x' (u k) • (w k).map ψ → isWeightTriangular c ∧ isScaledLieCompatible s ((p : A) ^ e) c ∧
       ∀ d : Derivation ℤ A A, c.map d + c * ad s.L A (∑ j, d (x' (ι (a.t j))) • fun r => x' (ι (a.A j r))) =

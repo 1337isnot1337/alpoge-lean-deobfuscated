@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius NumberField
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex)
 variable {n N : ℕ} {L : LieLattice2 n} {A : Type} [CommRing A]
 
 theorem killing_det_smul_sub_mul_eq_zero {G : Set (SquareMatrix n A)} {c t : A} {u u' Δ Δ' π : SquareMatrix n A} (hc : ∀ W, (∀ g ∈ G, Commute W g) → ∀ x, Commute W (c • ad L A x))
@@ -61,7 +61,7 @@ theorem reduced_unit_automorph_and_inv {u u'} (w : LinearGroup.LocalCompatibilit
     by rw [← map_mul, cast_eq_of_congr_of_char z (w.inv N p).2, map_one]⟩
 theorem proj (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (D : Datum2) : ∃ (N : ℕ) (ι : Type) (_ : Fintype ι) (β : ι → ℂ) (z : ι → SquareMatrix D.n ℤ), 0 < N ∧
     (∀ k, IsIntegral ℤ (β k) ∧ ∀ x, z k * ad D.L ℤ x = ad D.L ℤ x * z k) ∧ ∀ π, π = ∑ k, β k • intCastMatrixHom ℂ (z k) →
-    (∀ g g', g * g' = 1 → D.Hom D g → Commute π (criterion_of_coordinate_denominators g)) ∧ (∀ y ∈ D.X, D.complexAdjoint y * π = 0) ∧ ∀ x, (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) → π *ᵥ x = N • x := by
+    (∀ g g', g * g' = 1 → D.Hom D g → Commute π (ratMatrixToComplex g)) ∧ (∀ y ∈ D.X, D.complexAdjoint y * π = 0) ∧ ∀ x, (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) → π *ᵥ x = N • x := by
   obtain ⟨e, h, al, hESpec2, -⟩ := hIdempotentExists D
   obtain ⟨K, N, _, hPos13, k⟩ := den (x := fun i : _ × _ => (e i.1 i.2 : ℂ)) fun i => mem_algebraicClosure_iff.2
     ((al _ _).algHom Complex.ofRealHom.toRatAlgHom)
@@ -184,7 +184,7 @@ theorem centralizer_congr_of_span (main_statement_of_theta_inputs : AdjointBasis
   obtain ⟨h2, h3, h4⟩ := h2 _ (m v.V.subtype).2
   have z0 : ((p ^ J : ℕ) : _ ⧸ Ideal.span {(p : v.V) ^ J}) = 0 := by
     rw [← map_natCast f, Nat.cast_pow]; exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self _)
-  have cm : ∀ B, Commute (v.V.subtype.mapMatrix π) (criterion_of_coordinate_denominators (intCastMatrixHom ℚ B)) → Commute (f.mapMatrix π) (intCastMatrixHom _ B) := fun B c => (m f).1 B ▸ Commute.map
+  have cm : ∀ B, Commute (v.V.subtype.mapMatrix π) (ratMatrixToComplex (intCastMatrixHom ℚ B)) → Commute (f.mapMatrix π) (intCastMatrixHom _ B) := fun B c => (m f).1 B ▸ Commute.map
     (map_injective Subtype.val_injective (show v.V.subtype.mapMatrix _ = v.V.subtype.mapMatrix _ by
       rw [map_mul, map_mul, (m _).1]; convert c.eq <;> (ext; simp))) _
   have off : ∀ α β B, IsAdapted v D J α β → intCastMatrixHom ℚ B = α - β → intCastMatrixHom _ B * f.mapMatrix π = 0 := fun α β B o e => Matrix.ext fun a b => by
@@ -195,7 +195,7 @@ theorem centralizer_congr_of_span (main_statement_of_theta_inputs : AdjointBasis
   have := k _ _ (f.mapMatrix π) (pow_pos hp.pos J) z0 (fun x => (m f).2 ▸ .sum_left _ _ _ fun k _ => (commute_intCast_ad_of_commute (h1 k).2 x).smul_left _)
     ((m f).2 ▸ .sum_left _ _ _ fun k _ => Commute.smul_left (show _ = _ by
       rw [← map_mul, ← map_mul, cast_eq_of_congr_of_char z0 (hWSpec _ (h1 k).2 _ (pow_pos hp.pos J))]) _)
-    (cm _ (by rw [d2, show criterion_of_coordinate_denominators (p ^ i • β) = p ^ i • criterion_of_coordinate_denominators β from map_nsmul (Rat.castHom ℂ).mapMatrix _ β]; exact (h2 _ _ b hβ).smul_right _)) fun γ a =>
+    (cm _ (by rw [d2, show ratMatrixToComplex (p ^ i • β) = p ^ i • ratMatrixToComplex β from map_nsmul (Rat.castHom ℂ).mapMatrix _ β]; exact (h2 _ _ b hβ).smul_right _)) fun γ a =>
       ⟨cm _ (h2 _ _ (cast_integral_matrix_inv_products γ).1 ((canonical_heights_holds3 D M).2 γ ((lv _ _).1 a).1).2.2), by
         obtain ⟨d, d', e1, e2, -, e3⟩ := h J γ a
         rw [one_mul] at e3

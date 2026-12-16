@@ -20,38 +20,38 @@ theorem isIntegral_map_of_generators_integral {F' : Type} [CommRing F'] {T : Sub
     (i.map_of_comp_eq ((e.comp S.subtype).codRestrict (integralClosure T F') fun s => l _ s.2) e rfl)
 theorem integers_mem_valuationSubring (m : a ∈ S) : IsIntegral S a := isIntegral_algebraMap (x := (⟨a, m⟩ : S))
 theorem isIntegral_mono (l : S ≤ S') (i : IsIntegral S a) : IsIntegral S' a := isIntegral_map_of_generators_integral (.id F) (fun _ m => integers_mem_valuationSubring (l m)) i
-def mulVec_w_eq_zero (S : Subring F) (h : F) (m : h ∈ S) : Subring F where
+def awaySubring (S : Subring F) (h : F) (m : h ∈ S) : Subring F where
   carrier := {a | ∃ n : ℕ, h ^ n * a ∈ S}
   mul_mem' := fun ⟨n, u⟩ ⟨k, w⟩ => ⟨n + k, by convert mul_mem u w using 1; ring⟩
   one_mem' := ⟨0, by simp⟩
   add_mem' := fun ⟨n, u⟩ ⟨k, w⟩ => ⟨n + k, by convert add_mem (mul_mem (pow_mem m k) u) (mul_mem (pow_mem m n) w) using 1; ring⟩
   zero_mem' := ⟨0, by simp⟩
   neg_mem' := fun ⟨n, u⟩ => ⟨n, by simpa using u⟩
-theorem le_awaySubring (m : h ∈ S) : S ≤ mulVec_w_eq_zero S h m := fun a u => ⟨0, by simpa using u⟩
-theorem inv_mem_awaySubring (m : h ∈ S) : h⁻¹ ∈ mulVec_w_eq_zero S h m := ⟨1, by rcases eq_or_ne h 0 with rfl | n <;> simp [*]⟩
-theorem awaySubring_le (m : h ∈ S) (n : h ≠ 0) (l : S ≤ S') (i : h⁻¹ ∈ S') : mulVec_w_eq_zero S h m ≤ S' := fun a ⟨k, u⟩ => by
+theorem le_awaySubring (m : h ∈ S) : S ≤ awaySubring S h m := fun a u => ⟨0, by simpa using u⟩
+theorem inv_mem_awaySubring (m : h ∈ S) : h⁻¹ ∈ awaySubring S h m := ⟨1, by rcases eq_or_ne h 0 with rfl | n <;> simp [*]⟩
+theorem awaySubring_le (m : h ∈ S) (n : h ≠ 0) (l : S ≤ S') (i : h⁻¹ ∈ S') : awaySubring S h m ≤ S' := fun a ⟨k, u⟩ => by
   simpa [n] using mul_mem (pow_mem i k) (l u)
-theorem awaySubring_isLocalizationAway (m : h ∈ S) (n : h ≠ 0) (e : S' = mulVec_w_eq_zero S h m) (l : S ≤ S') :
+theorem awaySubring_isLocalizationAway (m : h ∈ S) (n : h ≠ 0) (e : S' = awaySubring S h m) (l : S ≤ S') :
     letI := (inclusion l).toAlgebra; IsLocalization.Away (⟨h, m⟩ : S) S' := by
   subst e
   letI := (inclusion l).toAlgebra
   exact IsLocalization.Away.mk _ (.of_mul_eq_one ⟨h⁻¹, inv_mem_awaySubring m⟩ (Subtype.ext (mul_inv_cancel₀ n)))
     (fun ⟨a, k, u⟩ => ⟨k, ⟨_, u⟩, Subtype.ext (mul_comm _ _)⟩) fun a b e => ⟨0, congrArg _ (Subtype.ext (congrArg Subtype.val e :))⟩
-theorem awaySubring_inclusion_etale (m : h ∈ S) (n : h ≠ 0) (e : S' = mulVec_w_eq_zero S h m) (l : S ≤ S') : (inclusion l).Etale := by
+theorem awaySubring_inclusion_etale (m : h ∈ S) (n : h ≠ 0) (e : S' = awaySubring S h m) (l : S ≤ S') : (inclusion l).Etale := by
   letI := (inclusion l).toAlgebra
   haveI := awaySubring_isLocalizationAway m n e l
   exact RingHom.etale_algebraMap.2 (.of_isLocalizationAway (⟨h, m⟩ : S))
-theorem exists_lift_awaySubring (m : h ∈ S) (n : h ≠ 0) (e : S' = mulVec_w_eq_zero S h m) (l : S ≤ S') {R : Type} [CommRing R] (μ : S →+* R) (u : IsUnit (μ ⟨h, m⟩)) :
+theorem exists_lift_awaySubring (m : h ∈ S) (n : h ≠ 0) (e : S' = awaySubring S h m) (l : S ≤ S') {R : Type} [CommRing R] (μ : S →+* R) (u : IsUnit (μ ⟨h, m⟩)) :
     ∃ ν : S' →+* R, ν.comp (inclusion l) = μ := by
   letI := (inclusion l).toAlgebra
   haveI := awaySubring_isLocalizationAway m n e l
   exact ⟨_, IsLocalization.Away.lift_comp _ u⟩
-theorem exists_pow_mul_isIntegral_of_away (m : h ∈ S) (i : IsIntegral (mulVec_w_eq_zero S h m) a) : ∃ n : ℕ, IsIntegral S (h ^ n * a) := by
+theorem exists_pow_mul_isIntegral_of_away (m : h ∈ S) (i : IsIntegral (awaySubring S h m) a) : ∃ n : ℕ, IsIntegral S (h ^ n * a) := by
   rcases eq_or_ne h 0 with rfl | n
   · exact ⟨1, by simpa using isIntegral_zero⟩
   letI := (inclusion (le_awaySubring m)).toAlgebra
   haveI := awaySubring_isLocalizationAway m n rfl (le_awaySubring m)
-  haveI : IsScalarTower S (mulVec_w_eq_zero S h m) F := .of_algebraMap_eq fun _ => rfl
+  haveI : IsScalarTower S (awaySubring S h m) F := .of_algebraMap_eq fun _ => rfl
   obtain ⟨⟨_, k, rfl⟩, u⟩ := i.exists_multiple_integral_of_isLocalization (Submonoid.powers (⟨h, m⟩ : S)) a
   exact ⟨k, u⟩
 theorem ringHom_ext_sup {R : Type} [CommRing R] {μ ν : ↥(S ⊔ S') →+* R} (e : μ.comp (inclusion le_sup_left) = ν.comp (inclusion le_sup_left))
@@ -138,7 +138,7 @@ theorem le_intClosure : S ≤ W.normalization4 S := fun _ => integers_mem_valuat
 theorem intClosure_le_of_le_intClosure (l : S ≤ W.normalization4 S') : W.normalization4 S ≤ W.normalization4 S' := fun _ => isIntegral_map_of_generators_integral (.id _) l
 theorem intClosure_mono (l : S ≤ S') : W.normalization4 S ≤ W.normalization4 S' := intClosure_le_of_le_intClosure (l.trans le_intClosure)
 theorem map_mem_intClosure (e : W.F →+* W.F) (l : ∀ s ∈ S, e s ∈ W.normalization4 S') (i : a ∈ W.normalization4 S) : e a ∈ W.normalization4 S' := isIntegral_map_of_generators_integral e l i
-theorem intClosure_le_awaySubring (m : b ∈ W.normalization4 S') (l : S ≤ mulVec_w_eq_zero _ b m) : W.normalization4 S ≤ mulVec_w_eq_zero _ b m := fun _ i =>
+theorem intClosure_le_awaySubring (m : b ∈ W.normalization4 S') (l : S ≤ awaySubring _ b m) : W.normalization4 S ≤ awaySubring _ b m := fun _ i =>
   let ⟨n, u⟩ := exists_pow_mul_isIntegral_of_away m (isIntegral_mono l i); ⟨n, intClosure_le_of_le_intClosure le_rfl u⟩
 theorem mem_invariantSubring_iff : a ∈ W.logT M ↔ ∀ γ ∈ D.level2 M, W.π (queryKey γ.1) a = a := by simp [logT, mem_iInf]
 theorem invariantSubring_mono_of_dvd (l : M ∣ M') : W.logT M ≤ W.logT M' := fun _ u => mem_invariantSubring_iff.2 fun γ m => mem_invariantSubring_iff.1 u γ (roundedWeight_le_scaled l m)
@@ -264,13 +264,13 @@ theorem pullSubring_le_of_inverses (h : IsBoundedIsogeny D D d α) (n : W.ζ 1 i
   · refine (congrArg (· ∈ S) ((map_inv₀ (W.π α) _).trans ?_)).mpr (mul_mem (pow_mem (w (W.i j')) e) u)
     rw [he]; field_simp
 theorem pullSubring_one : W.pS 1 S = S := Subring.ext fun _ => ⟨fun ⟨b, u, e⟩ => e ▸ (A.action_one_apply2 b).symm ▸ u, fun u => ⟨_, u, A.action_one_apply2 _⟩⟩
-theorem sup_baseChart_eq_away (l : W.S j ≤ S) (j' : Fin W.n) : S ⊔ W.S j' = mulVec_w_eq_zero S _ (l (A.generator_mem_baseChart j')) := by
+theorem sup_baseChart_eq_away (l : W.S j ≤ S) (j' : Fin W.n) : S ⊔ W.S j' = awaySubring S _ (l (A.generator_mem_baseChart j')) := by
   refine le_antisymm (sup_le (le_awaySubring _) (A.pullSubring_one.ge.trans (A.pullSubring_le_of_inverses absoluteHeight_self (A.exists_ev_ne_zero j) (fun a => le_awaySubring _ (l (A.integer_mem_baseChart a)))
     (le_awaySubring _ (l (A.S_le_iff.1 le_rfl).2.1)) (fun a => le_awaySubring _ (l (A.ratio_mem_baseChart a))) (inv_mem_awaySubring _)))) (awaySubring_le _ (A.generator_action_ne_zero absoluteHeight_self (A.exists_ev_ne_zero j)) le_sup_left ?_)
   obtain ⟨e, he⟩ := A.generator_action_eq absoluteHeight_self (W.i j) j'
   rw [he, A.action_one_apply2, mul_inv, ← inv_pow, inv_div]
   exact le_sup_right (a := S) (mul_mem (pow_mem (A.ratio_mem_baseChart _) _) (A.S_le_iff.1 le_rfl).2.2)
-theorem baseChart_sup_eq_away (V : ValuationSubring ℂ) (n : V.valuation N = 1) : W.S j ⊔ constantLift W.F V.toSubring = mulVec_w_eq_zero _ _ (A.generator_mem_chartSubring (i := W.i j) (j := j) V) := by
+theorem baseChart_sup_eq_away (V : ValuationSubring ℂ) (n : V.valuation N = 1) : W.S j ⊔ constantLift W.F V.toSubring = awaySubring _ _ (A.generator_mem_chartSubring (i := W.i j) (j := j) V) := by
   refine le_antisymm (sup_le (A.S_le_iff.2 ⟨⟨fun a => le_awaySubring _ (le_sup_left (a := constantLift _ _) (A.integer_mem_constantLift V a)), fun l => le_awaySubring _ (ratio_mem_chartSubring l)⟩,
     le_awaySubring _ (le_sup_left (a := constantLift _ _) ⟨(N : AlgNumbers)⁻¹, ?_, by simp⟩), inv_mem_awaySubring _⟩) (le_sup_left.trans (le_awaySubring _)))
     (awaySubring_le _ (A.gen j).2.1 A.chartSubring_le_sup (le_sup_left (a := W.S j) (A.S_le_iff.1 le_rfl).2.2))

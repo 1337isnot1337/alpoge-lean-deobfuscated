@@ -11,10 +11,10 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.L
 open Matrix Complex Siegel2 MixedShimura2 MixedShimura2.PointedDifferentialAlgebra
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero specializationData4 IsPlaneNorm GlobalSections2 beta2 mul_le_shifted_ack_pow weights5)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio specializationData4 IsPlaneNorm GlobalSections2 beta2 pairIndicatorQuadraticValue weights5)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
-def heightSizeBound : Prop := ForAllBoundedModels2 7 fun g r _ 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∀ d (t : ℝ), RelationInput (mem_roots_map_of_eval_eq_zero (D.θ p)) d t →
-  ∃ N : ℕ, (N : ℝ) ≤ (d + t + 2) ^ GrowthBounds.E 45 R ∧ ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, MixedShimura2.SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N
+def heightSizeBound : Prop := ForAllBoundedModels2 7 fun g r _ 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∀ d (t : ℝ), RelationInput (coordinateRatio (D.θ p)) d t →
+  ∃ N : ℕ, (N : ℝ) ≤ (d + t + 2) ^ GrowthBounds.E 45 R ∧ ∃ T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p, MixedShimura2.SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N
 theorem height_size_bound_holds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) (X : MixedArithmeticBounds.Ext) (h0 : GlobalSections2) (hgZero2 : UniformThetaBoundsAndRelations) (lc : lieSizeHeightBound2) : heightSizeBound := by
   classical
   intro g M lv r 𝔲 D R ⟨hBounds, hn, hα, sp⟩
@@ -48,12 +48,12 @@ theorem height_size_bound_holds (G : GeometricAndArithmeticHypotheses) (l : auxi
     ⟨_, fun k => (mul_div_cancel₀ _ x0).symm⟩
   have u1 : ∀ k, MixedShimura2.co M T k = MixedShimura2.co M T (none, cc none) → u k = 1 := fun k w =>
     mul_left_cancel₀ x0 ((hu k).symm.trans (w.trans (mul_one _).symm))
-  have hCoordEval : ∀ i, MixedShimura2.degree_le_of_bounded_shear D.α (MixedShimura2.co M T) i = MixedShimura2.co M T (none, cc none) ^ (D.α i₀).degree * ∏ k', u k' ^ D.α i k' := fun i => by
-    rw [MixedShimura2.degree_le_of_bounded_shear, Finsupp.prod_fintype _ _ fun _ => pow_zero _, (D.hom i₀ i).1, Finsupp.degree_eq_sum,
+  have hCoordEval : ∀ i, MixedShimura2.monomialMap D.α (MixedShimura2.co M T) i = MixedShimura2.co M T (none, cc none) ^ (D.α i₀).degree * ∏ k', u k' ^ D.α i k' := fun i => by
+    rw [MixedShimura2.monomialMap, Finsupp.prod_fintype _ _ fun _ => pow_zero _, (D.hom i₀ i).1, Finsupp.degree_eq_sum,
       ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun k' _ => by rw [← mul_pow, ← hu]
   have ry : ∀ i, (∏ k', u k' ^ D.α i k') / ∏ k', u k' ^ D.α i₀ k' = y (i, i₀) := fun i => by
-    rw [hy, AsympMonotone.θ, ← PointedDifferentialAlgebra.ratios_eq_of_proportional ((D.sep p pm T hTMem.1).2 ⟨1, one_mem _, T, hTMem, (MixedShimura2.arithmeticAction_one_apply T).symm⟩), mem_roots_map_of_eval_eq_zero, hCoordEval, hCoordEval,
+    rw [hy, AsympMonotone.θ, ← PointedDifferentialAlgebra.ratios_eq_of_proportional ((D.sep p pm T hTMem.1).2 ⟨1, one_mem _, T, hTMem, (MixedShimura2.arithmeticAction_one_apply T).symm⟩), coordinateRatio, hCoordEval, hCoordEval,
       mul_div_mul_left _ _ (pow_ne_zero _ x0)]
   have key : ∀ j, ∃ q : ℕ, 0 < q ∧ q ≤ B ∧ u j ^ (q : ℤ) ∈ k ∧ gradingPoly (u j ^ (q : ℤ)) ≤ D.n * B * t := fun j => by
     by_cases z : u j = 0
@@ -92,7 +92,7 @@ theorem height_size_bound_holds (G : GeometricAndArithmeticHypotheses) (l : auxi
   have hU : ∀ j, gradingPoly (u j) ≤ D.n * B * t := fun j => (key j).elim fun q x =>
     (height_le_height_zpow h0 K (hKSpec (some j)) (Int.natCast_ne_zero.2 x.1.ne')).trans x.2.2.2
   obtain ⟨N, sz, hN⟩ := lc T K (fun i => ⟨u i.1 * u i.2 ^ (-1 : ℤ), mul_mem (hKSpec (some _)) (zpow_mem (hKSpec (some _)) _)⟩)
-    ⟨hTMem.1, hKSpec none, fun i => by rw [mem_roots_map_of_eval_eq_zero, hu i.1, hu i.2, mul_div_mul_left _ _ x0, div_eq_mul_inv, ← _root_.zpow_neg_one]⟩
+    ⟨hTMem.1, hKSpec none, fun i => by rw [coordinateRatio, hu i.1, hu i.2, mul_div_mul_left _ _ x0, div_eq_mul_inv, ← _root_.zpow_neg_one]⟩
   refine ⟨N + R, ?_, T, hTMem, (Special2.sizeAtMost_sup_of_bound l (assemble_auxiliary_height_bound ((nilpotent_family_of_symmetric X D.symm).2 R sp)) _ N
     (Special2.normalizer_admissible_and_hull_le l Special2.isSymmSub_bot hTMem.1).1.2.1 sz)⟩
   have d0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d

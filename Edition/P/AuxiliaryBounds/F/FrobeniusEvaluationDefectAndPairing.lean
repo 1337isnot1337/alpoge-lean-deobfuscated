@@ -78,13 +78,13 @@ theorem evaluationDefect_const_top (s : ℤ) (E : ℝ) : frobeniusEvaluationDefe
     obtain ⟨⟩ := i; obtain ⟨⟩ := j
     rw [Matrix.mul_apply]
     simp [hr, ht, EvaluationDefects.ev_apply, intMatrixCast]
-  have hTopLe : (⊤ : A.M.Sub Unit) ≤ ArithmeticModel.commutant_bound_of_pow_sub t ⊤ := by
+  have hTopLe : (⊤ : A.M.Sub Unit) ≤ ArithmeticModel.mapIntMatrix t ⊤ := by
     calc (⊤ : A.M.Sub Unit) = SubmoduleModel.Sub.map (intMatrixCast ℚ t * intMatrixCast ℚ r) ⊤ := by rw [hCastMulInv, SubmoduleModel.Sub.map_one2]
       _ = SubmoduleModel.Sub.map (intMatrixCast ℚ t) (SubmoduleModel.Sub.map (intMatrixCast ℚ r) ⊤) := by rw [SubmoduleModel.Sub.map_map2]
-      _ ≤ ArithmeticModel.commutant_bound_of_pow_sub t ⊤ := SubmoduleModel.Sub.map_mono2 _ le_top
+      _ ≤ ArithmeticModel.mapIntMatrix t ⊤ := SubmoduleModel.Sub.map_mono2 _ le_top
   have hsplit := ArithmeticModel.lift_map_of_left_inverse (A := A) (ℓ := P) hRMulT (⊤ : A.M.Sub (Fin 1))
   rw [SaturatedFamily.eval_const2, SaturatedFamily.const_top_apply, ← hsplit]
-  have hle : A.placeImage P (⊤ : A.M.Sub Unit) ≤ A.placeImage P (ArithmeticModel.commutant_bound_of_pow_sub t ⊤) := (A.placeImage P).monotone hTopLe
+  have hle : A.placeImage P (⊤ : A.M.Sub Unit) ≤ A.placeImage P (ArithmeticModel.mapIntMatrix t ⊤) := (A.placeImage P).monotone hTopLe
   rw [(A.pl P).T.rel_eq_zero_of_le (le_sup_of_le_left hle)]
   simp
 
@@ -133,8 +133,8 @@ theorem valuation_mul_corrected_pairing_le {𝔟 : SaturatedFamily A.M} (h : �
   have hILePow : I ≤ T.o.pow Unit := hpure.1.2.1
   have hg : (shear6 u).det ≠ 0 := by simp [shear6, Matrix.det_fin_two]
   set transformedSub : A.M.Sub (Fin n) := 𝔟.jets (shear6 u) n with hComponents3
-  have hN : ArithmeticModel.commutant_bound_of_pow_sub (EvaluationDefects.shift n) transformedSub ≤ transformedSub := by
-    rw [ArithmeticModel.commutant_bound_of_pow_sub, EvaluationDefects.cast_shift]
+  have hN : ArithmeticModel.mapIntMatrix (EvaluationDefects.shift n) transformedSub ≤ transformedSub := by
+    rw [ArithmeticModel.mapIntMatrix, EvaluationDefects.cast_shift]
     exact SaturatedFamily.map_poly_jets_le 𝔟 hg Polynomial.X n
   have hDimJet : FiniteRankModel.size2 transformedSub = n * 𝔟.growthRate := SaturatedFamily.val_jet 𝔟 hg n
   have hfin : (Set.range z.step).Finite := finite_step_range_of_integerStep hz
@@ -165,7 +165,7 @@ theorem valuation_mul_corrected_pairing_le {𝔟 : SaturatedFamily A.M} (h : �
       T.rel I ((A.placeImage P (𝔟.b e)).map (EvaluationDefects.ev s e) ⊔ T.scale2 (2 * R) I) + T.rel evImage N := by
     intro e
     set F' : Matrix (Fin e) (Fin e) ℤ := LocalModels.symPowMatrix !![1, u; 0, 1] e with hF'
-    set G' : A.M.Sub (Fin e) := ArithmeticModel.commutant_bound_of_pow_sub F' (𝔟.b e) with hG'
+    set G' : A.M.Sub (Fin e) := ArithmeticModel.mapIntMatrix F' (𝔟.b e) with hG'
     have hFMatrix : intMatrixCast ℚ F' = LocalModels.symPowMatrix !![1, (u : ℚ); 0, 1] e := by
       have hm : (!![1, u; 0, 1] : Matrix (Fin 2) (Fin 2) ℤ).map (Int.castRingHom ℚ) = !![1, (u : ℚ); 0, 1] := by
         ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -174,11 +174,11 @@ theorem valuation_mul_corrected_pairing_le {𝔟 : SaturatedFamily A.M} (h : �
     have hMatInv : (!![1, (u : ℚ); 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) * shear6 u = 1 := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [shear6]
     have hMapG : SubmoduleModel.Sub.map (LocalModels.symPowMatrix (shear6 u) e) G' = 𝔟.b e := by
-      rw [hG', ArithmeticModel.commutant_bound_of_pow_sub, hFMatrix, SubmoduleModel.Sub.map_map2, ← LocalModels.symPowMatrix_mul, hMatInv, LocalModels.symPowMatrix_one, SubmoduleModel.Sub.map_one2]
-    have hIndexJ : ArithmeticModel.commutant_bound_of_pow_sub (LocalModels.trunc ℤ n e) G' ≤ transformedSub := by
+      rw [hG', ArithmeticModel.mapIntMatrix, hFMatrix, SubmoduleModel.Sub.map_map2, ← LocalModels.symPowMatrix_mul, hMatInv, LocalModels.symPowMatrix_one, SubmoduleModel.Sub.map_one2]
+    have hIndexJ : ArithmeticModel.mapIntMatrix (LocalModels.trunc ℤ n e) G' ≤ transformedSub := by
       have hGLeComap : G' ≤ SubmoduleModel.Sub.comap2 (LocalModels.symPowMatrix (shear6 u) e) (𝔟.b e) := by
         rw [← SubmoduleModel.Sub.map_le_iff_le_comap2, hMapG]
-      rw [ArithmeticModel.commutant_bound_of_pow_sub, EvaluationDefects.cast_trunc]
+      rw [ArithmeticModel.mapIntMatrix, EvaluationDefects.cast_trunc]
       exact le_trans (SubmoduleModel.Sub.map_mono2 _ hGLeComap) (le_iSup (fun e' =>
         SubmoduleModel.Sub.map (LocalModels.trunc ℚ n e') (SubmoduleModel.Sub.comap2 (LocalModels.symPowMatrix (shear6 u) e') (𝔟.b e'))) e)
     have hEvShift : EvaluationDefects.ev (s - u) e * F' = EvaluationDefects.ev s e := by

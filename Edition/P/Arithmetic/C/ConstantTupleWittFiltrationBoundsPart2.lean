@@ -301,7 +301,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
       convert this using 1
       ring
     refine ⟨hSumFilter, ?_⟩
-    unfold product_le_sections
+    unfold stageTupleConstraintJoin
     refine WittFiltrationBounds.mem_join_expressions _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound g

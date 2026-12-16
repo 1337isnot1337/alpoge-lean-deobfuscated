@@ -70,7 +70,7 @@ section
 variable {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)}
 
 private theorem exists_generic_point5 (hK2 : OperatorAnticommutators) (hG : GenericPointOverCountable) (hM : ImportedModel X θ 𝒯) {W : Set A}
-    {K : Set ℂ} (hW : Subvariety2 X (coordForm θ) W) (hKc : K.Countable) : ∃ p ∈ W, W ⊆ compare_of_coordinate_dependence X θ K p := by
+    {K : Set ℂ} (hW : Subvariety2 X (coordForm θ) W) (hKc : K.Countable) : ∃ p ∈ W, W ⊆ pointClosureOver X θ K p := by
   have hWSubX : W ⊆ X := by
     obtain ⟨⟨T₀, -, hT0Eq⟩, -⟩ := hW
     rw [hT0Eq]
@@ -104,8 +104,8 @@ private theorem exists_generic_point5 (hK2 : OperatorAnticommutators) (hG : Gene
 private theorem generic_closure_properties (hK1 : AdjointPairs) (hK2 : OperatorAnticommutators) (hKeyInput4 : ModelDimensionFormula) (hP1 : hMulBound6)
     (hM : ImportedModel X θ 𝒯) (hX : idealDefinedOver θ AlgNumbers X) (K : Subfield ℂ) (hK : IsAlgClosed K) {p : A}
     (hp : p ∈ X) {c₀ : κ} (hc₀ : θ p c₀ ≠ 0) :
-    Subvariety2 X (coordForm θ) (compare_of_coordinate_dependence X θ K p) ∧ hSegment θ c₀ (compare_of_coordinate_dependence X θ K p) = definingIdealOver K (embed2 θ c₀ p) ∧
-      ∀ r, r ≤ dim X (coordForm θ) (compare_of_coordinate_dependence X θ K p) ↔
+    Subvariety2 X (coordForm θ) (pointClosureOver X θ K p) ∧ hSegment θ c₀ (pointClosureOver X θ K p) = definingIdealOver K (embed2 θ c₀ p) ∧
+      ∀ r, r ≤ dim X (coordForm θ) (pointClosureOver X θ K p) ↔
         ∃ j : Fin r → κ, AlgebraicIndependent K (embed2 θ c₀ p ∘ j) := by
   have hprime : (definingIdealOver K (embed2 θ c₀ p)).IsPrime := (hP1 κ K (embed2 θ c₀ p)).1 hK
   have hCoordOne : embed2 θ c₀ p c₀ = 1 := div_self hc₀
@@ -117,7 +117,7 @@ private theorem generic_closure_properties (hK1 : AdjointPairs) (hK2 : OperatorA
     obtain ⟨n, hn⟩ := hMapEq12 ▸ int_coeff_mem_range (MvPolynomial.X c₀ - 1) m
     rw [← hn]
     exact intCast_mem K n
-  have hEvalEq23 : gradingPoly X θ (definingIdealOver K (embed2 θ c₀ p)) = compare_of_coordinate_dependence X θ K p := by
+  have hEvalEq23 : gradingPoly X θ (definingIdealOver K (embed2 θ c₀ p)) = pointClosureOver X θ K p := by
     ext τ
     constructor
     · rintro ⟨hτ, hQ⟩

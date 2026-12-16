@@ -17,7 +17,7 @@ namespace EllipticZilberPink
 
 open Filter NumberField IsDedekindDomain ModularUnlikelyIntersections CyclicIsogenyBounds
 open ModularFiniteness.Z (hyp)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq intStep germTrDeg2 degree4 totalAffineHeight)
+open TorusUnlikelyIntersections (rangeTrDeg intStep germTrDeg2 degree4 totalAffineHeight)
 
 noncomputable section
 
@@ -67,7 +67,7 @@ def latticeSpan (C : IntermediateField AlgNumbers ℂ) {ι : Type} (L : Submodul
 def CoeffsBounded {ι : Type} (a : ι → endomorphismRing2 E) (S : ℝ) : Prop := ∀ i, ‖(a i : ℂ)‖ ≤ S
 def noSmallOrthogonalVector {ι : Type} [Fintype ι] (P : ι → baseMultiplicity E) (S : ℝ) : Prop :=
   ∀ e : ι → endomorphismRing2 E, CoeffsBounded e S → (∀ a ∈ pointRelationSpan P, a ⬝ᵥ e = 0) → e = 0
-def germTrDeg {ι : Type} (P : ℕ → ι → baseMultiplicity E) : ℕ := total_degree_aeval_le_sq ℚ (intStep fun m => co (P m))
+def germTrDeg {ι : Type} (P : ℕ → ι → baseMultiplicity E) : ℕ := rangeTrDeg ℚ (intStep fun m => co (P m))
 def logDeriv2 (δ : ℂ → ℂ) (P : baseMultiplicity E) : ℂ := δ (xCoord3 P) / yCoord2 P
 def norm2 (P : baseMultiplicity E) : ℝ := Real.sqrt (limUnder atTop fun k : ℕ => affineHeight2 (xCoord3 ((2 ^ k : ℕ) • P)) / 4 ^ k)
 def totalHeight {ι : Type} [Fintype ι] (P : ι → baseMultiplicity E) : ℝ := ∑ i, norm2 (P i)
@@ -228,11 +228,11 @@ def AxTranscendenceBound : Prop :=
     (∀ lam : L → C, (∑ l, lam l • fun i => (c l i : ℂ)) ∈ latticeSpan C (fieldRelations C P) → lam = 0) →
     (∀ δ ∈ Δ, ∀ l, δ (w l) = ∑ i, (c l i : ℂ) * logDeriv2 δ (P i)) →
     (∀ k, D k ∈ Δ) → (∀ k k', D k (xCoord3 (P (finiteIndex k'))) = 0 ↔ k ≠ k') →
-      Fintype.card L + Fintype.card Z ≤ total_degree_aeval_le_sq C (Sum.elim (co P) w)
+      Fintype.card L + Fintype.card Z ≤ rangeTrDeg C (Sum.elim (co P) w)
 
 def GermRankTrDegBound : Prop :=
   ∀ (ι : Type) [Fintype ι] (P : ℕ → ι → baseMultiplicity E),
-    ∀ᶠ m in hyp, hBoundAux6 (algebraicRelations (P m)) + total_degree_aeval_le_sq AlgNumbers (co (P m)) ≤ hBoundAux6 (eventualConstantRelationLattice P) + germTrDeg2 AlgNumbers fun m => co (P m)
+    ∀ᶠ m in hyp, hBoundAux6 (algebraicRelations (P m)) + rangeTrDeg AlgNumbers (co (P m)) ≤ hBoundAux6 (eventualConstantRelationLattice P) + germTrDeg2 AlgNumbers fun m => co (P m)
 
 def UnlikelyIntersectionBound (n : ℕ) : Prop :=
   ∀ P : ℕ → Fin n → baseMultiplicity E, (∀ m i, IsAlgebraicPoint (P m i)) → eventualRelationLattice P = ⊥ → ∀ᶠ m in hyp, hBoundAux6 (pointRelationSpan (P m)) ≤ germTrDeg P
@@ -247,7 +247,7 @@ def errorSubspace {n : ℕ} (P : ℕ → Fin n → baseMultiplicity E) : Prop :=
 def HasBoundedAlgCoords {s n : ℕ} (κ : Fin s → ℂ) (P : ℕ → Fin n → baseMultiplicity E) (m : ℕ) : ℕ := fieldDegree κ (P m) + 2
 
 def IsSpecialApproximant {n : ℕ} (P η : Fin n → baseMultiplicity E) : Prop :=
-  hBoundAux6 (algebraicRelations η) < n ∧ hBoundAux6 (algebraicRelations η ⊔ pointRelationSpan P) ≤ hBoundAux6 (algebraicRelations η) + total_degree_aeval_le_sq AlgNumbers (co η) ∧ ∀ b ∈ algebraicRelations η, linearCombination7 b η = linearCombination7 b P
+  hBoundAux6 (algebraicRelations η) < n ∧ hBoundAux6 (algebraicRelations η ⊔ pointRelationSpan P) ≤ hBoundAux6 (algebraicRelations η) + rangeTrDeg AlgNumbers (co η) ∧ ∀ b ∈ algebraicRelations η, linearCombination7 b η = linearCombination7 b P
 
 def HasConjugateSpecialization2 {s n : ℕ} (κ : Fin s → ℂ) (P : ℕ → Fin n → baseMultiplicity E) : Prop :=
   ∃ (σ : ℕ → hG7 κ) (η : ℕ → Fin n → baseMultiplicity E),
@@ -476,7 +476,7 @@ def hBetaLe5 : Prop :=
 def RelationRankBoundWithParams : Prop :=
   ∀ (ι τ : Type) [Fintype ι] [Fintype τ] (P : ℕ → ι → baseMultiplicity E) (t : ℕ → τ → ℂ),
     (∀ᶠ m in hyp, AlgebraicIndependent ℚ (t m)) → ∀ᶠ m in hyp,
-      hBoundAux6 (pointRelationSpan (P m)) + Fintype.card τ ≤ hBoundAux6 (eventualRelationLattice P) + total_degree_aeval_le_sq ℚ (Sum.elim (intStep fun m => co (P m)) (intStep t))
+      hBoundAux6 (pointRelationSpan (P m)) + Fintype.card τ ≤ hBoundAux6 (eventualRelationLattice P) + rangeTrDeg ℚ (Sum.elim (intStep fun m => co (P m)) (intStep t))
 
 def hOneLe11 : Prop :=
   ∀ (n : ℕ) (q : Ideal (MvPolynomial (Fin (n + n)) ℂ)), Sub E n q → ∀ P : Fin n → baseMultiplicity E, (∀ i, P i ≠ 0) →

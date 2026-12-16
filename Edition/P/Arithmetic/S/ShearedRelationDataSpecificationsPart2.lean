@@ -66,7 +66,7 @@ def LeadNormLowerBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r K
   (factorizationConstant (finrank ℚ F) q r : ℝ) * (onePlusLogAbsDiscriminant F + B) ≤ StatementData.ht ((a : F) / b) →
     finrank ℚ F * (K' * (StatementData.ht ((a : F) / b) - factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) +
       (1 - 2 / (r : ℝ)) * (logNorm2 (R.value2 G) / finrank ℚ F) - normalizedValuationLoss q G a b -
-      factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) ≤ integerLogHeight (Algebra.norm ℤ (R.num ^ K' * R.auxiliary_structure_of_components))
+      factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) ≤ integerLogHeight (Algebra.norm ℤ (R.num ^ K' * R.partPowerProd))
 
 def IndeterminateLogHouseBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r K' : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F))
   (B : ℝ) (a b : 𝓞 F) (R : ShearedFormData F r), 3 ≤ q → 2 ≤ r → 0 ≤ B → R.Good q G a b B →

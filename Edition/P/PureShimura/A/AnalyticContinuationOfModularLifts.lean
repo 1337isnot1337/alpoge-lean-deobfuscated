@@ -118,7 +118,7 @@ theorem translateWitt (a : hasFamilySizeWithAdvice D g) (m : x ∈ D.X) (m' : x'
       obtain ⟨e, e1, e2, e3, hECompat, hEFinal⟩ := (hBlockEnd D K d).2.2.2.2.2.2.2.2.2 _ (EntrywiseAnalyticAt.G.hasFamilySizeWithAdvice.c a) x m _ (t x m)
       refine ⟨e, e1, e2, e3, fun k f h => (((hBlockEnd D K e).2.2.2.2.2.2.2.2.1 e1).2 k _ f).2
         ⟨e3 ▸ h, eventuallyEq_of_mem self_mem_nhdsWithin fun z q => ?_⟩⟩
-      rw [hEFinal, one_pow, one_smul, hECompat, effective_etale_lifting_of_growth, (hcLe2 D K _ (EntrywiseAnalyticAt.G.hasFamilySizeWithAdvice.c a) z q _ (t z q)).1]; rfl
+      rw [hEFinal, one_pow, one_smul, hECompat, weightedPullback, (hcLe2 D K _ (EntrywiseAnalyticAt.G.hasFamilySizeWithAdvice.c a) z q _ (t z q)).1]; rfl
   obtain ⟨p, p1, p2, hPEq, hPCompat⟩ := u x m
   obtain ⟨q, hQLeft, hQRight, hQEq, hQCompat⟩ := u x' m'
   obtain ⟨q', s1, s2, hQPrimeStep, -, -, hQPrimeFrame⟩ := (hBlockEnd D K q).2.2.2.2.2.2.1

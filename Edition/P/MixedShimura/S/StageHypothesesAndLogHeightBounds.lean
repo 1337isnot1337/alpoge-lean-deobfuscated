@@ -96,7 +96,7 @@ theorem stageHyp_of_fixesLow_action (hG : Good g M c₀ 𝒯) {γ : SubFamily (g
   obtain ⟨-, γ₀, b, c, -, e'⟩ := (X.rho_inv_mul_rho g r).2.2.1 γ h
   obtain ⟨π', ζ', z', hU', H'⟩ := hG.base.mono γ₀
   obtain ⟨s', -, es'⟩ := H' (tau2 T) hT.2
-  have hk' : ∀ i, ‖bound_of_combined_polynomial_families M (act2 γ₀.1 (tau2 T)) (π' i)‖ = ‖s'‖ * ‖bound_of_combined_polynomial_families M (tau2 T) i‖ := fun i => by
+  have hk' : ∀ i, ‖thetaConstantAtLevel M (act2 γ₀.1 (tau2 T)) (π' i)‖ = ‖s'‖ * ‖thetaConstantAtLevel M (tau2 T) i‖ := fun i => by
     rw [es', norm_mul, norm_mul, norm_eq_one_of_pow_eq_one (z' i) (by positivity), mul_one]
   have h3 := h2 none
   simp only [coord_none_eq_thetaNull (X.arithmeticAction_mem_of_terms h hT).1, coord_none_eq_thetaNull hT.1, (X.action_components_of_decomp h e' hT).1] at h3 ⊢
@@ -130,16 +130,16 @@ theorem exists_log_height_bound (hG : Good g M c₀ 𝒯) : ∃ C : ℝ, ∀ T �
   have p2 : 0 ≤ K₂ * Real.log Y := mul_nonneg (by rw [e₂]; positivity) (by linarith)
   have hK3LogNonneg : 0 ≤ K₃ * Real.log Y := mul_nonneg (by rw [e₃]; positivity) (by linarith)
   have hC2Nonneg : 0 ≤ C₂ * (2 * Real.log Y + K₁ * Real.log Y) := mul_nonneg hC₂.le (by linarith)
-  have hI : ∀ o, |(quadratic_limit_of_bounded_defect (hSignSq T) o).im| ≤ (K₂ + K₃ + C₂ * (2 + K₁)) * Real.log Y := fun o => by
+  have hI : ∀ o, |(quadraticFormValue (hSignSq T) o).im| ≤ (K₂ + K₃ + C₂ * (2 + K₁)) * Real.log Y := fun o => by
     have hb : ‖fun c => co M T (o, c)‖ =
-        Real.exp (-(Real.pi * (quadratic_limit_of_bounded_defect (hSignSq T) o).im)) * ‖eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)‖ :=
+        Real.exp (-(Real.pi * (quadraticFormValue (hSignSq T) o).im)) * ‖eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)‖ :=
       norm_eq_of_perm_scaled (Equiv.refl _) (Real.exp_pos _).le fun c => by
         rw [Equiv.refl_apply, coord_eq_levelTheta_mul_exp hT, norm_mul, norm_ex2, mul_comm, div_ofNat_im]
         congr 3; ring
     have hb' : ‖fun c => co M T (o, c)‖ ≤ ‖co M T‖ :=
       (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun c => norm_le_pi_norm _ _
     obtain ⟨l1, routing_lower_bound⟩ := hl _ hr (lowerUnit T *ᵥ normExponent o)
-    generalize (quadratic_limit_of_bounded_defect (hSignSq T) o).im = w at hb ⊢
+    generalize (quadraticFormValue (hSignSq T) o).im = w at hb ⊢
     have u1 := le_log_bound_of_exp_decay (t := Real.pi * w) hδ hC₂ hY (n1.trans ((k2 o).trans (mul_le_mul_of_nonneg_left (by
       rw [hb, mul_comm]; exact mul_le_mul_of_nonneg_right routing_lower_bound (Real.exp_pos _).le) hYNonneg)))
     have hExpBound := le_log_bound_of_exp_decay (t := -(Real.pi * w) + -(C₂ * (1 + imaginaryTrace (tau2 T)))) one_pos hC₁ hY (by
@@ -184,7 +184,7 @@ theorem continuousOn_action2 {γ : SubFamily (g + r)} (h : FixesLowVectors γ) :
     (c2.add (hMapCont.comp_continuousOn c1))))
 
 theorem exists_compact_representatives_of_compact (hG : Good g M c₀ 𝒯) (K : Set (PreservesUpper g r M → ℂ)) (hK : IsCompact K) (hO : ∀ x ∈ K, IsAdapted 𝒯 x) :
-    ∃ K' ⊆ siegelBlockMatrices g r, IsCompact K' ∧ ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, s • co M T ∈ K → T ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) K' := by
+    ∃ K' ⊆ siegelBlockMatrices g r, IsCompact K' ∧ ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, s • co M T ∈ K → T ∈ orbitSet (degree_closure_realization g r M) K' := by
   classical
   obtain ⟨Y, hY, hYBound⟩ := exists_stageHyp_on_compact hK hO
   obtain ⟨C, hC⟩ := X.exists_log_height_bound (r := r) hG

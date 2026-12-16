@@ -65,7 +65,7 @@ theorem short_torsion_commuting_proof (grp : GroupStructureAndHeckeTori) (inner_
       fun t t' u => ε.injective (Subtype.ext (congrArg (·.1.1) u)), fun t => ⟨(hs _ (ε t).2).1, (hs _ (ε t).2).2.2⟩⟩
   choose τ m t1 ta down2 lc using fun t => tau2 h3 G2 (fun g u => (inner_frame_apply_eq_matrix_sum g u).1) c0 (Q t) (hGrpSpec _) haAux7 pj (hQ t).1
   obtain ⟨a1, ⟨_, -, -, -, -, _, _, ⟨-, ok, -⟩, -⟩, -, hBsSpec, -⟩ := id bs
-  have hPValid : IntegralChangeOfBasis P (P.height_properties_of_number_field_eq (auxWidth p θ)) := cartan_embedding HeckeRelated.refl2 (HeckeRelated.symm ⟨N, θ, cN, hθ, θy.symm, by
+  have hPValid : IntegralChangeOfBasis P (P.rightMulA (auxWidth p θ)) := cartan_embedding HeckeRelated.refl2 (HeckeRelated.symm ⟨N, θ, cN, hθ, θy.symm, by
     change P.a * _ = _; rw [a1, one_mul, mul_one]⟩) (a1 ▸ K.one_mem_levelSet) (hRNonneg3.refl2 ok.1)
   have hConjOfComm : ∀ t z, τ t * z = z * τ t → (τ t)⁻¹ * z * τ t = z := fun t z u => by
     rw [mul_assoc, ← u, ← mul_assoc, K.gen_inv_mul h3 (G2 (m t)), one_mul]

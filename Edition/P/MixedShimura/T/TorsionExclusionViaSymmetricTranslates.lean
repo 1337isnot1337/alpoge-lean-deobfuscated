@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -20,7 +20,7 @@ def IsValuationMaximizer (M : ℕ) (T : CoordinateFamily (g + r)) (O : Valuation
 def coordinateRatioIndex {M : ℕ} (c : UpperIndex r → LayeredIndex g M) (m : weights5 r) : PreservesUpper g r M × PreservesUpper g r M := ((some m, c (some m)), (none, c none))
 def HasValuationExponentVector (M : ℕ) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) (c : UpperIndex r → LayeredIndex g M) (a : weights5 r → ℤ) (O : ValuationSubring ℂ) : Prop :=
   O.valuation (M : ℂ) = 1 ∧ maximalThetaAtPlace M T O ∧ IsValuationMaximizer M T O c ∧ a ≠ 0 ∧ ∃ π : k, O.valuation (π : ℂ) < 1 ∧ π ≠ 0 ∧
-    ∀ m, O.valuation (mem_roots_map_of_eval_eq_zero (co M T) (coordinateRatioIndex c m)) = O.valuation (π : ℂ) ^ a m
+    ∀ m, O.valuation (coordinateRatio (co M T) (coordinateRatioIndex c m)) = O.valuation (π : ℂ) ^ a m
 def rationalMatrixOfIntCoordinates (a : weights5 r → ℤ) : ReducedFourVertexData r ℚ := (polarizationMatrix a).map Int.cast
 
 theorem eq_one_of_zpow_eq_one {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {x : Γ} {a : ℤ} (a0 : a ≠ 0) (h : x ^ a = 1) : x = 1 := by
@@ -33,8 +33,8 @@ theorem prod_zpow_eq_zpow_sum2 {Γ ι : Type} [CommGroupWithZero Γ] {x : Γ} (h
   | empty => simp
   | cons a s _ ih => rw [Finset.prod_cons, Finset.sum_cons, ih, zpow_add₀ h]
 theorem not_torsion_of_valuation_pattern {M : ℕ} {T : CoordinateFamily (g + r)} {O : ValuationSubring ℂ} {c : UpperIndex r → LayeredIndex g M} (b : IsValuationMaximizer M T O c) {a : weights5 r → ℤ}
-    {γ : O.ValueGroup} (hGammaNe : γ ≠ 0) (h : ∀ m, O.valuation (mem_roots_map_of_eval_eq_zero (co M T) (coordinateRatioIndex c m)) = γ ^ a m) {𝔲 : Sub r} {κ : ReducedFourVertexData r ℚ}
-    (hκ : κ ∈ 𝔲) (e : ∀ m, mul_le_shifted_ack_pow κ m = a m) : ¬ DiagonalTorsion M 𝔲 T O := by
+    {γ : O.ValueGroup} (hGammaNe : γ ≠ 0) (h : ∀ m, O.valuation (coordinateRatio (co M T) (coordinateRatioIndex c m)) = γ ^ a m) {𝔲 : Sub r} {κ : ReducedFourVertexData r ℚ}
+    (hκ : κ ∈ 𝔲) (e : ∀ m, pairIndicatorQuadraticValue κ m = a m) : ¬ DiagonalTorsion M 𝔲 T O := by
   rintro ⟨χ, c', h1, h2, h3⟩
   have v : ∀ o, O.valuation (co M T (o, c' o)) = O.valuation (co M T (o, c o)) := fun o => le_antisymm (b _ _) (h2 _ _)
   have z : ∑ m, a m * χ m = 0 := by
@@ -62,9 +62,9 @@ theorem exists_uniformizer_of_valuation_lt_one (k : ComplexSubfield) [NumberFiel
   · obtain ⟨n, e⟩ := key _ m (inv_ne_zero x0)
     rw [map_inv₀, map_inv₀, inv_eq_iff_eq_inv] at e
     exact ⟨-n, e.trans (by rw [_root_.zpow_neg, zpow_natCast]; rfl)⟩
-theorem pattern_half_symmMatrix_eq (a : weights5 r → ℤ) (m : weights5 r) : mul_le_shifted_ack_pow ((2 : ℚ)⁻¹ • rationalMatrixOfIntCoordinates a) m = a m := by
+theorem pattern_half_symmMatrix_eq (a : weights5 r → ℤ) (m : weights5 r) : pairIndicatorQuadraticValue ((2 : ℚ)⁻¹ • rationalMatrixOfIntCoordinates a) m = a m := by
   have : rationalMatrixOfIntCoordinates a = polarizationMatrix fun m => (a m : ℚ) := by ext i j; simp [rationalMatrixOfIntCoordinates, polarizationMatrix, apply_ite (Int.cast : ℤ → ℚ)]
-  rw [mul_le_shifted_ack_pow, smul_mulVec, dotProduct_smul, this, polarizationMatrix_quadForm, smul_eq_mul]
+  rw [pairIndicatorQuadraticValue, smul_mulVec, dotProduct_smul, this, polarizationMatrix_quadForm, smul_eq_mul]
   ring
 theorem isSymmetric_span_symmMatrix (a : weights5 r → ℤ) : depth4 (Submodule.span ℚ {rationalMatrixOfIntCoordinates a}) := fun S h => by
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 h
@@ -79,8 +79,8 @@ theorem span_symmMatrix_bounded_gens {a : weights5 r → ℤ} {n : ℕ} (h : ∀
 theorem assemble_auxiliary_height_bound {𝔩 : Lie (g + r)} {N : ℕ} (h : SpannedByBounded 𝔩.toSubmodule N) : SizeAtMost2 𝔩 N := ⟨1, Special2.G.fixes_low_vectors_one, le_trans h
   (Submodule.span_mono fun _ x => ⟨x.1, x.2.imp fun _ y => ⟨y.1, y.2.trans (by simp [intToRat])⟩⟩)⟩
 theorem exists_translate_scaling_coords (E : Ext) (M : ℕ) (a : weights5 r → ℤ) {X : CoordinateFamily (g + r)} (hX : X ∈ siegelBlockMatrices g r) {η : ℂ} (h : η ≠ 0) :
-    ∃ X₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) X, (∀ i, co M X₁ i = co M X i * η ^ (i.1.elim 0 a : ℤ)) ∧
-      ∀ i, mem_roots_map_of_eval_eq_zero (co M X₁) i = mem_roots_map_of_eval_eq_zero (co M X) i * η ^ ((i.1.1.elim 0 a : ℤ) - i.2.1.elim 0 a) := by
+    ∃ X₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) X, (∀ i, co M X₁ i = co M X i * η ^ (i.1.elim 0 a : ℤ)) ∧
+      ∀ i, coordinateRatio (co M X₁) i = coordinateRatio (co M X) i * η ^ ((i.1.1.elim 0 a : ℤ) - i.2.1.elim 0 a) := by
   obtain ⟨w, rfl⟩ := exists_ex_eq h
   have e : cast2 ℂ (rationalMatrixOfIntCoordinates a) = polarizationMatrix fun m => (a m : ℂ) := by ext i j; simp [rationalMatrixOfIntCoordinates, polarizationMatrix, apply_ite (Rat.cast : ℚ → ℂ)]
   have c : ∀ i, co M (X + idempotent_combination_mul g (w • cast2 ℂ (rationalMatrixOfIntCoordinates a))) i = co M X i * ex w ^ (i.1.elim 0 a : ℤ) := fun ⟨o, c⟩ => by
@@ -89,42 +89,42 @@ theorem exists_translate_scaling_coords (E : Ext) (M : ℕ) (a : weights5 r → 
     cases o
     · simp [quadraticFactor_none]
     · rw [quadraticFactor_polarization]; simp; ring
-  refine ⟨_, ?_, c, fun i => by rw [mem_roots_map_of_eval_eq_zero, mem_roots_map_of_eval_eq_zero, c, c, zpow_sub₀ h, div_mul_div_comm]⟩
+  refine ⟨_, ?_, c, fun i => by rw [coordinateRatio, coordinateRatio, c, c, zpow_sub₀ h, div_mul_div_comm]⟩
   rw [(((E.zero_add_shift_eq_mixed_add_zero.2.2.2.2.1 g r).2.2 X hX).2.2.2.2.2 _ (isSymmetric_span_symmMatrix a)).2.2.2]
   exact ⟨_, Submodule.smul_mem _ w (rat_cast_mem_base_change (Submodule.mem_span_singleton_self _)), rfl⟩
 
 theorem place_bound_of_translate_heights (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) {M n q : ℕ} {A W : ℝ} (hAPos8 : 0 < A) (hPowNonneg15 : 0 ≤ W)
     (hq : Fintype.card (PreservesUpper g r M) ^ 2 ≤ q) {T T' : CoordinateFamily (g + r)} {k : ComplexSubfield} [NumberField k] {y y'} (hT : specializationData4 M T k y)
     (hT' : specializationData4 M T' k y') (c : UpperIndex r → LayeredIndex g M) {a : weights5 r → ℤ} (ha : ∀ m, |a m| ≤ n)
-    (H : ∀ T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T, ∀ T₁' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T',
+    (H : ∀ T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T, ∀ T₁' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T',
       ∀ (K : ComplexSubfield) [NumberField K] z z', specializationData4 M T₁ K z → specializationData4 M T₁' K z' →
-      LaurentPoly K (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T₁)) (mem_roots_map_of_eval_eq_zero (co M T₁')) O ∧ maximalThetaAtPlace M T₁' O ∧ ¬ DiagonalTorsion M ⊥ T₁' O) (ht z / A + W)) :
-    LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ HasValuationExponentVector M T' k c a O)
+      LaurentPoly K (fun O => isInertConjugate (coordinateRatio (co M T₁)) (coordinateRatio (co M T₁')) O ∧ maximalThetaAtPlace M T₁' O ∧ ¬ DiagonalTorsion M ⊥ T₁' O) (ht z / A + W)) :
+    LaurentPoly k (fun O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ HasValuationExponentVector M T' k c a O)
       (n * (n * n * ((1 + q * (2 * n)) * (ht y / A + W)))) := by
   have hyPos := ht_nonneg y
   refine valuation_bound_of_nonempty_case (by positivity) ?_
   rintro O₁ ⟨-, -, -, -, a0, π₁, -, hPiNe9, v₁⟩
   obtain ⟨m₁, a1⟩ := Function.ne_iff.1 a0
   have hNatAbsLe : ∀ m, (a m).natAbs ≤ n := fun m => by have := abs_le.1 (ha m); omega
-  have z0 : mem_roots_map_of_eval_eq_zero (co M T') (coordinateRatioIndex c m₁) ≠ 0 := fun e => by
+  have z0 : coordinateRatio (co M T') (coordinateRatioIndex c m₁) ≠ 0 := fun e => by
     have := v₁ m₁
     rw [e, map_zero] at this
     exact zpow_ne_zero _ ((map_ne_zero _).2 fun x => hPiNe9 (Subtype.ext x)) this.symm
-  obtain ⟨η, hEtaNe, hη⟩ : ∃ η : ℂ, η ≠ 0 ∧ η ^ a m₁ = (mem_roots_map_of_eval_eq_zero (co M T') (coordinateRatioIndex c m₁))⁻¹ := by
+  obtain ⟨η, hEtaNe, hη⟩ : ∃ η : ℂ, η ≠ 0 ∧ η ^ a m₁ = (coordinateRatio (co M T') (coordinateRatioIndex c m₁))⁻¹ := by
     obtain ⟨w, e⟩ := exists_ex_eq (inv_ne_zero z0)
     exact ⟨ex (w / a m₁), ex_ne_zero _, by rw [← ex_int_mul2, mul_div_cancel₀ _ (Int.cast_ne_zero.2 a1), e]⟩
   obtain ⟨T₁', w', c', r'⟩ := exists_translate_scaling_coords E M a hT'.1 hEtaNe
-  obtain ⟨S, cS, hS⟩ := exists_finset_zpow_roots_card_le a1 (mem_roots_map_of_eval_eq_zero (co M T) (coordinateRatioIndex c m₁))⁻¹
-  have bounded_dependence_transitive : ∀ (σ : ℂ ≃+* ℂ) x, (mem_roots_map_of_eval_eq_zero (co M T') = fun i => σ (mem_roots_map_of_eval_eq_zero (co M T) i)) → σ x = η →
-      x ^ a m₁ = (mem_roots_map_of_eval_eq_zero (co M T) (coordinateRatioIndex c m₁))⁻¹ := fun σ x e h => σ.injective (by rw [map_zpow₀, h, hη, e, map_inv₀])
+  obtain ⟨S, cS, hS⟩ := exists_finset_zpow_roots_card_le a1 (coordinateRatio (co M T) (coordinateRatioIndex c m₁))⁻¹
+  have bounded_dependence_transitive : ∀ (σ : ℂ ≃+* ℂ) x, (coordinateRatio (co M T') = fun i => σ (coordinateRatio (co M T) i)) → σ x = η →
+      x ^ a m₁ = (coordinateRatio (co M T) (coordinateRatioIndex c m₁))⁻¹ := fun σ x e h => σ.injective (by rw [map_zpow₀, h, hη, e, map_inv₀])
   refine laurent_poly_mono (valuation_bound_finite_union wt S (fun x O => HasValuationExponentVector M T' k c a O ∧ ∃ σ, IsInertiaOnAlgebraic O σ ∧
-    (mem_roots_map_of_eval_eq_zero (co M T') = fun i => σ (mem_roots_map_of_eval_eq_zero (co M T) i)) ∧ σ x = η) (fun x _ => valuation_bound_of_nonempty_case (by positivity) ?_)
+    (coordinateRatio (co M T') = fun i => σ (coordinateRatio (co M T) i)) ∧ σ x = η) (fun x _ => valuation_bound_of_nonempty_case (by positivity) ?_)
     fun O _ ⟨⟨σ, i, e⟩, b⟩ => ⟨σ.symm η, hS _ (bounded_dependence_transitive σ _ e (σ.apply_symm_apply η)), b, σ, i, e, σ.apply_symm_apply η⟩)
     (fun _ => id) (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (cS.trans (hNatAbsLe m₁))) (by positivity))
   rintro O₂ ⟨-, σ₂, -, e₂, x₂⟩
   have hx := bounded_dependence_transitive σ₂ x e₂ x₂
-  have mk : ∀ i, mem_roots_map_of_eval_eq_zero (co M T) i ∈ k := fun i => hT.2.2 i ▸ (y i).2
-  have mk' : ∀ i, mem_roots_map_of_eval_eq_zero (co M T') i ∈ k := fun i => hT'.2.2 i ▸ (y' i).2
+  have mk : ∀ i, coordinateRatio (co M T) i ∈ k := fun i => hT.2.2 i ▸ (y i).2
+  have mk' : ∀ i, coordinateRatio (co M T') i ∈ k := fun i => hT'.2.2 i ▸ (y' i).2
   obtain ⟨K₁, _, l₁, d₁, n₁⟩ := exists_field_containing_root k a1 (hη ▸ inv_mem (mk' _))
   obtain ⟨K, _, l₂, d₂, n₂⟩ := exists_field_containing_root K₁ a1 (hx ▸ l₁ (inv_mem (mk _)))
   have := binaryEquiv K
@@ -139,7 +139,7 @@ theorem place_bound_of_translate_heights (E : Ext) (h0 : GlobalSections2) (wt : 
     have one : O.valuation (π : ℂ) * O.valuation η = 1 := eq_one_of_zpow_eq_one a1 (by
       rw [mul_zpow, ← v, ← map_zpow₀, hη, ← map_mul, mul_inv_cancel₀ z0, map_one])
     refine ⟨⟨σ, i, funext fun j => by rw [r', r₁, map_mul, map_zpow₀, h, e]⟩, fun s => by simpa [c'] using hRelation3 s,
-      not_torsion_of_valuation_pattern (c := c) (a := 0) (fun o s => ?_) one_ne_zero (fun m => ?_) (zero_mem _) fun m => by simp [mul_le_shifted_ack_pow]⟩
+      not_torsion_of_valuation_pattern (c := c) (a := 0) (fun o s => ?_) one_ne_zero (fun m => ?_) (zero_mem _) fun m => by simp [pairIndicatorQuadraticValue]⟩
     · rw [c', c', map_mul, map_mul]
       exact mul_le_mul_left (b o s) _
     · rw [r', map_mul, map_zpow₀, v]
@@ -147,7 +147,7 @@ theorem place_bound_of_translate_heights (E : Ext) (h0 : GlobalSections2) (wt : 
   · have hx' : gradingPoly x ≤ ht y := (height_le_height_zpow h0 K n₂ a1).trans (by
       rw [hx, ← _root_.zpow_neg_one, height_zpow2 h0 k (mk _), ← hT.2.2]; simpa using height_le_total h0 y _)
     have hElimNatAbsLe : ∀ o : UpperIndex r, (o.elim 0 a : ℤ).natAbs ≤ n := by rintro (_ | m); exacts [Nat.zero_le n, hNatAbsLe m]
-    have s : ∑ i : PreservesUpper g r M × PreservesUpper g r M, gradingPoly (mem_roots_map_of_eval_eq_zero (co M T) i * x ^ ((i.1.1.elim 0 a : ℤ) - i.2.1.elim 0 a)) ≤
+    have s : ∑ i : PreservesUpper g r M × PreservesUpper g r M, gradingPoly (coordinateRatio (co M T) i * x ^ ((i.1.1.elim 0 a : ℤ) - i.2.1.elim 0 a)) ≤
         ∑ i, (gradingPoly (y i) + 2 * n * ht y) := Finset.sum_le_sum fun i _ => (height_mul_le6 h0 K (le (mk i)) (zpow_mem n₂ _)).trans (by
       rw [height_zpow2 h0 K n₂, hT.2.2]
       refine add_le_add_right (mul_le_mul ?_ hx' (height_nonneg28 h0 K n₂) (by positivity)) _
@@ -204,13 +204,13 @@ theorem maximal_theta_place_assembly_proof (E : Ext) (h0 : GlobalSections2) : Sp
   have hMNonneg : (0 : ℝ) ≤ M := Nat.cast_nonneg M
   refine ⟨3 * n + B, fun 𝔲 T T' k _ y y' hu hT hT' => ?_⟩
   have hyPos := ht_nonneg y
-  have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧
+  have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧
       (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ Q O) (ht y / (3 * A * Z) + W) →
       (∀ c (a : weights5 r → ℤ) O, (∀ m, |a m| ≤ n) → HasValuationExponentVector M T' k c a O → Q O → modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a}) ≤ specialHull 𝔲 T' →
-        ∀ T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T, ∀ T₁' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T',
-        ∀ (K : ComplexSubfield) [NumberField K] z z', specializationData4 M T₁ K z → specializationData4 M T₁' K z' → LaurentPoly K (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T₁))
-          (mem_roots_map_of_eval_eq_zero (co M T₁')) O ∧ maximalThetaAtPlace M T₁' O ∧ ¬ DiagonalTorsion M ⊥ T₁' O) (ht z / (3 * A * Z) + W)) →
-      LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ maximalThetaAtPlace M T' O ∧ Q O) (ht y / A + A ^ c) := by
+        ∀ T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T, ∀ T₁' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T',
+        ∀ (K : ComplexSubfield) [NumberField K] z z', specializationData4 M T₁ K z → specializationData4 M T₁' K z' → LaurentPoly K (fun O => isInertConjugate (coordinateRatio (co M T₁))
+          (coordinateRatio (co M T₁')) O ∧ maximalThetaAtPlace M T₁' O ∧ ¬ DiagonalTorsion M ⊥ T₁' O) (ht z / (3 * A * Z) + W)) →
+      LaurentPoly k (fun O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ maximalThetaAtPlace M T' O ∧ Q O) (ht y / A + A ^ c) := by
     classical
     intro Q hWidthBound H
     refine valuation_bound_of_nonempty_case (by positivity) fun _ ⟨⟨σ, _, e⟩, _⟩ => ?_
@@ -220,10 +220,10 @@ theorem maximal_theta_place_assembly_proof (E : Ext) (h0 : GlobalSections2) : Sp
       (fun i hi => laurent_poly_mono ((wt k).2.2.1 (y' i) n (Finset.mem_filter.1 hi).2 n0) (fun _ => id)
         (div_le_div_of_nonneg_right (height_eq_logHeight_div_degree h0 k (y' i) ▸ height_le_total h0 y' i) (Nat.cast_nonneg n)))
       fun O _ ⟨i, a, b⟩ => ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ _, a⟩, b⟩
-    have hBoundedCoeffs := valuation_bound_finite_union (Q := fun O => ∃ c, ∃ a : weights5 r → ℤ, (∀ m, |a m| ≤ n) ∧ isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ HasValuationExponentVector M T' k c a O ∧ Q O)
+    have hBoundedCoeffs := valuation_bound_finite_union (Q := fun O => ∃ c, ∃ a : weights5 r → ℤ, (∀ m, |a m| ≤ n) ∧ isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ HasValuationExponentVector M T' k c a O ∧ Q O)
       (t := n * (n * n * ((1 + q * (2 * n)) * (ht y / (3 * A * Z) + W)))) wt
       (Finset.univ ×ˢ Fintype.piFinset fun _ : weights5 r => Finset.Icc (-(n : ℤ)) n)
-      (fun p O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ HasValuationExponentVector M T' k p.1 p.2 O ∧ Q O)
+      (fun p O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ HasValuationExponentVector M T' k p.1 p.2 O ∧ Q O)
       (fun p hp => valuation_bound_of_nonempty_case (by positivity) fun O ⟨_, b, d⟩ => by
         have ha : ∀ m, |p.2 m| ≤ n := fun m =>
           abs_le.2 (Finset.mem_Icc.1 (Fintype.mem_piFinset.1 (Finset.mem_product.1 hp).2 m))
@@ -260,8 +260,8 @@ theorem maximal_theta_place_assembly_proof (E : Ext) (h0 : GlobalSections2) : Sp
       simp only [hT'.2.2] at ha'
       refine ⟨s, a, fun m => abs_le.2 ⟨le_of_not_gt fun x => hNotSecond ⟨_, ne none (some m), π, hPiInt, ?_⟩,
         le_of_not_gt fun x => hNotSecond ⟨_, ne (some m) none, π, hPiInt, ?_⟩⟩, mv, ⟨hRest, hmv, hs, fun z => hNotFirst ⟨mv, ⟨hmv,
-          not_torsion_of_valuation_pattern hs v0 ha' (zero_mem _) fun m => by simp [mul_le_shifted_ack_pow, z]⟩, hQ⟩, π, hPiInt, hPiNe9, ha'⟩, hQ⟩
-      · rw [hT'.2.2, mem_roots_map_of_eval_eq_zero, ← inv_div, map_inv₀, ← zpow_natCast]
+          not_torsion_of_valuation_pattern hs v0 ha' (zero_mem _) fun m => by simp [pairIndicatorQuadraticValue, z]⟩, hQ⟩, π, hPiInt, hPiNe9, ha'⟩, hQ⟩
+      · rw [hT'.2.2, coordinateRatio, ← inv_div, map_inv₀, ← zpow_natCast]
         exact (congrArg (·⁻¹) (ha' m)).le.trans ((_root_.zpow_neg _ _).ge.trans
           (zpow_le_zpow_right_of_le_one₀ (zero_lt_iff.2 v0) hPiInt.le (by omega)))
       · rw [← zpow_natCast]

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.heightSubmodule.P
 open Matrix Complex MvPolynomial HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H PureShimura2.N.PowerSeriesHeightBounds Siegel2.FrobeniusProjectiveFiltration
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring SL WronskianGaloisEquivariance WronskianNonvanishing)
+open PureShimura2.LinearGroup (chartJetDet SL WronskianGaloisEquivariance WronskianNonvanishing)
 open PureShimura2.LinearGroup.FunctionalRelations (eval_mvPolynomial_mem)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock det_matrixBlock)
@@ -70,10 +70,10 @@ structure ExponentVector (y : Vec2 D.n ℝ) (R : PointedDifferentialAlgebra A c.
   gb : G * B = 1 ∧ B * G = D.pm y
   ne : R.ev e ≠ 0 ∧ ν ≠ 0
   ev : ∀ f, R.ev (τ f) = f.1 y ∧ (τ f = 0 ↔ ∀ x ∈ D.X, f.1 x = 0)
-  wr : ∀ k (f : Fin (c.N + 1) → relMatrix D) (w : relMatrix D), w.1 = local_constancy_of_analytic_ring c (fun i => (f i).1) →
+  wr : ∀ k (f : Fin (c.N + 1) → relMatrix D) (w : relMatrix D), w.1 = chartJetDet c (fun i => (f i).1) →
     ν • (e ^ ((c.N + 1) * k + 1) * τ w) = (R.cVar fun i => e ^ k * τ (f i)).det
-  sub : ∀ g, D.EquivariantBasisChanges D g → modularAction D g y = y → ∃ ψ, R.Sub ψ (G * criterion_of_coordinate_denominators g * B) ∧
-    ∀ k (f f' : relMatrix D), f'.1 = exists_lattice_matrix_factorization g k f.1 → e ^ k * τ f' = (G * criterion_of_coordinate_denominators g * B).det ^ k • ψ (e ^ k * τ f)
+  sub : ∀ g, D.EquivariantBasisChanges D g → modularAction D g y = y → ∃ ψ, R.Sub ψ (G * ratMatrixToComplex g * B) ∧
+    ∀ k (f f' : relMatrix D), f'.1 = exists_lattice_matrix_factorization g k f.1 → e ^ k * τ f' = (G * ratMatrixToComplex g * B).det ^ k • ψ (e ^ k * τ f)
 variable {c} {R : PointedDifferentialAlgebra A c.N} {τ : relMatrix D →ₐ[ℂ] A} {e e' : A} {B : Matrix (Fin D.n) (Fin c.N) ℂ} {G : Matrix (Fin c.N) (Fin D.n) ℂ} {ν : ℂ}
   (X : ExponentVector c y R τ e B G ν)
 include X
@@ -82,23 +82,23 @@ theorem ExponentVector.quarterMin {P : SquareMatrix c.N ℂ} (p : P.det ≠ 0) :
     by rw [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ p.isUnit, X.gb.2]⟩, ⟨X.ne.1, mul_ne_zero p X.ne.2⟩, X.ev,
     fun k f w h => by rw [basis_change_wronskian_det, ← X.wr k f w h, mul_smul], fun g a b => by
       obtain ⟨ψ, s, t⟩ := X.sub g a b
-      rw [show P⁻¹ * G * criterion_of_coordinate_denominators g * (B * P) = P⁻¹ * (G * criterion_of_coordinate_denominators g * B * P) by simp only [Matrix.mul_assoc], det_mul, det_mul,
+      rw [show P⁻¹ * G * ratMatrixToComplex g * (B * P) = P⁻¹ * (G * ratMatrixToComplex g * B * P) by simp only [Matrix.mul_assoc], det_mul, det_mul,
         det_nonsing_inv, Ring.inverse_eq_inv, mul_comm _ P.det, inv_mul_cancel_left₀ p]
       exact ⟨ψ, sub_basis_change s (mul_nonsing_inv_cancel_left _ _ p.isUnit).symm, t⟩⟩
-theorem ExponentVector.slotDegree (a : D.EquivariantBasisChanges D α) (b : modularAction D α y = y) : D.pm y * B = B ∧ criterion_of_coordinate_denominators α * B = B * (G * criterion_of_coordinate_denominators α * B) ∧ G * criterion_of_coordinate_denominators α * B * G = G * criterion_of_coordinate_denominators α := by
+theorem ExponentVector.slotDegree (a : D.EquivariantBasisChanges D α) (b : modularAction D α y = y) : D.pm y * B = B ∧ ratMatrixToComplex α * B = B * (G * ratMatrixToComplex α * B) ∧ G * ratMatrixToComplex α * B * G = G * ratMatrixToComplex α := by
   have := automorphism_comm_projection (hZero5 a).1 y
   rw [show realMatrix α *ᵥ y = y from b, realMatrix_map_ofReal2] at this
   have e : D.pm y * B = B := by rw [← X.gb.2, Matrix.mul_assoc, X.gb.1, Matrix.mul_one]
   exact ⟨e, by rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, X.gb.2, ← this, Matrix.mul_assoc, e], by
     rw [Matrix.mul_assoc, X.gb.2, Matrix.mul_assoc, this, ← Matrix.mul_assoc, ← X.gb.2, ← Matrix.mul_assoc, X.gb.1, Matrix.one_mul]⟩
-theorem ExponentVector.dyadicScale {n : ℂ} (he : e' = n • e ^ k) (f : Fin (c.N + 1) → relMatrix D) (w : relMatrix D) (h : w.1 = LinearGroup.local_constancy_of_analytic_ring c fun i => (f i).1) :
+theorem ExponentVector.dyadicScale {n : ℂ} (he : e' = n • e ^ k) (f : Fin (c.N + 1) → relMatrix D) (w : relMatrix D) (h : w.1 = LinearGroup.chartJetDet c fun i => (f i).1) :
     (R.cVar fun i => e' * τ (f i)).det = (n ^ (c.N + 1) * ν) • (e ^ ((c.N + 1) * k + 1) * τ w) := by
   simp only [he, smul_mul_assoc]
   rw [wronskian_smul2, det_smul_of_tower, ← X.wr k f w h, Fintype.card_fin, mul_smul]
 
 variable (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn : ProjectiveThetaImageInvariance) (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (inertia_of_inputs : PureShimura2.F.InertiaFiniteness)
   (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (wz : WronskianNonvanishing) (disjoint_center : WronskianGaloisEquivariance) (sl : SL) (pc : LinearGroup.hasSizeBound) (hk : LinearGroup.ProjectiveHeightLaws) (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (g : ConjugationCompatible C c k ζ z) (h : D.IsSpecialPoint y)
-  {i₀ : Fin (C.r 3)} {I : Fin (c.N + 1) → Fin (C.r 3)} (h0 : exceptionRateNNReal C i₀ y ≠ 0) (hI : local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) y ≠ 0)
+  {i₀ : Fin (C.r 3)} {I : Fin (c.N + 1) → Fin (C.r 3)} (h0 : exceptionRateNNReal C i₀ y ≠ 0) (hI : chartJetDet c (automorphyFactor4 C 3 ∘ I) y ≠ 0)
   (he : e' = (R.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ • e ^ k)
 include a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he
 theorem exists_algebraic_differential_system (a : D.EquivariantBasisChanges D α) : ∃ (ι : Type) (_ : Fintype ι) (Γ : ι → A) (u : Fin (C.r 3) ⊕ Fin (C.r 3) → ι) (P : MvPolynomial ι ℂ)
@@ -123,7 +123,7 @@ theorem exists_algebraic_differential_system (a : D.EquivariantBasisChanges D α
     (X.wr (k' + k) (fun i => m (J i).1 * η (J i).2) _ rfl).symm
   generalize hb : (fun r => (t₀, Sum.inl (I r))) = b at hNeZero38 al
   generalize (c.N + 1) * (k' + k) + 1 = j at hCompBound hD
-  choose Q cartanForm_map_one complement_mul_add using fun J => (w'.2 j fun x => local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x * local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x ^ (k' - 1)).1
+  choose Q cartanForm_map_one complement_mul_add using fun J => (w'.2 j fun x => chartJetDet c (twistedBlock C k M α ∘ J) x * chartJetDet c (twistedBlock C k M α ∘ b) x ^ (k' - 1)).1
     (by rw [mul_eq_add_pred_mul w'.1]; exact homogeneous_mul (hCompBound J) (automorphic_pow (hCompBound b) _))
   have hs : ∀ x, automorphyFactor4 C M t₀ x ≠ 0 → ∀ Q : MvPolynomial _ ℂ, Q.IsHomogeneous j →
       eval (C.θ M x) Q = automorphyFactor4 C M t₀ x ^ j * eval (embed2 (C.θ M) t₀ x) Q := fun x n Q q =>
@@ -134,12 +134,12 @@ theorem exists_algebraic_differential_system (a : D.EquivariantBasisChanges D α
   have hAevalEval : ∀ Q x, (aeval m Q).1 x = eval (C.θ M x) Q := fun Q x => map_aeval14 ((Pi.evalAlgHom ℂ _ x).comp (relMatrix D).val) m Q
   have rel : ∀ J, τ (aeval m (map AlgNumbers.subtype (Λ (Q b))) * ⟨_, (hCompBound J).1⟩ - aeval m (map AlgNumbers.subtype (Λ (Q J))) * ⟨_, (hCompBound b).1⟩) = 0 :=
     fun J => (X.ev _).2.2 (den c overflow_le_bucket_capacity frameworkInput (Subtype.prop _) (mul_mem (m t₀).2 (hCompBound b).1) h.1 (mul_ne_zero n0 hNeZero38) fun x o n => by
-      obtain ⟨n1, hFactorNe⟩ : automorphyFactor4 C M t₀ x ≠ 0 ∧ local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x ≠ 0 := mul_ne_zero_iff.1 n
+      obtain ⟨n1, hFactorNe⟩ : automorphyFactor4 C M t₀ x ≠ 0 ∧ chartJetDet c (twistedBlock C k M α ∘ b) x ≠ 0 := mul_ne_zero_iff.1 n
       have e : eval (embed2 (C.θ M) t₀ x) (Q J) = eval (embed2 (C.θ M) t₀ x) (Q b) *
-          (local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x / local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x) := mul_left_cancel₀ (pow_ne_zero j n1) (by
+          (chartJetDet c (twistedBlock C k M α ∘ J) x / chartJetDet c (twistedBlock C k M α ∘ b) x) := mul_left_cancel₀ (pow_ne_zero j n1) (by
         rw [← mul_assoc, ← hs x n1 _ (cartanForm_map_one J), ← hs x n1 _ (cartanForm_map_one b), ← complement_mul_add J x o.1, ← complement_mul_add b x o.1]
         field_simp)
-      change (aeval m _).1 x * local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ J) x - (aeval m _).1 x * local_constancy_of_analytic_ring c (twistedBlock C k M α ∘ b) x = 0
+      change (aeval m _).1 x * chartJetDet c (twistedBlock C k M α ∘ J) x - (aeval m _).1 x * chartJetDet c (twistedBlock C k M α ∘ b) x = 0
       rw [hAevalEval, hAevalEval, hs x n1 _ (theta_structure_properties b), hs x n1 _ (theta_structure_properties J), (hProjSpec _).2 _ (ar x o), (hProjSpec _).2 _ (ar x o), e, routing_lower_bound _ _ (al x o J)]
       field_simp
       ring)
@@ -195,25 +195,25 @@ variable {t : Fin (C.r 3) → relMatrix D} (ht : ∀ i, (t i).1 = exceptionRateN
 include ht
 omit a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wz disjoint_center sl pc hk g h hI h0 in
 theorem inverseScale3 : (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I)).det = (R.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ ^ (c.N + 1) * ν *
-    (R.ev e ^ ((c.N + 1) * k + 1) * local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) y) := by
+    (R.ev e ^ ((c.N + 1) * k + 1) * chartJetDet c (automorphyFactor4 C 3 ∘ I) y) := by
   rw [← ev_wronskian_det_eq, show (R.cVar ((fun i => e' * τ (t i)) ∘ I)).det = _ from X.dyadicScale he (t ∘ I) ⟨_, (automorphic_wronskian c wo (F := automorphyFactor4 C 3 ∘ I)
-    fun _ => automorphic_of_tuple_coord w _).1⟩ (congrArg (local_constancy_of_analytic_ring c) (funext fun i => (ht (I i)).symm)), map_smul, map_mul, map_pow, (X.ev _).1]
+    fun _ => automorphic_of_tuple_coord w _).1⟩ (congrArg (chartJetDet c) (funext fun i => (ht (I i)).symm)), map_smul, map_mul, map_pow, (X.ev _).1]
   rfl
 omit a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wz disjoint_center sl pc hk g h in
 theorem eval_wronskian_det_ne_zero : (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I)).det ≠ 0 := (inverseScale3 X wo w he ht).trans_ne (mul_ne_zero (mul_ne_zero (pow_ne_zero _
   (inv_ne_zero (mul_ne_zero (pow_ne_zero _ X.ne.1) h0))) X.ne.2) (mul_ne_zero (pow_ne_zero _ X.ne.1) hI))
 include a b
-theorem exists_stabilizer_differential_system : ∃ ψ, R.Sub ψ (G * criterion_of_coordinate_denominators α * B) ∧ ∃ l, l = (G * criterion_of_coordinate_denominators α * B).det ^ k ∧ (∀ i (f : relMatrix D), f.1 = exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) →
+theorem exists_stabilizer_differential_system : ∃ ψ, R.Sub ψ (G * ratMatrixToComplex α * B) ∧ ∃ l, l = (G * ratMatrixToComplex α * B).det ^ k ∧ (∀ i (f : relMatrix D), f.1 = exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) →
     e' * τ f = l • ψ (e' * τ (t i))) ∧ flagWeightsSatisfy l ∧ l ≠ 0 ∧ ∃ (ι : Type) (_ : Fintype ι) (Γ : ι → A) (u u' : Fin (C.r 3) → ι)
     (P : MvPolynomial ι ℂ) (Q : ι → Fin (c.N + 1) → MvPolynomial ι ℂ), (∀ ν, flagWeightsSatisfy (P.coeff ν) ∧ ∀ t r, flagWeightsSatisfy ((Q t r).coeff ν)) ∧
     (∀ t, flagWeightsSatisfy (R.ev (Γ t))) ∧ R.ev (aeval Γ P) = 1 ∧ (∀ i, Γ (u i) = e' * τ (t i) ∧ Γ (u' i) = l • ψ (e' * τ (t i))) ∧
     (∀ a t, aeval Γ P * R.d a (Γ t) = ∑ r, aeval Γ (Q t r) * R.d a (Γ (u (I r)))) ∧
     ∃ J, (∀ r s, flagWeightsSatisfy (J r s)) ∧ (of fun r s => R.ev (aeval Γ (Q (u' (I r)) s))) = l • J ∧
-      J * evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) = evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) * matrixBlock 1 0 (G * criterion_of_coordinate_denominators α * B) := by
+      J * evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) = evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) * matrixBlock 1 0 (G * ratMatrixToComplex α * B) := by
   obtain ⟨ψ, s1, s2⟩ := X.sub α a b
   obtain ⟨M, -, -, f₁, -⟩ := exists_level_wronskian_automorphic c lv wo sl w a
   obtain ⟨ι, _, Γ, u, P, Q, p1, p2, hStep16, transpose_mul_killingForm_comm, hAux12⟩ := exists_algebraic_differential_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he a
-  generalize G * criterion_of_coordinate_denominators α * B = T at s1 s2 ⊢
+  generalize G * ratMatrixToComplex α * B = T at s1 s2 ⊢
   have e1 : ∀ i (f : relMatrix D), f.1 = exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) → e' * τ f = T.det ^ k • ψ (e' * τ (t i)) := fun i f q => by
     rw [he, smul_mul_assoc, smul_mul_assoc, s2 k (t i) f (by rw [q, ht]), map_smul, smul_comm]
   have e2 := fun i => transpose_mul_killingForm_comm (.inl i) _ (ht i)
@@ -239,31 +239,31 @@ theorem exists_stabilizer_differential_system : ∃ ψ, R.Sub ψ (G * criterion_
     exact this.symm
 
 variable {O : ValuationSubring ℂ} {γ : O.ValueGroup} (gammaMatrix : 1 < γ)
-  (hγ : ∀ v μ, v ≠ 0 → D.pm y *ᵥ v = v → criterion_of_coordinate_denominators α *ᵥ v = μ • v → O.valuation μ = γ)
+  (hγ : ∀ v μ, v ≠ 0 → D.pm y *ᵥ v = v → ratMatrixToComplex α *ᵥ v = μ • v → O.valuation μ = γ)
 include hγ
 omit a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht in
-theorem valuation_eigenvalue_compressed_eq {ξ : Fin c.N → ℂ} {μ : ℂ} (n : ξ ≠ 0) (q : (G * criterion_of_coordinate_denominators α * B) *ᵥ ξ = μ • ξ) : O.valuation μ = γ :=
+theorem valuation_eigenvalue_compressed_eq {ξ : Fin c.N → ℂ} {μ : ℂ} (n : ξ ≠ 0) (q : (G * ratMatrixToComplex α * B) *ᵥ ξ = μ • ξ) : O.valuation μ = γ :=
   hγ (B *ᵥ ξ) μ (fun z => n (by rw [← one_mulVec ξ, ← X.gb.1, ← mulVec_mulVec, z, mulVec_zero]))
     (by rw [mulVec_mulVec, (X.slotDegree a b).1]) (by rw [mulVec_mulVec, (X.slotDegree a b).2.1, ← mulVec_mulVec, q, mulVec_smul])
 include gammaMatrix
-theorem integral_homogeneous_descent_of_fin (hEightBlockHom : SimultaneousDiagonalization) (sp : ⨆ μ, Module.End.eigenspace (criterion_of_coordinate_denominators α).mulVecLin μ = ⊤) : ∃ (P : SquareMatrix c.N ℂ) (Λ : Fin c.N → ℂ), P.det ≠ 0 ∧
-    P⁻¹ * G * criterion_of_coordinate_denominators α * (B * P) = diagonal Λ ∧ (∀ a, flagWeightsSatisfy (Λ a)) ∧ ∀ i j, flagWeightsSatisfy (evalWronskianMatrix (quarterMin R P) ((fun i => e' * τ (t i)) ∘ I) i j) := by
+theorem integral_homogeneous_descent_of_fin (hEightBlockHom : SimultaneousDiagonalization) (sp : ⨆ μ, Module.End.eigenspace (ratMatrixToComplex α).mulVecLin μ = ⊤) : ∃ (P : SquareMatrix c.N ℂ) (Λ : Fin c.N → ℂ), P.det ≠ 0 ∧
+    P⁻¹ * G * ratMatrixToComplex α * (B * P) = diagonal Λ ∧ (∀ a, flagWeightsSatisfy (Λ a)) ∧ ∀ i j, flagWeightsSatisfy (evalWronskianMatrix (quarterMin R P) ((fun i => e' * τ (t i)) ∘ I) i j) := by
   obtain ⟨ψ, -, l, -, -, -, -, ι, _, Γ, u, u', P, Q, -, p2, -, transpose_mul_killingForm_comm, -, J, hFirstCond, -, hSum8⟩ :=
     exists_stabilizer_differential_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b
   obtain ⟨P, Λ, p, cartanForm_map_one, complement_mul_add, theta_structure_properties⟩ := hEightBlockHom _ J _ _ hFirstCond (fun i => by have := p2 (u (I i)); rwa [(transpose_mul_killingForm_comm _).1] at this) (eval_wronskian_det_ne_zero X wo w h0 hI he ht) hSum8
     (eq_top_iff.2 fun ξ _ => by
       rw [← one_mulVec ξ, ← X.gb.1, ← mulVec_mulVec]
       refine (sp.ge.trans (iSup_le fun μ v q => ?_ : _ ≤ Submodule.comap G.mulVecLin
-        (⨆ μ, Module.End.eigenspace (G * criterion_of_coordinate_denominators α * B).mulVecLin μ))) (Submodule.mem_top (x := B *ᵥ ξ))
+        (⨆ μ, Module.End.eigenspace (G * ratMatrixToComplex α * B).mulVecLin μ))) (Submodule.mem_top (x := B *ᵥ ξ))
       refine Submodule.mem_iSup_of_mem μ (Module.End.mem_eigenspace_iff.2 ?_)
       rw [mulVecLin_apply, mulVecLin_apply, mulVec_mulVec, (X.slotDegree a b).2.2, ← mulVec_mulVec,
-        show criterion_of_coordinate_denominators α *ᵥ v = μ • v from Module.End.mem_eigenspace_iff.1 q, mulVec_smul]) fun q => by
+        show ratMatrixToComplex α *ᵥ v = μ • v from Module.End.mem_eigenspace_iff.1 q, mulVec_smul]) fun q => by
       obtain ⟨ξ, n, q⟩ := exists_mulVec_eq_zero_iff.2 q
       rw [sub_mulVec, sub_eq_zero, one_mulVec] at q
       exact gammaMatrix.ne ((map_one _).symm.trans (valuation_eigenvalue_compressed_eq X a b hγ n (q.trans (one_smul _ _).symm)))
   exact ⟨P, Λ, p, by rw [← nonsing_inv_mul_cancel_left _ (diagonal Λ) p.isUnit, ← cartanForm_map_one]; simp only [Matrix.mul_assoc], complement_mul_add,
     (basis_change_eval_wronskian R P _).symm ▸ theta_structure_properties⟩
-theorem jet_size_bound_of_diagonalized (li : DifferentialJetSizeBound) {Λ : Fin c.N → ℂ} (d : G * criterion_of_coordinate_denominators α * B = diagonal Λ) (complement_mul_add : ∀ a, flagWeightsSatisfy (Λ a))
+theorem jet_size_bound_of_diagonalized (li : DifferentialJetSizeBound) {Λ : Fin c.N → ℂ} (d : G * ratMatrixToComplex α * B = diagonal Λ) (complement_mul_add : ∀ a, flagWeightsSatisfy (Λ a))
     (theta_structure_properties : ∀ i j, flagWeightsSatisfy (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) i j)) :
     ∃ (K : ComplexSubfield) (c : ℕ), FiniteDimensional ℚ K ∧ ∀ M, N.SizeAtMost2 K (R.towerCombinationSystem (fun i => e' * τ (t i)) M) (2 ^ (M + 2) ^ c) := by
   obtain ⟨ψ, s, l, -, -, l1, relativeMass, ι, _, Γ, u, u', P, Q, p1, p2, hStep16, transpose_mul_killingForm_comm, hAux12, J, -, hFirstCond, hSum8⟩ :=
@@ -299,7 +299,7 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
     ⟨x1, hCZeroAddBetaLe, ⟨hCubicConstLe, hDeltaLeBound⟩, ⟨hNPos, one_ne_zero⟩, hNLeT, fun k f w q => (one_smul _ _).trans (hScaledHLe k f w q), hScaledCSqLe⟩
   have exists_injective_family_of_distinct_fibers := (C.base 3 three_pos dvd_rfl).1
   obtain ⟨i₀, h0⟩ : ∃ i, exceptionRateNNReal C i y ≠ 0 := Function.ne_iff.1 (exists_injective_family_of_distinct_fibers.model.ne y h.1)
-  obtain ⟨I, hI⟩ : ∃ I, local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) y ≠ 0 := (wz D 3 _ _ _ three_pos dvd_rfl exists_injective_family_of_distinct_fibers c y h.1).2
+  obtain ⟨I, hI⟩ : ∃ I, chartJetDet c (automorphyFactor4 C 3 ∘ I) y ≠ 0 := (wz D 3 _ _ _ three_pos dvd_rfl exists_injective_family_of_distinct_fibers c y h.1).2
   obtain ⟨t, ht⟩ : ∃ t : _ → relMatrix D, ∀ i, (t i).1 = exceptionRateNNReal C i := ⟨fun i => ⟨exceptionRateNNReal C i, exists_injective_family_of_distinct_fibers.holomorphic i⟩, fun _ => rfl⟩
   obtain ⟨e', he⟩ : ∃ e', e' = (R₀.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ • e ^ k := ⟨_, rfl⟩
   obtain ⟨g₀, a₀, b₀, sp, O, γ, gammaMatrix, hγ⟩ := hProd5 D y h
@@ -311,8 +311,8 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
   have hNeZero38 := eval_wronskian_det_ne_zero X wo w h0 hI he ht
   have e0 := X.ne.1
   have hNeSecond := X.ne.2
-  have PD : ∀ α, D.EquivariantBasisChanges D α → modularAction D α y = y → ∃ ψ, R.Sub ψ (G * criterion_of_coordinate_denominators α * B) ∧ (∀ i (f : relMatrix D), f.1 = exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) →
-      e' * τ f = (G * criterion_of_coordinate_denominators α * B).det ^ k • ψ (e' * τ (t i))) ∧ ∀ r s, flagWeightsSatisfy ((G * criterion_of_coordinate_denominators α * B) r s) := fun α a b => by
+  have PD : ∀ α, D.EquivariantBasisChanges D α → modularAction D α y = y → ∃ ψ, R.Sub ψ (G * ratMatrixToComplex α * B) ∧ (∀ i (f : relMatrix D), f.1 = exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) →
+      e' * τ f = (G * ratMatrixToComplex α * B).det ^ k • ψ (e' * τ (t i))) ∧ ∀ r s, flagWeightsSatisfy ((G * ratMatrixToComplex α * B) r s) := fun α a b => by
     obtain ⟨ψ, s, l, rfl, q, -, -, ι, _, Γ, u, u', P, Q, -, -, -, -, -, J, hFirstCond, -, hSum8⟩ :=
       exists_stabilizer_differential_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b
     exact ⟨ψ, s, q, fun r s => (algebraic_det_and_similar_entries hFirstCond theta_structure_properties hNeZero38 hSum8).2 r.succ s.succ⟩
@@ -329,8 +329,8 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
       · rw [Function.update_self, slash_of_integral_eq]; exact slash_eq_of_invariant cn (automorphic_of_tuple_coord w _) o m
       · rw [Function.update_of_ne n]) h.1, ← pow_succ', Nat.sub_add_cancel w.1, inverseScale3 X wo w he ht, ← hn] at this
     convert this using 1
-    replace hI : local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) y ≠ 0 := hI
-    change _ = _ * ((_ * (_ * local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) y)) ^ k)⁻¹
+    replace hI : chartJetDet c (exceptionRateNNReal C ∘ I) y ≠ 0 := hI
+    change _ = _ * ((_ * (_ * chartJetDet c (exceptionRateNNReal C ∘ I) y)) ^ k)⁻¹
     have hProdNe := mul_ne_zero (pow_ne_zero (c.N + 1) n0) hNeSecond
     generalize n ^ (c.N + 1) * ν = μ, (c.N + 1) * k + 1 = j at hz hProdNe ⊢
     rw [hz, hn, inv_pow]
@@ -356,7 +356,7 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
   obtain ⟨d₁, p₁, b₁, j₁⟩ := exists_bounded_denominator_of_sizeAtMost (H₁ (M + 1))
   have pp : 0 < d₁ * (q * (m * d₀ * (D.n * D.n + 1))) := by positivity
   obtain ⟨d, u1, hLeMul, hCompat⟩ := H₂ A R _ {α // HasBoundedDenominator D q α ∧ modularAction D α y = y} (fun i => e' * τ (t i)) (fun α => ψ α α.2.1.1 α.2.2)
-    (fun α => G * criterion_of_coordinate_denominators α.1 * B) z' M (2 * (M + q + 2) ^ c₁ + (q + m * d₀ * (D.n * D.n + 1))) (fun α => s1 _ _ _) (sizeAtMost_of_isBoundedDatum pp (by
+    (fun α => G * ratMatrixToComplex α.1 * B) z' M (2 * (M + q + 2) ^ c₁ + (q + m * d₀ * (D.n * D.n + 1))) (fun α => s1 _ _ _) (sizeAtMost_of_isBoundedDatum pp (by
       rw [pow_add, pow_add]
       exact Nat.mul_le_mul (b₁.trans (Nat.pow_le_pow_right two_pos (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _))))
         (Nat.mul_le_mul Nat.lt_two_pow_self.le Nat.lt_two_pow_self.le)) (by
@@ -365,7 +365,7 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
       · exact (d2 none).up ⟨d₁ * q * m * (D.n * D.n + 1), by ring⟩ pp
       have := (routing_lower_bound 1).2 _ (mulVec_eq_zero_of_det_ne_zero _ α.2.1.1 α.2.2 r s)
       rw [l1, mul_one] at this
-      rw [← this, show (G * criterion_of_coordinate_denominators α.1 * B) r s = ∑ o : Fin D.n × Fin D.n, α.1 o.2 o.1 * (G r o.2 * B o.1 s) by
+      rw [← this, show (G * ratMatrixToComplex α.1 * B) r s = ∑ o : Fin D.n × Fin D.n, α.1 o.2 o.1 * (G r o.2 * B o.1 s) by
         simp only [mul_apply, Fintype.sum_prod_type, Finset.sum_mul, map_apply, mul_comm (G _ _), mul_assoc], map_sum]
       refine (isBoundedDatum_finset_sum (D := q * m * d₀) (m := D.n * D.n + 1) (fun o _ => ?_) (by simp)).up ⟨d₁, by ring⟩ pp
       rw [(routing_lower_bound _).2 _ (isAlgebraic_rat ℚ _)]
@@ -380,9 +380,9 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
   have tt : Subtype.val ∘ t = exceptionRateNNReal C := funext ht
   let w₁ : relMatrix D := ⟨_, (automorphic_wronskian c wo (hRowEq _ f₀ (f₂ a.2.2) a.2.1)).1⟩
   let w₂ : relMatrix D := ⟨_, (automorphic_wronskian c wo f₀).1⟩
-  have e1 := X.dyadicScale he (Function.update (t ∘ a.1) a.2.1 ⟨_, (f₂ a.2.2).1⟩) w₁ (congrArg (local_constancy_of_analytic_ring c)
+  have e1 := X.dyadicScale he (Function.update (t ∘ a.1) a.2.1 ⟨_, (f₂ a.2.2).1⟩) w₁ (congrArg (chartJetDet c)
     ((Function.comp_update Subtype.val _ _ _).trans (by rw [← Function.comp_assoc, tt])).symm)
-  have e2 := X.dyadicScale he (t ∘ a.1) w₂ (congrArg (local_constancy_of_analytic_ring c) (congrArg (· ∘ a.1) tt).symm)
+  have e2 := X.dyadicScale he (t ∘ a.1) w₂ (congrArg (chartJetDet c) (congrArg (· ∘ a.1) tt).symm)
   obtain rfl : f = z • (w₁ * w₂ ^ (k - 1)) := Subtype.ext hOneLeCo
   refine Eq.trans ?_ (congrArg₂ (fun u v => z' • (u * v ^ (k - 1))) ((congrArg (fun F => (R.cVar F).det)
     ((congrArg (Function.update _ _) (s2 α hOneLeIOne.1 hThreeLePowI a.2.2 ⟨_, (f₂ a.2.2).1⟩ rfl).symm).trans

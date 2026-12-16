@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.hTwoLeShift
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
@@ -28,11 +28,11 @@ end PureShimura2.EffectiveLieBound.hTwoLeShift
 namespace PureShimura2.EffectiveLieBound.IsCheapDecodable
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset
 open Transfer4 (queryKey Lower2 logT)
-open E (proj_mul_centralizer_eq_mul_proj)
+open E (toPadicSquareMatrix)
 open GeometricPointStabilizers (EntriesBounded2 hHeightAux4 indexMap2 toFamily2)
 open hEAux7 (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEval std_properties)
 open hEAux7.Ab (FinitenessEstimates)
-open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le forall_mem_countable integralAuto_iff)
+open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le unitBallSubring integralAuto_iff)
 open hTwoLeShift (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
 theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) (haStep : GeometricPointStabilizers.UnipotentApproximationInput) (ty : GeometricPointStabilizers.TorusDecompositionFacts) (D : Datum2) (hn : D.n ≤ bitBound)
     (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ bitBound) (ta : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.heightConst7 D c) (hOrbitBound3 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.normalizerConst D c) : ∃ c ≤ PureShimuraBounds2.A 12 bitBound, PureShimuraBounds2.Setup6.valuationCompareConst S D c := by
@@ -65,7 +65,7 @@ theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_gi
         ∀ l' : pairConsistencyIndicator, l' ≠ l → shiftedCoordEval l' α ∈ rangeSubfield2 D.n l' ∧ ‖(shiftedCoordEval l' α).1 - 1‖ ≤ ‖(M : ℚ_[l'])‖) ∧
       (∃ s ∈ FinitenessEstimates D, ∃ (q : ℕ) (A : _), (∀ b ∈ 𝔱, s.1 *ᵥ b = b) ∧ q.Coprime (l * M) ∧ Lower2 q s.1 ∧ (q : ℚ) • (s.1 - 1) = (M : ℚ) • queryKey A ∧
         ¬ ‖(u⁻¹ * shiftedCoordEval l s * u).1‖ ≤ 1) ∧ ∀ N, logT p N → l.1 ^ (2 * D.n) ∣ N →
-      ‖u⁻¹.1 * ((shiftedCoordEval l (std_properties (w N)))⁻¹.1 * proj_mul_centralizer_eq_mul_proj (queryKey (γ N)) * (shiftedCoordEval l (std_properties (w N))).1) * u.1‖ ≤ 1 := fun l m M M0 countable_mvPolynomial2 => by
+      ‖u⁻¹.1 * ((shiftedCoordEval l (std_properties (w N)))⁻¹.1 * toPadicSquareMatrix (queryKey (γ N)) * (shiftedCoordEval l (std_properties (w N))).1) * u.1‖ ≤ 1 := fun l m M M0 countable_mvPolynomial2 => by
     obtain ⟨nd, W, hNd, hWSpec⟩ := (hB l).1 m
     obtain ⟨W', hWAuxSpec, hDistGeo, -, -, ternaryWeights⟩ := hIgnore D _ _ y R σ p v r₀ γ c E e' x w 𝔱 δ₀ δ hStep16 mk hModel l (hPrimeLarge l m).2
     obtain rfl := projectiveCoords_unique hNd hWAuxSpec v.hp.1 hStep16 (hPrimeLarge l m).2
@@ -105,8 +105,8 @@ theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_gi
       exact (norm_mul_le_of_le hDetNe22.2.1 le_rfl).trans_lt ((lt_inv_mul_iff₀ relativeMass).1 (by rw [mul_one]; exact (norm_lt_iff_entries (inv_pos.2 relativeMass)).2 hFinal))
     · obtain ⟨ω, o⟩ : ∃ ω, ω = shiftedCoordEval l (std_properties (w N)) := ⟨_, rfl⟩
       have weight_one : ‖ω.1‖ ≤ 1 ∧ ‖ω⁻¹.1‖ ≤ 1 ∧ ‖W - ω.1‖ ≤ ‖(N : ℚ_[l])‖ := o ▸ ⟨norm_intMatrix_le_one _, norm_intMatrix_le_one _, (hNBoundReal (norm_nonneg _)).1 (hNd N lv)⟩
-      rw [← o, show ω⁻¹.1 * proj_mul_centralizer_eq_mul_proj (queryKey (γ N)) * ω.1 = W⁻¹ * R.ϱ l σ * W + ω⁻¹.1 * ((W - ω.1) * W⁻¹ * R.ϱ l σ * W - (R.ϱ l σ * (W - ω.1) +
-        (R.ϱ l σ - proj_mul_centralizer_eq_mul_proj (queryKey (γ N))) * ω.1)) by
+      rw [← o, show ω⁻¹.1 * toPadicSquareMatrix (queryKey (γ N)) * ω.1 = W⁻¹ * R.ϱ l σ * W + ω⁻¹.1 * ((W - ω.1) * W⁻¹ * R.ϱ l σ * W - (R.ϱ l σ * (W - ω.1) +
+        (R.ϱ l σ - toPadicSquareMatrix (queryKey (γ N))) * ω.1)) by
           simp only [sub_mul, mul_sub, mul_add, (mul_inv_and_inv_mul_of_isUnit hDistGeo.1.1).1, ← mul_assoc, Units.inv_mul, one_mul]; abel, mul_add, add_mul]
       exact norm_add_le_of_le4 hDetNe22.2.2.1 (norm_conj_le_of_scaled ⟨hDetNe22.1, hDetNe22.2.1⟩ (((norm_mul_le_of_norm_le_one weight_one.2.1 _).trans (norm_sub_le_of_le_of_le ((hProd5 (norm_and_inv_le_one hDistGeo).1 _).trans ((hProd5 (norm_and_inv_le_one r1).1 _).trans
         ((hProd5 (norm_and_inv_le_one hDistGeo).2 _).trans weight_one.2.2))) (norm_add_le_of_le4 ((norm_mul_le_of_norm_le_one (norm_and_inv_le_one r1).1 _).trans weight_one.2.2) ((hProd5 weight_one.1 _).trans
@@ -160,12 +160,12 @@ theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_gi
       ⟨A₃, by rw [e3, ← mul_assoc, Units.mul_inv_cancel_left]⟩
     rw [← card_powerset, ← Nat.cast_le (α := ℕ∞), ← Set.encard_coe_eq_coe_finsetCard]
     refine le_trans (Set.encard_le_encard fun J m => ?_) ((Set.encard_image_le
-      (fun Λ : Set (SquareMatrix D.n ℚ) => T.filter fun l => ¬ ∀ B ∈ Λ, ‖(u l)⁻¹.1 * proj_mul_centralizer_eq_mul_proj B‖ ≤ 1) _).trans this)
+      (fun Λ : Set (SquareMatrix D.n ℚ) => T.filter fun l => ¬ ∀ B ∈ Λ, ‖(u l)⁻¹.1 * toPadicSquareMatrix B‖ ≤ 1) _).trans this)
     obtain ⟨s, s1, s2⟩ := hProd J (mem_powerset.1 m)
     obtain ⟨mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places, d, hFrame7, hBoundSpec6⟩ := (hS s).1 s1
     have hProdEq : s.1 * queryKey (w (N ^ 2))⁻¹.1 * (ω * g).1 = (s * g).1 := congrArg Units.val (show s * (std_properties (w (N ^ 2)))⁻¹ * (ω * g) = s * g by
       rw [← o, mul_assoc, inv_mul_cancel_left])
-    have hConjEq : ∀ l, (u l)⁻¹.1 * proj_mul_centralizer_eq_mul_proj (s * g).1 = ((u l)⁻¹ * shiftedCoordEval l s * u l * ((u l)⁻¹ * shiftedCoordEval l g)).1 := fun l =>
+    have hConjEq : ∀ l, (u l)⁻¹.1 * toPadicSquareMatrix (s * g).1 = ((u l)⁻¹ * shiftedCoordEval l s * u l * ((u l)⁻¹ * shiftedCoordEval l g)).1 := fun l =>
       congrArg Units.val (show (u l)⁻¹ * shiftedCoordEval l (s * g) = _ by simp [mul_assoc])
     refine ⟨_, ⟨s.1, d, mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places, hFrame7, hBoundSpec6, rfl⟩, Finset.ext fun l => mem_filter.trans ⟨fun a => by_contra fun b => a.2 ?_, fun a =>
       ⟨mem_powerset.1 m a, fun b => (s2 l (mem_powerset.1 m a)).2 a (norm_left_le_of_mul ((g2 l).1 (mem_powerset.1 m a)) (hConjEq l ▸ b _
@@ -174,7 +174,7 @@ theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_gi
     obtain n0 | n0 := D.n.eq_zero_or_pos
     · exact (matrix_norm_le_iff zero_le_one).2 fun i => (n0 ▸ i).elim0
     have := (hProd5 (norm_intMatrix_le_one A) _).trans (levelStepCount.1 (mul_mem ((s2 l a.1).1 b) ((g2 l).1 a.1))).1
-    rwa [← hConjEq, mul_assoc, show proj_mul_centralizer_eq_mul_proj _ * proj_mul_centralizer_eq_mul_proj _ = _ from (map_mul (criterion_of_coordinate_denominators ℚ_[l]) _ _).symm, ← hProdEq, ← e, Nat.cast_smul_eq_nsmul, map_nsmul, mul_smul_comm,
+    rwa [← hConjEq, mul_assoc, show toPadicSquareMatrix _ * toPadicSquareMatrix _ = _ from (map_mul (ratMatrixCastHom ℚ_[l]) _ _).symm, ← hProdEq, ← e, Nat.cast_smul_eq_nsmul, map_nsmul, mul_smul_comm,
       ← Nat.cast_smul_eq_nsmul ℚ_[l], norm_smul, hTwoLeShift.norm_natCast_eq_one_of_not_dvd4 (l.2.coprime_iff_not_dvd.1
         (c.of_dvd_right ((dvd_pow_self _ n0.ne').trans (hPowDvd l a.1))).symm), one_mul] at this
   have fin : 𝔅.Finite := by_contra fun i => let ⟨T, a, b⟩ := Set.Infinite.exists_subset_card_eq i E
@@ -197,7 +197,7 @@ end PureShimura2.EffectiveLieBound.IsCheapDecodable
 namespace PureShimura2.EffectiveLieBound.hTwoLeShift
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
@@ -295,7 +295,7 @@ end PureShimura2.EffectiveLieBound.hTwoLeShift
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
 open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
@@ -340,12 +340,12 @@ theorem coreStatement_of_inputs {S : Scheme2} (lv : F.CanonicalHeights2) (minLie
       (cp 3 hStep16.ne).mul_left ((cp l lp).pow_left j)⟩) hCommute
     have hm := isHom_intMatrixToReal u.κ kw.1.2
     have un : IsUnit (W.map u.κ) := kw.1.1.map u.κ.mapMatrix
-    have n0 : ∀ {V}, left_combined_of_linear_input D.L (D.partner y) ≤ left_combined_of_linear_input D.L V → u.κ ∘ A ∈ left_combined_of_linear_input D.L (degreeBlock V) := fun h => mem_normalizer_complexify_iff.2 (Submodule.span_mono (Set.image_mono h)
+    have n0 : ∀ {V}, lieNormalizer D.L (D.partner y) ≤ lieNormalizer D.L V → u.κ ∘ A ∈ lieNormalizer D.L (degreeBlock V) := fun h => mem_normalizer_complexify_iff.2 (Submodule.span_mono (Set.image_mono h)
       (mem_normalizer_complexify_iff.1 (mem_normalizer_iff4.2 (ad_map_ringHom u.κ A ▸ mulVec_mem_of_mem_adjoin2 (restrictedStabilizer (matchesActivity_rho R mk) (hOrbitCard4 D _ y γ _ mk (admissible_minimal_subspace htU.1.1)) u.κ) (map_mem_adjoin u.κ (hLog2.2 A a1).1)))))
     have b1 : ∀ a ∈ degreeBlock U, ad D'.L ℂ (u.κ ∘ A') *ᵥ hMem8 β *ᵥ a = hMem8 β *ᵥ ad D.L ℂ (u.κ ∘ A) *ᵥ a :=
       (span_le_of_real_mem (S := ((ad D'.L ℂ _).mulVecLin ∘ₗ (hMem8 β).mulVecLin).eqLocus ((hMem8 β).mulVecLin ∘ₗ (ad D.L ℂ _).mulVecLin))).2 fun a h => by
-        have := congrArg (u.κ ∘ ·) (a3 (mul_le_shifted_ack_pow β) (indexMap2 a) fun j => (congrArg (_ *ᵥ ·) (hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).symm.trans (H l j a h))
-        simp only [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, ad_map_ringHom, embed_comp_ratVec, show (mul_le_shifted_ack_pow β).map u.κ = hMem8 β from Matrix.ext fun _ _ => map_ratCast u.κ _] at this
+        have := congrArg (u.κ ∘ ·) (a3 (toPadicMatrix β) (indexMap2 a) fun j => (congrArg (_ *ᵥ ·) (hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).symm.trans (H l j a h))
+        simp only [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, ad_map_ringHom, embed_comp_ratVec, show (toPadicMatrix β).map u.κ = hMem8 β from Matrix.ext fun _ _ => map_ratCast u.κ _] at this
         exact this
     have b2 : ∀ z, ad D.L ℂ (u.κ ∘ A) *ᵥ z = 0 → ad D'.L ℂ (u.κ ∘ A') *ᵥ ψ *ᵥ z = 0 := fun z h0 => by
       obtain ⟨a, h, q : e *ᵥ a = e *ᵥ z⟩ := hAeExtra.ge ⟨z, rfl⟩
