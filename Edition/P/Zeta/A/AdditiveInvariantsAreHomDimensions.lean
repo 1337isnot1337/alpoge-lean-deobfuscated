@@ -1,7 +1,61 @@
 /- Reading edition
-Shows that dimension of invariant homomorphisms into a fixed representation is additive,
-and that every additive invariant arises this way from some finite-dimensional
-representation.
+P.M09766 · Why does every additive invariant equal dim Hom_G(−, τ) for some τ?
+
+Let `G : Type` be a finite group (`variable {G : Type} [Group G] [Fintype G]`, source line 18) in
+project-zeros (namespace ZetaTheory.ArtinHolomorphy3, w920300.w842245). With `RepInvariant G`
+(w432428), `isAdditiveRepInvariant` (w588024), and `piRepresentation` (w121098) from P.M64843
+(line 3), this file assembles P.M04028, P.M89108, P.M27406, P.M08450, and P.M93005 (lines 4–8).
+First, `isAdditive_finrank_hom` (w066031, source lines 20–29) shows that for any finite-dimensional
+`(W, τ)` (`W : Type`), `fun V ρ => Module.finrank ℂ (ρ.linHom τ).invariants` satisfies
+`isAdditiveRepInvariant`, unpacking `Nonempty (ρ.Equiv ρ')` to apply
+`finrank_hom_invariants_of_equiv` (w024137, P.M89108, lines 25–27) and using
+`finrank_hom_prod_invariants` (w885496, P.M89108, lines 28–29).
+
+Conversely, `exists_representing_rep` (w159497, source lines 31–77, with `open Classical in` at
+line 31) shows that for every `N : RepInvariant G` with `hN : isAdditiveRepInvariant N`, there
+exists a finite-dimensional complex representation `(W, τ)` (`W : Type`) such that
+  N V ρ = Module.finrank ℂ (ρ.linHom τ).invariants
+for every finite-dimensional `(V, ρ)` (`V : Type`). Because `N` is `ℕ`-valued, multiplicities are
+automatically nonnegative; uniqueness of `(W, τ)` up to isomorphism is not asserted here.
+
+1. Finite covering list and deduplication (lines 37–39). `exists_finite_irreducible_list`
+   (w622504, P.M04028, using `[Fintype G]`) yields `k : ℕ` and finite-dimensional irreducibles
+   `(E j, σ j)` (`j : Fin k`, `E j : Type`) such that every finite-dimensional irreducible is
+   isomorphic to some `σ j` (`hcov`). P.M04028 states no pairwise non-isomorphism condition
+   (it decomposes the regular representation, where a `d`-dimensional irreducible occurs `d` times),
+   so lines 38–39 define `a : Fin k → ℕ` keeping only the first representative of each class:
+   `a j = 0` if `∃ i < j, Nonempty ((σ i).Equiv (σ j))`, and `a j = N (E j) (σ j)` otherwise.
+2. Building `(W, τ)` (lines 40–41). Set `W := ∀ j, Fin (a j) → E j` and
+   `τ := piRepresentation fun j => piRepresentation fun _ : Fin (a j) => σ j`. Finite-dimensionality
+   of `W` is inferred from `Fin k`, `Fin (a j)`, and each `E j` (when `a j = 0`, `Fin 0 → E j` is
+   `0`-dimensional).
+3. Reducing to irreducibles (lines 43–46). `additiveInvariant_eq_of_irreducible_eq` (v585240,
+   P.M93005) applied to `hN` and `isAdditive_finrank_hom τ` reduces to an arbitrary
+   finite-dimensional irreducible `(U, π)` (line 44). Applying `finrank_hom_pi_invariants` (w944115,
+   P.M27406) twice expands the right-hand side to
+     ∑ j : Fin k, a j * Module.finrank ℂ (π.linHom (σ j)).invariants   (line 46).
+4. Isolating the least matching index (lines 47–77). Let
+   `S := {j : Fin k | Nonempty (π.Equiv (σ j))}` (line 48); `hcov` gives `j₁ ∈ S` (lines 47, 49),
+   so `j₀ := S.min'` exists with `f₀ : π.Equiv (σ j₀)` and `j₀ ≤ j` for every `j` with `π ≃ σ j`
+   (lines 50–54). Minimality yields
+   `a j₀ = N (E j₀) (σ j₀)` (lines 55–58, since `i < j₀` with `σ i ≃ σ j₀` implies `π ≃ σ i` via
+   `f₀.trans e.symm`, contradicting `j₀ ≤ i`) and `a j = 0` for every `j ≠ j₀` with `π ≃ σ j`
+   (lines 59–63, since `j₀ < j` and `σ j₀ ≃ σ j` via `f₀.symm.trans f`). Rewriting each summand by
+   `finrank_hom_invariants_irreducible` (w658958, P.M08450, line 67) gives
+   `a j₀ * 1 = N (E j₀) (σ j₀)` for `j = j₀` (lines 68–70), and for `j ≠ j₀` (line 71) either `0`
+   via `ha` and `zero_mul` when `π ≃ σ j` (lines 72–73) or `a j * 0 = 0` otherwise (line 74).
+   Collapsing the sum leaves `N (E j₀) (σ j₀)` (lines 75–76), which equals `N U π` by `hN.1` and
+   `f₀` (line 77).
+
+Small-case check: for `G = 1` with a duplicated list `k = 2`, `σ 0 = σ 1 = trivial ℂ`, and
+`N V ρ = 3 * finrank ℂ V`, we get `a 0 = 3`, `a 1 = 0`, `W ≃ ℂ³ × {0}`, and the sum for
+`π = trivial ℂ` is `3 * 1 + 0 * 1 = 3` (without deduplication it would be `6`). For `N = 0`
+identically, `a j = 0` for all `j` and `W` is `0`-dimensional, giving `0` on every `(V, ρ)`.
+
+Imported only by P.M94670 (HolomorphyFromArtinStatement), which applies `exists_representing_rep`
+to the additive invariant sending each finite-dimensional complex representation `ρ` of
+`L ≃ₐ[K] L` to the vanishing order `(analyticOrderAt f_ρ s₀).toNat` of its chosen entire Artin
+model `f_ρ` at `s₀`.
 -/
 
 module
@@ -63,9 +117,9 @@ theorem exists_representing_rep {N : RepInvariant G} (hN : isAdditiveRepInvarian
     rintro ⟨i, hi, ⟨e⟩⟩
     exact absurd (hMinLeOfEquiv i ⟨f₀.trans e.symm⟩) (not_le.mpr hi)
   have ha : ∀ j, j ≠ j₀ → Nonempty (π.Equiv (σ j)) → a j = 0 := by
-    intro j hIndexLt hn
+    intro j hJNeMin hn
     obtain ⟨f⟩ := hn
-    have hlt : j₀ < j := lt_of_le_of_ne (hMinLeOfEquiv j ⟨f⟩) (Ne.symm hIndexLt)
+    have hlt : j₀ < j := lt_of_le_of_ne (hMinLeOfEquiv j ⟨f⟩) (Ne.symm hJNeMin)
     rw [hADef, if_pos ⟨j₀, hlt, ⟨f₀.symm.trans f⟩⟩]
   have key : ∀ j, a j * Module.finrank ℂ (π.linHom (σ j)).invariants =
       if j = j₀ then N (E j₀) (σ j₀) else 0 := by

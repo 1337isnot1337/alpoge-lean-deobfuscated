@@ -127,6 +127,56 @@ At `P.M02276 192` ([line 198](../Edition/P/Arithmetic/F/FourTermHeightBoundsOver
 
 Applying `w918537` gives $h_1^M(T(X,Y)_j)\le 4\cdot 36d_M+4d_M=148d_M$ for each $j$. For $u_j=s(\sigma(0))^{-1}s(\sigma(j))\in F$, cancel the nonzero scalar $\lambda$ in the algebraic closure. Injectivity then identifies the image of $u_j$ in $M$ with $T(X,Y)_0^{-1}T(X,Y)_j$, so $h_1^M(T(X,Y)_0^{-1}T(X,Y)_j)\le 296d_M$ (using inversion invariance of $h_1^M$). By `w422680` ([`height_invariant_under_embedding`](../Edition/P/Arithmetic/N/NumberFieldHeightAndCurveTransfers.lean#L19), `P.M57434 13`, proving `w583472` of [`P.M03121 27–28`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L32-L33)), $\mathrm{ht}$ is preserved under $F\hookrightarrow M$, so $h_1^F(u_j)\le 296d$. Scaling and permutation invariance of $h$ together with `w019388` give $h(s)=h(u)\le 4\cdot 296d=1184d$ (as arithmetic, $1184\le 84^3=592704$, and $W(S),\,\mathcal A(3,3,d,8),\,\log|\Delta|\ge0$).
 
+### Where the factor $36$ comes from
+
+<!-- passage-translation:start -->
+The [five-case lemma](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L74-L90)
+(`w020287`, P.M02276 68–84) assumes that $X,Y$ are nonzero and satisfy
+the [curve equation](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L21-L23)
+$(X+1)^2(Y+1)^2=2XY$. Write $W=2X/(X+1)^2$ and abbreviate $h_1^M$ to $h$.
+At line 73 the proof gets two bounds from
+[`w438168`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L57-L58).
+
+$$
+\begin{aligned}
+\texttt{a1} &\quad h(Y)\le 3h(X)+8d_M,\\
+\texttt{a2} &\quad h(X)+h(Y)\le 2h(W)+10d_M.
+\end{aligned}
+$$
+
+#### The three factors of $L_w(W)$
+
+Lines 75–77 name $W$ and split the product defining $L_w$ (P.M38354 17).
+In each case [the quadratic estimate](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L29-L33)
+(`w072318`, P.M02276 23) gives
+
+$$
+W^2=aW-b \quad\Longrightarrow\quad h(W)\le h(a)+h(b)+d_M.
+$$
+
+* For $W^2+2=0$, take $a=0$ and $b=2$ (lines 78–79).
+  The rewrite `logHeight₁_zero` evaluates $h(a)$. The estimate
+  $h(2)\le 2d_M$ from line 71 gives $h(W)\le 3d_M$.
+* For $W^2-4W+8=0$, take $a=4$ and $b=8$ (line 80).
+  [The bound for integer constants](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L22-L27)
+  gives $h(W)\le(4+8+1)d_M=13d_M$.
+* For $2W^2-2W+1=0$, divide by two and use $a=1$ and $b=2^{-1}$
+  (lines 81–82). Since $h(1)=0$ and $h(2^{-1})=h(2)$, the bound is $3d_M$.
+
+Substitution in `a2` yields $16d_M$, $36d_M$ and $16d_M$. The second
+factor accounts for the uniform constant.
+
+#### The eighth-power cases
+
+The local lemma `u` at line 70 applies height to $z^8=1$, so
+$8h(z)=h(1)=0$. For $X^8=1$ use `a1` (line 83). For $Y^8=1$ first
+swap the coordinates with `w745372` and apply the first bound of
+`w438168` to $(Y,X)$ (line 84). Both give $h(X)+h(Y)\le 8d_M$.
+
+The sharper bounds explain the table. In Lean each `linarith` call
+proves the common target $h(X)+h(Y)\le 36d_M$ directly.
+<!-- passage-translation:end -->
+
 **Descent and reindexing (`P.M02276 216–225`, [lines 222–231](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L222-L231)).** Otherwise $\mathrm{Lw}(W)\ne0$, $X^8\ne1$ and $Y^8\ne1$. Every $t_j=\lambda\,T(X,Y)_j=\iota(s(\sigma(j)))$ lies in $\mathrm{range}\,\iota$.
 
 1. **Descending $W$.** Lemma `w855911` ([`parameter_in_range_or_lw_zero`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L121-L143), `P.M38354 115–137`) notes $X+1\ne0$ and uses the two identities `w176884` ([`P.M38354 84–91`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L90-L97)) and `w204399` ([`P.M38354 93–102`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L99-L108)) to show that both $r=W^4=4t_0t_1/(t_2t_3)$ and $q=2W^3-5W^2+4W=\bigl(r+4-(t_0+t_1)^2/(t_2t_3)\bigr)/4$ (called `c` in Lean) lie in $\mathrm{range}\,\iota$. Then `w204871` ([`recover_parameter_from_powers`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L110-L119), `P.M38354 104–113`) writes

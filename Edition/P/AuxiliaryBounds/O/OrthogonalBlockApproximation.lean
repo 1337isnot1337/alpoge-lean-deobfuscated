@@ -103,19 +103,19 @@ variable (w : Setup2 L)
 theorem exists_orthogonal_approximants {Γ Index11 : Type} [Fintype Γ] [Fintype Index11] (evalMap8 : (SampleDomain → Γ) → w.W.M.F) (hEquivariant4 : Eqv evalMap8)
     (hVanish31 : ∀ X, Uniform2 X → InFixedPolar (evalMap8 X)) {R D ε' δ : ℝ}
     (hy₀ : ∀ X, Uniform2 X → ∃ y₀, w.IsRat y₀ R D ∧ dist y₀ (evalMap8 X) ≤ ε' ∧ norm2 (fixedProj y₀) ≤ δ)
-    {N : ℕ} (hN : 1 ≤ N) (variables : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index11)
-    (hU : Uniform2 fun ω i => (variables i ω, auxVar2 i ω))
-    (I : Fin N → Finset CoordSlot) (hIn : ∀ i, DependsOn (pair2 (variables i) (auxVar2 i)) (I i : Set CoordSlot))
+    {N : ℕ} (hN : 1 ≤ N) (inputVars : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index11)
+    (hU : Uniform2 fun ω i => (inputVars i ω, auxVar2 i ω))
+    (I : Fin N → Finset CoordSlot) (hIn : ∀ i, DependsOn (pair2 (inputVars i) (auxVar2 i)) (I i : Set CoordSlot))
     (hId : Pairwise fun i j => Disjoint (I i) (I j)) :
-    ∃ y : Fin N → w.W.M.F, (∀ i, w.IsRat (y i) R D) ∧ (∀ i, dist (y i) (evalMap8 (variables i)) ≤ ε') ∧
+    ∃ y : Fin N → w.W.M.F, (∀ i, w.IsRat (y i) R D) ∧ (∀ i, dist (y i) (evalMap8 (inputVars i)) ≤ ε') ∧
       (∀ i, norm2 (fixedProj (y i)) ≤ δ) ∧
-      dist (coneSum Finset.univ y) (coneSum Finset.univ fun i => evalMap8 (variables i)) ≤ √N * ε' + N * δ ∧
-      ∀ i j, i ≠ j → ∀ u : w.W.M.F, InFixedPolar u → Invariant2 (pair2 (variables j) (auxVar2 j)) u → pairing2 (y i) u = 0 := by
+      dist (coneSum Finset.univ y) (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ≤ √N * ε' + N * δ ∧
+      ∀ i j, i ≠ j → ∀ u : w.W.M.F, InFixedPolar u → Invariant2 (pair2 (inputVars j) (auxVar2 j)) u → pairing2 (y i) u = 0 := by
   classical
-  obtain ⟨hPairNondegenerate, -⟩ := (nondegenerate_family_iff (E := fun i => pair2 (variables i) (auxVar2 i))).mp hU
-  have hFirstNondegenerate : ∀ i, Uniform2 (variables i) := fun i => (nondegenerate_pair_iff.mp (hPairNondegenerate i)).1
-  have hFirstDependsOn : ∀ i, DependsOn (variables i) (I i : Set CoordSlot) := fun i ω ω' h => congrArg Prod.fst (hIn i h)
-  choose approxPoint4 hRat hSmulDist hApprox25 using fun i => hy₀ (variables i) (hFirstNondegenerate i)
+  obtain ⟨hPairNondegenerate, -⟩ := (nondegenerate_family_iff (E := fun i => pair2 (inputVars i) (auxVar2 i))).mp hU
+  have hFirstNondegenerate : ∀ i, Uniform2 (inputVars i) := fun i => (nondegenerate_pair_iff.mp (hPairNondegenerate i)).1
+  have hFirstDependsOn : ∀ i, DependsOn (inputVars i) (I i : Set CoordSlot) := fun i ω ω' h => congrArg Prod.fst (hIn i h)
+  choose approxPoint4 hRat hSmulDist hApprox25 using fun i => hy₀ (inputVars i) (hFirstNondegenerate i)
   choose K hK using fun i => OrthogonalBlocks.exists_support_of_finiteBasic w.toExt (hRat i).fin
   obtain ⟨g, J, hGStep, hJDisjoint⟩ := exists_disjoint_involutive_swaps Finset.univ (fun i => K i \ I i) (Finset.univ.biUnion I)
   have hISubsetBiUnion : ∀ i, I i ⊆ Finset.univ.biUnion I := fun i => Finset.subset_biUnion_of_mem I (Finset.mem_univ i)
@@ -124,20 +124,20 @@ theorem exists_orthogonal_approximants {Γ Index11 : Type} [Fintype Γ] [Fintype
   have hDisjointI : ∀ i, Disjoint (K i \ I i ∪ J i) (I i) := fun i =>
     Finset.disjoint_union_left.mpr ⟨Finset.sdiff_disjoint, hJI i i⟩
   have hRenaming : ∀ i, Renaming (g i).1 (K i \ I i ∪ J i) := fun i => (hGStep i (Finset.mem_univ i)).1.renaming.1
-  have hRenamingFixesFirst : ∀ i, rename2 (g i) (variables i) = variables i := fun i => Renaming.rename_eq_of_disjoint (hRenaming i) (hDisjointI i) (hFirstDependsOn i)
-  have hBg : ∀ i, g i • evalMap8 (variables i) = evalMap8 (variables i) := fun i => by rw [hEquivariant4 (g i) (variables i) (hFirstNondegenerate i), hRenamingFixesFirst i]
+  have hRenamingFixesFirst : ∀ i, rename2 (g i) (inputVars i) = inputVars i := fun i => Renaming.rename_eq_of_disjoint (hRenaming i) (hDisjointI i) (hFirstDependsOn i)
+  have hBg : ∀ i, g i • evalMap8 (inputVars i) = evalMap8 (inputVars i) := fun i => by rw [hEquivariant4 (g i) (inputVars i) (hFirstNondegenerate i), hRenamingFixesFirst i]
   have hyL : ∀ i, SupportedOn (I i ∪ J i) (g i • approxPoint4 i) := fun i =>
     SupportedOn.swap_action ((hK i).mono (by rw [Finset.union_sdiff_self_eq_union]; exact Finset.subset_union_right))
       (hGStep i (Finset.mem_univ i)).1 (hDisjointI i).symm
-  have hUnionProperty : ∀ i, SupportedOn (I i ∪ J i) (evalMap8 (variables i)) := fun i =>
+  have hUnionProperty : ∀ i, SupportedOn (I i ∪ J i) (evalMap8 (inputVars i)) := fun i =>
     (hEquivariant4.perm_apply_eq_of_fixes_torsion (hFirstNondegenerate i)).supported_on_of_depends_on ((hFirstDependsOn i).mono (by exact_mod_cast Finset.subset_union_left))
   have hUnionsPairwiseDisjoint : Pairwise fun i j => Disjoint (I i ∪ J i) (I j ∪ J j) := fun i j hij =>
     Finset.disjoint_union_left.mpr ⟨Finset.disjoint_union_right.mpr ⟨hId hij, (hJI j i).symm⟩,
       Finset.disjoint_union_right.mpr ⟨hJI i j, hJDisjoint i (Finset.mem_univ i) j (Finset.mem_univ j) hij⟩⟩
-  have hSmulDistLe : ∀ i, dist (g i • approxPoint4 i) (evalMap8 (variables i)) ≤ ε' := fun i => by
+  have hSmulDistLe : ∀ i, dist (g i • approxPoint4 i) (evalMap8 (inputVars i)) ≤ ε' := fun i => by
     rw [← hBg i, _root_.dist_smul]; exact hSmulDist i
   have hyp : ∀ i, fixedProj (g i • approxPoint4 i) = fixedProj (approxPoint4 i) := fun i => (fixed_proj_invariant_and_fixed (g i) (approxPoint4 i)).1
-  have hB0 : ∀ i, InFixedPolar (evalMap8 (variables i)) := fun i => hVanish31 _ (hFirstNondegenerate i)
+  have hB0 : ∀ i, InFixedPolar (evalMap8 (inputVars i)) := fun i => hVanish31 _ (hFirstNondegenerate i)
   have hListSumEqFinsetSum : ∀ f : Fin N → ℝ, ((Finset.univ.toList).map f).sum = ∑ i, f i := fun f => Finset.sum_map_toList _ _
   refine ⟨fun i => g i • approxPoint4 i, fun i => Setup2.IsRat.g w (hRat i) (g i), hSmulDistLe, fun i => (hyp i) ▸ hApprox25 i, ?_, ?_⟩
   · have h1 : dist (coneSum Finset.univ fun i => g i • approxPoint4 i) (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) ≤
@@ -149,28 +149,28 @@ theorem exists_orthogonal_approximants {Γ Index11 : Type} [Fintype Γ] [Fintype
       calc ∑ i, dist (g i • approxPoint4 i) (w.normalizedFiltration (g i • approxPoint4 i)) ≤ ∑ _i : Fin N, δ := Finset.sum_le_sum fun i _ => this i
         _ = N * δ := by simp
     have hsq := dist_sq_foldr_disjoint_blocks (h := w.toLocalExpansionData) (fun i => I i ∪ J i) (fun i => w.normalizedFiltration (g i • approxPoint4 i))
-      (fun i => evalMap8 (variables i)) (fun i => (w.polar_part_preserves_support (g i • approxPoint4 i) (I i ∪ J i) (variables i)).1 (hyL i)) hUnionProperty
+      (fun i => evalMap8 (inputVars i)) (fun i => (w.polar_part_preserves_support (g i • approxPoint4 i) (I i ∪ J i) (inputVars i)).1 (hyL i)) hUnionProperty
       (fun i => (w.polar_part_decomposition (g i • approxPoint4 i)).1) hB0 Finset.univ.toList
       ((Finset.nodup_toList _).pairwise_of_forall_ne fun a _ c _ hac => hUnionsPairwiseDisjoint hac)
-    have hrd : ∀ i, dist (w.normalizedFiltration (g i • approxPoint4 i)) (evalMap8 (variables i)) ≤ ε' := fun i => by
-      calc dist (w.normalizedFiltration (g i • approxPoint4 i)) (evalMap8 (variables i)) = dist (w.normalizedFiltration (g i • approxPoint4 i)) (w.normalizedFiltration (evalMap8 (variables i))) := by
+    have hrd : ∀ i, dist (w.normalizedFiltration (g i • approxPoint4 i)) (evalMap8 (inputVars i)) ≤ ε' := fun i => by
+      calc dist (w.normalizedFiltration (g i • approxPoint4 i)) (evalMap8 (inputVars i)) = dist (w.normalizedFiltration (g i • approxPoint4 i)) (w.normalizedFiltration (evalMap8 (inputVars i))) := by
             rw [w.polar_part_eq_self_of_polar _ (hB0 i)]
-        _ ≤ dist (g i • approxPoint4 i) (evalMap8 (variables i)) := w.polar_part_lipschitz _ _
+        _ ≤ dist (g i • approxPoint4 i) (evalMap8 (inputVars i)) := w.polar_part_lipschitz _ _
         _ ≤ ε' := hSmulDistLe i
-    have hs : (Finset.univ.toList.map fun k => dist (w.normalizedFiltration (g k • approxPoint4 k)) (evalMap8 (variables k)) ^ 2).sum ≤ N * ε' ^ 2 := by
+    have hs : (Finset.univ.toList.map fun k => dist (w.normalizedFiltration (g k • approxPoint4 k)) (evalMap8 (inputVars k)) ^ 2).sum ≤ N * ε' ^ 2 := by
       rw [hListSumEqFinsetSum]
-      calc ∑ i, dist (w.normalizedFiltration (g i • approxPoint4 i)) (evalMap8 (variables i)) ^ 2 ≤ ∑ _i : Fin N, ε' ^ 2 :=
+      calc ∑ i, dist (w.normalizedFiltration (g i • approxPoint4 i)) (evalMap8 (inputVars i)) ^ 2 ≤ ∑ _i : Fin N, ε' ^ 2 :=
             Finset.sum_le_sum fun i _ => pow_le_pow_left₀ dist_nonneg (hrd i) 2
         _ = N * ε' ^ 2 := by simp
     have hε : 0 ≤ ε' := le_trans dist_nonneg (hSmulDistLe ⟨0, hN⟩)
-    have hBoxSumDistSqBound : dist (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) (coneSum Finset.univ fun i => evalMap8 (variables i)) ^ 2 ≤
+    have hBoxSumDistSqBound : dist (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ^ 2 ≤
         (√N * ε') ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N)]
-      exact (show dist (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) (coneSum Finset.univ fun i => evalMap8 (variables i)) ^ 2 = _
+      exact (show dist (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ^ 2 = _
         from hsq) ▸ hs
     have h2 := abs_le_of_sq_le_sq' hBoxSumDistSqBound (by positivity) |>.2
     linarith [dist_triangle (coneSum Finset.univ fun i => g i • approxPoint4 i)
-      (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) (coneSum Finset.univ fun i => evalMap8 (variables i))]
+      (coneSum Finset.univ fun i => w.normalizedFiltration (g i • approxPoint4 i)) (coneSum Finset.univ fun i => evalMap8 (inputVars i))]
   · intro i j hij u hu hfix
     have hFixIj : SupportedOn (I j) u := hfix.supported_on_of_depends_on (hIn j)
     have hd : Disjoint (I i ∪ J i) (I j) := (hUnionsPairwiseDisjoint hij).mono_right Finset.subset_union_left

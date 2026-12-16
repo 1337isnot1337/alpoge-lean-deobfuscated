@@ -69,7 +69,7 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
   obtain ⟨C₂, c2⟩ := exists_biadditive_polarization (Q := 1) (Siegel2.GaloisActionOnDomainPoints.posDef_quadratic_lower_bound .one) (realSquareMatrix a₀ * realSquareMatrix a₀)
   obtain ⟨seqWitness, exists_level_separating_family⟩ := exists_level_separating_family n
   obtain ⟨_, _, -, reduction_framework_holds⟩ := reduction_framework_holds D₀ y₀ t₀ chartData2.cut n
-  obtain ⟨admWitness, hAdmissibleIdx⟩ := hAdmissibleIdx (n * n)
+  obtain ⟨admWitness, hAdmissibleIdx⟩ := admissible_of_index (n * n)
   choose height_bound_of_offdiag hct using fun i => GaloisTransferData.ext s₀ (chartData2.cut.inv i).2.2.1
   generalize hK : N + 1 + (seqWitness + 1) * admWitness = K
   refine ⟨K * 20 + (height_bound_of_offdiag 0 + height_bound_of_offdiag 1 + C₁ + n * n * N ^ 2 * C₂ * m₀), q, fun D ι X t s₁ down2 b ex => ?_⟩

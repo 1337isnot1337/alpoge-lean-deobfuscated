@@ -61,7 +61,7 @@ theorem projective_model_descent_holds (adjugateTracePairing : K.complexEquivale
       ring
   replace I := (congrArg (fun Z => vanishingIdeal ℂ Z = Ideal.span {f ∈ vanishingIdeal ℂ Z | productCoeff ((hcLe3 B).affineLineGrading 39) f}) e).mp I
   obtain ⟨-, -, η, a1, -, -, a3, -⟩ := fl _ {z | flagWeightsSatisfy ((hcLe3 B).affineLineGrading 39) z} ((hcLe3 B).exists_model_with_given_periods 39) fun _ h => h
-  have hSpecialized := fun G : MvPolynomial (Fin r) ℂ => hSpecialized (c := (hcLe3 B).affineLineGrading 40) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 60) (o097893 (hcLe3 B) _ 60)
+  have hSpecialized := fun G : MvPolynomial (Fin r) ℂ => exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 40) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 60) (o097893 (hcLe3 B) _ 60)
   refine ⟨η, hSizeBound10 (AlgebraicHeight.alg_bound_mono a1 ((hcLe3 B).up (i := 40) (j := 60))), {H | SizeAtMost2 (A 60 b) H ∧ ∀ x ∈ natSmulCancels {y ∈ D.X | ∀ P ∈ 𝒢, ∀ s : ℂ,
     eval (s • θ y) P = 0} Θ, aeval (fun o => o.elim η x) H = 0}, fun _ h => h.1, Set.ext fun y => and_congr_right fun u =>
       ⟨fun z H m x v => m.2 x ?_, fun z G m s => ?_⟩⟩

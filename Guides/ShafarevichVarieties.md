@@ -89,6 +89,52 @@ $$
 G_{\rm ct}(\sigma)=\sigma^2+4+G_{\rm ht}(\sigma).
 $$
 
+### What Lean counts in the ternary cubic example
+
+<!-- passage-translation:start -->
+The [`box` lemma](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L11-L23)
+(project-01 `P.M72386 6–18`) calls the coefficient set `T` and the
+polynomial set `U`. These are $T_0$ and $T$ above. The map into the
+coefficient box sends $P$ to the table $\beta\mapsto P_\beta$ indexed
+by $\beta:\mathrm{Fin}\,n\to\mathrm{Fin}\,(d+1)$.
+
+For $n=d=3$, compare two entries that must vanish.
+
+* $(2,2,0)$ has a slot in the table, but its total degree is four.
+  This illustrates why many tables in the box cannot represent a cubic.
+* $(4,0,0)$ has no slot. If its coefficient were nonzero, the degree in
+  the first variable would be at least four, contradicting total degree
+  at most three.
+
+The second argument works for every missing slot (lines 13–15).
+Together with equality on the recorded slots (line 12), it proves
+injectivity. Lines 16–18 use this to make the **set of polynomials**
+finite and bound its cardinality by that of the table space.
+
+[The assembly](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L33-L47)
+(`w042367`, `P.M72386 28–42`) chooses both sets at lines 35–36.
+Only then does line 37 introduce $F$ and use its height bound to choose
+$a,g$. The [`hom` lemma](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L28-L30)
+(lines 23–25) gives the required degree bound because each variable
+is replaced by a homogeneous linear form.
+
+For the [exponent comparison](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L24-L27)
+(`v952775`, lines 19–22), put $\sigma=n+d$. Lean enlarges the exponent
+twice, first from $d$ to $\sigma$, then from $n$ to $\sigma$.
+
+$$
+d+1\le(2r)^d\le(2r)^\sigma
+\quad\Longrightarrow\quad
+(d+1)^n\le\big((2r)^\sigma\big)^n\le(2r)^{\sigma^2}.
+$$
+
+The factor $16r^2$ costs at most four more powers of $2r$.
+Lines 38–42 use `Real.exp_nat_mul` to move the table size exponent inside
+the exponential and `pow_add` to combine this estimate with the power
+already in $B$. Line 30 gets computability by adding the primitive
+recursive function $\sigma\mapsto\sigma^2+4$ to $G_{\rm ht}$.
+<!-- passage-translation:end -->
+
 ## B · A homogeneous ideal
 
 Here $N$ counts the variables, $n$ is the projective dimension and $d$ controls the degrees of equations generating the ideal after saturation. The [second entry point](../EntryPoints/project-01/ShafarevichVarietiesB.lean#L94-L122) preserves **one computable function** $G$ for three conclusions. Put

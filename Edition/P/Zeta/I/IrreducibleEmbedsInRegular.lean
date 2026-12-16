@@ -1,6 +1,34 @@
 /- Reading edition
-Proves every irreducible finite-dimensional representation admits a nonzero intertwining
-map into the regular permutation representation of the group.
+P.M23038 · Nonzero intertwiner from an irreducible into the regular representation
+
+project-zeros · `ZetaTheory.ArtinHolomorphy3` (`w920300.w842245`, source line 7).
+Imports `P.M64843` (`P.Zeta.A.ArtinEntireModelsAndRepInvariants`, source line 3).
+
+Single theorem: `exists_nonzero_map_to_regular` (`w414597`, source lines 15–48).
+· Assumes a finite group `{G : Type} [Group G] [Fintype G]` (13), a finite-dimensional complex
+  vector space `{V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]`, a
+  representation `ρ : Representation ℂ G V`, and `hρ : ρ.IsIrreducible` (15).
+  (`[FiniteDimensional ℂ V]` is carried in the signature; the proof applies
+  `Module.Projective.exists_dual_ne_zero ℂ` over the field `ℂ` rather than `finrank`.)
+· Proves `∃ f : Representation.IntertwiningMap ρ (Representation.ofMulAction ℂ G G), f ≠ 0`
+  (16), where `Representation.ofMulAction ℂ G G` is the left regular representation of `G` on
+  `MonoidAlgebra ℂ G`. The statement asserts only `f ≠ 0`, not injectivity.
+
+Proof outline (Frobenius-reciprocity / matrix-coefficient map):
+1. Nonzero vector (18–23): rules out `Subsingleton V` because `hρ` supplies
+   `(⊥ : Subrepresentation ρ) ≠ ⊤` (contradicting `Subrepresentation.toSubmodule_injective` on a
+   subsingleton), giving `v : V` with `v ≠ 0` (`hVNeZero`, `w573381`).
+2. Separating functional (24): `Module.Projective.exists_dual_ne_zero ℂ` picks `φ : V →ₗ[ℂ] ℂ`
+   with `φ v ≠ 0`.
+3. Definition of `F : V →ₗ[ℂ] MonoidAlgebra ℂ G` (25–36): sets `(F w).coeff g = φ (ρ g⁻¹ w)` via
+   `Finsupp.equivFunOnFinite.symm` (using `[Fintype G]`).
+4. Equivariance (37–42): for `h, x : G` and `w : V`, `Representation.coeff_ofMulAction` gives
+   `(ofMulAction h (F w)).coeff x = (F w).coeff (h⁻¹ * x) = φ (ρ (h⁻¹ * x)⁻¹ w) =
+   φ (ρ x⁻¹ (ρ h w)) = (F (ρ h w)).coeff x`, using `mul_inv_rev` and `inv_inv`.
+5. Nonvanishing (43–48): taking the coefficient at `1 : G` of `F v` yields
+   `φ (ρ 1⁻¹ v) = φ v ≠ 0`.
+
+Called by `P.M04028`.
 -/
 
 module

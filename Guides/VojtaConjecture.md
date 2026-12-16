@@ -81,6 +81,32 @@ for every $v\in S$ ([`P.M11458 95–122`](../Edition/P/Arithmetic/E/EffectiveHei
 $\sum_{w\in T}n_w\le2d\log R$. The two normalizations divide by $[F:k]$
 and $[k:\mathbb Q]$, leaving $2\log R=2(\log 2+\sum_{v\in S}n_v)$.
 
+<!-- passage-translation:start -->
+**Why the factor 2 is needed.** If $S$ consists only of infinite places,
+the product of the $p(v)$ is 1. Multiplying by 2 guarantees $R>1$ even in
+that case. The [place definitions](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L19-L30)
+(project-06, `P.M72878 13, 18–24`) keep two quantities separate.
+At infinity $p(v)=1$ and the logarithmic weight $n_v$ (`w370835`) is **zero**.
+
+In [the construction](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L103-L109)
+(`w414965`, `P.M11458 97–103`), Lean defines $p$, proves positivity by cases,
+applies `Finset.prod_pos` and packages $R$ as a positive natural number.
+The [norm calculation](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L110-L122)
+(`P.M11458 104–116`) goes in opposite directions at the two types of place.
+
+* At infinity $R$ is raised to the positive multiplicity of the place, so
+  $\|R\|_v>1$ (106–109).
+* At a finite $v\in S$, the ideal norm $p(v)$ divides $R$ (111).
+  The equivalence at line 114 reduces $\|R\|_v<1$ to ideal membership.
+  The norm belongs to the maximal ideal by `Ideal.absNorm_mem`, so its
+  multiple $R$ belongs too (116).
+
+Finally [`Real.log_mul` and `Real.log_prod`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L123-L128)
+(`P.M11458 117–122`) split off $\log 2$ and turn the product into a sum.
+For each $v$, $\log p(v)=n_v$ by definition at the finite places and by
+$\log 1=0$ at infinity.
+<!-- passage-translation:end -->
+
 **Why the common modulus also gives a lower bound.**
 [`exists_calibration`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L171-L201)
 (`P.M11458 165–195`) obtains `domainK`, `domainD`, `domainA` from

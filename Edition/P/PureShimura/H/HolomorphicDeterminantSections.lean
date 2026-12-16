@@ -71,7 +71,7 @@ theorem transfer_statement (k : ModelDimensionFormula) (sp : ComplexStructureAlg
     exact LinearMap.mem_ker (f := (ad D.L ℝ (frameZeroSet (A k))).mulVecLin).1 (Submodule.span_le.2 (by
       rintro _ ⟨_, ⟨l, rfl⟩, rfl⟩
       exact hAdPairZero k l) hYMemSpan)
-  obtain ⟨m', V, R, hVRSpec, -⟩ := hVRSpec h
+  obtain ⟨m', V, R, hVRSpec, -⟩ := exists_bounded_data h
   obtain ⟨T, hT⟩ := (Set.finite_range fun k => hPolar D y (frameZeroSet (A k))).bddAbove
   obtain ⟨U', hUSpec, hUBound⟩ := exists_commuting_span_bounded_height h hVRSpec hy (T := max (max T 2) (max m' (B + ((q : ℚ) : ℝ)))) (k := 1) (U := Set.range A) ⟨hYMemSpan, by
     rintro _ ⟨k, rfl⟩

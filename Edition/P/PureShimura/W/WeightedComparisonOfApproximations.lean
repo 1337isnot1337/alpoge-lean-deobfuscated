@@ -31,7 +31,7 @@ def PairConsistencyAtLevelEight : Prop := forAllLargePrimesEnv (degree18 := (Pur
   (pIdeal p O).IsMaximal → exponentialTransportMatrix e N a a' κ j x x' Γ → pairConsistencyIndicator e a' j x'
 theorem adjusted_implies_pair_consistency2 (w : boundedFiberWitnesses) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) : PairConsistencyAtLevelEight := PureShimura2.LatticeModel.forAllLargePrimesEnv.up ( forAllLargePrimesEnv_mp nb <| forAllLargePrimesEnv_mp mem_roots_map_of_eval_eq_zero <|
     forAllLargePrimesEnv_of_forall fun D _ p _ e _ h3 _ ⟨E₀, mem_roots_map_of_eval_eq_zero⟩ _ nb M c a m a' m' N κ O _ j x x' Γ pa q h => by
-  have hLocalSpec := hLocalSpec w e.toLoc
+  have hLocalSpec := exists_rat_point_near w e.toLoc
   obtain ⟨B, _, i, y, hBSpec, hISpec, hYSpec, hLift⟩ := quarterMin p _ a'.R (MvPolynomial (Fin e.s.m) e.W) _ fact_prime ⟨a'.eq_one_of_pow_eq_one_of_reduction, a'.torsion_bound_of_projection_inputs⟩ (etale_coordinate_ring_properties a'.intervalProjection2)
     (MvPolynomial.map (Int.castRingHom _)) (IsRegular.of_ne_zero fun z => hLocalSpec.2.1.1.ne_zero (C_eq_zero.1 ((map_natCast C p).trans z)))
   let U : LocalChart4 e := ⟨B, i.comp C, fun l => i (X l), hBSpec, by

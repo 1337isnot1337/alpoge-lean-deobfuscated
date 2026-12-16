@@ -158,11 +158,46 @@ to the coefficient of $\rho$. The total is at most $k\kappa/6-1$.
 Subtracting leaves $\rho\le 8(A+\delta k)\log 2/\kappa+C=\rho_1$.
 Thus the weighted sum is at most $H_0=\log 2+2K_1\rho_1$.
 
-Now fix $c_0$ in a large set. Division by $c_0$ is injective. The small-height
-count allows at most half the set to have ratio height at most $8H_0+1$
-(`P.M23267 108–135`). The large sets therefore contribute at least
-$(8H_0+1)/2$ times their weight, hence at least $H_0+1/8$. This contradicts
-the upper bound (`P.M23267 273–286`).
+<!-- passage-translation:start -->
+### Why the lower bound exceeds $H_0$ by $1/8$
+
+Let $h$ be the [logarithmic height divided by the field degree](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L55)
+(`v818239`, `P.M77800 49`). The [counting lemma](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L103-L140)
+(`half_height_le_mean_ratio_height`, `w850898`, `P.M23267 98–135`)
+takes $H\ge0$ and a nonempty finite set $\Gamma$ of nonzero elements of $K$.
+Suppose every finite set of elements of height at most $H$ has size at most $M$,
+and write $N=|\Gamma|\ge2M$.
+
+Fix $c_0\in\Gamma$. Division by $c_0$ is injective, so applying the count
+to the image of the filtered set leaves at most $M$ choices of $c$ with
+$h(c/c_0)\le H$ (107–115). Each of the remaining terms contributes at
+least $H$. The omitted terms are nonnegative, so (116–130)
+
+$$
+\sum_{c\in\Gamma}h(c/c_0)\ge(N-M)H\ge NH/2.
+$$
+
+Sum over $c_0$ and divide by $N^2>0$ to get a mean of at least $H/2$
+(131–135). In the [application](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L273-L291)
+(`w506289`, `P.M23267 268–286`), take $H=8H_0+1$. The
+[two inputs](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L151-L155)
+play different roles. At line 280, `hM` uses the degree bound on $K$ and
+the height bound on the image. Separately, `w305649` gives $2M\le R_0$,
+and the filter defining the large classes gives $R_0\le N$.
+
+The [configuration](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L119-L121)
+(`P.M77800 113–115`, unpacked at `P.M23267 159`) assigns nonnegative
+weights, with total weight at least $1/4$ on the large classes.
+Multiply each mean by its original weight and sum **without renormalizing**
+(273–283). This gives a lower bound of
+
+$$
+\frac{8H_0+1}{2}\cdot\frac14=H_0+\frac18.
+$$
+
+The same weighted sum is at most $H_0$ (268–272), so `linarith` closes the
+contradiction (284–286).
+<!-- passage-translation:end -->
 
 The parameters connecting the two arguments are $u=T_3(3\cdot10^8(n+1)^2+d)$,
 $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.

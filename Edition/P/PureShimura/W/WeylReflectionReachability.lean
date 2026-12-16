@@ -27,7 +27,7 @@ theorem selectorValue : MinusculeSetsNormalize := fun r A 𝓜 hActive sym l m z
   have h : ExpansionTermIndex A := ⟨sym, hActive.two, hActive.neg, hNSpec.pos, by simpa using l, fun S _ n c =>
     coe_eq_univ.1 (hActive.con S n fun i a j => c i a j (mem_univ j))⟩
   have m768693 : ∀ μ ∈ 𝓜, MultiIndex2 A μ := fun μ a v q => m μ a v (hNSpec.isRoot_of_norm_eq_two q.1)
-  suffices hReduce A 𝓜 by
+  suffices HasRealizationUpToPerm A 𝓜 by
     obtain ⟨e, f, a, t⟩ := this
     refine ⟨e, f, fun μ k => (h.withTensor e).induction_on_congruent (fun x => ⟨0, .z, by rw [mulVec_zero, sub_zero]⟩) (fun x _ i => related_trans2 (reflection_step_related x i))
       (fun x y i p => ?_) ((m768693 μ k).withTensor e) ?_ (a μ k), t⟩
@@ -38,7 +38,7 @@ theorem selectorValue : MinusculeSetsNormalize := fun r A 𝓜 hActive sym l m z
     obtain ⟨_, _, _, _, _, _, t⟩ := t
     exact (t.mu _ ⟨μ, k, rfl⟩).1
   have k : ∀ {n} {X : Matrix (Fin n) (Fin n) ℤ}, Is A X →
-      (∀ {𝓝}, ExpansionTermIndex X → (∀ μ ∈ 𝓝, MultiIndex2 X μ) → (∃ x ∈ 𝓝, x ≠ 0) → hReduce X 𝓝) → hReduce A 𝓜 := fun ⟨e, q⟩ t => by
+      (∀ {𝓝}, ExpansionTermIndex X → (∀ μ ∈ 𝓝, MultiIndex2 X μ) → (∃ x ∈ 𝓝, x ≠ 0) → HasRealizationUpToPerm X 𝓝) → HasRealizationUpToPerm A 𝓜 := fun ⟨e, q⟩ t => by
     obtain rfl := Fin.equiv_iff_eq.1 ⟨e⟩
     subst q
     obtain ⟨x, a, d⟩ := z

@@ -20,7 +20,7 @@ theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherA
   refine ⟨M₀ * M₁, by positivity, fun M hM hd => ?_⟩
   obtain ⟨-, 𝒯, b⟩ := bs M hM (dvd_of_mul_right_dvd hd)
   obtain ⟨c₁, ht⟩ := ht M hM (dvd_of_mul_left_dvd hd)
-  obtain ⟨C', hCBound⟩ := hCBound gram_bounds (theta_standard_rational complex_structure_properties base (dist2 complex_structure_properties)) (ThetaMatrixArithmetic.paired_row_product_of_base_input ThetaMatrixArithmetic.exists_galois_enclosure_with_lifts) g M c 𝒯 b hM
+  obtain ⟨C', hCBound⟩ := zilber_pink_of_orthogonal_to_both gram_bounds (theta_standard_rational complex_structure_properties base (dist2 complex_structure_properties)) (ThetaMatrixArithmetic.paired_row_product_of_base_input ThetaMatrixArithmetic.exists_galois_enclosure_with_lifts) g M c 𝒯 b hM
   have hIntegral : IsIntegral ℚ _ := ((isPrimitiveRoot_level hM).isIntegral (by positivity)).tower_top
   have := adjoin.finiteDimensional hIntegral
   refine ⟨(Module.finrank ℚ ℚ⟮ex (1 / (8 * M ^ 2))⟯ * C' * 3 + ((2 * C + 1 + 1) * (g + g) ^ 4 + κ) + 2) * c₁ +

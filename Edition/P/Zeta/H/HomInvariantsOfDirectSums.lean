@@ -1,7 +1,42 @@
 /- Reading edition
-Identifies intertwiners out of a direct sum with pairs of intertwiners and transports them
-along isomorphisms, giving additivity and isomorphism invariance of invariant homomorphism
-dimensions.
+P.M89108 · Why is dim Hom_G(−, τ) additive in direct sums and invariant under isomorphism?
+
+In project-zeros (namespace ZetaTheory.ArtinHolomorphy3, w920300.w842245), under
+`variable {G : Type} [Group G] [Fintype G]` (source line 14), let `ρ`, `σ`, `τ` be complex
+representations of `G` on `V, W, U : Type` (each with `[AddCommGroup]` and `[Module ℂ]`), with
+`ρ.prod σ` acting on `V × W`. Two linear equivalences need no finite-dimensionality, and two
+`finrank` corollaries add `[FiniteDimensional ℂ]` on `V`, `W`, and `U`.
+
+1. Splitting a direct-sum domain: `prodIntertwiningEquiv` (w055034, source lines 16–35) constructs
+     IntertwiningMap (ρ.prod σ) τ ≃ₗ[ℂ] IntertwiningMap ρ τ × IntertwiningMap σ τ.
+   The forward map (line 20) sends `f` to `(f.comp inl, f.comp inr)`; the inverse (line 23) sends
+   `p` to `p.1.comp fst + p.2.comp snd`. Linearity is at lines 21–22; `left_inv` (lines 24–28)
+   rewrites `f (v.1, 0) + f (0, v.2) = f v` via `← map_add` and `simp`; `right_inv` (lines 29–35)
+   simplifies `p.1 v + p.2 0 = p.1 v` and `p.1 0 + p.2 v = p.2 v`.
+2. Transport in the domain: `intertwiningEquivOfEquiv` (w833376, source lines 37–52) takes
+   `e : ρ.Equiv σ` and builds `IntertwiningMap ρ τ ≃ₗ[ℂ] IntertwiningMap σ τ` by precomposing with
+   `e.symm.toIntertwiningMap` (line 41), with inverse `f ↦ f.comp e.toIntertwiningMap` (line 44).
+   Linearity is at lines 42–43; `left_inv` and `right_inv` (lines 45–52) use `symm_apply_apply` and
+   `apply_symm_apply`. (Contrast P.M08450, which post-composes in the codomain.)
+3. Additivity of dimension: `finrank_hom_prod_invariants` (w885496, source lines 54–63) proves
+     finrank ℂ ((ρ.prod σ).linHom τ).invariants
+       = finrank ℂ (ρ.linHom τ).invariants + finrank ℂ (σ.linHom τ).invariants
+   by converting all three invariant spaces via `invariantsEquivIntertwiningMap` (lines 60–62),
+   applying `(prodIntertwiningEquiv ρ σ τ).finrank_eq` (line 62), and closing with
+   `Module.finrank_prod` (line 63).
+4. Invariance of dimension: `finrank_hom_invariants_of_equiv` (w024137, source lines 65–71) proves
+   `finrank ℂ (ρ.linHom τ).invariants = finrank ℂ (σ.linHom τ).invariants` given `e : ρ.Equiv σ`,
+   combining `invariantsEquivIntertwiningMap` (lines 70–71) with `intertwiningEquivOfEquiv`
+   (line 71).
+
+Small-case check and boundaries: for `G = 1` with `dim V = 1`, `dim W = 2`, `dim U = 2`, the
+identity gives `6 = 2 + 4`; if `V = 0`, it gives `4 = 0 + 4`; if `U = 0`, `0 = 0 + 0`. Dropping
+`FiniteDimensional` breaks step 3 because `Module.finrank` returns `0` on infinite-dimensional
+spaces (for `G = 1`, `V = ℕ →₀ ℂ`, `W = U = ℂ`, `0 ≠ 0 + 1`). Note `w024137` takes an explicit
+`e : ρ.Equiv σ`, whereas `isAdditiveRepInvariant` (P.M64843) takes `Nonempty (ρ.Equiv σ)`.
+
+Imported only by P.M09766 (AdditiveInvariantsAreHomDimensions), which combines both `finrank`
+theorems to prove `isAdditive_finrank_hom`.
 -/
 
 module

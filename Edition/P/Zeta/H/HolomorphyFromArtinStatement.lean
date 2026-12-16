@@ -1,6 +1,56 @@
 /- Reading edition
-Derives the target holomorphy property from the global Artin statement, apparently by
-treating analytic order at a point as an additive invariant of representations.
+P.M94670 · How does artinMeromorphyStatement yield a representation realizing zeta vanishing orders?
+
+In namespace ZetaTheory.ArtinHolomorphy3 (w920300.w842245, project-zeros),
+holomorphy_of_artinStatement (w425514, source lines 21–62) proves
+  artinMeromorphyStatement → dedekindZeroOrderRealization
+(w165825 from P.M58662; w507275 from P.M66740). Despite the module and theorem names, the
+conclusion is dedekindZeroOrderRealization, not artinHolomorphyStatement. Fix a Galois extension
+of number fields K, L : Type and s₀ : ℂ; the hypothesis s₀ ≠ 1 in dedekindZeroOrderRealization
+is discarded immediately with _ (source line 22), so the proof works verbatim at s₀ = 1.
+
+1. Define an ℕ-valued order invariant (source lines 24–33). Set N : RepInvariant (L ≃ₐ[K] L)
+   (w432428) by N V ρ := (analyticOrderAt (Classical.choose
+   (exists_entireModel_of_statement h ρ)) s₀).toNat (w512227, from P.M20033). Prove hN
+   (lines 26–33): for any entire model f of (representationTrace ρ, Module.finrank ℂ
+   ρ.invariants) (w064071, w682963), f equals the chosen witness by entireModel_unique (w685783,
+   P.M59052) and analyticOrderAt f s₀ ≠ ⊤ by analyticOrder_ne_top_of_ne_zero (v796581, P.M59052),
+   so analyticOrderAt f s₀ = (N V ρ : ℕ∞).
+2. Verify additivity (hProp : isAdditiveRepInvariant N, w081924, w588024, source lines 34–56).
+   - Equivalence invariance (lines 36–44): for e : ρ.Equiv ρ', trace_and_finrank_of_equiv
+     (w020089, P.M71743) equates traces and invariant dimensions, so the chosen entire model for
+     ρ is also an entire model for ρ', giving N V ρ = N V' ρ' via hN.
+   - Product additivity (lines 45–56): for ρ and σ, trace_and_finrank_prod (w739834, P.M71743)
+     and entireModel_mul (w268272, P.M00764) make the pointwise product of their chosen models an
+     entire model for ρ.prod σ; hN and analyticOrderAt_mul give
+     N (V × W) (ρ.prod σ) = N V ρ + N W σ (dropping from ℕ∞ to ℕ by exact_mod_cast).
+3. Represent N as a Hom-invariant dimension (source line 57). Apply exists_representing_rep
+   (w159497, from P.M09766) to hProp to obtain a finite-dimensional complex representation (W, τ)
+   of L ≃ₐ[K] L (depending on K, L, and s₀) with N V ρ = Module.finrank ℂ (ρ.linHom τ).invariants
+   for every finite-dimensional ρ on V : Type.
+4. Discharge both clauses of dedekindZeroOrderRealization (source lines 58–62).
+   - Artin L-functions (lines 59–60): given ρ, valid local factors P, and entire f satisfying the
+     Euler-product hypothesis hfEulerProd (w728137), entireModel_of_euler_product (w998290,
+     P.M53651) produces an entire model, and hN with hτ match analyticOrderAt f s₀ to
+     Module.finrank ℂ (ρ.linHom τ).invariants.
+   - Dedekind zeta functions (lines 61–62): given M : IntermediateField K L and entire Z
+     (hZEntire, w512847) agreeing with (s - 1) * dedekindZeta M s for 1 < s.re (hZEqDedekind,
+     w146146), dedekindZeta_entire_model (w262361, P.M47490) gives an entire model for the coset
+     representation on (L ≃ₐ[K] L) ⧸ M.fixingSubgroup, and hN, hτ, and
+     finrank_invariants_permutation_hom_eq (w460524, P.M61199) match analyticOrderAt Z s₀ to
+     Module.finrank ℂ (Representation.invariants (τ.comp M.fixingSubgroup.subtype)).
+
+The hypothesis artinMeromorphyStatement is used solely via exists_entireModel_of_statement h (in
+steps 1–2) so every finite-dimensional ρ of L ≃ₐ[K] L gets an entire model (making N ℕ-valued).
+
+Small cases. For K = L = ℚ and s₀ = 2, every entire model is exp(...) * (2 - 1) ^ m ≠ 0 at 2, so
+N V ρ = 0 for all ρ, matching W = 0. For any K, L, s₀ and V = 0, the unique entire model is
+f = 1, giving N 0 ρ = 0 = Module.finrank ℂ (ρ.linHom τ).invariants.
+
+This module sits outside all 56 entry trees: Statements.ArtinHolomorphyProved uses
+P.Zeta.C.ClosedArtinHolomorphy (P.M13623), while P.M94670 is imported directly only by P.M35230
+(P.Zeta.Z.ZetaOrdersAsInvariantDimensions, which supplies h from P.M13623) and transitively by
+P.M58431 (P.Analytic.F.FiveModuleImportCollection).
 -/
 
 module
@@ -61,10 +111,10 @@ theorem holomorphy_of_artinStatement (h : artinMeromorphyStatement) : dedekindZe
       exact_mod_cast h4.symm
   obtain ⟨W, _, _, _, τ, hτ⟩ := exists_representing_rep hProp
   refine ⟨W, inferInstance, inferInstance, inferInstance, τ, ?_, ?_⟩
-  · intro V _ _ _ ρ P hP f hf hFixes2
-    rw [hN V ρ f (entireModel_of_euler_product ρ P hP f hf hFixes2), hτ]
-  · intro M Z hMem hFixes
-    rw [hN _ _ Z (dedekindZeta_entire_model M Z hMem hFixes), hτ, finrank_invariants_permutation_hom_eq]
+  · intro V _ _ _ ρ P hP f hf hfEulerProd
+    rw [hN V ρ f (entireModel_of_euler_product ρ P hP f hf hfEulerProd), hτ]
+  · intro M Z hZEntire hZEqDedekind
+    rw [hN _ _ Z (dedekindZeta_entire_model M Z hZEntire hZEqDedekind), hτ, finrank_invariants_permutation_hom_eq]
 
 end
 

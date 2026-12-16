@@ -1,6 +1,37 @@
 /- Reading edition
-Shows that a nonzero reducible finite-dimensional complex representation is isomorphic to
-a direct sum of two representations of strictly smaller dimension.
+P.M83032 · Splitting a reducible finite-dimensional complex representation
+
+project-zeros · `ZetaTheory.ArtinHolomorphy3` (`w920300.w842245`, source line 11).
+Imports `P.M64843` (`P.Zeta.A.ArtinEntireModelsAndRepInvariants`, line 3) together with Mathlib's
+Maschke and semisimplicity modules (lines 4–5).
+
+Single theorem: `exists_proper_decomposition_of_not_irreducible` (`w991132`, source lines 19–61).
+· Assumes a finite group `{G : Type} [Group G] [Fintype G]` (17), a finite-dimensional nontrivial
+  complex vector space `{V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+  [Nontrivial V]`, a representation `ρ : Representation ℂ G V`, and `hρ : ¬ ρ.IsIrreducible`
+  (19–20).
+· Proves there exist finite-dimensional complex representations `ρ₁` on `V₁ : Type` and `ρ₂` on
+  `V₂ : Type` satisfying `Module.finrank ℂ V₁ < Module.finrank ℂ V`,
+  `Module.finrank ℂ V₂ < Module.finrank ℂ V`, and `Nonempty (ρ.Equiv (ρ₁.prod ρ₂))` (21–25).
+  (The statement does not explicitly record `[Nontrivial V₁]` or `[Nontrivial V₂]`, only the two
+  strict `finrank` inequalities.)
+· Edge case: `[Nontrivial V]` is essential because a zero-dimensional space satisfies
+  `¬ ρ.IsIrreducible` (since `⊥ = ⊤`) while having no representation of strictly smaller `finrank`
+  in `ℕ`; `P.M94837` handles `[Subsingleton V]` separately.
+
+Proof outline:
+1. Invertible group order (27): `Nat.card_pos` on finite `G` gives `NeZero (Nat.card G : ℂ)`,
+   activating Mathlib's Maschke `IsComplemented` instance on `Subrepresentation ρ`.
+2. Proper nontrivial subrepresentation (28–38): `[Nontrivial V]` gives `(⊥ : Subrepresentation ρ)
+   ≠ ⊤` (28–29), so `hρ` yields `p : Subrepresentation ρ` with `p ≠ ⊥` and `p ≠ ⊤` (`hPNeTop`,
+   `w167635`, 30–38).
+3. `G`-invariant complement (39–48): `exists_isCompl p` supplies `q` (39); `p ≠ ⊥` forces `q ≠ ⊤`
+   (40–42); mapping `hpq.inf_eq_bot` and `hpq.sup_eq_top` through `Subrepresentation.toSubmodule`
+   gives `IsCompl p.toSubmodule q.toSubmodule` (43–48).
+4. Dimension drop and equivalence (49–61): both `p.toSubmodule` and `q.toSubmodule` are unequal to
+   `⊤` (49–50), so `Submodule.finrank_lt` gives both strict inequalities (60).
+   `Submodule.prodEquivOfIsCompl` (51) is proved `G`-equivariant on each summand by `ext x`
+   (52–57), and `.symm` yields `ρ.Equiv (p.toRepresentation.prod q.toRepresentation)` (61).
 -/
 
 module

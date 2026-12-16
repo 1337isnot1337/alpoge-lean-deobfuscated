@@ -1,6 +1,30 @@
 /- Reading edition
-Shows that a nonzero intertwiner from an irreducible representation into a product of
-irreducibles forces it to be isomorphic to one of the factors.
+P.M11892 · Nonzero intertwiner from an irreducible into a product hits an isomorphic factor
+
+project-zeros · `ZetaTheory.ArtinHolomorphy3` (`w920300.w842245`, source line 7).
+Imports `P.M64843` (`P.Zeta.A.ArtinEntireModelsAndRepInvariants`, source line 3).
+
+Single theorem: `exists_isomorphic_factor_of_ne_zero` (`w298805`, source lines 15–40).
+· Assumes `{G : Type} [Group G] [Fintype G]` (13), finite-dimensional complex representations `ρ`
+  on `V : Type` and `σ i` on `E i : Type` indexed by `{ι : Type} [Fintype ι]`, irreducibility
+  hypotheses `hρ : ρ.IsIrreducible` and `hσ : ∀ i, (σ i).IsIrreducible`, and a nonzero intertwiner
+  `f : Representation.IntertwiningMap ρ (piRepresentation σ)` with `hf : f ≠ 0` (15–18).
+  (`[Fintype G]`, `[Fintype ι]` and `[FiniteDimensional ℂ ...]` are declared in the signature; the
+  proof itself uses only coordinate projection and Schur's lemma.)
+· Proves `∃ i, Nonempty (ρ.Equiv (σ i))` (19). Uniqueness of `i` is not asserted; when `ι` is
+  empty, `hf : f ≠ 0` is contradictory.
+
+Proof outline:
+1. Nonzero component (21–29): since `f ≠ 0`, extensionality (`IntertwiningMap.ext`, `LinearMap.ext`,
+   `funext`) yields an index `i : ι` with `LinearMap.proj i ∘ₗ f.toLinearMap ≠ 0`.
+2. Factor intertwiner (30–35): packages `LinearMap.proj i ∘ₗ f.toLinearMap` as
+   `componentMap : Representation.IntertwiningMap ρ (σ i)` (`w379032`), verifying equivariance by
+   evaluating `f.isIntertwining' g` at `i`.
+3. Schur's lemma (36–40): `Representation.IsIrreducible.bijective_or_eq_zero componentMap` splits
+   into bijectivity, yielding `componentMap.ofBijective hb : ρ.Equiv (σ i)` (39), and
+   `componentMap = 0`, contradicting `LinearMap.proj i ∘ₗ f.toLinearMap ≠ 0` (40).
+
+Called by `P.M04028`.
 -/
 
 module

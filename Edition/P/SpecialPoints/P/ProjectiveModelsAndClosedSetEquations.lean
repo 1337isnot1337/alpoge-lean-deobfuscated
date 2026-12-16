@@ -20,7 +20,7 @@ open K (levelPowerOperator IsBoundedDefinable hcLe3 predicate_bound_at_level o09
 theorem projective_model_of_coordinates (lv : PureShimura2.F.CanonicalHeights2) (fr : HasLocalProductExpansion.LocalStructureStatement) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (hOrderAux : HasLocalProductExpansion.AutomorphicClosedSetCriterion) (defectIdeal : K.LatticeIndexBound) (fl : K.boundedPrimitiveElementStatement) (algebraic_height_properties : K.algebraicHeightProperties) : ProjectiveModelOfCoordinates := fun b B => by
   obtain ⟨-, -, ζ, a1, -, -, a3, -⟩ := fl _ {z | flagWeightsSatisfy ((hcLe3 B).affineLineGrading 14) z} ((hcLe3 B).exists_model_with_given_periods 14) fun _ h => h
   refine ⟨ζ, fun D Γ le w ι _ Z r e hK6 l ⟨coordForm, sep, ⟨S, s1, s2⟩, hCoordSpec⟩ reg => ?_⟩
-  have hPolyBound := fun G : MvPolynomial (Fin r) ℂ => hPolyBound (c := (hcLe3 B).affineLineGrading 15) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 20) (o097893 (hcLe3 B) _ 20)
+  have hPolyBound := fun G : MvPolynomial (Fin r) ℂ => exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 15) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 20) (o097893 (hcLe3 B) _ 20)
   have : levelPowerOperator (hcLe3 B) (Fintype.card ι) 0 := ⟨((Fintype.card_congr e).symm.trans (Fintype.card_fin r)).trans_le (le_of_add_le_right l)⟩
   have d' : coeffBound2 ((hcLe3 B).affineLineGrading 5) fun p : Unit × (ι → ℂ) => p.2 ∈ natSmulCancels D.X Z :=
     (((IsBoundedDefinable.of_dist_le2 (s := hcLe3 B) hCoordSpec).comp (Unit × (ι → ℂ)) (·.2) _).up (by decide)).h

@@ -91,6 +91,42 @@ The extra estimate is $H_{\mathrm{naive}}\le H$ (`P.M22568 164–167`). Read `P.
 
 The $d\log1728$ terms cancel. The remaining positive logarithms combine into `logHeight₁ x`, giving the desired comparison after division by $d$.
 
+### Where the multiplicity enters
+
+<!-- passage-translation:start -->
+For a complex embedding $\sigma:F\to\mathbb C$, let $w$ be its infinite
+place. The [grouping lemma](../Edition/P/Consequences/D/DiscriminantAndArchimedeanJHeight.lean#L234-L243)
+(`w247412`, project-01 `P.M73883 229–238`) works for any function
+$f:\mathbb R\to\mathbb R$. All embeddings above $w$ give the same
+value $f(w(y))$ because $|\sigma(y)|=w(y)$. The rewrite
+`Finset.univ.sum_fiberwise` groups these terms. Then
+`InfinitePlace.card_filter_mk_eq` counts how many there are. For instance,
+a nonreal embedding and its conjugate give two copies of $f(w(y))$.
+
+[The bound](../Edition/P/Consequences/D/DiscriminantAndArchimedeanJHeight.lean#L245-L266)
+(`w326737`, `P.M73883 240–261`) uses the lemma **backwards** at line 244.
+It expands the weighted sum for $x=j/1728$ so that both sides can be
+compared at the same embedding. For $t\ge0$ write
+$\log^+t=\log\max(1,t)$. Lines 247–255 give
+
+$$
+\log\max(1,|\sigma(j)|)
+=\log^+(1728|\sigma(x)|)
+\le \log 1728+\log^+|\sigma(x)|.
+$$
+
+The inequality is `Real.posLog_mul`. For $0<|\sigma(x)|<1$ it can be
+strict, since the truncation discards the negative contribution from
+$\log|\sigma(x)|$. Each embedding contributes one copy of the constant.
+Thus `Embeddings.card` at line 259 gives $d\log 1728$.
+
+In [the final comparison](../Edition/P/Consequences/D/DiscriminantAndArchimedeanJHeight.lean#L299-L321)
+(`w472937`, `P.M73883 294–316`), `hfin` contains the weighted finite
+orders of $1728$ on the left. The identity `h1728` makes their sum
+exactly the constant on the right of the archimedean bound. After
+rewriting the height as a sum over places, `linarith` cancels the two.
+<!-- passage-translation:end -->
+
 `P.M05588 19–24, 66–68` and `P.M74488 35–38` supply this comparison to `P.M09662 321–368`. The argument gives
 
 $$

@@ -54,6 +54,48 @@ $$
 
 In `P.M73700 38–62` a putative violation leads to a prime and $d$ maps into Witt vectors, with vanishing on the combined coordinates. The prescribed product of the maps is the norm (`P.M56484 132–138`). The local construction provides a contradictory nonvanishing witness. The explicit powers are obtained at `P.M73700 83–105`. For superelliptic equations $aN\le m+1$ and the coefficient cost contributes one power of the final base (`P.M73700 117–140`). In the smooth case $c\le(15Nd)^6$ pays for both the coefficient and ratio comparisons (`P.M73700 142–171`).
 
+#### From $16\cdot10^7d$ to $2\cdot10^8d$
+
+[`WeightedHeightLinearDegreeExponents`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15) (`v406768`, `P.M92723 8–9`) is the displayed bound above. In [`WeightedParameterHeightBound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L12-L17) (`w371349`, `P.M97649 7–11`) the quantity $\Sigma$ is the sum
+
+$$
+S=\textstyle\sum h(\text{coefficients of }G\in K[U,V][Z])+h(\alpha)+h(\beta)+\sum h(\text{coefficients of }\lambda),
+$$
+
+so the bound reads $T\le M(1+S+L)+B$ with $T=h(t)$, $L=\log D_K$, $M=Y^e$, $B=Y^g$, $e=16\cdot10^7d$ and $g=31\cdot10^{14}d$. Both final statements are obtained from it by one real inequality, [`transfer`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L113-L121) (`P.M73700 107–115`). Its hypotheses are $X\ge2$, $H,L,M\ge0$, $M\le X^e$, $B\le X^g$ and
+
+$$
+S\le X^k(1+H),\qquad T\le M(1+S+L)+B,\qquad h\le X^k(1+H+T).
+$$
+
+It concludes $h\le X^{e'}(1+H+L)+X^{g'}$ whenever $e+2k+2\le e'$ and $g+k\le g'$. Here $H$ is the coefficient sum $A$ of the original equation, $X$ is the final base, $e'=2\cdot10^8d$ and $g'=4\cdot10^{15}d$. The first inequality is the cost of the change of model and the third returns from the transformed solution to the original quantity $h$.
+
+Put $T_0=T-B$ and $h_0=h-X^kB$. Now $T_0\le M(1+S+L)$ and $h_0\le X^k(1+H+T_0)$, so we can apply the version without the additive term, [`EffectiveMordell3.transfer`](../Edition/P/Arithmetic/E/EffectiveMordellHeightTransferPart2.lean#L104-L122) (`P.M34002 99–117`). Put $\Lambda=1+H+L$. Since $X\ge2$, every power of $X$ is at least 1, and
+
+$$
+1+S+L\le2X^k\Lambda,\qquad T_0\le2X^{e+k}\Lambda,\qquad 1+H\le X^{e+k}\Lambda.
+$$
+
+Adding the last two gives $1+H+T_0\le3X^{e+k}\Lambda\le X^{e+k+2}\Lambda$, because $X^2\ge4$. Thus
+
+$$
+h_0\le X^k(1+H+T_0)\le X^{e+2k+2}\Lambda\le X^{e'}\Lambda.
+$$
+
+Finally $X^kB\le X^{g+k}\le X^{g'}$, so adding this term back gives $h=h_0+X^kB\le X^{e'}\Lambda+X^{g'}$. The main exponent pays $k$ twice, once for the coefficient cost and once for the return to $h$, and pays $2$ for the constant $3$. The constant term pays $k$ once.
+
+| | [Superelliptic](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L123-L146) (`P.M73700 117–140`) | [Smooth plane](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L148-L177) (`P.M73700 142–171`) |
+|---|---|---|
+| $X$ | $15(m+1)d$ | $15Nd$ |
+| $Y\le X$, so $M\le X^e$, $B\le X^g$ | $aN\le m+1$, from $m=aN$ or $m+1=aN$ | $a=1$, so $Y=X$ |
+| coefficient cost | $S\le(m+2)(1+A)$ and $m+2\le X$ | $S\le100(N+1)^6(1+A)$ and $100(N+1)^6\le X^6$ |
+| $h$ | $h(t)\le X(1+A+h(t))$, the same $t$ | $h(P_j/P_i)\le100(N+1)^6(1+A+h(t))$ |
+| $k$ | $1$ | $6$ |
+| main exponent | $16\cdot10^7d+4\le2\cdot10^8d$ | $16\cdot10^7d+14\le2\cdot10^8d$ |
+| constant exponent | $31\cdot10^{14}d+1\le4\cdot10^{15}d$ | $31\cdot10^{14}d+6\le4\cdot10^{15}d$ |
+
+The coefficient costs are [`SuperellipticHeightReduction`](../Edition/P/Arithmetic/S/SuperellipticHeightReductionStatements.lean#L13-L19) with $c_S(N,m)=m+2$ and [`SmoothPlaneCurveHeightReduction`](../Edition/P/Arithmetic/S/SuperellipticHeightReductionStatements.lean#L21-L29) with $100(N+1)^6$ (`P.M60174 7–20`). In the smooth case $X\ge15N$ as $d\ge1$, and $N\ge4$ gives $15N\ge10(N+1)$, so $N+1\le X/10$ and $100(N+1)^6\le X^6/10^4$. The other smooth alternative, $h(P_j/P_i)\le100(N+1)^6(1+A)$, needs only $X^6\le X^{2\cdot10^8d}$. The gaps $e'-e=4\cdot10^7d$ and $g'-g=9\cdot10^{14}d$ are at least $4\cdot10^7$ and $9\cdot10^{14}$, far more than the $2k+2\le14$ and $k\le6$ the transfer uses.
+
 ## Project 06 · AllDegrees
 
 The [second entry point](../EntryPoints/project-06/EffectiveMordellSharpB.lean#L27-L38) uses a different dependence on the field. For a bivariate $G\in K[X,Y]$ of total degree at most $\delta$, take $H$ bounding **each** coefficient height and choose an embedding into $\overline{\mathbb Q}$. Define

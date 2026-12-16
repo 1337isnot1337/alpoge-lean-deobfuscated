@@ -70,6 +70,64 @@ bound on $H$ depending on the coefficient norm. See `P.M21204 15–18`,
 `P.M65598 20–22` and `P.M65598 34–37`. The capped estimate itself is
 a substantive input to this reduction.
 
+### Why the same constant works after splitting the sum
+
+<!-- passage-translation:start -->
+The [three prime sums](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L16-L22)
+come from `P.M65598 10–16`. The proof uses the same constant and admissibility
+condition on both sides. It only changes the expression on the right of
+the inequality. Here is how the names in the archive match the formulas.
+
+| Symbol | Source anchor | Formula or abbreviated signature | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w372658` | `P.M65598:10–11` | `def w372658 (r : ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors, ((min r (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l` | the capped prime-factor sum at cap `r` |
+| `w832505` | `P.M65598:13–14` | `def w832505 (S : Finset ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors \ S, (m.natAbs.factorization l : ℝ) * Real.log l` | the guide's `V_S(m)`, primes outside `S` with full multiplicity |
+| `w990363` | `P.M65598:16` | `def w990363 (S : Finset ℕ) : ℝ := ∑ l ∈ S, Real.log l` | the guide's `σ`, sum of `log p` over `S` |
+| `w285561` | `P.M65598:20–22` | `def w285561 (n d) (κ β C) (F) : Prop := ∀ x y, IsCoprime x y → F(x,y) ≠ 0 → C * (1 + log (coeffNorm F)) ≤ log H → (d − κ − 2β) * log H < w372658 (n−1) (F(x,y))` | the capped estimate predicate, before the split |
+| `w235207` | `P.M65598:34–37` | same shape, conclusion `(d − κ − 2β) * log H < w832505 S (F(x,y)) + ((n−1 : ℕ) : ℝ) * w990363 S` | the split estimate predicate, after the split |
+| `w767777` | `P.M96789:8–23` | `theorem w767777 (r) (S) (m) : w372658 r m ≤ w832505 S m + (r : ℝ) * w990363 S` | the splitting inequality |
+
+#### The split in [P.M96789 8–23](../Edition/P/Roth/T/TruncatedCountReduction.lean#L14-L29)
+
+`w767777` is proved by splitting the prime-factor sum at membership in `S`
+(lines 11–12, `Finset.sum_filter_add_sum_filter_not` and
+`Finset.sdiff_eq_filter`). The part outside `S` is bounded termwise by
+`min_le_right` (line 23): the capped multiplicity `min r (factorization l)`
+is at most the full multiplicity, so that part is at most `w832505 S m`. The
+part inside `S` is bounded by `min_le_left` (lines 14–18): each capped
+multiplicity is at most the cap `r`, giving at most
+`∑ l ∈ primeFactors ∩ S, r * log l`, and enlarging the index set to all of
+`S` (nonnegative terms, lines 19–21) gives `r * w990363 S`. Adding the bounds gives
+`w372658 r m ≤ w832505 S m + r * σ`. At cap `r = n−1`, primes in `S` contribute at most `(n−1)σ`. Primes outside
+contribute at most `V_S(m)`.
+
+#### Passing from the capped estimate to the split estimate
+
+[The implication](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L122-L123)
+(`w966372`, `P.M77217 116–117`) is uniform in an admissibility predicate
+`adm` and a constant function `C`. Its [hypothesis and conclusion](../Edition/P/Roth/P/ParametrizedAdmissibilityBounds.lean#L18-L24)
+are `w999191 adm C` and `w001968 adm C` respectively (`P.M35311 12–18`).
+Both take $n\ge 2$, $d\ge 3$, a natural $t$, and $\kappa$ with
+$\mathrm{adm}(n,d,\kappa)$. Both set $\beta=1/(t+1)$.
+
+[The proof](../Edition/P/Roth/T/TruncatedCountReduction.lean#L31-L33)
+(`w755930`, `P.M96789 25–27`) applies the assumed capped bound, then uses
+`.trans_le` with the splitting inequality. This preserves the strict
+inequality without changing the cutoff or the coefficient norm. In
+`P.M21204 15`, `w696871 x y` is the maximum of the absolute values of
+the coordinates. The guide's $H$ is its logarithm.
+
+The split predicate requires every member of $S$ to be prime.
+The splitting lemma itself works for any finite set of natural numbers.
+The underscore after `S` in line 26 discards the primality proof.
+The later Ridout argument uses it, for example to prove nonnegativity
+of the log sum in `P.M29870 127`.
+
+This passage assumes the capped estimate for homogeneous forms squarefree
+over $\mathbb Q$ (`P.M21204 17–18`). It does not derive the estimate or
+the admissibility criterion.
+<!-- passage-translation:end -->
+
 ## Why the degree increases by two
 
 Set $F(X,Y)=\sum_i f_i X^iY^{d-i}$ and $G(X,Y)=XYF(X,Y)$

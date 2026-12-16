@@ -110,7 +110,7 @@ theorem paired_relation_of_split_monodromy (hSum8 : AnalyticUniformization.hLamb
   have bi : ∀ (γ : Γ) j, mappedB (copyIndexMap j) ((X.π γ)⁻¹).1 ((ρ j γ)⁻¹).1 := fun γ j => by
     rw [← map_inv, ← map_inv]; exact hPiMapped γ⁻¹ j
   have hRepMapped : ∀ (γ : Γ) j, mappedB (copyIndexMap j) (repMatrix ℝ (X.π γ)) (repMatrix ℝ (ρ j γ)) := fun γ j => by
-    rw [repMatrix, hProjSplit.2 γ, blockDiag_map Int.cast Int.cast_zero]; exact blockDiag_isBlockRestriction _ j
+    rw [repMatrix, hProjSplit.2 γ, IsKeyConsistent.blockDiag_map Int.cast Int.cast_zero]; exact blockDiag_isBlockRestriction _ j
   have hConjSub : ∀ (γ : Γ) j Z, (conjAction3 ℝ (X.π γ) Z).submatrix (copyIndexMap j) (copyIndexMap j) = conjAction3 ℝ (ρ j γ) (Z.submatrix (copyIndexMap j) (copyIndexMap j)) := fun γ j Z => by
     rw [conjAction3, conjAction3, ← map_inv, ← map_inv, ← (hRepMapped γ j).le_of_restriction (hSpliceInjective j), ← (hRepMapped γ⁻¹ j).r (hSpliceInjective j)]
   have b1 : ∀ j, mappedB (copyIndexMap j) (1 : MatrixFamily (g + g) ℝ) 1 := fun j => (blockDiagAlgHom g ℝ).map_one ▸ blockDiag_isBlockRestriction 1 j

@@ -66,8 +66,8 @@ def proj (k : ℕ) (hk : k < L.n) : (toGridPoint L) →+ ZMod (L.modulus_eq_step
   map_add' _ _ := rfl
 
 theorem proj_surjective (k : ℕ) (hk : k < L.n) : Function.Surjective ((proj L) k hk) := by
-  rintro ⟨x, prefix, f1, z, r⟩
-  refine ⟨(Function.update (fun i : Fin L.n => if h : (i : ℕ) < k then prefix ⟨i, h⟩ else
+  rintro ⟨x, prefixBlock, f1, z, r⟩
+  refine ⟨(Function.update (fun i : Fin L.n => if h : (i : ℕ) < k then prefixBlock ⟨i, h⟩ else
     if h' : k < (i : ℕ) then f1 ⟨i, h'⟩ else 0) ⟨k, hk⟩ x, z, r, 0), ?_⟩
   simp only [proj, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Function.update_self]
   refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
