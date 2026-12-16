@@ -208,17 +208,57 @@ give `H ≥ M + 1 > 2 * (n + 2) * (S + 1) ≥ H`, a contradiction, closed by
 
 The following inputs enter at the indicated lines.
 
-- The supply of `u`: `w939350` at `P.M44300:329–330`, including the transport
-  packages `w942800` and `w573938` and the hypotheses they consume
-  (`w529567`, `hsum`, `w552858`).
 - The dichotomy alternative `w833760` and the selected-coordinate recovery
   `w573381.1`, used at `P.M44300:332–347`.
 - The formal-curve data components `(hf i).1` and `(hf i).2`, used in the
   rewrites at `P.M44300:348–365`.
 - The height data supplied by `w169087` for the evaluated polynomials.
-- The single-row bound `w152924`, called at line 357. Its reading name is
-  `tangent_height_le_of_single_row` at
-  `Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean:113`.
+
+**The supply of the coefficient vector.** The term `w939350` is the
+`SmallTangentRelationExists` hypothesis of the step theorem
+([lines 415–417](../Edition/P/Arithmetic/W/WittSubstitutionFiltrationLemmas.lean#L415-L417)).
+Its statement
+([lines 386–393](../Edition/P/Arithmetic/W/WittSubstitutionFiltrationLemmas.lean#L386-L393))
+takes a field, scale parameters `K k L s r`, a system with parameters
+`c`, extended coordinates `x`, and matrices `V` and `A`. It asks for
+`0 < k`, `k ≤ 2 ^ L`, positive `s` and `r`, `s + r ≤ K`, a size bound
+on the system, the field conditions at `x`, a scale bound with
+`J` on the right, and `∑ l, ht (x l) ≤ K * J`. It returns
+`hasSmallTangentRelation x V (J / k)`
+([lines 360–363](../Edition/P/Arithmetic/W/WittSubstitutionFiltrationLemmas.lean#L360-L363)):
+a nonzero coefficient vector `a` such that the combined row
+`Matrix.vecMul a V` has a correction at every finite place and
+`w (Matrix.vecMul a V l / x l) ≤ Real.exp (J / k)` at every infinite
+place. At this call site `K = S ^ 3`, `k = 2 * (n + 2)`,
+`L = L + 8 * (d + 3)`, `s = 𝓛.s`, and `J = ht x₀`. The hypotheses fed
+in are the scale comparison `w529567`, the height sum `hsum`, and the
+field conditions `w552858`, with the size bound weakened to match.
+The returned vector is `u`. Its finite-place part is `w942800` and
+its infinite-place part is `w573938`, and the exponent is
+`ht x₀ / (2 * (n + 2))`, which is the `X` of the estimate below. The
+proof that supplies this hypothesis sits upstream. The reduction
+that produces it from filtration and stage-chain inputs is
+`SmallParameterEstimate`
+([lines 412–414](../Edition/P/Arithmetic/W/WittSubstitutionFiltrationLemmas.lean#L412-L414)),
+used here at its statement.
+
+**The single-row bound.** The estimate `w152924` is proved in the
+same module as the call site, as `tangent_height_le_of_single_row`
+([lines 113–157](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L113-L157)).
+It takes coordinates `x`, one row `V`, height data for a gap `G`, a
+correction at every finite place, and
+`w (V 0 l / x l) ≤ Real.exp X` at every infinite place, with
+`0 ≤ X`. It returns `G ≤ X + 1`. The proof unpacks the height data
+into local weights `o` and `o'`. At a finite place in the support,
+the correction hypothesis is the case of the determinant bound with
+the identity matrix, so `o w ≤ 0`. At an infinite place, the same
+bound is applied to the one-by-one matrix with entry `(N : F)⁻¹`,
+where `N = ⌈Real.exp X⌉₊`. The row ratios scale by `N⁻¹`, so each
+one is at most `1`, and the bound gives `o' w ≤ Real.log N`. The
+weights then sum to `finrank ℚ F * G ≤ finrank ℚ F * Real.log N`,
+using that the infinite-place multiplicities sum to the degree.
+Cancelling the degree gives `G ≤ Real.log N`. The last step is
+`Real.log N ≤ X + 1`, from `N < Real.exp X + 1` and `2 ≤ Real.exp 1`.
 <!-- passage-translation:end -->
 
 ## Project 02 · two routes from small radical to contradiction
