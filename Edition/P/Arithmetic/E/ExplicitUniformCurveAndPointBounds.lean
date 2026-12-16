@@ -1,7 +1,40 @@
 /- Reading edition
-Uses ack 18 (g + 5) in a model bound for curves with sufficiently many points. A separate
-sixteenfold jump gives a uniform point count and related arithmetic and geometric
-estimates.
+P.M33361 (project-08) · The sixteen-jump point bound and the Ackermann-18 model bound
+
+Notation:
+- `ack` is the Ackermann function.
+- `jump2 G b = G^[G^[99] b] b` is the jump.
+- `G₀ b = ack (4 * b + 21) (b + 5)`, and `G₉ = jump2^[9] G₀ = heightThreshold5` (P.M51103 line 45).
+
+Model bound:
+- `manyPointsModelConstant g = ack 18 (g + 5)` (line 8) is computable (line 16).
+- It is reached from the lifted Vojta bound in five lifts (`iterated_lift_five_ack_eighteen`,
+  line 35, via P.M51103 line 47 with `18 = 4 + (5 + 8) + 1`).
+- `curve_model_height_bound_ack_eighteen` (line 41) then gives `BoundedModelOfManyPoints`.
+
+Point bound:
+- `sixteenJumpPointBound = jump2^[16] G₀` (line 10).
+- `uniform_bound_eq_jump_seven` (line 29) rewrites it as `jump2^[7] G₉`, which is definitional.
+- It is computable (line 32).
+
+`UniformCurveAndPointBounds B` (lines 43–49) packages six conclusions:
+- `degree`: the uniform point count `UniformPointCountBound B`
+- `affineZeroCount`: the uniform count of zeros of affine families
+- `numberFieldThue`: a number-field Thue bound with `B`
+- `line`, `generalPosition`, `lineOrCircleBound`: three geometric bounds at `B 0`
+  (rational-distance structure, general position, line-or-circle exceptions)
+
+`uniform_bounds_of_jump_seven` (lines 51–65) proves all six at `B = jump2^[7] G` from
+`Good G` and the combined height inputs at `G`:
+- `up i k n` provides `IteratedLift k (jump2^[i] G) (jump2^[n] G)` when `k + i ≤ n`.
+- `first n` provides the dense height bound at `jump2^[n] G` for `n ≥ 1`.
+- The pipeline at five lifts gives `hPointAndZeroCounts` at jump 7 and `c₆` at jump 6.
+- One more lift gives `hConjugateSquare` and the remaining bounds.
+
+`uniform_bounds_sixteen_jumps` (line 67) instantiates this at `G = G₉`. Lines 70–80 project
+out the six conclusions. Lines 82–84 restate the integral-basis corollaries of P.M51103:
+`hyperelliptic_genus_formula` and `pole_space_dimension_formula`. Line 86 builds a genus ≥ 2
+model of `y⁴ = x⁴ - c`.
 -/
 
 import P.Arithmetic.E.ExplicitAckermannIntegralBounds
@@ -48,10 +81,10 @@ theorem curve_model_height_bound_ack_eighteen : BoundedModelOfManyPoints manyPoi
 
 structure UniformCurveAndPointBounds (B : ℕ → ℕ) : Prop where
   degree : UniformPointCountBound B
-  importedPlaneHeightTheorem : UniformAffineZeroCountBound B
-  thue_int_family_ack_fourteen : Integral.numberFieldThueBoundWith B
+  affineZeroCount : UniformAffineZeroCountBound B
+  numberFieldThue : Integral.numberFieldThueBoundWith B
   line : ConjugateSquareBounds.RationalDistanceStructureAt (B 0)
-  importedLogarithmicGeneralBound : ConjugateSquareBounds.GeneralPositionBoundAt (B 0)
+  generalPosition : ConjugateSquareBounds.GeneralPositionBoundAt (B 0)
   lineOrCircleBound : HyperellipticHeights.lineOrCircleExceptionBound (B 0)
 
 theorem uniform_bounds_of_jump_seven {G B : ℕ → ℕ} (hB : B = jump2^[7] G) (h : Good G) (all : CombinedArithmeticBounds G) : UniformCurveAndPointBounds B := by
@@ -64,30 +97,30 @@ theorem uniform_bounds_of_jump_seven {G B : ℕ → ℕ} (hB : B = jump2^[7] G) 
   have first : ∀ n, 1 ≤ n → BoundedDegreeDenseHeightBound (jump2^[n] G) := fun n hn =>
     (height_bound_implications_of_lift (by simpa only [Function.iterate_zero_apply] using up 0 1 n hn)).2 frames
   have c₆ := (Curves2.quantitative_bounds_of_pipeline _ _ (up 1 5 6 le_rfl)).2 (first 1 le_rfl)
-  have hUp := (Curves2.quantitative_bounds_of_pipeline _ _ (up 1 5 7 (by norm_num))).2 (first 1 le_rfl)
+  have hPointAndZeroCounts := (Curves2.quantitative_bounds_of_pipeline _ _ (up 1 5 7 (by norm_num))).2 (first 1 le_rfl)
   have f₆ := first 6 (by norm_num)
-  have hF6 := HyperellipticHeights.quantitative_conjugate_square_bounds _ _ (up 6 1 7 le_rfl) f₆ c₆.1 c₆.2
-  exact ⟨hUp.1, hUp.2, (ExplicitAckermannBounds.quantitative_bounds_of_pipeline _ _ (up 6 1 7 le_rfl)).2.2 c₆.2, hF6.1, hF6.2,
+  have hConjugateSquare := HyperellipticHeights.quantitative_conjugate_square_bounds _ _ (up 6 1 7 le_rfl) f₆ c₆.1 c₆.2
+  exact ⟨hPointAndZeroCounts.1, hPointAndZeroCounts.2, (ExplicitAckermannBounds.quantitative_bounds_of_pipeline _ _ (up 6 1 7 le_rfl)).2.2 c₆.2, hConjugateSquare.1, hConjugateSquare.2,
     HyperellipticHeights.sharp_concentration (up 6 (0 + 1) 7 le_rfl).lift f₆ c₆.1 c₆.2⟩
 
-theorem sharp_inequalities_and_all_degrees : UniformCurveAndPointBounds sixteenJumpPointBound :=
+theorem uniform_bounds_sixteen_jumps : UniformCurveAndPointBounds sixteenJumpPointBound :=
   uniform_bounds_of_jump_seven uniform_bound_eq_jump_seven ExplicitAckermannBounds.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold
 
-theorem point_bound_sixteen_jumps : UniformPointCountBound sixteenJumpPointBound := sharp_inequalities_and_all_degrees.degree
+theorem point_bound_sixteen_jumps : UniformPointCountBound sixteenJumpPointBound := uniform_bounds_sixteen_jumps.degree
 
-theorem uniform_affine_zero_count_bound : UniformAffineZeroCountBound sixteenJumpPointBound := sharp_inequalities_and_all_degrees.importedPlaneHeightTheorem
+theorem uniform_affine_zero_count_bound : UniformAffineZeroCountBound sixteenJumpPointBound := uniform_bounds_sixteen_jumps.affineZeroCount
 
-theorem number_field_thue_bound : Integral.numberFieldThueBoundWith sixteenJumpPointBound := sharp_inequalities_and_all_degrees.thue_int_family_ack_fourteen
+theorem number_field_thue_bound : Integral.numberFieldThueBoundWith sixteenJumpPointBound := uniform_bounds_sixteen_jumps.numberFieldThue
 
-theorem line_bound : ConjugateSquareBounds.RationalDistanceStructureAt (sixteenJumpPointBound 0) := sharp_inequalities_and_all_degrees.line
+theorem rational_distance_bound : ConjugateSquareBounds.RationalDistanceStructureAt (sixteenJumpPointBound 0) := uniform_bounds_sixteen_jumps.line
 
-theorem general_position_bound : ConjugateSquareBounds.GeneralPositionBoundAt (sixteenJumpPointBound 0) := sharp_inequalities_and_all_degrees.importedLogarithmicGeneralBound
+theorem general_position_bound : ConjugateSquareBounds.GeneralPositionBoundAt (sixteenJumpPointBound 0) := uniform_bounds_sixteen_jumps.generalPosition
 
-theorem line_or_circle_exception_bound : HyperellipticHeights.lineOrCircleExceptionBound (sixteenJumpPointBound 0) := sharp_inequalities_and_all_degrees.lineOrCircleBound
+theorem line_or_circle_exception_bound : HyperellipticHeights.lineOrCircleExceptionBound (sixteenJumpPointBound 0) := uniform_bounds_sixteen_jumps.lineOrCircleBound
 
-theorem squarefree_model_of_integral_basis : HyperellipticGenusFormula := ExplicitAckermannBounds.integral_basis_corollaries.1
+theorem hyperelliptic_genus_formula : HyperellipticGenusFormula := ExplicitAckermannBounds.integral_basis_corollaries.1
 
-theorem chart_corollary_of_integral_basis : PoleSpaceDimensionFormula := ExplicitAckermannBounds.integral_basis_corollaries.2
+theorem pole_space_dimension_formula : PoleSpaceDimensionFormula := ExplicitAckermannBounds.integral_basis_corollaries.2
 
 theorem exists_fermat_quartic_curve_model (F : Type) [Field F] [CharZero F] {c : F} (hc : c ≠ 0) :
     ∃ (K : Type) (_ : Field K) (_ : Algebra F K) (t y : K), IsCurveFunctionField F K ∧ 2 ≤ genus2 F K ∧
