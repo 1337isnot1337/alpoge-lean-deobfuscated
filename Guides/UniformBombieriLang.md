@@ -5632,6 +5632,505 @@ $$
 
 The criterion now gives independence of the new `some` coordinates and the required lower bound on the minimal-relation degree of the new whole tuple. The universal relation polynomial built from $\operatorname{supp}R$ has distinguished-variable degree at most $e$. Thus it satisfies the degree condition used by the subsequent constancy theorem. No equality of full kernels for the coefficient arrays or of their specialized relation polynomials is needed. Compare the [reading independence and transfer lemmas](../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L97-L182) and the [parameterization assembly](../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L184-L247).
 
+### The valuation-intersection description of the graded section spaces
+
+The graded-section criterion requires the exact valuation description w867926, stated in [P.M61470 57–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L57-L58) and proved by w993186 in [P.M23314 9–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23314.lean#L9-L67).
+Let $K/k$ be finitely generated in characteristic zero, with finite transcendence basis $z$ and dual frame $D$. Equip $M=K(y)$ with the frame $E$ dual to $(y,\iota z)$ ([P.M32657 11–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L11-L14), [P.M61470 39–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L39-L41)).
+Let $R_a$ be the weighted section submodule for $D,\mu$.
+The submodule $W_c=v844034(D,\mu,y,c)$ is the span over $k$ of the monomials $\iota(h)y^a$ with $a\le c$ and $h\in R_a$.
+Here $\iota:K\to M$ is the coefficient embedding.
+The result constructs a family $\mathcal V$ of relative discrete valuation rings and a distinguished relative discrete valuation ring $I$ with uniformizer $y^{-1}$.
+Each ring in $\mathcal V\cup\{I\}$ has the degree-one determinant bound
+$$
+v_O(g)\le v_O(y^{-2})
+\quad\text{if }w588642(E,O,1,g,1).
+$$
+The claimed membership equivalence is
+$$
+f\in W_c\quad\Longleftrightarrow\quad
+(\forall O\in\mathcal V,\ f\in O)
+\ \land\ v_I(f)\le v_I(y)^c .
+$$
+The weight $\mu$ can take the value zero in this theorem.
+The proof handles that case separately in constructing the Gauss valuation at a coefficient-field place.
+The family of rings need not be finite.
+The proof first establishes the weighted Gauss valuation and derivative estimates in P.M06717, then uses them to recover every coefficient of a polynomial.
+
+#### The weighted value of a polynomial
+
+Start with a valuation $V$ on $K$ with values in a linearly ordered commutative group with zero $\Gamma$ and a parameter $t\in\Gamma$.
+In [P.M06717 10–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L10-L23), w902116 defines
+$$
+G_t(p)=\sup_{a\in\operatorname{supp}p} V(p_a)t^a
+$$
+for a polynomial $p=\sum_a p_a T^a$.
+Here the supremum is over the finite support, with empty supremum zero.
+Every coefficient term is bounded by $G_t(p)$.
+For an index in the support this is the finite-supremum inequality.
+For an index outside the support the coefficient is zero, so the term is zero.
+Conversely, a common upper bound on all coefficient terms bounds $G_t(p)$.
+Applying both inequalities to a monomial $cT^a$ gives $G_t(cT^a)=V(c)t^a$.
+The lower bound comes from the coefficient at $a$.
+The upper bound uses the fact that every other coefficient is zero.
+This includes $c=0$ and gives $G_t(0)=0$.
+
+For $t>0$ and $p\ne0$, the lemma top in [P.M06717 24–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L24-L30) proves that $G_t(p)>0$.
+Indeed the leading coefficient is nonzero and its weighted value is positive.
+Among the indices whose terms attain the finite supremum choose the largest index $i$.
+The set of such indices in the support is nonempty by attainment of the finite supremum.
+For any $a>i$ the term at $a$ is strictly below $G_t(p)$.
+If equality held, positivity of the supremum would force $p_a\ne0$.
+Thus $a$ would be another index in the filtered support attaining the maximum, contrary to maximality of $i$.
+This choice of the *largest* maximizing index is what prevents cancellation in a particular coefficient of the product.
+
+For $a+b=n$, the lemma term (lines 31–33) rewrites a term of the convolution as
+$$
+V(p_aq_b)t^n=(V(p_a)t^a)(V(q_b)t^b).
+$$
+The coefficient of $T^n$ in $pq$ is the sum of $p_aq_b$ over the finite antidiagonal $a+b=n$.
+By the valuation inequality for sums and positivity of $t^n$, its weighted value is at most $G_t(p)G_t(q)$.
+The common-upper-bound property then proves $G_t(pq)\le G_t(p)G_t(q)$.
+This direction does not need a maximizing pair of coefficients.
+
+For the reverse inequality in [P.M06717 38–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L38-L59), the zero-polynomial cases are discharged first.
+Choose the largest maximizing indices $i$ for $p$ and $j$ for $q$.
+At degree $i+j$ the pair $(i,j)$ contributes weighted value $G_t(p)G_t(q)>0$.
+Every other pair $(a,b)$ with $a+b=i+j$ has either $a>i$ or $b>j$.
+If $a>i$, the strict bound for the $p$ term combines with the upper bound for the $q$ term and positivity of $G_t(q)$.
+If $a\le i$, then $b>j$ unless $(a,b)=(i,j)$; use the strict bound for the $q$ term and positivity of $G_t(p)$.
+Thus each other summand has strictly smaller weighted value than the selected summand.
+Since $t^{i+j}>0$, the unweighted coefficient terms have the same strict comparison.
+The sum of the other terms has value strictly smaller than that of $p_iq_j$ by the strict finite-sum inequality.
+The valuation of the sum of a larger term and a strictly smaller term equals that of the larger term.
+It follows that the coefficient of $pq$ at $i+j$ has weighted value $G_t(p)G_t(q)$.
+In particular $G_t(pq)$ is at least this value.
+Together the two inequalities give multiplicativity.
+The additive valuation inequality follows coefficientwise from $V(p_a+q_a)\le\max(V(p_a),V(q_a))$.
+The monomial formula at $1$ and the zero formula supply the other valuation axioms.
+This constructs w991681 in lines 34–64, under precisely the positivity assumption on $t$.
+
+#### Extension to the rational-function field and integrality at finite places
+
+The predicate w413139 in [P.M06717 68–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L68-L83) means that every evaluated monomial of a polynomial has valuation at most that of the entire polynomial.
+It is stated for $W:M\to\mathbb Z^{\mathrm m0}$ and the chosen generator $y$.
+Write $\exp(m)$ for the nonzero element of this ordered multiplicative group with zero whose integer logarithm is $m$.
+In particular $\exp(0)=1$ and multiplication adds integer exponents.
+Zero is not $\exp(m)$ for any integer $m$.
+
+When $y$ is transcendental over $K$ and $K(y)=M$, polynomial evaluation at $y$ is injective.
+Use the evaluation homomorphism to make $M$ an algebra over $K[T]$.
+The simple-adjunction characterization expresses every element of $M$ as a quotient of polynomial evaluations.
+This is exactly the fraction-ring structure established by w348245.
+It identifies the polynomial algebra map with evaluation, rather than with a separately chosen isomorphism.
+For a valuation $V$ of $K$ with values in $\mathbb Z^{\mathrm m0}$ and an integer $\tau$, take $t=\exp(\tau)$ in the polynomial construction.
+The nonzero elements of $K[T]$ have positive weighted value by top, so their values are not zero.
+The condition for extending the valuation to the localization at nonzero divisors therefore holds.
+Using the fraction-ring structure gives a valuation $W$ on $M$.
+On polynomial evaluations its value is the weighted supremum.
+In particular
+$$
+W(\iota(c)y^a)=V(c)\exp(\tau)^a .
+$$
+The coefficient upper bound gives w413139 for this $W$.
+This is the extension theorem w290733; the integer $\tau$ can be negative, zero or positive.
+
+A separate integrality statement v185148 in [P.M06717 84–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L84-L91) concerns arbitrary valuations $W$ on $M$ with values in $\mathbb Z^{\mathrm m0}$, not just the constructed Gauss valuations.
+Suppose an element $f$ has value at most one for every such $W$ satisfying the following three conditions:
+some element has value $\exp(-1)$;
+every polynomial evaluation has value at most one;
+and every $x$ with $W(x)\le1$ has an expression $x\,q(y)=p(y)$ with $W(q(y))=1$.
+Then $f$ is a polynomial evaluation.
+To prove this use the same fraction-ring structure over $K[T]$.
+The height-one prime valuation of this Dedekind domain has an element of value $\exp(-1)$ and is at most one on its polynomials.
+Every element in its valuation ring can be multiplied by a denominator from the complement of the prime to lie in $K[T]$.
+That denominator has valuation exactly one.
+Thus the assumed bound on $f$ applies to each height-one prime valuation.
+The Dedekind-domain intersection theorem gives membership of $f$ in the image of $K[T]$.
+This proves the stated conclusion without requiring the test valuations to be listed explicitly.
+
+The normalized-value facts in [P.M06717 93–106](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L93-L106) will allow use of the local differential theorem with these valuations.
+If $W$ takes the value $\exp(-1)$, it is nontrivial and its valuation subring is discrete.
+For every $\gamma<1$ in $\mathbb Z^{\mathrm m0}$ one has $\gamma\le\exp(-1)$.
+For zero this follows from the order bottom.
+For nonzero $\gamma$ write it as $\exp(m)$; the strict inequality gives the integer inequality $m<0$, hence $m\le-1$.
+Conversely a discrete valuation subring $P$ of $K$ has a normalized valuation $v$ into this group.
+The source obtains it from the maximal ideal of the DVR and its height-one-prime valuation.
+It has a uniformizing element with value $\exp(-1)$.
+Its valuation ring is $P$: membership in $P$ gives a value at most one, and the lifting statement for the DVR gives the reverse implication.
+Equivalence of the valuations follows from agreement of their at-most-one conditions.
+This equivalence, rather than a chosen identification of their value groups, is used in the later comparisons.
+
+#### From monomial differential bounds to bounds on arbitrary rational functions
+
+The next lemmas in [P.M06717 109–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L109-L126) fix a derivation $\delta$ of $M/k$ and a valuation $W$ satisfying monomial dominance w413139.
+To prove a property of all nonzero rational functions it is enough to prove it for nonzero polynomial evaluations and to show closure under quotients of nonzero elements.
+Indeed $K(y)=M$ gives such a quotient representation and nonzero quotient implies both numerator and denominator are nonzero.
+This is the reduction v777704.
+The logarithmic derivative quotient identity
+$$
+\frac{\delta(a/b)}{a/b}=\frac{\delta(a)}a-\frac{\delta(b)}b
+$$
+holds for nonzero $a,b$ by Leibniz for division and cancellation of denominators.
+The evaluation formula v751435 writes every polynomial evaluation as the sum of its evaluated monomials over its support.
+
+Assume $W(\delta m)\le W(m)$ for every monomial $m=\iota(c)y^a$.
+For a nonzero polynomial evaluation $p(y)$, apply $\delta$ to its finite support sum.
+The valuation of each differentiated monomial is bounded by its original value, and then by $W(p(y))$ by monomial dominance.
+The valuation sum inequality therefore bounds $W(\delta(p(y)))$ by $W(p(y))$.
+Equivalently the logarithmic derivative has value at most one.
+This latter property is stable under nonzero quotients by the quotient identity and the valuation inequality for subtraction.
+The reduction v777704 extends it to every nonzero rational function.
+Multiplying by its positive valuation gives $W(\delta f)\le W(f)$.
+The zero case is immediate from additivity.
+This proves v925712.
+
+There is a stronger version strict in [P.M06717 127–153](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L127-L153).
+Assume that for every nonzero monomial $m$,
+$$
+W\left(\delta(m)/m+\log W(m)\right)<1.
+$$
+Integer logarithms here are cast into $M$ inside the sum.
+Every such integer has value at most one.
+For a nonzero polynomial evaluation $f$, let $z=\log W(f)$.
+The numerator of its corrected logarithmic derivative is $\delta(f)+zf$.
+For a nonzero monomial $m$ in its expansion, write the corresponding numerator term as
+$$
+\delta(m)+zm
+=(\delta(m)/m+\log W(m))m
+ +(z-\log W(m))m .
+$$
+The first term has value strictly below $W(m)$ by the strict hypothesis and positivity of $W(m)$.
+It is therefore strictly below $W(f)$.
+For the second term there are two cases.
+If $W(m)=W(f)$, their integer logarithms agree and the second term is zero.
+Otherwise monomial dominance gives $W(m)<W(f)$; the integer difference has value at most one, so the second term still has value strictly below $W(f)$.
+The zero monomial contributes zero.
+The strict finite-sum inequality gives a numerator of value strictly below $W(f)$.
+After division this proves the corrected logarithmic bound for a polynomial evaluation.
+For a nonzero quotient, the corrected logarithmic derivatives subtract, using the quotient identity and $\log W(a/b)=\log W(a)-\log W(b)$.
+The two terms have value strictly below one, hence so does their difference.
+Consequently the corrected logarithmic bound holds for all nonzero $f$.
+
+If now $W(f)\le1$, write
+$$
+\delta(f)=\bigl(\delta(f)/f+\log W(f)\bigr)f-(\log W(f))f .
+$$
+The first term has value strictly below one.
+If $W(f)=1$, then $\log W(f)=0$, so the second term is zero.
+If $W(f)<1$, the bound on integer values again makes the second term strictly below one.
+The strict subtraction inequality gives $W(\delta(f))<1$.
+For $f=0$ the same conclusion holds directly.
+This proves that the corrected logarithmic hypothesis on monomials is sufficient to send the valuation ring into its maximal ideal.
+
+#### The determinant test and the distinguished valuation at infinity
+
+The determinant lemma w571971 in [P.M06717 171–180](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L171-L180) uses a matrix $T$ indexed by the derivation frame.
+Suppose $W$ has an element of value $\exp(-1)$ and the image of $k$ has valuation at most one.
+Suppose that every row of $T$ defines a derivation combination preserving the valuation ring, in the sense that
+$$
+W(x)\le1\Longrightarrow W\left(\sum_a T_{ra}E_a(x)\right)\le1 .
+$$
+Let $s\ne0$ with $W(s)\le W(\det T)$.
+Then the valuation subring satisfies w534867 for the factor $s^{-1}$.
+Indeed it is a relative discrete valuation ring by the normalization fact.
+A degree-one local determinant witness for $g$ is a tuple $u$ in that ring with $v(g)\le v(\Delta_E(u))$.
+The entries of the matrix $T(E_a(u_i))$ all lie in the ring by the row assumption.
+Its determinant belongs to the ring by the determinant expansion into sums of signed products.
+This determinant equals $\det T\cdot\Delta_E(u)$.
+Thus $W(s)W(g)\le W(\det T)W(\Delta_E(u))\le1$.
+Divide by $W(s)>0$ and use equivalence of the valuation of the subring with $W$.
+This gives the required inequality $v(g)\le v(s^{-1})$.
+
+The auxiliary determinant identity w838509, [P.M06717 155–159](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L155-L159), factors the determinant of an option-indexed matrix whose none row is zero on the some columns.
+Reindexing by the sum of the original index set and a singleton makes the matrix block triangular.
+Its determinant is the none-none entry times the determinant of the some-some submatrix.
+The source uses this factorization for the non-diagonal matrix at a weighted coefficient place.
+
+For the given two frames the compatibility calculation in [P.M06717 185–198](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L185-L198) is
+$E_{\rm none}(\iota(c))=0$ and $E_{\rm some(b)}(\iota(c))=\iota(D_b c)$.
+It follows by expanding the restriction of $E_r$ in the original dual frame.
+The coefficients in that expansion are its evaluations on the original basis and therefore the prescribed Kronecker symbols.
+Also $E_r(y)$ is one for none and zero for some.
+Polynomial induction using these identities shows that differentiation by each $E_r$ carries polynomial evaluations to polynomial evaluations.
+For the none index the resulting polynomial is exactly the formal derivative.
+If $y$ were algebraic over $K$, evaluating the derivative of its minimal polynomial would therefore give zero.
+Separability in characteristic zero contradicts that equality.
+Thus y is transcendental and in particular nonzero (lines 199–204).
+
+The finite-place result fin in [P.M06717 206–214](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L206-L214) strengthens v185148 for use with the determinant bound.
+It suffices to test integrality at every relative DVR satisfying w534867 for $E,y^{-2}$ and containing the polynomial evaluations.
+For a valuation in v185148, the denominator condition gives $xq(y)=p(y)$ with $W(q(y))=1$ whenever $W(x)\le1$.
+Differentiate this equality by $E_r$.
+The polynomial derivative result supplies polynomial representatives of $E_r(p(y))$ and $E_r(q(y))$.
+Both have valuation at most one by the finite-place hypothesis.
+The equation
+$$
+E_r(x)q(y)=E_r(p(y))-xE_r(q(y))
+$$
+then gives $W(E_r(x))\le1$ after using $W(q(y))=1$.
+Apply w571971 with the identity matrix and $s=y^2$.
+The determinant is one and $W(y^2)\le1$ because $y$ is a polynomial evaluation.
+Thus every test valuation in v185148 has the required differential bound.
+The given integrality assumption implies the condition of that lemma, yielding a polynomial representative of $f$.
+
+For the distinguished valuation $W_\infty$ constructed by v467638 in [P.M06717 215–237](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L215-L237), use the trivial coefficient valuation and the weight $\exp(1)$.
+The Gauss formula gives $W_\infty(\iota(c)y^a)=\exp(a)$ for $c\ne0$.
+It has monomial dominance, $W_\infty(y)=\exp(1)$ and $W_\infty(y^{-1})=\exp(-1)$.
+The original coefficient field has value at most one.
+To obtain the differential bound take the diagonal matrix with none entry $y^2$ and every some entry one.
+Its determinant is $y^2$.
+For each some index $b$, the derivative on a monomial is $\iota(D_b c)y^a$.
+With trivial coefficient valuation, its value is at most that of the original monomial, including when $c=0$.
+The non-strict derivative lemma therefore shows that $E_{\rm some(b)}$ preserves the ring.
+For the none row take $\delta=-yE_{\rm none}$.
+Its logarithmic derivative on a nonzero monomial of degree $a$ is $-a$.
+Since the value of that monomial is $\exp(a)$, the corrected logarithmic derivative is zero.
+The strict derivative lemma gives $W_\infty(\delta f)<1$ whenever $W_\infty(f)\le1$.
+By discreteness this is at most $\exp(-1)$.
+Multiplying by $W_\infty(y)=\exp(1)$ gives $W_\infty(y^2 E_{\rm none}(f))\le1$.
+Hence all rows of the diagonal matrix satisfy the determinant test.
+The resulting differential bound is w534867 for $E,y^{-2}$, as desired.
+The normalized value formula measures polynomial degree, not the weighted degree of a coefficient.
+
+#### Constructing the weighted valuation over an adapted coefficient place
+
+The principal construction v439092 in [P.M06717 239–356](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L239-L356) fixes a valuation subring $P$ of $K$ and an adapted transcendence basis $u$ with distinguished coordinate $u_i$ a uniformizer.
+Choose a dual frame $D'$ for $u$ using w846000.
+The frame comparison gives a nonzero determinant $J_0=\Delta_D(u)$ and the identity
+$$
+\Delta_D(u)\Delta_{D'}(z)=1.
+$$
+This follows by applying the comparison to the original dual coordinates $z$ whose determinant in $D$ is one.
+The adapted-basis theorem supplies a relative DVR, membership of all $u_j$ in $P$, and the determinant estimates for the adapted frame.
+Choose a normalized valuation $v$ equivalent to the valuation of $P$.
+Every uniformizer $\pi$ of $P$ has $v(\pi)=\exp(-1)$:
+the strict inequality gives the upper bound by the normalized-value fact, and maximality among elements of value below one gives the reverse bound using the normalized uniformizing element.
+This applies in particular to $u_i$.
+
+Define $\rho_b=u_i$ at $b=i$ and $\rho_b=1$ otherwise.
+Then $\prod_b\rho_b=u_i$.
+The source proves
+$$
+v(\rho_bD'_b(c))\le v(c)\qquad(c\in K).
+$$
+For this use the first adapted-basis determinant estimate on the tuple obtained by replacing coordinate $b$ of $u$ by $c$.
+The determinant in the dual frame is $D'_b(c)$ by the identity matrix with one replaced column.
+The product of the tuple entries is $c\prod_{j\ne b}u_j$.
+For $b=i$, the adapted estimate and the at-most-one values of the other coordinates give the bound with the extra factor $u_i$.
+For $b\ne i$, the product includes $u_i$; cancel its positive valuation after bounding the remaining factors by one.
+This yields the bound without an extra factor on $D'_b(c)$.
+Equivalence of $v$ and the original valuation transfers these inequalities.
+
+The stronger bound at the distinguished index is proved in lines 265–279.
+For $c\ne0$ set $m=\log v(c)$, an integer which can be negative.
+Then $v(cu_i^m)=1$ by normalization.
+The tuple obtained by replacing coordinate $i$ of $u$ with $cu_i^m$ belongs to $P$.
+Apply the strict part of the adapted-basis estimate to this tuple.
+The replaced-coordinate determinant identity and integer-power Leibniz rule give
+$$
+u_iD'_i(cu_i^m)=(u_iD'_i(c)/c+m)(cu_i^m).
+$$
+The last factor has value one.
+Consequently the strict estimate becomes
+$$
+v(u_iD'_i(c)/c+\log v(c))<1.
+$$
+This proves the precise logarithmic hypothesis needed for the rational-function derivative lemma.
+
+Let $\mu$ be the weight at $P$.
+Choose positive integer $\alpha$ and nonnegative integer $\beta$ as follows:
+if $\mu=0$ use $\alpha=1,\beta=0$;
+if $\mu>0$ use $\alpha=\mu,\beta=1$.
+Write $v(J_0)=\exp(j)$, possible because $J_0\ne0$.
+Set $\tau=\beta-\alpha(j+1)$.
+Use the Gauss extension for the coefficient valuation $v^\alpha$ and the weight $\exp(\tau)$.
+The power map on the value group is order preserving because $\alpha>0$.
+It gives a valuation $W$ with monomial dominance and
+$$
+W(\iota(c)y^a)=v(c)^\alpha\exp(a\tau).
+$$
+For nonzero $c$ with $v(c)=\exp(m)$ this becomes $\exp(\alpha m+a\tau)$.
+The restriction to coefficients is $W(\iota(c))=v(c)^\alpha$, including zero.
+The image of $k$ has value at most one because $P$ is relative over $k$.
+Integers also belong to the valuation ring.
+
+Define $Y=\iota(J_0/u_i)y$.
+The coefficient quotient has value $\exp(j+1)$ under $v$, so $W(Y)=\exp(\beta)$ by the definition of $\tau$.
+For each original index $b$ introduce the derivation on $M$ given by
+$$
+\delta_b=\sum_a\iota(\rho_bD'_b(z_a))E_{\rm some(a)}.
+$$
+It kills $y$ because all the some derivations kill $y$.
+On $\iota(c)$ it agrees with $\iota(\rho_b D'_b(c))$ by expanding $D'_b$ in the original dual frame $D$ and using the compatibility of $E$ with the coefficient embedding.
+The non-strict derivative lemma applied to $y E_{\rm none}$ shows $W(yE_{\rm none}(x))\le W(x)$.
+On monomials this derivation multiplies by the natural degree, whose valuation is at most one.
+The same lemma applied to $\delta_b$ gives $W(\delta_b(x))\le W(x)$.
+On monomials the coefficient inequality is the one proved for $\rho_b D'_b$, raised to the positive power $\alpha$.
+Multiplication by the unchanged $y^a$ factor preserves it.
+
+The derivation for the strict estimate is
+$$
+\Lambda=\alpha\delta_i-\tau y E_{\rm none}.
+$$
+For a nonzero monomial $q=\iota(c)y^a$ the corrected logarithmic derivative is
+$$
+\Lambda(q)/q+\log W(q)
+=\alpha\,\iota(u_iD'_i(c)/c+\log v(c)).
+$$
+Indeed the $-\tau a$ from differentiation cancels the $a\tau$ in the logarithm of $W(q)$.
+The valuation of the right-hand side is at most the $\alpha$th power of the value of the inner coefficient, because the natural scalar $\alpha$ has value at most one.
+It is strictly below one by the distinguished coefficient bound and positivity of $\alpha$.
+Hence $W(\Lambda x)<1$ on the valuation ring.
+
+There is an element of value $\exp(-1)$ in both weight cases.
+For $\mu=0$ use $\iota(u_i)$ since $\alpha=1$.
+For $\mu>0$ use $Y^{-1}$ since $\beta=1$.
+This checks the discrete-valuation hypothesis of the determinant test without assuming that a scaled valuation on the coefficient field alone is normalized.
+
+The matrix $T$ used in lines 323–346 has row none given by the derivation $yE_{\rm none}$.
+Its some rows at $b\ne i$ are the $\delta_b$.
+The row at $i$ is $Y\Lambda$.
+These rows have the required non-strict bounds on the valuation ring.
+For the exceptional row, if $\beta=0$ its multiplier has value one and the strict bound suffices.
+If $\beta=1$, discreteness gives $W(\Lambda x)\le\exp(-1)$ and multiplication by $W(Y)=\exp(1)$ gives the at-most-one bound.
+The none row vanishes in the some columns.
+The block determinant identity therefore gives the none entry $y$ times the determinant of the some block.
+The row factors in that block are $\iota(\rho_b)$ and, at the distinguished row, $Y\alpha$.
+Their product is $Y\alpha\,\iota(u_i)$.
+The remaining block is the embedded matrix $(D'_b(z_a))$.
+Consequently
+$$
+\det T=yY\alpha\,\iota(u_i)\iota(\Delta_{D'}(z))
+=\alpha y^2 .
+$$
+The last identity uses the definition of $Y$ and $J_0\Delta_{D'}(z)=1$.
+The source rewrites $y^2$ as the determinant times the inverse of the nonzero scalar $\alpha$ from $k$.
+This scalar inverse has value at most one, so $W(y^2)\le W(\det T)$.
+Apply w571971 with $s=y^2$.
+It gives the differential bound for $W$ and $y^{-2}$.
+The construction has established the relative DVR and its determinant control as well as the coefficient-weight formula.
+
+#### The exact ceiling-division test on a monomial
+
+The last part of v439092, lines 347–356, proves the equivalence
+$$
+v_P(c\pi^{a-\lceil a/\mu\rceil})
+\le v_P(J_0^a)
+\quad\Longleftrightarrow\quad W(\iota(c)y^a)\le1
+$$
+for every uniformizer $\pi$ of $P$.
+The source's ceiling division by zero is zero, and the natural-number subtraction is the truncated one.
+If $c=0$, both inequalities are immediate.
+For $c\ne0$ write $v(c)=\exp(m)$.
+The comparison on the left, transported to the normalized valuation, is the integer inequality
+$$
+m-(a-\lceil a/\mu\rceil)\le aj.
+$$
+For $\mu=0$ this is $m\le a(j+1)$.
+The exponent on the right is then $m-a(j+1)$, since $\alpha=1,\beta=0$.
+Thus the two conditions agree.
+For $\mu>0$ use $\lceil a/\mu\rceil\le a$, which follows from positivity of $\mu$.
+The truncated subtraction can consequently be cast as ordinary integer subtraction.
+The left inequality is equivalent to $\lceil a/\mu\rceil\le a(j+1)-m$.
+The lemma v952775, [P.M06717 160–164](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06717.lean#L160-L164), states that for a positive $\mu$ and integer $x$, this ceiling bound by $x$ is equivalent to $a\le\mu x$.
+If $x<0$, both inequalities are false since $a\ge0$ and $\mu>0$.
+For nonnegative $x$, lift it to a natural number and apply the usual ceiling-division inequality.
+With $x=a(j+1)-m$ the latter inequality becomes
+$\mu m+a(1-\mu(j+1))\le0$.
+This is exactly the nonpositive logarithm condition on $W(\iota(c)y^a)$ for $\alpha=\mu,\beta=1$.
+The proof preserves the zero-weight case and does not replace ceiling division by real division.
+
+#### Assembling the forward membership implication
+
+Return to w993186 in [P.M23314 9–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23314.lean#L9-L32).
+The section-properties input identifies $s\in R_a$ with the adapted local inequality at every relative DVR of $K$ and every uniformizer.
+The source records a span lemma: for any valuation $W$ on $M$ into $\mathbb Z^{\mathrm m0}$ with value at most one on the image of $k$, if each generator of $W_c$ has value at most $\gamma$, then every member of $W_c$ has value at most $\gamma$.
+The generator case is the assumed bound.
+The zero case is automatic.
+Addition uses the valuation sum inequality, and scalar multiplication uses the at-most-one bound on scalars.
+No finite basis of the submodule is required in this argument.
+Let $I$ be the valuation ring of $W_\infty$ and $v_I$ its intrinsic valuation.
+For all $f$ the inequality for the intrinsic valuation of its valuation subring
+$v_W_\infty(f)\le v_W_\infty(y)^c$ is equivalent to the normalized inequality $W_\infty(f)\le\exp(c)$.
+This follows by valuation equivalence and $W_\infty(y)=\exp(1)$.
+Also $y^{-1}$ is nonzero and has value $\exp(-1)$.
+By the strict-value fact every value strictly below one is bounded by that value.
+Thus $y^{-1}$ satisfies the uniformizer predicate for the intrinsic valuation.
+
+Take $\mathcal V$ to be the set of valuation subrings having the differential bound w380270 for $E,y^{-2}$ and containing $W_b$ for every natural number $b$.
+In particular its definition is independent of the cutoff $c$ being tested.
+The determinant condition for all members of $\mathcal V\cup\{I\}$ follows from this definition and the construction of $I$.
+If $f\in W_c$, then by definition $f$ is integral in every member of $\mathcal V$.
+For a generator $\iota(s)y^a$, the degree valuation gives zero for $s=0$ and $\exp(a)$ otherwise.
+As $a\le c$, this value is at most $\exp(c)$.
+The span lemma gives the same bound for every member of $W_c$.
+Transport it to the intrinsic valuation to obtain the second condition.
+
+#### Recovering a polynomial and its weighted coefficients
+
+For the converse in [P.M23314 33–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23314.lean#L33-L49), suppose $f$ belongs to every ring in $\mathcal V$ and satisfies the degree bound at $I$.
+First apply the finite-place lemma fin.
+Every relative valuation subring with the differential bound and containing all polynomial evaluations also contains all of $W_b$ for each $b$.
+This follows by span induction: a generator $\iota(s)y^a$ is a polynomial evaluation, and addition and multiplication by the image of $k$ preserve membership in the ring.
+Such a valuation subring is therefore in $\mathcal V$.
+The integrality of $f$ in these rings gives the hypothesis of fin.
+Hence $f=p(y)$ for some polynomial $p\in K[T]$.
+The degree valuation and monomial dominance give, for each nonzero coefficient $p_a$,
+$$
+\exp(a)=W_\infty(\iota(p_a)y^a)\le W_\infty(p(y))\le\exp(c).
+$$
+The integer exponent comparison gives $a\le c$.
+Thus it remains only to show $p_a\in R_a$.
+
+Consider a coefficient-field relative DVR $P$ for which there is an adapted basis $u$ and distinguished coordinate $u_i$ a uniformizer.
+Construct the weighted valuation $W$ using $\mu(P)$ as above.
+It has the differential bound.
+By the local Jacobian input w931621, the local determinant predicate of degree $a$ with factor one at $P$ is equivalent to the valuation bound with $\Delta_D(u)^a$.
+The monomial equivalence just proved turns this into
+$$
+w588642(D,P,a,s\pi^{a-\lceil a/\mu(P)\rceil},1)
+\quad\Longleftrightarrow\quad W(\iota(s)y^a)\le1 .
+$$
+This equivalence holds for every uniformizer $\pi$ of $P$.
+For each $s\in R_a$ the left side follows from the section-properties input.
+Hence every monomial generator of every $W_b$ has value at most one for this valuation.
+The span lemma gives integrality of the entire submodule at its valuation subring.
+This subring consequently belongs to $\mathcal V$, and the assumed integrality gives $W(p(y))\le1$.
+Monomial dominance yields $W(\iota(p_a)y^a)\le1$.
+The reverse direction of the displayed equivalence gives the needed adapted inequality for $p_a$ at $P$.
+This constructs the local bound w269440 in the source; it treats every degree including zero at an adapted place.
+
+For a general relative DVR $P$, the dichotomy input w999701 gives either such an adapted basis or degree-one control for every element of $K$.
+In the first case apply the local bound just obtained.
+In the second case, for positive degree $a=b+1$, degree-one control of the desired twisted element and degree-$b$ control of one give degree-$a$ control by multiplication.
+The degree-$b$ control of one is the $b$th power of its degree-one control.
+The product of the two controlled elements is the desired element, and the value factors remain one.
+The remaining case is degree zero.
+There the local control predicate is equivalent to membership of $p_0$ in $P$, because the twist exponent is zero.
+For each basis coordinate $z_j$ choose either $z_j$ or $z_j^{-1}$ belonging to $P$, using the valuation-ring property.
+Let $S$ be the finite set of chosen elements.
+The intermediate field generated by $S$ contains all $z_j$, since each $z_j$ is either a chosen element or its inverse.
+Consequently $K$ is algebraic over $k(S)$ by the original basis property and enlargement of the coefficient field.
+Use the support-from-adapted-valuations theorem w560818 with this finite set and $p_0$.
+For every valuation ring in its adapted-basis test, the adapted-basis theorem supplies a uniformizer and permits replacement of the distinguished coordinate by that uniformizer.
+The local bound w269440 at degree zero then gives membership of $p_0$ in that test ring.
+The support theorem concludes membership in $P$ because $P$ contains the image of $k$ and the finite set $S$.
+This handles degree zero in the second branch without deriving degree-zero control by dividing positive degrees.
+
+We have obtained the required local adapted inequality for each coefficient at all relative DVRs and uniformizers.
+The reverse section-membership equivalence of w605964 now gives $p_a\in R_a$.
+For every index in the polynomial support its degree is at most $c$, as already proved using $I$.
+The finite polynomial evaluation sum therefore lies in the span $W_c$.
+This finishes the reverse implication of w867926 in [P.M23314 33–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23314.lean#L33-L67).
+It uses the published support-from-adapted-valuations result and the published Jacobian dichotomy as inputs; it does not assume all coefficient valuations admit an adapted uniformizing basis.
+The ring conditions and the bound at infinity play different roles in the membership proof.
+
+See [the weighted Gauss value and its extension](../Edition/P/UniformPoints/W/WeightedGaussValuations.lean#L15-L96),
+[normalization and derivative estimates](../Edition/P/UniformPoints/W/WeightedGaussValuations.lean#L98-L169),
+[the determinant criterion and infinity valuation](../Edition/P/UniformPoints/W/WeightedGaussValuations.lean#L172-L242),
+[the weighted adapted-place construction](../Edition/P/UniformPoints/W/WeightedGaussValuations.lean#L244-L361),
+and [the valuation-intersection assembly](../Edition/P/UniformPoints/G/GradedSpacesAsValuationIntersections.lean#L14-L72).
+
 ### From bounded ratios to a bounded general-type presentation
 
 The next two assembly inputs connect bounded generators to the fibre-power obstruction. The first is [P.M05357 10–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05357.lean#L10-L95), original `w033404` (reading [height_basis_change_of_bounds](../Edition/P/UniformPoints/T/TraceHeightBoundAssembly.lean#L15-L100)). Its target P.M16746 47–53 is a bounded presentation of a positive-transcendence-degree general-type subfield of $R/\Omega$. Here $k$ has characteristic zero and $\Omega$ is relatively algebraically closed in $R$. The starting ratios $w_i$ generate a nontrivial general-type subfield of $L/F$, where $F$ is an algebraic closure of $\Omega$ and $j:R\to L$ is the supplied compatible embedding. The hypotheses give $L=F(j(R))$ and $\operatorname{trdeg}_F L=\operatorname{trdeg}_\Omega R$. The ratios lie in the field generated over $\Omega$ by $j(R)$ and $\omega\in F$. The tuple $z$ is a transcendence basis of $R/k$ with the additional height and primitive-element data in the hypothesis. Write $H(k,z,b,x)$ for the source's valuation height predicate at exponent $b$.
