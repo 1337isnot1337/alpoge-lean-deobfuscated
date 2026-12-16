@@ -297,6 +297,22 @@ splits according to the number of indices in $I$.
   below $e^{-m/(2G)}R^m\le R^m$, so $\lVert T'\rVert<X^{-k!}R^m\le\lVert T\rVert$.
 <!-- passage-translation:end -->
 
+#### Why the polynomial values stay controlled
+
+*The house bound for an evaluation.* [`houseBound_eval_nat`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L17-L39) (`w896591`, `P.M05402 11–33`) expands $P(m)$ as $\sum_{j=0}^k [X^j]P\,m^j$. The coefficients and the natural number $m$ are integral, so the sum is integral too ([L20-L24](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L20-L24)).
+Every complex embedding fixes $m$. For $j\le k$, first replace $m$ by $m+1$, then raise the exponent to $k$, using $m+1\ge1$. This bounds every summand by $(B+1)(m+1)^k$ in modulus ([L25-L35](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L25-L35)).
+The triangle inequality over $k+1$ summands gives the house bound $X=(k+1)(B+1)(m+1)^k$ ([L36-L39](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L36-L39)). The proof uses this same $X$ for every $P_i(m)$ ([L115-L121](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L115-L121)).
+
+*Why the evaluations are nonzero.* [`integer_root_abs_le_of_coeff_bound`](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L28-L55) (`w708533`, `P.M97121 22–49`) chooses an embedding where the nonzero integral leading coefficient has modulus at least $1$. Such an embedding exists because a nonzero algebraic integer cannot have modulus below $1$ at every infinite place ([L16-L32](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L16-L32)).
+The embedding need not be the one used to measure the bases: any rational integer root is unchanged by it. In this embedding the coefficient house bound $B+1$ bounds each smaller-degree coefficient, while the leading coefficient has modulus at least $1$. The Cauchy root bound is $1$ plus the maximum of the smaller-degree coefficient moduli divided by the leading coefficient modulus, hence at most $B+2$ ([L33-L55](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L33-L55)).
+The comparison theorem assumes each $P_i$ is nonzero and has $m\ge B+4$ from the cutoff. If $P_i(m)=0$, the integer-root bound would give $m\le B+2$ ([L122-L129](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L122-L129)).
+
+*A lower bound for the single dominant coefficient.* [`norm_lower_of_houseBound`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L41-L50) (`w479892`, `P.M05402 35–44`) applies to $x=P_a(m)$, now known to be nonzero and integral with house at most $X$.
+The underlying norm estimate forms the relative multiplicative height $H_{\mathrm{rel}}$ of $(1,x)$: its factor at a place is the maximum of $1$ and the local modulus of $x$, with the infinite-place weights ([L44-L54](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L44-L54)).
+In the product formula for $x$, bound each local factor by its height factor. At the place of $\sigma$, retain an extra factor $|\sigma(x)|$: with local modulus $u$ and weight $e\ge1$, one has $u^e\le\max(1,u)^e u$. This gives $1\le H_{\mathrm{rel}}|\sigma(x)|$ ([L55-L90](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L55-L90)).
+For $d=[K:\mathbb Q]$, the logarithmic height of $(1,x)$ is $d^{-1}\log H_{\mathrm{rel}}$ ([L95-L101](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L95-L101)) and is at most $\log X$ by [`form_height_le_log_of_house_bound`](../Edition/P/Roth/F/FormHeightOfBoundedAlgebraicIntegers.lean#L68-L73). Hence $|\sigma(x)|\ge X^{-d}\ge X^{-k!}$, since $X\ge1$ and $d\le k!$ ([L270-L273](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L270-L273)).
+With just one dominant term there is no sum to cancel: multiplying by $R^m$ gives the lower bound used in the final comparison ([L284-L287](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L284-L287)).
+
 #### Where the gap in moduli comes from
 
 In [`conjugate_norm_gap`](../Edition/P/Roth/C/ConjugateNormGap.lean#L117-L203) (`w900165`, `P.M79110 111–197`), take two nonzero bases $a,b$ with $|\sigma(a)|<|\sigma(b)|$. Write $d=[K:\mathbb Q]$ and let $h\in\mathbb N$ bound their scalar logarithmic heights.
