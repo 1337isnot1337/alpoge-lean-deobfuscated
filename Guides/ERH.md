@@ -542,11 +542,13 @@ For $(s,1)$, the shear matrix $\begin{pmatrix}1&s\\0&1\end{pmatrix}$ has determi
 
 Moving the expansion data by that matrix sends the $(0,1)$ value to the $(s,1)$ value. Entry houses grow by at most the factor recorded in the new height $H'$ ([lines 52-77](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L52-L77)).
 
+**Transport to the standard frame.** [`move`](../Edition/P/ZeroEstimates/E/ExpansionDataUnimodularMove.lean#L32-L93) and its evaluation lemmas (`P.M20845 26–87`) right-multiply each lift by $\gamma$ and retain the filtrations and radii. Since $\det\gamma=1$, the lifts still have determinant one and their first rows remain pairwise independent; the new height is the supplied entry bound $H'$ ([lines 32-71](../Edition/P/ZeroEstimates/E/ExpansionDataUnimodularMove.lean#L32-L71)). For the moved data at $(0,1)$, each adaptedness test is the original test at the second column $\gamma(0,1)$ ([`isAdapted_move_zero_one`](../Edition/P/ZeroEstimates/E/ExpansionDataUnimodularMove.lean#L73-L81)). At adapted pairs, evaluation is evaluation of the support filtration. Its [change of coordinates](../Edition/P/Auxiliary/S/SupportFiltrationTransformationsPart2.lean#L72-L78) identifies the moved value at $(0,1)$ with the original value at that second column ([`move_genericFiber_eq`](../Edition/P/ZeroEstimates/E/ExpansionDataUnimodularMove.lean#L83-L93)).
+
 A logarithm bound then absorbs the height change. The factor $3$ in the threshold covers that step ([lines 78-86](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L78-L86)).
 
 For a coprime pair, an $SL_2(\mathbb Z)$ completion supplies the moving matrix instead ([lines 88-105](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L88-L105)). The same move and logarithm steps close the bound, with $\log\max(|p_1|,|p_2|)$ as the height term ([lines 106-145](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L106-L145)).
 
-The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The section degree recurrence, the expansion score lower bound, the move lemmas, the logarithm bounds and the completion lemma are cited by statement only.
+The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The section degree recurrence, the expansion score lower bound, the support-filtration change of coordinates, the logarithm bounds and the completion lemma are cited by statement only.
 
 Another of the twelve is the width bound, the `nodeBound` field ([`widthBound3`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L88-L93), `P.M90161`).
 
