@@ -183,6 +183,341 @@ gives dimension at least three for the space of regular forms
 to the curve's function field and identifies it with the genus
 (`P.M14316 37–43`).
 
+## Deep dive A. The fibre criterion, in both directions
+
+The statement to be proved is `FibreIdentities` (`Statements.BogomolovMiyaokaYau 274–278`): for a Dedekind base $A$ with number field $E$ as fraction field, a model is the same as a pullback square, properness,
+flatness, and the test that at every point $y$ over every algebraically closed field the stalk map is formally smooth or an étale node $XY=0$. Only the last two model conditions — geometrically
+reduced fibres and charts — are actually recovered from the test. Properness and flatness stay hypotheses in the reverse direction. The assembly is completely explicit:
+
+$$
+\texttt{importedFibreIdentitiesProof}
+= \texttt{bmy\_inequality\_of\_estimates}\;
+\texttt{scheme\_base\_of\_smooth\_curve\_inputs}\;
+(\texttt{node\_identities}\;\texttt{scheme\_base\_of\_smooth\_curve\_inputs})\;
+\texttt{node\_chart\_criterion\_proof}
+$$
+
+([assembly](../Edition/P/SurfaceInequalities/B/BmySchemeInequality.lean#L9-L13), [the two-direction proof](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L13-L16)). Write $k$ for
+the common `GaloisBasis` input and $h_N$ for the node identities. `node_chart_criterion_proof`
+proves `SchemeNodeMatchesAlgebraic` — the equivalence
+`IsNode2 f y b ↔ IsEtaleLocalNode (hU.primeIdealOf y).asIdeal b`
+([`EtaleNodeChartCriterion`](../Edition/P/SurfaceInequalities/E/EtaleNodeChartCriterion.lean#L22-L82),
+[definition](../Edition/P/SurfaceInequalities/A/ArithmeticCurveInputPropositions.lean#L153-L155)) —
+and is passed to `bmy_inequality_of_estimates` as its third argument `thirdInput3`, but that
+theorem's proof never uses `thirdInput3`: its reverse direction below gets reducedness and
+charts directly from `geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts`
+([assembly proof](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L14-L16)).
+The forward direction uses $h_N$, whose [construction](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean#L25-L26) passes `node_chart_criterion_proof` to `NodeIdentityProof`. The reverse
+direction consumes $k$ only through its `nodeInput` and `derivationExists` fields and through two named local-model lemmas.
+
+### Forward: a model has smooth-or-node geometric fibres
+
+Let $f:\mathcal X\to\operatorname{Spec}A$ be a model, with node identities $h_N$ assumed. Fix an algebraically closed field $\kappa$, a map $o:\operatorname{Spec}\kappa\to\operatorname{Spec}A$ and a
+point $y$ of the fibre product. The proof splits on whether $f$ is formally smooth at the image point $x=\mathrm{fst}(y)$.
+
+- **Smooth case.** Formal smoothness of the stalk map is preserved under any pullback of a locally finitely presented morphism. The [pullback
+  lemma](../Edition/P/SurfaceInequalities/F/FormalSmoothnessUnderBaseChange.lean#L15-L26) proves this through the smooth locus: both local finite presentation and smoothness on the smooth locus pull back
+  (`MorphismProperty.of_isPullback` for both `LocallyOfFinitePresentation` and `Smooth`), a point over the smooth locus has a formally smooth stalk map, and `h2.ge` reads the stalk back
+  off. No curve input is used.
+- **Non-smooth case.** Negating smoothness, the first node identity at $x$ (`(hN … h).1 x`) supplies a thickness $m$ with $\pi\in P$, $\pi\notin P^2$ and an étale node $XY=\pi^m$ at $x$. The second
+  clause of that same pointwise identity gives $m>0$. Base change along $o=\operatorname{Spec}\varphi$ transports the node to an étale node at $y$ with parameter $\varphi(\pi)^m$ (`NodeBaseChange.is_node_base_change`, an imported
+  base-change lemma for nodes).
+- The key arithmetic point is that $\varphi(\pi)=0$: membership $\pi\in P$ puts
+  $\varphi(\pi)$ in `(pullback.snd f (Spec.map φ) y).asIdeal`, the prime ideal of the
+  field $\kappa$ at $y$ (not a maximal ideal of a stalk local ring), hence equal to
+  $\bot$ by `Ideal.eq_bot_of_prime`, hence $0$. Then $\varphi(\pi)^m=0^m=0$ because $m>0$ (`zero_pow h0.ne'`), and the transported node is $XY=0$. See
+  [forward](../Edition/P/SurfaceInequalities/F/FormalSmoothnessUnderBaseChange.lean#L38-L48).
+
+Thickness dies over an algebraically closed field for a trivial reason — a prime ideal in a field is $0$ — but the proof still needs $m>0$ to conclude $0^m=0$. That positivity is exactly the node-identity
+output, not a convention.
+
+### Reverse, part 1: the fibre test gives geometrically reduced fibres
+Assume properness, flatness and the fibre test, and fix an affine chart $a:\operatorname{Spec}B\to\mathcal X$ and a prime $\mathfrak q\subset \kappa\otimes_A B$ for an algebraically closed $\kappa$.
+
+- `exists_open_immersion_spec_base_change` (pulling the model back to $\kappa$ and
+  restricting to the chart) gives an open immersion
+  $\operatorname{Spec}(\kappa\otimes_A B)\to$ pullback, along with compatibility over $\kappa$ and a point-lifting property
+  ([lemma](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L22-L25));
+  it gives no smoothness. (Smoothness of relative dimension one over the generic fibre
+  belongs to `Good.chart2` below, lines 92–94.) The named lemma
+  `has_fibre_chart_of_smooth_or_node` then converts the fibre test at the point
+  $\mathfrak q$ into a `HasSmoothOrNodalFibreChart κ 𝔮`: an étale hypersurface chart
+  over $\kappa$ at $\mathfrak q$, either smooth or $XY=0$ type
+  ([chart definitions](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L78-L85),
+  [chart at a prime](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L14-L21)).
+- `geometrically_reduced_of_smooth_or_nodal` does not use
+  `controlled_approx_of_same_point` here. (That lemma, needing `hW` and Noetherian /
+  flat / finite-type hypotheses, is used only in `toImportedCharts` in part 2 below.)
+  Instead `is_reduced_of_local_models (hIntegralBound6 … (AlgebraicClosure K))` gives
+  $\bar K\otimes_A B$ reduced, since `hIntegralBound6` at the algebraically closed field
+  $\bar K$ gives a smooth-or-nodal chart at every prime of $\bar K\otimes_A B$.
+- Reducedness then descends only to $K\otimes_A B$ — the conclusion needed by
+  `geometrically_reduced_of_affine_cover`, not $B$ itself: `cancelBaseChange`
+  ($\bar K\otimes_K(K\otimes_A B)\simeq\bar K\otimes_A B$) injectivity gives
+  $\bar K\otimes_K(K\otimes_A B)$ reduced, and `includeRight` injectivity along
+  $K\hookrightarrow\bar K$ then gives $K\otimes_A B$ reduced ([geometric
+  reducedness](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L23-L32)).
+
+So the fibre test gives reduced geometric fibres chart by chart; `hIntegralBound6`
+produces the local model at each prime of each $\bar K\otimes_A B$, and injectivity does the descent
+to $K\otimes_A B$. Properness is not a hypothesis of
+`geometrically_reduced_of_affine_cover` ([lemma](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L34-L36));
+it is the `[IsProper f]` instance of the outer lemma
+`geometrically_reduced_of_smooth_or_nodal` that supplies the `LocallyOfFiniteType f`
+required by `hIntegralBound6`.
+
+### Reverse, part 2: the fibre test gives a chart at every point
+
+Fix $y\in\mathcal X$. The construction of the nodal chart at $y$ is the longest proof in this chain
+([`toImportedCharts`](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L100-L144)):
+
+1. **Affine neighbourhood.** Take an affine open $U\ni y$. Its coefficient ring $\Gamma(\mathcal X,U)$ is flat and of finite type over $A$: finite type from the chart lemmas, flatness by transporting
+`Flat f` along $U\hookrightarrow \mathcal X\overset f\to\operatorname{Spec}A$ through the `Spec` ring-hom property (lines 104–112 of the same file).
+2. **Closed point over $y$.** The prime ideal of
+$y$ in $\Gamma(\mathcal X,U)$ is killed by a map $\chi$ to an algebraically closed field (`exists_alg_closed_point_of_prime`: residue field, then algebraic closure; [lines
+74–78](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L74-L78)). Base-changing to that field and applying `has_fibre_chart_of_smooth_or_node` at
+$\ker(\kappa\otimes_A\Gamma\to\kappa)$ gives a smooth-or-nodal chart, and `controlled_approx_of_same_point` with input `k.nodeInput` produces a field $K$, a map $\rho:\Gamma(\mathcal X,U)\to K$, an
+element $g$ with $\rho(g)\ne0$, a localization $D$ at $g$, and a `Good` structure on $D$.
+3. **The chart is $y\in D(g)$.** If $g$ lay in the prime of $y$, then $\chi(g)=0$, so $1\otimes g$ lies in the
+kernel prime, so $\rho(g)=0$ — contradiction. Hence $g$ avoids the prime and $y\in\mathcal X(g)$ (lines 118–127). $D$ is flat over $\Gamma(\mathcal X,U)$ and over $A$ by localization, and
+$\operatorname{Spec}D\to\mathcal X$ is an open immersion.
+4. **A dualising, nodal derivation on $D$.** This is `Good.chart2` ([lines
+84–98](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L84-L98)).
+`Good` is $(\exists\delta,\ \text{dualising and nodal})\lor(\exists n,\ \text{standard smooth
+of relative dimension }n)$ ([definition](../Edition/P/SurfaceInequalities/L/LocalNodalOrSmoothApproximation.lean#L15-L16)).
+In the first (nodal) branch the dualising, nodal derivation is taken directly from the
+`Good` data. In the second (standard smooth) branch, smoothness of relative dimension
+$1$ of the generic fibre forces $n=1$ (`dim2`), the derivation comes from the field
+`k.derivationExists A D h` of the `GaloisBasis` input, and nodalness is the
+subsingleton property of $D/\operatorname{span}(\mathrm{range}\,\delta)$ from its third
+component `h3`. This is the one place where $k$ enters beyond `nodeInput`:
+existence of the derivation on a standard-smooth chart is assumed, not proved here.
+5. **Transfer to the basic open.** The localization equivalence $\beta:D\simeq\Gamma(\mathcal X,\mathcal X(g))$ and
+$\Gamma\mathrm{Spec}$-iso for $A$ are ring isomorphisms compatible with the $A$-algebra structures. The `transfer` lemma ([lines
+63–72](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L63-L72)) moves a dualising, nodal derivation along any such bijective compatible pair, via localization at $1$
+and the vanishing of the relevant Kähler differentials. The transported derivation $\delta'$ on $\Gamma(\mathcal X,\mathcal X(g))$ is the chart derivation at $y$ (lines 135–144).
+
+The controlled-approximation step inside `transfer`'s companion is also proved in-module: Étale ring maps are formally étale and of finite type, the hypersurface chart over $\kappa$ is evaluated
+in the residue field of the chosen prime of its étale algebra, and both controlling functions vanish there, allowing the supplied local-condition implication to apply ([lines 20–53](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L20-L53)). Together
+with step 4, that is the content of `toImportedCharts` above. As noted at the assembly,
+`node_chart_criterion_proof` — proving `SchemeNodeMatchesAlgebraic`
+(`IsNode2 f y b ↔ IsEtaleLocalNode …`) — is passed to `bmy_inequality_of_estimates` as
+`thirdInput3` but never used there; reducedness and charts in that assembly are
+`geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts` directly.
+
+## Deep dive B. From an explicit lattice to degree and rank
+
+Sections 2–5 above summarise *what* the section, degree, node and rank identities say. This section traces *how* the degree and rank statements are proved from one lattice, and where the section
+identities enter. The node projection is not retraced here; the transfer above treats it.
+
+Everything passes through one structure. `SchemeEstimates` extends the common input $k:\texttt{GaloisBasis}$ by twelve fields: height/matrix descent data (`baseData16`, `periodData`, `scaleData2`),
+the lattice package (`latticeData`, `lattice`, `index`, `wedge`), the gauge package (`gauge`, `pointData5`, `points`), the dimension formula (`sectionData2`), and the section identities themselves
+([fields](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L15-L27)). The constructor `scheme_estimates_of_inputs k` builds it from named proof terms in $k$: integral normalization, chart
+differentials, atlas finiteness, log-derivative integrality, the local section lattice, scaled periods, lattice index, gauge from mass, the pluricanonical lattice, and finally
+`global_sections_input_proof` supplying `section_identities` ([construction](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L33-L45)). Those named terms are the black
+boxes of this chain; everything below is a proved reduction from the twelve fields. The four projections use one field and three proved lemmas. `section_identities` is a field,
+`edge_expansion_corollary` is `frame_degree_properties`, `degree_formula` is `FrameDegreeComparison`, and `section_rank_formula` is `frame_degree_base_change`
+([projections](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L47-L53)).
+
+### The lattice is the global sections, in coordinates
+
+Fix a model over $\mathcal O_E$, $m>0$, a transcendental coordinate $t$, and the normalized derivation $d$ with $d(t)=1$ and $D_E(u)=d(u)\cdot D_E(t)$ supplied by
+`transcendental_pluriform_reduction_proof` (an input from $k$). Two fields do the section work:
+
+- `latticeData` (`SectionsEqLattice`) says the derivation has a chart cover, and
+  $\varphi\bullet(D_E t)^{\otimes m}$ lies in the integral differential lattice iff
+  $\varphi$ is an integral log-form — no lattice $M$ and no equivalence between regularity
+  and membership in an $E$-span ([definition](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L85-L87));
+- `lattice` (`SectionLatticeExistence`) says there is an $\mathcal O_E$-module $M$ equal
+  (as a set) to the integral log-forms, finitely generated, with $\varphi$ regular iff
+  $\varphi$ lies in the $E$-span of $M$ — no $E$-basis and no `IsSectionBasis`
+  ([definition](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L105-L106)).
+
+Identifying $C.\mathrm{field}\simeq\bigotimes^m\Omega$ by $\varphi\mapsto\varphi\cdot(D_E t)^{\otimes m}$ — bijective by the height input — gives an $\mathcal O_E$-linear equivalence
+$e:M\simeq\texttt{integralDifferentialLattice}$, $\varphi\mapsto\varphi\cdot(D_E t)^{\otimes m}$, with $M$ finitely generated and regular forms exactly the $E$-span of $M$
+([`exists_lattice_iso_sections`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L134-L147)). This is the proved bridge between “integral pluriform” and “global section in the
+$t$-coordinate”: `exists_lattice_iso_sections` constructs $e$ in-module from
+`latticeData` and `lattice` via
+`height_equivalence_input_holds.bijective_smul_power_differential`; it never uses
+`k.section_identities`.
+
+### A frame spans over $E$ and its lattice index is a quotient cardinality
+
+Given a frame $\xi$ in global sections with coefficients $s_j$ at $t$, put $r_j=e^{-1}\xi_j\in M$, so $s_j=(r_j)$ in the field by the frame equation.
+
+- $r$ is $\mathcal O_E$-independent (transport of $\xi$ through $e$) and $E$-independent in the field (the fraction-ring criterion `iff_fractionRing` applied through the subtype of $M$).
+- $M\subseteq E\text{-span}(r_1,\dots,r_n)$: otherwise some $\varphi\in M$ outside the span would make $\mathrm{cons}\langle\varphi\rangle,r$ independent over $E$, hence over $\mathcal O_E$ by the
+  same criterion, giving $n+1$ independent elements in rank $n$, contradicting `fintype_card_le_finrank` with $e.\mathrm{finrank\_eq}$ and the frame rank. Hence $r$ is an $E$-basis of the $E$-span of $M$.
+  Its $\mathcal O_E$-span can be smaller than $M$.
+- The `index` field (lattice index ≠ 0 for a spanning independent family) and the `wedge` field (wedge index = lattice index) then give $\texttt{wedgeIndex2}(\mathcal
+  O_E,\xi)=\texttt{index}\,M\,s\ne0$ and $\texttt{index}\,M\,s=\#\bigl(\texttt{GlobalSections}/\mathcal O_E\text{-span}(\xi)\bigr)$, the last equality by the in-module lemma
+  `index_eq_card_quotient_of_linear_equiv` (quotient along a linear equivalence, proved by `Submodule.Quotient.equiv`)
+  ([`exists_derivation_lattice_of_frame`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L160-L184), [quotient
+  lemma](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L149-L158)).
+
+### The wedge norm scales, and the degree is a lattice volume over $[E:F]$
+Fix a positive scale $a$. Two more fields evaluate the analytic side. `points` (`EmbeddingMassScaling`) says the integral at scale $a$ is $a$ times the mass; `pointData5` (`UnimodularMinimumProperties`) says the unimodular
+minimum scales by $a^{nm/2}$. Combined, in $\mathbb R_{\ge0}\cup\{\infty\}$:
+
+$$
+\texttt{wedgeNorm2}\;a\;\sigma\;m\;s\;t
+= a^{nm/2}\cdot\texttt{unimodularMinimum}\;m\;(\texttt{embeddingNormIntegral}\;\sigma\;m\;s\;t),
+$$
+
+([`wedge_norm_eq_rpow_mul_mass_factor`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L186-L190)), and taking logs turns this into $\log\|\cdot\| = \tfrac{nm}{2}\log a +
+\log(\text{minimum})$, using positivity and finiteness from `pointData5` to form `.toReal`. Summing over embeddings $\sigma:E\to\mathbb C$ (there are $[E:\mathbb Q]$ of them) produces the factor
+$[E:\mathbb Q]\tfrac{nm}{2}\log a$ that the scale comparison in `DegreeIdentities` records. That comparison itself is obtained by applying the final identity at $a$ and at $1$ under the identity base
+change and cancelling — not by a separate argument ([`frame_degree_properties`, final clause](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L230-L234)).
+
+The remaining identification, $\texttt{degree3}\,C\,m=\texttt{latticeLogVolume}\,M\,m\,s\,t/[E:F]$, is a descent statement. Its proof is an application of `IsLeast.csInf_eq` with two parts.
+
+- **Admissibility ($\le$).** For any base change to $L/F$, choose a common extension $N$
+  by taking a quotient of $E\otimes_F L$ by a maximal ideal. Base-change the curve to $N$
+  and transport the normalized derivation. The first component of `scaleData2` gives a
+  matrix bound over $N$, converted to a height bound by `(baseData16 N …).2`.
+  `descentMultiplicity` descends it to $L$ via `periodData` on the matrix side,
+  using `baseData16` in both directions. The normalization uses $[N:L][L:F]=[N:E][E:F]$.
+- **Minimality ($\ge$).** Test any admissible bound over an extension $N/E$ containing
+  $\sqrt{-1}$. Apply `(baseData16 N …).1` and the second component of `scaleData2`, then
+  use $[N:F]=[N:E][E:F]$ and cancel $[N:E]>0$ to bound the normalized volume from above.
+
+([common extension](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L83-L90), [`degree_eq_lattice_degree_div_finrank`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L103-L129),
+[`descentMultiplicity`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L55-L61)). `FrameDegreeComparison` is then assembly: lattice degree divided by $[E:F]$, log wedge norm split by
+the scaling formula, embedding sum converted by `finrank_mul_finrank ℚ F E`, and `field_simp`/`ring`
+([`FrameDegreeComparison`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L195-L210)).
+`FrameDegreeComparison` is proved from `k : SchemeEstimates` (which extends
+`GaloisBasis`): besides `baseData16`/`periodData`/`scaleData2` (via
+`degree_eq_lattice_degree_div_finrank` and `descentMultiplicity`) and
+`index`/`wedge`/`gauge`/`points`, it uses `pointData5` (directly at lines 201–204, and
+inside `wedge_norm_eq_rpow_mul_mass_factor` at line 189), `latticeData`/`lattice` via
+`exists_derivation_lattice_of_frame` at line 197, and `curveFieldComparison` /
+`curve_base_change_properties` inherited from the extended `GaloisBasis`.
+
+`frame_degree_properties` packages the consequences in `DegreeIdentities` order ([lines 212–234](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L212-L234)): existence of a frame for
+every transcendental $t$ uses a maximal independent family $r$ in the finitely generated $M$ transported by $e$; positivity and finiteness of every wedge norm and every non-zero coefficient integral are `pointData5`
+plus the scaling formula plus `points`; and the $E$-coefficient integral formula
+(line 230: `rw [k.points …, (hg σ).1, k.basicInput]`) is `points` rewritten by
+`(hg σ).1` — `CoefficientNormProperties`' integral-equals-mass component, not
+the homogeneous gauge property (`.2.2` under `IsSectionBasis`, used at line 223) — followed
+by the inherited `k.basicInput` field (`CurveMassEqEmbeddingMass` from `SchemeInputs`,
+inherited through `GaloisBasis`) ([`CoefficientNormProperties`](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L112-L115)).
+
+### Rank is the $E$-dimension of pluriforms, transported along base change
+
+For rank, no new lattice argument is needed. For every $m>0$, applying the frame existence to one transcendental $t$ and then `exists_derivation_lattice_of_frame` shows the coefficient span of a
+section basis is all pluriforms, so
+
+$$
+\operatorname{rank}_{\mathcal O_E}\texttt{GlobalSections}(m)
+= \dim_E\texttt{pluriforms}\;\varnothing\;m
+$$
+
+via the rewrites at line 243 — `h.rank`, then
+`← (height_equivalence_input_holds.span_eq_pluriforms_iff_coefficients C' k.toGaloisBasis ht d1 m s).2 hs.2`,
+then `finrank_span_eq_card` and `Fintype.card_fin` — together with injectivity of
+$\varphi\mapsto\varphi\cdot(D_E t)^{\otimes m}$ (`hs.1.map'` against
+`LinearMap.ker_eq_bot.2 (height_equivalence_input_holds.bijective_smul_power_differential …).1`,
+lines 244–245) ([`frame_degree_base_change`, first
+half](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L236-L246)). The `sectionData2` field (`PluricanonicalDimension`, built by `section_rank_proof k` in the constructor above) then
+supplies $g$ at $m=1$ and $(2m-1)(g-1)$ at $m\ge2$, with $g$ transported from $F$ to $E$ along the base change by `curve_base_change_properties`. Stability is never used: this is why `RankEq` in the
+statement needs only a model after base change and $g\ge2$.
+
+## Deep dive C. One stable model over $\mathbb Q$: the octic example end to end
+
+`GlobalModel` asks for a single stable model over $\mathcal O_{\mathbb Q}$ of genus at least two (`Statements.BogomolovMiyaokaYau 300–301`). §6–7 above traces the genus: three regular forms give genus
+$\ge3$. What was compressed there is (i) why the function field exists with the required presentations, (ii) why each affine chart has a finite reduced nodal closure over $\mathcal O_{\mathbb Q}$, and
+(iii) how the two closures glue to a stable model. This section unpacks those three steps and marks the packaged inputs.
+
+### The polynomial and its admissibility
+
+Put $H=X^4+X^3+X^2+X+1$ and $a=H^2+4X^4$. Expanding, $a=X^8+2X^7+3X^6+4X^5+9X^4+4X^3+3X^2+2X+1$ by `ring`, hence monic of degree $8$ over any nontrivial commutative ring
+([ExplicitDegreeEightCurveExample](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L19-L28)).
+
+Squarefreeness over $\mathbb Q$ is `Separable.squarefree` with an explicit Bézout identity: displayed $u,v$ with rational coefficients $103240^{-1}\cdot(\cdots)$ satisfying $ua+va'=1$, verified by
+computing $a'$ (`derivative` expansion) and a single `linear_combination` using $103240^{-1}\cdot103240=1$
+([`poly_squarefree_rat`](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L30-L43)). The companion admissibility predicate `HasNondegenerateNodes H (X^4)` is proved by
+contradiction over an arbitrary field $\kappa$: from the defining equations for $H$ and $X^4$ and their derivatives (computed explicitly, including second derivatives), `linear_combination` eliminates
+successively to $a(x)=0$, $a'(x)=0$, $a''(x)=0$ at the putative common point, then to $(2:\kappa)=0$ and $H'(x)=0$, and finally to $(1:\kappa)=0$ — so no such configuration exists in any
+characteristic ([`cyclotomic_pair_admissible`](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L45-L81)). Squarefreeness
+descends from $\mathbb Q$ to $\mathcal O_{\mathbb Q}$ because $a$ is monic: a non-unit square divisor over $\mathcal O_{\mathbb Q}$ would map to one over $\mathbb Q$, and monicity forces the scalar
+factor to be a unit ([`squarefree_of_squarefree_map`](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L83-L91)).
+
+### The function field $y^2=a(x)$, with both charts
+
+Let $Q(X)=X^2-C(a)\in\mathrm{RatFunc}\,\mathbb Q[X]$. It is irreducible: a root $r\in\mathrm{RatFunc}\,\mathbb Q$ with $r^2=a$ would make $r$ integral over $\mathbb Q[X]$ (monic $X^2-Ca$), hence a
+polynomial by integral closedness; then $a=p^2$, squarefree forces $p$ a unit, $a$ a unit, contradicting $\deg a>0$
+([`sq_ne_map_const_mul_squarefree`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L232-L246),
+[`doubleCoverPoly_irreducible`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L248-L257)).
+
+$K=\mathrm{AdjoinRoot}\,Q$ with $x$ the image of $\mathrm{RatFunc}.X$ and $y$ the root gives $y^2=a(x)$ (`eval₂_root`), $x$ transcendental (a polynomial relation pulls back along the injective field
+map), $y\notin\mathbb Q(x)$ (otherwise its preimage squares to $a$ in $\mathrm{RatFunc}\,\mathbb Q$), and $\mathbb Q\{x,y\}=K$ (the intermediate field generated by $x,y$ contains every
+rational-function image by induction on numerator/denominator, then every `AdjoinRoot` element by monomial induction) ([`exists_octic_function_field`, first
+half](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L259-L322)).
+
+Two consequences are worth isolating because later steps consume them directly. First, every $\mathbb Q$-algebraic element of $K$ lies in $\mathbb Q$: reduce mod $Q$ to degree $\le1$, write
+$z=e+\mathrm{const}$ with $e=c_1y$, apply the involution $\sigma$ with $\sigma(y)=-y$ (fixed on rational-function images), and separate constant and $e$-parts by $(z\pm\sigma z)/2$ in characteristic
+$0$; the constant part is a rational function algebraic over $\mathbb Q$, hence constant, and $e^2=c_1^2a$ likewise, so either $c_1=0$ or $a$ is a constant times a square in $\mathrm{RatFunc}\,\mathbb
+Q$, impossible by the lemma above ([algebraic constancy](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L325-L382)). Second, the reciprocal chart is a presentation of the same
+type: $x^{-1}$ is transcendental, $\mathbb Q\{x^{-1},y/x^4\}=K$ since it contains $x$ and $y$, $y/x^4\notin\mathbb Q(x^{-1})$ since $y=(y/x^4)x^4$, and $(y/x^4)^2=a^{\mathrm{rev}}(x^{-1})$ by
+[`reverse_square_relation`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L32-L38),
+applied at line 186 and proved via `Polynomial.eval₂_reverse_mul_pow` (line 35)
+([`octic_presentations_and_regular_differentials`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L157-L230)). Independence of $x^i\,dx/y$, $i=0,1,2$, is
+coefficient extraction: a vanishing combination gives $(\sum g_ix^i)dx/y=0$, the nonvanishing of $dx$ from `hExtension12` for the separating transcendental $x$, together with transcendence, forces the polynomial $\sum C(g_i)X^i$ to
+vanish, hence each $g_i=0$. Regularity at every valuation ring is the case split already traced in §6–7 above and is not repeated here.
+
+### Each chart has a finite reduced nodal closure over $\mathcal O_{\mathbb Q}$
+
+The chart lemma is `nodal_closure_of_squarefree_discriminant` ([statement](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L150-L156)): for a UFD $\mathcal O$ with fraction field $F\subseteq K$, given `[CharZero K]`, $\mathrm{Transcendental}\ F\ x$, $\mathrm{adjoin}\ F\ \{x,y\}=\top$, $y\notin F⟮x⟯$, $\mathrm{Prime}(2)$ in $\mathcal
+O[X]$, $y^2=h(x)^2+4f(x)$ with $h^2+4f$ squarefree and monic and `HasNondegenerateNodes h f`, plus the packaged Jacobian input `hj`, the integral closure of $\mathcal O\{x\}$ in $K$ is finite, all its
+fibres $k\otimes_{\mathcal O}(\cdot)$ are reduced, and there is a dualising, nodal derivation $\delta$ with $\delta(x)=-y$. For the octic, $h=H$, $f=X^4$, $\mathrm{Prime}(2)$ in $\mathcal O_{\mathbb
+Q}[X]$ from $\mathrm{Prime}(2)$ in $\mathbb Z$, and the reciprocal chart after rewriting $(y/x^4)^2=a(x^{-1})$ in the same $h^2+4f$ form.
+
+The proof, in skeleton, is a discriminant computation. Write $y=2v+h(x)$, so $v^2+h(x)v=f(x)$ (`linear_combination hy/4`; characteristic zero is used to divide by $2$). Every element of the integral
+closure is $p(x)+q(x)v$ with $p,q\in\mathcal O[X]$: first write $z=r+s y$ over $F(x)$. Its trace $P=2r$ and norm $N$ lie in $\mathcal O[X]$, giving $(2s)^2(h^2+4f)=P^2-4N$ in
+$F(x)$. Lift $2s$ to $Q\in\mathcal O[X]$ by squarefreeness (`exists_lift_of_sq_mul_squarefree`), use $\mathrm{Prime}(2)$ (`dvd_of_dvd_pow`) to halve $P+Qh$.
+Hence $\{1,v\}$ generates the integral closure as an $\mathcal O\{x\}$-module (finite), the presentation $v^2+hv-f=0$ is bounded (`IsBoundedPlanePresentation`: a relation $p(x)+q(x)v=0$ forces $q=0$
+by $v\notin\mathbb Q(x)$, then $p=0$ by transcendence), and `exists_dualising_nodal_derivation2 hj hH` supplies $\delta$ from the packaged Jacobian input and admissibility. Reduced fibres are
+`is_reduced_fibre_of_monic_discriminant` from monicity ([closure proof](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L160-L217)).
+
+So the closure package `HasFiniteReducedNodalClosure O x y` — finite, reduced fibres, $\delta$ with $\delta(x)=-y$ dualising and nodal — is *proved* here modulo `hj`; `hj` (`JacobianDerivationExists`)
+is one of the packaged inputs `Inputs.final_consequence` components feeding `importedGlobalModelProof`
+([SchemeSettingAndBmyInputs](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean#L32)).
+
+### Gluing two closures, and ampleness implying stability
+
+Now glue. The two-chart scheme $G$ comes from the prerequisites input `hB.hGlobalMatrixApproximationBound` and `exists_integral_closure_model_base_change`; properness of $G$ is `hB.hGlobalInput4` fed
+with finiteness of *both* closures, geometric reducedness is fed with reducedness of both charts, and the generic fibre is the pullback square for $C\to G$ ([gluing
+inputs](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L82-L104)). Flatness of $G$ is proved in-module: coordinate subalgebras over a Dedekind domain with injective structure map are
+torsion-free, hence flat, and flatness is Zariski-local at the source for the two-chart cover ([`flat`](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L61-L80)).
+
+Compatibility on the overlap is the heart of the gluing. From the packaged bounded-linear-system input `hC` (here `point_bound_inputs.cramer`), `exists_mul_mem_span_derivation_range` produces differential
+forms $\theta,\theta'$ on the two charts from $\delta,\delta'$. On the overlap, $\iota(x)\iota'(x^{-1})=1$ (both lifts to the meet agree, and $x\cdot x^{-1}=1$) and
+$\iota'(\delta'(x^{-1}))\iota(x)^4=\iota(\delta(x))$ (from $\delta'(x^{-1})x^4=\delta(x)$, i.e. $(-y/x^4)x^4=-y$). Applying $D$ to $\iota(x)\iota'(x^{-1})=1$ and using the defining relations of
+$\theta,\theta'$ gives $\theta'=-\iota(x)^2\theta$ ([overlap relation](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L107-L137)). The `sections` input from $k$ then says $\iota(b)$
+is in every local ring on the first chart and $\iota'(b)$ on the second. Consequently, with $u=-\iota(x)^2$: a point lies in the first chart iff $u$ is in its local ring (the reverse uses that if a square
+lies in a valuation ring then so does its root in the fraction field, so the chart membership can be tested valuation-wise — `mem_opens_range_of_sq_mem_local_ring`), and in the second chart iff $u^{-1}$ is. The function
+$c$ equal to $1$ on the first chart and to $u$ off it is therefore a locally principal divisor: at a point of either chart its divisor is computed in that affine chart ring ([divisor and
+charts](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L138-L181)). Each point then has a nodal chart: $c(y)\theta$ on whichever of the two charts contains $y$, using
+$\theta'=-\iota(x)^2\theta$ off the first chart. That gives `IsAdaptedModel` (pullback, proper, flat, geometrically reduced, charts), and the imported ampleness criterion
+`is_ample_iff_is_stable_of_nodal_cover` — with inputs `point_bound_inputs`, integral
+normalization, `LocalizedDerivations`, the adapted-model argument
+$hM:\texttt{IsAdaptedModel}$, and the nodal-cover argument
+$hU:(\forall y,\ y\in U\,y\land\texttt{IsNodalChart2}\ f\ (U\,y)\ (c\,y\bullet\omega))$
+([statement](../Edition/P/SurfaceInequalities/S/StableModelDifferentialCharts.lean#L106-L108)) — turns the locally principal divisor $c$ into stability ([adapted model
+and stability](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L182-L190)). This last implication uses the imported ampleness criterion. The gluing also uses the scheme and curve inputs
+above, in addition to the two closure packages.
+
+Finally the genus. `three_le_genus_of_forms` needs: regular forms at all valuation rings of $K$ finite-dimensional (prerequisites input `hb.hArithmeticData2`), the three forms independent (proved
+above), and identification of $\dim_{\mathbb Q}$ of regular forms of $K$ with the genus of $C$ along $C.\mathrm{field}\simeq K$ (prerequisites inputs `hb.hCoefficients`, `hb.words'`). Independence
+transports to the submodule, `fintype_card_le_finrank` gives $\dim\ge3$, and the identification rewrites genus as that dimension
+([`three_le_genus_of_forms`](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L34-L49)). The assembly weakens $3\le g$ to $2\le g$
+([`global_model_exists`](../Edition/P/SurfaceInequalities/E/ExplicitDegreeEightCurveExample.lean#L96-L118)).
+
+In one sentence: the octic $H^2+4X^4$ is proved squarefree, monic and admissible for both charts; its function field is constructed as an `AdjoinRoot` with an algebraic-constancy proof; each chart's
+integral closure is proved finite, reduced and nodal modulo the packaged Jacobian input; the two closures are glued by proved properness, flatness, reducedness and the relation
+$\theta'=-\iota(x)^2\theta$; and stability follows from the displayed locally principal divisor by one imported ampleness criterion. The packaged inputs are exactly $k$, `hb` (curve arithmetic
+prerequisites) and `hj` (Jacobian derivation existence), all supplied by `importedGlobalModelProof` from the common scheme base.
+
 Use parts 2 through 4 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
