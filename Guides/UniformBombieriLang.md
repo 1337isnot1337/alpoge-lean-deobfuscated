@@ -73,6 +73,511 @@ $$
 The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,100,g)$ by the indexed `Control` arithmetic. This is the growth requirement of `ExceptionalOrBoundedHeight` (P.M16746 26–28). The inputs for regular ratio generation, adapted valuation bases and the recursive projective estimate come from earlier parts of the published proof.
 
 
+### Transferring the weighted sections under a change of coefficient field
+
+The input w364420 in [P.M61470 54–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L54-L56) is assembled by w297448 in [P.M49911 150–186](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49911.lean#L150-L186).
+It has two different conclusions: equality of spaces for a pulled weight function and comparison with a space for a new positive weight function specified by a finite tuple.
+Keep the original field-extension and derivation-frame hypotheses, including relative algebraic closedness of the initial coefficient field and v810589 for the embedding.
+Let $j:K\hookrightarrow L$ be the supplied embedding over $k$, with new coefficient field $F$.
+Write $R_m(D,\mu)$ for the weighted section submodule w608293.
+The frames $D,D'$ are dual to $z,j\circ z$, respectively.
+The field-generation and transcendence-degree clauses of v810589 are used separately.
+The field generated over $F$ by $j(K)$ is $L$.
+For any target valuation ring $U$, the weight on $L$ is
+$$
+(j_*\mu)(U)=
+\begin{cases}
+1&j(K)\subset U,\\
+\mu(j^{-1}U)&j(K)\not\subset U.
+\end{cases}
+$$
+The first conclusion, for $\mu$ of generic multiplicity one, is
+$$
+R_m(D',j_*\mu)=\operatorname{span}_F j(R_m(D,\mu)).
+$$
+The second starts with a finite tuple $b$ in $K$, a positive degree $w$, and a weight function $\mu'$ positive at every target place.
+Assume $j(b_i)\in R_w(D',\mu')$ for each $i$.
+It concludes both the original uniform degree-$w$ condition on each $b_i$ and
+$$
+j(R_m(D,\mu_b))\subset R_m(D',\mu')\qquad(m\ge0),
+$$
+where $\mu_b$ is the least-positive-bound function w841755 for $D,w,b$ (with its specified maximum with one).
+There is no generic-multiplicity-one requirement on $\mu'$ in this second assertion.
+The comparison is not an assertion that $\mu'$ equals $j_*\mu_b$.
+
+#### Local valuation arithmetic
+
+The local transport used in both assertions is developed in [P.M37117 9–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L9-L139).
+Use multiplicative valuations throughout; integrality means value at most one.
+Write $O=\phi^{-1}(U)$ for a map of fields $\phi$.
+The lemma w321856 identifies the comparisons
+$$
+v_O(a)\le v_O(b)
+\quad\Longleftrightarrow\quad
+v_U(\phi a)\le v_U(\phi b).
+$$
+It uses equivalence of valuations with the same unit-sublevel set, not equality of their value groups.
+The source proves this equivalence by identifying the two valuation subrings via the comap.
+In w198004 any two uniformizers have equal value in the same ring.
+Indeed, each has value strictly less than one and is dominated by the other by the maximality clause in w369767.
+The proof of w630540 starts with a discrete valuation ring and chooses an irreducible element $\pi$.
+Its value is strictly less than one because it is not a unit.
+A nonzero element $a$ of the ring is a unit times a power $\pi^e$.
+The unit contributes value one, so $v_O(a)=v_O(\pi)^e$.
+If $a$ has value strictly less than one, the exponent cannot be zero.
+Since $v_O(\pi)\le1$, every positive power has value at most $v_O(\pi)$.
+The zero element satisfies that inequality directly.
+This proves the maximality clause for $\pi$ and the simultaneous power representation for every nonzero integral element.
+The latter representation will be used for the image of a source uniformizer.
+The strict-comparison lemma w938749 uses the uniformizer property on $a/b$:
+$$
+v_O(a)<v_O(b)\ \Longrightarrow\
+v_O(a/b)<1\ \Longrightarrow\
+v_O(a)\le v_O(\pi b).
+$$
+Division is legitimate because the strict inequality implies $v_O(b)>0$.
+Thus a strict comparison is strengthened by one uniformizer factor.
+In w408590 the image of a source uniformizer has value strictly less than one in $U$.
+Otherwise the comparison of $1$ and $\pi$ would transfer back to the source.
+Consequently $\phi(K)$ cannot be contained in $U$: the inverse of $\phi(\pi)$ has value greater than one.
+This distinguishes the nontrivial restriction branch from the branch in which every source element is integral.
+See [UniformizerTransferOfConductorBounds, lines 15–40](../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L15-L40).
+
+The integer estimates in v510590 and v952775 control the change of conductor exponent.
+Use the source's natural-number ceiling division, including its defined value at denominator zero.
+For arbitrary natural $m,\mu$,
+$$
+m\mathbin{\lceil/\rceil}\mu\le m.
+$$
+At $\mu=0$ this follows from the definition; at positive $\mu$ it follows from $m\le m\mu$.
+For the second estimate take $r,\mu>0$ and suppose
+$$
+w\mathbin{\lceil/\rceil}r=c+1,\qquad
+w\mathbin{\lceil/\rceil}\mu\le ec.
+$$
+The first equality implies $rc<w$, because otherwise the ceiling would be at most $c$.
+The second inequality implies $w\le ec\mu$.
+In particular $c>0$: if $c=0$, these inequalities force both $w>0$ and $w=0$.
+Combining the inequalities gives $rc<e\mu c$, hence $r<e\mu$.
+Over the natural numbers this implies $r+1\le e\mu$.
+By the defining inequality for ceiling division,
+$$
+m\le (r+1)\bigl(m\mathbin{\lceil/\rceil}(r+1)\bigr)
+\le \mu e\bigl(m\mathbin{\lceil/\rceil}(r+1)\bigr).
+$$
+Since $\mu>0$, the desired estimate is
+$$
+m\mathbin{\lceil/\rceil}\mu
+\le e\bigl(m\mathbin{\lceil/\rceil}(r+1)\bigr).
+$$
+The successor in $r+1$ is essential to the later minimality argument.
+The estimate does not require $m>0$.
+See [P.M37117 35–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L35-L43) and [reading lines 41–49](../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L41-L49).
+
+#### Expressing the local condition by a logarithmic determinant
+
+Write $B_D(O,m,g)$ for w588642 with last argument one, and put
+$$
+J_D(u)=w707046(D,u),\qquad
+\Lambda_D(u)=J_D(u)/\prod_i u_i.
+$$
+Here $J_D$ denotes the ordinary derivative determinant, not the logarithmic determinant.
+The lemma all first shows that if $B_D(O,1,a)$ holds for every $a$, then it holds in every positive degree $m$.
+Choose an element whose value is $\max(1,v_O(a))$, using surjectivity of the valuation.
+The degree-one witness has determinant value at least this maximum.
+Raising a value at least one to a positive power cannot decrease it.
+The same integral tuple is therefore a witness at degree $m$.
+The lemma w972648 permits replacing the element tested in $B_D$ by any element of smaller or equal value.
+In swap, let $\varpi$ be a uniformizer of a source restriction and $\pi$ one of the target.
+The image $\phi(\varpi)$ has value strictly less than one.
+The maximality property of $\pi$ gives $v_U(\phi\varpi)\le v_U(\pi)$.
+Raising the uniformizer comparison to any natural power $s$ and then multiplying by $v_U(\phi a)$ yields
+$$
+v_U(\phi(a\varpi^s))\le v_U(\phi(a)\pi^s).
+$$
+Downward closure of $B_D$ proves the swapped test.
+There is no equality assumption on the source and target uniformizers.
+These are [P.M37117 45–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L45-L54), [reading lines 51–60](../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L51-L60).
+
+The main rewriting lemma w553964 applies when $m>0$ and $c\le m$.
+It gives the equivalent form of the twisted local test:
+$$
+B_D(O,m,g\pi^{m-c})
+\quad\Longleftrightarrow\quad
+\exists u,\quad v_O(g)\le v_O(\pi)^c v_O(\Lambda_D(u))^m.
+$$
+The tuple on the right is not required to lie in the ring.
+The proof writes $m=c+s$ so that the twist exponent is exactly $s$.
+It uses the published alternative for the frame at $O$.
+In the first branch, the degree-one local condition holds on every field element.
+The left side is automatic by all.
+For the right side apply all to $g/\pi^c$.
+Its integral witness $u$ gives $v_O(g/\pi^c)\le v_O(J_D(u))^m$.
+If a coordinate $u_i$ is zero, the corresponding column of the ordinary derivative determinant is zero.
+In that case both the determinant and its quotient by the product vanish.
+Otherwise $\prod_i u_i$ is nonzero and integral, so division by it cannot decrease the determinant value.
+This proves the right side also in this branch, including the possibility of a zero determinant.
+
+In the other branch the frame alternative gives an adapted tuple $u$ and a distinguished coordinate $i$ which is a uniformizer.
+Every coordinate is integral and the product of all coordinates other than $i$ has value at most one.
+The coordinates are algebraically independent and in particular nonzero.
+The supplied local Jacobian theorem identifies the local bound with the determinant bound for this fixed adapted tuple.
+In comparing it to the logarithmic quotient, use
+$$
+v_O(J_D(u))\,v_O(u_i)\,/\,v_O(\textstyle\prod_j u_j)
+\ge v_O(J_D(u)).
+$$
+The two uniformizers $u_i,\pi$ have equal value.
+For any value $x$, the identity used to cancel the twist is
+$$
+v_O(\pi)^c x^{c+s}v_O(\pi)^s
+=(xv_O(u_i))^{c+s}.
+$$
+The forward implication follows by dividing the determinant comparison by the positive factor $v_O(\pi)^s$.
+For the reverse implication take an arbitrary witness $y$ for the logarithmic comparison.
+Choose the frame of derivations dual to the adapted tuple $u$.
+The determinant change-of-frame identity expresses $J_D(y)$ as $J_D(u)$ times the determinant for that new frame at $y$.
+The original adapted local logarithmic estimate bounds the latter determinant after division by the product of the coordinates of $y$ and multiplication by $u_i$.
+After taking the $m$th power and using the same twist identity, the bound for $y$ implies the fixed adapted determinant bound.
+This proves the equivalence without claiming that the logarithmic determinants of all tuples coincide.
+See [P.M37117 58–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L58-L84) and [reading lines 64–90](../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L64-L90).
+
+#### Ordinary transport and the stronger transport using a failed test
+
+The next three results assume compatibility of the ordinary determinants with the map $\phi$.
+In triv, when $\phi(K)\subset U$, all images of the original coordinates are integral.
+The original tuple $z$ is dual to $D$ and has determinant one.
+Thus $\phi\circ z$ gives an integral witness of determinant one in the target.
+For $s\ge0$, the product $\phi(g)\varpi^s$ is integral. Here it suffices that $v_U(\varpi)<1$.
+It satisfies the local test in every degree.
+This is why the pull of a weight at a trivial restriction can be set equal to one.
+
+In up the restriction $O$ is admissible over the original coefficient field.
+The source local bound holds for every source uniformizer with exponent $m-c$, where $c'\le c\le m$.
+The target test has exponent $m-c'$.
+Choose a source uniformizer $\pi$ using the discrete-valuation-ring lemma.
+For $m=0$ the twists and determinant powers disappear.
+The source integral tuple can be mapped into $U$, and the comparison reduces to integrality of $\phi g$.
+For $m>0$ apply w553964 to the source test to obtain
+$$
+v_O(g)\le v_O(\pi)^c v_O(\Lambda_D(u))^m.
+$$
+Transfer the comparison to $U$ by w321856.
+Compatibility of the derivative determinant and products gives
+$$
+\Lambda_{D'}(\phi\circ u)=\phi(\Lambda_D(u)).
+$$
+The target uniformizer $\varpi$ dominates $\phi\pi$ in value.
+It also has value less than one, so lowering the exponent from $c$ to $c'$ can only increase its power.
+It follows that
+$$
+v_U(\phi g)\le v_U(\varpi)^{c'}v_U(\Lambda_{D'}(\phi\circ u))^m.
+$$
+The reverse direction of w553964 at $U$ supplies the asserted target test.
+The proof uses the natural exponent comparison, not a bound on a ramification index.
+See [P.M37117 91–107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L91-L107), [reading lines 97–113](../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L97-L113).
+
+The transport v761359 is needed when the target weight cannot be compared directly with the source least bound.
+Take $r,\mu,w>0$.
+Suppose $g$ passes the degree-$m$ test for weight $r+1$ at every uniformizer of $O$.
+Suppose $b$ fails the degree-$w$ test at $O$ for weight $r$, for a specified uniformizer $\pi$.
+Assume $\phi b$ passes the degree-$w$ test at $U$ for weight $\mu$.
+The theorem proves the target degree-$m$ test for $\phi g$ at weight $\mu$.
+When $m=0$, it reduces immediately to up.
+Otherwise put $C=m\mathbin{\lceil/\rceil}(r+1)$ and $M=m\mathbin{\lceil/\rceil}\mu$.
+By w553964 applied to $g$ and $\phi b$, there are tuples $u,y$ with
+$$
+v_O(g)\le v_O(\pi)^C v_O(\Lambda_D(u))^m,\qquad
+v_U(\phi b)\le v_U(\varpi)^{w\mathbin{\lceil/\rceil}\mu}v_U(\Lambda_{D'}(y))^w.
+$$
+The failed test implies, for this very same tuple $u$,
+$$
+v_O(\pi)^{w\mathbin{\lceil/\rceil}r}v_O(\Lambda_D(u))^w<v_O(b).
+$$
+Applying the strict-comparison lemma once strengthens this inequality by a uniformizer:
+$$
+v_O(\pi)^{w\mathbin{\lceil/\rceil}r}v_O(\Lambda_D(u))^w
+\le v_O(\pi)v_O(b).
+$$
+Since $w,r>0$, write $w\mathbin{\lceil/\rceil}r=c+1$.
+The image $\phi\pi$ is nonzero and integral, so the power representation for the target DVR supplies $e$ with
+$$
+v_U(\phi\pi)=v_U(\varpi)^e.
+$$
+Any target uniformizer initially chosen by the DVR theorem has the same value as $\varpi$.
+After transferring the strict-test inequality and the bound on $g$ to $U$, set $a=v_U(\phi(\Lambda_D(u)))$, $d=v_U(\Lambda_{D'}(y))$ and $t=v_U(\varpi)$.
+In this notation the three comparisons give
+$$
+v_U(\phi g)\le t^{eC}a^m,\qquad
+t^{e(c+1)}a^w\le t^e v_U(\phi b),\qquad
+v_U(\phi b)\le t^{w\mathbin{\lceil/\rceil}\mu}d^w.
+$$
+The target test requires a tuple with bound $t^M$ times its logarithmic determinant value to the $m$th power.
+The source separates the cases $a<d$ and $d\le a$.
+
+If $a<d$, the strict-comparison lemma in the target yields $a\le td$.
+Since $t^{eC}\le1$ and $M\le m$, one obtains
+$$
+v_U(\phi g)\le a^m\le t^m d^m\le t^M d^m.
+$$
+The tuple $y$ is then the required target witness.
+If $d\le a$, the candidate tuple is instead $\phi\circ u$.
+When $a=0$, the first comparison forces $v_U(\phi g)=0$, since $m>0$.
+This supplies the inequality for that tuple without cancellation of $a$.
+For positive $a$, cancel $t^e$ in the second comparison (the uniformizer is nonzero).
+Bound $d^w$ by $a^w$ in the third comparison and cancel $a^w>0$.
+The result is
+$$
+t^{ec}\le t^{w\mathbin{\lceil/\rceil}\mu}.
+$$
+As $0<t<1$, this gives the reverse inequality on exponents,
+$$
+w\mathbin{\lceil/\rceil}\mu\le ec.
+$$
+Apply v952775 with the previously chosen $c$.
+It gives $M\le eC$; thus $t^{eC}\le t^M$.
+The mapped tuple now satisfies the desired comparison.
+The reverse implication of w553964 finishes both branches.
+This proof retains the failed source test at the smaller weight $r$; dropping that hypothesis would lose the exponent comparison.
+See [P.M37117 108–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L108-L139) and [reading lines 114–145](../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L114-L145).
+
+#### Mapping weighted sections and their generic weights
+
+Return to [P.M49911 12–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49911.lean#L12-L40).
+The lemma pp proves compatibility of pull with composition of field maps.
+If the second map has its whole image in the tested ring, both sides give one.
+Otherwise the weight is evaluated at its comap.
+The membership test for the first image in that comap is precisely the test for the composite image in the original ring.
+This verifies the equality even when a nontrivial restriction becomes trivial at the earlier field.
+
+In w428124, a nontrivial restriction of an admissible target place is admissible over $k$.
+The map sends every original coefficient into the image of the new coefficient field, which lies in the target place.
+The published valuation restriction alternative supplies discreteness when the source image is not wholly contained.
+The two facts give the required relative-place predicate.
+In w379032, let $T$ witness generic multiplicity one for $\mu$.
+The finite set witnessing it for $\phi_*\mu$ is the image of $T$ under the injective field map.
+A target place containing this set either contains the entire source field (so the weight is one by definition), or restricts to an admissible source place containing $T$.
+In the latter case the original generic multiplicity condition gives weight one.
+
+For w529478 assume the frames on the two fields are compatible:
+$$
+D'_i(\phi x)=\phi(D_i x).
+$$
+The determinant comparison follows by applying this identity to all matrix entries.
+For $g\in R_m(D,\mu)$ the weighted-section property supplies each original local test.
+At a target place with trivial restriction use triv.
+At a nontrivial restriction the pulled weight is exactly $\mu(O)$.
+Both conductor exponents in up use $c=c'=m\mathbin{\lceil/\rceil}\mu(O)$.
+The bound $c\le m$ follows from v510590.
+Hence up proves the local target condition at every admissible place.
+Membership of $\phi g$ in the target submodule follows by the defining span inclusion.
+The argument establishes image inclusion without imposing generic multiplicity one.
+See [WeightedSectionsUnderFieldMaps, lines 18–46](../Edition/P/UniformPoints/W/WeightedSectionsUnderFieldMaps.lean#L18-L46).
+
+#### Descending a finite stable submodule over an algebraically closed coefficient field
+
+The converse inclusion requires v417229 in [P.M49911 44–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49911.lean#L44-L93).
+Here $F$ is algebraically closed, $V$ is a finitely generated $F$-submodule of $L$, and $V$ is stable under field self-maps fixing $j(K)$, mapping the coefficient field into itself and commuting with the target derivations.
+The conclusion is
+$$
+V\subseteq\operatorname{span}_F\{j(a):j(a)\in V\}.
+$$
+The supplied base-change property extends every $k$-automorphism $s$ of $F$ to a map $\alpha_s$ of $L$ fixing $j(K)$ and acting by $s$ on coefficients.
+The proof checks that these extended maps commute with $D'$.
+It suffices to check this on $j(K)$ and on $F$.
+On $j(K)$ it follows from compatibility with $D$ and the fact that the map fixes the image.
+On $F$ both derivative values vanish.
+Induction over addition, multiplication and inversion then extends the identity to $L$, using field generation by the two sets.
+The inverse automorphism on coefficients extends in the same manner.
+The composite $\alpha_s\alpha_{s^{-1}}$ fixes $j(K)$ and $F$ pointwise.
+The identical field-generation induction proves that this composite fixes every element of $L$.
+The stability hypothesis therefore applies to all the chosen maps.
+They also preserve the subalgebra $A=F[j(K)]$: this follows by subalgebra induction, using their action on the generators and coefficients.
+
+First prove descent for an element of $V\cap A$.
+The semilinear-span input v467982 is applied with the coefficients $F$, the embedded elements of $K$, and the maps $\alpha_s$.
+The available automorphism-existence input v905798 provides the coefficient automorphisms required by that theorem.
+For a scalar $c$ and $a\in K$,
+$$
+\alpha_s(c\,j(a))=s(c)j(a).
+$$
+This is the semilinearity condition; it follows from multiplicativity and the two prescribed restrictions of $\alpha_s$.
+The separate subalgebra-to-span input v179057 identifies membership in $A$ with the span needed by the semilinear theorem.
+Thus any element in $V\cap A$ lies in the span of elements of $j(K)$ that belong to $V$.
+
+It remains to handle a finitely generated submodule $V$ whose elements are not initially in $A$.
+Since the field generated by $F$ and $j(K)$ is $L$, every element of $L$ is a quotient of elements of $A$.
+For a finite set $S\subset L$, construct $r\in A$ nonzero with $rS\subset A$ by induction on $S$.
+Start with $r=1$ for the empty set.
+If the new element has presentation $a/b$ with $a,b\in A$ and $b\ne0$, replace $r$ by $rb$.
+For the new element the product is $ra\in A$.
+For an old element $x$, the product is $(rx)b\in A$.
+The new multiplier is nonzero because both factors are nonzero in a field.
+If the presentation uses $b=0$ in the totalized division convention, the new element is zero, so no change of multiplier is necessary.
+This is the finite denominator lemma den.
+
+Choose $S$ generating $V$ and let
+$$
+U=A/V=\{t\in L:tV\subset A\},
+$$
+where the quotient notation on submodules denotes the multiplier submodule.
+The common denominator $r$ belongs to $U\cap A$; the property on $S$ extends to its span by linearity.
+The submodule $U$ is stable under all $\alpha_s$.
+For $t\in U$ and $v\in V$, write
+$$
+\alpha_s(t)v=\alpha_s(t\,\alpha_{s^{-1}}(v)).
+$$
+The inverse map preserves $V$, so the argument of the outer map lies in $A$.
+The outer map preserves $A$, giving the required multiplier property.
+Apply the previously proved descent for elements in the intersection with $A$, now to $U$ and $r$.
+Because $r\ne0$, not every element of the embedded field belonging to $U$ can vanish.
+Choose $j(a)\in U$ nonzero.
+Then $j(a)g\in A$ for each $g\in V$.
+The inverse $j(a)^{-1}=j(a^{-1})$ also lies in $A$.
+Consequently $g\in A$.
+The descent for $V\cap A$ now gives the asserted span inclusion for all $g\in V$.
+The finite generation is used for the common denominator, not to conclude that the field extension is finite.
+See [reading lines 50–99](../Edition/P/UniformPoints/W/WeightedSectionsUnderFieldMaps.lean#L50-L99).
+
+#### Descending an individual local condition
+
+The lemma v105279 in [P.M49911 95–122](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49911.lean#L95-L122) proves downward transfer at positive degree.
+The target weight $\mu'$ must agree with the source weight on nontrivial restrictions.
+Assume the pointwise adapted height bound for $j(a)$ at every target place; the goal is the source bound for $a$.
+Fix a source admissible ring and a uniformizer $\pi$.
+In the universal degree-one branch of the frame alternative, all supplies the required degree-$m$ bound directly.
+Otherwise choose an adapted tuple $u$ and its distinguished index $i$.
+The base-change hypotheses transfer transcendence-basis status to $j\circ u$.
+The place-lifting theorem supplies a target place $U$ whose restriction is exactly the original source ring $O$, with the required adapted chart on $j\circ u$.
+The proof identifies the restriction by proving both directions of membership in the valuation ring.
+The target adapted-place theorem supplies an admissibility proof and a target uniformizer $\varpi$.
+Apply the assumed target condition at this ring and this uniformizer.
+The swap lemma replaces the target uniformizer in the twist by the image of $\pi$.
+The target restriction is nontrivial because the image of $\pi$ has value strictly less than one.
+The weight comparison hypothesis now replaces $\mu'(U)$ by the source weight.
+Thus the test concerns the image of exactly the twisted source element, not a new element with an independent exponent.
+Temporarily denote that element by $x=a\pi^{m-m\mathbin{\lceil/\rceil}\mu(O)}$.
+The test supplies a tuple $y$ integral in the target ring and
+$$
+v_U(jx)\le v_U(J_{D'}(y))^m.
+$$
+
+Choose the target derivation frame dual to $j\circ u$.
+The original local separation and monogenicity input produces an étale chart at the source adapted tuple.
+The proof maps its rational-coordinate subfield into the corresponding target subfield by the field-adjoin inclusion.
+The chart transfer v508129 provides the transported integrality and étale data.
+The derivative-preservation input w374330 then bounds the determinant of the new dual derivations on the integral tuple $y$.
+The bound is at most one.
+Change the frame from $D'$ to these new derivations.
+The factor introduced by this change is the determinant of $D'$ on $j\circ u$, which is $j(J_D(u))$ by compatibility.
+Hence
+$$
+v_U(jx)\le v_U(j(J_D(u)))^m.
+$$
+The source determinant is nonzero because $u$ is a transcendence basis and both source frames are dual frames.
+It follows that $j(x/J_D(u)^m)$ is integral in $U$.
+As $U$ restricts to the chosen source place, $x/J_D(u)^m$ belongs to the source ring.
+The source adapted tuple $u$ is integral by its adapted-place data.
+Thus $u$ witnesses the desired original ordinary determinant bound.
+This supplies every source local test and proves v105279.
+The proof does not infer descent merely from the formal equality of the two derivative determinants: the chart integrality and the place lift are used before that equality.
+See [reading lines 101–128](../Edition/P/UniformPoints/W/WeightedSectionsUnderFieldMaps.lean#L101-L128).
+
+#### Passing to an algebraic closure and returning to the given coefficient field
+
+For v044035 ([P.M49911 124–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49911.lean#L124-L147)), let $m>0$ and let $\mu$ have generic multiplicity one.
+The aim is the reverse span inclusion for a general $F$, without assuming $F$ algebraically closed.
+Extend $F$ to its algebraic closure $\bar F$.
+Use the supplied field-base-change existence theorem to choose a new field $L'$ and embedding $j':L\to L'$ over $F$.
+Equip $L'$ with its $k$-algebra structure through the composition of the scalar maps.
+The two scalar tower compatibilities follow from that construction.
+The source verifies that if $T$ generates $L$ as a field over $F$, then $j'(T)$ generates $L'$ over $\bar F$.
+Indeed, its field closure contains the entire image of $L$ by the field-adjoin induction, and the latter image generates $L'$ over $\bar F$.
+This transfers the field-generation clause for the composite $j'j$.
+The transcendence-degree clause follows by the two supplied degree equalities.
+Finite generation for the original frame on $L$ likewise yields finite generation for the new field over $\bar F$.
+Choose the frame $D''$ dual to the transported basis.
+The frame-compatibility theorem makes the derivations commute with $j'$.
+Apply w529478 to the given element $g\in R_m(D',j_*\mu)$.
+The result is
+$$
+j'g\in R_m(D'',j'_*(j_*\mu))=R_m(D'',(j'j)_*\mu),
+$$
+where the equality of weights is pp.
+The new weight has generic multiplicity one by w379032 applied to the composite.
+Therefore the section property w605964 gives finite generation of this new section submodule.
+
+For any field self-map $\alpha$ of $L'$ fixing $(j'j)(K)$, mapping $\bar F$ into itself and commuting with $D''$, apply w529478 again.
+The composite $\alpha j'j$ equals $j'j$ because $\alpha$ fixes this image.
+The composition formula pp consequently identifies the resulting weight with the original weight on $L'$.
+This proves the precise stability required by v417229.
+Apply v417229 over the algebraically closed field $\bar F$ to express $j'g$ in the span of elements $(j'j)a$ belonging to the new section space.
+Each such $a$ satisfies the source pointwise bound by v105279, since the pulled weight agrees with $\mu$ at every nontrivial restriction.
+Using the section characterization converts that pointwise bound to $a\in R_m(D,\mu)$.
+Thus
+$$
+j'g\in\operatorname{span}_{\bar F}\bigl(j'(j(R_m(D,\mu)))\bigr).
+$$
+The published span-descent theorem v037707 and the linear-independence part of the base-change property bring this membership back to $L$:
+$$
+g\in\operatorname{span}_F j(R_m(D,\mu)).
+$$
+No assumption that the original coefficient field itself is algebraically closed was introduced.
+The algebraic closure was an auxiliary extension used for stable-submodule descent.
+See [reading lines 130–153](../Edition/P/UniformPoints/W/WeightedSectionsUnderFieldMaps.lean#L130-L153).
+
+#### Assembly of the two weighted-section statements
+
+The proof of w297448 first packages the two frame-compatibility facts using the existing theorems v042171 and v387518.
+Transcendence bases transfer to the new coefficient field, and dual derivations commute with the field map.
+The scalar-tower identity supplies the coefficient-map condition needed in w428124 and w529478.
+It then proves the equality of submodules by the two inclusions.
+
+For degree zero, it uses the supplied lower-comparison theorem w790521 for the unweighted sections.
+At every discrete place choose a uniformizer using w630540.
+In the degree-zero adapted test both the twist and the determinant power simplify to one.
+The equivalence w106561 identifies the resulting integrality condition with the unweighted test.
+In the reverse direction of that equivalence the same degree-zero simplification supplies a weighted-section witness.
+This accounts for the separate degree-zero branch; v044035 was proved only for positive degree.
+At positive degree the converse inclusion is precisely v044035.
+The image inclusion for every degree is w529478 extended by the span property.
+Together these give the first clause of w364420.
+
+For the second clause, let all $j(b_i)$ satisfy the weight-$\mu'$ bounds at degree $w>0$, with $\mu'$ everywhere positive.
+The positive-weight part of w605964 first gives the uniform degree-$w$ bound for every $j(b_i)$.
+This uniform bound is the adapted height test with constant weight $w$.
+Apply v105279 at degree $w$ with the constant weight $w$ on both fields.
+The required agreement on nontrivial restrictions is automatic for a constant function.
+Each $b_i$ therefore satisfies the original uniform degree-$w$ condition.
+For the remaining inclusion fix $g\in R_m(D,\mu_b)$ and an arbitrary target place $U$.
+If the image of $K$ is contained in $U$, use triv.
+Otherwise the restriction $O$ is admissible, and the source section condition gives the local test at $O$ for weight $\mu_b(O)$.
+This weight is at least one by its definition.
+Write $\mu_b(O)=s+1$ for a natural $s$.
+If $s=0$, the source exponent in up is $c=m\mathbin{\lceil/\rceil}1=m$.
+The target exponent parameter $c'=m\mathbin{\lceil/\rceil}\mu'(U)$ is at most $m$.
+Thus up gives the desired test directly.
+If $s>0$, the maximum-with-one definition and $s<s+1$ imply
+$$
+s<\inf\{r>0:\text{all the specified source tests for }b_i\text{ hold at weight }r\}.
+$$
+Here the infimum is the natural-number sInf in the definition.
+In particular $s$ cannot satisfy the predicate in this set.
+Since $s>0$, failure of membership is failure of at least one of the local tests, rather than failure of the positivity condition.
+Choose such an index $i$ and a uniformizer at which the source degree-$w$ test fails.
+The given membership of $j(b_i)$ supplies the corresponding target test at weight $\mu'(U)$.
+The membership of $g$ supplies its source test at weight $s+1$.
+Now apply v761359 with $r=s$ and $\mu=\mu'(U)$.
+Its required positivity assumptions hold by construction and by the hypothesis on $\mu'$.
+It supplies exactly the target test at degree $m$.
+As $U$ was arbitrary, the section characterization yields $jg\in R_m(D',\mu')$.
+This proves the second clause without identifying the two weight functions or replacing the minimum-weight argument by an inequality assumed in advance.
+
+The full assembly is [reading lines 156–192](../Edition/P/UniformPoints/W/WeightedSectionsUnderFieldMaps.lean#L156-L192); the statement is [WeightedSectionBoundsByDimension, lines 59–61](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L59-L61).
+It enters the certificate assembly through [P.M22716 line 45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L45).
+The field-model and étale descent inputs remain calls to their published proofs, as do the semilinear span theorem, the frame alternative, and the local Jacobian estimate.
+Neither the residue-power lifting w745613 nor the degree compression w496632 is proved by this passage.
+
 ### Completing the dimension induction for the degree of a basis witness
 
 The geometric induction step used in the double-exponential bound is w922810 in [P.M61470 116–119](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L116-L119).
