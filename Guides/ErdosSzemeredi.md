@@ -169,6 +169,78 @@ $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.
 `P.M23267 288–296` and `P.M23267 338–366` specialize the exclusion argument.
 `P.M64160 92–97` records the tower comparisons that make $N_0$ sufficient.
 
+See the line-anchored passage translation below for the counting lemma and the closing contradiction read in full.
+
+## Line-anchored passage translation: half the pairs have large ratio height
+
+<!-- passage-translation:start -->
+Two steps close the exclusion argument `w506289` (`P.M23267:137–286`,
+project-03): a counting lemma `w850898` at `P.M23267:98–135`, and the final
+four lines at `P.M23267:271–286` where the excluded configuration contradicts
+itself. The unit estimate and the weighted closeness comparison in between
+(lines 142–270) are black boxes here, already traced in the guide above.
+Every citation `P.Mxxxxx:a–b` refers to lines `a–b` of the original
+obfuscated module in project-03, recoverable byte-for-byte (SHA-256 checked
+against the source inventory) with
+`python3 scripts/edition.py --restore project-03 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w850898` | `P.M23267:98–135` | `theorem w850898 (Γ) (H) (M) (h0 : 0 ∉ Γ) (hΓ : Γ.Nonempty) (hM : ∀ U, (∀ x ∈ U, v818239 x ≤ H) → #U ≤ M) (hΓ2 : 2 * M ≤ #Γ) : H / 2 ≤ (∑ c₀ ∈ Γ, ∑ c ∈ Γ, v818239 (c / c₀)) / (#Γ) ^ 2` | reading name `half_height_le_mean_ratio_height` |
+| `v818239` | `P.M23267:100–101` | `v818239 x` (normalized log height) | the guide's ratio height `logHeight₁ x / [K : ℚ]` |
+| `w506289` | `P.M23267:137–286` | `theorem w506289 (r) (κ K₁ A ε coeffSum2) (k E M D R₀) (hSU ...) (hM ...) (hD ...) ... : ¬ v581810 K κ K₁ R₀` | reading name `exclude_valuation_configuration` |
+
+### The counting lemma (`P.M23267:98–135`)
+
+Fix `c₀ ∈ Γ`. Division by `c₀` is injective (`Set.InjOn`, lines 108–111)
+since `c₀ ≠ 0` (`0 ∉ Γ`). Hence the image of the filtered set
+`{c ∈ Γ | height (c / c₀) ≤ H}` under division by `c₀` is a set of that same
+cardinality, all of whose elements have height at most `H`. The count
+hypothesis `hM` bounds it by `M` (`w740289`, lines 107–113). This is the
+guide's sentence: at most half the set can have `height (c / c₀) ≤ H`, since
+`2M ≤ #Γ`.
+
+The remaining `c` therefore have ratio height strictly above `H`. Splitting
+the sum at the filter (lines 114–122) and bounding each large term below by
+`H` gives `(Γ − M) * H` below the sum over `Γ × Γ` for this fixed `c₀`
+(`w657095`, `w220781`). Summing over all `c₀` and dividing by `#Γ ^ 2`
+(lines 126–135) yields the mean ratio height at least `H / 2`. Note the
+lemma is applied in the guide with `H := 8H₀ + 1`, giving mean at least
+`(8H₀ + 1) / 2`, of which the guide uses the weaker form `H₀ + 1/8` after
+weighting.
+
+### The closing contradiction (`P.M23267:271–286`)
+
+`w974735` (lines 271–275) records the upper bound: the weighted mean ratio
+height over large sets `cls` is at most `H₀`, from `w238452.trans` and the
+bound `w794749` at the cost of `2K₁ ≥ 0`. `w800715` (lines 276–283) records
+the lower bound: for each large `Γ`, the counting lemma applied with
+`H := 8H₀ + 1`, count bound from `hM` (the small-height count at height
+`8H₀ + 1` supplied through `hU`-side data `w305649`), gives mean at least
+`(8H₀ + 1) / 2`, weighted by `wt Γ ≥ 0` (`w169137`). `w376869` (lines
+284–285) uses that the large sets carry total weight at least `1/4`
+(`w619423`), so the weighted mean is at least `(8H₀ + 1) / 2 * (1/4)`.
+Together with `w974735`, `linarith` at line 286 closes: `(8H₀ + 1) / 8 ≤ H₀`
+is false. This is the guide's contradiction, with the weight `1/4` explicit.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The height function `v818239` and its nonnegativity `Height.zero_le_logHeight₁`
+  at `P.M23267:102`. Used at its type only.
+- The unit estimate and weighted closeness comparison inside `w506289`
+  (`P.M23267:142–270`), including the definitions `T`, `B`, `H₀`, `ρ₁`.
+- The weight facts `w619423` (total weight of large sets at least `1/4`) and
+  `w169137` (weights nonnegative), and the count transfer `w305649`.
+<!-- passage-translation:end -->
+
 ## Reading the source
 
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
