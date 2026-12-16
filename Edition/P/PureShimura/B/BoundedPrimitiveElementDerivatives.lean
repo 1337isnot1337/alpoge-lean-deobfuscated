@@ -48,7 +48,7 @@ theorem exists_scalar_mul_integral_poly [Fintype τ] [DecidableEq τ] (v : (Opti
   simp only [Function.comp_def, exists_injective_family_of_distinct_fibers]
   ring
 
-theorem normalize_with_positions {e Δ N : ℕ} [IsDomain (CoordinateRing5 Y 1 z)] (hd : DegreeBound4 Y 1 z e Δ) {Φ : (Fin (e + 1) → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0)
+theorem exists_bounded_projection_with_nonzero_deriv {e Δ N : ℕ} [IsDomain (CoordinateRing5 Y 1 z)] (hd : DegreeBound4 Y 1 z e Δ) {Φ : (Fin (e + 1) → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0)
     (h2 : Function.Injective (fderiv ℂ Φ 0)) (h3 : map Φ (𝓝 0) = 𝓝[transport2 Y 1 z] (Φ 0)) (h0 : Φ 0 ≠ 0) (hx : Φ 0 ∈ transport2 Y 1 z)
     (hδ : (e + 1) * (Δ * (e + 1) ^ e) = d) (hN : Fintype.card (ExponentOfDegree (Option (Fin (e + 1))) d) = N) :
     ∃ M : Option (Fin (e + 1)) × κ → ℕ, (∀ i, M i ≤ N * d + (d + N * d)) ∧ hNLeMul3 Y z (M ·) ∧ AlgebraicIndependent ℂ (someCoordinateClass Y z (M ·)) ∧
@@ -281,7 +281,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
     obtain ⟨Φ, p1, p2, hTwoPowAck, hFourSmul, hQuintic⟩ := hs y y.2
     have : IsDomain (CoordinateRing5 Y 1 z) := cone_ring_isDomain h.exists_torsion_mul_eval_ne_zero ⟨y, y.2⟩
     rw [← closure_eq_homogeneous_vanishing, ← p2] at hQuintic
-    obtain ⟨M, m1, hModelInput8, base_ad_cube_mul_vec, hDistinctBound, v, hMBound14, hProdNe10⟩ := normalize_with_positions h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
+    obtain ⟨M, m1, hModelInput8, base_ad_cube_mul_vec, hDistinctBound, v, hMBound14, hProdNe10⟩ := exists_bounded_projection_with_nonzero_deriv h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
     obtain ⟨w, t1, t2, hwSpec⟩ := joint_consequence_of_inputs h hB (by omega) M _ m1 hN v hMBound14 _ hProdNe10
     exact ⟨_, by rw [eval_aeval_linearForm, ← p2, ← evalNoneDeriv_apply]; exact t2, aeval_linearForm_isHomogeneous _ (combination_isHomogeneous w).pderiv, fun μ => CramerKernelSpan.mono (hwSpec μ) (by push_cast; exact hW),
       exists_homogeneous_derivative_relation hModelInput8 base_ad_cube_mul_vec hDistinctBound (combination_isHomogeneous w) t1⟩

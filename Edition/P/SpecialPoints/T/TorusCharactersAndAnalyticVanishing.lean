@@ -75,7 +75,7 @@ theorem norm_le_one_of_mapsTo_mul {Ω : Set (d → ℂ)} (rowSchedule : Bornolog
   rw [Pi.mul_apply, Pi.pow_apply, norm_mul, norm_pow] at this
   exact this.not_gt ((div_lt_iff₀ (norm_pos_iff.2 n)).1 hk)
 
-theorem normalize_with_positions {Ω Z : Set (d → ℂ)} {F : (d → ℂ) → ℂ} (l : d → d → ℂ) (o : IsOpen Ω) (hcLe2 : Convex ℝ Ω) (rowSchedule : Bornology.IsBounded Ω)
+theorem eq_zero_of_analyticOnNhd_of_eq_zero_on_mul_invariant {Ω Z : Set (d → ℂ)} {F : (d → ℂ) → ℂ} (l : d → d → ℂ) (o : IsOpen Ω) (hcLe2 : Convex ℝ Ω) (rowSchedule : Bornology.IsBounded Ω)
     (z : 0 ∈ Ω) (hAnalytic2 : AnalyticOnNhd ℂ F Ω) (m : ∀ σ, (l σ * ·) '' Ω = Ω) (ind : ∀ k : d → ℤ, (∀ σ, ∏ j, l σ j ^ k j = 1) → k = 0)
     (hDataZ : ∀ σ, MapsTo (l σ * ·) Z Z) (hAtZero3 : ∀ x ∈ Z, F x = 0) {u : d → ℂ} (hNondegProj : u ∈ Z) (h : u ∈ Ω) (n : ∀ j, u j ≠ 0) :
     ∀ x ∈ Ω, F x = 0 := by
@@ -197,7 +197,7 @@ theorem analytic_consequence_of_theta_data (hDistLe6 : ThetaBaseExistence) (hInp
   have x0 : act2 γ D.y₀ ∈ D.X := (((canonical_heights_holds3 D M).1 γ).1 g1).1.2.le ⟨_, hBaseMemX, rfl⟩
   obtain ⟨u, hu⟩ := hCoordInRange _ x0
   have hIotaAnalytic := (LinearMap.toContinuousLinearMap ι).analyticAt
-  have := normalize_with_positions (Ω := ι ⁻¹' (D.co D.y₀ '' D.X)) (F := φ ∘ ι) (u := u) (Z := {u | ∃ t ∈ Submonoid.closure (range δ),
+  have := eq_zero_of_analyticOnNhd_of_eq_zero_on_mul_invariant (Ω := ι ⁻¹' (D.co D.y₀ '' D.X)) (F := φ ∘ ι) (u := u) (Z := {u | ∃ t ∈ Submonoid.closure (range δ),
       translateWitt t (act2 γ D.y₀) ∈ D.X ∧ ι u = D.co D.y₀ (translateWitt t (act2 γ D.y₀))}) (fun σ j => l (ρ.J σ) (ρ.J j, 0))
     ((Set.ext fun u => ⟨fun m => hOCondition.ge ⟨m, ι u, hPmFixesIota u⟩, fun m => (hOCondition.le m).1⟩ : ι ⁻¹' O = ι ⁻¹' (D.co D.y₀ '' D.X)) ▸
       hOSpec.preimage ι.continuous_of_finiteDimensional)

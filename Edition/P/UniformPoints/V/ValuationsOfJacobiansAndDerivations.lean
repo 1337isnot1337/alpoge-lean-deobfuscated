@@ -160,7 +160,7 @@ theorem derivation_mem_and_valuation_le (left_supplement_of_base : AnalyticFrame
       ring
   have hUnit : ∀ {w : K}, O.valuation w = 1 → w ≠ 0 ∧ w ∈ O ∧ w⁻¹ ∈ O := fun h => ⟨(Valuation.ne_zero_iff _).1 (h.trans_ne one_ne_zero),
     (O.valuation_le_one_iff _).1 h.le, (O.valuation_le_one_iff _).1 (by rw [map_inv₀, h, inv_one])⟩
-  refine ⟨fun R top hR => hDerivMem19 δ (DiscreteValuationDerivation.normalize_with_positions un.1 un.2.1 fac (fun a m => (hR a m).1) ?_ δ (fun a m => (hR a m).2) sp) hDerivMem31,
+  refine ⟨fun R top hR => hDerivMem19 δ (DiscreteValuationDerivation.derivation_uniformizer_mem un.1 un.2.1 fac (fun a m => (hR a m).1) ?_ δ (fun a m => (hR a m).2) sp) hDerivMem31,
     fun β hBeta hAux hb c => ?_⟩
   · simpa only [Algebra.adjoin_eq] using IntermediateField.mem_adjoin_iff_div.1 (top.ge (show π ∈ (⊤ : IntermediateField k K) from trivial))
   obtain ⟨e, w, hwMem23, rfl⟩ := fac β ((O.valuation_le_one_iff _).1 hAux.le) hBeta

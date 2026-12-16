@@ -39,7 +39,7 @@ theorem sum_conj_sub_apply {ι : Type} [Fintype ι] (c : ι → ℂ) (A A' : ι 
     (Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring))
 def queryKey (A : Matrix p p ℤ) : Matrix p p ℚ := A.map Int.cast
 
-theorem normalize_with_positions (E : Datum2) {ι : Type} [Group ι] (Γ : Subgroup ι) (ρ : ι →* Matrix p p ℤ) (r : Vec2 E.n ℚ →ₗ[ℚ] Matrix p p ℚ)
+theorem exists_torsionMatrixCompatibility_in_conj_span (E : Datum2) {ι : Type} [Group ι] (Γ : Subgroup ι) (ρ : ι →* Matrix p p ℤ) (r : Vec2 E.n ℚ →ₗ[ℚ] Matrix p p ℚ)
     (K : Vec2 E.n ℝ → Matrix p p ℝ) (hInj35 : Function.Injective r) (r1 : ∀ x y, r (ad E.L ℚ x *ᵥ y) = r x * r y - r y * r x)
     (r2 : ∀ (f : ℝ →ₗ[ℚ] ℚ) y, f.mapMatrix (K y) = r (f ∘ y)) {B : Set (Vec2 E.n ℝ)} (h1 : B ⊆ E.X)
     (h2 : ∀ γ ∈ Γ, ∀ y ∈ B, ∃ y' ∈ B, K y' = frameZeroSet (ρ γ) * K y * frameZeroSet (ρ γ⁻¹))
@@ -185,7 +185,7 @@ theorem exists_lie_subspace_of_family (a : OptimalSubvarietyInputs) (x : LieAndA
   have eK : ∀ p ∈ S, hEvenRename b ℝ (B.flipFirstBlock (G.point2 p.2.1)) = (2 : ℝ)⁻¹ • R.K p.2.1 := fun p hp => by
     rw [r2, MixedDatum.flipFirstBlock, blockRepresentation_baseChange, hBSpec.hcLe2 (MixedShimura2.tau2 (G.point2 p.2.1).1) (hMemX p hp).1.2]
     simp only [fromBlocks_smul, smul_zero, inv_smul_smul₀ (two_ne_zero' ℝ)]
-  obtain ⟨U, u1, hUSpec⟩ := normalize_with_positions B.E Γ R.ρ (hEvenRename b ℚ) (hEvenRename b ℝ) (B := (fun p => B.flipFirstBlock (G.point2 p.2.1)) '' S) (fun y y' e => by
+  obtain ⟨U, u1, hUSpec⟩ := exists_torsionMatrixCompatibility_in_conj_span B.E Γ R.ρ (hEvenRename b ℚ) (hEvenRename b ℝ) (B := (fun p => B.flipFirstBlock (G.point2 p.2.1)) '' S) (fun y y' e => by
       obtain ⟨y₁, y₂, rfl⟩ := LinearGroup.SubmoduleModel.exists_paired_vector B.e y
       obtain ⟨yFirst, y₂', rfl⟩ := LinearGroup.SubmoduleModel.exists_paired_vector B.e y'
       simp only [blockRepresentation_baseChange, fromBlocks_inj] at e

@@ -116,7 +116,7 @@ theorem trans {φ} (h : IsLocalThetaSystem Λ R) (m : IsCompatibleThetaWeight Λ
   rw [(k y hy).2, Complex.add_re, Complex.log_re, Complex.ofReal_re, norm_div,
     Real.log_div (norm_ne_zero_iff.2 (k y hy).1) (norm_ne_zero_iff.2 c0), sub_add_cancel]
 
-theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈ Λ, ‖x - l‖ ≤ D)
+theorem exists_periodic_and_hermitianForm_locallyRealPartHolomorphic {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈ Λ, ‖x - l‖ ≤ D)
     (Ψ : (Fin g → ℂ) → (Fin g → ℂ) → ℝ) (hc : ∀ x, Continuous (Ψ x))
     (rel : ∀ x x', ∀ l ∈ Λ, ∀ y ∈ ball x (10 * r), y + l ∈ ball x' (10 * r) →
       IsLocallyRealPartHolomorphic (fun z => Ψ x' (z + l) - Ψ x z) y) :
@@ -218,7 +218,7 @@ theorem IsLocalThetaSystem.flat (h : IsLocalThetaSystem Λ R) (k : IsFullLattice
   have lt : 10 * (δ / 20) < δ := by linarith
   choose Ψ p1 _ hStep16 using fun x => exists_compactSupport_extension_of_continuousOn (by positivity) lt ((m.cont _ _ (a x)).mono (b x))
   have b' := fun x => (ball_subset_ball lt.le).trans (b x)
-  obtain ⟨u, H, u1, huMem14, h1, h2⟩ := normalize_with_positions (r := δ / 20) (by positivity) hD Ψ p1 fun x x' l hl y hy hy' => by
+  obtain ⟨u, H, u1, huMem14, h1, h2⟩ := exists_periodic_and_hermitianForm_locallyRealPartHolomorphic (r := δ / 20) (by positivity) hD Ψ p1 fun x x' l hl y hy hy' => by
     refine (trans h m (a x) (a x') hl (b' x hy) (b' x' hy')).congr ?_
     filter_upwards [isOpen_ball.mem_nhds hy, (continuous_add_const l).continuousAt.eventually
       (isOpen_ball.mem_nhds hy')] with z c d

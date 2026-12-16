@@ -27,7 +27,7 @@ theorem exists_primitive_root_aux_field (relativeMass : l ≠ 0) (h : l ≤ b) :
 theorem aux_field_totally_complex (h : 4 ≤ b) : IsTotallyComplex (boundedAlgField b) := (exists_primitive_root_aux_field four_ne_zero h).elim fun _ r =>
   nrRealPlaces_eq_zero_iff.1 (InfinitePlace.IsPrimitiveRoot.nrRealPlaces_eq_zero_of_two_lt (by omega) r)
 theorem aux_field_degree_and_size_bounds (h : 4 ≤ b) : K.AuxiliaryGaloisFields.logT b 6 (finrank ℚ (boundedAlgField b)) ∧ K.AuxiliaryGaloisFields.logT b 151 (discrBound (boundedAlgField b)) := by
-  have := (normalize_with_positions K.everyAtom.algebraic_height_properties h (finite_bounded_algebraic b).toFinset fun z => (finite_bounded_algebraic b).mem_toFinset.1).2
+  have := (exists_bounded_integral_primitive_element K.everyAtom.algebraic_height_properties h (finite_bounded_algebraic b).toFinset fun z => (finite_bounded_algebraic b).mem_toFinset.1).2
   rw [Set.Finite.coe_toFinset] at this
   obtain ⟨d, _, -, M, -, m, -, -, -, -, -, -, D, -⟩ := this
   have t : K.AuxiliaryGaloisFields.logT b 0 2 := ⟨h, le_trans (by omega) h⟩

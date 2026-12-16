@@ -25,7 +25,7 @@ theorem exists_congruence_level_comparison {M s : ℕ} (M0 : 0 < M) (h' : Index2
   obtain ⟨i, h⟩ : ∃ i, Index2 D.L D.y₀ (Γ ⊓ D.level2 M) i := by
     obtain ⟨T, -, t⟩ := h'.2
     obtain ⟨-, T', -, t'⟩ := PureShimuraBounds2.F.index (D := D) lv M0
-    obtain ⟨_, U, n1, hUCondition, -, -, hUConclusion⟩ := normalize_with_positions (H := D.level2 1) (fun γ g => t γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => t' γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
+    obtain ⟨_, U, n1, hUCondition, -, -, hUConclusion⟩ := exists_subgroup_normalized_le_inf_coset_reps (H := D.level2 1) (fun γ g => t γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => t' γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
     exact ⟨_, fun γ g => h'.1 γ g.1, U, le_rfl, fun γ g => (hUConclusion γ (HasLocalProductExpansion.mem_level_one_of_isAut lv g)).imp fun _ a => ⟨a.1, n1 a.2, hUCondition a.2⟩⟩
   have l : Γ ⊓ D.level2 M ≤ Γ := inf_le_left
   generalize Γ ⊓ D.level2 M = N at *

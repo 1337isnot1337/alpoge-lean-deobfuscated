@@ -83,7 +83,7 @@ theorem weightLevelSet {α₀ o} (l : 0 < L) (h : congruentModAwayFromP L (auxWi
   and_congr_right' (and_congr_left' ⟨fun u => sameValueAt_trans (congruentMod_of_eqv fact_prime u) h, fun u => eqv_of_congr l (sameValueAt_trans u (sameValueAt_symm h))⟩)
 variable {a a' : LevelStructure2 e (3 * M)} (hCoprime24 : M.Coprime p) (m : a ∈ e.𝒜 _) (m' : a' ∈ e.𝒜 _)
 include hCoprime24 m m'
-theorem normalize_with_positions (o : Prop) [CommRing K] [Nontrivial K] (χ : LatticeModel.IsTranslationBound e a a' →+* K) (h : ∀ f, (∀ α y ζ ζ' Γ', (o → PreservesIntegralityOnKernel e.w D α) →
+theorem exists_boxTagIndex_of_splitGadget_vanishing (o : Prop) [CommRing K] [Nontrivial K] (χ : LatticeModel.IsTranslationBound e a a' →+* K) (h : ∀ f, (∀ α y ζ ζ' Γ', (o → PreservesIntegralityOnKernel e.w D α) →
     IsSplitGadget e N a a' κ α y ζ ζ' Γ' → val e a a' e.ι ζ ζ' Γ' f = 0) → χ f = 0) : ∃ α₀, congruentModAwayFromP (3 * M) (auxWidth p α₀) κ ∧ ∃ (B : Type) (_ : CommRing B),
     ∃ ι ι' ω ζ k c, BoxTagIndex a a' (SchemeClass e.w D (3 * M) (2 * N) o α₀) B ι ι' ω ζ k c ∧ ∀ f, (∀ ev, HasCompatibleGaloisLift k (SchemeClass e.w D (3 * M) (2 * N) o α₀) C
       (fun r => .X (.inl r)) (fun r => .X (.inr (.inl r))) ((p : LatticeModel.IsTranslationBound e a a') ^ (2 * N) • 1) ((p : LatticeModel.IsTranslationBound e a a') ^ k • genericMatrix2 a a') ev →
@@ -98,7 +98,7 @@ theorem normalize_with_positions (o : Prop) [CommRing K] [Nontrivial K] (χ : La
   rw [map_pow_smul, map_pow_smul, map_pow_smul, map_pow_smul, map_one4, map_one4, genericMatrix_map_coordinateEval, Matrix.mul_smul, Matrix.mul_one, c2]
 theorem extended_group_law_consequences (o : Prop) {ξ baseHom2 Γ} (h : ∀ f, (∀ α y ζ ζ' Γ', (o → PreservesIntegralityOnKernel e.w D α) → IsSplitGadget e N a a' κ α y ζ ζ' Γ' →
     val e a a' e.ι ζ ζ' Γ' f = 0) → val e a a' e.ι ξ baseHom2 Γ f = 0) : ∃ α y, (o → PreservesIntegralityOnKernel e.w D α) ∧ IsSplitGadget e N a a' κ α y ξ baseHom2 Γ := by
-  obtain ⟨α₀, g, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := normalize_with_positions hCoprime24 m m' o (coordinateEval e.ι ξ baseHom2 Γ) h
+  obtain ⟨α₀, g, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := exists_boxTagIndex_of_splitGadget_vanishing hCoprime24 m m' o (coordinateEval e.ι ξ baseHom2 Γ) h
   obtain ⟨-, α, u, x, x', y, E, E', c', h1, h2, o, o', h3, h4⟩ := compatible_lift_of_vanishing_condition T _ (coordinateEval_comp_C ..) h
   obtain rfl : x = ξ := RingHom.ext fun r => (congrFun h1 r).trans (coordinateEval_X_inl ..)
   obtain rfl : x' = baseHom2 := RingHom.ext fun r => (congrFun h2 r).trans (coordinateEval_X_inr_inl ..)
@@ -111,7 +111,7 @@ theorem curve_valuation_ratio_cases (K : Type) [Field K] [CharZero K] (j : e.W �
     (∀ i, IsAlgebraic x.range (x' (a'.t i))) ∧ (∀ i i', IsAlgebraic x.range (Γ i i')) ∧ ∀ i f (O : ValuationSubring K), normProduct.ThetaRatioCoordinates a' i f →
       (∀ r, x r ∈ O) → ∃ T ∈ 𝒞.𝒯 3, ∀ l ∈ T, x' (f l) ≠ 0 ∧ ∀ l', x' (f l') / x' (f l) ∈ O := by
   let i := algebraMap K (AlgebraicClosure K)
-  obtain ⟨α₀, -, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := normalize_with_positions hCoprime24 m m' False (coordinateEval j x x' Γ)
+  obtain ⟨α₀, -, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := exists_boxTagIndex_of_splitGadget_vanishing hCoprime24 m m' False (coordinateEval j x x' Γ)
     fun f u => h f fun α y ζ ζ' Γ' => u α y ζ ζ' Γ' False.elim
   obtain ⟨-, z, -, -, h1, h2, h3⟩ := exists_lift_of_vanishing_condition T (i.comp (coordinateEval j x x' Γ)) fun f u => (congrArg i (h f u)).trans i.map_zero
   have h1 : z.comp ι = i.comp x := RingHom.ext fun r => (h1 r).trans (congrArg i (coordinateEval_X_inl ..))

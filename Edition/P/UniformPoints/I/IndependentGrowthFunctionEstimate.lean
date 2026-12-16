@@ -15,8 +15,8 @@ theorem left_independent_input_proof (derivation_space_properties_proof : Unifor
   have p := UniformBounds2.ResidueFieldSpecialization.taggedIndex_inv_iff.1 hTransfer.2.2.1
   have f := fun m => (derivation_space_properties_proof k K fg σ z D coordForm m).1
   by_cases hXbZero : x b = 0
-  · exact normalize_with_positions f hs hTransfer.2.2.2 (mul_ne_zero hTransfer.2.1 one_ne_zero) (p none) (fun i => by simp [y, hXbZero]) hInvJNonneg mt mt'
-  · refine normalize_with_positions f hs hTransfer.2.2.2 (mul_ne_zero hTransfer.2.1 hXbZero) (p (some b)) (fun i => ?_) hInvJNonneg mt mt'
+  · exact exists_poly_valuation_mul_div_le f hs hTransfer.2.2.2 (mul_ne_zero hTransfer.2.1 one_ne_zero) (p none) (fun i => by simp [y, hXbZero]) hInvJNonneg mt mt'
+  · refine exists_poly_valuation_mul_div_le f hs hTransfer.2.2.2 (mul_ne_zero hTransfer.2.1 hXbZero) (p (some b)) (fun i => ?_) hInvJNonneg mt mt'
     rw [mul_assoc, mul_div_cancel₀ _ hXbZero]
     exact p (some (J i))
 end UniformPoints2.GradedDimensionBounds.W

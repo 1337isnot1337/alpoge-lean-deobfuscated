@@ -73,7 +73,7 @@ theorem discrRootHeight_nonneg (k : ComplexSubfield) [NumberField k] : 0 ≤ log
 variable {𝒟 C C'}
 set_option maxHeartbeats 800000 in
 attribute [local irreducible] GrowthBounds.E in
-theorem normalize_with_positions (a : OptimalSubvarietyInputs) {U c c1 level15 μ d : ℕ} {α : Fin μ → ℂ} {ρ : ℂ} {V : Set (B.P r)} (J : BoundedData 𝒟 C C' U c c1 level15 α ρ V) {H t : ℝ} {p : B.P r}
+theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvarietyInputs) {U c c1 level15 μ d : ℕ} {α : Fin μ → ℂ} {ρ : ℂ} {V : Set (B.P r)} (J : BoundedData 𝒟 C C' U c c1 level15 α ρ V) {H t : ℝ} {p : B.P r}
     (hp : p ∈ V) (A1 : RelationInput α d H) (A2 : RelationInput (Sum.elim α (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) p))) d t) (hNotRegular : ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V p) :
     RelationInput (Sum.elim α (mem_roots_map_of_eval_eq_zero ((stateAt 𝒟.θ (C.θ M)) p))) d ((d + H + 2) ^ E 1 (E 1 U)) ∨ ∃ (σ : ℂ ≃+* ℂ) (p' : B.P r), (∀ i, σ (α i) = α i) ∧
       GaloisRelated (B.X r) (stateAt 𝒟.θ (C.θ M)) σ p p' ∧ (hasSmallSubSpecial 𝔲 (E 170 (E 1 U)) p'.1 ∨ PureShimura2.H.Small2 B.D p'.2 (E 1 U : ℕ)) := by

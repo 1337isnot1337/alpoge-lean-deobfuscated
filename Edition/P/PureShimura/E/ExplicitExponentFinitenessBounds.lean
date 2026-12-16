@@ -89,7 +89,7 @@ theorem of_components (lv : F.CanonicalHeights2) (eq : heightComparison3) (un : 
 theorem bound_doubling_of_energy_minimal (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (defectIdeal : latticeIndexConst D c) : transferConst2 D (2 * c) := by
   refine fun G _ ρ 𝒯 _ B F _ hB s hs τ hτ U N v U' N' ha p ⟨x, hxMem, hxSpec⟩ ha' hd hN hn => ?_
   have hDiagonalCondition : ∀ {U y}, D.TorsionMatrixCompatibility U y → D.IsAdmissibleExtension (commutatorPreimage D U U) y := fun o => ⟨o.1, commutatorPreimage_isSub, mem_commutatorPreimage_iff2.2 o.2.2⟩
-  obtain ⟨W, le, mem, hWSpec⟩ := normalize_with_positions lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
+  obtain ⟨W, le, mem, hWSpec⟩ := exists_le_and_torsionMatrixCompatibility lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
   obtain ⟨V, hVLe, hVCondition, hLower⟩ := (minLie D W _).1 (hWSpec s hs)
   have pf := ((minLie D V _).2 hVCondition).2.1
   have hInfLeReduceV : project2 W ⊓ D.pp (s false) ≤ project2 V := (Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (lie_image_span_mono hVLe)) (by

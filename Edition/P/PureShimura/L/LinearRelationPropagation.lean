@@ -76,7 +76,7 @@ theorem prod_mul_pow_eq_prod_updates (tb : Siegel2.HolomorphicTranscendenceDegre
     exact (Polynomial.map_ne_zero_iff h.1).2 P0
   · rw [e, ← (hβ t ht).2]
     exact hP _ (hβ t ht).1
-theorem normalize_with_positions (tb : Siegel2.HolomorphicTranscendenceDegreeRules) (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (analytic_charts_of_domain_properties : G.AnalyticProjectionSections) (arc_bound_of_chart_properties : G.TranscendenceDegreeComparison) {D : Datum2} (c : ThetaCoordinateChange D) {U : ShiftedBaseIndex D.n} {p : Vec2 D.n ℝ}
+theorem sum_mul_idx5_eq_zero_of_eventually_zero (tb : Siegel2.HolomorphicTranscendenceDegreeRules) (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (analytic_charts_of_domain_properties : G.AnalyticProjectionSections) (arc_bound_of_chart_properties : G.TranscendenceDegreeComparison) {D : Datum2} (c : ThetaCoordinateChange D) {U : ShiftedBaseIndex D.n} {p : Vec2 D.n ℝ}
     (hU : D.TorsionMatrixCompatibility U p) {v : ℂ → smallCols c.N} (hAnalytic2 : AnalyticOnNhd ℂ v (ball 0 1))
     (hWitness : ∀ t ∈ ball (0 : ℂ) 1, v t ∈ c.Ω ∧ c.pt (v t) ∈ D.scheme_bound_of_auxiliary_inputs U p) (arithmetic_action_preserves_curve : D.LocalModelGrowth fun t => c.pt (v t))
     (rk : ∀ a, HasTranscendenceDegreeAtMost a (fun t => D.co D.y₀ (c.pt (v t))) → D.hFinMod U p ≤ a) {ρ : ℕ} (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ)
@@ -184,7 +184,7 @@ theorem local_relation_propagation (tb : Siegel2.HolomorphicTranscendenceDegreeR
     have r1 : HasTranscendenceDegreeAtMost 1 fun t => embed2 θ c₁ (c.pt (z (l t))) := prod_mul_pow_eq_prod_updates tb hB ((2 : ℂ) • (w - w₀)) (fun i t ht =>
       (analyticAt_pi_iff.1 ((hε _ (lb t ht)).2.2.1.comp (la t)) i).differentiableAt.differentiableWithinAt) fun t ht =>
         ⟨(hε _ (lb t ht)).2.2.2.1.1, (hε _ (lb t ht)).2.2.2.1.2.trans (by rw [hl, hw])⟩
-    refine ⟨U, l1 ▸ (hUSpec _ h2).2, u1, fun ρ g b h => normalize_with_positions tb ch idealUnit analytic_charts_of_domain_properties arc_bound_of_chart_properties c u1 hAnalytic2
+    refine ⟨U, l1 ▸ (hUSpec _ h2).2, u1, fun ρ g b h => sum_mul_idx5_eq_zero_of_eventually_zero tb ch idealUnit analytic_charts_of_domain_properties arc_bound_of_chart_properties c u1 hAnalytic2
       (fun t ht => ⟨(hε _ (lb t ht)).2.1, hUSpec t ht⟩) arithmetic_action_preserves_curve (fun a ha => Nat.le_of_succ_le_succ (hUPathSpec a 1 ha r1)) g b ?_⟩
     rw [← hLineZero] at h
     exact (la 0).continuousAt.eventually h

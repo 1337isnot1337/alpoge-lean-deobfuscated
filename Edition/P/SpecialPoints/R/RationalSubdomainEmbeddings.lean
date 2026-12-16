@@ -209,7 +209,7 @@ theorem all (cn : ProjectiveThetaImageInvariance) {K : Subgroup (IntGL D'.n)} (h
     · rw [Finset.prod_insert n, ← t, ← pj, ← (o j x hx).2, ← r, ← mul_pow, realScaledPeriod, cast_integral_matrix_mul, complexMatrix_mul, point_map_mul_real (hZero5 β b1) (h.mem y hy)]
       rfl
 omit k in
-theorem normalize_with_positions (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) {M b n T W : ℕ} (hCubeMul : 3 ∣ M) {q : Fin m → ℚ} {a : Fin m → ℕ}
+theorem exists_nonvanishing_pullback_multiplier (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) {M b n T W : ℕ} (hCubeMul : 3 ∣ M) {q : Fin m → ℚ} {a : Fin m → ℕ}
     (sq_le_mul_self : ∀ j, (α * ι j)ᵀ * killingMatrix2 D'.L ℚ * (α * ι j) = q j • killingMatrix2 (E j).L ℚ) (exists_fourth_roots : ∀ j, (b : ℝ) * q j = a j) (down2 : D'.n ≤ n)
     (hFactLe3 : ∀ j, a j * n.factorial ≤ T) {Γ : Subgroup (IntGL D.n)} (t : ∀ β ∈ Γ, IsAut2 D.L D.y₀ β ∧ ∀ j, ∃ δ ∈ (E j).level2 3,
       queryKey δ * π j = π j * queryKey β ∧ ∃ γ ∈ D'.level2 M, castMap2 γ * (α * ι j) = α * ι j * castMap2 δ ∧ ∀ t, ad D'.L ℚ t * (α * ι j) = 0 → castMap2 γ *ᵥ t = t)

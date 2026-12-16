@@ -52,7 +52,7 @@ theorem hDualDerivations (σ : ℂ →+* ℂ) (a : isAutomorphismMatrix D G) (m 
     ((congrArg (· * g') (N.ComplexStructureProjections.killing_invariant_of_automorphism a)).symm.trans (by rw [mul_assoc, e, mul_one])).symm
   exact ⟨(fixed_iff_of_transpose_intertwine (L.killing_det_ne_zero D.mem) p (transpose_proj_killing y') (k _ _ a u)).1 m.a,
     (fixed_iff_of_transpose_intertwine (L.killing_det_ne_zero D.mem) (transpose_proj_killing y') p (k _ _ (isAutomorphismMatrix_inv a u) (nonsing_inv_mul _ a.1))).1 m.b⟩
-theorem normalize_with_positions (σ : ℂ →+* ℂ) (hy : y ∈ D.X) (a : isAutomorphismMatrix D G) (m : SingleStepContraction ((D.bracket2 y).map σ) (D.bracket2 y') G) (Z : Vec2 D.n ℂ) :
+theorem pm_mulVec_eq_zero_iff_and_trace_eq (σ : ℂ →+* ℂ) (hy : y ∈ D.X) (a : isAutomorphismMatrix D G) (m : SingleStepContraction ((D.bracket2 y).map σ) (D.bracket2 y') G) (Z : Vec2 D.n ℂ) :
     (D.pm y *ᵥ Z = 0 ↔ D.pm y' *ᵥ G *ᵥ (σ ∘ Z) = 0) ∧
       (D.pm y *ᵥ Z = 0 → σ (D.bracket2 y * ad D.L ℂ Z).trace = (D.bracket2 y' * ad D.L ℂ (G *ᵥ (σ ∘ Z))).trace) := by
   obtain ⟨d1, d2⟩ := hDualDerivations σ a m
@@ -244,7 +244,7 @@ theorem valuation_criterion_of_bound (hFinMod : FunctionalTranscendence.Defining
   · refine (VectorField.fderiv_apply_lieBracket a.contDiffAt le_top (vectorField_analyticAt K z p).differentiableAt
       (vectorField_analyticAt K u p).differentiableAt).symm.trans ?_
     rw [lieBracket_vectorField K idealUnit, map_neg]; rfl
-  · obtain ⟨c1, c2⟩ := normalize_with_positions (RingHom.id ℂ) base_point_mem_domain (chart2 ch idealUnit hy).1 (EntrywiseAnalyticAt.P.chart_single_step_contraction ch idealUnit hy) (D.e2 (-D.co D.y₀ y) *ᵥ Z)
+  · obtain ⟨c1, c2⟩ := pm_mulVec_eq_zero_iff_and_trace_eq (RingHom.id ℂ) base_point_mem_domain (chart2 ch idealUnit hy).1 (EntrywiseAnalyticAt.P.chart_single_step_contraction ch idealUnit hy) (D.e2 (-D.co D.y₀ y) *ᵥ Z)
     rw [show E D y *ᵥ (RingHom.id ℂ ∘ (D.e2 (-D.co D.y₀ y) *ᵥ Z)) = Z from (mulVec_mulVec Z (E D y) (D.e2 (-D.co D.y₀ y))).trans (by
       rw [mul_eq_one_comm.1 (e2_neg_coord_mul_E_eq_one ch hy), one_mulVec])] at c1 c2
     rw [V_apply, V_apply, (K.bij.2 y hy).2.2, ground_dominates_ack_iterates K (c1.2 h), ← c2 (c1.2 h), mulVec_zero, map_zero, map_zero, sub_zero, zero_sub]

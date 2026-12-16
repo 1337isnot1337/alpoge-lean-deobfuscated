@@ -44,7 +44,7 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduct
     obtain ⟨⟨C, hC⟩, -, sec⟩ := cr
     have := slotDegree (W Qbar p) (W Ω p) (W L p)
     have hIndexArith : (m + 1) * j + (1 + (N + i) * m) + i + N = (m + 1) * (j + (N + i)) + 1 := by ring
-    have a := (sec ι' h C C' hC hC' _ _ (hBlockSum2 C (j + (N + i)) _ hC (hp.trans (by ring)) hIndexArith)).1 g (normalize_with_positions ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
+    have a := (sec ι' h C C' hC hC' _ _ (hBlockSum2 C (j + (N + i)) _ hC (hp.trans (by ring)) hIndexArith)).1 g (mem_pm_pow_mul_of_mem_span_pow_mul ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
       ((span_le.2 fun a x => by
         obtain ⟨g, a1, a2, a3⟩ := mem_reduceSpan_iff.1 x
         exact mem_reduceSpan_iff.2 ⟨g, (hM g a1).2, a2, a3⟩).trans (bV ι' h).le) (Eq.trans hSpanEq36 (by rw [hSpanK]; exact hBaseEq10 ι' h)) ((hAux j _ hp hIndexArith).le hg))

@@ -126,7 +126,7 @@ theorem finiteDimensional_over_transcendenceBasis2 {z : σ → K} (t : IsTransce
   have := fg_top_iff.1 h
   have := Algebra.EssFiniteType.of_comp k (adjoin k (range z)) K
   exact Algebra.finite_of_essFiniteType_of_isAlgebraic
-theorem normalize_with_positions [CharZero k] [Finite σ] (j : K →ₐ[k] L) {z : σ → K} (t : IsTranscendenceBasis k z) (fg : (⊤ : IntermediateField k K).FG) (t' : IsTranscendenceBasis F (j ∘ z))
+theorem mem_span_range_of_mem_derivation_stable_dvr [CharZero k] [Finite σ] (j : K →ₐ[k] L) {z : σ → K} (t : IsTranscendenceBasis k z) (fg : (⊤ : IntermediateField k K).FG) (t' : IsTranscendenceBasis F (j ∘ z))
     (fg' : (⊤ : IntermediateField F L).FG) (hj : adjoin F (range j) = ⊤) (g : L) (h : ∀ O : ValuationSubring L, IsDiscreteValuationRing O → (∀ c, algebraMap F L c ∈ O) → (∀ y, j y ∈ O) →
       (∀ δ : Derivation F L L, (∀ y, δ (j y) ∈ range j) → ∀ x ∈ O, δ x ∈ O) → g ∈ O) : g ∈ Submodule.span F (range j) := by
   have := finiteDimensional_over_transcendenceBasis2 t fg

@@ -35,7 +35,7 @@ theorem nonvanishing_invariant_and_dimension_bounds (o : ContainsSpecialLinear2 
   have : levelPowerOperator (hFrame7 o) (Fintype.card τ) 0 := ⟨hτ⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 o) hV).comp
   exact ⟨predicate_bound_ack_six o, le_ack_six_of_scale_bound o _, le_ack_six_of_scale_bound o _⟩
-theorem normalize_with_positions (o : ContainsSpecialLinear2 N) (hκ : Fintype.card κ ≤ N) (hτ : Fintype.card τ ≤ N) {V : (κ → ℂ) → Prop} (hV : coeffBound2 N V)
+theorem exists_bounded_monic_ratio_relations (o : ContainsSpecialLinear2 N) (hκ : Fintype.card κ ≤ N) (hτ : Fintype.card τ ≤ N) {V : (κ → ℂ) → Prop} (hV : coeffBound2 N V)
     {g : τ → MvPolynomial κ ℂ} (hg : ∀ t, productCoeff N (g t)) (S : τ → Set κ) {a b : MvPolynomial κ ℂ} (ha : a.totalDegree ≤ N)
     (hb : b.totalDegree ≤ N) (e : ∀ t, Fin N → MvPolynomial (S t) ℂ) (he : ∀ t i, (e t i).totalDegree ≤ N)
     (n : ∃ y, V y ∧ ¬ eval y a * eval y b = 0) (h : ∀ t, ratioSatisfiesMonicEquation V (g t) a b (S t) (e t)) :

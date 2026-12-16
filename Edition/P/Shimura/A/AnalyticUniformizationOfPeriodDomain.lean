@@ -113,7 +113,7 @@ theorem lift_analyticAt {f : Vec2 n ℂ → Vec2 n ℝ} (h : AnalyticAt ℝ f ξ
   have d := (a.fun_add (analyticAt_ad_mulVec (D := D) c a)).fun_add (analyticAt_const_smul 2⁻¹ (analyticAt_ad_mulVec (D := D) c (analyticAt_ad_mulVec (D := D) c a)))
   simp only [lift, liftPair_eq_mulVec_basePoint, e2, add_mulVec, one_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec]
   exact d.fun_add (analyticAt_ad_mulVec ((analytic_at_const_mul_vec _ analyticAt_id).fun_sub (analyticAt_const_smul _ (analyticAt_ad_mulVec c b))) d)
-theorem normalize_with_positions : uniformLevelBound := fun n D y₀ h => by
+theorem exists_convex_analytic_chart_of_hodge_generator : uniformLevelBound := fun n D y₀ h => by
   obtain ⟨m, L', α, β, A⟩ := exists_integral_adjoints D
   obtain ⟨γ, g⟩ := A.exists_linear_lift_of_differences h
   obtain ⟨χ, p⟩ := h.2.2.1

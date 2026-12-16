@@ -95,7 +95,7 @@ theorem exists_int_lift_of_reduction : TranscendentalLiftOfRationals := by
   refine ⟨Ω, inferInstance, this, β, top_unique fun a _ => Subfield.closure_le (t := (IntermediateField.adjoin ℚ (range β)).toSubfield).2
     (IntermediateField.subset_adjoin _ _) (top.ge (Subfield.mem_top a)), fun a h => ?_, ⟨hAlgIndep, c, hRootProp⟩, fun f h => ?_,
     fun R hBounded28 h => (map_eq_zero φ).1 ((aeval_mem_of_total_degree_le φ β R).trans (ty R hBounded28 h))⟩
-  · have m : a ∈ (toRatSubalgebra lc).comap φ.toRatAlgHom := normalize_with_positions ρ top al D hD (fun i m => (map_eq_zero φ).1 ((tr i _).trans (s i m)))
+  · have m : a ∈ (toRatSubalgebra lc).comap φ.toRatAlgHom := mem_subalgebra_of_isAlgebraic_of_inv_pderiv_mem ρ top al D hD (fun i m => (map_eq_zero φ).1 ((tr i _).trans (s i m)))
       (fun i o => d i (by rw [← (hEvalAux i).2, ← tr, o, map_zero, val_zero13])) (fun i => (v i).1) (fun i => show φ _ ∈ z.A by
         rw [map_inv₀, tr]; exact lc _ (hEvalAux i).1 ((hEvalAux i).2.trans_ne (d i))) h
     exact IntermediateField.mem_bot.2 ⟨z.val (φ a), φ.injective ((map_ratCast φ _).trans (fin lc m (h.algHom φ.toRatAlgHom)).symm)⟩

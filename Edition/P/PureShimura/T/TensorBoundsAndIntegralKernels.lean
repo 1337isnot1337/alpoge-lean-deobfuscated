@@ -105,7 +105,7 @@ theorem exists_bounded_kernel_basis (z : boundedIntegralKernelStatement) (n ν j
     rw [Matrix.map_mul, Matrix.map_mul, map_rho2, vecMul_vecMul, ← mul_assoc, rho_mul_rho_inv3, one_mul, ← vecMul_vecMul, k (e.1, _), zero_vecMul]
   exact ⟨v, by rw [Matrix.map_mul, map_rho2, ← vecMul_vecMul, ← hvSpec, vecMul_vecMul, rho_mul_rho_inv3, vecMul_one]⟩
 
-theorem normalize_with_positions (nu : NumericalBounds) (n ν c : ℕ) : ∃ a e : ℕ, ∀ (D : Datum2) (T : ℝ) x P (N d : ℕ) (W : Matrix (Fin d) (Fin N → Fin D.n) ℝ),
+theorem exists_exponents_int_matrix_entriesBounded (nu : NumericalBounds) (n ν c : ℕ) : ∃ a e : ℕ, ∀ (D : Datum2) (T : ℝ) x P (N d : ℕ) (W : Matrix (Fin d) (Fin N → Fin D.n) ℝ),
     D.n ≤ n → N ≤ n → Fintype.card (Fin N → Fin D.n) ≤ ν → d ≤ ν → d ≠ 0 → BoundedSubdatumReduction D x P T → EntriesBounded2 (W * rho2 (Fin N) (hgZero2 ℝ P)) (T ^ c) →
     ∀ (Z : Matrix (Fin d) (Fin N → Fin D.n) ℤ) (F p k : SquareMatrix D.n ℝ) (L : Matrix (Fin N → Fin D.n) (Fin N → Fin D.n) ℝ) (R : SquareMatrix d ℂ) (ℓ σ j G : ℝ), ∀ y ∈ D.X,
       (∀ j, 𝐐[D, y] (F *ᵥ Pi.single j 1) (F *ᵥ Pi.single j 1) = 1) → EntriesBounded2 L ℓ → 0 ≤ ℓ → 0 < G → 0 < σ → hasFamilySizeWithAdvice D p → hasFamilySizeWithAdvice D k → k *ᵥ y = x →

@@ -24,7 +24,7 @@ theorem bounded_root_of_linear_relation {R : ℕ} {a b : ℤ} {q : ℚ} (hSizeBo
 theorem finite_bounded_algebraic (R : ℕ) : {z : ℂ | flagWeightsSatisfy R z}.Finite :=
   (left_independent_input_proof R).elim fun s h => s.finite_toSet.subset fun z m => m.elim fun P k => h.2 P z k.1 k.2.1 k.2.2.1 k.2.2.2
 
-theorem normalize_with_positions (algebraic_height_properties : algebraicHeightProperties) {R : ℕ} (hundred_le_lam : 4 ≤ R) (s : Finset ℂ) (hS : ∀ z ∈ s, flagWeightsSatisfy R z) : logT R 5 s.card ∧
+theorem exists_bounded_integral_primitive_element (algebraic_height_properties : algebraicHeightProperties) {R : ℕ} (hundred_le_lam : 4 ≤ R) (s : Finset ℂ) (hS : ∀ z ∈ s, flagWeightsSatisfy R z) : logT R 5 s.card ∧
     logT R 6 (finrank ℚ (adjoin ℚ (s : Set ℂ))) ∧ ∃ (_ : NumberField (adjoin ℚ (s : Set ℂ))) (ζ : adjoin ℚ (s : Set ℂ)) (M : ℕ) (Δ : ℤ),
       logT R 143 M ∧ IsIntegral ℤ ζ ∧ ℚ⟮ζ⟯ = ⊤ ∧ (minpoly ℤ ζ).natDegree ≤ finrank ℚ (adjoin ℚ (s : Set ℂ)) ∧
       (∀ j, |(minpoly ℤ ζ).coeff j| ≤ M * M) ∧ Δ ≠ 0 ∧ |Δ| ≤ M ∧ |NumberField.discr (adjoin ℚ (s : Set ℂ))| ≤ M ∧ ∀ z ∈ s, ∃ q : ℚ[X],
@@ -64,7 +64,7 @@ theorem bounded_primitive_element (algebraic_height_properties : algebraicHeight
   intro R S hundred_le_lam hS
   have hundred_le_lam : 65536 ≤ R := hundred_le_lam
   obtain ⟨s, rfl⟩ := ((finite_bounded_algebraic R).subset hS).exists_finset_coe
-  obtain ⟨n, d, _, ζ, M, Δ, m, isAutomorphism_of_congruence, top, m1, rho_inv_mul_rho, D_one_pos, D1, D2, co⟩ := normalize_with_positions algebraic_height_properties (by omega) s hS
+  obtain ⟨n, d, _, ζ, M, Δ, m, isAutomorphism_of_congruence, top, m1, rho_inv_mul_rho, D_one_pos, D1, D2, co⟩ := exists_bounded_integral_primitive_element algebraic_height_properties (by omega) s hS
   have r : logT R 0 R := ⟨by omega, le_rfl⟩
   have o : logT R 0 1 := r.of_dist_le2 (by omega)
   let ι := (adjoin ℚ (s : Set ℂ)).val

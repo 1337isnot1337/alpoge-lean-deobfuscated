@@ -44,7 +44,7 @@ theorem det_based_constant_holds (D : Datum2) : latticeIndexConst D (((killingMa
     exact (Siegel2.LatticeIndexProof.trace_isInteger_of_idempotent _ p _ c (hTraceCastEq _)).imp fun _ e => e.trans k.symm
   choose g hg using gi
   have hKillingCast : frameZeroSet (killingMatrix2 D.L ℤ) = killingMatrix2 D.L ℝ := rfl
-  obtain ⟨t1, t2, hTraceRelation, hTraceBound⟩ := normalize_with_positions hUSpec hVSpec le id pf (T := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate * of g)) (d := (killingMatrix2 D.L ℤ).det)
+  obtain ⟨t1, t2, hTraceRelation, hTraceBound⟩ := proj_mul_and_eigenvalue_bound_of_integral_grading hUSpec hVSpec le id pf (T := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate * of g)) (d := (killingMatrix2 D.L ℤ).det)
     (LinearGroup.EffectiveHeightBounds4.projection_zero_of_neg_eigenvector hVectorSpec).ne' (((Int.castRingHom ℝ).map_det _).trans_ne (killing_det_ne_zero D.mem)) E P fun a b => by
       rw [mulVec_mulVec, ← hKillingCast, ← map_mul, ← mul_assoc, mul_adjugate, smul_mul_assoc, one_mul, map_zsmul,
         show frameZeroSet (of g) = G from Matrix.ext hg, smul_mulVec, dotProduct_smul, hG, zsmul_eq_mul]

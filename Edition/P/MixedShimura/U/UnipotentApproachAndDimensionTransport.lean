@@ -39,8 +39,8 @@ theorem conj_sub_decomp {R : Type} [Ring R] {P E A G E' d : R} (h : G * E' = A *
   rw [mul_sub G, ← mul_assoc G E', h]; noncomm_ring
 theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement) (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hF : RelativeScaledBasisBound)
     (b1 : hBOne) (m : GaloisThetaTransport2 σ T T' u) (s : IsCompatibleSplitPresentation 𝔲 T B L₀) : ∃ β B', IsLowFixingSymplectic β ∧ tau2 (rationalSymplecticAction β T') = tau2 T' ∧ IsCompatibleSplitPresentation 𝔲 (rationalSymplecticAction β T') B' L₀ ∧
-      Module.finrank ℚ B' = Module.finrank ℚ B ∧ ApproximateIntertwining (fun K => ratMatrixToComplex β * hMem8 (u K)) (normalize_with_positions (mk true (Siegel2.partner (tau2 T)) B L₀))
-        (normalize_with_positions (mk true (Siegel2.partner (tau2 T')) B' L₀)) := by
+      Module.finrank ℚ B' = Module.finrank ℚ B ∧ ApproximateIntertwining (fun K => ratMatrixToComplex β * hMem8 (u K)) (castBlockCommutatorPreimage (mk true (Siegel2.partner (tau2 T)) B L₀))
+        (castBlockCommutatorPreimage (mk true (Siegel2.partner (tau2 T')) B' L₀)) := by
   obtain ⟨b₀, c₀, B', 𝒯, b, c, d, h1, h2, h3, h4, h5, hDepthExpLower, h7, hAuxBound, hGrowth, hGrowthAux, hConstructionAux, h12⟩ := GaloisActionOnDomainPoints.cellsFromWires (theta_datum l1 m.pure.src)
     (theta_datum l1 m.pure.tgt) (theta_property_of_scaled_basis_bound hF m.pure.src) (theta_property_of_scaled_basis_bound hF m.pure.tgt) (matches_on_torsion_of_matrix_compatibility b1 m) ((hHeightBound41 g r).1 _ m.src).2.1
     ((hHeightBound41 g r).1 _ m.tgt).2.1 (by rw [GaloisActionOnDomainPoints.realCast_J]; exact ((l1 g).1 _ m.pure.src).2.2.1) GaloisActionOnDomainPoints.intToRat_J.symm s.1.2.1 s.1.2.2.2
@@ -95,10 +95,10 @@ theorem transport_preserves_dim_of_inputs (l1 : coefficientNorm2) (routing_lower
   intro g r
   have main : ∀ σ (T T' : CoordinateFamily (g + r)) u (𝔲 : Sub r), GaloisThetaTransport2 σ T T' u → (∀ S ∈ 𝔲, S.IsSymm) →
       hFinMod (specialHull 𝔲 T') T' ≤ hFinMod (specialHull 𝔲 T) T ∧ (hFinMod (specialHull 𝔲 T) T ≤ hFinMod (specialHull 𝔲 T') T' →
-        ApproximateIntertwining (fun K => hMem8 (u K)) (normalize_with_positions (specialHull 𝔲 T)) (normalize_with_positions (specialHull 𝔲 T'))) := fun σ T T' u 𝔲 m hu => by
+        ApproximateIntertwining (fun K => hMem8 (u K)) (castBlockCommutatorPreimage (specialHull 𝔲 T)) (castBlockCommutatorPreimage (specialHull 𝔲 T'))) := fun σ T T' u 𝔲 m hu => by
     have mv : ∀ {α X}, IsLowFixingSymplectic α → X ∈ siegelBlockMatrices g r → rationalSymplecticAction α X ∈ siegelBlockMatrices g r ∧ hFinMod (specialHull 𝔲 (rationalSymplecticAction α X)) (rationalSymplecticAction α X) = hFinMod (specialHull 𝔲 X) X ∧
-        (∀ A ∈ normalize_with_positions (specialHull 𝔲 X), α * A * α⁻¹ ∈ normalize_with_positions (specialHull 𝔲 (rationalSymplecticAction α X))) ∧
-        ∀ A ∈ normalize_with_positions (specialHull 𝔲 (rationalSymplecticAction α X)), α⁻¹ * A * α ∈ normalize_with_positions (specialHull 𝔲 X) := fun {α X} p q => by
+        (∀ A ∈ castBlockCommutatorPreimage (specialHull 𝔲 X), α * A * α⁻¹ ∈ castBlockCommutatorPreimage (specialHull 𝔲 (rationalSymplecticAction α X))) ∧
+        ∀ A ∈ castBlockCommutatorPreimage (specialHull 𝔲 (rationalSymplecticAction α X)), α⁻¹ * A * α ∈ castBlockCommutatorPreimage (specialHull 𝔲 X) := fun {α X} p q => by
       obtain ⟨c0, -, c1, c2⟩ := hTransferRow g r α p
       have a := ((hSymplecticInput g r X q).2.2.2 α p).1
       have i := nonsing_inv_nonsing_inv α (SymplecticGroup.symplectic_det p.1)

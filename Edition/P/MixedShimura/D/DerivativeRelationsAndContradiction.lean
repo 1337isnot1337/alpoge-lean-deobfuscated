@@ -111,7 +111,7 @@ theorem shareChannel.fin (L : shareChannel D T 𝒟) (hD : D.withinBounds) [None
     (h : ∀ m (Δ : CoordinateFamily (g + r)) (Z : CoordinateFamily r), Δ.IsSymm → tau2 Δ = 0 → Z.IsSymm → (∀ f : MvPolynomial (PreservesUpper g r M ⊕ X) K,
       (∀ m, aeval (hNormSmul D.c₀ D.e (T m)) f = 0) → ∀ᶠ s in 𝓝 (0 : ℂ), aeval (hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s)) f = 0) →
       ∀ j, ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s) j = hNormSmul D.c₀ D.e (T m) j) : False := by
-  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.normalize_with_positions h0 hGlobal3 hTransfer43
+  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.exists_nonzero_compatible_derivation h0 hGlobal3 hTransfer43
   obtain ⟨Δ, G⟩ := L.exists_ratio_derivation_lift tan δ
   obtain ⟨Z, hDataZ, tr, ev⟩ := L.exists_symmetric_flow_preserving_relations G flow K hK h1 h2
   have := derivation_eq_of_mem_liftRing (d := 0) (tr j) (ev.mono fun m hm => (hasDerivAt_const _ _).congr_of_eventuallyEq

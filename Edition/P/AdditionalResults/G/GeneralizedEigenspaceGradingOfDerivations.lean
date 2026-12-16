@@ -225,7 +225,7 @@ theorem tor [CharZero F] {S : Set L} (top : adjoin F S = ⊤) {Λ : Finset F} (h
   have h2 : a * (t ^ k)⁻¹ * t ^ k ∈ adjoin (generalizedEigenField d l) {t} := mul_mem (IntermediateField.algebraMap_mem _ (⟨_, h1⟩ : generalizedEigenField d l)) (zpow_mem (mem_adjoin_simple_self _ t) k)
   rwa [inv_mul_cancel_right₀ (zpow_ne_zero k t0)] at h2
 
-theorem normalize_with_positions [CharZero F] [IsAlgClosed F] {ι : Type} [Fintype ι] (x : ι → L) (top : adjoin F (range x) = ⊤) (hx : ∀ i, d (x i) ∈ Submodule.span F (range x)) (h : ¬ IsSimpleTranscendental F L) (i : ι) :
+theorem derivation_eq_zero_of_mem_span_of_not_isSimpleTranscendental [CharZero F] [IsAlgClosed F] {ι : Type} [Fintype ι] (x : ι → L) (top : adjoin F (range x) = ⊤) (hx : ∀ i, d (x i) ∈ Submodule.span F (range x)) (h : ¬ IsSimpleTranscendental F L) (i : ι) :
     d (x i) = 0 := by
   classical
   have st : ∀ v ∈ Submodule.span F (range x), derivationEnd d v ∈ Submodule.span F (range x) :=
@@ -267,7 +267,7 @@ theorem exists_scalar_eigen_of_not_rational [CharZero F] [IsAlgClosed F] {ι : T
     ring
   have le : Submodule.span F (range ψ) ≤ (Submodule.span F (range fun i => ψ i * φ⁻¹)).comap (LinearMap.mulRight F φ⁻¹) :=
     Submodule.span_le.2 (range_subset_iff.2 fun i => Submodule.subset_span (s := range fun i => ψ i * φ⁻¹) ⟨i, rfl⟩)
-  have := normalize_with_positions d (fun i => ψ i * φ⁻¹) (top_unique (top.ge.trans (adjoin_le_iff.2 ?_))) (fun i => ?_) h
+  have := derivation_eq_zero_of_mem_span_of_not_isSimpleTranscendental d (fun i => ψ i * φ⁻¹) (top_unique (top.ge.trans (adjoin_le_iff.2 ?_))) (fun i => ?_) h
   · exact ⟨c, fun i => sub_eq_zero.1 ((mul_eq_zero.1 ((dq _).symm.trans (this i))).resolve_right (inv_ne_zero hPhiNe))⟩
   · rintro _ ⟨i, j, rfl⟩
     rw [← mul_div_mul_right _ _ (inv_ne_zero hPhiNe)]

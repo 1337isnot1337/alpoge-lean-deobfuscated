@@ -11,7 +11,7 @@ namespace SupplementaryConditions.T
 open Finset Matrix
 variable {L P F : Type} [Field L] [NumberField L] [Field F] [Fintype F] {m : ℕ}
 
-theorem normalize_with_positions {c : Fin (2 * m + 3) → L} {α β : Fin (2 * m + 3) → Fin m → L} {ξ η : P → L} {κ r : ℕ} {U : ℝ} (hUGe2 : 1 ≤ U)
+theorem logHouse_le_of_rowColumnSelection_D_ne_zero {c : Fin (2 * m + 3) → L} {α β : Fin (2 * m + 3) → Fin m → L} {ξ η : P → L} {κ r : ℕ} {U : ℝ} (hUGe2 : 1 ≤ U)
     (hκ : κ * m = r + m ^ 2) (hr : 2 * (m * (m ^ 2 + 2)) ^ 2 ≤ r) (r2 : 2 ≤ r) (e : F → P) (hn : 2 * (κ * m + 1) ≤ Fintype.card F)
     {pa pb pc pd : P} (ha : ξ pa = 0) (hb : ξ pb = η pb) (hd : η pd = 0) (h0 : ∀ p, η p = 0 → ξ p ≠ 0)
     (x0 : ∀ p, linearFormProduct c α β ξ η p ≠ 0 ∧ logHouse (linearFormProduct c α β ξ η p) ≤ U)

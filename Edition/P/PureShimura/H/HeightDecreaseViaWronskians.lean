@@ -21,7 +21,7 @@ def SchemeClass (e : ℕ) (c : ℝ) : Prop := ∀ (t : Fin e → ℂ) (k : ℕ) 
   (∀ O, hPowDiv2.isGaussValued t O → a ∈ O) → IsMaximalFiber t 2 (Real.exp B) a → Db (B + c * k) k a t
 def TaggedMatrixRank (c : ℕ) : Prop := ∀ (κ : Type) (t : κ → ℂ) (x : Fin 2 → ℂ) Q f, (∀ i, firstRadius Q t (x i)) → firstRadius Q x f → firstRadius ((Q + 2) ^ c) t f
 variable {c₃ extraCoeff r r' Q Q' Q₂ w w' ν μ : ℕ} {B a₁ a₂ c₄ : ℝ} {d d' : ℂ}
-theorem normalize_with_positions {e e' m m' : ℕ} (h : e' = e) (pt : PeriodTranscendenceBound e c₃) (cl : SchemeClass e c₄) (rk : TaggedMatrixRank extraCoeff) {t : Fin e' → ℂ} {x : Fin e → ℂ} {δ} {b : Fin r → ℂ}
+theorem db_of_jacobian_det_product {e e' m m' : ℕ} (h : e' = e) (pt : PeriodTranscendenceBound e c₃) (cl : SchemeClass e c₄) (rk : TaggedMatrixRank extraCoeff) {t : Fin e' → ℂ} {x : Fin e → ℂ} {δ} {b : Fin r → ℂ}
     {F : Subfield ℂ} {E : IntermediateField F ℂ} {q} {u G G' K A : ℂ} (du : Dual t δ) (hF : F = codeBit_closed t ⊔ .closure (.range b))
     (hb : ∀ i, firstRadius Q t (b i)) (fd : FiniteDimensional F E) (ga : IsGalois F E) (coordWeight : Module.finrank F E ∣ ν)
     (hx : ∀ j, x j ∈ E ∧ evalAlgebraic x (q j) ≠ 0 ∧ (q j).totalDegree ≤ Q ∧ ∀ i, j < i → (q j).degreeOf i = 0) (hu : u ∈ E)
@@ -91,7 +91,7 @@ theorem spanProductsNonzero_of_period_bound {e e' k : ℕ} (h : e' = e) (pt : Pe
   have hDenFactorNeZero := left_ne_zero_of_mul hDenomNe9
   rw [show z i * s 0 ^ (w * (e + 1)) / (l * W ^ w) = z i / s 0 / (l * W ^ w / s 0 ^ (w * (e + 1) + 1)) by
     rw [div_div_div_eq, pow_succ', mul_left_comm, mul_div_mul_left _ _ s0]] at size2
-  exact spanProducts_specialize (normalize_with_positions h pt cl rk du (survives_field_eq a' z' u' hsNe3).2.2 (fun i => isAlgebraicOverCoords_mono6 (hb i) (Nat.le_add_left Q' Q)) fd ga nu
+  exact spanProducts_specialize (db_of_jacobian_det_product h pt cl rk du (survives_field_eq a' z' u' hsNe3).2.2 (fun i => isAlgebraicOverCoords_mono6 (hb i) (Nat.le_add_left Q' Q)) fd ga nu
     (fun j => ⟨le (a2 j), q0 j, (degree_blockSum_ge j).1.trans (Nat.le_add_right Q Q'), (degree_blockSum_ge j).2⟩) (le (a1 i)) size2 d0 hdPrime2 hDominated3 hDistOne (by
       simp [hJNe5, hLeftFactorNeZero, hDenFactorNeZero, s0, hsNe3]) hK hQTwoPos4 (fun j f u => r1 j f (by rw [u, cons_ratio_eq_div s0]; field_simp; ring)) hμ x1 hExpBound27 (by
       rw [hf, mul_div_assoc, div_mul_eq_mul_div (_ * _), mul_assoc (_ / _), ← mul_pow, mul_assoc (J ^ w), mul_div_cancel₀ _ s0]) r2)

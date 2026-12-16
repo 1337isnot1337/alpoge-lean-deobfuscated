@@ -69,7 +69,7 @@ theorem localPairing (reductionAxioms_holds : ReductionAxioms) (residue_degree_t
     ⟨o.bounded_of_le9.1.ge (hScaledBound a h).1, (congrArg o.β (hScaledBound a h).2).trans (o.bounded_of_le9.2 _)⟩
   have hMemLift : ∀ {V : Submodule ℚ L} {x}, x ∈ V → residueImage2 _ x ∈ residueImageSpan (W ℚ p) (W L p) V := fun h => subset_span ⟨_, h, rfl⟩
   have hLiftMono : ∀ {V : Submodule ℚ L}, V ≤ U → residueImageSpan (W ℚ p) (W L p) V ≤ residueImageSpan _ _ U := fun h => span_mono (Set.image_mono h)
-  have := normalize_with_positions (τ := o.β.toAddMonoidHom.comp (Algebra.trace (upperThreshold (W K p)) (upperThreshold (W L p))).toAddMonoidHom) (d := residueImage2 _ d) (e := e) hp hC.lin
+  have := pow_three_mul_map_mem_mul_of_mem_pow_mul (τ := o.β.toAddMonoidHom.comp (Algebra.trace (upperThreshold (W K p)) (upperThreshold (W L p))).toAddMonoidHom) (d := residueImage2 _ d) (e := e) hp hC.lin
     hC.mon hC.gen o.β.range (by
       rintro _ ⟨c, rfl⟩ x
       exact (congrArg o.β (map_smul (Algebra.trace _ _) c x)).trans (map_mul _ _ _))

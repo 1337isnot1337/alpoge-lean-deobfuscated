@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.ThreeTermComparison
 open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
-theorem normalize_with_positions (hCoordUpdate2 : modApproxCoordinateUpdate) (hTransfer48 : modApproxTransferByDisagreement) (hDisagreeSymm : disagreementSymmetry) (hCA : PrimePowerCombinationApproximation)
+theorem primewise_pairing_dist_norm_bounds (hCoordUpdate2 : modApproxCoordinateUpdate) (hTransfer48 : modApproxTransferByDisagreement) (hDisagreeSymm : disagreementSymmetry) (hCA : PrimePowerCombinationApproximation)
     {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
     {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (s : ℤ × ℤ)
     (a : σ × Fin n → ℝ≥0) (e p : ℝ) (P : Nat.Primes) (hP : P ∈ S.W)
@@ -71,14 +71,14 @@ theorem three_term_comparison_of_estimates : FiberComparisonOfIntermediateBounds
   refine ⟨⟨B, hB', fun P hP hBControl E' hEPrimeSpec => ?_⟩, fun m'' hF hcard => ?_⟩
   · obtain ⟨hDistLe33, hnd, hinj, -, hDistLe17⟩ := hBControl2 P hP hBControl
     obtain ⟨E, hE, rfl⟩ := hVProp _ Z E' (p - π') α γ s.2 s.1 hαγ (is_unit_int_cast_prime_pow_of_not_dvd P n s.2 hnd) hEPrimeSpec
-    have hc := normalize_with_positions hCoordUpdate2 hTransfer48 hDisagreeSymm hCA F S s a e p P hP hn hαγ hk hPminLarge hint hDistLe33 hnd hinj hDistLe17 E hE
+    have hc := primewise_pairing_dist_norm_bounds hCoordUpdate2 hTransfer48 hDisagreeSymm hCA F S s a e p P hP hn hαγ hk hPminLarge hint hDistLe33 hnd hinj hDistLe17 E hE
     dsimp only at hc
     show dist (A.reduceFiltration P ((k : ℝ≥0)⁻¹ • F.eval2 s)) _ ≤ _
     rw [ArithmeticModel.reduce_smul]
     exact hc.2.1
   · obtain ⟨P, hP, ⟨hDistLe33, hnd, hinj, -, hDistLe17⟩, E, hE⟩ :=
       hWProp S _ _ (hCover S _ _ _ _ ⟨B, hB', hBControl2⟩ hF) hcard
-    have hc := normalize_with_positions hCoordUpdate2 hTransfer48 hDisagreeSymm hCA F S s a e p P hP hn hαγ hk hPminLarge hint hDistLe33 hnd hinj hDistLe17 E hE
+    have hc := primewise_pairing_dist_norm_bounds hCoordUpdate2 hTransfer48 hDisagreeSymm hCA F S s a e p P hP hn hαγ hk hPminLarge hint hDistLe33 hnd hinj hDistLe17 E hE
     dsimp only at hc
     obtain ⟨c1, -, hc1Spec⟩ := hc
     have hPartial := (hCoordUpdate2 _ Z E (p - π') α γ s.2 s.1 hE hαγ (is_unit_int_cast_prime_pow_of_not_dvd P n s.2 hnd)).1

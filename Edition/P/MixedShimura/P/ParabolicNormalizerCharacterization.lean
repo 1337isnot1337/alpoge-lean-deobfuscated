@@ -106,8 +106,8 @@ theorem exists_bounded_duplication_model (x : Ext) {T : CoordinateFamily (g + r)
       (le_sup_right (b := modular_uniform_below_budget g 𝔲) (((m1 g r).2.2.1 𝔲 _).2 ⟨S', hS', rfl⟩))
 
 theorem mem_normalizer_iff_conditions (x : Ext) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {𝔲 : Sub r} (hyPolar : depth4 𝔲) {𝔩} (hl : IsOptimalLieSubalgebra 𝔩 (tau2 T)) (A) :
-    (A ∈ beta2 𝔲 T → IsParabolicInfinitesimal A ∧ (∀ Y ∈ normalize_with_positions (specialHull 𝔲 T), A * Y - Y * A ∈ normalize_with_positions (specialHull 𝔲 T)) ∧ ∃ b ∈ 𝔩, castBlock A - b ∈ IntLatticeEnd (-hcLe2 (tau2 T))) ∧
-    (IsParabolicInfinitesimal A → (∀ Y ∈ normalize_with_positions (specialHull 𝔲 T), A * Y - Y * A ∈ specialHull 𝔲 T) → (∃ b ∈ 𝔩, castBlock A - b ∈ IntLatticeEnd (-hcLe2 (tau2 T))) → A ∈ beta2 𝔲 T) := by
+    (A ∈ beta2 𝔲 T → IsParabolicInfinitesimal A ∧ (∀ Y ∈ castBlockCommutatorPreimage (specialHull 𝔲 T), A * Y - Y * A ∈ castBlockCommutatorPreimage (specialHull 𝔲 T)) ∧ ∃ b ∈ 𝔩, castBlock A - b ∈ IntLatticeEnd (-hcLe2 (tau2 T))) ∧
+    (IsParabolicInfinitesimal A → (∀ Y ∈ castBlockCommutatorPreimage (specialHull 𝔲 T), A * Y - Y * A ∈ specialHull 𝔲 T) → (∃ b ∈ 𝔩, castBlock A - b ∈ IntLatticeEnd (-hcLe2 (tau2 T))) → A ∈ beta2 𝔲 T) := by
   obtain ⟨v, s, U, L, hs, t, c⟩ := exists_bounded_duplication_model x hT hyPolar
   have hAux := height_bound2 x g r _ 𝔩 U L hl t
   obtain ⟨f, -, -, ⟨m1, rho_inv_mul_rho, -, -, hPullCompat, hRedInput, -⟩, -⟩ := x

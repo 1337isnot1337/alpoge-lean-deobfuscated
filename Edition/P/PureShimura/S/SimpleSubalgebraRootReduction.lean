@@ -363,7 +363,7 @@ theorem hundred_le_lam [IsSimple ℂ 𝔥] (m : μ ∈ R.T 𝔥 ∧ IsBoundedVec
   rw [Finset.sum_coe_sort J fun y => Fintype.card {k // CoordinateFamily J y (R.ω k)}] at q
   exact le_trans (by omega) r
 omit E in
-theorem normalize_with_positions (n : 𝔥 ≠ ⊤) (m : μ ∈ R.T 𝔥 ∧ IsBoundedVector R.ω μ ∧ μ ≠ 0) (hK6 : R.ω k ≠ 0 ∧ R.ω k ⬝ᵥ μ = 0)
+theorem hasSemisimpleEigenWitness_of_bounded_orthogonal (n : 𝔥 ≠ ⊤) (m : μ ∈ R.T 𝔥 ∧ IsBoundedVector R.ω μ ∧ μ ≠ 0) (hK6 : R.ω k ≠ 0 ∧ R.ω k ⬝ᵥ μ = 0)
     (h : (∃ g d, ExponentVector R.ω g d) ∨ ∃ Y : Set (ι → ℤ), Y ⊆ R.T 𝔥 ∧ (∃ y ∈ Y, y ≠ 0) ∧ (∀ x ∈ Y, IsBoundedVector R.ω x) ∧
       (∀ v y, R.HasSl2Triple 𝔥 v y → ∀ x ∈ Y, IsBoundedVector R.ω (x - (v ⬝ᵥ x) • y) → x - (v ⬝ᵥ x) • y ∈ Y) ∧
       ((𝔥 ⊓ H).toSubmodule ≤ Submodule.span ℂ (R.cartanEmbedding '' Y) → H ≤ 𝔥)) : HasSemisimpleEigenWitness H 𝔥 := by

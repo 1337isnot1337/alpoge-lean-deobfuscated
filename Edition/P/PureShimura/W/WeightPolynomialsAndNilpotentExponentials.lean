@@ -189,7 +189,7 @@ theorem fixed_of_kernel (sub : ∀ u, π * (ad L K (π *ᵥ u) * π) = ad L K (�
   rw [this, zero_add, sub_zero] at v2
   exact v1 ((a2 v v2).symm.trans this)
 
-theorem normalize_with_positions (sub : ∀ u, π * (ad L K (π *ᵥ u) * π) = ad L K (π *ᵥ u) * π) {a : Vec2 n K} (a1 : π *ᵥ a = a)
+theorem mulVec_eq_self_of_lieAut_fixed (sub : ∀ u, π * (ad L K (π *ᵥ u) * π) = ad L K (π *ᵥ u) * π) {a : Vec2 n K} (a1 : π *ᵥ a = a)
     (a2 : ∀ b, ad L K a *ᵥ b = 0 → π *ᵥ b = b) (u : Lie.isAutomorphismMatrix L g) (t : extendedDegree g) (g1 : π * (g * π) = g * π)
     (unipotentCriterion_holds : ∀ m : ℕ, 0 < m → ∀ x, g ^ m *ᵥ x = x → g *ᵥ x = x) (hCommute31 : ∀ x y, g *ᵥ x = x → g *ᵥ y = y → ad L K x *ᵥ y = 0)
     {z : Vec2 n K} (hz : g *ᵥ z = z) : π *ᵥ z = z := by

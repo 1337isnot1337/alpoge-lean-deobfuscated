@@ -73,7 +73,7 @@ theorem hTendsto4 {P : MvPolynomial (Fin N) k} (h : P.totalDegree ≤ σ) : P.de
 theorem totalDegree_rename_succ_mul_le {P : MvPolynomial (Fin N) k} (h : P.totalDegree ≤ σ) : (rename Fin.succ P * X 0).totalDegree ≤ σ + 1 :=
   (totalDegree_mul _ _).trans (add_le_add ((totalDegree_rename_le _ _).trans h) (totalDegree_X _).le)
 
-theorem normalize_with_positions [IsAlgClosed k] (hN : N ≤ σ) (T : Set (MvPolynomial (Fin N) k)) (hT : ∀ A ∈ T, A.totalDegree ≤ σ) {L : Type} [Field L] [Algebra k L]
+theorem exists_relation_div_totalDegree_le [IsAlgClosed k] (hN : N ≤ σ) (T : Set (MvPolynomial (Fin N) k)) (hT : ∀ A ∈ T, A.totalDegree ≤ σ) {L : Type} [Field L] [Algebra k L]
     (ξ : Fin N → L) (h : ∀ P : MvPolynomial (Fin N) k, aeval ξ P = 0 ↔ ∀ x ∈ {x | ∀ A ∈ T, eval x A = 0}, eval x P = 0)
     (b : MvPolynomial (Fin N) k) (hb : b.totalDegree ≤ σ) (base_specialization : aeval ξ b ≠ 0) {s : ℕ} (hs : s ≤ σ + 1) (a : Fin s → MvPolynomial (Fin N) k)
     (ha : ∀ i, (a i).totalDegree ≤ σ) (dep : ¬ AlgebraicIndependent k fun i => aeval ξ (a i) / aeval ξ b) :
@@ -137,9 +137,9 @@ theorem reduction_main [IsAlgClosed k] (hN : N ≤ σ) (X : Set (Fin N → k)) (
   by_cases base_specialization : aeval ξ b = 0
   · obtain rfl : (fun _ => aeval ξ (0 : MvPolynomial (Fin N) k) / aeval ξ (1 : MvPolynomial (Fin N) k)) = l :=
       funext fun i => by simp [← hc, base_specialization]
-    exact normalize_with_positions hN T hT ξ h 1 (by simp) (by simp) hs (fun _ => 0) (by simp) dep
+    exact exists_relation_div_totalDegree_le hN T hT ξ h 1 (by simp) (by simp) hs (fun _ => 0) (by simp) dep
   · obtain rfl : (fun i => aeval ξ (∑ j, c i j • a j) / aeval ξ b) = l := funext fun i => by
       simp only [← hc, map_sum, map_smul, Finset.sum_div, smul_div_assoc]
-    exact normalize_with_positions hN T hT ξ h b hb base_specialization hs _ (fun i => totalDegree_finsetSum_le fun j _ => (totalDegree_smul_le _ _).trans (ha j)) dep
+    exact exists_relation_div_totalDegree_le hN T hT ξ h b hb base_specialization hs _ (fun i => totalDegree_finsetSum_le fun j _ => (totalDegree_smul_le _ _).trans (ha j)) dep
 
 end UniformPoints2.AlgebraicRelationBounds

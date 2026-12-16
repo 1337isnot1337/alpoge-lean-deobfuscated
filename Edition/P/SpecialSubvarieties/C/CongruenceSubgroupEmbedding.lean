@@ -90,7 +90,7 @@ theorem mul_frame_eq_one {C : Matrix (Fin n) (SymplecticIndex (g + r) × Symplec
     rw [mulVec_mulVec, mulVec_mulVec, show e.α * (C * Φ e) = e.α * (1 : SquareMatrix n ℚ) from Matrix.ext fun a => congrFun (congrFun h (.inr a))])
   rw [mulVec_single_one, mulVec_single_one] at this
   exact congrFun this i
-theorem normalize_with_positions {c d : ℚ} {G : SquareMatrix n ℚ} {β : MatrixFamily (g + r) ℚ} {δ : SquareMatrix B.D.n ℚ} {ε : ℤ} (s : Support2 d (Φ e)) (i : Support2 1 G) (u : (ε : ℚ) * ε = 1)
+theorem support_phi_mul_sub_one {c d : ℚ} {G : SquareMatrix n ℚ} {β : MatrixFamily (g + r) ℚ} {δ : SquareMatrix B.D.n ℚ} {ε : ℤ} (s : Support2 d (Φ e)) (i : Support2 1 G) (u : (ε : ℚ) * ε = 1)
     (y : Support2 c (β - (ε : ℚ) • (1 : MatrixFamily (g + r) ℚ)))
     (z : Support2 c (δ - 1)) (h : ProjectiveVarieties2.IsTranslationBound e β δ G) : Support2 (c * d) (Φ e * (G - 1)) := by
   rintro (⟨a, b⟩ | a) k
@@ -145,7 +145,7 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
       obtain w | ⟨hrZeroCond, w⟩ := (hTowerProp.hLiftCongr β hBetaSpec).1
       · exact ⟨1, by simp, fun _ => rfl, fun i j => by rw [one_smul]; exact c2.trans (w i j)⟩
       · exact ⟨-1, by simp, fun j => absurd j.2 (by omega), fun i j => by rw [neg_one_smul]; exact c2.trans (w i j)⟩
-    obtain ⟨k, q⟩ := iC.mul (normalize_with_positions e hDenProp (int_cast_supported_on_one γ.1) u (isFormula_congr ((hTowerProp.mem β).1 hBetaSpec).1 h o w)
+    obtain ⟨k, q⟩ := iC.mul (support_phi_mul_sub_one e hDenProp (int_cast_supported_on_one γ.1) u (isFormula_congr ((hTowerProp.mem β).1 hBetaSpec).1 h o w)
       (supportedOn_sub_one_of_dvd fun i j => hcDvdM.trans ((((x.lv B.D M).1 δ).1 mδ).2 i j)) ⟨r1, fun y => by
         have : powAct (c : ℚ)⁻¹⁻¹ (powAct (c : ℚ)⁻¹ (e.ρ (γ.1.map Int.cast *ᵥ y)) * intToRat β.1) =
             powAct (c : ℚ)⁻¹⁻¹ (intToRat β.1 * powAct (c : ℚ)⁻¹ (e.ρ y)) := congrArg _ (r2 y)

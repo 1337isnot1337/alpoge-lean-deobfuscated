@@ -23,7 +23,7 @@ def parameterBound4 (cF : ℕ → ℕ → ℕ → ℕ) (s m d q t J₀ Q : ℕ) 
 def normalizedConstraintWeight (q r : ℕ) (h o A J : ℝ) (w : Constraint r → ℝ) (x : Constraint r) : ℝ :=
   if x = Constraint.denominatorVar ∨ x = Constraint.numeratorVar then (h + o) / J
   else if x = Constraint.beta then (q * h - A + o) / (r * J)
-  else if x = Constraint.normalize_with_positions then (A + o) / J else w x
+  else if x = Constraint.coreVar then (A + o) / J else w x
 
 def heightScale2 (d q m : ℕ) (h : ℝ) : ℝ := 10 * d * (2 * numeratorPower q m + 9 * d * q) * h
 

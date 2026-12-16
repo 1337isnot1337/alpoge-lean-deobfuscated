@@ -61,7 +61,7 @@ theorem mk {e k : ℕ} {v : (Fin e → Fin (k + 1)) → ℂ} (v0 : v ≠ 0) : �
   · exact (coeff_sum _ _ _).trans (Finset.sum_eq_zero fun ν _ => (coeff_monomial _ _ _).trans (if_neg fun t => n ⟨ν, t⟩))
   · rintro ⟨μ, rfl⟩; exact ⟨μ, c μ⟩
   · simp only [map_sum, eval_monomial, Finsupp.prod_fintype _ _ fun _ => pow_zero _, hj]
-theorem normalize_with_positions (hTLeL : HomogeneousEliminationBound) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) : ∃ c : ℕ, ∀ (A κ : Type) [Fintype κ] (𝓕 : ℕ → Set (A → ℂ)) (Z Ξ : Set A)
+theorem exists_vanishing_mvPolynomial_bounded_deg_coeffs (hTLeL : HomogeneousEliminationBound) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) : ∃ c : ℕ, ∀ (A κ : Type) [Fintype κ] (𝓕 : ℕ → Set (A → ℂ)) (Z Ξ : Set A)
     (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → GroundRelation 𝓕 →
     IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e T → 0 < w' → (∀ i, (π · i) ∈ 𝓕 w') → s ∈ 𝓕 w → (∀ i, (z · i) ∈ 𝓕 w) → (∀ y, s y ≠ 0 → ∀ i, z y i = s y * u y i) →
     (∀ i, (q i).totalDegree ≤ T ∧ ∀ m, |(q i).coeff m| ≤ T) → IsHomogeneouslyDense Z π → Ξ ⊆ Z → (∀ j ≤ (T + 2) ^ c, ∀ Φ : MvPolynomial _ ℂ,
@@ -135,7 +135,7 @@ theorem homogenized_relation_assembly (cn : EntrywiseAnalyticAt.ProjectiveThetaI
   have b := ((S.C D).base 3 three_pos dvd_rfl).1
   obtain ⟨G, f2, hG⟩ := hSpec D
   obtain ⟨w, -, ⟨-, hW, hWBound⟩, -⟩ := f2 3 _ _ _ b
-  choose cc hc using fun e => normalize_with_positions hTLeL hz e (Fintype.card (Fin ((S.C D).r 3) ⊕ Fin ((S.C D).r 3))) (w + w) w
+  choose cc hc using fun e => exists_vanishing_mvPolynomial_bounded_deg_coeffs hTLeL hz e (Fintype.card (Fin ((S.C D).r 3) ⊕ Fin ((S.C D).r 3))) (w + w) w
   obtain ⟨C, hC⟩ := sup2 cc D.n
   obtain ⟨c2, unipotentCriterion_holds⟩ := unipotentCriterion_holds D
   obtain ⟨finiteness_branch_of_auxiliary_results, hk⟩ := hk D cr

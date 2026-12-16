@@ -31,7 +31,7 @@ theorem bounded_representative_of_chart_data {D : Datum2} {κ μ : Type} [Fintyp
   rw [cone_eq_chart_cone c fun y => evalFamily4 a₀ (θ y)] at y'
   have z : 0 ∉ natSmulCancels c.Ω fun v => evalFamily4 a₀ (θ (c.pt v)) := fun ⟨v, m, s, s0, e⟩ => smul_ne_zero s0 (hThetaCompatibility v m).1 e.symm
   obtain ⟨a, a1, a2⟩ := small ThetaConstants.polynomial_fiber_bounds ThetaConstants.growthBound_scale b n n' l y y' z g₀ fun γ d g x m =>
-    normalize_with_positions AnalyticLiftContinuation.hGlb AnalyticLiftContinuation.preserves_pairing_of_additivity c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (Metric.mem_ball_self one_pos))) m
+    exists_hasDerivAt_smul_self_at_zero AnalyticLiftContinuation.hGlb AnalyticLiftContinuation.preserves_pairing_of_additivity c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (Metric.mem_ball_self one_pos))) m
   exact ⟨a, a1, fun y m => a2 _ ((cone_eq_chart_cone c θ).le (mem_cone_of_mem θ m))⟩
 theorem consequence_of_common_and_shared {B κ ι : Type} [Fintype κ] [Fintype ι] {X : Set B} {η : B → κ → ℂ} {Z : B → ι → ℂ} {R : ℕ} (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R)
     (n' : Fintype.card ι ≤ R) (h : coeffBound2 R (scaledThetaPairs X η Z)) : coeffBound2 (A 1 R) (· ∈ natSmulCancels X η) := by

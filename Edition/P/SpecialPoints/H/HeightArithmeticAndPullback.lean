@@ -114,7 +114,7 @@ theorem finite_set_pullback_reduction (cn : EntrywiseAnalyticAt.ProjectiveThetaI
       (by positivity) (dvd_mul_right _ _)) (o (Setup6.segmentProfile b (u (Setup6.scale2 b (j := 0) (le_refl Z) (c.card_le_dim.trans hErrChain)) (by omega))
         (Setup6.scale2 b (Setup6.segmentProfile b (Setup6.constantLift b (by norm_num)) (Setup6.segmentProfile b f1 f1)) (u (Setup6.scale2 b (j := 0) hErrChain (Setup6.constantLift b (by norm_num))) (by omega))))),
     by positivity, o (Setup6.ad b (u (Setup6.segmentProfile b (Setup6.segmentProfile b f1 f1) (u f1 (by omega))) (by omega))
-      (Setup6.segmentProfile b (Setup6.segmentProfile b (Setup6.segmentProfile b f1 (le_ack_iterate2 1 Z)) (u f1 (by omega))) (u f1 (by omega)))), fun Ξ t => normalize_with_positions c h p.lie cn tensor2 inner_frame_apply_eq_matrix_sum lv.2.1 sq_le_mul_self exists_fourth_roots n'
+      (Setup6.segmentProfile b (Setup6.segmentProfile b (Setup6.segmentProfile b f1 (le_ack_iterate2 1 Z)) (u f1 (by omega))) (u f1 (by omega)))), fun Ξ t => exists_nonvanishing_pullback_multiplier c h p.lie cn tensor2 inner_frame_apply_eq_matrix_sum lv.2.1 sq_le_mul_self exists_fourth_roots n'
         (fun j => Nat.mul_le_mul_right _ (al j)) (fun β i => ?_) t fun j => ?_⟩
   · rw [Subgroup.inf_relIndex_right]
     exact ⟨Subgroup.relIndex_iInf_ne_zero fun j => (down2 j).1, (Subgroup.relIndex_iInf_le _).trans ((Finset.prod_le_pow_card _ _ _

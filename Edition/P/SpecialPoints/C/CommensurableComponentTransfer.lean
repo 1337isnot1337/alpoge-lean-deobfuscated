@@ -70,7 +70,7 @@ open PureShimura2 GrowthBounds LayeredIndex
 theorem transfer_from_equality_expansion (lv : F.CanonicalHeights2) (coordForm : HasLocalProductExpansion.AnalyticFrameCoordinates) : TransferFromEqualityExpansion := fun exists_bezout_on_zero_locus hProd5 D Λ Γ R C hHundredLeLam a b weightedMonomial h => by
   obtain ⟨T, t1, t2⟩ := b.2
   obtain ⟨T', hTSpec, hUpper⟩ := a.2
-  obtain ⟨N, U, n1, hSupEqMax, sampleDegrees, hPeriod, hPeriodN⟩ := normalize_with_positions (H := D.level2 1) (fun γ g => t2 γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => hUpper γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
+  obtain ⟨N, U, n1, hSupEqMax, sampleDegrees, hPeriod, hPeriodN⟩ := exists_subgroup_normalized_le_inf_coset_reps (H := D.level2 1) (fun γ g => t2 γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => hUpper γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
   have i : Index2 D.L D.y₀ N (R * R).factorial :=
     ⟨fun γ g => b.1 γ (n1 g), U, hPeriod.trans (Nat.factorial_le (Nat.mul_le_mul t1 hTSpec)), fun γ g => hPeriodN γ (HasLocalProductExpansion.mem_level_one_of_isAut lv g)⟩
   obtain ⟨P, -, p⟩ := exists_descent_data_of_normal_subgroup lv coordForm exists_bezout_on_zero_locus hProd5 i b n1 sampleDegrees

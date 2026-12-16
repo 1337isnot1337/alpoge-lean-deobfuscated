@@ -157,7 +157,7 @@ theorem bound {f : ℕ → ℕ} {s z c m J J' : ℕ} (g : Control 20 6 s z) (hIn
   exact Control.ultrafilterProd le_rfl q hJ'
 open Coordinates4 (Qbar)
 open ImportedFramework (productCoeff U)
-theorem normalize_with_positions (hEquivExt4 : ImportedFramework.equivalenceExtension) [IsAlgClosed k] [CharZero k] [Algebra Qbar k] [Algebra Qbar K] [IsScalarTower Qbar k K] [Fintype ι] {t : Set k} (ht : AlgebraicIndepOn ℚ id t) {κ : ι → k}
+theorem points_in_bounded_hypersurface_of_separating_poly (hEquivExt4 : ImportedFramework.equivalenceExtension) [IsAlgClosed k] [CharZero k] [Algebra Qbar k] [Algebra Qbar K] [IsScalarTower Qbar k K] [Fintype ι] {t : Set k} (ht : AlgebraicIndepOn ℚ id t) {κ : ι → k}
     (mem : ∀ i, κ i ∈ adjoin ℚ t) {T : Set (MvPolynomial (ι ⊕ Fin N) Qbar)} {γ B : ℕ} (hTProductCoeff : ∀ A ∈ T, productCoeff γ A) {η : ι → K} (gp : ImportedFramework.FrameworkConditions (U 9 γ) (defectIdeal Qbar η) fun i => algebraMap k K (κ i))
     (cd : Fintype.card ι + n * N + 1 ≤ γ) {P : MvPolynomial (ι ⊕ Fin n × Fin N) Qbar} (hProductCoeff : productCoeff γ P) (d : P.totalDegree ≤ B) {x : Fin n × Fin N → K}
     (hVanish78 : ∀ i, ∀ A ∈ T, aeval (Sum.elim η fun l => x (i, l)) A = 0) (xz : aeval (Sum.elim η x) P ≠ 0) (transfer_coefficient_sum_vanishing : ∀ (v : ι → ℚ) (v' : Fin n × Fin N → ℚ), defectIdeal Qbar η ≤ defectIdeal Qbar (fun i => (v i : Qbar)) →

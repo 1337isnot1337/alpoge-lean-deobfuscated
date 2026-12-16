@@ -33,9 +33,9 @@ theorem extension_of_relation_core [CharZero K] {T : thetaChar K} (ρ : ∀ w, F
     FieldClosureComparison.exists_extension_of_eqv ρ c (by omega) p q (eqv_of_le h ((FieldClosureComparison.ack_succ_add_eq_iterate 4 _ R).trans (ack_mono_right 5
       ((show R + (7 * lexKey K β + 14) ≤ 9 * R by omega).trans (nine_mul_le_ack_five R)))))⟩
 instance {b : ContainsSpecialLinear2 R} : CompatibleData complexEquality (hFrame7 b) := extension_of_relation_core (T := complexEquality) (fun _ => FieldClosureComparison.comparison_unique2) (fun _ _ => FieldClosureComparison.equality_core_holds) b
-instance {b : ContainsSpecialLinear2 R} : CompatibleData realOrder (hFrame7 b) := extension_of_relation_core (T := realOrder) (fun _ => everyAtom.real_order_comparison) (fun _ _ => SameCoset.normalize_with_positions) b
+instance {b : ContainsSpecialLinear2 R} : CompatibleData realOrder (hFrame7 b) := extension_of_relation_core (T := realOrder) (fun _ => everyAtom.real_order_comparison) (fun _ _ => SameCoset.fieldClosureComparison_core_real_le) b
 instance {b : ContainsSpecialLinear2 R} : CompatibleData valuationOrder (hFrame7 b) := extension_of_relation_core (T := valuationOrder) (fun w : {O : ValuationSubring ℂ // O ≠ ⊤} => ValuationBound2.progression2 (v := w.1.valuation))
-  (fun w w' : {O : ValuationSubring ℂ // O ≠ ⊤} => ValuationBound2.normalize_with_positions (ValuationBound2.unipotentCriterion_holds w.2) (ValuationBound2.unipotentCriterion_holds w'.2)) b
+  (fun w w' : {O : ValuationSubring ℂ // O ≠ ⊤} => ValuationBound2.fieldClosureComparison_core_valuation_le (ValuationBound2.unipotentCriterion_holds w.2) (ValuationBound2.unipotentCriterion_holds w'.2)) b
 theorem le_ack_six_of_scale_bound (b : ContainsSpecialLinear2 R) (n : ℕ) [h : levelPowerOperator (hFrame7 b) n j] (l : j ≤ 9999 := by first | decide | omega) : n ≤ A 1 R := h.le.trans (double_ack_level_le_ack_six b j l)
 theorem predicate_bound_ack_six (b : ContainsSpecialLinear2 R) {T : thetaChar K} {S : T.W → α → Prop} [h : IsBoundedDefinable T (hFrame7 b) S j] (l : j ≤ 9999 := by first | decide | omega) :
     isTypeInvariant T (A 1 R) S := predicate_bound_mono h.h (double_ack_level_le_ack_six b j l)

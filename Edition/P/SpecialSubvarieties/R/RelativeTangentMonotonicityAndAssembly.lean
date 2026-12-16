@@ -1,7 +1,7 @@
 /- Reading edition
-Shows relative tangent spaces shrink as bounds grow, compares their dimensions under an
-injectivity condition, proves vectors vanishing on base coordinates are zero, and
-assembles a uniform level bound.
+Shows that enlarging the bounds shrinks the relative tangent space. Uses the
+tangent dimension estimates and a Laurent polynomial bound to control the height
+of the point in terms of the parameters, field degree and log root discriminant.
 -/
 
 import P.SpecialSubvarieties.D.DerivationHeightBoundAssembly
@@ -60,7 +60,7 @@ theorem eq_zero_of_vanishing_base_coords {g r M n : ℕ} {k : ComplexSubfield} {
   exact congrArg Subtype.val ((injective_iff_map_eq_zero f).1 this ⟨u, hu⟩ (funext fun j => by simp [f, KernelTestBounds.SampleDomain, h0]))
 
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree in
-theorem normalize_with_positions (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (t0 : torus_fixed_point_tangent_eigenvalues) (hZeros3 : derivationLiftStatement) (t2 : periodSymmetricDescent) (en : LieEnvelopeDimensionCondition) (hZetaCase : ZetaTheory) (hRealization4 : BoundedProjectorRealization) : uniformLevelBound := by
+theorem height_bound_of_laurent_poly_and_tangent_inputs (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (t0 : torus_fixed_point_tangent_eigenvalues) (hZeros3 : derivationLiftStatement) (t2 : periodSymmetricDescent) (en : LieEnvelopeDimensionCondition) (hZetaCase : ZetaTheory) (hRealization4 : BoundedProjectorRealization) : uniformLevelBound := by
   intro g r M k _ X α _ _ _ _ D N _ ok _ t hW
   obtain ⟨p1, p2, -⟩ := valuation_bound_nonneg_and_finrank_pos k hW
   have hFinrankPos : (1 : ℝ) ≤ Module.finrank ℚ k := Nat.one_le_cast.2 Module.finrank_pos

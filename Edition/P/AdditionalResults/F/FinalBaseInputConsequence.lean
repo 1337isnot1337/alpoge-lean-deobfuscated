@@ -21,7 +21,7 @@ theorem final_consequence_of_base (base_input_of_profinite_integers : Approximat
   refine ⟨k, f, d.trans (Nat.mul_le_mul_right _ (cross_layer_cons_zero hFSpec (Le.mul (Le.factorial3 (Le.pow Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub l))))
     Le.discriminant_estimates_le_bound))), m, fun k' le r hr => ?_⟩
   have x := F.uniformization2
-  refine SymplecticLift.normalize_with_positions (A := model5 (mollify A)) (e := e) (P := F.period) (v := F.exp) (t := F.torsion) base_input_of_profinite_integers z (Φ.L.comap2 r)
+  refine SymplecticLift.hasSiegelModel_of_isLevelStructure_and_torsionUniformization (A := model5 (mollify A)) (e := e) (P := F.period) (v := F.exp) (t := F.torsion) base_input_of_profinite_integers z (Φ.L.comap2 r)
     ⟨by have := F.periodLattice4.1; rw [← hj] at this; exact this, F.periodLattice4.2.1,
     fun z => (F.kernel z).1, F.map_torsion, fun U s u y => PeriodLatticeRealization.exists_exponential_transition_matrix (A := model5 (mollify A)) (v := F.exp) y
       ⟨x.1, x.2, x.3, x.4⟩,

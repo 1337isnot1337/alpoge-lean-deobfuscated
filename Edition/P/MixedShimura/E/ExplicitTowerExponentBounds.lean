@@ -20,7 +20,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 7 R₀ ∧
@@ -125,7 +125,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem Frame2.exists_exponent_graph_mem_complexification (F : Frame2) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
@@ -186,7 +186,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
@@ -356,7 +356,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem explicit_small_sub_special_holds (F : Frame2) (locUnif : LocalUniformization) (hAdmissible42 : UnipotentDecompositionStatement) : SpecialUpToSmallSubStatement := fun g r R₀ hB₀ hg₀ _ => by
@@ -424,7 +424,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : uniformHeightOrSubspace.TwistedOrbitSpanGenerators) (gp : PrimeAvoidingLevelStatement) (G R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : G ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧

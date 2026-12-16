@@ -17,7 +17,7 @@ namespace PureShimura2.hLtMulDivSucc.H.F
 open MvPolynomial W W.Closure4 A V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
-theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedule.rowSchedule (fun h : BoundedSeminormKernelGenerators => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => normalize_with_positions e) c := by
+theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedule.rowSchedule (fun h : BoundedSeminormKernelGenerators => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => exists_bounded_algebraic_multiplier_of_growthDominated e) c := by
   intro κ Λ _ _ ω j Y k k' a p h b l hLCondition kY hi hr hd haStep hbStep exists_injective_family_of_distinct_fibers p0 hx H
   obtain ⟨M, m1, hMRelation, hMBound⟩ := growth_and_integrality (Δ := generatorPencil e (Fintype.card κ) Y) hi hd (by
     simpa only [eval_map_algInt_eq, generatorPencil, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
@@ -73,7 +73,7 @@ theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedul
   rw [mul_pow]
   gcongr
   exact Real.one_le_exp hBOne.cast_nonneg
-theorem rowSchedule_fr_of_core {e n c c' : ℕ} (core : PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => normalize_with_positions e) c) (hc : ∀ r ≤ n, PureShimuraBounds2.Schedule.PolynomialGrowth2 c' fun x => x * rowSchedule e r c (x * (x * x + x * x))) :
+theorem rowSchedule_fr_of_core {e n c c' : ℕ} (core : PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => exists_bounded_algebraic_multiplier_of_growthDominated e) c) (hc : ∀ r ≤ n, PureShimuraBounds2.Schedule.PolynomialGrowth2 c' fun x => x * rowSchedule e r c (x * (x * x + x * x))) :
     PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => h e n) (2 * c') := by
   classical
   intro κ Λ _ _ ω j Q k k' B a a' p h b b' ln hIndexBound hSizeCondition _ importedConstantZero hi hr haStep sa' a0 p0 hbStep hx H

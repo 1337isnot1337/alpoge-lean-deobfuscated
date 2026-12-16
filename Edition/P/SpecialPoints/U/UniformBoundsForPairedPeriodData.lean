@@ -30,7 +30,7 @@ theorem hNext2 {R : ℕ} (b : ContainsSpecialLinear2 R) : (ack 6)^[T.affineLineG
   generalize T.affineLineGrading 8 = x at p
   show _ ≤ ack 3 r
   rw [ack_three, pow_add]; omega
-theorem normalize_with_positions (ty : GeometricPointStabilizers.TorusDecompositionFacts) (el : GeometricPointStabilizers.uniformPointStabilizerBound) (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (minLie : F.MinimalLieDomainProperties) (aut : Siegel2.F.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (up : GeometricPointStabilizers.ChartPointLiftsAlongMorphism) (coordForm : GeometricPointStabilizers.ModularFormSpaceAxioms)
+theorem exists_bounded_pairedDomainWitness (ty : GeometricPointStabilizers.TorusDecompositionFacts) (el : GeometricPointStabilizers.uniformPointStabilizerBound) (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (minLie : F.MinimalLieDomainProperties) (aut : Siegel2.F.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (up : GeometricPointStabilizers.ChartPointLiftsAlongMorphism) (coordForm : GeometricPointStabilizers.ModularFormSpaceAxioms)
     (fr : explicitStabilizerConstants) {F : ℕ → ℕ} (g : GroundRelation F) (hMulBound7 : ∀ R, ack 8 R ≤ F R) {S : Scheme2} {D D' : Datum2} {R : ℕ} (cr : hPowDiv2.hasBoundedRepresentationData D) (a : hzPrimeBound D R) (b : hzPrimeBound D' R)
     (exceptionRateNNReal : ∀ n R', R ≤ R' → D.n ≤ n → n ≤ R' → boundedCoordinateWitness S D n (F R')) :
     ∃ n ≤ F R, ∀ j R', R ≤ R' → j ≤ R' → existsBounded (hxPolar F R') (pairedDomainWitness D D' n j) := by

@@ -202,8 +202,8 @@ end CoordinateFamily
 
 theorem hsb [FiniteDimensional ℝ G] (C : IsZeroWeightSupported κ θ) {B : ℝ} (b : ∀ v, cartanInnerProduct κ θ ⁅u, v⁆ ⁅u, v⁆ ≤ B * cartanInnerProduct κ θ v v) :
     cartanInnerProduct κ θ u u ≤ finrank ℝ G * B := by
-  let _ := C.normalize_with_positions.toNormedAddCommGroup
-  let _ : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.normalize_with_positions.toCore
+  let _ := C.cartanInnerProductCore.toNormedAddCommGroup
+  let _ : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.cartanInnerProductCore.toCore
   let o := stdOrthonormalBasis ℝ G
   have e : cartanInnerProduct κ θ (θ u) (θ u) = ∑ i, cartanInnerProduct κ θ ⁅θ (θ u), o i⁆ ⁅θ (θ u), o i⁆ := by
     rw [IsZeroWeightSupported.mk_eq_of_eventuallyEq, C.tr, LinearMap.trace_eq_sum_inner _ o, ← Finset.sum_neg_distrib]
@@ -212,8 +212,8 @@ theorem hsb [FiniteDimensional ℝ G] (C : IsZeroWeightSupported κ θ) {B : ℝ
   refine (Finset.sum_le_card_nsmul _ _ B fun i _ => (b _).trans_eq ?_).trans_eq (by simp)
   rw [show cartanInnerProduct κ θ (o i) (o i) = 1 from (real_inner_self_eq_norm_sq (o i)).trans (by rw [o.norm_eq_one, one_pow]), mul_one]
 theorem hNormZero (C : IsZeroWeightSupported κ θ) : ∃ q : Seminorm ℝ G, ∀ u, q u ^ 2 = cartanInnerProduct κ θ u u := by
-  let _ := C.normalize_with_positions.toNormedAddCommGroup
-  let _ : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.normalize_with_positions.toCore
+  let _ := C.cartanInnerProductCore.toNormedAddCommGroup
+  let _ : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.cartanInnerProductCore.toCore
   exact ⟨normSeminorm ℝ G, fun u => (real_inner_self_eq_norm_sq u).symm⟩
 
 omit [LieRing G] [LieAlgebra ℝ G] in

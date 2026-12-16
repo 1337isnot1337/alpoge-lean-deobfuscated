@@ -262,7 +262,7 @@ theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : �
             Algebra.commute_of_mem_adjoin_of_forall_mem_commute (c1 t) (by
               rintro _ (rfl | rfl)
               exacts [residue_commutes_complexified h _ (a2 t I), Commute.refl _]))).symm))
-  refine And.elim (fun r1 r => ?_) (normalize_with_positions fx s ((span_le_of_real_mem rk).trans (Submodule.span_le.2 fun _ ⟨ω, o, b, u, e⟩ =>
+  refine And.elim (fun r1 r => ?_) (intersectionSubmodule_centralizer_and_adjoin fx s ((span_le_of_real_mem rk).trans (Submodule.span_le.2 fun _ ⟨ω, o, b, u, e⟩ =>
     Submodule.subset_span (M := G D.L ℂ) ⟨(ω.map (Rat.castHom ℂ)).mulVecLin, b, u, ad_commute_rational o, e⟩)) (μ := fun t : IsIntegralAutomorph => t ∘ (I • permutationTags y)) (a := a)
     (R := restrictLieHom2 hStage8.1 _ hom) (fun x z e => Subtype.ext (inj x.2 z.2 e)) (c := c)
     (fun t => ⟨Set.mem_of_eq_of_mem (sub_eq_of_eq_add (hDecomp t I).2) (hDecomp t I).1, ResidueVector hy t⟩) (fun t => (ht _ inf_le_left

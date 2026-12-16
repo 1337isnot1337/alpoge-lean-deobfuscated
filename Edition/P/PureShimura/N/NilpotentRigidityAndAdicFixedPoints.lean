@@ -50,7 +50,7 @@ theorem change_support_weight_bound {I : Ideal B} (a a' : B) (ε y s : Fin m →
   convert h using 1
   simp only [mul_sub, mul_neg, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
   ring
-theorem normalize_with_positions (o : a.withinBounds p H μ Λ) (fb : FrobeniusStructureUniqueAt p H μ Λ a) (E : TaggedIndex H μ B) (J : Ideal B) [IsAdicComplete J B]
+theorem existsUnique_structuralData_lift_of_isAdicComplete (o : a.withinBounds p H μ Λ) (fb : FrobeniusStructureUniqueAt p H μ Λ a) (E : TaggedIndex H μ B) (J : Ideal B) [IsAdicComplete J B]
     (c : IsAdicComplete (Ideal.span {(p : B)} ⊔ J) B) (P : TorsionApproximation p B) (Q : ∀ r, TorsionApproximation p (B ⧸ J ^ r)) {φ : B →+* B} (L' : Lift p φ)
     (j : ∀ r, J ^ (r + 1) ≤ (J ^ (r + 2)).comap φ) {G k₀ : SquareMatrix n B} (w : HasIndexFactorization p H μ Λ G) {z₀ : R →+* B} (k1_2 : isLatticeAutomorphism H Λ k₀)
     (k2 : isWeightTriangular H μ k₀) (hLower8 : ∀ G₁, IsLiftCompatible p H a φ z₀ G₁ → (G * k₀).map (mk (J ^ 1)) = (k₀.map φ * G₁).map (mk (J ^ 1))) :

@@ -1841,7 +1841,7 @@ theorem duplication_model_input (_o : Hypotheses) : PureShimura2.LatticeModel.Ga
 theorem duplication_model_height_lower (_o : Hypotheses) : PureShimura2.LatticeModel.DuplicationModelHeightLowerBound :=
   PureShimura2.FiniteGrowthAlgebra.ChevalleyLocal.low
 theorem level_bound_from_inputs (_o : Hypotheses) : PureShimura2.LatticeModel.levelBoundFromInputs :=
-  PureShimura2.FiniteGrowthAlgebra.ChevalleyLocal.normalize_with_positions
+  PureShimura2.FiniteGrowthAlgebra.ChevalleyLocal.exists_lattice_representative_of_frobenius_and_kummer
 theorem pair_model_input (_o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.KummerInertiaRootGeneration :=
   PureShimura2.FiniteGrowthAlgebra.tame_twisted_conjugacy_holds
 theorem uniform_level_bound (o : Hypotheses) : PureShimura2.LatticeModel.uniformLevelBound :=
@@ -2469,7 +2469,7 @@ theorem stabilizers_norm (o : Hypotheses) : PureShimura2.GeometricPointStabilize
 theorem three_term_aux_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.ChartPointLiftsAlongMorphism :=
   PureShimura2.GeometricPointStabilizers.hFamilyBound2.main_bound_of_auxiliary_inputs (stabilizers_norm o) (stabilizers_rational o) (stabilizer_induced_hom_family o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (primeFiltration_refined o)
 theorem stabilizers_final (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.uniformLevelBound :=
-  Nonempty.elim (rank_structure o) fun S => PureShimura2.GeometricPointStabilizers.everyAtom.normalize_with_positions (S := S) (base_frame_input o) (projective_theta_image_invariance2 o) (finiteness_input_fact2 o) (estimates_upper_branch o) (three_term_base_input o) (point_stabilizer_common_input o) (stabilizers_lift o) (three_term_aux_input o) (three_term_stabilizer_input o) (projection_bounds_base o) (pow_div_scheme o S)
+  Nonempty.elim (rank_structure o) fun S => PureShimura2.GeometricPointStabilizers.everyAtom.arithmetic_point_bound_of_theta_and_lie_inputs (S := S) (base_frame_input o) (projective_theta_image_invariance2 o) (finiteness_input_fact2 o) (estimates_upper_branch o) (three_term_base_input o) (point_stabilizer_common_input o) (stabilizers_lift o) (three_term_aux_input o) (three_term_stabilizer_input o) (projection_bounds_base o) (pow_div_scheme o S)
 theorem extension_final (_o : Hypotheses) : PureShimura2.E.ArithmeticActionClosedSetCriterion :=
   PureShimura2.E.SmallIntegralKernel.small_integral_kernel_rank_bound
 theorem periodic_set_main (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.modularFormSpanningBound :=
@@ -2719,7 +2719,7 @@ theorem height_auxiliary_input (_o : Hypotheses) : PureShimura2.H.CellCommutatio
 theorem height_submodule_gradient_stability (_o : Hypotheses) : PureShimura2.heightSubmodule.mainImplication :=
   PureShimura2.heightSubmodule.hHost.block_statements_of_torsion_inputs
 theorem height_base_holds (o : Hypotheses) : PureShimura2.H.levelBoundFromInputs :=
-  PureShimura2.H.LevelBoundAlgebraic.normalize_with_positions (base_frame_input o) (canonical_heights_finiteness o) (finitely_generated_base o)
+  PureShimura2.H.LevelBoundAlgebraic.level_bound_of_automorphisms_and_theta_base (base_frame_input o) (canonical_heights_finiteness o) (finitely_generated_base o)
 theorem height_bridge_statement (o : Hypotheses) : PureShimura2.H.OrbitDensityOnSubvarieties :=
   PureShimura2.H.SubvarietyAssembly.main_of_subvariety_core (n_side_input o) (energy_valuation_bounds o) (theta_algebraicity_from_torsion o) (local_finiteness_and_translate_lifting o) (height_family_property o)
 theorem uniformLevelBound_holds (o : Hypotheses) : PureShimura2.H.uniformLevelBound :=

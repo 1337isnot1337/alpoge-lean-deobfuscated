@@ -74,7 +74,7 @@ theorem embedded_coordinate_bound_of_span_bounds (height_base_change_of_jacobian
   have h0 := mul_ne_zero (mul_ne_zero hPhiSpec (pow_ne_zero (l * (g + 1)) (div_ne_zero (hPsiNe2 j) (hPsiNe2 i)))) (pow_ne_zero ((δ + 1) * (g + 1)) hTransfer.2.1)
   exact coordForm.tb.1.transcendental ne.some (is_algebraic_of_scaled_generators top x1 h0 al _)
 
-theorem normalize_with_positions (height_base_change_of_jacobian_bounds : UniformPoints2.localChartsCoverPlaces) (hWronskian2 : UniformPoints2.chartWronskianProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hComputable22 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.levelBoundFromInputs := by
+theorem embedded_coordinate_length_bound_of_local_charts (height_base_change_of_jacobian_bounds : UniformPoints2.localChartsCoverPlaces) (hWronskian2 : UniformPoints2.chartWronskianProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hComputable22 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.levelBoundFromInputs := by
   rintro ⟨hCard, hScalarPullback, tb⟩ ⟨cG, hReindex, indicatorWeight⟩ ⟨hFlipTheta, pE, emb⟩ fix
   have ad := fun f g a b => ((hComputable22 f g).2 a b).1
   have mu := fun f g a b => ((hComputable22 f g).2 a b).2.1

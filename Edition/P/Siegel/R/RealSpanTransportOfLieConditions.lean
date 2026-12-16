@@ -38,7 +38,7 @@ theorem base_scale_input {𝔫 K : Lie g} {x : MatrixFamily g ℚ}
     convert this using 1
     simp only [Ring.lie_def]; noncomm_ring) (pf y hy)
 
-theorem normalize_with_positions (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (exists_singleton_norm_lower_bound : hCoordBounds) (locUnif : LocalUniformization) (map_arithmeticAction2 : LieDomainTransportByIsomorphism) {G : Type} [Group G] {ρ : Bool → G →* SubFamily g} {𝒯}
+theorem exists_conj_invariant_lie_torsionMatrixCompatibility (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (exists_singleton_norm_lower_bound : hCoordBounds) (locUnif : LocalUniformization) (map_arithmeticAction2 : LieDomainTransportByIsomorphism) {G : Type} [Group G] {ρ : Bool → G →* SubFamily g} {𝒯}
     (F : StructuralData ρ 𝒯) (𝔪 : Lie g) {s} (hs : s ∈ 𝒯) (hm : hcLe2 (s false) ∈ project2 𝔪) : ∃ 𝔫 : Lie g,
     (∀ Y, Y ∈ project2 𝔫 ↔ IsInfinitesimallySymplectic Y ∧ ∀ γ, conjAction3 ℝ (ρ false γ) Y ∈ project2 𝔪) ∧ ∀ t ∈ 𝒯, TorsionMatrixCompatibility 𝔫 (t false) := by
   have ex : ∀ γ, ∃ 𝔩 : Lie g, ∀ Y, Y ∈ project2 𝔩 ↔ conjAction3 ℝ (ρ false γ) Y ∈ project2 𝔪 := fun γ => by
@@ -75,7 +75,7 @@ theorem lie_envelope_dimension_holds (l1 : coefficientNorm2) (routing_lower_boun
     LieEnvelopeDimensionCondition := fun g => by
   obtain ⟨c, defectIdeal⟩ := defectIdeal g
   refine ⟨c, fun G _ ρ 𝒯 𝔥 hPrime N F s hs τ hτ ha ⟨x, x1, hScaledLe, hCubicLeN⟩ ha' hd hn => ?_⟩
-  obtain ⟨𝔫, mem, hNormalizerBound⟩ := normalize_with_positions l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif map_arithmeticAction2 F 𝔥.normalizer hs (lie_image_span_mono 𝔥.le_normalizer ha.1.2.2)
+  obtain ⟨𝔫, mem, hNormalizerBound⟩ := exists_conj_invariant_lie_torsionMatrixCompatibility l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif map_arithmeticAction2 F 𝔥.normalizer hs (lie_image_span_mono 𝔥.le_normalizer ha.1.2.2)
   obtain ⟨𝔨, hKLeN, hKProperties, hLower, hFirstTerm⟩ := (minLie g 𝔫 _).1 (hNormalizerBound s hs)
   have pf := ((minLie g 𝔨 _).2 hKProperties).2.1
   have hLeft := ((l1 g).1 _ hn.1).1

@@ -125,7 +125,7 @@ theorem exists_dvd_iff_aeval_eq_zero {R : Type} [CommRing R] [IsDomain R] [Algeb
   rw [← map_dvd_iff (finSuccEquiv k r), AlgEquiv.apply_symm_apply, ← minpoly.isIntegrallyClosed_dvd_iff (i (v 0))]
   exact (RingHom.congr_fun e A).congr_left
 
-theorem normalize_with_positions [IsAlgClosed k] [p.IsPrime] {r : ℕ} (h : Algebra.trdeg k (MvPolynomial ι k ⧸ p) = r) {x : ι → k} (n : ¬ ∀ G ∈ p, eval x G = 0) :
+theorem exists_linear_projection_dvd_iff_mem_prime [IsAlgClosed k] [p.IsPrime] {r : ℕ} (h : Algebra.trdeg k (MvPolynomial ι k ⧸ p) = r) {x : ι → k} (n : ¬ ∀ G ∈ p, eval x G = 0) :
     ∃ (π : Fin (r + 1) → MvPolynomial ι k) (A₀ : MvPolynomial (Fin (r + 1)) k), (∀ i, (π i).totalDegree ≤ 1) ∧ eval (fun i => eval x (π i)) A₀ ≠ 0 ∧ ∀ A, bind₁ π A ∈ p ↔ A₀ ∣ A := by
   obtain ⟨c, i, j⟩ := norm2 h
   obtain ⟨l, hl⟩ := exists_linear_form_separating_finite_set (eval2 _ i fun a => eval x (linearForm3 (c a))) (x := x) fun a => n a.1

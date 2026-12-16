@@ -104,7 +104,7 @@ theorem rel [CharZero k] (tb : IsTranscendenceBasis k z) (o : ∀ c, algebraMap 
     exact (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 r)).trans_lt (inv_lt_one_of_one_lt₀ (not_le.1 (mt (O.valuation_le_one_iff _).1 hy))))]
   exact map_zero _
 
-theorem normalize_with_positions [CharZero k] (tb : IsTranscendenceBasis k z) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (o : ∀ c, algebraMap k L c ∈ O) (a0 : a ≠ 0) (m : ∀ i, u i ∈ O) :
+theorem exists_monomial_generators_log_jacobian_div_mem [CharZero k] (tb : IsTranscendenceBasis k z) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (o : ∀ c, algebraMap k L c ∈ O) (a0 : a ≠ 0) (m : ∀ i, u i ∈ O) :
     ∃ (l : ℕ) (e : Fin l → L) (h : σ → L), (∀ j, e j ≠ 0 ∧ e j ∈ O) ∧ IsMonomialProduct e a ∧ (∀ i, IsMonomialProduct e (h i)) ∧ map_log_jacobian_det D h ≠ 0 ∧ map_log_jacobian_det D u / ((∏ j, e j) * map_log_jacobian_det D h / ∏ i, h i) ∈ O := by
   classical
   suffices ∃ (ι : Type) (_ : Fintype ι) (e : ι → L) (h : σ → L), (∀ j, e j ≠ 0 ∧ e j ∈ O) ∧ IsMonomialProduct e a ∧ (∀ i, IsMonomialProduct e (h i)) ∧ map_log_jacobian_det D h ≠ 0 ∧ map_log_jacobian_det D u / ((∏ j, e j) * map_log_jacobian_det D h / ∏ i, h i) ∈ O by

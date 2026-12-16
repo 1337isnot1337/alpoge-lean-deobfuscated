@@ -69,7 +69,7 @@ end
 theorem uniformDimensionWitnessBound_holds : uniformDimensionWitnessBound := fun ℓ _ j D D₁ f ι Ω θ T P B z ir G hq => by
   obtain ⟨S, u1, hBasis⟩ := exists_dual_basis_matrices B.bas (Int.castRingHom ℚ_[ℓ])
   let _ := j.toAlgebra
-  obtain ⟨Q, hPredsDef, hScalarsFormula, hEvalAd, hFourCoord, hJacobian⟩ := normalize_with_positions (θ := θ) (B.rel.1.map (Int.castRingHom ℚ_[ℓ])) ir ((eval_map_intCast2 f θ).trans z)
+  obtain ⟨Q, hPredsDef, hScalarsFormula, hEvalAd, hFourCoord, hJacobian⟩ := exists_intertwining_matrix_of_irreducible_root (θ := θ) (B.rel.1.map (Int.castRingHom ℚ_[ℓ])) ir ((eval_map_intCast2 f θ).trans z)
     (B.rel.1.natDegree_map _) (aeval_map_eq_zero2 B.rel.2) u1 hBasis
   have hm := map_lieHom_intertwines (Rat.castHom ℚ_[ℓ]) B.hom.1
   have e0 : (ι.map (Int.cast : ℤ → ℚ)).map (Rat.castHom ℚ_[ℓ]) = ι.map (Int.castRingHom ℚ_[ℓ]) := Matrix.ext fun _ _ => Rat.cast_intCast _

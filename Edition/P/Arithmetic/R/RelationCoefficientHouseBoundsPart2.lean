@@ -91,7 +91,7 @@ theorem eval_coeff_zero_of_outside_range (G : MvPolynomial (Fin 2) R) (c : Const
   subst hu
   exact absurd (Finsupp.mapDomain_of_notMem_range u x hx) hc
 
-theorem core_not_mem_eval_range : (Constraint.normalize_with_positions : Constraint r) ∉ Set.range (binaryVars r) := by
+theorem core_not_mem_eval_range : (Constraint.coreVar : Constraint r) ∉ Set.range (binaryVars r) := by
   rintro ⟨i, hi⟩
   fin_cases i <;> simp at hi
 
@@ -141,8 +141,8 @@ theorem relation_coeff_log_house_bound : RelationCoeffLogHouseBound := by
   | 3 => ?_
   | 4 => ?_
   · simp only [constraintPolynomial, Matrix.cons_val_zero]
-    rw [← C_pow, X_pow_eq_monomial, ← pow_one (X Constraint.normalize_with_positions), X_pow_eq_monomial, monomial_mul_monomial, one_mul]
-    refine (logHouse_coeff_C_mul_sub_monomial_le G ho hG _ _ Constraint.normalize_with_positions core_not_mem_eval_range ?_ c).trans ?_
+    rw [← C_pow, X_pow_eq_monomial, ← pow_one (X Constraint.coreVar), X_pow_eq_monomial, monomial_mul_monomial, one_mul]
+    refine (logHouse_coeff_C_mul_sub_monomial_le G ho hG _ _ Constraint.coreVar core_not_mem_eval_range ?_ c).trans ?_
     · rw [Finsupp.add_apply, Finsupp.single_eq_same]
       omega
     · have := log_house_pow_le7 (s₀ : 𝓞 F) r

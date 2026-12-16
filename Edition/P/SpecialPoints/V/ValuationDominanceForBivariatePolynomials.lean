@@ -85,7 +85,7 @@ theorem coeff_bivariate_embedding (P : MvPolynomial (Unit ⊕ Unit) ℂ) (i j : 
     rw [this, MvPolynomial.coeff_monomial, coeff_monomial, apply_ite (coeff · i), coeff_monomial, coeff_zero, ← ite_and]
     exact if_congr (by simp [Finsupp.ext_iff, Unique.forall_iff, and_comm]) rfl rfl
   | add p q a b => simp [a, b]
-theorem normalize_with_positions {U : Set ℂ} (fin : U.Finite) {f : ℂ} (hU : ∀ z ∈ U, f * z ∈ V ∧ f * z⁻¹ ∈ V) (xV : x ∈ V) (x0 : x ≠ 0) (y2 : 1 ≤ V.valuation y)
+theorem exists_unit_bivariate_valuation_le_iff {U : Set ℂ} (fin : U.Finite) {f : ℂ} (hU : ∀ z ∈ U, f * z ∈ V ∧ f * z⁻¹ ∈ V) (xV : x ∈ V) (x0 : x ≠ 0) (y2 : 1 ≤ V.valuation y)
     (theta_mem_projective_cone : 1 < V.valuation f ^ 2 * V.valuation x ^ n * V.valuation y) : ∃ u, V.valuation u = 1 ∧ ∀ y', V.valuation y ≤ V.valuation y' →
       ∀ P Q : MvPolynomial (Unit ⊕ Unit) ℂ, (P.totalDegree ≤ n ∧ ∀ m, P.coeff m ∈ U) → (Q.totalDegree ≤ n ∧ ∀ m, Q.coeff m ∈ U) →
       (V.valuation (MvPolynomial.eval (Sum.elim (fun _ => u * x) fun _ => y) P) ≤

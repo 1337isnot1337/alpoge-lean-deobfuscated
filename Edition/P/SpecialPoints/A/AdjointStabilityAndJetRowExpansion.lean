@@ -84,7 +84,7 @@ theorem covariant_derivative_smul (i) (f : μ.M) (s) : covariantDerivative c Γ 
   simp [covariant_derivative_apply, smul_vecMul]; ring
 theorem value_of_action_at_fixed_point (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (hy : y ∈ D.X) {a} (h : a ∈ μ.O y) : consistentBlockSum μ y (π a) (μ.val y a) :=
   have := ((p a).2 y hy).1.2 (f.symm ▸ h); ⟨this, (((p a).2 y hy).2 this).trans (congrArg (μ.val · a) f)⟩
-theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (o : ∀ i j, l i j ∈ μ.O y ∧ ∀ k, Γ i j k ∈ μ.O y) {A₀} (hAdapted17 : entrywiseSpecializes μ y A A₀)
+theorem exists_covariantDerivative_stable_submodule (r : c.weightedSimplex y) (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (o : ∀ i j, l i j ∈ μ.O y ∧ ∀ k, Γ i j k ∈ μ.O y) {A₀} (hAdapted17 : entrywiseSpecializes μ y A A₀)
     (fl : ∀ i, A.map (c.δ i) + A * Γ i = (∑ j, c.δ i (π (c.t j)) • (Γ j).map π) * A)
     (hLMul : ∀ b, (π ∘ l b) ᵥ* A = ∑ i, c.δ i (π (c.t b)) • l i) {V : ValuationSubring ℂ} {e : ℂ} (e0 : e ≠ 0) (e1 : V.valuation e < 1)
     {x : Fin n → Vec2 D.n ℂ} {z : Fin n → ℂ} (hEigen10 : ∀ a, V.valuation (z a) = V.valuation e ∧ criterion_of_coordinate_denominators α *ᵥ x a = z a • x a)
@@ -268,7 +268,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
     (w := -(R₀ *ᵥ x₀)) (by
       rw [map_neg, neg_eq_zero, toLin'_apply, sub_mulVec, smul_mulVec, one_mulVec, ← mulVec_smul, ← q, mulVec_mulVec, mulVec_mulVec]
       exact sub_eq_zero.2 (congrArg (· *ᵥ x₀) v1.symm))
-  have co := fun (A : SquareMatrix D.n ℂ) o hAdapted17 fl hLMul => normalize_with_positions (Γ := fun i => fromBlocks 0 0 0 (P.Γ i)) (A := fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e)
+  have co := fun (A : SquareMatrix D.n ℂ) o hAdapted17 fl hLMul => exists_covariantDerivative_stable_submodule (Γ := fun i => fromBlocks 0 0 0 (P.Γ i)) (A := fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e)
     (l := fun b => Sum.elim (c.row [] b) (P.l b)) r p f o (A₀ := fromBlocks A 0 0 (e.map (μ.val y))) hAdapted17 fl hLMul e0 e1 hz dt
     (u := Sum.elim x₀ x') (m := m + 1) v
   generalize criterion_of_coordinate_denominators α = A at hRowVecMul q

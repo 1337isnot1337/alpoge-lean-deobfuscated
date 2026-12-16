@@ -116,7 +116,7 @@ theorem projection_relation {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (x : Vec2 D.n �
     (D.pm y *ᵥ x = 0 ↔ K.A *ᵥ inverseTransport K t (K.cd y) *ᵥ x = 0) := by
   have i := (e2_mem_and_mul_neg_eq_one K idealUnit (v := K.cd y)).2
   have m := EntrywiseAnalyticAt.P.chart_single_step_contraction ch idealUnit hy
-  have c := (scaleFactor5.ChartVectorFieldCalculus.normalize_with_positions (RingHom.id ℂ) EntrywiseAnalyticAt.P.base_point_mem_domain (EntrywiseAnalyticAt.P.chart2 ch idealUnit hy).1 m (D.e2 (-D.co D.y₀ y) *ᵥ x)).1
+  have c := (scaleFactor5.ChartVectorFieldCalculus.pm_mulVec_eq_zero_iff_and_trace_eq (RingHom.id ℂ) EntrywiseAnalyticAt.P.base_point_mem_domain (EntrywiseAnalyticAt.P.chart2 ch idealUnit hy).1 m (D.e2 (-D.co D.y₀ y) *ᵥ x)).1
   simp only [mulVec_mulVec _ (correctedActionMatrix K t _), mulVec_mulVec _ K.A, transport_mul_proj_eq K]
   rw [(K.bij.2 y hy).2.2] at i ⊢
   refine ⟨⟨fun h => ⟨(K.Bᵀ * killingMatrix2 D.L ℂ) *ᵥ ((EntrywiseAnalyticAt.P.E D y)⁻¹ * D.bracket2 y) *ᵥ x, ?_⟩, fun ⟨u, h⟩ => ?_⟩, ?_⟩

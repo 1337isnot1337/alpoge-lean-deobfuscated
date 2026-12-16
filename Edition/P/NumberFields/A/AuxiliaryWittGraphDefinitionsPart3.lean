@@ -17,7 +17,7 @@ variable {r : ℕ}
 abbrev denominatorVar : Constraint r := .inl 0
 abbrev numeratorVar : Constraint r := .inl 1
 abbrev beta : Constraint r := .inl 2
-abbrev normalize_with_positions : Constraint r := .inl 3
+abbrev coreVar : Constraint r := .inl 3
 abbrev zeta : Constraint r := .inl 4
 abbrev extraVar : Constraint r := .inl 5
 abbrev combined_hypotheses : Constraint r := .inl 6
@@ -58,6 +58,6 @@ def rootCofactor {q : ℕ} (g₀ : WittVector p K) (θ : Fin q → WittVector p 
 end
 
 def binaryWeightBound (q r : ℕ) (τ : Constraint r → ℝ) : ℝ :=
-  max (τ Constraint.denominatorVar) (max (τ Constraint.numeratorVar) ((r * τ Constraint.beta + τ Constraint.normalize_with_positions) / q))
+  max (τ Constraint.denominatorVar) (max (τ Constraint.numeratorVar) ((r * τ Constraint.beta + τ Constraint.coreVar) / q))
 
 end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData

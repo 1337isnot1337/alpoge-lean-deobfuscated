@@ -41,7 +41,7 @@ theorem det_killing_smul_eq_zero_of_ad_eq_zero {x : Vec2 n R} (h : ad L R x = 0)
   simp only [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, mulVec_zero] at this
   rwa [← Int.cast_smul_eq_zsmul R, (Int.cast_det (killingMatrix2 L ℤ) : ((killingMatrix2 L ℤ).det : R) = (killingMatrix2 L R).det)]
 
-theorem normalize_with_positions {u u' Δ Δ' : SquareMatrix n ℤ} {P : SquareMatrix n R} {t c : ℤ} {S : Set (SquareMatrix n ℤ)} (h1 : intCastMatrix3 R (u * u') = intCastMatrix3 R 1) (h2 : Δ * Δ' = (t * t) • 1)
+theorem killing_det_smul_sub_mul_eq_zero_of_span {u u' Δ Δ' : SquareMatrix n ℤ} {P : SquareMatrix n R} {t c : ℤ} {S : Set (SquareMatrix n ℤ)} (h1 : intCastMatrix3 R (u * u') = intCastMatrix3 R 1) (h2 : Δ * Δ' = (t * t) • 1)
     (hu : ∀ a, intCastMatrix3 R (u * ad L ℤ a) = intCastMatrix3 R (ad L ℤ (u *ᵥ a) * u)) (hd : ∀ a, t • (Δ * ad L ℤ a) = ad L ℤ (Δ *ᵥ a) * Δ)
     (pu : intCastMatrix3 R u * P = P * intCastMatrix3 R u) (pd : intCastMatrix3 R Δ * P = P * intCastMatrix3 R Δ) (pd' : intCastMatrix3 R Δ' * P = P * intCastMatrix3 R Δ')
     (pc : ∀ i, intCastMatrix3 R (L.c i) * P = P * intCastMatrix3 R (L.c i)) (hs : ∀ i, c • L.c i ∈ Submodule.span ℤ S)
@@ -199,7 +199,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
     have K0 := mul_pos hNSpec (Nat.pos_of_ne_zero hNOneNe)
     obtain ⟨s, K, nd, eK⟩ := Nat.exists_eq_pow_mul_and_not_dvd K0.ne' p hp.ne_one
     have z : ((N * N₁ : ℕ) : ZMod K) = 0 := by rw [eK, Nat.cast_mul, ZMod.natCast_self, mul_zero]
-    have := normalize_with_positions (P := (1 : SquareMatrix D.n (ZMod K))) (intCast_eq_of_congruent z (wf.inv _ K0).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ K0 x).1) hd (by simp) (by simp) (by simp)
+    have := killing_det_smul_sub_mul_eq_zero_of_span (P := (1 : SquareMatrix D.n (ZMod K))) (intCast_eq_of_congruent z (wf.inv _ K0).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ K0 x).1) hd (by simp) (by simp) (by simp)
       (by simp) hs (by
         rintro _ ⟨γ, g, rfl⟩
         obtain ⟨d, d', m, s, ⟨k, A, q⟩, -⟩ := powAct γ g
@@ -264,7 +264,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
     | add _ _ _ _ a b => rw [map_add, mul_add, add_mul, a, b]
     | smul r X _ a =>
       rw [show q.mapMatrix (r • X) = q r • q.mapMatrix X from Matrix.ext fun k k' => map_mul q r (X k k'), mul_smul_comm, smul_mul_assoc, a]
-  have := (hMulZeroIff _).1 (normalize_with_positions (intCast_eq_of_congruent z (wf.inv _ hPowPos).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ hPowPos x).1) hd (pu _ (flat P)) (hCommute _ (hJacobianDefinable _ _ _ _ H.2.1 hAlphaLe f))
+  have := (hMulZeroIff _).1 (killing_det_smul_sub_mul_eq_zero_of_span (intCast_eq_of_congruent z (wf.inv _ hPowPos).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ hPowPos x).1) hd (pu _ (flat P)) (hCommute _ (hJacobianDefinable _ _ _ _ H.2.1 hAlphaLe f))
     (hCommute _ (hJacobianDefinable _ _ _ _ b hOneLeITwo f')) (fun k => hCommute _ (by have := fourCoordTensor (Pi.single k 1); rwa [ad_single_eq_cast] at this)) hs (by
       rintro _ ⟨γ, g, rfl⟩
       obtain ⟨d, d', m, s, -, o⟩ := powAct (j + s) γ g

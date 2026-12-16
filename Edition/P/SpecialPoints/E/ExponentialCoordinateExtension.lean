@@ -341,7 +341,7 @@ theorem exists_tower_extension_matrix_entries (adj : GrowthBounds.AlgebraicExten
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
 
-theorem normalize_with_positions (adj : GrowthBounds.AlgebraicExtensionZeroBound) (lin : GrowthBounds.GaloisAnnihilatorHeightBound) (degreeHyp : GrowthBounds.ComplexDegreeClosureRules) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) {R s : ℕ} {ζ : V s} (h : ExpansionTermIndex L z R) (hK : TowerZeroBound L c B)
+theorem exists_tower_extension_with_degree_bounds (adj : GrowthBounds.AlgebraicExtensionZeroBound) (lin : GrowthBounds.GaloisAnnihilatorHeightBound) (degreeHyp : GrowthBounds.ComplexDegreeClosureRules) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) {R s : ℕ} {ζ : V s} (h : ExpansionTermIndex L z R) (hK : TowerZeroBound L c B)
     (hB : A 3 R ≤ B) {f : V a → V m} {G : V a → scaleFactor7 n q} {G' : V a → scaleFactor7 q n} {T : Fin a → weights5 n} {κ : weights5 n} (hR : ContainsSpecialLinear2 R) (hm : m ≤ R)
     (hN : bigN R (isChartPlace 1000 a) f) (hA : ∀ i, IsRelated2 ζ R (isChartPlace 1000 a) (f · i)) (hM : AsympMonotone R G G' T)
     (hS : Scheme2 R (fun z => Fin.append (f (hIdem4 z)) (hIdem4 z)) G) (hκ : κ.det ≠ 0)

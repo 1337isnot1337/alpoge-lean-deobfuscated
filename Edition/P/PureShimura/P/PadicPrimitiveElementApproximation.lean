@@ -148,7 +148,7 @@ theorem kerFixedField : boundedPrimitiveElementStatement := fun l _ L _ _ _ j s 
     rw [← mem_toSubalgebra, adjoin_simple_toSubalgebra_of_isAlgebraic (Algebra.IsAlgebraic.isAlgebraic x),
       Algebra.adjoin_singleton_eq_range_aeval] at h
     exact h.imp fun P e => (aeval_eq_sum_range x).symm.trans e
-  obtain ⟨j', j'', a1, a2, a3⟩ := normalize_with_positions (adjoin.powerBasis i) (by rwa [adjoin.finrank i, ← e, m.natDegree_map])
+  obtain ⟨j', j'', a1, a2, a3⟩ := exists_extending_embeddings_with_distinct_norms (adjoin.powerBasis i) (by rwa [adjoin.finrank i, ← e, m.natDegree_map])
     ((minpoly_gen L θ).trans e.symm) j (M := ℚ_[l]⟮j γ⟯.toSubfield) (hAdjoinClosed _ (mem_adjoin_simple_self _ _)) x1
     (y := algebraMap ℤ_[l] _ y) (by rw [aeval_algebraMap_apply, hYSpec, map_zero]) (fun h => hβ (adjoin_simple_le_iff.2 h hα.1))
     (ℚ_[l]⟮j γ⟯.algebraMap_mem y) (c y) fun a => (ev _ (hAdjoinClosed _ hα.2.1 a)).elim fun P e => e ▸ sum_mem

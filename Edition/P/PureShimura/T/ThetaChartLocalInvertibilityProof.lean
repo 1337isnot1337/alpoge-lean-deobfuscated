@@ -73,7 +73,7 @@ theorem row_det_eq_pow_mul_jacobian (hy : y ∈ D.X) (z : θ y i₀ ≠ 0) (I : 
   rw [fderiv_pi d]
   exact funext fun k => (fderiv_eq_jacobian_mulVec _ v w k).symm
 
-theorem normalize_with_positions (lo : DuplicationModelHeightLowerBound) (hr : ChartTranslationJacobian) (wr : FunctionalTranscendence.BoundedWronskianPowerExpansion) (cn : ProjectiveThetaImageInvariance) {𝒯 : Finset (Finset κ)} {k : ℕ} (b : D.Base 3 θ 𝒯)
+theorem exists_chart_analytic_and_fderiv_det_ge (lo : DuplicationModelHeightLowerBound) (hr : ChartTranslationJacobian) (wr : FunctionalTranscendence.BoundedWronskianPowerExpansion) (cn : ProjectiveThetaImageInvariance) {𝒯 : Finset (Finset κ)} {k : ℕ} (b : D.Base 3 θ 𝒯)
     (coordForm : ∀ i, D.hFLe3 3 k fun y => θ y i) {v₁ : smallCols c.N} (h₁ : v₁ ∈ c.Ω) (a : D.NilpotentConeData) : ∃ E : ℝ, ∀ t (r : ℝ)
       (ρ : κ → smallCols c.N → κ → ℂ), hasFamilySizeWithAdvice D t → t *ᵥ c.pt v₁ ∈ a.set → r ≤ Real.exp (-(E * (1 + ‖t *ᵥ c.pt v₁‖))) →
       (∀ i, ∀ v ∈ c.Ω, ρ i v = embed2 θ i (t *ᵥ c.pt v)) → ∃ (i₀ : κ) (I : Fin c.N → κ), (∀ i, ‖ρ i₀ v₁ i‖ ≤ 1) ∧
@@ -165,7 +165,7 @@ omit hA in
 theorem jacobianBound_scale (lo : DuplicationModelHeightLowerBound) (hLocal41 : ThetaRatioExponentialBounds) (hr : ChartTranslationJacobian) (wr : FunctionalTranscendence.BoundedWronskianPowerExpansion) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (cn : ProjectiveThetaImageInvariance) : ThetaChartLocalInvertibility := by
   intro D κ _ θ 𝒯 k b coordForm c v₁ h₁
   obtain ⟨-, -, -, -, holomorphic⟩ := hFinMod D c
-  choose E hE using normalize_with_positions (fun i => (holomorphic _).1 (b.holomorphic i).1) lo hr wr cn b coordForm h₁
+  choose E hE using exists_chart_analytic_and_fderiv_det_ge (fun i => (holomorphic _).1 (b.holomorphic i).1) lo hr wr cn b coordForm h₁
   choose C C0 hC using hLocal41 D κ θ 𝒯 b
   obtain ⟨𝒞, hFamilyFinite, hFamilyCover, -⟩ := b.low
   obtain ⟨A, hA⟩ := (hFamilyFinite.image fun a => max (E a) (C a)).bddAbove

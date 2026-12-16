@@ -80,7 +80,7 @@ theorem dual_period_intertwine (h : τ.IsSymm) (h' : τ'.IsSymm) {X : MatrixFami
     refine Eq.trans ?_ (fromRows_mul _ _ _).symm
     rw [Matrix.one_mul, ← this, fromRows_toRows]
 
-theorem normalize_with_positions (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin g) ℤ * Fᵀ * J (Fin g) ℤ)) (d0 : F'.det ≠ 0) {Λ W : CoordinateFamily g}
+theorem exists_symplectic_map_generatorPencil (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin g) ℤ * Fᵀ * J (Fin g) ℤ)) (d0 : F'.det ≠ 0) {Λ W : CoordinateFamily g}
     (h1 : GaloisActionOnDomainPoints.hMem8 F' * periodGraphInclusion τ' = periodGraphInclusion τ * Λ) (h2 : GaloisActionOnDomainPoints.hMem8 F * periodGraphInclusion τ = periodGraphInclusion τ' * W) (h3 : (Λ * W).det ≠ 0)
     (T : SquareMatrix r (Polynomial ℤ)) {q : ℕ} (hq : 0 < q) (t1 : Tᵀ = T) (t2 : (T * T).map (aeval (F' * F)) = diagonal fun _ => q ^ 2 • (F' * F)) :
     ∃ α ∈ symplecticGroup (Fin G) ℚ, (∀ i j, (α i j).den ∣ q * F'.det.natAbs) ∧ rationalSymplecticAction α (generatorPencil ε ℂ τ) = generatorPencil ε ℂ τ' ∧
@@ -206,7 +206,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
   let ρ := reindexAlgEquiv ℤ ℤ (finSumFinEquiv (m := g) (n := g))
   obtain ⟨T, q, hq, qc, t1, -, t2⟩ := cf (ρ (F' * F)) (N ^ 3) fun x hx =>
     sp x (AlgHom.spectrum_apply_subset (reindexAlgEquiv ℂ ℂ (finSumFinEquiv (m := g) (n := g))) _ hx)
-  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := normalize_with_positions ε F F' hF' d0 h1 h2 e1 T hq t1 (by
+  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := exists_symplectic_map_generatorPencil ε F F' hF' d0 h1 h2 e1 T hq t1 (by
     ext1 k l
     have := congrFun (congrFun t2 k) l
     rw [map_apply, Polynomial.aeval_algHom_apply, diagonal_apply] at this

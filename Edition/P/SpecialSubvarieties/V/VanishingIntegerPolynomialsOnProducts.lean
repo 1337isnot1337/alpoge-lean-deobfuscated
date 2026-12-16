@@ -62,7 +62,7 @@ theorem hParams (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : IsTri
   rw [← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ => (mul_div_cancel₀ _ (n0 i)).symm
 
-theorem normalize_with_positions (fx : IsTrivialOn) (normExponent : F.ImportedModel Y θ 𝒯) {SpecialSet2 uniformAuxiliaryCoordinateData : Set P → Prop} (s1 : F.hasSpecialClosure Y (coordForm θ) SpecialSet2) (s2 : F.hasSpecialClosure Y (coordForm θ) uniformAuxiliaryCoordinateData)
+theorem exists_homogeneous_poly_vanishing_on_smaller_defect (fx : IsTrivialOn) (normExponent : F.ImportedModel Y θ 𝒯) {SpecialSet2 uniformAuxiliaryCoordinateData : Set P → Prop} (s1 : F.hasSpecialClosure Y (coordForm θ) SpecialSet2) (s2 : F.hasSpecialClosure Y (coordForm θ) uniformAuxiliaryCoordinateData)
     {s μ ω ω' : ℕ} {isSpecial neighborhood} (h : PowerOfTwoConstraints Y θ SpecialSet2 uniformAuxiliaryCoordinateData j s isSpecial neighborhood) (hV : F.Subvariety2 Y (coordForm θ) V) {Z : Set (Fin j → P)}
     (hj : μ + s < j) (hOptimal9 : ShimuraComponentBounds.OptimalCountBound2 (piPower j Y) (scale2 θ) isSpecial ω Z) (l : ω ≤ ω') (c0 : Fintype.card (Fin j → κ) + 2 ≤ ω') (hBoxSub : piPower j V ⊆ Z)
     (hZDepends : ∀ W ⊆ Z, F.Subvariety2 (piPower j Y) (coordForm (scale2 θ)) W → F.dim (piPower j Y) (coordForm (scale2 θ)) W ≤ μ + j * F.dim Y (coordForm θ) V) :
@@ -172,7 +172,7 @@ theorem keyVanishing (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : 
   have B' := B.mono l
   have hTrans := hCardLe.trans (GrowthBounds.E_mono 1 l)
   have a0 : ω ≤ E 1 (ω + d + b) := GrowthBounds.le_E_of_le 1 (by omega)
-  have key := normalize_with_positions (μ := μ) fx normExponent s1 s2 h hV (by omega) hOptimal9 (a0.trans le_self_add) (Nat.add_le_add_right hTrans 2)
+  have key := exists_homogeneous_poly_vanishing_on_smaller_defect (μ := μ) fx normExponent s1 s2 h hV (by omega) hOptimal9 (a0.trans le_self_add) (Nat.add_le_add_right hTrans 2)
   rw [ev] at key
   obtain ⟨Q, ⟨k, q0, cartanForm_map_one⟩, complement_mul_add⟩ := key (fun p m => ⟨closed_subset_ambient (pi_subvariety normExponent fun _ => hV).1 m, by
       rintro _ ⟨cc, rfl⟩

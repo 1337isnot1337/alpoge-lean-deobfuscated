@@ -37,7 +37,7 @@ theorem act_inv_mul_act (hActionLaws : ActionLaws) {s N : ℕ} (h : GL (Fin N) L
     linearSubst4 ((h⁻¹).val * w) (linearSubst4 h.val F) = linearSubst4 w F := by
   rw [(hActionLaws s N L F).2.1, ← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul]
 
-theorem normalize_with_positions (hActionLaws : ActionLaws) (sh : SmoothHypersurfaces2.SizeHeightComparison) (de : SmoothHypersurfaces2.QuantitativeMatrixDescent) (hNiceInv : NiceFormInvariance) (fl : GoodModelLaws) (sf : GoodModelRigidity) (size_conjugate_product_le : BoundedStabilizingMatrix)
+theorem exists_gl_descent_integral_size_bound (hActionLaws : ActionLaws) (sh : SmoothHypersurfaces2.SizeHeightComparison) (de : SmoothHypersurfaces2.QuantitativeMatrixDescent) (hNiceInv : NiceFormInvariance) (fl : GoodModelLaws) (sf : GoodModelRigidity) (size_conjugate_product_le : BoundedStabilizingMatrix)
     (ta : ShiftChainCondition) (sl : FoundationalBounds) {a : ℕ} (ha : 0 < a) (b s N n d r : ℕ) : ∃ c₂ c₃ c₄ hConst12 : ℕ, ∀ (K L : Type) [Field K] [NumberField K]
       [Field L] [NumberField L] [Algebra K L] [IsGalois ℚ L] (M : ℕ) (H : ℝ) (F : MultiForm s N K) (h : GL (Fin N) L), finrank ℚ L ≤ r →
       0 < M → 1 ≤ H → IsNiceForm n d a b F → (∀ O : ValuationSubring K, O.valuation (M : K) = 1 → HasGoodModelAt n d a b O F) →
@@ -103,7 +103,7 @@ theorem integral_bound_of_extension_bound : FormLaws → SmoothHypersurfaces2.Va
   obtain ⟨c₀, h0⟩ := ge s N n d r
   obtain ⟨c₁, h1⟩ := minimalWeight c₀
   obtain ⟨c₆, hBoundC⟩ := sl.2 s N d
-  obtain ⟨c₂, c₃, c₄, hConst12, h3⟩ := BoundedIntegral.normalize_with_positions hActionLaws sh de hNiceInv fl sf size_conjugate_product_le ta sl ha b s N n d c₁
+  obtain ⟨c₂, c₃, c₄, hConst12, h3⟩ := BoundedIntegral.exists_gl_descent_integral_size_bound hActionLaws sh de hNiceInv fl sf size_conjugate_product_le ta sl ha b s N n d c₁
   have hBoundFun : HasNonnegativePolynomialGrowth fun X => (c₆ : ℝ) * ((c₀ : ℝ) * ((q : ℝ) * X) ^ c₀) ^ c₆ :=
     (HasNonnegativePolynomialGrowth.const c₆).mul (((HasNonnegativePolynomialGrowth.const c₀).mul (((HasNonnegativePolynomialGrowth.const q).mul HasNonnegativePolynomialGrowth.identity2).pow c₀)).pow c₆)
   have hConstPow := (HasNonnegativePolynomialGrowth.const c₃).mul (hBoundFun.pow c₃)

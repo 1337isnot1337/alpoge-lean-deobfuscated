@@ -107,7 +107,7 @@ theorem false_of_eventual_deformation_invariance {Y : Type} [Fintype Y] [Fintype
       (∀ m, aeval (Sum.elim (a m) (hNormSmul D.c₀ D.e (T m))) f = 0) →
         ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim (a m) (hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s))) f = 0) →
       ∀ j, ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s) j = hNormSmul D.c₀ D.e (T m) j) : False := by
-  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.normalize_with_positions h0 hGlobal3 hTransfer43
+  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.exists_nonzero_compatible_derivation h0 hGlobal3 hTransfer43
   obtain ⟨Δ, G⟩ := L.exists_ratio_derivation_lift tan δ
   obtain ⟨Z, hZMem, tr⟩ := L.exists_symmetric_flow_lift G h1 h2
   have ci := fun m => extendedCoords_comp_embed D.c₀ D.e (L.mem m) (G.1 m) (hZMem m)

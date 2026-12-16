@@ -16,7 +16,7 @@ theorem hProd5 {K F Ω : Type} [Field K] [Field F] [Field Ω] [Algebra K F] (h :
     (e : i'.comp (algebraMap K F) = i.comp (algebraMap K F)) (a : F) : i a ∈ i'.range :=
   (h.splits a).mem_range_of_isRoot (map_ne_zero (minpoly.ne_zero (h.isIntegral a))) (by
     rw [IsRoot, Polynomial.map_map, e, eval_map, ← hom_eval₂, ← aeval_def, minpoly.aeval, map_zero])
-theorem normalize_with_positions {L F Ω : Type} [Field L] [Field F] [NumberField L] [NumberField F] [Algebra L F] [IsGalois ℚ L] [NormedField Ω]
+theorem exists_extending_embeddings_with_distinct_norms {L F Ω : Type} [Field L] [Field F] [NumberField L] [NumberField F] [Algebra L F] [IsGalois ℚ L] [NormedField Ω]
     [IsAlgClosed Ω] [CharZero Ω] (b : PowerBasis L F) (hp : (Module.finrank L F).Prime) {f : ℤ[X]}
     (hf : minpoly L b.gen = f.map (algebraMap ℤ L)) (j : L →+* Ω) {M : Subfield Ω} (hjMem8 : ∀ a, j a ∈ M) {x y : Ω}
     (fx : aeval x f = 0) (hyRoot2 : aeval y f = 0) (xM : x ∉ M) (hyMem20 : y ∈ M) (hyClosure : y ∈ closure (Set.range ((↑) : ℚ → Ω)))

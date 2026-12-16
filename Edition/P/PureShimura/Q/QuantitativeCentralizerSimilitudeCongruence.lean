@@ -52,7 +52,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
       fun {Δ Δ' _ _} a b c => by
         rw [← map_mul, show Δ * Δ' = (p ^ i) ^ 2 • 1 from intMatrixToRat_injective (by rw [map_mul, a, b, smul_mul_smul_comm, c, map_nsmul, map_one, sq]),
           map_nsmul, map_one, ← Nat.cast_pow, Nat.cast_smul_eq_nsmul]
-    have := normalize_with_positions (hc A) (reduced_unit_automorph_and_inv w hPos13 z).2 (reduced_unit_automorph_and_inv w hPos13 z).1 (j d1 d2 b') (j d2 d1 b) (right_independent_of_basis_change fun x => congrArg _ (intMatrixToRat_injective (by
+    have := killing_det_smul_sub_mul_eq_zero (hc A) (reduced_unit_automorph_and_inv w hPos13 z).2 (reduced_unit_automorph_and_inv w hPos13 z).1 (j d1 d2 b') (j d2 d1 b) (right_independent_of_basis_change fun x => congrArg _ (intMatrixToRat_injective (by
       rw [map_nsmul, map_mul, map_mul, RingHom.mapMatrix_apply _ (ad _ _ _), RingHom.mapMatrix_apply _ (ad _ _ _), ← scaleFilter, ← scaleFilter, ← modularAction,
         ← RingHom.mapMatrix_apply, d2, smul_mul_assoc, hβ.1, smul_mulVec, ad_eq_ad_linear (_ • _), map_nsmul, smul_mul_smul_comm, smul_smul]; rfl)))
       p1 p2 hPiAnnihil (by

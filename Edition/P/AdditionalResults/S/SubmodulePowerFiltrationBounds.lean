@@ -42,7 +42,7 @@ theorem exists_pow_mul_eq_div_pow {V : Submodule F K} {X : K} {l W : ℕ} (hW : 
   rw [← Finset.prod_pow, ← Finset.prod_mul_distrib, pow_mul, ← Fin.prod_const, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun j _ => k j
 
-theorem normalize_with_positions (Φ : ℕ → Submodule F K) {V G : Submodule F K} {I : Type} {X E L : I → K} {a : K} {p q m W r N : ℕ}
+theorem pow_mul_mem_filtration_of_mem_pow (Φ : ℕ → Submodule F K) {V G : Submodule F K} {I : Type} {X E L : I → K} {a : K} {p q m W r N : ℕ}
     (step : ∀ i ρ w c, (∀ v ∈ V ^ (c + p), ρ * v ∈ Φ w) → ∀ v ∈ V ^ c, ρ * E i * L i * X i ^ p * v ∈ Φ (w + q)) (hLNe4 : ∀ i, L i ≠ 0)
     (hg : ∀ i, ∀ f ∈ G, X i / L i ^ m * f ∈ V) (ha : ∀ i, ∃ u ∈ V ^ r, a * X i ^ r = E i ^ W * u)
     (cast_val_of_dvd : V ^ (p * (m * W) + W + r * m + N) ≤ span F (range (X ^ (p * (m * W) + W + r * m))) * V ^ N) (h0 : V ^ (p * (m * W) + W + r * m + N) ≤ Φ 0) (J : ℕ) :

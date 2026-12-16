@@ -34,7 +34,7 @@ def partner (T : CoordinateFamily (g + r)) : Lie (g + r) := sInf {𝔥 | induced
 def modular_uniform_below_budget (g : ℕ) (𝔲 : Sub r) : Lie (g + r) := LieSubalgebra.lieSpan ℚ _
   {A | ∃ S ∈ 𝔲, A = fromBlocks 0 (reindex finSumFinEquiv finSumFinEquiv (fromBlocks 0 0 0 S)) 0 0}
 def specialHull (𝔲 : Sub r) (T : CoordinateFamily (g + r)) : Lie (g + r) := partner T ⊔ modular_uniform_below_budget g 𝔲
-def normalize_with_positions (𝔥 : Lie (g + r)) : Set (MatrixFamily (g + r) ℚ) :=
+def castBlockCommutatorPreimage (𝔥 : Lie (g + r)) : Set (MatrixFamily (g + r) ℚ) :=
   {A ∈ 𝔥 | castBlock A ∈ Submodule.span ℚ {C | ∃ A ∈ 𝔥, ∃ B ∈ 𝔥, C = castBlock (A * B - B * A)}}
 def SizeAtMost2 (𝔥 : Lie (g + r)) (N : ℕ) : Prop := ∃ γ : SubFamily (g + r), FixesLowVectors γ ∧ 𝔥.toSubmodule ≤ Submodule.span ℚ
   {A ∈ 𝔥 | ∃ B : MatrixFamily (g + r) ℤ, (∀ i j, |B i j| ≤ N) ∧ intToRat B = intToRat γ.1 * A * intToRat γ⁻¹.1}
@@ -117,7 +117,7 @@ def GaloisTransportExistence : Prop := ∀ g r σ (T : CoordinateFamily (g + r))
   ∃ T' u, GaloisThetaTransport2 σ T T' u ∧ tau2 T' = τ' ∧ (∀ N, castBlock (u N) = u₀ N) ∧
     ∀ j, u L *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 = Pi.single (.inr (Fin.natAdd g j)) 1
 def TransportPreservesDimension : Prop := ∀ g r σ (T T' : CoordinateFamily (g + r)) u (𝔲 : Sub r), GaloisThetaTransport2 σ T T' u → (∀ S ∈ 𝔲, S.IsSymm) →
-  hFinMod (specialHull 𝔲 T') T' = hFinMod (specialHull 𝔲 T) T ∧ IsModularlyIntertwined u (normalize_with_positions (specialHull 𝔲 T)) (normalize_with_positions (specialHull 𝔲 T'))
+  hFinMod (specialHull 𝔲 T') T' = hFinMod (specialHull 𝔲 T) T ∧ IsModularlyIntertwined u (castBlockCommutatorPreimage (specialHull 𝔲 T)) (castBlockCommutatorPreimage (specialHull 𝔲 T'))
 def ThetaModelSpecStatement : Prop := consistentBlockSum fun g r M 𝔲 D => F.Spec (siegelBlockMatrices g r) D.θ D.SpecialSet2 D.toFamily2 D.KernelTestBounds (ex (1 / (2 * M ^ 2))) ∧
   ∀ 𝔥 T, IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
     F.dim (siegelBlockMatrices g r) D.coordForm (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T

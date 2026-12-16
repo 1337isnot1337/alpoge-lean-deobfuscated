@@ -149,7 +149,7 @@ theorem all (o : SegmentOutputs) {S : Scheme2} (_ : hLtMulDivSucc.ModelProjectiv
   have : EmbeddingFactorExponent := by apply embedding_factor_exponent <;> with_reducible assumption
   have : ModularFormPullback := by apply modular_pullback_of_inputs <;> with_reducible assumption
   have : uniformRestrictedStabilizerBound := by apply PullbackFixedSpaces.uniform_bound_of_inputs (S := S) <;> with_reducible assumption
-  have : uniformLevelBound := by apply normalize_with_positions (S := S) <;> with_reducible assumption
+  have : uniformLevelBound := by apply arithmetic_point_bound_of_theta_and_lie_inputs (S := S) <;> with_reducible assumption
   obtain ⟨_, _⟩ : hSizeBound8 S ∧ SubdomainIdempotentDecomposition S := by apply rank_and_reduction_of_inputs <;> with_reducible assumption
   have : geomProduct S := by apply R.galois_level_bound_of_inputs <;> with_reducible assumption
   have : E.uniformPeriodWitnessBound S := by apply R.cartan_embedding <;> with_reducible assumption

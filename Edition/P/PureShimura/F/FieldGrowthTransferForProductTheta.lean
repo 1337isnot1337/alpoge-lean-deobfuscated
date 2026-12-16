@@ -120,7 +120,7 @@ theorem chart2 (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : 
   rw [div_mul_comm, mul_comm]
   exact hCSpec (some (some j))
 
-theorem normalize_with_positions (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : Siegel2.F.ImportedModel X₁ θ 𝒯) (m' : Siegel2.F.ImportedModel X₂ θ' blockFamily2)
+theorem exists_isBoundedAlgebraicVector_transfer (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : Siegel2.F.ImportedModel X₁ θ 𝒯) (m' : Siegel2.F.ImportedModel X₂ θ' blockFamily2)
     (hW : ∀ τ ∈ W, π τ ∈ X₁ ∧ π' τ ∈ X₂) (hDefinable7 : Siegel2.F.idealDefinedOver (fun τ => outerProduct (θ (π τ)) (θ' (π' τ))) AlgNumbers W)
     (cn : ∀ x ∈ X₁, {x' ∈ X₂ | natSmulCancels (fun τ => outerProduct (θ (π τ)) (θ' (π' τ))) W (outerProduct (θ x) (θ' x'))}.Countable) :
     ∃ c : ℕ, ∀ τ ∈ W, ∀ (k : TriBits) η, FiniteDimensional ℚ k → 0 ≤ η → IsBoundedAlgebraicVector k η (θ (π τ)) →

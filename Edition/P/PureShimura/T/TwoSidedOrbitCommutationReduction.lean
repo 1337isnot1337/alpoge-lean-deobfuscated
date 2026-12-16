@@ -218,7 +218,7 @@ theorem le_of_compatible (t : D.IsMinimalLie V y) (o : D.TorsionMatrixCompatibil
     rw [mulVecLin_apply, base_scale_input, ad_mul_vec_antisymm _ y, mulVec_add, ad_sq_on_pp_eq_neg (x := ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a) o.1 ⟨_, rfl⟩, add_neg_cancel, neg_zero, ad_zero,
       zero_mulVec, zero_add]
     exact ⟨_, rfl⟩
-theorem normalize_with_positions (lv : F.CanonicalHeights2) (F : StructuralData ρ 𝒯) {s} (hs : s ∈ 𝒯) (a : D.IsAdmissibleExtension U (s false)) : ∃ W ≤ U,
+theorem exists_le_and_torsionMatrixCompatibility (lv : F.CanonicalHeights2) (F : StructuralData ρ 𝒯) {s} (hs : s ∈ 𝒯) (a : D.IsAdmissibleExtension U (s false)) : ∃ W ≤ U,
     (∀ x, (∀ γ, act2 (ρ false γ).1 x ∈ project2 U) → x ∈ project2 W) ∧ ∀ t ∈ 𝒯, D.TorsionMatrixCompatibility W (t false) := by
   obtain ⟨W, mem⟩ : ∃ W, ∀ x, x ∈ project2 W ↔ ∀ γ, act2 (ρ false γ).1 x ∈ project2 U := ⟨⨅ γ, U.comap (castMap2 (ρ false γ).1).mulVecLin, fun x => by
     rw [iInf, mem_realSpan_sInf_iff, Set.forall_mem_range]
@@ -244,7 +244,7 @@ theorem lieEnvelopeReduction_holds : LieEnvelopeReduction := fun lv _ hLevelStep
   obtain ⟨c, defectIdeal⟩ := defectIdeal D
   refine ⟨2 * c, fun G _ ρ 𝒯 _ B F _ hB s hs τ hτ U N v U' N' ha p ⟨x, hxBound, hxAux⟩ ha' hd hN hn => ?_⟩
   have hDiagonalCondition : ∀ {U y}, D.TorsionMatrixCompatibility U y → D.IsAdmissibleExtension (commutatorPreimage D U U) y := fun o => ⟨o.1, commutatorPreimage_isSub, mem_commutatorPreimage_iff2.2 o.2.2⟩
-  obtain ⟨W, le, mem, hWSpec⟩ := normalize_with_positions lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
+  obtain ⟨W, le, mem, hWSpec⟩ := exists_le_and_torsionMatrixCompatibility lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
   obtain ⟨V, hVLe, hVCondition, hLower⟩ := (hTenStep D W _).1 (hWSpec s hs)
   have pf := ((hTenStep D V _).2 hVCondition).2.1
   have hInfLeReduceV : project2 W ⊓ D.pp (s false) ≤ project2 V := (Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (lie_image_span_mono hVLe)) (by

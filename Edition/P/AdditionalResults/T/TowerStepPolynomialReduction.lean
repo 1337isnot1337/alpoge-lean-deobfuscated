@@ -710,7 +710,7 @@ noncomputable section
 
 open Filter Topology ModularFiniteness.F
 
-theorem normalize_with_positions (hEventual5 : eventuallyNearOrigin) (hInductionStep2 : monomialRelationReduction) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
+theorem exists_local_monomial_unit_expansion (hEventual5 : eventuallyNearOrigin) (hInductionStep2 : monomialRelationReduction) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
     {S : SetSequence N ℓ} {ρ : Orthogonal2 ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {evalFun : ρ.W N → ℂ}
     (hBase2 : Base T S) (hA : IsAdmissibleExtension T ρ S) (hΦ : AnalyticAt ℂ evalFun 0) (hD : CoordinateConstraint A s evalFun)
     (x0 : ℕ → X N ℓ) (hx0 : ∀ᶠ m in PointCountHypotheses, x0 m ∈ S m)
@@ -1365,7 +1365,7 @@ theorem reduction_of_hypotheses (binaryField : BinaryField) (hEventual5 : eventu
   obtain ⟨-, hInductionStep2, -, -⟩ := hBasicStep2
   obtain ⟨ρ, evalFun, x0, hCoeffMem2, hA, hRhoSpec, hD1, hDTwo2, hx0, hγ⟩ :=
     exists_seq_log_independent binaryField hLambdaSelection hT hB hProj11.2.1 hΦ hD
-  obtain ⟨r', lp, hTendsto21, Af, a, U, hinj, hU, hExpansion⟩ := normalize_with_positions hEventual5 hInductionStep2 hT hBase2 hA hRhoSpec hD1 x0 hx0 hγ
+  obtain ⟨r', lp, hTendsto21, Af, a, U, hinj, hU, hExpansion⟩ := exists_local_monomial_unit_expansion hEventual5 hInductionStep2 hT hBase2 hA hRhoSpec hD1 x0 hx0 hγ
   have hID : On2 S (fun m x => ∀ᶠ y in 𝓝 x, Φ (π.arg m y) =
       ∑ q ∈ Af, a q (ρ.lam m, lp m) * mono (hTLeL s (A y.1)) q.1 * mono (ρ.nu2 m y.2) q.2 *
         U q (ρ.lam m, lp m, hTLeL s (A y.1), ρ.nu2 m y.2)) := by

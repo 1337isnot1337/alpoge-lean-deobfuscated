@@ -76,7 +76,7 @@ theorem point2 (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd 
     (S := fun x => x ∈ D.X ∧ v.map (Int.cast : ℤ → ℝ) *ᵥ x = (n : ℝ) • x) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 9) ⟨a.1, hStep16 p (compatible_of_admissible a) a.2.2⟩).1
   exact ⟨y', ⟨m, a.2.1, ((project2 U).smul_mem_iff (projection_zero_of_neg_eigenvector p).ne').1 (e ▸ weight_polynomial_matrix_bound p y')⟩, fun i => AlgebraicHeight.alg_bound_mono (b i)
     ((aLeM g (n := 1) (by decide) _).trans ((scaleOfGrowthBound g sd.1).succ_of_scale_by_q 9).ge)⟩
-theorem normalize_with_positions (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v)
+theorem coeffBound_orthogonal_theta_of_admissible (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v)
     (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) : coeffBound2 (F^[29] R) fun z => ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, Orthogonal2 ((S.C D).θ 3 x) z := by
   obtain ⟨y', a', b⟩ := point2 g logDetDefect sd a p hn hWitness
   rw [show D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y' from Set.ext fun x => and_congr_right fun _ =>
@@ -110,7 +110,7 @@ theorem special_orbit_image_bound (lv : PureShimura2.F.CanonicalHeights2) (overf
   obtain ⟨v, p⟩ := ((overflow_le_bucket_capacity D _ _ o).2.1 n).1 (PrimeFiltrationFamily.projection_level_map_aut (t hγ) d)
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) n 0 := ⟨hn⟩
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) (F (F R)) 2 := ⟨le_rfl⟩
-  have k := normalize_with_positions g hbStep nm sub logDetDefect (isBoundedDatum_mono9 sd (u (Nat.zero_le 4))) (y := act2 γ y) ⟨o.1, o.2.1, (map_real_span_mem _).ge ⟨y, a.2.2,
+  have k := coeffBound_orthogonal_theta_of_admissible g hbStep nm sub logDetDefect (isBoundedDatum_mono9 sd (u (Nat.zero_le 4))) (y := act2 γ y) ⟨o.1, o.2.1, (map_real_span_mem _).ge ⟨y, a.2.2,
     congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) y⟩⟩ p (hn.trans (u (Nat.zero_le 4))) fun i j =>
       ((re D _ (isBoundedDatum_mono9 sd (u (Nat.zero_le 1)))).2.1 _ _ n v q o p i j).trans (by exact_mod_cast le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (F (F R) * n ^ 2) 4)
   rw [← Function.iterate_add_apply, ← w] at k

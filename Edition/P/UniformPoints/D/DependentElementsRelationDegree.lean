@@ -59,7 +59,7 @@ theorem exists_independent_subset_of_dependent {k K ι : Type} [Field k] [Field 
       exact_mod_cast (by omega))).1.comp Sum.inl Sum.inl_injective
   exact ⟨R, m, _, y, lR, yx, hY.1, by omega, hCountLe⟩
 
-theorem normalize_with_positions {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n s t : ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (hTrdeg12 : Algebra.trdeg k K = n)
+theorem exists_relation_totalDegree_le_of_not_algebraicIndependent {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n s t : ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (hTrdeg12 : Algebra.trdeg k K = n)
     (H : ∀ b > 0, ∃ (V : Submodule k K) (c : K), c ≠ 0 ∧ V.FG ∧ finrank k V ≤ (s * b) ^ n ∧ ∀ (τ : Type) [Fintype τ] (w : τ → K) (a : τ → ℕ),
       (∀ i, w i ∈ Submodule.span k (range x)) → ∑ i, a i ≤ b → c * ∏ i, w i ^ a i ∈ V) (l : Fin t → K) (hl : ∀ i, l i ∈ Submodule.span k (range x))
     (dep : ¬ AlgebraicIndependent k l) : ∃ A ≠ (0 : MvPolynomial (Fin t) k), A.totalDegree ≤ (n + 1) * ((s * (n + 1)) ^ n + 1) ∧ aeval l A = 0 := by

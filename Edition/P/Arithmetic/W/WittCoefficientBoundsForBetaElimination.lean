@@ -175,7 +175,7 @@ theorem eval_beta_relation {q : ℕ} (K' : ℕ) (g₀ : WittVector p K) (θ : Fi
     (s₀ n₀ M : WittVector p K) :
     evaluatedRelations p K r m (wittRelationPolys p K r K' g₀ θ s₀ n₀ M) 0 =
       WittVector.map C s₀ ^ r * evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0)) -
-        wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p (auxVarDepth r m) K Constraint.normalize_with_positions := by
+        wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p (auxVarDepth r m) K Constraint.coreVar := by
   rw [eval_split_form_eq_prod]
   simp [evaluatedRelations, wittRelationPolys, constraintPolynomial, constraintForm, eval₂_prod]
 
@@ -209,9 +209,9 @@ theorem denominator_weight_le_weight_bound : τ Constraint.numeratorVar ≤ bina
   (le_max_left _ _).trans (le_max_right _ _)
 
 theorem beta_product_weight_le_scaled_bound (hq : 1 ≤ q) :
-    r * τ Constraint.beta + τ Constraint.normalize_with_positions ≤ q * binaryWeightBound q r τ := by
+    r * τ Constraint.beta + τ Constraint.coreVar ≤ q * binaryWeightBound q r τ := by
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  have h : (r * τ Constraint.beta + τ Constraint.normalize_with_positions) / q ≤ binaryWeightBound q r τ :=
+  have h : (r * τ Constraint.beta + τ Constraint.coreVar) / q ≤ binaryWeightBound q r τ :=
     (le_max_right _ _).trans (le_max_right _ _)
   rw [div_le_iff₀ hq'] at h
   linarith
@@ -246,11 +246,11 @@ theorem eval_split_form_weight_bound (hW : WittArithmeticWeightBounds) (hτ : �
 
 theorem scaled_beta_product_weight_bound (hW : WittArithmeticWeightBounds) (hτ : ∀ l, 0 ≤ τ l) (hq : 1 ≤ q) (c : WittVector p K) :
     HasCoeffWeightBound p K r m τ (q * binaryWeightBound q r τ)
-      (WittVector.map C c * wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p (auxVarDepth r m) K Constraint.normalize_with_positions) := by
+      (WittVector.map C c * wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p (auxVarDepth r m) K Constraint.coreVar) := by
   have hb : 0 ≤ (r : ℝ) * τ Constraint.beta := mul_nonneg (Nat.cast_nonneg _) (hτ _)
   have h := ((HasCoeffWeightBound.const (r := r) (m := m) hW hτ c).mul hW hτ le_rfl hb
     ((HasCoeffWeightBound.wittVariables hW hτ Constraint.beta).pow hW hτ (hτ _) r)).mul hW hτ (by linarith) (hτ _)
-      (HasCoeffWeightBound.wittVariables hW hτ Constraint.normalize_with_positions)
+      (HasCoeffWeightBound.wittVariables hW hτ Constraint.coreVar)
   exact h.mono (by linarith [beta_product_weight_le_scaled_bound (τ := τ) hq])
 
 theorem scaled_beta_relation_weight_bound (hW : WittArithmeticWeightBounds) (hτ : ∀ l, 0 ≤ τ l) (hq : 1 ≤ q) (K' : ℕ) (c : WittVector p K)
@@ -263,8 +263,8 @@ theorem scaled_beta_relation_weight_bound (hW : WittArithmeticWeightBounds) (hτ
   have h1 := (HasCoeffWeightBound.const (r := r) (m := m) hW hτ (s₀ ^ r)).mul hW hτ le_rfl hχ
     (eval_split_form_weight_bound hW hτ g₀ θ)
   have h2 := ((HasCoeffWeightBound.wittVariables (p := p) (K := K) (m := m) hW hτ Constraint.beta).pow hW hτ (hτ _) r).mul hW hτ
-    hb (hτ _) (HasCoeffWeightBound.wittVariables hW hτ Constraint.normalize_with_positions)
-  have h3 := h1.sub2 hW hτ (by linarith) (by linarith [hτ Constraint.normalize_with_positions]) h2
+    hb (hτ _) (HasCoeffWeightBound.wittVariables hW hτ Constraint.coreVar)
+  have h3 := h1.sub2 hW hτ (by linarith) (by linarith [hτ Constraint.coreVar]) h2
   have h4 := (HasCoeffWeightBound.const (r := r) (m := m) hW hτ c).mul hW hτ le_rfl (le_max_of_le_left (by linarith)) h3
   refine h4.mono ?_
   rw [zero_add, zero_add]

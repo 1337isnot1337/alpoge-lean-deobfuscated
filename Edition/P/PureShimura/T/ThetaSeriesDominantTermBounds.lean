@@ -119,7 +119,7 @@ theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDiv
   obtain ⟨c₁, -, hDescent6⟩ := hDescent6 n
   obtain ⟨ν, hν⟩ : ∃ ν, ν = (n + 1) ^ n := ⟨_, rfl⟩
   obtain ⟨c₂, hCTwoSpec⟩ := exists_bounded_kernel_basis hKernel7 n ν c₁
-  obtain ⟨a, e, co⟩ := normalize_with_positions nu n ν c₂
+  obtain ⟨a, e, co⟩ := exists_exponents_int_matrix_entriesBounded nu n ν c₂
   obtain ⟨c₀, -, nu⟩ := nu n
   obtain ⟨ζ, xs2⟩ := exists_lattice_sum_bound
   obtain ⟨c', hc⟩ : ∃ c', c' = (2 * (1 * n * 2 + c₀) + 2) * ((e + 1) * (ν * ν) + 1) := ⟨_, rfl⟩

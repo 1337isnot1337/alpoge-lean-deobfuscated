@@ -198,7 +198,7 @@ def b1 : R := Y * (2 * ((e + 1) * (generatorPencil e r Y * (e + 1) ^ e * 1) + 1)
 def inducedMap : R := (e + 1) * (generatorPencil e r Y * (e + 1) ^ e * (generatorPencil e r Y + Y + 2) ^ c)
 def rowSchedule : R := (generatorPencil e r Y + Y + (e + 1) + (b1 e r Y + (Y + Y * (Y + Y * inducedMap e r c Y + 1))) + 2) ^ c + Y * b1 e r Y
 end
-theorem normalize_with_positions (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fintype κ] [Fintype Λ] (ω : κ → ℂ) (j : Fin e → κ) (Y k k' : ℕ)
+theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fintype κ] [Fintype Λ] (ω : κ → ℂ) (j : Fin e → κ) (Y k k' : ℕ)
     (a p h : MvPolynomial κ AlgebraicIntegers) (b : Option Λ → MvPolynomial κ AlgebraicIntegers), Fintype.card (Option Λ) ≤ Y → 0 < k → k ≤ Y →
     AlgebraicIndependent AlgNumbers (ω ∘ j) → (∀ o, firstRadius Y (ω ∘ j) (ω o)) → (∀ o, IntegralRootBound Y Y (ω o) (ω ∘ j)) → SizeAtMost2 Y Y a → (∀ o, SizeAtMost2 Y Y (b o)) →
     evalAlgebraic ω (b none) ≠ 0 → evalAlgebraic ω p ≠ 0 → (∀ i, ∃ l l', evalAlgebraic ω (b l') ≠ 0 ∧ evalAlgebraic ω ((b l' - b l) * X (j i) - b l') = 0) → GrowthDominated ω a p h b k k' →
@@ -284,7 +284,7 @@ theorem heightLe_prod_option [Fintype Λ] {β d : Option Λ → ℂ} {α t : ℂ
 theorem Le.mono [Fintype Λ] {β : Λ → ℂ} {α : ℂ} {k : ℕ} (h : Le B k α β) (l : B ≤ B') : Le B' k α β := ⟨h.1, fun φ => (h.2 φ).trans (by gcongr)⟩
 theorem rescaleUnit : EmbeddingValuationEquidistribution := fun e n => by
   classical
-  obtain ⟨c, core⟩ := normalize_with_positions e
+  obtain ⟨c, core⟩ := exists_bounded_algebraic_multiplier_of_growthDominated e
   obtain ⟨c', hc⟩ := exists_uniform_of_eventually_forall_le (fun r => show Place2 fun x => x * rowSchedule e r c (x * (x * x + x * x)) by
     simp only [rowSchedule, inducedMap, b1, generatorPencil]
     with_reducible_and_instances repeat' first | exact Place2.identity5 | exact Place2.const _ | apply Place2.add | apply Place2.mul | apply Place2.pow) n

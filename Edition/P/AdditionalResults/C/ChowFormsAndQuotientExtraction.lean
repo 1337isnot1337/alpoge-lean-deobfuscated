@@ -117,7 +117,7 @@ theorem IsChowFormOver.chowForm_coeffs_fixed_iff {e : ν → (Fin (m + 1) × ι 
   · rw [b β hβ, map_zero]
 end
 
-theorem normalize_with_positions [IsAlgClosed Ω] (S : Scheme2 k) {y : S.ι → Ω} (hy : IsGenericPoint3 S y) (τ : Ω ≃ₐ[k] Ω) {l : Ω} (hl : l ≠ 0)
+theorem exists_quot_of_isChowFormOver [IsAlgClosed Ω] (S : Scheme2 k) {y : S.ι → Ω} (hy : IsGenericPoint3 S y) (τ : Ω ≃ₐ[k] Ω) {l : Ω} (hl : l ≠ 0)
     (hτ : τ ∘ y = l • S.map_mem2 y) {m : ℕ} {e : ν → (Fin (m + 1) × S.ι →₀ ℕ)} (he : e.Injective) (c : ν → Ω) (h1 : ∃ i, c i = 1)
     (hc : ∀ i, τ (c i) ∈ algebraicClosureOfAdjoin k (Set.range c)) (hm : translateWitt (algebraicClosureOfAdjoin k (Set.range c)) (embed2 y) = m)
     (hC : IsChowFormOver (algebraicClosureOfAdjoin k (Set.range c)) y m (sumMonomials e c)) :
@@ -251,7 +251,7 @@ theorem exists_quotient_frame (S : Scheme2 k) {y : S.ι → Ω} (hy : S.GeneralP
     rintro _ ⟨β, rfl⟩
     exact hC.mem_hom_iff_intertwines _
   have hClosure7 := closure_eq_of_reverse_trdeg_le hfin hsub hTransDegEq
-  obtain ⟨Q, q', b1, -, first_index_card_le_two_pow_T, first_construction_cost_le_size, hNoInfinite, hBoundRest⟩ := normalize_with_positions S hGenericComp τ one_ne_zero (by rw [one_smul, hτ]) (m := m)
+  obtain ⟨Q, q', b1, -, first_index_card_le_two_pow_T, first_construction_cost_le_size, hNoInfinite, hBoundRest⟩ := exists_quot_of_isChowFormOver S hGenericComp τ one_ne_zero (by rw [one_smul, hτ]) (m := m)
     (e := fun β : C.support => (β : _ →₀ ℕ)) Subtype.val_injective c ⟨⟨α, mem_support_iff.2 (by simp [h1])⟩, h1⟩
     (fun β => by rw [hClosure7]; exact (algEquiv_mem_relClosure_iff τ hImageInvariant _).2 (hC.mem_hom_iff_intertwines _)) (by rw [hClosure7, hm])
     (by rw [hClosure7, monomial_sum_eq_of_support_subset C _ subset_rfl]; exact hC)
@@ -341,7 +341,7 @@ theorem exists_quotient_of_chow_form [IsAlgClosed Ω] (S : Scheme2 k) {y : S.ι 
     (e2 ▸ (MulEquiv.irreducible_iff (mapEquiv _ τ.toRingEquiv)).2 hi) (coeff_sum_monomials_mem he fun i => subset_relClosure (.inr ⟨i, rfl⟩))
     (e2 ▸ (incidence_vanishing_map_iff (τ : Ω →+* Ω) y _).2 hWitness) (by rwa [e1])
   obtain ⟨i, hi1⟩ := h1
-  refine normalize_with_positions S hy τ hl hτ he c ⟨i, hi1⟩ (fun j => ?_) hm₁ hC
+  refine exists_quot_of_isChowFormOver S hy τ hl hτ he c ⟨i, hi1⟩ (fun j => ?_) hm₁ hC
   have := normalized_chow_coeff_algebraic hle hC' (by rw [e1, hm₁]) hm₂ (α := e i) (by simp [(coeff_monomial_sum_of_injective he _).1, hi1]) (e j)
   rw [(coeff_monomial_sum_of_injective he _).1] at this
   exact closure_le_of_subset_closure (s := algebraicClosureOfAdjoin k (Set.range c)) subset_rfl (mem_relative_algebraic_closure_iff2.2 (by rwa [adjoin_self]))

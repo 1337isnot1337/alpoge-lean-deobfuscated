@@ -25,7 +25,7 @@ theorem exists_intertwining_conjugate_hom (y : AuxiliaryConstructionInputs) {α 
   have hd : ∀ a ∈ D.lieCenter U, ∀ x ∈ D'.X, IsKilledByAd D' x (α *ᵥ a) := fun a p x q => by
     obtain ⟨z, s, rfl⟩ := on x q
     exact operator_model_map_hom h.1 ((c' a).1 p z s)
-  obtain ⟨β, embHom, rk, li, -, z, r⟩ := normalize_with_positions y.m0 y.pair_matching_compatibility DomainOrbitGeometry.reduction_holds y.graph pa h m m' c c' t fun a p => ⟨_, share_channel_self_of_annihilated m' (hd a p)⟩
+  obtain ⟨β, embHom, rk, li, -, z, r⟩ := exists_transported_adjoint_intertwiner y.m0 y.pair_matching_compatibility DomainOrbitGeometry.reduction_holds y.graph pa h m m' c c' t fun a p => ⟨_, share_channel_self_of_annihilated m' (hd a p)⟩
   obtain ⟨-, a', -, hLeftWitness, -⟩ := T.wf _ _ _ _ m
   obtain ⟨-, b', -, hRightWitness, -⟩ := T'.wf _ _ _ _ m'
   have hBetaSurjective : Function.Surjective β.mulVecLin := LinearMap.range_eq_top.1 (Submodule.eq_top_of_finrank_eq (rk.trans (by

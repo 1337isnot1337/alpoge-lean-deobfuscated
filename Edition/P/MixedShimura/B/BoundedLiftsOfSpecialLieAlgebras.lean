@@ -13,7 +13,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control modularAction)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 

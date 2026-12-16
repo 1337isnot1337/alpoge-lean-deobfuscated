@@ -23,7 +23,7 @@ theorem sign_eq_of_nonpos_iff_of_nonneg_iff {a b : ℝ} (h : a ≤ 0 ↔ b ≤ 0
   · rw [sign_pos c, sign_pos (lt_of_not_ge fun e => c.not_ge (h.2 e))]
 theorem le_iff_le_of_sign_sub_eq {a b c d : ℝ} (h : sign (a - b) = sign (c - d)) : a ≤ b ↔ c ≤ d := by
   rw [← sub_nonpos, ← sign_nonpos_iff, h, sign_nonpos_iff, sub_nonpos]
-theorem normalize_with_positions : FieldClosureComparison.Core (K := ℝ) (K' := ℝ) (· ≤ ·) (· ≤ ·) := fun d S f ok b => by
+theorem fieldClosureComparison_core_real_le : FieldClosureComparison.Core (K := ℝ) (K' := ℝ) (· ≤ ·) (· ≤ ·) := fun d S f ok b => by
   have l : d + 2 + 3 * (d * (d + 1)) ≤ ack 4 (ack 4 d) := by
     refine le_trans ?_ ((tensorPow_le_ack_three_twice d).trans (ack_le_ack (by omega) (ack_le_ack (by omega) le_rfl)))
     rcases d with _ | d

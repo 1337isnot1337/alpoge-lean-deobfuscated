@@ -57,7 +57,7 @@ theorem exists_unipotent_chart_data (overflow_le_bucket_capacity : F.SpecialLieS
   obtain ⟨v, p⟩ := (e N).1 d
   exact ⟨_, N, v, ⟨a, a.2.1⟩, p⟩
 
-theorem normalize_with_positions (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hW : WeightedTensor) (hReduction39 : ValuationDominationCountStatement) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound) (hcLe2 : CartanTransferAlongBracket)
+theorem exists_exponent_small_or_laurentPoly_of_valuationSeparated (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hW : WeightedTensor) (hReduction39 : ValuationDominationCountStatement) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound) (hcLe2 : CartanTransferAlongBracket)
     (hCanonical : CanonicalHeights2) (isActiveSlot : PowerValuesCommuteWithCells C)
     (z : zFamily C ζ) (m₀ m c₁ n : ℕ) (exists_scheme_bound_of_orthogonality : kernelLevelBound C) (scaleChain : HasSmallPrimeLevelStructure C ζ m₀) : ∃ c : ℕ, ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
     (I : BoundedIndexData C m) x (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (P X Z : ℕ) (T : Fin (n + 1) → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ)
@@ -182,7 +182,7 @@ theorem normalize_with_positions (hPrimary : AuxiliaryElementExists) (hST : vani
 theorem final_assembly4 (h2 : ModelWithNormalizedGenerator) (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hUniformHeight : Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound)
     (overflow_le_bucket_capacity : F.SpecialLieStructure) : AuxReduction := by
   intro hW hReduction39 hcLe2 hCanonical D K ζ z m₀ m c₁ exists_scheme_bound_of_orthogonality scaleChain isActiveSlot
-  choose cn hCoverResult using fun n => normalize_with_positions K hPrimary hST hSubspace hDiscBounds hW hReduction39 powAct hH hcLe2 hCanonical isActiveSlot z m₀ m c₁ n exists_scheme_bound_of_orthogonality scaleChain
+  choose cn hCoverResult using fun n => exists_exponent_small_or_laurentPoly_of_valuationSeparated K hPrimary hST hSubspace hDiscBounds hW hReduction39 powAct hH hcLe2 hCanonical isActiveSlot z m₀ m c₁ n exists_scheme_bound_of_orthogonality scaleChain
   obtain ⟨c1, hR⟩ := relation_transfer K hUniformHeight m
   obtain ⟨C, hBaseLeC, hC⟩ : ∃ C, c1 ≤ C ∧ ∀ n < m, cn n ≤ C := ⟨c1 + ∑ n ∈ Finset.range m, cn n, Nat.le_add_right _ _,
     fun n hn => (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hn)).trans (Nat.le_add_left _ _)⟩

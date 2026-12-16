@@ -33,7 +33,7 @@ theorem isAut_unipotent_real (left_supplement_of_base : UniformBounds2.AnalyticF
   have hCoeEq : ((↑) : t → R) = fun a => ψ (u a) / ψ (u' a) := funext hu
   have n0 : ∀ i, ψ i ≠ 0 := li.ne_zero
   have key : ∀ δ : Derivation Ω L L, (∀ a ∈ Φ k ψ ι, δ a = 0) → ∀ a, δ a = 0 := fun δ h a => by
-    have z := normalize_with_positions ψ ⟨0, relZero⟩ n0 ι ((Fin.castLEEmb (by omega)).prodMap (Function.Embedding.refl _)) ind u u' D (hCoeEq ▸ tb) (fun a b => by rw [← hu]; exact hD.dual a b)
+    have z := derivation_map_eq_zero_of_matrix_action ψ ⟨0, relZero⟩ n0 ι ((Fin.castLEEmb (by omega)).prodMap (Function.Embedding.refl _)) ind u u' D (hCoeEq ▸ tb) (fun a b => by rw [← hu]; exact hD.dual a b)
       (fun B μ δ' h' => vec Ω R r ψ B μ δ' gt ge li top h') δ (A.map δ * A⁻¹ :) (fun z => δ (c z) / c z)
       fun z => ratio_scalar_descends δ A dA (ι z ∘ ψ) (c z) (ν z) (fun a => h _ (hν z a)) (hc z) fun q => by
         have := congrFun (hc z) ⟨0, relZero⟩

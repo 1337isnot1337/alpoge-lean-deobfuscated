@@ -225,7 +225,7 @@ theorem conjugation_data_laws_hold (hbMem : N.AdaptedValuationEstimates) : Conju
   obtain ⟨d, d1, d2, d3, hdBound, hdCoprime, hdHeight, t1, t2⟩ := exists_inverse_correspondence K c idealUnit ch
   have sc : Function.Surjective c.τ := fun x => ⟨_, t2 x⟩
   refine ⟨right_ne_zero_of_mul_eq_one hdCoprime, ⟨Function.LeftInverse.injective t1, sc⟩,
-    normalize_with_positions (c.σ : ℂ →+* ℂ) c.ok.1 c.ok.2.2.1 (contraction_of_conjugate c idealUnit ch), fun k f f' h => ?_, fun _ _ _ _ _ _ => jetCorrespondence_homogeneous_eval K c, fun t n => ?_,
+    pm_mulVec_eq_zero_iff_and_trace_eq (c.σ : ℂ →+* ℂ) c.ok.1 c.ok.2.2.1 (contraction_of_conjugate c idealUnit ch), fun k f f' h => ?_, fun _ _ _ _ _ _ => jetCorrespondence_homogeneous_eval K c, fun t n => ?_,
     ⟨d, d1, d2, d3, hdBound, hdCoprime, hdHeight⟩, exists_composed_correspondence K c idealUnit ch, fun e => ?_, fun G a y hy y' t => ?_⟩
   · obtain ⟨S, m, o⟩ := ring K c
     refine ⟨((jetCorrespondence_iff K c).1 h).1, ((jetCorrespondence_iff K c).1 h).2.1, ?_, fun _ => jetCorrespondence_unique_target K c sc h, fun l g g' a h' => ⟨?_, ?_⟩⟩

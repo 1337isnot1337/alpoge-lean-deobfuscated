@@ -119,7 +119,7 @@ theorem exists_poly_bound_of_profile (n c2 finiteness_branch_of_auxiliary_result
   beta_reduce
   gcongr
 
-theorem normalize_with_positions (hPrimary : FrobeniusProjectiveFiltration.AuxiliaryElementExists) (hST : FrobeniusProjectiveFiltration.vanishingCriterion) (hCanonical : SegmentOrPolynomialStatement) (hH : ThetaFieldIntegralityStatement) (hLocalLog : LocalValuationTransferStatement) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds)
+theorem uniform_segmentOutputs_or_valuation_dichotomy (hPrimary : FrobeniusProjectiveFiltration.AuxiliaryElementExists) (hST : FrobeniusProjectiveFiltration.vanishingCriterion) (hCanonical : SegmentOrPolynomialStatement) (hH : ThetaFieldIntegralityStatement) (hLocalLog : LocalValuationTransferStatement) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds)
     (hBaseInput17 : ValuationDominationCountStatement) (hW : WeightedTensor) (hP : Siegel2.uniformHeightOrSubspace.BoundedExistenceStatement) (g r M m n : ℕ) (lv : Lw g M) (M0 : 0 < M) : ∃ C c : ℕ, ∀ X : ℕ, ∃ B : ℕ,
     ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : RefinementWitness g r M m) (c₀ : LayeredIndex g M) (t : CaseIndex g r M)
     (T₁ T₂ : CoordinateFamily (g + r)) (𝔲 : Sub r) (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (Z : ℕ) (T : Fin (n + 1) → L)
@@ -219,7 +219,7 @@ theorem normalize_with_positions (hPrimary : FrobeniusProjectiveFiltration.Auxil
 
 theorem uniform_level_assembly_of_pos (pos : ∀ g M, Lw g M → 0 < M) : UniformLevelAssembly := by
   intro h2 hPrimary hST hStep hCanonical hH hLocalLog hSubspace hDiscBounds hBaseInput17 hW hP g r M m lv
-  choose perNConst cn boundFn5 hCoverResult using fun n => normalize_with_positions hPrimary hST hCanonical hH hLocalLog hSubspace hDiscBounds hBaseInput17 hW hP g r M m n lv (pos g M lv)
+  choose perNConst cn boundFn5 hCoverResult using fun n => uniform_segmentOutputs_or_valuation_dichotomy hPrimary hST hCanonical hH hLocalLog hSubspace hDiscBounds hBaseInput17 hW hP g r M m n lv (pos g M lv)
   obtain ⟨c1, hR⟩ := relation_transfer hStep g r M m
   obtain ⟨C, hBaseLeC, hC⟩ : ∃ C, c1 ≤ C ∧ ∀ n < m, cn n ≤ C := ⟨c1 + ∑ n ∈ Finset.range m, cn n, Nat.le_add_right _ _,
     fun n hn => (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hn)).trans (Nat.le_add_left _ _)⟩

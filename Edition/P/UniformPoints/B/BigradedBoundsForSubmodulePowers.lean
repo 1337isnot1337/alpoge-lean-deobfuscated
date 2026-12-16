@@ -76,7 +76,7 @@ theorem exists_uniform_bigraded_power_containment {q m lam W : ℕ} {X L : Fin q
   obtain ⟨N, cast_val_of_dvd⟩ := hPowSpan (2 * (m * 1) + 1 + 0 * m)
   obtain ⟨d, h0⟩ : ∃ d, (V ^ W) ^ (2 * (m * 1) + 1 + 0 * m + N) ≤ (Ψ 0 d).comap (IsScalarTower.toAlgHom F K S).toLinearMap := ⟨_, (pow_mul V _ _).ge.trans (z _)⟩
   refine ⟨d, fun J g h => ?_⟩
-  have := SubmodulePowerFiltration.normalize_with_positions (fun c => (Ψ c d).comap (IsScalarTower.toAlgHom F K S).toLinearMap) (V := V ^ W) (G := G ^ W) (X := X ^ W) (E := fun _ => a)
+  have := SubmodulePowerFiltration.pow_mul_mem_filtration_of_mem_pow (fun c => (Ψ c d).comap (IsScalarTower.toAlgHom F K S).toLinearMap) (V := V ^ W) (G := G ^ W) (X := X ^ W) (E := fun _ => a)
     (L := L ^ W) (a := a) (p := 2) (q := lam * W + W) (m := m) (W := 1) (r := 0) (N := N) (hStep d) (fun i => pow_ne_zero W (hLNe4 i)) hw
     (fun i => ⟨1, one_le.1 (_root_.pow_zero _).ge, by rw [_root_.pow_zero, pow_one]⟩) cast_val_of_dvd h0 J g (by rwa [one_mul, ← pow_mul]) 1
     (by simpa only [one_pow] using pow_mem_pow _ (pow_mem_pow V o' W) (2 * (m * 1) + 1 + 0 * m + N))

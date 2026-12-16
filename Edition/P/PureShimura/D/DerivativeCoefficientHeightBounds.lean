@@ -95,7 +95,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
     obtain ⟨Φ, p1, p2, hTwoPowAck, hFourSmul, hQuintic⟩ := hs y y.2
     have : IsDomain (CoordinateRing5 Y 1 z) := cone_ring_isDomain h.exists_torsion_mul_eval_ne_zero ⟨y, y.2⟩
     rw [← closure_eq_homogeneous_vanishing, ← p2] at hQuintic
-    obtain ⟨M, m1, hRhoInv, hBoundTwo, hMul, v, hStep, hKeyAux⟩ := normalize_with_positions h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
+    obtain ⟨M, m1, hRhoInv, hBoundTwo, hMul, v, hStep, hKeyAux⟩ := exists_bounded_projection_with_nonzero_deriv h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
     obtain ⟨w, t1, t2, hwSpec⟩ := joint_consequence_of_inputs h hB (by omega) M _ m1 hN v hStep _ hKeyAux
     exact ⟨_, by rw [eval_aeval_linearForm, ← p2, ← evalNoneDeriv_apply]; exact t2, aeval_linearForm_isHomogeneous _ (combination_isHomogeneous w).pderiv, fun μ => FurtherProperties.P.mono (hwSpec μ) (by push_cast; exact hW),
       exists_homogeneous_derivative_relation hRhoInv hBoundTwo hMul (combination_isHomogeneous w) t1⟩

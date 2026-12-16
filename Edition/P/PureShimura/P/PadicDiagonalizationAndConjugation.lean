@@ -150,7 +150,7 @@ theorem exists_conjugate_bounded (ex : hPowDiv2.sl2TripleExpIdentities) (fx : Bo
   have p2 : ∀ g, g.1 = powAct e (φ g).1 := fun g => by rw [p1, conj_conj_eq_self]
   have hPowActMem : ∀ x ∈ SymplecticGrowth A' (powAct e ε), powAct e' x ∈ SymplecticGrowth A ε := fun x q => by have := ρ'.mem6 q; rwa [conj_conj_eq_self] at this
   have hPowActCoeff : ∀ {R g}, EntriesBounded2 R g → EntriesBounded2 (n * (n * (c' * R) * c)) (powAct e g) := fun q => coeffValLe_mul3 (coeffValLe_mul3 (b' ()) q) (b ())
-  obtain ⟨C, hC⟩ := σ.normalize_with_positions ex fx (G.comap φ) (fun g q => by
+  obtain ⟨C, hC⟩ := σ.exists_uniform_bounded_conj_of_subgroup ex fx (G.comap φ) (fun g q => by
       rw [p2 g]
       refine ⟨ρ.map10 (g1 _ q).1, fun ω w => ?_⟩
       rw [← conj_conj_eq_self (e := e') (e' := e) ω]

@@ -246,7 +246,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       have e' : (n * (4 * n)) • ((4 * n : ℕ) : ℝ)⁻¹ • a ∈ K := by rwa [mul_smul, e]
       exact ⟨⟨_, hU _ (h.le.1 e')⟩, (hMemIff _).1 e',
         Prod.ext (e a) ((map_nsmul U _ _).symm.trans (congrArg U (e a)))⟩
-    have co := fun {γ δ : Γ} => normalize_with_positions c0 par (n := n) (a := γ) (b := δ)
+    have co := fun {γ δ : Γ} => apply_four_mul_nsmul_eq_apply_zero_and_pairing_eq_one c0 par (n := n) (a := γ) (b := δ)
       (ρ := fun γ δ => σ (ex (16 * sym γ.1.1 δ.1.1)) / ex (A γ.1.2 δ.1.2))
       (L := L.comap ((AddMonoidHom.snd _ _).comp Γ.subtype))
       (fun _ _ _ => by

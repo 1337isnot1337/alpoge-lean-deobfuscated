@@ -50,7 +50,7 @@ import P.PureShimura.T.TorusConjugationProjectorBounds
 set_option autoImplicit false
 namespace PureShimura2.GeometricPointStabilizers.everyAtom
 open hEAux7
-theorem normalize_with_positions (_ : Siegel2.F.domainAutomorphismProperties) (_ : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (_ : F.MinimalLieDomainProperties) (_ : E.ArithmeticElementsLiftToSiegel) (_ : TorusDecompositionFacts) (_ : uniformPointStabilizerBound) (_ : FixedPointDegreeSumBound) (_ : ChartPointLiftsAlongMorphism) (_ : ModularFormSpaceAxioms) (_ : BoundedDenominatorStatement) {S : Scheme2}
+theorem arithmetic_point_bound_of_theta_and_lie_inputs (_ : Siegel2.F.domainAutomorphismProperties) (_ : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (_ : F.MinimalLieDomainProperties) (_ : E.ArithmeticElementsLiftToSiegel) (_ : TorusDecompositionFacts) (_ : uniformPointStabilizerBound) (_ : FixedPointDegreeSumBound) (_ : ChartPointLiftsAlongMorphism) (_ : ModularFormSpaceAxioms) (_ : BoundedDenominatorStatement) {S : Scheme2}
     (_ : hPowDiv2.ModelProjectiveEmbeddingBounds S) : uniformLevelBound := by
   have := good_reduction_bound_holds2; have := unipotent_exponential_bounds; have := unipotent_word_reach; have := hasModularRealizations_holds; have := finiteness_branch_holds3; have := commuting_set_card_bound; have := congruence_cover_count
   have := torus_conj_bound; have := conjugation_bound_holds; have := structure_properties; have := main_reduction6; have := reduction_extension_holds; have := transcendental_ratio_disc_variation

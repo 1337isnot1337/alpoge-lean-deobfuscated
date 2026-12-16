@@ -19,7 +19,7 @@ theorem bounded_conjugate_coefficients : DirectionsIncluded → BoundedConjugate
   have sh := o.sizeHeightComparison
   obtain ⟨c₁, h1⟩ := o.localInput c₀
   obtain ⟨c₆, hC6⟩ := o.reductionLemma2.2 s N d
-  obtain ⟨c₂, c₃, c₄, hConst, h3⟩ := BoundedIntegral.normalize_with_positions hFormula sh o.sectionFamily_exists o.combineInputs o.pointCriterion o.separationCriterion o.rootSizeReduction o.eq_one_of_inertia_finite_order o.reductionLemma2 ha b s N n d c₁
+  obtain ⟨c₂, c₃, c₄, hConst, h3⟩ := BoundedIntegral.exists_gl_descent_integral_size_bound hFormula sh o.sectionFamily_exists o.combineInputs o.pointCriterion o.separationCriterion o.rootSizeReduction o.eq_one_of_inertia_finite_order o.reductionLemma2 ha b s N n d c₁
   have hBoxBound : HasNonnegativePolynomialGrowth fun X => (c₆ : ℝ) * X ^ c₆ := (HasNonnegativePolynomialGrowth.const c₆).mul (HasNonnegativePolynomialGrowth.identity2.pow c₆)
   have hConstPow := (HasNonnegativePolynomialGrowth.const c₃).mul (hBoxBound.pow c₃)
   obtain ⟨c, hc⟩ := (HasNonnegativePolynomialGrowth.const c₂).mul ((hBoxBound.add (((((HasNonnegativePolynomialGrowth.const hConst).mul (((HasNonnegativePolynomialGrowth.const 1).add hConstPow).pow (c₁ * (N * N)))).mul

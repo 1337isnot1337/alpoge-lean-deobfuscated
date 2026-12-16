@@ -15,7 +15,7 @@ open Complex ComplexConjugate NumberField AbelianVarietyArithmetic Hypotheses Tr
 variable {σ σ' : RingAut ℂ} {τ τ' : ℂ} {κ N M M₀ L : ℕ} {F G W : ℂ → ℂ} {e : AlgNumbers →+* ℂ}
 
 open hBetaLe5 ThetaProjection Matrix in
-theorem normalize_with_positions {n : Type} [Fintype n] [DecidableEq n] {Ω Ω' : Matrix n n ℂ} {m : ℕ} [NeZero m]
+theorem exists_scalar_map_thetaChar_eq {n : Type} [Fintype n] [DecidableEq n] {Ω Ω' : Matrix n n ℂ} {m : ℕ} [NeZero m]
     {F F' : V n → ℂ} (h : CellAssignment Ω) (h' : CellAssignment Ω') (hm : Even m) (hF : IsHolomorphicAtIdentity Ω 1 F) (hF' : IsHolomorphicAtIdentity Ω' 1 F')
     (hn : F ≠ 0) (hl : ∀ l, translateWitt 1 ((m : ℝ) • localShiftPoint l) F = F) (hl' : ∀ l, translateWitt 1 ((m : ℝ) • localShiftPoint l) F' = F')
     (T : V n →ₗ[ℝ] V n) (Λ : AddSubgroup (V n)) {c : ℂ}

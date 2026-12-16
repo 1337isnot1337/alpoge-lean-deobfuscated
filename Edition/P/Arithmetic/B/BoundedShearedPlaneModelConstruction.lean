@@ -134,7 +134,7 @@ theorem planeModel_sized_mono {K : Type} [Field K] [NumberField K] {P : (𝓞 K)
   ⟨h.1, fun k ↦ ⟨(h.2 k).1, fun j ↦ ((h.2 k).2 j).trans hΛ⟩⟩
 
 set_option maxHeartbeats 800000 in
-theorem normalize_with_positions (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
+theorem exists_bounded_sheared_model (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
     (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (x y : Ω) (d : ℕ) (hd : 1 ≤ d) (H : ℝ) (hH : 0 ≤ H) (Λ : ℝ)
     (hΛ : ((δ : ℝ) * d + 2) ^ 20 * (H + 1) ≤ Λ) (c : 𝓞 K) (hc : c ≠ 0) (G₀ : MvPolynomial (Fin 2) (𝓞 K))
     (hG₀ : G₀.map (algebraMap (𝓞 K) K) = MvPolynomial.C (c : K) * G)
@@ -331,7 +331,7 @@ theorem _root_.ArithmeticCore.EffectiveDiophantineBounds.exists_siegel_model_of_
   have hMapGZeroEqScaledG : G₀.map (algebraMap (𝓞 K) K) = MvPolynomial.C (((m : 𝓞 K) : K)) * G := by
     rw [hG₀, MvPolynomial.smul_eq_C_mul]
     simp
-  exact normalize_with_positions δ K i G Ω x y (finrank ℚ K) Module.finrank_pos H hHNonneg _ (by push_cast; exact le_rfl) (m : 𝓞 K) hm0 G₀
+  exact exists_bounded_sheared_model δ K i G Ω x y (finrank ℚ K) Module.finrank_pos H hHNonneg _ (by push_cast; exact le_rfl) (m : 𝓞 K) hm0 G₀
     hMapGZeroEqScaledG hCoeffLogLe hδ hgen
 
 end ArithmeticCore.EffectiveDiophantineBounds.boundedShearedPlaneModel

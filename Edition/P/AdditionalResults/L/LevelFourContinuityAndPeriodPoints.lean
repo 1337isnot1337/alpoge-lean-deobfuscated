@@ -21,7 +21,7 @@ theorem CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map {g : ℕ} {
 
 theorem CanonicalHeights2.P.periodPoints2 : CanonicalHeights2.MainStatement2 := by
   intro h e W c ε θ hTheta
-  obtain ⟨⟨L, hL⟩, T, x, τ, h1, h2, h3⟩ := CanonicalHeights2.ThetaAdditionLaw.normalize_with_positions e (AddMonoidHom.mk' Torsion5.withTensor Jacobian2.withTensor_add) Jacobian2.denseRange_withTensor (CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map hTheta.sg) (ThetaArithmetic.T.level_four_addition_law hTheta.sg).ne (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value hTheta)
+  obtain ⟨⟨L, hL⟩, T, x, τ, h1, h2, h3⟩ := CanonicalHeights2.ThetaAdditionLaw.exists_descended_addition_law_and_subgroup e (AddMonoidHom.mk' Torsion5.withTensor Jacobian2.withTensor_add) Jacobian2.denseRange_withTensor (CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map hTheta.sg) (ThetaArithmetic.T.level_four_addition_law hTheta.sg).ne (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value hTheta)
     (fun i i' => by
       obtain ⟨P, p, q⟩ := (ThetaArithmetic.T.level_four_addition_law hTheta.sg).law i i' Fin.elim0
       obtain ⟨M, hM⟩ := CanonicalHeights2.ThetaAdditionLaw.eval_eq_sum_of_bihomogeneous_bidegree_two p

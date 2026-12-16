@@ -114,7 +114,7 @@ theorem exists_transcendental4 (Φ : StructuralData ℚ Ω) {ι : Type} [Fintype
   (IntermediateField.mem_bot.1 (Φ.reg (y₀ p) (h _))).imp fun q e =>
     (congrArg (algebraMap Ω σ.Q) e).symm.trans (map_ratCast (algebraMap Ω σ.Q) q))
 
-theorem normalize_with_positions (degree5 : FiniteHeightLogJacobianCondition) (loc : LocalLogApproximationAndSeparation) (matrix_height_statement : HomogeneousReductionInterpolation) (Φ : StructuralData ℚ Ω) (T : Subfield σ.Q) (hT : ∀ a ∈ T, firstRadius a ∧ σ.indicatorWeight ![1, a] ≠ ⊤)
+theorem exists_uniform_matrix_tensor_bound (degree5 : FiniteHeightLogJacobianCondition) (loc : LocalLogApproximationAndSeparation) (matrix_height_statement : HomogeneousReductionInterpolation) (Φ : StructuralData ℚ Ω) (T : Subfield σ.Q) (hT : ∀ a ∈ T, firstRadius a ∧ σ.indicatorWeight ![1, a] ≠ ⊤)
     (hPos22 : ∀ a, algebraMap Ω σ.Q a ∈ T) {ι : Type} [Fintype ι] (y₀ : ι → Ω) (h₀ : σ.indicatorWeight (algebraMap Ω σ.Q ∘ y₀) ≠ 0)
     {H : ℝ≥0∞} (hH : H ≠ ⊤) :
     ∃ (A : IncidenceData Φ.I) (C₀ : ℝ≥0∞), C₀ ≠ ⊤ ∧ ∀ a m, ∃ C : Matrix (Fin m → Fin (A.r a)) (Fin m → Fin (A.r a)) σ.Q,
@@ -218,7 +218,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
     (hT _).2 ⟨hx.2.2.1 j, ne_top_of_le_ne_top hH ((pair_height_le_of_coord_eq_one hi j).trans (hb x hx))⟩
   obtain ⟨y, hyMem, y2, hyBound⟩ := exists_adjoin_lift D.y.uncurry T fun p => hMemT _ (D.mem p.1).1 0 (D.mem p.1).2 p.2
   obtain ⟨s, b, top, hS2⟩ := exists_generators_for_max_valuation (two_pos.trans_le D.two).ne' D.J F G' hWidth hDerivSix hData y y2
-  obtain ⟨A, C₀, h0, h⟩ := normalize_with_positions degree5 loc matrix_height_statement
+  obtain ⟨A, C₀, h0, h⟩ := exists_uniform_matrix_tensor_bound degree5 loc matrix_height_statement
     { s := s, M := D.M, κ := D.κ, δ := D.δ, b := b, top := top, reg := fun a => reg2 a ((hT _).1 (hyBound a)).1, two := D.two
       pos := D.pos, I := D.J, hom := d1, interp := d2, dim := d3.trans D.dim, F := F, mapFilt := hWidth, maps := hCost
       right_base_of_compatible_forms := fun L _ _ O x _ => hS2 L O x } T (fun a => (hT a).1) hyBound y (by rw [hyMem, D.one]; exact one_ne_zero) hH

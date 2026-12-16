@@ -83,7 +83,7 @@ include u
 theorem eq_zero_of_mem_of_weight (s : ∀ a, ∃ b ∈ V, weightAt L V (a - b)) {w} (a : w ∈ V) (b : weightAt L V w) : w = 0 := auxNode u fun x => by
   obtain ⟨v, p, q⟩ := s x
   rw [← sub_add_cancel x v, add_dotProduct, q w a, killing_symm, b v p, add_zero]
-theorem normalize_with_positions (s : ∀ a, ∃ b ∈ V, weightAt L V (a - b)) (sub : ∀ x ∈ V, ∀ y ∈ V, ad L K x *ᵥ y ∈ V) {a h z : Vec2 n K} {S : SquareMatrix n K} (a1 : a ∈ V)
+theorem mem_of_ad_mulVec_eq_zero (s : ∀ a, ∃ b ∈ V, weightAt L V (a - b)) (sub : ∀ x ∈ V, ∀ y ∈ V, ad L K x *ᵥ y ∈ V) {a h z : Vec2 n K} {S : SquareMatrix n K} (a1 : a ∈ V)
     (a2 : ∀ b, ad L K a *ᵥ b = 0 → b ∈ V) (h1 : ∀ x ∈ V, ad L K h *ᵥ x ∈ V) (h2 : ad L K h * (1 - ad L K h * S) = 0)
     (h3 : ∀ x y, ad L K h *ᵥ x = 0 → ad L K h *ᵥ y = 0 → ad L K x *ᵥ y = 0) (hz : ad L K h *ᵥ z = 0) : z ∈ V := by
   have pp : ∀ x ∈ V, ∀ w, weightAt L V w → weightAt L V (ad L K x *ᵥ w) := fun x p w q y r => by rw [killing_ad_mulVec_left, q _ (sub x p y r), neg_zero]
@@ -288,7 +288,7 @@ theorem inverseTransport_of_fixing : InverseTransportPreservesSpan := by
   have hAdKerIff : ∀ v, ad D.L K (A' *ᵥ h) *ᵥ v = 0 ↔ A *ᵥ v ∈ baseChangeSpan K 𝔱 := fun v => by
     rw [← h3, hAdZero, ← mulVec_mulVec, ← mulVec_mulVec]
     exact ⟨fun p => by rw [← one_mulVec (_ *ᵥ _), ← i, ← mulVec_mulVec, p, mulVec_zero], fun p => by rw [p, mulVec_zero]⟩
-  refine normalize_with_positions u (exists_orthogonal_complement_decomp (compatible_of_admissible ⟨hGenNeZero, u1, hLeMul⟩)) (ad_mulVec_mem_of_ambientCone fun v p w q => coeff_mem_subring2 (u1 v p w q)) (h := A' *ᵥ h) (S := A' * S * A) (coeff_mem_subring2 b1)
+  refine mem_of_ad_mulVec_eq_zero u (exists_orthogonal_complement_decomp (compatible_of_admissible ⟨hGenNeZero, u1, hLeMul⟩)) (ad_mulVec_mem_of_ambientCone fun v p w q => coeff_mem_subring2 (u1 v p w q)) (h := A' *ᵥ h) (S := A' * S * A) (coeff_mem_subring2 b1)
     (fun b p => mem_ambientCone_of_kernel b2 (by rwa [mapMatrix_ad2])) ?_ ?_ (fun v w p q => ?_) ((hAdKerIff _).2 (by rw [mulVec_mulVec, i, one_mulVec]; exact coeff_mem_subring2 hz))
   · rw [hAdZero]
     exact Algebra.adjoin_induction (p := fun T _ => ∀ v ∈ baseChangeSpan K U, (A' * T * A) *ᵥ v ∈ baseChangeSpan K U)

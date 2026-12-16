@@ -92,7 +92,7 @@ theorem hRatio5 (ge : congruenceGeneration D 3 R) (m : y ∈ D.X) {u : SquareMat
         simpa only [LinearMap.mem_ker, LinearMap.mulLeftRight_apply] using (projector_vanishing_iff_conjugate (g b q.1) u).1 (h b q.1 q.2)) δ (ge.1 δ.2)
   simpa only [LinearMap.mem_ker, LinearMap.mulLeftRight_apply] using this
 
-theorem normalize_with_positions (idealUnit : Siegel2.F.domainAutomorphismProperties) (exists_bezout_on_zero_locus : vanishingSurvivesValuationStatement) : uniformLevelBound := fun D R y m h ge ay => by
+theorem bounded_congruence_tests_of_domain_and_valuation_inputs (idealUnit : Siegel2.F.domainAutomorphismProperties) (exists_bezout_on_zero_locus : vanishingSurvivesValuationStatement) : uniformLevelBound := fun D R y m h ge ay => by
   have B := h.1
   have : DomainSizeBound (hcLe3 B) D 0 := ⟨h⟩
   have : smallCols ℝ (hcLe3 B) y 0 := ⟨ay⟩

@@ -103,7 +103,7 @@ theorem exists_eval_fraction (x : L) : ∃ a b, x = (ev j s).comp (MvPolynomial.
   obtain ⟨_, a, _, b, rfl⟩ := Subfield.mem_closure_iff.1 this
   rw [Subring.closure_eq] at a b
   exact a.imp fun a p => b.imp fun b q => by rw [p, q]
-theorem normalize_with_positions [IsDomain A] [UniqueFactorizationMonoid A] (i : Function.Injective (ev j s)) (i' : Function.Injective φ) {π : MvPolynomial ι A} (p : Prime π)
+theorem exists_dvr_at_prime_derivation_stable [IsDomain A] [UniqueFactorizationMonoid A] (i : Function.Injective (ev j s)) (i' : Function.Injective φ) {π : MvPolynomial ι A} (p : Prime π)
     (h : ∀ b : MvPolynomial ι k, b ≠ 0 → ¬ π ∣ b.map κ) : ∃ O : ValuationSubring L, (IsDiscreteValuationRing O ∧ ∀ c, algebraMap F L c ∈ O) ∧ (∀ a, j (φ a) ∈ O) ∧
       (∀ a b, b ≠ 0 → ev j s (a.map φ) / ev j s (b.map φ) ∈ O → π ∣ b → π ∣ a) ∧ ∀ δ : Derivation F L L, (∀ a, δ (j (φ a)) ∈ O) → ∀ x ∈ O, δ x ∈ O := by
   obtain ⟨O, d, m, n, q⟩ := exists_dvr_at_prime (F := F) (f := (ev j s).comp (MvPolynomial.map φ)) (i.comp (MvPolynomial.map_injective φ i')) (exists_eval_fraction hj hs hκ fa) p
@@ -140,7 +140,7 @@ theorem clear (g : L) (h : ∀ O : ValuationSubring L, (IsDiscreteValuationRing 
       intro d
       obtain ⟨c, c0, l⟩ := ih (dvd_of_mul_left_dvd d)
       obtain ⟨c', hcNeZero, l'⟩ : ∃ c : MvPolynomial ι k, c ≠ 0 ∧ π ∣ c.map (algebraMap k K) := by_contra fun n => by
-        obtain ⟨O, o, m, w, t⟩ := normalize_with_positions hj hs (RingHom.id_comp _) fa i (fun _ _ => id) p fun c c0 l => n ⟨c, c0, l⟩
+        obtain ⟨O, o, m, w, t⟩ := exists_dvr_at_prime_derivation_stable hj hs (RingHom.id_comp _) fa i (fun _ _ => id) p fun c c0 l => n ⟨c, c0, l⟩
         exact p.not_isUnit (r (w a b z (by simpa only [MvPolynomial.map_id] using h O o m t) (dvd_of_mul_right_dvd d)) (dvd_of_mul_right_dvd d))
       exact ⟨c' * c, mul_ne_zero hcNeZero c0, map_mul (MvPolynomial.map (algebraMap k K)) c' c ▸ mul_dvd_mul l' l⟩
   obtain ⟨c, c0, d, e⟩ := q b dvd_rfl
@@ -152,7 +152,7 @@ theorem exists_dvr_extension_preserving_derivations (O : ValuationSubring K) [Is
     (IsDiscreteValuationRing U ∧ ∀ c, algebraMap F L c ∈ U) ∧ (∀ a ∈ O, j a ∈ U) ∧ (∀ P, ev j s P ∈ U → ∀ α, P.coeff α ∈ O) ∧
       ∀ δ : Derivation F L L, (∀ a ∈ O, δ (j a) ∈ U) → ∀ x ∈ U, δ x ∈ U := by
   obtain ⟨π, p⟩ := IsDiscreteValuationRing.exists_irreducible O
-  obtain ⟨U, u, m, w, t⟩ := normalize_with_positions (φ := O.subtype) (κ := (algebraMap k K).codRestrict O o) hj hs rfl
+  obtain ⟨U, u, m, w, t⟩ := exists_dvr_at_prime_derivation_stable (φ := O.subtype) (κ := (algebraMap k K).codRestrict O o) hj hs rfl
     (fun x => (IsFractionRing.div_surjective (A := O) x).imp fun a h => h.imp fun b h => h.2.symm) i O.subtype_injective ((prime_C_iff ι).2 p.prime) fun b z d => by
       obtain ⟨α, n⟩ := ne_zero_iff.1 z
       exact p.not_isUnit (isUnit_of_dvd_unit ((C_dvd_iff_dvd_coeff _ _).1 d α) (by rw [coeff_map]; exact n.isUnit.map _))

@@ -51,7 +51,7 @@ theorem exists_const_of_pderiv_closed {J : MvPolynomial σ ℤ → Prop} (h : �
       · obtain ⟨s, z⟩ := Finsupp.ne_iff.1 z
         rw [← tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.pos_of_ne_zero z.symm) : Finsupp.single s 1 ≤ m), e]
     exact ⟨_, fun z => o (by rw [this, z, C_0]), this ▸ j⟩
-theorem normalize_with_positions [DecidableEq ι] {S : Finset ι} {β : ι → Ω} (ρ : ι → MvPolynomial (Option S) ℤ) (top : Subfield.closure (range β) = ⊤)
+theorem mem_subalgebra_of_isAlgebraic_of_inv_pderiv_mem [DecidableEq ι] {S : Finset ι} {β : ι → Ω} (ρ : ι → MvPolynomial (Option S) ℤ) (top : Subfield.closure (range β) = ⊤)
     (al : ∀ a : Ω, IsAlgebraic (Algebra.adjoin ℤ (range fun t : S => β t)) a)
     (D : S → Derivation ℚ Ω Ω) (hD : ∀ s t : S, D s (β t) = (Pi.single s 1 : S → Ω) t)
     (r : ∀ i ∉ S, aeval (fun o : Option S => o.elim (β i) fun t : S => β t) (ρ i) = 0)

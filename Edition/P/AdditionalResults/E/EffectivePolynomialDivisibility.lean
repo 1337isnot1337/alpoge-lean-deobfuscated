@@ -197,7 +197,7 @@ theorem resultant_size_bound {r s e L : ℕ} (he : e ≤ s) {f g : Polynomial (M
         calc (e + s + (s + 3) ^ 2) * (e + s) ≤ (s + s + (s + 3) ^ 2) * (s + s) := by gcongr
           _ ≤ hxPolar s := by unfold hxPolar; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4), Nat.zero_le (s ^ 2)]
 
-theorem normalize_with_positions {K : Type} [Field K] [CharZero K] (A : Subring K) (r : ℕ) : ∀ (s : ℕ) (𝓔 : Set (MvPolynomial (Fin r) ℤ)),
+theorem exists_bounded_pow_mul_mem_of_no_common_zero {K : Type} [Field K] [CharZero K] (A : Subring K) (r : ℕ) : ∀ (s : ℕ) (𝓔 : Set (MvPolynomial (Fin r) ℤ)),
     1 ≤ s → (∀ E ∈ 𝓔, SizeAtMost2 s (2 ^ s) E) → (∀ z : Fin r → ℂ, ∃ E ∈ 𝓔, aeval z E ≠ 0) →
     ∃ (a : ℤ) (D : ℕ), a ≠ 0 ∧ a.natAbs ≤ 2 ^ hxPolar^[2 * r] s ∧ D ≤ hxPolar^[2 * r] s ∧
       ∀ (π : K) (x : Fin r → K) (𝔞 : Submodule A K), π ∈ A → (∀ i, π * x i ∈ A) → (∀ E ∈ 𝓔, aeval x E ∈ 𝔞) →
@@ -321,7 +321,7 @@ theorem effective_vanishing_divisibility {σ : Type} [Fintype σ] (s : ℕ) (�
   have ev : ∀ {K : Type} [CommRing K] (y : Fin (Fintype.card σ + 1) → K) (p),
       aeval y (ρ p) = aeval (fun i => y (e i).succ) p := fun y p => by
     rw [← AlgHom.comp_apply, comp_aeval]; simp
-  obtain ⟨a, D, a0, ha, hD, H⟩ := normalize_with_positions (Int.castRingHom ℚ).range _ (s + 1) (insert (1 - X 0 * ρ f) (ρ '' 𝓔)) (by omega)
+  obtain ⟨a, D, a0, ha, hD, H⟩ := exists_bounded_pow_mul_mem_of_no_common_zero (Int.castRingHom ℚ).range _ (s + 1) (insert (1 - X 0 * ρ f) (ρ '' 𝓔)) (by omega)
     (by
       rintro _ (rfl | ⟨E, hE, rfl⟩)
       · refine ((SizeAtMost2.one2.mono (Nat.zero_le _) le_rfl).sub2 ((SizeAtMost2.X 0).mul (hρ f hf))).mono (by omega) ?_

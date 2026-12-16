@@ -112,7 +112,7 @@ theorem valuation_lt_one_iff_mem3 (ge : PrimeToPTorsionGeneration) (G : TaggedIn
   exact (r a).symm.trans ⟨ge T m V p G _ χ (intCastMatrixHom m V ∘ I) I (fun _ => rfl) sp (fun P k => h P (lt_of_eq_of_lt
     (congrArg w.valuation (MvPolynomial.comp_aeval_apply (intCastMatrixHom m V ∘ I) ψ.toIntAlgHom P).symm) ((r _).1 k))) a, fun k => sp k⟩
 
-theorem normalize_with_positions (ge : PrimeToPTorsionGeneration) (ja : existsUnitJacobianMinor) (le : uniformGeneralTypeBound) (can : T.IsCanonicalAction) (G : TaggedIndex m V p) (G' : TaggedIndex m' V p) (cp : m.MonomialRadical V) (l : finiteIndex m' m g ≤ p + 1)
+theorem exists_scale_eventually_adapted_and_badPrimesBound_of_eq_one (ge : PrimeToPTorsionGeneration) (ja : existsUnitJacobianMinor) (le : uniformGeneralTypeBound) (can : T.IsCanonicalAction) (G : TaggedIndex m V p) (G' : TaggedIndex m' V p) (cp : m.MonomialRadical V) (l : finiteIndex m' m g ≤ p + 1)
     (b : encodedChartWitness s g Φ) {a : AlgNumbers} (ha : a.1 = s.1) (u : m'.IsAdaptedValuation2 V w) (h1 : ∀ i, T.ι (Φ (m.z i)) ∈ w)
     (h2 : ∃ i, w.valuation (T.ι (Φ (m.z i))) = 1) : ∃ d, w.valuation (dist_sq_le_of_segment T a * d ^ T.k) = 1 ∧ EventuallyForUniformizers V fun K π =>
       w.valuation (p * d) ≤ 1 ∧ (w.valuation (p * d) = 1 → m.IsAdaptedValuation2 V (scaledBoxBudget Φ w) ∧ BadPrimesBound (HasCompatibleGaloisLift T K (.range m'.z))
@@ -174,12 +174,12 @@ theorem generatorInAdjoin (inducedMap : GoodReductionBound2) (binaryEncode : tot
       (congrArg _ (eq_of_agree_on_eigenvectors fun x => by
         rw [map_mul, ξ, b', mul_inv, mul_smul, ev_smul_coord2, AlgHom.commutes, mul_right_comm]
         exact (congrArg (· * _) (inv_mul_cancel₀ c1)).trans (one_mul _))))
-    obtain ⟨d, d1, d2⟩ := normalize_with_positions ge ja le can G G' cp l ξ (a := (c * ⟨_, s1⟩)⁻¹) (by simp) u
+    obtain ⟨d, d1, d2⟩ := exists_scale_eventually_adapted_and_badPrimesBound_of_eq_one ge ja le can G G' cp l ξ (a := (c * ⟨_, s1⟩)⁻¹) (by simp) u
       (fun i => e i ▸ coordWeight ((hj i (Finset.mem_univ _)).trans_eq hc)) ⟨j, by rw [e, map_div₀, hc, div_self (by simpa using c2)]⟩
     obtain ⟨_, _, d2, -⟩ := hExistsKPi d2
     exact (hValOneAux u c d d1).trans_le (pow_le_one' d2 _)
   refine ⟨int, fun w u ⟨i, hi⟩ => ?_, fun x h => by_contra fun H => ?_⟩
-  · obtain ⟨d, d1, d2⟩ := normalize_with_positions ge ja le can G G' cp l b' (a := (1 * ⟨_, s1⟩)⁻¹) (by simp) u (fun i => u.int (int i))
+  · obtain ⟨d, d1, d2⟩ := exists_scale_eventually_adapted_and_badPrimesBound_of_eq_one ge ja le can G G' cp l b' (a := (1 * ⟨_, s1⟩)⁻¹) (by simp) u (fun i => u.int (int i))
       ⟨i, (valuation_aeval_le_one (u.int (int i))).eq_of_not_lt (by rw [pullback_val_lt_one_iff, Φ.apply_symm_apply, hi]; simp)⟩
     have d3 := (pow_eq_one_iff_of_nonneg zero_le T.kpos.ne').1 ((hValOneAux u 1 d d1).symm.trans (by rw [map_one7, map_one]))
     refine ⟨(hExistsKPi d2).elim fun _ ⟨_, a⟩ => pullback_symm_pullback (Φ := Φ) (w := w) ▸ (a.2 d3).1, boxInput_mono d2 fun K π a => ?_⟩

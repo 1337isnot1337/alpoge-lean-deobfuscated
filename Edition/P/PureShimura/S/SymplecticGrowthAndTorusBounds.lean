@@ -175,7 +175,7 @@ theorem SubFamily.tor {ι : Type} {m m' : ι → SquareMatrix n ℚ_[p]} (a : �
   rw [restrictedDet_smul, q, Padic.norm_eq_zpow_neg_valuation (mul_ne_zero y (hWidthBound i t).2.1), Padic.valuation_mul y (hWidthBound i t).2.1, Padic.valuation_pow,
     Padic.valuation_zpow, Padic.valuation_p]
   exact zpow_le_zpow_right₀ (Nat.one_le_cast.2 (Fact.out : p.Prime).pos) (by linarith)
-theorem SubFamily.normalize_with_positions (fx : BoundedSubgroupConjugation) (G : Subgroup (SquareMatrix n ℚ_[p])ˣ) (g1 : ∀ g ∈ G, harm A g.1 ∧ ∀ ω ∈ bracketCentralizer A, Commute ω g.1)
+theorem SubFamily.exists_uniform_bounded_conj_of_subgroup (fx : BoundedSubgroupConjugation) (G : Subgroup (SquareMatrix n ℚ_[p])ˣ) (g1 : ∀ g ∈ G, harm A g.1 ∧ ∀ ω ∈ bracketCentralizer A, Commute ω g.1)
     (g2 : ∀ g : (SquareMatrix n ℚ_[p])ˣ, g.1 ∈ SymplecticGrowth A ε → g ∈ G) (hComp10 : TwistedWronskianAutomorphy fun g : G => (1 - ε) * g.1.1) :
     ∃ C : ℝ, ∀ Δ ≤ G, (∃ R, ∀ g ∈ Δ, EntriesBounded2 R g.1) → ∃ x ∈ SymplecticGrowth A ε, ∃ x', x * x' = 1 ∧ ∀ g ∈ Δ, EntriesBounded2 C (x * g.1 * x') := by
   have l := σ.toIsNondegenerateLieBracket

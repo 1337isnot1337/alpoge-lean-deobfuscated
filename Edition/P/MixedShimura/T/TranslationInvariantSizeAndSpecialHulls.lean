@@ -98,7 +98,7 @@ theorem mem_mk_iff (m1 : LieBlockAlgebraStatement) (t : IsSplitGadget 𝔥 B L�
   obtain ⟨-, rfl, rfl, rfl⟩ := ((m1 g r).1 ℚ c c' 0 a a' v v' S S').2.1.1 e
   exact ⟨x, y, z⟩
 theorem mem_toSubmodule_mk_iff (m1 : LieBlockAlgebraStatement) (t : IsSplitGadget 𝔥 B L₀) {A} :
-    A ∈ normalize_with_positions (mk true 𝔥 B L₀) ↔ ∃ c, ∃ a ∈ shiftDerivation 𝔥, ∃ v ∈ B, ∃ S ∈ L₀, A = toSubmodule2 c a v S := by
+    A ∈ castBlockCommutatorPreimage (mk true 𝔥 B L₀) ↔ ∃ c, ∃ a ∈ shiftDerivation 𝔥, ∃ v ∈ B, ∃ S ∈ L₀, A = toSubmodule2 c a v S := by
   have p : ∀ c a (v : IsPowerProductForm g r ℚ) S, castBlock (toSubmodule2 c a v S) = a := fun c a v S => ((m1 g r).1 ℚ c c 0 a a v v S S).2.2.1
   have q : ∀ c c' a a' (v v' : IsPowerProductForm g r ℚ) S S', a ∈ 𝔥 → a' ∈ 𝔥 →
       castBlock (toSubmodule2 c a v S * toSubmodule2 c' a' v' S' - toSubmodule2 c' a' v' S' * toSubmodule2 c a v S) = a * a' - a' * a := fun c c' a a' v v' S S' x y => by
@@ -112,7 +112,7 @@ theorem mem_toSubmodule_mk_iff (m1 : LieBlockAlgebraStatement) (t : IsSplitGadge
     obtain ⟨c, -, a, x', v, -, S, -, rfl⟩ := (h X).1 x
     obtain ⟨c', -, a', y', v', -, S', -, rfl⟩ := (h Y).1 y
     exact ⟨a, x', a', y', e.trans (q _ _ _ _ _ _ _ _ x' y')⟩
-  rw [normalize_with_positions, e]
+  rw [castBlockCommutatorPreimage, e]
   refine ⟨fun ⟨x, y⟩ => ?_, ?_⟩
   · obtain ⟨c, -, a, -, v, hWitness, S, hS, rfl⟩ := (h A).1 x
     exact ⟨c, a, p c a v S ▸ y, v, hWitness, S, hS, rfl⟩

@@ -224,7 +224,7 @@ theorem exists_small_integer_linear_combination {ι K : Type} [Fintype K] [Decid
 
 
 
-theorem normalize_with_positions {ι : Type} (B Γ : Finset ι) (n : ℕ) (w : ι → ℤ) (lp conicParam thirdTerm : ι → ℂ)
+theorem norm_sum_mul_le_of_power_series_approx {ι : Type} (B Γ : Finset ι) (n : ℕ) (w : ι → ℤ) (lp conicParam thirdTerm : ι → ℂ)
     (φv : ι → ι → ℂ) (a : ι → ι → ℕ → ℂ) (τ R : ℂ) (e rhoBound2 Y X coeffBound ε0 : ℝ)
     (he : ∀ β ∈ B, ‖thirdTerm β - ∑ γ ∈ Γ, φv β γ * conicParam γ‖ ≤ e)
     (hρ : ∀ β ∈ B, ∀ γ ∈ Γ, ‖φv β γ - ∑ l ∈ range n, a β γ l * τ ^ l‖ ≤ rhoBound2)
@@ -540,7 +540,7 @@ theorem generic_point_models_holds : EqualizerValuationBound := by
       rw [hn', pow_mul']
       exact Nat.pow_le_pow_left (Nat.lt_two_pow_self).le _
     exact_mod_cast h1
-  have hEstimate := normalize_with_positions B Γ n w lp (fun γ => scaledMonomial2 x lam u γ) (fun β => scaledMonomial2 x lam u β)
+  have hEstimate := norm_sum_mul_le_of_power_series_approx B Γ n w lp (fun γ => scaledMonomial2 x lam u γ) (fun β => scaledMonomial2 x lam u β)
     (fun β γ => φ β γ (t u)) (fun β γ l => ModularUnlikelyIntersections.taylorCoeff l (φ β γ) 0) (t u) (R : ℂ)
     ((1 + 4 * m) * η * (T : ℝ) ^ D) (2 * η) ((T : ℝ) ^ D) X (Λ ^ D) (2 / X)
     (fun β hβ => ((hφ β (hBSubset hβ)).2.2 u hu).trans (by

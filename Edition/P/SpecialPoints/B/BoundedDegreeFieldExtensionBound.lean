@@ -14,7 +14,7 @@ open Module IntermediateField
 theorem hHeightNonneg6 (algebraic_height_properties : algebraicHeightProperties) {R : ℕ} (hundred_le_lam : 4 ≤ R) : ∃ c, logT R 20 c ∧ ∀ (σ τ : Type) [Fintype σ] [Fintype τ] (x : σ → ℂ) (z : τ → ℂ) k η,
     Fintype.card σ ≤ R → Fintype.card τ ≤ R → diagonalEqualizer k η x → firstRadius ℂ R x z → ∀ c' ≥ c, ∃ k', k ≤ k' ∧ finrank ℚ k' ≤ c' * finrank ℚ k ∧
       diagonalEqualizer k' (c' * (η + 1)) z := by
-  obtain ⟨-, d, hd, -⟩ := normalize_with_positions algebraic_height_properties hundred_le_lam (finite_bounded_algebraic R).toFinset fun z => (finite_bounded_algebraic R).mem_toFinset.1
+  obtain ⟨-, d, hd, -⟩ := exists_bounded_integral_primitive_element algebraic_height_properties hundred_le_lam (finite_bounded_algebraic R).toFinset fun z => (finite_bounded_algebraic R).mem_toFinset.1
   obtain ⟨K, d, f, m⟩ : ∃ K : IntermediateField ℚ ℂ, logT R 6 (finrank ℚ K) ∧ FiniteDimensional ℚ K ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K :=
     ⟨_, d, hd.to_finiteDimensional, fun z a => subset_adjoin _ _ ((finite_bounded_algebraic R).mem_toFinset.2 a)⟩
   have r : logT R 0 R := ⟨hundred_le_lam, le_rfl⟩

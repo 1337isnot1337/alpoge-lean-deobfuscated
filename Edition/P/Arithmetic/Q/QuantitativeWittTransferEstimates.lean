@@ -20,7 +20,7 @@ theorem witt_representation_mono {A : ArithmeticModel} {d : DegreeTheory A} {n :
   obtain ⟨B, hB, hq⟩ := h
   exact ⟨B, hB.trans hm, fun P hP hPSpec E hE => (hq P hP hPSpec E hE).trans he⟩
 
-theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
+theorem quantitative_wittRepresentation_bounds {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
     {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
     (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)

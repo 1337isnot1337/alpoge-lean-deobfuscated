@@ -139,7 +139,7 @@ theorem span_monomials_eq_top {K R : Type} [Field K] [Field R] [Algebra K R] [Fi
   rw [Finset.prod_smul, ← smul_mem_iff _ c0, smul_comm]
   exact smul_mem _ _ (subset_span ⟨p, rfl⟩)
 def rowSchedule (g : ℕ) : ℕ := 3 * (g * g * (g + 1)) * ((g + 1) ^ g + 1)
-theorem normalize_with_positions [CharZero k] [Fintype κ] {w : κ → L} (ind : AlgebraicIndependent k y) (c : Fintype.card κ ≤ g)
+theorem exists_common_denom_deg_le_for_isValuationBounded [CharZero k] [Fintype κ] {w : κ → L} (ind : AlgebraicIndependent k y) (c : Fintype.card κ ≤ g)
     (h : ∀ l, ∃ P : MvPolynomial (Option τ) k, P ≠ 0 ∧ P.totalDegree ≤ g ∧ aeval (fun o : Option τ => o.elim (w l) y) P = 0)
     (s : Set.range y ⊆ Set.range w) {Δ : MvPolynomial τ k} (d0 : Δ ≠ 0) (d : Δ.totalDegree ≤ g * g) : ∃ q : MvPolynomial κ k,
       q.totalDegree ≤ rowSchedule g ∧ aeval w q ≠ 0 ∧ ∀ a ∈ adjoin k (Set.range w), IsValuationBounded k y (g * g) (a * aeval y Δ) →

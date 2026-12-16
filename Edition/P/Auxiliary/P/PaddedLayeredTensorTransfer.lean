@@ -81,14 +81,14 @@ variable (E : LayeredLayout CodeBit R S T k t n w) (g : ℕ → Equiv.Perm J) (M
 
 def LayeredLayout.rowEquiv (J : Type) : J × BoxRow (Bool ⊕ R) ≃ J × ((Bool × Bool) ⊕ S) :=
   (Equiv.refl J).prodCongr E.e₆
-def LayeredLayout.normalize_with_positions (c : J × (Bool ⊕ CodeBit) → F) (z : J × L → F)
+def LayeredLayout.routedTensor (c : J × (Bool ⊕ CodeBit) → F) (z : J × L → F)
     (y : (J × BoxRow (Bool ⊕ R)) × BoxColumn (Bool ⊕ R) (t + 1) w → F) : LaurentPoly :=
   combinedTensor E.e₁ E.e₂ E.e₃ A (permutationTags g M E.e₄ E.e₅ c (unmatchedRankBits g M c n))
     (fun p => routedValue g M c (fun y => z (y, p.2.2)) p.2.1 p.1) y
 def LayeredLayout.paddedTensor (z : (J × (Bool ⊕ CodeBit) ⊕ J × L) ⊕ (J × ((Bool × Bool) ⊕ S)) × ((Bool ⊕ T) ⊕ Fin w) → F) :
     LaurentPoly :=
   indicator2 (∀ p, (¬ ∃ a, boxEmbedding (E.rowEquiv J) E.e₇ a = p) → z (.inr p) = 0) *
-    E.normalize_with_positions g M A (fun p => z (.inl (.inl p))) (fun p => z (.inl (.inr p)))
+    E.routedTensor g M A (fun p => z (.inl (.inl p))) (fun p => z (.inl (.inr p)))
       fun p => z (.inr (boxEmbedding (E.rowEquiv J) E.e₇ p))
 
 variable {A}
@@ -99,7 +99,7 @@ lemma paddedTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) (hk : card J �
         1)))
       (E.paddedTensor g M A) := by
   rcases isEmpty_or_nonempty J with hJ | hJ
-  · exact congr_fun2 representable_one fun z => by simp [LayeredLayout.paddedTensor, LayeredLayout.normalize_with_positions, combinedTensor, indicator2]
+  · exact congr_fun2 representable_one fun z => by simp [LayeredLayout.paddedTensor, LayeredLayout.routedTensor, combinedTensor, indicator2]
   exact (size_bound_subst_routed_box_input g M E.e₄ E.e₅ (Sum.inl ∘ Sum.inl) (Sum.inl ∘ Sum.inr) hn ((indicator_forall fun q =>
     atom_relation (.coord3 (Sum.inl (Sum.inr q))) (.const 0) (.const 0) fun a _ _ =>
       (¬ ∃ a', boxEmbedding (E.rowEquiv J) E.e₇ a' = q) → a = 0).mul (prod_uniform fun j =>
@@ -119,13 +119,13 @@ lemma paddedTensor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2
 
 lemma weighted_sum_paddedTensor (c z) (G : ((J × ((Bool × Bool) ⊕ S)) × ((Bool ⊕ T) ⊕ Fin w) → F) → LaurentPoly) :
     ∑ y, G y * (E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y) =
-      ∑ y, G (padBoxes (E.rowEquiv J) E.e₇ y) * (E.normalize_with_positions g M A c z y * pairConsistencyIndicator y) := by
+      ∑ y, G (padBoxes (E.rowEquiv J) E.e₇ y) * (E.routedTensor g M A c z y * pairConsistencyIndicator y) := by
   simp only [LayeredLayout.paddedTensor, Sum.elim_inl, Sum.elim_inr, mul_assoc, mul_left_comm (G _)]
   rw [sum_indicator_support_eq_extend]
   simp only [← padBoxes.eq_1, padBoxes_apply_embedding, pairConsistencyIndicator_padBoxes]
 
 lemma exists_unpadded_of_nonzero {c z y} (h : E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0) :
-    ∃ y₀, y = padBoxes (E.rowEquiv J) E.e₇ y₀ ∧ E.normalize_with_positions g M A c z y₀ * pairConsistencyIndicator y₀ ≠ 0 := by
+    ∃ y₀, y = padBoxes (E.rowEquiv J) E.e₇ y₀ ∧ E.routedTensor g M A c z y₀ * pairConsistencyIndicator y₀ ≠ 0 := by
   simp only [LayeredLayout.paddedTensor, Sum.elim_inl, Sum.elim_inr, mul_assoc] at h
   have hy := eq_padBoxes_of_zero_off_range (E.rowEquiv J) E.e₇ (of_indicator_ne_zero (left_ne_zero_of_mul h))
   refine ⟨_, hy, ?_⟩
@@ -161,7 +161,7 @@ theorem active_key_equality_expansion : batchedBoxRep D i p (2 * card J) (card J
       ⟨fun H y l => (hPiSpec _).1 (fun a b m => H a b m l) y,
         fun H a b m l => (hPiSpec _).2 (fun y => H y l) a b m⟩)
     fun z k => (weighted_sum_paddedTensor E g M c z _).trans ?_
-  simp only [paddedFlagCount_padBoxes, LayeredLayout.normalize_with_positions]
+  simp only [paddedFlagCount_padBoxes, LayeredLayout.routedTensor]
 
 theorem padded_flag_weight_le_twice_count (z y) (H : E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0) (b) :
     wt (fun r : J × Bool => y ((r.1, .inl (r.2, b)), .inl (.inl true))) ≤ 2 * paddedFlagCount y b := by
@@ -197,7 +197,7 @@ theorem restricted_paddedTensor_cut_bound (hGammaNonneg11 : 0 ≤ γ) (α : J ×
     · simp only [routedValue_false]; split_ifs with hs; exacts [H _ (by simp [(selectedSource_has_false_role hs).2]), rfl]
     simp only [routedValue_true]; split_ifs with ht
     exacts [H _ (by simp [ht.2.2 rfl, (permutationTags_active_iff E.e₄ E.e₅ _ j).2 (.inl ht)]), rfl]
-  simp only [(E.rowEquiv J).surjective.forall, padBoxes_bool, Function.comp_apply, LayeredLayout.normalize_with_positions]
+  simp only [(E.rowEquiv J).surjective.forall, padBoxes_bool, Function.comp_apply, LayeredLayout.routedTensor]
 
 end
 end AuxiliaryTheory.SignedSumProduct.HeightTransfer2

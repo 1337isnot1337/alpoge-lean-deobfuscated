@@ -82,7 +82,7 @@ theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : Bou
         hAlphaSpec.1.1 (rational_matrix_bound_mono a1 (normExponent (by omega))) p).mono (la 11 1 (by omega)))).mono (hSelect5 12).ge) (pow_ne_zero w (h.ne.1 y p.1.1).1))
   obtain ⟨I₀, n₀⟩ := im y₀ c₀.1.1
   have hLevelUpper := hLevelStep.trans (normExponent (show 9 ≤ 16 by omega))
-  refine (normalize_with_positions (𝒞 := fiberTranslationCentralizer D (L 11)) (Δ := L 8) c H.id H.pr (exists_model_with_given_periods 16) m.1 m.2.1 u.2 h q0 hkBound (c₀.mono (normExponent (by omega))) hAlphaSpec.2.2.1
+  refine (hasScaledHomogeneousExpansion_pow (𝒞 := fiberTranslationCentralizer D (L 11)) (Δ := L 8) c H.id H.pr (exists_model_with_given_periods 16) m.1 m.2.1 u.2 h q0 hkBound (c₀.mono (normExponent (by omega))) hAlphaSpec.2.2.1
     (fun f a => H.li D α f a y₀ c₀.1.1 hAlphaSpec) I₀ n₀ rfl rfl ⟨s1.trans hLevelUpper, s2.trans hLevelUpper, hRightSummandLe 16⟩ ⟨r1 16, mulVec_eq_zero_of_det_ne_zero.trans hLevelUpper, hBudget6.trans hLevelUpper⟩
     (fun k n f x y => hSelect5 7 ▸ q.dim _ (b.trans (lb 7)) _ k n f (subgroup_bound_mono (grading_rep H.lv m1.1) ((finiteIndex g (sd 6) m1).trans (hSelect5 6).ge)) (fun i => mem_coeff_space_inf_level (x i)) y)
     (fun k p => hVanishOnX k (p.trans (budget (exists_model_with_given_periods 9) (e1 9) (hRightSummandLe 9) (r1 9) (s2.trans hLevelStep) (mulVec_eq_zero_of_det_ne_zero.trans hLevelStep)).2.2.2.2.2.1)) fun y p => ⟨p.1.1,

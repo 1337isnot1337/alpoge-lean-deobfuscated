@@ -26,7 +26,7 @@ theorem exists_uniformizer_factorization (O : ValuationSubring K) [IsDiscreteVal
   rw [map_mul, q, one_mul, map_pow] at c ⊢
   exact pow_le_of_le_one zero_le l.le fun z => by simp [z] at c
 
-theorem normalize_with_positions [CharZero k] {O : ValuationSubring K} {π : K} (hPiNe15 : π ≠ 0) (hValLtOne21 : O.valuation π < 1) (fac : ∀ f ∈ O, f ≠ 0 → ∃ (e : ℕ) (w : K), O.valuation w = 1 ∧ f = w * π ^ e)
+theorem derivation_uniformizer_mem [CharZero k] {O : ValuationSubring K} {π : K} (hPiNe15 : π ≠ 0) (hValLtOne21 : O.valuation π < 1) (fac : ∀ f ∈ O, f ≠ 0 → ∃ (e : ℕ) (w : K), O.valuation w = 1 ∧ f = w * π ^ e)
     {A : Subalgebra k K} (hSubO2 : ∀ a ∈ A, a ∈ O) (fr : ∃ a ∈ A, ∃ b ∈ A, π = a / b) (δ : Derivation k K K) (dA : ∀ a ∈ A, δ a ∈ A)
     (h : ∀ a ∈ O, ∃ b ∈ O, δ a - δ π * b ∈ O) : δ π ∈ O := by
   by_contra n

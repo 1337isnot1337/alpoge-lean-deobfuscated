@@ -16,7 +16,7 @@ open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2.F (embed2)
 variable {κ : Type} [Fintype κ] {D : Datum2} {c : ThetaCoordinateChange D} {θ : Vec2 D.n ℝ → κ → ℂ} (hA : ∀ k, AnalyticOnNhd ℂ (fun v => θ (c.pt v) k) c.Ω)
 include hA
-theorem normalize_with_positions (lo : Z.DuplicationModelHeightLowerBound) (hr : ChartTranslationJacobian) (wr : FunctionalTranscendence.BoundedWronskianPowerExpansion) (cn : ProjectiveThetaImageInvariance) {𝒯 : Finset (Finset κ)} {k : ℕ} (b : D.Base 3 θ 𝒯)
+theorem exists_analytic_chart_with_jacobian_lower_bound (lo : Z.DuplicationModelHeightLowerBound) (hr : ChartTranslationJacobian) (wr : FunctionalTranscendence.BoundedWronskianPowerExpansion) (cn : ProjectiveThetaImageInvariance) {𝒯 : Finset (Finset κ)} {k : ℕ} (b : D.Base 3 θ 𝒯)
     (coordForm : ∀ i, D.hFLe3 3 k fun y => θ y i) {v₁ : smallCols c.N} (h₁ : v₁ ∈ c.Ω) (a : D.NilpotentConeData) : ∃ E : ℝ, ∀ t (r : ℝ)
       (ρ : κ → smallCols c.N → κ → ℂ), hasFamilySizeWithAdvice D t → t *ᵥ c.pt v₁ ∈ a.set → r ≤ Real.exp (-(E * (1 + ‖t *ᵥ c.pt v₁‖))) →
       (∀ i, ∀ v ∈ c.Ω, ρ i v = embed2 θ i (t *ᵥ c.pt v)) → ∃ (i₀ : κ) (I : Fin c.N → κ), (∀ i, ‖ρ i₀ v₁ i‖ ≤ 1) ∧

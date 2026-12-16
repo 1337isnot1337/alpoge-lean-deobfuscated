@@ -108,7 +108,7 @@ theorem embedded_coordinate_level_bound (relfinrank_bounds_of_orbit_card : Unifo
   have h0 := mul_ne_zero (mul_ne_zero hPhiSpec (pow_ne_zero (l * (g + 1)) (div_ne_zero (hPsiNe2 j) (hPsiNe2 i)))) (pow_ne_zero ((δ + 1) * (g + 1)) heightTransfer.2.1)
   exact coordForm.tb.1.transcendental ne.some (is_algebraic_of_scaled_generators top x1 h0 al _)
 
-theorem normalize_with_positions (tb : UniformPoints2.W.boundedVectorComparison) (indicatorWeight : UniformPoints2.W.iteratedSectionImprovement) (emb : UniformPoints2.W.boundedSectionSpan) (fix : UniformPoints2.W.integralFunctionsAlgebraic) (relfinrank_bounds_of_orbit_card : UniformPoints2.W.AdaptedValuationEstimates) (localJacobian : UniformBounds2.localJacobianBoundProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : UniformPoints2.W.uniformLevelBound := by
+theorem embedded_level_bound_of_bounded_vector_comparison (tb : UniformPoints2.W.boundedVectorComparison) (indicatorWeight : UniformPoints2.W.iteratedSectionImprovement) (emb : UniformPoints2.W.boundedSectionSpan) (fix : UniformPoints2.W.integralFunctionsAlgebraic) (relfinrank_bounds_of_orbit_card : UniformPoints2.W.AdaptedValuationEstimates) (localJacobian : UniformBounds2.localJacobianBoundProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : UniformPoints2.W.uniformLevelBound := by
   obtain ⟨tbBase, tbProp, tb⟩ := tb
   obtain ⟨cG, reindexExpansion, indicatorWeight⟩ := indicatorWeight
   obtain ⟨embData, pE, emb⟩ := emb

@@ -21,7 +21,7 @@ theorem exists_valuationSubring_center_prime {S : Type} [CommRing S] (ψ : S →
   exact ⟨m _, ((O.valuation_eq_one_iff ⟨_, m _⟩).symm.trans (@isUnit_map_iff _ _ _ _ _ _ _ _ l _)).trans
     (IsLocalization.AtPrime.isUnit_to_map_iff _ Q s)⟩
 
-theorem normalize_with_positions [Finite σ] [Algebra (MvPolynomial σ k) K] [FaithfulSMul (MvPolynomial σ k) K] {a : K}
+theorem exists_valuationSubring_lt_one_of_inv_not_mem_adjoin [Finite σ] [Algebra (MvPolynomial σ k) K] [FaithfulSMul (MvPolynomial σ k) K] {a : K}
     (ia : IsIntegral (MvPolynomial σ k) a) (a0 : a ≠ 0) (h : a⁻¹ ∉ Algebra.adjoin (MvPolynomial σ k) {a}) :
     ∃ (O : ValuationSubring K) (i : σ), (∀ r, algebraMap (MvPolynomial σ k) K r ∈ O) ∧ O.valuation a < 1 ∧
       ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (algebraMap _ K P) = 1 := by
@@ -117,7 +117,7 @@ theorem mid {B : Type} [CommRing B] [Algebra k B] [Algebra B K] [IsScalarTower k
     have := congrArg (algebraMap B K) e
     rw [Polynomial.hom_eval₂, map_zero] at this
     exact ⟨p, m, this⟩
-  obtain ⟨O, i, hO, va, h⟩ := normalize_with_positions (k := k) (σ := σ) (ha.choose_spec ▸ I _) a0 fun m => hi
+  obtain ⟨O, i, hO, va, h⟩ := exists_valuationSubring_lt_one_of_inv_not_mem_adjoin (k := k) (σ := σ) (ha.choose_spec ▸ I _) a0 fun m => hi
     (Algebra.adjoin_induction (fun x hx => Set.mem_singleton_iff.1 hx ▸ ha) (fun x => ⟨g x, rfl⟩) (fun _ _ _ _ => add_mem)
       (fun _ _ _ _ => mul_mem) m)
   refine ⟨O, _, i, update_transcendence_basis_center (tb _ g inj int) a0 va fun P P0 v => ?_, fun b => ?_, va⟩

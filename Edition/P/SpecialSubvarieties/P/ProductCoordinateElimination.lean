@@ -150,7 +150,7 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
         (by positivity))
   have hEOneLeIterate : E 1 (F^[5] R) ≤ F^[6] R := iterate_bound_step inducedMap (hIterateLower 5) le_rfl
   have hNestedELe : ∀ k ≤ 999, E k (E 1 (F^[5] R)) ≤ hxPolar F R := fun k o => (iterate_bound_step inducedMap (GrowthBounds.ContainsSpecialLinear2.E (hIterateLower 5) 1) hEOneLeIterate o).trans (up 7 99 (by norm_num))
-  refine (normalize_with_positions a J hp A1 A2 hFinalCondition).imp (fun ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T⟩ => ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T.trans (pow_le_pow_right₀ ?_ (hNestedELe 1 (by norm_num)))⟩)
+  refine (relationInput_bound_or_exists_galoisRelated_small a J hp A1 A2 hFinalCondition).imp (fun ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T⟩ => ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T.trans (pow_le_pow_right₀ ?_ (hNestedELe 1 (by norm_num)))⟩)
     fun ⟨σ, p', s, c, u⟩ => ⟨σ, p', s, c, u.imp (fun ⟨𝔫, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2⟩ => ⟨𝔫, n1, neg_one_zpow_mul_self3, hSubLe7, MixedShimura2.budget_mono2 hPeriod2 (hNestedELe 170 (by norm_num))⟩)
       fun ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hSizeBound⟩ => ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hSizeBound.trans (Nat.cast_le.2 (hEOneLeIterate.trans (up 6 99 (by norm_num))))⟩⟩
   linarith [(degree_height_of_input a.h0 A1).2.2, Nat.cast_nonneg (α := ℝ) d]

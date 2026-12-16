@@ -45,7 +45,7 @@ theorem prime_ideal_generic_filter_properties : Bound2.A.GenericFilterBasicFacts
 theorem embedding_domain_correspondence : Bound2.A.GenericFilterMapOfRationalEvaluation := (Bound2.ConstructibleImages.hermitianDomain2 (prime_ideal_generic_filter_properties))
 theorem coprime_level_lifting : Complexes.ClosureComparison.BoundedQuantifierDefinability := (Complexes.EffectiveFieldBounds.bounded_quantifier_definability)
 theorem cut_out_in_weight : Complexes.EquationHeightBound := (Complexes.EquationHeightProof.cut2)
-theorem three_term_bound_distinct3 : Bound2.V.PrimeIdealOfWeightScaling := (Bound2.V.normalize_with_positions)
+theorem three_term_bound_distinct3 : Bound2.V.PrimeIdealOfWeightScaling := (Bound2.V.primeIdealOfWeightScaling)
 theorem generic_prime_and_cone_refinement : Bound2.FiniteMapWithFiberNorm.GenericPointAndConeClosure := (Bound2.ZariskiComponents.minimal_prime_component_assembly (prime_ideal_generic_filter_properties) (three_term_bound_distinct3))
 theorem nonempty_and_product_vanishing : Complexes.BoundedPresentationIrreducible := (Complexes.IrreduciblePresentations.bounded_presentation_irreducible (prime_ideal_generic_filter_properties) (cut_out_in_weight) (generic_prime_and_cone_refinement))
 theorem submodule_degree_reduction : Bound2.A.GradedSpanGrowthOfJacobianAndVolume := (Bound2.GradedGrowth.graded_growth_of_normalization_bounds)

@@ -215,7 +215,7 @@ theorem vertexProduct {t : ι → Ω} {y : σ → L} (ht : IsTranscendenceBasis 
   funext o; cases o <;> rfl
 
 variable [IsAlgClosed k] [Finite ν]
-theorem normalize_with_positions (c : ι → Ω) (top : IntermediateField.adjoin k (range c) = ⊤) (ξ : ν → L) (f : σ → ν) (ind : AlgebraicIndependent Ω (ξ ∘ f))
+theorem exists_poly_for_valuationSubring_extension (c : ι → Ω) (top : IntermediateField.adjoin k (range c) = ⊤) (ξ : ν → L) (f : σ → ν) (ind : AlgebraicIndependent Ω (ξ ∘ f))
     (al : ∀ j, IsAlgebraic (Algebra.adjoin Ω (range (ξ ∘ f))) (ξ j)) : ∃ s : MvPolynomial ι k, aeval c s ≠ 0 ∧
     ∀ (c' : ι → k) (L' : Type) [Field L'] [Algebra k L'] (compositeMap : ν → L'), aeval c' s ≠ 0 →
       (∀ Q : MvPolynomial (ι ⊕ ν) k, aeval (Sum.elim (algebraMap Ω L ∘ c) ξ) Q = 0 → aeval (Sum.elim (algebraMap k L' ∘ c') compositeMap) Q = 0) →
@@ -341,7 +341,7 @@ theorem pre {R μ : Type} [Field R] [Finite μ] [Algebra Ω R] [Algebra R L] [Al
     convert i0.comp _ (rangeSplitting_injective (e ∘ b)) using 1
     exact funext fun j => (congrArg ξ (apply_rangeSplitting (e ∘ b) j)).symm)
   rw [image_eq_range] at al
-  obtain ⟨s, s0, h⟩ := normalize_with_positions c top ξ (Subtype.val : Y → ν) hXiIndep al
+  obtain ⟨s, s0, h⟩ := exists_poly_for_valuationSubring_extension c top ξ (Subtype.val : Y → ν) hXiIndep al
   have ev : ∀ P : MvPolynomial μ k, algebraMap R L (aeval η P) = aeval ξ (rename e P) := fun P => by
     rw [aeval_rename, ← aeval_algebraMap_apply, show algebraMap R L ∘ η = ξ ∘ e from funext hη]
   refine ⟨s, s0, fun c' L' _ _ compositeMap s1 spec hLeBound5 => ⟨fun P z => ?_, fun eq P => ?_, fun valSubring3 k₀ c₀ => ?_⟩⟩

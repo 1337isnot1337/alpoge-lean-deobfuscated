@@ -155,7 +155,7 @@ theorem up (φ : E →ₐ[k] L) (W : IndexSet k L) {u : E} {a : k} : (φ u, a) �
   have := ordGe_one_map_iff φ W (u - algebraMap k E a)
   rwa [map_sub, φ.commutes] at this
 
-theorem normalize_with_positions (hψ : Transcendental k ψ) {n : ℕ} (s : Fin n → E →ₐ[k] L) (i₀ : Fin n) (hs : ∀ i, s i ψ = s i₀ ψ) (N : E → k⟮ψ⟯)
+theorem exists_linear_factors_of_norm_specialization (hψ : Transcendental k ψ) {n : ℕ} (s : Fin n → E →ₐ[k] L) (i₀ : Fin n) (hs : ∀ i, s i ψ = s i₀ ψ) (N : E → k⟮ψ⟯)
     (hN : ∀ y, s i₀ (N y) = ∏ i, s i y) [Fintype ν] {α : ν → E} (α0 : α ≠ 0) (c : k) (R : MvPolynomial ν k) (hRNe12 : R ≠ 0) (l : E)
     (p : (ν → k) → k[X]) (hp : ∀ x, aeval ψ (p x) = l * N (∑ j, x j • α j)) (hR : ∀ x, (p x).eval c = MvPolynomial.eval x R) :
     ∃ (v : Fin n → IndexSet k E) (t : Fin n → ν → k), R = ∏ i, ∑ j, MvPolynomial.C (t i j) * MvPolynomial.X j ∧
@@ -222,7 +222,7 @@ theorem reduction_main (hψ : Transcendental k ψ) [Fintype ν] {α : ν → E} 
   have : IsScalarTower k k⟮ψ⟯ L := .of_algebraMap_eq fun _ => rfl
   let i₀ : Fin (indexWeight k ψ) := ⟨0, index_weight_pos_of_transcendental hψ⟩
   have := assemble_polynomial_comparison ((s i₀).restrictScalars k) hψ fun a => ((s i₀).commutes a).symm
-  exact ⟨P, fun c => normalize_with_positions hψ (fun i => (s i).restrictScalars k) i₀
+  exact ⟨P, fun c => exists_linear_factors_of_norm_specialization hψ (fun i => (s i).restrictScalars k) i₀
     (fun i => ((s i).commutes (AdjoinSimple.gen k ψ)).trans ((s i₀).commutes (AdjoinSimple.gen k ψ)).symm) (Algebra.norm k⟮ψ⟯)
     (fun y => ((s i₀).commutes _).trans (hs y)) α0 c _ (P0 c) l _ hP fun x => by
       rw [eval_map, ← eval₂_at_apply, MvPolynomial.eval_C]⟩

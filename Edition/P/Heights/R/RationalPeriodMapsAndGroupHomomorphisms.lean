@@ -68,7 +68,7 @@ variable {u Ω W ρ} {e : Q →+* ℂ} {x : T → LayeredIndex (Fin h) 4 → Q} 
 theorem one2 (B : Base Λ u) {z : Fin g → ℂ} {p p' : G} (a : (z, p) ∈ u) (b : (z, p') ∈ u) : p = p' :=
   sub_eq_zero.1 (B.ker.2 _ (by rw [← sub_self z]; exact u.sub_mem a b))
 
-theorem normalize_with_positions (theta_data_of_period_lattice_map : LevelFourThetaPullback) (alg : ThetaAlgebraicityFromTorsion) (theta_pair_coordinates_result : PairedCoordinatesCutOutByTorsion) (B : Base Λ u) (s : CellAssignment Ω) (s' : CellAssignment W) (periodPoints2 : PointsOverEmbedding e W x τ ρ) (hπ : ∀ a, (remaining_condition Ω (withTensor a), π a) ∈ u)
+theorem exists_addMonoidHom_isLevelStructure (theta_data_of_period_lattice_map : LevelFourThetaPullback) (alg : ThetaAlgebraicityFromTorsion) (theta_pair_coordinates_result : PairedCoordinatesCutOutByTorsion) (B : Base Λ u) (s : CellAssignment Ω) (s' : CellAssignment W) (periodPoints2 : PointsOverEmbedding e W x τ ρ) (hπ : ∀ a, (remaining_condition Ω (withTensor a), π a) ∈ u)
     (hΛ : ∀ a, remaining_condition Ω a ∈ Λ → a ∈ standardLattice2 g) {I : Type} [Fintype I] {y : G → I → Q} {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → I → ℂ} (t0 : AuxIndex2 Λ H ϑ)
     (t1 : ∀ z, ϑ z ≠ 0) (t2 : ∀ z p, (z, p) ∈ u → ∃ κ : ℂ, ϑ z = κ • (e ∘ y p)) (hThetaLattice : ∀ z w (κ : ℂ), ϑ z = κ • ϑ w → z - w ∈ Λ)
     (hSurjTheta : ∀ z (κ : ℂ) η, ϑ z = κ • (e ∘ η) → ∃ p, (z, p) ∈ u) (hN : ∀ a, remaining_condition W (withTensor (ψ a)) = N *ᵥ remaining_condition Ω (withTensor a)) (hk : ∀ a, π a = 0 → ψ a ∈ intLattice _) :

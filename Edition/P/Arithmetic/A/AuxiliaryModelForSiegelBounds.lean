@@ -25,7 +25,7 @@ theorem exists_siegel_model_of_generators : boundedShearedPlaneModel := by
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast EffectiveDiophantineBounds.boundedShearedPlaneModel.bivariate_support_card_le2 G hδ) hHNonneg
   have hCoeffEq : ∀ toExponent2, (∑ n ∈ G.support, monomial n (z n)).coeff toExponent2 = if toExponent2 ∈ G.support then z toExponent2 else 0 := fun toExponent2 => by
     simp only [coeff_sum, coeff_monomial, Finset.sum_ite_eq']
-  refine EffectiveDiophantineBounds.boundedShearedPlaneModel.normalize_with_positions δ K i G Ω x y 1 le_rfl (H + fieldConstant2 K - 1) (by linarith) _ ?_ m hm0
+  refine EffectiveDiophantineBounds.boundedShearedPlaneModel.exists_bounded_sheared_model δ K i G Ω x y 1 le_rfl (H + fieldConstant2 K - 1) (by linarith) _ ?_ m hm0
     (∑ n ∈ G.support, monomial n (z n)) (MvPolynomial.ext _ _ fun toExponent2 => ?_) (fun toExponent2 => ?_) hδ hgen
   · rw [Nat.cast_one, mul_one, sub_add_cancel]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith [Nat.cast_nonneg (α := ℝ) δ]) (by norm_num))

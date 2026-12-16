@@ -814,7 +814,7 @@ theorem aux_final_consequence (o : Hypotheses) : PureShimura2.StabilizerFixesCen
 theorem scheme_height_lemma (_o : Hypotheses) : PureShimura2.heightSubmodule.mainImplication :=
   PureShimura2.heightSubmodule.hHost.block_statements_of_torsion_inputs
 theorem three_term_distinct_bound (o : Hypotheses) : PureShimura2.H.levelBoundFromInputs :=
-  PureShimura2.H.LevelBoundAlgebraic.normalize_with_positions (base_frame_input o) (canonical_heights_holds o) (finitely_generated_base o)
+  PureShimura2.H.LevelBoundAlgebraic.level_bound_of_automorphisms_and_theta_base (base_frame_input o) (canonical_heights_holds o) (finitely_generated_base o)
 theorem number_field_extra_input (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IdentityPrincipleOnCover :=
   PureShimura2.FunctionalTranscendence.imported_height_input
 theorem lie_number_field_compat (o : Hypotheses) : PureShimura2.H.SubvarietyAssembly.SubvarietyIrreducibleCore :=

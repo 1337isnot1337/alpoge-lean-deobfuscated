@@ -47,7 +47,7 @@ variable (s : AuxiliaryPolynomialData R)
 def y : s.S.κ → ℂ := F.embed2 s.S.θ s.i s.p
 def y' : s.S'.κ → ℂ := F.embed2 s.S'.θ s.i' s.q
 
-theorem normalize_with_positions {T T'} (h : s.UniformPowerComparison.R T T') (v : T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁)) (lo : s.p ∈ s.S.projectiveLocus F.AlgNumbers T)
+theorem both_ratio_ranks_eq_zero_of_sd_le {T T'} (h : s.UniformPowerComparison.R T T') (v : T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁)) (lo : s.p ∈ s.S.projectiveLocus F.AlgNumbers T)
     (sd : s.S'.sd T' ≤ s.S'.sd s.q + s.S'.total_degree_aeval_le_sq T') : s.S.total_degree_aeval_le_sq T = 0 ∧ s.S'.total_degree_aeval_le_sq T' = 0 := by
   obtain ⟨a1, a2, a3, hMulLeftLe, -⟩ := s.UniformPowerComparison.mem _ _ h
   have r1 : s.S'.total_degree_aeval_le_sq T' ≤ s.S.total_degree_aeval_le_sq T := ratio_rank_le_of_dependence s.k.hRK (s.S.model.ne _ a1) (s.S'.model.ne _ a2) a3
@@ -108,7 +108,7 @@ theorem coordinate_y_mem_ideal {I} (hI : IsValuationCompatible R (Sum.elim (Sum.
     rfl rfl rfl fun i => constantLift (.inl i)
   obtain ⟨b1, b2, -⟩ := s.UniformPowerComparison.mem _ _ a1
   rw [show (ξ ∘ fun i => .inl (.inr i)) = s.y' from funext fun i => by simpa [sub_eq_zero] using z _ (constantLift (.inr i))] at hGenLast
-  have k := (s.normalize_with_positions a1 hMulLeftLe hStep58 (le_add_right (sd_trdeg_le_of_mem_locus s.G s.k (s.UniformPowerComparison.mem _ _ s.rel2).2.1 ⟨b2, by
+  have k := (s.both_ratio_ranks_eq_zero_of_sd_le a1 hMulLeftLe hStep58 (le_add_right (sd_trdeg_le_of_mem_locus s.G s.k (s.UniformPowerComparison.mem _ _ s.rel2).2.1 ⟨b2, by
     rintro _ ⟨k, P, hk, -, rfl⟩ h
     exact (homogeneous_zero_iff_proportional hk hGenLast).1 ((homogeneous_zero_iff_proportional hk (proportional_normalized s.ne.2)).2 h)⟩).1)).1
   exact ZilberPink3.P.AuxiliaryPolynomialData.fix_advice hI hNormSmul (j := .inr j) (hDegBound7 hGen16 o ((ratio_rank_zero_iff_ratios_mem s.k.hRK (s.S.model.ne _ b1)).1 k) j)
@@ -162,7 +162,7 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialL
     rintro _ ⟨k, Q, hk, o, rfl⟩ h
     exact (hz.superset t).2 Q ((up Q).1 (hNormSmul _ (over_rename o _) (by
       rw [eval_rename]; exact (homogeneous_zero_iff_proportional hk hGenLast).2 h))) k hk⟩).trans (dim_locus_eq_trdeg (K := F.AlgNumbers) s.G s.k a2).le
-  have := (s.normalize_with_positions a1 hMulLeftLe hStep58 ((hWSpec T' m1).trans (Nat.add_le_add_left hWLeT _))).2
+  have := (s.both_ratio_ranks_eq_zero_of_sd_le a1 hMulLeftLe hStep58 ((hWSpec T' m1).trans (Nat.add_le_add_left hWLeT _))).2
   exact absurd (hWModel.trans hWLeT) (by omega)
 end AuxiliaryPolynomialData
 

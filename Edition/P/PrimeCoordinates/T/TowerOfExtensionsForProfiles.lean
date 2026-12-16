@@ -100,7 +100,7 @@ theorem exists_rounded_family {l : ℝ≥0} (hl : IsRegularRoundingLevel p σ.B.
       simp only [ProfileRealization.profileDiff, ProfileRealization.map_realize]
       rfl
     · exact (E₂.i.toFiltration_equivariant _ u).symm.trans (congrArg _ (fixed g))
-  obtain ⟨T, E₃, Q, line, star, hG, hz⟩ := link.exists_rounded_family
+  obtain ⟨T, E₃, Q, line, star, hG, hz⟩ := link.exists_residual_vector_system
   refine ⟨T, (sh.E'.trans ((E₁.trans E₂).restrictAction _)).trans E₃, Q, fun v hvNe => ?_, star, fun G hDom => ?_,
     fun A hA => ?_⟩
   · rw [line v hvNe]

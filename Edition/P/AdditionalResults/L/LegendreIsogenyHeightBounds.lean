@@ -63,7 +63,7 @@ theorem curve_map_base_change {R S : Type} [Field R] [Field S] (φ : R →+* S) 
     (CyclicIsogenyBounds.legendreCurveAt l).map φ = CyclicIsogenyBounds.legendreCurveAt (φ l) := by
   ext <;> simp [CyclicIsogenyBounds.legendreCurveAt, CyclicIsogenyBounds.legendreA2Coeff]
 
-theorem normalize_with_positions (F : IntermediateField ℚ ℂ) [FiniteDimensional ℚ F] (relativeMass : F)
+theorem affineHeight_periodJInvariant_le_of_isCyclicExtension (F : IntermediateField ℚ ℂ) [FiniteDimensional ℚ F] (relativeMass : F)
     (hNe19 : algebraMap F ℂ relativeMass ≠ 0) (hNeZero33 : algebraMap F ℂ relativeMass ≠ 1) (L : PeriodPair)
     (hc : CyclicIsogenyBounds.PeriodMethod.ad_cube_zero_real_cast L (CyclicIsogenyBounds.legendreA2Coeff (algebraMap F ℂ relativeMass)) = CyclicIsogenyBounds.f (algebraMap F ℂ relativeMass))
     (w : ℂ) (N : ℕ) (hN : 0 < N) (hMulMem17 : (N : ℂ) * w ∈ L.lattice)
@@ -224,7 +224,7 @@ theorem isogenous_j_height_bound (l : ℂ) (hl : IsAlgebraic ℚ l) (hNe19 : l �
       obtain ⟨h', e⟩ := hms x0 yLift h0
       rw [e]
   obtain ⟨ten_pow_eight_le_T, hTNeZero5⟩ := hTNeZero5
-  exact normalize_with_positions F relativeMass hNe19 hNeZero33 L hc w N hN hMulMem17 hMinimal12 L' hL' ten_pow_eight_le_T hTNeZero5
+  exact affineHeight_periodJInvariant_le_of_isCyclicExtension F relativeMass hNe19 hNeZero33 L hc w N hN hMulMem17 hMinimal12 L' hL' ten_pow_eight_le_T hTNeZero5
 
 def jNumeratorPoly : ℤ[X] := 256 * (X ^ 2 - X + 1) ^ 3
 

@@ -292,7 +292,7 @@ theorem consequence_of_common_and_shared (D : Datum2) : ∃ E, IsAdCompatible D 
   exact Submodule.span_le (p := LinearMap.ker (((B D.L x).restrictScalars ℝ) ∘ₗ (Algebra.linearMap ℝ ℂ).compLeft (Fin D.n))).2
     (fun y t => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 (h y t))) (hESpec.2 _).1
 
-theorem normalize_with_positions (J : RingIdealPair) (b : ContainsSpecialLinear2 D c 𝔱) {d : ℕ} (G : GeneralPosition2 c 𝔱 d) {u : SquareMatrix D.n ℤ} (hN : (N : ℂ) ∈ J.I)
+theorem scaled_sub_mul_mem_ideal_of_generalPosition (J : RingIdealPair) (b : ContainsSpecialLinear2 D c 𝔱) {d : ℕ} (G : GeneralPosition2 c 𝔱 d) {u : SquareMatrix D.n ℤ} (hN : (N : ℂ) ∈ J.I)
     (wf : ∀ a, sameValueAt N (u * ad D.L ℤ a) (ad D.L ℤ (u *ᵥ a) * u) ∧ ((∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → ∀ i, (N : ℤ) ∣ (u *ᵥ a - a) i))
     {g E : SquareMatrix D.n ℂ} (hg : harm D.L g) (ce : IsAdCompatible D E) (hEntriesMem2 : ∀ i j, E i j ∈ J.O)
     (fx : ∀ a, (∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → E *ᵥ domainActionMatrix a = domainActionMatrix a ∧ g *ᵥ domainActionMatrix a = domainActionMatrix a)

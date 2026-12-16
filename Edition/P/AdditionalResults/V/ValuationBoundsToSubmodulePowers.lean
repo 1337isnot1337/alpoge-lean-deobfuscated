@@ -119,7 +119,7 @@ theorem eventual_span_le_of_local_factors (J : (κ → R) → R) {W : Finset R} 
   exact smul_mem _ _ hvMem.2
 
 omit [DecidableEq κ] in
-theorem normalize_with_positions (J : (κ → R) → R) {m q : ℕ} (m0 : 0 < m) (A : ∀ M, (Fin M → R) → Submodule Ω R)
+theorem exists_submodule_pow_le_of_valuation_bound (J : (κ → R) → R) {m q : ℕ} (m0 : 0 < m) (A : ∀ M, (Fin M → R) → Submodule Ω R)
     (hA : ∀ M x t u, t ≠ 0 → (∀ o : Option κ, t * o.elim 1 u ∈ range x) → t ^ q * J u ∈ A M x) (y : κ → R) {Z₀ : Finset R}
     (hDataZ : IntermediateField.adjoin Ω (Z₀ : Set R) = ⊤) {g : R} (hgNeZero7 : g ≠ 0) (reg : ∀ (j : Option Z₀) (O : ValuationSubring R), (∀ c, algebraMap Ω R c ∈ O) →
       ∃ u : κ → R, (∀ i, u i ∈ O) ∧ O.valuation (g * j.elim 1 Subtype.val) ≤ 1 * O.valuation (J u) ^ m) :

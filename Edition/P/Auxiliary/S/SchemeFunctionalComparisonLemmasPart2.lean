@@ -131,10 +131,10 @@ theorem localPrimeAxioms_of (hq : LocalPrimeAxioms I E q J ℓ) (hsub : IsSumSub
   mono := by
     intro _ _ _ _ _ _ _ _ _ _ s s' p p' m hs hs' h₁ h₂ hWitness hm
     simpa [scheme_functional_apply _ hs, scheme_functional_apply _ hs'] using hΔ _ _ _ (rel_mono_antitone hq.mono hs hs' h₁ h₂ hWitness hm)
-  degree_blockSum_ge := by
+  sum_le_glue := by
     intro _ _ _ _ _ _ _ _ _ _ s u s' hs hs' hu
     simpa [scheme_functional_apply _ hu, scheme_functional_apply _ (is_standard_sum4 hs hs')] using
-      hΔ _ _ _ (translation_bound_sum_glue hq.mono hq.degree_blockSum_ge hs hs' hu)
+      hΔ _ _ _ (translation_bound_sum_glue hq.mono hq.sum_le_glue hs hs' hu)
   prime := by
     intro _ _ _ _ _ _ s i hs hi
     exact (scheme_functional_eq_of_sum_eq hΔ hq.mono hi hs fun t ht =>

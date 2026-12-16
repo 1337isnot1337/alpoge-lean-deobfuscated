@@ -12,7 +12,7 @@ namespace UniformBounds2.SiegelReductionChartProof
 
 theorem chart2 : UniformBounds2.LocalJacobianFactorization := by
   intro F K _ _ _ _ _ κ _ _ z D hDStruct O o a a0 u m
-  obtain ⟨l, e, h, p, ⟨δ, q⟩, r, s, t⟩ := normalize_with_positions hDStruct.tb hDStruct.dual o a0 m
+  obtain ⟨l, e, h, p, ⟨δ, q⟩, r, s, t⟩ := exists_monomial_generators_log_jacobian_div_mem hDStruct.tb hDStruct.dual o a0 m
   exact ⟨l, e, h, δ, ⟨⟨one_ne_zero, fun j => (p j).1⟩, ⟨⟨none, rfl⟩, fun j => ⟨some j, (one_mul _).symm⟩⟩, q, r⟩, fun j => (p j).2, s, t⟩
 
 end UniformBounds2.SiegelReductionChartProof

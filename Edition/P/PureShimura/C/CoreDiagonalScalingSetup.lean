@@ -37,7 +37,7 @@ variable (H) in
 def HasFiniteCosetRepresentatives (c : ℕ) : Prop := ∃ 𝒟 : Finset (SquareMatrix n ℤ), ∀ (R : Type) [CommRing R] [IsLocalRing R], withinBounds c (⊤ : Subring R) → ∀ g : SquareMatrix _ R,
   isAutomorphismMatrix H.L g ↔ ∃! δ, δ ∈ 𝒟 ∧ ∃ k ∈ H.K (⊤ : Subring R), (c.factorial : R) • g = δ.map (Int.cast : ℤ → R) * k
 
-theorem normalize_with_positions {V₀ : ValuationSubring ℚ} {ϖ : ℚˣ} (hϖ : ϖ.1 = p) (U : IsUniformizer2 V₀ ϖ) (ι : V₀.toSubring →+* W) (hι : ∀ a, σ (ι a) = ι a)
+theorem core_of_finite_coset_representatives {V₀ : ValuationSubring ℚ} {ϖ : ℚˣ} (hϖ : ϖ.1 = p) (U : IsUniformizer2 V₀ ϖ) (ι : V₀.toSubring →+* W) (hι : ∀ a, σ (ι a) = ι a)
     (γ : AdmissibleRing H V₀.toSubring) {c₀ : ℕ} (hc : IsUnit (c₀.factorial : V₀.toSubring)) (hFactorial2 : HasFiniteCosetRepresentatives H c₀) (hμ : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1)
     (hp : p.Prime) : Core p H μ σ := by
   rintro O _ j φ N Γ w P M L ⟨h1, ⟨Γ', h2⟩, h3⟩ e
@@ -146,7 +146,7 @@ theorem exists_bound_large_primes_good_reduction (fiberWitnesses : LatticeModel.
   let ι : (e.W.comap c).toSubring →+* e.W := (c.comp (Subring.subtype _)).codRestrict e.W fun a => a.2
   have : IsLocalRing (e.W.comap c).toSubring := inferInstanceAs (IsLocalRing (e.W.comap c))
   have hComapSubring := q (e.W.comap c).toSubring fun u => nu2 M (map_natCast ι p ▸ u.map ι)
-  refine ⟨by omega, hp, P, M, L, hμ, normalize_with_positions (ϖ := ϖ) rfl ⟨natCast_mem _ p, fun r => ?_, fun x => ?_⟩ ι
+  refine ⟨by omega, hp, P, M, L, hμ, core_of_finite_coset_representatives (ϖ := ϖ) rfl ⟨natCast_mem _ p, fun r => ?_, fun x => ?_⟩ ι
     (fun x => Subtype.ext (map_ratCast e.σ x.1)) hComapSubring.2.1 hComapSubring.2.2 hFactorial2 hμ hp, b, hFactorial2, q⟩
   · rw [← U.pow r, ← e1, ← map_zpow]; rfl
   · obtain ⟨r, ε, h1, h2⟩ := U.fac (Units.map c x)

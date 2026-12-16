@@ -66,7 +66,7 @@ theorem ext {τ σ : Type} {t : τ → F} (hTBasis2 : IsTranscendenceBasis k t) 
   obtain ⟨D, h⟩ := UniformBounds2.AdaptedBasisValuations.exists_dual_derivations9 (isTranscendenceBasis_sum_elim hTBasis2 b)
   exact ⟨D (.inl a), derivation_map_eq_of_basis (IsScalarTower.toAlgHom k F L) hTBasis2 _ d fun i => (h _ (.inl i)).trans (by rw [du]; split_ifs <;> simp_all),
     fun w => (derivation_map_eq_of_basis j hZBasis2 _ 0 (fun i => (h _ (.inr i)).trans (by simp)) w).trans (by simp)⟩
-theorem normalize_with_positions (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : UniformBounds2.BaseChangeProperties2) (vec : UniformBounds2.derivationMatrixRigidity) (cl : IsAlgClosed k) (gt : GT.GeneralType2 k W) (j₀ j₁ : W →ₐ[k] L) (fr : GridBoundary F j₀) {r : ℕ} {ψ : Fin r → W} (o : Fin r)
+theorem map_div_mem_range_of_matrix_relation (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : UniformBounds2.BaseChangeProperties2) (vec : UniformBounds2.derivationMatrixRigidity) (cl : IsAlgClosed k) (gt : GT.GeneralType2 k W) (j₀ j₁ : W →ₐ[k] L) (fr : GridBoundary F j₀) {r : ℕ} {ψ : Fin r → W} (o : Fin r)
     (top : adjoin k {a | ∃ i i', a = ψ i / ψ i'} = ⊤) (li : LinearIndependent F (j₁ ∘ ψ)) (A : Matrix (Fin r) (Fin r) F) {c : L} (c0 : c ≠ 0)
     (e : ∀ i, c * j₁ (ψ i) = ∑ l, A i l • j₀ (ψ l)) (i i' : Fin r) : j₁ (ψ i / ψ i') ∈ range j₀ := by
   classical
@@ -158,7 +158,7 @@ theorem exists_preimage_ratio (sub : UniformBounds2.GeneralTypeStableUnderBaseCh
     exact T.div_mem (ms o) (m₁ _)
   have l₁ : LinearIndependent F (j₁ ∘ ψ) := .of_comp T.val.toLinearMap li
   have e' : ∀ i, (⟨c, hKey25⟩ : T) * j₁ (ψ i) = ∑ l, A i l • j₀ (ψ l) := fun i => Subtype.ext ((e i).trans (map_sum T.val (fun l => A i l • j₀ (ψ l)) Finset.univ).symm)
-  exact (normalize_with_positions sub hTensor5 vec cl gt j₀ j₁ ⟨t₀, tb.cardinalMk_eq_trdeg.symm.trans hZBasis2.cardinalMk_eq_trdeg⟩ o top l₁ A (fun h => c0 (congrArg Subtype.val h)) e' i i').imp
+  exact (map_div_mem_range_of_matrix_relation sub hTensor5 vec cl gt j₀ j₁ ⟨t₀, tb.cardinalMk_eq_trdeg.symm.trans hZBasis2.cardinalMk_eq_trdeg⟩ o top l₁ A (fun h => c0 (congrArg Subtype.val h)) e' i i').imp
     fun _ h => congrArg Subtype.val h
 
 theorem fin (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : UniformBounds2.BaseChangeProperties2) (vec : UniformBounds2.derivationMatrixRigidity) (hFiniteGen2 : UniformBounds2.DerivationSpaceProperties) (cl : IsAlgClosed k) (gt : GT.GeneralType2 k W) : Finite (W ≃ₐ[k] W) := by

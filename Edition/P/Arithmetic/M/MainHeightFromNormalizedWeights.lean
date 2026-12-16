@@ -17,7 +17,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 private theorem normalized_constraint_weight_bounds {r q : ℕ} (hr : 1 ≤ r) {h o A J : ℝ} {ℓ : Constraint r → ℝ} (ho : 0 ≤ o)
     (hoLeH : o ≤ h) (hA : 0 ≤ A) (hAUpper4 : A ≤ q * h + o) (hIndexJ : 10 * (q + 2) * h ≤ J) (hJPos12 : 0 < J)
     (hℓ : ∀ x, 0 ≤ ℓ x) (imported_bound_spec : ∀ x, 5 * ℓ x ≤ J) (ha : ℓ Constraint.denominatorVar ≤ h + o) (hb : ℓ Constraint.numeratorVar ≤ h + o)
-    (hβ : ℓ Constraint.beta ≤ (q * h - A + o) / r) (hc : ℓ Constraint.normalize_with_positions ≤ A + o) (x : Constraint r) :
+    (hβ : ℓ Constraint.beta ≤ (q * h - A + o) / r) (hc : ℓ Constraint.coreVar ≤ A + o) (x : Constraint r) :
     ℓ x ≤ normalizedConstraintWeight q r h o A J (fun y => ℓ y / J) x * J ∧ normalizedConstraintWeight q r h o A J (fun y => ℓ y / J) x ≤ 1 / 5 ∧
       0 ≤ normalizedConstraintWeight q r h o A J (fun y => ℓ y / J) x := by
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr

@@ -107,7 +107,7 @@ theorem small [IsAlgClosed F] (adjugateTracePairing : equivalenceExtension (Impo
   rw [iter_bound_add] at r
   exact r
 def IsRootOfBoundedPoly (R : ℕ) (x : F) : Prop := ∃ P : MvPolynomial (FiniteCoords.ι F (Unit × F)) F, productCoeff R P ∧ ev ((), x) P = 0 ∧ ∃ t : F, ev ((), t) P ≠ 0
-theorem normalize_with_positions [IsAlgClosed F] [CharZero F] (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R) {S : Set (σ → F)} {𝓕 : Finset (MvPolynomial σ F)}
+theorem vanishingIdeal_minimalPrimes_ncard_and_generators [IsAlgClosed F] [CharZero F] (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R) {S : Set (σ → F)} {𝓕 : Finset (MvPolynomial σ F)}
     (p1 : ∀ x ∈ S, ∀ x', (∀ f ∈ 𝓕, aeval x f = 0 ↔ aeval x' f = 0) → x' ∈ S) (p2 : ∀ f ∈ 𝓕, f.totalDegree ≤ R) (dyadic_theta_dependence_of_components : 𝓕.card ≤ R) :
     (vanishingIdeal F S).minimalPrimes.ncard ≤ A 4 R ∧ ∀ q ∈ insert (vanishingIdeal F S) (vanishingIdeal F S).minimalPrimes, q = Lower q (A 4 R) ∧
       (equivalenceExtension (ImportedFramework.equalityComparison F) → boundedFiberWitnesses (ImportedFramework.equalityComparison F) → coeffBound2 F R (fun t : Unit × (σ → F) => t.2 ∈ S) →

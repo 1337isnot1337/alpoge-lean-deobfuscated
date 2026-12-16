@@ -108,7 +108,7 @@ theorem arithmetic_action_preserves_curve (hW : boundedFiberWitnesses) (hI : Fin
   obtain ⟨V, v1, v2, v3, hVLiftCondition⟩ := hPolynomialLift _ _ mk
   have hPiAdd : ∀ ν μ, π (ν + μ) = π ν * π μ := fun ν μ => cocharUnit_add ν μ _
   rw [hPiAdd] at mk hVLiftCondition
-  obtain ⟨α, α', β, β', G, G', hBoundedPredsDefinable, hExistsScalarsFormula, hDeltaLe, hFourCoordinateTensor, hJacobianDefinable, hBoundedEquivDefinable, hMulBound, hDiscrBound, hProductBound⟩ := normalize_with_positions hι hσ hp (fun i => e.H.wt i ⬝ᵥ e.μ = 1)
+  obtain ⟨α, α', β, β', G, G', hBoundedPredsDefinable, hExistsScalarsFormula, hDeltaLe, hFourCoordinateTensor, hJacobianDefinable, hBoundedEquivDefinable, hMulBound, hDiscrBound, hProductBound⟩ := exists_powerSeries_conjugacy_with_degree_bounds hι hσ hp (fun i => e.H.wt i ⬝ᵥ e.μ = 1)
     (u := fun i => (p : e.W) ^ (1 - e.H.wt i ⬝ᵥ e.μ).toNat) (fun i (t : _ = _) => by simp [t])
     (fun i (t : ¬ _ = _) => mt (isUnit_pow_iff (by have := abs_le.1 (abs_weight_dotProduct_le_one e.toTaggedSlotIndex i); omega)).1 hp) (tensorMap_eq_p_smul_inv e) (frobenius_comp_poly_to_series r.scale2.1.2.2.1 r.scale2.1.2.2.2)
     (isLatticeAutomorphism e.H Λ) 𝒦 (diagonalUnits e.K e.s.N) ℒ (fun x a => (hKLift x a).imp fun _ a => a.2)

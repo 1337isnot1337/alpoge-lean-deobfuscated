@@ -13,7 +13,7 @@ open MvPolynomial BoundContext ArithmeticBackground SupplementaryConditions.Trac
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
 noncomputable section
 
-theorem normalize_with_positions (hV : derivationHeightEstimate) (ratio_mem_adjoin : CurveParamFacts) {m : ℕ → ℕ} {ι : ℕ → Fin 3 → ArithmeticCompatibleForms Qbar 1} {q : ℕ → ArithmeticCompatibleForms Qbar 2}
+theorem core_of_pairConsistencyIndicator_of_tendsto (hV : derivationHeightEstimate) (ratio_mem_adjoin : CurveParamFacts) {m : ℕ → ℕ} {ι : ℕ → Fin 3 → ArithmeticCompatibleForms Qbar 1} {q : ℕ → ArithmeticCompatibleForms Qbar 2}
     (hp : ∀ n, pairConsistencyIndicator (m n) (ι n) (q n)) (hm : Tendsto m hyperfilterNat atTop) : Core m ι := by
   intro B _ f hf
   classical

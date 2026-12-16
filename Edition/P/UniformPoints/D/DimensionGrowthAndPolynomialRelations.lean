@@ -104,7 +104,7 @@ theorem pow_mem_graded_submodule (h : a ∈ inWidth D m) (n : ℕ) : a ^ n ∈ i
 theorem interleave (h : a ∈ inWidth D m) (h' : a * b ∈ inWidth D m) {e E : ℕ} (l : e ≤ E) : a ^ E * b ^ e ∈ inWidth D (E * m) := by
   have := mul_mem_graded_submodule (pow_mem_graded_submodule h (E - e)) (pow_mem_graded_submodule h' e)
   rwa [mul_pow, ← mul_assoc, ← _root_.pow_add, ← add_mul, Nat.sub_add_cancel l] at this
-theorem normalize_with_positions (fg : ∀ m, (inWidth D m).FG) {s l j : ℕ} (hs : card σ ≤ s) (hFinrankLe10 : ∀ b > 0, finrank k (inWidth D (l * b)) ≤ (s * b) ^ card σ) {c t t' : K} {y : σ → K} (c0 : c ≠ 0) (hc : c ∈ inWidth D l)
+theorem exists_poly_valuation_mul_div_le (fg : ∀ m, (inWidth D m).FG) {s l j : ℕ} (hs : card σ ≤ s) (hFinrankLe10 : ∀ b > 0, finrank k (inWidth D (l * b)) ≤ (s * b) ^ card σ) {c t t' : K} {y : σ → K} (c0 : c ≠ 0) (hc : c ∈ inWidth D l)
     (hy : ∀ i, c * y i ∈ inWidth D l) (hPos57 : 0 < j) (mt : t ∈ inWidth D (l * j)) (mt' : t' ∈ inWidth D (l * j)) : ∃ p ≠ (0 : MvPolynomial σ k), p.totalDegree ≤ s * (s * (s + 1)) ^ s * j ∧
       ∀ O, Over k O → O.valuation (aeval y p * (t / t')) ≤ ht y O ^ (s * (s * (s + 1)) ^ s * j) := by
   by_cases t0 : t' = 0

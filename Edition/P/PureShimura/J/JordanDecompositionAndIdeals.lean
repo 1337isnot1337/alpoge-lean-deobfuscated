@@ -154,7 +154,7 @@ theorem eq_zero_of_killing_orth_centralizer (m : s ∈ adjoinCentralizer L I a) 
 variable [IsAlgClosed K] (le : subalg ≤ I) (haMem14 : a ∈ subalg)
   (hMaxSpectrum : ∀ b ∈ subalg, (spectrum K (ad L K b)).ncard ≤ (spectrum K (ad L K a)).ncard)
 include le haMem14 hMaxSpectrum
-theorem normalize_with_positions (m : b ∈ subalg) (e : ad L K a *ᵥ b = 0) : ∃ s ∈ adjoinCentralizer L I a, IsNilpotent (ad L K (b - s)) := by
+theorem exists_mem_adjoinCentralizer_isNilpotent_ad_sub (m : b ∈ subalg) (e : ad L K a *ᵥ b = 0) : ∃ s ∈ adjoinCentralizer L I a, IsNilpotent (ad L K (b - s)) := by
   obtain ⟨s, s1, s2, mulVec_eq_zero_of_det_ne_zero⟩ := exists_jordan_semisimple_part hIndexJ b
   refine ⟨s, ⟨mem_of_ad_mem_adjoin hIndexJ i (le m) s1, ?_⟩, mulVec_eq_zero_of_det_ne_zero⟩
   have hSemisimple := ad_eq_zero_of_mem_adjoin hIndexJ s1 (ad_swap_eq_zero e)
@@ -199,7 +199,7 @@ theorem exists_semisimple_component (st : ∀ y ∈ subalg, ad L K a *ᵥ y ∈ 
   have c1 : ∀ b ∈ subalg ⊔ adjoinCentralizer L I a, ad L K a *ᵥ b = 0 → ∃ s ∈ adjoinCentralizer L I a, (b - s ∈ subalg ⊔ adjoinCentralizer L I a ∧ ad L K a *ᵥ (b - s) = 0) ∧
       IsNilpotent (ad L K (b - s)) := fun b m e => by
     obtain ⟨u, f, t, g, rfl⟩ := Submodule.mem_sup.1 m
-    obtain ⟨s, s1, s2⟩ := normalize_with_positions hIndexJ i d le haMem14 hMaxSpectrum f (by rwa [mulVec_add, ta t g, add_zero] at e)
+    obtain ⟨s, s1, s2⟩ := exists_mem_adjoinCentralizer_isNilpotent_ad_sub hIndexJ i d le haMem14 hMaxSpectrum f (by rwa [mulVec_add, ta t g, add_zero] at e)
     exact ⟨s + t, add_mem s1 g, ⟨sub_mem m (Submodule.mem_sup_right (add_mem s1 g)), by rw [mulVec_sub, e, ta _ (add_mem s1 g),
       sub_self]⟩, by rwa [add_sub_add_right_eq_sub]⟩
   have c2 : ∀ x, ad L K a *ᵥ x = 0 → IsNilpotent (ad L K x) → ∀ t ∈ adjoinCentralizer L I a, killingForm2 L t x = 0 := fun x e k t m =>

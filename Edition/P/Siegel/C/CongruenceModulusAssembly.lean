@@ -608,7 +608,7 @@ theorem smallCore_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramD
     SmallCoreStatement := fun g R₀ hR hg₀ => by
   obtain ⟨c, b₁, defectIdeal⟩ := defectIdeal g R₀ hR hg₀
   refine ⟨c, GrowthBounds.up b₁, fun G _ ρ 𝒯 𝔥 hPrime N F s hs τ hτ ha ⟨x, x1, hXAux, hXBound⟩ ha' hd hn => ?_⟩
-  obtain ⟨𝔫, mem, hNormalizerBound⟩ := normalize_with_positions l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif map_arithmeticAction2 F 𝔥.normalizer hs (lie_image_span_mono 𝔥.le_normalizer ha.1.2.2)
+  obtain ⟨𝔫, mem, hNormalizerBound⟩ := exists_conj_invariant_lie_torsionMatrixCompatibility l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif map_arithmeticAction2 F 𝔥.normalizer hs (lie_image_span_mono 𝔥.le_normalizer ha.1.2.2)
   obtain ⟨𝔨, hKLeN, hKProperties, hLower, hFirstTerm⟩ := (minLie g 𝔫 _).1 (hNormalizerBound s hs)
   have pf := ((minLie g 𝔨 _).2 hKProperties).2.1
   have hIndexJ := ((l1 g).1 _ hn.1).1

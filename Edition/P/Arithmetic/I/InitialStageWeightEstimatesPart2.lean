@@ -80,7 +80,7 @@ private theorem normalized_weight_eq_div {q r : ℕ} {h o A J : ℝ} (w : Constr
   have e1 : normalizedConstraintWeight q r h o A J w Constraint.denominatorVar = (h + o) / J := by simp [normalizedConstraintWeight]
   have e2 : normalizedConstraintWeight q r h o A J w Constraint.numeratorVar = (h + o) / J := by simp [normalizedConstraintWeight]
   have hExpEqPow2 : normalizedConstraintWeight q r h o A J w Constraint.beta = (q * h - A + o) / (r * J) := by simp [normalizedConstraintWeight]
-  have hPenaltyBound : normalizedConstraintWeight q r h o A J w Constraint.normalize_with_positions = (A + o) / J := by simp [normalizedConstraintWeight]
+  have hPenaltyBound : normalizedConstraintWeight q r h o A J w Constraint.coreVar = (A + o) / J := by simp [normalizedConstraintWeight]
   have hb : ((r : ℝ) * ((q * h - A + o) / (r * J)) + (A + o) / J) / q ≤ (h + o) / J := by
     rw [show (r : ℝ) * ((q * h - A + o) / (r * J)) + (A + o) / J = (q * h + 2 * o) / J by
       field_simp; ring]

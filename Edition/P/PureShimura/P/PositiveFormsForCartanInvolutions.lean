@@ -168,7 +168,7 @@ theorem eq_zero_of_annihilated (h : y ∈ periodPoints2 L) {A G : SquareMatrix m
   rw [encoding_of_combined_input h] at t'
   rw [transpose_mul, transpose_zero] at t
   linear_combination (norm := noncomm_ring) G * (c.E 0)ᵀ * t' - G * t * Q - G * t'' * r x - i * c.E 0 * r x - z x
-theorem normalize_with_positions (w : BinaryPolynomial2.WeylCompleteReducibility) (h : y ∈ periodPoints2 L) (hRepInjective : Function.Injective r) (channelSide : ∀ x z, r (ad L ℝ x *ᵥ z) = r x * r z - r z * r x)
+theorem posDef_of_posDef_on_idempotent_fixed (w : BinaryPolynomial2.WeylCompleteReducibility) (h : y ∈ periodPoints2 L) (hRepInjective : Function.Injective r) (channelSide : ∀ x z, r (ad L ℝ x *ᵥ z) = r x * r z - r z * r x)
     {A S : SquareMatrix m ℝ} {ω : SquareMatrix n ℝ} (ar : ∀ x, A * r x = r x * A) (hOmegaSquare : ∀ x, r (ω *ᵥ x) = A * A * r x) (hOmegaComm : ω * twistMatrix L y = twistMatrix L y * ω)
     (ae : A * E = E * A) (hIdem4 : E * E = E) (k : ∀ P, P * A = A * P → (∀ x, P * r x = r x * P) → P * E = E * P ∧
       (E * P = 0 → P = 0) ∧ ((∀ x, r x * P = 0) → P = 0)) (a0 : ∀ v, A *ᵥ v = 0 → v = 0) (s1 : Sᵀ = S)
@@ -301,7 +301,7 @@ theorem scaled_adjoint_product_nonneg (w : BinaryPolynomial2.WeylCompleteReducib
   obtain ⟨k1_2, k2, -⟩ := key (C * C + 1) (by linear_combination (norm := noncomm_ring) -(C * hExpCommuteA) - hExpCommuteA * C) fun x => by
     rw [add_mul, mul_add, mul_assoc, hCIntertwines, ← mul_assoc, hCIntertwines, encoding_of_combined_input h, mul_assoc, mul_one, one_mul]
   have hCRelation := k2 (k1_2.symm.trans (by linear_combination (norm := noncomm_ring) C * hCEqJOnE - C * hJE + hCEqJOnE * j + j * hJE + t1))
-  refine normalize_with_positions w h hRepInjective channelSide (ω := realMatrix ω) ar (ex (r ∘ₗ (realMatrix ω).mulVecLin) (LinearMap.mulLeft ℝ _ ∘ₗ r) fun k =>
+  refine posDef_of_posDef_on_idempotent_fixed w h hRepInjective channelSide (ω := realMatrix ω) ar (ex (r ∘ₗ (realMatrix ω).mulVecLin) (LinearMap.mulLeft ℝ _ ∘ₗ r) fun k =>
     show r (realMatrix ω *ᵥ _) = F a * F a * r _ from ?_) ?_ ae (by rw [← map_mul, hInvCond]) key (fun v g => ?_) ?_ (fun x => ?_) ?_ fun v g d => ?_
   · rw [r1, ← map_mul, ← map_mul, ← hCoeffLe, mulVec_single_one, hr]
     ext; simp [F, realSquareMatrix, realMatrix, Matrix.sum_apply]

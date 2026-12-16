@@ -174,7 +174,7 @@ private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamil
     ((Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right hΓ _) _) _).trans S.last)
     (key.trans (by linarith [Nat.mul_le_mul_right I hWeightedBLeAN])) (by linarith [Nat.zero_le (c * B)])
 
-theorem normalize_with_positions (hR : PermutationContractionExistence) (C : ℕ) : ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G]
+theorem exists_core_of_permutationContraction (hR : PermutationContractionExistence) (C : ℕ) : ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G]
     (fl : G → Equiv.Perm (BinaryVector k)) (β ld : ℕ),
     0 < card G → card G ^ n ≤ 2 ^ k → 0 < β → (ld + 1) * card G ≤ C * β →
     ∃ a e, 1 ≤ a ∧ 1 ≤ e ∧ Core a e fl β ld := by

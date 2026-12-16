@@ -32,7 +32,7 @@ theorem nonabelian_weight_set_killing : quotient_mul_inclusion := fun 𝔤 _ _ _
       omega
     obtain ⟨k, rfl⟩ := W.ex v1
     exact ⟨k, fun z => by simpa [z] using pairing2.norm_eq_two_of_isRoot v1, v2⟩
-  have core := fun {N} (pairing2 : CartanDualPairing b.A N) i j q => firstRadius.normalize_with_positions (R := R) red.1 (fun z a c => red.2.1 z a fun y k => by
+  have core := fun {N} (pairing2 : CartanDualPairing b.A N) i j q => firstRadius.hasSemisimpleEigenWitness_of_bounded_orthogonal (R := R) red.1 (fun z a c => red.2.1 z a fun y k => by
     rw [← lie_skew, c y k, neg_zero]) (fun I _ s => (IsSimple.eq_bot_or_eq_top (⟨I, fun {x z} a => s x trivial z a⟩ : LieIdeal ℂ 𝔤)).imp
       (congrArg LieSubmodule.toSubmodule) fun z _ _ => z.ge trivial) ne ⟨hBranchMem μ m, (hRootMem μ).2 m.1, m0⟩ (key pairing2 i j q).choose_spec
   have nm : ∀ {N}, CartanDualPairing b.A N → IsPositiveCartanRootData b.A (LocalChartData3 b.A) := fun pairing2 => ⟨hB.two, pairing2.pos, ⟨pairing2.norm_eq_two_of_isRoot, pairing2.isRoot_of_norm_eq_two⟩⟩

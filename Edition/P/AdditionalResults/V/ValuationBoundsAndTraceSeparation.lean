@@ -166,7 +166,7 @@ theorem exists_approx_unit_of_independent {ι : Type} [Fintype ι] [CharZero L] 
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ ⟨i, n⟩)]
   exact valuation_mul_lt_one10 _ (hCubeAux ⟨i, n⟩) (prod_mem fun j _ => one_le_y j i)
 
-theorem normalize_with_positions [CharZero L] (q : ∀ c : ℚ, (c : L) ∈ O) {π : K} (u : UniformResiduesBelowDepth (O.comap (algebraMap K L)) π) {G : Submodule ℚ L}
+theorem exists_trace_separating_submodule [CharZero L] (q : ∀ c : ℚ, (c : L) ∈ O) {π : K} (u : UniformResiduesBelowDepth (O.comap (algebraMap K L)) π) {G : Submodule ℚ L}
     {H : ℕ → Submodule ℚ L} (I : Finset ℕ) (fg : G.FG) (hFinite42 : ∀ r, (H r).FG) {s : ℕ} (s0 : 0 < s) {J g w : L} (w0 : w ≠ 0)
     (hy : (∀ g ∈ G, O.valuation g < O.valuation w) ∨ ((∀ g ∈ G, O.valuation g ≤ O.valuation w) ∧ ∀ r ∈ I, ∀ η ∈ H r,
       O.valuation (η * J * algebraMap K L π) ^ s < O.valuation w ^ r)) (hValLe19 : O.valuation w ≤ O.valuation (g * J * algebraMap K L π) ^ s) :

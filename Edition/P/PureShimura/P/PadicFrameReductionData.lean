@@ -310,7 +310,7 @@ theorem reduce2 (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionM
       exact le_of_eq_of_le (by ring) this
     linarith [sq (e' a b)]
 
-theorem normalize_with_positions (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionMatrix ℝ Q).PosDef) (T : Vec2 n ℤ) {s s' : SquareMatrix n ℚ_[l]} (i : s' * s = 1) (a : harm L s)
+theorem exists_rational_aut_approx_padic_pow (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionMatrix ℝ Q).PosDef) (T : Vec2 n ℤ) {s s' : SquareMatrix n ℚ_[l]} (i : s' * s = 1) (a : harm L s)
     (t : (s *ᵥ fun i => (T i : ℚ_[l])) = fun i => (T i : ℚ_[l])) (q : sᵀ * domainActionMatrix ℚ_[l] Q * s = domainActionMatrix ℚ_[l] Q) {ε : ℝ} (h : 0 < ε) :
     ∃ (τ τ' : SquareMatrix n ℚ) (k j : ℕ) (w : SquareMatrix n ℚ_[l]), 0 < j ∧ τ * τ' = 1 ∧ Support2 (integersAwayFrom l) τ ∧ Support2 (integersAwayFrom l) τ' ∧ harm L τ ∧
       ((τ *ᵥ fun i => (T i : ℚ)) = fun i => (T i : ℚ)) ∧ ‖w - 1‖ < ε ∧ w = s' ^ (k + j) * criterion_of_coordinate_denominators ℚ_[l] τ * s ^ k := by

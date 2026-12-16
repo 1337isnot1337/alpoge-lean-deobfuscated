@@ -192,7 +192,7 @@ theorem constant_bound_implies {S : Scheme2} (pl : CoordinateDenominatorBound) (
   have ch : ∀ a : ℂ, a ∈ spectrum ℂ (A.map (algebraMap ℚ ℂ)) ↔ Polynomial.aeval a A.charpoly = 0 := fun a => by
     rw [mem_spectrum_iff_isRoot_charpoly, charpoly_map, Polynomial.IsRoot, Polynomial.eval_map_algebraMap]
   refine is_galois_of_algebraic_alg_closed v s P hs (fun z => nd (z.mul_left _)) (t := fun x : Fin D.n × Fin D.n × Fin D.n => e x.1 x.2.1 x.2.2)
-    (fun x => e2 _ _ _) A.charpoly_monic.ne_zero (fun φ f1 f2 a ha => normalize_with_positions k1_2 e1 t1 t2
+    (fun x => e2 _ _ _) A.charpoly_monic.ne_zero (fun φ f1 f2 a ha => map_eq_self_of_mem_spectrum k1_2 e1 t1 t2
       (fun s m => hT2 s (Submodule.mem_sup_left m)) (guardedPhi ρ' ℂ) (fun x p z q => x1 x (sl p) z (sl q)) (rep_ext_ring_equiv ρ') φ
       (fun x m => ⟨diagonal_equalizer_stable f1 m, diagonal_equalizer_stable (fun x => φ.symm_apply_eq.2 (f1 x).symm) m⟩) (fun χ => Matrix.ext fun i j => f2 (χ, i, j))
       (A := (Algebra.ofId ℚ ℂ).mapMatrix A) ?_ (fun x p => ?_) (Matrix.ext fun i j => map_ratCast φ.symm _) ((ch a).2 ha))

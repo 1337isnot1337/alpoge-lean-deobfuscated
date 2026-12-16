@@ -60,7 +60,7 @@ theorem sq_relation (b : G) (n : ℕ) : c (n • b) = (c b / c 0) ^ n ^ 2 * c 0 
     refine mul_right_cancel₀ (mul_ne_zero (pow_ne_zero (n ^ 2) hRNe7) (pow_ne_zero 3 z)) ?_
     linear_combination e
 
-theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r₁ : ∀ a a' b, ρ (a + a') b = ρ a b * ρ a' b)
+theorem apply_four_mul_nsmul_eq_apply_zero_and_pairing_eq_one {ρ : G → G → ℂ} {L : AddSubgroup G} (r₁ : ∀ a a' b, ρ (a + a') b = ρ a b * ρ a' b)
     (r₂ : ∀ a b, ρ a b * ρ b a = 1) (r₃ : ∀ a, ρ a a = 1)
     (remaining_condition : ∀ a, ∀ l ∈ L, c (a + l) = ρ a l * c a) {n : ℕ} {a b : G} (ha : (n * (4 * n)) • a ∈ L)
     (hb : (n * (4 * n)) • b ∈ L) : c ((4 * n) • a) = c 0 ∧ ρ ((4 * n) • a) ((4 * n) • b) = 1 := by

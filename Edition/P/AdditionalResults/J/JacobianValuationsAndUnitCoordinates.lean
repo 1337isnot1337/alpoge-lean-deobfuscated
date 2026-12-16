@@ -116,7 +116,7 @@ theorem tagged_index_div_of_log (left_supplement_of_base : AnalyticFrameCoordina
     _ = _ := by rw [mul_pow, ← mul_assoc, ← pow_succ']
 
 omit [Fintype ι] [Fintype α] in
-theorem normalize_with_positions {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {ν : Valuation K Γ} {M : Γ} {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V)
+theorem exists_valuation_pow_mul_lt_of_log_jacobian_bound {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {ν : Valuation K Γ} {M : Γ} {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V)
     (e : V.valuation.IsEquiv ν) (h : ∀ w : Fin n → K, ∃ t, ν (map_log_jacobian_det D w) = M * t ∧ t ≤ ν (∏ j, w j) ∧ ((∀ j, w j ∈ V) → t < 1))
     (hL : Log2 D J x m a g) (hj : j ∈ J) (xj : x j ≠ 0) (hStepAux5 : g ≠ 0) (m0 : 0 < m) (hAPos10 : 0 < A) :
     ∃ l i, ν (g ^ A * x j) < M ^ (m * A) * ν (a l ^ A * x i) := by

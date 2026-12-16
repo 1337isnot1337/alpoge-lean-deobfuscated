@@ -71,7 +71,7 @@ theorem domainActionMatrix (c : ∀ x ∈ Z, ad L ℂ a *ᵥ x = 0 ∧ ∀ y ∈
     obtain ⟨w, ω, w0, hWidthBound, rfl, periodVector3⟩ := t μ ν v o p q
     obtain ⟨w', ω', hWSpec, hOmegaSpec, rfl, hEigenvectorAux⟩ := t μ ν' v' o' p' q'
     refine h w w' ω ω' w0 hWSpec periodVector3 hEigenvectorAux fun x r => ?_
-    obtain ⟨s, ⟨-, s1⟩, s2⟩ := normalize_with_positions hIndexJ (I := ⊤) (fun _ _ _ => trivial) d le_top haMem14 hMaxSpectrum r.2 (c x r.1).1
+    obtain ⟨s, ⟨-, s1⟩, s2⟩ := exists_mem_adjoinCentralizer_isNilpotent_ad_sub hIndexJ (I := ⊤) (fun _ _ _ => trivial) d le_top haMem14 hMaxSpectrum r.2 (c x r.1).1
     obtain ⟨ψ, f⟩ := exists_eigenfunction_of_mem_adjoin (show ad L ℂ s ∈ adjoin ℂ {ad L ℂ a} from s1)
     have e : ∀ w (ν : ℂ), w ≠ 0 → ad L ℂ a *ᵥ w = μ • w → ad L ℂ x *ᵥ w = ν • w → ν = ψ μ := fun w ν o p q => by
       have : ad L ℂ (x - s) *ᵥ w = (ν - ψ μ) • w := by rw [ad_sub, sub_mulVec, q, f μ w p, sub_smul]

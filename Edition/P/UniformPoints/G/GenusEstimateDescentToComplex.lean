@@ -19,7 +19,7 @@ omit [CharZero F] [IsAlgClosed F] in
 theorem mapped_kappa_mem (W : IntermediateField F L) (i : Fin C) : (algebraMap k L ∘ algebraMap F k ∘ coeffs17) i ∈ W := by
   have := W.algebraMap_mem (coeffs17 i)
   rwa [IsScalarTower.algebraMap_apply F k L] at this
-theorem normalize_with_positions (up : UniformPoints2.DimensionUltraproduct) [Algebra F K] [IsScalarTower F k K] {K₀ : Type} [Field K₀] [Algebra F K₀] (iK : K₀ →ₐ[F] K) (j₀ : K₀ →ₐ[F] L₀) (hj : ∀ a, iL (j₀ a) = j (iK a))
+theorem exists_descent_along_embeddings (up : UniformPoints2.DimensionUltraproduct) [Algebra F K] [IsScalarTower F k K] {K₀ : Type} [Field K₀] [Algebra F K₀] (iK : K₀ →ₐ[F] K) (j₀ : K₀ →ₐ[F] L₀) (hj : ∀ a, iL (j₀ a) = j (iK a))
     {generators10 : Fin s ⊕ Fin r → K₀} (hAdjoinTop29 : adjoin F (range generators10) = ⊤) (hSpec69 : hRankMul m (algebraMap F k ∘ coeffs17) (iL ∘ points7) j (iK ∘ generators10) f) : ∃ f₀, hRankMul m coeffs17 points7 j₀ generators10 f₀ := by
   obtain ⟨top, tb, ind, hy, hBasis⟩ := hSpec69
   choose f₀ hfLift2 using fun o => mem_of_bounded_rational_expression (hy.2.2.2.2 o) ((j.restrictScalars F).comp iK).fieldRange (Sum.rec (mapped_kappa_mem _) fun i => ⟨generators10 i, rfl⟩)
@@ -48,7 +48,7 @@ theorem down2 (up : UniformPoints2.DimensionUltraproduct) {η : Fin s ⊕ Fin r 
     rfl
   obtain ⟨iK, hj⟩ := exists_lift_of_generators_mem_field_range (iL.comp W.val) (j.restrictScalars F) hAdjoinTop29 fun o => ⟨η o, (e o).symm⟩
   obtain rfl : η = iK ∘ generators10 := funext fun o => j.injective ((e o).symm.trans (hj (generators10 o)).symm)
-  obtain ⟨f₀, d⟩ := normalize_with_positions (j := j) iL up iK W.val (fun a => (hj a).symm) hAdjoinTop29 hSpec69
+  obtain ⟨f₀, d⟩ := exists_descent_along_embeddings (j := j) iL up iK W.val (fun a => (hj a).symm) hAdjoinTop29 hSpec69
   refine ⟨W, generators10, f₀, d, e, fun a l => ⟨iK ⟨a, l⟩, hj ⟨a, l⟩⟩, fun P => ?_⟩
   change aeval generators10 P = 0 ↔ aeval (iK ∘ generators10) (map (algebraMap F k) P) = 0
   rw [aeval_map_comp_embedding, _root_.map_eq_zero iK]

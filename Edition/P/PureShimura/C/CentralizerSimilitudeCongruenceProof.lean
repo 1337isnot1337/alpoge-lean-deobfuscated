@@ -13,7 +13,7 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius N
 open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators)
 variable {n N : ℕ} {L : LieLattice2 n} {A : Type} [CommRing A]
 
-theorem normalize_with_positions {G : Set (SquareMatrix n A)} {c t : A} {u u' Δ Δ' π : SquareMatrix n A} (hc : ∀ W, (∀ g ∈ G, Commute W g) → ∀ x, Commute W (c • ad L A x))
+theorem killing_det_smul_sub_mul_eq_zero {G : Set (SquareMatrix n A)} {c t : A} {u u' Δ Δ' π : SquareMatrix n A} (hc : ∀ W, (∀ g ∈ G, Commute W g) → ∀ x, Commute W (c • ad L A x))
     (i : u * u' = 1) (a : harm L u) (j : Δ * Δ' = t ^ 2 • 1) (j' : Δ' * Δ = t ^ 2 • 1) (b : ∀ x, t • (Δ' * ad L A x) = ad L A (Δ' *ᵥ x) * Δ')
     (p1 : ∀ v, Commute π (ad L A v)) (p2 : Commute π u) (hStep16 : Commute π Δ')
     (h : ∀ g ∈ G, Commute π g ∧ ∃ d d', d * π = g * π ∧ d' * Δ = Δ * d ∧ u * d * π = d' * u * π) :
@@ -133,7 +133,7 @@ theorem centralizer_congr_of_span (main_statement_of_theta_inputs : AdjointBasis
       fun {Δ Δ' _ _} a b c => by
         rw [← map_mul, show Δ * Δ' = (p ^ i) ^ 2 • 1 from intMatrixToRat_injective (by rw [map_mul, a, b, smul_mul_smul_comm, c, map_nsmul, map_one, sq]),
           map_nsmul, map_one, ← Nat.cast_pow, Nat.cast_smul_eq_nsmul]
-    have := normalize_with_positions (hc A) (reduced_unit_automorph_and_inv w hPos13 z).2 (reduced_unit_automorph_and_inv w hPos13 z).1 (j d1 d2 b') (j d2 d1 b) (right_independent_of_basis_change fun x => congrArg _ (intMatrixToRat_injective (by
+    have := killing_det_smul_sub_mul_eq_zero (hc A) (reduced_unit_automorph_and_inv w hPos13 z).2 (reduced_unit_automorph_and_inv w hPos13 z).1 (j d1 d2 b') (j d2 d1 b) (right_independent_of_basis_change fun x => congrArg _ (intMatrixToRat_injective (by
       rw [map_nsmul, map_mul, map_mul, RingHom.mapMatrix_apply _ (ad _ _ _), RingHom.mapMatrix_apply _ (ad _ _ _), ← scaleFilter, ← scaleFilter, ← modularAction,
         ← RingHom.mapMatrix_apply, d2, smul_mul_assoc, hβ.1, smul_mulVec, ad_eq_ad_linear (_ • _), map_nsmul, smul_mul_smul_comm, smul_smul]; rfl)))
       p1 p2 hStep16 (by

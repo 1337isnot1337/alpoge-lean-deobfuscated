@@ -201,7 +201,7 @@ theorem gen {K R : Type} [Field K] [CharZero K] [Field R] [Algebra K R] {n : ℕ
   refine ⟨s, hs, s0, Fin.cons θ.1 y, fun i => Fin.cases θ.2 (fun i => hTSubset (ε i).2) i, hy.1, ?_⟩
   rw [Fin.range_cons, ← union_singleton, ← adjoin_adjoin_left, top, restrictScalars_top]
 
-theorem normalize_with_positions {K F R L : Type} [Field K] [Field F] [Field R] [Field L] [Algebra K F] [Algebra K R] [Algebra F L] [Algebra K L] [IsScalarTower K F L]
+theorem exists_isHomogeneous_aeval_ne_zero_vanishing_on_zeros {K F R L : Type} [Field K] [Field F] [Field R] [Field L] [Algebra K F] [Algebra K R] [Algebra F L] [Algebra K L] [IsScalarTower K F L]
     [IsAlgClosed F] (j : R →ₐ[K] L) (toTensor2 : ∀ (ι : Type) (ψ : ι → R), LinearIndependent K ψ → LinearIndependent F (j ∘ ψ))
     (S : ℕ → Set R) (h1 : 1 ∈ S 0) (hm : ∀ a b g g', g ∈ S a → g' ∈ S b → g * g' ∈ S (a + b)) {n m v r B : ℕ} (m0 : 0 < m) (ψ : Fin r → R)
     (hψ : (Submodule.span K (range ψ) : Set R) = S m) {s : R} (hs : s ∈ Submodule.span K (range ψ)) (s0 : s ≠ 0) (w : Fin (n + 1) → R)

@@ -102,7 +102,7 @@ theorem pderiv_mul_eq_aeval_of_integral (i : AlgebraicIndependent k y) [FiniteDi
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' K hIt, Polynomial.derivative_map, Polynomial.aeval_map_algebraMap] at s ⊢
   rw [Polynomial.derivative_mul, map_add, map_mul, map_mul, map_mul, minpoly.aeval, zero_mul, add_zero, mul_mul_mul_comm,
     mul_inv_cancel₀ s, one_mul]
-theorem normalize_with_positions [Fintype ι] {x : ι → L} (htPos2 : ∀ b : L, ∃ G H : MvPolynomial ι k, aeval x H ≠ 0 ∧ b = aeval x G / aeval x H) (e : τ → ι)
+theorem exists_common_denom_deg_le_for_valuation_le [Fintype ι] {x : ι → L} (htPos2 : ∀ b : L, ∃ G H : MvPolynomial ι k, aeval x H ≠ 0 ∧ b = aeval x G / aeval x H) (e : τ → ι)
     (i : AlgebraicIndependent k (x ∘ e)) (al : ∀ j, IsAlgebraic (Algebra.adjoin k (Set.range (x ∘ e))) (x j)) {r : MvPolynomial τ k}
     (hEvalNe37 : aeval (x ∘ e) r ≠ 0) (hr : ∀ O : ValuationSubring L, (∀ c, algebraMap k L c ∈ O) → (∀ j, x (e j) ∈ O) →
       ∀ j, aeval (x ∘ e) r * x j ∈ O) {d N : ℕ} (hDegLe55 : r.totalDegree + 1 ≤ d)

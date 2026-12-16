@@ -102,7 +102,7 @@ theorem no_maximal_derivative_valuation {K : Type} [Field K] (O : ValuationSubri
   have p0 : 0 < O.valuation π := zero_lt_iff.2 ((map_ne_zero _).2 fun q => hπ.ne_zero (Subtype.ext q))
   rw [← div_le_iff₀ t0, ← map_div₀, e', map_mul, map_pow, O.valuation_unit, one_mul] at q
   exact q.not_gt (pow_lt_pow_right_of_lt_one₀ p0 ((O.valuation_lt_one_iff π).1 hπ.not_isUnit) n.lt_succ_self)
-theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
+theorem unbounded_derivation_det_or_exists_transcendenceBasis_uniformizer {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
     (tb : IsTranscendenceBasis k z) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (O : ValuationSubring K) [IsDiscreteValuationRing O] (hAlgebraMem : ∀ c, algebraMap k K c ∈ O) :
     (∀ a, ∃ u : σ → K, (∀ i, u i ∈ O) ∧ O.valuation a ≤ O.valuation (Matrix.of fun a j => D a (u j)).det) ∨ ∃ (u : σ → K) (i : σ),
       (IsTranscendenceBasis k u ∧ O.valuation (u i) < 1 ∧ ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (MvPolynomial.aeval u P) = 1) ∧

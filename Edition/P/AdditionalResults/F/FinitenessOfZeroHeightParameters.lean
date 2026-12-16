@@ -7,7 +7,7 @@ import P.Heights.P.ProjectiveClosureAndHeightDescent
 set_option autoImplicit false
 
 open Module in
-theorem CanonicalHeights2.P.ThreeTerm.normalize_with_positions (he : CanonicalHeights2.HeightNormalization) (hk : CanonicalHeights2.ProjectiveHeightLaws) (mod : CanonicalHeights2.DefiningMatrixHeightBound) (height_comparison_of_addition_law : CanonicalHeights2.CanonicalHeightComparison) :
+theorem CanonicalHeights2.P.ThreeTerm.finite_corresponds_and_canonicalHeight_eq_zero (he : CanonicalHeights2.HeightNormalization) (hk : CanonicalHeights2.ProjectiveHeightLaws) (mod : CanonicalHeights2.DefiningMatrixHeightBound) (height_comparison_of_addition_law : CanonicalHeights2.CanonicalHeightComparison) :
     ForAllProjectiveHeightData fun k _ _ x _ => {a | Corresponds k (x a) ∧ canonicalHeight3 (ht ∘ x) a = 0}.Finite := by
   intro ι T D _ _ _ k R β x ξ τ M
   obtain ⟨L, G, eq, -, -⟩ := mod ι T D k R β x ξ τ M

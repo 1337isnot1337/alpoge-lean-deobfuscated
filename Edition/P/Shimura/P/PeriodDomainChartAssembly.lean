@@ -65,7 +65,7 @@ theorem convex_frame_parametrization : convexFrameParametrization := fun n D μ�
   have c₀ := ad_mul_ad_mul_ad_eq_ad_of_mem_periods h₀
   obtain ⟨g, g', y₀, hy, a, b, e₀, hExpansion17⟩ := exists_translated_period_parametrization h₀
   have b' := mul_eq_one_comm.1 b
-  obtain ⟨O, Ψ, hOneLeI, hThreeLe, hOneLeCo, hKMulCo, hCubicLe⟩ := normalize_with_positions n D y₀ hy
+  obtain ⟨O, Ψ, hOneLeI, hThreeLe, hOneLeCo, hKMulCo, hCubicLe⟩ := exists_convex_analytic_chart_of_hodge_generator n D y₀ hy
   have p1 : ad D.L ℂ μ₀ * negProj (ad D.L ℂ μ₀) = -negProj (ad D.L ℂ μ₀) := by rw [negProj, mul_smul_comm, mul_sub, ← mul_assoc, c₀, ← smul_neg, neg_sub]
   have p2 : negProj (ad D.L ℂ μ₀) * ad D.L ℂ μ₀ = -negProj (ad D.L ℂ μ₀) := by rw [negProj, smul_mul_assoc, sub_mul, c₀, ← smul_neg, neg_sub]
   have hProjFix : ∀ v, ad D.L ℂ μ₀ *ᵥ v = -v → negProj (ad D.L ℂ μ₀) *ᵥ v = v := fun v e => by

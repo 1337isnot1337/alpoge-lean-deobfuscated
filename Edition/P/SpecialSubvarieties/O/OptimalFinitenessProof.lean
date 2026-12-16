@@ -47,7 +47,7 @@ theorem complementDigitSum_mono {P κ : Type} [Fintype κ] {V : Set P} {Θ : P �
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable (a : OptimalSubvarietyInputs) (adjugateTracePairing : complexEquivalenceExtension) (defectIdeal : LatticeIndexBound) (algebraic_height_properties : algebraicHeightProperties) (kerFixedField : boundedPrimitiveElementStatement)
 include a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField
-theorem normalize_with_positions {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hIdem4 : ∀ z k, θ z k = Θ z (ε k))
+theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hIdem4 : ∀ z k, θ z k = Θ z (ε k))
     (hCoordEq25 : coordForm θ = coordForm Θ) {𝒯} (normExponent : Siegel2.F.ImportedModel X Θ 𝒯) {SpecialSet2 : Set P → Prop} {KernelTestBounds : Set P → ℕ → Prop} (sub : ∀ Z, SpecialSet2 Z → Siegel2.F.Closed2 X (coordForm θ) Z) {F : ℕ → ℕ} {R : ℕ}
     (γ : GroundRelation F) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ' ≤ F^[2] R) (zp : ∀ Q, F^[1] R ≤ Q → ZilberPink3.OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds Q (F Q))
     (hs : ∀ Z ω, ω ≤ F^[8] R → KernelTestBounds Z ω → complementDigitSum Θ (F^[9] R) Z) (cl : Siegel2.F.Closed2 X (coordForm Θ) V) (v : complementDigitSum Θ R V) :
@@ -88,7 +88,7 @@ theorem exp_mul_exp_heisenberg : FinitenessFromBounds := by
   have hIdem4 : ∀ z k, f.toFamily2.θ z k = Θ z (ε k.1, k.2) := fun x i => congrArg (· * (S.C B.D).θ M x.2 i.2) (e x.1 i.1)
   obtain ⟨𝒯, normExponent⟩ := h.mod
   refine ⟨fun l y c d => complementDigitSum_mono (hs 0 l y c (sizeAtMost_mono4 d (up (m := 0) (by omega)))) (up (n := 99) (by omega)), fun V cl v => ?_⟩
-  refine normalize_with_positions a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField (θ := f.toFamily2.θ) (KernelTestBounds := KernelTestBounds M) (ε.prodCongr (.refl _)) hIdem4 (MixedShimura2.periodMatrix3.homogeneous_forms_eq_of_reindex (ε.prodCongr (.refl _)) hIdem4 _) normExponent
+  refine optimal_finite_and_bounded a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField (θ := f.toFamily2.θ) (KernelTestBounds := KernelTestBounds M) (ε.prodCongr (.refl _)) hIdem4 (MixedShimura2.periodMatrix3.homogeneous_forms_eq_of_reindex (ε.prodCongr (.refl _)) hIdem4 _) normExponent
     (fun Z z => (f.spec.sub Z z).1.1) γ b (n.trans (apply_le_iterate_succ5 γ le_rfl)) (fun Q l => zp g M lv _ f Q (level_bound_mono t l)) ?_ cl v
   rintro _ ω u ⟨l, y, c, d, rfl⟩
   exact hs 7 l y c (sizeAtMost_mono4 d u)

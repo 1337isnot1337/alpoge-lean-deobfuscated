@@ -110,7 +110,7 @@ def HasDefectEntropyBound (J : Functional BinaryIndex) (P : Finset ℕ) (Δ : �
 
 structure LocalPrimeAxioms (J : Functional BinaryIndex) (ℓ : ℕ) : Prop where
   mono : IsSchemeMonotone I E f
-  degree_blockSum_ge : IsGlueMonotone I E f
+  sum_le_glue : IsGlueMonotone I E f
   prime : IsColumnScaleInvariant I E f ℓ
   move : IsRenamingInvariant I E f
   context : IsContextInvariant I E f

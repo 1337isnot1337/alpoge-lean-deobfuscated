@@ -48,7 +48,7 @@ theorem recursive_step_statement_of_inputs (left_supplement_of_base : UniformBou
     ⟨up _ (fg_top_subtype f).2 fr.1, (topEquiv (F := Qbar) (E := L)).trdeg_eq.trans fr.2⟩ b du hm.1 (hm.2.trans (Nat.le_of_succ_le d2)) s0 ((mem _).1 hs) (fun i => (mem _).1 (hw i)) top
   have hAlgIndep := algebraicIndependent_base_change (F := Qbar) j hwSpan
   obtain ⟨a, c, hBoundedData, hDerivSum, hFactorEq, nb⟩ := hermitianDomain2 hn.1 hSuccLe (j ∘ w) htPos2 hAlgIndep
-  refine normalize_with_positions j (toTensor2.1 K Qbar L R j hDim ge fr).2.1 (fun j => {g | Regular2 D j g}) (fun O _ _ => ⟨1, 0, by simp⟩)
+  refine exists_isHomogeneous_aeval_ne_zero_vanishing_on_zeros j (toTensor2.1 K Qbar L R j hDim ge fr).2.1 (fun j => {g | Regular2 D j g}) (fun O _ _ => ⟨1, 0, by simp⟩)
     (fun _ _ _ _ p q O o c => mul_monomial_form O (fun u : Fin n → O => (Matrix.of fun i j => D i (u j)).det) (p O o c) (q O o c)) hm.1 ψ hψ hs s0 w hw hAlgIndep hDual
     fun P₀ hP0 g => ?_
   obtain ⟨P, p, ⟨x, q, q'⟩, e⟩ := un Qbar (δ σ) (n + 1) hSuccLe ∅ algebraicIndependent_empty E' (hEPrime.trans_le hE) {x | eval x P₀ = 0}

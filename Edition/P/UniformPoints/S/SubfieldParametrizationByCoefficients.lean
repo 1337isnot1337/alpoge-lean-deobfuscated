@@ -181,7 +181,7 @@ theorem transfer_ratio_relation {σ : Type} [Fintype σ] (V : Finset (Fin N →�
   refine ⟨b'.1 b, fun z => n (Finset.sum_eq_zero fun γ _ => monomial_eq_zero.2 ?_), (hNonvanish p' (b'.1 b)).1 (r'.1 ((hNonvanish p b).2 r))⟩
   exact ((HasBoundedPolynomialRepresentation.coordinate (by omega) (Sum.inr (Sum.inr γ))).zero_iff_of_equiv h).2 ((coeff_polyOfCoeffs τ (p' ∘ .inr) γ).symm.trans (by rw [z]; rfl))
 
-theorem normalize_with_positions (hMinimalRelationDegree : UniformPoints2.S.minimalRelationDegreeBound) (hRationalBasis : UniformPoints2.S.boundedRationalTranscendenceBasis) (va : UniformPoints2.CertificateWiring.generalTypeRatiosGenerate) (c0 : card ι + N ≤ g) (top : adjoin K (range ξ) = ⊤) {W : IntermediateField K L} (gt : GT.GeneralType2 K W) :
+theorem exists_bounded_parametrization_of_general_type (hMinimalRelationDegree : UniformPoints2.S.minimalRelationDegreeBound) (hRationalBasis : UniformPoints2.S.boundedRationalTranscendenceBasis) (va : UniformPoints2.CertificateWiring.generalTypeRatiosGenerate) (c0 : card ι + N ≤ g) (top : adjoin K (range ξ) = ⊤) {W : IntermediateField K L} (gt : GT.GeneralType2 K W) :
     ∃ d ≤ N, ∃ (V : Finset (Fin N →₀ ℕ)) (τ : Finset (Option (Fin d) →₀ ℕ)) (p₀ : (Option (Option (Fin d)) × V) ⊕ τ → K), card ι + card ((Option (Option (Fin d)) × V) ⊕ τ) ≤ ackIterate 7 12 g ∧
       (∀ l ∈ V, ∑ i, l i ≤ ackIterate 7 12 g) ∧ (∀ γ ∈ τ, ∑ i, γ i ≤ ackIterate 7 12 g) ∧ adjoin K (range (mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p₀ (.inl (o, l)))) = W ∧
       ∀ p, Condition (U 27 (ackIterate 7 12 g)) (Sum.elim κ p₀) (Sum.elim κ p) → let w := mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p (.inl (o, l)); (∑ l, p (.inl (none, l)) • tagInput V ξ l ≠ 0 ∧ map (eval p) (gen K _ τ) ≠ 0 ∧

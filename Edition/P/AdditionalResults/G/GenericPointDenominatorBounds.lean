@@ -33,7 +33,7 @@ theorem exists_denominator_of_valuation_bound (ok : D.withinBounds k G) (hx : de
   obtain ⟨r, r1, r2, hr, -⟩ := it k _ L x Subtype.val 1 (by omega) (fun _ a => a.2) (top ok hx) hSpan
     (totalDegree_one.trans_le k.zero_le) (by simp)
   simp only [Fintype.card_fin] at c1 c2
-  refine (normalize_with_positions htPos2 Subtype.val hIndep hSpan r2 (fun O o d j => (O.valuation_le_one_iff _).1 ((hr j O o).trans (pow_le_one' (max_le le_rfl
+  refine (exists_common_denom_deg_le_for_valuation_le htPos2 Subtype.val hIndep hSpan r2 (fun O o d j => (O.valuation_le_one_iff _).1 ((hr j O o).trans (pow_le_one' (max_le le_rfl
     (Finset.sup_le fun i _ => (O.valuation_le_one_iff _).2 (d i))) _))) (d := k ^ c + k) (N := (k ^ c + k) ^ c') (by omega)
     fun q hq => g2 _ _ L x q (le_add_left (by omega)) (fun P a => a.2.trans (Nat.le_add_left _ _)) (top ok hx) hq).imp
       fun Δ h => ⟨h.1.trans ?_, h.2⟩

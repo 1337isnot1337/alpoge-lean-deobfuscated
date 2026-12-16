@@ -134,7 +134,7 @@ theorem one2 {f : Option κ → R} (hf : ∀ b, f (some b) = f none * u b) {P : 
     · rw [Nat.mod_eq_sub_mod, Nat.mod_eq_of_lt] <;> omega
 
 omit [DecidableEq κ] in
-theorem normalize_with_positions {C₁ : R →+ R} (hWeightShift3 : ∀ a b, C₁ (a ^ (q + 1) * b) = a * C₁ b) {Y ω : R} (htPos2 : ∀ c : Ω, C₁ (c • Y) = φ c) (hMulOmega : ∀ g, C₁ (g * ω) = C g * ω)
+theorem exists_mem_submodule_pow_map_smul_eq {C₁ : R →+ R} (hWeightShift3 : ∀ a b, C₁ (a ^ (q + 1) * b) = a * C₁ b) {Y ω : R} (htPos2 : ∀ c : Ω, C₁ (c • Y) = φ c) (hMulOmega : ∀ g, C₁ (g * ω) = C g * ω)
     {W V : Submodule Ω R} {θ w v d d' : R} {e N a m l l' j J : ℕ} (cert : span Ω {θ} * V ^ (N + (e * (Fintype.card κ + 1) + 1)) ≤ W ^ e * V ^ N)
     (ha : a = Fintype.card κ + 2) (hm : m = e * a + 1) (hq : q = m * j) (hIndexJ : J + e * l = e * a * j + 1) (hN : N ≤ J) (hl : l ≤ a * j)
     {f : Option κ → R} (hf : ∀ b, f (some b) = f none * u b) (hMemV8 : ∀ b, f b ∈ V) (mv : v ∈ V) (hMemW11 : w ∈ W) (hWEq18 : w = f none ^ (Fintype.card κ + 1) * ω)

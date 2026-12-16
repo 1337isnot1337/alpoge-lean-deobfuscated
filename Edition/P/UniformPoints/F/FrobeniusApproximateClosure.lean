@@ -94,7 +94,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     obtain ⟨ι', h, -⟩ := hm
     obtain ⟨⟨C, hC⟩, -, sec⟩ := cr
     have := slotDegree (W Qbar p) (W Ω p) (W L p)
-    have u := (sec ι' h C C' hC hC' _ _ (cl C j hC hp)).1 g (normalize_with_positions ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
+    have u := (sec ι' h C C' hC hC' _ _ (cl C j hC hp)).1 g (mem_pm_pow_mul_of_mem_span_pow_mul ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
       ((span_le.2 fun a x => by
         obtain ⟨g, a1, a2, a3⟩ := mem_reduceSpan_iff.1 x
         exact mem_reduceSpan_iff.2 ⟨g, (hM g a1).2, a2, a3⟩).trans (hReduceU ι' h).le) (Eq.trans hSpanReduceK (by rw [hSpanK2]; exact gens6 ι' h)) ((ke j hp).le hg))

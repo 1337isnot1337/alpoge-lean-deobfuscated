@@ -277,7 +277,7 @@ open Matrix Complex PureShimura2.L W HasPermutationExpansion
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {n : ℕ} {L : LieLattice2 n} {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem normalize_with_positions {𝔰 𝔱 : Condition n ℂ} (k : IsSemisimpleSubalgebra L 𝔰) {e : Fin n → SquareMatrix n ℂ} (o : CompleteOrthogonalIdempotents e) (t1 : 𝔱 ≤ 𝔰)
+theorem map_eq_self_of_mem_spectrum {𝔰 𝔱 : Condition n ℂ} (k : IsSemisimpleSubalgebra L 𝔰) {e : Fin n → SquareMatrix n ℂ} (o : CompleteOrthogonalIdempotents e) (t1 : 𝔱 ≤ 𝔰)
     (t2 : ∀ x ∈ 𝔰, Intertwining2 L x 𝔱 → x ∈ 𝔱) (hEstimate13 : ∀ s ∈ 𝔱, ad L ℂ s ∈ Submodule.span ℂ (Set.range e))
     (X : Vec2 n ℂ →ₗ[ℂ] Matrix ι ι ℂ) (x1 : ∀ x ∈ 𝔰, ∀ y ∈ 𝔰, X (ad L ℂ x *ᵥ y) = X x * X y - X y * X x)
     (scaled_C_zero_add_beta_le_C_zero_aux : ∀ (τ : ℂ ≃+* ℂ) x, (X x).map τ = X (τ ∘ x)) (φ : ℂ ≃+* ℂ) (p1 : ∀ x ∈ 𝔰, φ ∘ x ∈ 𝔰 ∧ φ.symm ∘ x ∈ 𝔰)
@@ -443,7 +443,7 @@ theorem bounded_primitive_element (S : Scheme2) : primitiveElementBoundFromInput
   have ch : ∀ a : ℂ, a ∈ spectrum ℂ (A.map (algebraMap ℚ ℂ)) ↔ Polynomial.aeval a A.charpoly = 0 := fun a => by
     rw [mem_spectrum_iff_isRoot_charpoly, charpoly_map, Polynomial.IsRoot, Polynomial.eval_map_algebraMap]
   refine is_galois_of_algebraic_alg_closed v s P hs (fun z => nd (z.mul_left _)) (t := fun x : Fin D.n × Fin D.n × Fin D.n => e x.1 x.2.1 x.2.2)
-    (fun x => e2 _ _ _) A.charpoly_monic.ne_zero (fun φ f1 f2 a ha => normalize_with_positions witness e1 t1 t2
+    (fun x => e2 _ _ _) A.charpoly_monic.ne_zero (fun φ f1 f2 a ha => map_eq_self_of_mem_spectrum witness e1 t1 t2
       (fun s m => hEstimate13 s (Submodule.mem_sup_left m)) (guardedPhi ρ' ℂ) (fun x p z q => x1 x (sl p) z (sl q)) (rep_ext_ring_equiv ρ') φ
       (fun x m => ⟨diagonal_equalizer_stable f1 m, diagonal_equalizer_stable (fun x => φ.symm_apply_eq.2 (f1 x).symm) m⟩) (fun χ => Matrix.ext fun i j => f2 (χ, i, j))
       (A := (Algebra.ofId ℚ ℂ).mapMatrix A) ?_ (fun x p => ?_) (Matrix.ext fun i j => map_ratCast φ.symm _) ((ch a).2 ha))

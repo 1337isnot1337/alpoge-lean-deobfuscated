@@ -65,5 +65,5 @@ theorem uniform_box_bound_of_inputs (generic_point_principle_of_framework : Unif
   have hLinearApproach : Control 20 6 s (101 ^ 4) := .pow .discriminant_estimates_le_bound .discriminant_estimates_le_bound
   have c₆ : Control 20 10 s (100 ^ 3) := .pow .discriminant_estimates_le_bound .discriminant_estimates_le_bound
   have hBudgetApproach : Control 20 (100 ^ 1) s (ackIterate 19 (100 ^ 3) (m + budget s)) := (bound (budget_linear_approach s) hLinearApproach c₆ (composed_bounds_le_ack_iterate _) (by omega) hm).mono
-  exact (congrArg (PointsInBoundedHypersurface _ _) (hFamilyProp k)).mp (normalize_with_positions hEquivalenceExtension ht mem (fun A v => (hCoeffBudget A v).mono le_ack_iterate) gp c₃ (hIsPolynomial.mono c₄) (hIsPolynomial.1.trans (c₂.trans hBudgetApproach)) hOrigWitt xz hCoeffVanish)
+  exact (congrArg (PointsInBoundedHypersurface _ _) (hFamilyProp k)).mp (points_in_bounded_hypersurface_of_separating_poly hEquivalenceExtension ht mem (fun A v => (hCoeffBudget A v).mono le_ack_iterate) gp c₃ (hIsPolynomial.mono c₄) (hIsPolynomial.1.trans (c₂.trans hBudgetApproach)) hOrigWitt xz hCoeffVanish)
 end UniformPoints2.SpecializationBoxBounds.Y

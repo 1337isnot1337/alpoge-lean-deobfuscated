@@ -11,7 +11,7 @@ noncomputable section
 namespace Bound2.V
 open MvPolynomial Bound2.A
 
-theorem normalize_with_positions : PrimeIdealOfWeightScaling := by
+theorem primeIdealOfWeightScaling : PrimeIdealOfWeightScaling := by
   intro ι κ _ w Q hQ
   let φ : Place2 ι →+* MvPolynomial κ (Place2 ι ⧸ Q) :=
     eval₂Hom (C.comp (algebraMap ℂ (Place2 ι ⧸ Q))) (fun i => C (Ideal.Quotient.mk Q (X i)) * X (w i))

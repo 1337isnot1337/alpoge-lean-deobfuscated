@@ -47,7 +47,7 @@ theorem exists_equivariant_basis_change (pt : DomainPointsHaveHermitianLifts) (a
   rw [show σ.symm.toRingHom.comp (σ.toRingHom.comp e) = e from RingHom.ext fun _ => σ.symm_apply_apply _] at this
   exact ⟨_, this⟩
 
-theorem normalize_with_positions (pt : DomainPointsHaveHermitianLifts) {C₀ C : D.ThetaFamilyData} (hIsBase : Is o 1 C₀ 3 m) {ε : m.κ ≃ Fin (C.r 3)} (is : Is o 1 C 3 m)
+theorem exists_compatibleTransport_and_boundedArithmeticModel (pt : DomainPointsHaveHermitianLifts) {C₀ C : D.ThetaFamilyData} (hIsBase : Is o 1 C₀ 3 m) {ε : m.κ ≃ Fin (C.r 3)} (is : Is o 1 C 3 m)
     (li : normalizationMatrix.IsScaledLinearChange C o m ε) {r : ℕ} (a : Fin r → FrameReduction o m H 𝒬 E₀) (u0 : ∀ i, (a i).u ≠ 0) (hk : ∀ i j, IsBoundedIsogeny (a i) (a j)) {K : extendLie.TriBits}
     (hFinDim6 : FiniteDimensional ℚ K) (j : K →+* AlgNumbers) (hj : ∀ a, (j a).1 = a) (hScaleBound15 : C.ζ 3 ∈ K) {ξ : 𝓞 K} {d₀ N₀ N' R₀ : ℕ}
     {ϑ : Fin 2 → AlgNumbers} (d0 : 0 < d₀) (n0 : 0 < N₀) (v1 : d₀ ∣ N₀) (v2 : 2 ∣ N₀) (v3 : (killingMatrix2 s.L ℤ).det.natAbs ∣ N₀) (hScaleEq22 : N' ∣ N₀)
@@ -317,7 +317,7 @@ theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.Grou
   choose cs ρ pd r1 r2 using pd
   rw [hR3] at pd
   let e := (Fintype.equivFin {j // (a j).u ≠ 0}).symm
-  obtain ⟨W, ψ, h1, h2, h3⟩ := normalize_with_positions pt hIsBase is li (fun j => a (e j)) (fun j => (e j).2) (fun _ _ => hk _ _) hFinDim6 j hj hScaleBound15
+  obtain ⟨W, ψ, h1, h2, h3⟩ := exists_compatibleTransport_and_boundedArithmeticModel pt hIsBase is li (fun j => a (e j)) (fun j => (e j).2) (fun _ _ => hk _ _) hFinDim6 j hj hScaleBound15
     (N' := R₄.factorial) (R₀ := hxPolar F R) (ϑ := ![j ξ, (d₀ : AlgNumbers)⁻¹]) d0 R₅.factorial_pos (Nat.dvd_factorial d0 (by omega))
     (Nat.dvd_factorial two_pos (by omega)) (Nat.dvd_factorial hDetPos ((Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le hDet18)).trans hValCentral))
     (Nat.factorial_dvd_factorial hValCentral) rfl rfl (fun i => cs _) rfl (fun c => closed_iff_common_zero_locus (algebraMap AlgNumbers ℂ) (RingHom.injective _) (by

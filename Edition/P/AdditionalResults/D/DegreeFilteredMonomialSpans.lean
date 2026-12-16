@@ -79,7 +79,7 @@ theorem cartier_mem_of_mem_mul [CharP k p] [PerfectField k] (h : x ∈ Q k z (a 
     obtain ⟨c, rfl⟩ := surjective_frobenius k p c
     rw [Algebra.smul_def, frobenius_def, map_pow, lin, ← Algebra.smul_def]
     exact smul_mem _ c u
-theorem normalize_with_positions [DecidableEq σ] [CharP k p] [PerfectField k] (gen : ∀ g, ∃ h : (σ → Fin p) → L, g = ∑ α, h α ^ p * ∏ i, z i ^ (α i).1) (A : Subring L)
+theorem pow_three_mul_map_mem_mul_of_mem_pow_mul [DecidableEq σ] [CharP k p] [PerfectField k] (gen : ∀ g, ∃ h : (σ → Fin p) → L, g = ∑ α, h α ^ p * ∏ i, z i ^ (α i).1) (A : Subring L)
     (t1 : ∀ a ∈ A, ∀ x, τ (a * x) = a * τ x) (t2 : ∀ x, τ (x ^ p) = τ x ^ p) (hTraceMem2 : ∀ x, τ x ∈ A) (hz : ∀ i, z i ∈ A) {m m' : ι → L}
     (hDualBasis6 : ∀ x, x = ∑ l, τ (m l * x) * m' l) {U : Submodule k L} (u1 : 1 ∈ U) (hTransBound : ∀ l, m l ∈ U ∧ m' l ∈ U)
     (h : ∀ a ∈ U, ∀ b ∈ U, ∀ c ∈ U, d * τ (a * (b * c)) ∈ Q k z e) (l : a ≤ p) (g : x ∈ U ^ a * U) : d ^ 3 * C x ∈ Q k z (e * 3) * U := by

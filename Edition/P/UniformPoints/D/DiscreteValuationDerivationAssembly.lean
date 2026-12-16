@@ -46,7 +46,7 @@ theorem dvr_derivation_statement_of_inputs (left_supplement_of_base : UniformBou
     · rw [show D a (ξ (J b)) = 0 by simpa [n, n.symm] using this]
       exact zero_mem _) hUnit.2
   have hDeltaDMem : ∀ j ≠ i, (Δ • D a) (u j) ∈ O := fun j n => hAdjoinMem _ (st _ (Algebra.subset_adjoin (hu j n)))
-  have q := hDerivPreserves _ (normalize_with_positions un.1 un.2.1 fac hAdjoinMem (IntermediateField.mem_adjoin_iff_div.1 (top.ge (show π ∈ (⊤ : IntermediateField k K) from trivial))) (Δ • D a) st
+  have q := hDerivPreserves _ (derivation_uniformizer_mem un.1 un.2.1 fac hAdjoinMem (IntermediateField.mem_adjoin_iff_div.1 (top.ge (show π ∈ (⊤ : IntermediateField k K) from trivial))) (Δ • D a) st
     fun y my => ⟨E i y, hDerivPreserves _ (hEPi ▸ one_mem O) (fun j n => hEOther j n ▸ zero_mem O) y my, hDerivPreserves (Δ • D a - (Δ • D a) π • E i) (by
       show (Δ • D a) π - (Δ • D a) π * E i π ∈ O
       rw [hEPi, mul_one, sub_self]

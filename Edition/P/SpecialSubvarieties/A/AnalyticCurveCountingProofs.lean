@@ -100,7 +100,7 @@ theorem diagonal_slice_embedding {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ 
 
 variable (l1 : SpecialSubvarietyAxioms) (rel : BoundedSeminormKernelGenerators) (inducedMap : GroundRelation F) {κ β : Type} {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝔉 : Vec2 B.D.n ℝ → Prop}
 include l1 rel inducedMap
-theorem normalize_with_positions (routing_lower_bound : SpecialLocalParametrization) {j : B.P r → B'.P r'} (hjProp3 : SymplecticGrowth j) (scaledBoxBudget : ContainsSpecialLinear2 k) (raw : ZeroSetCurveProperty r M B θ 𝔉 (F k) (F (F k))) (h1 : g' + r' ≤ k)
+theorem exists_curve_in_zero_locus_of_card_gt (routing_lower_bound : SpecialLocalParametrization) {j : B.P r → B'.P r'} (hjProp3 : SymplecticGrowth j) (scaledBoxBudget : ContainsSpecialLinear2 k) (raw : ZeroSetCurveProperty r M B θ 𝔉 (F k) (F (F k))) (h1 : g' + r' ≤ k)
     (h2 : B'.E.n ≤ k) {T : Finset (B.P r)} {l : B.P r → B'.L r'} {f : β → MvPolynomial (MixedShimura2.PreservesUpper g r M × κ) ℂ} (e0 : 0 < e) (e1 : e ≤ k)
     (n1 : 1 ≤ N) (hf : ∀ i, GrowthBounds.CoordDual Set.univ (F k) (f i)) (hT : ∀ p ∈ T, ZilberPink3.JordanSl2Decomposition p.1 ∧ 𝔉 p.2 ∧ p ∈ B.X r ∧ IsAdmissibleExtension (l p) (j p) ∧
       (∀ i, eval (stateAt (MixedShimura2.co M) θ p) (f i) = 0) ∧ ∃ v, GaussianFiltrationData (l p) (k * N ^ k) v) (hc : F (F (F k)) * (N : ℝ) ^ (1 / (e : ℝ)) < T.card) :
@@ -150,7 +150,7 @@ theorem analytic_curve_counting_holds (routing_lower_bound : SpecialLocalParamet
   have hFiniteType3 := hDegree15.2.1.1
   have h1 := hDegree15.1.1.2
   have h2 := hDegree15.2.2.2.1.2.1.1
-  exact normalize_with_positions a b l1 rel inducedMap routing_lower_bound id_lift (hFiniteType3.trans (by omega)) hSubstInv (by omega) (by omega) e0 (by omega) n1
+  exact exists_curve_in_zero_locus_of_card_gt a b l1 rel inducedMap routing_lower_bound id_lift (hFiniteType3.trans (by omega)) hSubstInv (by omega) (by omega) e0 (by omega) n1
     (fun k => ⟨(hf k).1.imp fun _ h => ⟨h.1.trans mulVec_eq_zero_of_det_ne_zero, h.2⟩, (hf k).2⟩) (fun p m =>
       let ⟨t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both⟩ := hT p m
       ⟨t1, level_function_mono2 a t2 hFiniteType3 mulVec_eq_zero_of_det_ne_zero, ⟨t1.1, t2.choose_spec.2.1⟩, hEstimate13, all_statements_of_orthogonal_to_both, dt g _ _ _ (by omega) (bounded_mono240 hDegree15.2 (by omega)) N _ p n1 (jordan_bounded_at_scale a prod_pow_bounds inducedMap hFiniteType3 h1 t1)
@@ -160,7 +160,7 @@ theorem paired_curve_counting_holds (routing_lower_bound : SpecialLocalParametri
   have hFiniteType3 := hDegree15.2.1.1
   have h1 := hDegree15.1.1.2
   have h2 := hQ.2.2.1.2.1.1
-  exact normalize_with_positions a b l1 rel inducedMap routing_lower_bound (diagonal_slice_embedding a b q ⟨hGeneric.1, hSum.choose_spec.2.1⟩) (hFiniteType3.trans (by omega)) hSubstInv (by omega) (by omega) e0 (by omega) n1
+  exact exists_curve_in_zero_locus_of_card_gt a b l1 rel inducedMap routing_lower_bound (diagonal_slice_embedding a b q ⟨hGeneric.1, hSum.choose_spec.2.1⟩) (hFiniteType3.trans (by omega)) hSubstInv (by omega) (by omega) e0 (by omega) n1
     (fun k => ⟨(hf k).1.imp fun _ h => ⟨h.1.trans mulVec_eq_zero_of_det_ne_zero, h.2⟩, (hf k).2⟩) (fun p m =>
       let ⟨t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both⟩ := hT p m
       ⟨t1, level_function_mono2 a t2 hFiniteType3 mulVec_eq_zero_of_det_ne_zero, ⟨t1.1, t2.choose_spec.2.1⟩, hEstimate13, all_statements_of_orthogonal_to_both, dt _ _ _ _ (by omega) (bounded_mono240 hQ (by omega)) N _ (conj_mul_eq2 e₂ s p) n1

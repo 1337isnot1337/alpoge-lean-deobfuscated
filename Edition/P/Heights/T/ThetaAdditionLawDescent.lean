@@ -33,7 +33,7 @@ theorem eval_eq_sum_of_bihomogeneous_bidegree_two {K : Type} [CommRing K] {P : M
   exact Finset.sum_congr rfl fun α _ => by rw [hw]; simp
 
 variable [AddCommGroup V] [AddCommGroup D] [TopologicalSpace V]
-theorem normalize_with_positions (e : k →+* ℂ) (re : D →+ V) (hDense7 : DenseRange re) {X : V → J → ℂ} (hXCont : Continuous X) (ne : ∀ v, X v ≠ 0) {ξ : D → J → k} {c : ℂ} (hX : ∀ a i, X (re a) i = c * e (ξ a i))
+theorem exists_descended_addition_law_and_subgroup (e : k →+* ℂ) (re : D →+ V) (hDense7 : DenseRange re) {X : V → J → ℂ} (hXCont : Continuous X) (ne : ∀ v, X v ≠ 0) {ξ : D → J → k} {c : ℂ} (hX : ∀ a i, X (re a) i = c * e (ξ a i))
     (law : ∀ i i', ∃ M : (Fin 2 → J) × (Fin 2 → J) → ℂ, ∀ a b, ∑ w, M w * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) = X (a + b) i * X (a - b) i')
     (Λ : AddSubgroup V) (hPeriodic16 : ∀ v, ∀ l ∈ Λ, ∃ κ : ℂ, X (v + l) = κ • X v) :
     (∃ L : J × J → (Fin 2 → J) × (Fin 2 → J) → k, ∀ a b p, ∑ w, L p w * ((∏ s, ξ a (w.1 s)) * ∏ s, ξ b (w.2 s)) = ξ (a + b) p.1 * ξ (a - b) p.2) ∧

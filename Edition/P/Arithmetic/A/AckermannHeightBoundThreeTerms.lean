@@ -153,7 +153,7 @@ theorem height_inv_scaled_le {F : Type} [Field F] [NumberField F] (c : Fin 4 →
   have := height_special_vector F
   linarith
 
-theorem normalize_with_positions (hD : FourNonzeroTermsHeightBound) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
+theorem sourceHeightLe_of_three_nonzero_terms (hD : FourNonzeroTermsHeightBound) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
     (hNNeEight : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (a b e : Fin 4)
     (hcov : ∀ j, x j ≠ 0 → j = a ∨ j = b ∨ j = e) (ha : c a * x a ^ N ≠ 0)
     (hb : c b * x b ^ N ≠ 0) (he : c e * x e ^ N ≠ 0)
@@ -222,16 +222,16 @@ theorem source_height_le_of_three_term_relation (hD : FourNonzeroTermsHeightBoun
     (hq : c q * x q ^ N ≠ 0) (hr : c r * x r ^ N ≠ 0)
     (hs : c p * x p ^ N + c q * x q ^ N + c r * x r ^ N = 0) : sourceHeightLe 29 N c x := by
   by_cases hpq : c p * x p ^ N = c q * x q ^ N
-  · refine normalize_with_positions hD hN hNNeEight hc r p q (fun j hj => ?_) hr hp hq (by linear_combination hs) ?_ ?_
+  · refine sourceHeightLe_of_three_nonzero_terms hD hN hNNeEight hc r p q (fun j hj => ?_) hr hp hq (by linear_combination hs) ?_ ?_
     · rcases hcov j hj with h | h | h <;> simp [h]
     · intro h; apply hp; linear_combination (hs + hpq - h) / 3
     · intro h; apply hp; linear_combination (hs + 2 * hpq - h) / 3
   by_cases hpr : c p * x p ^ N = c r * x r ^ N
-  · refine normalize_with_positions hD hN hNNeEight hc q p r (fun j hj => ?_) hq hp hr (by linear_combination hs) ?_ ?_
+  · refine sourceHeightLe_of_three_nonzero_terms hD hN hNNeEight hc q p r (fun j hj => ?_) hq hp hr (by linear_combination hs) ?_ ?_
     · rcases hcov j hj with h | h | h <;> simp [h]
     · intro h; apply hp; linear_combination (hs + hpr - h) / 3
     · intro h; apply hp; linear_combination (hs + 2 * hpr - h) / 3
-  exact normalize_with_positions hD hN hNNeEight hc p q r hcov hp hq hr hs hpq hpr
+  exact sourceHeightLe_of_three_nonzero_terms hD hN hNNeEight hc p q r hcov hp hq hr hs hpq hpr
 
 end off_lines_bound_of_four_nonzero_terms
 

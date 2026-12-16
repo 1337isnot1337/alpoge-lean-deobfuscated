@@ -161,7 +161,7 @@ theorem eq_of_root_of_unity_mul (fx : IsTrivialOn) {a b : ℂ} (ha : a ∈ congr
   have := IsIntegral.sub ha ((IsIntegral.of_pow m0 (h ▸ isIntegral_one)).mul hb)
   rw [e, eq_one_of_root_of_unity fx m0 h (by convert this using 1; rw [e]; ring), one_mul]
 theorem le_pow_self (C R : ℕ) : C ≤ (R + 2) ^ C := C.lt_two_pow_self.le.trans (Nat.pow_le_pow_left (by omega) _)
-theorem normalize_with_positions (fx : IsTrivialOn) (k : ℕ) : ∃ c : ℕ, ∀ (S : Finset ℂ) (R : ℕ), S.card ≤ k → HasLocalProductExpansion S → 0 ∈ S → (∀ b ∈ S, IsAlgInt b ∧ ‖b‖ ≤ R) →
+theorem exists_equivariant_add_to_mul_map (fx : IsTrivialOn) (k : ℕ) : ∃ c : ℕ, ∀ (S : Finset ℂ) (R : ℕ), S.card ≤ k → HasLocalProductExpansion S → 0 ∈ S → (∀ b ∈ S, IsAlgInt b ∧ ‖b‖ ≤ R) →
     ∃ (F : ℂ → ℂ) (W : ℕ), 0 < W ∧ W ≤ (R + 2) ^ c ∧ (∀ (σ : ℂ ≃+* ℂ) b, σ (F b) = F (σ b)) ∧
       (∀ b, F b ≠ 0 ∧ IsAlgInt (W * F b) ∧ IsAlgInt (W * (F b)⁻¹)) ∧ (∀ a ∈ S, ∀ b ∈ S, a + b ∈ S → F (a + b) = F a * F b) ∧
       ∀ m, 0 < m → Set.InjOn (F · ^ m) S := by

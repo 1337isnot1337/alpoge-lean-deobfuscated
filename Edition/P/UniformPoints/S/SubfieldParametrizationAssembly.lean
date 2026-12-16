@@ -22,7 +22,7 @@ theorem subfield_param_main (hRationalBasis : UniformPoints2.S.boundedRationalTr
   refine ratios_of_generated_extension sub (fun L _ _ ξ hGenericPoint top W gt => ?_) ξ hGenericPoint W le gt
   let _ : Algebra Qbar L := ((algebraMap K L).comp (algebraMap Qbar K)).toAlgebra
   have : IsScalarTower Qbar K L := .of_algebraMap_eq' rfl
-  obtain ⟨d, hd, V, τ, p₀, k, hV, hτ, rfl, H⟩ := normalize_with_positions (κ := κ) hPolynomialClosure hEquivalenceExtension hT hGenericPoint hMinimalRelationDegree hRationalBasis va c top gt
+  obtain ⟨d, hd, V, τ, p₀, k, hV, hτ, rfl, H⟩ := exists_bounded_parametrization_of_general_type (κ := κ) hPolynomialClosure hEquivalenceExtension hT hGenericPoint hMinimalRelationDegree hRationalBasis va c top gt
   have b : Control 7 12 s (ackIterate 7 12 s) := le_rfl
   have hLinearS : Control 7 (100 ^ 4) s (ackIterate 7 12 s) := b.mono
   have hLinearU : Control 7 (100 ^ 4) s (C (U 27 (ackIterate 7 12 s))) := (Control.map_mem2 (c1 _) (Control.map_mem2 (UniformPoints2.EffectiveAlgebraicCharts.W.uniform_bound_le_ack_iterate 27 _) b)).mono

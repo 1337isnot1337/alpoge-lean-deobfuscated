@@ -201,7 +201,7 @@ theorem exists_unique_decomposition : UniqueDerivativeDecomposition := by
 
 namespace DecompositionBounds
 
-theorem normalize_with_positions {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField] (d : Derivation ℚ ValuedField ValuedField) (η : Fin 10 → ValuedField)
+theorem exists_poly_div_eq_of_derivationCoordinateFormula {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField] (d : Derivation ℚ ValuedField ValuedField) (η : Fin 10 → ValuedField)
     (Δ : ValuedField) (hΔ : Δ ≠ 0) (G : Fin 10 → MvPolynomial (Fin 10) ℚ) (c : ℕ)
     (hG : ∀ j, (G j).totalDegree ≤ c) (hDerivEq18 : ∀ j, Δ * d (η j) = aeval η (G j))
     (L : Fin 5 → MvPolynomial (Fin 10) ℤ) (hL : ∀ i, (L i).totalDegree ≤ 1)
@@ -280,7 +280,7 @@ theorem coeff_filtration_of_denominator_bound (h6 : CyclicIsogenyBounds.E.Deriva
   have hLamRight : ∀ i : Fin 5, (lam (Fin.natAdd 5 i)).totalDegree ≤ 1 :=
     fun i => ((hLP.1 _).1).totalDegree_le
   refine ⟨fun n hn k => ?_, fun n hn k => ?_⟩
-  · obtain ⟨N, hN, hNBound26⟩ := DecompositionBounds.normalize_with_positions d η _ hΔ G (10 * δ) hGap7 hGDeg3 _ hLamLeft hy n hn k
+  · obtain ⟨N, hN, hNBound26⟩ := DecompositionBounds.exists_poly_div_eq_of_derivationCoordinateFormula d η _ hΔ G (10 * δ) hGap7 hGDeg3 _ hLamLeft hy n hn k
     refine ⟨N * map (algebraMap ℤ ℚ) (bind₁ (fun i => lam (Fin.natAdd 5 i)) (qCubeSubRSquare ℤ)), ?_, ?_⟩
     · exact (DecompositionBounds.totalDegree_mul_le_add3 hN (hLinearDeg _ hLamRight)).trans (by omega)
     · have e1 : firstHalfEval lam η = fun i => aeval η (lam (Fin.castAdd 5 i)) := rfl
@@ -290,7 +290,7 @@ theorem coeff_filtration_of_denominator_bound (h6 : CyclicIsogenyBounds.E.Deriva
       rw [e2] at hq
       rw [e1, e2]
       field_simp
-  · obtain ⟨N, hN, hNBound26⟩ := DecompositionBounds.normalize_with_positions d η _ hΔ G (10 * δ) hGap7 hGDeg3 _ hLamRight hq n hn k
+  · obtain ⟨N, hN, hNBound26⟩ := DecompositionBounds.exists_poly_div_eq_of_derivationCoordinateFormula d η _ hΔ G (10 * δ) hGap7 hGDeg3 _ hLamRight hq n hn k
     refine ⟨N * map (algebraMap ℤ ℚ) (bind₁ (fun i => lam (Fin.castAdd 5 i)) (qCubeSubRSquare ℤ)), ?_, ?_⟩
     · exact (DecompositionBounds.totalDegree_mul_le_add3 hN (hLinearDeg _ hLamLeft)).trans (by omega)
     · have e1 : firstHalfEval lam η = fun i => aeval η (lam (Fin.castAdd 5 i)) := rfl

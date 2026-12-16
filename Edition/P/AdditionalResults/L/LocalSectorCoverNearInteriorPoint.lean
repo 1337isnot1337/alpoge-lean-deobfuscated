@@ -101,7 +101,7 @@ theorem local_sector_cover_holds (hInput32 : JFiberIsOrbit) : PuncturedNeighborh
   intro n V i hi z0 hZNe2
   have hJ1 := ModularUnlikelyIntersections.J.jInvariantProperties
   set A := GermReparam.germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2) with hADef
-  obtain ⟨M, heightThreshold, -, hLiftSpec⟩ := normalize_with_positions hInput32 V i hi A 1 (isGenericPair_j_translate hZNe2)
+  obtain ⟨M, heightThreshold, -, hLiftSpec⟩ := exists_upperHalfPlaneParametrization_cover_of_isGenericPair hInput32 V i hi A 1 (isGenericPair_j_translate hZNe2)
   have hMNeZero : (M : ℕ) ≠ 0 := PNat.ne_zero M
   have hfA := GermReparam.rep_germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2)
   have hf1 : germRepresentative (1 : analyticGerms) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl

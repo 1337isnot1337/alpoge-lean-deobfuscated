@@ -26,7 +26,7 @@ theorem exists_finite_exceptions_for_value_coverage [Fintype ι] [IsAlgClosed k]
       rw [← restrictScalars_adjoin_eq_sup, Set.range_comp]
       exact mem_adjoin_image_iff φ _ a
   obtain ⟨φ, hφ⟩ := h Ω y rfl
-  obtain ⟨s, s1, s2, conclusion_of_auxiliary_hypotheses⟩ := normalize_with_positions (k := k) (E := E) y₀ n ((trdeg_le_of_algebraic_extension ((φ.comp (adjoin E (Set.range y₀)).val).restrictScalars k)
+  obtain ⟨s, s1, s2, conclusion_of_auxiliary_hypotheses⟩ := exists_finite_set_valuation_expChar_pow_eq_base (k := k) (E := E) y₀ n ((trdeg_le_of_algebraic_extension ((φ.comp (adjoin E (Set.range y₀)).val).restrictScalars k)
     (φ.comp (adjoin E (Set.range y₀)).val).toRingHom.injective _ fun a => isAlgebraic_algebraMap (⟨φ a, by
       rw [adjoin_union, adjoin_self, hφ]
       exact (hm φ _).2 ⟨a, a.2, rfl⟩⟩ : adjoin k ((E : Set Ω) ∪ Set.range y))).trans hn.le)
@@ -138,7 +138,7 @@ theorem mutual_value_coverage_off_finite_set : ∃ C : Set (Ideal S.R), C.Finite
     | add _ _ _ _ p q => exact add_mem p q
     | inv _ _ p => exact inv_mem p
     | mul _ _ _ _ p q => exact mul_mem p q
-  obtain ⟨s, s1, s2, conclusion_of_auxiliary_hypotheses⟩ := normalize_with_positions (k := k) (E := adjoin k (embed2 q)) y n
+  obtain ⟨s, s1, s2, conclusion_of_auxiliary_hypotheses⟩ := exists_finite_set_valuation_expChar_pow_eq_base (k := k) (E := adjoin k (embed2 q)) y n
     ((trdeg_le_of_algebraic_extension ((adjoin (adjoin k (embed2 q)) (Set.range y)).val.restrictScalars k) Subtype.val_injective (Set.range y)
       fun a => mem_algebraicClosure_iff.1 (h3 a a.2)).trans (((S.generalPosition_iff hy.ge).1 hy).trans (congrArg _ hn)).le)
   haveI : CharZero (S.kerFixedField y) := charZero_of_injective_algebraMap (algebraMap k (S.kerFixedField y)).injective

@@ -41,7 +41,7 @@ theorem relation_transfer (r : Siegel2.uniformHeightOrSubspace.BoundedSeminormKe
     simpa using K (Siegel2.uniformHeightOrSubspace.I.boundedPoly_prod Q (I.u false)) ((x I.z).mul (x (I.μ Q))) (by omega) (by omega) (by norm_num)
       (by simpa using e2 t Q q)
 
-theorem normalize_with_positions (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hDistAux3 : Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound) (hCanonical : CanonicalHeights2)
+theorem exists_small_or_sum_log_le_logHeight_div_add_pow (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hDistAux3 : Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound) (hCanonical : CanonicalHeights2)
     (z : zFamily C ζ) (m₀ m c₁ n : ℕ) (exists_scheme_bound_of_orthogonality : kernelLevelBound C) (scaleChain : HasSmallPrimeLevelStructure C ζ m₀) : ∃ c : ℕ, ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
     (I : BoundedIndexData C m) x (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (P X Z : ℕ) (T : Fin (n + 1) → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ)
     (N : ℕ) U (N₀ : ℕ) v (𝒬 : Finset ℕ) w, GaussianFiltrationData I ζ x (fun i => y i) X Z T ξ ev N → X ^ c ≤ Z → y I.z ≠ 0 →
@@ -160,7 +160,7 @@ theorem normalize_with_positions (hPrimary : AuxiliaryElementExists) (hST : vani
 
 theorem final_assembly4 : AuxReduction := by
   intro h2 hPrimary hST hSTAux hSubspace hDiscBounds hDistAux3 powAct hH hCanonical D K ζ z m₀ m c₁ exists_scheme_bound_of_orthogonality scaleChain
-  choose cn hCoverResult using fun n => normalize_with_positions K hPrimary hST hSubspace hDiscBounds hDistAux3 powAct hH hCanonical z m₀ m c₁ n exists_scheme_bound_of_orthogonality scaleChain
+  choose cn hCoverResult using fun n => exists_small_or_sum_log_le_logHeight_div_add_pow K hPrimary hST hSubspace hDiscBounds hDistAux3 powAct hH hCanonical z m₀ m c₁ n exists_scheme_bound_of_orthogonality scaleChain
   obtain ⟨c1, hR⟩ := relation_transfer K hSTAux m
   obtain ⟨C, hBaseLeC, hC⟩ : ∃ C, c1 ≤ C ∧ ∀ n < m, cn n ≤ C := ⟨c1 + ∑ n ∈ Finset.range m, cn n, Nat.le_add_right _ _,
     fun n hn => (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hn)).trans (Nat.le_add_left _ _)⟩

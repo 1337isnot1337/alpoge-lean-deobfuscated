@@ -135,7 +135,7 @@ theorem zilber_pink_reduction (n : AssemblyContext) : ConclusionFromSpecialSet :
 theorem three_term_reduction (n : AssemblyContext) : FinalLiftAssembly :=
   MixedShimura3.uniform_family_holds
 theorem three_term_bound_distinct (n : AssemblyContext) : uniformLevelBound :=
-  MixedShimura3.normalize_with_positions geometric_arithmetic_inputs.G geometric_arithmetic_inputs.k
+  MixedShimura3.core_of_theta_comparison_and_special_of_geometric_inputs geometric_arithmetic_inputs.G geometric_arithmetic_inputs.k
 theorem three_term_companion (n : AssemblyContext) : optFiniteOfCoreAndLift :=
   MixedShimura3.finiteness_proof geometric_arithmetic_inputs.G geometric_arithmetic_inputs.k
 theorem model_comparison_reduction (n : AssemblyContext) : ComparisonAssembly :=

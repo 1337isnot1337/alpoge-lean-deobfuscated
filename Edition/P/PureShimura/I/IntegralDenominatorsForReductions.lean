@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.ModPFrobenius.GateVarIndex
 open Polynomial IsLocalRing Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.AsympMonotone.T
 
-theorem normalize_with_positions {P A κ N : Type} [CommRing P] [CommRing A] [Field κ] [CommRing N] [IsDomain N] [IsIntegrallyClosed N]
+theorem exists_derivative_mul_eq_map_of_isIntegralElem {P A κ N : Type} [CommRing P] [CommRing A] [Field κ] [CommRing N] [IsDomain N] [IsIntegrallyClosed N]
     (ψ : P →+* A) (r : A →+* κ) (ρ : P →+* N) (l : N →+* κ) (hρ : Function.Surjective ρ) (hl : Function.Injective l)
     (e : l.comp ρ = r.comp ψ) (int : ψ.IsIntegral) (θ : A) (Q : P[X]) (hMonic40 : Q.Monic) (q0 : Q.eval₂ ψ θ = 0)
     (d0 : r (Q.derivative.eval₂ ψ θ) ≠ 0) (gen : ∀ L : Subfield κ, (∀ U : P[X], r (U.eval₂ ψ θ) ∈ L) → ∀ y, y ∈ L)
@@ -229,7 +229,7 @@ theorem eval2 {m : T.termModel} {V : ValuationSubring ℂ} {σ : Type} [Finite �
       rw [map_mul, hMapC, k1_2, ← k2, ← hGLift]; rfl)
     rw [this, map_mul, MvPolynomial.map_C, (residue_eq_zero_iff c).2 hc, map_zero, zero_mul]
   refine ⟨Q'.derivative.eval₂ ψ θ, by rw [hEvalComm, ae, eval₂_eq_eval_map, ← derivative_map, ← derivative_map, eq], d2,
-    normalize_with_positions ψ r _ l hMapSurj li e hPsiIntegral θ Q' hQDeg2 (Subtype.ext (by rw [hEvalComm, eval₂_eq_eval_map, eq]; exact q0)) d2 fun L hL y => ?_⟩
+    exists_derivative_mul_eq_map_of_isIntegralElem ψ r _ l hMapSurj li e hPsiIntegral θ Q' hQDeg2 (Subtype.ext (by rw [hEvalComm, eval₂_eq_eval_map, eq]; exact q0)) d2 fun L hL y => ?_⟩
   have s1 : ∀ f ∈ Algebra.adjoin A₀ {θ.1}, f ∈ (eval₂RingHom φ' θ.1).range := fun f k => by
     induction k using Algebra.adjoin_induction with
     | mem y k => exact ⟨X, (eval₂_X _ _).trans k.symm⟩

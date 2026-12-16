@@ -66,7 +66,7 @@ theorem IsLevelStructure.extendedGroupLaw (z : IsLevelStructure X π W φ l) :
   have hLattice : ∀ x, ∃ a ∈ Torsion5.intLattice n, withTensor a = localShiftPoint x := fun x =>
     (RationalLattice.exists_rational_preimage (hBetaLe5.isRat_latticePoint x)).imp fun a k => ⟨RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨x, k⟩, k⟩
   have hDvdJ : 16 * l ∣ J := hJ ▸ dvd_mul_right _ _
-  obtain ⟨d', hd⟩ := ThetaConjugation.normalize_with_positions (σ := σ) (m := 16 * l) s s ⟨8 * l, by ring⟩ (r₂ _ X.hFinMod.sg.holomorphic).1
+  obtain ⟨d', hd⟩ := ThetaConjugation.exists_scalar_map_thetaChar_eq (σ := σ) (m := 16 * l) s s ⟨8 * l, by ring⟩ (r₂ _ X.hFinMod.sg.holomorphic).1
     (r₂ F f₁).1 (by
       obtain ⟨β, k⟩ := exists_nonzero_half_translate X.hFinMod 0
       obtain ⟨a, ha⟩ := z.jet_block_map_eq_top fun _ => hpq2 β

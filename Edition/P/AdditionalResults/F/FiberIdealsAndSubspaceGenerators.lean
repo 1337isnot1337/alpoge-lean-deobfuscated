@@ -73,7 +73,7 @@ theorem fiber_ideal_and_subspace_bounds2 (hConseq2 : AdditionalConsequences) (ad
         (congrArg (aeval · P) (funext (Sum.rec (fun _ => aeval_C _ _) fun _ => aeval_X _ _))))⟩
   have l : g ≤ U 2 g := le_U 2 g
   have hUTwoGe : 65536 ≤ U 2 g := le_add_self.trans (add_le_U_succ 1 g)
-  obtain ⟨c1, c2⟩ := PureShimuraBounds2.K.SupportingConsequences.AdditionalContext.normalize_with_positions (R := U 2 g) (S := {x | Sum.elim a x ∈ S}) (𝓕 := hFinite.toFinset.image φ) hUTwoGe ((le_self_add.trans hc).trans l)
+  obtain ⟨c1, c2⟩ := PureShimuraBounds2.K.SupportingConsequences.AdditionalContext.vanishingIdeal_minimalPrimes_ncard_and_generators (R := U 2 g) (S := {x | Sum.elim a x ∈ S}) (𝓕 := hFinite.toFinset.image φ) hUTwoGe ((le_self_add.trans hc).trans l)
     (fun x u x' v => sectionDefect_of_kernelConsequences _ _ (fun P p => by simpa only [hPhiSpec] using v _ (Finset.mem_image_of_mem _ (hFinite.mem_toFinset.2 p))) u)
     (Finset.forall_mem_image.2 fun P p => (hDegreeLe P).trans ((hFinite.mem_toFinset.1 p).1.trans l)) (Finset.card_image_le.trans (n.trans uniform_mono))
   have hAckLe : PureShimuraBounds2.A 4 (U 2 g) ≤ U 9 g := (coreA_le_U (k := 4) (c := 2) le_rfl).trans uniform_mono

@@ -365,7 +365,7 @@ theorem GaloisUniformization.extendedGroupLaw [NumberField M] {j : V (Fin g) →
     simp only [map_smul, sym_smul_left, sym_smul_right] at this
     convert this using 3 <;> push_cast <;> ring
   have : NeZero c := ⟨c0⟩
-  obtain ⟨d', hd⟩ := ThetaConjugation.normalize_with_positions (σ := σ) (m := c) h.sg h.sg (hc ▸ ⟨8 * m, by ring⟩) h.sg.holomorphic f1
+  obtain ⟨d', hd⟩ := ThetaConjugation.exists_scalar_map_thetaChar_eq (σ := σ) (m := c) h.sg h.sg (hc ▸ ⟨8 * m, by ring⟩) h.sg.holomorphic f1
     h.sg.thetaChar_ne_zero (fun l => by
       rw [← Int.cast_natCast, ← latticePoint_zsmul, h.sg.translate_lattice_thetaChar, Even.neg_one_zpow ⟨8 * m * c * (l.1 ⬝ᵥ l.2), by
         simp only [Prod.smul_fst, Prod.smul_snd, smul_dotProduct, dotProduct_smul, smul_eq_mul, hc]

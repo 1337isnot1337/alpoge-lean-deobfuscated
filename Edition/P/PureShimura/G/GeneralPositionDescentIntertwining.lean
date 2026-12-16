@@ -142,7 +142,7 @@ theorem charactersAgreeOn_of_descent {E} (ce : IsAdCompatible D E) (kl : ∀ x, 
   have fx' : ∀ a, (∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → criterion_of_coordinate_denominators δ *ᵥ domainActionMatrix a = domainActionMatrix a := fun a r => castVec_intToComplex a ▸ fx _ (r c b.1.1)
   refine ⟨(congr_iff_diff_mem_ideal hp.ne_zero).2 fun i k => ?_, fun x o r i => ?_⟩
   · have n := natCast_mem_idealOfPrime_of_dvd (O := intAdjoinInvPrime p) (Dvd.intro (p ^ j) (rfl (a := M * d * p ^ j)))
-    obtain ⟨w, hWidthBound, hTwoDistLe⟩ := mem_idealOfPrime_iff.1 (normalize_with_positions _ b G n wf hc compatibleIdempotent_one (one_entry_mem _)
+    obtain ⟨w, hWidthBound, hTwoDistLe⟩ := mem_idealOfPrime_iff.1 (scaled_sub_mul_mem_ideal_of_generalPosition _ b G n wf hc compatibleIdempotent_one (one_entry_mem _)
       (fun a r => ⟨one_mulVec _, fx' a r⟩) (fun U r x a o _ => by
         obtain ⟨_, _, _, _, _, _, l, e, cg, s⟩ := h U r
         exact sub_mulVec_mem_ideal_of_intertwine l _ n (intToComplex_intertwine e) cg a o fun x₁ o₁ _ => RingIdealPair.coordinateEmbedding2 _ (ratCast_intCast_eq_complex _ ▸ (congr_iff_diff_mem_ideal hp.ne_zero).1 s.1) o₁) i k)
@@ -151,7 +151,7 @@ theorem charactersAgreeOn_of_descent {E} (ce : IsAdCompatible D E) (kl : ∀ x, 
     have := add_mem (mem_idealOfPrime_iff.2 ⟨w, hWidthBound, hTwoDistLe⟩) (RingIdealPair.congr_sub_entry_mem _ (natCast_mem_idealOfPrime_of_dvd (Dvd.intro _ rfl)) co i k)
     rwa [← Matrix.add_apply, sub_add_sub_cancel, ← ratCast_intCast_eq_complex] at this
   have n := natCast_mem_idealOfPrime_of_dvd (O := v.V.toSubring) (Dvd.intro_left (M * d) (rfl (a := M * d * p ^ j)))
-  have := add_mem (RingIdealPair.coordinateEmbedding2 _ (fun i k => mem_of_coprime_mul_mem _ rfl hp dp (normalize_with_positions _ b G n wf hc ce hEntriesMem2
+  have := add_mem (RingIdealPair.coordinateEmbedding2 _ (fun i k => mem_of_coprime_mul_mem _ rfl hp dp (scaled_sub_mul_mem_ideal_of_generalPosition _ b G n wf hc ce hEntriesMem2
     (fun a r => ⟨(kl _).1 fun y t => adjoint_mulVec_domainAction_eq_zero (r y t), fx' a r⟩) (fun U r x a o q => by
       obtain ⟨_, _, _, _, _, _, l, e, cg, s⟩ := h U r
       refine sub_mulVec_mem_ideal_of_intertwine l _ n (intToComplex_intertwine e) cg a o fun x₁ o₁ t i => mem_idealOfPrime_iff.2 ?_
@@ -168,7 +168,7 @@ theorem normExponent {ω ω' : ℂ} (e : ω * ω' = 1) (h : ∀ U, isAdaptedTrip
   have hValIff : ∀ {n : ℕ} (A : SquareMatrix n ℤ) (X : SquareMatrix n ℂ) i j, v.V.valuation ((criterion_of_coordinate_denominators (queryKey A) - X) i j) < 1 ↔ (X - intToComplex A) i j ∈ (hMax2 v.V).I :=
     fun A X i j => by rw [ratCast_intCast_eq_complex, Matrix.sub_apply, v.V.valuation.map_sub_swap]; rfl
   simp only [eigen_combo_eq_complexStructure_poly, hValIff] at h ⊢
-  have := mem_of_coprime_mul_mem (hMax2 v.V) rfl hp dp (normalize_with_positions (hMax2 v.V) b G v.lt ((C.wf _ _ _ _ m).2.2.2.2 _ hp.pos)
+  have := mem_of_coprime_mul_mem (hMax2 v.V) rfl hp dp (scaled_sub_mul_mem_ideal_of_generalPosition (hMax2 v.V) b G v.lt ((C.wf _ _ _ _ m).2.2.2.2 _ hp.pos)
     (liftArgumentPerm (ad_complex_cube (connectedComponentIn_subset _ _ b.1.1)) (a := Complex.I * (ω - ω') / 2) (b := 1 - (ω + ω') / 2)
       (by linear_combination e + (ω - ω') ^ 2 / 4 * Complex.I_sq)) compatibleIdempotent_one (one_entry_mem _) (fun a r => ⟨one_mulVec _, by
         have : ad D.L ℂ (permutationTags c) *ᵥ domainActionMatrix a = 0 := adjoint_mulVec_domainAction_eq_zero (r c b.1.1)

@@ -258,7 +258,7 @@ theorem gradingPoly : OrthogonalHeightReduction := by
       (congrArg j w)).trans (map_zero j)
     rw [← logHouse_comp_ringHom τ, show τ ∘ (u.1 *ᵥ t) = ![τ ((u.1 *ᵥ q none) 0), τ ((u.1 *ᵥ q none) 1)] from
       funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)]
-    refine (normalize_with_positions (U := (2 + (2 * m + 3) ^ 2 + 1 : ℕ) * U) (κ := n + m) (one_le_mul_of_one_le_of_one_le
+    refine (logHouse_le_of_rowColumnSelection_D_ne_zero (U := (2 + (2 * m + 3) ^ 2 + 1 : ℕ) * U) (κ := n + m) (one_le_mul_of_one_le_of_one_le
       (Nat.one_le_cast.2 (by omega)) hU) (by ring) hr r2 some ((ZMod.card p).symm ▸ p2.le) (pa := some a) (pb := some b)
       (pc := none) (pd := some d) ((congrArg τ h1).trans (map_zero τ)) (congrArg τ h2) ((congrArg τ h3).trans (map_zero τ))
       (fun o w w' => (HomogeneousSelfMap.ratio_scalar_descends u).arithmeticAction_ne_zero (hqMem o).2 ((HomogeneousSelfMap.arithmeticAction_of_gl _ _).trans (funext (Fin.forall_fin_two.2

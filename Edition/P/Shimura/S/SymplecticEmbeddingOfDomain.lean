@@ -129,7 +129,7 @@ theorem shift (m : μ ∈ hermitianDomain2 D μ₀) (h : s ∈ G D ℂ 2) : let 
     linarith
   · rw [← degree4.1 ((lieEmbed_grading e s).symm.trans ((congrArg _ h).trans (map_smul _ _ _))), (point2 e (d s h)).2.2.2, (point2 e m).2.2.2, add_mulVec, one_mulVec,
       map_add, lieEmbed_bracket, mul_smul_comm, smul_mul_assoc, smul_add, smul_sub]
-theorem normalize_with_positions (f : IsAdaptedFrame2 D μ₀ μ F) (x : ad D.L ℂ μ₀ *ᵥ ξ = -ξ) (c : ℂ) (h : (of F)ᵀ *ᵥ (c • μ₀ + ξ) = 0) :
+theorem adapted_frame_eigenspace_and_projection_identities (f : IsAdaptedFrame2 D μ₀ μ F) (x : ad D.L ℂ μ₀ *ᵥ ξ = -ξ) (c : ℂ) (h : (of F)ᵀ *ᵥ (c • μ₀ + ξ) = 0) :
     let H := MixedShimura2.inducedMap (e.σ μ₀).1; let X := (2 * I) • scalarExtensionRepresentation e ℂ ξ; let y := (e.σ μ).2; let y₁ := (e.σ μ₀).2
     (H + I • 1) * X = 0 ∧ (MixedShimura2.inducedMap (e.σ μ).1 - I • 1) * (c • (H + I • 1) + X) = 0 ∧
       (B.D.pm y * B.D.pm y₁ + (1 - B.D.pm y) * (1 - B.D.pm y₁)) *ᵥ hqMem3 ℂ e.α *ᵥ ξ = (c * I) • B.D.pm y *ᵥ permutationTags y₁ := by
@@ -170,7 +170,7 @@ theorem frame_entries_definable (ch : N.BoundedFrobeniusPrime) (hNSpec10 : N.dom
   have dt := fun y m => (((ch B.D).1 _ b2).2 y m).2.2.1
   have u : ∀ z : Vec2 n ℂ × Frame2 D μ₀, IsAdaptedFrame2 D μ₀ z.1 z.2 → ((of z.2)ᵀ * A).det ≠ 0 := fun z f d => by
     obtain ⟨c, ne, q⟩ := exists_mulVec_eq_zero_iff.2 d
-    obtain ⟨p1, p2, hPSpec⟩ := normalize_with_positions e l M hwLe idealUnit h₀ f (a1 c) 0 (by rwa [zero_smul, zero_add, mulVec_mulVec])
+    obtain ⟨p1, p2, hPSpec⟩ := adapted_frame_eigenspace_and_projection_identities e l M hwLe idealUnit h₀ f (a1 c) 0 (by rwa [zero_smul, zero_add, mulVec_mulVec])
     rw [zero_smul, zero_add] at p2
     rw [zero_mul, zero_smul] at hPSpec
     have := inj e ((smul_eq_zero_iff_right (mul_ne_zero two_ne_zero I_ne_zero)).1 ((isUnit_graph_sum l M hwLe (point2 e f.1).1 b1).mul_right_eq_zero.1
@@ -180,7 +180,7 @@ theorem frame_entries_definable (ch : N.BoundedFrobeniusPrime) (hNSpec10 : N.dom
   obtain ⟨η, v⟩ : ∃ η : Vec2 n ℂ × Frame2 D μ₀ → Vec2 (complexDimension2 D μ₀) ℂ, ∀ z, IsAdaptedFrame2 D μ₀ z.1 z.2 → ((of z.2)ᵀ * A) *ᵥ η z = (of z.2)ᵀ *ᵥ (-μ₀) :=
     ⟨fun z => ((of z.2)ᵀ * A)⁻¹ *ᵥ (of z.2)ᵀ *ᵥ (-μ₀), fun z f => by rw [mulVec_mulVec, mul_nonsing_inv _ (u z f).isUnit, one_mulVec]⟩
   have rep_mul_eta_eq : scaleFactor6 R η := .solve ((hMax2 hTransposeReg).mul (hMax2 (.const A))).of_matrix_entries (hTransposeReg.bilinear (.const (-μ₀)) toLin'.toLinearMap) fun z f => ⟨u z f, v z f⟩
-  have k := fun z (f : IsAdaptedFrame2 D μ₀ z.1 z.2) => normalize_with_positions e l M hwLe idealUnit h₀ f (a1 (η z)) 1 (by
+  have k := fun z (f : IsAdaptedFrame2 D μ₀ z.1 z.2) => adapted_frame_eigenspace_and_projection_identities e l M hwLe idealUnit h₀ f (a1 (η z)) 1 (by
     rw [one_smul, mulVec_add, mulVec_mulVec, v z f, mulVec_neg, add_neg_cancel])
   let V := fun z => (MixedShimura2.inducedMap (e.σ μ₀).1 + I • 1 + (2 * I) • scalarExtensionRepresentation e ℂ (A *ᵥ η z)) * periodGraphInclusion (e.σ μ₀).1
   have hVMatrix : weights5 R V := (hMax2 ((scaleFactor6.const _).add (rep_mul_eta_eq.ratio_scalar_descends ((2 * I) • scalarExtensionRepresentation e ℂ ∘ₗ A.mulVecLin)))).mul (hMax2 (.const _))

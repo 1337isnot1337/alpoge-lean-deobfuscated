@@ -50,7 +50,7 @@ theorem etale_charts_of_grid_decay (f1 : Siegel2.F.hMulBound6) (transfer_of_comp
       have := (cartanForm_map_one t).2 y m u
       rw [map_mul, ← e, mul_div_cancel_right₀ _ u] at this
       exact shift (cartanForm_map_one t).1 (complement_mul_add t) (eval fun j : S t => y j) this
-  obtain ⟨a', b', p1, p2, ⟨y, hy, y2⟩, H⟩ := normalize_with_positions (linear_log_le_sq o l') (n.trans l') (hτ.trans l') v (fun t => polynomial_bound_mono2 (h t).1 l') S (ha.trans l')
+  obtain ⟨a', b', p1, p2, ⟨y, hy, y2⟩, H⟩ := exists_bounded_monic_ratio_relations (linear_log_le_sq o l') (n.trans l') (hτ.trans l') v (fun t => polynomial_bound_mono2 (h t).1 l') S (ha.trans l')
     (hb.trans l') _ h1 h2 h3
   refine ⟨a', b', polynomial_bound_mono2 p1 k, polynomial_bound_mono2 p2 k, fun m => y2 (by have := hy _ m; rwa [aeval_eq_eval, map_mul] at this), fun t => ?_⟩
   obtain ⟨e, e1, e2⟩ := H t

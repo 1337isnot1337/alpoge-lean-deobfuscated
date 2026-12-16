@@ -105,7 +105,7 @@ theorem discriminant_estimates_le_bound (c₁ c₂ c₃ : ℕ) : ∃ c : ℕ, 0 
       (add_le_pow_succ_add2 h (add_le_pow_succ_add2 h (v.trans_eq (pow_one X).symm) (add_le_pow_succ_add2 h (add_le_pow_succ_add2 h (pow_mem_of_mem2 n.cast_nonneg w) (pow_mem_of_mem2 n.cast_nonneg w)) (pow_mem_of_mem2 n.cast_nonneg w)))
         (h.trans_eq (pow_one X).symm))))))) (Nat.le_succ _)⟩
 open MvPowerSeries in
-theorem normalize_with_positions {S : Scheme2} (joint_consequence_of_inputs : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S) (uniform_bound_of_inputs : GeometricPointStabilizers.uniformRestrictedStabilizerBound) (hSupport32 : ChartFillsSpecialLocus) (hEightBlockHom : AlgebraicSeriesCoeffHeightBound) (fl : ConjugatePairSeriesRelation) (embedding6 : LiftCoeffHeightBound) (cr : hPowDiv2.hasBoundedRepresentationData D)
+theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_consequence_of_inputs : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S) (uniform_bound_of_inputs : GeometricPointStabilizers.uniformRestrictedStabilizerBound) (hSupport32 : ChartFillsSpecialLocus) (hEightBlockHom : AlgebraicSeriesCoeffHeightBound) (fl : ConjugatePairSeriesRelation) (embedding6 : LiftCoeffHeightBound) (cr : hPowDiv2.hasBoundedRepresentationData D)
     (g : normProduct.GlobalChartModel (S.C D) s.s K N) (fd : FiniteDimensional ℚ K) (c₁ : ℕ) : ∃ c₂ : ℕ, ∀ ξ y (E : Frame2 s D) k η U t Λ
     (q c : SquareMatrix s.s.N ℂ) (B n : ℕ) θ (X : ℝ),
     g.On2 ξ y E → (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsAdaptedChartData s U t y Λ (q * E) → D.PrimePowerOrbitLocalSpec U B → isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q →
@@ -180,7 +180,7 @@ theorem affineHeight2 (ch : PureShimura2.N.BoundedFrobeniusPrime) : BoundedField
   intro S joint_consequence_of_inputs uniform_bound_of_inputs ta _ hSupport32 hGInput gt hEightBlockHom fl embedding6 li D G _ cr
   have hGSpec := G.local_spec_transfer.2.2.2
   obtain ⟨c₁, ta⟩ := ta D
-  choose c₂ co using fun g => normalize_with_positions (s := G.toTaggedSlotIndex) joint_consequence_of_inputs uniform_bound_of_inputs hSupport32 hEightBlockHom fl embedding6 cr g hGSpec.fin.2.1 c₁
+  choose c₂ co using fun g => exists_weightTriangular_series_denominator_bound (s := G.toTaggedSlotIndex) joint_consequence_of_inputs uniform_bound_of_inputs hSupport32 hEightBlockHom fl embedding6 cr g hGSpec.fin.2.1 c₁
   obtain ⟨c₃, hImageUpperBound⟩ := (hGSpec.fin.1.image c₂).bddAbove
   obtain ⟨c₄, li⟩ := li G.toTaggedSlotIndex fun a h => by
     obtain ⟨g, -, ξ, E, on⟩ := hGSpec.gen D.y₀ (mem_connectedComponentIn D.mem)

@@ -100,7 +100,7 @@ theorem exists_basis_subset_relAlgClosure {n : ℕ} (k : IntermediateField ℚ �
   · rintro _ ⟨j, rfl⟩
     exact subset_relAlgClosure _ ⟨j.1.1, Finset.mem_coe.2 (Finset.mem_map_of_mem _ j.2), rfl⟩
 
-theorem normalize_with_positions (rat : RationalImageAndCanonicalHeightBound) {n : ℕ} (k1_2 : IntermediateField ℚ ℂ) (left_independent_input_proof : Countable k1_2) (hq : algebraicClosure ℚ ℂ ≤ k1_2)
+theorem exists_slotIndex_card_le_of_ramanujanSystem (rat : RationalImageAndCanonicalHeightBound) {n : ℕ} (k1_2 : IntermediateField ℚ ℂ) (left_independent_input_proof : Countable k1_2) (hq : algebraicClosure ℚ ℂ ≤ k1_2)
     (D : Derivation k1_2 ℂ ℂ) (t P Q R : Fin n → ℂ) (g : Fin n → Fin 2 → Fin 2 → ℂ) (s c : ℂ) (T fiberTranslationCentralizer : Finset (Fin n))
     (a : Fin n → Fin n) (H : Fin n → Fin 2 → Fin 2 → Polynomial (Polynomial ℂ)) (a1 : ∀ i ∈ fiberTranslationCentralizer, a i = i)
     (a2 : ∀ i, i ∉ fiberTranslationCentralizer → a i ∈ T) (hNonzero : ∃ i, D (t i) ≠ 0) (hR : ∀ i, SatisfiesRamanujanSystem D (t i) (P i) (Q i) (R i)) (c1 : c ∈ k1_2)

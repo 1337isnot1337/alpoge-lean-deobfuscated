@@ -232,7 +232,7 @@ theorem bounded_valuation_frame_solutions : Ab (A 91 R) fun _ V => ∀ x : B →
         have := Nat.le_of_dvd (Int.natAbs_pos.2 M0) (Int.natCast_dvd.1 d); omega)
     exact ⟨J, fun t => ⟨n t, Nat.lt_succ_of_le (hn t)⟩, y, u, (f2 ..).1 w⟩) p hp (((hcLe3 g).up (j := 91)).trans_lt l) V v _ ⟨V.subtype.comp x, rfl⟩ fun i => (x _).2
   exact ⟨J, fun t => n t, fun t => Nat.le_of_lt_succ (n t).2, y, u, (f2 ..).2 w⟩
-theorem normalize_with_positions (hDomainAuto : Siegel2.F.domainAutomorphismProperties) (expDot : extendLie.IsEtaleCoordinates (algebraMap B (Localization.Away (R.factorial : B)) ∘ P.t)) {N p : ℕ} (hPos13 : 0 < N)
+theorem exists_etale_extension_bounded_generators (hDomainAuto : Siegel2.F.domainAutomorphismProperties) (expDot : extendLie.IsEtaleCoordinates (algebraMap B (Localization.Away (R.factorial : B)) ∘ P.t)) {N p : ℕ} (hPos13 : 0 < N)
     (d : (A 91 R).factorial ∣ N) (hp : p.Prime) (u : ¬p ∣ N) (𝔪 : Ideal B) [𝔪.IsPrime] (h : (p : B) ∈ 𝔪) :
     ∃ (U : Type) (_ : CommRing U) (_ : IsDomain U) (ι : B →+* U) (g : SquareMatrix s.N U) (n : ℕ) (υ : Fin n → U) (q : Ideal U), UniformResiduesBelowDepth s U ∧
       IsUnit (N : U) ∧ ι.Etale ∧ EquivariantBasisChanges P 𝒬 ι g ∧ q.IsPrime ∧ q.comap ι = 𝔪 ∧ BoundedGeneratingFamily (A 70 N) υ ∧ (∀ i, SubmoduleReindexing (A 70 N) υ (ι (ρ i))) ∧
@@ -278,7 +278,7 @@ theorem effective_etale_lifting_of_growth (hDomainAuto : Siegel2.F.domainAutomor
     ((map_det_killing_matrix _ _).trans (sh.standard_statement.1 ▸ o))), ex,
     fun ε g gi => exists_rational_defect_complex_points P H 𝒬 sh.standard_statement.1 sh.inv S s2 ε g gi (ex ε)⟩
   have d := (Nat.factorial_dvd_factorial (aLeM inducedMap (j := 91) (n := 99) (by omega) R)).trans d
-  have c := @normalize_with_positions _ _ _ _ _ _ _ _ _ _ g sh.sz.1 sh.sz.2.2.2.2 pd defectIdeal _ _ _ hy hDomainAuto expDot N
+  have c := @exists_etale_extension_bounded_generators _ _ _ _ _ _ _ _ _ _ g sh.sz.1 sh.sz.2.2.2.2 pd defectIdeal _ _ _ hy hDomainAuto expDot N
   refine ⟨fun p e hp u he k _ _ _ x hx => ?_, fun 𝔪 h u => ?_⟩
   · have := RingHom.ker_isPrime x
     obtain ⟨U, _, _, ι, G, -, -, q, un, -, hQCond, i, hICond, hISpec, -⟩ := c hPos13 d hp u (RingHom.ker x)

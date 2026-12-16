@@ -261,7 +261,7 @@ theorem subgroup_descent_of_noetherian (aut : domainAutomorphismProperties) (sp 
   have c : productCoeff.KernelTestBounds D μ₀ := ⟨(aut _ D μ₀ p).1, fun μ u => ((aut _ D μ₀ p).2.1 μ u).1, fun _ => PeriodFrames.exists_frame_of_mem_domain aut p, fun _ _ _ => PeriodFrames.exists_invertible_frame_change aut p⟩
   obtain ⟨T, t1, t2⟩ := b.2
   obtain ⟨T', hTLower, hTUpper⟩ := a.2
-  obtain ⟨N, U, n1, hNBound, hUSpec, hNPeriod, hUPeriod⟩ := PureShimuraBounds2.B.LayeredIndex.normalize_with_positions (H := H c) t2 hTUpper
+  obtain ⟨N, U, n1, hNBound, hUSpec, hNPeriod, hUPeriod⟩ := PureShimuraBounds2.B.LayeredIndex.exists_subgroup_normalized_le_inf_coset_reps (H := H c) t2 hTUpper
   have i : Index2 D μ₀ N (R * R).factorial := ⟨fun γ g => b.1 γ (n1 g), U, hNPeriod.trans (Nat.factorial_le (Nat.mul_le_mul t1 hTLower)), hUPeriod⟩
   obtain ⟨P, -, u⟩ := exists_subgroup_transfer_data c hUSpec aut sp noetherian3 p i b n1
   obtain ⟨Q, hQSpec, q⟩ := exists_subgroup_transfer_data c hUSpec aut sp noetherian3 p i a hNBound

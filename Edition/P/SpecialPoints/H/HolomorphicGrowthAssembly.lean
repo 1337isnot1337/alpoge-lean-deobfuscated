@@ -71,7 +71,7 @@ theorem growth_assembly_bound {R b₁ b₂ b₃ b₄ T b : ℕ} (hRPos8 : 0 < R)
     have : σ ≤ σ * b₄ * (2 * b₄ : ℝ)⁻¹ := hσ.2 (by
       rintro _ ⟨y, m, rfl⟩
       rw [← (c.bij.2 y m.1).2.1]
-      refine normalize_with_positions (G := fun v => f (c.pt v)) (w := c.cd y) (n := b₂ ^ 3) (r := (b₂ ^ 2 : ℝ)⁻¹) c.op.2.1 (holomorphic hf.1.1) (fun v o => (g _ (c.bij.1 v (o (mem_ball_self (by positivity)))).1).trans
+      refine norm_le_mul_of_nearby_small_on_closedBall (G := fun v => f (c.pt v)) (w := c.cd y) (n := b₂ ^ 3) (r := (b₂ ^ 2 : ℝ)⁻¹) c.op.2.1 (holomorphic hf.1.1) (fun v o => (g _ (c.bij.1 v (o (mem_ball_self (by positivity)))).1).trans
         (mul_le_mul_of_nonneg_left ?_ hUpperNonneg)) (hBallSubsetOmega x x1) (hBallSubsetOmega y m) (by positivity) ((norm_sub_le_of_le (ch.2.2 y m.1).1 (ch.2.2 x hx.1).1).trans ?_)
         (by positivity) ?_ (by positivity) (inv_le_one_of_one_le₀ (by linarith)) fun v o => ?_
       · refine (pow_le_pow_right₀ one_le_growth (Nat.succ_le_succ hk)).trans ((pow_le_pow_left₀ growth_pos.le (growth_le_of_norm_le (a := b₃)

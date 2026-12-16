@@ -15,7 +15,7 @@ open W (expTwoPiIDeriv reindexRat)
 open Morphism3 (hom)
 variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
-theorem normalize_with_positions (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : hPowDiv2.QuotientGrowthBound) (z : ContainsSpecialLinear2 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
+theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : hPowDiv2.QuotientGrowthBound) (z : ContainsSpecialLinear2 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
     (h : WronskianPullbackConditions β α q δ) (q0 : 0 < q) (hK6 : k ≠ 0) (c₀ : 𝒞 y₀) (fx : reindexRat α y₀ = y₀) (li : ∀ u a, scaleFactor5.isChartAnalyticAt D u y₀ → u y₀ ≠ 0 →
       (∀ᶠ x in 𝓝[D.X] y₀, u (reindexRat α x) = a * u x) → ∀ᶠ x in 𝓝[D.X] y₀, u x = u y₀) (I₀ : Fin (expTwoPiIDeriv D + 1) → Fin r)
     (n₀ : W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (expTwoPiIDeriv D + 1) * (Δ * (w * (expTwoPiIDeriv D + 1) + 1) ^ expTwoPiIDeriv D + 1)) (hj : j = w * (expTwoPiIDeriv D + 1) + 1)

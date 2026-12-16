@@ -59,7 +59,7 @@ theorem det_mul_of_row_relation {R S : n → n → ℂ} {a : n → Option n → 
   simp only [Matrix.mul_apply, of_apply, neg_mul, Finset.sum_neg_distrib]
   simpa [eq_neg_iff_add_eq_zero] using this
 
-theorem normalize_with_positions {𝓜 : Subalgebra ℂ (A → ℂ)}
+theorem exists_mul_det_cross_sub_eq_zero {𝓜 : Subalgebra ℂ (A → ℂ)}
     (ir : ∀ f ∈ 𝓜, ∀ f' ∈ 𝓜, (∀ x ∈ X, f x * f' x = 0) → (∀ x ∈ X, f x = 0) ∨ ∀ x ∈ X, f' x = 0)
     (aevalTower_aeval_scaled : (A → ℂ) → A → n → ℂ) (ch : ∀ (F : Option n → A → ℂ) P, (∀ o, F o ∈ 𝓜) → VanishesOnRays X F P → ∀ x ∈ X, ∀ s,
       ∑ o, eval (fun o => s * F o x) (pderiv o P) • aevalTower_aeval_scaled (F o) x = 0)
@@ -208,7 +208,7 @@ theorem disjoint_center (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capac
     ⟨x, (C.wf _ _ _ _ a).2.1, (e M M0 x x').2 ⟨v, a, b⟩⟩
   have hLocalF : ∀ I, D.hFLe3 M ((c.N + 1) * w + 1) (local_constancy_of_analytic_ring c (F ∘ I)) := fun I => wo D c M w _ fun i => (hCoordForm _).1
   have hLocalFMem : ∀ I, local_constancy_of_analytic_ring c (F' ∘ I) ∈ 𝓜 := fun I => (hSub19 _).2 (wo D c M w _ fun i => (hCoordForm _).2).1
-  obtain ⟨b, hMem97, ⟨x₀, hx₀, hx0⟩, hb⟩ := normalize_with_positions ir (aevalTower_aeval_scaled c) (fun G P g v x hx s => chain_of_normal c (fun o => (hLast _).1 ((hSub19 _).1 (g o)).1) v hx s)
+  obtain ⟨b, hMem97, ⟨x₀, hx₀, hx0⟩, hb⟩ := exists_mul_det_cross_sub_eq_zero ir (aevalTower_aeval_scaled c) (fun G P g v x hx s => chain_of_normal c (fun o => (hLast _).1 ((hSub19 _).1 (g o)).1) v hx s)
     σ (C.IsConjugateAtLevel σ u M) (fun x hx => let ⟨x', v, a, b⟩ := (hA x hx).1; ⟨x', (C.wf _ _ _ _ a).2.1, v, a, b⟩) r2
     (fun i => ⟨(hSub19 _).2 (hCoordForm i).1.1, (hSub19 _).2 (hCoordForm i).2.1⟩) p
     (fun e => rel sl hDim10 M0 hNilpComm (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c) fun o => (hCoordForm _).1) (local_constancy_of_analytic_ring c) (fun _ _ => rfl) I J ((hSub19 _).2 (hLocalF J).1) hy h0

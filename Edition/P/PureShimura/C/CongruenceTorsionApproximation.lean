@@ -157,7 +157,7 @@ theorem exists_adic_approximation (D : Datum2) (mk : extendLie D.n) {M : ℕ} (M
   have st := (h _ (ad_mulVec_self _)).1
   have i' := mul_eq_one_comm.1 i
   have p2 : 0 < ‖(l : ℚ_[l])‖ ^ 2 := pow_pos hrZeroCond 2
-  obtain ⟨τ, τ', k, j, w, hTau15, hMulInv12, hTauCondition, hTauGram, hAnalyticOn, hTauAction, hLtBound2, hEvalSingle⟩ := normalize_with_positions (l := l) mk
+  obtain ⟨τ, τ', k, j, w, hTau15, hMulInv12, hTauCondition, hTauGram, hAnalyticOn, hTauAction, hLtBound2, hEvalSingle⟩ := exists_rational_aut_approx_padic_pow (l := l) mk
     (Q := -(killingMatrix2 D.L ℤ * ((d * d) • 1 + (2 : ℤ) • ad D.L ℤ T ^ 2)))
     (by rw [hCastKillingProduct]; exact pd.smul (mul_self_pos.2 (Int.cast_ne_zero.2 d0))) T i' a (by rw [hCastTEqSmul, mulVec_smul, st]) (by
       have e1 := harm.twistMatrix (y := fun i => (t i : ℚ_[l])) a i

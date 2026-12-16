@@ -19,7 +19,7 @@ theorem grading_rep (lv : PureShimura2.F.CanonicalHeights2) (coordForm : Analyti
   obtain ⟨Λ, l1, hLambdaSpec, routingIndexCount, hLambdaIndex⟩ := exists_intermediate_subgroup_eq_product (Λ := D.level2 M) g1 (fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)) (norm2 lv)
   obtain ⟨T, t1, t2⟩ := finiteIndex.2
   obtain ⟨-, T', hLower, hUpper⟩ := PureShimuraBounds2.F.index (D := D) lv M0
-  obtain ⟨N, U, n1, iSupFinTwoEqMax, hUSpec, hNSpec, hBoundN⟩ := normalize_with_positions (H := D.level2 1) (fun γ g => t2 γ (isAut_unipotent_real lv g)) fun γ g => hUpper γ (isAut_unipotent_real lv g)
+  obtain ⟨N, U, n1, iSupFinTwoEqMax, hUSpec, hNSpec, hBoundN⟩ := exists_subgroup_normalized_le_inf_coset_reps (H := D.level2 1) (fun γ g => t2 γ (isAut_unipotent_real lv g)) fun γ g => hUpper γ (isAut_unipotent_real lv g)
   have i : Index2 D.L D.y₀ N b := ⟨fun γ g => finiteIndex.1 γ (n1 g), U, hNSpec.trans ((Nat.factorial_le (Nat.mul_le_mul t1 hLower)).trans (by omega)),
     fun γ g => hBoundN γ (mem_level_one_of_isAut lv g)⟩
   obtain ⟨P, -, p⟩ := exists_descent_data_of_normal_subgroup lv coordForm exists_bezout_on_zero_locus hProd5 i finiteIndex n1 hUSpec

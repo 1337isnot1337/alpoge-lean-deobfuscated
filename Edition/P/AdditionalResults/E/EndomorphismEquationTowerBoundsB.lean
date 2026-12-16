@@ -89,7 +89,7 @@ theorem exists_fin_range_cover_of_encard_le (bounded_integral_coefficient_space 
   obtain ⟨y, hProdBound, hScaledLe, hTagCapacity⟩ := boundedHeightSubfield (σ := Y) ⟨0, A.ne⟩ n1 ((Fintype.card_fin _).trans_le (le_tower3 14)) ((Fintype.card_fin _).trans_le (le_tower3 14))
     (le_tower3 14) (le_T_of_le_T ht) ((Fintype.card_coe Y).trans_le pCorrection) n0 e1 (fun z => hh z 0 _ (.inl rfl)) (fun z => hh z 1 _ (.inl rfl))
     (fun z => hh z 1 _ (.inr rfl)) a0 fun z k => (hExtend y₀ k).1 (a1 k) z
-  obtain ⟨g, s, u, hgSpec, s0, hu⟩ := normalize_with_positions φ h0 (c 1).1 hm hf (fun V => hEntrywise.2 L x φ V (Ideal.ext hx) top (_root_.funext hPhiX)) hProdBound
+  obtain ⟨g, s, u, hgSpec, s0, hu⟩ := exists_invertible_transform_endomorphism_eq φ h0 (c 1).1 hm hf (fun V => hEntrywise.2 L x φ V (Ideal.ext hx) top (_root_.funext hPhiX)) hProdBound
     fun k => (hExtend y k).2 fun z => hScaledLe z k
   have U : aeval x ∘ (fun i => linearCombination6 (g i) X) = u := _root_.funext fun i => by
     simpa only [Function.comp_apply, aeval_linear_combination2, aeval_X] using (hu i).1

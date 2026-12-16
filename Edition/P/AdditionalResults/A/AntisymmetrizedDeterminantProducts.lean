@@ -202,7 +202,7 @@ theorem exists_nonzero_minor_of_linearIndependent {B : ρ → ν → κ} (h : Li
   rw [← funext hIndexJ] at li
   exact li.comp q q.injective
 
-theorem normalize_with_positions [AddCommGroup S] [Module κ S] {P : (Λ × ρ → ν) → S} (li : LinearIndependent κ P) {B : ρ → ν → κ}
+theorem exists_mem_blockAntisymmetrize_eq_mul_blockDetProduct [AddCommGroup S] [Module κ S] {P : (Λ × ρ → ν) → S} (li : LinearIndependent κ P) {B : ρ → ν → κ}
     (hIndep81 : LinearIndependent κ B) {G M : Set S} (h1 : ∑ J, prodEval (fun p : Λ × ρ => B p.2) J • P J ∈ G)
     (h2 : ∀ x ∈ G, ∃ g : Λ × ρ → ν → κ, (∀ i, g i ∈ Submodule.span κ (range B)) ∧ x = ∑ J, prodEval g J • P J)
     (h : Submodule.span κ G ≤ Submodule.span κ {a | a ∈ Submodule.span κ G ∧ a ∈ M}) :
@@ -254,7 +254,7 @@ theorem exists_reduced_antisymmetric_element [AddCommGroup S] [Module κ S] {O :
     rw [e, ev_monomial_eq_prod_sum] at e'
     simp only [map_sum, map_smul]
     exact e'.trans (Finset.sum_congr rfl fun J _ => congrArg (· • _) (map_prod r _ _))
-  obtain ⟨a₀, c, ⟨g, hgMem, eg⟩, n0, hNonvanish⟩ := normalize_with_positions li hIndep81 (by
+  obtain ⟨a₀, c, ⟨g, hgMem, eg⟩, n0, hNonvanish⟩ := exists_mem_blockAntisymmetrize_eq_mul_blockDetProduct li hIndep81 (by
     choose b hb hEq71 using hB
     exact ⟨fun i => ∑ j, (b i.2 j : Ω) • ψ j, fun i => hb _, by rw [key, funext hEq71]⟩) (by
     rintro _ ⟨g, hg, rfl⟩

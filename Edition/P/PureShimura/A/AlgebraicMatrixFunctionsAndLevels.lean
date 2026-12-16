@@ -161,7 +161,7 @@ theorem exists_integral_lift2 {Ω ι : Type} (O : Ω → ValuationSubring ℂ) (
         h' ω (eq_one_of_one_le_mul_right (l N) (l N') a.ge) fun δ c => b δ (Finset.mem_union_right _ c)⟩⟩ },
     fun _ => Iff.rfl⟩
 
-theorem normalize_with_positions (idealUnit : Siegel2.F.domainAutomorphismProperties) (lv : F.CanonicalHeights2) (bs : ThetaBaseExistence) : levelBoundFromInputs := by
+theorem level_bound_of_automorphisms_and_theta_base (idealUnit : Siegel2.F.domainAutomorphismProperties) (lv : F.CanonicalHeights2) (bs : ThetaBaseExistence) : levelBoundFromInputs := by
   intro _ _ ch hFirstInput hSecondInput D y m al
   obtain ⟨r, θ, 𝒯, b⟩ := bs D 3 three_pos dvd_rfl
   have g := fun δ : D.level2 3 => (((lv D 3).1 _).1 δ.2).1

@@ -137,7 +137,7 @@ theorem sigma_pow_twist_mem_integral (γ : degreeFactor3 H E.W.toSubring) {g y b
       · exact zero_mem _))
   have := mul_mem cartanForm_map_one (k2 (p ^ c - 1)).1
   rwa [← mul_mul_cancel_left g2 (g.map _), ← mul_assoc _ g, mul_mul_cancel_left complement_mul_add] at this
-theorem normalize_with_positions : LatticeModel.levelBoundFromInputs := fun la ta n l H σ => by
+theorem exists_lattice_representative_of_frobenius_and_kummer : LatticeModel.levelBoundFromInputs := fun la ta n l H σ => by
   obtain ⟨c0, p0, h0⟩ := σ.std_properties
   obtain ⟨c1, -, h1⟩ := la n l H σ
   obtain ⟨c2, -, h2⟩ := ta n l H σ

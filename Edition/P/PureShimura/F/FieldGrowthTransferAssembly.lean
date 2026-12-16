@@ -40,7 +40,7 @@ theorem evalGraphClosure (fib : RelativeScaledBasisBound) (frameworkInput : F.Sp
     ⟨fun w i => w (e (.inl i)), fun w i => w (e (.inr i)), fun x x' => ⟨baseChangePointMap_inl e x x', baseChangePointMap_inr e x x'⟩, pairPoint_split e, productTheta_eq e _ _⟩
   rw [hProj] at hTSpec t1
   have hW : ∀ τ ∈ W, π τ ∈ D.X ∧ π' τ ∈ D'.X := fun τ h => (hESpec.2.1 _ _).1 (by rw [p2]; exact ((t2 τ).1 h).1)
-  obtain ⟨c, hc⟩ := normalize_with_positions fib (C.base 3 three_pos dvd_rfl).1.model (C'.base 3 three_pos dvd_rfl).1.model hW hTSpec fun x hx => by
+  obtain ⟨c, hc⟩ := exists_isBoundedAlgebraicVector_transfer fib (C.base 3 three_pos dvd_rfl).1.model (C'.base 3 three_pos dvd_rfl).1.model hW hTSpec fun x hx => by
     refine (f1 x).mono ?_
     rintro x' ⟨h1, h2⟩
     refine Set.mem_setOf.2 ((t2 (prob e x x')).2 ⟨(hESpec.2.1 x x').2 ⟨hx, h1⟩, fun f hf => ?_⟩)

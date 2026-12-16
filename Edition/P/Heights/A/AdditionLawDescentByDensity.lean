@@ -17,7 +17,7 @@ theorem exists_nonzero_smul_of_map_proportional {y y' : ι → Q} {s t : ℂ} (s
   rw [h, Pi.smul_apply, smul_eq_mul, map_mul, ← mul_assoc, k]
 theorem scale2 (s : ℂ) (y : ι → Q) {n : ℕ} (w : Fin n → ι) : ∏ i, (s • (e ∘ y)) (w i) = s ^ n * e (∏ i, y (w i)) := by
   simp [Finset.prod_mul_distrib]
-theorem normalize_with_positions [Fintype ι] [AddCommGroup V] [TopologicalSpace V] [IsTopologicalAddGroup V] [AddCommGroup T] [AddCommGroup D] {F : V → ι → ℂ} (cF : Continuous F)
+theorem addition_law_descent_of_denseRange [Fintype ι] [AddCommGroup V] [TopologicalSpace V] [IsTopologicalAddGroup V] [AddCommGroup T] [AddCommGroup D] {F : V → ι → ℂ} (cF : Continuous F)
     (ne : ∀ v, F v ≠ 0) {r : D → V} (hDense8 : DenseRange r) (hRAdd2 : ∀ a b, r (a + b) = r a + r b ∧ r (a - b) = r a - r b) (R : T → V → Prop) (jet_block_map_eq_top : ∀ t, ∃ v, R t v)
     (add : ∀ a b v v', R a v → R b v' → R (a + b) (v + v') ∧ R (a - b) (v - v')) {x : T → ι → Q} (val : ∀ t v, R t v → ∃ c : ℂ, F v = c • (e ∘ x t))
     (inj : ∀ a b v v' (s : ℂ), R a v → R b v' → F v = s • F v' → a = b) {τ : D → T} (tor : ∀ a, R (τ a) (r a)) {ξ : D → ι → Q} {c : ℂ} (hξ : ∀ a, F (r a) = c • (e ∘ ξ a)) :

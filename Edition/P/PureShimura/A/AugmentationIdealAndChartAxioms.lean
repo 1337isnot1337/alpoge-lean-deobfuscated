@@ -142,7 +142,7 @@ theorem existsUnique_lift_gradedFamily (hOrderAux : PowerSeriesLiftProperties) {
   have j : augmentationIdeal m' A ≤ (augmentationIdeal m' A ^ 2).comap φ := Ideal.span_le.2 (by
     rintro _ ⟨i, rfl⟩
     exact show φ (X i) ∈ _ from w.2.2.1 i ▸ Ideal.pow_le_pow_right W.hp.1.two_le (Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self i)) p))
-  refine (existsUnique_congr fun s => and_congr_right' (and_congr ?_ ?_)).1 (normalize_with_positions o fb (W.fourPermutations P) (augmentationIdeal m' A) c2 P
+  refine (existsUnique_congr fun s => and_congr_right' (and_congr ?_ ?_)).1 (existsUnique_structuralData_lift_of_isAdicComplete o fb (W.fourPermutations P) (augmentationIdeal m' A) c2 P
     (padicComplete_quotient_augIdeal_pow w.1) (l' φ w) (fun r => (Ideal.pow_right_mono j _).trans ((Ideal.le_comap_pow φ _).trans (Ideal.comap_mono (by
       rw [← pow_mul]; exact Ideal.pow_le_pow_right (by omega))))) wn (z₀ := C.comp x) k1_2 hRingEq fun G₂ b' => ?_)
   · exact (forall_congr' fun f => (mem_augIdeal_iff_constantCoeff _).trans (by rw [map_sub, sub_eq_zero]; rfl)).trans RingHom.ext_iff.symm

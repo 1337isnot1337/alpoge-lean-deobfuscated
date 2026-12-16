@@ -101,7 +101,7 @@ theorem exists_pullback_automorphic_factor (cn : ProjectiveThetaImageInvariance)
       D.hFLe3 M w f → H.hFLe3 M' (D.n / H.n * w) fun y => j y ^ w * f (reindexRat φ y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f,
         CoordinateRankEmbedding D M w z Δ → 0 < M' → H.hFLe3 M' (D.n / H.n * w * k) f → Int H.X Set.univ k f fun y => j y ^ w • z (reindexRat φ y) := by
   obtain ⟨h, e0, -⟩ := basis_change_eval_wronskian s' s b
-  obtain ⟨u, u1, ⟨-, boundConst, boundExp, hU3⟩, hURest⟩ := normalize_with_positions s' s b cn k inner_frame_apply_eq_matrix_sum
+  obtain ⟨u, u1, ⟨-, boundConst, boundExp, hU3⟩, hURest⟩ := exists_intertwining_automorphy_factor s' s b cn k inner_frame_apply_eq_matrix_sum
   generalize D.n / H.n = e at *
   have lm : ∀ {M M' γ}, M ∣ M' → γ ∈ D.level2 M' → γ ∈ D.level2 M := fun d => by
     apply Subgroup.closure_mono fun γ h => ?_

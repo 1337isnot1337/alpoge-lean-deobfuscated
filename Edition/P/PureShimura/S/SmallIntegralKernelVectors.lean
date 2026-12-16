@@ -99,7 +99,7 @@ theorem count2 (b : ℝ≥0) : ∃ S : Finset K, (∀ x ∈ S, IsIntegral ℤ x 
   have hCoeLe := NNReal.coe_le_coe.2 (ENNReal.coe_le_coe.1 hVolLe)
   simpa [Int.norm_eq_abs] using hCoeLe
 
-theorem normalize_with_positions {m q : ℕ} {ι : Type} [Fintype ι] (A : Fin m → ι → K) {H : ℝ}
+theorem exists_integral_kernel_vec_norm_le {m q : ℕ} {ι : Type} [Fintype ι] (A : Fin m → ι → K) {H : ℝ}
     (hA : ∀ i, Height.logHeight (A i) ≤ H * Module.finrank ℚ K) (H0 : 0 ≤ H) (q0 : 0 < q) (J : Finset ι)
     (hIndexJ : (q + 1) * m < J.card) : ∃ x : ι → K, x ≠ 0 ∧ (∀ j ∉ J, x j = 0) ∧ (∀ i, A i ⬝ᵥ x = 0) ∧ ∀ j, IsIntegral ℤ (x j) ∧
       ∀ φ : K →+* ℂ, ‖φ (x j)‖ ≤ 140 * Fintype.card ι * Real.exp (Real.log |(discr K : ℝ)| / Module.finrank ℚ K + H / q) := by
@@ -216,7 +216,7 @@ theorem small_integral_kernel_rank_bound : ArithmeticActionClosedSetCriterion :=
     rw [Set.toFinset_card]
     exact finrank_le_of_span_eq_top (v := fun j : s => V.mkQ (Pi.single j.1 1)) (top_le_iff.1 (top.trans_eq (congrArg _ (Set.image_eq_range _ _))))
   rw [Module.finrank_fin_fun] at c1
-  obtain ⟨x, x0, x1, hScaledBound, hCubicBoundLeN⟩ := normalize_with_positions A hA H0 q0 s.toFinset (by omega)
+  obtain ⟨x, x0, x1, hScaledBound, hCubicBoundLeN⟩ := exists_integral_kernel_vec_norm_le A hA H0 q0 s.toFinset (by omega)
   have xV : x ∈ V := hV ▸ Submodule.subset_span ⟨funext hScaledBound, fun j => ⟨(hCubicBoundLeN j).1, ?_⟩⟩
   · refine x0 (funext fun j => ?_)
     by_cases hj : j ∈ s

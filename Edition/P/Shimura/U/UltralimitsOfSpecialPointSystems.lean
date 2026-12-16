@@ -132,7 +132,7 @@ theorem exists_limit (R : S.IsTranslationBound S') (𝒰 : Ultrafilter ℕ) {p' 
 end SpecialPointSystem
 open SpecialPointSystem
 
-theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inputs2) : uniformLevelBound := by
+theorem core_of_theta_comparison_and_special_of_geometric_inputs (G : GeometricAndArithmeticHypotheses) (k : Inputs2) : uniformLevelBound := by
   intro ι S h
   suffices main : ∀ s a (𝒰 : Ultrafilter ℕ) (p : ℕ → (S a).A) q, (S a).sd q < s → (∀ m, p m ∈ (S a).X) → (S a).HasTaggedMatrixLimit AlgNumbers 𝒰 p q →
       ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q + (S a).total_degree_aeval_le_sq (p m) ≤ (S a).sd (p m) + (S a).total_degree_aeval_le_sq q from

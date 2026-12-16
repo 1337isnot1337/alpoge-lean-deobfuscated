@@ -64,7 +64,7 @@ theorem exists_bounded_additive_pairing (k : ℕ) : ∀ S : Finset ℂ, S.card �
     have := (sum_eq_zero_iff_of_nonneg fun _ _ => mul_self_nonneg _).1 this v ((hVMem v).2 ⟨h1, h2⟩)
     rw [mul_self_eq_zero, sub_eq_zero, hu _ _ hAMem13, hu _ _ hMem57] at this
     exact h3 this
-theorem normalize_with_positions (fx : IsTrivialOn) (k : ℕ) : ∀ (S : Finset ℂ) (R : ℕ), S.card ≤ k → HasLocalProductExpansion S → 0 ∈ S → (∀ b ∈ S, IsAlgInt b ∧ ‖b‖ ≤ R) →
+theorem exists_equivariant_partial_character_bounded_denom (fx : IsTrivialOn) (k : ℕ) : ∀ (S : Finset ℂ) (R : ℕ), S.card ≤ k → HasLocalProductExpansion S → 0 ∈ S → (∀ b ∈ S, IsAlgInt b ∧ ‖b‖ ≤ R) →
     ∃ (F : ℂ → ℂ) (W : ℕ), 0 < W ∧ W ≤ (R + 2) ^ hCompat7 k ∧ (∀ (σ : ℂ ≃+* ℂ) b, σ (F b) = F (σ b)) ∧
       (∀ b, F b ≠ 0 ∧ IsAlgInt (W * F b) ∧ IsAlgInt (W * (F b)⁻¹)) ∧ (∀ a ∈ S, ∀ b ∈ S, a + b ∈ S → F (a + b) = F a * F b) ∧
       ∀ m, 0 < m → Set.InjOn (F · ^ m) S := by
@@ -132,7 +132,7 @@ open Matrix Datum2 PureShimura2.L
 theorem doubleLowerThreshold (idealUnit : hasTranslationInvariantSize.FixingEndomorphismProperties) (D : Datum2) {C : ℕ} (hC : ∀ i, ∑ j, ∑ k, (D.L.c k i j).natAbs ≤ C) : ∀ y ∈ D.X, ∀ (t : Vec2 D.n ℤ) (B : ℕ),
     (∀ i, |t i| ≤ B) → ad D.L ℝ y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 → ∃ θ, ∃ N ≤ (B + 2) ^ quadraticDimensionBound D.n C, LatticeModel.thetaChar D t θ N := by
   classical
-  have hc := normalize_with_positions smul_up_eq_self (D.n + 1)
+  have hc := exists_equivariant_partial_character_bounded_denom smul_up_eq_self (D.n + 1)
   rw [quadraticDimensionBound]
   generalize hCompat7 (D.n + 1) = c at hc ⊢
   intro y hy t B hB e

@@ -100,7 +100,7 @@ theorem singleton_height_iff_multiplier {k K ι : Type} [Field k] [Field K] [Alg
     · rw [← e, ← map_mul, Subsingleton.elim i 0]
       exact b O o
 
-theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (effective_charts_of_local_approximation : UniformPoints2.W.blockCoordinatesCharacterize) (cast_val_of_dvd : UniformPoints2.W.PeriodRepresentationOfChartBounds) (imported_height_bound_criterion2 : UniformPoints2.W.MonicResolventBound) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) {k F K : Type} [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
+theorem exists_bounded_approximable_family (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (effective_charts_of_local_approximation : UniformPoints2.W.blockCoordinatesCharacterize) (cast_val_of_dvd : UniformPoints2.W.PeriodRepresentationOfChartBounds) (imported_height_bound_criterion2 : UniformPoints2.W.MonicResolventBound) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) {k F K : Type} [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
     [IsScalarTower k F K] {n d S B : ℕ} (al : ApproximableBySmallSet n S B) (d2 : 2 ≤ d) (nd : n ≤ d) (hS : (d + 1) ^ (3 * d + 2) ≤ S) {z : Fin (n + 1) → K} {y : Fin n → F}
     (e : ∀ i, algebraMap F K (y i) = z i.succ) (tb : IsTranscendenceBasis k z) (fg : FinitelyGeneratedExtension k K) (top : adjoin k (range y) = ⊤) (tr : Transcendental F (z 0)) {T : Set K}
     {p : MvPolynomial (Fin (n + 1)) k} (p0 : p ≠ 0) (pd : p.totalDegree ≤ d) (hp : ∀ O, Over k O → (∀ i, z i ∈ O) → O.valuation (MvPolynomial.aeval z p) = 1 →
@@ -285,7 +285,7 @@ theorem approximation_of_height_criteria (uniform_height_bound_rules : UniformPo
   obtain ⟨p, p0, pd, hp⟩ := linear_relation_descent k K n s z θ T hTSpec
   obtain ⟨baseBound, tb, top, -⟩ := hTSpec
   obtain ⟨a, b⟩ := discriminant_estimates_le_bound (s + 2) (Nat.le_add_left _ _)
-  refine normalize_with_positions uniform_height_bound_rules effective_charts_of_local_approximation cast_val_of_dvd imported_height_bound_criterion2 eta (F := adjoin k (range (z ∘ Fin.succ))) al (by omega) (by omega) b (y := fun i => ⟨z i.succ, subset_adjoin _ _ ⟨i, rfl⟩⟩) (fun _ => rfl) tb
+  refine exists_bounded_approximable_family uniform_height_bound_rules effective_charts_of_local_approximation cast_val_of_dvd imported_height_bound_criterion2 eta (F := adjoin k (range (z ∘ Fin.succ))) al (by omega) (by omega) b (y := fun i => ⟨z i.succ, subset_adjoin _ _ ⟨i, rfl⟩⟩) (fun _ => rfl) tb
     (fg_def.2 ⟨_, (finite_range z).insert θ, top⟩) (lift_injective _ (by rw [lift_adjoin, lift_top, ← range_comp]; rfl)) (transcendental_adjoin_iff.2 ?_) p0 pd hp
   rw [range_comp]
   exact tb.1.transcendental_adjoin fun ⟨i, h⟩ => Fin.succ_ne_zero i h

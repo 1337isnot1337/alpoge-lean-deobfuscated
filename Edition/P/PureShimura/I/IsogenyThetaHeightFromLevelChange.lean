@@ -75,7 +75,7 @@ theorem isogeny_theta_height_from_level_change : FurtherProperties.thetaHeightLe
   let ρ := reindexAlgEquiv ℤ ℤ (finSumFinEquiv (m := g) (n := g))
   obtain ⟨T, q, hq, qc, t1, -, t2⟩ := cf (ρ (F' * F)) (N ^ 3) fun x hx =>
     sp x (AlgHom.spectrum_apply_subset (reindexAlgEquiv ℂ ℂ (finSumFinEquiv (m := g) (n := g))) _ hx)
-  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := normalize_with_positions ε F F' hF' d0 h1 h2 e1 T hq t1 (by
+  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := exists_symplectic_map_generatorPencil ε F F' hF' d0 h1 h2 e1 T hq t1 (by
     ext1 k l
     have := congrFun (congrFun t2 k) l
     rw [map_apply, Polynomial.aeval_algHom_apply, diagonal_apply] at this

@@ -30,7 +30,7 @@ theorem descent_product_le_pow {X a h u ρ e M : ℝ} {d s : ℕ} (x : 2 ≤ X) 
   rw [pow_add, pow_mul, sq X]
   exact mul_le_mul (mul_le_mul ha hh h0 x0) ((pow_le_pow_left₀ (by positivity) q d).trans (pow_le_pow_right₀ (one_le_pow₀ x1) l)) (by positivity) (by positivity)
 
-theorem normalize_with_positions (hSubst5 : SubstitutionLaws) (hValInt : ValuationIntegralityCriteria) (sh : SizeHeightComparison) (hValCov : ValuationChangeOfVariablesBounds) {n d c₃ : ℕ} (hd : 3 ≤ d)
+theorem exists_gl_coeff_integralSize_bound (hSubst5 : SubstitutionLaws) (hValInt : ValuationIntegralityCriteria) (sh : SizeHeightComparison) (hValCov : ValuationChangeOfVariablesBounds) {n d c₃ : ℕ} (hd : 3 ≤ d)
     (h3 : ∀ (F : ComplexPolynomial n) (H : ℝ), F.IsHomogeneous d → 1 ≤ H →
       (∀ g : GL (Fin n) ℂ, 3 ≤ d → HasCoeffAndGradientBounds d H F → HasCoeffAndGradientBounds d H (subst g.val F) → ∀ i j, ‖g.val i j‖ ≤ c₃ * H ^ 2) ∧
         ∀ (g : Matrix (Fin n) (Fin n) ℂ) (B : ℝ), (∀ α, ‖F.coeff α‖ ≤ H) → 1 ≤ B → (∀ i j, ‖g i j‖ ≤ B) → ∀ α, ‖(subst g F).coeff α‖ ≤ c₃ * H * B ^ d)
@@ -137,7 +137,7 @@ theorem base_form_size_bound_of_descent : ArithmeticComputability2 → HeightSca
     rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hb', one_smul, Units.inv_mul]⟩
   rw [map_mul, map_C, map_pow, map_natCast, ← e1, ← (hSubst5 n L' _).2.2.2.1 _ _ _ hF'] at hT
   have u0 := zero_le_one.trans (hMainLemma (c₄ σ) 0 _ 0 0 1 0 r1 le_rfl).1
-  obtain ⟨γ, hγ⟩ := FormCoefficientDescent.normalize_with_positions hSubst5 hValInt sh hValCov hd (h3 σ n hn d hσ) (mul_nonneg u0 (by positivity)) (h4 σ n hn K L') N D _ F h hN hD hDLeH hF hG hT
+  obtain ⟨γ, hγ⟩ := FormCoefficientDescent.exists_gl_coeff_integralSize_bound hSubst5 hValInt sh hValCov hd (h3 σ n hn d hσ) (mul_nonneg u0 (by positivity)) (h4 σ n hn K L') N D _ F h hN hD hDLeH hF hG hT
   refine ⟨γ, fun α => ⟨(hγ α).1, fun ι => ((hγ α).2 ι).trans (le_trans ?_ (hMainLemma _ 0 _ 0 _ _ 0 r1 hM).2.2.2.2.1)⟩⟩
   obtain ⟨hLeft, hRight⟩ := (hMainLemma (c₂ σ) (c₀ σ) _ _ _ _ 0 r1 hM).2.2.2.2.2.2.1 hL
   have hBoundOfLeDiscr := fun {c : ℕ} (l : c ≤ (c₂ σ + 3) * (c₀ σ + 1) + (c₃ σ + (c₄ σ + σ))) {x : ℝ} (a : 1 ≤ x) (b : x ≤ N * |(discr K : ℝ)|) =>

@@ -123,7 +123,7 @@ def x' : PreservesUpper g r M → ℂ := F.embed2 (MixedShimura2.co M) s.c' s.q
 def y : Fin s.D.n → ℂ := F.embed2 s.D.θ s.i s.p
 def y' : Fin s.D₁.n → ℂ := F.embed2 s.D₁.θ s.i' s.q
 
-theorem normalize_with_positions {T T' : CoordinateFamily (g + r)} (h : MixedShimura2.IsAdmissibleExtension s.𝔮 T) (h' : MixedShimura2.IsAdmissibleExtension s.ambientLie T') (w : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs s.𝔟 T)
+theorem both_locus_dimensions_eq_zero_of_complexDimension_le {T T' : CoordinateFamily (g + r)} (h : MixedShimura2.IsAdmissibleExtension s.𝔮 T) (h' : MixedShimura2.IsAdmissibleExtension s.ambientLie T') (w : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs s.𝔟 T)
     (v : T ∈ StepFiber (siegelBlockMatrices g r) s.D.θ s.𝒢 (s.a ∘ s.e₁)) (lo : s.p ∈ s.D.compare_of_coordinate_dependence F.AlgNumbers T)
     (sd : s.D₁.complexDimension2 (s.D₁.toFamily2 T') ≤ s.D₁.complexDimension2 (s.D₁.toFamily2 s.q) + s.D₁.total_degree_aeval_le_sq T') : s.D.total_degree_aeval_le_sq T = 0 ∧ s.D₁.total_degree_aeval_le_sq T' = 0 := by
   have r1 := ratio_rank_le_of_dependence s.rk (s.D.discriminant_ne_zero_of_adjoint h.1) (s.D₁.discriminant_ne_zero_of_adjoint h'.1) (s.valuation_condition_algebraic_iff T T' h w h')
@@ -218,7 +218,7 @@ theorem coordinate_y_mem_ideal {I} (hI : IsValuationCompatible R (Sum.elim (Sum.
     (fun i => .inr (.inl (.inl i))) (fun i => .inr (.inl (.inr i))) (fun i => .inr (.inr i)) (fun i => .inl (.inr i))
     rfl rfl rfl rfl rfl fun i => constantLift (.inl i)
   have e : F.embed2 s.D₁.θ s.i' T' = s.y' := hGenLast.trans (funext fun i => by simpa [sub_eq_zero] using z _ (constantLift (.inr i)))
-  have k := (s.normalize_with_positions a1 a2 a3 hMulLeftLe hStep58 (le_add_right (family_dimension_le_of_mem s.G s.al.2 s.hq.1 ⟨a2.1, by
+  have k := (s.both_locus_dimensions_eq_zero_of_complexDimension_le a1 a2 a3 hMulLeftLe hStep58 (le_add_right (family_dimension_le_of_mem s.G s.al.2 s.hq.1 ⟨a2.1, by
     rintro _ ⟨k, P, hk, -, rfl⟩ h
     exact (homogeneous_zero_iff_proportional hk (proportional_normalized a7)).1 (by rw [e]; exact (homogeneous_zero_iff_proportional hk (proportional_normalized s.ne.2.2.2)).2 h)⟩))).1
   rw [(s.total_degree_aeval_le_sq T a1.1).1, ratio_rank_zero_iff_ratios_mem s.rk (s.D.discriminant_ne_zero_of_adjoint a1.1)] at k
@@ -277,7 +277,7 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialL
     rintro _ ⟨k, Q, hk, o, rfl⟩ h
     exact (hz.superset t).2 Q ((up Q).1 (hNormSmul _ (over_rename o _) (by
       rw [eval_rename, ← hGenLast]; exact (homogeneous_zero_iff_proportional hk (proportional_normalized a7)).2 h))) k hk⟩
-  have := (s.normalize_with_positions a1 a2 a3 hMulLeftLe hStep58 ((hAddBound T' m1).trans (Nat.add_le_add_left hWLeTPrime _))).2
+  have := (s.both_locus_dimensions_eq_zero_of_complexDimension_le a1 a2 a3 hMulLeftLe hStep58 ((hAddBound T' m1).trans (Nat.add_le_add_left hWLeTPrime _))).2
   exact absurd (hScaleLe.trans hWLeTPrime) (by omega)
 
 end AuxiliaryPolynomialData

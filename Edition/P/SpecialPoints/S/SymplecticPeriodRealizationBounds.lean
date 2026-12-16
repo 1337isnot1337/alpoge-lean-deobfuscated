@@ -175,7 +175,7 @@ theorem _root_.PureShimuraBounds2.SymplecticPeriods.symplectic_period_realizatio
   have hPowLePow := Nat.pow_le_pow_left (by omega : X + 2 ≤ X + B + 2) k
   have htLePowM : t (X + B + 2) ≤ (t (X + B + 2) ^ 2 * 2) ^ m := le_trans (by nlinarith) (Nat.le_self_pow (by omega) _)
   have t8 : X ≤ t (X + B + 2) := le_trans (by nlinarith) hSqLeT
-  obtain ⟨φ, φ', a1, a2, a3, hPhiEq18, hPhiPrimeEq⟩ := normalize_with_positions (W := (X + B + 2) ^ k) (T := t (X + B + 2)) hRC hG b hψ u0.isUnit
+  obtain ⟨φ, φ', a1, a2, a3, hPhiEq18, hPhiPrimeEq⟩ := segmentOutputs_of_ad_stable_pair (W := (X + B + 2) ^ k) (T := t (X + B + 2)) hRC hG b hψ u0.isUnit
     ((isUnit_iff_isUnit_det _).1 ((isUnit_iff_isUnit_det _).2 (isUnit_det_J (Fin g) ℚ)).neg) (by omega) (P 0) (P 1) ((m1 _ (hp 0)).mono ((hk _ (by omega)).1.trans hPowLePow))
     ((m1 _ (hp 1)).mono ((hk _ (by omega)).1.trans hPowLePow)) (by simp; omega) (le_trans (by nlinarith) hSqLeT) (by omega) (by omega) (by omega) (by simp; omega) h sj (x 0) (x 1)
     (fun π y p0 p1 => by

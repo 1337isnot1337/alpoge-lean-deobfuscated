@@ -10,5 +10,5 @@ set_option autoImplicit false
 namespace Complexes.EquationHeightProof
 theorem cut2 : Complexes.EquationHeightBound := fun _ _ _ _ h _ n =>
   haveI := h.1
-  normalize_with_positions h.2 fun a => n fun G m => a G m
+  exists_linear_projection_dvd_iff_mem_prime h.2 fun a => n fun G m => a G m
 end Complexes.EquationHeightProof

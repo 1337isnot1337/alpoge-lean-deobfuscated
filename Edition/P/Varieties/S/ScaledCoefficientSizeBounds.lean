@@ -24,7 +24,7 @@ theorem rowSchedule_mul_le {c r c₀ : ℕ} {X H : ℝ} (l : r ≤ c₀) (hXNonn
   rw [rowSchedule, rowSchedule, ← mul_assoc, mul_pow (2 * X)]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ H1 (Nat.pow_le_pow_left (Nat.mul_le_mul_left 2 l) c)) (by positivity)
 
-theorem normalize_with_positions (o : DirectionsIncluded) (hSchedule2 : HeightScaleEstimates) {s N n d a b : ℕ} {K : Type} [Field K] [NumberField K] {F : MultiForm s N K} (hF : IsNiceForm n d a b F)
+theorem exists_gl_integral_size_bound_of_scale_reduction (o : DirectionsIncluded) (hSchedule2 : HeightScaleEstimates) {s N n d a b : ℕ} {K : Type} [Field K] [NumberField K] {F : MultiForm s N K} (hF : IsNiceForm n d a b F)
     {r σ q c₁ c₂ cm c₆ M c : ℕ} {degreeFn : ℕ → ℕ} {Δ : ℝ} (r1 : 1 ≤ r) (hFieldAux5 : r ≤ σ) (a2 : 1 ≤ Δ) (hM : 0 < M) (q0 : 0 < q)
     (hG : IsAdapted M fun O => HasGoodModelAt n d a b O F)
     (hq : ∀ F' : MultiForm s N K, IsNiceForm n d a b F' → IsAdapted q fun O => HasGoodModelAt n d a b O F' → GoodReduction3 (N - (n + 1)) d O F')
@@ -120,7 +120,7 @@ theorem scaled_bound_holds : DirectionsIncluded → ArithmeticToolkit → Comput
     have := Int.one_le_abs (discr_ne_zero K)
     exact_mod_cast this
   have : c₁ N ≤ g₁ σ := (l1 N).trans (m1 (by omega))
-  exact ScaleReductionBounds.normalize_with_positions (c₁ := c₁ N) (cm := scaleMatReal (c₂ σ)) o e.heightBound19 hF finrank_pos hFieldAux5 a2 hM (hq σ s N n d a b K F l ha hF).1 hG (fun F' h => (hq σ s N n d a b K F' l ha h).2)
+  exact ScaleReductionBounds.exists_gl_integral_size_bound_of_scale_reduction (c₁ := c₁ N) (cm := scaleMatReal (c₂ σ)) o e.heightBound19 hF finrank_pos hFieldAux5 a2 hM (hq σ s N n d a b K F l ha hF).1 hG (fun F' h => (hq σ s N n d a b K F' l ha h).2)
     (fun F' h H H1 => (hMBound15 σ s N n d a b K F' l ha h H H1).2) (fun F' h => h2 σ s N n d a b K F' l ha h hb hFieldAux5)
     (fun c₀ l' H H1 => h1 c₀ s N n d a b K F (l.trans l') ha hF hb M H hM H1 hG) (fun c h => (lR c).trans (rightMulAction h))
     (Nat.add_le_add_right (Nat.add_le_add_left this _) 11)

@@ -14,7 +14,7 @@ open Polynomial Module IntermediateField Matrix
 theorem exists_iterated_contraction (algebraic_height_properties : algebraicHeightProperties) {R : ℕ} (hundred_le_lam : 4 ≤ R) : ∃ (M : ℕ) (c : ℂ → ℕ → ℤ), logT R 143 M ∧ (∀ z, flagWeightsSatisfy R z → ∀ m, |c z m| ≤ M) ∧
     ∀ (σ : Type) [Fintype σ] (l : σ → ℂ) (x : σ → ℚ), (∀ i, flagWeightsSatisfy R (l i)) →
       (l ⬝ᵥ (fun i => (x i : ℂ)) = 0 ↔ ∀ m, ∑ i, c (l i) m * x i = 0) := by
-  obtain ⟨-, -, _, ζ, M, Δ, m, hmSpec, top, -, -, hSpecMid, -, -, co⟩ := normalize_with_positions algebraic_height_properties hundred_le_lam (finite_bounded_algebraic R).toFinset fun z => (finite_bounded_algebraic R).mem_toFinset.1
+  obtain ⟨-, -, _, ζ, M, Δ, m, hmSpec, top, -, -, hSpecMid, -, -, co⟩ := exists_bounded_integral_primitive_element algebraic_height_properties hundred_le_lam (finite_bounded_algebraic R).toFinset fun z => (finite_bounded_algebraic R).mem_toFinset.1
   choose! q cartanForm_map_one complement_mul_add c c1 c2 using fun z (h : flagWeightsSatisfy R z) => co z ((finite_bounded_algebraic R).mem_toFinset.2 h)
   refine ⟨M, c, m, c1, fun σ _ l x h => ?_⟩
   have e : aeval (ζ : ℂ) (∑ i, x i • q (l i)) = R.factorial * l ⬝ᵥ fun i => (x i : ℂ) := by

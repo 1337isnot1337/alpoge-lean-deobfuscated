@@ -108,7 +108,7 @@ theorem homogeneous_transform_level_mul_sq (h : IsBoundedIsogeny D D d α) (w : 
       exact Finset.dvd_sum fun l _ => ((mem_principalCongruence_iff.1 g).2 l j).mul_left _
   rw [← mulVec_castInt_eq, slash_cocycle cn (height_of_mem_congruence g) m, v, slash_invariant_congruence cn w u h m, complexCast_castInt]
 
-theorem normalize_with_positions (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) {C : D.ThetaFamilyData} (h : IsBoundedIsogeny D D d α) (s : ∀ i j, |(α i j : ℝ)| ≤ e) (n : D.n ≤ e) (bs : scaleFactor5.ExpansionTermIndex 3 k (C.θ 3))
+theorem norm_transformed_theta_le (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) {C : D.ThetaFamilyData} (h : IsBoundedIsogeny D D d α) (s : ∀ i j, |(α i j : ℝ)| ≤ e) (n : D.n ≤ e) (bs : scaleFactor5.ExpansionTermIndex 3 k (C.θ 3))
     (hCongGen : congruenceGeneration D (3 * d ^ 2) b) (hCompat38 : HomogeneousGrowthBound D b) (co : CoordinateGrowthBounds D b) (cm : ThetaPolynomialComparison a e C) (l1 : b ≤ a) (routing_lower_bound : a ≤ e)
     (exists_singleton_norm_lower_bound : ((2 * b + 1) ^ D.n) ^ D.n ≤ a) (locUnif : (b * (1 + e ^ 5)) ^ b ≤ K) (overflow_le_bucket_capacity : K ^ (k + 1) ≤ W) (hStabFinite : 2 * a ≤ W)
     (hLBound12 : e * (4 * W ^ 2) ^ a + W ≤ L) (m : y ∈ D.X) (i) : ‖TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) y‖ ≤ L * ‖C.θ 3 y‖ := by
@@ -217,7 +217,7 @@ theorem height_properties_of_number_field_eq (hyPolar : heightSubmodule.Auxiliar
   have hNLeATwo : ∀ j, D.n ≤ A j (F^[2] R) := fun j => Setup6.standardProductBasis (s.2.1.1.trans (r 2))
   have hIterTwoLeA : ∀ j, F^[2] R ≤ A j (F^[4] R) := fun j => Setup6.standardProductBasis (J.ground_iterate_mono_count g (by decide) R)
   have hIterThreeLeA : ∀ j, F^[3] R ≤ A j (F^[4] R) := fun j => Setup6.standardProductBasis (J.ground_iterate_mono_count g (by decide) R)
-  have c := normalize_with_positions cn sl hyPolar (K := A 4 (F^[4] R)) (W := A 5 (F^[4] R)) (L := A 10 (F^[4] R)) h
+  have c := norm_transformed_theta_le cn sl hyPolar (K := A 4 (F^[4] R)) (W := A 5 (F^[4] R)) (L := A 10 (F^[4] R)) h
     (fun i j => (a1 i j).trans (by exact_mod_cast (Setup6.ad s.1 (j := 0) le_rfl (Setup6.constantLift s.1 (by decide))).trans (A_iterate_le_iterate g (i := 0) (k := 4) R)))
     (s.2.1.1.trans (r 4)) bs
     ((red D _ (bounded_datum_iterate g s 1)).2.2 _ (mul_pos three_pos (pow_pos h.1 2))

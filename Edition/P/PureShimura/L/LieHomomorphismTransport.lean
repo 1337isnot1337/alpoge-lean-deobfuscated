@@ -57,7 +57,7 @@ theorem share_channel_self_of_annihilated (m : T.GaloisCompatibleData σ y y' u)
   refine ⟨d, A, A, p, e, e, fun N q => ((T.wf _ _ _ _ m).2.2.2.2 N q A).2 fun x s => ?_⟩
   rw [e, show countable_algebraicClosure_rat ((d : ℚ) • a) = (d : ℝ) • countable_algebraicClosure_rat a from funext fun i => by simp [countable_algebraicClosure_rat], mulVec_smul, show _ *ᵥ countable_algebraicClosure_rat a = 0 from h x s,
     smul_zero]
-theorem normalize_with_positions (m0 : FrobeniusNorm) (pair_matching_compatibility : MatrixTransportAxioms) (hx : LinearLeafMapIntoTarget) (inducedMap : PairedLeafTransport) (pa : Pair T T') (h : D.Hom D' α) (m : T.GaloisCompatibleData σ y y' u)
+theorem exists_transported_adjoint_intertwiner (m0 : FrobeniusNorm) (pair_matching_compatibility : MatrixTransportAxioms) (hx : LinearLeafMapIntoTarget) (inducedMap : PairedLeafTransport) (pa : Pair T T') (h : D.Hom D' α) (m : T.GaloisCompatibleData σ y y' u)
     (m' : T'.GaloisCompatibleData σ (realMatrix α *ᵥ y) y'' v) (c : IsCompl U (D.lieCenter U)) (c' : ∀ a, a ∈ D.lieCenter U ↔ ∀ x ∈ D.X, IsKilledByAd D x a)
     (t : ∀ y ∈ D.X, D.IsMinimalLie U y ∧ y ∈ project2 U ∧ ∀ V, D.IsMinimalLie V y → V ≤ U) (s : ∀ a ∈ D.lieCenter U, ∃ b, shareChannel v (α *ᵥ a) b) :
     ∃ β, IsAdjointIntertwiner D D' β ∧ β.rank = α.rank ∧ IsRationallyIntertwined u v α β ∧ IsModularlyIntertwined u U U ∧ (∀ x ∈ U, IsKilledByAd D' (y'' - realMatrix β *ᵥ y') (β *ᵥ x)) ∧

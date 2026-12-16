@@ -106,7 +106,7 @@ theorem pull (sl : EntrywiseAnalyticAt.localSliceParametrization) (a : D.Nilpote
     obtain ⟨-, -, -, -, k, -⟩ := sl D a _ _ (lie_domain_eq_of_admissible s' s b).1 fun j => ⟨v j, trivial, hWitness j⟩
     obtain ⟨y, m', rfl⟩ := (lie_domain_eq_of_admissible s' s b).2.le (k _ _ y ((lie_domain_eq_of_admissible s' s b).2.ge ⟨x, m, rfl⟩) t)
     exact ⟨y, (trace_transfer s' s b m').1 (by rw [hMulVecEq]; exact t)⟩
-theorem normalize_with_positions (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) : ∃ u ∈ H.polynomialGrowthFunctions, (fun y => (u y)⁻¹) ∈ H.polynomialGrowthFunctions ∧ ∀ x ∈ H.X, u x ≠ 0 ∧
+theorem exists_intertwining_automorphy_factor (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) : ∃ u ∈ H.polynomialGrowthFunctions, (fun y => (u y)⁻¹) ∈ H.polynomialGrowthFunctions ∧ ∀ x ∈ H.X, u x ≠ 0 ∧
     (∀ γ ∈ D.level2 3, ∀ γ', IsAut2 H.L H.y₀ γ' → queryKey γ * φ = φ * queryKey γ' → act2 γ (realMatrix φ *ᵥ x) = realMatrix φ *ᵥ act2 γ' x ∧
       u (act2 γ' x) * D.idx5 (domainActionMatrix D γ) (realMatrix φ *ᵥ x) = H.idx5 (domainActionMatrix H γ') x ^ (D.n / H.n) * u x) ∧ ∀ (a : D.NilpotentConeData) (a' : H.NilpotentConeData) z z' y,
       (realMatrix φ).map ofReal *ᵥ a'.coordVal z' = a.coordVal z → (∀ j, 0 ≤ (z' j).im) → H.shift_invariant_of_le (a'.coordVal z') x y →
@@ -141,7 +141,7 @@ theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : Mod
       D.hFLe3 M w f → H.hFLe3 M' (D.n / H.n * w) fun y => j y ^ w * f (reindexRat φ y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f,
         CoordinateRankEmbedding D M w z Δ → 0 < M' → H.hFLe3 M' (D.n / H.n * w * k) f → Int H.X Set.univ k f fun y => j y ^ w • z (reindexRat φ y) := by
   obtain ⟨h, e0, -⟩ := basis_change_eval_wronskian s' s b
-  obtain ⟨u, u1, ⟨-, boundConst, boundExp, hLeMul3⟩, hMemCover2⟩ := normalize_with_positions s' s b cn k inner_frame_apply_eq_matrix_sum
+  obtain ⟨u, u1, ⟨-, boundConst, boundExp, hLeMul3⟩, hMemCover2⟩ := exists_intertwining_automorphy_factor s' s b cn k inner_frame_apply_eq_matrix_sum
   generalize D.n / H.n = e at *
   have lm : ∀ {M M' γ}, M ∣ M' → γ ∈ D.level2 M' → γ ∈ D.level2 M := fun d => by
     apply Subgroup.closure_mono fun γ h => ?_
