@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, and the replicated shift flag construction.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, and the final assembly used by its `data` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -530,6 +530,46 @@ The total splits over the two kinds of subsets (lines 350–361).
 Non-profile terms vanish, because the weight there is exactly $\ell|I|$.
 Profile terms match the old total over exponent vectors, which is at most $E$.
 So replication adds coordinates without changing the parameters or the total.
+
+#### The final assembly
+
+The `data` field is filled at [line 427](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L427) by [`weighted_presentation_reduction`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L235-L341) (original module `P.M41342`).
+Its type is [`weightedPresentationReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L293-L295).
+Its six inputs are a shifted presentation, a value lift, a different lift, a distinguished coordinate, a Taylor shift flag, and replication.
+The output is [`weightedPresentationStatement`](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L57-L73), for a number field $F$, a positive integer $n$ and a natural number $K$.
+
+First pick a small element of the different ideal.
+[`exists_small_nonzero_different`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L60-L61) gives $\delta\ne0$ in the different, with house at most $e^{L}$, where $L$ is the log approximation scale.
+The distinguished coordinate input turns $\delta$ into $\theta$ (line 239).
+Its house is at most the ideal constant times the square of the house of $\delta$, hence at most $e^{3L}$ (lines 241–250).
+
+The shifted presentation input is applied at $\theta$ (line 251).
+It gives $r$ coordinates $s$, two indices, an integer shift $v$, and a scale $\ell$.
+The count satisfies $r\le 9g$, where $d=[F:\mathbb Q]$ and [the field parameter](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L15) is $g=\lceil\log_2 d\rceil+2$.
+Also $s_{i_1}=\theta+v$, no coordinate is an integer of absolute value at most $K$, and $s$ carries a frame at $\Lambda=2\cdot10^6g^2X$ (lines 251–262).
+Here $X=L+\log(K+1)$.
+
+Two representation facts follow.
+The different lift represents each $\delta X_i$ below degree $2$ (lines 266–269). The proof drops the bound part of that input.
+The frame makes the evaluation map on integer combinations of squarefree monomials surjective (line 265).
+So the $\theta$ property gives, for each $i$, a value $a$ with $X_i-aX_{i_1}$ represented below degree $2$ (line 270).
+
+These two facts feed the flag input.
+For each $m$, it gives a Taylor shift flag for $s$ at width $4m$ (line 271).
+The replication input then repeats each coordinate $4n$ times.
+That step needs $m\le n$, so $4m\le4n$, and a size check $\ell m\le500(m+1)^5(\Lambda+g)$ (lines 300–324).
+Monotonicity allows the [stated height bound and total weight bound](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L64-L70). The latter is $n^5 L$ plus the lift bound.
+
+The returned tuple has $r(4n)$ coordinates, each a repeat of some $s_i$ (line 325).
+Its count is at most $40ng$ (lines 327–330).
+House bounds and the off-integer property come from $s$ directly.
+The size bound uses $\ell r\le\Lambda$ from the frame (lines 331–333).
+
+Last, take any $x$ in the ring of integers.
+The value lift writes $x$ with [weighted coefficients](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L38-L39) $|c_J|e^{\ell |J|}$ bounded by $8d^2$ times the house of $x$, plus $e^{2\Lambda}$ (line 335).
+[`exists_replicated_coefficients`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L205-L233) moves those coefficients to the replicated tuple.
+It puts each set in the first copy of its coordinates, so the value and the bound do not change.
+Two inequalities give the required bound. The first is $8d^2\le e^{\text{lift bound}}$ (lines 291–299). The second says that $2\Lambda$ is below the height bound (lines 284–286).
 
 <!-- passage-translation:end -->
 
