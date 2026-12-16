@@ -84,7 +84,7 @@ def modularHomSubgroup (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (n : ℕ+) : Add
   add_mem' h k s := by rw [domainActionMatrix_add, Matrix.add_mul, Matrix.mul_add, h s, k s]
   neg_mem' h s := by rw [domainActionMatrix_neg, Matrix.neg_mul, Matrix.mul_neg, h s]
 
-theorem lift (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (n m : ℕ+) (f : Matrix κ ι ℤ) (h : f ∈ modularHomSubgroup L L' n) :
+theorem lift (hDataZ : ProfiniteIntegerLaws) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (n m : ℕ+) (f : Matrix κ ι ℤ) (h : f ∈ modularHomSubgroup L L' n) :
     (m : ℕ) • f ∈ modularHomSubgroup L L' (n * m) := fun s => by
   rw [intertwines_iff_residue_sub_zero]
   intro i j
@@ -206,7 +206,7 @@ theorem importedProjectiveLevelBound (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (X
 end TorsionPoints2.P.UniformIntertwinerLifting
 
 open TorsionPoints2.P.UniformIntertwinerLifting Matrix in
-theorem TorsionPoints2.P.hom_lifting_from_sum_of_adjoints (hDataZ : TorsionPoints2.ApproximationStatement) (hI : TorsionPoints2.CyclicIsogenyBounds) (hA : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.HomLiftingFromSum := by
+theorem TorsionPoints2.P.hom_lifting_from_sum_of_adjoints (hDataZ : TorsionPoints2.ProfiniteIntegerLaws) (hI : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (hA : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.HomLiftingFromSum := by
   intro Γ ι κ _ _ _ _ _ L L' χ X ⟨E, hE⟩ ⟨E', hEPrime⟩ hApprox56
   have I := hI Γ ι κ L L'
   obtain ⟨N, p, l, k⟩ := exists_uniform_multiplier_of_lifts (TorsionPoints2.Hom L L' ⊤) (I.1 ⊤) (modularHomSubgroup L L') (lift hDataZ L L') X

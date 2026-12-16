@@ -14,7 +14,7 @@ noncomputable section
 namespace UniformPoints2.FiberDifferentialBounds.C
 open Set UniformBounds2 UniformPoints2.C
 theorem logHeight2 {k F M σ τ ι ι' κ κ' : Type} [Field k] [Field F] [Field M] [Algebra k M] [Algebra F M] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {E : σ → Derivation k M M}
-    {E' : τ → Derivation F M M} {Θ theta12 : M} {b : ι → M} {b' : ι' → M} {m : ℕ} {f : κ → M} (ε : κ' → κ) (h : hBasis2 E' F theta12 b' m f) (a : ∀ O, RelativeDerivation F O → ∀ x, FieldInequalityAt E' O m (x * theta12 ^ m) 1 → FieldInequalityAt E O m (x * Θ ^ m) 1)
+    {E' : τ → Derivation F M M} {Θ theta12 : M} {b : ι → M} {b' : ι' → M} {m : ℕ} {f : κ → M} (ε : κ' → κ) (h : hBasis2 E' F theta12 b' m f) (a : ∀ O, RelativeDerivation F O → ∀ x, HasLogJacobianValuationBound E' O m (x * theta12 ^ m) 1 → HasLogJacobianValuationBound E O m (x * Θ ^ m) 1)
     (c : ∀ O, RelativeDerivation F O → (∀ i, b i ∈ O) → ∀ i, b' i ∈ O) : hBasis2 E F Θ b m (f ∘ ε) := fun O d j l => ⟨fun π u => by
   have := (h O d (ε j) l).1 π u
   rw [mul_right_comm] at this ⊢

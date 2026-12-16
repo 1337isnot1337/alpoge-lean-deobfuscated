@@ -119,7 +119,7 @@ theorem jacobian_det_chain_rule2 (F : hFLe3 z D) (D' : Fin n → Derivation k E 
   exact jacobian_comp_eq_mul F.dual (AlgHom.id k E) D' u
 
 theorem mul_jacobian_pow_mem (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (h : ∀ b, ∀ a ∈ O, D' b a ∈ O) {M : ℕ} {g : E}
-    (hg : FieldInequalityAt D O M g 1) : g * map_log_jacobian_det D' z ^ M ∈ O := by
+    (hg : HasLogJacobianValuationBound D O M g 1) : g * map_log_jacobian_det D' z ^ M ∈ O := by
   obtain ⟨u, hu, h1⟩ := hg
   have h2 := valuation_jacobian_det_le_one D' O u fun a b => h a _ (hu b)
   rw [jacobian_det_chain_rule2 F, map_mul] at h2
@@ -152,7 +152,7 @@ theorem filteredWindow (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) 
   · exact hq O' h' u i h1 h2
 
 omit [CharZero k] in
-theorem bounded_succ_of_bounded_one {O : ValuationSubring E} (h : ∀ a, FieldInequalityAt D O 1 a 1) (M : ℕ) (g : E) : FieldInequalityAt D O (M + 1) g 1 := by
+theorem bounded_succ_of_bounded_one {O : ValuationSubring E} (h : ∀ a, HasLogJacobianValuationBound D O 1 a 1) (M : ℕ) (g : E) : HasLogJacobianValuationBound D O (M + 1) g 1 := by
   simpa using ((h 1).pow M).mul (h g)
 
 theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A : Subalgebra k E, A.FG → IsFractionRing A E → ∃ 𝓛, MonomialCertificate A 𝓛) {q : ℕ} (y : Fin q → E)
@@ -186,7 +186,7 @@ theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A 
     hFiniteTransfer _ (fun ν => kf _ _ (hPlacesA ν) (hA ν).1 (hAFrac ν)) fun ν => kf _ _ (hPlacesB ν) (hB ν).1 (hBFrac ν), fun M g H => ?_⟩
   have one : ∀ (O : ValuationSubring E) (π : E), (∀ i, y i ∈ O) → g * π ^ (M - M ⌈/⌉ μ O) = g := fun O π h => by
     rw [hMu6.2.1 O h, ceilDiv_one, Nat.sub_self, pow_zero, mul_one]
-  have hUniformizerBound : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt D O M (g * π ^ M) 1 := by
+  have hUniformizerBound : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O M (g * π ^ M) 1 := by
     intro O hO π hπ
     obtain ⟨ν, sub, -, dt⟩ := hSecondFamily O hO.2
     have e1 : (Matrix.of fun b i => D₂ ν b (z₂ ν i) / z₂ ν i).det = (∏ i, z₂ ν i)⁻¹ * map_log_jacobian_det (D₂ ν) (z₂ ν) := by

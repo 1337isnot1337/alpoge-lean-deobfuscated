@@ -12,7 +12,7 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
 open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le cross_layer_cons_zero le_E_of_le)
+open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -40,7 +40,7 @@ theorem filteredWindow (lv : F.CanonicalHeights2) (go : ZilberPink3.UniformTheta
   replace hBoundedD := hBoundedD.mono (le_self_add : R ≤ R + M)
   have k : ∀ y ∈ B.D.X, ‖𝒥 y ^ b‖ ^ 2 * EntrywiseAnalyticAt.blockMinGram B.D y ^ (2 * q * b) = (C * ((τ y).map im).det) ^ b := fun y u => by
     rw [norm_pow, pow_right_comm, pow_mul, ← mul_pow, (hC y u).2]
-  refine ⟨2 * b, cross_layer_cons_zero hBoundedD (.mul .discriminant_estimates_le_bound hRBound.mono), 2 * q * b, cross_layer_cons_zero hBoundedD (.mul (.mul .discriminant_estimates_le_bound (.pairSub (ratToReal.trans le_self_add))) hRBound.mono),
+  refine ⟨2 * b, le_E_one_of_Le hBoundedD (.mul .discriminant_estimates_le_bound hRBound.mono), 2 * q * b, le_E_one_of_Le hBoundedD (.mul (.mul .discriminant_estimates_le_bound (.pairSub (ratToReal.trans le_self_add))) hRBound.mono),
     fun y => 𝒥 y ^ b, ⟨⟨by positivity, by positivity, (HasLocalProductExpansion.holomorphic _).pow_mem hJSpec.holomorphic.1 b, fun i => holomorphic_comp_period hJSpec ms (u := (bound_of_combined_polynomial_families M · i)) (G.base.holomorphic i)⟩,
       ?_, ?_, fun y₁ u₁ => ?_⟩, ms⟩
   · rintro δ ⟨δ', v, t⟩
@@ -52,7 +52,7 @@ theorem filteredWindow (lv : F.CanonicalHeights2) (go : ZilberPink3.UniformTheta
     rw [k y u, show 2 * (2 * b) = 4 * b by ring, pow_mul, ← mul_pow, ← mul_pow, mul_left_comm _ C, ← mul_assoc (C₁ / C),
       div_mul_cancel₀ _ C0.ne']
   · obtain ⟨U, hU, u⟩ := G.base.ratIndicator _ (ms _ u₁)
-    refine ⟨_, cross_layer_cons_zero hBoundedD (.pow .discriminant_estimates_le_bound (.pairSub (cs.1.trans le_self_add))), _, Siegel4.ThetaModularProducts.isHomogeneous_prod_vars l hU, by simpa only [map_prod, eval_X] using u,
+    refine ⟨_, le_E_one_of_Le hBoundedD (.pow .discriminant_estimates_le_bound (.pairSub (cs.1.trans le_self_add))), _, Siegel4.ThetaModularProducts.isHomogeneous_prod_vars l hU, by simpa only [map_prod, eval_X] using u,
       fun j => (exists_uniform_bound8 l hU j).elim fun K hK => ⟨(C ^ (4 ^ g' + j) * K) ^ b, fun y u => ?_⟩⟩
     have := (ms y u).2.det_pos
     rw [k y u, ← mul_assoc 2, pow_mul, pow_right_comm (C * _), ← mul_pow, mul_pow C, mul_left_comm]

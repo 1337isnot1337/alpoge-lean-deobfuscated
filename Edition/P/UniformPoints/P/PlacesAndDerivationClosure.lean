@@ -134,7 +134,7 @@ theorem finite_centered_places (fg : FinitelyGeneratedExtension k K) (h : ∀ O,
   have := IntermediateField.fg_top_iff.1 fg
   have := Algebra.EssFiniteType.of_comp k (IntermediateField.adjoin k (range u)) K
   have : Module.Finite (IntermediateField.adjoin k (range u)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
-  exact finite_of_encard_le_coe (CoordinateValuations.W.left_independent_input_proof h)
+  exact finite_of_encard_le_coe (CoordinateValuations.W.encard_adapted_places_le_finrank h)
 omit [Fintype σ] [DecidableEq σ] in
 open IntermediateField in
 theorem exists_generator_in_valuation_ring (O : ValuationSubring K) {θ : K} (top : adjoin (adjoin k (range u)) {θ} = ⊤) : ∃ η ∈ O, ∀ S : Set K, η ∈ S → (∀ j, u j ∈ S) → adjoin k S = ⊤ := by

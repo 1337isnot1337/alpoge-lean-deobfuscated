@@ -15,12 +15,12 @@ namespace scaled_periods_from_chart_inputs
 
 open IsLocalRing TensorProduct
 
-def baseChangedValuationAlgebra (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [Algebra M.O O'] :
+def baseChangedValuationAlgebra (M : ImportedModel) (Γ : ComponentValuation M) (O' : Type) [CommRing O'] [Algebra M.O O'] :
     Subalgebra O' (O' ⊗[M.O] M.K) :=
   Algebra.adjoin O'
     ((Algebra.TensorProduct.includeRight : M.K →ₐ[M.O] O' ⊗[M.O] M.K) '' (Γ.V : Set M.K))
 
-theorem uniformizer_dvd_of_residue_zero (M : ImportedModel) (Γ : RelativeHeightBounds M)
+theorem uniformizer_dvd_of_residue_zero (M : ImportedModel) (Γ : ComponentValuation M)
     (hF : ∀ a : M.F, algebraMap M.F M.K a ∈ Γ.V ↔ a ∈ (algebraMap M.O M.F).range)
     (hValSurj2 : ∀ f : M.K, ∃ a : M.F, Γ.V.valuation f = Γ.V.valuation (algebraMap M.F M.K a))
     (π : M.O) (hπ : Irreducible π) (f : M.K) (hf : f ∈ Γ.V) (h0 : Γ.ρ ⟨f, hf⟩ = 0) :
@@ -62,7 +62,7 @@ theorem uniformizer_dvd_of_residue_zero (M : ImportedModel) (Γ : RelativeHeight
   obtain ⟨g, hg⟩ := (Γ.V.valuation_le_iff _ _).mp hle
   exact ⟨g, g.2, by rw [← hg, mul_comm]⟩
 
-theorem pow_dvd_coeff_of_residue_independent (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O) (hπ : Irreducible π) {d : ℕ}
+theorem pow_dvd_coeff_of_residue_independent (M : ImportedModel) (Γ : ComponentValuation M) (π : M.O) (hπ : Irreducible π) {d : ℕ}
     (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
     (hind : LinearIndependent M.residueField4 fun i => Γ.ρ ⟨f i, hf i⟩) (k : ℕ) (c : Fin d → M.O)
     (g : M.K) (hg : g ∈ Γ.V)
@@ -215,7 +215,7 @@ theorem noetherian_adjoin_tensor_image (O K O' : Type) [CommRing O] [CommRing K]
     exact Subalgebra.fg_adjoin_finset _
   exact Algebra.FiniteType.isNoetherianRing O' _
 
-theorem clear_base_changed_chart_denominator (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [Algebra M.O O']
+theorem clear_base_changed_chart_denominator (M : ImportedModel) (Γ : ComponentValuation M) (O' : Type) [CommRing O'] [Algebra M.O O']
     (B : Subalgebra M.O M.K)
     (hloc : ∀ f ∈ Γ.V, ∃ s ∈ B, Γ.V.valuation s = 1 ∧ s * f ∈ B) (x : O' ⊗[M.O] M.K)
     (hx : x ∈ baseChangedValuationAlgebra M Γ O') :
@@ -257,7 +257,7 @@ theorem clear_base_changed_chart_denominator (M : ImportedModel) (Γ : RelativeH
     · rw [mul_mul_mul_comm]
       exact mul_mem hsx hTMem23
 
-theorem noetherian_base_changed_valuation (M : ImportedModel) (Γ : RelativeHeightBounds M) (hChartRing : ChartRingProperties)
+theorem noetherian_base_changed_valuation (M : ImportedModel) (Γ : ComponentValuation M) (hChartRing : ChartRingProperties)
     (hloc : ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V →
       ∀ f ∈ Γ.V, ∃ s ∈ c.1, Γ.V.valuation s = 1 ∧ s * f ∈ c.1)
     (O' : Type) [CommRing O'] [IsNoetherianRing O'] [Algebra M.O O'] :
@@ -317,7 +317,7 @@ theorem exists_residue_map_of_dense_image (M : ImportedModel) (O' : Type) [CommR
   show e.symm (residue O' (algebraMap M.O O' a)) = residue M.O a
   exact e.symm_apply_eq.2 (ResidueField.map_residue _ a).symm
 
-theorem exists_tensor_map_killing_uniformizer (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [IsLocalRing O']
+theorem exists_tensor_map_killing_uniformizer (M : ImportedModel) (Γ : ComponentValuation M) (O' : Type) [CommRing O'] [IsLocalRing O']
     [Algebra M.O O'] (hMaxIdeal5 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
     (hResidueSurj : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') (π : M.O)
     (hπ : Irreducible π) (S : Subalgebra M.O M.K) (hS : ∀ x ∈ S, x ∈ Γ.V) :
@@ -343,7 +343,7 @@ theorem exists_tensor_map_killing_uniformizer (M : ImportedModel) (Γ : Relative
   rw [hf, (residue_eq_zero_iff π).2 ((mem_maximalIdeal π).2 hπ.not_isUnit), map_zero]
 
 
-theorem base_changed_uniformizer_not_unit (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [IsDomain O']
+theorem base_changed_uniformizer_not_unit (M : ImportedModel) (Γ : ComponentValuation M) (O' : Type) [CommRing O'] [IsDomain O']
     [IsDiscreteValuationRing O'] [Algebra M.O O'] (hff : Module.FaithfullyFlat M.O O')
     (hMaxIdeal5 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
     (hResidueSurj : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') (π : M.O)
@@ -378,7 +378,7 @@ theorem base_changed_uniformizer_not_unit (M : ImportedModel) (Γ : RelativeHeig
   rw [map_mul, hψ, zero_mul, map_one] at h4
   exact zero_ne_one h4
 
-theorem mem_span_of_adic_approximations (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [Algebra M.O O']
+theorem mem_span_of_adic_approximations (M : ImportedModel) (Γ : ComponentValuation M) (O' : Type) [CommRing O'] [Algebra M.O O']
     (hff : Module.FaithfullyFlat M.O O') (π : M.O)
     (hK : ∀ ξ : O' ⊗[M.O] M.K, (∀ k : ℕ, ∃ η ∈ baseChangedValuationAlgebra M Γ O',
       ξ = algebraMap M.O (O' ⊗[M.O] M.K) π ^ k * η) → ξ = 0)
@@ -424,7 +424,7 @@ theorem mem_span_of_adic_approximations (M : ImportedModel) (Γ : RelativeHeight
   rw [Module.FaithfullyFlat.one_tmul_eq_zero_iff, Submodule.Quotient.mk_eq_zero] at h1
   exact h1
 
-theorem lift_residue_span_mod_uniformizer (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O)
+theorem lift_residue_span_mod_uniformizer (M : ImportedModel) (Γ : ComponentValuation M) (π : M.O)
     (hDivisible10 : ∀ (f : M.K) (hf : f ∈ Γ.V), Γ.ρ ⟨f, hf⟩ = 0 →
       ∃ g ∈ Γ.V, f = algebraMap M.O M.K π * g)
     (hπ : π ≠ 0) (E : Submodule M.F M.K) {d : ℕ} (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
@@ -461,7 +461,7 @@ theorem lift_residue_span_mod_uniformizer (M : ImportedModel) (Γ : RelativeHeig
   rw [e, ← hSmulEq, ← hg']
   exact E.smul_mem _ hDiffMemE
 
-theorem exists_compatible_span_approximations (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O)
+theorem exists_compatible_span_approximations (M : ImportedModel) (Γ : ComponentValuation M) (π : M.O)
     (hDivisible10 : ∀ (f : M.K) (hf : f ∈ Γ.V), Γ.ρ ⟨f, hf⟩ = 0 →
       ∃ g ∈ Γ.V, f = algebraMap M.O M.K π * g)
     (hπ : π ≠ 0) (E : Submodule M.F M.K) {d : ℕ} (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
@@ -498,7 +498,7 @@ theorem exists_compatible_span_approximations (M : ImportedModel) (Γ : Relative
       rw [e, Function.iterate_succ_apply', pow_succ, mul_assoc, ← h1, sub_add_eq_sub_sub, ih]
       ring
 
-theorem linear_independent_of_residues (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O) (hπ : Irreducible π) {ι : Type}
+theorem linear_independent_of_residues (M : ImportedModel) (Γ : ComponentValuation M) (π : M.O) (hπ : Irreducible π) {ι : Type}
     [Fintype ι] (f : ι → M.K) (hf : ∀ i, f i ∈ Γ.V)
     (hind : LinearIndependent M.residueField4 fun i => Γ.ρ ⟨f i, hf i⟩) : LinearIndependent M.F f := by
   classical
@@ -535,7 +535,7 @@ theorem linear_independent_of_residues (M : ImportedModel) (Γ : RelativeHeightB
   exact (mul_eq_zero.1 h0).resolve_left
     (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2)
 
-theorem exists_residue_basis_lifts (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O) (hπ : Irreducible π)
+theorem exists_residue_basis_lifts (M : ImportedModel) (Γ : ComponentValuation M) (π : M.O) (hπ : Irreducible π)
     (E : Submodule M.F M.K) (hE : FiniteDimensional M.F E) :
     ∃ (d : ℕ) (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V), (∀ i, f i ∈ E) ∧
       LinearIndependent M.residueField4 (fun i => Γ.ρ ⟨f i, hf i⟩) ∧
@@ -577,7 +577,7 @@ theorem exists_residue_basis_lifts (M : ImportedModel) (Γ : RelativeHeightBound
     rw [hr, hSpan]
     exact Submodule.subset_span ⟨g, hg, hgMem19, rfl⟩
 
-theorem mem_integral_span_of_residue_indep (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O) (hπ : Irreducible π) {d : ℕ}
+theorem mem_integral_span_of_residue_indep (M : ImportedModel) (Γ : ComponentValuation M) (π : M.O) (hπ : Irreducible π) {d : ℕ}
     (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
     (hind : LinearIndependent M.residueField4 fun i => Γ.ρ ⟨f i, hf i⟩) (w : M.K) (hw : w ∈ Γ.V)
     (hSpan : w ∈ Submodule.span M.F (Set.range f)) : w ∈ Submodule.span M.O (Set.range f) := by

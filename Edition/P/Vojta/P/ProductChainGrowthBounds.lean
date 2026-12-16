@@ -38,9 +38,9 @@ theorem product_chain_weight_bound_quartic : WeightedSpanRecursionBound fun b =>
   obtain ⟨S, hS⟩ : ∃ S, S = ∑ i : Fin d, (a + Γ i + d * Γ i) := ⟨_, rfl⟩
   rw [← hS]
   show F ((j : ℕ) + 1) ∈ _ ∧ F ((j : ℕ) + 1) ∈ _
-  have u : ∀ y : JetCoeffIndex K n ι, y ∈ weightAtMost p (fun _ : ι => n) K 1 (c : ℝ) →
+  have u : ∀ y : UniformCoordPolynomial K n ι, y ∈ weightAtMost p (fun _ : ι => n) K 1 (c : ℝ) →
       y ∈ weightAtMost p (fun _ : ι => n) K 1 ((1 * c : ℕ) : ℝ) := fun y hy => by simpa using hy
-  obtain ⟨B, hB⟩ : ∃ B : ℕ → Fin d → JetCoeffIndex K n ι, B = fun (j' : ℕ) (i : Fin d) =>
+  obtain ⟨B, hB⟩ : ∃ B : ℕ → Fin d → UniformCoordPolynomial K n ι, B = fun (j' : ℕ) (i : Fin d) =>
       if (i : ℕ) < j' then ℓ i ^ (a + Γ i) * ∏ i' ∈ univ.erase i, w i' ^ Γ i else h i ^ a :=
     ⟨_, rfl⟩
   have hF : ∀ j' : ℕ, F j' = g * ∏ i, B j' i := fun j' => by subst hB; rfl
@@ -129,7 +129,7 @@ theorem product_chain_weight_bound_quartic : WeightedSpanRecursionBound fun b =>
     refine Submodule.sum_mem _ fun m hm => ?_
     have hmN : m ≤ N := Nat.lt_succ_iff.1 (mem_range.1 hm)
     rw [show R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m) *
-        ((N.choose m : ℕ) : JetCoeffIndex K n ι)) =
+        ((N.choose m : ℕ) : UniformCoordPolynomial K n ι)) =
         N.choose m • (R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m))) by
         rw [nsmul_eq_mul]; ring]
     refine nsmul_mem ?_ _

@@ -17,7 +17,7 @@ open Genus2
 
 variable {B : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : B} {b : Fin k → B} {u : WeightedPlaneAndMonicCoefficients k d} {x : ℂ × ℂ → B →ₐ[ℂ] ℂ}
 
-theorem FiberBasisData.exists_approx_in_distinct_components (H : FiberBasisData φ f b u x) {β : ℂ} {p p' : B →ₐ[ℂ] ℂ} (hp : p ∈ periodPoints2 φ β) (hp' : p' ∈ periodPoints2 φ β)
+theorem FiberBasisData.exists_approx_in_distinct_components (H : FiberBasisData φ f b u x) {β : ℂ} {p p' : B →ₐ[ℂ] ℂ} (hp : p ∈ algHomFiber φ β) (hp' : p' ∈ algHomFiber φ β)
     (hNonzero : p ≠ p') (h : Fin k → B) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∃ w w' : B →ₐ[ℂ] ℂ, w' φ = w φ ∧
       (w φ, w f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧ (w' φ, w' f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧
       (w' φ, w' f) ∉ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (w φ, w f) ∧

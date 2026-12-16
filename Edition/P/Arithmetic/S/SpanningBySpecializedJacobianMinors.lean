@@ -148,13 +148,13 @@ theorem spanning_iff_exists_nonzero_minor {S : Type} [Field S] {n : ℕ} {c : γ
     refine ⟨x ∘ Sum.inr, x ∘ Sum.inl, fun i => ?_⟩
     rw [log_deriv_eq_mul_vec_div_denominator 𝒮 hreg, Sum.elim_comp_inl_inr, hx, hu, mul_div_cancel_right₀ _ (hD _)]
 
-def int_matrix_ext_of_mod_mul_vec (n : ℕ) (i : σ) : Fin n ⊕ Fin s → MvPolynomial (Option ((γ ⊕ (Fin n × γ)) ⊕ Fin s)) ℤ :=
+def logDerivNumeratorEntryPoly (n : ℕ) (i : σ) : Fin n ⊕ Fin s → MvPolynomial (Option ((γ ⊕ (Fin n × γ)) ⊕ Fin s)) ℤ :=
   Sum.elim (fun b => ∑ k : γ, X (some (.inl (.inr (b, k)))) *
       rename (Option.map (Sum.map Sum.inl id)) ((optionEquivLeft ℤ _).symm (logDerivPartialNumerator 𝒮 (.inl k) (.inl i))))
     fun j => rename (Option.map (Sum.map Sum.inl id)) ((optionEquivLeft ℤ _).symm (logDerivPartialNumerator 𝒮 (.inr j) (.inl i)))
 
 def logDerivMinorPolynomial {n : ℕ} (J : σ → Fin n ⊕ Fin s) : Polynomial (MvPolynomial ((γ ⊕ (Fin n × γ)) ⊕ Fin s) ℤ) :=
-  optionEquivLeft ℤ _ (Matrix.of fun i j => int_matrix_ext_of_mod_mul_vec 𝒮 n i (J j)).det
+  optionEquivLeft ℤ _ (Matrix.of fun i j => logDerivNumeratorEntryPoly 𝒮 n i (J j)).det
 
 theorem eval_minor_poly_eq_det {S : Type} [Field S] {n : ℕ} (c : γ → S) (z : Fin n → γ → S) (t : Fin s → S) (ϑ : S)
     (J : σ → Fin n ⊕ Fin s) :
@@ -168,7 +168,7 @@ theorem eval_minor_poly_eq_det {S : Type} [Field S] {n : ℕ} (c : γ → S) (z 
     rcases o with _ | k | k <;> rfl
   simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Matrix.submatrix_apply, id]
   rcases J j with b | j' <;>
-    simp [int_matrix_ext_of_mod_mul_vec, logDerivNumeratorMatrix, aeval_rename, hCompEq, RelativeHeightBounds.DegreeBounds8.eval_at_root_eq_aeval]
+    simp [logDerivNumeratorEntryPoly, logDerivNumeratorMatrix, aeval_rename, hCompEq, RelativeHeightBounds.DegreeBounds8.eval_at_root_eq_aeval]
 
 theorem univariate_coefficient_bound_map_rename {τ τ' : Type} {g : ℕ} (e : τ → τ') {f : Polynomial (MvPolynomial τ ℤ)}
     (hf : UnivariateCoefficientBound g f) : UnivariateCoefficientBound g (f.map (rename e).toRingHom) :=

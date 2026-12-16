@@ -137,7 +137,7 @@ theorem homogeneousHeight_holds (hC : AnalyticUniformization.IdentityPrincipleOn
     rw [Polynomial.hom_eval₂, hComp, map_zero, ← funext (eq_optionEquiv_iff.1 e1), show evalRingHom4 p (xiFun i) = val φ (ξ i) from e2 i]
     exact eval_specialization_eq_zero φ (hξ i) e
   have hτ : ∀ (b : Bool), ∀ p ∈ 𝒮, sym (blockComponent3 b p.2.1) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (blockComponent3 b p.2.1)) c₀ ≠ 0 ∧
-      ∀ c, p.2.2 (cond b (I.u' c) (I.u c)) = ratio_const_of_sq_eq M c₀ (sym (blockComponent3 b p.2.1)) c := by
+      ∀ c, p.2.2 (cond b (I.u' c) (I.u c)) = valueRatio M c₀ (sym (blockComponent3 b p.2.1)) c := by
     intro b p hp
     obtain ⟨a1, a2, a3, hPeriod, -, hRest⟩ := (cast_val_of_dvd.periodPoints2 p hp).1
     cases b
@@ -155,7 +155,7 @@ theorem homogeneousHeight_holds (hC : AnalyticUniformization.IdentityPrincipleOn
         have := Nat.mul_le_mul_left (8 * M') (Nat.lt_succ_iff.1 (μ i).2); omega⟩
       have : U b (((2 * l : ℕ) : ℤ) • basisThreePointLimit μ) = xiFun (cond b (I.u' c) (I.u c)) := ext_of_eval_eq fun p => by
         refine Eq.trans ?_ ((hτ b p p.2).2.2 c).symm
-        rw [hUEval, ratio_const_of_sq_eq, hShiftIndep2]
+        rw [hUEval, valueRatio, hShiftIndep2]
         have h1 : (M' : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
         have h2 : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
         have h3 : (M : ℚ) = 16 * M' := by exact_mod_cast hM'

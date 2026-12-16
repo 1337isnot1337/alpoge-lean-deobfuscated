@@ -85,7 +85,7 @@ def FrobeniusDataWithWittCombinations : Prop :=
       10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t →
     t ^ combinedParameterBound 2000 n ≤ J → Real.log J ≤ t → (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) → 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 →
     ∃ S : PrimePowerApproximationData d n, ParameterSet S (exponentialParameterOffset 2000 n) J t ∧
-        ContainsSpecialLinear2 n (exponentialParameterOffset 2000 n) (parameterProductMaximum 2000 n) S.c₀ J t ∧
+        LargeParameterBounds n (exponentialParameterOffset 2000 n) (parameterProductMaximum 2000 n) S.c₀ J t ∧
         S.sizes = 𝔖 ∧ S.c₀ = 2000 ∧
       ∃ ξ : ∀ P : Nat.Primes, WittFrameCombination (p := P) (A.res P) n, ∀ P ∈ S.W, AuxiliaryEstimates (S.ζ' P) (ξ P) S.κ' S.lam
 

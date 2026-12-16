@@ -35,7 +35,7 @@ def derivationCurveVanishing : Prop := ∀ (ι : Type) [Fintype ι] (k : Complex
     ∀ f, Condition Y f → aeval z f = 0 → ∀ᶠ s in 𝓝 (0 : ℂ), aeval (y s) f = 0
 variable {g r M : ℕ}
 def tangentDeformationForm (N : ℕ) (T : CoordinateFamily (g + r)) (c₀ : UpperIndex r → LayeredIndex g M) : Prop := ∀ v : PreservesUpper g r M → ℂ,
-  LocalModelGrowth N (fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (ratio_const_of_sq_eq M (c₀ none) (tau2 T)))
+  LocalModelGrowth N (fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (valueRatio M (c₀ none) (tau2 T)))
     (fun p => MixedShimura2.co M T p / MixedShimura2.co M T (p.1, c₀ p.1)) v →
   ∃ Δ : CoordinateFamily (g + r), Δ.IsSymm ∧ tau2 Δ = 0 ∧ ∀ p, v p = derivation_div_self_sub M (tau2 T) (c₀ p.1) (localLift T p.1) (localLift Δ p.1) p.2
 def TangentDeformationExists : Prop := ∀ g M, logT 7 g M → ∀ r R, layeredSizeAtMost g r M R → ∀ T ∈ siegelBlockMatrices g r, ∀ c₀ : UpperIndex r → LayeredIndex g M,
@@ -79,7 +79,7 @@ structure withinBounds (N : ℕ) : Prop where
   card : 2 * Fintype.card D.tailIndices + Fintype.card (α ⊕ FlowVariable g r M X) ≤ N
   mem : D.T ∈ siegelBlockMatrices g r
   ζ : (D.ζ : ℂ) = Special2.seq2 M
-  u : ∀ c, (D.u c : ℂ) = ratio_const_of_sq_eq M (D.c₀.1 none) (tau2 D.T) c
+  u : ∀ c, (D.u c : ℂ) = valueRatio M (D.c₀.1 none) (tau2 D.T) c
   x : ∀ c j, (D.x (c, j) : ℂ) = hNormSmul c.1 D.e D.T j
   aevalTower_aeval_scaled : ThetaDerivativePolynomialIdentities (tau2 D.T) (D.c₀.1 none) D.𝒟 D.W
   sq : ∀ c, BoundedDyadicPoly N (D.W c) ∧ ∀ a b, BoundedDyadicPoly N (D.𝒟 c a b)

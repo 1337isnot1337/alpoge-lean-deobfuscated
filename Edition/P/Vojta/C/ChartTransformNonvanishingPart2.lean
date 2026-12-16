@@ -10,7 +10,7 @@ public import P.Vojta.W.WittChartHomogenizationAndReductionPart2
 
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 private lemma aeval_C_X_eq_C {K σ τ : Type} [Field K] (c : MvPolynomial σ K) :
     aeval (fun i => (C (X i) : MvPolynomial τ (MvPolynomial σ K))) c = C c := by
@@ -23,7 +23,7 @@ theorem witt_reduction_statement : WittReductionStatement := by
   classical
   intro p _ K _ ι n e m D q _ hq
   obtain ⟨b, hb⟩ := ne_zero_iff.mp hq
-  let Φ : JetCoeffIndex K (m + 1) ι →ₐ[K] ChartPolynomial (MvPolynomial (Fin n) K) n m :=
+  let Φ : UniformCoordPolynomial K (m + 1) ι →ₐ[K] ChartPolynomial (MvPolynomial (Fin n) K) n m :=
     aeval fun v => if h : (v.1.2 : ℕ) = 0 then C (X (e v.1.1)) else
       X (e v.1.1, ⟨v.1.2 - 1, by have h' : v.1.2 < m + 1 := v.2; omega⟩)
   have hsum : ∀ b' : Fin n × Fin m →₀ ℕ,

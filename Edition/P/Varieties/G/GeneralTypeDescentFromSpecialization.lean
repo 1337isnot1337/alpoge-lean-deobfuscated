@@ -19,7 +19,7 @@ theorem AlgebraicPoints3.generalType_of_surjective (sub : UniformBounds2.General
   sub k k B A e g (fg_top_iff.2 (.of_surjective e s))
     ⟨fun b => isAlgebraic_algebraMap (⟨b, subset_adjoin k _ (s b)⟩ : adjoin k (Set.range e))⟩
 
-theorem AlgebraicPoints3.periodPoints2 (ge : GeneratorLaws) (hIntegrality5 : NullstellensatzSaturation) {N c d : ℕ} {k R J : Type} [Field k] [IsAlgClosed k] [Field R] [Algebra k R] [Fintype J]
+theorem AlgebraicPoints3.aeval_inv_smul_eq_zero_iff (ge : GeneratorLaws) (hIntegrality5 : NullstellensatzSaturation) {N c d : ℕ} {k R J : Type} [Field k] [IsAlgClosed k] [Field R] [Algebra k R] [Fintype J]
     {G : J → Poly2 N k} (hG : ∀ j, (G j).IsHomogeneous d) (hGBound13 : IsLocalCompleteIntersection c G) {x : Fin N → R} (g : IsGenericPoint4 G x) {l : Fin N}
     (n : x l ≠ 0) (P : Poly2 N k) : aeval ((x l)⁻¹ • x) P = 0 ↔ ∀ z, z l = 1 → (∀ j, eval z (G j) = 0) → eval z P = 0 := by
   obtain ⟨m, F, h, hF, rfl⟩ := TangentDimension.exists_homogeneous_mod_dehomogenize l P
@@ -92,7 +92,7 @@ theorem general_type_descends_of_inputs : ImportedFoundations → GenericPointBa
       rw [← mul_div_mul_left _ _ (inv_ne_zero n'')]
       exact div_mem (subset_adjoin Ω _ ⟨a, rfl⟩) (subset_adjoin Ω _ ⟨b, rfl⟩))))
     have e := hg l Ω (algebraMap F Ω ∘ y') (fun P m => by rw [ev, ← h, Ideal.Quotient.eq_zero_iff_mem.2 m, map_zero, map_zero])
-      (by rwa [ev, ← h, map_ne_zero]) L (((j ∘ x') l)⁻¹ • (j ∘ x')) fun P => (periodPoints2 o.gen o.radical hGenericAux.1 hGenericAux.2.1 t1.1 n'' P).trans
+      (by rwa [ev, ← h, map_ne_zero]) L (((j ∘ x') l)⁻¹ • (j ∘ x')) fun P => (aeval_inv_smul_eq_zero_iff o.gen o.radical hGenericAux.1 hGenericAux.2.1 t1.1 n'' P).trans
         (forall_congr' fun z => by
           rw [Set.forall_mem_insert, Set.forall_mem_range, and_imp]
           refine imp_congr (by simp [sub_eq_zero]) (imp_congr_left (forall_congr' fun i => Eq.congr_left ?_))

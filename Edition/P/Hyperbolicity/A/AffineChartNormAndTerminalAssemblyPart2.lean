@@ -55,10 +55,10 @@ theorem combine_terminal_pointwise_inputs (hGramExistence : GramExistenceAndDete
       aeval (w p) G = 0 :=
     fun G hG p hp => chart_relation_vanishes hPrimitiveReprData hS hG hp
   have hRatioEqChartValues : ∀ {ι : Type} (e : ι → ImportedVarTag n Y.M C.R) (p : ComplexVec n × ℂ),
-      Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (e i))) 1 p = fun i => w p (e i) := by
+      Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (e i))) 1 p = fun i => w p (e i) := by
     intro ι e p
     funext i
-    simp only [PeriodRepresentation.ratio_const_of_sq_eq, hw, chartValues, pow_one]
+    simp only [PeriodRepresentation.normalizedPolynomialEval, hw, chartValues, pow_one]
     rw [hPrimitiveReprData.point_eval_C_delta, point_eval_eq_eval_complexification]
   have hLiftedFrameEq : (fun b a => aeval s (liftedFramePolys θ u b a)) = derivationValueFrame ω ε D := by
     rw [aeval_lifted_frame_polys, hsx]
@@ -198,15 +198,15 @@ theorem combine_terminal_pointwise_inputs (hGramExistence : GramExistenceAndDete
     have hd := hBranchDerivCompat k K n ξ t Δ Z (D j) j (Y.x i) (S (.frame 0 i)) (S (.frame j.succ i)) hPrimitiveReprData
       (fun i' => hD i' j) (by rw [hS]; simp [hs, adaptedRescalingValues, derivationFrame])
       (by rw [hS]; simp [hs, adaptedRescalingValues, derivationFrame]) U τ hU y hy
-    have e0 : (fun z => Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z, τ z) i) =
+    have e0 : (fun z => Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z, τ z) i) =
         fun z => evalAt4 (complexifyPolynomial (S (.frame 0 i))) (z, τ z) / eval z Z.additional_joint_input_proof := by
       funext z
-      simp [PeriodRepresentation.ratio_const_of_sq_eq]
+      simp [PeriodRepresentation.normalizedPolynomialEval]
     have e1 : evalAt4 (complexifyPolynomial (S (.frame j.succ i))) (y, τ y) / eval y Z.additional_joint_input_proof =
         w (y, τ y) (.frame j.succ i) := by
-      simpa [PeriodRepresentation.ratio_const_of_sq_eq] using congrFun (hRatioEqChartValues (ImportedVarTag.frame j.succ) (y, τ y)) i
+      simpa [PeriodRepresentation.normalizedPolynomialEval] using congrFun (hRatioEqChartValues (ImportedVarTag.frame j.succ) (y, τ y)) i
     rw [fderiv_apply_coord3 (fun i' => by
-      simpa [PeriodRepresentation.ratio_const_of_sq_eq] using differentiableAt_chart_ratio Z (complexifyPolynomial (S (.frame 0 i'))) hU hy)]
+      simpa [PeriodRepresentation.normalizedPolynomialEval] using differentiableAt_chart_ratio Z (complexifyPolynomial (S (.frame 0 i'))) hU hy)]
     rw [e0, hd, e1, hRatioEqChartValues (ImportedVarTag.frame 0), hRatioEqChartValues (ImportedVarTag.lift j), hdx _ hq]
   · refine ⟨B', fun p hp W hW => ?_⟩
     subst hW

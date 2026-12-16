@@ -58,7 +58,7 @@ theorem action_entry_compatible (s : AbelianVarietyGalois.absoluteGaloisGroup K)
 end TorsionPoints2.P.ModularTorsionCoordinates
 
 open TorsionPoints2.P.ModularTorsionCoordinates CategoryTheory MonObj Multiplicative in
-theorem TorsionPoints2.P.left_supplement_of_base (_ : TorsionPoints2.ApproximationStatement) : TorsionPoints2.AnalyticFrameCoordinates := by
+theorem TorsionPoints2.P.left_supplement_of_base (_ : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.RealizedLevelStructureExists := by
   intro K _ A _ e
   obtain ⟨F⟩ := ((PeriodLatticeRealization.exists_period_data_and_finite_fixers K).2 (mollify A) e).1
   let h : Multiplicative (AbelianVarietyGalois.GeometricPoint2 (mollify A)) →* GeometricPoint2 A := .mk' (fun P => P.toAdd.hom) fun _ _ => rfl

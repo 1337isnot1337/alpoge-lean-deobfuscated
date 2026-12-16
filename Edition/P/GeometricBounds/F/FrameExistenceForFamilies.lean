@@ -41,7 +41,7 @@ theorem exceptional_split_frames_holds : BasisLiftImplication := by
     have key := (hH s hs).2 φ' f' h' (u s) rfl rfl (fun _ => rfl) hp'
     obtain ⟨⟨b', hb'⟩, -, -, hFixedPoint⟩ := fl _ g k φ' f' (hComp.1 g _ hC) hk hp'.1 hp'.2.1
     have hbij := (hFixedPoint d (u s) hp'.2.2.1).2
-    have hx : ∀ T, ((u s).F T).Separable → ∀ x ∈ periodPoints2 φ' T, ∀ i,
+    have hx : ∀ T, ((u s).F T).Separable → ∀ x ∈ algHomFiber φ' T, ∀ i,
         (∑ j, P i j (s, T) * x f' ^ (j : ℕ)) / E (s, T) = x (h' i) := fun T hT x hx i => by
       rw [← (key T hT).2.2 x hx i, mul_div_cancel_left₀ _ (key T hT).2.1]
     refine ⟨fun z hz => analyticAt_polynomial_vector_div z.2 (han (s, z.1) hs).2.1 (han (s, z.1) hs).2.2 (key z.1 hz.2.1).2.1, ?_,

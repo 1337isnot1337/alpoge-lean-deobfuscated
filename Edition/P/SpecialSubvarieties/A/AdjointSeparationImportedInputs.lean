@@ -17,7 +17,7 @@ open Siegel2.F (GaloisRelated coordForm IsOptimalAt)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open ZilberPink3 (RelationInput RankPresentation StepFiber)
 open ZilberPink3.P (logHeight2 degree_height_of_input input_of_height_bound ratio_heights_le_two_mul logHeight_eq_number_field)
-open GrowthBounds (E Le cross_layer_cons_zero)
+open GrowthBounds (E Le le_E_one_of_Le)
 open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} {B : MixedDatum g} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) (C : B.D.ThetaFamilyData) (C' : B.E.ThetaFamilyData)
@@ -59,7 +59,7 @@ theorem level2 {U c β : ℕ} (hContains4 : GrowthBounds.ContainsSpecialLinear2 
     (β ^ 2) ^ c ≤ E 1 U ∧ 2 * U * β * (6 + U ^ 3 * (1 + (4 * β ^ 2 + 1) ^ c)) ≤ E 1 U ∧ 2 * c + 2 + 1 ≤ E 1 U ∧ U + 1 ≤ E 1 U := by
   subst hβ
   have h5 := le_refl U
-  refine ⟨cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_⟩ <;>
+  refine ⟨le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_⟩ <;>
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | with_reducible apply Le.add | with_reducible apply Le.mul | with_reducible apply Le.pow
 
 theorem logHeight_mul_le5 (h0 : MixedShimura2.Special2.GlobalSections2) {k : ComplexSubfield} [NumberField k] {x y : ℂ} (a : x ∈ k) (b : y ∈ k) : logHeight2 (x * y) ≤ logHeight2 x + logHeight2 y := by

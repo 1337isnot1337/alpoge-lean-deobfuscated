@@ -12,7 +12,7 @@ public import P.Vojta.W.WeightedWittPerturbationHypothesesPart2
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.AdaptedRescalingRepresentation
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open Fintype (card)
 
@@ -70,7 +70,7 @@ lemma ev_map_eq {ι K S S' : Type} [CommRing K] [CommRing S] [CommRing S'] [Alge
   congr 1
 
 lemma evalWitt_algHom {ι K S S' : Type} [Field K] [CommRing S] [CommRing S'] [Algebra K S]
-    [Algebra K S'] (f : S →ₐ[K] S') (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι) :
+    [Algebra K S'] (f : S →ₐ[K] S') (x : CoordinateFamily p ι S) (Q : UniformCoordPolynomial K (m + 1) ι) :
     (shift p m x Q).map (f : S →+* S') = shift p m (CoordinateFamily.map (f : S →+* S') x) Q := by
   have h := ev_map_eq (MvPolynomial.mapAlgHom (σ := CoordIndex fun _ : ι => m + 1) f)
     (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x + wittVariables p _ S) Q
@@ -107,7 +107,7 @@ lemma interval_lift_map {ι S S' : Type} [CommRing S] [CommRing S'] (f : S →+*
   fun a ha => h a (support_map_subset f P ha)
 
 lemma witt_eval_coeff_congr {ι K S : Type} [Field K] [CommRing S] [Algebra K S] {x y : CoordinateFamily p ι S}
-    (h : ∀ l, ∀ j < m + 1, (x l).coeff j = (y l).coeff j) (Q : JetCoeffIndex K (m + 1) ι) :
+    (h : ∀ l, ∀ j < m + 1, (x l).coeff j = (y l).coeff j) (Q : UniformCoordPolynomial K (m + 1) ι) :
     shift p m x Q = shift p m y Q := by
   unfold shift
   congr 1
@@ -135,7 +135,7 @@ lemma ev_wittVariables_monomial_one {ι K S : Type} [Field K] [CommRing S] [Alge
   exact congrArg (· ^ I v) (witt_variables_coeff_eq_X (p := p) v)
 
 lemma coeff_shift_eq_ev_D {ι K S : Type} [Field K] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S)
-    (Q : JetCoeffIndex K (m + 1) ι) (a : WittMultiIndex fun _ : ι => m + 1) :
+    (Q : UniformCoordPolynomial K (m + 1) ι) (a : WittMultiIndex fun _ : ι => m + 1) :
     (shift p m x Q).coeff a = ev K _ x (D p K a Q) := by
   classical
   have key := ev_add_taylor (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x) (wittVariables p _ S) Q
@@ -155,7 +155,7 @@ lemma coeff_shift_eq_ev_D {ι K S : Type} [Field K] [CommRing S] [Algebra K S] (
     rw [diff_eq_coeff_addition_pullback, h, map_zero]
 
 lemma exists_coeff_bound_le {ι K S : Type} [Field K] [CommRing S] [Algebra K S] [DecidableEq ι]
-    (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι) :
+    (x : CoordinateFamily p ι S) (Q : UniformCoordPolynomial K (m + 1) ι) :
     ∀ a ∈ (shift p m x Q).support, ∃ b ∈ Q.support, ∀ l, slotDegree p a l ≤ slotDegree p b l := by
   intro a ha
   rw [mem_support_iff, coeff_shift_eq_ev_D] at ha
@@ -164,7 +164,7 @@ lemma exists_coeff_bound_le {ι K S : Type} [Field K] [CommRing S] [Algebra K S]
   obtain ⟨b, hb, hbt⟩ := slot_degree_of_mem_diff_support ha'
   exact ⟨b, hb, fun l => by rw [hbt, Pi.add_apply]; exact Nat.le_add_left _ _⟩
 
-lemma coeff_eq_constantCoeff {ι K : Type} [Field K] (Q : JetCoeffIndex K (m + 1) ι)
+lemma coeff_eq_constantCoeff {ι K : Type} [Field K] (Q : UniformCoordPolynomial K (m + 1) ι)
     (a : WittMultiIndex fun _ : ι => m + 1) : Q.coeff a = constantCoeff (D p K a Q) := by
   have h1 : shift p m (0 : CoordinateFamily p ι K) Q = Q := by
     have h0 : CoordinateFamily.map (C : K →+* CoordPolynomial K fun _ : ι => m + 1) (0 : CoordinateFamily p ι K) + wittVariables p _ K =
@@ -197,7 +197,7 @@ lemma exponent_le_slotDegree {ι : Type} [DecidableEq ι] (a : WittMultiIndex fu
     exact Nat.zero_le _
 
 lemma exists_specialization_root {ι K Ω : Type} [Field K] [Field Ω] [Algebra K Ω] (x : CoordinateFamily p ι Ω)
-    (Q : JetCoeffIndex K (m + 1) ι) (hQ : Q ≠ 0) :
+    (Q : UniformCoordPolynomial K (m + 1) ι) (hQ : Q ≠ 0) :
     ∃ w, RationalPairAbove p m w (shift p m x Q) ∧ coordinateSubmodule p m w (shift p m x Q) ≠ 0 := by
   classical
   have hShiftNeZero : shift p m x Q ≠ 0 := by

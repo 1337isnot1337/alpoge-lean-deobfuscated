@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField Module
-open ArithmeticCore.E (PrimePowerApproximationData ParameterSet ContainsSpecialLinear2 hWMeasurable)
+open ArithmeticCore.E (PrimePowerApproximationData ParameterSet LargeParameterBounds hWMeasurable)
 
 def numberFieldHeightThreshold (E C : ℕ) (F : Type) [Field F] [NumberField F] : ℝ :=
   C * (logRootDiscriminant F + (1 + Real.log (finrank ℚ F)) ^ E)
@@ -64,7 +64,7 @@ structure FrameReduction (S₀ : PrimePowerApproximationData A.d₀ n) (S : Inte
     Prop where
   par : ParameterRegime2 A.F n Q V U p j₀ J t
   num : ParameterSet S₀ b J t
-  hundred_le_lam : ContainsSpecialLinear2 n b C S₀.c₀ J t
+  hundred_le_lam : LargeParameterBounds n b C S₀.c₀ J t
   above : Over S₀ S
   sizes : S₀.sizes = auxiliarySizes p G.r (V * J) G.ℓ t
   sharp_inequalities_and_all_degrees : JetReductionProperties A 2000

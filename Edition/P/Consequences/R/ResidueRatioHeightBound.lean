@@ -30,7 +30,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     (hWitness : ∀ i, ∀ f ∈ goodSet5, P.x (.inr i) f ∈ Ξ i ∧ P.x (.inr i) f ∈ targetFiltration i)
     (h0 : ∀ i, ∀ f ∈ candidates, P.x (.inr i) f ∈ Ξ i)
     (hdiff : ∀ i l, l ≠ i → P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ Ξ i ∪ targetFiltration i)
-    (hRatioInXi : ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ Ξ i)
+    (hRatioInXi : ∀ i ∉ insert o (Set.range j), relativeEvalRatio P j o a₀ a₁ i ∈ Ξ i)
     (hValsNeZero : ∀ i, ∀ u ∈ Ξ i ∪ targetFiltration i, z.val u ≠ 0 ∧ z.val (P.pd (.inr i) u) ≠ 0)
     (hEntries7 : ∀ i a, mul_vec_eq_of_cm_fixed_torsion P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A)
     (hdc : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A)
@@ -64,7 +64,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
       (fun _ => candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩)
         (E + Fintype.card M * ((Sc.card + valSet.card) * Hc / (k + 1) + 2 * Real.log N))) ∧
     ∀ i ∉ insert o (Set.range j), ∀ i' ∉ insert o (Set.range j),
-      (∀ a, ht (z.val (ratio_const_of_sq_eq P j o a₀ a i)) ≤ heightConstant2 (Fintype.card M) (Fintype.card 𝓑.Index2) *
+      (∀ a, ht (z.val (relativeEvalRatio P j o a₀ a i)) ≤ heightConstant2 (Fintype.card M) (Fintype.card 𝓑.Index2) *
         (E + ((Sc.card + valSet.card) * Hc / (k + 1) + 2 * Real.log N))) ∧
       ht (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')) ≤
         heightConstant2 (Fintype.card M) (Fintype.card 𝓑.Index2) * (E + ((Sc.card + valSet.card) * Hc / (k + 1) + 2 * Real.log N)) := by
@@ -118,13 +118,13 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
       ((Ξ i ∪ targetFiltration i).image fun u => z.val (P.pd (.inr i) u / u)) ∪
       ({z.val (h i), z.val (normalizedFactor2 P j o a₀ a₁ i)} ∪
       ((Finset.univ.image fun a => z.val (normalizedEvaluation P j a i)) ∪
-      (Finset.univ.image fun a => z.val (ratio_const_of_sq_eq P j o a₀ a i))))) ∪
+      (Finset.univ.image fun a => z.val (relativeEvalRatio P j o a₀ a i))))) ∪
       ((Sc ∪ valSet) ∪ insert (N : F) (Finset.univ.image c)) with hLiftEq
   have hValMemX : ∀ i, ∀ u ∈ Ξ i ∪ targetFiltration i, z.val (P.pd (.inr i) u / u) ∈ X := fun i u hu =>
     Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _,
       Finset.mem_union_left _ (Finset.mem_image_of_mem _ hu)⟩)
   have hMemXCases : ∀ i (y : F), (y = z.val (h i) ∨ y = z.val (normalizedFactor2 P j o a₀ a₁ i) ∨
-      (∃ a, y = z.val (normalizedEvaluation P j a i)) ∨ ∃ a, y = z.val (ratio_const_of_sq_eq P j o a₀ a i)) → y ∈ X := by
+      (∃ a, y = z.val (normalizedEvaluation P j a i)) ∨ ∃ a, y = z.val (relativeEvalRatio P j o a₀ a i)) → y ∈ X := by
     intro i y hy
     refine Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, Finset.mem_union_right _ ?_⟩)
     rcases hy with rfl | rfl | ⟨a, rfl⟩ | ⟨a, rfl⟩
@@ -419,9 +419,9 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
   set lamRest : {i : M // i ∉ Set.range j} → IndexSet T → ℝ := fun i => lam i.1
   set R : 𝓑.Index2 → IndexSet T → ℝ := fun a p => logNFactor p + ∑ b, (e a b : ℝ) * lam (j b) p + η * m a * badHeight p
   set expWeight : 𝓑.Index2 → ℝ := fun a => (m a : ℝ) with hRightMulDef
-  have hRatioFormula : ∀ a i, ratio_const_of_sq_eq P j o a₀ a i = normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ *
+  have hRatioFormula : ∀ a i, relativeEvalRatio P j o a₀ a i = normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ *
       (normalizedEvaluation P j a₀ i)⁻¹ * normalizedEvaluation P j a₀ o := fun a i => by
-    simp only [ratio_const_of_sq_eq, div_eq_mul_inv, mul_inv, inv_inv]
+    simp only [relativeEvalRatio, div_eq_mul_inv, mul_inv, inv_inv]
     ring
   have hValRatio : ∀ a, ∀ i ∉ Set.range j,
       z.val (normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ * (normalizedEvaluation P j a₀ i)⁻¹ * normalizedEvaluation P j a₀ o) =
@@ -436,7 +436,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     rw [mem_and_val_mul z (z.A.mul_mem (z.A.mul_mem h1 h2') hAZeroI) h4, mem_and_val_mul z (z.A.mul_mem h1 h2') hAZeroI,
       mem_and_val_mul z h1 h2', val_inv21 z h2 h2', val_inv21 z h3 hAZeroI]
   have hOffRange : ∀ a (i : {i : M // i ∉ Set.range j}) (p : IndexSet T),
-      Real.log (p.absValue (z.val (ratio_const_of_sq_eq P j o a₀ a i.1))) = L a i p - L a o' p - L a₀ i p + L a₀ o' p :=
+      Real.log (p.absValue (z.val (relativeEvalRatio P j o a₀ a i.1))) = L a i p - L a o' p - L a₀ i p + L a₀ o' p :=
     fun a i p => by
       rw [hRatioFormula, hValRatio a i.1 i.2, map_mul, map_mul, map_mul, map_inv₀, map_inv₀]
       exact log_mul_inv_inv_mul ((AbsoluteValue.pos_iff _).2 (hEvalNeZero39 a i.1 i.2))
@@ -456,12 +456,12 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     have hWeightA0 := hEvalNeZero39 a₀ o ho
     rcases hcases p with hb | ⟨w, rfl, hw⟩
     · left
-      have hRatioMem7 : ratio_const_of_sq_eq P j o a₀ a₁ i.1 ∈ Ξ i.1 := hRatioInXi i.1 hi'
-      have hrm : ratio_const_of_sq_eq P j o a₀ a₁ i.1 ∈ Ξ i.1 ∪ targetFiltration i.1 := Finset.mem_union_left _ hRatioMem7
-      have hr0 : ratio_const_of_sq_eq P j o a₀ a₁ i.1 ≠ 0 := hnez (hValsNeZero i.1 _ hrm).1
+      have hRatioMem7 : relativeEvalRatio P j o a₀ a₁ i.1 ∈ Ξ i.1 := hRatioInXi i.1 hi'
+      have hrm : relativeEvalRatio P j o a₀ a₁ i.1 ∈ Ξ i.1 ∪ targetFiltration i.1 := Finset.mem_union_left _ hRatioMem7
+      have hr0 : relativeEvalRatio P j o a₀ a₁ i.1 ≠ 0 := hnez (hValsNeZero i.1 _ hrm).1
       have hValEq14 := ratio_derivative_via_log_derivative P j o a₀ a₁ i.1 z hr0 (hRatioMemA i.1 _ hrm) (hfA i.1 _ hrm).1.1
         (hUnitEval3 a₀ i.1 i.2).1 (hUnitEval3 a₀ i.1 i.2).2 (by rw [hRatioFormula, hValRatio a₁ i.1 i.2])
-      have hq : p.absValue (z.val (P.pd (.inr i.1) (ratio_const_of_sq_eq P j o a₀ a₁ i.1) / ratio_const_of_sq_eq P j o a₀ a₁ i.1)) ≤
+      have hq : p.absValue (z.val (P.pd (.inr i.1) (relativeEvalRatio P j o a₀ a₁ i.1) / relativeEvalRatio P j o a₀ a₁ i.1)) ≤
           Real.exp (lam i.1 p) := by
         rw [hExpLam]
         exact (hBadXi p hb i.1 _ hRatioMem7).trans (le_max_left _ _)
@@ -545,7 +545,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     have hiNotRange : i ∉ Set.range j := fun h => hi (Set.mem_insert_of_mem _ h)
     rw [height_eq_weighted_sum_log_pos T _ (hLogSupp _ (hMemXCases i _ (Or.inr (Or.inr (Or.inr ⟨a, rfl⟩)))))]
     have hr := weighted_positive_mixed_difference_le IndexSet.lossWeight hMixedDiff hwt L lamRest logCoeff R expWeight Q U hExpPos hWeightedZero hLWeightedZero hOffRange2 hQ hUI a a₀ ⟨i, hiNotRange⟩ o'
-    have heq : ∑ p : IndexSet T, p.lossWeight * max 0 (Real.log (p.absValue (z.val (ratio_const_of_sq_eq P j o a₀ a i)))) =
+    have heq : ∑ p : IndexSet T, p.lossWeight * max 0 (Real.log (p.absValue (z.val (relativeEvalRatio P j o a₀ a i)))) =
         ∑ p : IndexSet T, p.lossWeight * max 0 (L a ⟨i, hiNotRange⟩ p - L a o' p - L a₀ ⟨i, hiNotRange⟩ p + L a₀ o' p) :=
       Finset.sum_congr rfl fun p _ => by rw [hOffRange a ⟨i, hiNotRange⟩ p]
     linarith [hMain.1]

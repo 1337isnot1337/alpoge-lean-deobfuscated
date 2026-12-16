@@ -21,7 +21,7 @@ open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result
 open MvPolynomial (eval)
 theorem separated_sets_step_bound : ProductModelCriterion → DiagonalJoinBound := by
   intro hSum R₀ hR
-  refine ⟨80804, GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.of_le2 (by norm_num) (GrowthBounds.Le.add (GrowthBounds.Le.of_nat2 le_rfl) (GrowthBounds.Le.of_nat2 le_rfl))), fun P ρ Y t k hP hn ⟨h0, h1, h2, _⟩ hY hYBound30 hρ ht hk => ?_⟩
+  refine ⟨80804, GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.of_le2 (by norm_num) (GrowthBounds.Le.add (GrowthBounds.Le.of_nat2 le_rfl) (GrowthBounds.Le.of_nat2 le_rfl))), fun P ρ Y t k hP hn ⟨h0, h1, h2, _⟩ hY hYBound30 hρ ht hk => ?_⟩
   have hOneLeInv : 1 ≤ 1 / ρ := by rw [le_div_iff₀ h0]; linarith
   have e2 : 2 / ρ = 2 * (1 / ρ) := by ring
   have hDivEq8 : 4 / ρ = 4 * (1 / ρ) := by ring

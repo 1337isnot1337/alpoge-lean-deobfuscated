@@ -133,11 +133,11 @@ abbrev ChartCoordinateIndex (r N : ℕ) := Option (Fin N) × Fin (r + 1)
 
 abbrev ChartRatioIndex (r N : ℕ) := Option (Fin (r + 1) ⊕ (Fin N × Fin (r + 1)))
 
-def ratio_const_of_sq_eq (a b : ChartCoordinateIndex r N) : MvPolynomial (ChartCoordinateIndex r N ⊕ ChartCoordinateIndex r N) ℤ := X (.inl a) * X (.inr b)
+def chartCoordProduct (a b : ChartCoordinateIndex r N) : MvPolynomial (ChartCoordinateIndex r N ⊕ ChartCoordinateIndex r N) ℤ := X (.inl a) * X (.inr b)
 
 @[simp] lemma aeval_ratio_poly {M : Type} [Field M] (v : ChartCoordinateIndex r N → M) (a b : ChartCoordinateIndex r N) :
-    aeval (withInverses v) (ratio_const_of_sq_eq a b) = v a * (v b)⁻¹ := by
-  simp [ratio_const_of_sq_eq, withInverses]
+    aeval (withInverses v) (chartCoordProduct a b) = v a * (v b)⁻¹ := by
+  simp [chartCoordProduct, withInverses]
 
 def activeChartIndices {K : Type} [Field K] (Λ : Fin (r + 1) → Finset (Fin (r + 1))) (ξ : ChartCoordinateIndex r N → K) :
     Set (Fin N × Fin (r + 1)) :=
@@ -146,10 +146,10 @@ def activeChartIndices {K : Type} [Field K] (Λ : Fin (r + 1) → Finset (Fin (r
 open Classical in
 def chartRatioPolynomial (S : Set (Fin N × Fin (r + 1))) (o : Fin (r + 1)) (ch : Fin N × Fin (r + 1) → Fin (r + 1))
     (i : Fin N × Fin (r + 1)) : ChartRatioIndex r N → MvPolynomial (ChartCoordinateIndex r N ⊕ ChartCoordinateIndex r N) ℤ
-  | none => ratio_const_of_sq_eq (some i.1, i.2) (some i.1, ch i)
-  | some (.inl l) => ratio_const_of_sq_eq (none, l) (none, o)
+  | none => chartCoordProduct (some i.1, i.2) (some i.1, ch i)
+  | some (.inl l) => chartCoordProduct (none, l) (none, o)
   | some (.inr k) =>
-    if k ∈ S then ratio_const_of_sq_eq (some k.1, k.2) (some k.1, ch k) * ratio_const_of_sq_eq (some i.1, ch i) (some i.1, i.2) else 1
+    if k ∈ S then chartCoordProduct (some k.1, k.2) (some k.1, ch k) * chartCoordProduct (some i.1, ch i) (some i.1, i.2) else 1
 
 theorem inv_ratio_mem_adjoin_of_cover {K : Type} [Field K] [CharZero K] (Λ : Fin (r + 1) → Finset (Fin (r + 1)))
     (ξ : ChartCoordinateIndex r N → K)

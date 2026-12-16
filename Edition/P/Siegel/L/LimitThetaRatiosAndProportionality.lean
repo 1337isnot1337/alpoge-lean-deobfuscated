@@ -17,7 +17,7 @@ variable {g M m n : ℕ}
 theorem reduction_chain_assembly (routing_lower_bound : GramDeterminantBounds) (zero_add_shift_eq_mixed_add_zero : growthProp) {𝒯 : Finset (Finset (LayeredIndex g M))} (lv : GradingRep g M 𝒯) {T : Finset (LayeredIndex g M)} (hT : T ∈ 𝒯)
     (hc : T.card = 4 ^ g) {c₀ : LayeredIndex g M} {β : ℂ → Point3 g} {B : ℝ} (hB : 1 ≤ B)
     (h : ∀ᶠ t : ℝ in atTop, sym (β (t * I)) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (β (t * I))) c₀ ≠ 0 ∧
-      (∀ c, ‖ratio_const_of_sq_eq M c₀ (sym (β (t * I))) c‖ ≤ B) ∧ ∃ x : ℂ, ‖x‖ ≤ B ∧ x * ∏ c ∈ T, ratio_const_of_sq_eq M c₀ (sym (β (t * I))) c = 1) :
+      (∀ c, ‖valueRatio M c₀ (sym (β (t * I))) c‖ ≤ B) ∧ ∃ x : ℂ, ‖x‖ ≤ B ∧ x * ∏ c ∈ T, valueRatio M c₀ (sym (β (t * I))) c = 1) :
     SourceCodeIndex β := by
   obtain ⟨c, C, -, H⟩ := zero_add_shift_eq_mixed_add_zero g M 𝒯 lv
   have hp : 1 ≤ B ^ 4 ^ g * B := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hB) hB
@@ -26,9 +26,9 @@ theorem reduction_chain_assembly (routing_lower_bound : GramDeterminantBounds) (
     generalize sym (β (t * I)) = τ at *
     have a1 : ‖bound_of_combined_polynomial_families M τ‖ ≤ B * ‖bound_of_combined_polynomial_families M τ c₀‖ := (pi_norm_le_iff_of_nonneg (by positivity)).2 fun c => by
       have := h3 c
-      rwa [ratio_const_of_sq_eq, norm_div, div_le_iff₀ (norm_pos_iff.2 h2)] at this
+      rwa [valueRatio, norm_div, div_le_iff₀ (norm_pos_iff.2 h2)] at this
     have a2 : ‖bound_of_combined_polynomial_families M τ c₀‖ ^ 4 ^ g ≤ B * ‖ratIndicator M T τ‖ := by
-      simp only [ratio_const_of_sq_eq, Finset.prod_div_distrib, Finset.prod_const, hc] at h5
+      simp only [valueRatio, Finset.prod_div_distrib, Finset.prod_const, hc] at h5
       rw [← mul_div_assoc, div_eq_one_iff_eq (pow_ne_zero _ h2)] at h5
       rw [← norm_pow, ← h5, norm_mul]; exact mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
     rw [Real.exp_neg, Real.exp_log (by positivity), inv_mul_le_iff₀ (by positivity), mul_assoc]
@@ -39,12 +39,12 @@ theorem reduction_chain_assembly (routing_lower_bound : GramDeterminantBounds) (
 theorem limit_theta_nonzero_and_ratio (canonical_height_bound_proof : jacobianIdentity) {𝒯 : Finset (Finset (LayeredIndex g M))} {c' : ℝ} (hBase46 : Base g M c' 𝒯) {c₀ : LayeredIndex g M}
     {β : ℂ → Point3 g} {b : Point3 g} (hb : HasTaggedMatrixLimit β b) {x : ℝ → LayeredIndex g M → ℂ} {a : LayeredIndex g M → ℂ}
     (hx : ∀ c, Tendsto (fun t => x t c) atTop (𝓝 (a c)))
-    (h : ∀ᶠ t : ℝ in atTop, bound_of_combined_polynomial_families M (sym (β (t * I))) c₀ ≠ 0 ∧ ∀ c, x t c = ratio_const_of_sq_eq M c₀ (sym (β (t * I))) c) :
+    (h : ∀ᶠ t : ℝ in atTop, bound_of_combined_polynomial_families M (sym (β (t * I))) c₀ ≠ 0 ∧ ∀ c, x t c = valueRatio M c₀ (sym (β (t * I))) c) :
     bound_of_combined_polynomial_families M (sym b) c₀ ≠ 0 ∧ ∀ c, bound_of_combined_polynomial_families M (sym b) c = bound_of_combined_polynomial_families M (sym b) c₀ * a c := by
   have h1 : ∀ c, bound_of_combined_polynomial_families M (sym b) c = bound_of_combined_polynomial_families M (sym b) c₀ * a c := fun c =>
     tendsto_nhds_unique_of_eventuallyEq (tendsto_theta_along_imag canonical_height_bound_proof hb _) ((tendsto_theta_along_imag canonical_height_bound_proof hb _).mul (hx c)) (h.mono fun t ht => by
       change bound_of_combined_polynomial_families M _ c = bound_of_combined_polynomial_families M _ c₀ * x t c
-      rw [ht.2, ratio_const_of_sq_eq, mul_div_cancel₀ _ ht.1])
+      rw [ht.2, valueRatio, mul_div_cancel₀ _ ht.1])
   refine ⟨fun h0 => ?_, h1⟩
   obtain ⟨T, hT, e⟩ := hBase46.ratIndicator _ hb.1
   obtain ⟨i, hi⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hBase46.card T hT]; positivity)

@@ -84,7 +84,7 @@ theorem ramificationBound [FiniteDimensional (adjoin k (range y)) K] (d : IsValu
     exact (eq_div_of_mul_eq ((map_ne_zero O.valuation).2 ((map_ne_zero _).2 hbNeZero7)) ((mul_comm _ _).trans e.symm)).trans (map_div₀ _ _ _).symm
   have m0 : 0 < m := (zpow_lt_one_iff_right_of_lt_one₀ (coordinate_valuation_pos d) d.2.1).1 (q.ge.trans_lt (pow_lt_one₀ zero_le u.2.1 t0.ne'))
   exact (pow_le_pow_right_of_le_one' u.2.1.le (hValLe.trans ((minpoly.natDegree_le π).trans hs))).trans (q.le.trans ((zpow_le_zpow_right_of_le_one₀ (coordinate_valuation_pos d) d.2.1.le m0).trans_eq (zpow_one _)))
-theorem left_independent_input_proof [FiniteDimensional (adjoin k (range y)) K] (h : ∀ O, IsValuationAdaptedBasis k O y i → ∃ h, O.valuation h = 1 ∧ ∀ O', IsValuationAdaptedBasis k O' y i → O' = O ∨ O'.valuation h < 1) :
+theorem encard_adapted_places_le_finrank [FiniteDimensional (adjoin k (range y)) K] (h : ∀ O, IsValuationAdaptedBasis k O y i → ∃ h, O.valuation h = 1 ∧ ∀ O', IsValuationAdaptedBasis k O' y i → O' = O ∨ O'.valuation h < 1) :
     {O | IsValuationAdaptedBasis k O y i}.encard ≤ Module.finrank (adjoin k (range y)) K := by
   classical
   choose h h1 h2 using fun O : {O | IsValuationAdaptedBasis k O y i} => h O.1 O.2

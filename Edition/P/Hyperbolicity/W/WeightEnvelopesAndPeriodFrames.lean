@@ -53,25 +53,25 @@ structure PeriodFrame {M n : ℕ} (C : Pair (M + 1) n) (Z : PeriodRepresentation
   lift : Fin n → Fin C.R → Polynomial (MvPolynomial (Fin n) ℂ)
   coeff : Fin (M + 1) → (Fin (n + 1) → Fin C.P) → ℂ
   num_zero : num 0 = Polynomial.C (Z.additional_joint_input_proof ^ 1)
-  basis : ∀ p ∈ Z.periodPoints2, Z.ratio_const_of_sq_eq num 1 p ∈ C.openLocus ∧ C.IsPolyBasis (Z.ratio_const_of_sq_eq num 1 p) fun j => Z.ratio_const_of_sq_eq (lift j) 1 p
-  derivRatio2 : ∀ U t, Z.IsLocalSection U t → ∀ ξ ∈ U, ∀ j, fderiv ℂ (fun ζ => Z.ratio_const_of_sq_eq num 1 (ζ, t ζ)) ξ (restrictToVar j) =
-    evalFieldCombination C.field (Z.ratio_const_of_sq_eq num 1 (ξ, t ξ)) (Z.ratio_const_of_sq_eq (lift j) 1 (ξ, t ξ))
-  compare : ∃ B : ℝ, ∀ p ∈ Z.periodPoints2, ∀ W, W = C.valueFrame (Z.ratio_const_of_sq_eq num 1 p) (fun j => Z.ratio_const_of_sq_eq (lift j) 1 p) →
-    normSq2 (Z.ratio_const_of_sq_eq num 1 p) * blockMinGram W ≤ B * (‖partner_orientation_spec coeff (Z.ratio_const_of_sq_eq num 1 p) W‖ ^ 2 * (1 + normSq2 p.1)) ∧
-    ‖partner_orientation_spec coeff (Z.ratio_const_of_sq_eq num 1 p) W‖ ^ 2 * (1 + normSq2 p.1) ≤ B * (normSq2 (Z.ratio_const_of_sq_eq num 1 p) * blockMinGram W)
+  basis : ∀ p ∈ Z.periodPoints2, Z.normalizedPolynomialEval num 1 p ∈ C.openLocus ∧ C.IsPolyBasis (Z.normalizedPolynomialEval num 1 p) fun j => Z.normalizedPolynomialEval (lift j) 1 p
+  derivRatio2 : ∀ U t, Z.IsLocalSection U t → ∀ ξ ∈ U, ∀ j, fderiv ℂ (fun ζ => Z.normalizedPolynomialEval num 1 (ζ, t ζ)) ξ (restrictToVar j) =
+    evalFieldCombination C.field (Z.normalizedPolynomialEval num 1 (ξ, t ξ)) (Z.normalizedPolynomialEval (lift j) 1 (ξ, t ξ))
+  compare : ∃ B : ℝ, ∀ p ∈ Z.periodPoints2, ∀ W, W = C.valueFrame (Z.normalizedPolynomialEval num 1 p) (fun j => Z.normalizedPolynomialEval (lift j) 1 p) →
+    normSq2 (Z.normalizedPolynomialEval num 1 p) * blockMinGram W ≤ B * (‖partner_orientation_spec coeff (Z.normalizedPolynomialEval num 1 p) W‖ ^ 2 * (1 + normSq2 p.1)) ∧
+    ‖partner_orientation_spec coeff (Z.normalizedPolynomialEval num 1 p) W‖ ^ 2 * (1 + normSq2 p.1) ≤ B * (normSq2 (Z.normalizedPolynomialEval num 1 p) * blockMinGram W)
 
 def LowerLengthBoundOfPolynomialGrowth : Prop := ∀ (M n e m j : ℕ) (C : Pair (M + 1) n) (Z : PeriodRepresentation n) (u : PeriodFrame C Z)
   (A B : MvPolynomial (Fin (M + 1)) ℂ) (δ c : ℝ), A.IsHomogeneous e → B.IsHomogeneous e → 0 < m →
-  (j : ℝ) ≤ (1 + δ) * m → (∀ y ∈ C.periodPoints2, MvPolynomial.eval y B ≠ 0 → ∃ p ∈ Z.periodPoints2, y = y 0 • Z.ratio_const_of_sq_eq u.num 1 p) →
-  (∀ p ∈ Z.periodPoints2, ‖MvPolynomial.eval (Z.ratio_const_of_sq_eq u.num 1 p) A‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) ^ (((n + 1) * (C.k + 1) + 1) * m) ≤
-    c * ‖MvPolynomial.eval (Z.ratio_const_of_sq_eq u.num 1 p) B‖ ^ 2 * (1 + normSq2 p.1) ^ j) →
-  ∀ p ∈ Z.periodPoints2, MvPolynomial.eval (Z.ratio_const_of_sq_eq u.num 1 p) (A * B) ≠ 0 → C.LowerBoundCondition δ (Z.ratio_const_of_sq_eq u.num 1 p)
+  (j : ℝ) ≤ (1 + δ) * m → (∀ y ∈ C.periodPoints2, MvPolynomial.eval y B ≠ 0 → ∃ p ∈ Z.periodPoints2, y = y 0 • Z.normalizedPolynomialEval u.num 1 p) →
+  (∀ p ∈ Z.periodPoints2, ‖MvPolynomial.eval (Z.normalizedPolynomialEval u.num 1 p) A‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval u.num 1 p) ^ (((n + 1) * (C.k + 1) + 1) * m) ≤
+    c * ‖MvPolynomial.eval (Z.normalizedPolynomialEval u.num 1 p) B‖ ^ 2 * (1 + normSq2 p.1) ^ j) →
+  ∀ p ∈ Z.periodPoints2, MvPolynomial.eval (Z.normalizedPolynomialEval u.num 1 p) (A * B) ≠ 0 → C.LowerBoundCondition δ (Z.normalizedPolynomialEval u.num 1 p)
 
 def PeriodWeightExistence : Prop := ∀ (M n : ℕ) (C : Pair (M + 1) n) (Z : PeriodRepresentation n) (u : PeriodFrame C Z) (δ : ℝ),
-  0 < n → 0 ≤ δ → (∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (Z.ratio_const_of_sq_eq u.num 1 p), C.hasTangentGrowthBound x D) →
+  0 < n → 0 ≤ δ → (∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (Z.normalizedPolynomialEval u.num 1 p), C.hasTangentGrowthBound x D) →
   (∀ δ' > δ, ∃ h : MvPolynomial (Fin n) ℂ, h ≠ 0 ∧ ∀ p ∈ Z.periodPoints2, MvPolynomial.eval p.1 h ≠ 0 →
-    C.LowerBoundCondition δ' (Z.ratio_const_of_sq_eq u.num 1 p)) →
+    C.LowerBoundCondition δ' (Z.normalizedPolynomialEval u.num 1 p)) →
   ∃ (w : ComplexVec n × ℂ → ℝ) (A : ℝ), Z.hasLocalMongeAmpereBound w ∧ ∀ p ∈ Z.periodPoints2, w p ≤ A + (1 + δ) * Real.log (1 + normSq2 p.1) -
-    ((n + 1) * (C.k + 1) + 1 : ℕ) * Real.log (normSq2 (Z.ratio_const_of_sq_eq u.num 1 p))
+    ((n + 1) * (C.k + 1) + 1 : ℕ) * Real.log (normSq2 (Z.normalizedPolynomialEval u.num 1 p))
 
 end ArithmeticCore.Hyperbolic2.Log2

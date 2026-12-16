@@ -15,7 +15,7 @@ attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open Matrix PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.ProjectiveVarieties2
 open Siegel2 (SubFamily CongruentMod Orthogonal2 intToRat diagonal_equalizer_stable)
 open MixedShimura2 (co degree_closure_realization FixesLowVectors)
-open GrowthBounds (E cross_layer_cons_zero le_E)
+open GrowthBounds (E le_E_one_of_Le le_E)
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar)
 open PureShimuraBounds2.B (IsEquivariantLift SiegelReductionBound IsBoundedApproximation)
 
@@ -35,11 +35,11 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
   obtain ⟨L, hL⟩ : ∃ L, (F R).factorial = L := ⟨_, rfl⟩
   have hLPos : 0 < L := hL ▸ Nat.factorial_pos _
   have hgZero2 : ∀ G ≤ g + g', ∀ M, 0 < M → L ∣ M → ZilberPink3.ThetaBoundsAndRelations G M (E 95 M) := fun G l M o d => hRelation3 G M ⟨o, .trans (hL ▸
-    Nat.factorial_dvd_factorial ((GrowthBounds.E_mono 6 (cross_layer_cons_zero b (.add (.of_le2 l (.add (.pairSub (le_of_add_le_left hFormulaSetEq.2.1)) (.pairSub cs.1))) .discriminant_estimates_le_bound))).trans
+    Nat.factorial_dvd_factorial ((GrowthBounds.E_mono 6 (le_E_one_of_Le b (.add (.of_le2 l (.add (.pairSub (le_of_add_le_left hFormulaSetEq.2.1)) (.pairSub cs.1))) .discriminant_estimates_le_bound))).trans
       ((GrowthBounds.E_comp 6 1 R).trans_le (iterate_bound_step (m := 0) hAck b le_rfl)))) d⟩
   have hRSuccLe : R + 1 ≤ L := (lt_growth_self hAck R).trans_le (hL ▸ Nat.self_le_factorial _)
   have r1 : R + 1 ≤ E 95 L := hRSuccLe.trans (le_E _ _)
-  have r2 : E 95 L ≤ F^[3] R := iterate_bound_step hAck (b.trans (le_of_lt hRSuccLe)) ((hL ▸ cross_layer_cons_zero hFLarge (.factorial3 (.pairSub le_rfl))).trans (iterate_bound_step (m := 1) hAck hFLarge le_rfl))
+  have r2 : E 95 L ≤ F^[3] R := iterate_bound_step hAck (b.trans (le_of_lt hRSuccLe)) ((hL ▸ le_E_one_of_Le hFLarge (.factorial3 (.pairSub le_rfl))).trans (iterate_bound_step (m := 1) hAck hFLarge le_rfl))
   have n1 : IsBoundedApproximation B.D (E 95 L) := PureShimuraBounds2.B.IsBoundedApproximation.mono ⟨b.mono (Nat.le_succ R), ⟨sd.2.1.1.trans (Nat.le_succ R), fun i j k =>
     (sd.2.1.2 i j k).trans (Nat.cast_le.2 (Nat.le_succ R))⟩, _, EntrywiseAnalyticAt.P.base_point_mem_domain, fun i => by
       obtain ⟨P, p1, p2, hPCond, hPAux⟩ := sd.2.2 (i, ())
@@ -53,7 +53,7 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
   obtain ⟨N, hNPos, hNLe, sp⟩ := sp B.D g' m c _ n1 c1 (hLarge _ le_rfl) τ hIgnoreExtra
   have hBMono := b.mono (i0 4 R)
   replace coordWeight : N * L ∣ M := ((Nat.mul_dvd_mul (Nat.dvd_factorial hNPos (hNLe.trans (iterate_bound_step hAck n1.1 r2))) hL.symm.dvd).trans
-    ((Nat.factorial_mul_factorial_dvd_factorial_add _ _).trans (Nat.factorial_dvd_factorial ((cross_layer_cons_zero hBMono (.add (.pairSub le_rfl)
+    ((Nat.factorial_mul_factorial_dvd_factorial_add _ _).trans (Nat.factorial_dvd_factorial ((le_E_one_of_Le hBMono (.add (.pairSub le_rfl)
       (.pairSub (iterate_mono_count hAck (m := 1) (by norm_num) R)))).trans ((iterate_bound_step hAck hBMono le_rfl).trans (iterate_mono_count hAck (by norm_num) R)))))).trans coordWeight
   have hLDvdM : L ∣ M := dvd_of_mul_left_dvd coordWeight
   have hThreeDvdL : 3 ∣ L := hL ▸ Nat.dvd_factorial three_pos (le_trans (by norm_num) hFLarge)
@@ -77,7 +77,7 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
   have hIterMono : F^[4] R ≤ F^[4] (R + M) := hAck.mono.iterate 4 (Nat.le_add_right _ _)
   have hIterBound := (r2.trans (iterate_mono_count hAck (n := 4) (by norm_num) R)).trans hIterMono
   have hMainBound := defectIdeal B.D g' _ τ auxData q (2 * M ^ 2) _ Λ (n1.mono hIterBound) hSpec (hLarge _ hIterBound) (c1.1.trans hIterBound) ((hLeBound.trans (iterate_bound_step hAck n1.1 r2)).trans hIterMono)
-    (hBoundedPreds.trans ((le_of_lt r1).trans hIterBound)) (by positivity) ((cross_layer_cons_zero b' (.mul .discriminant_estimates_le_bound (.pow (.pairSub (Nat.le_add_left _ _)) .discriminant_estimates_le_bound))).trans
+    (hBoundedPreds.trans ((le_of_lt r1).trans hIterBound)) (by positivity) ((le_E_one_of_Le b' (.mul .discriminant_estimates_le_bound (.pow (.pairSub (Nat.le_add_left _ _)) .discriminant_estimates_le_bound))).trans
       (iterate_bound_step hAck b' (i0 3 _))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => hPowDiv2.R.isAut_unipotent_real k.2.1)
     fun γ δ k t => (hΛ γ).2 ⟨δ, (mul g' M _ G'.grading_rep).2 δ k, t⟩
   obtain ⟨Γ₀, g1, -⟩ := gp n D μ₀ h₀ g r B 𝔲 e R hFormulaSetEq L hLPos hL.dvd
@@ -85,7 +85,7 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
   obtain ⟨hLvSpec, T, t1, t2⟩ := stepIndex e a x.lv m1 g2 hGamma hMainBound
   have hBMonoFive := b'.mono (i0 5 _)
   refine ⟨ControlAssignment e M Λ, ⟨⟨hLvSpec, T, T.finite_toSet, t2⟩, fun γ ⟨β, s, δ, d, k⟩ => let ⟨δ', d1, d2⟩ := (hΛ δ).1 d; ⟨β, s, δ, δ', d1, d2, k⟩⟩,
-    ⟨hLvSpec, T, (t1.trans (cross_layer_cons_zero hBMonoFive (.mul (.pairSub (iterate_mono_count hAck (m := 1) (by norm_num) _)) (.pairSub (iterate_bound_step hAck (n1.1.mono hIterBound) le_rfl))))).trans
+    ⟨hLvSpec, T, (t1.trans (le_E_one_of_Le hBMonoFive (.mul (.pairSub (iterate_mono_count hAck (m := 1) (by norm_num) _)) (.pairSub (iterate_bound_step hAck (n1.1.mono hIterBound) le_rfl))))).trans
       ((iterate_bound_step hAck hBMonoFive le_rfl).trans (iterate_mono_count hAck (n := 99) (by norm_num) _)), t2⟩,
     product_construction e a hIgnoreExtra pt (a.b.hMLeB2 _ _ M _ _ (hgZero2 _ le_rfl M M0 hLDvdM).good) h₀ (fun γ ⟨β, s, δ, d, k⟩ μ h =>
       cast_rational_matrix_eq_int_cast (R := ℂ) γ ▸ (k.sigma_equivariant a ((m1.mem β).1 s).1 (hMainBound.1 δ d) h).1) fun μ h μ' h' => ?_⟩

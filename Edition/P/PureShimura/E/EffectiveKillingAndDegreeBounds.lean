@@ -148,7 +148,7 @@ theorem torsion_level_from_descent (t0 : F.LevelThreeSpecialSetDescription) (all
           ((show _ ≤ (X + N₁ + 2 : ℝ) ^ c₁ by exact_mod_cast hN').trans ((pow_le_pow_mul6 (by positivity)
           (add_le_pow_of_le_pows p2 (add_le_pow_of_le_pows p2 hX e2) p1) _).trans (pow_le_pow_right₀ (by linarith) (by omega))))
   obtain ⟨b, β, key⟩ := key (finrank ℚ (Vec2 D.n ℚ) + 1)
-  replace β := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods (β.trans (GrowthBounds.tower_le_E_two (GrowthBounds.cross_layer_cons_zero exists_model_with_given_periods (by
+  replace β := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods (β.trans (GrowthBounds.tower_le_E_two (GrowthBounds.le_E_one_of_Le exists_model_with_given_periods (by
     rw [finrank_fin_fun]; exact .mul .discriminant_estimates_le_bound (.add (.pairSub nb) .discriminant_estimates_le_bound)))))
   obtain ⟨B, hζ⟩ := C.base 3 three_pos dvd_rfl
   have fl := degree_bound_by_generator_finrank (κ := Fin (C.r 3)) hζ

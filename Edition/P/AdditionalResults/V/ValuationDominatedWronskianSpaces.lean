@@ -200,7 +200,7 @@ theorem init : UniformBounds2.SubFamilyProductsHaveGrowth := by
     obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hc
     exact valuation_le_inv_height (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O i
   have H1 := one_le_height7 (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O
-  show FieldInequalityAt D' O m _ (ht (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O ^ _)
+  show HasLogJacobianValuationBound D' O m _ (ht (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O ^ _)
   generalize ht (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O = H at hb H1 ⊢
   have f : ∀ i, ∃ u : κ → R, (∀ b, ι i (u b) ∈ O) ∧
       O.valuation (ι i (g (J i))) ≤ H ^ T.length * O.valuation (ι i (map_log_jacobian_det D u)) ^ m := fun i => by

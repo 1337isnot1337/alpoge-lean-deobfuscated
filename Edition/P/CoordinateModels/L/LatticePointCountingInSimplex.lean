@@ -26,9 +26,9 @@ theorem weighted_degree_one_eq_sum (p : ℕ) (a : WittPolynomials.WittMultiIndex
 
 omit [DecidableEq ι] in
 theorem mem_period_points_zero_iff {p : ℕ} {N : ℝ} {a : WittPolynomials.WittMultiIndex dep} :
-    a ∈ periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (p : ℝ) ^ β.1.2) 0 0 N ↔
+    a ∈ weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (p : ℝ) ^ β.1.2) 0 0 N ↔
       WittPolynomials.dualIndexWeight p 1 a < N := by
-  simp only [periodPoints2, weightedSimplex, Set.mem_ofPred_eq, Pi.zero_apply, zero_mul, Finset.sum_const_zero, le_refl,
+  simp only [weightedSimplexIndices, weightedSimplex, Set.mem_ofPred_eq, Pi.zero_apply, zero_mul, Finset.sum_const_zero, le_refl,
     and_true, weighted_degree_one_eq_sum]
   exact and_iff_right fun β => by positivity
 
@@ -56,8 +56,8 @@ theorem base_volume_mass_le_two_rel : S.P.r * volume.real (simplex (WittPolynomi
 
 theorem exists_lattice_count_two_sided (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ S : AffineWeightedSystem dep,
     S.degreeScale * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤
-        (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard ∧
-      ((periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard : ℝ) ≤
+        (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard ∧
+      ((weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard : ℝ) ≤
         S.degreeScale * ((1 + C * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N)) := by
   obtain ⟨C, hC, hl⟩ := exists_simplex_expansion_bound (WittPolynomials.CoordIndex dep)
   refine ⟨C * Fintype.card (WittPolynomials.CoordIndex dep), by positivity, fun S =>
@@ -75,7 +75,7 @@ theorem exists_lattice_count_two_sided (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
   nlinarith [mul_le_mul_of_nonneg_left hx hC]
 
 theorem exists_shrunk_lattice_count_lower (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ S : AffineWeightedSystem dep, ∃ V' : ℝ,
-    S.degreeScale * V' ≤ (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
+    S.degreeScale * V' ≤ (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
         (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard ∧ 0 ≤ V' ∧
       V' ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ∧
         (1 - C * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤ V' := by

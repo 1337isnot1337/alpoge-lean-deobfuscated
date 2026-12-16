@@ -88,7 +88,7 @@ theorem two_mul_card_pairs_eq (n : ℕ) : 2 * Fintype.card (archimedeanSum n) = 
     Nat.add_sub_cancel, mul_comm (n + 1), Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd]
 
 def genericThetaIndependence : Prop := ∀ g M b, GrowthBounds.Good g M b → ∀ c₀ : LayeredIndex g M, ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → ∃ p ∈ siegelProof g,
-  bound_of_combined_polynomial_families M p c₀ ≠ 0 ∧ ∃ j : archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (ratio_const_of_sq_eq M c₀ p ∘ j)
+  bound_of_combined_polynomial_families M p c₀ ≠ 0 ∧ ∃ j : archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (valueRatio M c₀ p ∘ j)
 
 theorem exists_block_extension_of_siegel {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (r : ℕ) : ∃ T ∈ siegelBlockMatrices g r, tau2 T = τ := by
   have e : tau2 ((fromBlocks τ 0 0 0).submatrix finSumFinEquiv.symm finSumFinEquiv.symm : CoordinateFamily (g + r)) = τ := by
@@ -143,8 +143,8 @@ theorem polynomial_cut_statement_holds (hgZero2 : UniformThetaBoundsAndRelations
   have r1 : r ≤ R := le_of_add_le_right hRLarge.2
   have n0 : Le 5 R (8 * M ^ 2 + 4 + 2 ^ (g + g)) := (((l 2 8 (by norm_num)).mul ((a 0 M (hPureBase.le.1.trans hRLarge.1)).pow
     (l 0 2 (by norm_num)))).add (l 3 4 (by norm_num))).add ((l 1 2 (by norm_num)).pow ((a 0 g g1).add (a 0 g g1))).mono
-  have n1 := GrowthBounds.cross_layer_cons_zero hR (((l 5 1 (by norm_num)).add n0).add n0.mono).mono
-  have hTowerBound := GrowthBounds.cross_layer_cons_zero hR (((((a 0 r r1).mul (a 0 r r1)).add (l 1 1 (by norm_num))).mul
+  have n1 := GrowthBounds.le_E_one_of_Le hR (((l 5 1 (by norm_num)).add n0).add n0.mono).mono
+  have hTowerBound := GrowthBounds.le_E_one_of_Le hR (((((a 0 r r1).mul (a 0 r r1)).add (l 1 1 (by norm_num))).mul
     (a 2 _ (hPureBase.le.2.trans hRLarge.1))).add (l 3 1 (by norm_num))).mono
   have hE5LeE9 : E 5 (E 2 (E 1 R)) ≤ E 9 R := by rw [GrowthBounds.E_comp, GrowthBounds.E_comp]; exact GrowthBounds.E_mono_index (by norm_num) R
   have hFirstLe := hRLarge.1.trans (GrowthBounds.le_E 1 R)

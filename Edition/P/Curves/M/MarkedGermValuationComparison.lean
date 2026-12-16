@@ -14,7 +14,7 @@ open MilnorWood2
 
 namespace marked_germ_assembly
 
-variable {M : ImportedModel} {Γ : RelativeHeightBounds M}
+variable {M : ImportedModel} {Γ : ComponentValuation M}
 
 theorem mem_V_of_germ {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A) {x : M.K}
     (hx : x ∈ A) : x ∈ Γ.V :=

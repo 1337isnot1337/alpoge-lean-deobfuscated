@@ -57,7 +57,7 @@ theorem denominator_exponent_le_stage_exponent [Fintype φ] [DecidableEq φ] {P 
 theorem eval_denominator_factor_product [Fintype φ] [DecidableEq φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r)
     (D W : ℕ) {R : Type} [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (j : Fin (s + 1))
     (f : φ) : ∏ i, evalParamsVars c x (stageFactorPoly P 𝓛 i) ^ stageExponents P D W j f i =
-      evalParamsVars c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ (P.shape f).sideLength2 D W *
+      evalParamsVars c x (unitFactorVariable (P.shape f).real) ^ (P.shape f).sideLength2 D W *
         evalParamsVars c x (size (P.shape f).real) ^ P.G j := by
   simp only [stageExponents, Pi.add_apply, pow_add, Finset.prod_mul_distrib, prod_pow_indicator]
   cases (P.shape f).real
@@ -80,7 +80,7 @@ theorem stage_denominator_cancellation : StageDenominatorCancellation := by
   rw [eval_denominator_factor_product] at key
   calc z.β (some j) f * u ^ κ.sideLength2 D W * v ^ P.G j
       = E * (evalParamsVars c x (stageProductPoly P 𝓛 D T j f) * ∏ i, evalParamsVars c x (stageFactorPoly P 𝓛 i) ^
-          (denominatorExponent4 g - stageExponents P D W j f i)) * (evalParamsVars c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^
+          (denominatorExponent4 g - stageExponents P D W j f i)) * (evalParamsVars c x (unitFactorVariable (P.shape f).real) ^
           (P.shape f).sideLength2 D W * evalParamsVars c x (size (P.shape f).real) ^ P.G j) := by
         simp only [z, κ, u, v, clearedRepresentatives, betaNumeratorPoly, scaledPoly, Option.elim, map_mul,
           map_prod, map_pow]
@@ -389,8 +389,8 @@ theorem eval_section_tangent_entry (c : γ → F) (z : SystemData2 s r φ F) (l 
   simp [evalParamsVars, tangentVariable, tailCoords]
 
 theorem eval_section_u (c : γ → F) (z : SystemData2 s r φ F) (a : Bool) :
-    evalParamsVars c (tailCoords z) (exists_uniform_multiplier_of_lifts (γ := γ) (s := s) (r := r) (φ := φ) a) = z.u a := by
-  simp [evalParamsVars, exists_uniform_multiplier_of_lifts, tailCoords]
+    evalParamsVars c (tailCoords z) (unitFactorVariable (γ := γ) (s := s) (r := r) (φ := φ) a) = z.u a := by
+  simp [evalParamsVars, unitFactorVariable, tailCoords]
 
 theorem eval_section_v_true (c : γ → F) (z : SystemData2 s r φ F) :
     evalParamsVars c (tailCoords z) (size (γ := γ) (s := s) (r := r) (φ := φ) true) = z.v true := by
@@ -412,7 +412,7 @@ theorem eval_stage_denominator_ne_zero : StageDenominatorNonvanishing := by
   rcases i with l | a | u | j | ⟨j, f, i⟩ | u
   · rw [show stageFactorPoly P 𝓛 (.inl l) = coord2 l from rfl, eval_section_coordinate]
     exact hU.1 l
-  · rw [show stageFactorPoly P 𝓛 (.inr (.inl a)) = exists_uniform_multiplier_of_lifts a from rfl, eval_section_u]
+  · rw [show stageFactorPoly P 𝓛 (.inr (.inl a)) = unitFactorVariable a from rfl, eval_section_u]
     exact (hU.2.1 a).1
   · rw [show stageFactorPoly P 𝓛 (.inr (.inr (.inl u))) = size true from rfl, eval_section_v_true]
     exact (hU.2.1 true).2

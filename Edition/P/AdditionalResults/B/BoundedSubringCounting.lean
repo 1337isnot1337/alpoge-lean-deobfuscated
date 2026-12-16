@@ -205,7 +205,7 @@ theorem encard_boundedLieData_le (X : ℕ) :
 
 theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R) (hn : n ≤ R) : (2 * X + 1) ^ (n * n * (n * n + 1)) ≤ scale2 1 R X := by
   have h1 : 2 * (n * n * (n * n + 1)) ≤ GrowthBounds.E 1 R := by
-    apply GrowthBounds.cross_layer_cons_zero hR
+    apply GrowthBounds.le_E_one_of_Le hR
     have a : GrowthBounds.Le 0 R n := GrowthBounds.Le.pairSub hn
     have b : GrowthBounds.Le 1 R (n * n) := a.mul a
     have c : GrowthBounds.Le 2 R (n * n + 1) := b.add GrowthBounds.Le.discriminant_estimates_le_bound

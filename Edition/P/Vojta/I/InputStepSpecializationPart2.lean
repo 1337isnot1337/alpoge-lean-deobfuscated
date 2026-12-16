@@ -83,7 +83,7 @@ private theorem degree_one_period_eval {γ σ ν ζ φ : Type} [Finite σ] [Fini
         ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ h) =
           ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i)
     (hResidue12 : HasInjectivePullbackProperties p (PrimeFieldClosure p) n)
-    {R' : Fin m → φ → JetCoeffIndex (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m → JetCoeffIndex (PrimeFieldClosure p) n (Option σ)}
+    {R' : Fin m → φ → UniformCoordPolynomial (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m → UniformCoordPolynomial (PrimeFieldClosure p) n (Option σ)}
     (hR' : ∀ i f, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option ζ) S) (y : CoordinateFamily p ζ S),
       (x none).coeff 0 ≠ 0 → (∀ w, x (some w) = x none * y w) →
       ev (PrimeFieldClosure p) _ x (R' i f) = ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev (PrimeFieldClosure p) _ y (R i f))

@@ -1,7 +1,7 @@
 /- Reading edition
-Specialize the binary form radical estimate at degree 3 and parameter 15 to bound indices
-of integral multiples. The remaining applications include Fermat exponents, square classes,
-and the exclusion of three powerful numbers in a short interval.
+Uses the cubic radical bound at parameters 3 and 15 to obtain a primitive divisor
+threshold. A separate radical estimate bounds indices of integral and S-integral
+multiples. Further applications concern Fermat exponents and powerful numbers.
 -/
 
 import P.Arithmetic.E.ExplicitRadicalHeightAndTorsionBounds

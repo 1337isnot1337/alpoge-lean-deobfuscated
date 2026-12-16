@@ -44,7 +44,7 @@ theorem inv2 {K : AbelianVarietyGalois.ComplexSubfield} [NumberField K] {A : Abe
 end TorsionPoints2.P.ArithmeticCompatibleForms
 
 open TorsionPoints2.P.ArithmeticCompatibleForms Matrix in
-theorem TorsionPoints2.P.right_base_of_compatible_forms (_ : TorsionPoints2.ApproximationStatement) : TorsionPoints2.polynomialClosureProperties := by
+theorem TorsionPoints2.P.right_base_of_compatible_forms (_ : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.CommonCharacterForRealizedForms := by
   intro K _
   obtain ⟨χ, h⟩ := PeriodLatticeRealization.exists_cyclotomic_character K
   refine ⟨fun s => ⟨χ (TorsionPoints2.is_galois_of_algebraic_alg_closed s), mem_hom_iff_intertwines h _⟩, fun A e g Φ ⟨F, hj, hl, _⟩ => ?_⟩

@@ -201,7 +201,7 @@ variable [CharZero k] [Algebra k L] [Fintype σ] [DecidableEq σ]
 theorem jacobianDet_eq_one {z : σ → L} {D : σ → Derivation k L L} (h : ∀ a b, D a (z b) = if a = b then 1 else 0) : map_log_jacobian_det D z = 1 :=
   (congrArg _ (Matrix.ext fun a b => (h a b).trans Matrix.one_apply.symm)).trans Matrix.det_one
 theorem heightConductorBound_change_coords (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {z z' : σ → L} {D D' : σ → Derivation k L L} (a : hFLe3 z' D) (b : hFLe3 z D') {O : ValuationSubring L} {m : ℕ} {g : L} {γ : O.ValueGroup}
-    (h : FieldInequalityAt D' O m g γ) : FieldInequalityAt D O m (map_log_jacobian_det D z ^ m * g) γ := h.imp fun u h => ⟨h.1, by
+    (h : HasLogJacobianValuationBound D' O m g γ) : HasLogJacobianValuationBound D O m (map_log_jacobian_det D z ^ m * g) γ := h.imp fun u h => ⟨h.1, by
   rw [(logJacobian_eq_mul left_supplement_of_base a b).2 u, map_mul, map_mul, map_pow, mul_pow, mul_left_comm]
   exact mul_le_mul' le_rfl h.2⟩
 variable [Algebra k F] [Algebra F L] [IsScalarTower k F L] [Fintype τ] [DecidableEq τ] {t : τ → F} {D₀ : τ → Derivation k F F} (f₀ : hFLe3 t D₀)
@@ -217,7 +217,7 @@ theorem jacobian_sum_elim_split (u : τ → F) (w : σ → L) : map_log_jacobian
   exacts [(f₀.base_proof hHomogEDerivs _).1 i, rfl, (f₀.base_proof hHomogEDerivs _).2 i, rfl]
 theorem up [Fintype ι] {b : ι → F} {m c : ℕ} {g : F} (h : TaggedIndex D₀ m (fun O => ht b O ^ c) g) {O : ValuationSubring L} (hRight14 : RelativeDerivation k O)
     (hIntegralOrDVR : (∀ a, algebraMap F L a ∈ O) ∨ IsDiscreteValuationRing (O.comap (algebraMap F L))) :
-    FieldInequalityAt E O m (algebraMap F L g) (ht (algebraMap F L ∘ b) O ^ c * (ht s O ^ (2 * Fintype.card σ)) ^ m) := by
+    HasLogJacobianValuationBound E O m (algebraMap F L g) (ht (algebraMap F L ∘ b) O ^ c * (ht s O ^ (2 * Fintype.card σ)) ^ m) := by
   obtain ⟨u, hu, q⟩ : ∃ u : τ → F, (∀ i, algebraMap F L (u i) ∈ O) ∧
       O.valuation (algebraMap F L g) ≤ ht (algebraMap F L ∘ b) O ^ c * O.valuation (algebraMap F L (map_log_jacobian_det D₀ u)) ^ m := by
     rcases hIntegralOrDVR with o | o
@@ -256,7 +256,7 @@ theorem size (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
     (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis W s) (hHomogCoeffs2 : hFLe3 z D) (sub : range s ⊆ range z) {m c l r : ℕ} {b : Fin l → F} {ψ : Fin r → W} {g : F}
     (H : ForAllIndependentEmbeddings k F W (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) {j : Λ × Fin r → L →ₐ[F] M} (P : IsIndependentCompositum j) {derivs2 : _} (hHomogDerivs : hFLe3 (k := k) (Z t z j) derivs2)
     {O : ValuationSubring M} (hRight14 : RelativeDerivation k O) (hIntegralOrDVR : ∀ (K : Type) [Field K] (f : K →+* M), (∀ a, f a ∈ O) ∨ IsDiscreteValuationRing (O.comap f)) :
-    FieldInequalityAt derivs2 O m (g • commutator3 (fun i => map_log_jacobian_det D (Sum.elim (algebraMap W L ∘ y) s) ^ m * algebraMap W L (ψ i)) j)
+    HasLogJacobianValuationBound derivs2 O m (g • commutator3 (fun i => map_log_jacobian_det D (Sum.elim (algebraMap W L ∘ y) s) ^ m * algebraMap W L (ψ i)) j)
       (ht (algebraMap F M ∘ b) O ^ c * ht (fun p : (Λ × Fin r) × (κ ⊕ σ) => j p.1 (z p.2)) O ^ (2 * Fintype.card ((Λ × Fin r) × σ) * m)) := by
   have := charZero_of_algebra k F
   obtain ⟨normForm, -, -, tb, -⟩ := pow.2 F L hHomogCoeffs2.fg interp M _ j P

@@ -48,7 +48,7 @@ theorem valuation_lt_logJacobian_pow_lift (left_supplement_of_base : AnalyticFra
     ((valuation_pos ((map_ne_zero _).2 hStepAux5)).trans_le h').ne'))) l) zero_le m0.ne')
 
 theorem fin (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D) (m0 : 0 < m) (G : TaggedIndex D m (fun _ => 1) g)
-    (st : g ≠ 0 → ∀ O : ValuationSubring K, Over k O → O ≠ ⊤ → ∃ h, O.valuation g < O.valuation (hLabel D h ^ m)) (O : ValuationSubring K) (o : Over k O) : FieldInequalityAt D O m g 1 := by
+    (st : g ≠ 0 → ∀ O : ValuationSubring K, Over k O → O ≠ ⊤ → ∃ h, O.valuation g < O.valuation (hLabel D h ^ m)) (O : ValuationSubring K) (o : Over k O) : HasLogJacobianValuationBound D O m g 1 := by
   by_cases hStepAux5 : g = 0
   · exact ⟨0, fun _ => zero_mem O, by simp [hStepAux5]⟩
   by_cases ne : O = ⊤

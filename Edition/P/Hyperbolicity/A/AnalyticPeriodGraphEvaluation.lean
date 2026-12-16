@@ -39,7 +39,7 @@ private lemma analytic_on_nhd_eval_params_vars {n : ℕ} {U : Set (ComplexVec n)
 private lemma analytic_on_nhd_normalized_coordinate {n : ℕ} (Z : PeriodRepresentation n) {U : Set (ComplexVec n)} {t : ComplexVec n → ℂ}
     (hDataZ : ∀ ξ ∈ U, (ξ, t ξ) ∈ Z.periodPoints2) (ht : AnalyticOnNhd ℂ t U) {ι : Type}
     (S : ι → Polynomial (MvPolynomial (Fin n) ℂ)) (e : ℕ) (i : ι) :
-    AnalyticOnNhd ℂ (fun ξ => Z.ratio_const_of_sq_eq S e (ξ, t ξ) i) U := fun ξ hξ =>
+    AnalyticOnNhd ℂ (fun ξ => Z.normalizedPolynomialEval S e (ξ, t ξ) i) U := fun ξ hξ =>
   (analytic_on_nhd_eval_params_vars ht (S i) ξ hξ).div
     (((AnalyticOnNhd.eval_mvPolynomial Z.additional_joint_input_proof) ξ (mem_univ ξ)).pow e) (pow_ne_zero _ (hDataZ ξ hξ).2)
 
@@ -55,7 +55,7 @@ theorem analytic_graph_evaluation_step : PeriodWeightExistenceStep := by
   intro hThetaType hInitial2 _ hValuationLe hLocalEstimates hDiscr hDiscrAux M n C Z u δ hn hδ hD hSetAux
   obtain ⟨K, hK⟩ := hValuationLe (M + 1) n C
   let C' : MetricCone3 (M + 1) n := ⟨C, K, hK⟩
-  let frame : ComplexVec n × ℂ → Fin (n + 1) → ComplexVec (M + 1) := fun p a => Z.ratio_const_of_sq_eq (u.num a) u.e p
+  let frame : ComplexVec n × ℂ → Fin (n + 1) → ComplexVec (M + 1) := fun p a => Z.normalizedPolynomialEval (u.num a) u.e p
   let P : ComplexVec n × ℂ → ℂ := fun p => partner_orientation_spec u.coeff (u.trivialAbelianVariety p) (frame p)
   let w : ComplexVec n × ℂ → ℝ := fun p =>
     weightedLogGramPotential δ (C'.infimumEnvelope δ) (u.trivialAbelianVariety p) (frame p) - (1 + δ) * Real.log (‖P p‖ ^ 2)
@@ -92,7 +92,7 @@ theorem analytic_graph_evaluation_step : PeriodWeightExistenceStep := by
   · intro U t hUt
     obtain ⟨hU, htd, htp⟩ := hUt
     have htAnalytic : AnalyticOnNhd ℂ t U := ((hThetaType n U hU).1 t htd).1
-    have hfi : ∀ a i, AnalyticOnNhd ℂ (fun ξ => Z.ratio_const_of_sq_eq (u.num a) u.e (ξ, t ξ) i) U :=
+    have hfi : ∀ a i, AnalyticOnNhd ℂ (fun ξ => Z.normalizedPolynomialEval (u.num a) u.e (ξ, t ξ) i) U :=
       fun a i => analytic_on_nhd_normalized_coordinate Z htp htAnalytic (u.num a) u.e i
     let χ : ComplexVec n → ComplexVec (M + 1) := fun ξ => u.trivialAbelianVariety (ξ, t ξ)
     have hχ : AnalyticOnNhd ℂ χ U := AnalyticOnNhd.pi fun i => hfi 0 i

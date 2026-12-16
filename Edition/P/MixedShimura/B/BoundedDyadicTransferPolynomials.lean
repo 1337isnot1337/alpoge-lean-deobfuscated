@@ -56,18 +56,18 @@ theorem exists_bounded_transfer_polys (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN :
   replace z0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := z0
   have dvd_of_hat_eq_zero : bound_of_combined_polynomial_families M τ (q c) ≠ 0 := fun x => cartanForm_map_one c (e.le x)
   have hDetNe22 := (levelTheta_zero_eq_nullValue τ c₀).trans_ne z0
-  have := deriv_relation_at_zero (κ := ratio_const_of_sq_eq M c₀ τ (q c)) (κ' := 1) (hasDerivAt_ratio_zero hτ v hOneLeZ2 c) (hasDerivAt_quadratic_sum _ (p c · 2) (p c · 3) (hasDerivAt_ratio_zero hτ v hDetNe22))
+  have := deriv_relation_at_zero (κ := valueRatio M c₀ τ (q c)) (κ' := 1) (hasDerivAt_ratio_zero hτ v hOneLeZ2 c) (hasDerivAt_quadratic_sum _ (p c · 2) (p c · 3) (hasDerivAt_ratio_zero hτ v hDetNe22))
     (hasDerivAt_quadratic_sum _ (p' · 2) (p' · 3) (hasDerivAt_ratio_zero hτ v hDetNe22)) (by
       filter_upwards [eventually_ne_zero_along_line hτ v hOneLeZ2, eventually_ne_zero_along_line hτ v hDetNe22] with s a b
-      rw [H c τ hτ z _ (thetaAtIndex M τ c₁ z), H' τ hτ z _ (thetaAtIndex M τ c₁ z), zero_add, ratio_const_of_sq_eq]
+      rw [H c τ hτ z _ (thetaAtIndex M τ c₁ z), H' τ hτ z _ (thetaAtIndex M τ c₁ z), zero_add, valueRatio]
       rw [zero_add] at b
       field_simp)
   rw [H' τ hτ] at this
   simp only [zero_smul, add_zero, sub_zero, levelTheta_zero_eq_nullValue] at this
   simp only [L, map_mul, map_sub, map_ratioScalar, map_pow, MvPolynomial.aeval_X, MvPolynomial.aeval_C, mul_assoc, sub_mul,
     ← Finset.mul_sum, Finset.sum_sub_distrib, map_inv₀, map_ofNat]
-  refine Eq.trans ?_ (congrArg (fun t => ((2 : ℂ) ^ g)⁻¹ * ((ratio_const_of_sq_eq M c₀ τ (q c))⁻¹ * t - _)) (this.trans (one_mul _)))
-  rw [inv_mul_cancel_left₀ (show ratio_const_of_sq_eq M c₀ τ (q c) ≠ 0 from div_ne_zero dvd_of_hat_eq_zero z0)]
+  refine Eq.trans ?_ (congrArg (fun t => ((2 : ℂ) ^ g)⁻¹ * ((valueRatio M c₀ τ (q c))⁻¹ * t - _)) (this.trans (one_mul _)))
+  rw [inv_mul_cancel_left₀ (show valueRatio M c₀ τ (q c) ≠ 0 from div_ne_zero dvd_of_hat_eq_zero z0)]
   erw [add_sub_cancel_right]
   field_simp
 theorem exists_bounded_logDeriv_poly (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN : 9 ≤ N) (hg : g ≤ N) (hM : 8 * M ^ 2 ≤ N) (hI : Fintype.card (LayeredIndex g M) ≤ N)
@@ -144,7 +144,7 @@ open Real (posLog)
 variable {g M : ℕ}
 theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ siegelProof g, ∀ (k : Type) [Field k] (φ : k →+* ℂ) (c₀ c₁ : LayeredIndex g M) z
     (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (E : ℝ) (ζ : k), φ ζ = ex (1 / (8 * M ^ 2)) → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → thetaAtIndex M τ c₁ z ≠ 0 →
-    (∀ c, φ (u c) = ratio_const_of_sq_eq M c₀ τ c ∧ φ (x c) = thetaAtIndex M τ c z / thetaAtIndex M τ c₁ z ∧ v (x c) ≤ 1 ∧ v (u c) ≤ E ∧ v (u c)⁻¹ ≤ E) →
+    (∀ c, φ (u c) = valueRatio M c₀ τ c ∧ φ (x c) = thetaAtIndex M τ c z / thetaAtIndex M τ c₁ z ∧ v (x c) ≤ 1 ∧ v (u c) ≤ E ∧ v (u c)⁻¹ ≤ E) →
     1 ≤ E → (∀ p q, v (p + q) ≤ E * max (v p) (v q)) → v 2⁻¹ ≤ E → ∃ A : Matrix (LayeredIndex g M) (LayeredIndex g M) k,
       (∀ b c, v (A b c) ≤ E ^ (g + g + 7 + 2 * Fintype.card (SymplecticIndex g → Fin 2))) ∧
       ∀ w b, totalCost M τ c₀ 0 w b = ∑ c, φ (A b c) * totalCost M τ c₁ z w c := by
@@ -168,7 +168,7 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
     ⟨fun a => (u (q a c₀))⁻¹ * ∑ η, ζ ^ n a c₀ η * (x (p a c₀ η 2) * x (p a c₀ η 3)) * (x (p a c₀ η 0) * x (p a c₀ η 1)),
       fun a => by
         have := cartanForm_map_one a c₀
-        simp only [map_mul, map_inv₀, map_sum, map_pow, hu, hx, hζ, H, sub_self, levelTheta_zero_eq_nullValue, ratio_const_of_sq_eq]
+        simp only [map_mul, map_inv₀, map_sum, map_pow, hu, hx, hζ, H, sub_self, levelTheta_zero_eq_nullValue, valueRatio]
         field_simp⟩
   obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := hCardEq7 c₁) (b := hCardEq7 c₁) (c := hCardEq7 c₁) (d := -hCardEq7 c₁) (s := hCardEq7 c₁)
     (add_neg_cancel_right _ _)
@@ -178,7 +178,7 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
     rw [map_one, ← div_self (mul_ne_zero (pow_ne_zero g two_ne_zero) (mul_ne_zero (mul_ne_zero (mul_ne_zero hOneLeZ2 hOneLeZ2) hOneLeZ2) hOneLeZ2)),
       map_sum, eq_comm, div_eq_iff (by simpa using hOneLeZ2), Finset.sum_mul]
     refine D.trans (Finset.sum_congr rfl fun η _ => ?_)
-    simp only [map_mul, map_inv₀, map_pow, map_ofNat, hu, hy, hζ, ratio_const_of_sq_eq, inv_pow, pow_add]
+    simp only [map_mul, map_inv₀, map_pow, map_ofNat, hu, hy, hζ, valueRatio, inv_pow, pow_add]
     field_simp)
   have : Nonempty (LayeredIndex g M) := ⟨c₀⟩
   obtain ⟨a, ha⟩ := Finite.exists_max fun a => v (y a)
@@ -196,20 +196,20 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
     AbsBoundedByPow.mono h1 (bi'.mul (AbsBoundedByPow.add h1 hA (AbsBoundedByPow.mono h1 ((bi _).mul (bL b c)) (by omega)) (((bi _).mul (bu b)).mul (bL c₀ c)).neg2))
       (by omega), fun w b => ?_⟩
   have hDetNe22 := (levelTheta_zero_eq_nullValue τ c₀).trans_ne z0
-  have := deriv_relation_at_zero (κ := ratio_const_of_sq_eq M c₀ τ (q a b)) (κ' := ratio_const_of_sq_eq M c₀ τ (q a c₀)) (hasDerivAt_ratio_zero hτ w hDetNe22 b)
+  have := deriv_relation_at_zero (κ := valueRatio M c₀ τ (q a b)) (κ' := valueRatio M c₀ τ (q a c₀)) (hasDerivAt_ratio_zero hτ w hDetNe22 b)
     (hasDerivAt_quadratic_sum _ (p a b · 0) (p a b · 1) (hasDerivAt_ratio_zero hτ w hOneLeZ2)) (hasDerivAt_quadratic_sum _ (p a c₀ · 0) (p a c₀ · 1) (hasDerivAt_ratio_zero hτ w hOneLeZ2)) (by
       filter_upwards [eventually_ne_zero_along_line hτ w hOneLeZ2, eventually_ne_zero_along_line hτ w hDetNe22] with s c d
-      rw [H a b, H a c₀, add_sub_cancel_left, zero_add, ratio_const_of_sq_eq, ratio_const_of_sq_eq]
+      rw [H a b, H a c₀, add_sub_cancel_left, zero_add, valueRatio, valueRatio]
       rw [zero_add] at d
       field_simp)
   rw [H a c₀] at this
-  simp only [zero_smul, add_zero, sub_self, levelTheta_zero_eq_nullValue, ratio_const_of_sq_eq] at this
+  simp only [zero_smul, add_zero, sub_self, levelTheta_zero_eq_nullValue, valueRatio] at this
   have hPhiNe := (map_ne_zero φ).2 hyaNe
   have e : 2 ^ g * (thetaAtIndex M τ a (z + z) * bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ (q a c₀) * bound_of_combined_polynomial_families M τ c₀) / (thetaAtIndex M τ c₁ z ^ 2 * thetaAtIndex M τ c₁ z ^ 2) =
       φ (y a) * (bound_of_combined_polynomial_families M τ (q a c₀) / bound_of_combined_polynomial_families M τ c₀) := by rw [hy]; field_simp
   rw [e] at this
   simp only [L, of_apply, map_mul, map_add, map_neg, map_inv₀, map_ratioScalar, map_pow, hu, hx, hζ, mul_assoc, add_mul, neg_mul,
-    ← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_neg_distrib, ratio_const_of_sq_eq]
+    ← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_neg_distrib, valueRatio]
   rw [← (inv_mul_eq_iff_eq_mul₀ (div_ne_zero (cartanForm_map_one a c₀) z0)).2 this]
   have := cartanForm_map_one a b
   have := cartanForm_map_one a c₀

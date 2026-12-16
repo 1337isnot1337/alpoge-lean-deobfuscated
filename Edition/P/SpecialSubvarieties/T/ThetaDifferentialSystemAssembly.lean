@@ -35,7 +35,7 @@ theorem exists_bounded_theta_differential_system (profileMoment : ThetaAnalyticF
     have h3 := (tower_mono_height (show 2 ≤ 3 by norm_num) (g + 8)).trans (hRelation3.low.trans hRelation3.le.1)
     rw [pow_add, pow_add] at h2
     nlinarith
-  have hSmallLeE : ∀ {a}, a ≤ b * 9 → a ≤ E 2 b := fun h => up (cross_layer_cons_zero hBig2 (((Le.pairSub le_rfl).mul Le.discriminant_estimates_le_bound).of_le2 h))
+  have hSmallLeE : ∀ {a}, a ≤ b * 9 → a ≤ E 2 b := fun h => up (le_E_one_of_Le hBig2 (((Le.pairSub le_rfl).mul Le.discriminant_estimates_le_bound).of_le2 h))
   have hBLarge : 65536 ≤ b := hBig2
   let φ : Option (hPos13 g M) → Point3 g → ℂ := fun o => o.elim (fun v => (perturbedDerivativeMatrix M v).det⁻¹) (twistedBlock M)
   have hRankLift : ∀ {k f}, Place2 (twistedBlock M) k f → Place2 φ k f := fun h => h.rename some fun _ => rfl
@@ -55,7 +55,7 @@ theorem exists_bounded_theta_differential_system (profileMoment : ThetaAnalyticF
     fun i j v hWitness => ?_, ?_, fun c => ⟨some (.inl c), fun v hWitness => ⟨inv_ne_zero (theta_char_ne_zero auxInput5 hM hWitness 0), ?_⟩⟩⟩
   · have hm : M ^ (g + g) ≤ b := by rw [← two_mul]; exact hRelation3.le.2
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]
-    refine up (cross_layer_cons_zero hBig2 ?_)
+    refine up (le_E_one_of_Le hBig2 ?_)
     repeat' first | exact Le.pairSub hm | exact Le.pairSub gb | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul
   · rintro (_ | a)
     exacts [fun v hWitness => (ad v hWitness).fun_inv (hDetNe2 v hWitness), shiftData a]

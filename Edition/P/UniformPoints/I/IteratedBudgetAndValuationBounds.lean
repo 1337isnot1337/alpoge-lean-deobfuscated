@@ -74,15 +74,15 @@ def HasPrimitiveChart [Fintype σ] [Fintype ι] (u : σ → B) (b : ι → B) (C
   adjoin (adjoin F (range u)) {θ} = ⊤ ∧ φ ≠ 0 ∧ ∀ O, Over F O → O.valuation φ * ht b O ≤ ht u O ^ C ∧ ((∀ i, u i ∈ O) → O.valuation (MvPolynomial.aeval u p) = 1 → IsEtaleGenerator O θ χ)
 theorem height_conductor_bound_of_product {Λ P Q : Type} [Algebra F L] [Fintype σ] [DecidableEq σ] [Fintype Λ] [Fintype Q] {D : σ → Derivation F L L} {O : ValuationSubring L} (o : Over F O) {m c C : ℕ}
     (α : Λ ⊕ Fin (c * C + c) → B →ₐ[F] L) (ρ : P → B) (x : Q → L) {f v : Λ ⊕ Fin (c * C + c) → L} (v0 : ∀ l, v l ≠ 0) (h2 : ∀ l, ∃ f' ∈ Submodule.span F (range ρ) ^ C, α l f' = f l * v l)
-    {G : L} {h : O.ValueGroup} (g1 : FieldInequalityAt D O m G (h ^ c)) (g2 : ∀ q, FieldInequalityAt D O m (G * x q) (h ^ c)) (hProdBound12 : ∀ π : _ → P, FieldInequalityAt D O m (G * ∏ l, α l (ρ (π l))) (h ^ c))
-    (hb : ∀ l, h ≤ O.valuation (v (.inr l))) : FieldInequalityAt D O (C * m + m) (G ^ C * (∏ l, f l) * G) (ht x O * ∏ l, O.valuation (v (.inl l)))⁻¹ := by
+    {G : L} {h : O.ValueGroup} (g1 : HasLogJacobianValuationBound D O m G (h ^ c)) (g2 : ∀ q, HasLogJacobianValuationBound D O m (G * x q) (h ^ c)) (hProdBound12 : ∀ π : _ → P, HasLogJacobianValuationBound D O m (G * ∏ l, α l (ρ (π l))) (h ^ c))
+    (hb : ∀ l, h ≤ O.valuation (v (.inr l))) : HasLogJacobianValuationBound D O (C * m + m) (G ^ C * (∏ l, f l) * G) (ht x O * ∏ l, O.valuation (v (.inl l)))⁻¹ := by
   obtain ⟨u, hu, u0, huSpec⟩ := exists_mem_valuation_eq_height x O
-  have h1 : FieldInequalityAt D O m (G * u) (h ^ c) := by
+  have h1 : HasLogJacobianValuationBound D O m (G * u) (h ^ c) := by
     rcases hu with e | ⟨π, e⟩
     · rw [e, mul_one]; exact g1
     · rw [← e]; exact g2 π
   choose f' hf' hFactorEq17 using h2
-  have h3 : FieldInequalityAt D O (C * m) (G ^ C * ∏ l, α l (f' l)) ((h ^ c) ^ C) := pow_le_boundedSubmodule (o := o) le_rfl C (pow_mul_prod_mem_pow α ρ G (boundedSubmodule2 D m (h ^ c) F o) hProdBound12 C f' hf')
+  have h3 : HasLogJacobianValuationBound D O (C * m) (G ^ C * ∏ l, α l (f' l)) ((h ^ c) ^ C) := pow_le_boundedSubmodule (o := o) le_rfl C (pow_mul_prod_mem_pow α ρ G (boundedSubmodule2 D m (h ^ c) F o) hProdBound12 C f' hf')
   have h4 := (h3.mul h1).smul (g' := (u * ∏ l, v l)⁻¹) (γ' := (ht x O * ∏ l, O.valuation (v (.inl l)))⁻¹) (by
     rw [map_inv₀, map_mul, map_prod, huSpec, Fintype.prod_sum_type, ← pow_mul, ← pow_add]
     refine inv_mul_le_inv_of_le ?_ (Finset.prod_ne_zero_iff.2 fun l _ => (map_ne_zero _).2 (v0 _))
@@ -148,10 +148,10 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
     refine (hSpanCert O o).2 (fun i => h (some i)) (le_antisymm ((O.valuation_le_one_iff _).2 (MvPolynomial.eval₂_mem (fun _ _ => o _) fun i => h (some i))) ?_)
     have := (O.valuation_le_one_iff _).2 (h none)
     rwa [Option.elim, map_inv₀, inv_le_one₀ (O.valuation.pos_iff.2 hfNe34)] at this
-  have h0 : ∀ π : Equiv.Perm _, FieldInequalityAt D O m (g • commutator3 ψ ι * (commutator3 ψ (ι ∘ π) / commutator3 ψ ι)) (ht (algebraMap Ω L ∘ b) O ^ c) := fun π => by
+  have h0 : ∀ π : Equiv.Perm _, HasLogJacobianValuationBound D O m (g • commutator3 ψ ι * (commutator3 ψ (ι ∘ π) / commutator3 ψ ι)) (ht (algebraMap Ω L ∘ b) O ^ c) := fun π => by
     rw [smul_mul_assoc, mul_div_cancel₀ _ hFix]
     exact hg π O o
-  have h3 : FieldInequalityAt D O m (g • commutator3 ψ ι) (ht (algebraMap Ω L ∘ b) O ^ c) := by
+  have h3 : HasLogJacobianValuationBound D O m (g • commutator3 ψ ι) (ht (algebraMap Ω L ∘ b) O ^ c) := by
     have := hg 1 O o
     rwa [Equiv.Perm.coe_one, Function.comp_id] at this
   have q := fun l => one2 h1 h2 hfNe34 (aeval_mem_pow_of_totalDegree_le h1 h2 dp) hPhiNe11 (α l) (w := algebraMap _ L ∘ fun a => β l (w a)) (hBetaEq l) (b' := algebraMap Ω L ∘ b) (fun i => cα l (b i)) (hSpanCert _ (hOverComap l o.2)).1

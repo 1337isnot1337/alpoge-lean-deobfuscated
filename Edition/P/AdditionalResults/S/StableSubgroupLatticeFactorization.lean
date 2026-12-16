@@ -19,7 +19,7 @@ theorem int_matrix_cast_nsmul_one (R : Type) [Ring R] (N : ℕ) : intMatrixCast4
   ext i j; simp only [intMatrixCast4, Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply]; split_ifs <;> simp
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem eq_of_nsmul_eq (hDataZ : ApproximationStatement) (n : ℕ+) {κ : Type} {A B : Matrix κ ι ProfiniteIntegers} (h : (n : ℕ) • A = (n : ℕ) • B) : A = B := by
+theorem eq_of_nsmul_eq (hDataZ : ProfiniteIntegerLaws) (n : ℕ+) {κ : Type} {A B : Matrix κ ι ProfiniteIntegers} (h : (n : ℕ) • A = (n : ℕ) • B) : A = B := by
   refine Matrix.ext fun i j => ?_
   have h1 := congrFun (congrFun h i) j
   simp only [Matrix.smul_apply] at h1
@@ -61,7 +61,7 @@ end
 section
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem exists_lattice_of_stable_subgroup (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (hS : Stab L n H) :
+theorem exists_lattice_of_stable_subgroup (hDataZ : ProfiniteIntegerLaws) (L : Scheme2 Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (hS : Stab L n H) :
     ∃ L₁ : Scheme2 Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤, T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧
       ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H ↔ ∃ q, m = T *ᵥ q := by
   have : NeZero (n : ℕ) := ⟨n.ne_zero⟩
@@ -131,4 +131,4 @@ end
 
 end TorsionPoints2.P.StableLatticeFactorization
 
-theorem TorsionPoints2.P.shared_intermediate_of_base (hTorsion18 : TorsionPoints2.ApproximationStatement) : TorsionPoints2.StableSublatticeRealization := fun _ _ _ _ _ L n H hS => TorsionPoints2.P.StableLatticeFactorization.exists_lattice_of_stable_subgroup hTorsion18 L n H hS
+theorem TorsionPoints2.P.shared_intermediate_of_base (hTorsion18 : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.StableSublatticeRealization := fun _ _ _ _ _ L n H hS => TorsionPoints2.P.StableLatticeFactorization.exists_lattice_of_stable_subgroup hTorsion18 L n H hS

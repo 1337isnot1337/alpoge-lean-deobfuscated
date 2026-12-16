@@ -173,7 +173,7 @@ theorem derivation_mul_pow_of_eigenvector {c : M} (s : M) (a : ℕ) (h : δ y = 
   rw [Derivation.leibniz, Derivation.leibniz_pow, h]
   cases a <;> simp <;> ring
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
-def satisfiesDifferentialBound (E : σ → Derivation k M M) (Θ : M) (O : ValuationSubring M) : Prop := RelativeDerivation k O ∧ ∀ g, FieldInequalityAt E O 1 g 1 → O.valuation g ≤ O.valuation Θ
+def satisfiesDifferentialBound (E : σ → Derivation k M M) (Θ : M) (O : ValuationSubring M) : Prop := RelativeDerivation k O ∧ ∀ g, HasLogJacobianValuationBound E O 1 g 1 → O.valuation g ≤ O.valuation Θ
 theorem hFailure {E : σ → Derivation k M M} {ϖ s : M} (h : W ϖ = exp (-1)) (o : ∀ c, W (algebraMap k M c) ≤ 1) (T : Matrix σ σ M)
     (hDerivMem19 : ∀ r x, W x ≤ 1 → W (∑ a, T r a * E a x) ≤ 1) (s0 : s ≠ 0) (l : W s ≤ W T.det) : satisfiesDifferentialBound E s⁻¹ W.valuationSubring := by
   refine ⟨⟨isDVR_of_value_exp_neg_one W h, o⟩, fun g ⟨u, m, b⟩ => (W.isEquiv_valuation_valuationSubring _ _).1 ?_⟩

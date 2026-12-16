@@ -22,7 +22,7 @@ def realOrder (τ : CoordinateFamily g) (y : SymplecticIndex g → ℝ) : ℂ :=
     let b : Fin g → ℂ := fun j => (y (.inl j) : ℂ)
     ex (u ⬝ᵥ τ *ᵥ u / 2 + u ⬝ᵥ b - a ⬝ᵥ b / 2)
 def Support2 (M : ℕ) (k : ComplexSubfield) (τ : CoordinateFamily g) : Prop := τ ∈ siegelProof g ∧ FiniteDimensional ℚ k ∧
-  ex (1 / (8 * M ^ 2)) ∈ k ∧ ∀ c₀ c, ratio_const_of_sq_eq M c₀ τ c ∈ k
+  ex (1 / (8 * M ^ 2)) ∈ k ∧ ∀ c₀ c, valueRatio M c₀ τ c ∈ k
 def HasIntegralHeightBound (M : ℕ) (k : ComplexSubfield) (τ : CoordinateFamily g) (η : ℝ) : Prop := 0 ≤ η ∧ ∃ s : ℂ, s ≠ 0 ∧ ∀ i,
   s * bound_of_combined_polynomial_families M τ i ∈ k ∧ IsIntegral ℤ (s * bound_of_combined_polynomial_families M τ i) ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ (s * bound_of_combined_polynomial_families M τ i)‖ ≤ Real.exp η
 def Invariant2 (k : ComplexSubfield) (σ : ℂ ≃+* ℂ) : Prop := ∀ a ∈ k, σ a = a

@@ -57,12 +57,12 @@ omit [CharP K p] in
 private theorem witt_family_coeff_eq (r : κ → WittVector p S) (u : WittVector p S) (i : κ) {m j : ℕ} (hj : j ≤ m) :
     (r i * u).coeff j = MvPolynomial.eval₂Hom (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) i *
+      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.UniformCoordPolynomial K (m + 1) Unit) i *
         WittVector.map MvPolynomial.C (wittVariables p (fun _ : Unit => m + 1) K ())).coeff j) := by
   have hY : ∀ k ≤ m, (r i).coeff k = (WittVector.map (MvPolynomial.eval₂Hom
       (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2))
-      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) i)).coeff k := by
+      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.UniformCoordPolynomial K (m + 1) Unit) i)).coeff k := by
     intro k hk
     have hk' : k < m + 1 := by omega
     rw [WittVector.map_coeff]
@@ -101,7 +101,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
   have h1 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : Unit => m + 1) (κ := κ) (m + 1) m 1
     (1 * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hCoeffMem) j hj'
-  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) (m + 1) m i).mul
+  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.SplitGadget.UniformCoordPolynomial K (m + 1) Unit) (m + 1) m i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1))
       (wittVariables p (fun _ : Unit => m + 1) K ())) j hj'
   have e1 : 1 * ((p : ℝ) / (p : ℝ) ^ (m + 1)) * ((((0 : ℤ) + 1) * (p : ℤ) ^ j : ℤ) : ℝ) =

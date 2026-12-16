@@ -90,7 +90,7 @@ theorem exists_transcendence_basis_and_generator : ∃ (y : Fin (Fintype.card σ
   rw [(Equiv.surjective _).range_comp, ← union_singleton, ← IntermediateField.adjoin_adjoin_left, h, IntermediateField.restrictScalars_top]
 include fg
 theorem exists_uniformizer_jacobian_quotient_bound (hLocalJacobianData : localJacobianBoundProperties) (left_supplement_of_base : AnalyticFrameCoordinates) (d2 : adaptedBasisProperties) {h w : σ → K} {D' : σ → Derivation k K K} (f' : hFLe3 h D') {O : ValuationSubring K} {i : σ} (d : IsValuationAdaptedBasis k O w i)
-    (size2 : ∀ a c, O.valuation (h a * D' a c) ≤ O.valuation c) : ∃ π, Uniform2 O π ∧ ∀ m g, FieldInequalityAt D O m g 1 → O.valuation (g / (map_log_jacobian_det D h / ∏ a, h a) ^ m) ≤ O.valuation π ^ m := by
+    (size2 : ∀ a c, O.valuation (h a * D' a c) ≤ O.valuation c) : ∃ π, Uniform2 O π ∧ ∀ m g, HasLogJacobianValuationBound D O m g 1 → O.valuation (g / (map_log_jacobian_det D h / ∏ a, h a) ^ m) ≤ O.valuation π ^ m := by
   obtain ⟨hDim, -, ⟨π, un⟩, up, -⟩ := d2 k K fg σ O w i d
   refine ⟨π, un, fun m g a => ?_⟩
   obtain ⟨hTbNeZero, ch⟩ := (left_supplement_of_base k K fg σ h f'.tb).2 z D homogeneousData
@@ -103,7 +103,7 @@ theorem exists_uniformizer_jacobian_quotient_bound (hLocalJacobianData : localJa
   exact pow_le_pow_left' r m
 
 theorem exists_scaled_jacobian_chart_of_strict_bound (local_approximation_data_construction : LocalJacobianFactorization) {O O₁ : ValuationSubring K} (o : Over k O) (le : O ≤ O₁) (htPos2 : ∀ b ≠ 0, O₁.valuation b < 1 → Top O b) {m : ℕ} (m0 : 0 < m) {g : K} (hStepAux5 : g ≠ 0)
-    (reg : RelativeDerivation k O₁ → FieldInequalityAt D O₁ m g 1) {h : σ → K} (hTbNeZero : map_log_jacobian_det D h ≠ 0) (l : O₁.valuation (g / (map_log_jacobian_det D h / ∏ a, h a) ^ m) < 1) :
+    (reg : RelativeDerivation k O₁ → HasLogJacobianValuationBound D O₁ m g 1) {h : σ → K} (hTbNeZero : map_log_jacobian_det D h ≠ 0) (l : O₁.valuation (g / (map_log_jacobian_det D h / ∏ a, h a) ^ m) < 1) :
     ∃ (ε : K) (h : σ → K), map_log_jacobian_det D h ≠ 0 ∧ Top O ε ∧ g / (ε * (map_log_jacobian_det D h / ∏ a, h a)) ^ m ∈ O := by
   have nz : ∀ {h : σ → K}, map_log_jacobian_det D h ≠ 0 → map_log_jacobian_det D h / ∏ a, h a ≠ 0 := fun j => div_ne_zero j (Finset.prod_ne_zero_iff.2 fun a _ => ne_zero_of_logJacobian_ne_zero3 j a)
   by_cases q : ∃ π, Uniform2 O₁ π

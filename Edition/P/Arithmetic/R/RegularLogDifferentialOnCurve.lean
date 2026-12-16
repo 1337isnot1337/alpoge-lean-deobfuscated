@@ -274,7 +274,7 @@ end twisted_differential_regular
 theorem twisted_differential_regular : GenusObstructionFromFiniteDimension := by
   intro hF k L _ _ _ _ P τ c m n hC hP hx hc hm hmn hτ
   obtain ⟨x, y⟩ := P
-  simp only [hScale11, Set.mem_ofPred_eq] at hP
+  simp only [affineEllipticPoints, Set.mem_ofPred_eq] at hP
   simp only at hx hτ
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   have : FiniteDimensional k (regularDifferentials2 k L) := hF k L hC

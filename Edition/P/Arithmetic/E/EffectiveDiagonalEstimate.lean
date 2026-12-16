@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
   HeightArithmetic
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs pull)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs pull)
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
@@ -142,7 +142,7 @@ theorem diagonal_estimate_of_lift : sharpNormBoundStep := by
       rw [aeval_map_eq_map_aeval2, hHouseZero _ ⟨l, rfl⟩, map_zero]
     · rw [aeval_map_eq_map_aeval2]
       exact coeff_zero_ne_zero_of_is_unit2 (hUnit i)
-  have hY : ∀ i : Fin d, ∃ Y B' : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) 2 ι,
+  have hY : ∀ i : Fin d, ∃ Y B' : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 2 ι,
       Y ∈ weightAtMost p _ _ τ (a * γ + t * g) ∧ Y ∈ weightAtMost p _ _ 1 k ∧ B' ∈ weightAtMost p _ _ 1 k ∧
       wittEvalZeroPow p _ 𝒟.E ^ e * (Y - wittEvalZeroPow p _ (X u) ^ a * B') ∈ weightedRelationSpace2 p _ 𝒟.rel k ∧
       ev _ _ (fun l => s i (x l)) Y ≠ 0 := fun i => by

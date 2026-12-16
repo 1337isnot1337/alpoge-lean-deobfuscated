@@ -31,7 +31,7 @@ theorem derive_level_vanishing_bound (fx : IsTrivialOn) (l1 : coefficientNorm2) 
   rintro g r M b f lv hb hn hd f1 hFSpec hFAux δ V ⟨𝒢, g1, hV⟩
   obtain ⟨⟨𝒯, hM⟩, -⟩ := hFinMod g r M _ _ lv.good
   have hE := A.effective_bound_of_degree fx hM (top l1 fx.hLTwo l g r M lv) (Nat.add_le_add_right hn 2) (A.CoordinateRelationDegreeBound.mono hd (Nat.le_add_right b 2))
-  have hPowLeE : (b + 2) ^ A.levelStepCount (Fintype.card (PreservesUpper g r M)) + 1 ≤ E 1 b := cross_layer_cons_zero hb (Le.add (Le.pow (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
+  have hPowLeE : (b + 2) ^ A.levelStepCount (Fintype.card (PreservesUpper g r M)) + 1 ≤ E 1 b := le_E_one_of_Le hb (Le.add (Le.pow (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
     (Le.mul (Le.pow .discriminant_estimates_le_bound (Le.mul (Le.add (.pairSub hn) .discriminant_estimates_le_bound) (Le.add (.pairSub hn) .discriminant_estimates_le_bound))) (Le.pow (Le.add (.pairSub hn) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound))) .discriminant_estimates_le_bound)
   generalize (b + 2) ^ A.levelStepCount (Fintype.card (PreservesUpper g r M)) = b₀ at hE hPowLeE
   have e := Fintype.equivFin (PreservesUpper g r M)
@@ -142,7 +142,7 @@ theorem polynomial_box_cost_le {R w : ℕ} (hContainsSL4 : ContainsSpecialLinear
   have d : ∀ i, Le (i + 2) R (2 ^ R) := fun i => Le.pow .discriminant_estimates_le_bound (a i)
   have h : Le 7 R _ := ((a 5).add ((a 4).mul (c 3))).mul
     ((((d 0).add (Le.discriminant_estimates_le_bound (a := 1))).add (d 1)).pow (((a 1).add (Le.discriminant_estimates_le_bound (a := 1))).pow (c 1)))
-  exact cross_layer_cons_zero hContainsSL4 h.mono
+  exact le_E_one_of_Le hContainsSL4 h.mono
 
 theorem hFixedPair (l : auxiliaryForms) (b : factorization3) (p2 : FrobeniusProjectiveFiltration.BinaryPolynomial2) : partitionValue := by
   intro z g M lv lm r w R hParams19 hw

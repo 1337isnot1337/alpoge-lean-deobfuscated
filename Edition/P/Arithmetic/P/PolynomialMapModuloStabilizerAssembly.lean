@@ -36,7 +36,7 @@ theorem quantitative_bound_of_inputs (hRE : RelationWittPolynomialDegreeBound) (
     (s n k a κ : ℕ) (hn : 0 < n) (hκ : BoundedFrobeniusLiftInDerivativeIdeal (s * (n - 1)) ((a + wittDimensionBound s n) * k) κ)
     (p : ℕ) [Fact p.Prime] (hp : κ < p) (K : Type) [Field K] [CharP K p] [Infinite K] (α β σ φ : Type)
     [Fintype α] [Fintype β] [Fintype σ] [Nonempty σ] (den : MvPolynomial α (WittVector p K))
-    (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : φ → α) (P : JetCoeffIndex K n (α ⊕ β))
+    (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : φ → α) (P : UniformCoordPolynomial K n (α ⊕ β))
     (hs : Fintype.card σ ≤ s) (he : Function.Injective e) (hden : den.totalDegree ≤ k)
     (hnum : ∀ l, (num l).totalDegree ≤ k) (hDenNe5 : denominatorFrobeniusPower p K n (β := β) den ≠ 0)
     (hIn : WittPolynomialConditions p K n den num e u k P) :

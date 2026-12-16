@@ -87,7 +87,7 @@ theorem ratio_infimum_counting_step : TerminalCompanion := by
   set a := sInf (admissibleRatios k W Y.x ξ)
   have hOneLeA : 1 ≤ a := le_csInf hNonempty fun q hq => one_le_admissible_ratio hno hq
   have hExistsPoly : ∀ δ' > a - 1, ∃ g : MvPolynomial (Fin n) ℂ, g ≠ 0 ∧
-      ∀ p ∈ Z.periodPoints2, MvPolynomial.eval p.1 g ≠ 0 → C.LowerBoundCondition δ' (Z.ratio_const_of_sq_eq u.num 1 p) := by
+      ∀ p ∈ Z.periodPoints2, MvPolynomial.eval p.1 g ≠ 0 → C.LowerBoundCondition δ' (Z.normalizedPolynomialEval u.num 1 p) := by
     intro δ' hDelta
     obtain ⟨q, ⟨m, j, s, hm, hs, hSpec66, rfl⟩, hq⟩ :=
       exists_lt_of_csInf_lt hNonempty (show a < 1 + δ' by linarith)
@@ -96,11 +96,11 @@ theorem ratio_infimum_counting_step : TerminalCompanion := by
       rw [div_lt_iff₀ hm'] at hq
       exact hq.le
     exact hAAux k K n Y C ξ t Δ Z u m j s δ' hNondeg.1 hTSpec hm hj hs (hW ▸ hSpec66)
-  have hderiv : ∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (Z.ratio_const_of_sq_eq u.num 1 p), C.hasTangentGrowthBound x D :=
+  have hderiv : ∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (Z.normalizedPolynomialEval u.num 1 p), C.hasTangentGrowthBound x D :=
     fun p hp => hbound _ (u.basis p hp).1 (hTBound p hp)
   obtain ⟨w, A, hw, hwBound⟩ := hPBound Y.M n C Z u (a - 1) hn (by linarith) hderiv hExistsPoly
   have hWeightBound : ∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) -
-      (W : ℝ) * Real.log (normSq2 (Z.ratio_const_of_sq_eq u.num 1 p)) := fun p hp => by
+      (W : ℝ) * Real.log (normSq2 (Z.normalizedPolynomialEval u.num 1 p)) := fun p hp => by
     have hp' := hwBound p hp
     rwa [show 1 + (a - 1) = a by ring, hW] at hp'
   have hCoeffNonneg : (0 : ℝ) ≤ 2 * C' * (a + 2) ^ (n - 1) + 1 := by positivity

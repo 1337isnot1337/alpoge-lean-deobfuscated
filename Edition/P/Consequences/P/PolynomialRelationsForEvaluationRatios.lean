@@ -30,10 +30,10 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
     ∃ (relation4 : F[X][X]) (ratio5 auxElem : K) (e : ℕ) (eqv : Fin (genus2 F K) ≃ 𝓑.Index2),
       e ≤ modelDegreeBound (genus2 F K) ∧
       importedIsModel relation4 ratio5 auxElem ∧ DegreeLe2 relation4 (modelDegreeBound (genus2 F K)) ∧ relation4.IsPrimitive ∧
-      ∀ i ∉ insert o (Set.range j), relation4.evalEval (z.val (ratio_const_of_sq_eq P j o a₀ a₁ i))
+      ∀ i ∉ insert o (Set.range j), relation4.evalEval (z.val (relativeEvalRatio P j o a₀ a₁ i))
         (∑ a : Fin (genus2 F K), (e : F) ^ (a : ℕ) *
           (z.val (normalizedFactor2 P j o a₀ a₁ i₀) / z.val (normalizedFactor2 P j o a₀ a₁ i) *
-            z.val (ratio_const_of_sq_eq P j o a₀ (eqv a) i))) = 0 := by
+            z.val (relativeEvalRatio P j o a₀ (eqv a) i))) = 0 := by
   classical
   have hφ : ∀ i, ∃ φ : (x i).1 →+* F, (∀ f : (x i).1, φ f = residueValue (x i) f) ∧
       (∀ c : F, residueValue (x i) (algebraMap F K c) = c) ∧ ∀ f, residueValue (x i) f ≠ 0 → f⁻¹ ∈ (x i).1 :=
@@ -127,8 +127,8 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
   have hInvMem33 : ∀ a i, z.val (normalizedEvaluation P j a i) ≠ 0 → (normalizedEvaluation P j a i)⁻¹ ∈ z.A ∧
       z.val (normalizedEvaluation P j a i)⁻¹ = (z.val (normalizedEvaluation P j a i))⁻¹ := fun a i h =>
     ⟨hz.inv _ (hEvalMem a i).1 h, val_inv4 z (hEvalMem a i).1 (hz.inv _ (hEvalMem a i).1 h) h⟩
-  have hRatioMem : ∀ a i, z.val (normalizedEvaluation P j a₀ i) ≠ 0 → ratio_const_of_sq_eq P j o a₀ a i ∈ z.A ∧
-      z.val (ratio_const_of_sq_eq P j o a₀ a i) = z.val (normalizedEvaluation P j a i) / z.val (normalizedEvaluation P j a o) /
+  have hRatioMem : ∀ a i, z.val (normalizedEvaluation P j a₀ i) ≠ 0 → relativeEvalRatio P j o a₀ a i ∈ z.A ∧
+      z.val (relativeEvalRatio P j o a₀ a i) = z.val (normalizedEvaluation P j a i) / z.val (normalizedEvaluation P j a o) /
         (z.val (normalizedEvaluation P j a₀ i) / z.val (normalizedEvaluation P j a₀ o)) := by
     intro a i hi
     obtain ⟨m1, v1⟩ := hInvMem33 a o (hEvalNe57 a)
@@ -138,9 +138,9 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
       rw [val_mul2 z (hEvalMem a₀ i).1 hoMem, v2]
       exact mul_ne_zero hi (inv_ne_zero (hEvalNe57 a₀))
     have hInvMem := hz.inv _ hQuotMem v3
-    have e : ratio_const_of_sq_eq P j o a₀ a i = normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ *
+    have e : relativeEvalRatio P j o a₀ a i = normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ *
         (normalizedEvaluation P j a₀ i * (normalizedEvaluation P j a₀ o)⁻¹)⁻¹ := by
-      simp only [ratio_const_of_sq_eq, div_eq_mul_inv]
+      simp only [relativeEvalRatio, div_eq_mul_inv]
     rw [e]
     refine ⟨mul_mem (mul_mem (hEvalMem a i).1 m1) hInvMem, ?_⟩
     rw [val_mul2 z (mul_mem (hEvalMem a i).1 m1) hInvMem, val_mul2 z (hEvalMem a i).1 m1, val_inv4 z hQuotMem hInvMem v3,
@@ -152,9 +152,9 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
         normalizedEvaluation P j a₀ o * (P.pd (.inr i) (normalizedEvaluation P j a₁ i) * normalizedEvaluation P j a₀ i -
           normalizedEvaluation P j a₁ i * P.pd (.inr i) (normalizedEvaluation P j a₀ i)) := by
     intro i hGeneric16 hi h0 h1 h2
-    have hr : ratio_const_of_sq_eq P j o a₀ a₁ i =
+    have hr : relativeEvalRatio P j o a₀ a₁ i =
         normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * normalizedEvaluation P j a₁ i / normalizedEvaluation P j a₀ i := by
-      simp only [ratio_const_of_sq_eq, div_eq_mul_inv, mul_inv, inv_inv]
+      simp only [relativeEvalRatio, div_eq_mul_inv, mul_inv, inv_inv]
       ring
     have hκ : P.pd (.inr i) (normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o) = 0 := by
       simp [Derivation.leibniz_div, CurveBaseChangeProperties.pd_normalizedEval_of_ne P j hi hGeneric16]
@@ -197,7 +197,7 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
       residueValue (x i) (l a₀)⁻¹ = (residueValue (x i) (l a₀))⁻¹ := fun i hi =>
     ⟨hInvMem52 i _ (hValNe i hi), value_inv (hPhiDual i) (hl a₀ i).1 (hInvMem52 i _ (hValNe i hi)) (hValNe i hi)⟩
   have hParamMem : ∀ i ∉ insert o (Set.range j), ratio5 ∈ (x i).1 ∧
-      residueValue (x i) ratio5 = z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) := by
+      residueValue (x i) ratio5 = z.val (relativeEvalRatio P j o a₀ a₁ i) := by
     intro i hi
     have e : ratio5 = algebraMap F K κ * l a₁ * (l a₀)⁻¹ := by rw [htSpec, div_eq_mul_inv]
     rw [e]
@@ -309,7 +309,7 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
   have hDtuInvMem : (𝓑.D ratio5)⁻¹ ∈ (x i).1 := hInvMem52 i _ hD0
   have hLocalMem6 := value_inv (hPhiDual i) hMem207 hDtuInvMem hD0
   have hSigmaMem : ∀ a, σ' a ∈ (x i).1 ∧ residueValue (x i) (σ' a) =
-      z.val (normalizedFactor2 P j o a₀ a₁ i₀) / z.val (normalizedFactor2 P j o a₀ a₁ i) * z.val (ratio_const_of_sq_eq P j o a₀ a i) := by
+      z.val (normalizedFactor2 P j o a₀ a₁ i₀) / z.val (normalizedFactor2 P j o a₀ a₁ i) * z.val (relativeEvalRatio P j o a₀ a i) := by
     intro a
     have e1 : σ' a = algebraMap F K (scale a) * l a * (𝓑.D ratio5)⁻¹ := div_eq_mul_inv _ _
     have m := mul_mem (hAlgMem4 i (scale a)) (hl a i).1
@@ -370,9 +370,9 @@ theorem evaluation_ratio_relation_reduction : BoundedModelConsequenceAssembly :=
   obtain ⟨pt⟩ : Nonempty (Fin (2 * n ^ 2 + 1) ↪ good) :=
     Function.Embedding.nonempty_of_card_le (by simpa using hGoodCard)
   let p : Fin (2 * n ^ 2 + 1) → F × F := fun m =>
-    (z.val (ratio_const_of_sq_eq P j o a₀ a₁ (pt m)), ∑ a : Fin (genus2 F K), (e : F) ^ (a : ℕ) *
+    (z.val (relativeEvalRatio P j o a₀ a₁ (pt m)), ∑ a : Fin (genus2 F K), (e : F) ^ (a : ℕ) *
       (z.val (normalizedFactor2 P j o a₀ a₁ i₀) / z.val (normalizedFactor2 P j o a₀ a₁ (pt m)) *
-        z.val (ratio_const_of_sq_eq P j o a₀ (eqv a) (pt m))))
+        z.val (relativeEvalRatio P j o a₀ (eqv a) (pt m))))
   have hB : 0 ≤ B := (ht_nonneg4 _).trans ((hEvalNeZero40 i₀ hi₀').2.2.1 a₀)
   have hInjective : Function.Injective (Prod.fst ∘ p) := by
     intro m m' hmm
@@ -388,7 +388,7 @@ theorem evaluation_ratio_relation_reduction : BoundedModelConsequenceAssembly :=
     have hi := hgd (pt m).2
     have hy := ht_weighted_power_sum_le (genus2 F K) n e he B hB
       (z.val (normalizedFactor2 P j o a₀ a₁ i₀) / z.val (normalizedFactor2 P j o a₀ a₁ (pt m)))
-      (fun a => z.val (ratio_const_of_sq_eq P j o a₀ (eqv a) (pt m))) ((hEvalNeZero40 i₀ hi₀').2.2.2 _ hi).2
+      (fun a => z.val (relativeEvalRatio P j o a₀ (eqv a) (pt m))) ((hEvalNeZero40 i₀ hi₀').2.2.2 _ hi).2
       (fun a => (hEvalNeZero40 _ hi).2.2.1 _)
     rw [← hLayoutSize] at hy
     refine ⟨?_, hy⟩

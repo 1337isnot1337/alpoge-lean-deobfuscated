@@ -26,7 +26,7 @@ def IsModerateGrowth (F : Point3 g → ℂ) : Prop := AnalyticOnNhd ℂ F (heigh
 def SampleDomain (M : ℕ) (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) : Set (Point3 g) :=
   {v ∈ heightSubmodule g | bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 ∧ ratIndicator M T (sym v) ≠ 0}
 def thetaCoordinates3 (M : ℕ) (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) (v : Point3 g) (j : Option (LayeredIndex g M)) : ℂ :=
-  j.elim (bound_of_combined_polynomial_families M (sym v) c₀ ^ 4 ^ g / ratIndicator M T (sym v)) (ratio_const_of_sq_eq M c₀ (sym v))
+  j.elim (bound_of_combined_polynomial_families M (sym v) c₀ ^ 4 ^ g / ratIndicator M T (sym v)) (valueRatio M c₀ (sym v))
 def IsStandardUniformization {M : ℕ} (U : Uniform2 g (Option (LayeredIndex g M))) (c₀ : LayeredIndex g M) (T : Finset (LayeredIndex g M)) : Prop :=
   U.Γ = diagonal_equalizer_stable g M ∧ U.Ω = SampleDomain M c₀ T ∧ U.x = thetaCoordinates3 M c₀ T
 variable {m : Type} [Fintype m]
@@ -89,14 +89,14 @@ def ThetaConstantModularity : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∃ 
   bound_of_combined_polynomial_families M (act2 γ.1 τ) c ^ (2 * n) = (den γ.1 τ).det ^ n * bound_of_combined_polynomial_families M τ c ^ (2 * n)
 def ThetaModularityFromAux : Prop := Siegel2.SecondAuxIndex → ThetaConstantModularity
 def hCubeMul : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ v ∈ heightSubmodule g, bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 → ∃ f : archimedeanSum g → LayeredIndex g M,
-  Function.Injective (fderiv ℂ (fun y p => ratio_const_of_sq_eq M c₀ (sym y) (f p)) v)
+  Function.Injective (fderiv ℂ (fun y p => valueRatio M c₀ (sym y) (f p)) v)
 def RatioImmersionFromInputs : Prop := hLambdaBounds → ThetaModerateGrowth → hCubeMul
 def ExistsLocalChart : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ T ∈ 𝒯, ∃ U : Uniform2 g (Option (LayeredIndex g M)), IsStandardUniformization U c₀ T
 def conjugationReduction : Prop := Siegel2.SecondAuxIndex → LocalLogApproximationAndSeparation → hLambdaBounds → ActionCocycleIdentities → hJCube → ThetaModerateGrowth → hCubeMul → ExistsLocalChart
 def PeriodLieAlgebraExistence : Prop := ∀ g, ∀ τ ∈ siegelProof g, ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 τ ∧ scheme_bound_of_auxiliary_inputs 𝔩 τ = siegelProof g ∧ hFinMod 𝔩 τ ≤ Fintype.card (archimedeanSum g)
 def PeriodLieAlgebraFromInputs : Prop := hOneLeJ → hLambdaBounds → RealSpanRationalCriterion → MultiplicityBound → FinrankComplexImageBound → PeriodLieAlgebraExistence
 def hwLe : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ (b : ℕ) (u : CoordinateFamily g → ℂ) (c₀ : LayeredIndex g M) (f : archimedeanSum g → LayeredIndex g M), IsBoundedThetaForm M b u →
-  isAlgebraicOver {v ∈ heightSubmodule g | bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0} (fun v p => ratio_const_of_sq_eq M c₀ (sym v) (f p)) fun v => u (sym v) / bound_of_combined_polynomial_families M (sym v) c₀ ^ b
+  isAlgebraicOver {v ∈ heightSubmodule g | bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0} (fun v p => valueRatio M c₀ (sym v) (f p)) fun v => u (sym v) / bound_of_combined_polynomial_families M (sym v) c₀ ^ b
 def ThetaFormAlgebraicityFromInputs : Prop := Siegel2.SecondAuxIndex → ConeVanishingIdealPrimeDependence → PeriodLieAlgebraExistence → hwLe
 def keyEstimate : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ T ∈ 𝒯, ∀ (k : ℕ) (F : Point3 g → ℂ), IsModerateGrowth F →
   (∀ γ ∈ diagonal_equalizer_stable g M, ∀ v ∈ heightSubmodule g, ∀ s : ℂ, bound_of_combined_polynomial_families M (sym (act5 γ v)) = s • bound_of_combined_polynomial_families M (sym v) → ratIndicator M T (sym v) ≠ 0 →
@@ -121,7 +121,7 @@ def CanonicalFormFromFrame : Prop := ∀ (g : ℕ) (m : Type) [Fintype m] (U : U
 def CanonicalFormFromInputs : Prop := hNeg → ActionCocycleIdentities → hPos13 → CanonicalFormFromFrame
 def FrameChartExistence : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∀ c₀, ∀ v1 ∈ heightSubmodule g, bound_of_combined_polynomial_families M (sym v1) c₀ ≠ 0 →
   ∃ (L : ℕ) (U : Uniform2 g (Option (LayeredIndex g L))) (C : LocalChartModel U v1) (f : archimedeanSum g → LayeredIndex g M), U.Ω ⊆ heightSubmodule g ∧
-    ∀ v p, U.x v (C.f p) = ratio_const_of_sq_eq M c₀ (sym v) (f p)
+    ∀ v p, U.x v (C.f p) = valueRatio M c₀ (sym v) (f p)
 def FrameChartFromInputs : Prop := FrobeniusGradingExists → hLambdaBounds → ActionCocycleIdentities → detRelation → ThetaConstantModularity → ExistsLocalChart → hCubeMul → ThetaConjugacy → VectorFrameExistence → CanonicalFormFromFrame → FrameChartExistence
 def UniformizationFromInputs : Prop := FrobeniusGradingExists → hLambdaBounds → RealSpanLieClosure → hBetaLe5 → FrameChartExistence → analyticArcLieAlgebraBound → Siegel2.AnalyticUniformization
 

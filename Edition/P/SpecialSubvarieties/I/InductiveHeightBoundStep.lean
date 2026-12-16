@@ -129,14 +129,14 @@ theorem heightBoundAtDim_succ (H : PointCountHypotheses) (hRelation3 : BoundedRe
   have hBLeSelf : Le 0 b b := Le.pairSub le_rfl
   have f1 := size_params_mono lv2 lR
   have f2 := size_params_mono hLevelBound l1
-  have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.cross_layer_cons_zero hLevelAtB (Le.mul Le.discriminant_estimates_le_bound hBLeSelf).mono
+  have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.le_E_one_of_Le hLevelAtB (Le.mul Le.discriminant_estimates_le_bound hBLeSelf).mono
   have hLarge6 : 65536 ≤ b := hLevelAtB
   have n0 := f1.2.1
   have hCardBound := f2.2.1
   have hCardSumAddBLeTower : Fintype.card (PreservesUpper g r M ⊕ PreservesUpper g r M) + b ≤ E 1 b := by
     have k := card_coords_le (hLevelCond.trans lR) f1.1.2
     rw [Fintype.card_sum]
-    exact GrowthBounds.cross_layer_cons_zero hLevelAtB ((k.add k).add (Le.pairSub le_rfl)).mono
+    exact GrowthBounds.le_E_one_of_Le hLevelAtB ((k.add k).add (Le.pairSub le_rfl)).mono
   let S : AuxiliaryPolynomialData g r M (E 1 b) :=
     { 𝔲 := 𝔲, uPrime2 := uPrime2, D := D, D₁ := D₁, 𝔮 := 𝔮, 𝔟 := 𝔟, ambientLie := ambientLie, p := p', q := q, m := μ, n := ν, m' := m', b := b
       𝒢 := 𝒢, 𝒬 := 𝒬, a := a', e₁ := e₁, e₂ := e₂, e₃ := e₃, c := (none, c), c' := (none, c'), i := i, i' := i'

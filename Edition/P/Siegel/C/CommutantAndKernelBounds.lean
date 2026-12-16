@@ -388,9 +388,9 @@ theorem field_degree_orbit_bound_proof (h2 : GramDeterminantBounds) (d1 : ThetaS
     gcongr
     rw [Polynomial.nthRootsFinset_def]
     exact (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)
-  refine ⟨F.card, hCardBound19.trans (GrowthBounds.cross_layer_cons_zero hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)), fun τ k S hk hζ H => ?_⟩
+  refine ⟨F.card, hCardBound19.trans (GrowthBounds.le_E_one_of_Le hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)), fun τ k S hk hζ H => ?_⟩
   obtain ⟨_, _, -, m, -⟩ := H (RingEquiv.refl ℂ) fun _ _ => rfl
-  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => ratio_const_of_sq_eq M p.1 τ p.2) ((F ×ˢ S).image
+  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => valueRatio M p.1 τ p.2) ((F ×ˢ S).image
     fun w p => w.1.2 p.2 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.2) / (w.1.2 p.1 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.1))) fun σ hσ => by
       obtain ⟨τ', u, γ, m, hS⟩ := H σ hσ
       obtain ⟨κ, hKappa, v⟩ := m.val
@@ -409,7 +409,7 @@ theorem field_degree_orbit_bound_proof (h2 : GramDeterminantBounds) (d1 : ThetaS
         Finset.mem_product.2 ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Fintype.mem_piFinset.2 fun c =>
           (Polynomial.mem_nthRootsFinset hMPos _).2 (by rw [div_pow, x1, hOneLeZ2, div_one])⟩, hS⟩,
         funext fun p => ?_⟩
-      rw [ratio_const_of_sq_eq, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappa s0)]
+      rw [valueRatio, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappa s0)]
   exact ⟨k₁, ⟨m.src, a1, a2 hζ, fun c₀ c => hMulLeftLe (c₀, c)⟩, a3.trans (Nat.mul_le_mul_left _
     (Finset.card_image_le.trans (Finset.card_product _ _).le))⟩
 

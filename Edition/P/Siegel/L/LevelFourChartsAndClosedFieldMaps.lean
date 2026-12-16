@@ -44,13 +44,13 @@ theorem exists_conj_of_coords_eq (routing_lower_bound : GramDeterminantBounds) (
     rwa [← Matrix.neg_apply, sub_neg_eq_add, neg_add'] at this
 
 theorem chart_mem_and_coords (hSum8 : AnalyticUniformization.hLambdaBounds) {c₀ : LayeredIndex g M} {T : Finset (LayeredIndex g M)} (hT : T.card = 4 ^ g) {τ} (h : τ ∈ siegelProof g)
-    (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) {x} (e : ratio_const_of_sq_eq M c₀ τ = x) (hx : ∀ c ∈ T, x c ≠ 0) :
+    (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) {x} (e : valueRatio M c₀ τ = x) (hx : ∀ c ∈ T, x c ≠ 0) :
     projective_chart_result_of_embedding τ ∈ SampleDomain M c₀ T ∧ thetaCoordinates3 M c₀ T (projective_chart_result_of_embedding τ) = fun o => o.elim (∏ c ∈ T, x c)⁻¹ x := by
   have s := (hSum8 g).1 τ h
   subst e
   refine ⟨⟨show sym (projective_chart_result_of_embedding τ) ∈ siegelProof g from s.symm ▸ h, s.symm ▸ h0, s.symm ▸ Finset.prod_ne_zero_iff.2 fun c hc =>
     (div_ne_zero_iff.1 (hx c hc)).1⟩, funext fun o => ?_⟩
-  simp only [thetaCoordinates3, s, ratio_const_of_sq_eq, ratIndicator, Finset.prod_div_distrib, Finset.prod_const, hT, inv_div]
+  simp only [thetaCoordinates3, s, valueRatio, ratIndicator, Finset.prod_div_distrib, Finset.prod_const, hT, inv_div]
 
 theorem eventually_coeff_bound_pow_two {σ : Type} (f : MvPolynomial σ ℤ) : ∀ᶠ Y : ℕ in atTop, HasPermutationExpansion f Y (2 ^ Y) := by
   obtain ⟨D, B, h⟩ : ∃ D B, HasPermutationExpansion f D B := by
@@ -260,7 +260,7 @@ theorem cast_val_of_dvd (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
   have a1 := coord_mem_integralClosure D.mod
   have hEightMSqPos : 0 < 8 * M ^ 2 := by have := lv.1; positivity
   have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (cond j τ' τ) c₀ ≠ 0 ∧
-      ratio_const_of_sq_eq M c₀ (cond j τ' τ) = fun c => S (cond j I.u' I.u c) := fun j => j.rec
+      valueRatio M c₀ (cond j τ' τ) = fun c => S (cond j I.u' I.u c) := fun j => j.rec
     ⟨D.loc.1, D.loc.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).1.symm⟩
     ⟨D.loc.2.1, D.loc.2.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).2.symm⟩
   have hLocCondition := D.loc.2.2.2.2.1

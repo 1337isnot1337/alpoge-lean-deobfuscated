@@ -1,6 +1,6 @@
 /- Reading edition
-Proves the curve point map commutes with ring homomorphisms and uses this to transfer the
-plane octic property from a field to its algebraic closure.
+Shows that the elliptic parametrization commutes with field embeddings. Descending from the algebraic
+closure leaves only finitely many octic points with last coordinate −32 outside the parametrized image.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

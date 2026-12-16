@@ -40,7 +40,7 @@ theorem auxiliary_growth_le_two_pow : DiscriminantCoefficientBound := by
     calc (18 * (t + 2)) ^ 2 ≤ (2 ^ (t + 7)) ^ 2 := Nat.pow_le_pow_left hr 2
       _ = 2 ^ (2 * t + 14) := by rw [← pow_mul]; ring_nf
       _ ≤ 2 ^ (1488 * (t + 2) + 8) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  unfold discriminantCoefficient ratio_const_of_sq_eq
+  unfold discriminantCoefficient heightBoundFactor
   rw [exponent_r_succ_eq, order_succ_eq_two_pow]
   set o := 2 ^ (1488 * (t + 2) + 8) with ho
   have hsum : (18 * (t + 2)) ^ 2 + o ≤ 2 * o := by omega

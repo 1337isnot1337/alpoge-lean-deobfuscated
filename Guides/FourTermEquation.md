@@ -47,7 +47,7 @@ $$
 
 For $v\notin S$ we have $m_j=N\,\mathrm{ord}_v(x_j/x_k)$.
 So every $m_j$ is either zero or at least seven, and $m_j=8$ would force $N=8$.
-This is `v455516` ([`ratio_const_of_sq_eq`](../Edition/P/Arithmetic/T/TwistedPowerFinitenessReduction.lean#L19-L29), `P.M06116 13–23`, delegating to `w413764`, [`discrete_power_gap_and_exp_neg_eight`](../Edition/P/Arithmetic/N/NumberFieldPowerValuationReduction.lean#L17-L39), `P.M70134 12–34`). Lean writes the value at order eight as `WithZero.exp (-8 : ℤ)`.
+This is `v455516` ([`valuation_gap_and_exponent_eq_eight`](../Edition/P/Arithmetic/T/TwistedPowerFinitenessReduction.lean#L19-L29), `P.M06116 13–23`, delegating to `w413764`, [`discrete_power_gap_and_exp_neg_eight`](../Edition/P/Arithmetic/N/NumberFieldPowerValuationReduction.lean#L17-L39), `P.M70134 12–34`). Lean writes the value at order eight as `WithZero.exp (-8 : ℤ)`.
 
 Why are **both** tests useful? The proved dichotomy `w230105` ([`height_bound_number_field`](../Edition/P/Arithmetic/E/ExplicitFourTermPowerSumBounds.lean#L78-L81), `P.M84640 72–75`, wrapping `w964264`, [`ack_bound_holds`](../Edition/P/Arithmetic/E/ExplicitFourTermPowerSumBounds.lean#L72-L74), `P.M84640 66–68`) — stated as `w487288` ([`PrimitiveSumRadicalBound`](../Edition/P/Arithmetic/P/PlaneOcticReductionStatements.lean#L12-L14), `P.M85440 7–9`) and re-exported at [`P.M71664 7`](../Edition/P/Arithmetic/B/BranchConfigurationInputs.lean#L13) (`w982453`) — gives two branches.
 

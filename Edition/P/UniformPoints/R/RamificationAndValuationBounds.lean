@@ -39,7 +39,7 @@ theorem exists_dvr_extension_of_finite_separable [FiniteDimensional K N] [Algebr
 
 theorem right_comap_of_algebraic [Algebra.IsAlgebraic K N] {O : ValuationSubring N} (h : RelativeDerivation k O) : RelativeDerivation k (O.comap (algebraMap K N)) := by
   refine ⟨(TowerTransitivityReduction.integral_or_comap_isDVR O h.1 _).resolve_left fun q => ?_, fun c => (IsScalarTower.algebraMap_apply k K N c ▸ h.2 c : algebraMap K N (algebraMap k K c) ∈ O)⟩
-  obtain ⟨π, p0, p1, -⟩ := assignInput.UniformLift.exists_uniform_multiplier_of_lifts h.1
+  obtain ⟨π, p0, p1, -⟩ := assignInput.UniformLift.exists_uniformizer h.1
   let _ := ((algebraMap K N).codRestrict O q).toAlgebra
   have : IsScalarTower K O N := .of_algebraMap_eq fun _ => rfl
   obtain ⟨y, e⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral ((Algebra.IsIntegral.isIntegral (R := K) π⁻¹).tower_top (A := O))
@@ -73,13 +73,13 @@ theorem ramification_inequality_iff_ceil_div {e : ℕ} (e0 : 0 < e) (m : ℕ) (n
     nlinarith
 
 variable [Fintype σ] [DecidableEq σ]
-theorem height_conductor_bound_iff_inv_mul {D : σ → Derivation k K K} {O : ValuationSubring K} {m : ℕ} {g b : K} (base_specialization : b ≠ 0) : FieldInequalityAt D O m g (O.valuation b) ↔ FieldInequalityAt D O m (b⁻¹ * g) 1 :=
+theorem height_conductor_bound_iff_inv_mul {D : σ → Derivation k K K} {O : ValuationSubring K} {m : ℕ} {g b : K} (base_specialization : b ≠ 0) : HasLogJacobianValuationBound D O m g (O.valuation b) ↔ HasLogJacobianValuationBound D O m (b⁻¹ * g) 1 :=
   ⟨fun h => h.smul (by rw [← map_mul, inv_mul_cancel₀ base_specialization, map_one]), fun h => mul_inv_cancel_left₀ base_specialization g ▸ h.smul (mul_one _).le⟩
 
 variable [CharZero k] [Algebra.IsAlgebraic K N] {z : σ → K} {D₀ : σ → Derivation k K K} {D : σ → Derivation k N N}
 theorem valuation_comparison_at_prime (left_supplement_of_base : AnalyticFrameCoordinates) (hFramework2 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobianBound : localJacobianBoundProperties) (size2 : JacobianOrPowerRatioBasis) (f₀ : hFLe3 z D₀) (f : hFLe3 (algebraMap K N ∘ z) D) {O : ValuationSubring N} {valSubring3 : ValuationSubring K}
     (o : O.comap (algebraMap K N) = valSubring3) (d : RelativeDerivation k O) {π : N} {π₀ : K} (u : Uniform2 O π) (u₀ : Uniform2 valSubring3 π₀) {e : ℕ} (e0 : 0 < e) (he : O.valuation (algebraMap K N π₀) = O.valuation π ^ e)
-    (m : ℕ) (g : K) : FieldInequalityAt D O m (algebraMap K N g) 1 ↔ FieldInequalityAt D₀ valSubring3 m (g * π₀ ^ (m - m ⌈/⌉ e)) 1 := by
+    (m : ℕ) (g : K) : HasLogJacobianValuationBound D O m (algebraMap K N g) 1 ↔ HasLogJacobianValuationBound D₀ valSubring3 m (g * π₀ ^ (m - m ⌈/⌉ e)) 1 := by
   have d₀ : RelativeDerivation k valSubring3 := o ▸ right_comap_of_algebraic d
   have hJacobianMap : ∀ w, map_log_jacobian_det D (algebraMap K N ∘ w) = algebraMap K N (map_log_jacobian_det D₀ w) := fun w => by
     rw [map_log_jacobian_det, map_log_jacobian_det, RingHom.map_det]
@@ -90,7 +90,7 @@ theorem valuation_comparison_at_prime (left_supplement_of_base : AnalyticFrameCo
       rw [heightConductorBound_zero_iff, heightConductorBound_zero_iff, Nat.zero_sub, pow_zero, mul_one]
       exact (valuation_comap_isEquiv o).le_one_iff_le_one
     | succ m =>
-      have a : ∀ g, FieldInequalityAt D₀ valSubring3 (m + 1) g 1 := fun g => by simpa using ((h 1).pow m).mul (h g)
+      have a : ∀ g, HasLogJacobianValuationBound D₀ valSubring3 (m + 1) g 1 := fun g => by simpa using ((h 1).pow m).mul (h g)
       obtain ⟨w, hIntertwines, hWSpec⟩ := a g
       refine iff_of_true ⟨algebraMap K N ∘ w, fun i => (mem_hom_iff_intertwines o).2 (hIntertwines i), ?_⟩ (a _)
       rw [one_mul, ← map_pow] at hWSpec
@@ -133,13 +133,13 @@ theorem reduction_main (left_supplement_of_base : AnalyticFrameCoordinates) (hFr
   have : FiniteDimensional K N := FinitelyGeneratedExtension.fin (FinitelyGeneratedExtension.top K f.fg)
   let E : ValuationSubring K → Set ℕ := fun valSubring3 => {e | 0 < e ∧ ∃ O π π₀, O.comap (algebraMap K N) = valSubring3 ∧ RelativeDerivation k O ∧ Uniform2 O π ∧ Uniform2 valSubring3 π₀ ∧ O.valuation (algebraMap K N π₀) = O.valuation π ^ e}
   have ex : ∀ O, RelativeDerivation k O → ∃ e π π₀, 0 < e ∧ Uniform2 O π ∧ Uniform2 (O.comap (algebraMap K N)) π₀ ∧ O.valuation (algebraMap K N π₀) = O.valuation π ^ e := fun O d => by
-    obtain ⟨π, u⟩ := assignInput.UniformLift.exists_uniform_multiplier_of_lifts d.1
-    obtain ⟨π₀, u₀⟩ := assignInput.UniformLift.exists_uniform_multiplier_of_lifts (right_comap_of_algebraic (K := K) d).1
+    obtain ⟨π, u⟩ := assignInput.UniformLift.exists_uniformizer d.1
+    obtain ⟨π₀, u₀⟩ := assignInput.UniformLift.exists_uniformizer (right_comap_of_algebraic (K := K) d).1
     obtain ⟨e, e0, he⟩ := exists_valuation_eq_uniformizer_pos_pow d.1 u ((map_ne_zero (algebraMap K N)).2 u₀.1) (valuation_algebraMap_lt_one2 rfl u₀.2.1)
     exact ⟨e, π, π₀, e0, u, u₀, he⟩
   refine ⟨D₀, fun valSubring3 => max 1 (sInf (E valSubring3)), f₀, fun _ => lt_max_of_lt_left one_pos, fun ι _ x c m g => ?_⟩
   have lc : ∀ {O valSubring3 π π₀ e}, O.comap (algebraMap K N) = valSubring3 → RelativeDerivation k O → Uniform2 O π → Uniform2 valSubring3 π₀ → 0 < e → O.valuation (algebraMap K N π₀) = O.valuation π ^ e →
-      (FieldInequalityAt D O m (algebraMap K N g) (ht (algebraMap K N ∘ x) O ^ c) ↔ FieldInequalityAt D₀ valSubring3 m (g * π₀ ^ (m - m ⌈/⌉ e)) (ht x valSubring3 ^ c)) := fun {O valSubring3 π π₀ e} o d u u₀ e0 he => by
+      (HasLogJacobianValuationBound D O m (algebraMap K N g) (ht (algebraMap K N ∘ x) O ^ c) ↔ HasLogJacobianValuationBound D₀ valSubring3 m (g * π₀ ^ (m - m ⌈/⌉ e)) (ht x valSubring3 ^ c)) := fun {O valSubring3 π π₀ e} o d u u₀ e0 he => by
     obtain ⟨b, base_specialization, hBSpec, hValBLeHeight⟩ := top N valSubring3 x
     have hValBEqHeight : O.valuation (algebraMap K N b) = ht (algebraMap K N ∘ x) O := (hValBLeHeight O).antisymm (ht_le_of_forall_valuation_le
       (by simpa using (valuation_comap_isEquiv o 1 b).2 ((map_one _).trans_le ((one_le_height7 x valSubring3).trans_eq hBSpec.symm))) fun i => (valuation_comap_isEquiv o (x i) b).2 ((valuation_le_inv_height x valSubring3 i).trans_eq hBSpec.symm))

@@ -1,6 +1,6 @@
 /- Reading edition
-Chains many imported dual-side facts into successive packages for foundations, points,
-heights and joint conditions, culminating in an Ackermann-type projective level bound.
+Combines the dual estimates and the imported projective level bound to bound
+the theta height of an abelian variety. The final constant uses ack 23 (t + 5).
 -/
 
 import P.Arithmetic.E.ExplicitProjectiveLevelEstimatesPart2

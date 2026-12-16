@@ -20,12 +20,12 @@ private theorem ev_cleared_denominator {p : ℕ} [Fact p.Prime] {K : Type} [Fiel
       (evalWittPolynomial p K (x ∘ Sum.inl) den).coeff 0 ^ p ^ (n - 1) := by
   simp only [denominatorFrobeniusPower, map_pow]
   congr 1
-  have key : ∀ W : WittVector p (JetCoeffIndex K n (α ⊕ β)), ev K (fun _ : α ⊕ β => n) x (W.coeff 0) =
+  have key : ∀ W : WittVector p (UniformCoordPolynomial K n (α ⊕ β)), ev K (fun _ : α ⊕ β => n) x (W.coeff 0) =
       WittVector.constantCoeff (WittVector.map (ev K _ x).toRingHom W) :=
     fun W => by simp [WittVector.map_coeff]
   rw [key]
   change WittVector.constantCoeff (WittVector.map (ev K _ x).toRingHom
-      (eval₂ (WittVector.map (algebraMap K (JetCoeffIndex K n (α ⊕ β)))) (fun a => wittVariables p _ K (Sum.inl a))
+      (eval₂ (WittVector.map (algebraMap K (UniformCoordPolynomial K n (α ⊕ β)))) (fun a => wittVariables p _ K (Sum.inl a))
         den)) =
     WittVector.constantCoeff (eval₂ (WittVector.map (algebraMap K S)) (x ∘ Sum.inl) den)
   rw [eval₂_comp_left, eval₂_comp_left, eval₂_comp_left]

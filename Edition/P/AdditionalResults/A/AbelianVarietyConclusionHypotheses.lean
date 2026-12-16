@@ -20,17 +20,17 @@ structure CombinedHypotheses : Prop where
   left_independent_input_proof : SmallPointGapAndCounting
   bas : PeriodMatrixChangeOfBasis
   bounded_common_field_with_conjugation : BoundedCommonFieldWithConjugation
-  left_supplement_of_base : AnalyticFrameCoordinates
-  right_base_of_compatible_forms : polynomialClosureProperties
+  left_supplement_of_base : RealizedLevelStructureExists
+  right_base_of_compatible_forms : CommonCharacterForRealizedForms
   left_combined_of_linear_input : TorsionCompatibilityOfRealizations
   right_combined_supplement_proof : TorsionHomDuality
-  up : DimensionUltraproduct
+  up : BaseChangeEquivalenceExists
   supplementary_consequence_of_linear : UniformizationHomDuality
-  final_consequence_of_base : BoundedModularityField
-  res : uniformDimensionWitnessBound
-  remaining_condition : PeriodicMapCuspLimit
+  final_consequence_of_base : SiegelModelFieldBound
+  res : CompatibleGaloisRestrictionExists
+  remaining_condition : EmbeddingAndPeriodMatrixExistence
   first_supplement_of_conjugation : EndOrderFromDual
-  kernel_finiteness_proof : KernelFiniteness
+  kernel_finiteness_proof : SmallKernelIsogenyFromScaledInverse
   third_supplement_proof : HomAndGaloisLiftReduction
   tsub : SubgroupProjectorReduction
   fifth_supplement_of_cm_action : TorsionCountReduction

@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ValuationBoundAssembly.C
 open IntermediateField Set
-open UniformBounds2 (hFLe3 FieldInequalityAt AdaptedHeightBound RelativeDerivation Uniform2 ht one_le_height7 valuation_le_inv_height height_pos)
+open UniformBounds2 (hFLe3 HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation Uniform2 ht one_le_height7 valuation_le_inv_height height_pos)
 open UniformPoints2.C (weightedSections GenericMultiplicityOne residueImage2 hMeasB)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
@@ -18,15 +18,15 @@ open scoped Classical
 theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.ZeroWeightValuationWitness) (controlled_residue_of_log_bounds : UniformPoints2.C.ResidueSectionRestriction) (ext : UniformPoints2.C.ResiduePowerLifting) (exists_int_lift_of_reduction : UniformPoints2.C.BoundedResidueBasisDegree) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hLocalJacobianBound2 : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ScaledBasisOfLowerDimensionBound := by
   intro d B hp k K _ _ _ _ fg σ _ _ z D hCoordForm _ Θ b w hBaseSpec hWeightSpec cs hCoeffNe kl tb
   obtain ⟨μ, hMuBounds, μ1, μ2, hMuSpec⟩ : ∃ μ : ValuationSubring K → ℕ, (∀ O, (∀ o, b o ∈ O) → 0 < μ O ∧ μ O ≤ w) ∧ (∀ O, ¬ (∀ o, b o ∈ O) → μ O = 0) ∧
-      (∀ O, (∀ o, b o ∈ O) → FieldInequalityAt D O 1 Θ 1 → μ O = 1) ∧ ∀ O, (∀ o, b o ∈ O) → ¬ FieldInequalityAt D O 1 Θ 1 → μ O = w :=
-    ⟨fun O => if ∀ o, b o ∈ O then if FieldInequalityAt D O 1 Θ 1 then 1 else w else 0, fun O q => by simp only [if_pos q]; split_ifs <;> omega, fun O q => if_neg q,
+      (∀ O, (∀ o, b o ∈ O) → HasLogJacobianValuationBound D O 1 Θ 1 → μ O = 1) ∧ ∀ O, (∀ o, b o ∈ O) → ¬ HasLogJacobianValuationBound D O 1 Θ 1 → μ O = w :=
+    ⟨fun O => if ∀ o, b o ∈ O then if HasLogJacobianValuationBound D O 1 Θ 1 then 1 else w else 0, fun O q => by simp only [if_pos q]; split_ifs <;> omega, fun O q => if_neg q,
       fun O q q' => (if_pos q).trans (if_pos q'), fun O q q' => (if_pos q).trans (if_neg q')⟩
   have hMuSupport : GenericMultiplicityOne k μ := ⟨insert Θ (Finset.univ.image b ∪ Finset.univ.image z), fun O _ h => μ2 O (fun o => h _ (by simp)) ⟨z, fun i => h _ (by simp), by
     rw [jacobian_eq_one_of_dual hCoordForm, map_one, one_pow, one_mul]
     exact (O.valuation_le_one_iff _).2 (h _ (by simp))⟩⟩
   have gb : ∀ o, b o * Θ ^ w ∈ weightedSections D μ w := fun o => (((weighted_section_properties k K fg σ z D hCoordForm).1 μ w).1 _).2 fun O hPlace12 π un => by
     by_cases q : ∀ o, b o ∈ O
-    · by_cases q' : FieldInequalityAt D O 1 Θ 1
+    · by_cases q' : HasLogJacobianValuationBound D O 1 Θ 1
       · have := (q'.pow w).smul (g' := b o) (γ' := 1) (by rw [one_pow, mul_one]; exact (O.valuation_le_one_iff _).2 (q o))
         rw [mul_one] at this
         exact bound_of_le_uniformizer_exponent un (r := 0) (by rwa [pow_zero, mul_one]) (Nat.zero_le _)
@@ -133,7 +133,7 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
   have x1 : φ (x i) = h := by rw [hxDef5, dif_pos rfl, mul_one]
   have hValEqOne := (map_ne_zero_iff_valuation_eq_one lo _).1 (x1.trans_ne h0)
   have hPowNe : (u i * (Θ / map_log_jacobian_det D u)) ^ N ≠ 0 := pow_ne_zero _ (mul_ne_zero un.1 (div_ne_zero hCoeffNe hBaseAux))
-  have fa : ∀ j U, RelativeDerivation k U → ∀ π, Uniform2 U π → FieldInequalityAt D U N (x j / (u i * (Θ / map_log_jacobian_det D u)) ^ N * Θ ^ N * π ^ (N - N ⌈/⌉ ν U)) 1 := fun j U d π p => (ch U _ _ _).2 (by
+  have fa : ∀ j U, RelativeDerivation k U → ∀ π, Uniform2 U π → HasLogJacobianValuationBound D U N (x j / (u i * (Θ / map_log_jacobian_det D u)) ^ N * Θ ^ N * π ^ (N - N ⌈/⌉ ν U)) 1 := fun j U d π p => (ch U _ _ _).2 (by
     convert hOneLe11 j U d π p using 1
     have := un.1
     rw [← G2, mul_pow, div_pow]
@@ -153,7 +153,7 @@ theorem uniform_condition_of_residue_bounds (selectionMatrix : UniformPoints2.C.
     rw [← this, ← x1, ← map_mul]
     exact congrArg φ (Subtype.ext ((congrArg (x i * · : K → K) e).trans (mul_div_cancel₀ _ n1)))
   · exact bound_of_le_uniformizer_exponent p (fa j U d π p) (by rw [Pi.zero_apply, ceilDiv_zero]; exact Nat.sub_le _ _)
-  · obtain ⟨π, p⟩ := exists_uniform_multiplier_of_lifts d.1
+  · obtain ⟨π, p⟩ := exists_uniformizer d.1
     have := fa j U d π p
     rwa [hNuOne U (μ2 U q (height_conductor_bound_of_pow p ((ceil_div_identities_and_sub_lt hNPos).2.2.2 _ (hNuPos3 U fun e => (hMuBounds U q).1.ne' (e ▸ hmBound))) this l)), (ceil_div_identities_and_sub_lt hNPos).1, Nat.sub_self, pow_zero, mul_one] at this
 end UniformPoints2.ValuationBoundAssembly.C

@@ -132,7 +132,7 @@ def ThetaNullRelationsExist : Prop := ∀ g M R, 4 ∣ M → 0 < M → ContainsS
     ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} = Z → c₀ ∉ Z → ThetaDerivativePolynomialIdentities τ c₀ 𝒟 W
 def DerivativeCoefficientExpansion : Prop := ∀ g M R, 4 ∣ M → 0 < M → ContainsSpecialLinear2 R → g ≤ R → M ≤ R → ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) (c₀ c₁ : LayeredIndex g M)
   (z : Fin g → ℂ) (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (E : ℝ), Special2.seq2 M ∈ k → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eq_zero_of_posDef_conj M τ c₁ z ≠ 0 →
-  QuasiUltrametricBound v E → v 2⁻¹ ≤ E → (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c ∧ (x c : ℂ) = eq_zero_of_posDef_conj M τ c z / eq_zero_of_posDef_conj M τ c₁ z ∧ v (x c) ≤ 1 ∧
+  QuasiUltrametricBound v E → v 2⁻¹ ≤ E → (∀ c, (u c : ℂ) = valueRatio M c₀ τ c ∧ (x c : ℂ) = eq_zero_of_posDef_conj M τ c z / eq_zero_of_posDef_conj M τ c₁ z ∧ v (x c) ≤ 1 ∧
     v (u c) ≤ E ∧ v (u c)⁻¹ ≤ E) → ∃ A : LayeredIndex g M → LayeredIndex g M → k, (∀ b c, v (A b c) ≤ E ^ slotDegree 5 R) ∧
       ∀ w b, derivation_div_self_sub M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * derivation_div_self_sub M τ c₁ z w c
 def TangentDeformationExists : Prop := ∀ g M, logT 7 g M → ∀ r R, layeredSizeAtMost g r M R → ∀ T ∈ siegelBlockMatrices g r, ∀ (c₀ : UpperIndex r → LayeredIndex g M) (k : ComplexSubfield)

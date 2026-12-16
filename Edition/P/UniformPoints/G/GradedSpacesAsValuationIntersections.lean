@@ -41,10 +41,10 @@ theorem graded_mem_iff_valuation_bounds (left_supplement_of_base : UniformBounds
     | zero => exact zero_mem O
     | add f f' _ _ a b => exact add_mem a b
     | smul s f _ e => rw [Algebra.smul_def]; exact mul_mem (a.1.2 s) e⟩
-  have hBoundAtPrime : ∀ P (u : σ → K) i, IsValuationAdaptedBasis k P u i → Uniform2 P (u i) → ∀ a π, Uniform2 P π → FieldInequalityAt D P a (p.coeff a * π ^ (a - a ⌈/⌉ μ P)) 1 := fun P u i d n a π r => by
+  have hBoundAtPrime : ∀ P (u : σ → K) i, IsValuationAdaptedBasis k P u i → Uniform2 P (u i) → ∀ a π, Uniform2 P π → HasLogJacobianValuationBound D P a (p.coeff a * π ^ (a - a ⌈/⌉ μ P)) 1 := fun P u i d n a π r => by
     obtain ⟨W, hWidthBound, hDistLe, hWeights⟩ := cone2 g hCoordData hEvenForm left_supplement_of_base dvr_of_transcendence_center d n (μ P)
     have hDegSpec := (dvr_of_transcendence_center k K hCoordData.fg σ P u i d).1
-    have t : ∀ s a π, Uniform2 P π → (FieldInequalityAt D P a (s * π ^ (a - a ⌈/⌉ μ P)) 1 ↔ W (algebraMap K M s * y ^ a) ≤ 1) := fun s a π r => by
+    have t : ∀ s a π, Uniform2 P π → (HasLogJacobianValuationBound D P a (s * π ^ (a - a ⌈/⌉ μ P)) 1 ↔ W (algebraMap K M s * y ^ a) ≤ 1) := fun s a π r => by
       rw [(coordBounds k K hCoordData.fg σ z D hCoordData P hDegSpec).2.1 u i _ _ _ d n, one_mul, ← map_pow, hWeights s a π r]
     exact (t _ a π r).2 ((hDistLe p a).trans (h _ ⟨hWidthBound, fun c => sp W 1 c hWidthBound.1.2 fun a _ s m => (t s a _ n).1 ((rr a s).1 m P hDegSpec _ n)⟩))
   rw [aeval_eq_sum_support]

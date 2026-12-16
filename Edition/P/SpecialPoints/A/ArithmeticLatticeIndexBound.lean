@@ -105,8 +105,8 @@ theorem defectIdeal (exists_lower_bound_of_four_places : Siegel2.ExplicitReduced
     fun a b e => key a b (funext fun o => Matrix.ext fun i j => congrFun e (.inl (o, i, j))) fun i j => congrFun e (.inr (i, j))
   refine ⟨hLambdaAux3, T, t1.trans (GrowthBounds.up (j := 8) ?_), fun γ a => t2 γ (((canonical_heights_holds3 D 1).1 γ).2 ⟨a, fun i j => by simp⟩)⟩
   have n1 := hScaleChain.1
-  have m1 : m ≤ E 7 R := GrowthBounds.up (hm.trans (GrowthBounds.cross_layer_cons_zero b (Le.pow (.pairSub hIndexInput) (Le.add (.pairSub n1) .discriminant_estimates_le_bound))))
-  have s1 : s ≤ E 7 R := GrowthBounds.up (hs.trans (GrowthBounds.cross_layer_cons_zero b (Le.mul (Le.add (.pairSub hLatticeInput) (.pairSub hLatticeInput)) (Le.add (.pairSub hLatticeInput) (.pairSub hLatticeInput)))))
+  have m1 : m ≤ E 7 R := GrowthBounds.up (hm.trans (GrowthBounds.le_E_one_of_Le b (Le.pow (.pairSub hIndexInput) (Le.add (.pairSub n1) .discriminant_estimates_le_bound))))
+  have s1 : s ≤ E 7 R := GrowthBounds.up (hs.trans (GrowthBounds.le_E_one_of_Le b (Le.mul (Le.add (.pairSub hLatticeInput) (.pairSub hLatticeInput)) (Le.add (.pairSub hLatticeInput) (.pairSub hLatticeInput)))))
   have a1 := GrowthBounds.le_E_of_le 7 n1
   have a2 := GrowthBounds.le_E_of_le 7 hLatticeInput
   have a3 := GrowthBounds.le_E_of_le 7 hIndexInput

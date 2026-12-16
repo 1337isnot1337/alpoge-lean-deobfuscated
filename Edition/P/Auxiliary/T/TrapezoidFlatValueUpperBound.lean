@@ -84,10 +84,10 @@ private def partialCoordinateSetoids (T : (∀ v, X v) → ℚ) (D : Finset E) :
   | .inr e => if e ∈ D then coordinateSetoid T (.inr e) else ⊤
 
 private theorem empty_coordinate_value_le (G : Flat) {L : ℝ} (hL : 0 ≤ L) :
-    quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T ∅) ≤ logFiberCard T (.inl false) * L := by
+    quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T ∅) ≤ logFiberCard T (.inl false) * L := by
   set y := trapezoidPositions ξ L
   let κ : Bool ⊕ E → Setoid (PartitionPathRenaming T) := fun p => if p = .inl true then ⊥ else ⊤
-  have ht := refine_value_le G (int_matrix_ext_of_mod_mul_vec T) y (S := {.inl true}) (κ := κ) (σ := coordinateSetoid T (.inl false))
+  have ht := refine_value_le G (supportWeight T) y (S := {.inl true}) (κ := κ) (σ := coordinateSetoid T (.inl false))
     (singleton_nonempty _) (fun u hu => by simp [mem_singleton.1 hu, κ]) {.inl false}
   have hWitness : imageHalfSupportIntegral y ({.inl false} ∪ {.inl true}) ≤ L := by
     refine (volume_le_half_support_of_mem_hull (y' := ![0, !₂[0, L], !₂[0, 0]]) fun p hp => ?_).trans
@@ -98,19 +98,19 @@ private theorem empty_coordinate_value_le (G : Flat) {L : ℝ} (hL : 0 ≤ L) :
   rw [show imageHalfSupportIntegral y {.inl true} = 0 by simp [imageHalfSupportIntegral, halfPerimeter_singleton], sub_zero, ← log_support_size_eq_log_quotient] at ht
   refine (quotient_value_antitone G _ y fun p => ?_).trans (ht.trans ?_)
   · rcases p with (_ | _) | e <;> simp [refineOn, partialCoordinateSetoids, κ]
-  · linarith [quotient_value_nonpos_of_single G (int_matrix_ext_of_mod_mul_vec T) y (κ := κ) (.inl true) fun p hp => if_neg hp,
+  · linarith [quotient_value_nonpos_of_single G (supportWeight T) y (κ := κ) (.inl true) fun p hp => if_neg hp,
       mul_le_mul_of_nonneg_right hWitness (log_support_card_nonneg T (.inl false))]
 
 private theorem insert_coordinate_value_le (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 0 ≤ L)
     (D : Finset E) (e : E)
     {u : Bool ⊕ E} {m : ℝ} (hu : trapezoidPositions ξ L u = !₂[m, 0]) (h0 : 0 ≤ m) (hm : m ≤ ξ e)
     (hSetoidLe2 : partialCoordinateSetoids T D u ≤ coordinateSetoid T (.inr e)) :
-    quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T (insert e D)) ≤
-      quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) +
+    quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T (insert e D)) ≤
+      quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) +
       ((ξ e - m) + (√(L ^ 2 + ξ e ^ 2) - √(L ^ 2 + m ^ 2))) / 2 * logFiberCard T (.inr e) := by
   set y := trapezoidPositions ξ L
   set S : Finset (Bool ⊕ E) := {.inl false, .inl true, u}
-  have ht := refine_value_le G (int_matrix_ext_of_mod_mul_vec T) y (S := S) (κ := partialCoordinateSetoids T D) (σ := coordinateSetoid T (.inr e))
+  have ht := refine_value_le G (supportWeight T) y (S := S) (κ := partialCoordinateSetoids T D) (σ := coordinateSetoid T (.inr e))
     (insert_nonempty _ _) (fun v hWitness => by
       simp only [S, mem_insert, mem_singleton] at hWitness
       rcases hWitness with rfl | rfl | rfl
@@ -134,7 +134,7 @@ private theorem exists_partial_value_bound (h : ChainedSymmetricConfig T ξ Y Γ
     (D : Finset E) :
     ∃ (u : Bool ⊕ E) (m : ℝ), trapezoidPositions ξ L u = !₂[m, 0] ∧ 0 ≤ m ∧ m ≤ Y ∧
       (∀ e, (∀ e' ∈ D, ξ e' ≤ ξ e) → m ≤ ξ e ∧ partialCoordinateSetoids T D u ≤ coordinateSetoid T (.inr e)) ∧
-      quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) ≤
+      quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) ≤
         logFiberCard T (.inl false) * (L + √(L ^ 2 + m ^ 2)) / 2 +
           (∫ s in (0 : ℝ)..m, supportEnvelope T ξ s) / 2 := by
   induction D using Finset.induction_on_max_value ξ with

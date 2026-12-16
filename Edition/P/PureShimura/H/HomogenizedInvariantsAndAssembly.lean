@@ -18,16 +18,16 @@ variable {T : AuxiliaryBounds} {a : Fin (T.n + 1) → T.R} {J : T.R}
 def IsHeightData (a : Fin (T.n + 1) → T.R) (J : T.R) : Prop := (∀ b, T.extendedDegree 1 (a b)) ∧ ∀ t : Fin T.n → T.F,
   (∀ b, T.φ (t b) = T.ι (a b.succ) / T.ι (a 0)) → T.ι J = T.ι (a 0) ^ (T.k * (T.n + 1)) * T.detPowerForm t
 theorem IsHeightData.map (h : IsHeightData a J) {σ Φ} (s : T.IsFrobeniusMatrix σ Φ) : IsHeightData (fun b => Φ (a b)) (Φ J) := ⟨fun b => s.2.1 _ _ (h.1 b), fun t' e => by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (h.1 b.succ) (h.1 0)
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (h.1 b.succ) (h.1 0)
   rw [← ext_iota, h.2 t ht, map_mul, map_pow, ext_iota, s.2.2 t t' fun b => by rw [e, ht, map_div₀, ext_iota, ext_iota]]⟩
 theorem IsHeightData.eq (h : IsHeightData a J) {a' J'} (h' : IsHeightData a' J') (n : a 0 ≠ 0) (n' : a' 0 ≠ 0) (e : ∀ b, a b * a' 0 = a' b * a 0) :
     J' * a 0 ^ (T.k * (T.n + 1)) = J * a' 0 ^ (T.k * (T.n + 1)) := iota_injective (by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (h.1 b.succ) (h.1 0)
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (h.1 b.succ) (h.1 0)
   rw [map_mul, map_mul, h.2 t ht, h'.2 t fun b => by
     rw [ht, div_eq_div_iff ((map_ne_zero_iff _ iota_injective).2 n) ((map_ne_zero_iff _ iota_injective).2 n'), ← map_mul, ← map_mul, e], map_pow, map_pow]
   ring)
 theorem IsHeightData.degree4 (h : IsHeightData a J) : T.extendedDegree (T.k * (T.n + 1) + 1) J := by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (h.1 b.succ) (h.1 0)
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (h.1 b.succ) (h.1 0)
   have q := h.2 t ht
   obtain ⟨j, f, g, u, v, e⟩ := (T.mem_const_range_iff _).1 ⟨T.h * (of fun a b => T.d a (t b)).det ^ T.k, rfl⟩
   rw [detPowerForm, e] at q

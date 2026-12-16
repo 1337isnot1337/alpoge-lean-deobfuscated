@@ -26,11 +26,11 @@ theorem exists_dual_derivations_killing_ratios {k : Type} [Field k] [NumberField
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
     (I₀ : Fin Z.n → Fin ω.g)
     (hScaledEq2 : ∀ a s, e (Z.tripleForm ω a (Z.D s)) = algebraMap _ _ (formalCotangentEntry ω o w indexedWittVariables a (ν s)))
-    (hEvalEq66 : ∀ I, e (Z.ratio_const_of_sq_eq ω I₀ I) = algebraMap _ _ (formalMinorRatio ω o w indexedWittVariables ν I₀ I))
+    (hEvalEq66 : ∀ I, e (Z.cotangentMinorRatio ω I₀ I) = algebraMap _ _ (formalMinorRatio ω o w indexedWittVariables ν I₀ I))
     (h₀ : MvPowerSeries.constantCoeff (formalCotangentMinor ω o w indexedWittVariables ν I₀) ≠ 0) {c d : ℕ}
     (R : Fin c → Fin Z.n → Fin ω.g) (C : Fin c ⊕ Fin d ≃ Fin Z.n)
-    (hKernelEq : ∀ δ : Derivation ℚ Z.K Z.K, (∀ i, δ (Z.ratio_const_of_sq_eq ω I₀ (R i)) = 0) →
-      ∀ I, δ (Z.ratio_const_of_sq_eq ω I₀ I) = 0)
+    (hKernelEq : ∀ δ : Derivation ℚ Z.K Z.K, (∀ i, δ (Z.cotangentMinorRatio ω I₀ (R i)) = 0) →
+      ∀ I, δ (Z.cotangentMinorRatio ω I₀ I) = 0)
     (hμ : MvPowerSeries.constantCoeff (Matrix.of fun i j =>
       MvPowerSeries.pderiv (ν (C (.inl j))) (formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))).det ≠ 0) :
     ∃ (P : Fin d → Fin ω.g) (V : Fin d → Derivation ℚ Z.K Z.K)
@@ -38,7 +38,7 @@ theorem exists_dual_derivations_killing_ratios {k : Type} [Field k] [NumberField
       (∀ j t, IsRegularFraction x w (coeffs26 j t)) ∧
       (∀ j (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
         e (V j y) = algebraMap _ _ (∑ t, coeffs26 j t * MvPowerSeries.pderiv t Y)) ∧
-      (∀ j I, V j (Z.ratio_const_of_sq_eq ω I₀ I) = 0) ∧
+      (∀ j I, V j (Z.cotangentMinorRatio ω I₀ I) = 0) ∧
       ∀ i j, Z.tripleForm ω (P i) (V j) = if i = j then 1 else 0 := by
   classical
   obtain ⟨V', hVSpec, hVBound, hV', hEntrySpec2, hRatioZero, hδ⟩ := exists_ratio_kernel_coordinate_lifts ω o Z T polys5 x hx w hw0 hShiftX3 hw

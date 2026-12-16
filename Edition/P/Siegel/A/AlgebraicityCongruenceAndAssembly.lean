@@ -47,7 +47,7 @@ theorem arithmetic_bound_of_inputs : AdmissibleAlgebraFromInputs := by
     refine ((hHAnalytic F hF v hWitness).div (hHAnalytic _ (hThetaPowMem k) v hWitness) (pow_ne_zero k ((hmem v).1 hWitness).2.1)).congr ?_
     filter_upwards [U.isOpen.mem_nhds hWitness] with y hy
     rw [Pi.div_apply, ← h y hy, Pi.pow_apply, mul_div_cancel_right₀ _ (pow_ne_zero k ((hmem y).1 hy).2.1)]
-  have hx' : (fun v p => U.x v (some (f p))) = fun v p => ratio_const_of_sq_eq M c₀ (sym v) (f p) := by rw [hx]; rfl
+  have hx' : (fun v p => U.x v (some (f p))) = fun v p => valueRatio M c₀ (sym v) (f p) := by rw [hx]; rfl
   have h4 : ∀ b u, IsBoundedThetaForm M b u → isAlgebraicOver U.Ω (fun v p => U.x v (some (f p))) fun v => u (sym v) / θ v ^ b :=
     fun b u hu => hx' ▸ (hAux g M 𝒯 hL b u c₀ f hu).algebraicOver_mono fun v hWitness => ⟨((hmem v).1 hWitness).1, ((hmem v).1 hWitness).2.1⟩
   obtain ⟨-, -, iv, hiv, -⟩ := n0 _ _ U.Ω fun v p => U.x v (some (f p))
@@ -140,7 +140,7 @@ theorem exists_nonzero_relation_of_inputs : ThetaFormAlgebraicityFromInputs := b
   · rw [eval_constraint_aeval]
     have h0 := hWitness.2
     refine hRSpec _ ⟨y none / bound_of_combined_polynomial_families M (sym v) c₀, div_ne_zero ht h0, sym v, hWitness.1, ?_⟩
-    rintro (_ | _ | p) <;> simp [F, polyEvalAt, b', u', ratio_const_of_sq_eq, div_pow] <;> field_simp
+    rintro (_ | _ | p) <;> simp [F, polyEvalAt, b', u', valueRatio, div_pow] <;> field_simp
 
 theorem algebraic_closure_step : FiberSurjectivityFromInputs := by
   intro fill f2 g m _ U n P i h S Γ hP hind halg hΓ hcov ⟨p0, hp0⟩ hS z hz h0

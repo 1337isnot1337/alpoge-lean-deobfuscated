@@ -63,7 +63,7 @@ theorem offset_scale_pos : 0 < quadraticFactor k := by
   have : (0 : ℝ) < k := Nat.cast_pos.2 hk
   unfold quadraticFactor; positivity
 
-theorem ratio_const_of_sq_eq : 0 < hEvalAux7 k / (k : ℝ) ^ 2 ∧ hEvalAux7 k / (k : ℝ) ^ 2 ≤ 1 / 12 := by
+theorem div_sq_pos_and_le_one_div_twelve : 0 < hEvalAux7 k / (k : ℝ) ^ 2 ∧ hEvalAux7 k / (k : ℝ) ^ 2 ≤ 1 / 12 := by
   have h : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   have h2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := one_le_pow₀ h
   unfold hEvalAux7
@@ -73,7 +73,7 @@ theorem ratio_const_of_sq_eq : 0 < hEvalAux7 k / (k : ℝ) ^ 2 ∧ hEvalAux7 k /
 
 theorem auxiliary_offset_succ_pos (j : ℕ) : 0 < growthScale k s (j + 1) := by
   have := offset_scale_pos hk
-  have := (ratio_const_of_sq_eq hk).1
+  have := (div_sq_pos_and_le_one_div_twelve hk).1
   rw [growthScale, if_neg (Nat.succ_ne_zero j)]
   positivity
 
@@ -84,7 +84,7 @@ theorem twelve_mul_offset_le_succ {j : ℕ} (hj : j < s) : 12 * growthScale k s 
     have e : growthScale k s (j + 1) = growthScale k s (j + 1 + 1) * (hEvalAux7 k / (k : ℝ) ^ 2) := by
       rw [growthScale, growthScale, if_neg (Nat.succ_ne_zero _), if_neg (Nat.succ_ne_zero _),
         show s - (j + 1) = s - (j + 1 + 1) + 1 by omega, pow_succ, mul_assoc]
-    have := mul_le_mul_of_nonneg_left (ratio_const_of_sq_eq hk).2 (auxiliary_offset_succ_pos (s := s) hk (j + 1)).le
+    have := mul_le_mul_of_nonneg_left (div_sq_pos_and_le_one_div_twelve hk).2 (auxiliary_offset_succ_pos (s := s) hk (j + 1)).le
     linarith
 
 theorem sum_offsets_le_twice_last {j : ℕ} (hj : j ≤ s) : ∑ i ∈ Finset.range j, growthScale k s (i + 1) ≤ 2 * growthScale k s j := by
@@ -102,8 +102,8 @@ theorem scale_mul_offset_le_quarter (j : ℕ) : quadraticFactor k * growthScale 
   rw [growthScale]
   split_ifs
   · norm_num
-  · have h1 : (hEvalAux7 k / (k : ℝ) ^ 2) ^ (s - j) ≤ 1 := pow_le_one₀ (ratio_const_of_sq_eq hk).1.le (by linarith
-      [(ratio_const_of_sq_eq hk).2])
+  · have h1 : (hEvalAux7 k / (k : ℝ) ^ 2) ^ (s - j) ≤ 1 := pow_le_one₀ (div_sq_pos_and_le_one_div_twelve hk).1.le (by linarith
+      [(div_sq_pos_and_le_one_div_twelve hk).2])
     have e : quadraticFactor k * (1 / (4 * quadraticFactor k) * (hEvalAux7 k / (k : ℝ) ^ 2) ^ (s - j)) =
         1 / 4 * (hEvalAux7 k / (k : ℝ) ^ 2) ^ (s - j) := by
       field_simp
@@ -115,13 +115,13 @@ theorem epsilon_eq_first_offset_mul_ratio : errorThreshold2 k s = growthScale k 
 
 theorem epsilon_pos2 : 0 < errorThreshold2 k s := by
   have := auxiliary_offset_succ_pos (s := s) hk 0
-  have := (ratio_const_of_sq_eq hk).1
+  have := (div_sq_pos_and_le_one_div_twelve hk).1
   rw [epsilon_eq_first_offset_mul_ratio hk]; positivity
 
 theorem mul_complex_equality_le_auxiliary_offset {j : ℕ} (hj : j < s) : 240 * errorThreshold2 k s ≤ growthScale k s (j + 1) := by
   induction j with
   | zero =>
-    have := mul_le_mul_of_nonneg_left (ratio_const_of_sq_eq hk).2 (auxiliary_offset_succ_pos (s := s) hk 0).le
+    have := mul_le_mul_of_nonneg_left (div_sq_pos_and_le_one_div_twelve hk).2 (auxiliary_offset_succ_pos (s := s) hk 0).le
     rw [epsilon_eq_first_offset_mul_ratio hk]
     linarith
   | succ j ih =>

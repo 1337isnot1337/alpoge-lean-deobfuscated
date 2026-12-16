@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HeightBoundsAndBoundedSubmodules
 set_option autoImplicit false
 namespace UniformBounds2.HeightConductorEstimates
 theorem exists_prime_valuation_of_not_integral {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m n : ℕ} {g π : K}
-    {γ : O.ValueGroup} (h : π ≠ 0) : FieldInequalityAt D O m (g * π ^ n) γ ↔ FieldInequalityAt D O m g (γ * O.valuation π⁻¹ ^ n) := by
+    {γ : O.ValueGroup} (h : π ≠ 0) : HasLogJacobianValuationBound D O m (g * π ^ n) γ ↔ HasLogJacobianValuationBound D O m g (γ * O.valuation π⁻¹ ^ n) := by
   refine ⟨fun a => ?_, fun a => ?_⟩
   · have := a.smul (g' := π⁻¹ ^ n) le_rfl
     rwa [mul_left_comm, ← mul_pow, inv_mul_cancel₀ h, one_pow, mul_one, map_pow, mul_comm] at this

@@ -17,7 +17,7 @@ variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq 
 theorem intCast_nsmul_one {R : Type} [Ring R] (δ : ℕ) : intMatrixCast4 R (δ • (1 : Matrix ι ι ℤ)) = (δ : R) • 1 := by
   ext i j; simp only [intMatrixCast4, map_apply, Matrix.smul_apply, one_apply]; split_ifs <;> simp
 
-theorem eq_of_smul_eq (base_input_of_profinite_integers : ApproximationStatement) {m n : Type} {δ : ℕ} (hδ : 0 < δ) {A B : Matrix m n ProfiniteIntegers}
+theorem eq_of_smul_eq (base_input_of_profinite_integers : ProfiniteIntegerLaws) {m n : Type} {δ : ℕ} (hδ : 0 < δ) {A B : Matrix m n ProfiniteIntegers}
     (h : (δ : ProfiniteIntegers) • A = (δ : ProfiniteIntegers) • B) : A = B := by
   refine Matrix.ext fun i j => ?_
   have h1 : (δ : ProfiniteIntegers) * A i j = δ * B i j := congrFun (congrFun h i) j
@@ -47,7 +47,7 @@ theorem move {R : Type} [CommRing R] {δ : ℕ} {T : Matrix ι κ ℤ} {T' : Mat
         rw [int_matrix_cast_mul, int_matrix_cast_mul, Matrix.mul_assoc (intMatrixCast4 R T'), h]; simp only [Matrix.mul_assoc]
     _ = (δ : R) • (intMatrixCast4 R T' * A) := by rw [h2, intCast_nsmul_one, Matrix.mul_smul, Matrix.mul_one]
 
-theorem hasSiegelModel_of_isometric (base_input_of_profinite_integers : ApproximationStatement) (k : ComplexSubfield) (L : Scheme2 (FixingAutomorphisms k) ι) (L' : Scheme2 (FixingAutomorphisms k) κ) (hi : IsometricMatch L' L) (hm : HasSiegelModel k L) :
+theorem hasSiegelModel_of_isometric (base_input_of_profinite_integers : ProfiniteIntegerLaws) (k : ComplexSubfield) (L : Scheme2 (FixingAutomorphisms k) ι) (L' : Scheme2 (FixingAutomorphisms k) κ) (hi : IsometricMatch L' L) (hm : HasSiegelModel k L) :
     HasSiegelModel k L' := by
   obtain ⟨hc, T, hT, δ, hδ, T', hT'⟩ := hi
   have hTIntertwines : intMatrixCast4 ℝ T * L'.j = L.j * intMatrixCast4 ℝ T ∧

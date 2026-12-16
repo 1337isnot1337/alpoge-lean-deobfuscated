@@ -304,7 +304,7 @@ theorem exponent_mul_logHeight_le_ack (N : ℕ) (h7 : 7 ≤ N) (hMulLe33 : N ≠
   rw [← logHeight_pow, show x ^ N = c⁻¹ * fun i => c i * x i ^ N from funext fun i =>
     (inv_mul_cancel_left₀ (c0 i) _).symm]
   refine (logHeight_mul_le _ _).trans (add_le_add le_rfl (logHeight_le_ack_of_local_conditions (finite_setOf_valuation_ne_one c0) p 0 fun v hWitness k hk => ?_))
-  have g := fun j => ratio_const_of_sq_eq h7 (t := 1) (i := j) (j := k) (fun i => div_ne_zero (p.2.1 i) one_ne_zero) hWitness
+  have g := fun j => valuation_gap_and_exponent_eq_eight h7 (t := 1) (i := j) (j := k) (fun i => div_ne_zero (p.2.1 i) one_ne_zero) hWitness
     (by rw [div_one, div_one]) (by
       rw [map_div₀]; exact (div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (p.2.1 k)))).2 (hk j) :
       v.valuation F (c j * x j ^ N / (c k * x k ^ N)) ≤ 1)

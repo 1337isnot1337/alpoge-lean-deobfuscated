@@ -63,7 +63,7 @@ private lemma eval_homogenizedMonomial (c₀ : LayeredIndex g M) (T : Finset (La
       (bound_of_combined_polynomial_families M (sym v) c₀ * ratIndicator M T (sym v)) ^ K * ∏ j, thetaCoordinates3 M c₀ T v j ^ d j := by
   have hb' : ∑ c, d (some c) ≤ K + 4 ^ g * d none := le_add_right hb
   simp only [monomialProd, map_mul, map_pow, map_prod, eval_X, eval_prodMonomial,
-    Fintype.prod_option, thetaCoordinates3, Option.elim, ratio_const_of_sq_eq, div_pow, Finset.prod_div_distrib,
+    Fintype.prod_option, thetaCoordinates3, Option.elim, valueRatio, div_pow, Finset.prod_div_distrib,
     Finset.prod_pow_eq_pow_sum]
   rw [pow_sub₀ _ h₀ hb', pow_sub₀ _ hχ ha]
   rw [pow_add, pow_mul]
@@ -115,7 +115,7 @@ theorem ladder_compactness_holds : ThetaPolynomialCorrespondence := by
     have h₀ : bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 := hWitness.2.1
     have hx : thetaCoordinates3 M c₀ T v ∘ some = (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ • bound_of_combined_polynomial_families M (sym v) := by
       funext c
-      simp [thetaCoordinates3, ratio_const_of_sq_eq, div_eq_inv_mul]
+      simp [thetaCoordinates3, valueRatio, div_eq_inv_mul]
     rw [eval_rename, hx, eval_smul_of_homogeneous35 hP]
     simp [h₀]
 

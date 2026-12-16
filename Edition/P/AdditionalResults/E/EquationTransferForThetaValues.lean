@@ -36,8 +36,8 @@ theorem exists_dehomogenization (p1 : FrobeniusProjectiveFiltration.hMulBound6) 
 theorem gen (hBlockLie2 : BlockLieProducts) (a2' : SecondAuxIndex) (p2 : F.BinaryPolynomial2) (hMatrixHeight2 : DefiningMatrixHeightBound) (al : LieDomainAlgebraicityAndIrreducibility) (exists_theta_specialSet : ThetaSpecialSetSpecification) {g M : ℕ}
     {𝒯 : Finset (Finset (LayeredIndex g M))} (lv : GradingRep g M 𝒯) (g1 : NormalizedThetaGaloisAtLevel g M) {c₀ : LayeredIndex g M}
     {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) : ∃ p ∈ siegelProof g, bound_of_combined_polynomial_families M p c₀ ≠ 0 ∧
-      (∃ j : AnalyticUniformization.archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (ratio_const_of_sq_eq M c₀ p ∘ j)) ∧ ∀ Q : MvPolynomial (LayeredIndex g M) F.AlgNumbers,
-        aeval (ratio_const_of_sq_eq M c₀ p) Q = 0 → ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → aeval (ratio_const_of_sq_eq M c₀ τ) Q = 0 := by
+      (∃ j : AnalyticUniformization.archimedeanSum g → LayeredIndex g M, AlgebraicIndependent ℚ (valueRatio M c₀ p ∘ j)) ∧ ∀ Q : MvPolynomial (LayeredIndex g M) F.AlgNumbers,
+        aeval (valueRatio M c₀ p) Q = 0 → ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → aeval (valueRatio M c₀ τ) Q = 0 := by
   classical
   obtain ⟨s1, s2⟩ := (exists_theta_specialSet g M _ lv g1).sub _ (exists_theta_specialSet g M _ lv g1).top
   obtain ⟨hFirstSpec, hSecondSpec⟩ := p2 _ _ _ _ _ (hMatrixHeight2 g M _ lv)
@@ -75,15 +75,15 @@ theorem equation_transfer_proof (hBlockLie2 : BlockLieProducts) (a2' : SecondAux
       mul_one_div_cancel (Nat.cast_ne_zero.2 M0), mul_one, Complex.exp_two_pi_mul_I]
   have a := fun j => Le.pairSub (j := j) (le_refl b)
   have l := fun j n (h : n ≤ 65536) => Le.of_nat2 (j := j) (R := b) h
-  have n1 := cross_layer_cons_zero G.hundred_le_lam (((a 0).add (l 0 1 (by norm_num))).mono (by norm_num))
-  have hFirstEstimate := cross_layer_cons_zero G.hundred_le_lam (((l 2 8 (by norm_num)).mul ((Le.pairSub G.le.1).pow (l 0 2 (by norm_num)))).mono (by norm_num))
-  have hSecondEstimate := (cross_layer_cons_zero G.hundred_le_lam ((((l 1 2 (by norm_num)).pow (a 1)).mul (((a 0).add (l 0 1 (by norm_num))).pow (a 1))).mono
+  have n1 := le_E_one_of_Le G.hundred_le_lam (((a 0).add (l 0 1 (by norm_num))).mono (by norm_num))
+  have hFirstEstimate := le_E_one_of_Le G.hundred_le_lam (((l 2 8 (by norm_num)).mul ((Le.pairSub G.le.1).pow (l 0 2 (by norm_num)))).mono (by norm_num))
+  have hSecondEstimate := (le_E_one_of_Le G.hundred_le_lam ((((l 1 2 (by norm_num)).pow (a 1)).mul (((a 0).add (l 0 1 (by norm_num))).pow (a 1))).mono
     (by norm_num))).trans Nat.lt_two_pow_self.le
   have hEFiveCompLeEEight : E 5 (E 1 b) ≤ E 8 b := (E_comp 5 1 b).trans_le (E_mono_index (by norm_num) b)
   have hEOneLarge := G.hundred_le_lam.E 1
   have hGUpper := G.le.2
   generalize ex (1 / (8 * M ^ 2)) = ζ, E 1 b = R, E 8 b = R' at *
-  obtain ⟨𝓔, c1, c2⟩ := cut (Option (LayeredIndex g M)) _ (fun o => o.elim ζ (ratio_const_of_sq_eq M c₀ p)) (some ∘ j) R hEOneLarge (by
+  obtain ⟨𝓔, c1, c2⟩ := cut (Option (LayeredIndex g M)) _ (fun o => o.elim ζ (valueRatio M c₀ p)) (some ∘ j) R hEOneLarge (by
     simp only [Fintype.card_option, Fintype.card_fun, Fintype.card_sum, Fintype.card_fin, ← two_mul]
     omega) a3 (by
     rintro (_ | c)
@@ -94,7 +94,7 @@ theorem equation_transfer_proof (hBlockLie2 : BlockLieProducts) (a2' : SecondAux
     obtain ⟨n, Q, e1, e2, hEvalEq⟩ := exists_dehomogenization p1 d1 d2
     refine ⟨Q, e1, e2.mono (by omega) (by exact_mod_cast hSecondEstimate), (hEvalEq _).trans (Eq.trans (congrArg (aeval · P)
       (funext fun o => ?_)) (d3 p a1 (n / bound_of_combined_polynomial_families M p c₀)))⟩
-    rcases o with _ | _ | i <;> simp [ratio_const_of_sq_eq, a2, div_mul_eq_mul_div, mul_div_assoc])
+    rcases o with _ | _ | i <;> simp [valueRatio, a2, div_mul_eq_mul_div, mul_div_assoc])
   obtain ⟨z, hMapZEqZeta⟩ : ∃ z : F.AlgNumbers, algebraMap _ ℂ z = ζ :=
     ⟨⟨ζ, mem_algebraicClosure_iff.2 (.of_pow (Nat.pos_of_ne_zero M0) (hz ▸ isAlgebraic_one))⟩, rfl⟩
   have e : ∀ (x : LayeredIndex g M → ℂ) (P : MvPolynomial (Option (LayeredIndex g M)) ℤ), aeval (fun o : Option (LayeredIndex g M) => o.elim ζ x) P =

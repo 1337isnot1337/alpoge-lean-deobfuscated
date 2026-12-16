@@ -22,7 +22,7 @@ theorem succ_mul_le_of_split_exponent {d p s j r J a : ℕ} (hp : p = s * j + r)
   nlinarith
 theorem mul_add_le_mul_sq_succ (d e l : ℕ) : (d + 2) * ((e + l * (e + 1)) * (d + 2) + 1) ≤ (e + 1) * ((d + 2) ^ 2 * (l + 1)) := Nat.le.intro (k := (d + 2) * (d + 1)) (by ring)
 variable {k Ω R L σ τ κ I Λ : Type} [Field k] [Field Ω] [Field R] [Field L] [Algebra Ω R] [Fintype κ] [DecidableEq κ] [Fintype τ] [Fintype σ] [DecidableEq σ]
-theorem mem_in_width_iff_height_conductor_bound {D : κ → Derivation Ω R R} {m : ℕ} {g : R} : g ∈ inWidth D m ↔ ∀ O, RelativeDerivation Ω O → FieldInequalityAt D O m g 1 := mem_weightedDerivationSpace_iff
+theorem mem_in_width_iff_height_conductor_bound {D : κ → Derivation Ω R R} {m : ℕ} {g : R} : g ∈ inWidth D m ↔ ∀ O, RelativeDerivation Ω O → HasLogJacobianValuationBound D O m g 1 := mem_weightedDerivationSpace_iff
 theorem translate_zero_set_propagation2 {y : κ → R} {D : κ → Derivation Ω R R} (hHomog40 : hFLe3 y D) {M e N : ℕ} {x : Fin M → R} {θ : R} (hTerm13 : UniformBoundCertificate Ω y (D ·) x θ e N) (δ : τ → Derivation ℤ R R)
     (hδ : ∀ a c, δ a (algebraMap Ω R c) ∈ range (algebraMap Ω R)) {V : Submodule Ω R} (fg : V.FG) {m : ℕ} (m0 : 0 < m) (ρ w : ℕ) : ∃ (l : ℕ) (K : ℕ → Submodule Ω R),
       ImportedChain (δ ·) V K ρ ∧ ∀ i ≤ ρ, K i ≠ ⊥ ∧ (i * m + w) * (card κ + 1) ≤ m * l ∧ K i ≤ SubFamily Ω (D ·) x θ (m * l) (i * m + w) := by
@@ -99,15 +99,15 @@ theorem span_products_eq_prod_map_span [Algebra Ω L] [Fintype I] (ι : I → R 
   choose g a1 a2 using q
   exact ⟨g, a1, e.symm.trans ((Finset.prod_congr rfl fun i _ => congrArg (ι i) (a2 i).symm).trans (h g a1).symm)⟩
 variable [Algebra k L] {D : σ → Derivation k L L} {O : ValuationSubring L}
-theorem height_conductor_bound_mono2 {m m' : ℕ} {g : L} {γ γ' : O.ValueGroup} (a : FieldInequalityAt D O m g γ) (e : m = m') (l : γ ≤ γ') : FieldInequalityAt D O m' g γ' := e ▸ a.mono l
-theorem bound_mul_of_mem_span_pow [Algebra Ω L] (t : τ → Ω) (o' : Over k O) (o : Over Ω O) (e a : ℕ) {S : Set L} {m : ℕ} (h : ∀ x ∈ S, FieldInequalityAt D O m x 1) :
-    ∀ x ∈ span k (insert 1 (range (algebraMap Ω L ∘ t))) ^ e * span k S ^ a, FieldInequalityAt D O (m * a) x 1 := fun x hx =>
+theorem height_conductor_bound_mono2 {m m' : ℕ} {g : L} {γ γ' : O.ValueGroup} (a : HasLogJacobianValuationBound D O m g γ) (e : m = m') (l : γ ≤ γ') : HasLogJacobianValuationBound D O m' g γ' := e ▸ a.mono l
+theorem bound_mul_of_mem_span_pow [Algebra Ω L] (t : τ → Ω) (o' : Over k O) (o : Over Ω O) (e a : ℕ) {S : Set L} {m : ℕ} (h : ∀ x ∈ S, HasLogJacobianValuationBound D O m x 1) :
+    ∀ x ∈ span k (insert 1 (range (algebraMap Ω L ∘ t))) ^ e * span k S ^ a, HasLogJacobianValuationBound D O (m * a) x 1 := fun x hx =>
   DifferentialHeightBounds.CoordinateBoundAssembly.bound_mem_span_mul t o' o e (S := (span k S ^ a : Submodule k L)) (fun _ q => height_conductor_bound_mono2 (pow_le_boundedSubmodule (o := o') (span_le.2 h) a q) (mul_comm _ _) (one_pow _).le) x (by rwa [span_eq])
 omit [Fintype τ] in
 theorem right_base_of_compatible_forms [Fintype Λ] (o : Over k O) {t : τ → L} {b : Λ → L} (hb : range t ⊆ range b) {M 𝒦 B : Submodule k L} (hB : B = span k (insert 1 (range t))) {s r a q c : ℕ} (s0 : 0 < s)
     (hMLe26 : M ≤ boundedSubmodule2 D s (ht b O ^ ((q + 1) * s)) k o) (hKLe26 : 𝒦 ≤ boundedSubmodule2 D ((r + 1) * a + 1) (ht b O ^ c) k o) {g : L}
-    (val : ∀ β ≠ (0 : L), (∃ γ < O.valuation β ^ s, ∀ g ∈ M ^ a * B ^ (q * s), FieldInequalityAt D O (s * a) g γ) ∨ ((∀ g ∈ M ^ a * B ^ (q * s), FieldInequalityAt D O (s * a) g (O.valuation β ^ s)) ∧
-      ∀ η ∈ 𝒦 * B ^ (q * r), FieldInequalityAt D O ((r + 1) * a + 1) η (O.valuation β ^ (r + 1))) → FieldInequalityAt D O (a + 1) g (O.valuation β)) : FieldInequalityAt D O (a + 1) g (ht b O ^ ((q + 1) * (a + 1))) := by
+    (val : ∀ β ≠ (0 : L), (∃ γ < O.valuation β ^ s, ∀ g ∈ M ^ a * B ^ (q * s), HasLogJacobianValuationBound D O (s * a) g γ) ∨ ((∀ g ∈ M ^ a * B ^ (q * s), HasLogJacobianValuationBound D O (s * a) g (O.valuation β ^ s)) ∧
+      ∀ η ∈ 𝒦 * B ^ (q * r), HasLogJacobianValuationBound D O ((r + 1) * a + 1) η (O.valuation β ^ (r + 1))) → HasLogJacobianValuationBound D O (a + 1) g (O.valuation β)) : HasLogJacobianValuationBound D O (a + 1) g (ht b O ^ ((q + 1) * (a + 1))) := by
   obtain ⟨β, -, hValEq, hβ⟩ := exists_mem_valuation_eq_height b O
   have h1 := one_le_height7 b O
   have hBLe : B ≤ boundedSubmodule2 D 0 (ht b O) k o := hB.le.trans (span_le.2 (by

@@ -118,7 +118,7 @@ def frameValueContext {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : 
   k := Q ^ 122
 structure FrameReduction {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ) : Prop where
   num : ParameterSet S b J t
-  hundred_le_lam : ContainsSpecialLinear2 n b C S.c₀ J t
+  hundred_le_lam : LargeParameterBounds n b C S.c₀ J t
   Q_lower_bound : 100 ≤ Q
   bitsBound : 0 < n
   scaled_linear_term_le_fourth_pow : n ≤ Q

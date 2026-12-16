@@ -50,7 +50,7 @@ theorem val_eq_one_of_mul_eq_one {a b : L} (ha : v a ≤ 1) (hb : v b ≤ 1) (h 
 
 theorem galois_fixes_truncated_values (theta_values_galois_transform : GaloisConjugationStatement) (sys : AdaptedProfileScheme) {M l : ℕ} (lv : logT g M) (hl : Odd l) (hVOne4 : ∀ n : ℕ, n ≠ 0 → v n = 1) (j : L →+* ℂ)
     {c₀ : LayeredIndex g M} {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) (hζ : ∀ k, j (ζ k) = intToComplex (2 * l) k)
-    (hu : ∀ a, j (u a) = modular_uniform_below_budget l c₀ τ a) {x : LayeredIndex g M → L} (hx : ∀ c, j (x c) = ratio_const_of_sq_eq M c₀ τ c) {ω : L}
+    (hu : ∀ a, j (u a) = modular_uniform_below_budget l c₀ τ a) {x : LayeredIndex g M → L} (hx : ∀ c, j (x c) = valueRatio M c₀ τ c) {ω : L}
     (hω : j ω = ex (1 / (8 * M ^ 2))) {σ : L → L} {s : ℂ ≃+* ℂ} (hs : ∀ a, s (j a) = j (σ a)) (f1 : σ ω = ω)
     (f2 : ∀ c, σ (x c) = x c) (b : ∀ a, v (u a) ≤ 1) {T : Finset (LayeredIndex g M)} (q : IsCharacteristicCover T) (t : ∀ c ∈ T, v (x c) = 1)
     (e : ∀ a, v (σ (u a) - u a) < 1) (a : AuxVar2 g) : σ (u a) = u a := by
@@ -79,7 +79,7 @@ theorem galois_fixes_truncated_values (theta_values_galois_transform : GaloisCon
   · obtain ⟨c', h, cl⟩ := q.2 c
     choose m hm using cl
     refine ⟨m, (congrArg v (j.injective ?_)).trans (t c' h)⟩
-    rw [hu, hx, modular_uniform_below_budget, ratio_const_of_sq_eq, hShiftIndep2, bound_of_combined_polynomial_families]
+    rw [hu, hx, modular_uniform_below_budget, valueRatio, hShiftIndep2, bound_of_combined_polynomial_families]
     congr 2
     funext i
     have := congrArg (Int.cast : ℤ → ℚ) (hm i)

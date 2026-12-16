@@ -44,7 +44,7 @@ def GaloisThetaTwistProperty : Prop := ∀ g L, 0 < L → galoisThetaLevel g ∣
 
 def ThetaRatioHeightBound2 (level2 : ℕ → ℕ) (A : ℕ → ℕ → ℕ) (B : ℕ → ℕ) : Prop := ∀ g, 0 < level2 g ∧ ∀ M, 0 < M → level2 g ∣ M →
   ∀ (τ : CoordinateFamily g) (k : hErrorNonneg2.ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
-    hErrorNonneg2.Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+    hErrorNonneg2.Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ A g M * (Module.finrank ℚ k : ℝ) ^ B g * (1 + Real.log |(NumberField.discr k : ℝ)|)
 
 def ThetaAlgebraicRelationProperty (level2 : ℕ → ℕ) (rel : ℕ → ℕ → ℕ) : Prop := ∀ g, 0 < level2 g ∧ ∀ M, 0 < M → level2 g ∣ M →

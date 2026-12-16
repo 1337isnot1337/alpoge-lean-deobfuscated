@@ -515,7 +515,7 @@ theorem effective_embedding_index_bound (a : OptimalSubvarietyInputs) (x : LieAn
   have g1 : g ≤ R := le_self_add.trans hSecondPart
   have r1 : r ≤ R := le_add_self.trans hSecondPart
   have cd : ∀ (a : Type) [Fintype a], Fintype.card a ≤ (R + R) * (R + R) + R → complementDigitSum (E 1 R) a := fun a _ h =>
-    ⟨h.trans (GrowthBounds.cross_layer_cons_zero b (.add (.mul (.add (.pairSub le_rfl) (.pairSub le_rfl)) (.add (.pairSub le_rfl) (.pairSub le_rfl))) (.pairSub le_rfl)))⟩
+    ⟨h.trans (GrowthBounds.le_E_one_of_Le b (.add (.mul (.add (.pairSub le_rfl) (.pairSub le_rfl)) (.add (.pairSub le_rfl) (.pairSub le_rfl))) (.pairSub le_rfl)))⟩
   have hLeSq : R + R ≤ (R + R) * (R + R) := Nat.le_mul_self _
   have := cd (Fin n) (by rw [Fintype.card_fin]; omega)
   have := cd (Fin B.D.n) (by rw [Fintype.card_fin]; omega)
@@ -530,7 +530,7 @@ theorem effective_embedding_index_bound (a : OptimalSubvarietyInputs) (x : LieAn
   have hCoeffBound : ∀ {m} {L : LieLattice2 m}, (∀ i j k, |L.c i j k| ≤ R) → ∀ i, N.SizeAtMost2 0 (E 1 R) ((L.c i).map (Int.cast : ℤ → ℚ)) := fun h i j k =>
     PureShimuraBounds2.B.heightAtMost_mono (PureShimuraBounds2.B.heightAtMost_of_int (h i j k) (lt_of_lt_of_le (by norm_num) b)) (GrowthBounds.le_E 1 R)
   rw [← GrowthBounds.E_comp 19 1] at coordWeight
-  obtain ⟨c, 𝒯, G⟩ := go g M ⟨hM, (Nat.factorial_dvd_factorial (GrowthBounds.up (GrowthBounds.E_mono 9 (GrowthBounds.cross_layer_cons_zero b (.add (.pairSub g1) .discriminant_estimates_le_bound))))).trans coordWeight⟩
+  obtain ⟨c, 𝒯, G⟩ := go g M ⟨hM, (Nat.factorial_dvd_factorial (GrowthBounds.up (GrowthBounds.E_mono 9 (GrowthBounds.le_E_one_of_Le b (.add (.pairSub g1) .discriminant_estimates_le_bound))))).trans coordWeight⟩
   obtain ⟨S, cS, hS⟩ := cos g r M hM ((Nat.dvd_factorial two_pos twice_last_radius_le_twice_total).trans coordWeight)
   obtain ⟨h, i, T, hTSpec, hT⟩ := index_bound_of_representatives (e := e) ⟨fun i => matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec i), matrix_size_of_algebraic_bound algebraic_height_properties sα, fun ν i _ => PureShimuraBounds2.B.heightAtMost_mono (wR i) (GrowthBounds.le_E_of_le ν (GrowthBounds.le_E 1 R)),
     hCoeffBound hSqTermNonneg, fun i j => by

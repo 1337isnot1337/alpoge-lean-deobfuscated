@@ -36,7 +36,7 @@ theorem IsNormalizedHom.mul (e : IsNormalizedHom z ε) {a b : T.R} {t : T.F} (h 
   simp only [map_mul, e.2 j f u, e.2 j g v] at this
   refine T.φ.injective (mul_right_cancel₀ (div_ne_zero hMapNeZero (pow_ne_zero j z0)) ?_)
   rw [this, map_mul, q]; field_simp
-theorem ratio_const_of_sq_eq {a b : T.R} {j : ℕ} (u : T.extendedDegree j a) (v : T.extendedDegree j b) : ∃ t, T.φ t = T.ι a / T.ι b := (T.mem_const_range_iff _).2 ⟨j, a, b, u, v, rfl⟩
+theorem exists_phi_eq_div {a b : T.R} {j : ℕ} (u : T.extendedDegree j a) (v : T.extendedDegree j b) : ∃ t, T.φ t = T.ι a / T.ι b := (T.mem_const_range_iff _).2 ⟨j, a, b, u, v, rfl⟩
 theorem derivation_algebraic_eq_zero4 {F : Type} [Field F] (c : AlgNumbers →+* F) (d : Derivation ℤ F F) (a : AlgNumbers) : d (c a) = 0 := by
   haveI := c.charZero_iff c.injective |>.1 inferInstance
   have i := (Algebra.IsIntegral.isIntegral (R := ℚ) a).map c.toRatAlgHom
@@ -103,7 +103,7 @@ theorem dehomog_mem_valuation_of_max {i : m.κ} (e : IsNormalizedHom (m.z i) ε)
   m.aLeM (S := w.toSubring.comap (T.φ.comp ε)) (fun c v => show T.φ (ε _) ∈ w by simpa [e.2 0 _ (homogeneous_algebraMap c)] using hc c v) fun j =>
     show T.φ (ε _) ∈ w by rw [e.2 1 _ (m.hOneLeZ2 j), pow_one, ← w.valuation_le_one_iff, map_div₀]; exact div_le_one_of_le₀ (hMax2 j) zero_le
 theorem dehomog_J_eq (e : IsNormalizedHom z ε) (I : Fin (T.n + 1) → m.κ) : T.φ (ε (m.J I)) = T.ι (m.J I) / T.ι z ^ (T.k * (T.n + 1) + 1) := by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (m.hOneLeZ2 (I b.succ)) (m.hOneLeZ2 (I 0))
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (m.hOneLeZ2 (I b.succ)) (m.hOneLeZ2 (I 0))
   have q := (m.jac I t ht).trans (by rw [detPowerForm, ← mul_assoc, mul_comm, ← map_pow, ← map_mul])
   have d := degree_mul4 (extended_degree_pow (m.hOneLeZ2 (I 0)) (T.k * (T.n + 1))) T.hNeZeroUnit.2
   rw [one_mul] at d
@@ -136,7 +136,7 @@ theorem chart2 (hc : ∀ c : AlgNumbers, (c : ℂ) ∈ V → T.ι (algebraMap Al
     exact (Valuation.map_sum_lt _ one_ne_zero fun I _ => (map_mul _ _ _).trans_lt (mul_lt_one_of_nonneg_of_lt_one_right (le _ (b I).2) zero_le
       (lt_of_le_of_ne ((w.valuation_le_one_iff _).2 (mul_mem (a _ (m.z_mem2 V _)) (a _ (h.gen.1 I)))) (q I)))).ne' this
   obtain ⟨u1, hUnitSpec⟩ := Siegel2.ValuationGaloisDescent.valuation_eq_one_of_mul_eq_one4 _ (le _ (m.z_mem2 V _)) (le _ (h.gen.1 I)) hI
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (m.hOneLeZ2 (I b.succ)) (m.hOneLeZ2 (I 0))
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (m.hOneLeZ2 (I b.succ)) (m.hOneLeZ2 (I 0))
   rw [hValEq32] at u1
   rw [dehomog_J_eq e, m.jac I t ht, map_div₀, map_mul, map_pow, map_pow, u1, pow_succ, mul_div_mul_left _ _ (pow_ne_zero _ v0),
     div_eq_one_iff_eq v0] at hUnitSpec
@@ -206,7 +206,7 @@ theorem hkBound5 (can : T.IsCanonicalAction) (h' : m'.Good V K' π' s' p) (le : 
   obtain ⟨I', t', ht', n', hChart13, v'⟩ := h'.chart2 (w := w.comap E) (fun c r => show E _ ∈ w by
     rw [hEOnIota, AlgEquiv.commutes]; exact (u.constantLift c).2 r) k' fun i r j => by rw [Siegel2.ValuationGaloisDescent.comap_valuation_le_iff14, hEOnIota, hEOnIota]; exact hChart13 i r j
   simp only [Siegel2.ValuationGaloisDescent.comap_valuation_le_iff14, Siegel2.ValuationGaloisDescent.comap_valuation_eq_iff2, hEOnIota] at hChart13 v'
-  choose y hy using fun b : Fin T.n => ratio_const_of_sq_eq (homogeneous_rho (g := g⁻¹) (m'.hOneLeZ2 (I' b.succ))) (homogeneous_rho (g := g⁻¹) (m'.hOneLeZ2 (I' 0)))
+  choose y hy using fun b : Fin T.n => exists_phi_eq_div (homogeneous_rho (g := g⁻¹) (m'.hOneLeZ2 (I' b.succ))) (homogeneous_rho (g := g⁻¹) (m'.hOneLeZ2 (I' 0)))
   have e1 : T.detPowerForm y = E (T.detPowerForm t') := (can g⁻¹).2.2 t' y fun b => (hy b).trans (by rw [← hEOnIota, ← hEOnIota, ← map_div₀, ← ht']; rfl)
   have fx : ∀ i, T.ρ g⁻¹ (m'.z i) ∈ T.perm_apply_eq_of_fixes_torsion A := fun i a r => by
     rw [← rho_mul_apply, show a * g⁻¹ = g⁻¹ * (g * a * g⁻¹) by group, rho_mul_apply, m'.z_mem_invariants i _ (powAct a r)]

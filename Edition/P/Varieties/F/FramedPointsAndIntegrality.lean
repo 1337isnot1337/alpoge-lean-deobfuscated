@@ -36,7 +36,7 @@ def ModelPointFirstCompanion : Prop := ForAllFramedPoints fun _ n d E R _ _ _ _ 
 
 def PointHeightBoundsAndGeneralType : Prop := ForAllFramedPoints fun N n _ E R _ _ _ _ G l S x D => ∀ a b e γ, DeterminantChartData n a b e (gen G) γ →
   (∀ (k : ℕ) (f : Poly2 N E) (O : ValuationSubring R), f.IsHomogeneous (b * k) → Over E O →
-    UniformBounds2.FieldInequalityAt D O (a * k) (aeval x f / aeval x (diagonalChartPolynomial γ l S) ^ k) 1) ∧ (0 < a → 0 < b → GT.GeneralType2 E R)
+    UniformBounds2.HasLogJacobianValuationBound D O (a * k) (aeval x f / aeval x (diagonalChartPolynomial γ l S) ^ k) 1) ∧ (0 < a → 0 < b → GT.GeneralType2 E R)
 
 def ForAllFiniteTypeDomains (Q : ∀ (k L : Type) [Field k] [Field L] [Algebra k L] (_ : Subalgebra k L), Prop) : Prop :=
   ∀ (k L : Type) [Field k] [CharZero k] [Field L] [Algebra k L] (B : Subalgebra k L) [IsFractionRing B L], B.FG → Q k L B

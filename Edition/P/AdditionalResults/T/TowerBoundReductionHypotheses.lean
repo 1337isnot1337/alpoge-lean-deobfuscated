@@ -37,7 +37,7 @@ structure Good (g M b : ℕ) : Prop where
   decay : ∀ τ : CoordinateFamily g, IsReduced3 (1 / N.reduce2 g) τ → (∃ i, 1 / (b : ℝ) ≤ ‖bound_of_combined_polynomial_families M τ i‖) ∧ (∀ i, ‖bound_of_combined_polynomial_families M τ i‖ ≤ b) ∧
     ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ b * Real.exp (-(1 / (b : ℝ) * ∑ i, (τ i i).im))
   sz : ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-    (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+    (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ b * (Module.finrank ℚ k : ℝ) ^ b * (1 + Real.log |(NumberField.discr k : ℝ)|)
   vanishing_polynomial_linear_combination : ∀ c : Option (Option (archimedeanSum g)) → LayeredIndex g M, ∃ P : MvPolynomial (Option (Option (archimedeanSum g))) ℤ, P ≠ 0 ∧ FrobeniusProjectiveFiltration.HasPermutationExpansion P b (2 ^ b) ∧
     ∀ τ ∈ siegelProof g, ∀ s : ℂ, aeval (fun i => s * bound_of_combined_polynomial_families M τ (c i)) P = 0
@@ -109,9 +109,9 @@ def TracePairingDivisibilityBound : Prop := ∀ (ι : Type) [Fintype ι] [Decida
     ∀ i j, (q : ℤ) ∣ ((c.factorial * δ) ^ c : ℕ) * x i j
 def BoundedThetaRatioEquations (g M b : ℕ) : Prop := ∀ c₀ : LayeredIndex g M, ∃ 𝓔 : Finset (MvPolynomial (Option (LayeredIndex g M)) ℤ),
   (∀ f ∈ 𝓔, FrobeniusProjectiveFiltration.HasPermutationExpansion f b (2 ^ b)) ∧ (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → ∀ f ∈ 𝓔,
-    aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) (ratio_const_of_sq_eq M c₀ τ)) f = 0) ∧
+    aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) (valueRatio M c₀ τ)) f = 0) ∧
   ∀ x : LayeredIndex g M → ℂ, (∀ f ∈ 𝓔, aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) x) f = 0) →
-    (∃ T, uniformHeightOrSubspace.IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ ratio_const_of_sq_eq M c₀ τ = x
+    (∃ T, uniformHeightOrSubspace.IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ valueRatio M c₀ τ = x
 def kernelLevelBound (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
   ∃ N, hErrorNonneg2.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def dimensionDescentStep (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k 𝔫 X, Support2 M k τ → IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ →

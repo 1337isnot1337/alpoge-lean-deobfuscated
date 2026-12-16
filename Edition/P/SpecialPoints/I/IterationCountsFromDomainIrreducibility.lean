@@ -59,7 +59,7 @@ theorem iteration_count_of_irreducible_domain (hX : ∀ (D : Datum2) (C : D.Thet
   have hn : Fintype.card (Fin (C.r 3)) ≤ b := by simpa using hr
   have hE := ZilberPink3.A.effective_bound_of_degree fx hM (hX D C) (Nat.add_le_add_right hn 2) (ZilberPink3.A.CoordinateRelationDegreeBound.mono hd (Nat.le_add_right b 2))
   have hTowerBound : (b + 2) ^ ZilberPink3.A.levelStepCount (Fintype.card (Fin (C.r 3))) + 1 ≤ GrowthBounds.E 1 b :=
-    GrowthBounds.cross_layer_cons_zero hb' (GrowthBounds.Le.add (GrowthBounds.Le.pow (GrowthBounds.Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
+    GrowthBounds.le_E_one_of_Le hb' (GrowthBounds.Le.add (GrowthBounds.Le.pow (GrowthBounds.Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
       (GrowthBounds.Le.mul (GrowthBounds.Le.pow .discriminant_estimates_le_bound (GrowthBounds.Le.mul (GrowthBounds.Le.add (.pairSub hn) .discriminant_estimates_le_bound) (GrowthBounds.Le.add (.pairSub hn) .discriminant_estimates_le_bound)))
         (GrowthBounds.Le.pow (GrowthBounds.Le.add (.pairSub hn) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound))) .discriminant_estimates_le_bound)
   generalize (b + 2) ^ ZilberPink3.A.levelStepCount (Fintype.card (Fin (C.r 3))) = b₀ at hE hTowerBound

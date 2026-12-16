@@ -41,14 +41,14 @@ theorem exists_of_mem_support_rename {R : Type} [CommRing R] {σ ι : Type} {n :
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {n : ℕ} {σ ι : Type}
 
-theorem rename_mem_weightAtMost2 {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : JetCoeffIndex K n σ}
+theorem rename_mem_weightAtMost2 {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : UniformCoordPolynomial K n σ}
     (hA : A ∈ weightAtMost p _ K (ω ∘ e) γ) : rename (coordMap6 n e) A ∈ weightAtMost p _ K ω γ := by
   refine mem_weightAtMost_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_support_rename he hb
   rw [indexWeight_mapDomain2]
   exact mem_weightAtMost_iff.1 hA a ha
 
-theorem rename_mem_weightAtLeast {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : JetCoeffIndex K n σ}
+theorem rename_mem_weightAtLeast {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : UniformCoordPolynomial K n σ}
     (hA : A ∈ weightAtLeast p _ K (ω ∘ e) γ) : rename (coordMap6 n e) A ∈ weightAtLeast p _ K ω γ := by
   refine mem_weightedDegGeOne.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_support_rename he hb
@@ -80,12 +80,12 @@ theorem pull_eq_rename (e : σ → ι) : pull p K n e = rename (coordMap6 n e) :
   rfl
 
 omit [Fact p.Prime] in
-theorem ev_rename_fst {S : Type} [CommRing S] [Algebra K S] (e : σ → ι) (x : CoordinateFamily p ι S) (A : JetCoeffIndex K n σ) :
+theorem ev_rename_fst {S : Type} [CommRing S] [Algebra K S] (e : σ → ι) (x : CoordinateFamily p ι S) (A : UniformCoordPolynomial K n σ) :
     ev K _ x (rename (coordMap6 n e) A) = ev K _ (x ∘ e) A := by
   simp only [ev, aeval_rename]
   rfl
 
-theorem pull_ev {κ : Type} (e : σ → ι) (r : CoordinateFamily p κ (JetCoeffIndex K n σ)) (F : JetCoeffIndex K n κ) :
+theorem pull_ev {κ : Type} (e : σ → ι) (r : CoordinateFamily p κ (UniformCoordPolynomial K n σ)) (F : UniformCoordPolynomial K n κ) :
     pull p K n e (ev K _ r F) = ev K _ (fun i => WittVector.map (pull p K n e).toRingHom (r i)) F := by
   have key : (pull p K n e).comp (ev K (fun _ : κ => n) r) =
       ev K (fun _ : κ => n) fun i => WittVector.map (pull p K n e).toRingHom (r i) := by
@@ -94,20 +94,20 @@ theorem pull_ev {κ : Type} (e : σ → ι) (r : CoordinateFamily p κ (JetCoeff
     rfl
   exact DFunLike.congr_fun key F
 
-def renameCoeffs (e : σ → ι) : CoordPolynomial (JetCoeffIndex K n σ) (fun _ : σ => n) →+* CoordPolynomial (JetCoeffIndex K n ι) (fun _ : ι => n) :=
-  (rename (R := JetCoeffIndex K n ι) (coordMap6 n e)).toRingHom.comp (MvPolynomial.map (rename (R := K) (coordMap6 n e)).toRingHom)
+def renameCoeffs (e : σ → ι) : CoordPolynomial (UniformCoordPolynomial K n σ) (fun _ : σ => n) →+* CoordPolynomial (UniformCoordPolynomial K n ι) (fun _ : ι => n) :=
+  (rename (R := UniformCoordPolynomial K n ι) (coordMap6 n e)).toRingHom.comp (MvPolynomial.map (rename (R := K) (coordMap6 n e)).toRingHom)
 
-theorem additionPullback_rename (e : σ → ι) (A : JetCoeffIndex K n σ) :
+theorem additionPullback_rename (e : σ → ι) (A : UniformCoordPolynomial K n σ) :
     wittAdditionPullback p _ K (rename (coordMap6 n e) A) = renameCoeffs K e (wittAdditionPullback p _ K A) := by
-  have h₁ : ∀ s : σ, WittVector.map (renameCoeffs K e) (CoordinateFamily.map (C : JetCoeffIndex K n σ →+* CoordPolynomial (JetCoeffIndex K n σ) (fun _ : σ => n))
-      (wittVariables p (fun _ : σ => n) K) s) = CoordinateFamily.map (C : JetCoeffIndex K n ι →+* CoordPolynomial (JetCoeffIndex K n ι) (fun _ : ι => n))
+  have h₁ : ∀ s : σ, WittVector.map (renameCoeffs K e) (CoordinateFamily.map (C : UniformCoordPolynomial K n σ →+* CoordPolynomial (UniformCoordPolynomial K n σ) (fun _ : σ => n))
+      (wittVariables p (fun _ : σ => n) K) s) = CoordinateFamily.map (C : UniformCoordPolynomial K n ι →+* CoordPolynomial (UniformCoordPolynomial K n ι) (fun _ : ι => n))
       (wittVariables p (fun _ : ι => n) K) (e s) := by
     intro s
     ext j
     simp only [CoordinateFamily.map, WittVector.map_coeff, renameCoeffs, RingHom.comp_apply, AlgHom.toRingHom_eq_coe,
       RingHom.coe_coe, map_C, rename_C, rename_coeff_wittVariables]
-  have h₂ : ∀ s : σ, WittVector.map (renameCoeffs K e) (wittVariables p (fun _ : σ => n) (JetCoeffIndex K n σ) s) =
-      wittVariables p (fun _ : ι => n) (JetCoeffIndex K n ι) (e s) := by
+  have h₂ : ∀ s : σ, WittVector.map (renameCoeffs K e) (wittVariables p (fun _ : σ => n) (UniformCoordPolynomial K n σ) s) =
+      wittVariables p (fun _ : ι => n) (UniformCoordPolynomial K n ι) (e s) := by
     intro s
     ext j
     simp only [WittVector.map_coeff, renameCoeffs, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
@@ -121,7 +121,7 @@ theorem additionPullback_rename (e : σ → ι) (A : JetCoeffIndex K n σ) :
       rfl
   exact DFunLike.congr_fun key A
 
-theorem pull_derivative {e : σ → ι} (he : Function.Injective e) (I : WittMultiIndex fun _ : σ => n) (A : JetCoeffIndex K n σ) :
+theorem pull_derivative {e : σ → ι} (he : Function.Injective e) (I : WittMultiIndex fun _ : σ => n) (A : UniformCoordPolynomial K n σ) :
     pull p K n e (D p K I A) = D p K (Finsupp.mapDomain (coordMap6 n e) I) (pull p K n e A) := by
   rw [pull_eq_rename]
   show rename (coordMap6 n e) ((wittAdditionPullback p _ K A).coeff I) = (wittAdditionPullback p _ K (rename (coordMap6 n e) A)).coeff _
@@ -139,8 +139,8 @@ theorem pull_frobeniusLift [Fintype σ] [Fintype ι] (e : σ → ι) (h : MvPoly
     simp only [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, rename_X, map_pow, rename_coeff_wittVariables]
   exact DFunLike.congr_fun key h
 
-theorem map_relationSpace_le {κ κ' : Type} (e : σ → ι) (e' : κ → κ') (r : CoordinateFamily p κ (JetCoeffIndex K n σ))
-    (r' : CoordinateFamily p κ' (JetCoeffIndex K n ι)) (k : ℕ) (hOneLeE4 : Function.Injective e')
+theorem map_relationSpace_le {κ κ' : Type} (e : σ → ι) (e' : κ → κ') (r : CoordinateFamily p κ (UniformCoordPolynomial K n σ))
+    (r' : CoordinateFamily p κ' (UniformCoordPolynomial K n ι)) (k : ℕ) (hOneLeE4 : Function.Injective e')
     (hr : ∀ i, ArithmeticCore.UniformSelection.Core.WittCoeffAgreement n (WittVector.map (pull p K n e).toRingHom (r i)) (r' (e' i))) :
     (ArithmeticCore.relationSpace p K n k r).map (pull p K n e).toLinearMap ≤ ArithmeticCore.relationSpace p K n k r' := by
   rintro _ ⟨_, ⟨F, hF, rfl⟩, rfl⟩

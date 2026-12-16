@@ -167,7 +167,7 @@ theorem exists_integral_compatible (M2 : JacobiGroupLiftStatement) (Q : Represen
     rw [mul_inv_cancel, compat_one_iff] at this
     simpa using Q.inj (this x))
   exact ⟨⟨a, a', e, mul_eq_one_comm.1 e⟩, h⟩
-theorem exists_lift_of_domain_automorphism (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (M : LieBlockAlgebraStatement) (M2 : JacobiGroupLiftStatement) (hwLe : ComplexStructureEquivariance) (Q : RepresentationData 𝔲 D ρ) {μ₀} (pt : ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, FieldInequalityAt ρ T μ)
+theorem exists_lift_of_domain_automorphism (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (M : LieBlockAlgebraStatement) (M2 : JacobiGroupLiftStatement) (hwLe : ComplexStructureEquivariance) (Q : RepresentationData 𝔲 D ρ) {μ₀} (pt : ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, IsSiegelLift ρ T μ)
     {δ : IntGL n} (h : IsAut2 D μ₀ (hgZero2 ℝ δ)) {z} (hz : hgZero2 ℚ δ *ᵥ D.w = D.w + (2 : ℚ) • matrixCentralizer z) : ∃ β, FixesLowVectors β ∧ UniformPowerComparison ρ β δ.1 := by
   obtain ⟨l, hl⟩ := ρ.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 Q.inj)
   obtain ⟨φ, e⟩ : ∃ φ : MatrixFamily (g + r) ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ, ∀ x, φ (ρ x) = ρ (hgZero2 ℚ δ *ᵥ x) :=

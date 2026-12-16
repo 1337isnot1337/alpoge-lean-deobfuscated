@@ -56,7 +56,7 @@ theorem log_tangent_tripleForm (j : κ) (k : μ) (b : ι) (hk : aeval D.y (D.p j
 theorem filtration_base_eq_zero : D.filtration V D.b₀ = 0 := by
   have h := D.tangent_pair hom V hV hrel D.b₀ D.b₀ D.hb₀ D.hb₀
   rw [D.filtration_of_ne_zero V _ D.hb₀]
-  have e : D.ratio_const_of_sq_eq D.b₀ D.hb₀ = D.pair2 D.b₀ D.b₀ D.hb₀ D.hb₀ := rfl
+  have e : D.baseRatioIndex D.b₀ D.hb₀ = D.pair2 D.b₀ D.b₀ D.hb₀ D.hb₀ := rfl
   rw [e, h]
   ring
 

@@ -107,7 +107,7 @@ theorem exists_chart_bounds_denominator [Algebra AlgNumbers ℂ] (hC : Denominat
   have hExistsVec : ∀ i, ∃ v : (Fin δ → Option (Option (Fin G))) → L, isSeparableNonconstant (relationPolynomial2 v) ∧
       (∀ m, IsIntegral ℤ (v m) ∧ house (v m) ≤ Real.exp H) ∧ ∀ b, levelFourTheta z.Ω b (f none) ≠ 0 →
         (relationPolynomial2 v).eval₂ (MvPolynomial.aeval (coordinateRatio5 (levelFourTheta z.Ω) f b)).toRingHom
-          (ratio_const_of_sq_eq (levelFourTheta z.Ω) f b i) = 0 := by
+          (chartRatio (levelFourTheta z.Ω) f b i) = 0 := by
     intro i
     obtain ⟨v, sep, ht, ev⟩ := hR G M L z hz M₀ hdvd f i hf
     have v₀ : v ≠ 0 := by

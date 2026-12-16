@@ -78,7 +78,7 @@ theorem exists_chart_residue_fixed (o : P.withinBounds) (u : P.a ∈ levelCongru
   refine ⟨i, fun j => ⟨_, ch.2.2.1 j⟩, ch, fun j => ⟨rfl, ?_⟩⟩
   obtain ⟨m, r⟩ := residue_frobenius_pow e.toLoc ⟨_, ch.2.2.1 j⟩ f
   have := h j
-  rw [ratio_const_of_sq_eq c, ← map_div₀] at this
+  rw [coord_ratio_eq c, ← map_div₀] at this
   exact r.symm.trans ((residue_eq_iff2 _ _).2 this)
 
 theorem mul_eq_smul_one_of_reverse (u : t ∈ LinearGroup D p) (u' : t' ∈ LinearGroup D p) (h : hasDenominatorBound N t) (h' : hasDenominatorBound N t')

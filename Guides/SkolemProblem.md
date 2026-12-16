@@ -71,7 +71,36 @@ L=\big((2F)^{F+1}\big)!.
 $$
 
 This is `skolemPeriod` in [**S** 57](../Edition/Statements/SkolemProblem.lean#L57) and [69–72](../Edition/Statements/SkolemProblem.lean#L69-L72).
-[`P.M67970 62–67`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L68-L73) gives an exponent for all roots of unity in $K$. [`P.M28172 27–33`](../Edition/P/Roth/R/RecurrenceZeroIndexAssembly.lean#L33-L39) shows it divides $L$.
+
+### Why does the period contain a second factorial?
+
+Let $d=[K:\mathbb Q]$ and let $w$ be the order of the torsion subgroup of
+the units of $\mathcal O_K$. This group is cyclic, so $K$ contains a root
+of unity of order $w$. Its cyclotomic polynomial is irreducible over $\mathbb Q$,
+giving [$\varphi(w)\le d$](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L50-L59)
+(`P.M67970 44–53`).
+
+For each prime $p\mid w$, write $a+1$ for its multiplicity. Since
+$\varphi(p^{a+1})$ divides $\varphi(w)$, the proof gets
+[two bounds from one inequality](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L17-L38).
+
+$$
+p^a(p-1)\le d
+\quad\Longrightarrow\quad
+p\le d+1,\qquad p^{a+1}\le 2p^a(p-1)\le 2d.
+$$
+
+The first bound puts all the primes in $[1,d+1]$, so there are at most
+$d+1$ factors in the [product of their prime powers](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L39-L48)
+(`P.M67970 11–42`). The second bounds each factor by $2d$. Thus
+$w\le (2d)^{d+1}\le (2F)^{F+1}$.
+
+[Every root of unity in $K$](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L61-L73)
+has order dividing $w$ (`P.M67970 55–67`). Taking the
+[factorial of the upper bound](../Edition/P/Roth/R/RecurrenceZeroIndexAssembly.lean#L33-L39)
+(`P.M28172 27–33`) turns the inequality into divisibility. We have $w\mid L$,
+so $\zeta^L=1$ for every such root, with $L$ depending only on $N$.
+
 For each $0\le r<L$, substitute $j=Lm+r$ and collect equal powers $b=\alpha_i^L$.
 
 $$

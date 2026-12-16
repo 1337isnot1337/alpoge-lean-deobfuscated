@@ -1,6 +1,6 @@
 /- Reading edition
-Uses a duality hypothesis between torsion structures to derive a bounded homomorphism
-statement and a height tail bound, then packages both into the third supplement.
+Uses the correspondence between morphisms and integral matrices on torsion to bound homomorphisms
+and control the height tail. The resulting estimates concern Galois maps and endomorphisms.
 -/
 
 import P.AdditionalResults.T.TorsionParametrizationReductions

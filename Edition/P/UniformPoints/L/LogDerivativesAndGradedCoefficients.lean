@@ -143,9 +143,9 @@ theorem commutator3 {f : Option σ → M} {a : Option σ → ℕ} (h : ∀ i, �
   rw [← RingHom.map_det, Finset.prod_pow_eq_pow_sum, Fintype.prod_option] at this
   simp only [Option.elim, Finset.prod_const_one, mul_one] at this
   exact ⟨_, by rw [sq, mul_assoc, map_log_jacobian_det, this, pow_add, pow_one, mul_comm (algebraMap K M _), mul_assoc]⟩
-theorem graded_section_bound_of_valuation_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {𝒱 : Set (ValuationSubring M)} (hV : ∀ O ∈ 𝒱, ∀ g, FieldInequalityAt E O 1 g 1 → O.valuation g ≤ O.valuation (y ^ 2)⁻¹)
+theorem graded_section_bound_of_valuation_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {𝒱 : Set (ValuationSubring M)} (hV : ∀ O ∈ 𝒱, ∀ g, HasLogJacobianValuationBound E O 1 g 1 → O.valuation g ≤ O.valuation (y ^ 2)⁻¹)
     (hU : ∀ a g, g ∈ R a ↔ ∀ O ∈ 𝒱, algebraMap K M g * y ^ a ∈ O)
-    (hc : ∀ w > 0, ∀ g ∈ R w, ∀ O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → FieldInequalityAt E O w (algebraMap K M g * y ^ w * (y ^ 2)⁻¹ ^ w * π ^ (w - w ⌈/⌉ w)) 1)
+    (hc : ∀ w > 0, ∀ g ∈ R w, ∀ O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → HasLogJacobianValuationBound E O w (algebraMap K M g * y ^ w * (y ^ 2)⁻¹ ^ w * π ^ (w - w ⌈/⌉ w)) 1)
     (exists_integer_log_deriv_relation : ∀ (ξ : Option σ → M) Δ, hFLe3 (k := k) ξ Δ → ∀ J ≠ (0 : M), ∀ i₀, 2 ≤ Algebra.trdeg (adjoin k (range fun i => ξ i * Δ i J / J)) M →
       ∃ a ≠ (0 : Option σ → ℤ), ∃ c : ℤ, a i₀ = 0 ∧ ∑ i, (a i : M) * (ξ i * Δ i J / J) = c)
     (al : Algebra.IsAlgebraic (adjoin k (Submodule.span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap K M g * y ^ a} : Set M)) M) :

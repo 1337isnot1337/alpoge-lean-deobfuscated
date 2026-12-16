@@ -28,7 +28,7 @@ theorem of_le_E_ack (boxFinset : ContainsSpecialLinear2 x) (h : a ≤ E 1 (_root
     rw [ack_two]; omega
   exact (h.trans (E_le_ack_five2 1 _)).trans (h1.ack_step (by omega))
 theorem hundred_le_lam (boxFinset : ContainsSpecialLinear2 x) : ContainsSpecialLinear2 (_root_.ack (m + 6) (x + k)) := boxFinset.mono (pairSub le_rfl)
-theorem toSubmodule2 (boxFinset : ContainsSpecialLinear2 x) (h : Le 99 (_root_.ack (m + 6) (x + k)) a) : A m x (k + 2) a := of_le_E_ack boxFinset (cross_layer_cons_zero (hundred_le_lam boxFinset) h)
+theorem toSubmodule2 (boxFinset : ContainsSpecialLinear2 x) (h : Le 99 (_root_.ack (m + 6) (x + k)) a) : A m x (k + 2) a := of_le_E_ack boxFinset (le_E_one_of_Le (hundred_le_lam boxFinset) h)
 theorem slotDegree {n : ℕ} (boxFinset : ContainsSpecialLinear2 x) (hn : A m x k n) (h : A m x k a) : A m x (k + 2) (slotDegree n a) :=
   of_le_E_ack boxFinset ((tower_mono_height hn _).trans (tower_mono_base _ h))
 theorem hKPow (boxFinset : ContainsSpecialLinear2 x) (h : A m x k a) : A m x (k + 2) (E 1 a) := of_le_E_ack boxFinset (E_mono 1 h)
@@ -90,7 +90,7 @@ theorem top : uniformFromCore := by
   obtain ⟨relativeMass, eq, -⟩ := baseSquaring2.1 g M 0 hM hd
   have hEOneLeBound : E 1 M ≤ ackermannBound2 M := (E_le_ack_five2 1 M).trans (ack_le_ack le_rfl (by omega))
   have t := hBase g M _ (fun e => ack 6 (e + M + 40)) relativeMass eq ((bM.E 1).mono hEOneLeBound)
-    ((cross_layer_cons_zero bM (Le.pow (Le.pairSub le_rfl) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hGenusLe3)))).trans hEOneLeBound)
+    ((le_E_one_of_Le bM (Le.pow (Le.pairSub le_rfl) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hGenusLe3)))).trans hEOneLeBound)
     (fun a b h => ack_le_ack le_rfl (by omega)) (fun x => le_trans (by omega) (lt_ack_right 6 _).le)
     (vanishing_witness_ack_bound key lv par down baseSquaring2 hM hd)
   intro Γ hΓ V hV δ hc

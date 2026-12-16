@@ -119,7 +119,7 @@ theorem exists_theta_polynomial_relation2 {g M : ℕ} (hM : 0 < M) (hd : relatio
 
 theorem periodRatioHeight_bounds {R g D : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hD : D ≤ R) : Constants3.thetaLevelThreshold2 g D ≤ E 1 R ∧ Constants3.thetaNormConstantThreshold g D ≤ E 1 R := by
   unfold Constants3.thetaLevelThreshold2 Constants3.thetaNormConstantThreshold
-  refine ⟨cross_layer_cons_zero hR ?_, cross_layer_cons_zero hR ?_⟩
+  refine ⟨le_E_one_of_Le hR ?_, le_E_one_of_Le hR ?_⟩
   all_goals repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
 theorem uniformThetaBounds_proof (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (routingDepth : AnalyticUniformization.RealSpanLieClosure) (hEstimate13 : AnalyticUniformization.hBetaLe5) (conn : AnalyticUniformization.FrameChartExistence) (analytic_arc_lie_bound : AnalyticUniformization.analyticArcLieAlgebraBound)

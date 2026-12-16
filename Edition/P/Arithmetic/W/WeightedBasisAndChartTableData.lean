@@ -83,7 +83,7 @@ abbrev chartNumerator (c : s.σ.Γ) (t : s.σ.coefficientSpace) : R[X][Y] := Rec
 
 abbrev value2 (i : Fin s.β.r) : R := BranchSetup.branchValue b.branch i
 
-def ratio_const_of_sq_eq (q : IndexQuadruple (Fin s.β.r)) : R := (b.value2 q.1 - b.value2 q.2.1) * b.branch (.inverse q.2.2.1 q.2.2.2)
+def branchDiffRatio (q : IndexQuadruple (Fin s.β.r)) : R := (b.value2 q.1 - b.value2 q.2.1) * b.branch (.inverse q.2.2.1 q.2.2.2)
 
 def linePolynomial2 : s.LineIndex → R[X] := Sum.elim (fun _ => X) fun _ => BranchSetup.branchPolynomial b.branch
 
@@ -97,7 +97,7 @@ def coordPoly3 (η : s.LineIndex) : R[X] := C (b.inverseOffset η) * (b.linePoly
 
 def auxiliaryNumerator2 : s.LineIndex → R[X][Y]
   | .inl c => derivative (b.equation2 c) ^ s.σ.chartDegree2
-  | .inr v => C ((markedSetPolynomial b.ratio_const_of_sq_eq v).comp (b.coordPoly3 (.inr v)))
+  | .inr v => C ((markedSetPolynomial b.branchDiffRatio v).comp (b.coordPoly3 (.inr v)))
 
 def eventual_base_mem (sc : ExtendedBasisIndex s.σ.g → R) (η : s.LineIndex) : PlaneCoordinateData (ExtendedBasisIndex s.σ.g) R where
   G := b.equation2 (s.lineChart η)

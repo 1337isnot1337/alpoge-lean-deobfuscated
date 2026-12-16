@@ -52,7 +52,7 @@ theorem kernel_bound_explicit_poly (R : ℕ) (κ : Type) [Fintype κ] (h : Finty
 def complementDigitSum (g r R : ℕ) : Prop := Fintype.card (SymplecticIndex g) ≤ R ∧ Fintype.card (SymplecticIndex g × SymplecticIndex g) ≤ R ∧ Fintype.card (SymplecticIndex g × Fin r) ≤ R ∧
   Fintype.card (Fin r × Fin r) ≤ R ∧ Fintype.card (SymplecticIndex (g + r)) ≤ R ∧ Fintype.card (SymplecticIndex (g + r) × SymplecticIndex (g + r)) ≤ R
 theorem dimension_bounds_of_tower {R₀ R : ℕ} (hB : ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) (h : E 1 R₀ ≤ R) : complementDigitSum g r R := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> refine le_trans (GrowthBounds.cross_layer_cons_zero hB ?_) h <;>
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> refine le_trans (GrowthBounds.le_E_one_of_Le hB ?_) h <;>
     simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin] <;>
     repeat' first | exact Le.pairSub hg | exact Le.pairSub hr | apply Le.mul | apply Le.add
 

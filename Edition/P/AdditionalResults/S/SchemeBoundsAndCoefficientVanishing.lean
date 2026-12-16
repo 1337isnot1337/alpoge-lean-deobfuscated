@@ -77,10 +77,10 @@ theorem exists_ne_zero_taggedIndex_inv_height_pow (left_supplement_of_base : Uni
   rcases split_coordinate_weight k Ω R f'.fg τ κ t v O i hFirstHomog.tb hWitness with o | ⟨u, w, i₀, hd, hd₀, hWeight24, hTransW⟩
   · have hRightPair : RelativeDerivation Ω O := ⟨hOValid2.1, o⟩
     refine ((extended_coefficients_agree rel hSecondHomog f').2 O hRightPair _ _ _).2 ?_
-    have h : ∑ J, a J • ∏ i, ψ (J i) ∈ boundedSubmodule2 D ((n + 1 + 1) * m) 1 Ω o := sum_mem fun J _ => smul_mem _ _ (show FieldInequalityAt D O _ _ 1 by
+    have h : ∑ J, a J • ∏ i, ψ (J i) ∈ boundedSubmodule2 D ((n + 1 + 1) * m) 1 Ω o := sum_mem fun J _ => smul_mem _ _ (show HasLogJacobianValuationBound D O _ _ 1 by
       simpa using heightConductorBound_prod Finset.univ (m := fun _ => m) (γ := fun _ => 1) fun i _ => hψ (J i) O hRightPair)
     rw [mul_assoc, mul_comm (_ ^ m₁), ← map_pow, ← map_pow, ← map_mul]
-    exact (FieldInequalityAt.pow h m₁).smul (by rw [one_pow, mul_one]; exact (O.valuation_le_one_iff _).2 (o _))
+    exact (HasLogJacobianValuationBound.pow h m₁).smul (by rw [one_pow, mul_one]; exact (O.valuation_le_one_iff _).2 (o _))
   obtain ⟨firstSurvivor, hFirstSurvives⟩ := exists_homogeneousCoefficients left_supplement_of_base hFirstHomog.fg hd₀.1
   obtain ⟨secondSurvivor, hSecondSurvives⟩ := exists_homogeneousCoefficients left_supplement_of_base hSecondHomog.fg hTransW
   have hFirstNe := (logJacobian_eq_mul left_supplement_of_base hFirstHomog hFirstSurvives).1
@@ -143,7 +143,7 @@ theorem main_of_components7 (left_supplement_of_base : UniformBounds2.AnalyticFr
   refine (hundred_le_lam k R f'.fg _ _ D' f' _ _).2 f'.tb.isAlgebraic_field (M + e) (Nat.add_pos_right _ e0) _ (mul_ne_zero hM t0) fun O hOValid2 => ?_
   obtain ⟨β, mem, -, eβ⟩ := exists_mem_valuation_eq_height (Sum.elim (algebraMap Ω R ∘ t) y) O
   refine height_bound_inv_of_mul_valuation ?_ (height_pos _ _) eβ.ge
-  have h : ∀ a, O.valuation a ≤ ht (algebraMap Ω R ∘ b') O → ∀ f ∈ insert 1 (range y), FieldInequalityAt D' O (M + e) (G * θ * (a * f)) 1 := fun a p f q => by
+  have h : ∀ a, O.valuation a ≤ ht (algebraMap Ω R ∘ b') O → ∀ f ∈ insert 1 (range y), HasLogJacobianValuationBound D' O (M + e) (G * θ * (a * f)) 1 := fun a p f q => by
     rw [show G * θ * (a * f) = a * (G * (θ * f)) by ring]
     refine ((hG O hOValid2).mul (hθ f q O hOValid2)).smul ((mul_le_mul' p le_rfl).trans_eq ?_)
     rw [mul_left_comm, ← pow_succ', inv_mul_cancel₀ (pow_pos (height_pos _ _) _).ne']

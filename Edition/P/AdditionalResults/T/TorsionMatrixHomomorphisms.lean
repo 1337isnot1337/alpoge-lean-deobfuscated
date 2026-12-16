@@ -1,7 +1,7 @@
 /- Reading edition
-Shows how integer matrices act on torsion points through reduction modulo n, builds point
-maps from group morphisms, and combines base and supplementary inputs to derive the right
-combined supplement.
+Reduces integral matrices modulo n to describe the action on torsion. The
+correspondence between uniformized homomorphisms and matrices yields the
+torsion correspondence. The proof does not use its first hypothesis.
 -/
 
 import P.AdditionalResults.A.AnalyticFrameRealizationStatements
@@ -132,7 +132,7 @@ theorem kernel_killed_by_degree (h : IsUniformizedHom F F' φ a) {δ : ℕ} (i :
 end TorsionPoints2.P.TorsionMatrixMaps
 
 open TorsionPoints2.P.TorsionMatrixMaps CategoryTheory in
-theorem TorsionPoints2.P.right_combined_supplement_proof (_ : TorsionPoints2.ApproximationStatement) (lin : TorsionPoints2.UniformizedHomMatrixCorrespondence) : TorsionPoints2.TorsionHomDuality := by
+theorem TorsionPoints2.P.right_combined_supplement_proof (_ : TorsionPoints2.ProfiniteIntegerLaws) (lin : TorsionPoints2.UniformizedHomMatrixCorrespondence) : TorsionPoints2.TorsionHomDuality := by
   intro K _ A B e g g' Φ Φ' ⟨F, j, _, t⟩ ⟨F', j', _, t'⟩
   have := A.proper
   have := A.integral

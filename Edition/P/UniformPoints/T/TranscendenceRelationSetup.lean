@@ -36,7 +36,7 @@ theorem regular_iff_mem_in_width {n : ℕ} (D : Fin n → Derivation k L L) (j :
     rw [one_mul, ← map_pow] at l
     obtain ⟨a, e⟩ := (O.valuation_le_iff _ _).1 l
     exact ⟨a, fun i => ⟨u i, hu i⟩, e.symm⟩
-theorem restricts_of_homogeneous_coefficients (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.S.restrictTo := by
+theorem restricts_of_homogeneous_coefficients (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.S.SectionGrowthBoundsFromAffinePresentation := by
   intro va hAux k L _ _ _ _ _ n v z D gt tb hDiagOne ev
   have coordForm : UniformBounds2.hFLe3 z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun hDiagOne a) b).trans Matrix.one_apply⟩
   have sp : ∀ j, Submodule.span k {g | Regular2 D j g} = UniformBounds2.inWidth D j := fun j => by

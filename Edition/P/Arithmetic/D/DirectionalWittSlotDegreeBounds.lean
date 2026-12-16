@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittCoefficientToolkitLemmas
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 namespace DirectionalSlotDegreeBound
 
@@ -209,7 +209,7 @@ private theorem scale_slot_algebra_map (k : κ) (r : K) :
   simp [scale_slot_const, scale_inner_const,
     LaurentPolynomial.algebraMap_apply]
 
-private theorem scale_slot_affine_eval [CharP (NestedLaurentPolynomial R ι κ m) p] (Q : JetCoeffIndex K (m + 1) ι)
+private theorem scale_slot_affine_eval [CharP (NestedLaurentPolynomial R ι κ m) p] (Q : UniformCoordPolynomial K (m + 1) ι)
     (x : CoordinateFamily p ι R) (ν : Matrix ι κ (WittVector p R)) (a : ι → ℕ) (k : κ) :
     scaleSlot p m k (segmentPoint p m (CoordinateFamily.map C x) (translatedColumnMatrix p m a k ν) Q) =
       ev K _ (fun l => directionBase p m x ν k l + (a l : WittVector p _) * scaledOuterVariable p m R ι k)
@@ -263,7 +263,7 @@ private theorem direction_eval_algebra_map (x : CoordinateFamily p ι R) (ν : M
     (r : K) : directionEval p m K x ν k (algebraMap K _ r) = algebraMap K _ r := by
   simp [directionEval, MvPolynomial.algebraMap_eq]
 
-private theorem direction_eval_affine_eval [CharP (NestedLaurentPolynomial R ι κ m) p] (Q : JetCoeffIndex K (m + 1) ι)
+private theorem direction_eval_affine_eval [CharP (NestedLaurentPolynomial R ι κ m) p] (Q : UniformCoordPolynomial K (m + 1) ι)
     (x : CoordinateFamily p ι R) (ν : Matrix ι κ (WittVector p R)) (a : ι → ℕ) (k : κ) :
     directionEval p m K x ν k (segmentPoint p m (wittVariables p (fun _ : ι => m + 1) K)
         (Matrix.of fun l (_ : Unit) => (a l : WittVector p _)) Q) =

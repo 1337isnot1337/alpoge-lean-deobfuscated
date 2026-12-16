@@ -28,7 +28,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
     {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n)
     (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
-    (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
+    (hN : ParameterSet S b J t) (hB : LargeParameterBounds n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
     (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkPos24 : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
     (hρ : (ρ : ℝ) ≤ X ^ (b + 16)) (hD : d.D y ≤ J ^ (5 / 4 : ℝ)) (htSpec : ht s ≤ J ^ (3 / 2 : ℝ))
     (hLogSum5 : weightedLevelMass n S.κ (fun j => a (α, j)) - weightedLevelMass n S.κ (fun j => a (γ, j)) ≤ n * S.κ)

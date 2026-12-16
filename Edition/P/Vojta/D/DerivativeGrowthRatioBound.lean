@@ -92,10 +92,10 @@ theorem ratioConstraints : RatioConstraintReduction := by
       _ = 2 ^ (A * (importedProjectiveLevelBound a A L n + endpointCutWeight a 1) + n + 1) := by ring
       _ ≤ 2 ^ (A ^ (2 * n + 2) * L) := Nat.pow_le_pow_right two_pos hLApplied
   have hAuxBound := succ_le_growthIterate a A L m n (n - i)
-  refine ⟨by unfold ratio_const_of_sq_eq; omega, by unfold ratio_const_of_sq_eq; omega, ?_, ?_⟩
+  refine ⟨by unfold forwardMultiplicityBound; omega, by unfold forwardMultiplicityBound; omega, ?_, ?_⟩
   · have hr := growthIterate_add_two_le (m := m) hsize (n - i) (by omega)
     have key := four_mul_pow_le_pow_two_pow (M := m + 2) (by omega) hr (hsize i hi)
-    have hN : 4 * (ratio_const_of_sq_eq a A L m n i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) ≤
+    have hN : 4 * (forwardMultiplicityBound a A L m n i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) ≤
         (m + 2) ^ size (A ^ (2 * n + 2) * L) := by
       refine key.trans (Nat.pow_le_pow_right (by omega) ?_)
       unfold size
@@ -108,7 +108,7 @@ theorem ratioConstraints : RatioConstraintReduction := by
   · intro hiLt
     have hk : n - i = n - (i + 1) + 1 := by omega
     have hSubEq : n - (n - (i + 1)) = i + 1 := by omega
-    unfold ratio_const_of_sq_eq
+    unfold forwardMultiplicityBound
     rw [hk, backwardMultiplicityBound, hSubEq]
 
 end ArithmeticCore.V.AtlasAssembly.SubstMap

@@ -19,7 +19,7 @@ namespace SpecializationIntegrality2
 
 theorem holomorphic (o : ImportedAssumptions) {k L σ : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype σ] [DecidableEq σ]
     (B : Subalgebra k L) [IsFractionRing B L] (fg : B.FG) (D : σ → Derivation k L L) (m : ℕ) (g : L)
-    (hD : ∀ i, ∀ x ∈ B, D i x ∈ B) (hg : ∀ O, RelativeDerivation k O → (∀ x ∈ B, x ∈ O) → FieldInequalityAt D O m g 1) : IsIntegral B g := by
+    (hD : ∀ i, ∀ x ∈ B, D i x ∈ B) (hg : ∀ O, RelativeDerivation k O → (∀ x ∈ B, x ∈ O) → HasLogJacobianValuationBound D O m g 1) : IsIntegral B g := by
   refine ProjectiveVarieties2.DerivationIntegrality3.holomorphic B fg (o.patchAux k L B fg) g fun _ _ _ => o.mem_range_of_mem_all_dvr (integralClosure B L) L g fun O hOLe h => ?_
   obtain ⟨u, h1, h2⟩ := hg O ⟨hOLe, (ProjectiveVarieties2.DerivationIntegrality3.derivation_mem_valuationSubring B 0 (fun _ _ => isIntegral_zero) O h).1⟩ fun x hx =>
     (h x).2 ⟨⟨x, isIntegral_algebraMap (R := B) (x := ⟨x, hx⟩)⟩, 1, by simp, by simp⟩

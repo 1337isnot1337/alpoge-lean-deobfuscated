@@ -13,7 +13,7 @@ open scoped LaurentSeries
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.AuxiliaryEstimates6
 open Genus2 (IsMonicPole)
-open LaurentBasics (residualTerm HasGapCount IsPlaneModel2 periodPoints2 shift)
+open LaurentBasics (residualTerm HasGapCount IsPlaneModel2 algHomFiber shift)
 
 private lemma isRoot_eval_of_relation {A : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : A} {u : WeightedPlaneAndMonicCoefficients k d}
     (h : residualTerm u.1 φ f = 0) (x : A →ₐ[ℂ] ℂ) : (u.F (x φ)).IsRoot (x f) := by
@@ -23,12 +23,12 @@ private lemma isRoot_eval_of_relation {A : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ
 
 private lemma separable_of_fiber_injective {A : Subalgebra ℂ ℂ⸨X⸩} {γ k d : ℕ} {φ f : A} {u : WeightedPlaneAndMonicCoefficients k d} {T : ℂ}
     (additionLawsExistIff : LaurentBasics.PlaneEquationFacts) (hA : HasGapCount A γ) (hk : 0 < k) (hu : IsPlaneModel2 φ f u)
-    (hcard : k ≤ (periodPoints2 φ T).ncard) (hinj : InjOn (fun x => x f) (periodPoints2 φ T)) : (u.F T).Separable := by
+    (hcard : k ≤ (algHomFiber φ T).ncard) (hinj : InjOn (fun x => x f) (algHomFiber φ T)) : (u.F T).Separable := by
   classical
   obtain ⟨-, -, hfin, hF⟩ := additionLawsExistIff A γ k φ f hA hk hu.1 hu.2.1
   obtain ⟨hMonic, hHomogRel, -⟩ := (hF d u hu.2.2.1).2 T
   have hFNeZero : u.F T ≠ 0 := hMonic.ne_zero
-  have hs : ((hfin T).toFinset.image fun x => x f).card = (periodPoints2 φ T).ncard := by
+  have hs : ((hfin T).toFinset.image fun x => x f).card = (algHomFiber φ T).ncard := by
     rw [Finset.card_image_of_injOn (by rw [Set.Finite.coe_toFinset]; exact hinj),
       Set.ncard_eq_toFinset_card _ (hfin T)]
   have hsub : ((hfin T).toFinset.image fun x => x f) ⊆ (u.F T).roots.toFinset := by

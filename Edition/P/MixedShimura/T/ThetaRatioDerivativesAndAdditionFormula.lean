@@ -57,7 +57,7 @@ abbrev thetaAtIndex (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) :
 def totalCost (M : ℕ) (τ : CoordinateFamily g) (c₁ : LayeredIndex g M) (z v : Fin g → ℂ) (c : LayeredIndex g M) : ℂ :=
   deriv (fun s : ℂ => thetaAtIndex M τ c (z + s • v) / thetaAtIndex M τ c₁ (z + s • v)) 0
 def auxValues (M : ℕ) (τ : CoordinateFamily g) (c₀ : LayeredIndex g M) (p q : LayeredIndex g M → ℂ) : Option (Fin 4 × LayeredIndex g M) → ℂ :=
-  fun o => o.elim (ex (1 / (8 * M ^ 2))) fun i => ![ratio_const_of_sq_eq M c₀ τ, fun c => (ratio_const_of_sq_eq M c₀ τ c)⁻¹, p, q] i.1 i.2
+  fun o => o.elim (ex (1 / (8 * M ^ 2))) fun i => ![valueRatio M c₀ τ, fun c => (valueRatio M c₀ τ c)⁻¹, p, q] i.1 i.2
 section
 variable {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) {c₁ : LayeredIndex g M} {z : Fin g → ℂ} (v : Fin g → ℂ)
 include h
@@ -110,18 +110,18 @@ theorem bounded_pairing_numerators_of_inputs (h4 : 4 ∣ M) (h : 0 < M) (Z : Set
   replace z0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := z0
   have dvd_of_hat_eq_zero : bound_of_combined_polynomial_families M τ (q c) ≠ 0 := fun x => cartanForm_map_one c (e.le x)
   have hDetNe22 := (levelTheta_zero_eq_nullValue τ c₀).trans_ne z0
-  have := deriv_relation_at_zero (κ := ratio_const_of_sq_eq M c₀ τ (q c)) (κ' := 1) (hasDerivAt_ratio_zero hτ v hOneLeZ2 c) (hasDerivAt_quadratic_sum _ (p c · 2) (p c · 3) (hasDerivAt_ratio_zero hτ v hDetNe22))
+  have := deriv_relation_at_zero (κ := valueRatio M c₀ τ (q c)) (κ' := 1) (hasDerivAt_ratio_zero hτ v hOneLeZ2 c) (hasDerivAt_quadratic_sum _ (p c · 2) (p c · 3) (hasDerivAt_ratio_zero hτ v hDetNe22))
     (hasDerivAt_quadratic_sum _ (p' · 2) (p' · 3) (hasDerivAt_ratio_zero hτ v hDetNe22)) (by
       filter_upwards [eventually_ne_zero_along_line hτ v hOneLeZ2, eventually_ne_zero_along_line hτ v hDetNe22] with s a b
-      rw [H c τ hτ z _ (thetaAtIndex M τ c₁ z), H' τ hτ z _ (thetaAtIndex M τ c₁ z), zero_add, ratio_const_of_sq_eq]
+      rw [H c τ hτ z _ (thetaAtIndex M τ c₁ z), H' τ hτ z _ (thetaAtIndex M τ c₁ z), zero_add, valueRatio]
       rw [zero_add] at b
       field_simp)
   rw [H' τ hτ] at this
   simp only [zero_smul, add_zero, sub_zero, levelTheta_zero_eq_nullValue] at this
   simp only [L, map_mul, map_sub, map_ratioScalar, map_pow, MvPolynomial.aeval_X, MvPolynomial.aeval_C, mul_assoc, sub_mul,
     ← Finset.mul_sum, Finset.sum_sub_distrib, map_inv₀, map_ofNat]
-  refine Eq.trans ?_ (congrArg (fun t => ((2 : ℂ) ^ g)⁻¹ * ((ratio_const_of_sq_eq M c₀ τ (q c))⁻¹ * t - _)) (this.trans (one_mul _)))
-  rw [inv_mul_cancel_left₀ (show ratio_const_of_sq_eq M c₀ τ (q c) ≠ 0 from div_ne_zero dvd_of_hat_eq_zero z0)]
+  refine Eq.trans ?_ (congrArg (fun t => ((2 : ℂ) ^ g)⁻¹ * ((valueRatio M c₀ τ (q c))⁻¹ * t - _)) (this.trans (one_mul _)))
+  rw [inv_mul_cancel_left₀ (show valueRatio M c₀ τ (q c) ≠ 0 from div_ne_zero dvd_of_hat_eq_zero z0)]
   erw [add_sub_cancel_right]
   field_simp
 

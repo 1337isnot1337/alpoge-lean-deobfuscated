@@ -18,7 +18,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate.PerturbedTowerFiltration
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section Tower
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B) (κ : FrameExponentData Φ B s)

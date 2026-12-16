@@ -144,11 +144,11 @@ theorem jacobian_scale_first_coordinate {X : M} {u : σ → M} {D : Option σ �
     · rw [Matrix.updateCol_ne (by simp), Matrix.one_apply]
       exact h.dual a (some j)
 theorem lift_of_homogeneous_coefficients [CharZero k] (hAdaptedBasis7 : adaptedBasisProperties) {u : σ → L} {E : σ → Derivation k L L} (h : hFLe3 (k := k) u E) {O : ValuationSubring L} {i : σ} (d : IsValuationAdaptedBasis k O u i)
-    (p : Uniform2 O (u i)) {μ a : ℕ} (z : μ = 0) {G : Set L} (hG : ∀ g ∈ G, RelativeDerivation k O → ¬ (∀ a, FieldInequalityAt E O 1 a 1) → FieldInequalityAt E O a (g * u i ^ (a - a ⌈/⌉ μ)) 1)
+    (p : Uniform2 O (u i)) {μ a : ℕ} (z : μ = 0) {G : Set L} (hG : ∀ g ∈ G, RelativeDerivation k O → ¬ (∀ a, HasLogJacobianValuationBound E O 1 a 1) → HasLogJacobianValuationBound E O a (g * u i ^ (a - a ⌈/⌉ μ)) 1)
     {g : L} (m : g ∈ span k G) : u i ^ a * g ∈ O := by
   obtain ⟨r, -, -, -, s, -⟩ := hAdaptedBasis7 k L h.fg σ O u i d
   have o := (Valuation.pos_iff O.valuation).2 p.1
-  have t : ∀ a g, FieldInequalityAt E O a g 1 → O.valuation g ≤ 1 := fun a g ⟨v, b, c⟩ => by
+  have t : ∀ a g, HasLogJacobianValuationBound E O a g 1 → O.valuation g ≤ 1 := fun a g ⟨v, b, c⟩ => by
     have := p.2.2 _ ((s E h v).2 b)
     rw [map_mul, mul_le_iff_le_one_left o] at this
     exact c.trans (by rw [one_mul]; exact pow_le_one' this a)
@@ -240,7 +240,7 @@ theorem rational_extension_lift_of_kernel_bounds (left_supplement_of_base : Anal
       let w' := Sum.elim (algebraMap k S' ∘ s) (Sum.elim Empty.elim (algebraMap S' S' ∘ (Option.elim · X' (algebraMap S S' ∘ w))))
       hFLe3 (k := k) (Option.elim · (algebraMap L M (u i) * X) (algebraMap L M ∘ u)) D ∧ hFLe3 (k := k) (Option.elim · X' (algebraMap S S' ∘ w)) D' ∧
       hFLe3 (k := k₀) u' E' ∧ hFLe3 (k := k₀) w' Δ' ∧ IsValuationAdaptedBasis k₀ O' u' (.inr (some i)) ∧ u' (.inr (some i)) = algebraMap L M (u i) ∧ (∀ j, rel φ' (u' j.1) (w' (ε' j))) ∧
-      ∀ U Θ, RelativeDerivation k U → (∀ g, FieldInequalityAt D U 1 g 1 → U.valuation g ≤ U.valuation Θ) → RelativeDerivation k₀ U ∧ ∀ g, FieldInequalityAt E' U 1 g 1 → U.valuation g ≤ U.valuation (algebraMap L M (u i) * Θ) := by
+      ∀ U Θ, RelativeDerivation k U → (∀ g, HasLogJacobianValuationBound D U 1 g 1 → U.valuation g ≤ U.valuation Θ) → RelativeDerivation k₀ U ∧ ∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (algebraMap L M (u i) * Θ) := by
   have q := scalar_substitution t a ((map_ne_zero _).1 p.1)
   have c1 := cone2 t a f.tb
   have c2 := cone2 q.1 q.2 f.tb

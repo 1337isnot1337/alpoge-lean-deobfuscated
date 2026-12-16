@@ -283,7 +283,7 @@ theorem effective_etale_lifting_of_growth (hDomainAuto : Siegel2.F.domainAutomor
   · have := RingHom.ker_isPrime x
     obtain ⟨U, _, _, ι, G, -, -, q, un, -, hQCond, i, hICond, hISpec, -⟩ := c hPos13 d hp u (RingHom.ker x)
       ((map_natCast x p).trans (CharP.cast_eq_zero k p))
-    obtain ⟨y, rfl, -⟩ := extendLie.R.periodPoints2 hQCond x hICond hISpec
+    obtain ⟨y, rfl, -⟩ := extendLie.R.exists_lift_with_ker_of_etale hQCond x hICond hISpec
     have l : A 91 R < p := lt_of_not_ge fun o => u ((hp.dvd_factorial.2 o).trans d)
     exact exists_frobenius_fixed_etale_lift hy hp he hx (invariantFrame_map i y) ⟨map_ofNat y 2 ▸ un.1.map y, map_det_killing_matrix s.L y ▸ un.2.map y⟩
       (nz g sh.sz.1 sh.sz.2.2.2.2 s1 (((hcLe3 g).up (i := 4) (j := 91)).trans_lt l) k)

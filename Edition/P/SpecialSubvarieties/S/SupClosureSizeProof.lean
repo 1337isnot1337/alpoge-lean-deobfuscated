@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Q.SupClosureSizeProof
 open Matrix PureShimura2 MixedShimura3
-open GrowthBounds (cross_layer_cons_zero E)
+open GrowthBounds (le_E_one_of_Le E)
 open PureShimuraBounds2.B (heightAtMost_mono heightAtMost_mul heightAtMost_sum)
 open IsProductDecomp.poly7 (exists_int_factorial_mul heightAtMost_of_flagWeights)
 open SpecialSubvarietyBounds (exists_scaled_trace_projection)
@@ -52,7 +52,7 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
   have hGLeR : g ≤ R := le_self_add.trans s.2.1
   have cd : Fintype.card (Siegel2.SymplecticIndex g × Siegel2.SymplecticIndex g) ≤ E 1 R := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact cross_layer_cons_zero hContainsSL3 (.mul (.add (.pairSub hGLeR) (.pairSub hGLeR)) (.add (.pairSub hGLeR) (.pairSub hGLeR)))
+    exact le_E_one_of_Le hContainsSL3 (.mul (.add (.pairSub hGLeR) (.pairSub hGLeR)) (.add (.pairSub hGLeR) (.pairSub hGLeR)))
   obtain ⟨G, hG, ht⟩ := li _ _ _ (of fun p i => B.ρ (Pi.single i 1) p.1 p.2) (hContainsSL3.E 1) cd
     ((Fintype.card_fin _).trans_le (GrowthBounds.le_E_of_le 1 s.2.2.1.2.1.2.1.1)) fun p j => heightAtMost_mono (heightAtMost_of_flagWeights algebraic_height_properties (s.2.2.1.2.2.2 j p.1 p.2)) (GrowthBounds.le_E 1 R)
   generalize hP : (of fun (p : Siegel2.SymplecticIndex g × Siegel2.SymplecticIndex g) i => B.ρ (Pi.single i 1) p.1 p.2) = P at hG

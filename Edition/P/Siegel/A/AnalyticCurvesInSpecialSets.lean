@@ -201,7 +201,7 @@ theorem Siegel2.AnalyticInputs2.algebraic_size_bounds2 : Siegel2.GramDeterminant
   have hprime := ((hK2 _ _ _ _ _ hHeightDef).2 c₀).1 W hWCond ⟨_, hpW, hc₀⟩
   have hCastAtW := hCastAtPoint W c₀ hWCond ⟨_, hpW, hc₀⟩
   set a := Siegel2.F.dim (Siegel2.siegelProof g) (Siegel2.F.coordForm (Siegel2.bound_of_combined_polynomial_families M)) W with ha
-  have hAlongDim : Siegel2.HasTranscendenceDegreeAtMost a fun t => Siegel2.ratio_const_of_sq_eq M c₀ (τ₁ t) := by
+  have hAlongDim : Siegel2.HasTranscendenceDegreeAtMost a fun t => Siegel2.valueRatio M c₀ (τ₁ t) := by
     intro j
     have hnot : ¬ Siegel2.F.indepModIdeal (Siegel2.F.hSegment (Siegel2.bound_of_combined_polynomial_families M) c₀ W) j := by
       intro hind
@@ -214,7 +214,7 @@ theorem Siegel2.AnalyticInputs2.algebraic_size_bounds2 : Siegel2.GramDeterminant
         Siegel2.F.embed2 (Siegel2.bound_of_combined_polynomial_families M) c₀ '' {x ∈ W | Siegel2.bound_of_combined_polynomial_families M x c₀ ≠ 0} :=
       ⟨τ₁ t, ⟨hYW ⟨t, ht, rfl⟩, hNonzeroOnUnitBall t ht⟩, rfl⟩
     have := (MvPolynomial.mem_vanishingIdeal_iff.1 hRCond) _ hx
-    simpa [MvPolynomial.aeval_rename, Siegel2.F.embed2, Siegel2.ratio_const_of_sq_eq, Function.comp_def] using this
+    simpa [MvPolynomial.aeval_rename, Siegel2.F.embed2, Siegel2.valueRatio, Function.comp_def] using this
   have hIdealBound := hIdealEstimate _ a hTauOneAux hAlongDim
   obtain ⟨admissibleLevel, hadm₂, hLevelCond, -, hAdmissibleAux2⟩ := (hLBound g (τ 0)).2.2.1 𝔩 hIdealProp
   have hAdmissibleBound := ((hLBound g (τ 0)).2.1 𝔥 hadm).2.2.2.2.2 hRadiusLt3.le

@@ -133,6 +133,6 @@ theorem exists_matrix_of_hom (F : PeriodLatticeRealization.UniformizationData A 
 end TorsionPoints2.P.UniformizationHoms
 
 theorem TorsionPoints2.P.uniformized_hom_matrix_correspondence : TorsionPoints2.UniformizedHomMatrixCorrespondence := by
-  unfold TorsionPoints2.UniformizedHomMatrixCorrespondence TorsionPoints2.CoordIndex
+  unfold TorsionPoints2.UniformizedHomMatrixCorrespondence TorsionPoints2.ForAllAbelianVarietyPairs
   intro K _ A B e g g' F F'
   exact ⟨fun a h => UniformizationHoms.exists_hom_of_commuting_matrix F F' h, fun φ h => UniformizationHoms.exists_matrix_of_hom F F' h⟩

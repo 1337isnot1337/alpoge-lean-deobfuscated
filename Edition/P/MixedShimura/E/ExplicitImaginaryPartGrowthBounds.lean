@@ -255,7 +255,7 @@ theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDete
     obtain ⟨-, -, ⟨γ, a3⟩, hMulLeftLe⟩ := arithmetic_action_domain_and_fiber routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec a1 t1
     obtain ⟨hCompLeft, hCompRight⟩ := (hComp11 g γ (tau2 T₀)).2 M c 𝒯 k hRelation3.base hRelation3.grading_rep.1 ⟨t1.2, ‹_›,
       (h.2.2.2.2.1 ▸ (hs I.ζ).1 : Special2.seq2 M ∈ k), fun c c' => by
-      rw [ratio_const_of_sq_eq, nu, nu, mul_div_mul_left _ _ n0]
+      rw [valueRatio, nu, nu, mul_div_mul_left _ _ n0]
       exact div_mem (hs _).2.1 (hs _).2.1⟩
     have b1 := H1 _ k η (a3 ▸ a2.2.1) hCompLeft (hCompRight η ⟨by linarith, _, inv_ne_zero n0, fun c => by
       rw [nu, inv_mul_cancel_left₀ n0]; exact (hs _).2⟩)

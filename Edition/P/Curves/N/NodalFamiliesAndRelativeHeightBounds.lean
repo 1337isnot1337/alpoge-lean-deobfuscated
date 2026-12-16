@@ -194,20 +194,20 @@ structure SmoothChartsGiveLogCharts extends Φ.GaussianRayAgreement where
 def SmoothChartsGiveLogCharts.regularFunctionSpan {Φ : NodalFamily2} (P : Φ.SmoothChartsGiveLogCharts) : Set Φ.K :=
   P.ι '' (Set.range P.u ∪ Set.range (Function.uncurry P.γ) ∪ Set.image2 P.h P.g Set.univ)
 
-structure RelativeHeightBounds (E : Type) [Field E] : Type 1 where
+structure SmoothFiber (E : Type) [Field E] : Type 1 where
   C : SmoothCurveData E
   t : Spec (.of E) ⟶ Φ.T
   i : C.X ⟶ Φ.X
   isPullback : IsPullback i C.hom Φ.π t
 
-variable {Φ} {E : Type} [Field E] (φ : Φ.RelativeHeightBounds E)
+variable {Φ} {E : Type} [Field E] (φ : Φ.SmoothFiber E)
 
-abbrev RelativeHeightBounds.q : Spec (.of φ.C.field) ⟶ Φ.X := genericFieldPoint φ.C.X ≫ φ.i
+abbrev SmoothFiber.q : Spec (.of φ.C.field) ⟶ Φ.X := genericFieldPoint φ.C.X ≫ φ.i
 
-def RelativeHeightBounds.IsCompatible8 (P : Φ.AffineChartData) (t : P.A →+* E) (ρ : P.B →+* φ.C.field) : Prop :=
+def SmoothFiber.IsCompatible8 (P : Φ.AffineChartData) (t : P.A →+* E) (ρ : P.B →+* φ.C.field) : Prop :=
   pointImage φ.q ∈ P.U ∧ (∀ g, HasSectionValueAt φ.t (V := P.V) g (t g)) ∧ ∀ a, HasValueAt φ.q (P.ι a) (ρ a)
 
-def RelativeHeightBounds.IsDualisingForm (ϑ : Ω[φ.C.field⁄E]) : Prop := ϑ ≠ 0 ∧ ∀ f e f' e', Φ.WittWeightAtLeast (Φ.c (pointImage φ.q)) f e → HasValueAt φ.q f f' →
+def SmoothFiber.IsDualisingForm (ϑ : Ω[φ.C.field⁄E]) : Prop := ϑ ≠ 0 ∧ ∀ f e f' e', Φ.WittWeightAtLeast (Φ.c (pointImage φ.q)) f e → HasValueAt φ.q f f' →
   HasValueAt φ.q e e' → D E φ.C.field f' = e' • ϑ
 
 end NodalFamily2
@@ -223,8 +223,8 @@ def SmoothLocusProperties : Prop := ∀ Φ : NodalFamily2, IsOpen {z | Φ.IsSmoo
 
 def FiniteChartCover : Prop := ∀ Φ : NodalFamily2, ∃ (n : ℕ) (P : Fin n → Φ.SmoothChartsGiveLogCharts), ⨆ j, (P j).U = ⊤
 
-def ForAllSmoothFibers (P : ∀ {Φ : NodalFamily2} {E : Type} [Field E] [CharZero E], Φ.RelativeHeightBounds E → Prop) : Prop :=
-  ∀ (Φ : NodalFamily2) (E : Type) [Field E] [CharZero E] (φ : Φ.RelativeHeightBounds E), P φ
+def ForAllSmoothFibers (P : ∀ {Φ : NodalFamily2} {E : Type} [Field E] [CharZero E], Φ.ComponentValuation E → Prop) : Prop :=
+  ∀ (Φ : NodalFamily2) (E : Type) [Field E] [CharZero E] (φ : Φ.ComponentValuation E), P φ
 
 def AffineFiberEvaluationProperties : Prop := ForAllSmoothFibers fun {Φ E} _ _ φ => ∀ P : Φ.AffineChartData, (pointImage φ.q ∈ P.U → ∃ t ρ, φ.IsCompatible8 P t ρ) ∧
   ∀ t ρ, φ.IsCompatible8 P t ρ → IsGeneratingFiberMap t ρ ∧ IsAffineOpen (φ.i ⁻¹ᵁ P.U) ∧
@@ -240,7 +240,7 @@ def LocalDifferentialGeneration : Prop := ForAllSmoothFibers fun {Φ E} _ _ φ =
   HasValueAt φ.q (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) κ ∧ (∀ f ∈ localRing2 z, ∃ e ∈ localRing2 z, D E φ.C.field f = (e * κ) • ϑ) ∧
     ∃ f ∈ localRing2 z, ∃ e, IsUnitAt2 z e ∧ D E φ.C.field f = (e * κ) • ϑ
 
-def FiberSectionSpecialization : Prop := ∀ (Φ : NodalFamily2) (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (x : φ.C.RationalPoint2),
+def FiberSectionSpecialization : Prop := ∀ (Φ : NodalFamily2) (E : Type) [Field E] [NumberField E] (φ : Φ.ComponentValuation E) (x : φ.C.RationalPoint2),
   ∃ (τ κ : φ.C.field) (l : E), IsParameter2 x τ ∧ l ≠ 0 ∧ φ.IsDualisingForm (κ • D E _ τ) ∧ ∀ T (m : ℕ) (η : Φ.K) η' α,
     (∀ z ∉ T, η / Φ.c (φ.i z) ^ m ∈ localRing2 (φ.i z)) → HasValueAt φ.q (η / Φ.c (pointImage φ.q) ^ m) η' →
     HasValueAt (x.1 ≫ φ.i) (η / Φ.c (pointImage (x.1 ≫ φ.i)) ^ m) α → α ≠ 0 → PluriformTangentCondition x T m τ (η' * κ ^ m) (α * l ^ m)
@@ -249,7 +249,7 @@ def SmoothRestrictionOfSmoothFibers : Prop := ∀ (Φ : NodalFamily2) (V : Φ.T.
   SmoothOfRelativeDimension 1 (Φ.π ∣_ V)
 
 def SmoothFiberExistence : Prop := ∀ (Φ : NodalFamily2) (E : Type) [Field E] (t : Spec (.of E) ⟶ Φ.T), Φ.HasSmoothFiberAt (pointImage t) →
-  ∃ φ : Φ.RelativeHeightBounds E, φ.t = t
+  ∃ φ : Φ.ComponentValuation E, φ.t = t
 
 def FiberFunctionFieldUniqueness : Prop := ForAllSmoothFibers fun {Φ E} _ _ φ => ∀ (P : Φ.AffineChartData) (L : Type) [Field L] [Algebra E L]
   (t : P.A →+* E) (ρ : P.B →+* L), (∀ g, HasSectionValueAt φ.t (V := P.V) g (t g)) → IsGeneratingFiberMap t ρ →
@@ -279,7 +279,7 @@ def PresentationImageScaling : Prop := ForAllCompatiblePresentations fun {X} _ _
     HasValueAt p (η / c (pointImage p) ^ m) α → l * a i ^ m = G' * b j ^ m * α ^ k
 
 def UniformChartScaleBounds : Prop := ∀ (Φ : NodalFamily2) (P : Φ.SmoothChartsGiveLogCharts) (n m : ℕ) (N : ℕ+), FiniteModuli2 Φ.π → ∃ (M c : ℕ) (N' : ℕ+),
-  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (τ κ : φ.C.field) (z : Fin 2 → φ.C.field)
+  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.ComponentValuation E) (τ κ : φ.C.field) (z : Fin 2 → φ.C.field)
     (G : MvPolynomial (Fin 2) E), φ.IsDualisingForm (κ • D E _ τ) → IsBoundedPlanePresentation n z G → ∃ Z : Finset (φ.C.field × φ.C.field × E),
       Z.card ≤ M ∧ (∀ z ∈ Z, IsGapSet τ M (c * (coefficientHeightSum3 G + finrank ℚ E)) z) ∧ ∀ (β : ℕ+ → Set φ.C.field)
         (η : Φ.K) η',
@@ -288,7 +288,7 @@ def UniformChartScaleBounds : Prop := ∀ (Φ : NodalFamily2) (P : Φ.SmoothChar
 
 def UniformSectionDataOfFiniteModuli : Prop := ∀ (Φ : NodalFamily2) (ν ν' : ℕ) (s : Fin ν → Φ.K) (r : Fin ν' → Φ.K) (k n : ℕ),
   IsRelativelySemiample Φ.π Φ.c → FiniteModuli2 Φ.π → IsPresentation2 Φ.c s r k → ∃ m > 0, ∃ (M c : ℕ) (N : ℕ+),
-  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (x : φ.C.RationalPoint2) (z : Fin 2 → φ.C.field)
+  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.ComponentValuation E) (x : φ.C.RationalPoint2) (z : Fin 2 → φ.C.field)
     (G : MvPolynomial (Fin 2) E) a b, IsBoundedPlanePresentation n z G → IsImage2 (x.1 ≫ φ.i) s a → IsImage2 (x.1 ≫ φ.i) r b →
       HasBoundedSectionData x a b m k M N (c * (coefficientHeightSum3 G + finrank ℚ E))
 

@@ -85,18 +85,18 @@ theorem theta_bound_of_descent (dq : galoisClosedDescent) (t0 : ten_pow_eight_le
   have e : ∀ x f, aeval (fun o : Option (LayeredIndex g M) => o.elim ζ x) f = eval x (φ f) := fun x =>
     RingHom.congr_fun (MvPolynomial.ringHom_ext' (f := (aeval fun o : Option (LayeredIndex g M) => o.elim ζ x : _ →ₐ[ℤ] ℂ).toRingHom)
       (g := (eval x).comp φ) (RingHom.ext_int _ _) fun o => by cases o <;> simp [φ])
-  obtain ⟨𝓔, hE⟩ := IsNoetherian.noetherian (⨅ τ ∈ {τ ∈ siegelProof g | bound_of_combined_polynomial_families M τ c₀ ≠ 0}, RingHom.ker ((eval (ratio_const_of_sq_eq M c₀ τ)).comp φ))
-  replace hE : ∀ f, f ∈ Ideal.span (𝓔 : Set _) ↔ ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eval (ratio_const_of_sq_eq M c₀ τ) (φ f) = 0 := fun f => by
+  obtain ⟨𝓔, hE⟩ := IsNoetherian.noetherian (⨅ τ ∈ {τ ∈ siegelProof g | bound_of_combined_polynomial_families M τ c₀ ≠ 0}, RingHom.ker ((eval (valueRatio M c₀ τ)).comp φ))
+  replace hE : ∀ f, f ∈ Ideal.span (𝓔 : Set _) ↔ ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eval (valueRatio M c₀ τ) (φ f) = 0 := fun f => by
     rw [Ideal.span, hE]; simp
   simp only [e]
   refine ⟨𝓔, fun τ a b f c => (hE f).1 (Ideal.subset_span c) τ a b, fun x hx ⟨T, t1, t2⟩ => ?_⟩
-  replace hx : ∀ F ∈ φ.range, (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eval (ratio_const_of_sq_eq M c₀ τ) F = 0) → eval x F = 0 := by
+  replace hx : ∀ F ∈ φ.range, (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eval (valueRatio M c₀ τ) F = 0) → eval x F = 0 := by
     rintro _ ⟨f, rfl⟩ a
     exact (Ideal.span_le (I := RingHom.ker ((eval x).comp φ))).2 hx ((hE f).2 a)
   have hXMemRange : ∀ c, X c ∈ φ.range := fun c => ⟨X (some c), by simp [φ]⟩
   have xC : ∀ a ∈ Subring.closure {ζ}, C a ∈ φ.range := (Subring.closure_le (t := φ.range.comap C)).2
     (Set.singleton_subset_iff.2 ⟨X none, by simp [φ]⟩)
-  have one : x c₀ - 1 = 0 := by simpa using hx _ (sub_mem (hXMemRange c₀) (one_mem _)) fun τ _ b => by simp [ratio_const_of_sq_eq, b]
+  have one : x c₀ - 1 = 0 := by simpa using hx _ (sub_mem (hXMemRange c₀) (one_mem _)) fun τ _ b => by simp [valueRatio, b]
   obtain ⟨τ, a, s, -, rfl⟩ := B.image x ⟨T, (hT T).2 t1, Finset.prod_ne_zero_iff.2 t2⟩ fun k P h z => by
     refine (Submodule.span_le (p := (RingHom.ker (eval x)).restrictScalars ℂ)).2 ?_
       (dq _ _ (siegelProof g) (bound_of_combined_polynomial_families M) (Subfield.closure {ζ}) (Cardinal.mk_le_aleph0_iff.1
@@ -119,13 +119,13 @@ theorem theta_bound_of_descent (dq : galoisClosedDescent) (t0 : ten_pow_eight_le
       ⟨1, one_ne_zero, one_mem _, by rw [mul_zero]; exact zero_mem _⟩ fun m _ => mono m
     rw [← Q.as_sum] at b1
     have := hx _ b1 fun τ a _ => by
-      rw [map_mul, show ratio_const_of_sq_eq M c₀ τ = (bound_of_combined_polynomial_families M τ c₀)⁻¹ • bound_of_combined_polynomial_families M τ from funext fun _ => div_eq_inv_mul _ _, eval_smul_of_isHomogeneous2 cartanForm_map_one,
+      rw [map_mul, show valueRatio M c₀ τ = (bound_of_combined_polynomial_families M τ c₀)⁻¹ • bound_of_combined_polynomial_families M τ from funext fun _ => div_eq_inv_mul _ _, eval_smul_of_isHomogeneous2 cartanForm_map_one,
         theta_structure_properties τ a, mul_zero, mul_zero]
     rw [map_mul, MvPolynomial.eval_C] at this
     exact (mul_eq_zero.1 this).resolve_left exists_injective_family_of_distinct_fibers
   replace one : s * bound_of_combined_polynomial_families M τ c₀ = 1 := sub_eq_zero.1 one
   exact ⟨τ, a, right_ne_zero_of_mul_eq_one one, funext fun c => by
-    rw [ratio_const_of_sq_eq, div_eq_inv_mul, ← eq_inv_of_mul_eq_one_left one]; rfl⟩
+    rw [valueRatio, div_eq_inv_mul, ← eq_inv_of_mul_eq_one_left one]; rfl⟩
 
 theorem exists_shift_of_congruent_one {N : ℕ} {A : MatrixFamily g ℤ} (h : CongruentMod N A 1) (a : AuxVar2 g) : ∃ n, A *ᵥ a = a + (N : ℤ) • n := by
   choose B hB using h
@@ -162,10 +162,10 @@ theorem local_charts_cover_places (routing_lower_bound : GramDeterminantBounds) 
       thetaValue_shift_by_level _ _ _ M0, ← thetaNull_eq_rational, toFamily2, smul_dotProduct, smul_eq_mul, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ hMNeZero,
       ex_intCast, one_mul]
   have hThetaNeZero2 : bound_of_combined_polynomial_families M τ₁ c₀ ≠ 0 := right_ne_zero_of_mul (n1 c₀ ▸ (map_ne_zero σ).2 h0)
-  have hThetaNeZero : bound_of_combined_polynomial_families M τ' c₀ ≠ 0 := fun z => by simpa [ratio_const_of_sq_eq, h0, z] using hr c₀
+  have hThetaNeZero : bound_of_combined_polynomial_families M τ' c₀ ≠ 0 := fun z => by simpa [valueRatio, h0, z] using hr c₀
   obtain ⟨γ, hγ, rfl⟩ := B.sep τ₁ mk.tgt τ' hτ' ⟨_, div_ne_zero hThetaNeZero hThetaNeZero2, funext fun c => by
     have := hr c
-    rw [ratio_const_of_sq_eq, ratio_const_of_sq_eq, map_div₀, n1, n1, mul_div_mul_left _ _ hKappaNe4] at this
+    rw [valueRatio, valueRatio, map_div₀, n1, n1, mul_div_mul_left _ _ hKappaNe4] at this
     rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, this, div_mul_cancel₀ _ hThetaNeZero]⟩
   obtain ⟨ε, e1, e2⟩ := exists_congr_one_same_action routing_lower_bound γ (B.hLiftCongr γ hγ)
   rw [← e2 _ mk.tgt] at hThetaNeZero ⊢

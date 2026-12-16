@@ -81,7 +81,7 @@ theorem model_compatibility (n : AssemblyContext) : CoordinateComparisonAndActio
 theorem lie_input_of_height_consequence (n : AssemblyContext) : LocalFinitenessOfTranslates :=
   MixedShimura3.LocalUniformization.local_finiteness_of_translates geometric_arithmetic_inputs lie_and_local_inputs (height_consequence n)
 theorem auxiliary_geometric_input (n : AssemblyContext) : ClosedPullbackFromCombinedDomain :=
-  MixedShimura3.keyEstimate.closedPullback_of_inputs geometric_arithmetic_inputs lie_and_local_inputs auxiliary_generator_inputs (BundledAxiomProjections.derived_analytic_input ⟨⟩) (BundledAxiomProjections.lambda_bounds_hold ⟨⟩) (BundledAxiomProjections.analytic_uniformization_conjugation ⟨⟩) (HermitianTransfer.AnalyticFrames.left_supplement_of_base InputAssembly.periodPoints2 InputAssembly.jet_block_map_eq_top)
+  MixedShimura3.keyEstimate.closedPullback_of_inputs geometric_arithmetic_inputs lie_and_local_inputs auxiliary_generator_inputs (BundledAxiomProjections.derived_analytic_input ⟨⟩) (BundledAxiomProjections.lambda_bounds_hold ⟨⟩) (BundledAxiomProjections.analytic_uniformization_conjugation ⟨⟩) (HermitianTransfer.AnalyticFrames.left_supplement_of_base InputAssembly.domain_points_have_hermitian_lifts InputAssembly.jet_block_map_eq_top)
 theorem optimal_subvariety_input (n : AssemblyContext) : LevelSaturatedSlicesClosed :=
   MixedShimura2.hPowLe11.level_saturated_slices_proof geometric_arithmetic_inputs
 theorem combined_height_input (n : AssemblyContext) : CountableFieldSliceGrowthBound :=

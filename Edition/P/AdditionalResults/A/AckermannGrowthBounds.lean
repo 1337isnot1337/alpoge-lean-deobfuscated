@@ -67,7 +67,7 @@ theorem level_bound_properties (a R X : ℕ) (hR : ContainsSpecialLinear2 R) : X
       _ ≤ (X + 2) ^ E a R := Nat.pow_le_pow_right hX h0
   · unfold scale2
     have h4 : 4 ≤ (X + 2) ^ 2 := by nlinarith
-    have hl : 2 * (n * n) + 1 ≤ E 1 R := cross_layer_cons_zero hR (by
+    have hl : 2 * (n * n) + 1 ≤ E 1 R := le_E_one_of_Le hR (by
       repeat' first | exact Le.pairSub hn | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul)
     calc 4 ^ (n * n) * X ≤ (X + 2) ^ (2 * (n * n)) * (X + 2) ^ 1 := by
           rw [pow_mul (X + 2) 2 (n * n), pow_one]

@@ -81,8 +81,8 @@ theorem torsion_rigidity_chain (l1 : coefficientNorm2) (routing_lower_bound : Gr
   obtain ⟨b, ⟨nR, -⟩, -⟩ := hRAux
   obtain ⟨hSzLeft, hHeightR, h1, h2⟩ := sz
   have hHeightLift : ∀ {q}, HeightAtMost2 R q → HeightAtMost2 (E 1 R) q := fun h => ⟨le_E_of_le 1 h.1, le_E_of_le 1 h.2⟩
-  have hAux := fun M a => exists_integral_lift_mod (M := M) exists_singleton_norm_lower_bound lin D.mem (b.E 1) (GrowthBounds.cross_layer_cons_zero b ((((Le.pairSub hSzLeft).add (.pairSub hSzLeft)).mul ((Le.pairSub hSzLeft).add (.pairSub hSzLeft)) :
-    Le 2 R _).mono)) (GrowthBounds.cross_layer_cons_zero b (((Le.pairSub nR).add (.pairSub hHeightR) : Le 1 R _).mono)) (fun _ _ _ => hHeightLift (h1 _ _ _))
+  have hAux := fun M a => exists_integral_lift_mod (M := M) exists_singleton_norm_lower_bound lin D.mem (b.E 1) (GrowthBounds.le_E_one_of_Le b ((((Le.pairSub hSzLeft).add (.pairSub hSzLeft)).mul ((Le.pairSub hSzLeft).add (.pairSub hSzLeft)) :
+    Le 2 R _).mono)) (GrowthBounds.le_E_one_of_Le b (((Le.pairSub nR).add (.pairSub hHeightR) : Le 1 R _).mono)) (fun _ _ _ => hHeightLift (h1 _ _ _))
     (fun _ _ _ => hHeightLift (h2 _ _ _)) (a := a)
   have dl := fun δ τ => stabilizes_of_near_identity routing_lower_bound overflow_le_bucket_capacity hBlock5 map_arithmeticAction2 (hCond g t R b hSzLeft t0 t1) red (scaleFilter locUnif (base_point_corresponds c l1)) hNSpec (Nat.lt_succ_self _) (δ := δ) (τ := τ)
   have u1 : E 1 R ≤ E 16 R := up le_rfl

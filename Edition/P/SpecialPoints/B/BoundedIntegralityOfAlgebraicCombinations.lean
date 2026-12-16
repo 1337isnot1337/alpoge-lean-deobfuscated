@@ -24,7 +24,7 @@ theorem tower_bound_of_le {X a : ℕ} (hX : GrowthBounds.ContainsSpecialLinear2 
       | exact GrowthBounds.Le.pairSub le_rfl | exact GrowthBounds.Le.pairSub (by assumption) | exact GrowthBounds.Le.of_nat2 (by decide)
       | with_reducible apply PureShimuraBounds2.EffectiveResidueSeparation.le_bound_step_five | with_reducible apply GrowthBounds.Le.pow | with_reducible apply GrowthBounds.Le.mul
       | with_reducible apply GrowthBounds.Le.add | with_reducible apply GrowthBounds.Le.factorial3 | exact GrowthBounds.Le.pairSub (by omega)) : a ≤ E 1 X :=
-  cross_layer_cons_zero hX h
+  le_E_one_of_Le hX h
 theorem iterate_le_ack_bound : iteratedExponentialAckBound := fun j R _ h => (iterate_le_ack_five (lt_ack_right 5 R).le j).trans (ack_le_ack (Nat.le_succ 5) (h.trans
   ((iterate_le_ack_five (lt_ack_right 5 R).le 1).trans ((ack_succ_right_le_ack_succ_left 5 (R + 1)).trans (ack_mono_right 6 (lt_ack_right 6 R))))))
 theorem le_ack_iterate2 (k R : ℕ) : R ≤ A k R := Function.id_le_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) k R
@@ -47,7 +47,7 @@ theorem mem_roots_map_of_eval_eq_zero (h : Place2 j X f) : Place2 (j + 2) X fun 
   ⟨_, ((a.max (.of_nat2 (a := 2) (by decide))).add .discriminant_estimates_le_bound).mul (.of_nat2 (a := 3) (by decide)), fun P l => le_trans
     (by unfold Height3.mem_roots_map_of_eval_eq_zero; nlinarith [Nat.zero_le (f P), Nat.zero_le (f P * f P)]) (((b.add (.const 2)).pow 3) P l)⟩
 theorem ex (h : Place2 j X f) (hX : GrowthBounds.ContainsSpecialLinear2 X) (l : j ≤ 99 := by decide) : ∀ P, 2 ≤ P → f P ≤ P ^ E 1 X := fun P p =>
-  let ⟨_, a, b⟩ := h; (b P p).trans (Nat.pow_le_pow_right (by omega) (cross_layer_cons_zero hX (a.mono l)))
+  let ⟨_, a, b⟩ := h; (b P p).trans (Nat.pow_le_pow_right (by omega) (le_E_one_of_Le hX (a.mono l)))
 end Place2
 
 variable {σ τ K L : Type} [Field K] [Field L] {T : σ → L} {a b : L} {X Y : ℕ} {f : MvPolynomial σ ℤ}

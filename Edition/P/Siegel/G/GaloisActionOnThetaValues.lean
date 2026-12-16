@@ -39,7 +39,7 @@ def slotDegree {M l : ℕ} (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (
   ex (1 / (8 * M ^ 2)) ^ d.1.1 * modular_uniform_below_budget l c₀ τ ((Matrix.of fun i j => ((d.2 (i, j)).1 : ℤ)) *ᵥ a)
 theorem exists_galois_slot_formula (theta_values_galois_transform : GaloisConjugationStatement) (t0 : ThetaTranslationAndLevelMonotonicity) {M l : ℕ} (lv : logT g M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
     (h : τ ∈ siegelProof g) (n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) {σ : ℂ ≃+* ℂ} (z : σ (ex (1 / (8 * M ^ 2))) = ex (1 / (8 * M ^ 2)))
-    (r : ∀ c, σ (ratio_const_of_sq_eq M c₀ τ c) = ratio_const_of_sq_eq M c₀ τ c) : ∃ d : Datum2 g M l, ∀ a, σ (modular_uniform_below_budget l c₀ τ a) = slotDegree c₀ τ d a := by
+    (r : ∀ c, σ (valueRatio M c₀ τ c) = valueRatio M c₀ τ c) : ∃ d : Datum2 g M l, ∀ a, σ (modular_uniform_below_budget l c₀ τ a) = slotDegree c₀ τ d a := by
   have M0 : 0 < M := lv.2.1.elim fun _ h => h.1.1
   have hExpPos : 0 < 8 * M ^ 2 := by positivity
   have hPlaceLPos : 0 < 32 * l ^ 2 := by positivity

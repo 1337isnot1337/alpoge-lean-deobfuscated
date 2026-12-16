@@ -116,7 +116,7 @@ theorem jacobianMinor_map2 {B J : Type} [CommRing B] (f : A →+* B) (G : J → 
   rw [exists_eval_det_ne_zero_of_indep, exists_eval_det_ne_zero_of_indep, RingHom.map_det]
   exact congrArg _ (Matrix.ext fun a b => pderiv_map)
 
-theorem exists_uniform_multiplier_of_lifts {I : Type} [Fintype I] (B : I → ℝ) (c : I → ℕ) : ∃ (B' : ℝ) (c' : ℕ), ∀ T : ℝ, 1 ≤ T → 0 ≤ B' * T ^ c' ∧ ∀ i, B i * T ^ c i ≤ B' * T ^ c' :=
+theorem exists_uniform_power_bound {I : Type} [Fintype I] (B : I → ℝ) (c : I → ℕ) : ∃ (B' : ℝ) (c' : ℕ), ∀ T : ℝ, 1 ≤ T → 0 ≤ B' * T ^ c' ∧ ∀ i, B i * T ^ c i ≤ B' * T ^ c' :=
   ⟨∑ i, |B i|, ∑ i, c i, fun T h => ⟨by positivity, fun i => mul_le_mul ((le_abs_self _).trans (Finset.single_le_sum (f := fun i => |B i|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)))
     (pow_le_pow_right₀ h (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))) (by positivity) (by positivity)⟩⟩
 
@@ -248,7 +248,7 @@ theorem jacobian_density_bound (fs : SmoothSpreadsOut) (hDerivCriteria4 : Deriva
     refine ⟨B, c, fun φ w R g hNeZero69 hOneLeR7 hR _ => (hB (chartEval7 P₁ β φ w) R (ker β φ w g hNeZero69) hOneLeR7 fun i => (congrArg norm (RingHom.congr_fun (chartEval_comp_C P₁ β φ w) (y₁ i))).trans_le (hR i)).imp fun T h => ?_⟩
     rwa [(chartEval_monomial P₁ β φ w _ s).trans (congrArg (_ * · * _) (chartEval_prod_det P₁ β φ w _ κ μ _)), chartEval_prod_det P₁ β φ w _ κ μ T] at h
   choose B c hB using one
-  obtain ⟨B', c', hu⟩ := exists_uniform_multiplier_of_lifts B c
+  obtain ⟨B', c', hu⟩ := exists_uniform_power_bound B c
   refine ⟨B', c', fun φ R hOneLeR7 hR w g β hNeZero69 v hv => ?_⟩
   have z0 : ∀ i a, eval₂ (φ : A →+* ℂ) (P₁.point2 (φ : A →+* ℂ) β w i) (G₁ a) = 0 := fun i a =>
     (chartEval_rename P₁ β φ w i _).symm.trans (ker β φ w g hNeZero69 _ ((chartEval_rename P₁ β j z i _).trans (on β (fun u => hNeZero69 (by rw [u, eval₂_zero])) i a)))

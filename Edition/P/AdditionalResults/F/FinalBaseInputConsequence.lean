@@ -11,14 +11,14 @@ noncomputable section
 namespace TorsionPoints2.P
 open diagonalEqualizer.stepFiber GrowthBounds
 
-theorem final_consequence_of_base (base_input_of_profinite_integers : ApproximationStatement) : BoundedModularityField := by
+theorem final_consequence_of_base (base_input_of_profinite_integers : ProfiniteIntegerLaws) : SiegelModelFieldBound := by
   rintro K _ A - e g Φ R ⟨F, hj, hρ, -⟩ hFSpec l
   obtain rfl := F.dim_eq
   obtain ⟨ε, hε⟩ := diagonalEqualizer.K.exists_rational_exponential_lift e
   obtain ⟨_, _, X, π, b⟩ := exists_ab_presentation (g := AbelianVarietyGalois.dim (mollify A)) (model5 (mollify A)) hε rfl
   obtain ⟨W, φ, n, -, -, z, hZSpec, -⟩ := base_witness_of_siegel_input (n := Fin (8 * AbelianVarietyGalois.dim (mollify A))) b (Fintype.equivOfCardEq (by simp))
   obtain ⟨k, f, d, m, fx⟩ := SymplecticLift.field (A := model5 (mollify A)) (g := AbelianVarietyGalois.dim (mollify A)) hε rfl
-  refine ⟨k, f, d.trans (Nat.mul_le_mul_right _ (cross_layer_cons_zero hFSpec (Le.mul (Le.factorial3 (Le.pow Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub l))))
+  refine ⟨k, f, d.trans (Nat.mul_le_mul_right _ (le_E_one_of_Le hFSpec (Le.mul (Le.factorial3 (Le.pow Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub l))))
     Le.discriminant_estimates_le_bound))), m, fun k' le r hr => ?_⟩
   have x := F.uniformization2
   refine SymplecticLift.hasSiegelModel_of_isLevelStructure_and_torsionUniformization (A := model5 (mollify A)) (e := e) (P := F.period) (v := F.exp) (t := F.torsion) base_input_of_profinite_integers z (Φ.L.comap2 r)

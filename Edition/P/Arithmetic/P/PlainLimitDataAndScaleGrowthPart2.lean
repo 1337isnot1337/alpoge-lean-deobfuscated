@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.E
 open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
-structure ContainsSpecialLinear2 (n b C : ℕ) (c₀ J t : ℝ) : Prop where
+structure LargeParameterBounds (n b C : ℕ) (c₀ J t : ℝ) : Prop where
   hLogLe46 : Real.log J ≤ t
   powerBound3 : 20 ≤ J
   twenty_le_b : 20 ≤ b
@@ -25,7 +25,7 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   c₀ : ℝ
   J : ℝ
   hA : d.DegreeEstimates c₀
-  special_linear : ContainsSpecialLinear2 n b C c₀ J (Real.log J)
+  special_linear : LargeParameterBounds n b C c₀ J (Real.log J)
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   hScheme2 : ScaleHypotheses d b C J (geometricGrid (1 / 2) (etaOfScale J) (Real.log J ^ b)) ζ

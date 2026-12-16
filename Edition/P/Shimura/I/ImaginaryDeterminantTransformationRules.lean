@@ -44,7 +44,7 @@ theorem pre_finiteness_statement_holds (H : FiniteCoords) (hPullCompat : Mumford
   have hBasis := hb g r M c 𝒯 G
   obtain ⟨-, B, t, hBInj, -, hB⟩ := fr n g r 𝔲 D ρ T₀ μ₀ P h₀
   obtain ⟨t1, t2, -⟩ := tr n g r 𝔲 D ρ T₀ μ₀ P h₀
-  have law : ∀ T μ p (a : SquareMatrix n ℂ) T', FieldInequalityAt ρ T μ → IsSymplecticIntertwiner ρ ℂ p a → FieldInequalityAt ρ T' (a *ᵥ μ) → ∃ (d : CoordinateFamily (g + r)) (z : ℂ),
+  have law : ∀ T μ p (a : SquareMatrix n ℂ) T', IsSiegelLift ρ T μ → IsSymplecticIntertwiner ρ ℂ p a → IsSiegelLift ρ T' (a *ᵥ μ) → ∃ (d : CoordinateFamily (g + r)) (z : ℂ),
       p * periodGraphInclusion T = periodGraphInclusion T' * d ∧ (d = 1 → z = 1) ∧ z ^ 2 = d.det ^ (2 * (g + r + 1)) ∧
         ∀ χ ∈ s, f χ (aᵀ * Matrix.of (B T')) = z ^ k * f χ (B T) := fun T μ p a T' h A h' => by
     obtain ⟨d, y, d1, d2, d3, hCombinedWidth, hDetSq⟩ := (hB T μ h).2.2 p a T' A h'

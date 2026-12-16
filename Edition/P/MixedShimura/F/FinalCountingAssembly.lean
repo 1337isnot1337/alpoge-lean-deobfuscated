@@ -106,7 +106,7 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
   have hR : ContainsSpecialLinear2 R := lv.large_level.mono (m1.trans hDegree15.1)
   have hgLeR : g ≤ R := le_self_add.trans hDegree15.2
   have rR : r ≤ R := le_add_self.trans hDegree15.2
-  have hDoubleRLe : R + R ≤ E 1 R := GrowthBounds.cross_layer_cons_zero hR (Le.add (.pairSub le_rfl) (.pairSub le_rfl))
+  have hDoubleRLe : R + R ≤ E 1 R := GrowthBounds.le_E_one_of_Le hR (Le.add (.pairSub le_rfl) (.pairSub le_rfl))
   have ha := al g M (lv.mono hκ.1 le_rfl)
   replace ju := ju g M (lv.mono hκ.2.1 le_rfl)
   replace aevalTower_aeval_scaled := aevalTower_aeval_scaled g M (lv.mono hκ.2.2 le_rfl)

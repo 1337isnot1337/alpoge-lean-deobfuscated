@@ -362,7 +362,7 @@ open Pointwise in
 theorem chain_bound_of_inputs : coefficientNorm2 → GramDeterminantBounds → IntegerLatticeCramerBounds → StabilizerFixesCentralizerModLevel → TwistedOrbitSpanGenerators → GradedFamilyClosureStable → SmallOrbitCommutatorVanishes := by
   intro l1 routing_lower_bound gram _ height_bound_of_growth_and_placement hGrowth g R₀ hR hg₀
   obtain ⟨c₁, b₁, hs⟩ := height_bound_of_growth_and_placement g R₀ hR hg₀
-  obtain ⟨c₂, b₂, hg⟩ := gram ((SymplecticIndex g × SymplecticIndex g) × (SymplecticIndex g × SymplecticIndex g)) (GrowthBounds.E 1 R₀) (hR.E 1) (GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.card_prod_prod_le (GrowthBounds.Le.pairSub hg₀)))
+  obtain ⟨c₂, b₂, hg⟩ := gram ((SymplecticIndex g × SymplecticIndex g) × (SymplecticIndex g × SymplecticIndex g)) (GrowthBounds.E 1 R₀) (hR.E 1) (GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.card_prod_prod_le (GrowthBounds.Le.pairSub hg₀)))
   rw [GrowthBounds.E_comp] at b₂
   obtain ⟨m, hm⟩ : ∃ m : ℝ, m = Fintype.card (SymplecticIndex g × SymplecticIndex g) := ⟨_, rfl⟩
   obtain ⟨e, he⟩ : ∃ e : ℕ, e = c₁ * (c₁ + 1) + 1 := ⟨_, rfl⟩

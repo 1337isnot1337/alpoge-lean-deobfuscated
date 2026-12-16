@@ -194,7 +194,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
       (it (le_trans (b := GrowthBounds.E 1 R) ?_ ((iterate_bound_step (m := 0) inducedMap hLevelLe le_rfl).trans ((congrArg Φ hR).le.trans ((lF _).trans (lF _)))))))
     rw [finrank_matrix, finrank_self, mul_one, finrank_fintype_fun_eq_card]
     simp only [Fintype.card_fin]
-    exact GrowthBounds.cross_layer_cons_zero hLevelLe (GrowthBounds.Le.mono (j := 2) (GrowthBounds.Le.add (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub hLevelBound.1.1.2) (GrowthBounds.Le.pairSub hLevelBound.1.1.2)) (GrowthBounds.Le.pairSub hLevelBound.2.2.2.1.2.1.1)))
+    exact GrowthBounds.le_E_one_of_Le hLevelLe (GrowthBounds.Le.mono (j := 2) (GrowthBounds.Le.add (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub hLevelBound.1.1.2) (GrowthBounds.Le.pairSub hLevelBound.1.1.2)) (GrowthBounds.Le.pairSub hLevelBound.2.2.2.1.2.1.1)))
   · have l' := it (y := R') ((((lF (Φ R')).trans (lF _)).trans (lF _)).trans (lF _))
     exact Or.imp (fun ⟨𝔫, a1, a2, a3, hMulLeftLe⟩ => ⟨𝔫, a1, a2, a3, MixedShimura2.budget_mono2 hMulLeftLe l'⟩)
       fun ⟨U, Y, a1, a2, a3, hMulLeftLe, hSizeLe⟩ => ⟨U, Y, a1, a2, a3, hMulLeftLe, hSizeLe.trans (Nat.cast_le.2 l')⟩
@@ -208,7 +208,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
   · rintro σ hσ p p' p₁ p₁' ⟨hp, hp', x, u, x', v, q, w, g1, g2, hComp10, hComp11, hDecomp25⟩ c1 c2
     have hPhiLeSelf := le_refl (Φ j.c)
     have hSigmaFixesExp2 : σ (Siegel2.ex (1 / (2 * M ^ 2))) = Siegel2.ex (1 / (2 * M ^ 2)) := by
-      have := hσ _ (flagWeightsSatisfy_mono (root_of_unity_bounded (n := 2 * M ^ 2) (by positivity)) (((GrowthBounds.cross_layer_cons_zero hLevelLe (GrowthBounds.Le.mono (j := 3) (GrowthBounds.Le.mul GrowthBounds.Le.discriminant_estimates_le_bound
+      have := hσ _ (flagWeightsSatisfy_mono (root_of_unity_bounded (n := 2 * M ^ 2) (by positivity)) (((GrowthBounds.le_E_one_of_Le hLevelLe (GrowthBounds.Le.mono (j := 3) (GrowthBounds.Le.mul GrowthBounds.Le.discriminant_estimates_le_bound
         (GrowthBounds.Le.pow (GrowthBounds.Le.pairSub hConjugateAtLevel) GrowthBounds.Le.discriminant_estimates_le_bound)))).trans (iterate_bound_step (m := 0) inducedMap hLevelLe le_rfl)).trans (inducedMap.mono j.le)))
       exact_mod_cast this
     have hSigmaFixesFirstZeta := hσ _ (flagWeightsSatisfy_mono (projectiveNumerator.nm.nm _ M R hLevelBound.2.1 ⟨M0, h3, hConjugateAtLevel⟩).ζ (inducedMap.mono j.le))

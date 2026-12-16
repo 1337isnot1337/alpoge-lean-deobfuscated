@@ -21,14 +21,14 @@ variable {A : Subalgebra ℂ ℂ⸨X⸩} {Y : Type}
 private theorem norm_sq_eq_mass_of_cofinite_eval {V : BranchedDomain Y 1} {x : Y → A →ₐ[ℂ] ℂ} {ψ : A}
     (hp : ∀ z ∈ V.Ω, V.p z 0 = x z ψ) (hi : InjOn x V.Ω) (hc : (x '' V.Ω)ᶜ.Finite) (a : A) (D : ℂ[X]) :
     differentialNormSq ψ a D = V.mass2 fun z => ‖x z a / D.eval (x z ψ)‖ₑ ^ 2 := by
-  have e : differentialNormSq ψ a D = ∫⁻ ξ : ComplexVec 1, ∑' w : periodPoints2 ψ (ξ 0), ‖w.1 a / D.eval (ξ 0)‖ₑ ^ 2 :=
+  have e : differentialNormSq ψ a D = ∫⁻ ξ : ComplexVec 1, ∑' w : algHomFiber ψ (ξ 0), ‖w.1 a / D.eval (ξ 0)‖ₑ ^ 2 :=
     ((volume_preserving_funUnique (Fin 1) ℂ).lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _)
-      fun T => ∑' w : periodPoints2 ψ T, ‖w.1 a / D.eval T‖ₑ ^ 2).symm
+      fun T => ∑' w : algHomFiber ψ T, ‖w.1 a / D.eval T‖ₑ ^ 2).symm
   rw [e]
   refine lintegral_congr_ae ?_
   have hN : volume ((fun w _ => w ψ : (A →ₐ[ℂ] ℂ) → ComplexVec 1) '' (x '' V.Ω)ᶜ) = 0 := (hc.image _).measure_zero _
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hN] with ξ hξ
-  have hb : BijOn x (V.stableLead ξ) (periodPoints2 ψ (ξ 0)) := by
+  have hb : BijOn x (V.stableLead ξ) (algHomFiber ψ (ξ 0)) := by
     refine ⟨fun z hz => (hp z hz.1).symm.trans (congrFun hz.2 0), hi.mono inter_subset_left, fun w hw => ?_⟩
     have hw' : (fun _ => w ψ) = ξ := funext fun i => by rw [Subsingleton.elim i 0]; exact hw
     obtain ⟨z, hz, rfl⟩ : w ∈ x '' V.Ω := by_contra fun h => hξ ⟨w, h, hw'⟩

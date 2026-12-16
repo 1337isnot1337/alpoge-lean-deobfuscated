@@ -208,7 +208,7 @@ lemma quotient_integral_of_valuation_mem (hC : Estimates8) (hT : T.Finite) (hOve
 end
 
 lemma finite_unramified_quotient_of_marked_model (hBf : CurveArithmeticPrerequisites) (hGerm11 : DominatedGermExistence) (hRefine4 : MarkedValuationRefinement) (hApprox63 : SimultaneousMarkedApproximation)
-    (hLift59 : FiniteUnramifiedOfResidueLifting) (M : ImportedModel) (Γ : RelativeHeightBounds M) (P₀ : ValuationSubring M.K)
+    (hLift59 : FiniteUnramifiedOfResidueLifting) (M : ImportedModel) (Γ : ComponentValuation M) (P₀ : ValuationSubring M.K)
     (T : Set (ValuationSubring M.K)) (B : Subalgebra M.O M.K) (hB : MarkedAffineModel Γ P₀ T B) :
     HasFiniteUnramifiedQuotient B T := by
   classical

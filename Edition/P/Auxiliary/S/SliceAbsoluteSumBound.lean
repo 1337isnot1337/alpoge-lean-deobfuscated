@@ -30,7 +30,7 @@ theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg10 : 0 ≤ M)
     obtain ⟨r, i₀, ω, -, rfl⟩ := exists_admissible_of_apply_ne_zero h₀
     rw [← sum_filter_ne_zero]
     refine (sum_le_sum_of_subset_of_nonneg
-      (t := (univ.filter (AdmissibleIndexWords s τ r)).image (int_matrix_ext_of_mod_mul_vec s E r · ω)) ?_
+      (t := (univ.filter (AdmissibleIndexWords s τ r)).image (assignmentWord s E r · ω)) ?_
       fun _ _ _ => abs_nonneg _).trans ?_
     · intro x hx
       obtain ⟨hxW, hAbsNe⟩ := mem_filter.1 hx

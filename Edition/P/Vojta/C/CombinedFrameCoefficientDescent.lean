@@ -11,7 +11,7 @@ public import P.Vojta.W.WittShiftAndTriangularSubstitution
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.AdaptedRescalingRepresentation
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open Fintype (card)
 
@@ -32,14 +32,14 @@ def directionVariables (K σ : Type) [Field K] (r' r : ℕ) :
     (σ ⊕ Fin r) × Fin r' → WittVector p (CoordPolynomial K fun _ : (σ ⊕ Fin r) ⊕ (σ ⊕ Fin r) × Fin r' => m + 1) :=
   fun la => wittVariables p _ K (.inr la)
 
-def adaptedCoeff (K σ : Type) [Field K] [DecidableEq σ] (r' r w : ℕ) (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r))
+def adaptedCoeff (K σ : Type) [Field K] [DecidableEq σ] (r' r w : ℕ) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ Fin r))
     (I : WittMultiIndex fun _ : Fin r' ⊕ Fin r => m + 1) :
     CoordPolynomial K fun _ : (σ ⊕ Fin r) ⊕ (σ ⊕ Fin r) × Fin r' => m + 1 :=
   (ratio_scalar_descends p m (adaptedMatrix (baseVariables2 (p := p) (m := m) K σ r' r) (directionVariables K σ r' r))
     (coordinateSubmodule p m w (shift p m (baseVariables2 K σ r' r) Q))).coeff I
 
 lemma ev_adaptedCoeff {K Ω σ : Type} [Field K] [Field Ω] [Algebra K Ω] [DecidableEq σ]
-    {r' r : ℕ} (w : ℕ) (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r)) (I : WittMultiIndex fun _ : Fin r' ⊕ Fin r => m + 1)
+    {r' r : ℕ} (w : ℕ) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ Fin r)) (I : WittMultiIndex fun _ : Fin r' ⊕ Fin r => m + 1)
     (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω) :
     ev K _ (Sum.elim x ν) (adaptedCoeff (p := p) (m := m) K σ r' r w Q I) =
       (ratio_scalar_descends p m (adaptedMatrix x ν) (coordinateSubmodule p m w (shift p m x Q))).coeff I := by
@@ -307,7 +307,7 @@ lemma coeff_adapted_substitution_mem_weightAtMost {K σ : Type} [Field K] [Decid
   linarith
 
 lemma adaptedCoeff_mem_weightAtMost {K σ : Type} [Field K] [Fintype σ] [DecidableEq σ] {r' r : ℕ}
-    (D w : ℕ) (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r))
+    (D w : ℕ) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ Fin r))
     (hQ : ∀ a ∈ Q.support, ∀ l, slotDegree p a l ≤ (D + 1) * p ^ m)
     (I : WittMultiIndex fun _ : Fin r' ⊕ Fin r => m + 1) :
     adaptedCoeff (p := p) (m := m) K σ r' r w Q I ∈
@@ -358,7 +358,7 @@ lemma linearSubstitution_identity {ι S : Type} [Fintype ι] [DecidableEq ι] [C
 
 lemma adapted_substitution_ne_zero_of_ne_zero (hInv : BaseChangeCompatibility3) {K Ω σ κ : Type} [Field K] [CharP K p] [Field Ω]
     [Algebra K Ω] [Finite σ] [DecidableEq σ] [Fintype κ] {r' r : ℕ}
-    (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r)) (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ → Ω)
+    (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ Fin r)) (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ → Ω)
     (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω) (w : ℕ) (hx : ∀ l, (x l).coeff 0 ≠ 0)
     (hw : RationalPairAbove p m w (shift p m x Q)) (hDegreeSplit2 : HasWeightedApproximation p m K x fun l k => (x l).coeff 0 * A l k)
     (hSpan : ∀ z : σ → Ω, ∃ (b : κ → Ω) (b' : Fin r' → Ω),

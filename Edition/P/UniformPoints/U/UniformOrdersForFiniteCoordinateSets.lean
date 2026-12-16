@@ -43,7 +43,7 @@ theorem finite_coord_valuations_below_one (left_supplement_of_base : AnalyticFra
   · refine (eq_empty_or_nonempty {O | IsValuationAdaptedBasis k O y i}).elim (fun e => finite_empty.subset e.le) fun ⟨O, d⟩ => ?_
     obtain ⟨D, hHomog39, -⟩ := (left_supplement_of_base k K fg σ y d.1).1
     have := hHomog39.fin
-    exact finite_of_encard_le_coe (CoordinateValuations.W.left_independent_input_proof fun O d => (hInput69 k K fg σ O y i d).1.imp fun _ h => h.2)
+    exact finite_of_encard_le_coe (CoordinateValuations.W.encard_adapted_places_le_finrank fun O d => (hInput69 k K fg σ O y i d).1.imp fun _ h => h.2)
   · rintro O ⟨l, u, i, d, m⟩
     obtain ⟨relativeDimensionGain, hSpec, -⟩ := dvr_of_transcendence_center k K fg σ O u i d
     exact mem_biUnion (x := Function.update u i a) ((Function.forall_update_iff u fun _ c => c ∈ insert a W).2 ⟨.inl rfl, fun j n => .inr (m j n)⟩)

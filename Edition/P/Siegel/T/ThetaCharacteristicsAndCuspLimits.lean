@@ -36,7 +36,7 @@ theorem theta_scaled_eq_char (hM : 0 < M) {l : ℕ} (hl : 0 < l) {c : LayeredInd
   simp only [Pi.smul_apply, smul_eq_mul]
   push_cast; field_simp; linear_combination -this
 theorem thetaRatio_scaled_eq (hM : 0 < M) {l : ℕ} (hl : 0 < l) {c : LayeredIndex g M} {b : AuxVar2 g} (h : ∀ i, 4 * ((c i : ℕ) : ℤ) = M * b i)
-    (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) : modular_uniform_below_budget l c₀ τ ((l : ℤ) • b) = ratio_const_of_sq_eq M c₀ τ c := by rw [modular_uniform_below_budget, theta_scaled_eq_char hM hl h, ratio_const_of_sq_eq]
+    (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) : modular_uniform_below_budget l c₀ τ ((l : ℤ) • b) = valueRatio M c₀ τ c := by rw [modular_uniform_below_budget, theta_scaled_eq_char hM hl h, valueRatio]
 theorem theta_scheme_of_siegel (H : AdaptedProfileScheme) {l : ℕ} (hl : 0 < l) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) :
     Scheme2 (2 * (l : ℤ)) (intToComplex (2 * l)) (hShiftIndep2 (2 * l) τ) ∧ arithmeticSubgroup (2 * (l : ℤ)) (hShiftIndep2 (2 * l) τ) := H g (2 * l) (by omega) τ hτ
 theorem thetaRatio_scheme (H : AdaptedProfileScheme) {l : ℕ} (hl : 0 < l) (c₀ : LayeredIndex g M) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) :

@@ -33,7 +33,7 @@ theorem smooth_fiber_existence_step : SmoothFiberExistenceStep := by
     have h := (IsPullback.of_hasPullback (Φ.π ∣_ V) t').paste_horiz
       (isPullback_morphismRestrict Φ.π V).flip
     rwa [ht'] at h
-  exact ⟨NodalFamily2.RelativeHeightBounds.mk (SmoothCurveData.mk (pullback (Φ.π ∣_ V) t') (pullback.snd _ _))
+  exact ⟨NodalFamily2.SmoothFiber.mk (SmoothCurveData.mk (pullback (Φ.π ∣_ V) t') (pullback.snd _ _))
     t _ hP, rfl⟩
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

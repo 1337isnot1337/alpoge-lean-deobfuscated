@@ -18,7 +18,7 @@ open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthSca
 
 theorem containsSpecialLinear_of_bounds {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t)
     (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
-    (hLogBound28 : Real.log J ≤ t) : ContainsSpecialLinear2 n (levelParameter2 n) (levelParameter2 n * 530) 2000 J t := by
+    (hLogBound28 : Real.log J ≤ t) : LargeParameterBounds n (levelParameter2 n) (levelParameter2 n * 530) 2000 J t := by
   have m0 : (0 : ℝ) ≤ hWMeasurable 2000 n := Nat.cast_nonneg _
   have m1 : (n : ℝ) ≤ hWMeasurable 2000 n := Nat.cast_le.2 (le_trans (le_max_left n 10) (le_max_left _ _))
   have hBaseMaximumLower : 2000 ≤ hWMeasurable 2000 n := le_max_right _ _

@@ -13,7 +13,7 @@ open Set Polynomial
 open scoped LaurentSeries
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.AuxiliaryEstimates6
-open LaurentBasics (IsPolyBasis periodPoints2)
+open LaurentBasics (IsPolyBasis algHomFiber)
 
 private theorem exists_points_of_kernels {A : Type} [CommRing A] [Algebra ℂ A] {S : Set (A →ₐ[ℂ] ℂ)}
     (t : Multiset (Ideal A)) (ht : ∀ P ∈ t, ∃ x ∈ S, RingHom.ker x = P) :
@@ -54,7 +54,7 @@ theorem quotient_rank_and_ramification : QuotientRankAndRamification := by
   · have h := LaurentBasics.rank_quotient_prod_ker_eq_card (l : Multiset (A →ₐ[ℂ] ℂ)) fun x _ => hKerNeBot x
     rwa [Multiset.map_coe, Multiset.prod_coe, Multiset.coe_card] at h
   have hI : Ideal.span {φ - algebraMap ℂ A β} ≠ ⊥ := by simpa using hSubNe β
-  obtain ⟨s, hs, hst⟩ := exists_points_of_kernels (S := periodPoints2 φ β)
+  obtain ⟨s, hs, hst⟩ := exists_points_of_kernels (S := algHomFiber φ β)
     (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {φ - algebraMap ℂ A β})) fun P hP =>
       hb.exists_periodPoint_ker_eq β P (Ideal.isPrime_of_prime (UniqueFactorizationMonoid.prime_of_normalized_factor P hP))
         (Ideal.dvd_span_singleton.1 (UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hP))
@@ -64,7 +64,7 @@ theorem quotient_rank_and_ramification : QuotientRankAndRamification := by
     have h := LaurentBasics.rank_quotient_prod_ker_eq_card s fun x _ => hKerNeBot x
     rw [hProdKer, hb.fiber_quotient_rank_eq] at h
     exact_mod_cast h.symm
-  have hRootSet : periodPoints2 φ β = s.toFinset := by
+  have hRootSet : algHomFiber φ β = s.toFinset := by
     refine Set.ext fun x => ⟨fun hx => ?_, fun hx => hs x (Multiset.mem_toFinset.1 hx)⟩
     have hle : (s.map fun x => RingHom.ker x).prod ≤ RingHom.ker x := by
       rw [hProdKer, Ideal.span_singleton_le_iff_mem, RingHom.mem_ker, map_sub, show x φ = β from hx]

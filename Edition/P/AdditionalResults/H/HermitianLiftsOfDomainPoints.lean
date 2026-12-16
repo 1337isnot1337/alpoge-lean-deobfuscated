@@ -18,7 +18,7 @@ open MvPolynomial IntermediateField BoundContext ArithmeticBackground Derivation
 open SupplementaryConsequences.C (left_supplement_of_base)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 
-theorem periodPoints2 : SimultaneousPointSpecialisation := fun M κ δ σ Ω _ _ β hFourthRoots I hI q S j m l hLift => by
+theorem simultaneous_point_specialisation : SimultaneousPointSpecialisation := fun M κ δ σ Ω _ _ β hFourthRoots I hI q S j m l hLift => by
   classical
   obtain ⟨L, _, _, _, y, tb⟩ := vertexProduct Ω (Fin m × Fin κ)
   have := charZero_of_injective_algebraMap (algebraMap Ω L).injective

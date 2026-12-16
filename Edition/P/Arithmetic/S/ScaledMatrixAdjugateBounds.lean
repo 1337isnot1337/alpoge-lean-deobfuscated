@@ -83,7 +83,7 @@ private theorem bounded_tangent_entry (hL : PolynomialBoundProperties) (𝓛 : R
 private theorem bounded_scaled_place_matrix_entry (hL : PolynomialBoundProperties) {g : ℕ} (P : Wiring s r φ)
     (𝓛 : RationalPolynomialData (Fin s) r) (hσ : ∀ (j : ℕ) k, P.σ j k ≤ g) (j : Fin (s + 1)) (f : φ)
     (l : Fin s ⊕ Fin r) (k : Fin (s + r)) : Bounded2 (g + 2) (scaledWiringMatrix P 𝓛 j f l k) := by
-  have hu : Bounded2 1 (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) :=
+  have hu : Bounded2 1 (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) :=
     bounded_one_of_variable hL (Or.inl ⟨_, rfl⟩)
   have hSizeOne : Bounded2 1 (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) := by
     apply bounded_one_of_variable hL

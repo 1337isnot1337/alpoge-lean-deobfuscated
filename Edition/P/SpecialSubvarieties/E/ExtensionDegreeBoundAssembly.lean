@@ -20,7 +20,7 @@ theorem dimension_constant_le_E_one {g R : ℕ} (hR : ContainsSpecialLinear2 R) 
   have n : ∀ a, a ≤ 9 → Le 0 R a := fun a h => .of_nat2 (by omega)
   have n1 := n 1 (by omega)
   have hAtTwo := n 2 (by omega)
-  exact GrowthBounds.cross_layer_cons_zero hR ((segmentProfile hAtTwo (segmentProfile (segmentProfile (pow_le_of_le_max (ad a n1) hAtTwo) (pow_le_of_le_max (n 4 (by omega)) a))
+  exact GrowthBounds.le_E_one_of_Le hR ((segmentProfile hAtTwo (segmentProfile (segmentProfile (pow_le_of_le_max (ad a n1) hAtTwo) (pow_le_of_le_max (n 4 (by omega)) a))
     (ad (pow_le_of_le_max (ad hAtTwo (segmentProfile (segmentProfile hAtTwo (pow_le_of_le_max a hAtTwo)) (pow_le_of_le_max hAtTwo a))) a) n1))).mono (by norm_num))
 
 theorem extension_degree_bound_of_hyp (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) (h : BoundedLieEquationsStatement) : extensionDegreeBound2 := fun g M lv r R hR2 => by

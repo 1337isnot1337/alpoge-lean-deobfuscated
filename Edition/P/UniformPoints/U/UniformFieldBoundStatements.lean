@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.W
 open MvPolynomial IntermediateField Set GT Module
-open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases PrimeDefects hFLe3 FinitelyGeneratedExtension FieldInequalityAt TaggedIndex RelativeDerivation IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
+open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases PrimeDefects hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex RelativeDerivation IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
 open BoundContext (defectIdeal Over maxValuation2)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
@@ -34,7 +34,7 @@ variable (σ) in
 def ApproximableFamily (T Ξ : Set K) : Prop := ∀ O : ValuationSubring K, Over k O → ∃ (A : Finset K) (β : K) (h : σ → K), ↑A ⊆ Ξ ∧ (∀ b ∈ A, b ∈ O) ∧ hGrowthLe2 k T A β h
 def AdaptedChart (x : ι → K) (O : ValuationSubring K) (b : ι) (J : σ → ι) : Prop := let y := fun a => x (J a) / x b; isChartPlace k x σ O b ∧ (isIntegralChart k O y ∨ range y ⊆ range x ∧ ∃ i, IsValuationAdaptedBasis k O y i)
 variable {k}
-def AdmissibleSubspaceSequence (D : σ → Derivation k K K) (x : ι → K) : Prop := ∀ m g, (∀ O b (J : σ → ι), AdaptedChart k x O b J → FieldInequalityAt D O m g 1) → g ∈ inWidth D m
+def AdmissibleSubspaceSequence (D : σ → Derivation k K K) (x : ι → K) : Prop := ∀ m g, (∀ O b (J : σ → ι), AdaptedChart k x O b J → HasLogJacobianValuationBound D O m g 1) → g ∈ inWidth D m
 end cmFieldPropertiesProof
 
 def HeightDominationRules : Prop := ForAllFieldExtensions fun k K _ _ _ => ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (z : ι → K) (x : κ → K) c c', (range x ⊆ insert 1 (range z) → Db k z 1 x) ∧ (Db k z c x → (c ≤ c' → Db k z c' x) ∧
@@ -68,7 +68,7 @@ def AdaptedValuationEstimates : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ 
 def JacobianOrPowerRatioBasis : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O (v h : σ → K) i N, IsValuationAdaptedBasis k O v i → Uniform2 O (v i) → (∀ j, h j ∈ O ∧ O.valuation (v i) ^ N ≤ O.valuation (h j)) →
   O.valuation (map_log_jacobian_det D h) ≤ O.valuation (map_log_jacobian_det D v * ∏ j, h j) ∨ ∃ (i₀ : σ) (y : σ → K), IsValuationAdaptedBasis k O y i₀ ∧ y i₀ = h i₀ ∧ ∀ j ≠ i₀, ∃ p ≤ N, ∃ q ≤ N, y j = h j ^ p / h i₀ ^ q
 def RestrictedValuationCriterion : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ _ D ξ => ∀ s m g, 1 ∈ range ξ → BoundedAlgebraicRelations2 k s ξ → ApproximableFamily k σ ∅ (range ξ) → (∀ O (u y : σ → K) i, IsValuationAdaptedBasis k O u i →
-  ((∀ j ≠ i, u j ∈ range ξ) ∧ range y ⊆ range ξ ∧ isIntegralChart k O y) ∨ (∀ j, ∃ a b, ∃ p ≤ s ^ 4, ∃ q ≤ s ^ 4, u j = ξ a ^ p / ξ b ^ q) → FieldInequalityAt D O m g 1) → g ∈ inWidth D m
+  ((∀ j ≠ i, u j ∈ range ξ) ∧ range y ⊆ range ξ ∧ isIntegralChart k O y) ∨ (∀ j, ∃ a b, ∃ p ≤ s ^ 4, ∃ q ≤ s ^ 4, u j = ξ a ^ p / ξ b ^ q) → HasLogJacobianValuationBound D O m g 1) → g ∈ inWidth D m
 def BoundedAdmissibleExtension : Prop := HasUniformBound 1 fun s C => forAllGenerators fun k K σ ι _ _ _ _ _ _ D ξ => card ι ≤ s → 1 ∈ range ξ → BoundedAlgebraicRelations2 k s ξ → ApproximableFamily k σ ∅ (range ξ) →
   ∃ M ≤ C, ∃ x : Fin M → K, range ξ ⊆ range x ∧ Db k ξ C x ∧ AdmissibleSubspaceSequence D x
 
@@ -77,7 +77,7 @@ def BoundedSeminormKernelGenerators : Prop := HasUniformBound 1 fun σ C => ForA
 def sectionsInBoundedSpan : Prop := HasUniformBound 1 fun σ c => ∀ N ≤ σ, ∀ m ≤ σ, ForAllDerivationBases fun k K κ _ _ _ _ _ y D => ∀ ξ : Fin N → K, range y ⊆ range ξ → adjoin k (range ξ) = ⊤ →
   (∀ θ ∈ UniformBounds2.toFamily2 k ξ, ∃ P ≠ (0 : MvPolynomial (Option κ) k), P.totalDegree ≤ σ ∧ aeval (Option.elim · θ y) P = 0) →
     ∃ d ≠ 0, ∀ g, TaggedIndex D m (fun O => UniformBounds2.ht ξ O ^ (2 * N * m)) g → d * g ∈ Submodule.span k (insert 1 (range ξ)) ^ c
-def HolomorphicCoordinateHeightComparison : Prop := HasUniformBound 2 fun σ B => ForAllAlgClosedCharZero fun k _ => Uncountable k → ∀ N ≤ σ, ∀ X : Set (Fin N → k), UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ B ∧ ⋃₀ 𝒵 = X ∧ ∀ Z ∈ 𝒵, Coordinates4.Irred2 X Z ∧ UniformBounds2.GeneralPosition2.CutOutInWeight2 B Z
+def BoundedIrreducibleCover : Prop := HasUniformBound 2 fun σ B => ForAllAlgClosedCharZero fun k _ => Uncountable k → ∀ N ≤ σ, ∀ X : Set (Fin N → k), UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ B ∧ ⋃₀ 𝒵 = X ∧ ∀ Z ∈ 𝒵, Coordinates4.Irred2 X Z ∧ UniformBounds2.GeneralPosition2.CutOutInWeight2 B Z
 def boundedRepresentatives : Prop := HasUniformBound 3 fun σ B => ForAllAlgClosedCharZero fun k _ => Uncountable k → ∀ N ≤ σ, ∀ X : Set (Fin N → k), UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X → ∃ S : Set (Fin N → k), S.encard ≤ B ∧ ∀ x ∈ X, ∃ s ∈ S, x = s ∨ CurveConnected X x s
 def primitiveSpecializationsDefinable : Prop := HasUniformBound 1 fun σ B => ForAllAlgClosedCharZero fun k _ => ∀ (τ ι ν : Type) [Fintype τ] [Fintype ι] [Fintype ν] (N : MvPolynomial (τ ⊕ ι ⊕ ν) k), card τ + card ι + card ν ≤ σ → N.totalDegree ≤ σ → ∀ δ,
   ∃ M ≤ B, ∃ (X : Set (Fin M → k)) (e : ν ↪ Fin M), UniformBounds2.GeneralPosition2.CutOutInWeight2 B X ∧ (· ∘ e) '' X = {t | ∃ c ≠ (0 : MvPolynomial ι k), ∃ P : MvPolynomial τ (MvPolynomial ι k), PrimitiveOfCoeffDegree δ P ∧ specializeParams4 t N = C c * P}

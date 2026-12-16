@@ -52,21 +52,21 @@ theorem selected_multiplicity_bounds {r o δ : ℕ} (hr : 2 ≤ r) (h : IsFiberS
         Nat.mul_div_le o r⟩
     · omega
 
-theorem eight_mul_scale_le_height {x : F} {t : ℕ} (hsize : (ratio_const_of_sq_eq t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
+theorem eight_mul_scale_le_height {x : F} {t : ℕ} (hsize : (heightBoundFactor t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
     (hJetLarge : 40 ≤ taylorJetHeightBound (order t) F) : 8 * taylorJetHeightBound (order t) F ≤ StatementData.ht x := by
-  have : (8 : ℝ) ≤ ratio_const_of_sq_eq t := by
-    have : 8 ≤ ratio_const_of_sq_eq t := by
-      simp only [ratio_const_of_sq_eq, clippedFloor, exponentR2]; nlinarith [Nat.zero_le (order t)]
+  have : (8 : ℝ) ≤ heightBoundFactor t := by
+    have : 8 ≤ heightBoundFactor t := by
+      simp only [heightBoundFactor, clippedFloor, exponentR2]; nlinarith [Nat.zero_le (order t)]
     exact_mod_cast this
   nlinarith
 
-theorem four_mul_r_le_height_add_jet_bound {x : F} {t : ℕ} (hsize : (ratio_const_of_sq_eq t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
+theorem four_mul_r_le_height_add_jet_bound {x : F} {t : ℕ} (hsize : (heightBoundFactor t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
     (hJetLarge : 40 ≤ taylorJetHeightBound (order t) F) : 4 * (clippedFloor t : ℝ) ≤ StatementData.ht x + taylorJetHeightBound (order t) F := by
-  have : (clippedFloor t : ℝ) ≤ ratio_const_of_sq_eq t := by
-    have : clippedFloor t ≤ ratio_const_of_sq_eq t := by
+  have : (clippedFloor t : ℝ) ≤ heightBoundFactor t := by
+    have : clippedFloor t ≤ heightBoundFactor t := by
       have hm1 : 1 ≤ clippedFloor t := by unfold clippedFloor exponentR2; omega
       have h2 : 1 ≤ clippedFloor t ^ 2 + order t := by nlinarith
-      simp only [ratio_const_of_sq_eq]
+      simp only [heightBoundFactor]
       calc clippedFloor t = clippedFloor t * 1 := (mul_one _).symm
         _ ≤ clippedFloor t * (clippedFloor t ^ 2 + order t) := Nat.mul_le_mul_left _ h2
     exact_mod_cast this

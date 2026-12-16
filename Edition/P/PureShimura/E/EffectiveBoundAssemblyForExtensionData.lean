@@ -94,7 +94,7 @@ theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimur
     rw [mulVec_single_one]
     exact (sum4 g hDimLeQ fun k => exponent_arith_bound g (PureShimuraBounds2.B.matrixTracedHeight.smul (h.smooth_hypersurfaces_result k i) ((z (hRhoSpec3 k)).mono (l := 1)).smooth_hypersurfaces_result)).mono
   have hMSqTowerBound : GrowthBounds.Le 1 Q (m * m) := .mul (.pairSub mQ) (.pairSub mQ)
-  have hMSqLeTower : m * m ≤ GrowthBounds.E 4 Q := GrowthBounds.up (GrowthBounds.cross_layer_cons_zero g hMSqTowerBound.mono)
+  have hMSqLeTower : m * m ≤ GrowthBounds.E 4 Q := GrowthBounds.up (GrowthBounds.le_E_one_of_Le g hMSqTowerBound.mono)
   have hATowerBound : EntriesBounded 4 Q a := (z haStep).mono
   have e : generators6 ρ a (φ * φ') = Set.range fun o : Option (Fin H'.n) => o.elim a fun i => rhoRat ρ ((φ * φ') *ᵥ Pi.single i 1) := by
     rw [Option.range_eq]; rfl
@@ -103,7 +103,7 @@ theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimur
     (Set.forall_mem_insert.2 ⟨hATowerBound, Set.forall_mem_range.2 (s (z hPhiHeight).mono)⟩) ?_ ((z isFormula_set_eq).mono (l := 4)) fun i j k =>
       GrowthBounds.le_E_of_le 4 (heightAtMost_of_weights ((hCoeffHeight8 i j).2 k)).2
   rw [e]
-  exact fun x => mem_span_bounded (g.E 4) hMSqLeTower lin (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero g (GrowthBounds.Le.mono (j := 2) (.mul (by
+  exact fun x => mem_span_bounded (g.E 4) hMSqLeTower lin (GrowthBounds.up (GrowthBounds.le_E_one_of_Le g (GrowthBounds.Le.mono (j := 2) (.mul (by
     rw [Fintype.card_option, Fintype.card_fin]; exact .add (.pairSub hQ') .discriminant_estimates_le_bound) hMSqTowerBound))))
     (by exact Option.forall.2 ⟨hATowerBound, s (mul_rect g ((Fintype.card_fin _).trans_le hQ) (z hPhiHeight) (z hCoreInput3))⟩)
 end

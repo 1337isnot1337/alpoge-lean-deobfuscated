@@ -17,7 +17,7 @@ public import Q.SpecialSubvarieties.W.WittVectorFilteredDegreeBounds
 noncomputable section
 namespace ArithmeticCore.V.WittConstruction.TruncCongr
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section weights
 
@@ -78,7 +78,7 @@ theorem indexWeight_le_of_weight_le {ι : Type} {n : ℕ} (hn : 0 < n) {a : Witt
   rw [← h1] at h2
   exact le_of_mul_le_mul_right h2 hp
 
-theorem coeff_mem_weightAtMost {K : Type} [Field K] {ι : Type} {n : ℕ} (hn : 0 < n) {f : JetCoeffIndex K n ι} {x : ℤ}
+theorem coeff_mem_weightAtMost {K : Type} [Field K] {ι : Type} {n : ℕ} (hn : 0 < n) {f : UniformCoordPolynomial K n ι} {x : ℤ}
     {c : ℕ} (hf : f ∈ (WittAuxiliary.weightFiltration2 K (pPowerWeight3 p)).F x) (hx : x ≤ c * (p : ℤ) ^ (n - 1)) :
     f ∈ weightAtMost p _ K 1 c :=
   mem_weightAtMost_iff.2 fun a ha => indexWeight_le_of_weight_le hn ((WittAuxiliary.mem_weightFiltration_iff.1 hf a ha).trans hx)

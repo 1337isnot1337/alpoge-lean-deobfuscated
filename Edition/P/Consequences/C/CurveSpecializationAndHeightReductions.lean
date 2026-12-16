@@ -59,10 +59,10 @@ def inverseEvaluationEntry (a b : 𝓑.Index2) : P.L := (Matrix.of fun b' c => m
 
 def normalizedEvaluation (a : 𝓑.Index2) (i : M) : P.L := ∑ b, inverseEvaluationEntry P j a b * mul_vec_eq_of_cm_fixed_torsion P (.inr i) b
 
-def ratio_const_of_sq_eq (o : M) (a₀ a : 𝓑.Index2) (i : M) : P.L :=
+def relativeEvalRatio (o : M) (a₀ a : 𝓑.Index2) (i : M) : P.L :=
   normalizedEvaluation P j a i / normalizedEvaluation P j a o / (normalizedEvaluation P j a₀ i / normalizedEvaluation P j a₀ o)
 
-def normalizedFactor2 (o : M) (a₀ a₁ : 𝓑.Index2) (i : M) : P.L := P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / normalizedEvaluation P j a₀ i
+def normalizedFactor2 (o : M) (a₀ a₁ : 𝓑.Index2) (i : M) : P.L := P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / normalizedEvaluation P j a₀ i
 end Defs
 
 def HasBoundedFibers : Prop := ∀ (σ : Type) [Finite σ] (Γ : (X : Base σ) → Finset X.k), ∃ (n : ℕ) (X : Fin n → Base σ),
@@ -132,7 +132,7 @@ def EvaluationRatioDerivativeProperties : Prop := ∀ (k K : Type) [Field k] [Ch
   ∀ (𝓑 : IntegralBasisData k K) (M : Type) [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M),
     (∀ a, ∀ i ∉ Set.range j, normalizedEvaluation P j a i ≠ 0) ∧ ∀ o ∉ Set.range j, ∀ a₀ a₁, a₀ ≠ a₁ →
       ∀ i ∉ insert o (Set.range j), normalizedFactor2 P j o a₀ a₁ i ≠ 0 ∧
-        ∀ i' ∉ insert o (Set.range j), i' ≠ i → P.pd (.inr i') (ratio_const_of_sq_eq P j o a₀ a₁ i) = 0
+        ∀ i' ∉ insert o (Set.range j), i' ≠ i → P.pd (.inr i') (relativeEvalRatio P j o a₀ a₁ i) = 0
 
 def LocalEvaluationPowerBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
   ∀ 𝓑 : IntegralBasisData k K, 𝓑.Smooth2 → Nonempty 𝓑.Index2 → ∀ (M : Type) [Fintype M] [DecidableEq M]
@@ -163,7 +163,7 @@ def EvaluationRatioHeightBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k
             (∀ i, Small2 (fun _ : Unit => P.pd (.inr i)) z S (fun _ => candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩)
               (C₁ * (E + η * H) + C)) ∧
             ∀ i i', i ∉ insert o (Set.range j) → i' ∉ insert o (Set.range j) →
-              (∀ a, ht (z.val (ratio_const_of_sq_eq P j o a₀ a i)) ≤ C₁ * (E + η * H) + C) ∧
+              (∀ a, ht (z.val (relativeEvalRatio P j o a₀ a i)) ≤ C₁ * (E + η * H) + C) ∧
                 ht (z.val (normalizedFactor2 P j o a₀ a₁ i / normalizedFactor2 P j o a₀ a₁ i')) ≤ C₁ * (E + η * H) + C
 
 def BoundedModelOverRatioField (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
@@ -172,7 +172,7 @@ def BoundedModelOverRatioField (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Fie
     genus2 k K + 2 * n (genus2 k K) ^ 2 + 2 ≤ Fintype.card M →
       ∃ G' : P.L[X][X], Birational2 (G.map (mapRingHom (algebraMap k P.L))) G' ∧ DegreeLe2 G' (n (genus2 k K)) ∧
         ∀ l l', (G'.coeff l).coeff l' ∈ adjoin ℚ {g | ∃ i i' a, i ∉ insert o (Set.range j) ∧
-          i' ∉ insert o (Set.range j) ∧ (g = ratio_const_of_sq_eq P j o a₀ a i ∨ g = normalizedFactor2 P j o a₀ a₁ i / normalizedFactor2 P j o a₀ a₁ i')}
+          i' ∉ insert o (Set.range j) ∧ (g = relativeEvalRatio P j o a₀ a i ∨ g = normalizedFactor2 P j o a₀ a₁ i / normalizedFactor2 P j o a₀ a₁ i')}
 
 def LargeHeightPointFiniteness (𝒟 : Set ℕ) (err : ℝ → ℝ → ℝ) : Prop := ∀ n, ∃ (N : ℕ) (C₁ : ℝ), ∀ d ∈ 𝒟, ∃ C : ℝ,
   ∀ (F₀ F K : Type) [Field F₀] [NumberField F₀] [Field F] [Algebra F₀ F] [Field K] [Algebra F K] (G : F₀[X][X])

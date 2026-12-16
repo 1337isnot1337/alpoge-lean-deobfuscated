@@ -31,7 +31,7 @@ theorem IsPolyBasis.basis_change_det_eq_nonzero_const (hb : IsPolyBasis φ b) {h
 
 theorem DetectsGeometricGoodReduction.traceGramDet_eq_const_mul_eval (hF : PlaneEquationFacts) (hA : HasGapCount A γ) (hk : 0 < k) (hφ : IsMonicPole k φ.1)
     (hf : IsMonicPole (k + 1) f.1) {D : ℂ[X]} (hD : DetectsGeometricGoodReduction k φ D) (hb : IsPolyBasis φ b) :
-    ∃ c ≠ (0 : ℂ), ∀ T, (periodPoints2 φ T).ncard = k → traceGramDet φ b T = c * D.eval T := by
+    ∃ c ≠ (0 : ℂ), ∀ T, (algHomFiber φ T).ncard = k → traceGramDet φ b T = c * D.eval T := by
   obtain ⟨b₀, c, hb₀, hc, hDSpec16⟩ := hD
   obtain ⟨M, hM⟩ := hb₀.exists_matrix_expansion b
   obtain ⟨c', hc', hcEq⟩ := hb₀.basis_change_det_eq_nonzero_const hb hM

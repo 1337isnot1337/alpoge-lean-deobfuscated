@@ -110,6 +110,6 @@ theorem is_unit_of_componentwise_is_unit (x : ProfiniteIntegers) (hx : ∀ n, Is
 
 end TorsionPoints2.P.ProfiniteIntegers
 
-theorem TorsionPoints2.P.base_input_of_profinite_integers : TorsionPoints2.ApproximationStatement := by
-  unfold TorsionPoints2.ApproximationStatement
+theorem TorsionPoints2.P.base_input_of_profinite_integers : TorsionPoints2.ProfiniteIntegerLaws := by
+  unfold TorsionPoints2.ProfiniteIntegerLaws
   exact ⟨TorsionPoints2.P.ProfiniteIntegers.one2, TorsionPoints2.P.ProfiniteIntegers.eq_zero_of_zsmul_eq_zero, fun n x => TorsionPoints2.P.ProfiniteIntegers.residue_zero_iff_exists_nsmul n x, TorsionPoints2.P.ProfiniteIntegers.int_dvd_of_zsmul_eq_cast, TorsionPoints2.P.ProfiniteIntegers.is_unit_of_componentwise_is_unit⟩

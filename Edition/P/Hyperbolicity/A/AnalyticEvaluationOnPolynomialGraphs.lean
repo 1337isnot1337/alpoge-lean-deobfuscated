@@ -39,7 +39,7 @@ private lemma analyticOnNhd_eval_graph {n : ℕ} {U : Set (ComplexVec n)} {t : C
 private lemma analyticOnNhd_decay_graph {n : ℕ} (Z : PeriodRepresentation n) {U : Set (ComplexVec n)} {t : ComplexVec n → ℂ}
     (hDataZ : ∀ ξ ∈ U, (ξ, t ξ) ∈ Z.periodPoints2) (ht : AnalyticOnNhd ℂ t U) {ι : Type}
     (S : ι → Polynomial (MvPolynomial (Fin n) ℂ)) (e : ℕ) (i : ι) :
-    AnalyticOnNhd ℂ (fun ξ => Z.ratio_const_of_sq_eq S e (ξ, t ξ) i) U := fun ξ hξ =>
+    AnalyticOnNhd ℂ (fun ξ => Z.normalizedPolynomialEval S e (ξ, t ξ) i) U := fun ξ hξ =>
   (analyticOnNhd_eval_graph ht (S i) ξ hξ).div
     (((AnalyticOnNhd.eval_mvPolynomial Z.additional_joint_input_proof) ξ (mem_univ ξ)).pow e) (pow_ne_zero _ (hDataZ ξ hξ).2)
 
@@ -68,8 +68,8 @@ theorem analytic_graph_evaluation_step : ConclusionOfPointwiseAndPotentialBounds
   intro hThetaType hInitial2 _ hPairing hValuationLe hLocalEstimates hDiscr hDiscrAux M n C Z u δ hn hδ hD hSetAux
   obtain ⟨K, hK⟩ := hValuationLe (M + 1) n C
   let C' : MetricCone3 (M + 1) n := ⟨C, K, hK⟩
-  let y : ComplexVec n × ℂ → ComplexVec (M + 1) := Z.ratio_const_of_sq_eq u.num 1
-  let c : ComplexVec n × ℂ → Fin n → ComplexVec C.R := fun p j => Z.ratio_const_of_sq_eq (u.lift j) 1 p
+  let y : ComplexVec n × ℂ → ComplexVec (M + 1) := Z.normalizedPolynomialEval u.num 1
+  let c : ComplexVec n × ℂ → Fin n → ComplexVec C.R := fun p j => Z.normalizedPolynomialEval (u.lift j) 1 p
   let P : ComplexVec n × ℂ → ℂ := fun p => partner_orientation_spec u.coeff (y p) (C.valueFrame (y p) (c p))
   let w : ComplexVec n × ℂ → ℝ := fun p =>
     C.weightedLogGramPotential δ (C'.infimumEnvelope δ) (y p) (c p) - (1 + δ) * Real.log (‖P p‖ ^ 2)

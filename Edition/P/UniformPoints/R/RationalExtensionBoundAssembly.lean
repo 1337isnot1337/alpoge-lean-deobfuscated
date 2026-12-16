@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.RationalExtensionLifts.C
 open IntermediateField Set Module Submodule UniformPoints2.C
-open UniformBounds2 (hFLe3 FinitelyGeneratedExtension FieldInequalityAt UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 RatiosGenerate ht toFamily2 upper_companion)
+open UniformBounds2 (hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 RatiosGenerate ht toFamily2 upper_companion)
 open Coordinates4 (Qbar)
 theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs : ResidueBigradedSystem) (bigraded_power_criterion : BigradedPowerContainment) (local_charts_of_scaled_bounds : LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : GeneratingFamilyOfLocalCharts) (hComparison5 : LiftScaledLocalBounds) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) {k L S M S' σ τ : Type} [Field k] [Algebra Qbar k]
     [Field L] [Field S] [Field M] [Field S'] [Algebra k L] [Algebra L M] [Algebra k M] [IsScalarTower k L M] [Algebra k S] [Algebra S S'] [Algebra k S']

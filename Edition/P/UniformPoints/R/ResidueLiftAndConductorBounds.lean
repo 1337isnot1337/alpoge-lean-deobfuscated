@@ -18,7 +18,7 @@ theorem exists_residue_lift_with_height_bound (dvr_of_transcendence_center : Uni
     (n0 : 0 < n) (hRMod : r % n = 1 % n) {γ : σ' →₀ ℕ} (hγ : γ ∈ P.support) (hg : LevelFunction φ g ((A * ∏ i, v i) ^ n))
     (hη : LevelFunction φ (u i * η) ((A * ∏ i, v i) ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ (γ i + 1)) * map_log_jacobian_det Δ v)) :
     ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ v) ∧ ∀ U, RelativeDerivation Qbar U → ∀ β ≠ (0 : L), U.valuation g < U.valuation β ^ n ∨
-      U.valuation g ≤ U.valuation β ^ n ∧ FieldInequalityAt E U 1 η (U.valuation β ^ r) → FieldInequalityAt E U 1 m (U.valuation β) := by
+      U.valuation g ≤ U.valuation β ^ n ∧ HasLogJacobianValuationBound E U 1 η (U.valuation β ^ r) → HasLogJacobianValuationBound E U 1 m (U.valuation β) := by
   obtain ⟨W, red⟩ := DerivationHeights.ModPReduction.definingMatrixHeightBound_holds (k := Qbar)
   have := hFlatRep f.fg
   have := hFlatRep f'.fg
@@ -43,7 +43,7 @@ theorem exists_residue_lift_with_height_bound (dvr_of_transcendence_center : Uni
     (fun b ⟨a, ⟨m, q, e⟩, e'⟩ => (hN b).2 ⟨m, q, hMulMem m q, (congrArg φ (Subtype.ext e)).trans e'⟩)
     (growthFunction_of_comp_equiv ε hRes) z n0 hRMod hγ (subset_span ⟨⟨g, hg.1⟩, mem_span_singleton_self g, hg.2⟩)
     (subset_span ⟨⟨_, hη.1⟩, ⟨η, mem_span_singleton_self η, rfl⟩, hη.2⟩))
-  have z0 : ∀ (U : ValuationSubring L) (γ : U.ValueGroup), U.valuation g ≤ γ → FieldInequalityAt E U (n * 0) g γ := fun U γ x =>
+  have z0 : ∀ (U : ValuationSubring L) (γ : U.ValueGroup), U.valuation g ≤ γ → HasLogJacobianValuationBound E U (n * 0) g γ := fun U γ x =>
     ⟨0, fun _ => zero_mem U, by rwa [mul_zero, pow_zero, mul_one]⟩
   exact ⟨m, e, fun U hUMem β hBetaSpec x => l U hUMem 0 β hBetaSpec (x.imp (fun x => ⟨_, x, of_mem_span (z0 U _ le_rfl) hUMem.2⟩)
     fun x => ⟨of_mem_span (z0 U _ x.1) hUMem.2, of_mem_span x.2 hUMem.2⟩) m q⟩

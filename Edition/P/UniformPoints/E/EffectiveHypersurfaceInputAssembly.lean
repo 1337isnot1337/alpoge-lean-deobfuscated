@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.PolynomialHeightCriteria
 open MvPolynomial Set
-open UniformBounds2 (FieldInequalityAt TaggedIndex inWidth ht)
+open UniformBounds2 (HasLogJacobianValuationBound TaggedIndex inWidth ht)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
 

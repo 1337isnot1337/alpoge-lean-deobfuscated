@@ -95,9 +95,9 @@ theorem form_homogeneous_quotient (lim : UniformBounds2.ExistsGrowthSubmodule) (
     fun α a o => subset_span ⟨(fun i => ⟨α i, Nat.lt_succ_of_le (a i)⟩, o), rfl⟩).ge.trans (span_mono fun x hxMem => mem_weightedDerivationSpace_iff.2 fun O o => ?_))
   have o' : RelativeDerivation Qbar O := o.dropUnit
   have h1 := one_le_height7 z O
-  have w : FieldInequalityAt D₁ O ((Fintype.card σ + 1) * m) (g ^ (Fintype.card σ + 1)) ((ht z O)⁻¹ ^ (Fintype.card σ + 1)) := ((r O o _ _ _).2 (hFiltration10 O o)).pow _
+  have w : HasLogJacobianValuationBound D₁ O ((Fintype.card σ + 1) * m) (g ^ (Fintype.card σ + 1)) ((ht z O)⁻¹ ^ (Fintype.card σ + 1)) := ((r O o _ _ _).2 (hFiltration10 O o)).pow _
   have hG := (span_le (p := boundedSubmodule2 D₁ ((l + 1) * ((Fintype.card σ + 1) * m)) (ht z O)⁻¹ Qbar o'.2)).2 (range_subset_iff.2 fun q : (τ ⊕ σ → Fin (l + 2)) × Option (Fin n) =>
-    show FieldInequalityAt D₁ O _ ((g ^ (Fintype.card σ + 1)) ^ (l + 1) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
+    show HasLogJacobianValuationBound D₁ O _ ((g ^ (Fintype.card σ + 1)) ^ (l + 1) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
       rw [mul_assoc, mul_comm (_ ^ (l + 1))]
       refine (w.pow (l + 1)).smul ?_
       simp only [map_mul, map_prod, map_pow]
@@ -110,8 +110,8 @@ theorem form_homogeneous_quotient (lim : UniformBounds2.ExistsGrowthSubmodule) (
   rw [map_one, one_pow, one_pow, one_mul]
   rcases h1.lt_or_eq with h | h
   · exact .inl ⟨_, inv_lt_one_of_one_lt₀ h, fun y q => hG q⟩
-  refine .inr ⟨fun y q => FieldInequalityAt.mono (hG q) (inv_le_one_of_one_le₀ h1), fun y q => (span_le (p := boundedSubmodule2 D₁ _ 1 Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q⟩
-  have u : FieldInequalityAt D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by
+  refine .inr ⟨fun y q => HasLogJacobianValuationBound.mono (hG q) (inv_le_one_of_one_le₀ h1), fun y q => (span_le (p := boundedSubmodule2 D₁ _ 1 Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q⟩
+  have u : HasLogJacobianValuationBound D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by
     rw [show map_log_jacobian_det D z = 1 from (congrArg Matrix.det (Matrix.ext fun a c => (f.dual a c).trans Matrix.one_apply.symm)).trans Matrix.det_one]
     simp⟩
   have v := w.mul ((r O o _ _ _).2 u)

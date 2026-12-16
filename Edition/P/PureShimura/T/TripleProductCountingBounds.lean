@@ -19,15 +19,15 @@ def fiberMap {R : Type} [CommSemiring R] (c : ℕ) (U : R) : R :=
   U * (4 * U ^ 2 * U + (U * ((4 * U ^ 2) ^ c + 4 * U ^ 2 * (3 * U)) + 4 * U ^ 2 * U)) * U
 def hSmulFixed {R : Type} [CommSemiring R] (w P : R) : R := (1 + ((1 + w) * P + w)) * P + ((1 + w) * P + w)
 open Classical in
-def periodPoints2 {D₀ D : Datum2} (A : Finset (SymplecticGrowth D₀ D)) (s t : Finset (SquareMatrix D₀.n ℚ)) (u : Vec2 D₀.n ℝ) : Finset (Vec2 D.n ℝ) :=
+def productImage {D₀ D : Datum2} (A : Finset (SymplecticGrowth D₀ D)) (s t : Finset (SquareMatrix D₀.n ℚ)) (u : Vec2 D₀.n ℝ) : Finset (Vec2 D.n ℝ) :=
   (A ×ˢ s ×ˢ t).image fun q => reindexRat (q.1 * q.2.1 * q.2.2) u
 theorem mem_periodPoints_iff {D₀ D : Datum2} {A : Finset (SymplecticGrowth D₀ D)} {s t u b} :
-    b ∈ periodPoints2 A s t u ↔ ∃ α ∈ A, ∃ g ∈ s, ∃ g' ∈ t, reindexRat (α * g * g') u = b := by
+    b ∈ productImage A s t u ↔ ∃ α ∈ A, ∃ g ∈ s, ∃ g' ∈ t, reindexRat (α * g * g') u = b := by
   classical
   exact Finset.mem_image.trans ⟨fun ⟨q, m, e⟩ => let ⟨a, c⟩ := Finset.mem_product.1 m
     ⟨_, a, _, (Finset.mem_product.1 c).1, _, (Finset.mem_product.1 c).2, e⟩, fun ⟨α, a, g, c, g', d, e⟩ =>
       ⟨(α, g, g'), Finset.mem_product.2 ⟨a, Finset.mem_product.2 ⟨c, d⟩⟩, e⟩⟩
-theorem card_product_image_le {D₀ D : Datum2} (A : Finset (SymplecticGrowth D₀ D)) (s t u) : (periodPoints2 A s t u).card ≤ A.card * (s.card * t.card) := by
+theorem card_product_image_le {D₀ D : Datum2} (A : Finset (SymplecticGrowth D₀ D)) (s t u) : (productImage A s t u).card ≤ A.card * (s.card * t.card) := by
   classical
   exact Finset.card_image_le.trans_eq (by rw [Finset.card_product, Finset.card_product])
 theorem budget_lt_floor_bound {U n k' w₁ w₂ J T r : ℝ} {c : ℕ} (MatrixInvDetDerivative : 2 ≤ U) (hJPos5 : 0 < J) (hK6 : 0 ≤ k') (a1 : 0 ≤ w₁) (a2 : 0 ≤ w₂) (ten_pow_eight_le_T : 0 ≤ T)
@@ -68,7 +68,7 @@ theorem scheme_counting_bound (S : Scheme2) : Auxiliary56.stabilizerConclusionIm
   obtain ⟨hCls, s₁, n₁, m₁, e₁⟩ := cls p E _ v.hp.1 hDyadicP.2.2
   obtain ⟨-, s₂, n₂, m₂, e₂⟩ := cls p' E _ v'.hp.1 hDyadicQ.2.2
   have fin : ∀ Q : Vec2 D.n ℝ → Prop, (∀ α ∈ A, ∃ g ∈ s₁, ∃ g' ∈ s₂, Q (reindexRat (α * g * g') x')) →
-      ∃ Ξ : Finset _, R ≤ Ξ.card ∧ IsSeparatedSet D Γ Z Ξ ∧ ∀ b ∈ Ξ, Q b ∧ b ∈ periodPoints2 A s₁ s₂ x' := fun Q h => by
+      ∃ Ξ : Finset _, R ≤ Ξ.card ∧ IsSeparatedSet D Γ Z Ξ ∧ ∀ b ∈ Ξ, Q b ∧ b ∈ productImage A s₁ s₂ x' := fun Q h => by
     choose! g a g' a' q using h
     refine (hAlgLift (fun α => if α ∈ A then g α * g' α else 1 * 1) fun α => ?_).imp fun Ξ o => ⟨o.1, o.2.1, fun b m => ?_⟩
     · split_ifs with i
@@ -108,13 +108,13 @@ theorem scheme_counting_bound (S : Scheme2) : Auxiliary56.stabilizerConclusionIm
     refine ⟨p1, p2, hTwoPowLeAck, by linarith, f, hResidueLift, hQuinticRel, fun i => mono37 (hQuinticImage i) (hTBound _ _ (by positivity) ?_ (by omega)) fun _ _ => rfl⟩
     rw [Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 lv.1.ne') (Nat.cast_ne_zero.2 dg.1.ne')]
     linarith [(Real.log_le_self (Nat.cast_nonneg _)).trans (Nat.cast_le.2 l)]
-  have hPeriodSub : ∀ {q} {s t : Finset _} {u}, ↑s ⊆ approxClosure D₀ p E (M ^ 3) → ↑t ⊆ approxClosure D₀ q E (M ^ 3) → u ∈ D₀.X → ↑(periodPoints2 A s t u) ⊆ D.X := fun a b c _ m => by
+  have hPeriodSub : ∀ {q} {s t : Finset _} {u}, ↑s ⊆ approxClosure D₀ p E (M ^ 3) → ↑t ⊆ approxClosure D₀ q E (M ^ 3) → u ∈ D₀.X → ↑(productImage A s t u) ⊆ D.X := fun a b c _ m => by
     obtain ⟨α, i, g, j, g', l, rfl⟩ := mem_periodPoints_iff.1 m
     rw [reindexRat_mul]
     exact (pb α i g (a j)).1.2 _ ((b l).1.2 _ c)
   have hOneSub : ↑({1} : Finset (SquareMatrix D₀.n ℚ)) ⊆ approxClosure D₀ p E (M ^ 3) := fun g m => Finset.mem_singleton.1 m ▸ one_mem_approxClosure hSt
-  obtain ⟨Ξ, hXiSub, i0, hPeriodYSub, hPeriodXSub, hUnionAux⟩ : ∃ Ξ : Finset _, ↑Ξ ⊆ D.X ∧ A.image (reindexRat · x) ⊆ Ξ ∧ periodPoints2 A {1} s₁ y ⊆ Ξ ∧ periodPoints2 A s₁ s₂ x' ⊆ Ξ ∧
-      Real.log (1 + Ξ.card) ≤ (2 * a + 3 : ℕ) * X := ⟨A.image (reindexRat · x) ∪ periodPoints2 A {1} s₁ y ∪ periodPoints2 A s₁ s₂ x', fun b m =>
+  obtain ⟨Ξ, hXiSub, i0, hPeriodYSub, hPeriodXSub, hUnionAux⟩ : ∃ Ξ : Finset _, ↑Ξ ⊆ D.X ∧ A.image (reindexRat · x) ⊆ Ξ ∧ productImage A {1} s₁ y ⊆ Ξ ∧ productImage A s₁ s₂ x' ⊆ Ξ ∧
+      Real.log (1 + Ξ.card) ≤ (2 * a + 3 : ℕ) * X := ⟨A.image (reindexRat · x) ∪ productImage A {1} s₁ y ∪ productImage A s₁ s₂ x', fun b m =>
     (Finset.mem_union.1 m).elim (fun m => (Finset.mem_union.1 m).elim (fun m => let ⟨α, i, e⟩ := Finset.mem_image.1 m
       e ▸ (hA α i).1.2.2.2.1 x projectiveNumerator.1.1) fun m => hPeriodSub hOneSub m₁ projDenom.1.1 m) fun m => hPeriodSub m₁ m₂ projX.1.1 m,
     Finset.subset_union_left.trans Finset.subset_union_left, Finset.subset_union_right.trans Finset.subset_union_left,
@@ -133,7 +133,7 @@ theorem scheme_counting_bound (S : Scheme2) : Auxiliary56.stabilizerConclusionIm
       (by nlinarith [mul_le_mul hHeightWTwo hXLeU (by linarith) (by linarith)])
   obtain ⟨K, K0, F, hFProp, hZeroBounded, hLowGapTop, hShift, -⟩ := aux D Γ M w Ξ (4 * U ^ 2) s 𝔇 β h hDown ⟨⟨r, _, z, (hCastLeU _ le_rfl).trans UY, em, hPairData,
     gaussianRayAgreement_mono hChProp UY⟩, wr, lv, by linarith, by linarith, hXiSub, _, i0 (Finset.mem_image_of_mem _ a₀),
-      hp _ (Finset.mem_image_of_mem _ a₀)⟩ _ i0 (periodPoints2 A s₁ s₂ x') d Z R (hSmulFixed w (⌊fiberMap c₂ U⌋₊ + 1)) 0 hp
+      hp _ (Finset.mem_image_of_mem _ a₀)⟩ _ i0 (productImage A s₁ s₂ x') d Z R (hSmulFixed w (⌊fiberMap c₂ U⌋₊ + 1)) 0 hp
     (hFourthRoots.imp fun _ => .imp fun _ => .imp fun _ => .imp fun _ o => ⟨o.1, o.2.1, fun b m => o.2.2 b
       ((Finset.mem_image.1 m).imp fun _ e => ⟨e.1, e.2.symm⟩)⟩) (lt_of_le_of_lt (mul_le_mul_of_nonneg_left (le_trans (by
         have := Nat.floor_le (show 0 ≤ fiberMap c₂ U by rw [fiberMap]; positivity)
@@ -149,12 +149,12 @@ theorem scheme_counting_bound (S : Scheme2) : Auxiliary56.stabilizerConclusionIm
   have hPeriodStep : ∀ {q} (u : RulePiece q) (t₀ t₁ : Finset (SquareMatrix D₀.n ℚ)) u₀ u₁ (j : ℕ), logT q (M ^ 3) → IsAdmissibleField S M 𝒢 k X u₀ → IsAdmissibleField S M 𝒢 k X u₁ →
       ForwardStep (S.C D₀) u E (M ^ 3) u₀ u₁ → ↑t₀ ⊆ approxClosure D₀ p E (M ^ 3) → t₀.card ≤ E ^ a → (∀ g ∈ t₀, ∀ γ ∈ D₀.level2 3,
         ∃ δ ∈ D₀.level2 (M ^ 3), ∃ g' ∈ t₀, queryKey γ.1 * g * queryKey γ⁻¹.1 = queryKey δ.1 * g') →
-      (∀ g ∈ approxClosure D₀ q E (M ^ 3), ∃ δ ∈ D₀.level2 (M ^ 3), ∃ g' ∈ t₁, g = queryKey δ.1 * g') → periodPoints2 A t₀ t₁ u₁ ⊆ Ξ →
+      (∀ g ∈ approxClosure D₀ q E (M ^ 3), ∃ δ ∈ D₀.level2 (M ^ 3), ∃ g' ∈ t₁, g = queryKey δ.1 * g') → productImage A t₀ t₁ u₁ ⊆ Ξ →
       (∀ α ∈ A, ∃ g ∈ t₀, IsAdaptedPoint D F (reindexRat (α * g) u₀) ((K + j) * (⌊fiberMap c₂ U⌋₊ + 1) + j)) →
       ∀ α ∈ A, ∃ g ∈ t₀, ∃ g' ∈ t₁, IsAdaptedPoint D F (reindexRat (α * g * g') u₁) j := by
     intro q u t₀ t₁ u₀ u₁ j lq p0 p1 st m0 n0 hN hBeforeSub sub o α i
     by_contra! no
-    obtain ⟨k', G, hIgnore, hScaledFixed, hGraphDefect, hGBound, hLocal⟩ := hShift j (periodPoints2 {α} t₀ t₁ u₁) (fun b m => let ⟨_, a, c⟩ := mem_periodPoints_iff.1 m
+    obtain ⟨k', G, hIgnore, hScaledFixed, hGraphDefect, hGBound, hLocal⟩ := hShift j (productImage {α} t₀ t₁ u₁) (fun b m => let ⟨_, a, c⟩ := mem_periodPoints_iff.1 m
       sub (mem_periodPoints_iff.2 ⟨_, Finset.mem_singleton.1 a ▸ i, c⟩)) fun b m => by
         obtain ⟨_, a, g, c, g', c', rfl⟩ := mem_periodPoints_iff.1 m
         exact Finset.mem_singleton.1 a ▸ no g c g' c'

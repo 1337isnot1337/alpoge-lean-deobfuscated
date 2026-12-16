@@ -89,7 +89,7 @@ def PointedSystemBaseChange : Prop := ForAllPointedSystems fun Φ _ {K L} _ _ _ 
 
 def UniversalSolutionRealization : Prop := ∀ (Φ : NodalFamily2) (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L]
   (t : Spec (.of K) ⟶ Φ.T) (q : Spec (.of L) ⟶ Φ.X), IsGenericLift Φ t q →
-    ∃ (φ : Φ.RelativeHeightBounds K) (e : φ.C.field ≃ₐ[K] L), φ.t = t ∧ q = spec (e : φ.C.field →+* L) ≫ φ.q
+    ∃ (φ : Φ.ComponentValuation K) (e : φ.C.field ≃ₐ[K] L), φ.t = t ∧ q = spec (e : φ.C.field →+* L) ≫ φ.q
 
 def SmoothFiberSpecializationLaws : Prop := ForAllSmoothFibers fun {Φ E} _ _ φ => IsGenericLift Φ φ.t φ.q ∧
   (Function.Injective fun x : φ.C.RationalPoint2 => x.1 ≫ φ.i) ∧ (∀ p : Spec (.of E) ⟶ Φ.X, p ≫ Φ.π = φ.t ↔ ∃ x : φ.C.RationalPoint2,
@@ -130,8 +130,8 @@ def BasicOpenPointHeightBound : Prop := ∀ (Φ : PointedFamily2) (χ : Φ.Gauss
 
 def GlobalPointHeightBound : Prop := ∀ Φ : PointedFamily2, PointHeightBoundOnOpen Φ ⊤
 
-def ForAllMarkedPoints (Φ : PointedFamily2) (n N : ℕ) (P : ∀ {E : Type} [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E), φ.C.RationalPoint2 → ℝ →
-    Prop) : Prop := ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (x : φ.C.RationalPoint2) (y : Fin n → φ.C.RationalPoint2) H,
+def ForAllMarkedPoints (Φ : PointedFamily2) (n N : ℕ) (P : ∀ {E : Type} [Field E] [NumberField E] (φ : Φ.ComponentValuation E), φ.C.RationalPoint2 → ℝ →
+    Prop) : Prop := ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.ComponentValuation E) (x : φ.C.RationalPoint2) (y : Fin n → φ.C.RationalPoint2) H,
   Function.Injective y → φ.i x.centre2 ∉ Set.range Φ.z → (∀ j, φ.i (y j).centre2 ∈ Set.range Φ.z) → 0 ≤ H →
     BoundedMarkedPlaneModel (insert x (Set.range y)) N H → P φ x H
 
@@ -188,7 +188,7 @@ def HeightDifferenceBound2 : Prop := ∀ (m k M : ℕ) (N : ℕ+), 0 < m → ∃
 
 def LocalAdmissibleScaleBound (Φ : NodalFamily2) (U : Φ.X.Opens) (S : Φ.K → Set Φ.K) {V : Φ.T.Opens} (g : Set Γ(Φ.T, V)) (m : ℕ) :
     Prop := ∀ N : ℕ+, ∃ (M : ℕ) (N' : ℕ+),
-  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (τ κ : φ.C.field) (H : ℝ), 0 ≤ H →
+  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.ComponentValuation E) (τ κ : φ.C.field) (H : ℝ), 0 ≤ H →
     φ.IsDualisingForm (κ • D E _ τ) → (∀ a ∈ g, ∀ γ, HasSectionValueAt φ.t a γ → logHeight₁ γ ≤ H) →
       ∃ Z : Finset (φ.C.field × φ.C.field × E), Z.card ≤ M ∧ (∀ z ∈ Z, IsGapSet τ M H z) ∧ ∀ β (η : Φ.K) η', IsHomogeneousGauge β →
         HasValuesInOnOpen φ.q (β N) U (S η) → HasValueAt φ.q (η / Φ.c (pointImage φ.q) ^ m) η' →

@@ -20,7 +20,7 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
     (c : Fin m → ℂ) (hc : LinearIndependent k c)
     (F : Fin m → Polynomial (MvPolynomial (Fin n) k)) (E j : ℕ) (B : ℝ)
     (hb : ∀ p ∈ Z.periodPoints2,
-      ‖∑ a, c a * evalAtPointHom p (F a)‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) ^ E ≤ B * (1 + normSq2 p.1) ^ j)
+      ‖∑ a, c a * evalAtPointHom p (F a)‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval u.num 1 p) ^ E ≤ B * (1 + normSq2 p.1) ^ j)
     (a : Fin m) : CoordinateDomination k x ξ E j (evalPolynomialAtParams ξ t (F a)) := by
   obtain ⟨hDataZ, hX⟩ := hL
   choose X hEvalEq20 hXEq2 using hX
@@ -40,12 +40,12 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
   · intro p hp
     set D := eval p.1 Z.additional_joint_input_proof
     have hD : D ≠ 0 := hp.2
-    have hEvalX : evalAtPointHom p (X b) = Z.ratio_const_of_sq_eq u.num 1 p b * D := by
+    have hEvalX : evalAtPointHom p (X b) = Z.normalizedPolynomialEval u.num 1 p b * D := by
       rw [point_eval_eq_eval_complexification, ← hEvalEq20 b]
-      simp only [PeriodRepresentation.ratio_const_of_sq_eq, pow_one, D]
+      simp only [PeriodRepresentation.normalizedPolynomialEval, pow_one, D]
       exact (div_mul_cancel₀ _ hD).symm
     have hsum : ∑ a, c a * evalAt4 (complexifyPolynomial (F a * X b ^ E)) p =
-        (∑ a, c a * evalAtPointHom p (F a)) * (Z.ratio_const_of_sq_eq u.num 1 p b * D) ^ E := by
+        (∑ a, c a * evalAtPointHom p (F a)) * (Z.normalizedPolynomialEval u.num 1 p b * D) ^ E := by
       simp only [← point_eval_eq_eval_complexification, map_mul, map_pow, hEvalX, Finset.sum_mul]
       refine Finset.sum_congr rfl fun a _ => ?_
       ring
@@ -56,7 +56,7 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
         map_pow, eval_map_augmentedVariables]
     rw [hsum, hG]
     set σ := ∑ a, c a * evalAtPointHom p (F a)
-    set Y := Z.ratio_const_of_sq_eq u.num 1 p
+    set Y := Z.normalizedPolynomialEval u.num 1 p
     have hn : normSq2 (fun l => D ^ E * (Fin.cons 1 p.1 : Fin (n + 1) → ℂ) l ^ j) =
         (‖D‖ ^ 2) ^ E * ∑ l, (‖(Fin.cons 1 p.1 : Fin (n + 1) → ℂ) l‖ ^ 2) ^ j := by
       simp only [normSq2, Finset.mul_sum]

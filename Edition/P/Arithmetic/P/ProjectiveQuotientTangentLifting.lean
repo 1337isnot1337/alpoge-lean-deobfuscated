@@ -55,13 +55,13 @@ theorem base_smul_t_eq_y : D.y D.b₀ • D.t = D.y := smul_inv_smul₀ D.hb₀ 
 theorem t_apply (a : ι) : D.t a = D.y a / D.y D.b₀ := by
   simp [t, div_eq_inv_mul]
 
-def ratio_const_of_sq_eq (a : ι) (h : D.y a ≠ 0) : D.T := ⟨.inl (a, D.b₀), by simp [numerator5, den, h, D.hb₀]⟩
+def baseRatioIndex (a : ι) (h : D.y a ≠ 0) : D.T := ⟨.inl (a, D.b₀), by simp [numerator5, den, h, D.hb₀]⟩
 
-theorem x_base_ratio_eq_t (a : ι) (h : D.y a ≠ 0) : D.x (D.ratio_const_of_sq_eq a h) = D.t a := by
-  simp [x, ratio_const_of_sq_eq, numerator5, den, t_apply]
+theorem x_base_ratio_eq_t (a : ι) (h : D.y a ≠ 0) : D.x (D.baseRatioIndex a h) = D.t a := by
+  simp [x, baseRatioIndex, numerator5, den, t_apply]
 
 open Classical in
-def φ (a : ι) : MvPolynomial D.T ℤ := if h : D.y a ≠ 0 then X (D.ratio_const_of_sq_eq a h) else 0
+def φ (a : ι) : MvPolynomial D.T ℤ := if h : D.y a ≠ 0 then X (D.baseRatioIndex a h) else 0
 
 theorem phi_eq_zero_or_X (a : ι) : D.φ a = 0 ∨ ∃ l, D.φ a = X l := by
   unfold φ
@@ -85,7 +85,7 @@ section Fin
 
 variable [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
 
-theorem filtration_of_ne_zero (V : D.T → F) (a : ι) (h : D.y a ≠ 0) : D.filtration V a = V (D.ratio_const_of_sq_eq a h) := by
+theorem filtration_of_ne_zero (V : D.T → F) (a : ι) (h : D.y a ≠ 0) : D.filtration V a = V (D.baseRatioIndex a h) := by
   unfold filtration φ
   rw [dif_pos h, weight_target_X]
 

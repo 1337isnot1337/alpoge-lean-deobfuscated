@@ -45,23 +45,23 @@ def IsBaseChangeCompatible (u : GeometricPoint2 A ≃* PointsOverEmbedding (Ring
 def LevelStructure3.up (Φ : LevelStructure3 A g) (u : GeometricPoint2 A ≃* PointsOverEmbedding (RingHom.id _) (baseChangedGroupObject A)) : TorsionFamily (SymplecticIndex g) (PointsOverEmbedding (RingHom.id _) (baseChangedGroupObject A)) :=
   fun n => u.toMonoidHom.comp (Φ.t n)
 def IsEmbeddingCompatible (e : Algebraic2 →+* ℂ) {k : ComplexSubfield} (r : FixingAutomorphisms k →* absoluteGaloisGroup K) : Prop := ∀ σ x, e (r σ x) = σ.1 (e x)
-def CoordIndex (P : ∀ {K : Ground2} [NumberField K], AbelianVariety2 K → AbelianVariety2 K → Prop) : Prop :=
+def ForAllAbelianVarietyPairs (P : ∀ {K : Ground2} [NumberField K], AbelianVariety2 K → AbelianVariety2 K → Prop) : Prop :=
   ∀ (K : Ground2) [NumberField K] (A B : AbelianVariety2 K), P A B
 
-def DimensionUltraproduct : Prop := CoordIndex fun A _ => ∃ u, IsBaseChangeCompatible (A := A) u
-def uniformDimensionWitnessBound : Prop := ∀ (K : Ground2) (e : Algebraic2 →+* ℂ) (k : ComplexSubfield), (∀ x : K, e x ∈ k) → ∃ r : FixingAutomorphisms k →* absoluteGaloisGroup K, IsEmbeddingCompatible e r
+def BaseChangeEquivalenceExists : Prop := ForAllAbelianVarietyPairs fun A _ => ∃ u, IsBaseChangeCompatible (A := A) u
+def CompatibleGaloisRestrictionExists : Prop := ∀ (K : Ground2) (e : Algebraic2 →+* ℂ) (k : ComplexSubfield), (∀ x : K, e x ∈ k) → ∃ r : FixingAutomorphisms k →* absoluteGaloisGroup K, IsEmbeddingCompatible e r
 def EndOrderFromDual : Prop := ∀ (F α : Type) [Field F] [Fintype α] [DecidableEq α] (i : F →+* Algebraic2) (G : GroupSchemeOver F) (t : TorsionFamily α (PointsOverEmbedding i G))
   U (v : GL α ℤ) (O : Subring (Matrix α α ℤ)), IsTorsionParametrization t → Dual t t U → (∀ a, a ∈ O ↔ v.1 * a * v⁻¹.1 ∈ U) → IsEndomorphismRing G O
-def KernelFiniteness : Prop := ∀ (F α κ : Type) [Field F] [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] (i : F →+* Algebraic2)
+def SmallKernelIsogenyFromScaledInverse : Prop := ∀ (F α κ : Type) [Field F] [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] (i : F →+* Algebraic2)
   (G H : GroupSchemeOver F) (t : TorsionFamily α (PointsOverEmbedding i G)) (t' : TorsionFamily κ (PointsOverEmbedding i H)) U X Y, IsTorsionParametrization t → IsTorsionParametrization t' → Dual t t' U → X ^ card α ≤ Y →
     ((∃ a ∈ U, ∃ δ, HasScaledLeftInverse a δ) → ∃ a ∈ U, ∃ δ ≤ X, HasScaledLeftInverse a δ) → SmallKernelIsogenyExists i G H Y
-def HomAndGaloisLiftReduction : Prop := CoordIndex fun A B => ∀ g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g') X,
+def HomAndGaloisLiftReduction : Prop := ForAllAbelianVarietyPairs fun A B => ∀ g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g') X,
   (Dual (G := A.toGrp) (H := B.toGrp) Φ.t Φ'.t (Hom Φ.L Φ'.L ⊤) → HomLiftBound Φ.L Φ'.L X → GaloisMapsLiftToHom X A B) ∧
     (Dual (G := A.toGrp) (H := A.toGrp) Φ.t Φ.t (Hom Φ.L Φ.L ⊤) → CommutantGeneratedBound Φ.L X → GaloisSpansEndomorphisms X A)
-def SubgroupProjectorReduction : Prop := CoordIndex fun A _ => ∀ g (Φ : LevelStructure3 A g) X,
+def SubgroupProjectorReduction : Prop := ForAllAbelianVarietyPairs fun A _ => ∀ g (Φ : LevelStructure3 A g) X,
   Dual (G := A.toGrp) (H := A.toGrp) Φ.t Φ.t (Hom Φ.L Φ.L ⊤) → Sub Φ.L X → PairedBlockConstruction Φ.L X → StableSubgroupProjector X A
-def TorsionCountReduction : Prop := CoordIndex fun {K} _ A _ => ∀ e g (Φ : LevelStructure3 A g) (k : ComplexSubfield) (r : FixingAutomorphisms k →* absoluteGaloisGroup K) c X Y, IsEmbeddingCompatible e r → IsComplexConjugation c →
+def TorsionCountReduction : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ => ∀ e g (Φ : LevelStructure3 A g) (k : ComplexSubfield) (r : FixingAutomorphisms k →* absoluteGaloisGroup K) c X Y, IsEmbeddingCompatible e r → IsComplexConjugation c →
   X ^ card (SymplecticIndex g) ≤ Y → DiagonalTorsion (Φ.L.comap2 r) c X → importedTorsionCM Y A
-def FixedTorsionBound : Prop := CoordIndex fun A _ => ∀ (_ : LevelStructure3 A A.dim2) X, importedTorsionCM X A → LadicPrimeBound X A
+def FixedTorsionBound : Prop := ForAllAbelianVarietyPairs fun A _ => ∀ (_ : LevelStructure3 A A.dim2) X, importedTorsionCM X A → LadicPrimeBound X A
 
 end TorsionPoints2

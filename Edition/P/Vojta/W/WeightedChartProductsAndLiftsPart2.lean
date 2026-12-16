@@ -15,10 +15,10 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 namespace WeightedChartLifting
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-theorem mem_weight_at_most_of_le15 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω x) (hxy : x ≤ y) :
+theorem mem_weight_at_most_of_le15 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : UniformCoordPolynomial K n ι} (h : A ∈ weightAtMost p _ K ω x) (hxy : x ≤ y) :
     A ∈ weightAtMost p _ K ω y := mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hxy
 
-theorem prod_mem_weight_at_most_sum8 {ι α : Type} {ω : ι → ℝ} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ)
+theorem prod_mem_weight_at_most_sum8 {ι α : Type} {ω : ι → ℝ} (s : Finset α) (A : α → UniformCoordPolynomial K n ι) (d : α → ℝ)
     (h : ∀ i ∈ s, A i ∈ weightAtMost p _ K ω (d i)) : ∏ i ∈ s, A i ∈ weightAtMost p _ K ω (∑ i ∈ s, d i) := by
   classical
   induction s using Finset.induction_on with
@@ -27,12 +27,12 @@ theorem prod_mem_weight_at_most_sum8 {ι α : Type} {ω : ι → ℝ} (s : Finse
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact mul_mem_weightAtMost (h a (Finset.mem_insert_self _ _)) (ih fun b hb => h b (Finset.mem_insert_of_mem hb))
 
-theorem prod_mem_weight_at_most_card_mul2 {ι : Type} {ω : ι → ℝ} {a : ℕ} {γ : ℝ} (A : Fin a → JetCoeffIndex K n ι)
+theorem prod_mem_weight_at_most_card_mul2 {ι : Type} {ω : ι → ℝ} {a : ℕ} {γ : ℝ} (A : Fin a → UniformCoordPolynomial K n ι)
     (h : ∀ j, A j ∈ weightAtMost p _ K ω γ) : ∏ j, A j ∈ weightAtMost p _ K ω (a * γ) := by
   have := prod_mem_weight_at_most_sum8 Finset.univ A (fun _ => γ) fun j _ => h j
   rwa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
 
-theorem mul_mem_submodule_mul_weight_at_most6 {ι : Type} {M : Submodule K (JetCoeffIndex K n ι)} {c c' : ℝ} {x y : JetCoeffIndex K n ι}
+theorem mul_mem_submodule_mul_weight_at_most6 {ι : Type} {M : Submodule K (UniformCoordPolynomial K n ι)} {c c' : ℝ} {x y : UniformCoordPolynomial K n ι}
     (hx : x ∈ M * weightAtMost p _ K 1 c) (hy : y ∈ weightAtMost p _ K 1 c') : x * y ∈ M * weightAtMost p _ K 1 (c + c') := by
   induction hx using Submodule.mul_induction_on' with
   | mem_mul_mem m hm d hd =>
@@ -42,14 +42,14 @@ theorem mul_mem_submodule_mul_weight_at_most6 {ι : Type} {M : Submodule K (JetC
     rw [add_mul]
     exact add_mem hx hz
 
-theorem relation_space_mul_weight_at_most_mono {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k) (hc : c ≤ c') :
+theorem relation_space_mul_weight_at_most_mono {ι κ : Type} (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k) (hc : c ≤ c') :
     relationSpace p K n b r * weightAtMost p _ K 1 c ≤ relationSpace p K n k r * weightAtMost p _ K 1 c' :=
   mul_le_mul' (Submodule.map_mono (inf_le_inf_left _ fun _ h => mem_weight_at_most_of_le15 h (by exact_mod_cast hb)))
     fun _ h => mem_weight_at_most_of_le15 h hc
 
 def coordinate8 {ι : Type} (l : ι) (j : ℕ) (h : j < n) : CoordIndex fun _ : ι => n := ⟨(l, j), h⟩
 
-def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : JetCoeffIndex K n ι :=
+def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : UniformCoordPolynomial K n ι :=
   (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1)
 
 def frobeniusConstantCoeff (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRing S] [CharP S p] : WittVector p S →+* S :=
@@ -60,7 +60,7 @@ theorem frobeniusConstantCoeff_apply {S : Type} [CommRing S] [CharP S p] (y : Wi
 
 theorem coord_var_mem_weight_at_most_one {ι : Type} (hn : 0 < n) (l : ι) : coordVar p K n l ∈ weightAtMost p _ K 1 1 := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  have hu : (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (coordinate8 l 0 hn) : JetCoeffIndex K n ι) := dif_pos hn
+  have hu : (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (coordinate8 l 0 hn) : UniformCoordPolynomial K n ι) := dif_pos hn
   rw [coordVar, hu, X_pow_eq_monomial]
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), indexWeight, Finsupp.weight_apply, Finsupp.sum_single_index (by simp)]
@@ -84,7 +84,7 @@ theorem pull_inl_witt_variables_coeff {α β : Type} (a : α) (j : ℕ) :
     rw [e, e', map_zero]
 
 theorem jet_relation_prod_sub_pow_mul_prod {α β : Type} {den : MvPolynomial α (WittVector p K)} {num : β → MvPolynomial α (WittVector p K)}
-    {a : ℕ} (P R : Fin a → JetCoeffIndex K n (α ⊕ β)) (g : JetCoeffIndex K n (α ⊕ β))
+    {a : ℕ} (P R : Fin a → UniformCoordPolynomial K n (α ⊕ β)) (g : UniformCoordPolynomial K n (α ⊕ β))
     (h : ∀ j, VanishesOnGraph p K n den num (P j - g * R j)) :
     VanishesOnGraph p K n den num (∏ j, P j - g ^ a * ∏ j, R j) := by
   intro S _ _ x h0 hrel
@@ -95,7 +95,7 @@ theorem jet_relation_prod_sub_pow_mul_prod {α β : Type} {den : MvPolynomial α
     sub_self]
 
 theorem jet_relation_pow_sub_pow {α β : Type} {den : MvPolynomial α (WittVector p K)} {num : β → MvPolynomial α (WittVector p K)}
-    {Y Z : JetCoeffIndex K n (α ⊕ β)} (a : ℕ) (h : VanishesOnGraph p K n den num (Y - Z)) :
+    {Y Z : UniformCoordPolynomial K n (α ⊕ β)} (a : ℕ) (h : VanishesOnGraph p K n den num (Y - Z)) :
     VanishesOnGraph p K n den num (Y ^ a - Z ^ a) := by
   intro S _ _ x h0 hrel
   have := h S x h0 hrel
@@ -130,11 +130,11 @@ variable [CharP K p]
 theorem denominator_frobenius_power_weight_bound {α β : Type} (hn : 0 < n) {den : MvPolynomial α (WittVector p K)} {N : ℕ}
     (hden : den.totalDegree ≤ N) : denominatorFrobeniusPower p K n (β := β) den ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 N := by
   have key : denominatorFrobeniusPower p K n (β := β) den =
-      ((frobeniusConstantCoeff p n (JetCoeffIndex K n (α ⊕ β))).comp (evalWittPolynomial p K fun a => wittVariables p (fun _ : α ⊕ β => n) K (.inl a))) den := rfl
+      ((frobeniusConstantCoeff p n (UniformCoordPolynomial K n (α ⊕ β))).comp (evalWittPolynomial p K fun a => wittVariables p (fun _ : α ⊕ β => n) K (.inl a))) den := rfl
   rw [key, evalWittPolynomial, comp_eval₂Hom, coe_eval₂Hom, eval₂_eq]
   refine Submodule.sum_mem _ fun m hm => ?_
-  have hc : ((frobeniusConstantCoeff p n (JetCoeffIndex K n (α ⊕ β))).comp (WittVector.map (algebraMap K (JetCoeffIndex K n (α ⊕ β))))) (den.coeff m) =
-      algebraMap K (JetCoeffIndex K n (α ⊕ β)) ((den.coeff m).coeff 0 ^ p ^ (n - 1)) := by
+  have hc : ((frobeniusConstantCoeff p n (UniformCoordPolynomial K n (α ⊕ β))).comp (WittVector.map (algebraMap K (UniformCoordPolynomial K n (α ⊕ β))))) (den.coeff m) =
+      algebraMap K (UniformCoordPolynomial K n (α ⊕ β)) ((den.coeff m).coeff 0 ^ p ^ (n - 1)) := by
     rw [RingHom.comp_apply, frobeniusConstantCoeff_apply, WittVector.map_coeff, map_pow]
   rw [hc, ← Algebra.smul_def]
   refine Submodule.smul_mem _ _ (mem_weight_at_most_of_le15 (prod_mem_weight_at_most_sum8 _ _ (fun i => (m i : ℝ) * 1)
@@ -161,8 +161,8 @@ theorem lifting_of_chart_regularity : weightedCopyAmplificationReduction := by
   obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hFrob
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
   set D := denominatorFrobeniusPower p K n (β := β) den with hDDef
-  set H : JetCoeffIndex K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) with hHDef
-  set jetCoeff : JetCoeffIndex K n (α ⊕ β) := leftVariableFrobeniusPower p K n (β := β) u with hxb
+  set H : UniformCoordPolynomial K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) with hHDef
+  set jetCoeff : UniformCoordPolynomial K n (α ⊕ β) := leftVariableFrobeniusPower p K n (β := β) u with hxb
   have ht₀ : 0 ≤ t₀ := (hτ (.inl u)).1.trans (hτ (.inl u)).2
   have hUnitBounds : ∀ l : α ⊕ β, 0 ≤ (1 : α ⊕ β → ℝ) l ∧ (1 : α ⊕ β → ℝ) l ≤ 1 := fun _ => ⟨zero_le_one, le_rfl⟩
   have hD : D ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 N := denominator_frobenius_power_weight_bound hn hden
@@ -171,16 +171,16 @@ theorem lifting_of_chart_regularity : weightedCopyAmplificationReduction := by
       (f := fun s => (Sum.inl (e s) : α ⊕ β)))
     exact mem_weightAtMost_iff.2 fun c hc => le_of_eq (mem_exactWeight_iff.1 h1 c hc)
   have hLeftCoordWeight : jetCoeff ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 1 := coord_var_mem_weight_at_most_one hn (Sum.inl u : α ⊕ β)
-  have hWeightMap : ∀ x : JetCoeffIndex K n α, x ∈ weightAtMost p _ K 1 (a * k) →
+  have hWeightMap : ∀ x : UniformCoordPolynomial K n α, x ∈ weightAtMost p _ K 1 (a * k) →
       pull p K n Sum.inl x ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 (a * k) :=
     fun x hx => (hIterRegular Sum.inl Sum.inl_injective).1 1 _ x hx
-  have hTWeight : ∀ x : JetCoeffIndex K n (α ⊕ β), x ∈ weightAtMost p _ K 1 (a * k) → T x ∈ weightAtMost p _ K 1 k' := fun x hx =>
+  have hTWeight : ∀ x : UniformCoordPolynomial K n (α ⊕ β), x ∈ weightAtMost p _ K 1 (a * k) → T x ∈ weightAtMost p _ K 1 k' := fun x hx =>
     mem_weight_at_most_of_le15 (hHomogeneous 1 1 _ x zero_le_one hUnitBounds hx) (by
       have h1 : a * k + (n * N + N + 1) * 1 ≤ k' := by rw [hk']; omega
       have h2 := (Nat.cast_le (α := ℝ)).2 h1
       push_cast at h2 ⊢
       linarith)
-  let 𝒳 : Submodule K (JetCoeffIndex K n (α ⊕ β)) := Submodule.span K (Set.range fun f : Fin a → Fin m => T (∏ j, P (f j)))
+  let 𝒳 : Submodule K (UniformCoordPolynomial K n (α ⊕ β)) := Submodule.span K (Set.range fun f : Fin a → Fin m => T (∏ j, P (f j)))
   have hgen : ∀ f : Fin a → Fin m, T (∏ j, P (f j)) ∈ 𝒳 := fun f => Submodule.subset_span ⟨f, rfl⟩
   have hRelEq : ∀ c : ℕ, squareThickening p K n ((1 : ℕ) : ℝ) c (rel p K n den num) = relationSpace p K n c (rel p K n den num) :=
     fun c => by simp only [squareThickening, relationSpace, Nat.cast_one]
@@ -243,7 +243,7 @@ theorem lifting_of_chart_regularity : weightedCopyAmplificationReduction := by
         ring
       rw [e]
       exact Submodule.smul_mem _ c h₁
-  · set Y : JetCoeffIndex K n (α ⊕ β) := ∑ i, pull p K n Sum.inl (A i) * P i with hYDef
+  · set Y : UniformCoordPolynomial K n (α ⊕ β) := ∑ i, pull p K n Sum.inl (A i) * P i with hYDef
     have hYPow : Y ^ a = ∑ f : Fin a → Fin m, pull p K n Sum.inl (∏ j, A (f j)) * ∏ j, P (f j) := by
       rw [hYDef, ← Fin.prod_const, Finset.prod_univ_sum (fun _ => Finset.univ)
         (fun _ i => pull p K n Sum.inl (A i) * P i), Fintype.piFinset_univ]

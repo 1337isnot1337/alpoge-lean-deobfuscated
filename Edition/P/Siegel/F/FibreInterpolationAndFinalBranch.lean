@@ -124,7 +124,7 @@ theorem final_branch_from_inputs2 : FinalBranchFromInputs := by
     obtain ⟨γ, hγ, hh⟩ := hB.sep _ (hH p hp) τ (hWs τ hτ)
       ⟨bound_of_combined_polynomial_families M τ c₀ / bound_of_combined_polynomial_families M (sym p.2.1) c₀, div_ne_zero hSpecRw h5, funext fun k => by
         have := congrFun hpx (some k)
-        simp only [thetaCoordinates3, Option.elim, ratio_const_of_sq_eq, h1] at this
+        simp only [thetaCoordinates3, Option.elim, valueRatio, h1] at this
         rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, this, div_mul_cancel₀ _ hSpecRw]⟩
     exact ⟨γ, hγ, _, ⟨p, hp, rfl⟩, hh⟩
   · rintro M' _ ⟨k, R, -, -, rfl⟩ _ ⟨k', R', -, -, rfl⟩ h0

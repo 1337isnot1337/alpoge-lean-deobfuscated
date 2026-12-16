@@ -14,7 +14,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
 open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField
-open ArithmeticCore.E (PrimePowerApproximationData ParameterSet ContainsSpecialLinear2 hWMeasurable combinedParameterBound)
+open ArithmeticCore.E (PrimePowerApproximationData ParameterSet LargeParameterBounds hWMeasurable combinedParameterBound)
 
 structure ParameterRegime (F : Type) [Field F] [NumberField F] (n Q U p j₀ : ℕ) (J t : ℝ) : Prop where
   Q_lower_bound : 100 ≤ Q ∧ 0 < n ∧ n ≤ Q ∧ Q ^ 100 ≤ U ∧ (U : ℝ) ^ 60 ≤ t
@@ -58,7 +58,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q U j₀ : ℕ) (J t : �
 structure FrameReduction (S₀ : PrimePowerApproximationData A.d₀ n) (S : IntervalDimensionModel A n) (b C Q U p j₀ r : ℕ) (J t : ℝ) : Prop where
   par : ParameterRegime A.F n Q U p j₀ J t
   num : ParameterSet S₀ b J t
-  hundred_le_lam : ContainsSpecialLinear2 n b C S₀.c₀ J t
+  hundred_le_lam : LargeParameterBounds n b C S₀.c₀ J t
   above : Over S₀ S
   sizes : S₀.sizes = levelGrid Q p r J t
   count : 30 * (r + 1) ^ n * (p + 1) ^ n ≤ U

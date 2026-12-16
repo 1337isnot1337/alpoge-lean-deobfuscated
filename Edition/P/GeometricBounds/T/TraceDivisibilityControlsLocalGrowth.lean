@@ -17,9 +17,9 @@ open LaurentBasics
 variable {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} {φ a : A} {b : Fin k → A} {D : ℂ[X]}
 
 private theorem trace_tendsto_zero_of_factor_relation (hb : IsPolyBasis φ b) {β : ℂ} {m : ℕ} {E : ℂ[X]}
-    (h : ∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = ((X - C β) ^ m * E).eval T * Q.eval T) {s y : A}
+    (h : ∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = ((X - C β) ^ m * E).eval T * Q.eval T) {s y : A}
     (hs : s * (φ - algebraMap ℂ A β) ^ m = y * ((φ - algebraMap ℂ A β) * a)) (z : A) :
-    Tendsto (fun T => ∑ᶠ x ∈ periodPoints2 φ T, x z * x s) (𝓝[≠] β) (𝓝 0) := by
+    Tendsto (fun T => ∑ᶠ x ∈ algHomFiber φ T, x z * x s) (𝓝[≠] β) (𝓝 0) := by
   obtain ⟨Q, hQ⟩ := h (z * y)
   have hl : Tendsto (fun T => ((X - C β) * E * Q).eval T) (𝓝[≠] β) (𝓝 0) :=
     (((X - C β) * E * Q).continuous.tendsto' β 0 (by simp)).mono_left nhdsWithin_le_nhds
@@ -36,10 +36,10 @@ private theorem trace_tendsto_zero_of_factor_relation (hb : IsPolyBasis φ b) {�
   simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C]
   ring
 
-theorem local_growth_of_trace_divisibility (hb : IsPolyBasis φ b) (hk : 0 < k) (hCardEventually2 : ∀ᶠ T in cofinite, (periodPoints2 φ T).ncard = k)
+theorem local_growth_of_trace_divisibility (hb : IsPolyBasis φ b) (hk : 0 < k) (hCardEventually2 : ∀ᶠ T in cofinite, (algHomFiber φ T).ncard = k)
     (hA : IsIntegrallyClosed A) (hD : D ≠ 0)
-    (h : ∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T) (β : ℂ) :
-    ∃ (N : ℕ) (C : ℝ), 0 < N ∧ ∀ᶠ T in 𝓝[≠] β, ∀ x ∈ periodPoints2 φ T, ‖(T - β) * (x a / D.eval T)‖ ^ N ≤ C * ‖T - β‖ := by
+    (h : ∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T) (β : ℂ) :
+    ∃ (N : ℕ) (C : ℝ), 0 < N ∧ ∀ᶠ T in 𝓝[≠] β, ∀ x ∈ algHomFiber φ T, ‖(T - β) * (x a / D.eval T)‖ ^ N ≤ C * ‖T - β‖ := by
   have := hb.isDedekindDomain_of_integrallyClosed hA
   obtain ⟨E, hE, hβ⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd D hD β
   generalize D.rootMultiplicity β = m at hE

@@ -367,7 +367,7 @@ omit hy [Algebra.FiniteType ℤ B] in
 theorem copyIndex (M0 : M ≠ 0) {t : Fin s.m → ℂ} (ht : AlgebraicIndependent ℤ t) : ∃ ε : B →+* ℂ, Function.Injective ε := by
   have l := powers_le_nonZeroDivisors_of_noZeroDivisors (Nat.cast_ne_zero (R := B) |>.2 M0)
   have := IsLocalization.isDomain_localization l
-  obtain ⟨y, -, e⟩ := extendLie.R.periodPoints2 expDot (aeval t).toRingHom Ideal.isPrime_bot (((RingHom.injective_iff_ker_eq_bot _).1
+  obtain ⟨y, -, e⟩ := extendLie.R.exists_lift_with_ker_of_etale expDot (aeval t).toRingHom Ideal.isPrime_bot (((RingHom.injective_iff_ker_eq_bot _).1
     ((injective_iff_map_eq_zero _).2 fun a o => by_contra fun z => (extendLie.R.etale_map_isRegular expDot (.of_ne_zero z)).ne_zero o)).trans
       ((RingHom.injective_iff_ker_eq_bot _).1 ht).symm)
   exact ⟨y.comp (algebraMap _ _), ((RingHom.injective_iff_ker_eq_bot y).2 e).comp (IsLocalization.injective _ l)⟩

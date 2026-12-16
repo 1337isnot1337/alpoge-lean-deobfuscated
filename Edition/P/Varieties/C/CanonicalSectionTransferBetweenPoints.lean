@@ -22,7 +22,7 @@ theorem vanishing_and_on_of_isPoint {n d : ℕ} {J : Type} [Fintype J] (o : Dire
 theorem exists_homogeneous_relation_transport [CharZero E] (fr : PointHeightBoundsAndGeneralType) (fb : SectionsRealizePolynomials) {n d a b e e' : ℕ} {J : Type} [Fintype J] {G G' : J → Poly2 N E} {l l' : Fin N}
     {S S' : Fin n → Fin N} {x x' : Fin N → R} {D D' γ γ'} (a0 : 0 < a) (hbPos9 : 0 < b) (h : ∀ j, (G j).IsHomogeneous d) (h' : ∀ j, (G' j).IsHomogeneous d)
     (P : GenericFramedPoint G l S x D) (P' : GenericFramedPoint G' l' S' x' D') (s : IsLocalCompleteIntersection (N - (n + 1)) G) (c : DeterminantChartData n a b e (gen G) γ)
-    (c' : DeterminantChartData n a b e' (gen G') γ') (j : R) (hj : ∀ O m g, UniformBounds2.FieldInequalityAt D' O m g 1 → UniformBounds2.FieldInequalityAt D O m (g * j ^ m) 1) : ∃ k₀, ∀ t ≥ k₀, ∀ f' : Poly2 N E,
+    (c' : DeterminantChartData n a b e' (gen G') γ') (j : R) (hj : ∀ O m g, UniformBounds2.HasLogJacobianValuationBound D' O m g 1 → UniformBounds2.HasLogJacobianValuationBound D O m (g * j ^ m) 1) : ∃ k₀, ∀ t ≥ k₀, ∀ f' : Poly2 N E,
       f'.IsHomogeneous (b * t) → ∃ f : Poly2 N E, f.IsHomogeneous (b * t) ∧
         aeval x f = aeval x' f' * (j ^ a * aeval x (diagonalChartPolynomial γ l S) / aeval x' (diagonalChartPolynomial γ' l' S')) ^ t := by
   obtain ⟨k₀, H⟩ := fb N n d E R J G l S x D h P a b e γ a0 hbPos9 s c
@@ -46,7 +46,7 @@ theorem ProjectiveVarieties2.comparison_of_directions_and_frame_bounds : Directi
   obtain ⟨topGram, hThreeLePow⟩ := ProjectiveDerivationLemmas.vanishing_and_on_of_isPoint o h' P'
   have n1 : aeval x (diagonalChartPolynomial γ l S) ≠ 0 := (cc N n a b e d E E R _ _ _ γ l S x D h c hOneLeI P.one (fun i => (D i).map_algebraMap) P.frame.dual).1
   have hTorusNe : aeval x' (diagonalChartPolynomial γ' l' S') ≠ 0 := (cc N n a b e' d E E R _ _ _ γ' l' S' x' D' h' c' hThreeLePow P'.one (fun i => (D' i).map_algebraMap) P'.frame.dual).1
-  obtain ⟨j, hjNeZero, hj, hj'⟩ : ∃ j : R, j ≠ 0 ∧ (∀ O m g, UniformBounds2.FieldInequalityAt D' O m g 1 → UniformBounds2.FieldInequalityAt D O m (g * j ^ m) 1) ∧ ∀ O m g, UniformBounds2.FieldInequalityAt D O m g 1 → UniformBounds2.FieldInequalityAt D' O m (g * j⁻¹ ^ m) 1 := by
+  obtain ⟨j, hjNeZero, hj, hj'⟩ : ∃ j : R, j ≠ 0 ∧ (∀ O m g, UniformBounds2.HasLogJacobianValuationBound D' O m g 1 → UniformBounds2.HasLogJacobianValuationBound D O m (g * j ^ m) 1) ∧ ∀ O m g, UniformBounds2.HasLogJacobianValuationBound D O m g 1 → UniformBounds2.HasLogJacobianValuationBound D' O m (g * j⁻¹ ^ m) 1 := by
     obtain ⟨hjNeZero, hj⟩ := (u.left_supplement_of_base E R P.frame.fg (Fin n) _ P'.frame.tb).2 _ D P.frame
     exact ⟨_, hjNeZero, fun O m g ⟨w, h1, h2⟩ => ⟨w, h1, ProjectiveDerivationLemmas.valuation_mul_pow_le O (hj D' P'.frame w) h2⟩,
       fun O m g ⟨w, h1, h2⟩ => ⟨w, h1, ProjectiveDerivationLemmas.valuation_mul_pow_le O ((eq_inv_mul_iff_mul_eq₀ hjNeZero).2 (hj D' P'.frame w).symm) h2⟩⟩

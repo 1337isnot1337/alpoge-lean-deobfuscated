@@ -97,7 +97,7 @@ theorem ChartFrameData.CompatibleScaledChartData.stack_and_matrix_size_bounds (h
     · have hinv := eq_inv_of_mul_eq_one_right (ht.compat16.valid_of_compatible_branch_data.branch.inverse _ _ (c.ne_of_mem f r hr))
       have hValueBound : ∀ k, ν.size (t.base.value2 k) ≤ (jump2^[6] G)^[0] b := fun k => by
         rw [ht.compat16.value]; exact ha k
-      rw [ChartBranchData.ratio_const_of_sq_eq, hinv]
+      rw [ChartBranchData.branchDiffRatio, hinv]
       refine hH.up (ν.val_prod_le_add hH (ν.scheme_sub_le_sum_pair hH (hValueBound _) (hValueBound _)) ?_) (by omega)
       rw [hν, scaled_height_size_inv]
       exact ν.scheme_sub_le_sum_pair hH (hValueBound _) (hValueBound _)

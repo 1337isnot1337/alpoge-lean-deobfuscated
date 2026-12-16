@@ -23,8 +23,8 @@ theorem eval_section_tangent_entry (c : γ → F) (z : SystemData2 s r φ F) (l 
   simp [evaluationHom2, tangentVariable, tailCoords]
 
 theorem eval_section_u (c : γ → F) (z : SystemData2 s r φ F) (a : Bool) :
-    evaluationHom2 c (tailCoords z) (exists_uniform_multiplier_of_lifts (γ := γ) (s := s) (r := r) (φ := φ) a) = z.u a := by
-  simp [evaluationHom2, exists_uniform_multiplier_of_lifts, tailCoords]
+    evaluationHom2 c (tailCoords z) (unitFactorVariable (γ := γ) (s := s) (r := r) (φ := φ) a) = z.u a := by
+  simp [evaluationHom2, unitFactorVariable, tailCoords]
 
 theorem eval_section_v_true (c : γ → F) (z : SystemData2 s r φ F) :
     evaluationHom2 c (tailCoords z) (size (γ := γ) (s := s) (r := r) (φ := φ) true) = z.v true := by
@@ -46,7 +46,7 @@ theorem eval_stage_denominator_ne_zero : StageDenominatorNonvanishing := by
   rcases i with l | a | u | j | ⟨j, f, i⟩ | u
   · rw [show stageFactorPoly P 𝓛 (.inl l) = coord2 l from rfl, eval_section_coordinate]
     exact hU.1 l
-  · rw [show stageFactorPoly P 𝓛 (.inr (.inl a)) = exists_uniform_multiplier_of_lifts a from rfl, eval_section_u]
+  · rw [show stageFactorPoly P 𝓛 (.inr (.inl a)) = unitFactorVariable a from rfl, eval_section_u]
     exact (hU.2.1 a).1
   · rw [show stageFactorPoly P 𝓛 (.inr (.inr (.inl u))) = size true from rfl, eval_section_v_true]
     exact (hU.2.1 true).2

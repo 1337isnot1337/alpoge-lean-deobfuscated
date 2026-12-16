@@ -73,7 +73,7 @@ theorem exists_unit_denominator3 {O : ValuationSubring K} {θ : K} {χ : k[X]} (
   have vs' : O.valuation (s : K) = 1 := hSSpec
   exact ⟨_, G b, _, G s, by rw [map_mul, hDerivValOne, vs', one_mul], by rw [hb']; ring⟩
 
-theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} {θ : K} {χ : k[X]} (hChart15 : UniformBounds2.IsEtaleGenerator O θ χ) {γ : O.ValueGroup} (hGammaLt : γ < 1) (h : ∀ x : k, O.valuation (algebraMap k K x) < 1 → O.valuation (algebraMap k K x) ≤ γ)
+theorem valuation_le_on_adjoin_of_etale_generator {O : ValuationSubring K} {θ : K} {χ : k[X]} (hChart15 : UniformBounds2.IsEtaleGenerator O θ χ) {γ : O.ValueGroup} (hGammaLt : γ < 1) (h : ∀ x : k, O.valuation (algebraMap k K x) < 1 → O.valuation (algebraMap k K x) ≤ γ)
     (a : K) (hMemAdjoin9 : a ∈ IntermediateField.adjoin k {θ}) (ha : O.valuation a < 1) : O.valuation a ≤ γ := by
   have hMaxIdealValLt : ∀ x : O.comap (algebraMap k K), x ∈ IsLocalRing.maximalIdeal _ → O.valuation (algebraMap k K x) < 1 := fun x m =>
     (comap_valuation_isEquiv2 _ O).lt_one_iff_lt_one.1 ((ValuationSubring.valuation_lt_one_iff _ x).1 m)
@@ -420,7 +420,7 @@ theorem exists_unramified_extension (dvr_of_transcendence_center : UniformBounds
   have m : algebraMap L Ω (η * algebraMap K L π) = algebraMap L Ω η * algebraMap K Ω π := by rw [map_mul, ← IsScalarTower.algebraMap_apply]
   have v : O.valuation (algebraMap L Ω (η * algebraMap K L π)) = O.valuation (algebraMap K Ω π) := by rw [m, map_mul, hNatUnit, one_mul]
   have un : UniformBounds2.Uniform2 (O.comap (algebraMap L Ω)) (η * algebraMap K L π) := ⟨fun z => hEpsSpec (by simpa [z] using v.symm), (comap_valuation_lt_one_iff8 _).2 (v.trans_lt ((comap_valuation_lt_one_iff8 _).1 hValSpec)), fun a l =>
-    (comap_valuation_le_iff12 _).2 ((exists_uniform_multiplier_of_lifts hChart15 ((comap_valuation_lt_one_iff8 _).1 hValSpec) (fun y h => (comap_valuation_le_iff12 _).1 (hDVR y ((comap_valuation_lt_one_iff8 _).2 h))) _ (hL.le ⟨a, rfl⟩) ((comap_valuation_lt_one_iff8 _).1 l)).trans_eq v.symm)⟩
+    (comap_valuation_le_iff12 _).2 ((valuation_le_on_adjoin_of_etale_generator hChart15 ((comap_valuation_lt_one_iff8 _).1 hValSpec) (fun y h => (comap_valuation_le_iff12 _).1 (hDVR y ((comap_valuation_lt_one_iff8 _).2 h))) _ (hL.le ⟨a, rfl⟩) ((comap_valuation_lt_one_iff8 _).1 l)).trans_eq v.symm)⟩
   refine ⟨L, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _, e, f2, Nat.pos_of_ne_zero e0, by rw [m, mul_pow, hη, hπ, map_mul, map_pow], un,
     (dvr_of_transcendence_center ℚ L f2 σ _ _ i ⟨hx.1.algebraMap_comp, (comap_valuation_lt_one_iff8 _).2 ?_, fun P a b => (comap_valuation_eq_one_iff5 _).2 ?_⟩).2.2.2.1 _ un, fun δ h => hL ▸ eta K Ω O _ _ δ hChart15 h⟩
   · rw [Function.comp_apply, ← IsScalarTower.algebraMap_apply]

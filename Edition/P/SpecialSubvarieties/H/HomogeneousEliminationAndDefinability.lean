@@ -113,7 +113,7 @@ theorem htSpec (fx : GrowthBounds.IsTrivialOn) (f : hErrorNonneg2.Frame) (G : Ge
   have hEZeroBound := GrowthBounds.le_E 0 R
   have hCardLeE : Fintype.card (PreservesUpper g r M) ≤ GrowthBounds.E 1 R := by
     rw [Fintype.card_prod, Fintype.card_option, show Fintype.card (LayeredIndex g M) = M ^ (2 * g) by simp [two_mul]]
-    refine (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Fintype.card_subtype_le _) 1)).trans (GrowthBounds.cross_layer_cons_zero hR ?_)
+    refine (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Fintype.card_subtype_le _) 1)).trans (GrowthBounds.le_E_one_of_Le hR ?_)
     simp only [Fintype.card_prod, Fintype.card_fin]
     have := A.le.2
     repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound

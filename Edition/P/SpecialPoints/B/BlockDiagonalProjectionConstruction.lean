@@ -136,7 +136,7 @@ theorem exists_bounded_commuting_idempotents (lin : GaloisAnnihilatorHeightBound
     obtain ⟨i, k, i0, one_le_I_two, hK6, k1_2, e⟩ := (hMemQ a).1 ha
     obtain ⟨μ, hμ⟩ := Nat.dvd_factorial i0 one_le_I_two
     have ν : matrixTracedHeight 13 (E 2 R) (logDeriv2 c ℚ - a • 1) := (comparison_matrix_traced_height lin n s).sub2 (matrixTracedHeight.smul (.pairSub (heightAtMost_iff.2 ⟨i, k, Nat.le_add_right_of_le one_le_I_two, hK6,
-      Nat.le_add_left_of_le k1_2, by simpa using e⟩) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b (x1.add hFiveDimBound).mono))) .one2)
+      Nat.le_add_left_of_le k1_2, by simpa using e⟩) (GrowthBounds.up (GrowthBounds.le_E_one_of_Le b (x1.add hFiveDimBound).mono))) .one2)
     obtain ⟨G, g1, g2⟩ := lin _ _ (E 3 R) _ (b.E 3) (GrowthBounds.le_E_of_le 3 l) (GrowthBounds.le_E_of_le 3 l) fun x y => (ν.mul (b.E 2) (GrowthBounds.le_E_of_le 2 l) ν x y).heightAtMost_E_succ b
     have ν' : matrixTracedHeight 0 (E 4 R) (logDeriv2 c ℚ - a • 1) := fun x y => .pairSub ((ν x y).heightAtMost_E_succ b) (GrowthBounds.up le_rfl)
     have hMuPos : 0 < μ := Nat.pos_of_mul_pos_left (hμ ▸ Nat.factorial_pos _)
@@ -169,13 +169,13 @@ theorem exists_bounded_commuting_idempotents (lin : GaloisAnnihilatorHeightBound
     exact C.slotDegree C (φ := id) (fun a _ v h => by rw [mulVec_mulVec, comparison_commutes_ad, ← mulVec_mulVec, h, mulVec_smul, id]) _
   have countable_algebraicClosure_rat : Le 2 R (Fintype.card Q) := (x1.mul hFiveDimBound).of_le2 (by simpa using cartanForm_map_one)
   let π := (Fintype.equivFin (Option (Σ a : Q, Fin (μ a)))).symm
-  refine ⟨_, GrowthBounds.cross_layer_cons_zero b ?_, fun i => (π i).elim (1 - ∑ a, e a) fun p => e p.1, (g + g).factorial, Nat.factorial_pos _,
-    GrowthBounds.cross_layer_cons_zero b x1.factorial3.mono, fun i => ?_, fun x h => ?_, fun y hy v p => ?_⟩
+  refine ⟨_, GrowthBounds.le_E_one_of_Le b ?_, fun i => (π i).elim (1 - ∑ a, e a) fun p => e p.1, (g + g).factorial, Nat.factorial_pos _,
+    GrowthBounds.le_E_one_of_Le b x1.factorial3.mono, fun i => ?_, fun x h => ?_, fun y hy v p => ?_⟩
   · simp only [Fintype.card_option, Fintype.card_sigma, Fintype.card_fin]
     exact Le.add (Le.sum2 countable_algebraicClosure_rat.mono fun a _ => ((x1.factorial3.mul hFiveDimBound.mono).of_le2 (μ1 a)).mono) .discriminant_estimates_le_bound
   · beta_reduce
     obtain _ | p := π i
-    · refine ⟨?_, fun x => ?_, fun x y => (matrixTracedHeight.one2.sub2 (matrixTracedHeight.sum2 (b.E 4) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b countable_algebraicClosure_rat.mono)) e1) x y).heightAtMost_E_succ b⟩ <;>
+    · refine ⟨?_, fun x => ?_, fun x y => (matrixTracedHeight.one2.sub2 (matrixTracedHeight.sum2 (b.E 4) (GrowthBounds.up (GrowthBounds.le_E_one_of_Le b countable_algebraicClosure_rat.mono)) e1) x y).heightAtMost_E_succ b⟩ <;>
         rw [Option.elim, e0]
       · simp [sub_mul, mul_sub, Finset.sum_mul_sum, hProjectionMul]
       · simp only [sub_mul, mul_sub, Finset.sum_mul, Finset.mul_sum, hProjectionCommutesAd, one_mul, mul_one]
@@ -269,7 +269,7 @@ theorem wiring_construction (on : HermitianTransfer.HermitianPointsHaveDomainLif
         rw [monoElt _ _ _ _ (hComplementCommutesAd i) (hEpsilonCommutesAd i), sub_mul, one_mul, one_le_I_two, sub_self, zero_mulVec],
       fun l => cm _ _ _ _ fun i => by rw [monoElt _ _ _ _ (hComplementCommutesAd i) (hComplementCommutesAd i), p1, mulVec_zero]⟩,
     blockDiagonal_mem_upperHalf fun i => (hτ i).1.1, (((complex_structure_properties _).1 _ (blockDiagonal_mem_upperHalf fun i => (hτ i).1.1)).2.2.2.2 _).2 ?_⟩, q, q0, GrowthBounds.up cartanForm_map_one,
-    ⟨GrowthBounds.up (GrowthBounds.le_E_succ_of_Le b (.mul (.pairSub hjSpec) (.pairSub (GrowthBounds.le_E_of_le 1 s.1)))), GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b (.add (.pairSub s.2.1) (.pairSub n.2.1.1))),
+    ⟨GrowthBounds.up (GrowthBounds.le_E_succ_of_Le b (.mul (.pairSub hjSpec) (.pairSub (GrowthBounds.le_E_of_le 1 s.1)))), GrowthBounds.up (GrowthBounds.le_E_one_of_Le b (.add (.pairSub s.2.1) (.pairSub n.2.1.1))),
       fun k x y => heightAtMost_mono ((matrixTracedHeight.φ (fun i => hs l (fun x => tracedHeight.sum2 (b.E 5) (.pairSub l) fun z => (he i x z).mul (by
         rw [Pi.single_apply]; exact .ite6 _ .one2)) s.2.2.1) x y).heightAtMost_E_succ b) (GrowthBounds.up le_rfl),
       fun k x y => heightAtMost_mono ((matrixTracedHeight.φ (fun i => (hs l (fun x => tracedHeight.sum2 (b.E 5) (.pairSub l) fun z => (matrixTracedHeight.one2.sub2 (he i) x z).mul

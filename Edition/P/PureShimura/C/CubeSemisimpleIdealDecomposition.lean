@@ -41,7 +41,7 @@ theorem embed2 (R : IntegralChangeOfBasis H 𝔲) (m : y.1 ∈ H) (c : ∀ z : �
   obtain ⟨J, _, B', w', W'⟩ := exists_weightBasis b'
   choose q _ e using fun i => ResidueVector (x := y) ((pow_three _).trans (LinearMap.ext c)) (b'.sl2 i).e_ne_zero
     (b'.baseSupp_apply_smul_e i ⟨y, m⟩).symm
-  choose η k using fun i j => (M.cross_layer_cons_zero (isSl2Triple_map (f := 𝔲.incl) Subtype.val_injective (b'.sl2 i)) (b.sl2 j).e_ne_zero
+  choose η k using fun i j => (M.integral_weight_and_shifted_vector_of_isSl2Triple (isSl2Triple_map (f := 𝔲.incl) Subtype.val_injective (b'.sl2 i)) (b.sl2 j).e_ne_zero
     (b.baseSupp_apply_smul_e j ⟨_, (b'.h' i).2⟩).symm).1
   have := congrArg (fun t : T => t.1.1) (sub_eq_zero.1 (W'.model_hom_ext_of_projection (x := b'.A.det • ⟨y, m⟩ - ∑ j, (adjugate b'.A *ᵥ q) j • b'.h' j)
     fun i => by rw [map_sub, rootValues_sum_smul_coroot, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec, map_zsmul, e]; simp))

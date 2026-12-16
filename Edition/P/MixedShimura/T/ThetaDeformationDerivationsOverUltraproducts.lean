@@ -18,8 +18,8 @@ variable {g r M : ℕ} {X : Type}
 abbrev frameCoordinateAndSubspaceBounds (g M : ℕ) := MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ
 def ThetaDerivativePolynomialIdentities (τ : CoordinateFamily g) (c₀ : LayeredIndex g M) (𝒟 : LayeredIndex g M → LayeredIndex g M → LayeredIndex g M → frameCoordinateAndSubspaceBounds g M) (W : LayeredIndex g M → frameCoordinateAndSubspaceBounds g M) : Prop :=
   ∀ c₁ z v, eq_zero_of_posDef_conj M τ c₁ z ≠ 0 → (∀ c, derivation_div_self_sub M τ c₁ z v c =
-    ∑ b, aeval (thetaPolynomialInputs (seq2 M) (ratio_const_of_sq_eq M c₀ τ) 0 fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) (𝒟 c₁ c b) * derivation_div_self_sub M τ c₀ 0 v b) ∧
-    two_pow_d_le_D M τ c₁ z v - two_pow_d_le_D M τ c₀ 0 v = aeval (thetaPolynomialInputs (seq2 M) (ratio_const_of_sq_eq M c₀ τ) (derivation_div_self_sub M τ c₀ 0 v) fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) (W c₁)
+    ∑ b, aeval (thetaPolynomialInputs (seq2 M) (valueRatio M c₀ τ) 0 fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) (𝒟 c₁ c b) * derivation_div_self_sub M τ c₀ 0 v b) ∧
+    two_pow_d_le_D M τ c₁ z v - two_pow_d_le_D M τ c₀ 0 v = aeval (thetaPolynomialInputs (seq2 M) (valueRatio M c₀ τ) (derivation_div_self_sub M τ c₀ 0 v) fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) (W c₁)
 theorem prod_div_zpow_of_sum_eq_zero {ι : Type} [Fintype ι] (a : ι → ℂ) (e : ι → ℤ) (h : ∑ o, e o = 0) {n : ℂ} (hn : n ≠ 0) :
     ∏ o, (a o / n) ^ e o = ∏ o, a o ^ e o := by
   classical
@@ -70,7 +70,7 @@ structure shareChannel (D : GaussianFiltrationData S (UpperIndex r) (LayeredInde
   l : ∀ χ m, (D.l χ m : ℂ) = hNormSmul D.c₀ D.e (T m) (.inr χ)
   sum : ∀ χ, ∑ o, D.e χ o = 0
   ζ : ∀ m, (D.ζ m : ℂ) = seq2 M
-  u : ∀ c m, (D.u c m : ℂ) = ratio_const_of_sq_eq M (D.c₀ none) (tau2 (T m)) c
+  u : ∀ c m, (D.u c m : ℂ) = valueRatio M (D.c₀ none) (tau2 (T m)) c
   A : ∀ m o w b, derivation_div_self_sub M (tau2 (T m)) (D.c₀ none) 0 w b = ∑ c, D.A o b c m * derivation_div_self_sub M (tau2 (T m)) (D.c₀ o) (localLift (T m) o) w c
   aevalTower_aeval_scaled : ∀ m, ThetaDerivativePolynomialIdentities (tau2 (T m)) (D.c₀ none) 𝒟 D.W
   constantLift : weightGapBound S D.ζ ∈ D.k₀ ∧ ∀ c, weightGapBound S (D.u c) ∈ D.k₀
@@ -164,10 +164,10 @@ theorem hFirstCond (o c) : δ (weightGapBound S (D.x o c)) = ∑ b, aeval (theta
     funext fun e => (congrArg (weightGapBound S) (L.div_base_coordinate o e)).symm.trans (germ_eq_of_coe_eq (L.coord_ratio_cast_eq_theta_ratio o _ e))]
   rfl
 theorem chart_coords_mem_liftRing (o) (p : ℕ → LayeredIndex g M → ℂ) (hp : ∀ c, δ (germRingHom2 S.𝒰 (p · c)) = 0) (i) : (fun s m =>
-    thetaPolynomialInputs (seq2 M) (ratio_const_of_sq_eq M (D.c₀ none) (tau2 (T m))) (p m) (fun e => eq_zero_of_posDef_conj M (tau2 (T m)) e (localLift (T m) o + s • localLift (Δ m) o) /
+    thetaPolynomialInputs (seq2 M) (valueRatio M (D.c₀ none) (tau2 (T m))) (p m) (fun e => eq_zero_of_posDef_conj M (tau2 (T m)) e (localLift (T m) o + s • localLift (Δ m) o) /
       eq_zero_of_posDef_conj M (tau2 (T m)) (D.c₀ o) (localLift (T m) o + s • localLift (Δ m) o)) i) ∈ shift_invariant_of_le δ := by
   have a : germRingHom2 S.𝒰 (fun _ => seq2 M) ∈ D.k₀ := by rw [← germ_eq_of_coe_eq L.ζ]; exact L.constantLift.1
-  have b : ∀ e, germRingHom2 S.𝒰 (fun m => ratio_const_of_sq_eq M (D.c₀ none) (tau2 (T m)) e) ∈ D.k₀ := fun e => by
+  have b : ∀ e, germRingHom2 S.𝒰 (fun m => valueRatio M (D.c₀ none) (tau2 (T m)) e) ∈ D.k₀ := fun e => by
     rw [← germ_eq_of_coe_eq (L.u e)]; exact L.constantLift.2 e
   exact coord_tuple_mem_liftRing (GaussianFiltrationData.derivation_eq_zero_of_mem_base_field δ a) (fun e => ⟨GaussianFiltrationData.derivation_eq_zero_of_mem_base_field δ (b e), GaussianFiltrationData.derivation_eq_zero_of_mem_base_field δ (inv_mem (b e))⟩) hp (L.theta_ratio_mem_liftRing G o (L.ne · o)) i
 theorem hSum8 (h0 : ∀ o b, δ (D.SampleDomain δ o b) = 0) (o) {c : LayeredIndex g M} (h : ∀ m, MixedShimura2.co M (T m) (o, c) ≠ 0) :

@@ -154,9 +154,9 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     ((Finset.univ ×ˢ closureSet).image fun p : M × K => P.x (.inr p.1) p.2) ∪
     ((Finset.univ.filter fun p : M × M => p.1 ≠ p.2).image fun p =>
       P.x (.inr p.1) 𝓑.t - P.x (.inr p.2) 𝓑.t) ∪ {1, dt} ∪
-    ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => ratio_const_of_sq_eq P j o a₀ a₁ i) ∪
+    ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => relativeEvalRatio P j o a₀ a₁ i) ∪
     ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i =>
-      P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i)) ∪
+      P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i)) ∪
     ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => normalizedFactor2 P j o a₀ a₁ i) ∪
     ((Finset.univ ×ˢ Finset.univ.filter fun i => i ∉ Set.range j).image fun p : 𝓑.Index2 × M =>
       normalizedEvaluation P j p.1 p.2) with hU
@@ -174,7 +174,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
   have hOneMemU : (1 : P.L) ∈ U := by
     rw [hU]; simp only [Finset.mem_union]
     exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (by simp)))))
-  have hOffRangeMemU : ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ U ∧ P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) ∈ U :=
+  have hOffRangeMemU : ∀ i ∉ insert o (Set.range j), relativeEvalRatio P j o a₀ a₁ i ∈ U ∧ P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) ∈ U :=
     fun i hi => by
     rw [hU]; simp only [Finset.mem_union]
     exact ⟨Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2

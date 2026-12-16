@@ -52,8 +52,8 @@ theorem composed_coordinate_bound_le_ack {M R b : ℕ} (hRelation3 : GrowthBound
   have hLeTwo : Le 2 R o := (Le.add ((a 0).mul (a 0)) Le.discriminant_estimates_le_bound : Le 2 R (R * R + 1)).of_le2 ho
   have m1 : Le 2 R (M ^ (g + g) * ((g + 1) * (g + 1))) := (Le.pairSub (two_mul g ▸ m)).mul (g1.mul g1)
   have n1 : Le 4 R n := (Le.add (Le.mul (Le.pow g1 Le.discriminant_estimates_le_bound) (Le.pairSub m)) Le.discriminant_estimates_le_bound : Le 4 R ((g + 1) ^ 2 * M ^ (2 * g) + 2)).of_le2 hn
-  exact ⟨by omega, up (cross_layer_cons_zero hR (Le.mul Le.discriminant_estimates_le_bound ((a 0).mul (a 0)) : Le 2 R (9 * (R * R))).mono),
-    up (cross_layer_cons_zero hR (((hLeTwo.mono (k := 5)).mul (((m1.add m1).mono (k := 4)).add n1)).add (hLeTwo.mono (k := 6))).mono)⟩
+  exact ⟨by omega, up (le_E_one_of_Le hR (Le.mul Le.discriminant_estimates_le_bound ((a 0).mul (a 0)) : Le 2 R (9 * (R * R))).mono),
+    up (le_E_one_of_Le hR (((hLeTwo.mono (k := 5)).mul (((m1.add m1).mono (k := 4)).add n1)).add (hLeTwo.mono (k := 6))).mono)⟩
 
 theorem gen (profileMoment : ThetaAnalyticFoundations) (thetaDecomposition_holds : ThetaDecomposition2) (auxInput5 : NormalizedThetaEstimates) (adj : AlgebraicExtensionZeroBound) (degreeHyp : ComplexDegreeClosureRules) (reduced_siegel_parametrization : ReducedSiegelParametrization) (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (nz : arithmeticSubgroup) (thetaDifferentialClosure_proof : ThetaDifferentialClosure) (auxiliary_bound_of_function_estimate : LocalIntegrality2)
     (lim : TaggedLimitProperty) {M b R : ℕ} (hRelation3 : GrowthBounds.Good (g + 1) M b) (hb : b ≤ R) {I N : Type} [Fintype I] [DecidableEq I] [Fintype N]

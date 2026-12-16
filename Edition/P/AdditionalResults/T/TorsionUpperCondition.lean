@@ -8,4 +8,4 @@ import P.AdditionalResults.G.GroupObjectHomFromPointMaps
 
 set_option autoImplicit false
 
-theorem TorsionPoints2.P.up : TorsionPoints2.DimensionUltraproduct := fun _ _ A _ => TorsionPoints2.P.GeometricPointMaps.up _ (by simp [NumberFieldHeights4.specMap2]) A.toGrp
+theorem TorsionPoints2.P.up : TorsionPoints2.BaseChangeEquivalenceExists := fun _ _ A _ => TorsionPoints2.P.GeometricPointMaps.up _ (by simp [NumberFieldHeights4.specMap2]) A.toGrp

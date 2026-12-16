@@ -70,12 +70,12 @@ variable (p K) [Fact p.Prime] (n : ℕ) {α β : Type}
   (den : MvPolynomial α (WittVector p K))
   (num : β → MvPolynomial α (WittVector p K))
 
-def denLeadingCoeff : JetCoeffIndex K n α := (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0
+def denLeadingCoeff : UniformCoordPolynomial K n α := (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0
 
 abbrev LocalizedRing : Type := Localization.Away (denLeadingCoeff p K n den)
 
 def localizedUniversal : CoordinateFamily p α (LocalizedRing p K n den) :=
-  CoordinateFamily.map (IsScalarTower.toAlgHom K (JetCoeffIndex K n α) (LocalizedRing p K n den)).toRingHom
+  CoordinateFamily.map (IsScalarTower.toAlgHom K (UniformCoordPolynomial K n α) (LocalizedRing p K n den)).toRingHom
     (wittVariables p (fun _ : α => n) K)
 
 theorem universal_den_coeff_zero :
@@ -110,7 +110,7 @@ def localizedLift (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : Coordi
     exact h.pow k)
 
 theorem localizedLift_algebraMap (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p α S)
-    (h : IsUnit ((evalWittPolynomial p K x den).coeff 0)) (r : JetCoeffIndex K n α) :
+    (h : IsUnit ((evalWittPolynomial p K x den).coeff 0)) (r : UniformCoordPolynomial K n α) :
     localizedLift p K n den hn x h (algebraMap _ _ r) = ev K (fun _ : α => n) x r := by
   rw [localizedLift, IsLocalization.liftAlgHom_apply, IsLocalization.lift_eq]
   rfl
@@ -119,7 +119,7 @@ theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S 
     [Algebra K S]
     (x : CoordinateFamily p (α ⊕ β) S) (h : IsUnit ((evalWittPolynomial p K (x ∘ .inl) den).coeff 0))
     (hEvalRel : ∀ l, evalWittPolynomial p K (x ∘ .inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ .inl) (num l))
-    (A : JetCoeffIndex K n (α ⊕ β)) :
+    (A : UniformCoordPolynomial K n (α ⊕ β)) :
     ev K _ x A = localizedLift p K n den hn (x ∘ .inl) h (ev K _ (localizedQuotientFamily p K n den num) A) := by
   set ψ := localizedLift p K n den hn (x ∘ .inl) h
   have hTruncateEq : ∀ a, WittVector.truncate n (CoordinateFamily.map ψ.toRingHom (localizedUniversal p K n den) a) =

@@ -47,21 +47,21 @@ variable [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq 
   {O : ValuationSubring K} {m : ℕ} {g : K} {γ : O.ValueGroup}
 theorem homogeneous_coefficients_comp_equiv (h : hFLe3 z D) (e : σ' ≃ σ) : hFLe3 (k := k) (z ∘ e) (D ∘ e) :=
   ⟨h.fg, h.tb.comp_equiv e, fun _ _ => (h.dual _ _).trans (if_congr e.injective.eq_iff rfl rfl)⟩
-theorem height_bound_of_comp_equiv (e : σ' ≃ σ) (h : FieldInequalityAt (D ∘ e) O m g γ) : FieldInequalityAt D O m g γ := by
+theorem height_bound_of_comp_equiv (e : σ' ≃ σ) (h : HasLogJacobianValuationBound (D ∘ e) O m g γ) : HasLogJacobianValuationBound D O m g γ := by
   obtain ⟨u, p, q⟩ := h
   refine ⟨u ∘ e.symm, fun i => p _, ?_⟩
   have : map_log_jacobian_det D (u ∘ e.symm) = map_log_jacobian_det (D ∘ e) u := by
     rw [map_log_jacobian_det, map_log_jacobian_det, ← Matrix.det_submatrix_equiv_self e]
     exact congrArg _ (Matrix.ext fun a b => by simp)
   rwa [this]
-theorem height_bound_pow_of_unit_bounds (h : ∀ a, FieldInequalityAt D O 1 a 1) (p : 0 < m) (g : K) : FieldInequalityAt D O m g 1 := by
+theorem height_bound_pow_of_unit_bounds (h : ∀ a, HasLogJacobianValuationBound D O 1 a 1) (p : 0 < m) (g : K) : HasLogJacobianValuationBound D O m g 1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero p.ne'
   simpa using ((h 1).pow m).mul (h g)
-theorem height_bound_inv_of_mul_valuation {β : K} (h : FieldInequalityAt D O m (g * β) 1) (p : 0 < γ) (l : γ ≤ O.valuation β) : FieldInequalityAt D O m g γ⁻¹ := by
+theorem height_bound_inv_of_mul_valuation {β : K} (h : HasLogJacobianValuationBound D O m (g * β) 1) (p : 0 < γ) (l : γ ≤ O.valuation β) : HasLogJacobianValuationBound D O m g γ⁻¹ := by
   have hBetaNe : β ≠ 0 := O.valuation.pos_iff.1 (p.trans_le l)
   have := h.smul (g' := β⁻¹) (γ' := γ⁻¹) (by rw [mul_one, map_inv₀]; exact inv_anti₀ p l)
   rwa [mul_comm g, inv_mul_cancel_left₀ hBetaNe] at this
-theorem heightConductorBound_of_div_mem {u : σ → K} (p : ∀ i, u i ∈ O) (n : map_log_jacobian_det D u ≠ 0) (h : g / map_log_jacobian_det D u ^ m ∈ O) : FieldInequalityAt D O m g 1 :=
+theorem heightConductorBound_of_div_mem {u : σ → K} (p : ∀ i, u i ∈ O) (n : map_log_jacobian_det D u ≠ 0) (h : g / map_log_jacobian_det D u ^ m ∈ O) : HasLogJacobianValuationBound D O m g 1 :=
   ⟨u, p, by rw [one_mul, ← map_pow]; exact (div_mem_iff_valuation_le4 O (pow_ne_zero _ n)).1 h⟩
 variable [CharZero k]
 theorem exists_homogeneousCoefficients (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : FinitelyGeneratedExtension k K) (h : IsTranscendenceBasis k z) : ∃ D, hFLe3 (k := k) z D := (left_supplement_of_base k K f σ z h).1.exists
@@ -106,7 +106,7 @@ theorem scale2 [Algebra k L] [Fintype I] [DecidableEq I] (a : hFLe3 z D) (j : I 
 variable [Algebra k Ω] [Algebra Ω K] [IsScalarTower k Ω K] [Fintype τ] [DecidableEq τ] {t : τ → Ω} {D₀ : τ → Derivation k Ω Ω}
   {E : σ → Derivation Ω K K} {E' : τ ⊕ σ → Derivation k K K}
 theorem extended_coefficients_agree (rel : UniformBounds2.BoundedSeminormKernelGenerators) (a : hFLe3 z E) (b : hFLe3 (Sum.elim (algebraMap Ω K ∘ t) z) E') :
-    (∀ i a, E' (.inr i) a = E i a) ∧ ∀ O, RelativeDerivation Ω O → ∀ m g γ, FieldInequalityAt E' O m g γ ↔ FieldInequalityAt E O m g γ :=
+    (∀ i a, E' (.inr i) a = E i a) ∧ ∀ O, RelativeDerivation Ω O → ∀ m g γ, HasLogJacobianValuationBound E' O m g γ ↔ HasLogJacobianValuationBound E O m g γ :=
   rel k Ω K _ σ _ E' E Function.Embedding.inr b a (by
     rintro (i | i) h
     exacts [⟨t i, rfl⟩, (h ⟨i, rfl⟩).elim])

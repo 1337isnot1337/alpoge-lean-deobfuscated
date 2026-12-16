@@ -39,7 +39,7 @@ theorem den_frobenius_power_weight_bound {α : Type} {n N : ℕ} (hn : 0 < n) (d
   rw [one_mul]
   exact_mod_cast (total_degree_map_le8 _ den).trans hN
 
-theorem mem_weight_at_most_of_unit_weight {ι : Type} {n : ℕ} {ω : ι → ℝ} {t₀ c : ℝ} {A : JetCoeffIndex (PrimeFieldClosure p) n ι} (h₀ : 0 ≤ t₀)
+theorem mem_weight_at_most_of_unit_weight {ι : Type} {n : ℕ} {ω : ι → ℝ} {t₀ c : ℝ} {A : UniformCoordPolynomial (PrimeFieldClosure p) n ι} (h₀ : 0 ≤ t₀)
     (hω : ∀ l, ω l ≤ t₀) (h : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 c) : A ∈ weightAtMost p _ (PrimeFieldClosure p) ω (t₀ * c) := by
   refine mem_weightAtMost_iff.2 fun a ha => (indexWeight_mono hω a).trans ?_
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h a ha) h₀)
@@ -54,7 +54,7 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 open ArithmeticCore.UniformSelection.HasSmallRelation3 (mem_mul_weightAtMost_mono mem_mul_weightAtMost_of_mem3 one_mem_weight_at_most7)
 open ArithmeticCore.V.QuotientClosure.WeightedChartLifting (mem_weight_at_most_of_le15 prod_mem_weight_at_most_card_mul2)
 
-private theorem eval_prod_mem_filtration {w : ℝ} : ∀ {L : ℕ} (x : Fin L → JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)),
+private theorem eval_prod_mem_filtration {w : ℝ} : ∀ {L : ℕ} (x : Fin L → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)),
     (∀ i, D.graphEval2 (x i) ∈ D.span_bounded_elements_eq_top w) → D.graphEval2 (∏ i, x i) ∈ D.span_bounded_elements_eq_top (L * w)
   | 0, _, _ => by simpa using D.one_mem_filtration_zero2
   | L + 1, x, hx => by
@@ -82,8 +82,8 @@ private theorem pow_le_filtration_of_le {M : Submodule (PrimeFieldClosure p) D.F
     exact (mul_le_mul' (pow_le_filtration_of_le h m) h).trans ((D.filtration_mul_le_add _ _).trans
       (D.shift_span_mono (le_of_eq (by push_cast; ring))))
 
-private theorem exists_prod_sub_pow_mul_mem (M : Submodule (PrimeFieldClosure p) D.Field) {k w : ℝ} (u : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β))
-    (hu : u ∈ weightAtMost p _ (PrimeFieldClosure p) 1 1) : ∀ (L : ℕ) (r v : Fin L → JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)),
+private theorem exists_prod_sub_pow_mul_mem (M : Submodule (PrimeFieldClosure p) D.Field) {k w : ℝ} (u : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β))
+    (hu : u ∈ weightAtMost p _ (PrimeFieldClosure p) 1 1) : ∀ (L : ℕ) (r v : Fin L → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)),
     (∀ i, r i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k) → (∀ i, v i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (k + 1)) →
     (∀ i, D.graphEval2 (u * r i + v i) ∈ D.span_bounded_elements_eq_top w) → (∀ i, D.graphEval2 (u * r i) ∈ D.span_bounded_elements_eq_top w) →
     (∀ i, D.graphEval2 (v i) ∈ M * D.span_bounded_elements_eq_top w) → ∀ e m : ℕ, e + m = L →
@@ -171,7 +171,7 @@ private theorem parameter_bounds3 {n N T c importedConstantZero : ℕ} (hT : 1 �
   refine ⟨by rw [hX]; exact Nat.mul_le_mul hs1 hT, by omega, h3, by omega, by omega, by omega⟩
 
 private theorem lift_transform_mem_null_succ (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ}
-    (ha : a < D.len) (hPrevBound : D.CoverStage 𝒞 a) {d : ℕ} (hd : d ≤ D.globalWeightBound) {A : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)}
+    (ha : a < D.len) (hPrevBound : D.CoverStage 𝒞 a) {d : ℕ} (hd : d ≤ D.globalWeightBound) {A : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)}
     (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 d)
     (hy : D.graphEval2 A ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a)) :
     D.liftGraphVars (D.T A) ∈ D.scaledGermValuation (3 * a + 1) := by
@@ -250,7 +250,7 @@ private theorem lift_transform_mem_null_succ (𝒞 : ℕ → Submodule (PrimeFie
   exact D.mem_scaledGerm_succ_of_mul_mem (j := 3 * a) (by omega) (by rw [denominatorExponent3]; exact hDegParam) le_rfl hBc hTMem hE
 
 theorem lift_transform_prod_mem_null_add_two (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a < D.len)
-    (hPrevBound : D.CoverStage 𝒞 a) (P R : Fin ((D.H + 1) * (D.H + 2) ^ a) → JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β))
+    (hPrevBound : D.CoverStage 𝒞 a) (P R : Fin ((D.H + 1) * (D.H + 2) ^ a) → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β))
     (hP : ∀ i, P i ∈ weightAtMost p _ (PrimeFieldClosure p) (D.τ ∘ .inl) (D.γ a) ∧ P i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
       R i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
       D.graphEval2 (P i - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R i) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) :
@@ -294,7 +294,7 @@ theorem lift_transform_prod_mem_null_add_two (𝒞 : ℕ → Submodule (PrimeFie
     have hStageEq : D.stageFactor (3 * a + 1) = .inl (.inl (D.u a)) := by simp only [stageFactor, h31, h3a, ↓reduceIte]
     rw [hStageEq, hubEq, ArithmeticCore.V.QuotientClosure.Construction14.left_variable_eq_lift_X, liftGraphVars, hReindex10.2.2.2.1, rename_X]
   have hSpanMono : D.span_bounded_elements_eq_top D.k ≤ D.span_bounded_elements_eq_top D.eq_inner_of_bounded := D.shift_span_mono (by exact_mod_cast (Nat.le_succ _).trans hw.1)
-  have hgen : ∀ {c : ℕ} {A : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)}, A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 c → (D.N + 1) * c ≤ D.eq_inner_of_bounded →
+  have hgen : ∀ {c : ℕ} {A : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)}, A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 c → (D.N + 1) * c ≤ D.eq_inner_of_bounded →
       D.graphEval2 A ∈ D.span_bounded_elements_eq_top D.eq_inner_of_bounded := fun hA hBoundLe =>
     D.shift_span_mono (by exact_mod_cast hBoundLe) (D.graph_eval_mem_filtration hA)
   have hWeightMem11 : ∀ i, ub * R i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 ((D.k + 1 : ℕ) : ℝ) := fun i =>
@@ -324,7 +324,7 @@ theorem lift_transform_prod_mem_null_add_two (𝒞 : ℕ → Submodule (PrimeFie
     intro x h1 h2 h3
     unfold scaledGermValuation wittNullSpace
     exact ArithmeticCore.UniformSelection.HasSmallRelation3.mem_null_succ4 h1 h2 fun _ => h3
-  have hMemGlobal : ∀ {d : ℝ} {F : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)}, F ∈ weightAtMost p _ (PrimeFieldClosure p) 1 d → d ≤ D.globalWeightBound →
+  have hMemGlobal : ∀ {d : ℝ} {F : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)}, F ∈ weightAtMost p _ (PrimeFieldClosure p) 1 d → d ≤ D.globalWeightBound →
       D.liftGraphVars (D.T F) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k' := by
     intro d F hF hd
     have h1 := D.weightBound8 1 1 _ F zero_le_one (fun _ => by simp) hF

@@ -13,7 +13,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds BorderedMinorLinearCombination factorialBound)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open ArithmeticCore.V.Main7.SubstMap (subst)
 open StatementData (ht)
@@ -90,7 +90,7 @@ def StageChainWittFiltration (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, 
   ∃ len ≤ 10 * (m + 1) * ((s + r + 1) * (D + 2)) ^ 3, ∃ weightedColumnBlocks : ℕ → Option (Fin (s + 1)),
     (∀ a j, weightedColumnBlocks a = some j → P.j₁ ≤ j.val) ∧ ∀ (p : ℕ) [Fact p.Prime], g < p →
     ∀ (K S η : Type) [Field K] [CharP K p] [Infinite K] [Field S] [Algebra K S]
-      (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+      (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (Fin s ⊕ Fin r))
       (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S), (∀ i, (ρ i).totalDegree ≤ g) →
       IsWeightedWittAuxiliary p m K ρ D W θ Q → JacobianMultipleInThickening p m ρ θ g Q → Preliminaries6 p m B (T - 1) Q → P.AdmissibleScale z D W T e t →
       P.HoldsOnWiringData z (isBoundedUnit p m K w g) → isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobian5 ρ)) →

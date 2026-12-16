@@ -62,6 +62,6 @@ theorem equation_height_bound_of_inputs (k1_2 : F.AdjointPairs) (k2 : F.Operator
   obtain ⟨𝒢, h1, h2⟩ := cut_out_of_bounded_relations k1_2 k2 tensor2 hFinMod lv.1 hR hM hω hW hd
   refine ⟨𝒢, fun P h => ?_, h2⟩
   obtain ⟨⟨n, a, b⟩, c⟩ := h1 P h
-  exact ⟨⟨n, cross_layer_cons_zero hR (Le.mono (j := 11) fun _ => a), b⟩, c⟩
+  exact ⟨⟨n, le_E_one_of_Le hR (Le.mono (j := 11) fun _ => a), b⟩, c⟩
 
 end GrowthBounds.U.EquationHeightBound

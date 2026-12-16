@@ -79,7 +79,7 @@ theorem complex_dimension_sl_two {Φ : Matrix (Fin n) (Fin m) ℝ} (h : J ∈ pe
 theorem killing_galois_conj (σ : IsIntegralAutomorph) (x y : Vec2 n ℂ) : S σ x ⬝ᵥ killingMatrix2 L ℂ *ᵥ S σ y = σ (x ⬝ᵥ killingMatrix2 L ℂ *ᵥ y) :=
   show (σ ∘ x) ⬝ᵥ killingMatrix2 L ℂ *ᵥ (σ ∘ y) = _ by simp [killingMatrix2, mulVec, dotProduct]
 theorem killing_real_cast (x y : Vec2 n ℝ) : ((x ⬝ᵥ killingMatrix2 L ℝ *ᵥ y : ℝ) : ℂ) = permutationTags x ⬝ᵥ killingMatrix2 L ℂ *ᵥ permutationTags y := by simp [permutationTags, killingMatrix2, mulVec, dotProduct]
-theorem ratio_const_of_sq_eq (P : RationalSlTwoFrame L' J' E A ⊤) {φ : Matrix (Fin n) (Fin m) ℤ} (inj : Function.Injective (intToComplex φ).mulVec)
+theorem exists_pos_rat_smul_killing (P : RationalSlTwoFrame L' J' E A ⊤) {φ : Matrix (Fin n) (Fin m) ℤ} (inj : Function.Injective (intToComplex φ).mulVec)
     (hm : ∀ x y, intToComplex φ *ᵥ B L' x y = B L (intToComplex φ *ᵥ x) (intToComplex φ *ᵥ y)) : ∃ q : ℚ, 0 < q ∧ (graphPoint φ)ᵀ * killingMatrix2 L ℝ * graphPoint φ = q • killingMatrix2 L' ℝ := by
   have t := degree_blockSum_ge P
   let o : Fin r := ⟨0, P.isActiveSlot.2⟩
@@ -189,7 +189,7 @@ theorem exists_reduced_subdomain (h : J ∈ periodPoints2 L) (P : RationalSlTwoF
     fun W w x _ => hMemOfMulVecMemMap W x (gen P (hLieSubMap W w.1) (fun σ i => ⟨_, w.2 σ i, be σ i⟩) (mU x))⟩,
     fun W hWidthBound hWInjective σ i j => hMemOfMulVecMemMap W (B L' (S σ (ψ _)) (ψ _)) (by
       rw [hm, be, hMulVecPsiBasis]; exact P.defectIdeal _ (hLieSubMap W hWidthBound) (fun i => ⟨⟨_, (hWInjective i).1, hMulVecPsiBasis i⟩, _, (hWInjective i).2, hPsiBasis i⟩) σ i j)⟩
-  obtain ⟨q, q0, hq⟩ := ratio_const_of_sq_eq P' inj hm
+  obtain ⟨q, q0, hq⟩ := exists_pos_rat_smul_killing P' inj hm
   have isAutomorphism_of_congruence : ∀ k, Function.Injective (domainActionMatrix (n := k)) := fun _ _ _ e => funext fun i => Int.cast_injective (congrFun e i)
   have z : ad L ℝ (J - graphPoint φ *ᵥ J') * graphPoint φ = 0 := ext_iff_mulVec.2 fun v => by
     rw [← mulVec_mulVec, ad_sub, sub_mulVec, zero_mulVec, sub_eq_zero]

@@ -15,7 +15,7 @@ public import P.CoordinateModels.D.DepthReductionViaFrobeniusEmbedding
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction.TruncCongr ArithmeticCore.V.WittConstruction.Affine
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section elimination
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
@@ -165,7 +165,7 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
   classical
   obtain ⟨Qs, hQsDeg, hQsProp⟩ := clear p K (Fin s) n k Q hn hQDeg
   have hEvalQs : ev K _ (affineChart p K s n) Qs = Q := by
-    have h1 := hQsProp (JetCoeffIndex K n (Fin s)) 1 (wittVariables p _ K)
+    have h1 := hQsProp (UniformCoordPolynomial K n (Fin s)) 1 (wittVariables p _ K)
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h1
     exact h1
   have hQsNeZero : Qs ≠ 0 := fun h => hQProp (by rw [← hEvalQs, h, map_zero])
@@ -173,7 +173,7 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
     (lt_of_le_of_lt (Nat.le_add_right _ _) hp) K (Option (Fin s)) (fun _ => n) Qs ((n * k : ℕ) : ℝ)
     (fun _ => hn) (by simp) hQsNeZero hQsDeg le_rfl
   have hHomFamilyBound := mem_span_derivative_products hQsDeg (homogeneous_lift_exactWeight (fun _ => hn) hhom) hhBound
-  obtain ⟨T, hT⟩ : ∃ T : Set (JetCoeffIndex K n (Fin s)), T = {x | ∃ J : WittMultiIndex fun _ : Fin s => n,
+  obtain ⟨T, hT⟩ : ∃ T : Set (UniformCoordPolynomial K n (Fin s)), T = {x | ∃ J : WittMultiIndex fun _ : Fin s => n,
       indexWeight p 1 J ≤ ((2 * (s + 1) * n : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => n) K 1 ((κ + 2 * (s + 1) * n : ℕ) : ℝ), x = A * D p K J Q} :=
     ⟨_, rfl⟩
@@ -218,7 +218,7 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
   obtain ⟨m, f, g, hfg⟩ := Submodule.mem_span_set'.1 hσ
   have hg : ∀ i, ∃ J : WittMultiIndex fun _ : Fin s => n, indexWeight p 1 J ≤ ((2 * (s + 1) * n : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => n) K 1 ((κ + 2 * (s + 1) * n : ℕ) : ℝ),
-        (g i : JetCoeffIndex K n (Fin s)) = A * D p K J Q := fun i => (g i).2
+        (g i : UniformCoordPolynomial K n (Fin s)) = A * D p K J Q := fun i => (g i).2
   choose J hIndexJ A hA hgA using hg
   refine ⟨m, J, fun i => f i • A i, dehomogenize7 K s h, dehomogenize_ne_zero hhom hhDeg,
     (totalDegree_dehomogenize_le hhom).trans (hDegBound44.trans (Nat.le_add_right _ _)), ?_,

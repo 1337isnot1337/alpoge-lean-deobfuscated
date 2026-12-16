@@ -209,7 +209,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (S.model.ne _ hp.1)
     obtain ⟨i', hi'⟩ := Function.ne_iff.1 ((S' j).model.ne _ hMemSpec)
     have hLeSelf : Le 0 b b := Le.pairSub le_rfl
-    have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.cross_layer_cons_zero hLargeB (Le.mul Le.discriminant_estimates_le_bound hLeSelf).mono
+    have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.le_E_one_of_Le hLargeB (Le.mul Le.discriminant_estimates_le_bound hLeSelf).mono
     have hLarge6 : 65536 ≤ b := hLargeB
     have n0 := cn.1
     have hCont := hContinuous.1
@@ -290,7 +290,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
       · exact (ha i).trans (le_trans (by rw [pow_one]; linarith) (w 1 (by exact_mod_cast u1)))
       · exact (hb i).trans (w U le_rfl)) (by positivity) (by
       rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_prod]
-      exact (GrowthBounds.cross_layer_cons_zero hundred_le_lam (Le.mono (j := 2) (Le.add (Le.pairSub hμ) (Le.mul (Le.pairSub cn.1) (Le.pairSub cn.1))))).trans hELeU)
+      exact (GrowthBounds.le_E_one_of_Le hundred_le_lam (Le.mono (j := 2) (Le.add (Le.pairSub hμ) (Le.mul (Le.pairSub cn.1) (Le.pairSub cn.1))))).trans hELeU)
   exact ⟨k, binaryEquiv, y, theta_mem_projective_cone, y2, (le_pow_of_le_scaled hContainsSL5 hTwoLeX2 hYSpec).trans (pow_le_pow_right₀ (by linarith) ((iterate_bound_step g hContainsSL5 hU.le).trans (iterate_le_tower_bound g (by omega))))⟩
 theorem extendedDegree_of_height_bound {z : ℂ} (h : flagWeightsSatisfy R z) : extendedDegree (fun _ : Unit => z) R := by
   obtain ⟨P, a, b, -, c⟩ := h
@@ -344,7 +344,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
       ((dg.map σ).of_dist_le2 le_rfl fun k h i => by rw [e]; exact h (.inr i))
       (fun i => by rw [e]; exact (logHeight_galois_invariant h0 σ _).trans_le ((hb (.inr i)).trans w)) (by positivity) (by
         rw [Fintype.card_prod]
-        exact GrowthBounds.cross_layer_cons_zero hContainsSL5 (Le.mono (j := 1) (Le.mul (Le.pairSub (cn.1.trans hPhiGrowth)) (Le.pairSub (cn.1.trans hPhiGrowth))))))
+        exact GrowthBounds.le_E_one_of_Le hContainsSL5 (Le.mono (j := 1) (Le.mul (Le.pairSub (cn.1.trans hPhiGrowth)) (Le.pairSub (cn.1.trans hPhiGrowth))))))
     refine ⟨N, b1.trans ?_, b2⟩
     rw [pow_mul, ← GrowthBounds.E_comp 1 1 U]
     refine pow_le_pow_left₀ (by positivity) (discriminant_estimates_le_bound g1 hTwoLeY ?_) _
@@ -386,7 +386,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   have hLargePhi : ContainsSpecialLinear2 (Φ (E 3 U)) := (hContainsSL5.E 3).mono exists_singleton_norm_lower_bound
   have hBoundE := hLargePhi.E 1
   have c2 : ((Φ (E 3 U) : ℕ) : ℝ) * U ≤ E 1 (Φ (E 3 U)) := by
-    exact_mod_cast GrowthBounds.cross_layer_cons_zero hLargePhi (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub ((GrowthBounds.le_E 3 U).trans exists_singleton_norm_lower_bound))))
+    exact_mod_cast GrowthBounds.le_E_one_of_Le hLargePhi (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub ((GrowthBounds.le_E 3 U).trans exists_singleton_norm_lower_bound))))
   have finiteness_branch_of_auxiliary_results : Y ≤ (E 1 (Φ (E 3 U)) * (d + t + 2)) ^ 2 := (hYLe.trans (mul_le_mul_of_nonneg_right hSolution (by positivity))).trans
     (le_trans (le_of_eq (by ring)) (pow_le_pow_left₀ (by positivity)
       (mul_le_mul_of_nonneg_right c2 (show 0 ≤ d + t + 2 by linarith)) 2))

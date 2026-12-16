@@ -16,7 +16,7 @@ open Genus2
 
 variable {A : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : A} {b : Fin k → A} {u : WeightedPlaneAndMonicCoefficients k d}
 
-theorem isRoot_of_mem_fiber (hu : residualTerm u.1 φ f = 0) {T : ℂ} {x : A →ₐ[ℂ] ℂ} (hx : x ∈ periodPoints2 φ T) :
+theorem isRoot_of_mem_fiber (hu : residualTerm u.1 φ f = 0) {T : ℂ} {x : A →ₐ[ℂ] ℂ} (hx : x ∈ algHomFiber φ T) :
     (u.F T).IsRoot (x f) := by
   have h := map_subst_eq_eval x φ f (planePolynomial u)
   rw [subst_planePolynomial, hu, map_zero, show x φ = T from hx, planePolynomial_map_eval] at h
@@ -44,7 +44,7 @@ private theorem IsPolyBasis.exists_algHom_vanishing_on_maximal (hb : IsPolyBasis
   rw [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem.2 hy, map_zero]
 
 theorem IsPolyBasis.exists_fiber_point_of_isRoot (hb : IsPolyBasis φ b) (hk : 0 < k) (hφ : IsMonicPole k φ.1) (hf : IsMonicPole (k + 1) f.1)
-    (hu : residualTerm u.1 φ f = 0) {T Y : ℂ} (hY : (u.F T).IsRoot Y) : ∃ x ∈ periodPoints2 φ T, x f = Y := by
+    (hu : residualTerm u.1 φ f = 0) {T Y : ℂ} (hY : (u.F T).IsRoot Y) : ∃ x ∈ algHomFiber φ T, x f = Y := by
   let _ := (subst φ f).toAlgebra
   have : Module.Finite ℂ[X][X] A := by
     refine ⟨Submodule.fg_def.2 ⟨range b, finite_range _, eq_top_iff.2 fun y _ => ?_⟩⟩
@@ -68,15 +68,15 @@ theorem IsPolyBasis.exists_fiber_point_of_isRoot (hb : IsPolyBasis φ b) (hk : 0
   rw [map_sub, subst_X2, subst_C2, aeval_C] at h₂
   obtain ⟨x, hx⟩ := hb.exists_algHom_vanishing_on_maximal Q h₁
   refine ⟨x, ?_, ?_⟩
-  · simpa [periodPoints2, sub_eq_zero] using hx _ h₁
+  · simpa [algHomFiber, sub_eq_zero] using hx _ h₁
   · simpa [sub_eq_zero] using hx _ h₂
 
 theorem IsPolyBasis.bijOn_fiber_rootSet_of_separable (hb : IsPolyBasis φ b) (hk : 0 < k) (hφ : IsMonicPole k φ.1) (hf : IsMonicPole (k + 1) f.1)
     (hu : residualTerm u.1 φ f = 0) {T : ℂ} (hT : (u.F T).Separable) :
-    BijOn (fun x => x f) (periodPoints2 φ T) ((u.F T).rootSet ℂ) := by
+    BijOn (fun x => x f) (algHomFiber φ T) ((u.F T).rootSet ℂ) := by
   have hmem : ∀ Y, Y ∈ (u.F T).rootSet ℂ ↔ (u.F T).IsRoot Y := fun Y => by
     rw [mem_rootSet_of_ne (monic_F hk u T).ne_zero, coe_aeval_eq_eval, IsRoot.def]
-  have himage : (fun x : A →ₐ[ℂ] ℂ => x f) '' periodPoints2 φ T = (u.F T).rootSet ℂ := by
+  have himage : (fun x : A →ₐ[ℂ] ℂ => x f) '' algHomFiber φ T = (u.F T).rootSet ℂ := by
     ext Y
     refine ⟨?_, fun hY => hb.exists_fiber_point_of_isRoot hk hφ hf hu ((hmem Y).1 hY)⟩
     rintro ⟨x, hx, rfl⟩

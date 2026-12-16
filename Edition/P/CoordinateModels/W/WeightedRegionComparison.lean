@@ -21,7 +21,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (S : Affin
 
 def weightedVolume (τ : WittPolynomials.CoordIndex dep → ℝ) (c N' : ℝ) : ℝ := S.P.r * volume.real (weightedSimplex τ c N')
 def left_independent_input_proof (τ : WittPolynomials.CoordIndex dep → ℝ) (c : ℝ) : ℝ :=
-  (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) τ c S.P.N).ncard
+  (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) τ c S.P.N).ncard
 def LaurentPoly (τ : WittPolynomials.CoordIndex dep → ℝ) : Prop := (∀ β, 0 ≤ τ β ∧ τ β ≤ 1) ∧ ∃ β, 1 / 2 ≤ τ β
 
 theorem epsilon_le_one : S.P.ε ≤ 1 := by
@@ -111,10 +111,10 @@ theorem exists_count_mul_dim_le_mass (dep : ι → ℕ) (C₀ : ℝ) : ∃ C : �
 
 variable (S)
 theorem mem_period_points_zero_iff (ω : ι → ℝ) (c : ℝ) (a : WittPolynomials.WittMultiIndex dep) :
-    a ∈ periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) (fun β => ω β.1.1) c S.P.N ↔
+    a ∈ weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) (fun β => ω β.1.1) c S.P.N ↔
       WittPolynomials.dualIndexWeight S.p 1 a < S.P.N ∧ WittPolynomials.dualIndexWeight S.p ω a ≤ c := by
   rw [weighted_degree_eq_sum, weighted_degree_eq_sum]
-  simp only [periodPoints2, weightedSimplex, Set.mem_ofPred_eq, Pi.one_apply, one_mul]
+  simp only [weightedSimplexIndices, weightedSimplex, Set.mem_ofPred_eq, Pi.one_apply, one_mul]
   exact ⟨fun h => h.2, fun h => ⟨fun β => by positivity, h⟩⟩
 
 theorem dim_tensor_eq_finrank_mul (t : WittPolynomials.CoordIndex dep → ℕ)

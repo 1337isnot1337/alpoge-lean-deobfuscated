@@ -83,7 +83,7 @@ theorem direct_sum_transpose_mul_form (E : Matrix ι ι ℤ) (E' : Matrix κ κ 
 end TorsionPoints2.P.DirectSumHomBlocks
 
 open TorsionPoints2 Matrix in
-theorem TorsionPoints2.P.joint_consequence_of_inputs (hBase23 : TorsionPoints2.CyclicIsogenyBounds) (hThird4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) (hJoint7 : TorsionPoints2.ReducedFormGeneratorBound) : TorsionPoints2.SmallHomSetStatement := by
+theorem TorsionPoints2.P.joint_consequence_of_inputs (hBase23 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (hThird4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) (hJoint7 : TorsionPoints2.ReducedFormGeneratorBound) : TorsionPoints2.SmallHomSetStatement := by
   unfold SmallHomSetStatement ForallSchemePairs
   intro Γ ι κ _ _ _ _ _ L L' R N c χ E E' w w' Δ hR hcard hc hc' hE hEProp hw hw' hP
   have hRel := (hBase23 Γ ι κ L L').2.2.2.2 χ E E' hE hEProp

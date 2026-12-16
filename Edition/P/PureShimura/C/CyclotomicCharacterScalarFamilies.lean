@@ -42,7 +42,7 @@ theorem hgIntegrable {D : Datum2} {C : D.ThetaFamilyData} {u : Upper p} {w : nor
   rw [← Finset.mul_prod_erase T _ hj] at one
   have a : ∏ j ∈ T.erase j, u.v.ν (C.θ 3 y j / C.θ 3 y i) ≤ 1 := (Finset.prod_induction _ (fun x : ℝ => 0 ≤ x ∧ x ≤ 1)
     (fun _ _ a b => ⟨mul_nonneg a.1 b.1, mul_le_one₀ a.2 b.1 b.2⟩) ⟨zero_le_one, le_rfl⟩ fun j _ => ⟨u.v.ν.nonneg _, le j⟩).2
-  have b := (lowerTail e).1 h
+  have b := (valuation_lt_one_iff e).1 h
   nlinarith [u.v.ν.nonneg (C.θ 3 y j / C.θ 3 y i)]
 abbrev ratIndicator (p : ℕ) [Fact p.Prime] : IsIntegralAutomorph →* ℤ_[p]ˣ := cyclotomicCharacter ℂ p
 theorem cyclotomic_character_spec (σ : IsIntegralAutomorph) : IsCyclotomicCharacter2 σ (ratIndicator p σ) := fun i ζ h => by

@@ -85,7 +85,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   have hMono := hLv.mono hE45
   have hTwoLeU : (2 : ℝ) ≤ U := by exact_mod_cast le_trans (by norm_num) hMono
   have mU : ((2 * M ^ 2 : ℕ) : ℝ) ≤ U :=
-    Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hLv (Le.mono (j := 3) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub hLvAux) Le.discriminant_estimates_le_bound))))))
+    Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hLv (Le.mono (j := 3) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub hLvAux) Le.discriminant_estimates_le_bound))))))
   obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = (n * (d * (2 * M ^ 2)) : ℕ) + t + 2 := ⟨_, rfl⟩
   rw [← hY] at hb
   have d0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -108,7 +108,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
       ((dg.map σ).of_dist_le2 le_rfl fun k h i => by rw [e]; exact h (.inr i))
       (fun i => by rw [e]; exact (logHeight_galois_invariant H.h0 σ _).trans_le ((hb i).trans w)) (by positivity) (by
         rw [Fintype.card_prod, Fintype.card_fin]
-        exact hLeU (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hLv (Le.mono (j := 1) (Le.mul (Le.pairSub hEventually.2.1) (Le.pairSub hEventually.2.1)))))))
+        exact hLeU (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hLv (Le.mono (j := 1) (Le.mul (Le.pairSub hEventually.2.1) (Le.pairSub hEventually.2.1)))))))
     refine ⟨N, b1.trans ?_, b2⟩
     rw [pow_mul]
     refine (pow_le_pow_left₀ (by positivity) (discriminant_estimates_le_bound hMono hTwoLeY ?_) _).trans

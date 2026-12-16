@@ -22,15 +22,15 @@ variable {M : ℕ} {Z : PeriodRepresentation n} {num : Fin (M + 1) → Polynomia
   {S : Fin (M + 1) → Polynomial (MvPolynomial (Fin n) k)}
 
 theorem eval_eq_denominator_mul_decay (hnum : ∀ i, num i = complexifyPolynomial (S i)) {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2)
-    (i : Fin (M + 1)) : evalAtPointHom p (S i) = eval p.1 Z.additional_joint_input_proof * Z.ratio_const_of_sq_eq num 1 p i := by
-  have h : Z.ratio_const_of_sq_eq num 1 p i = evalAtPointHom p (S i) / eval p.1 Z.additional_joint_input_proof := by
-    simp only [PeriodRepresentation.ratio_const_of_sq_eq, pow_one, hnum, point_eval_eq_eval_complexification]
+    (i : Fin (M + 1)) : evalAtPointHom p (S i) = eval p.1 Z.additional_joint_input_proof * Z.normalizedPolynomialEval num 1 p i := by
+  have h : Z.normalizedPolynomialEval num 1 p i = evalAtPointHom p (S i) / eval p.1 Z.additional_joint_input_proof := by
+    simp only [PeriodRepresentation.normalizedPolynomialEval, pow_one, hnum, point_eval_eq_eval_complexification]
   rw [h, mul_div_cancel₀ _ hp.2]
 
 theorem eval_homogeneous_substitution (hnum : ∀ i, num i = complexifyPolynomial (S i)) {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2)
     {e : ℕ} {P : MvPolynomial (Fin (M + 1)) k} (hP : P.IsHomogeneous e) :
     evalAtPointHom p (aeval S P) =
-      eval p.1 Z.additional_joint_input_proof ^ e * eval (Z.ratio_const_of_sq_eq num 1 p) (map (algebraMap k ℂ) P) := by
+      eval p.1 Z.additional_joint_input_proof ^ e * eval (Z.normalizedPolynomialEval num 1 p) (map (algebraMap k ℂ) P) := by
   rw [← pointEvalAlgHom_apply, alg_hom_map_aeval2]
   simp only [pointEvalAlgHom_apply, eval_eq_denominator_mul_decay hnum hp, eval_map_algebra_map_eq_aeval]
   exact aeval_mul_of_is_homogeneous12 hP _ _
@@ -49,7 +49,7 @@ theorem model_decay_coordinate_step (Y : ImportedModel k K) {V : Set (ComplexVec
     (ht : t * aeval Y.x B = aeval Y.x (F (.inr 0)))
     (hd : (aeval ξ Δ)⁻¹ * aeval Y.x B = aeval Y.x (F (.inr 1))) (y : ComplexVec (Y.M + 1)) (hy : y ∈ V)
     (hNonzero43 : eval y (map (algebraMap k ℂ) (X 0 * B)) ≠ 0) :
-    ∃ p ∈ Z.periodPoints2, y = y 0 • Z.ratio_const_of_sq_eq num 1 p := by
+    ∃ p ∈ Z.periodPoints2, y = y 0 • Z.normalizedPolynomialEval num 1 p := by
   rw [eval_map_algebra_map_eq_aeval] at hNonzero43
   have hy0 : y 0 ≠ 0 := fun h => hNonzero43 (by simp [h])
   have hBNe : aeval y B ≠ 0 := fun h => hNonzero43 (by simp [h])
@@ -118,8 +118,8 @@ theorem model_decay_coordinate_step (Y : ImportedModel k K) {V : Set (ComplexVec
   · change evalAt4 Z.eqn p = 0 ∧ eval p.1 Z.additional_joint_input_proof ≠ 0
     exact ⟨by rw [hP, ← point_eval_eq_eval_complexification]; exact ha, hdisc⟩
   · funext i
-    have hu : Z.ratio_const_of_sq_eq num 1 p i = y i / y 0 := by
-      simp only [PeriodRepresentation.ratio_const_of_sq_eq, pow_one, hnum, ← point_eval_eq_eval_complexification, ← hDataZ.point_eval_C_delta]
+    have hu : Z.normalizedPolynomialEval num 1 p i = y i / y 0 := by
+      simp only [PeriodRepresentation.normalizedPolynomialEval, pow_one, hnum, ← point_eval_eq_eval_complexification, ← hDataZ.point_eval_C_delta]
       rw [hc i, mul_div_cancel_left₀ _ (by rwa [hDataZ.point_eval_C_delta])]
     rw [Pi.smul_apply, smul_eq_mul, hu, mul_div_cancel₀ _ hy0]
 
@@ -131,8 +131,8 @@ theorem weighted_bound_of_homogeneous_ratio (hBD : EvaluationBoundOfDomination) 
     {E j e : ℕ} {s : K} (hRank7 : CoordinateDomination k Y.x ξ E j s) {A B : MvPolynomial (Fin (Y.M + 1)) k}
     (hA : A.IsHomogeneous e) (hB : B.IsHomogeneous e) (hsA : s * aeval Y.x B = aeval Y.x A) :
     ∃ c : ℝ, ∀ p ∈ Z.periodPoints2,
-      ‖eval (Z.ratio_const_of_sq_eq num 1 p) (map (algebraMap k ℂ) A)‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq num 1 p) ^ E ≤
-      c * ‖eval (Z.ratio_const_of_sq_eq num 1 p) (map (algebraMap k ℂ) B)‖ ^ 2 * (1 + normSq2 p.1) ^ j := by
+      ‖eval (Z.normalizedPolynomialEval num 1 p) (map (algebraMap k ℂ) A)‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval num 1 p) ^ E ≤
+      c * ‖eval (Z.normalizedPolynomialEval num 1 p) (map (algebraMap k ℂ) B)‖ ^ 2 * (1 + normSq2 p.1) ^ j := by
   classical
   let coords : Fin (n + 1) → MvPolynomial (Fin n) k := Fin.cons 1 fun l => X l
   let polys : Fin (Y.M + 1) → Polynomial (MvPolynomial (Fin n) k) := fun b => aeval S A * S b ^ E
@@ -156,7 +156,7 @@ theorem weighted_bound_of_homogeneous_ratio (hBD : EvaluationBoundOfDomination) 
   choose c hc using fun b => hBD k K (Fin (n + 1)) n ξ t Δ Z (polys b) G hDataZ (hdom b)
   refine ⟨(Y.M + 1 : ℝ) ^ E * (n + 1) * ∑ b, |c b|, fun p hp => ?_⟩
   have hDeltaEval : aeval p.1 Δ = eval p.1 Z.additional_joint_input_proof := by rw [hDataZ.1, eval_map_algebra_map_eq_aeval]
-  set v := Z.ratio_const_of_sq_eq num 1 p
+  set v := Z.normalizedPolynomialEval num 1 p
   have hChangeB : ∀ b, evalAtPointHom p (polys b) = eval p.1 Z.additional_joint_input_proof ^ e * eval v (map (algebraMap k ℂ) A) *
       (eval p.1 Z.additional_joint_input_proof * v b) ^ E := by
     intro b

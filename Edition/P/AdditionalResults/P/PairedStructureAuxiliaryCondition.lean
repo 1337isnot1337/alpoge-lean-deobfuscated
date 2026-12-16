@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the left auxiliary condition by unpacking the supplied structural data for
-each of two objects over a common field.
+Combines the period data of two representations over the
+same field to construct a Siegel model for their direct sum.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses

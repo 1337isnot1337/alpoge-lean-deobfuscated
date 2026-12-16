@@ -18,11 +18,11 @@ structure hFLe3 (z : σ → K) (D : σ → Derivation k K K) : Prop where
   fg : (⊤ : IntermediateField k K).FG
   tb : IsTranscendenceBasis k z
   dual : ∀ a b, D a (z b) = if a = b then 1 else 0
-def FieldInequalityAt (D : σ → Derivation k K K) (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : Prop :=
+def HasLogJacobianValuationBound (D : σ → Derivation k K K) (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : Prop :=
   ∃ u : σ → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D u) ^ m
 variable (k) in
 def RelativeDerivation (O : ValuationSubring K) : Prop := IsDiscreteValuationRing O ∧ Over k O
-def TaggedIndex (D : σ → Derivation k K K) (m : ℕ) (w : ∀ O : ValuationSubring K, O.ValueGroup) (g : K) : Prop := ∀ O, RelativeDerivation k O → FieldInequalityAt D O m g (w O)
+def TaggedIndex (D : σ → Derivation k K K) (m : ℕ) (w : ∀ O : ValuationSubring K, O.ValueGroup) (g : K) : Prop := ∀ O, RelativeDerivation k O → HasLogJacobianValuationBound D O m g (w O)
 def ht [Fintype ι] (b : ι → K) (O : ValuationSubring K) : O.ValueGroup := max 1 (maxValuation2 O b)
 variable (k) in
 def IsValuationAdaptedBasis (O : ValuationSubring K) (u : σ → K) (i : σ) : Prop := IsTranscendenceBasis k u ∧ O.valuation (u i) < 1 ∧
@@ -51,7 +51,7 @@ def adaptedBasisProperties : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _
   (∀ D, hFLe3 (k := k) u D → ∀ z : σ → K, O.valuation (map_log_jacobian_det D z * u i) ≤ ∏ j, O.valuation (z j) ∧ ((∀ j, z j ∈ O) → O.valuation (map_log_jacobian_det D z * u i) < 1)) ∧
   ∀ (S : Type) [Field S] [Algebra k S] (φ : O →+* S) (w : {j // j ≠ i} → S), Function.Surjective φ → IsLocalHom φ →
     (∀ c : k, ∃ h, φ ⟨algebraMap k K c, h⟩ = algebraMap k S c) → (∀ j, ∃ h, φ ⟨u j.1, h⟩ = w j) → FinitelyGeneratedExtension k S ∧ IsTranscendenceBasis k w
-def jacobianBoundOrAdaptedBasis : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O, RelativeDerivation k O → (∀ a, FieldInequalityAt D O 1 a 1) ∨ ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i)
+def jacobianBoundOrAdaptedBasis : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O, RelativeDerivation k O → (∀ a, HasLogJacobianValuationBound D O 1 a 1) ∨ ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i)
 def derivationPreservationEtaleAdjoin : Prop := ForAllFieldExtensions fun k K _ _ _ => ∀ (O : ValuationSubring K) θ (χ : Polynomial k) (δ : Derivation ℤ K K), IsEtaleGenerator O θ χ →
   PreservesValuationRingOn δ O (range (algebraMap k K)) → PreservesValuationRingOn δ O (adjoin k {θ})
 def LocalSeparationAndMonogenicity : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ O (u : σ → K) i, IsValuationAdaptedBasis k O u i → (∃ h, IsIntegral (O.comap (algebraMap (adjoin k (range u)) K)) h ∧ O.valuation h = 1 ∧
@@ -59,16 +59,16 @@ def LocalSeparationAndMonogenicity : Prop := ForAllFinGenExtensions fun k K σ _
   (Uniform2 O (u i) → ∃ (θ : K) (χ : Polynomial (adjoin k (range u))), adjoin (adjoin k (range u)) {θ} = ⊤ ∧ IsEtaleGenerator O θ χ)
 def DerivationIntegralityExtends : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ O (u : σ → K) i (δ : Derivation ℤ K K), IsValuationAdaptedBasis k O u i → Uniform2 O (u i) →
   PreservesValuationRingOn δ O (range (algebraMap k K) ∪ range u) → PreservesValuationRingOn δ O univ
-def localJacobianBoundProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ z D => ∀ O, RelativeDerivation k O → FieldInequalityAt D O 1 1 (ht z O ^ (2 * Fintype.card σ)) ∧
-  (∀ (u : σ → K) i m g γ, IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D u) ^ m)) ∧
-  ∀ m g γ, FieldInequalityAt D O m g γ → (∀ g', FieldInequalityAt D O m g' γ → FieldInequalityAt D O m (g + g') γ) ∧ (∀ m' g' γ', FieldInequalityAt D O m' g' γ' → FieldInequalityAt D O (m + m') (g * g') (γ * γ')) ∧
-    ∀ a γ', O.valuation a * γ ≤ γ' → FieldInequalityAt D O m (a * g) γ'
+def localJacobianBoundProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ z D => ∀ O, RelativeDerivation k O → HasLogJacobianValuationBound D O 1 1 (ht z O ^ (2 * Fintype.card σ)) ∧
+  (∀ (u : σ → K) i m g γ, IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D u) ^ m)) ∧
+  ∀ m g γ, HasLogJacobianValuationBound D O m g γ → (∀ g', HasLogJacobianValuationBound D O m g' γ → HasLogJacobianValuationBound D O m (g + g') γ) ∧ (∀ m' g' γ', HasLogJacobianValuationBound D O m' g' γ' → HasLogJacobianValuationBound D O (m + m') (g * g') (γ * γ')) ∧
+    ∀ a γ', O.valuation a * γ ≤ γ' → HasLogJacobianValuationBound D O m (a * g) γ'
 def jacobianBoundUnderEmbedding : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => ∀ (σ τ : Type) [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (z : σ → K) D (y : τ → L) D',
   hFLe3 (k := k) z D → hFLe3 (k := F) y D' → Algebra.IsAlgebraic (adjoin F (range j)) L →
-    ∃ φ ≠ 0, ∀ O, RelativeDerivation F O → ∀ u, (∀ i, j (u i) ∈ O) → FieldInequalityAt D' O 1 (φ * j (map_log_jacobian_det D u)) 1
+    ∃ φ ≠ 0, ∀ O, RelativeDerivation F O → ∀ u, (∀ i, j (u i) ∈ O) → HasLogJacobianValuationBound D' O 1 (φ * j (map_log_jacobian_det D u)) 1
 def BoundedSeminormKernelGenerators : Prop := PrimeDefects fun k F L _ _ _ _ _ _ => ∀ (σ τ : Type) [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (z : σ → L) D D' (e : τ ↪ σ),
   hFLe3 (k := k) z D → hFLe3 (k := F) (z ∘ e) D' → (∀ i ∉ range e, z i ∈ range (algebraMap F L)) →
-    (∀ i a, D (e i) a = D' i a) ∧ ∀ O, RelativeDerivation F O → ∀ m g γ, FieldInequalityAt D O m g γ ↔ FieldInequalityAt D' O m g γ
+    (∀ i a, D (e i) a = D' i a) ∧ ∀ O, RelativeDerivation F O → ∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound D' O m g γ
 def uniformGeneralTypeBound : Prop := ForAllFieldExtensions fun k K _ _ _ => ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (z : ι → K) (x : κ → K), (∀ i, IsAlgebraic (adjoin k (range z)) (x i)) →
   ∃ d ≠ 0, ∃ l, ∀ O : ValuationSubring K, Over k O → O.valuation d * ht x O ≤ ht z O ^ l
 def boundedCommonFieldExtension : Prop := ForAllDerivationBases fun k K _ _ _ _ _ _ _ D => ∀ (ι : Type) [Fintype ι] (x : ι → K), (GeneralType2 k K → ∃ m > 0, ∃ g ≠ 0, TaggedIndex D m (fun O => (ht x O)⁻¹) g) ∧
@@ -111,5 +111,5 @@ def ValuationExtensionExistence : Prop := ForAllFinGenExtensions fun k K σ _ _ 
 def adaptedBasisOverFieldTower : Prop := PrimeDefects fun k Ω R _ _ _ _ _ _ => FinitelyGeneratedExtension k R → ∀ (τ κ : Type) [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] (t : τ → Ω) (u : τ ⊕ κ → R) O i,
   IsTranscendenceBasis k t → IsValuationAdaptedBasis k O u i → Over Ω O ∨ ∃ (u₀ : τ → Ω) (w : κ → R) (i₀ : τ), IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ u₀) w) (.inl i₀) ∧
     IsValuationAdaptedBasis k (O.comap (algebraMap Ω R)) u₀ i₀ ∧ Uniform2 (O.comap (algebraMap Ω R)) (u₀ i₀) ∧ IsTranscendenceBasis Ω w
-def jacobianBoundAtAllValuations : Prop := ForAllDerivationBases fun k _ _ _ _ _ _ _ _ D => ∀ m > 0, ∀ g, TaggedIndex D m (fun _ => 1) g → ∀ O, Over k O → FieldInequalityAt D O m g 1
+def jacobianBoundAtAllValuations : Prop := ForAllDerivationBases fun k _ _ _ _ _ _ _ _ D => ∀ m > 0, ∀ g, TaggedIndex D m (fun _ => 1) g → ∀ O, Over k O → HasLogJacobianValuationBound D O m g 1
 end UniformBounds2

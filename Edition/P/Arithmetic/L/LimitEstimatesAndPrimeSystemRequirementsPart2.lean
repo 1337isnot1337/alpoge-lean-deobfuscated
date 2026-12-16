@@ -65,7 +65,7 @@ def frameLiftsFromParameters : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheo
   10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ Real.log J → Real.log J ^ (b * c) ≤ J →
   primeCombinationLiftCondition d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n C₀ C₁ b (max (b * c) (10 * ((n + 4) * C₀ + 21))) J
 
-def plainLimitDataFromFrameLifts : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (n b C : ℕ) (J : ℝ), d.DegreeEstimates c₀ → ContainsSpecialLinear2 n b C c₀ J (Real.log J) →
+def plainLimitDataFromFrameLifts : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (n b C : ℕ) (J : ℝ), d.DegreeEstimates c₀ → LargeParameterBounds n b C c₀ J (Real.log J) →
   primeCombinationLiftCondition d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n 10 2 b C J →
   ∃ W : Setup2 d n, W.J = J ∧ W.b = b ∧ W.C = C ∧ W.c₀ = c₀
 
@@ -80,7 +80,7 @@ def LatticeExpr (M n : ℕ) : ℕ := 3 ^ combinedGrowthBound M n
 
 def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J → ten_pow_eight_le_T ≤ Real.log J ∧
   10 ^ 6 * ((hWMeasurable M n : ℝ) + 1) ^ 3 ≤ Real.log J ∧ Real.log J ^ (exponentialParameterOffset M n * hEq7 n) ≤ J ∧
-  ∀ c₀ : ℝ, c₀ ≤ M → ContainsSpecialLinear2 n (exponentialParameterOffset M n) (parameterProductMaximum M n) c₀ J (Real.log J)
+  ∀ c₀ : ℝ, c₀ ≤ M → LargeParameterBounds n (exponentialParameterOffset M n) (parameterProductMaximum M n) c₀ J (Real.log J)
 
 def plainLimitDataAboveThreshold : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (M : ℕ), d.DegreeEstimates c₀ → c₀ ≤ M →
   ∀ (n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J →
@@ -154,7 +154,7 @@ def FrobeniusDataOfPrescribedSizes : Prop := ∀ {A : ArithmeticModel} {d : Degr
 def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation → InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds → FrobeniusDataOfPrescribedSizes
 
 def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ), ParameterSet S b J t →
-  ContainsSpecialLinear2 n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
+  LargeParameterBounds n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
     ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.conditionalEntropy_le_error_bound p ≤ S.lam / t ^ 6
 
 def limitEstimateLaws : Prop :=

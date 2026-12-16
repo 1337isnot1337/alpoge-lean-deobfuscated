@@ -76,11 +76,11 @@ theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (p1 : 
     rwa [← mul_assoc (_ ^ X), inv_mul_cancel_left₀ s0] at this
   have hKAdmissible : hErrorNonneg2.Support2 M k (zilber_pink_main p.2) := ⟨hτ, hKSpec, hz ▸ hPMem _, fun c₁ c => by
     have := div_mem (hPMem (I.u c)) (hPMem (I.u c₁))
-    rwa [(hr c).1, (hr c₁).1, ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ h0] at this⟩
+    rwa [(hr c).1, (hr c₁).1, valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this⟩
   have hq : (1 : ℝ) ≤ q := by exact_mod_cast q0
   have ho : hErrorNonneg2.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
     refine ⟨by positivity, (q : ℂ) ^ X * N / bound_of_combined_polynomial_families M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
-    rw [div_mul_eq_mul_div, mul_div_assoc, ← ratio_const_of_sq_eq, ← (hr c).1, mul_assoc]
+    rw [div_mul_eq_mul_div, mul_div_assoc, ← valueRatio, ← (hr c).1, mul_assoc]
     refine ⟨hKCondition _ (Finset.mem_univ _), (hi _).1, fun σ => ?_⟩
     have hValCompSigma : ∀ x ∈ integralClosureSubring T, val ((σ : ℂ →+* ℂ).comp φ) x = σ (val φ x) := fun x hx => by
       rw [FrobeniusProjectiveFiltration.val_of_cleared_denominator _ hx, FrobeniusProjectiveFiltration.val_of_cleared_denominator _ hx]; rfl

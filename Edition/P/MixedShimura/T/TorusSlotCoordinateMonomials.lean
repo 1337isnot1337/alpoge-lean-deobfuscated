@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ProjectiveTransfer
 open Siegel2 Matrix Complex MvPolynomial ZilberPink3 ZilberPink3.ProjectiveTransfer
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 variable {g n M : ℕ}

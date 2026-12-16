@@ -260,7 +260,7 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
   have act : blockTorusApproximation (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)) :=
     action p c.W' D S U lam m hU hI ok full
       (hLeafStep p c.W' D S U lam m hU hI ok (leaf lim p c.W' D S U lam m hU hI ok)) ξ hξ
-  have ex := (S.exact hU hI ok (m + 1)).shiftIncrement c
+  have ex := (S.exact hU hI ok (m + 1)).pushforward c
   have rule' := (inc p W c _ _ ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))).1 hξ.1.1
   have act' : blockTorusApproximation _ (fun Z w a => c.pushforward (ξ Z w a)) _ := (inc p W c _ _ ξ _).2 act
   have tr : frameTransport fun Z w a => c.pushforward (ξ Z w a) :=

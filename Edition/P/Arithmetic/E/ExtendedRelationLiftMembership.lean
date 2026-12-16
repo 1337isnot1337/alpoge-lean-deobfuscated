@@ -30,7 +30,7 @@ def extendedRelation (κ : ℕ) (den : MvPolynomial α ℤ) (num : β → MvPoly
 
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 
-def frobeniusLiftInt (p : ℕ) [Fact p.Prime] (n : ℕ) (ι : Type) : MvPolynomial ι ℤ →+* JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ι :=
+def frobeniusLiftInt (p : ℕ) [Fact p.Prime] (n : ℕ) (ι : Type) : MvPolynomial ι ℤ →+* UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ι :=
   (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp (MvPolynomial.map (Int.castRingHom _))
 
 theorem intFrobeniusLift_apply {ι : Type} (F : MvPolynomial ι ℤ) :
@@ -47,10 +47,10 @@ theorem frobeniusLiftInt_eq_aeval {ι : Type} (F : MvPolynomial ι ℤ) : froben
 theorem weightAtMost_mono2 {ι : Type} {K : Type} [Field K] {ω : ι → ℝ} {x y : ℝ} (h : x ≤ y) :
     weightAtMost p (fun _ : ι => n) K ω x ≤ weightAtMost p (fun _ : ι => n) K ω y := fun _ hA => mem_weightAtMost_of_le8 hA h
 
-theorem relationSpace_mono4 {ι κ' : Type} {K : Type} [Field K] {k k' : ℕ} (h : k ≤ k') (r : CoordinateFamily p κ' (JetCoeffIndex K n ι)) :
+theorem relationSpace_mono4 {ι κ' : Type} {K : Type} [Field K] {k k' : ℕ} (h : k ≤ k') (r : CoordinateFamily p κ' (UniformCoordPolynomial K n ι)) :
     relationSpace p K n k r ≤ relationSpace p K n k' r := Submodule.map_mono (inf_le_inf_left _ (weightAtMost_mono2 (Nat.cast_le.2 h)))
 
-theorem weightAtMost_scale_of_le {ι : Type} {K : Type} [Field K] {τ : ι → ℝ} {t₀ c : ℝ} {A : JetCoeffIndex K n ι} (h₀ : 0 ≤ t₀) (hτ : ∀ l, τ l ≤ t₀)
+theorem weightAtMost_scale_of_le {ι : Type} {K : Type} [Field K] {τ : ι → ℝ} {t₀ c : ℝ} {A : UniformCoordPolynomial K n ι} (h₀ : 0 ≤ t₀) (hτ : ∀ l, τ l ≤ t₀)
     (h : A ∈ weightAtMost p _ K 1 c) : A ∈ weightAtMost p _ K τ (t₀ * c) := by
   refine mem_weightAtMost_iff.2 fun a ha => (indexWeight_mono hτ a).trans ?_
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h a ha) h₀)
@@ -78,8 +78,8 @@ theorem denominatorPower_eq_lift (hB : FrobeniusLiftProperties) [Fintype α] [Fi
 
 theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyDegreeEstimate) (hB : FrobeniusLiftProperties) [Fintype α] [Fintype β] [Fintype (DegreeExponent2 σ κ)]
     (hn : 0 < n) {k a t E k' tolerance3 : ℕ} (hk : 0 < k) {den : MvPolynomial α ℤ} {num : β → MvPolynomial α ℤ} {e : σ → α}
-    {u : φ → α} (hden : den.totalDegree ≤ k) {P : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (α ⊕ β)}
-    {𝒳 : Submodule (PrimeCoordinates.PrimeFieldClosure p) (JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (α ⊕ β))}
+    {u : φ → α} (hden : den.totalDegree ≤ k) {P : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (α ⊕ β)}
+    {𝒳 : Submodule (PrimeCoordinates.PrimeFieldClosure p) (UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (α ⊕ β))}
     (out : WittSubspaceConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p den) (fun l => up p (num l)) e u a t κ E k' P 𝒳)
     {τ : ExtendedVariable2 α β σ κ → ℝ} {γ₀ : ℝ} {γ : ℕ → ℝ} (hτ : ∀ l, 0 ≤ τ (.inl l) ∧ τ (.inl l) ≤ k) (hGammaNonneg2 : 0 ≤ γ₀)
     (hP : P ∈ weightAtMost p _ _ (τ ∘ .inl) γ₀) (hStepAux5 : γ 0 = k * k') (g1 : γ 1 = a * γ₀ + k * t) (g2 : 0 ≤ γ 2)
@@ -93,7 +93,7 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
   obtain ⟨hScaledBound, hTagCapacity, hFirstIndexCard, -⟩ := hB p (PrimeCoordinates.PrimeFieldClosure p) (ExtendedVariable2 α β σ κ) n hn
   obtain ⟨h, h0, hh, htop⟩ := out.top
   set π := pull p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl : α ⊕ β → ExtendedVariable2 α β σ κ) with hπ
-  set r : CoordinateFamily p (RelationIndex5 β σ κ) (JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) :=
+  set r : CoordinateFamily p (RelationIndex5 β σ κ) (UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) :=
     fun i => aeval (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p)) (extendedRelation κ den num e E i) with hr
   set kTotal := k' + k * E + κ + 1 with hkLeT
   have hKPrimeLe : (k' : ℝ) ≤ kTotal := Nat.cast_le.2 (by omega)
@@ -152,7 +152,7 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
         rw [← add_mul, mul_comm]
         exact Nat.mul_le_mul_left k (by have := Finset.mem_range.1 hi; omega)
       exact_mod_cast this
-    have one : (1 : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) ∈ weightAtMost p _ _ 1 kTotal :=
+    have one : (1 : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) ∈ weightAtMost p _ _ 1 kTotal :=
       mem_weightAtMost_of_le8 (by simpa using pow_mem_weight_le (hVarWeightOne (constVar 0)) 0) (Nat.cast_nonneg _)
     convert add_mem (Submodule.mul_mem_mul r1 one) (Submodule.mul_mem_mul r0 hS) using 1
     linear_combination (-frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X (constVar 1))) * hGeomSum

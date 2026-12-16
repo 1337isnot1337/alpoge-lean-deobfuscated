@@ -118,7 +118,7 @@ theorem eq_of_points (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (i
     have b2 : ∀ {x i}, x ≤ δ → GrowthBounds.Le i (δ + b) x := fun h => .pairSub (h.trans le_self_add)
     have first_index_card_le_two_pow_T : ∀ {i}, GrowthBounds.Le (i + 1) (δ + b) q := ((b1 sr.2.1).add .discriminant_estimates_le_bound).of_le2 N.le.2
     rw [d1, d2, hNDef]
-    exact GrowthBounds.cross_layer_cons_zero (hModelExists.mono le_add_self) (.add (.add (.add (.mul .discriminant_estimates_le_bound (.mul (.mul (b2 kl) (b1 l1)) (b1 hRoutingCount))) (.mul (b1 hKOneSpec) (.mul
+    exact GrowthBounds.le_E_one_of_Le (hModelExists.mono le_add_self) (.add (.add (.add (.mul .discriminant_estimates_le_bound (.mul (.mul (b2 kl) (b1 l1)) (b1 hRoutingCount))) (.mul (b1 hKOneSpec) (.mul
       (.mul (b1 sr.2.1) (b1 sr.2.1)) (.mul (.mul (.mul (.mul .discriminant_estimates_le_bound (b1 le_rfl)) (b2 le_rfl)) (b1 le_rfl)) (.mul first_index_card_le_two_pow_T (.mul (b1 l1) (b1 hRoutingCount)))))))
         (.mul (b1 hRoutingLower) (.mul first_index_card_le_two_pow_T (.mul (b2 kl) (b1 l1))))) .discriminant_estimates_le_bound)
   · exact (((analyticAt_comp_of_mem_image fx h₀ (fun χ m => (hf χ m).2) p u m).pow _).div ((entrywise_analytic_of_holomorphic y w hScSpec ι Φ v u m).pow _)

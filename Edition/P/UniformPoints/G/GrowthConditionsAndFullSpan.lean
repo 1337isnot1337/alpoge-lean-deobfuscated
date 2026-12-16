@@ -104,11 +104,11 @@ theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule)
   refine ⟨x, x0, fun O o => ?_⟩
   have o' : RelativeDerivation Qbar O := o.dropUnit
   have h1 := one_le_height7 z O
-  have w : FieldInequalityAt D₁ O (s * a) (g ^ (a * (l + 1))) 1 := by
+  have w : HasLogJacobianValuationBound D₁ O (s * a) (g ^ (a * (l + 1))) 1 := by
     have := ((r O o _ _ _).2 (hFiltration10 O o)).pow (a * (l + 1))
     rwa [one_pow, show a * (l + 1) * c = s * a by rw [hs]; ring] at this
   have hG := (span_le (p := boundedSubmodule2 D₁ (s * a) (ht z O ^ (s * Fintype.card σ + l)) Qbar o'.2)).2 (range_subset_iff.2 fun q : (τ ⊕ σ → Fin (s + 1)) × Option (Fin n) =>
-    show FieldInequalityAt D₁ O _ (g ^ (a * (l + 1)) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
+    show HasLogJacobianValuationBound D₁ O _ (g ^ (a * (l + 1)) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
       rw [mul_assoc, mul_comm (_ ^ (a * (l + 1)))]
       refine w.smul ?_
       simp only [map_mul, map_prod, map_pow]
@@ -123,8 +123,8 @@ theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule)
   have lt : s * Fintype.card σ + l < (Fintype.card σ + 1) * s := by rw [add_mul, mul_comm s, one_mul]; exact Nat.add_lt_add_left hlLtS _
   rcases h1.lt_or_eq with h | h
   · exact .inl ⟨_, pow_lt_pow_right₀ h lt, fun y q => hG q⟩
-  refine .inr ⟨fun y q => FieldInequalityAt.mono (hG q) (pow_le_pow_right' h1 lt.le), fun y q => FieldInequalityAt.mono ((span_le (p := boundedSubmodule2 D₁ _ 1 Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q) (one_le_pow₀ h1)⟩
-  have u : FieldInequalityAt D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by
+  refine .inr ⟨fun y q => HasLogJacobianValuationBound.mono (hG q) (pow_le_pow_right' h1 lt.le), fun y q => HasLogJacobianValuationBound.mono ((span_le (p := boundedSubmodule2 D₁ _ 1 Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q) (one_le_pow₀ h1)⟩
+  have u : HasLogJacobianValuationBound D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by
     rw [show map_log_jacobian_det D z = 1 from (congrArg Matrix.det (Matrix.ext fun a c => (f.dual a c).trans Matrix.one_apply.symm)).trans Matrix.det_one]
     simp⟩
   have v := ((r O o _ _ _).2 u).pow (a + 1)

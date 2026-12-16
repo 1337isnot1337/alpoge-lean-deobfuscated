@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2
 open MvPolynomial IntermediateField Set GT Module
-open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases hFLe3 FinitelyGeneratedExtension FieldInequalityAt TaggedIndex IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
+open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -30,7 +30,7 @@ def isIntegralChart (O : ValuationSubring K) (y : σ → K) : Prop := (∀ i, y 
 variable {k} (D : σ → Derivation k K K)
 def hasSectionGrowth (s l : ℕ) (x : ι → K) (u : K) : Prop := 0 < l ∧ u ≠ 0 ∧ TaggedIndex D l (fun O => (ht x O)⁻¹) u ∧ ∀ b > 0, finrank k (inWidth D (l * b)) ≤ (s * b) ^ card σ
 def hDivLe (c : ℕ) (x : ι → K) : Prop := ∀ m > 0, ∃ g ≠ 0, TaggedIndex D m (fun O => ht x O ^ c) g
-def ConductorBoundAtPowers (l : ℕ) (O : ValuationSubring K) (π : K) : Prop := ∀ j, ∀ t ∈ inWidth D (l * j), FieldInequalityAt D O (l * j) t (O.valuation π ^ j)
+def ConductorBoundAtPowers (l : ℕ) (O : ValuationSubring K) (π : K) : Prop := ∀ j, ∀ t ∈ inWidth D (l * j), HasLogJacobianValuationBound D O (l * j) t (O.valuation π ^ j)
 end cmFieldPropertiesProof
 def ForAllEmbeddedDomainCoordinates (s : ℕ) (p : ∀ (k K σ : Type) [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ], (σ → Derivation k K K) → ∀ M, (Fin M → K) → ℕ → Prop) : Prop :=
   ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => IsAlgClosed k → Nonempty σ → ∀ M ≤ s, ∀ (x : Fin M → K) l u, 1 ∈ range x → adjoin k (range x) = ⊤ → Condition k σ x → BoundedAlgebraicRelations2 k s x → hasSectionGrowth D s l x u → hDivLe D s x → p k K σ D M x l
@@ -44,10 +44,10 @@ def jacobianMinorGivesChart : Prop := forAllGenerators fun k K σ ι _ _ _ _ _ _
   IsValuationAdaptedBasis k O u i → (∀ j ≠ i, u j ∈ range ξ) → isIntegralChart k O (ξ ∘ J)
 def existsPlaceWithLocalParameters : Prop := forAllGenerators fun k K σ _ _ _ _ _ _ _ _ ξ => ∀ Δ ∈ Algebra.adjoin k (range ξ), ∀ a, let p := fun O : ValuationSubring K => (∀ l, ξ l ∈ O) ∧ O.valuation Δ = 1 ∧ a ∉ O
   (∃ O, Over k O ∧ p O) → ∃ (O : _) (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ (∀ j ≠ i, u j ∈ range ξ) ∧ p O
-def chartWronskianProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O (y : σ → K), Over k O → isIntegralChart k O y → map_log_jacobian_det D y ≠ 0 ∧ (∀ m g γ, FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D y) ^ m) ∧
+def chartWronskianProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O (y : σ → K), Over k O → isIntegralChart k O y → map_log_jacobian_det D y ≠ 0 ∧ (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D y) ^ m) ∧
   ∀ π, Uniform2 O π → ∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ p.totalDegree ≤ O.valuation (aeval y p)
 def localChartsCoverPlaces : Prop := forAllGenerators fun k _ σ ι _ _ _ _ _ _ D x => IsAlgClosed k → 1 ∈ range x → Condition k σ x → (∀ O b, isChartPlace k x σ O b → ∃ J : σ → ι, isIntegralChart k O fun a => x (J a) / x b) ∧
-  ∀ m g, (∀ O b, isChartPlace k x σ O b → FieldInequalityAt D O m g 1) → g ∈ inWidth D m
+  ∀ m g, (∀ O b, isChartPlace k x σ O b → HasLogJacobianValuationBound D O m g 1) → g ∈ inWidth D m
 def upperThreshold (b : ℕ) {n : ℕ} (P : MvPolynomial (Fin (n + 1)) ℂ) : Prop := ∃ M ≤ b, ∃ (A : Fin (M + 1) → MvPolynomial (Fin (n + 1)) ℂ) (Q : Option (Fin (n + 1)) → MvPolynomial (Fin (M + 1)) ℂ)
   (F : Fin (M + 1) → Fin b → MvPolynomial (Fin (M + 1)) ℂ), (∀ i, (A i).totalDegree ≤ b) ∧ (∀ o, (Q o).totalDegree ≤ b) ∧ (∀ c l, (F c l).totalDegree ≤ b) ∧
   let im := fun z c q => eval z P = 0 ∧ eval z (A c) ≠ 0 ∧ ∀ i, eval z (A c) * q i = eval z (A i)

@@ -42,7 +42,7 @@ theorem sub2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
     refine ⟨v, hWitness, ?_⟩
     rw [map_mul j, map_pow j, mul_left_comm, ← mul_pow, map_mul, map_pow]
     exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 ha)).trans (pow_le_pow_left' h m)
-  show FieldInequalityAt D' O m _ (max 1 (BoundContext.maxValuation2 O (j ∘ z)))⁻¹
+  show HasLogJacobianValuationBound D' O m _ (max 1 (BoundContext.maxValuation2 O (j ∘ z)))⁻¹
   rcases le_or_gt (BoundContext.maxValuation2 O (j ∘ z)) 1 with c | c
   · obtain ⟨v, hWitness, h⟩ := key g hRelZero
     exact ⟨v, hWitness, by rwa [max_eq_left c, inv_one, one_mul]⟩

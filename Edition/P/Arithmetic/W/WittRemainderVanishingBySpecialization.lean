@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittEvaluationAndDescentOperators
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
 
@@ -23,7 +23,7 @@ private theorem weight_at_most_mono21 {γ γ' : ℝ} (h : γ ≤ γ') :
     weightAtMost p (fun _ : ι => 2) K 1 γ ≤ weightAtMost p _ K 1 γ' := fun _ hQ =>
   (mem_weightAtMost_iff (p := p)).2 fun a ha => ((mem_weightAtMost_iff (p := p)).1 hQ a ha).trans h
 
-private theorem mul_mem_span_mul_weightAtMost {S : Set (JetCoeffIndex K 2 ι)} {Q A : JetCoeffIndex K 2 ι} {b b' c : ℝ}
+private theorem mul_mem_span_mul_weightAtMost {S : Set (UniformCoordPolynomial K 2 ι)} {Q A : UniformCoordPolynomial K 2 ι} {b b' c : ℝ}
     (hQ : Q ∈ weightAtMost p _ K 1 c) (hc : b + c ≤ b') (hA : A ∈ Submodule.span K S * weightAtMost p _ K 1 b) :
     Q * A ∈ Submodule.span K S * weightAtMost p _ K 1 b' := by
   refine Submodule.mul_induction_on hA (fun m hm n hn => ?_) fun x y hx hy => ?_
@@ -37,7 +37,7 @@ private theorem weighted_coeff_span_mono {κ : Type} (ρ : κ → MvPolynomial �
   mul_le_mul' le_rfl (weight_at_most_mono21 (by exact_mod_cast h))
 
 private theorem map_coeff_zero_eq_aeval {S : Type} [CommRing S] [Algebra K S]
-    (χ : JetCoeffIndex K 2 ι →ₐ[K] S) (f : MvPolynomial ι ℤ) :
+    (χ : UniformCoordPolynomial K 2 ι →ₐ[K] S) (f : MvPolynomial ι ℤ) :
     χ ((wittEvalPoly p K f).coeff 0) = aeval (fun l => χ (X (zeroCoord2 l))) f := by
   have h := AlgHom.congr_fun (comp_aeval (wittVariables p (fun _ : ι => 2) K)
     ((χ.toRingHom.comp (WittVector.constantCoeff (p := p))).toIntAlgHom)) f
@@ -47,13 +47,13 @@ private theorem map_coeff_zero_eq_aeval {S : Type} [CommRing S] [Algebra K S]
 private theorem witt_eval_mul_coeff_zero (f f' : MvPolynomial ι ℤ) :
     (wittEvalPoly p K (f * f')).coeff 0 =
       (wittEvalPoly p K f).coeff 0 * (wittEvalPoly p K f').coeff 0 := by
-  have h := map_coeff_zero_eq_aeval (p := p) (AlgHom.id K (JetCoeffIndex K 2 ι))
+  have h := map_coeff_zero_eq_aeval (p := p) (AlgHom.id K (UniformCoordPolynomial K 2 ι))
   simp only [AlgHom.id_apply] at h
   rw [h, h, h, map_mul]
 
 private theorem ev_eq_zero_of_mem_weighted_coeff_span (hComp : wittEvalProperties) [CharP K p] {κ : Type}
     {ρ : κ → MvPolynomial ι ℤ} {x : CoordinateFamily p ι K} (hx : ∀ i, aeval x (ρ i) = 0) {b : ℕ}
-    {A : JetCoeffIndex K 2 ι} (hA : A ∈ relationIdealSpan p K ρ b) : ev K _ x A = 0 := by
+    {A : UniformCoordPolynomial K 2 ι} (hA : A ∈ relationIdealSpan p K ρ b) : ev K _ x A = 0 := by
   rw [relationIdealSpan] at hA
   refine Submodule.mul_induction_on hA (fun m hm n _ => ?_) fun y z hy hz => by simp [hy, hz]
   rw [map_mul]
@@ -86,17 +86,17 @@ private def specializedCoordPoly (v : CoordIndex (fun _ : ι => 2)) : Polynomial
   if h : v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0 then (𝒟.ν ⟨v.1.1, h.1⟩).map (parameterEval 𝒟 ξ)
   else Polynomial.X - Polynomial.C (ξ v)
 
-private def specializedCoordIdeal : Ideal (JetCoeffIndex K 2 ι) :=
+private def specializedCoordIdeal : Ideal (UniformCoordPolynomial K 2 ι) :=
   Ideal.span (Set.range fun v => Polynomial.aeval (X v) (specializedCoordPoly 𝒟 ξ v))
 
-private def partialSpecialization3 : JetCoeffIndex K 2 ι →ₐ[K] JetCoeffIndex K 2 ι :=
+private def partialSpecialization3 : UniformCoordPolynomial K 2 ι →ₐ[K] UniformCoordPolynomial K 2 ι :=
   aeval fun v => if v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0 then X v else C (ξ v)
 
 private theorem freezeVariables_X (v : CoordIndex (fun _ : ι => 2)) :
     partialSpecialization3 𝒟 ξ (X v) = if v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0 then X v else C (ξ v) :=
   aeval_X _ _
 
-private theorem quotient_mk_freezeVariables (f : JetCoeffIndex K 2 ι) :
+private theorem quotient_mk_freezeVariables (f : UniformCoordPolynomial K 2 ι) :
     Ideal.Quotient.mk (specializedCoordIdeal 𝒟 ξ) (partialSpecialization3 𝒟 ξ f) = Ideal.Quotient.mk (specializedCoordIdeal 𝒟 ξ) f := by
   have h : (Ideal.Quotient.mkₐ K (specializedCoordIdeal 𝒟 ξ)).comp (partialSpecialization3 𝒟 ξ) =
       Ideal.Quotient.mkₐ K (specializedCoordIdeal 𝒟 ξ) := by
@@ -109,7 +109,7 @@ private theorem quotient_mk_freezeVariables (f : JetCoeffIndex K 2 ι) :
       simp [specializedCoordPoly, hWitness]
   exact AlgHom.congr_fun h f
 
-private theorem eval_partial_specialization2 (f : JetCoeffIndex K 2 ι) : eval ξ (partialSpecialization3 𝒟 ξ f) = eval ξ f := by
+private theorem eval_partial_specialization2 (f : UniformCoordPolynomial K 2 ι) : eval ξ (partialSpecialization3 𝒟 ξ f) = eval ξ f := by
   have h : (aeval ξ).comp (partialSpecialization3 𝒟 ξ) = aeval ξ := by
     refine algHom_ext fun v => ?_
     by_cases hWitness : v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0 <;> simp [freezeVariables_X, hWitness]
@@ -271,8 +271,8 @@ private theorem composite_growth_bounds_le_lift {G G' : ℕ → ℕ} (h : Lift G
 private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalProperties) (hRoot : henselLiftStatement)
     (hFiniteDegreeSteps : nullstellensatzSimpleRoots) (hVanishing21 : reducedRemainderZero) [Fintype ι] [DecidableEq ι] {𝒟 : AlgebraicPresentation ι}
     [IsAlgClosed K] [CharP K p] (hpos : ∀ l, 0 < (𝒟.ν l).natDegree) (hDvd42 : 𝒟.derivativeProduct ∣ 𝒟.E)
-    {A' r c : JetCoeffIndex K 2 ι}
-    {N : Submodule K (JetCoeffIndex K 2 ι)}
+    {A' r c : UniformCoordPolynomial K 2 ι}
+    {N : Submodule K (UniformCoordPolynomial K 2 ι)}
     (hDegreeZero2 : ∀ l ∉ 𝒟.T, A'.degreeOf ⟨(l, 1), Nat.one_lt_two⟩ = 0)
     (hVanishes2 : ∀ x : CoordinateFamily p ι K, isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x → ev K _ x A' = 0)
     (hIndexWeightEq : ∀ l : {l // l ∉ 𝒟.T}, r.degreeOf ⟨(l.1, 0), Nat.two_pos⟩ < (𝒟.ν l).natDegree)

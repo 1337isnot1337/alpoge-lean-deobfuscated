@@ -19,7 +19,7 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 
 private theorem exists_cleared_relation_mul {r w : D.Field} (hr : r ∈ D.differenceChartEquations)
     (hw : w ∈ D.span_bounded_elements_eq_top D.globalWeightBound) :
-    ∃ Q : JetCoeffIndex (PrimeFieldClosure p) D.n α,
+    ∃ Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α,
       algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * (r * w) ∧
       D.pullLeft Q ∈ (D.scaledGermValuation 0 ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ) := by
   have h4 : (D.n * D.N + 1) * D.globalWeightBound ≤ D.c := by
@@ -65,13 +65,13 @@ theorem forward_chain_vanishing_zero (𝒞 : ℕ → Submodule (PrimeFieldClosur
   have hle : D.span_bounded_elements_eq_top (D.spanLevel 0) ≤ D.span_bounded_elements_eq_top D.globalWeightBound :=
     D.shift_span_mono (by
       exact_mod_cast Nat.le_of_add_right_le (D.stage_bound_add_power_cost_le_global (Nat.zero_le _)))
-  obtain ⟨Q', hQ', hmem⟩ : ∃ Q' : JetCoeffIndex (PrimeFieldClosure p) D.n α,
+  obtain ⟨Q', hQ', hmem⟩ : ∃ Q' : UniformCoordPolynomial (PrimeFieldClosure p) D.n α,
       algebraMap _ D.Field Q' = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y ∧
       D.pullLeft Q' ∈ (D.scaledGermValuation 0 ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ) := by
     refine Submodule.mul_induction_on hy (fun r hr w hw => D.exists_cleared_relation_mul hr (hle hw)) ?_
     rintro x z ⟨xPre, hx, hQx⟩ ⟨zPre, hz, hQz⟩
     exact ⟨xPre + zPre, by rw [map_add, hx, hz, mul_add], by rw [map_add]; exact add_mem hQx hQz⟩
-  have : Q = Q' := IsFractionRing.injective (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field (hQ.trans hQ'.symm)
+  have : Q = Q' := IsFractionRing.injective (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field (hQ.trans hQ'.symm)
   subst this
   simpa using hmem
 

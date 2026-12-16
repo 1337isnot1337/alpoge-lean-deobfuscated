@@ -14,7 +14,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 
 namespace HasBoundedEqualityExpansion
 
-theorem le_iterate2 {R j s : ℕ} (h : Le j R s) (k : ℕ) : Le (j + 3 * k) R (hxPolar^[k] s) := by
+theorem le_iterate2 {R j s : ℕ} (h : Le j R s) (k : ℕ) : Le (j + 3 * k) R (addThreePowFour^[k] s) := by
   induction k with
   | zero => exact h
   | succ k ih =>
@@ -31,7 +31,7 @@ theorem aux_le_E_two {R N : ℕ} (hR : ContainsSpecialLinear2 R) (hN : N ≤ R) 
   have K : Le (4 + 3 * k + 1) R (matrixDegreeBound N) := hk ▸ (le_iterate2 s _).add Le.discriminant_estimates_le_bound
   have c : Le (4 + 3 * k + 1 + 4) R (traceDivisibilityExponent N) := ((Le.pow Le.discriminant_estimates_le_bound K).add (a _)).add ((K.add Le.discriminant_estimates_le_bound).pow Le.discriminant_estimates_le_bound)
   have hLeSum : Le 11 R (4 + 3 * k + 1 + 4) := ((Le.add Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound hLeK)).add Le.discriminant_estimates_le_bound).add Le.discriminant_estimates_le_bound
-  exact ((c hR).trans (tower_mono_height (cross_layer_cons_zero hR hLeSum.mono) R)).trans (tower_mono_base _ (le_E 1 R))
+  exact ((c hR).trans (tower_mono_height (le_E_one_of_Le hR hLeSum.mono) R)).trans (tower_mono_base _ (le_E 1 R))
 
 end HasBoundedEqualityExpansion
 

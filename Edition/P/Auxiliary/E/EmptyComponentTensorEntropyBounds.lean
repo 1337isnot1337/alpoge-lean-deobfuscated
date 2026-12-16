@@ -25,8 +25,8 @@ theorem copies_ratRestrict_empty :
     RatRestricts (tensor2 (combinedTensor (fun _ : B => t.ExtendedLabel) fun b => indexSet V fun q : Q D => q.isLeft ∧ auxNode D q = b)
       (combinedTensor (fun _ : D.J => t.Db) fun j =>
         indexSet V fun q : Q D => q = .inr (.inl j) ∨ q = .inr (.inr j)))
-      (int_matrix_ext_of_mod_mul_vec t V ∅) := by
-  rw [combinedTensor, combinedTensor, tensor_weightedProductSum, int_matrix_ext_of_mod_mul_vec]
+      (selectedBoxProductSum t V ∅) := by
+  rw [combinedTensor, combinedTensor, tensor_weightedProductSum, selectedBoxProductSum]
   refine weightedProductSum_ratRestricts (Equiv.refl _) (fun _ => mul_one 1) fun p => ?_
   rcases p with v | a | j | j
   · exact Loc.reindex4 (fun _ => Classical.arbitrary (CoordinatePair t × SegmentOutputs t)) fun h _ y => by
@@ -39,11 +39,11 @@ theorem copies_ratRestrict_empty :
       (fun y k => indicator2 (y.2 j = k.2)) (fun h _ k => box_coord_of_inactive t (not_selected_empty _) _ _ _ _)
       fun h _ y => by simp [isComparisonPoint, readCoordinate, auxNode]
 
-theorem empty_component_tensor_ne_zero : int_matrix_ext_of_mod_mul_vec t V ∅ ≠ 0 :=
+theorem empty_component_tensor_ne_zero : selectedBoxProductSum t V ∅ ≠ 0 :=
   (copies_ratRestrict_empty t).ne_zero_of_ne_zero (tensor_ne_zero (multiCopy_ne_zero _ _) (multiCopy_ne_zero _ _))
 
 theorem sum_nodeEntropy_le_val_empty (F : Flat) (y : V → EuclideanPlane) :
-    ∑ b, t.nodeEntropy b ≤ F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V ∅) (D.extendedPositions y)) := by
+    ∑ b, t.nodeEntropy b ≤ F.val (mkLabeled (selectedBoxProductSum t V ∅) (D.extendedPositions y)) := by
   refine Eq.trans_le ?_ (F.upper_companion (copies_ratRestrict_empty t) _)
   rw [F.mul _ _ _ (multiCopy_ne_zero _ _) (multiCopy_ne_zero _ _), val_multiCopy, val_multiCopy, sum_nodeEntropy_eq]
   simp only [extendedPositions_image_indexSet, left_node_image_eq_nodePoints, halfPerimeter_segment_endpoints]
@@ -69,9 +69,9 @@ theorem second_endpoint_not_active {H : Finset D.C} {j : D.J} : ¬IsSelected H (
   simp [IsSelected, auxClass]
 
 omit [DecidableEq V] in
-theorem component_tensor_eq_product_sum (H : Finset D.C) : int_matrix_ext_of_mod_mul_vec t V H = weightedProductSum (fun _ => 1) (componentFactor t H) := by
+theorem component_tensor_eq_product_sum (H : Finset D.C) : selectedBoxProductSum t V H = weightedProductSum (fun _ => 1) (componentFactor t H) := by
   funext x
-  simp only [int_matrix_ext_of_mod_mul_vec, weightedProductSum, Fintype.sum_prod_type, one_mul]
+  simp only [selectedBoxProductSum, weightedProductSum, Fintype.sum_prod_type, one_mul]
   refine sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
   rw [Fintype.sum_eq_single fun j => (x (.inr (.inr (.inl j)))).2 j]
   · simp only [Fintype.prod_sum_type, ← prod_mul_distrib]
@@ -88,7 +88,7 @@ theorem component_tensor_eq_product_sum (H : Finset D.C) : int_matrix_ext_of_mod
       (mul_eq_zero_of_left (boolIndicator_of_false (Ne.symm hj)) _)
 
 theorem component_tensor_ratRestricts_copies (H : Finset D.C) :
-    RatRestricts (int_matrix_ext_of_mod_mul_vec t V H) (tensor2 (tensor2 (combinedTensor (fun _ : B => t.ExtendedLabel) fun b =>
+    RatRestricts (selectedBoxProductSum t V H) (tensor2 (tensor2 (combinedTensor (fun _ : B => t.ExtendedLabel) fun b =>
             indexSet V fun q : Q D => IsComplementarySelection H q ∧ auxNode D q = b)
       (combinedTensor (fun _ : D.J => t.Db) fun j => indexSet V fun q : Q D =>
         q = .inr (.inr j) ∨ (D.component3 j ∉ H ∧ q = .inr (.inl j))))
@@ -119,7 +119,7 @@ theorem component_tensor_ratRestricts_copies (H : Finset D.C) :
     · simp only [componentFactor, if_neg hj, readCoordinate, e2]
 
 theorem val_component_tensor_le (F : Flat) (y : V → EuclideanPlane) (H : Finset D.C) :
-    F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V H) (D.extendedPositions y)) ≤
+    F.val (mkLabeled (selectedBoxProductSum t V H) (D.extendedPositions y)) ≤
       ∑ b, halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection H q ∧ auxNode D q = b}) * Real.log (Fintype.card t.ExtendedLabel) +
         ∑ j, D.segmentLength j * Real.log (Fintype.card t.Db) - ∑ j with D.component3 j ∈ H,
           D.segmentLength j * (Real.log (Fintype.card t.Db) - Real.log (Fintype.card (t.Dc j))) := by
@@ -138,7 +138,7 @@ variable {ε γ₀ : ℝ} (hD : D.Good ε γ₀)
 include hD
 
 theorem val_empty_le_sum_nodeEntropy (F : Flat) (y : V → EuclideanPlane) :
-    F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V ∅) (D.extendedPositions y)) ≤ ∑ b, t.nodeEntropy b := by
+    F.val (mkLabeled (selectedBoxProductSum t V ∅) (D.extendedPositions y)) ≤ ∑ b, t.nodeEntropy b := by
   refine (val_component_tensor_le t F y ∅).trans ?_
   simp only [sum_nodeEntropy_eq, notMem_empty, filter_false, sum_empty, sub_zero, add_le_add_iff_right]
   exact sum_le_sum fun b _ => mul_le_mul_of_nonneg_right (halfPerimeter_node_subset_le hD fun q h => h.2)
@@ -157,7 +157,7 @@ theorem singleton_halfPerimeter_le_sub_weight (i : D.C) :
   · exact Or.inr ⟨j, mem_singleton.1 hk, rfl⟩
 
 theorem val_singleton_le_sub_componentEntropy (F : Flat) (y : V → EuclideanPlane) (i : D.C) :
-    F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V {i}) (D.extendedPositions y)) ≤ ∑ b, t.nodeEntropy b - t.componentEntropy i := by
+    F.val (mkLabeled (selectedBoxProductSum t V {i}) (D.extendedPositions y)) ≤ ∑ b, t.nodeEntropy b - t.componentEntropy i := by
   have hL : 0 ≤ Real.log (Fintype.card t.ExtendedLabel) :=
     Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
   refine (val_component_tensor_le t F y {i}).trans ?_

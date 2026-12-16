@@ -108,7 +108,7 @@ theorem theta_transform_under_level_group (hA : BoundedThetaActionMatrices) (lv 
     ← mul_assoc, ← pow_add, ← add_one_mul, ← he, pow_mul, exp_pow_eq_one hM, one_pow, one_mul]
 theorem reduction_eq_of_translation_bounds (theta_congruence_up_to_sign : thetaRigidity) (hM : 0 < M) {l : ℕ} (hl : l.Prime) (ho : Odd l) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g)
     {c₀ : LayeredIndex g M} {O : ValuationSubring ℂ} (h2 : O.valuation (2 * l : ℂ) = 1) (le : ∀ a, O.valuation (modular_uniform_below_budget l c₀ τ a) ≤ 1)
-    {T : Finset (LayeredIndex g M)} (hT : IsCharacteristicCover T) (one : ∀ c ∈ T, O.valuation (ratio_const_of_sq_eq M c₀ τ c) = 1) {U : AuxVar2 g → ℂ} {ω : ℂ}
+    {T : Finset (LayeredIndex g M)} (hT : IsCharacteristicCover T) (one : ∀ c ∈ T, O.valuation (valueRatio M c₀ τ c) = 1) {U : AuxVar2 g → ℂ} {ω : ℂ}
     (hValOne5 : O.valuation ω = 1) {a b : SubFamily g} (pa : BoundedEntries 32 a.1) (pb : BoundedEntries 32 b.1) (hZero5 : IsTranslationBound ω U (modular_uniform_below_budget l c₀ τ) O a.1)
     (channelSide : IsTranslationBound ω U (modular_uniform_below_budget l c₀ τ) O b.1) : GaloisActionOnDomainPoints.rho2 l (adjointKron a) = GaloisActionOnDomainPoints.rho2 l (adjointKron b) := by
   obtain ⟨k, hZero5⟩ := hZero5

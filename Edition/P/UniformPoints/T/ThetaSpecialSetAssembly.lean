@@ -24,12 +24,12 @@ theorem scaled_chart_comparison_of_component_bounds (component_count_of_linear_d
   choose U u1 hTransBound using fun d => box (Option (Fin d)) D
   have sp : ∀ {ι : Type} [Fintype ι] {a : MvPolynomial ι k} {n : ℕ}, a.totalDegree ≤ n → ∀ γ ∈ a.support, ∑ i, γ i ≤ n := fun h γ m =>
     (Finsupp.sum_fintype γ (fun _ e => e) fun _ => rfl).ge.trans ((le_totalDegree m).trans h)
-  choose T t1 t2 using fun i : Fin (N + 1) × Fin (D + 1) => admissible_of_choice (k := k) ((U i.1).filter (· none ≤ i.2)) (fun l : V => l.1.prod fun i e => ξ i ^ e)
+  choose T t1 t2 using fun i : Fin (N + 1) × Fin (D + 1) => exists_equations_for_ratio_vanishing (k := k) ((U i.1).filter (· none ≤ i.2)) (fun l : V => l.1.prod fun i e => ξ i ^ e)
     fun γ m => (u1 _ γ).1 (Finset.mem_filter.1 m).1
   choose 𝒵 hCardBound24 hDegreeEq16 hSpanMem19 using fun i => component_count_of_linear_descent k _ _ (T i) (t1 i)
-  refine (left_independent_input_proof _ 𝒵 _ (B := (2 * (D + 1) + 4) ^ ((N + 2) * (c + N) ^ N + (D + (N + 1)) ^ (N + 1))) (fun i => (hCardBound24 i).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (Nat.succ_pos _) ?_))) (fun i Z z => fiber_bound_of_compatible_tensor_coordinates k L _ V (Fin i.1) (fun l => l.1.prod fun i e => ξ i ^ e)
+  refine (encard_le_of_subsingleton_cover _ 𝒵 _ (B := (2 * (D + 1) + 4) ^ ((N + 2) * (c + N) ^ N + (D + (N + 1)) ^ (N + 1))) (fun i => (hCardBound24 i).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (Nat.succ_pos _) ?_))) (fun i Z z => fiber_bound_of_compatible_tensor_coordinates k L _ V (Fin i.1) (fun l => l.1.prod fun i e => ξ i ^ e)
     (fun o l => .inl (o, l)) (gen k _ _) Z (top ▸ IntermediateField.fg_adjoin_of_finite (finite_range ξ) : (⊤ : IntermediateField k L).FG) (hSpanMem19 i Z z)
-      fun p m b => (t2 i p b).1 ((hDegreeEq16 i).le ⟨Z, z, m⟩)) fun W g => ?_).trans (Nat.cast_le.2 (le_of_eq_of_le (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]) (discriminant_estimates_le_bound c1 hD)))
+      fun p m b => (t2 i p b).1 ((hDegreeEq16 i).le ⟨Z, z, m⟩)) fun W g => ?_).trans (Nat.cast_le.2 (le_of_eq_of_le (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]) (chart_count_le_tower_bound c1 hD)))
   · have := i.1.2
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_option, Fintype.card_fin, Fintype.card_coe] at hTransBound v2 ⊢
     exact add_le_add (Nat.mul_le_mul (by omega) (v2.trans_le (Nat.choose_le_pow _ _))) ((Finset.card_filter_le _ _).trans ((hTransBound _).trans_le ((Nat.choose_le_pow _ _).trans
@@ -46,9 +46,9 @@ theorem scaled_chart_comparison_of_component_bounds (component_count_of_linear_d
   let i : Fin (N + 1) × Fin (D + 1) := (⟨d, Nat.lt_succ_of_le hDegBound⟩, ⟨R.degreeOf none, Nat.lt_succ_of_le ((degreeOf_le_totalDegree _ _).trans hRel)⟩)
   obtain ⟨p, p1, p2⟩ : ∃ p : (Option (Option (Fin d)) × V) ⊕ (U d).filter (· none ≤ R.degreeOf none) → k,
       (∀ o, ∑ l : V, p (.inl (o, l)) • l.1.prod (fun i e => ξ i ^ e) = aeval ξ (o.elim b a)) ∧ map (eval p) (gen k _ _) = R :=
-    ⟨Sum.elim (fun q => (q.1.elim b a).coeff q.2) fun γ => R.coeff γ, fun o => hStep18 V (R := o.elim b a) (fun γ m => (v1 γ).2 (sp (hDegLe o) γ m)) ξ,
-      (generalPosition_image_iff _ _).trans (rep _ fun γ m => Finset.mem_filter.2 ⟨(u1 _ γ).2 (sp hRel γ m), monomial_le_degreeOf none m⟩)⟩
-  have q : UniformPoints2.S.mem_roots_map_of_eval_eq_zero (fun l : V => l.1.prod fun i e => ξ i ^ e) (fun o l => p (.inl (o, l))) = fun o => aeval ξ (a o) / aeval ξ b :=
+    ⟨Sum.elim (fun q => (q.1.elim b a).coeff q.2) fun γ => R.coeff γ, fun o => sum_coeff_smul_eq_aeval V (R := o.elim b a) (fun γ m => (v1 γ).2 (sp (hDegLe o) γ m)) ξ,
+      (map_eval_gen _ _).trans (rep _ fun γ m => Finset.mem_filter.2 ⟨(u1 _ γ).2 (sp hRel γ m), monomial_le_degreeOf none m⟩)⟩
+  have q : UniformPoints2.S.ratioOfLinearForms (fun l : V => l.1.prod fun i e => ξ i ^ e) (fun o l => p (.inl (o, l))) = fun o => aeval ξ (a o) / aeval ξ b :=
     funext fun o => congrArg₂ (· / ·) (p1 (some o)) (p1 none)
   have n0 := (p1 none).trans_ne hBBound
   obtain ⟨Z, z, m⟩ := (hDegreeEq16 i).ge ((t2 i p n0).2 ((congrArg₂ (aeval · ·) q p2).trans (r1.ge (Ideal.mem_span_singleton_self R))))

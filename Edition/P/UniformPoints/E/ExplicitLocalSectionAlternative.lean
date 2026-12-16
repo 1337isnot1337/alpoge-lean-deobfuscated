@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.EffectiveSectionComparisons.W
 open MvPolynomial Set
-open UniformBounds2 (FieldInequalityAt TaggedIndex inWidth ht)
+open UniformBounds2 (HasLogJacobianValuationBound TaggedIndex inWidth ht)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
 open UniformPoints2.W (Control E)
@@ -35,13 +35,13 @@ theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.SmallPo
   have ⟨hbNeZero7, hInteger, v, i, hAdmissible81, _⟩ := pd
   have hPlaceProperty := (dvr_of_transcendence_center k K fg σ O v i hAdmissible81).1
   have pos : ∀ {a : K}, a ≠ 0 → 0 < O.valuation a := fun h => zero_lt_iff.2 ((map_ne_zero _).2 h)
-  have hValuationMulPowBound : ∀ {w}, (∀ m g γ, FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → ∀ (q : K) n (u : σ → K), (∀ j, u j ∈ O) → O.valuation (q * map_log_jacobian_det D u ^ n) ≤ O.valuation (q * w ^ n) :=
+  have hValuationMulPowBound : ∀ {w}, (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → ∀ (q : K) n (u : σ → K), (∀ j, u j ∈ O) → O.valuation (q * map_log_jacobian_det D u ^ n) ≤ O.valuation (q * w ^ n) :=
     fun iff q n u hu => by
       have := (iff 1 (map_log_jacobian_det D u) 1).1 ⟨u, hu, by simp⟩
       rw [one_mul, pow_one] at this
       rw [map_mul, map_mul, map_pow, map_pow]
       exact mul_le_mul_right (pow_le_pow_left' this n) _
-  have key : ∀ w ≠ (0 : K), (∀ m g γ, FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → (∀ i, x (J i) / x b ∈ O) → AlgebraicIndependent k (fun i => x (J i) / x b) →
+  have key : ∀ w ≠ (0 : K), (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → (∀ i, x (J i) / x b ∈ O) → AlgebraicIndependent k (fun i => x (J i) / x b) →
       (∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ (s * p.totalDegree) ≤ O.valuation (aeval (fun i => x (J i) / x b) p)) →
       ConductorBoundAtPowers D ((m + m') * (2 * s + 1)) O π ∨ O.valuation (π ^ (s * a * (2 * s + 1)) * x b ^ s * w ^ m) ≤ O.valuation g := fun w hJacNeZero2 iff hWCondition hValuationCondition low => by
     refine (lt_or_ge (O.valuation g) _).imp_left fun lt j t' ht' => ?_

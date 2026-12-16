@@ -68,8 +68,8 @@ theorem hSizeEq2 (good : unipotentGrowth) (hRouting5 : isBoundedMeasurable2) (pa
       ∀ j m, (z j m : ℂ) = hNormSmul c₀ (Sum.elim e₁ e₂) (p m).T j := ⟨fun j m => ⟨_, hFamilyBound m c₀ j⟩, fun _ _ => rfl⟩
   have hzInlEq : ∀ o c m, (z (.inl (o, c)) m : ℂ) = MixedShimura2.co M (p m).T (o, c) / MixedShimura2.co M (p m).T (o, c₀ o) := fun o c m => by
     rw [hz, hNormSmul, Sum.elim_inl]
-  have hzNoneEq : ∀ c m, (z (.inl (none, c)) m : ℂ) = ratio_const_of_sq_eq M (c₀ none) (tau2 (p m).T) c := fun c m => by
-    rw [hzInlEq, cn, cn, ratio_const_of_sq_eq]
+  have hzNoneEq : ∀ c m, (z (.inl (none, c)) m : ℂ) = valueRatio M (c₀ none) (tau2 (p m).T) c := fun c m => by
+    rw [hzInlEq, cn, cn, valueRatio]
   have hzNoneMem : ∀ c, weightGapBound S (z (.inl (none, c))) ∈ k₀ := fun c => by
     refine u1.ge (toGerm_mem_small_iff_height.2 (hAuxApply (fun m => boundedNormalizedHeight (z (.inl (none, c)) m)) |hBase| (fun m => normHeight_nonneg _) fun m => ?_))
     obtain ⟨y, hy⟩ : ∃ y : LayeredIndex g M × LayeredIndex g M → (p m).k,
@@ -77,7 +77,7 @@ theorem hSizeEq2 (good : unipotentGrowth) (hRouting5 : isBoundedMeasurable2) (pa
       ⟨fun c => ⟨bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2, by
         have := hFamilyBound m (fun _ => c.2) (.inl (none, c.1))
         rwa [hNormSmul, Sum.elim_inl, cn, cn] at this⟩, fun _ => rfl⟩
-    rw [show z (.inl (none, c)) m = y (c, c₀ none) from Subtype.ext (by rw [hzNoneEq, hy, ratio_const_of_sq_eq])]
+    rw [show z (.inl (none, c)) m = y (c, c₀ none) from Subtype.ext (by rw [hzNoneEq, hy, valueRatio])]
     exact (normHeight_le_tupleHeight y _).trans ((sz _ (hT m).2 _ y (p m).ζ hy).trans (mul_le_mul (le_abs_self _)
       (by linarith [(hWtBound m).2.1]) (add_nonneg (hWtBound m).1 (hWtBound m).2.2.le) (abs_nonneg _)))
   have hConstMem : ∀ a (h : ∀ m, a ∈ (p m).k), weightGapBound S (fun m => ⟨a, h m⟩) ∈ k₀ := fun a h => u4 _

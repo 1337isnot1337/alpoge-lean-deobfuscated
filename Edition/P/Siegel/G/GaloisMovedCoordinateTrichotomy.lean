@@ -107,11 +107,11 @@ theorem height_gap_alternative_of_bounds : MainStepReduction2 := by
   have hYNeIff : ∀ c, y c ≠ 0 ↔ bound_of_combined_polynomial_families M τ c ≠ 0 := fun c => by
     rw [← (map_ne_zero (algebraMap k ℂ))]
     change (y c : ℂ) ≠ 0 ↔ _
-    rw [hy, ratio_const_of_sq_eq, div_ne_zero_iff]
+    rw [hy, valueRatio, div_ne_zero_iff]
     exact and_iff_left n0
-  have yr : ∀ c' c, ((y c / y c' : k) : ℂ) = ratio_const_of_sq_eq M c' τ c := fun c' c => by
+  have yr : ∀ c' c, ((y c / y c' : k) : ℂ) = valueRatio M c' τ c := fun c' c => by
     change (y c : ℂ) / (y c' : ℂ) = _
-    rw [hy, hy, ratio_const_of_sq_eq, ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ n0]
+    rw [hy, hy, valueRatio, valueRatio, valueRatio, div_div_div_cancel_right₀ n0]
   obtain ⟨T₀, hT₀, ten_pow_eight_le_T⟩ : ∃ T₀, IsCharacteristicCover T₀ ∧ ∀ c ∈ T₀, y c ≠ 0 := by
     obtain ⟨-, ⟨𝒯, ⟨-, -, _, _, _, -, -, -, -, -, hb⟩, hTProp⟩, -⟩ := lv
     obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hRole.1

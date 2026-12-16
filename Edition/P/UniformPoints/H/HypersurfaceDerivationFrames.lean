@@ -30,8 +30,8 @@ theorem aeval_smul_of_homogeneous4 {ι : Type} {F : MvPolynomial ι k} (h : F.Is
   ring
 variable (D : Fin n → Derivation k K K)
 def augmentedDerivativeMatrix (r w : Fin (n + 2) → K) : Matrix (Fin (n + 2)) (Fin (n + 2)) K := Matrix.of (Fin.cons r (Fin.cons w fun a b => D a (w b)))
-theorem constraint_det_integral {O : ValuationSubring K} (o : Over k O) {r w : Fin (n + 2) → K} (hr : ∀ i, r i ∈ O) (hw : ∀ i, w i ∈ O) : FieldInequalityAt D O 1 (augmentedDerivativeMatrix D r w).det 1 := by
-  have s : ∀ (e : ℕ) (a g : K), a ∈ O → FieldInequalityAt D O 1 g 1 → FieldInequalityAt D O 1 ((-1) ^ e * a * g) 1 := fun e a g h q =>
+theorem constraint_det_integral {O : ValuationSubring K} (o : Over k O) {r w : Fin (n + 2) → K} (hr : ∀ i, r i ∈ O) (hw : ∀ i, w i ∈ O) : HasLogJacobianValuationBound D O 1 (augmentedDerivativeMatrix D r w).det 1 := by
+  have s : ∀ (e : ℕ) (a g : K), a ∈ O → HasLogJacobianValuationBound D O 1 g 1 → HasLogJacobianValuationBound D O 1 ((-1) ^ e * a * g) 1 := fun e a g h q =>
     q.smul ((mul_one _).trans_le ((O.valuation_le_one_iff _).2 (mul_mem (pow_mem (neg_mem (one_mem O)) e) h)))
   rw [det_succ_row_zero]
   refine (boundedSubmodule2 D 1 1 k o).sum_mem fun j _ => s _ _ _ (hr j) ?_

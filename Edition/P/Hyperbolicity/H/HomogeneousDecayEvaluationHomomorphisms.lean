@@ -106,7 +106,7 @@ theorem pointEval_numerator_eq (he : u.e = 1) (hnum : ∀ i, u.num 0 i = complex
     p ∈ Z.periodPoints2)
     (i : Fin (M + 1)) : evalAtPointHom p (S i) = eval p.1 Z.additional_joint_input_proof * u.trivialAbelianVariety p i := by
   have h : u.trivialAbelianVariety p i = evalAtPointHom p (S i) / eval p.1 Z.additional_joint_input_proof := by
-    simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.ratio_const_of_sq_eq, he, pow_one, hnum, point_eval_eq_eval_complexification]
+    simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.normalizedPolynomialEval, he, pow_one, hnum, point_eval_eq_eval_complexification]
   rw [h, mul_div_cancel₀ _ hp.2]
 
 theorem pointEval_aeval_homogeneous (he : u.e = 1) (hnum : ∀ i, u.num 0 i = complexifyPolynomial (S i)) {p : ComplexVec n × ℂ}
@@ -199,7 +199,7 @@ theorem homogeneous_decay_of_model_data (Y : ImportedModel k K) {C : Cone (Y.M +
     exact ⟨by rw [hP, ← point_eval_eq_eval_complexification]; exact ha, hdisc⟩
   · funext i
     have hu : u.trivialAbelianVariety p i = y i / y 0 := by
-      simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.ratio_const_of_sq_eq, he, pow_one, hnum, ← point_eval_eq_eval_complexification, ←
+      simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.normalizedPolynomialEval, he, pow_one, hnum, ← point_eval_eq_eval_complexification, ←
           hDataZ.point_eval_C_delta]
       rw [hc i, mul_div_cancel_left₀ _ (by rwa [hDataZ.point_eval_C_delta])]
     rw [Pi.smul_apply, smul_eq_mul, hu, mul_div_cancel₀ _ hy0]

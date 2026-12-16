@@ -62,7 +62,7 @@ theorem map_mem2 {S : Type} [Fintype S] {P : S → ValuationSubring K} (i : P.In
   exact ⟨_, by simp only [map_pow, map_prod, a, Finset.prod_const_one, one_pow], fun s' e => q ⟨s', e⟩⟩
 variable [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} {μ : ValuationSubring K → ℕ} {ν m : ℕ} {g g' : K} {γ γ' : O.ValueGroup}
 variable (D ν O m g γ) in
-def UniformizerTwistedBound : Prop := ∀ π, Uniform2 O π → FieldInequalityAt D O m (g * π ^ ν) γ
+def UniformizerTwistedBound : Prop := ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ ν) γ
 omit [CharZero k] in
 theorem UniformizerTwistedBound.smul (a : UniformizerTwistedBound O D ν m g γ) (l : O.valuation h * γ ≤ γ') (e : g' = h * g) : UniformizerTwistedBound O D ν m g' γ' := fun π u => by
   rw [e, mul_assoc]

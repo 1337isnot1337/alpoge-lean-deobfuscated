@@ -1,7 +1,7 @@
 /- Reading edition
-Studies block matrices on direct sums of lattice data, characterizing endomorphisms
-blockwise, lifting stabilized subgroups to the second summand, and assembling the paired
-common condition.
+Describes endomorphisms of a direct sum in blocks. Under the
+rigidity hypothesis, a stable subgroup modulo a prime larger
+than X admits a projection induced by an integral endomorphism.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -202,5 +202,5 @@ theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) 
 
 end TorsionPoints2.P.PairedBlockConstruction
 
-theorem TorsionPoints2.P.paired_common_condition_proof (hTorsion20 : TorsionPoints2.CyclicIsogenyBounds) (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.BoundedExistenceStatement :=
+theorem TorsionPoints2.P.paired_common_condition_proof (hTorsion20 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.StableProjectionFromSumRigidity :=
   fun _ _ _ _ _ L χ X right_base_of_compatible_forms avg => TorsionPoints2.P.PairedBlockConstruction.paired_block_construction adj L χ X right_base_of_compatible_forms avg

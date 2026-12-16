@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial ZilberPink3 ZilberPink3.ProjectiveTransfer
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem effective_mixed_zilber_pink (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (hSpecial3 : ClosedZeroLocusOfGrowthBound) (go : UniformThetaBoundsAndRelations) (sp : LevelThreeSpecialSetSpec) (z : LiftedFinitenessCount) : EffectiveMixedZilberPink := by

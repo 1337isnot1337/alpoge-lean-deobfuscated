@@ -64,7 +64,7 @@ theorem importedHeightGapProof : boundedSpecializationExists := by
   obtain ⟨e⟩ : Nonempty (κ ≃ Fin (Fintype.card κ)) := ⟨Fintype.equivFin κ⟩
   obtain ⟨r, X, L, _, _, _, T, ξ, ev, N, hNSpec, hNBound, hNAux, M⟩ := exists_model_for_points _ (k + 7) (s ∘ e.symm) R hR
   have h₀ := hR.mono hNBound
-  have b : 2 ^ X ≤ E 1 X := cross_layer_cons_zero h₀ (Le.pow (j := 97) .discriminant_estimates_le_bound (.pairSub le_rfl))
+  have b : 2 ^ X ≤ E 1 X := le_E_one_of_Le h₀ (Le.pow (j := 97) .discriminant_estimates_le_bound (.pairSub le_rfl))
   have l := hNBound.trans (le_E 1 X)
   have hIterE : E 1 (E 1 (E 1 (E 1 (E 1 X)))) = E 4 (E 1 X) := by simp only [E_comp]
   obtain ⟨G, pt, q, g⟩ := exists_good_specialization (s := s) (ξ := fun i => ξ (e i)) (ev := ev) (h₀.E 1) M.basis M.pos (M.le.trans b) (hNSpec.trans (c.trans l))

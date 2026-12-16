@@ -28,11 +28,11 @@ theorem exists_ratio_kernel_coordinate_lifts {k : Type} [Field k] [NumberField k
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
     (I₀ : Fin Z.n → Fin ω.g)
     (hScaledEq2 : ∀ a s, e (Z.tripleForm ω a (Z.D s)) = algebraMap _ _ (formalCotangentEntry ω o w indexedWittVariables a (ν s)))
-    (hEvalEq66 : ∀ I, e (Z.ratio_const_of_sq_eq ω I₀ I) = algebraMap _ _ (formalMinorRatio ω o w indexedWittVariables ν I₀ I))
+    (hEvalEq66 : ∀ I, e (Z.cotangentMinorRatio ω I₀ I) = algebraMap _ _ (formalMinorRatio ω o w indexedWittVariables ν I₀ I))
     (h₀ : MvPowerSeries.constantCoeff (formalCotangentMinor ω o w indexedWittVariables ν I₀) ≠ 0) {c d : ℕ}
     (R : Fin c → Fin Z.n → Fin ω.g) (C : Fin c ⊕ Fin d ≃ Fin Z.n)
-    (hKernelEq : ∀ δ : Derivation ℚ Z.K Z.K, (∀ i, δ (Z.ratio_const_of_sq_eq ω I₀ (R i)) = 0) →
-      ∀ I, δ (Z.ratio_const_of_sq_eq ω I₀ I) = 0)
+    (hKernelEq : ∀ δ : Derivation ℚ Z.K Z.K, (∀ i, δ (Z.cotangentMinorRatio ω I₀ (R i)) = 0) →
+      ∀ I, δ (Z.cotangentMinorRatio ω I₀ I) = 0)
     (hμ : MvPowerSeries.constantCoeff (Matrix.of fun i j =>
       MvPowerSeries.pderiv (ν (C (.inl j))) (formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))).det ≠ 0) :
     ∃ (V' : Fin d → Derivation ℚ Z.K Z.K) (coeffSeries2 : Fin d → T → MvPowerSeries T F),
@@ -41,10 +41,10 @@ theorem exists_ratio_kernel_coordinate_lifts {k : Type} [Field k] [NumberField k
         e (V' j y) = algebraMap _ _ (∑ t, coeffSeries2 j t * MvPowerSeries.pderiv t Y)) ∧
       (∀ j a, e (Z.tripleForm ω a (V' j)) =
         algebraMap _ _ (∑ t, coeffSeries2 j t * formalCotangentEntry ω o w indexedWittVariables a t)) ∧
-      (∀ j I, V' j (Z.ratio_const_of_sq_eq ω I₀ I) = 0) ∧
+      (∀ j I, V' j (Z.cotangentMinorRatio ω I₀ I) = 0) ∧
       ∀ j j', coeffSeries2 j (ν (C (.inr j'))) = if j = j' then 1 else 0 := by
   classical
-  let A : Matrix (Fin c) (Fin c ⊕ Fin d) Z.K := Matrix.of fun i b => Z.D (C b) (Z.ratio_const_of_sq_eq ω I₀ (R i))
+  let A : Matrix (Fin c) (Fin c ⊕ Fin d) Z.K := Matrix.of fun i b => Z.D (C b) (Z.cotangentMinorRatio ω I₀ (R i))
   let M : Matrix (Fin c) (Fin c ⊕ Fin d) (MvPowerSeries T F) :=
     Matrix.of fun i b => MvPowerSeries.pderiv (ν (C b)) (formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))
   have hEA : ∀ i b, e (A i b) = algebraMap _ _ (M i b) := fun i b => hDerivCompat5 _ _ _ (hEvalEq66 _)

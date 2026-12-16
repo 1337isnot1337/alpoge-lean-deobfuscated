@@ -141,7 +141,7 @@ theorem hMulLog (base : ThetaBaseExistence) (a1 : NormalizedThetaGaloisExistence
   have n1 := (map_ne_zero σ).2 n0
   obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
-    rw [ratio_const_of_sq_eq, map_div₀, h c, div_eq_div_iff n1 n0] at this
+    rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
     linear_combination -this⟩

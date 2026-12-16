@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.GradedDimensionBounds
 open MvPolynomial Set Module Submodule
-open UniformBounds2 (inWidth TaggedIndex FieldInequalityAt ht)
+open UniformBounds2 (inWidth TaggedIndex HasLogJacobianValuationBound ht)
 open UniformBounds2.ResidueFieldSpecialization (mem_cubicResidual_iff_tagged)
 open BoundContext (Over)
 open Fintype (card)
@@ -125,8 +125,8 @@ theorem exists_poly_valuation_mul_div_le (fg : ∀ m, (inWidth D m).FG) {s l j :
   replace d := fun α => ((d α).trans (Nat.mul_le_mul_right _ hs)).trans_eq (mul_assoc _ _ _).symm
   exact ⟨p α, a0, d α, fun O o => lead O.valuation z (fun α q => top α fun e => q (by rw [e, map_zero])) fun α =>
     UniformBounds2.AdaptedBasisValuations.valuation_le_height_pow_of_mem o (aeval_mem9 (subset_span (mem_insert _ _)) (fun i => subset_span (mem_insert_of_mem _ (mem_range_self i))) (d α))⟩
-theorem bound_of_valuation_le_height_pow [Fintype ι] {x : ι → K} {y : σ → K} {O : ValuationSubring K} (h : FieldInequalityAt D O 1 1 (ht y O ^ (2 * card σ))) (r : range y ⊆ range x) {M : ℕ} (lt : card σ < M)
-    (v : O.valuation a ≤ ht y O ^ m) : FieldInequalityAt D O m a (ht x O ^ (2 * M * m)) := by
+theorem bound_of_valuation_le_height_pow [Fintype ι] {x : ι → K} {y : σ → K} {O : ValuationSubring K} (h : HasLogJacobianValuationBound D O 1 1 (ht y O ^ (2 * card σ))) (r : range y ⊆ range x) {M : ℕ} (lt : card σ < M)
+    (v : O.valuation a ≤ ht y O ^ m) : HasLogJacobianValuationBound D O m a (ht x O ^ (2 * M * m)) := by
   have := (h.pow m).smul (g' := a) (γ' := ht x O ^ (2 * M * m)) ((mul_le_mul' v le_rfl).trans (by
     rw [← pow_mul, ← _root_.pow_add]
     exact (pow_le_pow_left' (UniformBounds2.ht_mono_of_range_subset r) _).trans (pow_le_pow_right' (UniformBounds2.one_le_height7 x O) (by nlinarith))))

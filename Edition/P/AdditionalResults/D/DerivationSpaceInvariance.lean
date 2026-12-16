@@ -14,11 +14,11 @@ open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set 
 variable {k K σ σ' ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ'] [Fintype ι]
   {z : σ → K} {D : σ → Derivation k K K} {z' : σ' → K} {D' : σ' → Derivation k K K} {m : ℕ} {g : K}
 
-theorem mem_cubicResidual_iff_forall_bound : g ∈ inWidth D m ↔ ∀ O, RelativeDerivation k O → FieldInequalityAt D O m g 1 := mem_weightedDerivationSpace_iff
+theorem mem_cubicResidual_iff_forall_bound : g ∈ inWidth D m ↔ ∀ O, RelativeDerivation k O → HasLogJacobianValuationBound D O m g 1 := mem_weightedDerivationSpace_iff
 theorem jacobian_comp_equiv (D : σ → Derivation k K K) (e : σ' ≃ σ) (u : σ → K) : map_log_jacobian_det (D ∘ e) (u ∘ e) = map_log_jacobian_det D u :=
   Matrix.det_submatrix_equiv_self e (Matrix.of fun a b => D a (u b))
 theorem heightConductorBound_comp_equiv_iff (D : σ → Derivation k K K) (e : σ' ≃ σ) {O : ValuationSubring K} {γ : O.ValueGroup} :
-    FieldInequalityAt (D ∘ e) O m g γ ↔ FieldInequalityAt D O m g γ :=
+    HasLogJacobianValuationBound (D ∘ e) O m g γ ↔ HasLogJacobianValuationBound D O m g γ :=
   ⟨fun ⟨u, p, q⟩ => ⟨u ∘ e.symm, fun _ => p _, by
       have : (u ∘ e.symm) ∘ e = u := funext fun i => congrArg u (e.symm_apply_apply i)
       rwa [← jacobian_comp_equiv D e, this]⟩,
@@ -36,7 +36,7 @@ theorem tagged_inv_height_iff {x : ι → K} : TaggedIndex D m (fun O => (ht x O
   refine ⟨fun h => ⟨fun O o => (h O o).mono (inv_le_one_of_one_le₀ (one_le_height7 _ _)), fun i O o => (h O o).smul
     ((mul_inv_le_iff₀ (height_pos _ _)).2 (by rw [one_mul]; exact valuation_le_inv_height x O i))⟩, fun h O o => ?_⟩
   obtain ⟨β, hβ, hBetaMem, e⟩ := exists_mem_valuation_eq_height x O
-  have a : FieldInequalityAt D O m (β * g) 1 := by
+  have a : HasLogJacobianValuationBound D O m (β * g) 1 := by
     rcases hβ with rfl | ⟨i, rfl⟩
     · rw [one_mul]; exact h.1 O o
     · exact h.2 i O o
@@ -61,7 +61,7 @@ theorem filteredWindow_prod_eq_monomial (τ : K →ₐ[k] MvPowerSeries σ K) (y
   simp only [filteredWindow, _root_.map_prod, Finset.prod_mul_distrib]
 variable [CharZero k]
 theorem exists_scalar_heightConductorBound_iff (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (h : hFLe3 z D) (h' : hFLe3 z' D') :
-    ∃ c ≠ 0, ∀ (O : ValuationSubring K) m g γ, FieldInequalityAt D O m g γ ↔ FieldInequalityAt D' O m (c ^ m * g) γ := by
+    ∃ c ≠ 0, ∀ (O : ValuationSubring K) m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound D' O m (c ^ m * g) γ := by
   obtain ⟨e⟩ := transcendenceBasis_equiv h.tb h'.tb
   obtain ⟨c, c0, hc⟩ : ∃ c ≠ 0, ∀ u, map_log_jacobian_det (D' ∘ e) u = c * map_log_jacobian_det D u :=
     have := (left_supplement_of_base k K h.fg σ z h.tb).2 _ _ (homogeneousCoefficients_comp_equiv2 h' e)

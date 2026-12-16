@@ -22,5 +22,5 @@ theorem UniformBounds2.assignInput.uniform_bound_of_left_supplement (left_supple
     refine ⟨ζ, (logJacobian_eq_inv_prod_of_triangular ⟨tb, du⟩ hz).trans_ne (inv_ne_zero p), ?_⟩
     rw [v, map_mul, mul_pow] at l
     rwa [logJacobian_eq_inv_prod_of_triangular ⟨tb, du⟩ hz, map_pow, map_inv₀, inv_pow, ← one_div, lt_div_iff₀ (pow_pos (valuation_pos p) m)]
-  · have : UniformBounds2.FieldInequalityAt D O (m + 1) (s * π ^ (m + 1 - (m + 1) ⌈/⌉ (m + 1))) 1 := kl O d π u
+  · have : UniformBounds2.HasLogJacobianValuationBound D O (m + 1) (s * π ^ (m + 1 - (m + 1) ⌈/⌉ (m + 1))) 1 := kl O d π u
     rwa [UniformBounds2.assignInput.UniformLift.roundedProfile] at this

@@ -32,7 +32,7 @@ def HasHeightControl (D : Fin n → Derivation k E E) (μ : ValuationSubring E �
 
 def IsAdmissibleValuationSet (D : Fin n → Derivation k E E) (μ : ValuationSubring E → ℕ) (𝒜 : Set (ValuationSubring E)) : Prop :=
   (∀ O ∈ 𝒜, ∃ (u : Fin n → E) (i : Fin n), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i)) ∧ (∀ f, {O ∈ 𝒜 | f ∉ O}.Finite) ∧
-    {O ∈ 𝒜 | ¬ ∀ j, PreservesValuationRingOn (D j) O univ}.Finite ∧ ∀ M g, (∀ O ∈ 𝒜, ∀ π, Uniform2 O π → FieldInequalityAt D O M (g * π ^ (M - M ⌈/⌉ μ O)) 1) → AdaptedHeightBound D μ M (fun _ => 1) g
+    {O ∈ 𝒜 | ¬ ∀ j, PreservesValuationRingOn (D j) O univ}.Finite ∧ ∀ M g, (∀ O ∈ 𝒜, ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O M (g * π ^ (M - M ⌈/⌉ μ O)) 1) → AdaptedHeightBound D μ M (fun _ => 1) g
 
 variable {L : Type} [Field L] [Algebra k L] [Algebra E L]
 
@@ -161,12 +161,12 @@ def UniformHeightControl (k : Type) {Ω R : Type} [Field k] [Field Ω] [Field R]
     (D : Fin r → Derivation Ω R R) (μ : ValuationSubring R → ℕ) : Prop := ∃ m > 0, ∃ (l : ℕ) (b : Fin l → R)
   (γ : ValuationSubring R → R), (∀ O, γ O ≠ 0 ∧ ((∀ i, b i ∈ O) → γ O = 1)) ∧ ∀ s : ℕ, ∃ G ≠ 0,
     AdaptedHeightBound D μ (m * (s + 1)) (fun _ => 1) G ∧ ∀ O (n : ℕ) (u : Fin n → R) i, IsValuationAdaptedBasis k O u i → ¬ BoundContext.Over Ω O →
-      FieldInequalityAt D O (m * (s + 1)) G (O.valuation (γ O))
+      HasLogJacobianValuationBound D O (m * (s + 1)) G (O.valuation (γ O))
 
 def SpecializationIntegrality : Prop := ForAllAlgebraicBaseSetups fun Ω R _ _ _ _ _ _ _ _ t z _ y _ => ∀ (l r : ℕ) (b : Fin l → Ω) (ψ : Fin r → R),
   ∃ (l' : ℕ) (b' : Fin l' → R), ∀ (m s : ℕ), ForAllIndependentEmbeddings Qbar Ω R (Fin (s + 1)) fun L _ _ _ _ ι => ∀ (a : (Fin (s + 1) → Fin r) → Ω) D,
     hFLe3 (k := Qbar) (UniformBounds2.Z t z ι) D → (∀ O, RelativeDerivation Qbar O → (∀ i, algebraMap Ω L (b i) ∈ O) → (∀ i j, ι i (y j) ∈ O) →
-      FieldInequalityAt D O m (∑ J, a J • ∏ i, ι i (ψ (J i))) 1) → ∀ O : ValuationSubring R, BoundContext.Over Qbar O → (∀ i, b' i ∈ O) →
+      HasLogJacobianValuationBound D O m (∑ J, a J • ∏ i, ι i (ψ (J i))) 1) → ∀ O : ValuationSubring R, BoundContext.Over Qbar O → (∀ i, b' i ∈ O) →
         ∑ J, a J • ∏ i, ψ (J i) ∈ O
 
 def ReductionIntegralityTransfer : Prop := ForAllCharZeroFields fun k _ => ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R]

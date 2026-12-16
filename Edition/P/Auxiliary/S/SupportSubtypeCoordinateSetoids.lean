@@ -21,7 +21,7 @@ variable {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype
 
 abbrev PartitionPathRenaming (T : (∀ v, X v) → ℚ) : Type := {x // T x ≠ 0}
 
-def int_matrix_ext_of_mod_mul_vec (T : (∀ v, X v) → ℚ) (x : PartitionPathRenaming T) : ℚ := T x.1
+def supportWeight (T : (∀ v, X v) → ℚ) (x : PartitionPathRenaming T) : ℚ := T x.1
 
 def coordinateSetoid (T : (∀ v, X v) → ℚ) (v : V) : Setoid (PartitionPathRenaming T) := Setoid.ker fun x => x.1 v
 
@@ -30,15 +30,15 @@ variable {T : (∀ v, X v) → ℚ}
 theorem support_nonempty2 (hT : T ≠ 0) : Nonempty (PartitionPathRenaming T) :=
   let ⟨x, hx⟩ := Function.ne_iff.mp hT; ⟨⟨x, hx⟩⟩
 
-theorem support_weight_ne_zero (hT : T ≠ 0) : int_matrix_ext_of_mod_mul_vec T ≠ 0 :=
+theorem support_weight_ne_zero (hT : T ≠ 0) : supportWeight T ≠ 0 :=
   fun h => (support_nonempty2 hT).elim fun x => x.2 (congrFun h x)
 
 theorem eq_of_all_coordinate_relations {x x' : PartitionPathRenaming T} (h : ∀ v, coordinateSetoid T v x x') : x = x' := Subtype.ext (funext h)
 
 private theorem fiber_sum_support_eq_full {P : Type} [Fintype P] (π : P → V) :
-    (fiberSumTensor (int_matrix_ext_of_mod_mul_vec T) fun p x => x.1 (π p)) = fiberSumTensor T fun p x => x (π p) := by
+    (fiberSumTensor (supportWeight T) fun p x => x.1 (π p)) = fiberSumTensor T fun p x => x (π p) := by
   funext z
-  unfold fiberSumTensor int_matrix_ext_of_mod_mul_vec
+  unfold fiberSumTensor supportWeight
   rw [← sum_filter_of_ne (p := (T · ≠ 0)) fun x _ => mt fun h => by simp [h],
     ← sum_subtype_eq_sum_filter, subtype_univ]
 
@@ -50,13 +50,13 @@ private theorem fiber_sum_coordinates_eq_self : fiberSumTensor T (fun v (x : ∀
 
 variable (G : Flat)
 
-theorem val_eq_support_quotient_value [Nonempty V] (y : V → EuclideanPlane) : G.val (mkLabeled T y) = quotientValue G (int_matrix_ext_of_mod_mul_vec T) y (coordinateSetoid T) := by
-  have h := fiber_sum_val_eq_kernel_value G (int_matrix_ext_of_mod_mul_vec T) (fun v x => x.1 v) y
+theorem val_eq_support_quotient_value [Nonempty V] (y : V → EuclideanPlane) : G.val (mkLabeled T y) = quotientValue G (supportWeight T) y (coordinateSetoid T) := by
+  have h := fiber_sum_val_eq_kernel_value G (supportWeight T) (fun v x => x.1 v) y
   rwa [fiber_sum_support_eq_full, fiber_sum_coordinates_eq_self] at h
 
 theorem replicated_val_eq_quotient_value [Nonempty V] {A : Type} [Fintype A] [DecidableEq A] [Nonempty A]
     (y : V × A → EuclideanPlane) :
-    G.val (mkLabeled (replicate3 T A) y) = quotientValue G (int_matrix_ext_of_mod_mul_vec T) y fun p => coordinateSetoid T p.1 := by
+    G.val (mkLabeled (replicate3 T A) y) = quotientValue G (supportWeight T) y fun p => coordinateSetoid T p.1 := by
   have h : replicate3 T A = fiberSumTensor T fun (p : V × A) x => x p.1 :=
     funext fun z => sum_congr rfl fun x _ => ite_eq_of_iff Iff.rfl
   rw [h, ← fiber_sum_support_eq_full Prod.fst]
@@ -90,7 +90,7 @@ theorem edge_setoid_mono (h : ChainedSymmetricConfig T ξ Y Γ ρ) {e e' : E} (h
   fun x x' hx => h.chain x.1 x'.1 x.2 x'.2 e e' he hx
 
 theorem support_weight_smul (h : ChainedSymmetricConfig T ξ Y Γ ρ) (g : Γ) (x : PartitionPathRenaming T) :
-    letI := supportMulAction h; int_matrix_ext_of_mod_mul_vec T (g • x) = int_matrix_ext_of_mod_mul_vec T x :=
+    letI := supportMulAction h; supportWeight T (g • x) = supportWeight T x :=
   h.inv g x.1
 
 theorem coordinate_setoid_invariant (h : ChainedSymmetricConfig T ξ Y Γ ρ) (v : Bool ⊕ E) :

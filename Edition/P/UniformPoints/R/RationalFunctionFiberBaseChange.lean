@@ -153,7 +153,7 @@ theorem ceil_div_self_of_pos {w : ℕ} (h : 0 < w) : w ⌈/⌉ w = 1 := by
   have := smul_ceilDiv h (1 : ℕ)
   rwa [smul_eq_mul, mul_one] at this
 variable [DecidableEq σ]
-theorem height_conductor_bound_mul_jacobian_pow_iff {D D' : σ → Derivation k K K} {J : K} (hJNe10 : J ≠ 0) (h : ∀ u, map_log_jacobian_det D u = J * map_log_jacobian_det D' u) (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : FieldInequalityAt D O m (g * J ^ m) γ ↔ FieldInequalityAt D' O m g γ :=
+theorem height_conductor_bound_mul_jacobian_pow_iff {D D' : σ → Derivation k K K} {J : K} (hJNe10 : J ≠ 0) (h : ∀ u, map_log_jacobian_det D u = J * map_log_jacobian_det D' u) (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : HasLogJacobianValuationBound D O m (g * J ^ m) γ ↔ HasLogJacobianValuationBound D' O m g γ :=
   exists_congr fun u => and_congr_right fun _ => by
     rw [h, map_mul, map_mul, map_pow, mul_pow, mul_comm (O.valuation J ^ m), ← mul_assoc, mul_le_mul_iff_left₀ (pow_pos ((Valuation.pos_iff _).2 hJNe10) m)]
 variable {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog35 : hFLe3 z D) (gen : IntermediateField.adjoin K {y} = ⊤) (hHomogExt2 : hFLe3 (Option.elim · y (algebraMap K M ∘ z)) E)
@@ -162,9 +162,9 @@ variable {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHo
 variable [CharZero k]
 include hHomog35 gen hHomogExt2 tr hJacobianMul
 theorem exists_common_fiber_multiplier (coordBounds : localJacobianBoundProperties) (b : IsTranscendenceBasis k v) {t : F} (tt : Transcendental K (algebraMap F M t)) {g : K} (hgNe14 : g ≠ 0) (l : ℕ)
-    (h : ∀ (o : Option σ) O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → FieldInequalityAt E O (l + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * (y ^ 2)⁻¹ ^ (l + 1) * π ^ l) 1) :
+    (h : ∀ (o : Option σ) O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → HasLogJacobianValuationBound E O (l + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * (y ^ 2)⁻¹ ^ (l + 1) * π ^ l) 1) :
     ∃ (W : ℕ) (ψ : M), ψ ≠ 0 ∧ ∀ O, RelativeDerivation F O → ((∀ o : Option σ, algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) ∈ O) → ψ ∈ O) ∧ ∀ (o : Option σ) π, Uniform2 O π →
-      FieldInequalityAt E O (W + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * ψ * (y ^ 2)⁻¹ ^ (W + 1) * π ^ W) 1 := by
+      HasLogJacobianValuationBound E O (W + 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * ψ * (y ^ 2)⁻¹ ^ (W + 1) * π ^ W) 1 := by
   have hyNeZero : y ≠ 0 := fun z => tr (z ▸ isAlgebraic_zero)
   obtain ⟨c, hc⟩ := val gen (algebraMap F M t)
   obtain ⟨c', hc'⟩ := val (adjoin_inv_eq_top2 gen) (algebraMap F M t)
@@ -176,11 +176,11 @@ theorem exists_common_fiber_multiplier (coordBounds : localJacobianBoundProperti
     ⟨fun u => hN (fun _ a => a ∈ O) d.2 (u none) (fun i => e i ▸ u (some i)) (fun _ _ _ => add_mem) fun _ _ _ _ => mul_mem, fun o π u => ?_⟩⟩
   by_cases n : ∃ a, algebraMap K M a ∉ O
   · have a := (coordBounds k M hHomogExt2.fg _ _ E hHomogExt2 O (valuation_condition_restrict_scalars d)).2.2
-    have w (o : Option σ) : FieldInequalityAt E O ((l + 1) * 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * ((y ^ 2)⁻¹ * π) ^ ((l + 1) * 1)) 1 := by
+    have w (o : Option σ) : HasLogJacobianValuationBound E O ((l + 1) * 1) (algebraMap K M (g * o.elim 1 v) * y ^ (l + 1) * ((y ^ 2)⁻¹ * π) ^ ((l + 1) * 1)) 1 := by
       rw [mul_one]
       convert (a _ _ _ (h o O (valuation_condition_restrict_scalars d) n π u)).2.2 π 1 ((mul_one _).trans_le u.2.1.le) using 1
       ring
-    have := (a _ _ _ (hN (fun n x => FieldInequalityAt E O ((l + 1) * n) (x * ((y ^ 2)⁻¹ * π) ^ ((l + 1) * n)) 1) (fun c => ⟨0, fun _ => zero_mem _, by simpa using d.2 c⟩) (w none) (fun i => e i ▸ w (some i))
+    have := (a _ _ _ (hN (fun n x => HasLogJacobianValuationBound E O ((l + 1) * n) (x * ((y ^ 2)⁻¹ * π) ^ ((l + 1) * n)) 1) (fun c => ⟨0, fun _ => zero_mem _, by simpa using d.2 c⟩) (w none) (fun i => e i ▸ w (some i))
       (fun _ _ _ r s => add_mul (_ : M) _ _ ▸ (a _ _ _ r).1 _ s) fun _ _ _ _ r s => by
         rw [mul_add, pow_add, mul_mul_mul_comm]
         simpa only [mul_one] using (a _ _ _ r).2.1 _ _ _ s)).2.1 _ _ _ (h o O (valuation_condition_restrict_scalars d) n π u)
@@ -193,7 +193,7 @@ theorem exists_common_fiber_multiplier (coordBounds : localJacobianBoundProperti
   have hENone : E none y = 1 := hHomogExt2.dual none none
   have hValLeOne {x c} (p : O.valuation x ≤ O.valuation (algebraMap F M t - algebraMap K M c)) : O.valuation x ≤ 1 := p.trans ((O.valuation_le_one_iff _).2 (sub_mem (d.2 t) (o' c)))
   have key (s : M) (s0 : s ≠ 0) (s1 : O.valuation s ≤ 1) (s2 : O.valuation (E none s) = O.valuation (s / y)) (r : O.valuation s < 1 → O.valuation (φ * φ') ≤ O.valuation s ∧ O.valuation π ≤ O.valuation s) :
-      FieldInequalityAt E O ((l + 1) * N + l + 1) (algebraMap K M (g * o.elim 1 v * (g * 1) ^ N) * (φ * φ' / s) * (π / s) ^ ((l + 1) * N + l) * (s / y) ^ ((l + 1) * N + l + 1)) 1 := by
+      HasLogJacobianValuationBound E O ((l + 1) * N + l + 1) (algebraMap K M (g * o.elim 1 v * (g * 1) ^ N) * (φ * φ' / s) * (π / s) ^ ((l + 1) * N + l) * (s / y) ^ ((l + 1) * N + l + 1)) 1 := by
     have r := s1.lt_or_eq.elim r fun q => by rw [q, map_mul]; exact ⟨mul_le_one' (hValLeOne (p O o' d.2)) (hValLeOne (p' O o' d.2)), u.2.1.le⟩
     have q {x} (h : O.valuation x ≤ O.valuation s) : x / s ∈ O := (O.valuation_le_one_iff _).1 (by rwa [map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 s0)])
     refine ⟨(Option.elim · s (algebraMap K M ∘ z)), Option.forall.2 ⟨(O.valuation_le_one_iff _).1 s1, fun i => o' _⟩, ?_⟩
@@ -214,8 +214,8 @@ omit gen in
 include derivation_apply_algebra_map in
 theorem eq_zero_of_zsmul_eq_zero (left_supplement_of_base : AnalyticFrameCoordinates) (rel : BoundedSeminormKernelGenerators) [Algebra F K] [IsScalarTower F K M] [IsScalarTower k F K] [Fintype τ] [DecidableEq τ] (b : IsTranscendenceBasis k v) (e : τ ↪ σ) (b' : IsTranscendenceBasis F (v ∘ e))
     (h : ∀ i ∉ range e, v i ∈ range (algebraMap F K)) (l : Algebra.trdeg F M = #(Option τ)) : ∃ (J : K) (D' : τ → Derivation F K K) (E' : Option τ → Derivation F M M), J ≠ 0 ∧ hFLe3 (v ∘ e) D' ∧
-      hFLe3 (Option.elim · (y * algebraMap K M J) (algebraMap K M ∘ v ∘ e)) E' ∧ (∀ O, RelativeDerivation F O → ∀ m g, FieldInequalityAt D O m (g * J ^ m) 1 ↔ FieldInequalityAt D' O m g 1) ∧
-        ∀ O, RelativeDerivation F O → ∀ m g, FieldInequalityAt E O m (g * (algebraMap K M J ^ 2) ^ m) 1 ↔ FieldInequalityAt E' O m g 1 := by
+      hFLe3 (Option.elim · (y * algebraMap K M J) (algebraMap K M ∘ v ∘ e)) E' ∧ (∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound D O m (g * J ^ m) 1 ↔ HasLogJacobianValuationBound D' O m g 1) ∧
+        ∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound E O m (g * (algebraMap K M J ^ 2) ^ m) 1 ↔ HasLogJacobianValuationBound E' O m g 1 := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   have := IntermediateField.fg_top_iff.1 hHomog35.fg
   have := IntermediateField.fg_top_iff.1 hHomogExt2.fg

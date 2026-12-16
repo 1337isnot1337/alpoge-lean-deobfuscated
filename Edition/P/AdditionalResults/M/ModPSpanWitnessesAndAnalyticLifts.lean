@@ -39,8 +39,8 @@ def ForAllFiniteSubmodules (P : ∀ (_ : ValuationFamily Qbar) (L σ : Type) [Fi
   ∀ W, IntegralChangeOfBasis W → ∀ (L σ : Type) [Field L] [Algebra Qbar L] [boundedStrip Qbar L] [Fintype σ] [DecidableEq σ] z s r G H, 0 < s → G.FG → H.FG → P W L σ z s r G H
 def ExistsGrowthSubmodule : Prop := ForAllFiniteSubmodules fun W L _ _ _ _ _ _ z s r G H => ∀ D, hFLe3 (k := Qbar) z D → ∃ M : Submodule Qbar L, M.FG ∧ DerivationHeights.ModPReduction.Good W z s G {r} (fun _ => H) M ∧
   (∀ (Ω : Type) [Field Ω] [Algebra Qbar Ω] [boundedStrip Qbar Ω] [Algebra Ω L] [IsScalarTower Qbar Ω L] (U : Submodule Ω L), U.FG → DerivationHeights.ModPReduction.Good W z s G {r} (fun _ => H) U → (M : Set L) ⊆ U) ∧
-  ∀ O, RelativeDerivation Qbar O → ∀ a, ∀ β ≠ (0 : L), (∃ γ < O.valuation β ^ s, ∀ g ∈ G, FieldInequalityAt D O (s * a) g γ) ∨ ((∀ g ∈ G, FieldInequalityAt D O (s * a) g (O.valuation β ^ s)) ∧
-    ∀ η ∈ H, FieldInequalityAt D O (r * a + 1) η (O.valuation β ^ r)) → ∀ g ∈ M, FieldInequalityAt D O (a + 1) g (O.valuation β)
+  ∀ O, RelativeDerivation Qbar O → ∀ a, ∀ β ≠ (0 : L), (∃ γ < O.valuation β ^ s, ∀ g ∈ G, HasLogJacobianValuationBound D O (s * a) g γ) ∨ ((∀ g ∈ G, HasLogJacobianValuationBound D O (s * a) g (O.valuation β ^ s)) ∧
+    ∀ η ∈ H, HasLogJacobianValuationBound D O (r * a + 1) η (O.valuation β ^ r)) → ∀ g ∈ M, HasLogJacobianValuationBound D O (a + 1) g (O.valuation β)
 def ModPReductionGrowth : Prop := ForAllFiniteSubmodules fun W L _ _ _ _ _ _ u s r G H => ∀ (S : Type) [Field S] [Algebra Qbar S] [boundedStrip Qbar S] (O : ValuationSubring L) i (φ : O →+* S) (w : {j // j ≠ i} → S) (M : Submodule Qbar L),
   IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → Function.Surjective φ → IsLocalHom φ → (∀ c : Qbar, ∃ h, φ ⟨algebraMap Qbar L c, h⟩ = algebraMap Qbar S c) → (∀ j, ∃ h, φ ⟨u j.1, h⟩ = w j) →
   M.FG → (∀ g ∈ G, g ∈ O) → (∀ g ∈ H ⊔ M, u i * g ∈ O) → DerivationHeights.ModPReduction.Good W u s G {r} (fun _ => H) M →

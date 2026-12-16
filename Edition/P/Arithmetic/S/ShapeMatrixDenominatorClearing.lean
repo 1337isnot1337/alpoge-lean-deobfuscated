@@ -64,10 +64,10 @@ theorem shape_denominator_clearing : ShapeDenominatorClearing := by
     show evaluationHom2 c x (triangular j f (i, k)) = 0
     have hki' : ¬ i ≤ k := not_le.mpr hki
     simp [triangular, hki']
-  have hProdEq : ∏ i, F i ^ numeratorExponents P j f i = evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) * B.det := by
+  have hProdEq : ∏ i, F i ^ numeratorExponents P j f i = evaluationHom2 c x (unitFactorVariable (P.shape f).real) * B.det := by
     rw [prod_pow_shape_exponent, hDetDiag]; rfl
   set w := E * ∏ i, F i ^ (weight13 g - numeratorExponents P j f i) with hw
-  have hwu : w * (evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) * B.det) = 1 := by
+  have hwu : w * (evaluationHom2 c x (unitFactorVariable (P.shape f).real) * B.det) = 1 := by
     have := hShape R (FactorIndex s r φ) F (weight13 g) (numeratorExponents P j f) E 1 hk hE
     rwa [one_mul, hProdEq] at this
   have hAdjMap : (scaledWiringMatrix P 𝓛 j f * (triangularMatrix 𝓛 j f).adjugate).map (evaluationHom2 c x) =
@@ -89,21 +89,21 @@ theorem shape_denominator_clearing : ShapeDenominatorClearing := by
     have := hShape R (FactorIndex s r φ) F (weight13 g) 0 E (evaluationHom2 c x (kindOneTerm P j f i))
       (fun _ => Nat.zero_le _) hE
     simpa [hfr] using this
-  have hEntryEq : M l k = evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) * evaluationHom2 c x (size (P.shape f).real) ^
+  have hEntryEq : M l k = evaluationHom2 c x (unitFactorVariable (P.shape f).real) * evaluationHom2 c x (size (P.shape f).real) ^
       P.σ j k * P.eventual_base_mem (clearedRepresentatives P 𝓛 D W T e t g c x E) j l k := by
     show evaluationHom2 c x (scaledWiringMatrix P 𝓛 j f l k) = _
     simp only [scaledWiringMatrix, map_mul, map_pow]
     rw [(hEntry s r φ 𝓛.γ R P c x (clearedRepresentatives P 𝓛 D W T e t g c x E) fun _ _ => rfl).1]
-  show evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) * evaluationHom2 c x (size (P.shape f).real) ^ P.σ j k *
+  show evaluationHom2 c x (unitFactorVariable (P.shape f).real) * evaluationHom2 c x (size (P.shape f).real) ^ P.σ j k *
       P.eventual_base_mem (clearedRepresentatives P 𝓛 D W T e t g c x E) j l k =
-    ∑ i, (evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) *
+    ∑ i, (evaluationHom2 c x (unitFactorVariable (P.shape f).real) *
       (E * evaluationHom2 c x (scaledPoly P 𝓛 g (numeratorExponents P j f) (shapeNumeratorPoly P 𝓛 j f l i))) +
       ((P.shape f).e l : R) * (E * evaluationHom2 c x (scaledPoly P 𝓛 g 0 (kindOneTerm P j f i)))) * B i k
   simp only [hY, hScaledEval, hcol, ← hEntryEq]
-  have key : ∀ i, (evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) * (w * ((M * B.adjugate) l i -
+  have key : ∀ i, (evaluationHom2 c x (unitFactorVariable (P.shape f).real) * (w * ((M * B.adjugate) l i -
       ((P.shape f).e l : R) * evaluationHom2 c x (kindOneTerm P j f i) * B.det)) +
       ((P.shape f).e l : R) * evaluationHom2 c x (kindOneTerm P j f i)) * B i k =
-      evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) * w * ((M * B.adjugate) l i * B i k) := fun i => by
+      evaluationHom2 c x (unitFactorVariable (P.shape f).real) * w * ((M * B.adjugate) l i * B i k) := fun i => by
     linear_combination (-(((P.shape f).e l : R) * evaluationHom2 c x (kindOneTerm P j f i) * B i k)) * hwu
   rw [Finset.sum_congr rfl fun i _ => key i, ← Finset.mul_sum, ← Matrix.mul_apply,
     Matrix.mul_assoc, Matrix.adjugate_mul, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_apply,

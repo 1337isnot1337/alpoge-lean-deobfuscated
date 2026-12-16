@@ -32,7 +32,7 @@ theorem isFormula_exists_power_relation (h : DefinableSetFamily Γ fun a => {u :
   have a := hActive K y (Φ := fun b k => c b k ∈ Z (σ b)) fun Θ τ m' k hk => mem_of_local_expansion_set K (Z := fun b => Z (σ (τ b))) (pS K (computable_comp3 K m m') h) (definable_comp_apply2 K m' hc hk)
   have b := scaleChain K y (F := fun z => c z.1 z.2 * t (σ z.1) ^ (z.2 : ℕ)) (segmentProfile K hc (scale2 K (hAbsBound4 K (computable_comp3 K m (index_projection_morphism K Δ _)) ht) (hSplitBound K (isIndex_snd K Δ _))))
   exact isFormula_and2 K a (eq K (scale2 K (hAbsBound4 K m ht) (is_nat_comp K m e1)) b)
-theorem periodPoints2 [∀ a, Fintype (J a)] (y : IsPrimrecBoundedIndex Γ J) (hN : bigN Γ N) (G : ∀ a, J a → MvPolynomial (Fin (N a)) ℂ) (hG : IsDefinablePolynomialFamily (Γ.finiteIndex J) fun z => G z.1 z.2) (R : Γ.α → ℂ → Prop)
+theorem is_formula_exists_invertible_matrix_eval_zero [∀ a, Fintype (J a)] (y : IsPrimrecBoundedIndex Γ J) (hN : bigN Γ N) (G : ∀ a, J a → MvPolynomial (Fin (N a)) ℂ) (hG : IsDefinablePolynomialFamily (Γ.finiteIndex J) fun z => G z.1 z.2) (R : Γ.α → ℂ → Prop)
     (hR : ∀ (Δ : EncodedContext) (σ : Δ.α → Γ.α), HomogeneousSelfMap Γ Δ σ → ∀ t, AdmissibleSubspaceSequence Δ t → IsFormula Δ fun b => R (σ b) (t b)) : IsFormula Γ fun a => ∃ P P' : Matrix (Fin (N a)) (Fin (N a)) ℂ, P * P' = 1 ∧
       ∀ i, (∀ j, eval (P i) (G a j) = 0) ∧ ∀ j, R a (P i j) ∧ R a (P' i j) := by
   have v := sort_fin2 K hN

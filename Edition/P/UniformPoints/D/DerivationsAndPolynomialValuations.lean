@@ -59,7 +59,7 @@ theorem ord2 [CharZero k] (hOver9 : Over k O) (du : ∀ a b, D a (y b) = if a = 
       rw [Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl, Finsupp.sum_single_index rfl] at this
       exact Nat.le_of_succ_le_succ this
 theorem height_conductor_bound_iff_valuation_le [Fintype σ] {D' : σ → Derivation k K K} (yo : ∀ i, y i ∈ O) (hCancels11 : ∀ a, PreservesValuationRingOn (D' a) O univ) (ch : ∀ u, map_log_jacobian_det D u = map_log_jacobian_det D y * map_log_jacobian_det D' u) (m : ℕ) (g : K) (γ : O.ValueGroup) :
-    FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D y) ^ m := ⟨fun ⟨u, uo, h⟩ => h.trans (mul_le_mul_right (pow_le_pow_left' (by
+    HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D y) ^ m := ⟨fun ⟨u, uo, h⟩ => h.trans (mul_le_mul_right (pow_le_pow_left' (by
   rw [ch u, map_mul]
   refine mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 ?_)
   rw [map_log_jacobian_det, Matrix.det_apply']

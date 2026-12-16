@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.C
 open IntermediateField Set GT Module Submodule Filter
-open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases ForAllBaseChangeEmbeddings ForAllSelfFramedSubmodules ForAllCutOutTuples PrimeDefects hFLe3 FinitelyGeneratedExtension FieldInequalityAt AdaptedHeightBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 Box OrderBoundOnPowers satisfiesChartEquations RatiosGenerate FinitenessOverClosure GridBoundary ht growthRate toFamily2 upper_companion)
+open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases ForAllBaseChangeEmbeddings ForAllSelfFramedSubmodules ForAllCutOutTuples PrimeDefects hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound AdaptedHeightBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 Box OrderBoundOnPowers satisfiesChartEquations RatiosGenerate FinitenessOverClosure GridBoundary ht growthRate toFamily2 upper_companion)
 open UniformPoints2.P (ConductorBoundAfterTwist DerivativeStableCoordinates)
 open BoundContext (Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -23,9 +23,9 @@ def weightedSections (m : ℕ) : Submodule k K := span k {g | AdaptedHeightBound
 def Lw (m : ℕ) : Prop := 0 < m ∧ ∃ (y : σ → K) (g : K), IsTranscendenceBasis k y ∧ g ≠ 0 ∧ ∀ a ∈ insert 1 (range y), g * a ∈ weightedSections D μ m
 def hMeasB (w : ℕ) (b : ι → K) (O : ValuationSubring K) : ℕ := max 1 (sInf {r | 0 < r ∧ ∀ i, ConductorBoundAfterTwist D (fun _ => r) O w (b i) 1})
 def gradedSectionSpan [Algebra K M] [Algebra k M] (y : M) (c : ℕ) : Submodule k M := span k {f | ∃ a ≤ c, ∃ g ∈ weightedSections D μ a, f = algebraMap K M g * y ^ a}
-def DominatesLocalSections (Θ : K) (O : ValuationSubring K) : Prop := RelativeDerivation k O ∧ ∀ g, FieldInequalityAt D O 1 g 1 → O.valuation g ≤ O.valuation Θ
+def DominatesLocalSections (Θ : K) (O : ValuationSubring K) : Prop := RelativeDerivation k O ∧ ∀ g, HasLogJacobianValuationBound D O 1 g 1 → O.valuation g ≤ O.valuation Θ
 def hBasis2 (F : Type) [Field F] [Algebra F K] (Θ : K) (b : ι → K) (m : ℕ) (f : κ → K) : Prop := ∀ O, RelativeDerivation F O → ∀ j, 1 ≤ O.valuation (f j) →
-  ConductorBoundAfterTwist D 0 O m (f j * Θ ^ m) 1 ∧ ((∀ i, b i ∈ O) → FieldInequalityAt D O m (f j * Θ ^ m) 1)
+  ConductorBoundAfterTwist D 0 O m (f j * Θ ^ m) 1 ∧ ((∀ i, b i ∈ O) → HasLogJacobianValuationBound D O m (f j * Θ ^ m) 1)
 def hLabel (h : σ → K) : K := map_log_jacobian_det D h / ∏ i, h i
 def JacobianNormalizationAlternative (Θ : K) (b : ι → K) (m : ℕ) (f : κ → K) (A : Set K) : Prop := range f ⊆ A ∨ ∃ (ε l : K) (h : σ → K) (B : ℕ), map_log_jacobian_det D h ≠ 0 ∧ l ≠ 0 ∧ l ∈ A ∧ (ε = l ∨ ε = 1 ∧ l⁻¹ ∈ range b) ∧
   (∀ i, l ^ B * h i ∈ A ∧ l ^ B / h i ∈ A) ∧ ∀ a ∈ insert 1 (range f), a / (ε * hLabel D h / Θ) ^ m ∈ A
@@ -54,7 +54,7 @@ def WeightedSectionProperties : Prop := ForAllDerivationBases fun k K _ _ _ _ _ 
     (0 < m → weightedSections D μ m ≠ ⊥ → Algebra.IsAlgebraic (adjoin k {a | ∃ g ∈ weightedSections D μ m, ∃ g' ∈ weightedSections D μ m, a = g / g'}) K → Lw D μ m)) ∧
   (∀ (ι : Type) [Finite ι] (b : ι → K), ∀ w > 0, GenericMultiplicityOne k (hMeasB D w b) ∧ ((∀ i, UniformLevelControl D w (b i)) → ∀ i, b i ∈ weightedSections D (hMeasB D w b) w)) ∧
   ∀ (F τ : Type) [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Fintype τ] [DecidableEq τ] (y : τ → K) D', hFLe3 (k := F) y D' →
-    ∃ c ≠ (0 : K), ∀ O, RelativeDerivation F O → ∀ m g γ, FieldInequalityAt D' O m (g * c ^ m) γ ↔ FieldInequalityAt D O m g γ
+    ∃ c ≠ (0 : K), ∀ O, RelativeDerivation F O → ∀ m g γ, HasLogJacobianValuationBound D' O m (g * c ^ m) γ ↔ HasLogJacobianValuationBound D O m g γ
 def RemoveCompanionHypothesis : Prop := ∀ n B, UniformBasisDegreeBound True n B → UniformBasisDegreeBound False n B
 def WeightedSectionTransfer : Prop := ForAllBaseChangeEmbeddings fun k F _ K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D', hFLe3 (k := k) z D → hFLe3 (k := F) (j ∘ z) D' →
   (∀ μ m, GenericMultiplicityOne k μ → weightedSections D' (pull μ j.toRingHom) m = span F (j '' weightedSections D μ m)) ∧ ∀ (ι : Type) [Finite ι] (b : ι → K) μ', ∀ w > 0, (∀ O, 0 < μ' O) → (∀ i, j (b i) ∈ weightedSections D' μ' w) →
@@ -90,7 +90,7 @@ def ZeroWeightValuationWitness : Prop := ForAllDerivationBases fun k K σ _ _ _ 
   Lw D μ l → (∃ i, Transcendental k (b i)) → (∀ O, ∀ t ∈ T O, t ∈ O) → ∃ (O : ValuationSubring K) (u : σ → K) (i : σ) (A : Finset K) (m : ℕ) (t : K), 0 < m ∧ μ O = 0 ∧ UniqueAdaptedPlace k A u i O ∧ T O ⊆ A ∧
     (∀ U, RelativeDerivation k U → (∀ a ∈ A, a ∈ U) → U.valuation (u i) = 1 → μ U = 1) ∧ AdaptedHeightBound D μ m (fun U => (ht (Subtype.val : A → K) U)⁻¹ ^ e) t ∧ O.valuation (t * u i ^ m) = O.valuation (map_log_jacobian_det D u) ^ m
 def ResidueSectionRestriction : Prop := ∀ (k : Type) [Field k] [CharZero k], ForAllResidueCoordinates k fun L _ _ _ _ _ _ _ _ _ _ _ O φ u i E Δ => ∀ (A : Finset L) μ g, ∀ m > 0, UniqueAdaptedPlace k A u i O → GenericMultiplicityOne k μ → (∀ U, RelativeDerivation k U → (∀ a ∈ A, a ∈ U) → U.valuation (u i) = 1 → μ U = 1) →
-  AdaptedHeightBound E μ m (fun U => (ht (Subtype.val : A → L) U)⁻¹) g → (∀ U ≠ O, RelativeDerivation k U → ConductorBoundAfterTwist E (fun _ => m) U m g 1 ∧ ((∀ a ∈ A, a ∈ U) → FieldInequalityAt E U 1 (u i)⁻¹ 1)) ∧ ∃ h, UniformLevelControl Δ m (φ ⟨u i ^ m * g, h⟩)
+  AdaptedHeightBound E μ m (fun U => (ht (Subtype.val : A → L) U)⁻¹) g → (∀ U ≠ O, RelativeDerivation k U → ConductorBoundAfterTwist E (fun _ => m) U m g 1 ∧ ((∀ a ∈ A, a ∈ U) → HasLogJacobianValuationBound E U 1 (u i)⁻¹ 1)) ∧ ∃ h, UniformLevelControl Δ m (φ ⟨u i ^ m * g, h⟩)
 def residueImage2 {k L S σ : Type} [Field k] [Field L] [Field S] [Algebra k L] [Fintype σ] [DecidableEq σ] {O : ValuationSubring L} (φ : O →+* S) (π : L) (E : σ → Derivation k L L)
     (μ : ValuationSubring L → ℕ) (m : ℕ) : Set S := upper_companion φ ((π ^ m * ·) '' weightedSections E μ m)
 def RationalFunctionResidueExtension : Prop := ∀ (L S : Type) [Field L] [Field S] (O : ValuationSubring L) (φ : O →+* S), Function.Surjective φ → IsLocalHom φ → ∃ (O' : ValuationSubring (RatFunc L)) (φ' : O' →+* RatFunc S),

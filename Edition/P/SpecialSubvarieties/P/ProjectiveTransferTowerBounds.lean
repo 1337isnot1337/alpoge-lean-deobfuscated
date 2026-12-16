@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le tower_succ2 E_succ E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le tower_succ2 E_succ E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem tower_le_ack_four3 (k x : ℕ) : slotDegree k x ≤ ack 4 (x + k) := by
@@ -63,12 +63,12 @@ theorem card_bounds_le_tower {x g r M δ n : ℕ} (boxFinset : ContainsSpecialLi
   have cn : Le 4 x n := Le.of_le2 h (Le.mul c1 c2)
   have cp : Le 6 x ((δ + 1) ^ n) := Le.pow (j := 4) (Le.add (j := 3) (Le.pairSub h4) Le.discriminant_estimates_le_bound) cn
   have hPowProductBound : Le 7 x ((δ + 1) ^ n * (δ + 1) ^ n) := Le.mul cp cp
-  exact ⟨cross_layer_cons_zero boxFinset (Le.mono cn), cross_layer_cons_zero boxFinset (Le.mono cp), cross_layer_cons_zero boxFinset (Le.mono hPowProductBound)⟩
+  exact ⟨le_E_one_of_Le boxFinset (Le.mono cn), le_E_one_of_Le boxFinset (Le.mono cp), le_E_one_of_Le boxFinset (Le.mono hPowProductBound)⟩
 theorem twice_mul_add_twice_le_E_one {R c : ℕ} (hSpecial6 : ContainsSpecialLinear2 c) (h : R ≤ c) : 2 * ((R + 1) * c) + 2 * R ≤ E 1 c := by
   have c1 : Le 3 c (2 * ((R + 1) * c)) :=
     Le.mul (j := 2) Le.discriminant_estimates_le_bound (Le.mul (j := 1) (Le.add (j := 0) (Le.pairSub h) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))
   have c2 : Le 3 c (2 * R) := Le.mul (j := 2) Le.discriminant_estimates_le_bound (Le.pairSub h)
-  exact cross_layer_cons_zero hSpecial6 (Le.mono (Le.add c1 c2))
+  exact le_E_one_of_Le hSpecial6 (Le.mono (Le.add c1 c2))
 theorem exists_parameter_below_ackermann_bound {g r M δ n : ℕ} (bM : ContainsSpecialLinear2 M) (h : n ≤ (r * r + 1) * M ^ (g + g)) : ∃ R, ContainsSpecialLinear2 R ∧ M + g + r + δ ≤ R ∧
     E 95 M ≤ R ∧ n ≤ R ∧ (δ + 1) ^ n ≤ R ∧ (δ + 1) ^ n * (δ + 1) ^ n ≤ R ∧
     2 * ((R + 1) * E (600 * ((g + r) ^ 2 + 3)) R) + 2 * R ≤ ackermannComplexityBound g r M δ := by
@@ -110,7 +110,7 @@ def LevelThreeSpecialSetSpec : Prop := ∀ g M, logT 6 g M → ∀ r 𝔲 (D : M
 end ZilberPink3.ProjectiveTransfer
 namespace MixedShimura2.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial ZilberPink3 ZilberPink3.ProjectiveTransfer
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem rational_hull_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {g r M ω : ℕ} (hM : 0 < M) (Γ : Subgroup (SubFamily (g + r))) {𝔥 : Lie (g + r)}

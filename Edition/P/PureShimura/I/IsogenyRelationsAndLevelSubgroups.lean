@@ -93,13 +93,13 @@ theorem withinBounds_of_rel (r : IntegralChangeOfBasis P Q) : P.withinBounds := 
 theorem mem_domain_of_withinBounds (o : P.withinBounds) : P.y ∈ D.X := let ⟨_, c⟩ := o.1; c.1
 theorem act_act (P : CoordinateFamily e) (a b) : (P.height_properties_of_number_field_eq a).height_properties_of_number_field_eq b = P.height_properties_of_number_field_eq (a * b) := congrArg (CoordinateFamily.mk P.y · P.E) (mul_assoc _ _ _)
 theorem act_one8 (P : CoordinateFamily e) : P.height_properties_of_number_field_eq 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (mul_one _)
-theorem ratio_const_of_sq_eq {κ : Type} {x x' : κ → ℂ} (h : Orthogonal2 x x') (j i) : x' j / x' i = x j / x i :=
+theorem coord_ratio_eq {κ : Type} {x x' : κ → ℂ} (h : Orthogonal2 x x') (j i) : x' j / x' i = x j / x i :=
   let ⟨_, z, e⟩ := h; e ▸ mul_div_mul_left _ _ z
 theorem chartClose_of_congruence_translates {δ δ' : IntGL D.n} (g : δ ∈ D.level2 3) (g' : δ' ∈ D.level2 3) {y y'} (m : y ∈ D.X) (m' : y' ∈ D.X)
     (h : normProduct.SubFamily e.w C 3 0 (act2 δ y) (act2 δ' y')) : normProduct.SubFamily e.w C 3 0 y y' := by
   have k : ∀ δ ∈ D.level2 3, ∀ y ∈ D.X, ∀ i, normProduct.LocalAlgebraicChart e.w C i (act2 δ y) → normProduct.LocalAlgebraicChart e.w C i y ∧
       ∀ j, C.θ 3 (act2 δ y) j / C.θ 3 (act2 δ y) i = C.θ 3 y j / C.θ 3 y i := fun δ g y m i ⟨a, b, c, f⟩ => by
-    have r := fun j => ratio_const_of_sq_eq (((C.base 3 three_pos dvd_rfl).1.sep y m _ a).2 ⟨δ, g, rfl⟩) j i
+    have r := fun j => coord_ratio_eq (((C.base 3 three_pos dvd_rfl).1.sep y m _ a).2 ⟨δ, g, rfl⟩) j i
     simp only [r] at c f
     exact ⟨⟨m, fun z => one_ne_zero ((div_self b).symm.trans ((r i).trans (by rw [z, zero_div]))), c, f⟩, r⟩
   obtain ⟨i, a, b, c⟩ := (e.exists_iterated_contraction.red _ _).1 h

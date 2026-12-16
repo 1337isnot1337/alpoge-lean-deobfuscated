@@ -103,7 +103,7 @@ def smallValuationIdeal {M : ImportedModel} (P : ValuationSubring M.K) (A : Suba
     show P.valuation (c.1 * x.1) < 1
     exact valuation_mul_lt_one7 (hASub c.2) hx
 
-def pulledBackMaximalIdeal {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+def pulledBackMaximalIdeal {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     (hA : IsComponentGerm Γ Q A) (B : Subalgebra M.O M.K) (hBA : B ≤ A) : Ideal B where
   carrier := {x | Q.valuation (Γ.ρ ⟨x.1, hA.le (hBA x.2)⟩) < 1}
   zero_mem' := by
@@ -120,12 +120,12 @@ def pulledBackMaximalIdeal {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q 
       rw [← hA.image]; exact ⟨_, hBA c.2, rfl⟩
     exact valuation_mul_lt_one7 this hx
 
-theorem valuation_rho_le_one {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+theorem valuation_rho_le_one {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     (hA : IsComponentGerm Γ Q A) (f : Γ.V) (hf : f.1 ∈ A) : Q.valuation (Γ.ρ f) ≤ 1 := by
   have : Γ.ρ f ∈ (Q : Set Γ.L) := by rw [← hA.image]; exact ⟨f, hf, rfl⟩
   exact (Q.valuation_le_one_iff _).mpr this
 
-instance instIsPrimePulledBackMaximalIdeal {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+instance instIsPrimePulledBackMaximalIdeal {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A) (B : Subalgebra M.O M.K) (hBA : B ≤ A) :
     (pulledBackMaximalIdeal hA B hBA).IsPrime where
   ne_top' h := by
@@ -144,7 +144,7 @@ instance instIsPrimePulledBackMaximalIdeal {M : ImportedModel} {Γ : RelativeHei
     rw [hx, hy, one_mul] at h
     exact lt_irrefl _ h
 
-theorem rho_mem_of_mem {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+theorem rho_mem_of_mem {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     (hA : IsComponentGerm Γ Q A) (f : Γ.V) (hf : f.1 ∈ A) : Γ.ρ f ∈ Q := by
   have : Γ.ρ f ∈ (Q : Set Γ.L) := by rw [← hA.image]; exact ⟨f, hf, rfl⟩
   exact this
@@ -162,7 +162,7 @@ theorem mem_of_smul_mem (M : ImportedModel) {P : ValuationSubring M.K} (hP : Ove
     rw [Algebra.smul_def, ← mul_assoc, inv_mul_cancel₀ h2, one_mul]
   rw [this]; exact P.mul_mem _ _ h1 hx
 
-theorem exists_decomposition_of_valuation_lt_one (b : CurveArithmeticPrerequisites) {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+theorem exists_decomposition_of_valuation_lt_one (b : CurveArithmeticPrerequisites) {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A) {c : Subalgebra M.O M.K × M.K}
     (hc : c ∈ M.toImportedCharts) (hSubset64 : c.1 ≤ A)
     (hloc : ∀ f ∈ A, ∃ s ∈ c.1, s ≠ 0 ∧ s⁻¹ ∈ A ∧ s * f ∈ c.1)

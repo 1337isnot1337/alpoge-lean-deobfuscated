@@ -89,7 +89,7 @@ theorem signed_sum_product_of_core : ImportedAssumptions → ExistsCompatibleWei
   have key : ∀ O : ValuationSubring R, ∃ γ ≠ (0 : R), ∀ (n : ℕ) (u : Fin n → R) i, IsValuationAdaptedBasis Qbar O u i → ¬ Over Ω O →
       ∀ s, ForAllIndependentEmbeddings Qbar Ω R (Fin (s + 1)) fun _ _ _ _ _ ι => ∀ a : (Fin (s + 1) → Fin r') → Ω,
         IsControlledGrowthFunction Qbar ν t z ι m c b (∑ J, a J • ∏ i, ι i (ψ (J i))) →
-          FieldInequalityAt D O (m * (s + 1)) (∑ J, a J • ∏ i, ψ (J i)) (O.valuation γ) := fun O => by
+          HasLogJacobianValuationBound D O (m * (s + 1)) (∑ J, a J • ∏ i, ψ (J i)) (O.valuation γ) := fun O => by
     by_cases h : (∃ (n : ℕ) (u : Fin n → R) (i : Fin n), IsValuationAdaptedBasis Qbar O u i) ∧ ¬ Over Ω O
     swap
     · exact ⟨1, one_ne_zero, fun n u i a b => (h ⟨⟨n, u, i, a⟩, b⟩).elim⟩

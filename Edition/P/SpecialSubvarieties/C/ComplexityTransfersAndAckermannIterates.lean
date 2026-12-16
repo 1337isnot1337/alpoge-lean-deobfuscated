@@ -17,7 +17,7 @@ open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy productCoef
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono bounded_zero3 support_card_and_exponent_bounds)
 open Siegel2 (Orthogonal2)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
-open GrowthBounds (Le cross_layer_cons_zero)
+open GrowthBounds (Le le_E_one_of_Le)
 variable {σ τ : Type} {R d : ℕ}
 
 theorem productCoeff_rename3 {P : MvPolynomial σ ℂ} (h : productCoeff R P) (l : R ≤ d) (p : 1 ≤ d) {e : σ → τ} (i : Function.Injective e) : productCoeff d (rename e P) :=
@@ -83,7 +83,7 @@ theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈
 theorem A_comp_eq_add (m n R : ℕ) : A m (A n R) = A (m + n) R := (Function.iterate_add_apply _ _ _ _).symm
 theorem le_ack_iterate2 {a : ℕ} (b : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ A 1 R :=
   have : 65536 ≤ R := b
-  (cross_layer_cons_zero b h).trans (explicit_le_ack_six (by omega) (by omega))
+  (le_E_one_of_Le b h).trans (explicit_le_ack_six (by omega) (by omega))
 theorem le_ackIter (k R : ℕ) : R ≤ A k R := ackIterate_mono (Nat.zero_le k) R
 attribute [local irreducible] PureShimuraBounds2.A
 

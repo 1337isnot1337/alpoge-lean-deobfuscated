@@ -65,7 +65,7 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 open ArithmeticCore.V.QuotientClosure.Construction14 ArithmeticCore.UniformSelection.HasSmallRelation3
 
 private def liftSubmodule (j : ℕ) : Submodule (PrimeFieldClosure p) D.Field where
-  carrier := {y | ∃ Q : JetCoeffIndex (PrimeFieldClosure p) D.n α, algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y ∧
+  carrier := {y | ∃ Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α, algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y ∧
     D.pullLeft Q ∈ (D.scaledGermValuation j ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ)}
   add_mem' := by
     rintro y y' ⟨Q, hQ, hl⟩ ⟨Q', hQ', hl'⟩
@@ -117,7 +117,7 @@ private theorem exists_lift_of_mem_span {y : D.Field} (hy : y ∈ D.span_bounded
 
 private theorem exists_decomposition (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a < D.len)
     {q : D.Field} (hq : q ∈ 𝒞 (a + 1) ⊔ D.differenceChartEquations) :
-    ∃ (P R : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)) (o v : D.Field),
+    ∃ (P R : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)) (o v : D.Field),
       (P ∈ weightAtMost p _ (PrimeFieldClosure p) (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧ R ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
         D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ∧
       o ∈ D.span_bounded_elements_eq_top D.k ∧ v ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ∧ q = D.graphEval2 P * o + v := by
@@ -129,7 +129,7 @@ private theorem exists_decomposition (𝒞 : ℕ → Submodule (PrimeFieldClosur
   simpa using Submodule.mul_mem_mul (Submodule.mem_sup_right hz)
     (D.shift_span_mono (Nat.cast_nonneg D.k) D.one_mem_filtration_zero2)
 
-private theorem lift_graph_pull_inl_eq_lift_base (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) : D.liftGraphVars (pull p (PrimeFieldClosure p) D.n .inl F) = D.pullLeft F := by
+private theorem lift_graph_pull_inl_eq_lift_base (F : UniformCoordPolynomial (PrimeFieldClosure p) D.n α) : D.liftGraphVars (pull p (PrimeFieldClosure p) D.n .inl F) = D.pullLeft F := by
   have h1 : pull p (PrimeFieldClosure p) D.n (Sum.inl : α → α ⊕ β) F =
       ev (PrimeFieldClosure p) _ (fun s => wittVariables p (fun _ : α ⊕ β => D.n) (PrimeFieldClosure p) (Sum.inl s)) F := rfl
   rw [liftGraphVars, pullLeft, h1, ArithmeticCore.UniformSelection.IsSplitGadget.pull_ev]
@@ -142,14 +142,14 @@ private theorem lift_den_power_mem_weight_at_most : D.pullLeft D.denominatorFrob
   exact (D.split_gadget_property_all_levels (Sum.inl : α ⊕ β → (α ⊕ β) ⊕ Bool) Sum.inl_injective).1 1 _ _
     (by rw [Pi.one_comp]; exact ArithmeticCore.V.QuotientClosure.WeightedChartLifting.denominator_frobenius_power_weight_bound (β := β) D.bitsBound D.denLe)
 
-private theorem lift_base_mem_weight_at_most {ω : (α ⊕ β) ⊕ Bool → ℝ} {b : ℝ} {Q : JetCoeffIndex (PrimeFieldClosure p) D.n α}
+private theorem lift_base_mem_weight_at_most {ω : (α ⊕ β) ⊕ Bool → ℝ} {b : ℝ} {Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α}
     (hQ : Q ∈ weightAtMost p _ (PrimeFieldClosure p) (ω ∘ fun a : α => ((Sum.inl (Sum.inl a)) : (α ⊕ β) ⊕ Bool)) b) :
     D.pullLeft Q ∈ weightAtMost p _ (PrimeFieldClosure p) ω b :=
   (D.split_gadget_property_all_levels (fun a : α => ((Sum.inl (Sum.inl a)) : (α ⊕ β) ⊕ Bool))
     (Sum.inl_injective.comp Sum.inl_injective)).1 ω b Q hQ
 
 private theorem weight_bound_of_unit_weight {ι : Type} {ω : ι → ℝ} {t b : ℝ} (ht : 0 ≤ t) (hω : ∀ l, ω l ≤ t)
-    {Q : JetCoeffIndex (PrimeFieldClosure p) D.n ι} (h : Q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) : Q ∈ weightAtMost p _ (PrimeFieldClosure p) ω (b * t) := by
+    {Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n ι} (h : Q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) : Q ∈ weightAtMost p _ (PrimeFieldClosure p) ω (b * t) := by
   refine mem_weightAtMost_iff.2 fun m hm => (indexWeight_mono (ω' := fun _ => t) hω m).trans ?_
   have e : indexWeight p (fun _ : ι => t) m = indexWeight p 1 m * t := by
     simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.sum_mul, Pi.one_apply, one_mul, nsmul_eq_mul]
@@ -157,7 +157,7 @@ private theorem weight_bound_of_unit_weight {ι : Type} {ω : ι → ℝ} {t b :
   rw [e]
   exact mul_le_mul_of_nonneg_right (mem_weightAtMost_iff.1 h m hm) ht
 
-private theorem prod_mem_weightAtMost {ι : Type} (s : Finset ι) (f : ι → JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)) {b : ℝ}
+private theorem prod_mem_weightAtMost {ι : Type} (s : Finset ι) (f : ι → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)) {b : ℝ}
     (h : ∀ i ∈ s, f i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) : ∏ i ∈ s, f i ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (s.card * b) := by
   classical
   induction s using Finset.induction_on with
@@ -178,8 +178,8 @@ private theorem mul_le_filtration_add {A B : Submodule (PrimeFieldClosure p) D.F
     A * B ≤ D.span_bounded_elements_eq_top (x + y) :=
   (mul_le_mul' hA hB).trans (D.filtration_mul_le_add x y)
 
-private def HasStageLift (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) (P : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)) : Prop :=
-  ∃ R : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ (PrimeFieldClosure p) (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
+private def HasStageLift (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) (P : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)) : Prop :=
+  ∃ R : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ (PrimeFieldClosure p) (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
     R ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧ D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k
 
 private def admissibleEvalSpan (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) : Submodule (PrimeFieldClosure p) D.Field :=
@@ -187,7 +187,7 @@ private def admissibleEvalSpan (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D
 
 private def admissibleProductSpan (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a j : ℕ) : Submodule (PrimeFieldClosure p) D.Field :=
   Submodule.span (PrimeFieldClosure p)
-    {y | ∃ P : Fin j → JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β), (∀ i, D.HasStageLift 𝒞 a (P i)) ∧ y = D.graphEval2 (∏ i, P i)}
+    {y | ∃ P : Fin j → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β), (∀ i, D.HasStageLift 𝒞 a (P i)) ∧ y = D.graphEval2 (∏ i, P i)}
 
 private theorem admissible_span_le_filtration (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) :
     D.admissibleEvalSpan 𝒞 a ≤ D.span_bounded_elements_eq_top ((D.N + 1) * D.k : ℕ) :=
@@ -234,7 +234,7 @@ private theorem isGrowthFunction_mono {i j : ℕ} (h : D.scaledGermValuation i �
   exact ⟨Q, hQ, mul_le_mul' (sup_le_sup_right h _) le_rfl hl⟩
 
 private theorem admissible_prod_mul_mem_next_space (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a < D.len)
-    (hPrevBound : D.CoverStage 𝒞 a) (P : Fin ((D.H + 1) * (D.H + 2) ^ a) → JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β))
+    (hPrevBound : D.CoverStage 𝒞 a) (P : Fin ((D.H + 1) * (D.H + 2) ^ a) → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β))
     (hP : ∀ i, D.HasStageLift 𝒞 a (P i)) {z : D.Field} {levelBound9 : ℕ} (hz : z ∈ D.span_bounded_elements_eq_top levelBound9)
     (hb : (D.N + 1) * ((D.H + 1) * (D.H + 2) ^ a * D.k) + levelBound9 ≤ D.globalWeightBound) :
     D.graphEval2 (∏ i, P i) * z ∈ D.liftSubmodule (3 * (a + 1)) := by
@@ -261,7 +261,7 @@ private theorem admissible_prod_mul_mem_next_space (𝒞 : ℕ → Submodule (Pr
   set baseBound13 := (D.N + 1) * ((D.H + 1) * (D.H + 2) ^ a * D.k) with hBaseLe11
   set b := (D.n * D.N + 1) * baseBound13 + 1 with hb'
   have hrel : clearedNum * O = D.denominatorFrobeniusPower2 ^ (D.n * baseBound13) * Q := by
-    apply IsFractionRing.injective (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field
+    apply IsFractionRing.injective (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field
     rw [map_mul, map_mul, map_pow, hQEq, hO, hQ, show D.denominatorExponent3 = D.n * D.globalWeightBound from rfl]
     ring
   have hst : D.liftGraphVars (D.T (∏ i, P i)) ∈ D.scaledGermValuation (3 * a + 2) :=
@@ -312,7 +312,7 @@ theorem forward_chain_vanishing_succ (𝒞 : ℕ → Submodule (PrimeFieldClosur
   intro y hy Q hQ
   suffices hg : y ∈ D.liftSubmodule (3 * (a + 1)) by
     obtain ⟨Q', hQ', hl⟩ := hg
-    have : Q = Q' := IsFractionRing.injective (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field (hQ.trans hQ'.symm)
+    have : Q = Q' := IsFractionRing.injective (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field (hQ.trans hQ'.symm)
     subst this
     exact hl
   have hM : (D.H + 2) ^ (a + 1) = (D.H + 2) ^ a + (D.H + 1) * (D.H + 2) ^ a := by rw [pow_succ]; ring

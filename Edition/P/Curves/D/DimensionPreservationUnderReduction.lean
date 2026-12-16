@@ -15,7 +15,7 @@ namespace reduction_dimension_of_scaled_periods
 
 open IsLocalRing Module
 
-variable (M : ImportedModel) (Γ : RelativeHeightBounds M)
+variable (M : ImportedModel) (Γ : ComponentValuation M)
 
 def integralSubmodule (E : Submodule M.F M.K) : Submodule M.O M.K where
   carrier := {f | f ∈ E ∧ f ∈ Γ.V}

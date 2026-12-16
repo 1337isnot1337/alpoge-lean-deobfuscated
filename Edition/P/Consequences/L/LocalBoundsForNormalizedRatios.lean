@@ -185,17 +185,17 @@ theorem combined_error_bounds {mCard g₂ E rhoMax lo ρ etaV U Q : ℝ} (hCardN
 open ArithmeticCore.hData34.heightBound29.NumberFieldPlaces in
 theorem ratio_derivative_via_log_derivative {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type}
     [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (i : M)
-    (z : RationalPoint2 P.L F) (hr0 : ratio_const_of_sq_eq P j o a₀ a₁ i ≠ 0)
-    (m1 : P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / ratio_const_of_sq_eq P j o a₀ a₁ i ∈ z.A) (hRatioMem12 : ratio_const_of_sq_eq P j o a₀ a₁ i ∈ z.A)
+    (z : RationalPoint2 P.L F) (hr0 : relativeEvalRatio P j o a₀ a₁ i ≠ 0)
+    (m1 : P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / relativeEvalRatio P j o a₀ a₁ i ∈ z.A) (hRatioMem12 : relativeEvalRatio P j o a₀ a₁ i ∈ z.A)
     (d0 : normalizedEvaluation P j a₀ i ∈ z.A) (hInvMem55 : (normalizedEvaluation P j a₀ i)⁻¹ ∈ z.A)
-    (hValRatio2 : z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) = z.val (normalizedEvaluation P j a₁ i) * (z.val (normalizedEvaluation P j a₁ o))⁻¹ *
+    (hValRatio2 : z.val (relativeEvalRatio P j o a₀ a₁ i) = z.val (normalizedEvaluation P j a₁ i) * (z.val (normalizedEvaluation P j a₁ o))⁻¹ *
       (z.val (normalizedEvaluation P j a₀ i))⁻¹ * z.val (normalizedEvaluation P j a₀ o)) :
     z.val (normalizedFactor2 P j o a₀ a₁ i) =
-      z.val (P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / ratio_const_of_sq_eq P j o a₀ a₁ i) *
+      z.val (P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / relativeEvalRatio P j o a₀ a₁ i) *
         (z.val (normalizedEvaluation P j a₁ i) / z.val (normalizedEvaluation P j a₁ o) /
           (z.val (normalizedEvaluation P j a₀ i) / z.val (normalizedEvaluation P j a₀ o))) / z.val (normalizedEvaluation P j a₀ i) := by
-  have hsl' : normalizedFactor2 P j o a₀ a₁ i = P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / ratio_const_of_sq_eq P j o a₀ a₁ i *
-      ratio_const_of_sq_eq P j o a₀ a₁ i * (normalizedEvaluation P j a₀ i)⁻¹ := by
+  have hsl' : normalizedFactor2 P j o a₀ a₁ i = P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / relativeEvalRatio P j o a₀ a₁ i *
+      relativeEvalRatio P j o a₀ a₁ i * (normalizedEvaluation P j a₀ i)⁻¹ := by
     rw [div_mul_cancel₀ _ hr0, ← div_eq_mul_inv]
     rfl
   rw [hsl', mem_and_val_mul z (z.A.mul_mem m1 hRatioMem12) hInvMem55, mem_and_val_mul z m1 hRatioMem12, val_inv21 z d0 hInvMem55, hValRatio2]

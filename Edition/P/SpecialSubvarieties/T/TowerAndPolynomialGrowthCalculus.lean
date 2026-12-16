@@ -29,7 +29,7 @@ theorem hBoundA {b b' c y B : ℕ} {x A : ℝ} (hb : ContainsSpecialLinear2 b') 
     (hy : (y : ℝ) ≤ A ^ c) (hB : B ≤ E j (b + ⌈x⌉₊)) : B + y ≤ E (j + 2) (b' + ⌈A⌉₊) := by
   have p : A ^ c ≤ (⌈A⌉₊ ^ c : ℕ) := by push_cast; exact pow_le_pow_left₀ hANonneg12 (Nat.le_ceil A) c
   have hR : ContainsSpecialLinear2 (b' + ⌈A⌉₊) := hb.mono (Nat.le_add_right _ _)
-  have q : b + ⌈A⌉₊ ^ c ≤ E 1 (b' + ⌈A⌉₊) := cross_layer_cons_zero hR ((Le.pairSub (h1.trans (Nat.le_add_right _ _))).add
+  have q : b + ⌈A⌉₊ ^ c ≤ E 1 (b' + ⌈A⌉₊) := le_E_one_of_Le hR ((Le.pairSub (h1.trans (Nat.le_add_right _ _))).add
     ((Le.pairSub (Nat.le_add_left _ _)).pow (Le.pairSub (h2.trans (Nat.le_add_right _ _)))))
   refine le_E_succ_of_Le hR ((Le.pairSub ?_).add (Le.pairSub (up ((Nat.cast_le.1 (hy.trans p)).trans ((Nat.le_add_left _ _).trans q)) (by omega))))
   rw [← E_comp]

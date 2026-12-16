@@ -38,7 +38,7 @@ theorem uniform_genus_bound_of_auxiliaries (mem_admissible_iff : ∀ g M, 0 < M 
   have c := assemble_relation_input_bundle g M _ (hWeighted.E _) (le_E_of_le _ hGood.le_bound) hM (le_E_of_le _ hGood.le.1) (e1.mono (up le_rfl)) (e2.mono (up le_rfl)) t
   rw [E_comp] at c
   have io : Fintype.card (SymplecticIndex g) ≤ E 1 b := by
-    rw [Fintype.card_sum, Fintype.card_fin]; exact cross_layer_cons_zero hWeighted (.add (.pairSub hGood.le_bound) (.pairSub hGood.le_bound))
+    rw [Fintype.card_sum, Fintype.card_fin]; exact le_E_one_of_Le hWeighted (.add (.pairSub hGood.le_bound) (.pairSub hGood.le_bound))
   have hInvPos : (0 : ℝ) < 1 / Siegel2.N.reduce2 g := one_div_pos.2 (by exact_mod_cast Siegel2.N.siegelConstant_pos g)
   obtain ⟨c₁, p1, hC1Spec⟩ := hPeriod2 g _ hInvPos b hWeighted hGood.le_bound (by rw [one_div, inv_inv]; exact_mod_cast hGood.red.2.2)
   obtain ⟨c₂, p2, s1⟩ := n1 (SymplecticIndex g) c₁ hC1Spec.1 _ (hWeighted.E 2) (up io) p1

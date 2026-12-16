@@ -8,7 +8,7 @@ import P.Arithmetic.C.ClearedWittPerturbationCoefficientsPart2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 

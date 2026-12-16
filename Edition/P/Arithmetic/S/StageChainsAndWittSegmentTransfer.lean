@@ -9,7 +9,7 @@ import P.Arithmetic.S.StageChainSmallTangentRelations
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 def StageCriterionFromGeneratorSets : Prop := ∀ (K S φ : Type) [Field K] [CommRing S] [Algebra K S] (𝒪 𝓡 : Submodule K S)
@@ -18,14 +18,14 @@ def StageCriterionFromGeneratorSets : Prop := ∀ (K S φ : Type) [Field K] [Com
   (1 : S) ∈ (Submodule.span K (⋃ b < len, G b) ⊔ 𝓡) * 𝒪 → HasStageChain 𝒪 𝓡 𝓕 len
 
 def WeightBoundRelaxation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K σ ν : Type) [Field K] [CharP K p] [Fintype ν]
-  [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (θ θ' k k' : ℕ) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)),
+  [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (θ θ' k k' : ℕ) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)),
   θ' ≤ θ → k ≤ k' → JacobianMultipleInThickening p m ρ θ k Q → JacobianMultipleInThickening p m ρ θ' k' Q
 
 def IdentitySegmentEqualsShift : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K S ι : Type) [Field K] [CommRing S] [Algebra K S]
-  [Fintype ι] [DecidableEq ι] (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι), segmentPoint p m x 1 Q = shift p m x Q
+  [Fintype ι] [DecidableEq ι] (x : CoordinateFamily p ι S) (Q : UniformCoordPolynomial K (m + 1) ι), segmentPoint p m x 1 Q = shift p m x Q
 
 def SegmentBlockMatrixTransfer : Prop := PeriodRepresentation.weightedSpanLawsStatement → LinearSubstitutionCoeffFormula → ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c d : ℕ) (K S ι κ η : Type) [Field K] [CharP K p]
-  [CommRing S] [Algebra K S] [Fintype κ] [DecidableEq κ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S)
+  [CommRing S] [Algebra K S] [Fintype κ] [DecidableEq κ] (Q : UniformCoordPolynomial K (m + 1) ι) (x : CoordinateFamily p ι S)
   (ν : Matrix ι κ (WittVector p S)) (a : Matrix κ κ (WittVector p S)) (A : Finset κ) (w : η → WittVector p S)
   (𝔅 : Submodule K S), 2 * m + 2 ≤ Γ → (∀ i k, WittWeightBound p K (m + 1) w c (a i k)) →
   (∀ i k, i ∉ A → k ∈ A → a i k = 0) →

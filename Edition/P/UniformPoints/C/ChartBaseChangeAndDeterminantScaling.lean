@@ -11,7 +11,7 @@ namespace UniformPoints2.BoxSectionComparison.C
 open IntermediateField Set Submodule UniformBounds2 DerivationHeights.Frame2.J
 variable {k K M Ω L σ : Type} [Field k] [Field K] [Field M] [Field Ω] [Field L] [Algebra k K]
 theorem height_conductor_iff_of_det_scale [Fintype σ] [DecidableEq σ] {D E : σ → Derivation k K K} {c g : K} {O : ValuationSubring K} {m : ℕ} {γ : O.ValueGroup} (c0 : c ≠ 0) (h : ∀ u, map_log_jacobian_det D u = c * map_log_jacobian_det E u) :
-    FieldInequalityAt D O m (g * c ^ m) γ ↔ FieldInequalityAt E O m g γ := exists_congr fun u => and_congr_right fun _ => by
+    HasLogJacobianValuationBound D O m (g * c ^ m) γ ↔ HasLogJacobianValuationBound E O m g γ := exists_congr fun u => and_congr_right fun _ => by
   rw [h, map_mul, map_mul, map_pow, mul_pow, mul_left_comm, mul_comm, mul_le_mul_iff_right₀ (pow_pos (O.valuation.pos_iff.2 c0) m)]
 theorem den {U : ℕ → Submodule k K} (o : 1 ∈ U 0) (m : ∀ c c', U c * U c' ≤ U (c + c')) {w : ℕ} (g : adjoin k {a | ∃ g ∈ (U w : Set K), ∃ g' ∈ (U w : Set K), a = g / g'} = ⊤) {ι : Type} (x : ι → K)
     (s : Finset ι) : ∃ w q, q ≠ 0 ∧ q ∈ U w ∧ ∀ i ∈ s, q * x i ∈ U w := by
@@ -134,8 +134,8 @@ theorem transfer_scaled_valuation_bound (left_supplement_of_base : AnalyticFrame
     {Y : σ → K} {E : σ → Derivation k K K} (hHomogeneousY : hFLe3 Y E) {z : τ → F} (hTransBasis15 : IsTranscendenceBasis k z) {v : κ → K} {derivs6 : κ → Derivation F K K} (hHomogeneousV : hFLe3 v derivs6) {j : K →ₐ[k] L} (fr : GridBoundary Ω j)
     {t : β → Ω} (tt : IsTranscendenceBasis Q t) {ξ : τ → L} (hξ : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, ξ i = c • j (algebraMap F K (z i)) + algebraMap Ω L c')
     {derivsL : β ⊕ τ ⊕ κ → Derivation Q L L} (hHomogeneous22 : hFLe3 (Sum.elim (algebraMap Ω L ∘ t) (Sum.elim ξ (j ∘ v))) derivsL) : ∃ (c : K) (E' : σ → Derivation Ω L L), c ≠ 0 ∧ hFLe3 (j ∘ Y) E' ∧
-      (∀ O, RelativeDerivation F O → ∀ m g, FieldInequalityAt E O m g 1 → FieldInequalityAt derivs6 O m (g * c ^ m) 1) ∧ ∀ (U : ValuationSubring L) (y : K) (r : Ω), r ≠ 0 → RelativeDerivation Ω U → (∀ g, FieldInequalityAt E' U 1 g 1 → U.valuation g ≤ U.valuation (j y ^ 2)⁻¹) →
-        ∀ g, FieldInequalityAt derivsL U 1 g 1 → U.valuation g ≤ U.valuation ((algebraMap Ω L r)⁻¹ * j ((y ^ 2)⁻¹ * c)) := by
+      (∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound E O m g 1 → HasLogJacobianValuationBound derivs6 O m (g * c ^ m) 1) ∧ ∀ (U : ValuationSubring L) (y : K) (r : Ω), r ≠ 0 → RelativeDerivation Ω U → (∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (j y ^ 2)⁻¹) →
+        ∀ g, HasLogJacobianValuationBound derivsL U 1 g 1 → U.valuation g ≤ U.valuation ((algebraMap Ω L r)⁻¹ * j ((y ^ 2)⁻¹ * c)) := by
   have := charZero_of_algebra k Ω
   have fL := FinitelyGeneratedExtension.top Ω hHomogeneous22.fg
   have hSumBasis := isTranscendenceBasis_sum_elim hTransBasis15 hHomogeneousV.tb

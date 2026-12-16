@@ -15,7 +15,7 @@ open Coordinates4 (Qbar)
 section cmFieldPropertiesProof
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ]
 def AdaptedHeightBound (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ) (m : ℕ) (w : ∀ O : ValuationSubring K, O.ValueGroup) (g : K) : Prop :=
-  ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt D O m (g * π ^ (m - m ⌈/⌉ μ O)) (w O)
+  ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - m ⌈/⌉ μ O)) (w O)
 def UniformLevelControl (D : σ → Derivation k K K) (m : ℕ) (g : K) : Prop := AdaptedHeightBound D (fun _ => m) m (fun _ => 1) g
 def HasAdaptedMultipliers (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ) : Prop := ∀ n (x : Fin n → K), ∃ m > 0, ∃ g ≠ 0, ∀ a ∈ insert 1 (range x), AdaptedHeightBound D μ m (fun _ => 1) (g * a) ∧ UniformLevelControl D m (g * a)
 def FactoredFrameData (y : σ → K) (D : σ → K → K) {M n : ℕ} (x : Fin M → K) (m : ℕ) (s : Fin n → K) {b l : ℕ} (X : Fin b → K) (e : Fin b → Fin l → K) (h : Fin b → σ → K) (N : ℕ) : Prop :=

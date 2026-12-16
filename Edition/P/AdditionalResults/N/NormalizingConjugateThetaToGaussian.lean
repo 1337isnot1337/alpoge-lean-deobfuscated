@@ -67,7 +67,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
         have n : c' ≠ 0 := fun e => x0 _ (by rw [hc', e, zero_smul])
         exact ⟨c'⁻¹ * c, by rw [mul_smul, ← hc, hc', inv_smul_smul₀ n]⟩
       choose! c hc using this
-      exact ⟨c, ratio_const_of_sq_eq (differentiableOn_pi.1 (k'.2.1.mono Set.inter_subset_right))
+      exact ⟨c, differentiableOn_of_eq_smul (differentiableOn_pi.1 (k'.2.1.mono Set.inter_subset_right))
         (differentiableOn_pi.1 (k.2.1.mono Set.inter_subset_left))
         (fun z hz => hNonzero W q k z hz.1) hc, hc⟩
     · intro l hl W q k
@@ -177,7 +177,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
   have n1 : ∀ γ δ : Γ, ν (P γ.1.2, P δ.1.2) = c (γ + δ) * c (γ - δ) / (c γ ^ 2 * c δ ^ 2) :=
     fun γ δ => smul_left_injective ℂ (q0 _) ((hν _).symm.trans (law γ δ))
   have hDiffPi := differentiable_pi.1 hThetaSpec.diff
-  have hNuDiff : Differentiable ℂ ν := differentiableOn_univ.1 (ratio_const_of_sq_eq (p := p) (q := q)
+  have hNuDiff : Differentiable ℂ ν := differentiableOn_univ.1 (differentiableOn_of_eq_smul (p := p) (q := q)
     (fun i => (differentiable_eval2_2 _ (fun k => by
       rcases k with k | k
       exacts [(hDiffPi k).comp differentiable_fst, (hDiffPi k).comp differentiable_snd]) _).differentiableOn)

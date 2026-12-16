@@ -195,9 +195,9 @@ theorem paired_lie_bounds_of_inputs (l : auxiliaryForms) (b1 : hBOne) (blockSumE
   obtain ⟨_, c1, s1⟩ := hs 𝔟 (.inr (.inl rfl))
   obtain ⟨_, c2, s2⟩ := hs ambientLie (.inr (.inr rfl))
   have n0 : Le 98 R (R * R) := Le.mul (.pairSub le_rfl) (.pairSub le_rfl)
-  have hDimLe : g + r + (g + r) ≤ E 10 R := GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hR (Le.add (.pairSub hFiniteType.2) (.pairSub hFiniteType.2)))
+  have hDimLe : g + r + (g + r) ≤ E 10 R := GrowthBounds.up (GrowthBounds.le_E_one_of_Le hR (Le.add (.pairSub hFiniteType.2) (.pairSub hFiniteType.2)))
   obtain ⟨μ, hμ, ρ, 𝒢, p1, p2, hGSpec⟩ := htSpec (g + g) M lv.approximable_level_step_sub_inv (r + r) (E 10 R) ⟨GrowthBounds.le_E_of_le 10 hFiniteType.1, by omega⟩ 𝔥 _ a₂
-    (MixedShimura2.BlockLieProducts.paired_lie_size_le l hγ ha.2.1 sl.le.1 sl.le.2.2.1 hHSub (GrowthBounds.le_E 10 R) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hR (n0.add n0)))
+    (MixedShimura2.BlockLieProducts.paired_lie_size_le l hγ ha.2.1 sl.le.1 sl.le.2.2.1 hHSub (GrowthBounds.le_E 10 R) (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hR (n0.add n0)))
       (MixedShimura2.BlockLieProducts.mem_span_bounded_conjugates c1 s1) (MixedShimura2.BlockLieProducts.mem_span_bounded_conjugates c2 s2))
   clear n0
   rw [GrowthBounds.E_comp] at hμ p1 p2

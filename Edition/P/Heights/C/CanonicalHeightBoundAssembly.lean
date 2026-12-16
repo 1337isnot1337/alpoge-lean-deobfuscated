@@ -40,12 +40,12 @@ theorem polynomial_input : ImportedInputs where
   neronSpec := ArithmeticCore.AbelianHeights2.Neron2.abelian_baseChange_exists
   dualSpec := dual_spec_holds
   semistableInput := ArithmeticCore.Effective.SemistableCounting.semistable_counting_estimates
-  hThird4 := TorsionPoints2.common_input
-  sharedConsequence := TorsionPoints2.shared_consequence
-  hJoint7 := TorsionPoints2.joint_input
-  relationConsequence := TorsionPoints2.relation_consequence
-  base_input3 := TorsionPoints2.shared_condition
-  commonSharedConsequence := TorsionPoints2.common_shared_consequence
+  hThird4 := TorsionPoints2.integral_adjoints_and_trace_nondegeneracy
+  sharedConsequence := TorsionPoints2.kernel_bound_transfer
+  hJoint7 := TorsionPoints2.reduced_form_generator_bound
+  relationConsequence := TorsionPoints2.minimal_subspace_span_bound
+  base_input3 := TorsionPoints2.numerical_bounds
+  commonSharedConsequence := TorsionPoints2.siegel_projection
   rescaledSupportFiber := level2
   heightCondition := CanonicalHeights2.P.height_condition_of_normalization DynamicalHeightDescent.cellsFromWires height_eq_log_height_div_degree number_field_height_properties hermitian_form_of_positive_quadratic nat_mod_reduction_input height_le_canonical_add_const
 

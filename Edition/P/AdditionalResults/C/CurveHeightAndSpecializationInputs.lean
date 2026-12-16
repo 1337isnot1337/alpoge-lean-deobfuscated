@@ -93,7 +93,7 @@ def ValuationCompactnessAndBounds : Prop := ForAllFieldExtensions fun Ω R _ _ _
   ∀ (ι : Type) [Fintype ι] (y : ι → R) (f : R), (∀ O, Over Ω O → O.valuation f ≤ maxValuation2 O y) →
     ∃ T : Finset Ω, ∀ O : ValuationSubring R, O.valuation f ≤ UniformBounds2.ht (fun c : T => algebraMap Ω R c) O * maxValuation2 O y
 def UnitBoundAtIntegralParameters : Prop := UniformOverIndependentParameters fun Ω R _ _ _ _ _ D => ∀ m > 0, ∀ (ι : Type) [Fintype ι] (s : ι → R) c g, TaggedIndex D m (fun O => UniformBounds2.ht s O ^ c) g →
-  ∀ O, Over Ω O → (∀ i, s i ∈ O) → FieldInequalityAt D O m g 1
+  ∀ O, Over Ω O → (∀ i, s i ∈ O) → HasLogJacobianValuationBound D O m g 1
 def ForAllLogFormData (q : ∀ (Ω R ι α : Type) [Field Ω] [Field R] [Algebra Ω R] [Fintype ι] [Fintype α] (n : ℕ), (Fin n → R) → (Fin n → Derivation Ω R R) → Set ι → (ι → R) → ι →
     ℕ → (α → R) → Prop) : Prop := UniformOverIndependentParameters fun Ω R _ _ _ n z D => ∀ (ι α : Type) [Fintype ι] [Fintype α] J x j₀, j₀ ∈ J → x j₀ ≠ 0 → ∀ m > 0, ∀ a ≠ 0, q Ω R ι α n z D J x j₀ m a
 def LocalLogJacobianWitness : Prop := ForAllLogFormData fun Ω R _ _ _ _ _ _ _ n _ D J x j₀ m a => ∀ f, Log2 D J x m a f → ∀ A > 0, ∀ O, Over Ω O → ∃ u : Fin n → R, logJacobianDet2 D u ≠ 0 ∧

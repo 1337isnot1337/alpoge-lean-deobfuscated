@@ -57,8 +57,8 @@ theorem isRootFamily_two_mul {l : ℕ} (relativeMass : 0 < l) : HasExactLevel l 
   rw [intToComplex, ex, ex, ← exp_int_mul]
   congr 1; push_cast; field_simp; ring
 theorem scaled_eq_of_four_mul_eq {M l : ℕ} (M0 : 0 < M) (relativeMass : 0 < l) (c₀ c : LayeredIndex g M) (τ : CoordinateFamily g) {e : AuxVar2 g}
-    (h : ∀ i, 4 * ((c i : ℕ) : ℤ) = M * e i) : modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = ratio_const_of_sq_eq M c₀ τ c := by
-  rw [modular_uniform_below_budget, ratio_const_of_sq_eq, shifted_eq_eval_div, theta_slot_eq_eval_div M τ c]
+    (h : ∀ i, 4 * ((c i : ℕ) : ℤ) = M * e i) : modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = valueRatio M c₀ τ c := by
+  rw [modular_uniform_below_budget, valueRatio, shifted_eq_eval_div, theta_slot_eq_eval_div M τ c]
   congr 2
   funext i
   have : (4 : ℚ) * ((c i : ℕ) : ℤ) = M * e i := by exact_mod_cast h i
@@ -67,7 +67,7 @@ theorem scaled_eq_of_four_mul_eq {M l : ℕ} (M0 : 0 < M) (relativeMass : 0 < l)
   linear_combination -l * this
 theorem theta_level_scaled_eq_root_mul {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
     (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (e : AuxVar2 g) :
-    ∃ n c, modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = intToComplex (2 * l) n * ratio_const_of_sq_eq M c₀ τ c := by
+    ∃ n c, modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = intToComplex (2 * l) n * valueRatio M c₀ τ c := by
   obtain ⟨q, rfl⟩ := d
   have lt : ∀ i, (e i % 4).toNat * q < 4 * q := fun i => Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
   have := S.remaining_condition ((l : ℤ) • fun i => e i % 4) fun i => e i / 4
@@ -77,8 +77,8 @@ theorem theta_level_scaled_eq_root_mul {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (r
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   linear_combination -(l : ℤ) * Int.emod_add_mul_ediv (e i) 4
 theorem theta_values_integral_at_valuation {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
-    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (O : ValuationSubring ℂ) (h : ∀ c, ratio_const_of_sq_eq M c₀ τ c ∈ O)
-    {T : Finset (LayeredIndex g M)} (q : IsCharacteristicCover T) {χ : ℂ} (hχ : χ ∈ O) (e : χ * ∏ c ∈ T, ratio_const_of_sq_eq M c₀ τ c = 1) :
+    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (O : ValuationSubring ℂ) (h : ∀ c, valueRatio M c₀ τ c ∈ O)
+    {T : Finset (LayeredIndex g M)} (q : IsCharacteristicCover T) {χ : ℂ} (hχ : χ ∈ O) (e : χ * ∏ c ∈ T, valueRatio M c₀ τ c = 1) :
     Good O.valuation l (modular_uniform_below_budget l c₀ τ) := fun a => by
   classical
   constructor
@@ -97,7 +97,7 @@ theorem theta_values_integral_at_valuation {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M
     exact le_antisymm ((O.valuation_le_one_iff _).2 (h c)) (this.ge.trans (mul_le_of_le_one_right'
       ((O.valuation_le_one_iff _).2 (mul_mem hχ (prod_mem fun c _ => h c)))))
 theorem algebraic_theta_values {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
-    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (h : ∀ c, IsAlgebraic ℚ (ratio_const_of_sq_eq M c₀ τ c)) (a : AuxVar2 g) :
+    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (h : ∀ c, IsAlgebraic ℚ (valueRatio M c₀ τ c)) (a : AuxVar2 g) :
     IsAlgebraic ℚ (modular_uniform_below_budget l c₀ τ a) := by
   have one_le_I_two : IsIntegral (integralClosure ℚ ℂ) (2 ^ g * modular_uniform_below_budget l c₀ τ a) :=
     isIntegral_two_pow_mul S (by omega) (integralClosure ℚ ℂ).toSubring (fun m => by

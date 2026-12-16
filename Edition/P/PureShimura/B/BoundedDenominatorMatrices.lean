@@ -72,7 +72,7 @@ theorem degree_blockSum_ge {x a b : Vec2 n ℂ} (d : a ≠ 0) (h1 : monoElt L a 
     rwa [z, monoElt, ad_zero, zero_mulVec, ← two_smul ℂ, eq_comm, smul_eq_zero_iff_right two_ne_zero] at h2), h1,
     h2.trans (two_nsmul a).symm, h3.trans (congrArg _ (two_nsmul b).symm)⟩
   have k : ∀ (z : ℂ) v, v ≠ 0 → ad L ℂ x *ᵥ v = z • v → ∃ j ≤ (2 * n) ^ 2, z ^ 2 = (j : ℕ) := fun z v v0 u => by
-    obtain ⟨k, rfl⟩ := (M.cross_layer_cons_zero (V := M.G L) t v0 u).1
+    obtain ⟨k, rfl⟩ := (M.integral_weight_and_shifted_vector_of_isSl2Triple (V := M.G L) t v0 u).1
     have := lt_add t v0 u
     have := lt_add t.symm (k := -k) v0 ((neg_lie _ _).trans ((congrArg _ u).trans (by
       rw [Int.cast_neg]; exact (neg_smul (k : ℂ) v).symm)))

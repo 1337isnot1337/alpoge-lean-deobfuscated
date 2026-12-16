@@ -16,7 +16,7 @@ theorem frame_reindex {z : σ → K} {D : σ → Derivation k K K} (h : hFLe3 z 
   ⟨h.fg, (isTranscendenceBasis_equiv e).2 h.tb, fun a b => by simp [h.dual]⟩
 
 theorem height_bound_reindex {D : σ → Derivation k K K} (e : σ' ≃ σ) {O : ValuationSubring K} {m : ℕ} {g : K} {γ : O.ValueGroup}
-    (h : FieldInequalityAt (D ∘ e) O m g γ) : FieldInequalityAt D O m g γ := by
+    (h : HasLogJacobianValuationBound (D ∘ e) O m g γ) : HasLogJacobianValuationBound D O m g γ := by
   obtain ⟨u, hu, le⟩ := h
   refine ⟨u ∘ e.symm, fun i => hu _, ?_⟩
   have : map_log_jacobian_det D (u ∘ e.symm) = map_log_jacobian_det (D ∘ e) u := by

@@ -28,7 +28,7 @@ theorem exists_uniform_period_point_expansion (e : FieldArithmeticInputs) (hWeig
       (∀ i, (fun p => (u p).1 i) ∈ S) ∧ ∀ p, ∃ (φ f : (C p).ring) (a : Fin g → (C p).ring) (D : ℂ[X]),
         IsPlaneModel2 φ f (u p) ∧ (∀ i, RepresentsDifferential φ (a i) D (gapDifferential (C p) i)) ∧ (∃ T, E.eval₂ (pointEvalRingHom S p) T ≠ 0) ∧
         ∀ T, E.eval₂ (pointEvalRingHom S p) T ≠ 0 → ((u p).F T).Separable ∧ ∀ i, (Q i).eval₂ (pointEvalRingHom S p) T ≠ 0 ∧
-          ∀ w ∈ periodPoints2 φ T, (∑ j, (N i j).eval₂ (pointEvalRingHom S p) T * w f ^ (j : ℕ)) / (Q i).eval₂ (pointEvalRingHom S p) T =
+          ∀ w ∈ algHomFiber φ T, (∑ j, (N i j).eval₂ (pointEvalRingHom S p) T * w f ^ (j : ℕ)) / (Q i).eval₂ (pointEvalRingHom S p) T =
             w (a i) / D.eval T := by
   rcases isEmpty_or_nonempty P with hP | hP
   · have hS : ∀ F : P → ℂ, F ∈ S := fun F => Subsingleton.elim 0 F ▸ S.zero_mem

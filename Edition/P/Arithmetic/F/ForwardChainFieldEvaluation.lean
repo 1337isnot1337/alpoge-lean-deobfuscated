@@ -17,9 +17,9 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 
 private theorem graph_family_inl_eq_localized : D.trivialAbelianVariety ∘ Sum.inl = D.localizedUniversal := rfl
 
-private theorem localized_eval_eq_algebra_map (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) :
+private theorem localized_eval_eq_algebra_map (F : UniformCoordPolynomial (PrimeFieldClosure p) D.n α) :
     ev (PrimeFieldClosure p) (fun _ : α => D.n) D.localizedUniversal F = algebraMap _ D.Field F := by
-  have h : ev (PrimeFieldClosure p) (fun _ : α => D.n) D.localizedUniversal = IsScalarTower.toAlgHom (PrimeFieldClosure p) (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field := by
+  have h : ev (PrimeFieldClosure p) (fun _ : α => D.n) D.localizedUniversal = IsScalarTower.toAlgHom (PrimeFieldClosure p) (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field := by
     refine MvPolynomial.algHom_ext fun v => ?_
     rw [ev_X, IsScalarTower.coe_toAlgHom', localizedUniversal, WittVector.map_coeff]
     simp [wittVariables, v.2]
@@ -28,7 +28,7 @@ private theorem localized_eval_eq_algebra_map (F : JetCoeffIndex (PrimeFieldClos
 
 private theorem localized_witt_eval_eq_map (P : MvPolynomial α (ResidueClosureWittVectors p)) :
     evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal P =
-      WittVector.map (algebraMap (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field) (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) P) := by
+      WittVector.map (algebraMap (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field) (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p _ (PrimeFieldClosure p)) P) := by
   rw [evalWittPolynomial, evalWittPolynomial, coe_eval₂Hom, coe_eval₂Hom, eval₂_comp_left]
   congr 1
 
@@ -54,7 +54,7 @@ theorem den_mul_graph_coord_eq_num (l : β) :
   rw [graph_family_inl_eq_localized, show D.trivialAbelianVariety (.inr l) = D.inverseDenominator * evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.num l) from rfl,
     ← mul_assoc, den_mul_inverse_den_eq_one, one_mul]
 
-theorem gen_succ_pull (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) : D.graphEval2 (pull p (PrimeFieldClosure p) D.n .inl F) = algebraMap _ D.Field F := by
+theorem gen_succ_pull (F : UniformCoordPolynomial (PrimeFieldClosure p) D.n α) : D.graphEval2 (pull p (PrimeFieldClosure p) D.n .inl F) = algebraMap _ D.Field F := by
   rw [graphEval2, (D.split_gadget_property_all_levels Sum.inl Sum.inl_injective).2.2.1, graph_family_inl_eq_localized, localized_eval_eq_algebra_map]
 
 theorem graph_base_eval_injective : Function.Injective (ev (PrimeFieldClosure p) (fun _ : α => D.n) (D.trivialAbelianVariety ∘ .inl)) := by

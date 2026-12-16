@@ -42,7 +42,7 @@ theorem relationSpace_mono3 {n : ℕ} {κ : Type} (r : CoordinateFamily p κ (Co
 
 variable [CharP K p]
 
-theorem squareThickening_mono_degree {n : ℕ} {κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (t : ℝ) {b b' : ℕ} (h : b ≤ b') :
+theorem squareThickening_mono_degree {n : ℕ} {κ : Type} (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) (t : ℝ) {b b' : ℕ} (h : b ≤ b') :
     squareThickening p K n t b r ≤ squareThickening p K n t b' r :=
   Submodule.map_mono (inf_le_inf_left _ (weight_at_most_mono30 (by exact_mod_cast h)))
 
@@ -55,13 +55,13 @@ theorem exists_base_denominator {α β : Type} (n : ℕ) (den : MvPolynomial α 
     ∃ h : MvPolynomial α K, h.totalDegree ≤ den.totalDegree ∧
       denominatorFrobeniusPower p K n (β := β) den = wittFrobeniusSubstitution p _ K (rename Sum.inl h) := by
   haveI : ExpChar K p := ExpChar.prime (Fact.out : p.Prime)
-  haveI : CharP (JetCoeffIndex K n (α ⊕ β)) p := charP_of_injective_algebraMap (MvPolynomial.C_injective _ K) p
-  haveI : ExpChar (JetCoeffIndex K n (α ⊕ β)) p := ExpChar.prime (Fact.out : p.Prime)
+  haveI : CharP (UniformCoordPolynomial K n (α ⊕ β)) p := charP_of_injective_algebraMap (MvPolynomial.C_injective _ K) p
+  haveI : ExpChar (UniformCoordPolynomial K n (α ⊕ β)) p := ExpChar.prime (Fact.out : p.Prime)
   let f : WittVector p K →+* K := (iterateFrobenius K p (n - 1)).comp WittVector.constantCoeff
   refine ⟨map f den, ?_, ?_⟩
   · simp only [totalDegree]
     exact Finset.sup_mono (support_map_subset f den)
-  · have key : (iterateFrobenius (JetCoeffIndex K n (α ⊕ β)) p (n - 1)).comp ((WittVector.constantCoeff (p := p)).comp
+  · have key : (iterateFrobenius (UniformCoordPolynomial K n (α ⊕ β)) p (n - 1)).comp ((WittVector.constantCoeff (p := p)).comp
         (evalWittPolynomial p K fun a => wittVariables p (fun _ : α ⊕ β => n) K (.inl a))) =
         (wittFrobeniusSubstitution p (fun _ : α ⊕ β => n) K).toRingHom.comp ((rename Sum.inl).toRingHom.comp (map f)) := by
       refine MvPolynomial.ringHom_ext (fun c => ?_) (fun a => ?_)
@@ -74,7 +74,7 @@ theorem exists_base_denominator {α β : Type} (n : ℕ) (den : MvPolynomial α 
       AlgHom.coe_toRingHom] at this
     exact this
 
-theorem pull_comp_inl {n : ℕ} {σ α β : Type} (e : σ → α) (Q : JetCoeffIndex K n σ) :
+theorem pull_comp_inl {n : ℕ} {σ α β : Type} (e : σ → α) (Q : UniformCoordPolynomial K n σ) :
     pull p K n (fun s => (Sum.inl (e s) : α ⊕ β)) Q = pull p K n Sum.inl (pull p K n e Q) := by
   rw [pull_eq_rename, pull_eq_rename, pull_eq_rename, rename_rename]
   rfl

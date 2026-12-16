@@ -223,7 +223,7 @@ theorem exists_uniform_height_conductor_bound (left_supplement_of_base : Analyti
       (∀ p, (O p).valuation (SmoothHypersurfaces2.one2 x (t p)) = ht x (O p)) ∧ (∀ f ≠ 0, ∃ γ ∈ Γ, ∀ p, γ p = ord p f) ∧
       (∀ p, H p = -ord p (SmoothHypersurfaces2.one2 x (t p))) ∧ (∀ p, K p = -ord p (map_log_jacobian_det D (u p)) + (1 - 1 / ν p)) ∧ 0 ≤ H ∧
       (∀ p, ∃ γ ∈ Γ, ∃ c : ℕ, Finsupp.single p 1 ≤ γ + c • H) ∧ ∀ N : ℕ, ∀ γ ∈ Γ, H ≤ γ + N • K → ∃ g ≠ 0, ∀ j p π, Uniform2 (O p) π →
-        FieldInequalityAt D (O p) N (g * SmoothHypersurfaces2.one2 x j * π ^ (N - N ⌈/⌉ ν p)) 1 := by
+        HasLogJacobianValuationBound D (O p) N (g * SmoothHypersurfaces2.one2 x j * π ^ (N - N ⌈/⌉ ν p)) 1 := by
   classical
   have hLocalSpec := fun p => dvr_of_transcendence_center k E a.fg _ (O p) (u p) (i p) (hd p).1
   choose ord ho using fun p => exists_order_of_dvr (hLocalSpec p).1.1 (hd p).2

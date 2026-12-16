@@ -29,7 +29,7 @@ import P.Arithmetic.P.PowerSumConeClassification
 
 namespace ArithmeticCore.PlaneOctic2
 
-theorem core_birational_derived : IsRightInvertible ∧ Birational2 ∧ OcticIrreducibleAndPermutesDistinct :=
+theorem core_birational_derived : PlaneOcticParametrization ∧ SubfieldDescentOffFiniteLocus ∧ OcticIrreducibleAndPermutesDistinct :=
   ⟨core_property_holds, birational_witness, plane_octic_irreducible core_property_holds hyperelliptic_function_field_exists⟩
 
 theorem pivot_condition_holds : FullTupleHeightBound := pivot_of_dichotomy pairing_radical_bound trivial_from_quadric

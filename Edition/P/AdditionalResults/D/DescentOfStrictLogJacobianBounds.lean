@@ -17,7 +17,7 @@ variable {k K L : Type} [Field k] [CharZero k] [Field K] [Field L] [Algebra k K]
 
 theorem strict_log_jacobian_bound_extension (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
     (f : UniformBounds2.hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (m0 : 0 < m) (hStepAux5 : g ≠ 0)
-    {ι : Type} [Fintype ι] {τ : ι → K} (G : ∀ O, RelativeDerivation k O → ∃ i, FieldInequalityAt D O m g (O.valuation (τ i))) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
+    {ι : Type} [Fintype ι] {τ : ι → K} (G : ∀ O, RelativeDerivation k O → ∃ i, HasLogJacobianValuationBound D O m g (O.valuation (τ i))) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
     (p : U.valuation (u 0) < 1) (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) :
     U.valuation (algebraMap K L g) < U.valuation (hLabel D' u) ^ m * maxValuation2 U (algebraMap K L ∘ τ) := by
   obtain ⟨R, hFinDim, huMem⟩ : ∃ R : IntermediateField K L, FiniteDimensional K R ∧ ∀ i, u i ∈ R :=
@@ -53,7 +53,7 @@ theorem strict_log_jacobian_bound_extension (left_supplement_of_base : AnalyticF
       ((mul_comm _ _).trans_le (mul_le_mul' le_rfl (UniformBounds2.valuation_le_maxValuation U (algebraMap K L ∘ τ) i))))
 
 theorem unit_bound_of_coarsening_bounds (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {z : Fin n → K} {D : Fin n → Derivation k K K} (f : UniformBounds2.hFLe3 z D) (m0 : 0 < m) (O : ValuationSubring K) (o : Over k O)
-    (G : ∀ V, O ≤ V → RelativeDerivation k V → FieldInequalityAt D V m g 1) (st : g ≠ 0 → ∀ V, O ≤ V → V ≠ ⊤ → ∃ h, V.valuation g < V.valuation (hLabel D h ^ m)) : FieldInequalityAt D O m g 1 := by
+    (G : ∀ V, O ≤ V → RelativeDerivation k V → HasLogJacobianValuationBound D V m g 1) (st : g ≠ 0 → ∀ V, O ≤ V → V ≠ ⊤ → ∃ h, V.valuation g < V.valuation (hLabel D h ^ m)) : HasLogJacobianValuationBound D O m g 1 := by
   by_cases hStepAux5 : g = 0
   · exact ⟨0, fun _ => zero_mem O, by simp [hStepAux5]⟩
   by_cases ne : O = ⊤

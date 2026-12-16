@@ -109,7 +109,7 @@ theorem base_le_pow_of_two_le {B : ℝ} {R : ℕ} (hR : GrowthBounds.ContainsSpe
   have a := le_self_pow₀ (one_le_two.trans h) (lt_of_lt_of_le (by norm_num) hR).ne'
   ⟨a, h.trans a, le_trans (by exact_mod_cast Nat.lt_two_pow_self.le) (pow_le_pow_left₀ zero_le_two h R)⟩
 theorem mul_le_tower_of_le_65536 {R c : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (h : c ≤ 65536) : R * c ≤ GrowthBounds.E 1 R :=
-  GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub le_rfl) (GrowthBounds.Le.of_nat2 h))
+  GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub le_rfl) (GrowthBounds.Le.of_nat2 h))
 
 theorem polynomial_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) : EffectiveLiftStatement := by
   intro g r R₀ hF₀

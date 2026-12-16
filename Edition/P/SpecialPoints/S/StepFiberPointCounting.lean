@@ -183,7 +183,7 @@ theorem step_fiber_bound_holds (l1 : coefficientNorm2) (routing_lower_bound : Gr
   rw [Finset.card_product, Finset.card_product, Fintype.card_piFinset, Fintype.card_piFinset, Finset.prod_const, Finset.prod_const,
     Finset.card_univ, Finset.card_univ, Finset.card_univ, Fintype.card_fun, Fintype.card_prod, Fintype.card_prod,
     show (Finset.Icc (-(b * b ^ 2 : ℕ) : ℤ) (b * b ^ 2 : ℕ)).card = b * b ^ 2 + b * b ^ 2 + 1 by rw [Int.card_Icc]; omega]
-  refine GrowthBounds.up (GrowthBounds.cross_layer_cons_zero (G.hundred_le_lam.mono h0) (Le.mono (j := 25 + 4 + 1) (Le.mul slotLabels
+  refine GrowthBounds.up (GrowthBounds.le_E_one_of_Le (G.hundred_le_lam.mono h0) (Le.mono (j := 25 + 4 + 1) (Le.mul slotLabels
     (Le.mono (j := 8) (Le.mul (((c2.add c2).add Le.discriminant_estimates_le_bound).pow ((c1.mul c1).mul (c1.mul c1)).mono) (Le.mul ((a c0).pow (a c0))
       (Le.pow (j := 4) ?_ (a c0))))))))
   exact (Le.mul Le.discriminant_estimates_le_bound (Le.pow (j := 1) (a (G.le.1.trans h0)) Le.discriminant_estimates_le_bound)).of_le2

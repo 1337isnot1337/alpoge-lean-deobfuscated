@@ -21,7 +21,7 @@ def specialize {γ α R : Type} [CommRing R] (c : γ → R) (f : MvPolynomial (�
 
 def IsLiftData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ : Type} (den : MvPolynomial α (WittVector p K))
     (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ : ℝ) (a a' κ E k : ℕ) : Prop :=
-  ∃ 𝒳 : Submodule K (JetCoeffIndex K n (α ⊕ β)), 𝒳 ≤ weightAtMost p _ K 1 k ∧ 𝒳 ≤ weightAtMost p _ K τ γ ∧
+  ∃ 𝒳 : Submodule K (UniformCoordPolynomial K n (α ⊕ β)), 𝒳 ≤ weightAtMost p _ K 1 k ∧ 𝒳 ≤ weightAtMost p _ K τ γ ∧
     (∀ Q ∈ 𝒳, ∃ B ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 k, denominatorFrobeniusPower p K n den ^ E * (Q - leftVariableFrobeniusPower p K n u ^ a * B) ∈
       relationSpace p K n k (rel p K n den num) * weightAtMost p _ K 1 k) ∧
     ∃ h : MvPolynomial σ K, h ≠ 0 ∧ h.IsHomogeneous κ ∧
@@ -30,7 +30,7 @@ def IsLiftData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ
 
 def WeightedCopyFamily (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ : Type} (den : MvPolynomial α (WittVector p K))
     (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ : ℝ) (κ k : ℕ) : Prop :=
-  ∃ (m : ℕ) (P R : Fin m → JetCoeffIndex K n (α ⊕ β)) (A : Fin m → JetCoeffIndex K n α) (h : MvPolynomial σ K),
+  ∃ (m : ℕ) (P R : Fin m → UniformCoordPolynomial K n (α ⊕ β)) (A : Fin m → UniformCoordPolynomial K n α) (h : MvPolynomial σ K),
     (∀ i, P i ∈ weightAtMost p _ K τ γ ∧ P i ∈ weightAtMost p _ K 1 k ∧ R i ∈ weightAtMost p _ K 1 k ∧ A i ∈ weightAtMost p _ K 1 k ∧
       VanishesOnGraph p K n den num (P i - leftVariableFrobeniusPower p K n u * R i)) ∧ h ≠ 0 ∧ h.IsHomogeneous κ ∧
     VanishesOnGraph p K n den num (denominatorFrobeniusPower p K n den * wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) -
@@ -88,10 +88,10 @@ def coordinateTransferBound : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintype ι] 
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (fun q => σ q.2 (z q.1)) G = 0
 
 def IsGrowthBound : Prop := ∀ (d a c : ℕ) (G : Fin d → ℕ), ∃ k : ℕ, ∀ (p : ℕ) [Fact p.Prime] (K ι : Type) [Field K] (n : ℕ)
-  (I : Submodule K (JetCoeffIndex K n ι)) (g : JetCoeffIndex K n ι) (h ℓ t w v : Fin d → JetCoeffIndex K n ι), g ∈ weightAtMost p _ K 1 c →
+  (I : Submodule K (UniformCoordPolynomial K n ι)) (g : UniformCoordPolynomial K n ι) (h ℓ t w v : Fin d → UniformCoordPolynomial K n ι), g ∈ weightAtMost p _ K 1 c →
   (∀ i, h i ∈ weightAtMost p _ K 1 c ∧ ℓ i ∈ weightAtMost p _ K 1 c ∧ t i ∈ weightAtMost p _ K 1 c ∧ w i ∈ weightAtMost p _ K 1 c ∧ v i ∈ weightAtMost p _ K 1 c ∧
     ℓ i - (t i * h i + w i * v i) ∈ I) →
-  let F : ℕ → JetCoeffIndex K n ι := fun j => g * ∏ i : Fin d,
+  let F : ℕ → UniformCoordPolynomial K n ι := fun j => g * ∏ i : Fin d,
     if (i : ℕ) < j then ℓ i ^ (a + G i) * ∏ i' ∈ Finset.univ.erase i, w i' ^ G i else h i ^ a
   ∀ j : Fin d, F (j + 1) ∈ weightAtMost p _ K 1 k ∧
     F (j + 1) ∈ (Submodule.span K {(∏ i, w i) ^ G j} ⊔ I ⊔ Submodule.span K {F j}) * weightAtMost p _ K 1 k
@@ -208,7 +208,7 @@ def periodWeightedCopyConstruction : Prop := ∀ (γ σ ν ζ φ : Type) [Fintyp
   (𝒜 : PeriodRepresentation γ (σ ⊕ ν) ζ φ) (n k e : ℕ) den cof num, 0 < n → 𝒜.W.natDegree = 1 → QuotientRepresentation 𝒜 (n * k) e den cof num →
   ∃ k' : ℕ, ∀ (p : ℕ) [Fact p.Prime] (c' : Option γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
-    ∀ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ)
+    ∀ (m : ℕ) (Q A : Fin m → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ)
       (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 → h.totalDegree ≤ e → wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i →
     (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.CoordDual p n c f (Q i) (R i f)) →
     ∀ (τ : GridBoundary (σ ⊕ ν) φ ⊕ HasTranscendenceBound ζ φ → ℝ) (s s' : ℝ), 0 ≤ s → (∀ f, τ (.inl (GridBoundary.exists_shift_large_norm_denominator f true)) ≤ s ∧

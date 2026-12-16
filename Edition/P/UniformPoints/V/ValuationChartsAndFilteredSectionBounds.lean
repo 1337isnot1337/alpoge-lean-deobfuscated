@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.P
 open MvPolynomial IntermediateField Set Module
-open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases hFLe3 FieldInequalityAt AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht)
+open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases hFLe3 HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht)
 open UniformPoints2.W (Db IntegralOverPlaces HasAdaptedValuationBasis)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over)
@@ -29,7 +29,7 @@ def haMem (z : ι → K) (p : K) (Ξ : Set K) : Prop := ∀ O : ValuationSubring
 def HasOrderRatioCoordinates (O : ValuationSubring K) (h : σ → K) : Prop := ∃ (i : σ) (y : σ → K), IsValuationAdaptedBasis k O y i ∧ y i = h i ∧ ∀ j ≠ i, y j = h j ^ order2 O (h i) / h i ^ order2 O (h j)
 def PolynomialGrowthFiltration2 (n s : ℕ) (Λ : ℕ → Submodule k K) (x : ι → K) : Prop := (∀ i j, Λ i * Λ j ≤ Λ (i + j)) ∧ (∃ u ≠ 0, ∀ i, u * x i ∈ Λ 1) ∧ 1 ∈ Λ 0 ∧ ∀ j > 0, (Λ j).FG ∧ finrank k (Λ j) ≤ (s * j) ^ n
 variable {k} (D : σ → Derivation k K K) (μ : ValuationSubring K → ℕ)
-def ConductorBoundAfterTwist (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : Prop := ∀ π, Uniform2 O π → FieldInequalityAt D O m (g * π ^ (m - m ⌈/⌉ μ O)) γ
+def ConductorBoundAfterTwist (O : ValuationSubring K) (m : ℕ) (g : K) (γ : O.ValueGroup) : Prop := ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - m ⌈/⌉ μ O)) γ
 def filteredWindow (z : ι → K) (m c : ℕ) : Submodule k K := Submodule.span k {g | AdaptedHeightBound D μ m (fun O => ht z O ^ c) g}
 def hDivLe (c : ℕ) (z : ι → K) : Prop := ∀ m > 0, filteredWindow D μ z m c ≠ ⊥
 def HasDominatingPower (l : ℕ) (z : ι → K) : Prop := 0 < l ∧ ∃ u ≠ 0, AdaptedHeightBound D μ l (fun O => (ht z O)⁻¹) u

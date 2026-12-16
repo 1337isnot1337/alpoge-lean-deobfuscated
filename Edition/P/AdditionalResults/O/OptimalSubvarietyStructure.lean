@@ -175,13 +175,13 @@ theorem few_optimal_variant (h : FinitenessConditions (forms2 Γ) Γ) (hn : ∀ 
   refine ⟨⟨p W, Finset.mem_image_of_mem p ((Set.Finite.mem_toFinset _).2 o), e _ (hp W o) m⟩, ?_, T₀,
     ⟨⟨l₀.1.1, l₀.1.2 m⟩, fun T' t' => l₀.2 ⟨t'.1, (e τ m).trans (orbit_subset_of_closed h (h.2.1 T' t'.1).1 t'.2)⟩⟩, c⟩
   obtain ⟨c₀, h0⟩ := Function.ne_iff.1 (hn τ (sub2 hV.1 hτ.1))
-  obtain ⟨L, l1, hFinrank11, hContains6⟩ := image_finitely_generated_pow K.toSubfield Finset.univ (ratio_const_of_sq_eq M c₀ τ) (n := ⌊ω⌋₊) fun i => by
+  obtain ⟨L, l1, hFinrank11, hContains6⟩ := image_finitely_generated_pow K.toSubfield Finset.univ (valueRatio M c₀ τ) (n := ⌊ω⌋₊) fun i => by
     obtain ⟨k, P, k1_2, k2, hLower8, hPowEq19⟩ := hDimProp ![c₀, i]
     obtain ⟨L, a, b, c⟩ := ratio_finitely_generated K.toSubfield k2 hLower8 (x := bound_of_combined_polynomial_families M τ ∘ ![c₀, i]) h0 (hPowEq19 τ m)
     exact ⟨L, a, b.trans (Nat.le_floor k1_2), c⟩
   refine ⟨L, l1, by simpa [two_mul] using hFinrank11, fun c₁ c => ?_⟩
   have := div_mem (hContains6 ⟨c, Finset.mem_univ c, rfl⟩) (hContains6 ⟨c₁, Finset.mem_univ c₁, rfl⟩)
-  rwa [ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ h0] at this
+  rwa [valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this
 
 theorem exists_independent_coordinates (f : IsTrivialOn) (hl : GradingRep g M 𝒯) (hG : NormalizedThetaGaloisAtLevel g M) (hΓ : Over Γ M) (hV : Subvariety2 (forms2 Γ) V) :
     ∃ c : Fin (dim (forms2 Γ) V + 1) → LayeredIndex g M, ∀ (k : ℕ) (P : MvPolynomial (Fin (dim (forms2 Γ) V + 1)) ℂ), P.IsHomogeneous k →

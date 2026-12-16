@@ -22,7 +22,7 @@ variable {B : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : B} {b : Fin k → B
 
 theorem HasLocalBranchCharts.separable_and_fiber_sum_eq_branch_sum (hE : HasLocalBranchCharts u Δ β e σ r) (H : FiberBasisData φ f b u x) {t : ℂ} (ht : t ≠ 0)
     (hr : ‖t‖ < r) (g : (B →ₐ[ℂ] ℂ) → ℂ) : (u.F (β + t)).Separable ∧
-      ∑ᶠ w ∈ periodPoints2 φ (β + t), g w = ∑ i, ∑ᶠ s ∈ {s : ℂ | s ^ e i = t}, g (x (σ i s)) := by
+      ∑ᶠ w ∈ algHomFiber φ (β + t), g w = ∑ i, ∑ᶠ s ∈ {s : ℂ | s ^ e i = t}, g (x (σ i s)) := by
   have hd : ∀ i s, s ^ e i = t → s ∈ puncturedRootDisc (e i) r := fun i s hs =>
     ⟨fun h => ht (by rw [← hs, h, zero_pow (hE.index_pos i).ne']), by rwa [← norm_pow, hs]⟩
   have hm : ∀ i s, s ^ e i = t → σ i s ∈ u.saturated_of_lift_base {β + t} := fun i s hs =>
@@ -84,7 +84,7 @@ theorem root_multiplicity_eq_of_tendsto_div_pow {D : ℂ[X]} {β c : ℂ} {n : �
 
 theorem HasLocalBranchCharts.root_multiplicity_add_card_branches_eq (hE : HasLocalBranchCharts u Δ β e σ r) (H : RegularPlaneModel φ f b u Δ x)
     (hM : RegularFunctionFacts) (hD : Count2.RootSumDeterminantAsymptotic) {D : ℂ[X]} {c : ℂ} (hc : c ≠ 0)
-    (hg : ∀ T, (periodPoints2 φ T).ncard = k → traceGramDet φ b T = c * D.eval T) : D.rootMultiplicity β + Fintype.card ι = k := by
+    (hg : ∀ T, (algHomFiber φ T).ncard = k → traceGramDet φ b T = c * D.eval T) : D.rootMultiplicity β + Fintype.card ι = k := by
   obtain ⟨c', hc', hlim⟩ := hD ι (Fin k) e (fun _ => 0) (fun a i s => x (σ i s) (b a)) hE.index_pos
     ((Fintype.card_fin k).trans hE.sum.symm) (fun a i => by
       obtain ⟨G, hG, hF⟩ := hE.exists_analytic_extension_at_zero H i (b a)

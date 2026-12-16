@@ -20,7 +20,7 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   J : ℝ
   t : ℝ
   hA : d.DegreeEstimates c₀
-  special_linear : ContainsSpecialLinear2 n b C c₀ J t
+  special_linear : LargeParameterBounds n b C c₀ J t
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   hScheme2 : ScaleHypotheses d b C J t (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) ζ

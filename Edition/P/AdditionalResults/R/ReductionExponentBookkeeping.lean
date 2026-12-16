@@ -16,7 +16,7 @@ open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff reduce_
 open DerivationHeights.ModPReduction.hPos13 (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
 open Coordinates4 (Qbar)
 theorem splitting_map {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m m' : ℕ} {g : K}
-    {γ γ' : O.ValueGroup} (a : FieldInequalityAt D O m g γ) (e : m = m') (l : γ ≤ γ') : FieldInequalityAt D O m' g γ' := e ▸ a.mono l
+    {γ γ' : O.ValueGroup} (a : HasLogJacobianValuationBound D O m g γ) (e : m = m') (l : γ ≤ γ') : HasLogJacobianValuationBound D O m' g γ' := e ▸ a.mono l
 theorem mul_add_mul_lt_mul {c c' q m : ℕ} (a : c ≤ c' + 1) (b : (q + 1) * (m + 2) ≤ c') : c * (m + 1) + q * (m + 2) < c' * (m + 2) := by
   nlinarith [Nat.mul_le_mul_right (m + 1) a]
 section
@@ -85,7 +85,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     have aG := mul_le_boundedSubmodule (pow_le_boundedSubmodule hMLe (m + 1)) (pow_le_boundedSubmodule hBLe (Fintype.card τ * (m + 2)))
     have aH := mul_le_boundedSubmodule (mul_le_boundedSubmodule (pow_le_boundedSubmodule hMLe (1 + (N + i) * m)) hKLe) (pow_le_boundedSubmodule hBLe (Fintype.card τ * (m + 2) * (N + i)))
     have nm := mul_add_mul_lt_mul (c := c) (q := Fintype.card τ) (m := m) (c' := max (c - 1) ((Fintype.card τ + 1) * (m + 2))) (Nat.le_add_of_sub_le (le_max_left _ _)) (le_max_right _ _)
-    show FieldInequalityAt D₂ O (m + 2) g (ht (algebraMap Ω L ∘ b) O ^ max (c - 1) ((Fintype.card τ + 1) * (m + 2)))
+    show HasLogJacobianValuationBound D₂ O (m + 2) g (ht (algebraMap Ω L ∘ b) O ^ max (c - 1) ((Fintype.card τ + 1) * (m + 2)))
     generalize max (c - 1) ((Fintype.card τ + 1) * (m + 2)) = e at nm ⊢
     generalize ht (algebraMap Ω L ∘ b) O = h at aG aH h1 hβ ⊢
     have hValPow : O.valuation (β ^ e) = h ^ e := by rw [map_pow, hβ]

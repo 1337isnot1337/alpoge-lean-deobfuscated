@@ -12,7 +12,7 @@ public import P.Vojta.W.WeightedWittPerturbationHypothesesPart2
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.WittPerturbationFiltrations
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}

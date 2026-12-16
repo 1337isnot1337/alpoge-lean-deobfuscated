@@ -65,14 +65,14 @@ theorem exists_extension_or_step_succ (hForward5 : ForwardStep) (rescaledSupport
     (hIndexJ : ((m + 2) ^ size (A ^ (2 * card τ + 2) * L) : ℕ) * Real.log X ≤ J)
     (hp : AvoidsBoundedRelations (size (A ^ (2 * card τ + 2) * L)) m J p) {i Y : ℕ} {U : Finset τ}
     (hU : U.card + i ≤ card τ) (hXY : X ≤ Y)
-    (hY : Y ≤ max X ⌈Real.exp (J / ((2 * (ratio_const_of_sq_eq a A L m (card τ) i + 2) ^
+    (hY : Y ≤ max X ⌈Real.exp (J / ((2 * (forwardMultiplicityBound a A L m (card τ) i + 2) ^
       size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) : ℕ) : ℝ))⌉₊)
     (hSystem8 : System Y (importedProjectiveLevelBound a A L i) p ω U) :
     (∃ (U : Finset τ) (X' L' m' : ℕ), X ≤ X' ∧ L ≤ L' ∧ L' + endpointCutWeight a 1 ≤ A ^ (2 * card τ + 1) * L ∧
       System X' L' p ω U ∧ ((m' + 2) ^ size (A * (L' + endpointCutWeight a 1)) : ℕ) * Real.log X' ≤ J ∧
       AvoidsBoundedRelations (size (A * (L' + endpointCutWeight a 1))) m' J (Sum.elim p (ω ∘ Subtype.val : U → ℚ))) ∨
     ∃ (U' : Finset τ) (Y' : ℕ), U'.card + (i + 1) ≤ card τ ∧ X ≤ Y' ∧
-      Y' ≤ max X ⌈Real.exp (J / ((2 * (ratio_const_of_sq_eq a A L m (card τ) (i + 1) + 2) ^
+      Y' ≤ max X ⌈Real.exp (J / ((2 * (forwardMultiplicityBound a A L m (card τ) (i + 1) + 2) ^
         size (A * (importedProjectiveLevelBound a A L (i + 1) + endpointCutWeight a 1)) : ℕ) : ℝ))⌉₊ ∧
       System Y' (importedProjectiveLevelBound a A L (i + 1)) p ω U' := by
   have hi : i ≤ card τ := by omega
@@ -89,28 +89,28 @@ theorem exists_extension_or_step_succ (hForward5 : ForwardStep) (rescaledSupport
           Nat.mul_le_mul_left _ (hli.trans hPowMulLe)
       _ = A ^ (2 * card τ + 2) * L := by ring
   have hLeMulA : importedProjectiveLevelBound a A L i + endpointCutWeight a 1 ≤ A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1) := Nat.le_mul_of_pos_left _ hA1
-  by_cases hno : AvoidsBoundedRelations (size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1))) (ratio_const_of_sq_eq a A L m (card τ) i) J
+  by_cases hno : AvoidsBoundedRelations (size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1))) (forwardMultiplicityBound a A L m (card τ) i) J
       (Sum.elim p (ω ∘ Subtype.val : U → ℚ))
-  · refine Or.inl ⟨U, Y, importedProjectiveLevelBound a A L i, ratio_const_of_sq_eq a A L m (card τ) i, hXY, hiBound, hli.trans hPowMulLe, hSystem8, ?_, hno⟩
-    have hP : 0 < (ratio_const_of_sq_eq a A L m (card τ) i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) := by positivity
+  · refine Or.inl ⟨U, Y, importedProjectiveLevelBound a A L i, forwardMultiplicityBound a A L m (card τ) i, hXY, hiBound, hli.trans hPowMulLe, hSystem8, ?_, hno⟩
+    have hP : 0 < (forwardMultiplicityBound a A L m (card τ) i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) := by positivity
     exact ExtensionSelectionFromForwardStep.mul_log_le_of_exp_ceiling_bound hP hX hrLower hY
-  rcases hForward5 s τ a Y (importedProjectiveLevelBound a A L i) (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) (ratio_const_of_sq_eq a A L m (card τ) i) J p ω U hs
+  rcases hForward5 s τ a Y (importedProjectiveLevelBound a A L i) (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) (forwardMultiplicityBound a A L m (card τ) i) J p ω U hs
       (by omega) (by omega) hr0 (hX.trans hXY) hSystem8 hno with hd | ⟨j, hj, hSystemEq⟩
   · exact absurd (ExtensionSelectionFromForwardStep.avoids_bounded_relations_mono (ExtensionSelectionFromForwardStep.size_mono4 hℓ) hrUpper hp) hd
   have hcard := Finset.card_erase_of_mem hj
   have hpos := Finset.card_pos.2 ⟨j, hj⟩
   have hr := hrec (by omega)
-  set P := (ratio_const_of_sq_eq a A L m (card τ) i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) with hPEq
-  set Q := (ratio_const_of_sq_eq a A L m (card τ) (i + 1) + 2) ^ size (A * (importedProjectiveLevelBound a A L (i + 1) + endpointCutWeight a 1)) with hQDef
+  set P := (forwardMultiplicityBound a A L m (card τ) i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) with hPEq
+  set Q := (forwardMultiplicityBound a A L m (card τ) (i + 1) + 2) ^ size (A * (importedProjectiveLevelBound a A L (i + 1) + endpointCutWeight a 1)) with hQDef
   have hQP : 2 * Q ≤ 2 * P := by
-    have : ratio_const_of_sq_eq a A L m (card τ) i + 2 ≤ P :=
+    have : forwardMultiplicityBound a A L m (card τ) i + 2 ≤ P :=
       Nat.le_self_pow (by unfold size; positivity) _
     omega
   have hQ : 0 < 2 * Q := by positivity
   have hmono : ⌈Real.exp (J / ((2 * P : ℕ) : ℝ))⌉₊ ≤ ⌈Real.exp (J / ((2 * Q : ℕ) : ℝ))⌉₊ :=
     Nat.ceil_mono (Real.exp_le_exp.2 (div_le_div_of_nonneg_left hJNonneg (by exact_mod_cast hQ)
       (by exact_mod_cast hQP)))
-  refine Or.inr ⟨U.erase j, max Y ⌈Real.exp (J / (ratio_const_of_sq_eq a A L m (card τ) i : ℝ))⌉₊, by omega,
+  refine Or.inr ⟨U.erase j, max Y ⌈Real.exp (J / (forwardMultiplicityBound a A L m (card τ) i : ℝ))⌉₊, by omega,
     le_max_of_le_left hXY, ?_, hSystemEq⟩
   rw [hr]
   exact max_le (hY.trans (max_le_max le_rfl hmono)) (le_max_right _ _)
@@ -121,7 +121,7 @@ theorem extension_selection_of_forward_step : ExtensionSelectionFromForwardStep 
   intro hForward5 rescaledSupportFiber hRatioBound16 s τ _ _ a X L A m J p ω hs hA haLeL3 hL hX hIndexJ hp
   by_contra hNonzero
   have key : ∀ i, ∃ (U : Finset τ) (Y : ℕ), U.card + i ≤ card τ ∧ X ≤ Y ∧
-      Y ≤ max X ⌈Real.exp (J / ((2 * (ratio_const_of_sq_eq a A L m (card τ) i + 2) ^
+      Y ≤ max X ⌈Real.exp (J / ((2 * (forwardMultiplicityBound a A L m (card τ) i + 2) ^
         size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) : ℕ) : ℝ))⌉₊ ∧ System Y (importedProjectiveLevelBound a A L i) p ω U := by
     intro i
     induction i with

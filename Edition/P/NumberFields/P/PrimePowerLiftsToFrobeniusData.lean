@@ -24,7 +24,7 @@ def frobeniusDataWithAuxiliaryEstimates : Prop :=
   ∀ {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n → 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t →
     t ^ (E.Lifting6.levelParameter2 n * 530) ≤ J → 5 * (2 * Real.log J + 4) ^ n ≤ √t →
     (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) → 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 →
-    ∃ S : PrimePowerApproximationData d n, ParameterSet S (E.Lifting6.levelParameter2 n) J t ∧ ContainsSpecialLinear2 n (E.Lifting6.levelParameter2 n) (E.Lifting6.levelParameter2 n * 530) S.c₀ J t ∧
+    ∃ S : PrimePowerApproximationData d n, ParameterSet S (E.Lifting6.levelParameter2 n) J t ∧ LargeParameterBounds n (E.Lifting6.levelParameter2 n) (E.Lifting6.levelParameter2 n * 530) S.c₀ J t ∧
       S.sizes = 𝔖 ∧ S.c₀ = 2000 ∧
       ∃ ξ : ∀ P : Nat.Primes, WittFrameCombination (p := P) (A.res P) n, ∀ P ∈ S.W, AuxiliaryEstimates (S.ζ' P) (ξ P) S.κ' S.lam
 

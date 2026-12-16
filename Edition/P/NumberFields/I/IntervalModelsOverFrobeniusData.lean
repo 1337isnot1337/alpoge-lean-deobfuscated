@@ -10,7 +10,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
 open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField
-open ArithmeticCore.E (PrimePowerApproximationData ParameterSet ContainsSpecialLinear2 hWMeasurable combinedParameterBound)
+open ArithmeticCore.E (PrimePowerApproximationData ParameterSet LargeParameterBounds hWMeasurable combinedParameterBound)
 
 variable {A : LocalExpansionData} {n : ℕ}
 structure Over (S₀ : PrimePowerApproximationData A.d₀ n) (S : IntervalDimensionModel A n) : Prop where

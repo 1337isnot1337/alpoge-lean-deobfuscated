@@ -73,5 +73,5 @@ theorem pow (k : ComplexSubfield) (L : Scheme2 (FixingAutomorphisms k) ι) (hm :
 
 end TorsionPoints2.P.SiegelDataPowers
 
-theorem TorsionPoints2.P.additional_base_consequence_of_base (base_input_of_profinite_integers : TorsionPoints2.ApproximationStatement) : TorsionPoints2.CompatiblePowerAndIsogenyClosed := fun k _ _ _ _ _ _ L =>
+theorem TorsionPoints2.P.additional_base_consequence_of_base (base_input_of_profinite_integers : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.CompatiblePowerAndIsogenyClosed := fun k _ _ _ _ _ _ L =>
   ⟨fun L' hi hm => TorsionPoints2.P.SiegelDataPowers.hasSiegelModel_of_isometric base_input_of_profinite_integers k L L' hi hm, TorsionPoints2.P.SiegelDataPowers.pow k L⟩

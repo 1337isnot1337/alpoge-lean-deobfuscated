@@ -18,7 +18,7 @@ theorem real_natSmulCancels : natSmulCancels ℝ := fun δ x y hδ h => by
   rw [nsmul_eq_mul, nsmul_eq_mul] at h
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 hδ.ne') h
 
-theorem base_natSmulCancels (hDataZ : ApproximationStatement) : natSmulCancels ProfiniteIntegers := fun δ x y hδ h => by
+theorem base_natSmulCancels (hDataZ : ProfiniteIntegerLaws) : natSmulCancels ProfiniteIntegers := fun δ x y hδ h => by
   refine sub_eq_zero.mp (hDataZ.2.1 δ _ (by exact_mod_cast hδ.ne') ?_)
   rw [smul_sub, natCast_zsmul, natCast_zsmul, h, sub_self]
 
@@ -128,7 +128,7 @@ theorem mem_hom_iff3 {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ}
 theorem sum_complex_eq_fromBlocks (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) : (L.sum2 L').j = fromBlocks L.j 0 0 L'.j := rfl
 theorem sum_rho_eq_fromBlocks (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (s : Γ) : (L.sum2 L').ρ s = fromBlocks (L.ρ s) 0 0 (L'.ρ s) := rfl
 
-theorem hom_isSaturated (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (Δ : Subgroup Γ) : IsSaturated2 (Hom L L' Δ) := by
+theorem hom_isSaturated (hDataZ : ProfiniteIntegerLaws) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (Δ : Subgroup Γ) : IsSaturated2 (Hom L L' Δ) := by
   unfold IsSaturated2
   intro m a hm ha
   rw [mem_hom_iff3] at ha ⊢
@@ -140,7 +140,7 @@ theorem related_refl (L : Scheme2 Γ ι) : IsometricMatch L L := by
   exact ⟨rfl, 1, mem_hom_iff3.2 ⟨by rw [intMatrixCast_one6, Matrix.one_mul, Matrix.mul_one],
     fun s _ => by rw [intMatrixCast_one6, Matrix.one_mul, Matrix.mul_one]⟩, 1, one_pos, 1, by simp⟩
 
-theorem related_symm (hDataZ : ApproximationStatement) {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h : IsometricMatch L L') : IsometricMatch L' L := by
+theorem related_symm (hDataZ : ProfiniteIntegerLaws) {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h : IsometricMatch L L') : IsometricMatch L' L := by
   obtain ⟨hc, T, hT, δ, hδ, a, ha⟩ := h
   have hb := comm_of_mul_eq_nsmul_one_rect hc hδ ha
   rw [mem_hom_iff3] at hT
@@ -228,8 +228,8 @@ end sys
 end TorsionPoints2.P.MatrixLatticeBasics
 
 open TorsionPoints2.P.MatrixLatticeBasics in
-theorem TorsionPoints2.P.base_consequence_proof (hTorsion19 : TorsionPoints2.ApproximationStatement) : TorsionPoints2.CyclicIsogenyBounds := by
-  unfold TorsionPoints2.CyclicIsogenyBounds TorsionPoints2.ForallSchemePairs
+theorem TorsionPoints2.P.base_consequence_proof (hTorsion19 : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.HomSaturationAndIsometricMatchLaws := by
+  unfold TorsionPoints2.HomSaturationAndIsometricMatchLaws TorsionPoints2.ForallSchemePairs
   intro Γ ι κ _ _ _ _ _ L L'
   exact ⟨fun Δ => hom_isSaturated hTorsion19 L L' Δ, related_refl L,
     fun h => ⟨related_symm hTorsion19 h, fun L₁ h₁ => related_trans h₁ h, fun χ hp => property_of_related h χ hp⟩,

@@ -172,12 +172,12 @@ lemma exists_split_char {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : 
     simp only [Pi.smul_apply, smul_eq_mul, Nat.cast_mul, h3, Int.cast_mul, Int.cast_natCast, Nat.cast_ofNat]
     field_simp; ring
 lemma theta_scaled_eq_root_mul (H : AdaptedProfileScheme) {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : l ≠ 0) (c : AuxVar2 g) : ∃ (c' : LayeredIndex g M) (e : ℤ),
-    ∀ τ ∈ siegelProof g, ∀ c₀, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → modular_uniform_below_budget l c₀ τ ((l : ℤ) • c) = intToComplex (2 * l) e * ratio_const_of_sq_eq M c₀ τ c' := by
+    ∀ τ ∈ siegelProof g, ∀ c₀, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → modular_uniform_below_budget l c₀ τ ((l : ℤ) • c) = intToComplex (2 * l) e * valueRatio M c₀ τ c' := by
   obtain ⟨c', c₁, n, e1, e2⟩ := exists_split_char hM M0 relativeMass c
   refine ⟨c', 4 * (2 * l) ^ 2 * signMatrix n + 2 * (2 * l) * toFamily2 n ((l : ℤ) • c₁), fun τ hτ c₀ h0 => ?_⟩
-  rw [e1, (theta_scheme_and_arithmetic H relativeMass hτ h0).1.remaining_condition, modular_uniform_below_budget, e2, ratio_const_of_sq_eq]
+  rw [e1, (theta_scheme_and_arithmetic H relativeMass hτ h0).1.remaining_condition, modular_uniform_below_budget, e2, valueRatio]
 lemma isAlgebraic_scaled_theta (H : AdaptedProfileScheme) {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : l ≠ 0) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) {c₀ : LayeredIndex g M}
-    (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) (ha : ∀ c, IsAlgebraic ℚ (ratio_const_of_sq_eq M c₀ τ c)) (a : AuxVar2 g) : IsAlgebraic ℚ (modular_uniform_below_budget l c₀ τ a) := by
+    (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) (ha : ∀ c, IsAlgebraic ℚ (valueRatio M c₀ τ c)) (a : AuxVar2 g) : IsAlgebraic ℚ (modular_uniform_below_budget l c₀ τ a) := by
   have S := (theta_scheme_and_arithmetic H relativeMass hτ h0).1
   have i := isIntegral_two_pow_mul S (by omega) (algebraicClosure ℚ ℂ).toSubring (fun m => by
     obtain ⟨c', e, he⟩ := theta_scaled_eq_root_mul H hM M0 relativeMass ((2 : ℤ) • m)

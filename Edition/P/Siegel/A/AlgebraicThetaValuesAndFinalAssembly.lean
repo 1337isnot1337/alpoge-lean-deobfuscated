@@ -107,9 +107,9 @@ theorem Siegel2.AnalyticInputs2.main_bound_of_component_statements : Siegel2.Spe
     simp [hWitness c, hκ]
   · have hE := Siegel2.algebraic_numbers_countable2
     refine Siegel2.mem_of_isAlgebraic_over_algebraic ((hDomainAut Siegel2.F.AlgNumbers hE).2.1 _ ?_)
-    refine ((hLogSixteenPos g).1.image fun q => Siegel2.ratio_const_of_sq_eq M c₀ q c).mono ?_
+    refine ((hLogSixteenPos g).1.image fun q => Siegel2.valueRatio M c₀ q c).mono ?_
     rintro y ⟨σ, hσ, rfl⟩
     obtain ⟨p', u, hNewPrime, κ, hκ, hWitness⟩ := key σ (hσ _ (Siegel2.theta_value_algebraic hM)) p hp.1
     refine ⟨p', hInertia g σ p p' u hNewPrime hp, ?_⟩
-    simp only [Siegel2.ratio_const_of_sq_eq, map_div₀, hWitness]
+    simp only [Siegel2.valueRatio, map_div₀, hWitness]
     rw [mul_div_mul_left _ _ hκ]

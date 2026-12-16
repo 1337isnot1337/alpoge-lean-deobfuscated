@@ -44,7 +44,7 @@ private theorem auxiliary_numerator_trivial_size_le (η : s.LineIndex) : (trivia
   · have hc : (trivialSize R).doubleCoverPoly.size (t.coordPoly3 (.inr v)) ≤ G^[3] b :=
       (trivialSize R).doubleCoverPoly.val_prod_le_add hG ((trivialSize R).polySize_C_le_iterate hG (trivialSize_le _))
         ((trivialSize R).doubleCoverPoly.scheme_sub_le_sum_pair hG (line_restriction_trivial_size_le hG hb t _) ((trivialSize R).polySize_C_le_iterate hG (trivialSize_le _)))
-    have hSizeLe : (trivialSize R).doubleCoverPoly.size (markedSetPolynomial t.ratio_const_of_sq_eq v) ≤ G^[5] b :=
+    have hSizeLe : (trivialSize R).doubleCoverPoly.size (markedSetPolynomial t.branchDiffRatio v) ≤ G^[5] b :=
       (trivialSize R).indexed_polynomial_size_le hG (hG.natCard_fin_le_iterate hb.branch.values) (fun _ => trivialSize_le _) v
     exact hG.up ((trivialSize R).doubleCoverPoly.polySize_C_le_iterate hG ((trivialSize R).bounded_comp hG hSizeLe (hG.up hc (by norm_num))))
       (by norm_num)

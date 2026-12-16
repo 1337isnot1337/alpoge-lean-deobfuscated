@@ -43,11 +43,11 @@ theorem exists_pole_bound_of_not_dvd {P D : ℂ[X]} (hD : D ≠ 0) (h : ¬D ∣ 
     norm_div]
   exact div_le_div₀ (norm_nonneg _) h₁.le (norm_pos_iff.2 h₆) h₂.le
 
-theorem trace_divisible_of_finite_norm (hb : IsPolyBasis φ b) (hk : 0 < k) (hCardEventually : ∀ᶠ T in cofinite, (periodPoints2 φ T).ncard = k)
+theorem trace_divisible_of_finite_norm (hb : IsPolyBasis φ b) (hk : 0 < k) (hCardEventually : ∀ᶠ T in cofinite, (algHomFiber φ T).ncard = k)
     (hD : D ≠ 0) (h : differentialNormSq φ a D < ⊤) (y : A) :
-    ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T := by
+    ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T := by
   obtain ⟨N, hN⟩ := hb.exists_matrix_expansion fun l => y * a * b l
-  have hTraceSum : ∀ T, (periodPoints2 φ T).ncard = k → ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = N.trace.eval T := fun T hT => by
+  have hTraceSum : ∀ T, (algHomFiber φ T).ncard = k → ∑ᶠ x ∈ algHomFiber φ T, x y * x a = N.trace.eval T := fun T hT => by
     simpa only [map_mul] using fiber_sum_eq_eval_trace2 hk hT (hb.fiber_gram_ne_zero hk hT) hN
   by_cases hd : D ∣ N.trace
   · obtain ⟨Q, hQ⟩ := hd
@@ -62,7 +62,7 @@ theorem trace_divisible_of_finite_norm (hb : IsPolyBasis φ b) (hk : 0 < k) (hCa
   refine absurd (norm_sq_eq_top_of_local_lower_bound (β := β) (c := c / (k * M)) (by positivity) ?_) h.ne
   filter_upwards [hβ, h₁.filter_mono nhdsWithin_le_nhds, hCardEventually.filter_mono (nhdsNE_le_cofinite β)] with T h₂ h₃ hT
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration hk hT
-  have hmem : ∀ i, w i ∈ periodPoints2 φ T := fun i => hr ▸ mem_range_self i
+  have hmem : ∀ i, w i ∈ algHomFiber φ T := fun i => hr ▸ mem_range_self i
   rw [← hTraceSum T hT, ← hr, finsum_mem_range hw, finsum_eq_sum_of_fintype, Finset.sum_div, Finset.mul_sum] at h₂
   obtain ⟨i, -, hi⟩ := Finset.exists_le_of_sum_le (s := Finset.univ) ⟨⟨0, hk⟩, Finset.mem_univ _⟩ (f := fun _ : Fin k => c / k)
     (g := fun i => M * ‖(T - β) * (w i a / D.eval T)‖) (by

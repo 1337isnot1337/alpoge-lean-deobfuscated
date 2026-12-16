@@ -17,9 +17,9 @@ def galoisClosedDescent : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ
   (∀ σ : ℂ ≃+* ℂ, (∀ y ∈ K, σ y = y) → ∀ p ∈ X, ∃ p', F.GaloisRelated X θ σ p p') → F.idealDefinedOver θ K X
 def ThetaEquations : Prop := ∀ g M, logT g M → ∀ c₀ : LayeredIndex g M, ∃ 𝓔 : Finset (MvPolynomial (Option (LayeredIndex g M)) ℤ),
   (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → ∀ f ∈ 𝓔,
-    MvPolynomial.aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) (ratio_const_of_sq_eq M c₀ τ)) f = 0) ∧
+    MvPolynomial.aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) (valueRatio M c₀ τ)) f = 0) ∧
   ∀ x : LayeredIndex g M → ℂ, (∀ f ∈ 𝓔, MvPolynomial.aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) x) f = 0) →
-    (∃ T, IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ ratio_const_of_sq_eq M c₀ τ = x
+    (∃ T, IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ valueRatio M c₀ τ = x
 def BoundedSeminormKernelGenerators : Prop := ∀ m : ℕ, ∃ c : ℕ, ∀ (σ : Type) [Fintype σ] (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (S : Fin m → ℂ) (X Y Z : ℕ) (T : σ → L) ξ ev N,
   ImportedModel S X Z T ξ ev N → 2 ≤ Y → X ≤ Y → Y ^ c ≤ Z → ∀ f : MvPolynomial (Fin m) ℤ, HasPermutationExpansion f Y (2 ^ Y) →
     MvPolynomial.aeval S f = 0 → MvPolynomial.aeval ξ f = 0
@@ -79,7 +79,7 @@ def GenericPointWithCuspValuation : Prop := ∀ (n : ℕ) (r : ℝ) (y : Fin n �
     (∀ f, isAlgebraicAlongCurve r y f → f u₀ = 0 → ∀ u ∈ upperHalf, f u = 0) ∧ ∀ f f' ρ ρ', isAlgebraicAlongCurve r y f → isAlgebraicAlongCurve r y f' → hasExpAsymptotic f ρ → hasExpAsymptotic f' ρ' →
       (O.valuation (f u₀) ≤ O.valuation (f' u₀) ↔ ρ' ≤ ρ)
 def GaloisConjugationStatement : Prop := ∀ g M, logT g M → ∀ (σ : ℂ ≃+* ℂ) (c₀ : LayeredIndex g M), ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-  σ (ex (1 / (8 * M ^ 2))) = ex (1 / (8 * M ^ 2)) → (∀ c, σ (ratio_const_of_sq_eq M c₀ τ c) = ratio_const_of_sq_eq M c₀ τ' c) →
+  σ (ex (1 / (8 * M ^ 2))) = ex (1 / (8 * M ^ 2)) → (∀ c, σ (valueRatio M c₀ τ c) = valueRatio M c₀ τ' c) →
   ∃ u, GaloisCompatibleData σ τ τ' u ∧ CongruentMod (2 * M) (u (2 * M)) 1 ∧ ∃ k : ℕ, ∀ l N : ℕ, 0 < N → 32 * l ^ 2 ∣ N → ∀ a,
     σ (modular_uniform_below_budget l c₀ τ a) = ex (1 / (8 * M ^ 2)) ^ k * modular_uniform_below_budget l c₀ τ' (u N *ᵥ a)
 def BoundedDegreeAlgebraicRelations : Prop := ∀ g M m n, logT g M → ∃ c : ℕ, ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ S X Z (T : Fin (n + 1) → L) ξ ev N
@@ -109,7 +109,7 @@ def UnipotentMonodromyCongruence : Prop := ∀ g M, logT g M → ∀ (c₀ : Lay
     D * q = k * s₀ ∧ IsLevelCongruent l N s a D k) → ∃ b : ℤ, placeDividesInt l (s • (R.1 - 1) - b • N)
 def jacobianIdentity : Prop := ∀ g (y : SymplecticIndex g → ℚ), AnalyticOnNhd ℂ (fun v : Point3 g => exceptionRateNNReal (sym v) y) (AnalyticUniformization.heightSubmodule g)
 def BoundedThetaActionMatrices : Prop := ∀ g M, logT g M → ∀ (c₀ : LayeredIndex g M) (γ : SubFamily g), γ ∈ diagonal_equalizer_stable g M → CongruentMod 4 γ.1 1 → CongruentMod (2 * M) γ.1 1 ∧
-  ∃ k : ℕ, ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → bound_of_combined_polynomial_families M (act2 γ.1 τ) c₀ ≠ 0 ∧ ratio_const_of_sq_eq M c₀ (act2 γ.1 τ) = ratio_const_of_sq_eq M c₀ τ ∧
+  ∃ k : ℕ, ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → bound_of_combined_polynomial_families M (act2 γ.1 τ) c₀ ≠ 0 ∧ valueRatio M c₀ (act2 γ.1 τ) = valueRatio M c₀ τ ∧
     ∀ l : ℕ, 0 < l → (∀ a, modular_uniform_below_budget l c₀ τ a = ex (1 / (8 * M ^ 2)) ^ k * modular_uniform_below_budget l c₀ (act2 γ.1 τ) (γ.1 *ᵥ a)) ∧
       (CongruentMod (32 * l ^ 2 * M ^ 2) γ.1 1 → modular_uniform_below_budget l c₀ (act2 γ.1 τ) = modular_uniform_below_budget l c₀ τ)
 def CoordinateDenominatorBound : Prop := ∀ g M (E F : Type) [Field E] [Field F] (ι : E →+* F) (O : ValuationSubring F) l v v' (ω z : E)

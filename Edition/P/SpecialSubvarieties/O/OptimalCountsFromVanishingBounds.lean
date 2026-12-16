@@ -25,7 +25,7 @@ theorem optimal_bound_of_exp_iterates (fx : IsTrivialOn) (hM : F.ImportedModel Y
   rintro δ V ⟨𝒢, g1, hV⟩
   beta_reduce
   have hE := A.effective_bound_of_degree fx hM hTwist2 (Nat.add_le_add_right hn 2) (A.CoordinateRelationDegreeBound.mono hd (Nat.le_add_right b 2))
-  have hPowAddOneLeE : (b + 2) ^ A.levelStepCount (Fintype.card κ) + 1 ≤ E 1 b := cross_layer_cons_zero hb (Le.add (Le.pow (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
+  have hPowAddOneLeE : (b + 2) ^ A.levelStepCount (Fintype.card κ) + 1 ≤ E 1 b := le_E_one_of_Le hb (Le.add (Le.pow (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
     (Le.mul (Le.pow .discriminant_estimates_le_bound (Le.mul (Le.add (.pairSub hn) .discriminant_estimates_le_bound) (Le.add (.pairSub hn) .discriminant_estimates_le_bound))) (Le.pow (Le.add (.pairSub hn) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound))) .discriminant_estimates_le_bound)
   generalize (b + 2) ^ A.levelStepCount (Fintype.card κ) = b₀ at hE hPowAddOneLeE
   have e := Fintype.equivFin κ
@@ -101,7 +101,7 @@ theorem derive_level_vanishing_bound (fx : IsTrivialOn) : OptimalBoundsFromVanis
     (Function.iterate_add_apply f _ 3 _).symm)
   have l : b ≤ f (δ + b) := le_add_self.trans (hAtZero3 _)
   have h : Le 99 (f (δ + b)) (δ + E 1 b) := Le.add (.pairSub (le_self_add.trans (hAtZero3 _))) (.pairSub ((e b le_rfl).trans (f1 le_add_self)))
-  exact (cross_layer_cons_zero (le_trans exists_injective_family_of_distinct_fibers l) h).trans ((e _ l).trans (hAtZero3 _))
+  exact (le_E_one_of_Le (le_trans exists_injective_family_of_distinct_fibers l) h).trans ((e _ l).trans (hAtZero3 _))
 theorem exists_coordinate_relation_bound (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) (h : F.Subvariety2 Y (F.coordForm θ) V) : ∃ ω, CoordinateRelationDegreeBound θ (F.dim Y (F.coordForm θ) V) ω V := by
   classical
   suffices ∀ c : Fin (F.dim Y (F.coordForm θ) V + 2) → κ, ∃ k, ∃ Q : MvPolynomial _ ℂ, Q ≠ 0 ∧ Q.IsHomogeneous k ∧ ∀ p ∈ V, eval (θ p ∘ c) Q = 0 by

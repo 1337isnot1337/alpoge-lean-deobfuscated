@@ -53,7 +53,7 @@ theorem weaken_factorial_parameter {n : ℕ} {Q : Matrix ι ι ℝ} {w : ι → 
 end TorsionPoints2.P.EquivariantBasisChanges
 
 open TorsionPoints2 TorsionPoints2.P.EquivariantBasisChanges in
-theorem TorsionPoints2.P.first_joint_of_inputs (h1 : TorsionPoints2.CyclicIsogenyBounds) (h2 : TorsionPoints2.AdaptedPolynomialBasis) (h3 : TorsionPoints2.SmallHomSetStatement) (h4 : TorsionPoints2.PrimeToPTorsionGeneration) (h5 : TorsionPoints2.NumericalBounds) : TorsionPoints2.LinearDescentOfTrivialTorsionFiber := by
+theorem TorsionPoints2.P.first_joint_of_inputs (h1 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (h2 : TorsionPoints2.ReducedPolarizationBasis) (h3 : TorsionPoints2.SmallHomSetStatement) (h4 : TorsionPoints2.BoundedScaledLeftInverse) (h5 : TorsionPoints2.NumericalBounds) : TorsionPoints2.BasisChangeBoundFromSumProjections := by
   intro Γ ι κ _ _ _ _ _ L L' R X χ Δ hR hn hP hP' hF
   unfold TorsionPoints2.EquivariantBasisChanges
   rintro ⟨a0, ha0, δ0, hDelta⟩
@@ -64,7 +64,7 @@ theorem TorsionPoints2.P.first_joint_of_inputs (h1 : TorsionPoints2.CyclicIsogen
   have hB : GrowthBounds.ContainsSpecialLinear2 (GrowthBounds.E 1 R) := hR.E 1
   have hn' : Fintype.card ι + Fintype.card κ ≤ GrowthBounds.E 1 R := GrowthBounds.le_E_of_le 1 hn
   have hf : (Fintype.card ι + Fintype.card κ + 1).factorial ≤ GrowthBounds.E 1 R :=
-    GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (j := 0) (GrowthBounds.Le.pairSub hn) GrowthBounds.Le.discriminant_estimates_le_bound)).mono
+    GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (j := 0) (GrowthBounds.Le.pairSub hn) GrowthBounds.Le.discriminant_estimates_le_bound)).mono
   have hMain := h3 Γ ι κ L₁ L₁' (GrowthBounds.E 1 R) N (1 / (Fintype.card ι + Fintype.card κ + 1).factorial) χ E E' w w' Δ hB hn'
     (one_div_pos.2 (Nat.cast_pos.2 (Nat.factorial_pos _))) (by rw [one_div, inv_inv]; exact_mod_cast hf)
     hE hESpec (weaken_factorial_parameter (by omega) hw) (weaken_factorial_parameter (by omega) hw') hN

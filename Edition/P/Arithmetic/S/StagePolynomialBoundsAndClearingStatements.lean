@@ -36,7 +36,7 @@ def ShapeMonomialBound : Prop := PolynomialBoundProperties → ∀ (s r D W T θ
   [DecidableEq φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r), StageParameterHypotheses D W T θ e t g P 𝓛 →
     (∀ l : Fin s ⊕ Fin r, Bounded2 ((g + 2) ^ 4) (coord2 (γ := 𝓛.γ) (φ := φ) l)) ∧
     (∀ (l : Fin s ⊕ Fin r) (k : Fin s), Bounded2 ((g + 2) ^ 4) (tangentVariable (γ := 𝓛.γ) (φ := φ) l k)) ∧
-    (∀ a, Bounded2 ((g + 2) ^ 4) (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
+    (∀ a, Bounded2 ((g + 2) ^ 4) (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
     (∀ a, Bounded2 ((g + 2) ^ 4) (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
     (∀ (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)), Bounded2 ((g + 2) ^ 4) (triangular (γ := 𝓛.γ) j f q)) ∧
     (∀ j f i, Bounded2 ((g + 2) ^ 4) (kindOneTerm (γ := 𝓛.γ) P j f i)) ∧
@@ -58,7 +58,7 @@ def UnivariateRelationBound : Prop := PolynomialBoundProperties → ∀ (s r D W
 def ClearedStageNumeratorBounds : Prop := ∀ (s r D W T θ e t g : ℕ) (φ : Type) [Fintype φ] [DecidableEq φ]
   (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r),
     (∀ k a, Bounded2 ((g + 2) ^ 4) a → Bounded2 ((g + 2) ^ 20) (scaledPoly P 𝓛 g k a)) →
-    (∀ a, Bounded2 ((g + 2) ^ 4) (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
+    (∀ a, Bounded2 ((g + 2) ^ 4) (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
     (∀ a, Bounded2 ((g + 2) ^ 4) (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
     (∀ (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)), Bounded2 ((g + 2) ^ 4) (triangular (γ := 𝓛.γ) j f q)) →
     (∀ j f i, Bounded2 ((g + 2) ^ 4) (kindOneTerm (γ := 𝓛.γ) P j f i)) →

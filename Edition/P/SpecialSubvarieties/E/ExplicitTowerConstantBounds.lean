@@ -46,28 +46,28 @@ theorem AuxiliaryBounds.bound_step {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBou
 
 variable {R g M n : ℕ}
 
-theorem eight_mul_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : 8 * reduce2 g ≤ E 1 R := cross_layer_cons_zero hR (by
+theorem eight_mul_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : 8 * reduce2 g ≤ E 1 R := le_E_one_of_Le hR (by
   unfold reduce2
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem parity_product_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : reduce2 g ≤ R) (hn : n ≤ R) : admissibleThetaLevel g n * galoisThetaLevel g ≤ E 1 R := cross_layer_cons_zero hR (by
+theorem parity_product_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : reduce2 g ≤ R) (hn : n ≤ R) : admissibleThetaLevel g n * galoisThetaLevel g ≤ E 1 R := le_E_one_of_Le hR (by
   unfold admissibleThetaLevel galoisThetaLevel levelConstant2 generatedScoreLowerBound thetaGenerationLevel gaussianMomentCost gaussianSumCost
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem scaledTraceProjection_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : exists_scaled_trace_projection g n ≤ E 1 R := cross_layer_cons_zero hR (by
+theorem scaledTraceProjection_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : exists_scaled_trace_projection g n ≤ E 1 R := le_E_one_of_Le hR (by
   unfold exists_scaled_trace_projection
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem auxConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : relationLevel g ≤ E 1 R := cross_layer_cons_zero hR (by
+theorem auxConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : relationLevel g ≤ E 1 R := le_E_one_of_Le hR (by
   unfold relationLevel dual_height_jump thetaLevelThreshold thetaErrorDenominator reductionDenominatorBound symmetricIndexCount
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
 theorem triple_form_self_le {k H e C δ : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) (hk : k ≤ R) (hH : H ≤ R) (he : e ≤ R)
     (hC : C ≤ R) (hδ : δ ≤ R) : radicalInstanceSize g M k H e C δ ≤ E 2 R := by
-  have h0 : normalizedDimensionGain g ≤ E 1 R := cross_layer_cons_zero hR (by
+  have h0 : normalizedDimensionGain g ≤ E 1 R := le_E_one_of_Le hR (by
     unfold normalizedDimensionGain
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
-  have h1 : monomialCountBound3 g M (normalizedDimensionGain g + 2) k C ≤ E 1 R := cross_layer_cons_zero hR (by
+  have h1 : monomialCountBound3 g M (normalizedDimensionGain g + 2) k C ≤ E 1 R := le_E_one_of_Le hR (by
     unfold monomialCountBound3 actionSignatureCount normalizedDimensionGain
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
   have h2 := le_E_of_le 1 hk
@@ -81,8 +81,8 @@ theorem triple_form_self_le {k H e C δ : ℕ} (hR : ContainsSpecialLinear2 R) (
 
 theorem rel_binomial_map_le_norm_defect (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) : rel g M ≤ E 4 R := by
   have k : ∀ {g k H e C δ : ℕ}, Le 99 R g → Le 99 R k → Le 99 R H → Le 99 R e → Le 99 R C → Le 99 R δ →
-      radicalInstanceSize g M k H e C δ ≤ E 3 R := fun a b c d e f => E_comp 2 1 R ▸ triple_form_self_le (hR.E 1) (cross_layer_cons_zero hR a) (le_E_of_le 1 hM)
-        (cross_layer_cons_zero hR b) (cross_layer_cons_zero hR c) (cross_layer_cons_zero hR d) (cross_layer_cons_zero hR e) (cross_layer_cons_zero hR f)
+      radicalInstanceSize g M k H e C δ ≤ E 3 R := fun a b c d e f => E_comp 2 1 R ▸ triple_form_self_le (hR.E 1) (le_E_one_of_Le hR a) (le_E_of_le 1 hM)
+        (le_E_one_of_Le hR b) (le_E_one_of_Le hR c) (le_E_one_of_Le hR d) (le_E_one_of_Le hR e) (le_E_one_of_Le hR f)
   have h1 : radicalInstanceSize g M 1 (2 ^ g) 0 (max 1 (vanishingOrderSlopeBound g M)) 1 ≤ E 3 R := by
     unfold vanishingOrderSlopeBound reductionDenominatorBound
     apply k
@@ -110,7 +110,7 @@ open PeriodLatticeRealization
 variable {c : ℕ} {G : ℕ → ℕ}
 
 theorem reductionConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : reductionConstant g ≤ E 1 R ∧ projectionBoundConstant g (reductionConstant g) ≤ E 1 R := by
-  refine ⟨cross_layer_cons_zero hR ?_, cross_layer_cons_zero hR ?_⟩
+  refine ⟨le_E_one_of_Le hR ?_, le_E_one_of_Le hR ?_⟩
   · unfold reductionConstant
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
   · unfold projectionBoundConstant relationDegree2 reductionConstant
@@ -140,7 +140,7 @@ theorem context_capacity_le (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinea
   have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n ≤ E 5 R := le_E_succ_of_Le (k := 4) hR (Le.sum2
     (Le.pairSub (by rw [Finset.card_range]; exact up h0))
     fun n hn => Le.pairSub (h.up hR ((Finset.mem_range.1 hn).le.trans h0) (up hc)))
-  have h2 : combinedCoordinateBound g M (4 * (g + 1).factorial) ≤ E 5 R := up (j := 1) (cross_layer_cons_zero hR (by
+  have h2 : combinedCoordinateBound g M (4 * (g + 1).factorial) ≤ E 5 R := up (j := 1) (le_E_one_of_Le hR (by
     unfold combinedCoordinateBound symplecticClassCountBound coordinateFactorialTerm thetaValueBound coordinateHeightExponent fourPowerFactor
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound))
   have h3 := up (k := 5) h0
@@ -153,11 +153,11 @@ theorem context_capacity_le (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinea
 end
 
 theorem error_bound_of_large (hR : ContainsSpecialLinear2 R) : 99 * (99 * (99 * 99)) ≤ E 1 R :=
-  cross_layer_cons_zero hR (Le.mul Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound Le.discriminant_estimates_le_bound)))
+  le_E_one_of_Le hR (Le.mul Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound Le.discriminant_estimates_le_bound)))
 
 theorem low_le (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) : slotDegree 3 (g + 8) ≤ E 1 R ∧ M ^ (2 * g) ≤ E 1 R := by
   rw [show slotDegree 3 (g + 8) = 2 ^ 2 ^ 2 ^ (g + 8) from rfl]
-  refine ⟨cross_layer_cons_zero hR ?_, cross_layer_cons_zero hR ?_⟩
+  refine ⟨le_E_one_of_Le hR ?_, le_E_one_of_Le hR ?_⟩
   all_goals repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
 end GrowthBounds.G

@@ -32,7 +32,7 @@ private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordInde
   rintro _ ⟨d, ⟨s, hs, hd⟩, w, hw, rfl⟩
   refine hSumLe43 _ _ ?_
   have hUniformLower : ∀ β ∈ coordinatesOverSlots dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
-      S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d + w) β := fun β _ => by
+      S.P.A + S.P.Δ - 3 - S.rescaledCoord (d + w) β := fun β _ => by
     have two : w β / (S.p : ℝ) ^ (S.liftDepth + β.1.2) ≤ 2 :=
       (div_le_iff₀ (pow_pos (WeightedRegionComparison.prime_cast_pos S) _)).2 (by exact_mod_cast hw β)
     linarith [WeightedRegionComparison.rescaledCoord_add S d w β, (WeightedRegionComparison.rescaledCoord_bounds_of_mem h hd β).2]

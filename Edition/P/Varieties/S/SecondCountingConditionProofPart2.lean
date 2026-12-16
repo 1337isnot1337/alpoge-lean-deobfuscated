@@ -47,7 +47,7 @@ theorem sub_dominated (o : Over K V) (M : Submodule V (Fin n → R)) : IsValuati
   have i : a⁻¹ ∈ V := (V.valuation_le_one_iff _).1 (by rw [map_inv₀, e, inv_one])
   ⟨i, (funext fun k => (D k).leibniz_inv a : derivVector2 D a⁻¹ = (-(⟨a⁻¹, i⟩ : V) ^ 2) • derivVector2 D a) ▸ M.smul_mem _ p.2⟩⟩
 
-theorem regular_of_forall_conductor_bound {m : ℕ} {g : R} (h : ∀ O : ValuationSubring R, Over K O → UniformBounds2.FieldInequalityAt D O m g 1) : GT.Regular2 D m g := fun O _ o => by
+theorem regular_of_forall_conductor_bound {m : ℕ} {g : R} (h : ∀ O : ValuationSubring R, Over K O → UniformBounds2.HasLogJacobianValuationBound D O m g 1) : GT.Regular2 D m g := fun O _ o => by
   obtain ⟨u, a, b⟩ := h O o
   rw [one_mul, ← map_pow] at b
   obtain ⟨c, e⟩ := (O.valuation_le_iff _ _).1 b

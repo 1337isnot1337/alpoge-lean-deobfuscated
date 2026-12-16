@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le cross_layer_cons_zero le_E E_mono_index E_comp)
+open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -96,22 +96,22 @@ theorem hasEliminationPolynomials.mono {R R' : ℕ} (h : hasEliminationPolynomia
 
 theorem auxiliary_bounds_le_tower {R μ j v n e M : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 R) (h1 : μ ≤ R) (h2 : j ≤ R) (h3 : v ≤ R) (h4 : n ≤ R) (h5 : e ≤ R) (h6 : M ≤ R) :
     8 * M ^ 2 ≤ E 1 R ∧ μ + j * v + 2 + j * n ≤ E 1 R ∧ (e + 1) ^ (v + 1) ≤ E 1 R ∧ 1 + (v + 1) * e ≤ E 1 R ∧ 1 + j ≤ E 1 R :=
-  ⟨cross_layer_cons_zero b (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub h6) Le.discriminant_estimates_le_bound)), cross_layer_cons_zero b (Le.add (Le.add (Le.add (Le.pairSub h1)
+  ⟨le_E_one_of_Le b (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub h6) Le.discriminant_estimates_le_bound)), le_E_one_of_Le b (Le.add (Le.add (Le.add (Le.pairSub h1)
     (Le.mul (Le.pairSub h2) (Le.pairSub h3))) Le.discriminant_estimates_le_bound) (Le.mul (Le.pairSub h2) (Le.pairSub h4))),
-    cross_layer_cons_zero b (Le.pow (Le.add (Le.pairSub h5) Le.discriminant_estimates_le_bound) (Le.add (Le.pairSub h3) Le.discriminant_estimates_le_bound)),
-    cross_layer_cons_zero b (Le.add Le.discriminant_estimates_le_bound (Le.mul (Le.add (Le.pairSub h3) Le.discriminant_estimates_le_bound) (Le.pairSub h5))), cross_layer_cons_zero b (Le.add Le.discriminant_estimates_le_bound (Le.pairSub h2))⟩
+    le_E_one_of_Le b (Le.pow (Le.add (Le.pairSub h5) Le.discriminant_estimates_le_bound) (Le.add (Le.pairSub h3) Le.discriminant_estimates_le_bound)),
+    le_E_one_of_Le b (Le.add Le.discriminant_estimates_le_bound (Le.mul (Le.add (Le.pairSub h3) Le.discriminant_estimates_le_bound) (Le.pairSub h5))), le_E_one_of_Le b (Le.add Le.discriminant_estimates_le_bound (Le.pairSub h2))⟩
 theorem hLogHouseBound {R n : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 R) (h : n ≤ R) : (R + 2) ^ ZilberPink3.A.levelStepCount n ≤ E 1 R ∧ R + 1 ≤ E 1 R ∧ (R + 1) ^ n ≤ E 1 R :=
-  ⟨cross_layer_cons_zero b (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow Le.discriminant_estimates_le_bound (Le.mul (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound)
-    (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound))) (Le.pow (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound) Le.discriminant_estimates_le_bound))), cross_layer_cons_zero b (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound),
-    cross_layer_cons_zero b (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.pairSub h))⟩
+  ⟨le_E_one_of_Le b (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow Le.discriminant_estimates_le_bound (Le.mul (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound)
+    (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound))) (Le.pow (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound) Le.discriminant_estimates_le_bound))), le_E_one_of_Le b (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound),
+    le_E_one_of_Le b (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.pairSub h))⟩
 theorem quadratic_bounds_le_tower {R j v n : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 R) (h2 : j ≤ R) (h3 : v ≤ R) (h4 : n ≤ R) :
     R * R + R * R + j * v ≤ E 1 R ∧ j * n + 1 ≤ E 1 R ∧ (j + 1) * R ≤ E 1 R :=
-  ⟨cross_layer_cons_zero b (Le.add (Le.add (Le.mul (Le.pairSub le_rfl) (Le.pairSub le_rfl)) (Le.mul (Le.pairSub le_rfl) (Le.pairSub le_rfl)))
-    (Le.mul (Le.pairSub h2) (Le.pairSub h3))), cross_layer_cons_zero b (Le.add (Le.mul (Le.pairSub h2) (Le.pairSub h4)) Le.discriminant_estimates_le_bound),
-    cross_layer_cons_zero b (Le.mul (Le.add (Le.pairSub h2) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))⟩
+  ⟨le_E_one_of_Le b (Le.add (Le.add (Le.mul (Le.pairSub le_rfl) (Le.pairSub le_rfl)) (Le.mul (Le.pairSub le_rfl) (Le.pairSub le_rfl)))
+    (Le.mul (Le.pairSub h2) (Le.pairSub h3))), le_E_one_of_Le b (Le.add (Le.mul (Le.pairSub h2) (Le.pairSub h4)) Le.discriminant_estimates_le_bound),
+    le_E_one_of_Le b (Le.mul (Le.add (Le.pairSub h2) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))⟩
 theorem hErr {Z R c n e : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 Z) (h1 : R ≤ Z) (h2 : c ≤ Z) (h3 : n ≤ Z) (h4 : e ≤ Z) :
     2 * (n * e + c * ((2 ^ Z + 2 ^ Z + 1) ^ (Z + 1) ^ R * Z)) + 1 ≤ E 1 Z :=
-  cross_layer_cons_zero b (Le.add (Le.mul Le.discriminant_estimates_le_bound (Le.add (Le.mul (Le.pairSub h3) (Le.pairSub h4)) (Le.mul (Le.pairSub h2) (Le.mul (Le.pow
+  le_E_one_of_Le b (Le.add (Le.mul Le.discriminant_estimates_le_bound (Le.add (Le.mul (Le.pairSub h3) (Le.pairSub h4)) (Le.mul (Le.pairSub h2) (Le.mul (Le.pow
     (Le.add (Le.add (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)) (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl))) Le.discriminant_estimates_le_bound)
     (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.pairSub h1))) (Le.pairSub le_rfl))))) Le.discriminant_estimates_le_bound)
 end MixedShimura2.periodMatrix3

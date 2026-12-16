@@ -114,7 +114,7 @@ theorem is_section_of_weighted_sum_bound {M : ℕ} {x : Fin (M + 1) → K} {C : 
     have hD : D ≠ 0 := hp.2
     have hXbEq : evalAtPointHom p (X b) = u.trivialAbelianVariety p b * D := by
       rw [point_eval_eq_eval_complexification, ← hEvalEq20 b]
-      simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.ratio_const_of_sq_eq, he, pow_one, D]
+      simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.normalizedPolynomialEval, he, pow_one, D]
       exact (div_mul_cancel₀ _ hD).symm
     have hsum : ∑ a, c a * evalAt4 (complexifyPolynomial (F a * X b ^ E)) p =
         (∑ a, c a * evalAtPointHom p (F a)) * (u.trivialAbelianVariety p b * D) ^ E := by

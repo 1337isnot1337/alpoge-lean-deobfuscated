@@ -13,12 +13,12 @@ open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set
 
 theorem heightConductor_bound_of_extension (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformBounds2.CertificateBoundsSubFamily := by
   intro Ω R _ _ _ _ fg κ _ _ y D hDProp M x θ e N hNProp
-  have key : ∀ O, RelativeDerivation Ω O → FieldInequalityAt D O e θ (ht x O)⁻¹ ∧
-      ∀ a w, w * (Fintype.card κ + 1) ≤ a → ∀ g ∈ SubFamily Ω (D ·) x θ a w, FieldInequalityAt D O (e * a + w) g 1 := fun O o => by
+  have key : ∀ O, RelativeDerivation Ω O → HasLogJacobianValuationBound D O e θ (ht x O)⁻¹ ∧
+      ∀ a w, w * (Fintype.card κ + 1) ≤ a → ∀ g ∈ SubFamily Ω (D ·) x θ a w, HasLogJacobianValuationBound D O (e * a + w) g 1 := fun O o => by
     have r := (conductor_bounds_of_weight_zero_quotient Ω R fg κ y D hDProp O o).2.2
-    have z : ∀ g γ, O.valuation g ≤ γ → FieldInequalityAt D O 0 g γ := fun g γ h => ⟨0, fun _ => O.zero_mem, by rwa [pow_zero, mul_one]⟩
-    obtain ⟨A, hA⟩ : ∃ A : ℕ → O.ValueGroup → Submodule Ω R, ∀ m γ g, g ∈ A m γ ↔ FieldInequalityAt D O m g γ :=
-      ⟨fun m γ => ⟨⟨⟨{g | FieldInequalityAt D O m g γ}, fun p q => (r _ _ _ p).1 _ q⟩, 0, fun _ => O.zero_mem, (map_zero _).trans_le zero_le⟩,
+    have z : ∀ g γ, O.valuation g ≤ γ → HasLogJacobianValuationBound D O 0 g γ := fun g γ h => ⟨0, fun _ => O.zero_mem, by rwa [pow_zero, mul_one]⟩
+    obtain ⟨A, hA⟩ : ∃ A : ℕ → O.ValueGroup → Submodule Ω R, ∀ m γ g, g ∈ A m γ ↔ HasLogJacobianValuationBound D O m g γ :=
+      ⟨fun m γ => ⟨⟨⟨{g | HasLogJacobianValuationBound D O m g γ}, fun p q => (r _ _ _ p).1 _ q⟩, 0, fun _ => O.zero_mem, (map_zero _).trans_le zero_le⟩,
         fun c g p => by
           rw [Algebra.smul_def]
           exact (r _ _ _ p).2.2 _ _ (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o.2 c)))⟩, fun _ _ _ => Iff.rfl⟩
@@ -45,7 +45,7 @@ theorem heightConductor_bound_of_extension (conductor_bounds_of_weight_zero_quot
     have s : toFamily2 Ω x ≤ A 0 μ := span_le.2 (range_subset_iff.2 fun j => (hA _ _ _).2 (z _ _ (le j)))
     have W : HasUniformBound Ω (D ·) x ≤ A 1 (μ ^ (Fintype.card κ + 1)) :=
       span_le.2 (range_subset_iff.2 fun J => (hA _ _ _).2 (exists_integral_coords_det_bound D O (x ∘ J) fun b => le _))
-    have t : FieldInequalityAt D O e θ μ⁻¹ := by
+    have t : HasLogJacobianValuationBound D O e θ μ⁻¹ := by
       have a := (r _ _ _ ((hA _ _ _).1 (mul (pow W e) (pow s N) (hNProp.cert (mul_mem_mul (mem_span_singleton_self θ)
         (pow_mem_pow (toFamily2 Ω x) (subset_span (mem_range_self i)) _)))))).2.2 (x i ^ (N + e * (Fintype.card κ + 1) + 1))⁻¹ μ⁻¹ (le_of_eq (by
           rw [map_inv₀, map_pow, hValEqHt, ← pow_mul, ← pow_add, mul_comm _ e, add_comm _ N, _root_.pow_succ, mul_inv, mul_right_comm,

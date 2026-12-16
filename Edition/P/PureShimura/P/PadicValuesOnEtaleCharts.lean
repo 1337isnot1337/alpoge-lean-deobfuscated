@@ -47,11 +47,11 @@ def hIndepV (e : ValuationCompatible u w) : u.W →+* w.V := u.W.subtype.codRest
 theorem residue_quotient_equiv (e : ValuationCompatible u w) : Nonempty ((u.W ⧸ Ideal.span {(p : u.W)}) ≃+* ResidueField w.V) := by
   refine ⟨(Ideal.quotEquivOfEq (Ideal.ext fun x => ?_)).trans
     (RingHom.quotientKerEquivOfSurjective (f := (residue w.V).comp (hIndepV e)) fun r => ?_)⟩
-  · exact Ideal.mem_span_singleton.trans ((hWidthBound u).trans ((A.lowerTail e).symm.trans (residue_eq_zero_iff10 (hIndepV e x))))
+  · exact Ideal.mem_span_singleton.trans ((hWidthBound u).trans ((A.valuation_lt_one_iff e).symm.trans (residue_eq_zero_iff10 (hIndepV e x))))
   · obtain ⟨a, rfl⟩ := residue_surjective r
     obtain ⟨b, m, l⟩ := u.exists_poly_derivation_extends.2 a ((e _).1 a.2)
     have t : b ∈ u.W := (u.hW b).2 ⟨m, (e _).1 (by simpa using sub_mem a.2 ((e _).2 l.le))⟩
-    exact ⟨⟨b, t⟩, (sub_eq_zero.1 ((map_sub _ _ _).symm.trans ((residue_eq_zero_iff10 (a - hIndepV e ⟨b, t⟩)).1 ((A.lowerTail e).2 l)))).symm⟩
+    exact ⟨⟨b, t⟩, (sub_eq_zero.1 ((map_sub _ _ _).symm.trans ((residue_eq_zero_iff10 (a - hIndepV e ⟨b, t⟩)).1 ((A.valuation_lt_one_iff e).2 l)))).symm⟩
 def integralRingEquiv {τ : IsIntegralAutomorph} (h : EquivariantBasisChanges u u' τ) : u.W ≃+* u'.W := τ.restrict u.W u'.W fun x => by rw [u.hW, u'.hW, h.1, h.2]
 theorem galois_element_compatible {σ : IsIntegralAutomorph} (h : σ ∈ u.G ∅) : EquivariantBasisChanges u u σ :=
   ⟨h.1, fun a => ⟨fun m => σ.injective (h.2.1 _ m) ▸ m, fun m => (h.2.1 a m).symm ▸ m⟩⟩

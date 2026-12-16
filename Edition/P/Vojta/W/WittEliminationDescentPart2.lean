@@ -13,7 +13,7 @@ public import P.Vojta.W.WeightedPerturbationIdealsAndEvaluationPart2
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.FourPointHypotheses.GenericWittApproximation
 
@@ -27,7 +27,7 @@ private def specializedCoordEquation (T : Finset ι) (ρ : ι → MvPolynomial �
   else partialSpecialization T x (coordPoly (m := m) ρ v.1.1 v.1.2)
 
 omit [Fact p.Prime] in
-private theorem eval_partial_specialization (T : Finset ι) (x : CoordinateFamily p ι Ω) (q : JetCoeffIndex K (m + 1) ι) :
+private theorem eval_partial_specialization (T : Finset ι) (x : CoordinateFamily p ι Ω) (q : UniformCoordPolynomial K (m + 1) ι) :
     eval (wittCoord x) (partialSpecialization T x q) = ev K (fun _ : ι => m + 1) x q := by
   induction q using MvPolynomial.induction_on with
   | C c => simp [partialSpecialization, ev, MvPolynomial.algebraMap_apply]
@@ -46,7 +46,7 @@ private theorem partial_specialization_X (T : Finset ι) (x : CoordinateFamily p
 
 omit [Fact p.Prime] in
 private theorem pderiv_partial_specialization_of_mem (T : Finset ι) (x : CoordinateFamily p ι Ω)
-    (q : JetCoeffIndex K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∈ T) :
+    (q : UniformCoordPolynomial K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∈ T) :
     pderiv w (partialSpecialization T x q) = 0 := by
   induction q using MvPolynomial.induction_on with
   | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply]
@@ -60,7 +60,7 @@ private theorem pderiv_partial_specialization_of_mem (T : Finset ι) (x : Coordi
 
 omit [Fact p.Prime] in
 private theorem pderiv_partial_specialization_of_not_mem (T : Finset ι) (x : CoordinateFamily p ι Ω)
-    (q : JetCoeffIndex K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∉ T) :
+    (q : UniformCoordPolynomial K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∉ T) :
     pderiv w (partialSpecialization T x q) = partialSpecialization T x (pderiv w q) := by
   induction q using MvPolynomial.induction_on with
   | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply]
@@ -98,7 +98,7 @@ private theorem pderiv_coord_poly_eq_zero_of_lt (ρ : ι → MvPolynomial ι (Wi
     {j : ℕ} (w : CoordIndex fun _ : ι => m + 1) (h : j < w.1.2) :
     pderiv w (coordPoly (m := m) ρ i j) = 0 := by
   classical
-  set ψ : JetCoeffIndex K (m + 1) ι →ₐ[K] JetCoeffIndex K (m + 1) ι := aeval fun u => if u = w then 0 else X u
+  set ψ : UniformCoordPolynomial K (m + 1) ι →ₐ[K] UniformCoordPolynomial K (m + 1) ι := aeval fun u => if u = w then 0 else X u
   have hψ : ∀ q, pderiv w (ψ q) = 0 := by
     intro q
     induction q using MvPolynomial.induction_on with
@@ -242,8 +242,8 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
     (hHighZero : ∀ i ∉ T, WittCoeffAgreement (m + 1) (evalWittPolynomial p K x (ρ i)) 0)
     (hRegularSystem2 : IsRegularSystemAt T (fun i => (ρ i).map WittVector.constantCoeff) (fun l => (x l).coeff 0))
     (hInj : Function.Injective (ev K (fun _ : T => m + 1) fun l => x l))
-    (f : JetCoeffIndex K (m + 1) ι) (hf : ev K (fun _ : ι => m + 1) x f = 0) :
-    ∃ s : JetCoeffIndex K (m + 1) ι, ev K (fun _ : ι => m + 1) x s ≠ 0 ∧ s * f ∈ Ideal.span
+    (f : UniformCoordPolynomial K (m + 1) ι) (hf : ev K (fun _ : ι => m + 1) x f = 0) :
+    ∃ s : UniformCoordPolynomial K (m + 1) ι, ev K (fun _ : ι => m + 1) x s ≠ 0 ∧ s * f ∈ Ideal.span
       {g | ∃ i ∉ T, ∃ j < m + 1,
         g = (evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)).coeff j} := by
   classical
@@ -264,7 +264,7 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
     (specialized_coord_jacobian_det_ne_zero hWittEstimate T ρ x hRegularSystem2)
   set σ : MvPolynomial V Ω →ₐ[Ω] MvPolynomial V Ω :=
     aeval fun v => if v.1.1 ∈ T then C (wittCoord (m := m) x v) else X v
-  have hSigmaFix : ∀ q : JetCoeffIndex K (m + 1) ι, σ (partialSpecialization T x q) = partialSpecialization T x q := by
+  have hSigmaFix : ∀ q : UniformCoordPolynomial K (m + 1) ι, σ (partialSpecialization T x q) = partialSpecialization T x q := by
     intro q
     induction q using MvPolynomial.induction_on with
     | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply, σ]

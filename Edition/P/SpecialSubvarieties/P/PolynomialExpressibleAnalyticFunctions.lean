@@ -95,15 +95,15 @@ theorem coe_linearForm_eq_thetaDeriv (ok : D.withinBounds N) (t : D.IsCompatible
   ((map_sum (algebraMap k ℂ) _ _).trans (Finset.sum_congr rfl fun c _ =>
     congrArg ((D.A o b c : ℂ) * ·) ((t.2.2 D.c₀).1 (o, c)))).trans (ok.A o _ b).symm
 theorem coe_coordVector_eq (ok : D.withinBounds N) (p q : LayeredIndex g M → k) : (fun i => ((thetaPolynomialInputs D.ζ D.u p q i : k) : ℂ)) =
-    thetaPolynomialInputs (Special2.seq2 M) (ratio_const_of_sq_eq M (D.c₀.1 none) (tau2 D.T)) (fun c => p c) fun c => q c := by
+    thetaPolynomialInputs (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)) (fun c => p c) fun c => q c := by
   rw [← ok.ζ, ← funext ok.u]
   exact map_embedding_eq (fun a : k => (a : ℂ)) (fun _ => rfl) _ _ _ _
 theorem exists_bounded_scaled_theta_derivative (ok : D.withinBounds N) (t : D.IsCompatibleTangentLift δ Δ) {y : ℂ → ι → ℂ} (h1 : ∀ i, ∃ j, ∀ s, y s j = D.extendedParameters2 i) (h2 : ∀ p, ∃ j, ∀ s, y s j = D.SampleDomain δ p)
     (o : UpperIndex r) (c b : LayeredIndex g M) {z : ℂ → Fin g → ℂ} (h3 : ∀ e, ∃ j, ∀ s, y s j = eq_zero_of_posDef_conj M (tau2 D.T) e (z s) / eq_zero_of_posDef_conj M (tau2 D.T) c (z s)) :
     ∃ h, HasBoundedPolynomialRepresentation y (3 * N + 1) h ∧ ∀ s, eq_zero_of_posDef_conj M (tau2 D.T) c (z s) ≠ 0 → h s = 2 ^ N * derivation_div_self_sub M (tau2 D.T) c (z s) (localLift Δ o) b := by
-  have a : ∀ i, ∃ j, ∀ s, y s j = thetaPolynomialInputs (Special2.seq2 M) (ratio_const_of_sq_eq M (D.c₀.1 none) (tau2 D.T)) 0 0 i := fun i =>
+  have a : ∀ i, ∃ j, ∀ s, y s j = thetaPolynomialInputs (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)) 0 0 i := fun i =>
     (h1 (.inr i)).imp fun _ h s => (h s).trans (congrFun (ok.coe_coordVector_eq 0 0) i)
-  have a' : ∀ i, ∃ j, ∀ s, y s j = thetaPolynomialInputs (Special2.seq2 M) (ratio_const_of_sq_eq M (D.c₀.1 none) (tau2 D.T)) 0
+  have a' : ∀ i, ∃ j, ∀ s, y s j = thetaPolynomialInputs (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)) 0
       (fun e => eq_zero_of_posDef_conj M (tau2 D.T) e (z s) / eq_zero_of_posDef_conj M (tau2 D.T) c (z s)) i := by
     rintro (_ | ⟨i, e⟩)
     · exact a none

@@ -45,7 +45,7 @@ theorem dvd_of_eval_root_zero {V K K' : Type} [CommRing V] [IsDomain V] [Field K
   exact (Polynomial.modByMonic_eq_zero_iff_dvd hm).mp h0
 
 theorem algebraic_residue_in_base (hC : Estimates8) (hE : UniqueValuationAboveComponent) (M : ImportedModel)
-    (Γ : RelativeHeightBounds M) (x : Γ.L) (hx : IsAlgebraic M.residueField4 x) : ∃ c : M.residueField4, algebraMap M.residueField4 Γ.L c = x := by
+    (Γ : ComponentValuation M) (x : Γ.L) (hx : IsAlgebraic M.residueField4 x) : ∃ c : M.residueField4, algebraMap M.residueField4 Γ.L c = x := by
   by_contra hNonzero
   simp only [not_exists] at hNonzero
   have hint : IsIntegral M.residueField4 x := hx.isIntegral

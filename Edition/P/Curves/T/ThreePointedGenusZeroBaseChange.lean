@@ -108,9 +108,9 @@ theorem change (b : CopyFamilyHypotheses) (c : FieldIsoExtends) {F : Type} [Fiel
 
 end ThreePointedGenusZero
 
-theorem three_point_family_of_split_line (b : CopyFamilyHypotheses) (c : FieldIsoExtends) (split : SplittingProperties2) (final_consequence : ThreePointLineFamilyExists) : GenusZeroFourPointHeightExists := by
+theorem three_point_family_of_split_line (b : CopyFamilyHypotheses) (c : FieldIsoExtends) (split : SplittingProperties2) (hThreePointFamily : ThreePointLineFamilyExists) : GenusZeroFourPointHeightExists := by
   classical
-  obtain ⟨Φ, s, hPhiAux, hSAux, hRest, H⟩ := final_consequence
+  obtain ⟨Φ, s, hPhiAux, hSAux, hRest, H⟩ := hThreePointFamily
   obtain ⟨P₀, σ₀, t, i, g₀, hi, hz, -⟩ := H 2 (by norm_num) (by norm_num)
   have g₁ := (((b.curve_base_change_properties _ _ P₀.C).2 _ _ σ₀.change).1).trans g₀
   have key : ∀ (F : Type) [Field F] [NumberField F] (P : Pair F), ∃ w, P.C.genus2 = 0 → P.degree3 = 3 →

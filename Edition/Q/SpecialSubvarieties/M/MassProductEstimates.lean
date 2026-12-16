@@ -66,7 +66,7 @@ theorem lt_one_of_pow_eq_half {z : ℝ≥0∞} {T : ℕ} (hz : z ^ (2 * T) = 2�
   rw [hz] at h1
   exact absurd h1 (not_le.2 (ENNReal.inv_lt_one.2 (by norm_num)))
 
-theorem ratio_const_of_sq_eq {x : ℝ≥0∞} (hx : x < 1) {c d e : ℕ} (he : 0 < e) (hc : 0 < c) (hcd : c ≤ d) :
+theorem mul_inv_one_sub_pow_mul_mono {x : ℝ≥0∞} (hx : x < 1) {c d e : ℕ} (he : 0 < e) (hc : 0 < c) (hcd : c ≤ d) :
     (c : ℝ≥0∞) * (1 - x ^ (c * e))⁻¹ ≤ d * (1 - x ^ (d * e))⁻¹ := by
   have h := mul_inv_one_sub_pow_mono hx (Nat.mul_pos hc he) (Nat.mul_le_mul_right e hcd)
   have he0 : (e : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 he.ne'
@@ -159,7 +159,7 @@ theorem two_pow_mul_mass_bound {n m p T u h : ℕ} (hp : 0 < p) {z : ℝ≥0∞}
       have e2 : 2 * linearSlotWeight p (v.1, v.2.val) = (2 * v.2.val + 2) * p ^ v.2.val := by
         simp only [linearSlotWeight]; ring
       rw [e1, e2]
-      exact ratio_const_of_sq_eq hLtOne (pow_pos hp _) (by omega) (by omega)
+      exact mul_inv_one_sub_pow_mul_mono hLtOne (pow_pos hp _) (by omega) (by omega)
     · rw [if_neg hWitness, if_neg hWitness]
       have hw : copyWeight p i (v.1, v.2.val) = 0 := by simp [copyWeight, hWitness]
       rw [hw, Nat.sub_zero]
@@ -247,11 +247,11 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
       · rw [if_pos hWitness]
         have h2 : copyTailWeight p i0 (v.1, v.2.val) = p ^ v.2.val := by simp [copyTailWeight, hWitness, hk]
         rw [h1, h2, two_mul_mul_sub_eq _ _ hk, e2]
-        exact ratio_const_of_sq_eq hLtOne (pow_pos hp _) (by omega) (by omega)
+        exact mul_inv_one_sub_pow_mul_mono hLtOne (pow_pos hp _) (by omega) (by omega)
       · rw [if_neg hWitness]
         have h2 : copyTailWeight p i0 (v.1, v.2.val) = 0 := by simp [copyTailWeight, hWitness]
         rw [h1, h2, Nat.sub_zero, e2, ← mul_assoc]
-        exact ratio_const_of_sq_eq hLtOne (pow_pos hp _) (by omega) (by omega)
+        exact mul_inv_one_sub_pow_mul_mono hLtOne (pow_pos hp _) (by omega) (by omega)
   · rw [prod_pair (fun _ j => if j = 0 then 1 else 2 * j + 2),
       prod_pair (fun a j => if j = 0 then 1 else if a = i0 then 2 * j - 1 else 2 * j)]
     try dsimp only

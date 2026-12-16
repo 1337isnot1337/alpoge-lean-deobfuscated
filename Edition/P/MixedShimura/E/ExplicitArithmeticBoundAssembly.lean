@@ -152,7 +152,7 @@ theorem exists_theta_lift_doubled (hMulLeftLe : GaloisCompositionAndLevelFourAct
   have n1 := (map_ne_zero σ).2 n0
   obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
-    rw [ratio_const_of_sq_eq, map_div₀, h c, div_eq_div_iff n1 n0] at this
+    rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
     linear_combination -this⟩
@@ -300,7 +300,7 @@ theorem assemble_final_from_parts : Ext → GlobalSections2 → HeightAxioms →
   clear co hDiagCoeff b zero_add_shift_eq_mixed_add_zero hT rk
   generalize tau2 T = τ at *
   generalize lowerUnit T = v at *
-  have hk : Support2 M k τ := ⟨hr.1, hTRank, hDegBound26, fun a b => by rw [ratio_const_of_sq_eq, nu]; exact s0.2.2 _ _⟩
+  have hk : Support2 M k τ := ⟨hr.1, hTRank, hDegBound26, fun a b => by rw [valueRatio, nu]; exact s0.2.2 _ _⟩
   have T' := (d.2 τ hr.1).1
   have hXNonneg : (0 : ℝ) ≤ X := Nat.cast_nonneg X
   obtain ⟨b1, b2, hPowLe55, 𝔩, hl, hSumLe45⟩ := hBeta20 τ k _ hr hk (integral_size_of_height h0 hMulFactLe hk (nu ▸ ne M M0 rho_inv_mul_rho 0) dX (nu ▸ s0.2.1.trans hX))

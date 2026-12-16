@@ -182,7 +182,7 @@ theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G)
   obtain ⟨V', r, A, P', p1, p2, hPropV, ⟨σ₀, hSigmaSpec⟩, hRestProp, -, hFinal⟩ :=
     exists_bounded_split_gadget R' ln (large_growth_iterate g b₀ 4) (t1.2.1.1.trans (up g N 3 4)) hSingleProp a2 le_rfl hLevel24 (up g N 0 4)
   obtain rfl : V' = ⊤ := eq_top_iff.2 fun x _ => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ((hRestProp _).2 fun σ => R'.ran _))
-  obtain ⟨q, q0, hq⟩ := ratio_const_of_sq_eq P' (φ := φ) (hLeft ▸ inj) (hLeft ▸ hm)
+  obtain ⟨q, q0, hq⟩ := exists_pos_rat_smul_killing P' (φ := φ) (hLeft ▸ inj) (hLeft ▸ hm)
   rw [hRight] at hq
   have im := complex_dimension_sl_two hIndexJ H.mem (Φ := realMatrix α) (fun x y e => ofReal_injective2 (inj ((realCast_reindex_mulVec α x).symm.trans ((congrArg permutationTags e).trans (realCast_reindex_mulVec α y)))))
     (Top.U.IsAdjointIntertwiner.splitting_map ℝ (ad_intertwine hm)) z (Rat.cast_pos.2 q0) (hq.trans (Rat.cast_smul_eq_qsmul ℝ _ _).symm) (V := project2 V) fun x =>

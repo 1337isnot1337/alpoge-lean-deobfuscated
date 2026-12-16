@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.BoxCombinatorics
 open Siegel2 MixedShimura2.periodMatrix3 MvPolynomial ZilberPink3
-open GrowthBounds (E IsTrivialOn Le le_E_succ_of_Le cross_layer_cons_zero le_E CoordDual)
+open GrowthBounds (E IsTrivialOn Le le_E_succ_of_Le le_E_one_of_Le le_E CoordDual)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient)
 open Siegel2.F (coordForm)
 attribute [local irreducible] GrowthBounds.E PureShimuraBounds2.A
@@ -146,12 +146,12 @@ theorem keyVanishing (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : 
   obtain ⟨j, hj⟩ : ∃ j, μ + b + 1 = j := ⟨_, rfl⟩
   have hLe6 : Le 6 (d + b) j := hj ▸ (hLe4.add (Le.pairSub le_add_self)).add Le.discriminant_estimates_le_bound
   have a7 : Le 9 (d + b) (μ + j * v + 2) := Le.add (Le.add hLe4.mono (hLe6.mul a2)) Le.discriminant_estimates_le_bound
-  have hCardLe : Fintype.card (Fin j → κ) ≤ E 1 (d + b) := cross_layer_cons_zero B (by simpa using (a1.pow hLe6).mono (k := 99))
+  have hCardLe : Fintype.card (Fin j → κ) ≤ E 1 (d + b) := le_E_one_of_Le B (by simpa using (a1.pow hLe6).mono (k := 99))
   choose Φ hAtZero3 f1 f2 hCombined3 using hParams (j := j) (w := μ + j * v) G fx hRelation3 p1 normExponent hV ev hd (B.E 1) (hμ ▸ le_rfl)
-    (cross_layer_cons_zero B (Le.add a7.mono (Le.mul hLe6.mono a1))) (cross_layer_cons_zero B hLe3.mono) (cross_layer_cons_zero B (Le.add Le.discriminant_estimates_le_bound (Le.mul (Le.add a2 Le.discriminant_estimates_le_bound) a3)))
-    (cross_layer_cons_zero B (Le.add Le.discriminant_estimates_le_bound hLe6.mono))
+    (le_E_one_of_Le B (Le.add a7.mono (Le.mul hLe6.mono a1))) (le_E_one_of_Le B hLe3.mono) (le_E_one_of_Le B (Le.add Le.discriminant_estimates_le_bound (Le.mul (Le.add a2 Le.discriminant_estimates_le_bound) a3)))
+    (le_E_one_of_Le B (Le.add Le.discriminant_estimates_le_bound hLe6.mono))
   rw [show E 2 (E 1 (d + b)) = E 3 (d + b) from GrowthBounds.E_comp 2 1 _] at f1
-  obtain ⟨isSpecial, neighborhood, h, hOptimal9⟩ := H (PureShimuraBounds2.A 3 (d + b)) j ((cross_layer_cons_zero B hLe6.mono).trans (E_le_A_three B))
+  obtain ⟨isSpecial, neighborhood, h, hOptimal9⟩ := H (PureShimuraBounds2.A 3 (d + b)) j ((le_E_one_of_Le B hLe6.mono).trans (E_le_A_three B))
   obtain ⟨blockFamily2, hFamilyPrime2⟩ := exists_importedModel_piPower normExponent j
   replace hOptimal9 := hOptimal9 (Set.range fun cc => rename (Sum.inr ∘ cc) (Φ cc)) (by
     rintro _ ⟨cc, rfl⟩
@@ -160,7 +160,7 @@ theorem keyVanishing (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : 
       refine (p2 _ _ _ (2 ^ E 3 (d + b)) (f1 cc).1 (fun m => by exact_mod_cast (f1 cc).2 m) _ ρ r1 fun i => r2 _).trans
         (mul_le_mul ?_ (pow_le_pow_right₀ r1 (E_le_A_three B)) (by positivity) (by positivity))
       have : (E 3 (d + b) + 1) ^ (μ + j * v + 2) * 2 ^ E 3 (d + b) ≤ 2 ^ PureShimuraBounds2.A 3 (d + b) := ((le_E_succ_of_Le (k := 3) B (Le.mul (Le.pow
-        (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.pairSub (GrowthBounds.up (cross_layer_cons_zero B a7.mono)))) (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)))).trans
+        (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.pairSub (GrowthBounds.up (le_E_one_of_Le B a7.mono)))) (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)))).trans
         (E_le_A_three B)).trans Nat.lt_two_pow_self.le
       rw [Fintype.card_fin]
       exact_mod_cast this

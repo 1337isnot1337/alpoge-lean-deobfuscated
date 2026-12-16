@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittEvaluationAndDescentOperators
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 structure PolynomialShiftData (ι κ : Type) [Fintype ι] [Fintype κ] (c N : ℕ) where
   ρ : κ → MvPolynomial ι ℤ
@@ -28,20 +28,20 @@ structure PolynomialShiftData (ι κ : Type) [Fintype ι] [Fintype κ] (c N : �
 namespace PolynomialShiftData
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {c p : ℕ} [Fact p.Prime] (S : PolynomialShiftData ι κ c p) (K : Type) [Field K]
 
-def shift : JetCoeffIndex K 2 ι →ₐ[K] JetCoeffIndex K 2 (ι ⊕ Option κ) := ev K _ fun l =>
+def shift : UniformCoordPolynomial K 2 ι →ₐ[K] UniformCoordPolynomial K 2 (ι ⊕ Option κ) := ev K _ fun l =>
   wittVariables p (fun _ : ι ⊕ Option κ => 2) K (.inl l) + WittVector.teichmuller p ((wittEvalPoly p K (S.η l)).coeff 0)
 
-def seriesSubstitution : CoordinateFamily p (ι ⊕ Option κ) (Polynomial (Polynomial (JetCoeffIndex K 2 ι)))
+def seriesSubstitution : CoordinateFamily p (ι ⊕ Option κ) (Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)))
   | .inl l => WittVector.map (Polynomial.C.comp Polynomial.C) (wittVariables p (fun _ : ι => 2) K l)
   | .inr none => WittVector.teichmuller p (Polynomial.C Polynomial.X)
   | .inr (some i) => WittVector.teichmuller p
       (Polynomial.X * Polynomial.C (Polynomial.C ((wittEvalPoly p K (S.ρ i)).coeff 0)))
 
-def clearedShiftSum (A : JetCoeffIndex K 2 ι) : JetCoeffIndex K 2 ι :=
+def clearedShiftSum (A : UniformCoordPolynomial K 2 ι) : UniformCoordPolynomial K 2 ι :=
   ∑ j ∈ Finset.range p, Polynomial.eval ((wittEvalPoly p K S.Δ).coeff 0)
     (Polynomial.reflect (2 * p) ((ev K _ (S.seriesSubstitution K) (S.shift K A)).coeff j))
 
-def shiftRelationIdeal : Ideal (JetCoeffIndex K 2 (ι ⊕ Option κ)) :=
+def shiftRelationIdeal : Ideal (UniformCoordPolynomial K 2 (ι ⊕ Option κ)) :=
   Ideal.span (Set.range fun i : κ => (wittEvalPoly p K (X (.inr (some i)))).coeff 0) ^ p ⊔
     Ideal.span {(wittEvalPoly p K (X (.inr none) * rename .inl S.Δ - 1)).coeff 0}
 end PolynomialShiftData

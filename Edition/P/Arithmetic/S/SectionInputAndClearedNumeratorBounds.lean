@@ -259,10 +259,10 @@ theorem shape_monomial_bound : ShapeMonomialBound := by
     split_ifs
     · exact hX _
     · exact h0
-  · unfold shiftedCoordPoly coord2 exists_uniform_multiplier_of_lifts
+  · unfold shiftedCoordPoly coord2 unitFactorVariable
     have := hW f l
     exact mono hL (by omega) (bounded_X_mul_X_pow hL _ _ _)
-  · unfold inverseUnitPoly exists_uniform_multiplier_of_lifts
+  · unfold inverseUnitPoly unitFactorVariable
     have := hW f l
     exact mono hL (by split_ifs <;> omega) (bounded_X_pow3 hL _ _)
   · unfold leadingCoordPowerPoly coord2
@@ -350,7 +350,7 @@ private theorem bounded_tangent_entry (hL : PolynomialBoundProperties) (𝓛 : R
 private theorem bounded_scaled_place_matrix_entry (hL : PolynomialBoundProperties) {g : ℕ} (P : Wiring s r φ)
     (𝓛 : RationalPolynomialData (Fin s) r) (hσ : ∀ (j : ℕ) k, P.σ j k ≤ g) (j : Fin (s + 1)) (f : φ)
     (l : Fin s ⊕ Fin r) (k : Fin (s + r)) : Bounded2 (g + 2) (scaledWiringMatrix P 𝓛 j f l k) := by
-  have hu : Bounded2 1 (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) :=
+  have hu : Bounded2 1 (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) :=
     bounded_by_one hL (Or.inl ⟨_, rfl⟩)
   have hSizeOne : Bounded2 1 (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) := by
     apply bounded_by_one hL

@@ -1,7 +1,7 @@
 /- Reading edition
-Relates infinitely many normalized solutions with eighth power valuations outside finitely
-many places to infinitely many points on y² = x³ + x + 2, using valuation and finiteness
-arguments.
+Assume the tuple height bound and finiteness outside the elliptic image. For
+a finite S containing the places over two, infinitely many normalized admissible
+tuples exist exactly when y² = x³ + x + 2 has infinitely many points.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -36,13 +36,13 @@ theorem finite_normalized_log_height_le (F : Type) [Field F] [NumberField F] (B 
   rw [logHeight₁_eq_logHeight, e]
   exact (logHeight_comp_le _ a).trans hB
 
-theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOcticPointsOutsideEllipticImage) (hC : (hScale11 F).Finite)
+theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOcticPointsOutsideEllipticImage) (hC : (affineEllipticPoints F).Finite)
     (j : Fin 3) :
     {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ planeOcticForm (a ∘ swapOneSucc j) = 0}.Finite := by
   let φ : (Fin 4 → F) → Fin 4 → F := fun a => (-32 / a (swapOneSucc j 3)) • (a ∘ swapOneSucc j)
   refine Set.Finite.of_finite_image (f := φ) (((hD F).union (hC.image ellipticToOctic)).subset ?_) ?_
   · rintro _ ⟨a, ⟨h0, hP, hO⟩, rfl⟩
-    by_cases hm : φ a ∈ ellipticToOctic '' hScale11 F
+    by_cases hm : φ a ∈ ellipticToOctic '' affineEllipticPoints F
     · exact Or.inr hm
     · refine Or.inl ⟨?_, ?_, ?_, hm⟩
       · show -32 / a (swapOneSucc j 3) * a (swapOneSucc j 3) = -32
@@ -63,7 +63,7 @@ theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOc
 
 theorem forward (hA : FullTupleHeightBound) (hD : FiniteOcticPointsOutsideEllipticImage) (F : Type) [Field F] [NumberField F]
     (S : Set (HeightOneSpectrum (𝓞 F))) (hS : S.Finite)
-    (h : {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite) : (hScale11 F).Infinite := by
+    (h : {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite) : (affineEllipticPoints F).Infinite := by
   intro hC
   apply h
   refine ((finite_normalized_log_height_le F (ack 13 28 * primeLogNormSum (· ∈ S) +
@@ -80,7 +80,7 @@ theorem sq_roots_finite {F : Type} [Field F] (c : F) : {y : F | y ^ 2 = c}.Finit
     simpa [Polynomial.mem_nthRoots] using hy
 
 theorem curve_points_finite_fiber {F : Type} [Field F] (X : Set F) (hX : X.Finite) :
-    {P : F × F | P ∈ hScale11 F ∧ P.1 ∈ X}.Finite := by
+    {P : F × F | P ∈ affineEllipticPoints F ∧ P.1 ∈ X}.Finite := by
   refine (hX.biUnion fun x _ =>
     (Set.finite_singleton x).prod (sq_roots_finite (x ^ 3 + x + 2))).subset ?_
   rintro ⟨x, y⟩ ⟨hP, hx⟩
@@ -371,9 +371,9 @@ theorem curve_point_gives_solution {F : Type} [Field F] [NumberField F] (x y : F
       simp
 
 theorem backward (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
-    (hS2 : ∀ v ∉ S, v.valuation F 2 = 1) (h : (hScale11 F).Infinite) :
+    (hS2 : ∀ v ∉ S, v.valuation F 2 = 1) (h : (affineEllipticPoints F).Infinite) :
     {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite := by
-  let G : Set (F × F) := {P | P ∈ hScale11 F ∧ badLocus P.1 ≠ 0}
+  let G : Set (F × F) := {P | P ∈ affineEllipticPoints F ∧ badLocus P.1 ≠ 0}
   have hG : G.Infinite := by
     intro hGf
     apply h

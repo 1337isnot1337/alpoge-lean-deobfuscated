@@ -39,15 +39,15 @@ theorem exists_chart_coordinates2 : ∃ x : Fin (r + 1) → Γ(G.X.left, chartOp
   refine (preimage_chartOpen_top_iff_coords hψ _ j).1 ?_
   rw [morphism_pointOfMorphism, (chartOpen_isAffineOpen hj hψ).fromSpec_preimage_self]
 
-def ratio_const_of_sq_eq : Fin (r + 1) → Γ(G.X.left, chartOpen2 hψ j) := (exists_chart_coordinates2 hψ hj).choose
+def chartCoords : Fin (r + 1) → Γ(G.X.left, chartOpen2 hψ j) := (exists_chart_coordinates2 hψ hj).choose
 
-theorem ratio_self2 : ratio_const_of_sq_eq hψ hj j = 1 :=
+theorem ratio_self2 : chartCoords hψ hj j = 1 :=
   letI := (chartBaseMap3 hψ hj).toAlgebra
   (T.pointLift (exists_chart_coordinates2 hψ hj).choose_spec).1
 
 theorem chart_coords_eval_spec {R : Type} [CommRing R] [Algebra K R] (P : T.CoordinateFamily R)
     (h : ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ j) :
-    T.FieldInequalityAt P j fun i => value2 (ψ R P).toMul.left _ (ratio_const_of_sq_eq hψ hj i) := by
+    T.FieldInequalityAt P j fun i => value2 (ψ R P).toMul.left _ (chartCoords hψ hj i) := by
   letI := (chartBaseMap3 hψ hj).toAlgebra
   have e₁ := spec_map_section_eval_from_spec (chartOpen_isAffineOpen hj hψ) h
   have hc := eval_comp_chartConstants_eq hψ hj (algebraMap K R) _ (Over.w (ψ R P).toMul) h
@@ -65,7 +65,7 @@ theorem chartLift_mk_eq_aeval {R : Type} [CommRing R] [Algebra K R] (x : Fin (r 
   Ideal.Quotient.lift_mk _ _ _
 
 theorem section_eq_eval_poly_coords (s : Γ(G.X.left, chartOpen2 hψ j)) :
-    ∃ p : MvPolynomial (Fin (r + 1)) K, s = p.eval₂ (chartBaseMap3 hψ hj) (ratio_const_of_sq_eq hψ hj) := by
+    ∃ p : MvPolynomial (Fin (r + 1)) K, s = p.eval₂ (chartBaseMap3 hψ hj) (chartCoords hψ hj) := by
   letI := (chartBaseMap3 hψ hj).toAlgebra
   have hU := chartOpen_isAffineOpen hj hψ
   have hat := (exists_chart_coordinates2 hψ hj).choose_spec
@@ -87,7 +87,7 @@ theorem section_eq_eval_poly_coords (s : Γ(G.X.left, chartOpen2 hψ j)) :
 theorem exists_polynomial_section (s : Γ(G.X.left, chartOpen2 hψ j)) :
     ∃ p : MvPolynomial (Fin (r + 1)) K, ∀ (R : Type) [CommRing R] (e : K →+* R) (P : Spec (.of R) ⟶ G.X.left),
       P ≫ G.X.hom = specMap2 e → ∀ h : ⊤ ≤ P ⁻¹ᵁ chartOpen2 hψ j,
-        value2 P _ s = p.eval₂ e fun i => value2 P _ (ratio_const_of_sq_eq hψ hj i) := by
+        value2 P _ s = p.eval₂ e fun i => value2 P _ (chartCoords hψ hj i) := by
   obtain ⟨p, rfl⟩ := section_eq_eval_poly_coords hψ hj s
   refine ⟨p, fun R _ e P hP h => ?_⟩
   rw [value_eq_section_eval h, eval₂_comp_left, eval_comp_chartConstants_eq hψ hj e P hP h]
@@ -98,7 +98,7 @@ theorem exists_polynomial_section (s : Γ(G.X.left, chartOpen2 hψ j)) :
 include hj in
 theorem mem_chart_iff_isUnit_coord {i : Fin (r + 1)} (hi : T.IsChartIndex i) {R : Type} [CommRing R] [Algebra K R]
     (P : T.CoordinateFamily R) (h : ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ j) :
-    ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ i ↔ IsUnit (value2 (ψ R P).toMul.left _ (ratio_const_of_sq_eq hψ hj i)) := by
+    ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ i ↔ IsUnit (value2 (ψ R P).toMul.left _ (chartCoords hψ hj i)) := by
   have hPsiProp := chart_coords_eval_spec hψ hj P h
   rw [preimage_chartOpen_top_iff_coords]
   constructor

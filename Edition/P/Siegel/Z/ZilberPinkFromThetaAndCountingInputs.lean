@@ -17,7 +17,7 @@ def NormalizedThetaGaloisAtLevel (g M : ℕ) : Prop := ∀ (σ : ℂ ≃+* ℂ),
 def AnalyticUniformizationAtLevel (g M : ℕ) : Prop := ∀ (τ : ℂ → CoordinateFamily g) (c₀ : LayeredIndex g M), LocalModelGrowth τ →
   (∀ t ∈ Metric.ball (0 : ℂ) 1, bound_of_combined_polynomial_families M (τ t) c₀ ≠ 0) → ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 (τ 0) ∧
     (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (τ 0)) ∧
-    ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy τ) → HasTranscendenceDegreeAtMost b (fun t => ratio_const_of_sq_eq M c₀ (τ t)) → hFinMod 𝔩 (τ 0) + 1 ≤ a + b
+    ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy τ) → HasTranscendenceDegreeAtMost b (fun t => valueRatio M c₀ (τ t)) → hFinMod 𝔩 (τ 0) + 1 ≤ a + b
 def CountingImpliesArcAtLevel (g M : ℕ) (c : ℝ) : Prop := ∀ (V : Set (CoordinateFamily g)) (ε : ℝ), Closed2 (thetaForms M) V → 0 < ε →
   ∃ C : ℝ, ∀ (T : ℝ) (S : Finset (CoordinateFamily g)) (v : CoordinateFamily g → TensorMatrix g ℤ), 1 ≤ T →
     (∀ p ∈ S, p ∈ V ∧ IsReduced3 c p ∧ PreservesPeriodFlag ((v p).map (Int.cast : ℤ → ℂ)) p ∧ ∀ a b, |(v p a b : ℝ)| ≤ T) →
@@ -37,7 +37,7 @@ def Over (Γ : Subgroup (SubFamily g)) (M : ℕ) : Prop := ∀ γ : SubFamily g,
 
 def ten_pow_eight_le_T : Prop := ∀ g M, 0 < M → NormalizedThetaGaloisAtLevel g M →
   (∀ σ : ℂ ≃+* ℂ, σ (seq2 M) = seq2 M → ∀ p ∈ siegelProof g, ∃ p' u, GaloisCompatibleData σ p p' u ∧ F.GaloisRelated (siegelProof g) (bound_of_combined_polynomial_families M) σ p p') ∧
-  ∀ p : CoordinateFamily g, IsSpecialPoint p → ∀ c₀ c, ratio_const_of_sq_eq M c₀ p c ∈ F.AlgNumbers
+  ∀ p : CoordinateFamily g, IsSpecialPoint p → ∀ c₀ c, valueRatio M c₀ p c ∈ F.AlgNumbers
 def LevelThreeSpecialSetDescription : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 →
   (∀ S, IsSpecialSet (diagonal_equalizer_stable g M) S ↔ ∃ (𝔥 : Lie g) (τ : CoordinateFamily g), IsAdmissibleExtension 𝔥 τ ∧ S = relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔥 τ)) ∧
   (∀ S, IsSpecialSet (diagonal_equalizer_stable g M) S → ∀ γ : SubFamily g, IsSpecialSet (diagonal_equalizer_stable g M) (act2 γ.1 '' S)) ∧

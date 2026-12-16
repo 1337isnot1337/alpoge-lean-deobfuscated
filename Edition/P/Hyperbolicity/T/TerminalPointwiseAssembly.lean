@@ -46,10 +46,10 @@ theorem terminal_pointwise_assembly (hGram11 : GramExistenceAndDeterminantChange
   have hrel : ∀ G : MvPolynomial (FrameVariable2 n Y.M) k, aeval s G = 0 → ∀ p ∈ Z.periodPoints2, aeval (w p) G = 0 :=
     fun G hG p hp => chart_relation_vanishes hZ hS hG hp
   have hRatio : ∀ (a : Fin (n + 1)) (p : ComplexVec n × ℂ),
-      Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame a i))) 1 p = fun i => w p (.frame a i) := by
+      Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame a i))) 1 p = fun i => w p (.frame a i) := by
     intro a p
     funext i
-    simp only [PeriodRepresentation.ratio_const_of_sq_eq, hw, chartValues, pow_one]
+    simp only [PeriodRepresentation.normalizedPolynomialEval, hw, chartValues, pow_one]
     rw [hZ.point_eval_C_delta, point_eval_eq_eval_complexification]
   have hFrameOne : ∀ p ∈ Z.periodPoints2, w p (.frame 0 0) = 1 := fun p hp => by
     simp only [hw, chartValues, hS2, div_self (hΔ p hp)]
@@ -116,13 +116,13 @@ theorem terminal_pointwise_assembly (hGram11 : GramExistenceAndDeterminantChange
     have h0 : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun _ _ => by positivity
     exact pow_pos (div_pos (norm_pos_iff.2 hp.2) (pow_pos (by linarith) _)) _
   have hdiff : ∀ U τ, Z.IsLocalSection U τ → ∀ y ∈ U, ∀ a i,
-      DifferentiableAt ℂ (fun z => Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame a i))) 1 (z, τ z) i) y
+      DifferentiableAt ℂ (fun z => Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame a i))) 1 (z, τ z) i) y
           := by
     intro U τ hU y hy a i
-    simpa [PeriodRepresentation.ratio_const_of_sq_eq, pow_one] using differentiableAt_chart_ratio Z (complexifyPolynomial (S (.frame a i))) hU hy
+    simpa [PeriodRepresentation.normalizedPolynomialEval, pow_one] using differentiableAt_chart_ratio Z (complexifyPolynomial (S (.frame a i))) hU hy
   have hDeriv : ∀ U τ, Z.IsLocalSection U τ → ∀ y ∈ U,
-      chartFrame2 (fun z => Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z, τ z)) y =
-        fun a => Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame a i))) 1 (y, τ y) := by
+      chartFrame2 (fun z => Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z, τ z)) y =
+        fun a => Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame a i))) 1 (y, τ y) := by
     intro U τ hU y hy
     funext a
     refine Fin.cases ?_ (fun j => ?_) a
@@ -130,7 +130,7 @@ theorem terminal_pointwise_assembly (hGram11 : GramExistenceAndDeterminantChange
     · simp only [chartFrame2, Fin.cons_succ]
       funext i
       rw [fderiv_apply_coord3 (hdiff U τ hU y hy 0)]
-      simp only [PeriodRepresentation.ratio_const_of_sq_eq, pow_one]
+      simp only [PeriodRepresentation.normalizedPolynomialEval, pow_one]
       exact hRightTerminal2 k K n ξ t Δ Z (D j) j (Y.x i) (S (.frame 0 i)) (S (.frame j.succ i)) hZ (fun i'
           => hD i' j)
         (by rw [hS]; simp [hs, frameVariableValue, derivationFrame]) (by rw [hS]; simp [hs, frameVariableValue,
@@ -142,11 +142,11 @@ theorem terminal_pointwise_assembly (hGram11 : GramExistenceAndDeterminantChange
     · obtain ⟨e, he⟩ := C.homogeneous m
       rw [gradient_dot_self_of_is_homogeneous he, (hFrameMem p hp).2 m, mul_zero]
     · obtain ⟨U, τ, hU, hpU, hτ⟩ := hLocal p hp
-      have hχ : DifferentiableAt ℂ (fun z => Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z,
+      have hχ : DifferentiableAt ℂ (fun z => Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z,
           τ z)) p.1 :=
         differentiableAt_pi.2 (hdiff U τ hU p.1 hpU 0)
       have hEqn : ∀ᶠ z in 𝓝 p.1,
-          eval (Z.ratio_const_of_sq_eq (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z, τ z)) (C.eqn m) = 0 := by
+          eval (Z.normalizedPolynomialEval (fun i => complexifyPolynomial (S (.frame 0 i))) 1 (z, τ z)) (C.eqn m) = 0 := by
         filter_upwards [hU.1.mem_nhds hpU] with z hz
         rw [hRatio]
         exact (hFrameMem _ (hU.2.2 z hz)).2 m

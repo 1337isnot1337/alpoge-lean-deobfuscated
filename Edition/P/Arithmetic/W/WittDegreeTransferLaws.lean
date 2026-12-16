@@ -227,13 +227,13 @@ def DegreeTransferLaws : Prop :=
 def GeodesicGradingEstimate : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (b C : ℕ) (J t : ℝ) (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ),
-    ParameterSet S b J t → ContainsSpecialLinear2 n b C S.c₀ J t → JointLawApproximation Z z π → (∀ α, t ^ 2 ≤ z α) → (Fintype.card σ : ℝ) ≤ J →
+    ParameterSet S b J t → LargeParameterBounds n b C S.c₀ J t → JointLawApproximation Z z π → (∀ α, t ^ 2 ≤ z α) → (Fintype.card σ : ℝ) ≤ J →
     StructuralData S Z (π + J⁻¹) 0
 
 def WittMassEstimate : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (b C : ℕ) (J t : ℝ) (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ) (a : σ × Fin n → ℝ≥0),
-    ParameterSet S b J t → ContainsSpecialLinear2 n b C S.c₀ J t → (∀ α, z α ∈ S.sizes ∧ LawApproximation (Z α) (z α) π) → π ≤
+    ParameterSet S b J t → LargeParameterBounds n b C S.c₀ J t → (∀ α, z α ∈ S.sizes ∧ LawApproximation (Z α) (z α) π) → π ≤
             J ^ (-1 / 2 : ℝ) →
     ((Fintype.card σ : ℝ) * n ≤ t ^ 7) → ∑ x, (a x : ℝ) ≤ t ^ 3 →
     ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 16)⌋₊ ∧ S.ActiveKeysBounded y ∧

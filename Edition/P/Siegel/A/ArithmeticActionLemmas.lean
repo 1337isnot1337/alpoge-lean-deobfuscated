@@ -95,7 +95,7 @@ theorem hComp11 (routing_lower_bound : GramDeterminantBounds) (map_arithmeticAct
   have hTraceBound := fun i => root_mem_subfield hM hk.2.2.1 (hOneLeZ2 i)
   refine ⟨⟨(routing_lower_bound g).1 _ _ ▸ (((routing_lower_bound g).2.2.2 _ sp).2 τ hk.1).1, hk.2.1, hk.2.2.1, π.surjective.forall₂.2 fun i j => ?_⟩,
     fun η ⟨hBaseCase7, t, t0, ht⟩ => ⟨hBaseCase7, t / s, div_ne_zero t0 s0, π.surjective.forall.2 fun i => ?_⟩⟩
-  · rw [ratio_const_of_sq_eq, h, h, mul_div_mul_comm, mul_div_mul_left _ _ s0]
+  · rw [valueRatio, h, h, mul_div_mul_comm, mul_div_mul_left _ _ s0]
     exact mul_mem (div_mem (hTraceBound j) (hTraceBound i)) (hk.2.2.2 i j)
   · rw [h, show t / s * (s * ζ i * bound_of_combined_polynomial_families M τ i) = ζ i * (t * bound_of_combined_polynomial_families M τ i) by field_simp]
     refine ⟨mul_mem (hTraceBound i) (ht i).1, (IsIntegral.of_pow (by positivity) (hOneLeZ2 i ▸ isIntegral_one)).mul (ht i).2.1,

@@ -106,7 +106,7 @@ theorem gram_reduction : GlobalPositivityFromOnePoint → IntegerLatticeCramerBo
   classical
   intro pos gram g R₀ hR hg₀
   let p := (SymplecticIndex g × SymplecticIndex g) × (SymplecticIndex g × SymplecticIndex g)
-  have b₀ : Fintype.card p ≤ GrowthBounds.E 1 R₀ := GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.card_prod_prod_le (GrowthBounds.Le.pairSub hg₀))
+  have b₀ : Fintype.card p ≤ GrowthBounds.E 1 R₀ := GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.card_prod_prod_le (GrowthBounds.Le.pairSub hg₀))
   obtain ⟨c₀, b₁, hc₀⟩ := gram p _ (hR.E 1) b₀
   rw [GrowthBounds.E_comp] at b₁
   refine ⟨(Fintype.card p + 1) * Fintype.card p + 1 + c₀ + Fintype.card p, (by

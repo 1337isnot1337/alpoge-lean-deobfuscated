@@ -98,7 +98,7 @@ theorem scaled_adjoint_mem_hom {L : Scheme2 Γ ι} {χ : Γ → ProfiniteInteger
 end TorsionPoints2.P.IntegralAdjoints
 
 open Matrix TorsionPoints2.P.IntegralAdjoints in
-theorem TorsionPoints2.P.integral_adjoints_and_trace_nondegeneracy_of_base (hTorsionInput2 : TorsionPoints2.ApproximationStatement) : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy := by
+theorem TorsionPoints2.P.integral_adjoints_and_trace_nondegeneracy_of_base (hTorsionInput2 : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy := by
   intro Γ ι _ _ _ L χ E Δ hinv
   have hinv' := hinv
   obtain ⟨-, ⟨-, hQ⟩, -⟩ := hinv'

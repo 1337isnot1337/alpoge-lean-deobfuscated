@@ -57,7 +57,7 @@ theorem isAut_unipotent_real (left_supplement_of_base : UniformBounds2.AnalyticF
 theorem sizeAtMost_mono2 (hHeightDomination : UniformPoints2.W.HeightDominationRules) {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] {s s' : ℕ} {z : σ → K} (h : UniformPoints2.V.BoundedAlgebraicPresentation k s z) (l : s ≤ s') : UniformPoints2.V.BoundedAlgebraicPresentation k s' z :=
   let ⟨a, b, c, θ, d, e⟩ := h; ⟨a.trans l, b, c.trans l, θ, d, ((hHeightDomination k K _ _ z ![θ] s s').2.1 e).1 l⟩
 theorem lie_envelope_dimension_of_inputs (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (generalType_criterion_of_inputs : UniformBounds2.GeneralTypeOfHeightBounds) (general_type_pure_transcendental_descent : UniformBounds2.generalTypePureTranscendentalDescent) (rankEmbeddings_of_tensorPow : UniformBounds2.ProductEmbeddingStructure) (vec : UniformBounds2.derivationMatrixRigidity) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (hHeightDomination : UniformPoints2.W.HeightDominationRules) (width_rank_height_bound : UniformPoints2.V.WidthRankAndHeightBound) (rev : UniformPoints2.V.smallHeightChartExists)
-    (bounded_integral_trace_projection : UniformPoints2.V.SizeBoundFiberDescent) : UniformPoints2.V.LieEnvelopeDimensionCondition := by
+    (bounded_integral_trace_projection : UniformPoints2.V.SizeBoundFiberDescent) : UniformPoints2.V.SubfieldExistenceFromGrowthBasis := by
   obtain ⟨fwdPart, d1, d2⟩ := width_rank_height_bound
   obtain ⟨UniformizationLift, v1, v2⟩ := rev
   obtain ⟨CP, p1, p2⟩ := bounded_integral_trace_projection

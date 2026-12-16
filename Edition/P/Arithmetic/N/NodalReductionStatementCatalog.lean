@@ -27,7 +27,7 @@ def FiniteHyperplaneAvoidance2 : Prop := holdsForValuedModels fun L Ω F _ _ _ _
   (∀ (c : Ω) (l : L), b (c - algebraMap L Ω l) < 1 → φ (algebraMap Ω F c) = l) →
     ∃ β, V.IsRegular3 f β ∧ ∀ a ∈ V.A Ω f, V.ev β a = φ a
 
-def DiagonalFunctionalStep : Prop := FunctionFieldInputs → GaussNormProperties2 → GaussPointPolynomialNorm → ClosureToolkitHolds → RegularityOfEnumeration → RelativeHeightBounds → ResidueDiskRootCount → FiniteHyperplaneAvoidance2
+def DiagonalFunctionalStep : Prop := FunctionFieldInputs → GaussNormProperties2 → GaussPointPolynomialNorm → ClosureToolkitHolds → RegularityOfEnumeration → ResidueDiskOrderSum → ResidueDiskRootCount → FiniteHyperplaneAvoidance2
 
 def orthogonalCore : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f, EnumeratesGaussValuations b V.v f →
@@ -56,7 +56,7 @@ def OrderSumBound : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f β, EnumeratesGaussValuations b V.v f → V.IsRegular3 f β → ∀ a ∈ V.A Ω f, (∀ i, V.v i a = 1) →
   ∑ᶠ (x) (_ : V.Compatibility2 b f β x), x.order3 a = ∑ᶠ (β') (_ : V.Auxiliary3 Ω f β β'), β'.2.order3 (V.red β'.1 a)
 
-def AuxiliaryConclusionReduction : Prop := FunctionFieldInputs → ClosureToolkitHolds → RegularityOfEnumeration → RelativeHeightBounds → ComponentGermUniqueness → orthogonalCore → PowerPerturbationPreservesRegularity → OrderSumBound
+def AuxiliaryConclusionReduction : Prop := FunctionFieldInputs → ClosureToolkitHolds → RegularityOfEnumeration → ResidueDiskOrderSum → ComponentGermUniqueness → orthogonalCore → PowerPerturbationPreservesRegularity → OrderSumBound
 
 def LocalOrderComparison : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f β a, EnumeratesGaussValuations b V.v f → V.IsRegular3 f β → a ≠ 0 →

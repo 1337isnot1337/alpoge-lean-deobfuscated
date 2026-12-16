@@ -52,11 +52,11 @@ private lemma eval_params_vars_sum_smul {k : ℕ} (c : Fin k → ℂ) (S : Fin k
 
 private lemma one_le_sq_norm_normalized_coords (Z : PeriodRepresentation n) {N e : ℕ}
     {X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ)} (hX : X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e))
-    {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : 1 ≤ normSq2 (Z.ratio_const_of_sq_eq X e p) := by
-  have h0 : Z.ratio_const_of_sq_eq X e p 0 = 1 := by
-    rw [PeriodRepresentation.ratio_const_of_sq_eq, hX, evalAt4, Polynomial.eval₂_C, map_pow]
+    {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : 1 ≤ normSq2 (Z.normalizedPolynomialEval X e p) := by
+  have h0 : Z.normalizedPolynomialEval X e p 0 = 1 := by
+    rw [PeriodRepresentation.normalizedPolynomialEval, hX, evalAt4, Polynomial.eval₂_C, map_pow]
     exact div_self (pow_ne_zero _ hp.2)
-  have := Finset.single_le_sum (f := fun i => ‖Z.ratio_const_of_sq_eq X e p i‖ ^ 2) (fun _ _ => sq_nonneg _)
+  have := Finset.single_le_sum (f := fun i => ‖Z.normalizedPolynomialEval X e p i‖ ^ 2) (fun _ _ => sq_nonneg _)
     (Finset.mem_univ 0)
   simpa [normSq2, h0] using this
 
@@ -75,7 +75,7 @@ theorem period_growth_of_auxiliary_estimates : PointwiseConclusionStep := by
   have key : ∀ i, ∃ S : Polynomial (MvPolynomial (Fin n) ℂ), S.natDegree < Z.eqn.natDegree ∧
       (∀ p ∈ Z.periodPoints2, evalAt4 S p =
         MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ e₀ * (MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ E * h i p)) ∧
-      ∃ B : ℝ, ∀ p ∈ Z.periodPoints2, ‖evalAt4 S p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) ≤
+      ∃ B : ℝ, ∀ p ∈ Z.periodPoints2, ‖evalAt4 S p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) ≤
         B * (1 + normSq2 p.1) ^ (j + (E' + 2 * D)) := by
     intro i
     obtain ⟨hhEq, hsq⟩ := hh i
@@ -91,13 +91,13 @@ theorem period_growth_of_auxiliary_estimates : PointwiseConclusionStep := by
       exact (((AnalyticOnNhd.eval_mvPolynomial Z.additional_joint_input_proof).differentiableOn.mono (subset_univ U)).pow
         E).mul (hhEq U t ht)
     obtain ⟨S, hSMem, hS⟩ := he₀ _ hDE ⟨max B 0 + 1, j + E', fun p hp => by
-      have hR : 1 ≤ normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) := one_le_pow₀ (one_le_sq_norm_normalized_coords Z hXZero hp)
+      have hR : 1 ≤ normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) := one_le_pow₀ (one_le_sq_norm_normalized_coords Z hXZero hp)
       have hP : 1 ≤ (1 + normSq2 p.1) ^ (j + E') :=
         one_le_pow₀ (le_add_of_nonneg_right (norm_sq_nonneg4 p.1))
       have hBp := hB p hp
       set x := ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ E * h i p‖
       have hx : x ^ 2 ≤ max B 0 * (1 + normSq2 p.1) ^ (j + E') := by
-        calc x ^ 2 ≤ x ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) := le_mul_of_one_le_right (sq_nonneg _) hR
+        calc x ^ 2 ≤ x ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) := le_mul_of_one_le_right (sq_nonneg _) hR
           _ ≤ B * (1 + normSq2 p.1) ^ (j + E') := hBp
           _ ≤ max B 0 * (1 + normSq2 p.1) ^ (j + E') :=
             mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
@@ -106,11 +106,11 @@ theorem period_growth_of_auxiliary_estimates : PointwiseConclusionStep := by
     have hBp := hB p hp
     have hcp := hc p.1
     rw [map_pow] at hcp
-    have hR : 0 ≤ normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) := pow_nonneg (norm_sq_nonneg4 _) _
+    have hR : 0 ≤ normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) := pow_nonneg (norm_sq_nonneg4 _) _
     have hQ : 0 ≤ (1 + normSq2 p.1) := by linarith [norm_sq_nonneg4 p.1]
     rw [hS p hp, norm_mul, mul_pow, mul_assoc]
     calc ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ e₀‖ ^ 2 *
-          (‖MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ E * h i p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m))
+          (‖MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ E * h i p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m))
         ≤ (c * (1 + normSq2 p.1) ^ D) ^ 2 * (max B 0 * (1 + normSq2 p.1) ^ (j + E')) := by
           exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hcp 2)
             (hBp.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)))

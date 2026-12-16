@@ -16,7 +16,7 @@ open scoped NNReal ENNReal
 variable [Algebra AlgebraicNumbers3 ℂ] {K L : Ground2} {A : AbelianVariety2 K} {W ι : Type} [AddCommGroup W] [Fintype ι] {G δ n : ℕ}
 
 theorem ratio_algebraic_over_combinations (𝒞 : ThetaCoverData A L W ι G δ n) {b : W} (hb : 𝒞.p b (𝒞.f none) ≠ 0)
-    (hu : AlgebraicIndependent AlgebraicNumbers3 (coordinateRatio5 𝒞.p 𝒞.f b)) (i : ι) : IsAlgebraicOver (coordinateRatio5 𝒞.p 𝒞.f b) (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) := by
+    (hu : AlgebraicIndependent AlgebraicNumbers3 (coordinateRatio5 𝒞.p 𝒞.f b)) (i : ι) : IsAlgebraicOver (coordinateRatio5 𝒞.p 𝒞.f b) (chartRatio 𝒞.p 𝒞.f b i) := by
   obtain ⟨u₀, l, Φ, hE⟩ := 𝒞.equations
   obtain ⟨hEiLeft, hEiRight⟩ := hE i
   set u := coordinateRatio5 𝒞.p 𝒞.f b
@@ -34,14 +34,14 @@ theorem ratio_algebraic_over_combinations (𝒞 : ThetaCoverData A L W ι G δ n
     hl (algebraicIndependent_iff_injective_aeval.mp hu (h.trans (map_zero _).symm))
   have hcomp : (algebraMap F ℂ).comp (MvPolynomial.aeval v).toRingHom = (MvPolynomial.aeval u).toRingHom :=
     RingHom.ext fun P => (hAevalEq P).symm
-  have hz : IsIntegral F (MvPolynomial.aeval u (l i) * ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) := by
+  have hz : IsIntegral F (MvPolynomial.aeval u (l i) * chartRatio 𝒞.p 𝒞.f b i) := by
     refine ⟨(Φ i).map (MvPolynomial.aeval v).toRingHom, hEiLeft.monic.map _, ?_⟩
     rw [Polynomial.eval₂_map, hcomp]
     exact hEiRight b hb
   have hA : MvPolynomial.aeval u (l i) ∈ algebraicClosure F ℂ := by
     rw [hAevalEq]
     exact (algebraicClosure F ℂ).algebraMap_mem _
-  have hr : ratio_const_of_sq_eq 𝒞.p 𝒞.f b i = MvPolynomial.aeval u (l i) * ratio_const_of_sq_eq 𝒞.p 𝒞.f b i / MvPolynomial.aeval u (l i) :=
+  have hr : chartRatio 𝒞.p 𝒞.f b i = MvPolynomial.aeval u (l i) * chartRatio 𝒞.p 𝒞.f b i / MvPolynomial.aeval u (l i) :=
     (mul_div_cancel_left₀ _ hc).symm
   change IsAlgebraic F _
   rw [← mem_algebraicClosure_iff, hr]

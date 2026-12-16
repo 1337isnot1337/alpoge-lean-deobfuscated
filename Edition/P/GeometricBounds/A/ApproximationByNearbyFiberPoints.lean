@@ -18,7 +18,7 @@ variable {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} {φ : A} {b : Fin k → A}
 
 private theorem IsPolyBasis.exists_periodPoint_limit_of_ultrafilter (hb : IsPolyBasis φ b) {β : ℂ} (U : Ultrafilter (A →ₐ[ℂ] ℂ))
     (hU : Tendsto (fun w : A →ₐ[ℂ] ℂ => w φ) U (𝓝 β)) :
-    ∃ x ∈ periodPoints2 φ β, ∀ y, Tendsto (fun w : A →ₐ[ℂ] ℂ => w y) U (𝓝 (x y)) := by
+    ∃ x ∈ algHomFiber φ β, ∀ y, Tendsto (fun w : A →ₐ[ℂ] ℂ => w y) U (𝓝 (x y)) := by
   have hl : ∀ y, ∃ c, Tendsto (fun w : A →ₐ[ℂ] ℂ => w y) U (𝓝 c) := fun y => by
     obtain ⟨C, N, hC, h⟩ := hb.card_weightLevel_sqrt_growth y
     obtain ⟨c, -, hc⟩ := (isCompact_closedBall (0 : ℂ) (C * (1 + (‖β‖ + 1) ^ 2) ^ N)).ultrafilter_le_nhds
@@ -35,10 +35,10 @@ private theorem IsPolyBasis.exists_periodPoint_limit_of_ultrafilter (hb : IsPoly
 
 private theorem IsPolyBasis.exists_fiber_product_poly (hb : IsPolyBasis φ b) (y : A) : ∃ N : ℂ[X],
     (∀ x : A →ₐ[ℂ] ℂ, x y = 0 → N.eval (x φ) = 0) ∧ ∀ (T : ℂ) (w : Fin k → A →ₐ[ℂ] ℂ), Function.Injective w →
-      (∀ i, w i ∈ periodPoints2 φ T) → N.eval T = ∏ i, w i y := by
+      (∀ i, w i ∈ algHomFiber φ T) → N.eval T = ∏ i, w i y := by
   obtain ⟨M, hM⟩ := hb.exists_matrix_expansion fun a => y * b a
   refine ⟨M.det, fun x h₀ => ?_, fun T w hw hT => mul_right_cancel₀ (hb.det_eval_basis_ne_zero hw hT) ?_⟩
-  · have hx : x ∈ periodPoints2 φ (x φ) := rfl
+  · have hx : x ∈ algHomFiber φ (x φ) := rfl
     rw [← coe_evalRingHom, RingHom.map_det, ← Matrix.exists_mulVec_eq_zero_iff]
     refine ⟨fun a => x (b a), fun h₁ => ?_, funext fun a => ?_⟩
     · obtain ⟨q, hq, -⟩ := hb 1
@@ -53,15 +53,15 @@ private theorem IsPolyBasis.exists_fiber_product_poly (hb : IsPolyBasis φ b) (y
     simp only [map_mul, Matrix.of_apply]
 
 theorem IsPolyBasis.eventually_fiber_near_central_fiber (hb : IsPolyBasis φ b) (β : ℂ) {ι : Type} [Finite ι] (h : ι → A) {ε : ℝ}
-    (hε : 0 < ε) : ∀ᶠ T in 𝓝 β, ∀ w ∈ periodPoints2 φ T, ∃ x ∈ periodPoints2 φ β, ∀ a, ‖w (h a) - x (h a)‖ < ε := by
+    (hε : 0 < ε) : ∀ᶠ T in 𝓝 β, ∀ w ∈ algHomFiber φ T, ∃ x ∈ algHomFiber φ β, ∀ a, ‖w (h a) - x (h a)‖ < ε := by
   refine eventually_comap.1 (mem_iff_ultrafilter.2 fun U hU => ?_)
   obtain ⟨x, hx, hl⟩ := hb.exists_periodPoint_limit_of_ultrafilter U (tendsto_iff_comap.2 hU)
   exact (eventually_all.2 fun a => (hl (h a)).eventually (ball_mem_nhds _ hε)).mono fun w hw =>
     ⟨x, hx, fun a => mem_ball_iff_norm.1 (hw a)⟩
 
-theorem IsPolyBasis.eventually_full_fiber_approximates (hb : IsPolyBasis φ b) (hk : 0 < k) {β : ℂ} (hβ : (periodPoints2 φ β).Finite)
-    {x : A →ₐ[ℂ] ℂ} (hx : x ∈ periodPoints2 φ β) {ι : Type} [Finite ι] (h : ι → A) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ T in 𝓝 β, (periodPoints2 φ T).ncard = k → ∃ w ∈ periodPoints2 φ T, ∀ a, ‖w (h a) - x (h a)‖ < ε := by
+theorem IsPolyBasis.eventually_full_fiber_approximates (hb : IsPolyBasis φ b) (hk : 0 < k) {β : ℂ} (hβ : (algHomFiber φ β).Finite)
+    {x : A →ₐ[ℂ] ℂ} (hx : x ∈ algHomFiber φ β) {ι : Type} [Finite ι] (h : ι → A) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T in 𝓝 β, (algHomFiber φ T).ncard = k → ∃ w ∈ algHomFiber φ T, ∀ a, ‖w (h a) - x (h a)‖ < ε := by
   obtain ⟨y, hy, hy'⟩ := exists_separator_of_finite (hβ.subset (sdiff_subset (t := {x}))) (x := x) (by simp)
   obtain ⟨N, hN, hN'⟩ := hb.exists_fiber_product_poly (1 - y)
   have h₀ : N.eval β = 0 := (show x φ = β from hx) ▸ hN x (by rw [map_sub, map_one, hy, sub_self])
@@ -71,7 +71,7 @@ theorem IsPolyBasis.eventually_full_fiber_approximates (hb : IsPolyBasis φ b) (
     with T h₁ h₂ hT
   by_contra hn
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration hk hT
-  have hm : ∀ i, w i ∈ periodPoints2 φ T := fun i => hr ▸ mem_range_self i
+  have hm : ∀ i, w i ∈ algHomFiber φ T := fun i => hr ▸ mem_range_self i
   refine h₁.not_ge ?_
   rw [hN' T w hw hm, norm_prod, ← Fin.prod_const]
   refine Finset.prod_le_prod₀ (fun _ _ => one_half_pos.le) fun i _ => ?_

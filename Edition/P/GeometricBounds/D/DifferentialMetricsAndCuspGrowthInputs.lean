@@ -34,7 +34,7 @@ def columnMinor (C C' : SaturatedFiltration ℂ g) : ℂ := (Matrix.of fun a b =
 
 def RepresentsDifferential (φ a : A) (D : ℂ[X]) (ω : ℂ⸨X⸩) : Prop := D ≠ 0 ∧ a.1 * laurentDerivative φ.1 = (aeval φ D).1 * ω
 
-def differentialNormSq (φ a : A) (D : ℂ[X]) : ℝ≥0∞ := ∫⁻ T : ℂ, ∑' x : periodPoints2 φ T, ‖x.1 a / D.eval T‖ₑ ^ 2
+def differentialNormSq (φ a : A) (D : ℂ[X]) : ℝ≥0∞ := ∫⁻ T : ℂ, ∑' x : algHomFiber φ T, ‖x.1 a / D.eval T‖ₑ ^ 2
 
 def IsDifferentialGramMatrix (C : SaturatedFiltration ℂ g) (H : Matrix (Fin g) (Fin g) ℂ) : Prop := H.PosDef ∧ ∀ (c : Fin g → ℂ) (φ a : C.ring)
   (D : ℂ[X]), φ.1.order < 0 → RepresentsDifferential φ a D (∑ i, c i • gapDifferential C i) → differentialNormSq φ a D = ENNReal.ofReal (star c ⬝ᵥ H.mulVec c).re
@@ -49,14 +49,14 @@ def FormRepresentationInput : Prop := ∀ (g : ℕ) (C : SaturatedFiltration ℂ
     ∀ ω ∈ forms2 C.ring, Φ ω * laurentDerivative (Φ (HahnSeries.single 1 1)) ∈ forms2 C'.ring
 
 def FiberTraceResidueFormula : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k : ℕ) (φ f y : A), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 →
-  IsMonicPole (k + 1) f.1 → ∃ Q : ℂ[X], (∀ T, (periodPoints2 φ T).ncard = k → ∑ᶠ x ∈ periodPoints2 φ T, x y = Q.eval T) ∧
+  IsMonicPole (k + 1) f.1 → ∃ Q : ℂ[X], (∀ T, (algHomFiber φ T).ncard = k → ∑ᶠ x ∈ algHomFiber φ T, x y = Q.eval T) ∧
     ∀ n : ℤ, (y.1 * laurentDerivative φ.1 * φ.1 ^ (-n - 1)).coeff (-1) = if 0 ≤ n then -Q.coeff n.toNat else 0
 
 def ResidueDualityAndRepresentation : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k : ℕ) (φ f : A) (ω : ℂ⸨X⸩), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 →
   IsMonicPole (k + 1) f.1 → ((∀ y ∈ A, (y * ω).coeff (-1) = 0) → (∀ D, DetectsGeometricGoodReduction k φ D → ∃ a, RepresentsDifferential φ a D ω) ∧
     ∀ a D y, RepresentsDifferential φ a D ω → ∃ Q : ℂ[X], Q.coeff 0 = -(y.1 * ω / φ.1).coeff (-1) ∧
-      ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T) ∧
-  ∀ a D, RepresentsDifferential φ a D ω → (∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T) →
+      ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T) ∧
+  ∀ a D, RepresentsDifferential φ a D ω → (∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T) →
     ∀ y ∈ A, (y * ω).coeff (-1) = 0
 
 def PoleOrderGrowthComparison : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k n : ℕ) (φ a : A), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 → a ≠ 0 →
@@ -158,7 +158,7 @@ def ExponentSumNonnegOfWeightedSections : Prop := ∀ (B : Type) [TopologicalSpa
 def FiberGramBasisOfRepresentations : Prop := ∀ (g k : ℕ) (C : SaturatedFiltration ℂ g) (φ f : C.ring) (a : Fin g → C.ring) (D : ℂ[X]) H (Y : Type)
   [TopologicalSpace Y] (F : BranchedDomain Y 1) (x : Y → C.ring →ₐ[ℂ] ℂ) (h : Fin g → Y → ℂ), C.IsStandard →
   IsIntegrallyClosed C.ring → 0 < k → IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 → (∀ i, RepresentsDifferential φ (a i) D (gapDifferential C i)) →
-  IsDifferentialGramMatrix C H → F.IsFiniteCover → (∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (periodPoints2 φ (T 0))) →
+  IsDifferentialGramMatrix C H → F.IsFiniteCover → (∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (algHomFiber φ (T 0))) →
   F.IsRegularFunction (fun y => x y f) → (∀ i, F.IsRegularAlong (h i) ∧ ∀ y ∈ F.Ω, h i y = x y (a i) / D.eval (F.p y 0)) → IsFiberGramBasis F h H
 
 def AnalyticFamilyFiberRealization : Prop := ∀ (g : ℕ) (B : Type) [TopologicalSpace B] (U : BranchedDomain B 1) (C : B → SaturatedFiltration ℂ g) (G : Finset ℕ),

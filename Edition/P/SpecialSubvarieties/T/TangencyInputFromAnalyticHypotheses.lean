@@ -46,12 +46,12 @@ theorem tangent_input_proof (routing_lower_bound : GramDeterminantBounds) (hSum8
   have n0 := n1 none
   have ye : ∀ k, y 0 k = MixedShimura2.co M T k / MixedShimura2.co M T (none, c₀ none) := fun k => by
     rw [hCoFactor, hCoFactor, u0, one_mul, mul_div_cancel_right₀ _ (hCZero none)]
-  have hVZeroOfYEq : ∀ p c, y 0 p = ratio_const_of_sq_eq M (c₀ none) (tau2 T₀) c → v p = 0 := fun p c e =>
-    (hasDerivAt_pi.1 y2 p).unique ((hasDerivAt_const _ (ratio_const_of_sq_eq M (c₀ none) (tau2 T₀) c)).congr_of_eventuallyEq
+  have hVZeroOfYEq : ∀ p c, y 0 p = valueRatio M (c₀ none) (tau2 T₀) c → v p = 0 := fun p c e =>
+    (hasDerivAt_pi.1 y2 p).unique ((hasDerivAt_const _ (valueRatio M (c₀ none) (tau2 T₀) c)).congr_of_eventuallyEq
       ((hYAux (X (.inr p) - X (.inl (some c))) ((bounded_X_sub_X2 _ _).mono one) (by rw [← hYSpec]; simpa [sub_eq_zero] using e)).mono
         fun s h => by simpa [sub_eq_zero] using h))
-  have cn : ∀ c, y 0 (none, c) = ratio_const_of_sq_eq M (c₀ none) (tau2 T₀) c := fun c => by
-    rw [hYSpec, ratio_const_of_sq_eq, ← co_none_eq_theta_constant2 hT₀.1, ← co_none_eq_theta_constant2 hT₀.1]
+  have cn : ∀ c, y 0 (none, c) = valueRatio M (c₀ none) (tau2 T₀) c := fun c => by
+    rw [hYSpec, valueRatio, ← co_none_eq_theta_constant2 hT₀.1, ← co_none_eq_theta_constant2 hT₀.1]
   rw [← hYSpec] at hYAux
   have hSymEqT : sym (projective_chart_result_of_embedding T) = T := IsKeyConsistent.sym_of_isSymm hT.1
   have v0 : projective_chart_result_of_embedding T ∈ {v : Point3 (g + r) | sym v ∈ siegelBlockMatrices g r} := show sym _ ∈ siegelBlockMatrices g r by rwa [hSymEqT]
@@ -68,7 +68,7 @@ theorem tangent_input_proof (routing_lower_bound : GramDeterminantBounds) (hSum8
       eventually_all.2 fun o => ne _ (n1 o)] with s s1 s2
     exact ⟨⟨V, hV, Finset.prod_ne_zero_iff.2 s1⟩, fun o => ⟨c₀ o, s2 o⟩⟩
   have hAevalEq : ∀ (x : PreservesUpper g r M → ℂ) (f : MvPolynomial (Option (PreservesUpper g r M)) ℤ), aeval (Sum.elim (fun o : Option (LayeredIndex g M) =>
-      o.elim (Special2.seq2 M) (ratio_const_of_sq_eq M (c₀ none) (tau2 T₀))) x) (rename (fun o => o.elim (.inl none) .inr) f) =
+      o.elim (Special2.seq2 M) (valueRatio M (c₀ none) (tau2 T₀))) x) (rename (fun o => o.elim (.inl none) .inr) f) =
       aeval (fun o : Option (PreservesUpper g r M) => o.elim (Special2.seq2 M) x) f := fun x f => by
     rw [MvPolynomial.aeval_rename]
     congr 2

@@ -10,7 +10,7 @@ public import P.Arithmetic.W.WittEvaluationWeightsAndCompatibility
 public section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 variable {p : ℕ}
 
@@ -119,10 +119,10 @@ private theorem add_coeff_congr_of_lt_two [Fact p.Prime] {Q : Type} [CommRing Q]
 theorem shift_relation_congruence : ShiftRelationCongruence := by
   intro ι κ _ _ c p _ S K _ _ i j hj
   let u := wittVariables p (fun _ : ι ⊕ Option κ => 2) K
-  let φ : MvPolynomial (ι ⊕ Option κ) ℤ →+* JetCoeffIndex K 2 (ι ⊕ Option κ) :=
+  let φ : MvPolynomial (ι ⊕ Option κ) ℤ →+* UniformCoordPolynomial K 2 (ι ⊕ Option κ) :=
     WittVector.constantCoeff.comp (aeval u).toRingHom
   have hφ : ∀ g, φ g = (wittEvalPoly p K g).coeff 0 := fun _ => rfl
-  let x : CoordinateFamily p ι (JetCoeffIndex K 2 (ι ⊕ Option κ)) := fun l =>
+  let x : CoordinateFamily p ι (UniformCoordPolynomial K 2 (ι ⊕ Option κ)) := fun l =>
     u (.inl l) + WittVector.teichmuller p (φ (S.η l))
   have hshift : ∀ j < 2, S.shift K ((wittEvalPoly p K (S.ρ i)).coeff j) =
       (aeval x (S.ρ i)).coeff j := fun j hj =>

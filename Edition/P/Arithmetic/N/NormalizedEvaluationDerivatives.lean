@@ -64,9 +64,9 @@ theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2)
     ArithmeticResults.Curves2.normalizedFactor2 P j o a₀ a₁ i = normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o *
       (normalizedEvaluation P j a₀ i * P.pd (.inr i) (normalizedEvaluation P j a₁ i) -
         normalizedEvaluation P j a₁ i * P.pd (.inr i) (normalizedEvaluation P j a₀ i)) / normalizedEvaluation P j a₀ i ^ 3 := by
-  have hr : ratio_const_of_sq_eq P j o a₀ a₁ i =
+  have hr : relativeEvalRatio P j o a₀ a₁ i =
       normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * (normalizedEvaluation P j a₁ i / normalizedEvaluation P j a₀ i) := by
-    unfold ratio_const_of_sq_eq
+    unfold relativeEvalRatio
     field_simp
   have hc : P.pd (.inr i) (normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o) = 0 := by
     rw [Derivation.leibniz_div, pd_normalized_eval_other P j hi hiNeO, pd_normalized_eval_other P j hi hiNeO]

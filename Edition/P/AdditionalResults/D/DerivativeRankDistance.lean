@@ -62,7 +62,7 @@ theorem weight_bound_proof : ThetaSystemFromInputs := by
     have h3 := (tower_mono_height (show 2 ≤ 3 by norm_num) (g + 8)).trans (hWeightedBound.low.trans hWeightedBound.le.1)
     rw [pow_add, pow_add] at h2
     nlinarith
-  have hSmallLeE : ∀ {a}, a ≤ b * 9 → a ≤ E 2 b := fun h => up (cross_layer_cons_zero hHundredLeLam (((Le.pairSub le_rfl).mul Le.discriminant_estimates_le_bound).of_le2 h))
+  have hSmallLeE : ∀ {a}, a ≤ b * 9 → a ≤ E 2 b := fun h => up (le_E_one_of_Le hHundredLeLam (((Le.pairSub le_rfl).mul Le.discriminant_estimates_le_bound).of_le2 h))
   have hBLarge : 65536 ≤ b := hHundredLeLam
   let φ : Option (hPos13 g M) → Point3 g → ℂ := fun o => o.elim (fun v => (perturbedDerivativeMatrix M v).det⁻¹) (twistedBlock M)
   have hRankLift : ∀ {k f}, Place2 (twistedBlock M) k f → Place2 φ k f := fun h => h.rename some fun _ => rfl
@@ -82,7 +82,7 @@ theorem weight_bound_proof : ThetaSystemFromInputs := by
     fun i j v hWitness => ?_, ?_, fun c => ⟨some (.inl c), fun v hWitness => ⟨inv_ne_zero (theta_char_ne_zero hNegS hM hWitness 0), ?_⟩⟩⟩
   · have hm : M ^ (g + g) ≤ b := by rw [← two_mul]; exact hWeightedBound.le.2
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]
-    refine up (cross_layer_cons_zero hHundredLeLam ?_)
+    refine up (le_E_one_of_Le hHundredLeLam ?_)
     repeat' first | exact Le.pairSub hm | exact Le.pairSub gb | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul
   · rintro (_ | a)
     exacts [fun v hWitness => (ad v hWitness).fun_inv (hDetNe2 v hWitness), hAnalytic2 a]

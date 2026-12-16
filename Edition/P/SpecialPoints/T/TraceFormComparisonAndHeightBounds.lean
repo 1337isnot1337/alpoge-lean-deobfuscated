@@ -73,7 +73,7 @@ theorem domain_mul_comparison_pos_semidef (h : y ∈ D.X) (o : c.Corresponds σ 
   rw [mul_assoc _ _ (rhoLinear ℝ c v), mul_assoc, conjTranspose_eq_transpose_of_trivial, Siegel2.hErrorNonneg2.T.adjoin_eq_ev complex_structure_properties o.1.1 (rho_linear_mem_lie_algebra c v),
     HermitianTransfer.U.exceptionRateNNReal complex_structure_properties o, neg_mul, trace_neg] at this
   rwa [star_trivial, comparison_quad_form_eq_neg_trace c h]
-theorem symplectic_index_card_le (b : ContainsSpecialLinear2 R) (h : g ≤ R) : Fintype.card (SymplecticIndex g) ≤ E 1 R := GrowthBounds.cross_layer_cons_zero b (by
+theorem symplectic_index_card_le (b : ContainsSpecialLinear2 R) (h : g ≤ R) : Fintype.card (SymplecticIndex g) ≤ E 1 R := GrowthBounds.le_E_one_of_Le b (by
   simpa using (Le.add (.pairSub h) (.pairSub h) : Le 99 R _))
 theorem matrixTracedHeight.translateWitt {ι : Type} [Fintype ι] {j : ℕ} {A : Matrix ι ι ℚ} (b : ContainsSpecialLinear2 R) (l : Fintype.card ι ≤ R) (h : matrixTracedHeight j R A) :
     tracedHeight (j + 3) R A.trace := tracedHeight.sum2 b (.pairSub l) fun i => h i i

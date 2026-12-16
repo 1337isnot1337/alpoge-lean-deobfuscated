@@ -17,7 +17,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 namespace DegreeOneLift
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-def frobeniusCoord (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : JetCoeffIndex K n ι :=
+def frobeniusCoord (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : UniformCoordPolynomial K n ι :=
   (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1)
 
 def iteratedFrobeniusConst (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRing S] [CharP S p] : WittVector p S →+* S :=
@@ -26,14 +26,14 @@ def iteratedFrobeniusConst (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRi
 theorem iteratedFrobeniusConst_apply {S : Type} [CommRing S] [CharP S p] (y : WittVector p S) :
     iteratedFrobeniusConst p n S y = y.coeff 0 ^ p ^ (n - 1) := rfl
 
-theorem mem_weightAtMost_of_le8 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω x) (hxy : x ≤ y) :
+theorem mem_weightAtMost_of_le8 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : UniformCoordPolynomial K n ι} (h : A ∈ weightAtMost p _ K ω x) (hxy : x ≤ y) :
     A ∈ weightAtMost p _ K ω y := mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hxy
 
 def map_const_bot {ι : Type} (hn : 0 < n) (l : ι) : CoordIndex fun _ : ι => n := ⟨(l, 0), hn⟩
 
 omit [Fact p.Prime] in
 theorem coeff_zero_wittVariables4 {ι : Type} (hn : 0 < n) (l : ι) :
-    (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (map_const_bot hn l) : JetCoeffIndex K n ι) := dif_pos hn
+    (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (map_const_bot hn l) : UniformCoordPolynomial K n ι) := dif_pos hn
 
 theorem ev_witt_variable_coeff_zero {ι S : Type} [CommRing S] [Algebra K S] (hn : 0 < n) (x : CoordinateFamily p ι S) (l : ι) :
     ev K _ x ((wittVariables p (fun _ : ι => n) K l).coeff 0) = (x l).coeff 0 := by
@@ -56,7 +56,7 @@ theorem frobeniusCoord_mem_weightAtMost {ι : Type} (hn : 0 < n) (l : ι) : frob
   field_simp
   simp
 
-theorem prod_mem_weightAtMost7 {ι α : Type} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ) (h : ∀ a ∈ s, A a ∈ weightAtMost p _ K 1 (d a)) :
+theorem prod_mem_weightAtMost7 {ι α : Type} (s : Finset α) (A : α → UniformCoordPolynomial K n ι) (d : α → ℝ) (h : ∀ a ∈ s, A a ∈ weightAtMost p _ K 1 (d a)) :
     ∏ a ∈ s, A a ∈ weightAtMost p _ K 1 (∑ a ∈ s, d a) := by
   classical
   induction s using Finset.induction_on with
@@ -101,7 +101,7 @@ theorem ev_denominatorFrobeniusPower {α β S : Type} [CommRing S] [Algebra (Pri
   funext a
   exact ev_witt_variable_coeff_zero hn x _
 
-theorem mem_weightAtMost_of_exactWeight {ι : Type} {A : JetCoeffIndex K n ι} {c : ℝ} (t₀ : ℝ) (h : A ∈ exactWeight p _ K 1 c) :
+theorem mem_weightAtMost_of_exactWeight {ι : Type} {A : UniformCoordPolynomial K n ι} {c : ℝ} (t₀ : ℝ) (h : A ∈ exactWeight p _ K 1 c) :
     A ∈ weightAtMost p _ K (fun _ => t₀) (t₀ * c) := by
   refine mem_weightAtMost_iff.2 fun a ha => le_of_eq ?_
   rw [← mem_exactWeight_iff.1 h a ha]
@@ -201,7 +201,7 @@ def bound (c n k : ℕ) : ℕ := n * k * (k + 3 + 2 * c) + 2
 
 theorem exists_weighted_lift_polynomial (hT : QuantitativeInputs) (hH : HomogenizationProperties) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ] {k : ℕ}
     (hn : 0 < n) (hk : 0 < k) (D : MvPolynomial (σ ⊕ ν) ℤ) (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν)
-    (Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Option φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ) (hD : D.totalDegree ≤ k)
+    (Q₀ : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Option φ → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ) (hD : D.totalDegree ≤ k)
     (hb : ∀ f w, (b f w).totalDegree ≤ k) (hQ : Q₀ ≠ 0) (hQ0Mem : Q₀ ∈ weightAtMost p _ _ 1 k)
     (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k ∧ wittCertificateIdentity p n D (b f) (bi f) Q₀ (R f)) :
     ∃ P, WittPolynomialConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p (gadgetDenominator k D bi)) (fun l => up p (gadgetRelation k (n * k) D b bi l))

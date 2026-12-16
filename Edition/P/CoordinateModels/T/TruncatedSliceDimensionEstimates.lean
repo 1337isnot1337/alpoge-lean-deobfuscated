@@ -26,7 +26,7 @@ theorem slice_inf (Z : S.Ω.Sub Unit) {Z' : S.Ω.Sub Unit} (h : S.X.CoordPolynom
   rw [S.m.lift_inf Z Z' (S.baseKernel_le_exceptional.trans h),
     (LatticePointCounting.matrix_map_comap_gc S.monomialActionMatrix).u_inf, inf_inf_distrib_left]
 theorem card_layeredIndex_eq_ncard_points : (Fintype.card (LayeredIndex S.p dep S.P.N) : ℝ) =
-    (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard := by
+    (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard := by
   rw [← Nat.card_coe_set_eq, ← Nat.card_eq_fintype_card,
     Nat.card_congr (α := LayeredIndex S.p dep S.P.N)
       (Equiv.subtypeEquivRight fun _ => LatticePointCounting.mem_period_points_zero_iff.symm)]

@@ -53,7 +53,7 @@ theorem exists_fiberBasisData (hF : PlaneEquationFacts) {γ : ℕ} (hB : HasGapC
   rw [dite_eq_left hz]
   exact (hw z hz).choose_spec
 
-theorem FiberBasisData.fiber_ncard_of_separable (H : FiberBasisData φ f b u x) {T : ℂ} (hT : (u.F T).Separable) : (periodPoints2 φ T).ncard = k := by
+theorem FiberBasisData.fiber_ncard_of_separable (H : FiberBasisData φ f b u x) {T : ℂ} (hT : (u.F T).Separable) : (algHomFiber φ T).ncard = k := by
   refine (H.bijOn T hT).ncard_eq.trans (Eq.trans ?_ (H.natDegree T))
   rw [← card_rootSet_eq_natDegree (K := ℂ) hT (IsAlgClosed.splits _), ← Nat.card_eq_fintype_card,
     Nat.card_coe_set_eq]
@@ -66,7 +66,7 @@ theorem FiberBasisData.point_mem_and_chart_eq (H : FiberBasisData φ f b u x) {w
   exact ⟨hz, hb.injOn (H.point _ hz).1 rfl (H.point _ hz).2⟩
 
 theorem FiberBasisData.bijOn_chart_fiber (H : FiberBasisData φ f b u x) {T : ℂ} (hT : (u.F T).Separable) :
-    BijOn x (u.saturated_of_lift_base {T}) (periodPoints2 φ T) := by
+    BijOn x (u.saturated_of_lift_base {T}) (algHomFiber φ T) := by
   have hp : ∀ z ∈ u.saturated_of_lift_base {T}, x z φ = z.1 ∧ x z f = z.2 := fun z hz => H.point z ⟨mem_univ _, hz.2⟩
   refine ⟨fun z hz => (hp z hz).1.trans hz.1, fun z hz z' hz' e => Prod.ext ?_ ?_, fun w hw => ?_⟩
   · rw [← (hp z hz).1, e, (hp z' hz').1]
@@ -91,7 +91,7 @@ theorem FiberBasisData.exists_denominator_interpolation (H : FiberBasisData φ f
   obtain ⟨N, hN⟩ := H.basis.exists_matrix_expansion fun i => f ^ (i : ℕ)
   refine ⟨N.det, fun T hT e => ?_, fun y => ?_⟩
   · obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration H.pos (H.fiber_ncard_of_separable hT)
-    have hm : ∀ i, w i ∈ periodPoints2 φ T := fun i => hr ▸ mem_range_self i
+    have hm : ∀ i, w i ∈ algHomFiber φ T := fun i => hr ▸ mem_range_self i
     have hd := eval_det_eq_det_eval_mul hm hN
     rw [e, zero_mul] at hd
     refine Matrix.det_vandermonde_ne_zero_iff.2

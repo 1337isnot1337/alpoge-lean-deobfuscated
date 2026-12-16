@@ -234,7 +234,7 @@ theorem discriminant_estimates_le_bound {U : ℕ} (hU : ContainsSpecialLinear2 U
   calc x ≤ 2 * (U * (2 * (U * (U * X) ^ U))) := h.trans (by gcongr; linarith)
     _ ≤ X * (X ^ U * (X * (X ^ U * (X ^ U * X) ^ U))) := by gcongr
     _ = X ^ ((U + 1) * (U + 2)) := by ring
-    _ ≤ _ := pow_le_pow_right₀ x1 (GrowthBounds.cross_layer_cons_zero hU ((Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound)
+    _ ≤ _ := pow_le_pow_right₀ x1 (GrowthBounds.le_E_one_of_Le hU ((Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound)
         (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) : Le 2 U _).mono))
 
 end ZilberPink3.P

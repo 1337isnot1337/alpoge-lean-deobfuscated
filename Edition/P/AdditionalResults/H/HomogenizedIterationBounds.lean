@@ -221,10 +221,10 @@ theorem discriminant_estimates_le_bound {b x : ℕ} {f : ℕ → ℕ} (hb : Cont
     | zero => exact le_rfl
     | succ k ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-      exact cross_layer_cons_zero (hb.mono (h0 k)) (Le.mono (j := 5) (Le.pow (Le.pairSub (f1 ih)) (Le.pow (j := 1) Le.discriminant_estimates_le_bound
+      exact le_E_one_of_Le (hb.mono (h0 k)) (Le.mono (j := 5) (Le.pow (Le.pairSub (f1 ih)) (Le.pow (j := 1) Le.discriminant_estimates_le_bound
         (Le.add (Le.pairSub (hn.trans (h0 k))) Le.discriminant_estimates_le_bound))))
   rw [Function.iterate_succ_apply' _ (b + 1)]
-  exact cross_layer_cons_zero (hb.mono (h0 _)) (Le.mono (j := 5) (Le.pow (Le.pairSub ((h _).trans ((m (Nat.succ_le_succ hn) x).trans (f2 _))))
+  exact le_E_one_of_Le (hb.mono (h0 _)) (Le.mono (j := 5) (Le.pow (Le.pairSub ((h _).trans ((m (Nat.succ_le_succ hn) x).trans (f2 _))))
     (Le.pow (j := 1) (Le.add (Le.pairSub (hn.trans (h0 _))) Le.discriminant_estimates_le_bound) Le.discriminant_estimates_le_bound)))
 
 theorem derive_level_vanishing_bound (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (fx : IsTrivialOn) : IterationCountBound := by

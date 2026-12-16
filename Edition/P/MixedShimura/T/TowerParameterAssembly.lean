@@ -13,7 +13,7 @@ namespace MixedShimura2.Special2
 open Matrix Complex Siegel2 NumberField
 open ZilberPink3 (logT layeredSizeAtMost HasBoundedPresentation ForAllBoundedModels2 RelationInput RankPresentation StepFiber HeightAlternativeFromEstimates)
 open ZilberPink3.P (logHeight2 extendedDegree heightsBoundedBy degree_height_of_input input_of_height_bound ratio_heights_le_two_mul exists_root_of_pow_eq fiber_defined_by expansion_mono_bound proportional_normalized)
-open GrowthBounds (E ContainsSpecialLinear2 Le le_E_succ_of_Le cross_layer_cons_zero le_E up E_comp)
+open GrowthBounds (E ContainsSpecialLinear2 Le le_E_succ_of_Le le_E_one_of_Le le_E up E_comp)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def BoundedAlgebraicCoordinateOrbit : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
@@ -35,7 +35,7 @@ lemma parameter_bounds_le_tower {U c M μ n B : ℕ} (hContains4 : ContainsSpeci
       μ + n * n ≤ E 1 U ∧ U + 2 * U * (5 + ((U ^ 3 + U) * ((2 * B) ^ 2) ^ c + 1)) + 2 ≤ E 1 U := by
   subst hB
   have h5 := le_refl U
-  refine ⟨cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_, cross_layer_cons_zero hContains4 ?_⟩ <;>
+  refine ⟨le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_, le_E_one_of_Le hContains4 ?_⟩ <;>
   repeat' first | exact Le.pairSub (by assumption) | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow
 
 set_option maxHeartbeats 600000 in

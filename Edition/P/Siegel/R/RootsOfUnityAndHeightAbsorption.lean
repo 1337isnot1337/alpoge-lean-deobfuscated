@@ -116,7 +116,7 @@ theorem height_bound4 : FinalTheoremReduction := by
   obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hN.1
   obtain ⟨c₀, hc₀⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hb.card T hT]; positivity)
   have n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := Finset.prod_ne_zero_iff.1 hχ c₀ hc₀
-  set k₀ : ComplexSubfield := IntermediateField.adjoin ℚ ({ex (1 / (8 * M ^ 2))} ∪ Set.range (ratio_const_of_sq_eq M c₀ τ)) with hk₀
+  set k₀ : ComplexSubfield := IntermediateField.adjoin ℚ ({ex (1 / (8 * M ^ 2))} ∪ Set.range (valueRatio M c₀ τ)) with hk₀
   have le : k₀ ≤ k := IntermediateField.adjoin_le_iff.2 (by
     rintro x (rfl | ⟨i, rfl⟩)
     exacts [hN.2.2.1, hN.2.2.2 _ _])
@@ -127,10 +127,10 @@ theorem height_bound4 : FinalTheoremReduction := by
   have hFinrankLe : Module.finrank ℚ k₀ ≤ Module.finrank ℚ k :=
     LinearMap.finrank_le_finrank_of_injective (f := (IntermediateField.inclusion le).toLinearMap)
       (IntermediateField.inclusion le).injective
-  have hCoordMem : ∀ i, ratio_const_of_sq_eq M c₀ τ i ∈ k₀ := fun i => IntermediateField.subset_adjoin _ _ (Or.inr ⟨i, rfl⟩)
+  have hCoordMem : ∀ i, valueRatio M c₀ τ i ∈ k₀ := fun i => IntermediateField.subset_adjoin _ _ (Or.inr ⟨i, rfl⟩)
   have hK0Prop : Support2 M k₀ τ := ⟨hN.1, fd, IntermediateField.subset_adjoin _ _ (Or.inl rfl), fun c' i => by
-    have : ratio_const_of_sq_eq M c' τ i = ratio_const_of_sq_eq M c₀ τ i / ratio_const_of_sq_eq M c₀ τ c' := by
-      simp only [ratio_const_of_sq_eq]; rw [div_div_div_cancel_right₀ n0]
+    have : valueRatio M c' τ i = valueRatio M c₀ τ i / valueRatio M c₀ τ c' := by
+      simp only [valueRatio]; rw [div_div_div_cancel_right₀ n0]
     rw [this]; exact div_mem (hCoordMem _) (hCoordMem _)⟩
   set y : LayeredIndex g M → k₀ := fun i => ⟨_, hCoordMem i⟩ with hy
   set d := Module.finrank ℚ k₀ with hd
@@ -218,11 +218,11 @@ theorem height_bound4 : FinalTheoremReduction := by
         _ = _ := by ring
     have hyNeZero : y ≠ 0 := fun e => by
       have := congrArg (fun f : LayeredIndex g M → k₀ => (f c₀ : ℂ)) e
-      simp [hy, ratio_const_of_sq_eq, n0] at this
+      simp [hy, valueRatio, n0] at this
     obtain ⟨s, s0, hs⟩ := hF k₀ _ y hyNeZero
     refine ⟨by positivity, s / bound_of_combined_polynomial_families M τ c₀, div_ne_zero (by exact_mod_cast s0) n0, fun i => ?_⟩
     have e : (s : ℂ) / bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ i = ((s * y i : k₀) : ℂ) := by
-      simp only [hy, ratio_const_of_sq_eq, MulMemClass.coe_mul]; field_simp
+      simp only [hy, valueRatio, MulMemClass.coe_mul]; field_simp
     rw [e]
     refine ⟨le (s * y i).2, (hs i).1.map (IsScalarTower.toAlgHom ℤ k₀ ℂ), fun σ => ?_⟩
     exact ((hs i).2 (σ.toRingHom.comp (algebraMap k₀ ℂ))).trans (Real.exp_le_exp.2 (h3.trans top))

@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittCarryAndWeightedPolynomialLifts
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section Clear
 variable {R : Type} [CommRing R]
@@ -90,11 +90,11 @@ end Degrees
 namespace PolynomialShiftData
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {c p : ℕ} [Fact p.Prime] (S : PolynomialShiftData ι κ c p) (K : Type) [Field K]
 
-private def zeroCoeffSpan : Submodule K (JetCoeffIndex K 2 ι) :=
+private def zeroCoeffSpan : Submodule K (UniformCoordPolynomial K 2 ι) :=
   Submodule.span K (Set.range fun i => (wittEvalPoly p K (S.ρ i)).coeff 0)
 
-private def IsWeightedSeriesMonomial (F : Polynomial (Polynomial (JetCoeffIndex K 2 ι))) (m : WittMultiIndex fun _ : ι ⊕ Option κ => 2) : Prop :=
-  F = 0 ∨ ∃ (e i : ℕ) (q : JetCoeffIndex K 2 ι) (w : ℝ),
+private def IsWeightedSeriesMonomial (F : Polynomial (Polynomial (UniformCoordPolynomial K 2 ι))) (m : WittMultiIndex fun _ : ι ⊕ Option κ => 2) : Prop :=
+  F = 0 ∨ ∃ (e i : ℕ) (q : UniformCoordPolynomial K 2 ι) (w : ℝ),
     F = Polynomial.C (Polynomial.C q * Polynomial.X ^ i) * Polynomial.X ^ e ∧
     q ∈ S.zeroCoeffSpan K ^ e * weightAtMost p _ K 1 w ∧
     indexWeight p (Sum.elim (1 : ι → ℝ) fun o : Option κ => o.elim 0 fun _ => -(2 * 0 + c * 1)) m = w - c * e / p ∧
@@ -178,7 +178,7 @@ private theorem rectangle_representation_monomial (m : WittMultiIndex fun _ : ι
       rw [pow_succ, Finsupp.single_add]
       exact ih.mul S K (rectangle_representation_variable S K v)
 
-private theorem shift_coeff_degree_and_clear_mem [CharP K p] (facts : wittEvalProperties) (weight : ShiftWeightBound) {b : ℝ} {A : JetCoeffIndex K 2 ι}
+private theorem shift_coeff_degree_and_clear_mem [CharP K p] (facts : wittEvalProperties) (weight : ShiftWeightBound) {b : ℝ} {A : UniformCoordPolynomial K 2 ι}
     (hA : A ∈ weightAtMost p _ K 1 b) {j : ℕ} (hj : j < p) :
     ((ev K _ (S.seriesSubstitution K) (S.shift K A)).coeff j).natDegree ≤ 2 * p ∧
       clear (2 * p) ((wittEvalPoly p K S.Δ).coeff 0) ((ev K _ (S.seriesSubstitution K) (S.shift K A)).coeff j) ∈
@@ -189,7 +189,7 @@ private theorem shift_coeff_degree_and_clear_mem [CharP K p] (facts : wittEvalPr
   have h₂ := weight ι κ c p S K 0 0 1 0 le_rfl zero_le_one (fun _ => ⟨le_rfl, le_rfl⟩) A
     (mem_weightAtMost_iff.2 fun a _ => by simp [indexWeight, Finsupp.weight_apply])
   rw [← support_sum_monomial_coeff (S.shift K A), map_sum]
-  refine Finset.sum_induction _ (fun F : Polynomial (Polynomial (JetCoeffIndex K 2 ι)) => (F.coeff j).natDegree ≤ 2 * p ∧
+  refine Finset.sum_induction _ (fun F : Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)) => (F.coeff j).natDegree ≤ 2 * p ∧
     clear (2 * p) ((wittEvalPoly p K S.Δ).coeff 0) (F.coeff j) ∈ S.zeroCoeffSpan K ^ j * weightAtMost p _ K 1 (b + 3 * c))
     (fun F F' h h' => ?_) (by simp) fun m hm => ?_
   · rw [Polynomial.coeff_add, map_add]
@@ -285,7 +285,7 @@ private theorem ev_series_rename_inl_coeff (f : MvPolynomial ι ℤ) {j : ℕ} (
       Polynomial.C (Polynomial.C ((wittEvalPoly p K f).coeff j)) := by
   rw [(facts p K _ _).2.2 _ _ j hj, aeval_series_rename_inl, WittVector.map_coeff, RingHom.comp_apply]
 
-private theorem ev_series_shift_ideal_decomposition {H : JetCoeffIndex K 2 (ι ⊕ Option κ)} (hH : H ∈ S.shiftRelationIdeal K) :
+private theorem ev_series_shift_ideal_decomposition {H : UniformCoordPolynomial K 2 (ι ⊕ Option κ)} (hH : H ∈ S.shiftRelationIdeal K) :
     ∃ a b, ev K _ (S.seriesSubstitution K) H = a * Polynomial.X ^ p +
       b * Polynomial.C (Polynomial.X * Polynomial.C ((wittEvalPoly p K S.Δ).coeff 0) - 1) := by
   have hEvShift : ev K _ (S.seriesSubstitution K)
@@ -313,8 +313,8 @@ private theorem ev_series_shift_ideal_decomposition {H : JetCoeffIndex K 2 (ι �
   exact ⟨a, b, h.symm⟩
 
 private theorem reflection_mul_eq_sum_clear (weight : ShiftWeightBound) (h₀ : (wittEvalPoly p K S.Δ).coeff 0 ≠ 0) {b b' : ℝ}
-    {G B : JetCoeffIndex K 2 ι} (hG : G ∈ weightAtMost p _ K 1 b') (hB : B ∈ weightAtMost p _ K 1 b) {g : JetCoeffIndex K 2 (ι ⊕ Option κ)}
-    (hg : S.shift K G - g ∈ S.shiftRelationIdeal K) {γ : Polynomial (JetCoeffIndex K 2 ι)}
+    {G B : UniformCoordPolynomial K 2 ι} (hG : G ∈ weightAtMost p _ K 1 b') (hB : B ∈ weightAtMost p _ K 1 b) {g : UniformCoordPolynomial K 2 (ι ⊕ Option κ)}
+    (hg : S.shift K G - g ∈ S.shiftRelationIdeal K) {γ : Polynomial (UniformCoordPolynomial K 2 ι)}
     (hγ : ev K _ (S.seriesSubstitution K) g = γ.map Polynomial.C) :
     S.clearedShiftSum K (G * B) = ∑ j ∈ Finset.range p, clear (2 * p) ((wittEvalPoly p K S.Δ).coeff 0)
       ((γ.map Polynomial.C * ev K _ (S.seriesSubstitution K) (S.shift K B)).coeff j) := by

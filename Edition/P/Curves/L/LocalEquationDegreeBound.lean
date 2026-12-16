@@ -41,7 +41,7 @@ lemma pole_vanishing_mul_of_mem {ψ : M.K} {A : Subalgebra M.O M.K} {a x : M.K} 
   rw [mul_left_comm]
   exact mul_mem (hA ha) (hx P hP hA hψ)
 
-lemma dvd_of_pole_vanishing {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+lemma dvd_of_pole_vanishing {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     {ψ t x : M.K} (hA : IsComponentGerm Γ Q A) (ht : GeneratesPoleIdeal ψ A t) (hx : x ∈ A)
     (hWitness : VanishesAtPoles ψ A x) : ∃ a' ∈ A, x = t * a' := by
   refine (ht.2 x hx).1 ?_
@@ -97,7 +97,7 @@ lemma scale_transfer_props {O F ι : Type} [CommRing O] [IsDomain O] [ValuationR
   rw [IsFractionRing.injective O F h1]
   exact isUnit_one
 
-lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift62 : ModelValuationProperties) {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift62 : ModelValuationProperties) {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {A : Subalgebra M.O M.K} {ψ : M.K} (hA : IsComponentGerm Γ Q A) (t : Γ.V) (ht : GeneratesPoleIdeal ψ A t.1)
     (π : M.O) (hπ : π ∈ maximalIdeal M.O) :
     ∃ α : Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t)) → Γ.V, (∀ j, (α j).1 ∈ A) ∧

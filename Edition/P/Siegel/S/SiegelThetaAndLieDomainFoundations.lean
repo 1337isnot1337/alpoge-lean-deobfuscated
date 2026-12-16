@@ -32,10 +32,10 @@ def diagonal_equalizer_stable (g M : ℕ) : Subgroup (SubFamily g) :=
   Subgroup.closure {γ | ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ))}
 def relfinrank_bounds_of_orbit_card (Γ : Subgroup (SubFamily g)) (X : Set (CoordinateFamily g)) : Set (CoordinateFamily g) := {τ | ∃ γ ∈ Γ, ∃ τ' ∈ X, τ = act2 γ.1 τ'}
 def EventuallyOnPositiveMultiples (P : ℕ → Prop) : Prop := ∃ M₀ : ℕ, 0 < M₀ ∧ ∀ M, 0 < M → M₀ ∣ M → P M
-def ratio_const_of_sq_eq (M : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (c : LayeredIndex g M) : ℂ := bound_of_combined_polynomial_families M τ c / bound_of_combined_polynomial_families M τ c₀
+def valueRatio (M : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (c : LayeredIndex g M) : ℂ := bound_of_combined_polynomial_families M τ c / bound_of_combined_polynomial_families M τ c₀
 def BoundedAlgebraicDegree (F : Subfield ℂ) (M d : ℕ) (τ : CoordinateFamily g) : Prop :=
   ∃ L : IntermediateField F ℂ, FiniteDimensional F L ∧ Module.finrank F L ≤ d ∧
-    ∀ c₀ c, ratio_const_of_sq_eq M c₀ τ c ∈ L
+    ∀ c₀ c, valueRatio M c₀ τ c ∈ L
 def rationalSymplecticAction (α : MatrixFamily g ℚ) (τ : CoordinateFamily g) : CoordinateFamily g :=
   ((α.map (Rat.cast : ℚ → ℂ)).toBlocks₁₁ * τ + (α.map (Rat.cast : ℚ → ℂ)).toBlocks₁₂) *
     ((α.map (Rat.cast : ℚ → ℂ)).toBlocks₂₁ * τ + (α.map (Rat.cast : ℚ → ℂ)).toBlocks₂₂)⁻¹
@@ -127,7 +127,7 @@ def AlgebraicLocusFromLocalCharts : Prop := ∀ (κ : Type) [Fintype κ] (P : Id
 def AnalyticUniformization : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (τ : ℂ → CoordinateFamily g) (c₀ : LayeredIndex g M), LocalModelGrowth τ →
   (∀ t ∈ Metric.ball (0 : ℂ) 1, bound_of_combined_polynomial_families M (τ t) c₀ ≠ 0) → ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 (τ 0) ∧
     (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (τ 0)) ∧
-    ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy τ) → HasTranscendenceDegreeAtMost b (fun t => ratio_const_of_sq_eq M c₀ (τ t)) → hFinMod 𝔩 (τ 0) + 1 ≤ a + b
+    ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy τ) → HasTranscendenceDegreeAtMost b (fun t => valueRatio M c₀ (τ t)) → hFinMod 𝔩 (τ 0) + 1 ≤ a + b
 def PrimeFiltrationFamily : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ W : Set (CoordinateFamily g), Subvariety2 (thetaForms M) W →
   ∃ (B : Set (CoordinateFamily g)) (h : CoordinateFamily g → ℂ) (𝔩 : Lie g), B ⊆ W ∧ h ∈ thetaForms M ∧ (∃ τ ∈ W, h τ ≠ 0) ∧
     (∀ τ ∈ W, h τ ≠ 0 → τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) B) ∧

@@ -178,7 +178,7 @@ theorem product_equation_proof (fx : IsTrivialOn) : ProductBoundFromInputs := by
     (by have := Nat.pow_le_pow_left hM' 2; omega) rfl fun l i => c l ∘ Sum.map (certificateBoxes i) (certificateBoxes i)
   rw [cd] at a1 a3
   have hMapPowLe := hPowLe.map (algebraMap ℚ ℂ)
-  refine ⟨_, map (algebraMap ℚ ℂ) Q, Nat.cast_le.2 (cross_layer_cons_zero hR ?_),
+  refine ⟨_, map (algebraMap ℚ ℂ) Q, Nat.cast_le.2 (le_E_one_of_Le hR ?_),
     fun h => hQSpec (map_injective _ (algebraMap ℚ ℂ).injective (h.trans (map_zero _).symm)),
     ⟨⟨_, le_rfl, hMapPowLe⟩, fun m => ⟨Q.coeff m, by rw [coeff_map]; rfl⟩⟩, ?_⟩
   · have exists_injective_family_of_distinct_fibers : ∀ l, Le l R R := fun _ => Le.pairSub le_rfl

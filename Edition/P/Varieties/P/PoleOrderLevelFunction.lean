@@ -13,7 +13,7 @@ open IntermediateField BoundContext UniformBounds2 GT Set DerivationHeights.Fram
 open Fintype (card)
 variable {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] {n q : ℕ}
 theorem exists_uniformizer_bound_of_conductor [CharZero Ω] (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (hOrderBound9 : localJacobianBoundProperties) {z : Fin n → R} {D : Fin n → Derivation Ω R R} (homogeneous_coefficients : hFLe3 z D) {O : ValuationSubring R} (o : RelativeDerivation Ω O) {m a : ℕ} (m0 : 0 < m) (am : a ≤ m) {g : R}
-    (h : ∀ π, Uniform2 O π → FieldInequalityAt D O m (g * π ^ (m - a)) 1) : ∃ (π : R) (u : Fin n → R), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g / π ^ a) ≤ O.valuation ((map_log_jacobian_det D u / ∏ j, u j) ^ m) := by
+    (h : ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - a)) 1) : ∃ (π : R) (u : Fin n → R), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g / π ^ a) ≤ O.valuation ((map_log_jacobian_det D u / ∏ j, u j) ^ m) := by
   rcases valuation_div_eq_one_iff Ω R homogeneous_coefficients.fg _ z D homogeneous_coefficients O o with d | ⟨u, i, d, un⟩
   · have := o.1
     obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
@@ -88,7 +88,7 @@ theorem model_of_poleOrder (finite_log_jacobian_witnesses : FiniteLogJacobianWit
     have r := AdaptedProfileReduction.translateWitt (e i) O H1 (hT _) (hu i)
     rwa [log_jacobian_eq_det_div_prod, map_div₀, map_prod] at r
   obtain ⟨a, a'⟩ := cr u (fun i => e i (g (K i))) hg'
-  have k : FieldInequalityAt D' O m (_ * π ^ (m - m ⌈/⌉ (if ∀ i j, e i (y j) ∈ O then 1 else 0 : ℕ))) _ := eq_zero_of_zsmul_eq_zero p hβ H1 a fun h1 of => a' h1 fun i c => valuation_map_eq_one_of_comap2 (e i : R →+* L) O (hu' i (fun c m =>
+  have k : HasLogJacobianValuationBound D' O m (_ * π ^ (m - m ⌈/⌉ (if ∀ i j, e i (y j) ∈ O then 1 else 0 : ℕ))) _ := eq_zero_of_zsmul_eq_zero p hβ H1 a fun h1 of => a' h1 fun i c => valuation_map_eq_one_of_comap2 (e i : R →+* L) O (hu' i (fun c m =>
     (O.valuation_le_one_iff _).1 ((congrArg O.valuation ((e i).commutes c)).trans_le ((hT _ c m).trans_eq h1))) ((integral_iff_forall_mem _).2 (of i)) c)
   by_cases c1 : ∀ i j, e i (y j) ∈ O
   · rw [if_pos c1] at k

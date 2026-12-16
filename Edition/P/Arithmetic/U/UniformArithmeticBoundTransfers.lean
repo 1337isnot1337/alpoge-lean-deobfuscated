@@ -59,7 +59,7 @@ def wittSubspaceBoundAt (s n k t a κ E k' : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], κ < p →
   ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (α β σ φ : Type) [Fintype α] [Fintype β] [Fintype σ] [Nonempty σ]
     (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : φ → α)
-    (P : JetCoeffIndex K n (α ⊕ β)), Fintype.card σ ≤ s → Function.Injective e → den.totalDegree ≤ k → (∀ l, (num l).totalDegree ≤ k) →
+    (P : UniformCoordPolynomial K n (α ⊕ β)), Fintype.card σ ≤ s → Function.Injective e → den.totalDegree ≤ k → (∀ l, (num l).totalDegree ≤ k) →
     denominatorFrobeniusPower p K n (β := β) den ≠ 0 → WittPolynomialConditions p K n den num e u k P → ∃ 𝒳, WittSubspaceConditions p K n den num e u a t κ E k' P 𝒳
 def integerVanishingAt (α β σ φ : Type) [Fintype α] [Fintype β] [Fintype σ] [Fintype φ] [Nonempty σ] (n k κ m J₀ Q : ℕ) : Prop :=
   ∀ (J : ℝ) (z : α ⊕ β → ℤ) (den : MvPolynomial α ℤ) (num : β → MvPolynomial α ℤ) (e : σ → α)

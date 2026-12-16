@@ -26,20 +26,20 @@ def IsUniformizedHom {e : Algebraic2 →+* ℂ} (F : UniformizationData (mollify
   ∀ P (x : symplecticIndex g → ℝ), AbelianVarietyGalois.CoordinateFamily.map (mollify A) e rfl P = F.exp (F.period *ᵥ fun i => (x i : ℂ)) →
     AbelianVarietyGalois.CoordinateFamily.map (mollify B) e rfl (φ P) = F'.exp (F'.period *ᵥ fun i => ((intMatrixCast4 ℝ a *ᵥ x) i : ℂ))
 
-def AnalyticFrameCoordinates : Prop := CoordIndex fun A _ => ∀ e, ∃ Φ : LevelStructure3 A A.dim2, Real e Φ
-def polynomialClosureProperties : Prop := ∀ (K : Ground2) [NumberField K], ∃ χ, ∀ (A : AbelianVariety2 K) e g (Φ : LevelStructure3 A g), Real e Φ → ArithmeticCompatibleForms χ Φ.L
-def UniformizedHomMatrixCorrespondence : Prop := CoordIndex fun A B => ∀ e g g' (F : UniformizationData (mollify A) e g) (F' : UniformizationData (mollify B) e g'),
+def RealizedLevelStructureExists : Prop := ForAllAbelianVarietyPairs fun A _ => ∀ e, ∃ Φ : LevelStructure3 A A.dim2, Real e Φ
+def CommonCharacterForRealizedForms : Prop := ∀ (K : Ground2) [NumberField K], ∃ χ, ∀ (A : AbelianVariety2 K) e g (Φ : LevelStructure3 A g), Real e Φ → ArithmeticCompatibleForms χ Φ.L
+def UniformizedHomMatrixCorrespondence : Prop := ForAllAbelianVarietyPairs fun A B => ∀ e g g' (F : UniformizationData (mollify A) e g) (F' : UniformizationData (mollify B) e g'),
   (∀ a, intMatrixCast4 ℝ a * F.complex = F'.complex * intMatrixCast4 ℝ a → ∃ φ, IsGeometricHom φ ∧ IsUniformizedHom F F' φ a) ∧
     ∀ φ, IsGeometricHom φ → ∃ a, intMatrixCast4 ℝ a * F.complex = F'.complex * intMatrixCast4 ℝ a ∧ IsUniformizedHom F F' φ a
-def TorsionCompatibilityOfRealizations : Prop := CoordIndex fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g'), Real e Φ → Real e Φ' → TorsionMatrixCompatibility Φ.L Φ'.L
-def TorsionHomDuality : Prop := CoordIndex fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g'), Real e Φ → Real e Φ' →
+def TorsionCompatibilityOfRealizations : Prop := ForAllAbelianVarietyPairs fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g'), Real e Φ → Real e Φ' → TorsionMatrixCompatibility Φ.L Φ'.L
+def TorsionHomDuality : Prop := ForAllAbelianVarietyPairs fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g'), Real e Φ → Real e Φ' →
   Dual (G := A.toGrp) (H := B.toGrp) Φ.t Φ'.t (Hom Φ.L Φ'.L ⊤)
-def UniformizationHomDuality : Prop := CoordIndex fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g') u u', Real e Φ → Real e Φ' → IsBaseChangeCompatible u → IsBaseChangeCompatible u' →
+def UniformizationHomDuality : Prop := ForAllAbelianVarietyPairs fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g') u u', Real e Φ → Real e Φ' → IsBaseChangeCompatible u → IsBaseChangeCompatible u' →
   Dual (Φ.up u) (Φ'.up u') (Hom Φ.L Φ'.L ⊥)
-def BoundedModularityField : Prop := CoordIndex fun {K} _ A _ => ∀ e g (Φ : LevelStructure3 A g) R, Real e Φ → GrowthBounds.ContainsSpecialLinear2 R → g ≤ R → ∃ k : ComplexSubfield,
+def SiegelModelFieldBound : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ => ∀ e g (Φ : LevelStructure3 A g) R, Real e Φ → GrowthBounds.ContainsSpecialLinear2 R → g ≤ R → ∃ k : ComplexSubfield,
   FiniteDimensional ℚ k ∧ finrank ℚ k ≤ GrowthBounds.E 1 R * finrank ℚ K ∧ (∀ x : K, e x ∈ k) ∧
     ∀ k', k ≤ k' → ∀ r : FixingAutomorphisms k' →* absoluteGaloisGroup K, IsEmbeddingCompatible e r → HasSiegelModel k' (Φ.L.comap2 r)
-def PeriodicMapCuspLimit : Prop := CoordIndex fun {K} _ A _ => ∀ σ, (∃ e : Algebraic2 →+* ℂ, e.comp (algebraMap K _) = σ) ∧ (∃ Λ, A.PeriodLatticeRealization2 σ Λ) ∧
+def EmbeddingAndPeriodMatrixExistence : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ => ∀ σ, (∃ e : Algebraic2 →+* ℂ, e.comp (algebraMap K _) = σ) ∧ (∃ Λ, A.PeriodLatticeRealization2 σ Λ) ∧
   ∀ e g (Φ : LevelStructure3 A g) Λ, Real e Φ → A.PeriodLatticeRealization2 (e.comp (algebraMap K _)) Λ → ∃ P, IsLatticePeriodMatrix Λ P Φ.L.j
 
 end TorsionPoints2

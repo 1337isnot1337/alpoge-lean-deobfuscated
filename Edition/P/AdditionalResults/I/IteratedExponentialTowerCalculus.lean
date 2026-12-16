@@ -79,9 +79,9 @@ theorem sum2 {ι : Type} {s : Finset ι} {f : ι → ℕ} (hs : Le j R s.card) (
 end Le
 theorem le_E_succ_of_Le {k R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 (E k R) a) : a ≤ E (k + 1) R :=
   (h (hR.E k)).trans (tower_mono_height (le_trans (by norm_num) (hR.E k)) _)
-theorem cross_layer_cons_zero {R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ E 1 R := le_E_succ_of_Le (k := 0) hR h
+theorem le_E_one_of_Le {R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ E 1 R := le_E_succ_of_Le (k := 0) hR h
 theorem ultrafilterProd {R n : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ R) : slotDegree (99 * n) R ≤ E 2 R :=
-  (tower_mono_height (cross_layer_cons_zero hR ((Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hn) : Le 1 R _).mono)) R).trans (tower_mono_base _ (le_E 1 R))
+  (tower_mono_height (le_E_one_of_Le hR ((Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hn) : Le 1 R _).mono)) R).trans (tower_mono_base _ (le_E 1 R))
 
 def AbsLe (j R : ℕ) (x : ℝ) : Prop := ∃ a : ℕ, |x| ≤ a ∧ Le j R a
 namespace AbsLe

@@ -60,26 +60,26 @@ theorem hFLe3.sector_and_auxiliary_inputs [CharZero k] (h : hFLe3 z D) : Algebra
   have := h.tb.isAlgebraic_field
   have := charZero_of_algebra k (adjoin k (range z))
   inferInstance
-theorem FieldInequalityAt.eq_zero_of_zsmul_eq_zero (a : FieldInequalityAt D O m g γ) (b : FieldInequalityAt D O m' g' γ') : ∃ u : σ → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D u) ^ m ∧
+theorem HasLogJacobianValuationBound.eq_zero_of_zsmul_eq_zero (a : HasLogJacobianValuationBound D O m g γ) (b : HasLogJacobianValuationBound D O m' g' γ') : ∃ u : σ → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ γ * O.valuation (map_log_jacobian_det D u) ^ m ∧
     O.valuation g' ≤ γ' * O.valuation (map_log_jacobian_det D u) ^ m' := by
   obtain ⟨u, p, q⟩ := a
   obtain ⟨u', p', q'⟩ := b
   rcases le_total (O.valuation (map_log_jacobian_det D u)) (O.valuation (map_log_jacobian_det D u')) with l | l
   exacts [⟨u', p', q.trans (mul_le_mul' le_rfl (pow_le_pow_left' l _)), q'⟩, ⟨u, p, q, q'.trans (mul_le_mul' le_rfl (pow_le_pow_left' l _))⟩]
-theorem FieldInequalityAt.add (a : FieldInequalityAt D O m g γ) (b : FieldInequalityAt D O m g' γ) : FieldInequalityAt D O m (g + g') γ :=
+theorem HasLogJacobianValuationBound.add (a : HasLogJacobianValuationBound D O m g γ) (b : HasLogJacobianValuationBound D O m g' γ) : HasLogJacobianValuationBound D O m (g + g') γ :=
   (a.eq_zero_of_zsmul_eq_zero b).imp fun _ h => ⟨h.1, O.valuation.map_add_le h.2.1 h.2.2⟩
-theorem FieldInequalityAt.mul (a : FieldInequalityAt D O m g γ) (b : FieldInequalityAt D O m' g' γ') : FieldInequalityAt D O (m + m') (g * g') (γ * γ') :=
+theorem HasLogJacobianValuationBound.mul (a : HasLogJacobianValuationBound D O m g γ) (b : HasLogJacobianValuationBound D O m' g' γ') : HasLogJacobianValuationBound D O (m + m') (g * g') (γ * γ') :=
   (a.eq_zero_of_zsmul_eq_zero b).imp fun _ h => ⟨h.1, by rw [map_mul, pow_add, mul_mul_mul_comm]; exact mul_le_mul' h.2.1 h.2.2⟩
-theorem FieldInequalityAt.mono (a : FieldInequalityAt D O m g γ) (l : γ ≤ γ') : FieldInequalityAt D O m g γ' := a.imp fun _ h => ⟨h.1, h.2.trans (mul_le_mul' l le_rfl)⟩
-theorem heightConductorBound_zero_iff : FieldInequalityAt D O 0 g γ ↔ O.valuation g ≤ γ := ⟨fun ⟨_, _, h⟩ => by simpa using h, fun h => ⟨0, fun _ => O.zero_mem, by simpa using h⟩⟩
-theorem FieldInequalityAt.smul (a : FieldInequalityAt D O m g γ) (l : O.valuation g' * γ ≤ γ') : FieldInequalityAt D O m (g' * g) γ' := by
+theorem HasLogJacobianValuationBound.mono (a : HasLogJacobianValuationBound D O m g γ) (l : γ ≤ γ') : HasLogJacobianValuationBound D O m g γ' := a.imp fun _ h => ⟨h.1, h.2.trans (mul_le_mul' l le_rfl)⟩
+theorem heightConductorBound_zero_iff : HasLogJacobianValuationBound D O 0 g γ ↔ O.valuation g ≤ γ := ⟨fun ⟨_, _, h⟩ => by simpa using h, fun h => ⟨0, fun _ => O.zero_mem, by simpa using h⟩⟩
+theorem HasLogJacobianValuationBound.smul (a : HasLogJacobianValuationBound D O m g γ) (l : O.valuation g' * γ ≤ γ') : HasLogJacobianValuationBound D O m (g' * g) γ' := by
   simpa using ((heightConductorBound_zero_iff.2 le_rfl).mul a).mono l
-theorem FieldInequalityAt.pow (a : FieldInequalityAt D O m g γ) (n : ℕ) : FieldInequalityAt D O (n * m) (g ^ n) (γ ^ n) := by
+theorem HasLogJacobianValuationBound.pow (a : HasLogJacobianValuationBound D O m g γ) (n : ℕ) : HasLogJacobianValuationBound D O (n * m) (g ^ n) (γ ^ n) := by
   induction n with
   | zero => simpa using heightConductorBound_zero_iff.2 (map_one _).le
   | succ n h => simpa only [pow_succ, Nat.succ_mul] using h.mul a
-theorem heightConductorBound_prod (s : Finset ι) {m : ι → ℕ} {g : ι → K} {γ : ι → O.ValueGroup} (h : ∀ i ∈ s, FieldInequalityAt D O (m i) (g i) (γ i)) :
-    FieldInequalityAt D O (∑ i ∈ s, m i) (∏ i ∈ s, g i) (∏ i ∈ s, γ i) := by
+theorem heightConductorBound_prod (s : Finset ι) {m : ι → ℕ} {g : ι → K} {γ : ι → O.ValueGroup} (h : ∀ i ∈ s, HasLogJacobianValuationBound D O (m i) (g i) (γ i)) :
+    HasLogJacobianValuationBound D O (∑ i ∈ s, m i) (∏ i ∈ s, g i) (∏ i ∈ s, γ i) := by
   induction s using Finset.cons_induction with
   | empty => simpa using heightConductorBound_zero_iff.2 (map_one _).le
   | cons i s hi ih =>
@@ -87,13 +87,13 @@ theorem heightConductorBound_prod (s : Finset ι) {m : ι → ℕ} {g : ι → K
     exact (h i (Finset.mem_cons_self _ _)).mul (ih fun j l => h j (Finset.mem_cons_of_mem l))
 variable (D m γ) in
 def boundedSubmodule2 (F : Type) [Field F] [Algebra F K] (o : Over F O) : Submodule F K where
-  carrier := {g | FieldInequalityAt D O m g γ}
-  add_mem' := FieldInequalityAt.add
+  carrier := {g | HasLogJacobianValuationBound D O m g γ}
+  add_mem' := HasLogJacobianValuationBound.add
   zero_mem' := ⟨0, fun _ => O.zero_mem, by simp⟩
-  smul_mem' c g h := (Algebra.smul_def c g).symm ▸ FieldInequalityAt.smul h (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o c)))
+  smul_mem' c g h := (Algebra.smul_def c g).symm ▸ HasLogJacobianValuationBound.smul h (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o c)))
 section
 variable {F : Type} [Field F] [Algebra F K] {o : Over F O} {U U' : Submodule F K}
-theorem mul_le_boundedSubmodule (a : U ≤ boundedSubmodule2 D m γ F o) (b : U' ≤ boundedSubmodule2 D m' γ' F o) : U * U' ≤ boundedSubmodule2 D (m + m') (γ * γ') F o := mul_le.2 fun _ p _ q => FieldInequalityAt.mul (a p) (b q)
+theorem mul_le_boundedSubmodule (a : U ≤ boundedSubmodule2 D m γ F o) (b : U' ≤ boundedSubmodule2 D m' γ' F o) : U * U' ≤ boundedSubmodule2 D (m + m') (γ * γ') F o := mul_le.2 fun _ p _ q => HasLogJacobianValuationBound.mul (a p) (b q)
 theorem pow_le_boundedSubmodule (a : U ≤ boundedSubmodule2 D m γ F o) (n : ℕ) : U ^ n ≤ boundedSubmodule2 D (n * m) (γ ^ n) F o := by
   induction n with
   | zero => simpa using show (1 : K) ∈ boundedSubmodule2 D 0 1 F o from heightConductorBound_zero_iff.2 (map_one _).le

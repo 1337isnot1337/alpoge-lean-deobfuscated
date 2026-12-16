@@ -165,7 +165,7 @@ theorem lead {K : Subfield ℂ} {w : ℕ} {s : Fin w → ℂ} (hs : AlgebraicInd
       ((natDegree_finSuccEquiv _).trans_le ((degreeOf_le_totalDegree _ _).trans h2)))), fun t ht h => ht ?_⟩
   rw [Multiset.mem_toFinset, Polynomial.mem_roots h3, Polynomial.IsRoot, Polynomial.eval_map, ← aeval_cons_eq_eval2, h]
 
-theorem periodPoints2 (ext : FrobeniusProjectiveFiltration.ResiduePowerLifting) {K : Subfield ℂ} {ξ : κ → ℂ} {w e : ℕ} {j : Fin (w + 1) → κ} (hj : AlgebraicIndependent K (ξ ∘ j))
+theorem exists_specialization_outside_finite_set (ext : FrobeniusProjectiveFiltration.ResiduePowerLifting) {K : Subfield ℂ} {ξ : κ → ℂ} {w e : ℕ} {j : Fin (w + 1) → κ} (hj : AlgebraicIndependent K (ξ ∘ j))
     (he : Fintype.card κ + 2 ≤ e) (hP : ∀ c, ∃ k ≤ e, ∃ Q : MvPolynomial (Fin (w + 1 + 2)) K, Q.IsHomogeneous k ∧ Q ≠ 0 ∧
       aeval (Fin.cons (ξ c) (Fin.cons 1 (ξ ∘ j)) : Fin (w + 1 + 2) → ℂ) Q = 0) {T : Finset κ} (hProdNe9 : ∏ i ∈ T, ξ i ≠ 0) :
     ∃ isGood : Finset ℂ, isGood.card ≤ e ^ levelStepCount (Fintype.card κ) ∧ ∀ t ∉ isGood, ∃ x : κ → ℂ, ∏ i ∈ T, x i ≠ 0 ∧ x (j 0) = t ∧
@@ -218,7 +218,7 @@ theorem slice (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePow
   obtain ⟨T, hT, hχ⟩ := normExponent.ratIndicator q hDegOk
   have hProdNe9 : ∏ i ∈ T, F.embed2 θ c₀ q i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i hi => div_ne_zero (Finset.prod_ne_zero_iff.1 hχ i hi) hc
   choose P' cartanForm_map_one complement_mul_add theta_structure_properties using fun c => lift K (a2 c) (k2 c)
-  obtain ⟨isGood, b1, b2⟩ := periodPoints2 ext hj he (fun c => ⟨_, k1_2 (Fin.cons c (Fin.cons c₀ j)), _, cartanForm_map_one _, fun h => p2 _ (complement_mul_add _ h), by
+  obtain ⟨isGood, b1, b2⟩ := exists_specialization_outside_finite_set ext hj he (fun c => ⟨_, k1_2 (Fin.cons c (Fin.cons c₀ j)), _, cartanForm_map_one _, fun h => p2 _ (complement_mul_add _ h), by
     have := scale_transfer_props (cartanForm_map_one (Fin.cons c (Fin.cons c₀ j))) (θ q c₀)⁻¹ (θ q ∘ Fin.cons c (Fin.cons c₀ j))
     rw [theta_structure_properties _ (θ q ∘ _), transpose_mul_killingForm_comm _ q hq, mul_zero] at this
     rw [← this]; congr 2; funext i

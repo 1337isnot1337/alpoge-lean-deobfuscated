@@ -99,7 +99,7 @@ theorem monomial_map_le_low_weight (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3
   nlinarith [mul_nonneg hb (sub_nonneg.2 S.eight_le_delta)]
 
 theorem lattice_count_dim_gap_add_le (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3 * S.P.Δ) :
-    (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
+    (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
       (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard *
         (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) + size2 (S.m.lift (S.X.CoordPolynomial S.P)) ≤
       size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) := by

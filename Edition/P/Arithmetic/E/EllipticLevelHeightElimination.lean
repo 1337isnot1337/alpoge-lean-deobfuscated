@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds elliptic curve levels using the height of the j-invariant and eliminates the height
-dependence under a suitable uniform height estimate.
+For a non-CM elliptic curve, bounds the order of a stable cyclic subgroup in terms
+of the height of j. A uniform height estimate then removes the dependence on j.
 -/
 
 import P.Arithmetic.L.LatticeMultiplierAndLevelBound

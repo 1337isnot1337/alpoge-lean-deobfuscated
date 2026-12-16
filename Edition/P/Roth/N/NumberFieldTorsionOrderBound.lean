@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds any positive integer by its Euler totient, relates the totient of a number field's
-torsion order to its rational degree, and proves that every root of unity has bounded
-order.
+For positive w with φ(w) ≤ d, there are at most d + 1 distinct prime factors
+of w and each full prime power is at most 2d. Applying this to the torsion
+units of a number field gives a common exponent for all its roots of unity.
 -/
 
 module

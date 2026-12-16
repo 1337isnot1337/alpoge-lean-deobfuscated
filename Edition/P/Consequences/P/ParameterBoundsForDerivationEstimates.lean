@@ -72,9 +72,9 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
         (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2)) (normalizedEvaluation P j a i)) ∧
       ∀ i ∉ insert o (Set.range j),
         QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
-          (ratio_const_of_sq_eq P j o a₀ a₁ i) ∧
+          (relativeEvalRatio P j o a₀ a₁ i) ∧
         QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
-          (P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i)) ∧
+          (P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i)) ∧
         QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
           (normalizedFactor2 P j o a₀ a₁ i) := by
   classical
@@ -167,7 +167,7 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
   have hWeightLeftO := hNormEvalNe a₀ o ho
   have hWeightRightO := hNormEvalNe a₁ o ho
   have hWronsk := ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.residue_ratio_eq_derivative_quotient P j a₀ a₁ hij hoNe hWeightLeftI hWeightLeftO hWeightRightO
-  have hPdIdentity : P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i * normalizedEvaluation P j a₀ i := by
+  have hPdIdentity : P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i * normalizedEvaluation P j a₀ i := by
     unfold ArithmeticResults.Curves2.normalizedFactor2
     rw [div_mul_cancel₀ _ hWeightLeftI]
   set W := num a₀ i * derivNumerator a₁ i + -(num a₁ i * derivNumerator a₀ i) with hW
@@ -184,7 +184,7 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
       (hDegTransfer (by omega) (hmul (hNumBounded _ _) (hNumBounded _ _))) (hDegTransfer (by omega) (hmul (hNumBounded _ _) (hNumBounded _ _)))
       (by rw [hfe, map_mul]; exact mul_ne_zero hRightO hLeftI) ?_
     simp only [hfe, map_mul, hnum]
-    unfold ratio_const_of_sq_eq
+    unfold relativeEvalRatio
     field_simp
   · refine quot_of_size_of_eval w (num a₀ o * W) (num a₁ o * (num a₀ i * num a₀ i))
       (hDegTransfer (by omega) (hmul (hNumBounded _ _) hWBounded))

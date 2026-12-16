@@ -35,7 +35,7 @@ def EvaluationRatioCandidateSets : Prop := EvaluationRatioDerivativeProperties �
       Basic2 (P.pd ∘ Sum.inr) Ξ ∧ Basic2 (P.pd ∘ Sum.inr) targetFiltration ∧
       (∀ i, localCandidates i ∪ (candidates ∪ extraCandidates).map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ Ξ i ∩ targetFiltration i) ∧
       (∀ i l, l ≠ i → P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ Ξ i ∪ targetFiltration i) ∧
-      ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ Ξ i
+      ∀ i ∉ insert o (Set.range j), relativeEvalRatio P j o a₀ a₁ i ∈ Ξ i
 
 def EvaluationRatioHeightFromInputs : Prop := EvaluationRatioCandidateSets → LocalLogDerivativeBounds → WeightedMixedDifferenceBound → WeightedPositiveDifferenceBound → WeightedZeroSumLowerBound → NonarchimedeanDeterminantBound →
   ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 → EvaluationRatioHeightReduction

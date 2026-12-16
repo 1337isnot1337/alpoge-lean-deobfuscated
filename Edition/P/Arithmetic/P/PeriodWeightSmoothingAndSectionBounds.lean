@@ -87,9 +87,9 @@ def PenalizedMollificationEstimates : Prop := ∀ (n : ℕ) (Ω U : Set (Complex
 
 def PeriodWeightRegularization : Prop := ∀ (n N e b : ℕ) (Z : PeriodRepresentation n) (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ))
   (w : ComplexVec n × ℂ → ℝ) (a A μ τ : ℝ), 0 ≤ a → 0 < τ → X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e) → Z.isViscosityPshOnBranches w →
-  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))) → HasViscosityMass Z w μ →
+  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))) → HasViscosityMass Z w μ →
   ∃ (W : ComplexVec n × ℂ → ℝ) (A' : ℝ), SmoothPlurisubharmonicWeight Z W ∧ HasPointwiseLeviMass Z W (μ / 2 ^ n) ∧
-    ∀ p ∈ Z.periodPoints2, W p ≤ A' + (a + τ) * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))
+    ∀ p ∈ Z.periodPoints2, W p ≤ A' + (a + τ) * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))
 
 def LocalLeviMatrixLowerBound : Prop := ∀ (n : ℕ) (f : ComplexVec n → ℝ) (y : ComplexVec n) (c : ℝ), 0 < n → 0 < c → ContDiffAt ℝ 2 f y →
   hasMongeAmpereLowerBound c f y → ∃ P : Matrix (Fin n) (Fin n) ℂ, c / 2 ≤ ‖P.det‖ ^ 2 ∧ ∀ᶠ z in 𝓝 y, ∀ v, normSq2 (P *ᵥ v) ≤ leviForm2 f z v
@@ -137,10 +137,10 @@ def AsymptoticLeviChartPacking : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation
 
 def IndependentPolynomialSectionBound : Prop := ∀ (n N e b : ℕ) (Z : PeriodRepresentation n) (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ))
   (w : ComplexVec n × ℂ → ℝ) (a A μ τ : ℝ), 0 < n → 0 ≤ a → 0 < τ → X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e) → Z.isViscosityPshOnBranches w →
-  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))) → HasViscosityMass Z w μ →
+  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))) → HasViscosityMass Z w μ →
   ∃ E : ℕ, ∀ᶠ m : ℕ in atTop, ∃ (k : ℕ) (S : Fin k → Polynomial (MvPolynomial (Fin n) ℂ)),
     μ * m ^ n ≤ k * (240 * (n + 1)) ^ n ∧ LinearIndependent ℂ S ∧ ∀ i, (S i).natDegree < Z.eqn.natDegree ∧ ∃ B : ℝ,
-      ∀ p ∈ Z.periodPoints2, ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) ≤ B * (1 + normSq2 p.1) ^ (⌈m * (a + τ)⌉₊ + E)
+      ∀ p ∈ Z.periodPoints2, ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) ≤ B * (1 + normSq2 p.1) ^ (⌈m * (a + τ)⌉₊ + E)
 
 def ViscosityMassFromJacobian : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n) (w : ComplexVec n × ℂ → ℝ) (η : ComplexVec n × ℂ → ComplexVec n) (Q : Set (ComplexVec n))
   (κ : ℝ), 0 < κ → IsOpen Q → Q ⊆ η '' Z.periodPoints2 → (∀ j, Z.isHolomorphicOnBranches fun p => η p j) →

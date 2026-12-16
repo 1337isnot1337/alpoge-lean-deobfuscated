@@ -100,7 +100,7 @@ theorem scale_le_level_bound (k R X : ℕ) : R ≤ scale2 k R X :=
 end TorsionPoints2.P.BoundedGeneratorsAndForms
 
 open Matrix TorsionPoints2.P.BoundedGeneratorsAndForms Fintype in
-theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoints2.AdaptedPolynomialBasis) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (joint_consequence_of_inputs : TorsionPoints2.SmallHomSetStatement) (gen : TorsionPoints2.PrimeToPTorsionGeneration) (hpr : TorsionPoints2.HodgeAlgebraTransport) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.FormBoundFromCore := by
+theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoints2.ReducedPolarizationBasis) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (joint_consequence_of_inputs : TorsionPoints2.SmallHomSetStatement) (gen : TorsionPoints2.BoundedScaledLeftInverse) (hpr : TorsionPoints2.HodgeAlgebraTransport) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.FormBoundFromCore := by
   intro ι _ _ h R X τ j ⟨hHundredLeLam, sc⟩ ⟨a, b, hDistLe, hj, hBij⟩ core
   obtain ⟨-, rR, hR⟩ := sc h le_rfl
   have m := core.1.1
@@ -123,7 +123,7 @@ theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoin
   have hTauCore := (hMetric τ core.1).1
   rw [← neg_structure_mul_neg_form m] at hTauCore
   have hFactLe : (card ι + 1).factorial ≤ GrowthBounds.E 2 R :=
-    GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hHundredLeLam (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (GrowthBounds.Le.pairSub (by omega)) GrowthBounds.Le.discriminant_estimates_le_bound)))
+    GrowthBounds.up (GrowthBounds.le_E_one_of_Le hHundredLeLam (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (GrowthBounds.Le.pairSub (by omega)) GrowthBounds.Le.discriminant_estimates_le_bound)))
   have hMain := joint_consequence_of_inputs Unit ι (Siegel2.SymplecticIndex h) (.ofComplexStructure j₁) (.ofComplexStructure (-Siegel2.hcLe2 τ)) (GrowthBounds.E 2 R) N _ 1 E₁ _ w _ ⊥ (hHundredLeLam.E 2) (GrowthBounds.le_E_of_le 2 (by omega)) m0 (by
       rcases min_choice (1 / ((card ι + 1).factorial : ℝ)) c' with e | e <;> rw [e]
       · rw [one_div, inv_inv]; exact Nat.cast_le.2 hFactLe

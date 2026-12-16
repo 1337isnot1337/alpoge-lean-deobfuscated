@@ -192,7 +192,7 @@ theorem perturbation_weight_le_of_index_le2 {ι : Type} (hn : 0 < n) {a : WittMu
   rw [e, div_le_iff₀ (by positivity)] at h
   exact_mod_cast (by linarith : (frobeniusWeight2 p a : ℝ) ≤ (p : ℝ) ^ m * k)
 
-theorem exact_weight_of_witt_homogeneous {ι : Type} {P : JetCoeffIndex K n ι} {W : ℕ}
+theorem exact_weight_of_witt_homogeneous {ι : Type} {P : UniformCoordPolynomial K n ι} {W : ℕ}
     (hP : P ∈ (indexWeightFiltration p K (fun _ : ι => n)).F (W : ℤ)) :
     P ∈ exactWeight p _ K 1 ((W : ℝ) * ((p : ℝ) / (p : ℝ) ^ n)) := by
   show P ∈ restrictSupport K {a | indexWeight p 1 a = _}
@@ -218,7 +218,7 @@ end BasicProperties2
 section Clear
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
 
-theorem clear_witt_denominator_homogeneous {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n ζ) (hn : 0 < n) (hR : R ∈ weightAtMost p _ K 1 k) :
+theorem clear_witt_denominator_homogeneous {ζ : Type} (k : ℕ) (R : UniformCoordPolynomial K n ζ) (hn : 0 < n) (hR : R ∈ weightAtMost p _ K 1 k) :
     clearWittDenominator p K n k R ∈ (indexWeightFiltration p K (fun _ : Option ζ => n)).F ((n * (p ^ (n - 1) * k) : ℕ) : ℤ) := by
   have hR' : R ∈ restrictSupport K {a | indexWeight p 1 a ≤ (k : ℝ)} := hR
   rw [mem_restrictSupport_iff] at hR'
@@ -241,19 +241,19 @@ theorem clear_witt_denominator_homogeneous {ζ : Type} (k : ℕ) (R : JetCoeffIn
     rw [mul_one, ← Nat.cast_mul, ← Nat.cast_add, ← Nat.mul_add, Nat.sub_add_cancel hL]
   rwa [e] at h
 
-theorem ev_clear_witt_denominator {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n ζ) (hn : 0 < n) (hR : R ∈ weightAtMost p _ K 1 k)
+theorem ev_clear_witt_denominator {ζ : Type} (k : ℕ) (R : UniformCoordPolynomial K n ζ) (hn : 0 < n) (hR : R ∈ weightAtMost p _ K 1 k)
     (S : Type) [CommRing S] [CharP S p] [Algebra K S] (x : CoordinateFamily p (Option ζ) S) (y : CoordinateFamily p ζ S)
     (hxy : ∀ w, x (some w) = x none * y w) :
     ev K _ x (clearWittDenominator p K n k R) = ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev K _ y R := by
   have hR' : R ∈ restrictSupport K {a | indexWeight p 1 a ≤ (k : ℝ)} := hR
   rw [mem_restrictSupport_iff] at hR'
-  have hu : ∀ l, WittVector.truncate n (WittVector.map (ev K (fun _ : Option ζ => n) x : JetCoeffIndex K n (Option ζ) →+* S)
+  have hu : ∀ l, WittVector.truncate n (WittVector.map (ev K (fun _ : Option ζ => n) x : UniformCoordPolynomial K n (Option ζ) →+* S)
       (wittVariables p (fun _ : Option ζ => n) K l)) = WittVector.truncate n (x l) := fun l =>
     truncate_map_ev_genericWitt (K := K) (dep := fun _ : Option ζ => n) x l
   have hEvalCoeffZeroNone : ev K _ x ((wittVariables p (fun _ : Option ζ => n) K none).coeff 0) = (x none).coeff 0 := by
     have h := AdditionPullback.truncate_eq_iff_coeff.1 (hu none) 0 hn
     simpa only [WittVector.map_coeff, AlgHom.coe_toRingHom, RingHom.coe_coe] using h
-  have hz : ∀ w : ζ, WittVector.truncate n (CoordinateFamily.map (ev K (fun _ : Option ζ => n) x : JetCoeffIndex K n (Option ζ) →+* S)
+  have hz : ∀ w : ζ, WittVector.truncate n (CoordinateFamily.map (ev K (fun _ : Option ζ => n) x : UniformCoordPolynomial K n (Option ζ) →+* S)
       (fun w => wittVariables p (fun _ : Option ζ => n) K (some w) * wittInverseNumerator n (wittVariables p (fun _ : Option ζ => n) K none)) w) =
         WittVector.truncate n (WittVector.teichmuller p ((x none).coeff 0 ^ n) * y w) := by
     intro w
@@ -265,7 +265,7 @@ theorem ev_clear_witt_denominator {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n �
       wittInverseNumerator n (wittVariables p (fun _ : Option ζ => n) K none)) (monomial a 1)) =
         (x none).coeff 0 ^ (n * frobeniusWeight2 p a) * ev K _ y (monomial a 1) := by
     intro a
-    rw [ev_map_eq, ev_eq_of_truncate_eq (z := CoordinateFamily.map (ev K (fun _ : Option ζ => n) x : JetCoeffIndex K n (Option ζ) →+* S) (fun w => wittVariables p (fun _ : Option ζ => n) K
+    rw [ev_map_eq, ev_eq_of_truncate_eq (z := CoordinateFamily.map (ev K (fun _ : Option ζ => n) x : UniformCoordPolynomial K n (Option ζ) →+* S) (fun w => wittVariables p (fun _ : Option ζ => n) K
       (some w) * wittInverseNumerator n (wittVariables p (fun _ : Option ζ => n) K none)))
       (z' := fun w => WittVector.teichmuller p ((x none).coeff 0 ^ n) * y w) hz,
       eval_scaled_witt_monomial, ← pow_mul]
@@ -279,22 +279,22 @@ theorem ev_clear_witt_denominator {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n �
     show monomial a (R.coeff a) = R.coeff a • monomial a (1 : K) by rw [smul_monomial, smul_eq_mul, mul_one],
     map_smul, mul_smul_comm, ← mul_assoc, ← pow_add, e, ← pow_mul]
 
-theorem clear_witt_denominator_ne_zero {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n ζ) (hn : 0 < n) (hR : R ∈ weightAtMost p _ K 1 k) (h0 : R ≠ 0) :
+theorem clear_witt_denominator_ne_zero {ζ : Type} (k : ℕ) (R : UniformCoordPolynomial K n ζ) (hn : 0 < n) (hR : R ∈ weightAtMost p _ K 1 k) (h0 : R ≠ 0) :
     clearWittDenominator p K n k R ≠ 0 := by
   intro hc
-  letI : Algebra K (FractionRing (JetCoeffIndex K n ζ)) :=
-    ((algebraMap (JetCoeffIndex K n ζ) (FractionRing (JetCoeffIndex K n ζ))).comp (algebraMap K (JetCoeffIndex K n ζ))).toAlgebra
-  haveI : CharP (FractionRing (JetCoeffIndex K n ζ)) p :=
-    charP_of_injective_algebraMap (algebraMap K (FractionRing (JetCoeffIndex K n ζ))).injective p
-  let φ : JetCoeffIndex K n ζ →ₐ[K] FractionRing (JetCoeffIndex K n ζ) :=
-    { algebraMap (JetCoeffIndex K n ζ) (FractionRing (JetCoeffIndex K n ζ)) with commutes' := fun _ => rfl }
-  have h := ev_clear_witt_denominator p K n k R hn hR (FractionRing (JetCoeffIndex K n ζ))
-    (fun o => o.elim 1 (CoordinateFamily.map (φ : JetCoeffIndex K n ζ →+* FractionRing (JetCoeffIndex K n ζ)) (wittVariables p _ K)))
-    (CoordinateFamily.map (φ : JetCoeffIndex K n ζ →+* FractionRing (JetCoeffIndex K n ζ)) (wittVariables p _ K)) (fun w => (one_mul _).symm)
+  letI : Algebra K (FractionRing (UniformCoordPolynomial K n ζ)) :=
+    ((algebraMap (UniformCoordPolynomial K n ζ) (FractionRing (UniformCoordPolynomial K n ζ))).comp (algebraMap K (UniformCoordPolynomial K n ζ))).toAlgebra
+  haveI : CharP (FractionRing (UniformCoordPolynomial K n ζ)) p :=
+    charP_of_injective_algebraMap (algebraMap K (FractionRing (UniformCoordPolynomial K n ζ))).injective p
+  let φ : UniformCoordPolynomial K n ζ →ₐ[K] FractionRing (UniformCoordPolynomial K n ζ) :=
+    { algebraMap (UniformCoordPolynomial K n ζ) (FractionRing (UniformCoordPolynomial K n ζ)) with commutes' := fun _ => rfl }
+  have h := ev_clear_witt_denominator p K n k R hn hR (FractionRing (UniformCoordPolynomial K n ζ))
+    (fun o => o.elim 1 (CoordinateFamily.map (φ : UniformCoordPolynomial K n ζ →+* FractionRing (UniformCoordPolynomial K n ζ)) (wittVariables p _ K)))
+    (CoordinateFamily.map (φ : UniformCoordPolynomial K n ζ →+* FractionRing (UniformCoordPolynomial K n ζ)) (wittVariables p _ K)) (fun w => (one_mul _).symm)
   rw [hc, map_zero, ← ev_map_eq, ev_witt_variables] at h
   simp only [Option.elim, WittVector.one_coeff_zero, one_pow, one_mul] at h
-  have h' : algebraMap (JetCoeffIndex K n ζ) (FractionRing (JetCoeffIndex K n ζ)) R =
-      algebraMap (JetCoeffIndex K n ζ) (FractionRing (JetCoeffIndex K n ζ)) 0 := by
+  have h' : algebraMap (UniformCoordPolynomial K n ζ) (FractionRing (UniformCoordPolynomial K n ζ)) R =
+      algebraMap (UniformCoordPolynomial K n ζ) (FractionRing (UniformCoordPolynomial K n ζ)) 0 := by
     rw [map_zero]; exact h.symm
   exact h0 (IsFractionRing.injective _ _ h')
 

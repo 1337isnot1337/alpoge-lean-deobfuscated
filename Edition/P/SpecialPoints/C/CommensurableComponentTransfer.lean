@@ -78,6 +78,6 @@ theorem transfer_from_equality_expansion (lv : F.CanonicalHeights2) (coordForm :
   let := arithmeticMulAction D.n
   refine (p.up (pow_pos (Nat.factorial_pos _) 2) (q.dropUnit h)).mono p.c' fun δ => ?_
   have f : ∀ {j x}, Le (j + 3) (x + R) (R * R).factorial := ((Le.pairSub (Nat.le_add_left _ _)).mul (Le.pairSub (Nat.le_add_left _ _))).factorial3
-  exact cross_layer_cons_zero (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul ((Le.pow Le.discriminant_estimates_le_bound (Le.of_le2 hQSpec f)).mul ((Le.of_le2 hQSpec f).mul (Le.pairSub ((weightedMonomial
-    (cross_layer_cons_zero (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul (Le.pairSub (Nat.le_add_right _ _))))).trans (Nat.le_add_right _ _))))))
+  exact le_E_one_of_Le (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul ((Le.pow Le.discriminant_estimates_le_bound (Le.of_le2 hQSpec f)).mul ((Le.of_le2 hQSpec f).mul (Le.pairSub ((weightedMonomial
+    (le_E_one_of_Le (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul (Le.pairSub (Nat.le_add_right _ _))))).trans (Nat.le_add_right _ _))))))
 end PureShimuraBounds2.B

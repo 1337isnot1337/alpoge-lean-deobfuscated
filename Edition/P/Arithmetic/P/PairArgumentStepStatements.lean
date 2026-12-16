@@ -33,7 +33,7 @@ def DivisorFromSubspace : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra 
   (U : Submodule k F) (c : ℕ), U ≤ X.R 2 0 → 3 * genus2 k F ≤ finrank k U + c + 3 → c + 4 ≤ genus2 k F →
     ∃ E, IsBasePointFree U E ∧ 4 * (genus2 k F : ℤ) - 4 - c ≤ E.indexWeight ∧ E.indexWeight ≤ 4 * (genus2 k F : ℤ) - 4
 
-def RelativeHeightBounds : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F] (U : Submodule k F)
+def ExistsSectionsWithPrescribedSimpleZeros : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F] (U : Submodule k F)
   (E E₀ : Divisor2 k F), IsBasePointFree U E → 2 ≤ finrank k U → ∃ s ∈ U, ∃ s' ∈ U, ∃ Γ : Finset (Place5 k F), s ≠ 0 ∧ s' ≠ 0 ∧
     (Γ.card : ℤ) = E.indexWeight ∧ ∀ P ∈ Γ, E₀ P = 0 ∧ P.order3 s = 1 ∧ P.order3 s' = 0
 
@@ -132,10 +132,10 @@ def RatiosGenerateFieldOfCurveFacts : Prop := FunctionFieldInputs → RatiosGene
 def GermUniquenessOfRatioGeneration : Prop := FunctionFieldInputs → RatiosGenerateField → ComponentGermUniqueness
 def DegreeReductionOfGermUniqueness : Prop := FunctionFieldInputs → ComponentGermUniqueness → FirstDivisorDegreeReduction
 def DivisorFromSubspaceReduction : Prop := FunctionFieldInputs → DivisorFromSubspace
-def RelativeHeightBoundsOfCurveFacts : Prop := FunctionFieldInputs → RelativeHeightBounds
+def RelativeHeightBoundsOfCurveFacts : Prop := FunctionFieldInputs → ExistsSectionsWithPrescribedSimpleZeros
 def VanishingSubspaceReduction : Prop := FunctionFieldInputs → ExistsLargeSeparatingFifthPowerSubspace
 def PencilPowerRankBoundOfCurveFacts : Prop := FunctionFieldInputs → PencilPowerProductRankBound
-def MixedPowerRankBoundOfPencilBound : Prop := FunctionFieldInputs → RelativeHeightBounds → ExistsLargeSeparatingFifthPowerSubspace → PencilPowerProductRankBound → MixedPowerProductRankBound
+def MixedPowerRankBoundOfPencilBound : Prop := FunctionFieldInputs → ExistsSectionsWithPrescribedSimpleZeros → ExistsLargeSeparatingFifthPowerSubspace → PencilPowerProductRankBound → MixedPowerProductRankBound
 def PowerGrowthReduction : Prop := FunctionFieldInputs → FirstDivisorDegreeReduction → DivisorFromSubspace → MixedPowerProductRankBound → PowerDimensionGrowth2
 def LocalPointDataOfCurveFacts : Prop := FunctionFieldInputs → FrameTwistExistence
 def AsymptoticRestrictionStatement : Prop := SpanGaugeMappingBounds

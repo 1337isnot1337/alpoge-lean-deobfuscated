@@ -210,7 +210,7 @@ theorem differential_norm_sq_eq_cover_mass {A : Subalgebra ℂ ℂ⸨X⸩} {k : 
     {Δ : MvPolynomial (Fin 1) ℂ} {x : ℂ × ℂ → A →ₐ[ℂ] ℂ}
     (hsep : ∀ᶠ T in cofinite, (u.F T).Separable)
     (hbij : ∀ T, (u.F T).Separable →
-      BijOn (fun x : A →ₐ[ℂ] ℂ => x f) (periodPoints2 φ T) ((u.F T).rootSet ℂ))
+      BijOn (fun x : A →ₐ[ℂ] ℂ => x f) (algHomFiber φ T) ((u.F T).rootSet ℂ))
     (hx : ∀ z ∈ u.saturated_of_lift_base univ, x z φ = z.1 ∧ x z f = z.2) (y : A) (D : ℂ[X]) :
     differentialNormSq φ y D = (planeCurvePropagation u Δ).mass2 (fun z => ‖x z y / D.eval z.1‖ₑ ^ 2) := by
   unfold differentialNormSq BranchedDomain.mass2
@@ -230,8 +230,8 @@ theorem differential_norm_sq_eq_cover_mass {A : Subalgebra ℂ ℂ⸨X⸩} {k : 
     intro z
     obtain ⟨h1, h2⟩ := z.2
     exact ⟨h1, congrFun h2 0⟩
-  let e : (planeCurvePropagation u Δ).stableLead (fun _ => T) → periodPoints2 φ T := fun z =>
-    ⟨x z.1, by simp only [periodPoints2, Set.mem_ofPred_eq]; rw [(hx _ (hmem z).1).1, (hmem z).2]⟩
+  let e : (planeCurvePropagation u Δ).stableLead (fun _ => T) → algHomFiber φ T := fun z =>
+    ⟨x z.1, by simp only [algHomFiber, Set.mem_ofPred_eq]; rw [(hx _ (hmem z).1).1, (hmem z).2]⟩
   have hinj : Function.Injective e := by
     intro z z' h
     have h' : x z.1 = x z'.1 := congrArg Subtype.val h
@@ -251,8 +251,8 @@ theorem differential_norm_sq_eq_cover_mass {A : Subalgebra ℂ ℂ⸨X⸩} {k : 
     have hf : ((T, w.1 f) : ℂ × ℂ) ∈ (planeCurvePropagation u Δ).stableLead (fun _ => T) := ⟨hz, rfl⟩
     refine ⟨⟨_, hf⟩, Subtype.ext ?_⟩
     have h3 := hx _ hz
-    have hp : x (T, w.1 f) ∈ periodPoints2 φ T := by
-      simp only [periodPoints2, Set.mem_ofPred_eq]; exact h3.1
+    have hp : x (T, w.1 f) ∈ algHomFiber φ T := by
+      simp only [algHomFiber, Set.mem_ofPred_eq]; exact h3.1
     exact (hbij T hs).injOn hp w.2 h3.2
   rw [← (Equiv.ofBijective e ⟨hinj, hsurj⟩).tsum_eq]
   refine tsum_congr fun z => ?_
@@ -423,13 +423,13 @@ theorem differential_norm_sq_algEquiv {A A' : Subalgebra ℂ ℂ⸨X⸩} (e : A 
     differentialNormSq (e φ) (e a) D = differentialNormSq φ a D := by
   unfold differentialNormSq
   congr 1; funext T
-  let q : LaurentBasics.periodPoints2 (e φ) T ≃ LaurentBasics.periodPoints2 φ T :=
-    { toFun := fun x => ⟨(x.1).comp e.toAlgHom, by simpa [LaurentBasics.periodPoints2] using x.2⟩
-      invFun := fun x => ⟨(x.1).comp e.symm.toAlgHom, by simpa [LaurentBasics.periodPoints2] using x.2⟩
+  let q : LaurentBasics.algHomFiber (e φ) T ≃ LaurentBasics.algHomFiber φ T :=
+    { toFun := fun x => ⟨(x.1).comp e.toAlgHom, by simpa [LaurentBasics.algHomFiber] using x.2⟩
+      invFun := fun x => ⟨(x.1).comp e.symm.toAlgHom, by simpa [LaurentBasics.algHomFiber] using x.2⟩
       left_inv := fun x => by ext y; simp
       right_inv := fun x => by ext y; simp }
   exact Eq.trans (tsum_congr fun x => rfl)
-    (q.tsum_eq (fun x : LaurentBasics.periodPoints2 φ T => ‖x.1 a / D.eval T‖ₑ ^ 2))
+    (q.tsum_eq (fun x : LaurentBasics.algHomFiber φ T => ‖x.1 a / D.eval T‖ₑ ^ 2))
 
 theorem order_map_of_leading_scaled_auto {μ : ℂˣ} {Φ : ℂ⸨X⸩ ≃ₐ[ℂ] ℂ⸨X⸩} (hch : Genus2.IsLeadingScaledAuto μ Φ) {y : ℂ⸨X⸩}
     (hy : y ≠ 0) : (Φ y).order = y.order := by

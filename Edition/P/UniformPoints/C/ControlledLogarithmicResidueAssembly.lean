@@ -44,7 +44,7 @@ theorem controlled_residue_of_log_bounds (uniform_flag_bound_of_step : UniformPo
       exact mul_le_mul' le_rfl (pow_le_pow_left' (q.2.2 _ l) _)
   have hOver2 : Over k O := fun c => (cs c).1
   refine ⟨fun U n o => ?_, int O hOver2 hOver, fun P o π q => ?_⟩
-  · have pl : (∀ a ∈ A, a ∈ U) → FieldInequalityAt D U 1 (u i)⁻¹ 1 := fun hGenerator5 => (height_conductor_bound_inv_or_coordinate left_supplement_of_base dvr_of_transcendence_center dichotomy3 shiftDerivation f o fun j => hGenerator5 _ (hFixed j)).resolve_right fun x => n (only U hGenerator5 x)
+  · have pl : (∀ a ∈ A, a ∈ U) → HasLogJacobianValuationBound D U 1 (u i)⁻¹ 1 := fun hGenerator5 => (height_conductor_bound_inv_or_coordinate left_supplement_of_base dvr_of_transcendence_center dichotomy3 shiftDerivation f o fun j => hGenerator5 _ (hFixed j)).resolve_right fun x => n (only U hGenerator5 x)
     refine ⟨fun π q => ?_, pl⟩
     rw [succ_sub_ceil_div_self]
     by_cases hGenerator5 : ∀ a ∈ A, a ∈ U

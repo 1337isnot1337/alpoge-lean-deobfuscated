@@ -77,8 +77,8 @@ theorem coordinates_injective_on_symm (h : m.IsSymm) (h' : m'.IsSymm) (e : negat
     rw [u, lower_block_of_blockMatrix, neg_inj] at this
     exact congrArg MixedShimura2.hIdem4 this)
 include a
-theorem symmetric_translate_param (h : FieldInequalityAt ρ T μ) (u : s ∈ inducedMap D.L D.w ℂ 2) :
-    (centralBlock (growthRate ρ ℂ s)).IsSymm ∧ FieldInequalityAt ρ (T + idempotent_combination_mul g (centralBlock (growthRate ρ ℂ s))) (nu2 D s *ᵥ μ) := by
+theorem symmetric_translate_param (h : IsSiegelLift ρ T μ) (u : s ∈ inducedMap D.L D.w ℂ 2) :
+    (centralBlock (growthRate ρ ℂ s)).IsSymm ∧ IsSiegelLift ρ (T + idempotent_combination_mul g (centralBlock (growthRate ρ ℂ s))) (nu2 D s *ᵥ μ) := by
   obtain ⟨-, hQuarterBound, hMinBound, -, -, hQuarterMinSpec⟩ := fiberPoint n g r 𝔲 D ρ pb ℂ
   have m1 := (a.l.hML2 g r).1 ℂ
   obtain ⟨S, e⟩ := (hQuarterMinSpec s).1 u
@@ -101,8 +101,8 @@ theorem symmetric_translate_param (h : FieldInequalityAt ρ T μ) (u : s ∈ ind
   · simp
   · module
 theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBound2) {t : Frame2 D μ₀ → Fin (g + r) → Fin (g + r) → ℂ} (hyPolar : ∀ F, (Matrix.of (t F)).IsSymm)
-    (pt : ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, FieldInequalityAt ρ T μ) (ht : ∀ T μ, FieldInequalityAt ρ T μ → ∀ F, IsAdaptedFrame2 D μ₀ μ F → Matrix.of (t F) = T ∧ AnalyticAt ℂ t F)
-    (tr : ∀ a, IsAut2 D μ₀ a → ∀ T μ T', FieldInequalityAt ρ T μ → FieldInequalityAt ρ T' (a.map ofReal *ᵥ μ) → (hSignSq T').map im = (hSignSq T).map im)
+    (pt : ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, IsSiegelLift ρ T μ) (ht : ∀ T μ, IsSiegelLift ρ T μ → ∀ F, IsAdaptedFrame2 D μ₀ μ F → Matrix.of (t F) = T ∧ AnalyticAt ℂ t F)
+    (tr : ∀ a, IsAut2 D μ₀ a → ∀ T μ T', IsSiegelLift ρ T μ → IsSiegelLift ρ T' (a.map ofReal *ᵥ μ) → (hSignSq T').map im = (hSignSq T).map im)
     (idealUnit : ∀ μ ∈ hermitianDomain2 D μ₀, ∃ (C : ℝ) (N : ℕ), ∀ a, IsAut2 D μ₀ a → ∀ i j, |a i j| + |a⁻¹ i j| ≤ C * (1 + ‖a.map ofReal *ᵥ μ‖) ^ N)
     (w : IsBoundedFourierJacobiFunction M k m f) : IsWeightedFrameForm D μ₀ 0 (negativeTraceCharacter ρ m) fun F => f (Matrix.of (t F)) := by
   refine ⟨fun F ⟨μ, h⟩ => ?_, fun μ F h b d => ?_, fun s u μ F h => ?_, fun μ F h => ?_⟩ <;> obtain ⟨T, hT⟩ := (pt μ).1 h.1 <;>
@@ -169,7 +169,7 @@ theorem finiteness_statement_holds (a : OptimalSubvarietyInputs) (fiberPoint : S
   have inj : Set.InjOn (negativeTraceCharacter ρ) u.support := fun x b y b' => coordinates_injective_on_symm fiberPoint pb (q x b).1 (q y b').1
   have li := inj.leftInvOn_invFunOn
   choose! P hP using fun μ => (pt μ).1
-  have un : ∀ T μ, FieldInequalityAt ρ T μ → P μ = T := fun T μ h =>
+  have un : ∀ T μ, IsSiegelLift ρ T μ → P μ = T := fun T μ h =>
     ((ht _ μ (hP μ ((pt μ).2 ⟨T, h⟩))).2.1 _ (ht T μ h).1).1.symm.trans ((ht T μ h).2.1 _ (ht T μ h).1).1
   refine ⟨fun μ => (∑ x ∈ u.support, u x) (P μ), ⟨0, u.support.image (negativeTraceCharacter ρ),
     fun χ F => u (Function.invFunOn (negativeTraceCharacter ρ) u.support χ) (Matrix.of (t F)), Finset.forall_mem_image.2 fun x b => ⟨?_,

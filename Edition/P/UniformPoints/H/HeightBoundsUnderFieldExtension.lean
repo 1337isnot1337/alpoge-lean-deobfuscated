@@ -23,7 +23,7 @@ theorem valuation_le_of_comap_le (φ : K →+* L) (O : ValuationSubring L) {a b 
   exact mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 c.2)
 theorem height_conductor_bound_map [Fintype σ] [DecidableEq σ] [Fintype ι] {z : σ → K} {D : σ → Derivation k K K} {D' : σ → Derivation F L L} (φ : K →+* L)
     (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (f : hFLe3 z D) (cm : ∀ a x, D' a (φ x) = φ (D a x)) (x : ι → K) (c : ℤ) {m : ℕ} {g : K}
-    (h : ∀ O, RelativeDerivation k O → FieldInequalityAt D O m g (ht x O ^ c)) (O : ValuationSubring L) (hRightO2 : RelativeDerivation F O) : FieldInequalityAt D' O m (φ g) (ht (φ ∘ x) O ^ c) := by
+    (h : ∀ O, RelativeDerivation k O → HasLogJacobianValuationBound D O m g (ht x O ^ c)) (O : ValuationSubring L) (hRightO2 : RelativeDerivation F O) : HasLogJacobianValuationBound D' O m (φ g) (ht (φ ∘ x) O ^ c) := by
   have := hRightO2.1
   rcases LowerComparisonBaseChange.map_mem_or_isDVR_comap φ O with t | t
   · refine ⟨φ ∘ z, fun _ => t _, ?_⟩

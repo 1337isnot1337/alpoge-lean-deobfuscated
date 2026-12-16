@@ -30,7 +30,7 @@ theorem isometry_maps_padic_embedding (u u' : Upper p) (s : ℂ →+* ℂ) (h : 
   have t := u'.v.ν.sub_le_add (s (u.j (b - q))) (u'.j (b - q))
   rw [h, (u.hj _).2, (u'.hj _).2] at t
   rw [this]; linarith
-theorem lowerTail {u : Upper p} {w : normProduct.Place2 p} (e : ValuationCompatible u w) {x : ℂ} : w.V.valuation x < 1 ↔ u.v.ν x < 1 := by
+theorem valuation_lt_one_iff {u : Upper p} {w : normProduct.Place2 p} (e : ValuationCompatible u w) {x : ℂ} : w.V.valuation x < 1 ↔ u.v.ν x < 1 := by
   rcases eq_or_ne x 0 with rfl | h
   · simp
   rw [← not_le, ← not_le, ← inv_le_one₀ ((Valuation.pos_iff _).2 h), ← inv_le_one₀ (u.v.ν.pos h), ← map_inv₀, ← map_inv₀,

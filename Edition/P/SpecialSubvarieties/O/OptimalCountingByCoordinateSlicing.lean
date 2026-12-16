@@ -300,7 +300,7 @@ theorem all (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePower
     omega
   intro μ hμ 𝒢 h𝒢 a d H ha
   have MatrixSubspaceSizeProperties := RelationInput.scaled_adjoint_product_nonneg ha
-  have minorDet3 := main (R + 1) μ (cross_layer_cons_zero hR (Le.add (.pairSub hμ) (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound))) 𝒢 h𝒢 a d H ha
+  have minorDet3 := main (R + 1) μ (le_E_one_of_Le hR (Le.add (.pairSub hμ) (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound))) 𝒢 h𝒢 a d H ha
     (Nat.lt_succ_of_le ((Submodule.finrank_le _).trans (by simpa using hn)))
   have hLeTwenty : Le 20 c (γ ^ 3 ^ (R + 1)) := by
     rw [hγ]
@@ -324,7 +324,7 @@ theorem all (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePower
   push_cast
   refine (pow_le_pow_left₀ (by positivity) h3 _).trans ?_
   rw [← pow_mul]
-  exact pow_le_pow_right₀ (by linarith) (up (cross_layer_cons_zero c0 (Le.mul (Le.add hLeTwenty.mono hLeNine.mono)
+  exact pow_le_pow_right₀ (by linarith) (up (le_E_one_of_Le c0 (Le.mul (Le.add hLeTwenty.mono hLeNine.mono)
     (Le.add (.pairSub le_rfl) (Le.mul (.pairSub le_rfl) (Le.mul hLeFive.mono hLeFive.mono))))))
 
 end ZilberPink3.A

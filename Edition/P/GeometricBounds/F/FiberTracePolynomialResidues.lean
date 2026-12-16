@@ -393,7 +393,7 @@ theorem trace_pow_eq {K : Type} [Field K] [Algebra ℂ K] {A : Subalgebra ℂ �
 
 theorem fiber_sum_eq_eval_trace {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} (φ : A) (b : Fin k → A) (hb : IsPolyBasis φ b)
     (M : Fin k → Fin k → ℂ[X]) (y : A) (hM : ∀ a, y * b a = ∑ a', aeval φ (M a a') * b a')
-    (T : ℂ) (hT : (periodPoints2 φ T).ncard = k) : ∑ᶠ x ∈ periodPoints2 φ T, x y = (∑ a, M a a).eval T := by
+    (T : ℂ) (hT : (algHomFiber φ T).ncard = k) : ∑ᶠ x ∈ algHomFiber φ T, x y = (∑ a, M a a).eval T := by
   classical
   have hk : 0 < k := by
     rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -401,11 +401,11 @@ theorem fiber_sum_eq_eval_trace {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} (φ : 
       obtain ⟨q, hq, -⟩ := hb 1
       simp at hq
     · exact hk
-  have hfin : (periodPoints2 φ T).Finite := Set.finite_of_ncard_pos (by omega)
+  have hfin : (algHomFiber φ T).Finite := Set.finite_of_ncard_pos (by omega)
   set s := hfin.toFinset with hs
   have hcard : s.card = k := by rw [Set.ncard_eq_toFinset_card _ hfin] at hT; exact hT
   let e : Fin k ≃ s := (s.equivFin.trans (finCongr hcard)).symm
-  have hmem : ∀ j, (e j).1 ∈ periodPoints2 φ T := fun j => hfin.mem_toFinset.mp (e j).2
+  have hmem : ∀ j, (e j).1 ∈ algHomFiber φ T := fun j => hfin.mem_toFinset.mp (e j).2
   have hinj : Function.Injective (fun j => (e j).1) := fun i j hij =>
     e.injective (Subtype.ext hij)
   have := trace_pow_eq (K := ℂ) φ b hb M y hM (fun j => (e j).1) hinj T (fun j => hmem j)

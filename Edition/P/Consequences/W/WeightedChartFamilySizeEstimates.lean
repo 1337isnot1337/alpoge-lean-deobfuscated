@@ -121,10 +121,10 @@ private theorem basis_coord_zero_or_one (hX : X.satisfiesStageHypotheses g) {shi
     exact derivation_coord_zero_or_one hX t c
 
 private theorem alg_of_size_ratio (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g) (b l : Fin (r + 1)) :
-    AlgOfSize2 (G^[2] g) X.v (X.ratio_const_of_sq_eq b l) := by
+    AlgOfSize2 (G^[2] g) X.v (X.coordRatio b l) := by
   have hb : AlgOfSize2 (G^[1] g) X.v (X.W (.inr b))⁻¹ :=
     (alg_of_size_add_mul_inv hL hX (alg_of_size_ambient_coord hG hX 0 (.inr b)) (alg_of_size_ambient_coord hG hX 0 (.inr b))).2.2
-  rw [ratio_const_of_sq_eq, div_eq_mul_inv]
+  rw [coordRatio, div_eq_mul_inv]
   exact (alg_of_size_add_mul_inv hL hX (alg_of_size_ambient_coord hG hX 1 (.inr l)) hb).2.1
 
 private theorem alg_of_size_shifted_ratio (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g) (b : Fin (r + 1))

@@ -141,8 +141,8 @@ theorem composed_coordinate_bound_le_ack {M R : ℕ} (hRelation3 : GrowthBounds.
   have hLeTwo : Le 2 R (o + 1) := Le.add ((r1.mul r1).of_le2 ho) Le.discriminant_estimates_le_bound
   have m1 : Le 2 R (M ^ (g + g) * ((g + 1) * (g + 1))) := (Le.pairSub (two_mul g ▸ m)).mul (g1.mul g1)
   have n1 : Le 4 R n := (Le.add (Le.mul (Le.pow g1 Le.discriminant_estimates_le_bound) (Le.pairSub m)) Le.discriminant_estimates_le_bound : Le 4 R ((g + 1) ^ 2 * M ^ (2 * g) + 2)).of_le2 hn
-  exact ⟨by omega, up (cross_layer_cons_zero hR (Le.mul Le.discriminant_estimates_le_bound ((a 0).mul (a 0)) : Le 2 R (9 * (R * R))).mono),
-    up (cross_layer_cons_zero hR (((hLeTwo.mono (k := 5)).mul (((m1.add m1).mono (k := 4)).add n1)).add (hLeTwo.mono (k := 6))).mono)⟩
+  exact ⟨by omega, up (le_E_one_of_Le hR (Le.mul Le.discriminant_estimates_le_bound ((a 0).mul (a 0)) : Le 2 R (9 * (R * R))).mono),
+    up (le_E_one_of_Le hR (((hLeTwo.mono (k := 5)).mul (((m1.add m1).mono (k := 4)).add n1)).add (hLeTwo.mono (k := 6))).mono)⟩
 
 theorem differentiableAt_theta_moment_zero (profileMoment : ThetaAnalyticFoundations) (auxInput5 : NormalizedThetaEstimates) {M : ℕ} (hM : BoxInputIndex g M) (d : ThetaMomentIndex g M) {v : Point3 g} (hWitness : v ∈ LevelFunction g) :
     DifferentiableAt ℝ (fun v => normExponent M d (v, 0)) v := by

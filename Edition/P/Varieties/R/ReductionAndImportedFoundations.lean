@@ -39,7 +39,7 @@ def ExistsReductionValuationRing : Prop := ForDvrReductions fun _ _ _ _ _ _ _ _ 
 def JacobianValuationBound {n : ℕ} {K R : Type} [Field K] [Field R] [Algebra K R] (O : ValuationSubring K) (V : ValuationSubring R)
     (D : Fin n → Derivation K R R) : Prop := ∃ ρ : R, ρ ≠ 0 ∧
   (∀ u : Fin n → R, (∀ i, u i ∈ V) → V.valuation (DerivationHeights.Frame2.J.map_log_jacobian_det D u) ≤ V.valuation ρ) ∧ ∀ m g, UniformBounds2.TaggedIndex D m (fun _ => 1) g →
-    V.valuation g ≤ V.valuation ρ ^ m → ∀ V' : ValuationSubring R, (∀ c ∈ O, algebraMap K R c ∈ V') → UniformBounds2.FieldInequalityAt D V' m g 1
+    V.valuation g ≤ V.valuation ρ ^ m → ∀ V' : ValuationSubring R, (∀ c ∈ O, algebraMap K R c ∈ V') → UniformBounds2.HasLogJacobianValuationBound D V' m g 1
 
 def DvrJacobianBound : Prop := ForDvrReductions fun _ n K R _ _ _ O π J x => ∀ V (y : Fin n → R) (D : Fin n → Derivation K R R),
   IsReductionValuationRing π J x V → UniformBounds2.hFLe3 y D → JacobianValuationBound O V D

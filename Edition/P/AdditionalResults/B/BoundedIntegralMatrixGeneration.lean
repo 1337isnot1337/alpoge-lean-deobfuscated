@@ -139,11 +139,11 @@ theorem generation_exponent_le_cubic (R : ℕ) : R + (R * R + (R + ((2 * R * R +
   nlinarith [Nat.zero_le (R * R * R), Nat.zero_le (R * R), Nat.zero_le R]
 
 theorem six_mul_cube_le_first_bound {R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) : 6 * (R + 1) ^ 3 ≤ GrowthBounds.E 1 R :=
-  GrowthBounds.cross_layer_cons_zero hR ((GrowthBounds.Le.mul (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 3 R 6)
+  GrowthBounds.le_E_one_of_Le hR ((GrowthBounds.Le.mul (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 3 R 6)
     (GrowthBounds.Le.pow (GrowthBounds.Le.add (GrowthBounds.Le.pairSub le_rfl : GrowthBounds.Le 0 R R) (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 0 R 1))
       (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 1 R 3))).mono)
 
-theorem general_position_holds : TorsionPoints2.PrimeToPTorsionGeneration := by
+theorem general_position_holds : TorsionPoints2.BoundedScaledLeftInverse := by
   classical
   intro ι κ _ _ _ _ R X U hR hcard hS hex
   obtain ⟨a0, haSpec7, δ0, hDelta0⟩ := hex
@@ -252,4 +252,4 @@ theorem general_position_holds : TorsionPoints2.PrimeToPTorsionGeneration := by
 
 end TorsionPoints2.P.GeneralPosition2
 
-theorem TorsionPoints2.P.gen : TorsionPoints2.PrimeToPTorsionGeneration := TorsionPoints2.P.GeneralPosition2.general_position_holds
+theorem TorsionPoints2.P.gen : TorsionPoints2.BoundedScaledLeftInverse := TorsionPoints2.P.GeneralPosition2.general_position_holds

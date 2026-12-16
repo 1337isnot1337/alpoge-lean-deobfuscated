@@ -114,7 +114,7 @@ theorem exists_bounded_relation_generators {𝔲 : Sub r} {R : ℕ} (hB : Contai
     fun a => ⟨fun ha => ?_, fun ha => ?_⟩⟩
   · have h1 : Fintype.card (Unit × UpperIndex r) ≤ E 1 R := by
       rw [Fintype.card_prod, Fintype.card_unit, one_mul]
-      exact (card_option_pairs_le r).trans (GrowthBounds.cross_layer_cons_zero hB (((Le.pairSub hr).mul (Le.pairSub hr)).add Le.discriminant_estimates_le_bound))
+      exact (card_option_pairs_le r).trans (GrowthBounds.le_E_one_of_Le hB (((Le.pairSub hr).mul (Le.pairSub hr)).add Le.discriminant_estimates_le_bound))
     have h2 := (dimension_bounds_of_tower hB (Nat.zero_le R) hr le_rfl).2.2.2.1
     rw [hK]
     exact GrowthBounds.le_E_succ_of_Le hB (Le.mono (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub h1) (((kernel_bound_explicit_poly _ _ h1).mono (j := 10)).val

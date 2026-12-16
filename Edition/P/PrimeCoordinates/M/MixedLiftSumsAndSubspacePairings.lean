@@ -50,7 +50,7 @@ theorem copySupport_top (I : Finset CoordSlot) : (SignedDigitExpansion.copySuppo
 theorem copySupport_neg2 (I : Finset CoordSlot) : (SignedDigitExpansion.copySupport I).neg2 W = indexElement W I :=
   one_smul _ _
 
-theorem copySupport_on_iff2 {I : Finset CoordSlot} {y : W.M.F} : (SignedDigitExpansion.copySupport I).DependsOnlyOn y ↔ SupportedOn I y := by
+theorem copySupport_on_iff2 {I : Finset CoordSlot} {y : W.M.F} : (SignedDigitExpansion.copySupport I).On2 y ↔ SupportedOn I y := by
   show SupportedOn I ((1 : RenamingGroup)⁻¹ • y) ↔ _
   rw [inv_one, one_smul]
 

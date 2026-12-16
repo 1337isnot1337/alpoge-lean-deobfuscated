@@ -22,18 +22,18 @@ def swapOneSucc (j : Fin 3) : Equiv.Perm (Fin 4) := Equiv.swap 1 j.succ
 def OnPermutedOctic (u : Fin 4 → R) : Prop := ∃ j, planeOcticForm (u ∘ swapOneSucc j) = 0
 
 variable (R) in
-def hScale11 : Set (R × R) := {P | P.2 ^ 2 = P.1 ^ 3 + P.1 + 2}
+def affineEllipticPoints : Set (R × R) := {P | P.2 ^ 2 = P.1 ^ 3 + P.1 + 2}
 
 def ellipticToOctic (P : R × R) : Fin 4 → R :=
   ![(P.1 ^ 2 + 3 - 2 * P.2) ^ 2, (P.1 ^ 2 + 3 + 2 * P.2) ^ 2, -2 * (P.1 + 1) ^ 4, -32]
 
 end CommRingLemmas3
 
-def IsRightInvertible : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (u : Fin 4 → K),
-  (∑ i, u i = 0 ∧ planeOcticForm u = 0) ↔ ∃ c : K, u = c • ![1, 1, -2, 0] ∨ ∃ P ∈ hScale11 K, u = c • ellipticToOctic P
+def PlaneOcticParametrization : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (u : Fin 4 → K),
+  (∑ i, u i = 0 ∧ planeOcticForm u = 0) ↔ ∃ c : K, u = c • ![1, 1, -2, 0] ∨ ∃ P ∈ affineEllipticPoints K, u = c • ellipticToOctic P
 
-def Birational2 : Prop := ∃ d : Polynomial ℚ, d ≠ 0 ∧ ∀ (K : Type) [Field K] [CharZero K] (F : Subfield K),
-  ∀ P ∈ hScale11 K, Polynomial.aeval P.1 d ≠ 0 → (∀ i, ellipticToOctic P i ∈ F) → P.1 ∈ F ∧ P.2 ∈ F
+def SubfieldDescentOffFiniteLocus : Prop := ∃ d : Polynomial ℚ, d ≠ 0 ∧ ∀ (K : Type) [Field K] [CharZero K] (F : Subfield K),
+  ∀ P ∈ affineEllipticPoints K, Polynomial.aeval P.1 d ≠ 0 → (∀ i, ellipticToOctic P i ∈ F) → P.1 ∈ F ∧ P.2 ∈ F
 
 def OcticIrreducibleAndPermutesDistinct : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K],
   Irreducible (planeOcticForm ![.X 0, .X 1, .X 2, -(.X 0 + .X 1 + .X 2)] : MvPolynomial (Fin 3) K) ∧
@@ -48,7 +48,7 @@ def FullTupleHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (S :
     logHeight a ≤ ack 13 28 * primeLogNormSum (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|)
 
 def FullTupleInfinitudeEquivalence : Prop := ∀ (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))), S.Finite →
-  (∀ v ∉ S, v.valuation F 2 = 1) → ({a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite ↔ (hScale11 F).Infinite)
+  (∀ v ∉ S, v.valuation F 2 = 1) → ({a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite ↔ (affineEllipticPoints F).Infinite)
 
 def EighthPowerSumFiniteness : Prop := ∀ (F : Type) [Field F] [NumberField F],
   (∃ v : HeightOneSpectrum (𝓞 F), v.valuation F 2 = WithZero.exp (-1 : ℤ)) →

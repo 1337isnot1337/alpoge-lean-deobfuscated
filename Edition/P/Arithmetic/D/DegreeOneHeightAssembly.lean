@@ -100,9 +100,9 @@ theorem degreeOne_polynomialBounds (hS : PolynomialBoundRenameMonomial) {k a k' 
 
 theorem liftCondition_mono {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {α β : Type}
     {den : MvPolynomial α (WittVector p K)} {num : β → MvPolynomial α (WittVector p K)} {τ ψ : Type} {e : τ → α}
-    {u : ψ → α} {k k' : ℕ} {P : JetCoeffIndex K n (α ⊕ β)} (h : WittPolynomialConditions p K n den num e u k P) (hk : k ≤ k') :
+    {u : ψ → α} {k k' : ℕ} {P : UniformCoordPolynomial K n (α ⊕ β)} (h : WittPolynomialConditions p K n den num e u k P) (hk : k ≤ k') :
     WittPolynomialConditions p K n den num e u k' P := by
-  have m : ∀ {ι : Type} {A : JetCoeffIndex K n ι}, A ∈ weightAtMost p _ K 1 k → A ∈ weightAtMost p _ K 1 k' := fun hA =>
+  have m : ∀ {ι : Type} {A : UniformCoordPolynomial K n ι}, A ∈ weightAtMost p _ K 1 k → A ∈ weightAtMost p _ K 1 k' := fun hA =>
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (Nat.cast_le.2 hk)
   obtain ⟨Q, γ, A, j, h1, h2, h3, h4, h5, hSum28⟩ := h.top
   exact ⟨m h.deg, fun f => (h.loc f).imp fun R hR => ⟨m hR.1, hR.2⟩, Q, γ, A, j, h1.trans hk, h2, h3,

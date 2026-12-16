@@ -102,7 +102,7 @@ theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Su
   obtain ⟨hFirstCond, hSum, hCubic, -⟩ := (complex_structure_properties h).1 τ hτ
   obtain ⟨m, hm, ⟨e⟩⟩ : ∃ m ≤ R, Nonempty (Fin m ≃ SymplecticIndex h) := ⟨h + h, by omega, ⟨finSumFinEquiv.symm⟩⟩
   let ε : SymplecticIndex h × SymplecticIndex h ≃ Fin (m * m) := (e.prodCongr e).symm.trans finProdFinEquiv
-  obtain ⟨c, lc, hcBound⟩ := nsmul_eq_zero_of_mem_kernel (n := m * m) (hundred_le_lam.E 1) (cross_layer_cons_zero hundred_le_lam (.mul (.pairSub hm) (.pairSub hm)))
+  obtain ⟨c, lc, hcBound⟩ := nsmul_eq_zero_of_mem_kernel (n := m * m) (hundred_le_lam.E 1) (le_E_one_of_Le hundred_le_lam (.mul (.pairSub hm) (.pairSub hm)))
   rw [E_comp] at lc
   obtain ⟨A, a1, a2, a3⟩ := exists_bounded_basis_matrix2 (comap_bounded_of_small ε hs)
   let l : MatrixFamily h ℚ →ₗ[ℚ] ℝ := AddMonoidHom.toRatLinearMap (AddMonoidHom.mk' (fun z => (hcLe2 τ * toR z).trace) fun a b => by

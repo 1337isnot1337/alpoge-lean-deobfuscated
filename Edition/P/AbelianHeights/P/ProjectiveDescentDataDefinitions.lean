@@ -72,13 +72,13 @@ def HasTranscendenceBound (G : ℕ) : Prop := ∀ e : Option (Option (Fin G)) �
 
 variable (f : Option (Fin G) → ι)
 
-def ratio_const_of_sq_eq (b : W) (i : ι) : ℂ := p b i / p b (f none)
+def chartRatio (b : W) (i : ι) : ℂ := p b i / p b (f none)
 
-def coordinateRatio5 (b : W) (i : Fin G) : ℂ := ratio_const_of_sq_eq p f b (f (some i))
+def coordinateRatio5 (b : W) (i : Fin G) : ℂ := chartRatio p f b (f (some i))
 
 def ProjectiveChartBounds (L : Ground2) (δ n : ℕ) (u₀ : Fin G → ℤ) (l : ι → MvPolynomial (Fin G) AlgebraicNumbers3)
     (Φ : ι → (MvPolynomial (Fin G) AlgebraicNumbers3)[X]) : Prop := ∀ i, IsGoodEliminationPolynomial L δ n u₀ (l i) (Φ i) ∧ ∀ b, p b (f none) ≠ 0 →
-  (Φ i).eval₂ (MvPolynomial.aeval (coordinateRatio5 p f b)).toRingHom (MvPolynomial.aeval (coordinateRatio5 p f b) (l i) * ratio_const_of_sq_eq p f b i) = 0
+  (Φ i).eval₂ (MvPolynomial.aeval (coordinateRatio5 p f b)).toRingHom (MvPolynomial.aeval (coordinateRatio5 p f b) (l i) * chartRatio p f b i) = 0
 end
 
 variable {K : Ground2} (A : AbelianVariety2 K)

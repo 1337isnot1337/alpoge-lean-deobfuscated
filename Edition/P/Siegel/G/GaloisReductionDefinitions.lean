@@ -40,7 +40,7 @@ def Is {F : Type} [CommRing F] (I : BoundedIndexData g M m) (X : ℕ) (ξ : Fin 
       (∃ T, IsCharacteristicCover T ∧ Disjoint T Z) ∧ ∃ b : AuxVar2 g, ∀ c, SchemeClass b c → c ∈ Z ∨ 0 < a c
 def FieldInequalityAt (I : BoundedIndexData g M m) (c₀ : LayeredIndex g M) (τ τ' : CoordinateFamily g) (ξ : Fin m → ℂ) : Prop :=
   τ ∈ siegelProof g ∧ τ' ∈ siegelProof g ∧ bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ bound_of_combined_polynomial_families M τ' c₀ ≠ 0 ∧ ξ I.ζ = ex (1 / (8 * M ^ 2)) ∧
-    ∀ c, ξ (I.u c) = ratio_const_of_sq_eq M c₀ τ c ∧ ξ (I.u' c) = ratio_const_of_sq_eq M c₀ τ' c
+    ∀ c, ξ (I.u c) = valueRatio M c₀ τ c ∧ ξ (I.u' c) = valueRatio M c₀ τ' c
 def modular_uniform_below_budget (l : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (a : AuxVar2 g) : ℂ := hShiftIndep2 (2 * l) τ a / bound_of_combined_polynomial_families M τ c₀
 def BoundedEntries (N : ℕ) (a : MatrixFamily g ℤ) : Prop := CongruentMod N a 1 ∨ CongruentMod N a (-1)
 
@@ -120,10 +120,10 @@ end
 
 def FrobeniusCharacterization : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T
 def ThetaRatioHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ A B : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
-  Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+  Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ A * (Module.finrank ℚ k : ℝ) ^ B * (1 + Real.log |(NumberField.discr k : ℝ)|)
 def PrimeSumHeightBound2 : Prop := ∀ g M, logT g M → ∃ c : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k)
-  (𝔥 : Lie g) (N A P : ℕ) (𝒬 : Finset ℕ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+  (𝔥 : Lie g) (N A P : ℕ) (𝒬 : Finset ℕ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
   IsSubalgebraAdmissible 𝔥 τ → PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N → 2 ≤ P → 0 < A → A ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
   (∀ p ∈ 𝒬, p.Prime ∧ ¬ p ∣ M ∧ ∃ O σ, O.valuation (p : ℂ) < 1 ∧ IsInertiaOnAlgebraic O σ ∧ ∃ c, σ (y c) ≠ y c) →
   Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ Height.logHeight y / A + P ^ c

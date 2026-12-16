@@ -97,14 +97,14 @@ private theorem mem_image_of_vanishing {c : ℝ} {𝒯 : Finset (Finset (Layered
   have hcard : T.card = 4 ^ g := hB.card T hT
   have h1 : x (some c₀) = 1 := by
     have := hx (MvPolynomial.X (some c₀) - 1) fun v hWitness => by
-      simp [thetaCoordinates3, ratio_const_of_sq_eq, hWitness.2.1]
+      simp [thetaCoordinates3, valueRatio, hWitness.2.1]
     simpa [sub_eq_zero] using this
   have h2 : x none * ∏ i ∈ T, x (some i) = 1 := by
     have := hx (MvPolynomial.X none * ∏ i ∈ T, MvPolynomial.X (some i) - 1) fun v hWitness => by
       obtain ⟨-, hn, hχ⟩ := hWitness
       unfold ratIndicator at hχ
       simp only [map_sub, map_mul, map_prod, MvPolynomial.eval_X, map_one, thetaCoordinates3, Option.elim_none,
-        Option.elim_some, ratio_const_of_sq_eq, ratIndicator]
+        Option.elim_some, valueRatio, ratIndicator]
       rw [Finset.prod_div_distrib, Finset.prod_const, hcard]
       field_simp
       ring
@@ -120,7 +120,7 @@ private theorem mem_image_of_vanishing {c : ℝ} {𝒯 : Finset (Finset (Layered
       rw [MvPolynomial.eval_rename]
       have hCoordEq : thetaCoordinates3 M c₀ T v ∘ some = (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ • bound_of_combined_polynomial_families M (sym v) := by
         funext i
-        simp [thetaCoordinates3, ratio_const_of_sq_eq, div_eq_inv_mul]
+        simp [thetaCoordinates3, valueRatio, div_eq_inv_mul]
       rw [hCoordEq, eval_smul_of_homogeneous34 hQ, hQVanish _ hWitness.1, mul_zero]
     rw [MvPolynomial.eval_rename] at this
     exact this
@@ -143,7 +143,7 @@ private theorem mem_image_of_vanishing {c : ℝ} {𝒯 : Finset (Finset (Layered
       simp only [thetaCoordinates3, Option.elim_none, hsym]
       rw [hn, eq_inv_of_mul_eq_one_left h2, hχ, inv_pow, mul_inv, div_eq_mul_inv]
     | some i =>
-      simp only [thetaCoordinates3, Option.elim_some, ratio_const_of_sq_eq, hsym, hn]
+      simp only [thetaCoordinates3, Option.elim_some, valueRatio, hsym, hn]
       rw [div_inv_eq_mul, mul_comm, ← hyi]
 
 theorem prime_ideal_realization : PrimeIdealRealizationFromInputs := by

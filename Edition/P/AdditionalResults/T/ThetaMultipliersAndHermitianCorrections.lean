@@ -127,7 +127,7 @@ theorem differentiable_eval2_2 (f : ℂ →+* ℂ) {v : E → J → ℂ} (h : �
   | mul_X p i hp =>
     simpa only [MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X] using hp.fun_mul (h i)
 
-theorem ratio_const_of_sq_eq {W : Set E} {p q : E → J → ℂ} {c : E → ℂ} (hp : ∀ i, DifferentiableOn ℂ (p · i) W)
+theorem differentiableOn_of_eq_smul {W : Set E} {p q : E → J → ℂ} {c : E → ℂ} (hp : ∀ i, DifferentiableOn ℂ (p · i) W)
     (hq : ∀ i, DifferentiableOn ℂ (q · i) W) (h₀ : ∀ z ∈ W, q z ≠ 0)
     (h : ∀ z ∈ W, p z = c z • q z) : DifferentiableOn ℂ c W := fun x hx => by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h₀ x hx)

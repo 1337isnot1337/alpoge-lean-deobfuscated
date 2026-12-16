@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ValuationHeights
 open MvPolynomial Set
-open UniformBounds2 (inWidth FieldInequalityAt mem_weightedDerivationSpace_iff)
+open UniformBounds2 (inWidth HasLogJacobianValuationBound mem_weightedDerivationSpace_iff)
 
 theorem perm_apply_eq_of_fixes_torsion (height_base_change_of_jacobian_bounds : UniformPoints2.localChartsCoverPlaces) (hUniform18 : UniformPoints2.chartWronskianProperties) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : UniformPoints2.integralFunctionsAlgebraic := by
   intro s k K _ _ _ _ fg σ _ _ z D coordForm ac ne M _ x l u x1 top scaleChain _ hAux _ j f hf
@@ -20,7 +20,7 @@ theorem perm_apply_eq_of_fixes_torsion (height_base_change_of_jacobian_bounds : 
   choose p p0 hp using fun q : Fin M × (σ → Fin M) => Invariant2.den (k := k) (fun a => x (q.2 a) / x q.1) f
   obtain ⟨e, he⟩ : ∃ e, ∀ q, (p q).totalDegree ≤ e :=
     ⟨Finset.univ.sup fun q => (p q).totalDegree, fun q => Finset.le_sup (f := fun q => (p q).totalDegree) (Finset.mem_univ q)⟩
-  have scaleChain : ∀ O m t γ, FieldInequalityAt D O m t γ → O.valuation f * γ ≤ 1 → FieldInequalityAt D O m (f * t) 1 := by
+  have scaleChain : ∀ O m t γ, HasLogJacobianValuationBound D O m t γ → O.valuation f * γ ≤ 1 → HasLogJacobianValuationBound D O m (f * t) 1 := by
     rintro O m t γ ⟨w, h1, h2⟩ h3
     refine ⟨w, h1, ?_⟩
     rw [map_mul]

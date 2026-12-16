@@ -74,7 +74,7 @@ theorem exists_near_integer_galois_period (routing_lower_bound : GramDeterminant
   have n1 := (map_ne_zero σ).2 n0
   obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaMem7 n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
-    rw [ratio_const_of_sq_eq, map_div₀, h c, div_eq_div_iff n1 n0] at this
+    rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
     linear_combination -this⟩
@@ -233,7 +233,7 @@ theorem bounded_constant_of_level_base (h2 : GramDeterminantBounds) (d1 : ThetaS
       Fintype.card_fin, (isPrimitiveRoot_level hM).card_nthRootsFinset]
     exact (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | with_reducible (first | apply PureShimuraBounds2.Setup6.ad B₀ | apply PureShimuraBounds2.Setup6.segmentProfile B₀ | apply PureShimuraBounds2.Setup6.scale2 B₀ | apply PureShimuraBounds2.Setup6.toPoint2 B₀ | apply PureShimuraBounds2.UniformConstantBounds.orbitPoint) | exact PureShimuraBounds2.Setup6.constantLift B₀ (by decide)), fun τ k S hk hζ H => ?_⟩
   obtain ⟨_, _, -, m, -⟩ := H (RingEquiv.refl ℂ) fun _ _ => rfl
-  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => ratio_const_of_sq_eq M p.1 τ p.2) ((F ×ˢ S).image
+  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => valueRatio M p.1 τ p.2) ((F ×ˢ S).image
     fun w p => w.1.2 p.2 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.2) / (w.1.2 p.1 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.1))) fun σ hσ => by
       obtain ⟨τ', u, γ, m, hS⟩ := H σ hσ
       obtain ⟨κ, hKappaMem7, v⟩ := m.val
@@ -252,7 +252,7 @@ theorem bounded_constant_of_level_base (h2 : GramDeterminantBounds) (d1 : ThetaS
         Finset.mem_product.2 ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Fintype.mem_piFinset.2 fun c =>
           (Polynomial.mem_nthRootsFinset hMPos _).2 (by rw [div_pow, x1, hTraceBounds, div_one])⟩, hS⟩,
         funext fun p => ?_⟩
-      rw [ratio_const_of_sq_eq, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappaMem7 s0)]
+      rw [valueRatio, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappaMem7 s0)]
   exact ⟨k₁, a2, ⟨m.src, a1, a2 hζ, fun c₀ c => hMulLeftLe (c₀, c)⟩, a3.trans (Nat.mul_le_mul_left _
     (Finset.card_image_le.trans (Finset.card_product _ _).le))⟩
 end PureShimura2.HasPermutationExpansion

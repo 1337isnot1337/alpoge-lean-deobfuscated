@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that a positive scalar matrix product reverses, relates matrix action to modular
-reduction and derives the right intermediate consequence.
+Reverses a matrix product equal to a positive multiple of the identity. Modulo n the resulting
+endomorphism has image contained in the stable subgroup H and containing N • H for some 0 < N ≤ X.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -41,7 +41,7 @@ theorem reduce2 {n : ℕ+} (u : Matrix ι ι ℤ) (m : ι → ℤ) :
 end TorsionPoints2.P.Sub
 
 open TorsionPoints2 TorsionPoints2.P.Sub Matrix in
-theorem TorsionPoints2.P.sub2 (shared_intermediate_of_base : TorsionPoints2.StableSublatticeRealization) : TorsionPoints2.DensePeriodSubspaceIsTop := by
+theorem TorsionPoints2.P.sub2 (shared_intermediate_of_base : TorsionPoints2.StableSublatticeRealization) : TorsionPoints2.StableSubgroupBoundFromBasisChanges := by
   intro Γ ι _ _ _ L X hX n H hH
   obtain ⟨L₁, T, hT, T', hT', h1, h2, hTAux⟩ := shared_intermediate_of_base Γ ι L n H hH
   obtain ⟨a, ha, δ, hDelta, hδ, a', haSpec⟩ := hX L₁ ⟨rfl, T, hT, n, n.pos, T', h1⟩ ⟨T', hT', n, n.pos, T, h2⟩

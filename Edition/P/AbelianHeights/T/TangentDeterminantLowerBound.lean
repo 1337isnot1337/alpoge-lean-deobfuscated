@@ -25,7 +25,7 @@ theorem ComplexTranscendence.norm_le_sup_determinants (hk : CountingPrerequisite
     (hu : AlgebraicIndependent AlgebraicNumbers3 (coordinateRatio5 𝒞.p 𝒞.f b)) (hχ : RepresentsGenericPoint (𝒞.down b) χ)
     (hw : ∀ c, w (algebraMap AlgebraicNumbers3 ℂ c) = s.v c)
     (hwu : ∀ y, IsAlgebraicOver (coordinateRatio5 𝒞.p 𝒞.f b) y → ∃ c, w y = s.v c)
-    (hn : ∀ i, s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) ≤ 1)
+    (hn : ∀ i, s.v n * w (chartRatio 𝒞.p 𝒞.f b i) ≤ 1)
     (hE : ∀ i j, E i (coordinateRatio5 𝒞.p 𝒞.f b j) = if i = j then 1 else 0)
     (v : Valuation F ℝ≥0) (t : ℝ≥0) (hN : isFormNormAt s v (tripleForm AlgebraicNumbers3 (ψ φ) (ψ ∘ x)) t) :
     s.v n ^ (4 * g) * t ≤ Finset.univ.sup fun I : Fin g → Fin G => w (value2 φ x χ (E ∘ I)) := by
@@ -105,9 +105,9 @@ theorem ComplexTranscendence.norm_le_sup_determinants (hk : CountingPrerequisite
     rw [← map_natCast (algebraMap AlgebraicNumbers3 ℂ) n, hValBound _ (fieldValue2.algebraMap_mem _), hw]
   have h3 : ∀ i, w' n * w' (𝒞.p b i) ≤ w' (𝒞.p b (𝒞.f none)) := by
     intro i
-    have hr : 𝒞.p b i = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i * 𝒞.p b (𝒞.f none) := (div_mul_cancel₀ _ hb).symm
-    rw [hr, map_mul, ← mul_assoc, hNatCast2, hValBound (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) (hRatioMem i _)]
-    calc s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) * w' (𝒞.p b (𝒞.f none)) ≤ 1 * w' (𝒞.p b (𝒞.f none)) := by
+    have hr : 𝒞.p b i = chartRatio 𝒞.p 𝒞.f b i * 𝒞.p b (𝒞.f none) := (div_mul_cancel₀ _ hb).symm
+    rw [hr, map_mul, ← mul_assoc, hNatCast2, hValBound (chartRatio 𝒞.p 𝒞.f b i) (hRatioMem i _)]
+    calc s.v n * w (chartRatio 𝒞.p 𝒞.f b i) * w' (𝒞.p b (𝒞.f none)) ≤ 1 * w' (𝒞.p b (𝒞.f none)) := by
           gcongr; exact hn i
       _ = _ := one_mul _
   set fieldValue : Subfield ℂ := (a : F →+* ℂ).fieldRange ⊓ algClosureOver fieldValue2 (a ∘ T) with haBound3

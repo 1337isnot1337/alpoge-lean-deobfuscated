@@ -253,7 +253,7 @@ theorem coordinate_ne_zero_of_outside_range (hDetNonzero3 : IndependentEvaluatio
     (evaluation_det_ne_zero P hDetNonzero3 hs ⟨_, hinj⟩)
 
 theorem ratio_mem_constants {p o : M} (a₀ a : 𝓑.Index2) {i : M} (hp : p ∉ Set.range j) (hpo : p ≠ o) (hpi : p ≠ i) :
-    ratio_const_of_sq_eq P j o a₀ a i ∈ constants2 (P.pd (.inr p)) :=
+    relativeEvalRatio P j o a₀ a i ∈ constants2 (P.pd (.inr p)) :=
   div_mem (div_mem (coordinate_mem_other_constants P j hp hpi a) (coordinate_mem_other_constants P j hp hpo a))
     (div_mem (coordinate_mem_other_constants P j hp hpi a₀) (coordinate_mem_other_constants P j hp hpo a₀))
 
@@ -270,11 +270,11 @@ theorem coordinate_properties_of_eval_det : RatioDerivativeReduction := by
   have hiNeO : i ≠ o := fun h => hi (Or.inl h)
   have hij : i ∉ Set.range j := fun h => hi (Or.inr h)
   refine div_ne_zero (fun h0 => ?_) (hWitness a₀ i hij)
-  set ρ := ratio_const_of_sq_eq P j o a₀ a₁ i * (normalizedEvaluation P j a₁ o / normalizedEvaluation P j a₀ o) with hRhoDef
+  set ρ := relativeEvalRatio P j o a₀ a₁ i * (normalizedEvaluation P j a₁ o / normalizedEvaluation P j a₀ o) with hRhoDef
   have hρ : ρ ∈ constants2 (P.pd (.inr i)) :=
     mul_mem h0 (div_mem (coordinate_mem_other_constants P j hij hiNeO a₁) (coordinate_mem_other_constants P j hij hiNeO a₀))
   have hProp : normalizedEvaluation P j a₁ i = ρ * normalizedEvaluation P j a₀ i := by
-    rw [hRhoDef, ratio_const_of_sq_eq]
+    rw [hRhoDef, relativeEvalRatio]
     field_simp [hWitness a₀ o ho, hWitness a₁ o ho, hWitness a₀ i hij]
   have hγ := constant_coeff_eq_zero_of_linear_independent 𝓑.D (P.pd (.inr i)) (P.x (.inr i))
     (fun c hc => mem_base_of_deriv_eq_zero hK 𝓑 hc) (fun f => by simp [P.pdOnVars]) 𝓑.s hs

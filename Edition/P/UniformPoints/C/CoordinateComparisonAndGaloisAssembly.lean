@@ -11,7 +11,7 @@ noncomputable section
 namespace UniformPoints2.ReductionAndGaloisComparison.V
 open UniformBounds2
 open Coordinates4 (Qbar)
-theorem atomEval (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down : UniformBounds2.GeneralTypeDescends) (toTensor2 : UniformBounds2.BaseChangeProperties2) (pow : UniformBounds2.GenericCompositumExists) (cmp : UniformBounds2.HolomorphicCoordinateHeightComparison) (is_galois_of_algebraic_alg_closed : UniformBounds2.GeneralTypeSubfieldsBoundedByDescent) : UniformPoints2.V.traceForm3 := by
+theorem fiber_power_bound_of_growth_bases (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down : UniformBounds2.GeneralTypeDescends) (toTensor2 : UniformBounds2.BaseChangeProperties2) (pow : UniformBounds2.GenericCompositumExists) (cmp : UniformBounds2.HolomorphicCoordinateHeightComparison) (is_galois_of_algebraic_alg_closed : UniformBounds2.GeneralTypeSubfieldsBoundedByDescent) : UniformPoints2.V.FiberPowerBoundFromGrowthBases := by
   intro coordWeight of_lie_slices_and_uniform_bounds minimalBreakpoints en k Ω R _ _ _ _ _ _ _ _ s q d t y θ P x _ interp g tb ty top p0 e le n hn
   have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
   have := charZero_of_algebra k (AlgebraicClosure k)

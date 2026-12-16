@@ -18,7 +18,7 @@ open Siegel2.F (GaloisRelated coordForm IsOptimalAt)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open ZilberPink3 (RelationInput RankPresentation StepFiber)
 open ZilberPink3.P (logHeight2 degree_height_of_input input_of_height_bound ratio_heights_le_two_mul logHeight_eq_number_field)
-open GrowthBounds (E Le cross_layer_cons_zero)
+open GrowthBounds (E Le le_E_one_of_Le)
 open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 open MvPolynomial hiding funext
@@ -59,7 +59,7 @@ theorem height_sum_elim {μ κ : Type} [Fintype μ] [Fintype κ] {m : ℕ} (e : 
 theorem congruence_level_embedding_holds {c R r : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 c) (h1 : R ≤ c) (h2 : r ≤ c) : 8 * R ^ 2 ≤ E 1 c ∧ 2 * (c + 1) ≤ E 1 c ∧ 2 * R ≤ E 1 c ∧
     R + r * r ≤ E 1 c ∧ R + R * r * (R * r) ≤ E 1 c ∧ c.factorial ≤ E 1 c := by
   have h5 := le_refl c
-  refine ⟨cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, (Nat.factorial_le_pow c).trans (cross_layer_cons_zero b ?_)⟩ <;>
+  refine ⟨le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, (Nat.factorial_le_pow c).trans (le_E_one_of_Le b ?_)⟩ <;>
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | with_reducible apply Le.add | with_reducible apply Le.mul | with_reducible apply Le.pow
 
 attribute [local irreducible] GrowthBounds.E in

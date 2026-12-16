@@ -113,7 +113,7 @@ theorem jacobian_update_formula [CharZero k] (left_supplement_of_base : Analytic
       (x b ^ (c + 4 * Fintype.card σ) * map_log_jacobian_det D y ^ (m + 1) * map_log_jacobian_det D (Function.update u i (g / (x b ^ c * map_log_jacobian_det D y ^ m)))) := by
   refine forall_and.1 fun O => imp_and.1 fun o => ?_
   rcases dichotomy3 k K f.fg σ z D f O o with t | ⟨v, j, d, p⟩
-  · have : ∀ a, FieldInequalityAt D O (m + 2) a (ht x O ^ (c + 4 * Fintype.card σ)) := fun a => by
+  · have : ∀ a, HasLogJacobianValuationBound D O (m + 2) a (ht x O ^ (c + 4 * Fintype.card σ)) := fun a => by
       have := ((t 1).pow (m + 1)).mul (t a)
       simp only [one_pow, one_mul, mul_one] at this
       exact this.mono (one_le_pow_of_one_le' (one_le_height7 _ _) _)
@@ -123,7 +123,7 @@ theorem jacobian_update_formula [CharZero k] (left_supplement_of_base : Analytic
   obtain ⟨X, -, hXNe, hX⟩ := exists_mem_valuation_eq_height x O
   have hValPos : 0 < O.valuation X := (Valuation.pos_iff _).2 hXNe
   have hDivMem : ∀ l, x l / X ∈ O := fun l => (O.valuation_le_one_iff _).1 (by rw [map_div₀, div_le_one₀ hValPos, hX]; exact valuation_le_inv_height _ _ l)
-  have key : ∀ m c g, FieldInequalityAt D O m g (ht x O ^ c) ↔ g / (X ^ c * map_log_jacobian_det D v ^ m) ∈ O := fun m c g => by
+  have key : ∀ m c g, HasLogJacobianValuationBound D O m g (ht x O ^ c) ↔ g / (X ^ c * map_log_jacobian_det D v ^ m) ∈ O := fun m c g => by
     rw [hKey, ← O.valuation_le_one_iff, map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 (mul_ne_zero (pow_ne_zero _ hXNe) (pow_ne_zero _ hD))), map_mul, map_pow, map_pow, hX]
   obtain ⟨η, hη⟩ : ∃ η, η = x b / X := ⟨_, rfl⟩
   have hEtaNe : η ≠ 0 := hη ▸ div_ne_zero hbNeZero7 hXNe

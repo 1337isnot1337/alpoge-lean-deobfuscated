@@ -13,7 +13,7 @@ namespace ArithmeticCore.SmoothCurveData.WeightedCopyFamily
 
 open CategoryTheory AlgebraicGeometry NodalFamily2 in
 theorem nodal_family_intermediate_bound (hS : SectionEvaluationProperties) (hR : RestrictionProperty) {Φ : NodalFamily2} {E : Type} [Field E]
-    (φ : Φ.RelativeHeightBounds E) (P : Φ.AffineChartData) (L : Type) [Field L] [Algebra E L] (t : P.A →+* E)
+    (φ : Φ.ComponentValuation E) (P : Φ.AffineChartData) (L : Type) [Field L] [Algebra E L] (t : P.A →+* E)
     (ρ : P.B →+* L) (ht : ∀ g, HasSectionValueAt φ.t (V := P.V) g (t g))
     (hρ : ρ.comp (algebraMap P.A P.B) = (algebraMap E L).comp t) : pointImage φ.q ∈ P.U := by
   obtain ⟨p, hp, -⟩ := (hS Φ.X P.U L).2 P.affine ρ

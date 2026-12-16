@@ -31,9 +31,9 @@ variable {A : Subalgebra ℂ ℂ⸨X⸩}
 
 def IsPolyBasis (φ : A) (b : Fin k → A) : Prop := ∀ y, ∃! q : Fin k → ℂ[X], y = ∑ a, aeval φ (q a) * b a
 
-def periodPoints2 (φ : A) (T : ℂ) : Set (A →ₐ[ℂ] ℂ) := {x | x φ = T}
+def algHomFiber (φ : A) (T : ℂ) : Set (A →ₐ[ℂ] ℂ) := {x | x φ = T}
 
-def traceGramDet (φ : A) (h : Fin k → A) (T : ℂ) : ℂ := (Matrix.of fun a a' => ∑ᶠ x ∈ periodPoints2 φ T, x (h a) * x (h a')).det
+def traceGramDet (φ : A) (h : Fin k → A) (T : ℂ) : ℂ := (Matrix.of fun a a' => ∑ᶠ x ∈ algHomFiber φ T, x (h a) * x (h a')).det
 
 def DetectsGeometricGoodReduction (k : ℕ) (φ : A) (D : ℂ[X]) : Prop := ∃ (b : Fin k → A) (c : ℂ), IsPolyBasis φ b ∧ c ≠ 0 ∧
   ∀ᶠ T in cofinite, traceGramDet φ b T = c * D.eval T
@@ -61,14 +61,14 @@ def GenusGapProperties : Prop := (∀ (g : ℕ) (C : SaturatedFiltration ℂ g),
 
 def PlaneEquationFacts : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k : ℕ) (φ f : A), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 →
   IsMonicPole (k + 1) f.1 → (∃ b : Fin k → A, IsPolyBasis φ b) ∧ (∃! c : BelowDiagonalPairs k → ℂ, residualTerm c φ f = 0) ∧
-  (∀ T, (periodPoints2 φ T).Finite) ∧ ∀ (d : ℕ) (u : WeightedPlaneAndMonicCoefficients k d), residualTerm u.1 φ f = 0 → (∀ᶠ T in cofinite, (u.F T).Separable) ∧
-    ∀ T, (u.F T).Monic ∧ (u.F T).natDegree = k ∧ ((u.F T).Separable → BijOn (fun x => x f) (periodPoints2 φ T) ((u.F T).rootSet ℂ))
+  (∀ T, (algHomFiber φ T).Finite) ∧ ∀ (d : ℕ) (u : WeightedPlaneAndMonicCoefficients k d), residualTerm u.1 φ f = 0 → (∀ᶠ T in cofinite, (u.F T).Separable) ∧
+    ∀ T, (u.F T).Monic ∧ (u.F T).natDegree = k ∧ ((u.F T).Separable → BijOn (fun x => x f) (algHomFiber φ T) ((u.F T).rootSet ℂ))
 
 def DiscriminantFacts : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k : ℕ) (φ f : A), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 →
   IsMonicPole (k + 1) f.1 → (∃! D : ℂ[X], D.Monic ∧ DetectsGeometricGoodReduction k φ D) ∧
   (∀ (b h : Fin k → A) (M : Matrix (Fin k) (Fin k) ℂ[X]) (T : ℂ), (∀ a, h a = ∑ a', aeval φ (M a a') * b a') →
     traceGramDet φ h T = M.det.eval T ^ 2 * traceGramDet φ b T) ∧
-  (∀ D (b : Fin k → A), DetectsGeometricGoodReduction k φ D → IsPolyBasis φ b → ∃ c ≠ (0 : ℂ), ∀ T, (periodPoints2 φ T).ncard = k → traceGramDet φ b T = c * D.eval T) ∧
+  (∀ D (b : Fin k → A), DetectsGeometricGoodReduction k φ D → IsPolyBasis φ b → ∃ c ≠ (0 : ℂ), ∀ T, (algHomFiber φ T).ncard = k → traceGramDet φ b T = c * D.eval T) ∧
   ∀ (B : Subalgebra ℂ ℂ⸨X⸩) (γ' : ℕ) (i : A ≤ B) (D D' : ℂ[X]), HasGapCount B γ' → D.Monic → D'.Monic → DetectsGeometricGoodReduction k φ D →
     DetectsGeometricGoodReduction k (Subalgebra.inclusion i φ) D' → ∃ η : ℂ[X], η.Monic ∧ D = D' * η ^ 2 ∧ γ' + η.natDegree = γ ∧
       ∀ y ∈ B, aeval φ.1 η * y ∈ A
@@ -82,7 +82,7 @@ def NormPolynomialExists : Prop := ∀ (g k : ℕ) (R : Type) [CommRing R] (C : 
 
 def GramDetPolynomialExists : Prop := ∀ k m : ℕ, 0 < k → ∃ c ≠ (0 : ℤ), ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ : ℕ) (φ f : A) (h : Fin k → A),
   HasGapCount A γ → IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 → (∀ a : Fin k, IsMonicPole (m + a) (h a).1) → ∃ D : ℂ[X], D.Monic ∧
-    D.natDegree + 1 = 2 * m + k ∧ ∀ T, (periodPoints2 φ T).ncard = k → traceGramDet φ h T = c * D.eval T
+    D.natDegree + 1 = 2 * m + k ∧ ∀ T, (algHomFiber φ T).ncard = k → traceGramDet φ h T = c * D.eval T
 
 def UniformPlanePresentation : Prop := ∀ g k d : ℕ, 0 < k → d + 1 = 2 * g + k → ∃ c ≠ (0 : ℤ), ∀ (R : Type) [CommRing R] (C : SaturatedFiltration R g)
   (φ f : R⸨X⸩), C.IsStandard → φ ∈ C.ring → f ∈ C.ring → IsMonicPole k φ → IsMonicPole (k + 1) f → ∃ (e : BelowDiagonalPairs k → R) (D : R[X]),
@@ -94,7 +94,7 @@ def GramInterpolationFormula : Prop := ∀ g k d : ℕ, 0 < k → ∃ c ≠ (0 :
   ∃ (I E : R[X]) (P : Fin k → Fin k → R[X]), ∀ (ρ : R →+* ℂ) (φ' f' : (C.map ρ).ring) (h' : Fin k → (C.map ρ).ring)
     (u : WeightedPlaneAndMonicCoefficients k d), φ'.1 = φ.map ρ → f'.1 = f.map ρ → (∀ a, (h' a).1 = (h a).map ρ) → IsPlaneModel2 φ' f' u → ∀ T,
       (u.F T).Separable → traceGramDet φ' h' T = (monicPolyOfCoeffs u.2).eval T * (c * I.eval₂ ρ T) ^ 2 ∧ E.eval₂ ρ T ≠ 0 ∧
-        ∀ x ∈ periodPoints2 φ' T, ∀ a, E.eval₂ ρ T * x (h' a) = ∑ i, (P a i).eval₂ ρ T * x f' ^ (i : ℕ)
+        ∀ x ∈ algHomFiber φ' T, ∀ a, E.eval₂ ρ T * x (h' a) = ∑ i, (P a i).eval₂ ρ T * x f' ^ (i : ℕ)
 
 def WeightedCopyFamily : Prop := ∀ (g : ℕ) (P : Type) [Nonempty P] (S : Subalgebra ℂ (P → ℂ)) (G : Finset ℕ) (C : P → SaturatedFiltration ℂ g),
   (∀ p, (C p).IsStandard ∧ (C p).order_nonpos_and_gap_encard_eq = G) → (∀ j w, (fun p => (C p).c j w) ∈ S) → ∃ C₀ : SaturatedFiltration S g, C₀.IsStandard ∧
@@ -123,7 +123,7 @@ def RegularFunctionsOnCurve : Prop := ∀ (B : Subalgebra ℂ ℂ⸨X⸩) (γ k 
 
 def LocalBranchSeparation : Prop := ∀ (B : Subalgebra ℂ ℂ⸨X⸩) (γ k d : ℕ) (φ f : B) (u : WeightedPlaneAndMonicCoefficients k d) (D : ℂ[X]) (β : ℂ), HasGapCount B γ →
   0 < k → IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 → residualTerm u.1 φ f = 0 → IsIntegrallyClosed B → DetectsGeometricGoodReduction k φ D →
-  u.HasLocalBranchCount β (periodPoints2 φ β).ncard ∧ D.rootMultiplicity β + (periodPoints2 φ β).ncard = k ∧ ∀ x ∈ periodPoints2 φ β, ∀ x' ∈ periodPoints2 φ β, x ≠ x' →
+  u.HasLocalBranchCount β (algHomFiber φ β).ncard ∧ D.rootMultiplicity β + (algHomFiber φ β).ncard = k ∧ ∀ x ∈ algHomFiber φ β, ∀ x' ∈ algHomFiber φ β, x ≠ x' →
     ∀ (h : Fin k → B), ∀ ε > (0 : ℝ), ∀ᶠ r in 𝓝[>] (0 : ℝ), ∃ w w' : B →ₐ[ℂ] ℂ, w' φ = w φ ∧
       (w φ, w f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧ (w' φ, w' f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧
       (w' φ, w' f) ∉ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (w φ, w f) ∧
@@ -131,7 +131,7 @@ def LocalBranchSeparation : Prop := ∀ (B : Subalgebra ℂ ℂ⸨X⸩) (γ k d 
 
 def MatchedIffNormal : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k d : ℕ) (φ f : A) (u : WeightedPlaneAndMonicCoefficients k d), HasGapCount A γ → 0 < k →
   IsPlaneModel2 φ f u → (u.MatchedGenerated ↔ IsIntegrallyClosed A) ∧ ((monicPolyOfCoeffs u.2).Separable → u.Good) ∧
-    (IsIntegrallyClosed A → (∀ β, k ≤ (periodPoints2 φ β).ncard + 1) → u.Good)
+    (IsIntegrallyClosed A → (∀ β, k ≤ (algHomFiber φ β).ncard + 1) → u.Good)
 
 def TranscendenceAvoidance : Prop := ∀ (ι V : Type) [AddCommGroup V] [Module ℂ V] (e : Module.Basis ι ℂ V) (K₀ : Subfield ℂ)
   (K₁ : IntermediateField K₀ ℂ) (W : Set V) (s : Finset ι) (i₀ : ι) (a : s → ℂ) (c : ℕ), AlgebraicIndependent K₀ a →
@@ -140,11 +140,11 @@ def TranscendenceAvoidance : Prop := ∀ (ι V : Type) [AddCommGroup V] [Module 
 
 def DegenerateFiberShape : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (k : ℕ) (φ : A) (b : Fin k → A) (β : ℂ), IsPolyBasis φ b →
   IsIntegrallyClosed A → (∀ x x' : A →ₐ[ℂ] ℂ, Module.rank ℂ (A ⧸ RingHom.ker x ^ 3) = 3 ∧
-    Module.rank ℂ (A ⧸ RingHom.ker x ^ 2 * RingHom.ker x' ^ 2) = 4) ∧ ((periodPoints2 φ β).ncard + 1 < k → ∃ x x' : A →ₐ[ℂ] ℂ,
+    Module.rank ℂ (A ⧸ RingHom.ker x ^ 2 * RingHom.ker x' ^ 2) = 4) ∧ ((algHomFiber φ β).ncard + 1 < k → ∃ x x' : A →ₐ[ℂ] ℂ,
       φ - algebraMap ℂ A β ∈ RingHom.ker x ^ 3 ∨ φ - algebraMap ℂ A β ∈ RingHom.ker x ^ 2 * RingHom.ker x' ^ 2)
 
 def MildFiberParameterExists : Prop := ∀ (g k : ℕ) (C : SaturatedFiltration ℂ g), C.IsStandard → IsIntegrallyClosed C.ring → 2 * g + 6 ≤ k →
-  ∃ φ : C.ring, IsMonicPole k φ.1 ∧ ∀ β, k ≤ (periodPoints2 φ β).ncard + 1
+  ∃ φ : C.ring, IsMonicPole k φ.1 ∧ ∀ β, k ≤ (algHomFiber φ β).ncard + 1
 
 def ConductorPowerContainment : Prop := ∀ (g : ℕ) (A : Subalgebra ℂ ℂ[X]), Module.rank ℂ (ℂ[X] ⧸ Subalgebra.toSubmodule A) = g →
   {t : ℂ | ∀ y : ℂ[X], (∀ z, y * z ∈ A) → y.eval t = 0}.Subsingleton → ∃ t : ℂ, ∀ j ≥ 2 * g, (X - C t) ^ j ∈ A

@@ -13,17 +13,17 @@ open Siegel2.hErrorNonneg2 (ComplexSubfield)
 open Fintype (card)
 
 structure PreliminaryHeightHypotheses : Prop where
-  base_consequence_proof : CyclicIsogenyBounds
+  base_consequence_proof : HomSaturationAndIsometricMatchLaws
   stability_properties_of_base : EndomorphismStability
-  avg : IndexBoundStatement
-  key : KeyVanishingStatement
+  avg : ProjectionIndexBound
+  key : RigidityFromProjectionBound
   homLiftingFromSum : HomLiftingFromSum
-  paired_common_condition_proof : BoundedExistenceStatement
+  paired_common_condition_proof : StableProjectionFromSumRigidity
   tor : ConditionalRationalTorsionBound
-  sub : DensePeriodSubspaceIsTop
-  commutant_bound_of_pow_sub : StableMatrixSums
-  iso : LinearDescentOfTrivialTorsionFiber
-  ord : EigenDecomposition
+  sub : StableSubgroupBoundFromBasisChanges
+  commutant_bound_of_pow_sub : CommutantBoundFromPowerSubgroups
+  iso : BasisChangeBoundFromSumProjections
+  ord : EndomorphismOrdersFromProjectionBound
   num : NumericalBounds
   consequence_of_shared_condition : kernelBoundTransfer
   relation_consequence_of_bounds : MinimalSubspaceSpanBound

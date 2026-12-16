@@ -15,7 +15,7 @@ namespace reduced_pole_divisor_degree
 
 open Module IntermediateField
 
-theorem bound (hE : LocalPoleEquationProperties) {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K) (Z : LocalGermData Γ ψ)
+theorem bound (hE : LocalPoleEquationProperties) {M : ImportedModel} (Γ : ComponentValuation M) (ψ : M.K) (Z : LocalGermData Γ ψ)
     (hψ : Transcendental M.F ψ) (m : ℕ) (f : Γ.V) (hf : f.1 ∈ polePowerSpace M.F ψ m) :
     Γ.ρ f ∈ weightedPoleSpace M.residueField4 (fun Q => Γ.ρ (Z.t Q)) m := by
   refine Submodule.subset_span ?_
@@ -27,7 +27,7 @@ theorem bound (hE : LocalPoleEquationProperties) {M : ImportedModel} (Γ : Relat
     exact ⟨_, by simpa using h1, rfl⟩
   simpa [map_mul, map_pow] using h2
 
-theorem le (hD : LocalFinrankBound) {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K) (Z : LocalGermData Γ ψ)
+theorem le (hD : LocalFinrankBound) {M : ImportedModel} (Γ : ComponentValuation M) (ψ : M.K) (Z : LocalGermData Γ ψ)
     (hψ : Transcendental M.F ψ) :
     ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) ≤ finrank M.F⟮ψ⟯ M.K := by
   have hOverS : ∀ Q ∈ Z.S, Over M.residueField4 Q := Z.divisor.1
@@ -44,7 +44,7 @@ theorem le (hD : LocalFinrankBound) {M : ImportedModel} (Γ : RelativeHeightBoun
     exact SetLike.coe_injective (hQ.symm.trans hQ')
 
 theorem finrank_le_sum_reduction_degrees (hRootAux7 : FieldArithmeticInputs) (hShift32 : SeparatingDifferentialBasis) (hG : RiemannRochUpperBound) (hP : PoleSpaceDegreeBounds)
-    (hModel30 : ModelValuationProperties) (hE : LocalPoleEquationProperties) (hExistence : ReductionPreservesDimension) {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K)
+    (hModel30 : ModelValuationProperties) (hE : LocalPoleEquationProperties) (hExistence : ReductionPreservesDimension) {M : ImportedModel} (Γ : ComponentValuation M) (ψ : M.K)
     (Z : LocalGermData Γ ψ) (hψ : Transcendental M.F ψ) :
     finrank M.F⟮ψ⟯ M.K ≤ ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) := by
   have hFunctionField : IsOneVariableFunctionField M.F M.K := M.function.1

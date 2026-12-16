@@ -30,7 +30,7 @@ theorem composed_coordinate_bound_le_ack {Q n n' n'' M i x r w e c K z N B : ℕ
   have ce : Le 98 Q _ := (ad (segmentProfile (ad hZeroLeTwo (A he)) (segmentProfile (segmentProfile c2 c2) (segmentProfile c2 c2))) (segmentProfile (ad (segmentProfile hZeroLeTwo (A hc)) hZeroLeTwo) (segmentProfile (A h2) (A h2)))).mono (by norm_num)
   have fin : ∀ a, Le 98 Q a → a * B + 1 ≤ (N + 2) ^ E 1 Q := fun a h =>
     (Nat.succ_le_succ (Nat.mul_le_mul_left _ hB)).trans ((scale2 _ _ _).trans
-      (Nat.pow_le_pow_right (Nat.succ_pos _) (GrowthBounds.cross_layer_cons_zero hR (h.add ce))))
+      (Nat.pow_le_pow_right (Nat.succ_pos _) (GrowthBounds.le_E_one_of_Le hR (h.add ce))))
   refine ⟨fin _ (cg.mono (by norm_num)), le_of_eq_of_le ?_ (fin _ ((segmentProfile (ad ((segmentProfile (A le_rfl) (A le_rfl)).of_le2 hw) n1)
     (segmentProfile (A hK) (segmentProfile (pow_le_of_le_max (A hi) hTwoLeX) cg))).mono (by norm_num)))⟩
   ring

@@ -69,7 +69,7 @@ end TorsionPoints2.P.CMTorsionAction
 
 open NumberFieldHeights4 CategoryTheory AlgebraicGeometry MonObj Matrix Multiplicative in
 theorem TorsionPoints2.P.fifth_supplement_of_cm_action : TorsionPoints2.TorsionCountReduction := by
-  unfold TorsionPoints2.TorsionCountReduction TorsionPoints2.CoordIndex
+  unfold TorsionPoints2.TorsionCountReduction TorsionPoints2.ForAllAbelianVarietyPairs
   intro K _ A _ e g Φ k r c X Y hr hc hXY ht
   obtain ⟨m, hm⟩ : ∃ m : ℕ+, (m : ℕ) = X.factorial := ⟨⟨X.factorial, Nat.factorial_pos X⟩, rfl⟩
   obtain ⟨N, hNPos, hNX, hN⟩ := ht m

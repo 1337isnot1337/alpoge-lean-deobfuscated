@@ -18,7 +18,7 @@ open DerivationHeights.ModPReduction.hPos13 (eventually_reduceSpan_span_pow alge
 open Coordinates4 (Qbar)
 open UniformBounds2.FieldTensorLift (boundedStrip_of_fg semilinear_mem_of_pbasis_span pow_mul_pow_combine)
 theorem heightConductorBound_mul_pow_iff {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m q : ℕ} {g π : K} (n : π ≠ 0) :
-    FieldInequalityAt D O m (g * π ^ q) 1 ↔ FieldInequalityAt D O m g (O.valuation (π⁻¹ ^ q)) := exists_congr fun _ => and_congr_right fun _ => valuation_mul_uniformizer_pow_le_iff _ n g q _
+    HasLogJacobianValuationBound D O m (g * π ^ q) 1 ↔ HasLogJacobianValuationBound D O m g (O.valuation (π⁻¹ ^ q)) := exists_congr fun _ => and_congr_right fun _ => valuation_mul_uniformizer_pow_le_iff _ n g q _
 theorem equationReplacement_of_bounds (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hSeminormGens : UniformBounds2.BoundedSeminormKernelGenerators) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.FrobeniusPowerStability := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D μ hBaseInput tb hFinFamily _ _ W hW m m1 N ρ V K hVFg hV hK
   have reductionAxioms_holds : DerivationHeights.ModPReduction.ReductionAxioms Qbar := DerivationHeights.ModPReduction.reductionAxioms_holds

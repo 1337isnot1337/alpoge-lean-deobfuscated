@@ -75,7 +75,7 @@ theorem main_statement_of_component_inputs : DiagonalTorsionFromInverse := fun l
   have c := (Fintype.card_fin D.n).trans_le s.1
   obtain ⟨π, p1, p2, hPiSpec⟩ := consequence_of_common_and_shared lin (k := 1) g (GrowthBounds.le_E_of_le 1 c) s.1 fun x y => tracedHeight.heightAtMost_E_succ (k := 0) g (ad_height_bound s g le_rfl p x y)
   obtain ⟨u, u1, hUBound, hUSpec⟩ := consequence_of_common_and_shared lin (k := 3) (A := of fun (i : Option (Fin D.n) × Fin D.n) => ad D.L ℚ (i.1.elim v πᵀ) i.2) g
-    (GrowthBounds.up (j := 1) (GrowthBounds.cross_layer_cons_zero g (by
+    (GrowthBounds.up (j := 1) (GrowthBounds.le_E_one_of_Le g (by
       rw [Fintype.card_prod, Fintype.card_option]; exact (((Le.pairSub (j := 0) c).add .discriminant_estimates_le_bound).mul (.pairSub c)).mono))) s.1 fun i k =>
     tracedHeight.heightAtMost_E_succ g (ad_height_bound (j := 6) s (g.E 2) (GrowthBounds.le_E 2 R) (fun l => by
       rcases i with ⟨_ | i, _⟩

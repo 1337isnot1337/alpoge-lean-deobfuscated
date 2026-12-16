@@ -17,7 +17,7 @@ noncomputable section
 namespace ShimuraComponentBounds.EntrywiseAnalyticAt
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set hVolumeBound
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
-open GrowthBounds (Le E cross_layer_cons_zero)
+open GrowthBounds (Le E le_E_one_of_Le)
 open Siegel2 (Orthogonal2)
 open Siegel2.F (coordForm)
 open ZilberPink3 (RankPresentation StepFiber)
@@ -43,7 +43,7 @@ theorem tensor_product_construction (adjugateTracePairing : complexEquivalenceEx
   exact predicate_bound_at_level (hcLe3 b) 45
 def IntegralBasisChangeBound : Prop := ∀ M, 0 < M → 3 ∣ M → ∀ (D E : Datum2) j (e : Fin j × Fin D.n ≃ Fin E.n), PureShimuraBounds2.U.PowerOfTwoConstraints e → ∀ p q,
   PureShimuraBounds2.U.shiftedVertexProduct e q ∈ PureShimura2.relfinrank_bounds_of_orbit_card (E.level2 M) {PureShimuraBounds2.U.shiftedVertexProduct e p} → ∀ i, q i ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 M) {p i}
-theorem card_le_E_one {g r M R : ℕ} (b : ContainsSpecialLinear2 R) (l : g + r ≤ R) (m : M ≤ R) : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 R := cross_layer_cons_zero b (by
+theorem card_le_E_one {g r M R : ℕ} (b : ContainsSpecialLinear2 R) (l : g + r ≤ R) (m : M ≤ R) : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 R := le_E_one_of_Le b (by
   have r' : ∀ {j}, Le j R r := Le.pairSub (by omega)
   have g' : ∀ {j}, Le j R g := Le.pairSub (by omega)
   refine Le.of_le2 (b := (r * r + 1) * M ^ (g + g)) ?_ (((r'.mul r').add Le.discriminant_estimates_le_bound).mul ((Le.pairSub m).pow (g'.add g')))
@@ -51,7 +51,7 @@ theorem card_le_E_one {g r M R : ℕ} (b : ContainsSpecialLinear2 R) (l : g + r 
   exact Nat.mul_le_mul (Nat.succ_le_succ ((Fintype.card_subtype_le _).trans_eq (by simp))) (by simp))
 variable {F : ℕ → ℕ} {S : Scheme2} {g r M R m n k : ℕ}
 theorem exists_model_with_given_periods (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) : ContainsSpecialLinear2 (F^[m] R) := b.trans (iterate_mono_count (m := 0) γ (Nat.zero_le m) R)
-theorem intStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) (h : Le 99 (F^[m] R) x) : x ≤ F^[m + 1] R := (cross_layer_cons_zero (exists_model_with_given_periods γ b m) h).trans (iterate_bound_step γ (exists_model_with_given_periods γ b m) le_rfl)
+theorem intStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) (h : Le 99 (F^[m] R) x) : x ≤ F^[m + 1] R := (le_E_one_of_Le (exists_model_with_given_periods γ b m) h).trans (iterate_bound_step γ (exists_model_with_given_periods γ b m) le_rfl)
 theorem haStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (n : ℕ) (h : x ≤ F^[m] R) (l : k ≤ 9 * n := by omega) : A k x ≤ F^[n + m] R :=
   (aLeM γ l x).trans ((γ.mono.iterate n h).trans_eq (Function.iterate_add_apply F n m R).symm)
 theorem assemble_theta_level_estimates {D : Datum2} (d : m ∣ n) : D.level2 n ≤ D.level2 m :=

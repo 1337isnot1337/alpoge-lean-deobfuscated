@@ -176,7 +176,7 @@ theorem period_encoding_remainder_mem_filtration (hClearing : WittConstruction.H
         {(scale36 * evaluationHom2 (fun a => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c a)) t (𝒜.β j f)).coeff 0 ^ p ^ (n - 1)} *
         PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n
           (fun i => scale36 * evaluationHom2 (fun a => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c a)) t (𝒜.z j f i)) k ⊔ auxSubmodule) :
-    ∃ P R : JetCoeffIndex (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ),
+    ∃ P R : UniformCoordPolynomial (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ),
       P ∈ weightAtMost p _ _ τ (τ (.inl (.inr (j, .inr 1))) + s' j + (n * k : ℕ) * s j) ∧ P ∈ weightAtMost p _ _ 1 k' ∧
       R ∈ weightAtMost p _ _ 1 k' ∧
       q ∈ Submodule.span (PrimeFieldClosure p) {ev (PrimeFieldClosure p) _ x P} * PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n (fun o : Option (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) => o.elim E (x ∘ .inl)) k' ⊔

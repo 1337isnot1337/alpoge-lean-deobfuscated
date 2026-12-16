@@ -243,7 +243,7 @@ theorem weighted_main_assembly (k : ModelDimensionFormula) (gatherAt : PureShimu
       simp only [← hConjugatedSumEq]
       exact Submodule.smul_mem _ _ (exists_bounded_coeffs_det_ne_zero _ _ _))
     fun I => IsSeparatelyHolomorphic.det (S := algebraicIntegers) fun i j => (intToComplex_entries_mem _ _).mul (hRest.algebraicIntegers (Siegel2.hErrorNonneg2.T.inv_mul2 δ)) _ _
-  obtain ⟨E, hECond, hEProperty, E2⟩ := ratio_const_of_sq_eq t (hCastKLeT p (by omega)) (hCastKLeT b (by omega)) (0 : Fin D.n → Fin (Fintype.card (Fin g) + 1))
+  obtain ⟨E, hECond, hEProperty, E2⟩ := exists_bounded_algebraic_mul_ratio t (hCastKLeT p (by omega)) (hCastKLeT b (by omega)) (0 : Fin D.n → Fin (Fintype.card (Fin g) + 1))
     (c0 y hy u0 w0) (c0 x hx hUPrimeDetNeZero hWPrimeDetNeZero)
     ⟨admissibility_along_disc t d1 d3 P₁.mul_inv hLeMul3 fun i j => hAbsPairingLe y hy.1 _ _ (k₁.hP i) (k₁.hP j), hMatrixTransform (gram_det_ne_zero_and_projection_eq hB hy.1).1 u0 u0, hIntegerMatrixAction _ u1 u1⟩
     ⟨admissibility_along_disc t d2 hRoutingCountLe (Siegel2.hErrorNonneg2.T.inv_mul2 δ) hRest (hAbsConjJEntryLe _), hIntegerMatrixAction _ hWidthBound hWidthBound⟩

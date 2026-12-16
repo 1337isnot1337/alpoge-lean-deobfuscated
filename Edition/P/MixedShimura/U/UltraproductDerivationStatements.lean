@@ -61,7 +61,7 @@ def derivation_div_self_sub (M : ℕ) (τ : CoordinateFamily g) (c₁ : LayeredI
   deriv (fun s : ℂ => eq_zero_of_posDef_conj M τ c (z + s • v) / eq_zero_of_posDef_conj M τ c₁ (z + s • v)) 0
 def two_pow_d_le_D (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) (z v : Fin g → ℂ) : ℂ := deriv (logDeriv fun s : ℂ => eq_zero_of_posDef_conj M τ c (z + s • v)) 0
 def monomialProduct (M : ℕ) (τ : CoordinateFamily g) (c₀ : LayeredIndex g M) (p q : LayeredIndex g M → ℂ) : Option (Fin 4 × LayeredIndex g M) → ℂ :=
-  fun o => o.elim (seq2 M) fun i => ![ratio_const_of_sq_eq M c₀ τ, fun c => (ratio_const_of_sq_eq M c₀ τ c)⁻¹, p, q] i.1 i.2
+  fun o => o.elim (seq2 M) fun i => ![valueRatio M c₀ τ, fun c => (valueRatio M c₀ τ c)⁻¹, p, q] i.1 i.2
 def ThetaAdditionFormula : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∀ a b c c' : LayeredIndex g M, (∀ i, 2 ∣ (a i : ℕ) + b i + c i + c' i) →
   ∃ (n : (SymplecticIndex g → Fin 2) → ℕ) (p : (SymplecticIndex g → Fin 2) → Fin 4 → LayeredIndex g M), ∀ τ ∈ siegelProof g, ∀ z w,
     2 ^ g * (eq_zero_of_posDef_conj M τ a (z + w) * eq_zero_of_posDef_conj M τ b (z - w) * bound_of_combined_polynomial_families M τ c * bound_of_combined_polynomial_families M τ c') = ∑ η, seq2 M ^ n η *
@@ -74,7 +74,7 @@ def DerivationFromBoundedRelations : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M 
         MvPolynomial.aeval (monomialProduct M τ c₀ (derivation_div_self_sub M τ c₀ 0 v) fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) W
 def LocalDerivativeMatrixBound : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∃ n : ℕ, ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) (c₀ c₁ : LayeredIndex g M) (z : Fin g → ℂ)
   (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (κ : ℝ), seq2 M ∈ k → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eq_zero_of_posDef_conj M τ c₁ z ≠ 0 →
-  (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c ∧ (x c : ℂ) = eq_zero_of_posDef_conj M τ c z / eq_zero_of_posDef_conj M τ c₁ z ∧ v (x c) ≤ 1) → 0 ≤ κ →
+  (∀ c, (u c : ℂ) = valueRatio M c₀ τ c ∧ (x c : ℂ) = eq_zero_of_posDef_conj M τ c z / eq_zero_of_posDef_conj M τ c₁ z ∧ v (x c) ≤ 1) → 0 ≤ κ →
   (∀ p q, v (p + q) ≤ Real.exp κ * max (v p) (v q)) → ∃ A : Matrix (LayeredIndex g M) (LayeredIndex g M) k,
     (∀ b c, v (A b c) ≤ Real.exp (n * (κ + posLog (v 2⁻¹) + ∑ e, (posLog (v (u e)) + posLog (v (u e)⁻¹))))) ∧
     ∀ w b, derivation_div_self_sub M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * derivation_div_self_sub M τ c₁ z w c

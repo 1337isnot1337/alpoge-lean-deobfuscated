@@ -164,19 +164,19 @@ private theorem form_eval_eq_sum_log_derivatives (hX : X.satisfiesStageHypothese
     X.filtration i t' = ∑ l, (X.coeff b i l * X.lossWeight b ε l) * (X.D t' (X.shiftedRatio3 b ε l) / X.shiftedRatio3 b ε l) := by
   rw [((hX.chart2 b hb).2 i t'), chartLogDifferential]
   refine Finset.sum_congr rfl fun l _ => ?_
-  have hr : X.coord5 l / X.coord5 b = X.ratio_const_of_sq_eq b l := rfl
-  have hDInit : X.D t' (X.shiftedRatio3 b ε l) = X.D t' (X.ratio_const_of_sq_eq b l) := by
+  have hr : X.coord5 l / X.coord5 b = X.coordRatio b l := rfl
+  have hDInit : X.D t' (X.shiftedRatio3 b ε l) = X.D t' (X.coordRatio b l) := by
     unfold shiftedRatio3
     split_ifs
     · rw [map_add, Derivation.map_one_eq_zero, zero_add]
     · rfl
   rw [hr, show aeval (Sum.elim (fun j => X.W (.inl j)) fun j => X.coord5 j / X.coord5 b) (X.q i b l) = X.coeff b i l from rfl]
   by_cases hl : l ∈ X.Λ b
-  · have hInitEq : X.shiftedRatio3 b ε l = X.ratio_const_of_sq_eq b l := by simp [shiftedRatio3, hl]
+  · have hInitEq : X.shiftedRatio3 b ε l = X.coordRatio b l := by simp [shiftedRatio3, hl]
     simp only [lossWeight, if_pos hl, hInitEq, mul_one]
   · simp only [lossWeight, if_neg hl]
     rcases eq_or_ne (X.shiftedRatio3 b ε l) 0 with h0 | h0
-    · have : X.D t' (X.ratio_const_of_sq_eq b l) = 0 := by rw [← hDInit, h0, map_zero]
+    · have : X.D t' (X.coordRatio b l) = 0 := by rw [← hDInit, h0, map_zero]
       rw [this, h0]; simp
     · rw [mul_assoc, mul_div_cancel₀ _ h0, hDInit]
 

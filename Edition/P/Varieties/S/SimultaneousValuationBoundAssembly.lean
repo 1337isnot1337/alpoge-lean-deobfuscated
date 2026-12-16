@@ -68,7 +68,7 @@ theorem consequence_of_pointwise_extension : ExistsDominatingTranscendenceBasisR
       obtain ⟨shWitness, V, -, hV⟩ := sh U σ u
       exact hAnalyticStep k A p δ W U (fun y => (ev (y, σ y)).comp ι) (fun y => ev (y, σ y) (ι (T 0) * c)) V p0 pos u.1 (fun a => shWitness (ι a)) (shWitness _)
         fun y m => ⟨hEvNe _, hV y m⟩) fun y m => by
-      have r : Z.ratio_const_of_sq_eq (fun b => complexifyPolynomial (Q b)) 1 y = fun b => ev y (x b) := funext fun b => by
+      have r : Z.normalizedPolynomialEval (fun b => complexifyPolynomial (Q b)) 1 y = fun b => ev y (x b) := funext fun b => by
         show evalAt4 (complexifyPolynomial (Q b)) y / eval y.1 Z.additional_joint_input_proof ^ 1 = _
         rw [key _ (x b) ((hQ b).trans (by rw [hxCoe])) y m, pow_one, mul_div_cancel_left₀ _ m.2]
       rw [r]

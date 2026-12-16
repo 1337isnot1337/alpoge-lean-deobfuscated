@@ -21,7 +21,7 @@ private theorem exists_enum_fiber (H : FiberBasisData φ f b u x) {T : ℂ} (hT 
     ∃ z : Fin k → ℂ × ℂ, BijOn z univ (u.saturated_of_lift_base {T}) := by
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration H.pos (H.fiber_ncard_of_separable hT)
   have hb := H.bijOn_chart_fiber hT
-  choose z hz hxz using fun i => hb.surjOn (hr ▸ mem_range_self i : w i ∈ periodPoints2 φ T)
+  choose z hz hxz using fun i => hb.surjOn (hr ▸ mem_range_self i : w i ∈ algHomFiber φ T)
   refine ⟨z, fun i _ => hz i, fun i _ j _ hij => hw (by rw [← hxz, hij, hxz]), fun v hWitness => ?_⟩
   obtain ⟨i, hi⟩ : x v ∈ range w := hr ▸ hb.mapsTo hWitness
   exact ⟨i, mem_univ i, hb.injOn (hz i) hWitness (by rw [hxz, hi])⟩

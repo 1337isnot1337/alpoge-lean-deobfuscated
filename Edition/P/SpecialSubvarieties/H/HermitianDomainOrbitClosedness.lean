@@ -17,7 +17,7 @@ namespace ShimuraComponentBounds.FinitenessStatement
 open Matrix PureShimura2 MixedShimura3 Set MvPolynomial
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl closed_of_separating_functions exists_separator_of_closed)
 open PureShimuraBounds2.B.OptimalityTransfer (restrictedPreimage first_joint_of_inputs)
-open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual Le cross_layer_cons_zero)
+open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual Le le_E_one_of_Le)
 open ZilberPink3.A (degree_bound_mono defined_by_inter hShiftPartition levelStepCount)
 open Siegel2.F (coordForm)
 
@@ -101,7 +101,7 @@ theorem descent_of_optimal_bound (fx : GrowthBounds.IsTrivialOn) (hOrderAux : fo
   rw [hKey V v] at i
   have hBigLe : 65536 ≤ c' (c δ) + b := le_add_left hPresDeg
   have h : Fintype.card κ ≤ c' (c δ) + b := le_add_left hBoundedField
-  have nb : (c' (c δ) + b + 2) ^ levelStepCount (Fintype.card κ) ≤ PureShimuraBounds2.A 1 (c' (c δ) + b) := (cross_layer_cons_zero hBigLe (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound)
+  have nb : (c' (c δ) + b + 2) ^ levelStepCount (Fintype.card κ) ≤ PureShimuraBounds2.A 1 (c' (c δ) + b) := (le_E_one_of_Le hBigLe (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound)
     (Le.mul (Le.pow Le.discriminant_estimates_le_bound (Le.mul (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound) (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound))) (Le.pow (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound)
       Le.discriminant_estimates_le_bound)))).trans (explicit_le_ack_six (by omega) (by omega))
   refine ⟨(f1.image _).subset i, (ncard_le_ncard i (f1.image _)).trans ((ncard_image_le f1).trans (f2.trans

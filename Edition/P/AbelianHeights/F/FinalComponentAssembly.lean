@@ -40,7 +40,7 @@ public theorem smoothMultiplierBound_of_prerequisites : CountingPrerequisites �
     funext i
     simp [u, Algebra.smul_def]
   obtain ⟨b, χ, hBSpec, hbu, hχ⟩ := (hPAux K A L W ι G δ n 𝒞).2 u hUIndep
-  set y : ι → ℂ := fun i => MvPolynomial.aeval u (l i) * ratio_const_of_sq_eq 𝒞.p 𝒞.f b i with hy
+  set y : ι → ℂ := fun i => MvPolynomial.aeval u (l i) * chartRatio 𝒞.p 𝒞.f b i with hy
   have hEvalZero : ∀ i, (Φ i).eval₂ (MvPolynomial.aeval u).toRingHom (y i) = 0 := by
     intro i
     have h := (hEquations i).2 b hBSpec
@@ -55,10 +55,10 @@ public theorem smoothMultiplierBound_of_prerequisites : CountingPrerequisites �
     have h1 := (hRootBound i).1
     rw [h, map_zero] at h1
     exact hValNNe (le_antisymm h1 zero_le)
-  have hValMulLe : ∀ i, s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) ≤ 1 := by
+  have hValMulLe : ∀ i, s.v n * w (chartRatio 𝒞.p 𝒞.f b i) ≤ 1 := by
     intro i
-    calc s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i)
-          ≤ w (MvPolynomial.aeval u (l i)) * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) := by
+    calc s.v n * w (chartRatio 𝒞.p 𝒞.f b i)
+          ≤ w (MvPolynomial.aeval u (l i)) * w (chartRatio 𝒞.p 𝒞.f b i) := by
           gcongr; exact (hRootBound i).1
       _ = w (y i) := (map_mul w _ _).symm
       _ ≤ 1 := (hRootBound i).2.1
@@ -135,29 +135,29 @@ public theorem smoothMultiplierBound_of_prerequisites : CountingPrerequisites �
     have hFixY : ∀ i, ρ (y i) = y i := fun i => (hRootBound i).2.2 N ρ
       (hTraceZero _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))))
       (hZAux N fun z hz => hTraceZero _ (Finset.mem_union_right _ hz)) hRhoMem14 (hFixU ρ hρ hRhoMem14) (hIN ρ hρ)
-    have hFixRoot : ∀ i, ρ (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i := by
+    have hFixRoot : ∀ i, ρ (chartRatio 𝒞.p 𝒞.f b i) = chartRatio 𝒞.p 𝒞.f b i := by
       intro i
-      have h1 : ratio_const_of_sq_eq 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
+      have h1 : chartRatio 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
         rw [eq_div_iff (hlu i)]
         simp only [y]
         ring
       rw [h1, map_div₀, hFixY i, aeval_fixed_of_coeff_fixed (hFixedMono ρ hRhoMem14) (hFixU ρ hρ hRhoMem14) (hEquations i).1.theta_mem_integral.1]
     have hsend : ValuesConjugate 𝒞.p ρ b b := by
       refine ⟨ρ (𝒞.p b (𝒞.f none)) / 𝒞.p b (𝒞.f none), funext fun i => ?_⟩
-      have h2 : 𝒞.p b i = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i * 𝒞.p b (𝒞.f none) := by
-        simp [ratio_const_of_sq_eq, div_mul_cancel₀ _ hBSpec]
+      have h2 : 𝒞.p b i = chartRatio 𝒞.p 𝒞.f b i * 𝒞.p b (𝒞.f none) := by
+        simp [chartRatio, div_mul_cancel₀ _ hBSpec]
       rw [Pi.smul_apply, smul_eq_mul, h2, map_mul, hFixRoot i]
       field_simp
     obtain ⟨h, hh⟩ := 𝒞.imageCompat ρ (hFixedMono ρ hRhoMem14) b b hsend
     have h3 := (hPL.2.2.2 ℂ (ρ : ℂ →+* ℂ) (base_proof K) h).2 _ _ hχ
     rw [hh] at h3
     exact (hPL.2.1 _ _ hχ).2 _ h3
-  have hAlgRoot : ∀ i, IsAlgebraicOver u (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) := by
+  have hAlgRoot : ∀ i, IsAlgebraicOver u (chartRatio 𝒞.p 𝒞.f b i) := by
     intro i
     have hl : IsAlgebraicOver u (MvPolynomial.aeval u (l i)) := algebraic_over_range_of_mem_adjoin
       (IntermediateField.algebra_adjoin_le_adjoin AlgebraicNumbers3 _ (by
         rw [← MvPolynomial.aeval_range]; exact ⟨l i, rfl⟩))
-    have h1 : ratio_const_of_sq_eq 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
+    have h1 : chartRatio 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
       rw [eq_div_iff (hlu i)]
       simp only [y]
       ring
@@ -177,12 +177,12 @@ public theorem smoothMultiplierBound_of_prerequisites : CountingPrerequisites �
     refine algebraic_over_range_subfield_closure ?_ _ (hAlgClosure z)
     rintro z (⟨c, rfl⟩ | ⟨⟨i, j⟩, rfl⟩)
     · exact algebraic_over_range_of_mem_adjoin (IntermediateField.algebraMap_mem _ _)
-    · have h1 : 𝒞.p b i / 𝒞.p b j = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i / ratio_const_of_sq_eq 𝒞.p 𝒞.f b j := by
-        simp only [ratio_const_of_sq_eq]
+    · have h1 : 𝒞.p b i / 𝒞.p b j = chartRatio 𝒞.p 𝒞.f b i / chartRatio 𝒞.p 𝒞.f b j := by
+        simp only [chartRatio]
         rw [div_div_div_cancel_right₀ hBSpec]
       simp only
       rw [h1]
-      refine algebraic_over_range_subfield_closure (S := {ratio_const_of_sq_eq 𝒞.p 𝒞.f b i, ratio_const_of_sq_eq 𝒞.p 𝒞.f b j}) ?_ _
+      refine algebraic_over_range_subfield_closure (S := {chartRatio 𝒞.p 𝒞.f b i, chartRatio 𝒞.p 𝒞.f b j}) ?_ _
         (div_mem (Subfield.subset_closure (by simp)) (Subfield.subset_closure (by simp)))
       rintro z (rfl | rfl)
       exacts [hAlgRoot i, hAlgRoot j]

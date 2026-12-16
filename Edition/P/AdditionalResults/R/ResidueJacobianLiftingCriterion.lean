@@ -69,7 +69,7 @@ def ResidueJacobianLifting : Prop := ∀ (L S σ σ' : Type) [Field L] [Field S]
   (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → hFLe3 (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w (ε j))) → hFLe3 (k := Qbar) w Δ →
   ∀ (v : σ' → S) (P : MvPolynomial σ' Qbar) A n r g η, map_log_jacobian_det Δ v ≠ 0 → 0 < n → r % n = 1 % n → ∀ γ ∈ P.support, LevelFunction φ g ((A * ∏ i, v i) ^ n) →
     LevelFunction φ (u i * η) ((A * ∏ i, v i) ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ (γ i + 1)) * map_log_jacobian_det Δ v) → ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ v) ∧
-    ∀ U, RelativeDerivation Qbar U → ∀ a, ∀ β ≠ (0 : L), FieldInequalityAt E U (n * a) g (U.valuation β ^ n) → FieldInequalityAt E U (r * a + 1) η (U.valuation β ^ r) → FieldInequalityAt E U (a + 1) m (U.valuation β)
+    ∀ U, RelativeDerivation Qbar U → ∀ a, ∀ β ≠ (0 : L), HasLogJacobianValuationBound E U (n * a) g (U.valuation β ^ n) → HasLogJacobianValuationBound E U (r * a + 1) η (U.valuation β ^ r) → HasLogJacobianValuationBound E U (a + 1) m (U.valuation β)
 
 theorem retraction_for_local_charts_proof (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (log : UniformBounds2.JacobianOrPowerRatioBasis) (residue_multiplier_criterion : ResidueJacobianLifting) : UniformBounds2.ReductionOfTaggedSpaces := by
   intro Ω L S β σ _ _ _ _ _ _ _ _ _ _ _ _ O φ t y D s y' Δ fg _ f coordWeight un hCoordAux lo cs hs hy f' F ι _ _ _ x hF

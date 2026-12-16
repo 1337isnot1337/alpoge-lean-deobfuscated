@@ -16,7 +16,7 @@ theorem unmatched_card_bound_of_mixing (key : KeyVanishingStatement) (lv : unifo
   obtain ⟨hInitialBound, eq, -⟩ := baseSquaring2.1 g M 0 hM hd
   have hEOneLeBound : E 1 M ≤ ackermannBound2 M := (E_le_ack_five2 1 M).trans (ack_le_ack le_rfl (by omega))
   have t := derive_level_vanishing_bound g M _ (fun e => ack 6 (e + M + 40)) hInitialBound eq ((bM.E 1).mono hEOneLeBound)
-    ((cross_layer_cons_zero bM (Le.pow (Le.pairSub le_rfl) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hBMSpec)))).trans hEOneLeBound)
+    ((le_E_one_of_Le bM (Le.pow (Le.pairSub le_rfl) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hBMSpec)))).trans hEOneLeBound)
     (fun a b h => ack_le_ack le_rfl (by omega)) (fun x => le_trans (by omega) (lt_ack_right 6 _).le)
     (vanishing_witness_ack_bound key lv par down baseSquaring2 hM hd)
   have hGood := good g M hM hd
@@ -47,7 +47,7 @@ theorem unmatched_card_bound_of_mixing (key : KeyVanishingStatement) (lv : unifo
     exact le_trans (by omega) (add_lt_ack (7 + 1) w).le
   replace n := (Nat.le_self_pow two_ne_zero _).trans n
   have boxFinset : ContainsSpecialLinear2 (δ + M) := bM.mono (Nat.le_add_left _ _)
-  have m1 : A 2 (δ + M) 1 (M ^ (2 * g)) := (cross_layer_cons_zero bM (Le.pow (Le.pairSub le_rfl) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hBMSpec)))).trans ((E_le_ack_five2 1 M).trans
+  have m1 : A 2 (δ + M) 1 (M ^ (2 * g)) := (le_E_one_of_Le bM (Le.pow (Le.pairSub le_rfl) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hBMSpec)))).trans ((E_le_ack_five2 1 M).trans
     ((ack_le_ack (show 5 ≤ 7 by norm_num) le_rfl).trans (ack_le_ack_succ_of_le 7 (le_trans (by omega) (add_lt_ack (7 + 1) (δ + M)).le))))
   refine ⟨a, b.trans (n.trans (ack_le_ack le_rfl (Nat.le_add_right _ 3))), fun W hW => ?_⟩
   obtain ⟨𝒢, g1, g2⟩ := cut g M _ _ W hInitialBound (A.hundred_le_lam boxFinset) m1 (n.trans (ack_le_ack le_rfl (Nat.le_add_right _ 1))) hW.1 (c W hW)

@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.B
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open Matrix PureShimura2
 open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod)
-open GrowthBounds (ContainsSpecialLinear2 E Le IsCutOutByThetaEquations le_E_succ_of_Le cross_layer_cons_zero up le_E_of_le le_E)
+open GrowthBounds (ContainsSpecialLinear2 E Le IsCutOutByThetaEquations le_E_succ_of_Le le_E_one_of_Le up le_E_of_le le_E)
 open GrowthBounds.U (A)
 
 theorem HasComponentBounds.mono {n : ℕ} {L : LieLattice2 n} {J Γ} {C C' : ℕ → ℕ} (h : HasComponentBounds L J Γ C) (l : ∀ δ, C δ ≤ C' δ) : HasComponentBounds L J Γ C' :=
@@ -132,7 +132,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
     ((exists_cell_projection_bound g _ R b c1.1 hInvPos hInvLe).mono (GrowthBounds.real_le_E_of_le_E le_rfl)) ad d2 (up d1))
   rw [GrowthBounds.E_comp] at hDefect hZTrace up'
   have hFactPos : 0 < 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial := by positivity
-  have hFactLe : 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial ≤ E 1 M := cross_layer_cons_zero bM (.mul (.mul .discriminant_estimates_le_bound (.pow (.pairSub le_rfl) .discriminant_estimates_le_bound))
+  have hFactLe : 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial ≤ E 1 M := le_E_one_of_Le bM (.mul (.mul .discriminant_estimates_le_bound (.pow (.pairSub le_rfl) .discriminant_estimates_le_bound))
     (.factorial3 (.of_le2 (by simp) (.pow (.pairSub le_rfl) (.add (.pairSub hPeriodModel) (.pairSub hPeriodModel))))))
   have ev : Even (8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial) := ((show Even 8 by decide).mul_right _).mul_right _
   generalize 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial = β at hMinActivity hFactPos hFactLe ev

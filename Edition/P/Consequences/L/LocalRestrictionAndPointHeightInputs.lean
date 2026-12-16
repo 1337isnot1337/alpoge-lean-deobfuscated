@@ -25,10 +25,10 @@ def OrderedDerivativeFamilies : Prop := EvaluationRatioDerivativeProperties → 
       Basic2 (P.pd ∘ Sum.inr) Ξ ∧ Basic2 (P.pd ∘ Sum.inr) targetFiltration ∧
       (∀ i, localCandidates i ∪ (candidates ∪ extraCandidates).map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ Ξ i ∩ targetFiltration i) ∧
       (∀ i l, l ≠ i → P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ Ξ i ∪ targetFiltration i) ∧
-      (∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ Ξ i) ∧
+      (∀ i ∉ insert o (Set.range j), relativeEvalRatio P j o a₀ a₁ i ∈ Ξ i) ∧
       ∀ i, ∀ u ∈ Ξ i ∪ targetFiltration i, u ∈ localCandidates i ∨ (∃ f ∈ candidates ∪ extraCandidates, u = P.x (.inr i) f) ∨
         (∃ l, l ≠ i ∧ u = P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) ∨
-          (i ∉ insert o (Set.range j) ∧ u = ratio_const_of_sq_eq P j o a₀ a₁ i)
+          (i ∉ insert o (Set.range j) ∧ u = relativeEvalRatio P j o a₀ a₁ i)
 
 def AbsoluteValueRestrictionExistence : Prop := ∀ (F M : Type) [Field F] [CharZero F] [Fintype M] (L : ℕ) (w : AbsoluteValue F ℝ)
   (μ : M → ℝ) (ν θ : ℝ), (∀ i, 0 < μ i) → 1 ≤ ν → 1 ≤ θ → (IsNonarchimedean w ∨ 2 ≤ θ) →
@@ -48,7 +48,7 @@ def EvaluationRatioSeparationData : Prop := ∀ (F K : Type) [Field F] [NumberFi
         CompatibleSpecialization P z (Sum.elim q x) → (∀ u ∈ 𝒰, z.val u ≠ 0) →
           (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 ∧ (∀ a, z.val (normalizedEvaluation P j a o) ≠ 0) ∧
           ∀ i ∉ insert o (Set.range j), z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0 ∧
-            ∀ i' ∉ insert o (Set.range j), i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠ z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')
+            ∀ i' ∉ insert o (Set.range j), i ≠ i' → z.val (relativeEvalRatio P j o a₀ a₁ i) ≠ z.val (relativeEvalRatio P j o a₀ a₁ i')
 
 def LocalInverseEvaluationBounds : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
   (P₀ : F[X][X]) (y : K) (g k : ℕ) (H₀ H : ℝ) (q : 𝓑.Index2 → points2 F K) (M : Type) [Fintype M] [DecidableEq M]

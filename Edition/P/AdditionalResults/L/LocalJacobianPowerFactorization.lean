@@ -24,7 +24,7 @@ theorem lt_pow_of_mul_pow_le {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {G 
   rw [mul_pow, pow_succ' P, ← mul_assoc] at a
   have b := le_of_mul_le_mul_right a (pow_pos p0 m)
   exact b.trans_lt (mul_lt_of_lt_one_right (zero_lt_iff.2 (left_ne_zero_of_mul (hStepAux5.trans_le b).ne')) p1)
-theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} (d : IsDiscreteValuationRing O) : ∃ π, Uniform2 O π := by
+theorem exists_uniformizer {O : ValuationSubring K} (d : IsDiscreteValuationRing O) : ∃ π, Uniform2 O π := by
   obtain ⟨π, h⟩ := IsDiscreteValuationRing.exists_irreducible O
   refine ⟨π, fun e => h.ne_zero (Subtype.ext e), (O.valuation_lt_one_iff π).1 h.not_isUnit, fun a l => ?_⟩
   have := (O.valuation_lt_one_iff ⟨a, (O.valuation_le_one_iff _).1 l.le⟩).2 l
@@ -33,10 +33,10 @@ theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} (d : IsDiscr
   rw [show a = π * c from congrArg Subtype.val e, map_mul]
   exact mul_le_of_le_one_right' (O.valuation_le_one c)
 theorem valuation_comparison_at_prime {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D)
-    (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt D O (m + 1) (g * π ^ m) 1) {O : ValuationSubring K} (d : RelativeDerivation k O) :
+    (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O (m + 1) (g * π ^ m) 1) {O : ValuationSubring K} (d : RelativeDerivation k O) :
     ∃ (h : Fin n → K) (π : K), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g * π ^ m) ≤ O.valuation (map_log_jacobian_det D h ^ (m + 1)) ∧
       O.valuation (∏ j, h j) ≤ O.valuation π := by
-  obtain ⟨π, u⟩ := exists_uniform_multiplier_of_lifts d.1
+  obtain ⟨π, u⟩ := exists_uniformizer d.1
   obtain ⟨w, hW, h⟩ := G O d π u
   obtain ⟨Q, i, hDefinable, hIsFormula⟩ := SiegelReductionChartProof.rel f.tb d.2 (fun t => u.2.1.not_ge ((map_one _).symm.trans_le
     ((valuation_le_comparison O u.1).2 (t.ge (ValuationSubring.mem_top _))))) hW
@@ -47,7 +47,7 @@ theorem valuation_comparison_at_prime {z : Fin n → K} {D : Fin n → Derivatio
 
 theorem valuation_lt_logJacobian_pow (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
     (f : hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (hStepAux5 : g ≠ 0)
-    (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt D O (m + 1) (g * π ^ m) 1) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
+    (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O (m + 1) (g * π ^ m) 1) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
     (p : U.valuation (u 0) < 1) (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) :
     U.valuation (algebraMap K L g) < U.valuation (hLabel D' u) ^ (m + 1) := by
   obtain ⟨R, hFinDim, huMem⟩ : ∃ R : IntermediateField K L, FiniteDimensional K R ∧ ∀ i, u i ∈ R :=
@@ -119,12 +119,12 @@ theorem exists_jacobian_power_factorization (left_supplement_of_base : AnalyticF
       U.valuation (aeval (fun i => u i.succ) P) = 1) → U.valuation g < U.valuation (hLabel D u) ^ m) →
     ∀ U : ValuationSubring L, Over k U → U ≠ ⊤ → ∃ ζ, hLabel D ζ ≠ 0 ∧ U.valuation g < U.valuation (hLabel D ζ) ^ m)
     {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) (hStepAux5 : g ≠ 0)
-    (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt D O (m + 1) (g * π ^ m) 1) (O : ValuationSubring K) (o : Over k O) :
+    (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O (m + 1) (g * π ^ m) 1) (O : ValuationSubring K) (o : Over k O) :
     ∃ (l : ℕ) (e : Fin l → K) (h : σ → K), (∀ j, e j ∈ O) ∧ (∀ i, IsMonomialProduct e (h i)) ∧ g = (∏ j, e j) * (map_log_jacobian_det D h / ∏ c, h c) ^ (m + 1) := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin σ
   have j : ∀ u, map_log_jacobian_det (D ∘ e.symm) (u ∘ e.symm) = map_log_jacobian_det D u := fun u => Matrix.det_submatrix_equiv_self e.symm (.of fun a b => D a (u b))
   have f' : hFLe3 (z ∘ e.symm) (D ∘ e.symm) := ⟨f.fg, f.tb.comp_equiv _, fun a b => (f.dual _ _).trans (if_congr e.symm.apply_eq_iff_eq rfl rfl)⟩
-  have G' : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt (D ∘ e.symm) O (m + 1) (g * π ^ m) 1 := fun O d π u =>
+  have G' : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound (D ∘ e.symm) O (m + 1) (g * π ^ m) 1 := fun O d π u =>
     (G O d π u).elim fun u h => ⟨u ∘ e.symm, fun _ => h.1 _, (j u).symm ▸ h.2⟩
   obtain ⟨ι, _, ε, h, p, r, s⟩ := fin (m := m) f' hStepAux5 (fun V o ne => by
     cases n with

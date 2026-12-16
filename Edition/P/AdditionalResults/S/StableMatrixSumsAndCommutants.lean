@@ -7,7 +7,7 @@ import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace TorsionPoints2.P.StableMatrixSums
+namespace TorsionPoints2.P.CommutantBoundFromPowerSubgroups
 open Matrix
 
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
@@ -127,8 +127,8 @@ theorem commutant_bound_of_sub (L : TorsionPoints2.Scheme2 Γ ι) (X : ℕ) (h :
   refine ⟨l, ?_⟩
   rw [← hl, map_nsmul, vector_to_matrix_block_mul_vec, hv1, mul_one]
 
-end TorsionPoints2.P.StableMatrixSums
+end TorsionPoints2.P.CommutantBoundFromPowerSubgroups
 
-theorem TorsionPoints2.P.commutant_bound_of_pow_sub : TorsionPoints2.StableMatrixSums := by
+theorem TorsionPoints2.P.commutant_bound_of_pow_sub : TorsionPoints2.CommutantBoundFromPowerSubgroups := by
   intro Γ ι _ _ _ L X h
-  exact TorsionPoints2.P.StableMatrixSums.commutant_bound_of_sub L X h
+  exact TorsionPoints2.P.CommutantBoundFromPowerSubgroups.commutant_bound_of_sub L X h

@@ -37,15 +37,15 @@ namespace NormalizedFunctionField
 
 theorem finrank_ratio_kernel_of_entry_basis {I₀ : Fin Z.n → Fin ω.g}
     (δ : Basis (Fin Z.n) Z.K (Derivation ℚ Z.K Z.K))
-    (hDetEq27 : ∀ I, Z.ratio_const_of_sq_eq ω I₀ I = (Matrix.of fun i p => Z.tripleForm ω (I i) (δ p)).det)
-    (hValEq14 : ∀ a p, Z.tripleForm ω a (δ p) = Z.ratio_const_of_sq_eq ω I₀ (Function.update I₀ p a)) {m : ℕ}
+    (hDetEq27 : ∀ I, Z.cotangentMinorRatio ω I₀ I = (Matrix.of fun i p => Z.tripleForm ω (I i) (δ p)).det)
+    (hValEq14 : ∀ a p, Z.tripleForm ω a (δ p) = Z.cotangentMinorRatio ω I₀ (Function.update I₀ p a)) {m : ℕ}
     (e : Fin m → Fin Z.n → Z.K) (σ : Fin m → Fin Z.n)
     (he : ∀ s a q, ∑ p, e s p * δ p (Z.tripleForm ω a (δ q)) = 0)
     (hDual17 : ∀ s s', e s (σ s') = if s = s' then 1 else 0)
     (hExpansion36 : ∀ u : Fin Z.n → Z.K, (∀ a q, ∑ p, u p * δ p (Z.tripleForm ω a (δ q)) = 0) →
       u = ∑ s, u (σ s) • e s) :
-    finrank Z.K ↥(⨅ I, LinearMap.ker (derivationEval2 (Z.ratio_const_of_sq_eq ω I₀ I))) = m := by
-  set M := ⨅ I, LinearMap.ker (derivationEval2 (Z.ratio_const_of_sq_eq ω I₀ I)) with hM
+    finrank Z.K ↥(⨅ I, LinearMap.ker (derivationEval2 (Z.cotangentMinorRatio ω I₀ I))) = m := by
+  set M := ⨅ I, LinearMap.ker (derivationEval2 (Z.cotangentMinorRatio ω I₀ I)) with hM
   set N := derivationAnnihilator (fun p => δ p) fun pair11 : Fin ω.g × Fin Z.n =>
     Z.tripleForm ω pair11.1 (δ pair11.2) with hN
   have hDerivExpand : ∀ (X : Derivation ℚ Z.K Z.K) y, X y = ∑ p, δ.equivFun X p * δ p y := by

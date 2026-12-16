@@ -111,7 +111,7 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
   have : ProjectiveVarieties2.N.complementDigitSum (E 1 R) (Fin n) := ⟨(Fintype.card_fin n).trans_le (nR.trans (GrowthBounds.le_E 1 R))⟩
   have : ProjectiveVarieties2.N.complementDigitSum (E 1 R) (SymplecticIndex (g + r) × SymplecticIndex (g + r) ⊕ Fin B.D.n) := ⟨by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact GrowthBounds.cross_layer_cons_zero b (.add (.mul (.add (.pairSub hDimBound) (.pairSub hDimBound)) (.add (.pairSub hDimBound) (.pairSub hDimBound))) (.pairSub hnRPrime))⟩
+    exact GrowthBounds.le_E_one_of_Le b (.add (.mul (.add (.pairSub hDimBound) (.pairSub hDimBound)) (.add (.pairSub hDimBound) (.pairSub hDimBound))) (.pairSub hnRPrime))⟩
   have hPhiProp : ∀ ν, ProjectiveVarieties2.N.SizeAtMost2 ν (E 1 R) (Φ e) := fun ν => .importedIteratedJumpAckermannBound (fun p k => EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec k) ν p.1 p.2) (EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties sα ν)
   obtain ⟨C, hC, hCSpec⟩ := (hPhiProp 0).exists_bounded_inner_inverse
   have hd : (E 1 (E 1 R)).factorial ≤ E 2 (E 1 R) := GrowthBounds.le_E_succ_of_Le hFactE.1 (Le.factorial3 (.pairSub le_rfl))

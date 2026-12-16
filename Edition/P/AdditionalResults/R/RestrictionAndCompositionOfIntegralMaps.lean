@@ -33,7 +33,7 @@ theorem comp {L₁ : Scheme2 Γ ι} {L₂ : Scheme2 Γ κ} {L₃ : Scheme2 Γ μ
 end TorsionPoints2.P.RestrictedHomComposition
 
 open TorsionPoints2 TorsionPoints2.P.RestrictedHomComposition Matrix in
-theorem TorsionPoints2.P.change_support_weight_bound (hS : StableSublatticeRealization) : KeyVanishingStatement := by
+theorem TorsionPoints2.P.change_support_weight_bound (hS : StableSublatticeRealization) : RigidityFromProjectionBound := by
   intro Γ ι _ _ _ L Δ X hF n H hH
   obtain ⟨L₁, T, hT, T', hT', h1, h2, hΛ⟩ := hS Γ ι L n H hH
   obtain ⟨N, hNX, hNSpec, hP⟩ := hF L₁ ⟨rfl, T, hT, n, n.pos, T', h1⟩

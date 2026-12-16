@@ -16,10 +16,10 @@ open GrowthBounds (ContainsSpecialLinear2)
 open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def ApproximationStatement : Prop := (∀ x, x ∈ ProfiniteIntegers ↔ ∀ (N N' : ℕ+) (m : ℤ), (N : ℕ) ∣ N' → x N' = m → x N = m) ∧
+def ProfiniteIntegerLaws : Prop := (∀ x, x ∈ ProfiniteIntegers ↔ ∀ (N N' : ℕ+) (m : ℤ), (N : ℕ) ∣ N' → x N' = m → x N = m) ∧
   (∀ (m : ℤ) (x : ProfiniteIntegers), m ≠ 0 → m • x = 0 → x = 0) ∧ (∀ (n : ℕ+) (x : ProfiniteIntegers), x.1 n = 0 ↔ ∃ y, x = (n : ℕ) • y) ∧
   (∀ (a b : ℤ) (x : ProfiniteIntegers), a • x = b → a ∣ b) ∧ ∀ x : ProfiniteIntegers, (∀ n, IsUnit (x.1 n)) → IsUnit x
-def CyclicIsogenyBounds : Prop := ForallSchemePairs fun {Γ ι κ} _ _ _ _ _ L L' => (∀ Δ, IsSaturated2 (Hom L L' Δ)) ∧ IsometricMatch L L ∧
+def HomSaturationAndIsometricMatchLaws : Prop := ForallSchemePairs fun {Γ ι κ} _ _ _ _ _ L L' => (∀ Δ, IsSaturated2 (Hom L L' Δ)) ∧ IsometricMatch L L ∧
   (IsometricMatch L L' → IsometricMatch L' L ∧ (∀ L₁ : Scheme2 Γ ι, IsometricMatch L₁ L → IsometricMatch L₁ L') ∧ ∀ χ, ArithmeticCompatibleForms χ L' → ArithmeticCompatibleForms χ L) ∧
   (∀ (L₁ : Scheme2 Γ ι) (L₁' : Scheme2 Γ κ), IsometricMatch L₁ L → IsometricMatch L₁' L' → IsometricMatch (L₁.sum2 L₁') (L.sum2 L')) ∧
   ∀ χ E E', IsPolarizationForm2 χ L E → IsPolarizationForm2 χ L' E' → IsPolarizationForm2 χ (L.sum2 L') (fromBlocks E 0 0 E')
@@ -28,36 +28,36 @@ def EndomorphismStability : Prop := ForallSchemePairs fun L L' => (IsometricMatc
   ∀ (μ : Type) [Fintype μ] [DecidableEq μ], (TorsionMatrixCompatibility L L → TorsionMatrixCompatibility (L.pow μ) (L.pow μ)) ∧ ∀ χ, ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ (L.pow μ)
 def IntegralAdjointsAndTraceNondegeneracy : Prop := One fun L => ∀ χ E Δ, IsPolarizationForm2 χ L E → IntegralAdjoints (L.jᵀ * intMatrixCast4 ℝ E) (Hom L L Δ) ∧
   ∀ y ∈ Hom L L Δ, (∀ z ∈ Hom L L Δ, (y * z).trace = 0) → y = 0
-def IndexBoundStatement : Prop := One fun {_ ι} _ _ _ L => ∀ χ N Δ, ArithmeticCompatibleForms χ L → TorsionMatrixCompatibility L L → Proj (Hom L L ⊥) N →
+def ProjectionIndexBound : Prop := One fun {_ ι} _ _ _ L => ∀ χ N Δ, ArithmeticCompatibleForms χ L → TorsionMatrixCompatibility L L → Proj (Hom L L ⊥) N →
   ∃ m ≤ 4 ^ (card ι * card ι), Proj (Hom L L Δ) (m * N)
 def StableSublatticeRealization : Prop := One fun {Γ ι} _ _ _ L => ∀ n H, Stab L n H → ∃ L₁ : Scheme2 Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤,
   T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧ ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H ↔ ∃ q, m = T *ᵥ q
-def KeyVanishingStatement : Prop := One fun L => ∀ Δ X, IsometricProjectionBound L Δ X → LevelFourRigidity L Δ X
+def RigidityFromProjectionBound : Prop := One fun L => ∀ Δ X, IsometricProjectionBound L Δ X → LevelFourRigidity L Δ X
 def HomLiftingFromSum : Prop := ForallSchemePairs fun L L' => ∀ χ X, ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ L' → LevelFourRigidity (L.sum2 L') ⊤ X → HomLiftBound L L' X
-def BoundedExistenceStatement : Prop := One fun L => ∀ χ X, ArithmeticCompatibleForms χ L → LevelFourRigidity (L.sum2 L) ⊤ X → PairedBlockConstruction L X
+def StableProjectionFromSumRigidity : Prop := One fun L => ∀ χ X, ArithmeticCompatibleForms χ L → LevelFourRigidity (L.sum2 L) ⊤ X → PairedBlockConstruction L X
 def ConditionalRationalTorsionBound : Prop := One fun L => ∀ c X, L.j * L.j = -1 → LevelFourRigidity (L.sum2 (L.negateAndPrecompose c)) ⊥ X → DiagonalTorsion L c X
-def DensePeriodSubspaceIsTop : Prop := One fun {Γ ι} _ _ _ L => ∀ X, (∀ L₁ : Scheme2 Γ ι, IsometricMatch L₁ L → EquivariantBasisChanges L L₁ ⊤ X) → Sub L X
-def StableMatrixSums : Prop := One fun {_ ι} _ _ _ L => ∀ X, Sub (L.pow ι) X → CommutantGeneratedBound L X
+def StableSubgroupBoundFromBasisChanges : Prop := One fun {Γ ι} _ _ _ L => ∀ X, (∀ L₁ : Scheme2 Γ ι, IsometricMatch L₁ L → EquivariantBasisChanges L L₁ ⊤ X) → Sub L X
+def CommutantBoundFromPowerSubgroups : Prop := One fun {_ ι} _ _ _ L => ∀ X, Sub (L.pow ι) X → CommutantGeneratedBound L X
 
 def ReductionTheoryExists : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ), Q.PosDef → ∃ (γ : GL ι ℤ) (w : ι → ℝ),
   LaurentPoly (1 / (card ι + 1).factorial) ((intMatrixCast4 ℝ γ.1)ᵀ * Q * intMatrixCast4 ℝ γ.1) w
 def ReducedFormGeneratorBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R N : ℕ) (c : ℝ) (Q : Matrix ι ι ℝ) (w : ι → ℝ)
   (U : AddSubgroup (Matrix ι ι ℤ)), ContainsSpecialLinear2 R → card ι ≤ R → 0 < c → c⁻¹ ≤ R → LaurentPoly c Q w → IntegralAdjoints Q U → Proj U N →
     Small2 (scale2 12 R N) (U : Set (Matrix ι ι ℤ))
-def AdaptedPolynomialBasis : Prop := One fun {Γ ι} _ _ _ L => ∀ χ, ArithmeticCompatibleForms χ L → ∃ (γ : GL ι ℤ) (L₁ : Scheme2 Γ ι) (E : _) (w : _),
+def ReducedPolarizationBasis : Prop := One fun {Γ ι} _ _ _ L => ∀ χ, ArithmeticCompatibleForms χ L → ∃ (γ : GL ι ℤ) (L₁ : Scheme2 Γ ι) (E : _) (w : _),
   γ.1 ∈ Hom L₁ L ⊤ ∧ γ⁻¹.1 ∈ Hom L L₁ ⊤ ∧ IsPolarizationForm2 χ L₁ E ∧ LaurentPoly (1 / (card ι + 1).factorial) (L₁.jᵀ * intMatrixCast4 ℝ E) w
 def SmallHomSetStatement : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ (R N : ℕ) (c : ℝ) χ E E' w w' Δ, ContainsSpecialLinear2 R → card ι + card κ ≤ R →
   0 < c → c⁻¹ ≤ R → IsPolarizationForm2 χ L E → IsPolarizationForm2 χ L' E' → LaurentPoly c (L.jᵀ * intMatrixCast4 ℝ E) w → LaurentPoly c (L'.jᵀ * intMatrixCast4 ℝ E') w' →
     Proj (Hom (L.sum2 L') (L.sum2 L') Δ) N → Small2 (scale2 12 R N) (Hom L L' Δ : Set (Matrix κ ι ℤ))
-def PrimeToPTorsionGeneration : Prop := ∀ (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (R X : ℕ)
+def BoundedScaledLeftInverse : Prop := ∀ (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (R X : ℕ)
   (U : AddSubgroup (Matrix κ ι ℤ)), ContainsSpecialLinear2 R → card ι + card κ ≤ R → Small2 X (U : Set (Matrix κ ι ℤ)) →
     (∃ a ∈ U, ∃ δ, HasScaledLeftInverse a δ) → ∃ a ∈ U, ∃ δ ≤ scale2 1 R X, ∃ a' : Matrix ι κ ℤ, 0 < δ ∧ a' * a = δ • 1 ∧
       ∀ i j, |a i j| ≤ scale2 1 R X ∧ |a' j i| ≤ scale2 1 R X
-def LinearDescentOfTrivialTorsionFiber : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι + card κ ≤ R → ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ L' →
+def BasisChangeBoundFromSumProjections : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι + card κ ≤ R → ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ L' →
   IsometricProjectionBound (L.sum2 L') Δ X → EquivariantBasisChanges L L' Δ (scale2 16 R X)
 def OrderDiscriminantBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ) (Q : Matrix ι ι ℝ) (O : Subring (Matrix ι ι ℤ)),
   ContainsSpecialLinear2 R → card ι ≤ R → Q.PosDef → IntegralAdjoints Q O.toAddSubgroup → Small2 X (O : Set (Matrix ι ι ℤ)) → Order (scale2 2 R X) O
-def EigenDecomposition : Prop := One fun {_ ι} _ _ _ L => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι ≤ R → ArithmeticCompatibleForms χ L → IsometricProjectionBound L Δ X → EndomorphismOrders L Δ (scale2 16 R X)
+def EndomorphismOrdersFromProjectionBound : Prop := One fun {_ ι} _ _ _ L => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι ≤ R → ArithmeticCompatibleForms χ L → IsometricProjectionBound L Δ X → EndomorphismOrders L Δ (scale2 16 R X)
 def SmallPointGapAndCounting : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ), ContainsSpecialLinear2 R → card ι ≤ R →
   {O : Subring (Matrix ι ι ℤ) | Small2 X (O : Set (Matrix ι ι ℤ)) ∧ IsSaturated2 O.toAddSubgroup}.encard ≤ scale2 1 R X ∧
     {x : LieSubalgebra ℚ (Matrix ι ι ℚ) × Matrix ι ι ℤ | BoundedLieData X x}.encard ≤ scale2 1 R X

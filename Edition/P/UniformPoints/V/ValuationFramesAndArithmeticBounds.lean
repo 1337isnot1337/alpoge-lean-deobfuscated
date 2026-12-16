@@ -14,7 +14,7 @@ section
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Set Filter UniformBounds2
 
 theorem frames {k K σ ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Finite ι] (D : σ → Derivation k K K)
-    {m : ℕ} (hm : 0 < m) (g : ι → K) (i₀ : ι) (h0 : g i₀ ≠ 0) (h : ∀ i O, Over k O → FieldInequalityAt D O m (g i) 1) :
+    {m : ℕ} (hm : 0 < m) (g : ι → K) (i₀ : ι) (h0 : g i₀ ≠ 0) (h : ∀ i O, Over k O → HasLogJacobianValuationBound D O m (g i) 1) :
     ∃ U : Finset (σ → K), (∀ u ∈ U, map_log_jacobian_det D u ≠ 0 ∧ ∀ j, u j ≠ 0) ∧ ∀ O : ValuationSubring K, Over k O →
       ∃ u ∈ U, (∀ j, u j ∈ O ∧ (u j)⁻¹ ∈ O) ∧ ∀ i, g i / map_log_jacobian_det D u ^ m ∈ O := by
   classical

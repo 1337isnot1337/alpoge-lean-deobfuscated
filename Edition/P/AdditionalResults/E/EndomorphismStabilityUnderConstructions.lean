@@ -40,7 +40,7 @@ theorem real_matrix_nsmul_cancel {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matr
   simp only [Matrix.smul_apply, nsmul_eq_mul] at this
   exact mul_left_cancel₀ (by exact_mod_cast hd.ne') this
 
-theorem profinite_matrix_nsmul_cancel (base_input_of_profinite_integers : ApproximationStatement) {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matrix m n ProfiniteIntegers) (h : d • X = d • Y) :
+theorem profinite_matrix_nsmul_cancel (base_input_of_profinite_integers : ProfiniteIntegerLaws) {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matrix m n ProfiniteIntegers) (h : d • X = d • Y) :
     X = Y := by
   refine Matrix.ext fun i j => ?_
   have := congr_fun (congr_fun h i) j
@@ -48,7 +48,7 @@ theorem profinite_matrix_nsmul_cancel (base_input_of_profinite_integers : Approx
   refine sub_eq_zero.1 (base_input_of_profinite_integers.2.1 (d : ℤ) (X i j - Y i j) (by exact_mod_cast hd.ne') ?_)
   rw [smul_sub, Nat.cast_smul_eq_nsmul ℤ, Nat.cast_smul_eq_nsmul ℤ, this, sub_self]
 
-theorem exists_int_nsmul_of_cast_nsmul (base_input_of_profinite_integers : ApproximationStatement) {m n : Type} (d : ℕ) (a : Matrix m n ℤ) (M : Matrix m n ProfiniteIntegers) (h : intMatrixCast4 ProfiniteIntegers a = d • M) :
+theorem exists_int_nsmul_of_cast_nsmul (base_input_of_profinite_integers : ProfiniteIntegerLaws) {m n : Type} (d : ℕ) (a : Matrix m n ℤ) (M : Matrix m n ProfiniteIntegers) (h : intMatrixCast4 ProfiniteIntegers a = d • M) :
     ∃ c : Matrix m n ℤ, a = d • c := by
   have hd : ∀ i j, (d : ℤ) ∣ a i j := fun i j => base_input_of_profinite_integers.2.2.2.1 d (a i j) (M i j) (by
     have := congr_fun (congr_fun h i) j
@@ -57,7 +57,7 @@ theorem exists_int_nsmul_of_cast_nsmul (base_input_of_profinite_integers : Appro
   choose c hc using hd
   exact ⟨of c, by ext i j; simp [hc i j]⟩
 
-theorem conj_stable_of_isogeny (base_input_of_profinite_integers : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (hI : IsometricMatch L L') (hN : TorsionMatrixCompatibility L' L') : TorsionMatrixCompatibility L L := by
+theorem conj_stable_of_isogeny (base_input_of_profinite_integers : ProfiniteIntegerLaws) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (hI : IsometricMatch L L') (hN : TorsionMatrixCompatibility L' L') : TorsionMatrixCompatibility L L := by
   obtain ⟨hcard, T, hT, δ, hδ, T', hT'⟩ := hI
   have hTT' : T * T' = δ • 1 := by
     have hDeltaNe : (δ : ℚ) ≠ 0 := by exact_mod_cast hδ.ne'
@@ -226,7 +226,7 @@ end pow
 end
 end TorsionPoints2.P.EndomorphismStability
 
-theorem TorsionPoints2.P.stability_properties_of_base (base_input_of_profinite_integers : TorsionPoints2.ApproximationStatement) (hPointBound11 : TorsionPoints2.CyclicIsogenyBounds) : TorsionPoints2.EndomorphismStability := by
+theorem TorsionPoints2.P.stability_properties_of_base (base_input_of_profinite_integers : TorsionPoints2.ProfiniteIntegerLaws) (hPointBound11 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) : TorsionPoints2.EndomorphismStability := by
   intro Γ ι κ _ _ _ _ _ L L'
   exact ⟨TorsionPoints2.P.EndomorphismStability.conj_stable_of_isogeny base_input_of_profinite_integers L L', TorsionPoints2.P.EndomorphismStability.conj_stable_sum L L',
     fun μ _ _ => ⟨TorsionPoints2.P.EndomorphismStability.conj_stable_pow L, fun χ => TorsionPoints2.P.EndomorphismStability.compatible_form_pow χ L⟩⟩

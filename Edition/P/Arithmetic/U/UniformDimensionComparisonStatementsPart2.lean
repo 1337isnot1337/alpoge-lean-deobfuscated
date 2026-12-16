@@ -29,12 +29,12 @@ def generalPositionExistence : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq
 
 def periodPointCountBounds : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (S : AffineWeightedSystem dep),
   S.degreeScale * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤
-    (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard ∧
-  ((periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard : ℝ) ≤
+    (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard ∧
+  ((weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard : ℝ) ≤
     S.degreeScale * ((1 + growthBound5 (coordIndexCard dep) * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N))
 
 def innerPeriodPointCountBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (S : AffineWeightedSystem dep), ∃ V' : ℝ,
-  S.degreeScale * V' ≤ (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
+  S.degreeScale * V' ≤ (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
     (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard ∧ 0 ≤ V' ∧
   V' ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ∧
   (1 - growthTimesEightB (coordIndexCard dep) * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤ V'

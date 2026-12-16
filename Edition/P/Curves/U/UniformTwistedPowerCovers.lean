@@ -13,7 +13,7 @@ open CategoryTheory AlgebraicGeometry Module NumberField KaehlerDifferential Hei
 open SmoothCurveData.MainAssembly
 
 def UniformTwistBound (Φ : NodalFamily2) (U : Φ.X.Opens) (S : Φ.K → Set Φ.K) (m : ℕ) : Prop := ∀ N : ℕ+, ∃ (M : ℕ) (N' : ℕ+),
-  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (τ κ : φ.C.field), φ.IsDualisingForm (κ • D E _ τ) →
+  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.ComponentValuation E) (τ κ : φ.C.field), φ.IsDualisingForm (κ • D E _ τ) →
     ∃ Z : Finset (φ.C.field × φ.C.field), Z.card ≤ M ∧ (∀ z ∈ Z, IsDerivativeRatioWitness E τ M z) ∧ ∀ β (η : Φ.K) η', IsHomogeneousGauge β →
       HasValuesInOnOpen φ.q (β N) U (S η) → HasValueAt φ.q (η / Φ.c (pointImage φ.q) ^ m) η' →
         ∃ z ∈ Z, η' * κ ^ m * (z.1 / z.2) ^ m ∈ β (N * N')

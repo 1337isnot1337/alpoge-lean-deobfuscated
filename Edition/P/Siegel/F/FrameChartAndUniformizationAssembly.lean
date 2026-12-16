@@ -52,9 +52,9 @@ theorem frame_chart_proof : FrameChartFromInputs := by
   obtain ⟨𝓜, hM, hMSpec, hinv⟩ := hMemPow g _ upLift hL' (up c₀) T hT U hU fun p => up (f p)
   obtain ⟨n, hn, hw⟩ := hBoundOne2 g _ upLift hL'
   obtain ⟨hΓ, hOmega, hx⟩ := hU
-  have hxr : ∀ v p, U.x v (some (up (f p))) = ratio_const_of_sq_eq M c₀ (sym v) (f p) := fun v p => by
+  have hxr : ∀ v p, U.x v (some (up (f p))) = valueRatio M c₀ (sym v) (f p) := fun v p => by
     rw [hx]
-    simp only [thetaCoordinates3, Option.elim, ratio_const_of_sq_eq, hUpCompat]
+    simp only [thetaCoordinates3, Option.elim, valueRatio, hUpCompat]
   have hmem : ∀ v ∈ U.Ω, v ∈ heightSubmodule g ∧ bound_of_combined_polynomial_families M (sym v) c₀ ≠ 0 := fun v h => by
     rw [hOmega] at h
     exact ⟨h.1, hUpCompat _ _ ▸ h.2.1⟩

@@ -12,7 +12,7 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
 open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le cross_layer_cons_zero le_E_of_le)
+open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -28,7 +28,7 @@ theorem sum_inclusion_projection (li : GaloisAnnihilatorHeightBound) : ScaledBou
   refine ⟨le_E_of_le 3 hScaleChain.1, le_E_of_le 3 (le_add_self.trans hGraph), fun i p p' => heightAtMost_mono (height_of_polynomial_bound (hRhoSpec i p p')) (GrowthBounds.le_E 3 R), fun t h A hBound b i => ?_⟩
   have cd : Fintype.card ((SymplecticIndex (g + r) × SymplecticIndex (g + r)) ⊕ Fin B.D.n) ≤ E 1 R := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact cross_layer_cons_zero hCore (.add (.mul (.add (.pairSub hGraph) (.pairSub hGraph)) (.add (.pairSub hGraph) (.pairSub hGraph))) (.pairSub sd.1))
+    exact le_E_one_of_Le hCore (.add (.mul (.add (.pairSub hGraph) (.pairSub hGraph)) (.add (.pairSub hGraph) (.pairSub hGraph))) (.pairSub sd.1))
   obtain ⟨Q, hQ, ht⟩ := li _ _ _ (fromRows (of fun p i => e.ρ (Pi.single i 1) p.1 p.2) e.α) (hCore.E 1) cd
     ((Fintype.card_fin n).trans_le (le_E_of_le 1 hScaleChain.1)) (by
       rintro (p | p) j

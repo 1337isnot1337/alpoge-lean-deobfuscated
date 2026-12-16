@@ -27,11 +27,11 @@ include hA hInvMem48 hValEq14
 
 theorem val_coord (l : Fin (r + 1)) : z.val (X.coord5 l) = x l := hValEq14 (.inr l)
 
-theorem ratio_mem (b l : Fin (r + 1)) : X.ratio_const_of_sq_eq b l ∈ z.A := by
-  rw [ratio_const_of_sq_eq, div_eq_mul_inv]; exact mul_mem (hA _) (hInvMem48 _)
+theorem ratio_mem (b l : Fin (r + 1)) : X.coordRatio b l ∈ z.A := by
+  rw [coordRatio, div_eq_mul_inv]; exact mul_mem (hA _) (hInvMem48 _)
 
-theorem val_ratio (b l : Fin (r + 1)) : z.val (X.ratio_const_of_sq_eq b l) = specializedRatio x b l := by
-  rw [ratio_const_of_sq_eq, div_eq_mul_inv, coord5, coord5, mem_and_val_mul z (hA (.inr l)) (hInvMem48 (.inr b)), hValEq14 (.inr l), specializedRatio, div_eq_mul_inv]
+theorem val_ratio (b l : Fin (r + 1)) : z.val (X.coordRatio b l) = specializedRatio x b l := by
+  rw [coordRatio, div_eq_mul_inv, coord5, coord5, mem_and_val_mul z (hA (.inr l)) (hInvMem48 (.inr b)), hValEq14 (.inr l), specializedRatio, div_eq_mul_inv]
   show _ = x l * (x b)⁻¹
   by_cases hb : X.coord5 b = 0
   · have hxb : x b = 0 := by rw [← X.val_coord z hA hInvMem48 hValEq14, hb, val_zero2]
@@ -70,11 +70,11 @@ theorem coeff_mem3 (b : Fin (r + 1)) (i : Fin p) (l : Fin (r + 1)) : X.coeff b i
 
 theorem val_coeff (b : Fin (r + 1)) (i : Fin p) (l : Fin (r + 1)) :
     z.val (X.coeff b i l) = X.specializedCoeff c x b i l := by
-  have hm : ∀ a, Sum.elim (fun j => X.W (.inl j)) (X.ratio_const_of_sq_eq b) a ∈ z.A := fun a => by
+  have hm : ∀ a, Sum.elim (fun j => X.W (.inl j)) (X.coordRatio b) a ∈ z.A := fun a => by
     rcases a with j | j
     · exact hA _
     · exact X.ratio_mem z hA hInvMem48 hValEq14 b j
-  have he : (fun a => z.val (Sum.elim (fun j => X.W (.inl j)) (X.ratio_const_of_sq_eq b) a)) = Sum.elim c (specializedRatio x b) := by
+  have he : (fun a => z.val (Sum.elim (fun j => X.W (.inl j)) (X.coordRatio b) a)) = Sum.elim c (specializedRatio x b) := by
     funext a
     rcases a with j | j
     · exact hValEq14 (.inl j)

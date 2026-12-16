@@ -1,7 +1,7 @@
 /- Reading edition
-Gives an explicit nonzero polynomial whose nonvanishing ensures that points of y² = x³ + x
-+ 2 are recovered rationally from certain squared expressions, witnessing a birational
-correspondence.
+Over a field of characteristic zero, consider a point on y² = x³ + x + 2
+whose four octic coordinates lie in a subfield. An explicit nonzero polynomial
+in x cuts out the exceptions to recovering x and y in that subfield.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -101,7 +101,7 @@ def d : Polynomial ℚ :=
 
 end birational_witness
 
-theorem birational_witness : Birational2 := by
+theorem birational_witness : SubfieldDescentOffFiniteLocus := by
   refine ⟨birational_witness.d, ?_, ?_⟩
   · intro h
     have := congrArg (Polynomial.eval 0) h

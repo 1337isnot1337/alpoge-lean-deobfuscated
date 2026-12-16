@@ -12,7 +12,7 @@ import P.Arithmetic.W.WittChartSubstitutionAndWeightBounds
 
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.AuxVar WittAuxiliary
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open Fintype (card)
 
 private lemma det_totalDegree_le {R : Type} [CommRing R] {n : ℕ}

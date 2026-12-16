@@ -319,7 +319,7 @@ theorem algebraic_degree_proof : AlgebraicDependenceFromInputs := by
       · exact hRatioRelation.mono (by omega)
       · exact (exp_energy_degree_two profileMoment thetaDecomposition_holds auxInput5 h.scaled_adjoint_product_nonneg hL p).mono (by omega))
   refine ⟨(optionEquivLeft ℂ _ Q).leadingCoeff, by simpa using r1,
-    (totalDegree_coeff_optionEquivLeft_le _ _ Q _).trans (r2.trans (cross_layer_cons_zero h.hundred_le_lam ?_)), fun v hWitness => ?_⟩
+    (totalDegree_coeff_optionEquivLeft_le _ _ Q _).trans (r2.trans (le_E_one_of_Le h.hundred_le_lam ?_)), fun v hWitness => ?_⟩
   · have a1 : Fintype.card (LayeredIndex g M) ≤ b := by simpa [two_mul] using h.le.2
     have a2 := h.le_bound
     have a3 : ∀ j, Le (j + 1) b (Fintype.card (archimedeanSum g)) := fun j =>

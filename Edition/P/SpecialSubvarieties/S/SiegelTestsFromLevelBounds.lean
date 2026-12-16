@@ -12,7 +12,7 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
 open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le cross_layer_cons_zero le_E_of_le)
+open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -29,7 +29,7 @@ theorem toPaired (a : OptimalSubvarietyInputs) (go : ZilberPink3.UniformThetaBou
   have r1 : r ≤ R := le_add_self.trans hR2.2
   have M0 := lv.1
   have d0 : ∀ T ∈ siegelBlockMatrices g r, 0 < hDependsY T := fun T t => t.2.2.det_pos
-  refine ⟨_, cross_layer_cons_zero hR (le_factorial_bound g1 m).mono, ⟨by positivity, fun β h => ?_⟩, ?_, fun T₁ t₁ => ?_, fun T₁ t₁ => ?_⟩
+  refine ⟨_, le_E_one_of_Le hR (le_factorial_bound g1 m).mono, ⟨by positivity, fun β h => ?_⟩, ?_, fun T₁ t₁ => ?_, fun T₁ t₁ => ?_⟩
   · obtain ⟨witness, p⟩ := (hGood.mem β).1 h
     obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection witness
     have k : ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, co M (Siegel2.act2 β.1 T) = s • co M T → bound_of_combined_polynomial_families M (Siegel2.act2 γ₀.1 (tau2 T)) = s • bound_of_combined_polynomial_families M (tau2 T) :=
@@ -51,7 +51,7 @@ theorem toPaired (a : OptimalSubvarietyInputs) (go : ZilberPink3.UniformThetaBou
     have cd := G.good.base.card U hU
     obtain ⟨hPartA, hPartB⟩ := ackermann_bound_ne_zero_le g1 hR2.1
     generalize MixedShimura2.UniformizationLift.coordinateBound g (E 95 M) = N at hBundle hPartA hPartB
-    refine ⟨(4 ^ g + Fintype.card (UpperIndex r)) * N, cross_layer_cons_zero hR (.mul (.add (.pow .discriminant_estimates_le_bound (.pairSub g1)) (.of_le2 (b := r * r + 1) ?_
+    refine ⟨(4 ^ g + Fintype.card (UpperIndex r)) * N, le_E_one_of_Le hR (.mul (.add (.pow .discriminant_estimates_le_bound (.pairSub g1)) (.of_le2 (b := r * r + 1) ?_
       (.add (.mul (.pairSub r1) (.pairSub r1)) .discriminant_estimates_le_bound))) hPartB.mono), ((∏ x ∈ U, X (none, x)) * ∏ o, X (o, c o)) ^ N, .pow (.mul ?_ ?_) N, ?_,
       2 ^ N, fun T t i j => ?_⟩
     · rw [Fintype.card_option]
@@ -87,7 +87,7 @@ theorem toPaired (a : OptimalSubvarietyInputs) (go : ZilberPink3.UniformThetaBou
         mul_assoc, Finset.card_univ]
   · obtain ⟨⟨U, hU, u⟩, -⟩ := hGood.off T₁ t₁
     have cd := G.good.base.card U hU
-    refine ⟨U, cd.trans_le (cross_layer_cons_zero hR (.pow .discriminant_estimates_le_bound (.pairSub g1))), u, fun k A => ?_⟩
+    refine ⟨U, cd.trans_le (le_E_one_of_Le hR (.pow .discriminant_estimates_le_bound (.pairSub g1))), u, fun k A => ?_⟩
     obtain ⟨K, hK⟩ := exists_uniform_bound8 l hU k
     choose C C0 hC using fun x => (MixedShimura2.ProjectiveTransfer.hasThetaTransport_coord H a.b.hB1 G.good hGood x).rowSchedule
     obtain ⟨K', hKNonneg, hKBound⟩ : ∃ K' : ℝ, 0 ≤ K' ∧ ∀ x, C x * Real.exp (2 * Real.pi * (∑ i, ∑ j, |(MixedShimura2.ProjectiveTransfer.segmentProfile x.1 i j : ℝ)|) * A) ≤ K' :=

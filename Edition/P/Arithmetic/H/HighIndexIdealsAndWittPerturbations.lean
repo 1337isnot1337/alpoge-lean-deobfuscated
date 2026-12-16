@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittJetRescalingStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
@@ -358,7 +358,7 @@ lemma map_ev_eq_ev_map_family {T T' : Type} [CommRing T] [Algebra K T] [CommRing
   congr 1
 
 lemma rescaling_identity_mod_high_index (hSub : WittFiltrationCriterion) (hΓ : 2 * m + 2 ≤ Γ) {B n : ℕ} (hn : B < n)
-    (Q : JetCoeffIndex K (m + 1) ι) (D N ε : ℕ) (e : ι → ℤ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
+    (Q : UniformCoordPolynomial K (m + 1) ι) (D N ε : ℕ) (e : ι → ℤ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
     (hR : ∀ (A : Type) [CommRing A] [Algebra K A] (x u' : CoordinateFamily p ι A) (u : WittVector p A) (t : ι → A),
       (∀ l, IsUnit ((x l).coeff 0)) → IsUnit (u.coeff 0) → (∀ l, t l * (u' l).coeff 0 = u.coeff 0 ^ ε) →
       (∀ l, WittCoeffAgreement (m + 1) (x l * u ^ (-e l).toNat) (u ^ (e l).toNat * u' l)) →

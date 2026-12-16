@@ -36,7 +36,7 @@ def ReductionModPSections : Prop := UniformBounds2.ForAllTranscendenceBases Qbar
 def GrowthFunctionBasis (k : Type) [Field k] (Q : ℕ) : Prop := UniformBounds2.ForAllTranscendenceBases k fun Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D => ∃ m > 0, m ≤ 2 ^ 2 ^ (card κ + 14) ∧ ∃ (r : ℕ) (ψ : Fin r → R), RatioGeneratingBasis Ω ψ ∧ (∀ i, ψ i ∈ inWidth D m) ∧
   ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : Ω), ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m ((Q + card τ + 1) * m) (subst_computed_inputs t) (g • commutator3 ψ ι)
 def lieDomainOverQBar : Prop := CertificateWiring.generalTypeRatiosGenerate → GrowthFunctionBasis Qbar 0
-def largeWeightRatiosGenerate : Prop := GrowthFunctionBasis Qbar 0 → ∀ (k : Type) [Field k] [Algebra Qbar k] (Q : ℕ), FinitelyGeneratedExtension Qbar k → Algebra.trdeg Qbar k ≤ Q → GrowthFunctionBasis k Q
+def GrowthBasisOverFinitelyGeneratedExtensions : Prop := GrowthFunctionBasis Qbar 0 → ∀ (k : Type) [Field k] [Algebra Qbar k] (Q : ℕ), FinitelyGeneratedExtension Qbar k → Algebra.trdeg Qbar k ≤ Q → GrowthFunctionBasis k Q
 def BoundedAlgebraicPresentation (k : Type) {K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] (s : ℕ) (z : σ → K) : Prop := card σ ≤ s ∧ IsTranscendenceBasis k z ∧ finrank (adjoin k (range z)) K ≤ s ∧
   ∃ θ : K, adjoin k (insert θ (range z)) = ⊤ ∧ Db k z s ![θ]
 def WidthRankAndHeightBound : Prop := HasUniformBound 1 fun s C => ForAllDerivationBases fun k K _ _ _ _ _ _ z D => BoundedAlgebraicPresentation k s z → ∀ m ≤ s, finrank k (inWidth D m) ≤ C ∧ ∀ g g', TaggedIndex D m (fun O => ht z O ^ s) g → TaggedIndex D m (fun O => ht z O ^ s) g' → Db k z C ![g / g']
@@ -46,6 +46,6 @@ def SizeBoundFiberDescent : Prop := HasUniformBound 1 fun s C => ForAllCharZeroF
   ∀ (A : Set τ) [Fintype ↥Aᶜ], ForAllIndependentEmbeddings (adjoin k (t '' A)) Ω R I fun _ _ _ _ _ ι => BoundedAlgebraicPresentation (adjoin k (t '' A)) C (Z (fun i : ↥Aᶜ => t i) y ι)
 def GeneralTypeSubfieldExists (k : Type) [Field k] (s : ℕ) : Prop := UniformBounds2.ForAllTranscendenceBases k fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => BoundedAlgebraicPresentation k s (Sum.elim (algebraMap Ω R ∘ t) y) → ∃ n > 0, n ≤ ackIterate 6 (100 ^ 3 * (s + 1)) s ∧
   ForAllIndependentEmbeddings k Ω R (Fin n) fun L _ _ _ _ _ => ∃ W : IntermediateField k L, GeneralType2 k W ∧ Algebra.IsAlgebraic (adjoin Ω (W : Set L)) L
-def LieEnvelopeDimensionCondition : Prop := ForAllCharZeroFields fun k _ => ∀ s, GrowthFunctionBasis k s → GeneralTypeSubfieldExists k s
-def traceForm3 : Prop := CertificateWiring.generalTypeRatiosGenerate → lieDomainOverQBar → largeWeightRatiosGenerate → LieEnvelopeDimensionCondition → generalTypeSubfieldInPowers
+def SubfieldExistenceFromGrowthBasis : Prop := ForAllCharZeroFields fun k _ => ∀ s, GrowthFunctionBasis k s → GeneralTypeSubfieldExists k s
+def FiberPowerBoundFromGrowthBases : Prop := CertificateWiring.generalTypeRatiosGenerate → lieDomainOverQBar → GrowthBasisOverFinitelyGeneratedExtensions → SubfieldExistenceFromGrowthBasis → generalTypeSubfieldInPowers
 end UniformPoints2.V

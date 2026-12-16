@@ -105,7 +105,7 @@ theorem upper_companion {r : ℕ} {b : Basis (Fin r) H} (hFinMod : DefiningMatri
     (ap x _ k).trans (by by_cases q : k = m <;> simp [q])
   obtain ⟨m₀, n⟩ := not_forall.1 fun z => (t i₀).1 (LinearMap.ext fun v => funext fun m =>
     (ap ⟨_, hMaps3 _ (b'.h' i₀).2⟩ v m).trans (mul_eq_zero_of_left (z m) _))
-  choose indices3 e using fun i => (M.cross_layer_cons_zero (t i) (Pi.single_ne_zero_iff.2 one_ne_zero) (ev ⟨_, hMaps3 _ (b'.h' i).2⟩ m₀)).1
+  choose indices3 e using fun i => (M.integral_weight_and_shifted_vector_of_isSl2Triple (t i) (Pi.single_ne_zero_iff.2 one_ne_zero) (ev ⟨_, hMaps3 _ (b'.h' i).2⟩ m₀)).1
   have k : ∀ n, IsInvariantFamily b'.A indices3 n → ∃ m, ∀ (x : H) z, IntertwinesBracket f x z → ρ x m m = ρ x m₀ m₀ - ∑ k, n k * b'.baseSupp k z := fun n o => by
     induction o with
     | z => exact ⟨m₀, by simp⟩
@@ -138,7 +138,7 @@ theorem copyIndex {x : H} {z p q y} (a : IntertwinesBracket f x z) (u : HasBaseS
     (o : N p p = 1 ∨ N p p ≤ 3 / 2 ∧ ∀ q, N q q ≤ 1 → q = 0) :
     ∃ F, CoordinateRankEmbedding b b' hMaps3 F ∧ (N p p = 1 → (2 : ℤ) • p = b.A *ᵥ (y ᵥ* F)) := by
   have t := fun i => isSl2Triple_map bounds_pull (b'.sl2 i)
-  choose η hη using fun i j => (M.cross_layer_cons_zero (t i) (b.sl2 j).e_ne_zero (b.baseSupp_apply_smul_e j ⟨_, hMaps3 _ (b'.h' i).2⟩).symm).1
+  choose η hη using fun i j => (M.integral_weight_and_shifted_vector_of_isSl2Triple (t i) (b.sl2 j).e_ne_zero (b.baseSupp_apply_smul_e j ⟨_, hMaps3 _ (b'.h' i).2⟩).symm).1
   have c : ∀ i, ∃ v, LocalChartData3 b.A v ∧ v ⬝ᵥ η i = 2 := fun i => by
     obtain ⟨j, n⟩ := Finsupp.ne_iff.1 (B.repr.map_ne_zero_iff.2 (t i).e_ne_zero)
     have k : w j ⬝ᵥ η i = 2 := by exact_mod_cast (HasBaseSupport.sum2 (hη i) _).symm.trans (W.sup2 ((t i).lie_h_e_smul ℂ) n)

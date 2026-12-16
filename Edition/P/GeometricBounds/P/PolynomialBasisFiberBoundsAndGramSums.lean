@@ -24,14 +24,14 @@ theorem IsPolyBasis.bounded_eval_on_ball {b : Fin k → A} (hb : IsPolyBasis φ 
   gcongr
 
 theorem fiber_ncard_of_bijOn_roots {f : A} {T : ℂ} {p : ℂ[X]} (hp : p.Separable) (hk : p.natDegree = k)
-    (hb : BijOn (fun x => x f) (periodPoints2 φ T) (p.rootSet ℂ)) : (periodPoints2 φ T).ncard = k := by
+    (hb : BijOn (fun x => x f) (algHomFiber φ T) (p.rootSet ℂ)) : (algHomFiber φ T).ncard = k := by
   rw [← hb.injOn.ncard_image, hb.image_eq, ← hk,
     ← card_rootSet_eq_natDegree (K := ℂ) hp (IsAlgClosed.splits _), ← Nat.card_coe_set_eq,
     Nat.card_eq_fintype_card]
 
 theorem root_sum_det_eq_fiber_gram {f : A} {T : ℂ} {p : ℂ[X]} (hp : p.Separable)
-    (hb : BijOn (fun x => x f) (periodPoints2 φ T) (p.rootSet ℂ)) (h : Fin k → A) (v : ℂ → Fin k → ℂ)
-    (hWitness : ∀ x ∈ periodPoints2 φ T, ∀ a, v (x f) a = x (h a)) :
+    (hb : BijOn (fun x => x f) (algHomFiber φ T) (p.rootSet ℂ)) (h : Fin k → A) (v : ℂ → Fin k → ℂ)
+    (hWitness : ∀ x ∈ algHomFiber φ T, ∀ a, v (x f) a = x (h a)) :
     (Matrix.of fun a a' => (p.roots.map fun Y => v Y a * v Y a').sum).det = traceGramDet φ h T := by
   classical
   refine congrArg Matrix.det (Matrix.ext fun a a' => ?_)

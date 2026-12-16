@@ -115,7 +115,7 @@ theorem aeval_coord_eq_zero_iff_mem_ideal (P : MvPolynomial (Fin (V.M + 1)) F) :
 variable {m : ℕ} {ι : Fin (m + 1) → Fin (V.M + 1)}
 
 variable (ι) in
-def ratio_const_of_sq_eq : Fin (V.M + 1) → V.FracField2 := fun i => V.coord2 i / V.coord2 (ι 0)
+def projectiveCoordRatio : Fin (V.M + 1) → V.FracField2 := fun i => V.coord2 i / V.coord2 (ι 0)
 
 variable (hS : ∀ i, X i ∉ V.ideal ↔ i ∈ Set.range ι)
 include hS
@@ -128,17 +128,17 @@ theorem coord_eq_zero_of_not_mem {i : Fin (V.M + 1)} (hi : i ∉ Set.range ι) :
 
 theorem aeval_ratio_eq_zero_iff {P : MvPolynomial (Fin (V.M + 1)) F} {e : ℕ}
     (hP : P.IsHomogeneous e) :
-    aeval (ratio_const_of_sq_eq V ι) P = 0 ↔ P ∈ V.ideal := by
-  have hr : ratio_const_of_sq_eq V ι = (V.coord2 (ι 0))⁻¹ • V.coord2 := funext fun i => by
-    simp [ratio_const_of_sq_eq, div_eq_inv_mul]
+    aeval (projectiveCoordRatio V ι) P = 0 ↔ P ∈ V.ideal := by
+  have hr : projectiveCoordRatio V ι = (V.coord2 (ι 0))⁻¹ • V.coord2 := funext fun i => by
+    simp [projectiveCoordRatio, div_eq_inv_mul]
   rw [hr, InfiniteProjectiveSets.aeval_smul_of_is_homogeneous12 hP, mul_eq_zero, aeval_coord_eq_zero_iff_mem_ideal]
   simp [coord_ne_zero3 V hS 0]
 
 def ratioCoords : Fin (m + 1) → V.functionField2 := fun j =>
-  ⟨ratio_const_of_sq_eq V ι (ι j),
+  ⟨projectiveCoordRatio V ι (ι j),
     IntermediateField.subset_adjoin F _ ⟨ι j, ι 0, (hS (ι 0)).2 ⟨0, rfl⟩, rfl⟩⟩
 
-theorem ratioCoords_val (j : Fin (m + 1)) : (ratioCoords V hS j : V.FracField2) = ratio_const_of_sq_eq V ι (ι j) := rfl
+theorem ratioCoords_val (j : Fin (m + 1)) : (ratioCoords V hS j : V.FracField2) = projectiveCoordRatio V ι (ι j) := rfl
 
 theorem adjoin_ratioCoords_eq_top : IntermediateField.adjoin F (Set.range (ratioCoords V hS)) = ⊤ := by
   set A := IntermediateField.adjoin F (Set.range (ratioCoords V hS)) with hA
@@ -154,8 +154,8 @@ theorem adjoin_ratioCoords_eq_top : IntermediateField.adjoin F (Set.range (ratio
       have h0 := coord_ne_zero3 V hS 0
       have hb := coord_ne_zero3 V hS b
       rw [map_div₀]
-      change ratio_const_of_sq_eq V ι (ι a) / ratio_const_of_sq_eq V ι (ι b) = _
-      simp only [ratio_const_of_sq_eq]
+      change projectiveCoordRatio V ι (ι a) / projectiveCoordRatio V ι (ι b) = _
+      simp only [projectiveCoordRatio]
       field_simp
     · rw [coord_eq_zero_of_not_mem V hS hi, zero_div]
       exact zero_mem _
@@ -170,7 +170,7 @@ abbrev transportModel : ImportedModel F V.functionField2 where
   x_zero := by
     apply Subtype.ext
     rw [ratioCoords_val]
-    simp [ratio_const_of_sq_eq, coord_ne_zero3 V hS 0]
+    simp [projectiveCoordRatio, coord_ne_zero3 V hS 0]
   x_ne b h := by
     have h' := congrArg Subtype.val h
     rw [ratioCoords_val, ZeroMemClass.coe_zero] at h'
@@ -179,15 +179,15 @@ abbrev transportModel : ImportedModel F V.functionField2 where
 
 theorem aeval_restrictPoly_ratio (hι : Function.Injective ι) (P : MvPolynomial (Fin (V.M + 1)) F) :
     ((aeval (transportModel V hS).x (restrictPoly ι P) : V.functionField2) : V.FracField2) =
-      aeval (ratio_const_of_sq_eq V ι) P := by
+      aeval (projectiveCoordRatio V ι) P := by
   have h := congrArg (fun f => f (restrictPoly ι P))
     (MvPolynomial.comp_aeval (f := (transportModel V hS).x) V.functionField2.val)
   simp only [AlgHom.comp_apply] at h
   refine h.trans ?_
-  change aeval (ratio_const_of_sq_eq V ι ∘ ι) (restrictPoly ι P) = _
+  change aeval (projectiveCoordRatio V ι ∘ ι) (restrictPoly ι P) = _
   rw [aeval_restrictPoly hι, patchState_comp_eq hι]
   intro i hi
-  simp [ratio_const_of_sq_eq, coord_eq_zero_of_not_mem V hS hi]
+  simp [projectiveCoordRatio, coord_eq_zero_of_not_mem V hS hi]
 
 theorem aeval_restrictPoly_eq_zero_iff (hι : Function.Injective ι)
     {P : MvPolynomial (Fin (V.M + 1)) F} {e : ℕ} (hP : P.IsHomogeneous e) :

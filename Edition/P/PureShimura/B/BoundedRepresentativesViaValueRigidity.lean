@@ -83,7 +83,7 @@ theorem HasBoundedFrameCover.arithmetic_action_preserves_curve (A : HasBoundedFr
       IsInvariantValue C S Q u' (fun l => x (f₀ l)) q' → q' = u'.j q) {y θ} (hRepr8 : normProduct.inSomeLocalChart w C y) (v : Val C S u y θ) : aeval θ Q = u.j q := by
   obtain ⟨a, ha, g, -, j, x, E, hReindex9, o⟩ := A.hGlb y hRepr8
   have hXMemW : ∀ r, (x r : ℂ) ∈ u.W := fun r => (u.hW _).2 ⟨(X.horizontalPoints u _).1 fun σ h => congrArg Subtype.val (DFunLike.congr_fun
-    (A.perm_apply_eq_of_fixes_torsion ha hReindex9.projective_chart_result_of_embedding o (σ.restrict w.V w.V fun z => by rw [scale2, scale2, h.1]).toRingHom (fun z => (AdicBranch.A.lowerTail scale2).2 (by
+    (A.perm_apply_eq_of_fixes_torsion ha hReindex9.projective_chart_result_of_embedding o (σ.restrict w.V w.V fun z => by rw [scale2, scale2, h.1]).toRingHom (fun z => (AdicBranch.A.valuation_lt_one_iff scale2).2 (by
       obtain ⟨c, m, n⟩ := u.exists_poly_derivation_extends.2 z ((scale2 _).1 z.2)
       have := u.v.add7 (z - c) (-σ (z - c))
       rw [AbsoluteValue.map_neg, h.1, max_self, map_sub, h.2.1 c m, neg_sub, sub_add_sub_cancel] at this

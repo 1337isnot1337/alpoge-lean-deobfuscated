@@ -19,7 +19,7 @@ abbrev FlowVariable (g r M : ℕ) (X : Type) := (UpperIndex r × Bool × Option 
 section
 variable (c₀ : UpperIndex r → LayeredIndex g M) (e : X → UpperIndex r → ℤ)
 def intCast_mulVec_eq (T Δ : CoordinateFamily (g + r)) (S : CoordinateFamily r) (s : ℂ) : FlowVariable g r M X → ℂ :=
-  Sum.elim (fun p => thetaPolynomialInputs (seq2 M) (ratio_const_of_sq_eq M (c₀ none) (tau2 T)) (cond p.2.1 (derivation_div_self_sub M (tau2 T) (c₀ none) 0 (localLift Δ p.1)) 0)
+  Sum.elim (fun p => thetaPolynomialInputs (seq2 M) (valueRatio M (c₀ none) (tau2 T)) (cond p.2.1 (derivation_div_self_sub M (tau2 T) (c₀ none) 0 (localLift Δ p.1)) 0)
       (fun c => eq_zero_of_posDef_conj M (tau2 T) c (localLift T p.1 + s • localLift Δ p.1) / eq_zero_of_posDef_conj M (tau2 T) (c₀ p.1) (localLift T p.1 + s • localLift Δ p.1)) p.2.2)
     (Sum.elim (fun χ => hNormSmul c₀ e (arithmetic_action_preserves_curve T Δ S s) (.inr χ)) (Sum.elim (fun χ => ∑ o, e χ o * correctedThetaLogDeriv M T Δ (c₀ o) o (halfQuadraticForm S o) s)
       fun χ => ∑ o, e χ o * (two_pow_d_le_D M (tau2 T) (c₀ none) 0 (localLift Δ o) + 2 * Real.pi * I * (2 * halfQuadraticForm S o))))

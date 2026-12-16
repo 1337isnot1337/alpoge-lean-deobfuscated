@@ -108,7 +108,7 @@ theorem bounded_theta_action_matrices (a2 : SecondAuxIndex) (h4 : GaloisComposit
   obtain ⟨s, s0, hs⟩ := ((a2 g M 𝒯 lv).1 γ).1 hγ τ hτ
   refine ⟨n1, ?_, fun l hL => ?_⟩
   · funext c
-    rw [ratio_const_of_sq_eq, ratio_const_of_sq_eq, hs]
+    rw [valueRatio, valueRatio, hs]
     exact mul_div_mul_left _ _ s0
   · have h1 : ∀ a, modular_uniform_below_budget l c₀ τ a = _ := h l _ (by positivity) dvd_rfl
     refine ⟨h1, fun c => funext fun a => ?_⟩

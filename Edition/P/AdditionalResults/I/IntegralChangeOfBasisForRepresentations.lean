@@ -1,6 +1,6 @@
 /- Reading edition
-Proves casting and cancellation identities for invertible integer matrices, defines a
-conjugated representation and derives the preliminary consequence by changing basis.
+Proves that casting integral changes of basis respects inverses. Conjugating
+the representation then puts the polarization form in reduced coordinates.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -45,7 +45,7 @@ def conjugatedRepresentation (L : Scheme2 Γ ι) (γ : GL ι ℤ) : Γ →* Matr
 end TorsionPoints2.P.IntegralChangeOfBasis
 
 open Matrix TorsionPoints2.P.IntegralChangeOfBasis in
-theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.ReductionTheoryExists) : TorsionPoints2.AdaptedPolynomialBasis := by
+theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.ReductionTheoryExists) : TorsionPoints2.ReducedPolarizationBasis := by
   intro Γ ι _ _ _ L χ hLattice
   obtain ⟨E, hj, ⟨hSym, hpd⟩, hinv⟩ := hLattice
   obtain ⟨γ, w, hw⟩ := preliminary_input_proof ι (L.jᵀ * E.map (Int.cast : ℤ → ℝ)) hpd

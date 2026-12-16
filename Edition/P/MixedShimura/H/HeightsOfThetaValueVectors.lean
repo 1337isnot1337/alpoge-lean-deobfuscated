@@ -130,7 +130,7 @@ theorem arithmetic_bound_assembly : VectorBoundsFromBaseData := by
   clear co hDiagCoeff b hFSpec hT rk
   generalize tau2 T = τ at *
   generalize lowerUnit T = v at *
-  have hk : Support2 M k τ := ⟨hr.1, hKSpec, hXSpec, fun a b => by rw [ratio_const_of_sq_eq, nu]; exact s0.2.2 _ _⟩
+  have hk : Support2 M k τ := ⟨hr.1, hKSpec, hXSpec, fun a b => by rw [valueRatio, nu]; exact s0.2.2 _ _⟩
   have T' := (d.2 τ hr.1).1
   have hXNonneg : (0 : ℝ) ≤ X := Nat.cast_nonneg X
   obtain ⟨hScaledNOneLe, hTagCapacity, hFirstIndexCardLe, 𝔩, hl, hConstructionCostLe⟩ := hBeta20 τ k _ hr hk (integral_size_of_height h0 hCombined3 hk (nu ▸ ne M M0 hTwoDvdM 0) dX (nu ▸ s0.2.1.trans hX))

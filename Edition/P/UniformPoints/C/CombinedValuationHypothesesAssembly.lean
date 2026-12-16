@@ -15,7 +15,7 @@ open DerivationHeights.Frame2.J (map_log_jacobian_det)
 
 theorem sum_product_of_injective_placement (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dichotomy4 : UniformBounds2.jacobianBoundOrAdaptedBasis) (uniformBound5 : UniformBounds2.LocalSeparationAndMonogenicity) (coordBounds2 : UniformBounds2.localJacobianBoundProperties) (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) : UniformPoints2.AbsoluteValueDegreeRepresentation := by
   intro k K _ _ _ _ fg σ _ _ u D coordForm ac m m0 f hNotBound
-  obtain ⟨O, hRight, hNotHeight⟩ : ∃ O, UniformBounds2.RelativeDerivation k O ∧ ¬ UniformBounds2.FieldInequalityAt D O m f 1 := by
+  obtain ⟨O, hRight, hNotHeight⟩ : ∃ O, UniformBounds2.RelativeDerivation k O ∧ ¬ UniformBounds2.HasLogJacobianValuationBound D O m f 1 := by
     by_contra n
     exact hNotBound fun O d => by_contra fun a => n ⟨O, d, a⟩
   obtain ⟨-, a2, a3⟩ := coordBounds2 k K fg σ u D coordForm O hRight

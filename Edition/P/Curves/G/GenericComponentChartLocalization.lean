@@ -16,7 +16,7 @@ namespace generic_component_properties
 
 open IsLocalRing Polynomial IntermediateField
 
-variable {M : ImportedModel} (Γ : RelativeHeightBounds M)
+variable {M : ImportedModel} (Γ : ComponentValuation M)
 
 theorem residue_eq_zero_iff_valuation_lt_one (hC : Estimates8) (f : Γ.V) : Γ.ρ f = 0 ↔ Γ.V.valuation f.1 < 1 :=
   (hC M.K Γ.L Γ.V Γ.ρ ⊤ Γ.surjective_to_field).1 f

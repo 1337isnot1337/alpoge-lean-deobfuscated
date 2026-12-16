@@ -15,10 +15,10 @@ open MvPolynomial Complexes.FirstOrder3 Complexes.IndexedDefinability SmoothHype
 
 section
 variable {N r : ℕ} {J : Type} (Z Z' : Set ℂ) (e k : ℕ) (G : J → Poly2 N ℂ) (χ : Poly2 r ℂ) (a₀ : Poly2 N ℂ) (a : Fin r → Poly2 N ℂ) (f : Fin N → Poly2 r ℂ) (x : Fin N → ℂ) (t : Fin r → ℂ)
-def FieldInequalityAt : Prop := CoordinateFamily G x ∧ eval x a₀ ≠ 0 ∧ ∀ o, eval x (a o) = eval x a₀ * t o
+def IsRationalMapRelation : Prop := CoordinateFamily G x ∧ eval x a₀ ≠ 0 ∧ ∀ o, eval x (a o) = eval x a₀ * t o
 def IsChartRelation : Prop := eval t χ = 0 ∧ ∀ u : Fin N × Fin N, x u.1 * eval t (f u.2) = x u.2 * eval t (f u.1)
 def Control : Prop := χ ≠ 0 ∧ HasBoundedDegreeCoeffsIn Z k χ ∧ (a₀.IsHomogeneous e ∧ HasBoundedDegreeCoeffsIn Z' k a₀) ∧ (∀ o, (a o).IsHomogeneous e ∧ HasBoundedDegreeCoeffsIn Z' k (a o)) ∧ (∀ i, HasBoundedDegreeCoeffsIn Z' k (f i)) ∧
-  (∀ x t, FieldInequalityAt G a₀ a x t → IsChartRelation χ f x t) ∧ ∃ x t, FieldInequalityAt G a₀ a x t ∧ ∃ i, eval t (f i) ≠ 0
+  (∀ x t, IsRationalMapRelation G a₀ a x t → IsChartRelation χ f x t) ∧ ∃ x t, IsRationalMapRelation G a₀ a x t ∧ ∃ i, eval t (f i) ≠ 0
 def HasEffectiveExpansion : Prop := ∃ (a : Fin r → Poly2 N ℂ) (f : Fin N → Poly2 r ℂ), Control Z Z' e k G χ a₀ a f
 end
 
@@ -48,7 +48,7 @@ theorem chart_relation_isFormula (h : UniformParameterBounds Γ r e k Z Z' G) (h
     fun _ _ w _ hu => eq K (segmentProfile K (definable_comp_apply2 K w hx (isIndex_prod_components K hu).1 :) (definable_comp_apply2 K w v (isIndex_prod_components K hu).2 :)) (segmentProfile K (definable_comp_apply2 K w hx (isIndex_prod_components K hu).2 :) (definable_comp_apply2 K w v (isIndex_prod_components K hu).1 :))),
     RationalCertificateDefinability.isFormula_exists_of_pullbacks K (sort_fin2 K h.N) (Φ := fun z i => eval (t z) (f z i) ≠ 0) fun _ _ w _ hi => isFormula_ne_zero K (definable_comp_apply2 K w v hi :)⟩
 variable [∀ z, Fintype (J z)]
-theorem isFormula_height_conductor_bound (h : UniformParameterBounds Γ r e k Z Z' G) (h0 : IsDefinablePolynomialFamily Γ a₀) (ha : HasScaledHomogeneousFamily Γ a) (hx : Vec2 Γ x) (ht : Vec2 Γ t) : IsFormula Γ fun z => FieldInequalityAt (G z) (a₀ z) (a z) (x z) (t z) :=
+theorem isFormula_height_conductor_bound (h : UniformParameterBounds Γ r e k Z Z' G) (h0 : IsDefinablePolynomialFamily Γ a₀) (ha : HasScaledHomogeneousFamily Γ a) (hx : Vec2 Γ x) (ht : Vec2 Γ t) : IsFormula Γ fun z => IsRationalMapRelation (G z) (a₀ z) (a z) (x z) (t z) :=
   isFormula_and2 K (isFormula_and2 K (isFormula_not2 K (RationalCertificateDefinability.formula_eq_zero K (sort_fin2 K h.N) hx)) (hActive K h.t (Φ := fun z j => eval (x z) (G z j) = 0) fun _ _ w _ hj =>
     eq K (ev K pf (is_nat_comp K w h.N) (LadderCompactness.hasExpansion_comp_of_homogeneousSelfMap K w h.G hj) (isVector_pullback K w hx :)) (definable_zero2 K _))) (isFormula_and2 K (isFormula_ne_zero K (ev K pf h.N h0 hx))
       (hActive K (sort_fin2 K h.r) (Φ := fun z o => eval (x z) (a z o) = eval (x z) (a₀ z) * t z o) fun _ _ w _ ho =>
@@ -58,12 +58,12 @@ theorem rowSchedule (h : UniformParameterBounds Γ r e k Z Z' G) (hχ : IsDefina
   have hFormulaHom := hActive K (sort_fin2 K h.r) (Φ := fun z o => (a z o).IsHomogeneous (e z) ∧ HasBoundedDegreeCoeffsIn (Z' z) (k z) (a z o)) fun _ _ w _ ho =>
     isFormula_and2 K (isFormula_supported_homogeneous_zero K hData22 (is_nat_comp K w h.N) (h.comp_selfMap K w).Z' (LadderCompactness.hasExpansion_comp_of_homogeneousSelfMap K w ha ho) (is_nat_comp K w h.e)).2.1 (isFormula_supported_homogeneous_zero K hData22 (is_nat_comp K w h.N) (h.comp_selfMap K w).Z' (LadderCompactness.hasExpansion_comp_of_homogeneousSelfMap K w ha ho) (is_nat_comp K w h.k)).1
   have hFormulaSupp := hActive K (sort_fin2 K h.N) (Φ := fun z i => HasBoundedDegreeCoeffsIn (Z' z) (k z) (f z i)) fun _ _ w _ hi => (isFormula_supported_homogeneous_zero K hData22 (is_nat_comp K w h.r) (h.comp_selfMap K w).Z' (LadderCompactness.hasExpansion_comp_of_homogeneousSelfMap K w hf hi) (is_nat_comp K w h.k)).1
-  have hFormulaBound := is_formula_forall_vector K (sort_fin2 K h.N) (Φ := fun z x => ∀ t, FieldInequalityAt (G z) (a₀ z) (a z) x t → IsChartRelation (χ z) (f z) x t) fun _ σ w x hx =>
-    is_formula_forall_vector K (sort_fin2 K (is_nat_comp K w h.r)) (Φ := fun b t => FieldInequalityAt (G (σ b)) (a₀ (σ b)) (a (σ b)) (x b) t → IsChartRelation (χ (σ b)) (f (σ b)) (x b) t) fun _ _ w' _ ht =>
+  have hFormulaBound := is_formula_forall_vector K (sort_fin2 K h.N) (Φ := fun z x => ∀ t, IsRationalMapRelation (G z) (a₀ z) (a z) x t → IsChartRelation (χ z) (f z) x t) fun _ σ w x hx =>
+    is_formula_forall_vector K (sort_fin2 K (is_nat_comp K w h.r)) (Φ := fun b t => IsRationalMapRelation (G (σ b)) (a₀ (σ b)) (a (σ b)) (x b) t → IsChartRelation (χ (σ b)) (f (σ b)) (x b) t) fun _ _ w' _ ht =>
       have m := computable_comp3 K w w'
       isFormula_imp K (isFormula_height_conductor_bound K pf (h.comp_selfMap K m) (isPolynomial_pullback K m h0 :) (LadderCompactness.hPointwise6 K m ha :) (isVector_pullback K w' hx :) ht) (chart_relation_isFormula K pf (h.comp_selfMap K m) (isPolynomial_pullback K m hχ :) (LadderCompactness.hPointwise6 K m hf :) (isVector_pullback K w' hx :) ht).1
-  have hFormulaExists := is_formula_exists_vector K (sort_fin2 K h.N) (Φ := fun z x => ∃ t, FieldInequalityAt (G z) (a₀ z) (a z) x t ∧ ∃ i, eval t (f z i) ≠ 0) fun _ σ w x hx =>
-    is_formula_exists_vector K (sort_fin2 K (is_nat_comp K w h.r)) (Φ := fun b t => FieldInequalityAt (G (σ b)) (a₀ (σ b)) (a (σ b)) (x b) t ∧ ∃ i, eval t (f (σ b) i) ≠ 0) fun _ _ w' _ ht =>
+  have hFormulaExists := is_formula_exists_vector K (sort_fin2 K h.N) (Φ := fun z x => ∃ t, IsRationalMapRelation (G z) (a₀ z) (a z) x t ∧ ∃ i, eval t (f z i) ≠ 0) fun _ σ w x hx =>
+    is_formula_exists_vector K (sort_fin2 K (is_nat_comp K w h.r)) (Φ := fun b t => IsRationalMapRelation (G (σ b)) (a₀ (σ b)) (a (σ b)) (x b) t ∧ ∃ i, eval t (f (σ b) i) ≠ 0) fun _ _ w' _ ht =>
       have m := computable_comp3 K w w'
       isFormula_and2 K (isFormula_height_conductor_bound K pf (h.comp_selfMap K m) (isPolynomial_pullback K m h0 :) (LadderCompactness.hPointwise6 K m ha :) (isVector_pullback K w' hx :) ht) (chart_relation_isFormula K pf (h.comp_selfMap K m) (isPolynomial_pullback K m hχ :) (LadderCompactness.hPointwise6 K m hf :) (isVector_pullback K w' hx :) ht).2
   have c := isFormula_supported_homogeneous_zero K hData22 h.r h.Z hχ h.k

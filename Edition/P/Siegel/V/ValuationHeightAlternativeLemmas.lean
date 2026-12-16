@@ -56,7 +56,7 @@ theorem logHeight_div_le_add {k : Type} [Field k] [NumberField k] (x y : k) :
 theorem exists_approx_closure (hC : SchemeClassFromZeroBound) (hH : boundedFieldExtensionStatement) (h1 : InertiaRelationAtAlgebraicPoint) (hIndexJ : CartanConjugacy) (hTenPowLe3 : ten_pow_eight_le_T) (lv : logT g M) : ∃ c : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (T : Finset (LayeredIndex g M))
     (φ : k →+* ℂ) (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-    (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
+    (∀ c, (u c : ℂ) = valueRatio M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
     0 ≤ H → (∀ c, Height.logHeight₁ (u c) ≤ H) → 𝒬.Nonempty → (∀ p ∈ 𝒬, hSizeBound8 k u T φ c₁ p) →
     Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ H / P + P ^ c := by
   obtain ⟨m, I, hI⟩ := stepIndex g M
@@ -70,8 +70,8 @@ theorem exists_approx_closure (hC : SchemeClassFromZeroBound) (hH : boundedField
     (fun h => hNotDvd (h.trans (Dvd.dvd.trans (by norm_num) lv.1))) fun h => hNotDvd (hTSpec.dvd_of_dvd_pow h)) hOneLeZ2
   obtain ⟨τ', -, -, -, hτ', s, s0, hs⟩ := (hTenPowLe3 g M M0 lv.2.2.1).1 σ₁ (by rw [← hM0Spec, map_pow, hPrimeDvd]) τ hBounds2.1
   have hs' : ∀ c, bound_of_combined_polynomial_families M τ' c = s * σ₁ (bound_of_combined_polynomial_families M τ c) := fun c => congrFun hs c
-  have hu' : ∀ c, φ (u c) = ratio_const_of_sq_eq M c₀ τ' c := fun c => by
-    rw [← hφ₁, hu, ratio_const_of_sq_eq, ratio_const_of_sq_eq, hs', hs', map_div₀, mul_div_mul_left _ _ s0]
+  have hu' : ∀ c, φ (u c) = valueRatio M c₀ τ' c := fun c => by
+    rw [← hφ₁, hu, valueRatio, valueRatio, hs', hs', map_div₀, mul_div_mul_left _ _ s0]
   obtain ⟨k', _, ι, ι', hk', hι, hι'⟩ := exists_compositum_two_embeddings k φ
   obtain ⟨y, yz, hYSpec8, hYBound, hYSpec2, hYProp6, hYzEq, hyBound4, -, hYApprox⟩ := hI k' (ι (u c₁) - ι' (u c₁)) (ι ⟨_, hBounds2.2.2.1⟩)
     (∏ c ∈ T, ι (u c))⁻¹ (∏ c ∈ T, ι' (u c))⁻¹ (fun c => ι (u c)) (fun c => ι' (u c))
@@ -157,7 +157,7 @@ theorem exists_approx_closure (hC : SchemeClassFromZeroBound) (hH : boundedField
 theorem height_sum_bound (hC : SchemeClassFromZeroBound) (hH : boundedFieldExtensionStatement) (h2 : RamifiedDigitRelation) (lv : logT g M) : ∃ c : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (a : LayeredIndex g M → ℕ)
     (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-    (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
+    (∀ c, (u c : ℂ) = valueRatio M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
     0 ≤ H → (∀ c, Height.logHeight₁ (u c) ≤ H) → (∃ T, IsCharacteristicCover T ∧ ∀ c ∈ T, u c ≠ 0) → (∀ c, a c ≤ P) → 𝒬.Nonempty →
     (∀ p ∈ 𝒬, hVolumeBound k u a c₁ p) → Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ H / P + P ^ c := by
   classical

@@ -114,7 +114,7 @@ theorem tangent_vector_lifting (local_tangent_of_computability : localAnalyticTa
   intro g r M k _ 𝒳 α γ _ _ _ D N κ ok hκ X' Y hN st v hvMem
   have hx : ∀ c j, permutationTags D.x (c, j) = hNormSmul c.1 D.e D.T j := ok.x
   obtain ⟨Δ, d1, d2, d3⟩ := ok.tan (permutationTags v ∘ fun p => (D.c₀, .inl p)) (by
-    have := mono_restrict (κ := fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (ratio_const_of_sq_eq M (D.c₀.1 none) (tau2 D.T)))
+    have := mono_restrict (κ := fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)))
       (local_tangent_of_computability _ _ k X' Y κ D.x st v hvMem) (hN.trans ((GrowthBounds.exponent_le_slotDegree 4 X').trans st.le)) (Option.forall.2
         ⟨(hκ ⟨.inr none, rfl⟩).imp fun j e => (congrArg Subtype.val e).trans ok.ζ,
           fun c => (hκ ⟨.inr (some (0, c)), rfl⟩).imp fun j e => (congrArg Subtype.val e).trans (ok.u c)⟩)

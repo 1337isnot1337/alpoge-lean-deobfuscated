@@ -49,7 +49,7 @@ private theorem poly_basis_transport (ht : t ≠ 0) (hφ : Φ φ = t • φ') {b
 
 private theorem traceGramDet_scale (ht : t ≠ 0) (hφ : Φ φ = t • φ') (b : Fin k → A') (T : ℂ) :
     traceGramDet φ (fun a => Φ.symm (b a)) (t * T) = traceGramDet φ' b T := by
-  have hbij : BijOn (fun x : A' →ₐ[ℂ] ℂ => x.comp Φ.toAlgHom) (periodPoints2 φ' T) (periodPoints2 φ (t * T)) := by
+  have hbij : BijOn (fun x : A' →ₐ[ℂ] ℂ => x.comp Φ.toAlgHom) (algHomFiber φ' T) (algHomFiber φ (t * T)) := by
     refine ⟨fun x hx => ?_, fun x _ x' _ h => AlgHom.ext fun y => ?_, fun x hx => ⟨x.comp Φ.symm.toAlgHom, ?_,
       AlgHom.ext fun y => by simp⟩⟩
     · change x (Φ φ) = t * T

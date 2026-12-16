@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittSubstitutionInterfaceStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -36,7 +36,7 @@ end Defs
 
 def UniversalColumnCoeffReduction : Prop := LinearSubstitutionCoeffFormula → ∀ (p : ℕ) [Fact p.Prime] (m Γ θ d : ℕ)
   (K S ι κ : Type) [Field K] [CharP K p] [CommRing S] [Algebra K S] [Fintype ι] [Fintype κ]
-  [DecidableEq κ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S) (𝔅 : Submodule K S)
+  [DecidableEq κ] (Q : UniformCoordPolynomial K (m + 1) ι) (x : CoordinateFamily p ι S) (𝔅 : Submodule K S)
   (I : WittMultiIndex fun _ : κ => m + 1) (k : κ), 2 * m ≤ Γ → Q ∈ weightAtMost p _ K 1 d → ActiveKeysBounded p m Γ θ x Q 𝔅 →
   index p m Γ I < (θ + 1) * p ^ m →
     ∃ G : CoordPolynomial (CoordPolynomial S fun _ : ι × κ => m + 1) fun _ : ι => m + 1,
@@ -54,7 +54,7 @@ def UniversalColumnCoeffReduction : Prop := LinearSubstitutionCoeffFormula → �
 
 def DirectionalSlotDegreeBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m B T : ℕ) (K R ι κ : Type) [Field K]
   [CharP K p] [CommRing R] [Algebra K R] [Fintype ι] [Fintype κ] [DecidableEq κ]
-  (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι R) (ν : Matrix ι κ (WittVector p R)) (a : ι → ℕ) (k : κ)
+  (Q : UniformCoordPolynomial K (m + 1) ι) (x : CoordinateFamily p ι R) (ν : Matrix ι κ (WittVector p R)) (a : ι → ℕ) (k : κ)
   (I : WittMultiIndex fun _ : κ => m + 1), (∀ l, 1 ≤ a l ∧ a l ≤ B) → Preliminaries6 p m B T Q →
   (T + 1) * p ^ m ≤ slotDegree p I k →
     ∀ c ∈ ((segmentPoint p m (CoordinateFamily.map C x) (translatedColumnMatrix p m a k ν) Q).coeff I).support,

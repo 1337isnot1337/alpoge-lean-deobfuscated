@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)
 open Fintype (card)
 variable (G : ℕ → ℕ)
@@ -59,7 +59,7 @@ open MvPolynomial
 def WittCoordinatePerturbationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)
   (I : Ideal (MvPolynomial γ ℤ)) (g : ℕ), ModelRelationsHold 𝓜 I → HasCoordinateWitnesses 𝓜 I → ImportedModelSize g 𝓜 → ∃ N ≤ G g,
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n t : ℕ)
-    (c : γ → WittVector p K), 0 < n → VanishesOnIdeal I c → ∃ ρ : CoordinateFamily p Φ (CoordPolynomial (JetCoeffIndex K n Φ) fun _ : Fin s => n),
+    (c : γ → WittVector p K), 0 < n → VanishesOnIdeal I c → ∃ ρ : CoordinateFamily p Φ (CoordPolynomial (UniformCoordPolynomial K n Φ) fun _ : Fin s => n),
       (∀ f, ∀ j < n, ((ρ f).coeff j).coeff 0 = 0 ∧ ∀ J, ((ρ f).coeff j).coeff J ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J)) ∧
       ∀ (A : Type) [CommRing A] [Algebra K A] (T ε : CoordinateFamily p (Fin s) A) (Θ : WittVector p A) (v : CoordinateFamily p Φ A),
         IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
@@ -76,16 +76,16 @@ def CoordDualDerivativeBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintyp
       ∃ R', R' ∈ weightAtMost p _ _ 1 (k + D' : ℕ) ∧ κ.CoordDual 𝓜 l (E + D') p n c (D p _ J Q) R'
 
 def FrobeniusLiftDerivativeSpanBound : Prop := ∀ s n k : ℕ, 0 < n → ∃ e ≤ G (s + n + k), ∀ (p : ℕ) [Fact p.Prime], e < p →
-  ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (Q : JetCoeffIndex K n (Fin s)), Q ≠ 0 → Q ∈ weightAtMost p _ K 1 k →
-    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → JetCoeffIndex K n (Fin s)) (h : MvPolynomial (Fin s) K),
+  ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (Q : UniformCoordPolynomial K n (Fin s)), Q ≠ 0 → Q ∈ weightAtMost p _ K 1 k →
+    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → UniformCoordPolynomial K n (Fin s)) (h : MvPolynomial (Fin s) K),
       h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
       ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 e
 
 def ScaledCoordDualBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)
   (I : Ideal (MvPolynomial γ ℤ)) (g : ℕ), ModelRelationsHold 𝓜 I → HasCoordinateWitnesses 𝓜 I → ImportedModelSize g 𝓜 →
   ∀ n : ℕ, 0 < n → ∃ D' ≤ G (g + n), ∀ k a : ℕ, ∃ e ≤ G (g + n + k + a), ∀ (p : ℕ) [Fact p.Prime], e < p →
-    ∀ c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p), VanishesOnIdeal I c → ∀ Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (Fin s), Q₀ ≠ 0 →
-    Q₀ ∈ weightAtMost p _ _ 1 k → ∃ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (Fin s))
+    ∀ c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p), VanishesOnIdeal I c → ∀ Q₀ : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (Fin s), Q₀ ≠ 0 →
+    Q₀ ∈ weightAtMost p _ _ 1 k → ∃ (m : ℕ) (Q A : Fin m → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (Fin s))
       (h : MvPolynomial (Fin s) (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i ∧
       ∀ i, A i ∈ weightAtMost p _ _ 1 e ∧ ∀ (κ : FrameExponentData Φ B s) (l E : ℕ) R₀, R₀ ∈ weightAtMost p _ _ 1 k → κ.CoordDual 𝓜 l E p n c Q₀ R₀ →
         ∃ R, R ∈ weightAtMost p _ _ 1 e ∧ FrameExponentData.CoordDual 𝓜 { κ with N := a * κ.N } (a * l) (a * E + D') p n c (Q i) R

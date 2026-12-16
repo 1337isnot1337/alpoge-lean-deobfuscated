@@ -33,7 +33,7 @@ theorem large_level (h : logT k g M) : ContainsSpecialLinear2 M := ((hundred_le_
 theorem le_bound (h : logT k g M) : g ≤ M := (le_E_of_le k (Nat.le_add_right _ _)).trans h.le
 
 theorem step_of_le (h : logT (k + 1) g M) (l : Le 98 (g + 65536) g') : logT k g' M :=
-  h.of_le2 (E_comp k 1 _ ▸ E_mono k (cross_layer_cons_zero (hundred_le_lam g) (Le.add l Le.discriminant_estimates_le_bound)))
+  h.of_le2 (E_comp k 1 _ ▸ E_mono k (le_E_one_of_Le (hundred_le_lam g) (Le.add l Le.discriminant_estimates_le_bound)))
 
 theorem approximable_level_step_sub_inv (h : logT (k + 1) g M) : logT k (g + g) M :=
   h.step_of_le (Le.add (Le.pairSub (Nat.le_add_right _ _)) (Le.pairSub (Nat.le_add_right _ _)))

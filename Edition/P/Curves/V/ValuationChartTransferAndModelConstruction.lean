@@ -40,7 +40,7 @@ theorem transfer {M : ImportedModel} {W W' : ValuationSubring M.K} {c c' : Subal
     · exact absurd (key.1 h2) (by rw [h1]; exact lt_irrefl 1)
     · exact h2
 
-theorem dominates_of_agreeing_chart {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+theorem dominates_of_agreeing_chart {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     (hA : IsComponentGerm Γ Q A) {W W' : ValuationSubring M.K} (hExtension14 : InvClosedOnUnits W' (A : Set M.K))
     {c : Subalgebra M.O M.K × M.K} (hc : c ∈ M.toImportedCharts) (hW : (c.1 : Set M.K) ⊆ W)
     (hW' : (c.1 : Set M.K) ⊆ W') (hValLtIff : ∀ b ∈ c.1, W.valuation b < 1 ↔ W'.valuation b < 1) :
@@ -123,7 +123,7 @@ def target_matches {R K : Type} [CommRing R] [Field K] [Algebra R K] (B : Subalg
 
 theorem exists_relative_bounds_over_minimal_prime (M : ImportedModel) (c : Subalgebra M.O M.K × M.K) (hc : c ∈ M.toImportedCharts)
     (p : Ideal c.1) (hp : p ∈ (Ideal.map (algebraMap M.O c.1) (maximalIdeal M.O)).minimalPrimes) :
-    ∃ Γ' : RelativeHeightBounds M, (∀ y ∈ c.1, y ∈ Γ'.V) ∧ ∀ y : c.1, Γ'.V.valuation y.1 < 1 → y ∈ p := by
+    ∃ Γ' : ComponentValuation M, (∀ y ∈ c.1, y ∈ Γ'.V) ∧ ∀ y : c.1, Γ'.V.valuation y.1 < 1 → y ∈ p := by
   obtain ⟨_, hz, het⟩ := M.atlas.chart2 c hc
   have : p.IsPrime := hp.1.1
   have : (p.comap (target_matches c.1)).IsPrime := Ideal.comap_isPrime _ _
@@ -166,7 +166,7 @@ theorem exists_relative_bounds_over_minimal_prime (M : ImportedModel) (c : Subal
     ext n
     rw [coeff_map, coeff_zero, residue_eq_zero_iff]
     exact h3 n
-  let Γ' : RelativeHeightBounds M :=
+  let Γ' : ComponentValuation M :=
     { V := V'
       L := ResidueField V'
       ρ := residue V'

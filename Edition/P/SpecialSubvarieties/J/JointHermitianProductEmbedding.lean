@@ -98,7 +98,7 @@ theorem sizeAtMost_imageSet (algebraic_height_properties : PureShimuraBounds2.K.
       exact heightAtMost_mono (heightAtMost_sum _ fun k => heightAtMost_mul (heightAtMost_of_flagWeights algebraic_height_properties (s.2.2.2.1 k i)) (z.2.2.1 k u v))
         (Nat.pow_le_pow_right (by nlinarith) (by simpa using s.2.2.1.1.2.1.1)), h0, h0, h0, heightAtMost_mono (z.2.2.2 k u v) l]
   have A : ∀ {j}, Le j R R := Le.pairSub le_rfl
-  have N := GrowthBounds.up (k := 2) (GrowthBounds.cross_layer_cons_zero b (Le.mul (Le.factorial3 (Le.pow (Le.add (Le.mul A A) (Le.mul A A)) A))
+  have N := GrowthBounds.up (k := 2) (GrowthBounds.le_E_one_of_Le b (Le.mul (Le.factorial3 (Le.pow (Le.add (Le.mul A A) (Le.mul A A)) A))
     (Le.pow (Le.add (Le.mul A A) (Le.mul A A)) A)))
   generalize (R * R + R * R) ^ R = b at h N
   refine ⟨1, fun _ => one_mulVec _, Submodule.span_le.2 ?_⟩

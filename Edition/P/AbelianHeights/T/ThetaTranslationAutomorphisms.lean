@@ -167,7 +167,7 @@ section Field
 variable [Algebra AlgebraicNumbers3 ℂ] {τ : Matrix (Fin g) (Fin g) ℂ} {E : Type} [Field E] [Algebra AlgebraicNumbers3 E]
   {x : ThetaCharacteristic g M → E}
 
-def ratio_const_of_sq_eq (hM : 0 < M) (x : ThetaCharacteristic g M → E) (a : LevelSquaredLabel g M) : E :=
+def evalSquaredLabel (hM : 0 < M) (x : ThetaCharacteristic g M → E) (a : LevelSquaredLabel g M) : E :=
   x (labelOfInt hM (integerLabelLift2 a))
 
 theorem theta_series_eq_base_mul_eval (hM : 0 < M) (hx : x (zeroCharacteristic hM) = 1) {z : Fin g → ℂ}
@@ -333,7 +333,7 @@ theorem exists_theta_level_structure (hM : 0 < M) (hτ : sourceSiegel τ) (hx : 
   have hNonzero := thetaValue_ne_zero3 t hM hx hθ hDense2 hcont hsupp ht h₀
   have hfix := translationAut_fix_iff_integral t hM hτ hx hθ ht hper hshift h₀ hNonzero
   have hDvdSq : (M : ℤ) ∣ ((M ^ 2 : ℕ) : ℤ) := ⟨M, by push_cast; ring⟩
-  have hr : ∀ n : Fin g ⊕ Fin g → ℤ, ratio_const_of_sq_eq hM x (fun j => (n j : ZMod (M ^ 2))) = x (labelOfInt hM n) :=
+  have hr : ∀ n : Fin g ⊕ Fin g → ℤ, evalSquaredLabel hM x (fun j => (n j : ZMod (M ^ 2))) = x (labelOfInt hM n) :=
     fun n => congrArg x (labelOfInt_eq_of_dvd_sub hM fun j => hDvdSq.trans (sq_dvd_quotientRep_sub hM n j))
   have hIntegral : ∀ v : Fin g ⊕ Fin g → ℤ, (∀ e : Fin g ⊕ Fin g → ℤ,
       ∃ k : ℤ, symplecticPairing4 (fun j => (v j : ℚ) / M) (fun j => (e j : ℚ)) = k) → ∀ j, (M : ℤ) ∣ v j := by
@@ -343,7 +343,7 @@ theorem exists_theta_level_structure (hM : 0 < M) (hτ : sourceSiegel τ) (hx : 
     exact ⟨k, by rw [mul_comm]; exact_mod_cast hk⟩
   have hrep : ∀ a ∈ periodLattice3 g M, ∀ j, (M : ℤ) ∣ integerLabelLift2 a j := fun a ha =>
     (mem_mTorsion_iff_dvd hM _).1 (by rw [cast_integer_label_lift hM a]; exact ha)
-  refine ⟨⟨translationAut t, periodLattice3 g M, ratio_const_of_sq_eq hM x, translationAut_add t hM ht hper huniq h₀, ?_, fun m => hNonzero _, ?_, ?_, ?_,
+  refine ⟨⟨translationAut t, periodLattice3 g M, evalSquaredLabel hM x, translationAut_add t hM ht hper huniq h₀, ?_, fun m => hNonzero _, ?_, ?_, ?_,
     ?_⟩, ⟨fun n z ev h => translationAut_value t hM ht hper n h, ?_, ?_⟩⟩
   ·
     intro a ha
@@ -429,7 +429,7 @@ theorem exists_theta_level_structure (hM : 0 < M) (hτ : sourceSiegel τ) (hx : 
       field_simp
   ·
     intro l n
-    show translationAut t _ (ratio_const_of_sq_eq hM x _) = ratio_const_of_sq_eq hM x _ ↔ _
+    show translationAut t _ (evalSquaredLabel hM x _) = evalSquaredLabel hM x _ ↔ _
     rw [hr n, hfix n l, symp_antisymm]
     constructor
     · rintro ⟨k, hk⟩

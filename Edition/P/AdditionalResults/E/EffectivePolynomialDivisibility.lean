@@ -10,11 +10,11 @@ noncomputable section
 namespace GrowthBounds.HasBoundedEqualityExpansion
 open MvPolynomial Finset
 
-def hxPolar (s : ℕ) : ℕ := (s + 3) ^ 4
+def addThreePowFour (s : ℕ) : ℕ := (s + 3) ^ 4
 
-theorem le_iterate_ninety_nine (s : ℕ) : s ≤ hxPolar s := le_trans (by omega) (Nat.le_self_pow (by norm_num) (s + 3))
+theorem le_iterate_ninety_nine (s : ℕ) : s ≤ addThreePowFour s := le_trans (by omega) (Nat.le_self_pow (by norm_num) (s + 3))
 
-theorem le_iterate_ninety_nine_iterate (k s : ℕ) : s ≤ hxPolar^[k] s := by
+theorem le_iterate_ninety_nine_iterate (k s : ℕ) : s ≤ addThreePowFour^[k] s := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply']; exact ih.trans (le_iterate_ninety_nine _)
@@ -181,25 +181,25 @@ end Res
 
 theorem resultant_size_bound {r s e L : ℕ} (he : e ≤ s) {f g : Polynomial (MvPolynomial (Fin r) ℤ)}
     (hL : L ≤ 2 ^ (s + 3) ^ 2) (hf : ∀ k, SizeAtMost2 s L (f.coeff k)) (hg : ∀ k, SizeAtMost2 s L (g.coeff k)) :
-    SizeAtMost2 (hxPolar s) (2 ^ hxPolar s) (f.resultant g e s) := by
+    SizeAtMost2 (addThreePowFour s) (2 ^ addThreePowFour s) (f.resultant g e s) := by
   have := SizeAtMost2.det (A := f.sylvester g e s) (d := s) (L := L) fun i j => by
     induction j using Fin.addCases <;> simp only [Polynomial.sylvester, Matrix.of_apply, Fin.addCases_left,
       Fin.addCases_right] <;> split_ifs
     exacts [hg _, SizeAtMost2.zero13 _ _, hf _, SizeAtMost2.zero13 _ _]
   rw [Fintype.card_fin] at this
-  refine this.mono (by unfold hxPolar; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4)]) ?_
+  refine this.mono (by unfold addThreePowFour; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4)]) ?_
   calc (e + s).factorial * L ^ (e + s) ≤ (2 ^ (e + s)) ^ (e + s) * (2 ^ (s + 3) ^ 2) ^ (e + s) :=
         Nat.mul_le_mul ((Nat.factorial_le_pow _).trans (Nat.pow_le_pow_left Nat.lt_two_pow_self.le _))
           (Nat.pow_le_pow_left hL _)
-    _ ≤ 2 ^ hxPolar s := by
+    _ ≤ 2 ^ addThreePowFour s := by
         rw [← mul_pow, ← pow_add, ← pow_mul]
         refine Nat.pow_le_pow_right (by norm_num) ?_
         calc (e + s + (s + 3) ^ 2) * (e + s) ≤ (s + s + (s + 3) ^ 2) * (s + s) := by gcongr
-          _ ≤ hxPolar s := by unfold hxPolar; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4), Nat.zero_le (s ^ 2)]
+          _ ≤ addThreePowFour s := by unfold addThreePowFour; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4), Nat.zero_le (s ^ 2)]
 
 theorem exists_bounded_pow_mul_mem_of_no_common_zero {K : Type} [Field K] [CharZero K] (A : Subring K) (r : ℕ) : ∀ (s : ℕ) (𝓔 : Set (MvPolynomial (Fin r) ℤ)),
     1 ≤ s → (∀ E ∈ 𝓔, SizeAtMost2 s (2 ^ s) E) → (∀ z : Fin r → ℂ, ∃ E ∈ 𝓔, aeval z E ≠ 0) →
-    ∃ (a : ℤ) (D : ℕ), a ≠ 0 ∧ a.natAbs ≤ 2 ^ hxPolar^[2 * r] s ∧ D ≤ hxPolar^[2 * r] s ∧
+    ∃ (a : ℤ) (D : ℕ), a ≠ 0 ∧ a.natAbs ≤ 2 ^ addThreePowFour^[2 * r] s ∧ D ≤ addThreePowFour^[2 * r] s ∧
       ∀ (π : K) (x : Fin r → K) (𝔞 : Submodule A K), π ∈ A → (∀ i, π * x i ∈ A) → (∀ E ∈ 𝓔, aeval x E ∈ 𝔞) →
         π ^ D * a ∈ 𝔞 := by
   induction r with
@@ -226,7 +226,7 @@ theorem exists_bounded_pow_mul_mem_of_no_common_zero {K : Type} [Field K] [CharZ
         _ ≤ _ := by
           rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add]
           exact Nat.pow_le_pow_right (by norm_num) (by nlinarith)
-    obtain ⟨a, D, a0, ha, hD, H⟩ := ih (hxPolar s)
+    obtain ⟨a, D, a0, ha, hD, H⟩ := ih (addThreePowFour s)
       {R | ∃ G ∈ Submodule.span ℤ 𝓔, SizeAtMost2 s (s ^ 2 * 2 ^ s) G ∧ R = (linearSubstFinSucc c E).resultant (linearSubstFinSucc c G) e s}
       (hs.trans (le_iterate_ninety_nine s))
       (by rintro _ ⟨G, -, hG, rfl⟩; exact resultant_size_bound he hL (shift_coeff_size_bound c hc' hEBound) (shift_coeff_size_bound c hc' hG))
@@ -258,11 +258,11 @@ theorem exists_bounded_pow_mul_mem_of_no_common_zero {K : Type} [Field K] [CharZ
         rw [← hResultantMap, hk, Polynomial.resultant_add_right_deg _ _ _ _ _ le_rfl]
         exact mul_ne_zero (pow_ne_zero _ f1) (f2 ▸ this))
     set N := (s + 1) * (e + s) with hN
-    have hIterateSuccEq : hxPolar^[2 * (r + 1)] s = hxPolar (hxPolar^[2 * r] (hxPolar s)) := by
+    have hIterateSuccEq : addThreePowFour^[2 * (r + 1)] s = addThreePowFour (addThreePowFour^[2 * r] (addThreePowFour s)) := by
       rw [show 2 * (r + 1) = (2 * r + 1) + 1 by ring, Function.iterate_succ_apply', Function.iterate_succ_apply]
-    set k := hxPolar^[2 * r] (hxPolar s)
-    have hk : hxPolar s ≤ k := le_iterate_ninety_nine_iterate _ _
-    have hNLeK : N ≤ k := le_trans (by unfold hxPolar; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4)]) hk
+    set k := addThreePowFour^[2 * r] (addThreePowFour s)
+    have hk : addThreePowFour s ≤ k := le_iterate_ninety_nine_iterate _ _
+    have hNLeK : N ≤ k := le_trans (by unfold addThreePowFour; nlinarith [Nat.zero_le (s ^ 3), Nat.zero_le (s ^ 4)]) hk
     have hsk : s ≤ k := (le_iterate_ninety_nine s).trans hk
     have c0 : c 0 ≠ 0 := by have := hc 0; omega
     refine ⟨c 0 ^ (N + D) * a, N + D, mul_ne_zero (pow_ne_zero _ c0) a0, ?_, ?_, fun π x 𝔞 hπ hx hGeneratorsMem => ?_⟩
@@ -272,8 +272,8 @@ theorem exists_bounded_pow_mul_mem_of_no_common_zero {K : Type} [Field K] [CharZ
           rw [← pow_mul, ← pow_add]
           refine Nat.pow_le_pow_right (by norm_num) ?_
           calc s * (N + D) + k ≤ k * (k + k) + k := by gcongr
-            _ ≤ hxPolar k := by unfold hxPolar; nlinarith [Nat.zero_le (k ^ 3), Nat.zero_le (k ^ 4)]
-    · rw [hIterateSuccEq]; unfold hxPolar; nlinarith [Nat.zero_le (k ^ 3), Nat.zero_le (k ^ 4), Nat.zero_le (k ^ 2)]
+            _ ≤ addThreePowFour k := by unfold addThreePowFour; nlinarith [Nat.zero_le (k ^ 3), Nat.zero_le (k ^ 4)]
+    · rw [hIterateSuccEq]; unfold addThreePowFour; nlinarith [Nat.zero_le (k ^ 3), Nat.zero_le (k ^ 4), Nat.zero_le (k ^ 2)]
     · have hCastCZeroNeZero : (c 0 : K) ≠ 0 := by exact_mod_cast c0
       set t := x 0 / c 0 with ht
       set x' : Fin r → K := fun i => x    i.succ - c i.succ * t with hx'
@@ -306,7 +306,7 @@ theorem exists_bounded_pow_mul_mem_of_no_common_zero {K : Type} [Field K] [CharZ
       convert this using 1
       push_cast; ring
 
-def iteratedDegreeBound (r s : ℕ) : ℕ := hxPolar^[2 * (r + 1)] (s + 1) + 1
+def iteratedDegreeBound (r s : ℕ) : ℕ := addThreePowFour^[2 * (r + 1)] (s + 1) + 1
 
 theorem effective_vanishing_divisibility {σ : Type} [Fintype σ] (s : ℕ) (𝓔 : Set (MvPolynomial σ ℤ)) (f : MvPolynomial σ ℤ)
     (h : ∀ E ∈ 𝓔, SizeAtMost2 s (2 ^ s) E) (hf : SizeAtMost2 s (2 ^ s) f)

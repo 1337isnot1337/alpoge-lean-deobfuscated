@@ -35,11 +35,11 @@ end
 theorem heightConductorBound_product {F L B σ Λ P Q T : Type} [Field F] [Field L] [Field B] [Algebra F L] [Algebra F B] [Fintype σ] [DecidableEq σ] [Fintype Λ] [Fintype Q] [Fintype T]
     {D : σ → Derivation F L L} {O : ValuationSubring L} (o : Over F O) {m c C : ℕ} (α : Λ ⊕ Fin (c * C + c) → B →ₐ[F] L) (ρ : P → B) (x : Q → L) (w₀ : T → B)
     (w : Λ ⊕ Fin (c * C + c) → T → L) (hWEq17 : ∀ l a, w l a = α l (w₀ a)) {f : B} (hf : f ∈ Submodule.span F (range ρ) ^ C) (hw : ∀ a, f * w₀ a ∈ Submodule.span F (range ρ) ^ C)
-    {G : L} {h : O.ValueGroup} (g1 : FieldInequalityAt D O m G (h ^ c)) (g2 : ∀ q, FieldInequalityAt D O m (G * x q) (h ^ c)) (hProdBound12 : ∀ π : _ → P, FieldInequalityAt D O m (G * ∏ l, α l (ρ (π l))) (h ^ c))
-    (hb : ∀ l, h ≤ ht (w l) O) : FieldInequalityAt D O (C * m + m) (G ^ C * (∏ l, α l f) * G) (ht x O * ∏ l, ht (w (.inl l)) O)⁻¹ := by
+    {G : L} {h : O.ValueGroup} (g1 : HasLogJacobianValuationBound D O m G (h ^ c)) (g2 : ∀ q, HasLogJacobianValuationBound D O m (G * x q) (h ^ c)) (hProdBound12 : ∀ π : _ → P, HasLogJacobianValuationBound D O m (G * ∏ l, α l (ρ (π l))) (h ^ c))
+    (hb : ∀ l, h ≤ ht (w l) O) : HasLogJacobianValuationBound D O (C * m + m) (G ^ C * (∏ l, α l f) * G) (ht x O * ∏ l, ht (w (.inl l)) O)⁻¹ := by
   obtain ⟨u, hu, u0, hu2⟩ := exists_mem_valuation_eq_height x O
   choose v hWitness v0 ev using fun l => exists_mem_valuation_eq_height (w l) O
-  have h1 : FieldInequalityAt D O m (G * u) (h ^ c) := by
+  have h1 : HasLogJacobianValuationBound D O m (G * u) (h ^ c) := by
     rcases hu with e | ⟨π, e⟩
     · rw [e, mul_one]; exact g1
     · rw [← e]; exact g2 π
@@ -48,7 +48,7 @@ theorem heightConductorBound_product {F L B σ Λ P Q T : Type} [Field F] [Field
     · exact ⟨f, hf, by rw [e, mul_one]⟩
     · exact ⟨_, hw a, by rw [map_mul, ← e, hWEq17]⟩
   choose f' hf' hFactorEq17 using h2
-  have h3 : FieldInequalityAt D O (C * m) (G ^ C * ∏ l, α l (f' l)) ((h ^ c) ^ C) := pow_le_boundedSubmodule (o := o) le_rfl C (pow_mul_prod_mem_pow α ρ G (boundedSubmodule2 D m (h ^ c) F o) hProdBound12 C f' hf')
+  have h3 : HasLogJacobianValuationBound D O (C * m) (G ^ C * ∏ l, α l (f' l)) ((h ^ c) ^ C) := pow_le_boundedSubmodule (o := o) le_rfl C (pow_mul_prod_mem_pow α ρ G (boundedSubmodule2 D m (h ^ c) F o) hProdBound12 C f' hf')
   have h4 := (h3.mul h1).smul (g' := (u * ∏ l, v l)⁻¹) (γ' := (ht x O * ∏ l, ht (w (.inl l)) O)⁻¹) (by
     rw [map_inv₀, map_mul, map_prod, hu2, Finset.prod_congr rfl fun l _ => ev l, Fintype.prod_sum_type, ← pow_mul, ← pow_add]
     refine inv_mul_le_inv_of_le ?_ (Finset.prod_ne_zero_iff.2 fun l _ => (height_pos _ _).ne')
@@ -128,10 +128,10 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
   have hPrimitive : ∀ l, ∃ (θ : L) (χ : Polynomial (Φ F ψ ι)), adjoin (Φ F ψ ι) {θ} = ⊤ ∧ ∀ O, Over F O → (∀ a : T, algebraMap _ L (β l a) ∈ O) → IsEtaleGenerator O θ χ :=
     fun l => ⟨_, _, top l, fun O _ h => ⟨hPolyNe5 l, hRootEval9 l, (hValIff3 l O).2 h⟩⟩
   refine ⟨hD F (Φ F ψ ι) L σ T _ z D x _ (fun l a => β (.inl l) a) _ hInput50 (isAlgebraic_adjoin_of_eq_top hAdjoin) hTop pos hProdNe (fun l => hPrimitive (.inl l)) fun O o => ?_, hTop⟩
-  have h0 : ∀ π : Equiv.Perm _, FieldInequalityAt D O m (g • commutator3 ψ ι * (commutator3 ψ (ι ∘ π) / commutator3 ψ ι)) (ht (algebraMap Ω L ∘ b) O ^ c) := fun π => by
+  have h0 : ∀ π : Equiv.Perm _, HasLogJacobianValuationBound D O m (g • commutator3 ψ ι * (commutator3 ψ (ι ∘ π) / commutator3 ψ ι)) (ht (algebraMap Ω L ∘ b) O ^ c) := fun π => by
     rw [smul_mul_assoc, mul_div_cancel₀ _ hFix]
     exact hg π O o
-  have h1 : FieldInequalityAt D O m (g • commutator3 ψ ι) (ht (algebraMap Ω L ∘ b) O ^ c) := by
+  have h1 : HasLogJacobianValuationBound D O m (g • commutator3 ψ ι) (ht (algebraMap Ω L ∘ b) O ^ c) := by
     have := hg 1 O o
     rwa [Equiv.Perm.coe_one, Function.comp_id] at this
   exact heightConductorBound_product o.2 α _ (algebraMap _ L ∘ x) _ (fun l => algebraMap _ L ∘ fun a : T => β l a) (fun l a => hβ l a) hf hw h1

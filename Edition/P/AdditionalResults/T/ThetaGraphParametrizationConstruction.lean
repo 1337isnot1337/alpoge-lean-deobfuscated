@@ -171,7 +171,7 @@ theorem bounds_of_slot_degree_le (h : slotDegree 3 (g + 8) ≤ b) : g + 14 ≤ b
   have h3 : ContainsSpecialLinear2 b := le_trans (Nat.pow_le_pow_right two_pos (show 16 ≤ (g + 4) ^ 2 by nlinarith)) h2
   have h4 : (g + 4) ^ 2 < levelBoundConstant g := Nat.lt_two_pow_self
   have a : Le 0 b b := Le.pairSub le_rfl
-  exact ⟨by nlinarith, h2, cross_layer_cons_zero h3 (Le.mul Le.discriminant_estimates_le_bound (a.mul a)).mono, cross_layer_cons_zero h3 (a.pow Le.discriminant_estimates_le_bound).mono⟩
+  exact ⟨by nlinarith, h2, le_E_one_of_Le h3 (Le.mul Le.discriminant_estimates_le_bound (a.mul a)).mono, le_E_one_of_Le h3 (a.pow Le.discriminant_estimates_le_bound).mono⟩
 
 end GraphParametrization
 open GraphParametrization

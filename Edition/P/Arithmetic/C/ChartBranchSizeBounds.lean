@@ -25,8 +25,8 @@ namespace ChartBranchData.PolynomialSizeBound
 variable {t : ChartBranchData s R} (ht : t.PolynomialSizeBound ν (G^[i] b))
 include ht
 
-theorem size_branch_ratio_le_iterate (q : IndexQuadruple (Fin s.β.r)) : ν.size (t.ratio_const_of_sq_eq q) ≤ G^[i + 2] b := by
-  unfold ChartBranchData.ratio_const_of_sq_eq ChartBranchData.value2 BranchSetup.branchValue
+theorem size_branch_ratio_le_iterate (q : IndexQuadruple (Fin s.β.r)) : ν.size (t.branchDiffRatio q) ≤ G^[i + 2] b := by
+  unfold ChartBranchData.branchDiffRatio ChartBranchData.value2 BranchSetup.branchValue
   exact ν.val_prod_le_add hG (ν.scheme_sub_le_sum_pair hG (ht.branch _) (ht.branch _)) (hG.up (ht.branch _) (by omega))
 
 theorem size_line_offset_le_iterate (η : s.LineIndex) : ν.size (t.lineOffset η) ≤ G^[i] b := by

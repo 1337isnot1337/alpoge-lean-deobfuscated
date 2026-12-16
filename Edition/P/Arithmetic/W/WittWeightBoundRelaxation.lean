@@ -8,7 +8,7 @@ import P.Arithmetic.S.StageChainsAndWittSegmentTransfer
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial squareThickening)
 
 namespace WeightBoundRelaxation
 
@@ -21,7 +21,7 @@ private theorem weightAtMost_mono2 {p : ℕ} {ι : Type} {dep : ι → ℕ} {K :
   restrictSupport_mono K fun _ ha => le_trans ha h
 
 private theorem weightBound_mono (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) {ι κ : Type}
-    {t t' : ℝ} {k k' : ℕ} (ht : t' ≤ t) (hk : k ≤ k') (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) :
+    {t t' : ℝ} {k k' : ℕ} (ht : t' ≤ t) (hk : k ≤ k') (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) :
     squareThickening p K n t k r ≤ squareThickening p K n t' k' r :=
   Submodule.map_mono (inf_le_inf (weightAtLeast_antitone ht) (weightAtMost_mono2 (by exact_mod_cast hk)))
 

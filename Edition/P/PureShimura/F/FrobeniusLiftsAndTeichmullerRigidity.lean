@@ -164,7 +164,7 @@ theorem exists_point5 {r : R} (d : ¬ (p : R) ∣ r) : ∃ x : R →+* V, IsUnit
   choose a a1 a2 using fun i => exists_algebraic_lift_of_root Fintype.one_lt_card (e (y (t i)))
   obtain ⟨x, ⟨x1, hx2⟩, -⟩ := etale_unique_lift_to_valuationSubring h V (ev a) (l.comp y) (mvPolynomial_ringHom_ext (by simp [a2]))
   replace hx2 : ∀ a, residue V (x a) = l (y a) := DFunLike.congr_fun hx2
-  obtain ⟨w, -, hwSpec⟩ := periodPoints2 h (ev fun i => (⟨a i, mem_algebraicClosure_iff.2 (a1 i)⟩ : AlgNumbers)) (RingHom.ker_isPrime (V.subtype.comp x)) (by
+  obtain ⟨w, -, hwSpec⟩ := exists_lift_with_ker_of_etale h (ev fun i => (⟨a i, mem_algebraicClosure_iff.2 (a1 i)⟩ : AlgNumbers)) (RingHom.ker_isPrime (V.subtype.comp x)) (by
     rw [RingHom.comap_ker, RingHom.comp_assoc, x1, ← RingHom.ker_comp_of_injective _ (algebraMap AlgNumbers ℂ).injective, comp_eval_eq_eval_comp, comp_eval_eq_eval_comp]; rfl)
   refine ⟨x, (residue_ne_zero_iff_isUnit _).1 (hx2 r ▸ (map_ne_zero l).2 hLiftEq23), fun s => ?_, _, Fintype.one_lt_card, fun s => hx2 s ▸ e _⟩
   obtain ⟨f, f1, f2⟩ := (IsFractionRing.isAlgebraic_iff ℤ ℚ AlgNumbers).2 (Algebra.IsAlgebraic.isAlgebraic (w s))

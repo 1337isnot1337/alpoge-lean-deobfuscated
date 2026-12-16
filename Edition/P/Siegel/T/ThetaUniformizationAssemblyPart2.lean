@@ -70,7 +70,7 @@ theorem uniformization_from_theta_proof : conjugationReduction := by
         simp only [thetaCoordinates3, Option.elim, hc0, hχ', hcard]
         rw [mul_pow, mul_div_mul_left _ _ (pow_ne_zero _ hs)]
       | some c =>
-        simp only [thetaCoordinates3, Option.elim, ratio_const_of_sq_eq, hn, Pi.smul_apply, smul_eq_mul]
+        simp only [thetaCoordinates3, Option.elim, valueRatio, hn, Pi.smul_apply, smul_eq_mul]
         rw [mul_div_mul_left _ _ hs]
   · intro v hWitness
     obtain ⟨hAnalytic31, h0, hχ⟩ := hWitness
@@ -127,7 +127,7 @@ theorem uniformization_from_theta_proof : conjugationReduction := by
       have hθ : ‖bound_of_combined_polynomial_families M (sym v)‖ ≤ R * ‖bound_of_combined_polynomial_families M (sym v) c₀‖ := by
         refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun c => ?_
         have := hb (some c)
-        simp only [thetaCoordinates3, Option.elim, ratio_const_of_sq_eq, norm_div] at this
+        simp only [thetaCoordinates3, Option.elim, valueRatio, norm_div] at this
         rwa [div_le_iff₀ (norm_pos_iff.2 h0)] at this
       have hNormPowLe : ‖bound_of_combined_polynomial_families M (sym v) c₀‖ ^ 4 ^ g ≤ R * ‖ratIndicator M T (sym v)‖ := by
         have := hb none

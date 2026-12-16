@@ -23,7 +23,7 @@ theorem isGapSet_mono {E L : Type} [Field E] [NumberField E] [Field L] [Algebra 
     (hH : H ≤ H') : IsGapSet τ M' H' z :=
   ⟨h.1, h.2.1, h.2.2.1.trans hM, h.2.2.2.1, h.2.2.2.2.trans hH⟩
 
-theorem proj_image_eq_base_point {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.RelativeHeightBounds E)
+theorem proj_image_eq_base_point {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.ComponentValuation E)
     (w : φ.C.X) : Φ.π (φ.i w) = pointImage φ.t := by
   rw [← Scheme.Hom.comp_apply, φ.isPullback.w, Scheme.Hom.comp_apply]
   congr 1

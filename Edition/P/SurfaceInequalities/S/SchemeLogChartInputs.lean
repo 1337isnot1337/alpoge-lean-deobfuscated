@@ -120,7 +120,7 @@ def ExistsValuationAtMinimalPrime : Prop := ∀ (K : Type) [Field K] (B : Subrin
 def Closed2 : Prop := forAllLocalDerivations fun {_ K} _ _ _ _ O d => ∀ B θ, IsLogChart O d B θ → ∃ T : Finset (ValuationSubring K),
   ∀ W ∉ T, IsCompatible6 O W → (B : Set K) ⊆ W → ∀ b ∈ B, ∃ p : Polynomial O, p.Monic ∧ Polynomial.aeval b p ∈ W.nonunits
 
-def RelativeHeightBounds : Prop := ∀ (F : Type) [Field F] (C : SmoothCurveData F) (O : ValuationSubring F) [IsDiscreteValuationRing O]
+def GenericFiberIdentification : Prop := ∀ (F : Type) [Field F] (C : SmoothCurveData F) (O : ValuationSubring F) [IsDiscreteValuationRing O]
   (𝒳 : Scheme.{0}) [IsIntegral 𝒳] (t : 𝒳 ⟶ Spec (.of O)) (i : C.X ⟶ 𝒳),
   CategoryTheory.IsPullback i C.hom t (spec O.subtype) → ∃ e : 𝒳.functionField ≃+* C.field,
     (∀ a : O, e (constants2 t a) = algebraMap F C.field a) ∧ (∀ x f, e f ∈ localRing2 x ↔ f ∈ localRing2 (i x)) ∧
@@ -225,9 +225,9 @@ def ScaledPeriodsOfCompletionBounds : Prop := NumberFieldValuationRingProperties
 def AdaptedBasisStatement : Prop := ExistsInvertibleMatrixWithTailRows
 def MinimalPrimeValuationStatement : Prop := ExistsValuationAtMinimalPrime
 def ClosedOfValuationInputs : Prop := NumberFieldValuationRingProperties → ExistsValuationAtMinimalPrime → Closed2
-def ModelPointsStatement : Prop := RelativeHeightBounds
+def ModelPointsStatement : Prop := GenericFiberIdentification
 def AffineChartReduction : Prop := SchemeInputs → AffineChartIntegralityModel
-def LogChartReduction : Prop := SchemeInputs → NumberFieldValuationRingProperties → DerivationQuotientInValuation → SmoothPrimeHasDerivation → RelativeHeightBounds → AffineChartIntegralityModel → SmoothChartsGiveLogCharts
+def LogChartReduction : Prop := SchemeInputs → NumberFieldValuationRingProperties → DerivationQuotientInValuation → SmoothPrimeHasDerivation → GenericFiberIdentification → AffineChartIntegralityModel → SmoothChartsGiveLogCharts
 def EtaleAtlasExistenceOfInputs : Prop := SchemeInputs → NumberFieldValuationRingProperties → BoundedPointsLinearDependence → SmoothChartsGiveLogCharts → EtaleAtlasExistence
 def GoodReductionModelReduction : Prop := SchemeInputs → NumberFieldValuationRingProperties → GoodReductionHasModel
 def TranscendentalPluriformReduction : Prop := SchemeInputs → TranscendentalDerivationPluriforms

@@ -65,15 +65,15 @@ def order (t : ℕ) : ℕ := certificateDepth 3 (certificateLevel t) + 1
 def count2 (t : ℕ) : ℕ := max (10 * clippedFloor t ^ 2) (order t)
 def certificateWeightBound (t : ℕ) : ℕ :=
   20 * clippedFloor t ^ 2 * depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) + certificateSizeBound 3 (certificateLevel t)
-def ratio_const_of_sq_eq (t : ℕ) : ℕ := clippedFloor t * (clippedFloor t ^ 2 + order t)
+def heightBoundFactor (t : ℕ) : ℕ := clippedFloor t * (clippedFloor t ^ 2 + order t)
 def SlopeOnePeriodCover : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (t : ℕ), x ≠ 0 → x ≠ 1 →
-  ratio_const_of_sq_eq t * taylorJetHeightBound (order t) F ≤ StatementData.ht x → StatementData.logarithmicRadical2 x ≤ (1 - 1 / (t + 1)) * StatementData.ht x →
+  heightBoundFactor t * taylorJetHeightBound (order t) F ≤ StatementData.ht x → StatementData.logarithmicRadical2 x ≤ (1 - 1 / (t + 1)) * StatementData.ht x →
   ∃ c : WeightedPolynomialPlaceData F (order t) (certificateWeightBound t) (Constraint (clippedFloor t)) (RelationIndex3 (clippedFloor t)) (RelationIndex3 (clippedFloor t)) Unit,
     StatementData.ht x ≤ c.θ ∧ c.AdmissiblePair .inl ∧ ∀ (p : ℕ) [Fact p.Prime], certificateWeightBound t < p →
       ∃ (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ certificateWeightBound t ∧
         wittFrobeniusSubstitution p (fun _ : Constraint (clippedFloor t) => order t) (PrimeFieldClosure p) (rename .inl h) ∈
           Submodule.span (PrimeFieldClosure p) {P | c.admitsExpansions p P} * weightAtMost p _ (PrimeFieldClosure p) 1 (certificateWeightBound t)
-def discriminantCoefficient (t : ℕ) : ℕ := 40 * order (t + 1) ^ 3 * ratio_const_of_sq_eq (t + 1)
+def discriminantCoefficient (t : ℕ) : ℕ := 40 * order (t + 1) ^ 3 * heightBoundFactor (t + 1)
 
 def BasePairReduction : Prop := fractionalIdealPlaceBounds → BasePairExistence
 def FinitePlaceTripleReduction : Prop := ExplicitAbc.IntegralCongruenceApproximation → FinitePlaceTripleExistence

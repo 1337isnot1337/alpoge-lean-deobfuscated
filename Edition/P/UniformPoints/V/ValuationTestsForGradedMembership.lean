@@ -37,8 +37,8 @@ theorem uniform_flag_bound_of_step (hCounting2 : UniformPoints2.W.UniformApproxi
 
 theorem jacobian_ratio_bounds_of_local_approximation (boundedProjectorRealization_holds : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hHomog39 : hFLe3 z D) {T : Set K} {A A' : Finset K} {β : K} {h : σ → K} (congr3 : UniformPoints2.W.hGrowthLe2 k T A β h)
     (s1' : A ⊆ A') (s2' : ∀ c ∈ A', c ∈ A ∨ c ∈ T ∨ c = 0) {O : ValuationSubring K} (pa : UniformPoints2.W.HasAdaptedValuationBasis k σ A' O) {π g : K} (un : Uniform2 O π) {m : ℕ} :
-    (O.valuation β = 1 → FieldInequalityAt D O m g 1 → g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m ∈ O) ∧
-      (O.valuation β < 1 → ∀ r ≤ m, FieldInequalityAt D O m (g * π ^ (m - r)) 1 → O.valuation (g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m) ≤ O.valuation π ^ r) := by
+    (O.valuation β = 1 → HasLogJacobianValuationBound D O m g 1 → g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m ∈ O) ∧
+      (O.valuation β < 1 → ∀ r ≤ m, HasLogJacobianValuationBound D O m (g * π ^ (m - r)) 1 → O.valuation (g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m) ≤ O.valuation π ^ r) := by
   obtain ⟨hCover69, hTrans18, hSpec⟩ := congr3.shiftDerivation
   obtain ⟨hSupplement, hBound⟩ := (left_supplement_of_base k K hHomog39.fg σ h hTrans18.tb).2 z D hHomog39
   have st := fun i => boundedProjectorRealization_holds k K hHomog39.fg σ A' O (h i • hCover69 i) pa

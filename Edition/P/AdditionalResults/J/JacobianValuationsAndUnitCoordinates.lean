@@ -60,7 +60,7 @@ theorem exists_integral_nonzero_jacobian (f : UniformBounds2.hFLe3 z D) (O : Val
   exact Finset.prod_ne_zero_iff.2 fun j _ => c0 j
 
 theorem exists_prime_valuation_of_not_integral (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.hFLe3 z D) {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V) (w : Fin n → K) {y : K}
-    (hy : 1 < V.valuation y) : FieldInequalityAt D V 1 (logJacobianDet2 D w) (V.valuation y) := by
+    (hy : 1 < V.valuation y) : HasLogJacobianValuationBound D V 1 (logJacobianDet2 D w) (V.valuation y) := by
   obtain h | ⟨u, i, coordWeight, un⟩ := coordinate_bound_of_frame k K f.fg _ z D f V relativeDimensionGain
   · exact (h _).mono hy.le
   by_cases w0 : logJacobianDet2 D w = 0
@@ -96,7 +96,7 @@ theorem tagged_index_div_of_log (left_supplement_of_base : AnalyticFrameCoordina
   intro V relativeDimensionGain
   obtain ⟨l', w, hwMem14, h⟩ := hL V relativeDimensionGain.1 relativeDimensionGain.2
   replace h : V.valuation g ≤ V.valuation (a l' * logJacobianDet2 D w ^ m) := h
-  have key : FieldInequalityAt D V 1 (logJacobianDet2 D w) (UniformBounds2.ht (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V) := by
+  have key : HasLogJacobianValuationBound D V 1 (logJacobianDet2 D w) (UniformBounds2.ht (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V) := by
     by_cases o : IsAdapted J V.valuation x
     · refine ⟨w, fun i => (V.valuation_le_one_iff _).1 (hwMem14 o i).le, ?_⟩
       rw [pow_one, log_jacobian_val_eq_of_units (hwMem14 o)]

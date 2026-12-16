@@ -576,7 +576,7 @@ theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtens
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (T : Finset (LayeredIndex g M))
     (φ : k →+* ℂ) (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-    (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
+    (∀ c, (u c : ℂ) = valueRatio M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
     0 ≤ H → (∀ c, Height.logHeight₁ (u c) ≤ H) → 𝒬.Nonempty → (∀ p ∈ 𝒬, hSizeBound8 k u T φ c₁ p) →
     Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ H / P + P ^ c := by
   obtain ⟨m, I, e₀, hI⟩ := exists_index_layout_realizing_values g M
@@ -611,8 +611,8 @@ theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtens
     (fun h => hNotDvd (h.trans (Dvd.dvd.trans (by norm_num) lv.1))) fun h => hNotDvd (hTSpec.dvd_of_dvd_pow h)) hOneLeZ2
   obtain ⟨τ', -, -, -, hτ', s, s0, hs⟩ := (hTenPowLe3 g M M0 lv.2.2.1).1 σ₁ (by rw [← hM0Spec, map_pow, hPrimeDvd]) τ hBounds2.1
   have hs' : ∀ c, bound_of_combined_polynomial_families M τ' c = s * σ₁ (bound_of_combined_polynomial_families M τ c) := fun c => congrFun hs c
-  have hu' : ∀ c, φ (u c) = ratio_const_of_sq_eq M c₀ τ' c := fun c => by
-    rw [← hφ₁, hu, ratio_const_of_sq_eq, ratio_const_of_sq_eq, hs', hs', map_div₀, mul_div_mul_left _ _ s0]
+  have hu' : ∀ c, φ (u c) = valueRatio M c₀ τ' c := fun c => by
+    rw [← hφ₁, hu, valueRatio, valueRatio, hs', hs', map_div₀, mul_div_mul_left _ _ s0]
   obtain ⟨k', _, ι, ι', hk', hι, hι'⟩ := exists_compositum_two_embeddings k φ
   obtain ⟨y, yz, hYSpec8, hYBound, hYSpec2, hYProp6, hYzEq, hyBound4, -, hYApprox⟩ := hI k' (ι (u c₁) - ι' (u c₁)) (ι ⟨_, hBounds2.2.2.1⟩)
     (∏ c ∈ T, ι (u c))⁻¹ (∏ c ∈ T, ι' (u c))⁻¹ (fun c => ι (u c)) (fun c => ι' (u c))
@@ -698,7 +698,7 @@ theorem ramified_small_lie_or_prime_sum (hC : BoundedTorsionLevels) (hH : bounde
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (a : LayeredIndex g M → ℕ)
     (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-    (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
+    (∀ c, (u c : ℂ) = valueRatio M c₀ τ c) → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v → 2 ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
     0 ≤ H → (∀ c, Height.logHeight₁ (u c) ≤ H) → (∃ T, IsCharacteristicCover T ∧ ∀ c ∈ T, u c ≠ 0) → (∀ c, a c ≤ P) → 𝒬.Nonempty →
     (∀ p ∈ 𝒬, hVolumeBound k u a c₁ p) → Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ H / P + P ^ c := by
   classical
@@ -851,11 +851,11 @@ theorem combine_classification_and_both_cases : BoundedTorsionLevels → Inertia
   have hYNeIff : ∀ c, y c ≠ 0 ↔ bound_of_combined_polynomial_families M τ c ≠ 0 := fun c => by
     rw [← (map_ne_zero (algebraMap k ℂ))]
     change (y c : ℂ) ≠ 0 ↔ _
-    rw [hy, ratio_const_of_sq_eq, div_ne_zero_iff]
+    rw [hy, valueRatio, div_ne_zero_iff]
     exact and_iff_left n0
-  have yr : ∀ c' c, ((y c / y c' : k) : ℂ) = ratio_const_of_sq_eq M c' τ c := fun c' c => by
+  have yr : ∀ c' c, ((y c / y c' : k) : ℂ) = valueRatio M c' τ c := fun c' c => by
     change (y c : ℂ) / (y c' : ℂ) = _
-    rw [hy, hy, ratio_const_of_sq_eq, ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ n0]
+    rw [hy, hy, valueRatio, valueRatio, valueRatio, div_div_div_cancel_right₀ n0]
   obtain ⟨T₀, hT₀, ten_pow_eight_le_T⟩ : ∃ T₀, IsCharacteristicCover T₀ ∧ ∀ c ∈ T₀, y c ≠ 0 := by
     obtain ⟨-, ⟨𝒯, ⟨-, -, _, _, _, -, -, -, -, -, hb⟩, hTProp⟩, -⟩ := lv
     obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hBounds2.1
@@ -914,7 +914,7 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
   have hLvFirst := lv.1
   have hQ := lv.2.1
   obtain ⟨hAPos6, B, hALe, hBLe, hS⟩ : ∃ A B : ℕ, A ≤ R₀ ∧ B ≤ R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M)
-      (y : LayeredIndex g M → k), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+      (y : LayeredIndex g M → k), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
       Height.logHeight y ≤ A * (Module.finrank ℚ k : ℝ) ^ B * (1 + Real.log |(NumberField.discr k : ℝ)|) :=
     ⟨_, _, le_rfl, le_rfl, hHeightAlt.1.sz⟩
   obtain ⟨cBound, b₁, hD⟩ := hD R₀ hR
@@ -954,7 +954,7 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
   obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hBounds2.1
   obtain ⟨c₀, hc₀⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hb.card T hT]; positivity)
   have n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := Finset.prod_ne_zero_iff.1 hχ c₀ hc₀
-  set k₀ : ComplexSubfield := IntermediateField.adjoin ℚ ({ex (1 / (8 * M ^ 2))} ∪ Set.range (ratio_const_of_sq_eq M c₀ τ)) with hk₀
+  set k₀ : ComplexSubfield := IntermediateField.adjoin ℚ ({ex (1 / (8 * M ^ 2))} ∪ Set.range (valueRatio M c₀ τ)) with hk₀
   have le : k₀ ≤ k := IntermediateField.adjoin_le_iff.2 (by
     rintro x (rfl | ⟨i, rfl⟩)
     exacts [hBounds2.2.2.1, hBounds2.2.2.2 _ _])
@@ -965,10 +965,10 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
   have hFinrankLe : Module.finrank ℚ k₀ ≤ Module.finrank ℚ k :=
     LinearMap.finrank_le_finrank_of_injective (f := (IntermediateField.inclusion le).toLinearMap)
       (IntermediateField.inclusion le).injective
-  have hCoordMem : ∀ i, ratio_const_of_sq_eq M c₀ τ i ∈ k₀ := fun i => IntermediateField.subset_adjoin _ _ (Or.inr ⟨i, rfl⟩)
+  have hCoordMem : ∀ i, valueRatio M c₀ τ i ∈ k₀ := fun i => IntermediateField.subset_adjoin _ _ (Or.inr ⟨i, rfl⟩)
   have hK0Prop : Support2 M k₀ τ := ⟨hBounds2.1, fd, IntermediateField.subset_adjoin _ _ (Or.inl rfl), fun c' i => by
-    have : ratio_const_of_sq_eq M c' τ i = ratio_const_of_sq_eq M c₀ τ i / ratio_const_of_sq_eq M c₀ τ c' := by
-      simp only [ratio_const_of_sq_eq]; rw [div_div_div_cancel_right₀ n0]
+    have : valueRatio M c' τ i = valueRatio M c₀ τ i / valueRatio M c₀ τ c' := by
+      simp only [valueRatio]; rw [div_div_div_cancel_right₀ n0]
     rw [this]; exact div_mem (hCoordMem _) (hCoordMem _)⟩
   set y : LayeredIndex g M → k₀ := fun i => ⟨_, hCoordMem i⟩ with hy
   set d := Module.finrank ℚ k₀ with hd
@@ -1056,11 +1056,11 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
         _ = _ := by ring
     have hyPos : y ≠ 0 := fun e => by
       have := congrArg (fun f : LayeredIndex g M → k₀ => (f c₀ : ℂ)) e
-      simp [hy, ratio_const_of_sq_eq, n0] at this
+      simp [hy, valueRatio, n0] at this
     obtain ⟨s, s0, hs⟩ := hF k₀ _ y hyPos
     refine ⟨by positivity, s / bound_of_combined_polynomial_families M τ c₀, div_ne_zero (by exact_mod_cast s0) n0, fun i => ?_⟩
     have e : (s : ℂ) / bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ i = ((s * y i : k₀) : ℂ) := by
-      simp only [hy, ratio_const_of_sq_eq, MulMemClass.coe_mul]; field_simp
+      simp only [hy, valueRatio, MulMemClass.coe_mul]; field_simp
     rw [e]
     refine ⟨le (s * y i).2, (hs i).1.map (IsScalarTower.toAlgHom ℤ k₀ ℂ), fun σ => ?_⟩
     exact ((hs i).2 (σ.toRingHom.comp (algebraMap k₀ ℂ))).trans (Real.exp_le_exp.2 (h3.trans top))
