@@ -516,3 +516,97 @@ $2D_{r,r+n+2}$ and $E_{r,r+n+2}$ simultaneously. The inputs
 `TowerHeightBound` and are discharged upstream; nothing in `P.M12149` proves
 them.
 
+### Project-02: inside `projective_growth_imported_below` (`P.M26741`)
+
+The slope-two growth section above invokes this lemma at one point. Its proof
+([original lines 16–51](../Edition/P/Arithmetic/P/ProjectiveGrowthBoundTransfer.lean#L21-L57))
+shows that if $20\le x$, $0<n$, $n\le2^x$, $b\le2^{2x+6}$ and
+$\texttt{ImportedBelow}\ 0\ (2x+100)\ 16\ k$, then
+$\texttt{ImportedBelow}\ 0\ (36x+430)\ 0\ (\texttt{projectiveBound}\ n\ b\ k)$,
+where `ImportedBelow h y c a` means $a\le2^{2^{\texttt{expTower}\ h\ (y+c)}}$
+([`P.M26213` line 26](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L31);
+original lines 8–10 of [`P.M26075`](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15)
+define `expTower 0 y = y`, so at $h=0$ it is $a\le2^{2^{y+c}}$). All five
+displayed hypotheses are parameters of the lemma;
+what is proved is the implication, using `ImportedBelow` arithmetic
+(`.add/.mul/.pow/.mono`, proved in `P.M26213`) and three named inputs
+(`imported_below_pow_of_le_two_pow`, `below_absorb_offset`,
+`comparison_constant_below`) discussed below.
+
+Unfolding first ([`P.M33428` line 7](../Edition/P/Arithmetic/P/ProjectiveBoundFromSlopeGrowth.lean#L12);
+[`P.M55066` lines 7–11](../Edition/P/NumberFields/P/ProjectiveLevelExponentRecovery.lean#L12-L17)):
+$\texttt{projectiveBound}\ n\ b\ k=
+(\texttt{comparisonCoefficient}\ n\ (5b^2)\ R+1)\cdot R$ with
+$R=\texttt{amplificationFactor}\ b\ b\ n\ k$, and
+$\texttt{comparisonCoefficient}\ n\ a\ k=
+\big(200\,(2k\cdot\texttt{importedComparisonConstant}\ (a^2)\ a\ (20k^4))^3\big)^{\texttt{projectiveExponent}\ n}$.
+The amplification factor is
+$(2k+2)^{(4s+14)((2s+3)an)+10(s+2)}$
+([`P.M09223` line 7](../Edition/P/PolynomialCriteria/E/ExplicitPrimeSelectionRadicalCutoffs.lean#L13)),
+so at $a=s=b$ its exponent is exactly the left side of the estimate `e` below.
+The proof therefore bounds, in order: the comparison constant's first argument,
+the amplification exponent, the amplification factor itself, and finally
+$(200m^3)^{\texttt{projectiveExponent}\ n}$ for the resulting $m$.
+
+1. **The squared argument (`a₂`, original lines 21–24).**
+$(5b^2)^2=25b^4\le2^6\cdot(2^{2x+6})^4=2^{8x+30}$, by `ring`, then
+`Nat.pow_le_pow_left a₁ 4`, then `ring` again. This is used three times: in
+`h2`’s `omega`, as `a^2≤2^i` for `comparison_constant_below` at `a=5b^2`,
+`i=8x+30`, and as `(5b^2)^2≤2^(8x+30)` fed to
+`imported_below_pow_of_le_two_pow` applied to `h2`.
+2. **The amplification exponent (`e`, original lines 25–33).**
+$(4b+14)((2b+3)bn)+10(b+2)\le2^{7x+25}$. The middle product is at most
+$18\cdot2^{2x+6}\cdot\big(5\cdot2^{2x+6}\cdot2^{2x+6}\cdot2^x\big)
+=90\cdot2^{7x+18}$: the factors $4b+14\le18\cdot2^{2x+6}$ and
+$2b+3\le5\cdot2^{2x+6}$ are `omega` from $b\le2^{2x+6}$ (using
+$1\le2^{2x+6}$), the two $2x+6$ factors are `a₁`, and $n\le2^x$ is `hn`. The
+remaining $10(b+2)$ is absorbed because the target is rewritten as
+$128\cdot2^{7x+18}$ and `omega` closes $90\cdot2^{7x+18}+10(b+2)\le
+128\cdot2^{7x+18}$ from $b\le2^{2x+6}\le2^{7x+18}$.
+3. **The amplification factor (`T`, original lines 34–36).** The constant
+`c := tower_bound_of_le_two_pow_twenty` at $y=2x+100$ (any $a\le2^{20}$ is
+`ImportedBelow 0 y 0 a` when $20\le y$;
+[`P.M26213` lines 35–36](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L40-L41))
+gives `ImportedBelow 0 (2x+100) 20 (2k+2)` via
+`(((c 2).mul hk).add (c 2)).mono (c' := 20)`: `.mul` adds offsets by
+$\max+2$, `.add` likewise, `.mono` raises the offset to $20$.
+`imported_below_pow_of_le_two_pow`
+([`ImportedBelow` power rule](../Edition/P/Arithmetic/L/LiftedCardinalitiesAndTowerPowers.lean#L99-L105):
+`ImportedBelow 0 y c a → b ≤ 2^j → ImportedBelow 0 (y+j) c (a^b)`) with `e`
+as $b\le2^j$ at $j=7x+25$ gives $R=(2k+2)^{\text{exponent}}$ below
+$0\ (9x+125)\ 20$, and `below_absorb_offset` (offset folded into the level;
+[`CoordinateApproximationTowerCutoff` lines 13–14](../Edition/P/Arithmetic/C/CoordinateApproximationTowerCutoff.lean#L13-L14))
+absorbs it to `ImportedBelow 0 (9x+145) 0 R`, since
+$(9x+125)+20=9x+145$. The proof then generalizes $R$.
+4. **The comparison constant (`D`, original lines 38–46).** First
+`ImportedBelow 0 (x+4) 0 (2*(5b^2)^2)`: by `a₂` and `pow_succ` this is
+$\le2^{8x+31}$, and $8x+31\le2^{x+4}$ by `pow_add` and `x<2^x` (`omega`).
+`imported_below_pow_of_le_two_pow` applied to that and `a₂` bounds
+$(2a^2)^{a^2}$ at level $9x+34$, absorbed to $y=9x+151$. The other input is
+$K=20R^4$ at level $9x+145$ with offset $6$, shifted by `.absorb_shift` to
+level $9x+151$, offset $0$. These are exactly the hypotheses of
+`comparison_constant_below`
+([lines 19–20](../Edition/P/Arithmetic/C/CoordinateApproximationTowerCutoff.lean#L19-L20):
+$20\le y$, $a^2\le2^i$, $i\le y$),
+whose conclusion at $y=9x+151$, $i=8x+30$ is
+`ImportedBelow 0 (33x+341) 0 (importedComparisonConstant ((5b^2)^2) (5b^2) (20*R^4))`,
+since $(9x+151)+3(8x+30)+100=33x+341$. This comparison-constant theorem is a
+proved upstream input, invoked here, not reproved.
+5. **Assembly (original lines 47–51).** With $m=2R\cdot
+\texttt{importedComparisonConstant}\ldots$ from step 4 (`m`, by `.mul` and
+`.mono (c' := 2)`), $Q$ bounds $200m^3$ (multiplying by the `c₁ 200` constant),
+and `M` bounds $(200m^3)^{\texttt{projectiveExponent}\ n}$: the exponent bound
+is the same-file lemma `cubic_bound_le_two_pow_of_le_two_pow`
+([original lines 10–14](../Edition/P/Arithmetic/P/ProjectiveGrowthBoundTransfer.lean#L15-L19)):
+$\texttt{projectiveExponent}\ n\le2^{14}\cdot2^x\cdot(2^{21}\cdot2^x)^2
+=2^{3x+56}$ by `ring`, using `growthExponent_le_linear` for the inner factor.
+`imported_below_pow_of_le_two_pow Q` at that exponent, absorbed to level
+$36x+420$, bounds the lattice factor. Adding the constant $1$ (`u`), multiplying
+by the absorbed $R$, raising the offset to $10$ (`.mono`) and absorbing once
+more ($(36x+420)+10=36x+430$) gives
+`ImportedBelow 0 (36x+430) 0 (((200*m^3)^(projectiveExponent n) + 1) * R)`,
+which is the unfolded goal. The final absorb is numerically tight
+(`(36x+420)+10=36x+430`), discharged as `≤` by `omega`; the preceding mono
+is `4≤10` by `decide`. The offset $10$ is chosen so that the absorbed level
+is exactly $36x+430$.
+
