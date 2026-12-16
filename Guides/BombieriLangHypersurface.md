@@ -268,6 +268,45 @@ $\mathrm{toMvPolynomial}_{\langle0,\mathrm{hn}\rangle}q$ with
 $\mathrm{aeval}_{y_0}q=0$ from the univariate lemma in case two. No ideal $I$
 appears yet; this is pure polynomial combinatorics plus the one height input.
 
+### Excluding $\Psi$ from $I$ (`P.M97902 22–49, 77–103`)
+
+Membership is tested at the generic point. `mem_ideal_iff_aeval_genericCoord`
+(`P.M97902 22–32`,
+[edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L29-L39))
+identifies $\mathrm{aeval}$ at the generic coordinates with
+$\mathrm{algebraMap}$ of the quotient class in the fraction field, via
+$\mathrm{IsScalarTower.toAlgHom}\circ\mathrm{Quotient.mk}_{\mathfrak a}$ and
+`aeval_X_left_apply`; vanishing there is exactly membership in $I$.
+
+Nonvanishing of the homogenized form is `aeval_map_ne_zero_of_homogenized`
+(`34–49`, [edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L41-L56)).
+Given $x_b\ne0$, algebraically independent $t$ over $\mathbb Q$ in a field $K$,
+$\varphi:K\to L$ with $\varphi(t_l)=x_{T(l)}/x_b$, $H\ne0$, and
+$\mathrm{aeval}\,x\,\Psi=x_b^e\mathrm{aeval}(x_{T(l)}/x_b)H$, it concludes
+$\mathrm{aeval}\,x(\mathrm{map}_{\mathbb Z\to k}\Psi)\ne0$: otherwise
+$\mathrm{aeval}(x_{T(l)}/x_b)H=0$, transport along $\varphi$ gives
+$\mathrm{aeval}\,t(\mathrm{map}_{\mathbb Z\to\mathbb Q}H)=0$ by injectivity of
+$\varphi$ (`41–47`), and algebraic independence forces
+$\mathrm{map}_{\mathbb Z\to\mathbb Q}H=0$, hence $H=0$ (`48–49`).
+
+Assembly is `of_imported_bombieri_lang` (`77–100`,
+[edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L84-L107)).
+Instantiate the engine at $E=G(g)$, $B=d\,G(g+d)(\mathrm{Nat.log}\,2\,D+2)$ (`79–80`).
+Injectivity of $T$ from independence of $t$ gives $n\le M+1$ (`81–82`), which with
+$M+m\le g$ upgrades $(E+3)^{n+1}$ to $(E+3)^{g+2}$ in the size bound (`83–84`).
+For nonvanishing, the generic $b$-coordinate is nonzero — else $X_b\in I$ by the
+membership test, contradicting $hb$ (`85`) — and the lemma applies with
+$\varphi$ the inclusion of the function field and $h_\varphi$ by `rfl`, since the
+generic ratios are $V.\mathrm{coord}(T(l))/V.\mathrm{coord}(b)$ by definition
+(`86–88`). The vanishing half (`89–100`) is the height bookkeeping already
+summarized above: $x_b=0$ by the prefactor; otherwise the imported estimate
+divides by $\mathrm{finrank}_{\mathbb Q}F$, and
+$\log\mathrm{Height}_1(x_i/x_b)\le\log\mathrm{Height}\,x$
+(`log_height_ratio_le`, `51–58`) plus `one_add_log_abs_discr_bounds` (`60–73`:
+$|\mathrm{disc}\,F|\le D<2^{\mathrm{Nat.log}\,2\,D+1}$, then logarithms and
+$\log2\le1$) put the ratio under $B$. The first route then specializes at
+$G=\mathrm{ack}(17,\cdot+5)$ (`102–103`) with no reindexing shift.
+
 Use parts 5 and 6 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to see the product and the two height budgets.
 
 ```sh
