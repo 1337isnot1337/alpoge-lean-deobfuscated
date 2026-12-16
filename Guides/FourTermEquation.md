@@ -266,6 +266,68 @@ Lines `248–254` ([254–260](../Edition/P/Arithmetic/F/FourTermHeightBoundsOve
   * For the coefficient of $W(S)$, `P.M02276 256–257` ([lines 262–263](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L262-L263)) chains $512\le 8^8\le\mathrm{ack}(13,8)\le\mathrm{ack}(13,28)$ via `w710386` ([`add_mul_pow_le_ack_add_seven`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L38-L40), `P.M46665 33–35`) at $m=6$ and right-monotonicity of `ack`.
   * For the coefficient of $1+\log|\Delta|$, `P.M02276 261–276` ([lines 267–282](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L267-L282)) puts $x_0=\mathrm{ack}(12,d+8)$ (verifying $84\le 8^8\le\mathrm{ack}(12,8)\le x_0$ via `w710386` at $m=5$ and $d\le d+8\le x_0$). In `P.M46665`, [`Le m j x_0 a`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L48-L49) (`P.M46665 43–44`) means $a\le\mathrm{ack}(m+7)^{[j]}(x_0)$, so `Le 5 j x_0` records at most $j$ iterates of $\mathrm{ack}(12)$. Proving a helper for all $e<x_0$ and $n\le x_0$ (`P.M02276 264–270`, then instantiated at $e=3$ and $n=8$ on line `271`), `w205574` ([`graded_map_le_of_low_weight`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L83-L94), `P.M46665 78–89`) together with `w080053` and `Le.of_le_ack` (`v350253`) puts both polynomial-transfer terms at $(e,e,n)$ inside `Le 5 5 x_0` (`265–267`); the `E.explicitTotalBound` (`E.w160042`) term is bounded through its nine-fold tower estimate `E.w397164` and `tower_le_ack_four` (`w956406`) into `Le 5 10 x_0` (`268–269`), so the sum `E.w160042 d (w365714 e e n) + w602439 e e n` lies in `Le 5 11 x_0` (`270`), hence giving `Le 5 11 x_0` for $z=\mathcal A(3,3,d,8)$ (`271–272`). The tactic `w842031` ([`bound_by_arithmetic_rules`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L66-L68), `P.M46665 61–63`) then places $d(84^2 z+84^3)$ in `Le 5 19 x_0` (`273`), and line `274` finishes by $\mathrm{ack}(12)^{[19]}(\mathrm{ack}(12,d+8))=\mathrm{ack}(12)^{[20]}(d+8)\le\mathrm{ack}(13,d+28)$ via `w080053` ([`iterate_ack_le_ack_succ2`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L18-L21), `P.M46665 13–16`).
 
+#### How the Ackermann absorption works
+
+Three helpers in `P.M46665` do the constant bookkeeping above.
+Each is traced here from its proof.
+The library facts about `ack` that they call stay cited by statement.
+
+**Sums, products and powers.** Lemma `w710386`
+([`add_mul_pow_le_ack_add_seven`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L38-L40),
+`P.M46665 33–35`) says that $a,b\le x$ give
+$a+b$, $ab$ and $a^b$ all at most $\mathrm{ack}(m+7,x)$.
+The proof first works at level four
+([lines 23–36](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L23-L36)).
+There $2\cdot 2^y\le\mathrm{ack}(3,y)$, so $x+x$ fits in
+$\mathrm{ack}(3,x)$, $x^2$ fits after one more iterate, and
+$a^b\le 2^{xb}$ fits after a third.
+Three iterates of $\mathrm{ack}(3)$ are at most
+$\mathrm{ack}(4,x+3)$.
+Trading right argument for left argument
+([lines 13–16](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L13-L16),
+by induction on the traded amount) and then raising the left
+argument gives $\mathrm{ack}(m+7,x)$.
+This is the step that puts $512$ and $84$ below the Ackermann
+scale at $m=6$ and $m=5$.
+
+**The graded bound.** The record `Le m j x a`
+([lines 48–49](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L48-L49),
+`P.M46665 43–44`) means $a$ is at most $j$ iterates of
+$\mathrm{ack}(m+7)$ applied to $x$.
+One extra iterate absorbs a sum, a product or a power, by the
+lemma above ([lines 54–56](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L54-L56)).
+It also absorbs a bound at any Ackermann level $\le m+7$, and
+unused iterates can be added freely
+([lines 57–64](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L57-L64)).
+The tactic `w842031`
+([lines 66–68](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L66-L68),
+`P.M46665 61–63`) repeats the sum, product, power, base ($a\le x$) and monotonicity moves.
+Lemma `w205574`
+([`graded_map_le_of_low_weight`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L83-L94),
+`P.M46665 78–89`) then inducts on the weight $k$.
+At weight zero it reads two components of the one-step descent
+bound ([lines 70–81](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L70-L81)),
+which unfolds each named bound and closes it with the tactic.
+At weight $k+1$ it feeds the descent outputs back into the
+induction hypothesis and merges the results with maxima and
+sums, padding iterate counts to match.
+Here $x\ge4$ and $m=0$. Weight $k$ adds $32k+30$ iterates of $\mathrm{ack}(7)$.
+[For the transfer terms](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L268-L273), $e<x$, $n\le x$ and $84\le x$. Start at $j=0$ and $k=e$. The next lemma bounds those iterates by $\mathrm{ack}(8,x+32e+30)$.
+The arithmetic tactic bounds $x+32e+30$ in four iterates of $\mathrm{ack}(12)$. Since $8\le12$, `Le.of_le_ack` uses one further iterate to give `Le 5 5 x` for each transfer term.
+
+**Iterates collapse to one level.** Lemma `w080053`
+([`iterate_ack_le_ack_succ2`](../Edition/P/Arithmetic/A/AckermannBoundsForExplicitInequalities.lean#L18-L21),
+`P.M46665 13–16`) says $n$ iterates of $\mathrm{ack}(m)$
+starting at $b$ stay below $\mathrm{ack}(m+1,b+n)$.
+The proof inducts on $n$.
+Zero iterates use $b\le\mathrm{ack}(m+1,b)$.
+Each further iterate rewrites
+$\mathrm{ack}(m+1,b+n+1)$ as $\mathrm{ack}(m)$ applied to
+$\mathrm{ack}(m+1,b+n)$, and monotonicity in the right
+argument finishes.
+This turns the nineteen iterates of $\mathrm{ack}(12)$ above
+into the single bound $\mathrm{ack}(13,d+28)$.
+
 After a mixed-exponent theorem `w785177` ([`logHeight_powers_le_ack`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L284-L297), `P.M02276 278–291`) — which assumes a finite prime set $S$, tuples $c,x\in F^4$ and $n\in\mathbb N^4$ with $n_j\ge 7$ for all $j$, $n_i\ne 8$ for at least one $i$, `NondegenerateZeroSum (j ↦ c_j x_j^{n_j})`, and for every $v\notin S$ that $v(c_j)=1$ and $v(x_j)\le 1$ for all $j$ with $v(x_l)=1$ for some $l$, passing that index $i$ to `w920736` to prove $h(j\mapsto c_j x_j^{n_j})\le\mathrm{ack}(13,28)\,W(S)+\mathrm{ack}(13,d+28)(1+\log|\Delta|)$ — the uniform-exponent theorem `w973136` ([`exponent_mul_logHeight_le_ack`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L300-L311), `P.M02276 294–305`) takes $N\in\mathbb N$ with $N\ge 7$ and $N\ne 8$, tuples $c,x\in F^4$, and `NondegenerateZeroSum (j ↦ c_j x_j^N)`. It extracts $c_j\ne0$, writes $x^N=c^{-1}s$ coordinatewise so $N h(x)\le h(c^{-1})+h(s)$, and calls `w920736` with $i=0$, $S=\{v : \exists j,\,v(c_j)\ne 1\}$ (finite by `w900915`, [`finite_setOf_valuation_ne_one`](../Edition/P/Arithmetic/T/TwistedPowerFinitenessReduction.lean#L14-L17), `P.M06116 8–11`), and `v455516` at $t=1$. This yields the desired estimate with $A(d+28)$, exported as `FourNonzeroTermsHeightBound` at [`P.M71664 9`](../Edition/P/Arithmetic/B/BranchConfigurationInputs.lean#L15) (`v211985`, `four_nonzero_terms_height_bound`). At $N=8$ the order test breaks down. This explains the exclusion in this argument without deciding the bound at that exponent.
 
 ## Recovering a solution with a zero
