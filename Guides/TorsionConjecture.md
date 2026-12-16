@@ -379,6 +379,91 @@ the $p$-group is the image of $H$ under the modular permutation action,
 which is a $p$-group because some $s^{p^k}$ fixes every $p$-torsion point
 ([lines 69–76](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L69-L76)).
 
+### From CM-fixed points to coordinates: the factorial re-application
+
+The counting reduction has the form: given a level structure $\Phi$
+($L$, the torsion family $t$, its parametrization property, and the Galois
+law $\mathrm{act}_2\,s\,(t_n p)=t_n(\rho_n(s)p)$,
+[lines 38–42](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L38-L42)),
+an embedding-compatible $r$, a complex conjugation $c$, a bound
+$X^{\#\mathrm{indices}}\le Y$, and the matrix assertion `DiagonalTorsion`
+at $X$ — for every $n$ some $0<N\le X$ kills every $p$ with
+$\rho_n(c\,s)p=\rho_n(s)p$ for all $s$
+([lines 91–92](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L91-L92)) —
+conclude `importedTorsionCM Y A`
+([TorsionCountReduction](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L63-L64)).
+Everything in this subsection is proved from those hypotheses; their
+existence is the input.
+
+First, $r(c\,s)$ and $r(s)$ agree on every CM number. If $y$ witnesses
+$x\in U$, i.e. $e(y)=\overline{e(x)}$ for all embeddings, then applying
+this at $e\circ r(s)$ gives $e(r(s)y)=\overline{e(r(s)x)}$, and the
+four-step calculation
+$e(r(c\,s)x)=(c\,s)(e(x))=\overline{s(\overline{e(x)})}
+ =\overline{e(r(s)y)}=e(r(s)x)$
+followed by injectivity of $e$ gives $r(c\,s)x=r(s)x$
+([apply_conj_eq_of_fixed](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L21-L29)).
+Consequently $(r\,s)^{-1}r(c\,s)$ fixes $U$ pointwise
+([lines 35–36](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L35-L36)).
+If $P=t_n(p)$ is fixed by every $U$-fixing automorphism, the Galois law
+$\Phi.\mathrm{law}$ and injectivity of $t_n$ give
+$\rho_n((r\,s)^{-1}r(c\,s))p=p$, and inserting
+$(r\,s)^{-1}(r\,s)$ before $r(c\,s)$ (`mul_inv_cancel_left`), using
+`map_mul`, multiplicativity of reduction mod $n$, and
+`mulVec_mulVec`, yields
+$\rho_n(r(c\,s))p=\rho_n(r(s))p$
+([mul_vec_eq_of_cm_fixed_torsion](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L37-L43),
+[reduction is multiplicative](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L15-L17)).
+This is the hypothesis of the matrix assertion, with the comap record
+$\Phi.L.\mathrm{comap2}\ r$.
+
+The factorial step is inside `fifth_supplement_of_cm_action`. It first
+fixes $m=X!$ and obtains the common multiplier $N$ at level $m$ from the
+matrix assertion ([lines 74–75](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L74-L75)).
+It also proves a `key` lemma: every CM-fixed $P$ with $P^n=1$ is
+$t_n(p)$ for some $p$ satisfying the matrix equality — existence of $p$
+is the range characterization of the torsion parametrization
+([line 23](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L22-L23)),
+applied via `(Φ.tEmbedding n).2`
+([key lemma](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L76-L82)).
+For the inclusion of the CM-fixed torsion set in $t_m$-coordinates, apply
+`key` at $n_0=\mathrm{orderOf}\,P$ (positive since $P$ has finite order),
+then apply the matrix assertion again at $n_0$ to get
+$0<N_{n_0}\le X$ with $P^{N_{n_0}}=1$ via `map_pow` and `ofAdd_nsmul`
+([lines 87–90](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L87-L90)).
+Since $N_{n_0}\mid X!$ (`Nat.dvd_factorial`), $P^{X!}=1$ by
+`pow_mul`, so `key` at $m$ writes $P=t_m(p)$, and the level-$m$
+multiplier $N$ gives `N • p = 0` coordinatewise
+([lines 91–95](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L91-L95)).
+Hence the whole CM-fixed set is contained in the image of the finite set
+of $p$ with $N{\cdot}p=0$ in every coordinate
+([lines 83–85](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L83-L85)).
+
+Counting that finite set uses only $0<N\le X$ and $X^{\#}\le Y$: each
+coordinate contributes at most $N$ residues killed by $N$
+(`IsAddCyclic.card_nsmul_eq_zero_le`), the product over all coordinates
+is at most $N^{\#}$, and raising $N\le X$ to the $\#$ gives
+$N^{\#}\le X^{\#}\le Y$; `Set.encard` monotonicity and
+`Set.encard_image_le` turn the inclusion into
+$\#\{P\ \mathrm{CM\!-\!fixed}\}\le Y$
+([lines 96–105](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L96-L105)).
+The rational bound is a subset argument, not a recount. Base change
+$P\mapsto\mathtt{prob}\,K\circ P$ from $K$-points to geometric points is
+injective because a flat surjective structure map is an epimorphism and
+`cancel_epi` applies
+([lines 48–53](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L48-L53));
+it preserves finite order (`pow` transport) and lands in CM-fixed points
+because every arithmetic automorphism fixes a base-changed point (the
+same `s.commutes` computation as in the definition of `act2`)
+([lines 55–66](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L55-L66)).
+Therefore `#A(K)_tors = #(image) ≤ #(CM-fixed set) ≤ Y` by
+`InjOn.encard_image` and `Set.encard_le_encard`
+([lines 106–112](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L106-L112)).
+Note the order of quantifiers that makes this work: $N_{n_0}$ and $N_m$
+depend on $n_0$ and $m$ respectively, but $N_m\le X$ is chosen before $P$,
+before $n_0$, and before any coordinate — which is why one finite set at
+the single level $X!$ bounds all CM-fixed torsion.
+
 For the common-level argument, use [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 2 and the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
