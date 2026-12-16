@@ -166,6 +166,87 @@ being the absorption lemma with $k=(n+1)(n+2)$ and the hypotheses $4(g+1)\le a$,
 $(a:\mathbb R)\le J$ ([final absorption in
 `P.M41854`](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L164-L169), `P.M41854 159–164`).
 
+### From the one-coordinate count to the $M^{1/(g+1)}$ cutoff count
+
+`P.M15351` proves the implication stated in `P.M41202 31–32`: after introducing $c$, $J_0$ and the three inputs named
+`discriminant`, `generated` and `count`, its theorem is exactly the cutoff statement for the recursive constant
+([statement of the implication](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L38-L39),
+`P.M41202 31–32`; [proof introduction](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L73-L75),
+`P.M15351 68–70`). The target predicate is the one in `P.M23269 11–13`: for $0<m\le M$, the set of fields of degree
+$d$ with $|\operatorname{disc}K|\le M$ and every prime divisor of the discriminant dividing $m$ is finite with
+cardinality at most $C(d,g)M^{1/(g+1)}$ ([cutoff
+target](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L17-L19), `P.M23269 11–13`). Thus
+`P.M15351` is a proved conditional reduction: the discriminant, generation and one-coordinate-count inputs are
+hypotheses, while the tuple injection, the product over coordinates and the final exponential estimate are proved in
+the module.
+
+For $d=0$ the family is empty. Extensionality reduces membership to $\operatorname{finrank}_{\mathbb Q}K=0$,
+contradicted by `Module.finrank_pos`; the empty set is finite, its cardinality is $0$, and positivity discharges $0\le
+C\cdot M^{1/(g+1)}$ ([degree zero](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L77-L88), `P.M15351 72–83`). Henceforth write the degree as $d=n+1$. Put
+$N=\mathrm{card}(\mathrm{Fin}(n+1)\to\mathrm{Fin}(n+1))=(n+1)^{n+1}=d^d$, with $0<N$; the cardinality identity is the
+proved lemma at `P.M15351 12–13` ([cardinality of the index
+maps](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L17-L18)). Set $e=N(g+1)-1$, so $(e:\mathbb
+R)+1=N(g+1)$, proved from $0<N$ by `Nat.sub_add_cancel` ([succession
+$e+1=N(g+1)$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L20-L24), `P.M15351 15–19`), and set
+$k=J_0(n,c(n),e)$ ([choice of $N,e,k$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L89-L95),
+`P.M15351 84–90`). Finally set $J=\max(k,1+\log M)$. Since $0<m\le M$, one has $(1:\mathbb R)\le M$, $0\le\log M$ and
+$(m:\mathbb R)\le\exp J$, the last by $m\le M=\exp(\log M)\le\exp J$ ([choice of
+$J$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L96-L106), `P.M15351 91–101`).
+
+The generation hypothesis is first rescaled from $\log|\operatorname{disc}K|$ to $J$. For $K$ in the cutoff family,
+the discriminant input supplies radical integrality for every element for the chosen embedding, because every prime
+dividing $\operatorname{disc}K$ divides $m$; the generation input then gives $\alpha$ and constrained vectors. Their
+bound $\|z\|\le\exp(c(n)(1+\log|\operatorname{disc}K|))$ is converted, in the non-strict direction printed in Lean, to
+$\|z\|\le\exp(c(n)J)$, since $|\operatorname{disc}K|\le M$ gives $\log|\operatorname{disc}K|\le\log M$ and $1+\log
+M\le J$ ([rescaled generators](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L107-L126), `P.M15351 102–121`).
+
+Choose such an $\alpha^K$ for every $K$ in the family and form the tuple $\pi\mapsto\sigma_K(\alpha^K_\pi)$, where
+$\sigma_K$ is the fixed embedding into $\mathbb C$ (zero off the family, by the `if` in the definition). If two tuples
+agree in $\mathbb C$, they agree after coercion to $\overline{\mathbb Q}$ by injectivity of the embedding; both
+underlying subfields are then the adjoin of the range of their $\alpha$'s, hence equal. This is the injectivity of
+`tuple` on the family ([tuple determines the
+subfield](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L127-L145), `P.M15351 122–139`).
+
+For a finite subfamily $t$, erase $0$ from each coordinate image to get $T_\pi$. Applying the one-coordinate-count
+hypothesis with $g$ instantiated by $e$, with $(k:\mathbb R)=J_0(n,c(n),e)\le J$, with $0<m$ and $m\le\exp J$, gives
+$((T_\pi).\mathrm{card}:\mathbb R)\le\exp(J/(e+1))$: a nonzero coordinate is $z_0$ for the rescaled constrained
+vector, while the zero alternative ($\alpha_\pi=0$, hence its embedding is $0$) contradicts membership in the erased
+set $T_\pi$ ([one coordinate](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L146-L161), `P.M15351 140–155`). Reinserting $0$ coordinatewise, $t.\mathrm{image}(\mathrm{tuple})$ lies in $\prod_\pi(\{0\}\cup T_\pi)$.
+Injectivity identifies their cardinalities; `Finset.card_insert_le` bounds each inserted factor by
+$(T_\pi.\mathrm{card}:\mathbb R)+1\le\exp(J/(e+1))+1$; and the product over the $N$ maps $\pi$ is
+$(\exp(J/(e+1))+1)^N$ ([Cartesian product](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L162-L184),
+`P.M15351 156–178`).
+
+It remains to bound this last quantity without paying $N$ in the exponent. From $J=\max(k,1+\log M)$ one gets $0\le J$
+and $J\le k+1+\log M$ by `max_le` (using $k\ge0$ and $\log M\ge0$ as reals). Rewriting $(e:\mathbb R)+1$ as $N(g+1)$
+and rewriting the recursive constant at $d=n+1$ as $2^{(n+1)^{n+1}}3^{J_0(n,c(n),(n+1)^{n+1}(g+1)-1)+1}$ ([constant
+identity](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L64-L69), `P.M15351 59–64`) aligns the goal
+with the scalar lemma below ([closing
+rewrites](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L185-L191), `P.M15351 179–185`).
+
+The scalar lemma is proved in the same module: if $0<N$, $1\le M$, $0\le J$ and $J\le k+1+\log M$, then
+$(\exp(J/(N(g+1)))+1)^N\le2^N3^{k+1}M^{1/(g+1)}$ ([scalar lemma
+statement](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L30-L37), `P.M15351 25–32`). Since
+$1\le\exp(J/(N(g+1)))$, the base is at most twice the exponential. Raising to the $N$th power gives
+$(2\exp(J/(N(g+1))))^N=2^N\exp(J/(g+1))$: the factor $N$ in the exponent cancels the $N$ in the denominator
+([cancellation of $N$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L38-L41), `P.M15351 33–36`).
+Next, $\exp(J/(g+1))\le\exp(k+1)M^{1/(g+1)}$, by writing $M^{1/(g+1)}$ as an exponential of $(\log M)/(g+1)$, dividing
+$J\le k+1+\log M$ by $g+1\ge1$, and using $((k:\mathbb R)+1)/(g+1)\le k+1$ ([splitting
+$J$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L42-L51), `P.M15351 37–46`). Finally
+$\exp(k+1)\le3^{k+1}$, from the proved bound $\exp(k)\le3^k$ for natural $k$ ([exponential below
+$3^k$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L26-L28), `P.M15351 21–23`), and the calc in
+`P.M15351 52–57` combines the three steps ([scalar
+calc](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L57-L62), `P.M15351 52–57`).
+
+In the five-iteration assembly `P.M76920 25–28`, the inner cutoff count is obtained by applying this theorem with
+$c=\mathrm{generatorHeightExponent}$, $J_0=\mathrm{generatorCountThreshold}$ (inferred from the count argument), and
+the discriminant and generation fields of the prerequisites structure `k`, before the cutoff-removal wrapper around it
+([assembly of the core count](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L31-L35), `P.M76920 25–28`). The count argument itself is supplied in `P.M76920 42–51` by `parameterized_minimal_count_reduction` applied
+to the coefficient-bound field of `k`, the derived linear-form control, the derived minimal-polynomial rigidity, and
+the rigid-point count built from avoidance, cells and clustering ([supplying the
+count](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L49-L60), `P.M76920 42–51`). Those lines
+assemble components; they do not prove the four inputs of `P.M41854` afresh.
+
 **Remove the extra cutoff.** Let $d=[K:\mathbb Q]$ and $\Delta_K=|\operatorname{disc}K|$. Assume $m\ge1$ and every prime $p\mid\Delta_K$ divides $m$. The required divisibility is $\Delta_K\mid m^{d^{2}}$ in absolute value, as stated in the [discriminant divisibility criterion](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L30-L31). The exponent $d^{2}$ comes from two local-to-global steps.
 
 First comes a bound at each prime ideal above a ramified prime. If $\mathcal P$ lies over $p$ and $\mathcal P^{n}$ divides the different, then $\mathcal P^{n}$ already divides the principal ideal generated by $p^{d}$ in the ring of integers, by the [local exponent bound](../Edition/P/ExplicitBounds/D/DiscriminantDividesPower.lean#L145-L148). Thus no prime ideal above $p$ can occur in the different to a higher power than it occurs in $(p^{d})$. Since $p\mid m$ whenever $p\mid\Delta_K$, each of these prime powers also divides $(m^d)$. This gives $(m^d)\subseteq\mathfrak D_{K/\mathbb Q}$, or equivalently [the different divides $(m^d)$](../Edition/P/ExplicitBounds/D/DiscriminantDividesPower.lean#L226-L229), with the last local step using $p\mid m$ at each ramified $p$ in the [completion of that inclusion](../Edition/P/ExplicitBounds/D/DiscriminantDividesPower.lean#L247-L249).
