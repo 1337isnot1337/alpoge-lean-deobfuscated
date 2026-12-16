@@ -9,4 +9,4 @@ import P.SpecialSubvarieties.C.ClosedPairedFinitenessResults
 import P.SpecialSubvarieties.C.ClosedTwoVarietyResults
 
 theorem ZilberPinkProof.published_result : ZilberPinkConjecture.Statement :=
-  ConjectureBridge.iff.mpr ⟨Closed2.PureShimura2.importedMixedShimuraZilberPink, Closed2.MixedShimura3.importedMixedShimuraZilberPink, Closed2.ZilberPinkCorollaries.importedPureShimuraEffectiveBound, Closed2.ShimuraComponentBounds.J.importedMixedShimuraEffectiveBound⟩
+  ConjectureBridge.iff.mpr ⟨Closed2.PureShimura2.importedPureShimuraZilberPink, Closed2.MixedShimura3.importedMixedShimuraZilberPink, Closed2.ZilberPinkCorollaries.importedPureShimuraEffectiveBound, Closed2.ShimuraComponentBounds.J.importedMixedShimuraEffectiveBound⟩

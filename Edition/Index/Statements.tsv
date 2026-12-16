@@ -102,7 +102,7 @@ project-06	Statements.VojtaConjectureDefinitions	Statements.VojtaConjectureDefin
 project-06	Statements.VojtaConjectureProved	Statements.VojtaConjectureProved	-	w873921:VojtaStatementTransport
 project-zilber-pink	Statements.ZilberPinkConjecture	Statements.ZilberPinkConjecture	-	-
 project-zilber-pink	Statements.ZilberPinkConjectureDefinitions	Statements.ZilberPinkConjectureDefinitions	-	v006856:FinitenessConditions w194980:ActionCompatibilityData w982834:siegelBlockMatrices
-project-zilber-pink	Statements.ZilberPinkConjectureProvedC	Statements.ZilberPinkConjectureProvedC	-	w078528:ZilberPinkProof
+project-zilber-pink	Statements.ZilberPinkConjectureProvedC	Statements.ZilberPinkConjectureProvedC	-	w078528:ZilberPinkProof w418208:importedPureShimuraZilberPink
 project-zilber-pink	Statements.ZilberPinkHeights	Statements.ZilberPinkHeights	-	-
 project-zilber-pink	Statements.ZilberPinkHeightsDefinitions	Statements.ZilberPinkHeightsDefinitions	-	w194980:ActionCompatibilityData w982834:siegelBlockMatrices
 project-zilber-pink	Statements.ZilberPinkHeightsProvedC	Statements.ZilberPinkHeightsProvedC	-	w811610:MainResult2

@@ -14,8 +14,7 @@ namespace ReadingEdition.ZilberPinkConjectureCAdapter
 
 open ConjectureBridge renaming
   iff → zilberPinkStatementIff
-open Closed2.PureShimura2 renaming
-  importedMixedShimuraZilberPink → importedPureShimuraZilberPink
+open Closed2.PureShimura2 (importedPureShimuraZilberPink)
 open Closed2.MixedShimura3 (importedMixedShimuraZilberPink)
 open Closed2.ZilberPinkCorollaries (importedPureShimuraEffectiveBound)
 open Closed2.ShimuraComponentBounds.J (importedMixedShimuraEffectiveBound)

@@ -2,6 +2,18 @@
 Bounds the number of locally integral points on y² = x³ + ax + b with weighted mass at
 least W, given generators of bounded height, by an explicit growth expression in the
 degree.
+
+If T has more than 2 * G g + 20 points, hLargeSubset gives a point whose mass
+is at least W by hypothesis and whose upper bound forces W ≤ B. Now let T₂
+consist of the points in T with mass > B₂. If T₂ exceeded the same size
+threshold, hLargeSubset applied to T₂ would give a point of mass ≤ B₂
+since W ≤ B bounds ht a + ht b and the log discriminant D. Thus
+T₂.encard ≤ 2 * G g + 20.
+
+For the remaining points, mass ≤ B₂ and the first inequality in
+hWeightedMassHeightBounds give ht x + ht y ≤ box. Nonnegativity puts each
+coordinate in smallSet. The height count gives at most G (d + box) choices
+per coordinate, hence at most G (d + box) ^ 2 pairs.
 -/
 
 module
@@ -14,7 +26,7 @@ noncomputable section
 namespace ArithmeticResults.Integral
 open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
 
-theorem large_mass_points_encard_le (importedMixedShimuraHeightsProof : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (hG : Good G)
+theorem large_mass_points_encard_le (hWeightedMassHeightBounds : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (hG : Good G)
     (facts : DiscriminantAndHeightCountBound G) (fibre : BoundedDegreeDenseHeightBound G) (d H : ℕ) {K : Type} [Field K] [NumberField K]
     (a b c : K) (S : Set K) (T : Set (K × K)) (W : ℝ) (hd : finrank ℚ K ≤ d) (hc : c ≠ 0) (hHtLe8 : ht c ≤ H)
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) (hS : IntermediateField.adjoin ℚ S = ⊤) (hW : 0 ≤ W)
@@ -111,7 +123,7 @@ theorem large_mass_points_encard_le (importedMixedShimuraHeightsProof : Explicit
     by_cases hLtBound4 : B₂ < weightedPointHeight2 a b q.1
     · exact Or.inl ⟨hq, hLtBound4⟩
     · have hle := not_lt.mp hLtBound4
-      have h2 := (importedMixedShimuraHeightsProof K a b q.1 q.2 (hT q hq).1 hΔ).1
+      have h2 := (hWeightedMassHeightBounds K a b q.1 q.2 (hT q hq).1 hΔ).1
       have h3 : ht q.1 + ht q.2 ≤ ((box : ℕ) : ℝ) := by rw [hBoxCast]; linarith
       have hBoundFst := hHtNonneg q.1
       have hBoundSnd := hHtNonneg q.2

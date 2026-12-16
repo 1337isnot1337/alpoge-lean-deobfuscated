@@ -1,6 +1,13 @@
 /- Reading edition
 Uses stability of right limit sheets and transported generator actions to prove
 compatibility of marked edge labelings locally and along continuous paths.
+
+The marked argument takes Z to be the union of the finite nonseparable locus
+from hRootCovering and the range of y. This includes every tracked point,
+even if its fibre is separable. Gaps in the real and imaginary coordinates of Z
+let us isolate the column of y i and place cuts just below and above y i.
+The strip sides and cuts avoid both sets, and raising the cut appends only
+gen i to the ordered product.
 -/
 
 import P.GeometricBounds.M.MarkedMonodromyProofDependencies
@@ -159,13 +166,13 @@ private theorem eventually_cut_product_action_eq (cross : FrameMonodromyProps) (
     _ = Q.S.M u.1.1 a b h v := by rw [h3.2]
     _ = walkEndpoint (Q.ε' u) v (subsetWord P) := hEdges u a b h v hadm
 
-private theorem eventually_transport_gen_action_eq (walkTrace : wordActionLaws) (importedPlaneHeightTheorem : RootCoveringProps) (cross : FrameMonodromyProps) (edges : MarkedBranchTransportProperties)
+private theorem eventually_transport_gen_action_eq (walkTrace : wordActionLaws) (hRootCovering : RootCoveringProps) (cross : FrameMonodromyProps) (edges : MarkedBranchTransportProperties)
     (Q : MarkedBranchData k d n) (u : AdmissibleParameters2 k (d + 2) n) (i : Fin (d + n + 2)) :
     ∀ᶠ u' in 𝓝 u, ∀ v, walkEndpoint (Q.ε' u') v (Q.R'.K (Q.all u) (Q.all u') (gen i)) = walkEndpoint (Q.ε' u) v (gen i) := by
   classical
   set y := Q.R'.y (Q.all u) with hy
   set Z : Set ℂ := {T | ¬(u.1.1.F T).Separable} ∪ range y with hZDef
-  have hZFinite : Z.Finite := (((importedPlaneHeightTheorem k (d + 2) Q.pos).2.2 u.1.1).2.1).union (finite_range y)
+  have hZFinite : Z.Finite := (((hRootCovering k (d + 2) Q.pos).2.2 u.1.1).2.1).union (finite_range y)
   have hYMemZ : ∀ j, y j ∈ Z := fun j => Or.inr ⟨j, rfl⟩
   have hinj : Function.Injective y := fun j j' e =>
     (Q.R'.sorted (Q.all u)).injective (by simp only [hy] at e; simp only [e])
