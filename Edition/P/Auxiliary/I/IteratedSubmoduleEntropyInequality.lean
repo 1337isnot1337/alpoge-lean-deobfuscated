@@ -45,16 +45,16 @@ theorem iteration_step_bound (q N : ℕ) {α s : ℝ} (h : A.HasConeLowerBound (
       ((α - c.r) * (N * FiniteRankModel.relativeDimension c.S) + q * (s - N * ∑ j, Real.binEntropy (FiniteRankModel.relativeDimension (c.U j))) +
         (q + 1) * N * (A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (integerMatrixImage c.g c.S) - logRowSupport c.g)) := by
   have hw : A.Generated (integerMatrixImage c.g c.S) := generated_map _ c.word
-  have hl := (SubmoduleReindexing.mass_flat_add_mass_complement (integerMatrixImage c.g c.S)).trans
-      (SubmoduleReindexing.mass_intMap_of_injective c.inj c.S)
-  have hmid := SubmoduleReindexing.hasBound_sub_binEntropy c.steps ⟨c.e, c.reindex_block_sum⟩ hl N h
-  rw [← SubmoduleReindexing.flat_replicateSum, ← SubmoduleReindexing.projection_replicateSum] at hmid
-  have hMidStep := SubmoduleReindexing.hasBound_replicate_succ (SubmoduleReindexing.generated_replicateSum N hw) hmid q
-  rw [SubmoduleReindexing.tau_projection_replicateSum N hw, ← (SubmoduleReindexing.equivBasis_replicate_replicateSum N _).mass_eq,
-      SubmoduleReindexing.mass_copies, SubmoduleReindexing.mass_intMap_of_injective c.inj] at hMidStep
-  have e := ((SubmoduleReindexing.equivBasis_replicate_replicateSum N (integerMatrixImage c.g c.S)).symm.replicate2
-      (q + 1)).trans (SubmoduleReindexing.copies_copies_reindex _ _ _)
-  refine (SubmoduleReindexing.hasBound_replicate_of_map c.inj c.word c.bound _ (e.has_bound hMidStep)).mono (le_of_eq ?_)
+  have hl := (MassReindexing.mass_flat_add_mass_complement (integerMatrixImage c.g c.S)).trans
+      (MassReindexing.mass_intMap_of_injective c.inj c.S)
+  have hmid := MassReindexing.hasBound_sub_binEntropy c.steps ⟨c.e, c.reindex_block_sum⟩ hl N h
+  rw [← MassReindexing.flat_replicateSum, ← MassReindexing.projection_replicateSum] at hmid
+  have hMidStep := MassReindexing.hasBound_replicate_succ (MassReindexing.generated_replicateSum N hw) hmid q
+  rw [MassReindexing.tau_projection_replicateSum N hw, ← (MassReindexing.equivBasis_replicate_replicateSum N _).mass_eq,
+      MassReindexing.mass_copies, MassReindexing.mass_intMap_of_injective c.inj] at hMidStep
+  have e := ((MassReindexing.equivBasis_replicate_replicateSum N (integerMatrixImage c.g c.S)).symm.replicate2
+      (q + 1)).trans (MassReindexing.copies_copies_reindex _ _ _)
+  refine (MassReindexing.hasBound_replicate_of_map c.inj c.word c.bound _ (e.has_bound hMidStep)).mono (le_of_eq ?_)
   push_cast
   ring
 
@@ -89,12 +89,12 @@ theorem iterate_bound_of_nonneg_gain (hc : 0 ≤ c.iterationGain) (L : ℕ) (hL 
         ((L : ℝ) - 1) ^ j * L ^ (k - j)) := by
   obtain ⟨q, rfl⟩ : ∃ q, L = q + 1 := ⟨L - 1, by omega⟩
   induction k generalizing α with
-  | zero => exact (HasConeLowerBound.self2 _ α).mono (by rw [SubmoduleReindexing.mass_copies]; simp)
+  | zero => exact (HasConeLowerBound.self2 _ α).mono (by rw [MassReindexing.mass_copies]; simp)
   | succ k ih =>
     rw [pow_succ (q + 1) k, geometric_weight_sum_succ]
     refine (c.iteration_step_bound q _ (ih (α - c.r))).mono ?_
     have hH : 0 ≤ ((q : ℝ) + 1) ^ k * ∑ j, Real.binEntropy (FiniteRankModel.relativeDimension (c.U j)) :=
-      mul_nonneg (by positivity) (Finset.sum_nonneg fun j _ => SubmoduleReindexing.binEntropy_mass_nonneg _)
+      mul_nonneg (by positivity) (Finset.sum_nonneg fun j _ => MassReindexing.binEntropy_mass_nonneg _)
     unfold iterationGain
     push_cast
     rw [pow_succ]

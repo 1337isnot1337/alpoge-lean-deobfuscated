@@ -13,7 +13,7 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory
 namespace ArithmeticModel
-namespace SubmoduleReindexing
+namespace MassReindexing
 variable {A : ArithmeticModel} {ι κ μ ν : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
 
 def ReindexEquivalent (S : A.M.Sub ι) (S' : A.M.Sub κ) : Prop := ∃ e : ι ≃ κ, reindexSub e S = S'
@@ -204,6 +204,6 @@ theorem mass_intMap_of_injective {g : Matrix κ ι ℤ} (hg : Function.Injective
 theorem binEntropy_mass_nonneg (U : A.M.Sub Unit) : 0 ≤ Real.binEntropy (FiniteRankModel.relativeDimension U) :=
   Real.binEntropy_nonneg ENNReal.toReal_nonneg ((FiniteRankModel.dim_strictMono.monotone le_top).trans A.mass.le)
 
-end SubmoduleReindexing
+end MassReindexing
 end ArithmeticModel
 end AuxiliaryTheory

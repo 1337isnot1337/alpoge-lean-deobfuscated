@@ -108,8 +108,8 @@ section GroundRelation
 variable {a' : GroupAction2 (finitaryGL p) N} {c : EquivariantDimensionMap (a.comp (reindexHom p succEmbedding)) a'} {b' : N.F}
   (hc : FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap Φ.b b')
 include hc
-private theorem pencil_norm_lower_bound : (p ^ 2 + 1) * norm2 (residual Φ c b' (e p 0)) ^ 2 + p * (X.S ^ 2 - 2 * norm2 Φ.shiftedVertexProduct ^ 2) ≤
-    projectiveStarNorm (fun s => residual Φ c b' (projectiveVector s)) ^ 2 := by
+private theorem pencil_norm_lower_bound : (p ^ 2 + 1) * norm2 (residualFiltration Φ c b' (e p 0)) ^ 2 + p * (X.S ^ 2 - 2 * norm2 Φ.shiftedVertexProduct ^ 2) ≤
+    projectiveStarNorm (fun s => residualFiltration Φ c b' (projectiveVector s)) ^ 2 := by
   have h₁ := Φ.projectiveStarNorm_lower_bound.trans_eq (add_zero _)
   have h₂ := sq_projective_bound_le_residual_add Φ hc hM (Φ.level_H0 zero_le_two) ((p : ℝ≥0) / (p + 1))
   have hk : (p : ℝ) + 1 ≠ 0 := by positivity
@@ -123,9 +123,9 @@ private theorem pencil_norm_lower_bound : (p ^ 2 + 1) * norm2 (residual Φ c b' 
   rw [normFromZero_sq_residual Φ hc (e_ne_zero2 0), norm_H0_sq_eq_vectorStarNormSq, vectorStarNorm_sq_eq hM, norm_b_sq_expansion]
   linarith
 private theorem half_S_sq_le_shifted_add_gram (hb' : ∀ g, a'.toFiltration3 g b' = b') :
-    X.S ^ 2 / 2 ≤ norm2 Φ.shiftedVertexProduct ^ 2 + pairing2 (residual Φ c b' (e p 0)) (residual Φ c b' (e p 1)) := by
+    X.S ^ 2 / 2 ≤ norm2 Φ.shiftedVertexProduct ^ 2 + pairing2 (residualFiltration Φ c b' (e p 0)) (residualFiltration Φ c b' (e p 1)) := by
   have h₁ := Φ.pencil_norm_lower_bound hM hc
-  have h₂ := projectiveStarNorm_sq_le_of_gram ((mass_eq_of_dimensionMap c.toDimensionPreservingMap).trans hM) (fun s => residual Φ c b' (projectiveVector s))
+  have h₂ := projectiveStarNorm_sq_le_of_gram ((mass_eq_of_dimensionMap c.toDimensionPreservingMap).trans hM) (fun s => residualFiltration Φ c b' (projectiveVector s))
     (fun s => normFromZero_sq_residual Φ hc (projectiveVector_ne_zero s)) fun _ _ h => gram_residual_projective_eq Φ hb' h
   rw [normFromZero_sq_residual Φ hc (e_ne_zero2 0)] at h₁
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
@@ -142,26 +142,26 @@ theorem exists_residual_vector_system (hb : norm2 Φ.shiftedVertexProduct ^ 2 �
       dist (Q.F (e p 0)) ((((p : ℝ≥0) + 1) / 2) • c.toFiltration3 (X.f 1)) ^ 2 = X.S ^ 2 / 2 ∧
       ∀ G : EquivariantFiltrationPair a, Φ.HasDefectBound G 0 → ∃ G' : EquivariantFiltrationPair a', c.MapsBasePair (G.reindex succEmbedding) G' ∧ Q.CompatibleWith G' := by
   have hbl : norm2 Φ.shiftedVertexProduct ^ 2 = X.S ^ 2 / 2 := le_antisymm hb (Φ.half_S_sq_le_norm_shifted_sq hM)
-  have hGramZero : pairing2 (residual Φ c b' (e p 0)) (residual Φ c b' (e p 1)) = 0 :=
+  have hGramZero : pairing2 (residualFiltration Φ c b' (e p 0)) (residualFiltration Φ c b' (e p 1)) = 0 :=
     le_antisymm (gram_residual_e_zero_e_one_nonpos Φ hc hb') (by linarith [Φ.half_S_sq_le_shifted_add_gram hM hc hb'])
-  have star : (p ^ 2 + 1) * norm2 (residual Φ c b' (e p 0)) ^ 2 ≤ projectiveStarNorm (fun s => residual Φ c b' (projectiveVector s)) ^ 2 := by
+  have star : (p ^ 2 + 1) * norm2 (residualFiltration Φ c b' (e p 0)) ^ 2 ≤ projectiveStarNorm (fun s => residualFiltration Φ c b' (projectiveVector s)) ^ 2 := by
     have := Φ.pencil_norm_lower_bound hM hc
     rw [hbl] at this
     linarith
-  have flat : residual Φ c b' (e p 0 + e p 1) ⊞₂ residual Φ c b' (e p 1) = residual Φ c b' (e p 0) ⊞₂ residual Φ c b' (e p 1) := by
-    have := box_eq_of_starNorm_sq_ge (fun s => residual Φ c b' (projectiveVector s))
+  have flat : residualFiltration Φ c b' (e p 0 + e p 1) ⊞₂ residualFiltration Φ c b' (e p 1) = residualFiltration Φ c b' (e p 0) ⊞₂ residualFiltration Φ c b' (e p 1) := by
+    have := box_eq_of_starNorm_sq_ge (fun s => residualFiltration Φ c b' (projectiveVector s))
       (fun s => (normFromZero_sq_residual Φ hc (projectiveVector_ne_zero s)).trans (normFromZero_sq_residual Φ hc (e_ne_zero2 0)).symm)
       (fun _ _ h => (gram_residual_projective_eq Φ hb' h).trans hGramZero) star (a := OnePoint.infty) (b := (1 : ZMod p))
       (s := (0 : ZMod p)) (OnePoint.infty_ne_coe _) (OnePoint.infty_ne_coe _) (by simp)
     simp only [projectiveVector, _root_.one_smul, _root_.zero_smul, add_zero] at this
     rw [box_comm, this, box_comm]
-  refine ⟨⟨residual Φ c b', fun g _ => action_residual Φ hb' g, fun r v hr => by rw [residual, Φ.H_smul_weight r v hr, residual], firstMoment_residual_e_zero Φ hc, hGramZero,
+  refine ⟨⟨residualFiltration Φ c b', fun g _ => action_residual Φ hb' g, fun r v hr => by rw [residualFiltration, Φ.H_smul_weight r v hr, residualFiltration], firstMoment_residual_e_zero Φ hc, hGramZero,
     flat⟩, fun _ => rfl, fun _ => gram_residual_eventually_fixed_nonpos Φ hc hb', star, ?_, fun G hG => ?_⟩
   ·
     have hCancelTwo : X.cancelsAt 2 Φ.H₀ := Φ.level_H0 le_rfl
     have h₁ := (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h X 1) (cancelsAt_succ_base Φ hCancelTwo 0) (Φ.level_H0 one_le_two)).2
     rw [(gram_base_f_h_succ_eq_zero Φ hCancelTwo 0).1, gram_H_zero_f_one] at h₁
-    change dist (residual Φ c b' (e p 0)) _ ^ 2 = _
+    change dist (residualFiltration Φ c b' (e p 0)) _ ^ 2 = _
     rw [EquivariantDimensionMap.toFiltration3, dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, h₁, normFromZero_sq_residual Φ hc (e_ne_zero2 0), norm_H0_sq_eq_vectorStarNormSq, vectorStarNorm_sq_eq hM,
       norm_b_sq_expansion, hbl, norm_toFiltration, X.norm_F_eq (e_ne_zero2 1)]
     push_cast

@@ -14,7 +14,7 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory
 namespace ArithmeticModel
-namespace SubmoduleReindexing
+namespace MassReindexing
 variable {A : ArithmeticModel} {ι κ μ ν : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν] {α s s' : ℝ}
 
 theorem hasBound_sum {S : A.M.Sub ι} {T : A.M.Sub κ} (hS : A.HasConeLowerBound S α s) (hT : A.HasConeLowerBound T α s') :
@@ -125,6 +125,6 @@ theorem hasBound_sub_binEntropy {θ : Type} [Fintype θ] {I : A.M.Sub ι} {K : A
     nsmul_eq_mul, ← Finset.mul_sum, Finset.sum_add_distrib]
   ring
 
-end SubmoduleReindexing
+end MassReindexing
 end ArithmeticModel
 end AuxiliaryTheory

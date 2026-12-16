@@ -13,7 +13,7 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory
 namespace ArithmeticModel
-namespace SubmoduleReindexing
+namespace MassReindexing
 variable {A : ArithmeticModel} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
 omit [Fintype ι] in
@@ -106,6 +106,6 @@ theorem mem_productSub_iff (U : ι → A.M.Sub Unit) (x : ι → A.M.W) : x ∈ 
   rw [productSub_eq_perm_stack, mem_reindex, mem_pi2]
   rfl
 
-end SubmoduleReindexing
+end MassReindexing
 end ArithmeticModel
 end AuxiliaryTheory

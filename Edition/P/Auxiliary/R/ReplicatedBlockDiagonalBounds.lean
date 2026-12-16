@@ -15,7 +15,7 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory
 namespace ArithmeticModel
-namespace SubmoduleReindexing
+namespace MassReindexing
 variable {A : ArithmeticModel} {ι κ μ ν : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
 
 abbrev blockDiagRepeat (n : ℕ) (t : Matrix κ ι ℤ) : Matrix (κ × Fin n) (ι × Fin n) ℤ := Matrix.blockDiagonal fun _ => t
@@ -158,6 +158,6 @@ theorem tau_projection_replicateSum (n : ℕ) {S : A.M.Sub (ι ⊕ κ)} (h : A.G
   · by_cases hj : j' = j <;> by_cases hi : i = k <;> simp [projLeft, Matrix.blockDiagonal_apply, hi, hj, Ne.symm]
   · simp [projLeft, Matrix.blockDiagonal_apply]
 
-end SubmoduleReindexing
+end MassReindexing
 end ArithmeticModel
 end AuxiliaryTheory
