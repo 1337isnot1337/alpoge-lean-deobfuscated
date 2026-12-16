@@ -24,7 +24,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [BombieriLangHeights · C](../Guides/BombieriLangHeights.md) | project-05 | 3,503 / 3,503 | 2,178 / 3,503 | [Read Lean](Statements/BombieriLangHeightsProvedC.lean) |
 | [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 4,235 / 4,235 | 2,652 / 4,235 | [Read Lean](Statements/BombieriLangHeightsProvedD.lean) |
 | [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 5,859 / 5,859 | 2,931 / 5,859 | [Read Lean](Statements/BombieriLangHypersurfaceProved.lean) |
-| [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 3,011 / 3,011 | 2,614 / 3,011 | [Read Lean](Statements/ClassGroupsAndFieldsProved.lean) |
+| [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 3,011 / 3,011 | 3,011 / 3,011 | [Read Lean](Statements/ClassGroupsAndFieldsProved.lean) |
 | [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 2,182 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedC.lean) |
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 2,182 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
 | [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,254 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
@@ -33,9 +33,9 @@ A statement split across several projects needs every part. Follow a statement l
 | [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,963 / 2,963 | 2,183 / 2,963 | [Read Lean](Statements/EffectiveMordellSharpProvedA.lean) |
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 4,263 / 4,263 | 2,353 / 4,263 | [Read Lean](Statements/EffectiveMordellSharpProvedB.lean) |
 | [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 3,003 / 3,003 | 2,111 / 3,003 | [Read Lean](Statements/EffectiveRidoutProved.lean) |
-| [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,564 / 2,564 | 2,513 / 2,564 | [Read Lean](Statements/EffectiveRothProved.lean) |
+| [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,564 / 2,564 | 2,564 / 2,564 | [Read Lean](Statements/EffectiveRothProved.lean) |
 | [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 3,268 / 3,268 | 2,324 / 3,268 | [Read Lean](Statements/EffectiveShafarevichProved.lean) |
-| [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,716 / 2,716 | 2,581 / 2,716 | [Read Lean](Statements/EffectiveSubspaceProved.lean) |
+| [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,716 / 2,716 | 2,716 / 2,716 | [Read Lean](Statements/EffectiveSubspaceProved.lean) |
 | [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 3,736 / 3,736 | 2,224 / 3,736 | [Read Lean](Statements/ErdosSzemerediProved.lean) |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 1,960 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
 | [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 2,224 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
@@ -44,7 +44,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 2,211 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 6,211 / 6,211 | 3,269 / 6,211 | [Read Lean](Statements/HeightConjectureProved.lean) |
 | [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 9,943 / 9,943 | 4,728 / 9,943 | [Read Lean](Statements/LangSilvermanConjectureProved.lean) |
-| [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,696 / 2,696 | 2,630 / 2,696 | [Read Lean](Statements/MordellPlaneCurvesProved.lean) |
+| [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,696 / 2,696 | 2,696 / 2,696 | [Read Lean](Statements/MordellPlaneCurvesProved.lean) |
 | [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 3,800 / 3,800 | 2,305 / 3,800 | [Read Lean](Statements/PolynomialValuesProvedA.lean) |
 | [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 3,818 / 3,818 | 2,305 / 3,818 | [Read Lean](Statements/PolynomialValuesProvedB.lean) |
 | [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,835 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
