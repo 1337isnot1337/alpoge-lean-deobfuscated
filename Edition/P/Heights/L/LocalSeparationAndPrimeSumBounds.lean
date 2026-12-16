@@ -94,24 +94,24 @@ theorem log_prime_le_coeff_sum_or_discriminant {p l n r r' a M N D : ℕ} {Δ : 
       v ϖ * (localSupNorm v (μ * γ j i) * localSupNorm v (s ∘ (μ * γ j i)))) → (∀ i ∈ I, μ * α j i ≠ 0 ∧ s ∘ (μ * β j i) ≠ 0 ∧ ¬ ProjectivelyCongruent v (μ * α j i) (s ∘ (μ * β j i))) →
       a * ((I.card : ℝ) + r' - r) * -Real.log (v ϖ) ≤ Δ) :
     r * M * Real.log p ≤ 2 * D * ∑ i, |Real.log (v (c i))| ∨ a * r * Real.log p ≤ 4 * N * D * Δ := by
-  obtain ⟨π, hPiMem, hPiNeZero, hPiAux, hπ⟩ := hUniformK
-  obtain ⟨ϖ, place2, hUniformizer, hUniformizerSpec, hϖ⟩ := hUniformF
+  obtain ⟨π, hPiMem, hPiNeZero, hPiValLtOne, hπ⟩ := hUniformK
+  obtain ⟨ϖ, place2, hUniformizerNeZero, hUniformizerSpec, hϖ⟩ := hUniformF
   have hLogBound : ∀ z ∈ F, z ≠ 0 → v z < 1 → Real.log p ≤ D * -Real.log (v z) ∧ 0 ≤ -Real.log (v z) := fun z m z0 hValZeta2 => by
     have := Real.log_le_log (pow_pos (v.pos z0) D) (d z m hValZeta2)
     rw [Real.log_pow, Real.log_inv] at this
     exact ⟨by linarith, neg_nonneg.2 (Real.log_nonpos (v.nonneg z) hValZeta2.le)⟩
   choose m hm using fun i => hπ _ (hc i).1 (hc i).2.1
   refine (many_large_or_exists_large_fiber hRPos31 hN j m).imp (fun h => ?_) fun ⟨j₀, m₀, I, hI, h⟩ => ?_
-  · obtain ⟨l1, hLogNonneg66⟩ := hLogBound π (hF π hPiMem).1 hPiNeZero hPiAux
+  · obtain ⟨l1, hLogNonneg⟩ := hLogBound π (hF π hPiMem).1 hPiNeZero hPiValLtOne
     have h1 := (Finset.card_nsmul_le_sum (Finset.univ.filter fun i => (M : ℤ) < |m i|) (fun i => |Real.log (v (c i))|) (M * -Real.log (v π)) fun i hi => by
-      rw [hm, Real.log_zpow, abs_mul, abs_of_nonpos (neg_nonneg.1 hLogNonneg66)]
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Finset.mem_filter.1 hi).2.le) hLogNonneg66).trans (Finset.sum_le_univ_sum_of_nonneg fun i => abs_nonneg _)
+      rw [hm, Real.log_zpow, abs_mul, abs_of_nonpos (neg_nonneg.1 hLogNonneg)]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Finset.mem_filter.1 hi).2.le) hLogNonneg).trans (Finset.sum_le_univ_sum_of_nonneg fun i => abs_nonneg _)
     rw [nsmul_eq_mul] at h1
     have h2 : (r : ℝ) ≤ 2 * (Finset.univ.filter fun i => (M : ℤ) < |m i|).card := by exact_mod_cast h
     refine le_trans ?_ (mul_le_mul_of_nonneg_left h1 (by positivity))
     exact (mul_le_mul (mul_le_mul_of_nonneg_right h2 M.cast_nonneg) l1 (Real.log_natCast_nonneg p) (by positivity)).trans_eq (by ring)
-  · obtain ⟨l1, hLogNonneg66⟩ := hLogBound ϖ place2 hUniformizer hUniformizerSpec
-    have hVecMem : Support2 k ![1, π ^ (-m₀)] := Fin.forall_fin_two.2 ⟨one_mem k, zpow_mem hPiMem _⟩
+  · obtain ⟨l1, hLogNonneg⟩ := hLogBound ϖ place2 hUniformizerNeZero hUniformizerSpec
+    have hSupportVec : Support2 k ![1, π ^ (-m₀)] := Fin.forall_fin_two.2 ⟨one_mem k, zpow_mem hPiMem _⟩
     have hs' : ∀ z ∈ k, v z ≤ 1 → v (s z - z) ≤ v ϖ := fun z hzMem hValZeta2 => by
       by_cases e : s z - z = 0
       · rw [e, map_zero]
@@ -119,14 +119,14 @@ theorem log_prime_le_coeff_sum_or_discriminant {p l n r r' a M N D : ℕ} {Δ : 
       obtain ⟨e, he⟩ := hϖ _ (sub_mem (hF z hzMem).2 (hF z hzMem).1) e
       have := hs z hzMem hValZeta2
       rw [he] at this ⊢
-      exact (zpow_le_zpow_right_of_le_one₀ (v.pos hUniformizer) hUniformizerSpec.le ((zpow_lt_one_iff_right_of_lt_one₀ (v.pos hUniformizer) hUniformizerSpec).1 this)).trans_eq (zpow_one _)
-    have h1 := lex j₀ ![1, π ^ (-m₀)] ϖ I hUniformizer hUniformizerSpec (fun i => (le_total _ _).elim (conjugate_minor_le_of_ratio_bound hs' (v.nonneg _) (corresponds_mul_supported hVecMem (hCorresponds j₀ i))) fun le => by
-      rw [v.map_sub]; exact conjugate_minor_le_of_ratio_bound hs' (v.nonneg _) (corresponds_mul_supported hVecMem (hCorresponds j₀ i)) le) fun i hi => by
+      exact (zpow_le_zpow_right_of_le_one₀ (v.pos hUniformizerNeZero) hUniformizerSpec.le ((zpow_lt_one_iff_right_of_lt_one₀ (v.pos hUniformizerNeZero) hUniformizerSpec).1 this)).trans_eq (zpow_one _)
+    have h1 := lex j₀ ![1, π ^ (-m₀)] ϖ I hUniformizerNeZero hUniformizerSpec (fun i => (le_total _ _).elim (conjugate_minor_le_of_ratio_bound hs' (v.nonneg _) (corresponds_mul_supported hSupportVec (hCorresponds j₀ i))) fun le => by
+      rw [v.map_sub]; exact conjugate_minor_le_of_ratio_bound hs' (v.nonneg _) (corresponds_mul_supported hSupportVec (hCorresponds j₀ i)) le) fun i hi => by
       obtain ⟨rfl, rfl⟩ := hI i hi
       have p2 := affine_pair_mul_proportional (π ^ (-m i)) (hc i).2.2.2.2
       rw [mul_assoc] at p2
       have u := abs_primitive_root_and_sub_one hNonarch5 pp pl ne (vp.trans_lt (inv_lt_one_of_one_lt₀ (by exact_mod_cast pp.one_lt))) (hc i).2.2.1
-      exact not_congruent_of_separated_unit_twist hNonarch5 hs (affine_pair_mul_proportional _ (hc i).2.2.2.1) p2 (affine_coord_mem_of_corresponds (corresponds_mul_supported hVecMem (oβ _ i)) p2) (by rw [map_mul, map_zpow₀, hm, ← zpow_add₀ (v.pos hPiNeZero).ne', add_neg_cancel, zpow_zero]) u.1 u.2
+      exact not_congruent_of_separated_unit_twist hNonarch5 hs (affine_pair_mul_proportional _ (hc i).2.2.2.1) p2 (affine_coord_mem_of_corresponds (corresponds_mul_supported hSupportVec (oβ _ i)) p2) (by rw [map_mul, map_zpow₀, hm, ← zpow_add₀ (v.pos hPiNeZero).ne', add_neg_cancel, zpow_zero]) u.1 u.2
     have h2 : r + 4 * N * r ≤ 4 * N * (I.card + r') := by
       rcases le_total r r' with q | q
       · nlinarith [Nat.mul_le_mul_left (4 * N) q]
@@ -358,11 +358,11 @@ theorem CanonicalHeights2.P.consequence_of_local_separation (slot_degree_growth_
   have : Nonempty AlgebraicAbsoluteValue := ⟨AbsoluteValue.trivial⟩
   choose! v s' v1 v2 v3 using hv
   have hDetCondition : ∀ (m : ℕ) d, d = m • b → ∀ z : Fin r → T × T, (∀ i, z i ∈ degree4 (boundedSignedSums S W) d) → (of fun i l => c (z i) * row (hGram x s) (X ^ 33) a₁ b₁ (z i) (j l)).det ≠ 0 → ∀ P' ⊆ P,
-      ∑ p ∈ P', orthogonalityDefect (v p) (of fun i l => c (z i) * row (hGram x s) (X ^ 33) a₁ b₁ (z i) (j l)) ≤ X ^ 2 * (r * (5 * X ^ 67 * U)) := fun m d e z hz dt P' hMem137 => by
+      ∑ p ∈ P', orthogonalityDefect (v p) (of fun i l => c (z i) * row (hGram x s) (X ^ 33) a₁ b₁ (z i) (j l)) ≤ X ^ 2 * (r * (5 * X ^ 67 * U)) := fun m d e z hz dt P' hSubset => by
     have a1 := fun i => yb m d e _ (hz i) _ le_rfl
     have a2 := fun i => yb m d e _ (hz i) 1 (pow_pos x0 _)
     simp only [one_nsmul] at a2
-    refine ((matrix_construction_of_height_formula F r (X ^ 2) _ hFSpec hFinrankLe dt fun i => corresponds_smul_reindex (c0 _) j (corresponds_tensor (corresponds_tensor_pow _ (a1 i).2) (corresponds_tensor_pow _ (a2 i).2))).1 P' v fun p m => v1 p (hMem137 m)).trans ?_
+    refine ((matrix_construction_of_height_formula F r (X ^ 2) _ hFSpec hFinrankLe dt fun i => corresponds_smul_reindex (c0 _) j (corresponds_tensor (corresponds_tensor_pow _ (a1 i).2) (corresponds_tensor_pow _ (a2 i).2))).1 P' v fun p m => v1 p (hSubset m)).trans ?_
     have a3 := Finset.sum_le_card_nsmul Finset.univ _ _ fun i _ => (hAction4 hk (hBasis22.ne _) (hBasis22.ne _) (c0 (z i)) j (a1 i).1 (a2 i).1).trans
       (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hSumLe) (by linarith))
     rw [Finset.card_fin, nsmul_eq_mul, Nat.cast_pow] at a3
@@ -375,21 +375,21 @@ theorem CanonicalHeights2.P.consequence_of_local_separation (slot_degree_growth_
   choose a' ha' ea' using fun i => (hz i).2
   obtain rfl : (fun i => (a i, a i + b)) = z := funext hFactorEq2
   obtain rfl : (fun i => (a' i, a' i)) = z' := funext fun i => (congrArg (Prod.mk (a' i)) (add_zero (a' i)).symm).trans (ea' i)
-  choose coeffIndex4 cc zeta3 c1 c2 hCorresponds2 hCoeffBound50 widthFactor using fun i => hE (a i)
+  choose coeffIndex cc zeta3 c1 c2 hCorresponds2 hBetaOrthogonal widthFactor using fun i => hE (a i)
   have hCorresp : ∀ j, ∀ a ∈ boundedSignedSums S W, ∀ (m : ℕ) w, w = a + m • b → Corresponds k' (Pm j *ᵥ degree_le_of_bounded_shear (2 * l) (x w)) := fun j a h m w e => corresponds_mulVec (hPmSpec j) (corresponds_tensor_pow (2 * l) (hHtBound a h m w e).2)
   have hCoeffMem : ∀ i, cc i ∈ k' := fun i => affine_coord_mem_of_corresponds (hCorresp _ _ (ha i) 0 _ (by simp)) (hCorresponds2 i)
   refine false_of_local_separation_bounds (e := fun p => ∑ i, |Real.log (v p (cc i))|) (Δ := fun p => orthogonalityDefect (v p) (of fun i l => c (a i, a i + b) * row (hGram x s) (X ^ 33) a₁ b₁ (a i, a i + b) (j l)) +
-    orthogonalityDefect (v p) (of fun i l => c (a' i, a' i) * row (hGram x s) (X ^ 33) a₁ b₁ (a' i, a' i) (j l))) hRPos31 (by omega) (show l ≤ X by omega) (by omega) ZX (hPowLeU 3 (by omega)) hP (fun p m ne => log_prime_le_coeff_sum_or_discriminant (s := s) (k := k') (c := cc) (j := coeffIndex4) (ζ := zeta3) (v1 p m).1 pl ne (v1 p m).2.1 (v1 p m).2.2
+    orthogonalityDefect (v p) (of fun i l => c (a' i, a' i) * row (hGram x s) (X ^ 33) a₁ b₁ (a' i, a' i) (j l))) hRPos31 (by omega) (show l ≤ X by omega) (by omega) ZX (hPowLeU 3 (by omega)) hP (fun p m ne => log_prime_le_coeff_sum_or_discriminant (s := s) (k := k') (c := cc) (j := coeffIndex) (ζ := zeta3) (v1 p m).1 pl ne (v1 p m).2.1 (v1 p m).2.2
     (fun z h h' => by rw [← v3 p m z h]; exact v2 p m z h') hF ((val F _ hFSpec hFinrankLe).1 p _ (v1 p m)).1 ((val k' _ fd hFinrankLeSq).1 p _ (v1 p m)).2 ((val F _ hFSpec hFinrankLe).1 p _ (v1 p m)).2
     (fun j i => Pm j *ᵥ degree_le_of_bounded_shear _ (x (a i))) (fun j i => Pm j *ᵥ degree_le_of_bounded_shear _ (x (a i + b))) (fun j i => Pm j *ᵥ degree_le_of_bounded_shear _ (x (a' i))) (fun j i => hCorresp j _ (ha i) 1 _ (by simp))
-    (fun j i => hCorresp j _ (ha' i) 0 _ (by simp)) (fun i => ⟨hCoeffMem i, c1 i, c2 i, hCorresponds2 i, hCoeffBound50 i⟩) hRPos31 ((Nat.mul_le_mul_right _ (hn.trans (Nat.pow_le_pow_left hLLe9 3))).trans hMemPow)
+    (fun j i => hCorresp j _ (ha' i) 0 _ (by simp)) (fun i => ⟨hCoeffMem i, c1 i, c2 i, hCorresponds2 i, hBetaOrthogonal i⟩) hRPos31 ((Nat.mul_le_mul_right _ (hn.trans (Nat.pow_le_pow_left hLLe9 3))).trans hMemPow)
     (hr.trans (Nat.mul_le_mul_left _ (monomial_span_rank_mono (Set.subset_union_right (s := degree4 (boundedSignedSums S W) b))))) fun j₀ μ ϖ I =>
       lex _ _ (hGram x s) (degree4 (boundedSignedSums S W) b ∪ degree4 (boundedSignedSums S W) 0) p (v p) r K (X ^ 84) (2 * l) (fun l w => c w * row (hGram x s) (X ^ 33) a₁ b₁ w (j l))
         (fun i => (a i, a i + b)) (fun i => (a' i, a' i)) (fun w => μ * Pm j₀ *ᵥ degree_le_of_bounded_shear _ (x w.1))
         (fun w => s ∘ (μ * Pm j₀ *ᵥ degree_le_of_bounded_shear _ (x w.2))) ϖ I (v1 p m) hBasis22.ne (fun i => ⟨.inl (hz i).1, .inr (hz i).2⟩) d1 d2 (fun f h => sp f (hc.ge h)) (conjugate_product_mem_monomial_span (Pm j₀) μ))
-    (fun P' hMem137 => ?_) fun P' hMem137 => Finset.sum_add_distrib.trans_le ((add_le_add (hDetOne P' hMem137) (hDetZero P' hMem137)).trans_eq (two_mul _).symm)
+    (fun P' hSubset => ?_) fun P' hSubset => Finset.sum_add_distrib.trans_le ((add_le_add (hDetOne P' hSubset) (hDetZero P' hSubset)).trans_eq (two_mul _).symm)
   rw [Finset.sum_comm]
-  refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => ((val k' _ fd hFinrankLeSq).2 _ (hCoeffMem i) (c1 i) P' v fun p m => v1 p (hMem137 m)).trans ?_).trans_eq (by rw [Finset.card_fin, nsmul_eq_mul])
+  refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => ((val k' _ fd hFinrankLeSq).2 _ (hCoeffMem i) (c1 i) P' v fun p m => v1 p (hSubset m)).trans ?_).trans_eq (by rw [Finset.card_fin, nsmul_eq_mul])
   have hLgLeX : (l : ℝ) * g + 1 ≤ X := by exact_mod_cast hLLe9
   rw [Nat.cast_pow]
   exact mul_le_mul_of_nonneg_left ((widthFactor i _ fun m => (hHtBound _ (ha i) m _ rfl).1).trans (mul_le_mul (Nat.cast_le.2 (by omega))
