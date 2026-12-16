@@ -1,6 +1,30 @@
 /- Reading edition
-Converts a uniform bound on the proportion of polynomial values divisible by large prime
-squares into a bound on the multivariate Euler product truncation error.
+P.M94607 · A count of large prime squares bounds the tail of the density product
+
+Let F be an integer polynomial in n variables, and let P_z be the product over the primes p ≤ z
+of 1 − R(p^k) / p^(kn), with R as in P.M19267. The density c is the infimum of all P_z. Let
+k ≥ 2 and 0 < η ≤ 1. Let δ and X₁ be real numbers such that for every X ≥ X₁ and every box B in
+[−X, X]^n with all side lengths at least X^η, at most δ |B| points x of B have p² ∣ F(x) for
+some prime p > z. Then
+
+  0 ≤ P_z − c ≤ δ.
+
+So a statement about points in large boxes controls the factors of the product with p > z. No
+bound for the number of zeros of F modulo p^k is needed here.
+
+Compare P_z with P_w for an arbitrary w, using the box B = [0, L]^n with a positive integer L.
+Let A_z be the number of x in B with p^k ∤ F(x) for all p ≤ z, and define A_w in the same way.
+
+  Lines 79–101: by P.M19267 and P.M46276, A_z differs from P_z |B| by at most (2n Q_z / L) |B|,
+    where Q_z is the product of p^k over p ≤ z. The same holds for w.
+  Lines 104–122: a point counted in A_z but not in A_w has p^k ∣ F(x) for a prime p with p > z.
+    As k ≥ 2, it is one of the at most δ |B| points with p² ∣ F(x).
+
+Hence P_z ≤ P_w + δ + (2n Q_z + 2n Q_w) / L. Here z and w are fixed and L may be as large as we
+like, so P_z ≤ P_w + δ (lines 133–175). The box [0, L]^n is allowed for X = L because η ≤ 1
+(lines 124–131). Taking the infimum over w gives the result (lines 177–187).
+
+P.M37003 applies this with δ = 1/(3(b + 1)).
 -/
 
 module

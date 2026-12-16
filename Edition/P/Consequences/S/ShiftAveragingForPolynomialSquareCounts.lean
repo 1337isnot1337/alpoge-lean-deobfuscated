@@ -1,6 +1,50 @@
 /- Reading edition
-Combines intermediate prime estimates and shift averaging with a bound on exceptional
-starting points where one of the shifted polynomial values vanishes.
+P.M65829 · Large prime squares in one variable, from a bound for consecutive values
+
+Let r, A, a, b and z be natural numbers with z ≥ 18 (r + 1)(b + 1), and let X be at least an
+explicit threshold. The numbers r, A, a and b may be zero. Let f be a nonzero integer polynomial
+of degree at most r with all coefficients at most X^A in absolute value. Let u and v be integer
+polynomials and D an integer with
+
+  u f + v f' = D.
+
+Let t be an integer and H a natural number with −X ≤ t, t + H ≤ X and H ≥ X^(1/(a + 1)). Then
+at most H / (b + 1) integers m with t < m ≤ t + H have p² ∣ f(m) for some prime p > z that
+divides neither D nor the leading coefficient of f. The prime may vary with m. For D = 0 there
+is no such prime.
+
+The module takes three estimates as hypotheses: the bound for medium primes proved in P.M18087,
+the count along arithmetic progressions proved in P.M90788, and the shift bound stated below.
+
+The coefficients of f may grow with X. This matters in P.M18932, where f is the restriction of a
+polynomial in several variables to a line, and the line moves with the box.
+
+Primes with p z ≤ H (lines 130–140). By P.M18087 they account for at most 3 r H / z integers m,
+which is at most H / (6(b + 1)).
+
+Primes with p z > H (lines 82–129). The threshold gives z ≤ X^(1/(2(a + 1))), and therefore
+p > X^(1/(2(a + 1))). Let S be the set of m in the interval with p² ∣ f(m) for such a prime p
+that divides neither D nor the leading coefficient of f. The shift bound is a hypothesis about
+f, u, v and D as above. It says that if J consecutive values f(m), …, f(m + J − 1) are all
+nonzero, |m| ≤ 2X, and X is at least a threshold depending on J, then at most j₀ of these values
+are divisible by p² for some prime p > X^(1/(2(a + 1))) that divides neither D nor the leading
+coefficient. The prime may be a different one for each value. The number j₀ depends on r, A and
+a, but not on J. The threshold also depends on r, a and the constants C of a height bound.
+
+P.M63495 (line 122) derives the shift bound from five inputs: the lifting of a root modulo p² at
+a prime ideal, the choice of an irreducible factor of f with a root above p, a bound for shift
+valuations, a bound for the height of a root, and a bound for the discriminant of its field.
+P.M25550 (lines 28–31) obtains the third of these from the height bound with the constants C.
+
+The starting points m that matter satisfy t − J < m ≤ t + H, so |m| ≤ 2X because J ≤ X. More
+than j₀ of the numbers m, …, m + J − 1 can therefore lie in S only if one of the values is
+zero. As f is nonzero, this happens for at most r J integers m (lines 94–117).
+
+P.M90788 with l = 1 gives J |S| ≤ j₀ (H + J) + J · r J. Take J = 6 j₀ (b + 1) + 1. Then j₀ H / J
+is at most H / (6(b + 1)), and the threshold makes j₀ + r J at most H / (6(b + 1)) too. Hence
+|S| ≤ H / (3(b + 1)) (lines 118–129).
+
+The two parts add up to at most H / (b + 1) (lines 141–157).
 -/
 
 module
@@ -42,7 +86,7 @@ private theorem le_rpow_inv_of_pow_le {N X e : ℝ} (hN : 0 ≤ N) (k : ℕ) (hk
 
 theorem square_count_bound_of_shift_averaging : GoodPrimeTailFromShiftBound := by
   classical
-  intro C hMid hConj hPrime r A a b z hz X hX f u v D t₀ H hf hMonicRel hCoeffBound hBezout ht₀ htBound hH
+  intro C hMid hDoubleCount hPrime r A a b z hz X hX f u v D t₀ H hf hDegLe hCoeffBound hBezout ht₀ htBound hH
   have hT := hX
   simp only [goodPrimeSquareThreshold] at hT
   push_cast at hT
@@ -98,7 +142,7 @@ theorem square_count_bound_of_shift_averaging : GoodPrimeTailFromShiftBound := b
   have h1 := hMid f u v D hBezout t₀ H z hzGeOne
   have hCardBound : #{m ∈ Ioc (t₀ - ((J * 1 : ℕ) : ℤ)) (t₀ + (H : ℤ)) |
       j₀ < #{i ∈ range J | m + ((i * 1 : ℕ) : ℤ) ∈ S}} ≤ r * J := by
-    apply card_shifted_zeros_le_degree_mul f hf r J hMonicRel
+    apply card_shifted_zeros_le_degree_mul f hf r J hDegLe
     intro m hm
     rw [mem_filter] at hm
     by_contra hno
@@ -108,7 +152,7 @@ theorem square_count_bound_of_shift_averaging : GoodPrimeTailFromShiftBound := b
     have hmHi : (m : ℝ) ≤ ((t₀ + (H : ℤ) : ℤ) : ℝ) := by exact_mod_cast hhi
     push_cast [mul_one] at hmLo hmHi
     have habs : |(m : ℝ)| ≤ 2 * X := by rw [abs_le]; constructor <;> linarith
-    have hPrimeSpec := hPrime r A a J X hThreshLe f u v D m hf hMonicRel hCoeffBound hBezout habs hno
+    have hPrimeSpec := hPrime r A a J X hThreshLe f u v D m hf hDegLe hCoeffBound hBezout habs hno
     refine absurd (lt_of_lt_of_le hm.2
       ((card_le_card_of_injOn (fun i : ℕ => (i : ℤ)) ?_ ?_).trans hPrimeSpec)) (lt_irrefl _)
     · intro i hi
@@ -120,9 +164,9 @@ theorem square_count_bound_of_shift_averaging : GoodPrimeTailFromShiftBound := b
       exact ⟨by simpa using hiMem, p, hp, hPrimeLarge p hHp, hNotDvd29, hp2⟩
     · intro i _ j _ hij
       exact Nat.cast_injective hij
-  have hConjSpec := hConj S t₀ H 1 J j₀ Nat.one_pos (filter_subset _ _)
+  have hSBound := hDoubleCount S t₀ H 1 J j₀ Nat.one_pos (filter_subset _ _)
   have hS' : J * #S ≤ j₀ * (H + J * 1) + J * (r * J) :=
-    hConjSpec.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ hCardBound) _)
+    hSBound.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ hCardBound) _)
   have hSR : (J : ℝ) * #S ≤ j₀ * (H + J) + J * (r * J) := by
     have := (Nat.cast_le (α := ℝ)).2 hS'
     push_cast [mul_one] at this
@@ -137,7 +181,7 @@ theorem square_count_bound_of_shift_averaging : GoodPrimeTailFromShiftBound := b
   have hmid : (#M : ℝ) * (6 * B) ≤ H := by
     have hMCard : (#M : ℝ) * z ≤ 3 * f.natDegree * H := (le_div_iff₀ hzpos).1 h1
     have hd : (f.natDegree : ℝ) ≤ r + 1 := by
-      have : (f.natDegree : ℝ) ≤ r := by exact_mod_cast hMonicRel
+      have : (f.natDegree : ℝ) ≤ r := by exact_mod_cast hDegLe
       linarith
     have hk : ((r : ℝ) + 1) * (#M * (6 * B)) ≤ ((r : ℝ) + 1) * H := by
       linarith [mul_le_mul_of_nonneg_left hzLarge (Nat.cast_nonneg (α := ℝ) #M),

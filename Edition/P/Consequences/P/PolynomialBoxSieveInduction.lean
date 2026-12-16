@@ -1,6 +1,56 @@
 /- Reading edition
-Combines integer box fibre counts, four exceptional cases and polynomial coefficient
-bounds to derive the conditional sieve estimate by induction on the dimension.
+P.M18932 · Large prime squares in boxes: from n to n + 1 variables
+
+The statement T(n) concerns integer polynomials F in n variables that are squarefree over ℚ,
+with total degree at most e and all coefficients at most H in absolute value. For natural
+numbers a and b, let z(n, e, H, a, b) be the explicit cutoff, and let X be at least an explicit
+threshold. Then in every box B in [−X, X]^n with side lengths at least X^(1/(a + 1)), at most
+|B| / (b + 1) points x have p² ∣ F(x) for some prime p > z. The numbers a and b may be zero.
+
+The module proves that T(n) implies T(n + 1). Besides T(n) it assumes four statements: the
+estimate of P.M65829, a bound for common prime divisors, and two facts about F. The thresholds
+for X depend on the constants C of the height bound behind P.M65829.
+
+Write x = (t, y), where t is the first coordinate and y has n coordinates. The two facts about F
+come with explicit bounds for degrees and coefficients.
+
+  F = c(y) F₁(t, y), where c and F₁ are squarefree and coprime over ℚ, and F₁ has no nonconstant
+    factor over ℚ that depends on y alone. P.M71127 proves this from the bound for factors in
+    P.M17744.
+  U F₁ + V ∂F₁/∂t = D(y) for integer polynomials U, V and a nonzero D. Moreover ℓ D is coprime
+    to F₁ over ℚ, where ℓ(y) is the leading coefficient of F₁ as a polynomial in t. P.M49527
+    proves this from the bound for products in P.M66713.
+
+Suppose that p² ∣ F(x) and p > z. One of four things happens (lines 413–444).
+
+  1. p² ∣ c(y). Here T(n) applies to c, with a larger bound than H for the coefficients
+     (lines 235–259).
+  2. p divides both c(y) and F₁(x).
+  3. p divides both ℓ(y) D(y) and F₁(x).
+  4. p² ∣ F₁(x) and p ∤ ℓ(y) D(y).
+
+In cases 2 and 3 the prime p divides the values of two polynomials that are coprime over ℚ. For
+this situation the hypothesis EffectiveCommonPrimeSieve bounds the number of points by
+E |B| / z, for z ≥ 1 and X above a threshold that depends on z. The number E does not depend on
+z (lines 260–276).
+
+In case 4 fix y and look at f(t) = F₁(t, y), a polynomial in one variable (lines 277–376). If
+ℓ(y) D(y) = 0, the case is empty. Otherwise f has leading coefficient ℓ(y), and the second fact
+becomes U f + V f' = D(y) with y fixed. Let K bound the absolute values of the coefficients of
+F₁. As y lies in the box, its coordinates are at most X in absolute value, and the coefficients
+of f are at most (e + 1)^n K X^e. The threshold gives (e + 1)^n K ≤ X, so this is at most
+X^(e + 1) ≤ (X + 1)^(e + 1) (lines 221–224 and 315–323). P.M65829, applied with X + 1 in place
+of X, allows coefficients of that size and bounds the number of t. The side of B in the
+direction t has length at least X^(1/(a + 1)), so it contains at least
+X^(1/(a + 1)) + 1 ≥ (X + 1)^(1/(a + 1)) integers, as P.M65829 requires (lines 185–189 and
+356–360). Summing over y gives the bound for B (lines 377–396).
+
+Each case has at most |B| / (4(b + 1)) points, so together there are at most |B| / (b + 1). For
+this reason cases 1 and 4 are applied with 4b + 3 in place of b, since (4b + 3) + 1 = 4(b + 1).
+The cutoff z for n + 1 variables is the sum of the four numbers that the cases need
+(lines 203–217).
+
+P.M02344 proves T(0), and P.M25550 carries out the induction. P.M37003 uses T(n).
 -/
 
 module
@@ -195,7 +245,7 @@ private theorem rpow_add_one_le {X η : ℝ} (hX : 0 ≤ X) (hNonneg73 : 0 ≤ �
 
 theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
   classical
-  intro C hCountBound hTailContraction hContent hPairs n hIAux F hF e H hsize a b X hX lo hi hB
+  intro C hCommonPrimes hOneVarTail hContent hDerivBezout n hInduction F hF e H hsize a b X hX lo hi hB
   obtain ⟨c, F₁, rfl, hc, hF₁, hcF, hprim, hFOneHeight, hsF⟩ := hContent n F e H hF hsize
   have hT : largeSquareBoxThreshold C (n + 1) e H a b =
       largeSquareBoxThreshold C n e (factorHeightBound (n + 1) e H) a (4 * b + 3) +
@@ -217,7 +267,7 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
   obtain ⟨factorBound, hFactorBound⟩ : ∃ factorBound, factorHeightBound (n + 1) e H = factorBound := ⟨_, rfl⟩
   rw [hz] at hT hL ⊢
   rw [hFactorBound] at hT hL hFOneHeight hsF
-  obtain ⟨U, V, D, -, hUV, hDF, hDBound⟩ := hPairs n F₁ e factorBound hF₁ hprim hsF
+  obtain ⟨U, V, D, -, hUV, hDF, hDBound⟩ := hDerivBezout n F₁ e factorBound hF₁ hprim hsF
   obtain ⟨hX₁, hX₂, hX₃, hXLarge, hXFifth, -⟩ := summands_le_sum_six hT
   obtain ⟨hz₁, hz₂, hzGe, hzBound9⟩ := summands_le_sum_four hL
   have hThresholdLeX : ∀ m : ℕ, m ≤ largeSquareBoxThreshold C (n + 1) e H a b → (m : ℝ) ≤ X :=
@@ -240,7 +290,7 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
   have hS₁ : (#{x ∈ Icc lo hi | ∃ p : ℕ, p.Prime ∧ z < p ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.tail x) c} : ℝ) ≤
         #(Icc lo hi) / (4 * ((b : ℝ) + 1)) := by
-    have h := hIAux c hc e factorBound hFOneHeight a (4 * b + 3) X (hThresholdLeX _ hX₁) _ _ hBt
+    have h := hInduction c hc e factorBound hFOneHeight a (4 * b + 3) X (hThresholdLeX _ hX₁) _ _ hBt
     rw [hCastEq] at h
     have hmono : #{y ∈ Icc (Fin.tail lo) (Fin.tail hi) | ∃ p : ℕ, p.Prime ∧ z < p ∧
         (p : ℤ) ^ 2 ∣ MvPolynomial.eval y c} ≤
@@ -268,10 +318,10 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
     have hEScaledLe : (4 * ((b : ℝ) + 1)) * E ≤ z := by exact_mod_cast hE2
     rw [div_mul_eq_mul_div, div_le_div_iff₀ hzpos (by positivity)]
     nlinarith
-  have hS₂ := hCountBound (n + 1) 2 ![MvPolynomial.rename Fin.succ c, F₁] e factorBound hcF
+  have hS₂ := hCommonPrimes (n + 1) 2 ![MvPolynomial.rename Fin.succ c, F₁] e factorBound hcF
     (Fin.forall_fin_two.2 ⟨degree_height_bound_rename (Fin.succ_injective n) hFOneHeight, hsF⟩) a z hOneLeZ X
     (hThresholdLeX _ hX₂) lo hi hB
-  have hFiberCount := hCountBound (n + 1) 2 ![MvPolynomial.rename Fin.succ
+  have hCaseThree := hCommonPrimes (n + 1) 2 ![MvPolynomial.rename Fin.succ
       ((MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff * D), F₁] (discDegree e)
     (scaledCoefficientBound2 n e factorBound) hDF
     (Fin.forall_fin_two.2 ⟨degree_height_bound_rename (Fin.succ_injective n) hDBound,
@@ -346,31 +396,31 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
       have : (0 : ℝ) ≤ ((hi 0 - lo 0 : ℤ) : ℝ) := hRpowNonneg.trans hw0
       have : (0 : ℤ) ≤ hi 0 - lo 0 := by exact_mod_cast this
       omega
-    obtain ⟨degreeClosure2, intervalCard⟩ : ∃ degreeClosure2 : ℕ, #(Icc (lo 0) (hi 0)) = degreeClosure2 := ⟨_, rfl⟩
-    have hH : (degreeClosure2 : ℤ) = hi 0 - lo 0 + 1 := by
-      rw [← intervalCard, Int.card_Icc_of_le _ _ (by omega)]
+    obtain ⟨headCount, hHeadCount⟩ : ∃ headCount : ℕ, #(Icc (lo 0) (hi 0)) = headCount := ⟨_, rfl⟩
+    have hH : (headCount : ℤ) = hi 0 - lo 0 + 1 := by
+      rw [← hHeadCount, Int.card_Icc_of_le _ _ (by omega)]
       ring
-    have hIntervalCard : (degreeClosure2 : ℝ) = (hi 0 : ℝ) - lo 0 + 1 := by
+    have hIntervalCard : (headCount : ℝ) = (hi 0 : ℝ) - lo 0 + 1 := by
       have := congrArg (fun w : ℤ => (w : ℝ)) hH
       push_cast at this
       exact this
-    have hIccEqIoc : Icc (lo 0) (hi 0) = Ioc (lo 0 - 1) (lo 0 - 1 + degreeClosure2) := by
+    have hIccEqIoc : Icc (lo 0) (hi 0) = Ioc (lo 0 - 1) (lo 0 - 1 + headCount) := by
       ext t
       simp only [mem_Icc, mem_Ioc]
       omega
-    have hRootLeCard : (X + 1) ^ (1 / ((a : ℝ) + 1)) ≤ (degreeClosure2 : ℝ) := by
+    have hRootLeCard : (X + 1) ^ (1 / ((a : ℝ) + 1)) ≤ (headCount : ℝ) := by
       calc (X + 1) ^ (1 / ((a : ℝ) + 1)) ≤ X ^ (1 / ((a : ℝ) + 1)) + 1 :=
             rpow_add_one_le (by linarith) hNonneg73 hLeOne16
         _ ≤ ((hi 0 - lo 0 : ℤ) : ℝ) + 1 := by linarith
-        _ = degreeClosure2 := by rw [hIntervalCard]; push_cast; ring
-    have key := hTailContraction e (e + 1) a (4 * b + 3) z hzBound9 (X + 1)
+        _ = headCount := by rw [hIntervalCard]; push_cast; ring
+    have key := hOneVarTail e (e + 1) a (4 * b + 3) z hzBound9 (X + 1)
       (by have := hThresholdLeX _ hXLarge; linarith)
       ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y))
       (U.map (MvPolynomial.eval y)) (V.map (MvPolynomial.eval y)) (MvPolynomial.eval y D)
-      (lo 0 - 1) degreeClosure2 hMapNeZero hMapDegLe hcoeff hBezoutEval (by push_cast; linarith)
+      (lo 0 - 1) headCount hMapNeZero hMapDegLe hcoeff hBezoutEval (by push_cast; linarith)
       (by rw [hIntervalCard]; push_cast; linarith) hRootLeCard
     rw [hCastEq] at key
-    rw [intervalCard]
+    rw [hHeadCount]
     refine le_trans ?_ key
     exact_mod_cast card_le_card (by
       rw [hIccEqIoc]
@@ -447,7 +497,7 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
           · simpa using (dvd_pow_self (p : ℤ) two_ne_zero).trans hp2
         · refine Or.inr ⟨p, hp, hpLarge6, hDvd50, ?_⟩
           rwa [Fin.cons_self_tail])
-  unfold largeCommonPrimeCount at hS₂ hFiberCount
+  unfold largeCommonPrimeCount at hS₂ hCaseThree
   have hSplitCast := (Nat.cast_le (α := ℝ)).2 hsplit
   push_cast at hSplitCast
   have hq : (#(Icc lo hi) : ℝ) / (4 * ((b : ℝ) + 1)) = #(Icc lo hi) / ((b : ℝ) + 1) / 4 := by

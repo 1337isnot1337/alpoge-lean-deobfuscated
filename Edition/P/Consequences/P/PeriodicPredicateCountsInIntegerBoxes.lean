@@ -1,6 +1,30 @@
 /- Reading edition
-Averages translations over a complete residue cube and bounds boundary losses to estimate
-the discrepancy of periodic predicate counts in integer boxes.
+P.M46276 · Counting a periodic condition in a box by averaging over translations
+
+Let P be a condition on integer vectors x = (x₁, …, xₙ) that does not change when Q ≥ 1 is
+added to any one coordinate. Let G be the number of vectors in the cube {0, …, Q − 1}^n that
+satisfy P. For a box B given by aᵢ ≤ xᵢ ≤ bᵢ with integers aᵢ and bᵢ, and a real number L with
+bᵢ − aᵢ ≥ L > 0 for every i,
+
+  | #{x ∈ B : P(x)} − |B| G / Q^n | ≤ (2nQ / L) |B|.
+
+The proof does not cut B into cubes of side Q. It compares the count with the counts for all
+translates by a vector s from the cube.
+
+  Average (lines 67–119). For a fixed x, the vectors x + s with s in the cube run through every
+  residue class modulo Q exactly once. So the numbers #{x ∈ B : P(x + s)}, summed over all s,
+  give exactly |B| G.
+
+  One translation (lines 121–241). The count #{x ∈ B : P(x + s)} is the count of P in B + s. It
+  differs from the count in B by at most the number of points of B outside B + s. Such a point
+  has xᵢ < aᵢ + sᵢ for some i. For one i these points form at most sᵢ < Q of the bᵢ − aᵢ + 1
+  layers of B, hence at most (Q/L) |B| points. Altogether there are at most (nQ/L) |B|.
+
+Taking the mean over the Q^n vectors s gives the estimate with nQ/L (lines 255–270), and the
+statement allows twice that (lines 271–275).
+
+In P.M94607 and P.M37003 the condition is p^k ∤ F(x) for all primes p ≤ z, Q is the product of
+these p^k, and G is known exactly from P.M19267.
 -/
 
 module
