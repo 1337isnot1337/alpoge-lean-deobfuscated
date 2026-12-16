@@ -261,6 +261,106 @@ For simple lists the root expansion has constant coefficients. After taking $L$t
 To trace the assembly start at `P.M40932 11–31` and `P.M19548 11–18`.
 To inspect the finite tests, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
+## Three proof chains in detail
+
+The sections above summarise the sign estimate, the finite tests and the removal of the tame promise. This
+section unpacks three of those chains step by step. Throughout, **proved** means proved in the cited file
+from its stated hypotheses; **imported** means taken as a hypothesis of the cited theorem (its own proof
+lies in another module, not traced here).
+
+### 1. Algebraic bounds become a computable sign threshold (`P.M05302`)
+
+The target is `StrictDominantSignAgreement`
+([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L80)): a computable $N(k,H)$ such
+that $m\ge N(k,H)$ implies $u_{Lm+r}D(m,m)>0$ for every nonempty class form. The transfer theorem
+[`sign_threshold_with_bounds`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L16-L24) proves this for the
+explicit threshold $N(k,H)=\mathtt{combinedGapThreshold}\ A\ C\ k\ (B\,k\,H)$, assuming four imported
+inputs:
+
+* `hA : InfinitePlaceExponentialSumBounds A` and `hC : GeneratorDiscriminantBounds auxBound3` — the
+  exponential-sum and discriminant estimates, used only through the comparison $\lVert T'\rVert<\lVert
+  T\rVert$ unpacked above;
+* `hLift66 : AlgebraicDataBoundWith B`, which says
+  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L33)) that every bounded
+  recurrence has a number field $K$ of degree $\le k!$, an embedding $\sigma:K\to\mathbb C$, a conjugation
+  lift $\tau$ with $\sigma(\tau x)=\overline{\sigma x}$, and, in every residue class, data $\alpha_i,P_i,D$
+  with $D\ne0$ representing $u_{Lm+r}$ after applying $\sigma$ and scaling by $(\sigma D)^{-1}$, all
+  integral of house at most $B(k,H)$;
+* `hIndepAux11 : ClassFormCanonical`, which says
+  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41)) that **every** class
+  form has $\sum_i(\deg Q_i+1)\le k$, nondegenerate bases, and conjugation symmetry.
+
+Fix $k,H,a,u$ bounded data, a residue $r<L$, a nonempty form $\beta,Q$ and $m\ge N(k,H)$. The proof at
+[L16–L24](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L16-L24) obtains $(K,\sigma,\tau)$ and the
+algebraic form $(\alpha,P,D)$ from `hLift66`, applies canonicity to that algebraic form to get the degree
+count, nondegeneracy and conjugation data, and rewrites $D(m,m)$ using representation invariance: two forms
+of the same residue have the same dominant part
+([proof](../Edition/P/Roth/D/DominantPartRepresentationInvariance.lean#L24-L40), by matching terms via
+coefficient uniqueness). Hence it suffices to prove the product inequality for the algebraic form, whose
+arithmetic data are controlled.
+
+The bookkeeping that feeds the comparison lemma is
+[L26–L50](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L26-L50):
+
+1. **The algebraic form is nonempty.** If $s'=0$ there would be no index matching index $0$ of the original
+   nonempty form; matching via uniqueness gives $s'>0$ (L26–L28).
+2. **Degrees are preserved and bounded.** Scaling by the nonzero constant $(\sigma D)^{-1}$ preserves
+   `natDegree` (L29–L30), so the canonical count $\sum_i(\deg P_i+1)\le k$ transfers (L31); each degree is
+   $\le k$ by a single-term estimate (L32–L35); and $s'\le k$ since each summand is at least $1$ (L36–L40).
+   Each $P_i\ne0$ (L41).
+3. **Nondegeneracy transfers to $K$.** If a ratio $(\alpha_i/\alpha_j)^p=1$ in $K$, applying $\sigma$ gives
+   the same relation for $\sigma\alpha_i/\sigma\alpha_j$, contradicting canonicity (L42–L46).
+4. **Houses gain one unit of slack.** The bound $B(k,H)$ in $K$ is weakened to $B(k,H)+1$ by monotonicity
+   (`linarith`) (L47–L50) — exactly the $B+1$ hypothesis of the comparison lemma.
+
+Now split the $\sigma$-image sum at the maximal modulus
+([L51–L64](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L51-L64)). A maximal index exists since $s'>0$
+(L55–L58). Let $T$ be the sum over dominant indices of $\sigma(P_i(m))\,\sigma(\alpha_i)^m$ and $T'$ the
+rest (L59–L62). Every hypothesis of `dominant_sum_beats_rest` has now been verified — $s'\le k$, $[K:\mathbb
+Q]\le k!$, nondegenerate bases, $P_i\ne0$, $\deg P_i\le k$, houses $\le B+1$, a maximal-modulus index, and
+all norms $\le\rho$ — so the imported comparison estimate (whose proof is the passage-translated passage
+above) yields $\lVert T'\rVert<\lVert T\rVert$ (L63–L64). This is the **only** place in this chain where the
+deep exponential-sum lower bound enters.
+
+It remains to convert $\lVert T'\rVert<\lVert T\rVert$ into a statement about real parts. Reconstructing
+$u_{Lm+r}$ from the algebraic form gives $u_{Lm+r}=(\sigma D)^{-1}(T+T')$ in $\mathbb C$
+([L65–L73](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L65-L73)), and the dominant part of the algebraic
+form is exactly $(\sigma D)^{-1}T$ (L74–L80). Conjugation symmetry of the algebraic form implies this
+dominant sum is real: pairing each index $i$ with its conjugate partner $c(i)$ is an involution preserving
+the maximal modulus set, and evaluations conjugate accordingly
+([proof](../Edition/P/Roth/D/DominantPartRepresentationInvariance.lean#L42-L57)); applied here it gives
+$\Im((\sigma D)^{-1}T)=0$ ([L81–L84](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L81-L84)).
+
+Therefore, with $R$ the real dominant part, $R=\Re((\sigma D)^{-1}T)$ and $u_{Lm+r}=R+\Re((\sigma
+D)^{-1}T')$ ([L85–L93](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L85-L93)). Multiply the norm
+inequality by $\lVert(\sigma D)^{-1}\rVert>0$: the rest's real part is at most its norm, while the dominant
+part's norm equals the absolute value of its real part because its imaginary part vanishes (L94–L104). Hence
+$|\Re((\sigma D)^{-1}T')|<|\Re((\sigma D)^{-1}T)|$. Trichotomy on the dominant real part finishes
+([L105–L113](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L105-L113)): if it is negative, the sum
+$R+\Re((\sigma D)^{-1}T')$ is still negative; if positive, still positive; zero is impossible since it would
+force $|\Re((\sigma D)^{-1}T')|<0$. In both surviving cases the product $u_{Lm+r}D(m,m)$ is positive —
+indeed both factors are nonzero with the same sign.
+
+Computability is assembled separately
+([L115–L122](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L122)): computable witnesses $A$,
+`auxBound3` and $B$ are obtained from `simple_data_computable`, `cube_bound_computable_exists` and
+`AlgebraicDataBoundEffective`, and `computable_combined_gap_threshold` (whose threshold is an explicit finite supremum expression plus $4\cdot\mathrm{factorialGapBound}\,k\,B\cdot\mathrm{gapCombinationFactor}\,k\,B$ plus $B+4$,
+[definition](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L26-L28),
+[computability](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L87-L90)) shows $N(k,H)$
+computable. The bound $B$ itself is effective: its specification
+([`algebraicDataBound_spec`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L208-L245)) starts from a
+splitting-field representation of degree $\le k!$ with conjugation lift and root multiplicities summing to
+$k$ ([statement](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L63-L72), [degree
+bound](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L82-L96)), proves coefficient bounds by an
+imported interpolation bound ([L139–L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)),
+groups $L$th powers using that $L$ kills torsion in degree $\le k!$ ([torsion
+lemma](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61)) via an imported progression bound
+(L220–L222 of the same file), and raises all houses to the single computable bound `algebraicDataBound`
+(L205–L206, L223–L234), summarised as
+[`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286). The full
+wiring — canonical bounds, then the sign threshold — is
+[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L23).
+
 ```sh
 python3 scripts/inventory.py --copies project-03 P.M48845
 python3 scripts/inventory.py --read . project-03 P.M48845 | cat -n | sed -n '62,147p'
