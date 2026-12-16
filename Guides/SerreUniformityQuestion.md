@@ -167,8 +167,38 @@ so at $t=10$ the coefficient is $A=2^{2^{2^{16}\cdot12}}=T(a)$ with
 $a=786432$ and the exponent is $E=2^{2^{13}\cdot12}=2^e$ with $e=98304$.
 Indeed $9\le e\le a$ and $a+e+36=884772\le1048576=2^{20}=b$, so $C\le T(2^{20})$
 and $T(2^{20})d^4$ is the quartic WA threshold. The propositions named in steps
-1, 3 and 4 are hypotheses of the traced theorems; discharging them is the
+1, 3 and 4 are hypotheses of the traced theorems. Discharging them is the
 upstream assembly, not part of these two proofs.
+
+Three of those propositions have supplier proofs in the reading edition. Each one is traced here. The rest stay cited by statement.
+
+**The normalizer witness.** `GaloisImageCMReduction` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193)) has two parts. The first part says SL plus $p\nmid\operatorname{disc}F$ gives the full image. The second part produces the traceless witness over a field of degree at most $60[F:\mathbb Q]$ when SL fails or a normalizer matrix exists.
+
+[`galoisImageCMReduction_holds`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity.
+
+It moves that root by a Galois automorphism to the power given by the determinant of the target matrix. That move needs $p\nmid\operatorname{disc}F$. It makes the cyclotomic field and $F$ linearly disjoint. Then an SL element corrects the rest.
+
+For the second part, a complex torsion model gives the period pair, the torsion basis and the Galois representation. Three cases follow. A normalizer matrix is conjugated into the model basis over $F$ itself. A central image gives the swap matrix over the fixed field of the center, whose degree is the center index, at most $60$.
+
+A traceless matrix in the image works over $F$ itself. In the last case, determinant zero makes its image a stable line. A nonzero vector in that line has order $p$. Its cyclic subgroup is the stable subgroup in the conclusion.
+
+**The compatible period pair.** `CompatibleCMExists` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153)) asks for a second witness with the same determinant. The new period pair must also satisfy the isogeny degree condition.
+
+[`compatibleCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L212) in `P.M58036` proves it from `Ext`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding.
+
+Next, the set of primitive isogeny determinants from the period pair is finite. Two such determinants divide each other, so they agree up to sign. That bounds the set over each embedding, and there are finitely many embeddings. The proof then feeds the product of all those determinants into a reduction step. That step returns the new witness. Its determinant is unchanged.
+
+The degree condition holds because every prime divisor that could break it already divides the product. The reduction step itself stays cited by statement.
+
+**Distinct torsion coordinates.** `TorsionIntegralDistinct` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L95-L96)) concerns a valuation subring $O$ of $\mathbb C$. It assumes $1<N$, $(6N)^{-1}\in O$ and $c_4\in O$. It concludes that every nonzero torsion coordinate $x_N(a)$ lies in $O$.
+
+It also concludes that two coordinates differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`thetaVar2`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
+
+The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$. So the sixth power lies in $O$, and then the coordinate does too.
+
+Distinctness comes from [`torsion_x_sub_not_mem_nonunits`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L70-L86). When $a\ne\pm b$, the inverse twelfth power of the difference is again a modular orbit value with coefficients in $O$. So the difference is nonzero and its inverse lies in $O$. That means the difference is a unit, not a nonunit.
+
+The modular orbit value step stays cited by statement.
 
 ## WB · Project 04 · Eliminating the field discriminant
 
