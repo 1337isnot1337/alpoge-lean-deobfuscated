@@ -627,6 +627,33 @@ $$
 
 is **not scalar**, but $R^{6m}$ is scalar for some $1\le m\le d$.
 
+Both steps use that the matrices $S_s(a)$ compose up to sign: for all
+$s,t\in\operatorname{Gal}(L/\mathbb Q)$ we have $S_{st}(a)=\pm S_s(t\circ a)\,S_t(a)$
+([`P.M58005 16–30`](../Edition/P/Consequences/F/FrameCompositionUpToSign.lean#L21-L35)).
+Put $a'=(st)\circ a=s\circ(t\circ a)$, $M=S_{st}(a)$ and $M'=S_s(t\circ a)S_t(a)$. Compute
+$(st)(\xi(a,0,v))$ in two ways with the relation $s(\xi(a,k,v))=\xi(s\circ a,k,S_s(a)v)$: once for
+$st$, and once for $t$ followed by $s$. This gives $\xi(a',0,Mv)=\xi(a',0,M'v)$ for every $v$. Under
+$\iota$ it says that the $\wp$-expression with $k=0$, which is $c_4c_6\wp/\Delta$ for the lattice of
+$\tau_{a'}$, takes the same value at $Mv$ and at $M'v$. Both determinants are nonzero, as shown
+above. The proof of `frame_matrix_power_condition` gets $j(W)\ne0$ and $j(W)\ne1728$ from the
+absence of CM
+([`P.M54167 18–19`](../Edition/P/Consequences/F/FrameMatrixPowerCondition.lean#L23-L24)). The
+$j$-value of $\tau_{a'}$ is the image of $j(W)$ under the injective map $\iota\circ a'$, so it is
+not $0$ or $1728$ either
+([`P.M13299 113–118`](../Edition/P/Consequences/F/FramePeriodLatticeHomothety.lean#L118-L123)).
+For such $\tau$ and $p\ge7$, two invertible matrices whose $k=0$ values agree at every $v\ne0$ are
+equal up to sign
+([`P.M88093 55–76`](../Edition/P/Consequences/F/FrickeValuesDetermineMatricesUpToSign.lean#L60-L81)).
+The lattice's $c_4$, $c_6$ and discriminant are nonzero, so equal values give equal values of
+$\wp$ at the two nonzero torsion points $Mv$ and $M'v$, and therefore $Mv=\pm M'v$
+([`P.M88093 47–53`](../Edition/P/Consequences/F/FrickeValuesDetermineMatricesUpToSign.lean#L52-L58)).
+Since $p\ge7$, a lemma on small families of matrices makes the sign the same for all $v$
+([`P.M60395 11–14`](../Edition/P/Consequences/S/SmallFamilyMatrixAgreementRigidity.lean#L16-L19)).
+On $H$ we have $t\circ a=a$, so $S_{st}(a)=\pm S_s(a)S_t(a)$
+([`P.M03164 243–248`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L248-L253)),
+and induction on $n$ gives $S_{s^n}(a)=\pm S_s(s^{n-1}\circ a)\cdots S_s(a)$
+([`P.M66429 155–166`](../Edition/P/Consequences/S/ScalarPowerOfInertiaComparison.lean#L160-L171)).
+
 1. **The matrix $Y$ respects the trace-zero matrices up to sign**
    ([`P.M03164 220–297`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L225-L302)).
    Let $H$ be the group of all $s$ fixing both $a$ and $b$. It has index at most $d^2$
