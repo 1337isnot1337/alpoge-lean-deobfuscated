@@ -469,6 +469,16 @@ In this second case $p\le u$, hence $p\le y$ and $p\mid y!$ ([`P.M45190 96–115
 If $c_S$ is the count, the product estimate now gives $2^{c_S}\le (r\,y!)^{[K:\mathbb Q]}$. Replacing $y!$ by $y^y$ and taking logarithms bounds $c_S\log 2$ by $[K:\mathbb Q](\log r+y\log y)$.
 Using $\log 2\ge 1/2$ and $1\le y\le u$ gives $c_S\le 2[K:\mathbb Q](\log r+u\log u)$ ([`P.M45190 116–130`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L121-L135)).
 
+**Why the cutoff $T^{24}$ is large enough.** In the bounded-prime proof write $n=[L:\mathbb Q]$, $d=\log|\operatorname{disc} L|$, $a=\log r$, and take $T=n+d+a+2$, $u=T^{12}$ and $x=u^2=T^{24}$. Then $T\ge3$ and $\lambda=\log T$ satisfies $0<\lambda\le T$ ([`P.M45190 157–167`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L162-L172)).
+Put $W=a+u\log u$ and $\mathcal E=2u(d+n\log x)$, the count bound's weight and the Chebotarev error before the density factor, respectively.
+[`auxiliary_bound_lt`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L137-L158) (`P.M45190 132–153`) shows $2nW+\mathcal E < (x-2)/\log x$.
+After multiplying by $\log x=24\lambda>0$, replacing $n,d,a,\lambda$ by their upper bound $T$ gives $48T^3+48T^{14}+1728T^{15}\le1824T^{15}$.
+Since $T^9\ge 3^9$ and $T^{15}\ge1$, this is strictly less than $T^{24}-2$.
+
+Finally, $1/\log t\ge1/\log x$ on $[2,x]$. Integrating gives $\operatorname{Li}(x)\ge(x-2)/\log x$
+([`sub_two_div_log_le_logIntegral`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L65-L79), `P.M45190 60–74`).
+In particular $2nW<\operatorname{Li}(x)-\mathcal E$.
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
