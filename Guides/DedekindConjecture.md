@@ -110,8 +110,8 @@ factor (`P.M81545 47`), establishes the factorwise identity to
 $\exp$ of the local $j$-sum (`key`, `P.M81545 48–49`), and closes with
 the exponential-of-partial-sums product at `P.M81545 74–76`; the
 trace–determinant identity and the inertia-trace identification used
-inside `key` (`P.M81545 63–72`) are upstream inputs at those call sites,
-not hypotheses of the statement.
+inside `key` (`P.M81545 63–72`) are proved helpers, traced below. They
+are not hypotheses of the statement.
 [`exp_logL_entire_of_no_invariants`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L103-L114)
 (`w621281`, `P.M13345 97–108`) now combines the two halves of `h`:
 `obtain ⟨hex, hP⟩ := h ℚ M W ρ` (`P.M13345 102`) takes existence of the
@@ -129,6 +129,60 @@ $\exp\mathcal L(\chi_\rho,s)$ by `w434123`, so the final term
 `(v335278.w434123 ρ P w403388 hs).unique h1` (`P.M13345 108`) applies
 `HasProd.unique` to equate the two limits, in the direction
 $\exp\mathcal L(\chi_\rho,s)=f(s)$ stated at `P.M13345 100–101`.
+
+The three helpers behind that bridge are proved as follows.
+
+* **The trace series exponentiates to an inverse determinant.**
+  [`exp_trace_log_series_eq_inv_det`](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L38-L94)
+  takes an endomorphism $A$ with $A^n=1$ for some $n\ge1$ and a point $z$
+  with $\|z\|<1$. The polynomial $X^n-1$ is separable, so $A$ is semisimple
+  (lines 44–48). A maximal linearly independent set of eigenvectors is then
+  a basis (lines 49–60). Write $d_i$ for the eigenvalues. Each $d_i$ has
+  norm $1$, since $d_i^n=1$ and the basis vector is nonzero (lines 61–72).
+  In this basis $A^k$ is diagonal with entries $d_i^k$, so its trace is
+  $\sum_i d_i^k$, and $\det(1-zA)=\prod_i(1-zd_i)$ (lines 76–83).
+  The witness is $w=\sum_i-\log(1-zd_i)$. The Taylor series for
+  $-\log(1-zd_i)$ applies because $\|zd_i\|<1$. Summing over $i$ and using
+  the trace formula gives the stated series (lines 84–90). Exponentiating
+  turns the sum of logarithms into $\prod_i(1-zd_i)^{-1}$, which is the
+  inverse determinant (lines 91–93). In the bridge, $A$ is the chosen
+  operator on the inertia invariants, $n$ is the order of $\sigma$, and
+  $z$ is the norm power, whose norm is below $1$ on $\Re s>1$.
+
+* **The Frobenius average is a trace on inertia invariants.**
+  [`averageFrobeniusValue_eq_invariant_trace`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L167-L224)
+  fixes a prime $Q$ over $v$, a Frobenius element $\sigma$ at $Q$, and an
+  operator $A$ on the inertia invariants that acts as $\rho(\sigma)$.
+  For $j\ge1$ it identifies the average of the character over all
+  Frobenius pairs at $(v,j)$ with $\operatorname{tr}(A^j)$.
+  The pair set is finite because every prime over $v$ is a Galois
+  translate of $Q$ (lines 174–185). The average then splits by the prime
+  in each pair. Conjugation by the translating element moves the fiber
+  over $\tau Q$ to the fiber over $Q$. It preserves both the fiber size
+  and the character sum, since character values are unchanged by
+  conjugation (lines 195–223). So every fiber contributes the same
+  average as the fiber over $Q$.
+  That fiber is the congruence set at $Q$. Its elements are exactly the
+  inertia coset $I_Q\sigma^j$, so summing over it means summing
+  $\rho(h\sigma^j)$ over the inertia group (lines 105–128 of
+  [`sum_trace_over_congruence_set`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L96-L165)).
+  The inertia average $S=\sum_{h\in I_Q}\rho(h)$ lands in the invariants
+  and acts there as multiplication by $\#I_Q$ (lines 129–142). Writing
+  $\rho(\sigma^j)S$ through the invariants and cycling the trace gives
+  $\#I_Q\operatorname{tr}(A^j)$ (lines 143–165). The factor $\#I_Q$ is
+  the fiber size, so it cancels in the average. This is the identity the
+  bridge uses to rewrite each local term as a trace of a power of $A$.
+
+* **Exponentials of inner sums multiply to one exponential.**
+  [`hasProd_exp_partial_tsum`](../Edition/P/Zeta/E/ExpProductOfPartialSums.lean#L17-L19)
+  takes a summable function $f$ on pairs $(a,j)$. Summability splits the
+  total sum over the first coordinate: the inner sums over $j$ form a
+  summable family whose sum is the total sum. Applying the exponential to
+  that product statement gives
+  $\prod_a\exp(\sum_j f(a,j))=\exp(\sum_{a,j}f(a,j))$ as a `HasProd`.
+  In the bridge $a$ ranges over the places $v$ and $f$ is the local term,
+  with summability supplied on $\Re s>1$. This is the closing step that
+  turns the factorwise identities into the product over all places.
 
 **The trivial character gives $\zeta_E$, and induction writes it over $\mathbb Q$.**
 [`exp_artinLogSeries_trivial_eq_dedekindZeta`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L116-L134)
@@ -165,8 +219,8 @@ The intermediate-field form
 identifies the two fixing subgroups (`P.M29580 51–54`).
 
 In short: `w165825` is a hypothesis; `logL_add`/`logL_sub`, `w434123`
-(modulo its internal trace–determinant inputs), `w298242` (modulo the
-cited $\exp$–product identity), and `w579001`/`w903744` (modulo
+with its three helpers traced above, `w298242` (modulo the cited
+$\exp$–product identity for $\zeta_K$), and `w579001`/`w903744` (modulo
 `series_induction_eq`) are the proved theorems that turn it into the
 entire $\exp\mathcal L(\chi_\rho,s)=f(s)$ and into
 $\zeta_E(s)=\exp\mathcal L(\pi_{H_E},s)$.
