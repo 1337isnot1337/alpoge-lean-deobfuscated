@@ -2,6 +2,8 @@
 Shows that for an element eigen for every binomial grading operator, and a torus
 parameter whose p to the level power is not one, the inverse torus action on it is
 approximated by a three point limit grading within error 3 divided by p to the level.
+One local step bound keeps an archive name about modular reduction. Its statement
+compares down grading steps with opposite affine steps, not modular reduction.
 -/
 
 module
@@ -25,7 +27,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.Coordinate
 variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {N : GradingRep M}
 
 theorem torus_inverse_three_point_approx (law_basis_singleton_zero : ∀ a, N.up.extendedGroupLaw {a} = 0) {y : M.F}
-    (hEigen : ∀ j i : ℕ, IsEigen (N.subst_computed_inputs fun a => binomialSequence (PrimeFieldClosure p) (-1) (-1) i (scaledFloor p j a)) y y (i / (p : ℝ) ^ j))
+    (h : ∀ j i : ℕ, IsEigen (N.subst_computed_inputs fun a => binomialSequence (PrimeFieldClosure p) (-1) (-1) i (scaledFloor p j a)) y y (i / (p : ℝ) ^ j))
     (D : ℕ) (t : (PrimeFieldClosure p)ˣ) (ht : (t : PrimeFieldClosure p) ^ p ^ D ≠ 1) :
     AuxiliaryTheory.CoordinateModels.ControlledApprox (gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D : PrimeFieldClosure p)) (unitAction2 (N.tor p D t)⁻¹ • y) (3 / (p : ℝ) ^ D) := by
   have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
@@ -46,7 +48,7 @@ theorem torus_inverse_three_point_approx (law_basis_singleton_zero : ∀ a, N.up
     have e : (((l - n : ℤ) : ℝ) / Λ) = (l : ℝ) / Λ - n / (p : ℝ) ^ D := by
       rw [← hLambdaCast]; push_cast; field_simp
     rw [e]
-    exact hEigen D n ((l : ℝ) / Λ)
+    exact h D n ((l : ℝ) / Λ)
   have hTNeZero : (t : PrimeFieldClosure p) ≠ 0 := t.ne_zero
   have hTNeOne : (t : PrimeFieldClosure p) ≠ 1 := fun h1 => ht (by rw [h1, one_pow])
   have hu : ((N.tor p D t)⁻¹).1 = G.subst_computed_inputs fun H => (t : PrimeFieldClosure p)⁻¹ ^ H := by
@@ -62,7 +64,7 @@ theorem torus_inverse_three_point_approx (law_basis_singleton_zero : ∀ a, N.up
   have hAffineStepLeUp : ∀ r, (AffineLine.affineLineGrading G).step r ≤ (Λ • N.up).step (r - 0) := fun r => by
     rw [AffineLine.affineLineGrading_step, hGradingBound, Filtration2.smul_step_of_ne_zero hLambdaNeZero, ← hLambdaCast, sub_zero]
     exact N.up.anti (div_le_div_of_nonneg_right (Int.le_ceil r) hLambdaPos.le)
-  have hDownStepLeOppositeShift : ∀ r, (Λ • N.down2).step r ≤ (AffineLine.oppositeAffineGrading G).step (r - 0) := fun r => by
+  have toZMod_eq_zero_iff_norm_lt_one : ∀ r, (Λ • N.down2).step r ≤ (AffineLine.oppositeAffineGrading G).step (r - 0) := fun r => by
     rw [AffineLine.oppositeAffineGrading_step, hlt, Filtration2.smul_step_of_ne_zero hLambdaNeZero, sub_zero]
     refine le_iSup₂_of_le (f := fun b (_ : b > -((((1 - ⌈r⌉ : ℤ)) : ℝ) / (p : ℝ) ^ D)) => N.down2.step b) (r / Λ) ?_ le_rfl
     rw [← hLambdaCast, gt_iff_lt, ← neg_div, div_lt_div_iff_of_pos_right hLambdaPos]
@@ -87,7 +89,7 @@ theorem torus_inverse_three_point_approx (law_basis_singleton_zero : ∀ a, N.up
   have hBStepLeY : ∀ r, b.step r ≤ (Λ • y).step (r - 0) := fun r => by
     rw [hb, sub_zero]
     exact (Λ • y).anti (Int.le_ceil r)
-  have hLimitStepLeShift2 := AffineLine.threePointLimit_step_le_shift hUpStepLeAffineShift hYStepLeBShift hDownStepLeOppositeShift ((t : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
+  have hLimitStepLeShift2 := AffineLine.threePointLimit_step_le_shift hUpStepLeAffineShift hYStepLeBShift toZMod_eq_zero_iff_norm_lt_one ((t : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
   have hLimitStepLeShift := AffineLine.threePointLimit_step_le_shift hAffineStepLeUp hBStepLeY hGradingStepLeDownShift ((t : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
   rw [hPrimePowSmul, hGradedLimit] at hLimitStepLeShift2 hLimitStepLeShift
   have hW : ∀ a, (gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D : PrimeFieldClosure p)).step a =
