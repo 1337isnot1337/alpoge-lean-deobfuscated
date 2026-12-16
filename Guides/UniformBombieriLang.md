@@ -6802,6 +6802,446 @@ Take the actual residue field $S_1$ of the restricted valuation ring. The map to
 Every element of $S$ belongs after embedding to $F_S(\rho(S_1))$, since $k$ lies in $F_S$ and all generators in $G$ have lifts in the restricted valuation ring. Apply `swap` to $S/k$ and $S_1/C$, with common coefficient field $F_S$, to deduce general type of $S_1/C$. The supplied `FieldExtensionTransfer` input now gives general type of $L_1/\Omega_1$ from this residual assertion and the adapted basis. This is the call at P.M68301 164. In particular the field-extension input remains a genuine earlier theorem in the dependency chain; the finite coefficient descent does not replace it.
 See [reading residue-to-general-type argument](../Edition/P/AdditionalResults/G/GeneralTypeDescentAlongValuations.lean#L133-L315) and [reading assembly](../Edition/P/AdditionalResults/G/GeneralTypeDescentAssembly.lean#L12-L13).
 
+### Controlled logarithmic residues and the other valuation places
+
+The local-section induction uses the theorem w783174, stated in [P.M61470 87–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L87-L88).
+The proof is w072485 in P.M37912, with its local differential lemmas in P.M69536.
+This is the residual-control input, distinct from the existence of an attaining section and from the power-lifting and degree-compression results.
+In particular, this theorem proves a bound on the residue of an already given twisted section.
+
+Use the data of w309057: a finitely generated characteristic-zero extension $L/k$, a finite transcendence basis $u$ with dual derivations $E$, an adapted valuation subring $O$ with distinguished index $i$, and a surjective local map $\phi:O\to S$ compatible with $k$.
+Write $\pi_0=u_i$, which is a uniformizer.
+The residual coordinates $w$ are indexed by the nondistinguished indices via the specified equivalence $\varepsilon$, and $\Delta$ is their dual frame over $k$.
+The finite set $A$ satisfies w219439 for this adapted data.
+Thus $A$ lies in $O$ and contains all the $u_j$. The associated ring w231743 of elements integral at every valuation ring over $k$ containing $A$ satisfies the derivative-closure condition in w116281. Any valuation subring containing $A$ with the same adapted tuple and distinguished index is $O$.
+The weight function $\mu$ has a finite witnessing set $T$ for w049370.
+There is the additional condition
+$$
+U\text{ discrete over }k,\quad A\subseteq U,\quad v_U(\pi_0)=1
+\quad\Longrightarrow\quad \mu(U)=1.
+$$
+It is not a condition on all valuation subrings containing $A$.
+Let the positive section degree be $n$.
+Assume w141995 for $g$ with degree $n$, weights $\mu$ and conductor factor $H_A(U)^{-1}$.
+The height here is the maximum of one and the values of the elements of $A$.
+The local formulation of this hypothesis at a discrete place $U$ with uniformizer $\pi$ is
+$$
+\operatorname{Bound}_{E,U,n}
+ \bigl(g\pi^{n-n\lceil/\rceil\mu(U)},H_A(U)^{-1}\bigr).
+$$
+Here $\operatorname{Bound}_{E,U,n}(x,\gamma)$ denotes w588642: there exists an integral witness tuple whose Jacobian determinant gives the specified degree-$n$ valuation inequality for $x$, with factor $\gamma$.
+We use the intrinsic multiplicative valuation $v_U$; all the inequalities at a particular place are in its own value group.
+The theorem concludes, at every other discrete place $U\ne O$, both w056814 for the constant weight function $n$ and, if $A\subseteq U$, the inverse-coordinate bound w588642 for $\pi_0^{-1}$ in degree one.
+It also proves that $\pi_0^ng$ belongs to $O$ and that its residue satisfies w345036 for the frame $\Delta$ in degree $n$.
+These are separate conclusions; integrality at $O$ alone is not the residual differential bound.
+
+#### Local changes in the twisting exponent
+
+The elementary bound transformations are in [P.M69536 12–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L12-L38).
+The natural ceiling-division identities w141647 and w514658 are used for weight one and for weight equal to the positive degree, respectively.
+For weight one the twisting exponent is zero.
+For $n=m+1$ and weight $n$, the ceiling quotient is one, so the twisting exponent is $m$.
+This use of a positive degree is the reason the main proof writes the degree as a successor.
+In w000499, if a bound holds for $g\pi^{n-c}$, it also holds for $g\pi^n$ with the same valuation factor.
+Multiply the former element by $\pi^{n-(n-c)}$.
+This multiplier has value at most one because $\pi$ is a uniformizer.
+The sum of these two natural exponents is $n$, since $n-c\le n$.
+The argument works with truncated natural subtraction and does not assume $c\le n$.
+
+The complementary cancellation lemma v709357 starts with $a\notin U$.
+Then $a$ is nonzero and $v_U(a)>1$.
+Its inverse has value strictly below one, hence
+$$
+v_U(a^{-1})\le v_U(\pi)
+$$
+by maximality of the uniformizer value.
+Dividing by the positive value of $\pi$ shows that $(a\pi)^{-1}$ has value at most one.
+In w403882 a degree-$m+1$ determinant bound for $a(g\pi^{m+1})$ therefore implies the same bound for $g\pi^m$.
+Indeed multiply the first tested element by $(a\pi)^{-1}$ and use its value bound.
+The identity uses nonvanishing of both $a$ and $\pi$.
+This is how a missing integral generator of $A$ compensates for removing one uniformizer factor.
+
+The height bound w269537 uses $v_U(x_j)\le H_x(U)$.
+Multiplication by $x_j$ converts a determinant bound with factor $H_x(U)^{-1}$ to one with factor one.
+No division by the coordinate $x_j$ is needed here.
+The companion v911437 simply drops the inverse height factor, since $H_x(U)\ge1$.
+For w499968, the Jacobian of the original coordinates with respect to their dual frame is the identity matrix and has determinant one.
+It follows in w813940 that if all coordinates are integral and the tested element is integral, then the bound with factor one holds in every degree using this very tuple as witness.
+The reindexing statement w252179 preserves the duality and basis properties under an equivalence of index types.
+It is used for both the finite logarithmic-frame input and the residual derivations.
+
+#### Uniformizer factorizations and composition of places
+
+The lemma v989340 in [P.M69536 40–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L40-L48) is a factorization in the original valuation ring.
+For $x\ne0$ in a discrete valuation subring $U$, first choose an irreducible $\varpi$ of that ring.
+The discrete valuation ring factorization gives $v_U(x)=v_U(\varpi)^a$ for some natural $a$, since the value of the unit factor is one.
+Apply the same factorization to the given uniformizer $\pi$.
+Its exponent is nonzero because its value is strictly below one.
+Thus $v_U(\pi)\le v_U(\varpi)$, whereas the uniformizer condition supplies the reverse inequality.
+The source applies the uniformizer factorization lemma with the resulting comparison of the powers.
+It obtains an element $\eta$ of value one such that $x=\pi^a\eta$.
+This assertion includes an equality of field elements, rather than merely an equality of valuation values.
+In particular $\eta$ and $\eta^{-1}$ are integral and $\eta\ne0$.
+The distinction is needed when differentiating this equality before passing to residues.
+
+The composition lemma comp in [P.M69536 50–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L50-L64) takes a local ring map $\phi:O\to S$ and an arbitrary valuation subring $P$ of $S$.
+It constructs a valuation subring $Q$ of the original field $L$ with the exact membership criterion
+$$
+x\in Q \quad\Longleftrightarrow\quad
+x\in O\text{ and }\phi(x)\in P.
+$$
+First pull back the subring $P$ along $\phi$ and map it into $L$ along the inclusion of $O$.
+The displayed criterion is the subring membership condition.
+To establish the valuation-ring dichotomy, first consider an element $x\in O$.
+If its residue is zero, then its residue lies in $P$.
+Otherwise its residue is a unit of $S$, and locality of $\phi$ implies that $x$ is a unit of $O$.
+Thus $x^{-1}\in O$ and its residue is the inverse of the residue of $x$.
+Apply the valuation-ring dichotomy in $P$ to these two residues.
+For a general $x\in L$, at least one of $x,x^{-1}$ belongs to $O$.
+Applying the preceding argument to that element gives membership in the pulled-back subring for one of the two.
+This proves that the subring is a valuation subring and verifies the criterion.
+There is no claim here that the composed ring $Q$ is discrete.
+In the application, support statements valid for all valuation subrings over $k$ will be evaluated at $Q$, whereas the differential estimates requiring discreteness are proved first at other rings.
+
+#### A determinant estimate with two row blocks
+
+The matrix lemma w683382 in [P.M69536 66–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L66-L79) is used for logarithmic derivatives after frame change.
+Let $P$ be a valuation subring, $M$ a square matrix indexed by $\rho\oplus\tau$, and $J$ a square matrix indexed by $\tau$.
+The rows in the first block of $M$ are integral.
+Suppose the second block is obtained by multiplying the rows $N_\ell$ by $J$:
+$$
+M_{j b}=\sum_\ell J_{j\ell}N_{\ell b}.
+$$
+For each $\ell$, choose a factor $c_\ell$ so that $c_\ell N_{\ell b}$ is integral for all columns $b$.
+Factor $M$ as the block diagonal matrix $\operatorname{diag}(1,J)$ times the matrix whose first rows are those of $M$ and whose other rows are $N_\ell$.
+The factorization follows entrywise in the two row blocks.
+Scale the rows of the second factor by $c_\ell$ and its first rows by one.
+All entries of the resulting matrix are integral by the stated assumptions.
+Consequently its determinant has value at most one.
+The determinant of the block diagonal factor is $\det J$.
+Using the determinant scaling formula and multiplicativity of determinants gives
+$$
+v_P\left(\det M\prod_\ell c_\ell\right)\le v_P(\det J).
+$$
+This proof does not require that $J$ be invertible, and it does not cancel $\det J$ in the value group.
+It also applies when one of the index blocks is empty.
+See [the local bound transformations, composition and matrix estimate](../Edition/P/UniformPoints/L/LogarithmicJacobianResidueBounds.lean#L17-L84).
+
+#### Choosing local logarithmic-frame data
+
+The auxiliary theorem v319415 in [P.M69536 82–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L82-L94) prepares the input to the uniform approximation theorem w108480.
+For a frame $(z,D)$ indexed by $\operatorname{Fin}(n)$, the extension over $k(z)$ is finite and separable.
+Choose a primitive element $\theta$ over $k(z)$, so that $k(z,\theta)=L$.
+For a finite set $T$, apply the coefficient-height theorem w681056 to the tuple consisting of $\theta$ and all the elements of $T$, indexed by $\operatorname{Option}(T)$.
+Every entry is algebraic over $k(z)$ by the basis property.
+The theorem returns a common nonzero multiplier $d$ and a natural height exponent $l$ for this tuple.
+Set
+$$
+s=n+[L:k(z)]+\#T+l.
+$$
+It bounds the basis cardinality, the degree of the finite extension and the cardinality of $T$.
+It also bounds the height exponent of every individual entry $t$ of the tuple.
+Indeed the singleton height of $t$ is at most the height of the tuple, and increasing the exponent from $l$ to $s$ preserves the bound because the height of $z$ is at least one.
+The same $d$ works for these singleton inequalities.
+In this lemma the set $T$ need not exclude zero; that hypothesis is supplied separately when invoking w108480.
+
+The theorem w511153 in [P.M37912 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37912.lean#L10-L19) uses the resulting size parameter.
+Reindex the given frame by the equivalence with the standard finite index type.
+Apply v319415 to the reindexed frame and the finite set $T$.
+When $0\notin T$, all hypotheses of the uniform approximation result w108480 at parameter $s$ hold.
+Apply that result and choose the local data at the specified valuation subring over $k$.
+Discard the global cardinality and height bounds for the finite covering set; this application only needs the existence of a finite $B$ in the specified ring and of the data $(B,\beta,h)$ satisfying w873598.
+Reindex the resulting tuple $h$ and its dual frame back to the original index type.
+Reindexing preserves the derivative conditions and the following unit condition. At any valuation ring $U$ over $k$ containing $B$ with $v_U(\beta)=1$, every member of $T\cup\operatorname{range}h$ has value one.
+Thus at a chosen valuation subring $Q$ over $k$ one can obtain the required logarithmic frame with $B\subseteq Q$.
+This is the local form of the uniform approximation input, not a new bound on the size of $B$.
+See [the primitive-element parameter](../Edition/P/UniformPoints/L/LogarithmicJacobianResidueBounds.lean#L87-L99) and [the local frame choice](../Edition/P/UniformPoints/C/ControlledLogarithmicResidueAssembly.lean#L15-L24).
+
+#### Adaptedness or a bound for the inverse coordinate
+
+The criterion w982965 in [P.M69536 96–106](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L96-L106) assumes all $u_j\in U$ and $v_U(u_i)<1$.
+If for all $j\ne i$ the derivations $E_j$ satisfy $v_U(E_jc)\le v_U(c)$ on the whole field, then $u$ is adapted at $i$.
+To verify the polynomial condition, use the earlier polynomial induction w451839 on nonzero polynomials whose variables avoid $i$.
+A nonzero constant has value one because $U$ is over the ground field.
+The derivative step uses the dual-frame identity for evaluating a polynomial partial derivative.
+The determinant for the dual frame is one.
+The bound for the derivative gives the lower estimate on the value of the polynomial under the induction hypothesis.
+The upper estimate is integrality of its evaluation, since all coefficients and all the coordinates belong to the ring.
+Thus the value equals one, as required.
+Characteristic zero is used by the polynomial induction in this argument.
+
+For the comparison w553964 in [P.M69536 110–119](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L110-L119), let $t$ be adapted at $U$ with distinguished index $i$.
+Let $h$ be another basis with dual frame $D'$ and assume
+$$
+v_U(h_jD'_j c)\le v_U(c)
+$$
+for every $j,c$.
+Suppose the degree-$n$ bound for $g\pi^n$ holds for every uniformizer at $U$.
+Choose one uniformizer and replace the distinguished coordinate of $t$ by it, using the adapted-basis theorem.
+The local Jacobian bound w931621 converts the assumed determinant bound to the comparison for the resulting adapted tuple.
+Change from the original frame $E$ to $D'$ by the determinant transformation theorem.
+The determinant estimate w834566 with the logarithmic bounds and the distinguished uniformizer gives the bound required by v873229.
+The source then cancels the nonzero power of the uniformizer.
+Its conclusion is
+$$
+g\left(\frac{\prod_jh_j}{J_E(h)}\right)^n\in U.
+$$
+The hypothesis here is the full uniformizer power, unlike the earlier comparison with exponent $n-r$.
+
+We next follow v798554 in [P.M69536 123–164](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L123-L164).
+Fix a discrete valuation subring $U$ over $k$ and assume all the coordinates $u_j$ belong to it.
+The result is the disjunction
+$$
+\operatorname{Bound}_{E,U,1}(u_i^{-1},1)
+\quad\text{or}\quad
+w220459(k,U,u,i).
+$$
+If $v_U(u_i)=1$, then $u_i^{-1}\in U$ and w813940 gives the first alternative directly.
+In the strict case $v_U(u_i)<1$, apply the earlier dichotomy w999701.
+It either gives degree-one bounds for every field element, which implies the desired first alternative, or it supplies an adapted tuple $t$ with a distinguished uniformizer.
+In the latter branch, modify the original tuple by replacing $u_j$ by $1+u_j$ precisely when $j\ne i$ and $v_U(u_j)\ne1$.
+Denote the new tuple by $h$.
+Its $i$th entry is unchanged.
+For $j\ne i$, all its entries have value one: when a replacement is made, $v_U(u_j)<1$ and the valuation of $1+u_j$ is one.
+Its derivative matrix with respect to $E$ equals that of $u$, since each change is addition of a constant.
+The coordinate $u_i$ is nonzero by algebraic independence.
+Factor it as a power $\pi^N$ of the chosen uniformizer times an element of value one by v989340.
+Thus the modified tuple has the required common lower bound $v_U(\pi)^N$ on all its coordinate values.
+
+Apply the monomial alternative w288552 to the modified tuple.
+In its first case it yields the comparison between the Jacobian of $h$ and the product of its coordinates using the adapted tuple $t$.
+The Jacobian is one because the derivative matrix is unchanged.
+The value of the coordinate product equals $v_U(u_i)$ because every other entry has value one.
+The resulting comparison is exactly the degree-one inverse-coordinate bound with integral witness $t$.
+In the other case w288552 gives an adapted tuple $y$ and distinguished index $i_0$, with the specified power ratios of the entries of $h$.
+The distinguished coordinate has value below one, and is equal to $h_{i_0}$.
+Since all $h_j$ for $j\ne i$ have value one, this forces $i_0=i$.
+
+For $j\ne i$, the original dual derivation satisfies $E_j(u_i)=0$.
+To show the valuation-preserving inequality for $E_j$ on the whole field, use the extension theorem w872861 with the newly obtained adapted tuple $y$.
+For a nondistinguished coordinate $y_\ell$ that theorem needs integrality of its derivative.
+The power-ratio expression for that coordinate has the form $h_\ell^a/h_i^b$ with the exponents supplied by w288552.
+Since $h_i=u_i$, the denominator is killed by $E_j$.
+Differentiating the quotient gives
+$$
+E_j(y_\ell)=y_\ell\,a\,E_j(h_\ell)h_\ell^{-1}.
+$$
+This identity includes the case $a=0$, handled separately in the original proof.
+The factor $y_\ell$ is integral by adaptedness.
+The natural scalar $a$ is integral.
+The derivative $E_j(h_\ell)=E_j(u_\ell)$ is either zero or one.
+The inverse $h_\ell^{-1}$ is integral because $v_U(h_\ell)=1$ for $\ell\ne i$.
+Thus $E_j(y_\ell)\in U$.
+The extension theorem also uses $E_j(u_i)/u_i=0$ and the nonzero element $u_i$ of value strictly below one.
+It yields $v_U(E_j c)\le v_U(c)$ for every field element $c$.
+Apply w982965 to the original tuple $u$ to deduce that $u$ is adapted at $i$.
+This completes the disjunction; the proof does not assert that the two alternatives are mutually exclusive.
+See [the adaptedness and inverse-coordinate estimates](../Edition/P/UniformPoints/L/LogarithmicJacobianResidueBounds.lean#L101-L169).
+
+#### The logarithmic Jacobian after taking residues
+
+The theorem w349983 of [P.M69536 166–183](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L166-L183) gives a degree-one determinant bound for a matrix with an integral row block and a logarithmic derivative row block.
+At a discrete valuation subring $U$, take a uniformizer $\pi$, a matrix $M$ indexed by $\rho\oplus\sigma$, and nonzero entries $z_b$.
+The first block of rows is integral and the other block has entries $E_j(z_b)/z_b$.
+Again apply w999701; if every field element has a degree-one bound, the conclusion is immediate.
+Otherwise choose an adapted tuple $t$ with distinguished index $i$ and uniformizer $t_i$.
+Use its dual frame $D$.
+The frame expansion v113546 gives
+$$
+E_j(z_b)/z_b=\sum_\ell E_j(t_\ell)D_\ell(z_b)/z_b .
+$$
+For the row factors in w683382 take one for every nondistinguished index and $t_i$ at the distinguished index.
+The derivation extension theorem w872861 shows that these scaled logarithmic derivatives are integral.
+For the nondistinguished coordinate tests of that theorem, use the dual-frame identities.
+For the distinguished uniformizer test, the factor $t_i$ gives the integral quotient at $i$, and the other derivatives give zero.
+The determinant estimate therefore gives
+$$
+v_U(\det M\cdot t_i)\le v_U(J_E(t)).
+$$
+The product of the row factors is exactly $t_i$.
+By maximality of its uniformizer value, $v_U(\pi)\le v_U(t_i)$.
+Consequently the same inequality holds with $\pi$ instead of $t_i$ on the left.
+The tuple $t$ is integral, so it witnesses the degree-one bound for $\det M\cdot\pi$.
+
+The central logarithmic residue lemma w674535 is in [P.M69536 185–232](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L185-L232).
+Use the adapted tuple $u$ and uniformizer $\pi_0=u_i$ at $O$, with residual frame $w,\Delta$.
+Suppose the entries of a tuple $h$ are nonzero and integral at $O$.
+Write
+$$
+h_b=\pi_0^{a_b}\eta_b,\qquad v_O(\eta_b)=1
+$$
+using v989340 separately for every $b$.
+Both $\eta_b$ and $\eta_b^{-1}$ lie in $O$.
+Their residues have product one because the product of these elements is one in the ring.
+The residue of $\pi_0$ is zero: otherwise locality would imply that $\pi_0$ is a unit of $O$, contradicting its value strictly below one.
+The adapted-frame derivation theorem supplies integrality of the derivatives $E_c(\eta_b)$; uniqueness of the dual frame identifies its chosen derivations with $E$.
+
+Define a matrix over $O$ by the entries
+$$
+M_{cb}=
+\begin{cases}
+a_b+\pi_0 E_c(\eta_b)/\eta_b,&c=i,\\
+E_c(\eta_b)/\eta_b,&c\ne i.
+\end{cases}
+$$
+All these entries are integral by the preceding facts, including the natural scalar in the distinguished row.
+Let $r=\det M$, as an element of $O$.
+Under the inclusion in the field $L$, this matrix equals the logarithmic derivative matrix for the entries $h_b$ with its distinguished row multiplied by $\pi_0$.
+Indeed, use the factorization $h_b=\pi_0^{a_b}\eta_b$ and the Leibniz rule.
+For $c=i$, the derivative of $\pi_0$ equals one, and multiplication by $\pi_0$ gives the term $a_b$.
+For $c\ne i$, the derivative of $\pi_0$ is zero and only the derivative of the unit factor remains.
+The calculation at $a_b=0$ is handled separately before the cancellation for the successor case.
+No inverse of $h_b$ inside $O$ is needed; the inverse in this identity is taken in $L$.
+The determinant column-scaling formula for $h_b^{-1}$ and the distinguished row-scaling formula give
+$$
+r=\pi_0\,J_E(h)/\prod_b h_b
+$$
+as an equality in $L$.
+Thus the specified logarithmic determinant with its uniformizer factor has an integral representative.
+
+Now reduce $M$ by $\phi$ and reindex both rows and columns by the equivalence between $\{i\}\oplus\tau$ and $\sigma$.
+Its determinant is $\phi(r)$ by functoriality of the determinant and simultaneous permutation of rows and columns.
+The distinguished row reduces to the natural scalars $a_b$ because $\phi(\pi_0)=0$.
+These scalars belong to every valuation subring $P$ of $S$.
+For the remaining rows the logarithmic specialization theorem w938007 identifies the residue of $E_c(\eta_b)$ with the derivative of the unit residue in the residual frame.
+Here the reindexing w252179 is applied to that frame.
+The residue of $\eta_b^{-1}$ is the inverse of the nonzero residue of $\eta_b$, by the product identity.
+Consequently the remaining rows are exactly the logarithmic derivative rows of the nonzero residues of the unit factors.
+Apply w349983 in $S$ to this matrix for any discrete valuation subring $P$ over $k$ and any uniformizer $\pi$ at $P$.
+The conclusion is
+$$
+\operatorname{Bound}_{\Delta,P,1}(\phi(r)\pi,1).
+$$
+The lemma allows $r=0$; it does not need a nonzero logarithmic Jacobian.
+It provides both the integral representative and the differential bound at every discrete residual place.
+See [the logarithmic determinant and its residue](../Edition/P/UniformPoints/L/LogarithmicJacobianResidueBounds.lean#L171-L237).
+
+#### Integrality of the original twisted section
+
+We now follow the assembly w072485 in [P.M37912 21–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37912.lean#L21-L91).
+Identify the derivations in the derivative-closure data for $A$ with the original frame $E$ by uniqueness.
+Write $n=m+1$ and use $u_i\ne0$.
+The first goal, at lines 27–39, is the support assertion
+$$
+w231743(k,A,u_i^n g).
+$$
+This is integrality at every valuation subring over $k$ containing $A$.
+The reduction theorem w560818 applies because $A$ contains the transcendence basis $u$.
+Thus it suffices to test rings containing $A$ that admit an adapted tuple whose nondistinguished coordinates all lie in $A$, as required by w563048.
+Take such a ring $U$ and choose a uniformizer $\pi$ using its adapted data.
+The support subalgebra for $A$ contains the generators and generates $L$ as a field.
+The derivative-closure condition for $A$ and w296086 give integrality of the derivatives of every integral element at this test ring.
+In particular the tuple $u$ with its dual derivations meets the integrality condition w351783 at $U$.
+The determinant comparison w786402 for this tuple specializes using $J_E(u)=1$.
+The hypothesis on $g$ yields a degree-$n$ determinant bound with factor $H_A(U)^{-1}$; drop this factor by v911437.
+
+If $v_U(u_i)=1$, the condition on $\mu$ for rings containing $A$ gives $\mu(U)=1$.
+The twisting exponent becomes zero by w141647.
+The determinant comparison now gives integrality of $g$ at $U$.
+Multiplying by the integral element $u_i^n$ proves the required assertion.
+If $v_U(u_i)<1$, use w000499 to enlarge the twisting exponent of the given bound to the full degree $n$.
+The determinant comparison yields integrality of $g\pi^n$.
+Maximality of the uniformizer value gives $v_U(u_i)\le v_U(\pi)$.
+Hence $v_U(u_i^ng)\le v_U(\pi^ng)\le1$.
+This proves the support assertion after reduction, for both cases.
+The original ring $O$ is over $k$ by compatibility of $\phi$ with $k$, and contains $A$.
+In particular $u_i^ng\in O$, providing an actual element of the domain of the residue map.
+
+#### Bounds at the other original places
+
+At lines 41–52 fix a discrete valuation subring $U\ne O$ over $k$.
+If it contains $A$, all the $u_j$ are integral there.
+The disjunction v798554 then gives either the degree-one bound for $u_i^{-1}$ or adaptedness of $u$ at $i$.
+The latter alternative would give $U=O$ by w219439.
+Thus it gives the inverse-coordinate bound in this branch.
+This verifies the second local conclusion of w783174.
+
+For the first conclusion, the constant weight function $n=m+1$ has twisting exponent $m$ by w514658.
+Take an arbitrary uniformizer $\pi$ at $U$.
+When $A\subseteq U$, raise the inverse-coordinate bound to the power $n$.
+Multiply the tested element $u_i^{-n}$ by $u_i^ng\pi^m$.
+The multiplier is integral: the support assertion gives integrality of $u_i^ng$ and the uniformizer power is integral.
+The multiplication rule for w588642 therefore gives the degree-$n$ bound for $g\pi^m$, after cancellation of $u_i^n$.
+In the other branch there is $a\in A$ not in $U$.
+Apply w000499 to the original conductor-weight hypothesis to obtain the full twisting power $\pi^n$.
+Then w269537 multiplies the tested element by the selected coordinate $a$ and removes the inverse height factor.
+Apply w403882 to the resulting bound for $a(g\pi^n)$ to obtain the bound for $g\pi^m$.
+The nonintegrality of $a$ is exactly the hypothesis needed for this last cancellation.
+Thus the constant-weight conclusion holds at every other place, independently of whether it contains $A$.
+
+#### Transferring the bound to a residual place
+
+The remaining proof, P.M37912 53–91, takes a discrete valuation subring $P$ of $S$ over $k$ and an arbitrary uniformizer $\pi$ there.
+We must show the degree-$n$ bound for $\phi(u_i^ng)\pi^m$.
+Use comp to construct the valuation subring $Q$ of $L$ lying over the residue condition at $P$.
+It contains $k$ by the compatibility of $\phi$ and the assumption on $P$.
+If $Q$ contains $A$, the support assertion puts $u_i^ng$ in $Q$.
+Hence its residue is integral in $P$.
+Every coordinate of the residual basis also belongs to $P$: choose its nondistinguished index in $u$ by surjectivity of $\varepsilon$, then use membership of that coordinate in $A\subseteq Q$ and the residue relation.
+Since $\pi^m$ is integral at $P$, the dual-frame witness lemma w813940 gives the desired degree-$n$ bound immediately.
+
+Suppose instead $A$ is not contained in $Q$.
+Choose $a\in A$ with $a\notin Q$.
+It belongs to $O$ and is nonzero.
+By the defining criterion of $Q$, its residue does not belong to $P$.
+Choose a finite set $T$ witnessing w049370. Apply w511153 at $Q$ to $T\setminus\{0\}$ because the approximation step needs nonzero elements.
+This gives a finite $B\subseteq Q$, a nonzero $\beta\in B$ and a logarithmic frame $h,D'$ with the properties w873598.
+All $h_j$ lie in $B$ and are nonzero by the basis property.
+Their Jacobian $J_E(h)$ is nonzero by the change-of-frame theorem.
+We claim that
+$$
+H=a g\left(\frac{\prod_jh_j}{J_E(h)}\right)^n
+$$
+satisfies w231743 for $B$.
+Using the basis $h$ to meet the field-generation hypothesis, the source again reduces to the test rings w563048 containing $B$. Each has a witnessing adapted tuple with all nondistinguished coordinates in $B$.
+At such a ring $U$, the logarithmic-frame theorem w300620 provides its two cases for the value of $\beta$.
+Choose a uniformizer at $U$ from the adapted-basis theorem.
+
+If $v_U(\beta)=1$, the unit property implies that all nonzero elements of $T$ are units in $U$.
+The zero elements of $T$ are also integral.
+Therefore the witnessing condition on $T$ gives $\mu(U)=1$.
+The original twisting exponent of the conductor bound is zero.
+Use w269537 with $a\in A$ to remove the inverse height factor and obtain the determinant bound for $ag$.
+The frame $h$ has integral dual derivations at $U$ by the equality branch of w300620.
+The comparison w786402 bounds $ag$ by the $n$th power of the determinant $J_E(h)$.
+After dividing by the nonzero determinant power, the quotient is integral.
+The product of the $h_j$ is integral because each $h_j\in B\subseteq U$.
+Multiplying by its $n$th power gives $H\in U$.
+This is the first case of the support proof.
+
+If $v_U(\beta)<1$, the other branch of w300620 provides the inequality for every logarithmic derivation $h_jD'_j$ on the whole field.
+For each uniformizer, apply w000499 and w269537 to the conductor hypothesis, obtaining the bound for $ag$ times the full uniformizer power.
+The local comparison w553964 applies with $ag$ as its tested element and the logarithmic frame $h,D'$.
+It gives $H\in U$.
+These two cases prove the support assertion for $B$.
+As $B\subseteq Q$ and $Q$ is over $k$, it follows that $H\in Q$.
+In particular there is an integral representative of $H$ at $O$ whose residue belongs to $P$.
+This is where the proof uses composition of places rather than requiring $Q$ to be a discrete ring.
+
+Every $h_j\in B$ lies in $Q$, hence in $O$.
+Apply w674535 to $h$ and the original adapted data at $O$.
+It gives $r\in O$ with $r=u_iJ_E(h)/\prod_j h_j$ and the degree-one bound for $\phi(r)\pi$ at $P$.
+Raise this bound to degree $n$ and multiply by the integral residue of $H$ at $P$.
+The result is the degree-$n$ bound for the residue of $Hr^n$ times $\pi^n$.
+The field identity
+$$
+Hr^n
+=a g\left(\frac{\prod_j h_j}{J_E(h)}\right)^n
+ \left(\frac{u_iJ_E(h)}{\prod_j h_j}\right)^n
+=a u_i^ng
+$$
+uses the nonzero product and Jacobian, as checked in the final lines of P.M37912.
+The same equality holds between the corresponding integral representatives by subtype extensionality.
+Therefore the bound is for $\phi(a)\phi(u_i^ng)\pi^n$.
+But $\phi(a)\notin P$, so the cancellation lemma w403882 at $P$ removes both $\phi(a)$ and one factor of $\pi$.
+This gives the degree-$n$ bound for $\phi(u_i^ng)\pi^{n-1}$.
+Since $n-1=m$, it is the precise twist for the residual homogeneous bound w345036.
+The proof applies at every discrete residual valuation subring over $k$ and every uniformizer.
+This completes the residual conclusion and hence w783174.
+
+See [the controlled logarithmic residue assembly](../Edition/P/UniformPoints/C/ControlledLogarithmicResidueAssembly.lean#L26-L96).
+The assembly at P.M22716 59 uses this theorem as the residual-control input w058258; the subsequent lower-dimensional proof uses it before changing weights and choosing the consecutive nonzero residue degrees.
+
 ### Selecting a point on a prescribed minimal prime
 
 The auxiliary input `MinimalPrimeBoundedPoints` (P.M16746 42–43) is used at P.M93940 25–26 to obtain bounded subfield generators. Its proof is [P.M02556 173–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L173-L230), original `v044035`. Let $K$ be an uncountable algebraically closed field over $\overline{\mathbb Q}$. Take finite index sets $\iota,\pi$ for the parameters and points with $|\iota|+|\pi|\le s$. The set $S\subseteq K^\iota\times K^\pi$ must be invariant under the bounded vanishing tests of P.M33179 27–28. If two tuples have the same vanishing polynomials among those over $\overline{\mathbb Q}$ satisfying `productCoeff s`, either both belong to $S$ or neither does.
