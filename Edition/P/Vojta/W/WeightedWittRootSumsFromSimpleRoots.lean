@@ -275,11 +275,11 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     have h := weighted_span_bound_teichmuller_coeff_zero (weighted_span_bound_mul weighted_span_laws (hDerivEvalBound F₁ hF1TeichE hF1Diag) hF1TeichE)
     rw [hΛ] at h
     exact weighted_span_bound_nat_mono weighted_span_laws h (by omega)
-  set prodDu := ((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e) * WittVector.teichmuller p u₀ with hProdDuDef
+  set prodDu := ((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e) * WittVector.teichmuller p u₀ with hIndicator
   have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) prodDu :=
     weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_mul weighted_span_laws (hDerivEvalBound F₂ hF2TeichE hF2Diag) hF2TeichU) (by omega)
   have hI0 : prodDu.coeff 0 = fun i => (e i)⁻¹ := by
-    rw [hProdDuDef, WittVector.mul_coeff_zero, hDerivCoeff, WittVector.teichmuller_coeff_zero]
+    rw [hIndicator, WittVector.mul_coeff_zero, hDerivCoeff, WittVector.teichmuller_coeff_zero]
     funext i
     simp only [Pi.mul_apply, hu0Def]
     rw [hVMul i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNe i), one_mul]
@@ -300,11 +300,11 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
         inv_mul_cancel₀ (hdNe i)]
     · rw [hε0]; exact weighted_span_bound_nat_mono weighted_span_laws hF2TeichE (by norm_num)
     · rw [map_mul]; exact weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_mul weighted_span_laws hF2TeichE hF2TeichU) (by norm_num)
-  set zWitt : ζ → WittVector p (Fin N → Ω) := fun w => WittVector.mk p fun j i => (Z i w).coeff j with hZWittDef
+  set zWitt : ζ → WittVector p (Fin N → Ω) := fun w => WittVector.mk p fun j i => (Z i w).coeff j with hZAux4
   have hCoeffEq : ∀ w, (∑ j : Fin (M + 1), wittDiagonal2 (x (b w j)) * prodDu ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 := fun w => by
     funext i
     rw [sum_diagonal_mul_pow_coeff_zero_apply, hI0]
-    simp only [hZWittDef, WittVector.coeff_mk, he]
+    simp only [hZAux4, WittVector.coeff_mk, he]
     have hz := congrArg WittVector.constantCoeff (fibreInterpInt i w)
     simp only [map_mul, map_pow, map_sum, constant_coeff_eq_coeff_zero] at hz
     exact sum_mul_inv_pow_eq_of_pow_mul_eq _ (by simpa [he] using he0 i) hz
@@ -332,7 +332,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
         · exact weighted_span_bound_zero _
     · refine witt_ext_of_proj_eq fun i => ?_
       rw [eval_add, eval_mul, eval_C, eval_X, eval_C]
-      simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsWittDef, hZWittDef, proj_mk_coeff, proj_witt_diagonal]
+      simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsWittDef, hZAux4, proj_mk_coeff, proj_witt_diagonal]
       rw [fibreInterpInt i w, add_neg_cancel]
     · simp only [derivative_add, derivative_C_mul_X, derivative_C, add_zero, eval_C]
       rw [pow_coeff_zero3, pow_coeff_zero3, hI0, hε0, ← mul_pow]
