@@ -652,10 +652,10 @@ as hypotheses here. Their own proofs are not traced in this passage.
 **The spectral comparison (`P.M36439`).** The second called lemma is [`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65) (`w983485.w199773`, `P.M36439 52–60`), stated in the failed-positivity passage above.
 Its proof ([lines 66–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L325)) is an assembly of called estimates.
 The choices come first ([lines 66–116](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L116)).
-For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, cited by statement) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
+For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, traced below) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
 The working radius $r$ is at most $1$, at most $|\gamma|/3$ when $\gamma\ne0$, and small enough to sit below every chosen radius.
 Distinct centers are then more than $2r$ apart (`target_centers_separated`).
-A second called lemma (`exists_uniform_shifted_weight_bound`, cited by statement) gives one bound on the integral of the absolute weight against the sum of the three Cauchy kernels for all $k$ and all shifts $0<\delta\le1$.
+A second called lemma (`exists_uniform_shifted_weight_bound`, traced below) gives one bound on the integral of the absolute weight against the sum of the three Cauchy kernels for all $k$ and all shifts $0<\delta\le1$.
 The constant is $C=A(72nM+24n\,\mathrm{kernelBound}/r^2)+1+K(60n\,\mathrm{kernelBound})$, where $A$ is the coefficient norm sum, $n=|G|$, $K$ is the number of record indices, and $M$ is the sum of $|M_f(k,c)|$ over all indices and distinct centers.
 
 Write $B$ for the logarithmic mass $R$ and $N(t)=\sum_\tau\|\widehat F_\tau(t)\|^2$ for the squared transform mass.
@@ -666,7 +666,7 @@ Integrating gives $\int N\le72nB$: the three shifted copies contribute equally b
 Weighting by the shifted logarithmic derivative and using the kernel bound gives the two bounds the rest of the proof consumes, with factors $3n\cdot2(B^2+4)$ in general and $3n(8/r^2)$ away from the centers ([lines 196–235](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L196-L235)).
 
 For the pairing bound, write $q_k(t)$ for the real part of the diagonal correlation and $m_k(c)$ for the order of $D_k$ at $1/2+ci$.
-The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, cited by statement), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
+The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, traced below), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
 For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, cited by statement) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
 In particular, the proof supplies the pointwise correlation bound and uses $M_f(k,c)\le M$ for the local error inside the chosen radius.
 Summing over $k$ turns the error into $AE$.
@@ -677,6 +677,59 @@ The energy bound is shorter ([lines 299–325](../Edition/P/Zeta/T/TargetSpectra
 Summing the weighted bound over the $K$ indices gives $K$ copies of $3n\cdot2(B^2+4)\mathrm{kernelBound}$.
 The inequality $B^2+4\le10B^2$, again from $B\ge2/3$, bounds each copy by $60n\,\mathrm{kernelBound}\,B^2$.
 The total is at most $CB^2$, by the choice of $C$.
+
+**The local spectral weight bound (`P.M23278`).** The first called lemma is
+[`spectral_weight_sub_order_kernel_bdd`](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L19-L22).
+Fix a record index $k$ and a center $t_0$, and write $\rho=1/2+t_0i$.
+The function $D_k$ is analytic everywhere and nonzero at $2$, so its order $m$ at $\rho$ is finite
+([lines 23–33](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L23-L33)).
+Near $\rho$ it factors as $(z-\rho)^m g(z)$ with $g$ analytic and nonzero
+([lines 34–37](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L34-L37)).
+On a smaller closed ball, the logarithmic derivative $g'/g$ is continuous, so it has a bound $M$
+([lines 38–44](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L38-L44)).
+Take $r$ to be a quarter of the factoring radius.
+For $0<\delta\le r$ and $|s|\le r$, the point $z=1/2+\delta+(t_0+s)i$ stays in the closed ball and differs from $\rho$
+([lines 45–60](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L45-L60)).
+The logarithmic derivative splits as $m/(z-\rho)+g'(z)/g(z)$
+([lines 61–74](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L61-L74)).
+The real part of the pole term is $m\delta/(\delta^2+s^2)$, the order times the Poisson kernel
+([lines 75–78](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L75-L78)).
+What remains is the real part of $g'(z)/g(z)$, at most $M$ in absolute value
+([lines 79–81](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L79-L81)).
+
+**The uniform shifted weight bound (`P.M63463`).** The second called lemma is
+[`exists_uniform_shifted_weight_bound`](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L132-L134).
+It is an assembly of a one-center bound, `exists_uniform_weight_integral_bound`, used here by statement.
+That bound is applied at the three centers $0$, $-\gamma$ and $\gamma$
+([lines 135–137](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L135-L137)).
+The constant $C$ is the sum of the three one-center constants, each replaced by its maximum with $0$, so $C$ is nonnegative
+([line 138](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L138)).
+The integrand splits into the three one-center terms, since $1/(1+t^2)$, $1/(1+(t+\gamma)^2)$ and $1/(1+(t-\gamma)^2)$ are the Cauchy kernels at those centers
+([lines 142–152](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L142-L152)).
+Continuity of the spectral weight gives measurability of each term
+([lines 139–141](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L139-L141)).
+The integral of the sum is the sum of the integrals, each term is bounded by its one-center constant, and the three bounds add back up to $C$
+([lines 153–164](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L153-L164)).
+The bound holds for every record index and every shift $0<\delta\le1$, which is what the spectral comparison consumes.
+
+**The Poisson kernel limit (`P.M71923`).** The limit lemma is
+[`tendsto_local_poisson_integral`](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L126-L128).
+For a continuous $h$ and a fixed radius $r>0$, the integral of $\delta/(\delta^2+s^2)$ times $h(s)$ over $[-r,r]$ tends to $\pi h(0)$ as $\delta$ decreases to $0$.
+The proof writes $h(s)$ as $h(0)$ plus the difference $h(s)-h(0)$
+([lines 130–139](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L130-L139)).
+The constant part needs the kernel integral alone.
+An antiderivative is $\arctan(s/\delta)$, so the integral over $[-r,r]$ is $2\arctan(r/\delta)$
+([lines 31–43](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L31-L43)).
+As $\delta$ decreases to $0$, $r/\delta$ grows without bound and $2\arctan(r/\delta)$ tends to $\pi$
+([lines 45–54](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L45-L54)).
+The difference part tends to $0$
+([lines 56–58](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L56-L58)).
+Close to $0$, continuity keeps $|h(s)-h(0)|$ small, and the integral of the kernel over the whole interval is at most $\pi$.
+Away from $0$, the kernel is at most $\delta/\eta^2$ for the chosen cutoff $\eta$, while $h(s)-h(0)$ stays bounded on the compact interval.
+The proof adds the two pointwise bounds and integrates over $[-r,r]$. The contribution from the second bound is at most a constant times $\delta$ and tends to zero
+([lines 59–124](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L59-L124)).
+Adding the two parts gives the limit $\pi h(0)$
+([lines 140–144](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L140-L144)).
 
 ## Filling in the removable singularities
 
