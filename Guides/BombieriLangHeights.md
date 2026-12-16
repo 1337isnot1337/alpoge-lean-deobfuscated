@@ -442,8 +442,50 @@ vanishing on $\Delta$ but not at $y$ to the general case of $\operatorname{adjoi
 ([ArithmeticSearchStatementInterfaces:119-127](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L127)).
 They, and `EffectiveHeightSearch` itself, are supplied by named assembly theorems —
 `basis_form_evaluation_consequence`, `search_height_inputs`, `combine_hyperbolic_left_conclusion` — and packed with
-the chart reduction into `importedHyperbolicAlgorithmTheorem`; their proofs lie upstream of the traced lines
+the chart reduction into `importedHyperbolicAlgorithmTheorem`
 ([BasisDataAndFormEvaluationAssembly:20-32](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32)).
+Each assembly is one line. The three passages below trace what each line feeds in.
+
+**The search input.** `basis_form_evaluation_consequence`
+([BasisDataAndFormEvaluationAssembly:23-24](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L23-L24))
+applies `height_bound_of_ackermann_pair_bound` to five inputs. The first is the pair height bound.
+`extract_specialized_input` (lines 20-21 of the same module) takes one component of
+`deriv_le_of_monomial_bound`, the computable height and count package, and weakens its conclusion to the
+exceptional-or-height alternative. Monotonicity in the growth function then replaces the weak Ackermann
+jump by `ack 15 (g+5)`, using `height_constant_le_ack_fifteen`
+([ComputableArithmeticHeightEstimates:24-38](../Edition/P/Arithmetic/C/ComputableArithmeticHeightEstimates.lean#L24-L38)).
+The other four inputs are `pair_log_form_criterion`, which rewrites a logarithmic form family with unit
+coordinates so the Jacobian determinant splits off
+([PairLogFormCriterionByUnitShifts:79-94](../Edition/P/Vojta/P/PairLogFormCriterionByUnitShifts.lean#L79-L94)).
+`rational_derivation_basis`, the dual basis of derivations from a transcendence basis
+([RationalDerivationsFromDifferentials:67-70](../Edition/P/Vojta/R/RationalDerivationsFromDifferentials.lean#L67-L70)).
+`pluriform_evaluation_of_basis`, evaluation of pluriforms against that basis as a linear equivalence
+([DerivationCoordinatesForPluriForms:157-168](../Edition/P/Vojta/D/DerivationCoordinatesForPluriForms.lean#L157-L168)).
+`model_regular_forms`, a model on whose charts finitely many given forms are regular
+([ValuativePluriformsOnOneModel:191-213](../Edition/P/Vojta/V/ValuativePluriformsOnOneModel.lean#L191-L213)).
+The height search assembly behind `height_bound_of_ackermann_pair_bound` is used at its statement.
+
+**The transfer input.** `search_height_inputs`
+([BasisDataAndFormEvaluationAssembly:26-27](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27))
+applies `general_case_transfer_proof` to three inputs. `trdeg_over_rational` says a transcendence basis
+over a number field is one over $\mathbb Q$
+([TranscendenceDegreeOverRationals:13-16](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16)).
+The derivation basis and pluriform evaluation are the same two inputs as above. Together they give both
+clauses of `GeneralCaseTransfer`: valuative forms of positive transcendence degree yield the general
+case, and the general case moves along a field isomorphism
+([ArithmeticSearchStatementInterfaces:119-121](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L121)).
+The transfer proof itself is used at its statement.
+
+**The hyperbolic input.** `combine_hyperbolic_left_conclusion`
+([BasisDataAndFormEvaluationAssembly:29](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L29))
+applies `hyperbolic_general_case_proof` to two inputs. The first is `Hyperbolic2.left_conclusion`, the
+chain-separation form of valuative forms from hyperbolicity. It is the second component of
+`conclusions_of_inputs_and_proofs` applied to the slope-one ingredients and the projective model
+existence input
+([ValuativeFormsFromHyperbolicity:188](../Edition/P/Hyperbolicity/V/ValuativeFormsFromHyperbolicity.lean#L188)).
+The second input is `search_height_inputs` itself. So the hyperbolic clause reuses the transfer clause
+rather than reproving it. The combination proof is used at its statement.
+
 Proved in the traced lines are definability of charts from the closures, homogeneous-component extraction, transport
 between roots, the bounded-search packaging, and the final chart application. The public statement differs only by the
 chain-induction identification of the two hyperbolicity predicates, the same partial function and its partial
