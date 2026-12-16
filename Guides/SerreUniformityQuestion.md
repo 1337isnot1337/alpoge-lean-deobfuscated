@@ -352,10 +352,10 @@ field of degree $d$ and a prime $p\ge 2^{2^{160}}$.
 
 | Source and name | Additional hypotheses | Upper bound for $R_F(j/1728)$ |
 | --- | --- | --- |
-| Project 04 [`w339591`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L28-L34) · `P.M07643:22–28` | $2d+1<p$ and the matrix condition below | $(23/24+1/p)h(j)+50\log p$ |
-| Project 08 [`w212785`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L27-L30) · `P.M63409:21–24` | $720d<p$ and the image does not contain SL | $(47/48)h(j)+(\log p)^4$ |
+| Project 04 [`heightOrRadicalBound`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L30-L34) (`w339591`) · `P.M07643:22–28` | $2d+1<p$ and the matrix condition below | $(23/24+1/p)h(j)+50\log p$ |
+| Project 08 [`SmallJHeightOrRadicalOfSmallImage`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L27-L30) (`w212785`) · `P.M63409:21–24` | $720d<p$ and the image does not contain SL | $(47/48)h(j)+(\log p)^4$ |
 
-In the first row, [`w158996`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L17-L22)
+In the first row, [`HasCartanNormalizerImage`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L20-L22) (`w158996`)
 chooses coordinates $e$ and a trace-zero matrix $J$ with
 $a^2+\det J\ne 0$ for every scalar $a$ modulo $p$ (`P.M07643:11–16`).
 For each Galois element $\sigma$ there is **one sign** $s=\pm1$ such
@@ -377,7 +377,7 @@ the first row `w339591`. A tenth premise bounds the denominator radical
 of $j$ by $2h(j)/(p+1)+80$ for a nonsingular curve, a prime $p\ge3$
 and failure of SL.
 
-The eighth premise [`w697638`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L16-L20)
+The eighth premise [`PrimeBoundOfStableTorsionLines`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L16-L20) (`w697638`)
 concerns a finite extension $K/F$. For $p\ge20$ prime and a nonsingular
 curve, if every Galois element fixing $K$ sends each $p$-torsion point into
 its own cyclic subgroup, then $p\le12[K:F]d$. In particular, an extension

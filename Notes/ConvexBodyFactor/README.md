@@ -49,7 +49,7 @@ the numerical factor alone. It does not assert equality for the exceptional volu
 [Alpöge, Anonymous and Claude](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html),
 project 01. [Proof.lean](Proof.lean) uses only Mathlib.
 
-* `P.M27503`, lines 9–36, [`w229046`](../../Edition/P/NumberFields/C/ConvexBodyFactorEstimate.lean#L14-L41).
+* `P.M27503`, lines 9–36, [`convex_body_factor_sq_lt_pow`](../../Edition/P/NumberFields/C/ConvexBodyFactorEstimate.lean#L14-L41) (`w229046`).
   The source compares powers of 40 and 32. `factor_le` counts powers of four
   instead, and `rational` checks the equality case.
 * `P.M96470`, lines 117–122 and 146–155. `volume_bound` takes the covolume

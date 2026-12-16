@@ -57,7 +57,7 @@ $n\,v_3(|x|)=1+n\,v_3(|y|)$, impossible modulo $n$ since $1<n$ ([`eq_zero_of_pow
 
 <!-- passage-translation:start -->
 Here is where the nonzero assumption enters the Lean proof. In project-03,
-[`w180286`](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L21-L33)
+[`eq_zero_of_pow_eq_three_mul_pow`](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L21-L33) (`w180286`)
 takes absolute values (`P.M15143 19–20`), proves $|y|^n\ne0$ (21) and supplies
 the primality of 3 (22). Applying `congrArg (padicValNat 3)` (23) gives an
 equality of valuations. The rewrite `padicValNat.mul` needs both $3\ne0$

@@ -309,7 +309,7 @@ of the prime.
    zero. At [line 249](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L254)
    the application `w225853 _ hE` gives that equality for the transformed
    coordinate power. But the fourth unit, `w026888`, makes the same
-   evaluation nonzero by [`w308051`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105)
+   evaluation nonzero by [`frobenius_power_eval_ne_zero`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105) (`w308051`)
    (`P.M70271:95–99`). The evaluation reduces to a power of a nonzero
    element. This contradicts the equality.
 
