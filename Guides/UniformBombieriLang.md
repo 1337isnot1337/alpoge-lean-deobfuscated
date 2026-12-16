@@ -8018,6 +8018,449 @@ e+1\le sB^n\le sB^s=e.
 $$
 This is impossible. Therefore the desired polynomial exists with the exact degree bound $(s+1)sB^s$. The proof does not require the dependent tuple to have length $n+1$; the independent complement is what recovers the extra exponent in the dimension comparison. The [reading dependence lemma](../Edition/P/UniformPoints/B/BoundedAlgebraicDependence.lean#L28-L55) calls the [reading complement and box lemmas](../Edition/P/UniformPoints/D/DependentElementsRelationDegree.lean#L13-L60) for this purpose.
 
+### Transferring the differential conditions to a lower-dimensional fibre
+
+The relative scaled-basis input w811979 of [P.M61470 103–104](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L103-L104) follows from six inputs via v892529 in [P.M37995 17–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37995.lean#L17-L77).
+This is a separate ingredient of the box-degree estimate w018890.
+Let $K/k$ have the original frame $D$ dual to $z$, and let $M=K(y)$ have the frame $E$ dual to $(y,z)$.
+Use a witness of positive degree $l$ with basis $v$ and nonzero multiplier $g$ in the weighted section spaces $R_l$.
+The weight function is positive everywhere and satisfies the finite-exception condition.
+The statement uses the finitely generated base over the algebraic-number field and relative algebraic closedness of $k$ in $K$, as in the interface w335149.
+For an intermediate coefficient field $F$ of $M/k$ in the sense of the supplied scalar tower, suppose
+$$
+d<|\sigma|,\qquad \operatorname{trdeg}_F M=d+1
+$$
+and assume the dimension-$d$ witness bound v413262 False $d$ $B$.
+The output includes a transcendence basis $f$ of $M/F$ indexed by $\operatorname{Fin}(d+1)$, a finite tuple of elements of a graded section span, and a positive degree $m\le(d+4)B$ satisfying the differential condition w391041.
+The proof can use exactly the tuple
+$$
+b_o=\iota(gv_o)y^l,\qquad v_{\rm none}=1,\quad v_{\rm some(i)}=v_i.
+$$
+It is reindexed by a finite initial segment at the end.
+Each of these elements lies in the graded span at cutoff $l$.
+The proof does not require $F$ to be a subfield of the image of $K$.
+The distinction between the two possible positions of $F$ is essential.
+
+#### Coefficient places of a simple rational-function extension
+
+The preliminary arguments in [P.M04045 12–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L12-L51) concern a valuation subring $O$ of $M$ containing the image of all of $K$.
+For every nonzero $c\in K$, the valuation of $\iota(c)$ is one.
+Indeed both $\iota(c)$ and its inverse lie in $O$, so the value is bounded above and below by one.
+If $y\in O$, then all polynomial evaluations in $y$ with coefficients from $K$ belong to $O$.
+The lemma pm proves this by polynomial induction, using closure under sums, products and natural powers.
+If $v_O(y)<1$ and $p_0=0$, write $p=Tq$.
+Evaluation gives $p(y)=yq(y)$ with $q(y)\in O$.
+Hence $v_O(p(y))\le v_O(y)$.
+If instead $p_0\ne0$, apply this bound to $p-C(p_0)$, whose constant coefficient is zero.
+Its evaluation has value strictly below one.
+The term $\iota(p_0)$ has value one.
+The valuation equality for a sum with unequal values then gives $v_O(p(y))=1$.
+The two cases yield the exact estimates required at the end $y=0$.
+
+For a fixed $t\in M$, the lemma val constructs a coefficient $c\in K$ independent of the test valuation:
+$$
+v_O(t-\iota(c))\le v_O(y)
+$$
+whenever $O$ contains $K$, $v_O(y)<1$ and $t\in O$.
+Use $K(y)=M$ to write $t=p(y)/q(y)$.
+Extract the greatest common divisor of $p,q$ in $K[T]$, writing $p=dp'$, $q=dq'$ with relatively prime remaining factors.
+The source checks the cases $d(y)=0$ or $q'(y)=0$ first.
+With the field convention for division by zero the original quotient is then zero, and $c=0$ works.
+In the other case cancellation gives $t=p'(y)/q'(y)$ with nonzero denominator.
+Choose $c=p'_0/q'_0$.
+Suppose $q'_0=0$.
+Relative primeness implies $p'_0\ne0$, since otherwise $T$ would divide both polynomials and hence their unit greatest common divisor.
+The two preceding estimates give $v_O(p'(y))=1$ and $v_O(q'(y))<1$.
+This contradicts $t\in O$ after rewriting membership as the quotient-value inequality.
+Thus in the relevant valuation case $q'_0\ne0$.
+The polynomial $p'-q'C(c)$ has zero constant coefficient, by the defining equation $q'_0c=p'_0$.
+Its evaluation has value at most $v_O(y)$.
+Divide by $q'(y)$, whose value is one by the nonzero-constant-term lemma.
+The quotient is $t-\iota(c)$, proving the assertion.
+
+For a valuation ring $O$ over $K$ with $v_O(y)<1$, the same choice of a constant term gives w317477.
+if $v_O(a)<1$, then $v_O(a)\le v_O(y)$.
+Apply val to $a$; it lies in $O$ by the assumed strict inequality.
+If the resulting coefficient $c$ is zero, the desired estimate is already the output of val.
+If $c\ne0$, then $v_O(\iota(c))=1$ while $v_O(a-\iota(c))<1$.
+This forces $v_O(a)=1$, a contradiction.
+In particular the estimate applies to any uniformizer of $O$.
+The proof uses the same $c$ for all rings at that end; no choice of a coefficient depending on $O$ is made.
+
+#### Transcendental changes of the rational generator
+
+The lemma w902978 in [P.M04045 52–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L52-L69) assumes $y$ transcendental over $K$ and $K(y)=M$.
+It proves that any $t\in M$ outside the image of $K$ is transcendental over $K$.
+For a contradiction assume $t$ algebraic.
+Write $t=p(y)/q(y)$.
+The denominator evaluation cannot be zero, since that would make $t=0$ in the image of $K$.
+In particular $q$ is nonzero and its leading coefficient is nonzero.
+The relative algebraic closure of $K$ in $M$ contains $t$.
+The element $y$ is still transcendental over that algebraic extension of $K$.
+Over this coefficient field the polynomial
+$$
+p-tq
+$$
+(with coefficients mapped to the relative algebraic closure and $t$ used as a constant coefficient) evaluates to zero at $y$.
+Injectivity of evaluation makes it the zero polynomial.
+Compare the coefficients at the degree of $q$ and map back to $M$.
+This expresses $t$ as the image of $p_{\deg q}/q_{\deg q}\in K$, contrary to the assumption.
+Hence $t$ is transcendental.
+This is used when the field $F$ contains an element outside $K$.
+
+The element $y^{-1}$ generates $M$ over $K$, because its generated intermediate field contains its inverse $y$.
+Similarly if $J\in K^\times$, then $y\iota(J)$ generates $M$: divide the generator by the nonzero coefficient $\iota(J)$.
+The lemma v274435 also proves transcendence of $\iota(J)y$ over $K$.
+Otherwise multiplying it by the algebraic element $\iota(J^{-1})$ would make $y$ algebraic.
+Thus both the reciprocal change and the nonzero coefficient scaling are available with the original generation or transcendence hypotheses.
+The reciprocal change will be used to choose a second coefficient at the other end of the rational parameter.
+
+#### A common homogeneous multiplier in the algebra of the coordinates
+
+The auxiliary lemma hom in [P.M04045 71–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L71-L91) applies to $\phi\in F[v_j:j\in\sigma]$ in a field containing $F$ and the tuple $v$.
+Fix an element $G$.
+For any grading predicate $A(r,x)$ assume:
+every scalar from $F$ has grade zero;
+$G$ and each $Gv_j$ have grade one;
+addition preserves a common grade and multiplication adds grades.
+The lemma produces a natural number $N$, depending on the expression for $\phi$ but not on the grading predicate, such that
+$$
+A(N,G^N\phi).
+$$
+The induction is on membership in the generated algebra.
+For a generator $v_j$ use $N=1$.
+For a scalar use $N=0$.
+In the addition step, suppose the two expressions have exponents $N_1,N_2$.
+The element $G^r$ has grade $r$ by induction from the scalar one and grade-one $G$.
+Multiplying the first expression by $G^{N_2}$ and the second by $G^{N_1}$ puts them in grade $N_1+N_2$.
+Add them at this same grade to obtain $G^{N_1+N_2}(\phi_1+\phi_2)$.
+For the multiplication step the product of the two previous expressions already has grade $N_1+N_2$.
+The source chooses the sum of the exponents, not the maximum, so it needs no monotonicity of $A$ in the grade.
+The exponent is produced before quantifying over any of the grading tests used below.
+This order permits the same multiplier to work at all relevant valuations.
+
+The basis-extraction lemma v918387 in [P.M04045 92–96](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L92-L96) takes a tuple whose generated algebra has algebraic ambient extension.
+Choose a transcendence basis inside its range.
+Its cardinality equals the specified finite transcendence degree $r$.
+Choose for every member of the basis an index of the original tuple representing it.
+Reindex the chosen basis by $\operatorname{Fin}(r)$ via the cardinality equality.
+This gives a function $e$ with $v\circ e$ a transcendence basis, without needing the original tuple to be independent over the new field.
+The algebraicity-enlargement lemma w057683 in lines 98–100 permits changing both base field and generating set.
+If every original generator lies in the intermediate field generated over $F$ by the new generators, the old generated algebra maps into that field.
+Algebraicity over the old generated algebra therefore implies algebraicity over the new generated field, using the injective inclusion map.
+The equivalence between the adjoined algebra and adjoined field in the algebraicity condition then gives the stated result.
+
+The finite-generation assertion w796661, lines 101–108, assumes $k/Q$ is finitely generated and applies to the finitely generated field $M/k$, and an intermediate coefficient field $F$ whose image is finitely generated over $k$.
+The algebra map $Q\to F$ is constructed by composition through $k$.
+The scalar tower is the one induced by this composition.
+The field image of $F$ is isomorphic to $F$ because the field map to $M$ is injective.
+Finite type of that image transports to $F$.
+The tower rules give finite generation of $M/F$ and of $F/Q$.
+In the later application the finite-generation theorem for intermediate fields supplies the required image hypothesis.
+These finite-generation checks allow application of the frame existence theorem and the dimension bound over $F$.
+
+If a relative DVR is over $F$, then it is over $k$ by restriction of the scalar tower, as in w368547.
+If the image of $F$ in $M$ is contained in the image of $K$, w995028 constructs an algebra structure $F\to K$ and both scalar towers $F\to K\to M$ and $k\to F\to K$.
+Choose a preimage in $K$ for each element of $F$.
+The map is a ring homomorphism because its composite with the injective map $K\to M$ is the given algebra map, so preservation of addition, multiplication, zero and one follows by injectivity.
+The same injectivity checks compatibility of the two maps from $k$ to $K$.
+This constructs actual compatible algebra structures, not merely an informal inclusion of fields.
+
+#### Elements that control the distance to a coefficient
+
+The lemma w684590 in [P.M04045 116–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L116-L127) assumes the witness basis $v$ over $k$ and an element $t\in F$ whose image $\widetilde t$ in $M$ is transcendental over $K$.
+For any $c\in K$ it produces a nonzero element $\phi\in F[\iota(v_j)]$ such that
+$$
+v_O(\phi)\le v_O(\widetilde t-\iota(c))
+$$
+for every valuation subring $O$ containing the images of $K$ and $F$.
+The algebraicity of $K$ over $k[v_j]$ supplies a nonzero polynomial $Q$ over that coordinate algebra annihilating $c$.
+Map it to $K[T]$, and evaluate it at $\widetilde t$ to define $\phi$.
+The mapped polynomial is nonzero by injectivity of the coefficient inclusion.
+Since $\widetilde t$ is transcendental over $K$, its evaluation cannot vanish.
+The finite coefficient sum for $\phi$ belongs to $F[\iota(v_j)]$:
+the mapped coefficients belong there by the inclusion of the coordinate algebra, and all powers of $\widetilde t$ are scalars from $F$.
+The root relation at $c$ gives a polynomial factorization of the mapped polynomial as $(T-c)Q_1$.
+Evaluation gives $\phi=(\widetilde t-\iota(c))Q_1(\widetilde t)$.
+For a ring containing $K$ and $F$, the last factor is integral by the polynomial-membership lemma pm.
+Multiplying by an element with value at most one proves the required bound.
+The same $\phi$ works at every such ring.
+
+Two basis facts in [P.M04045 129–146](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L129-L146) will be used to form the smaller frames.
+If $v$ is independent over $k$ and $t$ is transcendental over $K$, their combined tuple $(t,\iota(v))$ is algebraically independent over $k$.
+Under the assumed upper bound on $\operatorname{trdeg}_k M$, its cardinality shows that it is a transcendence basis.
+If $g\ne0$, the tuple
+$$
+(\iota(g)t,\ \iota(gv_j)t)
+$$
+also is a transcendence basis when $\operatorname{trdeg}_k M=|\sigma|+1$.
+The element $\iota(g)t$ is transcendental over $K$ by nonzero coefficient scaling.
+The intermediate field generated by the displayed tuple contains that element and each $\iota(v_j)$, by dividing the some coordinate by the none coordinate.
+The combined basis result and enlargement of the coefficient field give algebraicity of $M$ over the displayed tuple.
+Its cardinality is the full transcendence degree, which gives independence as well.
+The same statement applies with base field $F$ and an $F$-transcendence basis of $K$ once the scalar towers have been constructed.
+Finally, when $F$ maps into $K$ and $\operatorname{trdeg}_F M=d+1$, the tower identity and the original degrees of $K$ and $M$ give $\operatorname{trdeg}_F K=d$.
+The cancellation of the finite cardinal summand one uses the original option-indexed basis of $M$.
+
+#### Constructing a multiplier valid at every relative valuation
+
+The main multiplier lemma w360882 in [P.M04045 154–207](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L154-L207) is needed when the given image of $F$ in $M$ is not contained in the image of $K$.
+For its proof write the positive initial degree as $L=l+1$ and put
+$$
+b_o=\iota(gv_o)y^L,\qquad G=b_{\rm none},\qquad \Theta=y^{-2}.
+$$
+Assume that at every relative DVR over $k$ not containing all coefficients from $K$, for every uniformizer $\pi$, one has
+$$
+w588642(E,O,L,b_o\Theta^L\pi^{L-1},1).
+$$
+This is the first lifting assertion w031809 applied to the positive-degree uniform level control of the original witness elements.
+The lemma will produce a common nonzero multiplier $\psi$ and a natural number $W$ with two properties.
+Whenever all $b_o$ belong to a relative DVR over $F$, the element $\psi$ belongs to it.
+At every relative DVR over $F$ one has
+$$
+w588642(E,O,W+1,b_o\psi\Theta^{W+1}\pi^W,1)
+$$
+for every index and every uniformizer.
+In particular the second property is not restricted to rings containing all $b_o$.
+
+Choose $t\in F$ with image $\widetilde t$ transcendental over $K$.
+The lemma val for the generator $y$ gives a coefficient $c$ for $\widetilde t$.
+Apply val again for the reciprocal generator $y^{-1}$ to obtain $c'$.
+The construction of the preceding subsection gives nonzero $\phi,\phi'\in F[\iota(v_j)]$ with respective valuation bounds by the differences from $c,c'$.
+Apply hom with $G=b_{\rm none}$ to the product $\phi\phi'$.
+The identity $G\iota(v_j)=b_{\rm some(j)}$ supplies the grade-one generators.
+Let $N$ be the exponent returned by hom and define
+$$
+W=LN+l,\qquad \psi=G^N\phi\phi'.
+$$
+Nonvanishing follows from $g,y,\phi,\phi'\ne0$.
+The grade predicate that simply asserts membership in $O$ meets the hypotheses of hom whenever all $b_o$ are integral there and $O$ is relative over $F$.
+Thus the first property of $\psi$ follows at every such ring.
+
+For the second property consider first a relative DVR $O$ over $F$ that does not contain the whole image of $K$.
+It is also relative over $k$ by restriction.
+The assumed degree-$L$ bound for $b_o$ with the power $\pi^{L-1}$ implies the bound for
+$b_o(\Theta\pi)^L$ at degree $L$.
+The source uses the local determinant-bound multiplication rule for a scalar, with the extra uniformizer factor of value at most one.
+For hom use the predicate
+$$
+A(r,x):=w588642(E,O,Lr,x(\Theta\pi)^{Lr},1).
+$$
+Scalars from $F$ satisfy grade zero using the degree-zero local predicate and relative valuation condition.
+The bounds just established give grade one for $G$ and the $G\iota(v_j)$.
+The addition rule applies at equal degrees because the twist is the same.
+The multiplication rule applies because $(\Theta\pi)^{Lr}(\Theta\pi)^{Lr'}=(\Theta\pi)^{L(r+r')}$.
+The fixed exponent $N$ from hom now gives control of $\psi(\Theta\pi)^{LN}$ at degree $LN$.
+Multiply by the original bound of $b_o\Theta^L\pi^{L-1}$ at degree $L$.
+The degree becomes $LN+L=W+1$ and the power of $\pi$ becomes $LN+L-1=W$.
+This is the desired bound, using no integrality assumption on $b_o$ at this ring.
+
+It remains to prove the bound at a relative DVR $O$ over $F$ containing all coefficients from $K$.
+Every nonzero embedded coefficient from $K$ has value one.
+In particular $\iota(gv_o g^N)$ has value at most one; only integrality is needed here.
+For either $c$ or $c'$, the corresponding difference $\widetilde t-\iota(c)$ or $\widetilde t-\iota(c')$ lies in $O$.
+The bounds for $\phi$ and $\phi'$ therefore give values at most one.
+The determinant of the original frame $D$ on $z$ equals one by duality.
+For any $s\in M$ the determinant on the option tuple $(s,\iota(z))$ equals
+$$
+\Delta_E(s,\iota(z))=E_{\rm none}(s).
+$$
+This follows from the block-triangular determinant identity and coefficient-frame compatibility.
+
+In lines 190–196 the source proves an intermediate bound using a nonzero $s\in O$ satisfying
+$$
+v_O(E_{\rm none}(s))=v_O(s/y).
+$$
+In addition suppose that when $v_O(s)<1$ one has
+$v_O(\phi\phi')\le v_O(s)$ and $v_O(\pi)\le v_O(s)$.
+When $v_O(s)=1$, these last two inequalities hold from integrality of $\phi,\phi'$ and the uniformizer.
+Thus both inequalities hold in either case.
+Consequently $\phi\phi'/s$ and $\pi/s$ lie in $O$ by the valuation membership criterion and nonvanishing of $s$.
+The tuple $(s,\iota(z))$ consists of integral elements.
+Use it as the local determinant witness.
+The element
+$$
+\iota(gv_o g^N)
+ \frac{\phi\phi'}s
+ \left(\frac\pi s\right)^W
+ \left(\frac s y\right)^{W+1}
+$$
+has value at most $v_O(E_{\rm none}(s))^{W+1}$ because all the factors preceding $(s/y)^{W+1}$ are integral.
+The determinant identity makes this the degree-$(W+1)$ local bound with factor one.
+The algebraic identity in lines 197–201 identifies this element with $b_o\psi\Theta^{W+1}\pi^W$.
+Indeed the powers of $s$ cancel since $-1-W+(W+1)=0$.
+The power of $y$ in the target is $L(N+1)-2(W+1)=-(W+1)$, since $W+1=L(N+1)$.
+The nonzero denominators $s,y$ justify this calculation.
+
+To supply $s$, split according to the total order on $v_O(y)$ and one.
+If $v_O(y)\le1$, take $s=y$.
+The duality equation $E_{\rm none}(y)=1$ gives the required determinant-value equality.
+When $v_O(y)<1$, val at $y$ bounds $v_O(\widetilde t-\iota(c))$ by $v_O(y)$.
+The bound on $\phi$ and integrality of $\phi'$ imply $v_O(\phi\phi')\le v_O(y)$.
+The uniformizer bound w317477 gives $v_O(\pi)\le v_O(y)$.
+If instead $1\le v_O(y)$, take $s=y^{-1}$.
+This is integral and nonzero.
+The inverse derivative identity gives $E_{\rm none}(s)=-y^{-2}$, whose value equals that of $s/y$.
+When $v_O(s)<1$, use the coefficient $c'$ from val for the reciprocal generator, the bound for $\phi'$, and integrality of $\phi$.
+The corresponding uniformizer bound for $y^{-1}$ gives $v_O(\pi)\le v_O(s)$.
+The intermediate local bound now applies in either case.
+This completes the proof of w360882 with the same $\psi,W$ over all relative valuations, including the two ends and the rings not containing $K$.
+
+#### Simultaneous frame changes when the coefficient field lies in K
+
+The basis extension theorem ext in [P.M82783 22–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82783.lean#L22-L29) is used in the other case.
+Given an $F$-transcendence basis $u$ of $K$ and the original $k$-transcendence basis indexed by $\sigma$, choose a transcendence basis of $F/k$.
+Combining it with $u$ gives a $k$-transcendence basis of $K$.
+Its index type is the disjoint union of the two basis index types.
+Reindex via the cardinality equality with the original $\sigma$.
+The embedding of the $u$-indices into $\sigma$ is induced by the corresponding summand inclusion.
+Every coordinate outside this embedding comes from the chosen transcendence basis of $F/k$.
+This yields a $k$-transcendence basis $v'$ extending $u$ in which all complementary coordinates lie in the image of $F$.
+The map into the original index type is not necessarily an inclusion of a selected subfamily of the original basis; it is the embedding into the reindexed extended basis.
+
+The determinant transfer w683317 in [P.M04045 151–153](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L151-L153) applies when two frames have determinants related by
+$$
+\Delta_D(x)=J\Delta_{D'}(x)\quad\text{for every tuple }x,\qquad J\ne0.
+$$
+A local degree-$m$ determinant bound for $gJ^m$ in frame $D$ is equivalent to the same bound for $g$ in frame $D'$.
+Use the same integral tuple in both directions.
+The factor $v_O(J)^m$ occurs on both sides and is positive, hence it cancels.
+This works for any nonnegative degree, including zero, and the same value-group factor on both sides.
+
+In v224196, [P.M04045 208–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L208-L230), apply the frame theorem to the extended basis $v'$ and choose a $k$-frame $D_2$ dual to it.
+The comparison with $D$ gives $J=\Delta_D(v')\ne0$.
+Set $y'=y\iota(J)$.
+It is transcendental over $K$ and generates $M$ over $K$.
+The tuple $(y',\iota(v'))$ is a $k$-transcendence basis of $M$, by the combined basis theorem and the original dimension.
+Choose its dual frame $E_2$.
+Its determinant comparison with $E$ has factor
+$$
+\Delta_E(y',\iota(v'))=\iota(J)^2 .
+$$
+Indeed the block identity gives $E_{\rm none}(y')\iota(\Delta_D(v'))$.
+By Leibniz and vanishing of $E_{\rm none}$ on coefficients, $E_{\rm none}(y')=\iota(J)$.
+This explains why the second comparison factor is the square of the first.
+
+Choose $F$-frames $D'$ on the smaller basis $u$ and $E'$ on $(y',\iota(u))$.
+The latter tuple is a transcendence basis by the dimension $d+1$ and transcendence of $y'$ over $K$.
+The finite-generation hypotheses descend to $F$.
+The relative frame comparison rel for $D_2,D'$ applies because the excluded coordinates belong to $F$.
+It identifies local determinant bounds without an extra factor at each relative DVR over $F$.
+For the frames $E_2,E'$ use the embedding of option index types that keeps the none coordinate and embeds the some coordinates.
+Any coordinate outside its range is a some coordinate outside the original embedding, so it belongs to the image of $F$ by the scalar tower.
+The second relative comparison also applies.
+Combining these comparisons with w683317 gives the two exact equivalences for every relative DVR over $F$:
+$$
+\begin{aligned}
+&w588642(D,O,m,hJ^m,1)
+ \ \Longleftrightarrow\ w588642(D',O,m,h,1),\\
+&w588642(E,O,m,h\,\iota(J)^{2m},1)
+ \ \Longleftrightarrow\ w588642(E',O,m,h,1).
+\end{aligned}
+$$
+The first equivalence concerns valuations of $K$ and the second valuations of $M$.
+These two factors are subsequently cancelled against different powers of the generator.
+
+#### The two cases of the relative scaled-basis theorem
+
+The transport lemma v674267 in [P.M37995 11–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37995.lean#L11-L16) is used in both cases of v892529.
+The condition w391041 has two clauses at each relative DVR over $F$ and each output element $f_j$ of value at least one.
+The first is local control of $f_j\Theta^m\pi^m$ at every uniformizer (weight zero).
+The second is local control of $f_j\Theta^m$ when every input element $b_i$ is integral.
+Suppose the condition holds for frame $E'$, factor $\Theta'$, input tuple $b'$ and output tuple $f$.
+Suppose all local bounds with factor $(\Theta')^m$ transfer to those with $\Theta^m$ in frame $E$.
+Also suppose integrality of all $b_i$ implies integrality of all $b'_i$ at each relevant ring.
+For any index map $\varepsilon$ on the output tuple, with no bijectivity requirement, apply the first transfer to the element with the uniformizer twist and the second transfer to the untwisted element after using the integrality implication.
+The commutation of the scalar factors allows the same transfer lemma for both clauses.
+This gives w391041 for $E,\Theta,b,f\circ\varepsilon$.
+There is no requirement to transfer membership of each $b'_i$ in the original graded span.
+
+In the main theorem, first obtain the compatibility of $D,E$ on coefficient elements, transcendence and nonvanishing of $y$, and the block determinant formula for $(w,\iota(h))$ for arbitrary $w\in M$ and tuple $h$ in $K$.
+The latter equals $E_{\rm none}(w)\iota(\Delta_D(h))$ because the none row vanishes on all embedded coefficient columns.
+The scalar field $F$ has characteristic zero.
+Finite generation of $M/F$ and of $F$ over the algebraic-number field follows from w796661 and the finite-generation theorem for intermediate fields.
+Each $gv_o\in R_l$ by the witness hypothesis.
+Positivity of all the original weights gives uniform level control of each of these elements via w605964.
+It suffices to find a basis $f$ and degree $m$ satisfying the bound and differential condition for the original option-indexed tuple $b$.
+The finite reindexing of $b$ then supplies the requested finite tuple of graded elements.
+
+First suppose the image of $F$ is contained in the image of $K$ (lines 34–56).
+Use w995028 for the scalar towers.
+The transcendence degree of $K/F$ is $d$ by the tower calculation.
+Since $v$ generates an algebra over which $K$ is algebraic, its generated algebra over $F$ also has algebraic ambient extension.
+Extract $u_0=v\circ e$ as an $F$-transcendence basis for $K$, indexed by $\operatorname{Fin}(d)$.
+Extend this basis to a $k$-transcendence basis as in ext and apply the simultaneous-frame-change result.
+It gives $J,D',E'$ and $y'=y\iota(J)$.
+The uniform level control on $gv_o$ transfers at degree $l$ to uniform level control of
+$$
+g'=\frac{g}{J^l},\qquad g'u_{0,i}
+$$
+in $D'$ over $F$.
+For a relative valuation over $F$ restrict to $k$, use the original bound with the same uniformizer, and apply the first determinant equivalence after cancellation of $J^l$.
+The source chooses the canonical weights for this finite tuple of coefficients.
+The weighted-section theorem ensures they are positive and satisfy the finite-exception property.
+It converts the uniform level controls into membership in the new weighted section space of degree $l$.
+Nonvanishing of $g'$ and the basis property of $u_0$ give a witness over $F$.
+Apply the dimension-$d$ induction hypothesis v413262 False $d$ $B$.
+It supplies a positive degree $m\le B$, an $F$-transcendence basis $u$ and a nonzero multiplier $c$ in the corresponding section space, with the products $cu_i$.
+There is no relative-algebraic-closedness hypothesis in this induction input.
+Using the same weights and the lifting theorem w031809 gives the differential condition in the frame $E'$ for the coefficient tuple
+$$
+b'_o=\iota(g'u_{0,o})(y')^l
+$$
+and the output tuple $\iota(cu_o)(y')^m$.
+Here $u_{\rm none}=1$.
+The factor in that differential condition is $(y')^{-2}$.
+The output tuple is a transcendence basis of $M/F$, since $(y')^m$ is transcendental over $K$ by positivity of $m$, and the scaled-coordinates lemma applies.
+Reindex it by $\operatorname{Fin}(d+1)$.
+For every $o$, $b'_o$ equals the corresponding original $b_{o.map(e)}$ by cancellation of $J^l$.
+Thus integrality of the original tuple implies integrality of this smaller tuple.
+The second determinant equivalence transfers the local bound with $(y')^{-2m}$ to that with $y^{-2m}$, since multiplication by $\iota(J)^{2m}$ cancels the generator scaling.
+Apply v674267 to transfer both differential clauses to $E$ and the original tuple.
+The degree bound $m\le B$ implies the required weaker bound $m\le(d+4)B$.
+
+Now suppose there is an element $t\in F$ whose image $\widetilde t$ does not lie in the image of $K$ (lines 57–77).
+It is transcendental over $K$ by w902978.
+The tuple $(\widetilde t,\iota(v))$ is a transcendence basis over $k$, using the original dimension bound on $M$.
+Its none coordinate already belongs to the image of $F$.
+Enlarging the coefficient field therefore gives algebraicity over the $F$-algebra generated by just $\iota(v_i)$.
+Extract a subfamily $\iota(v_{e(i)})$ indexed by $\operatorname{Fin}(d+1)$ which is a transcendence basis over $F$.
+Choose its dual frame $D'$ on $M/F$.
+The section-properties theorem gives a nonzero $c_0\in M$ with the frame comparison
+$$
+w588642(D',O,r,hc_0^r,1)
+\ \Longleftrightarrow\ w588642(E,O,r,h,1)
+$$
+for relative valuations over $F$.
+The nonzero factor here need not belong to $K$.
+
+Write the original positive witness degree as $L=l+1$.
+The first lifting statement w031809 gives the hypothesis of w360882 for the tuple $b$ and exponent $L-1$ of the uniformizer, since $\lceil L/L\rceil=1$.
+Apply w360882 with the chosen $t$ to obtain the common nonzero multiplier $\psi$ and $W$.
+Consider the tuple indexed by an option type over $\operatorname{Fin}(d+1)$ given by $b''_o=b_{o.map(e)}\psi$.
+Its none entry is nonzero since $g,y,\psi$ are nonzero.
+Dividing each some entry by the none entry gives exactly the extracted basis $\iota(v_{e(i)})$.
+This cancellation is why the same common multiplier was necessary in all the entries.
+Use the comparison with $D'$ to rewrite the degree-$(W+1)$ local bound for $b''_o$ with factor $y^{-2}$ as the bound with factor $y^{-2}c_0$ in the new frame.
+The uniformizer exponent is $W$, since ceiling division of the positive degree $W+1$ by itself is one.
+Thus the tuple satisfies uniform level control at degree $W+1$ with the required common scaling.
+Apply the published lower-dimensional scaled-basis input v003300 with parameter $d$, bound $B$, the frame $D'$ of cardinality $d+1$, and factor $y^{-2}c_0$.
+Its remaining hypotheses are precisely finite generation of the new base, nonvanishing of the scaling factor and the basis property of the ratios just verified.
+It returns a basis $f$ over $F$ with positive degree $m\le(d+4)B$ and w391041 for $D',y^{-2}c_0,b'',m,f$.
+If all original $b_o$ are integral at a relative DVR over $F$, then $\psi$ is integral by its first multiplier property.
+All entries of $b''$ are consequently integral.
+The determinant equivalence transfers both local clauses at degree $m$ from the factor $y^{-2}c_0$ back to $y^{-2}$ in $E$.
+Applying v674267 with the identity output reindexing now proves the required differential condition.
+This completes w811979 in the case where the given image of $F$ in $M$ is not contained in the image of $K$.
+The two cases together give exactly the same bound and the same original graded input tuple after its finite reindexing.
+In [P.M22716 61–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L61-L65), w889248 supplies all six inputs, including v003300 and w031809. The box-degree proof w103311 then uses the assembled result in [P.M22716 68–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L68-L69).
+
+See [the rational-function coefficient lemmas](../Edition/P/UniformPoints/R/RationalFunctionFiberBaseChange.lean#L17-L74),
+[homogeneous multiplication and coefficient enlargement](../Edition/P/UniformPoints/R/RationalFunctionFiberBaseChange.lean#L76-L158),
+[the common fibre multiplier and simultaneous frame change](../Edition/P/UniformPoints/R/RationalFunctionFiberBaseChange.lean#L164-L235),
+[the extended basis](../Edition/P/UniformPoints/T/TranscendenceBasisFromSubspace.lean#L27-L34),
+and [the two-case differential transfer](../Edition/P/UniformPoints/F/FiberDifferentialConditionTransfer.lean#L16-L82).
+
 ### Why the minimal-polynomial coefficient estimate is uniform in the valuation
 
 The estimate used in the trace-space argument is itself a valuation-extension argument in [P.M82018 40–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L40-L76), rather than a choice of a single extension of a valuation. Write $F_0=k(z)$, suppose $[K:F_0]$ is finite, and retain the height predicate above.
