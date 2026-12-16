@@ -50,6 +50,46 @@ The calculation in `P.M07611 14–46` explains why it suffices.
 
 In the forward direction the proof transports the dimension formula along $e$ and identifies the given $g$ with $g_C$. In reverse it takes the function field of $C$ itself and uses the divisor formula at its identified genus (`P.M59770 40–55`). The change from the public span definition to the internal submodule is in `P.M59770 10–14`. The final application of this equivalence is `P.M01366 11`.
 
+### Why the proof uses the inverse map
+
+<!-- passage-translation:start -->
+In project-03 the two genus calculations meet in the **original field**
+$\Omega=L$. In [the forward implication](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L40-L50)
+(`w246724`, `P.M59770 34–44`), the hypothesis `gen` already gives the
+divisor formula on $\Omega$ at genus $g$. The curve $C$ comes with
+$e:k(C)\simeq\Omega$ and [the two-chart dimension formula](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L32-L34)
+on $k(C)$ at genus $g_C$ (`P.M78056 26–28`).
+
+The [first clause of transport](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L156-L157)
+(`v652689`, `P.M12134 150–151`) takes an isomorphism $K\to K'$ and a
+formula on $K'$ and returns the formula on $K$. Hence line 41 uses
+`e.symm` to obtain the chart formula on $\Omega$ at $g_C$. Line 42
+extracts the one-variable function field hypothesis from it.
+
+Write $g_{\rm div}(\Omega)$ for the genus chosen using divisors.
+The last component at line 44 now reads
+
+$$
+2\le g=g_{\rm div}(\Omega)=g_C.
+$$
+
+* [`plane_model_genus_iff`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L16-L20)
+  (`w141246`, `P.M59770 10–14`) rewrites the span in `gen` using
+  `span_eq`. The functions satisfying the valuation bounds already form
+  a submodule. [Uniqueness](../Edition/P/AdditionalResults/F/FunctionFieldGenusAndDivisorSpaces.lean#L163-L169)
+  (`P.M09545 158–164`) then gives the first equality.
+* [The chart comparison](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L17-L52)
+  (`w123913` and `w985665`, `P.M07611 11–46`) gives the second equality
+  from the transported formula.
+
+[Lines 45–55](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L51-L61)
+of `P.M59770` finish the coordinate check and the converse. Surjectivity
+of $e^{-1}$ shows that $e^{-1}x,e^{-1}y$ generate $k(C)$. Applying $e$
+to the polynomial evaluated there gives $G(x,y)=0$, so injectivity gives
+the new relation. In reverse, take $\Omega=k(C)$ from the start and
+rewrite the divisor genus by the same chart comparison.
+<!-- passage-translation:end -->
+
 ### A genus-two example with one pole
 
 To see why the pole **multiplicity** matters, take $y^2=x^5-1$ over
