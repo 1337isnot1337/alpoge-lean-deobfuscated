@@ -263,6 +263,122 @@ For the final inequality take $h=32(g+1)^2$ and $R=\operatorname{ack}(5,(\operat
 
 Finally `P.M84879 111–130` applies the matrix argument inside a stronger two-variety theorem. The public proof takes the second variety equal to the first and projects the fifth of six conjuncts (`P.M21270 73–78`, `P.M29306 99–116` and `Statements.TorsionConjectureProved 32–45`). The separate assertion about CM numbers is paired with that projection.
 
+## Pinpointed assemblies: specialization, CM-fixed counting, and the Ackermann scale
+
+The chains below are proved in the reading edition from the inputs named
+in each case: specialization is definitional, counting takes $\Phi$, $r$, $c$
+and the matrix multiplier as hypotheses, and Ackermann takes growth lemmas
+from imported `GrowthBounds`. Traced: consumption, order of choices, bounds.
+
+### Specializing the two-variety theorem to $A\times A$
+
+The imported two-variety statement is a sixfold conjunction at the common
+bound `bound g d`, where `bound g d = (ack 6 (g+9) * d) ^ ack 6 (g+9)`
+([public statement](../Edition/Statements/TorsionConjecture.lean#L43),
+[imported copy](../Edition/P/AdditionalResults/L/LatticeOrdersAndComplexStructures.lean#L15)):
+`KernelCardBounds`, `GaloisMapsLiftToHom`, `StableSubgroupProjector`,
+`GaloisSpansEndomorphisms`, `importedTorsionCM`, and `LadicPrimeBound`
+([six conjuncts](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L81)).
+The kernel conjunct itself is a pair (geometric and base-changed small
+kernels, [line 48](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L48-L48));
+the torsion conjunct is the pair of `encard` bounds defining
+`importedTorsionCM`
+([lines 62–64](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L62-L64));
+the last conjunct bounds a prime $\ell$ from a prime-power fixed-point
+hypothesis when $\dim A\ne0$
+([lines 66–68](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L66-L68)).
+
+Specialization is one term. With $B:=A$ both dimension hypotheses are the
+single `hg : A.dim2 ≤ g`, and the fifth conjunct is extracted by
+$\mathtt{(h\ g\ d\ K\ A\ A\ hd\ hg\ hg).2.2.2.2.1}$. Since `∧` associates
+right, the four `.2`s discard `KernelCardBounds`, `GaloisMapsLiftToHom`,
+`StableSubgroupProjector`, `GaloisSpansEndomorphisms` in order, and `.1`
+selects `importedTorsionCM` from `importedTorsionCM ∧ LadicPrimeBound`
+([specialization term](../Edition/Statements/TorsionConjectureProved.lean#L45-L46)).
+No bound is weakened: the same `bound g d` is used, and the discarded
+conjuncts are proved independently below, not assumed.
+
+Transport to the public statement is definitional. The six public and
+imported definitions (`Algebraic`, `Ground`, `specMap`, `bound`, `IsCM`,
+`CMFieldProperties`) are equal by `rfl`
+([definitions_eq](../Edition/Statements/TorsionConjectureProved.lean#L15-L22)).
+The variety structures are converted field-by-field (`toGrp`, `proper`,
+`integral`) in both directions, and both round trips are `rfl`
+([conversions](../Edition/Statements/TorsionConjectureProved.lean#L24-L37)).
+Hence `Torsion ↔ Clause` is proved by applying the hypothesis in one
+direction and the conversion in the other
+([torsionIffImportedClause](../Edition/Statements/TorsionConjectureProved.lean#L42-L43)),
+and the full public statement factors as
+`Statement ↔ Clause ∧ (type of cmFieldPropertiesProof)` by
+`and_congr torsionIffImportedClause Iff.rfl`
+([iff](../Edition/Statements/TorsionConjectureProved.lean#L48-L49)).
+The theorem is then the pair of the specialized clause and the CM-field
+proof ([published_result](../Edition/Statements/TorsionConjectureProved.lean#L51-L52)).
+
+It remains to see where `twoVarietyResultProof` comes from.
+`two_variety_result_of_hypotheses` proves it from a `CombinedHypotheses`
+record `o` (twenty named fields, including `num`, `fifth_supplement_of_cm_action`
+and `fixed_torsion_bound_of_cm_properties`
+([record](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L17-L37))).
+Inside the proof, the scale $R$ is chosen from `o.num.2.2 g`
+([line 117](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L116-L118)),
+the intermediate bounds are derived from `scale2 99 R d ≤ bound g d`
+([lines 68–70](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L68-L70)),
+and the counting hypothesis
+`scale2 61 R d ^ card (symplecticIndex A.dim2) ≤ bound g d` is obtained
+from the level-bound component of `o.num`
+([lines 126–128](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L126-L128)).
+The pair-bounds conclusion `P` is raised from `scale2 61 R d` to
+`bound g d` by `.mono` ([line 128](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L128-L128)),
+and the fifth component of the final tuple is
+`o.fifth_supplement_of_cm_action … hr hc w P.tor`, i.e. the
+$X^{\mathrm{card}}\le Y$ counting reduction of the next section applied to
+the `tor` field at level `scale2 61 R d`
+([line 131](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L131-L131)).
+The returned tuple is exactly the six conjuncts, in order: the kernel
+pair, the lift, the projector, the spanning statement, `T`, and finally
+`fixed_torsion_bound_of_cm_properties … T`
+([lines 132–135](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L132-L135)).
+The record `o` itself is assembled by named one-line proofs
+(`fifth_supplement` from `P.fifth_supplement_of_cm_action`,
+`cmFieldPropertiesProof` from `P.cm_field_properties`,
+`common_statement_consequence` from
+`P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
+finally `combined_hypotheses` and
+`twoVarietyResultProof := two_variety_result_of_hypotheses combined_hypotheses`)
+([assembly lines 103–105](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L103-L105),
+[lines 116–121](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L116-L121)).
+Those named proofs are inputs here; the specialization and tuple
+assembly above are what is proved in these two files.
+
+The CM-field conjunct paired in `published_result` is proved directly.
+For a root of unity $\zeta$ of order $n>0$, `‖e ζ‖ = 1` by
+`Complex.norm_eq_one_of_pow_eq_one`, and the witness $y=\zeta^{-1}$
+satisfies $e(y)=\overline{e(\zeta)}$ by `map_inv₀` and
+`Complex.inv_eq_conj`
+([root-of-unity case](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L15-L19)).
+For a totally real field the witness is $x$ itself: the embedding
+$e\circ\mathrm{algebraMap}$ is real by
+`IsTotallyReal.complexEmbedding_isReal`, so $e(x)$ is a real cast and is
+fixed by conjugation
+([totally-real case](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L21-L26)).
+For a CM field the witness is the field's own `complexConj`, transported
+along the same embedding by `IsCMField.complexEmbedding_complexConj`
+([CM case](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L27-L31)).
+Only the first conclusion is consumed by the sixth conjunct:
+`fixed_torsion_bound_of_cm_properties` enlarges the roots-of-unity-fixing
+subgroup to the CM-fixing subgroup, using `hW.1 ζ hζ`, and bounds $\ell$
+by the CM-fixed `encard` in `hT.1`
+([enlargement](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L99-L107)).
+The bound $\ell\le\#\mathrm{Fix}$ is orbit counting: for a finite $p$-group
+$S$ on $(\mathbb Z/p)^\beta$ with $0$ fixed,
+$|\mathrm{Fix}|\equiv|(\mathbb Z/p)^\beta|\equiv0\pmod p$ and the fixed set
+is nonempty, so its positive cardinality is at least $p$
+([prime_le_encard_fixed_points](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L40-L54));
+the $p$-group is the image of $H$ under the modular permutation action,
+which is a $p$-group because some $s^{p^k}$ fixes every $p$-torsion point
+([lines 69–76](../Edition/P/AdditionalResults/P/PrimeGroupFixedTorsionBounds.lean#L69-L76)).
+
 For the common-level argument, use [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 2 and the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
