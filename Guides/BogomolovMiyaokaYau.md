@@ -183,6 +183,128 @@ gives dimension at least three for the space of regular forms
 to the curve's function field and identifies it with the genus
 (`P.M14316 37–43`).
 
+## Deep dive A. The fibre criterion, in both directions
+
+The statement to be proved is `FibreIdentities` (`Statements.BogomolovMiyaokaYau 274–278`): for a Dedekind base $A$ with fraction field $E$, a model is the same as a pullback square, properness,
+flatness, and the test that at every point $y$ over every algebraically closed field the stalk map is formally smooth or an étale node $XY=0$. Only the last two model conditions — geometrically
+reduced fibres and charts — are actually recovered from the test. Properness and flatness stay hypotheses in the reverse direction. The assembly is completely explicit:
+
+$$
+\texttt{importedFibreIdentitiesProof}
+= \texttt{bmy\_inequality\_of\_estimates}\;
+\texttt{scheme\_base\_of\_smooth\_curve\_inputs}\;
+(\texttt{node\_identities}\;\texttt{scheme\_base})\
+\texttt{node\_chart\_criterion\_proof}
+$$
+
+([assembly](../Edition/P/SurfaceInequalities/B/BmySchemeInequality.lean#L9-L13), [the two-direction proof](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L13-L16)). Write $k$ for
+the common `GaloisBasis` input and $h_N$ for the node identities. `node_chart_criterion_proof`
+proves `SchemeNodeMatchesAlgebraic` — the equivalence
+`IsNode2 f y b ↔ IsEtaleLocalNode (hU.primeIdealOf y).asIdeal b`
+([`EtaleNodeChartCriterion`](../Edition/P/SurfaceInequalities/E/EtaleNodeChartCriterion.lean#L22-L82),
+[definition](../Edition/P/SurfaceInequalities/A/ArithmeticCurveInputPropositions.lean#L153-L155)) —
+and is passed to `bmy_inequality_of_estimates` as its third argument `thirdInput3`, but that
+theorem's proof never uses `thirdInput3`: its reverse direction below gets reducedness and
+charts directly from `geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts`
+([assembly proof](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L14-L16)).
+The forward direction consumes $h_N$ as a black box; the reverse
+direction consumes $k$ only through its `nodeInput` and `derivationExists` fields and through two named local-model lemmas.
+
+### Forward: a model has smooth-or-node geometric fibres
+
+Let $f:\mathcal X\to\operatorname{Spec}A$ be a model, with node identities $h_N$ assumed. Fix an algebraically closed field $\kappa$, a map $o:\operatorname{Spec}\kappa\to\operatorname{Spec}A$ and a
+point $y$ of the fibre product. The proof splits on whether $f$ is formally smooth at the image point $x=\mathrm{fst}(y)$.
+
+- **Smooth case.** Formal smoothness of the stalk map is preserved under any pullback of a locally finitely presented morphism. The [pullback
+  lemma](../Edition/P/SurfaceInequalities/F/FormalSmoothnessUnderBaseChange.lean#L15-L26) proves this through the smooth locus: an open immersion condition pulls back along the pullback square
+  (`MorphismProperty.of_isPullback` for both `LocallyOfFinitePresentation` and `Smooth`), a point of the smooth locus pulls back to a point whose stalk map is smooth, and `h2.ge` reads the stalk back
+  off. No curve input is used.
+- **Non-smooth case.** Negating smoothness, the first node identity at $x$ (`(hN … h).1 x`) supplies a thickness $m$ with $\pi\in P$, $\pi\notin P^2$ and an étale node $XY=\pi^m$ at $x$; the second
+  identity gives $m>0$. Base change along $o=\operatorname{Spec}\varphi$ transports the node to an étale node at $y$ with parameter $\varphi(\pi)^m$ (`NodeBaseChange.is_node_base_change`, an imported
+  base-change lemma for nodes).
+- The key arithmetic point is that $\varphi(\pi)=0$: membership $\pi\in P$ puts
+  $\varphi(\pi)$ in `(pullback.snd f (Spec.map φ) y).asIdeal`, the prime ideal of the
+  field $\kappa$ at $y$ (not a maximal ideal of a stalk local ring), hence equal to
+  $\bot$ by `Ideal.eq_bot_of_prime`, hence $0$. Then $\varphi(\pi)^m=0^m=0$ because $m>0$ (`zero_pow h0.ne'`), and the transported node is $XY=0$. See
+  [forward](../Edition/P/SurfaceInequalities/F/FormalSmoothnessUnderBaseChange.lean#L38-L48).
+
+Thickness dies over an algebraically closed field for a trivial reason — a prime ideal in a field is $0$ — but the proof still needs $m>0$ to form $0^m$. That positivity is exactly the node-identity
+output, not a convention.
+
+### Reverse, part 1: the fibre test gives geometrically reduced fibres
+Assume properness, flatness and the fibre test, and fix an affine chart $a:\operatorname{Spec}B\to\mathcal X$ and a prime $\mathfrak q\subset \kappa\otimes_A B$ for an algebraically closed $\kappa$.
+
+- `exists_open_immersion_spec_base_change` (pulling the model back to $\kappa$ and
+  restricting to the chart) gives only an open immersion
+  $\operatorname{Spec}(\kappa\otimes_A B)\to$ pullback, from the pullback hypothesis
+  ([lemma](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L22-L25));
+  it gives no smoothness. (Smoothness of relative dimension one over the generic fibre
+  belongs to `Good.chart2` below, lines 92–94.) The named lemma
+  `has_fibre_chart_of_smooth_or_node` then converts the fibre test at the point
+  $\mathfrak q$ into a `HasSmoothOrNodalFibreChart κ 𝔮`: an étale hypersurface chart
+  over $\kappa$ at $\mathfrak q$, either smooth or $XY=0$ type
+  ([chart definitions](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L78-L85),
+  [chart at a prime](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L14-L21)).
+- `geometric_reduced_of_smooth_or_nodal` does not use
+  `controlled_approx_of_same_point` here. (That lemma, needing `hW` and Noetherian /
+  flat / finite-type hypotheses, is used only in `toImportedCharts` in part 2 below.)
+  Instead `is_reduced_of_local_models (hIntegralBound6 … (AlgebraicClosure K))` gives
+  $\bar K\otimes_A B$ reduced, since `hIntegralBound6` at the algebraically closed field
+  $\bar K$ gives a smooth-or-nodal chart at every prime of $\bar K\otimes_A B$.
+- Reducedness then descends only to $K\otimes_A B$ — the conclusion needed by
+  `geometrically_reduced_of_affine_cover`, not $B$ itself: `cancelBaseChange`
+  ($\bar K\otimes_K(K\otimes_A B)\simeq\bar K\otimes_A B$) injectivity gives
+  $\bar K\otimes_K(K\otimes_A B)$ reduced, and `includeRight` injectivity along
+  $K\hookrightarrow\bar K$ then gives $K\otimes_A B$ reduced ([geometric
+  reducedness](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L23-L32)).
+
+So the fibre test gives reduced geometric fibres chart by chart; `hIntegralBound6`
+produces the local model at each prime of each $\bar K\otimes_A B$, and injectivity does the descent
+to $K\otimes_A B$. Properness is not a hypothesis of
+`geometrically_reduced_of_affine_cover` ([lemma](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L34-L36));
+it is the `[IsProper f]` instance of the outer lemma
+`geometrically_reduced_of_smooth_or_nodal` that supplies the `LocallyOfFiniteType f`
+required by `hIntegralBound6`.
+
+### Reverse, part 2: the fibre test gives a chart at every point
+
+Fix $y\in\mathcal X$. The construction of the nodal chart at $y$ is the longest proof in this chain
+([`toImportedCharts`](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L100-L144)):
+
+1. **Affine neighbourhood.** Take an affine open $U\ni y$. Its coefficient ring $\Gamma(\mathcal X,U)$ is flat and of finite type over $A$: finite type from the chart lemmas, flatness by transporting
+`Flat f` along $U\hookrightarrow \mathcal X\overset f\to\operatorname{Spec}A$ through the `Spec` ring-hom property (lines 104–112 of the same file).
+2. **Closed point over $y$.** The prime ideal of
+$y$ in $\Gamma(\mathcal X,U)$ is killed by a map $\chi$ to an algebraically closed field (`exists_alg_closed_point_of_prime`: residue field, then algebraic closure; [lines
+74–78](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L74-L78)). Base-changing to that field and applying `has_fibre_chart_of_smooth_or_node` at
+$\ker(\kappa\otimes_A\Gamma\to\kappa)$ gives a smooth-or-nodal chart, and `controlled_approx_of_same_point` with input `k.nodeInput` produces a field $K$, a map $\rho:\Gamma(\mathcal X,U)\to K$, an
+element $g$ with $\rho(g)\ne0$, a localization $D$ at $g$, and a `Good` structure on $D$.
+3. **The chart is $y\in D(g)$.** If $g$ lay in the prime of $y$, then $\chi(g)=0$, so $1\otimes g$ lies in the
+kernel prime, so $\rho(g)=0$ — contradiction. Hence $g$ avoids the prime and $y\in\mathcal X(g)$ (lines 118–127). $D$ is flat over $\Gamma(\mathcal X,U)$ and over $A$ by localization, and
+$\operatorname{Spec}D\to\mathcal X$ is an open immersion.
+4. **A dualising, nodal derivation on $D$.** This is `Good.chart2` ([lines
+84–98](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L84-L98)).
+`Good` is $(\exists\delta,\ \text{dualising and nodal})\lor(\exists n,\ \text{standard smooth
+of relative dimension }n)$ ([definition](../Edition/P/SurfaceInequalities/L/LocalNodalOrSmoothApproximation.lean#L15-L16)).
+In the first (nodal) branch the dualising, nodal derivation is taken directly from the
+`Good` data. In the second (standard smooth) branch, smoothness of relative dimension
+$1$ of the generic fibre forces $n=1$ (`dim2`), the derivation comes from the field
+`k.derivationExists A D h` of the `GaloisBasis` input, and nodalness is the
+subsingleton property of $D/\operatorname{span}(\mathrm{range}\,\delta)$ from its third
+component `h3`. This is the one place where $k$ enters beyond `nodeInput`:
+existence of the derivation on a standard-smooth chart is assumed, not proved here.
+5. **Transfer to the basic open.** The localization equivalence $\beta:D\simeq\Gamma(\mathcal X,\mathcal X(g))$ and
+$\Gamma\mathrm{Spec}$-iso for $A$ are ring isomorphisms compatible with the $A$-algebra structures. The `transfer` lemma ([lines
+63–72](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L63-L72)) moves a dualising, nodal derivation along any such bijective compatible pair, via localization at $1$
+and subsingularity of differentials. The transported derivation $\delta'$ on $\Gamma(\mathcal X,\mathcal X(g))$ is the chart derivation at $y$ (lines 135–144).
+
+The controlled-approximation step inside `transfer`'s companion is also proved in-module: Étale ring maps are formally étale and of finite type, a hypersurface chart over $\kappa$ base-changes to one
+over its residue field, and the two controlling functions vanish at the residue point ([lines 20–53](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L20-L53)). Together
+with step 4, that is the content of `toImportedCharts` above. As noted at the assembly,
+`node_chart_criterion_proof` — proving `SchemeNodeMatchesAlgebraic`
+(`IsNode2 f y b ↔ IsEtaleLocalNode …`) — is passed to `bmy_inequality_of_estimates` as
+`thirdInput3` but never used there; reducedness and charts in that assembly are
+`geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts` directly.
+
 Use parts 2 through 4 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
