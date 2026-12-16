@@ -496,6 +496,197 @@ auxiliary bound. This branch is where
 `assemble_auxiliary_estimate` uses `binomial_factor_parameter_selection`;
 the $n=2$ branch uses the depth-two construction instead.
 
+### From the strict tail bound to an auxiliary polynomial
+
+#### Unit cubes bound the lattice counts
+
+The [lattice comparison](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L114-L115)
+(`P.M38481 108–109`) works in any dimension $N$ with positive weights
+$w_j$. For a set of coordinates $X$, write $C(E)$ for the number of
+$m\in\mathbb N^N$ with $\sum_j w_jm_j\le E$, and $C_X(E,V)$ for the count
+with the additional restriction $\sum_{j\in X}w_jm_j<V$. Write $S(E)$ and
+$S_X(E,V)$ for the corresponding real regions in the nonnegative orthant.
+The two inequalities go in opposite directions.
+
+Attach to each lattice point $m$ the half-open box
+$\prod_j[m_j,m_j+1)$. Each box has volume one, and different boxes are
+disjoint: if a real point lies in both, its coordinatewise floors give
+both lattice points. Hence the volume of the union is the count
+([unit cubes](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L15-L41),
+`P.M38481 9–35`). The relevant sets of lattice points are finite
+because each coordinate satisfies $m_j\le E/w_j$
+([finiteness and the volume bound](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L43-L66),
+`P.M38481 37–60`).
+
+* [Lower bound on $C(E)$](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L68-L83)
+  (`P.M38481 62–77`): take the floor of each coordinate of any
+  $u\in S(E)$. Since the weights are positive, the weighted sum can only
+  go down. The resulting lattice point is counted by $C(E)$, so its
+  cube covers $u$ and $\operatorname{vol}S(E)\le C(E)$.
+* [Upper bound on $C_X(E,V)$](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L85-L112)
+  (`P.M38481 79–106`): every point of a cube based at a counted $m$
+  adds at most $\sum_jw_j$ to the full sum and at most $\sum_{j\in X}w_j$
+  to the restricted sum. Thus
+  $C_X(E,V)\le\operatorname{vol}S_X(E+\sum_jw_j,V+\sum_{j\in X}w_j)$.
+  The restricted inequality stays strict because it was strict at $m$.
+  The enlarged region is bounded coordinatewise, so its volume is finite.
+
+In the Witt count, the first comparison will bound the number of available
+monomials from below and the second will bound the number of conditions
+from above. Only the upper comparison pays for enlarging the cutoffs.
+
+#### Why the volume ratio is a binomial tail
+
+For $n\ge1$, $N=2n-1$, $|X|=n$, $E>0$ and $0\le V\le E$, the
+[weighted simplex formula](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L242-L287)
+(`P.M89663 236–281`) gives
+
+$$
+\operatorname{vol} S(E)=\frac{E^N}{N!\prod_j w_j},\qquad
+\operatorname{vol} S_X(E,V)=\frac{E^N}{N!\prod_j w_j}\,B_n(V/E).
+$$
+
+The change of variables $v_j=w_j u_j$ sends both regions to their
+unweighted versions. Its positive determinant is $\prod_j w_j$, so
+both volumes in the original coordinates acquire the same reciprocal
+factor ([diagonal change of variables](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L242-L264),
+`P.M89663 236–258`).
+
+For the unweighted full simplex in dimension $m$, the volume is
+$E^m/m!$: slicing by one coordinate $t$ integrates $(E-t)^{m-1}/(m-1)!$
+from $0$ to $E$, starting with volume one in dimension zero
+([full simplex induction](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L89-L127),
+`P.M89663 83–121`). For the truncated simplex, let $a$ be the number
+of restricted coordinates and $b$ the number of others. The
+[unweighted truncated volume](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L181-L223)
+(`P.M89663 175–217`) for $0<V\le E$ is
+
+$$
+F_{a,b}(E,V)=\sum_{j=0}^{b}
+ \frac{V^{a+j}(E-V)^{b-j}}{(a+j)!\,(b-j)!}.
+$$
+
+For $a=0$ the restriction is vacuous and the sum collapses to $E^b/b!$
+by the binomial theorem. To add a restricted coordinate $t$, the remaining
+slice has cutoffs $E-t$ and $V-t$ for $0<t<V$. Their difference is still
+$E-V$. Integrating term by term over $0\le t\le V$ changes
+$(V-t)^{a+j}/(a+j)!$ into $V^{a+j+1}/(a+j+1)!$
+([base case and integral step](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L138-L174),
+`P.M89663 132–168`).
+
+For $a=n$ and $b=n-1$, factor $E^{2n-1}/(2n-1)!$ out of this sum.
+The factorial ratio in term $j$ is $\binom{2n-1}{n+j}$; the remaining
+powers are $(V/E)^{n+j}(1-V/E)^{n-1-j}$. This is exactly
+[$B_n(V/E)$](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L225-L240)
+(`P.M89663 219–234`). At $V=0$ the strict restriction makes the
+region empty, and the tail also vanishes since every power of $V/E$
+has positive exponent ([the zero case](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L268-L278),
+`P.M89663 262–272`).
+
+#### The strict tail bound gives a strict monomial count
+
+Fix a prime $p$. Let $A$ be the set of exponent vectors of total Witt
+weight exactly $e$, and let $R\subseteq A$ consist of those with weight
+in the first slot strictly less than $\nu$
+([the index sets](../Edition/P/Roth/W/WittIndexSetsAndWeightPreservation.lean#L16-L21),
+`P.M64716 10–14`). The strict count needed for the auxiliary is
+$D|R|<|A|$. The lattice model has dimension $2n-1$, not $2n$,
+because one exponent is determined by the exact weight.
+
+The [coordinate enumeration](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L15-L55)
+(`P.M35427 10–50`) leaves out level zero in the second slot, retaining
+all $n$ first-slot coordinates as the set $X$. A free coordinate at
+level $\ell_j$ has weight $w_j=p^{\ell_j-(n-1)}$; the omitted weight
+is $p^{-(n-1)}$
+([the weights](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L66-L93),
+`P.M35427 61–88`). Given free exponents $m_j$ with $\sum_j w_jm_j\le e$,
+the omitted exponent must be
+
+$$
+e p^{n-1}-\sum_j p^{\ell_j}m_j.
+$$
+
+It is a nonnegative integer by the bound on the free weight. The
+[completion and projection](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L150-L248)
+(`P.M35427 145–243`) give $C(e)\le |A|$ by completing each free
+vector, and $|R|\le C_X(e,\nu)$ by forgetting the omitted coordinate.
+Projection is injective because $e$ determines the omitted exponent,
+and it preserves the first-slot weight because no first-slot coordinate
+was dropped.
+
+In each slot the free weights are distinct powers of $1/p$, whose
+finite sum is at most $2$ since $p\ge2$
+([geometric bounds](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L107-L148),
+`P.M35427 102–143`). Consequently the enlargement in the lattice
+estimate costs at most $4$ in the full sum and $2$ in the first-slot
+sum. With $N=2n-1$, the [lattice-to-volume calculation](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L250-L311)
+(`P.M35427 245–306`) now reads
+
+$$
+D C_X(e,\nu)
+\le D\,\operatorname{vol}S_X(e+4,\nu+2)
+= \left[D(1+4/e)^N B_n\!\left(\frac{\nu+2}{e+4}\right)\right]
+  \operatorname{vol}S(e)
+< \operatorname{vol}S(e)\le C(e).
+$$
+
+Here $2(\nu+2)\le e+4$ places the cutoff in the range of the volume
+formula, and $e>0$ makes the full volume positive, so the strict tail
+bound on the bracket stays strict after multiplication.
+Finally [the Witt count comparison](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L313-L333)
+(`P.M35427 308–328`) inserts the two bounds on $|A|$ and $|R|$ and
+casts back to a strict inequality of natural numbers.
+
+#### From the count to one polynomial for all the forms
+
+The count is used over the algebraic closure of the prime field at $p$.
+Let $W$ be the polynomial space of exact weight $e$, with monomial basis
+indexed by $A$. Inside $W$, take the span of the monomials indexed by
+$A\setminus R$. Every one of these has first-slot weight at least $\nu$.
+For such a monomial, keep only its first-slot exponents: this factor
+is the evaluation at the first Witt variable of a one-slot monomial
+of weight at least $\nu$, so it is a generator of the corresponding
+weight ideal. Multiplying by the remaining monomial and taking linear
+combinations keeps the result in the ideal
+([membership from first-slot weight](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L34-L94),
+`P.M87136 28–88`).
+
+For each Witt linear form $l_i=\alpha_i X+\beta_i Y$, at least one of
+$\alpha_i,\beta_i$ has nonzero zeroth coefficient and is a unit. The
+[primitive lift](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L198-L211)
+(`P.M93850 171–184`) completes the row $(\alpha_i,\beta_i)$ by $(0,1)$
+if $\alpha_i$ is a unit by this criterion, or $(1,0)$ in the other case.
+The resulting determinant is $\alpha_i$ or $-\beta_i$. The substitution
+is injective, preserves exact weight, and sends membership in the first
+Witt variable's weight ideal to membership in the weight ideal of $l_i$.
+
+Let $U_i$ be the image of the span indexed by $A\setminus R$ under that
+substitution. The [dimension calculation](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L105-L129)
+(`P.M87136 99–123`) uses injectivity to keep $\dim U_i=|A|-|R|$, so
+each $U_i$ has codimension $|R|$ in $W$ and lies in the required ideal.
+Adjoining an intersection with $U_i$ lowers the dimension by at most
+$|R|$: the dimension of the sum of the two spaces is at most $\dim W$,
+and the dimensions of sum and intersection add up to the sum of
+their dimensions. [Inducting over the forms](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L130-L160)
+(`P.M87136 124–154`) gives
+
+$$
+\dim\left(W\cap\bigcap_i U_i\right)\ge |A|-D|R|>0.
+$$
+
+A nonzero element $Q$ of that intersection has exact weight $e$ and
+belongs to the weight ideal of every $l_i$. The
+[index-count criterion](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L162-L167)
+(`P.M87136 156–161`) applies the dimension argument for every prime $p$
+and every such family of forms.
+
+[The proof of the binomial criterion](../Edition/P/Roth/B/BinomialAuxExistence.lean#L14-L15)
+(`P.M95229 9–10`) takes `binomialWittCountComparison` as an input.
+It specializes this comparison at each prime and passes the strict count to `aux_exists_of_index_count`.
+[The chain assembly](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L19-L22)
+(`P.M86714 13–16`) supplies the comparison by applying `witt_count_lt_of_lattice_estimates`
+to the lattice bounds and the simplex volume formula. The strict tail bound then yields the common auxiliary in the $n\ge3$ branch.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
