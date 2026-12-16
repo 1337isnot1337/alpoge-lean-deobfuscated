@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, and the weighted polynomial estimates used by its `shrink2` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -657,6 +657,91 @@ Write the unit vector at $i$ as $a$ times the unit vector at $i_1$, plus a gradi
 A cited lemma turns that element into a relation $P$ whose gradient it is, with value $0$ at $s$ (line 362).
 The Taylor expansion of $P$ then agrees with $X_i-aX_{i_1}$ below degree $2$: constant terms match, and linear coefficients match by the gradient equation (lines 363–370).
 The uniformizer, span, and gradient lemmas are used at their statements.
+
+#### Kernel generators from value lifts
+
+The `generators` field is filled at [line 406](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L406) by [`bounded_kernel_relations`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L357), which is [`bounded_kernel_relations_of_lifts`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L269-L355).
+Its type is [`boundedKernelGeneratorsReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L280): the weighted polynomial estimates and the value lift give [`boundedKernelGeneratorsStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L104-L108).
+That output starts from a bounded presentation frame for $s$ at parameters $\ell$ and $\Lambda$.
+It returns $4^r$ polynomials $\kappa_j$ whose span is the evaluation ideal of $s$.
+Each $\kappa_j$ has weighted bound $e^{8\Lambda}$ at level $2$.
+The estimates input is not used. The proof discards it and uses only the lift.
+
+A cited basis result supplies an integral basis $\omega$ with house controls ([line 271](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L271)).
+The lift writes each $\omega_i$ with weighted coefficients $L_i$ (line 272).
+The map $\sigma$ sends $x$ to the combination of the $L_i$ with the coordinates of $x$ in the basis $\omega$ (line 273).
+Evaluating the squarefree sum of $\sigma x$ at $s$ returns $x$ ([lines 274–286](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L274-L286)).
+Each lift evaluates to its basis element, and the coordinates rebuild $x$.
+
+The generators are indexed by pairs $(J,J')$ of subsets, reindexed by an equivalence with $\mathrm{Fin}\,(4^r)$ ([lines 287–291](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L287-L291)).
+The relation for a pair is the product of the two squarefree monomials minus the squarefree sum of $\sigma$ applied to the product of the corresponding coordinates ([lines 76–78](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L76-L78)).
+A cited span lemma says these relations span the evaluation ideal, using that $\sigma$ is a section (line 292).
+
+For the bound, write $x$ for the product of the coordinates in $J$ and $J'$.
+Each partial product has house at most $e^\Lambda$, since $\ell|J|\le\Lambda$ and $\ell|J'|\le\Lambda$.
+So $x$ has house at most $e^{2\Lambda}$ ([lines 320–333](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L320-L333)).
+The coefficients $\sigma x$ then have a weighted bound from the basis coordinate bound and the lift bounds ([lines 334–343](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L334-L343)).
+A cited degree and weight estimate for the relation, plus a cited error estimate using the frame size condition, closes at $e^{8\Lambda}$ ([lines 344–355](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L344-L355)).
+The basis, span, and estimate lemmas are used at their statements.
+
+#### Bounded shear data
+
+The `normal` field is filled at [line 417](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L417) by [`bounded_taylor_shear_data`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L246), which is [`exists_bounded_taylor_shear_data`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L157-L244).
+Its type is [`boundedShearExistenceStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L215-L220).
+Fix distinct indices $i_1$ and $i_2$, a nonzero $\gamma$, and bounds $\beta\le A$ with $2\le m$.
+Assume every polynomial $\eta$ has a lift $P$ whose Taylor expansion agrees with $\gamma\eta$ below degree $m$.
+For each $i$, also assume there are $a_i^0$ and an integral polynomial $P_i^0$ whose Taylor expansion agrees with $X_i-a_i^0X_{i_1}$ below degree $2$.
+Assume the ideal approximation constant times the house of $\gamma$ is at most $e^\beta$.
+The output is a [`BoundedTaylorRelations`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L182-L190) record: shear coefficients $a$, corrections $h$, and their bounds and relations.
+
+Two cited choice lemmas adjust the linear coefficients.
+One shifts any element by a multiple of $\gamma$ to house at most $e^\beta$.
+The other picks the shift at $i_2$ so every infinite place value lies between $e^A$ and $3e^A$ ([lines 160–161](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L160-L161)).
+Set $a_{i_1}=0$ and $a_i=a_i^0+\gamma t_i$ for $i\ne i_1$, where $t_i$ is the chosen shift ([lines 162–166](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L162-L166)).
+
+The correction starts from the residual $q_i$ of the degree $2$ lift.
+That residual vanishes below degree $2$.
+Applying the inverse shear gives $g_i$, still vanishing below degree $2$ ([lines 167–177](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L167-L177)).
+Set $h_{i_1}=0$. For $i\ne i_1$, $h_i$ keeps the terms of $g_i$ below degree $m$ and replaces each nonzero coefficient $c$ by $c+\gamma\tau(c)$.
+The companion $U_i$ replaces each such coefficient by $-\tau(c)$ ([lines 171–173](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L171-L173)).
+For $i\ne i_1$, comparing coefficients shows that $g_i-h_i-\gamma U_i$ vanishes below degree $m$ ([lines 178–188](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L178-L188)).
+
+The record fields then read off the construction ([lines 189–244](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L189-L244)).
+House bounds away from $i_2$ and coefficient bounds for $h$ come from the shift choice.
+Place bounds at $i_2$ come from the coset choice.
+Vanishing below degree $2$ and total degree below $m$ come from $g_i$ and the truncation.
+For the relation at $i\ne i_1$, the lift hypothesis supplies $P'$ for the remaining $\gamma$ multiple.
+Then $P_i^0+P'$ has Taylor expansion agreeing with the sheared coordinate below degree $m$.
+The choice and shear preservation lemmas are used at their statements.
+
+#### Small coordinate solutions by iteration
+
+The `parameter` field is filled at [line 419](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L419) by [`bounded_implicit_approximation`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L470), which is [`implicit_approximation_by_iteration`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L383-L468).
+Its type is [`smallCoordinateSolutionStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L224-L232).
+Fix distinct indices $i_1$ and $i_2$ and a bounded Taylor relations record $N$.
+Assume $\ell$ and $\beta$ are nonnegative and $\ell+3\beta+3m(r+3)\le A$.
+The output is a family $x$ of polynomials over $F$.
+Each $x_i$ has weighted house sum at most $2e^{\ell-A}$ and zero constant coefficient.
+Each $X_i-a_iX_{i_1}-x_i$ lies in the ideal generated by the jets away from $i_1$, plus terms of degree at least $m$.
+Also $a_{i_2}x_{i_1}+x_{i_2}=X_{i_2}$.
+For $i\ne i_1$, the residual $x_i$ plus $h_i$ evaluated at $x$ has degree at least $m$ in every term.
+
+Each correction $h_i$ vanishes below degree $2$, so it lies in the square of the variable ideal ([lines 384–394](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L384-L394)).
+The place bounds make $a_{i_2}$ nonzero, with house of its inverse at most $e^{-A}$ ([lines 395–406](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L395-L406)).
+Write $\rho=2e^{\ell-A}$. The exponent budget gives $\rho\le1$ ([lines 407–419](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L407-L419)).
+
+The contraction step is the heart of the proof.
+If every $z_i$ has weighted house sum at most $\rho$, then $h_i$ evaluated at $z$ has weighted house sum at most $\rho/2$ ([lines 420–447](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L420-L447)).
+Coefficients of $h_i$ have house at most $e^\beta$, and its support has at most $m^r$ exponents.
+A cited quadratic estimate bounds the evaluation by $m^re^\beta\rho^2$.
+The budget gives $m^re^\beta\rho\le1/2$, which leaves $\rho/2$.
+
+The jets of $N$ are then written as the linear shear term plus $h_i$ evaluated at that term ([lines 448–460](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L448-L460)).
+The answer is the cited implicit iterate at step $m+1$ ([lines 461–468](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L461-L468)).
+Its size bound uses the contraction step and the inverse house bound.
+Zero constant coefficient, the span membership, the linear identity at $i_2$, and the residual degree come from cited iterate lemmas.
+Those lemmas and the quadratic estimate are used at their statements.
+
 
 <!-- passage-translation:end -->
 
